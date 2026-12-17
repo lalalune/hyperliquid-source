@@ -202,3 +202,70 @@ pub fn dispatch_read_precompile(
         state_read(suffix, input, gas_limit)
     })
 }
+
+/// Logical views of the tables used by 0x46aa570 and 0x3c087b0. Keys and
+/// indices are native-width. Callers supply a consistent state snapshot.
+pub struct SpotReadState<'a> {
+    pub spot_tokens: &'a [u64],
+    pub token_spots: &'a [Vec<usize>],
+    pub pairs: &'a std::collections::BTreeMap<u64, [u64; 2]>,
+    pub token_pairs: &'a std::collections::BTreeMap<u64, u64>,
+}
+
+impl SpotReadState<'_> {
+    fn encoded_spot(&self, encoded: u32) -> Option<usize> {
+        const BASE: u64 = 100_000_000;
+        let offset = u64::from(encoded) - BASE;
+        let token = self.pairs.get(&(offset / 10))?[(offset % 10) as usize];
+        let &[spot] = self.token_spots.get(token as usize)?.as_slice() else {
+            return None;
+        };
+        // The reverse lookup uses the token stored at the resolved spot.
+        // If it has no encoded identity the resolver compares the raw index.
+        let stored = *self.spot_tokens.get(spot)?;
+        let reverse = self.token_pairs.get(&stored).and_then(|&pair| {
+            let side = self.pairs.get(&pair)?.iter().position(|&t| t == stored)?;
+            Some(BASE.saturating_add(pair.saturating_mul(10)).saturating_add(side as u64))
+        });
+        (reverse.unwrap_or(spot as u64) == u64::from(encoded)).then_some(spot)
+    }
+}
+
+/// Read 0x0808 (0x38e35f0). The caller supplies the book value returned by
+/// 0x3c11570. It is read after admission and before the output gas check.
+pub fn execute_spot_read_precompile(
+    input: &[u8],
+    gas_limit: u64,
+    state: &SpotReadState<'_>,
+    book_value: impl FnOnce(usize) -> u64,
+) -> ReadPrecompileOutput {
+    use crate::system::{decode_integer_read, IntegerReadInput};
+    use ReadPrecompileOutput::{Error, OutOfGas};
+
+    if !matches!(read_precompile_preflight_gas(input.len()), Some(cost) if cost <= gas_limit) {
+        return OutOfGas;
+    }
+    let Some(Ok(IntegerReadInput::Index(asset))) = decode_integer_read(0x0808, input) else {
+        return Error("Invalid input".into());
+    };
+    let spot = if asset < 10_000 && (asset as usize) < state.spot_tokens.len() {
+        asset as usize
+    } else if asset >= 100_000_000 && asset % 10 < 2 {
+        let Some(spot) = state.encoded_spot(asset) else {
+            return Error("Invalid spot".into());
+        };
+        spot
+    } else {
+        return Error(format!("Spot asset {asset} is out of range."));
+    };
+    let value = book_value(spot);
+    let Some(gas_used) = read_precompile_total_gas(input.len(), 32) else {
+        return OutOfGas;
+    };
+    if gas_used > gas_limit {
+        return OutOfGas;
+    }
+    let mut bytes = vec![0; 32];
+    bytes[24..].copy_from_slice(&value.to_be_bytes());
+    ReadPrecompileOutput::Ok { gas_used, bytes }
+}
