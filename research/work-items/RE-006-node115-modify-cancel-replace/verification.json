@@ -8,7 +8,7 @@
   "slot_calls": 8,
   "instruction_facts": 181,
   "location_facts": 15,
-  "census_targets": 21,
+  "census_targets": 23,
   "twins": [
     [
       "0x555d440",
@@ -32,6 +32,40 @@
   "literal_facts": 1,
   "paths": 25,
   "reciprocals": 6,
+  "gates": [
+    [
+      "0x58e8970",
+      [
+        "call@0x555e0e5",
+        "call@0x555fd75"
+      ]
+    ],
+    [
+      "0x58e74c0",
+      [
+        "call@0x555e914",
+        "call@0x55605a4"
+      ]
+    ],
+    [
+      "0x23d4790",
+      [
+        "call@0x2c2798c"
+      ]
+    ],
+    [
+      "0x23d76c0",
+      [
+        "call@0x2c281bb"
+      ]
+    ]
+  ],
+  "gate_template_references": [
+    "lea@0x23d7582",
+    "lea@0x23da4b2",
+    "lea@0x58e8925",
+    "lea@0x58e9dd5"
+  ],
   "controls_rejected": [
     {
       "label": "arm X removal reason 2 -> 3",
@@ -231,6 +265,34 @@
       "label": "reciprocal constant loaded into r11 in both twins",
       "rejected_by": [
         "reciprocals: reciprocal constant register arm X consumer dex index"
+      ]
+    },
+    {
+      "label": "crossed check x mode gate je -> jne",
+      "rejected_by": [
+        "gates: gate prologue crossed check x"
+      ]
+    },
+    {
+      "label": "crossed check y mode gate je -> jne",
+      "rejected_by": [
+        "gates: gate prologue crossed check y"
+      ]
+    },
+    {
+      "label": "cgu A crossed check caller passes mode 1 (xor esi,esi -> inc esi)",
+      "rejected_by": [
+        "gates: gate caller mode crossed check cgu A 1 call@0x2c2798c"
+      ]
+    },
+    {
+      "label": "extra crossed check caller without mode 0 (post-place call retargeted)",
+      "rejected_by": [
+        "calls: call arm X post-place",
+        "census: census crossed_check_x",
+        "twin: twin difference list 0x555d440",
+        "paths: path calls arm X cancel, consume, place, refetch and crossed check",
+        "gates: gate references crossed check x"
       ]
     }
   ],

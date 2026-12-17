@@ -402,7 +402,145 @@ def check_reciprocals(ctx, packet):
                     raise ValueError(f'reciprocal operand overwritten {label} {ins.address:#x}')
 
 
-def families(ctx, packet, relocs, text, hashes=True):
+class RefScan:
+    """Every .text instruction whose rel32 or RIP-relative disp32 resolves into a watched range.
+
+    Each 4-byte window of .text is read as a signed displacement that ends an
+    instruction, either last or followed by a 1-, 2- or 4-byte immediate. A window
+    that resolves into a watched range is a candidate. It counts only when decoding
+    its FDE from the start gives an instruction that covers the window and whose
+    branch target or RIP-relative operand lies in the range. A candidate outside
+    every FDE is reported as such. Candidates come from the authenticated image once.
+    For an overlay, windows touching a patched byte are re-read from the overlaid
+    image, and every candidate is re-decoded from it.
+    """
+    IMMEDIATES = (0, 1, 2, 4)
+
+    def __init__(self, image, text, ranges, relocs):
+        self.base, self.size = text['address'], text['size']
+        self.ranges = sorted(ranges)
+        self.relocs = relocs
+        self.candidates = self._scan(image.get(self.base, self.size))
+
+    def _scan(self, raw):
+        out = set()
+        n = len(raw)
+        try:
+            import numpy as np
+        except ImportError:  # pure-Python fallback: same windows, much slower
+            for p in range(n - 3):
+                disp = struct.unpack_from('<i', raw, p)[0]
+                for imm in self.IMMEDIATES:
+                    t = self.base + p + 4 + imm + disp
+                    if any(lo <= t < hi for lo, hi in self.ranges):
+                        out.add(self.base + p)
+            return out
+        buf = np.frombuffer(raw, dtype=np.uint8)
+        chunk = 1 << 23
+        for s in range(0, n - 3, chunk):
+            e = min(n - 3, s + chunk)
+            w = (buf[s:e].astype(np.int64) | (buf[s + 1:e + 1].astype(np.int64) << 8) |
+                 (buf[s + 2:e + 2].astype(np.int64) << 16) | (buf[s + 3:e + 3].astype(np.int64) << 24))
+            w = np.where(w >= 1 << 31, w - (1 << 32), w)
+            p = np.arange(s, e, dtype=np.int64) + self.base
+            for imm in self.IMMEDIATES:
+                t = p + 4 + imm + w
+                hit = np.zeros(e - s, dtype=bool)
+                for lo, hi in self.ranges:
+                    hit |= (t >= lo) & (t < hi)
+                out.update(int(x) for x in p[hit])
+        return out
+
+    def sites(self, ctx, lo, hi):
+        require((lo, hi) in self.ranges, f'unwatched reference range {lo:#x}')
+        windows = set(self.candidates)
+        for va, patch in ctx.image.overlays:
+            for wv in range(max(self.base, va - 3), min(self.base + self.size - 4, va + len(patch)) + 1):
+                disp = struct.unpack('<i', ctx.image.get(wv, 4))[0]
+                if any(lo <= wv + 4 + imm + disp < hi for imm in self.IMMEDIATES):
+                    windows.add(wv)
+        found = set()
+        for wv in windows:
+            f = ctx.fde_of(wv)
+            if f is None:
+                found.add(f'outside-fde@{wv:#x}')
+                continue
+            rows, _ = ctx.decode(f['start'])
+            starts = [r.address for r in rows]
+            i = bisect.bisect_right(starts, wv) - 1
+            if i < 0 or not rows[i].address <= wv < rows[i].address + rows[i].size:
+                continue
+            ins, target = rows[i], None
+            for op in ins.operands:
+                if op.type == X86_OP_MEM and op.mem.base == X86_REG_RIP:
+                    target = ins.address + ins.size + op.mem.disp
+            if target is None and (ins.group(capstone.CS_GRP_JUMP) or ins.mnemonic == 'call'):
+                target = direct_target(ins)
+            if target is not None and lo <= target < hi:
+                found.add(f'{ins.mnemonic}@{ins.address:#x}')
+        return sorted(found, key=lambda s: int(s.split('@')[1], 16))
+
+    def relocation_hits(self, lo, hi):
+        return sorted(f'{slot:#x}' for slot, (_, addend) in self.relocs.items() if lo <= addend < hi)
+
+
+def check_gates(ctx, packet, refs):
+    """Mode-gated bodies: with ESI == 0 the body returns before its first memory access.
+
+    For each body: the decoded prologue ends in `test esi, esi; je E`, and E starts a
+    straight epilogue (`add rsp`, pops, `ret`). Every rel32 or RIP-relative reference
+    to the body start, and every relocation addend there, is a recorded direct call.
+    Each call is directly preceded by `xor esi, esi`. Its FDE has no direct branch
+    to the call and no register-indirect jump. The panic template is referenced only
+    from the gated bodies.
+    """
+    gated = set()
+    for row in packet['gates']:
+        label, fde = row['label'], int(row['fde'], 16)
+        gated.add(fde)
+        rows, by_addr = ctx.decode(fde)
+        n = len(row['prologue'])
+        require([norm_text(r) for r in rows[:n]] == row['prologue'], f'gate prologue {label}')
+        gate = rows[n - 1]
+        epilogue_at = int(row['epilogue_at'], 16)
+        require(gate.mnemonic == 'je' and gate.address == int(row['branch'], 16)
+                and direct_target(gate) == epilogue_at, f'gate branch {label}')
+        require(norm_text(rows[n - 2]) == 'test esi, esi', f'gate test {label}')
+        require(epilogue_at in by_addr, f'gate epilogue start {label}')
+        start = rows.index(by_addr[epilogue_at])
+        epilogue = rows[start:start + len(row['epilogue'])]
+        require([norm_text(r) for r in epilogue] == row['epilogue'], f'gate epilogue {label}')
+        require(epilogue[-1].mnemonic == 'ret' and all(
+            a.address + a.size == b.address for a, b in zip(epilogue, epilogue[1:])), f'gate epilogue shape {label}')
+        require(refs.sites(ctx, fde, fde + 1) == row['callers'], f'gate references {label}')
+        require(refs.relocation_hits(fde, fde + 1) == [], f'gate relocations {label}')
+        for site in row['callers']:
+            mnemonic, address = site.split('@')
+            address = int(address, 16)
+            require(mnemonic == 'call', f'gate caller kind {label}')
+            f = ctx.fde_of(address)
+            crows, _ = ctx.decode(f['start'])
+            k = [r.address for r in crows].index(address)
+            prev = crows[k - 1]
+            require(norm_text(prev) == 'xor esi, esi' and prev.address + prev.size == address,
+                    f'gate caller mode {label} {site}')
+            require(not any(direct_target(r) == address for r in crows
+                            if r.group(capstone.CS_GRP_JUMP)), f'gate caller entered past mode {label} {site}')
+            require(not any(r.mnemonic == 'jmp' and direct_target(r) is None for r in crows),
+                    f'gate caller indirect jump {label} {site}')
+    tpl = packet['gate_template']
+    lo = int(tpl['va'], 16)
+    hi = lo + tpl['range']
+    require(ctx.image.get(lo, len(tpl['prefix'])) == tpl['prefix'].encode('latin-1'), 'gate template bytes')
+    # The message text exists once in the whole file, so no other copy can carry it.
+    require(ctx.image.data.count(tpl['prefix'][1:].encode()) == 1, 'gate template unique in file')
+    sites = refs.sites(ctx, lo, hi)
+    require(sites == tpl['sites'], 'gate template references')
+    require(all(ctx.fde_of(int(s.split('@')[1], 16))['start'] in gated for s in sites), 'gate template owner')
+    require(refs.relocation_hits(lo, hi) == [], 'gate template relocations')
+
+
+def families(ctx, packet, relocs, text, refs, hashes=True):
     return [
         ('fdes', lambda: check_fdes(ctx, packet, hashes)),
         ('calls', lambda: check_calls(ctx, packet)),
@@ -414,11 +552,12 @@ def families(ctx, packet, relocs, text, hashes=True):
         ('twin', lambda: check_twin(ctx, packet)),
         ('paths', lambda: check_paths(ctx, packet)),
         ('reciprocals', lambda: check_reciprocals(ctx, packet)),
+        ('gates', lambda: check_gates(ctx, packet, refs)),
     ]
 
 
-def check_all(ctx, packet, relocs, text, hashes=True):
-    for _, run in families(ctx, packet, relocs, text, hashes):
+def check_all(ctx, packet, relocs, text, refs, hashes=True):
+    for _, run in families(ctx, packet, relocs, text, refs, hashes):
         run()
 
 
@@ -446,7 +585,11 @@ def main():
     relocs = relocations(image)
     text = [s for s in image.secs if s['name'] == '.text'][0]
     md = decoder()
-    check_all(Ctx(image, fdes, md), packet, relocs, text)
+    ranges = [(int(r['fde'], 16), int(r['fde'], 16) + 1) for r in packet['gates']]
+    template = packet['gate_template']
+    ranges.append((int(template['va'], 16), int(template['va'], 16) + template['range']))
+    refs = RefScan(image, text, ranges, relocs)
+    check_all(Ctx(image, fdes, md), packet, relocs, text, refs)
     rejected = []
     for control in packet['controls']:
         # One overlay, or several ('patches') when codegen twins must change together.
@@ -458,7 +601,7 @@ def main():
         # Body hashes are deliberately skipped for overlays: each corruption must
         # be caught by a semantic fact family, evaluated independently.
         hits = []
-        for family, run in families(altered, packet, relocs, text, hashes=False):
+        for family, run in families(altered, packet, relocs, text, refs, hashes=False):
             try:
                 run()
             except ValueError as exc:
@@ -477,6 +620,8 @@ def main():
         'twins': [[t['a'], t['b'], t['instructions'], len(t['differences'])] for t in packet['twins']],
         'literal_facts': len(packet['literals']), 'paths': len(packet['paths']),
         'reciprocals': len(packet['reciprocals']),
+        'gates': [[r['fde'], r['callers']] for r in packet['gates']],
+        'gate_template_references': packet['gate_template']['sites'],
         'controls_rejected': rejected,
         'scope': 'selected static facts and call edges; not runtime or whole-component equivalence',
     }

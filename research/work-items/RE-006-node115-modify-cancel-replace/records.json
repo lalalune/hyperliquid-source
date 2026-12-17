@@ -2209,6 +2209,20 @@
     "call@0x23f2d2a",
     "call@0x2c27f19"
    ]
+  },
+  {
+   "label": "crossed_check_cgu_a_1",
+   "target": "0x23d4790",
+   "sites": [
+    "call@0x2c2798c"
+   ]
+  },
+  {
+   "label": "crossed_check_cgu_a_2",
+   "target": "0x23d76c0",
+   "sites": [
+    "call@0x2c281bb"
+   ]
   }
  ],
  "twins": [
@@ -3784,6 +3798,182 @@
      "bb"
     ]
    ]
+  },
+  {
+   "label": "crossed check x mode gate je -> jne",
+   "expect": "gates",
+   "patches": [
+    [
+     "0x58e8984",
+     "85"
+    ]
+   ]
+  },
+  {
+   "label": "crossed check y mode gate je -> jne",
+   "expect": "gates",
+   "patches": [
+    [
+     "0x58e74d4",
+     "85"
+    ]
+   ]
+  },
+  {
+   "label": "cgu A crossed check caller passes mode 1 (xor esi,esi -> inc esi)",
+   "expect": "gates",
+   "patches": [
+    [
+     "0x2c2798a",
+     "ffc6"
+    ]
+   ]
+  },
+  {
+   "label": "extra crossed check caller without mode 0 (post-place call retargeted)",
+   "expect": "gates",
+   "patches": [
+    [
+     "0x555e0da",
+     "92a83800"
+    ]
+   ]
   }
- ]
+ ],
+ "gates": [
+  {
+   "label": "crossed check x",
+   "fde": "0x58e8970",
+   "prologue": [
+    "push rbp",
+    "push r15",
+    "push r14",
+    "push r13",
+    "push r12",
+    "push rbx",
+    "sub rsp, 0x308",
+    "test esi, esi",
+    "je 0x58e9d51"
+   ],
+   "branch": "0x58e8983",
+   "epilogue_at": "0x58e9d51",
+   "epilogue": [
+    "add rsp, 0x308",
+    "pop rbx",
+    "pop r12",
+    "pop r13",
+    "pop r14",
+    "pop r15",
+    "pop rbp",
+    "ret"
+   ],
+   "callers": [
+    "call@0x555e0e5",
+    "call@0x555fd75"
+   ]
+  },
+  {
+   "label": "crossed check y",
+   "fde": "0x58e74c0",
+   "prologue": [
+    "push rbp",
+    "push r15",
+    "push r14",
+    "push r13",
+    "push r12",
+    "push rbx",
+    "sub rsp, 0x308",
+    "test esi, esi",
+    "je 0x58e88a1"
+   ],
+   "branch": "0x58e74d3",
+   "epilogue_at": "0x58e88a1",
+   "epilogue": [
+    "add rsp, 0x308",
+    "pop rbx",
+    "pop r12",
+    "pop r13",
+    "pop r14",
+    "pop r15",
+    "pop rbp",
+    "ret"
+   ],
+   "callers": [
+    "call@0x555e914",
+    "call@0x55605a4"
+   ]
+  },
+  {
+   "label": "crossed check cgu A 1",
+   "fde": "0x23d4790",
+   "prologue": [
+    "push rbp",
+    "push r15",
+    "push r14",
+    "push r13",
+    "push r12",
+    "push rbx",
+    "sub rsp, 0x358",
+    "test esi, esi",
+    "je 0x23d744a"
+   ],
+   "branch": "0x23d47a3",
+   "epilogue_at": "0x23d744a",
+   "epilogue": [
+    "add rsp, 0x358",
+    "pop rbx",
+    "pop r12",
+    "pop r13",
+    "pop r14",
+    "pop r15",
+    "pop rbp",
+    "ret"
+   ],
+   "callers": [
+    "call@0x2c2798c"
+   ]
+  },
+  {
+   "label": "crossed check cgu A 2",
+   "fde": "0x23d76c0",
+   "prologue": [
+    "push rbp",
+    "push r15",
+    "push r14",
+    "push r13",
+    "push r12",
+    "push rbx",
+    "sub rsp, 0x358",
+    "test esi, esi",
+    "je 0x23da37a"
+   ],
+   "branch": "0x23d76d3",
+   "epilogue_at": "0x23da37a",
+   "epilogue": [
+    "add rsp, 0x358",
+    "pop rbx",
+    "pop r12",
+    "pop r13",
+    "pop r14",
+    "pop r15",
+    "pop rbp",
+    "ret"
+   ],
+   "callers": [
+    "call@0x2c281bb"
+   ]
+  }
+ ],
+ "gate_template": {
+  "label": "book is crossed panic template",
+  "va": "0x43f060",
+  "range": 32,
+  "prefix": "\u0015book is crossed book=",
+  "sites": [
+   "lea@0x23d7582",
+   "lea@0x23da4b2",
+   "lea@0x58e8925",
+   "lea@0x58e9dd5"
+  ]
+ }
 }

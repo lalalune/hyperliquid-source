@@ -9,7 +9,7 @@
   location records, literals and CFG walks. **Inference** for role names ("cancel",
   "place", "journal", "perp", "spot"), marked where used. Unresolved items are listed at the end.
 - Scope included: the three copies of the single-modify operation, their removal → journal
-  hand-off → re-placement → refetch → crossed-check sequence, the binding of each removal to the
+  hand-off → re-placement → refetch sequence and its disabled crossed-check call, the binding of each removal to the
   unlink twins and of each re-placement to `insert_order`, the ring-append twins and the
   shared-insert twins, journal element-size pairing, both book fetch contracts, and the reason
   bytes that distinguish modify from the post-match cancel loop.
@@ -28,7 +28,8 @@ make verify catalogue-check
 ```
 
 Run with Python 3.12.3, Capstone 5.0.7 (the verifier requires that exact version) and NumPy
-2.3.5. NumPy is optional; a pure-Python fallback runs the census. The run takes about 25 s.
+2.3.5. NumPy is optional; a pure-Python fallback runs the censuses much more slowly. The run takes
+about 40 s.
 `verify.py` authenticates the whole-file SHA-256 and reads eh_frame through
 `tools/fde_extents.py`. It decodes every listed FDE body from its start and checks FDE extents and
 body SHA-256 values. It re-derives every record and requires `verification.json` to equal the run's
@@ -39,8 +40,9 @@ and nothing touches the network.
 
 Coordinates are ELF virtual addresses. `records.json` holds 63 FDE identities (291,314 bytes),
 70 direct calls, 8 relocated-slot calls, 181 instruction facts, 15 location records, 1
-literal, 21 whole-`.text` caller censuses, 3 codegen twin pairs, 25 CFG walks and 6
-reciprocal-division checks.
+literal, 23 whole-`.text` caller censuses, 3 codegen twin pairs, 25 CFG walks, 6
+reciprocal-division checks, 4 mode-gated bodies with their whole-`.text` reference censuses,
+and 1 panic-template reference census.
 
 ### Entry (prior work credited)
 
@@ -116,8 +118,10 @@ At entry, R12 = order, R14 = identity (user) and R15 = exchange. Slot `0x64e5b38
    - The walk takes result word `0x1a2` (ok) and result flag bit `+0x59` set; a clear flag
      branches to `0x555e29d`, which is not followed here.
    - When the tag is not 2, `0x58f87f0(book, &user, result+0x40, &copy)` runs.
-   - Then `0x58e8970(book, 0)` runs. It contains `mod.rs:1153:17`, the crossed-book check
-     credited to `RE-006-node115-orderbook-closure`.
+   - Then `0x58e8970(book, 0)` is called (`xor esi, esi` at `0x555e0e3`). Its body contains the
+     `mod.rs:1153:17` crossed-book panic. Its gate `test esi, esi; je 0x58e9d51` sends mode 0
+     straight to the epilogue, so this call does nothing (see "Crossed-book check is disabled"
+     below).
 
 ### Arm Y: book table at `exchange+0x3ae0`, journal element `0x2c8`
 
@@ -137,7 +141,7 @@ At entry, R12 = order, R14 = identity (user) and R15 = exchange. Slot `0x64e5b38
 - **Refetch.** `0x5af06d0(out, key, exchange)` uses the same table formula and returns
   `{Vec{0, 8, 0}, book, exchange}`.
 - **Final gates.** The same result-word, flag and tag gates apply. Then `0x58f8d30` runs, followed
-  by the crossed check `0x58e74c0(book, 0)`.
+  by the disabled crossed-check call `0x58e74c0(book, 0)` (`xor esi, esi` at `0x555e912`).
 
 ### The twin and the CGU-A copy
 
@@ -151,8 +155,49 @@ The CGU-A copy `0x2c26ca0` has the same `cmp rcx,2; je` guard and passes **R9D =
 `0x2c2755e` and `0x2c27f13`. These reach the inline-unlink bodies `0x23ce3e0` and `0x23d0600`,
 which contain `book_orders.rs:137:44` and `145:44`. It places through
 `0x2c3a010 → … → 0x23ebea0 → 0x23cd2d0` and `0x22e7ad0 → … → 0x23f0a80 → 0x23cd700`. Its crossed
-checks are `0x23d4790` and `0x23d76c0`. CGU-A coverage is limited to call edges, the guard and the
+checks are `0x23d4790` and `0x23d76c0`, called with mode 0 at `0x2c2798c` and `0x2c281bb`. CGU-A coverage is limited to call edges, the guard and the
 reason immediates; no CFG walks were recorded for it.
+
+### Crossed-book check is disabled in #115
+
+Each of the four bodies that contain the `mod.rs:1153:17` panic opens with the same gate:
+
+| Body | Gate (`test esi, esi` / `je`) | Epilogue target | Frame |
+| --- | --- | --- | --- |
+| `0x58e8970` | `0x58e8981` / `0x58e8983` | `0x58e9d51` | `0x308` |
+| `0x58e74c0` | `0x58e74d1` / `0x58e74d3` | `0x58e88a1` | `0x308` |
+| `0x23d4790` | `0x23d47a1` / `0x23d47a3` | `0x23d744a` | `0x358` |
+| `0x23d76c0` | `0x23d76d1` / `0x23d76d3` | `0x23da37a` | `0x358` |
+
+Each body starts with six pushes and `sub rsp, frame`. Each epilogue target starts a straight
+`add rsp, frame`, `pop rbx/r12/r13/r14/r15/rbp`, `ret`. With ESI = 0, the body returns before it
+touches anything but its own stack.
+
+The whole-`.text` reference census covers rel32 operands, RIP-relative operands and relocation
+addends. It finds exactly six references to the four entries, all direct calls:
+
+- `0x555e0e5` and `0x555fd75` call `0x58e8970`;
+- `0x555e914` and `0x55605a4` call `0x58e74c0`;
+- `0x2c2798c` calls `0x23d4790`, and `0x2c281bb` calls `0x23d76c0`.
+
+No relocation addend points at any of them. At each call site:
+
+- the preceding instruction is `xor esi, esi`;
+- no branch in the caller targets the call;
+- the caller has no register-indirect jump.
+
+The template `"book is crossed book="` (`0x43f060`, length byte `0x15`) occurs once in the file. Its
+only references are `lea rdi` at `0x58e9dd5`, `0x58e8925`, `0x23d7582` and `0x23da4b2`, all inside the
+four gated bodies, and no relocation addend points into it.
+
+**The crossed-book assertion is therefore never evaluated on any #115 path.**
+
+This corrects the wording inherited from `RE-006-node115-orderbook-closure`. That packet says the
+`:1153:17` location is "enforced by `Book::is_crossed` & `Book::assert_not_crossed`", but in #115
+the check is compiled and never runs. The crate's `Book::assert_not_crossed`
+(`src/node115-orderbook/src/matching.rs:823`) is a test helper with no executed #115 counterpart.
+A modify model must not call it after re-placement, because the target continues where the
+assertion would panic.
 
 ### Journal pairing and reason bytes
 
@@ -222,7 +267,8 @@ Not yet implemented; this packet changes no Rust code. Compared with
 - **Differs, and not modeled:**
   - The binary skips the removal when the lookup tag is 2 but still places.
   - The removal's journal is consumed before placement.
-  - A post-place call and a crossed-book check follow the re-placement.
+  - A post-place call follows the re-placement. The crossed-book check call after it is disabled:
+    mode 0, gated off in all four bodies. It must not be modelled as an assertion.
   - Modify passes reason 2, while the post-match loop passes 5 or 1.
   - The `#115` kind-3 removal record has no size field (`RE-006-node115-book-order-unlink`), but
     the crate's `LevelDiffEvent::OrderRemoved` carries `sz`.
@@ -272,6 +318,13 @@ Unresolved:
 No gate change is requested.
 
 ## Review corrections
+
+- **Crossed-book check (bytes review).** The first version listed a crossed-book check as the last
+  step of modify and as a behaviour to add to the Rust model. In #115 the check is gated by its
+  second argument, and all six callers pass 0. The packet now records the gates, the whole-`.text`
+  caller and template censuses, and four controls: inverting either CGU-B gate (`0x58e8984` or
+  `0x58e74d4`, `84→85`), turning the CGU-A caller's `xor esi, esi` into `inc esi` (`0x2c2798a`), and
+  retargeting the post-place call at `0x555e0d9` to `0x58e8970`. Each is rejected by `gates`.
 
 - **Mechanical re-derivation of the reasons and the /10000 split.** A review showed that the first
   version proved neither claim mechanically. Overlays that clobber R9 before `0x5903a91`, or
