@@ -172,6 +172,11 @@ pub fn max_withdrawable_for_user(
     if total_equity <= 0 || !share_fraction.is_finite() || share_fraction <= 0.0 {
         return 0;
     }
+    // A share is a fraction of the whole vault: cap it at 1.0 so a
+    // corrupted weight above 100% cannot make the withdrawable amount
+    // exceed the vault's total equity (the guards above already refuse
+    // non-finite and non-positive shares; the upper bound was missing).
+    let share_fraction = share_fraction.min(1.0);
     let user_equity = sat_trunc_i64(share_fraction * (total_equity as f64));
     if user_equity <= 0 {
         return 0;
