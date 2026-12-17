@@ -56,3 +56,46 @@ impl<T: FnMut() -> Poll<()>> Delay<T> {
         }
     }
 }
+
+use super::super::completion::{greeting::Greeting, Completion};
+use std::net::SocketAddrV4;
+
+/// Logical input to error conversion. The fallback owns the copied message.
+/// Its kind is the observed byte, independent of host ErrorKind numbering.
+#[derive(Debug, PartialEq, Eq)]
+pub enum ConnectError {
+    Word(u64),
+    Resolution { kind: u8, message: String },
+}
+
+pub enum Next<T> {
+    Send(FirstPoll, Greeting),
+    Wait(Delay<T>),
+    Unhandled(FirstPoll, Completion),
+}
+
+impl FirstPoll {
+    /// Continue a queue connect from this attempt on normal helper returns.
+    /// The diagnostic borrows the converted error until reporting finishes.
+    pub fn after_connect<E, T>(
+        self,
+        result: Completion,
+        convert: impl FnOnce(ConnectError) -> E,
+        report: impl FnOnce(SocketAddrV4, &E),
+        arm: impl FnOnce(Duration) -> T,
+    ) -> Next<T> {
+        let input = match self.greeting(result) {
+            Ok(greeting) => return Next::Send(self, greeting),
+            Err(Completion::MissingError | Completion::Error(0)) => ConnectError::Resolution {
+                kind: 20,
+                message: "could not resolve to any address".to_owned(),
+            },
+            Err(Completion::Error(word)) => ConnectError::Word(word),
+            Err(other) => return Next::Unhandled(self, other),
+        };
+        let error = convert(input);
+        report(self.destination, &error);
+        drop(error);
+        Next::Wait(self.retry_delay(arm))
+    }
+}
