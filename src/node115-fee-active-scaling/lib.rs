@@ -1011,3 +1011,52 @@ pub fn compact_volume(rows: &mut VecDeque<VolumeRow>, bits: u32) -> Option<&mut 
     };
     Some(&mut rows[index].words)
 }
+
+/// Existing user volume state. The two totals are scaled then raw.
+#[derive(Default)]
+pub struct UserVolume {
+    pub totals: [u64; 2],
+    pub rows: VecDeque<VolumeRow>,
+}
+
+/// Projection boundaries, not errors reported by the node.
+#[derive(Debug, PartialEq, Eq)]
+pub enum CompactStop {
+    ResolveUser([u8; 20]),
+    PromoteUser([u8; 20], u32),
+    PromoteAggregate(u32),
+}
+
+/// Compact portion of the fill ledger. Supply unique resolved identities
+/// and signed-key ordered rows. The outer user index is fixture-independent
+/// and makes no claim about hash table layout or missing-user allocation.
+#[derive(Default)]
+pub struct CompactVolumes {
+    pub users: alloc::collections::BTreeMap<[u8; 20], UserVolume>,
+    pub aggregate: VecDeque<VolumeRow>,
+}
+
+impl CompactVolumes {
+    fn resolved(&mut self, user: &[u8; 20]) -> Result<&mut UserVolume, CompactStop> {
+        self.users
+            .get_mut(user)
+            .ok_or(CompactStop::ResolveUser(*user))
+    }
+}
+
+impl VolumeLedger for CompactVolumes {
+    type Stop = CompactStop;
+
+    fn user_totals(&mut self, user: &[u8; 20]) -> Result<&mut [u64; 2], Self::Stop> {
+        Ok(&mut self.resolved(user)?.totals)
+    }
+
+    fn by_key(&mut self, user: &[u8; 20], key: u32) -> Result<&mut [u64; 2], Self::Stop> {
+        compact_volume(&mut self.resolved(user)?.rows, key)
+            .ok_or(CompactStop::PromoteUser(*user, key))
+    }
+
+    fn aggregate(&mut self, key: u32) -> Result<&mut [u64; 2], Self::Stop> {
+        compact_volume(&mut self.aggregate, key).ok_or(CompactStop::PromoteAggregate(key))
+    }
+}
