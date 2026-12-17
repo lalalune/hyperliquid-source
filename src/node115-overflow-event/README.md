@@ -7,4 +7,5 @@ behind it: a VecDeque while small, a BTreeMap from 64 entries, and back to a
 deque below 32 (0x3cded00 is the AdaptiveMap<u8, Site>::insert instance).
 
 Evidence: research/work-items/RE-001-node115-overflow-event-identity
-(0x4524e40 relocation-qualified; 0x3cded00 not matched). MIT licensed.
+(0x4524e40 overflow_event and 0x4524c20 reset relocation-qualified;
+0x3cded00 not matched). MIT licensed.

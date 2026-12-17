@@ -1,7 +1,7 @@
 {
  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
  "rustc": "rustc 1.95.0 (59807616e 2026-04-14)",
- "build": "cargo build --release --offline --lib of src/node115-overflow-event (codegen-units=16, overflow-checks=true), RUSTFLAGS=-C save-temps; final codegen-unit object",
+ "build": "cargo build --release --offline of probe/ (lto=thin, overflow-checks=true, codegen-units=16, tikv-jemallocator), RUSTFLAGS=-C save-temps; post-ThinLTO node115_overflow_event objects",
  "records": [
   {
    "label": "overflow_event::overflow_event",
@@ -191,6 +191,278 @@
     "0x64df520",
     "0x64fdb00",
     "0x64e1000",
+    "0x64fdb00",
+    "0x63f0a50",
+    "0x64fdb00",
+    "0x64e1000",
+    "0x64df4c0"
+   ]
+  },
+  {
+   "label": "overflow_event::reset",
+   "symbol": "_ZN22node115_overflow_event14overflow_event5reset",
+   "start": 72502304,
+   "end": 72502835,
+   "source_offset": 369,
+   "source_body_sha256": "a0e8eba17abd0632eddadec93eb360eb0c20b3566c07e75d4c3ca79c92d3cdb9",
+   "target_body_sha256": "16368d80f107f55e52f18d1b7eb320738f19e2f27ce33b00b6d2d942da126eb4",
+   "relocations": [
+    {
+     "offset": 9,
+     "kind": 2,
+     "width": 4,
+     "addend": 36
+    },
+    {
+     "offset": 33,
+     "kind": 2,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 46,
+     "kind": 2,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 53,
+     "kind": 2,
+     "width": 4,
+     "addend": -3
+    },
+    {
+     "offset": 69,
+     "kind": 2,
+     "width": 4,
+     "addend": 4
+    },
+    {
+     "offset": 84,
+     "kind": 2,
+     "width": 4,
+     "addend": 12
+    },
+    {
+     "offset": 96,
+     "kind": 2,
+     "width": 4,
+     "addend": 28
+    },
+    {
+     "offset": 103,
+     "kind": 2,
+     "width": 4,
+     "addend": 20
+    },
+    {
+     "offset": 157,
+     "kind": 2,
+     "width": 4,
+     "addend": 12
+    },
+    {
+     "offset": 169,
+     "kind": 9,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 215,
+     "kind": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 230,
+     "kind": 2,
+     "width": 4,
+     "addend": 0
+    },
+    {
+     "offset": 241,
+     "kind": 2,
+     "width": 4,
+     "addend": 8
+    },
+    {
+     "offset": 255,
+     "kind": 2,
+     "width": 4,
+     "addend": 20
+    },
+    {
+     "offset": 271,
+     "kind": 2,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 292,
+     "kind": 2,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 314,
+     "kind": 2,
+     "width": 4,
+     "addend": 36
+    },
+    {
+     "offset": 321,
+     "kind": 2,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 328,
+     "kind": 2,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 344,
+     "kind": 9,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 360,
+     "kind": 2,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 373,
+     "kind": 2,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 384,
+     "kind": 9,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 391,
+     "kind": 2,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 398,
+     "kind": 2,
+     "width": 4,
+     "addend": -3
+    },
+    {
+     "offset": 414,
+     "kind": 2,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 420,
+     "kind": 9,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 427,
+     "kind": 2,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 435,
+     "kind": 9,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 453,
+     "kind": 2,
+     "width": 4,
+     "addend": 0
+    },
+    {
+     "offset": 464,
+     "kind": 2,
+     "width": 4,
+     "addend": 8
+    },
+    {
+     "offset": 478,
+     "kind": 2,
+     "width": 4,
+     "addend": 20
+    },
+    {
+     "offset": 494,
+     "kind": 2,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 504,
+     "kind": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 511,
+     "kind": 2,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 519,
+     "kind": 9,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 527,
+     "kind": 9,
+     "width": 4,
+     "addend": -4
+    }
+   ],
+   "target_destinations": [
+    "0x64fdb28",
+    "0x64fdb00",
+    "0x64fdb00",
+    "0x64fdb01",
+    "0x64fdb08",
+    "0x64fdb10",
+    "0x64fdb20",
+    "0x64fdb18",
+    "0x64fdb10",
+    "0x64df4a0",
+    "0x3904070",
+    "0x64fdb04",
+    "0x64fdb0c",
+    "0x64fdb18",
+    "0x64fdb00",
+    "0x64fdb00",
+    "0x64fdb28",
+    "0x648f290",
+    "0x648f2b8",
+    "0x64df9f0",
+    "0x64fdb00",
+    "0x64fdb00",
+    "0x64e0ff0",
+    "0x64fdb00",
+    "0x64fdb01",
+    "0x648f4e0",
+    "0x64df520",
+    "0x64fdb00",
+    "0x64e1000",
+    "0x64fdb04",
+    "0x64fdb0c",
+    "0x64fdb18",
     "0x64fdb00",
     "0x63f0a50",
     "0x64fdb00",

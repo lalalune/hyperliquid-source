@@ -26,6 +26,12 @@ pub fn overflow_event(kind: u8) {
     EVENTS.write().insert(kind, Site { file: loc.file(), line: loc.line() });
 }
 
+/// Forgets every recorded call site (node #115 0x4524c20, GOT slot 0x64e6b50).
+pub fn reset() {
+    let mut events = EVENTS.write();
+    *events = AdaptiveMap::new();
+}
+
 /// Latest recorded call site for kind.
 pub fn last_site(kind: u8) -> Option<Site> {
     EVENTS.read().get(&kind).copied()
