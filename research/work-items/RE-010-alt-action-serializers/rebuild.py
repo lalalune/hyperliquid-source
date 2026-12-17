@@ -7,6 +7,7 @@ Without arguments: replay bodies.bin and comparison.json against the target.
 import argparse
 import collections
 from concurrent.futures import ThreadPoolExecutor
+import importlib.util
 import json
 import os
 from pathlib import Path
@@ -38,8 +39,9 @@ TRIPLE = 'x86_64-unknown-linux-gnu'
 FIXED = Path('/tmp/node115-re010-action-serializers')
 # rustc merges its codegen units down to a limit, which decides what LLVM can inline and share.
 # The node holds these serializers in several crates with different merges, so no one limit fits.
+# `separate-unit` gives the token writer a caller in another unit, as in the node, so it keeps its pointer argument.
 # `inline-maps` marks the map writer `#[inline]`: the target has callers with and without it built in.
-BUILDS = {'': (24, 15, 12, 6, 3, 2), 'inline-maps': (16, 7, 5, 4, 2)}
+BUILDS = {'': (24, 15, 12, 6, 3, 2), 'inline-maps': (16, 7, 5, 4, 2), 'separate-unit': (4, 3)}
 BASIS = {'literals': 'its string literals and jump tables agree', 'code': 'library generic, identified by code alone'}
 
 
@@ -300,13 +302,14 @@ def reused(stored):
     return out
 
 
-def window(index, record, image, called=frozenset(), reuse=frozenset()):
+def window(index, record, image, called=frozenset(), reuse=frozenset(), other=frozenset()):
     start, evidence = record['start'], f'{REL}/comparison.json'
     name = re.findall(r'\.\.(\w+?)(?:\$GT\$|\$u20\$as)', record['symbol']) if own(record['symbol']) else []
     attributed = bool(name) or own(record['symbol']) or start in called
     what = (f'Serialize for {name[-1]}' if name else
             f'Serializer generic instantiated for an Action payload ({record["symbol"]})' if attributed else
             f'serde/rmp-serde generic instance, caller not established ({record["symbol"]})')
+    what += ' (same compiled body as a lower copy, but some callees differ: another serializer)' if start in other else ''
     extra = {} if own(record['symbol']) else {'dependency': 'vendored-crates'}
     return dict(id=f'node115-alt-action-serialize-{start:x}', label=what,
                 component='action-wire' if attributed else 'foundation', **extra, target='node115',
@@ -319,14 +322,31 @@ def window(index, record, image, called=frozenset(), reuse=frozenset()):
                 evidence=evidence, relocations=dict(path=evidence, pointer=['records', index, 'relocations']))
 
 
-def reuse_withdrawn():
-    """Copies whose callees differ from their canonical (rule h): never registered as reuse.
+def reuse_withdrawn(stored):
+    """Copies that call other functions than their canonical (rule h): never registered as reuse.
 
-    The table is research/work-items/RE-005-node115-reuse-callee-audit/table.json (audit 2026-12-17).
+    research/work-items/RE-005-node115-reuse-callee-audit judged the first-party copies of the first record;
+    its table stands. Records found since are compared here with the same comparison, library generics included.
+    Returns the copies that are left out, and the new payload copies that are kept although callees differ: their
+    own names and keys identify the type, only the serializer they write to is another one. Their label says so.
     """
-    path = ROOT / 'research/work-items/RE-005-node115-reuse-callee-audit/table.json'
-    document = json.loads(path.read_text())
-    return set(int(r['start'], 16) for r in document['rows'] if r['verdict'] in document['fail'])
+    home = ROOT / 'research/work-items/RE-005-node115-reuse-callee-audit'
+    document = json.loads((home / 'table.json').read_text())
+    out = set(int(r['start'], 16) for r in document['rows'] if r['verdict'] in document['fail'])
+    judged = {r['start'] for r in json.loads((home / 'snapshot/first-serializer-record.json').read_text())['records']}
+    spec = importlib.util.spec_from_file_location('reuse_callee_audit', home / 'audit.py')
+    audit = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(audit)
+    image, first, kept = audit.Image(NODE.read_bytes()), {}, set()
+    for r in sorted(stored, key=lambda r: r['start']):
+        key = r['source_offset'], r['symbol'], None if own(r['symbol']) else json.dumps(r['refers'])
+        canonical = first.setdefault(key, r)
+        if canonical is r or r['start'] in judged:
+            continue
+        if any(audit.site(image, r['start'], canonical['start'], f, w[1])['result'] in audit.FAIL
+               for f, w in zip(r['relocations'], r['refers']) if w[0] == 'symbol' and f['kind'] == PLT32):
+            (kept if own(r['symbol']) and r['basis'] == 'literals' else out).add(r['start'])
+    return out, kept
 
 
 def register(image, stored):
@@ -335,7 +355,7 @@ def register(image, stored):
     taken = sorted((w['start'], w['end']) for w in load_registry(ROOT)['windows']
                    if w['target'] == 'node115' and not w['source']['path'].startswith(REL + '/'))
     import bisect
-    withdrawn = reuse_withdrawn()
+    withdrawn, other = reuse_withdrawn(stored)
     added, called, again = [], action_called(image, stored), reused(stored)
     for index, record in enumerate(stored):
         if record['symbol'].startswith(VENDORED):
@@ -344,7 +364,7 @@ def register(image, stored):
             continue
         at = bisect.bisect_left(taken, (record['end'],))
         if not any(end > record['start'] for _, end in taken[max(0, at - 4):at]):
-            added.append(window(index, record, image, called, again))
+            added.append(window(index, record, image, called, again, other))
     shard['windows'] += added
     SHARD.write_text(json.dumps(shard, separators=(',', ':'), ensure_ascii=False) + '\n')
     return len(added), sum(w['end'] - w['start'] for w in added)

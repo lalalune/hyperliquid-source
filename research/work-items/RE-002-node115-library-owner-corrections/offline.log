@@ -1,0 +1,10 @@
+node 115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+$ python3 -B research/work-items/RE-002-node115-library-owner-corrections/owners.py --derive
+DERIVED 246 trait-impl windows and 9 literals
+exit 0
+$ python3 -B research/work-items/RE-002-node115-library-owner-corrections/owners.py --check
+CHECKED 255 windows
+exit 0
+$ python3 -B research/work-items/RE-002-node115-library-owner-corrections/locations.py
+LOCATIONS 246 trait-impl windows, 80 reference a Location in the trait crate: [('bytes', 31), ('serde_core', 49)]
+exit 0

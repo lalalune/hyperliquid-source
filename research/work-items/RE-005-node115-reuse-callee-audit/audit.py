@@ -84,7 +84,8 @@ class Image:
 
 
 # The record this audit judged, where the packet has a newer one since.
-AUDITED = {"RE-010-alt-action-deserializers": HERE / "first-decoder-record.json"}
+AUDITED = {"RE-010-alt-action-serializers": HERE / "snapshot/first-serializer-record.json",
+           "RE-010-alt-action-deserializers": HERE / "first-decoder-record.json"}
 
 
 def load(packet, current=False):
