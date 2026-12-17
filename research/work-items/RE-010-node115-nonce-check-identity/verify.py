@@ -4,6 +4,7 @@ Never runs either ELF."""
 import argparse
 import json
 from pathlib import Path
+import re
 import struct
 import subprocess
 import sys
@@ -61,6 +62,12 @@ def target():
     return out
 
 
+def stable(name):
+    """Cargo hashes the clone path of the chrono path dependency into -C metadata, so legacy
+    17h<16 hex>E symbol hashes differ between clones. Record names without them."""
+    return re.sub(r"17h[0-9a-f]{16}E$", "E", name)
+
+
 def symbols(data, secs):
     _, tab = section(data, secs, ".symtab")
     _, names = section(data, secs, ".strtab")
@@ -92,7 +99,7 @@ def build(path):
             require(NAMES[dest] in syms[callee][0], "callee kind")
             mine.setdefault(dest, callee)
             require(mine[dest] == callee, "callee identity")
-            frows.append(dict(offset=off + 1, width=4, type=4, addend=-4, symbol=syms[callee][0],
+            frows.append(dict(offset=off + 1, width=4, type=4, addend=-4, symbol=stable(syms[callee][0]),
                               target_va=hex(dest)))
         bodies.append(body)
         rows.append(frows)
