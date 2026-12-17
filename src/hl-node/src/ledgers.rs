@@ -42,6 +42,7 @@ use crate::delegation;
 use crate::epochs::EpochTracker;
 use crate::l1_validators::L1Validators;
 use crate::perp_ledger::PerpLedger;
+use crate::trades::Trading;
 use crate::spot_send::TokenIds;
 use crate::validators;
 
@@ -468,6 +469,7 @@ impl Ledgers {
             delegation::encode(&self.delegations),
             validators::encode(&self.validators),
             self.epochs.encode(),
+            Trading::encode(self.perps.trading.as_ref()),
             self.l1_validators.encode(),
         ];
         while sections.last().is_some_and(|bytes| bytes.iter().all(|&byte| byte == 0)) {
@@ -590,6 +592,9 @@ impl Ledgers {
         }
         if !input.is_empty() {
             out.epochs = EpochTracker::decode(input)?;
+        }
+        if !input.is_empty() {
+            out.perps.trading = Trading::decode(input)?;
         }
         if !input.is_empty() {
             out.l1_validators = L1Validators::decode(input)?;
@@ -786,7 +791,14 @@ mod tests {
 
     /// The state before epochs were stored.
     fn without_epochs() -> Ledgers {
-        Ledgers { epochs: EpochTracker::default(), ..without_l1_validators() }
+        Ledgers { epochs: EpochTracker::default(), ..without_trading() }
+    }
+
+    /// The state before trades were stored.
+    fn without_trading() -> Ledgers {
+        let mut ledgers = without_l1_validators();
+        ledgers.perps.trading = None;
+        ledgers
     }
 
     /// The state before the validators of the L1 were stored.
@@ -926,6 +938,7 @@ mod tests {
             without_delegations(),
             without_validators(),
             without_epochs(),
+            without_trading(),
             without_l1_validators(),
         ]
         .map(|ledgers| ledgers.encode());

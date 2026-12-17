@@ -1029,3 +1029,40 @@ fn distribution_basis_rounding_at_binary64_integer_boundary() {
         assert_eq!(followers[0].vault_entry_usd, remainder, "offset {offset}");
     }
 }
+
+#[test]
+fn distribution_stops_at_high_bit_basis_before_row_writes() {
+    use std::panic::{catch_unwind, AssertUnwindSafe};
+    use vaults::distribute::{distribute_vault, VaultFollowerDistributeState};
+
+    let row = |id, weight_fraction, vault_entry_usd| VaultFollowerDistributeState {
+        user: [id; 20],
+        weight_fraction,
+        vault_entry_usd,
+        net_deposit: 8_000_000,
+    };
+    // #115 0x44aa145 branches on the sign bit of row +8, inside the loop.
+    for invalid in [i64::MIN, -1] {
+        let original = [
+            row(1, 0.25, i64::MAX),
+            row(2, 0.25, invalid),
+            row(3, 0.5, 0),
+        ];
+        let mut followers = original;
+        let result = catch_unwind(AssertUnwindSafe(|| {
+            distribute_vault(
+                Some(20_000_000),
+                40_000_000,
+                20_000_000,
+                40_000_000,
+                0.125,
+                &mut followers,
+            )
+        }));
+        assert!(result.is_err(), "expected conversion failure for {invalid}");
+        // MAX rounds to 2^63 before halving. No commission on the loss.
+        assert_eq!(followers[0].net_deposit, 3_000_000);
+        assert_eq!(followers[0].vault_entry_usd, (1_i64 << 62) - 1);
+        assert_eq!(followers[1..], original[1..]);
+    }
+}

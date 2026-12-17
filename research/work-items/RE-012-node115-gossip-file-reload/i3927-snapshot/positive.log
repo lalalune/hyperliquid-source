@@ -1,0 +1,76 @@
+     Running tests/gossip_file_reload.rs (work/w7/build/debug/deps/gossip_file_reload-dd2f36dc81267466)
+
+running 1 test
+test gossip_file_reload_gates_the_parser_and_preserves_the_last_success ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/gossip_live_reload.rs (work/w7/build/debug/deps/gossip_live_reload-2c92afbbc58942c0)
+
+running 7 tests
+test admission_reloads_only_after_eligibility_and_keeps_the_last_good_limit ... ok
+test explicit_file_reload_skips_equal_stamp_and_commits_the_full_newer_snapshot ... ok
+test explicit_override_keeps_the_decoder_error_across_an_equal_stamp ... ok
+test failure_preserves_payload_stamp_and_error_until_newer_success ... ok
+test retry_from_initial_list_holds_snapshot_until_a_new_search ... ok
+test successful_replacement_does_not_repeat_run_entry_checks ... ok
+test wall_clock_check_precedes_independent_file_time_comparison ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/target_behavior_115.rs (work/w7/build/debug/deps/target_behavior_115-eeeb99f852735d3a)
+
+running 5 tests
+test cli_enforces_node115_chain_position_validators_and_adversarial_inputs ... ok
+test firewall_aux_priority_channel_sampler_restart_and_nested_runtime_contracts ... ok
+test gossip_config_requires_initial_roots_and_gates_reloads_on_three_word_mtime_tuple ... ok
+test local_abci_state_enforces_exact_node115_freeze_age_lag_and_upgrade_boundaries ... ok
+test node_port_table_roundtrips_all_seven_node115_ports_and_rejects_unknown ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/gossip_config_decode.rs (work/w7/build/debug/deps/gossip_config_decode-a1884c097f029d0e)
+
+running 4 tests
+test map_sequence_and_binary_project_the_same_fields ... ok
+test named_binary_fields_share_duplicate_rules_and_bound_nested_values ... ok
+test required_fields_duplicates_trailing_data_and_corrupt_payloads ... ok
+test file_routes_and_retries_use_real_decoders ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/gossip_config_field_types.rs (work/w7/build/debug/deps/gossip_config_field_types-0ede14722114c86b)
+
+running 7 tests
+test a_list_shaped_reserved_field_does_not_match_the_records ... ok
+test reserved_peers_print_as_the_binary_set_in_address_order ... ok
+test decoded_reserved_sets_reach_the_runtime_config_unchanged ... ok
+test reserved_set_layout_is_a_four_byte_key_btree ... ok
+test startup_and_reload_keep_every_decoded_reserved_address ... ok
+test root_entries_match_the_binary_ip_tuple ... ok
+test fields_print_in_the_binary_formatter_order ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/gossip_peer_count_option.rs (work/w7/build/debug/deps/gossip_peer_count_option-fa44e8ec3891aba4)
+
+running 3 tests
+test reload_moves_an_absent_or_present_count_unchanged ... ok
+test admission_limit_matches_every_emulated_threshold ... ok
+test startup_routes_store_no_count_like_the_emulated_bytes ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/gossip_startup.rs (work/w7/build/debug/deps/gossip_startup-86009e2b898e8c4b)
+
+running 8 tests
+test join_collects_checkpoint_validators_without_a_status_query ... ok
+test join_preserves_stale_peers_and_collects_only_for_local_state ... ok
+test owned_runtime_errors_render_the_native_string_fields ... ok
+test non_validator_startup_uses_the_fatal_error_adapter ... ok
+test run_rejects_local_before_resolving_even_explicit_roots ... ok
+test chain_table_selects_missing_or_little_endian_root_words ... ok
+test selected_override_timestamp_errors_precede_json_and_chain_defaults ... ok
+test explicit_roots_precede_even_a_broken_override_and_empty_is_distinct_from_absent ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s

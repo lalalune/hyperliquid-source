@@ -1,0 +1,21 @@
+{
+ "task": "RE-007",
+ "component": "risk",
+ "crate": "src/node115-risk-deficit-consume",
+ "windows": [
+  {
+   "id": "node115-risk-deficit-consume-442db80",
+   "function": "consume",
+   "symbol": [
+    "17FlatMapIterFolder",
+    "13ListVecFolder",
+    "2am7Deficit",
+    "7consume"
+   ],
+   "dependency": "vendored-crates",
+   "start": "0x442db80",
+   "role": "rayon 1.10.0 FlatMapIterFolder<ListVecFolder<Deficit>, F>::consume with F = |(user, state)| state.margin_deficits(user, p.req, p.cap, o, st)",
+   "attribution": "Calls the registered risk window 0x3beb390 (UserState::margin_deficits) and the registered 0x35c3200 (ListVecFolder<Deficit>::consume_iter, RE-007-node115-risk-deficit-collect); called only from the twin 946-byte bridge helpers 0x3ec0260 and 0x3ec0cf0. Upstream rayon code instantiated for a risk closure: dependency vendored-crates, not first-party credit."
+  }
+ ]
+}
