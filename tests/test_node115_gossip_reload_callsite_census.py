@@ -1,4 +1,5 @@
 import importlib.util
+import os
 import sys
 import unittest
 from pathlib import Path
@@ -27,6 +28,26 @@ class GossipReloadCallsiteCensusTests(unittest.TestCase):
         blob[offset] ^= 1
         with self.assertRaises(AssertionError):
             VERIFY.verify(bytes(blob))
+
+
+
+class Node115GossipReloadCallsiteCensusExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        __import__('sys').path.insert(0, os.path.join(root, 'tools'))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'research', 'work-items', 'RE-012-node115-gossip-reload-callsite-census', 'verify.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        class _B(bytes):
+            pass
+        tool._exact_tables()
+        with self.assertRaisesRegex(ValueError, 'must be exact bytes'):
+            tool.verify(_B(b'x'))
+        with self.assertRaisesRegex(ValueError, 'must be exact bytes'):
+            tool.verify(1)
+
 
 
 if __name__ == "__main__":
