@@ -19,7 +19,7 @@ Full-scope acceptance reviewed on **2026-12-17**.
 | [Action dispatch and handlers](COMPONENTS.md#action-dispatch) | 3/4 | 75% | 551,689 | 565 |
 | [Exchange orchestration](COMPONENTS.md#exchange) | 3/4 | 75% | 383,833 | 433 |
 | [Order books and matching](COMPONENTS.md#orderbook) | 3/4 | 75% | 277,870 | 617 |
-| [Clearinghouses and risk](COMPONENTS.md#risk) | 3/4 | 75% | 217,666 | 653 |
+| [Clearinghouses and risk](COMPONENTS.md#risk) | 3/4 | 75% | 217,982 | 654 |
 | [Assets and fixed-point quantities](COMPONENTS.md#assets) | 3/4 | 75% | 433,887 | 471 |
 | [Fees and volume](COMPONENTS.md#fees) | 3/4 | 75% | 172,681 | 243 |
 | [Vaults and subaccounts](COMPONENTS.md#vaults) | 3/4 | 75% | 133,285 | 225 |
@@ -34,7 +34,7 @@ Full-scope acceptance reviewed on **2026-12-17**.
 
 Accepted full-scope gates: **70/92**.
 
-**366 active Rust implementation areas · 366 top-level Cargo manifests · 8887 #115 research work items.**
+**366 active Rust implementation areas · 366 top-level Cargo manifests · 8888 #115 research work items.**
 
 These inventory counts describe available work, not completed components.
 
@@ -48,16 +48,16 @@ These inventory counts describe available work, not completed components.
 | Components fully built | 23/23 | 100.00% |
 | Components with full behavioral validation | 23/23 | 100.00% |
 | Components with full code/data identity | 1/23 | 4.35% |
-| Target .text bytes compared | 55,264,290/83,719,936 | 66.01091% |
-| Target .text bytes raw-equal | 53,234,044/83,719,936 | 63.58586% |
-| Target .text bytes relocation-qualified | 55,055,846/83,719,936 | 65.76193% |
-| Whole-ELF bytes compared | 55,264,290/105,896,032 | 52.18731% |
-| Whole-ELF bytes raw-equal | 53,234,044/105,896,032 | 50.27010% |
-| First-party .text bytes compared | 13,029,621/83,719,936 | 15.56334% |
-| Indexed unwind starts with a comparison window at the same address | 111,932/135,313 | 82.72080% |
+| Target .text bytes compared | 55,264,606/83,719,936 | 66.01129% |
+| Target .text bytes raw-equal | 53,234,329/83,719,936 | 63.58620% |
+| Target .text bytes relocation-qualified | 55,056,162/83,719,936 | 65.76231% |
+| Whole-ELF bytes compared | 55,264,606/105,896,032 | 52.18761% |
+| Whole-ELF bytes raw-equal | 53,234,329/105,896,032 | 50.27037% |
+| First-party .text bytes compared | 13,029,937/83,719,936 | 15.56372% |
+| Indexed unwind starts with a comparison window at the same address | 111,933/135,313 | 82.72154% |
 | Component work areas with registered Rust paths | 23/23 | 100.00% |
 | Active `src/` Rust areas registered in `components.json` | 366/366 | 100.00% |
-| Research work items with top-level `MANIFEST.sha256`/`manifest.sha256` | 8,772/8,887 | 98.71% |
+| Research work items with top-level `MANIFEST.sha256`/`manifest.sha256` | 8,773/8,888 | 98.71% |
 | Tracked research questions with reviewed evidence | 4/5 | 80.00% |
 
 Gate percentages require acceptance of the full component scope.
@@ -109,9 +109,9 @@ Both complete source and target extents are authenticated. These candidates have
 
 ## Full target coverage
 
-Compared .text: 55,264,290/83,719,936 bytes (66.01091%). Raw-equal positions: 53,234,044/83,719,936 (63.58586%). Whole ELF reproduced: no.
+Compared .text: 55,264,606/83,719,936 bytes (66.01129%). Raw-equal positions: 53,234,329/83,719,936 (63.58620%). Whole ELF reproduced: no.
 
-Of 135,313 node #115 unwind-index entries, 111,932 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
+Of 135,313 node #115 unwind-index entries, 111,933 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
 | Whole ELF bytes | .text bytes | Other executable bytes | Allocated data/metadata bytes | Zero-fill bytes |
 | ---: | ---: | ---: | ---: | ---: |
@@ -105874,6 +105874,7 @@ Of 135,313 node #115 unwind-index entries, 111,932 start at the address of a com
 | [MarginTierSerde::serialize (rmp-serde Vec<u8>, copy 3)](../research/work-items/RE-007-i3916-risk-margin-table-serde-wave2/records.json) | `0x4d724b0..0x4d72762` | rustc 1.95.0 post-ThinLTO object (zero-registry offline) | 656/690 (95.07%) |
 | [MarginTable snapshot MessagePack reader (0x38b6670)](../research/work-items/RE-007-i3916-risk-margin-reader/records.json) | `0x38b6670..0x38b66c5` | first-party clean-room rebuild | 77/85 (90.59%) |
 | [Spot user lookup and nested map clone, empty on miss (0x3bf5fc0)](../research/work-items/RE-007-i3916-risk-spot-user-snapshot/records.json) | `0x3bf5fc0..0x3bf61ca` | first-party clean-room rebuild | 500/522 (95.79%) |
+| [RawMarginTier MessagePack row with lowerBound and MaxLeverage newtype (0x535fbc0)](../research/work-items/RE-007-i3916-risk-raw-tier-rmp/records.json) | `0x535fbc0..0x535fcfc` | first-party clean-room rebuild | 285/316 (90.19%) |
 | [bincode_fork CGU core::fmt::num::<impl Debug for usize/u64>::fmt (vtable 0x6403300)](../research/work-items/RE-005-node115-bincode-fork-cgu-reloc-placements/linked-comparison.json) | `0x1607c70..0x1607e03` | first-party clean-room rebuild | 403/403 (100.00%) |
 | [bincode_fork CGU core::fmt::num::<impl Debug for usize>::fmt (vtable 0x6403160/0x64032c0)](../research/work-items/RE-005-node115-bincode-fork-cgu-reloc-placements/linked-comparison.json) | `0x1607e10..0x1607fb5` | first-party clean-room rebuild | 421/421 (100.00%) |
 | [bincode_fork CGU <&u64 as Debug>::fmt (vtable 0x64031e0)](../research/work-items/RE-005-node115-bincode-fork-cgu-reloc-placements/linked-comparison.json) | `0x1607fc0..0x1608165` | first-party clean-room rebuild | 421/421 (100.00%) |

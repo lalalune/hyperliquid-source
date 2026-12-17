@@ -24305,6 +24305,31 @@
         ]
       },
       "boundary_basis": "Complete #115 .eh_frame FDE called through GOT 0x64e6d18. Rust 1.95.0 ThinLTO snapshot with all six destinations verified."
+    },
+    {
+      "id": "node115-risk-raw-tier-rmp-535fbc0",
+      "target": "node115",
+      "component": "risk",
+      "label": "RawMarginTier MessagePack row with lowerBound and MaxLeverage newtype (0x535fbc0)",
+      "start": 87423936,
+      "end": 87424252,
+      "target_body_sha256": "3fced020b69bddf44ac2810a04376f78821df12bb85a1f9688a05be5dcd39840",
+      "source_kind": "first-party clean-room rebuild",
+      "evidence": "research/work-items/RE-007-i3916-risk-raw-tier-rmp/records.json",
+      "source": {
+        "path": "research/work-items/RE-007-i3916-risk-raw-tier-rmp/tier.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "length": 316,
+        "body_sha256": "e9e42713efa1802e6836c2ead5680221529750b0f65cc88294407c7e2cfbeab5"
+      },
+      "relocations": {
+        "path": "research/work-items/RE-007-i3916-risk-raw-tier-rmp/records.json",
+        "pointer": [
+          "relocations"
+        ]
+      },
+      "boundary_basis": "Complete #115 .eh_frame FDE called at 0x52fb42c, 0x52fb469 and 0x52fb56d. Rust 1.95.0 ThinLTO, six calls and three literals bound, newtype dependency checked separately."
     }
   ]
 }
