@@ -482,8 +482,10 @@ by its `_t<address>` suffix.
   capacity niche); typing `Pay.s` as `Option<String>` gives the same 86 lines. Negative: the
   target tests `a <= 99_899_999` and places the `+100000` block at the end; reordering or
   restating the wire-id branch gives 86 to 151 lines, and `Head` field shapes (tuple, `[u32; 4]`,
-  two fields) leave 86, as do `Failed(Fail)` arms (whole, rebuilt, destructured).
-  `variants.py perpreq_variants.json` reruns all 60 spellings. No window is claimed.
+  two fields) leave 86, as do `Failed(Fail)` arms (whole, rebuilt, destructured). Giving the
+  `Result<Pay, Fail>` drop glue 1, 2 or 4 extra out-of-line users (`rdrop1/2/4`) also leaves 86:
+  the flush pad still inlines the drop.
+  `variants.py perpreq_variants.json` reruns all 63 spellings. No window is claimed.
 - Unmatched, localized only: `0x46a6370` (1260 B, `l1/src/book/book/mod.rs`) computes an
   average fill price of one book side for a notional budget. Observed: it walks the side's
   SmallMap levels in key order (VecDeque of 0x88-B entries or BTreeMap, `Iter::next`

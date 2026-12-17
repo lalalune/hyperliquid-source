@@ -1858,3 +1858,9 @@ candidates 187 uncovered 98 (693981 B)
  366d1be:	call   63f0a50 
  366d1e2:	call   QWORD PTR [rip+0x2e72380]        # 64df568 
  366d1f9:	call   63f0a50 
+
+== run 19: 0x2c3cf30 extra Result drop users (origin/main @ ea5e2716a7) ==
+$ python3 variants.py perpreq_variants.json (rdrop1 rdrop2 rdrop4 lines; scratch run of the same entries)
+variant=rdrop1: built 976 B, 86 changed lines
+variant=rdrop2: built 976 B, 86 changed lines
+variant=rdrop4: built 976 B, 86 changed lines
