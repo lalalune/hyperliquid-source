@@ -54,9 +54,9 @@ pub use lifecycle::{
 };
 pub use schedule::is_monotonically_non_increasing;
 pub use solvency::{
-    COMBINED_SUBACCOUNT_MIN_RAW_VLM, MAX_FEE_RATE, MIN_NET_PROTOCOL_FEE, MIN_POSITIVE_FEE_RATE,
+    COMBINED_SUBACCOUNT_MAX_SCALED_VLM, MAX_FEE_RATE, MIN_NET_PROTOCOL_FEE, MIN_POSITIVE_FEE_RATE,
     PROTOCOL_FEE_SCALES, SCHEDULE_CANCEL_MAX_DAYS_AHEAD, SCHEDULE_CANCEL_MAX_PER_DAY,
-    SCHEDULE_CANCEL_MIN_RAW_VLM, SolvencyCheckInputs, check_combined_subaccount_volume_gate,
+    SCHEDULE_CANCEL_MIN_SCALED_VLM, SolvencyCheckInputs, check_combined_subaccount_volume_gate,
     check_net_fee_solvency_0x36a58d0, check_schedule_cancel_volume_gate, is_valid_maker_rate,
     is_valid_taker_rate,
 };
