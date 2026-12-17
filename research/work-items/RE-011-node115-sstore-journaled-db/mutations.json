@@ -1,0 +1,152 @@
+{
+ "cargo": "cargo 1.95.0 (f2d3ce0bd 2026-03-21)",
+ "unmutated_tests_passed": 8,
+ "mutations": [
+  {
+   "mutation": "loader: no original refresh on a slow-path hit (0x4e33680/0x433bcf0)",
+   "failing_tests": [
+    "composed_family_a_path_matches_composed_validated_models",
+    "family_a_loader_and_store_match_validated_model",
+    "family_b_loader_with_inline_state_read_matches_validated_model"
+   ]
+  },
+  {
+   "mutation": "loader: created account reads the database (0x4e33c52)",
+   "failing_tests": [
+    "composed_family_a_path_matches_composed_validated_models",
+    "family_a_loader_and_store_match_validated_model",
+    "family_b_loader_with_inline_state_read_matches_validated_model"
+   ]
+  },
+  {
+   "mutation": "loader: warm fast path ignores the transaction id",
+   "failing_tests": [
+    "composed_family_a_path_matches_composed_validated_models",
+    "family_a_loader_and_store_match_validated_model",
+    "family_b_loader_with_inline_state_read_matches_validated_model"
+   ]
+  },
+  {
+   "mutation": "loader: resident cold slot ignores skip",
+   "failing_tests": [
+    "composed_family_a_path_matches_composed_validated_models",
+    "family_a_loader_and_store_match_validated_model",
+    "family_b_loader_with_inline_state_read_matches_validated_model"
+   ]
+  },
+  {
+   "mutation": "loader: cold load not journaled (tag 9)",
+   "failing_tests": [
+    "composed_family_a_path_matches_composed_validated_models",
+    "family_a_loader_and_store_match_validated_model",
+    "family_b_loader_with_inline_state_read_matches_validated_model",
+    "journal_undo_from_0x5be3400_after_a_cold_store"
+   ]
+  },
+  {
+   "mutation": "store: touch journaled on every store (tag 2)",
+   "failing_tests": [
+    "composed_family_a_path_matches_composed_validated_models",
+    "family_a_loader_and_store_match_validated_model",
+    "journal_undo_from_0x5be3400_after_a_cold_store"
+   ]
+  },
+  {
+   "mutation": "store: same-value store journaled (tag 8)",
+   "failing_tests": [
+    "composed_family_a_path_matches_composed_validated_models",
+    "family_a_loader_and_store_match_validated_model"
+   ]
+  },
+  {
+   "mutation": "handler: skip gate inclusive (+0xc8)",
+   "failing_tests": [
+    "handlers_match_validated_model"
+   ]
+  },
+  {
+   "mutation": "handler: store failure is 0x36 at spec 7",
+   "failing_tests": [
+    "composed_family_a_path_matches_composed_validated_models",
+    "handlers_match_validated_model"
+   ]
+  },
+  {
+   "mutation": "handler: modern pricing from spec 7",
+   "failing_tests": [
+    "composed_family_a_path_matches_composed_validated_models",
+    "handlers_match_validated_model"
+   ]
+  },
+  {
+   "mutation": "handler: cold surcharge dropped (+0xd0)",
+   "failing_tests": [
+    "composed_family_a_path_matches_composed_validated_models",
+    "handlers_match_validated_model"
+   ]
+  },
+  {
+   "mutation": "handler: reserve taken for any zero original (+0x150)",
+   "failing_tests": [
+    "handlers_match_validated_model"
+   ]
+  },
+  {
+   "mutation": "state read: storage read for an absent account (0x43c89a0)",
+   "failing_tests": [
+    "family_b_loader_with_inline_state_read_matches_validated_model",
+    "folding_state_reads_from_0x43c89a0_and_0x43c8f80"
+   ]
+  },
+  {
+   "mutation": "cache: state bit 1 tested (0x5442136)",
+   "failing_tests": [
+    "cache_database_rules_from_0x5441fe0"
+   ]
+  },
+  {
+   "mutation": "cache: not-existing account not inserted (0x544214a -> 0x5442165)",
+   "failing_tests": [
+    "cache_database_rules_from_0x5441fe0"
+   ]
+  },
+  {
+   "mutation": "cache: found account stored with state 2 (0x5be5b3c)",
+   "failing_tests": [
+    "cache_database_rules_from_0x5441fe0"
+   ]
+  },
+  {
+   "mutation": "cache: vacant-slot read not cached (0x54422f8)",
+   "failing_tests": [
+    "cache_database_rules_from_0x5441fe0"
+   ]
+  },
+  {
+   "mutation": "revert: flag from spec 2 (0x29711ab)",
+   "failing_tests": [
+    "journal_undo_arms_and_faults"
+   ]
+  },
+  {
+   "mutation": "revert: oldest entry first (0x29711f9)",
+   "failing_tests": [
+    "journal_undo_from_0x5be3400_after_a_cold_store"
+   ]
+  },
+  {
+   "mutation": "revert: touch undo exempts every address (0x5be35a7)",
+   "failing_tests": [
+    "journal_undo_arms_and_faults",
+    "journal_undo_from_0x5be3400_after_a_cold_store"
+   ]
+  },
+  {
+   "mutation": "revert: tag 9 undo leaves the slot warm (0x5be3585)",
+   "failing_tests": [
+    "journal_undo_arms_and_faults",
+    "journal_undo_from_0x5be3400_after_a_cold_store"
+   ]
+  }
+ ]
+}
