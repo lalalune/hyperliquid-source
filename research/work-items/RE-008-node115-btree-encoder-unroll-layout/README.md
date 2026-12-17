@@ -1,0 +1,85 @@
+# RE-008: Why the consensus BTree encoders are 18 bytes short of node #115
+
+- Component ID: consensus
+- Target release and full SHA-256: Linux x86-64 node #115, artifacts/node/115/hl-node,
+  a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+- Source reference: the pinned ABI harness
+  [consensus_encode.rs](../RE-008-node115-consensus-bincode-encode-byte-matches/consensus_encode.rs)
+  plus [writers.rs](../RE-008-node115-consensus-signing/writers.rs), unchanged
+- Claim status: observation (diffs, negative results) plus one bounded inference. No match, no gate.
+- Scope: the four unmatched candidates registered by the signing packet. These are write_tree 0x51ff790
+  (781 B target, 763 B source), write_set 0x542d2c0 (721/703), tree_size 0x5200190 (761/743) and
+  set_size 0x542d860 (676/658). It covers only the block layout gap. Callee bodies, data and relocations
+  are excluded.
+
+## Reproduce
+
+Static only. The captured binary is hashed and disassembled, never executed. Tools: rustc 1.95.0 (59807616e, LLVM 22.1.2),
+GNU objdump, Python 3, and llc-22 (Ubuntu LLVM 22.1.8 from apt.llvm.org). llc is used only to recompile
+rustc's own optimized IR with or without one added branch weight.
+
+    python3 -B research/work-items/RE-008-node115-btree-encoder-unroll-layout/layout.py > /tmp/r.txt
+    diff /tmp/r.txt research/work-items/RE-008-node115-btree-encoder-unroll-layout/results.txt
+
+[results.txt](results.txt) holds the full normalized instruction diffs. Normalization masks branch and call
+targets, RIP displacements and NOP padding only.
+
+## Evidence (observations)
+
+1. All four candidates are short by exactly 18 bytes. The rebuilt map and set VecWriter encoders contain the target's
+   instruction sequence except one block-placement difference in the inlined LazyLeafRange::init_front
+   leftmost-descent loop (height loop over edge[0], runtime-unrolled by 8 with a prolog remainder):
+   * Target: when height & 7 == 0 the je goes to an out-of-line block that is 18 bytes long:
+     mov rax,rbx (3), cmp rbx,8 (4), jae rel32 (6), jmp rel32 (5). For write_tree it is at
+     0x51ffa22..0x51ffa34. The fall-through after the prolog is cmp rbx,8; jb exit. The post-descent
+     block (xor ebx,ebx; movzx ecx,[node+len]; cmp; jb; jmp) is tail-duplicated into the
+     unrolled-loop exit.
+   * Rebuild: the height & 7 == 0 path stays inline and shares the cmp/jae block. There is no tail duplication.
+2. The same out-of-line 18-byte block appears at 0x542d51e (write_set) and 0x520040e (tree_size).
+   For set_size 0x542d860 the register-pattern scan used here was inconclusive, so that candidate was not inspected.
+3. Negative results. None of these changes the layout: iter(), while let, try_for_each, keys().zip(values()),
+   iterator len, range(..), enumerate, map, rev, codegen-units 1/16, panic=abort, debuginfo 1/2,
+   target-cpu x86-64/x86-64-v2/generic, relocation-model pic, embed-bitcode,
+   overflow-checks off, force-unwind-tables, lto off/fat, ThinLTO whole-program build with save-temps,
+   linker-plugin-lto through rust-lld, external (extern "Rust") stubs, a two-crate generic bincode-style impl,
+   LLVM tail-dup-size, tail-dup-placement(-aggressive)-threshold, tail-dup-pred/succ-size,
+   unroll-runtime-epilog, ext-tsp placement, static-likely-prob or exit-block-bias.
+   Opt-level 2/s, debug-assertions, x86-64-v3 and ext-tsp change other code and move further away.
+4. The target's strings name rustc 1.95.0 (59807616e) and LLD 22.1.2 from the Rust checkout. These are the same
+   compiler and LLVM as the rebuild.
+
+## Implementation and comparison
+
+[layout.py](layout.py) adds one branch_weights !{1, 7} to the prolog guard (br i1 %lcmp.mod.not) of the descent
+loop in rustc's optimized IR and recompiles it with llc-22 -O3:
+
+| Candidate | rustc object | llc, no weight | llc, guard 1:7 |
+|---|---|---|---|
+| write_tree 0x51ff790 | 763 B, ratio 0.9524 | 765 B, 0.9497 | 767 B, 0.9777 |
+| write_set 0x542d2c0 | 703 B, 0.9477 | 705 B, 0.9448 | 707 B, 0.9755 |
+
+The ratio is a normalized instruction-sequence similarity. It is not byte credit.
+
+With the weight, the out-of-line guard block and the jb fall-through match the target exactly in both functions.
+The remaining difference is the target's tail-duplicated post-descent block plus llc's trailing ud2. Greedy and
+grid searches over single and combined weights on the other descent, lazy-init and unrolled-latch
+branches did not reproduce that duplication. Weights on the pre-unroll latch in unoptimized IR
+(opt-22 -O3) moved the code further away.
+
+## Inference and unknowns
+
+* Inference: the target's codegen had non-uniform branch probabilities on the B-tree descent. The
+  most consistent explanation is profile data (PGO) or another source of branch weights that is
+  absent from a plain rustc 1.95.0 build. This has not been shown. No PGO marker has been identified in the ELF.
+  Source shape and the tested codegen flags are ruled out for this gap.
+* Unknown: the exact weights or profile, and why the tail duplication happens. Also unknown is whether other
+  unmatched first-party windows with runtime-unrolled loops share this cause.
+* Consequence: with this approach these four candidates stay unequal in extent. No aligned-byte credit and no
+  gate change are requested.
+
+## Next question
+
+Do already matched first-party windows that contain runtime-unrolled loops also show unweighted
+placement? If they do, the weights are local to these functions (for example a cold_path or likely hint in a caller-visible
+generic) and not global PGO. If they do not, a layout-normalized comparison mode (block-permutation-aware with
+recorded masks) is needed to qualify these windows honestly.
