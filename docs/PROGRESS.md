@@ -30,7 +30,7 @@ Full-scope acceptance reviewed on **2026-11-27**.
 | [Remaining L1 state helpers](COMPONENTS.md#l1-shared) | 3/4 | 75% | 12,166 | 79 |
 | [Info API](COMPONENTS.md#info-api) | 3/4 | 75% | 45,593 | 168 |
 | [EVM JSON-RPC](COMPONENTS.md#evm-rpc) | 3/4 | 75% | 12,804 | 22 |
-| [Global configuration](COMPONENTS.md#constants) | 3/4 | 75% | 32,670 | 51 |
+| [Global configuration](COMPONENTS.md#constants) | 3/4 | 75% | 32,845 | 53 |
 
 Accepted full-scope gates: **69/92**.
 
@@ -92,9 +92,9 @@ Both complete source and target extents are authenticated. These candidates have
 
 ## Full target coverage
 
-Compared .text: 30,207,456/83,719,936 bytes (36.08156%). Raw-equal positions: 29,741,289/83,719,936 (35.52474%). Whole ELF reproduced: no.
+Compared .text: 30,207,631/83,719,936 bytes (36.08177%). Raw-equal positions: 29,741,464/83,719,936 (35.52495%). Whole ELF reproduced: no.
 
-Of 135,313 node #115 unwind-index entries, 78,467 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
+Of 135,313 node #115 unwind-index entries, 78,469 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
 | Whole ELF bytes | .text bytes | Other executable bytes | Allocated data/metadata bytes | Zero-fill bytes |
 | ---: | ---: | ---: | ---: | ---: |
@@ -78584,5 +78584,7 @@ Of 135,313 node #115 unwind-index entries, 78,467 start at the address of a comp
 | [UserOutcome caller vault lookup via BTreeMap search_tree](../research/work-items/RE-010-i3912-user-outcome-vault-lookup/records.json) | `0x1d65fc0..0x1d660b3` | sysroot-crate rebuild | 239/243 (98.35%) |
 | [UserOutcome caller vault lookup via BTreeMap search_tree](../research/work-items/RE-010-i3912-user-outcome-vault-lookup/records.json) | `0x4d38240..0x4d38333` | sysroot-crate rebuild | 239/243 (98.35%) |
 | [UserOutcome caller vault lookup via VecDeque binary_search_by](../research/work-items/RE-010-i3912-user-outcome-vault-lookup/records.json) | `0x57f8ff0..0x57f91cd` | sysroot-crate rebuild | 462/477 (96.86%) |
+| [global_constants::static_config::scheduled_factor](../research/work-items/RE-015-node115-constants-lazy-selectors/records.json) | `0x15474d0..0x1547529` | Rust global-constants ThinLTO rebuild | 89/89 (100.00%) |
+| [global_constants::static_config::scratch_name_pair](../research/work-items/RE-015-node115-constants-lazy-selectors/records.json) | `0x1568d80..0x1568dd6` | Rust global-constants ThinLTO rebuild | 86/86 (100.00%) |
 
 The window list is not a function census. Data, calls, ABI, relocations and whole-program behavior remain acceptance requirements.

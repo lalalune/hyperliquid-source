@@ -389,6 +389,27 @@ impl AwsName {
         }
     }
 
+    /// Index the full 79-entry factor table used by the scheduled observer.
+    #[inline]
+    pub const fn scheduled_factor(self) -> f64 {
+        const FACTORS: [f64; AwsName::COUNT] = {
+            let mut table = [0.0; AwsName::COUNT];
+            let mut i = 0;
+            while i < AwsName::COUNT {
+                table[i] = AwsName::ALL[i].rodata_4671d0_f64();
+                i += 1;
+            }
+            table
+        };
+        FACTORS[self as usize]
+    }
+
+    /// The two return registers at 0x1568d9e encode a constant and a non-scratch flag.
+    #[inline]
+    pub const fn scratch_name_pair(self) -> (u8, bool) {
+        (2, !matches!(self, Self::ScratchDummy | Self::ScratchCron))
+    }
+
     /// Observed bitmask predicate (`cmp rax, 0x20; bt 0x10078c000, rax`).
     #[inline]
     pub const fn is_solo_heavy_or_locker(self) -> bool {

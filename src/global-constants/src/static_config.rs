@@ -518,3 +518,15 @@ impl<'a> JsonParser<'a> {
         Ok(())
     }
 }
+
+/// Factor selector at node #115 0x15474d0. The enum bounds the table index.
+#[inline(never)]
+pub fn scheduled_factor() -> f64 {
+    STATIC_CONFIG.aws_name.scheduled_factor()
+}
+
+/// Pair returned by 0x1568d80. The second value is clear for both scratch names.
+#[inline(never)]
+pub fn scratch_name_pair() -> (u8, bool) {
+    STATIC_CONFIG.aws_name.scratch_name_pair()
+}

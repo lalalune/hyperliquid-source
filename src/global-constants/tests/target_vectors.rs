@@ -53,6 +53,18 @@ fn aws_name_all_79_variants_roundtrip_and_node115_shifts() {
 }
 
 #[test]
+fn config_selectors_cover_every_valid_name() {
+    for (index, name) in AwsName::ALL.into_iter().enumerate() {
+        let factor: f64 = match index {
+            1 | 2 | 9..=13 | 15 | 16 | 18 | 20 | 22 | 25 | 26 | 35..=38 => 1.0,
+            _ => 5.0,
+        };
+        assert_eq!(name.scheduled_factor().to_bits(), factor.to_bits());
+        assert_eq!(name.scratch_name_pair(), (2, index != 62 && index != 63));
+    }
+}
+
+#[test]
 fn aws_name_unicode_trim_and_rodata_4671d0_table() {
     // Unicode White_Space points checked in constants-static-name-flow-115:
     assert_eq!(
