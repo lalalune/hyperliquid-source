@@ -1,0 +1,55 @@
+wrote /workspace/workers/docker-node-sync/research/work-items/RE-002-i3929-rr03-public-deps-and-syslibs-audit/audit.json
+self-test passed: 6/6 negative controls rejected
+verified summary: {
+  "z_vendor_total": 131,
+  "in_hl_node_lock": 29,
+  "vendored_in_src_only": 31,
+  "open_not_in_src": 71,
+  "hl_node_lock_packages": 385,
+  "hl_node_lock_external_sources": 0,
+  "top_level_src_locks_audited": 361,
+  "top_level_src_locks_with_external_sources": 0,
+  "dt_needed_target_total": 7,
+  "dt_needed_in_current_hl_node": 3,
+  "dt_needed_missing_from_hl_node": 4,
+  "verneed_target_total": 53,
+  "verneed_satisfied_on_ubuntu2404": 53,
+  "dependency_text_coverage": {
+    "compiler-builtins": {
+      "windows": 17,
+      "bytes": 2905
+    },
+    "first-party": {
+      "windows": 15881,
+      "bytes": 11953066
+    },
+    "native-libraries": {
+      "windows": 12346,
+      "bytes": 7132652
+    },
+    "rust-alloc": {
+      "windows": 9112,
+      "bytes": 5795574
+    },
+    "rust-core": {
+      "windows": 15830,
+      "bytes": 6011575
+    },
+    "rust-std": {
+      "windows": 1173,
+      "bytes": 495272
+    },
+    "socket2": {
+      "windows": 2,
+      "bytes": 454
+    },
+    "vendored-crates": {
+      "windows": 54024,
+      "bytes": 21280282
+    },
+    "zstandard": {
+      "windows": 2,
+      "bytes": 2418
+    }
+  }
+}
