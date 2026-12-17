@@ -292,6 +292,24 @@ def main():
     else:
         check("bool dest bucket merge refused", False, True)
 
+    # A bucket list that is not BUCKET_COUNT long refuses the
+    # merge before any field moves: the bucket sum must not be
+    # where a short list is discovered, after min/max/count/sum
+    # have already been updated.
+    dest = Histogram(); dest.add(10)
+    other = Histogram(); other.add(20); other.buckets = other.buckets[:5]
+    before = (dest.min, dest.max, dest.count, dest.sum, dest.sum_sq,
+              list(dest.buckets))
+    try:
+        dest.merge(other)
+    except ValueError:
+        check("short other bucket list merge refused", True, True)
+    else:
+        check("short other bucket list merge refused", False, True)
+    check("refused short-bucket merge mutates nothing",
+          (dest.min, dest.max, dest.count, dest.sum, dest.sum_sq,
+           list(dest.buckets)), before)
+
     print("%d checks, %d failed" % (CHECKS, len(FAILURES)))
     for failure in FAILURES:
         print("FAIL: " + failure)
