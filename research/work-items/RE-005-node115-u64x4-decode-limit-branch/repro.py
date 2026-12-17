@@ -7,7 +7,7 @@ RE-005-node115-bincode-fork-cross-cgu-identity plus array_decode.rs in a ThinLTO
 and compare the out-of-line `[T; N]::decode` against FDE 0x5821540 (479 B).
 Static analysis only: the captured binary is never executed.
 """
-import argparse, hashlib, importlib.util, shutil, struct, subprocess, sys, tempfile
+import argparse, hashlib, importlib.util, re, shutil, struct, subprocess, sys, tempfile
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -269,6 +269,57 @@ def prelink_order(data):
     print('prelink-order: in the post-link input, moving only the no-limit block after the Err block yields 0x5821540 up to direct-call rel32 fields')
 
 
+def jt_trace(data):
+    """Non-LTO replay from unoptimized caller IR: rustc -C no-prepopulate-passes, then opt -O3 + llc.
+    Reports the first pass that puts a JumpThreading '.thread' block right after the entry block."""
+    lib = fork_lib_source() + '\n' + (HERE / 'array_decode.rs').read_text()
+    target = target_bytes(data, 0x5821540, 479)
+    with tempfile.TemporaryDirectory(prefix='u64x4-jt-') as td:
+        td = Path(td)
+        (td / 'bincode_fork.rs').write_text(lib)
+        shutil.copy(HERE / 'signature_caller.rs', td / 'sig.rs')
+        common = ['-C', 'opt-level=3', '-C', 'overflow-checks=yes']
+        subprocess.run(['rustc', '+1.95.0', '--edition=2021', '--crate-type=rlib', '--crate-name=bincode_fork',
+                        *common, '-o', str(td / 'libbincode_fork.rlib'), str(td / 'bincode_fork.rs')],
+                       check=True, capture_output=True)
+        subprocess.run(['rustc', '+1.95.0', '--edition=2021', '--crate-type=bin', *common, '-C', 'codegen-units=1',
+                        '-C', 'no-prepopulate-passes', '--emit=llvm-ir', '--extern',
+                        'bincode_fork=' + str(td / 'libbincode_fork.rlib'), '-o', str(td / 'sig.ll'),
+                        str(td / 'sig.rs')], check=True, capture_output=True)
+        subprocess.run([llvm_tool('opt'), '-S', '-passes=instnamer', str(td / 'sig.ll'), '-o', str(td / 'n.ll')],
+                       check=True, capture_output=True)
+        ir = (td / 'n.ll').read_text()
+        sym = [l for l in ir.splitlines() if l.startswith('define ') and SYM in l and 'closure' not in l][0]
+        sym = sym.split('@"', 1)[1].split('"', 1)[0]
+        subprocess.run([llvm_tool('opt'), '-O3', str(td / 'n.ll'), '-o', str(td / 'o.bc')], check=True,
+                       capture_output=True)
+        subprocess.run([llvm_tool('llc'), '-O3', '-relocation-model=pic', '-filetype=obj', str(td / 'o.bc'),
+                        '-o', str(td / 'o.o')], check=True, capture_output=True)
+        name, body, masked = object_function((td / 'o.o').read_bytes(), SYM)
+        n = min(len(body), len(target))
+        diffs = [i for i in range(n) if body[i] != target[i] and i not in masked]
+        calls = [i for i in range(n - 4) if body[i] == 0xe8 and target[i] == 0xe8]
+        other = [i for i in diffs if not any(c < i < c + 5 for c in calls)]
+        print('replay opt -O3 + llc (no LTO)  len=%d diffs outside call rel32=%s' % (len(body), other))
+        tr = subprocess.run([llvm_tool('opt'), '-O3', str(td / 'n.ll'), '-o', '/dev/null', '-print-changed=quiet',
+                             '-filter-print-funcs=' + sym], check=True, capture_output=True, text=True).stderr
+        first = None
+        for i, part in enumerate(re.split(r'(?=\*\*\* IR Dump After )', tr)):
+            labels = re.findall(r'^([\w.\-]+):', part, re.M)
+            if len(labels) > 1 and labels[0] == 'start' and labels[1].endswith('.thread'):
+                head = part.split('\n', 1)[0]
+                pas = head.split('IR Dump After ', 1)[1].split(' on ', 1)[0]
+                prev = re.findall(r'^([\w.\-]+):', re.split(r'(?=\*\*\* IR Dump After )', tr)[i - 1], re.M)
+                first = (i, pas, labels[1], prev[:3], labels[:3])
+                break
+        if first is None:
+            raise SystemExit('no .thread block found after start')
+        print('dump %d after %s: new block %s placed right after start; block order before %s, after %s' % first)
+        if (len(body), other) != (479, [20, 22, 23]) or first[1] != 'JumpThreadingPass':
+            raise SystemExit('unexpected jt-trace result')
+    print('jt-trace: the first JumpThreadingPass threads the entry (no-limit) edge into a new block placed after the entry')
+
+
 UNCLAIM_IF = 'if self.config.limit().is_some() ' + chr(123)
 LB, RB = chr(123), chr(125)
 CLAIM_IF = 'if let Some(limit) = self.config.limit() ' + LB
@@ -345,6 +396,7 @@ def main():
     ap.add_argument('--block-order', action='store_true')
     ap.add_argument('--negatives', action='store_true')
     ap.add_argument('--prelink-order', action='store_true')
+    ap.add_argument('--jt-trace', action='store_true')
     a = ap.parse_args()
     data = self_test()
     if a.rebuild:
@@ -353,6 +405,8 @@ def main():
         block_order(data)
     if a.prelink_order:
         prelink_order(data)
+    if a.jt_trace:
+        jt_trace(data)
     if a.negatives:
         negatives(data)
 

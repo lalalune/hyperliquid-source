@@ -1,0 +1,69 @@
+RE-007 #3916 node115 book status, run on 2026-12-17
+$ rustc +1.95.0 -vV
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+exit 0
+
+$ sha256sum artifacts/node/115/hl-node
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+exit 0
+
+$ python3 research/work-items/RE-007-node115-risk-book-status/verify.py --write
+RE-007-node115-risk-book-status: 1/1 complete FDEs relocation-qualified (0 raw-equal), 462 target bytes, 426 raw-equal bytes, 0 non-relocation differences, 0 unmatched, 3 negative controls rejected
+exit 0
+
+$ python3 research/work-items/RE-007-node115-risk-book-status/verify.py --rebuild --report
+node115-risk-book-status-3c0f670 0x3c0f670..0x3c0f83e status=relocation-qualified built=462 target=462
+  reloc +0x00d5 kind=4  addend=-4  built=00000000 target=777bb000 -> 0x47172c0 .text._ZN8indexmap3map25IndexMap$LT$K$C$V$C$S$GT$4hash17h5112c6497e6cfa55E
+  reloc +0x00e3 kind=4  addend=-4  built=00000000 target=292a2c00 -> 0x3ed2180 .text._ZN8indexmap3map4core25IndexMapCore$LT$K$C$V$GT$12get_index_of17h6956ec109cadb084E
+  reloc +0x0161 kind=4  addend=-4  built=00000000 target=eb7ab000 -> 0x47172c0 .text._ZN8indexmap3map25IndexMap$LT$K$C$V$C$S$GT$4hash17h5112c6497e6cfa55E
+  reloc +0x0171 kind=4  addend=-4  built=00000000 target=9b2a2c00 -> 0x3ed2280 .text._ZN8indexmap3map4core25IndexMapCore$LT$K$C$V$GT$12get_index_of17ha1485f6f0049d566E
+  reloc +0x0195 kind=2  addend=-4  built=00000000 target=6f6e8602 -> 0x6476678 .data.rel.ro..Lanon.082722e568eaf7669055013150c75505.1
+  reloc +0x01a1 kind=9  addend=-4  built=00000000 target=0bfe8c02 -> 0x64df620 _RNvNtCsgEmfK2I1SDS_4core9panicking18panic_bounds_check
+  reloc +0x01a8 kind=2  addend=-4  built=00000000 target=14438802 -> 0x6493b30 .data.rel.ro..Lanon.082722e568eaf7669055013150c75505.4
+  reloc +0x01b4 kind=9  addend=-4  built=00000000 target=f8fd8c02 -> 0x64df620 _RNvNtCsgEmfK2I1SDS_4core9panicking18panic_bounds_check
+  reloc +0x01bb kind=2  addend=-4  built=00000000 target=01438802 -> 0x6493b30 .data.rel.ro..Lanon.082722e568eaf7669055013150c75505.4
+  reloc +0x01ca kind=9  addend=-4  built=00000000 target=e2fd8c02 -> 0x64df620 _RNvNtCsgEmfK2I1SDS_4core9panicking18panic_bounds_check
+  bytes=462 raw_equal=426 relocation_field=40 non_relocation_differences=[]
+RE-007-node115-risk-book-status: 1/1 complete FDEs relocation-qualified (0 raw-equal), 462 target bytes, 426 raw-equal bytes, 0 non-relocation differences, 0 unmatched, 3 negative controls rejected, rebuild identical
+exit 0
+
+$ sh research/work-items/RE-007-node115-risk-book-status/cfi.sh | python3 research/work-items/RE-007-node115-risk-book-status/cfi_compare.py
+FDE size 0x1ce: 10 rows, equal to target: True
+exit 0
+
+$ python3 research/work-items/RE-007-node115-risk-book-status/callers.py 0x3c0f670
+0x3c0f670 call/jmp rel32 sites 0 []
+0x3c0f670 R_X86_64_RELATIVE pointers 1 ['00000000064e4ee0']
+0x3c0f670 indirect call/jmp [rip] via 0x64e4ee0 12 [('0x22e83ea', '0x22e8390', 7869), ('0x23f1292', '0x23f0a80', 18899), ('0x241a98c', '0x241a3c0', 3287), ('0x2895516', '0x2894fa0', 2061), ('0x517b4c6', '0x517af50', 2061), ('0x517c5b6', '0x517c040', 2061), ('0x59065c0', '0x5905cf0', 15921), ('0x590e320', '0x590da50', 15921), ('0x593c3f6', '0x593be40', 3206), ('0x593d086', '0x593cad0', 3206), ('0x5af21e0', '0x5af2180', 6145), ('0x5af39f0', '0x5af3990', 6145)]
+exit 0
+
+$ cargo +1.95.0 test --manifest-path src/node115-risk-book-status/Cargo.toml --offline --locked --target-dir work/risk-status-test
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.00s
+     Running unittests src/main.rs (work/risk-status-test/debug/deps/risk_book_status-cc6680e240eb901f)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/target_vectors.rs (work/risk-status-test/debug/deps/target_vectors-16f44ca3b0cd6483)
+
+running 3 tests
+test layouts_match_target_offsets ... ok
+test slot_index_out_of_bounds_panics - should panic ... ok
+test status_paths ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+exit 0
+
+variant sweep (development sources, not committed): built size of status and number of differing normalized instruction lines vs target 0x3c0f670 (size 0x1ce)
+legend: v1 = set at +0x208 and by-value id_of for the first lookup; v1b = set at +0x210 and by-value id_of; v2 = set at +0x210 and direct ids.get(&key) (committed source)
+variant v1 size=0x1b7 difflines=38
+variant v1b size=0x1b7 difflines=34
+variant v2 size=0x1ce difflines=0

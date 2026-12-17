@@ -874,8 +874,15 @@ class ElfIndex:
         return val
 
 
+def _prior_source(win: dict) -> dict:
+    src = win.get("source", {})
+    if "prior_candidate" in win and PACKET_NAME in str(src.get("path", "")):
+        return win["prior_candidate"]["source"]
+    return src
+
+
 def load_source_body(repo_root: Path, win: dict) -> bytes:
-    src = win["source"]
+    src = _prior_source(win)
     p = repo_root / src["path"]
     length = int(win["end"]) - int(win["start"])
     off = int(src.get("offset", 0))
@@ -986,7 +993,7 @@ def build_packet(repo_root: Path) -> tuple[bytes, dict]:
         rev = bytearray(placed_bytes)
         for off, _addend, _tkey in reloc_specs:
             rev[off : off + 4] = src_bytes[off : off + 4]
-        if hashlib.sha256(bytes(rev)).hexdigest() == w["source"]["body_sha256"]:
+        if hashlib.sha256(bytes(rev)).hexdigest() == _prior_source(w)["body_sha256"]:
             neg_reversal_ok += 1
 
         records.append(

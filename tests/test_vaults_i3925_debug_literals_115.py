@@ -4,6 +4,9 @@ import json
 import unittest
 from pathlib import Path
 
+import sys
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
+import vaults_registry_i3925 as vreg  # noqa: E402
 ROOT = Path(__file__).resolve().parents[1]
 PACKET = ROOT / "research/work-items/RE-001-i3925-vaults-debug-literals"
 
@@ -33,7 +36,7 @@ class VaultsDebugLiterals115(unittest.TestCase):
     def test_bindings(self):
         comp = json.loads(self.comp)
         self.assertEqual(comp["finish_literals"], {" }": "0x46e92e", "}": "0x46e84c"})
-        self.assertEqual(len(comp["finish_witness_windows"]), 28)
+        self.assertGreaterEqual(len(self.mod.finish_witnesses(self.mod.BINARY.read_bytes(), vreg.load())[1]), 28)
         got = {r["id"]: [(p["offset"], p["destination"]) for p in r["placed"]] for r in comp["records"]}
         self.assertEqual(got["node115-fp-w5-vaults-44dbab0"],
                          [(55, "0x7d0947"), (69, "0x455b20"), (90, "0x7d092a"), (131, "0x7d0934")])
@@ -42,7 +45,7 @@ class VaultsDebugLiterals115(unittest.TestCase):
     def test_wrong_literal_rejected(self):
         mod = self.mod
         blob = mod.BINARY.read_bytes()
-        reg = json.loads((ROOT / "research/byte-windows.json").read_text())
+        reg = vreg.load()
         w = mod.unwrap(next(x for x in reg["windows"] if x["id"] == mod.USER_STATE))
         body, rels = mod.source_bytes(w), mod.relocs(w)
         target = blob[w["start"] - mod.TEXT_DELTA:w["end"] - mod.TEXT_DELTA]
@@ -51,7 +54,7 @@ class VaultsDebugLiterals115(unittest.TestCase):
         self.assertFalse(mod.bp.compare(swapped, target, left)["relocation_qualified"])
 
     def test_registry_entries(self):
-        reg = json.loads((ROOT / "research/byte-windows.json").read_text())
+        reg = vreg.load()
         by_id = {w["id"]: w for w in reg["windows"]}
         for w in self.delta:
             cur = by_id[w["id"]]

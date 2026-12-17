@@ -64,6 +64,8 @@ dependencies = [
  "node115-replica-end-height",
  "node115-restore-copy",
  "node115-storage-value-decode",
+ "snap",
+ "twox-hash",
 ]
 
 [[package]]
@@ -113,6 +115,10 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "f8fadd59c855ef2080decdef8ff161eb6661b86933c9d82e5ba29dc602a55aba"
 
 [[package]]
+name = "snap"
+version = "1.1.1"
+
+[[package]]
 name = "storage-guards"
 version = "0.1.0"
 dependencies = [
@@ -140,3 +146,7 @@ dependencies = [
  "libc",
  "tikv-jemalloc-sys",
 ]
+
+[[package]]
+name = "twox-hash"
+version = "2.1.5"

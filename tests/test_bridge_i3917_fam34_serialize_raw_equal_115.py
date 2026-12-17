@@ -10,6 +10,7 @@ ROOT = Path(__file__).resolve().parents[1]
 PACKET = ROOT / "research/work-items/RE-001-i3917-bridge-fam34-serialize-raw-equal"
 sys.path.insert(0, str(ROOT / "tools"))
 
+from byte_progress import load_registry
 from elf_index import sections
 from verify_packets import parse_manifest, resolved
 
@@ -41,7 +42,7 @@ class TestBridgeI3917Fam34SerializeRawEqual115(unittest.TestCase):
         placed = (PACKET / "placed.bin").read_bytes()
         target = (ROOT / "artifacts/node/115/hl-node").read_bytes()
         text = [s for s in sections(target) if s["name"] == ".text"][0]
-        registry = {w["id"]: w for w in json.loads((ROOT / "research/byte-windows.json").read_text())["windows"]}
+        registry = {w["id"]: w for w in load_registry(ROOT)["windows"]}
         for rec, p in zip(doc["records"], prev, strict=True):
             s, sz = rec["start"], rec["size"]
             o = text["offset"] + s - text["address"]

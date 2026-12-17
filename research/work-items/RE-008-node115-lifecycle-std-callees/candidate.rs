@@ -1,7 +1,7 @@
-//! RE-008 node 115: std call targets (two VecDeque::remove monomorphs and one drop glue) called from c_staking_validator_lifecycle.
+//! RE-008 node 115: std call targets (two VecDeque::remove monomorphs and two drop glues) called from c_staking_validator_lifecycle.
 //! Independently authored, MIT. The element types are layout-equivalent stand-ins (size, alignment
 //! and Option niche offset/value), not the original node types, which remain unknown.
-use std::collections::VecDeque;
+use std::collections::{BTreeSet, VecDeque};
 
 /// 48-byte, 8-aligned row; Option niche is the bool at +0x2c (None = 2).
 pub struct Row48 {
@@ -62,3 +62,13 @@ pub struct BufferPair {
 
 /// Target 0x3d11330..0x3d11360: drop glue of BufferPair, emitted out of line through this pointer.
 pub static DROP_BUFFER_PAIR: unsafe fn(*mut BufferPair) = core::ptr::drop_in_place::<BufferPair>;
+
+/// 88-byte set element owning two byte buffers at +0x00 and +0x18 (layout-equivalent stand-in).
+pub struct SetKey88 {
+    pub a: String,
+    pub b: String,
+    pub rest: [u64; 5],
+}
+
+/// Target 0x3934a00..0x3934ae9: drop glue of BTreeSet<SetKey88> (IntoIter::dying_next loop).
+pub static DROP_KEY88_SET: unsafe fn(*mut BTreeSet<SetKey88>) = core::ptr::drop_in_place::<BTreeSet<SetKey88>>;

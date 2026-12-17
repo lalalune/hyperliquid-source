@@ -274,6 +274,25 @@ impl EvmStateAdapter {
         self.accounts.insert(addr, rec);
     }
 
+    /// Accounts, code and nonzero storage in key order: the state that outlives
+    /// a transaction.
+    pub fn accounts(&self) -> impl Iterator<Item = (&[u8; 20], &EvmAccountRecord)> {
+        self.accounts.iter()
+    }
+
+    pub fn contracts(&self) -> impl Iterator<Item = (&[u8; 32], &Vec<u8>)> {
+        self.contracts.iter()
+    }
+
+    pub fn storage(&self) -> impl Iterator<Item = (&([u8; 20], [u8; 32]), &[u8; 32])> {
+        self.storage.iter()
+    }
+
+    /// Add code without assigning it to an account.
+    pub fn insert_code(&mut self, code_hash: [u8; 32], bytecode: Vec<u8>) {
+        self.contracts.insert(code_hash, bytecode);
+    }
+
     pub fn code_by_hash(&self, code_hash: &[u8; 32]) -> Option<&[u8]> {
         self.contracts.get(code_hash).map(Vec::as_slice)
     }

@@ -14,3 +14,11 @@ $ readelf -rW artifacts/node/115/hl-node | grep GOT slots used by 0x239afd0
 00000000064e0aa0  0000000000000008 R_X86_64_RELATIVE                         16290d0
 00000000064e0f70  0000000000000008 R_X86_64_RELATIVE                         15ed960
 00000000064e0f78  0000000000000008 R_X86_64_RELATIVE                         162a9a0
+
+$ python3 probe3/callers.py 0x2dcf770 0x239afd0   (direct E8 call sites in executable segments)
+0x2dcf770 <- 0x2bea088
+0x239afd0 <- 0x2dcf9d6
+$ FDE containing 0x2bea088 (work/index/node-115-fde.tsv)
+0x2bdf8f0	0x2beafa1	46769	.text	0x118846c	0x103d604	0x26b34c	37807
+$ head -1 src/exchange/src/begin_block.rs
+//! Selected #115 begin-block transitions in 0x2bdf8f0.

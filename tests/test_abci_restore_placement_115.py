@@ -2,7 +2,11 @@
 import importlib.util
 import json
 from pathlib import Path
+import sys
 import unittest
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
+import byte_progress
 
 PACKET = Path(__file__).resolve().parents[1] / "research/work-items/RE-009-node115-abci-restore-placement"
 spec = importlib.util.spec_from_file_location("restore_placement", PACKET / "verify.py")
@@ -21,7 +25,7 @@ class RestorePlacement(unittest.TestCase):
 
     def test_authenticated_fde_and_registry(self):
         probe.verify()
-        registry = json.loads((probe.ROOT / "research/byte-windows.json").read_bytes())
+        registry = byte_progress.load_registry(probe.ROOT)
         window, = [w for w in registry["windows"] if w["target"] == "node115"
                    and w["start"] < probe.END and w["end"] > probe.START]
         self.assertEqual(window["component"], "abci")

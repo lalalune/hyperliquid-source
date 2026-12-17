@@ -1,4 +1,4 @@
-"""Static verifier for node 115 std call targets (two VecDeque::remove monomorphs, one drop glue) called from c_staking_validator_lifecycle.
+"""Static verifier for node 115 std call targets (two VecDeque::remove monomorphs, two drop glues) called from c_staking_validator_lifecycle.
 
 Authenticates the ELF, checks FDE extents and the caller edges, compiles candidate.rs with rustc 1.95.0
 (--edition=2021 --crate-type=rlib -C opt-level=3 -C overflow-checks=yes --emit=obj), compares each
@@ -31,8 +31,11 @@ WINDOWS = [
      "relocs": [("wrap_copy", 0x4575F60)], "hex": "source-4562190.hex"},
     {"symbol": "remove_row112", "start": 0x4562050, "end": 0x4562184, "niche": (0x18, 8, 0x8000000000000000),
      "relocs": [("wrap_copy", 0x4577CE0)], "hex": "source-4562050.hex"},
-    {"symbol": "drop_in_place", "start": 0x3D11330, "end": 0x3D11360, "niche": None,
+    {"symbol": "drop_in_place$LT$re008_lifecycle_std_callees..BufferPair", "start": 0x3D11330, "end": 0x3D11360, "niche": None,
      "relocs": [("_rjem_sdallocx", 0x64DF4A0), ("_rjem_sdallocx", 0x64DF4A0)], "hex": "source-3d11330.hex"},
+    {"symbol": "BTreeSet$LT$re008_lifecycle_std_callees..SetKey88", "start": 0x3934A00, "end": 0x3934AE9, "niche": None,
+     "relocs": [("dying_next", 0x39089D0), ("dying_next", 0x39089D0), ("_rjem_sdallocx", 0x64DF4A0)],
+     "hex": "source-3934a00.hex"},
 ]
 GOT = {0x64DF4A0: 0x635DE30}
 

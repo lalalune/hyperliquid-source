@@ -24,12 +24,12 @@ them). Static analysis and compilation only.
 | Item | Value |
 | --- | --- |
 | FDE | `0x4225b80..0x4225c74` (244 B), no LSDA |
-| Only direct caller | `0x3c3d911` inside `c_staking_validator_lifecycle` (`0x3c3d480..0x3c3f412`, RE-008 crate map); the caller copies the 20-byte validator address to a stack temporary, passes its address in `rdx`, and tests the 16-bit result for `0x1a2` |
+| Only direct caller (rel32 E8/E9 scan of executable PT_LOADs) | `0x3c3d911` inside `c_staking_validator_lifecycle` (`0x3c3d480..0x3c3f412`, RE-008 crate map); (read from disassembly, not asserted:) the caller copies the 20-byte validator address to a stack temporary, passes its address in `rdx`, and tests the 16-bit result for `0x1a2` |
 | Call `0x4225b98` | `0x3cca750..0x3ccabaf`: L1Map entry lookup, `(sret, &map = state+0x10, &key)`; converts a VecDeque map of 32 or more rows to a BTree (`cmp $0x20,len`) before searching |
 | Call `0x4225bf1` | `0x37087b0..0x37088fa`: std `btree_map::VacantEntry::insert_entry`; allocates a `0x198`-byte leaf, 11 slots (`cmp $0xb`), 20-byte keys at `+0xb8`, 16-byte values at `+0`, returns `(node, height, idx, map)` |
 | Call `0x4225c39` | `0x454d470..0x454d575`: `VecDeque::insert(&mut deque, idx, &(key, value))`, 40-byte rows (deque = `{cap, ptr, head, len}`) |
-| Each callee | called only from this function (rel32 scan of executable segments): single-use monomorphs |
-| Panic | `"Out of bounds access"` (`0x7c624d`, 20 B) via GOT `0x64df770`; `Location` `0x647dc88` = `base/src/l1_map/entry.rs:64:17` |
+| Each callee | sole rel32 caller is the call site above (same scan: `0x3cca750` <- `0x4225b98`, `0x37087b0` <- `0x4225bf1`, `0x454d470` <- `0x4225c39`): single-use monomorphs |
+| Panic | `"Out of bounds access"` (`0x7c624d`, 20 B) via GOT `0x64df770`; `Location` `0x647dc88`: file pointer is an `R_X86_64_RELATIVE` to `0x4402cd`, len 24, line 64, col 17 = `base/src/l1_map/entry.rs:64:17` |
 | Results | `mov $0x97,%ax` = *Validator already registered*; `mov $0x1a2,%ax` = `Ok(())` niche of the 16-bit error tag; stored with `mov %ax,(%rbx)` (bytes 2..8 of the error are not padding) |
 
 Control flow: a non-zero `entry()` result byte at `+0` returns `0x97`. Vacant with a zero word at `+8` takes
@@ -59,13 +59,16 @@ is what keeps the caller-side copy). Measured against the target body (PC32/PLT3
 | `candidate_g_merged_into_mut` (single `into_mut` after the match) | 245 | no | 184 | 29 |
 
 - `candidate_g` reproduces the target sequence from the vacant test onward (56-byte copy, `xor edx/ecx` value,
-  niche test, merged bounds check, panic tail); its only divergence is the head:
+  niche test, merged bounds check, panic tail). Measured by the difflib alignment in `verify-output.json`
+  (relocation fields zeroed on both sides): 237 matched bytes, a 204-byte equal suffix, and the only non-equal
+  opcodes are source 29..36 deleted and source 40..41 vs target 33..40, i.e. the divergence is confined to the head:
   `cmpl $0x1,0x30(%rsp); jne; mov $0x97,%ax; jmp` versus the target `mov $0x97,%ax; cmpb $0x0,0x30(%rsp); jne`.
 - `candidate_b` reproduces that head exactly but duplicates the bounds check per arm instead of merging it.
 - `candidate_a` copies the whole 56-byte L1Map vacant entry before branching (the target does not).
-- Negative results kept: `-C panic=abort`, `debug-assertions`, `codegen-units=1/16`, `lto=thin`,
-  `opt-level=2`, `target-cpu=x86-64-v2` and all 27 `inline`/`inline(always)`/none combinations of the
-  three entry methods did not produce a 244-byte body.
+- Exploratory negatives (prose only, NOT re-run by `verify.py` and with no recorded output, so not evidence):
+  `-C panic=abort`, `debug-assertions`, `codegen-units=1/16`, `lto=thin`, `opt-level=2`,
+  `target-cpu=x86-64-v2` and `inline`/`inline(always)` variants of the three entry methods did not
+  produce a 244-byte body during exploration.
 
 ## Results and limitations
 
