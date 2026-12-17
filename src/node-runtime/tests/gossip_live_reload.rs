@@ -214,3 +214,64 @@ fn retry_from_initial_list_holds_snapshot_until_a_new_search() {
     assert_eq!(failed.ip, Ipv4Addr::new(192, 0, 2, 2));
     assert!(failed.discovery.is_none());
 }
+
+#[test]
+fn explicit_file_reload_skips_equal_stamp_and_commits_the_full_newer_snapshot() {
+    let f = Fixture::new();
+    let path = f.0.join(OVERRIDE_GOSSIP_CONFIG_FILENAME);
+    let mut loader = f.load();
+    let initial = loader.current().clone();
+    let stamp = loader.cached_stamp();
+
+    // #115 0x1502881 discards fractions. Equality at 0x57d302c skips even
+    // malformed input, while the next whole second reaches the decoder.
+    f.write("{", 100, 999_999_999);
+    assert_eq!(loader.try_reload_file(&path), Ok(false));
+    f.write("{", 101, 0);
+    assert!(matches!(
+        loader.try_reload_file(&path),
+        Err(NodeError::InvalidConfigFln { .. })
+    ));
+    assert_eq!(loader.current(), &initial);
+    assert_eq!(loader.cached_stamp(), stamp);
+
+    // Repair at the rejected timestamp. 0x57d311e copies the whole payload
+    // without checking the root count or chain again.
+    f.write(
+        r#"{"root_node_ips":[],"chain":"Sandbox","try_new_peers":false,"reserved_peer_ips":["192.0.2.9"],"n_gossip_peers":0,"split_client_blocks":true}"#,
+        101,
+        0,
+    );
+    assert_eq!(loader.try_reload_file(&path), Ok(true));
+    let accepted = loader.current().clone();
+    assert!(accepted.root_node_ips.is_empty());
+    assert_eq!(accepted.chain, Chain::Sandbox);
+    assert!(!accepted.try_new_peers);
+    assert_eq!(
+        accepted.reserved_peer_ips,
+        [Ipv4Addr::new(192, 0, 2, 9)].into()
+    );
+    assert_eq!(accepted.n_gossip_peers, Some(0));
+    assert!(accepted.split_client_blocks);
+    assert_eq!(loader.cached_stamp(), [stamp[0], 101, 0]);
+
+    f.write(INITIAL, 101, 0);
+    assert_eq!(loader.try_reload_file(&path), Ok(false));
+    assert_eq!(loader.current(), &accepted);
+}
+
+#[test]
+fn explicit_override_keeps_the_decoder_error_across_an_equal_stamp() {
+    let f = Fixture::new();
+    let path = f.0.join(OVERRIDE_GOSSIP_CONFIG_FILENAME);
+    let mut loader = f.load();
+    f.write("{", 101, 0);
+    let error = loader.try_reload_file(&path).unwrap_err();
+    assert_eq!(loader.last_load_error(), Some(&error));
+    f.write(REPLACEMENT, 100, 0);
+    assert_eq!(loader.try_reload_file(&path), Ok(false));
+    assert_eq!(loader.last_load_error(), Some(&error));
+    f.write(REPLACEMENT, 101, 0);
+    assert_eq!(loader.try_reload_file(&path), Ok(true));
+    assert_eq!(loader.last_load_error(), None);
+}
