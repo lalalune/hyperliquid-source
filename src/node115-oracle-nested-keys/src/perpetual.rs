@@ -37,6 +37,44 @@ impl Market<'_> {
     }
 }
 
+use super::dispatch::{Event, State, try_dispatch};
+
+#[derive(Debug, PartialEq, Eq)]
+pub enum DispatchError<E> {
+    Missing,
+    Market(u64),
+    Build(Error),
+    Append(E),
+}
+
+/// #115 visitors 0x5a17dd0 and 0x5a18190. The removed row can select a
+/// different market than the pending filter. A failed build consumes the
+/// row but leaves earlier events intact and does not request event storage.
+pub fn dispatch<E>(
+    markets: &[Market<'_>],
+    state: &mut State,
+    wanted: u64,
+    moment: [u8; 12],
+    mut append: impl FnMut(Event<Status>) -> Result<(), E>,
+) -> Result<(), DispatchError<E>> {
+    try_dispatch(state, wanted, |state, address, key| {
+        let row = state.take(address, key).ok_or(DispatchError::Missing)?;
+        let index = row.selection() / 10_000;
+        let market = markets
+            .get(index as usize)
+            .ok_or(DispatchError::Market(index))?;
+        let status = market.build(&row).map_err(DispatchError::Build)?;
+        append(Event {
+            tag: 4,
+            status,
+            reason: (1 << 63) + 1,
+            key,
+            moment,
+            address: *address,
+        })
+        .map_err(DispatchError::Append)
+    })
+}
 #[cfg(test)]
 mod tests {
     use super::*;
