@@ -172,3 +172,94 @@ impl WithdrawalHandoff {
         output[..2].copy_from_slice(&BRIDGE2_OK_DISCRIMINANT.to_le_bytes());
     }
 }
+
+/// Flat representation at owner +0x1a0. Only initialized fields of each
+/// 48-byte slot are represented. The value is opaque, even on replacement.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct FinishedWithdrawals {
+    slots: Vec<Option<(crate::BridgeRequestKey, [u8; 12])>>,
+    head: usize,
+    len: usize,
+}
+
+#[derive(Debug, PartialEq, Eq)]
+pub enum FlatWithdrawalStop {
+    Grow,
+    ConvertToTree,
+}
+
+impl FinishedWithdrawals {
+    /// Model already reserved storage. No target allocation policy implied.
+    pub fn with_capacity(capacity: usize) -> Self {
+        Self {
+            slots: vec![None; capacity],
+            head: 0,
+            len: 0,
+        }
+    }
+
+    pub fn head(&self) -> usize {
+        self.head
+    }
+
+    pub fn entries(&self) -> impl Iterator<Item = &(crate::BridgeRequestKey, [u8; 12])> {
+        (0..self.len).map(|i| self.slots[self.physical(i)].as_ref().unwrap())
+    }
+
+    fn physical(&self, index: usize) -> usize {
+        (self.head + index) % self.slots.len()
+    }
+
+    /// 0x3ce0ac0 flat branch. A hit exchanges all twelve bytes. Insertion
+    /// writes just the low four zero bytes of the native previous-value
+    /// result. Stops precede any representation change or output write.
+    pub fn put(
+        &mut self,
+        key: &crate::BridgeRequestKey,
+        value: [u8; 12],
+        previous: &mut [u8; 12],
+    ) -> Result<(), FlatWithdrawalStop> {
+        let mut lo = 0;
+        let mut hi = self.len;
+        while lo < hi {
+            let mid = (lo + hi) / 2;
+            let slot = self.physical(mid);
+            let (stored, old) = self.slots[slot].as_mut().unwrap();
+            match (*stored).cmp(key) {
+                std::cmp::Ordering::Less => lo = mid + 1,
+                std::cmp::Ordering::Greater => hi = mid,
+                std::cmp::Ordering::Equal => {
+                    *previous = std::mem::replace(old, value);
+                    return Ok(());
+                }
+            }
+        }
+        if self.len >= 64 {
+            return Err(FlatWithdrawalStop::ConvertToTree);
+        }
+        if self.len == self.slots.len() {
+            return Err(FlatWithdrawalStop::Grow);
+        }
+
+        // 0x454996d moves the prefix on ties, including the empty case.
+        if self.len - lo >= lo {
+            self.head = self.physical(self.slots.len() - 1);
+            for i in 0..lo {
+                let dst = self.physical(i);
+                let src = self.physical(i + 1);
+                self.slots.swap(dst, src);
+            }
+        } else {
+            for i in (lo..self.len).rev() {
+                let dst = self.physical(i + 1);
+                let src = self.physical(i);
+                self.slots.swap(dst, src);
+            }
+        }
+        let slot = self.physical(lo);
+        self.slots[slot] = Some((key.clone(), value));
+        self.len += 1;
+        previous[..4].fill(0);
+        Ok(())
+    }
+}
