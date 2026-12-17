@@ -2,6 +2,7 @@
 //! Native iterator/storage representation remains a premise.
 pub mod nested_history;
 pub mod physical_map;
+pub mod signer_lookup;
 
 use std::cmp::Ordering;
 
