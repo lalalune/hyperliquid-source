@@ -1,0 +1,205 @@
+RE-010 #3914 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 capstone 5.0.7
+pc=0000000005378220..000000000537aa59
+00000000064df9f8  0000000b00000006 R_X86_64_GLOB_DAT      0000000000000000 bcmp@GLIBC_2.2.5 + 0
+equal raw tags [9, 20, 23, 25, 44, 101, 105, 115, 117, 118]
+5379127 498b5518 mov rdx, qword ptr [r13 + 0x18]
+537912b 483b542420 cmp rdx, qword ptr [rsp + 0x20]
+5379130 0f852a0c0000 jne 0x5379d60
+5379136 488b742418 mov rsi, qword ptr [rsp + 0x18]
+537913b 498b7d10 mov rdi, qword ptr [r13 + 0x10]
+537913f ff15b3681601 call qword ptr [rip + 0x11668b3]
+5379145 85c0 test eax, eax
+5379147 0f85130c0000 jne 0x5379d60
+537914d e96ef5ffff jmp 0x53786c0
+rejected xor 1 at file offset 0x922128
+rejected xor 1 at file offset 0x922308
+rejected xor 1 at file offset 0x163a18
+rejected xor 1 at file offset 0x537812a
+rejected xor 1 at file offset 0x5378141
+rejected xor 1 at file offset 0x5378148
+11960 byte comparisons passed, 126 unsupported tags
+Python 3.12.3
+GNU readelf (GNU Binutils for Ubuntu) 2.42
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+9c2167df91c057ed451527973aaa1e36c8f3ec39ddb6d01f8d7e3cb15829af8e  src/node115-slice20-equal/paired_bytes.rs
+RE-010 #3914 Linux x86-64 #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 capstone 5.0.7
+raw tag 54
+5379614 410fb6453d movzx eax, byte ptr [r13 + 0x3d]
+5379619 3a442445 cmp al, byte ptr [rsp + 0x45]
+537961d 0f853d070000 jne 0x5379d60
+5379623 498b5518 mov rdx, qword ptr [r13 + 0x18]
+5379627 483b542420 cmp rdx, qword ptr [rsp + 0x20]
+537962c 0f852e070000 jne 0x5379d60
+5379632 488b742418 mov rsi, qword ptr [rsp + 0x18]
+5379637 498b7d10 mov rdi, qword ptr [r13 + 0x10]
+537963b ff15b7631601 call qword ptr [rip + 0x11663b7]
+5379641 85c0 test eax, eax
+5379643 0f8517070000 jne 0x5379d60
+5379649 498b5530 mov rdx, qword ptr [r13 + 0x30]
+537964d 483b542438 cmp rdx, qword ptr [rsp + 0x38]
+5379652 0f8508070000 jne 0x5379d60
+5379658 488b742430 mov rsi, qword ptr [rsp + 0x30]
+537965d 498b7d28 mov rdi, qword ptr [r13 + 0x28]
+5379661 ff1591631601 call qword ptr [rip + 0x1166391]
+5379667 85c0 test eax, eax
+5379669 0f85f1060000 jne 0x5379d60
+537966f 418b4538 mov eax, dword ptr [r13 + 0x38]
+5379673 3b442440 cmp eax, dword ptr [rsp + 0x40]
+5379677 0f85e3060000 jne 0x5379d60
+537967d 410fb6453c movzx eax, byte ptr [r13 + 0x3c]
+5379682 3a442444 cmp al, byte ptr [rsp + 0x44]
+5379686 0f8434f0ffff je 0x53786c0
+537968c e9cf060000 jmp 0x5379d60
+bcmp sites and pointers [('0x537963b', '0x10'), ('0x5379661', '0x28')] guard offsets and widths {61: 1, 24: 8, 48: 8, 56: 4, 60: 1} tail mask 0x3f
+raw tag 62
+5379588 498b4538 mov rax, qword ptr [r13 + 0x38]
+537958c 483b442440 cmp rax, qword ptr [rsp + 0x40]
+5379591 0f85c9070000 jne 0x5379d60
+5379597 498b5518 mov rdx, qword ptr [r13 + 0x18]
+537959b 483b542420 cmp rdx, qword ptr [rsp + 0x20]
+53795a0 0f85ba070000 jne 0x5379d60
+53795a6 488b742418 mov rsi, qword ptr [rsp + 0x18]
+53795ab 498b7d10 mov rdi, qword ptr [r13 + 0x10]
+53795af ff1543641601 call qword ptr [rip + 0x1166443]
+53795b5 85c0 test eax, eax
+53795b7 0f85a3070000 jne 0x5379d60
+53795bd e9cc030000 jmp 0x537998e
+537998e 498b5530 mov rdx, qword ptr [r13 + 0x30]
+5379992 483b542438 cmp rdx, qword ptr [rsp + 0x38]
+5379997 0f85c3030000 jne 0x5379d60
+537999d 488b742430 mov rsi, qword ptr [rsp + 0x30]
+53799a2 498b7d28 mov rdi, qword ptr [r13 + 0x28]
+53799a6 e994f7ffff jmp 0x537913f
+537913f ff15b3681601 call qword ptr [rip + 0x11668b3]
+5379145 85c0 test eax, eax
+5379147 0f85130c0000 jne 0x5379d60
+537914d e96ef5ffff jmp 0x53786c0
+bcmp sites and pointers [('0x53795af', '0x10'), ('0x537913f', '0x28')] guard offsets and widths {56: 8, 24: 8, 48: 8} tail mask 0xff
+rejected xor 1 VA 0x5379618
+rejected xor 1 VA 0x537963d
+rejected xor 1 VA 0x537965c
+rejected xor 1 VA 0x5379687
+rejected xor 1 VA 0x537958b
+rejected xor 1 VA 0x53799a7
+34328 paired comparisons passed
+af971d496c3cf35010cc76a000d1b7480be8105fea37b841d5a8366a3ba048a0  a.o
+af971d496c3cf35010cc76a000d1b7480be8105fea37b841d5a8366a3ba048a0  b.o
+
+a.o:     file format elf64-x86-64
+
+
+Disassembly of section .text.tag54:
+
+0000000000000000 <tag54>:
+   0:	0f b6 47 25                                     	movzx  eax,BYTE PTR [rdi+0x25]
+   4:	3a 46 25                                        	cmp    al,BYTE PTR [rsi+0x25]
+   7:	75 4a                                           	jne    53 <tag54+0x53>
+   9:	48 8b 57 08                                     	mov    rdx,QWORD PTR [rdi+0x8]
+   d:	48 3b 56 08                                     	cmp    rdx,QWORD PTR [rsi+0x8]
+  11:	75 40                                           	jne    53 <tag54+0x53>
+  13:	41 56                                           	push   r14
+  15:	53                                              	push   rbx
+  16:	50                                              	push   rax
+  17:	48 89 f3                                        	mov    rbx,rsi
+  1a:	48 8b 36                                        	mov    rsi,QWORD PTR [rsi]
+  1d:	49 89 fe                                        	mov    r14,rdi
+  20:	48 8b 3f                                        	mov    rdi,QWORD PTR [rdi]
+  23:	ff 15 00 00 00 00                               	call   QWORD PTR [rip+0x0]        # 29 <tag54+0x29>
+			25: R_X86_64_GOTPCREL	bcmp-0x4
+  29:	85 c0                                           	test   eax,eax
+  2b:	75 1c                                           	jne    49 <tag54+0x49>
+  2d:	49 8b 56 18                                     	mov    rdx,QWORD PTR [r14+0x18]
+  31:	48 3b 53 18                                     	cmp    rdx,QWORD PTR [rbx+0x18]
+  35:	75 12                                           	jne    49 <tag54+0x49>
+  37:	48 8b 73 10                                     	mov    rsi,QWORD PTR [rbx+0x10]
+  3b:	49 8b 7e 10                                     	mov    rdi,QWORD PTR [r14+0x10]
+  3f:	ff 15 00 00 00 00                               	call   QWORD PTR [rip+0x0]        # 45 <tag54+0x45>
+			41: R_X86_64_GOTPCREL	bcmp-0x4
+  45:	85 c0                                           	test   eax,eax
+  47:	74 0d                                           	je     56 <tag54+0x56>
+  49:	31 c0                                           	xor    eax,eax
+  4b:	48 83 c4 08                                     	add    rsp,0x8
+  4f:	5b                                              	pop    rbx
+  50:	41 5e                                           	pop    r14
+  52:	c3                                              	ret
+  53:	31 c0                                           	xor    eax,eax
+  55:	c3                                              	ret
+  56:	41 8b 46 20                                     	mov    eax,DWORD PTR [r14+0x20]
+  5a:	33 43 20                                        	xor    eax,DWORD PTR [rbx+0x20]
+  5d:	41 0f b6 4e 24                                  	movzx  ecx,BYTE PTR [r14+0x24]
+  62:	32 4b 24                                        	xor    cl,BYTE PTR [rbx+0x24]
+  65:	0f b6 c9                                        	movzx  ecx,cl
+  68:	09 c1                                           	or     ecx,eax
+  6a:	0f 94 c0                                        	sete   al
+  6d:	48 83 c4 08                                     	add    rsp,0x8
+  71:	5b                                              	pop    rbx
+  72:	41 5e                                           	pop    r14
+  74:	c3                                              	ret
+
+Disassembly of section .text.tag62:
+
+0000000000000000 <tag62>:
+   0:	48 8b 47 20                                     	mov    rax,QWORD PTR [rdi+0x20]
+   4:	48 3b 46 20                                     	cmp    rax,QWORD PTR [rsi+0x20]
+   8:	75 49                                           	jne    53 <tag62+0x53>
+   a:	48 8b 57 08                                     	mov    rdx,QWORD PTR [rdi+0x8]
+   e:	48 3b 56 08                                     	cmp    rdx,QWORD PTR [rsi+0x8]
+  12:	75 3f                                           	jne    53 <tag62+0x53>
+  14:	41 56                                           	push   r14
+  16:	53                                              	push   rbx
+  17:	50                                              	push   rax
+  18:	48 89 f3                                        	mov    rbx,rsi
+  1b:	48 8b 36                                        	mov    rsi,QWORD PTR [rsi]
+  1e:	49 89 fe                                        	mov    r14,rdi
+  21:	48 8b 3f                                        	mov    rdi,QWORD PTR [rdi]
+  24:	ff 15 00 00 00 00                               	call   QWORD PTR [rip+0x0]        # 2a <tag62+0x2a>
+			26: R_X86_64_GOTPCREL	bcmp-0x4
+  2a:	85 c0                                           	test   eax,eax
+  2c:	75 28                                           	jne    56 <tag62+0x56>
+  2e:	49 8b 56 18                                     	mov    rdx,QWORD PTR [r14+0x18]
+  32:	48 3b 53 18                                     	cmp    rdx,QWORD PTR [rbx+0x18]
+  36:	75 1e                                           	jne    56 <tag62+0x56>
+  38:	48 8b 73 10                                     	mov    rsi,QWORD PTR [rbx+0x10]
+  3c:	49 8b 7e 10                                     	mov    rdi,QWORD PTR [r14+0x10]
+  40:	ff 15 00 00 00 00                               	call   QWORD PTR [rip+0x0]        # 46 <tag62+0x46>
+			42: R_X86_64_GOTPCREL	bcmp-0x4
+  46:	85 c0                                           	test   eax,eax
+  48:	0f 94 c0                                        	sete   al
+  4b:	48 83 c4 08                                     	add    rsp,0x8
+  4f:	5b                                              	pop    rbx
+  50:	41 5e                                           	pop    r14
+  52:	c3                                              	ret
+  53:	31 c0                                           	xor    eax,eax
+  55:	c3                                              	ret
+  56:	31 c0                                           	xor    eax,eax
+  58:	48 83 c4 08                                     	add    rsp,0x8
+  5c:	5b                                              	pop    rbx
+  5d:	41 5e                                           	pop    r14
+  5f:	c3                                              	ret
+
+running 10 tests
+..........
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 10 tests
+..........
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+Clippy PASS

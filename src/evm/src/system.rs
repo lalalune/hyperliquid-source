@@ -251,3 +251,54 @@ pub const fn read_precompile_input_decoder(suffix: u16) -> Option<ReadPrecompile
         _ => None,
     }
 }
+
+/// Successful payloads of the three integer decoders at 0x3896ec0..0x389733e.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub enum IntegerReadInput {
+    Index(u32),
+    AddressAndValue([u8; 20], u64),
+    Value(u64),
+}
+
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub enum IntegerReadError {
+    Truncated,
+    NonCanonical,
+}
+
+/// None leaves non-integer callbacks to their own decoders. Check the entire
+/// tuple's length before validating padding. Gas admission is caller-owned,
+/// and trailing bytes count toward gas but are ignored by these decoders.
+pub fn decode_integer_read(
+    suffix: u16,
+    input: &[u8],
+) -> Option<Result<IntegerReadInput, IntegerReadError>> {
+    use IntegerReadInput::*;
+    use ReadPrecompileInputDecoder::*;
+
+    fn word<const N: usize>(bytes: &[u8]) -> Result<[u8; N], IntegerReadError> {
+        let (padding, value) = bytes.split_at(32 - N);
+        if padding.iter().any(|&b| b != 0) {
+            return Err(IntegerReadError::NonCanonical);
+        }
+        Ok(value.try_into().expect("one complete ABI word"))
+    }
+
+    let decoder = read_precompile_input_decoder(suffix)?;
+    let size = match decoder {
+        SingleWordUint | SingleWord3897200 => 32,
+        AddressAndUint => 64,
+        _ => return None,
+    };
+    let Some(tuple) = input.get(..size) else {
+        return Some(Err(IntegerReadError::Truncated));
+    };
+    Some(match decoder {
+        SingleWordUint => word(tuple).map(u32::from_be_bytes).map(Index),
+        SingleWord3897200 => word(tuple).map(u64::from_be_bytes).map(Value),
+        AddressAndUint => word(&tuple[..32]).and_then(|address| {
+            word(&tuple[32..]).map(|v| AddressAndValue(address, u64::from_be_bytes(v)))
+        }),
+        _ => unreachable!(),
+    })
+}

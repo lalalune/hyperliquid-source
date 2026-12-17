@@ -30,6 +30,15 @@ pub struct Outcome {
     pub status: Status,
 }
 
+/// Per-frame increments at the input LZ4 reporter, before timing sampling.
+#[derive(Debug, Default, Clone, Copy, PartialEq, Eq)]
+pub struct DecodeCounts {
+    pub decoded_bytes: u64,
+    /// Includes the four-byte capacity, excludes the five-byte TCP header.
+    pub encoded_bytes: u64,
+    pub operations: u64,
+}
+
 enum State {
     Header { bytes: [u8; 5], used: usize },
     Body { plan: Plan, bytes: Vec<u8> },
@@ -42,6 +51,7 @@ pub struct FrameReader {
     maximum: u64,
     state: State,
     requested: u64,
+    counts: DecodeCounts,
 }
 
 impl FrameReader {
@@ -49,6 +59,7 @@ impl FrameReader {
         Self {
             maximum,
             requested: 0,
+            counts: DecodeCounts::default(),
             state: State::Header {
                 bytes: [0; 5],
                 used: 0,
@@ -61,6 +72,11 @@ impl FrameReader {
     /// An admitted body starts immediately, including at a fragment boundary.
     pub fn requested_bytes(&self) -> u64 {
         self.requested
+    }
+
+    /// Snapshot retained across terminal calls, independent of requested bytes.
+    pub fn decode_counts(&self) -> DecodeCounts {
+        self.counts
     }
 
     /// Supply bytes without implying EOF. An empty slice is a no-progress event.
@@ -129,7 +145,15 @@ impl FrameReader {
                         }
                     } else {
                         let transformed = if plan.decompress_after_read {
-                            decode(bytes, self.maximum).map_err(FrameError::Decode)
+                            decode(bytes, self.maximum)
+                                .inspect(|decoded| {
+                                    self.counts = DecodeCounts {
+                                        decoded_bytes: decoded.len() as u64,
+                                        encoded_bytes: bytes.len() as u64,
+                                        operations: 1,
+                                    };
+                                })
+                                .map_err(FrameError::Decode)
                         } else {
                             Ok(std::mem::take(bytes))
                         };

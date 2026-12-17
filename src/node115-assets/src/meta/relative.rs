@@ -1,5 +1,5 @@
 //! Price adjustment and tick selection for the #115 relative price callers.
-use super::{MetaError, PerpAsset, PerpMeta, Px, SpotAsset, SpotMeta, Token};
+use super::{FixedTickIndex, MetaError, PerpAsset, PerpMeta, Px, SpotAsset, SpotMeta, Token};
 
 fn capped_scale(price: Px, decimals: u8) -> u64 {
     // The significant-digit scale never exceeds 10^15. A larger decimal
@@ -57,7 +57,16 @@ impl SpotMeta {
         price: Px,
         has_fixed_tick: impl FnOnce(Token) -> bool,
     ) -> Result<u64, MetaError> {
-        if has_fixed_tick(self.pair_entry(pair)?.base) {
+        self.checked_divisor(pair, price, |base| Ok(has_fixed_tick(base)))
+    }
+
+    fn checked_divisor(
+        &self,
+        pair: SpotAsset,
+        price: Px,
+        lookup: impl FnOnce(Token) -> Result<bool, MetaError>,
+    ) -> Result<u64, MetaError> {
+        if lookup(self.pair_entry(pair)?.base)? {
             return Ok(1000);
         }
         Ok(capped_scale(price, self.pair_price_decimals(pair)?))
@@ -75,6 +84,31 @@ impl SpotMeta {
     ) -> Result<Px, MetaError> {
         adjust(price, diff, advance, |raw| {
             self.price_divisor(pair, raw, has_fixed_tick)
+        })
+    }
+
+    /// Follow the #115 fixed-tick lookup before reading token decimals.
+    /// An invalid candidate index fails the lookup even on a key mismatch.
+    pub fn indexed_price_divisor(
+        &self,
+        pair: SpotAsset,
+        price: Px,
+        index: &FixedTickIndex<'_>,
+    ) -> Result<u64, MetaError> {
+        self.checked_divisor(pair, price, |base| index.contains(base))
+    }
+
+    /// #115 0x2891cb0 and 0x5a00fc0 with the index at metadata +0x48.
+    pub fn indexed_relative_price(
+        &self,
+        pair: SpotAsset,
+        price: Px,
+        diff: f64,
+        advance: bool,
+        index: &FixedTickIndex<'_>,
+    ) -> Result<Px, MetaError> {
+        adjust(price, diff, advance, |raw| {
+            self.indexed_price_divisor(pair, raw, index)
         })
     }
 }

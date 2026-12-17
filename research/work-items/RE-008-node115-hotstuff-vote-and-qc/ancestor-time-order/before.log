@@ -1,0 +1,33 @@
+
+running 7 tests
+test ancestor_hit_stops_vote_before_state_updates ... ok
+test later_ancestor_hit_precedes_final_size_check_but_follows_availability ... ok
+test committed_header_is_compared_but_its_parent_is_ignored ... FAILED
+test committed_boundary_and_each_single_bit_miss_allow_vote ... ok
+test state_batch_hit_blocks_vote_without_an_ancestor_match ... ok
+test timestamps_must_increase_on_every_uncommitted_edge ... FAILED
+test state_lookup_checks_all_bytes_and_preserves_batch_order ... ok
+
+failures:
+
+---- committed_header_is_compared_but_its_parent_is_ignored stdout ----
+
+thread 'committed_header_is_compared_but_its_parent_is_ignored' (28588) panicked at tests/vote_batches.rs:209:5:
+assertion `left == right` failed
+  left: VoteEmitted { block_round: 4, block_hash: [4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4], next_leader_round: 5, recipient: [7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7], new_min_vote_time_nanos: 50000004 }
+ right: NonIncreasingTimestamp
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- timestamps_must_increase_on_every_uncommitted_edge stdout ----
+
+thread 'timestamps_must_increase_on_every_uncommitted_edge' (28592) panicked at tests/vote_batches.rs:188:9:
+assertion `left == right` failed
+  left: VoteEmitted { block_round: 4, block_hash: [4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4], next_leader_round: 5, recipient: [7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7], new_min_vote_time_nanos: 50000004 }
+ right: NonIncreasingTimestamp
+
+
+failures:
+    committed_header_is_compared_but_its_parent_is_ignored
+    timestamps_must_increase_on_every_uncommitted_edge
+
+test result: FAILED. 5 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s

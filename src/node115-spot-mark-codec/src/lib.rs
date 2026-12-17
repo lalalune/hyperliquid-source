@@ -115,3 +115,64 @@ impl PriceKey {
         }
     }
 }
+
+/// Shared value in the observed pxdg and mpcg price-key tuples.
+/// Times are the UTF-8 results of the target's date/time formatting stage.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct PriceErrorDuration<'a> {
+    pub err_duration: f64,
+    pub first_err_time: Option<&'a str>,
+    pub last_err_time: Option<&'a str>,
+}
+
+impl PriceErrorDuration<'_> {
+    /// Append one [key, value] entry. Named mode applies to the value only.
+    /// Returns a length error before writing if a supplied time exceeds str32.
+    pub fn append_entry(
+        self,
+        output: &mut alloc::vec::Vec<u8>,
+        key: PriceKey,
+        named: bool,
+    ) -> Result<(), core::num::TryFromIntError> {
+        let times = [self.first_err_time, self.last_err_time];
+        for text in times.into_iter().flatten() {
+            u32::try_from(text.len())?;
+        }
+
+        output.push(0x92);
+        key.append_msgpack(output);
+        output.push(if named { 0x83 } else { 0x93 });
+        if named {
+            output.extend_from_slice(b"\xacerr_duration");
+        }
+        output.push(0xcb);
+        output.extend_from_slice(&self.err_duration.to_be_bytes());
+
+        for (label, time) in [b"\xaefirst_err_time".as_slice(), b"\xadlast_err_time"]
+            .into_iter()
+            .zip(times)
+        {
+            if named {
+                output.extend_from_slice(label);
+            }
+            let Some(text) = time else {
+                output.push(0xc0);
+                continue;
+            };
+            match text.len() {
+                n @ 0..=31 => output.push(0xa0 | n as u8),
+                n @ 32..=255 => output.extend_from_slice(&[0xd9, n as u8]),
+                n @ 256..=65535 => {
+                    output.push(0xda);
+                    output.extend_from_slice(&(n as u16).to_be_bytes());
+                }
+                n => {
+                    output.push(0xdb);
+                    output.extend_from_slice(&(n as u32).to_be_bytes());
+                }
+            }
+            output.extend_from_slice(text.as_bytes());
+        }
+        Ok(())
+    }
+}

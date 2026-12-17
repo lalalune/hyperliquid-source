@@ -1,0 +1,80 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+
+running 22 tests
+test admission::tests::block_certificate_round_selection_matches_rule1 ... ok
+test admission::tests::signed_block_admission_enforces_stakes_signer_and_rules ... ok
+test admission::tests::signed_timeout_admission_enforces_pair_round_order_and_nested_qc ... ok
+test commit::tests::quorum_u128_enforces_strict_two_thirds_without_u64_overflow ... ok
+test commit::tests::two_chain_commit_and_register_guards_match_node115_rules ... ok
+test heartbeat::tests::heartbeat_tracker_window_180s_and_ema_snapshot ... ok
+test block_rules::tests::block_rules_enforces_proposer_tx_cap_100_dedup_and_extra_qc_bounds ... ok
+test proposer::tests::missing_history_and_empty_schedule_return_native_tags ... ok
+test proposer::tests::proposer_selection_excludes_jailed_and_wraps_by_schedule_len ... ok
+test round_progression::tests::advance_round_rejects_stale_and_saturates_at_u64_max ... ok
+test round_progression::tests::amplify_timeout_matches_saturating_mul3_and_u64_max_boundary ... ok
+test round_progression::tests::jailed_history_lookup_warns_without_rejecting_and_rejects_empty ... ok
+test round_progression::tests::jailed_query_round_matches_fast_window_and_saturation ... ok
+test round_progression::tests::tc_builder_empty_returns_none_and_ties_prefer_last_element ... ok
+test round_progression::tests::timeout_amplification_then_quorum_advances_round_and_enables_leader_timer ... ok
+test timeout_flow::tests::saturating_timeout_counter_thresholds_and_u64_max ... ok
+test tc_verify::tests::tc_verify_checks_empty_round_invariant_quorum_nested_qc_and_sigs ... ok
+test timeout_flow::tests::timer_selector_clears_enabled_sets_done_and_reports_pending_or_complete ... ok
+test voting::tests::process_qc_detects_equivocation_and_advances_round ... ok
+test voting::tests::try_vote_enforces_5mb_cap_timeout_excl_3_5s_drift_and_50ms_pacing ... ok
+test wire_codec::tests::vote_timeout_and_peer_serializers_match_0x5823db0_layout ... ok
+test wire_codec::tests::zigzag_and_try_propose_guards_work_end_to_end ... ok
+
+test result: ok. 22 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 1 test
+test hotstuff2_propose_vote_quorum_two_chain_commit_and_heartbeat_loop ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 4 tests
+test both_precharges_and_final_byte_have_distinct_failure_points ... ok
+test limb_boundaries_and_uninterpreted_recovery ... ok
+test fast_and_slow_invalid_markers_and_nonminimal_payloads ... ok
+test short_reads_commit_the_marker_and_keep_the_unread_payload ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 8 tests
+test admission_digests_are_bound_to_the_same_inputs_as_the_rules ... ok
+test packed_calendar_reaches_the_block_preimage ... ok
+test admitted_timeout_advances_and_supplies_a_verifiable_block_parent ... ok
+test five_dispatch_arms_and_all_snapshot_options ... ok
+test quorum_uses_both_thresholds_and_rechecks_each_retained_round ... ok
+test stake_lookup_uses_the_selected_certificate_before_hashing ... ok
+test tc_selects_before_normalization_and_keeps_whole_last_duplicate ... ok
+test published_secp256k1_recovery_vector_and_rejections ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+
+running 7 tests
+test ancestor_hit_stops_vote_before_state_updates ... ok
+test committed_header_is_compared_but_its_parent_is_ignored ... ok
+test state_batch_hit_blocks_vote_without_an_ancestor_match ... ok
+test later_ancestor_hit_precedes_final_size_check_but_follows_availability ... ok
+test timestamps_must_increase_on_every_uncommitted_edge ... ok
+test state_lookup_checks_all_bytes_and_preserves_batch_order ... ok
+test committed_boundary_and_each_single_bit_miss_allow_vote ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 2 tests
+test absolute_seconds_boundary_across_midnight ... ok
+test large_absolute_timestamps_keep_nanosecond_precision ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s

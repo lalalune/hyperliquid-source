@@ -1,5 +1,7 @@
 //! Node #115 governance enum MessagePack codecs, from the RE-005 codec packet.
 
+pub mod proposal;
+
 pub const TARGET_SHA256: &str = "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301";
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
@@ -68,6 +70,29 @@ pub fn encode_vote(tag: u8) -> Vec<u8> {
 /// assigned a reconstructed wire result here.
 pub fn encode_category(tag: u8) -> Option<Vec<u8>> {
     ProposalCategory::from_tag(tag).map(|category| encode_name(category.name()))
+}
+
+/// Append quorum as written by #115 VA 0x2459ba0 and its unsigned writer.
+pub fn append_quorum_field(out: &mut Vec<u8>, mode: u8, quorum: u64) {
+    if mode != 0 {
+        append_name(out, "quorum");
+    }
+    match quorum {
+        0..=127 => out.push(quorum as u8),
+        128..=255 => out.extend_from_slice(&[0xcc, quorum as u8]),
+        256..=65535 => {
+            out.push(0xcd);
+            out.extend_from_slice(&(quorum as u16).to_be_bytes());
+        }
+        65536..=0xffff_ffff => {
+            out.push(0xce);
+            out.extend_from_slice(&(quorum as u32).to_be_bytes());
+        }
+        _ => {
+            out.push(0xcf);
+            out.extend_from_slice(&quorum.to_be_bytes());
+        }
+    }
 }
 
 /// Append the proposal category field at #115 VA 0x245a590.
@@ -139,6 +164,82 @@ mod tests {
                 digit(pair[0]) * 16 + digit(pair[1])
             })
             .collect()
+    }
+
+    #[test]
+    fn proposal_record_matches_target_and_nested_error_prefixes() {
+        let log = include_str!(
+            "../../../research/work-items/RE-005-node115-action-named-wire/proposal-record/target.log"
+        );
+        let mut counts = [0; 3];
+        for row in log.lines() {
+            let fields: Vec<_> = row.split_whitespace().collect();
+            let (fault, hex) = match fields[0] {
+                "wire" => (0, fields[5]),
+                "fault" if fields[5] == "0x226cf70" => (1, fields[6]),
+                "fault" if fields[5] == "0x2d57390" => (2, fields[6]),
+                _ => continue,
+            };
+            let title = "T".repeat(fields[3].parse().unwrap());
+            let proposal = proposal::Proposal {
+                title: &title,
+                description: "xyz",
+                proposer: std::array::from_fn(|i| i as u8),
+                quorum: fields[4].parse().unwrap(),
+                category: ProposalCategory::from_tag(fields[2].parse().unwrap()).unwrap(),
+            };
+            for spare in [0, 2000] {
+                let mut out = Vec::with_capacity(3 + spare);
+                out.extend_from_slice(b"abc");
+                let result = proposal.append(
+                    &mut out,
+                    fields[1] == "1",
+                    |buf| {
+                        if fault == 1 {
+                            return Err(1);
+                        }
+                        buf.push(0xc0);
+                        Ok(())
+                    },
+                    |buf| {
+                        assert_ne!(fault, 1);
+                        if fault == 2 {
+                            return Err(2);
+                        }
+                        buf.push(0x90);
+                        Ok(())
+                    },
+                );
+                assert_eq!(result, if fault == 0 { Ok(()) } else { Err(fault) });
+                assert_eq!(&out[..3], b"abc");
+                assert_eq!(&out[3..], decode_hex(hex));
+                counts[fault] += 1;
+            }
+        }
+        assert_eq!(counts, [80, 80, 80]);
+    }
+
+    #[test]
+    fn quorum_boundary_encodings_match_target() {
+        let log = include_str!(
+            "../../../research/work-items/RE-005-node115-action-named-wire/proposal-quorum/target.log"
+        );
+        let mut count = 0;
+        for row in log.lines().filter_map(|line| line.strip_prefix("wire ")) {
+            let mut fields = row.split_whitespace();
+            let mode = fields.next().unwrap().parse().unwrap();
+            let quorum = fields.next().unwrap().parse().unwrap();
+            let expected = decode_hex(fields.next().unwrap());
+            for spare in 0..=16 {
+                let mut output = Vec::with_capacity(3 + spare);
+                output.extend_from_slice(b"abc");
+                append_quorum_field(&mut output, mode, quorum);
+                assert_eq!(&output[..3], b"abc");
+                assert_eq!(&output[3..], expected);
+                count += 1;
+            }
+        }
+        assert_eq!(count, 748);
     }
 
     #[test]

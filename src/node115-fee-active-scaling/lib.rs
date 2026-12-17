@@ -139,3 +139,159 @@ pub fn scale_with_cleanup(raw: &[u8; 120], seed: u8) -> (Observation, Cleanup) {
     };
     (observed, cleanup)
 }
+
+/// Raw loop bounds at 0x3c1b1d0. Equal cursors bypass rows but still dispatch
+/// the remainder. These addresses convey no permission to read memory.
+#[derive(Debug, PartialEq, Eq)]
+pub struct SecondaryEntry {
+    pub cursor: u64,
+    pub end: u64,
+    pub remaining: u64,
+    pub destination: [u8; 20],
+}
+
+fn active<const N: usize>(obs: &Observation, at: usize) -> [u8; N] {
+    core::array::from_fn(|i| obs.output[at + i].expect("active scaled field"))
+}
+
+fn scaled_word(obs: &Observation, at: usize) -> u64 {
+    u64::from_le_bytes(active(obs, at))
+}
+
+/// Conditional on earlier ledger calls returning. None means no secondary
+/// dispatch. The release count and logical row length are distinct fields.
+pub fn secondary_entry(raw: &[u8; 120]) -> Result<Option<SecondaryEntry>, Exit> {
+    let obs = scale(raw, 0);
+    if obs.exit != Exit::Returned {
+        return Err(obs.exit);
+    }
+    if scaled_word(&obs, 0x28) == 1 << 63 {
+        return Ok(None);
+    }
+    let remaining = scaled_word(&obs, 0x40);
+    if remaining == 0 {
+        return Ok(None);
+    }
+    let cursor = scaled_word(&obs, 0x30);
+    let rows = scaled_word(&obs, 0x38);
+    Ok(Some(SecondaryEntry {
+        cursor,
+        end: cursor.wrapping_add(rows.wrapping_mul(32)),
+        remaining,
+        destination: active(&obs, 0x48),
+    }))
+}
+
+/// Selected words in the payer cell and the resolved primary recipient cell.
+/// Lookup and insertion effects are outside this projection.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct PrimaryWords {
+    pub protocol: u64,
+    pub net: u64,
+    pub paid: u64,
+    pub recipient_credit: u64,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum PrimaryDiagnostic {
+    ProtocolAdd,
+    RebateSubtract,
+    ProtocolSubtract,
+    NetAdd,
+    PaidAdd,
+    CreditAdd,
+}
+
+/// Observe the ledger words immediately before each arithmetic hook in
+/// 0x3c1ae50. Continue as if the hook and all lookups return normally.
+/// A scaling failure reaches neither the hook nor a ledger store.
+pub fn apply_primary(
+    raw: &[u8; 120],
+    words: &mut PrimaryWords,
+    mut report: impl FnMut(PrimaryDiagnostic, PrimaryWords),
+) -> Result<(), Exit> {
+    use PrimaryDiagnostic::*;
+    let obs = scale(raw, 0);
+    if obs.exit != Exit::Returned {
+        return Err(obs.exit);
+    }
+    let protocol = scaled_word(&obs, 0x70);
+    words.protocol = words.protocol.checked_add(protocol).unwrap_or_else(|| {
+        report(ProtocolAdd, *words);
+        u64::MAX
+    });
+    if scaled_word(&obs, 0) != 1 {
+        return Ok(());
+    }
+    let primary = scaled_word(&obs, 8);
+    let gross = scaled_word(&obs, 0x60);
+    let rebate = scaled_word(&obs, 0x68);
+    let after_rebate = gross.checked_sub(rebate).unwrap_or_else(|| {
+        report(RebateSubtract, *words);
+        0
+    });
+    let net = after_rebate.checked_sub(protocol).unwrap_or_else(|| {
+        report(ProtocolSubtract, *words);
+        0
+    });
+    words.net = words.net.checked_add(net).unwrap_or_else(|| {
+        report(NetAdd, *words);
+        u64::MAX
+    });
+    words.paid = words.paid.checked_add(primary).unwrap_or_else(|| {
+        report(PaidAdd, *words);
+        u64::MAX
+    });
+    words.recipient_credit = words
+        .recipient_credit
+        .checked_add(primary)
+        .unwrap_or_else(|| {
+            report(CreditAdd, *words);
+            u64::MAX
+        });
+    Ok(())
+}
+
+/// Ledger words reached by 0x3c1a250, in lookup order.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum CreditWord {
+    Recipient, // +8 in the first cell
+    Secondary, // +0 in the nested map under state +0x138
+}
+
+/// A lookup may insert a cell. An error models stopping at the lookup,
+/// without assuming the target returns an error value.
+pub trait CreditLedger {
+    type Stop;
+    fn lookup(
+        &mut self,
+        which: CreditWord,
+        user: &[u8; 20],
+        key: u64,
+    ) -> Result<&mut u64, Self::Stop>;
+}
+
+/// Row or remainder credit. The hook sees the old value. Stopping here
+/// leaves that word untouched and retains any preceding store.
+pub fn credit_secondary<L: CreditLedger>(
+    ledger: &mut L,
+    user: &[u8; 20],
+    key: u64,
+    amount: u64,
+    mut overflow: impl FnMut(CreditWord, u64) -> Result<(), L::Stop>,
+) -> Result<(), L::Stop> {
+    if amount == 0 {
+        return Ok(());
+    }
+    for which in [CreditWord::Recipient, CreditWord::Secondary] {
+        let slot = ledger.lookup(which, user, key)?;
+        *slot = match slot.checked_add(amount) {
+            Some(sum) => sum,
+            None => {
+                overflow(which, *slot)?;
+                u64::MAX
+            }
+        };
+    }
+    Ok(())
+}

@@ -168,3 +168,9 @@ mod tests {
         assert_eq!(&out[209..], &[0; 15]);
     }
 }
+
+mod reply;
+pub use reply::withdrawal_reply;
+
+mod handoff;
+pub use handoff::{prepare_withdrawal, WithdrawalInputs};

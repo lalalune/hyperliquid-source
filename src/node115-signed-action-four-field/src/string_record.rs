@@ -1,8 +1,8 @@
 use super::{field_str, field_u64, u256_hex, write_str, ContainerMode, HyperliquidChain};
 
-/// Encode the nested action at 0x2bcbbf0 for the two string-backed bodies
-/// 0x2410010 and 0x240ad50. The record begins at the native action word.
-/// Resolve its string against a supplied snapshot, never a process pointer.
+/// Encode the nested action at 0x2bcbbf0 for supported string-backed bodies.
+/// The record begins at the native action word.
+/// Resolve its strings against a supplied snapshot, never a process pointer.
 /// Preserve raw string bytes (no parsing of amounts, JSON or UTF-8).
 /// Unsupported tags, invalid selectors and unavailable spans return None.
 pub fn encode_string_record(
@@ -13,33 +13,75 @@ pub fn encode_string_record(
     snapshot: &[u8],
 ) -> Option<Vec<u8>> {
     let word = |at: usize| Some(u64::from_le_bytes(record.get(at..at + 8)?.try_into().ok()?));
-    let (variant, key, to_perp, chain) = match word(0)? {
-        0xbb => ("convertToMultiSigUser", "signers", None, *record.get(72)?),
+    let span = |at| {
+        let len = u32::try_from(word(at + 16)?).ok()? as usize;
+        if len == 0 {
+            return Some(&[][..]);
+        }
+        let address = word(at + 8)?;
+        address.checked_add(len as u64)?;
+        let start = usize::try_from(address.checked_sub(snapshot_base)?).ok()?;
+        snapshot.get(start..)?.get(..len)
+    };
+
+    let action = word(0)?;
+    if action == 0xbc {
+        // 0x240ba90 places the 20-byte builder between nonce and chain.
+        let chain = HyperliquidChain::from_byte(*record.get(92)?)?;
+        let address = address_hex(record.get(72..92)?.try_into().ok()?);
+        let mut out = prefix.to_vec();
+        if mode == ContainerMode::Map {
+            out.push(0x86);
+            write_str(&mut out, b"type");
+        } else {
+            out.push(0x96);
+        }
+        write_str(&mut out, b"approveBuilderFee");
+        field_str(
+            &mut out,
+            mode,
+            "signatureChainId",
+            &u256_hex(record[32..64].try_into().ok()?),
+        );
+        field_str(
+            &mut out,
+            mode,
+            "hyperliquidChain",
+            chain.as_str().as_bytes(),
+        );
+        field_str(&mut out, mode, "maxFeeRate", span(8)?);
+        field_str(&mut out, mode, "builder", &address);
+        field_u64(&mut out, mode, "nonce", word(64)?);
+        return Some(out);
+    }
+    let (variant, keys, to_perp, timestamp): (_, &[&str], _, _) = match action {
+        0xbb => ("convertToMultiSigUser", &["signers"], None, "nonce"),
         0xb9 => {
             let flag = *record.get(72)?;
             if flag > 1 {
                 return None;
             }
-            ("usdClassTransfer", "amount", Some(flag), *record.get(73)?)
+            ("usdClassTransfer", &["amount"], Some(flag), "nonce")
         }
+        0xa3 => (
+            "spotSend",
+            &["destination", "token", "amount"],
+            None,
+            "time",
+        ),
+        // Both slots call 0x2412830 with distinct type literals.
+        0xae => ("usdSend", &["destination", "amount"], None, "time"),
+        0xb6 => ("withdraw3", &["destination", "amount"], None, "time"),
         _ => return None,
     };
-    let chain = HyperliquidChain::from_byte(chain)?;
-    let id = record[32..64].try_into().ok()?;
-    let nonce = word(64)?;
-    // Capacity at +8 is not the number of bytes serialized.
-    let len = u32::try_from(word(24)?).ok()? as usize;
-    let value = if len == 0 {
-        &[][..]
-    } else {
-        let address = word(16)?;
-        address.checked_add(len as u64)?;
-        let start = usize::try_from(address.checked_sub(snapshot_base)?).ok()?;
-        snapshot.get(start..)?.get(..len)?
-    };
-
+    // Each native string occupies capacity, pointer and length, in that order.
+    let id_at = 8 + keys.len() * 24;
+    let id = record.get(id_at..id_at + 32)?.try_into().ok()?;
+    let time = word(id_at + 32)?;
+    let chain_at = id_at + 40 + usize::from(to_perp.is_some());
+    let chain = HyperliquidChain::from_byte(*record.get(chain_at)?)?;
     let mut out = prefix.to_vec();
-    let count = if to_perp.is_some() { 6 } else { 5 };
+    let count = 4 + keys.len() as u8 + u8::from(to_perp.is_some());
     match mode {
         ContainerMode::Map => {
             out.push(0x80 | count);
@@ -55,20 +97,53 @@ pub fn encode_string_record(
         "hyperliquidChain",
         chain.as_str().as_bytes(),
     );
-    field_str(&mut out, mode, key, value);
+    for (index, key) in keys.iter().enumerate() {
+        field_str(&mut out, mode, key, span(8 + index * 24)?);
+    }
     if let Some(flag) = to_perp {
         if mode == ContainerMode::Map {
             write_str(&mut out, b"toPerp");
         }
         out.push(0xc2 | flag);
     }
-    field_u64(&mut out, mode, "nonce", nonce);
+    field_u64(&mut out, mode, timestamp, time);
     Some(out)
+}
+
+// 0x24a5850 passes a zero trim flag to 0x2eabb50.
+fn address_hex(bytes: &[u8; 20]) -> [u8; 42] {
+    let mut text = [0; 42];
+    text[..2].copy_from_slice(b"0x");
+    for (digits, byte) in text[2..].chunks_exact_mut(2).zip(bytes) {
+        digits[0] = super::hex_digit(byte >> 4);
+        digits[1] = super::hex_digit(byte & 15);
+    }
+    text
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn builder_preserves_leading_zeroes_and_nonce_width() {
+        let mut r = [0; 93];
+        r[0] = 0xbc;
+        r[24] = 2;
+        r[32] = 15;
+        r[68] = 1;
+        r[73] = 0xab;
+        r[91] = 0xcd;
+        r[92] = 3;
+        let encode = |r: &[u8]| encode_string_record(&[], ContainerMode::Array, r, 0, b"1%");
+        for n in 0..93 {
+            assert!(encode(&r[..n]).is_none());
+        }
+        assert_eq!(encode(&r).unwrap(),
+            b"\x96\xb1approveBuilderFee\xa30xf\xa7Mainnet\xa21%\xd9\x2a0x00ab0000000000000000000000000000000000cd\xcf\0\0\0\x01\0\0\0\0");
+        r[92] = 4;
+        assert!(encode(&r).is_none());
+    }
 
     #[test]
     fn span_is_bounded_by_length_and_snapshot() {
@@ -138,5 +213,81 @@ mod tests {
             assert!(out[start..].starts_with(marker));
             assert_eq!(&out[start + marker.len() + n..], b"\xa5nonce\x00");
         }
+    }
+
+    #[test]
+    fn two_span_dispatch_and_time() {
+        let mut r = [0; 97];
+        r[16] = 2;
+        r[24] = 1;
+        r[48] = 2;
+        r[56] = 15;
+        r[88..96].fill(255);
+        let encode = |r: &[u8]| encode_string_record(&[], ContainerMode::Array, r, 0, b"12D");
+        for (word, name) in [(0xae, &b"\xa7usdSend"[..]), (0xb6, b"\xa9withdraw3")] {
+            r[0] = word;
+            for n in 0..97 {
+                assert!(encode(&r[..n]).is_none());
+            }
+            assert_eq!(
+                encode(&r).unwrap(),
+                [
+                    &[0x96][..],
+                    name,
+                    b"\xa30xf\xa5Local\xa1D\xa212\xcf",
+                    &[255; 8]
+                ]
+                .concat()
+            );
+        }
+        for at in [16, 40] {
+            let mut bad = r;
+            bad[at] = 3;
+            assert!(encode(&bad).is_none());
+            bad[at + 8..at + 16].fill(0);
+            assert!(encode(&bad).is_some());
+        }
+        r[1] = 1;
+        assert!(encode(&r).is_none());
+    }
+
+    #[test]
+    fn spot_send_three_descriptors_and_time_width() {
+        let mut r = [0; 121];
+        r[0] = 0xa3;
+        // The token and amount share storage, destination comes last in memory.
+        r[16] = 3;
+        r[24] = 1;
+        r[48] = 3;
+        r[64] = 1;
+        r[72] = 2;
+        r[120] = 3;
+        let encode = |r: &[u8], mode| encode_string_record(&[], mode, r, 0, b"T12D");
+        assert!(encode(&r[..120], ContainerMode::Map).is_none());
+        for (time, marker) in [
+            (127u64, &[127][..]),
+            (128, &[0xcc, 128]),
+            (256, &[0xcd, 1, 0]),
+            (65536, &[0xce, 0, 1, 0, 0]),
+            (1 << 32, &[0xcf, 0, 0, 0, 1, 0, 0, 0, 0]),
+        ] {
+            r[112..120].copy_from_slice(&time.to_le_bytes());
+            let array = encode(&r, ContainerMode::Array).unwrap();
+            assert_eq!(
+                array,
+                [
+                    &b"\x97\xa8spotSend\xa30x0\xa7Mainnet\xa1D\xa3T12\xa212"[..],
+                    marker
+                ]
+                .concat()
+            );
+            let map = encode(&r, ContainerMode::Map).unwrap();
+            assert_eq!(map[0], 0x87);
+            assert!(
+                map.ends_with(&[&b"\xa5token\xa3T12\xa6amount\xa212\xa4time"[..], marker].concat())
+            );
+        }
+        r[120] = 4;
+        assert!(encode(&r, ContainerMode::Map).is_none());
     }
 }

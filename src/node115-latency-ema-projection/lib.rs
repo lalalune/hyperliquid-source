@@ -6,7 +6,7 @@
 //! `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`.
 //! Evidence: `research/work-items/RE-008-node115-latency-ema-projection`.
 //!
-//! The model owns no native layout. Container search, allocation, the later
+//! The adapters below cover both searches. Allocation failures, the later
 //! ordering step and the consumer of the built collection are outside it.
 #![no_std]
 #![forbid(unsafe_code)]
@@ -158,6 +158,48 @@ pub fn project_ordinary(
             denom: slot.denominator,
         });
     project_row(key, record)
+}
+
+/// Tree value. Only the quotient lanes have established meanings.
+#[derive(Clone, Debug)]
+#[repr(C)]
+pub struct Tracker {
+    pub prefix: [u8; 16],
+    pub numerator: f64,
+    pub denominator: f64,
+    pub tail: [u8; 72],
+}
+
+/// Two representations searched by the collector.
+pub enum Trackers {
+    Ordinary(alloc::collections::VecDeque<Slot>),
+    Tree(alloc::collections::BTreeMap<Key, Tracker>),
+}
+
+impl Trackers {
+    /// Select the quotient lanes before checking the denominator.
+    pub fn lookup(&self, key: &Key) -> Option<Record> {
+        match self {
+            Self::Ordinary(rows) => {
+                let slot = rows.get(locate(rows, key).ok()?)?;
+                Some(Record {
+                    num: slot.numerator,
+                    denom: slot.denominator,
+                })
+            }
+            Self::Tree(tree) => tree.get(key).map(|v| Record {
+                num: v.numerator,
+                denom: v.denominator,
+            }),
+        }
+    }
+}
+
+impl Trackers {
+    /// Apply the row closure to either representation.
+    pub fn project(&self, key: &Key) -> Result<Option<Row>, DenominatorNotPositive> {
+        project_row(key, self.lookup(key))
+    }
 }
 
 #[cfg(test)]

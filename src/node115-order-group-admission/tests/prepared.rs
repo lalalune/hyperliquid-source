@@ -260,3 +260,65 @@ fn helper_payload_is_forwarded_only_on_helper_failure() {
         );
     }
 }
+
+#[test]
+fn conversion_success_feeds_group_checks() {
+    use node115_order_group_admission::{admit, conversion::Converted};
+    let fields = Converted {
+        asset: 12345,
+        price: 100,
+        lots: 0,
+        size_step: 100,
+        trigger_price: 90,
+    };
+    let mut row = [0; 56];
+    row[9] = 2;
+    row[54] = 1;
+    row[1..9].fill(0xeb);
+    row[37..53].fill(0x64);
+    let project =
+        |r: &InputRow| -> PreparedRow { fields.success(r, [0xa5; 112])[8..80].try_into().unwrap() };
+    let limit = project(&row);
+    assert_eq!(&limit[17..25], &[0xeb; 8]);
+    assert_eq!(&limit[51..67], &[0x64; 16]);
+    assert_eq!(&limit[26..32], &[0xa5; 6]);
+    assert_eq!(&limit[67..], &[0xa5; 5]);
+    row[9] = 1;
+    row[8] = 0;
+    assert_eq!(admit(1, &[limit, project(&row)]), Ok(0x6f));
+    row[53] = 1;
+    let trigger = project(&row);
+    assert_eq!(&trigger[16..24], &90u64.to_le_bytes());
+    assert_eq!(admit(1, &[limit, trigger]), Ok(0x1a2));
+    row[54] = 0;
+    assert_eq!(admit(1, &[limit, project(&row)]), Ok(0x70));
+}
+
+#[test]
+fn scale_precedence_and_success_image() {
+    use node115_order_group_admission::conversion::{Converted, ScaleError};
+    let mut row = [0; 56];
+    row[24] = 1;
+    assert_eq!(
+        Converted::scale(&row, 4, 7),
+        Err(ScaleError::InvalidDecimals)
+    );
+    assert_eq!(Converted::scale(&row, 4, 6), Err(ScaleError::Status(0x69)));
+    row[16..24].copy_from_slice(&500_000_000u64.to_le_bytes());
+    assert_eq!(Converted::scale(&row, 4, 6), Err(ScaleError::Status(0x6a)));
+    row[24] = 0;
+    assert_eq!(Converted::scale(&row, 4, 6), Err(ScaleError::Status(0x69)));
+    row[9] = 2;
+    row[54] = 1;
+    let limit = Converted::scale(&row, 4, 6).unwrap();
+    assert_eq!(limit.lots, 0);
+    row[9] = 1;
+    row[..8].copy_from_slice(&700_000_000u64.to_le_bytes());
+    row[24] = 200;
+    let image = Converted::scale(&row, 4, 6)
+        .unwrap()
+        .success(&row, [0; 112]);
+    for (offset, value) in [(8, 1u64), (16, 2), (24, 7), (40, 5), (48, 4)] {
+        assert_eq!(&image[offset..offset + 8], &value.to_le_bytes());
+    }
+}

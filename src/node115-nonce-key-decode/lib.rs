@@ -8,6 +8,10 @@
 extern crate alloc;
 #[cfg(feature = "quoted")]
 pub mod quoted;
+#[cfg(feature = "tuple")]
+pub mod sequence;
+#[cfg(feature = "tuple")]
+pub mod tuple;
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub enum Error {

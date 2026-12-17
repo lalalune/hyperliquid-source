@@ -1,0 +1,169 @@
+//! Logical collection built at 0x2b54560, projected in insertion order.
+use crate::tuple::{read_tuple, skip, Record, TupleError};
+use alloc::{collections::BTreeSet, vec::Vec};
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum SequenceError {
+    Exhausted,
+    ExpectedComma,
+    MissingAfterComma,
+    TrailingComma,
+    Tuple(TupleError),
+    DuplicateKey,
+}
+
+/// Start inside the array, with the caller's current depth and first-item
+/// flag. Success leaves the outer ']' unconsumed. A false first flag requires
+/// a comma before any new item. The local collection always starts empty.
+/// As for read_tuple, allocation and normal helper returns are assumed.
+pub fn read_sequence_body(
+    input: &[u8],
+    mode: u8,
+    depth: u8,
+    mut first: bool,
+    scratch: &mut Vec<u8>,
+) -> Result<(Vec<Record>, usize), SequenceError> {
+    use SequenceError::*;
+    let mut pos = 0;
+    let mut seen = BTreeSet::new();
+    let mut records = Vec::new();
+    loop {
+        skip(input, &mut pos);
+        match input.get(pos) {
+            None => return Err(Exhausted),
+            Some(b']') => return Ok((records, pos)),
+            _ if first => first = false,
+            Some(b',') => {
+                pos += 1;
+                skip(input, &mut pos);
+                match input.get(pos) {
+                    None => return Err(MissingAfterComma),
+                    Some(b']') => return Err(TrailingComma),
+                    _ => {}
+                }
+            }
+            _ => return Err(ExpectedComma),
+        }
+        let (record, consumed) = read_tuple(&input[pos..], mode, depth, scratch).map_err(Tuple)?;
+        if !seen.insert(record.key) {
+            return Err(DuplicateKey);
+        }
+        records.push(record);
+        pos += consumed;
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::tuple::Failure;
+    use alloc::format;
+    use SequenceError::*;
+
+    #[test]
+    fn sequence_boundaries_and_order() {
+        let parse = |s: &str, first| read_sequence_body(s.as_bytes(), 0, 3, first, &mut Vec::new());
+        assert_eq!(parse(" \t]suffix", true), Ok((Vec::new(), 2)));
+        let item = r#"["ffffffffffffffffffffffffffffffffffffffff",[1]]"#;
+        let tail = r#"["0000000000000000000000000000000000000000",[]]"#;
+        let body = format!("{item} ,\n{tail} ]end");
+        let (items, n) = parse(&body, true).unwrap();
+        assert_eq!(&body[n..], "]end");
+        assert_eq!(items.len(), 2);
+        assert_eq!(items[0].key, [255; 20]);
+        assert_eq!(items[0].values, [1]);
+        assert_eq!(items[1].key, [0; 20]);
+        assert!(items[1].values.is_empty());
+        assert_eq!(parse(&format!(",{body}"), false).unwrap(), (items, n + 1));
+        assert_eq!(parse(item, false), Err(ExpectedComma));
+        assert_eq!(parse(item, true), Err(Exhausted));
+        assert_eq!(parse(&format!("{item}, "), true), Err(MissingAfterComma));
+        assert_eq!(parse(&format!("{item}, ]"), true), Err(TrailingComma));
+    }
+
+    #[test]
+    fn equality_after_conversion_and_only_after_complete_tuple() {
+        let parse = |key: &str, list: &str| {
+            let s = format!(r#"["0000000000000000000000000000000000000000",[]],["{key}",{list}]]"#);
+            read_sequence_body(s.as_bytes(), 0, 3, true, &mut Vec::new())
+        };
+        let alias = " ".repeat(40);
+        assert_eq!(parse(&alias, "[5]"), Err(DuplicateKey));
+        assert_eq!(
+            parse(&alias, "[5,5]"),
+            Err(Tuple(TupleError::List(Failure::OrderingInvariant)))
+        );
+        assert_eq!(parse(&alias, "[],3"), Err(Tuple(TupleError::ExpectedClose)));
+        assert_eq!(
+            parse(&format!("0x\\u0030{}", "0".repeat(39)), "[]"),
+            Err(DuplicateKey)
+        );
+    }
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum ArrayError {
+    Exhausted,
+    ExpectedOpen,
+    DepthZero,
+    DepthOne,
+    Body(SequenceError),
+}
+
+/// Decode one outer array prefix (0x1e2e860), including leading whitespace
+/// and the closing bracket. Depth is measured before the opener. The return
+/// projects only records and successful consumption, not error cursor effects.
+/// DepthZero represents the native checked-subtraction failure.
+pub fn read_array(
+    input: &[u8],
+    mode: u8,
+    depth: u8,
+    scratch: &mut Vec<u8>,
+) -> Result<(Vec<Record>, usize), ArrayError> {
+    use ArrayError::*;
+    let mut pos = 0;
+    skip(input, &mut pos);
+    match input.get(pos) {
+        None => return Err(Exhausted),
+        Some(b'[') => pos += 1,
+        _ => return Err(ExpectedOpen),
+    }
+    let inner = match (mode, depth) {
+        (0, 0) => return Err(DepthZero),
+        (0, 1) => return Err(DepthOne),
+        (0, n) => n - 1,
+        _ => depth,
+    };
+    // Body errors take precedence over any secondary close error.
+    let (records, end) =
+        read_sequence_body(&input[pos..], mode, inner, true, scratch).map_err(Body)?;
+    // The only successful exit of the body leaves ']' under the cursor.
+    debug_assert_eq!(input[pos + end], b']');
+    Ok((records, pos + end + 1))
+}
+
+#[cfg(test)]
+mod array_tests {
+    use super::*;
+    use ArrayError::*;
+
+    #[test]
+    fn array_prefix_and_failure_precedence() {
+        let parse = |s: &str, depth| read_array(s.as_bytes(), 0, depth, &mut Vec::new());
+        assert_eq!(parse(" \r", 0), Err(Exhausted));
+        assert_eq!(parse("{}", 0), Err(ExpectedOpen));
+        assert_eq!(parse("[", 0), Err(DepthZero));
+        assert_eq!(parse("[", 1), Err(DepthOne));
+        assert_eq!(parse("[", 2), Err(Body(SequenceError::Exhausted)));
+        assert_eq!(parse(" \n[\t] tail", 2), Ok((Vec::new(), 5)));
+        let item = r#"["0000000000000000000000000000000000000000",[1,7]]"#;
+        let input = alloc::format!("[{item} ]tail");
+        let (records, end) = parse(&input, 4).unwrap();
+        assert_eq!(records[0].values, [1, 7]);
+        assert_eq!(&input[end..], "tail");
+        assert_eq!(
+            parse(&alloc::format!("[{item},{item},]"), 4),
+            Err(Body(SequenceError::DuplicateKey))
+        );
+    }
+}

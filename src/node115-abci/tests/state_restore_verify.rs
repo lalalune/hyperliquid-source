@@ -3,8 +3,8 @@ use std::panic::{AssertUnwindSafe, catch_unwind};
 use std::rc::Rc;
 
 use node115_abci::state::restore::{
-    ABCI_STATE_TAG, POST_RESTORE_MARKER, RestoreFields, RestoreRequest, RestoreRuntime,
-    restore_verified_state,
+    ABCI_STATE_TAG, CheckpointFormat, DecoderError, DecoderInput, DecoderReturn,
+    POST_RESTORE_MARKER, RestoreFields, RestoreRequest, RestoreRuntime, restore_verified_state,
 };
 
 #[derive(Clone, Debug, Default)]
@@ -64,6 +64,7 @@ struct TestConfig {
     trace: Trace,
     found: Option<String>,
     fail_resolve: bool,
+    invalid_path: bool,
     fail_load: bool,
     panic_in_decode: bool,
     state_height: u64,
@@ -108,16 +109,59 @@ impl RestoreRuntime for MockRuntime {
         })
     }
 
-    fn decode_checkpoint(tag: &str) -> Result<Box<Self::Decoded>, Self::Error> {
+    fn validate_path(_: &str) -> Result<(), Self::Error> {
+        TEST_CFG.with(|c| {
+            if c.borrow().invalid_path {
+                Err("invalid")
+            } else {
+                Ok(())
+            }
+        })
+    }
+
+    fn resolve_name(path: &str, leading_slash: bool) -> (u8, Vec<u8>) {
+        assert_eq!(path, "resolved/abci_state");
+        assert!(!leading_slash);
+        (9, b"checkpoint.RmP".to_vec())
+    }
+
+    fn load_bytes(path: &str, format: CheckpointFormat) -> Result<Vec<u8>, Self::Error> {
+        assert_eq!(path, "resolved/abci_state");
+        assert_eq!(format, CheckpointFormat::Rmp);
+        Ok(vec![0xff, 0, 7])
+    }
+
+    fn decode_checkpoint(input: DecoderInput<'_>) -> DecoderReturn {
         TEST_CFG.with(|c| {
             let c = c.borrow();
-            c.trace.push(format!("decode:{tag}"));
+            assert_eq!(
+                input,
+                DecoderInput::Rmp {
+                    span_00: &[0xff, 0, 7],
+                    span_10: &[0xff, 0, 7],
+                    byte_20: 1,
+                    word_22: 32,
+                    byte_24: 0,
+                    argument: 0,
+                }
+            );
+            c.trace.push("decode:rmp");
             assert!(!c.panic_in_decode, "decode_panic");
             if c.fail_load {
-                return Err("loader_err");
+                return DecoderReturn::Rmp([8, 11, 22, 33]);
             }
-            Ok(Box::new(c.state_height))
+            DecoderReturn::Rmp([0xf009, c.state_height, 22, 33])
         })
+    }
+
+    fn decode_error(path: &str, error: DecoderError) -> Self::Error {
+        assert_eq!(path, "resolved/abci_state");
+        assert_eq!(error, DecoderError::Rmp([8, 11, 22, 33]));
+        "loader_err"
+    }
+
+    fn take_decoded(handle: u64) -> Box<Self::Decoded> {
+        Box::new(handle)
     }
 
     fn materialize(height: u64, found: Self::Found, ctx: Self::LoadContext) -> Self::State {
@@ -218,7 +262,7 @@ fn restore_success_applies_exact_resets_and_saturates_counter() {
             "config:init",
             "find:/data/cp:42",
             &format!("resolve:{ABCI_STATE_TAG}"),
-            "decode:resolved/abci_state",
+            "decode:rmp",
             "materialize:cp-42:42",
             "drop:ctx",
             "drop:found:cp-42",
@@ -422,10 +466,121 @@ fn decode_failure_releases_context_before_checkpoint_without_materializing() {
                 "config:init",
                 "find:cp:7",
                 "resolve:abci_state",
-                "decode:resolved/abci_state",
+                "decode:rmp",
                 "drop:ctx",
                 "drop:found:cp-7"
             ]
         );
     }
+}
+
+#[test]
+fn extension_uses_resolver_bytes_and_low_tag() {
+    use CheckpointFormat::{Other, Rmp};
+    for (tag, name, expected) in [
+        (9, b".rmp".as_slice(), Other),
+        (9, b"..", Other),
+        (9, b"..Rmp", Rmp),
+        (8, b"a.rmp", Other),
+        (9, b"d/.RmP", Rmp),
+        (9, b"a.rmp.", Other),
+        (9, b"a.rmp\0", Other),
+        (9, b"\xff.rMp", Rmp),
+        (9, b"", Other),
+    ] {
+        assert_eq!(CheckpointFormat::from_resolution(tag, name), expected);
+    }
+}
+
+#[test]
+fn invalid_path_drops_both_inputs_before_decode() {
+    let trace = Trace::default();
+    TEST_CFG.with(|c| {
+        *c.borrow_mut() = TestConfig {
+            trace: trace.clone(),
+            found: Some("bad".into()),
+            invalid_path: true,
+            ..Default::default()
+        }
+    });
+    assert!(
+        catch_unwind(AssertUnwindSafe(|| restore_verified_state::<MockRuntime>(
+            RestoreRequest {
+                dir: "/data".into(),
+                height: 7
+            },
+            TrackedCtx {
+                trace: trace.clone()
+            }
+        )))
+        .is_err()
+    );
+    assert_eq!(
+        trace.snapshot(),
+        [
+            "config:init",
+            "find:/data:7",
+            "resolve:abci_state",
+            "drop:ctx",
+            "drop:found:bad"
+        ]
+    );
+}
+
+#[test]
+fn load_failure_bypasses_decoder_for_both_formats() {
+    for format in [CheckpointFormat::Other, CheckpointFormat::Rmp] {
+        let result: Result<(), _> =
+            format.decode_loaded(Err("read"), |_| panic!("unexpected decode"));
+        assert_eq!(result, Err("read"));
+    }
+}
+
+#[test]
+fn fallback_decoder_borrows_full_buffer_twice_even_when_empty() {
+    for data in [vec![], vec![1, 0, 255]] {
+        let ptr = data.as_ptr();
+        let len = data.len();
+        let result: Result<(), _> = CheckpointFormat::Other.decode_loaded(Ok(data), |input| {
+            let DecoderInput::Other {
+                span_00,
+                words_10,
+                span_20,
+            } = input
+            else {
+                panic!()
+            };
+            assert!(std::ptr::eq(span_00, span_20));
+            assert_eq!((span_00.as_ptr(), span_00.len()), (ptr, len));
+            assert_eq!(words_10, [0, 0]);
+            Err("decode")
+        });
+        assert_eq!(result, Err("decode"));
+    }
+}
+
+#[test]
+fn decoder_status_width_and_payload_forwarding() {
+    for status in [0, 1, 9, 257, u64::MAX] {
+        let result = DecoderReturn::Other {
+            status,
+            payload: 42,
+        }
+        .into_payload();
+        assert_eq!(
+            result,
+            if status == 1 {
+                Err(DecoderError::Other(42))
+            } else {
+                Ok(42)
+            }
+        );
+    }
+    let mut words = [u64::MAX, 0, 0xdead, 0xbeef];
+    assert_eq!(
+        DecoderReturn::Rmp(words).into_payload(),
+        Err(DecoderError::Rmp(words))
+    );
+    words[0] = 0xff09;
+    assert_eq!(DecoderReturn::Rmp(words).into_payload(), Ok(0));
 }

@@ -181,7 +181,7 @@ pub const fn is_json_whitespace(b: u8) -> bool {
 /// - Accepts `"aws_name"` values as either a JSON string `"NvTestnet"` or an
 ///   externally-tagged unit variant object `{"NvTestnet": null}`.
 /// - Invokes `missing_name_fallback` when a well-formed object omits `"aws_name"`
-///   or an array is empty `[]`.
+///   or an array is empty `[]`, even if trailing data later invalidates the document.
 /// - Enforces trailing-whitespace-only end check using [`JSON_WHITESPACE_MASK`].
 pub fn parse_static_config_json(
     input: &str,
@@ -199,13 +199,14 @@ pub fn parse_static_config_json(
         _ => return Err(StaticConfigParseError::ExpectedStructObjectOrSeq),
     };
 
+    // The map and sequence defaults at 0x1777a3b and 0x1777a21 run inside
+    // deserialize_struct, before from_trait scans for trailing input at 0x1775e50.
+    let name = parsed.unwrap_or_else(missing_name_fallback);
     parser.skip_ws();
     if parser.pos != parser.bytes.len() {
         return Err(StaticConfigParseError::TrailingCharacters);
     }
-    // Only consult the (potentially panicking) fallback once the whole
-    // document is known to be well-formed, trailing bytes included.
-    Ok(parsed.unwrap_or_else(missing_name_fallback))
+    Ok(name)
 }
 
 struct JsonParser<'a> {

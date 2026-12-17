@@ -72,3 +72,82 @@ pub fn prepare(
         Batch::Rejected([*output])
     })
 }
+
+/// Values live on the successful path through 0x517b760. The trigger
+/// helper's quotient is ignored for a limit row (kind 2).
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub struct Converted {
+    pub asset: u64,
+    pub price: u64,
+    pub lots: u64,
+    pub size_step: u64,
+    pub trigger_price: u64,
+}
+
+impl Converted {
+    /// Apply only the success stores after all checks, including the band
+    /// check. The caller supplies initialized scratch bytes. Inactive input
+    /// bytes copied by the target have no implied business meaning.
+    pub fn success(&self, row: &InputRow, mut scratch: Image) -> Image {
+        let size = u64::from_le_bytes(row[24..32].try_into().unwrap());
+        scratch[..2].copy_from_slice(&0x1a2u16.to_le_bytes());
+        scratch[8..16].copy_from_slice(&u64::from(size >= self.size_step).to_le_bytes());
+        scratch[16..24].copy_from_slice(&self.lots.to_le_bytes());
+        if row[9] == 2 {
+            scratch[24..32].copy_from_slice(&row[..8]);
+        } else {
+            scratch[24..32].copy_from_slice(&self.trigger_price.to_le_bytes());
+        }
+        scratch[32..34].copy_from_slice(&row[8..10]);
+        scratch[40..48].copy_from_slice(&self.price.to_le_bytes());
+        scratch[48..56].copy_from_slice(&self.asset.to_le_bytes());
+        scratch[56] = row[53] ^ 1;
+        scratch[57] = row[54];
+        scratch[58..75].copy_from_slice(&row[36..53]);
+        scratch
+    }
+}
+
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub enum ScaleError {
+    /// Outside the metadata domain. The target takes a separate cold path.
+    InvalidDecimals,
+    Status(u16),
+}
+
+impl Converted {
+    /// Numeric stage after metadata lookup, before 0x5aed4a0. Requires a
+    /// valid variant layout. A successful scale does not authorize an order.
+    pub fn scale(row: &InputRow, asset: u64, decimals: u8) -> Result<Self, ScaleError> {
+        if decimals > 6 {
+            return Err(ScaleError::InvalidDecimals);
+        }
+        let word = |offset: usize| u64::from_le_bytes(row[offset..offset + 8].try_into().unwrap());
+        let price_step = 10u64.pow(2 + u32::from(decimals));
+        let size_step = 10u64.pow(8 - u32::from(decimals));
+        let scaled_price = |raw: u64| {
+            if raw == 0 || !raw.is_multiple_of(price_step) {
+                Err(ScaleError::Status(0x69))
+            } else {
+                Ok(raw / price_step)
+            }
+        };
+        let price = scaled_price(word(16))?;
+        let size = word(24);
+        if !size.is_multiple_of(size_step) {
+            return Err(ScaleError::Status(0x6a));
+        }
+        let trigger_price = if row[9] == 2 {
+            0
+        } else {
+            scaled_price(word(0))?
+        };
+        Ok(Self {
+            asset,
+            price,
+            lots: size / size_step,
+            size_step,
+            trigger_price,
+        })
+    }
+}

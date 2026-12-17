@@ -6,6 +6,9 @@
 
 use std::num::NonZeroI64;
 
+mod asset;
+pub use asset::{scan_position, PositionScanStop, ScanInputs};
+
 pub use node115_risk_candidate_scan::{scan as scan_risk_candidates, Row as RiskCandidateRow, Stop as RiskCandidateStop};
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]

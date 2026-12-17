@@ -1,0 +1,33 @@
+   Compiling bincode-fork v0.1.0 (<root>/src/bincode-fork)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.25s
+     Running tests/attachment_rows.rs (src/bincode-fork/target/debug/deps/attachment_rows-2b3e62568ff65d50)
+
+running 2 tests
+test checked_row_arithmetic ... FAILED
+test forty_byte_reservation_and_refund ... FAILED
+
+failures:
+
+---- checked_row_arithmetic stdout ----
+
+thread 'checked_row_arithmetic' (26710) panicked at tests/attachment_rows.rs:19:5:
+assertion `left == right` failed
+  left: 8
+ right: 18446744073709551608
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- forty_byte_reservation_and_refund stdout ----
+
+thread 'forty_byte_reservation_and_refund' (26711) panicked at tests/attachment_rows.rs:19:5:
+assertion `left == right` failed
+  left: 104
+ right: 92
+
+
+failures:
+    checked_row_arithmetic
+    forty_byte_reservation_and_refund
+
+test result: FAILED. 0 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `--test attachment_rows`

@@ -1,5 +1,6 @@
-//! Logical continuation of the selected Peers response. Native container
-//! allocation, tree iteration, scheduler, and queue sharing are premises.
+//! Selected Peers response and borrowed ring/tree collector.
+//! Scheduling and queue sharing remain caller responsibilities.
+pub mod selection;
 use node115_peers_response_set::{decode_frame, Decoded, Error, PeerSet};
 use std::collections::VecDeque;
 

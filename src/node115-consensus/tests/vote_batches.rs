@@ -120,3 +120,91 @@ fn later_ancestor_hit_precedes_final_size_check_but_follows_availability() {
         TryVoteOutcome::BatchInUncommittedAncestor(BATCH)
     );
 }
+
+#[test]
+fn state_batch_hit_blocks_vote_without_an_ancestor_match() {
+    let mut state = chain();
+    state.excluded_batches.insert(BATCH);
+    let result = vote(&mut state);
+    assert_eq!(
+        (state.last_voted_round, state.min_vote_time_nanos),
+        (2, 3),
+        "{result:?}"
+    );
+}
+
+#[test]
+fn state_lookup_checks_all_bytes_and_preserves_batch_order() {
+    let mut state = chain();
+    for bit in 0..256 {
+        let mut near = BATCH;
+        near[bit / 8] ^= 1 << (bit % 8);
+        state.excluded_batches.insert(near);
+    }
+    assert!(matches!(
+        vote(&mut state.clone()),
+        TryVoteOutcome::VoteEmitted { .. }
+    ));
+
+    let first = [8; 32];
+    state
+        .pending_blocks
+        .get_mut(&[4; 32])
+        .unwrap()
+        .tx_hashes
+        .insert(0, first);
+    state.excluded_batches.insert(BATCH);
+    state.local_tx_sizes.insert(first, u64::MAX);
+    assert_eq!(
+        vote(&mut state),
+        TryVoteOutcome::BatchExcludedByState(BATCH)
+    );
+    state
+        .pending_blocks
+        .get_mut(&[3; 32])
+        .unwrap()
+        .tx_hashes
+        .push(BATCH);
+    assert_eq!(
+        vote(&mut state),
+        TryVoteOutcome::BatchInUncommittedAncestor(BATCH)
+    );
+    state.excluded_batches.insert(first);
+    assert_eq!(
+        vote(&mut state),
+        TryVoteOutcome::BatchExcludedByState(first)
+    );
+}
+
+#[test]
+fn timestamps_must_increase_on_every_uncommitted_edge() {
+    for (child, parent_time) in [(3, 3), (3, 4), (2, 2), (2, 3)] {
+        let mut state = chain();
+        state
+            .pending_blocks
+            .get_mut(&[child - 1; 32])
+            .unwrap()
+            .timestamp_nanos = parent_time;
+        assert_eq!(vote(&mut state), TryVoteOutcome::NonIncreasingTimestamp);
+        assert_eq!((state.last_voted_round, state.min_vote_time_nanos), (2, 3));
+    }
+}
+
+#[test]
+fn committed_header_is_compared_but_its_parent_is_ignored() {
+    let mut state = chain();
+    state.pending_blocks.get_mut(&[1; 32]).unwrap().parent_hash = [99; 32];
+    assert!(matches!(
+        vote(&mut state),
+        TryVoteOutcome::VoteEmitted { .. }
+    ));
+
+    let mut genesis = chain();
+    genesis.committed_round = 0;
+    genesis
+        .pending_blocks
+        .get_mut(&[1; 32])
+        .unwrap()
+        .timestamp_nanos = 0;
+    assert_eq!(vote(&mut genesis), TryVoteOutcome::NonIncreasingTimestamp);
+}

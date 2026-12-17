@@ -15,7 +15,7 @@ use crate::round_progression::{
 /// Maximum cumulative tx-batch bytes per block enforced at `0x2e082e3` (`cmp rbp, 0x4c4b40`).
 pub const MAX_BLOCK_TX_BYTES: u64 = 5_000_000;
 
-/// Maximum future block timestamp drift (`block.time - now <= 3.5s`) at `.rodata 0x459518`.
+/// Absolute timestamp limit in both directions (legacy constant names) at `.rodata 0x459518`.
 pub const MAX_FUTURE_BLOCK_DRIFT_SECS_BITS: u64 = 0x400c_0000_0000_0000; // 3.5 s
 pub const MAX_FUTURE_BLOCK_DRIFT_NANOS: u64 = 3_500_000_000;
 
@@ -89,10 +89,12 @@ pub enum TryVoteOutcome<PE> {
     NonIncreasingTimestamp,
     IncompleteAncestorChain([u8; 32]),
     BatchInUncommittedAncestor([u8; 32]),
+    BatchExcludedByState([u8; 32]),
     BlockPayloadTooLarge { total_bytes: u64 },
     NotInActiveStakeSet,
     AlreadyTimedOutInRound,
     BlockTooFarInFuture { drift_nanos: u64 },
+    BlockTooFarInPast { drift_nanos: u64 },
     NextLeaderLookupFailed(PE),
 }
 
@@ -107,6 +109,8 @@ pub struct HotStuffVoteState {
     pub highest_qc: Option<QcSummary>,
     pub certified_blocks: BTreeMap<u64, [u8; 32]>,
     pub pending_blocks: BTreeMap<[u8; 32], PendingBlockHeader>,
+    /// Logical keys of the state collection at +0xd8, supplied by the caller.
+    pub excluded_batches: BTreeSet<[u8; 32]>,
     pub local_tx_sizes: BTreeMap<[u8; 32], u64>,
 }
 
@@ -219,17 +223,28 @@ impl HotStuffVoteState {
             }
         }
 
-        if block.parent_hash == GENESIS_HASH {
-            if block.timestamp_nanos == 0 {
-                return TryVoteOutcome::NonIncreasingTimestamp;
+        // 0x2e07f51 moves the parent into the cursor. The committed
+        // header supplies a lower bound but is not itself walked.
+        let mut child = &block;
+        while child.block_round > self.committed_round {
+            if child.parent_hash == GENESIS_HASH {
+                if child.timestamp_nanos == 0 {
+                    return TryVoteOutcome::NonIncreasingTimestamp;
+                }
+                break;
             }
-        } else {
-            let Some(parent) = self.pending_blocks.get(&block.parent_hash) else {
-                return TryVoteOutcome::MissingParentBlock(block.parent_hash);
+            let Some(parent) = self.pending_blocks.get(&child.parent_hash) else {
+                return if child.parent_hash == block.parent_hash {
+                    TryVoteOutcome::MissingParentBlock(child.parent_hash)
+                } else {
+                    TryVoteOutcome::IncompleteAncestorChain(child.parent_hash)
+                };
             };
-            if block.timestamp_nanos <= parent.timestamp_nanos {
+            // Strict descent also rules out cycles.
+            if child.timestamp_nanos <= parent.timestamp_nanos {
                 return TryVoteOutcome::NonIncreasingTimestamp;
             }
+            child = parent;
         }
 
         let ancestor_batches = match self.collect_uncommitted_ancestors(block.parent_hash) {
@@ -247,6 +262,10 @@ impl HotStuffVoteState {
             if ancestor_batches.contains(tx_hash) {
                 return TryVoteOutcome::BatchInUncommittedAncestor(*tx_hash);
             }
+            // Both state representations reject a hit before the charge at 0x2e080db.
+            if self.excluded_batches.contains(tx_hash) {
+                return TryVoteOutcome::BatchExcludedByState(*tx_hash);
+            }
             let sz = self.local_tx_sizes.get(tx_hash).copied().unwrap_or(0);
             total_bytes = total_bytes.saturating_add(sz);
         }
@@ -260,10 +279,14 @@ impl HotStuffVoteState {
         if round_state.timed_out_this_round {
             return TryVoteOutcome::AlreadyTimedOutInRound;
         }
-        if let Some(drift_nanos) = block.timestamp_nanos.checked_sub(now_nanos)
-            && drift_nanos > MAX_FUTURE_BLOCK_DRIFT_NANOS
-        {
-            return TryVoteOutcome::BlockTooFarInFuture { drift_nanos };
+        // 0x1567c04 clears the sign before the strict comparison at 0x2e0849c.
+        let drift_nanos = block.timestamp_nanos.abs_diff(now_nanos);
+        if drift_nanos > MAX_FUTURE_BLOCK_DRIFT_NANOS {
+            return if block.timestamp_nanos < now_nanos {
+                TryVoteOutcome::BlockTooFarInPast { drift_nanos }
+            } else {
+                TryVoteOutcome::BlockTooFarInFuture { drift_nanos }
+            };
         }
 
         let next_leader_round = block.parent_round.saturating_add(2);

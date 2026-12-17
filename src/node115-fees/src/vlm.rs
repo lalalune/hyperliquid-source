@@ -123,6 +123,13 @@ pub struct UserVolumeTotals {
     pub scaled: ScaledVlm,
 }
 
+impl UserVolumeTotals {
+    fn accumulate(&mut self, row: Self, sink: &mut impl OverflowSink) {
+        self.scaled = self.scaled.sat_add(row.scaled, sink);
+        self.raw = self.raw.sat_add(row.raw, sink);
+    }
+}
+
 /// Fold a user's volume across all perp DEX clearinghouses plus the spot clearinghouse,
 /// matching `#115` `0x2a8b0a0` (`raw_vlm.rs:17` + `scaled_vlm.rs:16`).
 pub fn fold_user_volumes(
@@ -130,15 +137,12 @@ pub fn fold_user_volumes(
     spot_volume: UserVolumeTotals,
     sink: &mut impl OverflowSink,
 ) -> UserVolumeTotals {
-    let mut raw = RawVlm::ZERO;
-    let mut scaled = ScaledVlm::ZERO;
-    for entry in perp_dex_volumes {
-        scaled = scaled.sat_add(entry.scaled, sink);
-        raw = raw.sat_add(entry.raw, sink);
+    let mut total = UserVolumeTotals::default();
+    for &entry in perp_dex_volumes {
+        total.accumulate(entry, sink);
     }
-    scaled = scaled.sat_add(spot_volume.scaled, sink);
-    raw = raw.sat_add(spot_volume.raw, sink);
-    UserVolumeTotals { raw, scaled }
+    total.accumulate(spot_volume, sink);
+    total
 }
 
 /// Fold `scaled_vlm` across a batch of users (each with its perp DEX + spot volume entries).
@@ -289,4 +293,63 @@ pub fn fold_volume_segments<'a>(
     let users = segments.first.iter().chain(middle).chain(segments.last)
         .map(|row| resolve(row[0x18..0x2c].try_into().unwrap()));
     fold_users_scaled_volume(total, users, sink)
+}
+
+/// Selects the index provider for multi-row volume tables.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum VolumeTable {
+    Perp(usize),
+    Spot,
+}
+
+fn lookup_volume<const N: usize>(
+    rows: &[[u8; N]],
+    key: &UserAddress,
+    key_offset: usize,
+    scaled_offset: usize,
+    fallback: UserVolumeTotals,
+    lookup_index: impl FnOnce() -> Option<usize>,
+) -> UserVolumeTotals {
+    let row = match rows {
+        [] => None,
+        [only] => (&only[key_offset..key_offset + key.len()] == key).then_some(only),
+        _ => lookup_index().map(|index| &rows[index]),
+    };
+    let Some(row) = row else {
+        return fallback;
+    };
+    let word = |offset| u64::from_le_bytes(row[offset..offset + 8].try_into().unwrap());
+    UserVolumeTotals {
+        scaled: ScaledVlm(word(scaled_offset)),
+        raw: RawVlm(word(scaled_offset + 8)),
+    }
+}
+
+/// #115 0x561dba0 with resolved table storage and initialized miss values.
+/// The index callback represents the hash/probe helpers, invoked only for
+/// tables with at least two rows. A missing bucket selects the fallback.
+///
+/// # Panics
+/// An out-of-range bucket index takes the bounds failure path, not a miss.
+pub fn fold_indexed_user_volume(
+    initial: ScaledVlm,
+    key: &UserAddress,
+    perps: &[&[[u8; 0x98]]],
+    spot: &[[u8; 0x70]],
+    (perp_default, spot_default): (UserVolumeTotals, UserVolumeTotals),
+    mut lookup_index: impl FnMut(VolumeTable, &UserAddress) -> Option<usize>,
+    sink: &mut impl OverflowSink,
+) -> ScaledVlm {
+    let mut total = UserVolumeTotals::default();
+    for (dex, rows) in perps.iter().enumerate() {
+        let entry = lookup_volume(rows, key, 0x80, 0x50, perp_default, || {
+            lookup_index(VolumeTable::Perp(dex), key)
+        });
+        total.accumulate(entry, sink);
+    }
+    let entry = lookup_volume(spot, key, 0x58, 0x40, spot_default, || {
+        lookup_index(VolumeTable::Spot, key)
+    });
+    total.accumulate(entry, sink);
+    initial.sat_add(total.scaled, sink)
 }

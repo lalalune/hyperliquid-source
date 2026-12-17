@@ -11,4 +11,16 @@ name = "node115-nonce-key-decode"
 version = "0.1.0"
 dependencies = [
  "node115-json-string-scanner",
+ "node115-nonce-text",
+]
+
+[[package]]
+name = "node115-nonce-ring"
+version = "0.1.0"
+
+[[package]]
+name = "node115-nonce-text"
+version = "0.1.0"
+dependencies = [
+ "node115-nonce-ring",
 ]

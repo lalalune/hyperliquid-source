@@ -1,5 +1,6 @@
 //! Read the registration gate from a relocated snapshot of a looked-up user.
 //! Each key is a native allocation base. No address is dereferenced.
+mod tree;
 use alloc::collections::BTreeMap;
 
 pub type Allocations<'a> = BTreeMap<u64, &'a [u8]>;
@@ -10,7 +11,6 @@ pub enum SnapshotError {
     Truncated,
     MissingAllocation,
     InvalidLayout,
-    UnsupportedTree,
 }
 
 use SnapshotError::*;
@@ -25,7 +25,7 @@ fn word(bytes: &[u8], offset: usize) -> Result<u64, SnapshotError> {
 pub fn total(user: &[u8], memory: &Allocations<'_>) -> Result<u64, SnapshotError> {
     let capacity = word(user, 0xa0)?;
     if capacity == 1 << 63 {
-        return Err(UnsupportedTree);
+        return tree::total(user, memory);
     }
     let len = word(user, 0xb8)?;
     if len == 0 {

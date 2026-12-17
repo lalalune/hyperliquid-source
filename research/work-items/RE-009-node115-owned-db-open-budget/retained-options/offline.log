@@ -1,0 +1,24 @@
+1367c5f68535413bc8456bdda5fd3562eb536221
+python3 research/work-items/RE-009-node115-owned-db-open-budget/retained-options/replay.py >research/work-items/RE-009-node115-owned-db-open-budget/retained-options/comparison.log
+cargo test --offline --locked --manifest-path src/node115-owned-db-open/Cargo.toml
+
+running 12 tests
+test resources::tests::cache_alias_survives_until_external_owner_releases ... ok
+test tests::descent_uses_one_height_unit_and_the_child_index ... ok
+test resources::tests::nested_cache_is_last_even_though_its_field_is_first_in_memory ... ok
+test tests::clear_flag_ignores_value_and_is_not_the_sibling_default ... ok
+test tests::empty_node_descends_through_child_zero ... ok
+test tests::endpoint_bytes_follow_the_same_ordering ... ok
+test tests::null_root_misses_without_using_height ... ok
+test tests::only_the_signed_min_word_is_the_unwrap_niche ... ok
+test tests::hits_do_not_consume_height_and_select_the_first_equal_key ... ok
+test tests::set_flag_shifts_by_thirty_until_the_saturation_boundary ... ok
+test tests::recorded_option_immediates_stay_attached_to_this_body ... ok
+test tests::shape_and_null_child_are_not_the_miss_literal ... ok
+
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s

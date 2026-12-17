@@ -1,0 +1,35 @@
+research/work-items/RE-015-node115-constants-json-default-order
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+rustc 1.95.0 (59807616e 2026-04-14)
+Python 3.12.3
+$ cargo test --offline --locked --manifest-path src/global-constants/Cargo.toml missing_name_default_precedes_document_end_check (before parser edit)
+assertion `left == right` failed: {} garbage
+  left: 0
+ right: 1
+$ cargo test --offline --locked --manifest-path src/global-constants/Cargo.toml
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test joined_chain_and_spot_mark_codecs ... ok
+test aws_name_unicode_trim_and_rodata_4671d0_table ... ok
+test aws_name_all_79_variants_roundtrip_and_node115_shifts ... ok
+test static_config_json_grammar_and_whitespace_mask ... ok
+test static_config_filesystem_paths_and_fallbacks ... ok
+test aws_name_213_non_local_chain_guard_allows_non_local_and_panics_on_local ... ok
+test missing_aws_name_fallback_invalid_spelling_panics ... ok
+test resolve_cham_dir_panics_when_hl_blocked_by_regular_file ... ok
+test missing_aws_name_field_panics_when_fallback_file_absent - should panic ... ok
+test lazy_lock_concurrency_and_poisoning_and_home_dir_resolution ... ok
+test missing_name_default_precedes_document_end_check ... ok
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+$ CARGO_BUILD_JOBS=8 python3 -B "$p/verify.py" --write
+1.0.149 37 FDEs 18450 bytes 436 shift controls
+1.0.152 40 FDEs 23050 bytes 466 shift controls
+$ CARGO_BUILD_JOBS=8 python3 -B "$p/verify.py"
+1.0.149 37 FDEs 18450 bytes 436 shift controls
+1.0.152 40 FDEs 23050 bytes 466 shift controls
+$ python3 -B -m unittest tests.test_constants_json_default_order_115 tests.test_constants_i3909_cgu_reloc_placements_115 tests.test_global_constants_115 tests.test_constants_gate_closure_115 tests.test_constants_first_party_100pct_115 tests.test_constants_thinlto_byte_matches_115 -v
+
+----------------------------------------------------------------------
+Ran 25 tests in 11.022s
+
+OK

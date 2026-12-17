@@ -1,0 +1,20 @@
+
+running 2 tests
+test report_survives_wire_failure_and_inner_prefix_truncation ... FAILED
+test report_uses_clamped_length_and_skips_early_failures ... ok
+
+failures:
+
+---- report_survives_wire_failure_and_inner_prefix_truncation stdout ----
+
+thread 'report_survives_wire_failure_and_inner_prefix_truncation' (24618) panicked at src/node115-tcp-compression-plan/tests/report.rs:14:9:
+assertion `left == right` failed
+  left: []
+ right: [(4294967296, 4294967296)]
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    report_survives_wire_failure_and_inner_prefix_truncation
+
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s

@@ -8,6 +8,7 @@ use std::collections::{BTreeMap, BTreeSet};
 
 use global_constants::ChainName;
 use node_runtime::aux::AuxStreamConfig;
+use node115_base::address_text::parse_address20;
 use node115_cli_validators::{validate_lowercase_bool, validate_u64_decimal, validate_node_ip};
 use node115_startup_output::{OutputSettings, ReplicaStyle, StyleError};
 
@@ -124,6 +125,7 @@ pub enum CliError {
     InvalidU64 { option: &'static str, value: String, reason: &'static str },
     InvalidBool { option: &'static str, value: String, reason: &'static str },
     InvalidNodeIp(String),
+    InvalidAddress { option: &'static str, value: String },
     InvalidReplicaStyle(String),
     AuxConfigConflict(String),
 }
@@ -142,6 +144,13 @@ impl std::fmt::Display for CliError {
             CliError::InvalidU64 { option, value, reason }
             | CliError::InvalidBool { option, value, reason } => {
                 write!(f, "invalid value {value:?} for --{option}: {reason}")
+            }
+            // 0x565495d replaces the reader error with variant 0xb3.
+            CliError::InvalidAddress { option: "validator", value } => {
+                write!(f, "invalid value {value:?} for --validator: Parse CValidator")
+            }
+            CliError::InvalidAddress { option, value } => {
+                write!(f, "invalid address {value:?} for --{option}")
             }
             CliError::InvalidNodeIp(ip) => write!(f, "NodeIpParseError: {ip:?}"),
             CliError::InvalidReplicaStyle(s) => {
@@ -366,6 +375,17 @@ where
         && validate_node_ip(ip.as_bytes()).is_err()
     {
         return Err(CliError::InvalidNodeIp(ip.clone()));
+    }
+
+    // Both wrappers (0x5654942, 0x5654ab1) check the tag from 0x150d640.
+    // Keep the spelling supplied to clap, including any accepted zero padding.
+    for option in ["validator", "signer"] {
+        if let Some(value) = values.get(option) {
+            parse_address20(value).map_err(|_| CliError::InvalidAddress {
+                option,
+                value: value.clone(),
+            })?;
+        }
     }
 
     let output_settings = if sub.uses_common_run_options() {

@@ -256,6 +256,44 @@ fn registry_pdi_lookup_name_index_and_deployer_authorization() {
         Err(RegistryError::UnauthorizedDeployer)
     );
 
+    // Raw 16 dispatches on state before consulting permission 21.
+    let migrate = Hip3DeployAction::MigrateDexQuoteToken;
+    let migration_sub = [0x44; 20];
+    let mut migration = reg.clone();
+    for initial in [
+        DisabledState::UserDisabled,
+        DisabledState::Na,
+        DisabledState::ValidatorDisabled,
+        DisabledState::M,
+    ] {
+        let DexMetadata::Hip3 { schema, state, .. } =
+            &mut migration.get_mut(pdi1).unwrap().metadata
+        else {
+            unreachable!()
+        };
+        state.disabled_state = initial;
+        schema.sub_deployers.grant(migrate, migration_sub);
+        for caller in [deployer, migration_sub, oracle_sub, stranger] {
+            let result = migration.authorize_hip3_action(pdi1, migrate, &caller);
+            let expected = match initial {
+                DisabledState::UserDisabled if caller == deployer || caller == migration_sub => None,
+                DisabledState::UserDisabled => Some(RegistryError::UnauthorizedDeployer),
+                DisabledState::Na => Some(RegistryError::DexNotDisabled),
+                DisabledState::ValidatorDisabled => Some(RegistryError::DexDisabled(initial)),
+                DisabledState::M => Some(RegistryError::DexAlreadyMigrated),
+            };
+            assert_eq!(result.err(), expected, "{initial:?}, {caller:?}");
+        }
+    }
+    assert_eq!(
+        migration.authorize_hip3_action(Pdi::MAIN, migrate, &deployer),
+        Err(RegistryError::MainDexMigration)
+    );
+    assert!(matches!(
+        migration.authorize_hip3_action(Pdi(2), migrate, &deployer),
+        Err(RegistryError::UnknownPdi { .. })
+    ));
+
     // Cross-DEX scan finds clearinghouse 200.
     assert!(reg.any_slot(|s| s.clearinghouse == 200));
     assert!(!reg.any_slot(|s| s.clearinghouse == 999));
@@ -292,14 +330,21 @@ fn registry_pdi_lookup_name_index_and_deployer_authorization() {
 
     // Selectors reached with AL=1 after successful preparation. Include
     // the nested selectors and both sides of the owner comparison.
-    let selectors = [9, 12, 10, 11, 19, 20, 0, 1, 2, 3, 4, 5, 6, 7];
+    let ordinary = Hip3DeployAction::ALL.into_iter().filter(|&a| a != migrate);
+    let register = Hip3DeployAction::RegisterAsset;
+    let asset_sub = [0x55; 20];
     let mut enabled = reg.clone();
-    let DexMetadata::Hip3 { state, .. } = &mut enabled.get_mut(pdi1).unwrap().metadata else {
+    let DexMetadata::Hip3 { schema, state, .. } = &mut enabled.get_mut(pdi1).unwrap().metadata else {
         unreachable!()
     };
     state.disabled_state = DisabledState::Na;
-    for tag in selectors {
-        let action = Hip3DeployAction::from_tag(tag).unwrap();
+    schema.sub_deployers.grant(register, asset_sub);
+    assert!(enabled.authorize_hip3_action(pdi1, register, &asset_sub).is_ok());
+    assert_eq!(
+        enabled.authorize_hip3_action(pdi1, register, &oracle_sub),
+        Err(RegistryError::UnauthorizedDeployer)
+    );
+    for action in ordinary.clone() {
         assert!(enabled.authorize_hip3_action(pdi1, action, &deployer).is_ok());
         assert_eq!(
             enabled.authorize_hip3_action(pdi1, action, &stranger),
@@ -314,14 +359,13 @@ fn registry_pdi_lookup_name_index_and_deployer_authorization() {
         DisabledState::UserDisabled,
         DisabledState::M,
     ] {
-        let mut trial = reg.clone();
+        let mut trial = enabled.clone();
         let DexMetadata::Hip3 { state, .. } = &mut trial.get_mut(pdi1).unwrap().metadata else {
             unreachable!()
         };
         state.disabled_state = initial;
-        for tag in selectors {
-            let action = Hip3DeployAction::from_tag(tag).unwrap();
-            for caller in [deployer, stranger] {
+        for action in ordinary.clone() {
+            for caller in [deployer, stranger, asset_sub] {
                 assert_eq!(
                     trial.authorize_hip3_action(pdi1, action, &caller),
                     Err(RegistryError::DexDisabled(initial)),
