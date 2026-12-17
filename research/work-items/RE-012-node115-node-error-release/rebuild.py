@@ -259,7 +259,9 @@ def link(body, start, rows, placed):
 
 def candidate(registry, start):
     window = next(w for w in registry['windows'] if w['start'] == start)
-    return window['prior_candidate'] if window['evidence'] == f'{REL}/records.json' else window
+    while 'prior_candidate' in window:
+        window = window['prior_candidate']
+    return window
 
 
 def build(compiled):
@@ -325,10 +327,10 @@ def build(compiled):
 def register(document):
     path = ROOT / REGISTRY
     registry = json.loads(path.read_bytes())
-    prior = candidate(registry, EARLIER['start'])
-    kept = [w for w in registry['windows'] if w['evidence'] != f'{REL}/records.json' or w['start'] == EARLIER['start']]
-    earlier_at = next(i for i, w in enumerate(kept) if w['start'] == EARLIER['start'])
+    kept = [w for w in registry['windows'] if w['evidence'] != f'{REL}/records.json']
     for record in document['records']:
+        if record['function'] == 'earlier_startup':
+            continue  # RE-012-i3927-node-runtime-bound-relocations registers this body.
         body = {'source': {'path': f'{REL}/linked.bin', 'encoding': 'binary', 'offset': record['offset'],
                            'body_sha256': record['linked_body_sha256']},
                 'source_kind': 'first-party clean-room rebuild',
@@ -336,14 +338,11 @@ def register(document):
                 'evidence': f'{REL}/records.json', 'relocations': None}
         common = {'component': 'node-runtime', 'target': 'node115', 'start': record['start'], 'end': record['end'],
                   'target_body_sha256': record['linked_body_sha256']}
-        if record['function'] == 'earlier_startup':
-            kept[earlier_at] = {'id': prior['id'], 'label': prior['label'], **common, **body, 'prior_candidate': prior}
-        else:
-            prefix = 'node115' if record['function'] in DEPENDENCY else 'node115-fp'
-            kept.append({'id': f"{prefix}-node-error-release-{record['start']:x}",
-                         'label': f"{LABELS[record['function']]} ({record['start']:#x})", **common, **body,
-                         **({'dependency': DEPENDENCY[record['function']], 'source_kind': 'sysroot-crate rebuild'}
-                            if record['function'] in DEPENDENCY else {})})
+        prefix = 'node115' if record['function'] in DEPENDENCY else 'node115-fp'
+        kept.append({'id': f"{prefix}-node-error-release-{record['start']:x}",
+                     'label': f"{LABELS[record['function']]} ({record['start']:#x})", **common, **body,
+                     **({'dependency': DEPENDENCY[record['function']], 'source_kind': 'sysroot-crate rebuild'}
+                        if record['function'] in DEPENDENCY else {})})
     # The Wave 20 verifier requires its rows to follow all others.
     registry['windows'] = sorted(kept, key=lambda w: w['id'].startswith('node115-w20-'))
     for name in ('linked.bin', 'records.json'):

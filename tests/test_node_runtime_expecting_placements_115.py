@@ -37,6 +37,14 @@ class NodeRuntimeExpectingPlacements(unittest.TestCase):
         for record in self.document['records']:
             self.assertIn(record['type'].rsplit(' ', 1)[1], record['registered_label'])
 
+    def test_bodies_agree_with_the_label_based_packets(self):
+        other = {}
+        for name in ('expecting-refs', 'peer-relocations'):
+            path = ROOT / f'research/work-items/RE-012-i3927-node-runtime-{name}/comparison.json'
+            other.update({int(r['start_va'], 16): r for r in json.loads(path.read_bytes())['records']})
+        for record in self.document['records']:
+            self.assertEqual(other[int(record['start'], 16)]['placed_sha256'], record['linked_body_sha256'])
+
     def test_swapped_vtables_mispredict(self):
         # Two 30-byte descriptions: only the vtable/caller chain tells them apart.
         action, delay = 0x292cb50, 0x2c7d270

@@ -23,7 +23,6 @@ import sys
 
 PACKET = Path(__file__).resolve().parent
 ROOT = PACKET.parents[2]
-REL = PACKET.relative_to(ROOT).as_posix()
 sys.path.insert(0, str(ROOT / 'tools'))
 from byte_progress import compare  # noqa: E402
 from elf_index import sections  # noqa: E402
@@ -73,12 +72,12 @@ class Elf:
 
 
 def load_windows(registry):
-    """Original compiler candidates, whether or not this packet is registered."""
+    """Original compiler candidates, whichever packet's placement is registered."""
     rows = []
     for window in registry['windows']:
         if window['component'] != 'node-runtime':
             continue
-        if window['evidence'] == f'{REL}/records.json':
+        while 'prior_candidate' in window:
             window = window['prior_candidate']
         if window['end'] - window['start'] == SIZE and window.get('relocations'):
             rows.append(window)
@@ -235,34 +234,11 @@ def build():
                            'summary': summary, 'records': records, 'unplaced': unplaced}
 
 
-def register(placed, document):
-    """Replace the placed candidates in the registry, retaining each original."""
-    path = ROOT / REGISTRY
-    registry = json.loads(path.read_bytes())
-    by_id = {r['id']: r for r in document['records']}
-    for at, window in enumerate(registry['windows']):
-        record = by_id.get(window['id'])
-        if record is None:
-            continue
-        prior = window['prior_candidate'] if window['evidence'] == f'{REL}/records.json' else window
-        registry['windows'][at] = {
-            **{k: prior[k] for k in ('id', 'label', 'component', 'target', 'start', 'end', 'target_body_sha256')},
-            'source': {'path': f'{REL}/placed.bin', 'encoding': 'binary', 'offset': record['offset'],
-                       'body_sha256': record['linked_body_sha256']},
-            'source_kind': prior['source_kind'],
-            'boundary_basis': prior['boundary_basis'] + '; literal placed from caller diagnostics',
-            'evidence': f'{REL}/records.json', 'relocations': None, 'prior_candidate': prior}
-    for name in ('placed.bin', 'records.json'):
-        registry['evidence_sha256'][f'{REL}/{name}'] = sha((PACKET / name).read_bytes())
-    path.write_text(json.dumps(registry, separators=(',', ':'), ensure_ascii=False) + '\n')
-
-
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     action = parser.add_mutually_exclusive_group(required=True)
     action.add_argument('--check', action='store_true')
     action.add_argument('--write', action='store_true')
-    action.add_argument('--register', action='store_true')
     args = parser.parse_args()
     placed, document = build()
     encoded = (json.dumps(document, indent=1) + '\n').encode()
@@ -271,8 +247,6 @@ def main():
         (PACKET / 'records.json').write_bytes(encoded)
     elif (PACKET / 'placed.bin').read_bytes() != placed or (PACKET / 'records.json').read_bytes() != encoded:
         raise SystemExit('Committed evidence differs from the rebuild')
-    if args.register:
-        register(placed, document)
     print(json.dumps(document['summary'], sort_keys=True))
 
 

@@ -64,8 +64,14 @@ recovers no field layout or decoding behavior, and does not support the
   (`0x292cb50`, `0x2c7d270`) makes both predictions wrong.
 - A changed compiled length produces no prediction.
 
-The compiler bodies are unchanged and remain under `prior_candidate` in
-`research/byte-windows.json`. This packet does not recompile them.
+## Overlap
+
+The [unique-literal](../RE-012-i3927-node-runtime-expecting-refs/README.md) and
+[peer](../RE-012-i3927-node-runtime-peer-relocations/README.md) packets landed
+minutes before this one and place the same 26 thunks and more. All 26 bodies
+agree. This packet therefore registers nothing and claims no added raw-equal
+bytes; it is a separate check on the type names those packets take from labels.
+It does not recompile the compiler bodies.
 
 ## Reproduce
 

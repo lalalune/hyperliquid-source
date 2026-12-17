@@ -55,6 +55,10 @@ no other match.
 `0x2dfa490`, `0x56365d0` and `0x5a4da30`. That type belongs to `consensus`, so
 these three are left unregistered here for its owner.
 
+`0x2af6530` is also placed, with the same body, by the
+[bound relocation packet](../RE-012-i3927-node-runtime-bound-relocations/README.md),
+which landed first. Its registry row is left to that packet.
+
 ## Operands
 
 [rebuild.py](rebuild.py) fixes all 43 destinations before it reads the windows
