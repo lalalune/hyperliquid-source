@@ -19,7 +19,7 @@ Full-scope acceptance reviewed on **2026-12-17**.
 | [Action dispatch and handlers](COMPONENTS.md#action-dispatch) | 3/4 | 75% | 214,651 | 271 |
 | [Exchange orchestration](COMPONENTS.md#exchange) | 3/4 | 75% | 86,387 | 400 |
 | [Order books and matching](COMPONENTS.md#orderbook) | 3/4 | 75% | 138,581 | 493 |
-| [Clearinghouses and risk](COMPONENTS.md#risk) | 3/4 | 75% | 136,937 | 614 |
+| [Clearinghouses and risk](COMPONENTS.md#risk) | 3/4 | 75% | 137,444 | 615 |
 | [Assets and fixed-point quantities](COMPONENTS.md#assets) | 3/4 | 75% | 95,551 | 399 |
 | [Fees and volume](COMPONENTS.md#fees) | 3/4 | 75% | 50,211 | 172 |
 | [Vaults and subaccounts](COMPONENTS.md#vaults) | 3/4 | 75% | 65,479 | 181 |
@@ -72,9 +72,9 @@ Both complete source and target extents are authenticated. These candidates have
 
 ## Full target coverage
 
-Compared .text: 37,594,389/83,719,936 bytes (44.90494%). Raw-equal positions: 36,746,901/83,719,936 (43.89265%). Whole ELF reproduced: no.
+Compared .text: 37,594,896/83,719,936 bytes (44.90555%). Raw-equal positions: 36,747,387/83,719,936 (43.89323%). Whole ELF reproduced: no.
 
-Of 135,313 node #115 unwind-index entries, 92,511 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
+Of 135,313 node #115 unwind-index entries, 92,512 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
 | Whole ELF bytes | .text bytes | Other executable bytes | Allocated data/metadata bytes | Zero-fill bytes |
 | ---: | ---: | ---: | ---: | ---: |
@@ -92608,5 +92608,6 @@ Of 135,313 node #115 unwind-index entries, 92,511 start at the address of a comp
 | [Book: rest an order on its price level, by priority or at the tail (0x2b8-byte events) (RE-006 order-book reconstruction)](../research/work-items/RE-006-node115-orderbook-ws-thinlto/README.md) | `0x5911890..0x5911b27` | first-party rebuild | 601/663 (90.65%) |
 | [Book: rest an order on its price level, by priority or at the tail (0x2c8-byte events) (RE-006 order-book reconstruction)](../research/work-items/RE-006-node115-orderbook-ws-thinlto/README.md) | `0x5911b30..0x5911dc7` | first-party rebuild | 601/663 (90.65%) |
 | [Vec<(usize, &Book)>::from_iter over the with_books closure (RE-006 order-book reconstruction)](../research/work-items/RE-006-node115-orderbook-ws-thinlto/README.md) | `0x5b840b0..0x5b841eb` | sysroot-crate rebuild | 291/315 (92.38%) |
+| [serde-derived Serialize of the 2-key struct (TaggedName) into the buffering rmp_serde::Serializer<Vec<u8>> of rmp-serde MaybeUnknownLengthCompound: header byte from the flag at +0x1b, keys t and n inline as 0xa1 + letter, +0x18 field through write_uint 0x3d51450, String through write_str 0x41c6610 (0x3c055a0)](../research/work-items/RE-007-node115-risk-question-rmp/records.json) | `0x3c055a0..0x3c0579b` | first-party clean-room rebuild | 486/507 (95.86%) |
 
 The window list is not a function census. Data, calls, ABI, relocations and whole-program behavior remain acceptance requirements.
