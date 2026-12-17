@@ -125,9 +125,13 @@ three direct and four indirect call sites.
   this change the handler zero-guarded the ratio and returned a constant reward fixture
   (`priority_fee_wei`). It also took the next base fee from `gas_price_quote` over the newest
   non-big block in the backend and pushed no blob entries.
-  `src/evm-rpc/tests/fee_history_handler.rs` (3 tests) drives `eth_feeHistory` end to end.
+  `src/evm-rpc/tests/fee_history_handler.rs` (4 tests) drives `eth_feeHistory` end to end.
   It checks body `zero-limit-used` (null ratio) and `blob-used-max`, tail `blob-over-target`
-  (`0x64`, `0x60cb`), reward `rounding-29` (`[2, 3, 3]`) and tail `increase-overflow`.
+  (`0x64`, `0x60cb`), reward `rounding-29` (`[2, 3, 3]`, base fee 0), reward `ties-21`
+  (base fee 7, 21 prefix-0 caps `0x14`, `[0xd, 0xd, 0xd, 0xd]`) and tail `increase-overflow`.
+  `ties-21` is the handler's only reward case with a nonzero base fee. With the reward call
+  given base fee 0 instead of the block's (review mutant H2), it fails with `0x14` rewards
+  while the other three tests pass ([tests.log](tests.log)).
   Handler assumptions: stored blocks always carry a base fee. The single stored transaction
   price is supplied as a prefix-0 cap, so the reward equals the native one when that price is
   the effective gas price. A native panic becomes internal error -32603; the node's actual
@@ -144,7 +148,7 @@ and the local `0f a5` form run as a right shift.
 Metrics: 610 cases; 266/266 body, 225/225 tail and 119/119 helper outcomes equal between the
 interpreted #115 code and the Rust model; 0 mismatches; 9/9 code controls and 5/5 model near
 misses detected; 2,732 distinct target instructions reached. The composed reward path matches
-508/508 reward-window cases. All 3 handler tests reproduce their named native cases through
+508/508 reward-window cases. All 4 handler tests reproduce their named native cases through
 `eth_feeHistory`.
 
 Limits: `tools/x86_115.py` models x86-64 and is not hardware. The local `shld` decode, the
