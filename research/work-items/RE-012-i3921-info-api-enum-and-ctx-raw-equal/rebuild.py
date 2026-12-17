@@ -35,7 +35,7 @@ ROOT = PACKET_DIR.parents[2]
 sys.path.insert(0, str(ROOT / "tools"))
 
 import capstone
-from byte_progress import compare
+from byte_progress import compare, load_registry
 from elf_index import sections
 
 TARGET_REL = "artifacts/node/115/hl-node"
@@ -113,7 +113,9 @@ def sha256_bytes(data: bytes) -> str:
 
 
 def resolve_rels(w: dict, ev_cache: dict) -> list:
-    rref = w["relocations"]
+    rref = w.get("relocations")
+    if rref is None and isinstance(w.get("prior_candidate"), dict):
+        rref = w["prior_candidate"].get("relocations")
     if rref is None:
         return []
     if isinstance(rref, list):
@@ -212,7 +214,7 @@ def build_or_check(check_only: bool) -> None:
     ro_bytes = data[tro["offset"] : tro["offset"] + tro["size"]]
     ro_va = tro["address"]
 
-    bw = json.loads((ROOT / "research/byte-windows.json").read_text())
+    bw = load_registry(ROOT)
     by_id = {w["id"]: w for w in bw["windows"]}
     ev_cache: dict = {}
 

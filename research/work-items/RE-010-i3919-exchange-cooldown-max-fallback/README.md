@@ -97,12 +97,55 @@ as branches. Finding that one property is likely to unlock many windows at once.
 
 Reproduce: `bash probe2/run.sh` (needs `rustfilt`, chrono 0.4.41 in the cargo cache).
 
+## Third probe: helper crate restores the MAX pointer select at 0x239afd0 (partial)
+
+Superseding note: the cooldown body 0x2c59360 from the first section is already matched by
+[RE-010-node115-exchange-three-bodies](../RE-010-node115-exchange-three-bodies/). There,
+`checked_add_signed(..).unwrap_or(NaiveDateTime::MAX)` sits in a separate helper crate and ThinLTO inlines it.
+That explains the negative results of `probe/` and `probe2/`, which kept the expression in the calling crate.
+
+`probe3/` (MIT, rustc 1.95.0, chrono 0.4.38 from `src/node115-base/vendor`, opt-level 3, overflow checks,
+16 codegen units, thin LTO, mangling v0) applies the same split to the `extract_if` witness. `cmp3.py` compares
+normalized instructions (relative branch, call and RIP operands masked). Output is in `probe3/results.txt` and
+`probe3/offline.log`:
+
+| Shape | Size (probe/target) | Instructions | Diff lines | RIP leas |
+| --- | ---: | ---: | ---: | ---: |
+| `s_local`: MAX in the calling crate | 822/843 | 201/199 | 134 | 0 |
+| `s_deadline`: whole deadline in the helper crate | 779/843 | 184/199 | 161 | 0 |
+| `s_flat`: one closure, `saturating_add` in the helper crate | 826/843 | 195/199 | 98 | 3 |
+| `s_sat_ref`: inner closure, helper takes `t` by reference | 834/843 | 199/199 | 92 | 3 |
+| `s_sat_copy`: inner closure, `let t = *t` first | 878/843 | 203/199 | 46 | 3 |
+| `s_sat_byval`: inner closure, local helper takes `t` by value | 878/843 | 203/199 | 42 | 3 |
+
+Control: `single/` `w_deadline` against 0x1570f30 gives 286/286 bytes, 69/69 instructions and 0 diff lines.
+0x1570f30 is already registered by RE-001-node115-foundation-observer, so it earns no credit here.
+
+Observations:
+
+- With only `saturating_add(&NaiveDateTime, TimeDelta)` in another crate, the three field-pointer leas into
+  `.rodata` (target: 0x4679d0, 0x4679d4, 0x4679d8) and the `try_seconds` range check (`jbe`) appear, as in the
+  target. With MAX in the calling crate, or with the whole deadline in the helper crate, they fold away.
+- `!(deadline > now)` gives the target's `setg`. `deadline <= now` gives `setle` (seen in scratch runs, not kept).
+- Remaining residual in the best shapes: the target loads the 12-byte timestamp once, before the
+  `f64 -> Duration` call, into the slot that `overflowing_add_signed` reads (`rsp+0x20`). `s_sat_ref` loads it
+  after the call. `s_sat_copy` and `s_sat_byval` load it before the call, but then copy it a second time
+  (4 extra instructions, frame `0x98` instead of `0x88`).
+- `-C llvm-args=-inline-threshold=205` (used by some foundation packets) makes every shape worse (403 to 834 bytes,
+  scratch run only).
+
+Inference: the predicate is an inner closure that captures `&secs` and `&now` and calls a cross-crate saturating
+add. The exact source form of the timestamp copy is unknown. Matched windows: 0. No byte credit is claimed.
+
+Reproduce: `bash probe3/run.sh` (needs Python capstone; chrono 0.4.38 is vendored in the repository).
+
 ## Reproduce
 
 ```bash
 make fde-index
 PYTHONDONTWRITEBYTECODE=1 python3 research/work-items/RE-010-i3919-exchange-cooldown-max-fallback/verify.py --self-test
 bash research/work-items/RE-010-i3919-exchange-cooldown-max-fallback/probe/run.sh
+bash research/work-items/RE-010-i3919-exchange-cooldown-max-fallback/probe3/run.sh
 (cd research/work-items/RE-010-i3919-exchange-cooldown-max-fallback && sha256sum -c MANIFEST.sha256)
 ```
 

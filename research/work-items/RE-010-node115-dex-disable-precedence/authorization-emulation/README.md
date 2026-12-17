@@ -83,14 +83,23 @@ disabled check.
 - **`0xf3` vs `0xf4`.** Rust folds both into `UnauthorizedDeployer`. Within the
   23 Rust actions, only `0xf4` occurs.
 - **Sub-deployer order.** The binary search `0x4552d70` compares action bytes
-  by `(k < 8 ? 15 : k - 8, k)`, which places hip3Star tags 0..=7 after tags
-  8..=22. Sorting the emulated VecDeque by the raw byte instead (the order of
-  the derived `Ord` on `Hip3DeployAction`) changes 12 of 600 dispatcher
-  records. So the #115 container is kept in the first order. `SubDeployers`
-  iterates its `BTreeMap` in the derived order. A table that mixes hip3Star and
-  other actions would therefore be encoded in a different order than #115 holds
-  it. This is not changed here: the inserting and decoding code has not been
-  traced.
+  by `(k < 8 ? 15 : k - 8, k)` (`0x4552da8..0x4552df6`), which places hip3Star
+  tags 0..=7 after tags 8..=22. The B-tree search `0x35bf6c0` ranks its keys
+  the same way (`0x35bf6cd..0x35bf6e4`, raw byte compare at `0x35bf750`).
+  Sorting the emulated VecDeque by the raw byte instead (raw-byte order, the
+  former derived `Ord`) changes 12 of 600 dispatcher records, so the #115
+  container is kept in the first order. The Rust `Ord` already follows it.
+  `0ef4c7c8e`, an ancestor of this packet's commit, replaced the derived `Ord`
+  on `Hip3DeployAction` with `(is_hip3_star(), tag)`, which gives 8..=22 and
+  then 0..=7. The test `permissions_use_outer_variant_order_before_star_subtags`
+  in `src/dex-registry/tests/integration.rs` checks the `BTreeMap` keys and the
+  `SubDeployers::encode_msgpack` bytes in that order.
+  - Correction (2026-12-17, review of `1eaeeada2`): the first version of this
+    paragraph said `SubDeployers` iterates in the derived order and would
+    encode a mixed table differently from #115. It was written against base
+    `637448244`, which did not contain `0ef4c7c8e`. With raw-byte order
+    restored in `Ord`, the integration test above fails (left `[0..=22]`,
+    right `[8..=22, 0..=7]`).
 
 ## Evidence
 
@@ -129,7 +138,8 @@ disabled check.
   - the RegisterAsset selector and the hip3Star `cmovs`;
   - the name-arm AL constant.
 - **Stage flag:** with stage byte +0x28 = 0, 84 of 600 records change.
-- **Order decoy:** the raw-byte VecDeque order changes 12 of 600 records.
+- **Order decoy:** the raw-byte VecDeque order (the former derived `Ord`)
+  changes 12 of 600 records.
 - **Digest:** `verify.py` refuses an input with another digest.
 - **Rust:** the registry before `94a1b61b7` fails the replay; the landed registry passes.
 
@@ -145,6 +155,14 @@ sh research/work-items/RE-010-node115-dex-disable-precedence/authorization-emula
 `cargo test --offline --locked` in two copied trees: `landed`, and
 `pre-94a1b61b7` (registry hunks of `94a1b61b7` reverted). The output is
 [`validation.txt`](validation.txt).
+
+2026-12-17: the copied trees now take the oracle files from the
+`include_str!` paths of `src/dex-registry/tests`. The fixed list lacked the
+oracle of `oi_caps_apply_emulated.rs` (added in `c80739dec`), so the
+whole-suite run no longer compiled. `validation.txt` was regenerated at
+`ed99d26a7` with the relabelled decoy. The records, controls and both
+`authorization_emulated` outcomes are unchanged; the whole suite now has 32
+tests (20 before).
 
 ## Implementation and comparison
 
@@ -166,5 +184,7 @@ sh research/work-items/RE-010-node115-dex-disable-precedence/authorization-emula
   - payload-stage rejections;
   - the post-authorization asset recheck from `0x2c485b2`;
   - RegisterAsset creation.
-- **Next question:** which order the sub-deployer inserter and decoder keep, so
-  that the Rust `Ord` and `encode_msgpack` order can follow #115.
+- **Next question:** the container order is settled (rank order in both
+  searches, matched by the Rust `Ord`). Does the sub-deployer table decoder
+  sort a MessagePack table whose actions arrive out of rank order, reject it,
+  or keep it as sent (which would break both binary searches)?

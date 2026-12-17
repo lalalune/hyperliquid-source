@@ -30,8 +30,8 @@ fn registry() -> Exchange {
             DexMetadata::Main {
                 asset_to_recent_oi: vec![],
                 override_max_oi_per_second: vec![],
-                reset_recent_oi_bucket_guard: vec![],
-                assets_at_open_interest_cap: vec![],
+                reset_recent_oi_bucket_guard: Default::default(),
+                assets_at_open_interest_cap: Default::default(),
             },
             Default::default(),
         )
@@ -119,7 +119,7 @@ fn main() {
             limits.total_oi_cap2 = if cap == 3 { 1 } else { i64::MAX as u64 };
             limits.oi_sz_cap_per_perp = if cap == 2 { 1 } else { i64::MAX as u64 };
             if cap == 1 {
-                schema.asset_to_oi_cap.insert(asset.0 as u32, 1);
+                schema.asset_to_oi_cap.insert(asset.0, 1);
             }
         } else {
             let state = &mut house.order_caps;

@@ -28,7 +28,7 @@ PACKETS = HERE.parent
 ROOT = PACKETS.parents[1]
 
 sys.path.insert(0, str(ROOT / "tools"))
-from byte_progress import compare  # noqa: E402
+from byte_progress import compare, load_registry  # noqa: E402
 from elf_index import sections  # noqa: E402
 from fde_extents import fde_extents  # noqa: E402
 
@@ -175,7 +175,7 @@ def discover_anchors(img: NodeImage, registry_path: Path) -> dict[str, int]:
     once_loc = loc_hits[0]
 
     # 4. std::sys::sync::once::futex::Once::call GOT slot from pinned std window in byte-windows.json
-    reg = json.loads(registry_path.read_text(encoding="utf-8"))
+    reg = load_registry(ROOT, registry_path)
     once_rows = [
         w
         for w in reg["windows"]
@@ -204,7 +204,7 @@ def build_and_verify(img: NodeImage, registry_path: Path) -> tuple[dict, bytes, 
     anchors = discover_anchors(img, registry_path)
 
     # Confirm both target FDEs do not conflict with any other registered window in byte-windows.json
-    reg = json.loads(registry_path.read_text(encoding="utf-8"))
+    reg = load_registry(ROOT, registry_path)
     existing_by_start = {w["start"]: (w["id"], w["end"]) for w in reg["windows"] if w["target"] == "node115"}
 
     blob = bytearray()

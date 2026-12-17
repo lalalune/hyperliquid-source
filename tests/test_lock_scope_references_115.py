@@ -8,7 +8,7 @@ import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
-from byte_progress import compare, relaxation_bytes
+from byte_progress import compare, load_registry, relaxation_bytes
 from elf_index import sections
 from fde_extents import fde_extents
 
@@ -38,7 +38,7 @@ class LockScopeReferences(unittest.TestCase):
         cls.frames = {r["start"]: r for r in fde_extents(cls.node)[1] if r["section"] == ".text"}
         text, = [s for s in sections(cls.node) if s["name"] == ".text"]
         cls.delta = text["offset"] - text["address"]
-        db = json.loads((ROOT / "research/byte-windows.json").read_bytes())
+        db = load_registry(ROOT)
         cls.live = {w["start"]: w for w in db["windows"] if w["target"] == "node115"}
         cls.pins = db["evidence_sha256"]
 
@@ -158,13 +158,24 @@ class LockScopeReferences(unittest.TestCase):
 
     def test_rejected_owned_captures(self):
         failed = (ROOT / PACKET / "rejected.bin").read_bytes()
+        owned = INITIAL.parent / "RE-001-node115-foundation-lock-owned" / "rebuilt.hex"
+        rebuilt = bytes.fromhex((ROOT / owned).read_text())
         self.assertEqual(len(failed), 12*2493)
         self.assertEqual(self.report["rejected"].keys(), self.orig["negative"].keys())
         for va, r in self.report["rejected"].items():
             a, i = int(va, 16), r["offset"]
             body = self.target(a, r["fde"], r["target_body_sha256"])
             trial = failed[i:i+2493]
-            self.assertNotIn(a, self.live)
+            # The later owned-capture rebuild covers the same FDE as this failed trial.
+            current = self.live[a]
+            self.assertEqual(current["target_body_sha256"], r["target_body_sha256"])
+            src = current["source"]
+            self.assertEqual(src["path"], str(owned))
+            start = src["offset"]
+            replacement = rebuilt[start:start + len(body)]
+            self.assertEqual(digest(replacement), src["body_sha256"])
+            self.assertNotEqual(digest(replacement), r["trial_sha256"])
+            self.assertEqual(replacement[28:34], body[28:34])
             self.assertEqual(digest(trial), r["trial_sha256"])
             self.assertEqual(compare(trial, body, r["relocations"]), r["comparison"])
             self.assertFalse(r["comparison"]["relocation_qualified"])

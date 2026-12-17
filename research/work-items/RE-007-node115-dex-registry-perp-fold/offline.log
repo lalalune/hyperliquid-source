@@ -1,0 +1,23 @@
+$ python3 rebuild.py --write --self-test --write-delta /tmp/perpfold-delta.json
+PASS: 1/1 dex-registry FDEs verified (407 B first-party; raw_equal=367/407 B, reloc=40 B, negative_controls=6/6)
+
+$ python3 rebuild.py --verify-only --self-test
+PASS: 1/1 dex-registry FDEs verified (407 B first-party; raw_equal=367/407 B, reloc=40 B, negative_controls=6/6)
+
+$ objdump -d -M intel --start-address=0x294b8d0 --stop-address=0x294ba67 artifacts/node/115/hl-node | grep -E "call|lea .*rip"
+ 294b960:	call   QWORD PTR [rip+0x3b93ba2]        # 64df508 <__register_atfork@plt+0xed978>
+ 294b9c0:	call   42320d0 
+ 294b9dc:	call   QWORD PTR [rip+0x3b9b286]        # 64e6c68 <__register_atfork@plt+0xf50d8>
+ 294ba10:	lea    rdi,[rip+0xfffffffffde7dbe3]        # 7c95fa 
+ 294ba17:	lea    rcx,[rip+0x3b38722]        # 6484140 <__register_atfork@plt+0x925b0>
+ 294ba1e:	lea    r8,[rip+0x3b383e3]        # 6483e08 <__register_atfork@plt+0x92278>
+ 294ba2f:	call   QWORD PTR [rip+0x3b93c6b]        # 64df6a0 <__register_atfork@plt+0xedb10>
+ 294ba3f:	call   42320d0 
+ 294ba46:	call   QWORD PTR [rip+0x3b93a74]        # 64df4c0 <__register_atfork@plt+0xed930>
+ 294ba62:	call   63f0a50 <_Unwind_Resume@plt>
+
+Negative result: same source with codegen-units=1 (no lto flag) inlines the fold into from_iter (no 407 B symbol); -C lto=thin CGU=16 gives a 406 B body with a direct call to the ext callee instead of the GOT call.
+
+$ check rodata 0x7c95fa (0x2b B) and Location 0x6483e08 against RE-007 closure records
+rodata 0x7c95fa: called `Result::unwrap()` on an `Err` value
+0x6483e08 in closure locations: [{"va": "0x6483e08", "file": "l1/src/dex_registry/perp_dex.rs", "line": 29, "col": 29}]

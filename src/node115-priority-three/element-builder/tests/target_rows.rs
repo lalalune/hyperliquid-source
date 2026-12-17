@@ -146,6 +146,24 @@ fn upserts_match_the_target() {
     assert_eq!((created, patched, rejected), UPSERT_ROWS);
 }
 
+#[test]
+fn cap_limits_match_the_target() {
+    let (mut accepted, mut refused) = (0, 0);
+    for line in include_str!("caps.tsv").lines().skip(1) {
+        let f: Vec<_> = line.split('\t').collect();
+        let patch = ReservePatch {
+            borrow_mint_cap: optional(f[0]),
+            supply_mint_cap: optional(f[1]),
+            borrow_user_mint_cap: optional(f[2]),
+            supply_user_mint_cap: optional(f[3]),
+            ..Default::default()
+        };
+        assert_eq!(if patch.caps_in_range() { "ok" } else { "340" }, f[4], "{line}");
+        *(if f[4] == "ok" { &mut accepted } else { &mut refused }) += 1;
+    }
+    assert_eq!((accepted, refused), (81, 544));
+}
+
 const NEIGHBOUR: &str = "-,0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20";
 const VIOLATION_ROWS: usize = 469;
 const UPSERT_ROWS: (usize, usize, usize) = (29, 139, 534);

@@ -73,12 +73,23 @@ class TestExchangeSerializeRelocations115(unittest.TestCase):
     def test_staged_delta_passes_byte_progress_load_coverage(self) -> None:
         comps_doc = json.loads((ROOT / "research/components.json").read_text(encoding="utf-8"))
         comps = comps_doc["components"]
-        reg = json.loads((ROOT / "research/byte-windows.json").read_text(encoding="utf-8"))
-        by_id = {w["id"]: w for w in self.delta["windows"]}
-        staged_reg = dict(reg)
-        staged_reg["windows"] = [by_id.get(w["id"], w) for w in reg["windows"]]
-        staged_reg["evidence_sha256"] = dict(reg["evidence_sha256"])
-        staged_reg["evidence_sha256"].update(self.delta["evidence_sha256"])
+        reg = bp.load_registry(ROOT)
+        staged_reg = {k: v for k, v in reg.items() if k not in ("windows", "evidence_sha256", "shards")}
+        staged_reg["windows"] = list(self.delta["windows"])
+        ev_map = dict(self.delta["evidence_sha256"])
+        for w in self.delta["windows"]:
+            pc = w.get("prior_candidate")
+            if isinstance(pc, dict):
+                ep = pc.get("evidence")
+                if ep and ep in reg["evidence_sha256"]:
+                    ev_map[ep] = reg["evidence_sha256"][ep]
+                src = pc.get("source")
+                if isinstance(src, dict) and src.get("path") in reg["evidence_sha256"]:
+                    ev_map[src["path"]] = reg["evidence_sha256"][src["path"]]
+                rel = pc.get("relocations")
+                if isinstance(rel, dict) and rel.get("path") in reg["evidence_sha256"]:
+                    ev_map[rel["path"]] = reg["evidence_sha256"][rel["path"]]
+        staged_reg["evidence_sha256"] = ev_map
         work_dir = ROOT / "work"
         work_dir.mkdir(exist_ok=True)
         with tempfile.TemporaryDirectory(dir=work_dir) as td:

@@ -57,7 +57,7 @@ class DexRegistryUserStateScan115Tests(unittest.TestCase):
         self.assertEqual(rejected, 6)
 
     def test_staged_byte_progress_load_coverage(self):
-        reg = json.loads((ROOT / "research" / "byte-windows.json").read_text(encoding="utf-8"))
+        reg = byte_progress.load_registry(ROOT)
         delta = self.mod.build_delta(self.doc)
         merged = {
             **reg,
@@ -82,7 +82,7 @@ class DexRegistryUserStateScan115Tests(unittest.TestCase):
             self.assertEqual(row["relocation_bytes"], 36)
 
     def test_registered_windows_match_records(self):
-        reg = json.loads((ROOT / "research" / "byte-windows.json").read_text(encoding="utf-8"))
+        reg = byte_progress.load_registry(ROOT)
         by_id = {w["id"]: w for w in reg["windows"]}
         for rec in self.doc["records"]:
             win = by_id[rec["id"]]

@@ -9,9 +9,12 @@ from hashlib import sha256
 import json
 from pathlib import Path
 import runpy
+import sys
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
+sys.path.insert(0, str(ROOT / "tools"))
+from byte_progress import load_registry  # noqa: E402
 PEER = HERE.parent / "RE-002-node115-sysroot-peer-relocations/rebuild.py"
 ALGORITHM = "6bd0b733e96cab7c61f00d928e45947ab4f77e208642e4620ed752bd432e291d"
 if sha256(PEER.read_bytes()).hexdigest() != ALGORITHM:
@@ -193,8 +196,8 @@ def build_delta(registered, previous, placed_sha, comparison_sha):
 
 
 def rebuild(registry_file):
-    base_raw = registry_file.read_bytes()
-    doc = json.loads(base_raw)
+    rel_reg = str(registry_file.resolve().relative_to(ROOT.resolve()))
+    doc = load_registry(ROOT, rel_reg)
     registry = {w["start"]: w for w in doc["windows"] if w["target"] == "node115"}
     node = pinned(ROOT / "artifacts/node/115/hl-node", NODE)
     secs = peer["sections"](node)

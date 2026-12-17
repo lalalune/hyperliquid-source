@@ -368,6 +368,11 @@ changes the token step to 0x10.
 - `OrderRejected(0x158)` with flag 1 must give one error item that forces
   `StaticConfig`.
 
+Update: [RE-010-node115-order-status-writers](../RE-010-node115-order-status-writers/README.md)
+extended `reply.rs` with `OrderStatus` and the `HandlerResult::Orders` arm of
+`from_result`. `MANIFEST.sha256` pins the extended file. `tests/replies.rs`
+is unchanged and still passes.
+
 ### Two JSON models against the emulated writer
 
 [`node115-replica-response-json`](../../../src/node115-replica-response-json/src/entry.rs)

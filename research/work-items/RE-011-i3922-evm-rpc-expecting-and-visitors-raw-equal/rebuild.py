@@ -44,7 +44,7 @@ ROOT = PACKET_DIR.parents[2]
 sys.path.insert(0, str(ROOT / "tools"))
 
 import capstone
-from byte_progress import compare
+from byte_progress import compare, load_registry
 from elf_index import sections
 
 TARGET_REL = "artifacts/node/115/hl-node"
@@ -98,8 +98,14 @@ def sha256_bytes(data: bytes) -> str:
     return hashlib.sha256(data).hexdigest()
 
 
-def resolve_rels(w: dict, ev_cache: dict) -> list:
-    rref = w["relocations"]
+def resolve_rels(w: dict, ev_cache: dict, prefer_unlinked: bool = False) -> list:
+    base = w
+    if prefer_unlinked:
+        while isinstance(base.get("prior_candidate"), dict):
+            base = base["prior_candidate"]
+    rref = base.get("relocations")
+    if rref is None and isinstance(base.get("prior_candidate"), dict):
+        rref = base["prior_candidate"].get("relocations")
     if rref is None:
         return []
     if isinstance(rref, list):
@@ -206,7 +212,7 @@ def find_unique_slice_table(
 def recover_json_unknown_field_witness(data: bytes, ttext: dict, w: dict, ev_cache: dict) -> int:
     check(w["component"] != "evm-rpc", f"Witness {w['id']} must not belong to evm-rpc")
     s = w["start"]
-    plt32 = [r for r in resolve_rels(w, ev_cache) if r.get("kind", r.get("type")) == 4]
+    plt32 = [r for r in resolve_rels(w, ev_cache, prefer_unlinked=True) if r.get("kind", r.get("type")) == 4]
     check(len(plt32) >= 1, f"Expected PLT32 call in witness {w['id']}")
     r = plt32[0]
     off = r["offset"]
@@ -229,7 +235,7 @@ def build_or_check(check_only: bool) -> None:
     ro_va = tro["address"]
     rel_map = parse_rela_dyn_relative(data, secs)
 
-    bw = json.loads((ROOT / "research/byte-windows.json").read_text())
+    bw = load_registry(ROOT)
     by_id = {w["id"]: w for w in bw["windows"]}
     ev_cache: dict = {}
 

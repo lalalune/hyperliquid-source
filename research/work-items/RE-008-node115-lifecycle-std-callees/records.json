@@ -1,0 +1,147 @@
+{
+ "work_item": "RE-008-node115-lifecycle-std-callees",
+ "target": "artifacts/node/115/hl-node",
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "source_sha256": "06d67ff0b71d44f8a5cd5c8fc8dc76dd7b22604756aac9cd60b7c55ac7528e32",
+ "records": [
+  {
+   "start": 72753552,
+   "end": 72753770,
+   "fde": {
+    "fde": 15543724,
+    "cie": 13266648,
+    "start": 72753552,
+    "end": 72753770,
+    "lsda": null,
+    "index": 83736,
+    "next_index_upper_bound": 72753776,
+    "section": ".text"
+   },
+   "file_offset": 72749456,
+   "source_offset": 0,
+   "symbol": "remove_row48",
+   "source_body_sha256": "329e12bcd852197b79d569b6bc5689848c6bf47b0f5962e965f748d731f91cd3",
+   "target_body_sha256": "58e5b62f06c5c13191e05f6f236a5c1dd7aea11b20b4467d4573d835bc438fb2",
+   "relocations": [
+    {
+     "offset": 169,
+     "kind": 4,
+     "width": 4,
+     "addend": -4
+    }
+   ],
+   "resolved_relocations": [
+    {
+     "offset": 169,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": ".text._ZN5alloc11collections9vec_deque21VecDeque$LT$T$C$A$GT$9wrap_copy17h520dc8642bd4b77bE",
+     "resolved_va": "0x4575f60"
+    }
+   ]
+  },
+  {
+   "start": 72753232,
+   "end": 72753540,
+   "fde": {
+    "fde": 15543672,
+    "cie": 13266648,
+    "start": 72753232,
+    "end": 72753540,
+    "lsda": null,
+    "index": 83735,
+    "next_index_upper_bound": 72753552,
+    "section": ".text"
+   },
+   "file_offset": 72749136,
+   "source_offset": 0,
+   "symbol": "remove_row112",
+   "source_body_sha256": "04e0f089702b335f7523674fa0fb13ca56549218e4e183333ff45baf5c7b8a90",
+   "target_body_sha256": "64ada9c14c937991937d7391b25b0431c68c9fc94210322a5127e0d586ba81cd",
+   "relocations": [
+    {
+     "offset": 223,
+     "kind": 4,
+     "width": 4,
+     "addend": -4
+    }
+   ],
+   "resolved_relocations": [
+    {
+     "offset": 223,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": ".text._ZN5alloc11collections9vec_deque21VecDeque$LT$T$C$A$GT$9wrap_copy17h38aa7424ad384624E",
+     "resolved_va": "0x4577ce0"
+    }
+   ]
+  },
+  {
+   "start": 64033584,
+   "end": 64033632,
+   "fde": {
+    "fde": 15039288,
+    "cie": 13266648,
+    "start": 64033584,
+    "end": 64033632,
+    "lsda": null,
+    "index": 68280,
+    "next_index_upper_bound": 64033632,
+    "section": ".text"
+   },
+   "file_offset": 64029488,
+   "source_offset": 0,
+   "symbol": "drop_in_place",
+   "source_body_sha256": "4ba3395047db4162c2ef6ee54b254f0f54c93d2cfbf97fe5ef8c6b888181cfdb",
+   "target_body_sha256": "a706abb1f48a1882f6274206ce354d9cdda4071772353227f9a4fae3000bd2dc",
+   "relocations": [
+    {
+     "offset": 20,
+     "kind": 9,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 42,
+     "kind": 9,
+     "width": 4,
+     "addend": -4
+    }
+   ],
+   "resolved_relocations": [
+    {
+     "offset": 20,
+     "kind": 9,
+     "width": 4,
+     "addend": -4,
+     "symbol": "_rjem_sdallocx",
+     "resolved_va": "0x64df4a0"
+    },
+    {
+     "offset": 42,
+     "kind": 9,
+     "width": 4,
+     "addend": -4,
+     "symbol": "_rjem_sdallocx",
+     "resolved_va": "0x64df4a0"
+    }
+   ]
+  }
+ ],
+ "compiler": "rustc 1.95.0 (59807616e 2026-04-14)\nbinary: rustc\ncommit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860\ncommit-date: 2026-04-14\nhost: x86_64-unknown-linux-gnu\nrelease: 1.95.0\nLLVM version: 22.1.2\n",
+ "build": [
+  "rustc",
+  "+1.95.0",
+  "--edition=2021",
+  "--crate-type=rlib",
+  "--crate-name=re008_lifecycle_std_callees",
+  "-C",
+  "opt-level=3",
+  "-C",
+  "overflow-checks=yes",
+  "--emit=obj",
+  "research/work-items/RE-008-node115-lifecycle-std-callees/candidate.rs"
+ ]
+}
