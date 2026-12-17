@@ -1,0 +1,131 @@
+{
+  "commit": "9b4fe1f2fb0ecf7e9503fef1030f5caa2cb77525",
+  "helper": {
+    "start": "0x5bc0aa0",
+    "end": "0x5bc0b3f",
+    "body_sha256": "cc0da0d0bf2bc501d1c2e724a7ce12f9f3a2b5c42d438a8f2381712a2f80274d",
+    "fde_va": "0x13c6bac",
+    "instructions": 47,
+    "branches": [
+      [
+        "0x5bc0ab3",
+        "0x5bc0ac1"
+      ],
+      [
+        "0x5bc0acb",
+        "0x5bc0ab5"
+      ],
+      [
+        "0x5bc0ad6",
+        "0x5bc0add"
+      ],
+      [
+        "0x5bc0ae4",
+        "0x5bc0b07"
+      ],
+      [
+        "0x5bc0b16",
+        "0x5bc0b39"
+      ]
+    ],
+    "lsda_va": "0x3fbbe8",
+    "lsda_hex": "ff9b15011000210000210a2d0038056f013d6200007f000000",
+    "actions_offset": 21,
+    "rows": [
+      [
+        "0x5bc0aa0",
+        "0x5bc0ac1",
+        "0x0",
+        0
+      ],
+      [
+        "0x5bc0ac1",
+        "0x5bc0acb",
+        "0x5bc0acd",
+        0
+      ],
+      [
+        "0x5bc0ad8",
+        "0x5bc0add",
+        "0x5bc0b0f",
+        1
+      ],
+      [
+        "0x5bc0add",
+        "0x5bc0b3f",
+        "0x0",
+        0
+      ]
+    ],
+    "calls": [
+      {
+        "va": "0x5bc0abb",
+        "operand": "qword ptr [rip + 0x9261df]",
+        "landing": "0x0",
+        "action": 0
+      },
+      {
+        "va": "0x5bc0ac5",
+        "operand": "qword ptr [rip + 0x9261e5]",
+        "landing": "0x5bc0acd",
+        "action": 0
+      },
+      {
+        "va": "0x5bc0adb",
+        "operand": "rax",
+        "landing": "0x5bc0b0f",
+        "action": 1
+      },
+      {
+        "va": "0x5bc0b01",
+        "operand": "qword ptr [rip + 0x91e999]",
+        "landing": "0x0",
+        "action": 0
+      },
+      {
+        "va": "0x5bc0b0a",
+        "operand": "0x63f0a50",
+        "landing": "0x0",
+        "action": 0
+      },
+      {
+        "va": "0x5bc0b33",
+        "operand": "qword ptr [rip + 0x91e967]",
+        "landing": "0x0",
+        "action": 0
+      },
+      {
+        "va": "0x5bc0b39",
+        "operand": "qword ptr [rip + 0x91e981]",
+        "landing": "0x0",
+        "action": 0
+      }
+    ]
+  },
+  "references": {
+    "0x295218d": [
+      "0x64e6cb8",
+      "0x5bc0aa0"
+    ],
+    "0x5bc0abb": [
+      "0x64e6ca0",
+      "0x5bbebc0"
+    ],
+    "0x5bc0ac5": [
+      "0x64e6cb0",
+      "0x5bbbb60"
+    ],
+    "0x5bc0b01": [
+      "0x64df4a0",
+      "0x635de30"
+    ],
+    "0x5bc0b33": [
+      "0x64df4a0",
+      "0x635de30"
+    ],
+    "0x5bc0b39": [
+      "0x64df4c0",
+      "0x1680cab"
+    ]
+  }
+}
