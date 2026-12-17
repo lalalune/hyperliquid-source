@@ -122,6 +122,33 @@ reference offsets, method size and distances from the constant remain checked.
 No corruption control was removed; two controls specifically test this metadata
 normalization. These rules do not establish absolute linked-layout identity.
 
+## Replay correction for Rust archive member IDs
+
+The original `measurements.json` and the two original isolated-build records
+are unchanged. `failed-member.json` retains the separate #115 raw replay that
+was rejected because its exchange member was
+`exchange-22d222080f7a0bd2.exchange.242211c032fb442-cgu.01.rcgu.o`.
+The previous comparator recognized only 16-digit IDs. The second ID in this
+member has 15 hexadecimal digits. After the existing origin, owner and section
+handling, this ID was the sole remaining difference.
+
+The default replay pins both raw measurement files by SHA-256. Member parsing
+now matches the full exchange filename, including its 16-digit Cargo ID,
+15- or 16-digit Rust ID and two-digit codegen unit. Only the two IDs vary.
+Codegen unit 01 and anonymous-section ordinal 91 remain required. Each fresh
+archive must contain exactly one unit each from 00 to 15 under one prefix.
+The selected object's full `disable_dex` section name must match the linked
+function symbol including its Rust disambiguator. The linked reference must
+also occur at the same method offset (+0x278) and resolve to the same payload
+offset (0) as the archive relocation.
+
+The existing 61 byte/destination and two metadata controls remain in place.
+Eight additional record controls reject a different unit, crate, malformed
+Cargo ID, malformed Rust ID, trailing text, changed section ordinal, changed
+payload and changed addend. Two live archive controls reject a duplicate
+unit and a mismatched prefix. These checks apply to the static linked
+comparison and do not establish pool layout or function identity.
+
 ## Validation and limits
 
 `checks.log` records exact commands and results. `make doctor verify` and
