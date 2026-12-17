@@ -212,3 +212,84 @@ fn reader_position(consumed: &[u8]) -> (usize, usize) {
     }
     (line, consumed.len() - start)
 }
+
+/// Outcome of reading a chain key, including the next unread byte on failure.
+#[derive(Debug, Eq, PartialEq)]
+pub struct JsonChainKey {
+    pub cursor: usize,
+    pub result: Result<ChainName, JsonKeyError>,
+}
+
+#[derive(Debug, Eq, PartialEq)]
+pub enum JsonKeyError {
+    Unknown(alloc::boxed::Box<JsonChainError>),
+    Syntax {
+        code: usize,
+        line: usize,
+        column: usize,
+    },
+}
+
+/// Read an unescaped UTF-8 key at a byte offset, including its colon.
+/// Returns None outside the model (invalid offset, escape or non-UTF-8 name).
+/// A syntax error can point one byte beyond the last consumed byte.
+pub fn read_plain_chain_key(input: &[u8], offset: usize) -> Option<JsonChainKey> {
+    fn skip(input: &[u8], mut at: usize) -> usize {
+        while matches!(input.get(at), Some(b' ' | b'\t' | b'\r' | b'\n')) {
+            at += 1;
+        }
+        at
+    }
+    let syntax = |cursor: usize, code, peek| {
+        let end = if peek && cursor < input.len() {
+            cursor + 1
+        } else {
+            cursor
+        };
+        let (line, column) = reader_position(&input[..end]);
+        Some(JsonChainKey {
+            cursor,
+            result: Err(JsonKeyError::Syntax { code, line, column }),
+        })
+    };
+    if offset > input.len() {
+        return None;
+    }
+    let mut cursor = skip(input, offset);
+    match input.get(cursor) {
+        None => return syntax(cursor, 3, true),
+        Some(b'}') => return syntax(cursor, 10, true),
+        Some(b'"') => cursor += 1,
+        _ => return syntax(cursor, 17, true),
+    }
+    let start = cursor;
+    loop {
+        match input.get(cursor) {
+            None => return syntax(cursor, 4, false),
+            Some(b'\\') => return None,
+            Some(b'"') => break,
+            Some(0..=31) => return syntax(cursor + 1, 16, false),
+            _ => cursor += 1,
+        }
+    }
+    let spelling = core::str::from_utf8(&input[start..cursor]).ok()?;
+    cursor += 1;
+    let name = match JsonChain::from(spelling).with_reader_position(&input[..cursor]) {
+        JsonChain::Name(name) => name,
+        JsonChain::Error(error) => {
+            return Some(JsonChainKey {
+                cursor,
+                result: Err(JsonKeyError::Unknown(error)),
+            })
+        }
+    };
+    cursor = skip(input, cursor);
+    match input.get(cursor) {
+        Some(b':') => Some(JsonChainKey {
+            cursor: cursor + 1,
+            result: Ok(name),
+        }),
+        None => syntax(cursor, 3, true),
+        _ => syntax(cursor, 6, true),
+    }
+}
