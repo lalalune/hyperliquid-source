@@ -120,7 +120,10 @@ pub struct Hip3Schema {
     pub deployer: Address,
     pub oracle_updater: Option<Address>,
     pub fee_recipient: Option<Address>,
-    pub asset_to_oi_cap: BTreeMap<u32, u64>,
+    /// Asset key to open-interest cap. #115 holds both as qwords: 16-byte
+    /// ring slots read at +0 and +8, B-tree keys at stride 8 (see
+    /// `research/work-items/RE-007-node115-oi-state-emulation`).
+    pub asset_to_oi_cap: BTreeMap<u64, u64>,
     pub sub_deployers: SubDeployers,
 }
 
@@ -172,12 +175,11 @@ impl Hip3Schema {
 /// `0x22877f0` emits `0x92` followed by the key and the value, each an unsigned
 /// integer read as a full qword. Entries are written in ascending key order here;
 /// the native ring-buffer form keeps its own order. See
-/// `research/work-items/RE-007-node115-hip3-oi-cap-pairs`.
-fn encode_oi_cap_pairs(caps: &BTreeMap<u32, u64>, out: &mut Vec<u8>) {
-    encode_uint_pairs(
-        caps.iter().map(|(&asset, &cap)| (u64::from(asset), cap)),
-        out,
-    );
+/// `research/work-items/RE-007-node115-hip3-oi-cap-pairs` and, for the emulated
+/// bytes of `0x2ce96a0` with keys up to 2^64 - 1,
+/// `research/work-items/RE-007-node115-oi-state-emulation`.
+fn encode_oi_cap_pairs(caps: &BTreeMap<u64, u64>, out: &mut Vec<u8>) {
+    encode_uint_pairs(caps.iter().map(|(&asset, &cap)| (asset, cap)), out);
 }
 
 /// The pair loop `0x2202220` with entry writer `0x22877f0`: an array header,
