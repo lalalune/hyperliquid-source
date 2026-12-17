@@ -22,3 +22,8 @@
 Only static target analysis and execution of reconstructed offline tests occurred.
 No full-scope progress gates changed. Python 3.12.3, GNU objdump 2.42;
 Capstone version is recorded in offline.log. Native target was not executed.
+- Post-regeneration `make catalogue-check`: FAIL, reporting stale
+  docs/assets/research-progress.svg even after make catalogue. This is retained
+  as an unresolved repository check; generated files were not hand-edited.
+- `/workspace/bin/swarm_push.sh`: rejected the same pre-existing packet digest
+  mismatch. Used the explicitly requested PR fallback; no check bypass flag.
