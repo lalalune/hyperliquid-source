@@ -6,6 +6,7 @@
 
 mod block_id;
 pub mod block_read;
+pub mod block_query;
 pub mod fee_history;
 pub mod fee_history_block;
 mod fee_history_result;
@@ -14,7 +15,15 @@ pub mod gas_price;
 pub mod handlers;
 pub mod limiter;
 pub mod method_router;
+/// Positional JSON-RPC parameters as read by node #115.
+/// The text keeps its opening bracket. Each read consumes one separator, one
+/// JSON value and the following whitespace. The shape is that of the public
+/// jsonrpsee parameter sequence.
+pub mod param_sequence;
 pub mod permit_pools;
+pub mod registration;
+pub mod request_future;
+pub mod request_poll;
 pub mod store;
 pub mod transaction;
 

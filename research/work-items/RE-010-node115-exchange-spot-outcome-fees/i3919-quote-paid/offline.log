@@ -1,0 +1,134 @@
+RE-010 #3919 Linux x86-64 #115
+6d960a5c7bc348aabd01a7a7d7ddd5826cf268c9
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+8587640e60c23a7eb20fcac911d8b1321144ede825f4ff5d961d7f758194b402  src/exchange/Cargo.lock
+0c5a7bea7e3792744005472b2af0d73ed8aae7e3f9dddee309c16ddd91ef31c0  src/exchange/src/spot_outcome_fees.rs
+eba6fdb928c418ad4aa9e06f2f1a3e9c39e871c385b3b028c346e8b3634f6a6a  src/exchange/tests/spot_orders.rs
+rustc 1.97.1 (8bab26f4f 2026-07-14)
+cargo 1.97.1 (c980f4866 2026-06-30)
+GNU objdump (GNU Binutils for Ubuntu) 2.42
+0x3c0e500	0x3c0f56d	4205	.text	0x12431b0	0x103d604	0x2f7964	66614
+00000000064e5b58  0000000000000008 R_X86_64_RELATIVE                         3c0e500
+ 241a9c0:	ff 15 92 b1 0c 04    	call   QWORD PTR [rip+0x40cb192]        # 64e5b58 <__register_atfork@plt+0xf3fc8>
+ 3c0e517:	85 d2                	test   edx,edx
+ 3c0e51e:	0f 84 4a 01 00 00    	je     3c0e66e <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x2139dc2>
+ 3c0e524:	4d 8b be 58 02 00 00 	mov    r15,QWORD PTR [r14+0x258]
+ 3c0e52b:	4d 85 ff             	test   r15,r15
+ 3c0e52e:	0f 84 e7 06 00 00    	je     3c0ec1b <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x2139815>
+ 3c0e731:	48 f7 d8             	neg    rax
+ 3c0e734:	0f 80 e1 04 00 00    	jo     3c0ec1b <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x2139815>
+ 3c0ea22:	eb 0a                	jmp    3c0ea2e <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x2139a02>
+ 3c0ea24:	49 29 c4             	sub    r12,rax
+ 3c0ea27:	49 39 dc             	cmp    r12,rbx
+ 3c0ea2a:	4c 0f 43 e3          	cmovae r12,rbx
+ 3c0ea2e:	48 8d b4 24 40 01 00 	lea    rsi,[rsp+0x140]
+ 3c0eb61:	4c 29 e0             	sub    rax,r12
+ 3c0eb64:	0f 82 51 09 00 00    	jb     3c0f4bb <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x2138f75>
+ 3c0eb6a:	48 89 03             	mov    QWORD PTR [rbx],rax
+ 3c0eb6d:	4c 8b 7b 08          	mov    r15,QWORD PTR [rbx+0x8]
+ 3c0eb71:	4d 29 e7             	sub    r15,r12
+ 3c0ebde:	4d 89 66 78          	mov    QWORD PTR [r14+0x78],r12
+ 3c0ec01:	4d 89 a6 98 00 00 00 	mov    QWORD PTR [r14+0x98],r12
+ 3c0ed37:	48 8b ac 24 68 01 00 	mov    rbp,QWORD PTR [rsp+0x168]
+ 3c0ee60:	4c 8b 28             	mov    r13,QWORD PTR [rax]
+ 3c0ee63:	4c 8b 60 08          	mov    r12,QWORD PTR [rax+0x8]
+ 3c0ee67:	49 8d 0c 2c          	lea    rcx,[r12+rbp*1]
+ 3c0ee6b:	4c 39 e9             	cmp    rcx,r13
+ 3c0ee6e:	0f 96 c0             	setbe  al
+ 3c0ee71:	4c 39 e1             	cmp    rcx,r12
+ 3c0ee74:	72 3c                	jb     3c0eeb2 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x213957e>
+ 3c0ee76:	84 c0                	test   al,al
+ 3c0ee78:	74 3e                	je     3c0eeb8 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x2139578>
+ 3c0ee7a:	49 89 ed             	mov    r13,rbp
+ 3c0ee7d:	eb 54                	jmp    3c0eed3 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x213955d>
+ 3c0ee7f:	0f b6 48 79          	movzx  ecx,BYTE PTR [rax+0x79]
+ 3c0eeb2:	31 c0                	xor    eax,eax
+ 3c0eeb8:	4d 29 e5             	sub    r13,r12
+ 3c0eebb:	73 16                	jae    3c0eed3 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x213955d>
+ 3c0eed0:	45 31 ed             	xor    r13d,r13d
+ 3c0eed3:	4c 89 e5             	mov    rbp,r12
+ 3c0eed6:	4c 01 ed             	add    rbp,r13
+ 3c0eedf:	49 89 6f 08          	mov    QWORD PTR [r15+0x8],rbp
+ 3c0eee3:	49 8b 07             	mov    rax,QWORD PTR [r15]
+ 3c0eee6:	4c 29 e8             	sub    rax,r13
+ 3c0eeef:	49 89 07             	mov    QWORD PTR [r15],rax
+ 3c0eef2:	4c 29 ed             	sub    rbp,r13
+ 3c0ef08:	49 89 6f 08          	mov    QWORD PTR [r15+0x8],rbp
+ 3c0ef8c:	ff 15 76 05 8d 02    	call   QWORD PTR [rip+0x28d0576]        # 64df508 <__register_atfork@plt+0xed978>
+ 3c0efd5:	45 31 ff             	xor    r15d,r15d
+ 3c0efd8:	48 85 ed             	test   rbp,rbp
+ 3c0efdb:	4c 0f 4f fd          	cmovg  r15,rbp
+ 3c0efdf:	4d 39 fd             	cmp    r13,r15
+ 3c0efe2:	4d 0f 42 fd          	cmovb  r15,r13
+cargo +stable test --locked --offline --manifest-path src/exchange/Cargo.toml --target-dir work/3919-target --test spot_orders spot_outcome --quiet
+before
+error[E0609]: no field `quote_paid` on type `SpotOutcomeFee`
+    --> tests/spot_orders.rs:3165:24
+     |
+3165 |         assert_eq!(row.quote_paid, Some(expected));
+     |                        ^^^^^^^^^^ unknown field
+     |
+     = note: available fields are: `charge`, `fee_deficits`
+
+error[E0609]: no field `quote_paid` on type `SpotOutcomeFee`
+    --> tests/spot_orders.rs:3184:24
+     |
+3184 |         assert_eq!(row.quote_paid, expected);
+     |                        ^^^^^^^^^^ unknown field
+     |
+     = note: available fields are: `charge`, `fee_deficits`
+
+error[E0609]: no field `quote_paid` on type `SpotOutcomeFee`
+    --> tests/spot_orders.rs:3200:20
+     |
+3200 |     assert_eq!(row.quote_paid, Some(1));
+     |                    ^^^^^^^^^^ unknown field
+     |
+     = note: available fields are: `charge`, `fee_deficits`
+
+For more information about this error, try `rustc --explain E0609`.
+error: could not compile `exchange` (test "spot_orders") due to 3 previous errors
+exit=101
+corrupt
+running 3 tests
+spot_outcome_payment_distinguishes_skipped_capped_and_full_debits --- FAILED
+spot_outcome_payment_precedes_credit_to_the_same_owner --- FAILED
+.
+failures:
+
+---- spot_outcome_payment_distinguishes_skipped_capped_and_full_debits stdout ----
+
+thread 'spot_outcome_payment_distinguishes_skipped_capped_and_full_debits' (153588) panicked at tests/spot_orders.rs:3165:9:
+assertion `left == right` failed
+  left: Some(8500)
+ right: Some(0)
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- spot_outcome_payment_precedes_credit_to_the_same_owner stdout ----
+
+thread 'spot_outcome_payment_precedes_credit_to_the_same_owner' (153589) panicked at tests/spot_orders.rs:3200:5:
+assertion `left == right` failed
+  left: Some(8500)
+ right: Some(1)
+
+
+failures:
+    spot_outcome_payment_distinguishes_skipped_capped_and_full_debits
+    spot_outcome_payment_precedes_credit_to_the_same_owner
+
+test result: FAILED. 1 passed; 2 failed; 0 ignored; 0 measured; 35 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `--test spot_orders`
+exit=101
+after
+running 3 tests
+...
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 35 filtered out; finished in 0.00s
+
+exit=0
+suite
+running 38 tests
+......................................
+test result: ok. 38 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+exit=0

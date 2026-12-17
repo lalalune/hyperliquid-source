@@ -64,5 +64,5 @@ cargo +1.95.0 test --offline --locked --manifest-path src/hl-node/Cargo.toml
 
 ## Next
 
-`withdraw3` runs in blocks too, see [its packet](../RE-011-node115-withdraw3/README.md). The votes and signatures of
-validators on a withdrawal are next.
+`withdraw3` runs in blocks too, see [its packet](../RE-011-node115-withdraw3/README.md). So do the votes and
+signatures of validators on a withdrawal, see [theirs](../RE-011-node115-bridge-withdrawal-votes/README.md).

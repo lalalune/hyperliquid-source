@@ -220,3 +220,11 @@ $ python3 research/work-items/RE-005-node115-reuse-callee-audit/audit.py --censu
 1  140  fp-risk.json  RE-007-i3916-risk-serialize-relocations  first-party clean-room rebuild
 1  573  fp-staking.json  RE-008-alt-serializer-abi  first-party clean-room rebuild
 1  284  fp-staking.json  RE-008-alt-serializer-reserve  first-party clean-room rebuild
+
+$ python3 research/work-items/RE-005-node115-reuse-callee-audit/audit.py   (2026-12-17, check mode, first-decoder-record.json)
+code-differs: 48 copies, 25981 B
+displacement-only: 1126 copies, 575570 B
+fde-size-differs: 419 copies, 404345 B
+no-calls: 269 copies, 10046 B
+same-address: 244 copies, 44606 B
+sites: {'same-address': 6133, 'fde-size-differs': 2530, 'code-differs': 119, 'displacement-only': 7658, 'identical-body': 85}

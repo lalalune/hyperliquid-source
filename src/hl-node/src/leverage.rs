@@ -16,6 +16,7 @@ use clearinghouse::margin_user_state::{
 use dex_registry::registry::Pdi;
 use exchange::action_dispatch::accounts::AccountState;
 use exchange::action_dispatch::selection::{ActionView, DispatchError, HandlerArgs, SelectorState};
+use exchange::funding_settlement::FundingAccount;
 use exchange::funding_settlement_user::Position;
 use exchange::margin_acceptance::PositionTerms;
 use exchange::orchestrator::{Exchange, PerpDexClearinghouse};
@@ -28,14 +29,14 @@ use crate::usd;
 const UPDATE_LEVERAGE: u64 = 0x86 + 39;
 
 const TAG_INVALID_LEVERAGE: u16 = 0x46;
-const TAG_NO_MARKET: u16 = 0x64;
+pub(crate) const TAG_NO_MARKET: u16 = 0x64;
 const TAG_OTHER_MODE: u16 = 0x48;
 const TAG_CROSS_MARGIN: u16 = 0x49;
 const TAG_ISOLATED_MARGIN: u16 = 0x4a;
 const TAG_TABLE_MARGIN: u16 = 0x52;
 const TAG_POSITION_TOO_LARGE: u16 = 0x53;
 /// The largest leverage of a margin table without tiers.
-const MAX_WITHOUT_TIERS: u8 = 3;
+pub(crate) const MAX_WITHOUT_TIERS: u8 = 3;
 
 /// The fields of an `updateLeverage`.
 #[derive(Clone, Copy, Debug)]
@@ -154,7 +155,8 @@ fn check_open(
         return Ok(Err(TAG_POSITION_TOO_LARGE));
     }
     let new = PositionTerms { leverage: choice.leverage, table_id: choice.margin_table };
-    let lacks = |requirement| available(house, user, asset, new, requirement).map(|left| left < 0);
+    let account = house.funding.accounts.get(&user).ok_or("a position without an account")?;
+    let lacks = |requirement| available(house, account, user, asset, new, requirement).map(|left| left < 0);
     if new.table_id != old.table_id && lacks(MarginRequirement::Maintenance)? {
         return Ok(Err(TAG_TABLE_MARGIN));
     }
@@ -164,16 +166,17 @@ fn check_open(
     Ok(Ok(()))
 }
 
-/// What is left above the margin with `new` as the terms of `asset`
-/// (`0x3beb700`): of all cross positions, or of an isolated one alone.
-fn available(
+/// What `account` of `user` has left above the margin with `new` as the terms
+/// of `asset` (`0x3beb700`): of all cross positions, or of an isolated one
+/// alone.
+pub(crate) fn available(
     house: &PerpDexClearinghouse,
+    account: &FundingAccount,
     user: Address,
     asset: PerpAsset,
     new: PositionTerms,
     requirement: MarginRequirement,
 ) -> Result<i64, String> {
-    let account = house.funding.accounts.get(&user).ok_or("a position without an account")?;
     let isolated = account.positions.get(&asset.0).is_some_and(|position| position.margin_mode != 0);
     let (mut value, mut required) = (if isolated { 0 } else { account.cross_balance }, 0u64);
     for (&key, position) in &account.positions {
@@ -196,8 +199,9 @@ fn available(
             margin_table_id: terms.table_id,
         };
         let mark = *house.oracle_prices.get(key as usize).ok_or("a market without a price")?;
-        // The last limit belongs to another requirement.
-        let summary = position_margin_summary(&input, mark, requirement, u8::MAX, &tables);
+        // Only `InitialCapped` uses the cap, the byte at +0x509.
+        let cap = house.margin.max_cross_leverage;
+        let summary = position_margin_summary(&input, mark, requirement, cap, &tables);
         let (worth, margin) = match summary.map_err(|e| format!("{e:?}"))? {
             PositionMarginSummary::Cross { ntli, margin_required, .. } => (ntli, margin_required),
             PositionMarginSummary::Isolated { account_value, margin_required, .. } => (account_value, margin_required),
