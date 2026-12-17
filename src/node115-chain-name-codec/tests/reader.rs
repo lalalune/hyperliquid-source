@@ -241,7 +241,6 @@ fn integer_unit_boundaries() {
             format!("invalid type: integer `{token}`, expected unit")
         );
     }
-    assert!(read(br#"{"Mainnet":18446744073709551616"#, 0, None).is_none());
 }
 
 #[test]
@@ -249,6 +248,10 @@ fn fraction_peeks_exponent_consumes_and_overflow_stops() {
     use node115_chain_name_codec::{read_chain_value, JsonKeyError};
     let head = "{\"Local\":\n";
     for (token, used, code, column) in [
+        ("18446744073709551616.", 21, 5, 21),
+        ("18446744073709551616.!", 21, 13, 22),
+        ("18446744073709551616.2e-", 24, 5, 24),
+        ("18446744073709551616E290", 24, 14, 24),
         ("1.", 2, 5, 2),
         ("1.!", 2, 13, 3),
         ("1.0E-!", 6, 13, 6),
@@ -275,6 +278,10 @@ fn fraction_peeks_exponent_consumes_and_overflow_stops() {
 fn finite_unit_diagnostics() {
     use node115_chain_name_codec::{read_chain_value_detailed, JsonValueRead};
     for (token, text) in [
+        ("18446744073709551616", "1.8446744073709552e+19"),
+        ("18446744073709553669", "1.8446744073709552e+19"),
+        ("18446744073709553669.95E-1", "1.8446744073709553e+18"),
+        ("-18446744073709551615.0e-9999", "-0.0"),
         ("-0", "-0.0"),
         ("-9223372036854775809", "-9.223372036854776e+18"),
         ("1.2", "1.2"),

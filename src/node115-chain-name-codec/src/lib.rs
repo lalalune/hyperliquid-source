@@ -282,7 +282,7 @@ impl JsonValueRead {
 }
 
 /// Includes diagnostics for numeric, boolean, string, sequence and map payloads.
-/// Long significands exceeding u64, invalid UTF-8, invalid offsets and depth traps return None.
+/// Invalid UTF-8, invalid offsets, digit counter overflow and depth traps return None.
 pub fn read_chain_value_detailed(
     input: &[u8],
     offset: usize,
@@ -383,27 +383,45 @@ fn scaled(at: usize, magnitude: u64, mut scale: i32) -> Numeric {
     }
 }
 
+fn extend_significand(magnitude: u64, digit: u8) -> Option<u64> {
+    magnitude
+        .checked_mul(10)?
+        .checked_add(u64::from(digit - b'0'))
+}
+
 fn number_suffix(input: &[u8], mut at: usize, mut magnitude: u64) -> Option<Numeric> {
+    // A digit at entry is the first one that did not fit. The long
+    // integer path counts discarded places without rounding the prefix.
     let mut scale = 0i32;
-    if input[at] == b'.' {
+    while input.get(at).is_some_and(u8::is_ascii_digit) {
+        scale = scale.checked_add(1)?;
         at += 1;
+    }
+    if input.get(at) == Some(&b'.') {
+        at += 1;
+        let start = at;
         while let Some(&digit @ b'0'..=b'9') = input.get(at) {
-            magnitude = magnitude
-                .checked_mul(10)?
-                .checked_add(u64::from(digit - b'0'))?;
+            let Some(next) = extend_significand(magnitude, digit) else {
+                // Discarded fractional digits advance only the cursor.
+                while input.get(at).is_some_and(u8::is_ascii_digit) {
+                    at += 1;
+                }
+                break;
+            };
+            magnitude = next;
             scale = scale.checked_sub(1)?;
             at += 1;
         }
-        if scale == 0 {
+        if at == start {
             return Some(Numeric::Syntax(
                 at,
                 if at == input.len() { 5 } else { 13 },
                 true,
             ));
         }
-        if !matches!(input.get(at), Some(b'e' | b'E')) {
-            return Some(scaled(at, magnitude, scale));
-        }
+    }
+    if !matches!(input.get(at), Some(b'e' | b'E')) {
+        return Some(scaled(at, magnitude, scale));
     }
     at += 1;
     let decreasing = input.get(at) == Some(&b'-');
@@ -509,12 +527,13 @@ fn read_name(input: &[u8], offset: usize, context: NameContext) -> Option<JsonVa
                     if first == b'0' {
                         return syntax(cursor, 13, true);
                     }
-                    magnitude = magnitude
-                        .checked_mul(10)?
-                        .checked_add(u64::from(digit - b'0'))?;
+                    let Some(next) = extend_significand(magnitude, digit) else {
+                        break;
+                    };
+                    magnitude = next;
                     cursor += 1;
                 }
-                if matches!(input.get(cursor), Some(b'.' | b'e' | b'E')) {
+                if matches!(input.get(cursor), Some(b'0'..=b'9' | b'.' | b'e' | b'E')) {
                     return match number_suffix(input, cursor, magnitude)? {
                         Numeric::Syntax(at, code, peek) => syntax(at, code, peek),
                         Numeric::Float(at, x) => invalid(
