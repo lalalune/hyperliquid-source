@@ -73,6 +73,7 @@ Both complete source and target extents are authenticated. These candidates have
 | node115: rayon join_context closure of the per-asset mark collection: runs the left half through helper 0x29f9d30, then the right half inline or via the stolen job (extent mismatch: built size differs from 1618 B) (0x2951bf0) | risk | 1,618 | 1,218 | Unmatched; no aligned-byte comparison |
 | node115: rayon StackJob execute (SpinLatch, cross-registry path) that runs join closure 0x2951bf0 of the per-asset mark collection (extent mismatch: built size differs from 554 B) (0x2a15d80) | risk | 554 | 543 | Unmatched; no aligned-byte comparison |
 | node115: rayon StackJob execute (LockLatch, cold path from a non-worker thread) that runs join closure 0x2951bf0 of the per-asset mark collection (extent mismatch: built size differs from 432 B) (0x2a17750) | risk | 432 | 690 | Unmatched; no aligned-byte comparison |
+| node115: UserState cross-margin account fold: walk positions, skip isolated unless all, saturating sums of per-position figures (extent mismatch: built size differs from 994 B) (0x3beb980) | risk | 994 | 1,479 | Unmatched; no aligned-byte comparison |
 
 ## Full target coverage
 

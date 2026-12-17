@@ -38,8 +38,11 @@ impl Oracle {
     }
 }
 
+#[repr(C)]
 pub struct UserState {
     pub positions: L1Map<u64, Position>,
+    pub other: [u64; 5],
+    pub balance: i64,
 }
 
 pub struct Cross {
@@ -49,13 +52,75 @@ pub struct Cross {
     pub other: i64,
 }
 
+pub enum L1Iter<'a, K, V> {
+    Large(std::collections::btree_map::Iter<'a, K, V>),
+    Small(std::collections::vec_deque::Iter<'a, (K, V)>),
+}
+impl<'a, K, V> Iterator for L1Iter<'a, K, V> {
+    type Item = (&'a K, &'a V);
+    #[inline]
+    fn next(&mut self) -> Option<Self::Item> {
+        match self {
+            Self::Large(it) => it.next(),
+            Self::Small(it) => it.next().map(|(k, v)| (k, v)),
+        }
+    }
+}
+impl<K, V> L1Map<K, V> {
+    #[inline]
+    pub fn iter(&self) -> L1Iter<'_, K, V> {
+        match self {
+            Self::Small(d) => L1Iter::Small(d.iter()),
+            Self::Large(m) => L1Iter::Large(m.iter()),
+        }
+    }
+}
+
+#[inline]
+fn add_i(a: i64, b: i64) -> i64 {
+    let (r, overflow) = a.overflowing_add(b);
+    if overflow {
+        report_saturation(0);
+        a.saturating_add(b)
+    } else {
+        r
+    }
+}
+
+#[inline]
+fn add_u(a: u64, b: u64) -> u64 {
+    let (r, overflow) = a.overflowing_add(b);
+    if overflow {
+        report_saturation(0);
+        a.saturating_add(b)
+    } else {
+        r
+    }
+}
+
+/// Clean-room model of node 115 0x3beb980 (994 B), called through the GOT by
+/// 0x3beb700. Seeds account value and the fourth word from the balance at +0x48,
+/// walks the positions (the btree arm calls Iter::next 0x37c5ba0 in the target),
+/// skips non-cross positions unless all, and sums the per-position figures
+/// with saturating, reported adds.
 #[inline(never)]
-/// Stand-in for the cross-margin account fold at 0x3beb980 (994 B, not compared).
-/// Only its signature matters here: the caller passes the same seven arguments
-/// and reads the first two of four returned words.
-pub fn cross_summary(s: &UserState, filter: bool, req: MarginRequirement, cap: NonZeroU8, o: &Oracle, st: &Store) -> Cross {
-    std::hint::black_box((s, filter, req as u8, cap, o, st));
-    Cross { account_value: std::hint::black_box(0), margin_used: 0, ntl: 0, other: 0 }
+pub fn cross_summary(s: &UserState, all: bool, req: MarginRequirement, cap: NonZeroU8, o: &Oracle, st: &Store) -> Cross {
+    let mut c = Cross { account_value: s.balance, margin_used: 0, ntl: 0, other: s.balance };
+    for (asset, pos) in s.positions.iter() {
+        if !all && pos.mode != 0 {
+            continue;
+        }
+        let pos = *pos;
+        let (iso, f) = match summary(&pos, o.px(*asset), req, cap, st) {
+            Summary::Isolated(d, f) => (d.balance, f),
+            Summary::Cross(f) => (0, f),
+        };
+        c.account_value = add_i(c.account_value, f.0);
+        c.margin_used = add_u(c.margin_used, f.1);
+        c.ntl = add_u(c.ntl, f.2);
+        c.other = add_i(c.other, iso);
+    }
+    c
 }
 
 impl UserState {
@@ -93,7 +158,6 @@ impl UserState {
     }
 }
 
-
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -118,15 +182,15 @@ mod tests {
 
     #[test]
     fn missing_position_is_zero() {
-        let s = UserState { positions: L1Map::Small(VecDeque::new()) };
+        let s = UserState { positions: L1Map::Small(VecDeque::new()), other: [0; 5], balance: 0 };
         assert_eq!(s.available_margin(Some(1), MarginRequirement::Initial, cap(), &oracle(), &store()), 0);
     }
 
     #[test]
     fn isolated_value_minus_requirement_in_both_layouts() {
         let o = oracle();
-        let small = UserState { positions: L1Map::Small(VecDeque::from([(10_001, pos(1, 100, 8))])) };
-        let large = UserState { positions: L1Map::Large(BTreeMap::from([(10_001, pos(1, 100, 8))])) };
+        let small = UserState { positions: L1Map::Small(VecDeque::from([(10_001, pos(1, 100, 8))])), other: [0; 5], balance: 0 };
+        let large = UserState { positions: L1Map::Large(BTreeMap::from([(10_001, pos(1, 100, 8))])), other: [0; 5], balance: 0 };
         for s in [small, large] {
             // px = rows[10_001 % 10_000] = 20, notional 160, value 260, initial 160 / 4 = 40.
             assert_eq!(s.available_margin(Some(10_001), MarginRequirement::Initial, cap(), &o, &store()), 220);
@@ -136,13 +200,36 @@ mod tests {
     #[test]
     #[should_panic(expected = "unreachable")]
     fn cross_position_in_isolated_query_panics() {
-        let s = UserState { positions: L1Map::Small(VecDeque::from([(0, pos(0, 1, 1))])) };
+        let s = UserState { positions: L1Map::Small(VecDeque::from([(0, pos(0, 1, 1))])), other: [0; 5], balance: 0 };
         s.available_margin(Some(0), MarginRequirement::Zero, cap(), &oracle(), &store());
     }
 
     #[test]
     fn cross_query_uses_fold() {
-        let s = UserState { positions: L1Map::Small(VecDeque::new()) };
+        let s = UserState { positions: L1Map::Small(VecDeque::new()), other: [0; 5], balance: 0 };
         assert_eq!(s.available_margin(None, MarginRequirement::Zero, cap(), &oracle(), &store()), 0);
+    }
+
+    fn cross(s: &UserState, all: bool) -> [u64; 4] {
+        let c = cross_summary(s, all, MarginRequirement::Initial, cap(), &oracle(), &store());
+        [c.account_value as u64, c.margin_used, c.ntl, c.other as u64]
+    }
+
+    #[test]
+    fn fold_seeds_from_balance() {
+        let s = UserState { positions: L1Map::Small(VecDeque::new()), other: [0; 5], balance: 7 };
+        assert_eq!(cross(&s, false), [7, 0, 0, 7]);
+    }
+
+    #[test]
+    fn fold_skips_isolated_unless_all_and_layouts_agree() {
+        let base = [(0, pos(0, 0, 8)), (1, pos(0, 0, -3))];
+        let with_iso = [(0, pos(0, 0, 8)), (1, pos(0, 0, -3)), (2, pos(1, 100, 2))];
+        let small = |v: &[(u64, Position)]| UserState { positions: L1Map::Small(v.iter().copied().collect()), other: [0; 5], balance: 5 };
+        let large = |v: &[(u64, Position)]| UserState { positions: L1Map::Large(v.iter().copied().collect()), other: [0; 5], balance: 5 };
+        assert_eq!(cross(&small(&with_iso), false), cross(&small(&base), false));
+        assert_eq!(cross(&large(&with_iso), false), cross(&small(&with_iso), false));
+        assert_eq!(cross(&large(&with_iso), true), cross(&small(&with_iso), true));
+        assert_ne!(cross(&small(&with_iso), true), cross(&small(&base), true));
     }
 }
