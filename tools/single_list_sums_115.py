@@ -61,6 +61,12 @@ class Header:
 
 def link(header, nodes):
     """Chain ``nodes`` after ``header`` in order; terminates at header."""
+    nodes = list(nodes)
+    if not nodes:
+        # Relinking an empty list must clear any previous chain:
+        # first node == header is the empty-list representation.
+        header.first = header
+        return header
     prev = header
     for node in nodes:
         if prev is header:
