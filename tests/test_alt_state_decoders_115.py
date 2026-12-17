@@ -17,8 +17,8 @@ def load(packet):
     return mod
 
 
-class Packet:
-    packet = None
+class StateDecoders(unittest.TestCase):
+    packet = TOOL
     unsafe_crates = set()      # harness crates that do not forbid unsafe code
 
     @classmethod
@@ -63,24 +63,20 @@ class Packet:
                                  (w['end'], w['body_sha256'], w['dependency']))
 
 
-class StateDecoders(Packet, unittest.TestCase):
-    packet = TOOL
-
-
-class StakingDecoders(Packet, unittest.TestCase):
+class StakingDecoders(StateDecoders):
     packet = ROOT / 'research/work-items/RE-008-alt-staking-decoders'
 
 
-class VoteTrackers(Packet, unittest.TestCase):
+class VoteTrackers(StateDecoders):
     packet = ROOT / 'research/work-items/RE-008-alt-vote-trackers'
 
 
-class EvmDecoders(Packet, unittest.TestCase):
+class EvmDecoders(StateDecoders):
     packet = ROOT / 'research/work-items/RE-011-alt-evm-decoders'
     unsafe_crates = {'p'}
 
 
-class EpochRecords(Packet, unittest.TestCase):
+class EpochRecords(StateDecoders):
     packet = ROOT / 'research/work-items/RE-008-alt-epoch-records'
 
 
