@@ -1,4 +1,5 @@
 """Target-grounded positive proof and byte-corruption rejection controls."""
+import os
 import importlib.util
 import unittest
 from pathlib import Path
@@ -60,6 +61,31 @@ class FileAdviceBoundaryTests(unittest.TestCase):
         changed = bytearray(self.data); changed[18] = 0
         with self.assertRaisesRegex(ValueError, "x86-64"):
             proof.structure(changed)
+
+
+
+class Node115FileAdviceBoundaryExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        __import__('sys').path.insert(0, os.path.join(root, 'tools'))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'research', 'work-items', 'RE-001-node115-file-advice-boundary', 'verify.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        class _B(bytes):
+            pass
+        class _S(str):
+            pass
+        tool._exact_tables()
+        with self.assertRaises(ValueError):
+            tool.require(1, _S('msg'))
+        with self.assertRaisesRegex(ValueError, 'must be an exact Path'):
+            tool.verify(_S('/nonexistent'))
+        with self.assertRaisesRegex(ValueError, 'must be exact bytes'):
+            tool.structure(_B(b'x'))
+        self.assertIsNone(tool.require(True, 'msg'))
+
 
 
 if __name__ == "__main__":
