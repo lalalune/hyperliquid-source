@@ -40,7 +40,8 @@ def build(reverse=False):
         def read(*args):
             return sp.check_output(["readelf", "-W", *args, "weights.o"], cwd=root, text=True)
         symbol, = [r.split() for r in read("-s").splitlines()
-                   if "ThirdValue" in r and "7default" in r and " FUNC " in r]
+                   if "ThirdValue" in r and " FUNC " in r
+                   and (r.endswith("7Default7default") or "Default$GT$7default17h" in r)]
         print(" ".join(symbol))
         section = ".text."+symbol[-1]
         assert int(symbol[1], 16) == 0 and int(symbol[2]) == len(target)

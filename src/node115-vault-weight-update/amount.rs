@@ -114,6 +114,17 @@ impl Default for ThirdValue {
 
 #[cfg(test)]
 mod third_tests {
+    #[test]
+    fn first_hit_initializes_shared_fallback() {
+        let empty = std::sync::OnceLock::new();
+        let mut value = ThirdValue::default();
+        value.field_20 = 7;
+        let index = ThirdIndex::Ring([([1; 20], value)].into());
+        assert_eq!(index.lookup(&[1; 20], &empty).field_20, 7);
+        let fallback = empty.get().unwrap();
+        let tree = ThirdIndex::Tree(BTreeMap::new());
+        assert!(std::ptr::eq(tree.lookup(&[1; 20], &empty), fallback));
+    }
     use super::*;
 
     #[test]
@@ -130,5 +141,32 @@ mod third_tests {
             (value.field_20, value.field_28, value.field_30),
             (0, 0xf6401a, 0)
         );
+    }
+}
+
+/// Address index at +0x88 in the third context object. Ring keys must be
+/// unique and sorted in logical order, including across the physical wrap.
+pub enum ThirdIndex {
+    Tree(BTreeMap<[u8; 20], ThirdValue>),
+    Ring(VecDeque<([u8; 20], ThirdValue)>),
+}
+
+impl ThirdIndex {
+    /// Use the returned store for AmountContext::third. Share one empty
+    /// fallback across indices. The target forces it even on a first hit.
+    pub fn lookup<'a>(
+        &'a self,
+        key: &[u8; 20],
+        fallback: &'a std::sync::OnceLock<ThirdValue>,
+    ) -> &'a ThirdValue {
+        let found = match self {
+            Self::Tree(tree) => tree.get(key),
+            Self::Ring(ring) => ring
+                .binary_search_by(|entry| entry.0.cmp(key))
+                .ok()
+                .and_then(|index| ring.get(index))
+                .map(|entry| &entry.1),
+        };
+        found.unwrap_or(fallback.get_or_init(ThirdValue::default))
     }
 }
