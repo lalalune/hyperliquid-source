@@ -1,0 +1,237 @@
+{
+ "schema_version": 1,
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "flags": [
+  "--edition=2024",
+  "--crate-type=cdylib",
+  "--crate-name=p",
+  "-Copt-level=3",
+  "-Coverflow-checks=yes",
+  "-Ccodegen-units=16",
+  "-Clto=thin",
+  "-Csave-temps",
+  "-Clink-arg=-Wl,--unresolved-symbols=ignore-all"
+ ],
+ "rustc": "1.95.0",
+ "records": [
+  {
+   "name": "new_jail_vote_tracker",
+   "start": 63152144,
+   "end": 63152295,
+   "source_offset": 0,
+   "source_body_sha256": "2da1b25cb298abfe2d129f07e05a2edd79e37171f77228e52a68297ef10938aa",
+   "target_body_sha256": "4dc82c6ce29b12984921e2f9a8d494be8d9192bffed3a92197c49415598ec7c0",
+   "relocations": [
+    {
+     "offset": 40,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 52,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 120,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 133,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 141,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 147,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    }
+   ],
+   "bindings": [
+    {
+     "offset": 40,
+     "target": "0x64df480",
+     "role": "jemalloc allocate 17 bytes"
+    },
+    {
+     "offset": 52,
+     "target": "0x7bbed2",
+     "role": "name jail vote tracker"
+    },
+    {
+     "offset": 120,
+     "target": "0x64df498",
+     "role": "alloc::raw_vec::handle_error"
+    },
+    {
+     "offset": 133,
+     "target": "0x36d82b0",
+     "role": "drop L1Map<Address, L1Map<Address, Moment>>"
+    },
+    {
+     "offset": 141,
+     "target": "0x63f0a50",
+     "role": "resume unwinding"
+    },
+    {
+     "offset": 147,
+     "target": "0x64df4c0",
+     "role": "panic in cleanup"
+    }
+   ],
+   "comparison": {
+    "bytes": 151,
+    "raw_equal_bytes": 127,
+    "relocation_bytes": 24,
+    "non_relocation_bytes": 127,
+    "equal_non_relocation_bytes": 127,
+    "raw_equal": false,
+    "relocation_qualified": true,
+    "raw_difference_offsets": [
+     40,
+     41,
+     42,
+     43,
+     52,
+     53,
+     54,
+     55,
+     120,
+     121,
+     122,
+     123,
+     133,
+     134,
+     135,
+     136,
+     141,
+     142,
+     143,
+     144,
+     147,
+     148,
+     149,
+     150
+    ],
+    "non_relocation_difference_offsets": []
+   }
+  },
+  {
+   "name": "register_time",
+   "start": 63152304,
+   "end": 63152773,
+   "source_offset": 151,
+   "source_body_sha256": "503cee2e02f21193e44d2dbe53432ecb125a066dc8d268cdb2e7b3cb61e503da",
+   "target_body_sha256": "9ad24d2e5166db46e50fc670d0192799121b4bbe1c6fbe7b4c855f2379e7dbee",
+   "relocations": [
+    {
+     "offset": 77,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 246,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 341,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    }
+   ],
+   "bindings": [
+    {
+     "offset": 77,
+     "target": "0x64dfb50",
+     "role": "memcmp, B-tree key search"
+    },
+    {
+     "offset": 246,
+     "target": "0x4555050",
+     "role": "ring binary search for register_times (contract)"
+    },
+    {
+     "offset": 341,
+     "target": "0x3d08df0",
+     "role": "drop unused UserError::NoProfile (contract)"
+    }
+   ],
+   "comparison": {
+    "bytes": 469,
+    "raw_equal_bytes": 459,
+    "relocation_bytes": 12,
+    "non_relocation_bytes": 457,
+    "equal_non_relocation_bytes": 457,
+    "raw_equal": false,
+    "relocation_qualified": true,
+    "raw_difference_offsets": [
+     77,
+     78,
+     79,
+     80,
+     246,
+     247,
+     248,
+     341,
+     342,
+     343
+    ],
+    "non_relocation_difference_offsets": []
+   }
+  },
+  {
+   "name": "all_validators",
+   "start": 63152784,
+   "end": 63153131,
+   "source_offset": 620,
+   "source_body_sha256": "a0b7c486729d0563f4481f85f44896d130e3617457ee89488f70ea30a884967d",
+   "target_body_sha256": "6920e19c4881fae5e0d53b2420ee79bf6797cb266c1ff00d8caa7c5151aa1c58",
+   "relocations": [
+    {
+     "offset": 329,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    }
+   ],
+   "bindings": [
+    {
+     "offset": 329,
+     "target": "0x451d300",
+     "role": "collect BTreeSet<Address> from chained iterators (contract)"
+    }
+   ],
+   "comparison": {
+    "bytes": 347,
+    "raw_equal_bytes": 344,
+    "relocation_bytes": 4,
+    "non_relocation_bytes": 343,
+    "equal_non_relocation_bytes": 343,
+    "raw_equal": false,
+    "relocation_qualified": true,
+    "raw_difference_offsets": [
+     329,
+     330,
+     331
+    ],
+    "non_relocation_difference_offsets": []
+   }
+  }
+ ]
+}
