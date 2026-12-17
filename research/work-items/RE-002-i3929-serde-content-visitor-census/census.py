@@ -47,7 +47,7 @@ FIRST_PARTY_PREFIXES = (
 
 sys.path.insert(0, str(ROOT / "tools"))
 from byte_progress import RELAXATIONS, TLS_RELAXATIONS, compare, load_registry, relaxation_bytes  # noqa: E402
-from census_evidence import is_target_disassembly, own_placements  # noqa: E402
+from census_evidence import IndexedSourceEvidence, is_target_disassembly, own_placements  # noqa: E402
 from elf_index import sections  # noqa: E402
 from fde_extents import fde_extents  # noqa: E402
 
@@ -192,10 +192,15 @@ def load_occupied_intervals():
     bw = load_registry(ROOT)
     placements = own_placements(ROOT, bw, WINDOW_PREFIX)
     placements.update(peer_placements(bw))
+    peers = IndexedSourceEvidence(ROOT, bw, HERE, WINDOW_PREFIX)
+    owned = {}
     for w in bw["windows"]:
-        if w.get("target") != "node115" or w.get("id", "").startswith(WINDOW_PREFIX):
+        if w.get("target") != "node115":
             continue
-        intervals.append((w["start"], w["end"]))
+        if w.get("id", "").startswith(WINDOW_PREFIX):
+            owned[w["start"], w["end"]] = w
+        else:
+            intervals.append((w["start"], w["end"]))
     wi_root = ROOT / "research/work-items"
     for p in sorted(wi_root.glob("*/*.json")):
         if p.parent.name == HERE.name or p.name == "licenses.json":
@@ -228,6 +233,8 @@ def load_occupied_intervals():
             if isinstance(s, int) and isinstance(e, int) and e > s:
                 digest_val = w.get("source_body_sha256", w.get("sha256", w.get("target_body_sha256")))
                 if (p, w.get("id"), s, e, digest_val) in placements:
+                    continue
+                if peers.repeat(p, d, w, owned.get((s, e))):
                     continue
                 intervals.append((s, e))
     intervals.sort()
