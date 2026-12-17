@@ -257,12 +257,64 @@ def variant_names(image):
     return rows
 
 
+# ---------------------------------------------------------------- 0x421dc00 (event context bytes), real bytes
+def context_id(image, rsi, rdx, rcx, r8, patches=None):
+    """Run the real 0x421dc00 with the call site's argument registers; only the memcpy import is hooked.
+
+    RE-005-node115-event-context-id reads the arguments as rdi out, sil mode, rdx a, rcx b, r8 c. The
+    fixture's mode 2 with a = [state+0x28] above 0x19067a34 selects its arithmetic branch, which needs no
+    Keccak or encoder callee; the overlay then writes len(a), a, len(b), b, len(c), c from byte 10.
+    """
+    m = Machine(image, patches)
+    m.memory.reset()
+    m.memory.statics.clear()
+
+    def memcpy(mm):
+        r = mm.regs
+        mm.memory.copy(r[RDI], r[RSI], r[RDX])
+        r[RAX] = r[RDI]
+    m.memory.statics[SLOT_MEMCPY] = MARK_BASE + SLOT_MEMCPY
+    m.slots[MARK_BASE + SLOT_MEMCPY] = memcpy
+    out = HEAP_BASE + 0x100
+    m.memory.put_bytes(out, b"\x5a" * 32)
+    m.run(HASH, {RDI: out, RSI: rsi, RDX: rdx, RCX: rcx, R8: r8})
+    if patches is None:
+        SEEN["hash"].update(m.seen)
+    return m.memory.bytes_at(out, 32)
+
+
+CONTEXT_K = 0xF1357AEA2E62A9C5
+CONTEXT_SEEDS = (0x89ABD75173154E28, 0xEA62407FF1EA5BB8, 0xB1825C50E63CE358, 0x78C3727A71762F98)
+
+
+def re005_arithmetic_context(a, b, c):
+    """RE-005-node115-event-context-id's reading of 0x421dc00 for the arithmetic branch (mode < 2, or mode 2
+    with a > 0x19067a34): words rotl20((seed*K + c + s)*K) big-endian with s = (a*K + b)*K, then the overlay
+    len||a, len||b from byte 10 and len||c only when it fits. Used only to cross-check the real bytes."""
+    s = (((a * CONTEXT_K) + b) * CONTEXT_K) & TOP
+    out = bytearray()
+    for seed in CONTEXT_SEEDS:
+        w = ((((seed * CONTEXT_K) + c + s) & TOP) * CONTEXT_K) & TOP
+        out += (((w << 20) | (w >> 44)) & TOP).to_bytes(8, "big")
+    zeros = [(64 - v.bit_length()) // 8 for v in (a, b, c)]
+
+    def put(at, value, z):
+        out[at] = 8 - z
+        out[at + 1:at + 9 - z] = value.to_bytes(8, "big")[z:]
+        return at + 9 - z
+    at = put(put(10, a, zeros[0]), b, zeros[1])
+    if zeros[0] + zeros[1] + 4 >= 9 - zeros[2]:
+        put(at, c, zeros[2])
+    return bytes(out)
+
+
 # ---------------------------------------------------------------- inner body A (recording vault transfer)
 class InnerA:
     """Runs the real bytes of 0x5594f60 from a mid-body point with a synthesized frame; callees are hooked."""
 
     def __init__(self, image, patches=None, hash_mode=1, lookup_hit=True):
         self.rig = rig = Rig(image, patches=patches)
+        self.patches = patches
         self.sinks, self.calls = [], []
         # state, vault object, list element, payload copy and depositor bytes
         rig.put(BASE, pattern("state-head", 0x80))
@@ -303,10 +355,11 @@ class InnerA:
         r[RAX] = LIST0
 
     def on_hash(self, m):
+        # SysV order: rdi out (frame offset), sil mode, rdx a, rcx b, r8 c. The 32 bytes come from the real
+        # 0x421dc00 bytes run with these argument registers (context_id below), not from a stand-in pattern.
         r = m.regs
-        args = [r[RSI] & 0xFF, h(r[RCX]), h(r[RDX]), r[R8] & 0xFFFFFFFF]
-        self.calls.append(["hash"] + args)
-        self.rig.put(r[RDI], pattern("hash:%r" % (args,), 32))
+        self.calls.append(["hash", h(r[RDI] - FRAME), r[RSI] & 0xFF, h(r[RDX]), h(r[RCX]), r[R8]])
+        self.rig.put(r[RDI], context_id(self.rig.image, r[RSI], r[RDX], r[RCX], r[R8], self.patches))
 
     def on_alloc(self, m):
         r = m.regs
@@ -438,7 +491,7 @@ def split_result(commission):
     return body
 
 
-SEEN = {"inner_a": set(), "sink": set()}
+SEEN = {"inner_a": set(), "sink": set(), "hash": set()}
 
 
 def inner_a_cases(image, patches=None):
@@ -475,10 +528,15 @@ def check_inner_a(rows):
                                                [h(LIST0), h(BASE + 0x80), h(BASE + 0x670)], TIME.hex()],
             "move core: result buffer, vault object, depositor, amount, block time, r9b 0, context words")
     head = pattern("state-head", 0x80)
-    want_hash = [2, h(struct.unpack_from("<Q", head, 8)[0]), h(struct.unpack_from("<Q", head, 0x28)[0]), 0]
+    word_28, word_08 = struct.unpack_from("<Q", head, 0x28)[0], struct.unpack_from("<Q", head, 8)[0]
+    want_hash = [2, h(word_28), h(word_08), 0]                # sil, rdx, rcx, r8
     hashes = [c[1:] for c in dep["calls"] if c[0] == "hash"]
-    require(hashes == [want_hash] and s["hash"] == pattern("hash:%r" % (want_hash,), 32).hex(),
-            "state word 1: 0x421dc00(out, mode byte +0x170a, [+8], [+0x28], 0) fills the 32-byte hash")
+    require(hashes == [["0x150"] + want_hash],
+            "state word 1: 0x421dc00(out rsp+0x150, mode=byte +0x170a, a=[+0x28] (rdx), b=[+8] (rcx), c=0)")
+    # RE-005-node115-event-context-id overlay: byte 10 len(a), a big-endian, len(b), b, len(c)=0 for c=0.
+    overlay = "08" + "%016x" % word_28 + "08" + "%016x" % word_08 + "00"
+    require(s["hash"][20:58] == overlay and s["hash"] == re005_arithmetic_context(word_28, word_08, 0).hex(),
+            "the real 0x421dc00 bytes overlay a=[+0x28] before b=[+8] and equal RE-005's arithmetic reading")
     require([c for c in dep["calls"] if c[0] == "lookup"][0][1] == VAULT.hex(), "lookup key is the vault")
     zero = rows["deposit_zero_hash"]["sinks"][0]
     require(zero["hash"] == "00" * 32 and not [c for c in rows["deposit_zero_hash"]["calls"] if c[0] == "hash"],
@@ -495,7 +553,9 @@ def check_inner_a(rows):
             "split call arguments")
     require([c for c in wc["calls"] if c[0] in ("alloc_key", "memcpy")] == [["memcpy", 0xA8], ["alloc_key", 1, 0x14]],
             "leader event copies 0xa8 delta bytes and allocates one 20-byte key")
-    require(lead["hash"] == main["hash"] != "00" * 32, "both withdrawal events carry the same hash")
+    require([c[1:] for c in wc["calls"] if c[0] == "hash"] == [["0x60"] + want_hash, ["0x150"] + want_hash]
+            and lead["hash"] == main["hash"] == s["hash"],
+            "both withdrawal events carry the same hash: 0x421dc00 into rsp+0x60, then rsp+0x150, same arguments")
     full = result + pattern("split-result-stack", 0x168)[len(result):]
     require(lead["users"] == {"cap": 1, "len": 1, "keys": [LEADER.hex()]} and lead["delta"] == full[0xB8:0x168].hex(),
             "leader event: users [leader], delta = split result +0xb8")
@@ -652,7 +712,7 @@ def controls(image, names, rows, sinks):
             return str(err)[:120] or type(err).__name__
         return None
     originals = {0x53D3F82: 0x10, 0x5595FAB: 0xC0, 0x5595F41: 0x02, 0x5595F66: 0x01, 0x5596C9A: 0xA0,
-                 0x51FB3FB: 0xB0, 0x51CA544: 0xF8, 0x51FB370: 0x71}
+                 0x51FB3FB: 0xB0, 0x51CA544: 0xF8, 0x51FB370: 0x71, 0x5595F75: 0x28}
     for va, byte in originals.items():
         require(image.blob[image.offset(va)] == byte, "control patch site %#x holds %#x" % (va, byte))
     results = []
@@ -663,6 +723,7 @@ def controls(image, names, rows, sinks):
     for label, patch in (("receiver base+0x7c0 -> +0x7c8", {0x5595FAB: 0xC8}),
                          ("users length 2 -> 1 at 0x5595f3c", {0x5595F41: 0x01}),
                          ("hash gate cmp [r12],1 -> 2", {0x5595F66: 0x02}),
+                         ("hash a = [r12+0x28] -> [r12+0x08] (rdx load at 0x5595f71)", {0x5595F75: 0x08}),
                          ("withdraw leader key +0xa0 -> +0xa4", {0x5596C9A: 0xA4})):
         results.append([label, detected(lambda p=patch: check_inner_a(inner_a_cases(image, p)))])
     # sink: delta copy length 0xb0 -> 0xa8 in the recorded path (0x51fb3fa mov edx,0xb0)
@@ -712,7 +773,7 @@ def run(write):
     sinks = sink_cases(image, rows)
     check_sinks(sinks)
     coverage = {}
-    for label, starts in (("inner_a", (BODY_A,)), ("sink", (SINK, RECORDER))):
+    for label, starts in (("inner_a", (BODY_A,)), ("sink", (SINK, RECORDER)), ("hash", (HASH,))):
         for start in starts:
             s0, e0, body = insns(image, start)
             ran = sorted(i.address for i in body if i.address in SEEN[label])

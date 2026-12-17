@@ -1,6 +1,6 @@
 #![forbid(unsafe_code)]
 //! Four request wrappers: check the name, build the request, await the inner method.
-use myinner::{check_name, ApiError, BoxFuture, Context, Handler, NameRequest, Page, PagedNameRequest, Row, State};
+use myinner::{check_name, ApiError, BoxFuture, Handler, NameRequest, Page, PagedNameRequest, Row, State};
 use std::hint::black_box;
 
 pub struct Outer {
@@ -12,7 +12,7 @@ macro_rules! forward {
         impl Outer { $(
             #[inline(never)]
             fn $wrapper<'a, Z: Send + Sync + 'a>(
-                &'a self, name: String, marker: Z, context: Context $(, $field: $kind)*
+                &'a self, name: String, marker: Z, label: &'a str $(, $field: $kind)*
             ) -> BoxFuture<'a, Result<$reply, ApiError>> {
                 Box::pin(async move {
                     if let Some(reply) = None::<Result<$reply, ApiError>> {
@@ -24,7 +24,7 @@ macro_rules! forward {
                     $(let $field = $field;)*
                     let reply: Result<$reply, ApiError> = {
                         let name = check_name(name)?;
-                        inner.$method($request { name $(, $field)* }, marker, context).await
+                        inner.$method($request { name $(, $field)* }, marker, label).await
                     };
                     reply
                 })
@@ -41,9 +41,9 @@ forward! {
 
 pub fn run() {
     let outer = black_box(Outer { inner: Handler { state: Box::new(State { words: [0; 41] }) } });
-    let context = black_box(Context(1, &7));
-    drop(black_box(outer.name_a(black_box(String::new()), (), context)));
-    drop(black_box(outer.name_b(black_box(String::new()), (), context)));
-    drop(black_box(outer.name_c(black_box(String::new()), (), context)));
-    drop(black_box(outer.name_paged(black_box(String::new()), (), context, black_box(3))));
+    let label = black_box("label");
+    drop(black_box(outer.name_a(black_box(String::new()), (), label)));
+    drop(black_box(outer.name_b(black_box(String::new()), (), label)));
+    drop(black_box(outer.name_c(black_box(String::new()), (), label)));
+    drop(black_box(outer.name_paged(black_box(String::new()), (), label, black_box(3))));
 }

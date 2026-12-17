@@ -23,23 +23,26 @@ that rebuilt symbols and node addresses correspond one to one across all four bo
   returned unchanged.
 - `0x2968470` also forwards a `u32`, stored next to the name inside the inner request. Its reply
   has a 128-bit tag, so both result variants are 16-byte aligned.
-- Every wrapper forwards a 16-byte pair: an integer, then a pointer.
+- Every wrapper forwards a `&str`. The leaf poll `0x29789a0` behind `0x2968810` stores it as
+  `{0, pointer, length}`, the form in which `0x2969e50` passes the lock labels
+  `user_role_cache_peek` and `user_role_cache_update`.
+  An earlier version of this packet called it "an integer, then a pointer"; that was wrong.
 
 `src/info-api/src/named_request.rs` implements the check and forwarding order with boundary tests.
 
 ## What decided the source form
 
-- The pair is read from the captured argument after the name check. Rebinding it first
-  (`let context = context`) loads it on entry and changes the code.
-- Integer plus pointer is required. Two integers are joined by LLVM's SLP pass, which moves the
-  load after the `self` store.
+- The label is read from the captured argument after the name check. Rebinding it first
+  (`let label = label`) loads it on entry and changes the code.
+- The two halves must differ in type, as in a `&str`. Two integers are joined by LLVM's SLP pass,
+  which moves the load after the `self` store.
 - A third drop flag (`+0x43`, `+0x47` in the paged form) is set and cleared without any data move.
   A generic zero-sized argument, rebound like the name, produces it.
 
 ## Inferred or unresolved
 
-- Type, field and method names are inferred. The meaning of the pair and of the generic argument
-  is unknown, as is the meaning of the `u32` (called `page` in the harness).
+- Type, field and method names are inferred. The meaning of the generic argument is unknown,
+  as is the meaning of the `u32` (called `page` in the harness).
 - The inner methods, error type and reply types are stand-ins with the observed layout. Their
   bodies are not compared.
 
@@ -58,4 +61,4 @@ cargo +1.95.0 test --offline --locked --manifest-path src/info-api/Cargo.toml
 `offline.log` holds the recorded output, including the eleven rejected controls. The harness links
 MIT/Apache-2.0 crates only.
 
-Next question: which source produces the two-query dispatch at `0x29698d0`?
+The two-query body `0x29698d0` follows in `RE-015-node115-info-api-identity-batch-5`.

@@ -1,0 +1,12 @@
+[package]
+name = "node_db"
+version = "0.0.0"
+edition = "2021"
+license = "MIT"
+publish = false
+
+[lib]
+path = "lib.rs"
+
+[dependencies]
+anyhow = { path = "../../../../../src/node115-base/vendor/anyhow-1.0.86" }

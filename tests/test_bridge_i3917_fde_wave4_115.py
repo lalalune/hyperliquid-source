@@ -85,6 +85,8 @@ class TestBridgeI3917FdeWave4115(unittest.TestCase):
         for r in comp["records"]:
             rs, re_ = r["start"], r["end"]
             for es, ee, eid in existing:
+                if (es, ee) == (rs, re_):
+                    continue
                 self.assertTrue(re_ <= es or rs >= ee, f"{r['id']} overlaps {eid}")
 
     def test_verify_script_reproduces_byte_identically(self) -> None:

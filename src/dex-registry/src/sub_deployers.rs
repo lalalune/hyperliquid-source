@@ -211,6 +211,54 @@ impl SubDeployerTableError {
     }
 }
 
+/// Most users one action may hold once a `setSubDeployers` list is applied
+/// (#115 `cmp qword [rcx+0x18], 3; ja` at `0x469e9a2`, ring form).
+pub const MAX_SUB_DEPLOYERS_PER_ACTION: usize = 3;
+
+/// One `setSubDeployers` item: #115 holds it in 22 bytes (`allowed` byte,
+/// action byte, 20-byte user; `SetSubDeployerInput` at `0x7db346`).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct SubDeployerChange {
+    pub action: Hip3DeployAction,
+    pub user: Address,
+    pub allowed: bool,
+}
+
+/// Rejections of the `setSubDeployers` apply step (#115 `0x448cad0` and
+/// `0x469e2e0`, RE-010-node115-sub-deployer-table-insert).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum SetSubDeployersError {
+    /// The row is the Main DEX (0xf3 at `0x448caf1`).
+    MainDex,
+    /// An item names the DEX deployer, whether allowed or refused (0xf0).
+    DeployerAsSubDeployer,
+    /// Two items name the same action and user (0xf0).
+    DuplicateSubDeployer,
+    /// After the whole list, an action holds more than
+    /// [`MAX_SUB_DEPLOYERS_PER_ACTION`] users (0xf0).
+    TooManySubDeployers,
+}
+
+impl SetSubDeployersError {
+    /// Status word of the result.
+    pub const fn tag(self) -> u16 {
+        match self {
+            Self::MainDex => 0xf3,
+            _ => 0xf0,
+        }
+    }
+
+    /// Owned message of the 0xf0 rejections (`0x7db323`, `0x7db37d`, `0x7db367`).
+    pub const fn message(self) -> Option<&'static str> {
+        match self {
+            Self::MainDex => None,
+            Self::DeployerAsSubDeployer => Some("cannot set deployer as sub-deployer"),
+            Self::DuplicateSubDeployer => Some("duplicate sub-deployer"),
+            Self::TooManySubDeployers => Some("too many sub-deployers"),
+        }
+    }
+}
+
 impl SubDeployers {
     /// Builds the table from decoded `(action, addresses)` entries as #115
     /// `0x2da2f60` does for both visitors (RE-010-node115-sub-deployer-table-decode).
@@ -230,10 +278,58 @@ impl SubDeployers {
         Ok(Self { permissions })
     }
 
+    /// Applies a `setSubDeployers` list as #115 `0x469e2e0` does and returns
+    /// the new table; `self` is left as it was, also on a rejection.
+    /// Items are taken in order. Each one fails if its user is the deployer
+    /// or if an earlier item named the same action and user (whatever
+    /// `allowed` says). Otherwise the action gets an empty set if it has none,
+    /// in rank order, and the user is inserted (`allowed`) or removed. After
+    /// the list every action with an empty set is dropped, also those no item
+    /// named, and any set with more than [`MAX_SUB_DEPLOYERS_PER_ACTION`] users
+    /// fails the whole list.
+    pub fn apply_changes(
+        &self,
+        deployer: &Address,
+        changes: &[SubDeployerChange],
+    ) -> Result<Self, SetSubDeployersError> {
+        let mut next = self.clone();
+        let mut seen = BTreeSet::new();
+        for change in changes {
+            if change.user == *deployer {
+                return Err(SetSubDeployersError::DeployerAsSubDeployer);
+            }
+            if !seen.insert((change.action, change.user)) {
+                return Err(SetSubDeployersError::DuplicateSubDeployer);
+            }
+            let users = next.permissions.entry(change.action).or_default();
+            if change.allowed {
+                users.insert(change.user);
+            } else {
+                users.remove(&change.user);
+            }
+        }
+        next.permissions.retain(|_, users| !users.is_empty());
+        if next
+            .permissions
+            .values()
+            .any(|users| users.len() > MAX_SUB_DEPLOYERS_PER_ACTION)
+        {
+            return Err(SetSubDeployersError::TooManySubDeployers);
+        }
+        Ok(next)
+    }
+
+    /// Adds one user without the checks of [`Self::apply_changes`]. The
+    /// other direct caller of the #115 map entry `0x3cc80a0`, the DEX creation
+    /// body `0x4469de0`, inserts one `SetOracle` user this way
+    /// (`0x446a471..0x446a48e`).
     pub fn grant(&mut self, action: Hip3DeployAction, addr: Address) {
         self.permissions.entry(action).or_default().insert(addr);
     }
 
+    /// Removes one user and drops the action once its set is empty. #115
+    /// drops empty sets only after a whole [`Self::apply_changes`] list, and
+    /// then also those of actions no item named.
     pub fn revoke(&mut self, action: Hip3DeployAction, addr: &Address) -> bool {
         let mut remove_key = false;
         let removed = if let Some(set) = self.permissions.get_mut(&action) {

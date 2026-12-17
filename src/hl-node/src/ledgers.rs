@@ -9,6 +9,7 @@
 use std::cmp::Reverse;
 use std::collections::{BTreeMap, BTreeSet};
 
+use action_dispatch::builder_approval;
 use bincode_fork::{Decode, Encode, decode_from_slice, encode_to_vec, standard};
 use bridge::Bridge2State;
 use clearinghouse::spot_clearinghouse::{
@@ -19,7 +20,6 @@ use global_constants::ChainName;
 use node115_base::l1_map::L1Map;
 use node115_assets::pdi::Side;
 use node115_assets::qtys::{NoopOverflowSink, Px, Sz};
-use node115_fees::tiers::BuilderFeeRegistry;
 use node115_orderbook::matching::{Book, BookKind};
 use node115_orderbook::slab::OrderRecord;
 use node115_orderbook::tif_name_codec::Tif;
@@ -58,7 +58,9 @@ type TwapRow = ((Address, (u64, u8)), (u64, (u64, u64)), (Time, (u64, u64)));
 pub(crate) struct Ledgers {
     pub withdrawals: WithdrawalQueueState,
     pub spot: SpotClearinghouse,
-    pub builder_fees: BuilderFeeRegistry,
+    /// Largest fee of each builder in units of 0.001%, by approving user.
+    pub builder_approvals: builder_approval::Users,
+    pub collected_builder_fees: BTreeMap<Address, u64>,
     pub nonces: L1Map<Address, u64>,
     pub using_big_blocks: bool,
     pub triggers: TriggerBook,
@@ -303,7 +305,8 @@ impl Ledgers {
         Self {
             withdrawals: WithdrawalQueueState::default(),
             spot: SpotClearinghouse::default(),
-            builder_fees: BuilderFeeRegistry::default(),
+            builder_approvals: BTreeMap::new(),
+            collected_builder_fees: BTreeMap::new(),
             nonces: L1Map::default(),
             using_big_blocks: false,
             triggers: TriggerBook::default(),
@@ -376,13 +379,12 @@ impl Ledgers {
 
         put(
             &mut out,
-            self.builder_fees
-                .approvals
+            self.builder_approvals
                 .iter()
-                .map(|(pair, rate)| (*pair, rate.to_bits()))
-                .collect::<Vec<_>>(),
+                .map(|(user, fees)| (*user, rows(fees)))
+                .collect::<Vec<(Address, Amounts)>>(),
         );
-        put(&mut out, rows(&self.builder_fees.collected_builder_fees));
+        put(&mut out, rows(&self.collected_builder_fees));
         let mut nonces: Amounts = self.nonces.iter().map(|(user, nonce)| (*user, *nonce)).collect();
         nonces.sort_unstable();
         put(&mut out, nonces);
@@ -466,11 +468,11 @@ impl Ledgers {
         spot.spot_dusting_opted_out_users =
             take::<Vec<Address>>(input)?.into_iter().collect::<BTreeSet<_>>();
 
-        out.builder_fees.approvals = take::<Vec<((Address, Address), u64)>>(input)?
+        out.builder_approvals = take::<Vec<(Address, Amounts)>>(input)?
             .into_iter()
-            .map(|(pair, bits)| (pair, f64::from_bits(bits)))
+            .map(|(user, fees)| (user, fees.into_iter().collect()))
             .collect();
-        out.builder_fees.collected_builder_fees = take::<Amounts>(input)?.into_iter().collect();
+        out.collected_builder_fees = take::<Amounts>(input)?.into_iter().collect();
         for (user, nonce) in take::<Amounts>(input)? {
             out.nonces.insert(user, nonce);
         }
@@ -548,8 +550,10 @@ mod tests {
         l.spot.token_to_max_supply.insert(1, 12);
         l.spot.token_fees_collected.insert(0, 13);
         l.spot.spot_dusting_opted_out_users.insert([7; 20]);
-        l.builder_fees.approvals.insert(([8; 20], [9; 20]), 0.0005);
-        l.builder_fees.collected_builder_fees.insert([9; 20], 14);
+        l.builder_approvals.insert([8; 20], BTreeMap::from([([9; 20], u64::MAX)]));
+        // A removal leaves an empty row.
+        l.builder_approvals.insert([9; 20], BTreeMap::new());
+        l.collected_builder_fees.insert([9; 20], 14);
         l.nonces.insert([0xb; 20], 16);
         l.nonces.insert([0xa; 20], 15);
         for (oid, set) in [(17, true), (18, false)] {
@@ -693,7 +697,8 @@ mod tests {
         assert_eq!(after.spot.tokens, before.spot.tokens);
         assert_eq!(after.spot.user_states, before.spot.user_states);
         assert_eq!(format!("{:?}", after.spot), format!("{:?}", before.spot));
-        assert_eq!(after.builder_fees, before.builder_fees);
+        assert_eq!(after.builder_approvals, before.builder_approvals);
+        assert_eq!(after.collected_builder_fees, before.collected_builder_fees);
         assert_eq!(after.nonces.get(&[0xa; 20]), Some(&15));
         assert_eq!(after.nonces.len(), 2);
         assert!(after.triggers.iter().eq(before.triggers.iter()) && after.triggers.len() == 2);

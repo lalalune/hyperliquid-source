@@ -59,15 +59,15 @@ fn requests_without_backing_state_fail_instead_of_reporting_zero() {
     assert_eq!(ask("approvedBuilders").body, "[]");
     {
         let mut state = engine.write().unwrap();
-        state.approve_builder_fee([7; 20], [0xfe; 20], 0.00012).unwrap();
-        state.approve_builder_fee([8; 20], [0x33; 20], 0.00023).unwrap();
-        state.approve_builder_fee([7; 20], [0x0a; 20], 0.00034).unwrap();
+        state.approve_builder_fee([7; 20], [0xfe; 20], 12);
+        state.approve_builder_fee([8; 20], [0x33; 20], 23);
+        state.approve_builder_fee([7; 20], [0x0a; 20], 34);
     }
     assert_eq!(
         ask("approvedBuilders").body,
         format!(r#"["0x{}","0x{}"]"#, "0a".repeat(20), "fe".repeat(20))
     );
-    engine.write().unwrap().approve_builder_fee([7; 20], [0x0a; 20], 0.0).unwrap();
+    engine.write().unwrap().approve_builder_fee([7; 20], [0x0a; 20], 0);
     assert_eq!(ask("approvedBuilders").body, format!(r#"["0x{}"]"#, "fe".repeat(20)));
 
     // The fee is a bare number, and 0 for a builder without an approval.

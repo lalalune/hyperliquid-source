@@ -346,7 +346,7 @@ fn info_api_server_from_live_node_engine_snapshot_and_new_mit_crates() {
     });
     eng.credit_spot_user_balance(user, tok, 50_000).unwrap();
     eng.credit_staking_balance(user, 9_000);
-    eng.approve_builder_fee(user, builder, 0.0005).unwrap();
+    eng.approve_builder_fee(user, builder, 50);
     let mut risk = UnboundedRiskOracle::default();
     let mut sink = NoopOverflowSink;
     eng.books_mut()
