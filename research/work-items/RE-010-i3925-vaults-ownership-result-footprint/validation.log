@@ -1,0 +1,18 @@
+Base: 1adeb7f9141e8f00ffc700769619bc631a1c700f
+Target: a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+make -j2 doctor verify > work/worker29/doctor-verify.log 2>&1
+Exit 0. Authentic artifacts/signatures, 39 imported files and pinned source repositories verified.
+Verified 9654 evidence-packet manifests and 70560 entries
+(1 grandfathered row references no committed file).
+Baseline/final full suite and catalogue are coordinator-owned, not claimed here.
+No inventory/literal interpretation changes; make reproduce not applicable.
+Initial git pull --ff-only origin main failed:
+fatal: fetch-pack: invalid index-pack output
+First timeout 45 git fetch origin main exited 124 with no output.
+Final timeout 90 git fetch origin main: exit 0.
+Final timeout 90 git pull --ff-only origin main: exit 0.
+Replay base: 63ef0c9e6132b700069bcbc9e94d102f6a56264d
+No intervening commits in vault packet/test paths from the initial base through origin/main.
+python3 -B research/work-items/RE-010-i3925-vaults-ownership-result-footprint/check.py
+Exit 0: 24 stores; 5 CFG footprints; 3 caller bounds; 2 relocations;
+11 byte corruption controls and 6 interval boundary controls passed.
