@@ -15,6 +15,7 @@
 | --- | --- | --- | ---: | ---: | ---: |
 | `Vault::withdraw_gate` | `0x44ab4a0..0x44abfaf` | `0x45578e0..0x4557acc` | 217 | 558/622 (89.7%) + 133/136 (97.8%) | 17 |
 | `Vault::deposit_move_core` | `0x44ae810..0x44af2e1` | `0x45578e0`, `0x421a3c0`, `0x421a520`, `0x14ca350` | 200 | 554/606 (91.4%) + 66/66 + 66/66 + 132/136 + 29/38 | 16 |
+| `Vault::modify` | `0x44ad030..0x44ad9d4` | — (hooks for margin summary / perp & spot maps / dealloc) | 148 | 473/509 reachable (92.9%; 100% non-dead, +31 unwind) | 20 |
 
 ### `Vault::withdraw_gate` (`0x44ab4a0..0x44abfaf`, 2,831 B)
 
@@ -96,6 +97,62 @@
 - **Mutation controls:** 16 single-byte patches across all gate, allowlist, leader-share, and
   balance predicates; every patch changes rows or halts.
 
+### `Vault::modify` (`0x44ad030..0x44ad9d4`, 2,468 B)
+
+- **Historical naming note:** `RE-007-node115-vaults-closure/records.json` previously labeled
+  `0x44ad030` as `Vault::margin_summary_helper` and pointed to `src/node115-quantity-source`
+  (which actually reconstructs `0x446bdd0`/`0x3beb980`). Direct disassembly and offline execution
+  of `0x44ad030..0x44ad9d4` establish that it is `Vault::modify` (invoked via indirect slot
+  `0x64e7998`), which calls `0x3beb980` via slot `0x64e6d20` only when `convert_to_parent` is set.
+  Rather than misattributing `src/node115-quantity-source`, `0x44ad030..0x44ad9d4` is bound to an
+  independently authored Rust reconstruction in `src/vaults/src/modify.rs`.
+- **Observations (binary-grounded):**
+  - Entry registers: `rdi` = sret (`Result<(), Error>` with `0x1a2` = `Ok(())`), `rsi` = `&mut Vault`
+    (`+0x00` u64 relationship tag, `+0x20..+0x38` name `String`, `+0x38..+0x50` description `String`,
+    `+0x70` f64 `leader_commission`, `+0x78` f64 `lockup_seconds`, `+0x8c..+0xa0` 20-byte vault
+    address, `+0xb5`/`+0xb6`/`+0xb7` policy bytes), `rdx` = action struct (`+0x00/+0x08`
+    `Option<u64>` commission bps, `+0x10/+0x18` `Option<u64>` lockup seconds, `+0x20..+0x38`
+    `Option<String>` name, `+0x38..+0x50` `Option<String>` description, `+0x50..+0x64` 20-byte
+    vault address, `+0x64` convert-to-parent bool, `+0x65..+0x68` three `Option<bool>` policy bytes
+    with `2` = `None`), `rcx` = 3-word context `(clearinghouse, perp_dex, spot_clearinghouse)`.
+  - Ordered validation and mutations:
+    1. Vault address mismatch (`+0x50` vs `+0x8c`): drops action strings and returns `0x1a2` (`Ok`).
+    2. `convert_to_parent`: requires `relationship == 0` (64-bit) and margin summary (`0x4716be0` +
+       `*0x64e6d20 -> 0x3beb980`) returning `0xc0(%rsp) == 0`; otherwise returns `0x1a2`. On pass,
+       sets `relationship = 2` (empty parent).
+    3. `name`: rejects `len >= 101` (`0x158`), `len > 50` (`0x04`), `len < 3` (`0x03`); otherwise
+       drops old name and moves new name into `vault`.
+    4. `description`: rejects `len >= 251` (`0x158`), `len < 10` (`0x05`); otherwise drops old
+       description and moves new description into `vault`.
+    5. `lockup_seconds`: rejects `>= 0x0ccccccccccccccc` (`0x154`), silently returns `0x1a2` if
+       `> 4_000_000` (`0x3d0900`), else stores `val as f64` at `+0x78`.
+    6. `leader_commission_bps`: rejects `>= 0x0ccccccccccccccc` (`0x154`), silently returns `0x1a2`
+       if `> 1000` (`0x3e8`), else stores `(val as f64) / 10000.0` (`.rodata 0x459380`) at `+0x70`.
+    7. Updates `+0xb5` and `+0xb6` when not `2`.
+    8. `flag_b7` (`+0xb7`): requires `relationship as u32 == 1`, all perp positions (`*0x64e77f8` +
+       `0x3c6d1b0`, both 2-segment slice tag `2` and BTreeMap iterator `0x37c4880`) having `szi == 0`,
+       and all spot balances (`*0x64e6498` + `0x3c6d040`, both 2-segment slice tag `2` and BTreeMap
+       iterator `0x37c9030`) having `total | hold == 0`; else returns `0x1a2` without setting `+0xb7`.
+- **Inferences and hook boundaries:**
+  - Field names (`convert_to_parent`, `lockup_seconds`, `leader_commission_bps`, `allow_deposits`,
+    `always_close_on_withdraw`, `flag_b7`) are inferred from vault struct offsets shared with
+    `Vault::new`/`Vault::withdraw_gate`/`Vault::deposit_move_core` and constants (`4_000_000`,
+    `1000`, `10000.0`).
+  - External clearinghouse/iterator/allocator callees (`0x4716be0`, `0x3935f50`, `0x3c6d1b0`,
+    `0x3c6d040`, `0x37c4880`, `0x37c9030`, and slots `0x64e6d20`, `0x64e77f8`, `0x64e6498`,
+    `0x64df4a0`, `0x64df9f0`) are contract hooks; both slice-pair (`tag == 2`) and BTreeMap
+    (`tag != 2`) iterator loops are exercised.
+  - Unexecuted instructions (`36` of `509` pre-unwind, plus `31` unwind landing pad instructions at
+    `0x44ad959..0x44ad9d4`) are all provably dead branches: `0x44ad213..0x44ad217` (`drop_rel`
+    guarded by `rel >= 2` after `rel == 0` was just proven) and the dead `tag == 2` checks inside
+    the `tag != 2` perp (`0x44ad6bf..0x44ad71d`) and spot (`0x44ad87d..0x44ad8df`) iterator loops
+    (473/473 = 100% of reachable non-dead instructions).
+- **Rust verification:** `src/vaults/tests/vault_modify_115.rs` replays all 148 rows against
+  `vaults::modify::apply_vault_modify` bit-for-bit (including error tags/payloads and exact final
+  state of every mutated/unmutated vault field).
+- **Mutation controls:** 20 single-byte patches across every address, conversion, length, range,
+  policy, and iterator check; every patch changes rows.
+
 ## Reproduce
 
 ```sh
@@ -103,4 +160,5 @@ python3 research/work-items/RE-001-node115-vaults-behavior-gates/verify.py
 python3 -m unittest tests.test_vaults_behavior_gates_115
 cargo +1.95.0 test --offline --locked --manifest-path src/vaults/Cargo.toml --test withdraw_gate_115
 cargo +1.95.0 test --offline --locked --manifest-path src/vaults/Cargo.toml --test deposit_move_core_115
+cargo +1.95.0 test --offline --locked --manifest-path src/vaults/Cargo.toml --test vault_modify_115
 ```
