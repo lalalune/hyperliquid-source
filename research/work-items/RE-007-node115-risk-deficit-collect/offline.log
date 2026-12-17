@@ -1,0 +1,30 @@
+$ python3 research/work-items/RE-007-node115-risk-deficit-collect/callers.py 35c3200
+0x35c3200 call/jmp rel32 sites 1 [('0x442dbd2', '0x442db80', 144)]
+0x35c3200 R_X86_64_RELATIVE pointers 0 []
+
+$ python3 research/work-items/RE-007-node115-risk-deficit-collect/callers.py 442db80
+0x442db80 call/jmp rel32 sites 2 [('0x3ec0369', '0x3ec0260', 946), ('0x3ec0df9', '0x3ec0cf0', 946)]
+0x442db80 R_X86_64_RELATIVE pointers 0 []
+
+$ python3 research/work-items/RE-007-node115-risk-deficit-collect/callers.py 3beb390
+0x3beb390 call/jmp rel32 sites 3 [('0x3914520', '0x3914420', 595), ('0x442dbc0', '0x442db80', 144), ('0x4473dc4', '0x4473d10', 13269)]
+0x3beb390 R_X86_64_RELATIVE pointers 0 []
+
+$ python3 research/work-items/RE-007-node115-risk-deficit-collect/verify.py --report
+node115-risk-deficit-collect-extend-35c3200 0x35c3200..0x35c3316 status=relocation-qualified built=278 target=278
+  reloc +0x0053 kind=9  addend=-4  built=00000000 target=b1c2f102 -> 0x64df508 memcpy
+  reloc +0x0079 kind=9  addend=-4  built=00000000 target=23c2f102 -> 0x64df4a0 _rjem_sdallocx
+  reloc +0x00b3 kind=4  addend=-4  built=00000000 target=59a6df00 -> 0x43bd910 _RINvNvMs2_NtCslNYArtu3iFV_5alloc7raw_vecINtB8_11RawVecInnerpE7reserve21do_reserve_and_handleNtNtBa_5alloc6GlobalECseKVW2vfr6Sv_5recon
+  reloc +0x00d4 kind=4  addend=-4  built=00000000 target=78d7e202 -> 0x63f0a50 _Unwind_Resume
+  reloc +0x00ee kind=9  addend=-4  built=00000000 target=aec1f102 -> 0x64df4a0 _rjem_sdallocx
+  reloc +0x010a kind=9  addend=-4  built=00000000 target=92c1f102 -> 0x64df4a0 _rjem_sdallocx
+  reloc +0x0112 kind=4  addend=-4  built=00000000 target=3ad7e202 -> 0x63f0a50 _Unwind_Resume
+  bytes=278 raw_equal=251 relocation_field=28 non_relocation_differences=[]
+RE-007-node115-risk-deficit-collect: 1/1 complete FDEs relocation-qualified (0 raw-equal), 278 target bytes, 251 raw-equal bytes, 0 non-relocation differences, 0 unmatched, 3 negative controls rejected
+
+$ python3 research/work-items/RE-007-node115-risk-deficit-collect/verify.py --rebuild
+RE-007-node115-risk-deficit-collect: 1/1 complete FDEs relocation-qualified (0 raw-equal), 278 target bytes, 251 raw-equal bytes, 0 non-relocation differences, 0 unmatched, 3 negative controls rejected, rebuild identical
+
+$ readelf -rW artifacts/node/115/hl-node | grep -E "^0+64df508|^0+64df4a0"
+00000000064df4a0  0000000000000008 R_X86_64_RELATIVE                         635de30
+00000000064df508  0000000700000006 R_X86_64_GLOB_DAT      0000000000000000 memcpy@GLIBC_2.14 + 0
