@@ -17,6 +17,14 @@ pub struct Slab {
 
 impl Slab {
     #[inline]
+    pub(crate) fn get(&self, key: usize) -> Option<&BookOrder> {
+        match self.entries.get(key) {
+            Some(Slot::Occupied(o)) => Some(o),
+            _ => None,
+        }
+    }
+
+    #[inline]
     pub(crate) fn get_mut(&mut self, key: usize) -> Option<&mut BookOrder> {
         match self.entries.get_mut(key) {
             Some(Slot::Occupied(o)) => Some(o),

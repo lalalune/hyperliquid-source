@@ -7,6 +7,7 @@ mod err;
 pub mod events;
 pub mod ex;
 pub mod level;
+pub mod link;
 pub mod margin;
 pub mod order;
 pub mod order_quote;
@@ -45,4 +46,6 @@ pub fn anchor_all() {
     b(Slab::take_order::<u64> as fn(&mut _, usize, &mut Vec<u64>) -> _);
     b(Slab::unlink_order_caller::<BookEvent2b8> as fn(&mut _, usize, usize, &mut Vec<_>, &mut u64, Option<&'static mut _>) -> _);
     b(Slab::unlink_order_caller::<BookEvent2c8> as fn(&mut _, usize, usize, &mut Vec<_>, &mut u64, Option<&'static mut _>) -> _);
+    b(Slab::link::<BookEvent2b8> as fn(&mut _, _, usize, &mut Vec<_>, &mut u64, &mut level::Level, Option<usize>) -> usize);
+    b(Slab::link::<BookEvent2c8> as fn(&mut _, _, usize, &mut Vec<_>, &mut u64, &mut level::Level, Option<usize>) -> usize);
 }

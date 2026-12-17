@@ -10,8 +10,8 @@
 
 ## Result
 
-**9 windows / 4,304 B, all complete FDEs, 0 non-relocation differences, 3,960 B raw-equal.**
-Seven windows (3,704 B) are first-party functions. Two (600 B) are sysroot generics instantiated
+**11 windows / 6,438 B, all complete FDEs, 0 non-relocation differences, 5,961 B raw-equal.**
+Nine windows (5,838 B) are first-party functions. Two (600 B) are sysroot generics instantiated
 over reconstructed closures; they carry a `dependency` tag and get no first-party credit.
 
 | Target FDE | Size | Reconstruction (`harness/l1/src`) | Kind |
@@ -19,10 +19,11 @@ over reconstructed closures; they carry a `dependency` tag and get no first-part
 | `0x2c31ae0`, `0x5573bb0` (spot books at `+0x3ad8`), `0x5573680` (`+0x4648`) | 3 x 392 | `spot_cancel.rs` | first-party |
 | `0x556c5e0` (`+0x3ad8`), `0x556c780` (`+0x4648`) | 2 x 404 | `order_quote.rs` | first-party |
 | `0x58dfbc0` (0x2c8-byte events), `0x58dff20` (0x2b8) | 2 x 860 | `unlink.rs` | first-party |
+| `0x58df360` (0x2b8-byte events), `0x58df790` (0x2c8) | 2 x 1,067 | `link.rs` | first-party |
 | `0x46deb90` | 285 | `refpx.rs` closure in `<[usize; 2]>::map` | `rust-core` |
 | `0x5b840b0` | 315 | `with_books.rs` closure in `Vec::from_iter` | `rust-alloc` |
 
-Closure inventory after this packet: 41 / 180 FDEs have a window; 139 (736,844 B) do not.
+Closure inventory after this packet: 43 / 180 FDEs have a window; 137 (734,710 B) do not.
 
 ## Recovered semantics
 
@@ -46,6 +47,18 @@ Closure inventory after this packet: 41 / 180 FDEs have a window; 139 (736,844 B
      `first_normal` if it named this order, and removes the priority entry when there is one;
   5. saturating-subtracts the level total (`+0x70`) and count (`+0x78`), with no report;
   6. relinks the neighbours or the level's head and tail. A missing neighbour panics.
+- **Link** (`0x58df360`, `0x58df790`). `Slab::link(order, asset, &mut events, &mut total, &mut Level,
+  before: Option<usize>)` returns the new slot. In order, it
+  1. adds the size to the book total; an overflow is reported and saturates;
+  2. looks up `before`. A live order there gives the new order's neighbours; `None` or a vacant
+     slot means the tail;
+  3. pushes the `New` diff (event discriminant 2) with the order id of `before`, if any, and size;
+  4. fills the first free slot, or appends one. A live slot on the free list panics with
+     `expected vacant entry {key}`;
+  5. relinks the neighbours or the level's head and tail;
+  6. adds to the level total (reported, unlike in unlink) and saturating-adds 1 to the count.
+
+  It does not touch `first_normal` or the priority map.
 - **Priority key**. The argument of `0x4de02d0` is `{oid: u64, priority: u32}` in memory, but
   `priority` is stored first. With rustc 1.95.0 that order follows from declaring `priority`
   first. A derived `Ord` would then sort by priority before order id (inference).
@@ -86,6 +99,9 @@ binary is executed.
   not compared.
 - The `spot_cancel` bodies are private functions with a direct caller. LLVM's argument promotion
   then drops `sret`, which removes the `mov rax, rbx` return copy, as in the target.
+- `link.rs` runs the book-total add and one `Some(key)` through a trait resolved only at
+  instantiation, and tests `prev` with `is_none` before `if let`. These set the block order and are
+  not claimed as source structure.
 - `unlink.rs` tests the two queue ends through a trait resolved only at instantiation, and a second
   function owns an `Order`. The first sets the block order, the second keeps the order's drop glue
   out of line. Neither is claimed as source structure.
@@ -99,6 +115,8 @@ binary is executed.
   index helper from another codegen unit did not change that. It stays unmatched.
 - `Slab::unlink_order` with the size check written as `overflowing_sub`, with the end test written
   as a tuple match, or with links and order fields in one struct gives 836 to 847 bytes, not 860.
-- `Slab::link` (`0x58df360`, `0x58df790`, 1,067 B) was attempted: 1,031 bytes. It stays unmatched.
+- `0x23cd2d0` and `0x23cd700` (1,061 B) are `Slab::link` for the other exchange layout. `link.rs`
+  gives 1,067 bytes: it computes `node + 0x20` at entry, the target only on the landing pads.
+  They stay unmatched.
 - The tests require failure for a flipped non-relocation byte, a shifted window, a dropped
   relocation record and swapped compiled symbols.

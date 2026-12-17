@@ -26,3 +26,16 @@ pub trait QueueEnd {
 }
 impl QueueEnd for hl_re006_ob_ext::BookEvent2b8 {}
 impl QueueEnd for hl_re006_ob_ext::BookEvent2c8 {}
+
+/// Two steps of `Slab::link` behind a trait for the same reason as
+/// [`QueueEnd`]: a modelling device that fixes when they are inlined.
+pub trait LinkStep {
+    fn grow(total: &mut u64, sz: u64) {
+        crate::qty::add_alert(total, sz)
+    }
+    fn at(key: usize) -> Option<usize> {
+        Some(key)
+    }
+}
+impl LinkStep for hl_re006_ob_ext::BookEvent2b8 {}
+impl LinkStep for hl_re006_ob_ext::BookEvent2c8 {}
