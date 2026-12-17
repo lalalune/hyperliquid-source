@@ -1,5 +1,5 @@
-//! The 1 USD fee of a `usdSend` to a new account, as `0x4482740`, `0x4482950`
-//! and `0x4479590` share it in #115.
+//! The fees of a `usdSend` to a new account and of a `withdraw3`, which
+//! `0x4482950` and `0x4479590` share in #115.
 
 use std::collections::BTreeMap;
 use std::num::NonZeroU64;
@@ -33,9 +33,16 @@ fn signed(action: &[u8]) -> SignedAction<'_> {
 }
 
 fn send(to: &Address, amount: &str) -> Vec<u8> {
+    encode(UserAction::UsdSend { destination: &format_hex_20(to), amount, time: NOW })
+}
+
+fn withdraw(to: &Address, amount: &str) -> Vec<u8> {
+    encode(UserAction::Withdraw { destination: &format_hex_20(to), amount, time: NOW })
+}
+
+fn encode(action: UserAction<'_>) -> Vec<u8> {
     let mut signature_chain_id_le = [0; 32];
     signature_chain_id_le[..3].copy_from_slice(&[0xee, 0x6e, 0x06]);
-    let action = UserAction::UsdSend { destination: &format_hex_20(to), amount, time: NOW };
     UserSignedAction { signature_chain_id_le, chain: ChainSelector::Testnet, action }
         .encode(ContainerMode::Map, DataMode::Binary)
         .unwrap()
@@ -174,4 +181,55 @@ fn the_fee_clears_the_mark_of_a_deposit() {
     let (user, result) = net.run(&send(&free, "1"), true);
     assert_eq!(result, Ok(ActionResult::Applied));
     assert!(net.engine.l1_validators().unpaid.contains(&user));
+}
+
+#[test]
+fn a_withdrawal_goes_to_the_bridge_without_its_fee() {
+    let mut net = Net::new("withdraw");
+    net.stake(&[(A, 1), (B, 2)]);
+    *net.engine.withdraw_fee_mut() = Some(1_000_000);
+    net.engine.bridge2_state_mut().bal = 10_000_000;
+    let (user, result) = net.run(&withdraw(&NEW, "2.5"), true);
+    assert_eq!(result, Ok(ActionResult::Applied));
+    assert_eq!(net.engine.perps_mut().balances[&user], 500_000);
+    // The destination is an address of the other chain, and gets nothing here.
+    assert_eq!(net.others(user), [(A, 333_333), (B, 666_666), (SHARE, 0), (REST, 1)].into());
+    assert!(net.engine.l1_validators().unpaid.is_empty());
+    let bridge = net.engine.bridge2_state();
+    assert_eq!(bridge.bal, 8_500_000);
+    let rows: Vec<_> = bridge.pending_withdrawals.values().collect();
+    assert_eq!(rows.len(), 1);
+    let row = (rows[0].user, rows[0].destination, rows[0].usd, rows[0].nonce);
+    assert_eq!(row, (user, NEW, 1_500_000, NOW * 1_000));
+
+    let root = net.engine.abci_state_root();
+    net.engine.persist_checkpoint().unwrap();
+    let mut engine = NodeEngine::open_or_restore(ChainName::Testnet, &net.dir).unwrap();
+    assert_eq!(engine.abci_state_root(), root);
+    assert_eq!(*engine.withdraw_fee_mut(), Some(1_000_000));
+    assert_eq!(engine.bridge2_state().pending_withdrawals.len(), 1);
+}
+
+#[test]
+fn refused_withdrawals_change_nothing() {
+    let mut net = Net::new("refused");
+    let (_, result) = net.run(&withdraw(&NEW, "2.5"), false);
+    assert_eq!(result, Err("block refused: action 0: withdraw3 is not implemented".into()));
+    *net.engine.withdraw_fee_mut() = Some(1_000_000);
+    net.engine.bridge2_state_mut().bal = 3_500_000;
+    for (to, amount, tag) in [
+        (NEW, "0", 0x31),
+        (NEW, "3.500001", 0x28),
+        (NEW, "3.5", 0x34),
+        (NEW, "1", 0x5f),
+        ([0; 20], "2", 0x3a),
+    ] {
+        let (user, result) = net.run(&withdraw(&to, amount), true);
+        assert_eq!(result, Ok(ActionResult::Rejected(tag)), "{amount}");
+        assert_eq!(net.engine.perps_mut().balances[&user], 3_000_000);
+        assert!(net.engine.l1_validators().unpaid.contains(&user));
+    }
+    let bridge = net.engine.bridge2_state();
+    assert_eq!((bridge.bal, bridge.pending_withdrawals.len()), (3_500_000, 0));
+    assert_eq!(net.fee_value(), 0);
 }

@@ -56,7 +56,7 @@ cargo +1.95.0 test --offline --locked --manifest-path src/hl-node/Cargo.toml
 - Nothing in `hl-node` fills the validator store but its API: the actions that register validators there and force an
   epoch are not run in blocks. Without a store, or without a market, a block with a vote is refused.
 - The DEX total, the user totals, the event and the table at `+0x5d0` that `0x2c01570` pays from are not stored.
-- A `spotSend` that owes the fee still refuses the whole block. A `usdSend` pays it if the state has trades.
+- A `spotSend` that owes the fee still refuses the whole block. A `usdSend` pays it.
 - After its first snapshot #115 prepares a signature round of the bridge (`0x3688f90`). That is not done.
 - Votes are stored by signer and not by the 32-byte key of the validator. This differs if a validator changes its
   signer while a deposit is open.
@@ -64,4 +64,5 @@ cargo +1.95.0 test --offline --locked --manifest-path src/hl-node/Cargo.toml
 
 ## Next
 
-Run `withdraw3` in `hl-node` blocks, with the fee as in `Venue::pay_fee`.
+`withdraw3` runs in blocks too, see [its packet](../RE-011-node115-withdraw3/README.md). The votes and signatures of
+validators on a withdrawal are next.

@@ -50,8 +50,8 @@ counts in the fee tracker. Then the byte at `+0x3e` is cleared.
 
 ## Limits
 
-- A send with a fee refuses the whole block after the checks of step 6 if the state has no
-  trades, since the fee routes and the price are stored with those.
+- A send with a fee refuses the whole block after the checks of step 6 if the validators
+  leave some of it and the state has no trades. The fee routes are stored with those.
 - The address at `+0x12d` is not stored, so the third case does not occur. Neither do the
   other effects on the user row, what waits for the new account, and the classes of
   accounts. The byte at `+0x3e` is the mark of

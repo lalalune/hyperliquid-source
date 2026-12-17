@@ -213,8 +213,7 @@ pub(crate) fn send(
     if units <= fee {
         return Ok(Err(TAG_LESS_THAN_FEE));
     }
-    let available = quantity(&perp_side(house, user)?, user).map_err(|e| format!("{e:?}"))?;
-    if available < units {
+    if withdrawable(house, user)? < units {
         return Ok(Err(TAG_NOT_WITHDRAWABLE));
     }
     let delta = i64::try_from(units).map_err(|_| "amount out of range")?;
@@ -225,6 +224,11 @@ pub(crate) fn send(
     *balance = balance.saturating_add(delta - fee as i64);
     last_sends.insert(user, at);
     Ok(Ok(fee))
+}
+
+/// `0x446bdd0`, what can leave the perpetual balance of `user`.
+pub(crate) fn withdrawable(house: &PerpDexClearinghouse, user: Address) -> Result<u64, String> {
+    quantity(&perp_side(house, user)?, user).map_err(|e| format!("{e:?}"))
 }
 
 /// `0x2bfad60`. An account is new if it has no row in the perpetual or the spot
