@@ -3,14 +3,14 @@ targets refused by the operand check: []
 reasons: {}
 rebuild equals the stored record
 target a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
-functions 158 bytes 294817 distinct bodies 48 raw-equal bytes 280049
-operands {'got': 588, 'location': 296, 'bytes': 17, 'callee': 2594, 'stand-in': 444}
-compared callees with equal code 2590 with other code 4
-controls {'flipped bits refused': 329, 'shifted starts refused': 316, 'omitted relocations refused': 3939}
+functions 252 bytes 468826 distinct bodies 81 raw-equal bytes 445256
+operands {'got': 983, 'location': 468, 'bytes': 17, 'callee': 4213, 'stand-in': 653}
+compared callees with equal code 4209 with other code 4
+controls {'flipped bits refused': 522, 'shifted starts refused': 504, 'omitted relocations refused': 6334}
 
 $ python3 rebuild.py
 target a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
-functions 158 bytes 294817 distinct bodies 48 raw-equal bytes 280049
-operands {'got': 588, 'location': 296, 'bytes': 17, 'callee': 2594, 'stand-in': 444}
-compared callees with equal code 2590 with other code 4
-controls {'flipped bits refused': 329, 'shifted starts refused': 316, 'omitted relocations refused': 3939}
+functions 252 bytes 468826 distinct bodies 81 raw-equal bytes 445256
+operands {'got': 983, 'location': 468, 'bytes': 17, 'callee': 4213, 'stand-in': 653}
+compared callees with equal code 4209 with other code 4
+controls {'flipped bits refused': 522, 'shifted starts refused': 504, 'omitted relocations refused': 6334}
