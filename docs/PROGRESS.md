@@ -9,7 +9,7 @@ Full-scope acceptance reviewed on **2026-12-17**.
 | Required node component | Accepted gates | Milestones | Compared implementation bytes | Registered implementation windows |
 | --- | ---: | ---: | ---: | ---: |
 | [Foundation utilities](COMPONENTS.md#foundation) | 3/4 | 75% | 1,987,051 | 2,350 |
-| [Serialization fork](COMPONENTS.md#serialization) | 3/4 | 75% | 39,923 | 178 |
+| [Serialization fork](COMPONENTS.md#serialization) | 3/4 | 75% | 41,082 | 179 |
 | [Storage and snapshots](COMPONENTS.md#storage) | 3/4 | 75% | 51,553 | 142 |
 | [Network transport](COMPONENTS.md#transport) | 3/4 | 75% | 59,915 | 142 |
 | [Consensus](COMPONENTS.md#consensus) | 3/4 | 75% | 195,380 | 677 |
@@ -19,11 +19,11 @@ Full-scope acceptance reviewed on **2026-12-17**.
 | [Action dispatch and handlers](COMPONENTS.md#action-dispatch) | 3/4 | 75% | 216,621 | 281 |
 | [Exchange orchestration](COMPONENTS.md#exchange) | 3/4 | 75% | 116,812 | 423 |
 | [Order books and matching](COMPONENTS.md#orderbook) | 3/4 | 75% | 138,686 | 478 |
-| [Clearinghouses and risk](COMPONENTS.md#risk) | 3/4 | 75% | 145,490 | 628 |
+| [Clearinghouses and risk](COMPONENTS.md#risk) | 3/4 | 75% | 152,502 | 632 |
 | [Assets and fixed-point quantities](COMPONENTS.md#assets) | 3/4 | 75% | 123,146 | 387 |
 | [Fees and volume](COMPONENTS.md#fees) | 3/4 | 75% | 54,937 | 178 |
 | [Vaults and subaccounts](COMPONENTS.md#vaults) | 3/4 | 75% | 65,780 | 182 |
-| [Bridge and withdrawals](COMPONENTS.md#bridge) | 3/4 | 75% | 105,869 | 243 |
+| [Bridge and withdrawals](COMPONENTS.md#bridge) | 3/4 | 75% | 106,694 | 245 |
 | [HyperEVM execution](COMPONENTS.md#evm) | 3/4 | 75% | 455,470 | 256 |
 | [Staking and validator lifecycle](COMPONENTS.md#staking) | 3/4 | 75% | 610,687 | 524 |
 | [DEX registry](COMPONENTS.md#dex-registry) | 3/4 | 75% | 216,229 | 418 |
@@ -73,9 +73,9 @@ Both complete source and target extents are authenticated. These candidates have
 
 ## Full target coverage
 
-Compared .text: 39,810,275/83,719,936 bytes (47.55173%). Raw-equal positions: 38,809,028/83,719,936 (46.35578%). Whole ELF reproduced: no.
+Compared .text: 39,819,271/83,719,936 bytes (47.56247%). Raw-equal positions: 38,817,429/83,719,936 (46.36581%). Whole ELF reproduced: no.
 
-Of 135,313 node #115 unwind-index entries, 96,675 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
+Of 135,313 node #115 unwind-index entries, 96,682 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
 | Whole ELF bytes | .text bytes | Other executable bytes | Allocated data/metadata bytes | Zero-fill bytes |
 | ---: | ---: | ---: | ---: | ---: |
@@ -4776,7 +4776,7 @@ Of 135,313 node #115 unwind-index entries, 96,675 start at the address of a comp
 | [Remove votes (0x36898b0)](../research/work-items/RE-011-node115-bridge-identity-batch-20/records.json) | `0x36898b0..0x3689fc5` | Rust 1.95.0 bridge::hard_quorum, thin LTO, import limit 71, tree map release kept as a call | 1,749/1,813 (96.47%) |
 | [Release signature entry (0x36d5a80)](../research/work-items/RE-011-node115-bridge-identity-batch-20/records.json) | `0x36d5a80..0x36d5b4c` | Rust 1.95.0 bridge::hard_quorum, thin LTO, import limit 71, tree map release kept as a call | 186/204 (91.18%) |
 | [Release vote entry (0x36d42f0)](../research/work-items/RE-011-node115-bridge-identity-batch-20/records.json) | `0x36d42f0..0x36d43ba` | Rust 1.95.0 bridge::hard_quorum, thin LTO, import limit 71, tree map release kept as a call | 184/202 (91.09%) |
-| [Arbitrum Bridge2/Usdc2 contract-address registry with contract_addresses/<chain>.json overlay (0x154d390)](../research/work-items/RE-001-i3917-bridge-arbitrum-contract-registry/records.json) | `0x154d390..0x154e96a` | Rust 1.95.0 probe model of base/src/cid.rs contract_addresses with opaque file_exists, read_json and Display boundaries, thin LTO, unlinked object | 5,242/5,594 (93.71%) |
+| [Arbitrum Bridge2 and Usdc2 contract-address registry with the per-chain contract_addresses json overlay, 0x154d390](../research/work-items/RE-001-i3917-bridge-arbitrum-contract-registry/records.json) | `0x154d390..0x154e96a` | Rust 1.95.0 probe model of the base/src/cid.rs contract registry with opaque file_exists, read_json, key, parse and Display boundaries, thin LTO, unlinked object | 5,242/5,594 (93.71%) |
 | [Find a vote row by key (0x4557cc0)](../research/work-items/RE-011-node115-bridge-identity-batch-21/records.json) | `0x4557cc0..0x4557fa3` | Rust 1.95.0 standard library code and drop glue reached from bridge::small_map, thin LTO | 719/739 (97.29%) |
 | [Remove a signature row from the tree (0x37127f0)](../research/work-items/RE-011-node115-bridge-identity-batch-21/records.json) | `0x37127f0..0x371294e` | Rust 1.95.0 standard library code and drop glue reached from bridge::small_map, thin LTO | 310/350 (88.57%) |
 | [Remove a vote row from the tree (0x3712690)](../research/work-items/RE-011-node115-bridge-identity-batch-21/records.json) | `0x3712690..0x37127ee` | Rust 1.95.0 standard library code and drop glue reached from bridge::small_map, thin LTO | 310/350 (88.57%) |
@@ -4811,6 +4811,8 @@ Of 135,313 node #115 unwind-index entries, 96,675 start at the address of a comp
 | [Build a tree from vote rows (0x388d4b0)](../research/work-items/RE-011-node115-bridge-identity-batch-23/records.json) | `0x388d4b0..0x388d68b` | Rust 1.95.0 bridge::small_map, bridge::hard_quorum and the standard library code they reach, thin LTO | 420/475 (88.42%) |
 | [Collect ordinary voters with signatures (0x451e6e0)](../research/work-items/RE-011-node115-bridge-identity-batch-23/records.json) | `0x451e6e0..0x451e887` | Rust 1.95.0 bridge::small_map, bridge::hard_quorum and the standard library code they reach, thin LTO | 387/423 (91.49%) |
 | [Collect ordinary voters (0x451d640)](../research/work-items/RE-011-node115-bridge-identity-batch-23/records.json) | `0x451d640..0x451d7e7` | Rust 1.95.0 bridge::small_map, bridge::hard_quorum and the standard library code they reach, thin LTO | 387/423 (91.49%) |
+| [Contract registry per-chain conversion fold over the EvmChain map IntoIter, 0x155c8d0](../research/work-items/RE-001-i3917-bridge-arbitrum-contract-registry/records.json) | `0x155c8d0..0x155ca52` | Rust 1.95.0 probe model of the base/src/cid.rs contract registry with opaque file_exists, read_json, key, parse and Display boundaries, thin LTO, unlinked object | 362/386 (93.78%) |
+| [Contract registry row fold, short-string key and 20-byte address parse per entry, 0x155cd10](../research/work-items/RE-001-i3917-bridge-arbitrum-contract-registry/records.json) | `0x155cd10..0x155cec7` | Rust 1.95.0 probe model of the base/src/cid.rs contract registry with opaque file_exists, read_json, key, parse and Display boundaries, thin LTO, unlinked object | 391/439 (89.07%) |
 | [l1/governance VoteChoice RMP visit_str (0x23c18b0)](../research/work-items/RE-008-alt-selector-tables/records.json) | `0x23c18b0..0x23c1926` | first-party clean-room rebuild | 118/118 (100.00%) |
 | [l1/governance VoteChoice RMP visit_str (0x3bd6f00)](../research/work-items/RE-008-alt-selector-tables/records.json) | `0x3bd6f00..0x3bd6f76` | first-party clean-room rebuild | 118/118 (100.00%) |
 | [l1/governance VoteChoice RMP visit_str (0x4d69bd0)](../research/work-items/RE-008-alt-selector-tables/records.json) | `0x4d69bd0..0x4d69c46` | first-party clean-room rebuild | 118/118 (100.00%) |
@@ -10327,6 +10329,7 @@ Of 135,313 node #115 unwind-index entries, 96,675 start at the address of a comp
 | [serialization Decode of an unidentified repr(C) struct {20-byte address newtype (two layers), signature {r, s, v}} (0x24e80f0, calls -> 0x2cd7d20, 0x2cd7830)](../research/work-items/RE-005-node115-serialization-addr20-signature-decode/records.json) | `0x24e80f0..0x24e829c` | first-party clean-room rebuild | 428/428 (100.00%) |
 | [serialization Decode of an unidentified repr(C) struct {20-byte address newtype (two layers), signature {r, s, v}} (0x29357b0, calls -> 0x2cd7d20, 0x2cd7830)](../research/work-items/RE-005-node115-serialization-addr20-signature-decode/records.json) | `0x29357b0..0x293595c` | first-party clean-room rebuild | 428/428 (100.00%) |
 | [serialization Decode of an unidentified repr(C) struct {20-byte address newtype (two layers), u64, signature {r, s, v}} (0x2935960, calls -> 0x2cd7d20, 0x2cd7ac0, 0x2cd7830)](../research/work-items/RE-005-node115-serialization-addr20-signature-decode/records.json) | `0x2935960..0x2935ad7` | first-party clean-room rebuild | 375/375 (100.00%) |
+| [serialization bincode_fork decode_from_slice::<AbciStreamGreeting, Configuration> (0x5821aa0)](../research/work-items/RE-005-node115-serialization-abci-greeting-decode-from-slice/records.json) | `0x5821aa0..0x5821f27` | first-party clean-room rebuild | 1,080/1,159 (93.18%) |
 | [l1/c_staking StakingLink (3-variant) RMP visit_str (0x25d1ea0)](../research/work-items/RE-008-alt-selector-tables/records.json) | `0x25d1ea0..0x25d1f39` | first-party clean-room rebuild | 153/153 (100.00%) |
 | [l1/c_staking StakingLink (3-variant) RMP visit_str (0x468cd50)](../research/work-items/RE-008-alt-selector-tables/records.json) | `0x468cd50..0x468cde9` | first-party clean-room rebuild | 153/153 (100.00%) |
 | [l1/c_staking StakingLink (3-variant) RMP visit_str (0x5355580)](../research/work-items/RE-008-alt-selector-tables/records.json) | `0x5355580..0x5355619` | first-party clean-room rebuild | 153/153 (100.00%) |
@@ -96773,5 +96776,9 @@ Of 135,313 node #115 unwind-index entries, 96,675 start at the address of a comp
 | [consensus drop_in_place of an async fn future (state +0xf70) whose awaitee is an async fn future holding a struct { F, nested Arc-enum struct } (0x5a44740); sibling of 0x5a48650](../research/work-items/RE-008-node115-consensus-nested-future-drop-bytes/records.json) | `0x5a44740..0x5a447a1` | first-party clean-room rebuild | 84/97 (86.60%) |
 | [freeze::change_users (RE-004 i3908-b14 reconstruction; lead l1/src/spot_meta.rs)](../research/work-items/RE-004-i3908-b14-token-users-and-pairs/README.md) | `0x3c4ac20..0x3c4ae24` | first-party clean-room rebuild | 496/516 (96.12%) |
 | [tokens::first_two (RE-004 i3908-b14 reconstruction; lead l1/src/spot_meta.rs)](../research/work-items/RE-004-i3908-b14-token-users-and-pairs/README.md) | `0x3c4af90..0x3c4b199` | first-party clean-room rebuild | 481/521 (92.32%) |
+| [SerializeMap::serialize_entry::<str, Vec<pair>> for serde_json Compound<&mut Vec<u8>, PrettyFormatter>: serialize_key 0x4713ba0, then a pretty JSON array of 0x60-byte elements, each written as the pair [u64 at +0x58 (itoa u64 write 0x3d169d0), 4-key question struct at +0x0 (call 0x3c03c10)] (0x4649b80)](../research/work-items/RE-007-node115-risk-question-entry/records.json) | `0x4649b80..0x464a259` | first-party clean-room rebuild | 1,642/1,753 (93.67%) |
+| [Same serialize_entry::<str, Vec<pair>> shape as 0x4649b80 with 0x78-byte elements: [u64 at +0x70, 5-key Question serializer at +0x0 (call 0x3c0c1e0)] (0x466e1a0)](../research/work-items/RE-007-node115-risk-question-entry/records.json) | `0x466e1a0..0x466e879` | first-party clean-room rebuild | 1,642/1,753 (93.67%) |
+| [Same serialize_entry::<str, Vec<pair>> shape as 0x4649b80 with 0xa0-byte elements: [u64 at +0x98, 5-key OutcomeSpec-shaped serializer at +0x0 (call 0x3c050b0)] (0x464fb00)](../research/work-items/RE-007-node115-risk-question-entry/records.json) | `0x464fb00..0x46501d9` | first-party clean-room rebuild | 1,642/1,753 (93.67%) |
+| [Same serialize_entry::<str, Vec<pair>> shape as 0x4649b80 with 0xc0-byte elements: [u64 at +0xb8, 3-key o/f/d serializer, not registered (parked: 678 B target vs 558 B rebuild) at +0x0 (call 0x3c033f0)] (0x465cac0)](../research/work-items/RE-007-node115-risk-question-entry/records.json) | `0x465cac0..0x465d199` | first-party clean-room rebuild | 1,642/1,753 (93.67%) |
 
 The window list is not a function census. Data, calls, ABI, relocations and whole-program behavior remain acceptance requirements.
