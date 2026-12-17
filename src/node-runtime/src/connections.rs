@@ -12,7 +12,7 @@ pub use evm_kvs::recv_evm_kvs_pages;
 pub use quorum::{SignatureListResult, StateMapPolicy, state_quorum, state_signature_quorum};
 pub use snapshot::{CachedGossipState, EvmKvsSource, GossipNext, GossipSession, GossipSnapshot};
 pub use startup::{
-    GossipStateRestore, ReceivedGossipState, RestoredGossipState, StateQuorum, StateVote,
+    AdmittedState, GossipStateRestore, ReceivedGossipState, RestoredGossipState, StateQuorum, StateVote,
 };
 
 use core::fmt;

@@ -1,0 +1,95 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+Python 3.12.3
+3d4b3b09d73f0a91302828b57d59be29079b6b6100ce2fd367aefc5f9cf05aa6  src/hl-node/Cargo.lock
+97f3072ddab64b93fe9af98266f6ff215fe30a12b7ce6b51e9ec4cb4abfb2cf5  src/hl-node/src/cli.rs
+60484eb326d515bb0f4bafe7e1d6e6699926e9727df4f03911683a4866feb024  src/hl-node/tests/nonvalidator_startup.rs
+cf6be106437c6d9a51eb6058428820fd01a1440641381dd1ad660022f2333e3c  src/node-runtime/src/peer_sync.rs
+f88264bf9a904e65e2049d2db0585eeff5cfecb5612bd7911ca89a5d06bdd9a1  src/node-runtime/src/peer_sync/candidates.rs
+running 6 tests
+test cli_parses_all_14_node115_subcommands_and_aliases ... ok
+test sandbox_health_does_not_report_the_local_chain_address ... ok
+test cli_rejects_invalid_node115_validator_inputs ... ok
+test workspace_health_links_all_26_first_party_crates ... ok
+test reconstructed_binary_requires_a_chain_before_running_an_offline_command ... ok
+test compiled_hl_node_binary_runs_offline_version_help_and_dry_run ... ok
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+running 1 test
+test dry_run_uses_the_working_directory_override_before_restoring_state ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+running 11 tests
+test chain_gate_precedes_loading_and_listener ... ok
+test alerter_records_use_provider_order_and_independent_fallbacks ... ok
+test checkpoint::fresh_checks_chain_but_stale_and_missing_seed_the_child ... ok
+test checkpoint::root_deadline_and_freeze_are_applied_once_before_retries ... ok
+test decimal_rejections_do_not_replace_an_earlier_index ... ok
+test ready::absent_vector_selects_chain_table_after_bind ... ok
+test mode_two_checks_both_directories_only_after_explicit_enable ... ok
+test required_policy_crosses_first_poll_or_stops_startup ... ok
+test checkpoint::override_snapshot_is_owned_and_preserves_failed_and_repeated_roots ... ok
+test checkpoint::selected_override_survives_file_removal_and_wait_interruption ... ok
+test ready::pending_listener_defers_override_and_retains_policy ... ok
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 2 tests
+test attached_switch_spelling_is_a_path_but_separate_switch_is_not ... ok
+test pending_child_values_preserve_scan_errors_and_command_actions ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 2 tests
+test chain_callbacks_precede_occurrence_limit ... ok
+test recursive_results_precede_the_parent_callback ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+792 projected selections matched
+running 6 tests
+test cli_parses_all_14_node115_subcommands_and_aliases ... ok
+test cli_rejects_invalid_node115_validator_inputs ... ok
+test sandbox_health_does_not_report_the_local_chain_address ... ok
+test workspace_health_links_all_26_first_party_crates ... ok
+test reconstructed_binary_requires_a_chain_before_running_an_offline_command ... ok
+test compiled_hl_node_binary_runs_offline_version_help_and_dry_run ... ok
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 1 test
+test dry_run_uses_the_working_directory_override_before_restoring_state ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+running 11 tests
+test chain_gate_precedes_loading_and_listener ... ok
+test alerter_records_use_provider_order_and_independent_fallbacks ... ok
+test checkpoint::fresh_checks_chain_but_stale_and_missing_seed_the_child ... ok
+test checkpoint::root_deadline_and_freeze_are_applied_once_before_retries ... ok
+test decimal_rejections_do_not_replace_an_earlier_index ... ok
+test ready::absent_vector_selects_chain_table_after_bind ... ok
+test mode_two_checks_both_directories_only_after_explicit_enable ... ok
+test checkpoint::selected_override_survives_file_removal_and_wait_interruption ... ok
+test required_policy_crosses_first_poll_or_stops_startup ... ok
+test checkpoint::override_snapshot_is_owned_and_preserves_failed_and_repeated_roots ... ok
+test ready::pending_listener_defers_override_and_retains_policy ... ok
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 2 tests
+test pending_child_values_preserve_scan_errors_and_command_actions ... ok
+test attached_switch_spelling_is_a_path_but_separate_switch_is_not ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 2 tests
+test chain_callbacks_precede_occurrence_limit ... ok
+test recursive_results_precede_the_parent_callback ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+792 projected selections matched
+running 7 tests
+test append_uses_final_flags_and_keeps_duplicates_without_an_admission_cap ... ok
+test empty_snapshot_and_disabled_discovery_do_not_issue_rpcs ... ok
+test rejection_sampling_and_reshuffle_precede_every_pop ... ok
+test selected_chain_and_live_greeting_reach_connector_before_discovery ... ok
+test failed_connector_can_discover_over_loopback_and_retry_after_wrong_variant ... ok
+test live_stream_checks_all_six_replies_and_retains_the_next_frame ... ok
+test live_stream_bounds_the_reply_and_decodes_before_selecting_a_variant ... ok
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+a058890289d16b464bb2daa04ea69bac43903c3896021a812b5e4cc6cce1045f  src/node-runtime/src/connections.rs
+5d37c68fff67a786a1f736680e338d05d2a5fa842a1adcde854431f14db1c732  src/node-runtime/src/connections/startup.rs
+f07952aba4015ecbdb24775277638d6470d59ef6f2f8b1e717a85468556f666f  src/node-runtime/Cargo.lock
+Pinned upstream binary, signature and public key match.
+python3 tools/verify_imports.py
+Verified 39 imported files and all pinned source repositories.
+python3 tools/verify_packets.py
+Verified 7808 evidence-packet manifests and 54812 entries (0 grandfathered rows reference no committed file).
+python3 tools/catalogue.py --check
+Catalogue and progress tables match pinned inputs.
+0

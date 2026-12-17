@@ -784,6 +784,52 @@ impl CatchUpPeers<'_> {
     }
 }
 
+/// Mode-2 state request at 0x2ad7ff7. The connector owns I/O and
+/// scheduling. Its outer timeout differs from the per-chunk deadline.
+#[cfg(unix)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct CatchUpRequest {
+    pub peer: std::net::SocketAddrV4,
+    pub timeout: std::time::Duration,
+    pub greeting: net_utils::gossip::TcpGreeting,
+    pub reply_limit: u64,
+}
+
+#[cfg(unix)]
+impl CatchUpPeers<'_> {
+    /// Consume one peer even if the exchange or admission fails. The
+    /// caller supplies one decoded reply and the local trust decisions.
+    /// Success stops before state decoding and checkpoint storage.
+    pub fn request_state(
+        &mut self,
+        random_word: impl FnMut() -> u64,
+        exchange: impl FnOnce(
+            CatchUpRequest,
+        ) -> Result<net_utils::AbciStreamGreeting, node_runtime::NodeError>,
+        quorum: impl FnMut(&node_runtime::StateVote, node_runtime::StateQuorum<'_>) -> bool,
+    ) -> Option<Result<node_runtime::connections::AdmittedState, node_runtime::NodeError>> {
+        use net_utils::gossip::{BroadcastGroup, TcpGreeting, TcpId};
+        use node_runtime::{EvmCheckpointHome, NodePort};
+
+        let (ip, _) = self.select_peer(random_word)?;
+        // 0x2af4ce0 and 0x2af4ce9 supply (1, 0) regardless of the
+        // split_client_blocks setting used by the live stream.
+        let request = CatchUpRequest {
+            peer: std::net::SocketAddrV4::new(ip, NodePort::Gossip.port()),
+            timeout: std::time::Duration::from_secs(60),
+            greeting: TcpGreeting {
+                send_abci: true,
+                broadcast_group: BroadcastGroup::Default,
+                id: TcpId::Live,
+            },
+            reply_limit: EvmCheckpointHome::STATE_GREETING_LIMIT,
+        };
+        Some(
+            exchange(request).and_then(|reply| EvmCheckpointHome::admit_state_reply(reply, quorum)),
+        )
+    }
+}
+
 #[cfg(unix)]
 impl<L> NonValidatorGossip<L> {
     fn current_config(&self) -> &node_runtime::GossipConfigInner {

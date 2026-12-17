@@ -576,6 +576,7 @@ mod checkpoint {
         );
         drop(ready);
         let handoff = result.unwrap();
+        check_request(&handoff);
         let mut peers = handoff.catch_up_peers().unwrap();
         let mut draws = 0;
         for (last, count) in [(9, 3), (4, 5), (7, 6), (4, 6), (9, 9)] {
@@ -601,5 +602,87 @@ mod checkpoint {
         assert_eq!(config.chain, Chain::Mainnet);
         assert!(!config.try_new_peers);
         assert!(config.split_client_blocks);
+    }
+
+    fn check_request(handoff: &hl_node::cli::CheckpointHandoff) {
+        use net_utils::{AbciStreamGreeting, GreetingHash};
+        use node_runtime::StateQuorum;
+        let mut attempts = handoff.catch_up_peers().unwrap();
+        let check = |req: hl_node::cli::CatchUpRequest, last| {
+            assert_eq!(req.peer.ip().octets(), [192, 0, 2, last]);
+            assert_eq!(req.peer.port(), 4001);
+            assert_eq!(req.timeout, Duration::from_secs(60));
+            assert_eq!(req.reply_limit, 4_000_000_000);
+            assert_eq!(
+                bincode_fork::encode_to_vec(req.greeting, bincode_fork::standard()).unwrap(),
+                [1, 0, 0]
+            );
+        };
+        let skip = |_: &node_runtime::StateVote, _: StateQuorum<'_>| panic!("unexpected quorum");
+        assert!(matches!(
+            attempts.request_state(
+                || 0,
+                |req| {
+                    check(req, 9);
+                    Ok(AbciStreamGreeting::Kind3)
+                },
+                skip
+            ),
+            Some(Err(NodeError::PeerInconsistentGreeting))
+        ));
+        let blob = vec![0x91, 0x01];
+        let last = [7; 32];
+        let first = node115_abci::abci_hash::compute_linked_l1_digest(&blob, &last);
+        let reply = || AbciStreamGreeting::Kind0 {
+            height: 37,
+            blob: bincode_fork::ByteVec(blob.clone()),
+            hash: Box::new(GreetingHash::Signatures {
+                first,
+                left: vec![],
+                right: vec![],
+                last,
+            }),
+        };
+        let mut gates = vec![];
+        let admitted = attempts
+            .request_state(
+                || 0,
+                |req| {
+                    check(req, 4);
+                    Ok(reply())
+                },
+                |vote, gate| {
+                    assert_eq!((vote.height, vote.l1_hash), (37, first));
+                    gates.push(match gate {
+                        StateQuorum::Left(_) => 0,
+                        StateQuorum::Right(_) => 1,
+                        _ => panic!(),
+                    });
+                    true
+                },
+            )
+            .unwrap()
+            .unwrap();
+        assert_eq!(gates, [0, 1]);
+        assert_eq!(admitted.serialized_state.0, blob);
+        assert!(matches!(
+            attempts.request_state(
+                || 0,
+                |_| Ok(reply()),
+                |_, gate| {
+                    assert!(matches!(gate, StateQuorum::Left(_)));
+                    false
+                }
+            ),
+            Some(Err(NodeError::L1HashNoQuorum))
+        ));
+        let mut corrupt = reply();
+        if let AbciStreamGreeting::Kind0 { blob, .. } = &mut corrupt {
+            blob.0[0] ^= 1;
+        }
+        assert!(matches!(
+            attempts.request_state(|| 0, |_| Ok(corrupt), |_, _| true),
+            Some(Err(NodeError::L1HashMismatch { .. }))
+        ));
     }
 }
