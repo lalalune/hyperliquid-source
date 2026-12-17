@@ -46,6 +46,10 @@ fn blocking_out(s: String, a: std::sync::Arc<u64>, pod: [u64; 120]) -> tokio::ta
 }
 
 fn main() {
+    let ctx = hl_resid_btmap::Ctx { base: 3 };
+    let name = String::from("db");
+    println!("{:?}", hl_resid_btmap::build_map(&ctx, &name, std::env::args().count() > 2));
+    println!("{}", hl_resid_btmap::ballast::run(std::env::args().count() as u64));
     let _ = &ALLOC;
     for a in std::env::args() {
         let e = adhoc(a.clone());

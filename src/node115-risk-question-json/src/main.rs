@@ -33,13 +33,23 @@ pub struct Question {
     pub settled: BTreeSet<(u64, u64)>,
 }
 
+#[derive(Serialize, Default)]
+pub struct TaggedName {
+    #[serde(rename = "t")]
+    pub tag: std::cell::Cell<u64>,
+    #[serde(rename = "n")]
+    pub name: String,
+}
+
 type Pretty<'a> = serde_json::Serializer<&'a mut Vec<u8>, serde_json::ser::PrettyFormatter<'a>>;
 
 fn main() {
     black_box(<QuestionSpec as Serialize>::serialize::<&'static mut Pretty<'static>> as fn(&QuestionSpec, &'static mut Pretty<'static>) -> Result<(), serde_json::Error>);
     black_box(<Question as Serialize>::serialize::<&'static mut Pretty<'static>> as fn(&Question, &'static mut Pretty<'static>) -> Result<(), serde_json::Error>);
+    black_box(<TaggedName as Serialize>::serialize::<&'static mut Pretty<'static>> as fn(&TaggedName, &'static mut Pretty<'static>) -> Result<(), serde_json::Error>);
     let mut out = Vec::new();
     serde_json::to_writer_pretty(&mut out, &black_box(QuestionSpec::default())).unwrap();
     serde_json::to_writer_pretty(&mut out, &black_box(Question::default())).unwrap();
+    serde_json::to_writer_pretty(&mut out, &black_box(TaggedName::default())).unwrap();
     black_box(out);
 }

@@ -1,14 +1,15 @@
-RE-007 node #115: risk question-book pretty-JSON serializers 0x3c03c10 and 0x3c0c1e0
+RE-007 node #115: risk question-book pretty-JSON serializers 0x3c03c10, 0x3c05360 and 0x3c0c1e0
 
 Lane: risk (#3916). Target: artifacts/node/115/hl-node, SHA-256 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301.
 
-Result: 2 complete FDE windows newly registered, both relocation-qualified, 705 target bytes (606 raw-equal,
+Result: 3 complete FDE windows newly registered, all relocation-qualified, 1,278 target bytes (1,129 raw-equal,
 0 non-relocation differences). Neither extent was registered before (checked against
-research/byte-windows.json and research/byte-windows/*.json). CFI rows equal for both (10 rows each).
+research/byte-windows.json and research/byte-windows/*.json). CFI rows equal for all three.
 
 | window | FDE | role |
 |---|---|---|
 | 0x3c03c10..0x3c03d5b | 331 B | 4-key struct (rebuilt as QuestionSpec): N, D, u, o |
+| 0x3c05360..0x3c0559d | 573 B | 0x20-byte 2-key struct (rebuilt as TaggedName): t, n |
 | 0x3c0c1e0..0x3c0c356 | 374 B | Question: N, D, u, o, so |
 
 Observations (offline.log):
@@ -22,13 +23,21 @@ Observations (offline.log):
   serialize_entry that 0x3c0c1e0 uses for its +0x50 field (so); 0x3c0c1e0 serializes its +0x38 field with
   a different one, 0x4666160. So the 4-key struct's +0x38 field has the type of Question's +0x50 field, not
   of Question's +0x38 field. verify.py checks that each built symbol selects one address across both windows.
+- 0x3c05360 serializes the 2-key struct of the registered rmp-serde window 0x3c057a0: key t (+0x18) through
+  serialize_entry 0x4646890 and key n (String +0x0) through 0x4663600. 0x4646890 (31 rel32 callers) and the
+  u-field callee 0x4649740 (12 callers) are both 251 B and differ only in the u64 formatter they call
+  (0x4301950 vs 0x3d169d0, each with its own digit table at 0x7c9625 / 0x7bc478). So the t and u value
+  types reach different formatter copies. The rebuild separates them with u64 (u) and Cell<u64> (t)
+  stand-ins; it does not model why the target has two formatters.
 - The rebuild (src/node115-risk-question-json: serde 1.0.229 derive with renames, serde_json 1.0.154 features
   raw_value + unbounded_depth, tikv-jemallocator 0.6.0, rustc 1.95.0, ThinLTO, cgu 16, overflow checks,
   offline, locked) emits both bodies with only relocation fields differing.
 - Callers (rel32): 0x3c03c10 from 0x4649ebc in FDE 0x4649b80 (1753 B); 0x3c0c1e0 from 0x466e4dc in FDE
   0x466e1a0 (1753 B); not analysed here.
 - Negative controls (negatives.py): u before D, no renames, Question without so, and key s instead of so
-  all fail. verify.py adds 6 byte-level controls (flipped byte, shifted window, unmasked compare per window).
+  all fail. verify.py adds 9 byte-level controls (flipped byte, shifted window, unmasked compare per window).
+- The rmp-serde rebuild (RE-007-node115-risk-question-rmp) needs Cell<u64> for u as well (load order);
+  the two packets use different stand-ins for that field, and neither is the established type.
 
 Inferences: 0x3c0c1e0 serializes the risk question-book Question (layout +0x0/+0x18/+0x30/+0x38/+0x50 as
 in the registered question clone 0x3d37ae0 and question-settle/add packets, whose +0x50 field is a

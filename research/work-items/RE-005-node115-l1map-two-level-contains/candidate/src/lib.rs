@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-// Candidate for the node #115 function at 0x37141b0: membership test in a two-level L1Map.
+// Candidate for the node #115 functions 0x37141b0 (key membership) and 0x36ca940 (key to address) of a two-level L1Map store.
 // Only object code is compared; nothing here is executed against the node.
 mod galloc {
     use tikv_jemallocator::Jemalloc;
@@ -43,3 +43,19 @@ pub fn l1_two_level_contains(o: &Outer, key: &[u8; 32]) -> bool {
 pub unsafe fn drop_error(e: *mut Error) { unsafe { core::ptr::drop_in_place(e) } }
 #[unsafe(no_mangle)]
 pub unsafe fn drop_error2(e: *mut Error) { unsafe { core::ptr::drop_in_place(e) } }
+
+impl Outer {
+    fn snapshot(&self, epoch: u64) -> Result<&Slot, Error> {
+        self.map.get(&epoch).ok_or_else(|| Error::E155)
+    }
+}
+
+/// 0x36ca940: the 20 bytes at +0x20 of the inner value stored under an exact 32-byte key.
+/// The inner miss error is built eagerly (ok_or), so the hit path drops it, as in the target.
+#[unsafe(no_mangle)]
+pub fn key_to_address(o: &Outer, key: &[u8; 32], epoch: u64) -> Result<[u8; 20], Error> {
+    let s = o.snapshot(epoch)?;
+    let v = s.map.get(key).ok_or(Error::E152)?;
+    let a: &[u8; 20] = unsafe { &*((v as *const [u64; 9] as *const u8).add(0x20) as *const [u8; 20]) };
+    Ok(*a)
+}

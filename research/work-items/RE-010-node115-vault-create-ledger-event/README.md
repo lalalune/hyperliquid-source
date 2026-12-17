@@ -148,10 +148,29 @@ test, the CFG checks, the six flag-0 runs and three controls on the choice were 
 
 ## Implementation and comparison
 
-No Rust in this packet. `src/vaults/src/ledger_events.rs` models the transfer events; adding a `VaultCreate`
-variant (head `2^63+3`, `usdc` +0x08, `fee` +0x10 = 10000.0 when the flag byte is 0 and 0.0 otherwise, `vault`
-+0x18, written length 0x2c) and the create-path emission is the next step. Controls change the real code (one
-byte, or two for the `je` displacement), and every control must fail its own check. 7/7 are detected:
+Rust (MIT): [`src/vaults/src/ledger_events.rs`](../../../src/vaults/src/ledger_events.rs) now holds:
+
+- `LedgerDelta::VaultCreate(VaultCreate { usdc, fee, vault })`: head `2^63+3`, `usdc` +0x08, `fee` +0x10, `vault`
+  +0x18, written length 0x2c (`write_image` keeps the rest of the buffer, `from_image` reads it back);
+- `VaultCreate::from_frame(amount, flag, vault)`: `usdc = amount as f64 / 1e6` and `fee` = `VAULT_CREATE_FEE`
+  (10000.0) when the flag byte is 0, 0.0 otherwise;
+- `create_sink_calls`: inner A's one recording sink call at `SITE_CREATE` (`0x559baf2`) for `[creator, vault]`;
+- `create_events`: an accepted move yields the `vaultCreate` alone (no `vaultDeposit`), a rejected one nothing.
+
+`src/vaults/tests/ledger_events_115.rs` replays this `records.json` in three tests: all 12 fee-tail runs of the
+three bodies at the byte level (inner A's also through `create_sink_calls`), the `2^63+1025` rounding
+(`0x42a0c6f7a0b5ed8e`) and the fee bits `0x40c3880000000000`, the serializer field offsets of every run, the
+`Vault::new` Ok tail (the move core's delta dropped) and the `vault_new_result` CFG facts. The mutants are in
+`RE-010-node115-vault-ledger-events/rust_mutants.py` (eight for creation: fee ignores or inverts the flag, signed
+`usdc` conversion, `vault` at +0x10, tag `2^63+4`, users swapped in either function, records on a rejected
+move).
+
+`static.vault_new_result` (`new_result_branch` in `verify.py`) checks, for all three bodies, that `Vault::new`'s
+result word is compared with 1 right after the call (`0x559b1be`, `0x559eeae`, `0x2c3dc48`) and that only the Ok
+side of that `jne` reaches `0x421dc00` and the sink call (static CFG; the Err side is not run).
+
+Controls change the real code (one byte, or two for the `je` displacement), and every control must fail its own
+check. 7/7 are detected:
 
 1. inner A head `add rax,3` → `4` (`0x559ba02`);
 2. inner B head `add rax,3` → `4` (`0x559f6f2`);
@@ -182,6 +201,6 @@ The original byte at each site is asserted before patching.
   - the consumer of the recorded rows.
 - No progress gate is requested.
 
-Next question: add `VaultCreate` (fee chosen by the flag byte) and the create-path emission to
-`src/vaults/src/ledger_events.rs` and test them against this `records.json`. Then trace where the arm and inner bodies get the `usdc` word, to tie it to the
-`Vault::new` initial-deposit argument.
+Next question: trace where the bodies get the `usdc` word (`[rsp+0xb8]`, arm `[rsp+0x88]`) and the first users
+key (`[rsp+0x210]`, arm `[rsp+0x1e0]`) before the fee tails, to tie them to `Vault::new`'s arguments
+(`RCX` = A, `RSI` = B in `RE-001-node115-vault-create-context`) and its initial-deposit argument.

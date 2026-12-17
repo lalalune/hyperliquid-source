@@ -1,4 +1,5 @@
-//! `usdClassTransfer` between the spot and the perpetual balance.
+//! `usdClassTransfer` between the spot and the perpetual balance, and `usdSend`
+//! from one perpetual balance to another.
 
 use std::fs;
 use std::path::PathBuf;
@@ -11,7 +12,7 @@ use clearinghouse::spot_clearinghouse::SpotTokenSpec;
 use exchange::perp_trade_limits::TradeTier;
 use global_constants::ChainName;
 use hl_node::block_actions::{ActionResult, encode_payload};
-use hl_node::engine::{EngineError, NodeBlock, NodeEngine};
+use hl_node::engine::{EngineError, NodeBlock, NodeEngine, format_hex_20};
 use hl_node::perp_ledger::PerpMarket;
 use node115_consensus::verification_primitives;
 
@@ -79,9 +80,16 @@ fn signer(record: &SignedAction<'_>) -> Address {
 }
 
 fn transfer(amount: &str, to_perp: bool, nonce: u64) -> Vec<u8> {
+    encode(UserAction::UsdClassTransfer { amount, to_perp, nonce })
+}
+
+fn send(to: &Address, amount: &str, time: u64) -> Vec<u8> {
+    encode(UserAction::UsdSend { destination: &format_hex_20(to), amount, time })
+}
+
+fn encode(action: UserAction<'_>) -> Vec<u8> {
     let mut signature_chain_id_le = [0; 32];
     signature_chain_id_le[..3].copy_from_slice(&[0xee, 0x6e, 0x06]);
-    let action = UserAction::UsdClassTransfer { amount, to_perp, nonce };
     UserSignedAction { signature_chain_id_le, chain: ChainSelector::Testnet, action }
         .encode(ContainerMode::Map, DataMode::Binary)
         .unwrap()
@@ -173,8 +181,59 @@ fn transfers_are_refused_with_the_tags_of_node_115() {
 fn a_state_without_a_market_takes_no_transfer() {
     let dir = Dir::new("no-market");
     let mut engine = dir.open();
+    let refused = |engine: &mut NodeEngine, body: &[u8], name: &str| {
+        let root = engine.abci_state_root();
+        let error = run(engine, body, NOW).unwrap_err();
+        assert_eq!(error.to_string(), format!("block refused: action 0: {name} is not implemented"));
+        assert_eq!((engine.latest_height(), engine.abci_state_root()), (0, root));
+    };
+    refused(&mut engine, &transfer("1", true, NOW), "usdClassTransfer");
+    // A send needs a market and a token.
+    engine.register_spot_token(SpotTokenSpec { name: "USDC".into(), sz_decimals: 8, wei_decimals: 8 });
+    refused(&mut engine, &send(&[9; 20], "1", NOW), "usdSend");
+    let listed = Dir::new("listed");
+    let markets = listed.start().perps().markets.clone();
+    let dir = Dir::new("no-token");
+    let mut engine = dir.open();
+    engine.perps_mut().markets = markets;
+    refused(&mut engine, &send(&[9; 20], "1", NOW), "usdSend");
+}
+
+#[test]
+fn a_send_is_in_the_checkpoint_with_its_time() {
+    const TO: Address = [9; 20];
+    let dir = Dir::new("send");
+    let mut engine = dir.start();
+    engine.credit_spot_user_balance(TO, 0, 1).unwrap();
+    let body = send(&TO, "2.5", NOW);
+    let user = signer(&signed(&body, NOW));
+    engine.perps_mut().balances.insert(user, 3_000_000);
+    assert_eq!(run(&mut engine, &body, NOW).unwrap(), APPLIED);
+    assert_eq!(balances(&mut engine, &user), (None, Some(500_000)));
+    assert_eq!(balances(&mut engine, &TO), (Some(1), Some(2_500_000)));
+
     let root = engine.abci_state_root();
-    let error = run(&mut engine, &transfer("1", true, NOW), NOW).unwrap_err();
-    assert_eq!(error.to_string(), "block refused: action 0: usdClassTransfer is not implemented");
+    let file = fs::read(engine.persist_checkpoint().unwrap().join("ledgers.bin")).unwrap();
+    assert!(file.ends_with(&(NOW * 1_000).to_le_bytes()));
+    drop(engine);
+    let mut engine = dir.open();
+    assert_eq!(engine.abci_state_root(), root);
+    assert_eq!(balances(&mut engine, &TO), (Some(1), Some(2_500_000)));
+}
+
+#[test]
+fn a_block_with_a_send_to_a_new_account_is_refused() {
+    let dir = Dir::new("new-account");
+    let mut engine = dir.start();
+    let body = send(&[9; 20], "2.5", NOW);
+    let user = signer(&signed(&body, NOW));
+    engine.perps_mut().balances.insert(user, 3_000_000);
+    let root = engine.abci_state_root();
+    let error = run(&mut engine, &body, NOW).unwrap_err().to_string();
+    assert_eq!(error, "block refused: action 0: the fee for a new account is not implemented");
     assert_eq!((engine.latest_height(), engine.abci_state_root()), (0, root));
+    assert_eq!(balances(&mut engine, &user), (None, Some(3_000_000)));
+    // Too little for the fee is a decision of #115, and the block goes on.
+    let body = send(&[9; 20], "1", NOW);
+    assert_eq!(run(&mut engine, &body, NOW).unwrap(), rejected(0x5e));
 }
