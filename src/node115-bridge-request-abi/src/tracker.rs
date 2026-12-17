@@ -207,3 +207,42 @@ impl WithdrawalTracker {
         )
     }
 }
+
+impl WithdrawalTracker {
+    /// From the struct helper reply at 0x46e1df0 to the conversion return.
+    /// The caller supplies the domain result and opaque digest, formatting
+    /// and allocation boundaries. Output padding is synthetic zero fill.
+    /// None rejects a selector outside the six established table entries.
+    pub fn withdrawal_conversion(
+        domain: &[u8; 32],
+        structure: &[u8; 33],
+        digest: impl FnOnce(&[u8; 66]) -> [u8; 32],
+        format_error: impl FnOnce(&[u8; 24]) -> [u8; 24],
+        own_message: impl FnOnce(&'static str) -> [u8; 24],
+    ) -> Option<[u8; 33]> {
+        let mut result = [0; 33];
+        if structure[0] != 1 {
+            let mut envelope = [0; 66];
+            envelope[..2].copy_from_slice(&[0x19, 1]);
+            envelope[2..34].copy_from_slice(domain);
+            envelope[34..].copy_from_slice(&structure[1..]);
+            result[1..].copy_from_slice(&digest(&envelope));
+        } else {
+            let image: &[u8; 24] = structure[8..32].try_into().unwrap();
+            let head = u64::from_le_bytes(image[..8].try_into().unwrap());
+            let selector = head.checked_sub(1 << 63).unwrap_or(5);
+            let message = match selector {
+                0 => own_message("Failed to serialize serde JSON object"),
+                1 => own_message("Failed to decode hex value"),
+                2 => own_message("Failed to make struct hash from values"),
+                3 => own_message("Failed to convert slice into byte array"),
+                4 => own_message("Nested Eip712 struct not implemented. Failed to parse."),
+                5 => format_error(image),
+                _ => return None,
+            };
+            result[0] = 1;
+            result[8..32].copy_from_slice(&message);
+        }
+        Some(result)
+    }
+}
