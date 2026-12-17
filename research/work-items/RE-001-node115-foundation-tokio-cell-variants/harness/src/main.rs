@@ -32,9 +32,11 @@ fn main() {
     let rt = tokio::runtime::Builder::new_multi_thread().worker_threads(1).build().unwrap();
     let n = black_box(std::env::args().count() as u64);
     drop(rt.spawn(F::<9>(D(n), [n; 9]))); // future size 0x50, trailer hooks at 0xa8
+    drop(rt.spawn(F::<13>(D(n), [n; 13]))); // future size 0x70, trailer hooks at 0xc8
     drop(rt.spawn(F::<14>(D(n), [n; 14]))); // future size 0x78, trailer hooks at 0xd0
     drop(rt.spawn(F::<18>(D(n), [n; 18]))); // future size 0x98, trailer hooks at 0xf0
     drop(rt.spawn(F::<23>(D(n), [n; 23]))); // future size 0xc0, trailer hooks at 0x118
+    drop(rt.spawn(F::<28>(D(n), [n; 28]))); // future size 0xe8, trailer hooks at 0x140
     drop(rt.spawn(F::<42>(D(n), [n; 42]))); // future size 0x158, trailer hooks at 0x1b0
     drop(rt.spawn(F::<49>(D(n), [n; 49]))); // future size 0x190, trailer hooks at 0x1e8
     drop(rt.spawn(F::<62>(D(n), [n; 62]))); // future size 0x1f8, trailer hooks at 0x250
