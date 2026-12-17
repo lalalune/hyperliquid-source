@@ -1,0 +1,14 @@
+$ git rev-parse --short=10 HEAD
+9105aea20e
+$ python3 research/work-items/RE-002-node115-alloc-owner-corrections-2/correct.py   (before apply: expected to fail)
+ValueError: 0x3878410: registered owner is None
+$ python3 research/work-items/RE-002-node115-alloc-owner-corrections-2/correct.py --apply
+target a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+rust-alloc 12 windows 6195 bytes
+rust-core 1 windows 414 bytes
+total 13 windows 6609 bytes; 13 changed in this run; every quote found in its packet
+$ python3 research/work-items/RE-002-node115-alloc-owner-corrections-2/correct.py
+target a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+rust-alloc 12 windows 6195 bytes
+rust-core 1 windows 414 bytes
+total 13 windows 6609 bytes; 0 changed in this run; every quote found in its packet
