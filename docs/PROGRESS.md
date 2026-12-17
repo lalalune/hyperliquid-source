@@ -76,6 +76,7 @@ Both complete source and target extents are authenticated. These candidates have
 | node115: UserState margin deficit list: cross available margin (fold 0x3beb980, subtraction inlined) then available_margin 0x3beb700 per isolated position, pushing 48-byte records for negative values (extent mismatch: built size differs from 880 B) (0x3beb390) | risk | 880 | 1,384 | Unmatched; no aligned-byte comparison |
 | node115: UserState initial-margin shortfall: balance plus notional minus notional/leverage for cross positions and underwater isolated positions, returning max(0, -total) (extent mismatch: built size differs from 898 B) (0x3bebd70) | risk | 898 | 1,447 | Unmatched; no aligned-byte comparison |
 | node115: Per-user position leverage update: look up the user (20-byte key) and the asset position, return when the leverage is unchanged, otherwise store it and move the margin aggregate of the user from old to new margin (saturating, reported) (extent mismatch: built size differs from 851 B) (0x44831a0) | risk | 851 | 1,125 | Unmatched; no aligned-byte comparison |
+| node115: Per-asset user entry is default: fields +0x10 and +0x30 zero and the two-variant leverage at +0 equal to the perp default leverage (0x420adb0) (extent mismatch: built size differs from 93 B) (0x448b970) | risk | 93 | 92 | Unmatched; no aligned-byte comparison |
 
 ## Full target coverage
 
