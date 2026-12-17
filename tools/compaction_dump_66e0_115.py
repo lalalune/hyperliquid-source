@@ -346,17 +346,23 @@ def parse_u64(text):
         i += 1
     value = 0
     any_digit = False
-    while i < n and text[i].isdigit():
+    overflow = False
+    # strtoull reads ASCII digits only: str.isdigit() also accepts
+    # non-ASCII digits (e.g. Arabic-Indic or superscript), whose
+    # ord() offsets are not digit values at all.
+    while i < n and "0" <= text[i] <= "9":
         any_digit = True
         value = value * 10 + (ord(text[i]) - ord("0"))
         if value > MASK64:
-            value = MASK64
-            while i < n and text[i].isdigit():
-                i += 1
+            overflow = True
             break
         i += 1
     if not any_digit:
         return 0
+    if overflow:
+        # strtoull clamps an out-of-range magnitude to ULLONG_MAX
+        # regardless of sign; negating the clamp would give 1.
+        return MASK64
     if sign < 0:
         return (-value) & MASK64
     return value
