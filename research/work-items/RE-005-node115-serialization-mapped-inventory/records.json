@@ -24,10 +24,18 @@
     "ownership_location_only_fdes": 91,
     "src_cited_fdes": 49,
     "bracketed_residual_fdes": 2,
-    "serialization_owned_distinct_fdes": 234,
-    "serialization_owned_total_bytes": 96717,
-    "caller_crate_composite_boundary_fdes": 9,
-    "caller_crate_composite_boundary_bytes": 14459,
+    "serialization_owned_distinct_fdes": 209,
+    "serialization_owned_total_bytes": 86536,
+    "caller_crate_composite_boundary_fdes": 1,
+    "caller_crate_composite_boundary_bytes": 2012,
+    "registered_to_other_component_fdes": 33,
+    "registered_to_other_component_bytes": 22628,
+    "registered_to_other_component_by_component": {
+      "consensus": 20,
+      "foundation": 1,
+      "node-runtime": 4,
+      "transport": 8
+    },
     "unified_distinct_fdes": 243,
     "unified_total_bytes": 111176
   },
@@ -91,5 +99,5 @@
     "outbound_e8_distinct_uncompared_callees": 23,
     "note": "Unifies the 19-FDE bincode_fork CGU, the varint slow-path/wave-2/u64x4 FDEs, the 100 cross-CGU bincode_fork Location FDEs, all registered serialization windows, RE-001 location-only serialization FDEs, source-cited FDEs and strictly serialization-bracketed residual FDEs. The 89 caller-crate composite FDEs are listed as boundary rows. total_function_windows for identity stays null pending uncompared outbound callee attribution."
   },
-  "inventory_tsv_sha256": "dd5c5baeb2147ad4e20b01c3320cf1f5c52bc32791579f28be335fd0955e2a57"
+  "inventory_tsv_sha256": "a19918ac2d8007c03d7dbb70882431fbad35801cab3a3ae294072121e81476ea"
 }

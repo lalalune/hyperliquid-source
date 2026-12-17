@@ -36,7 +36,7 @@ start_va	end_va	size	scope	in_registry	in_cgu	in_varint	in_partition	in_cross_ma
 0x232d270	0x232d51f	687	serialization	1	0	0	1	0	1	0	0	serialization bincode_fork Vec<T> decode helper (size=96, align=8, !Drop, CGU 1 #3, 0x232d270)
 0x232d520	0x232d743	547	serialization	1	0	0	1	0	1	0	0	serialization bincode_fork Vec<T> decode helper (size=32, align=8, !Drop, CGU 1 #2, 0x232d520)
 0x232d750	0x232d8ab	347	serialization	1	0	0	1	0	1	0	0	serialization <Vec<WireSig> as bincode_fork::Encode>::encode::<SizeWriter> (CGU 1, 0x232d750)
-0x232d8b0	0x232d9db	299	serialization	0	0	0	1	0	1	0	0	cross-CGU caller_composite_size_writer_encode
+0x232d8b0	0x232d9db	299	registered_elsewhere:node-runtime	0	0	0	1	0	1	0	0	cross-CGU caller_composite_size_writer_encode
 0x232dae0	0x232dd2f	591	serialization	1	0	0	1	0	1	0	0	Vec<(Arc, Arc)> decode
 0x232dd30	0x232df8d	605	serialization	0	0	0	1	0	1	0	0	cross-CGU caller_vec_composite_decode
 0x2455370	0x245551c	428	serialization	1	0	0	0	0	0	0	0	serialization Decode of an unidentified repr(C) struct {20-byte address newtype (two layers), signature {r, s, v}} (0x2455370, calls -> 0x2cd7d20, 0x2cd7830)
@@ -49,11 +49,11 @@ start_va	end_va	size	scope	in_registry	in_cgu	in_varint	in_partition	in_cross_ma
 0x24e8690	0x24e8859	457	serialization	1	0	0	0	0	0	0	0	bincode-fork encode of a VecDeque of 0x60-byte {[u8; 20], signature} elements, VecWriter, outlined array encoder, byte order as argument (0x24e8690)
 0x24e8860	0x24e8a78	536	serialization	0	0	0	1	0	1	0	0	cross-CGU caller_composite_size_writer_encode
 0x26e5710	0x26e58d8	456	serialization	0	0	0	0	0	0	1	0	src_cited:src/node115-gossip-address-vector/tests/peers_budget.rs
-0x26fe940	0x26ff205	2245	caller_crate_composite_boundary	0	0	0	1	0	0	0	0	cross-CGU caller_tokio_runtime_mt
-0x26ff210	0x26ff830	1568	caller_crate_composite_boundary	0	0	0	1	0	0	0	0	cross-CGU caller_tokio_runtime_mt
+0x26fe940	0x26ff205	2245	registered_elsewhere:transport	0	0	0	1	0	0	0	0	cross-CGU caller_tokio_runtime_mt
+0x26ff210	0x26ff830	1568	registered_elsewhere:transport	0	0	0	1	0	0	0	0	cross-CGU caller_tokio_runtime_mt
 0x26ff830	0x270000c	2012	caller_crate_composite_boundary	0	0	0	1	0	0	0	0	cross-CGU caller_tokio_runtime_mt
-0x2700010	0x27005d1	1473	caller_crate_composite_boundary	0	0	0	1	0	0	0	0	cross-CGU caller_tokio_runtime_mt
-0x27005e0	0x2700cb6	1750	caller_crate_composite_boundary	0	0	0	1	0	0	0	0	cross-CGU caller_tokio_runtime_mt
+0x2700010	0x27005d1	1473	registered_elsewhere:transport	0	0	0	1	0	0	0	0	cross-CGU caller_tokio_runtime_mt
+0x27005e0	0x2700cb6	1750	registered_elsewhere:transport	0	0	0	1	0	0	0	0	cross-CGU caller_tokio_runtime_mt
 0x2702610	0x2702726	278	serialization	1	0	0	0	0	0	0	0	bincode-fork encode of an unidentified record {[u8; 32], two deque-or-BTreeMap fields}, VecWriter (0x2702610)
 0x2702730	0x27027fd	205	serialization	1	0	0	1	0	1	0	0	serialization <TwoNiches32 as bincode_fork::Encode>::encode::<SizeWriter> (0x2702730)
 0x2787fd0	0x2788046	118	serialization	1	0	0	0	0	0	0	0	serialization bincode_fork encode_u8_array::<20, VecWriter> (0x2787fd0)
@@ -65,7 +65,7 @@ start_va	end_va	size	scope	in_registry	in_cgu	in_varint	in_partition	in_cross_ma
 0x2935960	0x2935ad7	375	serialization	1	0	0	0	0	0	0	0	serialization Decode of an unidentified repr(C) struct {20-byte address newtype (two layers), u64, signature {r, s, v}} (0x2935960, calls -> 0x2cd7d20, 0x2cd7ac0, 0x2cd7830)
 0x2935ae0	0x2935c45	357	serialization	1	0	0	0	0	0	0	0	bincode-fork varint_decode_i64::<SliceReader>, byte order as argument (0x2935ae0)
 0x2935c50	0x2935e2c	476	serialization	1	0	0	0	0	0	0	0	bincode-fork varint_encode_u32::<VecWriter>, byte order as argument (0x2935c50)
-0x29360e0	0x293617b	155	serialization	0	0	1	1	0	1	0	0	bincode_fork::varint_encode_u64
+0x29360e0	0x293617b	155	registered_elsewhere:foundation	0	0	1	1	0	1	0	0	bincode_fork::varint_encode_u64
 0x2941350	0x29413c3	115	serialization	1	0	0	0	0	0	0	0	serialization Decode of an unidentified newtype over [u8; 32] via bincode_fork::decode_u8_array::<32> (0x2941350, call -> 0x2cd7ca0)
 0x298f160	0x298f422	706	serialization	0	0	0	0	0	0	1	0	src_cited:src/node115-rlp-flag-pair/lib.rs
 0x29b0550	0x29b0569	25	serialization	1	0	0	0	0	0	0	0	serde Visitor::expecting (struct LogFlattenDeserializer) (0x29b0550)
@@ -98,17 +98,17 @@ start_va	end_va	size	scope	in_registry	in_cgu	in_varint	in_partition	in_cross_ma
 0x4775f80	0x4775f93	19	serialization	1	0	0	0	0	0	0	0	masked twin of FDE 0x1609310 (0x4775f80)
 0x4de6210	0x4de6467	599	serialization	0	0	0	0	0	0	1	0	src_cited:src/bincode-fork/src/peers.rs
 0x4e04fc0	0x4e05019	89	serialization	1	0	0	0	0	0	0	0	masked twin of FDE 0x2cd7960 (0x4e04fc0)
-0x4e05490	0x4e05550	192	serialization	0	0	0	1	0	1	0	0	cross-CGU caller_composite_size_writer_encode
-0x4e05550	0x4e055cf	127	serialization	0	0	0	1	0	1	0	0	cross-CGU caller_composite_size_writer_encode
-0x4e05940	0x4e059c3	131	serialization	0	0	0	1	0	1	0	0	cross-CGU caller_composite_size_writer_encode
-0x4e059d0	0x4e05ac2	242	serialization	0	0	0	1	0	1	0	0	cross-CGU caller_composite_size_writer_encode
+0x4e05490	0x4e05550	192	registered_elsewhere:consensus	0	0	0	1	0	1	0	0	cross-CGU caller_composite_size_writer_encode
+0x4e05550	0x4e055cf	127	registered_elsewhere:consensus	0	0	0	1	0	1	0	0	cross-CGU caller_composite_size_writer_encode
+0x4e05940	0x4e059c3	131	registered_elsewhere:consensus	0	0	0	1	0	1	0	0	cross-CGU caller_composite_size_writer_encode
+0x4e059d0	0x4e05ac2	242	registered_elsewhere:consensus	0	0	0	1	0	1	0	0	cross-CGU caller_composite_size_writer_encode
 0x4e05c10	0x4e05dd8	456	serialization	1	0	0	0	0	0	0	0	serialization <Box<[Struct2064; 3]> as bincode_fork::Decode>::decode (0x4e05c10)
 0x4e09dd0	0x4e09fe0	528	serialization	0	0	0	1	0	1	0	0	cross-CGU caller_composite_size_writer_encode
 0x4e182e0	0x4e18353	115	serialization	1	0	0	0	0	0	0	0	serialization Decode of an unidentified newtype over [u8; 32] via bincode_fork::decode_u8_array::<32> (0x4e182e0, call -> 0x5821430)
-0x4e465a0	0x4e46b47	1447	caller_crate_composite_boundary	0	0	0	1	0	0	0	0	cross-CGU caller_tokio_runtime_mt
-0x4e48760	0x4e48cb4	1364	caller_crate_composite_boundary	0	0	0	1	0	0	0	0	cross-CGU caller_tokio_runtime_mt
-0x4e49490	0x4e49960	1232	caller_crate_composite_boundary	0	0	0	1	0	0	0	0	cross-CGU caller_tokio_runtime_mt
-0x4e4a1e0	0x4e4a738	1368	caller_crate_composite_boundary	0	0	0	1	0	0	0	0	cross-CGU caller_tokio_runtime_mt
+0x4e465a0	0x4e46b47	1447	registered_elsewhere:transport	0	0	0	1	0	0	0	0	cross-CGU caller_tokio_runtime_mt
+0x4e48760	0x4e48cb4	1364	registered_elsewhere:transport	0	0	0	1	0	0	0	0	cross-CGU caller_tokio_runtime_mt
+0x4e49490	0x4e49960	1232	registered_elsewhere:transport	0	0	0	1	0	0	0	0	cross-CGU caller_tokio_runtime_mt
+0x4e4a1e0	0x4e4a738	1368	registered_elsewhere:transport	0	0	0	1	0	0	0	0	cross-CGU caller_tokio_runtime_mt
 0x4ece880	0x4eceac3	579	serialization	1	0	0	0	0	0	1	0	serialization bincode_fork <chrono::DateTime<Utc> as Decode>::decode ((i64, u32) then DateTime::from_timestamp, OtherString(invalid time secs= nsecs=)) (0x4ece880)
 0x4eff5f0	0x4eff946	854	serialization	0	0	0	0	0	0	1	0	src_cited:src/bincode-fork/src/de.rs,src/node115-client-block-success/src/lib.rs
 0x4fb5ae0	0x4fb5ce0	512	serialization	1	0	0	1	0	1	0	0	serialization <&EnumTwoArcs as bincode_fork::Encode>::encode::<SizeWriter> (0x4fb5ae0)
@@ -125,7 +125,7 @@ start_va	end_va	size	scope	in_registry	in_cgu	in_varint	in_partition	in_cross_ma
 0x51ff410	0x51ff786	886	serialization	1	0	0	1	0	1	0	0	bincode-fork encode of a BTreeMap<[u8; 20], signature>, &mut SizeWriter (0x51ff410)
 0x51ffaa0	0x51ffde0	832	serialization	1	0	0	0	0	0	0	0	bincode-fork encode of a BTreeMap<[u8; 20], signature>, VecWriter (0x51ffaa0)
 0x5200b30	0x5200e60	816	serialization	1	0	0	0	0	0	0	0	bincode-fork encode of a BTreeMap<[u8; 20], 12-byte packed time>, VecWriter (0x5200b30)
-0x5200e60	0x5201147	743	serialization	0	0	0	1	0	1	0	0	cross-CGU caller_btreemap_btreeset
+0x5200e60	0x5201147	743	registered_elsewhere:consensus	0	0	0	1	0	1	0	0	cross-CGU caller_btreemap_btreeset
 0x5201150	0x52014ef	927	serialization	1	0	0	1	0	1	0	0	bincode-fork encode of a BTreeMap<[u8; 20], signature>, SizeWriter (0x5201150)
 0x52014f0	0x5201839	841	serialization	1	0	0	1	0	1	0	0	bincode-fork encode of a BTreeMap of GossipRpcResponse peer rows, SizeWriter (0x52014f0)
 0x5201840	0x5201b60	800	serialization	1	0	0	0	0	0	0	0	bincode-fork encode of a BTreeMap<[u8; 20], 12-byte packed time>, SizeWriter (0x5201840)
@@ -137,7 +137,7 @@ start_va	end_va	size	scope	in_registry	in_cgu	in_varint	in_partition	in_cross_ma
 0x542c880	0x542cb89	777	serialization	1	0	0	0	0	0	0	0	bincode-fork encode of an unidentified record {integer, BTreeSet<[u8; 20]>}, VecWriter (0x542c880)
 0x542cfc0	0x542d2ba	762	serialization	0	0	0	1	0	1	0	0	cross-CGU caller_composite_size_writer_encode
 0x542d5a0	0x542d85a	698	serialization	1	0	0	0	0	0	0	0	bincode-fork encode of a BTreeSet<[u8; 20]>, VecWriter (0x542d5a0)
-0x542d860	0x542db04	676	serialization	0	0	0	1	0	1	0	0	cross-CGU caller_btreemap_btreeset
+0x542d860	0x542db04	676	registered_elsewhere:consensus	0	0	0	1	0	1	0	0	cross-CGU caller_btreemap_btreeset
 0x5434b30	0x5434ba3	115	serialization	1	0	0	0	0	0	0	0	serialization Decode of an unidentified newtype over [u8; 32] via bincode_fork::decode_u8_array::<32> (0x5434b30, call -> 0x5821430)
 0x5615be0	0x5615bf3	19	serialization	1	0	0	0	0	0	0	0	masked twin of FDE 0x1609310 (0x5615be0)
 0x5659e00	0x5659f65	357	serialization	1	0	0	0	0	0	0	0	bincode-fork varint_decode_i64::<SliceReader>, byte order as argument (0x5659e00)
@@ -186,8 +186,8 @@ start_va	end_va	size	scope	in_registry	in_cgu	in_varint	in_partition	in_cross_ma
 0x58241f0	0x5824337	327	serialization	1	0	0	0	0	0	1	0	serialization bincode_fork::encode_to_vec::<&T, Configuration> (CGU 2 spilled &T #4, 0x58241f0)
 0x5824340	0x582456b	555	serialization	1	0	0	1	0	1	0	0	bincode-fork Vec<T> decoder, 32-byte align-1 element, byte-tagged result (0x5824340)
 0x5824570	0x582483c	716	serialization	1	0	0	1	0	1	0	0	Vec<400-byte row> decode through an element function
-0x5824840	0x5824b5b	795	serialization	0	0	0	1	0	1	0	0	cross-CGU caller_vec_composite_decode
-0x5824c60	0x5824f18	696	serialization	0	0	0	1	0	1	0	0	cross-CGU caller_vec_composite_decode
+0x5824840	0x5824b5b	795	registered_elsewhere:consensus	0	0	0	1	0	1	0	0	cross-CGU caller_vec_composite_decode
+0x5824c60	0x5824f18	696	registered_elsewhere:consensus	0	0	0	1	0	1	0	0	cross-CGU caller_vec_composite_decode
 0x5824f20	0x5825192	626	serialization	1	0	0	1	0	1	0	0	Vec<(Arc, Arc)> decode through an element function
 0x58251a0	0x58253e2	578	serialization	1	0	0	1	0	1	1	0	serialization bincode_fork Vec<T> decode helper (size=24, align=8, !Drop, CGU 2, 0x58251a0)
 0x58253f0	0x582566f	639	serialization	1	0	0	1	0	1	0	0	serialization bincode_fork <Vec<T> as Decode>::decode (size=72, align=8, !Drop, CGU 2 direct, 0x58253f0)
@@ -196,31 +196,31 @@ start_va	end_va	size	scope	in_registry	in_cgu	in_varint	in_partition	in_cross_ma
 0x5825bb0	0x5825e5f	687	serialization	1	0	0	1	0	1	0	0	serialization bincode_fork Vec<T> decode helper (size=96, align=8, !Drop, CGU 2 #1, 0x5825bb0)
 0x5825e60	0x582610f	687	serialization	1	0	0	1	0	1	0	0	serialization bincode_fork decode_vec_with::<T> for an unidentified 96-byte align-8 element without drop glue (0x5825e60)
 0x5826110	0x58263bf	687	serialization	1	0	0	1	0	1	0	0	serialization bincode_fork Vec<T> decode helper (size=96, align=8, !Drop, CGU 2 #3, 0x5826110)
-0x58267a0	0x5826989	489	serialization	0	0	0	1	0	1	0	0	cross-CGU caller_composite_size_writer_encode
+0x58267a0	0x5826989	489	registered_elsewhere:consensus	0	0	0	1	0	1	0	0	cross-CGU caller_composite_size_writer_encode
 0x5826990	0x5826b11	385	serialization	1	0	0	0	0	0	0	0	bincode-fork <VecDeque<([u8; 20], 12-byte packed time)> as Encode>::encode, VecWriter (0x5826990)
-0x5826b20	0x5826c6f	335	serialization	0	0	0	1	0	1	0	0	cross-CGU caller_composite_size_writer_encode
-0x5826c70	0x5826dbf	335	serialization	0	0	0	1	0	1	0	0	cross-CGU caller_composite_size_writer_encode
-0x5826f50	0x5827110	448	serialization	0	0	0	1	0	1	0	0	cross-CGU caller_composite_size_writer_encode
+0x5826b20	0x5826c6f	335	registered_elsewhere:consensus	0	0	0	1	0	1	0	0	cross-CGU caller_composite_size_writer_encode
+0x5826c70	0x5826dbf	335	registered_elsewhere:consensus	0	0	0	1	0	1	0	0	cross-CGU caller_composite_size_writer_encode
+0x5826f50	0x5827110	448	registered_elsewhere:node-runtime	0	0	0	1	0	1	0	0	cross-CGU caller_composite_size_writer_encode
 0x5827110	0x58272dd	461	serialization	1	0	0	0	0	0	0	0	bincode-fork encode of a VecDeque of 0x60-byte {[u8; 20], signature} elements, VecWriter (0x5827110)
-0x5827400	0x58275a6	422	serialization	0	0	0	1	0	1	0	0	cross-CGU caller_composite_size_writer_encode
-0x58275b0	0x5827755	421	serialization	0	0	0	1	0	1	0	0	cross-CGU caller_composite_size_writer_encode
+0x5827400	0x58275a6	422	registered_elsewhere:consensus	0	0	0	1	0	1	0	0	cross-CGU caller_composite_size_writer_encode
+0x58275b0	0x5827755	421	registered_elsewhere:consensus	0	0	0	1	0	1	0	0	cross-CGU caller_composite_size_writer_encode
 0x5827760	0x582792d	461	serialization	1	0	0	0	0	0	0	0	bincode-fork encode of a VecDeque of 0x60-byte {[u8; 20], signature} elements, VecWriter (0x5827760)
 0x5827930	0x5827ad5	421	serialization	1	0	0	1	0	1	0	0	bincode-fork encode of a VecDeque of 0x60-byte {[u8; 20], signature} elements, SizeWriter (0x5827930)
 0x5827ae0	0x5827c85	421	serialization	1	0	0	1	0	1	0	0	bincode-fork encode of a VecDeque of 0x60-byte {[u8; 20], signature} elements, SizeWriter (0x5827ae0)
-0x5827c90	0x5827e70	480	serialization	0	0	0	1	0	1	0	0	cross-CGU caller_composite_size_writer_encode
-0x5828000	0x5828154	340	serialization	0	0	0	1	0	1	0	0	cross-CGU caller_composite_size_writer_encode
+0x5827c90	0x5827e70	480	registered_elsewhere:consensus	0	0	0	1	0	1	0	0	cross-CGU caller_composite_size_writer_encode
+0x5828000	0x5828154	340	registered_elsewhere:consensus	0	0	0	1	0	1	0	0	cross-CGU caller_composite_size_writer_encode
 0x58290f0	0x5829205	277	serialization	1	0	0	1	0	1	0	0	serialization encode of an unidentified record {signature, [u8; 20], [u8; 20], u32, usize} (SizeWriter, 0x58290f0)
 0x582bf00	0x582bfb6	182	serialization	1	0	0	0	0	0	0	0	serialization encode of an unidentified record {24-byte field, 24-byte field, u64, u8} (VecWriter, 0x582bf00)
 0x5913df0	0x5913e01	17	serialization	1	0	0	0	0	0	0	0	<Oid as serde::Deserialize>::deserialize newtype forwarder to rmp-serde deserialize_newtype_struct (0x5913df0)
-0x5966e40	0x5967054	532	serialization	0	0	0	1	0	1	0	0	cross-CGU caller_composite_size_writer_encode
-0x5967f70	0x596809e	302	serialization	0	0	0	1	0	1	0	0	cross-CGU caller_composite_size_writer_encode
-0x59680a0	0x59681cb	299	serialization	0	0	0	1	0	1	0	0	cross-CGU caller_composite_size_writer_encode
+0x5966e40	0x5967054	532	registered_elsewhere:consensus	0	0	0	1	0	1	0	0	cross-CGU caller_composite_size_writer_encode
+0x5967f70	0x596809e	302	registered_elsewhere:consensus	0	0	0	1	0	1	0	0	cross-CGU caller_composite_size_writer_encode
+0x59680a0	0x59681cb	299	registered_elsewhere:consensus	0	0	0	1	0	1	0	0	cross-CGU caller_composite_size_writer_encode
 0x5968840	0x5968980	320	serialization	1	0	0	0	0	0	1	0	serialization decode of an unidentified record {usize, usize, newtype over [u8; 2048]} (SliceReader, 0x5968840)
 0x59d5ea0	0x59d6516	1654	serialization	0	0	0	0	0	0	1	0	src_cited:src/bincode-fork/src/de.rs
 0x5a0f570	0x5a0f581	17	serialization	1	0	0	0	0	0	0	0	<TwapId as serde::Deserialize>::deserialize newtype forwarder to rmp-serde deserialize_newtype_struct (0x5a0f570)
-0x5aa9710	0x5aa9848	312	serialization	0	0	0	1	0	1	0	0	cross-CGU caller_composite_size_writer_encode
+0x5aa9710	0x5aa9848	312	registered_elsewhere:node-runtime	0	0	0	1	0	1	0	0	cross-CGU caller_composite_size_writer_encode
 0x5aaa460	0x5aaa628	456	serialization	1	0	0	0	0	0	1	0	serialization bincode_fork <(NodeIp, PeerConnectionStatus) as Decode>::decode (0x5aaa460)
-0x5aaac40	0x5aaaf54	788	serialization	0	0	0	1	0	1	0	0	cross-CGU caller_composite_size_writer_encode
+0x5aaac40	0x5aaaf54	788	registered_elsewhere:node-runtime	0	0	0	1	0	1	0	0	cross-CGU caller_composite_size_writer_encode
 0x5aabd20	0x5aabf7a	602	serialization	0	0	0	0	0	0	1	0	src_cited:src/bincode-fork/src/de.rs
 0x5aac7c0	0x5aacc22	1122	serialization	0	0	0	0	0	0	1	0	src_cited:src/node115-client-blocks-error/tests/target_behavior_115.rs
 0x5ab7ae0	0x5ab7b98	184	serialization	1	0	0	0	0	0	0	0	serialization bincode_fork two-niche-enum Encode adapter (EncodeError Ok=8, 0x5ab7ae0)
@@ -228,7 +228,7 @@ start_va	end_va	size	scope	in_registry	in_cgu	in_varint	in_partition	in_cross_ma
 0x5b09670	0x5b09689	25	serialization	1	0	0	0	0	0	0	0	serde Visitor::expecting (struct TransactionSignedWire) (0x5b09670)
 0x5b09810	0x5b09829	25	serialization	1	0	0	0	0	0	0	0	serde Visitor::expecting (enum TransactionWire) (0x5b09810)
 0x5b3e300	0x5b3e46a	362	serialization	1	0	0	1	0	1	0	0	serialization encode of three unidentified records {usize, usize, [u8; 2048]} (SizeWriter, 0x5b3e300)
-0x5b56070	0x5b561db	363	serialization	0	0	0	1	0	1	0	0	cross-CGU caller_composite_size_writer_encode
+0x5b56070	0x5b561db	363	registered_elsewhere:consensus	0	0	0	1	0	1	0	0	cross-CGU caller_composite_size_writer_encode
 0x5b56950	0x5b569a9	89	serialization	1	0	0	0	0	0	0	0	Consensus attachment byte callback (0x5b56950)
 0x5b569b0	0x5b56aba	266	serialization	1	0	0	1	0	1	0	0	serialization encode of an unidentified record {signed block header, slice of shared byte vectors} (&mut SizeWriter, 0x5b569b0)
 0x5b56ac0	0x5b56be1	289	serialization	1	0	0	0	0	0	0	0	serialization <Vec<Elem64> as bincode_fork::Encode>::encode::<SizeWriter> (0x5b56ac0)
@@ -239,6 +239,6 @@ start_va	end_va	size	scope	in_registry	in_cgu	in_varint	in_partition	in_cross_ma
 0x5b57090	0x5b571eb	347	serialization	1	0	0	1	0	1	0	0	serialization <Vec<WireSig> as bincode_fork::Encode>::encode::<SizeWriter> (CGU 2, 0x5b57090)
 0x5b571f0	0x5b5746e	638	serialization	1	0	0	0	0	0	0	0	bincode-fork encode of a Vec of 0x190-byte {signature, Block, Vec<Arc<Vec<u8>>>} records, VecWriter (0x5b571f0)
 0x5b57470	0x5b5761d	429	serialization	1	0	0	1	0	1	0	0	serialization <Vec<BlockAndArcs400> as bincode_fork::Encode>::encode::<SizeWriter> (0x5b57470)
-0x5b5c1c0	0x5b5c2c3	259	serialization	0	0	0	1	0	1	0	0	cross-CGU caller_composite_size_writer_encode
+0x5b5c1c0	0x5b5c2c3	259	registered_elsewhere:consensus	0	0	0	1	0	1	0	0	cross-CGU caller_composite_size_writer_encode
 0x5c4d2e8	0x5c4d2fb	19	serialization	1	0	0	0	0	0	0	0	masked twin of FDE 0x1609310 (0x5c4d2e8)
 0x5ca6ce0	0x5ca6cf3	19	serialization	1	0	0	0	0	0	0	0	masked twin of FDE 0x1609310 (0x5ca6ce0)
