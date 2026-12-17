@@ -23,11 +23,11 @@ decoders named in the issue, every function found by the census below, and the s
 | dependency | intrinsic | 8 | 9,479 |
 | dependency | inferred | 14 | 28,445 |
 | other component | intrinsic | 21 | 31,720 |
-| other component | inferred | 9 | 12,854 |
-| open | | 16 | 11,600 |
+| other component | inferred | 12 | 15,197 |
+| open | | 13 | 9,257 |
 
-- With the 353 registered first-party evm windows (634,259 bytes on 2026-12-17), evm has at least 501 functions:
-  148 listed evm functions are not registered yet. `total_function_windows` stays null: 16 functions are open, and a function without an anchor is not found.
+- With the 441 registered first-party evm windows (722,347 bytes on 2026-12-17, fourth pass), evm has at least 563 functions:
+  122 listed evm functions are not registered yet. `total_function_windows` stays null: 13 functions are open, and a function without an anchor is not found.
 - The largest part is decoders. The node has a first-party wire form for blocks and transactions
   (`SealedBlockWire`, `TxEip7702Wire` and eight more), each with up to eight reader functions.
 - Adjacency is a poor guide here: `Trigger`, `PerpDex`, `UniqueKeyState`, `PerpMeta` and staking-link functions
@@ -83,6 +83,24 @@ wrong type, a wrong table slot, a short extent, a wrong status and a shared call
   for generic or archive code, not a wrong type.
 - Fourteen windows whose owner contradicted this table moved in `RE-001-node115-function-owners/moved-windows.tsv`.
 
+## Fourth pass (2026-12-17, evm-lead)
+
+- Three open rows are placed by the users of their GOT slots; none of them is evm. `0x44da740` (64 bytes) packs
+  `(&u64, &u8, &f64)` for `0x3d97650`; slot `0x64e7ad0` is read only by the assets functions `0x2c22790`, `0x55556a0`
+  and `0x55581e0` (books.rs, spot_meta.rs). `0x4493270` (decimal text) is reached only through slot `0x64e6bf0` from the
+  dex-registry functions `0x28cd7a0`, `0x538cd30` and `0x5397b50`; it may be a shared quantity formatter (#3908).
+  `0x44daf80` is reached only through slot `0x64e7b68` from the `send_to_evm_with_data` handler `0x2c33880` and its
+  copies `0x55774c0` and `0x5577ed0`, all action-dispatch. All three are other, inferred.
+- `0x1768fe0` (in-place collect) and `0x1768aa0` (its `InPlaceDstDataSrcBufDrop` cleanup) were registered as first-party
+  evm windows by `RE-011-node115-evm-signed-list-1768fe0`. Both are `alloc` library code instantiated with the wire
+  types, as this table already said, so they moved to foundation with the `rust-alloc` dependency tag
+  (`RE-001-node115-function-owners/moved-windows.tsv`). Their bytes and evidence are unchanged.
+- Still open, with what is known: `0x433bcf0` is read through slot `0x64e6d98` by the opcode handlers `0x4326080`,
+  `0x4330ea0`, `0x4f00c30`, `0x4f04140` and by `0x2977cd0`, `0x2993bd0`; it hashes a key (`hash_one`) and calls the
+  database through a vtable, so it is probably a revm journal or cache load instantiated for the node database.
+  `0x43c8b20` references the decimal digit table `0x46ea12`; its users are four revm
+  interpreter instances. `0x43c89a0` has one info-api and one evm user.
+
 ## Limits
 
 - A type name shows what a decoder builds, not which crate it was compiled in.
@@ -91,4 +109,4 @@ wrong type, a wrong table slot, a short extent, a wrong status and a shared call
 
 ## Next
 
-Place the 16 open functions.
+Place the 13 open functions.
