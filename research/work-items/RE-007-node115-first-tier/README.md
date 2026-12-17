@@ -31,7 +31,10 @@ This experiment asks which storage traversal returns the actual borrowed value.
 and BTreeMap storage, with one iterator over key and value references.
 A direct match calling the two iterators separately produced 381 bytes.
 Inlining the common iterator step gives 346 bytes in two independent object
-builds. Of one complete function, zero are raw-equal, one is relocation-qualified,
+builds. The step carries no inline attribute, because the
+[comparison folds](../RE-007-node115-margin-comparison/) need the plain form.
+A single codegen unit then leaves it as a call and gives 245 bytes, so this
+packet now uses the 16 units of its sibling packets. Of one complete function, zero are raw-equal, one is relocation-qualified,
 zero have unequal extents. 330/346 bytes agree raw and 330/330 outside the
 four recorded operands. [records.json](records.json) preserves the raw difference
 offsets and both hashes. [source.hex](source.hex) contains only rustc output.
