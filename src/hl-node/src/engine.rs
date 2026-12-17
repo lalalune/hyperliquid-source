@@ -91,6 +91,7 @@ use node115_staking::withdrawal_queue::{QueuedWithdrawal, WithdrawalQueueError};
 use crate::block_actions::{self, ActionResult};
 use crate::checkpoint_dir;
 use crate::epochs::EpochTracker;
+use crate::l1_validators::L1Validators;
 use crate::ledgers::Ledgers;
 use crate::perp_ledger::PerpLedger;
 
@@ -1373,6 +1374,16 @@ impl NodeEngine {
         LedgerMut { engine: self, get: |l| &l.epochs, get_mut: |l| &mut l.epochs }
     }
 
+    /// The validators of the L1. Blocks take no vote on a bridge deposit while
+    /// there are none.
+    pub fn l1_validators_mut(&mut self) -> LedgerMut<'_, L1Validators> {
+        LedgerMut { engine: self, get: |l| &l.l1_validators, get_mut: |l| &mut l.l1_validators }
+    }
+
+    pub fn l1_validators(&self) -> &L1Validators {
+        &self.ledgers.l1_validators
+    }
+
     pub fn epochs(&self) -> &EpochTracker {
         &self.ledgers.epochs
     }
@@ -1826,7 +1837,7 @@ impl NodeEngine {
     fn run_actions(&mut self, plan: block_actions::Plan, round: u64) -> Result<Vec<ActionResult>, String> {
         let mut before = Ledgers::decode(self.chain, &self.ledgers.encode())?;
         self.ledgers.epochs.begin_block(round);
-        let results = plan.run(&mut self.ledgers);
+        let results = plan.run(&mut self.ledgers, round);
         if results.is_err() {
             // Actions do not reach the adapter, and a copy lacks its warm slots.
             std::mem::swap(&mut before.evm, &mut self.ledgers.evm);
