@@ -42,7 +42,7 @@ class FirstPartyByteCensus115Tests(unittest.TestCase):
         coverage = byte_progress.load_coverage(ROOT, 'research/byte-windows.json', components)
         fp_rows = [r for r in coverage['windows'] if 'dependency' not in r]
         dep_rows = [r for r in coverage['windows'] if 'dependency' in r]
-        self.assertEqual(len(fp_rows), 5337)
+        self.assertEqual(len(fp_rows), 5343)
         risk = {
             'node115-risk-first-tier-38b4e20': (0x38b4e20, 346, 330),
             'node115-risk-oracle-notional-4485840': (0x4485840, 351, 341),
@@ -80,6 +80,13 @@ class FirstPartyByteCensus115Tests(unittest.TestCase):
         rebuilt_ids.add(ep['id'])
         rebuilt_ids.update(risk)
         rebuilt_ids.update(constants)
+        for batch, uid in ((2, 'node115-i3917-bridge-withdraw-44d83f0'),
+                           (3, 'node115-i3917-bridge-agent-4526e40')):
+            identity = ROOT / f'research/work-items/RE-011-node115-bridge-identity-batch-{batch}/records.json'
+            record = json.loads(identity.read_bytes())
+            row, = [r for r in fp_rows if r['id'] == uid]
+            self.assertEqual((row['start'], row['end']), (record['start'], record['end']))
+            rebuilt_ids.add(uid)
         bridge = ROOT / 'research/work-items/RE-001-i3917-bridge-abi-and-state-serialize/records.json'
         rebuilt_ids.update(w['id'] for w in json.loads(bridge.read_text())['records']
                            if not w.get('dependency'))
@@ -89,6 +96,10 @@ class FirstPartyByteCensus115Tests(unittest.TestCase):
         map_ids = {w['id'] for w in json.loads(map_packet.read_text())['windows']}
         self.assertLessEqual(map_ids, {r['id'] for r in fp_rows})
         self.assertTrue(all(r['relocation_qualified'] for r in fp_rows))
+        lazy = [r for r in fp_rows if r['id'].startswith('node115-fp-foundation-lazy-')]
+        self.assertEqual({r['start']: (r['bytes'], r['raw_equal_bytes'], r['relocation_bytes'])
+                          for r in lazy}, {0x24226c0: (279, 259, 24), 0x4da4790: (279, 259, 24),
+                                          0x2422930: (263, 242, 24), 0x4da5330: (263, 241, 24)})
         visitor_packet = 'research/work-items/RE-001-node115-visitor-diagnostics'
         visitors = [r for r in fp_rows if r['evidence'] == visitor_packet + '/comparison.json']
         self.assertEqual(len(visitors), 80)
@@ -102,7 +113,7 @@ class FirstPartyByteCensus115Tests(unittest.TestCase):
         self.assertEqual(next(r for r in dep_rows if r['id'] == 'node115-held-identity-15d3ff0')['dependency'],
                          'rust-std')
         self.assertEqual(len(dep_rows), 73564)
-        self.assertEqual(sum(c['windows'] for c in coverage['components'].values()), 5337)
+        self.assertEqual(sum(c['windows'] for c in coverage['components'].values()), 5343)
         self.assertEqual(
             sum(c['bytes'] for c in coverage['components'].values()),
             sum(r['bytes'] for r in fp_rows),

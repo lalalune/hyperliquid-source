@@ -8,7 +8,7 @@ Full-scope acceptance reviewed on **2026-11-27**.
 
 | Required node component | Accepted gates | Milestones | Compared implementation bytes | Registered implementation windows |
 | --- | ---: | ---: | ---: | ---: |
-| [Foundation utilities](COMPONENTS.md#foundation) | 3/4 | 75% | 417,728 | 712 |
+| [Foundation utilities](COMPONENTS.md#foundation) | 3/4 | 75% | 418,812 | 716 |
 | [Serialization fork](COMPONENTS.md#serialization) | 3/4 | 75% | 14,164 | 61 |
 | [Storage and snapshots](COMPONENTS.md#storage) | 3/4 | 75% | 24,575 | 69 |
 | [Network transport](COMPONENTS.md#transport) | 3/4 | 75% | 21,869 | 74 |
@@ -92,9 +92,9 @@ Both complete source and target extents are authenticated. These candidates have
 
 ## Full target coverage
 
-Compared .text: 30,221,910/83,719,936 bytes (36.09882%). Raw-equal positions: 29,758,240/83,719,936 (35.54499%). Whole ELF reproduced: no.
+Compared .text: 30,222,994/83,719,936 bytes (36.10012%). Raw-equal positions: 29,759,241/83,719,936 (35.54618%). Whole ELF reproduced: no.
 
-Of 135,313 node #115 unwind-index entries, 78,890 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
+Of 135,313 node #115 unwind-index entries, 78,894 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
 | Whole ELF bytes | .text bytes | Other executable bytes | Allocated data/metadata bytes | Zero-fill bytes |
 | ---: | ---: | ---: | ---: | ---: |
@@ -70516,6 +70516,12 @@ Of 135,313 node #115 unwind-index entries, 78,890 start at the address of a comp
 | [serde_core _ZN46_$LT$T$u20$as$u20$serde_core..de..Expected$GT$3fmt17h04e0eef696a8a988E](../research/work-items/RE-002-node115-json-expected-literals-link/linked-comparison.json) | `0x5b097b0..0x5b097c9` | Rust expected value formatters | 25/25 (100.00%) |
 | [serde_core _ZN46_$LT$T$u20$as$u20$serde_core..de..Expected$GT$3fmt17h04e0eef696a8a988E](../research/work-items/RE-002-node115-json-expected-literals-link/linked-comparison.json) | `0x5b09850..0x5b09869` | Rust expected value formatters | 25/25 (100.00%) |
 | [serde_core _ZN46_$LT$T$u20$as$u20$serde_core..de..Expected$GT$3fmt17h04e0eef696a8a988E](../research/work-items/RE-002-node115-json-expected-literals-link/linked-comparison.json) | `0x5b09890..0x5b098a9` | Rust expected value formatters | 25/25 (100.00%) |
+| [Bridge2 withdrawal insertion, checked debit and build mode force](../research/work-items/RE-011-node115-bridge-identity-batch-2/records.json) | `0x44d83f0..0x44d8583` | Rust bridge::state::record_withdrawal with independent RELA placement | 403/403 (100.00%) |
+| [BridgeRequest agent builder, lookup mode and owned chain payload](../research/work-items/RE-011-node115-bridge-identity-batch-3/records.json) | `0x4526e40..0x45270f8` | Rust bridge::request::AgentRequest with opaque helpers and ELF-based RELA placement | 696/696 (100.00%) |
+| [Foundation L1Map lazy value (0x24226c0)](../research/work-items/RE-001-node115-l1map-lazy-constructors/comparison.json) | `0x24226c0..0x24227d7` | Rust 1.95.0 node115-base Entry::or_insert_with with by-value captures | 259/279 (92.83%) |
+| [Foundation L1Map lazy value (0x2422930)](../research/work-items/RE-001-node115-l1map-lazy-constructors/comparison.json) | `0x2422930..0x2422a37` | Rust 1.95.0 node115-base Entry::or_insert_with with by-value captures | 242/263 (92.02%) |
+| [Foundation L1Map lazy value (0x4da4790)](../research/work-items/RE-001-node115-l1map-lazy-constructors/comparison.json) | `0x4da4790..0x4da48a7` | Rust 1.95.0 node115-base Entry::or_insert_with with by-value captures | 259/279 (92.83%) |
+| [Foundation L1Map lazy value (0x4da5330)](../research/work-items/RE-001-node115-l1map-lazy-constructors/comparison.json) | `0x4da5330..0x4da5437` | Rust 1.95.0 node115-base Entry::or_insert_with with by-value captures | 241/263 (91.63%) |
 | [rmp-serde (1.3.0) _ZN105_$LT$$RF$mut$u20$rmp_serde..decode..Deserializer$LT$R$C$C$GT$$u20$as$u20$serde_core..de..Deserializer$GT$16deserialize_enum17he66c4218dd34b8f1E](../research/work-items/RE-005-node115-wave20-rmp-serde-a-census/windows.json) | `0x149ec40..0x149edd4` | published-crate rebuild | 374/404 (92.57%) |
 | [rmp-serde (1.3.0) _ZN9rmp_serde6decode25Deserializer$LT$R$C$C$GT$9any_inner17h832a031a2f9d61d1E](../research/work-items/RE-005-node115-wave20-rmp-serde-a-census/windows.json) | `0x14b1920..0x14b1f23` | published-crate rebuild | 1,471/1,539 (95.58%) |
 | [rmp (0.8.14) _ZN3rmp6encode3str9write_str17hd6065b10f889bfd1E](../research/work-items/RE-002-node115-rmp-encode-link/linked-comparison.json) | `0x159f520..0x159f9c0` | Rust rmp 0.8.14 encoding | 1,184/1,184 (100.00%) |
@@ -79005,7 +79011,5 @@ Of 135,313 node #115 unwind-index entries, 78,890 start at the address of a comp
 | [rustc 1.95.0 alloc::raw_vec::RawVec<T,A>::grow_one](../research/work-items/RE-002-node115-wave20-deque-link/linked-comparison.json) | `0x59635e0..0x5963644` | Rust RawVec and VecDeque | 100/100 (100.00%) |
 | [rustc 1.95.0 alloc::collections::btree::map::IntoIter<K,V,A>::dying_next](../research/work-items/RE-002-node115-location-order-link/linked-comparison.json) | `0x5c67fe0..0x5c6838a` | Rust unwrap location placement | 938/938 (100.00%) |
 | [rustc 1.95.0 alloc::raw_vec::RawVec<T,A>::grow_one](../research/work-items/RE-002-node115-wave20-deque-link/linked-comparison.json) | `0x5cc7250..0x5cc72b4` | Rust RawVec and VecDeque | 100/100 (100.00%) |
-| [Bridge2 withdrawal insertion, checked debit and build mode force](../research/work-items/RE-011-node115-bridge-identity-batch-2/records.json) | `0x44d83f0..0x44d8583` | Rust bridge::state::record_withdrawal with independent RELA placement | 403/403 (100.00%) |
-| [BridgeRequest agent builder, lookup mode and owned chain payload](../research/work-items/RE-011-node115-bridge-identity-batch-3/records.json) | `0x4526e40..0x45270f8` | Rust bridge::request::AgentRequest with opaque helpers and ELF-based RELA placement | 696/696 (100.00%) |
 
 The window list is not a function census. Data, calls, ABI, relocations and whole-program behavior remain acceptance requirements.
