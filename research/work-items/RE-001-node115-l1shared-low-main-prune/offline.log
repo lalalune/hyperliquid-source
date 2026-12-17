@@ -1,0 +1,19 @@
+rustc 1.95.0 (59807616e 2026-04-14) a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 ['cargo', '+1.95.0', 'rustc', '--bin', 'main_prune', '--offline', '--locked', '--release', '--', '-Ccodegen-units=8', '-Clink-arg=-Wl,--emit-relocs']
+linked .text 650fff60013046f8ca30234f08e2426c9bec315ebefc02decce2b9dc3b44682e
+linked .text 650fff60013046f8ca30234f08e2426c9bec315ebefc02decce2b9dc3b44682e
+{'bytes': 1265, 'raw_equal_bytes': 1235, 'relocation_bytes': 32, 'non_relocation_bytes': 1233, 'equal_non_relocation_bytes': 1233, 'raw_equal': False, 'relocation_qualified': True, 'raw_difference_offsets': [156, 157, 158, 159, 305, 306, 307, 308, 532, 533, 534, 683, 684, 685, 763, 764, 765, 766, 986, 987, 988, 989, 1238, 1239, 1240, 1241, 1261, 1262, 1263, 1264], 'non_relocation_difference_offsets': []} rejected 2538
+
+running 2 tests
+test tests::multiple_tree_nodes_and_signed_dates ... ok
+test tests::stable_rows_across_expiry_and_missing_owners ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+test_changed_destination_and_record (test_l1shared_low_main_prune_115.MainPruneTests.test_changed_destination_and_record) ... ok
+test_complete_comparison (test_l1shared_low_main_prune_115.MainPruneTests.test_complete_comparison) ... ok
+test_import_identity (test_l1shared_low_main_prune_115.MainPruneTests.test_import_identity) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.220s
+
+OK

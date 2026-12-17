@@ -1,0 +1,67 @@
+python3 research/work-items/RE-005-node115-part-serialization-28-proof/verify.py
+RE-005 #3907 Linux x86-64 #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 Capstone 5.0.7
+FDE 0x115fcb4 0x2986c90..0x2987130 1184 bytes 244 instructions 29 local jumps 4dfb999efe71b512f0dcfe020102cd6ede6d8b6b066fcf943311a7420202d6d9
+FDE 0xd73264 0x298f160..0x298f422 706 bytes 182 instructions 27 local jumps d5718c7c8b9fca5b5da9b61642dafbf3ee92fc8f66e7f78f3152079b15d0dc36
+FDE 0xd787ec 0x2a00700..0x2a009a9 681 bytes 183 instructions 28 local jumps 5a0aa38c70cc676c16e85bb670f0a6d28e179e04c3c5e3e83b2562a02a15bc21
+2986efd e85e820000 call 0x298f160
+298f1c1 e83a150700 call 0x2a00700
+298f1e7 e814150700 call 0x2a00700
+2986cca 780b js 0x2986cd7
+2986ccc 41bf06000000 mov r15d, 6
+2986d05 41bf03000000 mov r15d, 3
+2986d94 4883fb38 cmp rbx, 0x38
+2986dd4 4939dc cmp r12, rbx
+2986dd7 0f82b9020000 jb 0x2987096
+2986de7 4889742418 mov qword ptr [rsp + 0x18], rsi
+2986dec ff15ae8ab503 call qword ptr [rip + 0x3b58aae]
+2986ef8 488b742418 mov rsi, qword ptr [rsp + 0x18]
+2986f19 80f902 cmp cl, 2
+2986f1c 0f84be010000 je 0x29870e0
+2986f64 488b5008 mov rdx, qword ptr [rax + 8]
+2986f6b 4801d8 add rax, rbx
+2986f6e 0f8280010000 jb 0x29870f4
+2986f74 4c39e0 cmp rax, r12
+2986f7c 0f854d010000 jne 0x29870cf
+29870cf 4929d4 sub r12, rdx
+29870d4 41bf08000000 mov r15d, 8
+29870da 4c89e5 mov rbp, r12
+29870dd 4989dd mov r13, rbx
+2987099 4c8938 mov qword ptr [rax], r15
+298709c 4c896808 mov qword ptr [rax + 8], r13
+29870a0 48896810 mov qword ptr [rax + 0x10], rbp
+rejected mutated JNE -> JE at 0x2986f7c
+rustc 1.95.0 (59807616e 2026-04-14)
+cargo +1.95.0 test -j2 --offline --locked --manifest-path src/node115-rlp-flag-pair/Cargo.toml --target-dir work/build28
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.02s
+     Running unittests lib.rs (work/build28/debug/deps/node115_rlp_flag_pair-18cc39fa3eb4c3f1)
+
+running 4 tests
+test tests::canonical_flag_and_limb_order ... ok
+test tests::scalar_errors_and_pair_short_circuit ... ok
+test tests::prefix_failures_preserve_cursor ... ok
+test tests::long_header_and_list_do_not_consume_payload_on_rejection ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/list.rs (work/build28/debug/deps/list-42b0bb2c80b5e27a)
+
+running 4 tests
+test declared_length_is_checked_last ... ok
+test long_list_and_string_same_length ... ok
+test corrupt_fields_preempt_length_errors ... ok
+test header_rejections_and_cursor ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/predictions.rs (work/build28/debug/deps/predictions-1ef833f5bf501369)
+
+running 1 test
+test frozen_target_grounded_predictions ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests node115_rlp_flag_pair
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s

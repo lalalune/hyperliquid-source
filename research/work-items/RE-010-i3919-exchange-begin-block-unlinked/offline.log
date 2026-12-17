@@ -1,0 +1,57 @@
+python3 -uB research/work-items/RE-010-i3919-exchange-begin-block-unlinked/verify.py
+RE-010-i3919-exchange-begin-block-unlinked a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+RE-010-i3919-exchange-begin-block-drops-wave2
+drop_option_store 0x2ca2d10 57 bytes, 49 / 49 outside 2 operands, {'instruction mismatch': 49, 'linked operand': 8, 'source symbol': 2}
+  direct call/jmp sites ['0x2beae44'] two builds agree
+drop_set21 0x2c87230 43 bytes, 35 / 35 outside 2 operands, {'instruction mismatch': 35, 'linked operand': 8, 'source symbol': 2}
+  direct call/jmp sites ['0x2beae6b'] two builds agree
+drop_pair16 0x2c8b060 56 bytes, 48 / 48 outside 2 operands, {'instruction mismatch': 48, 'linked operand': 8, 'source symbol': 2}
+  direct call/jmp sites ['0x2beae51'] two builds agree
+vec_deque_drop_e104 0x24fee80 160 bytes, 152 / 152 outside 2 operands, {'instruction mismatch': 152, 'linked operand': 8, 'source symbol': 2}
+  direct call/jmp sites ['0x23654b1', '0x2365520', '0x2be759e', '0x2c8c881', '0x2c8cef8', '0x2dc85fe'] two builds agree
+drop_store112 0x2c8c860 102 bytes, 82 / 82 outside 5 operands, {'instruction mismatch': 82, 'linked operand': 20, 'source symbol': 5}
+  direct call/jmp sites ['0x2beaab9'] two builds agree
+verified prior 0x2ca2d10 57 bytes ['0x2beae44']
+verified prior 0x2c87230 43 bytes ['0x2beae6b']
+verified prior 0x2c8b060 56 bytes ['0x2beae51']
+verified prior 0x2c8c860 102 bytes ['0x2beaab9']
+RE-010-i3919-exchange-begin-block-drops-wave3
+drop_t1 0x22fd6f0 20 bytes, 12 / 12 outside 2 operands, {'instruction mismatch': 12, 'linked operand': 8, 'source symbol': 2}
+  direct call/jmp sites ['0x2300ecf', '0x2beab50', '0x2c8bfef'] two builds agree
+drop_t2 0x22ff180 20 bytes, 12 / 12 outside 2 operands, {'instruction mismatch': 12, 'linked operand': 8, 'source symbol': 2}
+  direct call/jmp sites ['0x230265f', '0x2beaaef', '0x2c8db3f'] two builds agree
+drop_vec_t1_a 0x2c8bf50 210 bytes, 182 / 182 outside 7 operands, {'instruction mismatch': 182, 'linked operand': 28, 'source symbol': 7}
+  direct call/jmp sites ['0x2beac5d'] two builds agree
+drop_vec_t1_b 0x2300e30 210 bytes, 182 / 182 outside 7 operands, {'instruction mismatch': 182, 'linked operand': 28, 'source symbol': 7}
+  direct call/jmp sites ['0x231ae83'] two builds agree
+drop_vec_t2_a 0x2c8daa0 210 bytes, 182 / 182 outside 7 operands, {'instruction mismatch': 182, 'linked operand': 28, 'source symbol': 7}
+  direct call/jmp sites ['0x2bea9cd', '0x2beab82'] two builds agree
+drop_vec_t2_b 0x23025c0 210 bytes, 182 / 182 outside 7 operands, {'instruction mismatch': 182, 'linked operand': 28, 'source symbol': 7}
+  direct call/jmp sites ['0x231c1c3'] two builds agree
+verified prior 0x2c8bf50 210 bytes ['0x2beac5d']
+verified prior 0x2300e30 210 bytes ['0x231ae83']
+verified prior 0x2c8daa0 210 bytes ['0x2bea9cd', '0x2beab82']
+verified prior 0x23025c0 210 bytes ['0x231c1c3']
+RE-010-i3919-exchange-begin-block-drops-wave4
+drop_state 0x2ca0220 204 bytes, 168 / 168 outside 9 operands, {'instruction mismatch': 168, 'linked operand': 36, 'source symbol': 9}
+  direct call/jmp sites ['0x2bea5c6'] two builds agree
+drop_rest 0x2c9ff60 117 bytes, 101 / 101 outside 4 operands, {'instruction mismatch': 101, 'linked operand': 16, 'source symbol': 4}
+  direct call/jmp sites ['0x2ca02d9'] two builds agree
+verified prior 0x2ca0220 204 bytes ['0x2bea5c6']
+verified prior 0x2c9ff60 117 bytes ['0x2ca02d9']
+RE-010-i3919-exchange-begin-block-l1map-collect
+l1map_collect 0x2cfc3e0 354 bytes, 322 / 322 outside 8 operands, {'instruction mismatch': 322, 'linked operand': 32, 'source symbol': 8}
+  direct call/jmp sites ['0x2be37dc'] two builds agree
+dedup_by_last_wins 0x2318720 312 bytes, 312 / 312 outside 0 operands, {'instruction mismatch': 312}
+  direct call/jmp sites ['0x2cfb4d8', '0x2cfc448', '0x2db00be', '0x2dd282a'] two builds agree
+verified prior 0x2cfc3e0 354 bytes ['0x2be37dc']
+Verified 11 original builds covering 1773 bytes. No new windows.
+test_begin_block_l1map_collect (tests.test_exchange_three_bodies_115.ExchangeThreeBodies.test_begin_block_l1map_collect) ... ok
+test_begin_block_drops_wave2 (tests.test_exchange_three_bodies_115.ExchangeThreeBodies.test_begin_block_drops_wave2) ... ok
+test_begin_block_drops_wave3 (tests.test_exchange_three_bodies_115.ExchangeThreeBodies.test_begin_block_drops_wave3) ... ok
+test_begin_block_drops_wave4 (tests.test_exchange_three_bodies_115.ExchangeThreeBodies.test_begin_block_drops_wave4) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 9.311s
+
+OK

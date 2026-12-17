@@ -1,0 +1,51 @@
+   Compiling node115-abci-blake3 v0.1.0 (/var/tmp/hl115/part-abci-02/tree/src/node115-abci-blake3)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.25s
+     Running unittests src/lib.rs (work/target/abci02/debug/deps/node115_abci_blake3-bf16d9ff0df4c8d4)
+
+running 1 test
+test tests::last_block_checks_carry - should panic ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/blake3_vectors.rs (work/target/abci02/debug/deps/blake3_vectors-93e2c2dfa832fcf8)
+
+running 5 tests
+test leaf_and_empty_reduction_tree_roots_are_deterministic_and_sensitive ... ok
+test xof_resumes_at_last_byte_and_keeps_its_snapshot ... ok
+test official_blake3_specification_vectors ... ok
+test blake3_xof_matches_32_byte_prefix_and_2048_byte_lthash_expansion ... ok
+test streaming_matches_one_shot_across_chunk_and_merkle_boundaries ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests node115_abci_blake3
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Compiling node115-abci-blake3 v0.1.0 (/var/tmp/hl115/part-abci-02/tree/src/node115-abci-blake3)
+    Finished `release` profile [optimized] target(s) in 0.35s
+     Running unittests src/lib.rs (work/target/abci02/release/deps/node115_abci_blake3-527b3d8e6e60e32f)
+
+running 1 test
+test tests::last_block_checks_carry - should panic ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/blake3_vectors.rs (work/target/abci02/release/deps/blake3_vectors-f57be98876737a4c)
+
+running 5 tests
+test leaf_and_empty_reduction_tree_roots_are_deterministic_and_sensitive ... ok
+test official_blake3_specification_vectors ... ok
+test xof_resumes_at_last_byte_and_keeps_its_snapshot ... ok
+test blake3_xof_matches_32_byte_prefix_and_2048_byte_lthash_expansion ... ok
+test streaming_matches_one_shot_across_chunk_and_merkle_boundaries ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests node115_abci_blake3
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
