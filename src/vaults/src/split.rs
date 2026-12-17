@@ -184,8 +184,12 @@ where
 
     let (left, _) = sat_sub_i64(held, units);
     let raw_commission = split_cast((left as f64) * req.commission_rate);
-    let leader_payout = raw_commission.max(0);
-    if raw_commission > 0 {
+    // The commission is carved out of `held`, so it can never exceed it:
+    // an uncapped payout above `held` makes the depositor's keep negative
+    // while the counter is still credited the full payout, creating funds
+    // the split never debited.
+    let leader_payout = raw_commission.clamp(0, held.max(0));
+    if leader_payout > 0 {
         let (c2, _) = sat_add_i64(state.counter, leader_payout);
         state.counter = c2;
     }
@@ -211,7 +215,7 @@ where
         depositor: req.depositor,
         depositor_keep_raw: keep,
         leader_payout_raw: leader_payout,
-        leader_recipient: if raw_commission > 0 {
+        leader_recipient: if leader_payout > 0 {
             Some(req.leader)
         } else {
             None
