@@ -94,5 +94,29 @@ class ByteWindowOverlapsTests(unittest.TestCase):
         self.assertIn('overlaps', proc.stdout)
 
 
+    def test_dict_windows_is_not_a_clean_report(self):
+        (self.root / 'research/byte-windows.json').write_text(json.dumps(
+            {'windows': {'a': {'id': 'a', 'target': 'node115',
+                               'start': 0x1000, 'end': 0x1100}}}))
+        proc = self.run_tool()
+        self.assertEqual(proc.returncode, 2)
+        self.assertIn('windows is not a list', proc.stderr)
+
+    def test_missing_window_id_is_malformed_not_an_overlap(self):
+        (self.root / 'research/byte-windows.json').write_text(json.dumps(
+            {'windows': [{'target': 'node115',
+                          'start': 0x1000, 'end': 0x1100}]}))
+        proc = self.run_tool()
+        self.assertEqual(proc.returncode, 2)
+        self.assertIn('malformed id', proc.stderr)
+
+    def test_non_list_shards_is_not_a_clean_report(self):
+        (self.root / 'research/byte-windows.json').write_text(json.dumps(
+            {'windows': [], 'shards': 'research/byte-windows/s1.json'}))
+        proc = self.run_tool()
+        self.assertEqual(proc.returncode, 2)
+        self.assertIn('shards is not a list', proc.stderr)
+
+
 if __name__ == '__main__':
     unittest.main()
