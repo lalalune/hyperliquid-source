@@ -84,6 +84,12 @@ class TestActionWireI3912MultisigRmpSerializers115(unittest.TestCase):
             self.assertNotIn("dependency", w)
             self.assertEqual((w["start"], w["end"]), (r["start"], r["end"]))
             self.assertEqual(w["target_body_sha256"], r["target_body_sha256"])
+            if w["evidence"].endswith("/RE-005-i3912-multisig-rmp-link/comparison.json"):
+                self.assertEqual(w["source"]["body_sha256"], r["target_body_sha256"])
+                self.assertNotIn("relocations", w)
+                w = w["prior_candidate"]
+                self.assertEqual(w["id"], r["id"])
+                self.assertEqual(w["source"]["path"], bin_rel)
             self.assertEqual(w["source"]["body_sha256"], r["source_body_sha256"])
 
 
