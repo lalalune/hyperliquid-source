@@ -11,6 +11,7 @@ pub mod margin_tiers;
 pub mod margin_user_state;
 pub mod oracle_notional;
 pub mod position_risk;
+pub mod position_summary;
 pub mod reference_oracle;
 pub mod spot_clearinghouse;
 
