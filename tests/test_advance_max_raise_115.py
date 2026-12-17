@@ -194,6 +194,27 @@ def main():
         check("refused triple applies no store", obj, before)
     count += 1
 
+    # A non-dict obj is refused with ValueError, not an indexing
+    # error after the membership test passes on a container that
+    # merely contains the offset value.
+    class SubDict(dict):
+        pass
+
+    for leaf, bad_obj in ((advance_past, [0xD8]),
+                          (max_store, (0xE0,)),
+                          (advance_past, SubDict({0xD8: 0}))):
+        try:
+            leaf(bad_obj, 9)
+            raise AssertionError("non-dict obj did not raise")
+        except ValueError:
+            pass
+    try:
+        shared_caller_sequence([0xD8, 0xE0], 1, 2, 3)
+        raise AssertionError("non-dict obj did not raise")
+    except ValueError:
+        pass
+    count += 1
+
     # Packet checks: records bind the digest and both censuses.
     records = json.loads((PACKET / "records.json").read_text())
     check("records digest", records["artifact_sha256"],
