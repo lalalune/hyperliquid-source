@@ -1,0 +1,23 @@
+# Offline log. Linux x86-64, rustc 1.95.0 (59807616e 2026-04-14), Python 3.12.3. Base 931325e4161fa77e9ab0091a288504f0baee436a. Target a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+$ rebuild.py --target-dir work/shared-encode-a
+RE-012-node115-transport-shared-encode a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 0x2700cc0 0x2701045
+object raw 706 placed {'bytes': 901, 'raw_equal_bytes': 901, 'relocation_bytes': 0, 'non_relocation_bytes': 901, 'equal_non_relocation_bytes': 901, 'raw_equal': True, 'relocation_qualified': True, 'raw_difference_offsets': [], 'non_relocation_difference_offsets': []}
+$ rebuild.py --target-dir work/shared-encode-b
+RE-012-node115-transport-shared-encode a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 0x2700cc0 0x2701045
+object raw 706 placed {'bytes': 901, 'raw_equal_bytes': 901, 'relocation_bytes': 0, 'non_relocation_bytes': 901, 'equal_non_relocation_bytes': 901, 'raw_equal': True, 'relocation_qualified': True, 'raw_difference_offsets': [], 'non_relocation_difference_offsets': []}
+$ python3 -B -m unittest -v tests.test_transport_shared_encode_115
+test_every_operand_matters (tests.test_transport_shared_encode_115.SharedEncoder.test_every_operand_matters) ... ok
+test_replay_without_reading_the_encoder (tests.test_transport_shared_encode_115.SharedEncoder.test_replay_without_reading_the_encoder) ... ok
+test_shape_and_operation_checks (tests.test_transport_shared_encode_115.SharedEncoder.test_shape_and_operation_checks) ... ok
+test_source_corruption (tests.test_transport_shared_encode_115.SharedEncoder.test_source_corruption) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.785s
+
+OK
+$ cargo +1.95.0 test --offline --locked --manifest-path src/net-utils/Cargo.toml 
+passed 59 failed 0
+$ cargo +1.95.0 test --offline --locked --manifest-path src/net-utils/Cargo.toml --all-features
+passed 170 failed 0
+$ cargo +1.95.0 test --offline --locked --manifest-path src/net-utils/Cargo.toml --all-features --release
+passed 170 failed 0
