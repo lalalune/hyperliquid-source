@@ -40,14 +40,18 @@ fn thousand_nz() -> NonZeroU64 { NonZeroU64::new(1_000).unwrap() }
 #[derive(De)] pub struct Range { pub order_sz: spot_qty::Sz, pub points: Vec<Point> }
 #[derive(De)] pub struct Hyperliquidity { pub spot_to_range: L1Map<Spot, Option<Range>>, #[serde(default = "every_three_seconds")] pub ensure_order_bucket_guard: BucketGuard }
 
+/// Work that keeps the stand-in reader above the inline threshold, as the real reader of 226 variants is.
+macro_rules! bulk { ($v:ident $($n:literal)*) => { $(std::hint::black_box($v ^ $n);)* } }
 /// Stand-in for the action enum: 226 variants of 240 bytes with an out-of-line reader and drop.
 macro_rules! action { ($($v:ident)*) => { pub enum Action { $($v([u64; 29]),)* } } }
 macro_rules! variants { ($($a:ident)*) => { action!($($a)*); } }
 include!("action_variants.rs");
 impl Drop for Action { #[inline(never)] fn drop(&mut self) { std::hint::black_box(self); } }
 impl<'de> Deserialize<'de> for Action {
-    #[inline(never)]
     fn deserialize<D: Deserializer<'de>>(d: D) -> Result<Self, D::Error> {
+        let n = std::hint::black_box(1u64);
+        bulk!(n 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37 38 39 40
+            41 42 43 44 45 46 47 48 49 50 51 52 53 54 55 56 57 58 59 60 61 62 63 64 65 66 67 68 69 70 71 72 73 74 75 76 77 78 79 80);
         struct V;
         impl<'de> Visitor<'de> for V {
             type Value = Action;
@@ -68,8 +72,8 @@ impl<'de> Deserialize<'de> for Action {
     pub n_total_delayed_actions: usize, pub max_n_delayed_actions: usize, #[serde(default = "unit_scale")] pub delay_scale: f64,
 }
 #[derive(De)] #[serde(rename_all = "camelCase", deny_unknown_fields)] pub struct NewFeeSchedule {
-    pub rates: FeeRateMap, pub tiers: trackers::FeeTiers, pub referral_discount: f64, pub referrer_keep: f64, pub destination: User,
-    pub extra_destination_fractions: L1Map<User, f64>, pub stake_discount_tiers: trackers::StakeDiscountTiers, pub weigh_spot_volume_double: bool,
+    pub rates: Option<FeeRateMap>, pub tiers: Option<trackers::FeeTiers>, pub referral_discount: Option<f64>, pub referrer_keep: Option<f64>, pub destination: Option<User>,
+    pub extra_destination_fractions: Option<L1Map<User, f64>>, pub stake_discount_tiers: Option<trackers::StakeDiscountTiers>, pub weigh_spot_volume_double: Option<bool>,
 }
 fn both<T: de::DeserializeOwned>(b: &[u8]) { use_it::<T>(b); use_it::<Option<T>>(b); }
 pub fn run(b: &[u8]) {
