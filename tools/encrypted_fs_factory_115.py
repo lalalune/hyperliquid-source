@@ -211,11 +211,11 @@ class EncryptedFileSystemImpl(FileSystemWrapper):
     def destroy(self):
         """The complete dtor 0x5ff3000: release order is cipher first."""
         self.destroy_log.append("reset vtable to impl")
-        if not self.cipher.is_null():
+        if not _is_null_pointer(self.cipher.control):
             self.destroy_log.append("release cipher")
             self.cipher.release()
         self.destroy_log.append("reset vtable to wrapper")
-        if not self.wrapped_fs.is_null():
+        if not _is_null_pointer(self.wrapped_fs.control):
             self.destroy_log.append("release wrapped fs")
             self.wrapped_fs.release()
         self.destroy_log.append("group dtor")
