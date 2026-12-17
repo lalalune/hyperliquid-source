@@ -1,0 +1,40 @@
+18f4691b7180dcc962889c0f3e962ed9080127b3
+Linux x86_64
+GNU objdump (GNU Binutils for Ubuntu) 2.42
+cargo +1.95.0 test --offline --locked -j2 --manifest-path src/node115-execution-projection/Cargo.toml
+test tests::reexports_project_and_select_cleanly ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test compact_five_projects_exact_five_byte_window_and_ignores_surrounding_bytes ... ok
+test row_selector_handles_empty_singleton_and_last_max_tie_breaking ... ok
+test row_selector_picks_last_maximum_and_unique_maximum_across_positions ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+cargo +1.95.0 test --offline --locked -j2 --manifest-path src/node115-execution-projection/row-selector/Cargo.toml
+test tests::suffix_negative_prefers_later_candidate ... ok
+test tests::empty_and_single_rows ... ok
+test tests::suffix_positive_keeps_current ... ok
+test tests::later_unequal_word_replaces_a_tied_current_row ... ok
+test tests::unequal_first_words_prefer_the_larger_value ... ok
+test tests::suffix_zero_prefers_later_candidate ... ok
+test wide::tests::null_root_zero_count_prefix_and_last_equal ... ok
+test wide::tests::unsigned_and_map_short_circuits ... ok
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+cargo +1.95.0 test --offline --locked -j2 --manifest-path src/node115-execution-projection/compact-five/Cargo.toml
+test tests::projects_only_offsets_45_through_49 ... ok
+test tests::projects_rows_in_order_and_rejects_short_output ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+cargo +1.95.0 test --offline --locked -j2 --manifest-path src/node115-execution-order/Cargo.toml
+test nested_history::tests::walk_visits_left_child_separator_then_right_child_before_sorting ... ok
+test tests::independent_pairwise_reference ... ok
+test tests::key_order_and_prefix ... ok
+test tests::numeric_then_map_then_set ... ok
+test tests::row_fields_and_padding ... ok
+test tests::tied_selector_contract_witness ... ok
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test nested_projection_requires_a_parentless_root ... ok
+test projects_twenty_keys_including_an_internal_separator ... ok
+test short_sort_keeps_distinct_twentieth_bytes_and_compacts_exact_duplicates ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
