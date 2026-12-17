@@ -134,8 +134,11 @@ def element_reset(obj, node_callback):
     _clear_buffer(obj["buf_0x28"], "+0x28")
 
     # Block + 0x48..+ 0x7f: everything zeroed except + 0x64..+ 0x67.
+    # Bound the walk at the pinned 0x38 bytes: a longer modelled
+    # block must not lose the bytes past + 0x7f, which the native
+    # stores never touch.
     block = obj["block_0x48"]
-    for index in range(len(block)):
+    for index in range(0x38):
         if 0x1C <= index <= 0x1F:
             continue
         block[index] = 0
