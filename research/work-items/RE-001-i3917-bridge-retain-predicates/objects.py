@@ -58,7 +58,7 @@ def functions_in(raw, shared):
     def content(s):
         if not 0 < s[3] < count or heads[s[3]][1] != 1:
             return None
-        base, size, path = heads[s[3]][4] + s[4], s[5] or heads[s[3]][5], None
+        base, size, path = heads[s[3]][4] + s[4], s[5] or heads[s[3]][9] or heads[s[3]][5] - s[4], None
         for off, info, add in relas.get(s[3], []):
             other = syms[info >> 32]
             if off == s[4] and size == 24 and 0 < other[3] < count:

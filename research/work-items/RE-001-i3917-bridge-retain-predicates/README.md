@@ -1,15 +1,15 @@
-# RE-001 #3917: 22 L1Map retain functions rebuilt with their predicates
+# RE-001 #3917: 30 L1Map retain functions rebuilt with their predicates
 
-Component `bridge` worker packet for issue #3917. The functions belong to `l1-shared`, `staking`, `consensus` and
-`bridge` code; `functions.py` gives the component per function. Linux x86-64 node #115, SHA-256
+Component `bridge` worker packet for issue #3917. The functions belong to `l1-shared`, `staking`, `consensus`,
+`foundation` and `bridge` code; `functions.py` gives the component per function. Linux x86-64 node #115, SHA-256
 `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`.
 
 ## Result
 
 The hybrid map `L1Map` (a `VecDeque` of rows, or a `BTreeMap` in the capacity niche) has one `retain`. Each use
-compiles to a `VecDeque::retain_mut` body and a `btree_map::ExtractIf::next` body with the predicate inlined.
-`probe/` (MIT) states ten predicates; 14 compiled bodies from eight of them equal 22 complete #115 FDEs, 19,974 bytes, outside their
-relocation operands. No function is raw-equal: 187 operands are bound one by one in `records.json`.
+compiles to a `VecDeque::retain_mut` (or `retain`) body and a `btree_map::ExtractIf::next` body with the predicate inlined.
+`probe/` (MIT) states 14 predicates; 19 compiled bodies from 12 of them equal 30 complete #115 FDEs, 25,595 bytes, outside their
+relocation operands. No function is raw-equal: 244 operands are bound one by one in `records.json`.
 
 | Probe function | Predicate | #115 functions |
 | --- | --- | --- |
@@ -21,6 +21,10 @@ relocation operands. No function is raw-equal: 187 operands are bound one by one
 | `expire_into_set` | `t < cutoff`, then `set.insert(user)` | 0x57f0840, 0x5151060 |
 | `expire_at` | `cutoff >= t` | 0x454eeb0, 0x38781c0 |
 | `expire_after_300s` | `now >= t + 300 s` | 0x454f870, 0x3878630 |
+| `expire_by_closure` | deadline closure kept out of line, 24-byte rows | 0x24c1690 0x24c3a60 0x57f14a0 0x57f1690 |
+| `drop_listed_subscribers` | `!set.contains(k)`, value holds a sender handle with drop glue | 0x57f1880, 0x5151e00 |
+| `expire_pending` | expiry closure kept out of line, value holds an `L1Map` | 0x57f1d60 |
+| `expire_votes` | `now > t` and (`done` or `now >= t + 86400 s`) | 0x3877970 (map arm only) |
 
 ## What decided the shapes
 
@@ -29,15 +33,25 @@ relocation operands. No function is raw-equal: 187 operands are bound one by one
 * The two expiry predicates touch a lazily built static (0x64f01c0, initialiser 0x1568de0, which reads the process
   arguments) and use nothing of it. The check must sit in a small function of another module of the same crate. Written
   inside the closure, the deque fields are reloaded in each round; from another crate the static goes through the GOT.
+* `expire_votes` touches the static only on the `done` path and states the deadline as `now < t + 86400 s`; the
+  other spellings flip the comparison or move the touch.
+* `expire_by_closure` and `expire_pending` call their predicate as `call(env, &row)`: a predicate this large is not
+  inlined into the deque body.
 
 ## Limits
 
 * Type, field and function names are inferred. Rows are known by size, offsets and drop behaviour only.
 * `is_default` (0x448b970) and `insert` (0x51d3430) are out-of-line stand-ins: their calls are compared, their
   bodies are not. The row and tail drops are bound to the four observed addresses, not compared here.
+* The closures at 0x24a8510, 0x24a7ef0, 0x57d3eb0, 0x57d44d0 and 0x57d4af0 are stand-ins: the call is compared, the
+  closure bodies are not. The same holds for the slice drops 0x57d8c40 and 0x57d7420. The sender handle, the vote
+  action and the tally are layout stand-ins (8, 0xb0 and 0x80 bytes). The deque body of the vote map (0x4550620)
+  does not match yet: #115 keeps the key and value drops out of line.
 * Functions with the same compiled body cannot be told apart by type. `set.contains` and `!set.contains` differ in
   the deque body but not in the `L1Map::retain` body.
-* Ownership comes from callers: staking expiry 0x3c35fe0, 0x4de0e50 and 0x4de15e0. The `l1-shared` rows are reached
+* Ownership comes from callers: staking expiry 0x3c35fe0, 0x4de0e50 and 0x4de15e0;
+  `foundation` subscriber lists under the lock scope 0x4f28c80; `consensus` 0x5a722f0; the vote map through its
+  `retain` 0x3cea030, called from the validator L1 vote tracker prune at 0x422dbb0. The `l1-shared` rows are reached
   from the block start and have no closer owner yet.
 
 ## Check
