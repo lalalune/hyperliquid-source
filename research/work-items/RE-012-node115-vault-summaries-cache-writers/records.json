@@ -7,6 +7,39 @@
   "object_register": "r15 = rdi (0x2504b56), returned in rax (0x2504f4e)",
   "vector": "[obj + 0x6b0..0x6c8] = the 24 bytes at the rsi argument (copied at 0x2504b27..0x2504b36)"
  },
+ "constructor_flags": {
+  "0x24b7920": [],
+  "0x25034f0": [
+   "0x6b8"
+  ],
+  "0x2503a40": [
+   "0x718"
+  ],
+  "0x2504010": [
+   "0x6e8"
+  ],
+  "0x2504590": [
+   "0x6d8"
+  ],
+  "0x2504af0": [
+   "0x6c8"
+  ],
+  "0x2505040": [
+   "0x730"
+  ],
+  "0x25055d0": [
+   "0x6f0"
+  ],
+  "0x5649680": [
+   "0xb40"
+  ],
+  "0x567bd50": [
+   "0xb20"
+  ],
+  "0x567c260": [
+   "0x6f0"
+  ]
+ },
  "context": {
   "cls_key_writers": {
    "0x5480950": "0x7c0",
@@ -711,6 +744,720 @@
    "loaded pointer / other expected=['const 0xcc'] new=['const 0x84']": [
     "0x17457f0"
    ]
+  }
+ },
+ "pointer_census": {
+  "add_sites": [
+   "0x1caf260",
+   "0x34c54e0",
+   "0x34dfe4a",
+   "0x34e04b8",
+   "0x4c37970",
+   "0x5626347"
+  ],
+  "fdes": 151,
+  "lea_sites": 363,
+  "passed": {
+   "0x15b9940 rdi": {
+    "callers": [
+     "other"
+    ],
+    "class": "beyond C",
+    "first_dereference": null,
+    "first_site": "0x15c7109",
+    "forwarded_to": [
+     "0x15b9948 call 0x1603ed0 (rdi): 0x1603ed0 beyond C"
+    ],
+    "offsets": [
+     "0x0",
+     "0x10",
+     "0x18",
+     "0x20",
+     "0x28",
+     "0x30",
+     "0x60"
+    ],
+    "read": true,
+    "sites": 2,
+    "writes": []
+   },
+   "0x172f2b0 rdi": {
+    "callers": [
+     "other"
+    ],
+    "class": "beyond C",
+    "first_dereference": null,
+    "first_site": "0x1739d28",
+    "forwarded_to": [
+     "0x172f2b8 call 0x171f2a0 (rdi): 0x171f2a0 beyond C"
+    ],
+    "offsets": [
+     "0x0",
+     "0x10",
+     "0x18",
+     "0x20",
+     "0x28",
+     "0x30",
+     "0x60"
+    ],
+    "read": true,
+    "sites": 2,
+    "writes": []
+   },
+   "0x2a9a390 rdi": {
+    "callers": [
+     "other"
+    ],
+    "class": "beyond C",
+    "first_dereference": null,
+    "first_site": "0x2b0f7ba",
+    "forwarded_to": [
+     "0x2a9a677 call qword ptr [rip->0x64e06b0] (rdi): 0x5c9f140 not read",
+     "0x2a9a6c0 call 0x2cc9d60 (rdi): 0x2cc9d60 not read",
+     "0x2a9a878 call qword ptr [rip->0x64e06b0] (rdi): 0x5c9f140 not read"
+    ],
+    "offsets": [
+     "0x0",
+     "0x10",
+     "0x18",
+     "0x20",
+     "0x28",
+     "0x30",
+     "0x40",
+     "0x49",
+     "0x59",
+     "0x5a",
+     "0x5e",
+     "0x60"
+    ],
+    "read": true,
+    "sites": 2,
+    "writes": [
+     "0x59"
+    ]
+   },
+   "0x5628d20 rdi": {
+    "callers": [
+     "other"
+    ],
+    "class": "beyond C",
+    "first_dereference": null,
+    "first_site": "0x562634e",
+    "forwarded_to": [],
+    "offsets": [
+     "0x458",
+     "0x460"
+    ],
+    "read": true,
+    "sites": 2,
+    "writes": []
+   },
+   "0x5a8c9f0 (slot 0x64e7270) rdi": {
+    "callers": [
+     "other"
+    ],
+    "class": "pointer field",
+    "first_dereference": "0x5a8c9f7",
+    "first_site": "0x2aaea80",
+    "forwarded_to": [],
+    "offsets": [
+     "0x0"
+    ],
+    "read": true,
+    "sites": 4,
+    "writes": []
+   },
+   "0x5bb1a60 (slot 0x64e0fd8) rdi": {
+    "callers": [
+     "shared reader"
+    ],
+    "class": "word only",
+    "first_dereference": null,
+    "first_site": "0x2a356c4",
+    "forwarded_to": [
+     "0x5bb1c74 call qword ptr [rip->0x64ec158] (rdi): 0x5bb6400 not read",
+     "0x5bb1d6b call qword ptr [rip->0x64e1558] (rdi): import sched_yield: not an argument"
+    ],
+    "offsets": [
+     "0x0"
+    ],
+    "read": true,
+    "sites": 107,
+    "writes": [
+     "0x0"
+    ]
+   },
+   "0x5bb2110 (slot 0x64e0fe8) rcx": {
+    "callers": [
+     "shared reader"
+    ],
+    "class": "not read",
+    "first_dereference": null,
+    "first_site": "0x2a36ace",
+    "forwarded_to": [
+     "0x5bb21ed call r8 (rcx): 0x5bb6400 not read"
+    ],
+    "offsets": [],
+    "read": false,
+    "sites": 8,
+    "writes": []
+   },
+   "0x5bb2110 (slot 0x64e0fe8) rdi": {
+    "callers": [
+     "shared reader"
+    ],
+    "class": "word only",
+    "first_dereference": null,
+    "first_site": "0x2a35cf1",
+    "forwarded_to": [
+     "0x5bb21d5 call r9 (rdx): 0x5bb66b0 not read",
+     "0x5bb21ed call r8 (rdi): 0x5bb6400 not read",
+     "0x5bb21ed call r8 (rdx): 0x5bb6400 not read",
+     "0x5bb221b call qword ptr [rip->0x64ec160] (rdx): 0x5bb6790 not read",
+     "0x5bb23e5 jmp qword ptr [rip->0x64ec150] (rdx): 0x5bb66b0 not read",
+     "0x5bb2416 call qword ptr [rip->0x64df848] (rdx): 0x1681e40 not read",
+     "0x5bb2430 call qword ptr [rip->0x64e0820] (rdx): 0x1681e20 not read"
+    ],
+    "offsets": [
+     "0x0"
+    ],
+    "read": true,
+    "sites": 105,
+    "writes": [
+     "0x0"
+    ]
+   },
+   "0x5bb2440 (slot 0x64e0ff0) rdi": {
+    "callers": [
+     "exclusive writer"
+    ],
+    "class": "word only",
+    "first_dereference": null,
+    "first_site": "0x2a5c349",
+    "forwarded_to": [
+     "0x5bb24d4 call qword ptr [rip->0x64e1558] (rdi): import sched_yield: not an argument",
+     "0x5bb2850 call qword ptr [rip->0x64ec158] (rdi): 0x5bb6400 not read"
+    ],
+    "offsets": [
+     "0x0"
+    ],
+    "read": true,
+    "sites": 28,
+    "writes": [
+     "0x0"
+    ]
+   },
+   "0x5bb35f0 (slot 0x64e1000) rdi": {
+    "callers": [
+     "exclusive writer"
+    ],
+    "class": "word only",
+    "first_dereference": null,
+    "first_site": "0x2a5cafb",
+    "forwarded_to": [
+     "0x5bb36cd call rdx (rdi): 0x5bb6400 not read"
+    ],
+    "offsets": [],
+    "read": true,
+    "sites": 10,
+    "writes": []
+   },
+   "0x5c842e0 rcx": {
+    "callers": [
+     "shared reader"
+    ],
+    "class": "not read",
+    "first_dereference": null,
+    "first_site": "0x2a3696e",
+    "forwarded_to": [
+     "0x5c842ed call qword ptr [rip->0x64e1248] (rcx): import clock_gettime: not an argument"
+    ],
+    "offsets": [],
+    "read": false,
+    "sites": 8,
+    "writes": []
+   },
+   "0x5ce86d0 (slot 0x64dfdb8) rdi": {
+    "callers": [
+     "other"
+    ],
+    "class": "pointer field",
+    "first_dereference": "0x5ce86d7",
+    "first_site": "0x5959196",
+    "forwarded_to": [],
+    "offsets": [
+     "0x0"
+    ],
+    "read": true,
+    "sites": 2,
+    "writes": []
+   },
+   "0x5ce8da0 (slot 0x64dfdc8) rdi": {
+    "callers": [
+     "other"
+    ],
+    "class": "pointer field",
+    "first_dereference": "0x5ce8dae",
+    "first_site": "0x5959122",
+    "forwarded_to": [],
+    "offsets": [
+     "0x0"
+    ],
+    "read": true,
+    "sites": 2,
+    "writes": []
+   },
+   "import memcpy (GLOB_DAT 0x64df508) rdi": {
+    "callers": [
+     "constructor (flag 0x730)",
+     "constructor (flag 0xb20)",
+     "constructor (flag 0xb40)"
+    ],
+    "class": "beyond C",
+    "first_site": "0x250542e",
+    "sites": 3,
+    "sizes": [
+     "const 0x478",
+     "const 0x88"
+    ]
+   },
+   "import memmove (GLOB_DAT 0x64df568) rdi": {
+    "callers": [
+     "other"
+    ],
+    "class": "btree node",
+    "first_site": "0x1caf273",
+    "sites": 5,
+    "sizes": [
+     "lea [rax*8]",
+     "load [rsp + 0x30]",
+     "load [rsp + 0xf0]"
+    ]
+   }
+  },
+  "plain_writes": {
+   "0x15c5390": {
+    "after_word": [
+     "0x15c6668 mov qword ptr [rbx + 0x6b0], rbp",
+     "0x15c668f movups xmmword ptr [rbx + 0x6b8], xmm0",
+     "0x15c6696 movups xmmword ptr [rbx + 0x6c8], xmm1"
+    ],
+    "covers_flag_0x6c8": true,
+    "kind": "other",
+    "sources": [
+     "client/client.rs",
+     "client/pool.rs"
+    ],
+    "word": [
+     "0x15c6661 mov qword ptr [rbx + 0x6a8], r15"
+    ]
+   },
+   "0x1737fc0": {
+    "after_word": [
+     "0x17392ae mov qword ptr [rbx + 0x6b0], rbp",
+     "0x17392d5 movups xmmword ptr [rbx + 0x6b8], xmm0",
+     "0x17392dc movups xmmword ptr [rbx + 0x6c8], xmm1"
+    ],
+    "covers_flag_0x6c8": true,
+    "kind": "other",
+    "sources": [
+     "client/client.rs",
+     "client/pool.rs",
+     "common/exec.rs"
+    ],
+    "word": [
+     "0x17392a7 mov qword ptr [rbx + 0x6a8], r15"
+    ]
+   },
+   "0x25034f0": {
+    "after_word": [
+     "0x2503936 setne byte ptr [r15 + 0x6b8]"
+    ],
+    "covers_flag_0x6c8": false,
+    "kind": "constructor (flag 0x6b8)",
+    "sources": [
+     "btree/map.rs"
+    ],
+    "word": [
+     "0x2503883 movups xmmword ptr [r15 + 0x6a8], xmm0"
+    ]
+   },
+   "0x2503a40": {
+    "after_word": [
+     "0x2503e5f movups xmmword ptr [r15 + 0x6c8], xmm2",
+     "0x2503e67 movups xmmword ptr [r15 + 0x6b8], xmm1"
+    ],
+    "covers_flag_0x6c8": true,
+    "kind": "constructor (flag 0x718)",
+    "sources": [
+     "btree/map.rs"
+    ],
+    "word": [
+     "0x2503e6f movups xmmword ptr [r15 + 0x6a8], xmm0"
+    ]
+   },
+   "0x2504010": {
+    "after_word": [
+     "0x25043db movups xmmword ptr [r15 + 0x6c8], xmm2",
+     "0x25043e3 movups xmmword ptr [r15 + 0x6b8], xmm1"
+    ],
+    "covers_flag_0x6c8": true,
+    "kind": "constructor (flag 0x6e8)",
+    "sources": [
+     "btree/map.rs"
+    ],
+    "word": [
+     "0x25043eb movups xmmword ptr [r15 + 0x6a8], xmm0"
+    ]
+   },
+   "0x2504590": {
+    "after_word": [
+     "0x250493f movups xmmword ptr [r15 + 0x6c8], xmm2",
+     "0x2504947 movups xmmword ptr [r15 + 0x6b8], xmm1"
+    ],
+    "covers_flag_0x6c8": true,
+    "kind": "constructor (flag 0x6d8)",
+    "sources": [
+     "btree/map.rs"
+    ],
+    "word": [
+     "0x250494f movups xmmword ptr [r15 + 0x6a8], xmm0"
+    ]
+   },
+   "0x2504af0": {
+    "after_word": [
+     "0x2504e8b movups xmmword ptr [r15 + 0x6b8], xmm1",
+     "0x2504f46 setne byte ptr [r15 + 0x6c8]"
+    ],
+    "covers_flag_0x6c8": true,
+    "kind": "constructor (flag 0x6c8)",
+    "sources": [
+     "btree/map.rs"
+    ],
+    "word": [
+     "0x2504e93 movups xmmword ptr [r15 + 0x6a8], xmm0"
+    ]
+   },
+   "0x25055d0": {
+    "after_word": [
+     "0x25059b6 movups xmmword ptr [r15 + 0x6c8], xmm2",
+     "0x25059be movups xmmword ptr [r15 + 0x6b8], xmm1"
+    ],
+    "covers_flag_0x6c8": true,
+    "kind": "constructor (flag 0x6f0)",
+    "sources": [
+     "btree/map.rs"
+    ],
+    "word": [
+     "0x25059c6 movups xmmword ptr [r15 + 0x6a8], xmm0"
+    ]
+   },
+   "0x2ad7140": {
+    "after_word": [
+     "0x2ad9396 mov qword ptr [rbx + 0x6b0], rax",
+     "0x2ad939d mov dword ptr [rbx + 0x6b8], edx",
+     "0x2ad9401 mov qword ptr [rbx + 0x6c0], rax",
+     "0x2ad9408 mov qword ptr [rbx + 0x6c8], rsi"
+    ],
+    "covers_flag_0x6c8": true,
+    "kind": "other",
+    "sources": [
+     "offset/utc.rs",
+     "src/db_options.rs",
+     "io/poll_evented.rs",
+     "btree/map.rs"
+    ],
+    "word": [
+     "0x2ad936d mov qword ptr [rbx + 0x6a8], r14"
+    ]
+   },
+   "0x2ae7fd0": {
+    "after_word": [
+     "0x2ae8587 mov byte ptr [r15 + 0x6c0], 0",
+     "0x2ae858f mov word ptr [r15 + 0x6c5], 0",
+     "0x2ae8625 mov dword ptr [r15 + 0x6c1], 0x1010101",
+     "0x2ae88db mov byte ptr [rdi + 0x6c2], 0",
+     "0x2ae8b8f mov byte ptr [rdi + 0x6c3], 0",
+     "0x2ae8d7d mov byte ptr [rbx + 0x6c6], 1",
+     "0x2ae8d91 mov byte ptr [rbx + 0x6c4], 0",
+     "0x2ae8e7d mov byte ptr [rbp + 0x6c6], 0",
+     "0x2ae8e8f mov byte ptr [rbp + 0x6c6], 1",
+     "0x2ae8ed8 mov byte ptr [rbx + 0x6c6], 0",
+     "0x2ae8ef7 mov byte ptr [rbx + 0x6c1], 0",
+     "0x2ae91a9 mov byte ptr [rax + 0x6c5], 0",
+     "0x2ae92a3 mov byte ptr [r15 + 0x6ba], 0",
+     "0x2ae92ab mov byte ptr [r15 + 0x6bb], dl",
+     "0x2ae92bc mov byte ptr [r15 + 0x6b9], 1",
+     "0x2ae92c4 movsd qword ptr [r15 + 0x6b0], xmm0",
+     "0x2ae92db mov byte ptr [r15 + 0x6b8], dl",
+     "0x2ae930f mov byte ptr [r15 + 0x6b9], 0",
+     "0x2ae95a5 mov word ptr [rbx + 0x6b9], 0x100",
+     "0x2ae95e9 mov byte ptr [rax + 0x6c5], 0",
+     "0x2ae95f0 mov byte ptr [rax + 0x6c6], 0",
+     "0x2ae9656 mov byte ptr [rbx + 0x6c1], 0",
+     "0x2ae975f mov byte ptr [r12 + 0x6b9], 0",
+     "0x2ae978a mov byte ptr [r12 + 0x6ba], 1",
+     "0x2ae9878 mov byte ptr [rbx + 0x6c2], 0",
+     "0x2ae98b4 mov byte ptr [rax + 0x6c3], 0",
+     "0x2ae997b mov byte ptr [rax + 0x6c4], 0",
+     "0x2aea46d mov byte ptr [r12 + 0x6c5], 0",
+     "0x2aea476 mov byte ptr [r12 + 0x6c6], 0",
+     "0x2aea4b9 mov dword ptr [r12 + 0x6c1], 0",
+     "0x2aeab1c mov word ptr [rax + 0x6b9], 0x200",
+     "0x2aeab72 mov byte ptr [rax + 0x6c5], 0",
+     "0x2aeabe4 mov byte ptr [rax + 0x6c6], 0",
+     "0x2aeada5 mov byte ptr [r15 + 0x6c1], 0",
+     "0x2aeadd2 mov byte ptr [rax + 0x6c2], 0",
+     "0x2aeae08 mov byte ptr [rax + 0x6c3], 0",
+     "0x2aeae33 mov byte ptr [rax + 0x6c4], 0",
+     "0x2aeae3a mov byte ptr [rax + 0x6c0], 2"
+    ],
+    "covers_flag_0x6c8": false,
+    "kind": "other",
+    "sources": [
+     "src/string.rs",
+     "sync/once.rs",
+     "src/http_client.rs",
+     "src/lu.rs"
+    ],
+    "word": [
+     "0x2ae928e movsd qword ptr [r15 + 0x6a8], xmm0"
+    ]
+   },
+   "0x2b0cc50": {
+    "after_word": [
+     "0x2b0e5ab mov qword ptr [rbx + 0x6b0], r15",
+     "0x2b0e5d2 movups xmmword ptr [rbx + 0x6b8], xmm0",
+     "0x2b0e5d9 movups xmmword ptr [rbx + 0x6c8], xmm1"
+    ],
+    "covers_flag_0x6c8": true,
+    "kind": "other",
+    "sources": [
+     "future/select.rs",
+     "header/map.rs",
+     "context/current.rs",
+     "client/client.rs"
+    ],
+    "word": [
+     "0x2b0e5a4 mov qword ptr [rbx + 0x6a8], rbp"
+    ]
+   },
+   "0x2cad9b0": {
+    "after_word": [
+     "0x2cafad6 mov word ptr [r12 + 0x6b2], 0x100",
+     "0x2cafaeb mov byte ptr [r12 + 0x6b1], 1",
+     "0x2cafb68 mov byte ptr [r12 + 0x6b0], dl",
+     "0x2cafb9f mov byte ptr [r12 + 0x6b1], 0",
+     "0x2cafd08 mov word ptr [rax + 0x6b1], 0x100",
+     "0x2cafd11 mov byte ptr [rax + 0x6b8], 1",
+     "0x2cb056c mov qword ptr [r12 + 0x6c0], r14",
+     "0x2cb0574 mov byte ptr [r12 + 0x6c8], 1",
+     "0x2cb0695 mov byte ptr [r12 + 0x6b0], 0",
+     "0x2cb0c70 mov byte ptr [rax + 0x6b0], 1",
+     "0x2cb0dd0 mov byte ptr [r12 + 0x6b8], 0",
+     "0x2cb1ae2 mov word ptr [rax + 0x6b1], 0x200"
+    ],
+    "covers_flag_0x6c8": true,
+    "kind": "other",
+    "sources": [
+     "src/db_options.rs",
+     "io/poll_evented.rs",
+     "io/read_buf.rs",
+     "btree/map.rs"
+    ],
+    "word": [
+     "0x2cb0737 mov word ptr [r12 + 0x6aa], 0x100",
+     "0x2cb0751 mov byte ptr [r12 + 0x6a9], 1",
+     "0x2cb07f1 mov byte ptr [r12 + 0x6a8], dl",
+     "0x2cb0823 mov byte ptr [r12 + 0x6a9], 0",
+     "0x2cb0c62 mov byte ptr [rax + 0x6a9], 0",
+     "0x2cb0c69 mov byte ptr [rax + 0x6aa], 1",
+     "0x2cb1b19 mov byte ptr [rax + 0x6a9], 0",
+     "0x2cb1b20 mov byte ptr [rax + 0x6aa], 2"
+    ]
+   },
+   "0x2cb37d0": {
+    "after_word": [
+     "0x2cb3d8a mov byte ptr [r13 + 0x6c0], 0",
+     "0x2cb3d92 mov word ptr [r13 + 0x6c5], 0",
+     "0x2cb3e28 mov dword ptr [r13 + 0x6c1], 0x1010101",
+     "0x2cb40f7 mov byte ptr [rdi + 0x6c2], 0",
+     "0x2cb438f mov byte ptr [rdi + 0x6c3], 0",
+     "0x2cb457d mov byte ptr [rbx + 0x6c6], 1",
+     "0x2cb4591 mov byte ptr [rbx + 0x6c4], 0",
+     "0x2cb468a mov byte ptr [r13 + 0x6c6], 0",
+     "0x2cb46c2 mov byte ptr [r13 + 0x6c6], 1",
+     "0x2cb4708 mov byte ptr [rbx + 0x6c6], 0",
+     "0x2cb4727 mov byte ptr [rbx + 0x6c1], 0",
+     "0x2cb49c1 mov byte ptr [rax + 0x6c5], 0",
+     "0x2cb4ab5 mov byte ptr [r13 + 0x6ba], 0",
+     "0x2cb4abd mov byte ptr [r13 + 0x6bb], dl",
+     "0x2cb4acb mov byte ptr [r13 + 0x6b9], 1",
+     "0x2cb4ad3 movsd qword ptr [r13 + 0x6b0], xmm0",
+     "0x2cb4aea mov byte ptr [r13 + 0x6b8], dl",
+     "0x2cb4b22 mov byte ptr [r13 + 0x6b9], 0",
+     "0x2cb4d3f mov word ptr [rbx + 0x6b9], 0x100",
+     "0x2cb4d83 mov byte ptr [rax + 0x6c5], 0",
+     "0x2cb4d8a mov byte ptr [rax + 0x6c6], 0",
+     "0x2cb4df0 mov byte ptr [rbx + 0x6c1], 0",
+     "0x2cb4ef7 mov byte ptr [r12 + 0x6b9], 0",
+     "0x2cb4f22 mov byte ptr [r12 + 0x6ba], 1",
+     "0x2cb5008 mov byte ptr [rbx + 0x6c2], 0",
+     "0x2cb5044 mov byte ptr [rax + 0x6c3], 0",
+     "0x2cb5148 mov byte ptr [r12 + 0x6c5], 0",
+     "0x2cb5151 mov byte ptr [r12 + 0x6c6], 0",
+     "0x2cb5194 mov word ptr [r12 + 0x6c1], 0",
+     "0x2cb519f mov byte ptr [r12 + 0x6c3], 0",
+     "0x2cb51ad mov byte ptr [r12 + 0x6c4], 0",
+     "0x2cb51d8 mov byte ptr [r12 + 0x6c0], 1",
+     "0x2cb5e39 mov word ptr [rax + 0x6b9], 0x200",
+     "0x2cb60f0 mov byte ptr [rax + 0x6c2], 0",
+     "0x2cb61c2 mov byte ptr [rax + 0x6c5], 0",
+     "0x2cb6252 mov byte ptr [rax + 0x6c6], 0",
+     "0x2cb6387 mov byte ptr [r13 + 0x6c1], 0",
+     "0x2cb63b9 mov byte ptr [rax + 0x6c2], 0",
+     "0x2cb63d5 mov byte ptr [rax + 0x6c2], 0",
+     "0x2cb640b mov byte ptr [rax + 0x6c3], 0",
+     "0x2cb6436 mov byte ptr [rax + 0x6c4], 0",
+     "0x2cb643d mov byte ptr [rax + 0x6c0], 2"
+    ],
+    "covers_flag_0x6c8": false,
+    "kind": "other",
+    "sources": [
+     "src/string.rs",
+     "sync/once.rs",
+     "src/http_client.rs",
+     "src/lu.rs"
+    ],
+    "word": [
+     "0x2cb4aa5 movsd qword ptr [r13 + 0x6a8], xmm0"
+    ]
+   },
+   "0x567c260": {
+    "after_word": [
+     "0x567c62f movups xmmword ptr [r13 + 0x6c8], xmm2",
+     "0x567c637 movups xmmword ptr [r13 + 0x6b8], xmm1"
+    ],
+    "covers_flag_0x6c8": true,
+    "kind": "constructor (flag 0x6f0)",
+    "sources": [
+     "btree/map.rs"
+    ],
+    "word": [
+     "0x567c63f movups xmmword ptr [r13 + 0x6a8], xmm0"
+    ]
+   },
+   "0x5a64aa0": {
+    "after_word": [
+     "0x5a68f24 mov qword ptr [r8 + 0x6b0], rcx"
+    ],
+    "covers_flag_0x6c8": false,
+    "kind": "other",
+    "sources": [
+     "src/db_options.rs",
+     "io/poll_evented.rs",
+     "src/string.rs",
+     "sync/once.rs"
+    ],
+    "word": [
+     "0x5a68f1d mov qword ptr [r8 + 0x6a8], rsi"
+    ]
+   },
+   "0x5a806f0": {
+    "after_word": [
+     "0x5a80c94 mov qword ptr [rbx + 0x6b0], rdx"
+    ],
+    "covers_flag_0x6c8": false,
+    "kind": "other",
+    "sources": [
+     "io/poll_evented.rs",
+     "sync/once.rs",
+     "src/lu.rs",
+     "tcp/read.rs"
+    ],
+    "word": [
+     "0x5a80c8d mov qword ptr [rbx + 0x6a8], rdi"
+    ]
+   }
+  },
+  "stack_spills": {
+   "exclusive writer": 8,
+   "shared reader": 112
+  },
+  "writes_through_lea": {
+   "0x2a5c2e0": {
+    "kind": "exclusive writer",
+    "offsets": [
+     "0x6b0",
+     "0x6c0"
+    ]
+   },
+   "0x2a5cc50": {
+    "kind": "exclusive writer",
+    "offsets": [
+     "0x6b0"
+    ]
+   },
+   "0x2a5d6a0": {
+    "kind": "exclusive writer",
+    "offsets": [
+     "0x6b0",
+     "0x6c0",
+     "0x6d0",
+     "0x6e0",
+     "0x6f0",
+     "0x700",
+     "0x710"
+    ]
+   },
+   "0x2ae7fd0": {
+    "kind": "other",
+    "offsets": [
+     "0x6c0"
+    ]
+   },
+   "0x2cad9b0": {
+    "kind": "other",
+    "offsets": [
+     "0x6aa",
+     "0x6b2"
+    ]
+   },
+   "0x2cb37d0": {
+    "kind": "other",
+    "offsets": [
+     "0x6c0"
+    ]
+   },
+   "0x4fca680": {
+    "kind": "exclusive writer",
+    "offsets": [
+     "0x6b0",
+     "0x6c0",
+     "0x6d0",
+     "0x6e0",
+     "0x6f0",
+     "0x700",
+     "0x710"
+    ]
+   },
+   "0x4fcbe60": {
+    "kind": "exclusive writer",
+    "offsets": [
+     "0x6b0",
+     "0x6c0",
+     "0x6d0"
+    ]
+   },
+   "0x4fcc810": {
+    "kind": "exclusive writer",
+    "offsets": [
+     "0x6b0",
+     "0x6c0",
+     "0x6d0",
+     "0x6e0"
+    ]
+   }
   }
  },
  "references": {
