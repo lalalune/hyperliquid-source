@@ -1,0 +1,1610 @@
+{
+ "work_item": "RE-015-node115-info-api-query-map",
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "generic_callees": [
+  "0x2343b10",
+  "0x26e2610",
+  "0x29e1c90",
+  "0x5c84210",
+  "0x5c842e0"
+ ],
+ "dispatcher_map_sha256": "154a85312c25080194cf62800d5c0148b4d127955cda0031ac723b689bf15d51",
+ "arms": [
+  {
+   "arm": 0,
+   "name": "fileSnapshot",
+   "states": [
+    3
+   ],
+   "boxed": true,
+   "outer_poll": "0x297dfe0",
+   "inner": [
+    {
+     "vtable": "0x6442700",
+     "poll": "0x29799d0",
+     "poll_size": 169,
+     "wrappers": [
+      {
+       "fde": "0x29d2110",
+       "size": 2519,
+       "closures": [
+        {
+         "fde": "0x2a41780",
+         "size": 1753,
+         "owner": null,
+         "state_readers": [
+          {
+           "fde": "0x273bd20",
+           "size": 521,
+           "owner": {
+            "component": "info-api",
+            "window": "node115-info-api-i3921-273bd20"
+           }
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "arm": 1,
+   "name": "webData2",
+   "states": [
+    4
+   ],
+   "boxed": true,
+   "outer_poll": "0x297dac0",
+   "inner": [
+    {
+     "vtable": "0x6442cc0",
+     "poll": "0x2978c30",
+     "poll_size": 146,
+     "wrappers": [
+      {
+       "fde": "0x29bad40",
+       "size": 2361,
+       "closures": [
+        {
+         "fde": "0x2a56420",
+         "size": 1822,
+         "owner": null,
+         "state_readers": []
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "arm": 2,
+   "name": "webData3",
+   "states": [
+    5
+   ],
+   "boxed": true,
+   "outer_poll": "0x297ed90",
+   "inner": [
+    {
+     "vtable": "0x6442aa0",
+     "poll": "0x297a4b0",
+     "poll_size": 246,
+     "wrappers": [
+      {
+       "fde": "0x29d9400",
+       "size": 2408,
+       "closures": [
+        {
+         "fde": "0x2a391b0",
+         "size": 2502,
+         "owner": null,
+         "state_readers": [
+          {
+           "fde": "0x2b807f0",
+           "size": 1671,
+           "owner": null
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "arm": 3,
+   "name": "meta",
+   "states": [
+    6
+   ],
+   "boxed": true,
+   "outer_poll": "0x297e5d0",
+   "inner": [
+    {
+     "vtable": "0x6442ce0",
+     "poll": "0x2978cd0",
+     "poll_size": 249,
+     "wrappers": [
+      {
+       "fde": "0x29b5660",
+       "size": 2493,
+       "closures": [
+        {
+         "fde": "0x2a54310",
+         "size": 2340,
+         "owner": null,
+         "state_readers": [
+          {
+           "fde": "0x297b760",
+           "size": 341,
+           "owner": null
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "arm": 4,
+   "name": "spotMeta",
+   "states": [
+    8
+   ],
+   "boxed": true,
+   "outer_poll": "0x297de10",
+   "inner": [
+    {
+     "vtable": "0x6442860",
+     "poll": "0x2979910",
+     "poll_size": 187,
+     "wrappers": [
+      {
+       "fde": "0x29d9d70",
+       "size": 2408,
+       "closures": [
+        {
+         "fde": "0x2a49610",
+         "size": 1744,
+         "owner": null,
+         "state_readers": [
+          {
+           "fde": "0x2667140",
+           "size": 4290,
+           "owner": null
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "arm": 5,
+   "name": "outcomeMeta",
+   "states": [],
+   "boxed": false
+  },
+  {
+   "arm": 6,
+   "name": "outcomeDeployerLimits",
+   "states": [
+    9
+   ],
+   "boxed": true,
+   "outer_poll": "0x2981220",
+   "inner": [
+    {
+     "vtable": "0x6442780",
+     "poll": "0x2978fd0",
+     "poll_size": 249,
+     "wrappers": [
+      {
+       "fde": "0x29bbff0",
+       "size": 2493,
+       "closures": [
+        {
+         "fde": "0x2a3f6f0",
+         "size": 3117,
+         "owner": null,
+         "state_readers": []
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "arm": 7,
+   "name": "clearinghouseState",
+   "states": [
+    10
+   ],
+   "boxed": true,
+   "outer_poll": "0x2981e20",
+   "inner": [
+    {
+     "vtable": "0x6442d60",
+     "poll": "0x29787e0",
+     "poll_size": 280,
+     "wrappers": [
+      {
+       "fde": "0x29cddc0",
+       "size": 2493,
+       "closures": [
+        {
+         "fde": "0x2a46df0",
+         "size": 2321,
+         "owner": null,
+         "state_readers": [
+          {
+           "fde": "0x297bb50",
+           "size": 351,
+           "owner": null
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "arm": 8,
+   "name": "spotClearinghouseState",
+   "states": [
+    11
+   ],
+   "boxed": true,
+   "outer_poll": "0x2982930",
+   "inner": [
+    {
+     "vtable": "0x6442740",
+     "poll": "0x2979500",
+     "poll_size": 190,
+     "wrappers": [
+      {
+       "fde": "0x29bd320",
+       "size": 2408,
+       "closures": [
+        {
+         "fde": "0x2a3af70",
+         "size": 1838,
+         "owner": null,
+         "state_readers": [
+          {
+           "fde": "0x296a390",
+           "size": 11270,
+           "owner": null
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "arm": 9,
+   "name": "openOrders",
+   "states": [
+    12
+   ],
+   "boxed": true,
+   "outer_poll": "0x297f8c0",
+   "inner": [
+    {
+     "vtable": "0x64428e0",
+     "poll": "0x2979800",
+     "poll_size": 267,
+     "wrappers": [
+      {
+       "fde": "0x29cca90",
+       "size": 2493,
+       "closures": [
+        {
+         "fde": "0x2a4ac50",
+         "size": 2356,
+         "owner": null,
+         "state_readers": [
+          {
+           "fde": "0x297ae90",
+           "size": 365,
+           "owner": null
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "arm": 10,
+   "name": "exchangeStatus",
+   "states": [
+    13
+   ],
+   "boxed": true,
+   "outer_poll": "0x297e1b0",
+   "inner": [
+    {
+     "vtable": "0x64427a0",
+     "poll": "0x2978900",
+     "poll_size": 148,
+     "wrappers": [
+      {
+       "fde": "0x29d8a30",
+       "size": 2509,
+       "closures": [
+        {
+         "fde": "0x2a42a60",
+         "size": 1634,
+         "owner": null,
+         "state_readers": [
+          {
+           "fde": "0x2b7c760",
+           "size": 710,
+           "owner": null
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "arm": 11,
+   "name": "frontendOpenOrders",
+   "states": [
+    14
+   ],
+   "boxed": true,
+   "outer_poll": "0x2982cc0",
+   "inner": [
+    {
+     "vtable": "0x64429e0",
+     "poll": "0x29781a0",
+     "poll_size": 267,
+     "wrappers": [
+      {
+       "fde": "0x29b73b0",
+       "size": 2493,
+       "closures": [
+        {
+         "fde": "0x2a3d9c0",
+         "size": 2657,
+         "owner": null,
+         "state_readers": []
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "arm": 12,
+   "name": "activeAssetData",
+   "states": [
+    15
+   ],
+   "boxed": true,
+   "outer_poll": "0x29819f0",
+   "inner": [
+    {
+     "vtable": "0x6442b00",
+     "poll": "0x2979170",
+     "poll_size": 267,
+     "wrappers": [
+      {
+       "fde": "0x29b69f0",
+       "size": 2493,
+       "closures": [
+        {
+         "fde": "0x2a44f40",
+         "size": 2574,
+         "owner": null,
+         "state_readers": []
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "arm": 13,
+   "name": "maxMarketOrderNtls",
+   "states": [],
+   "boxed": false
+  },
+  {
+   "arm": 14,
+   "name": "vaultSummaries",
+   "states": [
+    16
+   ],
+   "boxed": false
+  },
+  {
+   "arm": 15,
+   "name": "userVaultEquities",
+   "states": [
+    17
+   ],
+   "boxed": true,
+   "outer_poll": "0x297eff0",
+   "inner": [
+    {
+     "vtable": "0x6442da0",
+     "poll": "0x297ab00",
+     "poll_size": 177,
+     "wrappers": [
+      {
+       "fde": "0x29db9c0",
+       "size": 2408,
+       "closures": [
+        {
+         "fde": "0x2a49ce0",
+         "size": 2175,
+         "owner": null,
+         "state_readers": []
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "arm": 16,
+   "name": "leadingVaults",
+   "states": [
+    18
+   ],
+   "boxed": true,
+   "outer_poll": "0x297d070",
+   "inner": [
+    {
+     "vtable": "0x6442ca0",
+     "poll": "0x297a5b0",
+     "poll_size": 177,
+     "wrappers": [
+      {
+       "fde": "0x29c3250",
+       "size": 2408,
+       "closures": [
+        {
+         "fde": "0x2a55b20",
+         "size": 2290,
+         "owner": null,
+         "state_readers": []
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "arm": 17,
+   "name": "extraAgents",
+   "states": [
+    19
+   ],
+   "boxed": true,
+   "outer_poll": "0x297ea50",
+   "inner": [
+    {
+     "vtable": "0x6442d40",
+     "poll": "0x2979cb0",
+     "poll_size": 177,
+     "wrappers": [
+      {
+       "fde": "0x29c6b90",
+       "size": 2408,
+       "closures": [
+        {
+         "fde": "0x2a4f580",
+         "size": 1739,
+         "owner": null,
+         "state_readers": [
+          {
+           "fde": "0x2b7c650",
+           "size": 262,
+           "owner": null
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "arm": 18,
+   "name": "subAccounts",
+   "states": [
+    20
+   ],
+   "boxed": true,
+   "outer_poll": "0x29800f0",
+   "inner": [
+    {
+     "vtable": "0x6442900",
+     "poll": "0x29786d0",
+     "poll_size": 267,
+     "wrappers": [
+      {
+       "fde": "0x29c2890",
+       "size": 2493,
+       "closures": [
+        {
+         "fde": "0x2a4b590",
+         "size": 2356,
+         "owner": null,
+         "state_readers": [
+          {
+           "fde": "0x297acc0",
+           "size": 455,
+           "owner": null
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "arm": 19,
+   "name": "subAccounts2",
+   "states": [
+    21
+   ],
+   "boxed": true,
+   "outer_poll": "0x297d860",
+   "inner": [
+    {
+     "vtable": "0x6442c00",
+     "poll": "0x2979d70",
+     "poll_size": 247,
+     "wrappers": [
+      {
+       "fde": "0x29bc9b0",
+       "size": 2408,
+       "closures": [
+        {
+         "fde": "0x2a35de0",
+         "size": 2240,
+         "owner": null,
+         "state_readers": [
+          {
+           "fde": "0x4716880",
+           "size": 205,
+           "owner": {
+            "component": "foundation",
+            "window": "node115-w13-mono-4716880"
+           }
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "arm": 20,
+   "name": "userFees",
+   "states": [
+    22
+   ],
+   "boxed": true,
+   "outer_poll": "0x2980e20",
+   "inner": [
+    {
+     "vtable": "0x6442880",
+     "poll": "0x29795c0",
+     "poll_size": 191,
+     "wrappers": [
+      {
+       "fde": "0x29d6e00",
+       "size": 2408,
+       "closures": [
+        {
+         "fde": "0x2a41e60",
+         "size": 1791,
+         "owner": null,
+         "state_readers": [
+          {
+           "fde": "0x297b000",
+           "size": 1880,
+           "owner": null
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "arm": 21,
+   "name": "userRateLimit",
+   "states": [
+    23
+   ],
+   "boxed": true,
+   "outer_poll": "0x297d690",
+   "inner": [
+    {
+     "vtable": "0x6442980",
+     "poll": "0x2978dd0",
+     "poll_size": 193,
+     "wrappers": [
+      {
+       "fde": "0x29b39f0",
+       "size": 2408,
+       "closures": [
+        {
+         "fde": "0x2a3bf20",
+         "size": 1752,
+         "owner": null,
+         "state_readers": [
+          {
+           "fde": "0x2b91990",
+           "size": 1042,
+           "owner": {
+            "component": "fees",
+            "window": "node115-fees-rate-budget-2b91990"
+           }
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "arm": 22,
+   "name": "spotDeployState",
+   "states": [
+    24
+   ],
+   "boxed": true,
+   "outer_poll": "0x297fed0",
+   "inner": [
+    {
+     "vtable": "0x6442a00",
+     "poll": "0x297aa20",
+     "poll_size": 224,
+     "wrappers": [
+      {
+       "fde": "0x29cb7b0",
+       "size": 2408,
+       "closures": [
+        {
+         "fde": "0x2a5b8c0",
+         "size": 2588,
+         "owner": null,
+         "state_readers": []
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "arm": 23,
+   "name": "spotPairDeployAuctionStatus",
+   "states": [
+    25
+   ],
+   "boxed": false
+  },
+  {
+   "arm": 24,
+   "name": "perpDeployAuctionStatus",
+   "states": [
+    26
+   ],
+   "boxed": false
+  },
+  {
+   "arm": 25,
+   "name": "votes",
+   "states": [
+    27
+   ],
+   "boxed": true,
+   "outer_poll": "0x29824f0",
+   "inner": [
+    {
+     "vtable": "0x64428a0",
+     "poll": "0x29783f0",
+     "poll_size": 177,
+     "wrappers": [
+      {
+       "fde": "0x29d3470",
+       "size": 2408,
+       "closures": [
+        {
+         "fde": "0x2a3b6a0",
+         "size": 2162,
+         "owner": null,
+         "state_readers": []
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "arm": 26,
+   "name": "delegations",
+   "states": [
+    28
+   ],
+   "boxed": true,
+   "outer_poll": "0x2981650",
+   "inner": [
+    {
+     "vtable": "0x6442be0",
+     "poll": "0x297a330",
+     "poll_size": 177,
+     "wrappers": [
+      {
+       "fde": "0x29d17a0",
+       "size": 2408,
+       "closures": [
+        {
+         "fde": "0x2a37dc0",
+         "size": 1663,
+         "owner": null,
+         "state_readers": [
+          {
+           "fde": "0x2b7c2b0",
+           "size": 507,
+           "owner": null
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "arm": 27,
+   "name": "delegatorSummary",
+   "states": [
+    29
+   ],
+   "boxed": true,
+   "outer_poll": "0x2981820",
+   "inner": [
+    {
+     "vtable": "0x6442a80",
+     "poll": "0x29784b0",
+     "poll_size": 193,
+     "wrappers": [
+      {
+       "fde": "0x29bef40",
+       "size": 2408,
+       "closures": [
+        {
+         "fde": "0x2a5a490",
+         "size": 1973,
+         "owner": null,
+         "state_readers": []
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "arm": 28,
+   "name": "maxBuilderFee",
+   "states": [
+    30
+   ],
+   "boxed": true,
+   "outer_poll": "0x2982b10",
+   "inner": [
+    {
+     "vtable": "0x6442b60",
+     "poll": "0x297a140",
+     "poll_size": 160,
+     "wrappers": [
+      {
+       "fde": "0x29cf150",
+       "size": 2361,
+       "closures": [
+        {
+         "fde": "0x2a43d70",
+         "size": 2195,
+         "owner": null,
+         "state_readers": [
+          {
+           "fde": "0x2b6e2b0",
+           "size": 211,
+           "owner": {
+            "component": "foundation",
+            "window": "node115-w20-vendored-deps-2b6e2b0"
+           }
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "arm": 29,
+   "name": "userToMultiSigSigners",
+   "states": [
+    31
+   ],
+   "boxed": true,
+   "outer_poll": "0x297d240",
+   "inner": [
+    {
+     "vtable": "0x64427e0",
+     "poll": "0x2979a80",
+     "poll_size": 191,
+     "wrappers": [
+      {
+       "fde": "0x29d47b0",
+       "size": 2408,
+       "closures": [
+        {
+         "fde": "0x2a4d0e0",
+         "size": 2871,
+         "owner": null,
+         "state_readers": []
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "arm": 30,
+   "name": "userRole",
+   "states": [
+    32
+   ],
+   "boxed": false
+  },
+  {
+   "arm": 31,
+   "name": "perpsAtOpenInterestCap",
+   "states": [
+    33
+   ],
+   "boxed": true,
+   "outer_poll": "0x2968e70",
+   "inner": [
+    {
+     "vtable": "0x6443450",
+     "poll": "0x29820d0",
+     "poll_size": 622,
+     "wrappers": []
+    }
+   ]
+  },
+  {
+   "arm": 32,
+   "name": "perpDexLimits",
+   "states": [
+    36
+   ],
+   "boxed": true,
+   "outer_poll": "0x2968810",
+   "inner": [
+    {
+     "vtable": "0x6442e50",
+     "poll": "0x297e360",
+     "poll_size": 622,
+     "wrappers": []
+    }
+   ]
+  },
+  {
+   "arm": 33,
+   "name": "validatorL1Votes",
+   "states": [
+    37
+   ],
+   "boxed": true,
+   "outer_poll": "0x2980530",
+   "inner": [
+    {
+     "vtable": "0x6442a20",
+     "poll": "0x297a1e0",
+     "poll_size": 150,
+     "wrappers": [
+      {
+       "fde": "0x29b6020",
+       "size": 2509,
+       "closures": [
+        {
+         "fde": "0x2a59830",
+         "size": 1629,
+         "owner": null,
+         "state_readers": [
+          {
+           "fde": "0x2666fe0",
+           "size": 341,
+           "owner": null
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "arm": 34,
+   "name": "marginTable",
+   "states": [
+    38
+   ],
+   "boxed": true,
+   "outer_poll": "0x2968470",
+   "inner": [
+    {
+     "vtable": "0x6443410",
+     "poll": "0x29832c0",
+     "poll_size": 682,
+     "wrappers": []
+    }
+   ]
+  },
+  {
+   "arm": 35,
+   "name": "perpDexs",
+   "states": [
+    39
+   ],
+   "boxed": true,
+   "outer_poll": "0x297f3b0",
+   "inner": [
+    {
+     "vtable": "0x6442bc0",
+     "poll": "0x29782b0",
+     "poll_size": 150,
+     "wrappers": [
+      {
+       "fde": "0x29b7d70",
+       "size": 2509,
+       "closures": [
+        {
+         "fde": "0x2a48e80",
+         "size": 1930,
+         "owner": null,
+         "state_readers": []
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "arm": 36,
+   "name": "allPerpMetas",
+   "states": [
+    7
+   ],
+   "boxed": true,
+   "outer_poll": "0x2982340",
+   "inner": [
+    {
+     "vtable": "0x6442800",
+     "poll": "0x297a980",
+     "poll_size": 150,
+     "wrappers": [
+      {
+       "fde": "0x29b90c0",
+       "size": 2509,
+       "closures": [
+        {
+         "fde": "0x2a36bc0",
+         "size": 1700,
+         "owner": null,
+         "state_readers": []
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "arm": 37,
+   "name": "userDexAbstraction",
+   "states": [
+    34
+   ],
+   "boxed": true,
+   "outer_poll": "0x2983120",
+   "inner": [
+    {
+     "vtable": "0x64427c0",
+     "poll": "0x2978640",
+     "poll_size": 144,
+     "wrappers": [
+      {
+       "fde": "0x29c7500",
+       "size": 2359,
+       "closures": [
+        {
+         "fde": "0x2a430d0",
+         "size": 1540,
+         "owner": null,
+         "state_readers": [
+          {
+           "fde": "0x2a8a600",
+           "size": 367,
+           "owner": {
+            "component": "fees",
+            "window": "node115-fees-open-order-row-2a8a600"
+           }
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "arm": 38,
+   "name": "perpDexStatus",
+   "states": [
+    35
+   ],
+   "boxed": true,
+   "outer_poll": "0x2968b40",
+   "inner": [
+    {
+     "vtable": "0x6442e30",
+     "poll": "0x29826c0",
+     "poll_size": 622,
+     "wrappers": []
+    }
+   ]
+  },
+  {
+   "arm": 39,
+   "name": "borrowLendUserState",
+   "states": [
+    40
+   ],
+   "boxed": true,
+   "outer_poll": "0x2980a60",
+   "inner": [
+    {
+     "vtable": "0x6442b40",
+     "poll": "0x2979430",
+     "poll_size": 201,
+     "wrappers": [
+      {
+       "fde": "0x29ddf70",
+       "size": 2408,
+       "closures": [
+        {
+         "fde": "0x2a47db0",
+         "size": 1947,
+         "owner": null,
+         "state_readers": []
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "arm": 40,
+   "name": "borrowLendReserveState",
+   "states": [
+    41
+   ],
+   "boxed": true,
+   "outer_poll": "0x297cc60",
+   "inner": [
+    {
+     "vtable": "0x6442ae0",
+     "poll": "0x297a050",
+     "poll_size": 237,
+     "wrappers": [
+      {
+       "fde": "0x29d6490",
+       "size": 2408,
+       "closures": [
+        {
+         "fde": "0x2a40cc0",
+         "size": 2739,
+         "owner": null,
+         "state_readers": []
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "arm": 41,
+   "name": "allBorrowLendReserveStates",
+   "states": [
+    42
+   ],
+   "boxed": true,
+   "outer_poll": "0x297fb50",
+   "inner": [
+    {
+     "vtable": "0x64429a0",
+     "poll": "0x2978ea0",
+     "poll_size": 148,
+     "wrappers": [
+      {
+       "fde": "0x29ca4a0",
+       "size": 2509,
+       "closures": [
+        {
+         "fde": "0x2a3c600",
+         "size": 2215,
+         "owner": null,
+         "state_readers": []
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "arm": 42,
+   "name": "userAbstraction",
+   "states": [
+    43
+   ],
+   "boxed": true,
+   "outer_poll": "0x2981c80",
+   "inner": [
+    {
+     "vtable": "0x6442a40",
+     "poll": "0x2978f40",
+     "poll_size": 144,
+     "wrappers": [
+      {
+       "fde": "0x29dc330",
+       "size": 2359,
+       "closures": [
+        {
+         "fde": "0x2a50320",
+         "size": 1547,
+         "owner": null,
+         "state_readers": [
+          {
+           "fde": "0x2a8a600",
+           "size": 367,
+           "owner": {
+            "component": "fees",
+            "window": "node115-fees-open-order-row-2a8a600"
+           }
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "arm": 43,
+   "name": "perpAnnotation",
+   "states": [
+    44
+   ],
+   "boxed": true,
+   "outer_poll": "0x297d420",
+   "inner": [
+    {
+     "vtable": "0x6442b20",
+     "poll": "0x297abc0",
+     "poll_size": 249,
+     "wrappers": [
+      {
+       "fde": "0x29b1360",
+       "size": 2493,
+       "closures": [
+        {
+         "fde": "0x2a48550",
+         "size": 2340,
+         "owner": null,
+         "state_readers": [
+          {
+           "fde": "0x297bfa0",
+           "size": 1160,
+           "owner": null
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "arm": 44,
+   "name": "perpCategories",
+   "states": [
+    45
+   ],
+   "boxed": true,
+   "outer_poll": "0x2980380",
+   "inner": [
+    {
+     "vtable": "0x6442d80",
+     "poll": "0x297a730",
+     "poll_size": 148,
+     "wrappers": [
+      {
+       "fde": "0x29d0400",
+       "size": 2509,
+       "closures": [
+        {
+         "fde": "0x2a3f080",
+         "size": 1639,
+         "owner": null,
+         "state_readers": [
+          {
+           "fde": "0x2cf9fd0",
+           "size": 514,
+           "owner": {
+            "component": "dex-registry",
+            "window": "node115-i3920-registry-collect-2cf9fd0"
+           }
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "arm": 45,
+   "name": "perpConciseAnnotations",
+   "states": [
+    46
+   ],
+   "boxed": true,
+   "outer_poll": "0x29806e0",
+   "inner": [
+    {
+     "vtable": "0x6442d00",
+     "poll": "0x2978aa0",
+     "poll_size": 148,
+     "wrappers": [
+      {
+       "fde": "0x29c9160",
+       "size": 2509,
+       "closures": [
+        {
+         "fde": "0x2a46780",
+         "size": 1639,
+         "owner": null,
+         "state_readers": [
+          {
+           "fde": "0x2cfa1e0",
+           "size": 514,
+           "owner": {
+            "component": "dex-registry",
+            "window": "node115-i3920-registry-collect-2cfa1e0"
+           }
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "arm": 46,
+   "name": "tokenAnnotation",
+   "states": [
+    47
+   ],
+   "boxed": true,
+   "outer_poll": "0x2981000",
+   "inner": [
+    {
+     "vtable": "0x6442c60",
+     "poll": "0x2978b40",
+     "poll_size": 227,
+     "wrappers": [
+      {
+       "fde": "0x29cfa90",
+       "size": 2408,
+       "closures": [
+        {
+         "fde": "0x2a40320",
+         "size": 2464,
+         "owner": null,
+         "state_readers": []
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "arm": 47,
+   "name": "tokenConciseAnnotations",
+   "states": [
+    48
+   ],
+   "boxed": true,
+   "outer_poll": "0x297dc60",
+   "inner": [
+    {
+     "vtable": "0x6442920",
+     "poll": "0x29790d0",
+     "poll_size": 148,
+     "wrappers": [
+      {
+       "fde": "0x29bf8b0",
+       "size": 2509,
+       "closures": [
+        {
+         "fde": "0x2a5b250",
+         "size": 1639,
+         "owner": null,
+         "state_readers": [
+          {
+           "fde": "0x2cfa3f0",
+           "size": 564,
+           "owner": null
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "arm": 48,
+   "name": "settledOutcome",
+   "states": [
+    49
+   ],
+   "boxed": false
+  },
+  {
+   "arm": 49,
+   "name": "settledQuestion",
+   "states": [
+    50
+   ],
+   "boxed": true,
+   "outer_poll": "0x2983570",
+   "inner": [
+    {
+     "vtable": "0x6442760",
+     "poll": "0x2979280",
+     "poll_size": 232,
+     "wrappers": [
+      {
+       "fde": "0x29dcc70",
+       "size": 2408,
+       "closures": [
+        {
+         "fde": "0x2a3a2c0",
+         "size": 3238,
+         "owner": null,
+         "state_readers": []
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "arm": 50,
+   "name": "approvedBuilders",
+   "states": [
+    51
+   ],
+   "boxed": true,
+   "outer_poll": "0x297fd00",
+   "inner": [
+    {
+     "vtable": "0x6442840",
+     "poll": "0x297a3f0",
+     "poll_size": 177,
+     "wrappers": [
+      {
+       "fde": "0x29c4ef0",
+       "size": 2408,
+       "closures": [
+        {
+         "fde": "0x2a4e390",
+         "size": 1675,
+         "owner": null,
+         "state_readers": []
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "arm": 51,
+   "name": "gossipPriorityAuctionStatus",
+   "states": [
+    52
+   ],
+   "boxed": true,
+   "outer_poll": "0x2980c60",
+   "inner": [
+    {
+     "vtable": "0x6442940",
+     "poll": "0x2978350",
+     "poll_size": 158,
+     "wrappers": [
+      {
+       "fde": "0x29b26f0",
+       "size": 2509,
+       "closures": [
+        {
+         "fde": "0x2a57250",
+         "size": 3554,
+         "owner": null,
+         "state_readers": []
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "arm": 52,
+   "name": "outcomeTemplates",
+   "states": [
+    53
+   ],
+   "boxed": true,
+   "outer_poll": "0x297f710",
+   "inner": [
+    {
+     "vtable": "0x6442c40",
+     "poll": "0x297a8e0",
+     "poll_size": 150,
+     "wrappers": [
+      {
+       "fde": "0x29ce780",
+       "size": 2509,
+       "closures": [
+        {
+         "fde": "0x2a588d0",
+         "size": 2178,
+         "owner": null,
+         "state_readers": []
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "arm": 53,
+   "name": "aqav2InterestHistory",
+   "states": [
+    54
+   ],
+   "boxed": true,
+   "outer_poll": "0x2981490",
+   "inner": [
+    {
+     "vtable": "0x6442a60",
+     "poll": "0x297a280",
+     "poll_size": 174,
+     "wrappers": [
+      {
+       "fde": "0x29c9b30",
+       "size": 2408,
+       "closures": [
+        {
+         "fde": "0x2a37270",
+         "size": 2891,
+         "owner": null,
+         "state_readers": []
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "arm": 54,
+   "name": "userStarState",
+   "states": [
+    55
+   ],
+   "boxed": true,
+   "outer_poll": "0x2980890",
+   "inner": [
+    {
+     "vtable": "0x6442960",
+     "poll": "0x2979370",
+     "poll_size": 185,
+     "wrappers": [
+      {
+       "fde": "0x29b09f0",
+       "size": 2408,
+       "closures": [
+        {
+         "fde": "0x2a53be0",
+         "size": 1835,
+         "owner": null,
+         "state_readers": []
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

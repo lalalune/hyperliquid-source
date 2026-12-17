@@ -77,9 +77,9 @@ fn bridge2_quorum_deposit_withdrawal_and_prune_on_node_engine() {
     let valset = ValidatorSetSnapshot {
         epoch: 1,
         validators: vec![
-            ValidatorStake { hot_address: v1, cold_address: [0x91; 20], power: 40 },
-            ValidatorStake { hot_address: v2, cold_address: [0x92; 20], power: 35 },
-            ValidatorStake { hot_address: v3, cold_address: [0x93; 20], power: 25 },
+            ValidatorStake { key: [0x11; 32], hot_address: v1, cold_address: [0x91; 20], power: 40 },
+            ValidatorStake { key: [0x22; 32], hot_address: v2, cold_address: [0x92; 20], power: 35 },
+            ValidatorStake { key: [0x33; 32], hot_address: v3, cold_address: [0x93; 20], power: 25 },
         ],
     };
 
