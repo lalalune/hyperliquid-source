@@ -269,6 +269,8 @@ Writes into `[R + 0x6a8, R + 0x6c9)` that are not lock instructions occur in 16 
   - in `0x15c5390`, `0x1737fc0` and `0x2b0cc50` (hyper-fork client, futures-util select), the same functions pass `+0x6a8` addresses to the beyond-C callees above;
   - `0x2ad7140`, `0x5a64aa0` and `0x5a806f0` are the residue. Their panic Locations are chrono, rocksdb and tokio `poll_evented`, `base/src/lu.rs` and `net_utils/src/tcp/read.rs`. Inference: an ordinary field of another type, not a `C`.
 
+`verify.py` fails unless `0x2504af0` is the only FDE that both stores a whole qword or wider word at `+0x6a8` and a byte at `+0x6c8` without a lock instruction (a `C`-like initialiser). `0x2ad7140` stores a qword at `+0x6c8` (`0x2ad9408`), not a byte.
+
 Writes through a register that holds `lea [R + 0x6a8..0x6c8]` occur in 9 FDEs:
 
 - six exclusive writers, under their lock. `0x2a5c2e0` writes `+0x6b0` and `+0x6c0` through `r12 = rbx + 0x6b0`.
@@ -332,8 +334,8 @@ python3 research/work-items/RE-012-node115-vault-summaries-cache-writers/export_
 - No Rust change in this packet. Compiled-byte comparison is not yet measured.
 - The finding bears on `VaultSummaryCache` in `src/info-api/src/response/vault_summaries.rs`. That model derives `Default` (an empty cache). The target instead starts from a full build, so a request whose vault count still equals the startup count returns startup `tvl` values instead of rebuilding.
 - Negative controls in `--controls`:
-  - 29 static controls, each rejected by the static derivation;
-  - 9 emulation controls, each of which changes a vector set.
+  - 31 static controls and 9 emulation controls. Each names the check it must trip (`CONTROL_EXPECT`, `EMULATION_EXPECT`): text of the first line of the `AssertionError` it raises, or for an emulation control a vector claim that `check_emulation` names as broken (it lists every claim a vector breaks). A control fails if no check rejects it, if another check rejects it, or if it only changes the derived records.
+  - > **Correction** (review of `c27d39314b`): the first version counted a control as rejected whenever the derived records differed from the unmutated run, without checking which assertion fired, and compared emulation vectors instead of checking their claims. Its `C`-like initialiser check could not fire: the constructor-flag check rejects any second `+0x6c8` constructor first. Each of the 38 earlier controls trips its intended check.
   - Three of the static controls touch bytes that carry no instruction obligation, so the all-paths and census logic must catch them: the two resume-path `lea` of `C` (`0x2aee48f`, `0x2cb99bf`), and writer `0x2a5d6a0`'s flag read moved to `+0x6c8`. Three more test the pointer census:
     - constructor `0x2505040`'s flag moved to `+0x6c8`;
     - its `memcpy` size cut to `0x20`;
@@ -349,6 +351,9 @@ python3 research/work-items/RE-012-node115-vault-summaries-cache-writers/export_
     - to `0x5d48460` rewritten as `lea rax, [rdi + 8]; mov [rax], rsi`: `inside C` through a derived register.
   - The park slot `0x64ec158` is redirected to `0x5d48460`, so the word-only slow paths pass the address to a writer of `[rdi + 8]`.
   - Writer `0x4fcbe60`'s store through `lea [rbx + 0x6b0]` (`0x4fcc092`) is made indexed (`[rax + rbp]`).
+  - Two controls reach checks that no other control trips (review of `c27d39314b`):
+    - shared reader `0x2a35640`'s slow-path call at `0x2a356c4` is moved from slot `0x64e0fd8` to the exclusive slot `0x64e0ff0`: an exclusive slow path outside the writers;
+    - `0x2ad7140`'s `mov qword ptr [rbx + 0x6c8], rsi` (`0x2ad9408`) becomes a byte store from `sil`: a second `C`-like initialiser.
 
 ## Results and limitations
 

@@ -840,18 +840,22 @@ def _derived_offsets(flow, k, reg, root, depth):
                 out.add(None)
         else:
             mn, _, rest = (t[5:] if t.startswith("lock ") else t).partition(" ")
+            if not (mn.startswith("cmov") or mn in ("sub", "sbb", "add", "adc", "and", "or", "xadd", "xchg")):
+                continue  # shifts, multiplies, xor, ...: a number such as a hash, not an address
             ops = rest.split(", ") if rest else []
             dest = SUB.get(ops[0]) if ops else None
             prior = derived_offsets(flow, p, dest, root, depth + 1) if dest else set()
             src = ops[1] if len(ops) > 1 else ""
-            if mn.startswith("cmov"):  # either the old value or the source
+            if mn == "xchg":  # reg receives the other register's old value
+                if dest and SUB.get(src):
+                    out |= derived_offsets(flow, p, SUB[src] if dest == reg else dest, root, depth + 1)
+            elif mn.startswith("cmov"):  # either the old value or the source
                 out |= prior | (derived_offsets(flow, p, SUB[src], root, depth + 1) if SUB.get(src) else set())
             elif mn == "sub" and prior and re.fullmatch(r"0x[0-9a-f]+|\d+", src):
                 out |= {None if o is None else o - int(src, 0) for o in prior}
             elif (mn in ("sub", "sbb") and prior) or (mn in ("add", "adc", "and", "or", "xadd") and any(
                     derived_offsets(flow, p, r, root, depth + 1) for r in value_registers(t))):
                 out.add(None)  # pointer arithmetic with a variable: an address in or near the object, offset unknown
-            # Other operations (shifts, multiplies, xor, ...) yield a number such as a hash, not an address.
     return out
 
 
@@ -1077,7 +1081,10 @@ def pointer_census(img, dec, ops, flags):
                                                            + WIDTH[re.search(r"(\w+) ptr", w).group(1)] > disp + 0x20
                                                            for w in ws),
                                   "sources": ["/".join(f.split("/")[-2:]) for f in location_files(img, dec.rows(lo))][:4]}
-    c_like = [lo for lo, r in out_writes.items() if r["kind"] in ("constructor (flag 0x6c8)",)]
+    # A C-like initialiser writes a whole lock word at +0x6a8 and a flag byte at +0x6c8 without a lock instruction.
+    c_like = [lo for lo, r in out_writes.items()
+              if any(re.search(r"(?:qword|xmmword) ptr \[\w+ \+ %#x\]" % disp, w) for w in r["word"])
+              and any(re.search(r"byte ptr \[\w+ \+ %#x\]" % (disp + 0x20), w) for w in r["after_word"])]
     if c_like != ["%#x" % CONSTRUCTOR]:
         raise AssertionError("writers of a +0x6c8-flag lock word without a lock: %r" % c_like)
     return {"fdes": len(fdes), "lea_sites": n_lea, "add_sites": ["%#x" % a for a in adds],
@@ -1503,27 +1510,37 @@ def derive(img, census=True, emulation=True):
 
 
 def check_emulation(v, flag_byte):
-    """Assert the vector-level claims on the emulated constructor and update payload."""
+    """Assert the vector-level claims on the emulated constructor and update payload; a failure names every claim the
+    vector breaks. `flag_byte` is the authentic .data byte 0x64fdc1c of #115."""
     want_ctor = ["0x0..0x8", "0x10..0x28", "0x128..0x6c9"]
     for (name, vec, nm, flag), (got_name, got) in zip(E.CONSTRUCT_CASES, v["constructor"]):
         expect_flag = int((flag_byte if flag is None else flag) != 0)
-        if (got_name != name or not got["returns_C"] or got["written"] != want_ctor or got["lock_word"] != "0x0"
-                or got["vector"] != ["%#x" % w for w in vec] or got["flag"] != expect_flag
-                or got["no_instant_nanos"] != E.NANOS_NONE or got["head_word"] != 0
-                or got["metrics_kinds"] != [1, 0] or not got["lock_id_from_stub"] or got["metrics_from_stub"] != [True] * 2
-                or got["name_string"][:2] != [len(nm), len(nm)]):
-            raise AssertionError("constructor vector %s: %r" % (name, got))
+        bad = [claim for claim, ok in [
+            ("case", got_name == name), ("returns C", got["returns_C"]), ("written ranges", got["written"] == want_ctor),
+            ("lock word", got["lock_word"] == "0x0"), ("vector", got["vector"] == ["%#x" % w for w in vec]),
+            ("flag", got["flag"] == expect_flag), ("no-instant nanos", got["no_instant_nanos"] == E.NANOS_NONE),
+            ("head word", got["head_word"] == 0), ("metrics kinds", got["metrics_kinds"] == [1, 0]),
+            ("lock id", got["lock_id_from_stub"]), ("metrics", got["metrics_from_stub"] == [True] * 2),
+            ("name", got["name_string"][:2] == [len(nm), len(nm)])] if not ok]
+        if bad:
+            raise AssertionError("constructor vector %s: %s: %r" % (name, ", ".join(bad), got))
     if not v["constructor_negative_length"].startswith("panics: capacity overflow"):
         raise AssertionError("negative name length: %r" % v["constructor_negative_length"])
     for (name, old, new, flag, gate, word, slow), (got_name, got) in zip(E.UPDATE_CASES, v["update"]):
         kinds = [e[0] for e in got["events"]]
         expect = (["lock_exclusive_slow"] if word else []) + ["element_drop"] + (["dealloc"] if old[0] else []) + (
             ["unlock_exclusive_slow"] if slow != 8 else []) + (["sample"] if flag and gate == 1 else [])
-        drop = got["events"][kinds.index("element_drop")]
-        if (got_name != name or kinds != expect or got["written"] != ["0x6a8..0x6c8"] or got["lock_word"] != "0x0"
-                or got["vector"] != ["%#x" % w for w in new] or not got["unchanged_outside_lock_and_vector"]
-                or drop[1:3] != ["C+0x6b0", ["%#x" % w for w in old]] or drop[3] not in ("lock word 0x8", "lock word 0x9")):
-            raise AssertionError("update vector %s: %r" % (name, got))
+        drop = got["events"][kinds.index("element_drop")] if "element_drop" in kinds else None
+        bad = [claim for claim, ok in [
+            ("case", got_name == name), ("external calls", kinds == expect),
+            ("written ranges", got["written"] == ["0x6a8..0x6c8"]), ("lock word", got["lock_word"] == "0x0"),
+            ("vector", got["vector"] == ["%#x" % w for w in new]),
+            ("bytes outside lock and vector", got["unchanged_outside_lock_and_vector"]),
+            ("element drop argument", drop is not None and drop[1:3] == ["C+0x6b0", ["%#x" % w for w in old]]),
+            ("element drop under the write lock", drop is not None and drop[3] in ("lock word 0x8", "lock word 0x9"))]
+            if not ok]
+        if bad:
+            raise AssertionError("update vector %s: %s: %r" % (name, ", ".join(bad), got))
         if old[0] and got["events"][kinds.index("dealloc")][1:3] != ["%#x" % old[1], "%#x" % (old[0] * E.RECORD)]:
             raise AssertionError("update dealloc %s: %r" % (name, got))
         if "sample" in kinds and got["events"][kinds.index("sample")] != ["sample", "0x32"]:
@@ -1583,7 +1600,67 @@ CONTROLS = [
      ("reloc", 0x64EC158, 0x5D48460)),
     ("writer 0x4fcbe60 store through lea [rbx + 0x6b0] made indexed", True,
      [(0x4FCC092, "660f114500", "660f110428")]),
+    # Checks no earlier control reached: a non-writer calling the exclusive slow path on a +0x6a8 word (shared reader
+    # 0x2a35640's slow-path call moved from slot 0x64e0fd8 to 0x64e0ff0), and a second C-like plain initialiser
+    # (0x2ad7140's qword store at +0x6c8 made a byte store).
+    ("shared reader 0x2a35640 calls the exclusive slow path", True, [(0x2A356C4, "ff150eb9aa03", "ff1526b9aa03")]),
+    ("0x2ad7140 stores a byte flag at +0x6c8", True, [(0x2AD9408, "4889b3c8060000", "4088b3c8060000")]),
 ]
+
+# The check each control must trip: a substring (or several, all required) of the first line of the AssertionError
+# it raises. A control that another check rejects, or that only changes the derived records, fails.
+CONTROL_EXPECT = {
+    "update payload flag +0x6c8 -> +0x6d0": "0x2a5c2f5: decoded",
+    "update payload write lock value 8 -> 0x10": "unclassified lock operations on the lock word",
+    "vtable slot 0x6442ac0 -> update payload": "references to 0x2a5c2e0",
+    "constructor flag store +0x6c8 -> +0x6d0": "0x2504f46: decoded",
+    "inner compute poll slot -> outer compute poll": "RELATIVE slot 0x6442ad8",
+    "init copy 1 cache object +0x13e0 -> +0x13e8": "0x2aed850: decoded",
+    "init copy 1 resume-path cache object +0x13e0 -> +0x13e8": "C is not unique",
+    "init copy 2 resume-path cache object +0x13e0 -> +0x13e8": "C is not unique",
+    "writer 0x2a5d6a0 entry flag +0x718 -> +0x6c8": "writers consistent with C",
+    "constructor 0x2505040 flag +0x730 -> +0x6c8": "constructors that initialise a +0x6c8 flag",
+    "constructor 0x2505040 memcpy size 0x88 -> 0x20": "a +0x6a8 pointer reaches import memcpy (GLOB_DAT 0x64df508) rdi",
+    "Arc drop 0x5a8c9f0 mov rbx, [rdi] -> mov rbx, rdi": "a +0x6a8 pointer reaches 0x5a8c9f0 (slot 0x64e7270) rdi",
+    "guard error word 0x156 -> 0x157": "0x238303b: decoded",
+    "Clearinghouses::get Location line 11 -> 12": "Clearinghouses::get/get_mut Locations",
+    "builder context blp +0x670 -> +0x678": "0x238305a: decoded",
+    "vault amount spot map +0x370 -> +0x378": "0x44a94ad: decoded",
+    "expanded writer scl +0x80 -> +0x88": "0x5481afe: decoded",
+    "expanded writer key vlt -> vlu": "string at 0x92938e",
+    "FDE 0x5ce7380 lock word [rdi + 0x130] -> [rdi + 0xda0]": "unclassified lock operations on the lock word",
+    "FDE 0x5ce7380 lock word [rdi + 0x130] -> [rdi + 0xdb0]": "unclassified lock operations on the lock word",
+    "init copy 1 user-role cache copy 0x6f8 -> 0x700 bytes": "ArcInner move chain: staging copies are not contiguous",
+    "ArcInner drop 0x2a966c0 C field +0x708 -> +0x710": "ArcInner drop 0x2a966c0",
+    "slot 0x64e0fd8 -> 0x5ca5df0 ([rdi + 8] read and written)":
+        "a +0x6a8 pointer reaches 0x5ca5df0 (slot 0x64e0fd8) rdi (['inside C'])",
+    "slot 0x64e0fd8 -> 0x5d48460 (mov [rdi + 8], rsi)":
+        "a +0x6a8 pointer reaches 0x5d48460 (slot 0x64e0fd8) rdi (['inside C'])",
+    "slot 0x64e0fd8 -> 0x14e5aa0 (lock inc [rdi - 0x10])":
+        "a +0x6a8 pointer reaches 0x14e5aa0 (slot 0x64e0fd8) rdi (['negative offset'])",
+    "slot 0x64e0fd8 -> 0x5d48460 rewritten as mov [rdi + rsi*8], rsi":
+        "a +0x6a8 pointer reaches 0x5d48460 (slot 0x64e0fd8) rdi (['unresolved memory form'])",
+    "slot 0x64e0fd8 -> 0x5d48460 rewritten as lea rax, [rdi + 8]; mov [rax], rsi":
+        "a +0x6a8 pointer reaches 0x5d48460 (slot 0x64e0fd8) rdi (['inside C'])",
+    "park slot 0x64ec158 -> 0x5d48460: word-only slow paths forward the address to it":
+        "rdi (['word only, forwarded to unsafe code'])",
+    "writer 0x4fcbe60 store through lea [rbx + 0x6b0] made indexed":
+        "writes through a +0x6a8..0x6c8 pointer in a form not resolved",
+    "shared reader 0x2a35640 calls the exclusive slow path": ("exclusive slow path at 0x2a356c4", "outside the writers"),
+    "0x2ad7140 stores a byte flag at +0x6c8": "writers of a +0x6c8-flag lock word without a lock: ['0x2504af0', '0x2ad7140']",
+}
+# Emulation controls (emulate.EMULATION_CONTROLS): the vector claim each must break in check_emulation.
+EMULATION_EXPECT = {
+    "constructor lock-word store +0x6a8 -> +0x6a0": "lock word",
+    "constructor flag setne -> sete": "flag",
+    "constructor vector length source rsi+0x10 -> rsi+0x8": "vector",
+    "update vector length store [r12+0x10] -> [r12+0x18]": "vector",
+    "update element drop and store base +0x6b0 -> +0x6b8": "element drop argument",
+    "update dealloc size cap*0x78 -> cap*0x70": "update dealloc",
+    "update writer value 8 -> 0x10": "element drop under the write lock",
+    "update flag read +0x6c8 -> +0x6c9": "external calls",
+    ".data flag byte 0x64fdc1c 1 -> 0": "flag",
+}
 
 
 def apply_control(data, img, spec):
@@ -1652,41 +1729,45 @@ def main():
     print("emulation: %d constructor and %d update vectors match their claims" % (
         len(emu["constructor"]), len(emu["update"])))
     if args.controls:
+        if set(CONTROL_EXPECT) != {c[0] for c in CONTROLS} or set(EMULATION_EXPECT) != {
+                c[0] for c in E.EMULATION_CONTROLS}:
+            raise SystemExit("every control needs exactly one expected check")
         rejected, total = 0, 0
-        bases = {}
         for name, census, spec in CONTROLS:
             total += 1
-            if census not in bases:
-                bases[census] = derive(Image(bytearray(TARGET.read_bytes())), census=census, emulation=False)
             mutated = bytearray(TARGET.read_bytes())
             apply_control(mutated, Image(mutated), spec)
             try:
-                got = derive(Image(mutated), census=census, emulation=False)  # digest guard deliberately bypassed
+                derive(Image(mutated), census=census, emulation=False)  # digest guard deliberately bypassed
             except AssertionError as exc:
-                rejected += 1
-                print("control rejected: %s (%s)" % (name, str(exc).splitlines()[0][:110]))
+                msg = str(exc).splitlines()[0]
+                want = CONTROL_EXPECT[name]
+                if all(w in msg for w in ((want,) if isinstance(want, str) else want)):
+                    rejected += 1
+                    print("control rejected: %s (%s)" % (name, msg[:120]))
+                else:
+                    print("CONTROL REJECTED BY ANOTHER CHECK: %s (expected %r; got %s)" % (
+                        name, CONTROL_EXPECT[name], msg[:160]))
                 continue
-            if got != bases[census]:
-                rejected += 1
-                print("control rejected: %s (derived records differ)" % name)
-            else:
-                print("CONTROL ACCEPTED: %s" % name)
+            print("CONTROL NOT REJECTED: %s (expected %r)" % (name, CONTROL_EXPECT[name]))
         for name, spec in E.EMULATION_CONTROLS:
             total += 1
             mutated = bytearray(TARGET.read_bytes())
             apply_control(mutated, Image(mutated), spec)
             try:
-                got = E.vectors(E.X.Image(bytes(mutated)))
+                check_emulation(E.vectors(E.X.Image(bytes(mutated))), img.read(FLAG_STATIC, 1)[0])
             except (E.X.Halt, E.X.Panicked, E.X.EvidenceError, AssertionError) as exc:
-                rejected += 1
-                print("emulation control rejected: %s (run stopped: %s)" % (name, str(exc)[:90]))
+                msg = str(exc).splitlines()[0]
+                claims = msg.split(": ")[1].split(", ") if msg.count(": ") >= 2 else []
+                if EMULATION_EXPECT[name] in claims or msg.startswith(EMULATION_EXPECT[name] + " "):
+                    rejected += 1
+                    print("emulation control rejected: %s (%s)" % (name, ": ".join(msg.split(": ")[:2])[:120]))
+                else:
+                    print("EMULATION CONTROL REJECTED BY ANOTHER CHECK: %s (expected %r; got %s)" % (
+                        name, EMULATION_EXPECT[name], msg[:160]))
                 continue
-            if got != emu:
-                rejected += 1
-                print("emulation control rejected: %s (vectors differ)" % name)
-            else:
-                print("EMULATION CONTROL ACCEPTED: %s" % name)
-        print("controls: %d/%d rejected" % (rejected, total))
+            print("EMULATION CONTROL NOT REJECTED: %s (expected %r)" % (name, EMULATION_EXPECT[name]))
+        print("controls: %d/%d rejected, each by its expected check" % (rejected, total))
         if rejected != total:
             raise SystemExit(1)
 
