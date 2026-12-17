@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import os
+
 import hashlib
 import importlib.util
 import json
@@ -60,6 +62,35 @@ class TestNode115ConsensusCrateMap(unittest.TestCase):
 
     def test_no_pycache_in_packet_dir(self) -> None:
         self.assertFalse((PACKET_DIR / "__pycache__").exists())
+
+
+
+class Node115ConsensusCrateMapExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        __import__('sys').path.insert(0, os.path.join(root, 'tools'))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'research', 'work-items', 'RE-008-node115-consensus-crate-map', 'verify.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        class _D(dict):
+            pass
+        class _S(str):
+            pass
+        tool._exact_tables()
+        with self.assertRaises(ValueError):
+            tool.check_facts(_D({}))
+        with self.assertRaises(ValueError):
+            tool.run_negative_controls(_D({}))
+        with self.assertRaises(ValueError):
+            tool._find_insn(_D({'name': 'w', 'insns': []}), _S('0x1'))
+        with self.assertRaisesRegex(ValueError, 'must be an exact bool'):
+            tool.verify_all(generate=1)
+        with self.assertRaises(ValueError):
+            tool.ElfImage(_S('/nonexistent'))
+        self.assertEqual(tool._find_insn({'name': 'w', 'insns': [{'va': '0x1'}]}, '0x1'), {'va': '0x1'})
+
 
 
 if __name__ == "__main__":
