@@ -15,8 +15,8 @@ Full-scope acceptance reviewed on **2026-12-17**.
 | [Consensus](COMPONENTS.md#consensus) | 3/4 | 75% | 227,168 | 627 |
 | [Node runtime and gossip](COMPONENTS.md#node-runtime) | 3/4 | 75% | 127,107 | 451 |
 | [Block execution and state](COMPONENTS.md#abci) | 3/4 | 75% | 632,345 | 1,748 |
-| [Action wire and signing](COMPONENTS.md#action-wire) | 3/4 | 75% | 2,078,126 | 2,704 |
-| [Action dispatch and handlers](COMPONENTS.md#action-dispatch) | 3/4 | 75% | 282,005 | 421 |
+| [Action wire and signing](COMPONENTS.md#action-wire) | 3/4 | 75% | 2,088,230 | 2,716 |
+| [Action dispatch and handlers](COMPONENTS.md#action-dispatch) | 3/4 | 75% | 290,312 | 426 |
 | [Exchange orchestration](COMPONENTS.md#exchange) | 3/4 | 75% | 218,834 | 404 |
 | [Order books and matching](COMPONENTS.md#orderbook) | 3/4 | 75% | 235,996 | 517 |
 | [Clearinghouses and risk](COMPONENTS.md#risk) | 3/4 | 75% | 203,437 | 631 |
@@ -76,9 +76,9 @@ Both complete source and target extents are authenticated. These candidates have
 
 ## Full target coverage
 
-Compared .text: 51,507,766/83,719,936 bytes (61.52390%). Raw-equal positions: 49,728,075/83,719,936 (59.39813%). Whole ELF reproduced: no.
+Compared .text: 51,526,177/83,719,936 bytes (61.54589%). Raw-equal positions: 49,745,118/83,719,936 (59.41849%). Whole ELF reproduced: no.
 
-Of 135,313 node #115 unwind-index entries, 107,071 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
+Of 135,313 node #115 unwind-index entries, 107,088 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
 | Whole ELF bytes | .text bytes | Other executable bytes | Allocated data/metadata bytes | Zero-fill bytes |
 | ---: | ---: | ---: | ---: | ---: |
@@ -2405,6 +2405,23 @@ Of 135,313 node #115 unwind-index entries, 107,071 start at the address of a com
 | [Action dispatch vote log caller (recording copy) at 0x54f2840](../research/work-items/RE-010-node115-event-log-callers/records.json) | `0x54f2840..0x54f2b09` | first-party rebuild | 652/713 (91.44%) |
 | [Action dispatch transfer log caller (timed copy) at 0x54f3980](../research/work-items/RE-010-node115-event-log-callers/records.json) | `0x54f3980..0x54f3b50` | first-party rebuild | 430/464 (92.67%) |
 | [Action dispatch transfer log caller (recording copy) at 0x54f3b50](../research/work-items/RE-010-node115-event-log-callers/records.json) | `0x54f3b50..0x54f3d20` | first-party rebuild | 429/464 (92.46%) |
+| [Action wire error_drop error drop copy (c189d310 copy) at 0x189d310](../research/work-items/RE-010-node115-error-drop-copies/records.json) | `0x189d310..0x189d65a` | first-party rebuild | 788/842 (93.59%) |
+| [Action wire error_drop error drop copy (c2436940 copy) at 0x2436940](../research/work-items/RE-010-node115-error-drop-copies/records.json) | `0x2436940..0x2436c8a` | first-party rebuild | 789/842 (93.71%) |
+| [Action wire error_drop error drop copy (c2931e00 copy) at 0x2931e00](../research/work-items/RE-010-node115-error-drop-copies/records.json) | `0x2931e00..0x293214a` | first-party rebuild | 788/842 (93.59%) |
+| [Action wire error_drop error drop copy (c38f6320 copy) at 0x38f6320](../research/work-items/RE-010-node115-error-drop-copies/records.json) | `0x38f6320..0x38f666a` | first-party rebuild | 788/842 (93.59%) |
+| [Action wire error_drop error drop copy (c3d08df0 copy) at 0x3d08df0](../research/work-items/RE-010-node115-error-drop-copies/records.json) | `0x3d08df0..0x3d0913a` | first-party rebuild | 788/842 (93.59%) |
+| [Action wire error_drop error drop copy (c3d8d370 copy) at 0x3d8d370](../research/work-items/RE-010-node115-error-drop-copies/records.json) | `0x3d8d370..0x3d8d6ba` | first-party rebuild | 788/842 (93.59%) |
+| [Action wire error_drop error drop copy (c44e0810 copy) at 0x44e0810](../research/work-items/RE-010-node115-error-drop-copies/records.json) | `0x44e0810..0x44e0b5a` | first-party rebuild | 788/842 (93.59%) |
+| [Action wire error_drop error drop copy (c4871560 copy) at 0x4871560](../research/work-items/RE-010-node115-error-drop-copies/records.json) | `0x4871560..0x48718aa` | first-party rebuild | 788/842 (93.59%) |
+| [Action wire error_drop error drop copy (c4f32560 copy) at 0x4f32560](../research/work-items/RE-010-node115-error-drop-copies/records.json) | `0x4f32560..0x4f328aa` | first-party rebuild | 788/842 (93.59%) |
+| [Action wire error_drop error drop copy (c51c0fd0 copy) at 0x51c0fd0](../research/work-items/RE-010-node115-error-drop-copies/records.json) | `0x51c0fd0..0x51c131a` | first-party rebuild | 788/842 (93.59%) |
+| [Action wire error_drop error drop copy (c53db290 copy) at 0x53db290](../research/work-items/RE-010-node115-error-drop-copies/records.json) | `0x53db290..0x53db5da` | first-party rebuild | 788/842 (93.59%) |
+| [Action wire error_drop error drop copy (c57e1600 copy) at 0x57e1600](../research/work-items/RE-010-node115-error-drop-copies/records.json) | `0x57e1600..0x57e194a` | first-party rebuild | 795/842 (94.42%) |
+| [Action dispatch timed outer 92-arm router at 0x54a3a00](../research/work-items/RE-010-node115-timed-recording-routers-and-admission/records.json) | `0x54a3a00..0x54a4468` | first-party rebuild | 2,361/2,664 (88.63%) |
+| [Action dispatch recording outer 92-arm router at 0x54a2f90](../research/work-items/RE-010-node115-timed-recording-routers-and-admission/records.json) | `0x54a2f90..0x54a39f8` | first-party rebuild | 2,361/2,664 (88.63%) |
+| [Action dispatch timed/recording token and pair freeze check at 0x5551140](../research/work-items/RE-010-node115-timed-recording-routers-and-admission/records.json) | `0x5551140..0x555153b` | first-party rebuild | 993/1,019 (97.45%) |
+| [Action dispatch timed user-class admission check at 0x5551540](../research/work-items/RE-010-node115-timed-recording-routers-and-admission/records.json) | `0x5551540..0x5551914` | first-party rebuild | 932/980 (95.10%) |
+| [Action dispatch recording user-class admission check at 0x5551920](../research/work-items/RE-010-node115-timed-recording-routers-and-admission/records.json) | `0x5551920..0x5551cf4` | first-party rebuild | 932/980 (95.10%) |
 | [l1/action AgentAction (7-variant) RMP visit_str (0x28838d0)](../research/work-items/RE-007-alt-serde-visitor-links/comparison.json) | `0x28838d0..0x2883a17` | first-party clean-room rebuild | 315/327 (96.33%) |
 | [l1/action AgentAction (7-variant) RMP visit_str (0x3668c00)](../research/work-items/RE-007-alt-serde-visitor-links/comparison.json) | `0x3668c00..0x3668d47` | first-party clean-room rebuild | 319/327 (97.55%) |
 | [l1/action AgentAction (7-variant) RMP visit_str (0x5175f10)](../research/work-items/RE-007-alt-serde-visitor-links/comparison.json) | `0x5175f10..0x5176057` | first-party clean-room rebuild | 319/327 (97.55%) |
