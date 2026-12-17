@@ -24,7 +24,7 @@ Full-scope acceptance reviewed on **2026-11-27**.
 | [Fees and volume](COMPONENTS.md#fees) | 3/4 | 75% | 35,138 | 149 |
 | [Vaults and subaccounts](COMPONENTS.md#vaults) | 3/4 | 75% | 27,806 | 129 |
 | [Bridge and withdrawals](COMPONENTS.md#bridge) | 3/4 | 75% | 46,994 | 141 |
-| [HyperEVM execution](COMPONENTS.md#evm) | 3/4 | 75% | 39,122 | 155 |
+| [HyperEVM execution](COMPONENTS.md#evm) | 3/4 | 75% | 42,979 | 158 |
 | [Staking and validator lifecycle](COMPONENTS.md#staking) | 3/4 | 75% | 124,790 | 417 |
 | [DEX registry](COMPONENTS.md#dex-registry) | 3/4 | 75% | 135,086 | 310 |
 | [Remaining L1 state helpers](COMPONENTS.md#l1-shared) | 3/4 | 75% | 12,166 | 79 |
@@ -48,7 +48,7 @@ reconstruction. Published artifacts and bitcode alone do not prove a source buil
 | node115 | rust-core | 4,816,645/4,858,280 (99.14%) | 7,690/10,644 (72.25%) | 10,644/10,644 (100.00%) |
 | node115 | rust-std | 440,253/452,865 (97.22%) | 553/1,021 (54.16%) | 1,021/1,021 (100.00%) |
 | node115 | socket2 | 454/454 (100.00%) | 2/2 (100.00%) | 2/2 (100.00%) |
-| node115 | vendored-crates | 10,847,598/11,088,209 (97.83%) | 34,656/42,479 (81.58%) | 42,479/42,479 (100.00%) |
+| node115 | vendored-crates | 10,847,791/11,088,422 (97.83%) | 34,656/42,480 (81.58%) | 42,480/42,480 (100.00%) |
 | node115 | zstandard | 2,418/2,418 (100.00%) | 2/2 (100.00%) | 2/2 (100.00%) |
 
 ### Unmatched candidates with different extents
@@ -83,9 +83,9 @@ Both complete source and target extents are authenticated. These candidates have
 
 ## Full target coverage
 
-Compared .text: 30,477,868/83,719,936 bytes (36.40455%). Raw-equal positions: 29,983,436/83,719,936 (35.81397%). Whole ELF reproduced: no.
+Compared .text: 30,481,938/83,719,936 bytes (36.40941%). Raw-equal positions: 29,987,147/83,719,936 (35.81841%). Whole ELF reproduced: no.
 
-Of 135,313 node #115 unwind-index entries, 79,068 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
+Of 135,313 node #115 unwind-index entries, 79,072 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
 | Whole ELF bytes | .text bytes | Other executable bytes | Allocated data/metadata bytes | Zero-fill bytes |
 | ---: | ---: | ---: | ---: | ---: |
@@ -79176,5 +79176,9 @@ Of 135,313 node #115 unwind-index entries, 79,068 start at the address of a comp
 | [Action serializer dispatch (0x4d84400)](../research/work-items/RE-010-i3912-action-serializer-match/records.json) | `0x4d84400..0x4d86d76` | first-party clean-room rebuild | 8,861/10,614 (83.48%) |
 | [Action serializer dispatch (0x4d86d80)](../research/work-items/RE-010-i3912-action-serializer-match/records.json) | `0x4d86d80..0x4d896f6` | first-party clean-room rebuild | 8,861/10,614 (83.48%) |
 | [HIP-3 explicit sub-deployer selector and address membership (0x469e170)](../research/work-items/RE-007-node115-dex-registry-identity-batch-2/records.json) | `0x469e170..0x469e2d2` | Independent Rust dex-registry PermissionTable with the recovered nested selector order | 342/354 (96.61%) |
+| [HyperEVM read precompile 0x0803 withdrawable (0x38df640)](../research/work-items/RE-011-node115-evm-identity-batch-2/records.json) | `0x38df640..0x38dfb4b` | first-party clean-room rebuild | 1,160/1,291 (89.85%) |
+| [HyperEVM read precompile 0x0810 core user exists (0x38e3cf0)](../research/work-items/RE-011-node115-evm-identity-batch-2/records.json) | `0x38e3cf0..0x38e41eb` | first-party clean-room rebuild | 1,170/1,275 (91.76%) |
+| [HyperEVM read precompile 0x0805 delegator summary (0x38e7c90)](../research/work-items/RE-011-node115-evm-identity-batch-2/records.json) | `0x38e7c90..0x38e819b` | first-party clean-room rebuild | 1,188/1,291 (92.02%) |
+| [alloy-sol-types Error drop glue (0x38f9750)](../research/work-items/RE-011-node115-evm-identity-batch-2/records.json) | `0x38f9750..0x38f9825` | first-party clean-room rebuild | 193/213 (90.61%) |
 
 The window list is not a function census. Data, calls, ABI, relocations and whole-program behavior remain acceptance requirements.
