@@ -47,6 +47,7 @@ LAYOUTS = {
     "ki32_vv16": {"key": "i32", "value": "Vec<[u64; 2]>", "targets": [0x4DC2420], "binding": "T"},
     "k64_vs128": {"key": "u64", "value": "S128", "targets": [0x2DB7800], "binding": "T"},
     "ka16_v64": {"key": "[u8; 16]", "value": "u64", "targets": [0x3CD39B0]},
+    "ka20_vv104": {"key": "[u8; 20]", "value": "V104", "targets": [0x3CD5240], "binding": "T"},
 }
 IMPORTS = {"_Unwind_Resume": 0x63F0A50, "_rjem_sdallocx": 0x64DF4A0, "memcmp": 0x64DFB50, "_rjem_malloc": 0x64DF480,
            "handle_error": 0x64DF498, "panic_in_cleanup": 0x64DF4C0, "handle_alloc_error": 0x64DF490}

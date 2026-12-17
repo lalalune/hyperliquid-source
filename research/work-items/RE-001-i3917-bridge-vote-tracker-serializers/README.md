@@ -3,12 +3,12 @@
 Linux x86-64 hl-node #115, SHA-256
 `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`.
 
-Fourteen first-party serializers under the Bridge2 state serializer 0x44d2370 are rebuilt from Rust
+Nineteen first-party serializers under the Bridge2 state serializer 0x44d2370 are rebuilt from Rust
 source. The tracker-field helpers 0x44fb690, 0x44f7b50, 0x44f78f0 and 0x44f85b0 (see
 [batch 11](../RE-011-node115-bridge-identity-batch-11/)) call four `VoteTrackerInner` serializers.
 All four trackers reach `UniqueKeyState` serializers through their
-`collect_seq`, and one of those calls the withdrawal vote value serializer. All fourteen are **relocation-qualified**, not raw-equal: every byte outside the RELA
-fields is equal and every field destination is checked. 10,273 B, 14 `bridge` windows.
+`collect_seq`, and one of those calls the withdrawal vote value serializer. All nineteen are **relocation-qualified**, not raw-equal: every byte outside the RELA
+fields is equal and every field destination is checked. 13,496 B, 19 `bridge` windows.
 
 | Window | Extent | Bytes | RELA | Own `collect_seq` callee |
 | --- | --- | ---: | ---: | --- |
@@ -26,8 +26,13 @@ fields is equal and every field destination is checked. 10,273 B, 14 `bridge` wi
 | `node115-i3917-bridge-vote-key-state-buf-ser-367f3a0` | 0x367f3a0..0x367f82a | 1,162 | 12 | 0x417e6e0 |
 | `node115-i3917-bridge-vote-key-state-buf-ser-367d400` | 0x367d400..0x367d88a | 1,162 | 12 | 0x4182200 |
 | `node115-i3917-bridge-withdrawal-vote-buf-ser-44d5d30` | 0x44d5d30..0x44d5f63 | 563 | 8 | none |
+| `node115-i3917-bridge-vote-tracker-ser-3685970` | 0x3685970..0x3685bf5 | 645 | 11 | 0x4155130 |
+| `node115-i3917-bridge-vote-key-state-ser-3682ea0` | 0x3682ea0..0x3683166 | 710 | 13 | 0x4173a70 |
+| `node115-i3917-bridge-user-usd-vote-ser-44d39a0` | 0x44d39a0..0x44d3ad2 | 306 | 9 | none |
+| `node115-i3917-bridge-vote-key-state-buf-ser-3680340` | 0x3680340..0x3680736 | 1,014 | 12 | 0x4149360 |
+| `node115-i3917-bridge-user-usd-vote-buf-ser-44d3ae0` | 0x44d3ae0..0x44d3d04 | 548 | 8 | none |
 
-The first four landed in 5e92fc36bb, 0x36811f0 and 0x367ee80 in 561cb0b935; 0x367e750 in 556161a7fb; 0x3680740 and 0x44d6240 in 13f0e44d80; the five buffered bodies (last five rows) are added by the follow-up that adds this sentence.
+The first four landed in 5e92fc36bb, 0x36811f0 and 0x367ee80 in 561cb0b935; 0x367e750 in 556161a7fb; 0x3680740 and 0x44d6240 in 13f0e44d80; the five buffered bodies in f5bfe759ea; the user/usd tracker family (last five rows) by the follow-up that adds this sentence.
 
 ## Observations (target)
 
@@ -65,6 +70,14 @@ The first four landed in 5e92fc36bb, 0x36811f0 and 0x367ee80 in 561cb0b935; 0x36
   instances rmp-serde 1.3.0 uses when `collect_seq` has no exact length
   (`MaybeUnknownLengthCompound` buffers the elements in a fresh serializer). They were listed as
   "key serializers" in earlier notes; that label was wrong.
+* User/usd tracker (observation). 0x3685970, called by the Bridge2 state serializer 0x44d2370, is a
+  fifth tracker: `name`, then `hsc` through 0x420ccf0, which writes a 2-entry struct with the keys
+  `q` (0x7c8a8e) and `i` (0x7c8a8f), each an f64 through 0x4199450; then `i` with 136-byte (0x88)
+  rows and `collect_seq` 0x4155130. That `collect_seq` calls the UniqueKeyState pair 0x3682ea0
+  (at 0x41554b2) and 0x3680340 (buffered, at 0x415563b). Their Q payload serializers 0x44d39a0 and
+  0x44d3ae0 write a 2-entry struct with the keys `user` (a 20-byte value through `to_hex_raw`) and
+  `usd` (u64). The UniqueKeyState bodies equal the withdrawal ones except for callees, and 0x44d39a0
+  equals 0x44d6240 except for the key length (4 instead of 11).
 * Two other CGU copies of each tracker shape are already registered under `abci` by
   [RE-009 wave 3](../RE-009-i3923-abci-struct-and-prim-serializers-wave3/) (0x28a6990,
   0x28a7a80, 0x28a81d0, 0x28a8ea0, 0x5370490, 0x5370950, 0x5371b90, 0x53735b0). They are
@@ -94,8 +107,12 @@ The first four landed in 5e92fc36bb, 0x36811f0 and 0x367ee80 in 561cb0b935; 0x36
 
 ## Inferences and limits
 
-* The vote values are (), `H256` and `WithdrawalVote { destination: H160, usd: u64 }` (field
-  names from the target; the Rust type name is ours). `K`, `A`, `B` and `S` are stand-ins chosen only for their size:
+* The vote values are (), `H256`, `WithdrawalVote { destination: H160, usd: u64 }` and
+  `DepositVote { user: H160, usd: u64 }` (field names from the target; the Rust type names are ours,
+  and "deposit" is a guess from the field names that this packet does not test). The 0x3685970 policy is
+  `HardQuorumPolicy { q: f64, i: f64 }` (field names and f64 writes from the target, name ours). Its
+  serializer 0x420ccf0 does not match: the probe inlines the f64 writer that the target calls at 0x4199450,
+  so it is not claimed. The 136-byte row key is the size-only stand-in `([u8; 32], [u8; 32])`. `K`, `A`, `B` and `S` are stand-ins chosen only for their size:
   tracker rows of 104 and 48 B, `ValueState` rows of 104 B (`Sig`, two 32-byte words and
   a byte) and 32 B. The body bytes depend only on these sizes and on the callees. The real types are
   not identified. Every assignment of probe type to address follows the call chains above.
@@ -120,5 +137,5 @@ python3 -B -m unittest tests.test_bridge_i3917_vote_tracker_serializers_115 -v
 ```
 
 `verify.py --write` rewrites `records.json` and the `*.o.bin` bodies, and `register.py` refreshes
-the fourteen windows in `research/byte-windows/fp-bridge.json` and their evidence pins.
+the nineteen windows in `research/byte-windows/fp-bridge.json` and their evidence pins.
 [offline.log](offline.log) holds the commands and outputs behind every number above.

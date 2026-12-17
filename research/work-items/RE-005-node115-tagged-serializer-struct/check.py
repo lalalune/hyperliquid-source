@@ -44,6 +44,8 @@ def dynrel():
                 out[int(p[0], 16)] = ("RELATIVE", int(p[3], 16))
             elif p[2] == "R_X86_64_GLOB_DAT":
                 out[int(p[0], 16)] = ("GLOB_DAT", p[4].split("@")[0])
+            elif p[2] == "R_X86_64_JUMP_SLOT":
+                out[int(p[0], 16)] = ("JUMP_SLOT", p[4].split("@")[0])
     return out
 
 
@@ -131,6 +133,15 @@ def prove(syms, sym, lo, hi, frames_t, records, bodies):
         if ty == "R_X86_64_PLT32":
             assert add == -4
             n = name[len(".text."):] if name.startswith(".text.") else name
+            if n not in syms:  # undefined in the candidate objects: a dynamic import reached through a .plt stub
+                stub = E.rd(dest, 6)
+                assert stub[:2] == bytes([0xff, 0x25]), (hex(dest), n, stub.hex())
+                slot = dest + 6 + int.from_bytes(stub[2:6], "little", signed=True)
+                assert DYN.get(slot) == ("JUMP_SLOT", n), (hex(slot), DYN.get(slot), n)
+                desc = "PLT stub %#x jmp [GOT %#x] JUMP_SLOT %s (same external symbol as the candidate)" % (dest, slot, n)
+                print("  +%#x PLT32 to %#x: %s" % (off, dest, desc))
+                dests.append(dict(offset=off, type=ty, target="%#x" % dest, symbol=desc))
+                continue
             cobj, csize = syms[n]
             short = re.sub(r"17h[0-9a-f]{16}E(\.llvm\.\d+)?$", "", n)
             w = REG.get(dest)
