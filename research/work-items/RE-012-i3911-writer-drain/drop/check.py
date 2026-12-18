@@ -311,10 +311,11 @@ def replay(node, label):
                 field.update(native=v, linked=u, symbol=symbols[u][0],
                              lengths=[node.fdes[v]['end']-v, symbols[u][1]])
                 if x in (0x64e0028, 0x64e0040):
-                    size = 210 if label in ('report-dir-a', 'report-dir-b') else 209
-                    require(field['lengths'] == ([210, size] if x == 0x64e0028 else [489, 519]),
-                            'unmatched helper lengths')
-                    field['unmatched'] = snapshot(v, u)
+                    size = 210 if label in ('report-dir-a', 'report-dir-b', 'report-env-a', 'report-env-b') else 209
+                    joined = label in ('report-env-a', 'report-env-b') and x == 0x64e0040
+                    expected = [210, size] if x == 0x64e0028 else [489, 489 if joined else 519]
+                    require(field['lengths'] == expected, 'helper lengths')
+                    field['lookup' if joined else 'unmatched'] = snapshot(v, u)
             elif x == 0x64e0030:
                 cell = link.slots[y]
                 require(node.slots[x] == PERIOD and mapped.setdefault(PERIOD, cell) == cell
@@ -444,8 +445,11 @@ def connected(node, suffix):
     result.update(twins=twins, without_twins=counts)
     print('Distinct normalized implementations', counts)
     print('Constructor +272 and accessor +204 share 0x14c48d0. Four redirects rejected.')
-    length = 210 if suffix in ('dir-a', 'dir-b') else 209
-    print(f"Unmatched ensure_dirs {length}/210, env 519/489. Split literal", result['split_literal'])
+    if suffix in ('env-a', 'env-b'):
+        print('Unmatched ensure_dirs 210/210, env extent 489/489. Split literal', result['split_literal'])
+    else:
+        length = 210 if suffix in ('dir-a', 'dir-b') else 209
+        print(f"Unmatched ensure_dirs {length}/210, env 519/489. Split literal", result['split_literal'])
     result['output'] = stream
     del result['stream']
     return result

@@ -130,7 +130,8 @@ def replay(node, label):
         return dict(target=0x47744e0, source=frame, source_hex=im.read(frame, n).hex(),
                     target_size=791, source_size=n, target_hex=node.read(0x47744e0, 791).hex())
     unified = label in ('split-unified-a', 'split-unified-b', 'split-drop-report-a', 'split-drop-report-b',
-                        'split-drop-report-dir-a', 'split-drop-report-dir-b')
+                        'split-drop-report-dir-a', 'split-drop-report-dir-b',
+                        'split-drop-report-env-a', 'split-drop-report-env-b')
     counts = unified or label.startswith('split-counts-') or label == 'split-unified-no-error'
     if unified:
         family = stamp['replay'](node, label)

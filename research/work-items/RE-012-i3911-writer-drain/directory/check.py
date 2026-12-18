@@ -187,15 +187,24 @@ def data(im, va, key, base, size, bind):
         return dict(offsets=offsets, raw=raw.hex())
     elif key in SITES:
         file = 'sync/once.rs' if key < 0x6400000 else 'path.rs'
+        if key in (0x64c33b0, 0x64c3398):
+            file = 'sys/sync/rwlock/futex.rs'
+        if key == 0x64c3240:
+            file = 'env.rs'
         path = (drop['flush']['LIB']+'std/src/'+file).encode()
         require(im.read(im.slots[va], len(path)) == path, 'panic file')
         expected = struct.pack('<QQII', 0, len(path), *SITES[key])
     elif key == 0x64c2fb8:
         return lazy['static_data'](im, va, key, None)
-    elif key == 0x6500088:
+    elif key == 0x64c3290:
+        expected = struct.pack('<4Q', 0, 24, 8, 0)
+        require(va+8 not in im.slots and va+16 not in im.slots, 'OsString vtable layout')
+        bind(0x5c74d40, im.slots[va])
+        bind(0x5ca8b80, im.slots[va+24])
+    elif key in (0x6500088, 0x64ffff0, 0x64ffff8, 0x6500000, 0x6500008):
         bss = im.secs['.bss']
         require(bss['type'] == 8 and bss['addr'] <= va < bss['addr']+bss['size']
-                and va not in im.slots, 'statx state')
+                and va not in im.slots, 'BSS state')
         return 'zero-filled .bss'
     elif key == CELL+24:
         bind(CELL, va-24)
@@ -230,7 +239,7 @@ def exception(im, va, size):
     return dict(raw=raw.hex(), personality=personality)
 
 
-def compare(node, suffix):
+def compare(node, suffix, initializer_edges=None):
     parent = drop['connected'](node, suffix)
     im = Image(WORK/('split-drop-report-'+suffix)/'driver')
     symbols = elf['symtab'](im.data, im.secs)
@@ -250,6 +259,8 @@ def compare(node, suffix):
         require(x == y, 'native reference')
 
     for t, (n, role, ls, edges) in BODIES.items():
+        if t == 0x5c9a530 and initializer_edges:
+            initializer_edges(node, im, mapping, bind, rel)
         a = mapping[t]
         name, length = funcs[a]
         require(role in name and n == length == node.fdes[t]['end']-t == im.fdes[a]['end']-a,
