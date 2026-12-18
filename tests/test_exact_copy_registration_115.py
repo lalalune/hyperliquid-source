@@ -28,22 +28,40 @@ class ExactCopyRegistration115(unittest.TestCase):
 
     def test_registry_matches_records(self):
         registry = search.load_registry(ROOT)
-        # Owners as these records were written; later moves are listed in RE-001-node115-function-owners.
-        sys.path.append(str(ROOT / 'research/work-items/RE-001-node115-function-owners'))
-        from moved import restore
-        node = restore([w for w in registry['windows'] if w['target'] == 'node115'])
-        # A packet that identifies a copied function supersedes its entry and keeps it as prior_candidate.
-        entries = [c for w in node for c in (w, w.get('prior_candidate') or {}) if 'id' in c]
-        by_id = {w['id']: w for w in entries if w['id'].startswith(tuple(search.PREFIX.values()))}
+        node = [w for w in registry['windows'] if w['target'] == 'node115']
+        prefixes = tuple(search.PREFIX.values())
+        active = [w for w in node if w['id'].startswith(prefixes)]
+        by_id = {w['id']: w for w in active}
+        self.assertEqual(len(active), len(by_id))
+        # A fresh copy search no longer lists a prior candidate once the
+        # function has its own placement. Its retained span and digest must
+        # still agree with the owner, and it cannot also be a live copy.
+        archived = {}
+        for w in node:
+            prior = w.get('prior_candidate') or {}
+            key = prior.get('id', '')
+            if key.startswith(prefixes) and key != w['id']:
+                self.assertNotIn(key, by_id)
+                self.assertNotIn(key, archived)
+                self.assertEqual(key.rsplit('-', 1)[1], format(w['start'], 'x'))
+                for field in ('start', 'end', 'target_body_sha256'):
+                    self.assertEqual(prior[field], w[field], key)
+                archived[key] = prior
         for group in GROUPS:
             path = PACKET / f'{group}.json'
             rel = path.relative_to(ROOT).as_posix()
             self.assertEqual(registry['evidence_sha256'][rel], hashlib.sha256(path.read_bytes()).hexdigest())
             records = json.loads(path.read_text())['records']
-            mine = [i for i in by_id if i.startswith(search.PREFIX[group])]
-            self.assertEqual(len(mine), len(records))
+            expected = {search.PREFIX[group] + format(r['start'], 'x') for r in records}
+            self.assertEqual(len(expected), len(records))
+            mine = {i for i in by_id if i.startswith(search.PREFIX[group])}
+            self.assertEqual(mine, expected - archived.keys())
             for i, r in enumerate(records):
-                w = by_id[f"{search.PREFIX[group]}{r['start']:x}"]
+                ident = search.PREFIX[group] + format(r['start'], 'x')
+                w = by_id[ident] if ident in by_id else archived[ident]
+                if ident == 'node115-dcopy-3c6f090':
+                    self.check_bridge_refresh(registry, w, r)
+                    continue
                 for key in ('start', 'end', 'component', 'target_body_sha256', 'source'):
                     self.assertEqual(w[key], r[key], w['id'])
                 self.assertEqual(w.get('dependency'), r.get('dependency'))
@@ -53,6 +71,35 @@ class ExactCopyRegistration115(unittest.TestCase):
         for a, b in zip(spans, spans[1:]):
             if any(x[2].startswith(tuple(search.PREFIX.values())) for x in (a, b)):
                 self.assertLessEqual(a[1], b[0], (a[2], b[2]))
+
+    def check_bridge_refresh(self, registry, window, record):
+        # The Bridge2 probe replaced this entry in place. Prove it compiled
+        # the same 219 bytes and still calls the target collect_seq function.
+        packet = 'research/work-items/RE-001-i3917-bridge-dispatcher-helpers/'
+        self.assertEqual(window['component'], 'bridge')
+        self.assertNotIn('dependency', window)
+        self.assertEqual((window['start'], window['end']), (0x3c6f090, 0x3c6f16b))
+        for field in ('start', 'end', 'target_body_sha256'):
+            self.assertEqual(window[field], record[field])
+        self.assertEqual(window['source']['path'], packet + 'bodies.bin')
+        self.assertEqual(window['evidence'], packet + 'records.json')
+        self.assertEqual(window['relocations'], {'path': window['evidence'], 'pointer': ['function', 'relocations']})
+        for name in (window['source']['path'], window['evidence']):
+            self.assertEqual(registry['evidence_sha256'][name], hashlib.sha256((ROOT / name).read_bytes()).hexdigest())
+        sources = search.Sources()
+        body = sources.body(window)
+        self.assertEqual(body, sources.body({**record, 'id': window['id']}))
+        self.assertEqual(len(body), 219)
+        reloc, = sources.relocations(window)
+        self.assertEqual((reloc['offset'], reloc['width'], reloc['kind'], reloc['addend']), (206, 4, 4, -4))
+        self.assertIn('11collect_seq', reloc['symbol'])
+        image = search.Image()
+        self.assertEqual(image.frames[window['start']], window['end'])
+        target = image.read(window['start'], 219)
+        self.assertEqual(hashlib.sha256(target).hexdigest(), window['target_body_sha256'])
+        self.assertEqual(body[:206] + body[210:], target[:206] + target[210:])
+        self.assertEqual(target[205], 0xe8)
+        self.assertEqual(window['start'] + 210 + int.from_bytes(target[206:210], 'little', signed=True), 0x4193a90)
 
 
 if __name__ == '__main__':
