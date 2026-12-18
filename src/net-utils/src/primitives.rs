@@ -202,9 +202,11 @@ where
     S: FnMut(Duration),
 {
     // In node #115 FDE 0x2a64130..0x2a64bd7, the observed retry instantiation
-    // stores 2.0 seconds in its inline state. Sleep construction at
-    // 0x2a64968..0x2a64971 loads and stores that value unchanged, without a
-    // maximum. Only the doubled subsequent backoff is capped here.
+    // stores 2.0 seconds at descriptor +0x20 in its inline state. Sleep
+    // construction at 0x2a64968..0x2a64971 loads and stores that first binary64
+    // delay unchanged, without applying a maximum. The subsequent exponential
+    // doubling and cap below are retained reconstruction policy; this FDE does
+    // not establish those updates.
     let mut backoff = policy.initial_backoff;
     let total_attempts = policy.max_retries.saturating_add(1);
     let mut last_err = None;
@@ -230,6 +232,9 @@ where
 mod tests {
     use super::*;
 
+    // Reconstruction-only deterministic helper. Its attempt assertions repeat
+    // the implementation's `saturating_add(1)`; they do not validate the native
+    // `cmp rax, 1; adc rax, 0` attempt bound.
     fn failed_sleeps(policy: RetryPolicy) -> Vec<Duration> {
         let total_attempts = policy.max_retries.saturating_add(1);
         let mut attempts = Vec::new();
@@ -254,19 +259,19 @@ mod tests {
     }
 
     #[test]
-    fn target_first_sleep_precedes_the_backoff_cap() {
+    fn target_first_sleep_is_unchanged_by_backoff_cap() {
         let two_seconds = Duration::from_secs(2);
         assert_eq!(
             failed_sleeps(RetryPolicy {
-                max_retries: 2,
+                max_retries: 1,
                 initial_backoff: two_seconds,
                 max_backoff: Duration::from_millis(20),
             }),
-            vec![two_seconds, Duration::from_millis(20)]
+            vec![two_seconds]
         );
         assert_eq!(
             failed_sleeps(RetryPolicy {
-                max_retries: 2,
+                max_retries: 1,
                 initial_backoff: two_seconds,
                 max_backoff: Duration::ZERO,
             }),
@@ -274,8 +279,10 @@ mod tests {
         );
     }
 
+    // Later delays in these cases are reconstruction-only expectations, not
+    // native-established behavior.
     #[test]
-    fn deterministic_backoff_sequences_cover_boundaries() {
+    fn reconstruction_only_deterministic_backoff_sequences_cover_boundaries() {
         let ms = Duration::from_millis;
         let near_max = Duration::MAX - Duration::from_nanos(1);
         let cases = vec![
