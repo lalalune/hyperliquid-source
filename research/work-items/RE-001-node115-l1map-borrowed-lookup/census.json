@@ -1,0 +1,410 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "records": [
+    {
+      "start": 63726144,
+      "end": 63726313,
+      "frame": {
+        "fde": 15029416,
+        "cie": 13266648,
+        "start": 63726144,
+        "end": 63726313,
+        "lsda": null
+      },
+      "symbol": "wide",
+      "method": "L1Map tagged lookup with 56-byte value",
+      "status": "relocation-qualified",
+      "source_length": 169,
+      "source_offset": 0,
+      "source_body_sha256": "6115881d3b9a85ad5a4026e7ad5e72aa856f6228937bd7ae1e7bf6f757fbe733",
+      "target_body_sha256": "5015ed2a6f507c53ed03362c2b821086f12b23ea70e0dd28868442f56bdb2b64",
+      "raw_equal": 162,
+      "destinations": [
+        56356912,
+        72714000
+      ],
+      "symbols": [
+        "_RINvMs_NtNtNtCslNYArtu3iFV_5alloc11collections5btree6searchINtNtB7_4node7NodeRefNtNtBY_6marker5ImmutNtCs2XOwHsUy2gh_4rows18ReferenceOracleKeyAyj7_NtB1i_14LeafOrInternalE11search_treeB1A_EB1C_",
+        "_RINvMs3_NtNtCslNYArtu3iFV_5alloc11collections9vec_dequeINtB6_8VecDequeTNtCs2XOwHsUy2gh_4rows18ReferenceOracleKeyAyj7_EE16binary_search_byNCNvB19_4wide0EB19_"
+      ],
+      "callers": [
+        [
+          59479968,
+          59481242
+        ]
+      ],
+      "helpers": [
+        {
+          "frame": {
+            "fde": 14540128,
+            "cie": 13266648,
+            "start": 56356912,
+            "end": 56357250,
+            "lsda": null
+          },
+          "symbol": "_RINvMs_NtNtNtCslNYArtu3iFV_5alloc11collections5btree6searchINtNtB7_4node7NodeRefNtNtBY_6marker5ImmutNtCs2XOwHsUy2gh_4rows18ReferenceOracleKeyAyj7_NtB1i_14LeafOrInternalE11search_treeB1A_EB1C_",
+          "raw_equal": 338,
+          "sha256": "bcf3d93f1b2a097e1808003beb778e8f09d3623a96b76ac090946aaa250e4b3a",
+          "unwind": {
+            "source_fde": "2c0000004c000000000000005201000000410e10420e18410e2083048e0386020341010e18420e10410e08410e200000",
+            "target_fde": "2c0000008c6e1300c8127e025201000000410e10420e18410e2083048e0386020341010e18420e10410e08410e200000",
+            "source_cie": "1400000000000000017a5200017810011b0c070890010000",
+            "target_cie": "1400000000000000017a5200017810011b0c070890010000",
+            "lsda": ""
+          }
+        },
+        {
+          "frame": {
+            "fde": 15534508,
+            "cie": 13266648,
+            "start": 72714000,
+            "end": 72714761,
+            "lsda": null
+          },
+          "symbol": "_RINvMs3_NtNtCslNYArtu3iFV_5alloc11collections9vec_dequeINtB6_8VecDequeTNtCs2XOwHsUy2gh_4rows18ReferenceOracleKeyAyj7_EE16binary_search_byNCNvB19_4wide0EB19_",
+          "raw_equal": 761,
+          "sha256": "94b5911fa3b94141b71c27773967b504c85759e324f43664523933010d4966b4",
+          "unwind": {
+            "source_fde": "300000005000000000000000f902000000410e10420e18420e20410e2883058e048f03860203ed020e20420e18420e10410e0800",
+            "target_fde": "30000000d89a22005c7d6803f902000000410e10420e18420e20410e2883058e048f03860203ed020e20420e18420e10410e0800",
+            "source_cie": "1400000000000000017a5200017810011b0c070890010000",
+            "target_cie": "1400000000000000017a5200017810011b0c070890010000",
+            "lsda": ""
+          }
+        }
+      ],
+      "relocations": [
+        {
+          "offset": 43,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 71,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        }
+      ],
+      "unwind": {
+        "source_fde": "48000000c800000000000000a900000000420e10410e18440e4083038e02750e18410e10420e08410e407f0e18410e10420e08410e40460e18410e10420e08410e40580e18410e10420e0800",
+        "target_fde": "48000000d4e51a00900de702a900000000420e10410e18440e4083038e02750e18410e10420e08410e407f0e18410e10420e08410e40460e18410e10420e08410e40580e18410e10420e0800",
+        "source_cie": "1400000000000000017a5200017810011b0c070890010000",
+        "target_cie": "1400000000000000017a5200017810011b0c070890010000",
+        "lsda": ""
+      }
+    },
+    {
+      "start": 63727840,
+      "end": 63728012,
+      "frame": {
+        "fde": 15029848,
+        "cie": 13266648,
+        "start": 63727840,
+        "end": 63728012,
+        "lsda": null
+      },
+      "symbol": "narrow",
+      "method": "L1Map tagged lookup with 40-byte value",
+      "status": "relocation-qualified",
+      "source_length": 172,
+      "source_offset": 169,
+      "source_body_sha256": "1b570a4e33f2cc51a606a77ee0aab1e82111a4ee03238795ecb5bc5099dbbc18",
+      "target_body_sha256": "b3a19f4b92fdacb3b4e2bc31402af1919a8c028ba75c783675270526beba5d88",
+      "raw_equal": 165,
+      "destinations": [
+        56352336,
+        72728480
+      ],
+      "symbols": [
+        "_RINvMs_NtNtNtCslNYArtu3iFV_5alloc11collections5btree6searchINtNtB7_4node7NodeRefNtNtBY_6marker5ImmutNtCs2XOwHsUy2gh_4rows18ReferenceOracleKeyAyj5_NtB1i_14LeafOrInternalE11search_treeB1A_EB1C_",
+        "_RINvMs3_NtNtCslNYArtu3iFV_5alloc11collections9vec_dequeINtB6_8VecDequeTNtCs2XOwHsUy2gh_4rows18ReferenceOracleKeyAyj5_EE16binary_search_byNCNvB19_6narrow0EB19_"
+      ],
+      "callers": [
+        [
+          59479968,
+          59480072
+        ],
+        [
+          59483600,
+          59485179
+        ]
+      ],
+      "helpers": [
+        {
+          "frame": {
+            "fde": 14539096,
+            "cie": 13266648,
+            "start": 56352336,
+            "end": 56352674,
+            "lsda": null
+          },
+          "symbol": "_RINvMs_NtNtNtCslNYArtu3iFV_5alloc11collections5btree6searchINtNtB7_4node7NodeRefNtNtBY_6marker5ImmutNtCs2XOwHsUy2gh_4rows18ReferenceOracleKeyAyj5_NtB1i_14LeafOrInternalE11search_treeB1A_EB1C_",
+          "raw_equal": 338,
+          "sha256": "374e92a86dbf1fd16e4f6628b274bbef3b4d730f828caed1636e3765a03060e6",
+          "unwind": {
+            "source_fde": "2c0000001c000000000000005201000000410e10420e18410e2083048e0386020341010e18420e10410e08410e200000",
+            "target_fde": "2c000000846a1300f0047e025201000000410e10420e18410e2083048e0386020341010e18420e10410e08410e200000",
+            "source_cie": "1400000000000000017a5200017810011b0c070890010000",
+            "target_cie": "1400000000000000017a5200017810011b0c070890010000",
+            "lsda": ""
+          }
+        },
+        {
+          "frame": {
+            "fde": 15536152,
+            "cie": 13266648,
+            "start": 72728480,
+            "end": 72729223,
+            "lsda": null
+          },
+          "symbol": "_RINvMs3_NtNtCslNYArtu3iFV_5alloc11collections9vec_dequeINtB6_8VecDequeTNtCs2XOwHsUy2gh_4rows18ReferenceOracleKeyAyj5_EE16binary_search_byNCNvB19_6narrow0EB19_",
+          "raw_equal": 743,
+          "sha256": "14fdeb69b484b9a6093c9cb4a9fcf49383274982751e94f155e0d90e9ff72af9",
+          "unwind": {
+            "source_fde": "300000001c00000000000000e702000000410e10420e18420e20410e2883058e048f03860203db020e20420e18420e10410e0800",
+            "target_fde": "3000000044a1220080af6803e702000000410e10420e18420e20410e2883058e048f03860203db020e20420e18420e10410e0800",
+            "source_cie": "1400000000000000017a5200017810011b0c070890010000",
+            "target_cie": "1400000000000000017a5200017810011b0c070890010000",
+            "lsda": ""
+          }
+        }
+      ],
+      "relocations": [
+        {
+          "offset": 43,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 71,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        }
+      ],
+      "unwind": {
+        "source_fde": "480000007c00000000000000ac00000000420e10410e18440e4083038e02750e18410e10420e08410e407e0e18410e10420e08410e40460e18410e10420e08410e405c0e18410e10420e0800",
+        "target_fde": "4800000084e71a008012e702ac00000000420e10410e18440e4083038e02750e18410e10420e08410e407e0e18410e10420e08410e40460e18410e10420e08410e405c0e18410e10420e0800",
+        "source_cie": "1400000000000000017a5200017810011b0c070890010000",
+        "target_cie": "1400000000000000017a5200017810011b0c070890010000",
+        "lsda": ""
+      }
+    },
+    {
+      "start": 63726560,
+      "end": 63726910,
+      "frame": {
+        "fde": 15029556,
+        "cie": 13266648,
+        "start": 63726560,
+        "end": 63726910,
+        "lsda": null
+      },
+      "symbol": "lookup",
+      "method": "L1Map string lookup with borrowed key",
+      "status": "relocation-qualified",
+      "source_length": 350,
+      "source_offset": 341,
+      "source_body_sha256": "5da6e7aebd9a574923e9e6b30e0d2dd70a95958336fe6211c15365eff6638876",
+      "target_body_sha256": "f16fa7213544d2ac8c803642afb0ea61b7dbab80489abccbc2aa7d3e7fe7a96d",
+      "raw_equal": 343,
+      "destinations": [
+        105773904,
+        72704096
+      ],
+      "symbols": [
+        "memcmp",
+        "_RINvMs3_NtNtCslNYArtu3iFV_5alloc11collections9vec_dequeINtB6_8VecDequeTNtNtBa_6string6StringB17_EE16binary_search_byNCNvCs2XOwHsUy2gh_4rows6lookup0EB1U_"
+      ],
+      "callers": [
+        [
+          71898208,
+          71898610
+        ]
+      ],
+      "helpers": [],
+      "relocations": [
+        {
+          "offset": 146,
+          "kind": 9,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 257,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        }
+      ],
+      "unwind": {
+        "source_fde": "4800000030000000000000005e01000000410e10420e18420e20420e28420e30410e38440e6083078c068d058e048f0386020345010e38410e30420e28420e20420e18420e10410e08000000",
+        "target_fde": "4800000060e61a00a40ee7025e01000000410e10420e18420e20420e28420e30410e38440e6083078c068d058e048f0386020345010e38410e30420e28420e20420e18420e10410e08000000",
+        "source_cie": "1400000000000000017a5200017810011b0c070890010000",
+        "target_cie": "1400000000000000017a5200017810011b0c070890010000",
+        "lsda": ""
+      }
+    },
+    {
+      "start": 72704096,
+      "end": 72704723,
+      "frame": {
+        "fde": 15533368,
+        "cie": 13266648,
+        "start": 72704096,
+        "end": 72704723,
+        "lsda": null
+      },
+      "symbol": "_RINvMs3_NtNtCslNYArtu3iFV_5alloc11collections9vec_dequeINtB6_8VecDequeTNtNtBa_6string6StringB17_EE16binary_search_byNCNvCs2XOwHsUy2gh_4rows6lookup0EB1U_",
+      "method": "VecDeque::binary_search_by borrowed string, 48-byte row",
+      "status": "relocation-qualified",
+      "source_length": 627,
+      "source_offset": 691,
+      "source_body_sha256": "a4e7a2215280daf6710f77f703438573ef13ff4c6b26ea7c6dd242d317fd07f4",
+      "target_body_sha256": "4d839af075116996764e902c1822486c37898dcc861fc909a172804c690761f9",
+      "raw_equal": 607,
+      "destinations": [
+        105773904,
+        105773904,
+        105773904,
+        105773904,
+        105773904
+      ],
+      "symbols": [
+        "memcmp",
+        "memcmp",
+        "memcmp",
+        "memcmp",
+        "memcmp"
+      ],
+      "callers": [
+        [
+          63726560,
+          63726816
+        ]
+      ],
+      "helpers": [],
+      "relocations": [
+        {
+          "offset": 101,
+          "kind": 9,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 286,
+          "kind": 9,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 356,
+          "kind": 9,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 496,
+          "kind": 9,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 571,
+          "kind": 9,
+          "width": 4,
+          "addend": -4
+        }
+      ],
+      "unwind": {
+        "source_fde": "48000000d0000000000000007302000000410e10420e18420e20420e28420e30410e38440e5083078c068d058e048f038602035a020e38410e30420e28420e20420e18420e10410e08000000",
+        "target_fde": "4800000064962200205b68037302000000410e10420e18420e20420e28420e30410e38440e5083078c068d058e048f038602035a020e38410e30420e28420e20420e18420e10410e08000000",
+        "source_cie": "1400000000000000017a5200017810011b0c070890010000",
+        "target_cie": "1400000000000000017a5200017810011b0c070890010000",
+        "lsda": ""
+      }
+    },
+    {
+      "start": 72730576,
+      "end": 72731424,
+      "frame": {
+        "fde": 15536356,
+        "cie": 13266648,
+        "start": 72730576,
+        "end": 72731424,
+        "lsda": null
+      },
+      "symbol": "_RINvMs3_NtNtCslNYArtu3iFV_5alloc11collections9vec_dequeINtB6_8VecDequeTNtCs2XOwHsUy2gh_4rows3KeyAyj6_EE16binary_search_byNCNvB19_9composite0EB19_",
+      "method": "VecDeque::binary_search_by Bytes and u64, 88-byte row",
+      "status": "relocation-qualified",
+      "source_length": 848,
+      "source_offset": 1318,
+      "source_body_sha256": "8f86a01e7f3b78c1f2128ceae2eb2aa4257b45e8b78baeb713d234b6f52537d2",
+      "target_body_sha256": "c913616687dc31ad4b5d220b2eb3e53d893d3c65e27bef4fdf5e3564cb5c74cf",
+      "raw_equal": 828,
+      "destinations": [
+        105773904,
+        105773904,
+        105773904,
+        105773904,
+        105773904
+      ],
+      "symbols": [
+        "memcmp",
+        "memcmp",
+        "memcmp",
+        "memcmp",
+        "memcmp"
+      ],
+      "callers": [
+        [
+          63808880,
+          63809251
+        ]
+      ],
+      "helpers": [],
+      "relocations": [
+        {
+          "offset": 111,
+          "kind": 9,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 330,
+          "kind": 9,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 412,
+          "kind": 9,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 662,
+          "kind": 9,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 750,
+          "kind": 9,
+          "width": 4,
+          "addend": -4
+        }
+      ],
+      "unwind": {
+        "source_fde": "4800000084000000000000005003000000410e10420e18420e20420e28420e30410e38440e6083078c068d058e048f0386020319030e38410e30420e28420e20420e18420e10410e08410e60",
+        "target_fde": "4800000010a22200e4b668035003000000410e10420e18420e20420e28420e30410e38440e6083078c068d058e048f0386020319030e38410e30420e28420e20420e18420e10410e08410e60",
+        "source_cie": "1400000000000000017a5200017810011b0c070890010000",
+        "target_cie": "1400000000000000017a5200017810011b0c070890010000",
+        "lsda": ""
+      }
+    }
+  ]
+}
