@@ -1,0 +1,39 @@
+RE-007 #3916 risk node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 5.0.7 0.33
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+GNU readelf (GNU Binutils for Ubuntu) 2.42
+-Csymbol-mangling-version=v0 -Csave-temps cargo +1.95.0 rustc --offline --locked --release --bin risk_margin_table_serde -- -Clinker=true
+{'fde': 13528832, 'cie': 13266648, 'start': 30860896, 'end': 30861012, 'lsda': None} file 0x1d6d660
+{'fde': 17591304, 'cie': 17028612, 'start': 32891920, 'end': 32911052, 'lsda': 1963068} file 0x1f5d410
+{'fde': 13550008, 'cie': 13266648, 'start': 31188736, 'end': 31189039, 'lsda': None} file 0x1dbd700
+{'fde': 17596432, 'cie': 17028612, 'start': 33151648, 'end': 33152376, 'lsda': 1975256} file 0x1f9caa0
+call 0x1f62436 e825c2e0ff 0x1d6e660
+call 0x1d6e670 e88b000500 0x1dbe700
+call 0x1d6e6a0 e8fbf32200 0x1f9daa0
+call 0x1f9db5e e89d0be2ff 0x1dbe700
+call 0x1f9dbf3 e8080be2ff 0x1dbe700
+call 0x1f629ea e811e9d800 0x2cf1300
+call 0x1f9dc80 e87b36d500 0x2cf1300
+call 0x1f9dcb1 e84a36d500 0x2cf1300
+0x1f629d7 488d35baf74b04 0x6422198 0x5d43e0 b'struct Clearinghouse with 19 elements'
+0x1f9dc70 488d3551414804 0x6421dc8 0x5d3314 b'tuple struct UsdcNtlScaleSerde with 2 elements'
+0x1f9dc9e 488d3523414804 0x6421dc8 0x5d3314 b'tuple struct UsdcNtlScaleSerde with 2 elements'
+{'index': 14, 'name': 'usdc_ntl_scale', 'name_va': '0x7d1ad6', 'offset': '0x4e0', 'offset_insn': '0x44824eb', 'matcher_store': '0x445df35'} 4883f8020f8593000000 83f8010f85ee040000f20f108424a8010000f20f118424c8000000 bf0e000000
+earlier callees 768a75a30e03624993e4fedb3679c6185f3a384be394fa4d6cc44e16bcb02d42 0265b56d4a19a8c80d410c2c6ed4366b1e7c3ced3fd3b83d27385652ff04f376 615 612 29
+linked primitive-visitors 0x1f9db7f e8cc64e8ff 0x1e24050 370 08d0a6baa96f52f1518d05c29c8ce92e80455ec5e9a682e58bdd1650dc3e4e48
+linked number-visitors 0x1f9dc16 e8059addff 0x1d77620 389 ec2e07afcb5b6677c5ceb4ece4d491c30382ec6794e3a65777282acfd03c349c
+linked parser-terminators 0x1f9dbb3 e838a1ddff 0x1d77cf0 256 1729e871268532b845cd0f6ff6b6ec03787aed90d5b7173d6a1d197cb7dc8e69
+linked reader-error-copies 0x1f9db0a e81179ddff 0x1d75420 102 3f6b0264b41c1b1a756f43328e0765684097c00aba80a7c5fa2c5c179241bdb5
+number 0x1d77620 ['0x6435570', '0x6420000', '0x6420000'] 0x26a1c00 488b3e488b4608488b4018488d357d352afeba05000000ffe0 0x94518f b'usize'
+number 0x1d772e0 ['0x6434a30', '0x641ff40', '0x641ff40'] 0x26a1720 488b3e488b4608488b4018488d355a3a2afeba03000000ffe0 0x94518c b'u64'
+Two clean builds identical _RINvXs7_NtCscAGxrilZpZC_10serde_json2deINtB6_9SeqAccessNtNtB8_4read9SliceReadENtNtCs2mA75sdqnB3_10serde_core2de9SeqAccess17next_element_seedINtNtCsgEmfK2I1SDS_4core6marker11PhantomDataNtCs5tfgNza9CFI_23risk_margin_table_serde5ScaleEEB2Y_ helper sizes [303, 637]
+node 4156534883ec184989f64889fb4889e7e88b000500803c24017518488b4424084889430848c703020000004883c4185b415ec3807c240100742b498b364889e7e8fbf32200833c240174d0f20f1044240848c70301000000f20f1143084883c4185b415ec348c703000000004883c4185b415ec3 object 4156534883ec184989f64889fb4889e7e800000000803c24017518488b4424084889430848c703020000004883c4185b415ec3807c240100742b498b364889e7e800000000803c240075d0f20f1044240848c70301000000f20f1143084883c4185b415ec348c703000000004883c4185b415ec3
+{'bytes': 116, 'raw_equal_bytes': 108, 'relocation_bytes': 8, 'non_relocation_bytes': 108, 'equal_non_relocation_bytes': 105, 'raw_equal': False, 'relocation_qualified': False, 'raw_difference_offsets': [17, 19, 65, 66, 67, 69, 72, 73], 'non_relocation_difference_offsets': [69, 72, 73]} CFI rows 15
+Rejected 12 mutations. Same extent, unmatched result tag test.
+field.bin 5ff8032f1534f6377b40faa8e40101116b4f6cf810c3ba963d67c4eb004558c6
+records.json b373cdac23b6e4162ea778b22d63ebc2c7465cb0a271ef41870493c3ddc6ce27

@@ -1,0 +1,40 @@
+RE-007 #3916 risk node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 5.0.7 0.33
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+GNU readelf (GNU Binutils for Ubuntu) 2.42
+-Csymbol-mangling-version=v0 -Csave-temps cargo +1.95.0 rustc --offline --locked --release --bin risk_margin_table_serde -- -Clinker=true
+{'fde': 14353172, 'cie': 13266648, 'start': 50367552, 'end': 50367677, 'lsda': None} file 0x3007c40
+{'fde': 18667008, 'cie': 17028612, 'start': 50486912, 'end': 50487121, 'lsda': 2727184} file 0x3024e80
+{'fde': 18733608, 'cie': 17028612, 'start': 53779904, 'end': 53786717, 'lsda': 2803988} file 0x3348dc0
+{'fde': 13479316, 'cie': 13266648, 'start': 25695520, 'end': 25695645, 'lsda': None} file 0x1880520
+GOT 0x64df4a0 0x635de30
+GOT 0x64df520 0x1681da0
+GOT 0x64df4c0 0x1680cab
+IO helper linked 5f2cd19e118c19ce9b8053b649efbd219d3e435b7f1b9c5a90138cab104f1023
+parent LSDA header and call sites ff9bac0101a60100910400009104cb0d9b3400dc119b010000f7121bc43300c6171c993400e217f7030000d91b17c43300f01bf3020000e31e19fe3200fc1ee1050000dd240b913200e824ab090000932efb019934008e305a0000e8300dfd330083310de63300a1310e993400b1310dad3300c0310de93200cf310dd43200de310dbf3200ed310dfc3100fa31480000c23237a73301b5330d933401c2332c0000ee332393340191348c010000
+depth 621 0x6464f60 0x334b680 488d3dd9981103ff15933e1903 pad 0x334b729 4889c3488dbc2480000000e807d5cbffe917010000 stack 128
+depth 588 0x6464fa8 0x334b68f 488d3d12991103ff15843e1903 pad 0x334b714 4889c3488dbc2480000000e81cd5cbffe92c010000 stack 128
+depth 569 0x6464f78 0x334b69e 488d3dd3981103ff15753e1903 pad 0x334b6ff 4889c3488dbc24c0000000e831d5cbffe941010000 stack 192
+Two clean builds identical _RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeINtNtB4_6result6ResultNtCskeo5Xjg7cb9_31node115_risk_margin_table_serde16MarginTableSerdeNtNtCs2dQBEL9hqPB_9rmp_serde6decode5ErrorEECshlsPK4KckAl_23risk_margin_table_serde same-build IO extent 173
+node 53488b374889f048f7d871240fb647084883f8067765488d0debd964fd486304814801c8ffe04883c7105be910d201007315488b47084889fb4889c731d2ff151c684d034889df488b47184885c0742b488b7f2048c1e003488d344031d25bff25fb674d03488b77104885f6740d488b7f1831d25bff25e5674d035bc3 object 53488b374889f048f7d871240fb647084883f8067765488d0d00000000486304814801c8ffe04883c7105be9000000007315488b47084889fb4889c731d2ff15000000004889df488b47184885c0742b488b7f2048c1e003488d344031d25bff2500000000488b77104885f6740d488b7f1831d25bff25000000005bc3 dispatch 1e269b021e269b0273269b0273269b0273269b025d269b025d269b02
+{'bytes': 125, 'raw_equal_bytes': 106, 'relocation_bytes': 20, 'non_relocation_bytes': 105, 'equal_non_relocation_bytes': 105, 'raw_equal': False, 'relocation_qualified': True, 'raw_difference_offsets': [25, 26, 27, 28, 44, 45, 46, 64, 65, 66, 67, 97, 98, 99, 100, 119, 120, 121, 122], 'non_relocation_difference_offsets': []} CFI rows 9
+operand 25 0x656648
+operand 44 0x3025e80
+operand 64 0x64df4a0
+operand 97 0x64df4a0
+operand 119 0x64df4a0
+arm 0 0x3008c66 addend 38
+arm 1 0x3008c66 addend 42
+arm 2 0x3008cbb addend 131
+arm 3 0x3008cbb addend 135
+arm 4 0x3008cbb addend 139
+arm 5 0x3008ca5 addend 121
+arm 6 0x3008ca5 addend 125
+21 corruptions and parent LSDA mutation rejected. 0x1881520 unmasked differences [39, 40]
+drop.bin 85bda38bd5eb20723f89291eebf310cf27eabc8f6755464204d76d116ae59c97
+records.json 3c3d7f88827ae55a5450d3b6d4492273a2d770c0d5a57e1e0961334ad60b5669
