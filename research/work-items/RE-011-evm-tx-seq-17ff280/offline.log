@@ -1,0 +1,62 @@
+RE-011 #3918 Linux x86-64 node #115
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+13423c5671c8e15fae918f1eea8c55ac8bc076d5c2e1a1a529f164318229c8db  research/work-items/RE-011-alt-evm-decoders/harness/Cargo.lock
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+Python 3.12.3
+0.33
+bash research/work-items/RE-011-evm-tx-seq-17ff280/build.sh work/iter24/a
+    Finished `release` profile [optimized] target(s) in 23.28s
+python3 -B research/work-items/RE-011-evm-tx-seq-17ff280/census.py work/iter24/a/target/release/deps
+0x17fdfb0..0x17fe3da TxLegacyWire caller=0x19dc8d3 raw=1005/1066 fields=16 outside_diff=0 CFI=63 LSDA=0
+0x17fe840..0x17feda6 TxEip1559Wire caller=0x1b81991 raw=1280/1382 fields=27 outside_diff=0 CFI=63 LSDA=32
+0x17fedb0..0x17ff273 TxEip2930Wire caller=0x193a785 raw=1124/1219 fields=25 outside_diff=0 CFI=63 LSDA=32
+0x17ff280..0x17ffb04 TxEip4844Wire caller=0x1b12bca raw=2025/2180 fields=41 outside_diff=0 CFI=63 LSDA=48
+0x17ffb10..0x1800322 TxEip7702Wire caller=0x1bf5753 raw=1926/2066 fields=37 outside_diff=0 CFI=63 LSDA=44
+0x1809610..0x18099d6 SignedAuthorizationWire caller=0x1a80604 raw=899/966 fields=17 outside_diff=0 CFI=59 LSDA=0
+helper 0x17fbb40 built=93 target=93 outside_equal=True
+helper 0x189f540 built=128 target=128 outside_equal=True
+helper 0x233ead0 built=165 target=165 outside_equal=True
+helper 0x233edf0 built=109 target=109 outside_equal=True
+helper 0x233f0b0 built=124 target=124 outside_equal=True
+helper 0x2340090 built=95 target=95 outside_equal=True
+helper 0x2340600 built=165 target=165 outside_equal=True
+helper 0x23406b0 built=165 target=259 outside_equal=False
+helper 0x2647b60 built=114 target=114 outside_equal=True
+helper 0x2649540 built=114 target=114 outside_equal=True
+helper 0x26e5f50 built=114 target=271 outside_equal=False
+raw 8259 / 8879 fields 163
+PASS truncation, shifted start, opcode flip, every omitted mask and changed callee
+bodies.bin 0a217e04d60751faed9d20aa6956a9a5e10b3e0436bcc5cc22fa9f9fb6d722fc
+census.json c78cb0412434abf0eed83c4f547dfde3a2a1da09b3f2461a160e739178d3f792
+bash research/work-items/RE-011-evm-tx-seq-17ff280/build.sh work/iter24/b
+    Finished `release` profile [optimized] target(s) in 20.30s
+python3 -B research/work-items/RE-011-evm-tx-seq-17ff280/census.py work/iter24/b/target/release/deps
+0x17fdfb0..0x17fe3da TxLegacyWire caller=0x19dc8d3 raw=1005/1066 fields=16 outside_diff=0 CFI=63 LSDA=0
+0x17fe840..0x17feda6 TxEip1559Wire caller=0x1b81991 raw=1280/1382 fields=27 outside_diff=0 CFI=63 LSDA=32
+0x17fedb0..0x17ff273 TxEip2930Wire caller=0x193a785 raw=1124/1219 fields=25 outside_diff=0 CFI=63 LSDA=32
+0x17ff280..0x17ffb04 TxEip4844Wire caller=0x1b12bca raw=2025/2180 fields=41 outside_diff=0 CFI=63 LSDA=48
+0x17ffb10..0x1800322 TxEip7702Wire caller=0x1bf5753 raw=1926/2066 fields=37 outside_diff=0 CFI=63 LSDA=44
+0x1809610..0x18099d6 SignedAuthorizationWire caller=0x1a80604 raw=899/966 fields=17 outside_diff=0 CFI=59 LSDA=0
+helper 0x17fbb40 built=93 target=93 outside_equal=True
+helper 0x189f540 built=128 target=128 outside_equal=True
+helper 0x233ead0 built=165 target=165 outside_equal=True
+helper 0x233edf0 built=109 target=109 outside_equal=True
+helper 0x233f0b0 built=124 target=124 outside_equal=True
+helper 0x2340090 built=95 target=95 outside_equal=True
+helper 0x2340600 built=165 target=165 outside_equal=True
+helper 0x23406b0 built=165 target=259 outside_equal=False
+helper 0x2647b60 built=114 target=114 outside_equal=True
+helper 0x2649540 built=114 target=114 outside_equal=True
+helper 0x26e5f50 built=114 target=271 outside_equal=False
+raw 8259 / 8879 fields 163
+PASS truncation, shifted start, opcode flip, every omitted mask and changed callee
+bodies.bin 0a217e04d60751faed9d20aa6956a9a5e10b3e0436bcc5cc22fa9f9fb6d722fc
+census.json c78cb0412434abf0eed83c4f547dfde3a2a1da09b3f2461a160e739178d3f792
+.......                                                                  [100%]
+7 passed in 6.74s
