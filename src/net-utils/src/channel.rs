@@ -39,15 +39,51 @@ impl<T> Clone for Sender<T> {
 }
 
 /// Result layout shared by the delayed workers and the frame send at
-/// 0x2cede00. Only Closed is observed here. The other names are unknown.
+/// 0x2cede00. The formatter at 0x4775560 identifies tags 0 through 4.
+/// The unbounded sender below can produce only tag 0.
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 #[repr(u8)]
 pub enum SendError {
+    /// The receiver of the unbounded channel was dropped or closed.
     Closed,
-    Unknown1,
-    Unknown2,
-    Unknown3,
-    Unknown4,
+    OneshotSend,
+    OneshotRecv,
+    BoundedFull,
+    BoundedClosed,
+}
+
+impl std::fmt::Display for SendError {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            Self::Closed => f.write_str("Unbounded send error"),
+            Self::OneshotSend => f.write_str("Oneshot send error"),
+            Self::OneshotRecv => f.write_str("Oneshot recv error"),
+            Self::BoundedFull => f.write_str("Bounded TrySend error: full"),
+            Self::BoundedClosed => f.write_str("Bounded TrySend error: closed"),
+        }
+    }
+}
+
+#[test]
+fn channel_error_tags_and_messages() {
+    use SendError::*;
+    let (tx, rx) = unbounded();
+    drop(rx);
+    let rejected = tx.send_status(()).unwrap_err();
+    for (tag, (error, message)) in [
+        (rejected, "Unbounded send error"),
+        (OneshotSend, "Oneshot send error"),
+        (OneshotRecv, "Oneshot recv error"),
+        (BoundedFull, "Bounded TrySend error: full"),
+        (BoundedClosed, "Bounded TrySend error: closed"),
+    ]
+    .into_iter()
+    .enumerate()
+    {
+        assert_eq!(error as usize, tag);
+        assert_eq!(error.to_string(), message);
+    }
+    assert_eq!(std::mem::size_of::<Result<(), SendError>>(), 1);
 }
 
 impl<T> Sender<T> {

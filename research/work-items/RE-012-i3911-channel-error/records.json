@@ -1,0 +1,148 @@
+{
+  "caller": "488d4424074889442460488b05e794a6004889442468488d05e7cd9cfa",
+  "records": [
+    {
+      "binary": "driver",
+      "comparison": {
+        "bytes": 144,
+        "equal_non_relocation_bytes": 120,
+        "non_relocation_bytes": 120,
+        "non_relocation_difference_offsets": [],
+        "raw_difference_offsets": [
+          6,
+          7,
+          8,
+          9,
+          33,
+          34,
+          35,
+          36,
+          58,
+          59,
+          60,
+          61,
+          83,
+          84,
+          85,
+          86,
+          108,
+          109,
+          110,
+          111,
+          133,
+          134,
+          135,
+          136
+        ],
+        "raw_equal": false,
+        "raw_equal_bytes": 120,
+        "relocation_bytes": 24,
+        "relocation_qualified": true
+      },
+      "component": "transport",
+      "end": 74929648,
+      "function": "display",
+      "relocations": [
+        {
+          "addend": -4,
+          "kind": 2,
+          "offset": 6
+        },
+        {
+          "addend": -4,
+          "kind": 2,
+          "offset": 33
+        },
+        {
+          "addend": -4,
+          "kind": 2,
+          "offset": 58
+        },
+        {
+          "addend": -4,
+          "kind": 2,
+          "offset": 83
+        },
+        {
+          "addend": -4,
+          "kind": 2,
+          "offset": 108
+        },
+        {
+          "addend": -4,
+          "kind": 2,
+          "offset": 133
+        }
+      ],
+      "source_body_sha256": "fb5d37d6cd01951d21a88b88ac5f4576591813dc1ba7345b1f46158dc2702d28",
+      "source_offset": 0,
+      "source_size": 144,
+      "start": 74929504,
+      "symbol": "_ZN56_$LT$driver..SendError$u20$as$u20$core..fmt..Display$GT$3fmt",
+      "table": "cf40f9033341f9030141f9031a41f903e840f903",
+      "tags": [
+        {
+          "addend": 19,
+          "address": 8263203,
+          "arm": 74929523,
+          "delta": 66666703,
+          "field": 33,
+          "tag": 0,
+          "text": "Unbounded send error"
+        },
+        {
+          "addend": 123,
+          "address": 8263223,
+          "arm": 74929623,
+          "delta": 66666803,
+          "field": 133,
+          "tag": 1,
+          "text": "Oneshot send error"
+        },
+        {
+          "addend": 77,
+          "address": 8263241,
+          "arm": 74929573,
+          "delta": 66666753,
+          "field": 83,
+          "tag": 2,
+          "text": "Oneshot recv error"
+        },
+        {
+          "addend": 106,
+          "address": 8263259,
+          "arm": 74929598,
+          "delta": 66666778,
+          "field": 108,
+          "tag": 3,
+          "text": "Bounded TrySend error: full"
+        },
+        {
+          "addend": 60,
+          "address": 8263286,
+          "arm": 74929548,
+          "delta": 66666728,
+          "field": 58,
+          "tag": 4,
+          "text": "Bounded TrySend error: closed"
+        }
+      ],
+      "target": "0fb607488d0d3abf06fc486304814801c8ffe0488b3e488b4608488b4018488d359ec006fcba14000000ffe0488b3e488b4608488b4018488d35d8c006fcba1d000000ffe0488b3e488b4608488b4018488d3592c006fcba12000000ffe0488b3e488b4608488b4018488d358bc006fcba1b000000ffe0488b3e488b4608488b4018488d354ec006fcba12000000ffe0",
+      "target_body_sha256": "64e0d42cd3b6989bbfcf71c83f7b2c988ca79c2420f24394a09ca3982fb1df2c",
+      "unwind": {
+        "cie": "1400000000000000017a5200017810011b0c070890010000",
+        "frame": {
+          "cie": 13266648,
+          "end": 74929648,
+          "fde": 15729008,
+          "lsda": null,
+          "start": 74929504
+        },
+        "source_fde": "1000000064000000000000009000000000000000",
+        "target_fde": "100000009c922500e85387039000000000000000"
+      }
+    }
+  ],
+  "slot": 105820600,
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
+}
