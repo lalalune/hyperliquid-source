@@ -1,0 +1,47 @@
+Validation for RE-009-node115-selected-payload-decode-fallback
+Base: c93864ce112dab08950d4817b8d5b641dfe4c90c
+Target: artifacts/node/115/hl-node
+Target SHA-256: a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+All commands ran offline in the isolated worktree; the captured node was never executed.
+
+$ python3 -B research/work-items/RE-009-node115-selected-payload-decode-fallback/verify.py
+PASS (exit 0)
+target_sha256=a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+capstone_version=5.0.7
+exact_fdes=5 instruction_facts=28
+reader_decode_error -> caller_error_join -> tag_0x8000000000000003
+intermediate_sentinel -> caller_error_join -> tag_0x8000000000000003
+classifier_tag_3 -> 0x2cc1489
+direct_version_calls[rmp_decoder]=0 direct_call_targets=18
+direct_version_calls[reader]=0 direct_call_targets=9
+direct_version_calls[caller_loader]=0 direct_call_targets=79
+unsupported_version_linkage=unresolved (local direct calls only)
+native_tag_3_semantics=unresolved
+
+$ cargo test --offline --locked --manifest-path src/hl-node/Cargo.toml --test checkpoint_payload_decode
+PASS (exit 0): 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out.
+
+$ cargo test --release --offline --locked --manifest-path src/hl-node/Cargo.toml --test checkpoint_payload_decode
+PASS (exit 0): 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out.
+
+$ cargo test --offline --locked --manifest-path src/node115-abci/Cargo.toml --test state_restore_verify
+PASS (exit 0): 30 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out.
+
+$ cargo test --release --offline --locked --manifest-path src/node115-abci/Cargo.toml --test state_restore_verify
+PASS (exit 0): 30 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out.
+
+$ cargo test --offline --locked --manifest-path src/node115-abci/Cargo.toml --test startup_hardfork
+PASS (exit 0): 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out.
+
+$ cargo test --release --offline --locked --manifest-path src/node115-abci/Cargo.toml --test startup_hardfork
+PASS (exit 0): 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out.
+
+$ python3 tools/catalogue.py --check
+FAIL (exit 1): Stale catalogue: docs/assets/research-progress.svg; run make catalogue
+The generated asset was deliberately not regenerated or edited in this scoped increment.
+
+$ git diff --check
+PASS (exit 0), no output.
+
+$ rustfmt --edition 2021 --check src/hl-node/tests/checkpoint_payload_decode.rs
+PASS (exit 0), no output.
