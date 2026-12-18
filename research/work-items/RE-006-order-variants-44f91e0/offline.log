@@ -1,0 +1,429 @@
+Linux x86-64 #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 pyelftools 0.33 capstone 5.0.7
+rustc 1.95.0 (59807616e 2026-04-14)
+Cargo.toml 5d220719023f85a2c454104d90496cab2fdd12f98b0c3872fb5dd7ab628776a8
+Cargo.lock 55cfa2c7490ced3855188b872008f4a48789e1d17d2a5c2f8f4434e14e79f223
+l/src/lib.rs dcf23b547ee1cd1626b84e755c7d505338a7b61b625e6a1c05e9f3434dd4391d
+16 paired post-ThinLTO CGUs equal
+caller 0x221ab70 0x221af28 FDE 0x23fb1d0 0x23fb2b1 _RINvXNvCsgK8DTFzdkhN_13order_writerssh_1__INtB5_16UntriggeredOrderNtB5_10PerpMarketENtNtCsgGh3pKNTX1T_10serde_core3ser9Serialize9serializeQINtNtCsk1eeY0JCzPs_9rmp_serde6encode10SerializerQNtB2g_14FallibleWriterEEB5_
+visitor CIE 0xca6ed8 1400000000000000017a5200017810011b0c070890010000 FDE 0xd08520 2c0000004c160600a82c6f01e100000000420e10420e18410e20440e3083048e038f0202d20e20410e18420e10420e08
+callee 0x25e7670 713 713 0b4d0189ac72ae11c3bd73ca39e08019d17a1f0aaef00e83a6ca146217b4ff95 339a46b34d1fd379ca93712e038850a219adf140b66a4a5aae62f74322e82cba _RINvNtCsjWz9humSjqx_3rmp6encode13write_map_lenQNtNtCsk1eeY0JCzPs_9rmp_serde6encode14FallibleWriterECsgK8DTFzdkhN_13order_writers
+helper diff [78, 79, 226, 227, 228, 229, 461, 462, 463, 464, 565, 566, 567, 568, 637, 638, 639, 640, 670, 671, 672, 673, 703, 704, 705, 706] relocations [78, 226, 461, 565, 637, 670, 703]
+RELA 0x23 4 -4 0x25e7670
+literal 0x34 0x5ed338 73
+RELA 0x34 2 -4 0x5ed338
+callee 0x25e8750 1270 1184 bad1b32d89ac3bfcd358085e356da79186e2720c7c98823b1ddd45fffafc5357 f7436ab6c341658b59954ecee869dcf5a25c514c348d40b116a4bea2838740f2 _RINvNtNtCsjWz9humSjqx_3rmp6encode3str9write_strQNtNtCsk1eeY0JCzPs_9rmp_serde6encode14FallibleWriterECsgK8DTFzdkhN_13order_writers
+extent mismatch
+RELA 0x41 4 -4 0x25e8750
+callee 0x2402ed0 304 836 b9ac3d824cb9f121ac1f12e345f3cec04e9864333d0f9ddc46201c0e1546e123 ccfdbad28ed83647f6edbd4af080a123e91bccf0a8987b4d46236798a94610da _RINvXNvCsgK8DTFzdkhN_13order_writersse_1__INtB5_12TriggerOrderNtB5_10PerpMarketENtNtCsgGh3pKNTX1T_10serde_core3ser9Serialize9serializeQINtNtCsk1eeY0JCzPs_9rmp_serde6encode10SerializerQNtB2c_14FallibleWriterEEB5_
+extent mismatch
+RELA 0x59 4 -4 0x2402ed0
+RELA 0x6b 4 -4 0x25e7670
+literal 0x7c 0x5ed339 74
+RELA 0x7c 2 -4 0x5ed339
+RELA 0x89 4 -4 0x25e8750
+callee 0x2d387e0 584 606 4ea9fc64a833c9e3f3d278e7ea25bec09eaffc83377559a7aa0efcb3be35f781 a4646ed29cd5b922bc10bf6a335fc8a89516faa04dc13a26ebc027d8c3bb7156 _RINvXNvCsgK8DTFzdkhN_13order_writerssg_1__INtB5_17TrailingStopOrderNtB5_10PerpMarketENtNtCsgGh3pKNTX1T_10serde_core3ser9Serialize9serializeQINtNtCsk1eeY0JCzPs_9rmp_serde6encode10SerializerQNtB2h_14FallibleWriterEEB5_
+extent mismatch
+RELA 0x9d 4 -4 0x2d387e0
+tag 0x23fb1e2 833e027548
+arm 0x23fb1e7 0x23fb201 488d3530211ffe 0x73
+payload s 0x23fb228 0x2402ed0 836
+label 0x240312e 488d3506a11efe 0x5ed23b b'sl' ba02000000
+label 0x2403159 488d35d9a01efe 0x5ed239 b'tp' ba02000000
+arm 0x23fb22f 0x23fb249 488d35e9201ffe 0x74
+payload t 0x23fb26c 0x2d387e0 606
+label 0x2d3897e 488d3550df8dfd 0x6168d5 b'Px' ba02000000
+label 0x2d389e1 488d35eade8dfd 0x6168d2 b'Pct' ba03000000
+object 3eeeaf1876e23f2d8d65d6567998db192be75a016bf3c1f7e19769d5fcad3f77 diff [35, 36, 37, 52, 53, 54, 55, 65, 66, 67, 89, 90, 107, 108, 109, 124, 125, 126, 127, 137, 138, 139, 157, 158, 159] placed df37464d405de49ee9a4f8038964cef8bc9ece33f31f46487bdd799057c4039e diff []
+caller 0x22090f0 0x22094a8 FDE 0x23fb8c0 0x23fb9a1 _RINvXNvCsgK8DTFzdkhN_13order_writerssh_1__INtB5_16UntriggeredOrderNtB5_10PerpMarketENtNtCsgGh3pKNTX1T_10serde_core3ser9Serialize9serializeQINtNtCsk1eeY0JCzPs_9rmp_serde6encode10SerializerQNtB2g_14FallibleWriterEEB5_
+visitor CIE 0xca6ed8 1400000000000000017a5200017810011b0c070890010000 FDE 0xd0859c 2c000000c81606001c336f01e100000000420e10420e18410e20440e3083048e038f0202d20e20410e18420e10420e08
+callee 0x25e7670 713 713 0b4d0189ac72ae11c3bd73ca39e08019d17a1f0aaef00e83a6ca146217b4ff95 339a46b34d1fd379ca93712e038850a219adf140b66a4a5aae62f74322e82cba _RINvNtCsjWz9humSjqx_3rmp6encode13write_map_lenQNtNtCsk1eeY0JCzPs_9rmp_serde6encode14FallibleWriterECsgK8DTFzdkhN_13order_writers
+helper diff [78, 79, 226, 227, 228, 229, 461, 462, 463, 464, 565, 566, 567, 568, 637, 638, 639, 640, 670, 671, 672, 673, 703, 704, 705, 706] relocations [78, 226, 461, 565, 637, 670, 703]
+RELA 0x23 4 -4 0x25e7670
+literal 0x34 0x5ed338 73
+RELA 0x34 2 -4 0x5ed338
+callee 0x25e8750 1270 1184 bad1b32d89ac3bfcd358085e356da79186e2720c7c98823b1ddd45fffafc5357 f7436ab6c341658b59954ecee869dcf5a25c514c348d40b116a4bea2838740f2 _RINvNtNtCsjWz9humSjqx_3rmp6encode3str9write_strQNtNtCsk1eeY0JCzPs_9rmp_serde6encode14FallibleWriterECsgK8DTFzdkhN_13order_writers
+extent mismatch
+RELA 0x41 4 -4 0x25e8750
+callee 0x2403980 304 836 b9ac3d824cb9f121ac1f12e345f3cec04e9864333d0f9ddc46201c0e1546e123 d0555b663ac2adde69d5c9d3f7023b066473837c34ae25a97ae668f4fc428446 _RINvXNvCsgK8DTFzdkhN_13order_writersse_1__INtB5_12TriggerOrderNtB5_10PerpMarketENtNtCsgGh3pKNTX1T_10serde_core3ser9Serialize9serializeQINtNtCsk1eeY0JCzPs_9rmp_serde6encode10SerializerQNtB2c_14FallibleWriterEEB5_
+extent mismatch
+RELA 0x59 4 -4 0x2403980
+RELA 0x6b 4 -4 0x25e7670
+literal 0x7c 0x5ed339 74
+RELA 0x7c 2 -4 0x5ed339
+RELA 0x89 4 -4 0x25e8750
+callee 0x2d38a40 584 606 4ea9fc64a833c9e3f3d278e7ea25bec09eaffc83377559a7aa0efcb3be35f781 ca503ccea7ef9cb31ce6062500f1c41d30214d8431a80133ec1eb64b1db62ed6 _RINvXNvCsgK8DTFzdkhN_13order_writerssg_1__INtB5_17TrailingStopOrderNtB5_10PerpMarketENtNtCsgGh3pKNTX1T_10serde_core3ser9Serialize9serializeQINtNtCsk1eeY0JCzPs_9rmp_serde6encode10SerializerQNtB2h_14FallibleWriterEEB5_
+extent mismatch
+RELA 0x9d 4 -4 0x2d38a40
+tag 0x23fb8d2 833e027548
+arm 0x23fb8d7 0x23fb8f1 488d35401a1ffe 0x73
+payload s 0x23fb918 0x2403980 836
+label 0x2403bde 488d3556961efe 0x5ed23b b'sl' ba02000000
+label 0x2403c09 488d3529961efe 0x5ed239 b'tp' ba02000000
+arm 0x23fb91f 0x23fb939 488d35f9191ffe 0x74
+payload t 0x23fb95c 0x2d38a40 606
+label 0x2d38bde 488d35f0dc8dfd 0x6168d5 b'Px' ba02000000
+label 0x2d38c41 488d358adc8dfd 0x6168d2 b'Pct' ba03000000
+object 3eeeaf1876e23f2d8d65d6567998db192be75a016bf3c1f7e19769d5fcad3f77 diff [35, 36, 37, 52, 53, 54, 55, 65, 66, 67, 89, 90, 107, 108, 109, 124, 125, 126, 127, 137, 138, 139, 157, 158, 159] placed 1a54406af36bc17aed245241c21199a0737471e9fbfffd23437a167752e32fd4 diff []
+caller 0x413ec70 0x413f028 FDE 0x38d05a0 0x38d0681 _RINvXNvCsgK8DTFzdkhN_13order_writerssh_1__INtB5_16UntriggeredOrderNtB5_10PerpMarketENtNtCsgGh3pKNTX1T_10serde_core3ser9Serialize9serializeQINtNtCsk1eeY0JCzPs_9rmp_serde6encode10SerializerQNtB2g_14FallibleWriterEEB5_
+visitor CIE 0xca6ed8 1400000000000000017a5200017810011b0c070890010000 FDE 0xe34824 2c00000050d9180074bda902e100000000420e10420e18410e20440e3083048e038f0202d20e20410e18420e10420e08
+callee 0x3d4f6d0 713 713 0b4d0189ac72ae11c3bd73ca39e08019d17a1f0aaef00e83a6ca146217b4ff95 c91d8474029221bb365f3c8eac4ff8d8137d66208a4c6104bbaea9eb5c56bda3 _RINvNtCsjWz9humSjqx_3rmp6encode13write_map_lenQNtNtCsk1eeY0JCzPs_9rmp_serde6encode14FallibleWriterECsgK8DTFzdkhN_13order_writers
+helper diff [78, 79, 226, 227, 228, 461, 462, 463, 565, 566, 567, 637, 638, 639, 670, 671, 672, 703, 704, 705] relocations [78, 226, 461, 565, 637, 670, 703]
+RELA 0x23 4 -4 0x3d4f6d0
+literal 0x34 0x7a03ff 73
+RELA 0x34 2 -4 0x7a03ff
+callee 0x41c6110 1270 1270 bad1b32d89ac3bfcd358085e356da79186e2720c7c98823b1ddd45fffafc5357 3f79f254c5b2d59af4407762eb70a62216bc1c0f8e157e54113b67c5591e0109 _RINvNtNtCsjWz9humSjqx_3rmp6encode3str9write_strQNtNtCsk1eeY0JCzPs_9rmp_serde6encode14FallibleWriterECsgK8DTFzdkhN_13order_writers
+helper diff [183, 184, 185, 289, 290, 291, 292, 446, 447, 448, 617, 618, 619, 769, 770, 771, 812, 813, 814, 815, 900, 901, 902, 976, 977, 978, 1052, 1053, 1054, 1113, 1114, 1115, 1149, 1150, 1151, 1185, 1186, 1187, 1221, 1222, 1223, 1257, 1258, 1259] relocations [183, 289, 446, 617, 769, 812, 900, 976, 1052, 1113, 1149, 1185, 1221, 1257]
+RELA 0x41 4 -4 0x41c6110
+callee 0x449d0b0 304 836 b9ac3d824cb9f121ac1f12e345f3cec04e9864333d0f9ddc46201c0e1546e123 fe00b57ff474a51a7a658b4db5af0c922b28ef089417fd43e2d26c33a62abe1a _RINvXNvCsgK8DTFzdkhN_13order_writersse_1__INtB5_12TriggerOrderNtB5_10PerpMarketENtNtCsgGh3pKNTX1T_10serde_core3ser9Serialize9serializeQINtNtCsk1eeY0JCzPs_9rmp_serde6encode10SerializerQNtB2c_14FallibleWriterEEB5_
+extent mismatch
+RELA 0x59 4 -4 0x449d0b0
+RELA 0x6b 4 -4 0x3d4f6d0
+literal 0x7c 0x7a0400 74
+RELA 0x7c 2 -4 0x7a0400
+RELA 0x89 4 -4 0x41c6110
+callee 0x38cbe40 584 606 4ea9fc64a833c9e3f3d278e7ea25bec09eaffc83377559a7aa0efcb3be35f781 1dd1cf784d754ba8ada3974372b773ee5c0152cb515d6fee962d938bcfb40dba _RINvXNvCsgK8DTFzdkhN_13order_writerssg_1__INtB5_17TrailingStopOrderNtB5_10PerpMarketENtNtCsgGh3pKNTX1T_10serde_core3ser9Serialize9serializeQINtNtCsk1eeY0JCzPs_9rmp_serde6encode10SerializerQNtB2h_14FallibleWriterEEB5_
+extent mismatch
+RELA 0x9d 4 -4 0x38cbe40
+tag 0x38d05b2 833e027548
+arm 0x38d05b7 0x38d05d1 488d3527feecfc 0x73
+payload s 0x38d05f8 0x449d0b0 836
+label 0x449d30e 488d35cc3a33fc 0x7d0de1 b'sl' ba02000000
+label 0x449d339 488d359f3a33fc 0x7d0ddf b'tp' ba02000000
+arm 0x38d05ff 0x38d0619 488d35e0fdecfc 0x74
+payload t 0x38d063c 0x38cbe40 606
+label 0x38cbfde 488d357644edfc 0x7a045b b'Px' ba02000000
+label 0x38cc041 488d351044edfc 0x7a0458 b'Pct' ba03000000
+object 3eeeaf1876e23f2d8d65d6567998db192be75a016bf3c1f7e19769d5fcad3f77 diff [35, 36, 37, 52, 53, 54, 55, 65, 66, 67, 89, 90, 91, 107, 108, 109, 124, 125, 126, 127, 137, 138, 139, 157, 158, 159, 160] placed e39ddcaabb5c70ef760b6114e4c53a29586bd7c25593831f48ef6497b993f673 diff []
+caller 0x4146d60 0x4147118 FDE 0x38d0690 0x38d0771 _RINvXNvCsgK8DTFzdkhN_13order_writerssh_1__INtB5_16UntriggeredOrderNtB5_10PerpMarketENtNtCsgGh3pKNTX1T_10serde_core3ser9Serialize9serializeQINtNtCsk1eeY0JCzPs_9rmp_serde6encode10SerializerQNtB2g_14FallibleWriterEEB5_
+visitor CIE 0xca6ed8 1400000000000000017a5200017810011b0c070890010000 FDE 0xe34854 2c00000080d9180034bea902e100000000420e10420e18410e20440e3083048e038f0202d20e20410e18420e10420e08
+callee 0x3d4f6d0 713 713 0b4d0189ac72ae11c3bd73ca39e08019d17a1f0aaef00e83a6ca146217b4ff95 c91d8474029221bb365f3c8eac4ff8d8137d66208a4c6104bbaea9eb5c56bda3 _RINvNtCsjWz9humSjqx_3rmp6encode13write_map_lenQNtNtCsk1eeY0JCzPs_9rmp_serde6encode14FallibleWriterECsgK8DTFzdkhN_13order_writers
+helper diff [78, 79, 226, 227, 228, 461, 462, 463, 565, 566, 567, 637, 638, 639, 670, 671, 672, 703, 704, 705] relocations [78, 226, 461, 565, 637, 670, 703]
+RELA 0x23 4 -4 0x3d4f6d0
+literal 0x34 0x7a03ff 73
+RELA 0x34 2 -4 0x7a03ff
+callee 0x41c6110 1270 1270 bad1b32d89ac3bfcd358085e356da79186e2720c7c98823b1ddd45fffafc5357 3f79f254c5b2d59af4407762eb70a62216bc1c0f8e157e54113b67c5591e0109 _RINvNtNtCsjWz9humSjqx_3rmp6encode3str9write_strQNtNtCsk1eeY0JCzPs_9rmp_serde6encode14FallibleWriterECsgK8DTFzdkhN_13order_writers
+helper diff [183, 184, 185, 289, 290, 291, 292, 446, 447, 448, 617, 618, 619, 769, 770, 771, 812, 813, 814, 815, 900, 901, 902, 976, 977, 978, 1052, 1053, 1054, 1113, 1114, 1115, 1149, 1150, 1151, 1185, 1186, 1187, 1221, 1222, 1223, 1257, 1258, 1259] relocations [183, 289, 446, 617, 769, 812, 900, 976, 1052, 1113, 1149, 1185, 1221, 1257]
+RELA 0x41 4 -4 0x41c6110
+callee 0x449d0b0 304 836 b9ac3d824cb9f121ac1f12e345f3cec04e9864333d0f9ddc46201c0e1546e123 fe00b57ff474a51a7a658b4db5af0c922b28ef089417fd43e2d26c33a62abe1a _RINvXNvCsgK8DTFzdkhN_13order_writersse_1__INtB5_12TriggerOrderNtB5_10PerpMarketENtNtCsgGh3pKNTX1T_10serde_core3ser9Serialize9serializeQINtNtCsk1eeY0JCzPs_9rmp_serde6encode10SerializerQNtB2c_14FallibleWriterEEB5_
+extent mismatch
+RELA 0x59 4 -4 0x449d0b0
+RELA 0x6b 4 -4 0x3d4f6d0
+literal 0x7c 0x7a0400 74
+RELA 0x7c 2 -4 0x7a0400
+RELA 0x89 4 -4 0x41c6110
+callee 0x38cbbe0 584 606 4ea9fc64a833c9e3f3d278e7ea25bec09eaffc83377559a7aa0efcb3be35f781 e13da24f21ba84d24d1384afa747db93d1d2e0896bb621a8f41193683ab0be3d _RINvXNvCsgK8DTFzdkhN_13order_writerssg_1__INtB5_17TrailingStopOrderNtB5_10PerpMarketENtNtCsgGh3pKNTX1T_10serde_core3ser9Serialize9serializeQINtNtCsk1eeY0JCzPs_9rmp_serde6encode10SerializerQNtB2h_14FallibleWriterEEB5_
+extent mismatch
+RELA 0x9d 4 -4 0x38cbbe0
+tag 0x38d06a2 833e027548
+arm 0x38d06a7 0x38d06c1 488d3537fdecfc 0x73
+payload s 0x38d06e8 0x449d0b0 836
+label 0x449d30e 488d35cc3a33fc 0x7d0de1 b'sl' ba02000000
+label 0x449d339 488d359f3a33fc 0x7d0ddf b'tp' ba02000000
+arm 0x38d06ef 0x38d0709 488d35f0fcecfc 0x74
+payload t 0x38d072c 0x38cbbe0 606
+label 0x38cbd7e 488d35d646edfc 0x7a045b b'Px' ba02000000
+label 0x38cbde1 488d357046edfc 0x7a0458 b'Pct' ba03000000
+object 3eeeaf1876e23f2d8d65d6567998db192be75a016bf3c1f7e19769d5fcad3f77 diff [35, 36, 37, 52, 53, 54, 55, 65, 66, 67, 89, 90, 91, 107, 108, 109, 124, 125, 126, 127, 137, 138, 139, 157, 158, 159, 160] placed 5acce9dba204cf8ec859e038d16bc929906bfbea3e9541923428805ada5e2aa2 diff []
+caller 0x2289900 0x2289a38 FDE 0x23fafe0 0x23fb1d0 _RINvXNvCsgK8DTFzdkhN_13order_writerssh_1__INtB5_16UntriggeredOrderNtB5_10PerpMarketENtNtCsgGh3pKNTX1T_10serde_core3ser9Serialize9serializeQINtNtCsk1eeY0JCzPs_9rmp_serde6encode10SerializerINtNtCslNYArtu3iFV_5alloc3vec3VechEEEB5_
+visitor CIE 0xca6ed8 1400000000000000017a5200017810011b0c070890010000 FDE 0xd084f0 2c0000001c160600e82a6f01f001000000420e10420e18410e2083048e038f0202b80e18420e10420e08410e20000000
+callee 0x24035d0 886 930 9ea28329460002670295ea75b216b412b59e769534e22a4b6326b3fbde02ec44 1b6b4e0c6ff6eb2298ad133afc606fd3d2ca9bd82afc288e38ec8f4ff4b7e456 _RINvXNvCsgK8DTFzdkhN_13order_writersse_1__INtB5_12TriggerOrderNtB5_10PerpMarketENtNtCsgGh3pKNTX1T_10serde_core3ser9Serialize9serializeQINtNtCsk1eeY0JCzPs_9rmp_serde6encode10SerializerINtNtCslNYArtu3iFV_5alloc3vec3VechEEEB5_
+extent mismatch
+RELA 0x60 4 -4 0x24035d0
+callee 0x2d38310 1097 1231 68196032319c2f069c8f16c6616fc95f4fbc33c65f747b0d26a2060ca4334a7c 881c5f695c04093124fa8e275b48815dc50311c50ef06293e25196f13ef85b76 _RINvXNvCsgK8DTFzdkhN_13order_writerssg_1__INtB5_17TrailingStopOrderNtB5_10PerpMarketENtNtCsgGh3pKNTX1T_10serde_core3ser9Serialize9serializeQINtNtCsk1eeY0JCzPs_9rmp_serde6encode10SerializerINtNtCslNYArtu3iFV_5alloc3vec3VechEEEB5_
+extent mismatch
+RELA 0xb5 4 -4 0x2d38310
+callee 0x231e050 142 142 c10ebdaa5d0aeb47f00439a82a0e64fa4b7852702a972e58507af4dcde793ea8 7b5b854d582267ec58848028410466269d55ee53fc950f2551acf0a9dffbb484 _RINvNvMs2_NtCslNYArtu3iFV_5alloc7raw_vecINtB8_11RawVecInnerpE7reserve21do_reserve_and_handleNtNtBa_5alloc6GlobalECsgK8DTFzdkhN_13order_writers
+helper diff [19, 20, 21, 22, 96, 97, 98, 99, 138, 139, 140, 141] relocations [19, 96, 138]
+RELA 0xdf 4 -4 0x231e050
+RELA 0x10f 4 -4 0x231e050
+RELA 0x142 4 -4 0x231e050
+RELA 0x176 4 -4 0x231e050
+RELA 0x1a6 4 -4 0x231e050
+RELA 0x1d9 4 -4 0x231e050
+tag 0x23fafe8 833e027559
+arm 0x23fafed 0x23fb031 c6040173 0x73
+payload s 0x23fb03f 0x24035d0 930
+label 0x24037fb 488d35399a1efe 0x5ed23b b'sl' ba02000000
+label 0x240382a 488d35089a1efe 0x5ed239 b'tp' ba02000000
+arm 0x23fb046 0x23fb086 c6040174 0x74
+payload t 0x23fb094 0x2d38310 1231
+store 0x2d38520 66c704315078 word ptr [rcx + rsi], 0x7850
+store 0x2d38585 c644310274 byte ptr [rcx + rsi + 2], 0x74
+store 0x2d3858a 66c704315063 word ptr [rcx + rsi], 0x6350
+object 21cced175631af0e0bac7962871f3757b70bca7320a75ffc164a9f93d1134aec diff [96, 97, 181, 182, 183, 223, 224, 225, 226, 271, 272, 273, 274, 322, 323, 324, 325, 374, 375, 376, 377, 422, 423, 424, 425, 473, 474, 475, 476] placed 2f025716cfa8f82a40f800f2d0d27ba0ef29079bb2806a488f08e52c2f102269 diff []
+caller 0x2287930 0x2287a68 FDE 0x23fb9b0 0x23fbba0 _RINvXNvCsgK8DTFzdkhN_13order_writerssh_1__INtB5_16UntriggeredOrderNtB5_10PerpMarketENtNtCsgGh3pKNTX1T_10serde_core3ser9Serialize9serializeQINtNtCsk1eeY0JCzPs_9rmp_serde6encode10SerializerINtNtCslNYArtu3iFV_5alloc3vec3VechEEEB5_
+visitor CIE 0xca6ed8 1400000000000000017a5200017810011b0c070890010000 FDE 0xd085cc 2c000000f8160600dc336f01f001000000420e10420e18410e2083048e038f0202b80e18420e10420e08410e20000000
+callee 0x2403220 886 930 9ea28329460002670295ea75b216b412b59e769534e22a4b6326b3fbde02ec44 bd1a1a0106a224bfad0baf5f673722ff805f3e47c0d79478e8c4e1cf6f59061c _RINvXNvCsgK8DTFzdkhN_13order_writersse_1__INtB5_12TriggerOrderNtB5_10PerpMarketENtNtCsgGh3pKNTX1T_10serde_core3ser9Serialize9serializeQINtNtCsk1eeY0JCzPs_9rmp_serde6encode10SerializerINtNtCslNYArtu3iFV_5alloc3vec3VechEEEB5_
+extent mismatch
+RELA 0x60 4 -4 0x2403220
+callee 0x2d38fb0 1097 1231 68196032319c2f069c8f16c6616fc95f4fbc33c65f747b0d26a2060ca4334a7c 192a96fcde520f1b9fa31842fcdc33bdc9c87aa2cbd32380c5359fa4e2b2bc1c _RINvXNvCsgK8DTFzdkhN_13order_writerssg_1__INtB5_17TrailingStopOrderNtB5_10PerpMarketENtNtCsgGh3pKNTX1T_10serde_core3ser9Serialize9serializeQINtNtCsk1eeY0JCzPs_9rmp_serde6encode10SerializerINtNtCslNYArtu3iFV_5alloc3vec3VechEEEB5_
+extent mismatch
+RELA 0xb5 4 -4 0x2d38fb0
+callee 0x231e050 142 142 c10ebdaa5d0aeb47f00439a82a0e64fa4b7852702a972e58507af4dcde793ea8 7b5b854d582267ec58848028410466269d55ee53fc950f2551acf0a9dffbb484 _RINvNvMs2_NtCslNYArtu3iFV_5alloc7raw_vecINtB8_11RawVecInnerpE7reserve21do_reserve_and_handleNtNtBa_5alloc6GlobalECsgK8DTFzdkhN_13order_writers
+helper diff [19, 20, 21, 22, 96, 97, 98, 99, 138, 139, 140, 141] relocations [19, 96, 138]
+RELA 0xdf 4 -4 0x231e050
+RELA 0x10f 4 -4 0x231e050
+RELA 0x142 4 -4 0x231e050
+RELA 0x176 4 -4 0x231e050
+RELA 0x1a6 4 -4 0x231e050
+RELA 0x1d9 4 -4 0x231e050
+tag 0x23fb9b8 833e027559
+arm 0x23fb9bd 0x23fba01 c6040173 0x73
+payload s 0x23fba0f 0x2403220 930
+label 0x240344b 488d35e99d1efe 0x5ed23b b'sl' ba02000000
+label 0x240347a 488d35b89d1efe 0x5ed239 b'tp' ba02000000
+arm 0x23fba16 0x23fba56 c6040174 0x74
+payload t 0x23fba64 0x2d38fb0 1231
+store 0x2d391c0 66c704315078 word ptr [rcx + rsi], 0x7850
+store 0x2d39225 c644310274 byte ptr [rcx + rsi + 2], 0x74
+store 0x2d3922a 66c704315063 word ptr [rcx + rsi], 0x6350
+object 21cced175631af0e0bac7962871f3757b70bca7320a75ffc164a9f93d1134aec diff [96, 97, 181, 182, 183, 223, 224, 225, 226, 271, 272, 273, 274, 322, 323, 324, 325, 374, 375, 376, 377, 422, 423, 424, 425, 473, 474, 475, 476] placed c2ac62107f5b51e1952b3c8923123eccd57e114216fa1c7da57b0b2558b87c78 diff []
+caller 0x41bade0 0x41baf18 FDE 0x38d0780 0x38d0970 _RINvXNvCsgK8DTFzdkhN_13order_writerssh_1__INtB5_16UntriggeredOrderNtB5_10PerpMarketENtNtCsgGh3pKNTX1T_10serde_core3ser9Serialize9serializeQINtNtCsk1eeY0JCzPs_9rmp_serde6encode10SerializerINtNtCslNYArtu3iFV_5alloc3vec3VechEEEB5_
+visitor CIE 0xca6ed8 1400000000000000017a5200017810011b0c070890010000 FDE 0xe34884 2c000000b0d91800f4bea902f001000000420e10420e18410e2083048e038f0202b80e18420e10420e08410e20000000
+callee 0x449cd00 886 930 9ea28329460002670295ea75b216b412b59e769534e22a4b6326b3fbde02ec44 3b7bea143e6368d31678484af698495f0d87c9f38e8f23331729ec8d47c59bcb _RINvXNvCsgK8DTFzdkhN_13order_writersse_1__INtB5_12TriggerOrderNtB5_10PerpMarketENtNtCsgGh3pKNTX1T_10serde_core3ser9Serialize9serializeQINtNtCsk1eeY0JCzPs_9rmp_serde6encode10SerializerINtNtCslNYArtu3iFV_5alloc3vec3VechEEEB5_
+extent mismatch
+RELA 0x60 4 -4 0x449cd00
+callee 0x38cc570 1097 1231 68196032319c2f069c8f16c6616fc95f4fbc33c65f747b0d26a2060ca4334a7c cf146f36ac02139d64b2cc6ee0b5553e52b4681274c00b1af586947860859462 _RINvXNvCsgK8DTFzdkhN_13order_writerssg_1__INtB5_17TrailingStopOrderNtB5_10PerpMarketENtNtCsgGh3pKNTX1T_10serde_core3ser9Serialize9serializeQINtNtCsk1eeY0JCzPs_9rmp_serde6encode10SerializerINtNtCslNYArtu3iFV_5alloc3vec3VechEEEB5_
+extent mismatch
+RELA 0xb5 4 -4 0x38cc570
+callee 0x43bd910 142 142 c10ebdaa5d0aeb47f00439a82a0e64fa4b7852702a972e58507af4dcde793ea8 4340441d13ff0af9c5b2e030543065f4df5b4dedb16f44eb462d264ec3658503 _RINvNvMs2_NtCslNYArtu3iFV_5alloc7raw_vecINtB8_11RawVecInnerpE7reserve21do_reserve_and_handleNtNtBa_5alloc6GlobalECsgK8DTFzdkhN_13order_writers
+helper diff [19, 20, 21, 22, 96, 97, 98, 99, 138, 139, 140, 141] relocations [19, 96, 138]
+RELA 0xdf 4 -4 0x43bd910
+RELA 0x10f 4 -4 0x43bd910
+RELA 0x142 4 -4 0x43bd910
+RELA 0x176 4 -4 0x43bd910
+RELA 0x1a6 4 -4 0x43bd910
+RELA 0x1d9 4 -4 0x43bd910
+tag 0x38d0788 833e027559
+arm 0x38d078d 0x38d07d1 c6040173 0x73
+payload s 0x38d07df 0x449cd00 930
+label 0x449cf2b 488d35af3e33fc 0x7d0de1 b'sl' ba02000000
+label 0x449cf5a 488d357e3e33fc 0x7d0ddf b'tp' ba02000000
+arm 0x38d07e6 0x38d0826 c6040174 0x74
+payload t 0x38d0834 0x38cc570 1231
+store 0x38cc780 66c704315078 word ptr [rcx + rsi], 0x7850
+store 0x38cc7e5 c644310274 byte ptr [rcx + rsi + 2], 0x74
+store 0x38cc7ea 66c704315063 word ptr [rcx + rsi], 0x6350
+object 21cced175631af0e0bac7962871f3757b70bca7320a75ffc164a9f93d1134aec diff [96, 97, 98, 181, 182, 183, 184, 223, 224, 225, 271, 272, 273, 322, 323, 324, 374, 375, 376, 422, 423, 424, 473, 474, 475] placed b2349f45a0bab2933830335d3ff554de0c33a6be638e20941c3271c7ddf3cbee diff []
+caller 0x41bd410 0x41bd548 FDE 0x38d1b30 0x38d1d20 _RINvXNvCsgK8DTFzdkhN_13order_writerssh_1__INtB5_16UntriggeredOrderNtB5_10PerpMarketENtNtCsgGh3pKNTX1T_10serde_core3ser9Serialize9serializeQINtNtCsk1eeY0JCzPs_9rmp_serde6encode10SerializerINtNtCslNYArtu3iFV_5alloc3vec3VechEEEB5_
+visitor CIE 0xca6ed8 1400000000000000017a5200017810011b0c070890010000 FDE 0xe3494c 2c00000078da1800dcd1a902f001000000420e10420e18410e2083048e038f0202b80e18420e10420e08410e20000000
+callee 0x449cd00 886 930 9ea28329460002670295ea75b216b412b59e769534e22a4b6326b3fbde02ec44 3b7bea143e6368d31678484af698495f0d87c9f38e8f23331729ec8d47c59bcb _RINvXNvCsgK8DTFzdkhN_13order_writersse_1__INtB5_12TriggerOrderNtB5_10PerpMarketENtNtCsgGh3pKNTX1T_10serde_core3ser9Serialize9serializeQINtNtCsk1eeY0JCzPs_9rmp_serde6encode10SerializerINtNtCslNYArtu3iFV_5alloc3vec3VechEEEB5_
+extent mismatch
+RELA 0x60 4 -4 0x449cd00
+callee 0x38cc0a0 1097 1231 68196032319c2f069c8f16c6616fc95f4fbc33c65f747b0d26a2060ca4334a7c 6b933bbad9d42eac5de5c88433f6a5514104fdd8711ea99ae2efc6027e2fbe36 _RINvXNvCsgK8DTFzdkhN_13order_writerssg_1__INtB5_17TrailingStopOrderNtB5_10PerpMarketENtNtCsgGh3pKNTX1T_10serde_core3ser9Serialize9serializeQINtNtCsk1eeY0JCzPs_9rmp_serde6encode10SerializerINtNtCslNYArtu3iFV_5alloc3vec3VechEEEB5_
+extent mismatch
+RELA 0xb5 4 -4 0x38cc0a0
+callee 0x43bd910 142 142 c10ebdaa5d0aeb47f00439a82a0e64fa4b7852702a972e58507af4dcde793ea8 4340441d13ff0af9c5b2e030543065f4df5b4dedb16f44eb462d264ec3658503 _RINvNvMs2_NtCslNYArtu3iFV_5alloc7raw_vecINtB8_11RawVecInnerpE7reserve21do_reserve_and_handleNtNtBa_5alloc6GlobalECsgK8DTFzdkhN_13order_writers
+helper diff [19, 20, 21, 22, 96, 97, 98, 99, 138, 139, 140, 141] relocations [19, 96, 138]
+RELA 0xdf 4 -4 0x43bd910
+RELA 0x10f 4 -4 0x43bd910
+RELA 0x142 4 -4 0x43bd910
+RELA 0x176 4 -4 0x43bd910
+RELA 0x1a6 4 -4 0x43bd910
+RELA 0x1d9 4 -4 0x43bd910
+tag 0x38d1b38 833e027559
+arm 0x38d1b3d 0x38d1b81 c6040173 0x73
+payload s 0x38d1b8f 0x449cd00 930
+label 0x449cf2b 488d35af3e33fc 0x7d0de1 b'sl' ba02000000
+label 0x449cf5a 488d357e3e33fc 0x7d0ddf b'tp' ba02000000
+arm 0x38d1b96 0x38d1bd6 c6040174 0x74
+payload t 0x38d1be4 0x38cc0a0 1231
+store 0x38cc2b0 66c704315078 word ptr [rcx + rsi], 0x7850
+store 0x38cc315 c644310274 byte ptr [rcx + rsi + 2], 0x74
+store 0x38cc31a 66c704315063 word ptr [rcx + rsi], 0x6350
+object 21cced175631af0e0bac7962871f3757b70bca7320a75ffc164a9f93d1134aec diff [96, 97, 98, 181, 182, 183, 184, 223, 224, 225, 271, 272, 273, 322, 323, 324, 374, 375, 376, 422, 423, 424, 473, 474, 475] placed a548d1df534fe7c45c36a584613d57890be042b3a30aae36e6f8977dc0e09d9c diff []
+caller 0x449add0 0x449aff3 FDE 0x44fb490 0x44fb689 _RINvXsc_NtCsk1eeY0JCzPs_9rmp_serde6encodeINtB6_8CompoundQNtB6_14FallibleWriterNtNtB8_6config13DefaultConfigENtNtCsgGh3pKNTX1T_10serde_core3ser15SerializeStruct15serialize_fieldNtCsgK8DTFzdkhN_13order_writers16OrderDescriptionEB2Q_
+visitor CIE 0xca6ed8 1400000000000000017a5200017810011b0c070890010000 FDE 0xec6f54 380000008000220034456303f901000000420e10420e18420e20410e28440e4083058c048e038f0203ba010e28410e20420e18420e10420e08410e40
+literal 0x20 0x7d0ea1 64
+RELA 0x20 2 -4 0x7d0ea1
+callee 0x41c6110 1270 1270 bad1b32d89ac3bfcd358085e356da79186e2720c7c98823b1ddd45fffafc5357 3f79f254c5b2d59af4407762eb70a62216bc1c0f8e157e54113b67c5591e0109 _RINvNtNtCsjWz9humSjqx_3rmp6encode3str9write_strQNtNtCsk1eeY0JCzPs_9rmp_serde6encode14FallibleWriterECsgK8DTFzdkhN_13order_writers
+helper diff [183, 184, 185, 289, 290, 291, 292, 446, 447, 448, 617, 618, 619, 769, 770, 771, 812, 813, 814, 815, 900, 901, 902, 976, 977, 978, 1052, 1053, 1054, 1113, 1114, 1115, 1149, 1150, 1151, 1185, 1186, 1187, 1221, 1222, 1223, 1257, 1258, 1259] relocations [183, 289, 446, 617, 769, 812, 900, 976, 1052, 1113, 1149, 1185, 1221, 1257]
+RELA 0x2d 4 -4 0x41c6110
+dispatch 0x7d02d4 [71, 317, 257, 279, 119, 336, 355, 298, 393, 141, 374] 03b2d203f9b2d203bdb2d203d3b2d20333b2d2030cb3d2031fb3d203e6b2d20345b3d20349b2d20332b3d203
+RELA 0x3a 2 -4 0x7d02d4
+literal 0x54 0x7d0946 6c
+RELA 0x54 2 -4 0x7d0946
+literal 0x84 0x7d1062 53
+RELA 0x84 2 -4 0x7d1062
+callee 0x3d4f6d0 713 713 0b4d0189ac72ae11c3bd73ca39e08019d17a1f0aaef00e83a6ca146217b4ff95 c91d8474029221bb365f3c8eac4ff8d8137d66208a4c6104bbaea9eb5c56bda3 _RINvNtCsjWz9humSjqx_3rmp6encode13write_map_lenQNtNtCsk1eeY0JCzPs_9rmp_serde6encode14FallibleWriterECsgK8DTFzdkhN_13order_writers
+helper diff [78, 79, 226, 227, 228, 461, 462, 463, 565, 566, 567, 637, 638, 639, 670, 671, 672, 703, 704, 705] relocations [78, 226, 461, 565, 637, 670, 703]
+RELA 0xa5 4 -4 0x3d4f6d0
+literal 0xbb 0x7d1034 77
+RELA 0xbb 2 -4 0x7d1034
+RELA 0xc8 4 -4 0x41c6110
+callee 0x3d517e0 1966 626 15e32a243b0736d425e61e8ff3be86981a3eafa381b139337716ba0ef8f5334b c388d76609d2e06536318df3a5a303cc618d894e4dbc18e047462a42d46dfd83 _RINvNtNtCsjWz9humSjqx_3rmp6encode4uint10write_uintQNtNtCsk1eeY0JCzPs_9rmp_serde6encode14FallibleWriterECsgK8DTFzdkhN_13order_writers
+extent mismatch
+RELA 0xe2 4 -4 0x3d517e0
+literal 0x10e 0x7d1052 54
+RELA 0x10e 2 -4 0x7d1052
+literal 0x124 0x7d0bd8 74
+RELA 0x124 2 -4 0x7d0bd8
+RELA 0x137 2 -4 0x7d0ea1
+literal 0x14a 0x7d0c10 6d
+RELA 0x14a 2 -4 0x7d0c10
+literal 0x15d 0x7d082f 73
+RELA 0x15d 2 -4 0x7d082f
+literal 0x170 0x7d0945 76
+RELA 0x170 2 -4 0x7d0945
+literal 0x183 0x7d10cf 7a
+RELA 0x183 2 -4 0x7d10cf
+literal 0x196 0x7d0bd7 62
+RELA 0x196 2 -4 0x7d0bd7
+RELA 0x1a3 4 -4 0x41c6110
+arm 0x44fb4d7 0x44fb4e1 488d355e542dfc 0x6c
+arm 0x44fb5cd 0x44fb5d7 488d3532562dfc 0x6d
+arm 0x44fb591 0x44fb59b 488d35b05a2dfc 0x54
+arm 0x44fb5a7 0x44fb5b1 488d3520562dfc 0x74
+arm 0x44fb507 0x44fb511 488d354a5b2dfc 0x53
+arm 0x44fb5e0 0x44fb5ea 488d353e522dfc 0x73
+arm 0x44fb5f3 0x44fb5fd 488d3541532dfc 0x76
+arm 0x44fb5ba 0x44fb5c4 488d35d6582dfc 0x64
+arm 0x44fb619 0x44fb623 488d35ad552dfc 0x62
+arm 0x44fb51d 0x44fb548 488d35e55a2dfc 0x77
+arm 0x44fb606 0x44fb610 488d35b85a2dfc 0x7a
+object 636089fbb78f5fdf8eb6916bef0fc5534888999f59431ff58240796c88f2c1bf diff [32, 33, 34, 35, 45, 46, 47, 48, 58, 59, 60, 61, 84, 85, 86, 87, 132, 133, 134, 135, 165, 166, 167, 168, 187, 188, 189, 190, 200, 201, 202, 203, 226, 227, 228, 229, 270, 271, 272, 273, 292, 293, 294, 295, 311, 312, 313, 314, 330, 331, 332, 333, 349, 350, 351, 352, 368, 369, 370, 371, 387, 388, 389, 390, 406, 407, 408, 409, 419, 420, 421, 422] placed 369a5b58ea8bb224d655455cc2cfa6e0566bba3b3143f8b3c717810c0bb9a652 diff []
+caller 0x5195dd0 0x5195ff3 FDE 0x520b570 0x520b769 _RINvXsc_NtCsk1eeY0JCzPs_9rmp_serde6encodeINtB6_8CompoundQNtB6_14FallibleWriterNtNtB8_6config13DefaultConfigENtNtCsgGh3pKNTX1T_10serde_core3ser15SerializeStruct15serialize_fieldNtCsgK8DTFzdkhN_13order_writers16OrderDescriptionEB2Q_
+visitor CIE 0xca6ed8 1400000000000000017a5200017810011b0c070890010000 FDE 0xf62c68 3800000094bd2b0000892a04f901000000420e10420e18420e20410e28440e4083058c048e038f0203ba010e28410e20420e18420e10420e08410e40
+literal 0x20 0x91e533 64
+RELA 0x20 2 -4 0x91e533
+callee 0x57cf860 1270 1201 bad1b32d89ac3bfcd358085e356da79186e2720c7c98823b1ddd45fffafc5357 27ffc606d1606ba84fff1619d494309645c747711e39d79bcc5ad202ab7bb3f3 _RINvNtNtCsjWz9humSjqx_3rmp6encode3str9write_strQNtNtCsk1eeY0JCzPs_9rmp_serde6encode14FallibleWriterECsgK8DTFzdkhN_13order_writers
+extent mismatch
+RELA 0x2d 4 -4 0x57cf860
+dispatch 0x91e2c4 [71, 317, 257, 279, 119, 336, 355, 298, 393, 141, 374] f3d28e04e9d38e04add38e04c3d38e0423d38e04fcd38e040fd48e04d6d38e0435d48e0439d38e0422d48e04
+RELA 0x3a 2 -4 0x91e2c4
+literal 0x54 0x91e531 6c
+RELA 0x54 2 -4 0x91e531
+literal 0x84 0x91e5cb 53
+RELA 0x84 2 -4 0x91e5cb
+callee 0x57ce100 713 735 0b4d0189ac72ae11c3bd73ca39e08019d17a1f0aaef00e83a6ca146217b4ff95 cecbd66ced0d55e5289361ba57d8fabf9b9f97c6daef2c786ce166383020cd38 _RINvNtCsjWz9humSjqx_3rmp6encode13write_map_lenQNtNtCsk1eeY0JCzPs_9rmp_serde6encode14FallibleWriterECsgK8DTFzdkhN_13order_writers
+extent mismatch
+RELA 0xa5 4 -4 0x57ce100
+literal 0xbb 0x91e627 77
+RELA 0xbb 2 -4 0x91e627
+RELA 0xc8 4 -4 0x57cf860
+callee 0x57d00b0 1966 405 15e32a243b0736d425e61e8ff3be86981a3eafa381b139337716ba0ef8f5334b 670d2c2c065027115cde30623f01649150037c55c346d3672c08eb7924f4be66 _RINvNtNtCsjWz9humSjqx_3rmp6encode4uint10write_uintQNtNtCsk1eeY0JCzPs_9rmp_serde6encode14FallibleWriterECsgK8DTFzdkhN_13order_writers
+extent mismatch
+RELA 0xe2 4 -4 0x57d00b0
+literal 0x10e 0x91e5bb 54
+RELA 0x10e 2 -4 0x91e5bb
+literal 0x124 0x91e568 74
+RELA 0x124 2 -4 0x91e568
+RELA 0x137 2 -4 0x91e533
+literal 0x14a 0x91e557 6d
+RELA 0x14a 2 -4 0x91e557
+literal 0x15d 0x91e54b 73
+RELA 0x15d 2 -4 0x91e54b
+literal 0x170 0x91e5f6 76
+RELA 0x170 2 -4 0x91e5f6
+literal 0x183 0x91e63a 7a
+RELA 0x183 2 -4 0x91e63a
+literal 0x196 0x91e545 62
+RELA 0x196 2 -4 0x91e545
+RELA 0x1a3 4 -4 0x57cf860
+arm 0x520b5b7 0x520b5c1 488d35692f71fb 0x6c
+arm 0x520b6ad 0x520b6b7 488d35992e71fb 0x6d
+arm 0x520b671 0x520b67b 488d35392f71fb 0x54
+arm 0x520b687 0x520b691 488d35d02e71fb 0x74
+arm 0x520b5e7 0x520b5f1 488d35d32f71fb 0x53
+arm 0x520b6c0 0x520b6ca 488d357a2e71fb 0x73
+arm 0x520b6d3 0x520b6dd 488d35122f71fb 0x76
+arm 0x520b69a 0x520b6a4 488d35882e71fb 0x64
+arm 0x520b6f9 0x520b703 488d353b2e71fb 0x62
+arm 0x520b5fd 0x520b628 488d35f82f71fb 0x77
+arm 0x520b6e6 0x520b6f0 488d35432f71fb 0x7a
+object 636089fbb78f5fdf8eb6916bef0fc5534888999f59431ff58240796c88f2c1bf diff [32, 33, 34, 35, 45, 46, 47, 58, 59, 60, 61, 84, 85, 86, 87, 132, 133, 134, 135, 165, 166, 167, 187, 188, 189, 190, 200, 201, 202, 226, 227, 228, 270, 271, 272, 273, 292, 293, 294, 295, 311, 312, 313, 314, 330, 331, 332, 333, 349, 350, 351, 352, 368, 369, 370, 371, 387, 388, 389, 390, 406, 407, 408, 409, 419, 420, 421] placed e3f05d741a99f8bcf18891d17b07ae435a225f2ade5f8e9059b9ca20c4444619 diff []
+caller 0x449a870 0x449aab8 FDE 0x44f91e0 0x44f9a67 _RINvXsc_NtCsk1eeY0JCzPs_9rmp_serde6encodeINtB6_8CompoundINtNtCslNYArtu3iFV_5alloc3vec3VechEINtNtB8_6config15StructMapConfigNtB1u_13DefaultConfigEENtNtCsgGh3pKNTX1T_10serde_core3ser15SerializeStruct15serialize_fieldNtCsgK8DTFzdkhN_13order_writers16OrderDescriptionEB3s_
+visitor CIE 0xca6ed8 1400000000000000017a5200017810011b0c070890010000 FDE 0xec69a0 38000000ccfa2100382863038708000000420e10420e18420e20410e28440e4083058c048e038f020328030e28410e20420e18420e10420e08410e40
+dispatch 0x7d02a8 [102, 521, 344, 403, 161, 580, 639, 462, 751, 220, 695] 9e8fd2034191d2039090d203cb90d203d98fd2037c91d203b791d2030691d2032792d2031490d203ef91d203
+RELA 0x49 2 -4 0x7d02a8
+RELA 0x59 2 -4 0x7d02a8
+callee 0x3d51450 926 901 48157fe74af1913eae873c7f63667a77c70d67976300a4fd0a33f068e2ffc90b a3e11114e95fb6a85bbe334594156a4d1e0a1b4e9e61dae30ebff98d84fc2d96 _RINvNtNtCsjWz9humSjqx_3rmp6encode4uint10write_uintINtNtCslNYArtu3iFV_5alloc3vec3VechEECsgK8DTFzdkhN_13order_writers
+extent mismatch
+RELA 0x133 4 -4 0x3d51450
+callee 0x43bd910 142 142 c10ebdaa5d0aeb47f00439a82a0e64fa4b7852702a972e58507af4dcde793ea8 4340441d13ff0af9c5b2e030543065f4df5b4dedb16f44eb462d264ec3658503 _RINvNvMs2_NtCslNYArtu3iFV_5alloc7raw_vecINtB8_11RawVecInnerpE7reserve21do_reserve_and_handleNtNtBa_5alloc6GlobalECsgK8DTFzdkhN_13order_writers
+helper diff [19, 20, 21, 22, 96, 97, 98, 99, 138, 139, 140, 141] relocations [19, 96, 138]
+RELA 0x37e 4 -4 0x43bd910
+RELA 0x3bf 4 -4 0x43bd910
+RELA 0x3fb 4 -4 0x43bd910
+RELA 0x42e 4 -4 0x43bd910
+RELA 0x465 4 -4 0x43bd910
+RELA 0x49b 4 -4 0x43bd910
+RELA 0x4d1 4 -4 0x43bd910
+RELA 0x505 4 -4 0x43bd910
+RELA 0x538 4 -4 0x43bd910
+RELA 0x56c 4 -4 0x43bd910
+RELA 0x59f 4 -4 0x43bd910
+RELA 0x5d3 4 -4 0x43bd910
+RELA 0x606 4 -4 0x43bd910
+RELA 0x63a 4 -4 0x43bd910
+RELA 0x66d 4 -4 0x43bd910
+RELA 0x6a1 4 -4 0x43bd910
+RELA 0x6d4 4 -4 0x43bd910
+RELA 0x708 4 -4 0x43bd910
+RELA 0x73b 4 -4 0x43bd910
+RELA 0x76f 4 -4 0x43bd910
+RELA 0x7a2 4 -4 0x43bd910
+RELA 0x7d6 4 -4 0x43bd910
+RELA 0x809 4 -4 0x43bd910
+RELA 0x83d 4 -4 0x43bd910
+RELA 0x870 4 -4 0x43bd910
+arm 0x44f9246 0x44f9278 c604026c 0x6c
+arm 0x44f93e9 0x44f941b c604026d 0x6d
+arm 0x44f9338 0x44f936a c6040254 0x54
+arm 0x44f9373 0x44f93a5 c6040274 0x74
+arm 0x44f9281 0x44f92b3 c6040253 0x53
+arm 0x44f9424 0x44f9456 c6040273 0x73
+arm 0x44f945f 0x44f9491 c6040276 0x76
+arm 0x44f93ae 0x44f93e0 c6040264 0x64
+arm 0x44f94cf 0x44f9501 c6040262 0x62
+arm 0x44f92bc 0x44f92ff c6040277 0x77
+arm 0x44f9497 0x44f94c9 c604027a 0x7a
+object 70a9be65c69d16446f146f67a4336bb175bf7571266fcd1a01b5e641c906bae0 diff [73, 74, 75, 76, 89, 90, 91, 92, 307, 308, 309, 310, 894, 895, 896, 897, 959, 960, 961, 962, 1019, 1020, 1021, 1022, 1070, 1071, 1072, 1073, 1125, 1126, 1127, 1128, 1179, 1180, 1181, 1182, 1233, 1234, 1235, 1236, 1285, 1286, 1287, 1288, 1336, 1337, 1338, 1339, 1388, 1389, 1390, 1391, 1439, 1440, 1441, 1442, 1491, 1492, 1493, 1494, 1542, 1543, 1544, 1545, 1594, 1595, 1596, 1597, 1645, 1646, 1647, 1648, 1697, 1698, 1699, 1700, 1748, 1749, 1750, 1751, 1800, 1801, 1802, 1803, 1851, 1852, 1853, 1854, 1903, 1904, 1905, 1906, 1954, 1955, 1956, 1957, 2006, 2007, 2008, 2009, 2057, 2058, 2059, 2060, 2109, 2110, 2111, 2112, 2160, 2161, 2162, 2163] placed 9a373b18ba768eb6b28f623d98283d6c546318b2ce5b7333dc8efa0d3146a287 diff []
+caller 0x5195870 0x5195ab8 FDE 0x520a860 0x520b0e7 _RINvXsc_NtCsk1eeY0JCzPs_9rmp_serde6encodeINtB6_8CompoundINtNtCslNYArtu3iFV_5alloc3vec3VechEINtNtB8_6config15StructMapConfigNtB1u_13DefaultConfigEENtNtCsgGh3pKNTX1T_10serde_core3ser15SerializeStruct15serialize_fieldNtCsgK8DTFzdkhN_13order_writers16OrderDescriptionEB3s_
+visitor CIE 0xca6ed8 1400000000000000017a5200017810011b0c070890010000 FDE 0xf62b3c 3800000068bc2b001c7d2a048708000000420e10420e18420e20410e28440e4083058c048e038f020328030e28410e20420e18420e10420e08410e40
+dispatch 0x91e298 [102, 521, 344, 403, 161, 580, 639, 462, 751, 220, 695] 2ec68e04d1c78e0420c78e045bc78e0469c68e040cc88e0447c88e0496c78e04b7c88e04a4c68e047fc88e04
+RELA 0x49 2 -4 0x91e298
+RELA 0x59 2 -4 0x91e298
+callee 0x57cfd20 926 901 48157fe74af1913eae873c7f63667a77c70d67976300a4fd0a33f068e2ffc90b 87cb35043bdcbf4b393c93b321dc308100eb4ee02e3757120cddfa5abeea6716 _RINvNtNtCsjWz9humSjqx_3rmp6encode4uint10write_uintINtNtCslNYArtu3iFV_5alloc3vec3VechEECsgK8DTFzdkhN_13order_writers
+extent mismatch
+RELA 0x133 4 -4 0x57cfd20
+callee 0x5963a10 142 142 c10ebdaa5d0aeb47f00439a82a0e64fa4b7852702a972e58507af4dcde793ea8 37f864d40da7794e460e18291f2e0762d6b0a6b0656e4d9dd13edb27ea145db0 _RINvNvMs2_NtCslNYArtu3iFV_5alloc7raw_vecINtB8_11RawVecInnerpE7reserve21do_reserve_and_handleNtNtBa_5alloc6GlobalECsgK8DTFzdkhN_13order_writers
+helper diff [19, 20, 21, 96, 97, 98, 99, 138, 139, 140] relocations [19, 96, 138]
+RELA 0x37e 4 -4 0x5963a10
+RELA 0x3bf 4 -4 0x5963a10
+RELA 0x3fb 4 -4 0x5963a10
+RELA 0x42e 4 -4 0x5963a10
+RELA 0x465 4 -4 0x5963a10
+RELA 0x49b 4 -4 0x5963a10
+RELA 0x4d1 4 -4 0x5963a10
+RELA 0x505 4 -4 0x5963a10
+RELA 0x538 4 -4 0x5963a10
+RELA 0x56c 4 -4 0x5963a10
+RELA 0x59f 4 -4 0x5963a10
+RELA 0x5d3 4 -4 0x5963a10
+RELA 0x606 4 -4 0x5963a10
+RELA 0x63a 4 -4 0x5963a10
+RELA 0x66d 4 -4 0x5963a10
+RELA 0x6a1 4 -4 0x5963a10
+RELA 0x6d4 4 -4 0x5963a10
+RELA 0x708 4 -4 0x5963a10
+RELA 0x73b 4 -4 0x5963a10
+RELA 0x76f 4 -4 0x5963a10
+RELA 0x7a2 4 -4 0x5963a10
+RELA 0x7d6 4 -4 0x5963a10
+RELA 0x809 4 -4 0x5963a10
+RELA 0x83d 4 -4 0x5963a10
+RELA 0x870 4 -4 0x5963a10
+arm 0x520a8c6 0x520a8f8 c604026c 0x6c
+arm 0x520aa69 0x520aa9b c604026d 0x6d
+arm 0x520a9b8 0x520a9ea c6040254 0x54
+arm 0x520a9f3 0x520aa25 c6040274 0x74
+arm 0x520a901 0x520a933 c6040253 0x53
+arm 0x520aaa4 0x520aad6 c6040273 0x73
+arm 0x520aadf 0x520ab11 c6040276 0x76
+arm 0x520aa2e 0x520aa60 c6040264 0x64
+arm 0x520ab4f 0x520ab81 c6040262 0x62
+arm 0x520a93c 0x520a97f c6040277 0x77
+arm 0x520ab17 0x520ab49 c604027a 0x7a
+object 70a9be65c69d16446f146f67a4336bb175bf7571266fcd1a01b5e641c906bae0 diff [73, 74, 75, 76, 89, 90, 91, 92, 307, 308, 309, 894, 895, 896, 959, 960, 961, 1019, 1020, 1021, 1070, 1071, 1072, 1125, 1126, 1127, 1179, 1180, 1181, 1233, 1234, 1235, 1285, 1286, 1287, 1336, 1337, 1338, 1388, 1389, 1390, 1439, 1440, 1441, 1491, 1492, 1493, 1542, 1543, 1544, 1594, 1595, 1596, 1645, 1646, 1647, 1697, 1698, 1699, 1748, 1749, 1750, 1800, 1801, 1802, 1851, 1852, 1853, 1903, 1904, 1905, 1954, 1955, 1956, 2006, 2007, 2008, 2057, 2058, 2059, 2109, 2110, 2111, 2160, 2161, 2162] placed e465275f24f91390d7115bf4999425228cf592a6d1a2e23156185db53c17ff50 diff []
+FDEs 12 raw, placed, fields [7711, 8260, 156]

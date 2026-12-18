@@ -1,0 +1,117 @@
+{
+  "target": {
+    "path": "artifacts/node/115/hl-node",
+    "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
+  },
+  "windows": [],
+  "replacements": [
+    {
+      "component": "orderbook",
+      "target": "node115",
+      "start": 49999728,
+      "end": 50001188,
+      "id": "node115-alt-decode8-2faef70",
+      "label": "<<alt_state_decode::book::Level<_> as serde_core::de::Deserialize>::deserialize::__Visitor<alt_state_decode::book::PerpMarket> as serde_core::de::Visitor>::visit_seq::<serde_core:: (0x2faef70)",
+      "prior_candidate": {
+        "id": "node115-alt-decode8-2faef70",
+        "label": "<<alt_state_decode::book::Level<_> as serde_core::de::Deserialize>::deserialize::__Visitor<alt_state_decode::book::PerpMarket> as serde_core::de::Visitor>::visit_seq::<serde_core:: (0x2faef70)",
+        "component": "orderbook",
+        "target": "node115",
+        "start": 49999728,
+        "end": 50001188,
+        "target_body_sha256": "99ecd0dbe1b8ec0745802e4536aec357ae9d66fc162682b8df5870a0142900ef",
+        "source": {
+          "path": "research/work-items/RE-008-alt-exchange-book-records/bodies.bin",
+          "encoding": "binary",
+          "offset": 149540,
+          "length": 1460,
+          "body_sha256": "2700c5a6f41bcbd7e9c59e3e33c1eb2a5fe4a6c6168606c20e7a75a63163b3d5"
+        },
+        "source_kind": "first-party clean-room rebuild",
+        "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
+        "evidence": "research/work-items/RE-008-alt-exchange-book-records/census.json",
+        "relocations": {
+          "path": "research/work-items/RE-008-alt-exchange-book-records/census.json",
+          "pointer": [
+            "windows",
+            131,
+            "relocations"
+          ]
+        }
+      },
+      "target_body_sha256": "99ecd0dbe1b8ec0745802e4536aec357ae9d66fc162682b8df5870a0142900ef",
+      "source": {
+        "path": "research/work-items/RE-006-level-bytes-2faef70/bodies.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "body_sha256": "99ecd0dbe1b8ec0745802e4536aec357ae9d66fc162682b8df5870a0142900ef"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "evidence": "research/work-items/RE-006-level-bytes-2faef70/windows.json",
+      "relocations": null,
+      "boundary_basis": "Complete #115 Level visitor FDE, CFI, LSDA and rustc 1.95.0 post-ThinLTO STT_FUNC with target-assisted ELF placement"
+    },
+    {
+      "component": "orderbook",
+      "target": "node115",
+      "start": 50001200,
+      "end": 50002660,
+      "id": "node115-alt-decode8-2faf530",
+      "label": "<<alt_state_decode::book::Level<_> as serde_core::de::Deserialize>::deserialize::__Visitor<alt_state_decode::book::PerpMarket> as serde_core::de::Visitor>::visit_seq::<serde_core:: (0x2faf530)",
+      "prior_candidate": {
+        "id": "node115-alt-decode8-2faf530",
+        "label": "<<alt_state_decode::book::Level<_> as serde_core::de::Deserialize>::deserialize::__Visitor<alt_state_decode::book::PerpMarket> as serde_core::de::Visitor>::visit_seq::<serde_core:: (0x2faf530)",
+        "component": "orderbook",
+        "target": "node115",
+        "start": 50001200,
+        "end": 50002660,
+        "target_body_sha256": "973d055cd145920aa1595c17156a62558a3611168d7a5678be9a88aae039faf9",
+        "source": {
+          "path": "research/work-items/RE-008-alt-exchange-book-records/bodies.bin",
+          "encoding": "binary",
+          "offset": 149540,
+          "length": 1460,
+          "body_sha256": "2700c5a6f41bcbd7e9c59e3e33c1eb2a5fe4a6c6168606c20e7a75a63163b3d5"
+        },
+        "source_kind": "first-party clean-room rebuild",
+        "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
+        "evidence": "research/work-items/RE-008-alt-exchange-book-records/census.json",
+        "relocations": {
+          "path": "research/work-items/RE-008-alt-exchange-book-records/census.json",
+          "pointer": [
+            "windows",
+            132,
+            "relocations"
+          ]
+        }
+      },
+      "target_body_sha256": "973d055cd145920aa1595c17156a62558a3611168d7a5678be9a88aae039faf9",
+      "source": {
+        "path": "research/work-items/RE-006-level-bytes-2faef70/bodies.bin",
+        "encoding": "binary",
+        "offset": 1460,
+        "body_sha256": "973d055cd145920aa1595c17156a62558a3611168d7a5678be9a88aae039faf9"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "evidence": "research/work-items/RE-006-level-bytes-2faef70/windows.json",
+      "relocations": null,
+      "boundary_basis": "Complete #115 Level visitor FDE, CFI, LSDA and rustc 1.95.0 post-ThinLTO STT_FUNC with target-assisted ELF placement"
+    }
+  ],
+  "comparisons": [
+    {
+      "start": 49999728,
+      "raw_sha256": "2700c5a6f41bcbd7e9c59e3e33c1eb2a5fe4a6c6168606c20e7a75a63163b3d5",
+      "raw_equal": 1384,
+      "placed_equal": 1460,
+      "fields": 22
+    },
+    {
+      "start": 50001200,
+      "raw_sha256": "2700c5a6f41bcbd7e9c59e3e33c1eb2a5fe4a6c6168606c20e7a75a63163b3d5",
+      "raw_equal": 1379,
+      "placed_equal": 1460,
+      "fields": 22
+    }
+  ]
+}
