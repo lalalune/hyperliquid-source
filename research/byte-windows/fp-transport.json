@@ -6101,6 +6101,32 @@
           "relocations"
         ]
       }
+    },
+    {
+      "id": "node115-fp-transport-alert-decoder-477ad40",
+      "label": "IP limiter AlertConfig initial JSON struct decoder (0x477ad40)",
+      "component": "transport",
+      "target": "node115",
+      "start": 74952000,
+      "end": 74955723,
+      "target_body_sha256": "04ed177ffcfb502046dc51cad28a9272dd31ed8c764477a236c78342e38bbc3d",
+      "source": {
+        "path": "research/work-items/RE-012-i3911-alert-decoder/rebuilt.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "body_sha256": "bbc479e4625ba734dfac276bc74a73c2d4556572f3c97452a94e8ee4b78ab0b0"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Complete FDE equal to the compiler function outside its relocation fields",
+      "evidence": "research/work-items/RE-012-i3911-alert-decoder/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-012-i3911-alert-decoder/records.json",
+        "pointer": [
+          "records",
+          0,
+          "relocations"
+        ]
+      }
     }
   ]
 }
