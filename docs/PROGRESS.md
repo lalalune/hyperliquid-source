@@ -8,33 +8,33 @@ Full-scope acceptance reviewed on **2026-12-17**.
 
 | Required node component | Accepted gates | Milestones | Compared implementation bytes | Registered implementation windows |
 | --- | ---: | ---: | ---: | ---: |
-| [Foundation utilities](COMPONENTS.md#foundation) | 3/4 | 75% | 4,463,174 | 5,946 |
+| [Foundation utilities](COMPONENTS.md#foundation) | 3/4 | 75% | 4,467,221 | 5,950 |
 | [Serialization fork](COMPONENTS.md#serialization) | 3/4 | 75% | 101,429 | 192 |
-| [Storage and snapshots](COMPONENTS.md#storage) | 3/4 | 75% | 95,341 | 127 |
-| [Network transport](COMPONENTS.md#transport) | 3/4 | 75% | 134,024 | 241 |
-| [Consensus](COMPONENTS.md#consensus) | 3/4 | 75% | 283,491 | 692 |
+| [Storage and snapshots](COMPONENTS.md#storage) | 3/4 | 75% | 95,747 | 128 |
+| [Network transport](COMPONENTS.md#transport) | 3/4 | 75% | 134,886 | 242 |
+| [Consensus](COMPONENTS.md#consensus) | 3/4 | 75% | 284,403 | 695 |
 | [Node runtime and gossip](COMPONENTS.md#node-runtime) | 3/4 | 75% | 426,770 | 741 |
-| [Block execution and state](COMPONENTS.md#abci) | 3/4 | 75% | 797,359 | 2,159 |
-| [Action wire and signing](COMPONENTS.md#action-wire) | 3/4 | 75% | 3,924,773 | 4,033 |
+| [Block execution and state](COMPONENTS.md#abci) | 3/4 | 75% | 797,966 | 2,160 |
+| [Action wire and signing](COMPONENTS.md#action-wire) | 3/4 | 75% | 3,934,513 | 4,045 |
 | [Action dispatch and handlers](COMPONENTS.md#action-dispatch) | 3/4 | 75% | 663,845 | 664 |
 | [Exchange orchestration](COMPONENTS.md#exchange) | 3/4 | 75% | 966,660 | 747 |
 | [Order books and matching](COMPONENTS.md#orderbook) | 3/4 | 75% | 1,306,284 | 1,206 |
 | [Clearinghouses and risk](COMPONENTS.md#risk) | 3/4 | 75% | 507,079 | 876 |
-| [Assets and fixed-point quantities](COMPONENTS.md#assets) | 3/4 | 75% | 648,078 | 750 |
+| [Assets and fixed-point quantities](COMPONENTS.md#assets) | 3/4 | 75% | 671,538 | 767 |
 | [Fees and volume](COMPONENTS.md#fees) | 3/4 | 75% | 377,560 | 394 |
 | [Vaults and subaccounts](COMPONENTS.md#vaults) | 3/4 | 75% | 303,825 | 260 |
 | [Bridge and withdrawals](COMPONENTS.md#bridge) | 3/4 | 75% | 291,297 | 336 |
 | [HyperEVM execution](COMPONENTS.md#evm) | 3/4 | 75% | 903,834 | 532 |
 | [Staking and validator lifecycle](COMPONENTS.md#staking) | 3/4 | 75% | 937,813 | 739 |
-| [DEX registry](COMPONENTS.md#dex-registry) | 3/4 | 75% | 682,745 | 622 |
+| [DEX registry](COMPONENTS.md#dex-registry) | 3/4 | 75% | 682,779 | 624 |
 | [Remaining L1 state helpers](COMPONENTS.md#l1-shared) | 3/4 | 75% | 649,928 | 562 |
-| [Info API](COMPONENTS.md#info-api) | 3/4 | 75% | 244,223 | 545 |
+| [Info API](COMPONENTS.md#info-api) | 3/4 | 75% | 244,478 | 546 |
 | [EVM JSON-RPC](COMPONENTS.md#evm-rpc) | 3/4 | 75% | 175,572 | 154 |
 | [Global configuration](COMPONENTS.md#constants) | 4/4 | 100% | 36,755 | 45 |
 
 Accepted full-scope gates: **70/92**.
 
-**381 active Rust implementation areas · 380 top-level Cargo manifests · 12063 #115 research work items.**
+**381 active Rust implementation areas · 380 top-level Cargo manifests · 12088 #115 research work items.**
 
 These inventory counts describe available work, not completed components.
 
@@ -48,18 +48,18 @@ These inventory counts describe available work, not completed components.
 | Components fully built | 23/23 | 100.00% |
 | Components with full behavioral validation | 23/23 | 100.00% |
 | Components with full code/data identity | 1/23 | 4.35% |
-| Target .text bytes compared | 67,334,407/83,719,936 | 80.42816% |
-| Target .text bytes raw-equal | 64,556,810/83,719,936 | 77.11044% |
-| Target .text bytes relocation-qualified | 67,260,781/83,719,936 | 80.34022% |
+| Target .text bytes compared | 67,403,326/83,719,936 | 80.51048% |
+| Target .text bytes raw-equal | 64,620,237/83,719,936 | 77.18620% |
+| Target .text bytes relocation-qualified | 67,330,352/83,719,936 | 80.42332% |
 | Non-.text file-backed bytes compared | 6,540,069/22,176,096 | 29.49153% |
 | Non-.text file-backed bytes raw-equal | 6,540,069/22,176,096 | 29.49153% |
-| Whole-ELF bytes compared | 73,874,476/105,896,032 | 69.76133% |
-| Whole-ELF bytes raw-equal | 71,096,879/105,896,032 | 67.13838% |
-| First-party .text bytes compared | 18,921,859/83,719,936 | 22.60138% |
-| Indexed unwind starts with a comparison window at the same address | 125,745/135,313 | 92.92899% |
+| Whole-ELF bytes compared | 73,943,395/105,896,032 | 69.82641% |
+| Whole-ELF bytes raw-equal | 71,160,306/105,896,032 | 67.19827% |
+| First-party .text bytes compared | 18,962,182/83,719,936 | 22.64954% |
+| Indexed unwind starts with a comparison window at the same address | 125,817/135,313 | 92.98220% |
 | Component work areas with registered Rust paths | 23/23 | 100.00% |
 | Active `src/` Rust areas registered in `components.json` | 378/381 | 99.21% |
-| Research work items with top-level `MANIFEST.sha256`/`manifest.sha256` | 11,934/12,063 | 98.93% |
+| Research work items with top-level `MANIFEST.sha256`/`manifest.sha256` | 11,959/12,088 | 98.93% |
 | Tracked research questions with reviewed evidence | 4/5 | 80.00% |
 
 Gate percentages require acceptance of the full component scope.
@@ -81,11 +81,11 @@ reconstruction. Published artifacts and bitcode alone do not prove a source buil
 | --- | --- | ---: | ---: | ---: |
 | node115 | compiler-builtins | 3,003/3,003 (100.00%) | 18/18 (100.00%) | 18/18 (100.00%) |
 | node115 | native-libraries | 7,132,888/7,132,888 (100.00%) | 12,353/12,353 (100.00%) | 12,353/12,353 (100.00%) |
-| node115 | rust-alloc | 6,465,832/6,609,622 (97.82%) | 5,584/10,305 (54.19%) | 10,299/10,305 (99.94%) |
-| node115 | rust-core | 6,950,475/7,149,944 (97.21%) | 9,820/19,667 (49.93%) | 19,655/19,667 (99.94%) |
-| node115 | rust-std | 507,901/527,910 (96.21%) | 610/1,278 (47.73%) | 1,275/1,278 (99.77%) |
+| node115 | rust-alloc | 6,472,782/6,616,882 (97.82%) | 5,584/10,310 (54.16%) | 10,304/10,310 (99.94%) |
+| node115 | rust-core | 6,954,312/7,154,076 (97.21%) | 9,820/19,671 (49.92%) | 19,659/19,671 (99.94%) |
+| node115 | rust-std | 508,312/528,384 (96.20%) | 610/1,279 (47.69%) | 1,276/1,279 (99.77%) |
 | node115 | socket2 | 454/454 (100.00%) | 2/2 (100.00%) | 2/2 (100.00%) |
-| node115 | vendored-crates | 25,637,285/26,986,309 (95.00%) | 36,548/59,576 (61.35%) | 59,466/59,576 (99.82%) |
+| node115 | vendored-crates | 25,652,722/27,003,039 (95.00%) | 36,551/59,596 (61.33%) | 59,488/59,596 (99.82%) |
 | node115 | zstandard | 2,418/2,418 (100.00%) | 2/2 (100.00%) | 2/2 (100.00%) |
 
 ### Unmatched candidates with different extents
@@ -149,11 +149,11 @@ Both complete source and target extents are authenticated. These candidates have
 
 ## Full target coverage
 
-Compared .text: 67,334,407/83,719,936 bytes (80.42816%). Raw-equal positions: 64,556,810/83,719,936 (77.11044%). Whole ELF reproduced: no.
+Compared .text: 67,403,326/83,719,936 bytes (80.51048%). Raw-equal positions: 64,620,237/83,719,936 (77.18620%). Whole ELF reproduced: no.
 
 Compared non-.text file-backed data: 6,540,069/22,176,096 bytes (29.49153%). Raw-equal positions: 6,540,069/22,176,096 (29.49153%).
 
-Of 135,313 node #115 unwind-index entries, 125,745 start at the address of a compared code window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 19 compared code windows that start elsewhere; their 63,607 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
+Of 135,313 node #115 unwind-index entries, 125,817 start at the address of a compared code window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 19 compared code windows that start elsewhere; their 63,607 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
 | Whole ELF bytes | .text bytes | Other executable bytes | Allocated data/metadata bytes | Zero-fill bytes |
 | ---: | ---: | ---: | ---: | ---: |
@@ -23113,7 +23113,8 @@ Of 135,313 node #115 unwind-index entries, 125,745 start at the address of a com
 | [<alloc::collections::btree::map::BTreeMap<state::Address, (alloc::collections::btree::map::BTreeMap<state::Address, ()>, u64)> as core::iter::traits::collect::FromIterator<(state::Address, (alloc::collections::btree::map::BTreeMap<state::Address, ()>, u64))>>::from_iter::<alloc::collections::vec_deque::into_iter::IntoIter<(state::Address, (alloc::collections::btree::map::BTreeMap<state::Address, ()>, u64))>> (representative layout, 0x3884c80)](../research/work-items/RE-001-ring-rows-3884c80/census.json) | `0x3884c80..0x3884e55` | Rust 1.95.0 alloc BTreeMap from_iter, representative 56-byte row | 414/469 (88.27%) |
 | [<alloc::collections::btree::map::BTreeMap<state::Key, core::option::Option<[u64; 4: usize]>> as core::iter::traits::collect::FromIterator<(state::Key, core::option::Option<[u64; 4: usize]>)>>::from_iter::<alloc::collections::vec_deque::into_iter::IntoIter<(state::Key, core::option::Option<[u64; 4: usize]>)>> (representative layout, 0x38859c0)](../research/work-items/RE-001-ring-rows-3884c80/census.json) | `0x38859c0..0x3885b5d` | Rust 1.95.0 alloc BTreeMap from_iter, representative 56-byte row | 379/413 (91.77%) |
 | [L1Map deque search, 176-byte key and 128-byte value (layout model)](../research/work-items/RE-001-node115-l1map-action-search/census.json) | `0x4555d80..0x4555f31` | Rust 1.95.0 alloc VecDeque::binary_search_by | 413/433 (95.38%) |
-| [BTreeMap vacant event insertion in deposit tracker (0x370d730)](../research/work-items/RE-010-i3917-bridge-event-vacancy/records.json) | `0x370d730..0x370d93b` | rustc 1.95.0 linked ThinLTO bridge tracker probe | 482/523 (92.16%) |
+| [Vec of owned round outcomes in apply_block (0x236eaa0)](../research/work-items/RE-009-node115-abci-outcome-collector/census.json) | `0x236eaa0..0x236f453` | Rust 1.95.0 alloc on an independent owning ring or tree iterator | 2,302/2,483 (92.71%) |
+| [BTreeSet::from_iter, 32-byte records from flattened consensus rows (0x22bc9a0)](../research/work-items/RE-001-node115-flat-value-set/census.json) | `0x22bc9a0..0x22bce46` | Rust 1.95.0 ThinLTO, layout representatives | 1,148/1,190 (96.47%) |
 | [<alloc::collections::btree::map::BTreeMap<state::Account, u64> as core::iter::traits::collect::FromIterator<(state::Account, u64)>>::from_iter::<alloc::collections::vec_deque::into_iter::IntoIter<(state::Account, u64)>> (representative layout, 0x388b2b0)](../research/work-items/RE-001-event-promote-388ce10/census.json) | `0x388b2b0..0x388b43c` | Rust 1.95.0 alloc BTreeMap from_iter, representative ring layout | 362/396 (91.41%) |
 | [<alloc::collections::btree::map::BTreeMap<state::Hash, state::Proposal> as core::iter::traits::collect::FromIterator<(state::Hash, state::Proposal)>>::from_iter::<alloc::collections::vec_deque::into_iter::IntoIter<(state::Hash, state::Proposal)>> (representative layout, 0x388c290)](../research/work-items/RE-001-event-promote-388ce10/census.json) | `0x388c290..0x388c443` | Rust 1.95.0 alloc BTreeMap from_iter, representative ring layout | 391/435 (89.89%) |
 | [<alloc::collections::btree::map::BTreeMap<state::EventId, state::Deposit> as core::iter::traits::collect::FromIterator<(state::EventId, state::Deposit)>>::from_iter::<alloc::collections::vec_deque::into_iter::IntoIter<(state::EventId, state::Deposit)>> (representative layout, 0x388ce10)](../research/work-items/RE-001-event-promote-388ce10/census.json) | `0x388ce10..0x388cfb1` | Rust 1.95.0 alloc BTreeMap from_iter, representative ring layout | 383/417 (91.85%) |
@@ -23122,11 +23123,17 @@ Of 135,313 node #115 unwind-index entries, 125,745 start at the address of a com
 | [<alloc::collections::btree::map::BTreeMap<state::Key, state::Data> as core::iter::traits::collect::FromIterator<(state::Key, state::Data)>>::from_iter::<alloc::collections::vec_deque::into_iter::IntoIter<(state::Key, state::Data)>> (representative layout, 0x38933f0)](../research/work-items/RE-001-subdeployer-3892680/census.json) | `0x38933f0..0x38935d4` | Rust 1.95.0 alloc BTreeMap from_iter, representative ring layout | 429/484 (88.64%) |
 | [BTreeSet from chained validator addresses (0x451d300)](../research/work-items/RE-008-staking-validator-union-451d300/census.json) | `0x451d300..0x451d48b` | sysroot-crate rebuild | 355/395 (89.87%) |
 | [Vec from cloned extra addresses and profile keys (0x3dd08a0)](../research/work-items/RE-008-staking-validator-union-451d300/census.json) | `0x3dd08a0..0x3dd0d63` | sysroot-crate rebuild | 1,176/1,219 (96.47%) |
+| [BTreeSet::from_iter, consumed 20-byte addresses absent from the exclusion tree (0x22bd560)](../research/work-items/RE-001-node115-owner-exclusion-set/census.json) | `0x22bd560..0x22bdafd` | Rust 1.95.0 ThinLTO, layout representatives | 1,359/1,437 (94.57%) |
+| [Retired signer Vec collection before history pruning (0x3d6c410)](../research/work-items/RE-008-staking-retired-signers-3d6c410/census.json) | `0x3d6c410..0x3d6c78d` | sysroot-crate rebuild | 866/893 (96.98%) |
+| [BTreeMap vacant event insertion in deposit tracker (0x370d730)](../research/work-items/RE-010-i3917-bridge-event-vacancy/records.json) | `0x370d730..0x370d93b` | rustc 1.95.0 linked ThinLTO bridge tracker probe | 482/523 (92.16%) |
 | [<alloc::collections::btree::map::BTreeMap<state::Key, core::option::Option<[u64; 4: usize]>>>::remove::<state::Key> (representative layout, 0x3902f30)](../research/work-items/RE-001-tagged-remove-3902f30/census.json) | `0x3902f30..0x390318a` | Rust 1.95.0 alloc BTreeMap remove, representative tagged key | 574/602 (95.35%) |
 | [<alloc::collections::btree::map::BTreeMap<state::Item, ()>>::insert (representative layout, 0x3900910)](../research/work-items/RE-001-settlement-insert-3900910/census.json) | `0x3900910..0x3900af3` | Rust 1.95.0 alloc BTreeMap insert, representative 152-byte settlement key | 471/483 (97.52%) |
 | [<alloc::collections::btree::map::BTreeMap<_, _, _> as core::clone::Clone>::clone::clone_subtree::<[u8; 32: usize], state::Value, alloc::alloc::Global> (representative layout, 0x39221a0)](../research/work-items/RE-001-snapshot-clone-39221a0/census.json) | `0x39221a0..0x39228e3` | Rust 1.95.0 alloc BTreeMap clone_subtree, representative validator member layout | 1,713/1,859 (92.15%) |
-| [Vec of owned round outcomes in apply_block (0x236eaa0)](../research/work-items/RE-009-node115-abci-outcome-collector/census.json) | `0x236eaa0..0x236f453` | Rust 1.95.0 alloc on an independent owning ring or tree iterator | 2,302/2,483 (92.71%) |
-| [BTreeSet::from_iter, 32-byte records from flattened consensus rows (0x22bc9a0)](../research/work-items/RE-001-node115-flat-value-set/census.json) | `0x22bc9a0..0x22bce46` | Rust 1.95.0 ThinLTO, layout representatives | 1,148/1,190 (96.47%) |
+| [alloc Vec::from_iter on time-lock path pairs, non-directories](../research/work-items/RE-012-node115-node-time-lock-directory/projections/census.json) | `0x1540a40..0x1540d80` | sysroot-crate rebuild | 760/832 (91.35%) |
+| [alloc Vec::from_iter on time-lock path pairs, directories](../research/work-items/RE-012-node115-node-time-lock-directory/projections/census.json) | `0x153f470..0x153f7b0` | sysroot-crate rebuild | 761/832 (91.47%) |
+| [BTreeSet::from_iter, live slab OIDs chained with secondary keys (0x22ba390)](../research/work-items/RE-001-node115-slab-oid-sets/census.json) | `0x22ba390..0x22bad85` | Rust 1.95.0 ThinLTO, layout representatives | 2,473/2,549 (97.02%) |
+| [BTreeSet::from_iter, live slab OIDs chained with secondary keys, second placement (0x22bf3b0)](../research/work-items/RE-001-node115-slab-oid-sets/census.json) | `0x22bf3b0..0x22bfda5` | Rust 1.95.0 ThinLTO, layout representatives | 2,469/2,549 (96.86%) |
+| [Vec<u32>::IntoIter::try_fold, perpetual asset group check (0x2706300)](../research/work-items/RE-001-node115-perp-asset-fold/census.json) | `0x2706300..0x27064f2` | Rust 1.95.0 ThinLTO, layout representatives | 487/498 (97.79%) |
 | [VecDeque partition_point, 80-byte rows, inclusive (0x24c4480)](../research/work-items/RE-001-node115-range-2dbd7c0/census.json) | `0x24c4480..0x24c4613` | sysroot and published-crate rebuild | 383/403 (95.04%) |
 | [VecDeque partition_point, 80-byte rows, strict (0x24c4df0)](../research/work-items/RE-001-node115-range-2dbd7c0/census.json) | `0x24c4df0..0x24c4f84` | sysroot and published-crate rebuild | 384/404 (95.05%) |
 | [VecDeque partition_point, 80-byte rows, strict (0x57f2990)](../research/work-items/RE-001-node115-range-2dbd7c0/census.json) | `0x57f2990..0x57f2b4f` | sysroot and published-crate rebuild | 432/447 (96.64%) |
@@ -23136,8 +23143,6 @@ Of 135,313 node #115 unwind-index entries, 125,745 start at the address of a com
 | [<alloc::collections::btree::map::BTreeMap<_, _, _> as core::clone::Clone>::clone::clone_subtree::<u8, state::Value, alloc::alloc::Global> (representative layout, 0x391ef70)](../research/work-items/RE-001-ring-clones-38dd950/census.json) | `0x391ef70..0x391f5b6` | Rust 1.95.0 BTreeMap clone_subtree | 1,482/1,606 (92.28%) |
 | [<alloc::collections::btree::map::BTreeMap<_, _, _> as core::clone::Clone>::clone::clone_subtree::<u64, state::Average, alloc::alloc::Global> (representative layout, 0x39228f0)](../research/work-items/RE-001-mark-average-39228f0/census.json) | `0x39228f0..0x3922d37` | Rust 1.95.0 alloc BTreeMap clone_subtree, representative moving average layout | 1,003/1,095 (91.60%) |
 | [<alloc::collections::btree::map::BTreeMap<_, _, _> as core::clone::Clone>::clone::clone_subtree::<u64, state::Tier, alloc::alloc::Global> (representative layout, 0x3921d90)](../research/work-items/RE-001-tier-clone-3921d90/census.json) | `0x3921d90..0x392219d` | Rust 1.95.0 alloc BTreeMap clone_subtree, representative margin tier layout | 945/1,037 (91.13%) |
-| [BTreeSet::from_iter, consumed 20-byte addresses absent from the exclusion tree (0x22bd560)](../research/work-items/RE-001-node115-owner-exclusion-set/census.json) | `0x22bd560..0x22bdafd` | Rust 1.95.0 ThinLTO, layout representatives | 1,359/1,437 (94.57%) |
-| [Retired signer Vec collection before history pruning (0x3d6c410)](../research/work-items/RE-008-staking-retired-signers-3d6c410/census.json) | `0x3d6c410..0x3d6c78d` | sysroot-crate rebuild | 866/893 (96.98%) |
 | [alloc (rustc-1.95.0-sysroot) <btree_map::IntoIter<K,V> as Drop>::drop for a probe row layout [stand-in types; owner unknown] (0x393bc90)](../research/work-items/RE-002-node115-alloc-ring-row-units/records.json) | `0x393bc90..0x393bd0a` | sysroot-crate rebuild | 98/122 (80.33%) |
 | [alloc (rustc-1.95.0-sysroot) <vec::IntoIter<(K,V)> as Drop>::drop for a probe row layout [stand-in types; owner unknown] (0x3d61f60)](../research/work-items/RE-002-node115-alloc-ring-row-units/records.json) | `0x3d61f60..0x3d61fe4` | sysroot-crate rebuild | 124/132 (93.94%) |
 | [alloc (rustc-1.95.0-sysroot) <Vec<T> as Drop>::drop (element loop) for a probe element layout [stand-in types; owner unknown] (0x3da7670)](../research/work-items/RE-002-node115-alloc-ring-row-units/records.json) | `0x3da7670..0x3da76e7` | sysroot-crate rebuild | 103/119 (86.55%) |
@@ -36534,6 +36539,8 @@ Of 135,313 node #115 unwind-index entries, 125,745 start at the address of a com
 | [core::ptr::drop_in_place::<FeeTracker> (0x4875820)](../research/work-items/RE-001-node115-l1-tracker-drop/census.json) | `0x4875820..0x4875da1` | rustc 1.95.0 rust-core monomorphization | 1,273/1,409 (90.35%) |
 | [drop_in_place of reference oracle row slice, nested L1Map layout](../research/work-items/RE-001-node115-oracle-row-cleanup/census.json) | `0x4532720..0x4532854` | Rust 1.95.0 core::ptr::drop_in_place with reference oracle key and layout model | 288/308 (93.51%) |
 | [Periodic stream core::ptr::drop_in_place<futures_util::unfold_state::UnfoldState<core::option::Option<f64>,sched::scheduled::ticker::{{closure}}::{{closure}}>>::h5d78c1a7574dc6b5 (0x2decdf0)](../research/work-items/RE-001-foundation-ticker-2cf08b0/census.json) | `0x2decdf0..0x2decef6` | sysroot and published-crate rebuild | 225/262 (85.88%) |
+| [Map::fold counting open proposals for one address (0x37bfea0)](../research/work-items/RE-008-staking-proposal-count-37bfea0/census.json) | `0x37bfea0..0x37c015c` | sysroot-crate rebuild | 676/700 (96.57%) |
+| [Inspect::next updating pending withdrawals (0x3d6b810)](../research/work-items/RE-008-staking-pending-step-3d6b810/census.json) | `0x3d6b810..0x3d6bc26` | sysroot-crate rebuild | 999/1,046 (95.51%) |
 | [core drop_in_place for EVM pool in-place collection guard](../research/work-items/RE-001-node115-evm-pool-prune/records.json) | `0x3d56b90..0x3d56c4e` | Rust 1.95.0 ThinLTO, layout probe | 170/190 (89.47%) |
 | [std::sys::backtrace::__rust_end_short_backtrace for rust_oom](../research/work-items/RE-001-node115-reserve-growth/comparison.json) | `0x5c78370..0x5c78379` | Placed Rust allocation failure dispatch | 9/9 (100.00%) |
 | [std::__rust_alloc_error_handler](../research/work-items/RE-001-node115-reserve-growth/comparison.json) | `0x5c827a0..0x5c827b3` | Placed Rust allocation failure dispatch | 19/19 (100.00%) |
@@ -37566,6 +37573,7 @@ Of 135,313 node #115 unwind-index entries, 125,745 start at the address of a com
 | [std BufWriter<blake3::Hasher> drop for recursive root leaves](../research/work-items/RE-001-node115-blake3-buffer-drop/census.json) | `0x141b0e0..0x141b1df` | sysroot-crate rebuild | 219/255 (85.88%) |
 | [sysroot hashbrown reserve_rehash, foldhash, 64-byte buckets (0x4efb820)](../research/work-items/RE-001-node115-foldhash-growth/census.json) | `0x4efb820..0x4efbdb6` | Rust 1.95.0 ThinLTO std HashMap model, shared body | 1,390/1,430 (97.20%) |
 | [sysroot hashbrown reserve_rehash, foldhash, 64-byte buckets (0x4efd680)](../research/work-items/RE-001-node115-foldhash-growth/census.json) | `0x4efd680..0x4efdc16` | Rust 1.95.0 ThinLTO std HashMap model, shared body | 1,390/1,430 (97.20%) |
+| [Fee scale search LocalKey::with for quantity lock latch](../research/work-items/RE-004-fees-scale-jobs/census.json) | `0x3f143a0..0x3f1457a` | Rust 1.95.0 ThinLTO | 411/474 (86.71%) |
 | [alloc 1.95.0 _ZN70_$LT$alloc..vec..Vec$LT$T$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17h760961e17a58eb90E](../research/work-items/RE-002-node115-sysroot-btree-sort-wave1/census.json) | `0x23287c0..0x2328847` | rustc 1.95.0 zero-external-dep ThinLTO sysroot rebuild | 115/135 (85.19%) |
 | [alloc 1.95.0 _ZN99_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17h0b981906bd67f23fE](../research/work-items/RE-002-node115-sysroot-btree-sort-wave1/census.json) | `0x246ea90..0x246eb5d` | rustc 1.95.0 zero-external-dep ThinLTO sysroot rebuild | 181/205 (88.29%) |
 | [alloc 1.95.0 _ZN99_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17ha3d0f6b67be64603E](../research/work-items/RE-002-node115-sysroot-btree-sort-wave1/census.json) | `0x246f1d0..0x246f29b` | rustc 1.95.0 zero-external-dep ThinLTO sysroot rebuild | 179/203 (88.18%) |
@@ -83637,6 +83645,23 @@ Of 135,313 node #115 unwind-index entries, 125,745 start at the address of a com
 | [serde::private::ser::content::Content::serialize compact serde_json for Action](../research/work-items/RE-005-content-5109b40/census.json) | `0x5109b40..0x510bc0d` | Rust serde Content serializer from RE-010 harness | 7,797/8,397 (92.85%) |
 | [serde::private::ser::content::Content::serialize pretty serde_json for Action](../research/work-items/RE-005-content-5107960/census.json) | `0x5107960..0x5109b31` | Rust serde Content serializer from RE-010 harness | 7,961/8,657 (91.96%) |
 | [rmp_serde::any_inner for UnvalidatedNamedOutcomeTemplateInstance](../research/work-items/RE-005-named-outcome-493b470/census.json) | `0x493b470..0x493d23e` | Rust rmp-serde 1.3.0 with RE-010 Action reader and TemplateId | 7,259/7,630 (95.14%) |
+| [rmp-serde 1.3.0 SpotMeta ta2 wo map field (0x293e980)](../research/work-items/RE-001-node115-residual-spot-fields/comparison.json) | `0x293e980..0x293ea98` | Rust 1.95.0 ThinLTO rmp-serde SerializeStruct, three probe units | 268/280 (95.71%) |
+| [rmp-serde 1.3.0 SpotMeta ta2 h map field (0x293fcb0)](../research/work-items/RE-001-node115-residual-spot-fields/comparison.json) | `0x293fcb0..0x293fdd1` | Rust 1.95.0 ThinLTO rmp-serde SerializeStruct, three probe units | 277/289 (95.85%) |
+| [Alloy tuple type-check failure for (address,string) (0x3897e00)](../research/work-items/RE-001-abi-error-3897e00/census.json) | `0x3897e00..0x389829e` | alloy-sol-types 1.6.1, rustc 1.95.0 ThinLTO | 1,051/1,182 (88.92%) |
+| [Fee scale search maximum endpoint local join](../research/work-items/RE-004-fees-scale-jobs/census.json) | `0x3b87660..0x3b87c19` | Rust 1.95.0 ThinLTO | 1,346/1,465 (91.88%) |
+| [Fee scale search outer scale local join](../research/work-items/RE-004-fees-scale-jobs/census.json) | `0x3b85a40..0x3b85f61` | Rust 1.95.0 ThinLTO | 1,198/1,313 (91.24%) |
+| [Fee scale search inner quantity local join](../research/work-items/RE-004-fees-scale-jobs/census.json) | `0x3b88a60..0x3b88f90` | Rust 1.95.0 ThinLTO | 1,213/1,328 (91.34%) |
+| [Fee scale search maximum endpoint injected join](../research/work-items/RE-004-fees-scale-jobs/census.json) | `0x35c96c0..0x35c9c77` | Rust 1.95.0 ThinLTO | 1,345/1,463 (91.93%) |
+| [Fee scale search outer scale injected join](../research/work-items/RE-004-fees-scale-jobs/census.json) | `0x35c79b0..0x35c7ee4` | Rust 1.95.0 ThinLTO | 1,218/1,332 (91.44%) |
+| [Fee scale search inner quantity injected join](../research/work-items/RE-004-fees-scale-jobs/census.json) | `0x35cac10..0x35cb143` | Rust 1.95.0 ThinLTO | 1,217/1,331 (91.44%) |
+| [Fee scale search maximum endpoint queued singleton](../research/work-items/RE-004-fees-scale-jobs/census.json) | `0x3717ec0..0x371810a` | Rust 1.95.0 ThinLTO | 527/586 (89.93%) |
+| [Fee scale search outer scale queued right child](../research/work-items/RE-004-fees-scale-jobs/census.json) | `0x371f0f0..0x371f372` | Rust 1.95.0 ThinLTO | 575/642 (89.56%) |
+| [Fee scale search inner quantity queued right child](../research/work-items/RE-004-fees-scale-jobs/census.json) | `0x371fb10..0x371fdae` | Rust 1.95.0 ThinLTO | 603/670 (90.00%) |
+| [Fee scale search inner quantity lock latch callback](../research/work-items/RE-004-fees-scale-jobs/census.json) | `0x371c310..0x371c56d` | Rust 1.95.0 ThinLTO | 543/605 (89.75%) |
+| [Fee scale search inner quantity cross-registry callback](../research/work-items/RE-004-fees-scale-jobs/census.json) | `0x3717010..0x37172ec` | Rust 1.95.0 ThinLTO | 658/732 (89.89%) |
+| [Fee scale search maximum endpoint inline singleton](../research/work-items/RE-004-fees-scale-jobs/census.json) | `0x35c4eb0..0x35c500b` | Rust 1.95.0 ThinLTO | 313/347 (90.20%) |
+| [Fee scale search outer scale inline right child](../research/work-items/RE-004-fees-scale-jobs/census.json) | `0x35c4920..0x35c4a9b` | Rust 1.95.0 ThinLTO | 337/379 (88.92%) |
+| [Fee scale search inner quantity inline right child](../research/work-items/RE-004-fees-scale-jobs/census.json) | `0x35c6260..0x35c63ed` | Rust 1.95.0 ThinLTO | 355/397 (89.42%) |
 | [File marker tokio::runtime::task::raw::poll::h707815fd95cebd8f (0x2b27960)](../research/work-items/RE-001-foundation-marker-poll-2b27960/census.json) | `0x2b27960..0x2b27e78` | sysroot and published-crate rebuild | 1,071/1,304 (82.13%) |
 | [File marker tokio::runtime::task::harness::Harness<T,S>::complete::h1a42c3fe1b77a62d (0x2b36dd0)](../research/work-items/RE-001-foundation-marker-poll-2b27960/census.json) | `0x2b36dd0..0x2b37156` | sysroot and published-crate rebuild | 755/902 (83.70%) |
 | [<&mut rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>> as serde_core::de::Deserializer>::deserialize_enum::<<trigger::UntriggeredOrder<_> as serde_core::de:: (0x2f3aaa0)](../research/work-items/RE-001-node115-foundation-json-trigger-enum/census.json) | `0x2f3aaa0..0x2f3ad66` | sysroot and published-crate rebuild | 668/710 (94.08%) |
@@ -96881,6 +96906,7 @@ Of 135,313 node #115 unwind-index entries, 125,745 start at the address of a com
 | [ABCI Aqav2 h map field (0x3d30c60)](../research/work-items/RE-009-i3923-abci-aqav2-map-fields/census.json) | `0x3d30c60..0x3d30d81` | Rust 1.95.0 MessagePack L1Map field with date key projection | 279/289 (96.54%) |
 | [ABCI Aqav2 wo map field (0x3d35250)](../research/work-items/RE-009-i3923-abci-aqav2-map-fields/census.json) | `0x3d35250..0x3d35368` | Rust 1.95.0 MessagePack L1Map field with date key projection | 270/280 (96.43%) |
 | [Latest risk-free rate, owned MessagePack Serialize (0x5a02200)](../research/work-items/RE-001-node115-rate-owned/records.json) | `0x5a02200..0x5a02453` | rustc 1.95.0 ThinLTO latest-value serializer probe | 559/595 (93.95%) |
+| [ABCI validator_l1_stream_tracker risk_free_rate, pretty JSON (0x4d7d650)](../research/work-items/RE-001-node115-validator-rate-writer/census.json) | `0x4d7d650..0x4d7d8af` | Rust 1.95.0 ThinLTO serde derive borrowed pretty JSON writer | 550/607 (90.61%) |
 | [l1/action Action (92-variant) RMP visit_str (0x2ba1af0)](../research/work-items/RE-007-alt-serde-visitor-links/comparison.json) | `0x2ba1af0..0x2ba2bde` | first-party clean-room rebuild | 4,306/4,334 (99.35%) |
 | [l1/action Action (92-variant) RMP visit_str (0x3662730)](../research/work-items/RE-010-i3924-action-dispatch-peer-relocations/comparison.json) | `0x3662730..0x366381e` | first-party clean-room rebuild | 4,318/4,334 (99.63%) |
 | [l1/action Action (92-variant) RMP visit_str (0x4d67530)](../research/work-items/RE-010-i3924-action-dispatch-peer-relocations/comparison.json) | `0x4d67530..0x4d6861e` | first-party clean-room rebuild | 4,318/4,334 (99.63%) |
@@ -102734,12 +102760,24 @@ Of 135,313 node #115 unwind-index entries, 125,745 start at the address of a com
 | [SetBole pretty JSON Serialize](../research/work-items/RE-005-i3912-set-bole-pretty/census.json) | `0x53abbf0..0x53ac3b2` | Rust 1.95.0 ThinLTO, outlined serde_json string contents | 1,652/1,986 (83.18%) |
 | [OrderAction MessagePack ContentDeserializer](../research/work-items/RE-005-i3912-order-content-high/comparison.json) | `0x571e250..0x571f736` | published-crate rebuild (reused for an additional target copy of the same compiled body) | 5,022/5,350 (93.87%) |
 | [drop glue of a first-party type (_ZN4core3ptr98drop_in_place$LT$node115_alt_trading_action_deserialize..deploy..hip3_deploy..Hip3DeployAction$GT$)](../research/work-items/RE-005-i3912-hip3-prices-drop/comparison.json) | `0x3b62c50..0x3b63711` | first-party clean-room rebuild | 2,527/2,753 (91.79%) |
-| [OutcomeArgs owned MessagePack payload in OutcomeDeployOperation](../research/work-items/RE-005-outcome-owned-50c01d0/census.json) | `0x50ca9d0..0x50cac9a` | Independent Rust model with serde derive | 669/714 (93.70%) |
-| [RegisterTokensAndQuestion owned MessagePack payload in OutcomeDeployOperation](../research/work-items/RE-005-outcome-owned-50c01d0/census.json) | `0x50cad30..0x50cb07a` | Independent Rust model with serde derive | 777/842 (92.28%) |
-| [OutcomeSettlement owned MessagePack payload in OutcomeDeployOperation](../research/work-items/RE-005-outcome-owned-50c01d0/census.json) | `0x50c01d0..0x50c0576` | Independent Rust model with serde derive | 874/934 (93.58%) |
 | [Buffered RawMarginTier sequence 0x459f900](../research/work-items/RE-005-i3912-margin-tier-sequence/census.json) | `0x459f900..0x459fe24` | vendored serde 1.0.229 rebuild, rustc 1.95.0 ThinLTO | 1,197/1,316 (90.96%) |
 | [Hip3DeployAction drop via recursive Action tag 68 (0x21d9490)](../research/work-items/RE-005-action-hip3-drop-21d9490/census.json) | `0x21d9490..0x21d9f51` | first-party Rust drop glue, independently rebuilt proxy model, shared body with 0x3b62c50 | 2,536/2,753 (92.12%) |
 | [Deserialize for Action](../research/work-items/RE-005-i3912-action-u8/comparison.json) | `0x2bd8480..0x2bda7b3` | first-party clean-room rebuild | 7,877/9,011 (87.42%) |
+| [Hip3DeployAction drop via nine decoders](../research/work-items/RE-005-i3912-hip3-drop-high/comparison.json) | `0x57aae40..0x57ab901` | Rust 1.95.0 ThinLTO, reused compiled section from 0x3b62c50 | 2,566/2,753 (93.21%) |
+| [drop glue of a first-party type (_ZN4core3ptr67drop_in_place$LT$node115_alt_trading_action_deserialize..Action$GT$)](../research/work-items/RE-005-i3912-action-drop/comparison.json) | `0x36db930..0x36dbf88` | first-party clean-room rebuild | 1,490/1,624 (91.75%) |
+| [drop glue of a first-party type (_ZN4core3ptr98drop_in_place$LT$node115_alt_trading_action_deserialize..deploy..hip3_deploy..Hip3DeployAction$GT$)](../research/work-items/RE-005-i3912-hip3-outlined-drop/comparison.json) | `0x36dd220..0x36ddce1` | first-party clean-room rebuild | 2,537/2,753 (92.15%) |
+| [drop glue of a first-party type (_ZN4core3ptr99drop_in_place$LT$node115_alt_trading_action_deserialize..deploy..hip3_deploy..Hip3StarOperation$GT$)](../research/work-items/RE-005-i3912-hip3-star-drop/comparison.json) | `0x26b2ba0..0x26b2cc2` | first-party clean-room rebuild | 262/290 (90.34%) |
+| [drop glue of a first-party type (_ZN4core3ptr99drop_in_place$LT$node115_alt_trading_action_deserialize..deploy..hip3_deploy..Hip3StarOperation$GT$)](../research/work-items/RE-005-i3912-hip3-star-drop/comparison.json) | `0x27814c0..0x27815e2` | first-party clean-room rebuild (reused for an additional target copy of the same compiled body) | 262/290 (90.34%) |
+| [drop glue of a first-party type (_ZN4core3ptr99drop_in_place$LT$node115_alt_trading_action_deserialize..deploy..hip3_deploy..Hip3StarOperation$GT$)](../research/work-items/RE-005-i3912-hip3-star-drop/comparison.json) | `0x2abb030..0x2abb152` | first-party clean-room rebuild (reused for an additional target copy of the same compiled body) | 262/290 (90.34%) |
+| [drop glue of a first-party type (_ZN4core3ptr99drop_in_place$LT$node115_alt_trading_action_deserialize..deploy..hip3_deploy..Hip3StarOperation$GT$)](../research/work-items/RE-005-i3912-hip3-star-drop/comparison.json) | `0x2dfdb10..0x2dfdc32` | first-party clean-room rebuild (reused for an additional target copy of the same compiled body) | 262/290 (90.34%) |
+| [drop glue of a first-party type (_ZN4core3ptr99drop_in_place$LT$node115_alt_trading_action_deserialize..deploy..hip3_deploy..Hip3StarOperation$GT$)](../research/work-items/RE-005-i3912-hip3-star-drop/comparison.json) | `0x302cb40..0x302cc62` | first-party clean-room rebuild (reused for an additional target copy of the same compiled body) | 263/290 (90.69%) |
+| [drop glue of a first-party type (_ZN4core3ptr99drop_in_place$LT$node115_alt_trading_action_deserialize..deploy..hip3_deploy..Hip3StarOperation$GT$)](../research/work-items/RE-005-i3912-hip3-star-drop/comparison.json) | `0x3d0f7d0..0x3d0f8f2` | first-party clean-room rebuild (reused for an additional target copy of the same compiled body) | 263/290 (90.69%) |
+| [drop glue of a first-party type (_ZN4core3ptr99drop_in_place$LT$node115_alt_trading_action_deserialize..deploy..hip3_deploy..Hip3StarOperation$GT$)](../research/work-items/RE-005-i3912-hip3-star-drop/comparison.json) | `0x3d59fe0..0x3d5a102` | first-party clean-room rebuild (reused for an additional target copy of the same compiled body) | 263/290 (90.69%) |
+| [drop glue of a first-party type (_ZN4core3ptr99drop_in_place$LT$node115_alt_trading_action_deserialize..deploy..hip3_deploy..Hip3StarOperation$GT$)](../research/work-items/RE-005-i3912-hip3-star-drop/comparison.json) | `0x3d92530..0x3d92652` | first-party clean-room rebuild (reused for an additional target copy of the same compiled body) | 263/290 (90.69%) |
+| [drop glue of a first-party type (_ZN4core3ptr99drop_in_place$LT$node115_alt_trading_action_deserialize..deploy..hip3_deploy..Hip3StarOperation$GT$)](../research/work-items/RE-005-i3912-hip3-star-drop/comparison.json) | `0x3f3f800..0x3f3f922` | first-party clean-room rebuild (reused for an additional target copy of the same compiled body) | 263/290 (90.69%) |
+| [OutcomeArgs owned MessagePack payload in OutcomeDeployOperation](../research/work-items/RE-005-outcome-owned-50c01d0/census.json) | `0x50ca9d0..0x50cac9a` | Independent Rust model with serde derive | 669/714 (93.70%) |
+| [RegisterTokensAndQuestion owned MessagePack payload in OutcomeDeployOperation](../research/work-items/RE-005-outcome-owned-50c01d0/census.json) | `0x50cad30..0x50cb07a` | Independent Rust model with serde derive | 777/842 (92.28%) |
+| [OutcomeSettlement owned MessagePack payload in OutcomeDeployOperation](../research/work-items/RE-005-outcome-owned-50c01d0/census.json) | `0x50c01d0..0x50c0576` | Independent Rust model with serde derive | 874/934 (93.58%) |
 | [l1/qtys 256-bit unsigned subtraction with borrow (0x2ccdd80)](../research/work-items/RE-001-node115-first-party-byte-census/census.json) | `0x2ccdd80..0x2ccddb1` | first-party clean-room rebuild | 49/49 (100.00%) |
 | [l1/qtys 256-bit unsigned subtraction with borrow (0x43be060)](../research/work-items/RE-001-node115-first-party-byte-census/census.json) | `0x43be060..0x43be091` | first-party clean-room rebuild | 49/49 (100.00%) |
 | [l1/qtys 256-bit unsigned subtraction with borrow (0x564c830)](../research/work-items/RE-001-node115-first-party-byte-census/census.json) | `0x564c830..0x564c861` | first-party clean-room rebuild | 49/49 (100.00%) |
@@ -103259,6 +103297,24 @@ Of 135,313 node #115 unwind-index entries, 125,745 start at the address of a com
 | [UserBalance sparse MessagePack writer (0x3bfff90)](../research/work-items/RE-001-node115-residual-user-volumes/comparison.json) | `0x3bfff90..0x3c00230` | Rust 1.95.0 ThinLTO derived Serialize, three probe units | 639/672 (95.09%) |
 | [Spot size, bounds and duration conversion (0x22e5090)](../research/work-items/RE-004-node115-spot-amount-linked/census.json) | `0x22e5090..0x22e537d` | first-party clean-room rebuild | 684/749 (91.32%) |
 | [Per-user spot event writer (0x51fbf70)](../research/work-items/RE-004-per-user-events-115/census.json) | `0x51fbf70..0x51fc3d5` | first-party clean-room rebuild | 1,057/1,125 (93.96%) |
+| [Perpetual size, bounds and duration conversion (0x22e5380)](../research/work-items/RE-004-node115-perp-amount-linked/census.json) | `0x22e5380..0x22e5694` | first-party clean-room rebuild | 757/788 (96.07%) |
+| [core drop_in_place SpotMeta (0x30266a0)](../research/work-items/RE-007-risk-spot-meta-drop/records.json) | `0x30266a0..0x3026e6a` | Rust 1.95.0 core drop glue with assets SpotMeta model | 1,823/1,994 (91.42%) |
+| [Spot TokenInfo, owned MessagePack Serialize (0x5a29060)](../research/work-items/RE-001-node115-token-info-writers-dual/records.json) | `0x5a29060..0x5a2951b` | rustc 1.95.0 ThinLTO TokenInfo serializer probe | 1,110/1,211 (91.66%) |
+| [Spot TokenInfo, fallible MessagePack Serialize (0x5a28c40)](../research/work-items/RE-001-node115-token-info-writers-dual/records.json) | `0x5a28c40..0x5a2905c` | rustc 1.95.0 ThinLTO TokenInfo serializer probe | 947/1,052 (90.02%) |
+| [Spot TokenInfo, fallible frozen_users MessagePack Serialize (0x5ab08e0)](../research/work-items/RE-001-node115-token-info-writers-dual/records.json) | `0x5ab08e0..0x5ab0a1f` | rustc 1.95.0 ThinLTO TokenInfo serializer probe | 299/319 (93.73%) |
+| [SzPriv JSON quantity reader via 0x2b94050 (0x269d730)](../research/work-items/RE-001-node115-l1-quantity-json/windows.json) | `0x269d730..0x269dd38` | Rust 1.95.0 private quantity model, existing MIT assets and vaults probes | 1,397/1,544 (90.48%) |
+| [SzPriv JSON quantity reader via 0x2b93c70 (0x269de40)](../research/work-items/RE-001-node115-l1-quantity-json/windows.json) | `0x269de40..0x269e448` | Rust 1.95.0 private quantity model, existing MIT assets and vaults probes | 1,397/1,544 (90.48%) |
+| [NtliPriv JSON quantity reader via 0x23bb620 (0x25df3b0)](../research/work-items/RE-001-node115-l1-quantity-json/windows.json) | `0x25df3b0..0x25df9b6` | Rust 1.95.0 private quantity model, existing MIT assets and vaults probes | 1,389/1,542 (90.08%) |
+| [NtliPriv JSON quantity reader via 0x23bb560 (0x25e0f30)](../research/work-items/RE-001-node115-l1-quantity-json/windows.json) | `0x25e0f30..0x25e1536` | Rust 1.95.0 private quantity model, existing MIT assets and vaults probes | 1,390/1,542 (90.14%) |
+| [NtliPriv JSON quantity reader via 0x23bb6e0 (0x25e1640)](../research/work-items/RE-001-node115-l1-quantity-json/windows.json) | `0x25e1640..0x25e1c46` | Rust 1.95.0 private quantity model, existing MIT assets and vaults probes | 1,390/1,542 (90.14%) |
+| [NtliPriv JSON quantity reader via 0x41fcda0 (0x46a7a50)](../research/work-items/RE-001-node115-l1-quantity-json/windows.json) | `0x46a7a50..0x46a805c` | Rust 1.95.0 private quantity model, existing MIT assets and vaults probes | 1,394/1,548 (90.05%) |
+| [NtliPriv JSON quantity reader via 0x41fcce0 (0x46a9530)](../research/work-items/RE-001-node115-l1-quantity-json/windows.json) | `0x46a9530..0x46a9b3c` | Rust 1.95.0 private quantity model, existing MIT assets and vaults probes | 1,395/1,548 (90.12%) |
+| [NtliPriv JSON quantity reader via 0x41fca90 (0x46a9b40)](../research/work-items/RE-001-node115-l1-quantity-json/windows.json) | `0x46a9b40..0x46aa14c` | Rust 1.95.0 private quantity model, existing MIT assets and vaults probes | 1,394/1,548 (90.05%) |
+| [NtlPriv JSON quantity reader via 0x2d11940 (0x25de660)](../research/work-items/RE-001-node115-l1-quantity-json/windows.json) | `0x25de660..0x25dec68` | Rust 1.95.0 private quantity model, existing MIT assets and vaults probes | 1,393/1,544 (90.22%) |
+| [NtlPriv JSON quantity reader via 0x2d116f0 (0x25e08a0)](../research/work-items/RE-001-node115-l1-quantity-json/windows.json) | `0x25e08a0..0x25e0ea8` | Rust 1.95.0 private quantity model, existing MIT assets and vaults probes | 1,394/1,544 (90.28%) |
+| [NtlPriv JSON quantity reader via 0x4d61490 (0x50bf0d0)](../research/work-items/RE-001-node115-l1-quantity-json/windows.json) | `0x50bf0d0..0x50bf6d8` | Rust 1.95.0 private quantity model, existing MIT assets and vaults probes | 1,398/1,544 (90.54%) |
+| [NtlPriv JSON quantity reader via 0x41fb170 (0x46a7390)](../research/work-items/RE-001-node115-l1-quantity-json/windows.json) | `0x46a7390..0x46a799e` | Rust 1.95.0 private quantity model, existing MIT assets and vaults probes | 1,398/1,550 (90.19%) |
+| [NtlPriv JSON quantity reader via 0x41fb0b0 (0x46a8f20)](../research/work-items/RE-001-node115-l1-quantity-json/windows.json) | `0x46a8f20..0x46a952e` | Rust 1.95.0 private quantity model, existing MIT assets and vaults probes | 1,396/1,550 (90.06%) |
 | [l1/bridge BridgeEvent RMP visit_str (0x2864d00)](../research/work-items/RE-001-i3917-bridge-serde-raw-equal/comparison.json) | `0x2864d00..0x2864e56` | first-party clean-room rebuild | 342/342 (100.00%) |
 | [l1/bridge BridgeEvent RMP visit_str (0x4446560)](../research/work-items/RE-001-i3917-bridge-serde-raw-equal/comparison.json) | `0x4446560..0x44466b6` | first-party clean-room rebuild | 342/342 (100.00%) |
 | [l1/bridge BridgeEvent RMP visit_str (0x5ae4620)](../research/work-items/RE-001-i3917-bridge-serde-raw-equal/comparison.json) | `0x5ae4620..0x5ae4776` | first-party clean-room rebuild | 342/342 (100.00%) |
@@ -104108,6 +104164,9 @@ Of 135,313 node #115 unwind-index entries, 125,745 start at the address of a com
 | [ValidatorConfig SentryIps MessagePack reader (0x595a600)](../research/work-items/RE-008-i3926-sentry-ips-595a600/census.json) | `0x595a600..0x595a6a1` | Rust 1.95.0 | 146/161 (90.68%) |
 | [SentryIps U8Deserializer (0x595a500)](../research/work-items/RE-008-i3926-sentry-ips-595a600/census.json) | `0x595a500..0x595a5fb` | Rust 1.95.0 | 222/251 (88.45%) |
 | [Consensus vote constructor (0x59608b0)](../research/work-items/RE-008-i3926-vote-59608b0/census.json) | `0x59608b0..0x5960987` | Rust 1.95.0 | 211/215 (98.14%) |
+| [Consensus validator byte counters (0x595f2e0)](../research/work-items/RE-008-i3926-validator-bytes-595f2e0/census.json) | `0x595f2e0..0x595f482` | Rust 1.95.0 ThinLTO | 363/418 (86.84%) |
+| [Consensus pending metric cleanup (0x594aee0)](../research/work-items/RE-008-i3926-validator-bytes-595f2e0/census.json) | `0x594aee0..0x594af17` | Rust 1.95.0 ThinLTO | 52/55 (94.55%) |
+| [Consensus shared metric allocation cleanup (0x594e400)](../research/work-items/RE-008-i3926-validator-bytes-595f2e0/census.json) | `0x594e400..0x594e5b7` | Rust 1.95.0 ThinLTO | 403/439 (91.80%) |
 | [global_constants ChainName RMP visit_str (0x14be010)](../research/work-items/RE-015-i3909-cross-cgu-codec-placements/linked-comparison.json) | `0x14be010..0x14be0a6` | first-party clean-room rebuild (relocations placed) | 150/150 (100.00%) |
 | [global_constants ChainName RMP visit_str (0x2690cd0)](../research/work-items/RE-015-i3909-cross-cgu-codec-placements/linked-comparison.json) | `0x2690cd0..0x2690d66` | first-party clean-room rebuild (relocations placed) | 150/150 (100.00%) |
 | [global_constants ChainName RMP visit_str (0x4682610)](../research/work-items/RE-015-i3909-cross-cgu-codec-placements/linked-comparison.json) | `0x4682610..0x46826a6` | first-party clean-room rebuild (relocations placed) | 150/150 (100.00%) |
@@ -104958,6 +105017,10 @@ Of 135,313 node #115 unwind-index entries, 125,745 start at the address of a com
 | [HIP-3 sub_deployers fallible MessagePack sequence loop (0x2255a40)](../research/work-items/RE-010-dex-sub-deployer-loop/census.json) | `0x2255a40..0x2255f44` | Published rmp-serde instantiated by independent Rust | 1,217/1,284 (94.78%) |
 | [Outcome permission association MessagePack sequence loop (0x5274280)](../research/work-items/RE-010-dex-upper-associations/census.json) | `0x5274280..0x52748f3` | Published rmp-serde instantiated by independent Rust | 1,576/1,651 (95.46%) |
 | [HIP-3 permission association MessagePack sequence loop (0x52df900)](../research/work-items/RE-010-dex-upper-associations/census.json) | `0x52df900..0x52dff73` | Published rmp-serde instantiated by independent Rust | 1,577/1,651 (95.52%) |
+| [Hip3Deployer(User) MessagePack shim (0x449fd20)](../research/work-items/RE-010-dex-deployer-edges/census.json) | `0x449fd20..0x449fd31` | Rust 1.95.0 ThinLTO with ELF witness placements | 17/17 (100.00%) |
+| [Shared Hip3Deployer / OutcomeDeployer newtype reader (0x2f59670)](../research/work-items/RE-010-dex-deployer-edges/census.json) | `0x2f59670..0x2f59a60` | Rust 1.95.0 ThinLTO with ELF witness placements | 1,008/1,008 (100.00%) |
+| [Hip3Deployer(User) MessagePack shim (0x549e040)](../research/work-items/RE-010-dex-deployer-edges/census.json) | `0x549e040..0x549e051` | Rust 1.95.0 ThinLTO with ELF witness placements | 17/17 (100.00%) |
+| [Shared Hip3Deployer / OutcomeDeployer newtype reader (0x47b46f0)](../research/work-items/RE-010-dex-deployer-edges/census.json) | `0x47b46f0..0x47b4ae0` | Rust 1.95.0 ThinLTO with ELF witness placements | 1,008/1,008 (100.00%) |
 | [serde Visitor::expecting (struct EvmRpcConfig) (0x17577c0)](../research/work-items/RE-011-i3922-evm-rpc-expecting-and-visitors-raw-equal/comparison.json) | `0x17577c0..0x17577d9` | first-party clean-room rebuild | 25/25 (100.00%) |
 | [serde Visitor::expecting (struct JsonRpcError) (0x174c710)](../research/work-items/RE-011-i3922-evm-rpc-expecting-and-visitors-raw-equal/comparison.json) | `0x174c710..0x174c729` | first-party clean-room rebuild | 25/25 (100.00%) |
 | [serde Visitor::expecting (struct JsonRpcResponse) (0x174c770)](../research/work-items/RE-011-i3922-evm-rpc-expecting-and-visitors-raw-equal/comparison.json) | `0x174c770..0x174c789` | first-party clean-room rebuild | 25/25 (100.00%) |
@@ -111292,32 +111355,36 @@ Of 135,313 node #115 unwind-index entries, 125,745 start at the address of a com
 | [SmallMap::visit_map, Time to Vec<DelayedAction> MessagePack (0x27ba880)](../research/work-items/RE-001-foundation-delayed-actions-object/census.json) | `0x27ba880..0x27babeb` | Rust SmallMap with fam_a_decode, rustc 1.95.0 ThinLTO | 796/875 (90.97%) |
 | [SmallMap::visit_map, Time to Vec<DelayedAction> JSON (0x2789770)](../research/work-items/RE-001-foundation-delayed-actions-object/census.json) | `0x2789770..0x2789b0b` | Rust SmallMap with fam_a_decode, rustc 1.95.0 ThinLTO | 838/923 (90.79%) |
 | [SmallMap unit tracker small_map::build::build::<(), alt_state_decode::UniqueKeyState<(), alt_state_decode::CValidator, alt_state_decode::CValidator, ()>> (0x2da38a0)](../research/work-items/RE-001-node115-unit-builder-2da38a0/census.json) | `0x2da38a0..0x2da39a8` | first-party clean-room rebuild | 222/264 (84.09%) |
+| [core::ptr::drop_in_place of 128-byte vote value layout (0x230e990)](../research/work-items/RE-001-foundation-vote-json/census.json) | `0x230e990..0x230eadc` | rustc 1.95.0 ThinLTO, map visitor or node115-base drop with layout stand-ins | 285/332 (85.84%) |
+| [L1Map JSON MapVisitor::visit_map, ValidatorL1VoteAction to ActionTracker (0x27abc30)](../research/work-items/RE-001-foundation-vote-json/census.json) | `0x27abc30..0x27abfdd` | rustc 1.95.0 ThinLTO, map visitor or node115-base drop with layout stand-ins | 844/941 (89.69%) |
+| [L1Map JSON visit_map, wrapped String to NonZeroU32 layout (0x27a3730)](../research/work-items/RE-001-foundation-vote-integer-json/census.json) | `0x27a3730..0x27a3a54` | rustc 1.95.0 ThinLTO, row_reads vote map visitor with representative wrappers | 734/804 (91.29%) |
+| [L1Map JSON visit_map, wrapped String to u64 layout (0x27a3f90)](../research/work-items/RE-001-foundation-vote-integer-json/census.json) | `0x27a3f90..0x27a4263` | rustc 1.95.0 ThinLTO, row_reads vote map visitor with representative wrappers | 653/723 (90.32%) |
+| [L1Map consuming Content map visitor, reference oracle changes, MessagePack](../research/work-items/RE-001-foundation-oracle-objects/census.json) | `0x278e8f0..0x278ebf8` | Rust 1.95.0 layout model of 72-byte rows, string-like key unresolved | 721/776 (92.91%) |
+| [L1Map consuming Content map visitor, reference oracle changes, JSON](../research/work-items/RE-001-foundation-oracle-objects/census.json) | `0x2794d60..0x279503d` | Rust 1.95.0 layout model of 72-byte rows, string-like key unresolved | 679/733 (92.63%) |
 | [SmallMap small_map::build::build::<alloc::string::String, map_rows::UnvalidatedHip3DeployerFee> (0x2d9ef20)](../research/work-items/RE-001-node115-map-builders-2da6f50/census.json) | `0x2d9ef20..0x2d9f0cb` | first-party clean-room rebuild | 381/427 (89.23%) |
 | [SmallMap small_map::build::build::<alloc::string::String, core::option::Option<u64>> (0x2da51c0)](../research/work-items/RE-001-node115-map-builders-2da6f50/census.json) | `0x2da51c0..0x2da536a` | first-party clean-room rebuild | 384/426 (90.14%) |
 | [SmallMap small_map::build::build::<alt_state_decode::votes::ReferenceOracleScalar, alt_state_decode::votes::UnvalidatedReferenceOracleConfigChange> (0x2da6f50)](../research/work-items/RE-001-node115-map-builders-2da6f50/census.json) | `0x2da6f50..0x2da7111` | first-party clean-room rebuild | 407/449 (90.65%) |
 | [SmallMap small_map::build::build::<map_rows::ReadPrecompileInput, map_rows::ReadPrecompileResult> (0x2dabca0)](../research/work-items/RE-001-node115-map-builders-2da6f50/census.json) | `0x2dabca0..0x2dabe77` | first-party clean-room rebuild | 417/471 (88.54%) |
-| [core::ptr::drop_in_place of 128-byte vote value layout (0x230e990)](../research/work-items/RE-001-foundation-vote-json/census.json) | `0x230e990..0x230eadc` | rustc 1.95.0 ThinLTO, map visitor or node115-base drop with layout stand-ins | 285/332 (85.84%) |
-| [L1Map JSON MapVisitor::visit_map, ValidatorL1VoteAction to ActionTracker (0x27abc30)](../research/work-items/RE-001-foundation-vote-json/census.json) | `0x27abc30..0x27abfdd` | rustc 1.95.0 ThinLTO, map visitor or node115-base drop with layout stand-ins | 844/941 (89.69%) |
+| [L1Map JSON visit_map, token_id_to_token, H128 to usize (0x27abfe0)](../research/work-items/RE-001-foundation-spot-token-json/census.json) | `0x27abfe0..0x27ac26f` | rustc 1.95.0 ThinLTO, SmallMap token map visitor with representative wrappers | 602/655 (91.91%) |
+| [L1Map MessagePack visit_map, MarginTableId to MarginTable (0x2796500)](../research/work-items/RE-001-foundation-margin-rmp/census.json) | `0x2796500..0x27969c1` | rustc 1.95.0 ThinLTO, SmallMap visitor and consuming margin conversion | 1,142/1,217 (93.84%) |
 | [L1Map ValidatorL1VoteAction comparison closure including OutcomeDeployOperation](../research/work-items/RE-001-node115-l1map-vote-order/census.json) | `0x452b0a0..0x452bacb` | Rust L1Map entry with derived Ord and 128-byte value model | 2,464/2,603 (94.66%) |
 | [L1Map ValidatorL1VoteAction entry with tree promotion](../research/work-items/RE-001-node115-l1map-vote-order/census.json) | `0x3cc87b0..0x3cc8aea` | Rust L1Map entry with derived Ord and 128-byte value model | 758/826 (91.77%) |
 | [L1Map membership, 20-byte key and 32-byte value layout (0x2d9a900)](../research/work-items/RE-001-node115-vote-membership-2d9a900/census.json) | `0x2d9a900..0x2d9a9e2` | first-party clean-room rebuild | 218/226 (96.46%) |
 | [Wide vote layout <alt_state_decode::L1Map<(), alt_state_decode::UniqueKeyState<map_rows::action::VoteGlobalAction, alt_state_decode::Validator, alt_state_decode::CValidator, ()>>>: (0x2d9a9f0)](../research/work-items/RE-001-node115-wide-vote-builders-2d9a9f0/census.json) | `0x2d9a9f0..0x2d9ab54` | first-party clean-room rebuild | 310/356 (87.08%) |
 | [Wide vote layout <alt_state_decode::L1Map<map_rows::action::ValidatorL1VoteAction, alt_state_decode::EpochVote>>::from_unique_rows (0x2dacaf0)](../research/work-items/RE-001-node115-wide-vote-builders-2d9a9f0/census.json) | `0x2dacaf0..0x2dacd2c` | first-party clean-room rebuild | 499/572 (87.24%) |
-| [L1Map JSON visit_map, wrapped String to NonZeroU32 layout (0x27a3730)](../research/work-items/RE-001-foundation-vote-integer-json/census.json) | `0x27a3730..0x27a3a54` | rustc 1.95.0 ThinLTO, row_reads vote map visitor with representative wrappers | 734/804 (91.29%) |
-| [L1Map JSON visit_map, wrapped String to u64 layout (0x27a3f90)](../research/work-items/RE-001-foundation-vote-integer-json/census.json) | `0x27a3f90..0x27a4263` | rustc 1.95.0 ThinLTO, row_reads vote map visitor with representative wrappers | 653/723 (90.32%) |
-| [L1Map consuming Content map visitor, reference oracle changes, MessagePack](../research/work-items/RE-001-foundation-oracle-objects/census.json) | `0x278e8f0..0x278ebf8` | Rust 1.95.0 layout model of 72-byte rows, string-like key unresolved | 721/776 (92.91%) |
-| [L1Map consuming Content map visitor, reference oracle changes, JSON](../research/work-items/RE-001-foundation-oracle-objects/census.json) | `0x2794d60..0x279503d` | Rust 1.95.0 layout model of 72-byte rows, string-like key unresolved | 679/733 (92.63%) |
-| [L1Map entry for oracle key, duration, 48-byte row](../research/work-items/RE-001-node115-l1map-oracle-entries/census.json) | `0x3cc83c0..0x3cc87a2` | Rust L1Map entry with early vacant binding and tagged oracle key | 960/994 (96.58%) |
-| [L1Map entry for oracle key, nested reference map, 72-byte row](../research/work-items/RE-001-node115-l1map-oracle-entries/census.json) | `0x3cd31a0..0x3cd354c` | Rust L1Map entry with early vacant binding and tagged oracle key | 889/940 (94.57%) |
-| [SmallMap small_map::build::build::<alt_evm_primitives::Address, alloc::vec::Vec<(alt_evm_decode::state::Time, alt_evm_decode::node::TransactionSigned)>> (0x2daa670)](../research/work-items/RE-001-node115-mempool-builder-2daa670/census.json) | `0x2daa670..0x2daa88f` | first-party clean-room rebuild | 490/543 (90.24%) |
-| [L1Map JSON visit_map, token_id_to_token, H128 to usize (0x27abfe0)](../research/work-items/RE-001-foundation-spot-token-json/census.json) | `0x27abfe0..0x27ac26f` | rustc 1.95.0 ThinLTO, SmallMap token map visitor with representative wrappers | 602/655 (91.91%) |
-| [L1Map MessagePack visit_map, MarginTableId to MarginTable (0x2796500)](../research/work-items/RE-001-foundation-margin-rmp/census.json) | `0x2796500..0x27969c1` | rustc 1.95.0 ThinLTO, SmallMap visitor and consuming margin conversion | 1,142/1,217 (93.84%) |
-| [L1Map range over two 20-byte bounds (0x2dbd7c0)](../research/work-items/RE-001-node115-range-2dbd7c0/census.json) | `0x2dbd7c0..0x2dbda01` | first-party clean-room rebuild | 541/577 (93.76%) |
-| [L1Map range over two 20-byte bounds (0x4dcdfc0)](../research/work-items/RE-001-node115-range-2dbd7c0/census.json) | `0x4dcdfc0..0x4dce201` | first-party clean-room rebuild | 545/577 (94.45%) |
 | [Clocked gossip writer for successfully sent evm kvs (0x2d4cea0)](../research/work-items/RE-001-node115-residual-gossip-writers/comparison.json) | `0x2d4cea0..0x2d4d0aa` | Rust 1.95.0 ThinLTO clocked writer over owned event payload | 479/522 (91.76%) |
 | [Clocked gossip writer for successfully sent abci_state (0x2d4de70)](../research/work-items/RE-001-node115-residual-gossip-writers/comparison.json) | `0x2d4de70..0x2d4e07a` | Rust 1.95.0 ThinLTO clocked writer over owned event payload | 479/522 (91.76%) |
 | [Clocked gossip writer for closing gossip stream because no quorum yet (0x2d4ebd0)](../research/work-items/RE-001-node115-residual-gossip-writers/comparison.json) | `0x2d4ebd0..0x2d4edda` | Rust 1.95.0 ThinLTO clocked writer over owned event payload | 479/522 (91.76%) |
 | [L1Map JSON visit_map, user_to_delegations, H160 to nested map (0x279d230)](../research/work-items/RE-001-foundation-delegations-json/census.json) | `0x279d230..0x279d61a` | rustc 1.95.0 ThinLTO, SmallMap delegation visitor with representative wrappers | 915/1,002 (91.32%) |
+| [L1Map entry for oracle key, duration, 48-byte row](../research/work-items/RE-001-node115-l1map-oracle-entries/census.json) | `0x3cc83c0..0x3cc87a2` | Rust L1Map entry with early vacant binding and tagged oracle key | 960/994 (96.58%) |
+| [L1Map entry for oracle key, nested reference map, 72-byte row](../research/work-items/RE-001-node115-l1map-oracle-entries/census.json) | `0x3cd31a0..0x3cd354c` | Rust L1Map entry with early vacant binding and tagged oracle key | 889/940 (94.57%) |
+| [SmallMap small_map::build::build::<alt_evm_primitives::Address, alloc::vec::Vec<(alt_evm_decode::state::Time, alt_evm_decode::node::TransactionSigned)>> (0x2daa670)](../research/work-items/RE-001-node115-mempool-builder-2daa670/census.json) | `0x2daa670..0x2daa88f` | first-party clean-room rebuild | 490/543 (90.24%) |
+| [L1Map Serialize for perp_to_annotation (0x2d57020)](../research/work-items/RE-001-node115-residual-annotation-map/comparison.json) | `0x2d57020..0x2d570fb` | Rust 1.95.0 ThinLTO L1Map probe with 120-byte rows | 215/219 (98.17%) |
+| [L1Map::split_off, 96-byte rows (0x2dd0650)](../research/work-items/RE-001-node115-residual-tracker-splits/comparison.json) | `0x2dd0650..0x2dd0b4c` | Rust 1.95.0 ThinLTO L1Map split, 16 probe units | 1,198/1,276 (93.89%) |
+| [L1Map::split_off, 80-byte rows (0x2dd1180)](../research/work-items/RE-001-node115-residual-tracker-splits/comparison.json) | `0x2dd1180..0x2dd167c` | Rust 1.95.0 ThinLTO L1Map split, 16 probe units | 1,197/1,276 (93.81%) |
+| [L1Map::split_off, 80-byte rows (0x2dd1680)](../research/work-items/RE-001-node115-residual-tracker-splits/comparison.json) | `0x2dd1680..0x2dd1b7c` | Rust 1.95.0 ThinLTO L1Map split, 16 probe units | 1,198/1,276 (93.89%) |
+| [L1Map range over two 20-byte bounds (0x2dbd7c0)](../research/work-items/RE-001-node115-range-2dbd7c0/census.json) | `0x2dbd7c0..0x2dbda01` | first-party clean-room rebuild | 541/577 (93.76%) |
+| [L1Map range over two 20-byte bounds (0x4dcdfc0)](../research/work-items/RE-001-node115-range-2dbd7c0/census.json) | `0x4dcdfc0..0x4dce201` | first-party clean-room rebuild | 545/577 (94.45%) |
 | [info_server InfoRequest (55-variant) JSON visit_str (0x2744200)](../research/work-items/RE-015-alt-info-selector/linked-comparison.json) | `0x2744200..0x2744bfa` | first-party clean-room rebuild | 2,554/2,554 (100.00%) |
 | [serde Visitor::expecting (struct variant NodeInfoRequest::ActiveAssetData) (0x27737f0)](../research/work-items/RE-012-i3921-info-api-reference-placements/linked-comparison.json) | `0x27737f0..0x2773809` | first-party clean-room rebuild | 25/25 (100.00%) |
 | [serde Visitor::expecting (struct variant NodeInfoRequest::ApprovedBuilders) (0x2773a30)](../research/work-items/RE-012-i3921-info-api-reference-placements/linked-comparison.json) | `0x2773a30..0x2773a49` | first-party clean-room rebuild | 25/25 (100.00%) |
@@ -111706,6 +111773,7 @@ Of 135,313 node #115 unwind-index entries, 125,745 start at the address of a com
 | [Take next open order from perpetual then spot markets under one limit](../research/work-items/RE-012-info-dex-orders-115/census.json) | `0x229ac90..0x229afda` | Independent Rust per-DEX open orders | 783/842 (92.99%) |
 | [FlatMap next perpetual order over 288-byte markets with an owned key copy](../research/work-items/RE-012-info-dex-orders-115/census.json) | `0x22b5310..0x22b552a` | Independent Rust per-DEX open orders | 503/538 (93.49%) |
 | [Drop Take over the chained perpetual and spot order iterators](../research/work-items/RE-012-info-dex-orders-115/census.json) | `0x22facf0..0x22fadbe` | Independent Rust per-DEX open orders | 169/206 (82.04%) |
+| [Raw response header lookup, visible ASCII and tab check, owned string](../research/work-items/RE-012-info-header-lookup-115/census.json) | `0x2ef4190..0x2ef428f` | Independent Rust header lookup | 228/255 (89.41%) |
 | [l1/raw_signature_tracker slice20 equality (0x5436860)](../research/work-items/RE-001-node115-first-party-byte-census/census.json) | `0x5436860..0x54368b6` | first-party clean-room rebuild | 86/86 (100.00%) |
 | [serde Visitor::expecting (struct Hyperliquidity) (0x2d4a550)](../research/work-items/RE-001-i3914-l1-shared-relocations/comparison.json) | `0x2d4a550..0x2d4a569` | first-party clean-room rebuild | 25/25 (100.00%) |
 | [serde Visitor::expecting (struct Hyperliquidity) (0x38db740)](../research/work-items/RE-001-i3914-l1-shared-relocations/comparison.json) | `0x38db740..0x38db759` | first-party clean-room rebuild | 25/25 (100.00%) |
@@ -114135,6 +114203,7 @@ Of 135,313 node #115 unwind-index entries, 125,745 start at the address of a com
 | [serde_core Vec<OracleKindMap<OraclePx>> byte visit_seq (0x2684b60)](../research/work-items/RE-007-risk-oracle-kind-bytes/records.json) | `0x2684b60..0x2684d1f` | serde_core 1.0.229 VecVisitor | 400/447 (89.49%) |
 | [Clearinghouse Oracle, owned MessagePack Serialize (0x5180290)](../research/work-items/RE-001-node115-oracle-writers/records.json) | `0x5180290..0x5180740` | rustc 1.95.0 ThinLTO Oracle serializer probe | 1,101/1,200 (91.75%) |
 | [Clearinghouse Oracle, fallible MessagePack Serialize (0x5180a30)](../research/work-items/RE-001-node115-oracle-writers/records.json) | `0x5180a30..0x5180dae` | rustc 1.95.0 ThinLTO Oracle serializer probe | 789/894 (88.26%) |
+| [core drop_in_place Result<SeqMap<User, SpotUserState>, rmp_serde::decode::Error> (0x30138b0)](../research/work-items/RE-007-risk-spot-result/records.json) | `0x30138b0..0x3013a38` | Rust 1.95.0 core drop glue with risk SpotUserState model | 339/392 (86.48%) |
 | [bincode_fork CGU <&DecodeError as Debug>::fmt (all 18 variants incl. fork InvalidBytesLength)](../research/work-items/RE-005-node115-bincode-fork-cgu-reloc-placements/linked-comparison.json) | `0x16087a0..0x16090ed` | first-party clean-room rebuild | 2,381/2,381 (100.00%) |
 | [bincode_fork CGU <&AllowedEnumVariants as Debug>::fmt (vtable 0x6403260)](../research/work-items/RE-005-node115-bincode-fork-cgu-reloc-placements/linked-comparison.json) | `0x1609100..0x1609301` | first-party clean-room rebuild | 513/513 (100.00%) |
 | [&bincode_fork::error::IntegerType Debug::fmt](../research/work-items/RE-005-node115-bincode-fork-cgu-reloc-placements/linked-comparison.json) | `0x1609930..0x160995f` | first-party clean-room rebuild | 47/47 (100.00%) |
@@ -115082,6 +115151,8 @@ Of 135,313 node #115 unwind-index entries, 125,745 start at the address of a com
 | [Contract journal JSON framing and record handoff](../research/work-items/RE-009-i3910-journal-frames/census.json) | `0x38dc850..0x38dcc9d` | rustc 1.95.0 ThinLTO journal framer | 1,006/1,101 (91.37%) |
 | [Compact account journal JSON framing and record handoff](../research/work-items/RE-009-i3910-account-journal/census.json) | `0x38dd130..0x38dd6ce` | rustc 1.95.0 ThinLTO journal framer | 1,342/1,438 (93.32%) |
 | [Archive transaction lookup MessagePack serializer](../research/work-items/RE-009-i3910-archive-lookup-writer/census.json) | `0x5b57740..0x5b57852` | rustc 1.95.0 ThinLTO serde 1.0.230 rmp-serde 1.3.0 | 242/274 (88.32%) |
+| [Archive block and receipt forwarding to three storage tables](../research/work-items/RE-009-i3910-archive-forward/census.json) | `0x5b57860..0x5b579f6` | rustc 1.95.0 ThinLTO event route forward.rs | 366/406 (90.15%) |
+| [rocksdb 0.21.0 archive DBCommon::write](../research/work-items/RE-009-i3910-archive-forward/census.json) | `0x58287c0..0x5828935` | rustc 1.95.0 published crate with sibling-placed RELA | 373/373 (100.00%) |
 | [serde Visitor::expecting (enum NodeIp) (0x26a18b0)](../research/work-items/RE-012-node115-transport-visitor-placement/records.json) | `0x26a18b0..0x26a18c9` | Rust transport formatter placement | 25/25 (100.00%) |
 | [serde Visitor::expecting (enum NodeIp) (0x4229080)](../research/work-items/RE-012-node115-transport-visitor-placement/records.json) | `0x4229080..0x4229099` | Rust transport formatter placement | 25/25 (100.00%) |
 | [serde Visitor::expecting (enum NodeIp) (0x5a2f1f0)](../research/work-items/RE-012-node115-transport-visitor-placement/records.json) | `0x5a2f1f0..0x5a2f209` | Rust transport formatter placement | 25/25 (100.00%) |
@@ -115267,6 +115338,7 @@ Of 135,313 node #115 unwind-index entries, 125,745 start at the address of a com
 | [IP alert configuration pretty JSON serializer (0x4783f20)](../research/work-items/RE-012-i3911-alert-writer/records.json) | `0x4783f20..0x4784126` | first-party clean-room rebuild | 482/518 (93.05%) |
 | [Channel send and receive error Display (0x4775560)](../research/work-items/RE-012-i3911-channel-error/records.json) | `0x4775560..0x47755f0` | first-party clean-room rebuild | 120/144 (83.33%) |
 | [IP limiter AlertConfig initial JSON struct decoder (0x477ad40)](../research/work-items/RE-012-i3911-alert-decoder/records.json) | `0x477ad40..0x477bbcb` | first-party clean-room rebuild | 3,455/3,723 (92.80%) |
+| [IP alert configuration savep writer (0x4773b90)](../research/work-items/RE-012-i3911-alert-save/records.json) | `0x4773b90..0x4773eee` | first-party clean-room rebuild | 794/862 (92.11%) |
 | [Finite f64 ratio clamp, shared helper reached through GOT slot 0x64e0058 from the oracle price average 0x447fe90 and the vault deposit 0x44ae810 (vault caller l1/src/vault/mod.rs:382:34)](../research/work-items/RE-007-node115-vaults-identity-batch-7/windows.json) | `0x14ca350..0x14ca3e4` | first-party clean-room rebuild | 136/148 (91.89%) |
 | [vaults SubAccountTracker field visitor, raw-bytes key, MessagePack error layout (0x1828160)](../research/work-items/RE-008-i3925-vaults-field-visitors/windows.json) | `0x1828160..0x18282cb` | first-party clean-room rebuild | 363/363 (100.00%) |
 | [vaults vaults struct visit_bytes [subAccountUser, isDeposit, usd] (0x23c7d60)](../research/work-items/RE-001-i3925-vaults-relocations/comparison.json) | `0x23c7d60..0x23c7eea` | first-party clean-room rebuild | 394/394 (100.00%) |
@@ -123994,9 +124066,9 @@ Of 135,313 node #115 unwind-index entries, 125,745 start at the address of a com
 | [indexmap relocation-qualified match: _ZN4core3ptr127drop_in_place$LT$alloc..vec..Vec$LT$indexmap..Bucket$LT$u64$C$hl_w20_vd_lib..P$LT](../research/work-items/RE-002-i3929-harness-same-extent-wave2/census.json) | `0x26b5610..0x26b56cf` | published-crate rebuild | 167/191 (87.43%) |
 | [core insertion_sort_shift_left, 24-byte rows with descending u32 and ascending u64 0x26cd140](../research/work-items/RE-002-node115-hashbrown-insertion-order-raw/records.json) | `0x26cd140..0x26cd22e` | Independent Rust 1.95.0 sort_by_key object, 4 codegen units | 238/238 (100.00%) |
 | [core::slice::sort::shared::smallsort::insertion_sort_shift_left, references unconfirmed (0x26cd920): 0 of 3 references agree](../research/work-items/RE-002-node115-harness-rematch-05/census.json) | `0x26cd920..0x26cda40` | Rust 1.95.0 ThinLTO rebuild of a committed harness | 276/288 (95.83%) |
-| [serde_path_to_error unmatched same-extent candidate: _ZN89_$LT$serde_path_to_error..de..SeqAccess$LT$X$GT$$u20$as$u20$serde_core..de..SeqAccess$GT$17](../research/work-items/RE-002-i3929-harness-same-extent-wave2/census.json) | `0x26ec830..0x26ec90b` | published-crate rebuild | 185/219 (84.47%) |
+| [serde_path_to_error::SeqAccess::next_element_seed with Serde ContentVisitor (0x26ec830)](../research/work-items/RE-002-json-content-tracking/records.json) | `0x26ec830..0x26ec90b` | Rust 1.95.0 ThinLTO, serde_path_to_error 0.1.17, serde_json 1.0.152 | 187/219 (85.39%) |
 | [impl_serde relocation-qualified match: _ZN97_$LT$impl_serde..serialize..deserialize_check_len..Visitor$u20$as$u20$serde_core..de..Visit](../research/work-items/RE-002-i3929-harness-same-extent-wave2/census.json) | `0x26f9b00..0x26f9b6a` | published-crate rebuild | 94/106 (88.68%) |
-| [serde_path_to_error unmatched same-extent candidate: _ZN97_$LT$serde_path_to_error..de..TrackedSeed$LT$X$GT$$u20$as$u20$serde_core..de..DeserializeSe](../research/work-items/RE-002-i3929-harness-same-extent-wave2/census.json) | `0x26fc5c0..0x26fc771` | published-crate rebuild | 387/433 (89.38%) |
+| [serde_path_to_error::TrackedSeed::deserialize with Serde ContentVisitor (0x26fc5c0)](../research/work-items/RE-002-json-content-tracking/records.json) | `0x26fc5c0..0x26fc771` | Rust 1.95.0 ThinLTO, serde_path_to_error 0.1.17, serde_json 1.0.152 | 389/433 (89.84%) |
 | [serde_core::de::Visitor::visit_some (0x270b640): 6 of 6 references agree](../research/work-items/RE-002-node115-harness-rematch-01/census.json) | `0x270b640..0x270b6a6` | Rust 1.95.0 ThinLTO rebuild of a committed harness | 80/102 (78.43%) |
 | [serde_core::de::Visitor::visit_byte_buf (0x27151c0): 3 of 5 references agree](../research/work-items/RE-002-node115-harness-rematch-01/census.json) | `0x27151c0..0x271524c` | Rust 1.95.0 ThinLTO rebuild of a committed harness | 120/140 (85.71%) |
 | [serde_core::de::Visitor::visit_newtype_struct (0x2722750): 6 of 6 references agree](../research/work-items/RE-002-node115-harness-rematch-01/census.json) | `0x2722750..0x27227b6` | Rust 1.95.0 ThinLTO rebuild of a committed harness | 80/102 (78.43%) |
