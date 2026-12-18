@@ -1,0 +1,63 @@
+RE-005 #3912 Linux x86-64 static replay
+rustc 1.95.0 (59807616e 2026-04-14)
+Python 3.12.3
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+1039f078257f35a7ed38467f89295af3bfa1c5a4bf58daacd28c7916fb44b6ff  research/work-items/RE-005-action-sequence-seeds-180f630/seeds.py
+python3 -B research/work-items/RE-005-action-sequence-seeds-180f630/seeds.py --objects work/dec13/{24,5}
+objects.json 79b5f9726a8b1d3f0a734e39ded502190bad507a65a045b4e0b92a7274624175
+783 [('0x233e7c0', '0x264b410'), ('0x233fbd0', '0x264eef0'), ('0x23413c0', '0x2650710')]
+827 [('0x2340360', '0x26a6eb0'), ('0x2343640', '0x26329b0'), ('0x23436d0', '0x28bb590')]
+871 [('0x233e7c0', '0x264b410'), ('0x233fbd0', '0x264eef0'), ('0x23413c0', '0x2650710')]
+24 True 783 0x23413c0 143 143
+24 True 827 0x2343640 143 143
+24 True 871 0x233e7c0 143 143
+24 False 783 0x23413c0 143 143
+24 False 827 0x2343640 143 143
+24 False 871 0x233e7c0 143 143
+5 False 783 0x23413c0 143 143
+5 False 827 0x2343640 237 143
+5 False 871 0x233e7c0 143 143
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 0x180f630 1711 1720 1732 residual [134, 351, 465, 871]
+comparison.json cc492ee273202df19ef7d26660fb6d1ded913ee2c6521991356b78eb17ef8c6e
+python3 -B research/work-items/RE-005-action-sequence-seeds-180f630/seeds.py --objects work/check14/{24,5}
+objects.json 79b5f9726a8b1d3f0a734e39ded502190bad507a65a045b4e0b92a7274624175
+783 [('0x233e7c0', '0x264b410'), ('0x233fbd0', '0x264eef0'), ('0x23413c0', '0x2650710')]
+827 [('0x2340360', '0x26a6eb0'), ('0x2343640', '0x26329b0'), ('0x23436d0', '0x28bb590')]
+871 [('0x233e7c0', '0x264b410'), ('0x233fbd0', '0x264eef0'), ('0x23413c0', '0x2650710')]
+24 True 783 0x23413c0 143 143
+24 True 827 0x2343640 143 143
+24 True 871 0x233e7c0 143 143
+24 False 783 0x23413c0 143 143
+24 False 827 0x2343640 143 143
+24 False 871 0x233e7c0 143 143
+5 False 783 0x23413c0 143 143
+5 False 827 0x2343640 237 143
+5 False 871 0x233e7c0 143 143
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 0x180f630 1711 1720 1732 residual [134, 351, 465, 871]
+comparison.json cc492ee273202df19ef7d26660fb6d1ded913ee2c6521991356b78eb17ef8c6e
+objdump -d --start-address=0x180f630 --stop-address=0x180fcf4 artifacts/node/115/hl-node | grep call
+ 180f66a:	e8 d1 c4 fe ff       	call   17fbb40 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x454c8f0>
+ 180f6b5:	e8 36 61 c1 00       	call   24257f0 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x3922c40>
+ 180f78e:	e8 bd b0 e3 00       	call   264a850 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x36fdbe0>
+ 180f800:	e8 9b e2 e3 00       	call   264daa0 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x36fa990>
+ 180f877:	e8 14 d7 e3 00       	call   264cf90 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x36fb4a0>
+ 180f8cd:	e8 be d6 e3 00       	call   264cf90 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x36fb4a0>
+ 180f91c:	e8 ef 0d e4 00       	call   2650710 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x36f7d20>
+ 180f93e:	e8 7d 1a b3 00       	call   23413c0 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x3a07070>
+ 180f96a:	e8 d1 3c b3 00       	call   2343640 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x3a04df0>
+ 180f996:	e8 25 ee b2 00       	call   233e7c0 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x3a09c70>
+ 180fa67:	e8 d4 c0 fe ff       	call   17fbb40 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x454c8f0>
+ 180faec:	e8 4f c0 fe ff       	call   17fbb40 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x454c8f0>
+ 180fb0b:	e8 30 c0 fe ff       	call   17fbb40 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x454c8f0>
+ 180fb2a:	e8 11 c0 fe ff       	call   17fbb40 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x454c8f0>
+ 180fb66:	ff 15 34 f9 cc 04    	call   *0x4ccf934(%rip)        # 64df4a0 <__register_atfork@plt+0xed910>
+ 180fb87:	ff 15 13 f9 cc 04    	call   *0x4ccf913(%rip)        # 64df4a0 <__register_atfork@plt+0xed910>
+ 180fc0d:	ff 15 0d f9 cc 04    	call   *0x4ccf90d(%rip)        # 64df520 <__register_atfork@plt+0xed990>
+ 180fc2b:	e8 10 bf fe ff       	call   17fbb40 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x454c8f0>
+ 180fc4d:	e8 ee be fe ff       	call   17fbb40 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x454c8f0>
+ 180fc5e:	ff 15 bc f8 cc 04    	call   *0x4ccf8bc(%rip)        # 64df520 <__register_atfork@plt+0xed990>
+ 180fc7e:	e8 bd be fe ff       	call   17fbb40 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x454c8f0>
+ 180fc8f:	ff 15 8b f8 cc 04    	call   *0x4ccf88b(%rip)        # 64df520 <__register_atfork@plt+0xed990>
+ 180fcb8:	ff 15 e2 f7 cc 04    	call   *0x4ccf7e2(%rip)        # 64df4a0 <__register_atfork@plt+0xed910>
+ 180fce6:	ff 15 b4 f7 cc 04    	call   *0x4ccf7b4(%rip)        # 64df4a0 <__register_atfork@plt+0xed910>
+ 180fcef:	e8 5c 0d be 04       	call   63f0a50 <_Unwind_Resume@plt>
