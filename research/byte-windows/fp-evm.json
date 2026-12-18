@@ -15890,6 +15890,60 @@
           "relocations"
         ]
       }
+    },
+    {
+      "id": "node115-evm-pretty-block-4212780",
+      "target": "node115",
+      "component": "evm",
+      "label": "evm PrettyFormatter serialize Reth115Block (0x4212780)",
+      "start": 69281664,
+      "end": 69282632,
+      "target_body_sha256": "7450e3e53a7e61059bdeac61a5c510dff36ed17ff99ba12d2c789e874dd718e5",
+      "source": {
+        "path": "research/work-items/RE-011-evm-pretty-4212780/bodies.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "length": 968,
+        "body_sha256": "c973d235988e496b9ae671a5b01fb3ca53180abb19c65c393ee2d7545b1a3c0e"
+      },
+      "source_kind": "Rust 1.95.0 ThinLTO reconstruction",
+      "evidence": "research/work-items/RE-011-evm-pretty-4212780/census.json",
+      "boundary_basis": "Complete node 115 FDE, direct calls and equal-length post-ThinLTO STT_FUNC",
+      "relocations": {
+        "path": "research/work-items/RE-011-evm-pretty-4212780/census.json",
+        "pointer": [
+          "records",
+          0,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-evm-pretty-block-44f1570",
+      "target": "node115",
+      "component": "evm",
+      "label": "evm PrettyFormatter serialize SealedHeader (0x44f1570)",
+      "start": 72291696,
+      "end": 72292450,
+      "target_body_sha256": "c61740ed37a1486798cf0d78e9c25ec3533eeb1c6491dd87f2f4ff486eb6b22b",
+      "source": {
+        "path": "research/work-items/RE-011-evm-pretty-4212780/bodies.bin",
+        "encoding": "binary",
+        "offset": 1716,
+        "length": 754,
+        "body_sha256": "13bd102ed1b99eff6dcb1ad1d07352de02aaf9176285f6c8d91bd62e4c2ea3d1"
+      },
+      "source_kind": "Rust 1.95.0 ThinLTO reconstruction",
+      "evidence": "research/work-items/RE-011-evm-pretty-4212780/census.json",
+      "boundary_basis": "Complete node 115 FDE, direct calls and equal-length post-ThinLTO STT_FUNC",
+      "relocations": {
+        "path": "research/work-items/RE-011-evm-pretty-4212780/census.json",
+        "pointer": [
+          "records",
+          2,
+          "relocations"
+        ]
+      }
     }
   ]
 }
