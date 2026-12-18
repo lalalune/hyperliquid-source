@@ -14635,6 +14635,32 @@
         ]
       },
       "dependency": "rust-core"
+    },
+    {
+      "id": "node115-info-header-lookup-2ef4190",
+      "component": "info-api",
+      "label": "Raw response header lookup, visible ASCII and tab check, owned string",
+      "target": "node115",
+      "start": 49234320,
+      "end": 49234575,
+      "target_body_sha256": "226734711c48dbcd63a570ae91a069afb0d2121f7d8d471b4c73180e51ea6f04",
+      "evidence": "research/work-items/RE-012-info-header-lookup-115/census.json",
+      "source_kind": "Independent Rust header lookup",
+      "boundary_basis": "Full #115 FDE, raw response caller, rustc 1.95.0 symbol, complete CIE and FDE",
+      "source": {
+        "path": "research/work-items/RE-012-info-header-lookup-115/bodies.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "body_sha256": "520c9fa8d00fa4759c5f79e9ebaa7fe67680ffc2a8d7ec5104a10709918a72ca"
+      },
+      "relocations": {
+        "path": "research/work-items/RE-012-info-header-lookup-115/census.json",
+        "pointer": [
+          "records",
+          0,
+          "relocations"
+        ]
+      }
     }
   ]
 }
