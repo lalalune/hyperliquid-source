@@ -1,0 +1,32 @@
+RE-011 #3918 Linux x86-64 node #115
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+13423c5671c8e15fae918f1eea8c55ac8bc076d5c2e1a1a529f164318229c8db  research/work-items/RE-011-alt-evm-decoders/harness/Cargo.lock
+rustc 1.95.0 (59807616e 2026-04-14)
+Python 3.12.3
+0.33
+bash work/iter24/hbuild.sh headers (equivalent source and command)
+    Finished `release` profile [optimized] target(s) in 17.47s
+python3 -B work/iter24/pair/census.py work/iter24/headers/target/release/deps
+0x18027b0..0x18028f1 SealedHeaderWire::visit_seq raw=271/321 fields=13 unmasked=269 diff=0 CFI=47 helpers=6
+0x47df990..0x47dfbd9 TransactionSignedWire::visit_seq raw=543/585 fields=11 unmasked=541 diff=0 CFI=55 helpers=4
+bodies.bin 3703543bbd2ef912dc2cb80486b30419dc75fee6d246327a30220fa6517c4134
+census.json 492a50aa1ec030d4cb8f7a90e404edae66ce98c65331643d9b859b5007581004
+PASS truncation, opcode flip, shifted start and every mask omission rejected
+python3 -B work/iter24/pair/negative.py work/iter24/headers/target/release/deps
+0x18027b0..0x18028f1 SealedHeaderWire::visit_seq raw=271/321 fields=13 unmasked=269 diff=0 CFI=47 helpers=6
+0x18027b0 30 target mutations rejected
+0x47df990..0x47dfbd9 TransactionSignedWire::visit_seq raw=543/585 fields=11 unmasked=541 diff=0 CFI=55 helpers=4
+0x47df990 23 target mutations rejected
+bash work/iter24/pair/build.sh work/iter24/headers2
+    Finished `release` profile [optimized] target(s) in 16.10s
+python3 -B work/iter24/pair/census.py work/iter24/headers2/target/release/deps
+0x18027b0..0x18028f1 SealedHeaderWire::visit_seq raw=271/321 fields=13 unmasked=269 diff=0 CFI=47 helpers=6
+0x47df990..0x47dfbd9 TransactionSignedWire::visit_seq raw=543/585 fields=11 unmasked=541 diff=0 CFI=55 helpers=4
+bodies.bin 3703543bbd2ef912dc2cb80486b30419dc75fee6d246327a30220fa6517c4134
+census.json 492a50aa1ec030d4cb8f7a90e404edae66ce98c65331643d9b859b5007581004
+PASS truncation, opcode flip, shifted start and every mask omission rejected
+python3 -B work/iter24/pair/negative.py work/iter24/headers2/target/release/deps
+0x18027b0..0x18028f1 SealedHeaderWire::visit_seq raw=271/321 fields=13 unmasked=269 diff=0 CFI=47 helpers=6
+0x18027b0 30 target mutations rejected
+0x47df990..0x47dfbd9 TransactionSignedWire::visit_seq raw=543/585 fields=11 unmasked=541 diff=0 CFI=55 helpers=4
+0x47df990 23 target mutations rejected
