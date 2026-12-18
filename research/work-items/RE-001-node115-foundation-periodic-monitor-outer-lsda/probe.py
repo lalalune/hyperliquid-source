@@ -44,9 +44,9 @@ def one(pattern, directory):
 
 def build(variant):
     out = OUT_ROOT / variant / 'out'
-    if out.parent.exists():
-        shutil.rmtree(out.parent)
-    out.mkdir(parents=True)
+    # A caller may already have captures at this path. Use a fresh directory.
+    out.parent.mkdir(parents=True)
+    out.mkdir()
     shutil.copy2(PACKET / 'driver.rs', out / 'driver.rs')
     shutil.copy2(PACKET / 'scheduled.rs', out / 'scheduled.rs')
     source = (ROOT / 'src/node115-base/src/production.rs').read_text()
@@ -113,6 +113,8 @@ def analyze(variant, out):
         unrelocated[offset:offset + 4] = bytes(4)
     assert bytes(unrelocated) == bodies[:obj['source_size']]
     target_data = (ROOT / 'artifacts/node/115/hl-node').read_bytes()
+    if hashlib.sha256(target_data).hexdigest() != SHA256:
+        raise ValueError('node #115 digest')
     target_image = Image(target_data)
     target_fde = next(f for f in eh_frame_records(target_data, sections(target_data))[1]
                       if f['start'] == 0x15d5b00)
@@ -151,12 +153,23 @@ def main():
     expected = json.loads((ROOT / 'research/work-items/RE-001-node115-foundation-periodic-monitor-outer-lsda/evidence.json').read_bytes())
     variants = (args.variant,) if args.variant else tuple(VARIANTS)
     for variant in variants:
-        result = analyze(variant, build(variant))
+        out = build(variant)
+        result = analyze(variant, out)
         if args.check:
             normalized = json.loads(json.dumps(result))
-            assert normalized == expected['probes'][variant], f'{variant}: rebuilt evidence drift'
+            record = expected['probes'][variant]
+            if normalized != record:
+                # The locked Cargo build changes linked addresses and symbol hashes.
+                # Pin its complete result file too, including the compiler and ELF evidence.
+                locked = json.loads(Path(__file__).with_name('locked.json').read_bytes())[variant]
+                actual = hashlib.sha256((out.parent / 'result.json').read_bytes()).hexdigest()
+                if (actual != locked['result_sha256'] or
+                        any(normalized[k] != v for k, v in locked.items() if k != 'result_sha256') or
+                        normalized['source_body_sha256'] != record['source_body_sha256'] or
+                        normalized['lsda']['raw_hex'] != record['lsda']['raw_hex']):
+                    raise ValueError(f'{variant}: rebuilt evidence drift')
     if args.check:
-        print('rebuilt probe records match evidence.json')
+        print('rebuilt probe records match the pinned results')
 
 
 if __name__ == '__main__':

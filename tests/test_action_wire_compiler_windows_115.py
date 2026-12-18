@@ -1,6 +1,7 @@
 """RE-005 #3912. Validate actual compiler comparisons separately from placement diagnostics."""
 import importlib.util
 import json
+import struct
 from pathlib import Path
 import unittest
 
@@ -59,6 +60,37 @@ class CompilerWindows(unittest.TestCase):
                 for candidate in (w, dict(w, source={'path': 'research/work-items/RE-010-alt-action-serializers/bodies.bin'})):
                     with self.assertRaisesRegex(ValueError, 'withdrawn copy'):
                         list(proof.pairs([*self.windows, candidate]))
+
+    def test_dispatcher_copy_call_targets(self):
+        # The separate RE-001 differing-copy catalogue can reuse these bytes.
+        # Check the reason each original Action registration remains excluded.
+        expected = {0x2bd0ef0: (0x2bc95f0, 83), 0x4d81e00: (0x36aef70, 50),
+                    0x4d89700: (0x36aef70, 86)}
+        self.assertEqual(set(expected), proof.WITHDRAWN)
+        active = {w['start']: w for w in self.windows if w['target'] == 'node115'}
+        evidence = 'research/work-items/RE-001-node115-exact-copy-registration/differing.json'
+        copies = proof.document(evidence)['records']
+
+        def callee(start, offset):
+            pc = start + offset
+            pos = self.image.offset(pc)
+            self.assertEqual(self.image.blob[pos-1], 0xe8)
+            target = pc + 4 + struct.unpack_from('<i', self.image.blob, pos)[0]
+            return target, self.image.exact_fde(target)[1] - target
+
+        for start, (base, count) in expected.items():
+            offsets = [f['offset'] for f in proof.fields(active[base]) if f['kind'] == 4]
+            self.assertEqual(len(offsets), 92)
+            pairs = [(off, callee(base, off), callee(start, off)) for off in offsets]
+            different = [[off, a, b] for off, (a, left), (b, right) in pairs if left != right]
+            self.assertEqual(len(different), count)
+            w = active.get(start)
+            if w and w['id'] == f'node115-dcopy-{start:x}':
+                self.assertEqual(w['evidence'], evidence)
+                row, = [r for r in copies if r['start'] == start]
+                self.assertEqual(row['twin_start'], base)
+                for site in different:
+                    self.assertIn(site, row['differing_fields'])
 
     def test_trial_is_compiler_output(self):
         (row, prior), = [(w, p) for w, p in self.rows if w['start'] == 0x36ab130]

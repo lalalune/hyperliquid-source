@@ -112,3 +112,29 @@ Next: change only the u64 return/control-flow shape to reproduce the target's
 `rbx` tag and final block placement while keeping the sibling comparison and
 behavior controls green. Do not register the window unless the complete extent
 matches and every relocation is independently resolved.
+
+## #3910 · Resolving the anonymous short-read descriptor
+
+A fresh offline build reproduced all 1,032 reader bytes but the archived
+comparison stopped at its PC32 relocation at offset 505. The external name
+changed from `anon.fe5f697911eb6517dae7a3c418fc3aaa.4.llvm.18422586121246665268`
+to `anon.97151d7ea4ad69533ba45326c9548540.4.llvm.13578275505105764793`.
+The archive does not include this external object's definition.
+
+On #115 the LEA at 0x2698d18 reaches 0x641ccb0. Its first qword has a
+single R_X86_64_RELATIVE to 0x5c8728, the 27 bytes `failed to fill whole buffer`.
+The next two qwords are 27 and 0x25. No source-level meaning is assumed
+for 0x25. Static verification checks the instruction, descriptor, relocation
+and literal on the pinned ELF.
+
+For a fresh build the verifier requires a unique 24-byte definition in the
+ThinLTO objects and one R_X86_64_64 relocation to the sibling literal.
+The descriptor and literal must reproduce the #115 data. Only after those
+checks does the comparison use the archived spelling at +505. The compiler
+suffixes are not a site-independent equivalence rule. The ledger, the 36
+field positions, the 16 normalized difference lines, the original length
+mismatch and all sibling limitations stand.
+
+`descriptor.log` records the failure, static and fresh results, corruption
+controls and offline test summaries. The same reproduction commands above
+apply. No node code was executed.

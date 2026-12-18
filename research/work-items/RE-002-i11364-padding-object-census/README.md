@@ -8,7 +8,7 @@
 - **Bounded question:** for the fixed 149 padding rows selected at the selection basis, which candidates can be reproduced in fresh Linux objects, and what are their actual rebuild FDE positions?
 - **Scope:** all 37 selected harness IDs, combined into 36 unique build groups because harnesses 817 and 847 name the same `@16` source. Static classification, compilation and relocatable-object parsing only.
 
-The validation-basis bulk ledger now contains 302 padding rows and newer exact matches for some old candidates. Its 153 additional padding rows are deliberately outside this follow-up. `selection.tsv` pins the original 149 rows with resolved symbol strings and original build-group paths, so reused numeric harness IDs and superseded ledger rows cannot retarget the census. None of the 36 selected source groups changed between the selection and validation bases.
+The validation ledger contains 302 padding rows. Of the original 149, 46 remain and 103 now select equal records. The other 256 padding rows are new and outside this follow-up. Of the 55 fresh observations below, 22 remain selected padding rows and 33 now have equal records from other candidates. `selection.tsv` pins the original 149 rows with resolved symbol strings and original build-group paths, so reused numeric harness IDs and superseded ledger rows cannot retarget the census. None of the 36 selected source groups changed between the selection and validation bases.
 
 ## Method
 
@@ -33,7 +33,7 @@ The runner checkpoints `census.json` after every group. `--check` requires all 3
 | Misses attributable to a failed build | 1 |
 | Failed build groups | 1 |
 
-The 55 fresh rows have these positions:
+The 55 fresh rows occupy 42 distinct object positions. Some compiled functions compare against several node addresses. The following table counts node rows, including those shared positions.
 
 | Direction and rebuild position | Count |
 | --- | ---: |
@@ -58,6 +58,8 @@ All nine node-padded rows below are final in their fresh objects but have no fou
 | `0x4592620` | 79 | 26/26 | 1428 | 52 | 1496 |
 | `0x473c830` | 79 | 22/22 | 1036 | 68 | 1120 |
 | `0x5cf0700` | 40 | 25/25 | 1384 | 64 | 1464 |
+
+The nine rows represent eight distinct object positions. Addresses `0x144caa0` and `0x4592620` refer to the same FDE 26/26. Only `0x168d230`, `0x2e4fc70` and `0x473c830` remain selected padding rows in the validation ledger.
 
 Thus a padding mark implies a final FDE in these objects, but the converse is false. The 16 non-final node-padded rows separately show that an unmarked FDE is not necessarily final.
 

@@ -82,3 +82,28 @@ python3 -B "$p/verify.py"
 python3 -B -m unittest -v tests/test_action_wire_compiler_windows_115.py
 (cd "$p" && sha256sum -c MANIFEST.sha256)
 ```
+
+## Follow-up after the RE-001 copy search
+
+On `83107a56f1742b32e30729f5522b424c4bab6e9c`, replaying the
+[layout packet](../RE-005-i3912-alt-serializers-layouts/README.md)
+found 17 registrations where that packet made 12. Commit `d1027405f6`
+introduced five RE-001 records pointing to its same Rust bytes at offset
+5926. A file path alone cannot distinguish the experiments.
+[Before and after logs](copy-replay.txt) show the failure and both
+target-backed checks. No changes to any source bytes or registry records.
+
+The [separate copy search](../RE-001-node115-exact-copy-registration/README.md)
+registers these as differing-callee copies. The 326-byte generic at
+`0x4720440` calls the 266-byte function at `0x41b81b0` through displacement
++0x9e. The five alternate destinations have extents of 221, 254, 660, 470
+and 484 bytes in order of increasing caller address. The layout test now
+checks these against #115 and the explicit differences in the copy records.
+The negative records stay available to replay the seven layouts.
+
+RE-001 also lists the three dispatchers withdrawn from this packet, under
+different IDs. The compiler test decodes the 92 E8 operands for each
+pair. The 83, 50 and 86 different callee extents above are all flagged
+in those records. The copy search reports further differences when it
+follows references recursively. Its entries establish no new independent
+build of these dispatchers. The 343-window total here is unchanged.

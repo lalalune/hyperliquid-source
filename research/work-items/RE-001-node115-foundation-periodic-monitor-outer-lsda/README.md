@@ -82,14 +82,33 @@ python3 -B -m unittest -v tests/test_foundation_periodic_monitor_outer_lsda_115.
 (cd "$p" && sha256sum -c MANIFEST.sha256)
 ```
 
-To rebuild the probes on Linux x86-64, supply the two distinct offline release
-dependency directories. `$allocator_deps` contains `tikv-jemallocator`;
-`$tokio_deps` contains Tokio 1.53.1. Do not substitute one for the other.
-Outputs default to ignored `work/outer-lsda-probes/`.
+## Second link layout from the locked Cargo builds
+
+Rebuilding the four probes on the dependency graph in the parent monitor
+packet stopped at `helper: rebuilt evidence drift`. The linked function moves
+from `0x3cd60` to `0x3e740`. The executable hashes, symbols and displacements
+differ. For all four probes, two independent builds using the dependencies
+below produced identical complete result files. Each unrelocated function
+hash, relocation position, width, kind and addend, raw exception table, stack
+access and call-edge sequence still agrees with the submitted probe. The
+314 and 311 non-relocation differences remain. The alternate link layout
+does not establish the cause of the compiler differences or qualify a body.
+
+[locked.json](locked.json) keeps the other linked bodies, graph, relocation
+fields, raw differences and full result file hashes. The original captures
+and logs remain intact. The replay accepts either exact record. The build
+requires a fresh output directory to protect existing captures.
 
 ```sh
-python3 -B "$p/probe.py" --check \
-    --allocator-deps "$allocator_deps" --tokio-deps "$tokio_deps"
+base=research/work-items/RE-001-node115-foundation
+p=$base-periodic-monitor-outer-lsda
+w=$(mktemp -d "$PWD/work/outer-lsda-XXXXXX")
+CARGO_TARGET_DIR="$w/alloc" cargo +1.95.0 build --offline --locked --release --lib \
+    --manifest-path "$base-occurrences/Cargo.toml"
+CARGO_TARGET_DIR="$w/tokio" cargo +1.95.0 build --offline --locked --release \
+    --manifest-path "$base-supervision/Cargo.toml"
+python3 -B "$p/probe.py" --check --output-root "$w/probes" \
+    --allocator-deps "$w/alloc/release/deps" --tokio-deps "$w/tokio/release/deps"
 ```
 
 ## Repository check

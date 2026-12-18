@@ -68,11 +68,21 @@ class AltSerializersLayouts(unittest.TestCase):
     def test_windows_registered(self):
         reg = R.load_registry(ROOT)
         mine = {}
+        borrowed = []
         for active in reg["windows"]:
             w = packet.layout_candidate(active)
-            if w:
-                self.assertNotIn(w["start"], mine)
-                mine[w["start"]] = w
+            if not w:
+                continue
+            # RE-001 also points to this bodies.bin for copies rejected by
+            # our callee audit. Its targets are separate comparisons.
+            if w["evidence"] != packet.REL + "/comparison.json":
+                borrowed.append(w)
+                continue
+            self.assertEqual(w["id"], "node115-fp-i3912-alt-layout-%x" % w["start"])
+            self.assertNotIn(w["start"], mine)
+            mine[w["start"]] = w
+        if borrowed:
+            self.check_borrowed(borrowed, mine[0x4720440])
         original = mine[0x36ab130]
         self.assertFalse(packet.overlaps(packet.taken_spans(), original["start"], original["end"]))
         changed = dict(original, end=original["end"] + 1, prior_candidate=original,
@@ -89,6 +99,31 @@ class AltSerializersLayouts(unittest.TestCase):
         for name in ("comparison.json", "bodies.bin"):
             self.assertEqual(top["evidence_sha256"][packet.REL + "/" + name],
                              hashlib.sha256((PACKET / name).read_bytes()).hexdigest())
+
+    def check_borrowed(self, copies, original):
+        evidence = "research/work-items/RE-001-node115-exact-copy-registration/differing.json"
+        rows = json.loads((ROOT / evidence).read_bytes())["records"]
+        rejected, _ = R.reuse_withdrawn(self.doc["records"])
+        sizes = {0x4721b60: 221, 0x47226f0: 254, 0x4724710: 660, 0x4724b10: 470, 0x472cc90: 484}
+        for w in copies:
+            start = w["start"]
+            self.assertIn(start, rejected)
+            self.assertNotIn(start, self.doc["registered"])
+            self.assertEqual(w["id"], "node115-dcopy-%x" % start)
+            self.assertEqual(w["evidence"], evidence)
+            self.assertEqual(w["relocations"]["path"], evidence)
+            name, index, leaf = w["relocations"]["pointer"]
+            self.assertEqual((name, leaf), ("records", "relocations"))
+            row = rows[index]
+            self.assertEqual((row["start"], row["twin"]), (start, original["id"]))
+            self.assertEqual(row["target_body_sha256"], R.digest(self.image.body(start)))
+            self.assertEqual(w["source"], dict(original["source"], length=326))
+            # All five copies differ at the same direct call in this 326-byte FDE.
+            origin = self.image.operand(original["start"], 0x9e)
+            other = self.image.operand(start, 0x9e)
+            self.assertEqual(row["differing_fields"], [[0x9e, origin, other]])
+            self.assertEqual(len(self.image.body(origin)), 266)
+            self.assertEqual(len(self.image.body(other)), sizes[start])
 
     def test_offline_log(self):
         log = (PACKET / "offline.log").read_text()
