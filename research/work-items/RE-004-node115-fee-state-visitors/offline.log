@@ -1,0 +1,7 @@
+$ python3 research/work-items/RE-004-node115-fee-state-visitors/select.py --rebuild $TMPDIR/h/t_fsv/release/deps
+verified 3 windows 2847 bytes 2794 raw-equal
+$ bash research/work-items/RE-004-node115-fee-state-visitors/negative.sh
+1
+    Finished `release` profile [optimized] target(s) in 1m 37s
+negative control: FeeRateMap with four named f64 fields; UserFeeState visit_seq sizes [874] (target 949)
+$ python3 tools/byte_window_overlaps.py
