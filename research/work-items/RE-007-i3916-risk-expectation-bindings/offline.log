@@ -1,0 +1,262 @@
+RE-007-i3916-risk-expectation-bindings a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 rustc 1.95.0 (59807616e 2026-04-14) Python 3.12.3 pyelftools 0.33
+clean build: cargo +1.95.0 build --release --offline --locked
+   Compiling risk-expectation-bindings v0.1.0 (/workspace/workers/risk-3916-a/research/work-items/RE-007-i3916-risk-expectation-bindings)
+    Finished `release` profile [optimized] target(s) in 2.49s
+clean build: cargo +1.95.0 build --release --offline --locked
+   Compiling risk-expectation-bindings v0.1.0 (/workspace/workers/risk-3916-a/research/work-items/RE-007-i3916-risk-expectation-bindings)
+    Finished `release` profile [optimized] target(s) in 2.47s
+unplaced compiler body: 488b3e488b4608488b4018488d3500000000ba10000000ffe0
+compiler relocation: [{"offset": 14, "width": 4, "kind": 2, "addend": -4, "literal_hex": "73747275637420557365725374617465"}]
+0x2420ac0: target 488b3e488b4608488b4018488d355e5d03feba10000000ffe0, literal b'struct UserState', vtable 0x6424bb0, use 0x1e803bd
+rejected: 0x2420ac0 wrong masked destination - target literal destination
+rejected: 0x2420ac0 vtable to interior - vtable RELATIVE must name this exact FDE
+0x2773ed0: target 488b3e488b4608488b4018488d354e29cefdba10000000ffe0, literal b'struct UserState', vtable 0x6424790, use 0x1e5ccad
+rejected: 0x2773ed0 wrong masked destination - target literal destination
+rejected: 0x2773ed0 vtable to interior - vtable RELATIVE must name this exact FDE
+0x292cd10: target 488b3e488b4608488b4018488d350e9bb2fdba10000000ffe0, literal b'struct UserState', vtable 0x6424d70, use 0x1e90433
+rejected: 0x292cd10 wrong masked destination - target literal destination
+rejected: 0x292cd10 vtable to interior - vtable RELATIVE must name this exact FDE
+0x292d390: target 488b3e488b4608488b4018488d358e94b2fdba10000000ffe0, literal b'struct UserState', vtable 0x6425a90, use 0x1ef8014
+rejected: 0x292d390 wrong masked destination - target literal destination
+rejected: 0x292d390 vtable to interior - vtable RELATIVE must name this exact FDE
+0x2c7cd20: target 488b3e488b4608488b4018488d35fe9a7dfdba10000000ffe0, literal b'struct UserState', vtable 0x6424ef0, use 0x1e9b4a1
+rejected: 0x2c7cd20 wrong masked destination - target literal destination
+rejected: 0x2c7cd20 vtable to interior - vtable RELATIVE must name this exact FDE
+rejected: placed target operand - source must retain unplaced compiler operand
+rejected: missing relocation - compiler RELA and literal
+rejected: different source literal - compiler RELA and literal
+rejected: different target literal - target .rodata literal
+rejected: truncated source - whole-body extent
+rejected: opcode - non-relocation bytes
+rejected: vtable size - zero-sized visitor vtable
+rejected: shifted use site - pinned vtable LEA
+5 existing FDEs; 125 bytes; 105 non-relocation bytes equal; all 5 literal operands bound; 18 rejected controls
+   Compiling risk-expectation-bindings v0.1.0 (/workspace/workers/risk-3916-a/research/work-items/RE-007-i3916-risk-expectation-bindings)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.16s
+     Running unittests lib.rs (work/risk-3916-a/format-tests/debug/deps/risk_expectation_bindings-bb506fa7fa89a6a6)
+
+running 2 tests
+test tests::forwards_writer_failure_without_a_second_write ... ok
+test tests::writes_exact_target_literal_without_format_padding ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests main.rs (work/risk-3916-a/format-tests/debug/deps/risk_expectation_probe-282a659ca0e02f8b)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests risk_expectation_bindings
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+$ make verify
+python3 tools/artifacts.py verify
+SHA-256 OK: artifacts/keys/pub_key.asc
+SHA-256 OK: artifacts/node/115/hl-node
+SHA-256 OK: artifacts/node/115/hl-node.asc
+SHA-256 OK: artifacts/node/115/node_metadata.json
+SHA-256 OK: artifacts/visor/captured/hl-visor
+SHA-256 OK: artifacts/visor/captured/hl-visor.asc
+Valid signature: artifacts/node/115/hl-node
+Valid signature: artifacts/visor/captured/hl-visor
+Pinned upstream binary, signature and public key match.
+python3 tools/verify_imports.py
+Verified 39 imported files and all pinned source repositories.
+python3 tools/verify_packets.py
+Verified 11136 evidence-packet manifests and 82603 entries (2 grandfathered rows reference no committed file).
+
+$ make reproduce
+python3 tools/reproduce.py
+SHA-256 OK: artifacts/keys/pub_key.asc
+SHA-256 OK: artifacts/node/115/hl-node
+SHA-256 OK: artifacts/node/115/hl-node.asc
+SHA-256 OK: artifacts/node/115/node_metadata.json
+SHA-256 OK: artifacts/visor/captured/hl-visor
+SHA-256 OK: artifacts/visor/captured/hl-visor.asc
+Valid signature: artifacts/node/115/hl-node
+Valid signature: artifacts/visor/captured/hl-visor
+Pinned upstream binary, signature and public key match.
+Reproduced hl-node-115 inventory.
+Reproduced hl-visor inventory.
+
+$ make catalogue-check
+python3 tools/catalogue.py --check
+Catalogue and progress tables match pinned inputs.
+
+$ python3 tools/run_tests.py --only test_byte_progress_snapshot.py test_byte_progress_gottpoff_rsp.py test_byte_window_overlaps.py
+
+[1/3] test_byte_progress_gottpoff_rsp.py
+test_r12_add_lea_form_is_not_a_relaxation (test_byte_progress_gottpoff_rsp.GottpoffRspLeaTests.test_r12_add_lea_form_is_not_a_relaxation) ... ok
+test_rax_add_lea_form_still_qualifies (test_byte_progress_gottpoff_rsp.GottpoffRspLeaTests.test_rax_add_lea_form_still_qualifies) ... ok
+test_rsp_add_imm_form_still_qualifies (test_byte_progress_gottpoff_rsp.GottpoffRspLeaTests.test_rsp_add_imm_form_still_qualifies) ... ok
+test_rsp_add_lea_form_is_not_a_relaxation (test_byte_progress_gottpoff_rsp.GottpoffRspLeaTests.test_rsp_add_lea_form_is_not_a_relaxation) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.000s
+
+OK
+
+[2/3] test_byte_progress_snapshot.py
+test_changed_source_is_reauthenticated_on_next_invocation (test_byte_progress_snapshot.EvidenceSnapshotTests.test_changed_source_is_reauthenticated_on_next_invocation) ... ok
+test_duplicate_artifact_manifest_path_is_rejected (test_byte_progress_snapshot.EvidenceSnapshotTests.test_duplicate_artifact_manifest_path_is_rejected) ... ok
+test_duplicate_component_id_is_rejected (test_byte_progress_snapshot.EvidenceSnapshotTests.test_duplicate_component_id_is_rejected) ... ok
+test_repeated_source_is_authenticated_once_in_one_invocation (test_byte_progress_snapshot.EvidenceSnapshotTests.test_repeated_source_is_authenticated_once_in_one_invocation) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 13.728s
+
+OK
+
+[3/3] test_byte_window_overlaps.py
+test_empty_window_is_not_a_clean_report (test_byte_window_overlaps.ByteWindowOverlapsTests.test_empty_window_is_not_a_clean_report) ... ok
+test_inverted_window_is_not_a_clean_report (test_byte_window_overlaps.ByteWindowOverlapsTests.test_inverted_window_is_not_a_clean_report) ... ok
+test_listed_shard_is_counted (test_byte_window_overlaps.ByteWindowOverlapsTests.test_listed_shard_is_counted) ... ok
+test_missing_worktree_registry_is_not_a_clean_report (test_byte_window_overlaps.ByteWindowOverlapsTests.test_missing_worktree_registry_is_not_a_clean_report) ... ok
+test_unknown_revision_is_not_a_clean_report (test_byte_window_overlaps.ByteWindowOverlapsTests.test_unknown_revision_is_not_a_clean_report) ... ok
+test_unlisted_shard_file_is_not_counted (test_byte_window_overlaps.ByteWindowOverlapsTests.test_unlisted_shard_file_is_not_counted) ... ok
+test_valid_revision_and_worktree_still_report_clean (test_byte_window_overlaps.ByteWindowOverlapsTests.test_valid_revision_and_worktree_still_report_clean) ... ok
+
+----------------------------------------------------------------------
+Ran 7 tests in 0.286s
+
+OK
+
+Isolated unittest discovery: 3 files attempted; 0 failed.
+
+Full make test started separately; not complete at packet commit. No full-suite pass is claimed.
+
+=== Iteration 7: two additional lower-half FDE bindings ===
+RE-007-i3916-risk-expectation-bindings a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 rustc 1.95.0 (59807616e 2026-04-14) Python 3.12.3 pyelftools 0.33
+clean build: cargo +1.95.0 build --release --offline --locked
+   Compiling risk-expectation-bindings v0.1.0 (/workspace/workers/risk-3916-a/research/work-items/RE-007-i3916-risk-expectation-bindings)
+    Finished `release` profile [optimized] target(s) in 6.55s
+clean build: cargo +1.95.0 build --release --offline --locked
+   Compiling risk-expectation-bindings v0.1.0 (/workspace/workers/risk-3916-a/research/work-items/RE-007-i3916-risk-expectation-bindings)
+    Finished `release` profile [optimized] target(s) in 5.49s
+unplaced compiler body: 488b3e488b4608488b4018488d3500000000ba10000000ffe0
+compiler relocation: [{"offset": 14, "width": 4, "kind": 2, "addend": -4, "literal_hex": "73747275637420557365725374617465"}]
+0x2420ac0: target 488b3e488b4608488b4018488d355e5d03feba10000000ffe0, literal b'struct UserState', vtable 0x6424bb0, use 0x1e803bd
+rejected: 0x2420ac0 wrong masked destination - target literal destination
+rejected: 0x2420ac0 vtable to interior - vtable RELATIVE must name this exact FDE
+0x2773ed0: target 488b3e488b4608488b4018488d354e29cefdba10000000ffe0, literal b'struct UserState', vtable 0x6424790, use 0x1e5ccad
+rejected: 0x2773ed0 wrong masked destination - target literal destination
+rejected: 0x2773ed0 vtable to interior - vtable RELATIVE must name this exact FDE
+0x292cd10: target 488b3e488b4608488b4018488d350e9bb2fdba10000000ffe0, literal b'struct UserState', vtable 0x6424d70, use 0x1e90433
+rejected: 0x292cd10 wrong masked destination - target literal destination
+rejected: 0x292cd10 vtable to interior - vtable RELATIVE must name this exact FDE
+0x292d390: target 488b3e488b4608488b4018488d358e94b2fdba10000000ffe0, literal b'struct UserState', vtable 0x6425a90, use 0x1ef8014
+rejected: 0x292d390 wrong masked destination - target literal destination
+rejected: 0x292d390 vtable to interior - vtable RELATIVE must name this exact FDE
+0x2c7cd20: target 488b3e488b4608488b4018488d35fe9a7dfdba10000000ffe0, literal b'struct UserState', vtable 0x6424ef0, use 0x1e9b4a1
+rejected: 0x2c7cd20 wrong masked destination - target literal destination
+rejected: 0x2c7cd20 vtable to interior - vtable RELATIVE must name this exact FDE
+0x2c7d0d0: target 488b3e488b4608488b4018488d354e977dfdba10000000ffe0, literal b'struct UserState', vtable 0x6426ff0, use 0x1f960c9
+rejected: 0x2c7d0d0 wrong masked destination - target literal destination
+rejected: 0x2c7d0d0 vtable to interior - vtable RELATIVE must name this exact FDE
+0x36cd4b0: target 488b3e488b4608488b4018488d356e93d8fcba10000000ffe0, literal b'struct UserState', vtable 0x6480fc0, use 0x4094a1f
+rejected: 0x36cd4b0 wrong masked destination - target literal destination
+rejected: 0x36cd4b0 vtable to interior - vtable RELATIVE must name this exact FDE
+rejected: placed target operand - source must retain unplaced compiler operand
+rejected: missing relocation - compiler RELA and literal
+rejected: different source literal - compiler RELA and literal
+rejected: different target literal - target .rodata literal
+rejected: truncated source - whole-body extent
+rejected: opcode - non-relocation bytes
+rejected: vtable size - zero-sized visitor vtable
+rejected: shifted use site - pinned vtable LEA
+7 existing FDEs; 175 bytes; 147 non-relocation bytes equal; all 7 literal operands bound; 22 rejected controls
+   Compiling risk-expectation-bindings v0.1.0 (/workspace/workers/risk-3916-a/research/work-items/RE-007-i3916-risk-expectation-bindings)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.76s
+     Running unittests lib.rs (work/risk-expectation-tests/debug/deps/risk_expectation_bindings-bb506fa7fa89a6a6)
+
+running 2 tests
+test tests::forwards_writer_failure_without_a_second_write ... ok
+test tests::writes_exact_target_literal_without_format_padding ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests main.rs (work/risk-expectation-tests/debug/deps/risk_expectation_probe-282a659ca0e02f8b)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests risk_expectation_bindings
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+Validation note: initial make verify raced the in-progress packet edit and rejected its stale lib.rs manifest hash. Regenerated the manifest before rerunning.
+Overlap checks before and after registration: no overlaps (exit 0).
+
+$ make verify
+python3 tools/artifacts.py verify
+SHA-256 OK: artifacts/keys/pub_key.asc
+SHA-256 OK: artifacts/node/115/hl-node
+SHA-256 OK: artifacts/node/115/hl-node.asc
+SHA-256 OK: artifacts/node/115/node_metadata.json
+SHA-256 OK: artifacts/visor/captured/hl-visor
+SHA-256 OK: artifacts/visor/captured/hl-visor.asc
+Valid signature: artifacts/node/115/hl-node
+Valid signature: artifacts/visor/captured/hl-visor
+Pinned upstream binary, signature and public key match.
+python3 tools/verify_imports.py
+Verified 39 imported files and all pinned source repositories.
+python3 tools/verify_packets.py
+Verified 11160 evidence-packet manifests and 82786 entries (2 grandfathered rows reference no committed file).
+
+$ make reproduce
+python3 tools/reproduce.py
+SHA-256 OK: artifacts/keys/pub_key.asc
+SHA-256 OK: artifacts/node/115/hl-node
+SHA-256 OK: artifacts/node/115/hl-node.asc
+SHA-256 OK: artifacts/node/115/node_metadata.json
+SHA-256 OK: artifacts/visor/captured/hl-visor
+SHA-256 OK: artifacts/visor/captured/hl-visor.asc
+Valid signature: artifacts/node/115/hl-node
+Valid signature: artifacts/visor/captured/hl-visor
+Pinned upstream binary, signature and public key match.
+Reproduced hl-node-115 inventory.
+Reproduced hl-visor inventory.
+
+$ make catalogue-check
+python3 tools/catalogue.py --check
+Catalogue and progress tables match pinned inputs.
+
+$ python3 tools/run_tests.py --only test_byte_window_overlaps.py test_byte_progress_snapshot.py
+
+[1/2] test_byte_progress_snapshot.py
+test_changed_source_is_reauthenticated_on_next_invocation (test_byte_progress_snapshot.EvidenceSnapshotTests.test_changed_source_is_reauthenticated_on_next_invocation) ... ok
+test_duplicate_artifact_manifest_path_is_rejected (test_byte_progress_snapshot.EvidenceSnapshotTests.test_duplicate_artifact_manifest_path_is_rejected) ... ok
+test_duplicate_component_id_is_rejected (test_byte_progress_snapshot.EvidenceSnapshotTests.test_duplicate_component_id_is_rejected) ... ok
+test_repeated_source_is_authenticated_once_in_one_invocation (test_byte_progress_snapshot.EvidenceSnapshotTests.test_repeated_source_is_authenticated_once_in_one_invocation) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 18.231s
+
+OK
+
+[2/2] test_byte_window_overlaps.py
+test_empty_window_is_not_a_clean_report (test_byte_window_overlaps.ByteWindowOverlapsTests.test_empty_window_is_not_a_clean_report) ... ok
+test_inverted_window_is_not_a_clean_report (test_byte_window_overlaps.ByteWindowOverlapsTests.test_inverted_window_is_not_a_clean_report) ... ok
+test_listed_shard_is_counted (test_byte_window_overlaps.ByteWindowOverlapsTests.test_listed_shard_is_counted) ... ok
+test_missing_worktree_registry_is_not_a_clean_report (test_byte_window_overlaps.ByteWindowOverlapsTests.test_missing_worktree_registry_is_not_a_clean_report) ... ok
+test_unknown_revision_is_not_a_clean_report (test_byte_window_overlaps.ByteWindowOverlapsTests.test_unknown_revision_is_not_a_clean_report) ... ok
+test_unlisted_shard_file_is_not_counted (test_byte_window_overlaps.ByteWindowOverlapsTests.test_unlisted_shard_file_is_not_counted) ... ok
+test_valid_revision_and_worktree_still_report_clean (test_byte_window_overlaps.ByteWindowOverlapsTests.test_valid_revision_and_worktree_still_report_clean) ... ok
+
+----------------------------------------------------------------------
+Ran 7 tests in 0.304s
+
+OK
+
+Isolated unittest discovery: 2 files attempted; 0 failed.
+
+Full make test launched; 3,419-file inventory remains incomplete at commit preparation. No full-suite pass claimed.
