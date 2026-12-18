@@ -130,3 +130,46 @@ comparison.json includes the target table bytes and decoded offsets.
 No data bytes receive registry credit. The helper addresses identify
 existing dependencies. This comparison does not independently rebuild
 their transitive calls or prove the producing deserializers equivalent.
+
+## Seven hybrid map results
+
+The third increment compares seven more rust-core Result drops. For the
+combined packet, 22/22 FDEs qualify by relocation (3,065 bytes, 2,714 raw
+bytes equal, 2,673/2,673 equal outside the 98 fields). There are zero
+whole-body raw matches. The seven tree helpers below already have registry
+entries and receive no new credit.
+
+| Start | End exclusive | Direct call | Row bytes | Tree drop |
+| --- | --- | --- | ---: | --- |
+| 0x300fee0 | 0x300ff4b | 0x32bf6e8 | 33 | 0x39310d0 |
+| 0x3017910 | 0x3017975 | 0x30dab28 | 32 | 0x392cc20 |
+| 0x30179d0 | 0x3017a35 | 0x30cf588 | 56 | 0x3932310 |
+| 0x3017de0 | 0x3017e45 | 0x32a98c8 | 16 | 0x3933a30 |
+| 0x301b260 | 0x301b2c9 | 0x318b3b8 | 40 | 0x392e6b0 |
+| 0x301b3f0 | 0x301b455 | 0x32b7c58 | 56 | 0x3933d10 |
+| 0x301f840 | 0x301f8a9 | 0x316b468 | 96 | 0x392d320 |
+
+On success the capacity word at +8 selects between deallocation at
+capacity times stride and dropping the tree at +16 (signed minimum).
+This is consistent with the L1Map representation in src/node115-base/src/l1_map.rs.
+maps.rs instantiates a two-way enum with VecDeque and BTreeMap and uses
+representative types inferred from the stride and the registered tree drops.
+The actual K and V are unresolved, especially for the zero-sized key model.
+
+check.py builds maps.rs with 16 codegen units for the callers and 2 for
+independent helper checking. With 16 the nearest helper bodies had 14
+non-relocation differences each, including reordered moves. At 2 each
+caller relocation's exact mangled BTreeMap Drop symbol yields a full
+helper FDE match outside relocation fields. The checker requires exactly
+one qualifying helper per destination. The 56-byte pair has identical
+unlinked caller bytes but distinct symbols, tree relocations and tables.
+Swapping their helpers fails. Each extent is registered once. As above,
+the seven new tables have all 49 branch destinations checked and mutated.
+
+Helper references resolve to sized free, the unwrap_failed slot 0x64df830
+(relative to 0x1680c10), and the panic Location at 0x646ebc0. Both the
+object and node give the same 95-byte rustc path ending in
+alloc/src/collections/btree/navigate.rs, line 600 column 48. The 16-unit
+probe's io::Error drop is 173 bytes against 209 at 0x3025e80. That existing
+registry attribution is used only to check the branch destination.
+A single linked build matching every dependency and unwind record remains open.

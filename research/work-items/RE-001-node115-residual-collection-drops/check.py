@@ -44,6 +44,19 @@ RESULTS = [
     (0x301e5b0, 188, 0x31834d6, 'result..Five', 'Five'),
     (0x301e980, 77, 0x328b26f, 'result..WithSide$', 'WithSide'),
 ]
+# Hybrid map probes. Keep distinct monomorphizations even for equal row widths.
+MAPS = [
+    (0x300fee0, 107, 0x32bf6e8, 'u8$u3b$$u20$32', 33, 0x39310d0),
+    (0x3017910, 101, 0x30dab28, 'u8$u3b$$u20$20', 32, 0x392cc20),
+    (0x30179d0, 101, 0x30cf588, 'u32$u3b$$u20$5', 56, 0x3932310),
+    (0x3017de0, 101, 0x32a98c8, 'u64$u3b$$u20$1', 16, 0x3933a30),
+    (0x301b260, 105, 0x318b3b8, 'u8$u3b$$u20$20', 40, 0x392e6b0),
+    (0x301b3f0, 101, 0x32b7c58, 'u32$u3b$$u20$0', 56, 0x3933d10),
+    (0x301f840, 105, 0x316b468, 'u64$u3b$$u20$1', 96, 0x392d320),
+]
+TREE = {va: callee for va, _, _, _, _, callee in MAPS}
+RESULTS.extend((va, n, site, 'maps..Hybrid$LT$$u5b$' + tag, f'Hybrid with {stride}-byte rows')
+               for va, n, site, tag, stride, _ in MAPS)
 CASES.extend((va, size, site, tag, 'rust-core',
               f'drop_in_place<Result<{ok}, decode error>> (layout probe)')
              for va, size, site, tag, ok in RESULTS)
@@ -57,16 +70,50 @@ def compile_probe(out):
     rust = ['rustc', '+1.95.0', '--edition=2021', '-Copt-level=3',
             '-Coverflow-checks=yes', '--out-dir', out]
     subprocess.run(rust + ['--crate-name=jem_abi', '--crate-type=rlib', ABI], check=True)
-    for src in ('layout.rs', 'result.rs'):
+    for src in ('layout.rs', 'result.rs', 'maps.rs'):
         subprocess.run(rust + ['--extern', f'jem_abi={out}/libjem_abi.rlib', '-Clto=thin',
                            '-Ccodegen-units=16', '--emit=obj', P / src], check=True)
+    helpers = {}
+    aux = out / 'aux'
+    aux.mkdir()
+    subprocess.run(rust[:-1] + [aux, '--extern', f'jem_abi={out}/libjem_abi.rlib',
+                    '-Clto=thin', '-Ccodegen-units=2', '--emit=obj', P/'maps.rs'], check=True)
+    for path in aux.glob('maps.maps*.o'):
+        elf = ELFFile(io.BytesIO(path.read_bytes()))
+        for sym in elf.get_section_by_name('.symtab').iter_symbols():
+            if not sym['st_size'] or 'BTreeMap' not in sym.name or '4drop' not in sym.name:
+                continue
+            sec = elf.get_section(sym['st_shndx'])
+            assert sym['st_value'] == 0 and sym['st_size'] == sec.data_size
+            rel = elf.get_section_by_name('.rela' + sec.name)
+            refs = []
+            for r in rel.iter_relocations():
+                dest = elf.get_section(rel['sh_link']).get_symbol(r['r_info_sym'])
+                kind = r['r_info_type']
+                assert r['r_addend'] == -4
+                if kind == 9:
+                    expected = {'_rjem_je_sdallocx': 0x64df4a0,
+                                '_RNvNtCsgEmfK2I1SDS_4core6option13unwrap_failed': 0x64df830}[dest.name]
+                else:
+                    assert kind == 2
+                    expected = 0x646ebc0
+                    loc = elf.get_section(dest['st_shndx'])
+                    assert struct.unpack('<QQII', loc.data()) == (0, 95, 600, 48)
+                    links = elf.get_section_by_name('.rela' + loc.name)
+                    link, = links.iter_relocations()
+                    assert link['r_offset'] == 0 and link['r_info_type'] == 1
+                    string = elf.get_section(links['sh_link']).get_symbol(link['r_info_sym'])
+                    start = link['r_addend'] + string['st_value']
+                    assert elf.get_section(string['st_shndx']).data()[start:start+95] == NAV
+                refs.append(dict(offset=r['r_offset'], type=kind, addend=-4, expected=expected))
+            helpers[sym.name] = (sec.data(), refs)
     functions = {}
     for path in out.glob('*.rcgu.o'):
         elf = ELFFile(io.BytesIO(path.read_bytes()))
         for symbol in elf.get_section_by_name('.symtab').iter_symbols():
             if symbol['st_info']['type'] != 'STT_FUNC' or not symbol['st_size']:
                 continue
-            if 'result.' in path.name and 'core..result..Result' not in symbol.name:
+            if path.name.startswith(('result.', 'maps.')) and 'core..result..Result' not in symbol.name:
                 continue
             section = elf.get_section(symbol['st_shndx'])
             if not any(tag in symbol.name and symbol['st_size'] == size
@@ -84,6 +131,8 @@ def compile_probe(out):
                 if kind == 9:
                     assert name == '_rjem_je_sdallocx'
                     ref['expected'] = 0x64df4a0
+                elif kind == 4 and name in helpers:
+                    ref['tree'] = True
                 elif kind == 4:
                     assert 'drop_in_place$LT$std..io..error..Error$GT$' in name
                     ref['expected'] = 0x3025e80
@@ -103,7 +152,7 @@ def compile_probe(out):
                 refs.append(ref)
             assert symbol.name not in functions
             functions[symbol.name] = (section.data(), refs)
-    return functions
+    return functions, helpers
 
 
 def qualified(va, body, target, refs):
@@ -121,6 +170,9 @@ def table_matches(data, table, va, offsets):
     return [table + delta - va for delta in struct.unpack_from('<7i', data)] == offsets
 
 
+NAV = b'/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/navigate.rs'
+
+
 def measure():
     data = Path('artifacts/node/115/hl-node').read_bytes()
     assert digest(data) == SHA
@@ -130,14 +182,20 @@ def measure():
     got = [r for r in elf.get_section_by_name('.rela.dyn').iter_relocations()
            if r['r_offset'] == 0x64df4a0]
     assert len(got) == 1 and (got[0]['r_info_type'], got[0]['r_addend']) == (8, 0x635de30)
+    relative = {r['r_offset']: r['r_addend'] for r in elf.get_section_by_name('.rela.dyn').iter_relocations()
+                if r['r_info_type'] == 8}
+    assert relative[0x64df830] == 0x1680c10 and relative[0x646ebc0] == 0x43a956
+    assert data[0x43a956:0x43a956+95] == NAV
+    loc = elf.get_section_by_name('.data.rel.ro')
+    assert struct.unpack_from('<QQII', loc.data(), 0x646ebc0-loc['sh_addr']) == (0, 95, 600, 48)
     fdes = eh_frame_records(data)[1]
     md = Cs(CS_ARCH_X86, CS_MODE_64)
     with tempfile.TemporaryDirectory(dir='work') as tmp:
         a, b = Path(tmp)/'a', Path(tmp)/'b'
         a.mkdir()
         b.mkdir()
-        funcs = compile_probe(a)
-        assert funcs == compile_probe(b)
+        funcs, helpers = compile_probe(a)
+        assert (funcs, helpers) == compile_probe(b)
     records, blob = [], b''
     for va, n, call, tag, owner, label in CASES:
         frame, = [f for f in fdes if f['start'] == va]
@@ -151,7 +209,19 @@ def measure():
                                     if tag in k and len(v[0]) == n]
         if va in {row[0] for row in RESULTS}:
             table_ref, = [r for r in refs if r['type'] == 2]
-            assert sum(r['type'] == 4 for r in refs) == 1
+            assert sum(r['type'] == 4 for r in refs) == 1 + int(va in TREE)
+            if va in TREE:
+                tree_ref, = [r for r in refs if r.get('tree')]
+                dest = TREE[va]
+                hbody, hrefs = helpers[tree_ref['symbol']]
+                helper, = [f for f in fdes if f['start'] == dest]
+                target = data[dest-4096:helper['end']-4096]
+                assert qualified(dest, hbody, target, hrefs)
+                # A different specialization is not interchangeable, even at equal stride.
+                assert sum(qualified(dest, other, target, rels)
+                           for other, rels in helpers.values()) == 1
+                tree_ref.update(expected=dest, helper_sha256=digest(hbody), helper_fde=helper,
+                                helper_relocations=hrefs, helper_comparison=bp.compare(hbody, target, hrefs))
             table = destination(va, captured, table_ref)
             ro = elf.get_section_by_name('.rodata')
             assert ro['sh_addr'] <= table <= ro['sh_addr'] + ro.data_size - 28
@@ -177,6 +247,7 @@ def measure():
                             comparison=bp.compare(body, captured, refs)))
         blob += body
     return dict(target_sha256=SHA, got='0x64df4a0', relative='0x635de30',
+                maps_sha256=digest((P/'maps.rs').read_bytes()),
                 result_sha256=digest((P/'result.rs').read_bytes()),
                 abi_sha256=digest(ABI.read_bytes()), layout_sha256=digest((P/'layout.rs').read_bytes()),
                 records=records, totals=bp.summarize([r['comparison'] for r in records])), blob
