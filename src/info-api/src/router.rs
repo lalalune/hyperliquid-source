@@ -126,7 +126,7 @@ pub fn sanitize_elapsed_secs(elapsed_secs: f64) -> f64 {
 /// Client IP extractor modeling `info_server/src/user_ip.rs`.
 ///
 /// Inspects `cf-connecting-ip`, then the first hop of `x-forwarded-for`, then
-/// `x-real-ip`, then `fastly-client-ip`, then `fly-client-ip`, then `cloudfront-viewer-address`, then `x-nf-client-connection-ip`, then `x-azure-clientip`, falling back to the TCP socket peer address if none of those
+/// `x-real-ip`, then `fastly-client-ip`, then `fly-client-ip`, then `cloudfront-viewer-address`, then `x-nf-client-connection-ip`, then `x-azure-clientip`, then `x-sucuri-clientip`, falling back to the TCP socket peer address if none of those
 /// headers carries a valid IP address.
 #[derive(Clone, Copy, Debug, Eq, PartialEq, Ord, PartialOrd, Hash)]
 pub struct UserIp(pub IpAddr);
@@ -146,6 +146,7 @@ impl UserIp {
         let mut cloudfront_ip: Option<IpAddr> = None;
         let mut netlify_ip: Option<IpAddr> = None;
         let mut azure_ip: Option<IpAddr> = None;
+        let mut sucuri_ip: Option<IpAddr> = None;
         for (name, value) in headers {
             // First valid value wins for each header, as with a
             // header map lookup: a later duplicate must not replace
@@ -229,6 +230,18 @@ impl UserIp {
                 if let Some(ip) = parse_cf_connecting_ip(value.trim()) {
                     azure_ip = Some(ip);
                 }
+            } else if name.eq_ignore_ascii_case("x-sucuri-clientip")
+                && sucuri_ip.is_none()
+            {
+                // Sucuri's WAF proxy sets `x-sucuri-clientip` to the single
+                // client IP it accepted the connection from, so it reuses
+                // the cf-connecting-ip spelling parser (quotes/zone). It
+                // ranks below the headers above, which name the client
+                // more specifically, and above the socket peer (the Sucuri
+                // edge) for every client behind it.
+                if let Some(ip) = parse_cf_connecting_ip(value.trim()) {
+                    sucuri_ip = Some(ip);
+                }
             }
         }
         Self(
@@ -240,6 +253,7 @@ impl UserIp {
                 .or(cloudfront_ip)
                 .or(netlify_ip)
                 .or(azure_ip)
+                .or(sucuri_ip)
                 .unwrap_or(peer_ip),
         )
     }
@@ -1013,6 +1027,45 @@ mod tests {
         // No valid value still falls back to the socket peer.
         assert_eq!(
             UserIp::from_headers(peer, [("x-azure-clientip", "unknown")]).ip(),
+            peer
+        );
+    }
+
+    #[test]
+    fn sucuri_clientip_names_the_client_when_earlier_headers_are_absent() {
+        let peer: IpAddr = "192.0.2.1".parse().unwrap();
+        // Single client IP; first valid value wins.
+        assert_eq!(
+            UserIp::from_headers(
+                peer,
+                [
+                    ("X-Sucuri-ClientIP", "not-an-ip"),
+                    ("x-sucuri-clientip", "203.0.113.8"),
+                ],
+            )
+            .ip(),
+            "203.0.113.8".parse::<IpAddr>().unwrap()
+        );
+        // IPv6 client.
+        assert_eq!(
+            UserIp::from_headers(peer, [("x-sucuri-clientip", "2001:db8::8")]).ip(),
+            "2001:db8::8".parse::<IpAddr>().unwrap()
+        );
+        // x-azure-clientip still outranks it.
+        assert_eq!(
+            UserIp::from_headers(
+                peer,
+                [
+                    ("x-sucuri-clientip", "203.0.113.8"),
+                    ("x-azure-clientip", "198.51.100.9"),
+                ],
+            )
+            .ip(),
+            "198.51.100.9".parse::<IpAddr>().unwrap()
+        );
+        // No valid value still falls back to the socket peer.
+        assert_eq!(
+            UserIp::from_headers(peer, [("x-sucuri-clientip", "unknown")]).ip(),
             peer
         );
     }
