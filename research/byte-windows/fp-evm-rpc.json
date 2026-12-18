@@ -8006,6 +8006,141 @@
           "relocations"
         ]
       }
+    },
+    {
+      "id": "node115-i3922-receipt-projection-29e6200",
+      "component": "evm-rpc",
+      "target": "node115",
+      "start": 43934208,
+      "end": 43935075,
+      "dependency": "rust-core",
+      "label": "RPC receipt ControlFlow (0x29e6200)",
+      "target_body_sha256": "b3223a1c24cc09ae11a6a44864da22a26b985b6690adfc871a95ac8e852c1e1d",
+      "source": {
+        "path": "research/work-items/RE-011-i3922-receipt-projection/collect.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "body_sha256": "f55d6edcbb26988b35d77766ca2d74cfbf7a9999e41004c51a1810ca134ac7de"
+      },
+      "source_kind": "Rust drop glue for nested ControlFlow over alloy-rpc-types-eth TransactionReceipt",
+      "boundary_basis": "Full FDE, receipt poll xrefs, call bindings and LSDA in rebuild.py",
+      "evidence": "research/work-items/RE-011-i3922-receipt-projection/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-011-i3922-receipt-projection/records.json",
+        "pointer": [
+          "records",
+          0,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-i3922-receipt-projection-2784a20",
+      "component": "evm-rpc",
+      "target": "node115",
+      "start": 41437728,
+      "end": 41438155,
+      "dependency": "rust-core",
+      "label": "RPC receipt try_process (0x2784a20)",
+      "target_body_sha256": "76a52065e59a915aef718a03d417dc0a0a73026d4700352b729206c7f4580f76",
+      "source": {
+        "path": "research/work-items/RE-011-i3922-receipt-projection/collect.bin",
+        "encoding": "binary",
+        "offset": 1167,
+        "body_sha256": "b130c48c9b1c51cdb854421ea085b5a2dea6839fec82303e263c5b2738e25c0f"
+      },
+      "source_kind": "Rust Result collection over zipped inputs with opaque mapper",
+      "boundary_basis": "Full FDE, receipt poll xrefs, call bindings and LSDA in rebuild.py",
+      "evidence": "research/work-items/RE-011-i3922-receipt-projection/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-011-i3922-receipt-projection/records.json",
+        "pointer": [
+          "records",
+          3,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-i3922-receipt-projection-231c200",
+      "component": "evm-rpc",
+      "target": "node115",
+      "start": 36815360,
+      "end": 36816254,
+      "dependency": "rust-alloc",
+      "label": "RPC receipt spec_from_iter (0x231c200)",
+      "target_body_sha256": "ff64874efd79fcb47cbc1f238d932755d7626893c0a92562ba8680daf6fb732f",
+      "source": {
+        "path": "research/work-items/RE-011-i3922-receipt-projection/collect.bin",
+        "encoding": "binary",
+        "offset": 1594,
+        "body_sha256": "4c3e8e2c608bf9b2daaba223137e63304718db9a942ae9b240b853313f95a440"
+      },
+      "source_kind": "Rust Result collection over zipped inputs with opaque mapper",
+      "boundary_basis": "Full FDE, receipt poll xrefs, call bindings and LSDA in rebuild.py",
+      "evidence": "research/work-items/RE-011-i3922-receipt-projection/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-011-i3922-receipt-projection/records.json",
+        "pointer": [
+          "records",
+          4,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-i3922-receipt-projection-29e6570",
+      "component": "evm-rpc",
+      "target": "node115",
+      "start": 43935088,
+      "end": 43935348,
+      "dependency": "rust-core",
+      "label": "RPC receipt Result (0x29e6570)",
+      "target_body_sha256": "5f5982946773b42b78e830ebebdb603163886c1c3c597622abce4f57097ee5a6",
+      "source": {
+        "path": "research/work-items/RE-011-i3922-receipt-projection/collect.bin",
+        "encoding": "binary",
+        "offset": 2488,
+        "body_sha256": "80074bd707eb2bee40f4ca7cc8add2398e6e45eae7ee344c7368d39b8dc5ae8f"
+      },
+      "source_kind": "Rust Result collection over zipped inputs with opaque mapper",
+      "boundary_basis": "Full FDE, receipt poll xrefs, call bindings and LSDA in rebuild.py",
+      "evidence": "research/work-items/RE-011-i3922-receipt-projection/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-011-i3922-receipt-projection/records.json",
+        "pointer": [
+          "records",
+          5,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-i3922-receipt-projection-29e3f40",
+      "component": "evm-rpc",
+      "target": "node115",
+      "start": 43925312,
+      "end": 43926060,
+      "dependency": "rust-core",
+      "label": "RPC receipt envelope (0x29e3f40)",
+      "target_body_sha256": "1b908955bf63df3c526387d4ef4f7948846d1173509a0f7abcb7fda823ebfaeb",
+      "source": {
+        "path": "research/work-items/RE-011-i3922-receipt-projection/collect.bin",
+        "encoding": "binary",
+        "offset": 3586,
+        "body_sha256": "deecbf2d95a8fe85470c80223b130075daba46c9387c83e04e849a036ab6c5ec"
+      },
+      "source_kind": "Rust drop glue for alloy-consensus EthereumTxEnvelope<TxEip4844>",
+      "boundary_basis": "Full FDE, receipt poll xrefs, call bindings and LSDA in rebuild.py",
+      "evidence": "research/work-items/RE-011-i3922-receipt-projection/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-011-i3922-receipt-projection/records.json",
+        "pointer": [
+          "records",
+          11,
+          "relocations"
+        ]
+      }
     }
   ]
 }
