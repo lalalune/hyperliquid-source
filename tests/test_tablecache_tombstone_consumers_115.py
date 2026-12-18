@@ -290,6 +290,27 @@ except ValueError:
     check("index below base raises", True)
 
 
+# --- fragment invariant: descending seqnums, parallel keys ---
+try:
+    Fragment(0, 100, [40, 50], [b"e40", b"e50"])
+    check("unsorted fragment seqnums raise", False)
+except ValueError:
+    check("unsorted fragment seqnums raise", True)
+try:
+    Fragment(0, 100, [50, 40], [b"e50"])
+    check("short fragment key array raises", False)
+except ValueError:
+    check("short fragment key array raises", True)
+frag = Fragment(0, 100, [50, 40], [b"e50", b"e40"])
+frag.seqnums.reverse()
+it = FragmentedTombstoneIterator([frag], 100)
+try:
+    it.max_covering_seqnum(10)
+    check("mutated unsorted seqnums raise on seek", False)
+except ValueError:
+    check("mutated unsorted seqnums raise on seek", True)
+
+
 def main():
     failed = [name for name, ok in CHECKS if not ok]
     print("%d checks, %d passed, %d failed"
