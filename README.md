@@ -50,7 +50,7 @@ Byte figures include open-source dependency windows; see the generated tables be
 | --- | ---: | ---: |
 | Milestones with complete evidence | 31 of 102 | **30%** |
 | Node code matched | 17.7 of 24.0 MB | **74%** |
-| All code matched, including libraries | 64.7 of 83.7 MB | 77% |
+| All code matched, including libraries | 64.8 of 83.7 MB | 77% |
 | Modules that build | 23 of 23 | 100% |
 | Modules finished | 1 of 23 | 4% |
 | Delivery requirements met | 3 of 9 | 33% |
@@ -67,17 +67,17 @@ masking linked addresses. Another 12.5 MB is not yet assigned to a module or a m
 | [Serialization fork](docs/COMPONENTS.md#serialization) | **91%** | 150 of 154 | 71 KB |
 | [Staking and validator lifecycle](docs/COMPONENTS.md#staking) | **82%** | 709 of 749 | 1,092 KB |
 | [Fees and volume](docs/COMPONENTS.md#fees) | **82%** | 370 of 400 | 428 KB |
-| [Action wire and signing](docs/COMPONENTS.md#action-wire) | **81%** | 3,887 of 4,346 | 4,511 KB |
+| [Action wire and signing](docs/COMPONENTS.md#action-wire) | **81%** | 3,916 of 4,355 | 4,518 KB |
 | [Assets and fixed-point quantities](docs/COMPONENTS.md#assets) | **80%** | 683 of 757 | 750 KB |
 | [Action dispatch and handlers](docs/COMPONENTS.md#action-dispatch) | **80%** | 610 of 675 | 792 KB |
 | [Remaining L1 state helpers](docs/COMPONENTS.md#l1-shared) | **79%** | 555 of 603 | 794 KB |
 | [Vaults and subaccounts](docs/COMPONENTS.md#vaults) | **78%** | 248 of 278 | 320 KB |
-| [Bridge and withdrawals](docs/COMPONENTS.md#bridge) | **78%** | 335 of 374 | 374 KB |
+| [Bridge and withdrawals](docs/COMPONENTS.md#bridge) | **78%** | 336 of 375 | 374 KB |
 | [HyperEVM execution](docs/COMPONENTS.md#evm) | **78%** | 480 of 538 | 988 KB |
 | [Storage and snapshots](docs/COMPONENTS.md#storage) | **76%** | 110 of 138 | 104 KB |
 | [Network transport](docs/COMPONENTS.md#transport) | **73%** | 224 of 249 | 169 KB |
 | [DEX registry](docs/COMPONENTS.md#dex-registry) | **70%** | 605 of 726 | 935 KB |
-| [Foundation utilities](docs/COMPONENTS.md#foundation) | **69%** | 5,654 of 6,514 | 6,101 KB |
+| [Foundation utilities](docs/COMPONENTS.md#foundation) | **70%** | 5,666 of 6,514 | 6,102 KB |
 | [Clearinghouses and risk](docs/COMPONENTS.md#risk) | **68%** | 847 of 970 | 693 KB |
 | [Block execution and state](docs/COMPONENTS.md#abci) | **67%** | 2,110 of 2,356 | 1,146 KB |
 | [Order books and matching](docs/COMPONENTS.md#orderbook) | **66%** | 1,102 of 1,271 | 1,830 KB |
