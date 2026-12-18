@@ -89,6 +89,14 @@ TYPE_TABLE = 0x0F
 TYPE_CLASS_BITS = 0x100081  # bits 0, 7, 20: those types bump
 # owner+0xa78 (the bit test at 0x5f0ee31..0x5f0ee46)
 
+def _is_null_pointer(value):
+    # A pointer slot is a qword: None or an exact integer wrapping
+    # to zero at 64 bits is the null pointer; opaque tokens and
+    # nonzero values stay live.
+    return value is None or (type(value) is int
+                             and value & MASK64 == 0)
+
+
 # Product vtable slots and their GOT canonicals.
 GOT = {
     0x10: (0x64ED748, 0x5F04CF0),
@@ -401,7 +409,7 @@ def dispatch_commit(product, context, keybuf, map_value=None):
     slot-0x40 arm; otherwise slots 0x30, then 0x28, then
     0x38 are tried in order."""
     slots = product["slots"]
-    if context is None:
+    if _is_null_pointer(context):
         if slots[0x40] == "canonical":
             return ("ok", 0x38)
         result = slots[0x40](keybuf)

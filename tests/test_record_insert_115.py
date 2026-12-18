@@ -292,6 +292,11 @@ def main():
     product["slots"][0x40] = lambda k: True
     check(model.dispatch_commit(product, None, b"k") ==
           ("ok", 0x40), "commit slot 0x40 true")
+    product["slots"][0x40] = lambda k: True
+    for null_context in (0, 1 << 64):
+        check(model.dispatch_commit(product, null_context, b"k") ==
+              ("ok", 0x40),
+              "commit null-qword context -> slot 0x40 arm")
     product["slots"][0x40] = "canonical"
     product["slots"][0x20] = lambda k, v: True
     check(model.dispatch_map(product, b"k", [None]) ==
