@@ -15863,6 +15863,33 @@
           "relocations"
         ]
       }
+    },
+    {
+      "id": "node115-evm-pool-insert-4212270",
+      "label": "EVM pool insertion with conditional expiry, sort, deduplication and limit",
+      "target": "node115",
+      "component": "evm",
+      "start": 69280368,
+      "end": 69280957,
+      "target_body_sha256": "f3f363f040749e8a495e727f2867d677e7a810c4a18b4a7cdba73e5948fcfdfa",
+      "source_kind": "Rust 1.95.0 rlib, layout probe",
+      "boundary_basis": "Complete FDE, STT_FUNC, incoming calls, CFI and operand checks",
+      "evidence": "research/work-items/RE-001-node115-evm-pool-insert/records.json",
+      "source": {
+        "path": "research/work-items/RE-001-node115-evm-pool-insert/bodies.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "length": 589,
+        "body_sha256": "43c81aeeaeb0134d5d93ef80af1dcd77aac37c397d8c3f64fed457d323bab098"
+      },
+      "relocations": {
+        "path": "research/work-items/RE-001-node115-evm-pool-insert/records.json",
+        "pointer": [
+          "records",
+          0,
+          "relocations"
+        ]
+      }
     }
   ]
 }
