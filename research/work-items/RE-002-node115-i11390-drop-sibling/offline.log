@@ -1,0 +1,20 @@
+Environment: Linux Boat sandbox bx_g2njgbk4, repository /home/user/hl115-kimi-11390
+Baseline: 4472312d953405b7f26fa7cc07a9a45328ac5b3a
+Target: artifacts/node/115/hl-node
+Target SHA-256: a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Work item: RE-002-node115-i11390-drop-sibling (issue #11390)
+Method: static/offline only; captured node was not executed.
+
+$ python3 research/work-items/RE-002-node115-i11390-drop-sibling/census.py
+selection {"issue": 11390, "observed_at_main": "9c32856014d146f746bbbfbf3deb8b4d1d71eb5a", "selected_id": "node115-i3929-hse2-36cfb00", "other_candidates_included": 0}
+verified {"bytes": 128, "distinct_bodies": 1, "equal_destinations": 2, "raw_equal_bytes": 120, "relocations": 2, "replaced_differences": 6, "rust-core": 1, "windows": 1}
+
+$ python3 -m unittest tests/test_i11390_drop_sibling_115.py -v
+test_changed_records_are_rejected (tests.test_i11390_drop_sibling_115.DropSibling.test_changed_records_are_rejected) ... ok
+test_record_and_static_comparison (tests.test_i11390_drop_sibling_115.DropSibling.test_record_and_static_comparison) ... ok
+test_replacement_row_and_old_candidate_difference (tests.test_i11390_drop_sibling_115.DropSibling.test_replacement_row_and_old_candidate_difference) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 7.826s
+
+OK

@@ -1,0 +1,33 @@
+{
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "selection": {
+  "issue": 11390,
+  "observed_at_main": "9c32856014d146f746bbbfbf3deb8b4d1d71eb5a",
+  "selected_id": "node115-i3929-hse2-36cfb00",
+  "other_candidates_included": 0
+ },
+ "records": [
+  {
+   "id": "node115-i3929-hse2-36cfb00",
+   "start": 57473792,
+   "end": 57473920,
+   "function": "core::ptr::drop_in_place",
+   "dependency": "rust-core",
+   "sibling_start": 64504480,
+   "source_path": "research/work-items/RE-002-node115-alloc-p03-row-layouts/bodies.bin",
+   "source_encoding": "binary",
+   "source_offset": 42276,
+   "source_body_sha256": "b35c14a39415f47a3522661e7aaf1bd1dcb122a88653c78aea8e24d6695b0554",
+   "target_body_sha256": "99f51945e781bf0d4d8f00c12964daea43e631508daaf0079ab3164ab47e6c96",
+   "literal_bytes": 120,
+   "raw_equal_bytes": 120,
+   "replaced_source_body_sha256": "9544e503a34fa32e44daeb6969cadd659dc88afe032bc509e8edbec53fd7e698",
+   "replaced_differences": 6,
+   "equal_destinations": 2,
+   "relocations": [
+    {"offset": 32, "width": 4, "kind": 9, "addend": -4},
+    {"offset": 114, "width": 4, "kind": 9, "addend": -4}
+   ]
+  }
+ ]
+}
