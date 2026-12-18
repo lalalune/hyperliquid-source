@@ -1,0 +1,17 @@
+RE-009 #3923 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+rustc +1.95.0 --target x86_64-unknown-linux-gnu --edition=2021 --crate-type=lib -O -Coverflow-checks=true --emit=obj probe.rs
+two identical objects 10249ca7742b2343a0e10c15a6d6443a6ef0e9804a070272e786659ab6919ddc
+callers ['0x38c3809', '0x434d706', '0x434d7d8', '0x434d868']
+0x3c28829 0x5a slot_read 0x3d48700 0x3d48700
+0x3c2886f 0xa1 sdallocx 0x64df4a0 0x635de30
+0x3c288bc 0xed slot_entry 0x3c29370 0x3c29370
+0x3c288f9 0x12a expand 0x36c6100 0x36c6100
+0x3c2897a 0x1ab slot_entry 0x3c29370 0x3c29370
+0x3c289be 0x1ef expand 0x36c6100 0x36c6100
+0x3c28a6b 0x29c store 0x3d49270 0x3d49270
+0x3c287d0 0x3c28a81 raw 668 / 689, nonrelocation 661 / 661
+dynamic cleanup 0x3c2896a cmovae ['0x3c289a0', '0x3c289ab']
+reject 7 field edits, entry, both selects, psubw, paddw, truncation, extension
+CIE and CFI equal, LSDA absent
+original control ab986045daaf71f96e33b28af9ea20dc27ff47e0118cf3f394497d7f34be9496 raw 634 / 689, second expand at +0x1eb vs +0x1ef
+PASS {'research/work-items/RE-009-i3923-abci-lthash-update/records.json': 'c2b7398fcf28dbb1f2432bf89b9903c25aad26398a3139e47b4dced51af242c7', 'research/work-items/RE-009-i3923-abci-lthash-update/body.bin': '0ab12ef39b187ef0cf7342d366a18e63f59ff106ea531c36b736fa6f92d14dfd'}
