@@ -658,7 +658,7 @@ def encode_subset(mode, tag, value=None):
     require(type(mode) is int and mode in (0, 1), 'unsupported mode')
     require(type(tag) is int and tag in (0, 1, 2, 7, 8, 9, 10, 11, 13, 14, 15), 'unsupported tag')
     def string(raw):
-        require(isinstance(raw, bytes) and len(raw) <= 255, 'unsupported string')
+        require(type(raw) is bytes and len(raw) <= 255, 'unsupported string')
         return (bytes([0xa0 | len(raw)]) if len(raw) < 32 else bytes([0xd9, len(raw)])) + raw
     def structure(count):
         return bytes([(0x80 if mode else 0x90) | count])
@@ -666,7 +666,7 @@ def encode_subset(mode, tag, value=None):
         return string(raw) if mode == 1 else b''
     result = structure(2) + key(b'status')
     if tag == 15:
-        require(isinstance(value, bytes), 'error payload must be bytes')
+        require(type(value) is bytes, 'error payload must be bytes')
         return result + string(b'err') + key(b'response') + string(value)
     name = CASES[tag][1]
     result += string(b'ok') + key(b'response')
@@ -676,7 +676,7 @@ def encode_subset(mode, tag, value=None):
         return result
     result += key(b'data')
     if tag in (0, 1):
-        require(isinstance(value, tuple) and len(value) < 16, 'unsupported status list')
+        require(type(value) is tuple and len(value) < 16, 'unsupported status list')
         payload = structure(1) + key(b'statuses') + bytes([0x90 | len(value)])
         for item in value:
             if tag == 0:
@@ -685,7 +685,7 @@ def encode_subset(mode, tag, value=None):
             elif item is None:
                 payload += string(b'success')
             else:
-                require(isinstance(item, bytes), 'unsupported cancel status')
+                require(type(item) is bytes, 'unsupported cancel status')
                 payload += b'\x81' + string(b'error') + string(item)
         return result + payload
     if tag in (8, 9):
@@ -695,7 +695,7 @@ def encode_subset(mode, tag, value=None):
         require(type(value) is int and value in (0, 1), 'noncanonical boolean')
         return result + bytes([0xc2 | value])
     if tag == 13:
-        require(isinstance(value, tuple) and len(value) == 3
+        require(type(value) is tuple and len(value) == 3
                 and all(type(x) is int and 0 <= x < 128 for x in value),
                 'delayed fields outside modeled range')
         until, height, index = value
@@ -703,7 +703,7 @@ def encode_subset(mode, tag, value=None):
                 + key(b'id') + structure(2) + key(b'height') + bytes([height])
                 + key(b'tx_index') + bytes([index]))
     expected_size = 32 if tag == 11 else 20
-    require(isinstance(value, bytes) and len(value) == expected_size, 'incorrect fixed-width payload')
+    require(type(value) is bytes and len(value) == expected_size, 'incorrect fixed-width payload')
     return result + string(b'0x' + value.hex().encode('ascii'))
 
 

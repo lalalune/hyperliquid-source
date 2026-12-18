@@ -398,5 +398,36 @@ class ItemPreparationEvidence(unittest.TestCase):
         self.assertNotEqual(self.joins['prepared_tag'], self.joins['stop_tag'])
 
 
+
+
+class ModelExactTypeTest(unittest.TestCase):
+    def test_allocation_stride_and_maximum_exact_int(self):
+        class Sneaky(int):
+            def __rmul__(self, other):
+                return 999
+        for args in ((2, True, 10), (2, 1.5, 10), (2, Sneaky(3), 10),
+                     (2, 3, 10.0), (2, 3, True), (2, 3, Sneaky(10))):
+            with self.subTest(args=args), self.assertRaises(ValueError):
+                item.model_allocation_bytes(*args)
+        self.assertEqual(item.model_allocation_bytes(2, 3, 10), 6)
+        self.assertIsNone(item.model_allocation_bytes(11, 3, 10))
+
+    def test_equal_and_key_writes_exact_bytes(self):
+        class FakeBytes(bytes):
+            def __len__(self):
+                return 20
+        joins = {'prepared_tag': 1, 'simple_precheck_flag_offset': 2,
+                 'simple_precheck_flag_value': 3, 'simple_precheck_key_offsets': [4]}
+        for left, right in (('a' * 20, 'a' * 20), ([0] * 20, [0] * 20),
+                            (FakeBytes(b'abc'), FakeBytes(b'abc')),
+                            (bytes(20), 'a' * 20)):
+            with self.subTest(left=type(left)), self.assertRaises(ValueError):
+                item.model_equal20(left, right)
+        for key in ('a' * 20, [0] * 20, FakeBytes(b'abc')):
+            with self.subTest(key=type(key)), self.assertRaises(ValueError):
+                item.model_three_key_writes(key, joins)
+        self.assertTrue(item.model_equal20(bytes(20), bytes(20)))
+        self.assertEqual(item.model_three_key_writes(bytes(20), joins)[4], bytes(20))
+
 if __name__ == '__main__':
     unittest.main()
