@@ -1,0 +1,39 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+f17b5f422a7f375a1df4103ab8d36f2288fc09847639c4483c27530ae64caa4a  research/work-items/RE-010-i3912-action-serializers-rmp0814/harness/Cargo.lock
+049783dfaf13530dc307cb7dc84f3e9d5b7d71b40b57ccf70ca2e14be8a21ba0  work/pkg19/driver.rs
+e88be6a7fca010477b2593755c0f7167234a85cdcbc08b18ae88ab7ad59a0403  work/pkg19/profile.py
+deafdba87ab63be72812f6926a9286aca98574e3e6a44365421644f3ba6ea2b9  work/sp19a/ordinary/src/ser.rs
+12205e3a6cdf4f935eb2153e01661d119b5dc1b1a767483c87787f98b767e29d  work/sp19a/ordinary/src/error.rs
+token ordinary
+0000000000423664 0000000000001094 t <tagged_arm_rmp::SystemSpotSendAction as serde_core::ser::Serialize>::serialize
+deafdba87ab63be72812f6926a9286aca98574e3e6a44365421644f3ba6ea2b9  work/sp19a/bare/src/ser.rs
+12205e3a6cdf4f935eb2153e01661d119b5dc1b1a767483c87787f98b767e29d  work/sp19a/bare/src/error.rs
+token bare
+0000000000415984 0000000000000764 t <tagged_arm_rmp::SystemSpotSendAction as serde_core::ser::Serialize>::serialize
+rustc 1.95.0 (59807616e 2026-04-14)
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+f17b5f422a7f375a1df4103ab8d36f2288fc09847639c4483c27530ae64caa4a  research/work-items/RE-010-i3912-action-serializers-rmp0814/harness/Cargo.lock
+049783dfaf13530dc307cb7dc84f3e9d5b7d71b40b57ccf70ca2e14be8a21ba0  work/pkg19/driver.rs
+e88be6a7fca010477b2593755c0f7167234a85cdcbc08b18ae88ab7ad59a0403  work/pkg19/profile.py
+deafdba87ab63be72812f6926a9286aca98574e3e6a44365421644f3ba6ea2b9  work/sp19b/ordinary/src/ser.rs
+12205e3a6cdf4f935eb2153e01661d119b5dc1b1a767483c87787f98b767e29d  work/sp19b/ordinary/src/error.rs
+token ordinary
+0000000000423664 0000000000001094 t <tagged_arm_rmp::SystemSpotSendAction as serde_core::ser::Serialize>::serialize
+deafdba87ab63be72812f6926a9286aca98574e3e6a44365421644f3ba6ea2b9  work/sp19b/bare/src/ser.rs
+12205e3a6cdf4f935eb2153e01661d119b5dc1b1a767483c87787f98b767e29d  work/sp19b/bare/src/error.rs
+token bare
+0000000000415984 0000000000000764 t <tagged_arm_rmp::SystemSpotSendAction as serde_core::ser::Serialize>::serialize
+RE-005 #3912 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Two builds identical 1094 7d747519364cbf4eb3ca09602a470f47186ccd27acdf710c55e4475bceb909c6
+0x471ba50 build and node sizes 832 784 unmasked differences unequal lengths CFI different
+0x4713ba0 build and node sizes 522 520 unmasked differences unequal lengths CFI different
+0x3ee7590 build and node sizes 5 260 unmasked differences unequal lengths CFI different
+0x4301950 build and node sizes 322 322 unmasked differences [277, 278] CFI equal
+0x46ef580 build and node sizes 322 322 unmasked differences [277, 278] CFI equal
+0x43bd910 build and node sizes 127 142 unmasked differences unequal lengths CFI different
+0x5c54800 build and node sizes 121 121 unmasked differences [] CFI open
+0x1680e60 build and node sizes 18 18 unmasked differences [] CFI equal
+0x1681e40 build and node sizes 25 25 unmasked differences [] CFI equal
+0x46cb840 SystemSpotSend 987 / 1094 raw, 982 / 982 outside relocations, CFI equal. One bit flipped per byte. Truncation rejected.
+Bare token control {'token': 'bare u64', 'length': 764, 'sha256': '37181efa7e6e3be0bf1d120a953d453a574e7b6117360f7d97d4d3a0774d5b04'}
