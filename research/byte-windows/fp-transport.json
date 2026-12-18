@@ -6049,6 +6049,32 @@
           "relocations"
         ]
       }
+    },
+    {
+      "id": "node115-fp-transport-alert-writer-4783f20",
+      "label": "IP alert configuration pretty JSON serializer (0x4783f20)",
+      "component": "transport",
+      "target": "node115",
+      "start": 74989344,
+      "end": 74989862,
+      "target_body_sha256": "d658f931bc71d654aefd2dc33d4896cf21dc115244e9d3a356c5f2752410f1f0",
+      "source": {
+        "path": "research/work-items/RE-012-i3911-alert-writer/rebuilt.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "body_sha256": "d7ced68905facd565069aa105a9c1b4c1e7c49551c9dda79dc3e3e8494e0ded9"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Complete FDE equal to the compiler function outside its relocation fields",
+      "evidence": "research/work-items/RE-012-i3911-alert-writer/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-012-i3911-alert-writer/records.json",
+        "pointer": [
+          "records",
+          0,
+          "relocations"
+        ]
+      }
     }
   ]
 }
