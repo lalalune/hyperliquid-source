@@ -191,6 +191,43 @@ class CompactRootEvidenceTests(unittest.TestCase):
                'offset': 0, 'size': len(data)}
         return data, [sec]
 
+    def test_rip_target_and_immediate_require_exact_opcode(self):
+        class FakeBytes(bytes):
+            pass
+        class FakeInt(int):
+            pass
+        class FakeStr(str):
+            pass
+        raw = b'\x48\x8d\x0d\x00\x00\x00\x00'
+        read = lambda addr, length: raw[:length]
+        self.assertEqual(subject.rip_target(read, 0x100, b'\x48\x8d\x0d'),
+                         (0x107, raw))
+        self.assertEqual(subject.immediate(read, 0x100, b'\x48\x8d\x0d', '<i'),
+                         (0, raw))
+        for bad in (FakeBytes(b'\x48\x8d\x0d'), bytearray(b'\x48\x8d\x0d')):
+            with self.subTest(opcode=type(bad).__name__):
+                with self.assertRaises(ValueError):
+                    subject.rip_target(read, 0x100, bad)
+                with self.assertRaises(ValueError):
+                    subject.immediate(read, 0x100, bad, '<i')
+        with self.assertRaises(ValueError):
+            subject.rip_target(read, FakeInt(0x100), b'\x48\x8d\x0d')
+        with self.assertRaises(ValueError):
+            subject.immediate(read, 0x100, b'\x48\x8d\x0d', FakeStr('<i'))
+        with self.assertRaises(ValueError):
+            subject.rip_target(read, 0x100, b'\x48\x8d\x05')
+
+    def test_rip_target_and_immediate_reject_empty_opcode(self):
+        raw = b'\x48\x8d\x0d\x00\x00\x00\x00'
+        read = lambda addr, length: raw[:length]
+        self.assertEqual(subject.rip_target(read, 0x100, b'\x48\x8d\x0d'), (0x107, raw))
+        with self.assertRaises(ValueError):
+            subject.rip_target(read, 0x100, b'')
+        with self.assertRaises(ValueError):
+            subject.immediate(read, 0x100, b'', '<i')
+        with self.assertRaises(ValueError):
+            subject.immediate(read, 0x100, b'\x48\x8d\x0d', 'x')
+
     def test_relocation_positive_and_bad_type(self):
         data, secs = self.relocation_fixture((0x1234, 8, 0x5678))
         self.assertEqual(subject.relative_relocations(data, secs, [0x1234])[0x1234][0], 0x5678)
