@@ -10,6 +10,38 @@ sys.path.insert(0, str(ROOT / 'tools'))
 import abci_snapshot_handoff115 as probe
 
 
+class ExactTypeSnapshotHandoffTest(unittest.TestCase):
+    def test_exact_types_rejected_for_aliases_and_subclasses(self):
+        class Invented(int):
+            pass
+        marker = 1 << 63
+        for bad in (True, Invented(marker + 2), float(marker)):
+            with self.assertRaises(ValueError):
+                probe.tag_number(bad)
+            with self.assertRaises(ValueError):
+                probe.classify_old_word(bad)
+            with self.assertRaises(ValueError):
+                probe.classify_result_word(bad)
+        for bad in (True, Invented(0), 0.0):
+            with self.assertRaises(ValueError):
+                probe.owner_guard_fast(bad, True)
+            with self.assertRaises(ValueError):
+                probe.owner_guard_wakes(bad)
+        for args in ((True, 1, 0, 0), (100, Invented(10), 9, 123),
+                     (100, 10, 9.0, 123), (100, 10, 9, True)):
+            with self.assertRaises(ValueError):
+                probe.owner_counter_step(*args)
+        self.assertEqual(probe.tag_number(marker + 2), 1)
+        self.assertEqual(probe.classify_old_word(marker + 3), 'vtable')
+        self.assertEqual(probe.classify_result_word(marker + 3), 'helper')
+        self.assertTrue(probe.owner_guard_fast(0, True))
+        self.assertFalse(probe.owner_guard_fast(8, True))
+        self.assertTrue(probe.owner_guard_wakes(0x12))
+        self.assertFalse(probe.owner_guard_wakes(0x10))
+        self.assertEqual(probe.owner_counter_step(100, 10, 9, 123),
+                         ('div32', 10, 1, True))
+
+
 class TargetEvidenceTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
