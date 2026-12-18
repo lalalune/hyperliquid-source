@@ -210,16 +210,16 @@ def graph(img,ends,windows,registry,prior):
                    for a in (spawn,poll))
         assert peer in [d for o,k,d in refs[owner]] and peer in [d for o,k,d in refs[work]]
         chains=[]
-        for table in row['tables']:
-            load=before(table)
+        for task_table in row['tables']:
+            load=before(task_table)
             schedule=before(load[0])
             launch=before(schedule[0])
             assert load[3]=='lea' and schedule[3]==launch[3]=='call' and launch[0]==spawn
-            callback=img.relative[table]
-            assert prior['graph']['tables'][hex(table)]['slots'][0][0]==callback
+            callback=img.relative[task_table]
+            assert prior['graph']['tables'][hex(task_table)]['slots'][0][0]==callback
             chains.append(dict(launch=launch,schedule=schedule,load=load,slot0=member(callback),
                                poll=direct(callback,poll),setter=direct(callback,setter)))
-            print('path',*[hex(a) for a in (spawn,schedule[0],load[0],table,callback,poll,task)])
+            print('path',*[hex(a) for a in (spawn,schedule[0],load[0],task_table,callback,poll,task)])
         # Pending paths store the tag from cl. The first jumps to the second's store.
         three=read(img,s3,7)
         four=read(img,save-2,8)
@@ -238,6 +238,7 @@ def graph(img,ends,windows,registry,prior):
             assert sites
             writes.extend([pc,pattern] for pc in sites)
         assert bytes.fromhex(windows[hex(task)]['target'])[8:15]==bytes.fromhex('0fb6875d010000')
+        assert table==loads[0][4]==loads[1][4] and table not in row['tables']
         groups.append(dict(task=member(task),config=member(cfg),chains=chains,
             outer=dict(table=table,drop=member(owner),layout=header.hex(),poll=member(spawn),
                        loads=loads,launch=launch,config=direct(owner,cfg),
