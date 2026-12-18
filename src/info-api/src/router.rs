@@ -576,6 +576,27 @@ fn canonical_rate_limit_ip(ip: IpAddr) -> IpAddr {
                     segments[7] as u8,
                 ));
             }
+            // A 6over4 address (`fe80::a.b.c.d`, RFC 2529) embeds the
+            // client's IPv4 address in the low 32 bits of the
+            // link-local interface identifier, so a client reaching
+            // the limiter through its 6over4 virtual link and
+            // directly over IPv4 would otherwise hold two buckets
+            // and twice the budget by alternating spellings, the
+            // same split the ISATAP arm above closes. `fe80::` and
+            // `fe80::1` embed no IPv4 client and keep their own
+            // buckets, as do link-local addresses with a non-zero
+            // subnet or identifier above the embedded address.
+            if segments[0] == 0xfe80
+                && segments[1..6] == [0; 5]
+                && !(segments[6] == 0 && segments[7] <= 1)
+            {
+                return IpAddr::V4(Ipv4Addr::new(
+                    (segments[6] >> 8) as u8,
+                    segments[6] as u8,
+                    (segments[7] >> 8) as u8,
+                    segments[7] as u8,
+                ));
+            }
             if segments[..6] == [0; 6] && !(segments[6] == 0 && segments[7] <= 1) {
                 return IpAddr::V4(Ipv4Addr::new(
                     (segments[6] >> 8) as u8,
@@ -1086,6 +1107,32 @@ mod tests {
         let v6: IpAddr = "2001:db8::7".parse().unwrap();
         assert_eq!(limiter.used_weight(v6, 1_000), 0);
         assert!(!UserIp("::ffff:127.0.0.1".parse().unwrap()).is_localhost());
+    }
+
+    #[test]
+    fn sixover4_and_plain_ipv4_share_one_rate_limit_bucket() {
+        let mut limiter = InfoRequestRateLimiter::new(20, 60_000);
+        let embedded: IpAddr = "fe80::203.0.113.7".parse().unwrap();
+        let plain: IpAddr = "203.0.113.7".parse().unwrap();
+        assert_eq!(canonical_rate_limit_ip(embedded), plain);
+        limiter
+            .check_and_record(UserIp(embedded), InfoRequestKind::Meta, 1_000, 0.0)
+            .unwrap();
+        // The plain spelling sees the 6over4 charge: one bucket, so
+        // the second Meta (weight 20) is over the 20 budget instead
+        // of opening a second bucket with a fresh budget.
+        assert_eq!(limiter.used_weight(plain, 1_000), 20);
+        assert_eq!(limiter.entries.len(), 1);
+        assert!(limiter.entries.contains_key(&plain));
+        assert!(limiter
+            .check_and_record(UserIp(plain), InfoRequestKind::Meta, 1_000, 0.0)
+            .is_err());
+        // Link-local addresses that embed no IPv4 client keep their
+        // own buckets.
+        for v6 in ["fe80::", "fe80::1", "fe80:0:0:1::203.0.113.7", "fe80::1:203.0.113.7"] {
+            let ip: IpAddr = v6.parse().unwrap();
+            assert_eq!(canonical_rate_limit_ip(ip), ip, "{v6}");
+        }
     }
 
     #[test]
