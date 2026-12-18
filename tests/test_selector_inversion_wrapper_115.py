@@ -173,6 +173,24 @@ def test_exact_integer_reads_refuse_malformed_values():
                                      source=(True, "x", None, 1.0)) == 1)
 
 
+def test_malformed_source_shape_refused_before_selector_call():
+    # A dict unpacks as its keys: four integer keys used to pass the
+    # exact-int field checks and reach the selector as records.
+    for bad in ({0: 1, 8: 2, 16: 3, 24: 4}, "abcd", (0, 8, 0),
+                (0, 8, 0, 8, 0), {0, 8, 16, 24}):
+        oracle = Capture(0)
+        try:
+            selector_inversion_wrapper(3, oracle, link=0x1000, source=bad)
+            check("malformed source refused: %r" % (bad,), False)
+        except ValueError:
+            check("malformed source refused: %r" % (bad,), True)
+        check("no selector call on malformed source", oracle.calls == [])
+    oracle = Capture(0)
+    check("list source still accepted",
+          selector_inversion_wrapper(3, oracle, link=0x1000,
+                                     source=[0, 8, 0, 8]) == 1)
+
+
 def main():
     test_zero_index_returns_one_without_reading_inputs()
     test_inversion_both_ways()
@@ -182,6 +200,7 @@ def main():
     test_signed_index_passed_to_selector()
     test_nonzero_index_requires_inputs()
     test_exact_integer_reads_refuse_malformed_values()
+    test_malformed_source_shape_refused_before_selector_call()
     test_packet_sanity()
     print("%d model checks pass" % len(CHECKS))
     return 0
