@@ -1,0 +1,188 @@
+{
+  "schema_version": 1,
+  "status": "unmatched-negative-evidence",
+  "comparison_mode": "extent-mismatch",
+  "target": {
+    "node_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+    "start": 74550592,
+    "end": 74550785,
+    "length": 193,
+    "body_sha256": "0f0311cfcf2b5565e54851371046c924ef23b9651c4b5476d46b651a57efd76f",
+    "relocation_bytes": 32,
+    "non_relocation_bytes": 161,
+    "relocations": [
+      {
+        "offset": 23,
+        "width": 4,
+        "kind": 2,
+        "addend": -4,
+        "role": "literal",
+        "target_address": 8233938,
+        "referent": "nonce"
+      },
+      {
+        "offset": 33,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "role": "call",
+        "target_address": 74529696,
+        "referent": "SerializeMap::serialize_key"
+      },
+      {
+        "offset": 91,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "role": "call",
+        "target_address": 71098176,
+        "referent": "Serializer::serialize_u64"
+      },
+      {
+        "offset": 132,
+        "width": 4,
+        "kind": 9,
+        "addend": -4,
+        "role": "got",
+        "target_address": 105777928,
+        "referent": "Error::syntax -> 0x5c54800"
+      },
+      {
+        "offset": 141,
+        "width": 4,
+        "kind": 2,
+        "addend": -4,
+        "role": "literal",
+        "target_address": 8239334,
+        "referent": "internal error: entered unreachable code"
+      },
+      {
+        "offset": 148,
+        "width": 4,
+        "kind": 2,
+        "addend": -4,
+        "role": "location",
+        "target_address": 105462480,
+        "referent": "location filename pointer -> 0x449ad3"
+      },
+      {
+        "offset": 159,
+        "width": 4,
+        "kind": 9,
+        "addend": -4,
+        "role": "got",
+        "target_address": 105772848,
+        "referent": "core::panicking::panic -> 0x1680e60"
+      },
+      {
+        "offset": 183,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "role": "call",
+        "target_address": 71031056,
+        "referent": "RawVecInner::reserve"
+      }
+    ]
+  },
+  "candidate": {
+    "symbol": "_ZN10serde_json3ser21serialize_nonce_field17hc97fb2586eb89d85E",
+    "length": 189,
+    "body_sha256": "f566510ad20d559ee8836e1324655cf597b9b53f980b17caf14057cbe3adaefc",
+    "relocation_bytes": 32,
+    "non_relocation_bytes": 157,
+    "relocations": [
+      {
+        "offset": 21,
+        "width": 4,
+        "kind": 2,
+        "addend": -4,
+        "referent": [
+          "bytes",
+          "6e6f6e6365"
+        ]
+      },
+      {
+        "offset": 31,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "referent": [
+          "symbol",
+          "_ZN88_$LT$serde_json..ser..Compound$LT$W$C$F$GT$$u20$as$u20$serde_core..ser..SerializeMap$GT$13serialize_key17h607451b168d738feE"
+        ]
+      },
+      {
+        "offset": 86,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "referent": [
+          "symbol",
+          "_ZN100_$LT$$RF$mut$u20$serde_json..ser..Serializer$LT$W$C$F$GT$$u20$as$u20$serde_core..ser..Serializer$GT$13serialize_u6417h213653c4b4581337E"
+        ]
+      },
+      {
+        "offset": 122,
+        "width": 4,
+        "kind": 9,
+        "addend": -4,
+        "referent": [
+          "symbol",
+          "_ZN10serde_json5error5Error6syntax17hb1933ed1aaa4ab7dE"
+        ]
+      },
+      {
+        "offset": 137,
+        "width": 4,
+        "kind": 2,
+        "addend": -4,
+        "referent": [
+          "bytes",
+          "696e7465726e616c206572726f723a20656e746572656420756e726561636861626c6520636f6465"
+        ]
+      },
+      {
+        "offset": 144,
+        "width": 4,
+        "kind": 2,
+        "addend": -4,
+        "referent": [
+          "data",
+          null
+        ]
+      },
+      {
+        "offset": 155,
+        "width": 4,
+        "kind": 9,
+        "addend": -4,
+        "referent": [
+          "symbol",
+          "_RNvNtCsgEmfK2I1SDS_4core9panicking5panic"
+        ]
+      },
+      {
+        "offset": 179,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "referent": [
+          "symbol",
+          "_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17hc4b4ff22af06772cE"
+        ]
+      }
+    ],
+    "object_basename": "nonce_json_field_harness-2fe255244e3095ed.nonce_json_field_harness.adb97d15b70f390e-cgu.01.rcgu.o"
+  },
+  "aligned_byte_metrics": null,
+  "aligned_byte_metrics_omitted": "Complete extents differ (193 versus 189); no truncation, padding, registration, or gate credit.",
+  "corruption_controls": [
+    "target digest mutation rejected",
+    "truncated candidate rejected",
+    "shifted relocation rejected",
+    "wrong literal rejected",
+    "wrong callee rejected",
+    "candidate byte mutation changes identity"
+  ]
+}

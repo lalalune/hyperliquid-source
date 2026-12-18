@@ -1,0 +1,798 @@
+
+work/nonce-negative-a/x86_64-unknown-linux-gnu/release/deps/nonce_json_field_harness-2fe255244e3095ed.nonce_json_field_harness.adb97d15b70f390e-cgu.01.rcgu.o:     file format elf64-x86-64
+
+
+Disassembly of section .text._ZN100_$LT$$RF$mut$u20$serde_json..ser..Serializer$LT$W$C$F$GT$$u20$as$u20$serde_core..ser..Serializer$GT$13serialize_u6417h213653c4b4581337E:
+
+0000000000000000 <<&mut serde_json::ser::Serializer<W,F> as serde_core::ser::Serializer>::serialize_u64>:
+   0:	41 57                	push   %r15
+   2:	41 56                	push   %r14
+   4:	53                   	push   %rbx
+   5:	48 83 ec 30          	sub    $0x30,%rsp
+   9:	48 89 f0             	mov    %rsi,%rax
+   c:	48 89 fb             	mov    %rdi,%rbx
+   f:	48 8d 74 24 08       	lea    0x8(%rsp),%rsi
+  14:	48 89 c7             	mov    %rax,%rdi
+  17:	ff 15 00 00 00 00    	call   *0x0(%rip)        # 1d <<&mut serde_json::ser::Serializer<W,F> as serde_core::ser::Serializer>::serialize_u64+0x1d>
+			19: R_X86_64_GOTPCREL	<u64 as itoa::Unsigned>::fmt-0x4
+  1d:	41 be 14 00 00 00    	mov    $0x14,%r14d
+  23:	49 29 c6             	sub    %rax,%r14
+  26:	48 8b 0b             	mov    (%rbx),%rcx
+  29:	4c 8b 7b 10          	mov    0x10(%rbx),%r15
+  2d:	4c 29 f9             	sub    %r15,%rcx
+  30:	49 39 ce             	cmp    %rcx,%r14
+  33:	77 31                	ja     66 <<&mut serde_json::ser::Serializer<W,F> as serde_core::ser::Serializer>::serialize_u64+0x66>
+  35:	48 83 f8 14          	cmp    $0x14,%rax
+  39:	74 18                	je     53 <<&mut serde_json::ser::Serializer<W,F> as serde_core::ser::Serializer>::serialize_u64+0x53>
+  3b:	48 8d 34 04          	lea    (%rsp,%rax,1),%rsi
+  3f:	48 83 c6 08          	add    $0x8,%rsi
+  43:	48 8b 7b 08          	mov    0x8(%rbx),%rdi
+  47:	4c 01 ff             	add    %r15,%rdi
+  4a:	4c 89 f2             	mov    %r14,%rdx
+  4d:	ff 15 00 00 00 00    	call   *0x0(%rip)        # 53 <<&mut serde_json::ser::Serializer<W,F> as serde_core::ser::Serializer>::serialize_u64+0x53>
+			4f: R_X86_64_GOTPCREL	memcpy-0x4
+  53:	4d 01 f7             	add    %r14,%r15
+  56:	4c 89 7b 10          	mov    %r15,0x10(%rbx)
+  5a:	31 c0                	xor    %eax,%eax
+  5c:	48 83 c4 30          	add    $0x30,%rsp
+  60:	5b                   	pop    %rbx
+  61:	41 5e                	pop    %r14
+  63:	41 5f                	pop    %r15
+  65:	c3                   	ret
+  66:	b9 01 00 00 00       	mov    $0x1,%ecx
+  6b:	41 b8 01 00 00 00    	mov    $0x1,%r8d
+  71:	48 89 df             	mov    %rbx,%rdi
+  74:	4c 89 fe             	mov    %r15,%rsi
+  77:	4c 89 f2             	mov    %r14,%rdx
+  7a:	49 89 c7             	mov    %rax,%r15
+  7d:	e8 00 00 00 00       	call   82 <<&mut serde_json::ser::Serializer<W,F> as serde_core::ser::Serializer>::serialize_u64+0x82>
+			7e: R_X86_64_PLT32	alloc::raw_vec::RawVecInner<A>::reserve::do_reserve_and_handle-0x4
+  82:	4c 89 f8             	mov    %r15,%rax
+  85:	4c 8b 7b 10          	mov    0x10(%rbx),%r15
+  89:	eb b0                	jmp    3b <<&mut serde_json::ser::Serializer<W,F> as serde_core::ser::Serializer>::serialize_u64+0x3b>
+
+Disassembly of section .text._ZN100_$LT$$RF$mut$u20$serde_json..ser..Serializer$LT$W$C$F$GT$$u20$as$u20$serde_core..ser..Serializer$GT$13serialize_u6417hab4786f26a05a6f2E:
+
+0000000000000000 <<&mut serde_json::ser::Serializer<W,F> as serde_core::ser::Serializer>::serialize_u64>:
+   0:	41 57                	push   %r15
+   2:	41 56                	push   %r14
+   4:	53                   	push   %rbx
+   5:	48 83 ec 30          	sub    $0x30,%rsp
+   9:	48 89 f0             	mov    %rsi,%rax
+   c:	48 89 fb             	mov    %rdi,%rbx
+   f:	48 8d 74 24 08       	lea    0x8(%rsp),%rsi
+  14:	48 89 c7             	mov    %rax,%rdi
+  17:	ff 15 00 00 00 00    	call   *0x0(%rip)        # 1d <<&mut serde_json::ser::Serializer<W,F> as serde_core::ser::Serializer>::serialize_u64+0x1d>
+			19: R_X86_64_GOTPCREL	<u64 as itoa::Unsigned>::fmt-0x4
+  1d:	41 be 14 00 00 00    	mov    $0x14,%r14d
+  23:	49 29 c6             	sub    %rax,%r14
+  26:	48 8b 0b             	mov    (%rbx),%rcx
+  29:	4c 8b 7b 10          	mov    0x10(%rbx),%r15
+  2d:	4c 29 f9             	sub    %r15,%rcx
+  30:	49 39 ce             	cmp    %rcx,%r14
+  33:	77 2f                	ja     64 <<&mut serde_json::ser::Serializer<W,F> as serde_core::ser::Serializer>::serialize_u64+0x64>
+  35:	48 83 f8 14          	cmp    $0x14,%rax
+  39:	74 18                	je     53 <<&mut serde_json::ser::Serializer<W,F> as serde_core::ser::Serializer>::serialize_u64+0x53>
+  3b:	48 8d 34 04          	lea    (%rsp,%rax,1),%rsi
+  3f:	48 83 c6 08          	add    $0x8,%rsi
+  43:	48 8b 7b 08          	mov    0x8(%rbx),%rdi
+  47:	4c 01 ff             	add    %r15,%rdi
+  4a:	4c 89 f2             	mov    %r14,%rdx
+  4d:	ff 15 00 00 00 00    	call   *0x0(%rip)        # 53 <<&mut serde_json::ser::Serializer<W,F> as serde_core::ser::Serializer>::serialize_u64+0x53>
+			4f: R_X86_64_GOTPCREL	memcpy-0x4
+  53:	4d 01 f7             	add    %r14,%r15
+  56:	4c 89 7b 10          	mov    %r15,0x10(%rbx)
+  5a:	48 83 c4 30          	add    $0x30,%rsp
+  5e:	5b                   	pop    %rbx
+  5f:	41 5e                	pop    %r14
+  61:	41 5f                	pop    %r15
+  63:	c3                   	ret
+  64:	b9 01 00 00 00       	mov    $0x1,%ecx
+  69:	41 b8 01 00 00 00    	mov    $0x1,%r8d
+  6f:	48 89 df             	mov    %rbx,%rdi
+  72:	4c 89 fe             	mov    %r15,%rsi
+  75:	4c 89 f2             	mov    %r14,%rdx
+  78:	49 89 c7             	mov    %rax,%r15
+  7b:	e8 00 00 00 00       	call   80 <<&mut serde_json::ser::Serializer<W,F> as serde_core::ser::Serializer>::serialize_u64+0x80>
+			7c: R_X86_64_PLT32	alloc::raw_vec::RawVecInner<A>::reserve::do_reserve_and_handle-0x4
+  80:	4c 89 f8             	mov    %r15,%rax
+  83:	4c 8b 7b 10          	mov    0x10(%rbx),%r15
+  87:	eb b2                	jmp    3b <<&mut serde_json::ser::Serializer<W,F> as serde_core::ser::Serializer>::serialize_u64+0x3b>
+
+Disassembly of section .text._ZN10serde_json3ser21serialize_nonce_field17hc97fb2586eb89d85E:
+
+0000000000000000 <serde_json::ser::serialize_nonce_field>:
+   0:	41 56                	push   %r14
+   2:	53                   	push   %rbx
+   3:	48 83 ec 18          	sub    $0x18,%rsp
+   7:	80 3f 00             	cmpb   $0x0,(%rdi)
+   a:	75 5d                	jne    69 <serde_json::ser::serialize_nonce_field+0x69>
+   c:	49 89 fe             	mov    %rdi,%r14
+   f:	48 8b 1e             	mov    (%rsi),%rbx
+  12:	48 8d 35 00 00 00 00 	lea    0x0(%rip),%rsi        # 19 <serde_json::ser::serialize_nonce_field+0x19>
+			15: R_X86_64_PC32	.rodata..Lanon.11f9d9eb84a1240ecf8f1b0cf13baebc.0-0x4
+  19:	ba 05 00 00 00       	mov    $0x5,%edx
+  1e:	e8 00 00 00 00       	call   23 <serde_json::ser::serialize_nonce_field+0x23>
+			1f: R_X86_64_PLT32	<serde_json::ser::Compound<W,F> as serde_core::ser::SerializeMap>::serialize_key-0x4
+  23:	41 80 3e 00          	cmpb   $0x0,(%r14)
+  27:	75 5d                	jne    86 <serde_json::ser::serialize_nonce_field+0x86>
+  29:	4d 8b 76 08          	mov    0x8(%r14),%r14
+  2d:	49 8b 06             	mov    (%r14),%rax
+  30:	49 8b 76 10          	mov    0x10(%r14),%rsi
+  34:	48 29 f0             	sub    %rsi,%rax
+  37:	48 83 f8 01          	cmp    $0x1,%rax
+  3b:	76 62                	jbe    9f <serde_json::ser::serialize_nonce_field+0x9f>
+  3d:	49 8b 46 08          	mov    0x8(%r14),%rax
+  41:	66 c7 04 30 3a 20    	movw   $0x203a,(%rax,%rsi,1)
+  47:	48 83 c6 02          	add    $0x2,%rsi
+  4b:	49 89 76 10          	mov    %rsi,0x10(%r14)
+  4f:	4c 89 f7             	mov    %r14,%rdi
+  52:	48 89 de             	mov    %rbx,%rsi
+  55:	e8 00 00 00 00       	call   5a <serde_json::ser::serialize_nonce_field+0x5a>
+			56: R_X86_64_PLT32	<&mut serde_json::ser::Serializer<W,F> as serde_core::ser::Serializer>::serialize_u64-0x4
+  5a:	41 c6 46 30 01       	movb   $0x1,0x30(%r14)
+  5f:	31 c0                	xor    %eax,%eax
+  61:	48 83 c4 18          	add    $0x18,%rsp
+  65:	5b                   	pop    %rbx
+  66:	41 5e                	pop    %r14
+  68:	c3                   	ret
+  69:	48 c7 04 24 0a 00 00 	movq   $0xa,(%rsp)
+  70:	00
+  71:	48 89 e7             	mov    %rsp,%rdi
+  74:	31 f6                	xor    %esi,%esi
+  76:	31 d2                	xor    %edx,%edx
+  78:	ff 15 00 00 00 00    	call   *0x0(%rip)        # 7e <serde_json::ser::serialize_nonce_field+0x7e>
+			7a: R_X86_64_GOTPCREL	serde_json::error::Error::syntax-0x4
+  7e:	48 83 c4 18          	add    $0x18,%rsp
+  82:	5b                   	pop    %rbx
+  83:	41 5e                	pop    %r14
+  85:	c3                   	ret
+  86:	48 8d 3d 00 00 00 00 	lea    0x0(%rip),%rdi        # 8d <serde_json::ser::serialize_nonce_field+0x8d>
+			89: R_X86_64_PC32	.rodata..Lanon.11f9d9eb84a1240ecf8f1b0cf13baebc.6-0x4
+  8d:	48 8d 15 00 00 00 00 	lea    0x0(%rip),%rdx        # 94 <serde_json::ser::serialize_nonce_field+0x94>
+			90: R_X86_64_PC32	.data.rel.ro..Lanon.11f9d9eb84a1240ecf8f1b0cf13baebc.9-0x4
+  94:	be 28 00 00 00       	mov    $0x28,%esi
+  99:	ff 15 00 00 00 00    	call   *0x0(%rip)        # 9f <serde_json::ser::serialize_nonce_field+0x9f>
+			9b: R_X86_64_GOTPCREL	core::panicking::panic-0x4
+  9f:	ba 02 00 00 00       	mov    $0x2,%edx
+  a4:	b9 01 00 00 00       	mov    $0x1,%ecx
+  a9:	41 b8 01 00 00 00    	mov    $0x1,%r8d
+  af:	4c 89 f7             	mov    %r14,%rdi
+  b2:	e8 00 00 00 00       	call   b7 <serde_json::ser::serialize_nonce_field+0xb7>
+			b3: R_X86_64_PLT32	alloc::raw_vec::RawVecInner<A>::reserve::do_reserve_and_handle-0x4
+  b7:	49 8b 76 10          	mov    0x10(%r14),%rsi
+  bb:	eb 80                	jmp    3d <serde_json::ser::serialize_nonce_field+0x3d>
+
+Disassembly of section .text._ZN88_$LT$serde_json..ser..Compound$LT$W$C$F$GT$$u20$as$u20$serde_core..ser..SerializeMap$GT$13serialize_key17h607451b168d738feE:
+
+0000000000000000 <<serde_json::ser::Compound<W,F> as serde_core::ser::SerializeMap>::serialize_key>:
+   0:	55                   	push   %rbp
+   1:	41 57                	push   %r15
+   3:	41 56                	push   %r14
+   5:	41 55                	push   %r13
+   7:	41 54                	push   %r12
+   9:	53                   	push   %rbx
+   a:	48 83 ec 18          	sub    $0x18,%rsp
+   e:	0f b6 07             	movzbl (%rdi),%eax
+  11:	85 c0                	test   %eax,%eax
+  13:	0f 85 e6 02 00 00    	jne    2ff <<serde_json::ser::Compound<W,F> as serde_core::ser::SerializeMap>::serialize_key+0x2ff>
+  19:	48 8b 5f 08          	mov    0x8(%rdi),%rbx
+  1d:	80 7f 01 01          	cmpb   $0x1,0x1(%rdi)
+  21:	48 89 14 24          	mov    %rdx,(%rsp)
+  25:	48 89 74 24 08       	mov    %rsi,0x8(%rsp)
+  2a:	48 89 7c 24 10       	mov    %rdi,0x10(%rsp)
+  2f:	75 2b                	jne    5c <<serde_json::ser::Compound<W,F> as serde_core::ser::SerializeMap>::serialize_key+0x5c>
+  31:	4c 8b 7b 10          	mov    0x10(%rbx),%r15
+  35:	4c 39 3b             	cmp    %r15,(%rbx)
+  38:	0f 84 64 03 00 00    	je     3a2 <<serde_json::ser::Compound<W,F> as serde_core::ser::SerializeMap>::serialize_key+0x3a2>
+  3e:	48 8b 43 08          	mov    0x8(%rbx),%rax
+  42:	42 c6 04 38 0a       	movb   $0xa,(%rax,%r15,1)
+  47:	49 ff c7             	inc    %r15
+  4a:	4c 89 7b 10          	mov    %r15,0x10(%rbx)
+  4e:	4c 8b 73 28          	mov    0x28(%rbx),%r14
+  52:	4d 85 f6             	test   %r14,%r14
+  55:	75 35                	jne    8c <<serde_json::ser::Compound<W,F> as serde_core::ser::SerializeMap>::serialize_key+0x8c>
+  57:	e9 90 00 00 00       	jmp    ec <<serde_json::ser::Compound<W,F> as serde_core::ser::SerializeMap>::serialize_key+0xec>
+  5c:	48 8b 03             	mov    (%rbx),%rax
+  5f:	4c 8b 7b 10          	mov    0x10(%rbx),%r15
+  63:	4c 29 f8             	sub    %r15,%rax
+  66:	48 83 f8 01          	cmp    $0x1,%rax
+  6a:	0f 86 56 03 00 00    	jbe    3c6 <<serde_json::ser::Compound<W,F> as serde_core::ser::SerializeMap>::serialize_key+0x3c6>
+  70:	48 8b 43 08          	mov    0x8(%rbx),%rax
+  74:	66 42 c7 04 38 2c 0a 	movw   $0xa2c,(%rax,%r15,1)
+  7b:	49 83 c7 02          	add    $0x2,%r15
+  7f:	4c 89 7b 10          	mov    %r15,0x10(%rbx)
+  83:	4c 8b 73 28          	mov    0x28(%rbx),%r14
+  87:	4d 85 f6             	test   %r14,%r14
+  8a:	74 60                	je     ec <<serde_json::ser::Compound<W,F> as serde_core::ser::SerializeMap>::serialize_key+0xec>
+  8c:	48 8b 6b 20          	mov    0x20(%rbx),%rbp
+  90:	48 85 ed             	test   %rbp,%rbp
+  93:	74 53                	je     e8 <<serde_json::ser::Compound<W,F> as serde_core::ser::SerializeMap>::serialize_key+0xe8>
+  95:	4c 8b 63 18          	mov    0x18(%rbx),%r12
+  99:	4c 8b 2d 00 00 00 00 	mov    0x0(%rip),%r13        # a0 <<serde_json::ser::Compound<W,F> as serde_core::ser::SerializeMap>::serialize_key+0xa0>
+			9c: R_X86_64_GOTPCREL	memcpy-0x4
+  a0:	48 8b 03             	mov    (%rbx),%rax
+  a3:	4c 29 f8             	sub    %r15,%rax
+  a6:	48 39 c5             	cmp    %rax,%rbp
+  a9:	77 1e                	ja     c9 <<serde_json::ser::Compound<W,F> as serde_core::ser::SerializeMap>::serialize_key+0xc9>
+  ab:	48 8b 7b 08          	mov    0x8(%rbx),%rdi
+  af:	4c 01 ff             	add    %r15,%rdi
+  b2:	4c 89 e6             	mov    %r12,%rsi
+  b5:	48 89 ea             	mov    %rbp,%rdx
+  b8:	41 ff d5             	call   *%r13
+  bb:	49 01 ef             	add    %rbp,%r15
+  be:	4c 89 7b 10          	mov    %r15,0x10(%rbx)
+  c2:	49 ff ce             	dec    %r14
+  c5:	75 d9                	jne    a0 <<serde_json::ser::Compound<W,F> as serde_core::ser::SerializeMap>::serialize_key+0xa0>
+  c7:	eb 23                	jmp    ec <<serde_json::ser::Compound<W,F> as serde_core::ser::SerializeMap>::serialize_key+0xec>
+  c9:	b9 01 00 00 00       	mov    $0x1,%ecx
+  ce:	41 b8 01 00 00 00    	mov    $0x1,%r8d
+  d4:	48 89 df             	mov    %rbx,%rdi
+  d7:	4c 89 fe             	mov    %r15,%rsi
+  da:	48 89 ea             	mov    %rbp,%rdx
+  dd:	e8 00 00 00 00       	call   e2 <<serde_json::ser::Compound<W,F> as serde_core::ser::SerializeMap>::serialize_key+0xe2>
+			de: R_X86_64_PLT32	alloc::raw_vec::RawVecInner<A>::reserve::do_reserve_and_handle-0x4
+  e2:	4c 8b 7b 10          	mov    0x10(%rbx),%r15
+  e6:	eb c3                	jmp    ab <<serde_json::ser::Compound<W,F> as serde_core::ser::SerializeMap>::serialize_key+0xab>
+  e8:	4c 89 7b 10          	mov    %r15,0x10(%rbx)
+  ec:	48 8b 44 24 10       	mov    0x10(%rsp),%rax
+  f1:	c6 40 01 02          	movb   $0x2,0x1(%rax)
+  f5:	4c 39 3b             	cmp    %r15,(%rbx)
+  f8:	0f 84 31 02 00 00    	je     32f <<serde_json::ser::Compound<W,F> as serde_core::ser::SerializeMap>::serialize_key+0x32f>
+  fe:	48 8b 43 08          	mov    0x8(%rbx),%rax
+ 102:	42 c6 04 38 22       	movb   $0x22,(%rax,%r15,1)
+ 107:	49 ff c7             	inc    %r15
+ 10a:	4c 89 7b 10          	mov    %r15,0x10(%rbx)
+ 10e:	48 8b 0d 00 00 00 00 	mov    0x0(%rip),%rcx        # 115 <<serde_json::ser::Compound<W,F> as serde_core::ser::SerializeMap>::serialize_key+0x115>
+			111: R_X86_64_GOTPCREL	serde_json::ser::ESCAPE-0x4
+ 115:	48 8b 3d 00 00 00 00 	mov    0x0(%rip),%rdi        # 11c <<serde_json::ser::Compound<W,F> as serde_core::ser::SerializeMap>::serialize_key+0x11c>
+			118: R_X86_64_GOTPCREL	serde_json::ser::Formatter::write_char_escape::HEX_DIGITS-0x4
+ 11c:	48 8b 14 24          	mov    (%rsp),%rdx
+ 120:	48 8b 74 24 08       	mov    0x8(%rsp),%rsi
+ 125:	41 be 01 00 00 00    	mov    $0x1,%r14d
+ 12b:	48 89 f5             	mov    %rsi,%rbp
+ 12e:	66 90                	xchg   %ax,%ax
+ 130:	4a 8d 04 32          	lea    (%rdx,%r14,1),%rax
+ 134:	48 83 f8 01          	cmp    $0x1,%rax
+ 138:	0f 84 70 01 00 00    	je     2ae <<serde_json::ser::Compound<W,F> as serde_core::ser::SerializeMap>::serialize_key+0x2ae>
+ 13e:	44 0f b6 65 00       	movzbl 0x0(%rbp),%r12d
+ 143:	46 0f b6 2c 21       	movzbl (%rcx,%r12,1),%r13d
+ 148:	48 ff c5             	inc    %rbp
+ 14b:	49 ff ce             	dec    %r14
+ 14e:	45 84 ed             	test   %r13b,%r13b
+ 151:	74 dd                	je     130 <<serde_json::ser::Compound<W,F> as serde_core::ser::SerializeMap>::serialize_key+0x130>
+ 153:	4d 85 f6             	test   %r14,%r14
+ 156:	74 3f                	je     197 <<serde_json::ser::Compound<W,F> as serde_core::ser::SerializeMap>::serialize_key+0x197>
+ 158:	48 89 14 24          	mov    %rdx,(%rsp)
+ 15c:	4c 89 f2             	mov    %r14,%rdx
+ 15f:	48 f7 da             	neg    %rdx
+ 162:	48 8b 03             	mov    (%rbx),%rax
+ 165:	4c 29 f8             	sub    %r15,%rax
+ 168:	48 39 c2             	cmp    %rax,%rdx
+ 16b:	0f 87 9d 00 00 00    	ja     20e <<serde_json::ser::Compound<W,F> as serde_core::ser::SerializeMap>::serialize_key+0x20e>
+ 171:	48 8b 7b 08          	mov    0x8(%rbx),%rdi
+ 175:	4c 01 ff             	add    %r15,%rdi
+ 178:	ff 15 00 00 00 00    	call   *0x0(%rip)        # 17e <<serde_json::ser::Compound<W,F> as serde_core::ser::SerializeMap>::serialize_key+0x17e>
+			17a: R_X86_64_GOTPCREL	memcpy-0x4
+ 17e:	4d 29 f7             	sub    %r14,%r15
+ 181:	4c 89 7b 10          	mov    %r15,0x10(%rbx)
+ 185:	48 8b 14 24          	mov    (%rsp),%rdx
+ 189:	48 8b 0d 00 00 00 00 	mov    0x0(%rip),%rcx        # 190 <<serde_json::ser::Compound<W,F> as serde_core::ser::SerializeMap>::serialize_key+0x190>
+			18c: R_X86_64_GOTPCREL	serde_json::ser::ESCAPE-0x4
+ 190:	48 8b 3d 00 00 00 00 	mov    0x0(%rip),%rdi        # 197 <<serde_json::ser::Compound<W,F> as serde_core::ser::SerializeMap>::serialize_key+0x197>
+			193: R_X86_64_GOTPCREL	serde_json::ser::Formatter::write_char_escape::HEX_DIGITS-0x4
+ 197:	4c 01 f2             	add    %r14,%rdx
+ 19a:	48 ff ca             	dec    %rdx
+ 19d:	41 80 fd 75          	cmp    $0x75,%r13b
+ 1a1:	75 3d                	jne    1e0 <<serde_json::ser::Compound<W,F> as serde_core::ser::SerializeMap>::serialize_key+0x1e0>
+ 1a3:	44 89 e0             	mov    %r12d,%eax
+ 1a6:	83 e0 0f             	and    $0xf,%eax
+ 1a9:	41 c1 ec 04          	shr    $0x4,%r12d
+ 1ad:	46 0f b6 34 27       	movzbl (%rdi,%r12,1),%r14d
+ 1b2:	44 0f b6 24 07       	movzbl (%rdi,%rax,1),%r12d
+ 1b7:	48 8b 03             	mov    (%rbx),%rax
+ 1ba:	4c 29 f8             	sub    %r15,%rax
+ 1bd:	48 83 f8 05          	cmp    $0x5,%rax
+ 1c1:	76 7a                	jbe    23d <<serde_json::ser::Compound<W,F> as serde_core::ser::SerializeMap>::serialize_key+0x23d>
+ 1c3:	48 8b 43 08          	mov    0x8(%rbx),%rax
+ 1c7:	42 c7 04 38 5c 75 30 	movl   $0x3030755c,(%rax,%r15,1)
+ 1ce:	30
+ 1cf:	46 88 74 38 04       	mov    %r14b,0x4(%rax,%r15,1)
+ 1d4:	46 88 64 38 05       	mov    %r12b,0x5(%rax,%r15,1)
+ 1d9:	49 83 c7 06          	add    $0x6,%r15
+ 1dd:	eb 23                	jmp    202 <<serde_json::ser::Compound<W,F> as serde_core::ser::SerializeMap>::serialize_key+0x202>
+ 1df:	90                   	nop
+ 1e0:	48 8b 03             	mov    (%rbx),%rax
+ 1e3:	4c 29 f8             	sub    %r15,%rax
+ 1e6:	48 83 f8 01          	cmp    $0x1,%rax
+ 1ea:	0f 86 86 00 00 00    	jbe    276 <<serde_json::ser::Compound<W,F> as serde_core::ser::SerializeMap>::serialize_key+0x276>
+ 1f0:	48 8b 43 08          	mov    0x8(%rbx),%rax
+ 1f4:	42 c6 04 38 5c       	movb   $0x5c,(%rax,%r15,1)
+ 1f9:	46 88 6c 38 01       	mov    %r13b,0x1(%rax,%r15,1)
+ 1fe:	49 83 c7 02          	add    $0x2,%r15
+ 202:	4c 89 7b 10          	mov    %r15,0x10(%rbx)
+ 206:	48 89 ee             	mov    %rbp,%rsi
+ 209:	e9 17 ff ff ff       	jmp    125 <<serde_json::ser::Compound<W,F> as serde_core::ser::SerializeMap>::serialize_key+0x125>
+ 20e:	b9 01 00 00 00       	mov    $0x1,%ecx
+ 213:	41 b8 01 00 00 00    	mov    $0x1,%r8d
+ 219:	48 89 df             	mov    %rbx,%rdi
+ 21c:	48 89 74 24 08       	mov    %rsi,0x8(%rsp)
+ 221:	4c 89 fe             	mov    %r15,%rsi
+ 224:	49 89 d7             	mov    %rdx,%r15
+ 227:	e8 00 00 00 00       	call   22c <<serde_json::ser::Compound<W,F> as serde_core::ser::SerializeMap>::serialize_key+0x22c>
+			228: R_X86_64_PLT32	alloc::raw_vec::RawVecInner<A>::reserve::do_reserve_and_handle-0x4
+ 22c:	48 8b 74 24 08       	mov    0x8(%rsp),%rsi
+ 231:	4c 89 fa             	mov    %r15,%rdx
+ 234:	4c 8b 7b 10          	mov    0x10(%rbx),%r15
+ 238:	e9 34 ff ff ff       	jmp    171 <<serde_json::ser::Compound<W,F> as serde_core::ser::SerializeMap>::serialize_key+0x171>
+ 23d:	48 89 14 24          	mov    %rdx,(%rsp)
+ 241:	ba 06 00 00 00       	mov    $0x6,%edx
+ 246:	b9 01 00 00 00       	mov    $0x1,%ecx
+ 24b:	41 b8 01 00 00 00    	mov    $0x1,%r8d
+ 251:	49 89 fd             	mov    %rdi,%r13
+ 254:	48 89 df             	mov    %rbx,%rdi
+ 257:	4c 89 fe             	mov    %r15,%rsi
+ 25a:	e8 00 00 00 00       	call   25f <<serde_json::ser::Compound<W,F> as serde_core::ser::SerializeMap>::serialize_key+0x25f>
+			25b: R_X86_64_PLT32	alloc::raw_vec::RawVecInner<A>::reserve::do_reserve_and_handle-0x4
+ 25f:	4c 89 ef             	mov    %r13,%rdi
+ 262:	48 8b 0d 00 00 00 00 	mov    0x0(%rip),%rcx        # 269 <<serde_json::ser::Compound<W,F> as serde_core::ser::SerializeMap>::serialize_key+0x269>
+			265: R_X86_64_GOTPCREL	serde_json::ser::ESCAPE-0x4
+ 269:	48 8b 14 24          	mov    (%rsp),%rdx
+ 26d:	4c 8b 7b 10          	mov    0x10(%rbx),%r15
+ 271:	e9 4d ff ff ff       	jmp    1c3 <<serde_json::ser::Compound<W,F> as serde_core::ser::SerializeMap>::serialize_key+0x1c3>
+ 276:	48 89 14 24          	mov    %rdx,(%rsp)
+ 27a:	ba 02 00 00 00       	mov    $0x2,%edx
+ 27f:	49 89 cc             	mov    %rcx,%r12
+ 282:	b9 01 00 00 00       	mov    $0x1,%ecx
+ 287:	41 b8 01 00 00 00    	mov    $0x1,%r8d
+ 28d:	49 89 fe             	mov    %rdi,%r14
+ 290:	48 89 df             	mov    %rbx,%rdi
+ 293:	4c 89 fe             	mov    %r15,%rsi
+ 296:	e8 00 00 00 00       	call   29b <<serde_json::ser::Compound<W,F> as serde_core::ser::SerializeMap>::serialize_key+0x29b>
+			297: R_X86_64_PLT32	alloc::raw_vec::RawVecInner<A>::reserve::do_reserve_and_handle-0x4
+ 29b:	4c 89 f7             	mov    %r14,%rdi
+ 29e:	4c 89 e1             	mov    %r12,%rcx
+ 2a1:	48 8b 14 24          	mov    (%rsp),%rdx
+ 2a5:	4c 8b 7b 10          	mov    0x10(%rbx),%r15
+ 2a9:	e9 42 ff ff ff       	jmp    1f0 <<serde_json::ser::Compound<W,F> as serde_core::ser::SerializeMap>::serialize_key+0x1f0>
+ 2ae:	48 85 d2             	test   %rdx,%rdx
+ 2b1:	74 26                	je     2d9 <<serde_json::ser::Compound<W,F> as serde_core::ser::SerializeMap>::serialize_key+0x2d9>
+ 2b3:	48 8b 03             	mov    (%rbx),%rax
+ 2b6:	4c 29 f8             	sub    %r15,%rax
+ 2b9:	48 39 c2             	cmp    %rax,%rdx
+ 2bc:	0f 87 b5 00 00 00    	ja     377 <<serde_json::ser::Compound<W,F> as serde_core::ser::SerializeMap>::serialize_key+0x377>
+ 2c2:	48 8b 7b 08          	mov    0x8(%rbx),%rdi
+ 2c6:	4c 01 ff             	add    %r15,%rdi
+ 2c9:	49 89 d6             	mov    %rdx,%r14
+ 2cc:	ff 15 00 00 00 00    	call   *0x0(%rip)        # 2d2 <<serde_json::ser::Compound<W,F> as serde_core::ser::SerializeMap>::serialize_key+0x2d2>
+			2ce: R_X86_64_GOTPCREL	memcpy-0x4
+ 2d2:	4d 01 f7             	add    %r14,%r15
+ 2d5:	4c 89 7b 10          	mov    %r15,0x10(%rbx)
+ 2d9:	4c 39 3b             	cmp    %r15,(%rbx)
+ 2dc:	74 75                	je     353 <<serde_json::ser::Compound<W,F> as serde_core::ser::SerializeMap>::serialize_key+0x353>
+ 2de:	48 8b 43 08          	mov    0x8(%rbx),%rax
+ 2e2:	42 c6 04 38 22       	movb   $0x22,(%rax,%r15,1)
+ 2e7:	49 ff c7             	inc    %r15
+ 2ea:	4c 89 7b 10          	mov    %r15,0x10(%rbx)
+ 2ee:	31 c0                	xor    %eax,%eax
+ 2f0:	48 83 c4 18          	add    $0x18,%rsp
+ 2f4:	5b                   	pop    %rbx
+ 2f5:	41 5c                	pop    %r12
+ 2f7:	41 5d                	pop    %r13
+ 2f9:	41 5e                	pop    %r14
+ 2fb:	41 5f                	pop    %r15
+ 2fd:	5d                   	pop    %rbp
+ 2fe:	c3                   	ret
+ 2ff:	48 8d 3d 00 00 00 00 	lea    0x0(%rip),%rdi        # 306 <<serde_json::ser::Compound<W,F> as serde_core::ser::SerializeMap>::serialize_key+0x306>
+			302: R_X86_64_PC32	.rodata..Lanon.11f9d9eb84a1240ecf8f1b0cf13baebc.6-0x4
+ 306:	83 f8 01             	cmp    $0x1,%eax
+ 309:	75 12                	jne    31d <<serde_json::ser::Compound<W,F> as serde_core::ser::SerializeMap>::serialize_key+0x31d>
+ 30b:	48 8d 15 00 00 00 00 	lea    0x0(%rip),%rdx        # 312 <<serde_json::ser::Compound<W,F> as serde_core::ser::SerializeMap>::serialize_key+0x312>
+			30e: R_X86_64_PC32	.data.rel.ro..Lanon.11f9d9eb84a1240ecf8f1b0cf13baebc.7-0x4
+ 312:	be 28 00 00 00       	mov    $0x28,%esi
+ 317:	ff 15 00 00 00 00    	call   *0x0(%rip)        # 31d <<serde_json::ser::Compound<W,F> as serde_core::ser::SerializeMap>::serialize_key+0x31d>
+			319: R_X86_64_GOTPCREL	core::panicking::panic-0x4
+ 31d:	48 8d 15 00 00 00 00 	lea    0x0(%rip),%rdx        # 324 <<serde_json::ser::Compound<W,F> as serde_core::ser::SerializeMap>::serialize_key+0x324>
+			320: R_X86_64_PC32	.data.rel.ro..Lanon.11f9d9eb84a1240ecf8f1b0cf13baebc.8-0x4
+ 324:	be 28 00 00 00       	mov    $0x28,%esi
+ 329:	ff 15 00 00 00 00    	call   *0x0(%rip)        # 32f <<serde_json::ser::Compound<W,F> as serde_core::ser::SerializeMap>::serialize_key+0x32f>
+			32b: R_X86_64_GOTPCREL	core::panicking::panic-0x4
+ 32f:	ba 01 00 00 00       	mov    $0x1,%edx
+ 334:	b9 01 00 00 00       	mov    $0x1,%ecx
+ 339:	41 b8 01 00 00 00    	mov    $0x1,%r8d
+ 33f:	48 89 df             	mov    %rbx,%rdi
+ 342:	4c 89 fe             	mov    %r15,%rsi
+ 345:	e8 00 00 00 00       	call   34a <<serde_json::ser::Compound<W,F> as serde_core::ser::SerializeMap>::serialize_key+0x34a>
+			346: R_X86_64_PLT32	alloc::raw_vec::RawVecInner<A>::reserve::do_reserve_and_handle-0x4
+ 34a:	4c 8b 7b 10          	mov    0x10(%rbx),%r15
+ 34e:	e9 ab fd ff ff       	jmp    fe <<serde_json::ser::Compound<W,F> as serde_core::ser::SerializeMap>::serialize_key+0xfe>
+ 353:	ba 01 00 00 00       	mov    $0x1,%edx
+ 358:	b9 01 00 00 00       	mov    $0x1,%ecx
+ 35d:	41 b8 01 00 00 00    	mov    $0x1,%r8d
+ 363:	48 89 df             	mov    %rbx,%rdi
+ 366:	4c 89 fe             	mov    %r15,%rsi
+ 369:	e8 00 00 00 00       	call   36e <<serde_json::ser::Compound<W,F> as serde_core::ser::SerializeMap>::serialize_key+0x36e>
+			36a: R_X86_64_PLT32	alloc::raw_vec::RawVecInner<A>::reserve::do_reserve_and_handle-0x4
+ 36e:	4c 8b 7b 10          	mov    0x10(%rbx),%r15
+ 372:	e9 67 ff ff ff       	jmp    2de <<serde_json::ser::Compound<W,F> as serde_core::ser::SerializeMap>::serialize_key+0x2de>
+ 377:	b9 01 00 00 00       	mov    $0x1,%ecx
+ 37c:	41 b8 01 00 00 00    	mov    $0x1,%r8d
+ 382:	48 89 df             	mov    %rbx,%rdi
+ 385:	49 89 f4             	mov    %rsi,%r12
+ 388:	4c 89 fe             	mov    %r15,%rsi
+ 38b:	49 89 d6             	mov    %rdx,%r14
+ 38e:	e8 00 00 00 00       	call   393 <<serde_json::ser::Compound<W,F> as serde_core::ser::SerializeMap>::serialize_key+0x393>
+			38f: R_X86_64_PLT32	alloc::raw_vec::RawVecInner<A>::reserve::do_reserve_and_handle-0x4
+ 393:	4c 89 e6             	mov    %r12,%rsi
+ 396:	4c 89 f2             	mov    %r14,%rdx
+ 399:	4c 8b 7b 10          	mov    0x10(%rbx),%r15
+ 39d:	e9 20 ff ff ff       	jmp    2c2 <<serde_json::ser::Compound<W,F> as serde_core::ser::SerializeMap>::serialize_key+0x2c2>
+ 3a2:	ba 01 00 00 00       	mov    $0x1,%edx
+ 3a7:	b9 01 00 00 00       	mov    $0x1,%ecx
+ 3ac:	41 b8 01 00 00 00    	mov    $0x1,%r8d
+ 3b2:	48 89 df             	mov    %rbx,%rdi
+ 3b5:	4c 89 fe             	mov    %r15,%rsi
+ 3b8:	e8 00 00 00 00       	call   3bd <<serde_json::ser::Compound<W,F> as serde_core::ser::SerializeMap>::serialize_key+0x3bd>
+			3b9: R_X86_64_PLT32	alloc::raw_vec::RawVecInner<A>::reserve::do_reserve_and_handle-0x4
+ 3bd:	4c 8b 7b 10          	mov    0x10(%rbx),%r15
+ 3c1:	e9 78 fc ff ff       	jmp    3e <<serde_json::ser::Compound<W,F> as serde_core::ser::SerializeMap>::serialize_key+0x3e>
+ 3c6:	ba 02 00 00 00       	mov    $0x2,%edx
+ 3cb:	b9 01 00 00 00       	mov    $0x1,%ecx
+ 3d0:	41 b8 01 00 00 00    	mov    $0x1,%r8d
+ 3d6:	48 89 df             	mov    %rbx,%rdi
+ 3d9:	4c 89 fe             	mov    %r15,%rsi
+ 3dc:	e8 00 00 00 00       	call   3e1 <<serde_json::ser::Compound<W,F> as serde_core::ser::SerializeMap>::serialize_key+0x3e1>
+			3dd: R_X86_64_PLT32	alloc::raw_vec::RawVecInner<A>::reserve::do_reserve_and_handle-0x4
+ 3e1:	4c 8b 7b 10          	mov    0x10(%rbx),%r15
+ 3e5:	e9 86 fc ff ff       	jmp    70 <<serde_json::ser::Compound<W,F> as serde_core::ser::SerializeMap>::serialize_key+0x70>
+
+Disassembly of section .text._ZN88_$LT$serde_json..ser..Compound$LT$W$C$F$GT$$u20$as$u20$serde_core..ser..SerializeMap$GT$13serialize_key17h8df99e4b1caba448E:
+
+0000000000000000 <<serde_json::ser::Compound<W,F> as serde_core::ser::SerializeMap>::serialize_key>:
+   0:	55                   	push   %rbp
+   1:	41 57                	push   %r15
+   3:	41 56                	push   %r14
+   5:	41 55                	push   %r13
+   7:	41 54                	push   %r12
+   9:	53                   	push   %rbx
+   a:	48 83 ec 18          	sub    $0x18,%rsp
+   e:	0f b6 07             	movzbl (%rdi),%eax
+  11:	85 c0                	test   %eax,%eax
+  13:	0f 85 1b 03 00 00    	jne    334 <<serde_json::ser::Compound<W,F> as serde_core::ser::SerializeMap>::serialize_key+0x334>
+  19:	48 89 d3             	mov    %rdx,%rbx
+  1c:	4c 8b 77 08          	mov    0x8(%rdi),%r14
+  20:	80 7f 01 01          	cmpb   $0x1,0x1(%rdi)
+  24:	4d 8b 26             	mov    (%r14),%r12
+  27:	48 89 74 24 08       	mov    %rsi,0x8(%rsp)
+  2c:	48 89 7c 24 10       	mov    %rdi,0x10(%rsp)
+  31:	75 1e                	jne    51 <<serde_json::ser::Compound<W,F> as serde_core::ser::SerializeMap>::serialize_key+0x51>
+  33:	4d 8b 6c 24 10       	mov    0x10(%r12),%r13
+  38:	4d 39 2c 24          	cmp    %r13,(%r12)
+  3c:	0f 84 a1 03 00 00    	je     3e3 <<serde_json::ser::Compound<W,F> as serde_core::ser::SerializeMap>::serialize_key+0x3e3>
+  42:	49 8b 44 24 08       	mov    0x8(%r12),%rax
+  47:	42 c6 04 28 0a       	movb   $0xa,(%rax,%r13,1)
+  4c:	49 ff c5             	inc    %r13
+  4f:	eb 26                	jmp    77 <<serde_json::ser::Compound<W,F> as serde_core::ser::SerializeMap>::serialize_key+0x77>
+  51:	49 8b 04 24          	mov    (%r12),%rax
+  55:	4d 8b 6c 24 10       	mov    0x10(%r12),%r13
+  5a:	4c 29 e8             	sub    %r13,%rax
+  5d:	48 83 f8 01          	cmp    $0x1,%rax
+  61:	0f 86 a1 03 00 00    	jbe    408 <<serde_json::ser::Compound<W,F> as serde_core::ser::SerializeMap>::serialize_key+0x408>
+  67:	49 8b 44 24 08       	mov    0x8(%r12),%rax
+  6c:	66 42 c7 04 28 2c 0a 	movw   $0xa2c,(%rax,%r13,1)
+  73:	49 83 c5 02          	add    $0x2,%r13
+  77:	4d 89 6c 24 10       	mov    %r13,0x10(%r12)
+  7c:	4c 89 34 24          	mov    %r14,(%rsp)
+  80:	4d 8b 7e 18          	mov    0x18(%r14),%r15
+  84:	4d 85 ff             	test   %r15,%r15
+  87:	74 6b                	je     f4 <<serde_json::ser::Compound<W,F> as serde_core::ser::SerializeMap>::serialize_key+0xf4>
+  89:	48 8b 04 24          	mov    (%rsp),%rax
+  8d:	48 8b 68 10          	mov    0x10(%rax),%rbp
+  91:	48 85 ed             	test   %rbp,%rbp
+  94:	74 59                	je     ef <<serde_json::ser::Compound<W,F> as serde_core::ser::SerializeMap>::serialize_key+0xef>
+  96:	4c 8b 70 08          	mov    0x8(%rax),%r14
+  9a:	66 0f 1f 44 00 00    	nopw   0x0(%rax,%rax,1)
+  a0:	49 8b 04 24          	mov    (%r12),%rax
+  a4:	4c 29 e8             	sub    %r13,%rax
+  a7:	48 39 c5             	cmp    %rax,%rbp
+  aa:	77 23                	ja     cf <<serde_json::ser::Compound<W,F> as serde_core::ser::SerializeMap>::serialize_key+0xcf>
+  ac:	49 8b 7c 24 08       	mov    0x8(%r12),%rdi
+  b1:	4c 01 ef             	add    %r13,%rdi
+  b4:	4c 89 f6             	mov    %r14,%rsi
+  b7:	48 89 ea             	mov    %rbp,%rdx
+  ba:	ff 15 00 00 00 00    	call   *0x0(%rip)        # c0 <<serde_json::ser::Compound<W,F> as serde_core::ser::SerializeMap>::serialize_key+0xc0>
+			bc: R_X86_64_GOTPCREL	memcpy-0x4
+  c0:	49 01 ed             	add    %rbp,%r13
+  c3:	4d 89 6c 24 10       	mov    %r13,0x10(%r12)
+  c8:	49 ff cf             	dec    %r15
+  cb:	75 d3                	jne    a0 <<serde_json::ser::Compound<W,F> as serde_core::ser::SerializeMap>::serialize_key+0xa0>
+  cd:	eb 25                	jmp    f4 <<serde_json::ser::Compound<W,F> as serde_core::ser::SerializeMap>::serialize_key+0xf4>
+  cf:	b9 01 00 00 00       	mov    $0x1,%ecx
+  d4:	41 b8 01 00 00 00    	mov    $0x1,%r8d
+  da:	4c 89 e7             	mov    %r12,%rdi
+  dd:	4c 89 ee             	mov    %r13,%rsi
+  e0:	48 89 ea             	mov    %rbp,%rdx
+  e3:	e8 00 00 00 00       	call   e8 <<serde_json::ser::Compound<W,F> as serde_core::ser::SerializeMap>::serialize_key+0xe8>
+			e4: R_X86_64_PLT32	alloc::raw_vec::RawVecInner<A>::reserve::do_reserve_and_handle-0x4
+  e8:	4d 8b 6c 24 10       	mov    0x10(%r12),%r13
+  ed:	eb bd                	jmp    ac <<serde_json::ser::Compound<W,F> as serde_core::ser::SerializeMap>::serialize_key+0xac>
+  ef:	4d 89 6c 24 10       	mov    %r13,0x10(%r12)
+  f4:	48 8b 44 24 10       	mov    0x10(%rsp),%rax
+  f9:	c6 40 01 02          	movb   $0x2,0x1(%rax)
+  fd:	48 8b 04 24          	mov    (%rsp),%rax
+ 101:	48 8b 08             	mov    (%rax),%rcx
+ 104:	4c 8b 61 10          	mov    0x10(%rcx),%r12
+ 108:	4c 39 21             	cmp    %r12,(%rcx)
+ 10b:	48 89 0c 24          	mov    %rcx,(%rsp)
+ 10f:	0f 84 4f 02 00 00    	je     364 <<serde_json::ser::Compound<W,F> as serde_core::ser::SerializeMap>::serialize_key+0x364>
+ 115:	48 8b 41 08          	mov    0x8(%rcx),%rax
+ 119:	42 c6 04 20 22       	movb   $0x22,(%rax,%r12,1)
+ 11e:	49 ff c4             	inc    %r12
+ 121:	4c 89 61 10          	mov    %r12,0x10(%rcx)
+ 125:	48 8b 3d 00 00 00 00 	mov    0x0(%rip),%rdi        # 12c <<serde_json::ser::Compound<W,F> as serde_core::ser::SerializeMap>::serialize_key+0x12c>
+			128: R_X86_64_GOTPCREL	serde_json::ser::ESCAPE-0x4
+ 12c:	48 8b 15 00 00 00 00 	mov    0x0(%rip),%rdx        # 133 <<serde_json::ser::Compound<W,F> as serde_core::ser::SerializeMap>::serialize_key+0x133>
+			12f: R_X86_64_GOTPCREL	serde_json::ser::Formatter::write_char_escape::HEX_DIGITS-0x4
+ 133:	48 8b 74 24 08       	mov    0x8(%rsp),%rsi
+ 138:	41 bd 01 00 00 00    	mov    $0x1,%r13d
+ 13e:	49 89 f6             	mov    %rsi,%r14
+ 141:	66 66 66 66 66 66 2e 	data16 data16 data16 data16 data16 cs nopw 0x0(%rax,%rax,1)
+ 148:	0f 1f 84 00 00 00 00
+ 14f:	00
+ 150:	4a 8d 04 2b          	lea    (%rbx,%r13,1),%rax
+ 154:	48 83 f8 01          	cmp    $0x1,%rax
+ 158:	0f 84 7f 01 00 00    	je     2dd <<serde_json::ser::Compound<W,F> as serde_core::ser::SerializeMap>::serialize_key+0x2dd>
+ 15e:	45 0f b6 3e          	movzbl (%r14),%r15d
+ 162:	42 0f b6 2c 3f       	movzbl (%rdi,%r15,1),%ebp
+ 167:	49 ff c6             	inc    %r14
+ 16a:	49 ff cd             	dec    %r13
+ 16d:	40 84 ed             	test   %bpl,%bpl
+ 170:	74 de                	je     150 <<serde_json::ser::Compound<W,F> as serde_core::ser::SerializeMap>::serialize_key+0x150>
+ 172:	4d 85 ed             	test   %r13,%r13
+ 175:	74 3f                	je     1b6 <<serde_json::ser::Compound<W,F> as serde_core::ser::SerializeMap>::serialize_key+0x1b6>
+ 177:	4c 89 ea             	mov    %r13,%rdx
+ 17a:	48 f7 da             	neg    %rdx
+ 17d:	48 8b 01             	mov    (%rcx),%rax
+ 180:	4c 29 e0             	sub    %r12,%rax
+ 183:	48 39 c2             	cmp    %rax,%rdx
+ 186:	0f 87 b2 00 00 00    	ja     23e <<serde_json::ser::Compound<W,F> as serde_core::ser::SerializeMap>::serialize_key+0x23e>
+ 18c:	48 8b 04 24          	mov    (%rsp),%rax
+ 190:	48 8b 78 08          	mov    0x8(%rax),%rdi
+ 194:	4c 01 e7             	add    %r12,%rdi
+ 197:	ff 15 00 00 00 00    	call   *0x0(%rip)        # 19d <<serde_json::ser::Compound<W,F> as serde_core::ser::SerializeMap>::serialize_key+0x19d>
+			199: R_X86_64_GOTPCREL	memcpy-0x4
+ 19d:	48 8b 0c 24          	mov    (%rsp),%rcx
+ 1a1:	4d 29 ec             	sub    %r13,%r12
+ 1a4:	4c 89 61 10          	mov    %r12,0x10(%rcx)
+ 1a8:	48 8b 3d 00 00 00 00 	mov    0x0(%rip),%rdi        # 1af <<serde_json::ser::Compound<W,F> as serde_core::ser::SerializeMap>::serialize_key+0x1af>
+			1ab: R_X86_64_GOTPCREL	serde_json::ser::ESCAPE-0x4
+ 1af:	48 8b 15 00 00 00 00 	mov    0x0(%rip),%rdx        # 1b6 <<serde_json::ser::Compound<W,F> as serde_core::ser::SerializeMap>::serialize_key+0x1b6>
+			1b2: R_X86_64_GOTPCREL	serde_json::ser::Formatter::write_char_escape::HEX_DIGITS-0x4
+ 1b6:	4c 01 eb             	add    %r13,%rbx
+ 1b9:	48 ff cb             	dec    %rbx
+ 1bc:	40 80 fd 75          	cmp    $0x75,%bpl
+ 1c0:	75 4e                	jne    210 <<serde_json::ser::Compound<W,F> as serde_core::ser::SerializeMap>::serialize_key+0x210>
+ 1c2:	44 89 f8             	mov    %r15d,%eax
+ 1c5:	83 e0 0f             	and    $0xf,%eax
+ 1c8:	41 c1 ef 04          	shr    $0x4,%r15d
+ 1cc:	42 0f b6 2c 3a       	movzbl (%rdx,%r15,1),%ebp
+ 1d1:	44 0f b6 3c 02       	movzbl (%rdx,%rax,1),%r15d
+ 1d6:	48 8b 01             	mov    (%rcx),%rax
+ 1d9:	4c 29 e0             	sub    %r12,%rax
+ 1dc:	48 83 f8 05          	cmp    $0x5,%rax
+ 1e0:	0f 86 8c 00 00 00    	jbe    272 <<serde_json::ser::Compound<W,F> as serde_core::ser::SerializeMap>::serialize_key+0x272>
+ 1e6:	48 8b 41 08          	mov    0x8(%rcx),%rax
+ 1ea:	42 c7 04 20 5c 75 30 	movl   $0x3030755c,(%rax,%r12,1)
+ 1f1:	30
+ 1f2:	42 88 6c 20 04       	mov    %bpl,0x4(%rax,%r12,1)
+ 1f7:	46 88 7c 20 05       	mov    %r15b,0x5(%rax,%r12,1)
+ 1fc:	49 83 c4 06          	add    $0x6,%r12
+ 200:	eb 30                	jmp    232 <<serde_json::ser::Compound<W,F> as serde_core::ser::SerializeMap>::serialize_key+0x232>
+ 202:	66 66 66 66 66 2e 0f 	data16 data16 data16 data16 cs nopw 0x0(%rax,%rax,1)
+ 209:	1f 84 00 00 00 00 00
+ 210:	48 8b 01             	mov    (%rcx),%rax
+ 213:	4c 29 e0             	sub    %r12,%rax
+ 216:	48 83 f8 01          	cmp    $0x1,%rax
+ 21a:	0f 86 88 00 00 00    	jbe    2a8 <<serde_json::ser::Compound<W,F> as serde_core::ser::SerializeMap>::serialize_key+0x2a8>
+ 220:	48 8b 41 08          	mov    0x8(%rcx),%rax
+ 224:	42 c6 04 20 5c       	movb   $0x5c,(%rax,%r12,1)
+ 229:	42 88 6c 20 01       	mov    %bpl,0x1(%rax,%r12,1)
+ 22e:	49 83 c4 02          	add    $0x2,%r12
+ 232:	4c 89 61 10          	mov    %r12,0x10(%rcx)
+ 236:	4c 89 f6             	mov    %r14,%rsi
+ 239:	e9 fa fe ff ff       	jmp    138 <<serde_json::ser::Compound<W,F> as serde_core::ser::SerializeMap>::serialize_key+0x138>
+ 23e:	b9 01 00 00 00       	mov    $0x1,%ecx
+ 243:	41 b8 01 00 00 00    	mov    $0x1,%r8d
+ 249:	48 8b 3c 24          	mov    (%rsp),%rdi
+ 24d:	48 89 74 24 08       	mov    %rsi,0x8(%rsp)
+ 252:	4c 89 e6             	mov    %r12,%rsi
+ 255:	49 89 d4             	mov    %rdx,%r12
+ 258:	e8 00 00 00 00       	call   25d <<serde_json::ser::Compound<W,F> as serde_core::ser::SerializeMap>::serialize_key+0x25d>
+			259: R_X86_64_PLT32	alloc::raw_vec::RawVecInner<A>::reserve::do_reserve_and_handle-0x4
+ 25d:	48 8b 74 24 08       	mov    0x8(%rsp),%rsi
+ 262:	4c 89 e2             	mov    %r12,%rdx
+ 265:	48 8b 04 24          	mov    (%rsp),%rax
+ 269:	4c 8b 60 10          	mov    0x10(%rax),%r12
+ 26d:	e9 1a ff ff ff       	jmp    18c <<serde_json::ser::Compound<W,F> as serde_core::ser::SerializeMap>::serialize_key+0x18c>
+ 272:	ba 06 00 00 00       	mov    $0x6,%edx
+ 277:	b9 01 00 00 00       	mov    $0x1,%ecx
+ 27c:	41 b8 01 00 00 00    	mov    $0x1,%r8d
+ 282:	49 89 fd             	mov    %rdi,%r13
+ 285:	48 8b 3c 24          	mov    (%rsp),%rdi
+ 289:	4c 89 e6             	mov    %r12,%rsi
+ 28c:	e8 00 00 00 00       	call   291 <<serde_json::ser::Compound<W,F> as serde_core::ser::SerializeMap>::serialize_key+0x291>
+			28d: R_X86_64_PLT32	alloc::raw_vec::RawVecInner<A>::reserve::do_reserve_and_handle-0x4
+ 291:	48 8b 15 00 00 00 00 	mov    0x0(%rip),%rdx        # 298 <<serde_json::ser::Compound<W,F> as serde_core::ser::SerializeMap>::serialize_key+0x298>
+			294: R_X86_64_GOTPCREL	serde_json::ser::Formatter::write_char_escape::HEX_DIGITS-0x4
+ 298:	4c 89 ef             	mov    %r13,%rdi
+ 29b:	48 8b 0c 24          	mov    (%rsp),%rcx
+ 29f:	4c 8b 61 10          	mov    0x10(%rcx),%r12
+ 2a3:	e9 3e ff ff ff       	jmp    1e6 <<serde_json::ser::Compound<W,F> as serde_core::ser::SerializeMap>::serialize_key+0x1e6>
+ 2a8:	49 89 d5             	mov    %rdx,%r13
+ 2ab:	ba 02 00 00 00       	mov    $0x2,%edx
+ 2b0:	b9 01 00 00 00       	mov    $0x1,%ecx
+ 2b5:	41 b8 01 00 00 00    	mov    $0x1,%r8d
+ 2bb:	49 89 ff             	mov    %rdi,%r15
+ 2be:	48 8b 3c 24          	mov    (%rsp),%rdi
+ 2c2:	4c 89 e6             	mov    %r12,%rsi
+ 2c5:	e8 00 00 00 00       	call   2ca <<serde_json::ser::Compound<W,F> as serde_core::ser::SerializeMap>::serialize_key+0x2ca>
+			2c6: R_X86_64_PLT32	alloc::raw_vec::RawVecInner<A>::reserve::do_reserve_and_handle-0x4
+ 2ca:	4c 89 ea             	mov    %r13,%rdx
+ 2cd:	4c 89 ff             	mov    %r15,%rdi
+ 2d0:	48 8b 0c 24          	mov    (%rsp),%rcx
+ 2d4:	4c 8b 61 10          	mov    0x10(%rcx),%r12
+ 2d8:	e9 43 ff ff ff       	jmp    220 <<serde_json::ser::Compound<W,F> as serde_core::ser::SerializeMap>::serialize_key+0x220>
+ 2dd:	48 85 db             	test   %rbx,%rbx
+ 2e0:	74 2e                	je     310 <<serde_json::ser::Compound<W,F> as serde_core::ser::SerializeMap>::serialize_key+0x310>
+ 2e2:	48 8b 01             	mov    (%rcx),%rax
+ 2e5:	4c 29 e0             	sub    %r12,%rax
+ 2e8:	48 39 c3             	cmp    %rax,%rbx
+ 2eb:	0f 87 c5 00 00 00    	ja     3b6 <<serde_json::ser::Compound<W,F> as serde_core::ser::SerializeMap>::serialize_key+0x3b6>
+ 2f1:	48 8b 04 24          	mov    (%rsp),%rax
+ 2f5:	48 8b 78 08          	mov    0x8(%rax),%rdi
+ 2f9:	4c 01 e7             	add    %r12,%rdi
+ 2fc:	48 89 da             	mov    %rbx,%rdx
+ 2ff:	ff 15 00 00 00 00    	call   *0x0(%rip)        # 305 <<serde_json::ser::Compound<W,F> as serde_core::ser::SerializeMap>::serialize_key+0x305>
+			301: R_X86_64_GOTPCREL	memcpy-0x4
+ 305:	48 8b 0c 24          	mov    (%rsp),%rcx
+ 309:	49 01 dc             	add    %rbx,%r12
+ 30c:	4c 89 61 10          	mov    %r12,0x10(%rcx)
+ 310:	4c 39 21             	cmp    %r12,(%rcx)
+ 313:	74 78                	je     38d <<serde_json::ser::Compound<W,F> as serde_core::ser::SerializeMap>::serialize_key+0x38d>
+ 315:	48 8b 41 08          	mov    0x8(%rcx),%rax
+ 319:	42 c6 04 20 22       	movb   $0x22,(%rax,%r12,1)
+ 31e:	49 ff c4             	inc    %r12
+ 321:	4c 89 61 10          	mov    %r12,0x10(%rcx)
+ 325:	48 83 c4 18          	add    $0x18,%rsp
+ 329:	5b                   	pop    %rbx
+ 32a:	41 5c                	pop    %r12
+ 32c:	41 5d                	pop    %r13
+ 32e:	41 5e                	pop    %r14
+ 330:	41 5f                	pop    %r15
+ 332:	5d                   	pop    %rbp
+ 333:	c3                   	ret
+ 334:	48 8d 3d 00 00 00 00 	lea    0x0(%rip),%rdi        # 33b <<serde_json::ser::Compound<W,F> as serde_core::ser::SerializeMap>::serialize_key+0x33b>
+			337: R_X86_64_PC32	.rodata..Lanon.11f9d9eb84a1240ecf8f1b0cf13baebc.6-0x4
+ 33b:	83 f8 01             	cmp    $0x1,%eax
+ 33e:	75 12                	jne    352 <<serde_json::ser::Compound<W,F> as serde_core::ser::SerializeMap>::serialize_key+0x352>
+ 340:	48 8d 15 00 00 00 00 	lea    0x0(%rip),%rdx        # 347 <<serde_json::ser::Compound<W,F> as serde_core::ser::SerializeMap>::serialize_key+0x347>
+			343: R_X86_64_PC32	.data.rel.ro..Lanon.11f9d9eb84a1240ecf8f1b0cf13baebc.7-0x4
+ 347:	be 28 00 00 00       	mov    $0x28,%esi
+ 34c:	ff 15 00 00 00 00    	call   *0x0(%rip)        # 352 <<serde_json::ser::Compound<W,F> as serde_core::ser::SerializeMap>::serialize_key+0x352>
+			34e: R_X86_64_GOTPCREL	core::panicking::panic-0x4
+ 352:	48 8d 15 00 00 00 00 	lea    0x0(%rip),%rdx        # 359 <<serde_json::ser::Compound<W,F> as serde_core::ser::SerializeMap>::serialize_key+0x359>
+			355: R_X86_64_PC32	.data.rel.ro..Lanon.11f9d9eb84a1240ecf8f1b0cf13baebc.8-0x4
+ 359:	be 28 00 00 00       	mov    $0x28,%esi
+ 35e:	ff 15 00 00 00 00    	call   *0x0(%rip)        # 364 <<serde_json::ser::Compound<W,F> as serde_core::ser::SerializeMap>::serialize_key+0x364>
+			360: R_X86_64_GOTPCREL	core::panicking::panic-0x4
+ 364:	ba 01 00 00 00       	mov    $0x1,%edx
+ 369:	b9 01 00 00 00       	mov    $0x1,%ecx
+ 36e:	41 b8 01 00 00 00    	mov    $0x1,%r8d
+ 374:	48 8b 3c 24          	mov    (%rsp),%rdi
+ 378:	4c 89 e6             	mov    %r12,%rsi
+ 37b:	e8 00 00 00 00       	call   380 <<serde_json::ser::Compound<W,F> as serde_core::ser::SerializeMap>::serialize_key+0x380>
+			37c: R_X86_64_PLT32	alloc::raw_vec::RawVecInner<A>::reserve::do_reserve_and_handle-0x4
+ 380:	48 8b 0c 24          	mov    (%rsp),%rcx
+ 384:	4c 8b 61 10          	mov    0x10(%rcx),%r12
+ 388:	e9 88 fd ff ff       	jmp    115 <<serde_json::ser::Compound<W,F> as serde_core::ser::SerializeMap>::serialize_key+0x115>
+ 38d:	ba 01 00 00 00       	mov    $0x1,%edx
+ 392:	b9 01 00 00 00       	mov    $0x1,%ecx
+ 397:	41 b8 01 00 00 00    	mov    $0x1,%r8d
+ 39d:	48 8b 3c 24          	mov    (%rsp),%rdi
+ 3a1:	4c 89 e6             	mov    %r12,%rsi
+ 3a4:	e8 00 00 00 00       	call   3a9 <<serde_json::ser::Compound<W,F> as serde_core::ser::SerializeMap>::serialize_key+0x3a9>
+			3a5: R_X86_64_PLT32	alloc::raw_vec::RawVecInner<A>::reserve::do_reserve_and_handle-0x4
+ 3a9:	48 8b 0c 24          	mov    (%rsp),%rcx
+ 3ad:	4c 8b 61 10          	mov    0x10(%rcx),%r12
+ 3b1:	e9 5f ff ff ff       	jmp    315 <<serde_json::ser::Compound<W,F> as serde_core::ser::SerializeMap>::serialize_key+0x315>
+ 3b6:	b9 01 00 00 00       	mov    $0x1,%ecx
+ 3bb:	41 b8 01 00 00 00    	mov    $0x1,%r8d
+ 3c1:	48 8b 3c 24          	mov    (%rsp),%rdi
+ 3c5:	49 89 f6             	mov    %rsi,%r14
+ 3c8:	4c 89 e6             	mov    %r12,%rsi
+ 3cb:	48 89 da             	mov    %rbx,%rdx
+ 3ce:	e8 00 00 00 00       	call   3d3 <<serde_json::ser::Compound<W,F> as serde_core::ser::SerializeMap>::serialize_key+0x3d3>
+			3cf: R_X86_64_PLT32	alloc::raw_vec::RawVecInner<A>::reserve::do_reserve_and_handle-0x4
+ 3d3:	4c 89 f6             	mov    %r14,%rsi
+ 3d6:	48 8b 04 24          	mov    (%rsp),%rax
+ 3da:	4c 8b 60 10          	mov    0x10(%rax),%r12
+ 3de:	e9 0e ff ff ff       	jmp    2f1 <<serde_json::ser::Compound<W,F> as serde_core::ser::SerializeMap>::serialize_key+0x2f1>
+ 3e3:	ba 01 00 00 00       	mov    $0x1,%edx
+ 3e8:	b9 01 00 00 00       	mov    $0x1,%ecx
+ 3ed:	41 b8 01 00 00 00    	mov    $0x1,%r8d
+ 3f3:	4c 89 e7             	mov    %r12,%rdi
+ 3f6:	4c 89 ee             	mov    %r13,%rsi
+ 3f9:	e8 00 00 00 00       	call   3fe <<serde_json::ser::Compound<W,F> as serde_core::ser::SerializeMap>::serialize_key+0x3fe>
+			3fa: R_X86_64_PLT32	alloc::raw_vec::RawVecInner<A>::reserve::do_reserve_and_handle-0x4
+ 3fe:	4d 8b 6c 24 10       	mov    0x10(%r12),%r13
+ 403:	e9 3a fc ff ff       	jmp    42 <<serde_json::ser::Compound<W,F> as serde_core::ser::SerializeMap>::serialize_key+0x42>
+ 408:	ba 02 00 00 00       	mov    $0x2,%edx
+ 40d:	b9 01 00 00 00       	mov    $0x1,%ecx
+ 412:	41 b8 01 00 00 00    	mov    $0x1,%r8d
+ 418:	4c 89 e7             	mov    %r12,%rdi
+ 41b:	4c 89 ee             	mov    %r13,%rsi
+ 41e:	e8 00 00 00 00       	call   423 <<serde_json::ser::Compound<W,F> as serde_core::ser::SerializeMap>::serialize_key+0x423>
+			41f: R_X86_64_PLT32	alloc::raw_vec::RawVecInner<A>::reserve::do_reserve_and_handle-0x4
+ 423:	4d 8b 6c 24 10       	mov    0x10(%r12),%r13
+ 428:	e9 3a fc ff ff       	jmp    67 <<serde_json::ser::Compound<W,F> as serde_core::ser::SerializeMap>::serialize_key+0x67>
+
+Disassembly of section .text._ZN91_$LT$serde_json..ser..Compound$LT$W$C$F$GT$$u20$as$u20$serde_core..ser..SerializeStruct$GT$15serialize_field17h9c4c0e7a6afba8ecE:
+
+0000000000000000 <<serde_json::ser::Compound<W,F> as serde_core::ser::SerializeStruct>::serialize_field>:
+   0:	41 57                	push   %r15
+   2:	41 56                	push   %r14
+   4:	53                   	push   %rbx
+   5:	48 83 ec 20          	sub    $0x20,%rsp
+   9:	80 3f 00             	cmpb   $0x0,(%rdi)
+   c:	75 56                	jne    64 <<serde_json::ser::Compound<W,F> as serde_core::ser::SerializeStruct>::serialize_field+0x64>
+   e:	49 89 fe             	mov    %rdi,%r14
+  11:	48 8b 19             	mov    (%rcx),%rbx
+  14:	e8 00 00 00 00       	call   19 <<serde_json::ser::Compound<W,F> as serde_core::ser::SerializeStruct>::serialize_field+0x19>
+			15: R_X86_64_PLT32	.text._ZN88_$LT$serde_json..ser..Compound$LT$W$C$F$GT$$u20$as$u20$serde_core..ser..SerializeMap$GT$13serialize_key17h8df99e4b1caba448E-0x4
+  19:	41 80 3e 00          	cmpb   $0x0,(%r14)
+  1d:	75 5f                	jne    7e <<serde_json::ser::Compound<W,F> as serde_core::ser::SerializeStruct>::serialize_field+0x7e>
+  1f:	4d 8b 7e 08          	mov    0x8(%r14),%r15
+  23:	4d 8b 37             	mov    (%r15),%r14
+  26:	49 8b 06             	mov    (%r14),%rax
+  29:	49 8b 76 10          	mov    0x10(%r14),%rsi
+  2d:	48 29 f0             	sub    %rsi,%rax
+  30:	48 83 f8 01          	cmp    $0x1,%rax
+  34:	76 61                	jbe    97 <<serde_json::ser::Compound<W,F> as serde_core::ser::SerializeStruct>::serialize_field+0x97>
+  36:	49 8b 46 08          	mov    0x8(%r14),%rax
+  3a:	66 c7 04 30 3a 20    	movw   $0x203a,(%rax,%rsi,1)
+  40:	48 83 c6 02          	add    $0x2,%rsi
+  44:	49 89 76 10          	mov    %rsi,0x10(%r14)
+  48:	49 8b 3f             	mov    (%r15),%rdi
+  4b:	48 89 de             	mov    %rbx,%rsi
+  4e:	e8 00 00 00 00       	call   53 <<serde_json::ser::Compound<W,F> as serde_core::ser::SerializeStruct>::serialize_field+0x53>
+			4f: R_X86_64_PLT32	.text._ZN100_$LT$$RF$mut$u20$serde_json..ser..Serializer$LT$W$C$F$GT$$u20$as$u20$serde_core..ser..Serializer$GT$13serialize_u6417hab4786f26a05a6f2E-0x4
+  53:	41 c6 47 20 01       	movb   $0x1,0x20(%r15)
+  58:	31 c0                	xor    %eax,%eax
+  5a:	48 83 c4 20          	add    $0x20,%rsp
+  5e:	5b                   	pop    %rbx
+  5f:	41 5e                	pop    %r14
+  61:	41 5f                	pop    %r15
+  63:	c3                   	ret
+  64:	48 c7 44 24 08 0a 00 	movq   $0xa,0x8(%rsp)
+  6b:	00 00
+  6d:	48 8d 7c 24 08       	lea    0x8(%rsp),%rdi
+  72:	31 f6                	xor    %esi,%esi
+  74:	31 d2                	xor    %edx,%edx
+  76:	ff 15 00 00 00 00    	call   *0x0(%rip)        # 7c <<serde_json::ser::Compound<W,F> as serde_core::ser::SerializeStruct>::serialize_field+0x7c>
+			78: R_X86_64_GOTPCREL	serde_json::error::Error::syntax-0x4
+  7c:	eb dc                	jmp    5a <<serde_json::ser::Compound<W,F> as serde_core::ser::SerializeStruct>::serialize_field+0x5a>
+  7e:	48 8d 3d 00 00 00 00 	lea    0x0(%rip),%rdi        # 85 <<serde_json::ser::Compound<W,F> as serde_core::ser::SerializeStruct>::serialize_field+0x85>
+			81: R_X86_64_PC32	.rodata..Lanon.11f9d9eb84a1240ecf8f1b0cf13baebc.6-0x4
+  85:	48 8d 15 00 00 00 00 	lea    0x0(%rip),%rdx        # 8c <<serde_json::ser::Compound<W,F> as serde_core::ser::SerializeStruct>::serialize_field+0x8c>
+			88: R_X86_64_PC32	.data.rel.ro..Lanon.11f9d9eb84a1240ecf8f1b0cf13baebc.9-0x4
+  8c:	be 28 00 00 00       	mov    $0x28,%esi
+  91:	ff 15 00 00 00 00    	call   *0x0(%rip)        # 97 <<serde_json::ser::Compound<W,F> as serde_core::ser::SerializeStruct>::serialize_field+0x97>
+			93: R_X86_64_GOTPCREL	core::panicking::panic-0x4
+  97:	ba 02 00 00 00       	mov    $0x2,%edx
+  9c:	b9 01 00 00 00       	mov    $0x1,%ecx
+  a1:	41 b8 01 00 00 00    	mov    $0x1,%r8d
+  a7:	4c 89 f7             	mov    %r14,%rdi
+  aa:	e8 00 00 00 00       	call   af <<serde_json::ser::Compound<W,F> as serde_core::ser::SerializeStruct>::serialize_field+0xaf>
+			ab: R_X86_64_PLT32	alloc::raw_vec::RawVecInner<A>::reserve::do_reserve_and_handle-0x4
+  af:	49 8b 76 10          	mov    0x10(%r14),%rsi
+  b3:	eb 81                	jmp    36 <<serde_json::ser::Compound<W,F> as serde_core::ser::SerializeStruct>::serialize_field+0x36>
