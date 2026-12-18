@@ -49,8 +49,8 @@ Byte figures include open-source dependency windows; see the generated tables be
 | Measure | Done | Share |
 | --- | ---: | ---: |
 | Milestones with complete evidence | 31 of 102 | **30%** |
-| Node code matched | 17.8 of 24.1 MB | **74%** |
-| All code matched, including libraries | 64.9 of 83.7 MB | 77% |
+| Node code matched | 17.9 of 24.1 MB | **74%** |
+| All code matched, including libraries | 65.0 of 83.7 MB | 78% |
 | Modules that build | 23 of 23 | 100% |
 | Modules finished | 1 of 23 | 4% |
 | Delivery requirements met | 3 of 9 | 33% |
@@ -70,13 +70,13 @@ masking linked addresses. Another 12.4 MB is not yet assigned to a module or a m
 | [Assets and fixed-point quantities](docs/COMPONENTS.md#assets) | **81%** | 695 of 762 | 753 KB |
 | [Action wire and signing](docs/COMPONENTS.md#action-wire) | **81%** | 3,917 of 4,355 | 4,518 KB |
 | [Action dispatch and handlers](docs/COMPONENTS.md#action-dispatch) | **80%** | 626 of 689 | 797 KB |
+| [HyperEVM execution](docs/COMPONENTS.md#evm) | **80%** | 501 of 559 | 1,099 KB |
 | [Remaining L1 state helpers](docs/COMPONENTS.md#l1-shared) | **79%** | 555 of 603 | 794 KB |
 | [Vaults and subaccounts](docs/COMPONENTS.md#vaults) | **78%** | 248 of 278 | 320 KB |
-| [HyperEVM execution](docs/COMPONENTS.md#evm) | **78%** | 484 of 542 | 990 KB |
 | [Bridge and withdrawals](docs/COMPONENTS.md#bridge) | **78%** | 336 of 375 | 374 KB |
 | [Storage and snapshots](docs/COMPONENTS.md#storage) | **77%** | 111 of 138 | 104 KB |
 | [Network transport](docs/COMPONENTS.md#transport) | **73%** | 224 of 249 | 169 KB |
-| [Foundation utilities](docs/COMPONENTS.md#foundation) | **70%** | 5,678 of 6,512 | 6,099 KB |
+| [Foundation utilities](docs/COMPONENTS.md#foundation) | **70%** | 5,678 of 6,504 | 6,044 KB |
 | [DEX registry](docs/COMPONENTS.md#dex-registry) | **70%** | 605 of 726 | 935 KB |
 | [Clearinghouses and risk](docs/COMPONENTS.md#risk) | **67%** | 848 of 972 | 695 KB |
 | [Block execution and state](docs/COMPONENTS.md#abci) | **67%** | 2,114 of 2,352 | 1,145 KB |
