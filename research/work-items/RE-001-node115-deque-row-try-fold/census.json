@@ -1,0 +1,382 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "cargo": "cargo +1.95.0 build --offline --locked --release -j4",
+  "rustflags": "-C save-temps -C symbol-mangling-version=v0",
+  "rustc": "rustc +1.95.0 --edition=2021 -O -Coverflow-checks=yes -Csymbol-mangling-version=v0 -Ccodegen-units=16 -Cllvm-args=-inline-threshold=400 -Clinker=true -Csave-temps -Clto=thin",
+  "compiler": "rustc 1.95.0 (59807616e 2026-04-14)\nbinary: rustc\ncommit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860\ncommit-date: 2026-04-14\nhost: x86_64-unknown-linux-gnu\nrelease: 1.95.0\nLLVM version: 22.1.2\n",
+  "builds": 2,
+  "control": {
+    "flags": "--cfg control",
+    "length": 807,
+    "sha256": "bae34966309abdb213bc31a90c5bae25c4b569a897e4e6d8f5bc4db9645260c9"
+  },
+  "inputs": {
+    "research/work-items/RE-001-node115-deque-row-try-fold/probe.rs": "7c1036dc21c1cf6bf242c797b422beadd90c176535fa2ed537f30e0a586dda8c",
+    "research/work-items/RE-001-node115-map-choice-drops/census.py": "47f6b6fbd34267733fbcd201701b79728ea213d683ecfb6383a88be2f8517ec3",
+    "research/work-items/RE-008-alt-global-votes/harness/Cargo.lock": "b3fcb2948ab13c37bf3e7b77bdb99a85429b2578ae700eac9963bce118c630c3",
+    "research/work-items/RE-008-alt-global-votes/harness/Cargo.toml": "44425dd8af188f4d2d92616332ce13263cff70f2d7180d119b7ba08f6ffae8b0",
+    "research/work-items/RE-001-node115-fde-residual-ledger-s3/residual.tsv": "3c986ddcae0768e31756475718142b24b828eb916f65180142ca0e969b8e2b01"
+  },
+  "records": [
+    {
+      "fde": 13752420,
+      "cie": 13266648,
+      "start": 38906208,
+      "end": 38906820,
+      "lsda": null,
+      "bytes": 612,
+      "raw_equal_bytes": 584,
+      "relocation_bytes": 28,
+      "non_relocation_bytes": 584,
+      "equal_non_relocation_bytes": 584,
+      "raw_equal": false,
+      "relocation_qualified": true,
+      "raw_difference_offsets": [
+        150,
+        151,
+        152,
+        153,
+        177,
+        178,
+        179,
+        180,
+        412,
+        413,
+        414,
+        415,
+        439,
+        440,
+        441,
+        442,
+        588,
+        589,
+        590,
+        591,
+        594,
+        595,
+        596,
+        597,
+        608,
+        609,
+        610,
+        611
+      ],
+      "non_relocation_difference_offsets": [],
+      "object_frame": "4c00000068000000000000006402000000410e10420e18420e20420e28420e30410e38440e800183078c068d058e048f0386020330020e38410e30420e28420e20420e18420e10410e08410e80010000",
+      "target_frame": "4c00000090690700f4d07f016402000000410e10420e18420e20420e28420e30410e38440e800183078c068d058e048f0386020330020e38410e30420e28420e20420e18420e10410e08410e80010000",
+      "name": "_RINvXs2_NtNtNtCslNYArtu3iFV_5alloc11collections9vec_deque4iterINtB6_4IterNtCs1VQLGaR7mhK_5probe3RowENtNtNtNtCsgEmfK2I1SDS_4core4iter6traits8iterator8Iterator8try_folduNCINvNtNtB1G_8adapters6cloned14clone_try_foldB19_uINtNtNtB1I_3ops12control_flow11ControlFlowINtNtB3y_9try_trait17NeverShortCircuituEENCINvNvXs_NtB2M_4takeINtB4Y_4TakepEB1A_8try_fold5checkB19_uB49_NCINvMs0_B4c_B49_10wrap_mut_2uB19_NCINvNvXs_NtB2M_9enumerateINtB6x_9EnumeratepEB1A_4fold9enumerateB19_uNCINvNvB1A_8for_each4callTjB19_ENCINvMs1_B8_INtB8_8VecDequeB19_E10write_iterIB5a_INtNtB2M_12by_ref_sized10ByRefSizedINtB2K_6ClonedBY_EEEE0E0E0E0E0E0B3t_EB1b_",
+      "source_offset": 0,
+      "source_body_sha256": "7d2119195c9344cde0c201367b559780a665099ea78fcbcbf353204e1155aa5f",
+      "target_body_sha256": "1bead54f1f8ed0b54e09456017af8c5f3bdd6dae6a09a1aa66dc08012d587122",
+      "relocations": [
+        {
+          "offset": 150,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 177,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 412,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 439,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 588,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 594,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 608,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        }
+      ],
+      "edges": [
+        {
+          "operand": 38906358,
+          "destination": 105772160,
+          "target_field": "864afc03",
+          "symbol": "_rjem_malloc",
+          "points_to": 104159280
+        },
+        {
+          "operand": 38906385,
+          "destination": 105772296,
+          "target_field": "f34afc03",
+          "symbol": "memcpy"
+        },
+        {
+          "operand": 38906620,
+          "destination": 105772160,
+          "target_field": "8049fc03",
+          "symbol": "_rjem_malloc",
+          "points_to": 104159280
+        },
+        {
+          "operand": 38906647,
+          "destination": 105772296,
+          "target_field": "ed49fc03",
+          "symbol": "memcpy"
+        },
+        {
+          "operand": 38906796,
+          "destination": 105124264,
+          "target_field": "f865f203",
+          "symbol": "anon.780768b18b6568b85ced51b89ede4612.1",
+          "path": "/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/core/src/iter/adapters/enumerate.rs",
+          "path_va": 4412668,
+          "location_hex": "00000000000000005b000000000000008d00000011000000"
+        },
+        {
+          "operand": 38906802,
+          "destination": 105772320,
+          "target_field": "6a49fc03",
+          "symbol": "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow",
+          "points_to": 23600544
+        },
+        {
+          "operand": 38906816,
+          "destination": 105772184,
+          "target_field": "d448fc03",
+          "symbol": "_RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error",
+          "points_to": 21095012
+        }
+      ],
+      "callers": [
+        {
+          "site": 38743590,
+          "caller": 38742928,
+          "opcode": "call",
+          "call_hex": "e8357b0200"
+        }
+      ],
+      "masked_fde_matches": [
+        {
+          "start": 38906208,
+          "slots": [
+            105772160,
+            105772296,
+            105772160,
+            105772296,
+            105124264,
+            105772320,
+            105772184
+          ]
+        }
+      ]
+    },
+    {
+      "fde": 13749660,
+      "cie": 13266648,
+      "start": 38888320,
+      "end": 38888974,
+      "lsda": null,
+      "bytes": 654,
+      "raw_equal_bytes": 622,
+      "relocation_bytes": 32,
+      "non_relocation_bytes": 622,
+      "equal_non_relocation_bytes": 622,
+      "raw_equal": false,
+      "relocation_qualified": true,
+      "raw_difference_offsets": [
+        147,
+        148,
+        149,
+        150,
+        176,
+        177,
+        178,
+        179,
+        447,
+        448,
+        449,
+        450,
+        476,
+        477,
+        478,
+        479,
+        616,
+        617,
+        618,
+        619,
+        622,
+        623,
+        624,
+        625,
+        636,
+        637,
+        638,
+        639,
+        650,
+        651,
+        652,
+        653
+      ],
+      "non_relocation_difference_offsets": [],
+      "object_frame": "480000001c000000000000008e02000000410e10420e18420e20420e28420e30410e38440e7083078c068d058e048f038602034c020e38410e30420e28420e20420e18420e10410e08410e70",
+      "target_frame": "48000000c85e0700dc957f018e02000000410e10420e18420e20420e28420e30410e38440e7083078c068d058e048f038602034c020e38410e30420e28420e20420e18420e10410e08410e70",
+      "name": "_RINvXs2_NtNtNtCslNYArtu3iFV_5alloc11collections9vec_deque4iterINtB6_4IterNtCs1VQLGaR7mhK_5probe3RowENtNtNtNtCsgEmfK2I1SDS_4core4iter6traits8iterator8Iterator4folduNCINvNtNtB1G_8adapters3map8map_foldRB19_B19_uNvYB19_NtNtB1I_5clone5Clone5cloneNCINvNvXs_NtB2I_9enumerateINtB41_9EnumeratepEB1A_4fold9enumerateB19_uNCINvNvB1A_8for_each4callTjB19_ENCINvMs1_B8_INtB8_8VecDequeB19_E10write_iterINtNtB2I_6cloned6ClonedBY_EE0E0E0E0EB1b_",
+      "source_offset": 612,
+      "source_body_sha256": "8f1fb6535bfc716b6d3c9846a07061f7df66d9182de90652157277dd03a03d6a",
+      "target_body_sha256": "8e5c572975450dada5e636a2a1214e89e11e1c93f898736e4400810365df4694",
+      "relocations": [
+        {
+          "offset": 147,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 176,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 447,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 476,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 616,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 622,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 636,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 650,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        }
+      ],
+      "edges": [
+        {
+          "operand": 38888467,
+          "destination": 105772160,
+          "target_field": "6990fc03",
+          "symbol": "_rjem_malloc",
+          "points_to": 104159280
+        },
+        {
+          "operand": 38888496,
+          "destination": 105772296,
+          "target_field": "d490fc03",
+          "symbol": "memcpy"
+        },
+        {
+          "operand": 38888767,
+          "destination": 105772160,
+          "target_field": "3d8ffc03",
+          "symbol": "_rjem_malloc",
+          "points_to": 104159280
+        },
+        {
+          "operand": 38888796,
+          "destination": 105772296,
+          "target_field": "a88ffc03",
+          "symbol": "memcpy"
+        },
+        {
+          "operand": 38888936,
+          "destination": 105124264,
+          "target_field": "bcabf203",
+          "symbol": "anon.fa04a7f7aa989ac40410483badd4b986.1",
+          "path": "/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/core/src/iter/adapters/enumerate.rs",
+          "path_va": 4412668,
+          "location_hex": "00000000000000005b000000000000008d00000011000000"
+        },
+        {
+          "operand": 38888942,
+          "destination": 105772320,
+          "target_field": "2e8ffc03",
+          "symbol": "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow",
+          "points_to": 23600544
+        },
+        {
+          "operand": 38888956,
+          "destination": 105772184,
+          "target_field": "988efc03",
+          "symbol": "_RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error",
+          "points_to": 21095012
+        },
+        {
+          "operand": 38888970,
+          "destination": 105772184,
+          "target_field": "8a8efc03",
+          "symbol": "_RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error",
+          "points_to": 21095012
+        }
+      ],
+      "callers": [
+        {
+          "site": 38743673,
+          "caller": 38742928,
+          "opcode": "call",
+          "call_hex": "e802350200"
+        },
+        {
+          "site": 38743727,
+          "caller": 38742928,
+          "opcode": "call",
+          "call_hex": "e8cc340200"
+        }
+      ],
+      "masked_fde_matches": [
+        {
+          "start": 38888320,
+          "slots": [
+            105772160,
+            105772296,
+            105772160,
+            105772296,
+            105124264,
+            105772320,
+            105772184,
+            105772184
+          ]
+        }
+      ]
+    }
+  ]
+}
