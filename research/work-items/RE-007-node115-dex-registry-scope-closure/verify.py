@@ -130,10 +130,16 @@ def main():
             if mine != {k: v for k, v in r.items() if k not in ("callers", "registry_only", "level")}:
                 bad.append("closure row %s" % hex(r["start"]))
         elif r["start"] not in reg:
-            # The assets spot sweep now stops traversal. Verify its former children directly.
-            a, parent = r["start"], 0x2d2e980
+            # Registered parents stop traversal. Check the original children
+            # against their full caller sets, including the TWAP paths in 6d22a9c063.
+            a = r["start"]
+            parent, owner = {
+                0x2369600: (0x2d2e980, "assets"), 0x2d32af0: (0x2d2e980, "assets"),
+                0x5a17dd0: (0x5a10db0, "orderbook"), 0x5a18190: (0x5a110a0, "orderbook"),
+                0x5a18550: (0x5a11390, "orderbook"), 0x5a18840: (0x5a11680, "orderbook"),
+            }.get(a, (None, None))
             w = reg.get(parent, {})
-            if not (a in (0x2369600, 0x2d32af0) and w.get("component") == "assets" and not w.get("dependency")
+            if not (parent is not None and w.get("component") == owner and not w.get("dependency")
                     and w["end"] == END[parent] and parent in callers[a]
                     and sorted(callers[a] - {None, a}) == r["callers"]
                     and (END[a], names(a), strings(a)) == (r["end"], r["names"], r["strings"])):
