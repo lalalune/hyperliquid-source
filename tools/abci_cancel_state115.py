@@ -365,6 +365,8 @@ def digest_checked(data, expected):
 
 def mapped_offset(data, secs, va, size):
     """Find exactly one file-backed section covering the complete range."""
+    if type(data) is not bytes:
+        raise ValueError('mapped data must be exact bytes')
     if (type(va) is not int or type(size) is not int or va < 0 or size <= 0
             or va >= 1 << 64 or size > (1 << 64) - va):
         raise ValueError('invalid virtual address range')
