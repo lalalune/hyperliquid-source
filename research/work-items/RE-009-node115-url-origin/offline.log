@@ -1,0 +1,24 @@
+$ ./build.sh OUT
+OUT/release/deps
+[exit 0]
+$ python3 match.py --object OUT/release/deps
+object base_url: 681 B, equals rebuilt.bin and named relocations: True
+base_url 0x15a05e0..0x15a0889: 681 B, raw equal 606, masked 76, unmasked equal True, relocations bound 16/19
+  UNBOUND +0x10a .data.rel.ro..Lanon.69ae1b372b7dcb9221007ed0c3eac3b8.5 -> 0x6400090 unbound: no registered window expected for this symbol
+  UNBOUND +0x126 47c1769a6ab0b8fc18b692652e8689.188.llvm.13626069096479414044 -> 0x64c76c0 unbound: no registered window expected for this symbol
+  UNBOUND +0x203 .data.rel.ro..Lanon.69ae1b372b7dcb9221007ed0c3eac3b8.3 -> 0x63ff978 unbound: no registered window expected for this symbol
+match.json reproduces: True
+[exit 0]
+$ python3 match.py --verify
+base_url 0x15a05e0..0x15a0889: 681 B, raw equal 606, masked 76, unmasked equal True, relocations bound 16/19
+  UNBOUND +0x10a .data.rel.ro..Lanon.69ae1b372b7dcb9221007ed0c3eac3b8.5 -> 0x6400090 unbound: no registered window expected for this symbol
+  UNBOUND +0x126 47c1769a6ab0b8fc18b692652e8689.188.llvm.13626069096479414044 -> 0x64c76c0 unbound: no registered window expected for this symbol
+  UNBOUND +0x203 .data.rel.ro..Lanon.69ae1b372b7dcb9221007ed0c3eac3b8.3 -> 0x63ff978 unbound: no registered window expected for this symbol
+match.json reproduces: True
+[exit 0]
+$ python3 controls.py SCRATCH
+control unmodified: target 681 B, rebuilt sizes [681], match True
+control write-unwrap: target 681 B, rebuilt sizes [747], match False
+control port-or-known-default: target 681 B, rebuilt sizes [919], match False
+control inline-never-direct-call: target 681 B, rebuilt sizes [678], match False
+[exit 0]
