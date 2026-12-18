@@ -176,12 +176,15 @@ impl UserIp {
                 // ignoring it charges the socket peer (the proxy)
                 // for every client behind such a hop. It stays a
                 // fallback: a valid cf/x-forwarded-for value still
-                // wins exactly as before.
+                // wins exactly as before. As the standardized
+                // multi-hop spelling of x-forwarded-for it ranks
+                // directly after it, above the single-IP vendor
+                // headers below.
                 forwarded_ip = parse_forwarded_header(value);
             } else if name.eq_ignore_ascii_case("x-real-ip") && real_ip.is_none() {
                 // nginx's `x-real-ip` carries a single client IP, so it reuses the
                 // cf-connecting-ip spelling parser (quotes/zone). It ranks
-                // below cf/xff, which name the client more specifically,
+                // below cf/xff/Forwarded, which name the client more specifically,
                 // and above the socket peer (the proxy) for every client
                 // behind such a proxy.
                 if let Some(ip) = parse_cf_connecting_ip(value.trim()) {
@@ -1797,6 +1800,31 @@ mod tests {
                 [
                     ("forwarded", "for=203.0.113.8"),
                     ("x-forwarded-for", "198.51.100.9"),
+                ],
+            )
+            .ip(),
+            "198.51.100.9".parse::<IpAddr>().unwrap()
+        );
+        // Forwarded ranks directly after x-forwarded-for: it beats
+        // the single-IP vendor headers, and a cf-connecting-ip
+        // value still beats it.
+        assert_eq!(
+            UserIp::from_headers(
+                peer,
+                [
+                    ("x-real-ip", "198.51.100.9"),
+                    ("forwarded", "for=203.0.113.8"),
+                ],
+            )
+            .ip(),
+            "203.0.113.8".parse::<IpAddr>().unwrap()
+        );
+        assert_eq!(
+            UserIp::from_headers(
+                peer,
+                [
+                    ("forwarded", "for=203.0.113.8"),
+                    ("cf-connecting-ip", "198.51.100.9"),
                 ],
             )
             .ip(),
