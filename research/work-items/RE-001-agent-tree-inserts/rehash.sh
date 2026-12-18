@@ -7,6 +7,11 @@ mkdir "$tmp/slot"
 cp -R research/work-items/RE-001-node115-l1shared-low-pending-prune/probe "$tmp/slot/"
 src="$tmp/slot/probe/src"
 printf "\n[profile.release.package.pending_prune]\nopt-level=3\ncodegen-units=2\n" >>"$tmp/slot/probe/Cargo.toml"
+if [[ ${1:-} == --allocator ]]; then
+    sed -i -e 's/\["inline-more"\]/["inline-more", "allocator-api2"]/' \
+        -e '/^\[patch.crates-io\]/aallocator-api2 = { path = "../../../../research/work-items/RE-008-node115-serde-json-newtype-variant/harness/vendor/allocator-api2-0.2.18" }' "$tmp/slot/probe/Cargo.toml"
+    cp "$D/allocator.lock" "$tmp/slot/probe/Cargo.lock"
+fi
 base="$D/../RE-001-agent-maintenance-3be7fc0"
 cp src/node115-base/src/cadence.rs "$src/"
 sed '/^fn main() {/a\    black_box(pending_prune::prepare as *const ());\n    black_box(pending_prune::stage as *const ());' "$base/main.rs" >"$src/main.rs"

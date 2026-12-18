@@ -27,7 +27,7 @@ def unwind(img, va, n, length, personality):
     return frame, (cie[:19]+cie[23:], fde[12:17]+fde[21:], table)
 
 
-def analyse(node, path):
+def analyse(node, path, allocator=False):
     previous = vacant.analyse(node, path, rehash=True)
     img = m.Image(path)
     syms = img.elf.get_section_by_name(".symtab")
@@ -54,15 +54,29 @@ def analyse(node, path):
         require(callees.setdefault(slot, img.relative[w]) == img.relative[w], "shared reserve body")
     require(len(set(slots[m.family.REHASH])) == 5, "retain GOT layout")
     bodies = bytearray()
-    for slot, x, n, length in [(m.family.REHASH, 0x3edbd80, 1084, 64), (0x64e63d0, 0x3ee2470, 1953, 76)]:
-        y = callees[slot]
-        aliases = [s for s in funcs if s["st_value"] == y and "14reserve_rehash17" in s.name]
-        require(node.relative[slot] == x and len(aliases) == len(slots[slot]) and
-                all(s["st_size"] == n for s in aliases), "reserve aliases")
-        t, left = unwind(node, x, n, length, 0x5cad7b0)
-        p, right = unwind(img, y, n, length, personality)
-        require(left[0] == right[0] and left[1] + bytes(4 if n == 1953 else 0) == right[1]
-                and left[2] == right[2], "unwind mismatch")
+    plans = [(m.family.REHASH, 0x3edbd80, 1084, 64), (0x64e63d0, 0x3ee2470, 1953, 76)]
+    if allocator:
+        plans.extend((None, x, n, 0) for x, (_, n, _) in CLEANUP.items())
+    for slot, x, n, length in plans:
+        if slot is not None:
+            y = callees[slot]
+            aliases = [s for s in funcs if s["st_value"] == y and "14reserve_rehash17" in s.name]
+            require(node.relative[slot] == x and len(aliases) == len(slots[slot]) and
+                    all(s["st_size"] == n for s in aliases), "reserve aliases")
+            t, left = unwind(node, x, n, length, 0x5cad7b0)
+            p, right = unwind(img, y, n, length, personality)
+            require(left[0] == right[0] and left[1] + bytes(4 if n == 1953 else 0) == right[1]
+                    and left[2] == right[2], "unwind mismatch")
+        else:
+            y = mapped[x]
+            for parent in records[:2]:
+                refs = [r["linked"] for r in parent["fields"] if r["target"] == x]
+                require(refs == [y] * (2 if x == 0x3ddd030 else 1), "shared cleanup")
+            aliases = [s for s in funcs if s["st_value"] == y and CLEANUP[x][0] in s.name]
+            require(len(aliases) == 1 and aliases[0]["st_size"] == n, "cleanup body")
+            t, left = trees.unwind(node, x, n, 0, None)
+            p, right = trees.unwind(img, y, n, 0, None)
+            require(left == right, "cleanup CIE/CFI")
         a, b = node.read(x, n), img.read(y, n)
         rows = []
         for (i, u, op), (j, w, verb) in zip(m.references(a, x), m.references(b, y), strict=True):
@@ -90,6 +104,10 @@ def analyse(node, path):
                 name, size, built = CLEANUP[u]
                 require(kind == 4 and sym["st_value"] + add + 4 == w, "local PLT32")
                 child, = [f for f in funcs if f["st_value"] == w and name in f.name]
+                if allocator:
+                    built = size
+                    if u == 0x3ddd030:
+                        require("allocator_api2..stable..alloc..global..Global" in child.name, "allocator")
                 require(child["st_size"] == built, "guard symbol")
                 for image, va, count in [(node, u, size), (img, w, built)]:
                     f, = [f for f in image.fdes if f["start"] == va]
@@ -122,11 +140,12 @@ def analyse(node, path):
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("directory", type=Path)
+    parser.add_argument("--allocator", action="store_true")
     parser.add_argument("--write", action="store_true")
     args = parser.parse_args()
     node = m.Image(m.ROOT / "artifacts/node/115/hl-node")
     require(digest(node.data) == trees.SHA, "node")
-    a, b = [analyse(node, args.directory / k / "release/pending_prune") for k in ("first", "second")]
+    a, b = [analyse(node, args.directory / k / "release/pending_prune", args.allocator) for k in ("first", "second")]
     require(a == b, "drift")
     doc, bodies = a
     print("node #115", trees.SHA)
@@ -135,8 +154,9 @@ def main():
         c = r["comparison"]
         print(hex(r["start"]), hex(r["linked"]), c["bytes"], "bytes", c["raw_equal_bytes"], "raw",
               c["equal_non_relocation_bytes"], "outside", len(r["fields"]), "fields", r["rejected"], "rejected")
-    print("20 distinct target bodies", doc["totals"])
-    for name, data in (("rehash.bin", bodies), ("rehash.json", (json.dumps(doc, indent=2)+"\n").encode())):
+    print(18 + len(doc["records"]), "distinct target bodies", doc["totals"])
+    stem = "allocator" if args.allocator else "rehash"
+    for name, data in ((stem + ".bin", bodies), (stem + ".json", (json.dumps(doc, indent=2)+"\n").encode())):
         if args.write:
             (trees.HERE / name).write_bytes(data)
         require((trees.HERE / name).read_bytes() == data, "drift " + name)

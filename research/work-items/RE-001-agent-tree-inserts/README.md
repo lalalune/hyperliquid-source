@@ -264,3 +264,49 @@ and the same rehash_in_place guard at 0x3ddcee0 once. The former is
 roles, shared destinations and extents were checked here. Next compare
 the guard bodies and the still unmatched pending tree cleanup under
 this profile. The maintenance parent remains open.
+
+## Follow-up · Shared resize and in-place cleanup under one allocator
+
+Starting with 762a299286, can both reserve paths reach both matching
+guards in the same maintenance executable? The [standalone raw table
+placement](../RE-002-node115-hashbrown-raw-link/) already owns the guards.
+This check starts at the application retain and insertion sites and keeps
+the prior twenty comparisons in the same two links. No new registration.
+
+```sh
+D=research/work-items/RE-001-agent-tree-inserts
+out=$(bash "$D/rehash.sh" --allocator)
+python3 -B "$D/rehash.py" "$out" --allocator >"$out/replay"
+cmp "$D/allocator.log" "$out/replay"
+(cd "$D" && sha256sum -c MANIFEST.sha256)
+nm -S "$out/first/release/pending_prune" | grep -E 'prepare_resize|rehash_in_place'
+```
+
+The controlled change enables hashbrown 0.15.2's allocator-api2 feature
+with the repository's vendored 0.2.18 and [Cargo lock](allocator.lock).
+The default replay above retains the 160-byte negative result with
+hashbrown's internal Global. In the allocator build the symbol names
+allocator_api2's Global. The zero-size deallocation check is present
+at node VA 0x3ddd075 and linked VA 0x327d5 (`48 85 f6 74 22`).
+A zero size branches to the pop/return at 0x3ddd09c. Otherwise the
+tail jump at 0x3ddd096 resolves via 0x64df4a0 to 0x635de30.
+This distinguishes the two tested feature sets here. The original
+feature graph and exact allocator version remain unknown.
+
+Both 0x3edbd80 and 0x3ee2470 call 0x3ddd030..0x3ddd0d2 twice and
+0x3ddcee0..0x3ddcffe once. The linked counterparts at 0x32790 and
+0x32670 have identical CIE and FDE programs after excluding the FDE
+header through initial location. Neither guard has an LSDA. All 21
+disp32 fields resolve to the corresponding panic locations, overflow
+helpers or sized deallocator in both ELFs. The guards agree at 365/448
+raw positions and 364/364 outside those fields. Their 477 rejected
+mutations per build include every linked byte, one redirect per target
+field and four length changes per body. See [records](allocator.json),
+[compiled bodies](allocator.bin) and [offline output](allocator.log).
+
+The resulting 22 distinct targets have 15,270/16,439 raw equal positions
+and 15,243/15,243 outside 299 fields. This selection counts each shared
+guard once. The allocator body itself differs in extent (165 vs 152).
+The pending tree cleanup, iterator steps, maintenance parent, final GOT
+layout and whole component identity remain open. Next test the iterator
+branch layout while preserving these shared destinations.
