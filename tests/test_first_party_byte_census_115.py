@@ -151,8 +151,8 @@ class FirstPartyByteCensus115Tests(unittest.TestCase):
         map_packet = ROOT / 'research/work-items/RE-012-node115-wave20-fp-base-node-forks-census/windows.json'
         map_ids = {w['id'] for w in json.loads(map_packet.read_text())['windows']}
         self.assertLessEqual(map_ids, {r['id'] for r in fp_rows})
-        # Check the exact differences in the greeting decoder and the two
-        # IpSemaphore methods. Every other first-party window must qualify.
+        # Check each documented partial comparison. Every other first-party
+        # window must qualify.
         greeting, = [r for r in fp_rows if r['start'] == 0x2ce1590]
         ip_failures = {
             0x47710e0: ('ip-semaphore-constructor', 1402, 1196, 48),
@@ -187,9 +187,11 @@ class FirstPartyByteCensus115Tests(unittest.TestCase):
             self.assertEqual((row['bytes'], row['raw_equal_bytes'], row['non_relocation_difference_offsets']),
                              (size, equal, residual))
             self.assertEqual(row['non_relocation_difference_offsets'], record['non_relocation_difference_offsets'])
-        # These two RE-007 packets store a single comparison, not a records array.
+        # RE-007 includes standalone comparisons and one unmasked oracle record.
         # Preserve every residual, including its exact offset, in the global census.
         risk_candidates = {
+            0x483cdf0: ('RE-007-risk-oracle-bin', 1064, 376, 688,
+                        '6a36fd962b6b139be511b1b64c1dc182235efb3a46f4dbdeeb6d0797e70c7401'),
             0x3bf61d0: ('RE-007-risk-spot-price-route', 836, 754, 13,
                         '07c4821e6dbe33f6eb04216aef54c8b5a8aaa60e511ad8c509a74f5236bd0913'),
             0x38b60e0: ('RE-007-risk-margin-vec-writer', 1263, 1089, 93,
@@ -202,11 +204,18 @@ class FirstPartyByteCensus115Tests(unittest.TestCase):
                 continue
             self.assertEqual(row['evidence'], f'research/work-items/{packet}/records.json')
             record = json.loads((ROOT / row['evidence']).read_bytes())
+            if address == 0x483cdf0:
+                record, = [r for r in record['records'] if r['start'] == address]
+                self.assertEqual(row['relocation_bytes'], 0)
+                self.assertEqual(record['raw_difference_offsets'], row['non_relocation_difference_offsets'])
+                comparison = record
+            else:
+                comparison = record['comparison']
             self.assertEqual(row['source']['body_sha256'], record['source_body_sha256'])
             self.assertEqual(row['target_body_sha256'], record['target_body_sha256'])
             residual = row['non_relocation_difference_offsets']
             self.assertEqual((row['bytes'], row['raw_equal_bytes'], len(residual)), (size, equal, count))
-            self.assertEqual(residual, record['comparison']['non_relocation_difference_offsets'])
+            self.assertEqual(residual, comparison['non_relocation_difference_offsets'])
             self.assertEqual(byte_progress.digest(json.dumps(residual).encode()), pin)
         self.assertTrue(all(r['relocation_qualified'] for r in fp_rows
                             if r is not greeting and r['start'] not in ip_failures

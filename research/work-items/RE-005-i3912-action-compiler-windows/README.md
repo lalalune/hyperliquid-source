@@ -129,3 +129,27 @@ sequence and every selected peer. All 475 peers are unchanged, although
 continues reading live cancel fields and reverses only the three unrelated
 AssetWire edits from `df04e8870d` in memory to reproduce the old source digest. The
 comparisons, earlier negative results and component gates are unchanged.
+
+## Replaying the historical indices after the pointer repair
+
+On `44136e308d` the compiler and payload checks failed because
+`9e9ee3f885` had updated 257 serializer pointers in
+[historical.json](historical.json) to the 4,127-record order. This
+includes the three withdrawn dispatchers. Reusing those indices with
+the 4,114-record order selected different functions.
+
+The [replay](../RE-005-i3912-action-payload-links/payload_links.py)
+checks the repaired pointers against the live start, end and compiler
+body digest. It then restores the old indices in memory by start address.
+The serialized result must hash to the complete snapshot at `94bd1f6ec2`.
+Tests change a pointer and an unrelated ID independently. Both fail.
+No archived records or comparison counts changed.
+
+The [offline log](pointer-replay.log) includes both failures, both
+snapshot digests, the replay of 343 compiler comparisons and the
+first-party registry check covering the signer recovery collector.
+The registry check also rejected the newly registered partial
+ReferenceOracle comparison from `b7f0709333`. It now verifies the
+exact 688 unmasked differences at `0x483cdf0` against the #115 bytes
+and the [original comparison](../RE-007-risk-oracle-bin/records.json).
+The other ten records there are controls. This adds no match or gate credit.

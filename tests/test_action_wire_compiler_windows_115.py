@@ -4,6 +4,7 @@ import json
 import struct
 from pathlib import Path
 import unittest
+from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[1]
 HERE = ROOT/'research/work-items/RE-005-i3912-action-compiler-windows'
@@ -41,6 +42,39 @@ class CompilerWindows(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, 'extent'):
                 proof.compare_one(self.image, dict(row, end=row['end']-1), prior)
 
+    def test_repaired_pointers_preserve_the_original_snapshot(self):
+        original = proof.historical_windows()
+        repaired = json.loads((HERE/'historical.json').read_bytes())
+        rows = proof.document(proof.SERIALIZERS)['records']
+        changed = 0
+        for a, b in zip(original, repaired, strict=True):
+            while a:
+                if a['evidence'] == proof.SERIALIZERS:
+                    i = b['relocations']['pointer'][1]
+                    self.assertEqual(rows[i]['start'], a['start'])
+                    changed += a['relocations']['pointer'][1] != i
+                    a['relocations']['pointer'][1] = i
+                a, b = a.get('prior_candidate'), b.get('prior_candidate')
+        self.assertEqual(changed, 257)
+        self.assertEqual(original, repaired)
+
+    def test_reject_retargeted_and_modified_history(self):
+        archive = HERE/'historical.json'
+        read = Path.read_bytes
+        windows = json.loads(read(archive))
+        row = next(w['prior_candidate'] for w in windows
+                   if w['prior_candidate']['evidence'] == proof.SERIALIZERS)
+        pointer = row['relocations']['pointer']
+        with patch.object(Path, 'read_bytes', lambda p: json.dumps(windows).encode()
+                          if p == archive else read(p)):
+            pointer[1] += 1
+            with self.assertRaisesRegex(ValueError, 'repaired serializer pointer'):
+                proof.historical_windows()
+            pointer[1] -= 1
+            row['id'] += '-mutated'
+            with self.assertRaisesRegex(ValueError, 'original compiler windows'):
+                proof.historical_windows()
+
     def test_live_serializer_pointers_identify_the_same_records(self):
         indices = proof.serializer_indices()
         self.assertEqual(len(indices), 330)
@@ -67,7 +101,7 @@ class CompilerWindows(unittest.TestCase):
             self.assertFalse(proof.compare(body, target, fields)['relocation_qualified'])
 
     def test_reuse_failures_remain_excluded(self):
-        old = json.loads((HERE/'historical.json').read_bytes())
+        old = proof.historical_windows()
         for w in old:
             if w['start'] in proof.WITHDRAWN:
                 for candidate in (w, dict(w, source={'path': 'research/work-items/RE-010-alt-action-serializers/bodies.bin'})):

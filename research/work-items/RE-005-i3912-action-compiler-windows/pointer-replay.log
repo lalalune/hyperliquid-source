@@ -1,0 +1,173 @@
+RE-005 #3912 Linux x86-64 node #115, offline only
+Base 44136e308d5be1e946fee541968bcb2b684194fb, before and after the changes in this packet.
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+git show 94bd1f6ec2:research/work-items/RE-005-i3912-action-compiler-windows/historical.json | sha256sum
+831c97c820e7a0afca06da9e31c29876a431f833d31231cc7d62c3e53553ecb0  -
+git show 9e9ee3f885:research/work-items/RE-005-i3912-action-compiler-windows/historical.json | sha256sum
+3d56b09c11910fd9590a18fa2e682d76922744813740e8c51f3e88294b1819ba  -
+Original failures (individual unittest runs, excerpts)
+python3 -B -m unittest -v tests/test_action_wire_compiler_windows_115.py
+======================================================================
+ERROR: setUpClass (tests.test_action_wire_compiler_windows_115.CompilerWindows)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "tests/test_action_wire_compiler_windows_115.py", line 21, in setUpClass
+    cls.report = proof.analyze(cls.image, cls.windows)
+                 ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^
+  File "research/work-items/RE-005-i3912-action-compiler-windows/verify.py", line 165, in analyze
+    record, raw, placed = compare_one(image, row, prior)
+                          ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^
+  File "research/work-items/RE-005-i3912-action-compiler-windows/verify.py", line 133, in compare_one
+    old, current = serializer_indices()[a]
+                   ~~~~~~~~~~~~~~~~~~^^
+  File "research/work-items/RE-005-i3912-action-compiler-windows/verify.py", line 101, in serializer_indices
+    require(len(indices) == 330 and digest(blob) ==
+    ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+            '97692f01966a9ccbf5339a1921f70879d1c31c061c2ec3a2c323c9983d90d80d',
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+            'selected serializer records changed')
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "tools/byte_progress.py", line 11, in require
+    raise ValueError(message)
+ValueError: selected serializer records changed
+
+----------------------------------------------------------------------
+Ran 0 tests in 1.893s
+
+FAILED (errors=1)
+python3 -B -m unittest -v tests/test_action_wire_payload_links_115.py
+======================================================================
+FAIL: test_historical_registry_record_and_reuse_label (tests.test_action_wire_payload_links_115.PayloadLinks.test_historical_registry_record_and_reuse_label)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "tests/test_action_wire_payload_links_115.py", line 207, in test_historical_registry_record_and_reuse_label
+    self.assertEqual(old['relocations']['pointer'], ['records', row['compiler_record'], 'relocations'])
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Lists differ: ['records', 869, 'relocations'] != ['records', 867, 'relocations']
+
+First differing element 1:
+869
+867
+
+- ['records', 869, 'relocations']
+?               ^
+
++ ['records', 867, 'relocations']
+?               ^
+
+
+----------------------------------------------------------------------
+Ran 9 tests in 3.313s
+
+FAILED (failures=1)
+python3 -B -m unittest -v tests/test_first_party_byte_census_115.py
+======================================================================
+FAIL: test_registry_registers_first_party_windows_separately_from_dependencies (tests.test_first_party_byte_census_115.FirstPartyByteCensus115Tests.test_registry_registers_first_party_windows_separately_from_dependencies)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "tests/test_first_party_byte_census_115.py", line 211, in test_registry_registers_first_party_windows_separately_from_dependencies
+    self.assertTrue(all(r['relocation_qualified'] for r in fp_rows
+    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                        if r is not greeting and r['start'] not in ip_failures
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                        and r['start'] not in near_misses and r['start'] not in risk_candidates))
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: False is not true
+
+----------------------------------------------------------------------
+Ran 13 tests in 32.554s
+
+FAILED (failures=1)
+First census retry assumed a single entry. The file also contains ten controls.
+
+======================================================================
+ERROR: test_registry_registers_first_party_windows_separately_from_dependencies (tests.test_first_party_byte_census_115.FirstPartyByteCensus115Tests.test_registry_registers_first_party_windows_separately_from_dependencies)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "tests/test_first_party_byte_census_115.py", line 208, in test_registry_registers_first_party_windows_separately_from_dependencies
+    record, = record['records']
+    ^^^^^^^
+ValueError: too many values to unpack (expected 1, got 11)
+
+----------------------------------------------------------------------
+Ran 13 tests in 33.356s
+
+FAILED (errors=1)
+python3 -B research/work-items/RE-005-i3912-action-compiler-windows/verify.py
+node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+withdrawn ['0x2bd0ef0', '0x4d81e00', '0x4d89700']
+action-rmp-fields {'bytes': 63696, 'raw_equal_bytes': 52960, 'relocation_bytes': 11088, 'non_relocation_bytes': 52608, 'equal_non_relocation_bytes': 52608, 'windows': 6, 'raw_equal_windows': 0, 'relocation_qualified_windows': 6}
+action-enum-calls {'bytes': 19427, 'raw_equal_bytes': 15796, 'relocation_bytes': 3712, 'non_relocation_bytes': 15715, 'equal_non_relocation_bytes': 15715, 'windows': 2, 'raw_equal_windows': 0, 'relocation_qualified_windows': 2}
+action-payload-links {'bytes': 966, 'raw_equal_bytes': 891, 'relocation_bytes': 88, 'non_relocation_bytes': 878, 'equal_non_relocation_bytes': 878, 'windows': 2, 'raw_equal_windows': 0, 'relocation_qualified_windows': 2}
+action-payload-data {'bytes': 223497, 'raw_equal_bytes': 198011, 'relocation_bytes': 26940, 'non_relocation_bytes': 196557, 'equal_non_relocation_bytes': 196557, 'windows': 327, 'raw_equal_windows': 0, 'relocation_qualified_windows': 327}
+multisig-rmp-link {'bytes': 1662, 'raw_equal_bytes': 1494, 'relocation_bytes': 192, 'non_relocation_bytes': 1470, 'equal_non_relocation_bytes': 1470, 'windows': 4, 'raw_equal_windows': 0, 'relocation_qualified_windows': 4}
+multisig-outer-writers {'bytes': 1482, 'raw_equal_bytes': 1325, 'relocation_bytes': 188, 'non_relocation_bytes': 1294, 'equal_non_relocation_bytes': 1294, 'windows': 2, 'raw_equal_windows': 0, 'relocation_qualified_windows': 2}
+all {'bytes': 310730, 'raw_equal_bytes': 270477, 'relocation_bytes': 42208, 'non_relocation_bytes': 268522, 'equal_non_relocation_bytes': 268522, 'windows': 343, 'raw_equal_windows': 0, 'relocation_qualified_windows': 343}
+predictions only {'bytes': 310730, 'raw_equal_bytes': 303894, 'relocation_bytes': 7432, 'non_relocation_bytes': 303298, 'equal_non_relocation_bytes': 303298, 'windows': 343, 'raw_equal_windows': 59, 'relocation_qualified_windows': 343}
+python3 -B -m unittest -v tests/test_action_wire_compiler_windows_115.py tests/test_action_wire_payload_links_115.py tests/test_action_wire_payload_data_115.py tests/test_action_wire_rmp_fields_115.py
+test_corruption_outside_fields (tests.test_action_wire_compiler_windows_115.CompilerWindows.test_corruption_outside_fields) ... ok
+test_dispatcher_copy_call_targets (tests.test_action_wire_compiler_windows_115.CompilerWindows.test_dispatcher_copy_call_targets) ... ok
+test_live_serializer_pointers_identify_the_same_records (tests.test_action_wire_compiler_windows_115.CompilerWindows.test_live_serializer_pointers_identify_the_same_records) ... ok
+test_reject_prediction_as_compiler_bytes (tests.test_action_wire_compiler_windows_115.CompilerWindows.test_reject_prediction_as_compiler_bytes) ... ok
+test_reject_retargeted_and_modified_history (tests.test_action_wire_compiler_windows_115.CompilerWindows.test_reject_retargeted_and_modified_history) ... ok
+test_repaired_pointers_preserve_the_original_snapshot (tests.test_action_wire_compiler_windows_115.CompilerWindows.test_repaired_pointers_preserve_the_original_snapshot) ... ok
+test_reuse_failures_remain_excluded (tests.test_action_wire_compiler_windows_115.CompilerWindows.test_reuse_failures_remain_excluded) ... ok
+test_trial_is_compiler_output (tests.test_action_wire_compiler_windows_115.CompilerWindows.test_trial_is_compiler_output) ... ok
+test_unplaced_only (tests.test_action_wire_compiler_windows_115.CompilerWindows.test_unplaced_only) ... ok
+test_conflict_and_count_boundaries (tests.test_action_wire_payload_links_115.PayloadLinks.test_conflict_and_count_boundaries) ... ok
+test_dynamic_bindings_and_direct_boundaries (tests.test_action_wire_payload_links_115.PayloadLinks.test_dynamic_bindings_and_direct_boundaries) ... ok
+test_every_shift_is_rejected_and_original_bytes_recovered (tests.test_action_wire_payload_links_115.PayloadLinks.test_every_shift_is_rejected_and_original_bytes_recovered) ... ok
+test_historical_inputs_and_current_schema_agree (tests.test_action_wire_payload_links_115.PayloadLinks.test_historical_inputs_and_current_schema_agree) ... ok
+test_historical_registry_record_and_reuse_label (tests.test_action_wire_payload_links_115.PayloadLinks.test_historical_registry_record_and_reuse_label) ... ok
+test_one_wrong_peer_blocks_even_a_large_majority (tests.test_action_wire_payload_links_115.PayloadLinks.test_one_wrong_peer_blocks_even_a_large_majority) ... ok
+test_peer_ordinals_and_live_records (tests.test_action_wire_payload_links_115.PayloadLinks.test_peer_ordinals_and_live_records) ... ok
+test_poison_all_same_symbol_and_same_body_copies (tests.test_action_wire_payload_links_115.PayloadLinks.test_poison_all_same_symbol_and_same_body_copies) ... ok
+test_replay_and_extents (tests.test_action_wire_payload_links_115.PayloadLinks.test_replay_and_extents) ... ok
+test_conflicting_peer_and_wrong_generalizations (tests.test_action_wire_payload_data_115.PayloadData.test_conflicting_peer_and_wrong_generalizations) ... ok
+test_historical_window_chain (tests.test_action_wire_payload_data_115.PayloadData.test_historical_window_chain) ... ok
+test_owned_writer (tests.test_action_wire_payload_data_115.PayloadData.test_owned_writer) ... ok
+test_replay_and_population (tests.test_action_wire_payload_data_115.PayloadData.test_replay_and_population) ... ok
+test_shift_each_resolved_link_and_recover_input (tests.test_action_wire_payload_data_115.PayloadData.test_shift_each_resolved_link_and_recover_input) ... ok
+test_siblings_exclude_entire_body_class (tests.test_action_wire_payload_data_115.PayloadData.test_siblings_exclude_entire_body_class) ... ok
+test_switch_must_match_every_entry_and_be_unique (tests.test_action_wire_payload_data_115.PayloadData.test_switch_must_match_every_entry_and_be_unique) ... ok
+test_cancel_items_and_wrong_writer (tests.test_action_wire_rmp_fields_115.RmpFields.test_cancel_items_and_wrong_writer) ... ok
+test_complete_disjoint_runs_and_permuted_children (tests.test_action_wire_rmp_fields_115.RmpFields.test_complete_disjoint_runs_and_permuted_children) ... ok
+test_disjoint_field_order_and_map_counts (tests.test_action_wire_rmp_fields_115.RmpFields.test_disjoint_field_order_and_map_counts) ... ok
+test_historical_bytes_prior_aliases_and_shifts (tests.test_action_wire_rmp_fields_115.RmpFields.test_historical_bytes_prior_aliases_and_shifts) ... ok
+test_inline_bytes_and_conflicting_overlaps (tests.test_action_wire_rmp_fields_115.RmpFields.test_inline_bytes_and_conflicting_overlaps) ... ok
+test_replay (tests.test_action_wire_rmp_fields_115.RmpFields.test_replay) ... ok
+test_whole_dispatchers_without_normalization (tests.test_action_wire_rmp_fields_115.RmpFields.test_whole_dispatchers_without_normalization) ... ok
+
+----------------------------------------------------------------------
+Ran 32 tests in 32.135s
+
+OK
+sha256sum -c research/work-items/RE-007-risk-oracle-bin/MANIFEST.sha256
+research/work-items/RE-007-risk-oracle-bin/README.md: OK
+research/work-items/RE-007-risk-oracle-bin/oracle.rs: OK
+research/work-items/RE-007-risk-oracle-bin/compare.py: OK
+research/work-items/RE-007-risk-oracle-bin/register.py: OK
+research/work-items/RE-007-risk-oracle-bin/build.sh: OK
+research/work-items/RE-007-risk-oracle-bin/run.sh: OK
+research/work-items/RE-007-risk-oracle-bin/offline.log: OK
+research/work-items/RE-007-risk-oracle-bin/records.json: OK
+research/work-items/RE-007-risk-oracle-bin/bodies.bin: OK
+python3 -B -m unittest -v tests/test_first_party_byte_census_115.py
+test_btree_ancestor_repair_and_cleanup_calls (tests.test_first_party_byte_census_115.FirstPartyByteCensus115Tests.test_btree_ancestor_repair_and_cleanup_calls) ... ok
+test_btree_removal_layouts_and_disjoint_references (tests.test_first_party_byte_census_115.FirstPartyByteCensus115Tests.test_btree_removal_layouts_and_disjoint_references) ... ok
+test_btree_strides_and_separate_drop_witness (tests.test_first_party_byte_census_115.FirstPartyByteCensus115Tests.test_btree_strides_and_separate_drop_witness) ... ok
+test_btree_tracking_layouts_and_caller_collisions (tests.test_first_party_byte_census_115.FirstPartyByteCensus115Tests.test_btree_tracking_layouts_and_caller_collisions) ... ok
+test_committed_packet_verifies_against_authenticated_node115 (tests.test_first_party_byte_census_115.FirstPartyByteCensus115Tests.test_committed_packet_verifies_against_authenticated_node115) ... ok
+test_map_entry_pairs_and_collection_helpers (tests.test_first_party_byte_census_115.FirstPartyByteCensus115Tests.test_map_entry_pairs_and_collection_helpers) ... ok
+test_map_recursive_insert_placements_and_search_exclusions (tests.test_first_party_byte_census_115.FirstPartyByteCensus115Tests.test_map_recursive_insert_placements_and_search_exclusions) ... ok
+test_negative_controls_reject_non_relocation_byte_mutation (tests.test_first_party_byte_census_115.FirstPartyByteCensus115Tests.test_negative_controls_reject_non_relocation_byte_mutation) ... ok
+test_nested_map_drops_and_rejected_iterator_predictions (tests.test_first_party_byte_census_115.FirstPartyByteCensus115Tests.test_nested_map_drops_and_rejected_iterator_predictions) ... ok
+test_occupied_replacement_cleanup_and_bindings (tests.test_first_party_byte_census_115.FirstPartyByteCensus115Tests.test_occupied_replacement_cleanup_and_bindings) ... ok
+test_registry_registers_first_party_windows_separately_from_dependencies (tests.test_first_party_byte_census_115.FirstPartyByteCensus115Tests.test_registry_registers_first_party_windows_separately_from_dependencies) ... ok
+test_rejected_map_drops_with_alternate_iterator_layouts (tests.test_first_party_byte_census_115.FirstPartyByteCensus115Tests.test_rejected_map_drops_with_alternate_iterator_layouts) ... ok
+test_visitor_literal_addresses_and_negative_controls (tests.test_first_party_byte_census_115.FirstPartyByteCensus115Tests.test_visitor_literal_addresses_and_negative_controls) ... ok
+
+----------------------------------------------------------------------
+Ran 13 tests in 27.603s
+
+OK

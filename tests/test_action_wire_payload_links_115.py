@@ -184,8 +184,7 @@ class PayloadLinks(unittest.TestCase):
         self.assertEqual(shifted, 2693)
 
     def test_historical_registry_record_and_reuse_label(self):
-        history = HERE.with_name('RE-005-i3912-action-compiler-windows')/'historical.json'
-        windows = json.loads(history.read_bytes())
+        windows = links.historical_windows()
         index = {w['start']: w for w in windows if w['target'] == 'node115'}
         path = str(HERE.relative_to(ROOT)/'comparison.json')
         prior = str(data.ALT.relative_to(ROOT)/'bodies.bin')
