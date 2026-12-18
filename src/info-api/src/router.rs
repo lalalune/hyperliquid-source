@@ -329,7 +329,13 @@ pub struct InfoRequestRateLimiter {
     window_ms: u64,
     entries: BTreeMap<IpAddr, VecDeque<(u64, u64)>>,
     last_metric: Option<RateLimiterMetricSample>,
+    /// `now_ms` of the last expired-entry sweep, if any.
+    last_sweep_ms: Option<u64>,
 }
+
+/// Map size above which [`InfoRequestRateLimiter`] sweeps the
+/// expired queues of absent addresses.
+const SWEEP_MIN_ENTRIES: usize = 1024;
 
 impl Default for InfoRequestRateLimiter {
     fn default() -> Self {
@@ -346,6 +352,7 @@ impl InfoRequestRateLimiter {
             window_ms: window_ms.max(1),
             entries: BTreeMap::new(),
             last_metric: None,
+            last_sweep_ms: None,
         }
     }
 
@@ -403,27 +410,38 @@ impl InfoRequestRateLimiter {
 
     /// Current weight consumed by `ip` within the active sliding window at `now_ms`.
     #[must_use]
+    pub fn used_weight(&mut self, ip: IpAddr, now_ms: u64) -> u64 {
+        self.prune_and_sum(ip, now_ms)
+    }
+
     /// Drop entries whose whole window has expired once the map is
     /// large. `prune_and_sum` only drains the address being queried,
     /// so a client that never returns keeps its (expired) queue in
     /// the map forever and distinct rotating IPs grow it without
-    /// bound. Sweeping only past a size threshold keeps the common
-    /// path O(1) and bounds the retained expired entries.
+    /// bound. The sweep is O(n), so it runs only past a size
+    /// threshold and at most once per window (or after the clock
+    /// moves a whole window away from the last sweep, in either
+    /// direction): more than `SWEEP_MIN_ENTRIES` live clients do not
+    /// make every request pay for a full scan, and the map stays
+    /// bounded by the clients seen in about two windows.
     fn sweep_expired_entries(&mut self, now_ms: u64) {
-        if self.entries.len() <= 1024 {
+        if self.entries.len() <= SWEEP_MIN_ENTRIES {
+            return;
+        }
+        if self
+            .last_sweep_ms
+            .is_some_and(|last| now_ms.abs_diff(last) < self.window_ms)
+        {
             return;
         }
         let Some(cutoff) = now_ms.checked_sub(self.window_ms) else {
             return;
         };
+        self.last_sweep_ms = Some(now_ms);
         self.entries.retain(|_, q| {
             q.retain(|&(ts, _)| ts > cutoff);
             !q.is_empty()
         });
-    }
-
-    pub fn used_weight(&mut self, ip: IpAddr, now_ms: u64) -> u64 {
-        self.prune_and_sum(ip, now_ms)
     }
 
     /// Check whether `user_ip` has sufficient budget for `kind` at `now_ms`, charge its
@@ -1432,6 +1450,43 @@ mod tests {
         assert_eq!(limiter.entries.len(), 2);
         assert!(limiter.entries.contains_key(&live));
         assert!(limiter.entries.contains_key(&newcomer));
+    }
+
+    #[test]
+    fn the_expired_entry_sweep_runs_at_most_once_per_window() {
+        let mut limiter = InfoRequestRateLimiter::new(1_000, 60_000);
+        let fill = |limiter: &mut InfoRequestRateLimiter| {
+            for i in 0..1025u32 {
+                limiter
+                    .entries
+                    .insert(IpAddr::V4(Ipv4Addr::from(i)), VecDeque::from([(0, 1)]));
+            }
+        };
+        let client: IpAddr = "203.0.113.7".parse().unwrap();
+        fill(&mut limiter);
+        limiter
+            .check_and_record(UserIp(client), InfoRequestKind::Meta, 120_000, 0.0)
+            .unwrap();
+        assert_eq!(limiter.entries.len(), 1);
+        // Within the same window a large map is not rescanned on
+        // every request: the refilled expired entries stay put.
+        fill(&mut limiter);
+        limiter
+            .check_and_record(UserIp(client), InfoRequestKind::Meta, 179_999, 0.0)
+            .unwrap();
+        assert_eq!(limiter.entries.len(), 1026);
+        // A whole window after the last sweep it runs again.
+        limiter
+            .check_and_record(UserIp(client), InfoRequestKind::Meta, 180_000, 0.0)
+            .unwrap();
+        assert_eq!(limiter.entries.len(), 1);
+        // A clock step back by a whole window does not suspend the
+        // sweep until time catches up with the last one.
+        fill(&mut limiter);
+        limiter
+            .check_and_record(UserIp(client), InfoRequestKind::Meta, 120_000, 0.0)
+            .unwrap();
+        assert_eq!(limiter.entries.len(), 1);
     }
 
     #[test]
