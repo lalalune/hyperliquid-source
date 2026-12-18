@@ -128,6 +128,21 @@ class StaticPathTest(unittest.TestCase):
         with self.assertRaises(ValueError):
             self.image.offset(text['address'] + text['size'] - 1, 2, executable=True)
 
+    def test_offset_requires_exact_int_va_and_size(self):
+        class FakeInt(int):
+            pass
+        text = self.image.by_name['.text']
+        va = text['address']
+        self.assertEqual(self.image.offset(va, 1), text['offset'])
+        for bad_va, bad_size in ((FakeInt(va), 1), (va, FakeInt(1)),
+                                 (va, True)):
+            with self.subTest(va=type(bad_va).__name__,
+                              size=type(bad_size).__name__):
+                with self.assertRaises(ValueError):
+                    self.image.offset(bad_va, bad_size)
+        with self.assertRaises(ValueError):
+            self.image.offset(va, 0)
+
     def test_capture_layout_and_group(self):
         self.assertEqual(len(self.captures), 74)
         offsets = [int(row['stack_offset'], 16) for row in self.captures]
