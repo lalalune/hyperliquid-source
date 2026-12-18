@@ -3,29 +3,35 @@
 Issue #11390, part `rust-alloc-p03`. Node #115 only, SHA-256
 `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`.
 
-**Result.** One probe library, compiled with Rust 1.95.0 (16 codegen units, ThinLTO, jemalloc), emits functions that
+**Result.** One probe library, compiled with Rust 1.95.0 (ThinLTO, jemalloc) in four builds that differ only in the
+codegen-unit count (16, 2, 4 and 6; rebuild.py BUILDS), emits functions that
 equal complete `.eh_frame` FDEs of the node with no registered window at discovery. Every byte outside the relocation
 fields and every exception table is equal. [records.json](records.json) has each comparison; [offline.log](offline.log)
-has the commands and their output.
+has the commands and their output. Every function name in the records starts with the build that emitted it, for
+example `full-2:`.
 
 <!-- table -->
 | Attribution | Function | Bodies | Windows | Bytes | Bytes outside relocation fields |
 | --- | --- | ---: | ---: | ---: | ---: |
 | rust-alloc | `DedupSortedIter::next` | 3 | 3 | 1,940 | 1,928 |
-| rust-alloc | `vec::IntoIter::drop` | 4 | 6 | 1,220 | 1,104 |
+| rust-alloc | `vec::IntoIter::drop` | 5 | 7 | 1,641 | 1,497 |
 | rust-alloc | `VecDeque::drop` | 3 | 5 | 1,113 | 1,057 |
 | rust-alloc | `BTreeMap::from_iter` | 1 | 2 | 862 | 766 |
 | rust-alloc | `BTreeMap::drop` | 2 | 4 | 858 | 802 |
+| rust-alloc | `Vec::from_iter` | 1 | 1 | 842 | 806 |
 | rust-alloc | `BTreeMap::insert` | 2 | 2 | 638 | 622 |
 | rust-alloc | `VecDeque::partition_point` | 1 | 2 | 500 | 500 |
+| rust-alloc | `Vec::drop` | 1 | 1 | 324 | 304 |
 | rust-alloc | `BTreeMap::bulk_build_from_sorted_iter` | 1 | 1 | 277 | 257 |
 | rust-alloc | `VecDeque::remove` | 1 | 1 | 259 | 247 |
 | rust-alloc | `BTreeMap::drop_key_val` | 1 | 1 | 149 | 125 |
 | rust-core | `sort` | 1 | 1 | 2,206 | 2,162 |
+| rust-core | `quicksort` | 1 | 1 | 1,910 | 1,842 |
 | rust-core | `drop_in_place of row` | 1 | 5 | 865 | 785 |
 | rust-core | `drop_in_place of DedupSortedIter` | 3 | 3 | 410 | 350 |
+| rust-core | `drop_in_place of VecDeque::Dropper` | 1 | 1 | 308 | 288 |
 | rust-core | `drop_in_place of Option` | 1 | 1 | 187 | 179 |
-| Total | | 25 | 37 | 11,484 | 10,884 |
+| Total | | 30 | 42 | 15,289 | 14,517 |
 <!-- /table -->
 
 All windows are dependency code (`rust-alloc`, `rust-core`) and no first-party credit. Most windows are on the
@@ -74,7 +80,8 @@ not store; they are leads, not evidence.
 * Types are layout stand-ins. A match fixes sizes, heap fields, niches and drop order, not the names of the types.
   Several element types can share one body; the records name one that compiles to it.
 * Relocation fields are resolved against the node, not placed by a link of this probe.
-* The codegen-unit count is a property of this build, not a claim about how the node was built.
+* The codegen-unit counts are a property of these builds, not a claim about how the node was built. The unit split
+  decides which single-caller helpers are inlined; each extra build adds equal functions.
 
 This packet closes no gate.
 

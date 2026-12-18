@@ -30,8 +30,8 @@ class HyperForkNear(unittest.TestCase):
 
     def test_verify(self):
         self.m.verify()
-        self.assertEqual(self.doc["window_count"], 7)
-        self.assertEqual(self.doc["relocation_qualified_windows"], 5)
+        self.assertEqual(self.doc["window_count"], 13)
+        self.assertEqual(self.doc["relocation_qualified_windows"], 9)
         self.assertTrue(all(r["start"] in self.m.ONLY for r in self.doc["records"]))
 
     def test_registered(self):
