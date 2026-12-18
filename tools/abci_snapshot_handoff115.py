@@ -447,7 +447,7 @@ def immediate(data, secs, va, prefix, width):
 
 def tag_number(word):
     """Model only the unsigned local tag arithmetic; native validity is separate."""
-    if not 0 <= word < 1 << 64:
+    if type(word) is not int or not 0 <= word < 1 << 64:
         raise ValueError('word outside u64')
     marker = 1 << 63
     return 1 if word <= marker else word - marker - 1
@@ -465,23 +465,25 @@ def classify_result_word(word):
 
 def owner_guard_fast(word, compare_exchange_matches):
     """Model the local fast/slow decision for a valid u64 and one CAS outcome."""
-    if not 0 <= word < 1 << 64 or type(compare_exchange_matches) is not bool:
+    if type(word) is not int or not 0 <= word < 1 << 64 or type(compare_exchange_matches) is not bool:
         raise ValueError('invalid guard input')
     return not (word & 8 or word >= (1 << 64) - 16) and compare_exchange_matches
 
 
 def owner_guard_wakes(old_word):
     """Model the post-xadd bit test, without assuming helper semantics."""
-    if not 0 <= old_word < 1 << 64:
+    if type(old_word) is not int or not 0 <= old_word < 1 << 64:
         raise ValueError('invalid guard word')
     return old_word & ((1 << 64) - 14) == 0x12
 
 
 def owner_counter_step(numerator, denominator, bucket, count):
     """Model the local quotient/update after the numerator has been computed."""
-    if not 0 <= numerator < 1 << 63 or not 0 <= denominator < 1 << 64:
+    if (type(numerator) is not int or type(denominator) is not int
+            or not 0 <= numerator < 1 << 63 or not 0 <= denominator < 1 << 64):
         raise ValueError('invalid numerator or denominator')
-    if not 0 <= bucket < 1 << 64 or not 0 <= count < 1 << 64:
+    if (type(bucket) is not int or type(count) is not int
+            or not 0 <= bucket < 1 << 64 or not 0 <= count < 1 << 64):
         raise ValueError('invalid prior owner words')
     if denominator == 0:
         raise ZeroDivisionError('selected divide has a zero divisor')
