@@ -216,3 +216,109 @@ taskset -c "$cpus" python3 -B "$p/joined.py" > work/netting-side-joined.log
 diff -u "$p/joined.log" work/netting-side-joined.log
 (cd "$p" && sha256sum -c MANIFEST.sha256)
 ```
+
+## Position lookup in the same archive as the side check
+
+Base 2160c30d7d23786f193476dd8e3449b53060210c. The reader experiment
+replaces the external position declaration in joined.rs. Does the real
+account lookup still place when a miss can initialize leverage from the
+resolved tier table and the resulting position flows into the transition?
+
+The call at 0x469ba65 has object field +215 and uses 0x64e7b48. Its
+RELATIVE addend selects 0x42051d0. The account map of positions now
+starts at account +0, the balance remains at +72 and metadata occupies
+the 96 bytes before the accounts. The reader copies a hit. A miss
+constructs the row inside the lookup closure and clears four words
+at +24 after fetching the table id. Words one and two (zero based)
+are the transition's funding pair. These names and the nonzero
+leverage type are hypotheses. The layout assertions apply to the
+compiled model.
+
+All ranges below are complete ELF VA FDEs with exclusive ends.
+The two direct calls from 0x42051d0 are at +187 and +248. The
+indirect call at 0x420ae0c uses 0x64e6dc0. The custom table search
+at 0x3c4322c reaches a different VecDeque specialization.
+
+| Range | Role | Raw equal | Placed | Fields |
+| --- | --- | ---: | ---: | ---: |
+| 0x42051d0..0x420536a | Position | 397 | 410 | 4 |
+| 0x455cb20..0x455cc3c | Position search | 284 | 284 | 0 |
+| 0x420adb0..0x420af49 | Default leverage | 397 | 409 | 3 |
+| 0x3c43150..0x3c432f4 | Margin table | 381 | 420 | 10 |
+| 0x4556c50..0x4556d6b | Table search | 283 | 283 | 0 |
+| 0x44e9f40..0x44e9f8d | Empty account initializer | 77 | 77 | 0 |
+
+reader.py specializes the MIT defaults model and uses the existing
+resolve.py tier model from RE-007-risk-netting-update. Only the temporary
+resolver receives an explicit unmangled export to preserve the GOT call.
+The initializer is selected via the ABS64 relocation in the caller's
+128-byte LazyLock. Those unrelocated data bytes also agree. The only
+frame normalization in these six bodies is the initializer's all-NOP
+CFA program (eight zero bytes in the object, four in the target).
+reader.log preserves both byte streams, the fields and their bindings.
+Each individual low-bit edit and either one-byte shift fails placement.
+Swapping the two searches or using the resolver VA in place of its GOT
+slot also fails. PC-relative fields use the exact RELA addends, including
+8188 for the two table state references.
+
+With the seven helpers above, 13 distinct bodies in one archive place
+over 4,524 bytes and 55 fields. The two builds and alternate dependency
+control cover 15 symbols including the two remaining mismatches.
+0x469b990 stays 776/783 and 0x448bc30 stays 3491/3317. Neither gets a
+mask. This joins existing comparisons without additional registrations.
+Panic data, vtables, built-in table contents and initializer, zero
+divisors, the summary, alerts and final linkage remain unresolved.
+Next check which account and tier branches survive the side predicate
+with this shared model. No gate change.
+
+Use the same Linux environment and locked dependencies as joined.py.
+
+```sh
+p=research/work-items/RE-007-risk-netting-side
+cpus=$(python3 -c 'import os; print(",".join(map(str,sorted(os.sched_getaffinity(0))[:4])))')
+taskset -c "$cpus" python3 -B "$p/reader.py" > work/netting-reader.log
+diff -u "$p/reader.log" work/netting-reader.log
+(cd "$p" && sha256sum -c MANIFEST.sha256)
+```
+
+### Side verdicts with the position dependency
+
+path.py compiles the generated model as a separate fixture. It supplies
+a cross summary and counts saturation alerts. Only this Rust model
+runs. The expected answers use the two existing target-derived rule
+lists in tools/risk_position_family115.py and tools/risk_position_update115.py.
+The first pass through spec_test stops at the tag 2 sentinel or an
+earlier exit. The recorded arguments feed spec_run. On success the
+returned mode, accumulator, size and cash replace the sentinel and
+spec_test computes the verdict. No target instruction is executed or
+emulated here.
+
+The 15,883 inputs include a missing account, a single empty account,
+and two-key maps with a wrapped 64-entry deque or a multi-level tree.
+Both hit paths deliberately lack metadata. The Rust fixture reports
+7,911 true, 7,882 false, 48 rejected and 42 caught panics. The result
+and alert count agree in every case. Panic identity and report payloads
+are outside this check. The model restricts divisors to nonzero values
+and uses built-in ids 1, 3, 20, 21 and 49 for new positions.
+
+The control that removes the leverage cap of 20 survives all the
+ordinary verdicts. With balance i64::MIN + 5, summary (-99, 0),
+isolated id 49, quantity 2, side 0 and price and mark both 100, the
+first fee is 10 instead of 4. Subtracting 10 saturates. Both paths
+subsequently saturate on the price debit and return true. The two
+alerts distinguish the capped model from the single uncapped alert.
+This is a consequence of the combined models under supplied summary
+values. Reachability of those values in the full node is unknown.
+
+path.log includes both stream hashes and the first disagreement per
+mutation. Zeroing the existing size and accumulator changes 2,318
+results. Flipping on the full side word changes 2,378. Substituting
+zero for -100 changes 4,206. Removing the XOR bypass changes 290.
+The next byte question is why the tag tests at +0x152 and +0x177
+of 0x469b990 use the entire word where the typed build tests bit 0.
+
+```sh
+p=research/work-items/RE-007-risk-netting-side
+python3 -B "$p/path.py" > work/netting-path.log
+diff -u "$p/path.log" work/netting-path.log
+```

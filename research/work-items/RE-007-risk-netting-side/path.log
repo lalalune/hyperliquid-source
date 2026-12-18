@@ -1,0 +1,11 @@
+RE-007 #3916 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+cargo +1.95.0 build -j 4 --locked --offline --release --manifest-path research/work-items/RE-001-i3925-vaults-error-drop/Cargo.toml --target-dir work/netting-side-error
+cargo +1.95.0 build -j 4 --locked --offline --release --manifest-path src/node115-risk-leverage-update/Cargo.toml --target-dir work/netting-side-indexmap -p leverage_update_l1
+rustc +1.95.0 -Awarnings -O --edition=2021 -Coverflow-checks=yes <tmp>/side.rs <locked dependencies> -o <tmp>/model
+cases 15883 outcome/alerts [((0, 0), 7870), ((0, 1), 12), ((1, 0), 7904), ((1, 1), 6), ((1, 2), 1), ((2, 0), 40), ((2, 1), 8), ((3, 0), 42)]
+streams ebbdb889a9af1555ecc86048f6900ab682da2bc225aa5c4d9f17f66d26fe9103 8247f6371d4c7a57ae7194406086f98a8297d9f3376b5afcf07dc0b2a77cfe41
+reset 2318 first ((2, 0, 1, 1, 99, -2, 3, -100, 0, 2, 100, 99), (0, 0), (1, 0))
+flip_on_word 2378 first ((0, 256, 0, 1, 0, 0, 0, -101, 0, 2, 100, 0), (0, 0), (1, 0))
+floor_zero 4206 first ((0, 0, 0, 1, 0, 0, 0, -101, 0, 2, 100, 101), (1, 0), (0, 0))
+tag_xor_dropped 290 first ((0, 1, 0, 1, 0, 0, 0, -101, 0, 2, 100, 99), (1, 0), (0, 0))
+uncapped 1 first ((1, 0, 1, 49, 0, 0, -9223372036854775803, -99, 0, 2, 100, 100), (1, 2), (1, 1))
