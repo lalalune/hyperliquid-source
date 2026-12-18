@@ -8,7 +8,7 @@ Full-scope acceptance reviewed on **2026-12-17**.
 
 | Required node component | Accepted gates | Milestones | Compared implementation bytes | Registered implementation windows |
 | --- | ---: | ---: | ---: | ---: |
-| [Foundation utilities](COMPONENTS.md#foundation) | 3/4 | 75% | 4,190,133 | 5,586 |
+| [Foundation utilities](COMPONENTS.md#foundation) | 3/4 | 75% | 4,197,628 | 5,594 |
 | [Serialization fork](COMPONENTS.md#serialization) | 3/4 | 75% | 64,666 | 150 |
 | [Storage and snapshots](COMPONENTS.md#storage) | 3/4 | 75% | 79,103 | 110 |
 | [Network transport](COMPONENTS.md#transport) | 3/4 | 75% | 122,808 | 225 |
@@ -34,7 +34,7 @@ Full-scope acceptance reviewed on **2026-12-17**.
 
 Accepted full-scope gates: **70/92**.
 
-**381 active Rust implementation areas · 379 top-level Cargo manifests · 10637 #115 research work items.**
+**381 active Rust implementation areas · 379 top-level Cargo manifests · 10638 #115 research work items.**
 
 These inventory counts describe available work, not completed components.
 
@@ -48,18 +48,18 @@ These inventory counts describe available work, not completed components.
 | Components fully built | 23/23 | 100.00% |
 | Components with full behavioral validation | 23/23 | 100.00% |
 | Components with full code/data identity | 1/23 | 4.35% |
-| Target .text bytes compared | 64,708,613/83,719,936 | 77.29176% |
-| Target .text bytes raw-equal | 62,063,577/83,719,936 | 74.13238% |
-| Target .text bytes relocation-qualified | 64,578,537/83,719,936 | 77.13639% |
+| Target .text bytes compared | 64,716,108/83,719,936 | 77.30071% |
+| Target .text bytes raw-equal | 62,070,513/83,719,936 | 74.14066% |
+| Target .text bytes relocation-qualified | 64,586,032/83,719,936 | 77.14534% |
 | Non-.text file-backed bytes compared | 1,896/22,176,096 | 0.00855% |
 | Non-.text file-backed bytes raw-equal | 1,896/22,176,096 | 0.00855% |
-| Whole-ELF bytes compared | 64,710,509/105,896,032 | 61.10759% |
-| Whole-ELF bytes raw-equal | 62,065,473/105,896,032 | 58.60982% |
-| First-party .text bytes compared | 17,606,776/83,719,936 | 21.03057% |
-| Indexed unwind starts with a comparison window at the same address | 122,868/135,313 | 90.80281% |
+| Whole-ELF bytes compared | 64,718,004/105,896,032 | 61.11466% |
+| Whole-ELF bytes raw-equal | 62,072,409/105,896,032 | 58.61637% |
+| First-party .text bytes compared | 17,614,271/83,719,936 | 21.03952% |
+| Indexed unwind starts with a comparison window at the same address | 122,876/135,313 | 90.80872% |
 | Component work areas with registered Rust paths | 23/23 | 100.00% |
 | Active `src/` Rust areas registered in `components.json` | 378/381 | 99.21% |
-| Research work items with top-level `MANIFEST.sha256`/`manifest.sha256` | 10,508/10,637 | 98.79% |
+| Research work items with top-level `MANIFEST.sha256`/`manifest.sha256` | 10,509/10,638 | 98.79% |
 | Tracked research questions with reviewed evidence | 4/5 | 80.00% |
 
 Gate percentages require acceptance of the full component scope.
@@ -119,11 +119,11 @@ Both complete source and target extents are authenticated. These candidates have
 
 ## Full target coverage
 
-Compared .text: 64,708,613/83,719,936 bytes (77.29176%). Raw-equal positions: 62,063,577/83,719,936 (74.13238%). Whole ELF reproduced: no.
+Compared .text: 64,716,108/83,719,936 bytes (77.30071%). Raw-equal positions: 62,070,513/83,719,936 (74.14066%). Whole ELF reproduced: no.
 
 Compared non-.text file-backed data: 1,896/22,176,096 bytes (0.00855%). Raw-equal positions: 1,896/22,176,096 (0.00855%).
 
-Of 135,313 node #115 unwind-index entries, 122,868 start at the address of a compared code window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 19 compared code windows that start elsewhere; their 63,607 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
+Of 135,313 node #115 unwind-index entries, 122,876 start at the address of a compared code window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 19 compared code windows that start elsewhere; their 63,607 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
 | Whole ELF bytes | .text bytes | Other executable bytes | Allocated data/metadata bytes | Zero-fill bytes |
 | ---: | ---: | ---: | ---: | ---: |
@@ -109147,12 +109147,6 @@ Of 135,313 node #115 unwind-index entries, 122,868 start at the address of a com
 | [core::ptr::drop_in_place, UniqueKeyState with VoteGlobalAction layout (0x1da58e0)](../research/work-items/RE-001-foundation-key-json/census.json) | `0x1da58e0..0x1da59f4` | rustc 1.95.0 ThinLTO, state JSON harness with stand-in vote ordering | 246/276 (89.13%) |
 | [core::ptr::drop_in_place of serde_json Result, UniqueKeyState with VoteGlobalAction layout (0x1da9030)](../research/work-items/RE-001-foundation-key-json/census.json) | `0x1da9030..0x1da9086` | rustc 1.95.0 ThinLTO, state JSON harness with stand-in vote ordering | 68/86 (79.07%) |
 | [L1Map sequence visitor for vote action and two maps, StrRead, 304-byte pair layout (0x37aabf0)](../research/work-items/RE-001-map-vote-state-37aabf0/census.json) | `0x37aabf0..0x37aae7d` | Independent Rust P06 L1Map visitor with derived VoteGlobalAction ordering and two map layout models | 580/653 (88.82%) |
-| [foundation L1Map insert descending u32 then ascending u64 / u64 (0x2daee20, layout witnesses)](../research/work-items/RE-001-foundation-insert-2dc17f0/census.json) | `0x2daee20..0x2daf2df` | First-party Rust insert with layout witnesses, callee identities open | 1,151/1,215 (94.73%) |
-| [foundation L1Map insert u64 / 168-byte record (0x2dc17f0, layout witnesses)](../research/work-items/RE-001-foundation-insert-2dc17f0/census.json) | `0x2dc17f0..0x2dc1c46` | First-party Rust insert with layout witnesses, callee identities open | 1,007/1,110 (90.72%) |
-| [foundation L1Map insert u64 / vector of eight-byte elements (0x2dc4cf0, layout witnesses)](../research/work-items/RE-001-foundation-insert-2dc17f0/census.json) | `0x2dc4cf0..0x2dc53dd` | First-party Rust insert with layout witnesses, callee identities open | 1,685/1,773 (95.04%) |
-| [serde_json StrRead SeqAccess for ((), UniqueKeyState) layout (0x1dc94b0)](../research/work-items/RE-001-foundation-unit-key/census.json) | `0x1dc94b0..0x1dc9876` | serde_json 1.0.154, unit key, stand-in vote ordering, rustc 1.95.0 ThinLTO | 839/966 (86.85%) |
-| [serde_json StrRead SeqAccess, (VoteGlobalAction, ValueState) layout (0x1dc62c0)](../research/work-items/RE-001-foundation-vote-pair/census.json) | `0x1dc62c0..0x1dc66f2` | rustc 1.95.0 ThinLTO, state JSON harness with stand-in vote ordering | 919/1,074 (85.57%) |
-| [core::ptr::drop_in_place of serde_json Result, (VoteGlobalAction, ValueState) layout (0x1da9560)](../research/work-items/RE-001-foundation-vote-pair/census.json) | `0x1da9560..0x1da95e8` | rustc 1.95.0 ThinLTO, state JSON harness with stand-in vote ordering | 104/136 (76.47%) |
 | [Tokio bounded Rx drop, shared handle and Instant layout witness](../research/work-items/RE-001-node115-foundation-bounded-drain/windows.json) | `0x5aab270..0x5aab4bc` | rustc 1.95.0 ThinLTO with adapted Tokio 1.53.1 drain and message model | 537/588 (91.33%) |
 | [drop_in_place of bounded Rx drain guard, shared handle and Instant layout witness](../research/work-items/RE-001-node115-foundation-bounded-drain/windows.json) | `0x5a48320..0x5a483ea` | rustc 1.95.0 ThinLTO with adapted Tokio 1.53.1 drain and message model | 180/202 (89.11%) |
 | [L1Map retain with exclusion set, bounded sender layout witness](../research/work-items/RE-001-node115-foundation-subscriber-retain/windows.json) | `0x4de2560..0x4de2a46` | rustc 1.95.0 ThinLTO with node115-base L1Map and inferred sender layout | 1,203/1,254 (95.93%) |
@@ -109165,6 +109159,20 @@ Of 135,313 node #115 unwind-index entries, 122,868 start at the address of a com
 | [L1Map stream rows (model) <row_reads::Rows<alt_state_decode::User, alt_state_decode::L1Map<alt_state_decode::CValidator, alt_state_decode::small::LatestValue<f64>>> as serde_core:: (0x3753620)](../research/work-items/RE-001-node115-foundation-stream-rows/census.json) | `0x3753620..0x37539f4` | first-party clean-room rebuild | 910/980 (92.86%) |
 | [L1Map stream rows (model) <row_reads::Rows<alt_state_decode::oracle_hip3::ReferenceOracleKey, alt_state_decode::oracle_hip3::MedianStreamTracker<alt_state_decode::Px>> as serde_cor (0x3767ac0)](../research/work-items/RE-001-node115-foundation-stream-rows/census.json) | `0x3767ac0..0x3767d33` | first-party clean-room rebuild | 575/627 (91.71%) |
 | [L1Map stream rows (model) <row_reads::Rows<alt_state_decode::oracle_hip3::ReferenceOracleKey, alt_state_decode::oracle_hip3::MedianStreamTracker<alt_state_decode::Px>> as serde_cor (0x37727e0)](../research/work-items/RE-001-node115-foundation-stream-rows/census.json) | `0x37727e0..0x3772b27` | first-party clean-room rebuild | 778/839 (92.73%) |
+| [L1Map sequence visitor with separate pending and stored row cleanup, StrRead, 80-byte pair layout (0x377fb30)](../research/work-items/RE-001-map-pair-cleanup-37b5d20/census.json) | `0x377fb30..0x377fdeb` | Independent Rust P06 L1Map visitor with stand-in nested map and ordered key layouts | 640/699 (91.56%) |
+| [L1Map sequence visitor with separate pending and stored row cleanup, ReadRefReader, 80-byte pair layout (0x3786a50)](../research/work-items/RE-001-map-pair-cleanup-37b5d20/census.json) | `0x3786a50..0x3786dcb` | Independent Rust P06 L1Map visitor with stand-in nested map and ordered key layouts | 822/891 (92.26%) |
+| [L1Map sequence visitor with separate pending and stored row cleanup, Copied, 80-byte pair layout (0x3787c70)](../research/work-items/RE-001-map-pair-cleanup-37b5d20/census.json) | `0x3787c70..0x3787fdd` | Independent Rust P06 L1Map visitor with stand-in nested map and ordered key layouts | 801/877 (91.33%) |
+| [L1Map sequence visitor with separate pending and stored row cleanup, Copied, 96-byte pair layout (0x378adf0)](../research/work-items/RE-001-map-pair-cleanup-37b5d20/census.json) | `0x378adf0..0x378b1bd` | Independent Rust P06 L1Map visitor with stand-in nested map and ordered key layouts | 897/973 (92.19%) |
+| [L1Map sequence visitor with separate pending and stored row cleanup, Copied, 160-byte pair layout (0x378e040)](../research/work-items/RE-001-map-pair-cleanup-37b5d20/census.json) | `0x378e040..0x378e4c3` | Independent Rust P06 L1Map visitor with stand-in nested map and ordered key layouts | 1,076/1,155 (93.16%) |
+| [L1Map sequence visitor with separate pending and stored row cleanup, StrRead, 96-byte pair layout (0x3792790)](../research/work-items/RE-001-map-pair-cleanup-37b5d20/census.json) | `0x3792790..0x3792a8b` | Independent Rust P06 L1Map visitor with stand-in nested map and ordered key layouts | 705/763 (92.40%) |
+| [L1Map sequence visitor with separate pending and stored row cleanup, ReadRefReader, 160-byte pair layout (0x379f730)](../research/work-items/RE-001-map-pair-cleanup-37b5d20/census.json) | `0x379f730..0x379fb9e` | Independent Rust P06 L1Map visitor with stand-in nested map and ordered key layouts | 1,061/1,134 (93.56%) |
+| [L1Map sequence visitor with separate pending and stored row cleanup, ReadRefReader, 96-byte pair layout (0x37b5d20)](../research/work-items/RE-001-map-pair-cleanup-37b5d20/census.json) | `0x37b5d20..0x37b610b` | Independent Rust P06 L1Map visitor with stand-in nested map and ordered key layouts | 934/1,003 (93.12%) |
+| [foundation L1Map insert descending u32 then ascending u64 / u64 (0x2daee20, layout witnesses)](../research/work-items/RE-001-foundation-insert-2dc17f0/census.json) | `0x2daee20..0x2daf2df` | First-party Rust insert with layout witnesses, callee identities open | 1,151/1,215 (94.73%) |
+| [foundation L1Map insert u64 / 168-byte record (0x2dc17f0, layout witnesses)](../research/work-items/RE-001-foundation-insert-2dc17f0/census.json) | `0x2dc17f0..0x2dc1c46` | First-party Rust insert with layout witnesses, callee identities open | 1,007/1,110 (90.72%) |
+| [foundation L1Map insert u64 / vector of eight-byte elements (0x2dc4cf0, layout witnesses)](../research/work-items/RE-001-foundation-insert-2dc17f0/census.json) | `0x2dc4cf0..0x2dc53dd` | First-party Rust insert with layout witnesses, callee identities open | 1,685/1,773 (95.04%) |
+| [serde_json StrRead SeqAccess for ((), UniqueKeyState) layout (0x1dc94b0)](../research/work-items/RE-001-foundation-unit-key/census.json) | `0x1dc94b0..0x1dc9876` | serde_json 1.0.154, unit key, stand-in vote ordering, rustc 1.95.0 ThinLTO | 839/966 (86.85%) |
+| [serde_json StrRead SeqAccess, (VoteGlobalAction, ValueState) layout (0x1dc62c0)](../research/work-items/RE-001-foundation-vote-pair/census.json) | `0x1dc62c0..0x1dc66f2` | rustc 1.95.0 ThinLTO, state JSON harness with stand-in vote ordering | 919/1,074 (85.57%) |
+| [core::ptr::drop_in_place of serde_json Result, (VoteGlobalAction, ValueState) layout (0x1da9560)](../research/work-items/RE-001-foundation-vote-pair/census.json) | `0x1da9560..0x1da95e8` | rustc 1.95.0 ThinLTO, state JSON harness with stand-in vote ordering | 104/136 (76.47%) |
 | [info_server InfoRequest (55-variant) JSON visit_str (0x2744200)](../research/work-items/RE-015-alt-info-selector/linked-comparison.json) | `0x2744200..0x2744bfa` | first-party clean-room rebuild | 2,554/2,554 (100.00%) |
 | [serde Visitor::expecting (struct variant NodeInfoRequest::ActiveAssetData) (0x27737f0)](../research/work-items/RE-012-i3921-info-api-reference-placements/linked-comparison.json) | `0x27737f0..0x2773809` | first-party clean-room rebuild | 25/25 (100.00%) |
 | [serde Visitor::expecting (struct variant NodeInfoRequest::ApprovedBuilders) (0x2773a30)](../research/work-items/RE-012-i3921-info-api-reference-placements/linked-comparison.json) | `0x2773a30..0x2773a49` | first-party clean-room rebuild | 25/25 (100.00%) |
