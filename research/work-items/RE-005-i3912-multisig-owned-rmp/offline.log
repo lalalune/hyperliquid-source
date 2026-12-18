@@ -1,0 +1,28 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+bash work/msp21/build.sh work/msp21c work/dfresh14c/deps
+bash work/msp21/build.sh work/msp21d work/dfresh14d/deps
+python3 work/msp21/check.py --objects work/msp21c
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+0x36b3f80 arm 52 0x36b64e4 -> 0x3c26dd0 control 1229
+0x3c26dd0 1205 raw 1127 fixed 1109 CFI padding delta 0 LSDA bytes 0
+0x41c6610 532 raw 506 fixed 500 CFI padding delta 0 LSDA bytes 0
+0x3ee76a0 332 raw 311 fixed 308 CFI padding delta 0 LSDA bytes 0
+0x41a6d10 935 raw 885 fixed 879 CFI padding delta 0 LSDA bytes 44
+0x4200580 114 raw 106 fixed 106 CFI padding delta 0 LSDA bytes 0
+0x422f800 114 raw 106 fixed 106 CFI padding delta 0 LSDA bytes 0
+0x43bd910 142 raw 130 fixed 130 CFI padding delta 0 LSDA bytes 0
+0x2d452c0 withheld, different calls, raw 1111
+Caller literals, boundaries, truncation and corruption controls passed.
+python3 work/msp21/check.py --objects work/msp21d
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+0x36b3f80 arm 52 0x36b64e4 -> 0x3c26dd0 control 1229
+0x3c26dd0 1205 raw 1127 fixed 1109 CFI padding delta 0 LSDA bytes 0
+0x41c6610 532 raw 506 fixed 500 CFI padding delta 0 LSDA bytes 0
+0x3ee76a0 332 raw 311 fixed 308 CFI padding delta 0 LSDA bytes 0
+0x41a6d10 935 raw 885 fixed 879 CFI padding delta 0 LSDA bytes 44
+0x4200580 114 raw 106 fixed 106 CFI padding delta 0 LSDA bytes 0
+0x422f800 114 raw 106 fixed 106 CFI padding delta 0 LSDA bytes 0
+0x43bd910 142 raw 130 fixed 130 CFI padding delta 0 LSDA bytes 0
+0x2d452c0 withheld, different calls, raw 1111
+Caller literals, boundaries, truncation and corruption controls passed.
