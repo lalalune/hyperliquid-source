@@ -1,0 +1,9 @@
+[package]
+name = "assets_a_pdi_bin"
+version = "0.0.0"
+edition = "2021"
+license = "MIT"
+
+[dependencies]
+assets_a_pdi_l1 = { path = "../l1" }
+tikv-jemallocator = { version = "=0.6.0", features = ["stats", "profiling"] }

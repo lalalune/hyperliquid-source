@@ -37,7 +37,8 @@ FLAGS = ['--edition=2024', '-Copt-level=3', '-Coverflow-checks=yes', '-Awarnings
 PATTERNS = {'ring': r'spec_from_iter.*SpecFromIter.*vec_deque9into_iter8IntoIter.*9from_iter',
             'tree': r'SpecFromIterNested.*btree3map8IntoIter.*9from_iter',
             'tree_drop': r'5btree3map.*8IntoIter.*4drop4Drop4drop',
-            'vec_drop': r'3vec9into_iter.*8IntoIter.*4drop4Drop4drop'}
+            'vec_drop': r'3vec9into_iter.*8IntoIter.*4drop4Drop4drop',
+            'vec_elem_drop': r'5alloc3vecINtB5_3Vec.*4drop4Drop4drop'}
 DESTINATIONS = {'7raw_vec12handle_error': 0x141e264, 'malloc': 0x6355830, 'sdallocx': 0x635de30,
                 '16panic_in_cleanup': 0x1680cab}
 
@@ -138,12 +139,14 @@ def controls(directory):
     held = next(x for x in layouts if '0x3db2f90' in x['windows'])
     trials = [dict(first, name=f'units{n}', units=n) for n in (1, 2, 3, 4, 6, 8, 16)]
     trials += [dict(held, name=f'held{n}', units=n) for n in (2, 3, 4, 6, 8, 16)]
+    loop = next(x for x in layouts if '0x3da7670' in x['windows'])
+    trials += [dict(loop, name=f'loop{n}', units=n) for n in (1, 2, 3, 4, 8, 16)]
     build(directory, trials)
     for trial in trials:
-        source = held if trial['name'].startswith('held') else first
+        source = {'held': held, 'loop': loop}.get(trial['name'][:4], first)
         start = 0x3db2f90 if source is held else int(source['windows'][0], 16)
         verdicts = []
-        for symbol, code, links, table in converted(directory/trial['name']):
+        for symbol, code, links, table in converted(directory/trial['name'], source.get('pattern', 'ring')):
             try:
                 compare(target, start, code, links, table)
                 verdicts.append((len(code), 'equal'))

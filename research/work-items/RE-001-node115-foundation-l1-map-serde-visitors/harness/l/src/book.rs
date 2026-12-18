@@ -26,7 +26,7 @@ impl Market for SpotMarket { type Asset = Spot; type Sz = spot_qty::Sz; type Px 
 /// Parent, child and sibling orders of a grouped order.
 #[derive(De, Default)] pub struct Relationships { #[serde(rename = "c", alias = "children", default)] pub children: Vec<Oid>, #[serde(rename = "p", alias = "parent", default)] pub parent: Option<Oid>, #[serde(rename = "s", alias = "sibling", default)] pub sibling: Option<Oid> }
 #[derive(De)] #[serde(bound(deserialize = "M: Market"))] pub struct OrderCore<M: Market> {
-    #[serde(rename = "t", alias = "timestamp", default)] pub timestamp: u64, #[serde(rename = "S", alias = "sz", default)] pub sz: M::Sz, #[serde(rename = "r", alias = "reduceOnly", default)] pub reduce_only: bool,
+    #[serde(rename = "t", alias = "timestamp", default)] pub timestamp: u64, #[serde(rename = "S", alias = "sz", default)] pub sz: Option<M::Sz>, #[serde(rename = "r", alias = "reduceOnly", default)] pub reduce_only: bool,
     #[serde(rename = "R", alias = "relationships", default)] pub relationships: Relationships, #[serde(rename = "d", alias = "description", default)] pub description: OrderDescription,
     #[serde(rename = "c", alias = "cloid", default)] pub cloid: Option<exch::Cloid>, #[serde(rename = "b", alias = "i", default)] pub builder: Option<records::OrderBuilderInfo>,
     #[serde(rename = "s", alias = "side")] pub side: Side, #[serde(rename = "l", alias = "limitPx")] pub limit_px: M::Px,
