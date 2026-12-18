@@ -1,0 +1,15 @@
+RE-009 #3923 node #115 Linux x86-64 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 Capstone 5.0.7
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+cargo +1.95.0 build --release --locked --lib --offline -j 3
+cargo +1.95.0 build --release --locked --lib --offline -j 3
+cargo +1.95.0 build --release --locked --lib --offline -j 3
+{'bytes': 252, 'raw_equal_bytes': 238, 'relocation_bytes': 16, 'non_relocation_bytes': 236, 'equal_non_relocation_bytes': 236, 'raw_equal': False, 'relocation_qualified': True, 'raw_difference_offsets': [129, 130, 131, 174, 175, 176, 177, 239, 241, 242, 248, 249, 250, 251], 'non_relocation_difference_offsets': []} [{'va': '0x2b6e540', 'local': 388, 'native': 363}, {'va': '0x26fe6d0', 'local': 298, 'native': 316}] 0xd7b43c
+same size FDEs 116 1 qualified, 252/252 bit flips rejected
+adjacent word {'bytes': 252, 'raw_equal_bytes': 236, 'relocation_bytes': 16, 'non_relocation_bytes': 236, 'equal_non_relocation_bytes': 234, 'raw_equal': False, 'relocation_qualified': False, 'raw_difference_offsets': [129, 130, 131, 174, 175, 176, 177, 207, 221, 239, 241, 242, 248, 249, 250, 251], 'non_relocation_difference_offsets': [207, 221]}
+70 anchors and mutations, two dynamic slots, miss arm dce4d101 and four exception routes checked

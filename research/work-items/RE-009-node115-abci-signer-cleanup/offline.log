@@ -1,0 +1,18 @@
+RE-009 #3923 Linux x86-64 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 Capstone 5.0.7
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+cargo +1.95.0 rustc --offline --locked --release -- -Ccodegen-units=1 -Cllvm-args=-inline-cold-callsite-threshold=80
+cargo +1.95.0 clean --offline --locked --release -p node115_error_drop
+cargo +1.95.0 rustc --offline --locked --release -- -Ccodegen-units=1 -Cllvm-args=-inline-cold-callsite-threshold=80
+cargo +1.95.0 rustc --offline --locked --release -- -Ccodegen-units=1 -Cllvm-args=-inline-cold-callsite-threshold=45
+0x2308120 0x10f3a30 479 raw 439 outside 431 hits 1 of 34 CFI padding 0 LSDA 20 control 479
+0x230d060 0x10f4658 379 raw 351 outside 347 hits 1 of 122 CFI padding 0 LSDA 28 control 348
+0x2311590 0x10f51d8 224 raw 208 outside 208 hits 2 of 258 CFI padding 4 LSDA 20 control 193
+0x2308f50 0x10f3be0 209 raw 189 outside 189 hits 34 of 114 CFI padding 0 LSDA 16 control 173
+0x22edbd3 and 0x22ee0d1 -> 0x2308120, tag 149 -> 0x2308274
+225 table entries, redirect rejected, placed byte flips rejected 1291
