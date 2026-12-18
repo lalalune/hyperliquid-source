@@ -1,0 +1,36 @@
+$ python3 research/work-items/RE-006-node115-orderbook-hyperliquidity-points/verify.py --self-test --rebuild
+PASS windows=12 bytes=4602 raw_equal=4284 differences_outside_relocations=0 literals_equal=12 callees_equal=18
+0x2d1f030 bytes=272 raw=240 relocations=8 literals=2 callees_equal=2 callees_other=4
+0x38bce40 bytes=272 raw=246 relocations=8 literals=2 callees_equal=4 callees_other=2
+0x5188190 bytes=272 raw=246 relocations=8 literals=2 callees_equal=0 callees_other=6
+0x2d1ee60 bytes=454 raw=422 relocations=8 literals=0 callees_equal=2 callees_other=6
+0x38bcf50 bytes=454 raw=430 relocations=8 literals=0 callees_equal=2 callees_other=6
+0x51882a0 bytes=454 raw=430 relocations=8 literals=0 callees_equal=2 callees_other=6
+0x2d1f7d0 bytes=301 raw=269 relocations=8 literals=2 callees_equal=2 callees_other=4
+0x38bd120 bytes=301 raw=275 relocations=8 literals=2 callees_equal=4 callees_other=2
+0x51886b0 bytes=301 raw=275 relocations=8 literals=2 callees_equal=0 callees_other=6
+0x2d1f390 bytes=507 raw=479 relocations=7 literals=0 callees_equal=0 callees_other=7
+0x38bd490 bytes=507 raw=486 relocations=7 literals=0 callees_equal=0 callees_other=7
+0x51887e0 bytes=507 raw=486 relocations=7 literals=0 callees_equal=0 callees_other=7
+callee not shown equal (symbol, target, compiled sizes, target size): _ZN102_$LT$$RF$mut$u20$rmp_serde..encode..Serializer$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..Serializer$GT$11collect_seq17ha54cb590b8294401E 0x22351a0 [858] 844
+callee not shown equal (symbol, target, compiled sizes, target size): _ZN102_$LT$$RF$mut$u20$rmp_serde..encode..Serializer$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..Serializer$GT$11collect_seq17ha54cb590b8294401E 0x4178610 [858] 844
+callee not shown equal (symbol, target, compiled sizes, target size): _ZN102_$LT$$RF$mut$u20$rmp_serde..encode..Serializer$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..Serializer$GT$11collect_seq17ha54cb590b8294401E 0x52a2410 [858] 844
+callee not shown equal (symbol, target, compiled sizes, target size): _ZN102_$LT$$RF$mut$u20$rmp_serde..encode..Serializer$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..Serializer$GT$11collect_seq17hb6fef3569b56d341E 0x2214510 [1116] 844
+callee not shown equal (symbol, target, compiled sizes, target size): _ZN102_$LT$$RF$mut$u20$rmp_serde..encode..Serializer$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..Serializer$GT$11collect_seq17hb6fef3569b56d341E 0x4134d70 [1116] 844
+callee not shown equal (symbol, target, compiled sizes, target size): _ZN102_$LT$$RF$mut$u20$rmp_serde..encode..Serializer$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..Serializer$GT$11collect_seq17hb6fef3569b56d341E 0x52b5c70 [1116] 844
+callee not shown equal (symbol, target, compiled sizes, target size): _ZN3rmp6encode13write_map_len17h6a874541c422d2f3E 0x57ce100 [713] 735
+callee not shown equal (symbol, target, compiled sizes, target size): _ZN3rmp6encode15write_array_len17h46ded8e389473c64E 0x57ceba0 [713] 735
+callee not shown equal (symbol, target, compiled sizes, target size): _ZN3rmp6encode3str9write_str17hb860770a15a72ba6E 0x25e8750 [1270] 1184
+callee not shown equal (symbol, target, compiled sizes, target size): _ZN3rmp6encode3str9write_str17hb860770a15a72ba6E 0x57cf860 [1270] 1201
+callee not shown equal (symbol, target, compiled sizes, target size): _ZN3rmp6encode4uint10write_uint17h0c1141c55d104238E 0x25e9f10 [926] 901
+callee not shown equal (symbol, target, compiled sizes, target size): _ZN3rmp6encode4uint10write_uint17h0c1141c55d104238E 0x3d51450 [926] 901
+callee not shown equal (symbol, target, compiled sizes, target size): _ZN3rmp6encode4uint10write_uint17h0c1141c55d104238E 0x57cfd20 [926] 901
+callee not shown equal (symbol, target, compiled sizes, target size): _ZN3rmp6encode4uint10write_uint17h6e8e3df175cbba5eE 0x25e9c70 [1966] 658
+callee not shown equal (symbol, target, compiled sizes, target size): _ZN3rmp6encode4uint10write_uint17h6e8e3df175cbba5eE 0x3d517e0 [1966] 626
+callee not shown equal (symbol, target, compiled sizes, target size): _ZN3rmp6encode4uint10write_uint17h6e8e3df175cbba5eE 0x57d00b0 [1966] 405
+callee not shown equal (symbol, target, compiled sizes, target size): _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h104d9df85661515bE 0x231e050 [] 142
+callee not shown equal (symbol, target, compiled sizes, target size): _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h104d9df85661515bE 0x43bd910 [] 142
+callee not shown equal (symbol, target, compiled sizes, target size): _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h104d9df85661515bE 0x5963a10 [] 142
+controls rejected=6/6
+rebuild reproduced 12/12 bodies
+exit=0
