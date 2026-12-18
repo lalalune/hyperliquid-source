@@ -1,0 +1,67 @@
+RE-001 #3906 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 pyelftools 0.33
+rustc 1.95.0 (59807616e 2026-04-14)
+direct 0x5a59673 4883c3384889dfe8f81b0500 0x5aab270
+direct 0x5a5970f 4883c3604889dfe85c1b0500 0x5aab270
+plain import diagnostics 363 ['Error importing module: Failed to import function _Unwind_Backtrace due to None', 'Error importing module: Failed to import function _Unwind_DeleteException due to None']
+first import diagnostics 363 ['Error importing module: Failed to import function _Unwind_Backtrace due to None', 'Error importing module: Failed to import function _Unwind_DeleteException due to None']
+again import diagnostics 363 ['Error importing module: Failed to import function _Unwind_Backtrace due to None', 'Error importing module: Failed to import function _Unwind_DeleteException due to None']
+two identical linked images 91916b06e81b85ff31ca442eddcc30cad12d3d09502fecd19d982e01b7d2ec7b
+unmodified drain lengths [638, 220]
+0x5aab270 0x5aab4bc 0x2d970 _ZN82_$LT$tokio..sync..mpsc..chan..Rx$LT$T$C$S$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17hb6f35e3ca234ae1aE d39174925560b172914368e8b1a879b9b0453d7b4eac7f6485b5ae1d64e70638
+FDE 0x13ae0fc CFI target/source 410e10420e18420e20420e28420e30410e38440e7083078c068d058e048f038602037c010e38410e30420e28420e20420e18420e10410e08410e70 410e10420e18420e20420e28420e30410e38440e7083078c068d058e048f038602037c010e38410e30420e28420e20420e18420e10410e08410e70 LSDA ff9b4d014800f3010000f301038b040090020eb10400b50210a20400c502130000d8020ea20400e6025f0000c503108d0400d503130000e8030e8d0400f6033e0000b4040ac60401be040e00007f0000
+field 49 4 -4 _ZN5tokio4sync15batch_semaphore9Semaphore5close17h69740ba41324beb9E.llvm.5707101626091517883 0x69fb0 0x5ce56f0 -
+field 119 9 -4 _ZN5tokio4sync6notify11NotifyGuard14notify_waiters17h5ce9d80039b7eb61E 0xbf788 0x64e01e8 0x5ce57c0
+field 257 9 -4 _ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17he4fe4692b93eb558E 0xbf768 0x64e4cb8 0x5a8e7c0
+field 282 4 -4 _ZN5tokio4sync4mpsc4list11Rx$LT$T$GT$12pop_for_drop17hb4591d2ee1d62c63E 0x2d4a0 0x58193b0 -
+field 321 4 -4 _ZN5tokio4sync15batch_semaphore9Semaphore18add_permits_locked17hc655be39e9162a25E.llvm.5707101626091517883 0x69b80 0x5ce5310 -
+field 354 9 -4 _ZN11parking_lot9raw_mutex8RawMutex9lock_slow17ha28b7467eaffdb6aE 0xbf780 0x64e01f8 0x5bb59d0
+field 372 4 -4 _ZN5tokio4sync4mpsc4list11Rx$LT$T$GT$12pop_for_drop17hb4591d2ee1d62c63E 0x2d4a0 0x58193b0 -
+field 426 4 -4 _ZN5tokio4sync4mpsc4list11Rx$LT$T$GT$12pop_for_drop17hb4591d2ee1d62c63E 0x2d4a0 0x58193b0 -
+field 465 4 -4 _ZN5tokio4sync15batch_semaphore9Semaphore18add_permits_locked17hc655be39e9162a25E.llvm.5707101626091517883 0x69b80 0x5ce5310 -
+field 498 9 -4 _ZN11parking_lot9raw_mutex8RawMutex9lock_slow17ha28b7467eaffdb6aE 0xbf780 0x64e01f8 0x5bb59d0
+field 514 9 -4 _ZN11parking_lot9raw_mutex8RawMutex9lock_slow17ha28b7467eaffdb6aE 0xbf780 0x64e01f8 0x5bb59d0
+field 534 4 -4 _ZN4core3ptr325drop_in_place$LT$$LT$tokio..sync..mpsc..chan..Rx$LT$T$C$S$GT$$u20$as$u20$core..ops..drop..Drop$GT$..drop..$u7b$$u7b$closure$u7d$$u7d$..Guard$LT$T$C$S$GT$..drain..Pending$LT$core..option..Option$LT$tokio..sync..mpsc..block..Read$LT$$LP$alloc..sync..Arc$LT$alloc..vec..Vec$LT$u8$GT$$GT$$C$std..time..Instant$RP$$GT$$GT$$GT$$GT$17he8b8fd93ba116738E.llvm.1478251005888167788 0x2d940 0x5a43180 -
+field 542 4 -4 _Unwind_Resume 0xb6b20 0x63f0a50 -
+field 555 4 -4 _ZN4core3ptr325drop_in_place$LT$$LT$tokio..sync..mpsc..chan..Rx$LT$T$C$S$GT$$u20$as$u20$core..ops..drop..Drop$GT$..drop..$u7b$$u7b$closure$u7d$$u7d$..Guard$LT$T$C$S$GT$..drain..Pending$LT$core..option..Option$LT$tokio..sync..mpsc..block..Read$LT$$LP$alloc..sync..Arc$LT$alloc..vec..Vec$LT$u8$GT$$GT$$C$std..time..Instant$RP$$GT$$GT$$GT$$GT$17he8b8fd93ba116738E.llvm.1478251005888167788 0x2d940 0x5a43180 -
+field 570 4 -4 _ZN4core3ptr270drop_in_place$LT$$LT$tokio..sync..mpsc..chan..Rx$LT$T$C$S$GT$$u20$as$u20$core..ops..drop..Drop$GT$..drop..$u7b$$u7b$closure$u7d$$u7d$..Guard$LT$$LP$alloc..sync..Arc$LT$alloc..vec..Vec$LT$u8$GT$$GT$$C$std..time..Instant$RP$$C$tokio..sync..mpsc..bounded..Semaphore$GT$$GT$17h98cba67cae489b5eE.llvm.1478251005888167788 0x2d870 0x5a48320 -
+field 578 4 -4 _Unwind_Resume 0xb6b20 0x63f0a50 -
+field 584 9 -4 _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup 0xbf620 0x64df4c0 0x1680cab
+raw 537 of 588 outside 520 flips rejected 588
+0x5a48320 0x5a483ea 0x2d870 _ZN4core3ptr270drop_in_place$LT$$LT$tokio..sync..mpsc..chan..Rx$LT$T$C$S$GT$$u20$as$u20$core..ops..drop..Drop$GT$..drop..$u7b$$u7b$closure$u7d$$u7d$..Guard$LT$$LP$alloc..sync..Arc$LT$alloc..vec..Vec$LT$u8$GT$$GT$$C$std..time..Instant$RP$$C$tokio..sync..mpsc..bounded..Semaphore$GT$$GT$17h98cba67cae489b5eE.llvm.1478251005888167788 619e6e2c38a3c7ce29f6611247a9e16e1287fc17d25d249c79315a0afa0e8679
+FDE 0x13a5ea0 CFI target/source 410e10420e18420e20420e28420e30410e38440e5083078c068d058e048f0386026b0e38410e30420e28420e20420e18420e10410e08410e500000 410e10420e18420e20420e28420e30410e38440e5083078c068d058e048f0386026b0e38410e30420e28420e20420e18420e10410e08410e500000 LSDA ffff011b0085010000850110b701009501120000a7010eb70100b501150000
+field 35 4 -4 _ZN5tokio4sync4mpsc4list11Rx$LT$T$GT$12pop_for_drop17hb4591d2ee1d62c63E 0x2d4a0 0x58193b0 -
+field 77 9 -4 _ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17he4fe4692b93eb558E 0xbf768 0x64e4cb8 0x5a8e7c0
+field 106 4 -4 _ZN5tokio4sync4mpsc4list11Rx$LT$T$GT$12pop_for_drop17hb4591d2ee1d62c63E 0x2d4a0 0x58193b0 -
+field 145 4 -4 _ZN5tokio4sync15batch_semaphore9Semaphore18add_permits_locked17hc655be39e9162a25E.llvm.5707101626091517883 0x69b80 0x5ce5310 -
+field 177 9 -4 _ZN11parking_lot9raw_mutex8RawMutex9lock_slow17ha28b7467eaffdb6aE 0xbf780 0x64e01f8 0x5bb59d0
+field 190 4 -4 _ZN4core3ptr325drop_in_place$LT$$LT$tokio..sync..mpsc..chan..Rx$LT$T$C$S$GT$$u20$as$u20$core..ops..drop..Drop$GT$..drop..$u7b$$u7b$closure$u7d$$u7d$..Guard$LT$T$C$S$GT$..drain..Pending$LT$core..option..Option$LT$tokio..sync..mpsc..block..Read$LT$$LP$alloc..sync..Arc$LT$alloc..vec..Vec$LT$u8$GT$$GT$$C$std..time..Instant$RP$$GT$$GT$$GT$$GT$17he8b8fd93ba116738E.llvm.1478251005888167788 0x2d940 0x5a43180 -
+field 198 4 -4 _Unwind_Resume 0xb6b20 0x63f0a50 -
+raw 180 of 202 outside 174 flips rejected 202
+existing semaphore close control
+0x5ce56f0 0x5ce57b6 0x69fb0 _ZN5tokio4sync15batch_semaphore9Semaphore5close17h69740ba41324beb9E.llvm.5707101626091517883 091a63fd76cba7c7c9431efe194875ecafd6a8b0a004b8e9b549b87308b7cfb0
+FDE 0x13d2a7c CFI target/source 420e10410e18410e2083038e0202740e18410e10420e08410e20590e18410e10420e08460e2000 420e10410e18410e2083038e0202740e18410e10420e08410e20590e18410e10420e08460e2000 LSDA ff9b15010f65039e0100684b0000b3010bc001017f000000
+field 134 9 -4 _ZN11parking_lot9raw_mutex8RawMutex9lock_slow17ha28b7467eaffdb6aE 0xbf780 0x64e01f8 0x5bb59d0
+field 154 9 -4 _ZN11parking_lot9raw_mutex8RawMutex11unlock_slow17h65df9c681ffba6b5E 0xbf7d8 0x64e0f38 0x5bb5650
+field 175 4 -4 _Unwind_Resume 0xb6b20 0x63f0a50 -
+field 186 9 -4 _ZN11parking_lot9raw_mutex8RawMutex11unlock_slow17h65df9c681ffba6b5E 0xbf7d8 0x64e0f38 0x5bb5650
+field 194 9 -4 _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup 0xbf620 0x64df4c0 0x1680cab
+raw 183 of 198 outside 178 flips rejected 198
+plain pop control 0x58193b0 fdc373fcda63ff1770527517b3fa261f54c9bc69d9726dffd4bdef02ae7529b7 6d3058f5984aff7e7affd497d7e8e7beeaa1bb6efe546f2d47681c350fe903e6 raw 469 outside 466
+control field 126 9 -4 _rjem_sdallocx 0xbf3e8 0x64df4a0
+control field 468 2 -4 anon.a0a6f472a2acad9d38043385d8685c9b.1.llvm.16136686151592123844 0xb8b60 0x64b0d50
+list.rs 35 416 45
+list.rs 65 416 45
+control field 474 9 -4 _RNvNtCsgEmfK2I1SDS_4core6option13unwrap_failed 0xbf538 0x64df830
+helper Semaphore5close 0x5ce56f0 source/target 198 198 091a63fd76cba7c7c9431efe194875ecafd6a8b0a004b8e9b549b87308b7cfb0 bc86e72c084528ccd4c08af97bae72245c9567fb48ff80a6461ac520bd2f977a
+fields [134, 154, 175, 186, 194] outside differences 0 []
+helper NotifyGuard14notify_waiters 0x5ce57c0 source/target 1072 1086 a4ac7993a8dd785a291e7b6fbea56044a4c10d62956a662c152b5099e681fa29 f01e5868cee1f1fb79b84e7feecd8c394a23627d3de5fb49bcf510842bacc16f
+helper 9drop_slow 0x5a8e7c0 source/target 57 57 70098abae9f31b9f103013c24d1c7e152227b133d903a58f0980ce732f403b1d d236e4f1c755811e29cd7f827ee0bdff6f27ebc3d64a9ee573d7ec6dad7f7e98
+fields [21, 51] outside differences 0 []
+helper 12pop_for_drop 0x58193b0 source/target 458 478 bb3928a86b2a8726c250208275baa8094c4d4c88975730dd7e6786cb50abb3e6 6d3058f5984aff7e7affd497d7e8e7beeaa1bb6efe546f2d47681c350fe903e6
+helper 18add_permits_locked 0x5ce5310 source/target 1070 988 4726521576a96c7cbeb7979a9c8378184464bb7f81361a01d692bd593d2ba554 f2dfba566a05745e7377ac7fce3da0abe1a5028523fa4305d112b812940a465a
+helper RawMutex9lock_slow 0x5bb59d0 source/target 2081 1693 663a0a35902d3742af64bb377c73fea7a762e7d1a46ce96b9b9596d726f6860b 1ba3a96e8d451e9299eb16b37f016d4c4f050d0ddad46f5f7b3d3e8ce2dc3e76
+helper ..Pending 0x5a43180 source/target 33 33 0a74aa595353f2c25c7751fe89c8b89958adc5af7a128ce770baa185b63815f3 0fb886ab808a08fa2c2c626923a2b45a0b69f859abcf7a2fd497a09ad755c058
+fields [28] outside differences 0 []
+helper panic_in_cleanup 0x1680cab source/target 20 20 8ed8d156cbddb109ca9c6252c7b43e0b66482c5d3712b2fdd796926cb1c8ef8b 7604c0d4f26a7d70e59c5dcb8a39928bfd7207a5d4439d91d8fb1e50be9846e7
+fields [7, 16] outside differences 0 []
+two dependency FDEs 790 raw 717 outside 694
