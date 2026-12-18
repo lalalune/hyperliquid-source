@@ -1,0 +1,29 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+Python 3.12.3
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+bash work/settle13/build.sh work/fresh13a
+    Finished `release` profile [optimized] target(s) in 59.45s
+python3 work/settle13/check.py --objects work/fresh13a
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 {'recorded_operands': 26, 'checked_operands': 9, 'by_literals': 2, 'functions': 2, 'bytes': 1404, 'raw_equal': 1265}
+tuple control 854 0x2901f69 -> 0x28ff740 raw 803 fixed 802 / 802 diff [] caller raw 3195 helpers 7 / 14
+tuple control 518 0x2902cdd -> 0x28ffab0 raw 462 fixed 462 / 462 diff [] caller raw 1833 helpers 2 / 12
+CIE and CFI agree, no LSDA. Literal, extent, opcode and boundary controls passed.
+bash work/settle13/build.sh work/fresh13b
+    Finished `release` profile [optimized] target(s) in 55.63s
+python3 work/settle13/check.py --objects work/fresh13b
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 {'recorded_operands': 26, 'checked_operands': 9, 'by_literals': 2, 'functions': 2, 'bytes': 1404, 'raw_equal': 1265}
+tuple control 854 0x2901f69 -> 0x28ff740 raw 803 fixed 802 / 802 diff [] caller raw 3195 helpers 7 / 14
+tuple control 518 0x2902cdd -> 0x28ffab0 raw 462 fixed 462 / 462 diff [] caller raw 1833 helpers 2 / 12
+CIE and CFI agree, no LSDA. Literal, extent, opcode and boundary controls passed.
+python3 work/settle13/check.py
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 {'recorded_operands': 26, 'checked_operands': 9, 'by_literals': 2, 'functions': 2, 'bytes': 1404, 'raw_equal': 1265}
+tuple control 854 0x2901f69 -> 0x28ff740 raw 803 fixed 802 / 802 diff [] caller raw 3195 helpers 7 / 14
+tuple control 518 0x2902cdd -> 0x28ffab0 raw 462 fixed 462 / 462 diff [] caller raw 1833 helpers 2 / 12
+CIE and CFI agree, no LSDA. Literal, extent, opcode and boundary controls passed.

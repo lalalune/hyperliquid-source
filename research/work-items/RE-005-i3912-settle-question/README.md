@@ -61,6 +61,9 @@ distinguishes them. The immediate and conditional opcode remain fixed
 differences at +272 and +273.
 
 ## Reproduce
+The build extracts the serializer at the reference above with git archive.
+The later OrderWire change in df04e8870d affects code generation across
+the crate. The locked dependencies and harness sources are unchanged.
 
 From the repository root on Linux x86-64 with Rust 1.95.0 and Python 3.
 The script saves ThinLTO objects under work/ and never runs the binaries.
