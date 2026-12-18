@@ -115,6 +115,21 @@ def test_overlaps_refuses_empty_or_inverted_window():
         assert vreg.overlaps() == [((0, 100, "wide"), (50, 60, "real"))]
 
 
+def test_unknown_argument_is_not_a_clean_overlap_report():
+    with tempfile.TemporaryDirectory() as td:
+        root = Path(td)
+        _setup(root, inline=[
+            {"id": "wide", "target": "node115", "start": 0, "end": 100},
+            {"id": "real", "target": "node115", "start": 50, "end": 60},
+        ])
+        # A typo'd flag (and no flag) must fail, not exit 0 silently
+        # while the registry above does contain an overlap.
+        assert vreg.main(["--overlap"]) == 2
+        assert vreg.main([]) == 2
+        assert vreg.main(["--overlaps", "extra"]) == 2
+        assert vreg.main(["--overlaps"]) == 1
+
+
 def main():
     tests = [(name, fn) for name, fn in sorted(globals().items())
              if name.startswith("test_")]
