@@ -178,7 +178,10 @@ def read_va(data, secs, va, size):
 
 
 def bytes_at(data, secs, va, expected):
-    expected = bytes.fromhex(expected) if isinstance(expected, str) else expected
+    if type(expected) is str:
+        expected = bytes.fromhex(expected)
+    elif type(expected) is not bytes:
+        raise ValueError('expected instruction bytes must be exact bytes or hex str')
     got, off = read_va(data, secs, va, len(expected))
     if got != expected:
         raise ValueError('selected instruction bytes differ at ' + hex(va))
