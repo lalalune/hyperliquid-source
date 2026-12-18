@@ -1,0 +1,71 @@
+RE-008 #3926 node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+caller 0x2e1baad 488dbc24101c0000488db424b0010000ff1505cd6c03
+resume 0x63f0a50 0x64ee178 _Unwind_Resume
+slot 0x64e0990 0x1629690
+slot 0x64e0f78 0x162a9a0
+slot 0x64e0aa0 0x16290d0
+slot 0x64e0f98 0x1546700
+slot 0x64e0918 0x64f06c0
+slot 0x64df6e8 0x141e3a0
+slot 0x64e87c0 0x5a71aa0
+slot 0x64df9f0 0x5c87d50
+slot 0x64df4c0 0x1680cab
+config b'heartbeat_jailing_config' 00000000000000001800000000000000
+location 0x64b8d08 ('node/src/consensus/heartbeat_tracker.rs', 59, 39) probe ctor.rs (102, 17)
+Once callback 24 .text._ZN4core3ops8function6FnOnce40call_once$u7b$$u7b$vtable.shim$u7d$$u7d$17h6489a9db66719f82E 0x5a353a0
+Once callback 32 .text._ZN3std4sync4once4Once15call_once_force28_$u7b$$u7b$closure$u7d$$u7d$17hf9b867833af1bdd2E 0x5a2c040
+location 0x64b8038 ('/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/std/src/sync/once.rs', 219, 20) probe once.rs (219, 20)
+helper 0x5616320 _ZN44_$LT$$RF$T$u20$as$u20$core..fmt..Display$GT$3fmt17h73ca93b52c4ab387E 5d01f9bd8c50d8bfdd46a5d2c950154eb8d0591c816a331f00ca65eced46289c 560f16b6305b72d04e99faa3ad62d0b35c063625ab2b7cb018223b32412bd4fc {'bytes': 19, 'raw_equal_bytes': 16, 'relocation_bytes': 4, 'non_relocation_bytes': 15, 'equal_non_relocation_bytes': 15, 'raw_equal': False, 'relocation_qualified': True, 'raw_difference_offsets': [15, 16, 17], 'non_relocation_difference_offsets': []}
+helper field 15 0x64df720 0x167fa70 _RNvMsa_NtCsgEmfK2I1SDS_4core3fmtNtB5_9Formatter3pad
+unequal helper 0x57d1dc0 _ZN4ctor5track17hf7c40fff6c34e94fE 249 1087 79f78c3a05ac1fb7f9375837a22c5e3cbacdf6a50a9d27b3eb51d7ab900e4267 d7917f35ca53c8e42a28fac285aa8d172f92c0c5d9464f1af7b80dbc5cd634e5
+helper 0x59dbfb0 _RNvXsq_NtCslNYArtu3iFV_5alloc6stringNtB5_6StringNtNtCsgEmfK2I1SDS_4core3fmt7Display3fmt f6343f71ce61024403d80a981d5b35359c2c30c76c74ece17baa31374d0c334b cae420b426669c6b15824475dc01b0408d5ae2a22b2fd3225a09591b716043aa {'bytes': 20, 'raw_equal_bytes': 17, 'relocation_bytes': 4, 'non_relocation_bytes': 16, 'equal_non_relocation_bytes': 16, 'raw_equal': False, 'relocation_qualified': True, 'raw_difference_offsets': [16, 17, 18], 'non_relocation_difference_offsets': []}
+helper field 16 0x64df720 0x167fa70 _RNvMsa_NtCsgEmfK2I1SDS_4core3fmtNtB5_9Formatter3pad
+helper 0x5a2c040 _ZN3std4sync4once4Once15call_once_force28_$u7b$$u7b$closure$u7d$$u7d$17hf9b867833af1bdd2E dec70225ad2a98355b4453447d5865d34c2ff3afb78d62d085c3bf084870f720 e7d2af9ccd812b14a8b11806f40a22835206926f7095340eed33818d07f233ad {'bytes': 102, 'raw_equal_bytes': 93, 'relocation_bytes': 12, 'non_relocation_bytes': 90, 'equal_non_relocation_bytes': 90, 'raw_equal': False, 'relocation_qualified': True, 'raw_difference_offsets': [86, 87, 88, 92, 93, 94, 98, 99, 100], 'non_relocation_difference_offsets': []}
+helper field 86 0x64b80a0 0x44e31f ('/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/std/src/sync/once.rs', 219, 49)
+helper field 92 0x64df830 0x1680c10 _RNvNtCsgEmfK2I1SDS_4core6option13unwrap_failed
+helper field 98 0x64dffd0 0x5c9d1a0 _RNvNtNtCsjrHSEGnQ3l9_3std4sync9lazy_lock14panic_poisoned
+helper 0x5a353a0 _ZN4core3ops8function6FnOnce40call_once$u7b$$u7b$vtable.shim$u7d$$u7d$17h6489a9db66719f82E dec70225ad2a98355b4453447d5865d34c2ff3afb78d62d085c3bf084870f720 6776b267e4d8d2bc05e0f505f8919f7ef5fa341c766cdb7d7e0e6a75db3637b2 {'bytes': 102, 'raw_equal_bytes': 93, 'relocation_bytes': 12, 'non_relocation_bytes': 90, 'equal_non_relocation_bytes': 90, 'raw_equal': False, 'relocation_qualified': True, 'raw_difference_offsets': [86, 87, 88, 92, 93, 94, 98, 99, 100], 'non_relocation_difference_offsets': []}
+helper field 86 0x64b80a0 0x44e31f ('/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/std/src/sync/once.rs', 219, 49)
+helper field 92 0x64df830 0x1680c10 _RNvNtCsgEmfK2I1SDS_4core6option13unwrap_failed
+helper field 98 0x64dffd0 0x5c9d1a0 _RNvNtNtCsjrHSEGnQ3l9_3std4sync9lazy_lock14panic_poisoned
+unequal helper 0x5a40290 _ZN4core3ptr87drop_in_place$LT$base..l1_map..L1Map$LT$$u5b$u64$u3b$$u20$3$u5d$$C$ctor..Writer$GT$$GT$17he30205c32dbea454E 90 108 e2fa4d2c86f2139d86c4b69c6f47d72e0319c1712b1ce0c074bbf72b1dc75d6a 2d376e871882684e61d13385b26ee545241b46db807203756a59d6b41ed0936f
+unequal helper 0x5a40830 _ZN4core3ptr146drop_in_place$LT$base..l1_map..L1Map$LT$u64$C$$LP$base..l1_map..L1Map$LT$u64$C$$u5b$u64$u3b$$u20$3$u5d$$GT$$C$$u5b$u64$u3b$$u20$2$u5d$$RP$$GT$$GT$17h8f5aadf9845db729E 90 224 e2fa4d2c86f2139d86c4b69c6f47d72e0319c1712b1ce0c074bbf72b1dc75d6a a92e90d00da85adb504dda84d55693b8fec366c9f7e82c13a6827b4114cd2bae
+unequal helper 0x5a432b0 _ZN4core3ptr100drop_in_place$LT$base..l1_map..L1Map$LT$$u5b$u8$u3b$$u20$20$u5d$$C$$u5b$u64$u3b$$u20$13$u5d$$GT$$GT$17hdb60442c4e266f2cE 30 155 439b59ca8d4a491f2135be5111a2b9dd7d856d8d578d0421309fd9ca14218a2b 2cda7852bda3f49a688bc2002372190fd0f319f6df1aba4090980ca2dee5c413
+unequal helper 0x5a43dc0 _ZN4core3ptr99drop_in_place$LT$base..l1_map..L1Map$LT$$u5b$u8$u3b$$u20$20$u5d$$C$$u5b$u64$u3b$$u20$3$u5d$$GT$$GT$17hf748ce814c9c5d4cE 30 171 439b59ca8d4a491f2135be5111a2b9dd7d856d8d578d0421309fd9ca14218a2b 2f5ca937331d4999edbb88b4d719cc437d1856aebb154dc0d92f53a55b200581
+unequal helper 0x5a4d200 _ZN4core3ptr33drop_in_place$LT$ctor..Writer$GT$17h5ec3c4a29a82a152E 57 360 96a15d1db7d6e223b5724b8d4b271ece99496cb7bc938e4397c28fbd4acc8288 a6a9da5e0fe51eb8d4c997d18622ae8c2c21b2b1ea6fb67d73d5bb1da3ff442c
+unequal helper 0x5a53da0 _ZN4core3ptr34drop_in_place$LT$ctor..Tracker$GT$17h8900a4b8020d3b54E 459 851 1d3b3d897a844bbae5b019a1a8801c1cfc2bac86738f42cbe47079574103972f a193607d32d537f22d3242ae1a442649d72743a3fa211c230f93a845d1bc1095
+frame d258158eb8fce2e228b9958035dd5142c4dfa5c3118ded902145f7365362181d 0400000000420e10420e18410e20470ef00683048e038f02035b030e20410e18420e10420e08410ef0060000 ff9b39013300dc020000dc021ac10700d90361c60700ba0481020000bb060caf0700c7063e0000850725c60700b2074c860801fe070e00007f00000000 [(0, 348, 0, 0), (348, 26, 961, 0), (473, 97, 966, 0), (570, 257, 0, 0), (827, 12, 943, 0), (839, 62, 0, 0), (901, 37, 966, 0), (946, 76, 1030, 1), (1022, 14, 0, 0)]
+object 4e58c2d8b0da9d6dd3dcd52a85fe158f9f82cfb1e739f3d01452bfc4edf529f8 target 655e2da79ae35712aeda26367d1f53677fef82b8317f06f53b5700f8cfbc4d02 {'bytes': 1036, 'raw_equal_bytes': 936, 'relocation_bytes': 116, 'non_relocation_bytes': 920, 'equal_non_relocation_bytes': 920, 'raw_equal': False, 'relocation_qualified': True, 'raw_difference_offsets': [28, 29, 30, 60, 61, 62, 180, 181, 182, 227, 228, 229, 230, 351, 352, 353, 354, 370, 371, 372, 377, 378, 379, 408, 409, 410, 411, 423, 424, 425, 426, 438, 439, 440, 441, 453, 454, 455, 476, 477, 478, 479, 498, 499, 500, 545, 546, 547, 566, 567, 568, 569, 727, 728, 729, 835, 836, 837, 857, 858, 859, 908, 909, 910, 915, 916, 917, 934, 935, 936, 955, 956, 957, 958, 978, 979, 980, 981, 988, 989, 990, 991, 998, 999, 1000, 1001, 1008, 1009, 1010, 1011, 1018, 1019, 1020, 1021, 1026, 1027, 1028, 1032, 1033, 1034], 'non_relocation_difference_offsets': []}
+0x1c 9 0x64e0990 symbol _RNvMNtNtCs7BV8ymbiVOS_6chrono6offset3utcNtB2_3Utc3now
+0x3c 9 0x64e0f78 symbol _RNvMNtNtCs7BV8ymbiVOS_6chrono5naive4timeNtB2_9NaiveTime22overflowing_add_signed
+0xb4 9 0x64e0aa0 symbol _RNvMNtNtCs7BV8ymbiVOS_6chrono5naive4dateNtB2_9NaiveDate8add_days
+0xe3 2 0x4679d0 bytes ded6ff7f7f510100ffc99a3b
+0x15f 2 0x93b1d7 bytes 76616c696461746f725f6c6174656e63795f656d61
+0x172 9 0x64e0f98 symbol daily
+0x179 9 0x64e0918 symbol HOME
+0x198 2 0x59dbfb0 symbol _RNvXsq_NtCslNYArtu3iFV_5alloc6stringNtB5_6StringNtNtCsgEmfK2I1SDS_4core3fmt7Display3fmt
+0x1a7 2 0x453aa0 bytes 01000000000000000000000000000000
+0x1b6 2 0x5616320 symbol _ZN44_$LT$$RF$T$u20$as$u20$core..fmt..Display$GT$3fmt17h73ca93b52c4ab387E
+0x1c5 2 0x64b89c0 data None
+0x1dc 2 0x43ec01 bytes c0c0172f66696c655f6d6f645f74696d655f747261636b65722fc0052e6a736f6e00
+0x1f2 9 0x64df6e8 symbol _RNvNvNtCslNYArtu3iFV_5alloc3fmt6format12format_inner
+0x221 2 0x64b8d08 data None
+0x236 4 0x57d1dc0 symbol _ZN4ctor5track17hf7c40fff6c34e94fE
+0x2d7 9 0x64df508 symbol memcpy
+0x343 9 0x64e87c0 symbol populate
+0x359 9 0x64df508 symbol memcpy
+0x38c 2 0x64b8050 data None
+0x393 2 0x64b8038 data None
+0x3a6 9 0x64df9f0 symbol _RNvMs0_NtNtNtNtCsjrHSEGnQ3l9_3std3sys4sync4once5futexNtB5_4Once4call
+0x3bb 4 0x5a53da0 symbol _ZN4core3ptr34drop_in_place$LT$ctor..Tracker$GT$17h8900a4b8020d3b54E
+0x3d2 4 0x5a4d200 symbol _ZN4core3ptr33drop_in_place$LT$ctor..Writer$GT$17h5ec3c4a29a82a152E
+0x3dc 4 0x5a40290 symbol _ZN4core3ptr87drop_in_place$LT$base..l1_map..L1Map$LT$$u5b$u64$u3b$$u20$3$u5d$$C$ctor..Writer$GT$$GT$17he30205c32dbea454E
+0x3e6 4 0x5a432b0 symbol _ZN4core3ptr100drop_in_place$LT$base..l1_map..L1Map$LT$$u5b$u8$u3b$$u20$20$u5d$$C$$u5b$u64$u3b$$u20$13$u5d$$GT$$GT$17hdb60442c4e266f2cE
+0x3f0 4 0x5a43dc0 symbol _ZN4core3ptr99drop_in_place$LT$base..l1_map..L1Map$LT$$u5b$u8$u3b$$u20$20$u5d$$C$$u5b$u64$u3b$$u20$3$u5d$$GT$$GT$17hf748ce814c9c5d4cE
+0x3fa 4 0x5a40830 symbol _ZN4core3ptr146drop_in_place$LT$base..l1_map..L1Map$LT$u64$C$$LP$base..l1_map..L1Map$LT$u64$C$$u5b$u64$u3b$$u20$3$u5d$$GT$$C$$u5b$u64$u3b$$u20$2$u5d$$RP$$GT$$GT$17h8f5aadf9845db729E
+0x402 4 0x63f0a50 symbol _Unwind_Resume
+0x408 9 0x64df4c0 symbol _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup
+placed 655e2da79ae35712aeda26367d1f53677fef82b8317f06f53b5700f8cfbc4d02 920 code and 116 destination mutations, short and long rejected
+181 seconds 5f887d63c3a09cd94a97a2295f96fed932399ffd5dcd8c6eea70504fe9ec55a8 [49]
+bodies.bin 4e58c2d8b0da9d6dd3dcd52a85fe158f9f82cfb1e739f3d01452bfc4edf529f8
+census.json c589e2515d43438b0c3ef427efc8b85e13845f8aa884472e3a6dff1a28496bc3

@@ -1,0 +1,17 @@
+RE-008 #3926 node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+caller 0x64b8d08 ('node/src/consensus/heartbeat_tracker.rs', 59, 39) 0x5a72221 ff159965a700
+target field 30 0x64e0990
+target field 276 0x4dda030
+target field 738 0x64a3718
+target field 744 0x64df830
+caller 0x6451bb8 ('node/src/consensus/mempool.rs', 516, 38) 0x2e17f18 488db838050000488db424e0030000ff1593086d03
+object/link/target frames 752 d258158eb8fce2e228b9958035dd5142c4dfa5c3118ded902145f7365362181d 0400000000410e10420e18420e20420e28420e30410e38470eb00283078c068d058e048f03860203c3020e38410e30420e28420e20420e18420e10410e08410eb0020000 ffff010b00df050000df050dee0500 [(0, 735, 0, 0), (735, 13, 750, 0)]
+object 03844bade4b1f1e95ae1573824c78dae2f23353d360d0afc9214570402796d11 target 53114411fcd47debf7f8a91e07e2e598f5689a36ca20af52240ca45bfa2916df {'bytes': 752, 'raw_equal_bytes': 739, 'relocation_bytes': 16, 'non_relocation_bytes': 736, 'equal_non_relocation_bytes': 736, 'raw_equal': False, 'relocation_qualified': True, 'raw_difference_offsets': [30, 31, 32, 276, 277, 278, 279, 738, 739, 740, 744, 745, 746], 'non_relocation_difference_offsets': []}
+edge 30 0x64e0990 {'symbol': '_RNvMNtNtCs7BV8ymbiVOS_6chrono6offset3utcNtB2_3Utc3now', 'va': '0x1629690', 'source_length': 264, 'target_length': 261, 'unwind_differences': ['range', 'cfa']}
+edge 276 0x4dda030 {'symbol': '_ZN4base6l1_map18L1Map$LT$K$C$V$GT$6insert17h3dfe27c9bbc23e7bE', 'va': '0x4dda030', 'source_length': 1510, 'target_length': 1526, 'unwind_differences': ['range', 'cfa', 'lsda']}
+Location 738 0x64a3718 ('/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/navigate.rs', 534, 47)
+edge 744 0x64df830 {'symbol': '_RNvNtCsgEmfK2I1SDS_4core6option13unwrap_failed', 'va': '0x1680c10', 'source_length': 25, 'target_length': 25, 'unwind_differences': []}
+placed 53114411fcd47debf7f8a91e07e2e598f5689a36ca20af52240ca45bfa2916df 736 byte and 16 destination mutations rejected; short/long rejected
+179 control 5e4631e82853009f660b97ceb8ef6f923892df60ec885af8aa88a2e18965c186 {'bytes': 752, 'raw_equal_bytes': 738, 'relocation_bytes': 16, 'non_relocation_bytes': 736, 'equal_non_relocation_bytes': 735, 'raw_equal': False, 'relocation_qualified': False, 'raw_difference_offsets': [30, 31, 32, 208, 276, 277, 278, 279, 738, 739, 740, 744, 745, 746], 'non_relocation_difference_offsets': [208]}
+bodies.bin 03844bade4b1f1e95ae1573824c78dae2f23353d360d0afc9214570402796d11
+census.json a25e78634d6f223aef06b111e8e03520ad99a83e7e8b46a683477a21845be177
