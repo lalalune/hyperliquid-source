@@ -1,0 +1,137 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "functions": [
+    {
+      "start": "0x3da3bd0",
+      "end": "0x3da3c0c",
+      "sha256": "c50ae906069d384bd0c69f9cf7f8b1cb027d7ae055fb20926b9cc87739ebf130",
+      "incoming": [
+        {
+          "caller": "0x446c200",
+          "caller_end": "0x4472001",
+          "site": "0x44713b0"
+        }
+      ],
+      "outgoing": [
+        {
+          "site": "0x3da3bf3",
+          "destination": "0x3d96a20"
+        }
+      ],
+      "instructions": [
+        {
+          "site": "0x3da3bd4",
+          "mnemonic": "mov",
+          "operands": "r14, qword ptr [rdi + 0x10]"
+        },
+        {
+          "site": "0x3da3bdd",
+          "mnemonic": "mov",
+          "operands": "rbx, qword ptr [rdi + 8]"
+        },
+        {
+          "site": "0x3da3bf8",
+          "mnemonic": "add",
+          "operands": "rbx, 0x288"
+        }
+      ]
+    },
+    {
+      "start": "0x3cf0a00",
+      "end": "0x3cf0a5f",
+      "sha256": "648c96525a81ca6a1733ae6c005a56a7938065468f093a059e40aaac5c21a5d6",
+      "incoming": [
+        {
+          "caller": "0x3c0c8b0",
+          "caller_end": "0x3c0daee",
+          "site": "0x3c0da65"
+        }
+      ],
+      "outgoing": [
+        {
+          "site": "0x3cf0a25",
+          "destination": "0x635de30",
+          "got": "0x64df4a0"
+        },
+        {
+          "site": "0x3cf0a57",
+          "destination": "0x635de30",
+          "got": "0x64df4a0"
+        }
+      ],
+      "instructions": [
+        {
+          "site": "0x3cf0a01",
+          "mnemonic": "mov",
+          "operands": "rsi, qword ptr [rdi + 0xc0]"
+        },
+        {
+          "site": "0x3cf0a19",
+          "mnemonic": "shl",
+          "operands": "rsi, 5"
+        },
+        {
+          "site": "0x3cf0a2e",
+          "mnemonic": "cmp",
+          "operands": "dword ptr [rdi + 0x38], 2"
+        },
+        {
+          "site": "0x3cf0a34",
+          "mnemonic": "movabs",
+          "operands": "rax, 0x8000000000000000"
+        },
+        {
+          "site": "0x3cf0a3e",
+          "mnemonic": "mov",
+          "operands": "rsi, qword ptr [rdi + 0x60]"
+        }
+      ]
+    },
+    {
+      "start": "0x3cf4c10",
+      "end": "0x3cf4c9c",
+      "sha256": "f9ddd90275f749ddd2338b73e38865ef09eadaaaa3fa0a711afdf664cec92a97",
+      "incoming": [
+        {
+          "caller": "0x3c0c8b0",
+          "caller_end": "0x3c0daee",
+          "site": "0x3c0da4d"
+        }
+      ],
+      "outgoing": [
+        {
+          "site": "0x3cf4c63",
+          "destination": "0x635de30",
+          "got": "0x64df4a0"
+        },
+        {
+          "site": "0x3cf4c8f",
+          "destination": "0x635de30",
+          "got": "0x64df4a0"
+        }
+      ],
+      "instructions": [
+        {
+          "site": "0x3cf4c13",
+          "mnemonic": "test",
+          "operands": "rsi, rsi"
+        },
+        {
+          "site": "0x3cf4c18",
+          "mnemonic": "mov",
+          "operands": "rsi, qword ptr [rdi + 0xc0]"
+        },
+        {
+          "site": "0x3cf4c2c",
+          "mnemonic": "cmp",
+          "operands": "dword ptr [rdi + 0x38], 2"
+        },
+        {
+          "site": "0x3cf4c43",
+          "mnemonic": "shl",
+          "operands": "rsi, 5"
+        }
+      ]
+    }
+  ]
+}

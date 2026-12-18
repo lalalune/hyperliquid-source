@@ -1,0 +1,35 @@
+Replay absolute root: /home/user/jobs/7/research/work-items/RE-001-i11390-w12n39-localkey-dispatch/.first-root-1mp0xf1z
+Authenticated #115; FDE extents, complete instructions, location and callee slots replayed; five record corruption controls rejected.
+
+running 6 tests
+test tests::absent_stops_before_inject ... ok
+test tests::layout ... ok
+test tests::invalid_count_stops_before_wait ... ok
+test tests::empty_and_panic_result ... ok
+test tests::success_and_event_bit ... ok
+test tests::wake_boundaries ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+Wake-threshold source mutation rejected by boundary tests.
+{"candidate_length": 292, "candidate_sha256": "6b4ab479d8cb24acb6b1d5e0e7d76ac246db87eafab54cd02cbd9748de4c4aef", "mode": "extent-mismatch", "normalization": null, "raw_equal": false, "target_length": 334, "target_sha256": "2541124f914d3a3a2b5210cd17e47d839b1bb700f347ecdedfdebc39afa6988d"}
+PASS: bounded reconstruction replay; no target execution and no equivalence claim.
+
+Replay absolute root: /home/user/jobs/7/research/work-items/RE-001-i11390-w12n39-localkey-dispatch/.different-second-root-r0n76e6n
+Authenticated #115; FDE extents, complete instructions, location and callee slots replayed; five record corruption controls rejected.
+
+running 6 tests
+test tests::empty_and_panic_result ... ok
+test tests::absent_stops_before_inject ... ok
+test tests::invalid_count_stops_before_wait ... ok
+test tests::layout ... ok
+test tests::success_and_event_bit ... ok
+test tests::wake_boundaries ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+Wake-threshold source mutation rejected by boundary tests.
+{"candidate_length": 292, "candidate_sha256": "6b4ab479d8cb24acb6b1d5e0e7d76ac246db87eafab54cd02cbd9748de4c4aef", "mode": "extent-mismatch", "normalization": null, "raw_equal": false, "target_length": 334, "target_sha256": "2541124f914d3a3a2b5210cd17e47d839b1bb700f347ecdedfdebc39afa6988d"}
+PASS: bounded reconstruction replay; no target execution and no equivalence claim.

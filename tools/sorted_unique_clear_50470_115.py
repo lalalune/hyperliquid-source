@@ -67,48 +67,28 @@ def _qword(value, name="pair field"):
 
 
 def _args_pair(value, name):
-    # head_args / chain args are the (+0x08, +0x10) argument pair:
+    # Model-only input shape, checked when the native routine reads it:
     # an exact 2-tuple, so a bytes/list/dict spelling cannot alias it.
     if type(value) is not tuple or len(value) != 2:
         raise ValueError("%s must be an exact 2-tuple" % name)
     return value
 
 
-def _validate_virtual_phase(obj, tracker):
-    """Read the virtual-phase shapes before any disposal/mutation.
-
-    Returns (head, head_args, chain_calls) with chain_calls a list of
-    (func, arg0, arg1). The null-head arm reads neither head_args nor
-    the chain (abandoned under the zeroed pointer), so malformed
-    shapes there stay unread, exactly as the binary skips them.
-    """
+def _validate_disposal_tracker(tracker):
     if type(tracker) is not dict or type(tracker.get("disposed")) is not list:
         raise ValueError("tracker must be a dict with a 'disposed' list")
-    head = obj["head"]
-    if _is_null_pointer(head):
-        return head, None, []
-    head_args = _args_pair(obj["head_args"], "head_args")
+
+
+def _validate_virtual_tracker(tracker):
     if type(tracker.get("head_calls")) is not list or \
             type(tracker.get("chain_calls")) is not list or \
             type(tracker.get("chain_deleted")) is not list:
         raise ValueError("tracker call logs must be lists")
-    chain = obj["chain"]
-    if type(chain) not in (list, tuple):
-        raise ValueError("chain must be a list of node dicts")
-    calls = []
-    for node in chain:
-        if type(node) is not dict or "func" not in node:
-            raise ValueError("chain node must be a dict with 'func'/'args'")
-        a, b = _args_pair(node.get("args"), "chain node args")
-        calls.append((node["func"], a, b))
-    return head, head_args, calls
 
 
 def clear_container(obj, tracker):
     if obj is None:
         raise NullObjectError("null object")
-    if type(obj) is not dict:
-        raise ValueError("obj must be an exact dict")
     # Flag is the byte at +0x20; pair elements are qwords.
     flag = obj["flag"]
     if type(flag) is int:
@@ -133,11 +113,7 @@ def clear_container(obj, tracker):
                     "pair must be an exact (first, second) tuple")
             validated.append((_qword(p[0]), _qword(p[1])))
         pairs = sorted(validated, key=lambda p: (p[0], p[1]))
-        # Validate the whole virtual phase (head_args, chain nodes,
-        # tracker logs) before the flag clears or anything is
-        # disposed: a malformed shape there must refuse with the
-        # container and tracker untouched, not half-cleared.
-        head, head_args, chain_calls = _validate_virtual_phase(obj, tracker)
+        _validate_disposal_tracker(tracker)
         obj["flag"] = False
         kept = []
         for pair in pairs:
@@ -147,11 +123,23 @@ def clear_container(obj, tracker):
         for first, second in kept:
             tracker["disposed"].append((first, second))
         obj["pairs"] = []  # array end reset to begin
+        head = obj["head"]  # 0x5d5059d loads RAX once for both the test and call.
         if not _is_null_pointer(head):
-            tracker["head_calls"].append((head, head_args[0], head_args[1]))
-            # The chain walk runs only after a non-null head call.
-            for func, a, b in chain_calls:
-                tracker["chain_calls"].append((func, a, b))
+            # Do not preflight or snapshot virtual state. Its shapes are
+            # checked at the same ordered reads as the values themselves.
+            _validate_virtual_tracker(tracker)
+            a, b = _args_pair(obj["head_args"], "head_args")
+            tracker["head_calls"].append((head, a, b))
+            # The chain pointer and each node are read only after the
+            # non-null head call and any preceding chain callbacks.
+            chain = obj["chain"]
+            if type(chain) not in (list, tuple):
+                raise ValueError("chain must be a list of node dicts")
+            for node in chain:
+                if type(node) is not dict or "func" not in node:
+                    raise ValueError("chain node must be a dict with 'func'/'args'")
+                a, b = _args_pair(node.get("args"), "chain node args")
+                tracker["chain_calls"].append((node["func"], a, b))
                 tracker["chain_deleted"].append(32)  # 0x20 per node
         # +0x00 and +0x18 are zeroed on both paths; on the null-head
         # path the chain nodes are abandoned, never called or deleted,

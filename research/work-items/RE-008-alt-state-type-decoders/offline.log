@@ -82,3 +82,177 @@ rebuilt json-value 3 windows
 verified 54 windows 227774 bytes 213481 raw-equal
 $ census.py --verify
 verified 54 windows 227774 bytes 213481 raw-equal
+
+# Unit 3: ValidatorL1VoteTracker (features vote-tracker and vote-rows). The json build is repeated because the state
+# harness gained these feature-gated definitions after its unit 2 build; vt is repeated from the final sources.
+$ build.sh state work/b/vt-rows-json --features json,vote-rows
+    Finished `release` profile [optimized] target(s) in 51.07s
+$ census.py --add vt-rows-json=... ; census.py --verify vt-rows-json=...
+windows 58 bytes 258021 raw-equal 241826 bodies 41 {}
+rebuilt vt-rows-json 1 windows
+verified 58 windows 258021 bytes 241826 raw-equal
+$ build.sh state work/b/vt-rows --features vote-rows
+    Finished `release` profile [optimized] target(s) in 1m 37s
+$ census.py --add vt-rows=... ; census.py --verify vt-rows=...
+windows 61 bytes 261066 raw-equal 244583 bodies 42 {}
+rebuilt vt-rows 3 windows
+verified 61 windows 261066 bytes 244583 raw-equal
+$ build.sh state work/b/vt-rows-json-value --features json,io-drop-value,vote-rows
+    Finished `release` profile [optimized] target(s) in 1m 04s
+$ census.py --add vt-rows-json-value=... ; census.py --verify vt-rows-json-value=...
+windows 62 bytes 266744 raw-equal 249828 bodies 43 {}
+rebuilt vt-rows-json-value 1 windows
+verified 62 windows 266744 bytes 249828 raw-equal
+$ build.sh state work/b/json --features json (CARGO_PROFILE_RELEASE_CODEGEN_UNITS=16)
+    Finished `release` profile [optimized] target(s) in 55.29s
+$ census.py --add json=... ; census.py --verify json=...
+windows 62 bytes 266744 raw-equal 249828 bodies 43 {}
+rebuilt json 5 windows
+verified 62 windows 266744 bytes 249828 raw-equal
+$ build.sh state work/b/vt --features full,vote-tracker (CARGO_PROFILE_RELEASE_CODEGEN_UNITS=16)
+    Finished `release` profile [optimized] target(s) in 2m 46s
+$ census.py --add vt=... ; census.py --verify vt=...
+windows 62 bytes 266744 raw-equal 249828 bodies 43 {}
+rebuilt vt 3 windows
+verified 62 windows 266744 bytes 249828 raw-equal
+$ census.py --verify
+verified 62 windows 266744 bytes 249828 raw-equal
+
+# Unit 4: HyperEvm and L1ToEvmErc20Transfer sequence readers (evm feature inline-defaults, 32 codegen units). The evm
+# build is repeated because node.rs gained the feature-gated attribute.
+$ build.sh evm work/b/evm-32 --features inline-defaults (CARGO_PROFILE_RELEASE_CODEGEN_UNITS=32)
+    Finished `release` profile [optimized] target(s) in 50.25s
+$ census.py --add evm-32=... ; census.py --verify evm-32=...
+windows 66 bytes 279448 raw-equal 261889 bodies 45 {'already registered': 3}
+rebuilt evm-32 4 windows
+verified 66 windows 279448 bytes 261889 raw-equal
+$ build.sh evm work/b/evm --features  (CARGO_PROFILE_RELEASE_CODEGEN_UNITS=16)
+    Finished `release` profile [optimized] target(s) in 58.20s
+$ census.py --add evm=... ; census.py --verify evm=...
+windows 66 bytes 279448 raw-equal 261889 bodies 45 {'already registered': 3}
+rebuilt evm 6 windows
+verified 66 windows 279448 bytes 261889 raw-equal
+$ census.py --verify
+verified 66 windows 279448 bytes 261889 raw-equal
+
+# Unit 5: functions outside the list (extras.py). The 15 labels were rebuilt on a Linux x86-64 host with the same toolchain
+# (rustc 1.95.0 (59807616e 2026-04-14), cargo 1.95.0 (f2d3ce0bd 2026-03-21)), the build.sh flags and -j2; objects copied back.
+$ build.sh ... work/b/artifacts (Linux host)
+Finished `release` profile [optimized] target(s) in 22.81s
+$ build.sh ... work/b/evm (Linux host)
+Finished `release` profile [optimized] target(s) in 1m 17s
+$ build.sh ... work/b/evm-32 (Linux host)
+Finished `release` profile [optimized] target(s) in 1m 43s
+$ build.sh ... work/b/rmp-full (Linux host)
+Finished `release` profile [optimized] target(s) in 5m 34s
+$ build.sh ... work/b/json (Linux host)
+Finished `release` profile [optimized] target(s) in 2m 31s
+$ build.sh ... work/b/json-value (Linux host)
+Finished `release` profile [optimized] target(s) in 2m 33s
+$ build.sh ... work/b/vt (Linux host)
+Finished `release` profile [optimized] target(s) in 5m 14s
+$ build.sh ... work/b/vt-rows (Linux host)
+Finished `release` profile [optimized] target(s) in 3m 29s
+$ build.sh ... work/b/vt-rows-json (Linux host)
+Finished `release` profile [optimized] target(s) in 1m 43s
+$ build.sh ... work/b/vt-rows-json-value (Linux host)
+Finished `release` profile [optimized] target(s) in 1m 13s
+$ build.sh ... work/b/misc-snapshot (Linux host)
+Finished `release` profile [optimized] target(s) in 41.21s
+$ build.sh ... work/b/misc-rpc (Linux host)
+Finished `release` profile [optimized] target(s) in 39.48s
+$ build.sh ... work/b/misc-alerts (Linux host)
+Finished `release` profile [optimized] target(s) in 23.19s
+$ build.sh ... work/b/misc-alerts-4 (Linux host)
+Finished `release` profile [optimized] target(s) in 25.97s
+$ build.sh ... work/b/misc-alerts-json (Linux host)
+Finished `release` profile [optimized] target(s) in 34.80s
+$ census.py --verify LABEL=work/b/LABEL/... (all 15)
+rebuilt artifacts 12 windows
+rebuilt evm 6 windows
+rebuilt evm-32 4 windows
+rebuilt rmp-full 21 windows
+rebuilt json 5 windows
+rebuilt json-value 3 windows
+rebuilt vt 3 windows
+rebuilt vt-rows 3 windows
+rebuilt vt-rows-json 1 windows
+rebuilt vt-rows-json-value 1 windows
+rebuilt misc-snapshot 1 windows
+rebuilt misc-rpc 1 windows
+rebuilt misc-alerts 2 windows
+rebuilt misc-alerts-4 2 windows
+rebuilt misc-alerts-json 1 windows
+verified 66 windows 279448 bytes 261889 raw-equal
+$ extras.py --add artifacts=...
+windows 19 bytes 8100 raw-equal 7256 bodies 12 {'attribution': 12}
+$ extras.py --add evm=...
+windows 53 bytes 39446 raw-equal 36889 bodies 34 {'attribution': 15}
+$ extras.py --add evm-32=...
+windows 55 bytes 40348 raw-equal 37713 bodies 36 {'attribution': 15}
+$ extras.py --add rmp-full=...
+windows 108 bytes 165388 raw-equal 156334 bodies 60 {'attribution': 25}
+$ extras.py --add json=...
+windows 115 bytes 169728 raw-equal 160240 bodies 67 {'attribution': 2}
+$ extras.py --add json-value=...
+windows 122 bytes 176858 raw-equal 166696 bodies 74 {'attribution': 1}
+$ extras.py --add vt=...
+windows 135 bytes 189936 raw-equal 178764 bodies 80 {'attribution': 25}
+$ extras.py --add vt-rows=...
+windows 141 bytes 191558 raw-equal 180240 bodies 82 {'attribution': 17}
+$ extras.py --add vt-rows-json=...
+windows 149 bytes 197098 raw-equal 185090 bodies 89 {'attribution': 2}
+$ extras.py --add vt-rows-json-value=...
+windows 152 bytes 198965 raw-equal 186751 bodies 91 {'attribution': 1}
+$ extras.py --add misc-snapshot=...
+windows 152 bytes 198965 raw-equal 186751 bodies 91 {}
+$ extras.py --add misc-rpc=...
+windows 157 bytes 206775 raw-equal 193917 bodies 95 {}
+$ extras.py --add misc-alerts=...
+windows 157 bytes 206775 raw-equal 193917 bodies 95 {}
+$ extras.py --add misc-alerts-4=...
+windows 157 bytes 206775 raw-equal 193917 bodies 95 {}
+$ extras.py --add misc-alerts-json=...
+windows 157 bytes 206775 raw-equal 193917 bodies 95 {}
+$ extras.py --verify LABEL=work/b/LABEL/... (all 15)
+rebuilt artifacts 19 windows
+rebuilt evm 34 windows
+rebuilt evm-32 2 windows
+rebuilt rmp-full 53 windows
+rebuilt json 7 windows
+rebuilt json-value 7 windows
+rebuilt vt 13 windows
+rebuilt vt-rows 6 windows
+rebuilt vt-rows-json 8 windows
+rebuilt vt-rows-json-value 3 windows
+rebuilt misc-snapshot 0 windows
+rebuilt misc-rpc 5 windows
+rebuilt misc-alerts 0 windows
+rebuilt misc-alerts-4 0 windows
+rebuilt misc-alerts-json 0 windows
+verified 157 windows 206775 bytes 193917 raw-equal
+$ extras.py --add   (no build: drop windows that main registered meanwhile; main at 760bfba81d)
+windows 95 bytes 156456 raw-equal 146879 bodies 63 {'already registered': 62}
+$ extras.py --add   (main at 930ad57561)
+windows 95 bytes 156456 raw-equal 146879 bodies 63 {}
+$ extras.py --verify LABEL=work/b/LABEL/... (all 15)
+rebuilt artifacts 2 windows
+rebuilt evm 11 windows
+rebuilt evm-32 0 windows
+rebuilt rmp-full 45 windows
+rebuilt json 7 windows
+rebuilt json-value 7 windows
+rebuilt vt 1 windows
+rebuilt vt-rows 6 windows
+rebuilt vt-rows-json 8 windows
+rebuilt vt-rows-json-value 3 windows
+rebuilt misc-snapshot 0 windows
+rebuilt misc-rpc 5 windows
+rebuilt misc-alerts 0 windows
+rebuilt misc-alerts-4 0 windows
+rebuilt misc-alerts-json 0 windows
+verified 95 windows 156456 bytes 146879 raw-equal
+
+# types.tsv and census.json: GossipConfigInner component node-runtime, as e78dd1f76b moved the registered window 0x4803f00.
+$ census.py --verify
+verified 66 windows 279448 bytes 261889 raw-equal

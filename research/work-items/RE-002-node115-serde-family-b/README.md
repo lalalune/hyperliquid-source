@@ -27,7 +27,7 @@ The `PriorityTracker` readers use the thread-local hash keys of std. The object
 loads the offset from the GOT, the linked node has it as an immediate. The
 field is recorded with the named psABI relaxation `gottpoff-ie-le`.
 
-85 windows, 401,705 bytes, of which 376,121 are equal before the target fills
+225 windows, 575,301 bytes, of which 536,450 are equal before the target fills
 any field. All come from the 3 builds listed in [builds.txt](builds.txt).
 
 ## Definitions recovered
@@ -71,6 +71,26 @@ payloads. These are devices of the build, not claims about the node.
 `CreateVaultAction` and `SetGlobalAction` are in `content.rs` from the field
 names and called readers alone; no window proves them.
 
+## Functions outside the list
+
+The same builds also reproduce node functions that are not in
+`functions.tsv`: generic serde, rmp-serde, serde_json and std code
+instantiated for the harness types, and readers of nested types.
+[discover.py](discover.py) scans every complete FDE of at least 60 bytes that
+no registered window covers and keeps those that `census.py` accepts. They are
+listed in [extra.tsv](extra.tsv) and registered with the same checks: 140
+functions, 173,596 bytes (per owner in [offline.log](offline.log)). Functions
+that another packet registered first were dropped.
+
+Owners come from `RE-001-node115-function-owners/owners.tsv.gz` (classes
+`proved` and `lead`; unknown and native owners are left out). A component
+owner is the window's component. Crate and sysroot code is registered under
+`foundation` with its `dependency`. The `type` column and the window label name
+our stand-in types; for generic code they show only that the layout is the
+same, not which node type it is.
+
+Owner correction (2026-12-18, risk lead, #3916): `functions.tsv` first gave the types `Reserve`, `Reserves` and `Hip3BackstopLiquidatorParams` to `risk`. The owners table has lead owner `exchange` for the Reserve and Reserves readers and `dex-registry` for the Hip3BackstopLiquidatorParams readers, and the registry already files these types visitors and `expecting` functions under those components. Their 19 windows now carry those components; bytes, bodies and relocations are unchanged. The check is at the end of [offline.log](offline.log). The same table proves owner `risk` (rule own-type, file) for all 16 `Oracle` and `ReferenceOracle` functions, which `functions.tsv` had given to `dex-registry`; none of them has a window yet, so only the list changes.
+
 ## Not matched
 
 Every address of `functions.tsv` without a window is listed with its length in
@@ -96,9 +116,30 @@ Every address of `functions.tsv` without a window is listed with its length in
   `next_element_seed` helpers and field readers are inlined; the target's own
   copies of one reader differ the same way (`Oracle` JSON: 12,082 and 20,553
   bytes). 64 codegen units gave the same lengths as 16 for every type.
-* `SetGlobalAction` from contents: the target drops each element of `pxs` with
-  a 381-byte function that frees a `VecDeque` at offset 0x18 and a `BTreeMap`
-  at 0x20, so the element type is not the `L1Map<Text, Str>` used here.
+* `SetGlobalAction` from contents (6,544 bytes against 6,293 and 6,412 for the
+  MessagePack error): the 381-byte function at 0x21d9280 drops the whole
+  action, not an element. It frees a `Vec` of 48-byte elements with two strings
+  at offset 0, the `externalPerpPxs` map at 0x18 (a `VecDeque` of pairs, or a
+  `BTreeMap` at 0x20 in the capacity niche) and two optional strings at 0x38
+  and 0x50. So `pxs` is a `Vec<(Text, Str)>`. In the target that drop, the field
+  visitor (189 and 512 bytes) and a 110-byte drop (0x21d8370) are calls; here they
+  are inlined. The drop is also called by the drop of the action enum
+  (0x21dae40), which the harness does not have. The harness keeps the
+  `L1Map<Text, Str>` stand-in for `pxs`: with `Vec<(Text, Str)>` the reader
+  grew to 6,689 bytes.
+* Extra callers that did not help: direct readers of `SetGlobalAction` and
+  `CreateVaultAction` (in `Option`, a pair and a `Vec`) and a record with the
+  field types of `NewFeeSchedule` left the MessagePack readers of both actions
+  from contents, `CreateVaultAction` from JSON contents (5,295) and
+  `NewFeeSchedule` (8,584) at their lengths, and grew the matched JSON readers of
+  `GasAuctionChangeParams` and `NewPriorityRateDelayParams` from contents to
+  3,233 and 7,511 bytes. They are not in the harness.
+* The JSON readers of `L1Map` are registered by
+  `RE-002-node115-elf-json-small-map` (1,732 bytes for 0x2d94580). Ours are
+  2,011 to 2,967 bytes: the target collects into `Vec::new()`, sorts and checks
+  for duplicate keys, and calls a 468-byte helper and four drops of
+  `Result<map, Error>`. Ours reserves from the size hint and has none of these
+  calls. The struct readers call the map readers, so this does not decide them.
 
 ## Replay
 

@@ -8,8 +8,9 @@ ELF virtual addresses, static only. MIT.
 
 `total_function_windows` needs a reviewed list of the functions vaults owns.
 [ledger.tsv](ledger.tsv) gives one decision for each of 426 candidate
-functions. It is **partial**: 9 rows are still `open`, so the registry field
-stays null and no gate changes.
+functions. No row is `open` any more. The ledger is still **partial** as a
+denominator: rows marked `?` are leads, and functions no rule below reaches
+are missing, so the registry field stays null and no gate changes.
 
 Owners follow the conventions of
 [RE-001-node115-function-owners](../RE-001-node115-function-owners/README.md):
@@ -25,10 +26,10 @@ to action-wire.
 | decoder | library decoder with a vault type's derive code inlined | vaults | 62 (154,173 B) | 10 (76,973 B) |
 | derive-unplaced | derive output of a record whose source module is unknown | not counted | 10 (3,764 B) | 0 |
 | action-type | derive output of an action type | action-wire; VoteGlobalVaultModification unsettled | 86 (35,962 B) | 11 (68,300 B) |
-| drop | drop glue | sysroot:core | 6 (2,198 B) | 4 (3,121 B) |
-| generic | library generic that names no vault type | dependency | 6 (11,316 B) | 26 (45,728 B) |
-| other | another component's function | see row | 3 (1,948 B) | 68 (98,194 B) |
-| open | owner not established | | 3 (631 B) | 6 (2,003 B) |
+| drop | drop glue | sysroot:core | 6 (2,198 B) | 6 (3,463 B) |
+| generic | library generic that names no vault type | dependency | 10 (20,685 B) | 23 (37,082 B) |
+| other | another component's function | see row | 8 (3,396 B) | 69 (98,315 B) |
+| open | owner not established | | 0 | 0 |
 
 Body, derive and decoder together are **197 functions and 333,242 bytes**, of
 which 156 functions and 205,651 bytes are compared. This is a lower bound for
@@ -64,7 +65,8 @@ the [interpreted vectors](../RE-001-node115-vaults-behavior-vectors/README.md).
 
 `decoder` and the action-type decoders cite their derive string
 (`derive:struct Vault with 13 elements`). serde passes it as `&&str`, so the
-verifier follows the relocated pointer.
+verifier follows the relocated pointer. `loads:X` means the function loads a relocated slot whose target is X,
+for a call through a register.
 
 Findings that change earlier assumptions:
 
@@ -72,8 +74,8 @@ Findings that change earlier assumptions:
   0x2c3f5e0, 0x5594f60, 0x55988f0) carry `l1/src/exchange/impl_vault.rs`
   Locations. They belong to exchange, not to vaults.
 - 70 functions were allocated to vaults by address. Seven are bodies and 21
-  are derive output. Four are drop glue, one is a library generic, 35 belong
-  to other components (most of them leads, marked `?`) and two are open.
+  are derive output. Four are drop glue, one is a library generic, 34 belong
+  to other components (most of them leads, marked `?`) and three are open.
 - 0x47d4cd0 holds `struct UserState with 4 elements` and is not vaults.
 
 An owner with a question mark is a lead taken from callers or keys. It has
@@ -82,6 +84,46 @@ were classified from its label; this packet did not check them again. The
 `compared` and `registered` columns are a snapshot of the registry when the
 ledger was written.
 
+## Settled after review (2026-12-17)
+
+Three functions that were registered under vaults are called mostly from
+outside `l1/vault`. They now sit under the owner the callers point to; the
+moves are rows of
+[moved-windows.tsv](../RE-001-node115-function-owners/moved-windows.tsv), so
+packets built before them replay through `moved.restore()`.
+
+- 0x14ca350 (148 B), a finite f64 ratio clamp, is reached through GOT slot
+  0x64e0058 from the oracle price average 0x447fe90 and the vault deposit
+  0x44ae810 only. It names no first-party type. Moved to foundation, which is
+  also what [RE-001-node115-finite-ratio-clamp](../RE-001-node115-finite-ratio-clamp/README.md)
+  says.
+- 0x369a210 (434 B) looks up a per-user value by 20-byte address and falls
+  back to a LazyLock default. `callers.py` finds 30 call sites in 26 functions:
+  exchange, orderbook, evm, dex-registry, l1 reply code and one in
+  `vault_amount` 0x44a9430. [spot_read.py](spot_read.py) shows that the spot balance
+  precompile 0x38e5d00 reads a B-tree with u64 keys and 0x20-byte values out
+  of the returned value. Moved to risk (`l1/spot_clearinghouse`). That owner
+  is an inference from this read and the callers, so the ledger writes
+  `risk?`. It is certainly not vaults.
+- 0x3714110 (49 B) builds the default value of that map; it is reached
+  through .data slot 0x64fb8b0 from 0x369a210 and ten other functions. Same
+  owner as 0x369a210.
+
+- 0x4e0c590 (558 B), 0x4e0e2d0 (190 B) and 0x4e0eeb0 (190 B) have one
+  caller, 0x4d8ead0. [enum_arms.py](enum_arms.py) reads the 15 variant labels
+  that 0x4d8ead0 writes as inline msgpack strings (order, default,
+  governanceProposal, twapOrder, setGlobal, spot, createVault, liquidation,
+  createSubAccount, cancel, twapCancel, delayed, trailingStop, validatorVote,
+  token) and the function each label calls: delayed 0x4e0c590, setGlobal
+  0x4e0e2d0, liquidation 0x4e0eeb0. Its caller 0x5922bd0 writes the
+  `status` (`ok`/`err`) and `response` keys. These are the 15 labels of
+  `FActionSuccess`, whose JSON writer 0x4d8e0a0
+  [RE-010-node115-order-cancel-replies](../RE-010-node115-order-cancel-replies/README.md)
+  places in action-dispatch, so 0x4d8ead0 is the msgpack writer of the same
+  enum and the three data writers go to action-dispatch. createVault and
+  createSubAccount are only two of the 15 labels. None of the three is
+  registered.
+
 ## Replay
 
 ```sh
@@ -89,6 +131,8 @@ p=research/work-items/RE-001-i3925-vaults-owner-ledger
 python3 -B "$p/verify.py"
 make fde-index
 python3 -B "$p/callers.py" 369a210 3714110 14ca350 46dba10 593e680
+python3 -B "$p/spot_read.py"
+python3 -B "$p/enum_arms.py"
 (cd "$p" && sha256sum -c MANIFEST.sha256)
 ```
 
@@ -100,7 +144,6 @@ It does not see computed calls. Raw output is in [offline.log](offline.log).
 
 ## Next step
 
-Settle the nine open rows, starting with the three callers-only helpers of the
-SubAccountTracker and VaultRelationship decoders and the three field clones
-under the enum serializer 0x4d8ead0. Propose the 24 foundation registrations
-for vaults. Then set a denominator.
+Propose the 24 foundation registrations of vault decoders and derive output
+to their reviewers, then turn the `?` leads into decisions and set a
+denominator.

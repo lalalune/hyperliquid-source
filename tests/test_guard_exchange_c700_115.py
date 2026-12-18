@@ -230,10 +230,25 @@ def test_records():
         assert entry["relative_addend_hits"] == []
 
 
+def test_null_qword_object_slot_closed():
+    # The object slot mirrors the qword at thread-pointer - 0x38:
+    # a plain 0 (or 2**64 wrapping to it) is the null slot the
+    # getter returns None for, exactly like None, so the exchange
+    # returns 0 and never reads the value dword.
+    for null_qword in (0, 2 ** 64):
+        state = {"gate": GATE, "object": null_qword}
+        assert gated_object(state) is None
+        assert exchange(state, "x") == 0
+        slot = make_slot()
+        acquire(state, slot, 9)
+        assert slot["value"] == 0
+
+
 TESTS = [
     test_round_trip_open_gates,
     test_gate_qword_closed,
     test_object_slot_closed,
+    test_null_qword_object_slot_closed,
     test_flag_byte_closed,
     test_nested_lifo,
     test_sequential_exchanges,

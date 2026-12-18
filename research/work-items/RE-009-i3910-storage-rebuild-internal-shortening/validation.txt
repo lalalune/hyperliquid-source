@@ -1,0 +1,38 @@
+Linux x86-64 offline validation; no target execution/emulation or network.
+make doctor > work/w6-doctor.log 2>&1: PASS
+make verify > work/w6-verify.log 2>&1: PASS
+Baseline verified 10841 manifests / 79510 entries; 1 grandfathered row.
+Command: python3 research/work-items/RE-009-i3910-storage-rebuild-internal-shortening/replay.py
+running 3 tests
+test malformed_inputs_are_atomic ... ok
+test acceptance_and_dispatch_matrix ... ok
+test composed_lookup_boundaries ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.43s
+running 3 tests
+test malformed_inputs_are_atomic ... ok
+test acceptance_and_dispatch_matrix ... ok
+test composed_lookup_boundaries ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s
+rejected compiled mutant: strict-length
+rejected compiled mutant: allow-growth
+rejected compiled mutant: equal-order
+rejected compiled mutant: reverse-order
+rejected compiled mutant: trailer-byte
+rejected compiled mutant: limit-trailer
+rejected compiled mutant: key-trailer
+PASS: four FDEs, 6 validated direct xrefs; 2 deterministic complete Rust symbols; no masks
+comparisons: [('internal_separator', 560, 397, 'extent-mismatch'), ('internal_successor', 528, 361, 'extent-mismatch')]
+
+No-argument replay also PASS at two different absolute roots under ignored work/:
+work/w6-internal-isolated-a
+work/w6-internal-isolated-b/deeper/root
+Each isolated tree contains only this packet, tools/elf_index.py,
+tools/fde_extents.py and a hardlink to the digest-checked target artifact.
+Source compilation uses relative candidate.rs; objects and records were identical.
+Packet MANIFEST.sha256 verification: PASS.
+git diff --check: PASS.
+make verify > work/w6-final-verify.log 2>&1: PASS
+Verified 10842 manifests / 79519 entries, 1 grandfathered row, before adding this validation log.
+Final manifest was regenerated and checked after adding this log.

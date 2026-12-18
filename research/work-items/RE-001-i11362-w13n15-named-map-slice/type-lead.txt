@@ -1,0 +1,45 @@
+MIT local model excerpts, not recovered private source.
+Source: research/work-items/RE-001-node115-alt-vote-ordering/src/action.rs
+
+pub struct TemplateInstance {
+    pub id: Text,
+    pub keyword_to_value: UnvalidatedCollection<L1Map<Text, Text>>,
+}
+
+#[derive(Clone, PartialEq, Eq, PartialOrd, Ord)]
+pub struct PricedTemplateInstance {
+    pub id: Text,
+    pub keyword_to_value: UnvalidatedCollection<L1Map<Text, Text>>,
+    pub deployer_fee_scale: Text,
+}
+
+pub enum OutcomeDeployOperation {
+    RegisterTokensAndStandaloneOutcome(OutcomeArgs),
+    RegisterTokensAndQuestion(RegisterTokensAndQuestion),
+    SettleOutcome(OutcomeSettlement),
+    SettleQuestion2(SettleQuestion2),
+    ChangeOutcomeDescription {
+        outcome: Index,
+        description: Text,
+    },
+    RegisterAndAssociateNamedOutcome {
+        question: Index,
+        args: OutcomeArgs,
+    },
+    ChangeQuestionDescription {
+        question: Index,
+        description: Text,
+    },
+    RegisterTemplate(Template),
+    RegisterTemplateGroup(RegisterTemplateGroup),
+    RegisterStandaloneOutcomeFromTemplate(PricedTemplateInstance),
+    RegisterQuestionFromTemplate {
+        question_template_instance: PricedTemplateInstance,
+        named_outcome_template_instances: UnvalidatedCollection<Vec<TemplateInstance>>,
+    },
+    RegisterAndAssociateNamedOutcomeFromTemplate {
+        question: Index,
+        named_outcome_template_instance: TemplateInstance,
+    },
+    SetSubDeployers(UnvalidatedCollection<Vec<SetSubDeployerInput>>),
+}

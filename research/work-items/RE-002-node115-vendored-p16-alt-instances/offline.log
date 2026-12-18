@@ -1,8 +1,8 @@
 $ bash build.sh $TMPDIR/pk-alt
    Compiling alt_trading_json_decode_bin v0.0.0 (/home/user/w/vendored-crates-p16/research/work-items/RE-002-node115-vendored-p16-alt-instances/harness/b)
-    Finished `release` profile [optimized] target(s) in 1m 24s
+    Finished `release` profile [optimized] target(s) in 1m 54s
 $ python3 select.py --write $TMPDIR/pk-alt/release/deps
-('foundation', 'vendored-crates') 9 8361
-windows 9 bytes 8361 {'already registered': 1}
+('foundation', 'vendored-crates') 11 9911
+windows 11 bytes 9911 {'already registered': 1}
 $ python3 select.py --verify --rebuild $TMPDIR/pk-alt/release/deps
-verified 9 windows 8361 bytes 7314 raw-equal
+verified 11 windows 9911 bytes 8644 raw-equal

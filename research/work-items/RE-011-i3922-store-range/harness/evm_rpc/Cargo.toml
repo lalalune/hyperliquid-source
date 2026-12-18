@@ -1,0 +1,13 @@
+[package]
+name = "mybin"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+tikv-jemallocator = "=0.6.0"
+tokio={version="=1.53.1",features=["rt"]}
+anyhow="=1.0.86"
+
+[[bin]]
+name = "mybin"
+path = "src/evm_store.rs"

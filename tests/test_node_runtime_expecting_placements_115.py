@@ -20,6 +20,7 @@ class NodeRuntimeExpectingPlacements(unittest.TestCase):
         cls.placed, cls.document = REBUILD.build()
         cls.elf = REBUILD.Elf((ROOT / REBUILD.TARGET).read_bytes())
         cls.registry = REBUILD.load_registry(ROOT)
+        cls.registry = {**cls.registry, 'windows': REBUILD._restore(cls.registry['windows'])}  # owners as when built
         cls.windows = REBUILD.load_windows(cls.registry)
         cls.bodies = {w['start']: REBUILD.candidate(w)[0] for w in cls.windows}
 

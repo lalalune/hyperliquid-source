@@ -1,0 +1,141 @@
+{
+  "target_path": "artifacts/node/115/hl-node",
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "base_commit": "28db14324bba70fec04fd2692ad2adbec7958044",
+  "regions": [
+    {
+      "name": "dispatch",
+      "va": 62209968,
+      "file_offset": 62205872,
+      "length": 165,
+      "section": ".text",
+      "hex": "4883c2fe4883fa100f8785000000488d053f9cc5fc48630c904801c1ffe166813e6964756e31c0884701c60700c348b86b6579776f72645448330648b97264546f48696e7448334e054809c17545b003884701c60700c3813e726f6c657534b001884701c60700c3f30f6f060fb74610660f6ec8660f7405d4ec8ffc660f740d8cd58ffc660fdbc8660fd7c13dffff00007409b004884701c60700c3b002884701c60700c3",
+      "sha256": "94ea2f01c9d561272fb25c23f24f101babf540d088ae5f696191558480cb9d1e"
+    },
+    {
+      "name": "jump_table",
+      "va": 8051716,
+      "file_offset": 8051716,
+      "length": 68,
+      "section": ".rodata",
+      "hex": "ca633a033f643a0303643a033f643a033f643a033f643a033f643a033f643a033f643a033f643a033f643a03da633a033f643a033f643a033f643a033f643a0314643a03",
+      "sha256": "66f7cf2b1dd1e639b5da877f34bf23796ca2962c102db0edfef5adf2f1909d12"
+    },
+    {
+      "name": "name_prefix",
+      "va": 4533504,
+      "file_offset": 4533504,
+      "length": 16,
+      "section": ".rodata",
+      "hex": "6e616d65416e64446573637269707469",
+      "sha256": "71f7c9096bfbe26c36e73f62ab5340b8ff481a6451ef69e1997cd23cb0363426"
+    },
+    {
+      "name": "name_suffix",
+      "va": 4527552,
+      "file_offset": 4527552,
+      "length": 16,
+      "section": ".rodata",
+      "hex": "6f6e0000000000000000000000000000",
+      "sha256": "fdc3658d94bb16fae302197a6254d7966261ffba969e4e9c3b26bce638eaf972"
+    }
+  ],
+  "fde": {
+    "start_va": "0x3b53fb0",
+    "end_va": "0x3b54055",
+    "size": "165",
+    "section": ".text",
+    "fde_va": "0xe3b484",
+    "cie_va": "0xca6ed8",
+    "lsda_va": "",
+    "unwind_index": "63758"
+  },
+  "prior_window": {
+    "id": "node115-alt-action-deserialize-3b53fb0",
+    "label": "Deserialize for RegisterTemplateArgs",
+    "component": "action-wire",
+    "target": "node115",
+    "start": 62209968,
+    "end": 62210133,
+    "target_body_sha256": "94ea2f01c9d561272fb25c23f24f101babf540d088ae5f696191558480cb9d1e",
+    "source": {
+      "path": "research/work-items/RE-010-alt-action-deserializers/bodies.bin",
+      "encoding": "binary",
+      "offset": 1062172,
+      "body_sha256": "7f0f8cdcbb181be59a21c3d5d8c22d366e47d423dff251f9e036a88b756d44fd"
+    },
+    "source_kind": "first-party clean-room rebuild (reused for an additional target copy of the same compiled body)",
+    "boundary_basis": "Complete #115 .text FDE; its string literals, type names and jump tables agree",
+    "evidence": "research/work-items/RE-010-alt-action-deserializers/comparison.json",
+    "relocations": {
+      "path": "research/work-items/RE-010-alt-action-deserializers/comparison.json",
+      "pointer": [
+        "sources",
+        1050,
+        "relocations"
+      ]
+    }
+  },
+  "prior_source_record": {
+    "symbol": "_ZN251_$LT$node115_alt_trading_action_deserialize..outcome.._..$LT$impl$u20$serde_core..de..Deserialize$u20$for$u20$node115_alt_trading_action_deserialize..outcome..RegisterTemplateArgs$GT$..deserialize..__FieldVisitor$u20$as$u20$serde_core..de..Visitor$GT$9visit_str",
+    "source_offset": 1062172,
+    "source_body_sha256": "7f0f8cdcbb181be59a21c3d5d8c22d366e47d423dff251f9e036a88b756d44fd",
+    "relocations": [
+      {
+        "offset": 17,
+        "width": 4,
+        "kind": 2,
+        "addend": -4
+      },
+      {
+        "offset": 120,
+        "width": 4,
+        "kind": 2,
+        "addend": -4
+      },
+      {
+        "offset": 128,
+        "width": 4,
+        "kind": 2,
+        "addend": -4
+      }
+    ],
+    "refers": [
+      [
+        "table",
+        [
+          30,
+          147,
+          87,
+          147,
+          147,
+          147,
+          147,
+          147,
+          147,
+          147,
+          147,
+          46,
+          147,
+          147,
+          147,
+          147,
+          104
+        ]
+      ],
+      [
+        "bytes",
+        "6e616d65416e64446573637269707469"
+      ],
+      [
+        "bytes",
+        "6f6e0000000000000000000000000000"
+      ]
+    ]
+  },
+  "seed_candidates": {
+    "binary_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+    "status": "No inferred reference-address seeds. Use node115 work-item records and its authenticated FDE index.",
+    "items": []
+  }
+}

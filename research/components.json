@@ -450,6 +450,9 @@
         "src/node115-risk-spot-hold-reserve",
         "src/node115-risk-spot-keyed-refresh",
         "src/node115-risk-spot-try-hold",
+        "src/node115-risk-question-sets",
+        "src/node115-risk-spot-price-route",
+        "src/node115-risk-spot-prune",
         "src/node115-risk-indexmap-get-or-err",
         "src/node115-risk-book-lookups",
         "src/node115-risk-book-chain",
@@ -483,7 +486,9 @@
         "src/node115-risk-margin-reader",
         "src/node115-risk-spot-user-snapshot",
         "src/node115-risk-initial-shortfall",
-        "src/node115-risk-state-codecs"
+        "src/node115-risk-state-codecs",
+        "src/node115-risk-outcome-rmp",
+        "src/node115-risk-adl-slice-drop"
       ]
     },
     {
@@ -523,7 +528,9 @@
         "src/node115-assets",
         "src/node115-quantity-preparation-adapter",
         "src/node115-quantity-notification",
-        "src/node115-quantity-source"
+        "src/node115-quantity-source",
+        "src/node115-assets-token-genesis-ser",
+        "src/node115-assets-l1map-key-chain"
       ]
     },
     {
@@ -674,7 +681,8 @@
       "implementation_paths": [
         "src/node115-hip3-disabled-state-codec",
         "src/node115-hip3-disabled-record",
-        "src/dex-registry"
+        "src/dex-registry",
+        "src/node115-dex-registry-l1map-keys"
       ]
     },
     {
@@ -717,7 +725,8 @@
         "src/info-api",
         "src/node115-position-integer",
         "src/node115-risk-candidate-scan",
-        "src/node115-info-request-value"
+        "src/node115-info-request-value",
+        "src/node115-info-margin-table-view"
       ]
     },
     {

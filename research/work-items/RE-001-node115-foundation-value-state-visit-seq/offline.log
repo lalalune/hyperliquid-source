@@ -1,0 +1,41 @@
+$ rustc +1.95.0 -Vv
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+$ bash research/work-items/RE-001-node115-foundation-value-state-visit-seq/build.sh work/v/a 16
+objects 105
+$ bash research/work-items/RE-001-node115-foundation-value-state-visit-seq/build.sh work/v/b 16
+objects 105
+$ python3 -B research/work-items/RE-001-node115-foundation-value-state-visit-seq/replay.py --write work/v/a work/v/b
+RE-001-node115-foundation-value-state-visit-seq a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 builds 2
+candidates 211 windows 83 bytes 57771 distinct bodies 18 outside relocations 51667 raw equal 51903
+functions referred to 547 with the body of the compiled function 523 windows where all agree 59
+named by own text 75 by callers 8
+$ python3 -B research/work-items/RE-001-node115-foundation-value-state-visit-seq/replay.py work/v/a work/v/b
+RE-001-node115-foundation-value-state-visit-seq a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 builds 2
+candidates 211 windows 83 bytes 57771 distinct bodies 18 outside relocations 51667 raw equal 51903
+functions referred to 547 with the body of the compiled function 523 windows where all agree 59
+named by own text 75 by callers 8
+$ python3 -B research/work-items/RE-001-node115-foundation-value-state-visit-seq/replay.py
+RE-001-node115-foundation-value-state-visit-seq a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 builds 0
+candidates 211 windows 83 bytes 57771 distinct bodies 18 outside relocations 51667 raw equal 51903
+functions referred to 547 with the body of the compiled function 523 windows where all agree 59
+named by own text 75 by callers 8
+$ python3 -B research/work-items/RE-001-node115-foundation-value-state-visit-seq/register.py
+registered 16 in research/byte-windows/foundation-value-state-visit-seq.json
+$ python3 -B -m unittest -v tests/test_foundation_value_state_visit_seq_115.py
+test_records (tests.test_foundation_value_state_visit_seq_115.ValueStateVisitSeqTests.test_records) ... ok
+test_registry (tests.test_foundation_value_state_visit_seq_115.ValueStateVisitSeqTests.test_registry) ... ok
+test_reject_another_type_name (tests.test_foundation_value_state_visit_seq_115.ValueStateVisitSeqTests.test_reject_another_type_name)
+The same code with the name of another struct is not accepted. ... ok
+test_reject_changed_bytes (tests.test_foundation_value_state_visit_seq_115.ValueStateVisitSeqTests.test_reject_changed_bytes) ... ok
+----------------------------------------------------------------------
+Ran 4 tests in 1.690s
+OK
+$ overlaps of node115 windows
+node115-dropglue-2c904b0@research/byte-windows/dep-rust-core-drop-glue.json [0x2c904b0,0x2c90538) overlaps node115-storage-a-tracker-owner-2c904b0@research/byte-windows/storage-a-tracker-owner.json [0x2c904b0,0x2c90538)
+(end)

@@ -139,5 +139,14 @@ votes! {
 #[derive(De)] pub struct ValidatorL1VoteTracker {
     pub prune_bucket_guard: BucketGuard, #[serde(default)] pub at2: L1Map<ValidatorL1VoteAction, ActionTracker>, pub active: bool, pub hc: ValidatorHardPolicy,
 }
-pub fn run_tracker(b: &[u8]) { use_it::<ValidatorL1VoteTracker>(b); }
+/// Turns the tree form of an `L1Map` back into its ring form, as removals below the threshold do; it gives the tree
+/// iterator of the vote map a second user.
+#[cfg(feature = "vote-rows")]
+#[inline(never)]
+fn small_rows<K, V>(m: std::collections::BTreeMap<K, V>) -> VecDeque<(K, V)> { m.into_iter().collect() }
+pub fn run_tracker(b: &[u8]) {
+    use_it::<ValidatorL1VoteTracker>(b);
+    #[cfg(feature = "vote-rows")]
+    std::hint::black_box(small_rows::<ValidatorL1VoteAction, ActionTracker> as fn(_) -> _);
+}
 pub fn run(b: &[u8]) { use_it::<VoteGlobalAction>(b); use_it::<Option<VoteGlobalAction>>(b); }

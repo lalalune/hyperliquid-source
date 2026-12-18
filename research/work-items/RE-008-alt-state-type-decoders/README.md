@@ -29,16 +29,18 @@ with its complete #115 unwind range.
 | `ValidatorConfig` | consensus | 4 of 6 | 22,400 | 21,244 |
 | `ColdQuorumL1Hash` | abci | 3 of 3 | 13,030 | 12,216 |
 | `EvmArchiveBlock` | storage | 1 of 2 | 12,255 | 11,593 |
-| `GossipConfigInner` | transport | 1 of 3 | 1,176 | 1,071 |
+| `GossipConfigInner` | node-runtime | 1 of 3 | 1,176 | 1,071 |
 | `SignedIndexedUpload` | node-runtime | 3 of 4 | 15,225 | 14,305 |
 | `CStaking` | staking | 5 of 8 | 39,890 | 36,748 |
+| `ValidatorL1VoteTracker` | staking | 8 of 8 | 38,970 | 36,347 |
 | `BolePool` | exchange | 3 of 8 | 9,588 | 9,068 |
 | `Staking` | staking | 3 of 8 | 5,808 | 5,285 |
-| `L1ToEvmErc20Transfer` | evm | 4 of 8 | 36,682 | 35,023 |
-| **Total** | | **54** | **227,774** | **213,481** |
+| `L1ToEvmErc20Transfer` | evm | 6 of 8 | 41,168 | 39,359 |
+| `HyperEvm` | evm | 2 of 8 | 8,218 | 7,725 |
+| **Total** | | **66** | **279,448** | **261,889** |
 
-Types of the list without a matched decoder: `UnvalidatedString`, `InvalidRequest`, `CSignerAction`, `EvmState`, `ValidatorL1VoteTracker`, `AgentTracker`, `HyperEvm`.
-The windows use 39 distinct rebuilt bodies; a body is reused where #115 has copies that differ only in their callees.
+Types of the list without a matched decoder: `UnvalidatedString`, `InvalidRequest`, `CSignerAction`, `EvmState`, `AgentTracker`.
+The windows use 45 distinct rebuilt bodies; a body is reused where #115 has copies that differ only in their callees.
 
 `census.json` has the symbol, build, relocations and operand check counts of every window; `offline.log` has the raw
 output of the commands below.
@@ -68,16 +70,57 @@ It does not prove that the node builds from these definitions, nor anything abou
   `full`) and through `serde_json::from_str` (`json`). The feature `io-drop-value` adds two never-inlined generic users
   of the drop of `std::io::Error`, implemented for a `serde_json` reader type. With them rustc passes the error by
   value and inlines the drop of `ErrorCode` the way the second band of #115 JSON readers (0x40..., 0x158...) does.
+- `harness/state` features `vote-tracker` and `vote-rows`: the per-validator L1 vote tracker. `vote-rows` adds a
+  never-inlined generic user that turns the tree form of the tracker's `L1Map` back into rows (`into_iter().collect()`).
+  With this second user of the tree iterator's drop, rustc inlines `BTreeMap::drop` into the sequence and JSON
+  readers as #115 does; without it those two forms keep a call and differ.
+- `harness/evm` feature `inline-defaults`: lets rustc inline `BuildBlockContext::small` and `big`, the defaults of two
+  `HyperEvm` fields. Built with 32 codegen units (`evm-32`), the `HyperEvm` and `L1ToEvmErc20Transfer` sequence readers
+  then keep the element visitors out of line as #115 does; with 16 units the `HyperEvm` one folds to an error return.
 - `harness/misc`: bug alert records, the file snapshot request, the JSON-RPC response of the node's EVM RPC client and
   the jsonrpsee `InvalidRequest`, one feature per group. `misc-alerts-4` is the `alerts` build with 4 codegen units.
 - `harness/state/serde_bytes`: the `src/`, `Cargo.toml` and license files of serde_bytes 0.11.19 as published on
   crates.io (crate SHA-256 `a5d440709e79d88e51ac01c4b72fc6cb7314017bb7da9eeff678aa94c10e3ea8`), unmodified, MIT or
   Apache-2.0; no other copy is vendored in the repository.
-- `build.sh`: the offline build. `census.py`: comparison, registration and recheck.
+- `build.sh`: the offline build. `census.py`: comparison, registration and recheck. `extras.py`: the second unit.
 
-Builds use the release profile of each harness (16 codegen units, ThinLTO) unless stated.
+Builds use the release profile of each harness (16 codegen units, ThinLTO) unless stated; `misc-alerts-4` uses 4
+and `evm-32` uses 32.
 All crates come from copies vendored in this repository; the lock files contain no registry entries.
 The harness crates are MIT. The target is never executed.
+
+## Second unit: functions outside the list
+
+The same 15 builds also reproduce #115 functions that are not decoders of the 31 listed types: library code
+instantiated for these records (rmp-serde `any_inner`, serde tuple and sequence visitors, serde_json readers, B-tree
+and vector code, drop glue) and a few decoders of nested records. `extras.py` registers them separately in
+`research/byte-windows/alt-state-type-extras.json` (ids `alt-state-extra-`); `extras.json` and `extras.bin` hold
+the windows and the bodies.
+
+| Component | Dependency | Windows | Bytes | Raw-equal |
+| --- | --- | ---: | ---: | ---: |
+| action-wire | vendored-crates | 9 | 86,166 | 81,793 |
+| foundation | vendored-crates | 51 | 53,782 | 50,003 |
+| foundation | rust-core | 31 | 8,572 | 7,602 |
+| evm | vendored-crates | 1 | 6,735 | 6,412 |
+| evm | - | 2 | 799 | 712 |
+| foundation | rust-alloc | 1 | 402 | 357 |
+| **Total** | | **95** | **156,456** | **146,879** |
+
+63 distinct rebuilt bodies.
+
+- Same comparison as the first unit: equal length to a complete #115 unwind range, equal bytes outside the recorded
+  relocation fields, and every relocated operand passes the operand check of `census.py` (jump tables, literals,
+  called unwind ranges, relocated data). Only functions no other window covers are considered.
+- A decoder of a harness record counts only if the target refers to the record's name; it is then attributed to the
+  record's owner. Library code needs 128 bytes or more and is attributed to `foundation` (rust-core, rust-alloc or
+  vendored-crates), or, when the visitor it inlines is a record whose name the target refers to, to that record's owner
+  with dependency vendored-crates.
+- The type named in a library window's label is what our build instantiated. Where #115 has several copies of one
+  body that call different functions, each copy is a window of the same body (owner decision 2026-12-17); the label
+  then does not establish which record the copy reads.
+- The builds for this unit ran on a Linux x86-64 host with the same toolchain, `build.sh` arguments and two jobs; each
+  rebuild of the 15 labels reproduces every first-unit window (`census.py --verify LABEL=...`, see `offline.log`).
 
 ## Reproduce
 
@@ -86,17 +129,24 @@ P=research/work-items/RE-008-alt-state-type-decoders
 $P/build.sh artifacts work/b/artifacts
 $P/build.sh evm work/b/evm
 $P/build.sh state work/b/rmp-full --features full
+CARGO_PROFILE_RELEASE_CODEGEN_UNITS=32 $P/build.sh evm work/b/evm-32 --features inline-defaults
 $P/build.sh state work/b/json --features json
 $P/build.sh state work/b/json-value --features json,io-drop-value
+$P/build.sh state work/b/vt --features full,vote-tracker
+$P/build.sh state work/b/vt-rows --features vote-rows
+$P/build.sh state work/b/vt-rows-json --features json,vote-rows
+$P/build.sh state work/b/vt-rows-json-value --features json,io-drop-value,vote-rows
 $P/build.sh misc work/b/misc-snapshot --features snapshot
 $P/build.sh misc work/b/misc-rpc --features rpc
 $P/build.sh misc work/b/misc-alerts --features alerts
 CARGO_PROFILE_RELEASE_CODEGEN_UNITS=4 $P/build.sh misc work/b/misc-alerts-4 --features alerts
 $P/build.sh misc work/b/misc-alerts-json --features alerts-json,io-drop-value
 d=x86_64-unknown-linux-gnu/release/deps
-python3 $P/census.py --verify $(for b in artifacts evm rmp-full json json-value misc-snapshot misc-rpc misc-alerts \
-  misc-alerts-4 misc-alerts-json; do printf '%s=work/b/%s/%s ' $b $b $d; done)
+python3 $P/census.py --verify $(for b in artifacts evm evm-32 rmp-full json json-value vt vt-rows vt-rows-json vt-rows-json-value \
+  misc-snapshot misc-rpc misc-alerts misc-alerts-4 misc-alerts-json; do printf '%s=work/b/%s/%s ' $b $b $d; done)
 python3 $P/census.py --verify        # saved bodies only
+python3 $P/extras.py --verify $(for b in artifacts evm evm-32 rmp-full json json-value vt vt-rows vt-rows-json vt-rows-json-value \
+  misc-snapshot misc-rpc misc-alerts misc-alerts-4 misc-alerts-json; do printf '%s=work/b/%s/%s ' $b $b $d; done)
 python3 -m unittest tests.test_alt_state_type_decoders_115
 ```
 
@@ -123,11 +173,10 @@ extents agree and only the listed instructions differ.
 | `AgentTracker` 0x315a860, 0x4a92560 | 13,730 | 13,730 | equal length; one `xor r14d, r14d` is scheduled three instructions earlier |
 | `AgentTracker` 0x2f94e10 | 3,055 | 3,055 | equal length; `rbx` and `rbp` swap for one field after the address read |
 | `AgentTracker` other copies | 3,026; 14,105; 11,662; 11,895 | 3,055; 13,730; 11,642 to 11,690 | not resolved |
-| `ValidatorL1VoteTracker` (8 functions) | 1,015; 8,184; 5,695; 5,678 | not built | needs `ValidatorL1VoteAction` with `Ord` for its `L1Map` key |
 | `CSignerAction` 0x2186290, 0x3ac0180, 0x218bdf0, 0x3aefe30, 0x5793fc0 | 2,742 and 3,561 | 4,365 | `VariantDeserializer::struct_variant` of one variant; the target calls the `CSigner` reader and the field visitor out of line |
 | `EvmState` 0x1a1d3e0, 0x4aeb2f0 | 5,321 | 5,316 | one extra landing-pad jump for `missing_field("block_hashes")`; 0x3197450 is a 5,433-byte variant |
 | `EvmArchiveBlock` 0x183e710 | 1,983 | 1,988 | the drop of `Vec<SystemTxWire>` is a call in the target |
 | `SystemTxWire` 0x183ae60 | 222 | 1,153 | the rebuilt code keeps more of the inner transaction decoder in one body |
-| `L1ToEvmErc20Transfer` 0x1844c50, 0x2fcb690 | 2,243 | 2,365 | `Token::visit_u8` is a call in the target |
-| `L1ToEvmErc20Transfer` 0x1e6cb10, 0x40cd750 | 6,306 and 6,352 | 6,315 and 6,361 | the target calls the 20-byte address reader through a different helper |
-| `HyperEvm` message form | 16,811 and 17,015 | 16,968 | sequence form 4,109 and 3,804 versus 234: `EvmState::visit_u8` is a call in the target |
+| `L1ToEvmErc20Transfer` 0x40cd750 | 6,352 | 6,361 | second-band JSON copy; the first-band copy 0x1e6cb10 matches in a JSON build of the evm harness but is registered in `fp-evm.json` |
+| `HyperEvm` message form 0x18d0d90, 0x4bf7ee0, 0x33b8530 | 16,811 and 17,015 | 16,968 | not resolved; the sequence copy 0x2fc0e20 (3,804 bytes) differs from the matched 4,109-byte copies in its frame size |
+| `HyperEvm` JSON 0x1e95b10, 0x4044ce0 | 14,609 and 14,515 | 14,819 | the target and the rebuild call `BuildBlockContext::small` and `big` alike; drop and element-reader calls differ |

@@ -1,0 +1,19 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+{"byte_controls_rejected": 144, "bytes": 144, "extent_controls": 2, "raw_equal": 137, "relocated_equal": 144, "relocations": [[84, "next_key", -4, 4], [140, "_Unwind_Resume", -4, 4]], "repeat_builds": 2, "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301", "wrong_call_controls": 2}
+Rust tests opt-level=0
+running 3 tests
+test normal_boundaries_and_full_key_width ... ok
+test physical_layout ... ok
+test unwind_publishes_only_completed_copies ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+Rust tests opt-level=3
+running 3 tests
+test normal_boundaries_and_full_key_width ... ok
+test physical_layout ... ok
+test unwind_publishes_only_completed_copies ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+Rejected Rust semantic mutant: lost-unwind-publication
+Rejected Rust semantic mutant: nineteen-byte-copy
+PASS: static identity of collector body; helper behavior and unwind tables remain separate.

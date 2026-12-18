@@ -1,0 +1,28 @@
+$ python3 -B verify.py --write
+RE-011-i3922-send-raw-callback a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+rustc 1.95.0 (59807616e 2026-04-14)
+rejected two captured Arcs at 0x16b3d20 (179 B)
+rejected two captured Arcs at 0x16b60b0 (295 B)
+rejected two captured Arcs at 0x16ba1b0 (103 B)
+rejected extra Arc across await at 0x16b85b0 (336 B)
+rejected extra Arc across await at 0x16ba380 (296 B)
+0x16b3d20..0x16b3dcb 171 B raw=145 relocations=7 LSDA=4
+0x16b60b0..0x16b6195 229 B raw=191 relocations=10 LSDA=5
+0x16b85b0..0x16b86e7 311 B raw=279 relocations=8 LSDA=4
+0x16ba1b0..0x16ba1c0 16 B raw=12 relocations=1 LSDA=0
+0x16ba380..0x16ba4a8 296 B raw=242 relocations=14 LSDA=6
+PASS 1023 B, 13 distinct destinations, 0 non-relocation diffs, 2 vtables, 16 corruptions rejected
+$ python3 -B verify.py --rebuild
+RE-011-i3922-send-raw-callback a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+rustc 1.95.0 (59807616e 2026-04-14)
+rejected two captured Arcs at 0x16b3d20 (179 B)
+rejected two captured Arcs at 0x16b60b0 (295 B)
+rejected two captured Arcs at 0x16ba1b0 (103 B)
+rejected extra Arc across await at 0x16b85b0 (336 B)
+rejected extra Arc across await at 0x16ba380 (296 B)
+0x16b3d20..0x16b3dcb 171 B raw=145 relocations=7 LSDA=4
+0x16b60b0..0x16b6195 229 B raw=191 relocations=10 LSDA=5
+0x16b85b0..0x16b86e7 311 B raw=279 relocations=8 LSDA=4
+0x16ba1b0..0x16ba1c0 16 B raw=12 relocations=1 LSDA=0
+0x16ba380..0x16ba4a8 296 B raw=242 relocations=14 LSDA=6
+PASS 1023 B, 13 distinct destinations, 0 non-relocation diffs, 2 vtables, 16 corruptions rejected

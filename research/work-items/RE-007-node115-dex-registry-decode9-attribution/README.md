@@ -33,6 +33,18 @@ listed in [attribution.json](attribution.json). 16 are matched in other
 packets. `0x19b9640`, called by `0x27f4580`, is not compared. The visitors stay
 counted under the project decision on copies with different callees.
 
+## Rule for generic readers (audit item dex9-3)
+
+A serde generic such as `rmp_serde::Deserializer::any_inner` becomes
+first-party code here when the derived visitor of a registry record is inlined
+into it. Such a body counts as `dex-registry`, with no dependency tag, when it
+holds every listed field name of that record. `verify.py` checks this for the
+10 `any_inner` rows of `Hip3State`, `MainOrHip3` and `Hip3Schema` that are
+already registered that way. The records with two-letter field names
+(`Hip3StarState`, `Hip3DeployerFee`, `Hip3DeployerFeeState`) cannot be
+decided by names: two letters also occur in other bodies. Their rows keep
+their owner, and the decision for them stays open.
+
 ## Limits
 
 - The type names come from the harness packets. Equal code does not prove a

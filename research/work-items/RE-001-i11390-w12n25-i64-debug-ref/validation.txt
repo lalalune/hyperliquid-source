@@ -1,0 +1,12 @@
+Base HEAD: 28db14324bba70fec04fd2692ad2adbec7958044
+Initial make doctor verify: PASS (2026-12-17; before packet creation)
+make reproduce: PASS; see reproduce.log
+Final make verify exit: 0
+make catalogue-check exit: 2
+make test exit: 143
+Packet root replay: PASS; replay-result.json
+Isolated second absolute-path replay: PASS; path-check.json
+Broad make test: intentionally interrupted via SIGTERM to processes holding this packet test.log; NOT PASSED. All packet controls remained enabled.
+Catalogue failure: unchanged research/catalogue/byte-coverage.json is stale; no regeneration or shared changes authorized.
+Final packet MANIFEST.sha256 check and git diff --cached --check: required before commit; see commit command output.
+Initial staged diff check found one objdump trailing-space line; whitespace removed without changing instructions or bytes.

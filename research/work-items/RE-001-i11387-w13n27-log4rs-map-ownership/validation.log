@@ -1,0 +1,24 @@
+PASS original-root replay
+PASS isolated second absolute root, only replay.py, records.json and exact target
+PASS identical stdout across roots
+target a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Python static parser; pyelftools 0.33 capstone 5.0.7
+0x4749d80 FDE length 494 -> log4rs/src/lib.rs:357:49
+location 0x6495160 xref 0x4749f3d message 'no entry found for key'
+PASS: full decode, FDE extent, RELATIVE pointer, panic arguments; boundary/tuple controls and every body-byte mutation rejected
+0x4749f70 FDE length 494 -> log4rs/src/lib.rs:368:49
+location 0x6495148 xref 0x474a12d message 'no entry found for key'
+PASS: full decode, FDE extent, RELATIVE pointer, panic arguments; boundary/tuple controls and every body-byte mutation rejected
+No captured code executed. No source reconstruction, version, feature or fork-exclusion claim.
+python3 tools/reproduce.py
+SHA-256 OK: artifacts/keys/pub_key.asc
+SHA-256 OK: artifacts/node/115/hl-node
+SHA-256 OK: artifacts/node/115/hl-node.asc
+SHA-256 OK: artifacts/node/115/node_metadata.json
+SHA-256 OK: artifacts/visor/captured/hl-visor
+SHA-256 OK: artifacts/visor/captured/hl-visor.asc
+Valid signature: artifacts/node/115/hl-node
+Valid signature: artifacts/visor/captured/hl-visor
+Pinned upstream binary, signature and public key match.
+Reproduced hl-node-115 inventory.
+Reproduced hl-visor inventory.

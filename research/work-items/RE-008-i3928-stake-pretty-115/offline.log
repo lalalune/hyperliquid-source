@@ -1,0 +1,44 @@
+python3 research/work-items/RE-008-i3928-stake-pretty-115/verify.py --rebuild
+RE-008-i3928-stake-pretty-115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+rustc 1.95.0 (59807616e 2026-04-14)
+two fresh builds agree
+rejected equal-code key replacement e
+rejected equal-code key replacement t
+rejected opcode flip, 14 displacements, 14 symbols, 6 dynamic slots and 4 Location changes
+0x4225c80 0x4225ebd {'bytes': 573, 'raw_equal_bytes': 523, 'relocation_bytes': 56, 'non_relocation_bytes': 517, 'equal_non_relocation_bytes': 517, 'raw_equal': False, 'relocation_qualified': True, 'raw_difference_offsets': [87, 88, 89, 90, 103, 104, 105, 133, 134, 135, 136, 149, 150, 151, 284, 285, 286, 287, 349, 350, 351, 408, 409, 410, 411, 459, 460, 461, 495, 496, 497, 534, 535, 536, 550, 551, 552, 553, 556, 557, 558, 559, 563, 564, 565, 566, 569, 570, 571, 572], 'non_relocation_difference_offsets': []}
+cargo +1.95.0 --config 'source.crates-io.replace-with="vendored"' --config 'source.vendored.directory="src/node-runtime/vendor"' test --offline --locked --target-dir work/slice4/test --manifest-path research/work-items/RE-008-i3928-stake-pretty-115/Cargo.toml --quiet
+
+running 1 test
+.
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+python3 research/work-items/RE-008-i3928-stake-pretty-115/slice.py
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+mapped leads 287 338332 bytes
+exact registered spans 271 230294 bytes
+writer spans in inventory 7 4350 bytes
+writer spans outside inventory 7 3712 bytes
+unregistered leads 16 108038 bytes
+open 0x4221ca0..0x4221f3c (668)
+open 0x4224130..0x42242b0 (384)
+open 0x4224b30..0x42258c8 (3480)
+open 0x4229370..0x42293fd (141)
+open 0x422abf0..0x422c320 (5936)
+open 0x4230410..0x42306ea (730)
+open 0x42320d0..0x423241a (842)
+open 0x4351520..0x43516c2 (418)
+open 0x4351f60..0x43523ce (1134)
+open 0x43523d0..0x435284e (1150)
+open 0x4352850..0x4352bc9 (889)
+open 0x4352bd0..0x435310e (1342)
+open 0x4353290..0x4353609 (889)
+open 0x4353610..0x4353989 (889)
+open 0x538cd30..0x5397b4d (44573)
+open 0x5397b50..0x53a296d (44573)
+0x41f9720 site 0x41f9822 via 0x64e8d10+0 -> 0x4224130
+0x4224130 site 0x4224150 via 0x64e8d08+0 -> 0x4224b30
+0x422c320 site 0x422c3c0 via 0x64e8d08+0 -> 0x4224b30
+0x4dff980 site 0x4dff9a1 via 0x64e8d08+0 -> 0x4224b30
+0x5b2aa70 site 0x5b2aaa5 via 0x64e8d08+0 -> 0x4224b30
+0x4216900 site 0x4216cb6 via 0x6482f58+24 -> 0x4229370
+0x4217050 site 0x4217406 via 0x6482df8+24 -> 0x4229370
+0x4229370 format data 0x433b2a b'\x03u64\xc0\x0b for SzPriv\x00'

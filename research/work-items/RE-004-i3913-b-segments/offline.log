@@ -1,0 +1,25 @@
+$ python3 -B research/work-items/RE-004-i3913-b-segments/verify.py --build
+two empty-cache ThinLTO builds reproduced the caller and all four relocations
+RE-004-i3913-b-segments #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+0x5ab7f60 raw 347 of 363 non-relocation differences 0
+363 one-bit corruptions rejected, uncredited twin 0x5ab80d0 ['0x56195a0', '0x56195a0', '0x543dc50', '0x56195a0']
+$ CARGO_HOME=work/empty CARGO_TARGET_DIR=work/test-bucket cargo +1.95.0 test --offline --locked --manifest-path src/node115-fees/segments/Cargo.toml
+running 2 tests
+test tests::compact_descriptor_and_rows ... ok
+test tests::tags_missing_rows_duplicates_and_carry ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 0 tests
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 0 tests
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+$ python3 -B -m unittest tests/test_fees_i3913_b_segments_115.py
+..RE-004-i3913-b-segments #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+0x5ab7f60 raw 347 of 363 non-relocation differences 0
+363 one-bit corruptions rejected, uncredited twin 0x5ab80d0 ['0x56195a0', '0x56195a0', '0x543dc50', '0x56195a0']
+..
+----------------------------------------------------------------------
+Ran 4 tests in 3.505s
+
+OK
+$ python3 tools/byte_window_overlaps.py
+exit 0

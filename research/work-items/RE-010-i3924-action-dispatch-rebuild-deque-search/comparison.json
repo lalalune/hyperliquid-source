@@ -1,0 +1,92 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "target_fde": [
+    "0x24c9000",
+    "0x24c91fd"
+  ],
+  "target_body_sha256": "ed683286c663e8d5a253b1156dbfabf2e2e2af96f50307beef69c1683725bc30",
+  "target_length": 509,
+  "candidate_length": 628,
+  "candidate_sha256": "d741c9146a8c7cddf5f3406bb6eb3672030efacd3d68828bd99ee26c8aefd20b",
+  "source_sha256": "a587412d65121a9ccd1741cc32d68a7131841cbf98e5ebdc1dd54ce864cca7f3",
+  "raw_equal": false,
+  "comparison": "extent-mismatch",
+  "normalization_masks": [],
+  "repeat_objects_equal": true,
+  "static_facts": 47,
+  "instruction_corruptions_rejected": 47,
+  "call_slot_corruptions_rejected": 5,
+  "target_calls": [
+    "0x24c9042",
+    "0x24c90e6",
+    "0x24c9118",
+    "0x24c9196",
+    "0x24c91cc"
+  ],
+  "target_import": {
+    "slot": "0x64dfb50",
+    "type": 6,
+    "symbol": "memcmp",
+    "addend": 0
+  },
+  "source_relocations": [
+    {
+      "offset": 82,
+      "type": 9,
+      "addend": -4,
+      "symbol": "memcmp"
+    },
+    {
+      "offset": 165,
+      "type": 9,
+      "addend": -4,
+      "symbol": "memcmp"
+    },
+    {
+      "offset": 259,
+      "type": 9,
+      "addend": -4,
+      "symbol": "memcmp"
+    },
+    {
+      "offset": 291,
+      "type": 9,
+      "addend": -4,
+      "symbol": "memcmp"
+    },
+    {
+      "offset": 418,
+      "type": 9,
+      "addend": -4,
+      "symbol": "memcmp"
+    },
+    {
+      "offset": 477,
+      "type": 9,
+      "addend": -4,
+      "symbol": "memcmp"
+    },
+    {
+      "offset": 615,
+      "type": 9,
+      "addend": -4,
+      "symbol": "memcmp"
+    }
+  ],
+  "tests": [
+    "PASS 1572962 search vectors; all heads, one-wrap heads, empty, duplicates, 20-byte unsigned comparisons; allocations unchanged",
+    "PASS 1572962 search vectors; all heads, one-wrap heads, empty, duplicates, 20-byte unsigned comparisons; allocations unchanged"
+  ],
+  "source_mutations_rejected": [
+    "stride",
+    "width",
+    "split-index",
+    "equal-pivot",
+    "signed-result"
+  ],
+  "tools": {
+    "rustc": "rustc 1.95.0 (59807616e 2026-04-14)",
+    "binutils": "GNU objdump (GNU Binutils for Ubuntu) 2.42",
+    "capstone": "5.0.7"
+  }
+}

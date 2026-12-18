@@ -91,6 +91,12 @@ class Linked(x.Memory):
         raise x.Halt('read outside every mapping: %#x'%a)
 
 class World(x.Machine):
+    # The engine copy 0x5900070/0x5909b30 reads every exchange field from
+    # 0x7c0 up at +0xb70 (RE-006-node115-engine-copy); 0 for 0x58fc770.
+    SHIFT=0
+    ENTRY=OP
+    CANCEL_ENTRY=CANCEL
+    def field(self,o): return o+self.SHIFT if o>=0x7c0 else o
     def __init__(self,image,patches=None):
         super().__init__(image,patches)
         self.step_limit=3_000_000
@@ -227,9 +233,9 @@ class World(x.Machine):
         PR=self.zero(96); put(CH+0x148,1,PR,1); put(PR,px,0,0,0,px); put(PR+80,0xf6401a|(20<<32),0)
         for i in range(3): self.ring(CH+0x318+32*i)
         put(CH+0x378,LIMIT); self.ring(CH+0x380); self.ring(CH+0x3a0); put(CH+0x3c0,1000)
-        put(S+0x7c0,1,CH,1)
+        put(S+self.field(0x7c0),1,CH,1)
         # fee tracker
-        F=S+0x7d8
+        F=S+self.field(0x7d8)
         self.F=F
         put(F+0x30,0,8,0)
         put(F+0x48,0,8,0,0); m.put_bytes(F+0x98,bytes([254])*20)
@@ -237,8 +243,8 @@ class World(x.Machine):
         put(CH+0x4e0,x.to_bits(1.))
         self.index_map(F+0xb0)
         self.index_map(S+0x3f0)
-        self.index_map(S+0x968)
-        put(S+0xa58,x.to_bits(120.))
+        self.index_map(S+self.field(0x968))
+        put(S+self.field(0xa58),x.to_bits(120.))
         B=self.B=self.zero(0x120)
         self.index_map(B,False)
         self.index_map(B+0x38)
@@ -247,19 +253,19 @@ class World(x.Machine):
         put(B+0x110,asset)
     def clock(self,sec,ns=0):
         self.memory.put_bytes(self.S+0x60,struct.pack('<III',0xf6401a,sec,ns))
-    def place(self,user,side,px,lots,tif=2,reduce=0,client=None,priority=0,entry=OP):
+    def place(self,user,side,px,lots,tif=2,reduce=0,client=None,priority=0,entry=None):
         m=self.memory
         R=self.zero(0x100); ROWS=self.zero(72); ARG=self.zero(0x60); EV=self.new(24); U=self.new(20,user)
         self.words(ROWS,int(lots!=0),lots,tif,0x200,px,0,side|(reduce<<8)|((client is not None)<<16))
         if client is not None: m.put_bytes(ROWS+51,client)
         self.words(ARG,0,8,0,LIMIT); self.words(ARG+0x50,(priority<<32)|int(priority!=0))
         self.words(EV,0,8,0)
-        self.call(entry,(R,self.B,ROWS,U,ARG,self.S,EV))
+        self.call(entry or self.ENTRY,(R,self.B,ROWS,U,ARG,self.S,EV))
         return R,EV
     def cancel(self,user,oid,code=2):
         """0x58e0280(book,&user,oid,exchange,events,code), as 0x5573a3b calls it."""
         U=self.new(20,user); EV=self.new(24); self.words(EV,0,8,0)
-        self.call(CANCEL,(self.B,U,oid,self.S,EV,code))
+        self.call(self.CANCEL_ENTRY,(self.B,U,oid,self.S,EV,code))
         return self.regs[x.RAX]&255,EV
 
     # readers
@@ -311,8 +317,8 @@ class World(x.Machine):
             "/".join(str(self.u(d+0xe0+4*i,4)) for i in range(3)),
             *("%016x"%self.q(d+k) for k in (0x60,0x68,0x88)),
             self.u(d+0x90,1),self.u(d+0x92,1),self.u(d+0x93,1),cloid,self.u(d+0xa5,1),*tail]))
-    def events(self,EV):
-        ptr,n=self.q(EV+8),self.q(EV+16); out=[]; tags=[]
+    def events(self,EV,fills=(),fills_raw=()):
+        ptr,n=self.q(EV+8),self.q(EV+16); out=[]; tags=[]; self.closed_codes=[]
         for a in (ptr+0x2b8*i for i in range(n)):
             tag=self.q(a); tags.append(tag)
             if tag==2:
@@ -323,21 +329,47 @@ class World(x.Machine):
                 if kind==3: live[24:32]=bytes(8)
                 raw=self.b(a,77)
                 out.append("change "+"".join("%02x"%v if k else ".." for v,k in zip(raw[8:],live[8:])))
+            elif tag in (6,8):
+                # 0x5b02270: per fill one tag 6 and two tag 8 records. The payload
+                # at +8 is the fill with +0x240/+0x248 swapped (RE-004 fill side events).
+                p=a+8; j=tags.count(6)-1; require(0<=j<len(fills),"fill event index")
+                require(self.fill_line(p,0x248)==fills[j] and self.q(p+0x240)==self.q(self.R_fill(j)+0x248),"event carries the fill")
+                if tag==6:
+                    # Observed constants: payload +0x278 = 1, +0x29a = 1, the rest zero up to +0x2a4.
+                    require(self.q(p+0x278)==1 and self.b(p+0x280,0x24)==bytes(0x1a)+b"\1"+bytes(9),"fill event tail")
+                    out.append("event fill %d"%j)
+                else:
+                    k=(tags.count(8)-1)%2
+                    side=self.u(p+0x282,1); require(side==k,"side order")
+                    # +0x278 mark price from the asset table (fill +0x260 is 0); +0x280/+0x281
+                    # the r9d bytes; +0x283 the 33 caller bytes, 01 then zeros here.
+                    require(self.q(fills_raw[j]+0x260)==0,"fill +0x260")
+                    require(self.u(p+0x280,2)==0 and self.b(p+0x283,33)==b"\1"+bytes(32),"side event tail")
+                    out.append("event side %d %d %d"%(j,side,self.q(p+0x278)))
+            elif tag==10:
+                # The incoming order's record again (from +0x38), behind an emptied
+                # vector (capacity 0 or 1, length 0), a flag at +0x18 and the word 3.
+                d=a+8; flag=self.q(d+24)
+                require(self.q(d)<2 and self.q(d+16)==0 and flag<2 and self.q(d+32)==0 and self.q(d+40)==3 and self.q(d+48)==0,"tag 10 head")
+                require(self.b(d+0x38,0xf0)==self.last_order,"tag 10 repeats the order record")
+                out.append("event open %d"%flag)
             elif tag==3:
-                if self.q(a+8)==LIMIT+2: tags[-1]="end"; continue
+                if self.q(a+8)==LIMIT+2: tags[-1]="end"; out.append("event end"); continue
                 # LIMIT selects a closed-order status. Otherwise the word is the
                 # capacity of the symbol in the record of the incoming order.
                 closed=self.q(a+8)==LIMIT; d=a+16 if closed else a+8
                 require(closed or self.q(a+8)<LIMIT,"order record")
+                if not closed: self.last_order=self.b(d+0x38,0xf0)
+                else: self.closed_codes.append(self.u(d+0x100,1))
                 out.append(("status " if closed else "order ")+self.description(d,closed))
         return out,tags
+    def fill_line(self,a,px_at=0x240):
+        """A fill record at a. Events carry the fill with +0x240/+0x248 swapped."""
+        side=[" ".join(map(str,(self.name(self.b(p+0xf8,20)),self.q(p+0xf0),self.s(p+8),"-" if self.b(p+0xf8,20) in PROTECTED_USERS else self.s(p+0xb0)))) for p in (a,a+0x120)]
+        return "fill %s %s %d %d %d %s %d"%(*side,self.q(a+px_at),self.q(a+0x250),self.q(a+0x258),
+                   "/".join(str(self.u(a+0x268+4*i,4)) for i in range(3)),self.u(a+0x274,1))
     def fills(self,R):
-        out=[]
-        for a in (self.q(R+8)+0x278*i for i in range(self.q(R+16))):
-            side=[" ".join(map(str,(self.name(self.b(p+0xf8,20)),self.q(p+0xf0),self.s(p+8),"-" if self.b(p+0xf8,20) in PROTECTED_USERS else self.s(p+0xb0)))) for p in (a,a+0x120)]
-            out.append("fill %s %s %d %d %d %s %d"%(*side,self.q(a+0x240),self.q(a+0x250),self.q(a+0x258),
-                       "/".join(str(self.u(a+0x268+4*i,4)) for i in range(3)),self.u(a+0x274,1)))
-        return out
+        return [self.fill_line(a) for a in (self.q(R+8)+0x278*i for i in range(self.q(R+16)))]
     def state(self):
         B,CH,S=self.B,self.CH,self.S; out=[]
         out.append("book %d %d %d"%(self.q(S+0x38),self.q(B+0x108),self.q(B+0x118)))
@@ -378,7 +410,7 @@ class World(x.Machine):
             cap,ptr,head,n=(self.q(a+0x18+8*i) for i in range(4))
             if n: out.append("reduce %s %s"%(self.name(who),",".join(str(self.q(ptr+8*((head+i)%cap))) for i in range(n))))
         require(not owners,"owner without a user record")
-        opened={self.b(a+0x48,20):self.q(a+0x28) for a in self.index_rows(S+0x968,0x60)}
+        opened={self.b(a+0x48,20):self.q(a+0x28) for a in self.index_rows(S+self.field(0x968),0x60)}
         active,touched=self.address_set(CH+0x110),self.address_set(CH+0x128)
         for a in sorted(self.index_rows(CH+0x60,0x98),key=lambda a:self.b(a+0x80,20)):
             who=self.b(a+0x80,20); pos="-"
@@ -408,7 +440,10 @@ class World(x.Machine):
         else:
             side,px,lots,tif,ro=map(int,f[1:6]); cloid=None if f[6]=="-" else bytes.fromhex(f[6])
             R,EV=self.place(user,side,px,lots,tif,ro,cloid,int(f[7]))
-            out,tags=self.events(EV)
+            ok=self.q(R)!=LIMIT
+            raw=[self.q(R+8)+0x278*i for i in range(self.q(R+16))] if ok else []
+            self.R_fill=lambda j: raw[j]
+            out,tags=self.events(EV,self.fills(R) if ok else [],raw)
             if self.q(R)==LIMIT:
                 code=self.q(R+8); require(code>>63,"error reason")
                 extra=["%016x"%self.q(R+k) for k in (16,24)] if code==LIMIT+6 else ["%016x"%self.q(R+16)] if code==LIMIT+1 else []

@@ -6,8 +6,9 @@
 //! accounts, takes the result back and stores the vaults. Evidence:
 //! `research/work-items/RE-010-i11358-vaults`.
 //!
-//! An action that a leader makes for a vault is refused before it gets here. So a
-//! vault holds only money, and is never the parent of another one.
+//! The leader trades for a vault through `vaultAddress` (`vault_address.rs`), but a
+//! vault action on a vault with positions or orders refuses the block. So the
+//! book of a vault is empty here, and no vault is the parent of another one.
 
 use std::collections::{BTreeMap, BTreeSet};
 
@@ -31,6 +32,8 @@ use crate::sub_accounts::moment;
 use crate::trades::{Venue, main_dex};
 use crate::usd;
 
+mod equities;
+
 /// The tag words of router arms 7, 42, 43 and 44.
 const CREATE: u64 = 0x86 + 7;
 const DISTRIBUTE: u64 = 0x86 + 42;
@@ -46,6 +49,13 @@ pub struct Vaults {
     rows: BTreeMap<Address, Vault>,
     /// Time of the last `vaultTransfer` of anyone, at +0x42a0.
     last_transfer: Option<Moment>,
+}
+
+/// A leadingVaults row at 0x2ed8b10, in wire order.
+#[derive(serde::Serialize)]
+pub(crate) struct LeadingVault<'a> {
+    address: String,
+    name: &'a str,
 }
 
 /// What the actions change. An error of one is a #115 tag.
@@ -84,6 +94,19 @@ impl WithdrawalBook for NoOrders {
 impl Vaults {
     pub fn get(&self, address: &Address) -> Option<&Vault> {
         self.rows.get(address)
+    }
+
+    /// 0x23703e0 collects the table key and name in key order. A closed
+    /// vault still has the vault role but is omitted here.
+    pub(crate) fn leading(&self, leader: &Address) -> Vec<LeadingVault<'_>> {
+        self.rows
+            .iter()
+            .filter(|(_, vault)| vault.leader == *leader && !vault.closed)
+            .map(|(key, vault)| LeadingVault {
+                address: crate::engine::format_hex_20(key),
+                name: &vault.name,
+            })
+            .collect()
     }
 
     /// Run an action of `user`. The outer error refuses the block. The answer is

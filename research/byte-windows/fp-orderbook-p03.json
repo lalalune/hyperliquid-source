@@ -500,6 +500,110 @@
      19
     ]
    }
+  },
+  {
+   "id": "node115-fp-dexreg-set-deployer-label-st-55c8c60",
+   "label": "l1/dex_registry set deployer label: Err 0x108 when the state flag at +0x42ac is set, duplicate deployer label when a GOT check (label, &state+0x7c0 clearinghouses, &state+0x90) is true, deployer label already set when the user is in the IndexMap<H160, String> at +0x2b0, else insert (0x55c8c60)",
+   "component": "dex-registry",
+   "target": "node115",
+   "start": 89951328,
+   "end": 89951767,
+   "target_body_sha256": "e3b3038e0e1d9431a0ef38e1020d7007a2bbba2a053bc150502891a9934ec5ed",
+   "source": {
+    "path": "research/work-items/RE-007-node115-dex-registry-deployer-label/bodies.bin",
+    "encoding": "binary",
+    "offset": 0,
+    "body_sha256": "8bd9be22075e4eefcd846512d1cc56a38e669c02131dbf2996df8b5eaf541743"
+   },
+   "source_kind": "first-party clean-room rebuild",
+   "boundary_basis": "Exact node #115 .text FDE matched by rustc 1.95.0 cargo release (opt-level=3, overflow-checks, 16 CGUs, ThinLTO, jemalloc global allocator) first-party rebuild (one method body written out for two state layouts)",
+   "evidence": "research/work-items/RE-007-node115-dex-registry-deployer-label/records.json",
+   "relocations": {
+    "path": "research/work-items/RE-007-node115-dex-registry-deployer-label/records.json",
+    "pointer": [
+     "records",
+     0,
+     "relocations"
+    ]
+   }
+  },
+  {
+   "id": "node115-fp-dexreg-set-deployer-label-st2-55c8e20",
+   "label": "l1/dex_registry set deployer label: Err 0x108 when the state flag at +0x4e1c is set, duplicate deployer label when a GOT check (label, &state+0x1330 clearinghouses, &state+0x90) is true, deployer label already set when the user is in the IndexMap<H160, String> at +0x2b0, else insert (0x55c8e20)",
+   "component": "dex-registry",
+   "target": "node115",
+   "start": 89951776,
+   "end": 89952215,
+   "target_body_sha256": "fffece3f5fa57435b3a8b0845b490aee4c67c3ce11b39f72c18d9557a50c2003",
+   "source": {
+    "path": "research/work-items/RE-007-node115-dex-registry-deployer-label/bodies.bin",
+    "encoding": "binary",
+    "offset": 439,
+    "body_sha256": "e0590fc21aeae7557f71a227823119557022a839f01834937a7467ed3ecb4255"
+   },
+   "source_kind": "first-party clean-room rebuild",
+   "boundary_basis": "Exact node #115 .text FDE matched by rustc 1.95.0 cargo release (opt-level=3, overflow-checks, 16 CGUs, ThinLTO, jemalloc global allocator) first-party rebuild (one method body written out for two state layouts)",
+   "evidence": "research/work-items/RE-007-node115-dex-registry-deployer-label/records.json",
+   "relocations": {
+    "path": "research/work-items/RE-007-node115-dex-registry-deployer-label/records.json",
+    "pointer": [
+     "records",
+     1,
+     "relocations"
+    ]
+   }
+  },
+  {
+   "id": "node115-fp-orderbook-event-wrapper-st-5af1de0",
+   "label": "l1 books (owner inferred: GOT level lookup 0x3c11570 from l1/src/books.rs, neighbours) action wrapper: level = lookup(&state+0x80, action+0x38, &state+0x4648), empty Vec of 0x2c8-byte events, shared callee 0x5a1d7d0(&state+0x4858, context with the moved 0x58-byte action, level, &state+0x80, state, &events, state+0x4540 word, 20-byte user), then a per-layout event applier takes the events and the state; returns the callee Result (0x5af1de0)",
+   "component": "orderbook",
+   "target": "node115",
+   "start": 95362528,
+   "end": 95362980,
+   "target_body_sha256": "bbd2058e3aefbce8de3ce9150d6e1179df96005876a2192e66a8d73742835c08",
+   "source": {
+    "path": "research/work-items/RE-006-node115-orderbook-p03-event-wrapper/bodies.bin",
+    "encoding": "binary",
+    "offset": 0,
+    "body_sha256": "36aeec5d3d21eb73328cd10ce634c73f8ea205a124123fe0b6d7dbc3419eb7c0"
+   },
+   "source_kind": "first-party clean-room rebuild",
+   "boundary_basis": "Exact node #115 .text FDE matched by rustc 1.95.0 cargo release (opt-level=3, overflow-checks, 16 CGUs, ThinLTO, jemalloc global allocator) first-party rebuild (one wrapper body written out for two state layouts)",
+   "evidence": "research/work-items/RE-006-node115-orderbook-p03-event-wrapper/records.json",
+   "relocations": {
+    "path": "research/work-items/RE-006-node115-orderbook-p03-event-wrapper/records.json",
+    "pointer": [
+     "records",
+     0,
+     "relocations"
+    ]
+   }
+  },
+  {
+   "id": "node115-fp-orderbook-event-wrapper-st2-5af1fb0",
+   "label": "l1 books (owner inferred: GOT level lookup 0x3c11570 from l1/src/books.rs, neighbours) action wrapper: level = lookup(&state+0x80, action+0x38, &state+0x3ad8), empty Vec of 0x2c8-byte events, shared callee 0x5a1d7d0(&state+0x3ce8, context with the moved 0x58-byte action, level, &state+0x80, state, &events, state+0x39d0 word, 20-byte user), then a per-layout event applier takes the events and the state; returns the callee Result (0x5af1fb0)",
+   "component": "orderbook",
+   "target": "node115",
+   "start": 95362992,
+   "end": 95363444,
+   "target_body_sha256": "26ca34e1826786cfa97574c64f2feb020bfbb34b637280d6eda87ff9c72aec76",
+   "source": {
+    "path": "research/work-items/RE-006-node115-orderbook-p03-event-wrapper/bodies.bin",
+    "encoding": "binary",
+    "offset": 452,
+    "body_sha256": "d9dbc0bd8e1a82674c9087284812cc662f64628c080a22623c92183593c0710d"
+   },
+   "source_kind": "first-party clean-room rebuild",
+   "boundary_basis": "Exact node #115 .text FDE matched by rustc 1.95.0 cargo release (opt-level=3, overflow-checks, 16 CGUs, ThinLTO, jemalloc global allocator) first-party rebuild (one wrapper body written out for two state layouts)",
+   "evidence": "research/work-items/RE-006-node115-orderbook-p03-event-wrapper/records.json",
+   "relocations": {
+    "path": "research/work-items/RE-006-node115-orderbook-p03-event-wrapper/records.json",
+    "pointer": [
+     "records",
+     1,
+     "relocations"
+    ]
+   }
   }
  ]
 }

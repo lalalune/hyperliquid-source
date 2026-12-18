@@ -241,6 +241,40 @@ class TestCollectionsMonomorphCensus115(unittest.TestCase):
                        dict(source='616263', source_length=3, source_sha256=owner['target_body_sha256'])):
             self.assertFalse(check(packet, dict(row, **change), owner))
 
+    def test_repeated_census_comparison_requires_both_own_digests(self):
+        # RE-004-node115-pair-indices and RE-005-ser-a-greeting-records list
+        # this census's own body against the same #115 bytes without an id.
+        check = self.mod.repeats_census_comparison
+        by_extent = {(w['start'], w['end']): w for w in self.doc['windows']}
+        for rel, start in (('RE-004-node115-pair-indices/census.json', 0x231dc90),
+                           ('RE-005-ser-a-greeting-records/records.json', 0x231e050)):
+            rows = json.loads((PACKET.parent / rel).read_bytes())['records']
+            row, = [r for r in rows if r.get('start') == start]
+            original = by_extent[row['start'], row['end']]
+            self.assertTrue(check(row, original))
+            self.assertFalse(check(row, None))
+            self.assertFalse(check(dict(row, id='claimed'), original))
+            for key in ('source_body_sha256', 'target_body_sha256'):
+                self.assertFalse(check(dict(row, **{key: '0' * 64}), original))
+                self.assertFalse(check({k: v for k, v in row.items() if k != key}, original))
+
+    def test_registered_owner_copy_must_equal_live_row(self):
+        # RE-012-i3921-info-api-rebuild-coin-helper/helpers.json copies the
+        # registry row that holds node115-coll-w12-2ef3770.
+        check = self.mod.repeats_registered_owner
+        uid = 'node115-coll-w12-2ef3770'
+        owner, = [w for w in byte_progress.load_registry(ROOT)['windows'] if w['id'] == uid]
+        original, = [w for w in self.doc['windows'] if w['id'] == uid]
+        rows = json.loads((PACKET.parent / 'RE-012-i3921-info-api-rebuild-coin-helper/helpers.json').read_bytes())
+        row, = [r for r in rows if r.get('id') == uid]
+        self.assertTrue(check(row, owner, original))
+        self.assertFalse(check(row, None, original))
+        self.assertFalse(check(row, owner, None))
+        for change in (dict(id='node115-other'), dict(end=row['end'] + 1),
+                       dict(target_body_sha256='0' * 64), dict(source=dict(row['source'], offset=0))):
+            self.assertFalse(check(dict(row, **change), owner, original))
+        self.assertFalse(check(row, dict(owner, label='other'), original))
+
     def test_manifest_and_licenses(self):
         manifest = PACKET / 'MANIFEST.sha256'
         self.assertTrue(manifest.is_file())

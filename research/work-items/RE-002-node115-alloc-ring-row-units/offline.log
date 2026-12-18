@@ -8,7 +8,7 @@ release: 1.95.0
 LLVM version: 22.1.2
 rc=0
 + python3 -B research/work-items/RE-002-node115-alloc-ring-row-units/rebuild.py --build work/fbuild
-{"functions": 38, "windows": 71, "bytes": 56029, "relocation_fields": 474}
+{"functions": 42, "windows": 77, "bytes": 58011, "relocation_fields": 518}
 rc=0
 + python3 -B research/work-items/RE-002-node115-alloc-ring-row-units/rebuild.py --controls work/fcontrols
 {"layout": "a16_ou_c2", "window": "0x3daf1e0", "units": 1, "functions": []}
@@ -24,14 +24,20 @@ rc=0
 {"layout": "a20_o9_c6", "window": "0x3db2f90", "units": 6, "functions": [[1109, "equal"]]}
 {"layout": "a20_o9_c6", "window": "0x3db2f90", "units": 8, "functions": [[649, "different"]]}
 {"layout": "a20_o9_c6", "window": "0x3db2f90", "units": 16, "functions": [[649, "different"]]}
+{"layout": "o162_vecdrop_c4", "window": "0x3da7670", "units": 1, "functions": []}
+{"layout": "o162_vecdrop_c4", "window": "0x3da7670", "units": 2, "functions": []}
+{"layout": "o162_vecdrop_c4", "window": "0x3da7670", "units": 3, "functions": [[119, "equal"]]}
+{"layout": "o162_vecdrop_c4", "window": "0x3da7670", "units": 4, "functions": [[119, "equal"]]}
+{"layout": "o162_vecdrop_c4", "window": "0x3da7670", "units": 8, "functions": [[119, "equal"]]}
+{"layout": "o162_vecdrop_c4", "window": "0x3da7670", "units": 16, "functions": [[119, "equal"]]}
 rc=0
 + python3 -B research/work-items/RE-002-node115-alloc-ring-row-units/rebuild.py
-{"functions": 38, "windows": 71, "bytes": 56029, "relocation_fields": 474}
+{"functions": 42, "windows": 77, "bytes": 58011, "relocation_fields": 518}
 rc=0
 + python3 -B -m unittest tests/test_node115_alloc_ring_row_units.py
 ...
 ----------------------------------------------------------------------
-Ran 3 tests in 7.121s
+Ran 3 tests in 3.091s
 
 OK
 rc=0

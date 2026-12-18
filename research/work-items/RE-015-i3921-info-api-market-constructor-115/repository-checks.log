@@ -1,0 +1,98 @@
+python3 tools/artifacts.py verify
+SHA-256 OK: artifacts/keys/pub_key.asc
+SHA-256 OK: artifacts/node/115/hl-node
+SHA-256 OK: artifacts/node/115/hl-node.asc
+SHA-256 OK: artifacts/node/115/node_metadata.json
+SHA-256 OK: artifacts/visor/captured/hl-visor
+SHA-256 OK: artifacts/visor/captured/hl-visor.asc
+Valid signature: artifacts/node/115/hl-node
+Valid signature: artifacts/visor/captured/hl-visor
+Pinned upstream binary, signature and public key match.
+python3 tools/verify_imports.py
+Verified 39 imported files and all pinned source repositories.
+python3 tools/verify_packets.py
+Verified 11244 evidence-packet manifests and 83866 entries (2 grandfathered rows reference no committed file).
+python3 tools/run_tests.py
+
+[1/3443] test_abci_alt_decode_elem_slice_drop_115.py
+test_body_bindings_census_controls_and_registry (test_abci_alt_decode_elem_slice_drop_115.AbciAltDecodeElemSliceDrop115.test_body_bindings_census_controls_and_registry) ... ok
+
+----------------------------------------------------------------------
+Ran 1 test in 2.190s
+
+OK
+
+[2/3443] test_abci_apply_block_guards_115.py
+test_all_four_negative_controls_are_rejected (test_abci_apply_block_guards_115.AbciApplyBlockGuards115Tests.test_all_four_negative_controls_are_rejected) ... ok
+test_committed_records_verify_against_node115 (test_abci_apply_block_guards_115.AbciApplyBlockGuards115Tests.test_committed_records_verify_against_node115) ... ok
+test_records_match_deterministic_builder (test_abci_apply_block_guards_115.AbciApplyBlockGuards115Tests.test_records_match_deterministic_builder) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.633s
+
+OK
+
+[3/3443] test_abci_atomic_ptc_rmp_serialize_115.py
+test_bodies_bindings_census_controls_and_registry (test_abci_atomic_ptc_rmp_serialize_115.AbciAtomicPtcRmpSerialize115.test_bodies_bindings_census_controls_and_registry) ... ok
+
+----------------------------------------------------------------------
+Ran 1 test in 2.361s
+
+OK
+
+[4/3443] test_abci_batch_fold_115.py
+test_body_matches_target_and_rejects_corruption (test_abci_batch_fold_115.AbciBatchFold115.test_body_matches_target_and_rejects_corruption) ... ok
+test_called_once_by_the_compact_runner (test_abci_batch_fold_115.AbciBatchFold115.test_called_once_by_the_compact_runner) ... ok
+test_controls_are_rejected (test_abci_batch_fold_115.AbciBatchFold115.test_controls_are_rejected) ... ok
+test_every_relocation_destination (test_abci_batch_fold_115.AbciBatchFold115.test_every_relocation_destination) ... ok
+test_probe_sources_are_the_recorded_ones (test_abci_batch_fold_115.AbciBatchFold115.test_probe_sources_are_the_recorded_ones) ... ok
+test_window_is_disjoint_and_first_party (test_abci_batch_fold_115.AbciBatchFold115.test_window_is_disjoint_and_first_party) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 3.032s
+
+OK
+
+[5/3443] test_abci_batch_placement_115.py
+test_complete_replay_and_prior_compiler_objects (test_abci_batch_placement_115.BatchPlacement.test_complete_replay_and_prior_compiler_objects) ... ok
+test_reject_bad_extent_and_relocation_shapes (test_abci_batch_placement_115.BatchPlacement.test_reject_bad_extent_and_relocation_shapes) ... ok
+test_wrong_collector_and_all_masked_field_changes_fail_raw (test_abci_batch_placement_115.BatchPlacement.test_wrong_collector_and_all_masked_field_changes_fail_raw) ... ok
+test_zeroed_bodies_still_predict_all_fields (test_abci_batch_placement_115.BatchPlacement.test_zeroed_bodies_still_predict_all_fields) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 4.457s
+
+OK
+
+[6/3443] test_abci_batch_runner_115.py
+test_bodies_match_target_and_reject_corruption (test_abci_batch_runner_115.AbciBatchRunner115.test_bodies_match_target_and_reject_corruption) ... ok
+test_constants_are_read_and_equal_target (test_abci_batch_runner_115.AbciBatchRunner115.test_constants_are_read_and_equal_target) ... ok
+test_controls_are_rejected (test_abci_batch_runner_115.AbciBatchRunner115.test_controls_are_rejected) ... ok
+test_every_relocation_destination (test_abci_batch_runner_115.AbciBatchRunner115.test_every_relocation_destination) ... ok
+test_only_the_second_runner_calls_the_histogram (test_abci_batch_runner_115.AbciBatchRunner115.test_only_the_second_runner_calls_the_histogram) ... ok
+test_windows_are_disjoint_and_dependency_tagged (test_abci_batch_runner_115.AbciBatchRunner115.test_windows_are_disjoint_and_dependency_tagged) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 3.112s
+
+OK
+
+[7/3443] test_abci_batch_runner_parallel_115.py
+test_a_source_body_takes_credit_for_one_set_of_destinations (test_abci_batch_runner_parallel_115.AbciBatchRunnerParallel115.test_a_source_body_takes_credit_for_one_set_of_destinations) ... ok
+test_bodies_match_target_and_reject_corruption (test_abci_batch_runner_parallel_115.AbciBatchRunnerParallel115.test_bodies_match_target_and_reject_corruption) ... ok
+test_controls_are_rejected (test_abci_batch_runner_parallel_115.AbciBatchRunnerParallel115.test_controls_are_rejected) ... ok
+test_every_relocation_destination (test_abci_batch_runner_parallel_115.AbciBatchRunnerParallel115.test_every_relocation_destination) ... ok
+test_one_symbol_for_each_destination (test_abci_batch_runner_parallel_115.AbciBatchRunnerParallel115.test_one_symbol_for_each_destination) ... ok
+test_runner_is_called_once_and_calls_no_histogram (test_abci_batch_runner_parallel_115.AbciBatchRunnerParallel115.test_runner_is_called_once_and_calls_no_histogram) ... ok
+test_source_is_the_committed_probe_of_the_first_two_runners (test_abci_batch_runner_parallel_115.AbciBatchRunnerParallel115.test_source_is_the_committed_probe_of_the_first_two_runners) ... ok
+test_windows_are_disjoint_and_only_the_runner_is_first_party (test_abci_batch_runner_parallel_115.AbciBatchRunnerParallel115.test_windows_are_disjoint_and_only_the_runner_is_first_party) ... ok
+
+----------------------------------------------------------------------
+Ran 8 tests in 4.241s
+
+OK
+
+[8/3443] test_abci_behavior_emulation_115.py
+test_live_emulation_and_corruption_controls (test_abci_behavior_emulation_115.AbciBehaviorEmulation115Test.test_live_emulation_and_corruption_controls) ... 
+Interrupted; unittest inventory is incomplete.
+make: *** [Makefile:16: test] Error 130

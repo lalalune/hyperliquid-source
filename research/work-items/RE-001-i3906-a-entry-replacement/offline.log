@@ -1,0 +1,2153 @@
+RE-001-i3906-a-entry-replacement / foundation / Issue #3906
+Target #115 SHA-256 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Baseline e6b87194d850e790d01aad51d643b11f6ec23987, Linux x86_64, Python 3.12.3, Binutils 2.42.
+Two fresh compiler invocations; retained dependencies; no captured executable or probe execution.
+UNMATCHED: source 475 B / target 507 B. Zero identity credit.
+
+$ python3 research/work-items/RE-001-i3906-a-entry-replacement/verify.py
+rustc 1.95.0 (59807616e 2026-04-14)
+warning: unexpected `cfg` condition value: `mipsel`
+  --> /workspace/workers/foundation-a/src/node115-risk-spot-keyed-refresh/vendor/tikv-jemallocator-0.6.0/src/lib.rs:48:5
+   |
+48 |     target_arch = "mipsel",
+   |     ^^^^^^^^^^^^^^--------
+   |                   |
+   |                   help: there is a expected value with a similar name: `"mips64"`
+   |
+   = note: expected values for `target_arch` are: `aarch64`, `amdgpu`, `arm`, `arm64ec`, `avr`, `bpf`, `csky`, `hexagon`, `loongarch32`, `loongarch64`, `m68k`, `mips`, `mips32r6`, `mips64`, `mips64r6`, `msp430`, `nvptx64`, `powerpc`, `powerpc64`, `riscv32`, `riscv64`, `s390x`, `sparc`, `sparc64`, `wasm32`, `wasm64`, `x86`, `x86_64`, and `xtensa`
+   = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+   = note: `#[warn(unexpected_cfgs)]` on by default
+
+warning: unexpected `cfg` condition value: `powerpc64le`
+  --> /workspace/workers/foundation-a/src/node115-risk-spot-keyed-refresh/vendor/tikv-jemallocator-0.6.0/src/lib.rs:57:5
+   |
+57 |     target_arch = "powerpc64le",
+   |     ^^^^^^^^^^^^^^-------------
+   |                   |
+   |                   help: there is a expected value with a similar name: `"powerpc64"`
+   |
+   = note: expected values for `target_arch` are: `aarch64`, `amdgpu`, `arm`, `arm64ec`, `avr`, `bpf`, `csky`, `hexagon`, `loongarch32`, `loongarch64`, `m68k`, `mips`, `mips32r6`, `mips64`, `mips64r6`, `msp430`, `nvptx64`, `powerpc`, `powerpc64`, `riscv32`, `riscv64`, `s390x`, `sparc`, `sparc64`, `wasm32`, `wasm64`, `x86`, `x86_64`, and `xtensa`
+   = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+warning: `tikv-jemallocator` (lib) generated 2 warnings
+   Compiling entry-probe v0.1.0 (/workspace/workers/foundation-a/work/foundation-a/entry-replacement)
+    Finished `release` profile [optimized] target(s) in 2.32s
+build 1: complete compiler FDE 475 B, sha256 6396da43f2551627e29de1690516b81cb20cec049dd8c9661bd131a6a5c7c62c
+warning: unexpected `cfg` condition value: `mipsel`
+  --> /workspace/workers/foundation-a/src/node115-risk-spot-keyed-refresh/vendor/tikv-jemallocator-0.6.0/src/lib.rs:48:5
+   |
+48 |     target_arch = "mipsel",
+   |     ^^^^^^^^^^^^^^--------
+   |                   |
+   |                   help: there is a expected value with a similar name: `"mips64"`
+   |
+   = note: expected values for `target_arch` are: `aarch64`, `amdgpu`, `arm`, `arm64ec`, `avr`, `bpf`, `csky`, `hexagon`, `loongarch32`, `loongarch64`, `m68k`, `mips`, `mips32r6`, `mips64`, `mips64r6`, `msp430`, `nvptx64`, `powerpc`, `powerpc64`, `riscv32`, `riscv64`, `s390x`, `sparc`, `sparc64`, `wasm32`, `wasm64`, `x86`, `x86_64`, and `xtensa`
+   = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+   = note: `#[warn(unexpected_cfgs)]` on by default
+
+warning: unexpected `cfg` condition value: `powerpc64le`
+  --> /workspace/workers/foundation-a/src/node115-risk-spot-keyed-refresh/vendor/tikv-jemallocator-0.6.0/src/lib.rs:57:5
+   |
+57 |     target_arch = "powerpc64le",
+   |     ^^^^^^^^^^^^^^-------------
+   |                   |
+   |                   help: there is a expected value with a similar name: `"powerpc64"`
+   |
+   = note: expected values for `target_arch` are: `aarch64`, `amdgpu`, `arm`, `arm64ec`, `avr`, `bpf`, `csky`, `hexagon`, `loongarch32`, `loongarch64`, `m68k`, `mips`, `mips32r6`, `mips64`, `mips64r6`, `msp430`, `nvptx64`, `powerpc`, `powerpc64`, `riscv32`, `riscv64`, `s390x`, `sparc`, `sparc64`, `wasm32`, `wasm64`, `x86`, `x86_64`, and `xtensa`
+   = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+warning: `tikv-jemallocator` (lib) generated 2 warnings
+   Compiling entry-probe v0.1.0 (/workspace/workers/foundation-a/work/foundation-a/entry-replacement)
+    Finished `release` profile [optimized] target(s) in 2.25s
+build 2: complete compiler FDE 475 B, sha256 6396da43f2551627e29de1690516b81cb20cec049dd8c9661bd131a6a5c7c62c
+#115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301: 507 target bytes versus 475 source bytes; zero credit
+No target executable or compiler probe executed; no operands placed.
+
+exit_status=0
+
+$ python3 -m unittest -v tests/test_foundation_a_entry_replacement_115.py
+test_call_order_data_got_and_unwind (tests.test_foundation_a_entry_replacement_115.EntryReplacement.test_call_order_data_got_and_unwind) ... ok
+test_each_target_destination (tests.test_foundation_a_entry_replacement_115.EntryReplacement.test_each_target_destination) ... ok
+test_every_compiler_byte_and_extent (tests.test_foundation_a_entry_replacement_115.EntryReplacement.test_every_compiler_byte_and_extent) ... ok
+test_full_extents_remain_uncredited (tests.test_foundation_a_entry_replacement_115.EntryReplacement.test_full_extents_remain_uncredited) ... ok
+test_no_truncation_or_upgrade_to_match (tests.test_foundation_a_entry_replacement_115.EntryReplacement.test_no_truncation_or_upgrade_to_match) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 0.268s
+
+OK
+
+exit_status=0
+
+$ cargo +1.95.0 test --offline --locked --manifest-path src/node115-base/Cargo.toml
+warning: patch `bitflags v2.13.2 (/workspace/workers/foundation-a/src/node115-l1-block-number-precompile/vendor/bitflags-2.13.2)` was not used in the crate graph
+help: Check that the patched package version and available features are compatible
+      with the dependency requirements. If the patch has a different version from
+      what is locked in the Cargo.lock file, run `cargo update` to use the new
+      version. This may also occur with an optional dependency that is not enabled.
+warning: unexpected `cfg` condition value: `bench`
+   --> vendor/chrono-0.4.38/src/lib.rs:504:13
+    |
+504 | #![cfg_attr(feature = "bench", feature(test))] // lib stability features as per RFC #507
+    |             ^^^^^^^^^^^^^^^^^
+    |
+    = note: expected values for `feature` are: `__internal_bench`, `alloc`, `android-tzdata`, `arbitrary`, `clock`, `default`, `iana-time-zone`, `js-sys`, `libc`, `now`, `oldtime`, `pure-rust-locales`, `rkyv`, `rkyv-16`, `rkyv-32`, `rkyv-64`, `rkyv-validation`, `serde`, `std`, `unstable-locales`, `wasm-bindgen`, `wasmbind`, `winapi`, and `windows-targets`
+    = help: consider adding `bench` as a feature in `Cargo.toml`
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+    = note: `#[warn(unexpected_cfgs)]` on by default
+
+warning: `chrono` (lib) generated 1 warning
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> vendor/anyhow-1.0.86/src/error.rs:405:18
+    |
+405 |     pub fn chain(&self) -> Chain {
+    |                  ^^^^^     ^^^^^ the same lifetime is hidden here
+    |                  |
+    |                  the lifetime is elided here
+    |
+    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+    = note: `#[warn(mismatched_lifetime_syntaxes)]` on by default
+help: use `'_` for type paths
+    |
+405 |     pub fn chain(&self) -> Chain<'_> {
+    |                                 ++++
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> vendor/anyhow-1.0.86/src/error.rs:731:20
+    |
+731 | fn no_backtrace(e: Ref<ErrorImpl>) -> Option<&Backtrace> {
+    |                    ^^^^^^^^^^^^^^            ^^^^^^^^^^ the same lifetime is elided here
+    |                    |
+    |                    the lifetime is hidden here
+    |
+    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+    |
+731 | fn no_backtrace(e: Ref<'_, ErrorImpl>) -> Option<&Backtrace> {
+    |                        +++
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> vendor/anyhow-1.0.86/src/error.rs:856:35
+    |
+856 | unsafe fn context_backtrace<C>(e: Ref<ErrorImpl>) -> Option<&Backtrace>
+    |                                   ^^^^^^^^^^^^^^            ^^^^^^^^^^ the same lifetime is elided here
+    |                                   |
+    |                                   the lifetime is hidden here
+    |
+    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+    |
+856 | unsafe fn context_backtrace<C>(e: Ref<'_, ErrorImpl>) -> Option<&Backtrace>
+    |                                       +++
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> vendor/anyhow-1.0.86/src/error.rs:894:14
+    |
+894 |     fn erase(&self) -> Ref<ErrorImpl> {
+    |              ^^^^^     ^^^^^^^^^^^^^^ the same lifetime is hidden here
+    |              |
+    |              the lifetime is elided here
+    |
+    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+    |
+894 |     fn erase(&self) -> Ref<'_, ErrorImpl> {
+    |                            +++
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> vendor/anyhow-1.0.86/src/error.rs:903:38
+    |
+903 |     pub(crate) unsafe fn error(this: Ref<Self>) -> &(dyn StdError + Send + Sync + 'static) {
+    |                                      ^^^^^^^^^     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ the same lifetime is elided here
+    |                                      |
+    |                                      the lifetime is hidden here
+    |
+    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+    |
+903 |     pub(crate) unsafe fn error(this: Ref<'_, Self>) -> &(dyn StdError + Send + Sync + 'static) {
+    |                                          +++
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> vendor/anyhow-1.0.86/src/error.rs:910:42
+    |
+910 |     pub(crate) unsafe fn error_mut(this: Mut<Self>) -> &mut (dyn StdError + Send + Sync + 'static) {
+    |                                          ^^^^^^^^^     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ the same lifetime is elided here
+    |                                          |
+    |                                          the lifetime is hidden here
+    |
+    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+    |
+910 |     pub(crate) unsafe fn error_mut(this: Mut<'_, Self>) -> &mut (dyn StdError + Send + Sync + 'static) {
+    |                                              +++
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> vendor/anyhow-1.0.86/src/error.rs:926:42
+    |
+926 |     pub(crate) unsafe fn backtrace(this: Ref<Self>) -> &Backtrace {
+    |                                          ^^^^^^^^^     ^^^^^^^^^^ the same lifetime is elided here
+    |                                          |
+    |                                          the lifetime is hidden here
+    |
+    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+    |
+926 |     pub(crate) unsafe fn backtrace(this: Ref<'_, Self>) -> &Backtrace {
+    |                                              +++
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+  --> vendor/anyhow-1.0.86/src/ptr.rs:48:19
+   |
+48 |     pub fn by_ref(&self) -> Ref<T> {
+   |                   ^^^^^     ^^^^^^ the same lifetime is hidden here
+   |                   |
+   |                   the lifetime is elided here
+   |
+   = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+   |
+48 |     pub fn by_ref(&self) -> Ref<'_, T> {
+   |                                 +++
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+  --> vendor/anyhow-1.0.86/src/ptr.rs:55:19
+   |
+55 |     pub fn by_mut(&mut self) -> Mut<T> {
+   |                   ^^^^^^^^^     ^^^^^^ the same lifetime is hidden here
+   |                   |
+   |                   the lifetime is elided here
+   |
+   = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+   |
+55 |     pub fn by_mut(&mut self) -> Mut<'_, T> {
+   |                                     +++
+
+warning: `anyhow` (lib) generated 9 warnings (run `cargo fix --lib -p anyhow` to apply 9 suggestions)
+   Compiling node115-base v0.1.0 (/workspace/workers/foundation-a/src/node115-base)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 10.02s
+     Running unittests src/lib.rs (src/node115-base/target/debug/deps/node115_base-da97cd21f57d2cf5)
+
+running 77 tests
+test api_url::tests::dispatch_uses_the_low_two_bits_and_the_display_name_is_separate ... ok
+test accumulator::tests::accumulator_layout_matches_the_hourly_writer_and_the_entry_stride ... ok
+test api_url::tests::fixed_and_socket_routes_skip_configuration ... ok
+test accumulator::tests::both_counters_saturate_and_the_signed_sum_can_move_back ... ok
+test cadence::tests::conversion_rounds_to_even_then_uses_bounded_microseconds_on_failure ... ok
+test cadence::tests::first_record_rollback_midnight_equality_and_overflow ... ok
+test crit_msg::repeat_tests::ignored_short_hit_restores_count_and_rearms_only_short ... ok
+test crit_msg::repeat_tests::only_an_unmatched_production_long_hit_can_poll ... ok
+test crit_msg::repeat_tests::suppressed_count_saturates_before_draining ... ok
+test comparison_entry::tests::compares_in_order_once_per_key_across_promotion ... ok
+test crit_msg::tests::hour_is_part_of_the_key_and_date_is_per_slot ... ok
+test crit_msg::tests::file_and_line_separate_counts_and_saturation_does_not_survive_date_change ... ok
+test curl::tests::absent_body_and_timeout_are_independent ... ok
+test daily_liner::tests::registration_and_writer_offsets_match_the_release_path ... ok
+test data_cache::tests::only_the_complete_state_key_selects_rmp ... ok
+test data_cache::tests::build_both_levels_without_normalizing ... ok
+test file_age::tests::fractions_are_truncated_before_adding_seconds ... ok
+test file_value::tests::direct_value_bypasses_cache_and_reporter ... ok
+test daily_liner::tests::nonzero_local_flag_flushes_and_a_missing_stream_skips_publication ... ok
+test l1_map::tests::lazy_insert_reads_the_input_only_on_a_miss ... ok
+test l1_map::tests::insert_transfers_vector_ownership_across_promotion ... ok
+test fu::tests::successful_attempt_is_made_once ... ok
+test limited_display::tests::byte_budget_applies_across_writes_and_marks_exact_exhaustion ... ok
+test l1_map::tests::small_and_large_entry_operations_match ... ok
+test limited_display::tests::propagates_output_and_suffix_write_errors ... ok
+test lock_id::tests::release_forgets_both_directions_but_keeps_unrelated_pairs ... ok
+test log_settings::signature_tests::scalar_decimal_and_recovery_byte_debug ... ok
+test log_settings::signature_tests::wallet_result_layout ... ok
+test occurrences::counter_tests::an_expired_maximum_resets_before_checked_addition ... ok
+test occurrences::counter_tests::sites_are_independent_and_the_first_event_anchors_the_hour ... ok
+test production::tests::client_runs_without_polling_and_checks_repeat_only_when_ready ... ok
+test registration::token_tests::concurrent_claims_hold_one_unsuffixed_name_until_release ... ok
+test lock_id::tests::release_reports_missing_and_wrong_rows_after_removing_them ... ok
+test repeat_throttle::tests::earlier_readings_count_toward_the_next_short_drain ... ok
+test repeat_throttle::tests::effective_flag_and_location_partition_the_table ... ok
+test repeat_throttle::tests::primary_skips_short_and_preserves_suppressed_count ... ok
+test restart::tests::only_expand_an_initial_tilde_slash_once ... ok
+test repeat_throttle::tests::ignored_first_hit_keeps_the_inserted_row ... ok
+test restart::tests::require_one_whole_unsigned_json_integer ... ok
+test ring_search::tests::flag_breaks_ties_after_unsigned_word ... ok
+test ring_search::tests::signed_first_field_then_unsigned_tiebreaks ... ok
+test cadence::tests::only_environment_errors_select_the_default ... ok
+test file_read::tests::line_count_checks_only_the_first_field ... ok
+test file_read::tests::line_count_passes_the_whole_path_and_propagates_failure ... ok
+test runtime_utils::tests::strict_quorum_at_native_stake_width ... ok
+test runtime_utils::file_mod_time_tracker::value_tests::report_includes_the_prefix_in_the_limit ... ok
+test runtime_utils::worker_pool::tests::halves_before_clamping_and_accepts_reversed_bounds ... ok
+test runtime_utils::worker_pool::tests::nonzero_floor_applies_even_to_an_upper_bound_of_zero ... ok
+test occurrences::counter_tests::unexpired_maximum_cannot_wrap - should panic ... ok
+test scheduled::tests::first_handoff_installs_both_timers_in_order ... ok
+test occurrences::counter_tests::one_counter_across_threads_reports_each_power_once ... ok
+test registration::token_tests::key_is_a_joined_string_and_suffix_runs_after_unlock ... ok
+test sequenced_entry::tests::vacant_only_across_promotion_and_saturation ... ok
+test scheduled::tests::observer_rearms_only_after_completion ... ok
+test scheduled::tests::unnamed_tasks_detach_without_initialization ... ok
+test short_string::tests::index_selects_the_low_byte_of_the_suffix ... ok
+test short_string::tests::inline_limit_counts_utf8_bytes_even_when_high_bytes_are_zero ... ok
+test sleep_retry::tests::explicit_empty_schedule_runs_once_and_preserves_display ... ok
+test runtime_utils::file_mod_time_tracker::value_tests::cached_read_truncates_at_a_character_boundary ... ok
+test sleep_retry::tests::failed_attempt_replaces_previous_error_after_call ... ok
+test tagged_key::tests::scalar_order_and_unsigned_pair_ties_across_wrap ... ok
+test vote_support::tests::support_is_created_once_and_keeps_voter_types_separate ... ok
+test api_url::tests::sandbox_keys_are_distinct_and_required ... ok
+test curl::tests::failed_write_never_installs_cleanup ... ok
+test curl::tests::wait_holds_guard_on_success_and_unwind ... ok
+test file_value::tests::tracked_value_survives_repeated_reports ... ok
+test wide_key::tests::borrow_across_limbs_and_wrapped_lookup ... ok
+test runtime_utils::worker_pool::tests::reports_the_build_error - should panic ... ok
+test sleep_retry::tests::success_does_not_consume_remaining_delays ... ok
+test curl::tests::write_before_output_and_cleanup_after_use ... ok
+test fu::tests::marker_preserves_directory_spelling_and_discards_the_error ... ok
+test scheduled::tests::failed_initializer_drops_the_user_task_and_poisons_the_guard ... ok
+test scheduled::tests::both_zeros_bypass_timer_but_positive_subnanosecond_waits ... ok
+test file_read::tests::plain_reads_and_document_dispatch ... ok
+test restart::tests::reload_setting_and_apply_the_minimum_after_errors ... ok
+test curl::tests::output_retries_with_a_fresh_copy_and_one_guard ... ok
+test sleep_retry::tests::default_waits_allow_three_retries ... ok
+
+test result: ok. 77 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.08s
+
+     Running tests/accumulator.rs (src/node115-base/target/debug/deps/accumulator-6cb692c505352ed5)
+
+running 1 test
+test first_sample_strict_deadline_late_samples_and_midnight_rotation ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/api_url_socket.rs (src/node115-base/target/debug/deps/api_url_socket-22cdff7c584029a6)
+
+running 2 tests
+test explicit_ipv4_port_is_never_defaulted_or_elided ... ok
+test ipv6_scope_is_literal_and_only_present_when_nonzero ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/behavior_emulation_115.rs (src/node115-base/target/debug/deps/behavior_emulation_115-fa275e9119f68e23)
+
+running 1 test
+test matches_all_140_emulated_node115_foundation_vectors ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/blocking.rs (src/node115-base/target/debug/deps/blocking-bc974574ecdf2658)
+
+running 2 tests
+test direct_mode_skips_the_adapter_and_moves_the_result ... ok
+test every_nonzero_mode_uses_the_adapter_once ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/bucket_restart.rs (src/node115-base/target/debug/deps/bucket_restart-2e397bb151a2b2a5)
+
+running 3 tests
+test restart_stores_floor_quotient_then_period ... ok
+test pre_epoch_clock_clamps_to_bucket_zero ... ok
+test leap_fraction_and_far_dates_keep_whole_milliseconds ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/bucket_run.rs (src/node115-base/target/debug/deps/bucket_run-853747d8bc7bad61)
+
+running 3 tests
+test independent_guards_share_exact_names_only ... ok
+test work_precedes_observer_lock_and_only_first_settings_apply ... ok
+test unwind_consumes_bucket_without_recording_or_acquiring ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/bucket_window.rs (src/node115-base/target/debug/deps/bucket_window-86ca52779ebe03b5)
+
+running 2 tests
+test later_time_and_interval_cap ... ok
+test initial_bucket_is_floored_at_one_year ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/build_mode.rs (src/node115-base/target/debug/deps/build_mode-2d7db5d0d4c326f0)
+
+running 3 tests
+test includes_program_and_skips_only_long_flags ... ok
+test trim_uses_the_target_white_space_set_and_preserves_case ... ok
+test cham_directory_has_no_file_component - should panic ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/calendar_hour.rs (src/node115-base/target/debug/deps/calendar_hour-96a96a3354176adb)
+
+running 1 test
+test hour_of_day ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/cgroup_v2.rs (src/node115-base/target/debug/deps/cgroup_v2-c076931e4a48848e)
+
+running 2 tests
+test quota_text_feeds_the_existing_publication_step ... ok
+test tokens_are_unsigned_and_separated_by_one_ascii_space ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/cid_address.rs (src/node115-base/target/debug/deps/cid_address-8cd30b9802a8c5f8)
+
+running 4 tests
+test address_body_length_prefix_and_hex_pairs ... ok
+test address_errors_follow_byte_width_then_boundary_then_padding ... ok
+test cid_row_retains_the_boundary_error ... ok
+test row_failure_preserves_the_existing_key_order ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/collector_calendar.rs (src/node115-base/target/debug/deps/collector_calendar-02abd771d3c735ca)
+
+running 2 tests
+test reject_invalid_inputs_before_rendering ... ok
+test collector_calendar_day_edges ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.27s
+
+     Running tests/collector_producer.rs (src/node115-base/target/debug/deps/collector_producer-896be3a4c9df61c3)
+
+running 1 test
+test filter_before_clock_and_publish_only_complete_batches ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/collector_sample.rs (src/node115-base/target/debug/deps/collector_sample-16e6befb1d55051e)
+
+running 2 tests
+test clock_failure_boundaries ... ok
+test one_sample_through_projection_rotation_and_write ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/collector_writer.rs (src/node115-base/target/debug/deps/collector_writer-3d7db068fcde9533)
+
+running 1 test
+test one_reading_controls_the_file_and_frame ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/crit_msg_repeat.rs (src/node115-base/target/debug/deps/crit_msg_repeat-8014d00e9ce05021)
+
+running 3 tests
+test ignored_long_hit_preserves_both_short_deadline_and_pending_count ... ok
+test ignored_short_drain_returns_to_the_effective_key ... ok
+test long_gate_skips_short_gate_and_preserves_pending_repeats ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/daily_liner.rs (src/node115-base/target/debug/deps/daily_liner-a4d81ae58619b82b)
+
+running 8 tests
+test an_unused_stream_opens_when_replaced_or_dropped ... ok
+test generated_suffix_hashes_the_quoted_name ... ok
+test attempts_publish_time_and_the_two_flags_control_extra_flush ... ok
+test rotates_in_both_directions_and_removes_only_empty_daily_files ... ok
+test failed_release_installs_the_new_writer_before_unwinding ... ok
+test panicking_encoder_commits_rotation_but_skips_timestamp_and_partial_bytes ... ok
+test registrations_release_only_the_key_they_own ... ok
+test hourly_rotation_unwinds_differently_during_preparation_and_release ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/daily_release.rs (src/node115-base/target/debug/deps/daily_release-296a61b1f2d89b7b)
+
+running 1 test
+test failed_final_flush_releases_the_directory_registration ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/ema.rs (src/node115-base/target/debug/deps/ema-8f7e8da901d9c203)
+
+running 5 tests
+test elapsed_weight_and_decay_use_the_same_fractional_span ... ok
+test both_cutoffs_are_exclusive_and_thirty_seconds_can_cross_midnight ... ok
+test fused_numerator_retains_the_roundoff_after_cancellation ... ok
+test old_time_rejected_but_equal_time_runs_the_arithmetic ... ok
+test negative_or_nonfinite_quotients_preserve_prior_weight ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/file_age.rs (src/node115-base/target/debug/deps/file_age-20d21a383b01e626)
+
+running 1 test
+test listing_reduces_successful_ages_and_falls_back_only_if_needed ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/file_mod_time.rs (src/node115-base/target/debug/deps/file_mod_time-83230695dfc4216e)
+
+running 9 tests
+test config_watcher_uses_the_preload_stamp_and_a_fresh_check_gate ... ok
+test config_load_propagates_the_first_failure_without_a_default ... ok
+test failed_reload_limits_the_whole_report_but_keeps_the_error ... ok
+test only_strictly_newer_representable_whole_seconds_advance ... ok
+test latency_reports_failed_loads_only_for_fields_read ... ok
+test metadata_boundaries_preserve_errors_and_discard_subseconds ... ok
+test config_watcher_keeps_the_initial_whole_second ... ok
+test polling_retries_a_failed_version_and_keeps_a_usable_value ... ok
+test missing_before_and_after_the_stamp_have_different_error_effects ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/fod_age.rs (src/node115-base/target/debug/deps/fod_age-83839d9d94ff8664)
+
+running 3 tests
+test direct_path_uses_real_mtime_and_truncates_submicroseconds ... ok
+test tree_ages_link_targets_but_does_not_walk_through_directory_links ... ok
+test tree_includes_root_and_descendants_and_skips_future_mtimes ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/held_identity.rs (src/node115-base/target/debug/deps/held_identity-5c90d0e3a310b3f4)
+
+running 3 tests
+test compares_only_the_identity_across_all_rows ... ok
+test layout_matches_the_strided_native_loads ... ok
+test only_one_enabled_value_enters_an_incompatible_borrow ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/held_snapshot.rs (src/node115-base/target/debug/deps/held_snapshot-0c24a934577c9fbf)
+
+running 1 test
+test copies_all_rows_and_leaves_the_source_borrow_state_intact ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/integration.rs (src/node115-base/target/debug/deps/integration-c19c08b9592a9dc8)
+
+running 14 tests
+test api_url_and_build_mode_match_node115_literals ... ok
+test cid_hex_and_bytes_match_node115_rodata ... ok
+test base_debug_structs_and_enums_format_binary_verified_fields ... ok
+test bucket_guard_and_hour_from_secs_match_node115_bounds ... ok
+test cid_rows_decode_the_four_embedded_addresses ... ok
+test ema_is_positive_zero_before_the_first_sample ... ok
+test guards_enforce_node115_invariants ... ok
+test short_string_pack_rec_matches_node115_little_endian_contract ... ok
+test runtime_utils_cover_remaining_foundation_subsystems ... ok
+test time_unix_day_conversion_and_boundaries ... ok
+test linked_foundation_micro_crates_compose_cleanly ... ok
+test hybrid_map_changes_shape_only_at_the_entry_thresholds ... ok
+test short_string_first_nonzero_excess_byte_overflows - should panic ... ok
+test short_string_past_end_takes_the_bounds_edge - should panic ... ok
+
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/iso_calendar_date.rs (src/node115-base/target/debug/deps/iso_calendar_date-f07c6ae7f9d0ef43)
+
+running 2 tests
+test preserves_error_precedence_and_does_not_accept_loose_suffixes ... ok
+test retrieves_the_packed_civil_day_from_the_visitors_format ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/l1_map_insert_entry.rs (src/node115-base/target/debug/deps/l1_map_insert_entry-7259f1d2491a47de)
+
+running 3 tests
+test occupied_and_vacant_return_a_live_entry_in_both_representations ... ok
+test invalid_occupied_index_preserves_row_and_drops_incoming_value ... ok
+test old_destructor_panic_leaves_replacement_stored ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/l1_map_occupied.rs (src/node115-base/target/debug/deps/l1_map_occupied-58b3e3614734972c)
+
+running 3 tests
+test wrapped_ring_moves_out_the_old_value_and_keeps_the_entry ... ok
+test tree_replacement_returns_every_byte_and_preserves_neighbors ... ok
+test failed_bounds_check_drops_only_the_incoming_value_once ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/latency_fault.rs (src/node115-base/target/debug/deps/latency_fault-aacf6e43c7943012)
+
+running 4 tests
+test a_missing_row_is_reported_even_without_enforcement ... ok
+test a_high_average_hides_a_stale_row_only_while_enforced ... ok
+test both_limits_are_exclusive ... ok
+test unusable_averages_and_future_times_count_as_zero ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/liner_rotation.rs (src/node115-base/target/debug/deps/liner_rotation-0dd658ffeb1d22ab)
+
+running 4 tests
+test resolves_the_registered_stream_before_the_date_and_hour ... ok
+test archives_ordered_and_late_observations_in_the_expected_files ... ok
+test covers_all_seconds_in_the_observed_hour_helper_domain ... ok
+test lazily_opens_reuses_and_retries_after_an_open_error ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/listing.rs (src/node115-base/target/debug/deps/listing-7bad33356a265331)
+
+running 2 tests
+test output_failure_precedes_utf8_and_trimming ... ok
+test split_on_lf_and_keep_unique_regular_paths_including_symlinks ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/lock_name.rs (src/node115-base/target/debug/deps/lock_name-4283babf761c72f3)
+
+running 4 tests
+test registry_key_takes_the_previous_token_and_call_site ... ok
+test formatter_and_registry_use_the_whole_key ... ok
+test vtable_field_layout ... ok
+test remove_incident_edges_uses_both_complete_endpoints ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/lock_order.rs (src/node115-base/target/debug/deps/lock_order-7905fb4a3781babb)
+
+running 4 tests
+test first_witness_survives_repeats_and_reverse_reports_both_sites ... ok
+test collection_skips_misses_and_keeps_slice_order_across_growth ... ok
+test write_side_rechecks_both_directions_after_releasing_reader ... ok
+test self_edge_and_equal_tokens_with_distinct_identity_locations ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/lock_tracking.rs (src/node115-base/target/debug/deps/lock_tracking-844efaeced3128a8)
+
+running 11 tests
+test constructor_captures_caller_and_assigns_distinct_identities_to_the_same_name ... ok
+test identity_hash_starts_with_serial_despite_the_physical_layout ... ok
+test recursive_tracking_pushes_a_duplicate_but_skips_reverse_checks ... ok
+test first_witness_survives_repetition_and_reversals_on_another_thread ... ok
+test scoped_uses_caller_locations_and_keeps_first_order_after_reversals ... ok
+test simultaneous_opposite_orders_keep_exactly_one_witness ... ok
+test stale_name_diagnostic_uses_the_missing_serial ... ok
+test worker_reports_use_the_external_site_and_do_not_suppress_the_payload ... ok
+test lazy_reentry_releases_unused_payload_and_unwinding_restores_stack ... ok
+test scoped_restores_the_stack_after_growth_and_recursive_unwinding ... ok
+test worker_probe_runs_inside_tracking_and_unwind_releases_the_row ... ok
+
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/map_bulk.rs (src/node115-base/target/debug/deps/map_bulk-d69645a651a06faf)
+
+running 3 tests
+test separated_duplicates_reject_every_row_and_release_each_value_once ... ok
+test both_sort_paths_preserve_pairs_and_switch_after_sixty_four ... ok
+test wide_rows_use_a_tree_unless_empty ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/map_lazy_values.rs (src/node115-base/target/debug/deps/map_lazy_values-5d366ecda52f3ec9)
+
+running 3 tests
+test hit_skips_constructor_and_miss_returns_the_inserted_slot ... ok
+test wrapped_hits_and_bad_occupied_indexes_never_invoke_the_constructor ... ok
+test failed_construction_after_lookup_does_not_publish_a_row ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/map_removal.rs (src/node115-base/target/debug/deps/map_removal-c52007c04a3f63dd)
+
+running 2 tests
+test invalid_index - should panic ... ok
+test recovered_pair_layouts ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.19s
+
+     Running tests/map_replacement.rs (src/node115-base/target/debug/deps/map_replacement-0bf09db83ac511a6)
+
+running 2 tests
+test replacement_transfers_old_owners_and_keeps_new_ones_in_map ... ok
+test invalid_index_unwinds_only_the_incoming_owners ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/map_search.rs (src/node115-base/target/debug/deps/map_search-58a26f60014eac79)
+
+running 5 tests
+test direct_removal_demotes_before_the_next_entry_lookup ... ok
+test insert_moves_float_bits_without_normalizing_the_value ... ok
+test insertion_returns_previous_values_across_both_switches ... ok
+test tree_miss_also_rechecks_the_length_but_occupied_removal_does_not ... ok
+test hit_and_insertion_point_across_every_split ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.17s
+
+     Running tests/map_wide_rows.rs (src/node115-base/target/debug/deps/map_wide_rows-8e35c0241aea6b84)
+
+running 3 tests
+test sole_key_promotes_on_first_miss_and_stays_in_a_one_row_tree ... ok
+test wide_ring_hit_stays_in_place_and_a_miss_preserves_both_segments ... ok
+test compact_248_byte_rows_keep_the_64_and_32_boundaries ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/numeric_paths.rs (src/node115-base/target/debug/deps/numeric_paths-21d08e616aecd6b5)
+
+running 3 tests
+test strips_both_ends_and_preserves_repeated_numeric_values ... ok
+test empty_base_still_requires_slash_and_large_lists_sort_numerically ... ok
+test trailing_slash_fails_even_for_an_empty_listing - should panic ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/observer.rs (src/node115-base/target/debug/deps/observer-a686c5a9652e5f69)
+
+running 6 tests
+test product_and_accumulated_sum_overflow_have_different_fallbacks ... ok
+test invalid_products_are_zero_but_raw_values_keep_their_total_order ... ok
+test date_changes_clear_the_day_only_and_the_sample_deviation_uses_n_minus_one ... ok
+test zero_bypasses_clock_and_the_boundary_sample_stays_in_the_window ... ok
+test calendar_overflow_uses_max_and_the_interval_saturates_before_addition ... ok
+test first_two_thousand_in_window_latest_two_thousand_in_day ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/period_counter.rs (src/node115-base/target/debug/deps/period_counter-d901696003c50ae9)
+
+running 2 tests
+test earlier_period_does_not_restart_and_count_saturates ... ok
+test same_period_counts_up_and_later_period_restarts ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/posix_recurrence.rs (src/node115-base/target/debug/deps/posix_recurrence-8e5bcc64a559735a)
+
+running 4 tests
+test a_signed_and_extended_julian_rule_spills_across_utc_years ... ok
+test local_gap_and_fold_retain_exact_native_endpoints ... ok
+test utc_switches_at_the_absolutized_transition ... ok
+test same_month_rules_follow_native_local_order_and_distinct_utc_order ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/production_client_age.rs (src/node115-base/target/debug/deps/production_client_age-e0c6d1d2bfd567f3)
+
+running 2 tests
+test unavailable_age_uses_the_other_start_argument ... ok
+test grace_and_staleness_have_opposite_equality_rules ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/production_client_hour.rs (src/node115-base/target/debug/deps/production_client_hour-01b7768179b0541b)
+
+running 2 tests
+test skips_the_entire_first_minute_each_hour ... ok
+test matches_monitor_branch_for_every_second_of_the_day ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/quorum_policy.rs (src/node115-base/target/debug/deps/quorum_policy-7b181243036a26fe)
+
+running 2 tests
+test strict_wide_comparison_and_both_overflow_paths ... ok
+test wrapped_lookup_and_multilevel_tree_agree_across_quorum_boundary ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/record_capacity.rs (src/node115-base/target/debug/deps/record_capacity-9c4813efb83f6468)
+
+running 1 test
+test equal_remaining_space_and_equal_capacity ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/record_writer.rs (src/node115-base/target/debug/deps/record_writer-7a948f9e33ce04ba)
+
+running 2 tests
+test prepare_append_and_strict_flush ... ok
+test rejected_period_never_opens_the_destination ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.09s
+
+     Running tests/rfc2822_fields.rs (src/node115-base/target/debug/deps/rfc2822_fields-afe1571744a62dbf)
+
+running 4 tests
+test builds_fields_and_retains_the_unconsumed_suffix ... ok
+test partial_record_keeps_successful_writes_before_a_conflict ... ok
+test year_window_military_zones_and_optional_seconds ... ok
+test reports_distinct_failures_and_leaves_an_unclosed_comment ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/time_conversions.rs (src/node115-base/target/debug/deps/time_conversions-43764c66be90d2e5)
+
+running 7 tests
+test duration_preserves_the_leap_second_at_the_end_of_a_minute ... ok
+test fractional_seconds_are_symmetric_across_zero_and_the_second_boundary ... ok
+test calendar_parser_consumes_the_entire_input_and_preserves_parse_error_kinds ... ok
+test milliseconds_drop_submillisecond_precision_and_clamp_before_epoch ... ok
+test calendar_hour_matches_the_node_multiply_and_both_failure_edges ... ok
+test unsigned_millis_reaches_the_last_calendar_day_and_reports_the_original_input ... ok
+test stored_bucket_uses_saturating_multiplication_before_calendar_conversion ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+     Running tests/timed_entries.rs (src/node115-base/target/debug/deps/timed_entries-a268875f58c59bba)
+
+running 3 tests
+test relative_difference_earlier_time_keeps_decay_and_saturates_count ... ok
+test relative_difference_defaults_reset_only_above_the_period ... ok
+test vacant_and_occupied_timestamp_rows_survive_both_representation_changes ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/wallet_result.rs (src/node115-base/target/debug/deps/wallet_result-21634436cdeb33fb)
+
+running 4 tests
+test ordered_exits_and_all_flag_patterns ... ok
+test failed_preparation_drops_the_error_without_publishing ... ok
+test writer_must_return_before_the_success_store ... ok
+test rejection_cleanup_runs_after_the_zero_store ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+     Running tests/zip_equal.rs (src/node115-base/target/debug/deps/zip_equal-012d7bd62f597232)
+
+running 2 tests
+test pairs_by_position_preserving_nested_allocations ... ok
+test unequal_lengths_panic_and_release_right_then_left_in_full ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s
+
+   Doc-tests node115_base
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+exit_status=0
+
+$ python3 tools/byte_window_overlaps.py
+
+exit_status=0
+
+$ make catalogue
+python3 tools/catalogue.py
+Catalogue and progress tables regenerated.
+
+exit_status=0
+
+$ make catalogue-check
+python3 tools/catalogue.py --check
+Catalogue and progress tables match pinned inputs.
+
+exit_status=0
+
+$ make reproduce
+python3 tools/reproduce.py
+SHA-256 OK: artifacts/keys/pub_key.asc
+SHA-256 OK: artifacts/node/115/hl-node
+SHA-256 OK: artifacts/node/115/hl-node.asc
+SHA-256 OK: artifacts/node/115/node_metadata.json
+SHA-256 OK: artifacts/visor/captured/hl-visor
+SHA-256 OK: artifacts/visor/captured/hl-visor.asc
+Valid signature: artifacts/node/115/hl-node
+Valid signature: artifacts/visor/captured/hl-visor
+Pinned upstream binary, signature and public key match.
+Reproduced hl-node-115 inventory.
+Reproduced hl-visor inventory.
+
+exit_status=0
+
+$ make verify test catalogue-check
+python3 tools/artifacts.py verify
+SHA-256 OK: artifacts/keys/pub_key.asc
+SHA-256 OK: artifacts/node/115/hl-node
+SHA-256 OK: artifacts/node/115/hl-node.asc
+SHA-256 OK: artifacts/node/115/node_metadata.json
+SHA-256 OK: artifacts/visor/captured/hl-visor
+SHA-256 OK: artifacts/visor/captured/hl-visor.asc
+Valid signature: artifacts/node/115/hl-node
+Valid signature: artifacts/visor/captured/hl-visor
+Pinned upstream binary, signature and public key match.
+python3 tools/verify_imports.py
+Verified 39 imported files and all pinned source repositories.
+python3 tools/verify_packets.py
+verify_packets: Packet file digest mismatch: ../../../src/net-utils/src/channel.rs
+make: *** [Makefile:14: verify] Error 1
+
+exit_status=2
+
+The last command stops at make verify; make test and its catalogue-check prerequisite sequence were not reached. The full repository test suite is not claimed. A separate catalogue-check above passed. The channel.rs pin mismatch was present before this change. Generated catalogue deltas also refresh stale baseline entries; those deltas do not constitute new work in this packet.
+
+
+Iteration 7 recovery on baseline f4e6736d41 (2026-12-18 UTC)
+Rebase conflicts resolved using semantic registry merge and make catalogue.
+No gates changed; candidate remains uncredited.
+
+$ make doctor
+python3 tools/doctor.py
+{
+  "analysis_ready": true,
+  "exact_rebuild_ready": false,
+  "missing_rebuild_evidence": [
+    "Recovered Cargo manifests and dependency locks",
+    "Target Linux build flags and exact LLVM/fork provenance",
+    "Accepted reconstructed implementation and comparison harness"
+  ],
+  "required_tools": [
+    {
+      "name": "python",
+      "available": true,
+      "version": "Python 3.12.3",
+      "executable": "/usr/bin/python3"
+    },
+    {
+      "name": "git",
+      "available": true,
+      "version": "git version 2.43.0",
+      "executable": "/usr/bin/git"
+    },
+    {
+      "name": "gpg",
+      "available": true,
+      "version": "gpg (GnuPG) 2.4.4",
+      "executable": "/usr/bin/gpg"
+    },
+    {
+      "name": "rg",
+      "available": true,
+      "version": "ripgrep 16.0.0 (rev 669cb4c755)",
+      "executable": "/usr/local/lib/ascii-npm/codex/node_modules/@openai/codex-linux-x64/vendor/x86_64-unknown-linux-musl/codex-path/rg"
+    },
+    {
+      "name": "git-lfs",
+      "available": true,
+      "version": "git-lfs/3.4.1 (GitHub; linux amd64; go 1.22.2)",
+      "executable": "/usr/bin/git-lfs"
+    },
+    {
+      "name": "objdump",
+      "available": true,
+      "version": "GNU objdump (GNU Binutils for Ubuntu) 2.42",
+      "executable": "/usr/bin/objdump"
+    },
+    {
+      "name": "readelf",
+      "available": true,
+      "version": "GNU readelf (GNU Binutils for Ubuntu) 2.42",
+      "executable": "/usr/bin/readelf"
+    }
+  ],
+  "optional_tools": [
+    {
+      "name": "llvm-objdump",
+      "available": true,
+      "version": "Ubuntu LLVM version 18.1.3",
+      "executable": "/usr/bin/llvm-objdump"
+    },
+    {
+      "name": "java",
+      "available": true,
+      "version": "openjdk version \"11.0.31\" 2026-04-21",
+      "executable": "/usr/bin/java"
+    },
+    {
+      "name": "rust-1.94.1",
+      "available": true,
+      "version": "rustc 1.94.1 (e408947bf 2026-03-25)",
+      "executable": "/usr/local/cargo/bin/rustup"
+    },
+    {
+      "name": "rust-1.95.0",
+      "available": true,
+      "version": "rustc 1.95.0 (59807616e 2026-04-14)",
+      "executable": "/usr/local/cargo/bin/rustup"
+    }
+  ],
+  "ghidra": {
+    "available": false,
+    "home": null,
+    "version": null,
+    "started": false
+  },
+  "captured_binaries_executed": false
+}
+
+exit_status=0
+
+$ python3 research/work-items/RE-001-i3906-a-entry-replacement/verify.py
+rustc 1.95.0 (59807616e 2026-04-14)
+warning: unexpected `cfg` condition value: `mipsel`
+  --> /workspace/workers/foundation-a/src/node115-risk-spot-keyed-refresh/vendor/tikv-jemallocator-0.6.0/src/lib.rs:48:5
+   |
+48 |     target_arch = "mipsel",
+   |     ^^^^^^^^^^^^^^--------
+   |                   |
+   |                   help: there is a expected value with a similar name: `"mips64"`
+   |
+   = note: expected values for `target_arch` are: `aarch64`, `amdgpu`, `arm`, `arm64ec`, `avr`, `bpf`, `csky`, `hexagon`, `loongarch32`, `loongarch64`, `m68k`, `mips`, `mips32r6`, `mips64`, `mips64r6`, `msp430`, `nvptx64`, `powerpc`, `powerpc64`, `riscv32`, `riscv64`, `s390x`, `sparc`, `sparc64`, `wasm32`, `wasm64`, `x86`, `x86_64`, and `xtensa`
+   = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+   = note: `#[warn(unexpected_cfgs)]` on by default
+
+warning: unexpected `cfg` condition value: `powerpc64le`
+  --> /workspace/workers/foundation-a/src/node115-risk-spot-keyed-refresh/vendor/tikv-jemallocator-0.6.0/src/lib.rs:57:5
+   |
+57 |     target_arch = "powerpc64le",
+   |     ^^^^^^^^^^^^^^-------------
+   |                   |
+   |                   help: there is a expected value with a similar name: `"powerpc64"`
+   |
+   = note: expected values for `target_arch` are: `aarch64`, `amdgpu`, `arm`, `arm64ec`, `avr`, `bpf`, `csky`, `hexagon`, `loongarch32`, `loongarch64`, `m68k`, `mips`, `mips32r6`, `mips64`, `mips64r6`, `msp430`, `nvptx64`, `powerpc`, `powerpc64`, `riscv32`, `riscv64`, `s390x`, `sparc`, `sparc64`, `wasm32`, `wasm64`, `x86`, `x86_64`, and `xtensa`
+   = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+warning: `tikv-jemallocator` (lib) generated 2 warnings
+   Compiling entry-probe v0.1.0 (/workspace/workers/foundation-a/work/foundation-a/entry-replacement)
+    Finished `release` profile [optimized] target(s) in 3.78s
+build 1: complete compiler FDE 475 B, sha256 6396da43f2551627e29de1690516b81cb20cec049dd8c9661bd131a6a5c7c62c
+warning: unexpected `cfg` condition value: `mipsel`
+  --> /workspace/workers/foundation-a/src/node115-risk-spot-keyed-refresh/vendor/tikv-jemallocator-0.6.0/src/lib.rs:48:5
+   |
+48 |     target_arch = "mipsel",
+   |     ^^^^^^^^^^^^^^--------
+   |                   |
+   |                   help: there is a expected value with a similar name: `"mips64"`
+   |
+   = note: expected values for `target_arch` are: `aarch64`, `amdgpu`, `arm`, `arm64ec`, `avr`, `bpf`, `csky`, `hexagon`, `loongarch32`, `loongarch64`, `m68k`, `mips`, `mips32r6`, `mips64`, `mips64r6`, `msp430`, `nvptx64`, `powerpc`, `powerpc64`, `riscv32`, `riscv64`, `s390x`, `sparc`, `sparc64`, `wasm32`, `wasm64`, `x86`, `x86_64`, and `xtensa`
+   = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+   = note: `#[warn(unexpected_cfgs)]` on by default
+
+warning: unexpected `cfg` condition value: `powerpc64le`
+  --> /workspace/workers/foundation-a/src/node115-risk-spot-keyed-refresh/vendor/tikv-jemallocator-0.6.0/src/lib.rs:57:5
+   |
+57 |     target_arch = "powerpc64le",
+   |     ^^^^^^^^^^^^^^-------------
+   |                   |
+   |                   help: there is a expected value with a similar name: `"powerpc64"`
+   |
+   = note: expected values for `target_arch` are: `aarch64`, `amdgpu`, `arm`, `arm64ec`, `avr`, `bpf`, `csky`, `hexagon`, `loongarch32`, `loongarch64`, `m68k`, `mips`, `mips32r6`, `mips64`, `mips64r6`, `msp430`, `nvptx64`, `powerpc`, `powerpc64`, `riscv32`, `riscv64`, `s390x`, `sparc`, `sparc64`, `wasm32`, `wasm64`, `x86`, `x86_64`, and `xtensa`
+   = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+warning: `tikv-jemallocator` (lib) generated 2 warnings
+   Compiling entry-probe v0.1.0 (/workspace/workers/foundation-a/work/foundation-a/entry-replacement)
+    Finished `release` profile [optimized] target(s) in 3.10s
+build 2: complete compiler FDE 475 B, sha256 6396da43f2551627e29de1690516b81cb20cec049dd8c9661bd131a6a5c7c62c
+#115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301: 507 target bytes versus 475 source bytes; zero credit
+No target executable or compiler probe executed; no operands placed.
+
+exit_status=0
+
+$ cargo +1.95.0 test --offline --locked --manifest-path src/node115-base/Cargo.toml
+warning: patch `bitflags v2.13.2 (/workspace/workers/foundation-a/src/node115-l1-block-number-precompile/vendor/bitflags-2.13.2)` was not used in the crate graph
+help: Check that the patched package version and available features are compatible
+      with the dependency requirements. If the patch has a different version from
+      what is locked in the Cargo.lock file, run `cargo update` to use the new
+      version. This may also occur with an optional dependency that is not enabled.
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> vendor/anyhow-1.0.86/src/error.rs:405:18
+    |
+405 |     pub fn chain(&self) -> Chain {
+    |                  ^^^^^     ^^^^^ the same lifetime is hidden here
+    |                  |
+    |                  the lifetime is elided here
+    |
+    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+    = note: `#[warn(mismatched_lifetime_syntaxes)]` on by default
+help: use `'_` for type paths
+    |
+405 |     pub fn chain(&self) -> Chain<'_> {
+    |                                 ++++
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> vendor/anyhow-1.0.86/src/error.rs:731:20
+    |
+731 | fn no_backtrace(e: Ref<ErrorImpl>) -> Option<&Backtrace> {
+    |                    ^^^^^^^^^^^^^^            ^^^^^^^^^^ the same lifetime is elided here
+    |                    |
+    |                    the lifetime is hidden here
+    |
+    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+    |
+731 | fn no_backtrace(e: Ref<'_, ErrorImpl>) -> Option<&Backtrace> {
+    |                        +++
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> vendor/anyhow-1.0.86/src/error.rs:856:35
+    |
+856 | unsafe fn context_backtrace<C>(e: Ref<ErrorImpl>) -> Option<&Backtrace>
+    |                                   ^^^^^^^^^^^^^^            ^^^^^^^^^^ the same lifetime is elided here
+    |                                   |
+    |                                   the lifetime is hidden here
+    |
+    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+    |
+856 | unsafe fn context_backtrace<C>(e: Ref<'_, ErrorImpl>) -> Option<&Backtrace>
+    |                                       +++
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> vendor/anyhow-1.0.86/src/error.rs:894:14
+    |
+894 |     fn erase(&self) -> Ref<ErrorImpl> {
+    |              ^^^^^     ^^^^^^^^^^^^^^ the same lifetime is hidden here
+    |              |
+    |              the lifetime is elided here
+    |
+    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+    |
+894 |     fn erase(&self) -> Ref<'_, ErrorImpl> {
+    |                            +++
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> vendor/anyhow-1.0.86/src/error.rs:903:38
+    |
+903 |     pub(crate) unsafe fn error(this: Ref<Self>) -> &(dyn StdError + Send + Sync + 'static) {
+    |                                      ^^^^^^^^^     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ the same lifetime is elided here
+    |                                      |
+    |                                      the lifetime is hidden here
+    |
+    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+    |
+903 |     pub(crate) unsafe fn error(this: Ref<'_, Self>) -> &(dyn StdError + Send + Sync + 'static) {
+    |                                          +++
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> vendor/anyhow-1.0.86/src/error.rs:910:42
+    |
+910 |     pub(crate) unsafe fn error_mut(this: Mut<Self>) -> &mut (dyn StdError + Send + Sync + 'static) {
+    |                                          ^^^^^^^^^     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ the same lifetime is elided here
+    |                                          |
+    |                                          the lifetime is hidden here
+    |
+    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+    |
+910 |     pub(crate) unsafe fn error_mut(this: Mut<'_, Self>) -> &mut (dyn StdError + Send + Sync + 'static) {
+    |                                              +++
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> vendor/anyhow-1.0.86/src/error.rs:926:42
+    |
+926 |     pub(crate) unsafe fn backtrace(this: Ref<Self>) -> &Backtrace {
+    |                                          ^^^^^^^^^     ^^^^^^^^^^ the same lifetime is elided here
+    |                                          |
+    |                                          the lifetime is hidden here
+    |
+    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+    |
+926 |     pub(crate) unsafe fn backtrace(this: Ref<'_, Self>) -> &Backtrace {
+    |                                              +++
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+  --> vendor/anyhow-1.0.86/src/ptr.rs:48:19
+   |
+48 |     pub fn by_ref(&self) -> Ref<T> {
+   |                   ^^^^^     ^^^^^^ the same lifetime is hidden here
+   |                   |
+   |                   the lifetime is elided here
+   |
+   = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+   |
+48 |     pub fn by_ref(&self) -> Ref<'_, T> {
+   |                                 +++
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+  --> vendor/anyhow-1.0.86/src/ptr.rs:55:19
+   |
+55 |     pub fn by_mut(&mut self) -> Mut<T> {
+   |                   ^^^^^^^^^     ^^^^^^ the same lifetime is hidden here
+   |                   |
+   |                   the lifetime is elided here
+   |
+   = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+   |
+55 |     pub fn by_mut(&mut self) -> Mut<'_, T> {
+   |                                     +++
+
+warning: unexpected `cfg` condition value: `bench`
+   --> vendor/chrono-0.4.38/src/lib.rs:504:13
+    |
+504 | #![cfg_attr(feature = "bench", feature(test))] // lib stability features as per RFC #507
+    |             ^^^^^^^^^^^^^^^^^
+    |
+    = note: expected values for `feature` are: `__internal_bench`, `alloc`, `android-tzdata`, `arbitrary`, `clock`, `default`, `iana-time-zone`, `js-sys`, `libc`, `now`, `oldtime`, `pure-rust-locales`, `rkyv`, `rkyv-16`, `rkyv-32`, `rkyv-64`, `rkyv-validation`, `serde`, `std`, `unstable-locales`, `wasm-bindgen`, `wasmbind`, `winapi`, and `windows-targets`
+    = help: consider adding `bench` as a feature in `Cargo.toml`
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+    = note: `#[warn(unexpected_cfgs)]` on by default
+
+warning: `anyhow` (lib) generated 9 warnings (run `cargo fix --lib -p anyhow` to apply 9 suggestions)
+warning: `chrono` (lib) generated 1 warning
+   Compiling node115-base v0.1.0 (/workspace/workers/foundation-a/src/node115-base)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 7.49s
+     Running unittests src/lib.rs (src/node115-base/target/debug/deps/node115_base-da97cd21f57d2cf5)
+
+running 77 tests
+test accumulator::tests::accumulator_layout_matches_the_hourly_writer_and_the_entry_stride ... ok
+test accumulator::tests::both_counters_saturate_and_the_signed_sum_can_move_back ... ok
+test api_url::tests::dispatch_uses_the_low_two_bits_and_the_display_name_is_separate ... ok
+test api_url::tests::fixed_and_socket_routes_skip_configuration ... ok
+test cadence::tests::conversion_rounds_to_even_then_uses_bounded_microseconds_on_failure ... ok
+test cadence::tests::first_record_rollback_midnight_equality_and_overflow ... ok
+test crit_msg::repeat_tests::ignored_short_hit_restores_count_and_rearms_only_short ... ok
+test comparison_entry::tests::compares_in_order_once_per_key_across_promotion ... ok
+test crit_msg::repeat_tests::suppressed_count_saturates_before_draining ... ok
+test crit_msg::repeat_tests::only_an_unmatched_production_long_hit_can_poll ... ok
+test crit_msg::tests::file_and_line_separate_counts_and_saturation_does_not_survive_date_change ... ok
+test crit_msg::tests::hour_is_part_of_the_key_and_date_is_per_slot ... ok
+test curl::tests::absent_body_and_timeout_are_independent ... ok
+test daily_liner::tests::registration_and_writer_offsets_match_the_release_path ... ok
+test file_value::tests::direct_value_bypasses_cache_and_reporter ... ok
+test file_age::tests::fractions_are_truncated_before_adding_seconds ... ok
+test data_cache::tests::only_the_complete_state_key_selects_rmp ... ok
+test data_cache::tests::build_both_levels_without_normalizing ... ok
+test fu::tests::successful_attempt_is_made_once ... ok
+test l1_map::tests::insert_transfers_vector_ownership_across_promotion ... ok
+test l1_map::tests::lazy_insert_reads_the_input_only_on_a_miss ... ok
+test limited_display::tests::byte_budget_applies_across_writes_and_marks_exact_exhaustion ... ok
+test l1_map::tests::small_and_large_entry_operations_match ... ok
+test limited_display::tests::propagates_output_and_suffix_write_errors ... ok
+test log_settings::signature_tests::scalar_decimal_and_recovery_byte_debug ... ok
+test lock_id::tests::release_forgets_both_directions_but_keeps_unrelated_pairs ... ok
+test log_settings::signature_tests::wallet_result_layout ... ok
+test occurrences::counter_tests::an_expired_maximum_resets_before_checked_addition ... ok
+test daily_liner::tests::nonzero_local_flag_flushes_and_a_missing_stream_skips_publication ... ok
+test production::tests::client_runs_without_polling_and_checks_repeat_only_when_ready ... ok
+test lock_id::tests::release_reports_missing_and_wrong_rows_after_removing_them ... ok
+test registration::token_tests::concurrent_claims_hold_one_unsuffixed_name_until_release ... ok
+test repeat_throttle::tests::earlier_readings_count_toward_the_next_short_drain ... ok
+test repeat_throttle::tests::effective_flag_and_location_partition_the_table ... ok
+test repeat_throttle::tests::ignored_first_hit_keeps_the_inserted_row ... ok
+test repeat_throttle::tests::primary_skips_short_and_preserves_suppressed_count ... ok
+test restart::tests::only_expand_an_initial_tilde_slash_once ... ok
+test curl::tests::write_before_output_and_cleanup_after_use ... ok
+test restart::tests::require_one_whole_unsigned_json_integer ... ok
+test ring_search::tests::flag_breaks_ties_after_unsigned_word ... ok
+test curl::tests::wait_holds_guard_on_success_and_unwind ... ok
+test fu::tests::marker_preserves_directory_spelling_and_discards_the_error ... ok
+test ring_search::tests::signed_first_field_then_unsigned_tiebreaks ... ok
+test file_value::tests::tracked_value_survives_repeated_reports ... ok
+test runtime_utils::file_mod_time_tracker::value_tests::cached_read_truncates_at_a_character_boundary ... ok
+test runtime_utils::tests::strict_quorum_at_native_stake_width ... ok
+test runtime_utils::worker_pool::tests::halves_before_clamping_and_accepts_reversed_bounds ... ok
+test registration::token_tests::key_is_a_joined_string_and_suffix_runs_after_unlock ... ok
+test api_url::tests::sandbox_keys_are_distinct_and_required ... ok
+test runtime_utils::worker_pool::tests::nonzero_floor_applies_even_to_an_upper_bound_of_zero ... ok
+test runtime_utils::worker_pool::tests::reports_the_build_error - should panic ... ok
+test file_read::tests::line_count_passes_the_whole_path_and_propagates_failure ... ok
+test scheduled::tests::first_handoff_installs_both_timers_in_order ... ok
+test scheduled::tests::unnamed_tasks_detach_without_initialization ... ok
+test scheduled::tests::observer_rearms_only_after_completion ... ok
+test short_string::tests::index_selects_the_low_byte_of_the_suffix ... ok
+test short_string::tests::inline_limit_counts_utf8_bytes_even_when_high_bytes_are_zero ... ok
+test sequenced_entry::tests::vacant_only_across_promotion_and_saturation ... ok
+test occurrences::counter_tests::unexpired_maximum_cannot_wrap - should panic ... ok
+test runtime_utils::file_mod_time_tracker::value_tests::report_includes_the_prefix_in_the_limit ... ok
+test sleep_retry::tests::success_does_not_consume_remaining_delays ... ok
+test tagged_key::tests::scalar_order_and_unsigned_pair_ties_across_wrap ... ok
+test vote_support::tests::support_is_created_once_and_keeps_voter_types_separate ... ok
+test occurrences::counter_tests::sites_are_independent_and_the_first_event_anchors_the_hour ... ok
+test wide_key::tests::borrow_across_limbs_and_wrapped_lookup ... ok
+test curl::tests::failed_write_never_installs_cleanup ... ok
+test occurrences::counter_tests::one_counter_across_threads_reports_each_power_once ... ok
+test scheduled::tests::failed_initializer_drops_the_user_task_and_poisons_the_guard ... ok
+test file_read::tests::line_count_checks_only_the_first_field ... ok
+test sleep_retry::tests::explicit_empty_schedule_runs_once_and_preserves_display ... ok
+test sleep_retry::tests::failed_attempt_replaces_previous_error_after_call ... ok
+test scheduled::tests::both_zeros_bypass_timer_but_positive_subnanosecond_waits ... ok
+test cadence::tests::only_environment_errors_select_the_default ... ok
+test file_read::tests::plain_reads_and_document_dispatch ... ok
+test restart::tests::reload_setting_and_apply_the_minimum_after_errors ... ok
+test curl::tests::output_retries_with_a_fresh_copy_and_one_guard ... ok
+test sleep_retry::tests::default_waits_allow_three_retries ... ok
+
+test result: ok. 77 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.07s
+
+     Running tests/accumulator.rs (src/node115-base/target/debug/deps/accumulator-6cb692c505352ed5)
+
+running 1 test
+test first_sample_strict_deadline_late_samples_and_midnight_rotation ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/api_url_socket.rs (src/node115-base/target/debug/deps/api_url_socket-22cdff7c584029a6)
+
+running 2 tests
+test explicit_ipv4_port_is_never_defaulted_or_elided ... ok
+test ipv6_scope_is_literal_and_only_present_when_nonzero ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/behavior_emulation_115.rs (src/node115-base/target/debug/deps/behavior_emulation_115-fa275e9119f68e23)
+
+running 1 test
+test matches_all_140_emulated_node115_foundation_vectors ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/blocking.rs (src/node115-base/target/debug/deps/blocking-bc974574ecdf2658)
+
+running 2 tests
+test direct_mode_skips_the_adapter_and_moves_the_result ... ok
+test every_nonzero_mode_uses_the_adapter_once ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/bucket_restart.rs (src/node115-base/target/debug/deps/bucket_restart-2e397bb151a2b2a5)
+
+running 3 tests
+test leap_fraction_and_far_dates_keep_whole_milliseconds ... ok
+test pre_epoch_clock_clamps_to_bucket_zero ... ok
+test restart_stores_floor_quotient_then_period ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/bucket_run.rs (src/node115-base/target/debug/deps/bucket_run-853747d8bc7bad61)
+
+running 3 tests
+test independent_guards_share_exact_names_only ... ok
+test work_precedes_observer_lock_and_only_first_settings_apply ... ok
+test unwind_consumes_bucket_without_recording_or_acquiring ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/bucket_window.rs (src/node115-base/target/debug/deps/bucket_window-86ca52779ebe03b5)
+
+running 2 tests
+test later_time_and_interval_cap ... ok
+test initial_bucket_is_floored_at_one_year ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/build_mode.rs (src/node115-base/target/debug/deps/build_mode-2d7db5d0d4c326f0)
+
+running 3 tests
+test trim_uses_the_target_white_space_set_and_preserves_case ... ok
+test includes_program_and_skips_only_long_flags ... ok
+test cham_directory_has_no_file_component - should panic ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/calendar_hour.rs (src/node115-base/target/debug/deps/calendar_hour-96a96a3354176adb)
+
+running 1 test
+test hour_of_day ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/cgroup_v2.rs (src/node115-base/target/debug/deps/cgroup_v2-c076931e4a48848e)
+
+running 2 tests
+test quota_text_feeds_the_existing_publication_step ... ok
+test tokens_are_unsigned_and_separated_by_one_ascii_space ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/cid_address.rs (src/node115-base/target/debug/deps/cid_address-8cd30b9802a8c5f8)
+
+running 4 tests
+test address_body_length_prefix_and_hex_pairs ... ok
+test cid_row_retains_the_boundary_error ... ok
+test row_failure_preserves_the_existing_key_order ... ok
+test address_errors_follow_byte_width_then_boundary_then_padding ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/collector_calendar.rs (src/node115-base/target/debug/deps/collector_calendar-02abd771d3c735ca)
+
+running 2 tests
+test reject_invalid_inputs_before_rendering ... ok
+test collector_calendar_day_edges ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.19s
+
+     Running tests/collector_producer.rs (src/node115-base/target/debug/deps/collector_producer-896be3a4c9df61c3)
+
+running 1 test
+test filter_before_clock_and_publish_only_complete_batches ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/collector_sample.rs (src/node115-base/target/debug/deps/collector_sample-16e6befb1d55051e)
+
+running 2 tests
+test clock_failure_boundaries ... ok
+test one_sample_through_projection_rotation_and_write ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/collector_writer.rs (src/node115-base/target/debug/deps/collector_writer-3d7db068fcde9533)
+
+running 1 test
+test one_reading_controls_the_file_and_frame ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/crit_msg_repeat.rs (src/node115-base/target/debug/deps/crit_msg_repeat-8014d00e9ce05021)
+
+running 3 tests
+test ignored_long_hit_preserves_both_short_deadline_and_pending_count ... ok
+test long_gate_skips_short_gate_and_preserves_pending_repeats ... ok
+test ignored_short_drain_returns_to_the_effective_key ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/daily_liner.rs (src/node115-base/target/debug/deps/daily_liner-a4d81ae58619b82b)
+
+running 8 tests
+test generated_suffix_hashes_the_quoted_name ... ok
+test an_unused_stream_opens_when_replaced_or_dropped ... ok
+test attempts_publish_time_and_the_two_flags_control_extra_flush ... ok
+test failed_release_installs_the_new_writer_before_unwinding ... ok
+test panicking_encoder_commits_rotation_but_skips_timestamp_and_partial_bytes ... ok
+test rotates_in_both_directions_and_removes_only_empty_daily_files ... ok
+test registrations_release_only_the_key_they_own ... ok
+test hourly_rotation_unwinds_differently_during_preparation_and_release ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/daily_release.rs (src/node115-base/target/debug/deps/daily_release-296a61b1f2d89b7b)
+
+running 1 test
+test failed_final_flush_releases_the_directory_registration ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/ema.rs (src/node115-base/target/debug/deps/ema-8f7e8da901d9c203)
+
+running 5 tests
+test fused_numerator_retains_the_roundoff_after_cancellation ... ok
+test both_cutoffs_are_exclusive_and_thirty_seconds_can_cross_midnight ... ok
+test elapsed_weight_and_decay_use_the_same_fractional_span ... ok
+test old_time_rejected_but_equal_time_runs_the_arithmetic ... ok
+test negative_or_nonfinite_quotients_preserve_prior_weight ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/file_age.rs (src/node115-base/target/debug/deps/file_age-20d21a383b01e626)
+
+running 1 test
+test listing_reduces_successful_ages_and_falls_back_only_if_needed ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/file_mod_time.rs (src/node115-base/target/debug/deps/file_mod_time-83230695dfc4216e)
+
+running 9 tests
+test config_watcher_keeps_the_initial_whole_second ... ok
+test only_strictly_newer_representable_whole_seconds_advance ... ok
+test polling_retries_a_failed_version_and_keeps_a_usable_value ... ok
+test latency_reports_failed_loads_only_for_fields_read ... ok
+test failed_reload_limits_the_whole_report_but_keeps_the_error ... ok
+test config_watcher_uses_the_preload_stamp_and_a_fresh_check_gate ... ok
+test metadata_boundaries_preserve_errors_and_discard_subseconds ... ok
+test config_load_propagates_the_first_failure_without_a_default ... ok
+test missing_before_and_after_the_stamp_have_different_error_effects ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/fod_age.rs (src/node115-base/target/debug/deps/fod_age-83839d9d94ff8664)
+
+running 3 tests
+test direct_path_uses_real_mtime_and_truncates_submicroseconds ... ok
+test tree_ages_link_targets_but_does_not_walk_through_directory_links ... ok
+test tree_includes_root_and_descendants_and_skips_future_mtimes ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/held_identity.rs (src/node115-base/target/debug/deps/held_identity-5c90d0e3a310b3f4)
+
+running 3 tests
+test layout_matches_the_strided_native_loads ... ok
+test compares_only_the_identity_across_all_rows ... ok
+test only_one_enabled_value_enters_an_incompatible_borrow ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/held_snapshot.rs (src/node115-base/target/debug/deps/held_snapshot-0c24a934577c9fbf)
+
+running 1 test
+test copies_all_rows_and_leaves_the_source_borrow_state_intact ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/integration.rs (src/node115-base/target/debug/deps/integration-c19c08b9592a9dc8)
+
+running 14 tests
+test api_url_and_build_mode_match_node115_literals ... ok
+test cid_hex_and_bytes_match_node115_rodata ... ok
+test base_debug_structs_and_enums_format_binary_verified_fields ... ok
+test bucket_guard_and_hour_from_secs_match_node115_bounds ... ok
+test ema_is_positive_zero_before_the_first_sample ... ok
+test cid_rows_decode_the_four_embedded_addresses ... ok
+test guards_enforce_node115_invariants ... ok
+test runtime_utils_cover_remaining_foundation_subsystems ... ok
+test short_string_pack_rec_matches_node115_little_endian_contract ... ok
+test linked_foundation_micro_crates_compose_cleanly ... ok
+test time_unix_day_conversion_and_boundaries ... ok
+test hybrid_map_changes_shape_only_at_the_entry_thresholds ... ok
+test short_string_first_nonzero_excess_byte_overflows - should panic ... ok
+test short_string_past_end_takes_the_bounds_edge - should panic ... ok
+
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/iso_calendar_date.rs (src/node115-base/target/debug/deps/iso_calendar_date-f07c6ae7f9d0ef43)
+
+running 2 tests
+test preserves_error_precedence_and_does_not_accept_loose_suffixes ... ok
+test retrieves_the_packed_civil_day_from_the_visitors_format ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/l1_map_insert_entry.rs (src/node115-base/target/debug/deps/l1_map_insert_entry-7259f1d2491a47de)
+
+running 3 tests
+test occupied_and_vacant_return_a_live_entry_in_both_representations ... ok
+test invalid_occupied_index_preserves_row_and_drops_incoming_value ... ok
+test old_destructor_panic_leaves_replacement_stored ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/l1_map_occupied.rs (src/node115-base/target/debug/deps/l1_map_occupied-58b3e3614734972c)
+
+running 3 tests
+test wrapped_ring_moves_out_the_old_value_and_keeps_the_entry ... ok
+test tree_replacement_returns_every_byte_and_preserves_neighbors ... ok
+test failed_bounds_check_drops_only_the_incoming_value_once ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/latency_fault.rs (src/node115-base/target/debug/deps/latency_fault-aacf6e43c7943012)
+
+running 4 tests
+test a_high_average_hides_a_stale_row_only_while_enforced ... ok
+test a_missing_row_is_reported_even_without_enforcement ... ok
+test both_limits_are_exclusive ... ok
+test unusable_averages_and_future_times_count_as_zero ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/liner_rotation.rs (src/node115-base/target/debug/deps/liner_rotation-0dd658ffeb1d22ab)
+
+running 4 tests
+test resolves_the_registered_stream_before_the_date_and_hour ... ok
+test archives_ordered_and_late_observations_in_the_expected_files ... ok
+test covers_all_seconds_in_the_observed_hour_helper_domain ... ok
+test lazily_opens_reuses_and_retries_after_an_open_error ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/listing.rs (src/node115-base/target/debug/deps/listing-7bad33356a265331)
+
+running 2 tests
+test output_failure_precedes_utf8_and_trimming ... ok
+test split_on_lf_and_keep_unique_regular_paths_including_symlinks ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/lock_name.rs (src/node115-base/target/debug/deps/lock_name-4283babf761c72f3)
+
+running 4 tests
+test registry_key_takes_the_previous_token_and_call_site ... ok
+test formatter_and_registry_use_the_whole_key ... ok
+test vtable_field_layout ... ok
+test remove_incident_edges_uses_both_complete_endpoints ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/lock_order.rs (src/node115-base/target/debug/deps/lock_order-7905fb4a3781babb)
+
+running 4 tests
+test first_witness_survives_repeats_and_reverse_reports_both_sites ... ok
+test collection_skips_misses_and_keeps_slice_order_across_growth ... ok
+test write_side_rechecks_both_directions_after_releasing_reader ... ok
+test self_edge_and_equal_tokens_with_distinct_identity_locations ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/lock_tracking.rs (src/node115-base/target/debug/deps/lock_tracking-844efaeced3128a8)
+
+running 11 tests
+test constructor_captures_caller_and_assigns_distinct_identities_to_the_same_name ... ok
+test identity_hash_starts_with_serial_despite_the_physical_layout ... ok
+test recursive_tracking_pushes_a_duplicate_but_skips_reverse_checks ... ok
+test scoped_uses_caller_locations_and_keeps_first_order_after_reversals ... ok
+test first_witness_survives_repetition_and_reversals_on_another_thread ... ok
+test simultaneous_opposite_orders_keep_exactly_one_witness ... ok
+test worker_reports_use_the_external_site_and_do_not_suppress_the_payload ... ok
+test stale_name_diagnostic_uses_the_missing_serial ... ok
+test lazy_reentry_releases_unused_payload_and_unwinding_restores_stack ... ok
+test scoped_restores_the_stack_after_growth_and_recursive_unwinding ... ok
+test worker_probe_runs_inside_tracking_and_unwind_releases_the_row ... ok
+
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/map_bulk.rs (src/node115-base/target/debug/deps/map_bulk-d69645a651a06faf)
+
+running 3 tests
+test separated_duplicates_reject_every_row_and_release_each_value_once ... ok
+test wide_rows_use_a_tree_unless_empty ... ok
+test both_sort_paths_preserve_pairs_and_switch_after_sixty_four ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/map_lazy_values.rs (src/node115-base/target/debug/deps/map_lazy_values-5d366ecda52f3ec9)
+
+running 3 tests
+test hit_skips_constructor_and_miss_returns_the_inserted_slot ... ok
+test wrapped_hits_and_bad_occupied_indexes_never_invoke_the_constructor ... ok
+test failed_construction_after_lookup_does_not_publish_a_row ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/map_removal.rs (src/node115-base/target/debug/deps/map_removal-c52007c04a3f63dd)
+
+running 2 tests
+test invalid_index - should panic ... ok
+test recovered_pair_layouts ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.14s
+
+     Running tests/map_replacement.rs (src/node115-base/target/debug/deps/map_replacement-0bf09db83ac511a6)
+
+running 2 tests
+test replacement_transfers_old_owners_and_keeps_new_ones_in_map ... ok
+test invalid_index_unwinds_only_the_incoming_owners ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/map_search.rs (src/node115-base/target/debug/deps/map_search-58a26f60014eac79)
+
+running 5 tests
+test direct_removal_demotes_before_the_next_entry_lookup ... ok
+test insert_moves_float_bits_without_normalizing_the_value ... ok
+test insertion_returns_previous_values_across_both_switches ... ok
+test tree_miss_also_rechecks_the_length_but_occupied_removal_does_not ... ok
+test hit_and_insertion_point_across_every_split ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.14s
+
+     Running tests/map_wide_rows.rs (src/node115-base/target/debug/deps/map_wide_rows-8e35c0241aea6b84)
+
+running 3 tests
+test sole_key_promotes_on_first_miss_and_stays_in_a_one_row_tree ... ok
+test compact_248_byte_rows_keep_the_64_and_32_boundaries ... ok
+test wide_ring_hit_stays_in_place_and_a_miss_preserves_both_segments ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/numeric_paths.rs (src/node115-base/target/debug/deps/numeric_paths-21d08e616aecd6b5)
+
+running 3 tests
+test strips_both_ends_and_preserves_repeated_numeric_values ... ok
+test empty_base_still_requires_slash_and_large_lists_sort_numerically ... ok
+test trailing_slash_fails_even_for_an_empty_listing - should panic ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/observer.rs (src/node115-base/target/debug/deps/observer-a686c5a9652e5f69)
+
+running 6 tests
+test calendar_overflow_uses_max_and_the_interval_saturates_before_addition ... ok
+test date_changes_clear_the_day_only_and_the_sample_deviation_uses_n_minus_one ... ok
+test product_and_accumulated_sum_overflow_have_different_fallbacks ... ok
+test zero_bypasses_clock_and_the_boundary_sample_stays_in_the_window ... ok
+test invalid_products_are_zero_but_raw_values_keep_their_total_order ... ok
+test first_two_thousand_in_window_latest_two_thousand_in_day ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/period_counter.rs (src/node115-base/target/debug/deps/period_counter-d901696003c50ae9)
+
+running 2 tests
+test earlier_period_does_not_restart_and_count_saturates ... ok
+test same_period_counts_up_and_later_period_restarts ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/posix_recurrence.rs (src/node115-base/target/debug/deps/posix_recurrence-8e5bcc64a559735a)
+
+running 4 tests
+test a_signed_and_extended_julian_rule_spills_across_utc_years ... ok
+test local_gap_and_fold_retain_exact_native_endpoints ... ok
+test same_month_rules_follow_native_local_order_and_distinct_utc_order ... ok
+test utc_switches_at_the_absolutized_transition ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/production_client_age.rs (src/node115-base/target/debug/deps/production_client_age-e0c6d1d2bfd567f3)
+
+running 2 tests
+test grace_and_staleness_have_opposite_equality_rules ... ok
+test unavailable_age_uses_the_other_start_argument ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/production_client_hour.rs (src/node115-base/target/debug/deps/production_client_hour-01b7768179b0541b)
+
+running 2 tests
+test skips_the_entire_first_minute_each_hour ... ok
+test matches_monitor_branch_for_every_second_of_the_day ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/quorum_policy.rs (src/node115-base/target/debug/deps/quorum_policy-7b181243036a26fe)
+
+running 2 tests
+test strict_wide_comparison_and_both_overflow_paths ... ok
+test wrapped_lookup_and_multilevel_tree_agree_across_quorum_boundary ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/record_capacity.rs (src/node115-base/target/debug/deps/record_capacity-9c4813efb83f6468)
+
+running 1 test
+test equal_remaining_space_and_equal_capacity ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/record_writer.rs (src/node115-base/target/debug/deps/record_writer-7a948f9e33ce04ba)
+
+running 2 tests
+test prepare_append_and_strict_flush ... ok
+test rejected_period_never_opens_the_destination ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+
+     Running tests/rfc2822_fields.rs (src/node115-base/target/debug/deps/rfc2822_fields-afe1571744a62dbf)
+
+running 4 tests
+test partial_record_keeps_successful_writes_before_a_conflict ... ok
+test builds_fields_and_retains_the_unconsumed_suffix ... ok
+test reports_distinct_failures_and_leaves_an_unclosed_comment ... ok
+test year_window_military_zones_and_optional_seconds ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/time_conversions.rs (src/node115-base/target/debug/deps/time_conversions-43764c66be90d2e5)
+
+running 7 tests
+test duration_preserves_the_leap_second_at_the_end_of_a_minute ... ok
+test calendar_parser_consumes_the_entire_input_and_preserves_parse_error_kinds ... ok
+test milliseconds_drop_submillisecond_precision_and_clamp_before_epoch ... ok
+test fractional_seconds_are_symmetric_across_zero_and_the_second_boundary ... ok
+test calendar_hour_matches_the_node_multiply_and_both_failure_edges ... ok
+test unsigned_millis_reaches_the_last_calendar_day_and_reports_the_original_input ... ok
+test stored_bucket_uses_saturating_multiplication_before_calendar_conversion ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/timed_entries.rs (src/node115-base/target/debug/deps/timed_entries-a268875f58c59bba)
+
+running 3 tests
+test relative_difference_earlier_time_keeps_decay_and_saturates_count ... ok
+test relative_difference_defaults_reset_only_above_the_period ... ok
+test vacant_and_occupied_timestamp_rows_survive_both_representation_changes ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/wallet_result.rs (src/node115-base/target/debug/deps/wallet_result-21634436cdeb33fb)
+
+running 4 tests
+test ordered_exits_and_all_flag_patterns ... ok
+test failed_preparation_drops_the_error_without_publishing ... ok
+test writer_must_return_before_the_success_store ... ok
+test rejection_cleanup_runs_after_the_zero_store ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/zip_equal.rs (src/node115-base/target/debug/deps/zip_equal-012d7bd62f597232)
+
+running 2 tests
+test pairs_by_position_preserving_nested_allocations ... ok
+test unequal_lengths_panic_and_release_right_then_left_in_full ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+   Doc-tests node115_base
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+exit_status=0
+
+$ python3 tools/byte_window_overlaps.py
+
+exit_status=0
+
+$ python3 -m unittest -v tests/test_foundation_a_entry_replacement_115.py
+test_call_order_data_got_and_unwind (tests.test_foundation_a_entry_replacement_115.EntryReplacement.test_call_order_data_got_and_unwind) ... ok
+test_each_target_destination (tests.test_foundation_a_entry_replacement_115.EntryReplacement.test_each_target_destination) ... ok
+test_every_compiler_byte_and_extent (tests.test_foundation_a_entry_replacement_115.EntryReplacement.test_every_compiler_byte_and_extent) ... ok
+test_full_extents_remain_uncredited (tests.test_foundation_a_entry_replacement_115.EntryReplacement.test_full_extents_remain_uncredited) ... ok
+test_no_truncation_or_upgrade_to_match (tests.test_foundation_a_entry_replacement_115.EntryReplacement.test_no_truncation_or_upgrade_to_match) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 0.498s
+
+OK
+
+exit_status=0
+
+$ make verify
+python3 tools/artifacts.py verify
+SHA-256 OK: artifacts/keys/pub_key.asc
+SHA-256 OK: artifacts/node/115/hl-node
+SHA-256 OK: artifacts/node/115/hl-node.asc
+SHA-256 OK: artifacts/node/115/node_metadata.json
+SHA-256 OK: artifacts/visor/captured/hl-visor
+SHA-256 OK: artifacts/visor/captured/hl-visor.asc
+Valid signature: artifacts/node/115/hl-node
+Valid signature: artifacts/visor/captured/hl-visor
+Pinned upstream binary, signature and public key match.
+python3 tools/verify_imports.py
+Verified 39 imported files and all pinned source repositories.
+python3 tools/verify_packets.py
+Verified 11147 evidence-packet manifests and 82689 entries (2 grandfathered rows reference no committed file).
+
+exit_status=0
+
+$ make catalogue-check
+python3 tools/catalogue.py --check
+Catalogue and progress tables match pinned inputs.
+
+exit_status=0
+
+$ make reproduce
+python3 tools/reproduce.py
+SHA-256 OK: artifacts/keys/pub_key.asc
+SHA-256 OK: artifacts/node/115/hl-node
+SHA-256 OK: artifacts/node/115/hl-node.asc
+SHA-256 OK: artifacts/node/115/node_metadata.json
+SHA-256 OK: artifacts/visor/captured/hl-visor
+SHA-256 OK: artifacts/visor/captured/hl-visor.asc
+Valid signature: artifacts/node/115/hl-node
+Valid signature: artifacts/visor/captured/hl-visor
+Pinned upstream binary, signature and public key match.
+Reproduced hl-node-115 inventory.
+Reproduced hl-visor inventory.
+
+exit_status=0
+
+$ python3 tools/run_tests.py --only test_foundation_a_entry_replacement_115.py test_foundation_a_sequenced_entry_115.py
+
+[1/2] test_foundation_a_entry_replacement_115.py
+test_call_order_data_got_and_unwind (test_foundation_a_entry_replacement_115.EntryReplacement.test_call_order_data_got_and_unwind) ... ok
+test_each_target_destination (test_foundation_a_entry_replacement_115.EntryReplacement.test_each_target_destination) ... ok
+test_every_compiler_byte_and_extent (test_foundation_a_entry_replacement_115.EntryReplacement.test_every_compiler_byte_and_extent) ... ok
+test_full_extents_remain_uncredited (test_foundation_a_entry_replacement_115.EntryReplacement.test_full_extents_remain_uncredited) ... ok
+test_no_truncation_or_upgrade_to_match (test_foundation_a_entry_replacement_115.EntryReplacement.test_no_truncation_or_upgrade_to_match) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 0.261s
+
+OK
+
+[2/2] test_foundation_a_sequenced_entry_115.py
+test_different_literal_and_callee (test_foundation_a_sequenced_entry_115.SequencedEntry.test_different_literal_and_callee) ... ok
+test_each_byte_including_all_displacements (test_foundation_a_sequenced_entry_115.SequencedEntry.test_each_byte_including_all_displacements) ... ok
+test_extent_unwind_and_bindings (test_foundation_a_sequenced_entry_115.SequencedEntry.test_extent_unwind_and_bindings) ... ok
+test_registered_source_and_fde (test_foundation_a_sequenced_entry_115.SequencedEntry.test_registered_source_and_fde) ... FAIL
+test_target_retargeting (test_foundation_a_sequenced_entry_115.SequencedEntry.test_target_retargeting) ... ok
+
+======================================================================
+FAIL: test_registered_source_and_fde (test_foundation_a_sequenced_entry_115.SequencedEntry.test_registered_source_and_fde)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/workers/foundation-a/tests/test_foundation_a_sequenced_entry_115.py", line 30, in test_registered_source_and_fde
+    self.assertEqual(index["shards"].count(proof.SHARD), 1)
+AssertionError: 0 != 1
+
+----------------------------------------------------------------------
+Ran 5 tests in 0.264s
+
+FAILED (failures=1)
+Unittest child exited with status 1
+
+Isolated unittest discovery: 2 files attempted; 1 failed.
+FAILED FILE: test_foundation_a_sequenced_entry_115.py
+
+exit_status=1
+Adjacent sequenced-entry test expects an older shard absent in the rebased registry. Replacement-entry controls pass.
+
+$ make test
+python3 tools/run_tests.py
+
+[1/3408] test_abci_alt_decode_elem_slice_drop_115.py
+test_body_bindings_census_controls_and_registry (test_abci_alt_decode_elem_slice_drop_115.AbciAltDecodeElemSliceDrop115.test_body_bindings_census_controls_and_registry) ... ok
+
+----------------------------------------------------------------------
+Ran 1 test in 2.297s
+
+OK
+
+[2/3408] test_abci_apply_block_guards_115.py
+test_all_four_negative_controls_are_rejected (test_abci_apply_block_guards_115.AbciApplyBlockGuards115Tests.test_all_four_negative_controls_are_rejected) ... ok
+test_committed_records_verify_against_node115 (test_abci_apply_block_guards_115.AbciApplyBlockGuards115Tests.test_committed_records_verify_against_node115) ... ok
+test_records_match_deterministic_builder (test_abci_apply_block_guards_115.AbciApplyBlockGuards115Tests.test_records_match_deterministic_builder) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.411s
+
+OK
+
+[3/3408] test_abci_atomic_ptc_rmp_serialize_115.py
+test_bodies_bindings_census_controls_and_registry (test_abci_atomic_ptc_rmp_serialize_115.AbciAtomicPtcRmpSerialize115.test_bodies_bindings_census_controls_and_registry) ... ok
+
+----------------------------------------------------------------------
+Ran 1 test in 2.613s
+
+OK
+
+[4/3408] test_abci_batch_fold_115.py
+test_body_matches_target_and_rejects_corruption (test_abci_batch_fold_115.AbciBatchFold115.test_body_matches_target_and_rejects_corruption) ... ok
+test_called_once_by_the_compact_runner (test_abci_batch_fold_115.AbciBatchFold115.test_called_once_by_the_compact_runner) ... ok
+test_controls_are_rejected (test_abci_batch_fold_115.AbciBatchFold115.test_controls_are_rejected) ... ok
+test_every_relocation_destination (test_abci_batch_fold_115.AbciBatchFold115.test_every_relocation_destination) ... ok
+test_probe_sources_are_the_recorded_ones (test_abci_batch_fold_115.AbciBatchFold115.test_probe_sources_are_the_recorded_ones) ... ok
+test_window_is_disjoint_and_first_party (test_abci_batch_fold_115.AbciBatchFold115.test_window_is_disjoint_and_first_party) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 2.687s
+
+OK
+
+[5/3408] test_abci_batch_placement_115.py
+test_complete_replay_and_prior_compiler_objects (test_abci_batch_placement_115.BatchPlacement.test_complete_replay_and_prior_compiler_objects) ... ok
+test_reject_bad_extent_and_relocation_shapes (test_abci_batch_placement_115.BatchPlacement.test_reject_bad_extent_and_relocation_shapes) ... ok
+test_wrong_collector_and_all_masked_field_changes_fail_raw (test_abci_batch_placement_115.BatchPlacement.test_wrong_collector_and_all_masked_field_changes_fail_raw) ... ok
+test_zeroed_bodies_still_predict_all_fields (test_abci_batch_placement_115.BatchPlacement.test_zeroed_bodies_still_predict_all_fields) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 3.157s
+
+OK
+
+[6/3408] test_abci_batch_runner_115.py
+test_bodies_match_target_and_reject_corruption (test_abci_batch_runner_115.AbciBatchRunner115.test_bodies_match_target_and_reject_corruption) ... ok
+test_constants_are_read_and_equal_target (test_abci_batch_runner_115.AbciBatchRunner115.test_constants_are_read_and_equal_target) ... ok
+test_controls_are_rejected (test_abci_batch_runner_115.AbciBatchRunner115.test_controls_are_rejected) ... ok
+test_every_relocation_destination (test_abci_batch_runner_115.AbciBatchRunner115.test_every_relocation_destination) ... ok
+test_only_the_second_runner_calls_the_histogram (test_abci_batch_runner_115.AbciBatchRunner115.test_only_the_second_runner_calls_the_histogram) ... ok
+test_windows_are_disjoint_and_dependency_tagged (test_abci_batch_runner_115.AbciBatchRunner115.test_windows_are_disjoint_and_dependency_tagged) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 3.372s
+
+OK
+
+[7/3408] test_abci_batch_runner_parallel_115.py
+test_a_source_body_takes_credit_for_one_set_of_destinations (test_abci_batch_runner_parallel_115.AbciBatchRunnerParallel115.test_a_source_body_takes_credit_for_one_set_of_destinations) ... ok
+test_bodies_match_target_and_reject_corruption (test_abci_batch_runner_parallel_115.AbciBatchRunnerParallel115.test_bodies_match_target_and_reject_corruption) ... ok
+test_controls_are_rejected (test_abci_batch_runner_parallel_115.AbciBatchRunnerParallel115.test_controls_are_rejected) ... ok
+test_every_relocation_destination (test_abci_batch_runner_parallel_115.AbciBatchRunnerParallel115.test_every_relocation_destination) ... ok
+test_one_symbol_for_each_destination (test_abci_batch_runner_parallel_115.AbciBatchRunnerParallel115.test_one_symbol_for_each_destination) ... ok
+test_runner_is_called_once_and_calls_no_histogram (test_abci_batch_runner_parallel_115.AbciBatchRunnerParallel115.test_runner_is_called_once_and_calls_no_histogram) ... ok
+test_source_is_the_committed_probe_of_the_first_two_runners (test_abci_batch_runner_parallel_115.AbciBatchRunnerParallel115.test_source_is_the_committed_probe_of_the_first_two_runners) ... ok
+test_windows_are_disjoint_and_only_the_runner_is_first_party (test_abci_batch_runner_parallel_115.AbciBatchRunnerParallel115.test_windows_are_disjoint_and_only_the_runner_is_first_party) ... ok
+
+----------------------------------------------------------------------
+Ran 8 tests in 4.669s
+
+OK
+
+[8/3408] test_abci_behavior_emulation_115.py
+test_live_emulation_and_corruption_controls (test_abci_behavior_emulation_115.AbciBehaviorEmulation115Test.test_live_emulation_and_corruption_controls) ... ok
+test_manifest_sha256 (test_abci_behavior_emulation_115.AbciBehaviorEmulation115Test.test_manifest_sha256) ... ok
+test_offline_rust_differential_suite (test_abci_behavior_emulation_115.AbciBehaviorEmulation115Test.test_offline_rust_differential_suite) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 7.377s
+
+OK
+
+[9/3408] test_abci_binary_context115.py
+test_changed_branch_is_rejected (test_abci_binary_context115.BinaryContextTests.test_changed_branch_is_rejected) ... ok
+test_changed_fde_body_is_rejected_even_with_new_input_hash (test_abci_binary_context115.BinaryContextTests.test_changed_fde_body_is_rejected_even_with_new_input_hash) ... ok
+test_changed_operand_is_rejected (test_abci_binary_context115.BinaryContextTests.test_changed_operand_is_rejected) ... ok
+test_changed_window_is_rejected (test_abci_binary_context115.BinaryContextTests.test_changed_window_is_rejected) ... ok
+test_copy_symbol_name_is_checked (test_abci_binary_context115.BinaryContextTests.test_copy_symbol_name_is_checked) ... ok
+test_digest_failure_creates_no_output (test_abci_binary_context115.BinaryContextTests.test_digest_failure_creates_no_output) ... ok
+test_duplicate_and_wrong_relocations_are_rejected (test_abci_binary_context115.BinaryContextTests.test_duplicate_and_wrong_relocations_are_rejected) ... ok
+test_file_backed_range_controls (test_abci_binary_context115.BinaryContextTests.test_file_backed_range_controls) ... ok
+test_full_extraction_selected_metrics (test_abci_binary_context115.BinaryContextTests.test_full_extraction_selected_metrics) ... ok
+test_historical_digest_is_mandatory (test_abci_binary_context115.BinaryContextTests.test_historical_digest_is_mandatory) ... ok
+test_layout_identity_and_negative_controls (test_abci_binary_context115.BinaryContextTests.test_layout_identity_and_negative_controls) ... ok
+test_location_line_corruption_is_rejected (test_abci_binary_context115.BinaryContextTests.test_location_line_corruption_is_rejected) ... ok
+test_missing_field_routes_and_corruption_controls (test_abci_binary_context115.BinaryContextTests.test_missing_field_routes_and_corruption_controls) ... ok
+test_name_aliases_and_all_selected_fields (test_abci_binary_context115.BinaryContextTests.test_name_aliases_and_all_selected_fields) ... ok
+test_name_sections_are_unique_and_file_backed (test_abci_binary_context115.BinaryContextTests.test_name_sections_are_unique_and_file_backed) ... ok
+test_numeric_key_clamps_and_table_boundaries (test_abci_binary_context115.BinaryContextTests.test_numeric_key_clamps_and_table_boundaries) ... ok
+test_real_digest_and_wrong_digest (test_abci_binary_context115.BinaryContextTests.test_real_digest_and_wrong_digest) ... ok
+test_real_dispatch_targets (test_abci_binary_context115.BinaryContextTests.test_real_dispatch_targets) ... ok
+test_scalar_boundaries_and_sign (test_abci_binary_context115.BinaryContextTests.test_scalar_boundaries_and_sign) ... ok
+test_scalar_invalid_inputs_are_rejected (test_abci_binary_context115.BinaryContextTests.test_scalar_invalid_inputs_are_rejected) ... ok
+test_scalar_short_payload_at_every_width (test_abci_binary_context115.BinaryContextTests.test_scalar_short_payload_at_every_width) ... ok
+test_selected_locus_key_arm (test_abci_binary_context115.BinaryContextTests.test_selected_locus_key_arm) ... ok
+test_selector_changed_table_changes_classification (test_abci_binary_context115.BinaryContextTests.test_selector_changed_table_changes_classification) ... ok
+test_selector_rejects_corrupt_opcode (test_abci_binary_context115.BinaryContextTests.test_selector_rejects_corrupt_opcode) ... ok
+test_sequence_count_checks_and_corruption_controls (test_abci_binary_context115.BinaryContextTests.test_sequence_count_checks_and_corruption_controls) ... ok
+test_thirteen_field_guards_and_boundary_controls (test_abci_binary_context115.BinaryContextTests.test_thirteen_field_guards_and_boundary_controls) ... ok
+test_unknown_empty_and_truncated_names (test_abci_binary_context115.BinaryContextTests.test_unknown_empty_and_truncated_names) ... ok
+
+----------------------------------------------------------------------
+Ran 27 tests in 6.964s
+
+OK
+
+[10/3408] test_abci_blake3_root_115.py
+test_all_five_negative_controls_are_rejected (test_abci_blake3_root_115.AbciBlake3Root115Tests.test_all_five_negative_controls_are_rejected) ... ok
+test_committed_records_verify_against_node115 (test_abci_blake3_root_115.AbciBlake3Root115Tests.test_committed_records_verify_against_node115) ... ok
+test_records_match_deterministic_builder (test_abci_blake3_root_115.AbciBlake3Root115Tests.test_records_match_deterministic_builder) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.598s
+
+OK
+
+[11/3408] test_abci_block_root115.py
+test_begin_word_comparison_signedness_and_boundaries (test_abci_block_root115.StaticPathTest.test_begin_word_comparison_signedness_and_boundaries) ... ok
+test_capture_layout_and_group (test_abci_block_root115.StaticPathTest.test_capture_layout_and_group) ... ok
+test_capture_opcode_and_duplicate_slot_are_rejected (test_abci_block_root115.StaticPathTest.test_capture_opcode_and_duplicate_slot_are_rejected) ... ok
+test_constants_and_changed_instructions (test_abci_block_root115.StaticPathTest.test_constants_and_changed_instructions) ... ok
+test_corrupted_binary_hash_is_rejected (test_abci_block_root115.StaticPathTest.test_corrupted_binary_hash_is_rejected) ... ok
+test_descriptor_sources_and_vtable_entries (test_abci_block_root115.StaticPathTest.test_descriptor_sources_and_vtable_entries) ... ok
+test_digest_and_fde_index (test_abci_block_root115.StaticPathTest.test_digest_and_fde_index) ... ok
+test_each_pinned_window_rejects_a_changed_byte (test_abci_block_root115.StaticPathTest.test_each_pinned_window_rejects_a_changed_byte) ... ok
+test_entry_to_begin_to_selector_conditions (test_abci_block_root115.StaticPathTest.test_entry_to_begin_to_selector_conditions) ... ok
+test_invalid_and_non_file_backed_ranges (test_abci_block_root115.StaticPathTest.test_invalid_and_non_file_backed_ranges) ... ok
+test_invalid_descriptor_alignment_rejected (test_abci_block_root115.StaticPathTest.test_invalid_descriptor_alignment_rejected) ... ok
+test_invalid_descriptor_stream_and_wrong_capture_rejected (test_abci_block_root115.StaticPathTest.test_invalid_descriptor_stream_and_wrong_capture_rejected) ... ok
+test_item_state_counter_paths_and_corruption (test_abci_block_root115.StaticPathTest.test_item_state_counter_paths_and_corruption) ... ok
+test_leaf_preimage_exact_and_invalid_lengths (test_abci_block_root115.StaticPathTest.test_leaf_preimage_exact_and_invalid_lengths) ... ok
+test_missing_duplicate_and_non_relative_relocations_rejected (test_abci_block_root115.StaticPathTest.test_missing_duplicate_and_non_relative_relocations_rejected) ... ok
+test_missing_or_wrong_input_produces_no_output (test_abci_block_root115.StaticPathTest.test_missing_or_wrong_input_produces_no_output) ... ok
+test_overlapping_or_missing_fde_is_rejected (test_abci_block_root115.StaticPathTest.test_overlapping_or_missing_fde_is_rejected) ... ok
+test_periodic_test_matches_modulo_at_boundaries (test_abci_block_root115.StaticPathTest.test_periodic_test_matches_modulo_at_boundaries) ... ok
+test_result_flag_raw_bits_and_corruption (test_abci_block_root115.StaticPathTest.test_result_flag_raw_bits_and_corruption) ... ok
+test_selector_branch_order_and_division (test_abci_block_root115.StaticPathTest.test_selector_branch_order_and_division) ... ok
+test_selector_other_tags_and_leaf_extremes (test_abci_block_root115.StaticPathTest.test_selector_other_tags_and_leaf_extremes) ... ok
+test_source_locations_and_corruption (test_abci_block_root115.StaticPathTest.test_source_locations_and_corruption) ... ok
+test_transfer_targets_and_corrupt_opcode (test_abci_block_root115.StaticPathTest.test_transfer_targets_and_corrupt_opcode) ... ok
+test_upper_state_and_result_projection_and_corruption (test_abci_block_root115.StaticPathTest.test_upper_state_and_result_projection_and_corruption) ... ok
+
+----------------------------------------------------------------------
+Ran 24 tests in 1.179s
+
+OK
+
+[12/3408] test_abci_box_layouts_115.py
+test_box_size_rejected (test_abci_box_layouts_115.AbciBoxLayoutsTests.test_box_size_rejected) ... ok
+test_committed_packet_matches (test_abci_box_layouts_115.AbciBoxLayoutsTests.test_committed_packet_matches) ... ok
+test_dispatcher_exception_rejected (test_abci_box_layouts_115.AbciBoxLayoutsTests.test_dispatcher_exception_rejected) ... ok
+test_insert_length_rejected (test_abci_box_layouts_115.AbciBoxLayoutsTests.test_insert_length_rejected) ... ok
+test_insert_offset_rejected (test_abci_box_layouts_115.AbciBoxLayoutsTests.test_insert_offset_rejected) ... ok
+test_old_box_free_rejected (test_abci_box_layouts_115.AbciBoxLayoutsTests.test_old_box_free_rejected) ... ok
+test_pairs (test_abci_box_layouts_115.AbciBoxLayoutsTests.test_pairs) ... ok
+test_setter_call_rejected (test_abci_box_layouts_115.AbciBoxLayoutsTests.test_setter_call_rejected) ... ok
+test_sibling_setter_offset_rejected (test_abci_box_layouts_115.AbciBoxLayoutsTests.test_sibling_setter_offset_rejected) ... ok
+test_step_shift_rejected (test_abci_box_layouts_115.AbciBoxLayoutsTests.test_step_shift_rejected) ... ok
+
+----------------------------------------------------------------------
+Ran 10 tests in 5.824s
+
+OK
+shifted offsets 110, range ['0x7c0', '0x42af']
+
+[13/3408] test_abci_bucket_guard_rmp_serialize_115.py
+test_body_bindings_census_controls_and_registry (test_abci_bucket_guard_rmp_serialize_115.AbciBucketGuardRmpSerialize115.test_body_bindings_census_controls_and_registry) ... ok
+
+----------------------------------------------------------------------
+Ran 1 test in 2.382s
+
+OK
+
+[14/3408] test_abci_cancel_state115.py
+test_authenticated_target_and_bad_digest (test_abci_cancel_state115.ScheduledCancelStudy.test_authenticated_target_and_bad_digest) ... ok
+test_clone_allocation_and_node_boundaries (test_abci_cancel_state115.ScheduledCancelStudy.test_clone_allocation_and_node_boundaries) ... ok
+test_clone_representation_guards (test_abci_cancel_state115.ScheduledCancelStudy.test_clone_representation_guards) ... ok
+test_copy_projection_and_outside_controls (test_abci_cancel_state115.ScheduledCancelStudy.test_copy_projection_and_outside_controls) ... ok
+test_corrupt_instruction_rejected_even_with_digest_updated (test_abci_cancel_state115.ScheduledCancelStudy.test_corrupt_instruction_rejected_even_with_digest_updated) ... ok
+test_corrupt_real_descriptor_relocation_with_digest_updated (test_abci_cancel_state115.ScheduledCancelStudy.test_corrupt_real_descriptor_relocation_with_digest_updated) ... ok
+test_generated_evidence_and_layout (test_abci_cancel_state115.ScheduledCancelStudy.test_generated_evidence_and_layout) ... ok
+test_invalid_input_does_not_create_output (test_abci_cancel_state115.ScheduledCancelStudy.test_invalid_input_does_not_create_output) ... ok
+test_json_table_integrity_and_bounds (test_abci_cancel_state115.ScheduledCancelStudy.test_json_table_integrity_and_bounds) ... ok
+test_location_pointer_and_records (test_abci_cancel_state115.ScheduledCancelStudy.test_location_pointer_and_records) ... ok
+test_marker_dispatch_boundaries (test_abci_cancel_state115.ScheduledCancelStudy.test_marker_dispatch_boundaries) ... ok
+test_memcmp_import_binding_and_bad_symbols (test_abci_cancel_state115.ScheduledCancelStudy.test_memcmp_import_binding_and_bad_symbols) ... ok
+test_relative_relocation_validation (test_abci_cancel_state115.ScheduledCancelStudy.test_relative_relocation_validation) ... ok
+test_scope_marks_previously_owned_context (test_abci_cancel_state115.ScheduledCancelStudy.test_scope_marks_previously_owned_context) ... ok
+test_seen_flags_are_independent_of_default_values (test_abci_cancel_state115.ScheduledCancelStudy.test_seen_flags_are_independent_of_default_values) ... ok
+test_selected_fde_ranges_and_uniqueness (test_abci_cancel_state115.ScheduledCancelStudy.test_selected_fde_ranges_and_uniqueness) ... ok
+test_selected_file_mapping_rejects_nobits_overlap_and_range (test_abci_cancel_state115.ScheduledCancelStudy.test_selected_file_mapping_rejects_nobits_overlap_and_range) ... ok
+test_sort_and_duplicate_boundaries (test_abci_cancel_state115.ScheduledCancelStudy.test_sort_and_duplicate_boundaries) ... ok
+test_window_and_transfer_negative_controls (test_abci_cancel_state115.ScheduledCancelStudy.test_window_and_transfer_negative_controls) ... ok
+test_writer_predicates_and_omission (test_abci_cancel_state115.ScheduledCancelStudy.test_writer_predicates_and_omission) ... ok
+
+----------------------------------------------------------------------
+Ran 20 tests in 2.272s
+
+OK
+
+[15/3408] test_abci_closure_115.py
+test_manifest_sha256 (test_abci_closure_115.TestAbciClosure115.test_manifest_sha256) ... ok
+test_verify_self_test (test_abci_closure_115.TestAbciClosure115.test_verify_self_test) ... ok
+
+----------------------------------------------------------------------
+Ran 2 tests in 0.384s
+
+OK
+
+[16/3408] test_abci_compact_checkpoint_values_115.py
+test_flag_marker_and_input_register (test_abci_compact_checkpoint_values_115.CompactValues.test_flag_marker_and_input_register) ... ok
+test_swapped_chain_tags (test_abci_compact_checkpoint_values_115.CompactValues.test_swapped_chain_tags) ... ok
+test_verify (test_abci_compact_checkpoint_values_115.CompactValues.test_verify) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.476s
+
+OK
+
+[17/3408] test_abci_compact_root115.py
+test_apply_result_to_second_owner_slot_and_corruption (test_abci_compact_root115.CompactRootEvidenceTests.test_apply_result_to_second_owner_slot_and_corruption) ... ok
+test_bad_transfer_opcode_rejected (test_abci_compact_root115.CompactRootEvidenceTests.test_bad_transfer_opcode_rejected) ... ok
+test_capture_offsets_and_key_indices (test_abci_compact_root115.CompactRootEvidenceTests.test_capture_offsets_and_key_indices) ... ok
+test_capture_opcode_truncation_and_slot_corruption (test_abci_compact_root115.CompactRootEvidenceTests.test_capture_opcode_truncation_and_slot_corruption) ... ok
+test_context_parent_return_to_owner_slot (test_abci_compact_root115.CompactRootEvidenceTests.test_context_parent_return_to_owner_slot) ... ok
+test_descriptor_count_stride_and_corruption (test_abci_compact_root115.CompactRootEvidenceTests.test_descriptor_count_stride_and_corruption) ... ok
+test_distinct_work_queue_geometry_and_bad_control (test_abci_compact_root115.CompactRootEvidenceTests.test_distinct_work_queue_geometry_and_bad_control) ... ok
+test_each_selected_pattern_rejects_a_changed_opcode (test_abci_compact_root115.CompactRootEvidenceTests.test_each_selected_pattern_rejects_a_changed_opcode) ... ok
+test_fde_overlap_and_boundary (test_abci_compact_root115.CompactRootEvidenceTests.test_fde_overlap_and_boundary) ... ok
+test_file_mapping_rejects_unmapped_and_cross_section (test_abci_compact_root115.CompactRootEvidenceTests.test_file_mapping_rejects_unmapped_and_cross_section) ... ok
+test_generated_metrics_and_target_identity (test_abci_compact_root115.CompactRootEvidenceTests.test_generated_metrics_and_target_identity) ... ok
+test_historical_wrong_digest_fails_before_parse (test_abci_compact_root115.CompactRootEvidenceTests.test_historical_wrong_digest_fails_before_parse) ... ok
+test_loader_owner_to_block_boundary_projection (test_abci_compact_root115.CompactRootEvidenceTests.test_loader_owner_to_block_boundary_projection) ... ok
+test_lsda_bounds_and_unwind_link (test_abci_compact_root115.CompactRootEvidenceTests.test_lsda_bounds_and_unwind_link) ... ok
+test_lsda_pointer_must_belong_to_exception_section (test_abci_compact_root115.CompactRootEvidenceTests.test_lsda_pointer_must_belong_to_exception_section) ... ok
+test_lsda_rejects_truncation_and_outside_extent (test_abci_compact_root115.CompactRootEvidenceTests.test_lsda_rejects_truncation_and_outside_extent) ... ok
+test_mapping_excludes_nobits_and_ambiguity (test_abci_compact_root115.CompactRootEvidenceTests.test_mapping_excludes_nobits_and_ambiguity) ... ok
+test_pointer_copy_boundaries (test_abci_compact_root115.CompactRootEvidenceTests.test_pointer_copy_boundaries) ... ok
+test_projection_opcode_and_out_of_range_controls (test_abci_compact_root115.CompactRootEvidenceTests.test_projection_opcode_and_out_of_range_controls) ... ok
+test_queue_geometry_and_negative_controls (test_abci_compact_root115.CompactRootEvidenceTests.test_queue_geometry_and_negative_controls) ... ok
+test_real_location_and_literal_association (test_abci_compact_root115.CompactRootEvidenceTests.test_real_location_and_literal_association) ... ok
+test_relocation_duplicate_missing_and_truncated (test_abci_compact_root115.CompactRootEvidenceTests.test_relocation_duplicate_missing_and_truncated) ... ok
+test_relocation_positive_and_bad_type (test_abci_compact_root115.CompactRootEvidenceTests.test_relocation_positive_and_bad_type) ... ok
+test_result_record_projection (test_abci_compact_root115.CompactRootEvidenceTests.test_result_record_projection) ... ok
+test_rip_reference_and_opcode_corruption (test_abci_compact_root115.CompactRootEvidenceTests.test_rip_reference_and_opcode_corruption) ... ok
+test_same_owner_mode_controls_direct_root_and_apply_arms (test_abci_compact_root115.CompactRootEvidenceTests.test_same_owner_mode_controls_direct_root_and_apply_arms) ... ok
+test_selected_direct_transfers_and_each_bad_displacement (test_abci_compact_root115.CompactRootEvidenceTests.test_selected_direct_transfers_and_each_bad_displacement) ... ok
+test_sentinel_subtraction_overflow_boundaries (test_abci_compact_root115.CompactRootEvidenceTests.test_sentinel_subtraction_overflow_boundaries) ... ok
+test_target_digest_and_mutation (test_abci_compact_root115.CompactRootEvidenceTests.test_target_digest_and_mutation) ... ok
+test_write_owner_capture_slot_is_distinct_and_joined (test_abci_compact_root115.CompactRootEvidenceTests.test_write_owner_capture_slot_is_distinct_and_joined) ... ok
+
+----------------------------------------------------------------------
+Ran 30 tests in 0.750s
+
+OK
+
+[18/3408] test_abci_config_readers_115.py
+
+Interrupted; unittest inventory is incomplete.
+make: *** [Makefile:16: test] Error 130
+
+Interrupted at file 18 of 3408; full-suite success is NOT claimed.

@@ -1,0 +1,268 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "source_sha256": "7e2462e594d5bf592f8f6b9904fd5d842af7b73fe69a303bc04f2723a787cc18",
+  "reference_commit": "a59094165b91ad3b28536dc0fabc27d3d849ce8c",
+  "rustc": "rustc 1.95.0 (59807616e 2026-04-14)",
+  "tools": {
+    "capstone": "5.0.7",
+    "objdump": "GNU objdump (GNU Binutils for Ubuntu) 2.42"
+  },
+  "build_flags": [
+    "--edition",
+    "2024",
+    "--crate-type",
+    "lib",
+    "--emit=obj",
+    "-C",
+    "opt-level=3",
+    "-C",
+    "panic=abort",
+    "-C",
+    "relocation-model=static"
+  ],
+  "range": [
+    "0x41cac80",
+    "0x41cad7e"
+  ],
+  "fde": {
+    "fde": 15194916,
+    "cie": 13266648,
+    "start": 68988032,
+    "end": 68988286,
+    "lsda": null,
+    "index": 74264,
+    "next_index_upper_bound": 68988288,
+    "section": ".text",
+    "fde_raw": "34000000506c1d0054d13403fe00000000420e10410e18440e7083038e0202c30e78420e8001490e70470e18410e10420e08410e70000000",
+    "cie_raw": "1400000000000000017a5200017810011b0c070890010000"
+  },
+  "compiler_length": 261,
+  "target_length": 254,
+  "compiler_sha256": "d928a42fddb5c5fe1e9ed07943465d13591180e9203e95bed918d85e5d43f261",
+  "target_body_sha256": "f0aa7b2b4f775c48ab804fdabc5d75f01c302b130f26ae948115c56a22d33ab3",
+  "bound_sha256": "f11feafd2d44e6799dcb42fe5be5a9ad6a6b10ede55df9f573206b3e2edd145b",
+  "comparison": "extent-mismatch",
+  "two_builds_identical": true,
+  "relocations": [
+    {
+      "offset": 127,
+      "type": 4,
+      "addend": -4,
+      "symbol": "tls_cell"
+    },
+    {
+      "offset": 158,
+      "type": 2,
+      "addend": -4,
+      "symbol": "REGISTRY"
+    },
+    {
+      "offset": 210,
+      "type": 4,
+      "addend": -4,
+      "symbol": "traverse"
+    },
+    {
+      "offset": 255,
+      "type": 4,
+      "addend": -4,
+      "symbol": "maximal"
+    }
+  ],
+  "bindings": {
+    "tls_cell": 96196480,
+    "REGISTRY": 105795184,
+    "traverse": 65797552,
+    "maximal": 72270864
+  },
+  "got": {
+    "slot": "0x64e4e70",
+    "type": 8,
+    "addend": "0x5bbc210"
+  },
+  "helpers": [
+    {
+      "fde": 16612340,
+      "cie": 13266648,
+      "start": 96196480,
+      "end": 96196497,
+      "lsda": null,
+      "index": 120449,
+      "next_index_upper_bound": 96196512,
+      "section": ".text",
+      "fde_raw": "10000000200d3300845bbe041100000000000000",
+      "cie_raw": "1400000000000000017a5200017810011b0c070890010000"
+    },
+    {
+      "fde": 20734472,
+      "cie": 17028612,
+      "start": 96190992,
+      "end": 96191234,
+      "lsda": 4175448,
+      "index": 120444,
+      "next_index_upper_bound": 96191248,
+      "section": ".text",
+      "fde_raw": "2c000000088c380000607f04f2000000043f5403ff410e10440e3083026e0e10410e08410e30650e10410e08410e3000",
+      "cie_raw": "1c00000000000000017a504c5200017810079b11244b051b1b0c070890010000"
+    },
+    {
+      "fde": 15127188,
+      "cie": 13266648,
+      "start": 65797552,
+      "end": 65798737,
+      "lsda": null,
+      "index": 70992,
+      "next_index_upper_bound": 65798752,
+      "section": ".text",
+      "fde_raw": "4c000000c0631c00142b0503a104000000410e10420e18420e20420e28420e30410e38470ee00383078c068d058e048f0386020352040e38410e30420e28420e20420e18420e10410e08410ee0030000",
+      "cie_raw": "1400000000000000017a5200017810011b0c070890010000"
+    },
+    {
+      "fde": 15487260,
+      "cie": 13266648,
+      "start": 72270864,
+      "end": 72271263,
+      "lsda": null,
+      "index": 82245,
+      "next_index_upper_bound": 72271264,
+      "section": ".text",
+      "fde_raw": "3400000048e22100ec7262038f01000000410e10420e18410e20470eb00283048e0386020365010e20410e18420e10410e08410eb0020000",
+      "cie_raw": "1400000000000000017a5200017810011b0c070890010000"
+    }
+  ],
+  "xrefs": [
+    {
+      "site": "0x36a5cb2",
+      "destination": "0x457cbf0",
+      "bytes": "e8396fed00"
+    },
+    {
+      "site": "0x457cc9b",
+      "destination": "0x3ddba40",
+      "bytes": "e8a0ed85ff"
+    },
+    {
+      "site": "0x3ddbaa8",
+      "destination": "0x3ebec70",
+      "bytes": "e8c3310e00"
+    },
+    {
+      "site": "0x3ebed68",
+      "destination": "0x41c8750",
+      "bytes": "e8e3993000"
+    },
+    {
+      "site": "0x41c8938",
+      "destination": "0x41cac80",
+      "bytes": "e843230000"
+    }
+  ],
+  "symbolic": {
+    "paths": 5,
+    "target_instructions": 68,
+    "compiler_instructions": 70,
+    "all_instructions_reached": true,
+    "call_states_equal": true,
+    "return_state_equal": true,
+    "capture_bytes": 56
+  },
+  "controls": [
+    "signed_order",
+    "equal_range_rejected",
+    "exhausted_offset",
+    "max_endpoint_off_by_one",
+    "empty_result_tag",
+    "range_origin_wrong",
+    "origin_pointer_wrong",
+    "capture_first_source",
+    "capture_second_source",
+    "capture_third_source",
+    "capture_last_source",
+    "tls_argument",
+    "worker_cell_offset",
+    "registry_capacity_offset",
+    "count_max_comparison",
+    "minimum_chunk",
+    "base_index",
+    "wrong_traversal_callee",
+    "wrong_maximal_callee",
+    "wrong_return",
+    "truncation",
+    "extension"
+  ],
+  "boundaries": [
+    {
+      "first": 0,
+      "last": 0,
+      "exhausted": 0,
+      "route": "ordinary",
+      "count": 1
+    },
+    {
+      "first": 1,
+      "last": 10000000,
+      "exhausted": 0,
+      "route": "ordinary",
+      "count": 10000000
+    },
+    {
+      "first": 18446744073709551614,
+      "last": 18446744073709551614,
+      "exhausted": 0,
+      "route": "ordinary",
+      "count": 1
+    },
+    {
+      "first": 0,
+      "last": 18446744073709551614,
+      "exhausted": 0,
+      "route": "ordinary",
+      "count": 18446744073709551615
+    },
+    {
+      "first": 0,
+      "last": 18446744073709551615,
+      "exhausted": 0,
+      "route": "maximal",
+      "count": null
+    },
+    {
+      "first": 18446744073709551615,
+      "last": 18446744073709551615,
+      "exhausted": 0,
+      "route": "maximal",
+      "count": null
+    },
+    {
+      "first": 1,
+      "last": 0,
+      "exhausted": 0,
+      "route": "empty",
+      "count": null
+    },
+    {
+      "first": 18446744073709551615,
+      "last": 0,
+      "exhausted": 0,
+      "route": "empty",
+      "count": null
+    },
+    {
+      "first": 0,
+      "last": 0,
+      "exhausted": 1,
+      "route": "empty",
+      "count": null
+    },
+    {
+      "first": 0,
+      "last": 18446744073709551615,
+      "exhausted": 255,
+      "route": "empty",
+      "count": null
+    }
+  ],
+  "target_execution": false,
+  "candidate_execution": false,
+  "helper_semantics_proven": false
+}

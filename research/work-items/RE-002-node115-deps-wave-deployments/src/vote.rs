@@ -525,6 +525,7 @@ pub enum VoteGlobalAction {
     TT {
         d: UnvalidatedReferenceOracleConfigChange,
         o: UnvalidatedMap<Unvalidated<PerpCoin>, UnvalidatedReferenceOracleConfigChange>,
+        #[serde(default)]
         s: UnvalidatedMap<Index, UnvalidatedReferenceOracleConfigChange>,
     },
     UU {

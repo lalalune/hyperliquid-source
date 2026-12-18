@@ -1,0 +1,296 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "direct_xrefs": [
+    {
+      "va": "0x50561f8",
+      "fde_start": "0x5056020",
+      "fde_end": "0x505651c",
+      "bytes": "e803f9a900"
+    },
+    {
+      "va": "0x5056317",
+      "fde_start": "0x5056020",
+      "fde_end": "0x505651c",
+      "bytes": "e8e4f7a900"
+    }
+  ],
+  "fde": {
+    "fde": 16565624,
+    "cie": 13266648,
+    "start": 95378176,
+    "end": 95379158,
+    "lsda": null,
+    "index": 118538,
+    "next_index_upper_bound": 95379168,
+    "section": ".text"
+  },
+  "body_sha256": "b3a1e9553418a99fa676a05055da8b3203ae8367e1cfecc9afdc8bf330b3a752",
+  "instructions": 229,
+  "reached_including_panic": 229,
+  "unreached": [],
+  "cases": 2246,
+  "results": {
+    "optimized": {
+      "mismatches": 0,
+      "output_sha256": "aff85a828a201a9635c240034f9a6e54d70549a781d2e1ba4a8e21dde81e0bad"
+    },
+    "debug": {
+      "mismatches": 0,
+      "output_sha256": "aff85a828a201a9635c240034f9a6e54d70549a781d2e1ba4a8e21dde81e0bad"
+    },
+    "reserve-equality": {
+      "rejected_exit": -6
+    },
+    "swapped-unit": {
+      "mismatches": 88,
+      "output_sha256": "815c093421708b6a49711f2d3827b571b0f0a8b69bae4498b2c50ad90b09cedc"
+    },
+    "error-loss": {
+      "mismatches": 1410,
+      "output_sha256": "0202aad46858e3d34a112222ffc2e85a41fc21a8d1d96b0ec16dc6500b4257cc"
+    },
+    "omit-inner-close": {
+      "mismatches": 352,
+      "output_sha256": "b82d778a6781aa2494ad30adb1ba5ca634fd3b19e278388d3a8a565a8c53384b"
+    }
+  },
+  "panic_cases": 2,
+  "target_mutation_mismatches": 2114,
+  "table": {
+    "va": "0x93d270",
+    "bytes": "ae881b05678a1b050d8a1b053a8a1b05",
+    "arms": [
+      "0x5af5b1e",
+      "0x5af5cd7",
+      "0x5af5c7d",
+      "0x5af5caa"
+    ]
+  },
+  "native_candidate": {
+    "size": 776,
+    "sha256": "9f1080f42bc94f580db0a55580dfe1375c96a3512d660f503e01c2cf16d4c9f9",
+    "target_size": 982,
+    "raw_equal": false,
+    "relocations": [
+      {
+        "offset": 18,
+        "type": 2,
+        "addend": -4,
+        "symbol": "",
+        "symbol_section": "5"
+      },
+      {
+        "offset": 70,
+        "type": 9,
+        "addend": -4,
+        "symbol": "reserve",
+        "symbol_section": "SHN_UNDEF"
+      },
+      {
+        "offset": 126,
+        "type": 9,
+        "addend": -4,
+        "symbol": "reserve",
+        "symbol_section": "SHN_UNDEF"
+      },
+      {
+        "offset": 149,
+        "type": 2,
+        "addend": -4,
+        "symbol": "",
+        "symbol_section": "7"
+      },
+      {
+        "offset": 163,
+        "type": 9,
+        "addend": -4,
+        "symbol": "string_body",
+        "symbol_section": "SHN_UNDEF"
+      },
+      {
+        "offset": 200,
+        "type": 9,
+        "addend": -4,
+        "symbol": "reserve",
+        "symbol_section": "SHN_UNDEF"
+      },
+      {
+        "offset": 256,
+        "type": 9,
+        "addend": -4,
+        "symbol": "reserve",
+        "symbol_section": "SHN_UNDEF"
+      },
+      {
+        "offset": 312,
+        "type": 9,
+        "addend": -4,
+        "symbol": "reserve",
+        "symbol_section": "SHN_UNDEF"
+      },
+      {
+        "offset": 350,
+        "type": 2,
+        "addend": -4,
+        "symbol": ".Lanon.1d8bcb45586a591e7c2e180f3a35ab1b.1",
+        "symbol_section": "8"
+      },
+      {
+        "offset": 364,
+        "type": 9,
+        "addend": -4,
+        "symbol": "gas_field",
+        "symbol_section": "SHN_UNDEF"
+      },
+      {
+        "offset": 394,
+        "type": 2,
+        "addend": -4,
+        "symbol": "",
+        "symbol_section": "9"
+      },
+      {
+        "offset": 411,
+        "type": 9,
+        "addend": -4,
+        "symbol": "bytes_field",
+        "symbol_section": "SHN_UNDEF"
+      },
+      {
+        "offset": 486,
+        "type": 9,
+        "addend": -4,
+        "symbol": "reserve",
+        "symbol_section": "SHN_UNDEF"
+      },
+      {
+        "offset": 521,
+        "type": 2,
+        "addend": -4,
+        "symbol": "",
+        "symbol_section": "10"
+      },
+      {
+        "offset": 548,
+        "type": 2,
+        "addend": -4,
+        "symbol": "",
+        "symbol_section": "11"
+      },
+      {
+        "offset": 591,
+        "type": 9,
+        "addend": -4,
+        "symbol": "reserve",
+        "symbol_section": "SHN_UNDEF"
+      },
+      {
+        "offset": 622,
+        "type": 9,
+        "addend": -4,
+        "symbol": "string_body",
+        "symbol_section": "SHN_UNDEF"
+      },
+      {
+        "offset": 659,
+        "type": 9,
+        "addend": -4,
+        "symbol": "reserve",
+        "symbol_section": "SHN_UNDEF"
+      },
+      {
+        "offset": 694,
+        "type": 2,
+        "addend": -4,
+        "symbol": ".Lanon.1d8bcb45586a591e7c2e180f3a35ab1b.3",
+        "symbol_section": "8"
+      },
+      {
+        "offset": 752,
+        "type": 9,
+        "addend": -4,
+        "symbol": "reserve",
+        "symbol_section": "SHN_UNDEF"
+      },
+      {
+        "offset": 772,
+        "type": 9,
+        "addend": -4,
+        "symbol": "invalid_compound",
+        "symbol_section": "SHN_UNDEF"
+      }
+    ]
+  },
+  "calls": [
+    {
+      "va": "0x5af5b71",
+      "instruction": "call 0x50a3510"
+    },
+    {
+      "va": "0x5af5bea",
+      "instruction": "call 0x5077210"
+    },
+    {
+      "va": "0x5af5c1b",
+      "instruction": "call 0x507a4c0"
+    },
+    {
+      "va": "0x5af5d05",
+      "instruction": "call 0x50a3510"
+    },
+    {
+      "va": "0x5af5d43",
+      "instruction": "call 0x5963a10"
+    },
+    {
+      "va": "0x5af5d61",
+      "instruction": "call 0x5963a10"
+    },
+    {
+      "va": "0x5af5d82",
+      "instruction": "call 0x5963a10"
+    },
+    {
+      "va": "0x5af5da3",
+      "instruction": "call 0x5963a10"
+    },
+    {
+      "va": "0x5af5dc4",
+      "instruction": "call 0x5963a10"
+    },
+    {
+      "va": "0x5af5de5",
+      "instruction": "call 0x5963a10"
+    },
+    {
+      "va": "0x5af5e06",
+      "instruction": "call 0x5963a10"
+    },
+    {
+      "va": "0x5af5e2d",
+      "instruction": "call 0x5963a10"
+    },
+    {
+      "va": "0x5af5e54",
+      "instruction": "call 0x5963a10"
+    },
+    {
+      "va": "0x5af5e75",
+      "instruction": "call qword ptr [rip + 0x9e98b5]"
+    },
+    {
+      "va": "0x5af5e8e",
+      "instruction": "call qword ptr [rip + 0x9e989c]"
+    },
+    {
+      "va": "0x5af5ea7",
+      "instruction": "call 0x5963a10"
+    },
+    {
+      "va": "0x5af5ec8",
+      "instruction": "call 0x5963a10"
+    }
+  ],
+  "compiler": "rustc 1.95.0 (59807616e 2026-04-14)",
+  "two_objects_equal": true
+}

@@ -1,0 +1,32 @@
+{
+  "schema_version": 1,
+  "windows": [
+    {
+      "id": "node115-transport-a-frame-send-2cede00",
+      "label": "Metered listener frame channel send (0x2cede00)",
+      "component": "transport",
+      "target": "node115",
+      "start": 47111680,
+      "end": 47112019,
+      "target_body_sha256": "be3a48e3abe0b25a345598c5131e18e6ffad49546c4a21bb9a215087f6e51ed2",
+      "source": {
+        "path": "research/work-items/RE-012-i3911-a-frame-send/rebuilt.hex",
+        "encoding": "hex",
+        "offset": 0,
+        "length": 339,
+        "body_sha256": "f963b7387580555ab71557c750ced323915d9353c5fd3eeb8ff8207157a8e6bd"
+      },
+      "source_kind": "first-party rebuild",
+      "boundary_basis": "Complete #115 FDE and ThinLTO STT_FUNC for the owned frame at server.rs:613. Five bound relocations, dynamic wake slot and exact LSDA.",
+      "evidence": "research/work-items/RE-012-i3911-a-frame-send/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-012-i3911-a-frame-send/records.json",
+        "pointer": [
+          "records",
+          0,
+          "relocations"
+        ]
+      }
+    }
+  ]
+}

@@ -59,16 +59,42 @@ impl<R: Fn(fmt::Arguments<'_>)> MultiplierStore for IpConfigFile<'_, R> {
     }
 
     fn write_default(&self, path: &str, value: u64) -> Result<()> {
-        let json = serde_json::to_vec_pretty(&AlertConfig {
+        let config = AlertConfig {
             bucket_limit_mult_threshold: value,
-        })?;
-        ensure_dirs(path).map_err(anyhow::Error::msg)?;
-        write_config(self.home, path, &json)
+        };
+        savep(&config, path, |bytes, path| {
+            write_config(self.home, path, bytes)
+        })
     }
 
     fn report(&self, message: fmt::Arguments<'_>) {
         (self.report)(message);
     }
+}
+
+// The normal tracker path ends in .json. The shared writer at 0x4773b90
+// checks the null device before serialization and selects named MessagePack
+// for a case-insensitive rmp extension. Both paths prepare the parent last.
+#[inline(never)]
+#[track_caller]
+fn savep<T: Serialize>(
+    value: &T,
+    path: &str,
+    stage: impl FnOnce(&[u8], &str) -> Result<()>,
+) -> Result<()> {
+    if path == "/dev/null" {
+        return Ok(());
+    }
+    let bytes = if std::path::Path::new(path)
+        .extension()
+        .is_some_and(|ext| ext.eq_ignore_ascii_case("rmp"))
+    {
+        rmp_serde::to_vec_named(value).map_err(|err| anyhow!("savep {path}: {err}"))?
+    } else {
+        serde_json::to_vec_pretty(value).map_err(|err| anyhow!("savep {path}: {err}"))?
+    };
+    ensure_dirs(path)?;
+    stage(&bytes, path)
 }
 
 #[inline(never)]
@@ -99,10 +125,10 @@ fn temporary_path(home: &str, name: &str) -> String {
     primary
 }
 
-fn write_config(home: &str, path: &str, json: &[u8]) -> Result<()> {
+fn write_config(home: &str, path: &str, bytes: &[u8]) -> Result<()> {
     let name = generated_name(rand::random::<u32>(), utc_now());
     let tmp = temporary_path(home, &name);
-    fs::write(&tmp, json).map_err(|err| anyhow!("write_bytes_to_file {tmp}, {path}: {err}"))?;
+    fs::write(&tmp, bytes).map_err(|err| anyhow!("write_bytes_to_file {tmp}, {path}: {err}"))?;
     ensure_dirs(path).map_err(anyhow::Error::msg)?;
     // The node dispatches mv through a shell. Pass the two paths as
     // separate arguments so home-directory text is always literal.

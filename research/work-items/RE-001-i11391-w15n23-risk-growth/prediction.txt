@@ -1,0 +1,9 @@
+Before compiling the 648-byte-row holdout: keep rustc 1.95.0, opt3,
+overflow checks yes, codegen units 1, panic unwind, object emission.
+Compare inlinecold-threshold=0 and 100. Preserve 17-byte alignment-one
+ballast and 696-byte calibration. Predict threshold100 emits the complete
+100-byte 0x5963260 body with only two four-byte call operands different;
+threshold0 retains an out-of-line grow_amortized and fails that comparison.
+No source or flag tuning permitted after this holdout build. This is a
+configuration holdout, not blind source recovery: the initial template scan
+revealed the expected growth shape, alignment8 and element size648.

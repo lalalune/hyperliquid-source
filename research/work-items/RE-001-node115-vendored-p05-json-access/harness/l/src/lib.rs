@@ -144,7 +144,7 @@ impl<'de, K: Deserialize<'de> + Ord, V: Deserialize<'de>> Deserialize<'de> for L
             fn expecting(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
                 #[cfg(feature = "walk")]
                 std::hint::black_box(walk::<K, V> as fn(BTreeMap<K, V>));
-                f.write_str("a map")
+                f.write_str("a map or a sequence of tuples")
             }
             fn visit_seq<A: SeqAccess<'de>>(self, mut a: A) -> Result<L1Map<K, V>, A::Error> {
                 let mut rows = Vec::with_capacity(cautious::<(K, V)>(a.size_hint()));
@@ -359,7 +359,7 @@ impl<'de> Deserialize<'de> for Duration {
 #[derive(De)] #[serde(bound(deserialize = "H: Deserialize<'de> + Ord"))]
 pub struct SignatureTracker<H: Ord>(VoteTrackerInner<HardQuorum, u64, H, CValidator, Validator, Signature>);
 #[derive(De, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)] pub struct AbciDigest(pub Hash32);
-#[derive(De)] pub struct HashHardQuorum<H> { pub h: H, pub a: L1Map<H160, Signature>, pub b: L1Map<CValidator, Signature> }
+#[derive(De)] pub struct HashHardQuorum<H> { #[serde(alias = "l1_hash")] pub h: H, #[serde(alias = "hot_user_to_signature")] pub a: L1Map<H160, Signature>, #[serde(alias = "hard_voter_to_signature")] pub b: L1Map<CValidator, Signature> }
 #[derive(De)] pub struct HardforkHashTracker<H> { pub q: bool, pub l: Option<H> }
 impl<H> Default for HardforkHashTracker<H> { fn default() -> Self { Self { q: false, l: None } } }
 #[derive(De)] pub struct HeightTime { pub t: Time }
@@ -409,6 +409,7 @@ pub mod missing {
 }
 
 pub mod small;
+pub mod seqel;
 pub mod access;
 #[allow(non_snake_case)] pub mod spot_evm;
 pub mod bridge;
@@ -572,6 +573,7 @@ fn each(b: &[u8]) {
     use_it::<Delegations>(b);
     use_it::<CStaking>(b);
     small::run(b);
+    seqel::run(b);
     spot_evm::run(b);
     bridge::run(b);
     agents::run(b);

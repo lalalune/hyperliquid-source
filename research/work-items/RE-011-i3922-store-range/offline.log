@@ -1,0 +1,60 @@
+research/work-items/RE-011-i3922-store-range | #3922 Slice B
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+rustc 1.95.0 (59807616e 2026-04-14)
+Python 3.12.3 pyelftools 0.33
++ cargo +1.95.0 test --offline --locked --manifest-path research/work-items/RE-011-i3922-store-range/harness/Cargo.toml
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.01s
+     Running unittests src/evm_store.rs (work/b/testbuild/debug/deps/mybin-128e0cb9304b8ea5)
+
+running 2 tests
+test rejects_before_spawn ... ok
+test inclusive_count_and_join_error ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
++ python3 -B research/work-items/RE-011-i3922-store-range/verify.py
+0x2a0acc0..0x2a0b327 1639 B, 1466 raw equal, 44 fields, 24 bindings, 0 non-relocation diffs
+Four Locations, two literals, 124 LSDA bytes and three tables verified [48, 1252, 1239, 212, 242, 1280, 1265, 268, 302, 1331, 1311, 806]
+PASS committed evidence a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
++ python3 -B research/work-items/RE-011-i3922-store-range/verify.py --rebuild
+   Compiling find-msvc-tools v0.1.18
+   Compiling shlex v2.0.1
+   Compiling libc v0.2.191
+   Compiling anyhow v1.0.86
+   Compiling cc v1.14.0
+   Compiling pin-project-lite v0.2.19
+   Compiling tokio v1.53.1
+   Compiling tikv-jemalloc-sys v0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7
+   Compiling tikv-jemallocator v0.6.0
+   Compiling mybin v0.1.0 (research/work-items/RE-011-i3922-store-range/harness/evm_rpc)
+    Finished `release` profile [optimized] target(s) in 21.12s
+0x2a0acc0..0x2a0b327 1639 B, 1466 raw equal, 44 fields, 24 bindings, 0 non-relocation diffs
+Four Locations, two literals, 124 LSDA bytes and three tables verified [48, 1252, 1239, 212, 242, 1280, 1265, 268, 302, 1331, 1311, 806]
+PASS offline rebuild a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
++ python3 -B research/work-items/RE-011-i3922-store-range/variants.py
+   Compiling shlex v2.0.1
+   Compiling find-msvc-tools v0.1.18
+   Compiling libc v0.2.191
+   Compiling anyhow v1.0.86
+   Compiling cc v1.14.0
+   Compiling pin-project-lite v0.2.19
+   Compiling tokio v1.53.1
+   Compiling tikv-jemalloc-sys v0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7
+   Compiling tikv-jemallocator v0.6.0
+   Compiling mybin v0.1.0 (research/work-items/RE-011-i3922-store-range/harness/evm_rpc)
+    Finished `release` profile [optimized] target(s) in 23.70s
+   Compiling mybin v0.1.0 (research/work-items/RE-011-i3922-store-range/harness/evm_rpc)
+    Finished `release` profile [optimized] target(s) in 3.90s
+   Compiling mybin v0.1.0 (research/work-items/RE-011-i3922-store-range/harness/evm_rpc)
+    Finished `release` profile [optimized] target(s) in 4.37s
+default 1623 B, first non-field difference 0x547
+-Cllvm-args=-tail-dup-size=3 1656 B, first non-field difference 0x608
+0x2a0acc0..0x2a0b327 1639 B, 1466 raw equal, 44 fields, 24 bindings, 0 non-relocation diffs
+Four Locations, two literals, 124 LSDA bytes and three tables verified [48, 1252, 1239, 212, 242, 1280, 1265, 268, 302, 1331, 1311, 806]
+Rejected difference outside relocations
+Rejected LSDA
+Rejected not one-to-one
+Rejected jump tables
+Rejected literal or Location
+Rejected format literal
+Rejected literal or Location

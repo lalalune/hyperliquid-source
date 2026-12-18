@@ -3,65 +3,93 @@
  "issue": 3915,
  "classes": {
   "accessor-file:unresolved": {
-   "functions": 168,
-   "bytes": 552027
+   "functions": 124,
+   "bytes": 257475
   },
   "calls-core:orderbook": {
-   "functions": 29,
-   "bytes": 110758
+   "functions": 26,
+   "bytes": 108634
   },
   "core-file:orderbook": {
    "functions": 20,
    "bytes": 177045
   },
+  "dispatch-callee:elsewhere": {
+   "functions": 23,
+   "bytes": 66191
+  },
   "no-file:unresolved": {
-   "functions": 304,
-   "bytes": 310024
+   "functions": 216,
+   "bytes": 253159
+  },
+  "other-file:action-wire": {
+   "functions": 3,
+   "bytes": 135006
+  },
+  "other-file:dex-registry/exchange/foundation/risk": {
+   "functions": 1,
+   "bytes": 46769
   },
   "other-file:exchange": {
    "functions": 39,
    "bytes": 304039
+  },
+  "other-file:foundation": {
+   "functions": 7,
+   "bytes": 15486
+  },
+  "other-file:risk": {
+   "functions": 18,
+   "bytes": 34304
+  },
+  "other-file:vaults": {
+   "functions": 1,
+   "bytes": 1649
   },
   "reviewed-first-party:abci": {
    "functions": 1,
    "bytes": 333
   },
   "reviewed-first-party:action-wire": {
-   "functions": 1,
-   "bytes": 17
+   "functions": 12,
+   "bytes": 3217
+  },
+  "reviewed-first-party:assets": {
+   "functions": 2,
+   "bytes": 607
+  },
+  "reviewed-first-party:consensus": {
+   "functions": 2,
+   "bytes": 763
   },
   "reviewed-first-party:dex-registry": {
-   "functions": 11,
-   "bytes": 2262
+   "functions": 13,
+   "bytes": 3140
   },
   "reviewed-first-party:evm": {
    "functions": 1,
    "bytes": 1427
   },
   "reviewed-first-party:orderbook": {
-   "functions": 691,
-   "bytes": 319737
+   "functions": 1048,
+   "bytes": 1161692
   },
   "reviewed-first-party:risk": {
-   "functions": 4,
-   "bytes": 4147
-  },
-  "reviewed-first-party:serialization": {
-   "functions": 1,
-   "bytes": 47
+   "functions": 5,
+   "bytes": 4981
   },
   "reviewed-library:foundation": {
-   "functions": 6,
-   "bytes": 2459
+   "functions": 8,
+   "bytes": 3522
   },
   "reviewed-library:orderbook": {
-   "functions": 11,
-   "bytes": 3792
+   "functions": 15,
+   "bytes": 6014
   }
  },
  "universe": {
-  "functions": 1287,
-  "bytes": 1788114
+  "functions": 1585,
+  "bytes": 2585453
  },
  "reviewed_owner_by_file": {
   "base/src/bucket_guard.rs": {
@@ -70,8 +98,10 @@
    "staking": 2
   },
   "base/src/l1_map/entry.rs": {
+   "abci": 1,
    "fees": 2,
-   "foundation": 247,
+   "foundation": 255,
+   "l1-shared": 2,
    "node-runtime": 1,
    "risk": 3,
    "staking": 5,
@@ -99,19 +129,18 @@
    "dex-registry": 11,
    "evm": 1,
    "library": 4,
-   "orderbook": 47,
-   "risk": 2
+   "orderbook": 46,
+   "risk": 3
   },
   "l1/src/clearinghouse/oracle/oracle.rs": {
-   "dex-registry": 1,
    "evm": 2,
    "info-api": 1,
-   "risk": 24
+   "risk": 25
   },
   "l1/src/dex_registry/clearinghouses.rs": {
    "action-dispatch": 2,
    "assets": 2,
-   "dex-registry": 48,
+   "dex-registry": 50,
    "evm": 4,
    "info-api": 1,
    "orderbook": 10,
@@ -142,13 +171,13 @@
   "l1/src/exchange/impl_trading.rs": {},
   "l1/src/exchange/impl_vault.rs": {},
   "l1/src/perp_meta.rs": {
-   "assets": 15,
+   "assets": 18,
    "info-api": 1,
-   "risk": 9
+   "risk": 8
   },
   "l1/src/qtys/impl_ntl.rs": {
    "assets": 15,
-   "fees": 22,
+   "fees": 23,
    "info-api": 1,
    "risk": 10,
    "vaults": 3
@@ -159,41 +188,55 @@
    "risk": 1
   },
   "l1/src/qtys/impl_wei.rs": {
-   "assets": 3,
+   "assets": 2,
    "exchange": 1,
-   "risk": 2,
+   "risk": 3,
    "staking": 4
   },
   "l1/src/qtys/mod.rs": {
-   "action-dispatch": 1,
    "assets": 32,
-   "exchange": 1,
+   "exchange": 2,
    "fees": 2,
    "info-api": 1,
    "orderbook": 13,
-   "risk": 10,
+   "risk": 11,
    "staking": 3,
    "vaults": 5
   },
   "l1/src/spot_clearinghouse/cl_trait.rs": {},
   "l1/src/spot_meta.rs": {
    "action-dispatch": 3,
-   "assets": 95,
+   "assets": 97,
    "evm": 1,
    "exchange": 2,
    "l1-shared": 1,
    "orderbook": 7,
-   "risk": 4
+   "risk": 5
   },
   "l1/src/sub_account.rs": {}
  },
  "all_callers_orderbook_rule": {
-  "library": 207,
-  "orderbook": 84,
-  "other first-party": 48
+  "library": 833,
+  "orderbook": 253,
+  "other first-party": 50
  },
  "calls_core_file_rule": {
-  "orderbook": 13
+  "orderbook": 16
+ },
+ "other_component_file_rule": {
+  "file component": 961,
+  "orderbook": 0,
+  "other": 93
+ },
+ "dispatch_callee_rule": {
+  "action-wire": 9,
+  "bridge": 1,
+  "dex-registry": 7,
+  "exchange": 8,
+  "fees": 4,
+  "foundation": 1,
+  "library": 18,
+  "staking": 2
  },
  "old_inventory": {
   "functions": 749,
@@ -214,7 +257,37 @@
     "orderbook"
    ],
    [
+    "0x2891f50",
+    "first-party",
+    "assets"
+   ],
+   [
+    "0x292d2f0",
+    "first-party",
+    "action-wire"
+   ],
+   [
     "0x294d730",
+    "library",
+    "orderbook"
+   ],
+   [
+    "0x3d987f0",
+    "first-party",
+    "risk"
+   ],
+   [
+    "0x4695ba0",
+    "first-party",
+    "action-wire"
+   ],
+   [
+    "0x5153d20",
+    "library",
+    "orderbook"
+   ],
+   [
+    "0x515c470",
     "library",
     "orderbook"
    ],
@@ -241,7 +314,12 @@
    [
     "0x51ad190",
     "first-party",
-    "serialization"
+    "action-wire"
+   ],
+   [
+    "0x51ad5c0",
+    "first-party",
+    "action-wire"
    ],
    [
     "0x543fb50",
@@ -252,6 +330,11 @@
     "0x5440250",
     "library",
     "orderbook"
+   ],
+   [
+    "0x55ff970",
+    "first-party",
+    "assets"
    ],
    [
     "0x57e1a40",
@@ -279,12 +362,22 @@
     "orderbook"
    ],
    [
+    "0x5b779f0",
+    "library",
+    "orderbook"
+   ],
+   [
+    "0x5b79ef0",
+    "library",
+    "orderbook"
+   ],
+   [
     "0x5b840b0",
     "library",
     "orderbook"
    ]
   ],
-  "owned_windows_it_lacks": 156
+  "owned_windows_it_lacks": 499
  },
  "total_function_windows": null
 }

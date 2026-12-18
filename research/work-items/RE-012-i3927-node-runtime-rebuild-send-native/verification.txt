@@ -1,0 +1,13 @@
+Baseline: make doctor verify passed; log work/re012-eleven-doctor-verify.log
+No-argument replay:
+PASS: 57728 compiled/target traces; 73 instructions, 24 conditional edges; 2 x 3456 native cases
+EXTENT MISMATCH retained: 295 candidate vs 312 target; zero byte credit
+PASS: 9 instruction, 3 LSDA and one binding corruption controls; two reproducible builds
+rustfmt --edition 2021 --check native.rs: passed
+git diff --check: passed
+Full suite/catalogue: assigned to coordinator, not run by worker.
+First staged diff check caught a trailing space in generated disassembly and an extra EOF blank line in machine.py; both fixed before commit.
+Final make doctor verify: passed; authenticated artifacts, 39 imports, 10600 manifests / 77004 entries.
+Final no-argument replay after whitespace fixes: passed.
+Final staged git diff --check: passed.
+Python 3.12.3; pyelftools 0.33

@@ -4,7 +4,7 @@
     {
       "id": "abci-p02-json-writer-2bb39d0",
       "label": "serde_json pretty JSON record writer, keys o, t (0x2bb39d0)",
-      "component": "abci",
+      "component": "exchange",
       "target": "node115",
       "start": 45824464,
       "end": 45825171,
@@ -29,9 +29,36 @@
       }
     },
     {
+      "id": "node115-i3923-exchange-locus-u-row-2bb3ca0",
+      "label": "Exchange Locus field u row writer: rmp_serde Serialize for {o: Stamp skipped when default, t: L1Set<40-byte key>} (0x2bb3ca0)",
+      "component": "exchange",
+      "target": "node115",
+      "start": 45825184,
+      "end": 45825769,
+      "target_body_sha256": "64272a4b0c15813494003c2c1e18b52927d0bb15144126de7de4a3d6a653e9e7",
+      "source": {
+        "path": "research/work-items/RE-009-i3923-exchange-locus-u-tracker-115/bodies.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "length": 585,
+        "body_sha256": "4e3184fe83724de230b0db82dd85ac979d82266f15e7a26d3cb9f73ed8e8ec66"
+      },
+      "source_kind": "clean-room rust reconstruction",
+      "boundary_basis": "Complete node #115 .eh_frame .text FDE matched by a rustc 1.95.0 clean-room build (opt-level=3, overflow-checks, thin LTO, 16 CGUs); bytes equal outside 8 relocation fields",
+      "evidence": "research/work-items/RE-009-i3923-exchange-locus-u-tracker-115/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-009-i3923-exchange-locus-u-tracker-115/records.json",
+        "pointer": [
+          "models",
+          0,
+          "fields"
+        ]
+      }
+    },
+    {
       "id": "abci-p02-json-writer-2bbb580",
       "label": "serde_json pretty JSON record writer, keys e, er (0x2bbb580)",
-      "component": "abci",
+      "component": "exchange",
       "target": "node115",
       "start": 45856128,
       "end": 45856971,
@@ -56,9 +83,36 @@
       }
     },
     {
+      "id": "node115-i3923-exchange-locus-row-v-2ce6990",
+      "label": "Exchange Locus sub-record row field v: rmp_serde serialize_field for Option<u64> (owned Vec<u8> serializer) (0x2ce6990)",
+      "component": "exchange",
+      "target": "node115",
+      "start": 47081872,
+      "end": 47082206,
+      "target_body_sha256": "46b6c4aa5bde24a4353c6a6559a5f647f02d4e76af47933079cbef7b2c0094ba",
+      "source": {
+        "path": "research/work-items/RE-009-i3923-exchange-locus-row-v-field-115/bodies.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "length": 334,
+        "body_sha256": "3cc16768a3fca4582e28f8dc885849c59bef1a8497119328e6f5063b5b862374"
+      },
+      "source_kind": "clean-room rust reconstruction",
+      "boundary_basis": "Complete node #115 .eh_frame .text FDE matched by a rustc 1.95.0 clean-room build (opt-level=3, overflow-checks, thin LTO); bytes equal outside 4 relocation fields",
+      "evidence": "research/work-items/RE-009-i3923-exchange-locus-row-v-field-115/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-009-i3923-exchange-locus-row-v-field-115/records.json",
+        "pointer": [
+          "models",
+          0,
+          "fields"
+        ]
+      }
+    },
+    {
       "id": "abci-p02-json-writer-2d20c50",
       "label": "serde_json pretty JSON record writer, keys v, m, b (0x2d20c50)",
-      "component": "abci",
+      "component": "exchange",
       "target": "node115",
       "start": 47320144,
       "end": 47320813,
@@ -85,7 +139,7 @@
     {
       "id": "abci-p02-json-writer-2d20ef0",
       "label": "serde_json pretty JSON record writer, keys v, m, b (0x2d20ef0)",
-      "component": "abci",
+      "component": "risk",
       "target": "node115",
       "start": 47320816,
       "end": 47321485,
@@ -105,6 +159,33 @@
         "pointer": [
           "models",
           2,
+          "fields"
+        ]
+      }
+    },
+    {
+      "id": "node115-i3923-risk-oracle-ror-vmb-2d21190",
+      "label": "Clearinghouse oracle ror.ktm row writer: rmp_serde Serialize for {v: L1Map<u64, 40-byte row>, m: Option<NonZeroU64>, b: BucketGuard} (0x2d21190)",
+      "component": "risk",
+      "target": "node115",
+      "start": 47321488,
+      "end": 47322277,
+      "target_body_sha256": "d03f42673cd9cd5c9ece053bea7462b99634a60f0628347a20d783045f962407",
+      "source": {
+        "path": "research/work-items/RE-009-i3923-risk-oracle-ror-vmb-115/bodies.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "length": 789,
+        "body_sha256": "b41d0936cc3b3e41318f2f1de6b442e9a9027790e270b68e5e0f63539a6bec30"
+      },
+      "source_kind": "Independent Rust 1.95.0 layout model",
+      "boundary_basis": "Complete .eh_frame .text FDE; relocation-qualified replay of an independently compiled body",
+      "evidence": "research/work-items/RE-009-i3923-risk-oracle-ror-vmb-115/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-009-i3923-risk-oracle-ror-vmb-115/records.json",
+        "pointer": [
+          "models",
+          0,
           "fields"
         ]
       }
@@ -326,9 +407,36 @@
       }
     },
     {
+      "id": "node115-i3923-risk-mpcg-2e48b30",
+      "label": "Clearinghouse oracle field mpcg: rmp_serde Compound::serialize_field for L1Map<u64, 40-byte value> (0x2e48b30)",
+      "component": "risk",
+      "target": "node115",
+      "start": 48532272,
+      "end": 48532570,
+      "target_body_sha256": "a4e7f1ad15dfb40da35ca964594b60decb83a29657ad86f5bdf112c2e1c45198",
+      "source": {
+        "path": "research/work-items/RE-009-i3923-risk-oracle-mpcg-l1map-115/bodies.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "length": 298,
+        "body_sha256": "3626340c2c3d2cc47a995eac459e5a4f5067d8780450a9f5658a7ba92fd0fbf1"
+      },
+      "source_kind": "clean-room rust reconstruction",
+      "boundary_basis": "Complete node #115 .eh_frame .text FDE matched by a rustc 1.95.0 clean-room build (opt-level=3, overflow-checks, thin LTO, 16 CGUs); bytes equal outside 3 relocation fields",
+      "evidence": "research/work-items/RE-009-i3923-risk-oracle-mpcg-l1map-115/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-009-i3923-risk-oracle-mpcg-l1map-115/records.json",
+        "pointer": [
+          "models",
+          0,
+          "fields"
+        ]
+      }
+    },
+    {
       "id": "abci-p02-json-writer-3672870",
       "label": "serde_json pretty JSON record writer, keys v, m, b (0x3672870)",
-      "component": "abci",
+      "component": "risk",
       "target": "node115",
       "start": 57092208,
       "end": 57092877,
@@ -355,7 +463,7 @@
     {
       "id": "abci-p02-json-writer-3672b10",
       "label": "serde_json pretty JSON record writer, keys v, m, b (0x3672b10)",
-      "component": "abci",
+      "component": "exchange",
       "target": "node115",
       "start": 57092880,
       "end": 57093549,
@@ -380,9 +488,36 @@
       }
     },
     {
+      "id": "node115-i3923-exchange-locus-u-row-36923b0",
+      "label": "Exchange Locus field u row writer: rmp_serde Serialize for {o: Stamp skipped when default, t: L1Set<40-byte key>} (0x36923b0)",
+      "component": "exchange",
+      "target": "node115",
+      "start": 57222064,
+      "end": 57222649,
+      "target_body_sha256": "21f3da75a633f1c75785ae7b8114be20cdbf91e9861607a18d99d41c1eb41dc3",
+      "source": {
+        "path": "research/work-items/RE-009-i3923-exchange-locus-u-tracker-115/bodies.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "length": 585,
+        "body_sha256": "4e3184fe83724de230b0db82dd85ac979d82266f15e7a26d3cb9f73ed8e8ec66"
+      },
+      "source_kind": "clean-room rust reconstruction",
+      "boundary_basis": "Complete node #115 .eh_frame .text FDE matched by a rustc 1.95.0 clean-room build (opt-level=3, overflow-checks, thin LTO, 16 CGUs); bytes equal outside 8 relocation fields",
+      "evidence": "research/work-items/RE-009-i3923-exchange-locus-u-tracker-115/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-009-i3923-exchange-locus-u-tracker-115/records.json",
+        "pointer": [
+          "models",
+          0,
+          "fields"
+        ]
+      }
+    },
+    {
       "id": "abci-p02-json-writer-3692600",
       "label": "serde_json pretty JSON record writer, keys o, t (0x3692600)",
-      "component": "abci",
+      "component": "exchange",
       "target": "node115",
       "start": 57222656,
       "end": 57223363,
@@ -409,7 +544,7 @@
     {
       "id": "abci-p02-json-writer-3695530",
       "label": "serde_json pretty JSON record writer, keys e, er (0x3695530)",
-      "component": "abci",
+      "component": "exchange",
       "target": "node115",
       "start": 57234736,
       "end": 57235451,
@@ -429,6 +564,60 @@
         "pointer": [
           "models",
           4,
+          "fields"
+        ]
+      }
+    },
+    {
+      "id": "node115-i3923-exchange-locus-row-v-37bd5f0",
+      "label": "Exchange Locus sub-record row field v: rmp_serde serialize_field for Option<u64> (owned Vec<u8> serializer) (0x37bd5f0)",
+      "component": "exchange",
+      "target": "node115",
+      "start": 58447344,
+      "end": 58447678,
+      "target_body_sha256": "9989e7cce6f828224a5c0bb7a3f72ddc5d716ad23a970e1c97797dca816be437",
+      "source": {
+        "path": "research/work-items/RE-009-i3923-exchange-locus-row-v-field-115/bodies.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "length": 334,
+        "body_sha256": "3cc16768a3fca4582e28f8dc885849c59bef1a8497119328e6f5063b5b862374"
+      },
+      "source_kind": "clean-room rust reconstruction",
+      "boundary_basis": "Complete node #115 .eh_frame .text FDE matched by a rustc 1.95.0 clean-room build (opt-level=3, overflow-checks, thin LTO); bytes equal outside 4 relocation fields",
+      "evidence": "research/work-items/RE-009-i3923-exchange-locus-row-v-field-115/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-009-i3923-exchange-locus-row-v-field-115/records.json",
+        "pointer": [
+          "models",
+          0,
+          "fields"
+        ]
+      }
+    },
+    {
+      "id": "node115-i3923-risk-mpcg-391ad00",
+      "label": "Clearinghouse oracle field mpcg: rmp_serde Compound::serialize_field for L1Map<u64, 40-byte value> (0x391ad00)",
+      "component": "risk",
+      "target": "node115",
+      "start": 59878656,
+      "end": 59878954,
+      "target_body_sha256": "f98e09ca6e1976d2ecd8fe52e792dc6bd54be4ea3800b394c9b1581bbd9baa1f",
+      "source": {
+        "path": "research/work-items/RE-009-i3923-risk-oracle-mpcg-l1map-115/bodies.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "length": 298,
+        "body_sha256": "3626340c2c3d2cc47a995eac459e5a4f5067d8780450a9f5658a7ba92fd0fbf1"
+      },
+      "source_kind": "clean-room rust reconstruction",
+      "boundary_basis": "Complete node #115 .eh_frame .text FDE matched by a rustc 1.95.0 clean-room build (opt-level=3, overflow-checks, thin LTO, 16 CGUs); bytes equal outside 3 relocation fields",
+      "evidence": "research/work-items/RE-009-i3923-risk-oracle-mpcg-l1map-115/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-009-i3923-risk-oracle-mpcg-l1map-115/records.json",
+        "pointer": [
+          "models",
+          0,
           "fields"
         ]
       }
@@ -2054,9 +2243,36 @@
       }
     },
     {
+      "id": "node115-i3923-risk-mpcg-520d3d0",
+      "label": "Clearinghouse oracle field mpcg: rmp_serde Compound::serialize_field for L1Map<u64, 40-byte value> (0x520d3d0)",
+      "component": "risk",
+      "target": "node115",
+      "start": 86037456,
+      "end": 86037754,
+      "target_body_sha256": "2955f8b5b1e521dcbfa91edc8d405fd502a16d0ce911d2b1733b19013e1c732e",
+      "source": {
+        "path": "research/work-items/RE-009-i3923-risk-oracle-mpcg-l1map-115/bodies.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "length": 298,
+        "body_sha256": "3626340c2c3d2cc47a995eac459e5a4f5067d8780450a9f5658a7ba92fd0fbf1"
+      },
+      "source_kind": "clean-room rust reconstruction",
+      "boundary_basis": "Complete node #115 .eh_frame .text FDE matched by a rustc 1.95.0 clean-room build (opt-level=3, overflow-checks, thin LTO, 16 CGUs); bytes equal outside 3 relocation fields",
+      "evidence": "research/work-items/RE-009-i3923-risk-oracle-mpcg-l1map-115/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-009-i3923-risk-oracle-mpcg-l1map-115/records.json",
+        "pointer": [
+          "models",
+          0,
+          "fields"
+        ]
+      }
+    },
+    {
       "id": "abci-p02-json-writer-537f290",
       "label": "serde_json pretty JSON record writer, keys e, er (0x537f290)",
-      "component": "abci",
+      "component": "exchange",
       "target": "node115",
       "start": 87552656,
       "end": 87553499,
@@ -2135,9 +2351,36 @@
       }
     },
     {
+      "id": "node115-i3923-exchange-locus-u-row-548dce0",
+      "label": "Exchange Locus field u row writer: rmp_serde Serialize for {o: Stamp skipped when default, t: L1Set<40-byte key>} (0x548dce0)",
+      "component": "exchange",
+      "target": "node115",
+      "start": 88661216,
+      "end": 88661801,
+      "target_body_sha256": "2fe452625e5871cde49832135f68e633b80e45d8a2ba26e63d871c5d7fb6fa3b",
+      "source": {
+        "path": "research/work-items/RE-009-i3923-exchange-locus-u-tracker-115/bodies.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "length": 585,
+        "body_sha256": "4e3184fe83724de230b0db82dd85ac979d82266f15e7a26d3cb9f73ed8e8ec66"
+      },
+      "source_kind": "clean-room rust reconstruction",
+      "boundary_basis": "Complete node #115 .eh_frame .text FDE matched by a rustc 1.95.0 clean-room build (opt-level=3, overflow-checks, thin LTO, 16 CGUs); bytes equal outside 8 relocation fields",
+      "evidence": "research/work-items/RE-009-i3923-exchange-locus-u-tracker-115/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-009-i3923-exchange-locus-u-tracker-115/records.json",
+        "pointer": [
+          "models",
+          0,
+          "fields"
+        ]
+      }
+    },
+    {
       "id": "abci-p02-json-writer-548df30",
       "label": "serde_json pretty JSON record writer, keys o, t (0x548df30)",
-      "component": "abci",
+      "component": "exchange",
       "target": "node115",
       "start": 88661808,
       "end": 88662515,
@@ -2164,7 +2407,7 @@
     {
       "id": "abci-p02-json-writer-5a03950",
       "label": "serde_json pretty JSON record writer, keys v, m, b (0x5a03950)",
-      "component": "abci",
+      "component": "exchange",
       "target": "node115",
       "start": 94386512,
       "end": 94387181,
@@ -2191,7 +2434,7 @@
     {
       "id": "abci-p02-json-writer-5a03bf0",
       "label": "serde_json pretty JSON record writer, keys v, m, b (0x5a03bf0)",
-      "component": "abci",
+      "component": "risk",
       "target": "node115",
       "start": 94387184,
       "end": 94387853,
@@ -2211,6 +2454,33 @@
         "pointer": [
           "models",
           2,
+          "fields"
+        ]
+      }
+    },
+    {
+      "id": "node115-i3923-exchange-locus-row-v-5ab06f0",
+      "label": "Exchange Locus sub-record row field v: rmp_serde serialize_field for Option<u64> (owned Vec<u8> serializer) (0x5ab06f0)",
+      "component": "exchange",
+      "target": "node115",
+      "start": 95094512,
+      "end": 95094846,
+      "target_body_sha256": "79bcc1370f5d21274e980baf04970795a7559d6bc994ada72222f42249117d3e",
+      "source": {
+        "path": "research/work-items/RE-009-i3923-exchange-locus-row-v-field-115/bodies.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "length": 334,
+        "body_sha256": "3cc16768a3fca4582e28f8dc885849c59bef1a8497119328e6f5063b5b862374"
+      },
+      "source_kind": "clean-room rust reconstruction",
+      "boundary_basis": "Complete node #115 .eh_frame .text FDE matched by a rustc 1.95.0 clean-room build (opt-level=3, overflow-checks, thin LTO); bytes equal outside 4 relocation fields",
+      "evidence": "research/work-items/RE-009-i3923-exchange-locus-row-v-field-115/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-009-i3923-exchange-locus-row-v-field-115/records.json",
+        "pointer": [
+          "models",
+          0,
           "fields"
         ]
       }

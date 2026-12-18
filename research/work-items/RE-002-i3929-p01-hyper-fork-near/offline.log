@@ -1,0 +1,63 @@
++ rustc +1.95.0 --version
+rustc 1.95.0 (59807616e 2026-04-14)
++ sha256sum artifacts/node/115/hl-node
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
++ diff -r fork2/hyper-fork fork3/hyper-fork   (fork3 = fork2 + field-order.patch)
+diff -r fork2/hyper-fork/src/client/connect/http.rs fork3/hyper-fork/src/client/connect/http.rs
+536,537d535
+<     dst_url: String,
+<     override_addr: Option<SocketAddr>,
+539a538,539
+>     dst_url: String,
+>     override_addr: Option<SocketAddr>,
++ diff -r fork3 fork4 sources   (fork4 = fork3 + tls-only-probe.patch)
+diff -r fork3/src/main.rs fork4/src/main.rs
+7,8d6
+<     if bb(std::env::args().count()) > 5 { rt.block_on(hl_hf_probe::serve(bb("127.0.0.1:1".parse().unwrap()))); }
+<     if bb(std::env::args().count()) > 6 { println!("{}", rt.block_on(hl_hf_probe::client_get(bb("http://127.0.0.1:1/".parse().unwrap())))); }
+hyper-fork identical
++ fork4 codegen-units sweep (probe crate): N, exact-match windows, bytes from scan of each build
+1 28 23236 mine 3 117
+2 31 29746 mine 3 117
+3 45 50158 mine 6 8172
+4 39 56846 mine 6 8172
+6 48 69251 mine 6 8172
+8 35 41822 mine 3 117
+10 41 63621 mine 7 18862
+12 50 66690 mine 6 8172
+20 37 61159 mine 6 8172
+40 42 66605 mine 6 8172
+16 39 54843 mine 6 8172
+24 44 72462 mine 6 8172
+32 49 71750 mine 6 8172
+48 46 71605 mine 6 8172
+64 43 70460 mine 6 8172
++ python3 research/work-items/RE-002-i3929-p01-hyper-fork-near/census.py --build fork2-1 <tmp>/objs/fork2-1 research/work-items/RE-002-i3929-p01-hyper-fork-client/harness --build fork2-10 <tmp>/objs/fork2-10 research/work-items/RE-002-i3929-p01-hyper-fork-client/harness --build fork2-12 <tmp>/objs/fork2-12 research/work-items/RE-002-i3929-p01-hyper-fork-client/harness --build fork2-14 <tmp>/objs/fork2-14 research/work-items/RE-002-i3929-p01-hyper-fork-client/harness --build fork2-2 <tmp>/objs/fork2-2 research/work-items/RE-002-i3929-p01-hyper-fork-client/harness --build fork2-20 <tmp>/objs/fork2-20 research/work-items/RE-002-i3929-p01-hyper-fork-client/harness --build fork2-28 <tmp>/objs/fork2-28 research/work-items/RE-002-i3929-p01-hyper-fork-client/harness --build fork2-3 <tmp>/objs/fork2-3 research/work-items/RE-002-i3929-p01-hyper-fork-client/harness --build fork2-4 <tmp>/objs/fork2-4 research/work-items/RE-002-i3929-p01-hyper-fork-client/harness --build fork2-40 <tmp>/objs/fork2-40 research/work-items/RE-002-i3929-p01-hyper-fork-client/harness --build fork2-5 <tmp>/objs/fork2-5 research/work-items/RE-002-i3929-p01-hyper-fork-client/harness --build fork2-6 <tmp>/objs/fork2-6 research/work-items/RE-002-i3929-p01-hyper-fork-client/harness --build fork2-8 <tmp>/objs/fork2-8 research/work-items/RE-002-i3929-p01-hyper-fork-client/harness --build fork3-10 <tmp>/objs/fork3-10 research/work-items/RE-002-i3929-p01-hyper-fork-client/harness --build fork3-12 <tmp>/objs/fork3-12 research/work-items/RE-002-i3929-p01-hyper-fork-client/harness --build fork3-14 <tmp>/objs/fork3-14 research/work-items/RE-002-i3929-p01-hyper-fork-client/harness --build fork3-2 <tmp>/objs/fork3-2 research/work-items/RE-002-i3929-p01-hyper-fork-client/harness --build fork3-20 <tmp>/objs/fork3-20 research/work-items/RE-002-i3929-p01-hyper-fork-client/harness --build fork3-28 <tmp>/objs/fork3-28 research/work-items/RE-002-i3929-p01-hyper-fork-client/harness --build fork3-3 <tmp>/objs/fork3-3 research/work-items/RE-002-i3929-p01-hyper-fork-client/harness --build fork3-4 <tmp>/objs/fork3-4 research/work-items/RE-002-i3929-p01-hyper-fork-client/harness --build fork3-40 <tmp>/objs/fork3-40 research/work-items/RE-002-i3929-p01-hyper-fork-client/harness --build fork3-5 <tmp>/objs/fork3-5 research/work-items/RE-002-i3929-p01-hyper-fork-client/harness --build fork3-6 <tmp>/objs/fork3-6 research/work-items/RE-002-i3929-p01-hyper-fork-client/harness --build fork3-8 <tmp>/objs/fork3-8 research/work-items/RE-002-i3929-p01-hyper-fork-client/harness --build fork4-1 <tmp>/objs/fork4-1 research/work-items/RE-002-i3929-p01-hyper-fork-client/harness --build fork4-10 <tmp>/objs/fork4-10 research/work-items/RE-002-i3929-p01-hyper-fork-client/harness --build fork4-12 <tmp>/objs/fork4-12 research/work-items/RE-002-i3929-p01-hyper-fork-client/harness --build fork4-14 <tmp>/objs/fork4-14 research/work-items/RE-002-i3929-p01-hyper-fork-client/harness --build fork4-2 <tmp>/objs/fork4-2 research/work-items/RE-002-i3929-p01-hyper-fork-client/harness --build fork4-20 <tmp>/objs/fork4-20 research/work-items/RE-002-i3929-p01-hyper-fork-client/harness --build fork4-28 <tmp>/objs/fork4-28 research/work-items/RE-002-i3929-p01-hyper-fork-client/harness --build fork4-3 <tmp>/objs/fork4-3 research/work-items/RE-002-i3929-p01-hyper-fork-client/harness --build fork4-4 <tmp>/objs/fork4-4 research/work-items/RE-002-i3929-p01-hyper-fork-client/harness --build fork4-40 <tmp>/objs/fork4-40 research/work-items/RE-002-i3929-p01-hyper-fork-client/harness --build fork4-5 <tmp>/objs/fork4-5 research/work-items/RE-002-i3929-p01-hyper-fork-client/harness --build fork4-6 <tmp>/objs/fork4-6 research/work-items/RE-002-i3929-p01-hyper-fork-client/harness --build fork4-8 <tmp>/objs/fork4-8 research/work-items/RE-002-i3929-p01-hyper-fork-client/harness --build fork-1 <tmp>/objs/fork-1 research/work-items/RE-002-i3929-p01-hyper-fork-client/harness --build fork-10 <tmp>/objs/fork-10 research/work-items/RE-002-i3929-p01-hyper-fork-client/harness --build fork-12 <tmp>/objs/fork-12 research/work-items/RE-002-i3929-p01-hyper-fork-client/harness --build fork-128 <tmp>/objs/fork-128 research/work-items/RE-002-i3929-p01-hyper-fork-client/harness --build fork-14 <tmp>/objs/fork-14 research/work-items/RE-002-i3929-p01-hyper-fork-client/harness --build fork-2 <tmp>/objs/fork-2 research/work-items/RE-002-i3929-p01-hyper-fork-client/harness --build fork-20 <tmp>/objs/fork-20 research/work-items/RE-002-i3929-p01-hyper-fork-client/harness --build fork-28 <tmp>/objs/fork-28 research/work-items/RE-002-i3929-p01-hyper-fork-client/harness --build fork-3 <tmp>/objs/fork-3 research/work-items/RE-002-i3929-p01-hyper-fork-client/harness --build fork-4 <tmp>/objs/fork-4 research/work-items/RE-002-i3929-p01-hyper-fork-client/harness --build fork-40 <tmp>/objs/fork-40 research/work-items/RE-002-i3929-p01-hyper-fork-client/harness --build fork-5 <tmp>/objs/fork-5 research/work-items/RE-002-i3929-p01-hyper-fork-client/harness --build fork-6 <tmp>/objs/fork-6 research/work-items/RE-002-i3929-p01-hyper-fork-client/harness --build fork-64 <tmp>/objs/fork-64 research/work-items/RE-002-i3929-p01-hyper-fork-client/harness --build fork-8 <tmp>/objs/fork-8 research/work-items/RE-002-i3929-p01-hyper-fork-client/harness
+{"schema_version": 1, "target": "artifacts/node/115/hl-node", "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301", "toolchain": "rustc 1.95.0 (59807616e 2026-04-14)", "window_prefix": "node115-i3929-p01hfn-", "window_count": 13, "relocation_qualified_windows": 9, "raw_equal_windows": 0, "total_bytes": 34915, "raw_equal_bytes": 31572, "relocation_qualified_bytes": 25038, "stats": {"lower_unregistered": 173, "same_length": 129, "rejected_weak_similarity": 116}, "bodies_sha256": "5d20d59696b66dec95f57a990f7db967ae6a8a30017431d580154cda8a38f431"}
+  vendored-crates  h2                       qualified=True     18745 B
+  vendored-crates  hyper                    qualified=False     9877 B
+  vendored-crates  hyper                    qualified=True      6293 B
++ python3 tools/register_census_delta.py research/work-items/RE-002-i3929-p01-hyper-fork-near
+registered 13 windows from research/work-items/RE-002-i3929-p01-hyper-fork-near
++ python3 research/work-items/RE-002-i3929-p01-hyper-fork-near/census.py --verify
+VERIFIED: 13 same-extent windows, 34,915 B, 9 relocation-qualified, 31,572 raw-equal B; 0 superseded by same-extent windows
++ python3 research/work-items/RE-002-i3929-p01-hyper-fork-near/diff.py
+== 0x14dc5d0 2006 target insns 389 build insns 389
+ target [('+0x7a2', 'mov', 'rdi, qword ptr [rsp + 0x78]')]
+ build  [('+0x7a2', 'lea', 'rdi, [rsp + 0x78]')]
+== 0x14dd2d0 1194 target insns 254 build insns 254
+ target [('+0x492', 'mov', 'rdi, qword ptr [rsp + 8]')]
+ build  [('+0x492', 'lea', 'rdi, [rsp + 8]')]
+== 0x15cd520 4959 target insns 975 build insns 975
+ target [('+0x37c', 'call', '0x1cbb10')]
+ build  [('+0x37c', 'call', 'qword ptr [rip]')]
+ target [('+0x4f7', 'nop', 'word ptr [rax + rax]')]
+ build  [('+0x4f8', 'nop', 'dword ptr [rax + rax]')]
+== 0x16cae70 1718 target insns 337 build insns 337
+ target [('+0x663', 'lea', 'rdi, [rsp + 8]')]
+ build  [('+0x663', 'mov', 'rdi, qword ptr [rsp + 8]')]
++ overlaps.py (prints overlapping node115 windows; none)
++ python3 tools/run_tests.py --only tests/test_i3929_p01_hyper_fork_near_115.py
+VERIFIED: 13 same-extent windows, 34,915 B, 9 relocation-qualified, 31,572 raw-equal B; 0 superseded by same-extent windows
+
+Isolated unittest discovery: 1 files attempted; 0 failed.

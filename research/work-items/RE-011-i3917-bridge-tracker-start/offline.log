@@ -1,0 +1,6 @@
+$ python3 verify.py
+[2, 1007, 919, 919]
+$ python3 verify.py, with the start error code changed (0x9e to 0x9f) in a scratch copy
+ValueError: bytes differ at 0x3689150
+$ python3 verify.py, with the probe tree bound to a local before the conversion, in a scratch copy
+ValueError: bytes differ at 0x3689150

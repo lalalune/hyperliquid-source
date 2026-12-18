@@ -195,7 +195,9 @@ def main():
             strip = lambda rs: [{k: v for k, v in r.items() if k not in ('symbol', 'operands')} for r in rs]
             assert blob == (HERE / 'bodies.bin').read_bytes() and strip(old) == strip(rows), 'rebuild differs'
             print('rebuild reproduces bodies.bin and the relocation lists')
-        for probe, flags in specs.get('negatives', []):
+        for neg in specs.get('negatives', []):
+            probe, flags = neg[0], neg[1]
+            expect = set(neg[2]) if len(neg) > 2 else None
             plain = flags == 'no inline control'
             found = build(probe, '' if plain else flags, patches, not plain)
             for s in specs['windows']:
@@ -204,6 +206,10 @@ def main():
                 target = t.read(s['start'], s['end'])
                 same = [(len(b), bp.compare(b, target, r)['relocation_qualified'] if len(b) == len(target) else False)
                         for n, b, r in found if s['symbol'] in n]
+                if expect is not None and s['id'] not in expect:
+                    assert same, f'{flags}: no body for {s["id"]}'
+                    print(f'control {flags}: {s["start"]:#x} does not depend on this control (qualified: {any(q for _l, q in same)})')
+                    continue
                 assert same and not any(q for _l, q in same), f'{flags} still qualifies'
                 print(f'control {flags}: {s["start"]:#x} lengths {sorted({l for l, _q in same})}'
                       f' against {len(target)}, not qualified')

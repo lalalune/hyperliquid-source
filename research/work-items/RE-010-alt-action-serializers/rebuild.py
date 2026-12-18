@@ -302,6 +302,17 @@ def reused(stored):
     return out
 
 
+# Serialized types defined outside the action modules. EthEventId is the Bridge2 event id (l1/src/bridge2.rs);
+# the bridge closure counts its other serde code under bridge (RE-001-node115-function-owners, label and component disagree).
+TYPE_OWNER = {'EthEventId': 'bridge'}
+
+
+def own_component(symbol):
+    """The first-party component for a serializer of this symbol's type."""
+    name = re.findall(r'\.\.(\w+?)(?:\$GT\$|\$u20\$as)', symbol) if own(symbol) else []
+    return TYPE_OWNER.get(name[-1], 'action-wire') if name else 'action-wire'
+
+
 def window(index, record, image, called=frozenset(), reuse=frozenset(), other=frozenset()):
     start, evidence = record['start'], f'{REL}/comparison.json'
     name = re.findall(r'\.\.(\w+?)(?:\$GT\$|\$u20\$as)', record['symbol']) if own(record['symbol']) else []
@@ -312,7 +323,7 @@ def window(index, record, image, called=frozenset(), reuse=frozenset(), other=fr
     what += ' (same compiled body as a lower copy, but some callees differ: another serializer)' if start in other else ''
     extra = {} if own(record['symbol']) else {'dependency': 'vendored-crates'}
     return dict(id=f'node115-alt-action-serialize-{start:x}', label=what,
-                component='action-wire' if attributed else 'foundation', **extra, target='node115',
+                component=own_component(record['symbol']) if attributed else 'foundation', **extra, target='node115',
                 start=start, end=record['end'], target_body_sha256=digest(image.body(start)),
                 source=dict(path=f'{REL}/bodies.bin', encoding='binary', offset=record['source_offset'],
                             body_sha256=record['source_body_sha256']),

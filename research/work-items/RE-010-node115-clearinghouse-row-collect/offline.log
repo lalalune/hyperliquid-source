@@ -1,0 +1,23 @@
+$ verify.py
+node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+from_iter 0x234dd40..0x234dff1 raw 664/689, 7 operands placed
+try_fold 0x294d8b0..0x294db93 raw 720/739, 5 operands placed
+try_fold 0x543fcd0..0x543ffb3 raw 721/739, 5 operands placed
+try_fold 0x5440ad0..0x5440db3 raw 721/739, 5 operands placed
+from_iter 0x5b9aba0..0x5b9ae51 raw 665/689, 7 operands placed
+from_iter 0x5b9bec0..0x5b9c171 raw 665/689, 7 operands placed
+6 FDEs 4284 bytes
+$ verify.py --rebuild
+node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+from_iter 0x234dd40..0x234dff1 raw 664/689, 7 operands placed
+try_fold 0x294d8b0..0x294db93 raw 720/739, 5 operands placed
+try_fold 0x543fcd0..0x543ffb3 raw 721/739, 5 operands placed
+try_fold 0x5440ad0..0x5440db3 raw 721/739, 5 operands placed
+from_iter 0x5b9aba0..0x5b9ae51 raw 665/689, 7 operands placed
+from_iter 0x5b9bec0..0x5b9c171 raw 665/689, 7 operands placed
+6 FDEs 4284 bytes
+$ python3 tools/run_tests.py --only tests/test_dex_registry_clearinghouse_row_collect_115.py
+
+OK
+
+Isolated unittest discovery: 1 files attempted; 0 failed.

@@ -37,22 +37,22 @@ def header(name,users,cash):
     return f"scenario {name} {users.rstrip('+')} {CASH} {alo}"+(" "+extra if extra else "")
 
 
-def world(image,users,cash,patches=None):
-    w=r.World(image,patches)
+def world(image,users,cash,patches=None,kind=None):
+    w=(kind or r.World)(image,patches)
     names=users.rstrip("+")
     w.build([r.USERS[c] for c in names],cash=CASH)
     for c,v in cash.items():
         row=[a for a in w.index_rows(w.CH+0x60,0x98) if w.b(a+0x80,20)==r.USERS[c]][0]
         w.words(row+0x48,v)
     if users.endswith("+"):
-        w.memory.write(w.S+0xa70,1,1)
+        w.memory.write(w.S+w.field(0xa70),1,1)
     return w
 
 
-def run(image,case,patches=None,upto=None):
+def run(image,case,patches=None,upto=None,kind=None):
     name,users,ops,*rest=case
     cash=rest[0] if rest else {}
-    w=world(image,users,cash,patches)
+    w=world(image,users,cash,patches,kind)
     lines=[header(name,users,cash)]; tags=[]
     for i,op in enumerate(ops):
         if upto is not None and i>upto: break

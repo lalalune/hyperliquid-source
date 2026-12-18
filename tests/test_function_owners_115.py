@@ -76,10 +76,38 @@ class FunctionOwners(unittest.TestCase):
         types = {r['type']: r for r in table('type-owners.tsv')}
         for r in self.rows:
             if r['rule'] == 'own-type':
-                self.assertNotRegex(r['evidence'], r'\((split|pattern|ambiguous|none)\)')
+                self.assertNotRegex(r['evidence'], r'\((split|pattern|layer|payload-part|ambiguous|none)\)')
             if r['rule'] == 'type-unsettled':
                 self.assertEqual(r['class'], 'lead')
         self.assertEqual(types['RawSignatureTracker']['owner'], 'component:l1-shared')
+
+    def test_action_payloads_sit_under_the_action_decoder(self):
+        types = {r['type']: r for r in table('type-owners.tsv')}
+        evidence = table('payload-evidence.tsv')
+        self.assertEqual({r['type'] for r in evidence}, {t for t, r in types.items() if r['basis'] in ('payload', 'payload-part')})
+        direct = [r for r in evidence if r['result'] == 'payload']
+        self.assertEqual(len(direct), 79)
+        for r in direct:
+            self.assertEqual(r['nearest_type_naming_callers'], 'DelayedAction+MultiSigPayload')
+            self.assertEqual(types[r['type']]['owner'], 'component:action-wire')
+            self.assertNotIn(r['basis_before'], ('file', 'path'))
+        dispatch = collections.Counter(c for r in direct for c in r['direct_callers_of_decoders'].split())
+        self.assertEqual(sum(n == 74 for n in dispatch.values()), 13)
+        self.assertEqual(dispatch['0x2bd6140'], 74)  # registered as "Deserialize for Action"
+        self.assertEqual(types['DelayedActionId']['basis'], 'split')
+
+    def test_label_review_and_second_move_review(self):
+        moves = [r for r in table('proposed-moves.tsv') if r['kind'] == 'label and component disagree']
+        review = table('label-review.tsv')
+        self.assertEqual([r['window_id'] for r in review], [r['window_id'] for r in moves])
+        self.assertEqual(collections.Counter(r['code_evidence'] for r in review),
+                         {'nothing in the code names a type': 268, 'name table of the type': 6})
+        verdicts = table('move-review-2.tsv')
+        self.assertEqual(collections.Counter(r['verdict'] for r in verdicts), {'moved': 189, 'kept': 6})
+        moved = {r['window_id']: r for r in table('moved-windows.tsv')}
+        for r in verdicts:
+            if r['verdict'] == 'moved':
+                self.assertEqual('component:' + moved[r['window_id']]['new_component'], r['owner'])
 
     def test_rejected_rules_assign_nothing(self):
         self.assertFalse({r['rule'] for r in self.rows} & {'type-table', 'derived-part'})

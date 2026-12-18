@@ -36,5 +36,9 @@
  {"name": "v8_ow2_2_vec_drop_c6", "key": "u64", "value": "P<2,Option<Vec<[u64;2]>>,2>", "units": 6, "windows": ["0x3d61f60"], "probe": "probe_tree.rs", "pattern": "vec_drop"},
  {"name": "v5_ow3_0_tree_c6", "key": "u64", "value": "P<0,Option<Vec<[u64;3]>>,1>", "units": 6, "windows": ["0x3dcb1d0"], "probe": "probe_tree.rs", "pattern": "tree"},
  {"name": "p64_vs_ring_t_c6", "key": "(u64,u64)", "value": "Vec<String>", "units": 6, "windows": ["0x3db2500"], "probe": "probe_tree.rs", "pattern": "ring"},
- {"name": "st_os_ring_t_c6", "key": "String", "value": "Option<String>", "units": 6, "windows": ["0x3dcce10"], "probe": "probe_tree.rs", "pattern": "ring"}
+ {"name": "st_os_ring_t_c6", "key": "String", "value": "Option<String>", "units": 6, "windows": ["0x3dcce10"], "probe": "probe_tree.rs", "pattern": "ring"},
+ {"name": "k20_nz_tree_c6", "key": "B<20>", "value": "(u64,std::num::NonZeroU32,[u32;3])", "units": 6, "windows": ["0x3daeee0", "0x3db4610"], "probe": "probe_tree.rs", "pattern": "tree"},
+ {"name": "o87_vecdrop_c4", "key": "O<87>", "value": "()", "units": 4, "windows": ["0x5b4b300"], "probe": "probe_vecdrop.rs", "pattern": "vec_elem_drop"},
+ {"name": "o162_vecdrop_c4", "key": "O<162>", "value": "()", "units": 4, "windows": ["0x3da7670", "0x5b50470"], "probe": "probe_vecdrop.rs", "pattern": "vec_elem_drop"},
+ {"name": "p2_o1_42_vecdrop_c4", "key": "P<2,O<1>,42>", "value": "()", "units": 4, "windows": ["0x5b4f2c0"], "probe": "probe_vecdrop.rs", "pattern": "vec_elem_drop"}
 ]

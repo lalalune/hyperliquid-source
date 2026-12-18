@@ -1,0 +1,21 @@
+Static target commands (node was not executed):
+objdump -d --start-address=0x38bee80 --stop-address=0x38bf114 artifacts/node/115/hl-node
+objdump -d --start-address=0x38bfd80 --stop-address=0x38bfe00 artifacts/node/115/hl-node
+objdump -d --start-address=0x38d3490 --stop-address=0x38d3880 artifacts/node/115/hl-node
+objdump -d --start-address=0x392c7a0 --stop-address=0x392c9b1 artifacts/node/115/hl-node
+
+Offline candidate measurement summary (Rust 1.95.0; no dependency downloads):
+abi_decode_sequence_validate: 1563 bytes
+abi_decode_params_validate: 1563 bytes
+abi_decode_validate: 1789 bytes
+explicitly outlined free abi::decode_sequence: 842 bytes
+explicitly outlined Decoder::decode_sequence: 886 bytes
+target FDE 0x38d3490..0x38d3877: 999 bytes
+aligned slot 0x38d3490..0x38d3880: 1008 bytes (9 trailing int3 bytes)
+Result: no candidate size matched either measure; no body.bin or matched-window record retained.
+
+Focused behavioral check after formatting:
+cargo +1.95.0 test --offline --locked --manifest-path src/evm/Cargo.toml action9_tests
+Result: 4 passed; 0 failed (40 other lib tests filtered out).
+
+Evidence-text normalization: target.txt strips only objdump's trailing horizontal whitespace; no instruction bytes, addresses, or operands are normalized.

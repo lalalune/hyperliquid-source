@@ -24,6 +24,10 @@
 //!   `token <= 195 && chain == 3` one-time init from `0` and no-reset-to-zero rule).
 
 mod relative;
+mod scale_map;
+pub use scale_map::{Map as TokenScaleMap, TokenScaleParameters};
+pub mod tick_rows;
+pub mod native_ticks;
 mod fixed_tick;
 pub use fixed_tick::FixedTickIndex;
 
@@ -276,6 +280,23 @@ impl SpotMeta {
         Self { universe, tokens }
     }
 
+    /// #115 0x3c49220: resolve a token parameter, scale, then apply the strict cap.
+    /// A missing map entry derives the parameter from token zero's wei precision.
+    /// A present zero is used as zero. Metadata errors propagate, while arithmetic
+    /// refusal or a result >= u64::MAX / 100 returns the original quantity.
+    pub fn token_scale_clamped(
+        &self, token: Token, quantity: u64, parameters: &TokenScaleParameters,
+    ) -> Result<u64, MetaError> {
+        let parameter = match parameters.get(&token.0) {
+            Some(value) => *value,
+            None => self.usdc_wei_per_base_sz(token)?,
+        };
+        Ok(match self.token_mul_floor(quantity, token, parameter)? {
+            Some(value) if value < u64::MAX / 100 => value,
+            _ => quantity,
+        })
+    }
+
     /// Multiply then floor by the token scale (#115 `0x434f660`).
     /// Token zero bypasses metadata and uses divisor one. On initial product
     /// overflow, truncate `amount` before multiplying; a second overflow is None.
@@ -314,6 +335,34 @@ impl SpotMeta {
         // A checked power of ten is always nonzero.
         let divisor = core::num::NonZeroU64::new(scale).expect("power of ten is nonzero");
         Ok(crate::scaled_product::scaled_product(a, b, divisor))
+    }
+
+    /// Full-width token scaling at #115 `0x4217e60`: multiply in u128,
+    /// divide, optionally round upward, then reject values above u64::MAX.
+    /// A rounded zero is `Some(0)`. Metadata is checked even for amount zero.
+    /// The nonzero divisor excludes the native division helper's fault case;
+    /// native metadata panics are exposed as `MetaError`.
+    pub fn rounded_token_ratio(
+        &self,
+        token: Token,
+        amount: u64,
+        divisor: core::num::NonZeroU64,
+        round_up: bool,
+    ) -> Result<Option<u64>, MetaError> {
+        let missing = MetaError::SpotTokenOutOfBounds {
+            token: token.0,
+            len: self.tokens.len(),
+        };
+        let index = usize::try_from(token.0).map_err(|_| missing)?;
+        let scale = self.tokens.get(index).ok_or(missing)?.wei_per_sz()?;
+        let product = u128::from(amount) * u128::from(scale);
+        let divisor = u128::from(divisor.get());
+        let rounded = if round_up {
+            product.div_ceil(divisor)
+        } else {
+            product / divisor
+        };
+        Ok(u64::try_from(rounded).ok())
     }
 
     fn pair_entry(&self, pair: SpotAsset) -> Result<&SpotPairMeta, MetaError> {

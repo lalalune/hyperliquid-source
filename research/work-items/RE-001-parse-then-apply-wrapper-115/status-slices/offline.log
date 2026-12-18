@@ -1,0 +1,29 @@
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+ 60beff1:	e8 7a 06 11 00       	call   61cf670 <_ZNKSt5ctypeIcE8do_widenEc@@Base+0x487240>
+ 60c1b0e:	e8 5d db 10 00       	call   61cf670 <_ZNKSt5ctypeIcE8do_widenEc@@Base+0x487240>
+ 61cf688:	48 8b 69 08          	mov    rbp,QWORD PTR [rcx+0x8]
+ 61cf68c:	4d 8b 78 08          	mov    r15,QWORD PTR [r8+0x8]
+ 61cf698:	4d 8d 64 2f 02       	lea    r12,[r15+rbp*1+0x2]
+ 61cf69d:	4d 85 ff             	test   r15,r15
+ 61cf6a4:	4c 0f 44 e5          	cmove  r12,rbp
+ 61cf6df:	4d 85 ff             	test   r15,r15
+ 61cf6e2:	75 3c                	jne    61cf720 <_ZNKSt5ctypeIcE8do_widenEc@@Base+0x4872f0>
+ 61cf720:	b8 3a 20 00 00       	mov    eax,0x203a
+ 61cf728:	4c 89 fa             	mov    rdx,r15
+ 61cf72b:	66 41 89 04 28       	mov    WORD PTR [r8+rbp*1],ax
+ 61cf730:	48 83 c5 02          	add    rbp,0x2
+ 61cf73c:	49 8d 3c 28          	lea    rdi,[r8+rbp*1]
+.......................................                                  [100%]
+39 passed in 0.12s
+PASS artifact digest (a6e2897cd051213d)
+PASS MANIFEST.sha256 (18 files)
+PASS excerpts regenerate byte-for-byte (7 files)
+PASS FDE ranges (9 functions)
+PASS raw-binary spot bytes (14 sites)
+PASS caller census (5 targets)
+PASS literals (6 strings)
+PASS records are semantic-only (bad keys: [])
+PASS records bound to node #115 digest
+PASS model tests (23 passed in 0.07s)
+
+ALL CHECKS PASSED

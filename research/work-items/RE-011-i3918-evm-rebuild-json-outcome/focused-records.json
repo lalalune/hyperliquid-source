@@ -1,0 +1,94 @@
+{
+  "component": {
+    "id": "evm",
+    "name": "HyperEVM execution",
+    "patterns": [
+      "l1/evm/*"
+    ],
+    "depends_on": [
+      "storage",
+      "assets"
+    ],
+    "scope": "EVM state, database adapters, transaction execution and hashing",
+    "first_task": "Identify reth/revm private fork boundaries and state transition inputs.",
+    "artifact": "node115",
+    "implementation_paths": [
+      "src/evm",
+      "src/node115-alt-chain-fields",
+      "src/node115-alt-chain-visitors",
+      "src/node115-bole-reserve-reply",
+      "src/node115-bole-user-reply",
+      "src/node115-child-reserve-fold",
+      "src/node115-evm-precompile-outcome-names",
+      "src/node115-evm-tx-type-names",
+      "src/node115-read-precompile-result",
+      "src/node115-sstore-warm",
+      "src/node115-sstore-journaled",
+      "src/node115-storage-value-decode",
+      "src/node115-transient-rollback-branches",
+      "src/node115-evm-scaled-precompile-selector",
+      "src/node115-l1-block-number-precompile"
+    ]
+  },
+  "adjacent_registered_windows": [
+    {
+      "id": "node115-evm-blockw-5af5570",
+      "label": "<evm_ser::evm::m_readprecompileresult::ReadPrecompileResult as serde_core::ser::Serialize>::serialize::<&mut rmp_serde::encode::Serializer<alloc::vec::Vec<u8>>> (0x5af5570)",
+      "component": "evm",
+      "target": "node115",
+      "start": 95376752,
+      "end": 95378166,
+      "target_body_sha256": "c66ec0c2c3c305171e4469451a269d93be048289695d0fc246f219992bf64f31",
+      "source": {
+        "path": "research/work-items/RE-011-node115-evm-block-writers/bodies.bin",
+        "encoding": "binary",
+        "offset": 5594,
+        "length": 1414,
+        "body_sha256": "dd92a21a314d05aef354b7aa1dd99b84b8e28e2d38dafc9675f38eb9037ff372"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
+      "evidence": "research/work-items/RE-011-node115-evm-block-writers/census.json",
+      "relocations": {
+        "path": "research/work-items/RE-011-node115-evm-block-writers/census.json",
+        "pointer": [
+          "windows",
+          19,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-evm-blockw-5af5ee0",
+      "label": "<evm_ser::evm::m_readprecompileresult::ReadPrecompileResult as serde_core::ser::Serialize>::serialize::<&mut rmp_serde::encode::Serializer<&mut rmp_serde::encode::FallibleWriter>> (0x5af5ee0)",
+      "component": "evm",
+      "target": "node115",
+      "start": 95379168,
+      "end": 95379660,
+      "target_body_sha256": "daa72134dfe18d4fb06b8a031d641ce6bc93fa388aa9279509f0bc0d498ffbb0",
+      "source": {
+        "path": "research/work-items/RE-011-node115-evm-block-writers/bodies.bin",
+        "encoding": "binary",
+        "offset": 7008,
+        "length": 492,
+        "body_sha256": "e7d7aeebee78856abc7756bb346231f57981ae11a1663d0eccdb1041fd873299"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
+      "evidence": "research/work-items/RE-011-node115-evm-block-writers/census.json",
+      "relocations": {
+        "path": "research/work-items/RE-011-node115-evm-block-writers/census.json",
+        "pointer": [
+          "windows",
+          20,
+          "relocations"
+        ]
+      }
+    }
+  ],
+  "seed_catalogue_observation": {
+    "binary_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+    "status": "No inferred reference-address seeds. Use node115 work-item records and its authenticated FDE index.",
+    "items": []
+  }
+}

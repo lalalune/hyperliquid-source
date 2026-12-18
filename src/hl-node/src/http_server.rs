@@ -25,10 +25,11 @@ use evm_rpc::{
     MethodRouter, PermitOutcome,
 };
 use global_constants::ChainName;
+use info_api::handler::{PerpMetaEntry, perp_meta_json};
 use info_api::node115_json_string_scanner::{Output as ScanOutput, scan as scan_json_string};
 use info_api::request::InfoRequestKind;
 use info_api::response::extended::{
-    MarginTableSnapshot, MarginTierEntry, delegations_json, perp_dex_limits_json,
+    MarginTableSnapshot, MarginTierEntry, PerpDexStatusSnapshot, delegations_json, perp_dex_limits_json,
 };
 use info_api::response::spot_meta::SpotMetadata;
 use info_api::router::{
@@ -38,7 +39,7 @@ use info_api::router::{
 use info_api::service::SNAPSHOT_SKIPPED_PREFIX;
 use node115_base::address_text::parse_address20;
 
-use crate::engine::{NodeEngine, format_hex_20, format_hex_32};
+use crate::engine::{NodeEngine, UserRole, format_hex_20, format_hex_32};
 use crate::info_request::{self, InfoRequest, Rejection, User};
 use rpc_params::RpcError;
 
@@ -472,14 +473,34 @@ fn handle_info_request(
     }
 
     let eng = engine.read().expect("engine read lock");
-    // This engine has no role cache. The fresh lookup at 0x2b7cdb0
-    // checks the reverse agent map first. A miss still needs the other
-    // role checks, so it stays on the unsupported path.
-    if let InfoRequest::UserRole { user: User(user) } = request
-        && let Some(owner) = eng.agent_owner(user)
+    // This engine always reads fresh roles. See RE-012-i11361-agent-role
+    // and RE-012-i11361-user-role. Leave unresolved lookups unsupported.
+    if let InfoRequest::UserRole { user: User(address) } = request
+        && let Some(role) = eng.user_role(address)
     {
-        let owner = format_hex_20(&owner);
-        return (200, "OK", format!(r#"{{"role":"agent","data":{{"user":"{owner}"}}}}"#));
+        let json = match role {
+            UserRole::Agent { user } => {
+                format!(r#"{{"role":"agent","data":{{"user":"{}"}}}}"#, format_hex_20(&user))
+            }
+            UserRole::Vault => r#"{"role":"vault"}"#.to_owned(),
+            UserRole::SubAccount { master } => {
+                format!(r#"{{"role":"subAccount","data":{{"master":"{}"}}}}"#, format_hex_20(&master))
+            }
+        };
+        return (200, "OK", json);
+    }
+
+    // Only Main has a local clearinghouse. The trading section owns its
+    // signed net deposit even when no user balances are present.
+    if let InfoRequest::PerpDexStatus { dex } = request
+        && dex.is_empty()
+        && !eng.perps().markets.is_empty()
+        && let Some(trading) = &eng.perps().trading
+    {
+        let status = PerpDexStatusSnapshot {
+            total_net_deposit: crate::spot_state::decimal(trading.total_net_deposit()),
+        };
+        return (200, "OK", status.to_json());
     }
 
     let wire_name = kind.as_wire_name();
@@ -515,6 +536,35 @@ fn handle_info_request(
                 Err(reason) => return unanswered(wire_name, &reason),
             }
         }
+        // The local ledger has only Main/USDC markets and cannot represent a
+        // custom table description or the optional asset flags. The row builder
+        // at 0x2f18430 takes maxLeverage from the zero-bound tier, without the
+        // separate default-leverage clamp at 0x420adb0.
+        InfoRequest::Meta { dex }
+            if dex.is_empty()
+                && !eng.perps().markets.is_empty()
+                && eng.perps().margin_tables.is_empty()
+                && eng.perps().markets.iter().all(|market| {
+                    market.margin_table > 0
+                        && market.margin_table < BUILTIN_MARGIN_TABLE_ID_LIMIT
+                }) =>
+        {
+            let universe: Vec<_> = eng
+                .perps()
+                .markets
+                .iter()
+                .map(|market| PerpMetaEntry {
+                    name: market.name.clone(),
+                    sz_decimals: market.sz_decimals,
+                    max_leverage: market.margin_table as u8,
+                    margin_table_id: market.margin_table,
+                    only_isolated: false,
+                    is_delisted: false,
+                })
+                .collect();
+            // Main's collateral is USDC, token index zero in this engine.
+            perp_meta_json(&universe, 0)
+        }
         // The local ledger can establish a configured main DEX only. Custom
         // tables lack the description consumed by 0x2f138f0.
         InfoRequest::MarginTable { dex, id }
@@ -539,6 +589,15 @@ fn handle_info_request(
         }
         InfoRequest::ExtraAgents { user: User(user) } => {
             serde_json::to_string(&eng.named_agents(user)).expect("agents serialize to memory")
+        }
+        InfoRequest::LeadingVaults { user: User(user) } => {
+            serde_json::to_string(&eng.leading_vaults(user)).expect("vault rows serialize to memory")
+        }
+        InfoRequest::UserVaultEquities { user: User(user) } => {
+            match eng.user_vault_equities(user) {
+                Ok(rows) => info_api::response::extended::user_vault_equities_json(&rows),
+                Err(reason) => return unanswered(wire_name, reason),
+            }
         }
         InfoRequest::DelegatorSummary { user: User(user) } => {
             let mut out = Vec::new();

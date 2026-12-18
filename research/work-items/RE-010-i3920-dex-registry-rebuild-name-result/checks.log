@@ -1,0 +1,14 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+capstone 5.0.7
+pyelftools 0.33
+doctor log SHA-256 081c2e05caa7b36035a8918da9654d8e13f3f8b7e0e5f8cf7079445412f6115d
+verify log SHA-256 ab2ba7be4fe54daac50a28e25fb8f3ea90cd352ab52be884935331a7ef4f7261
+reproduce log SHA-256 8df90fc43ec45df589cd9c1f2d1b192e53acdec5ff861ebaa259582102ac20af
+verify-final log SHA-256 9b04ed0f2d77c56d461ba66135143fd16cc854575bad6ae171a03c941a4fa423
+make doctor: exit 0
+make verify: exit 0; 10684 manifests before this packet
+make reproduce: exit 0; hl-node-115 and hl-visor inventories reproduced
+make verify (packet added): exit 0; 10685 manifests
+replay.py: debug/release, 4127 cases each, 4 semantic mutants rejected
+isolated replay roots: work/w38/isolated-a and work/w38/isolated-b/deeper; stdout identical to offline.log
+Initial staged diff check rejected trailing whitespace in disassembly ret lines; removed before final check.

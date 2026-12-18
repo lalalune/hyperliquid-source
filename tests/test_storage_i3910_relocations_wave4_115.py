@@ -93,9 +93,9 @@ class StorageRelocationsWave4Test(unittest.TestCase):
         st_bw = {k: v for k, v in bw.items() if k != "shards"}
         upgraded_wins = []
         for w in bw["windows"]:
-            if w.get("component") != "storage":
-                continue
             item = rec_by_id.get(w["id"])
+            if item is None and w.get("component") != "storage":
+                continue
             if item is not None and w.get("evidence") != REL_COMPARISON:
                 idx, rec = item
                 nw = dict(w)
@@ -134,10 +134,11 @@ class StorageRelocationsWave4Test(unittest.TestCase):
             cov = byte_progress.load_coverage(ROOT, str(Path(fh.name).relative_to(ROOT)), comps)
 
         by_id = {w["id"]: w for w in cov["windows"]}
+        owner = {w["id"]: w["component"] for w in bw["windows"]}
         raw_eq_verified = 0
         for rec in doc["records"]:
             row = by_id[rec["id"]]
-            self.assertEqual(row["component"], "storage")
+            self.assertEqual(row["component"], owner[rec["id"]])
             self.assertTrue(row["relocation_qualified"])
             self.assertEqual(row["non_relocation_difference_offsets"], [])
             self.assertEqual(row["bytes"], rec["size"])

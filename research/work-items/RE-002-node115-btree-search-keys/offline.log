@@ -1,0 +1,59 @@
+# RE-002-node115-btree-search-keys offline log (2026-12-17, rustc 1.95.0, x86_64 Linux box). Static only: nothing from #115 is executed.
+
+## 1. Packet build, discovery over every free #115 FDE, write
++ python3 -B research/work-items/RE-002-node115-btree-search-keys/rebuild.py --build work/build --write --discover
+    Finished `release` profile [optimized] target(s) in 26.22s
+{"functions": 9, "windows": 15, "bytes": 6828, "relocation_fields": 8, "binary_search_by": {"windows": 5, "bytes": 3622}, "search_tree": {"windows": 10, "bytes": 3206}}
+
+## 2. Replay from bodies.bin
++ python3 -B research/work-items/RE-002-node115-btree-search-keys/rebuild.py
+{"functions": 9, "windows": 15, "bytes": 6828, "relocation_fields": 8, "binary_search_by": {"windows": 5, "bytes": 3622}, "search_tree": {"windows": 10, "bytes": 3206}}
+
+## 3. Packet test
++ python3 tools/run_tests.py --only tests/test_node115_btree_search_keys.py
+OK
+
+Isolated unittest discovery: 1 files attempted; 0 failed.
+
+## 4. Scratch sweeps that led here (same lib.rs shape, crate name sweep_lib; HIT = equal outside relocation fields to a free #115 FDE)
+# h23: ruint =1.21.1. No search_tree for Uint<256,4> equals the node (ours 247 B, node 0x1d65ea0 is 277 B):
+hits 0 0 mine 0
+search_tree<Uint<256,4>, Words<4>> built size and name tail: 247 ze, 4: usize>, sweep_lib::Words<4: usize>, alloc::collections::btree::node::marker::LeafOrInternal>>::sear
+# h24: ruint =1.20.0 (1.19.0 has the same algorithms::cmp source: equality test before the borrow; 1.21.1 tests the borrow first; 1.18.0 loops over limbs):
+HIT 0x1d65ea0 277 MINE <alloc::collections::btree::node::NodeRef<alloc::collections::btree::node::marker::Immut, ruint::Uint<256: usize, 4: usize>, sweep_lib::Words<4: usize>, alloc::collections::btre
+HIT 0x24cc730 582  <alloc::collections::vec_deque::VecDeque<(ruint::Uint<256: usize, 4: usize>, sweep_lib::Words<4: usize>)>>::binary_search_by::<<sweep_lib::l1_map::L1Map<ruint::Uint<256: usize, 4: u
+HIT 0x35bf5a0 277 MINE <alloc::collections::btree::node::NodeRef<alloc::collections::btree::node::marker::Immut, ruint::Uint<256: usize, 4: usize>, sweep_lib::Words<4: usize>, alloc::collections::btre
+HIT 0x4d38690 277 MINE <alloc::collections::btree::node::NodeRef<alloc::collections::btree::node::marker::Immut, ruint::Uint<256: usize, 4: usize>, sweep_lib::Words<4: usize>, alloc::collections::btre
+hits 4 1413 mine 831
+# h27: final key set (E2 = enum { A(bool), B(u64, F3) }):
+HIT 0x1d655e0 317 MINE <alloc::collections::btree::node::NodeRef<alloc::collections::btree::node::marker::Immut, (sweep_lib::Bytes<32: usize>, u64, u64), sweep_lib::Words<8: usize>, alloc::collections
+HIT 0x1d659b0 368 MINE <alloc::collections::btree::node::NodeRef<alloc::collections::btree::node::marker::Immut, (&str, &str), (), alloc::collections::btree::node::marker::LeafOrInternal>>::search_tre
+HIT 0x1d65bc0 338 MINE <alloc::collections::btree::node::NodeRef<alloc::collections::btree::node::marker::Immut, sweep_lib::E2, u64, alloc::collections::btree::node::marker::LeafOrInternal>>::search_t
+HIT 0x1d65ea0 277 MINE <alloc::collections::btree::node::NodeRef<alloc::collections::btree::node::marker::Immut, ruint::Uint<256: usize, 4: usize>, sweep_lib::Words<4: usize>, alloc::collections::btre
+HIT 0x1d665c0 338 MINE <alloc::collections::btree::node::NodeRef<alloc::collections::btree::node::marker::Immut, sweep_lib::E2, sweep_lib::Words<5: usize>, alloc::collections::btree::node::marker::Lea
+HIT 0x24c9470 743  <alloc::collections::vec_deque::VecDeque<(sweep_lib::E2, sweep_lib::Words<5: usize>)>>::binary_search_by::<<sweep_lib::l1_map::L1Map<sweep_lib::E2, sweep_lib::Words<5: usize>>>::ent
+HIT 0x24cc730 582  <alloc::collections::vec_deque::VecDeque<(ruint::Uint<256: usize, 4: usize>, sweep_lib::Words<4: usize>)>>::binary_search_by::<<sweep_lib::l1_map::L1Map<ruint::Uint<256: usize, 4: u
+HIT 0x24cce40 775  <alloc::collections::vec_deque::VecDeque<((sweep_lib::Bytes<32: usize>, u64, u64), sweep_lib::Words<8: usize>)>>::binary_search_by::<<sweep_lib::l1_map::L1Map<(sweep_lib::Bytes<32: 
+HIT 0x24cd150 761  <alloc::collections::vec_deque::VecDeque<(sweep_lib::E2, u64)>>::binary_search_by::<<sweep_lib::l1_map::L1Map<sweep_lib::E2, u64>>::entry::{closure#0}>
+HIT 0x35bde50 338 MINE <alloc::collections::btree::node::NodeRef<alloc::collections::btree::node::marker::Immut, sweep_lib::E2, sweep_lib::Words<5: usize>, alloc::collections::btree::node::marker::Lea
+HIT 0x35bf5a0 277 MINE <alloc::collections::btree::node::NodeRef<alloc::collections::btree::node::marker::Immut, ruint::Uint<256: usize, 4: usize>, sweep_lib::Words<4: usize>, alloc::collections::btre
+HIT 0x4d38430 338 MINE <alloc::collections::btree::node::NodeRef<alloc::collections::btree::node::marker::Immut, sweep_lib::E2, u64, alloc::collections::btree::node::marker::LeafOrInternal>>::search_t
+HIT 0x4d38690 277 MINE <alloc::collections::btree::node::NodeRef<alloc::collections::btree::node::marker::Immut, ruint::Uint<256: usize, 4: usize>, sweep_lib::Words<4: usize>, alloc::collections::btre
+HIT 0x4d389a0 338 MINE <alloc::collections::btree::node::NodeRef<alloc::collections::btree::node::marker::Immut, sweep_lib::E2, sweep_lib::Words<5: usize>, alloc::collections::btree::node::marker::Lea
+HIT 0x57fa110 761  <alloc::collections::vec_deque::VecDeque<(sweep_lib::E2, u64)>>::binary_search_by::<<sweep_lib::l1_map::L1Map<sweep_lib::E2, u64>>::entry::{closure#0}>
+hits 15 6828 mine 3206
+# h27 negative: the Option-like key of 0x1d660c0 / 0x4d387b0 (247 B each). Built sizes of the two stand-ins tried:
+271 B std::cmp::Reverse<Option<bool>> stand-in: search_tree for key Reverse<Option<bool>>, sweep_lib::Words<3: usize>, alloc::collections::btree::node::marker::LeafOrInternal>
+251 B K1 = enum { A(Reverse<bool>), B } stand-in: ode::marker::Immut, sweep_lib::K1, sweep_lib::Words<3: usize>, alloc::collections::btr
+
+## 5. Extension: OccupiedEntry::remove_entry / remove for BTreeMap<u8, Box<dyn Any>> added to lib.rs (scratch sweep h28 found both)
++ python3 -B research/work-items/RE-002-node115-btree-search-keys/rebuild.py --build work/build --write --discover
+    Finished `release` profile [optimized] target(s) in 29.73s
+{"functions": 11, "windows": 17, "bytes": 9907, "relocation_fields": 52, "binary_search_by": {"windows": 5, "bytes": 3622}, "remove_kv": {"windows": 1, "bytes": 233}, "remove_leaf_kv": {"windows": 1, "bytes": 2846}, "search_tree": {"windows": 10, "bytes": 3206}}
++ python3 -B research/work-items/RE-002-node115-btree-search-keys/rebuild.py
+{"functions": 11, "windows": 17, "bytes": 9907, "relocation_fields": 52, "binary_search_by": {"windows": 5, "bytes": 3622}, "remove_kv": {"windows": 1, "bytes": 233}, "remove_leaf_kv": {"windows": 1, "bytes": 2846}, "search_tree": {"windows": 10, "bytes": 3206}}
++ python3 tools/run_tests.py --only tests/test_node115_btree_search_keys.py
+
+OK
+
+Isolated unittest discovery: 1 files attempted; 0 failed.

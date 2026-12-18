@@ -1,0 +1,131 @@
+
+work/w13n19-spot-charge/retain.o:     file format elf64-x86-64
+
+
+Disassembly of section .text._ZN3std2rt10lang_start17hd0b412ecf5aca7f0E:
+
+0000000000000000 <_ZN3std2rt10lang_start17hd0b412ecf5aca7f0E>:
+   0:	50                   	push   %rax
+   1:	41 89 c8             	mov    %ecx,%r8d
+   4:	48 89 d1             	mov    %rdx,%rcx
+   7:	48 89 f2             	mov    %rsi,%rdx
+   a:	48 89 3c 24          	mov    %rdi,(%rsp)
+   e:	48 8d 35 00 00 00 00 	lea    0x0(%rip),%rsi        # 15 <_ZN3std2rt10lang_start17hd0b412ecf5aca7f0E+0x15>
+			11: R_X86_64_PC32	.data.rel.ro..Lanon.412fe3248842b02896268e45f6951d6e.0-0x4
+  15:	48 89 e7             	mov    %rsp,%rdi
+  18:	ff 15 00 00 00 00    	call   *0x0(%rip)        # 1e <_ZN3std2rt10lang_start17hd0b412ecf5aca7f0E+0x1e>
+			1a: R_X86_64_GOTPCREL	_RNvNtCsjrHSEGnQ3l9_3std2rt19lang_start_internal-0x4
+  1e:	59                   	pop    %rcx
+  1f:	c3                   	ret
+
+Disassembly of section .text._ZN3std2rt10lang_start28_$u7b$$u7b$closure$u7d$$u7d$17h5631c2578761a965E:
+
+0000000000000000 <_ZN3std2rt10lang_start28_$u7b$$u7b$closure$u7d$$u7d$17h5631c2578761a965E>:
+   0:	50                   	push   %rax
+   1:	48 8b 3f             	mov    (%rdi),%rdi
+   4:	e8 00 00 00 00       	call   9 <_ZN3std2rt10lang_start28_$u7b$$u7b$closure$u7d$$u7d$17h5631c2578761a965E+0x9>
+			5: R_X86_64_PLT32	.text._ZN3std3sys9backtrace28__rust_begin_short_backtrace17h797df14d5fc7b7daE-0x4
+   9:	31 c0                	xor    %eax,%eax
+   b:	59                   	pop    %rcx
+   c:	c3                   	ret
+
+Disassembly of section .text._ZN3std3sys9backtrace28__rust_begin_short_backtrace17h797df14d5fc7b7daE:
+
+0000000000000000 <_ZN3std3sys9backtrace28__rust_begin_short_backtrace17h797df14d5fc7b7daE>:
+   0:	50                   	push   %rax
+   1:	ff d7                	call   *%rdi
+   3:	58                   	pop    %rax
+   4:	c3                   	ret
+
+Disassembly of section .text._ZN4core3ops8function6FnOnce40call_once$u7b$$u7b$vtable.shim$u7d$$u7d$17h0560b04c9be6378cE:
+
+0000000000000000 <_ZN4core3ops8function6FnOnce40call_once$u7b$$u7b$vtable.shim$u7d$$u7d$17h0560b04c9be6378cE>:
+   0:	50                   	push   %rax
+   1:	48 8b 3f             	mov    (%rdi),%rdi
+   4:	e8 00 00 00 00       	call   9 <_ZN4core3ops8function6FnOnce40call_once$u7b$$u7b$vtable.shim$u7d$$u7d$17h0560b04c9be6378cE+0x9>
+			5: R_X86_64_PLT32	.text._ZN3std3sys9backtrace28__rust_begin_short_backtrace17h797df14d5fc7b7daE-0x4
+   9:	31 c0                	xor    %eax,%eax
+   b:	59                   	pop    %rcx
+   c:	c3                   	ret
+
+Disassembly of section .text._ZN6retain4main17h2c29718f0d2ebea7E:
+
+0000000000000000 <_ZN6retain4main17h2c29718f0d2ebea7E>:
+   0:	48 8d 05 00 00 00 00 	lea    0x0(%rip),%rax        # 7 <_ZN6retain4main17h2c29718f0d2ebea7E+0x7>
+			3: R_X86_64_PC32	retain_charge-0x4
+   7:	48 89 44 24 f8       	mov    %rax,-0x8(%rsp)
+   c:	48 8d 44 24 f8       	lea    -0x8(%rsp),%rax
+  11:	c3                   	ret
+
+Disassembly of section .text.retain_charge:
+
+0000000000000000 <retain_charge>:
+   0:	48 b8 cb 10 c7 ba b8 	movabs $0x68db8bac710cb,%rax
+   7:	8d 06 00
+   a:	48 39 c6             	cmp    %rax,%rsi
+   d:	76 22                	jbe    31 <retain_charge+0x31>
+   f:	66 c7 47 02 ee 00    	movw   $0xee,0x2(%rdi)
+  15:	48 8d 05 00 00 00 00 	lea    0x0(%rip),%rax        # 1c <retain_charge+0x1c>
+			18: R_X86_64_PC32	.rodata..Lanon.412fe3248842b02896268e45f6951d6e.1-0x4
+  1c:	48 89 47 08          	mov    %rax,0x8(%rdi)
+  20:	48 c7 47 10 23 00 00 	movq   $0x23,0x10(%rdi)
+  27:	00
+  28:	31 c0                	xor    %eax,%eax
+  2a:	66 89 07             	mov    %ax,(%rdi)
+  2d:	48 89 f8             	mov    %rdi,%rax
+  30:	c3                   	ret
+  31:	48 89 d0             	mov    %rdx,%rax
+  34:	48 c1 e8 02          	shr    $0x2,%rax
+  38:	48 be c3 f5 28 5c 8f 	movabs $0x28f5c28f5c28f5c3,%rsi
+  3f:	c2 f5 28
+  42:	49 89 d0             	mov    %rdx,%r8
+  45:	48 f7 e6             	mul    %rsi
+  48:	48 c1 ea 02          	shr    $0x2,%rdx
+  4c:	48 be 29 5c 8f c2 f5 	movabs $0x8f5c28f5c28f5c29,%rsi
+  53:	28 5c 8f
+  56:	49 0f af f0          	imul   %r8,%rsi
+  5a:	48 c1 ce 02          	ror    $0x2,%rsi
+  5e:	49 b8 5c 8f c2 f5 28 	movabs $0x28f5c28f5c28f5c,%r8
+  65:	5c 8f 02
+  68:	31 c0                	xor    %eax,%eax
+  6a:	4c 39 c6             	cmp    %r8,%rsi
+  6d:	0f 97 c0             	seta   %al
+  70:	48 01 d0             	add    %rdx,%rax
+  73:	80 79 08 00          	cmpb   $0x0,0x8(%rcx)
+  77:	75 07                	jne    80 <retain_charge+0x80>
+  79:	c6 41 08 01          	movb   $0x1,0x8(%rcx)
+  7d:	48 89 01             	mov    %rax,(%rcx)
+  80:	48 85 c0             	test   %rax,%rax
+  83:	74 21                	je     a6 <retain_charge+0xa6>
+  85:	f2 48 0f 2a c0       	cvtsi2sd %rax,%xmm0
+  8a:	f2 0f 5e 05 00 00 00 	divsd  0x0(%rip),%xmm0        # 92 <retain_charge+0x92>
+  91:	00
+			8e: R_X86_64_PC32	.LCPI5_0-0x4
+  92:	48 89 47 08          	mov    %rax,0x8(%rdi)
+  96:	f2 0f 11 47 10       	movsd  %xmm0,0x10(%rdi)
+  9b:	66 b8 02 00          	mov    $0x2,%ax
+  9f:	66 89 07             	mov    %ax,(%rdi)
+  a2:	48 89 f8             	mov    %rdi,%rax
+  a5:	c3                   	ret
+  a6:	66 b8 01 00          	mov    $0x1,%ax
+  aa:	66 89 07             	mov    %ax,(%rdi)
+  ad:	48 89 f8             	mov    %rdi,%rax
+  b0:	c3                   	ret
+
+Disassembly of section .text.main:
+
+0000000000000000 <main>:
+   0:	50                   	push   %rax
+   1:	48 89 f1             	mov    %rsi,%rcx
+   4:	48 63 d7             	movslq %edi,%rdx
+   7:	48 8d 05 00 00 00 00 	lea    0x0(%rip),%rax        # e <main+0xe>
+			a: R_X86_64_PC32	_ZN6retain4main17h2c29718f0d2ebea7E-0x4
+   e:	48 89 04 24          	mov    %rax,(%rsp)
+  12:	48 8d 35 00 00 00 00 	lea    0x0(%rip),%rsi        # 19 <main+0x19>
+			15: R_X86_64_PC32	.data.rel.ro..Lanon.412fe3248842b02896268e45f6951d6e.0-0x4
+  19:	48 89 e7             	mov    %rsp,%rdi
+  1c:	45 31 c0             	xor    %r8d,%r8d
+  1f:	ff 15 00 00 00 00    	call   *0x0(%rip)        # 25 <main+0x25>
+			21: R_X86_64_GOTPCREL	_RNvNtCsjrHSEGnQ3l9_3std2rt19lang_start_internal-0x4
+  25:	59                   	pop    %rcx
+  26:	c3                   	ret

@@ -28,6 +28,7 @@ use std::num::NonZeroU32;
 
 use crate::UserAddress;
 use node115_assets::qtys::{OverflowKind, OverflowSink};
+pub mod stake;
 
 /// `edx = 0xe` at `0x54c2da5`, `0x54c2fa4`, `0x54c7cdb` and `0x54c7d63`.
 pub const WINDOW_DAYS: u32 = 14;
@@ -231,7 +232,7 @@ pub fn stake_discount(stake: &[StakeRow], level: f64) -> f64 {
 
 /// `0x54c3ab9..0x54c3b07`: `(staked as f64 / supply as f64) * 10_000.0`. The native code uses
 /// `0.0` instead when `supply` is zero or the staked-amount subtraction at `0x54c3a9d` borrows;
-/// the staked amount itself (`0x54c3535..0x54c3a9d`) is a premise here.
+/// see [`stake::level_for_user`] for the stake calculation.
 pub fn stake_level_bps(staked: u64, supply: u64) -> f64 {
     if supply == 0 {
         0.0
@@ -293,7 +294,7 @@ pub enum SelectionRefusal {
 /// `0x54c31c1..0x54c3d3f` for the no-trial path: VIP, then MM, then stake discount.
 /// `lanes` is the 14-day `(add, cross)` volume: lane 0, the maker volume, alone meets the MM
 /// threshold against `exchange_lane0`; the VIP scan reads the sum of both.
-/// `level` is the staked bps value at stack `+0x60` (its staking inputs are not modeled).
+/// `level` is the staked bps value at stack `+0x60` (see [`stake::level_for_user`]).
 pub fn select_state(
     t: &TierTables<'_>,
     lanes: (u64, u64),

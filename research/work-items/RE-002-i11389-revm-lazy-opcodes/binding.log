@@ -1,0 +1,11 @@
+RE-002 #11389 / #3929, Linux x86-64 node 115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Base df2c72df5380338aa4e19e77f64757a47ddc1c96, packet 11194f15c0
+make catalogue stopped while checking PR 11467.
+tools/byte_progress.py load_coverage
+ValueError: Relocation record belongs to another window
+22 of 40050 per-record pointers failed ownership checks. All 22 belonged to this packet.
+Each records[i].relocations needs the source offset and body digest of its model.
+The checked bytes, fields and instruction-table slots are unchanged.
+Original records.json SHA-256 14bb296f7119432b47bee99f81eeb083dc657c4578667076dd9270d5dd7fc4e2
+Rebound records.json SHA-256 1da2c1a26db8df63cb33296bb34181da1e53b9f383d88e632591592cac082349
+22 windows, 9840 bytes, 9181 raw-equal, 13 compiled bodies, 66 same-name same-length bodies of other contexts rejected

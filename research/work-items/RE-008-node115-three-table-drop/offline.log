@@ -1,0 +1,71 @@
+target artifacts/node/115/hl-node sha256 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+
+$ python3 -B research/work-items/RE-008-node115-three-table-drop/verify.py --build
+0x29e4c10 190 B, non-relocation 150/150, 10 relocations: core (rustc 1.95.0) drop_in_place of a struct of three db_router::Table fields (prefix buffer, Arc store release through 0x1697b60, kind) at 0x0, 0x28 and 0x50 [layout-equivalent representative] (0x29e4c10)
+    +0x17 got _rjem_sdallocx -> slot 0x64df4a0 RELATIVE 0x635de30 (165 B)
+    +0x2b got _ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17hc3c3ebf62e742a40E -> slot 0x64e20f0 RELATIVE 0x1697b60 (409 B)
+    +0x40 got _rjem_sdallocx -> slot 0x64df4a0 RELATIVE 0x635de30 (165 B)
+    +0x54 got _ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17hc3c3ebf62e742a40E -> slot 0x64e20f0 RELATIVE 0x1697b60 (409 B)
+    +0x69 got _rjem_sdallocx -> slot 0x64df4a0 RELATIVE 0x635de30 (165 B)
+    +0x87 got _ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17hc3c3ebf62e742a40E -> slot 0x64e20f0 RELATIVE 0x1697b60 (409 B)
+    +0xa0 code _ZN4core3ptr44drop_in_place$LT$three_table_drop..Table$GT$17h6520e92c5659f1cbE -> 0x29f5570 (50 B)
+    +0xac code _ZN4core3ptr44drop_in_place$LT$three_table_drop..Table$GT$17h6520e92c5659f1cbE -> 0x29f5570 (50 B)
+    +0xb4 code _Unwind_Resume -> PLT stub 0x63f0a50 of the same dynamic symbol
+    +0xba got _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup -> slot 0x64df4c0 RELATIVE 0x1680cab (20 B)
+0x2a9ef00 190 B, non-relocation 150/150, 10 relocations: core (rustc 1.95.0) drop_in_place of a struct of three db_router::Table fields (prefix buffer, Arc store release through 0x1697b60, kind) at 0x0, 0x28 and 0x50 [layout-equivalent representative] (0x2a9ef00)
+    +0x17 got _rjem_sdallocx -> slot 0x64df4a0 RELATIVE 0x635de30 (165 B)
+    +0x2b got _ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17hc3c3ebf62e742a40E -> slot 0x64e20f0 RELATIVE 0x1697b60 (409 B)
+    +0x40 got _rjem_sdallocx -> slot 0x64df4a0 RELATIVE 0x635de30 (165 B)
+    +0x54 got _ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17hc3c3ebf62e742a40E -> slot 0x64e20f0 RELATIVE 0x1697b60 (409 B)
+    +0x69 got _rjem_sdallocx -> slot 0x64df4a0 RELATIVE 0x635de30 (165 B)
+    +0x87 got _ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17hc3c3ebf62e742a40E -> slot 0x64e20f0 RELATIVE 0x1697b60 (409 B)
+    +0xa0 code _ZN4core3ptr44drop_in_place$LT$three_table_drop..Table$GT$17h6520e92c5659f1cbE -> 0x2ac5080 (50 B)
+    +0xac code _ZN4core3ptr44drop_in_place$LT$three_table_drop..Table$GT$17h6520e92c5659f1cbE -> 0x2ac5080 (50 B)
+    +0xb4 code _Unwind_Resume -> PLT stub 0x63f0a50 of the same dynamic symbol
+    +0xba got _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup -> slot 0x64df4c0 RELATIVE 0x1680cab (20 B)
+0x2c8be90 190 B, non-relocation 150/150, 10 relocations: core (rustc 1.95.0) drop_in_place of a struct of three db_router::Table fields (prefix buffer, Arc store release through 0x1697b60, kind) at 0x0, 0x28 and 0x50 [layout-equivalent representative] (0x2c8be90)
+    +0x17 got _rjem_sdallocx -> slot 0x64df4a0 RELATIVE 0x635de30 (165 B)
+    +0x2b got _ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17hc3c3ebf62e742a40E -> slot 0x64e20f0 RELATIVE 0x1697b60 (409 B)
+    +0x40 got _rjem_sdallocx -> slot 0x64df4a0 RELATIVE 0x635de30 (165 B)
+    +0x54 got _ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17hc3c3ebf62e742a40E -> slot 0x64e20f0 RELATIVE 0x1697b60 (409 B)
+    +0x69 got _rjem_sdallocx -> slot 0x64df4a0 RELATIVE 0x635de30 (165 B)
+    +0x87 got _ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17hc3c3ebf62e742a40E -> slot 0x64e20f0 RELATIVE 0x1697b60 (409 B)
+    +0xa0 code _ZN4core3ptr44drop_in_place$LT$three_table_drop..Table$GT$17h6520e92c5659f1cbE -> 0x2ca84a0 (50 B)
+    +0xac code _ZN4core3ptr44drop_in_place$LT$three_table_drop..Table$GT$17h6520e92c5659f1cbE -> 0x2ca84a0 (50 B)
+    +0xb4 code _Unwind_Resume -> PLT stub 0x63f0a50 of the same dynamic symbol
+    +0xba got _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup -> slot 0x64df4c0 RELATIVE 0x1680cab (20 B)
+0x2ddf700 190 B, non-relocation 150/150, 10 relocations: core (rustc 1.95.0) drop_in_place of a struct of three db_router::Table fields (prefix buffer, Arc store release through 0x1697b60, kind) at 0x0, 0x28 and 0x50 [layout-equivalent representative] (0x2ddf700)
+    +0x17 got _rjem_sdallocx -> slot 0x64df4a0 RELATIVE 0x635de30 (165 B)
+    +0x2b got _ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17hc3c3ebf62e742a40E -> slot 0x64e20f0 RELATIVE 0x1697b60 (409 B)
+    +0x40 got _rjem_sdallocx -> slot 0x64df4a0 RELATIVE 0x635de30 (165 B)
+    +0x54 got _ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17hc3c3ebf62e742a40E -> slot 0x64e20f0 RELATIVE 0x1697b60 (409 B)
+    +0x69 got _rjem_sdallocx -> slot 0x64df4a0 RELATIVE 0x635de30 (165 B)
+    +0x87 got _ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17hc3c3ebf62e742a40E -> slot 0x64e20f0 RELATIVE 0x1697b60 (409 B)
+    +0xa0 code _ZN4core3ptr44drop_in_place$LT$three_table_drop..Table$GT$17h6520e92c5659f1cbE -> 0x2e04110 (50 B)
+    +0xac code _ZN4core3ptr44drop_in_place$LT$three_table_drop..Table$GT$17h6520e92c5659f1cbE -> 0x2e04110 (50 B)
+    +0xb4 code _Unwind_Resume -> PLT stub 0x63f0a50 of the same dynamic symbol
+    +0xba got _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup -> slot 0x64df4c0 RELATIVE 0x1680cab (20 B)
+0x5a42a90 190 B, non-relocation 150/150, 10 relocations: core (rustc 1.95.0) drop_in_place of a struct of three db_router::Table fields (prefix buffer, Arc store release through 0x1697b60, kind) at 0x0, 0x28 and 0x50 [layout-equivalent representative] (0x5a42a90)
+    +0x17 got _rjem_sdallocx -> slot 0x64df4a0 RELATIVE 0x635de30 (165 B)
+    +0x2b got _ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17hc3c3ebf62e742a40E -> slot 0x64e20f0 RELATIVE 0x1697b60 (409 B)
+    +0x40 got _rjem_sdallocx -> slot 0x64df4a0 RELATIVE 0x635de30 (165 B)
+    +0x54 got _ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17hc3c3ebf62e742a40E -> slot 0x64e20f0 RELATIVE 0x1697b60 (409 B)
+    +0x69 got _rjem_sdallocx -> slot 0x64df4a0 RELATIVE 0x635de30 (165 B)
+    +0x87 got _ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17hc3c3ebf62e742a40E -> slot 0x64e20f0 RELATIVE 0x1697b60 (409 B)
+    +0xa0 code _ZN4core3ptr44drop_in_place$LT$three_table_drop..Table$GT$17h6520e92c5659f1cbE -> 0x5a59450 (50 B)
+    +0xac code _ZN4core3ptr44drop_in_place$LT$three_table_drop..Table$GT$17h6520e92c5659f1cbE -> 0x5a59450 (50 B)
+    +0xb4 code _Unwind_Resume -> PLT stub 0x63f0a50 of the same dynamic symbol
+    +0xba got _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup -> slot 0x64df4c0 RELATIVE 0x1680cab (20 B)
+PASS 5 windows, 950 B, 1 distinct bodies, 750 non-relocation bytes equal, every relocation destination decoded; harness rebuilt
+
+$ python3 -B research/work-items/RE-008-node115-three-table-drop/verify.py --controls
+committed harness: 5/5 windows match
+control: two tables instead of three: 0/5 windows still match; lost: 0x29e4c10 0x2a9ef00 0x2c8be90 0x2ddf700 0x5a42a90
+control: table without the prefix buffer: 0/5 windows still match; lost: 0x29e4c10 0x2a9ef00 0x2c8be90 0x2ddf700 0x5a42a90

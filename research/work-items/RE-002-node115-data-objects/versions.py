@@ -2,10 +2,11 @@
 """Compare the panic locations of node #115 under z_vendor with the crates.io sources in the local cargo cache.
 
 A position agrees when the line exists and a token starts at the column. A version is named only when all positions agree.
-Writes versions.tsv. The cache is read, nothing is downloaded.
+Writes versions.tsv and crate-releases.json. The cache is read, nothing is downloaded.
 """
 import collections
 import glob
+import json
 import os
 from pathlib import Path
 import re
@@ -58,6 +59,7 @@ def score(root, rows, cache):
 def main():
     registries = glob.glob(os.path.expanduser('~/.cargo/registry/src/*/'))
     full = partial = absent = 0
+    table = {}
     with (HERE / 'versions.tsv').open('w') as handle:
         handle.write('directory\tpositions\tversions_with_all\tother_versions_agreeing\n')
         for name, rows in sorted(positions(scan.Node()).items()):
@@ -69,7 +71,15 @@ def main():
             every = sorted(v for v, good in found.items() if good == len(rows))
             rest = sorted((-good, v) for v, good in found.items() if good != len(rows))[:3]
             full, partial, absent = full + bool(every), partial + bool(found and not every), absent + (not found)
+            table[name] = {'crate': crate, 'positions': len(rows),
+                           'status': 'exact' if len(every) == 1 else 'range' if every else 'no cached release fits',
+                           'releases': every, 'best_other': {v: -good for good, v in rest}}
             handle.write(f"{name}\t{len(rows)}\t{' '.join(every) or '-'}\t{' '.join(f'{v}:{-good}' for good, v in rest) or '-'}\n")
+    (HERE / 'crate-releases.json').write_text(json.dumps({
+        'target_sha256': scan.SHA256,
+        'evidence': 'panic Location records under z_vendor/<directory>; a release fits when a token starts at every '
+                    '(file, line, column); only releases in the local cargo cache were tried',
+        'directories': table}, indent=1, sort_keys=True) + '\n')
     print({'directories with a version that has all positions': full, 'cached versions miss positions': partial, 'not cached': absent})
 
 

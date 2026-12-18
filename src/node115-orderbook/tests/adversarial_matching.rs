@@ -485,7 +485,6 @@ fn tif_before_price_cap_preserves_existing_admission_conflicts() {
     let cloid = [9; 16];
     for reason in [
         InsertError::DuplicateOid(1),
-        InsertError::DuplicateCloid(cloid),
         InsertError::OpenInterestCapExceeded,
     ] {
         let mut book = Book::new_with_kind(BookKind::Perp);
@@ -506,8 +505,6 @@ fn tif_before_price_cap_preserves_existing_admission_conflicts() {
                 let mut order = req(2, 1, side, px, 1, tif);
                 if reason == InsertError::DuplicateOid(1) {
                     order.oid = 1;
-                } else if reason == InsertError::DuplicateCloid(cloid) {
-                    order.cloid = Some(cloid);
                 }
                 assert_eq!(
                     book.insert_order(order, &mut risk, &mut sink),

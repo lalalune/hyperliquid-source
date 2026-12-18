@@ -1,0 +1,155 @@
+{
+ "work_item": "RE-007-i3916-info-margin-table-view",
+ "task": "RE-007",
+ "component": "info-api",
+ "target": {
+  "path": "artifacts/node/115/hl-node",
+  "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
+ },
+ "crate": "src/node115-info-margin-table-view",
+ "compiler": "rustc 1.95.0 (59807616e 2026-04-14)",
+ "build": {
+  "cargo": [
+   "cargo",
+   "+1.95.0",
+   "build",
+   "-q",
+   "--release",
+   "--locked",
+   "--offline",
+   "--bin",
+   "recon"
+  ],
+  "rustc_flags": [
+   "-C",
+   "save-temps",
+   "-C",
+   "symbol-mangling-version=v0",
+   "-A",
+   "warnings"
+  ],
+  "profile": {
+   "opt_level": 3,
+   "overflow_checks": true,
+   "lto": "thin",
+   "codegen_units": 32
+  },
+  "locked": {
+   "serde": "1.0.229",
+   "serde_core": "1.0.229",
+   "serde_json": "1.0.154",
+   "rmp": "0.8.14",
+   "rmp-serde": "1.3.0",
+   "tikv-jemallocator": "0.6.0"
+  }
+ },
+ "boundary": "complete .eh_frame FDE extent at each start address",
+ "summary": {
+  "windows": 1,
+  "target_bytes": 383,
+  "raw_equal_windows": 0,
+  "relocation_qualified_windows": 1,
+  "unmatched_windows": 0,
+  "raw_equal_bytes": 355,
+  "relocation_bytes": 28,
+  "non_relocation_difference_bytes": 0
+ },
+ "records": [
+  {
+   "id": "node115-info-margin-table-view-2f138f0",
+   "function": "<MarginTableInfo as From<MarginTableRef>>::from",
+   "component": "info-api",
+   "role": "Margin table info view: description cloned into a String, tiers collected as (lower bound / 1e6 as f64, max leverage) over L1Map<u64, MarginTier> rows of 40 bytes via the out-of-line from_iter 0x2ee67a0",
+   "attribution": "No string in this body. Callers 0x297c430 (info-api in the RE-001 owner table; it resolves a margin table through 0x3c43150 then calls this) and 0x2eec2d0. The divisor 1e6 and the u8 at row offset 0x20 are read in the callee 0x2ee67a0, which is not part of this packet.",
+   "dependency": null,
+   "start": 49363184,
+   "end": 49363567,
+   "start_hex": "0x2f138f0",
+   "end_hex": "0x2f13a6f",
+   "target_fde_bytes": 383,
+   "built_bytes": 383,
+   "source_offset": 0,
+   "source_body_sha256": "04c2870556f568608e5969080f0c3382844e41328a66d0906eec337b5456c235",
+   "target_body_sha256": "dbf185605b68cd3e3d49ff31fc992f5fcb8d234aa159fcae382c511123904559",
+   "status": "relocation-qualified",
+   "relocations": [
+    {
+     "offset": 29,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error",
+     "data": null,
+     "resolved": "0x64df498",
+     "function": "0x141e264"
+    },
+    {
+     "offset": 49,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_rjem_malloc",
+     "data": null,
+     "resolved": "0x64df480",
+     "function": "0x6355830"
+    },
+    {
+     "offset": 76,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "memcpy",
+     "data": null,
+     "resolved": "0x64df508",
+     "function": "import"
+    },
+    {
+     "offset": 288,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_RNvXNtNtCslNYArtu3iFV_5alloc3vec21spec_from_iter_nestedINtB4_3VecNtNtCsgeVFfkMQSer_17info_margin_table6mtinfo14MarginTierInfoEINtB2_18SpecFromIterNestedB11_INtNtNtNtCsgEmfK2I1SDS_4core4iter8adapters3map3MapINtNtB15_5l1map4RowsINtB3l_6EitherIB2v_INtNtNtNtB6_11collections9vec_deque4iter4IterTyNtB13_10MarginTierEENCNvMs0_B3l_INtB3l_5L1MapyB4G_E4iter0EINtNtNtB42_5btree3map4IteryB4G_EEENvYB11_INtNtB2D_7convert4FromTRyRB4G_EE4fromEE9from_iterB15_",
+     "data": null,
+     "resolved": "0x2ee67a0"
+    },
+    {
+     "offset": 349,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error",
+     "data": null,
+     "resolved": "0x64df498",
+     "function": "0x141e264"
+    },
+    {
+     "offset": 371,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_rjem_sdallocx",
+     "data": null,
+     "resolved": "0x64df4a0",
+     "function": "0x635de30"
+    },
+    {
+     "offset": 379,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_Unwind_Resume",
+     "data": null,
+     "resolved": "0x63f0a50"
+    }
+   ],
+   "bytes": 383,
+   "raw_equal_bytes": 355,
+   "relocation_bytes": 28,
+   "non_relocation_bytes": 355,
+   "equal_non_relocation_bytes": 355,
+   "raw_equal": false,
+   "relocation_qualified": true,
+   "non_relocation_difference_offsets": []
+  }
+ ]
+}

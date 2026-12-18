@@ -427,6 +427,33 @@ def main():
                and "cache_present_ctor_b" not in tr_h2
                and it_h2["cache"] is not None)
 
+    reads = []
+
+    class TracedNode(TreeNode):
+        def __getattribute__(self, field):
+            if field in ("child", "sibling"):
+                reads.append((self.name, field))
+            return super().__getattribute__(field)
+
+    parent = TracedNode("parent", TracedNode("leaf"), TracedNode("right"))
+    n += check("release_tree reads sibling once after child release",
+               release_tree(parent) == ["leaf", "parent", "right"]
+               and reads == [("parent", "child"), ("leaf", "child"),
+                             ("leaf", "sibling"), ("parent", "sibling"),
+                             ("right", "child"), ("right", "sibling")])
+
+    class RedirectOnFree(list):
+        def append(self, name):
+            if name == "leaf":
+                root.sibling = TreeNode("fresh")
+            elif name == "root":
+                root.sibling = TreeNode("late")
+            super().append(name)
+
+    root = TreeNode("root", TreeNode("leaf"), TreeNode("old"))
+    n += check("release_tree reads sibling after child but before current delete",
+               release_tree(root, RedirectOnFree()) == ["leaf", "root", "fresh"])
+
     print("all %d tests passed" % n)
     return 0
 

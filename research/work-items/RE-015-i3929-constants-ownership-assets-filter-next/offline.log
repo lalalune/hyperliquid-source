@@ -1,0 +1,20 @@
+PASS: target digest/FDE/CFG; 58 operand corruption rejections; direct caller chain; existing 548-byte fallback source equality; two fresh identical Rust objects; 9 tests, including 6144 sequence/split cases.
+UNMATCHED candidate: {"aligned_credit": 0, "masks": [], "raw_equal": false, "source_length": 324, "source_sha256": "959b2913684a087b599ec84d8db4a978e068eedab712a28e799c464ae10bfc66", "status": "extent-mismatch", "target_length": 428, "target_sha256": "d9f9ffa3069904ba3d6a500aced5988f212fe4c3eab0a510df712bfbacd71558"}
+No target execution, normalization masks, new registered bytes or gate credit.
+
+Remote Linux checkout; all commands via supplied ./run.
+make -j2 doctor verify => exit 0; verbose log sha256 6e0aef23ced62aa2ea4b189d26a9df6f43f3fea896ec588a2113cdd04294ec40
+python3 tools/verify_imports.py
+Verified 39 imported files and all pinned source repositories.
+python3 tools/verify_packets.py
+Verified 10061 evidence-packet manifests and 72968 entries (2651 grandfathered rows reference no committed file).
+make -j2 reproduce => exit 0; verbose log sha256 8df90fc43ec45df589cd9c1f2d1b192e53acdec5ff861ebaa259582102ac20af
+Valid signature: artifacts/visor/captured/hl-visor
+Pinned upstream binary, signature and public key match.
+Reproduced hl-node-115 inventory.
+Reproduced hl-visor inventory.
+Final fetch and retry => exit 128: existing .git/shallow.lock; untouched.
+Available origin/main: b2ebe0cd1d76501f989f9c9251794657670d54b6
+Latest available main search: no 37c1d50 match in Rust, Python, work-item READMEs or window registries.
+Additional controls: 26 caller operand mutations and 2 wrong extents rejected.
+Full suite and catalogue deferred to coordinator as assigned.

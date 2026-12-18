@@ -1,0 +1,18 @@
+$ python3 research/work-items/RE-007-i3916-info-margin-table-view/verify.py
+RE-007-i3916-info-margin-table-view: 1/1 complete FDEs relocation-qualified (0 raw-equal), 383 target bytes, 355 raw-equal bytes, 0 non-relocation differences, 0 unmatched, 0 data fields equal, 3 negative controls rejected
+
+$ python3 research/work-items/RE-007-i3916-info-margin-table-view/verify.py --report
+node115-info-margin-table-view-2f138f0 0x2f138f0..0x2f13a6f status=relocation-qualified built=383 target=383
+  reloc +0x001d kind=9  addend=-4  built=00000000 target=87bb5c03 -> 0x64df498 _RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error -> 0x141e264
+  reloc +0x0031 kind=9  addend=-4  built=00000000 target=5bbb5c03 -> 0x64df480 _rjem_malloc -> 0x6355830
+  reloc +0x004c kind=9  addend=-4  built=00000000 target=c8bb5c03 -> 0x64df508 memcpy -> import
+  reloc +0x0120 kind=4  addend=-4  built=00000000 target=8c2dfdff -> 0x2ee67a0 _RNvXNtNtCslNYArtu3iFV_5alloc3vec21spec_from_iter_nestedINtB4_3VecNtNtCsgeVFfkMQSer_17info_margin_table6mtinfo14MarginTierInfoEINtB2_18SpecFromIterNes
+  reloc +0x015d kind=9  addend=-4  built=00000000 target=47ba5c03 -> 0x64df498 _RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error -> 0x141e264
+  reloc +0x0173 kind=9  addend=-4  built=00000000 target=39ba5c03 -> 0x64df4a0 _rjem_sdallocx -> 0x635de30
+  reloc +0x017b kind=4  addend=-4  built=00000000 target=e1cf4d03 -> 0x63f0a50 _Unwind_Resume
+  bytes=383 raw_equal=355 relocation_field=28 non_relocation_differences=[]
+RE-007-i3916-info-margin-table-view: 1/1 complete FDEs relocation-qualified (0 raw-equal), 383 target bytes, 355 raw-equal bytes, 0 non-relocation differences, 0 unmatched, 0 data fields equal, 3 negative controls rejected
+
+$ python3 research/work-items/RE-007-i3916-info-margin-table-view/verify.py --rebuild
+RE-007-i3916-info-margin-table-view: 1/1 complete FDEs relocation-qualified (0 raw-equal), 383 target bytes, 355 raw-equal bytes, 0 non-relocation differences, 0 unmatched, 0 data fields equal, 3 negative controls rejected, rebuild identical
+

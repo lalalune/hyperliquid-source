@@ -24,6 +24,9 @@ sys.path.insert(0, str(ROOT / 'tools'))
 import capstone
 from byte_progress import compare, load_coverage, load_registry
 from elf_index import sections
+import sys as _sys
+_sys.path.append(str(__import__("pathlib").Path(__file__).resolve().parents[3] / "research/work-items/RE-001-node115-function-owners"))
+from moved import restore as _restore  # owners as when this packet was built; later moves are in moved-windows.tsv
 
 TARGET_REL = 'artifacts/node/115/hl-node'
 TARGET_SHA = 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
@@ -246,6 +249,7 @@ def build_or_check(check_only: bool = False):
 
     # Load registry (from previous.json when checking if already upgraded, else research/byte-windows.json)
     bw = load_registry(ROOT)
+    bw = {**bw, "windows": _restore(bw["windows"])}
     ev_cache = {}
 
     selected = []
@@ -536,6 +540,7 @@ def build_or_check(check_only: bool = False):
 
     # Stage-validate with byte_progress.load_coverage
     merged = load_registry(ROOT)
+    merged = {**merged, "windows": _restore(merged["windows"])}
     merged['evidence_sha256'].update(delta['evidence_sha256'])
     by_id = {w['id']: w for w in delta['windows']}
     merged['windows'] = [by_id.get(w['id'], w) for w in merged['windows']]

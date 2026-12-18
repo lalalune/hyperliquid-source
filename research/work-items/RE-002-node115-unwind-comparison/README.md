@@ -1,7 +1,9 @@
 # RE-002 #11364 · Unwind records and exception tables of compared functions, in bulk
 
 - **Target**: Linux x86-64 `hl-node` #115, SHA-256 `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`
-- **Toolchain**: rustc/cargo 1.95.0 (59807616e 2026-04-14), `--target x86_64-unknown-linux-gnu`, on an arm64 Mac
+- **Toolchain**: rustc/cargo 1.95.0 (59807616e 2026-04-14), `--target x86_64-unknown-linux-gnu`; first on an arm64 Mac
+  (Rust objects only), then on an x86-64 Ubuntu 24.04 host with GCC/G++ 13.3.0-6ubuntu2~24.04.1, the compiler the node's
+  `.comment` names, where the C and C++ objects of build scripts are read too
 - **Question**: do the `.eh_frame` and `.gcc_except_table` records of functions whose code already matches
   also match the compiled objects, and can `.eh_frame_hdr` be derived?
 - **Static only**: the node is parsed. The harness crates are compiled, never linked or run.
@@ -11,13 +13,13 @@
 | | Functions | FDE bytes | Exception tables | Table bytes |
 | --- | ---: | ---: | ---: | ---: |
 | All FDEs of the node | 135,313 | 7,803,680 | 52,682 | 2,667,338 |
-| Registered as compared, one complete FDE | 112,264 | 6,099,744 | 38,910 | 1,676,346 |
-| Code rebuilt here and bound | 75,771 | 3,860,836 | 21,095 | 950,806 |
-| **Unwind record equal** | 75,662 | 3,852,780 | 21,013 | 948,006 |
-| Equal except for end-of-object padding | 101 | 7,464 | | 2,594 |
-| Any other difference | 8 | 592 | | 206 |
-| Equal, and the code is raw-equal in the registry | 49,112 | 2,161,284 | 6,294 | 168,700 |
-| Equal, with fewer than 8 code bytes outside relocation fields | 468 | 9,420 | 0 | 0 |
+| Registered as compared, one complete FDE | 120,961 | 6,684,904 | 43,420 | 1,923,310 |
+| Code rebuilt here and bound | 106,143 | 5,640,216 | 34,732 | 1,444,196 |
+| **Unwind record equal** | 105,828 | 5,623,692 | 34,586 | 1,438,404 |
+| Equal except for end-of-object padding | 302 | 15,588 | | 5,467 |
+| Any other difference | 13 | 936 | | 325 |
+| Equal, and the code is raw-equal in the registry | 67,076 | 3,120,180 | 13,334 | 386,764 |
+| Equal, with fewer than 8 code bytes outside relocation fields | 1,351 | 27,400 | 3 | 12 |
 
 `.eh_frame_hdr`: 1,082,516 of 1,082,516 bytes equal.
 
@@ -26,7 +28,7 @@ program, the CIE, the personality or the type entries. Every other difference is
 
 ### Where the exception table differs
 
-8 windows have no compiled candidate with the record of the node.
+13 windows have no compiled candidate with the record of the node.
 In each one the code outside relocation fields and the set of landing pads are equal, but the call sites are cut
 differently. In the case examined so far, one side gives a landing pad to a call that the other side lists as unable
 to unwind. LLVM infers that from the callee: a call to a function that cannot unwind needs no landing pad. So the
@@ -39,6 +41,28 @@ table tells apart callees that the caller's code does not.
 For this code another harness gives the record of the node, so the function in the first harness is another instance
 with the same code. Windows with the result `call-site-ranges` in results.tsv have only such a candidate so far.
 The function compiled here is then not the one in the node, or it calls another instance. They are leads.
+
+[RE-005-node115-bincode-fork-container-unwind-records](../RE-005-node115-bincode-fork-container-unwind-records/README.md)
+compares three of these windows one by one (`0x232be90`, `0x232c5f0`, `0x232d270`). Its first build had the same
+difference, a missing leading call-site row. It got the node's tables from a build that puts the element decoder in
+another codegen unit, so LLVM can no longer see that the calls cannot unwind. That agrees with the explanation above.
+
+### C and C++
+
+Of the rebuilt windows, 12,331 are C, C++ or assembly (`native-libraries` in the registry). 12,331 of them have the record of the node: 614,740 FDE bytes and 4,680 exception tables of 140,673 bytes. They were compiled on Linux by the build scripts of the
+[native census probes](../RE-002-node115-native-libs-wave2-census/README.md) with the system GCC/G++ 13.3.0-6ubuntu2~24.04.1,
+the version the RocksDB, jemalloc and Zstandard source-link packets use. Their FDEs come from GCC and the GNU assembler, not LLVM,
+and LLD keeps them as they are.
+
+GCC moves the unlikely paths of a function into a separate `.cold` part with its own FDE and exception table. A cold
+part is often a few landing pads with the same code in many functions, so the code binds it to many windows. Its call
+frame program then tells them apart, since it starts from the frame state of its parent at the split. Such candidates
+with another program are not counted: a window is equal only through a candidate with its own record.
+
+The table of a cold part keeps all action records of the parent, even those no call site of the cold part uses. Their
+type entries are link-time fields too, so the reader walks every action record up to the type entries, not only those
+that call sites reach. This changes the types of 40 tables of the node, all of them C++ cold parts. The RocksDB probe
+was built a second time after that change, which is why it appears twice in harnesses.tsv.
 
 ### `.eh_frame_hdr`
 
@@ -78,8 +102,22 @@ FDE take part. [results.tsv](results.tsv) has one row per window: start, result,
 number of distinct compiled records seen for that code, code bytes outside relocation fields, harness and symbol
 number ([harnesses.tsv](harnesses.tsv), [symbols.tsv](symbols.tsv)).
 
-Three changes make the crates build without a Linux C toolchain: cargo gets an empty jemalloc library, build scripts get
-stubs for the C compiler and `ar`, and the linker is `/usr/bin/true`. Only Rust objects are read.
+Code is equal if every byte outside relocation fields is equal. Where the linker may rewrite an instruction around a
+field (`GOTPCRELX`/`REX_GOTPCRELX` loads and calls, TLS general dynamic, `GOTTPOFF`), those bytes must be unchanged or
+rewritten exactly as the x86-64 psABI allows, checked by `relaxation_bytes` of
+[tools/byte_progress.py](../../../tools/byte_progress.py); the rest of the instruction, such as its REX prefix, must
+stay equal. C code built with `-fPIC` needs this, because LLD relaxes its GOT loads.
+
+On the Mac, three changes make the crates build without a Linux C toolchain: cargo gets an empty jemalloc library, build
+scripts get stubs for the C compiler and `ar`, and the linker is `/usr/bin/true`. Only Rust objects are read there. On
+Linux the build scripts run as they are, and only the final link is skipped (`-C linker=/usr/bin/true` in `RUSTFLAGS`,
+which with `--target` does not reach the build scripts). Every ELF object of the build is read, including the C and C++
+objects that `cc` writes below `build/*/out`.
+
+The harness `work/native/rocksdb0210-zlib131` is the census probe
+[rocksdb0210](../RE-002-node115-native-libs-wave2-census/rocksdb0210/Cargo.toml) with the lock
+[rocksdb-zlib131.lock](../RE-002-node115-rocksdb-snappy-source-link/rocksdb-zlib131.lock), as the RocksDB source-link
+packet builds it.
 
 A harness name that ends in `@16` was built in the rematch run for uncompared functions, through the same `add_objects`
 code, with opt-level 3, thin LTO, overflow checks and 16 codegen units set through `CARGO_PROFILE_RELEASE_*`. Its
@@ -102,7 +140,7 @@ ledger was added with `--merge`. All other crates use their own profile.
 ## Other unwind packets
 
 [prior.tsv](prior.tsv) lists the windows that other packets compared one by one. They are not added to the totals
-above. 577 windows from 16 packets. 320 of them were also rebuilt here, with the result 318 equal, 2 padding. The compiled bytes those packets committed (465 call frame programs, 173 exception tables) agree with the node records read by this tool, apart from trailing zeros; 0 disagree.
+above. 577 windows from 16 packets. 397 of them were also rebuilt here, with the result 389 equal, 5 padding, 3 call-site-ranges. The compiled bytes those packets committed (465 call frame programs, 173 exception tables) agree with the node records read by this tool, apart from trailing zeros; 0 disagree.
 
 ## Controls
 
@@ -119,13 +157,12 @@ record sizes.
 
 | Reason | Windows | FDE bytes | Table bytes |
 | --- | ---: | ---: | ---: |
-| `build-failed` | 1,355 | 84,068 | 31,950 |
-| `native` | 12,329 | 614,724 | 140,625 |
-| `not-built` | 20,097 | 1,367,756 | 474,810 |
-| `other-build` | 2,712 | 172,360 | 78,155 |
+| `build-failed` | 686 | 43,120 | 21,844 |
+| `native` | 7 | 188 | 4 |
+| `not-built` | 10,825 | 779,492 | 329,704 |
+| `other-build` | 3,300 | 221,888 | 127,562 |
 
-- `native`: C, C++ or assembly (RocksDB, snappy, jemalloc, zstd, BLST). It needs the GCC and clang builds of its
-  packets on Linux; this Mac has no such compiler.
+- `native`: C, C++ or assembly that the Linux builds of the native census probes did not produce.
 - `other-build`: a crate of the packet was compiled, but this function did not appear. Those packets combine several
   codegen-unit counts or source variants, and one build has only part of the functions.
 - `build-failed`: the crate or file did not compile in this setup. harnesses.tsv has the first error.
@@ -141,6 +178,9 @@ of the table.
 p=research/work-items/RE-002-node115-unwind-comparison
 python3 $p/compare.py --header --check          # no compiler needed
 python3 $p/compare.py --sysroot --build $(cat $p/pilot.txt)
+mkdir -p work/native && cp -R research/work-items/RE-002-node115-native-libs-wave2-census/rocksdb0210 work/native/rocksdb0210-zlib131
+cp research/work-items/RE-002-node115-rocksdb-snappy-source-link/rocksdb-zlib131.lock work/native/rocksdb0210-zlib131/Cargo.lock
+python3 $p/compare.py --build work/native/rocksdb0210-zlib131 $(awk -F'\t' '$2 ~ /^research\// && $2 !~ /(@16|\.rs)$/ {print $2}' $p/harnesses.tsv)
 python3 $p/compare.py --report
 python3 -m unittest tests.test_unwind_comparison_115 -v
 (cd $p && shasum -a 256 -c MANIFEST.sha256)

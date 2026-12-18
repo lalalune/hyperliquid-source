@@ -240,10 +240,6 @@ fn a_block_that_would_trade_changes_nothing() {
         (encode(vec![bid], Grouping::NormalTpsl, None), "order grouping is not implemented"),
         (encode(vec![bid], Grouping::P(1), None), "order grouping is not implemented"),
         (encode(vec![bid], Grouping::Na, Some(fee)), "builder fees on orders are not implemented"),
-        (
-            orders(vec![Order { cloid: Some([5; 16]), ..bid }; 2]),
-            "order not inserted: Book(DuplicateCloid([5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5]))",
-        ),
     ] {
         let bad = signed(&body, NOW);
         let good = orders(vec![bid]);
@@ -261,6 +257,12 @@ fn a_block_that_would_trade_changes_nothing() {
     // The refused blocks used no nonce.
     let (_, result) = run(&mut engine, &orders(vec![bid]), NOW, 10_000_000);
     assert_eq!(result, ActionResult::Placed(vec![Ok(101)]));
+    // #115 places orders that repeat a client ID; both rest
+    // (RE-006-node115-whole-match-call).
+    let repeated = orders(vec![Order { cloid: Some([5; 16]), ..bid }; 2]);
+    let (_, result) = run(&mut engine, &repeated, NOW + 1, 10_000_000);
+    assert_eq!(result, ActionResult::Placed(vec![Ok(102), Ok(103)]));
+    assert_eq!(resting(&engine), vec![101, 102, 103, 100]);
 }
 
 #[test]
@@ -313,9 +315,8 @@ fn snapshot(dir: &Dir, flags: &[&str], out: &str) -> (Option<i32>, String, Optio
     let out = dir.0.join(out);
     let _ = fs::remove_file(&out);
     let run = Command::new(env!("CARGO_BIN_EXE_hl-node"))
-        .args(["--chain", "Testnet", "compute-l4-snapshots", "--abci-state-fln"])
+        .args(["--chain", "Testnet", "compute-l4-snapshots"])
         .arg(&dir.0)
-        .arg("--out-fln")
         .arg(&out)
         .args(flags)
         .output()

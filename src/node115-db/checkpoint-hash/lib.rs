@@ -4,6 +4,8 @@
 //! EvmState view. It does not authenticate a supplied cache or checkpoint.
 
 pub mod cache;
+pub mod dispatch;
+pub mod exchange;
 
 use node115_abci::lt_hash::{LT_HASH_REBUILD_BATCH_SIZE, LtHash, LtHashes};
 use node115_db::db_hub::{DbKind, decode_storage_value};

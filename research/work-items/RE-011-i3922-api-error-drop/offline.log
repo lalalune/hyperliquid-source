@@ -1,0 +1,24 @@
+$ CARGO_BUILD_JOBS=4 python3 -B research/work-items/RE-011-i3922-api-error-drop/verify.py --rebuild
+RE-011-i3922-api-error-drop a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+rustc 1.95.0 (59807616e 2026-04-14)
+rejected switched ownership tags (identical compiler text, table differs at 20 and 21)
+rejected one-word tag 34 prefix at non-relocation offsets [226]
+rejected opcode
+rejected exchanged helpers
+rejected wrong table
+rejected truncated extent
+PASS 0x17041e0 379 B raw=353 non-reloc diffs=0 edges=8 destinations=5 jumps=36 LSDA rows=4 registered here=True
+PASS 0x17046b0 74 B raw=66 non-reloc diffs=0 edges=2 destinations=1 jumps=0 LSDA rows=0 registered here=False
+PASS 0x17049c0 226 B raw=210 non-reloc diffs=0 edges=4 destinations=2 jumps=0 LSDA rows=3 registered here=False
+$ CARGO_BUILD_JOBS=4 python3 -B research/work-items/RE-011-i3922-api-error-drop/verify.py --rebuild
+RE-011-i3922-api-error-drop a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+rustc 1.95.0 (59807616e 2026-04-14)
+rejected switched ownership tags (identical compiler text, table differs at 20 and 21)
+rejected one-word tag 34 prefix at non-relocation offsets [226]
+rejected opcode
+rejected exchanged helpers
+rejected wrong table
+rejected truncated extent
+PASS 0x17041e0 379 B raw=353 non-reloc diffs=0 edges=8 destinations=5 jumps=36 LSDA rows=4 registered here=True
+PASS 0x17046b0 74 B raw=66 non-reloc diffs=0 edges=2 destinations=1 jumps=0 LSDA rows=0 registered here=False
+PASS 0x17049c0 226 B raw=210 non-reloc diffs=0 edges=4 destinations=2 jumps=0 LSDA rows=3 registered here=False

@@ -31,7 +31,7 @@ start	end	status	owner	claim	anchors	note
 0x183e710	0x183eecf	evm	evm	intrinsic	ty:struct EvmArchiveBlock with 5 elements	
 0x1841970	0x1841c50	evm	evm	intrinsic	ty:struct SendToEvmData with 5 elements	
 0x1844c50	0x1845513	evm	evm	intrinsic	ty:struct L1ToEvmErc20Transfer with 6 elements	
-0x184d5c0	0x184db5e	open	-	unknown		sequence visitor; the calling decoder names no type
+0x184d5c0	0x184db5e	other	exchange	inferred	caller:0x1921060	sequence visitor registered by exchange as AbstractionCounters; its decoder 0x1921060 has two byte-identical copies 0x333eef0 and 0x4b813b0
 0x184df80	0x184e17b	evm	evm	intrinsic	ty:struct L1ToEvmNativeTokenTransfer with 2 elements	
 0x18726e0	0x187280d	evm	evm	intrinsic	ty:struct variant ReadPrecompileResult::Ok with 2 elements	
 0x18d0d90	0x18d4f3b	evm	evm	intrinsic	ty:struct HyperEvm with 15 elements	
@@ -95,14 +95,14 @@ start	end	status	owner	claim	anchors	note
 0x2fc0e20	0x2fc1cfc	evm	evm	intrinsic	ty:struct HyperEvm with 15 elements	
 0x2fc83f0	0x2fc86d0	evm	evm	intrinsic	ty:struct SendToEvmData with 5 elements	
 0x2fcb690	0x2fcbf53	evm	evm	intrinsic	ty:struct L1ToEvmErc20Transfer with 6 elements	
-0x2fd3df0	0x2fd438e	open	-	unknown		sequence visitor; the calling decoder names no type
+0x2fd3df0	0x2fd438e	other	exchange	inferred	caller:0x333eef0	sequence visitor registered by exchange as AbstractionCounters; copy of 0x184d5c0 under the decoder copy 0x333eef0
 0x2fd4940	0x2fd4b3b	evm	evm	intrinsic	ty:struct L1ToEvmNativeTokenTransfer with 2 elements	
 0x311c3b0	0x311f05f	evm	evm	intrinsic	ty:struct L1ToEvmErc20Transfer with 6 elements	
 0x3197450	0x3198989	evm	evm	intrinsic	ty:struct EvmState with 2 elements	
 0x335d760	0x335e987	other	foundation	intrinsic	ty:struct UniqueKeyState with 2 elements	UniqueKeyState over a vote action value
 0x33b8530	0x33bc7a7	evm	evm	intrinsic	ty:struct HyperEvm with 15 elements	
 0x366c3a0	0x366c501	other	risk	intrinsic	str:OracleKindMap	
-0x389a4c0	0x389a832	open	-	unknown	loc:z_vendor/serde/src/private/de.rs	buffered content sequence visitor; element type not named
+0x389a4c0	0x389a832	dependency	serde	inferred	loc:z_vendor/serde/src/private/de.rs | caller:0x396a450	buffered content sequence visitor; only caller is a serde ContentDeserializer instance
 0x38a1870	0x38a1aad	evm	evm	intrinsic	str:TransactionSignedWire	signed wire transaction reader
 0x38bee80	0x38bf114	evm	evm	inferred	sole:0x38bf120	CoreWriter action head check
 0x38bf120	0x38c044c	evm	evm	intrinsic	str:RawAction(address,bytes)	CoreWriter action parser
@@ -188,11 +188,11 @@ start	end	status	owner	claim	anchors	note
 0x43cc390	0x43cc3f0	evm	evm	intrinsic	str:l1_to_evm_	HyperEvm field writer
 0x43cc910	0x43cc970	evm	evm	intrinsic	str:disabled_core_writer	HyperEvm field writer
 0x4492f10	0x4493241	other	exchange	inferred	str:unused template keyword	outcome template check
-0x4493270	0x4493913	open	-	unknown	gotcallee:0x43099f0	decimal text helper
-0x44da740	0x44da780	open	-	unknown	got:0x64e7ad0@0x2c22790	packs (u64, u8, f64) for 0x3d97650; its users reference books.rs and spot_meta.rs
+0x4493270	0x4493913	other	dex-registry	inferred	got:0x64e6bf0@0x28cd7a0 | got:0x64e6bf0@0x538cd30 | got:0x64e6bf0@0x5397b50 | gotcallee:0x43099f0	decimal text helper; its only users are three dex-registry functions (spot_meta.rs, perp_dex.rs, qtys locations). May be a shared quantity formatter (#3908); not evm
+0x44da740	0x44da780	other	assets	inferred	got:0x64e7ad0@0x2c22790 | got:0x64e7ad0@0x55556a0 | got:0x64e7ad0@0x55581e0	closes over (&u64, &u8, &f64) and calls 0x3d97650; its only users are the three assets functions behind GOT slot 0x64e7ad0, which reference books.rs and spot_meta.rs
 0x44da780	0x44daac1	evm	evm	intrinsic	str:destination_recipientdestination_chain_id	SendToEvmData writer
 0x44daad0	0x44dad77	evm	evm	intrinsic	str:destination_recipientdestination_chain_id	SendToEvmData writer
-0x44daf80	0x44db1c4	open	-	unknown	got:0x64e7b68@0x2c33880	recipient text to 32 bytes (0x-hex or another encoding) for the send_to_evm_with_data handler
+0x44daf80	0x44db1c4	other	action-dispatch	inferred	got:0x64e7b68@0x2c33880 | got:0x64e7b68@0x55774c0 | got:0x64e7b68@0x5577ed0	recipient text to 32 bytes for the send_to_evm_with_data handler; its only users are that handler 0x2c33880 and its copies 0x55774c0 0x5577ed0, all action-dispatch
 0x451c070	0x451c225	evm	evm	intrinsic	str:SendToEvmData	SendToEvmData JSON reader entry
 0x469fa60	0x469fe8d	other	staking	intrinsic	str:Cannot link a staking user to itself	
 0x469fe90	0x46a02ea	other	staking	intrinsic	str:Staking user already has a link established	
@@ -216,7 +216,7 @@ start	end	status	owner	claim	anchors	note
 0x48195f0	0x4819943	evm	evm	intrinsic	ty:struct SendToEvmData with 5 elements	
 0x481cbd0	0x481d50d	evm	evm	intrinsic	ty:struct L1ToEvmErc20Transfer with 6 elements	
 0x4820aa0	0x4820c0c	open	-	unknown		map visitor reached from the Clearinghouse decoder; no type named
-0x4824bc0	0x4825006	open	-	unknown		sequence visitor; the calling decoder names no type
+0x4824bc0	0x4825006	other	exchange	inferred	caller:0x4b813b0	sequence visitor under 0x4b813b0, the third byte-identical copy (instructions outside rip-relative and branch operands) of decoder 0x1921060; differs in size from 0x184d5c0
 0x48255c0	0x48257bb	evm	evm	intrinsic	ty:struct L1ToEvmNativeTokenTransfer with 2 elements	
 0x4a038d0	0x4a04af7	other	foundation	intrinsic	ty:struct UniqueKeyState with 2 elements	UniqueKeyState over a vote action value
 0x4a81810	0x4a844bf	evm	evm	intrinsic	ty:struct L1ToEvmErc20Transfer with 6 elements	

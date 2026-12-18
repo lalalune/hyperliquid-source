@@ -1,0 +1,211 @@
+{
+ "target": "artifacts/node/115/hl-node",
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "functions": [
+  {
+   "start": "0x154abf0",
+   "end": "0x154ad4d",
+   "size": 349,
+   "node_sha256": "27e425c03097fd7694c62b44262da85d22b8d654c775653211b166e25d4df4da",
+   "ours_symbol": "_ZN4base11api_secrets11aws_profile17h6c2f16f0be8d7ebcE",
+   "ours_offset": 0,
+   "ours_sha256": "8010261e6b21f3b76cbfb64c339bfb2a618ce53b4151c5fcff266fa15dd0255c",
+   "raw_equal_bytes": 297,
+   "relocation_qualified": true,
+   "relocations": [
+    {
+     "offset": 16,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_ZN4base11api_secrets11API_SECRETS17hd40eec124fdfef47E"
+    },
+    {
+     "offset": 83,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_rjem_malloc"
+    },
+    {
+     "offset": 110,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "memcpy"
+    },
+    {
+     "offset": 124,
+     "width": 4,
+     "kind": 2,
+     "addend": 36,
+     "symbol": ""
+    },
+    {
+     "offset": 199,
+     "width": 4,
+     "kind": 2,
+     "addend": 116,
+     "symbol": ""
+    },
+    {
+     "offset": 206,
+     "width": 4,
+     "kind": 2,
+     "addend": 156,
+     "symbol": ""
+    },
+    {
+     "offset": 228,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_RNvMs0_NtNtNtNtCsjrHSEGnQ3l9_3std3sys4sync4once5futexNtB5_4Once4call"
+    },
+    {
+     "offset": 268,
+     "width": 4,
+     "kind": 2,
+     "addend": 12,
+     "symbol": ""
+    },
+    {
+     "offset": 287,
+     "width": 4,
+     "kind": 2,
+     "addend": 36,
+     "symbol": ""
+    },
+    {
+     "offset": 294,
+     "width": 4,
+     "kind": 2,
+     "addend": 180,
+     "symbol": ""
+    },
+    {
+     "offset": 301,
+     "width": 4,
+     "kind": 2,
+     "addend": 156,
+     "symbol": ""
+    },
+    {
+     "offset": 323,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_RNvMs0_NtNtNtNtCsjrHSEGnQ3l9_3std3sys4sync4once5futexNtB5_4Once4call"
+    },
+    {
+     "offset": 345,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error"
+    }
+   ],
+   "operands": [
+    {
+     "field": 16,
+     "node_target": "0x64e0b40",
+     "kind": "GOT",
+     "equal": true
+    },
+    {
+     "field": 83,
+     "node_target": "0x64df480",
+     "kind": "GOT",
+     "equal": false,
+     "node": {
+      "kind": "GOT",
+      "to": {
+       "kind": "function",
+       "size": 194,
+       "masked_sha256": "990f0877654b18f58a858c95da9d5a382b65c8f7a49bd2802dfdd4239376f973",
+       "instructions": 37,
+       "instructions_sha256": "7dc90b3cec9897e82da2148f62289ea207865399342783b9cb8e11a660df8447"
+      }
+     },
+     "ours": {
+      "kind": "GOT",
+      "to": {
+       "kind": "function",
+       "size": 178,
+       "masked_sha256": "9abe2f05c9b4d5d7a26ea8a080205349ca9ba3abb915bf8287082a36cbd387b4",
+       "instructions": 35,
+       "instructions_sha256": "5af310771cef44e1dc251756178a8ceb8d800b001c0a4cfb21ce81403c0d3364"
+      }
+     }
+    },
+    {
+     "field": 110,
+     "node_target": "0x64df508",
+     "kind": "GOT import",
+     "equal": true
+    },
+    {
+     "field": 124,
+     "node_target": "0x64f01d8",
+     "kind": "writable static",
+     "equal": true
+    },
+    {
+     "field": 199,
+     "node_target": "0x63fdb38",
+     "kind": "data",
+     "equal": true
+    },
+    {
+     "field": 206,
+     "node_target": "0x63fdad0",
+     "kind": "data",
+     "equal": true
+    },
+    {
+     "field": 228,
+     "node_target": "0x64df9f0",
+     "kind": "GOT",
+     "equal": true
+    },
+    {
+     "field": 268,
+     "node_target": "0x64f01c0",
+     "kind": "writable static",
+     "equal": true
+    },
+    {
+     "field": 287,
+     "node_target": "0x64f01d8",
+     "kind": "writable static",
+     "equal": true
+    },
+    {
+     "field": 294,
+     "node_target": "0x63fe250",
+     "kind": "data",
+     "equal": true
+    },
+    {
+     "field": 301,
+     "node_target": "0x63fe278",
+     "kind": "data",
+     "equal": true
+    },
+    {
+     "field": 323,
+     "node_target": "0x64df9f0",
+     "kind": "GOT",
+     "equal": true
+    },
+    {
+     "field": 345,
+     "node_target": "0x64df498",
+     "kind": "GOT",
+     "equal": true
+    }
+   ],
+   "masked_equal_twins": []
+  }
+ ]
+}

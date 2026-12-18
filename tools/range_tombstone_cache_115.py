@@ -252,11 +252,15 @@ def release_tree(node, freed=None):
         freed = []
     if _is_null_qword(node):
         return freed
-    if not _is_null_qword(node.child):
-        release_tree(node.child, freed)
+    child = node.child
+    if not _is_null_qword(child):
+        release_tree(child, freed)
+    # 0x5f05a49 reads +0x10 after the child returns at 0x5f05a46
+    # and before deleting the current node at 0x5f05a52.
+    sibling = node.sibling
     freed.append(node.name)
-    if not _is_null_qword(node.sibling):
-        release_tree(node.sibling, freed)
+    if not _is_null_qword(sibling):
+        release_tree(sibling, freed)
     return freed
 
 

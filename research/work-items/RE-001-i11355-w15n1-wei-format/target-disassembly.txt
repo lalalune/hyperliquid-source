@@ -1,0 +1,55 @@
+
+artifacts/node/115/hl-node:     file format elf64-x86-64
+
+
+Disassembly of section .text:
+
+000000000434eaa0 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x19f9990>:
+ 434eaa0:	41 56                	push   r14
+ 434eaa2:	53                   	push   rbx
+ 434eaa3:	48 83 ec 38          	sub    rsp,0x38
+ 434eaa7:	48 8d 05 b0 c0 47 fc 	lea    rax,[rip+0xfffffffffc47c0b0]        # 7cab5e <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x557d8d2>
+ 434eaae:	48 89 44 24 08       	mov    QWORD PTR [rsp+0x8],rax
+ 434eab3:	48 c7 44 24 10 03 00 	mov    QWORD PTR [rsp+0x10],0x3
+ 434eaba:	00 00
+ 434eabc:	48 8b 07             	mov    rax,QWORD PTR [rdi]
+ 434eabf:	48 89 04 24          	mov    QWORD PTR [rsp],rax
+ 434eac3:	48 8d 44 24 08       	lea    rax,[rsp+0x8]
+ 434eac8:	48 89 44 24 18       	mov    QWORD PTR [rsp+0x18],rax
+ 434eacd:	48 8d 05 1c ed 38 00 	lea    rax,[rip+0x38ed1c]        # 46dd7f0 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x166ac40>
+ 434ead4:	48 89 44 24 20       	mov    QWORD PTR [rsp+0x20],rax
+ 434ead9:	48 89 e0             	mov    rax,rsp
+ 434eadc:	48 89 44 24 28       	mov    QWORD PTR [rsp+0x28],rax
+ 434eae1:	48 8b 05 b0 1f 19 02 	mov    rax,QWORD PTR [rip+0x2191fb0]        # 64e0a98 <__register_atfork@plt+0xeef08>
+ 434eae8:	48 89 44 24 30       	mov    QWORD PTR [rsp+0x30],rax
+ 434eaed:	4c 8b 36             	mov    r14,QWORD PTR [rsi]
+ 434eaf0:	48 8b 5e 08          	mov    rbx,QWORD PTR [rsi+0x8]
+ 434eaf4:	48 8d 15 33 4f 0e fc 	lea    rdx,[rip+0xfffffffffc0e4f33]        # 433a2e <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x5914a02>
+ 434eafb:	48 8d 4c 24 18       	lea    rcx,[rsp+0x18]
+ 434eb00:	4c 89 f7             	mov    rdi,r14
+ 434eb03:	48 89 de             	mov    rsi,rbx
+ 434eb06:	ff 15 e4 0b 19 02    	call   QWORD PTR [rip+0x2190be4]        # 64df6f0 <__register_atfork@plt+0xedb60>
+ 434eb0c:	89 c1                	mov    ecx,eax
+ 434eb0e:	b0 01                	mov    al,0x1
+ 434eb10:	84 c9                	test   cl,cl
+ 434eb12:	75 12                	jne    434eb26 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x19f990a>
+ 434eb14:	48 8d 35 46 c0 47 fc 	lea    rsi,[rip+0xfffffffffc47c046]        # 7cab61 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x557d8cf>
+ 434eb1b:	ba 01 00 00 00       	mov    edx,0x1
+ 434eb20:	4c 89 f7             	mov    rdi,r14
+ 434eb23:	ff 53 18             	call   QWORD PTR [rbx+0x18]
+ 434eb26:	48 83 c4 38          	add    rsp,0x38
+ 434eb2a:	5b                   	pop    rbx
+ 434eb2b:	41 5e                	pop    r14
+ 434eb2d:	c3                   	ret
+
+artifacts/node/115/hl-node:     file format elf64-x86-64
+
+
+Disassembly of section .text:
+
+00000000046dd7f0 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x166ac40>:
+ 46dd7f0:	48 89 f0             	mov    rax,rsi
+ 46dd7f3:	48 8b 37             	mov    rsi,QWORD PTR [rdi]
+ 46dd7f6:	48 8b 57 08          	mov    rdx,QWORD PTR [rdi+0x8]
+ 46dd7fa:	48 89 c7             	mov    rdi,rax
+ 46dd7fd:	ff 25 1d 1f e0 01    	jmp    QWORD PTR [rip+0x1e01f1d]        # 64df720 <__register_atfork@plt+0xedb90>

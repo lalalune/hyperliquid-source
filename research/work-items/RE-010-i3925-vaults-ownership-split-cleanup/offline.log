@@ -1,0 +1,46 @@
+RE-010 #3925 vault creation cleanup ownership; static offline validation
+Target SHA-256: a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Base: d448906aa8ddf1433cf75a57e8d4757c278f0a54
+Tools: Python 3.12.3; Capstone 5.0.7; rustc 1.95.0 (59807616e 2026-04-14); GNU objdump 2.42
+Original commit e4244ed093: eight preserved source/raw-evidence files checked byte-for-byte with git show; PASS.
+Prior observations differ only in three relocated source-input path keys; PASS.
+$ make doctor verify > work/worker29/doctor-verify.log 2>&1
+PASS (completed before missing-old-packet read failed as documented below). Last verification output:
+SHA-256 OK: artifacts/node/115/node_metadata.json
+SHA-256 OK: artifacts/visor/captured/hl-visor
+SHA-256 OK: artifacts/visor/captured/hl-visor.asc
+Valid signature: artifacts/node/115/hl-node
+Valid signature: artifacts/visor/captured/hl-visor
+Pinned upstream binary, signature and public key match.
+python3 tools/verify_imports.py
+Verified 39 imported files and all pinned source repositories.
+python3 tools/verify_packets.py
+Verified 10599 evidence-packet manifests and 76997 entries (1 grandfathered rows reference no committed file).
+$ make reproduce > work/worker29/reproduce.log 2>&1
+PASS. Tail:
+Valid signature: artifacts/node/115/hl-node
+Valid signature: artifacts/visor/captured/hl-visor
+Pinned upstream binary, signature and public key match.
+Reproduced hl-node-115 inventory.
+Reproduced hl-visor inventory.
+$ python3 -B research/work-items/RE-010-i3925-vaults-ownership-split-cleanup/replay.py > work/worker29/final-replay.log 2>&1
+fresh source build 1
+fresh source build 2
+PASS: 4117-byte complete split helper, 3821 invariant bytes, 74 resolved relocation fields, 132-byte LSDA
+PASS: two fresh source builds equal; 4037 corruption/boundary controls; creation insertion call buffers
+Static comparison only; transitive callee bodies and full vault identity remain open.
+PASS: two complete 269-byte destructors, resolved twin identity; 578 independent corruption/boundary controls
+PASS: 7 local split cleanup arguments; 11 field reads/body, private-frame-only stores; LSDA landing ownership
+Heap ownership, transitive helpers and caller authorization remain assumptions/gaps.
+$ python3 -B research/work-items/RE-010-i3925-vaults-ownership-split-cleanup/cleanup.py
+PASS: two complete 269-byte destructors, resolved twin identity; 578 independent corruption/boundary controls
+PASS: 7 local split cleanup arguments; 11 field reads/body, private-frame-only stores; LSDA landing ownership
+Heap ownership, transitive helpers and caller authorization remain assumptions/gaps.
+Exploration failures retained: initial read of old split-niche/README.md failed because packet absent from coordinator snapshot; source lookup at harness/src failed because source is under harness/l/src. No test/build failures were bypassed.
+$ make verify > work/worker29/final-verify.log 2>&1
+PASS. Tail:
+Pinned upstream binary, signature and public key match.
+python3 tools/verify_imports.py
+Verified 39 imported files and all pinned source repositories.
+python3 tools/verify_packets.py
+Verified 10600 evidence-packet manifests and 77011 entries (1 grandfathered rows reference no committed file).

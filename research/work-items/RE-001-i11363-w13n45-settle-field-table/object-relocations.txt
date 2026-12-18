@@ -1,0 +1,35 @@
+
+Relocation section '.rela.text.settle_field' at offset 0x2b8 contains 3 entries:
+    Offset             Info             Type               Symbol's Value  Symbol's Name + Addend
+0000000000000011  0000000500000002 R_X86_64_PC32          0000000000000000 .rodata.settle_field - 4
+00000000000000b1  0000000200000002 R_X86_64_PC32          0000000000000000 .LCPI0_0 - 4
+00000000000000b9  0000000300000002 R_X86_64_PC32          0000000000000010 .LCPI0_1 - 4
+
+Relocation section '.rela.rodata.settle_field' at offset 0x300 contains 12 entries:
+    Offset             Info             Type               Symbol's Value  Symbol's Name + Addend
+0000000000000000  0000000400000002 R_X86_64_PC32          0000000000000000 .text.settle_field + 1e
+0000000000000004  0000000400000002 R_X86_64_PC32          0000000000000000 .text.settle_field + d0
+0000000000000008  0000000400000002 R_X86_64_PC32          0000000000000000 .text.settle_field + 86
+000000000000000c  0000000400000002 R_X86_64_PC32          0000000000000000 .text.settle_field + d8
+0000000000000010  0000000400000002 R_X86_64_PC32          0000000000000000 .text.settle_field + dc
+0000000000000014  0000000400000002 R_X86_64_PC32          0000000000000000 .text.settle_field + e0
+0000000000000018  0000000400000002 R_X86_64_PC32          0000000000000000 .text.settle_field + e4
+000000000000001c  0000000400000002 R_X86_64_PC32          0000000000000000 .text.settle_field + 71
+0000000000000020  0000000400000002 R_X86_64_PC32          0000000000000000 .text.settle_field + ec
+0000000000000024  0000000400000002 R_X86_64_PC32          0000000000000000 .text.settle_field + f0
+0000000000000028  0000000400000002 R_X86_64_PC32          0000000000000000 .text.settle_field + f4
+000000000000002c  0000000400000002 R_X86_64_PC32          0000000000000000 .text.settle_field + cd
+
+Relocation section '.rela.eh_frame' at offset 0x420 contains 1 entry:
+    Offset             Info             Type               Symbol's Value  Symbol's Name + Addend
+0000000000000020  0000000400000002 R_X86_64_PC32          0000000000000000 .text.settle_field + 0
+
+Symbol table '.symtab' contains 7 entries:
+   Num:    Value          Size Type    Bind   Vis      Ndx Name
+     0: 0000000000000000     0 NOTYPE  LOCAL  DEFAULT  UND
+     1: 0000000000000000     0 FILE    LOCAL  DEFAULT  ABS dispatch.c9c2d1c95b2fa867-cgu.0
+     2: 0000000000000000     0 NOTYPE  LOCAL  DEFAULT    3 .LCPI0_0
+     3: 0000000000000010     0 NOTYPE  LOCAL  DEFAULT    3 .LCPI0_1
+     4: 0000000000000000     0 SECTION LOCAL  DEFAULT    4 .text.settle_field
+     5: 0000000000000000     0 SECTION LOCAL  DEFAULT    6 .rodata.settle_field
+     6: 0000000000000000   231 FUNC    GLOBAL DEFAULT    4 settle_field

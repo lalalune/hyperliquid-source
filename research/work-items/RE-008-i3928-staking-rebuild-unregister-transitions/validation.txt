@@ -1,0 +1,36 @@
+Reference checkout: d448906aa8ddf1433cf75a57e8d4757c278f0a54
+Branch: codex/next-eleven-36, from coordinator/w11 after confirming clean checkout.
+No networking, fetch, pull, push, target execution or target emulation.
+
+Initial make doctor > work/w36/doctor.log 2>&1: PASS (0).
+Initial make verify > work/w36/verify.log 2>&1: PASS (0).
+
+CARGO_BUILD_JOBS=2 CARGO_TARGET_DIR="$PWD/work/w36/cargo" cargo test --offline --locked -j 2 --manifest-path src/node115-validator-unregister/Cargo.toml
+PASS: 2 compact tests + 4 contract tests; zero unit/doc tests. work/w36/cargo.log.
+This tests the existing crate. New source is tested by packet replay below.
+
+Development failures retained under work/w36:
+unregister-first.log: incorrect hand-entered 0x3c3dacd register encoding rejected.
+unregister-second.log: incorrect hand-entered 0x3c3dadc register encoding rejected.
+Both corrected against full-FDE Capstone decoding. No failed run counted as proof.
+Development test edit during a run: excluded from final evidence; frozen runs repeated.
+
+Raw compiler comparison: auxiliary remove 2406 bytes versus target FDE 668,
+extent mismatch, no masks or byte identity. Source unregister 1794 bytes;
+native parent also includes other arms, so no aligned-byte score is claimed.
+
+python3 -B research/work-items/RE-008-i3928-staking-rebuild-unregister-transitions/replay.py
+PASS twice with final frozen input sources: record run and frozen-snapshot replay.
+Each run compiles twice; each build passes 2 tests including 11,520 transitions
+and 1,536 wrapped validator inputs. All 6 separately compiled mutations fail
+assertions (101). All 19 instruction-anchor controls rejected. Original output
+is offline.log; full temporary logs: work/w36/replay-record.log and replay-frozen.log.
+results.json and original.tsv are compared automatically in frozen replay.
+Actual caller and wrapper relocations both name the recorded auxiliary remove.
+
+make doctor > work/w36/doctor-final.log 2>&1: PASS (0).
+make verify > work/w36/verify-final.log 2>&1: PASS (0).
+rustfmt --check --edition 2021 --config skip_children=true [new module, checks.rs, probe.rs]: PASS (0).
+git diff --check: PASS (0).
+No inventory/literal change or new interpretation: make reproduce not required.
+Final full suite/catalogue delegated to coordinator by assignment; not claimed.

@@ -14,12 +14,14 @@ pub mod cadence;
 pub mod calendar_hour;
 pub mod cgroup_v2;
 pub mod cid;
+pub mod comparison_entry;
 pub mod crit_msg;
 pub mod curl;
 pub mod daily_liner;
 pub mod data_cache;
 #[cfg(feature = "tokio-supervision")]
 pub mod disk;
+mod entry_insert;
 pub mod file_age;
 pub mod file_value;
 pub mod fu;
@@ -44,18 +46,23 @@ pub mod registration;
 pub mod repeat_throttle;
 pub mod restart;
 pub mod rfc2822;
+pub mod ring_search;
 pub mod runtime_utils;
 pub mod scheduled;
 #[cfg(feature = "tokio-supervision")]
 pub mod settings;
+pub mod sequenced_entry;
 pub mod short_string;
 pub mod sleep_retry;
+pub mod tagged_key;
 #[cfg(feature = "tokio-supervision")]
 pub mod supervision;
 pub mod time;
+pub mod vote_support;
 #[cfg(feature = "tokio-supervision")]
 pub mod worker;
 pub mod wallet_result;
+pub mod wide_key;
 
 pub use node115_billion_remainder as billion_remainder;
 pub use node115_bounded_offset as bounded_offset;

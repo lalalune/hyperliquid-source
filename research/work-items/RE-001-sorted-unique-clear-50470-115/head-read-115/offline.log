@@ -1,0 +1,107 @@
+Target static decode
+Linux x86-64 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 Capstone 5.0.7
+FDE 0x5d50470 0x5d506a8 568 758b2f16ef94541f9f3224abed56bdffd4587e74ebb18d5b4c75f40ea6f9c8d0
+0x5d50481 807f2000 cmp byte ptr [rdi + 0x20], 0
+0x5d50485 4c8b6728 mov r12, qword ptr [rdi + 0x28]
+0x5d50489 752d jne 0x5d504b8
+0x5d504bc c6472000 mov byte ptr [rdi + 0x20], 0
+0x5d50580 488b3b mov rdi, qword ptr [rbx]
+0x5d50583 ff5308 call qword ptr [rbx + 8]
+0x5d50586 4883c310 add rbx, 0x10
+0x5d5058a 4939dc cmp r12, rbx
+0x5d5058d 75f1 jne 0x5d50580
+0x5d5058f 4c8b6528 mov r12, qword ptr [rbp + 0x28]
+0x5d50593 4c396530 cmp qword ptr [rbp + 0x30], r12
+0x5d50597 7404 je 0x5d5059d
+0x5d50599 4c896530 mov qword ptr [rbp + 0x30], r12
+0x5d5059d 488b4500 mov rax, qword ptr [rbp]
+0x5d505a1 4885c0 test rax, rax
+0x5d505a4 743e je 0x5d505e4
+0x5d505a6 488b7510 mov rsi, qword ptr [rbp + 0x10]
+0x5d505aa 488b7d08 mov rdi, qword ptr [rbp + 8]
+0x5d505ae ffd0 call rax
+0x5d505b0 488b5d18 mov rbx, qword ptr [rbp + 0x18]
+0x5d505b4 4885db test rbx, rbx
+0x5d505b7 7427 je 0x5d505e0
+0x5d505c0 488b7310 mov rsi, qword ptr [rbx + 0x10]
+0x5d505c4 488b7b08 mov rdi, qword ptr [rbx + 8]
+0x5d505c8 ff13 call qword ptr [rbx]
+0x5d505ca 4889df mov rdi, rbx
+0x5d505cd 488b5b18 mov rbx, qword ptr [rbx + 0x18]
+0x5d505d1 be20000000 mov esi, 0x20
+0x5d505d6 e8a5076a00 call 0x63f0d80
+0x5d505e4 48c7450000000000 mov qword ptr [rbp], 0
+0x5d505ec 48c7451800000000 mov qword ptr [rbp + 0x18], 0
+0x5d505f4 e992feffff jmp 0x5d5048b
+Instruction-field mutations rejected 119
+Regression on the original model
+test_head_loaded_once_after_disposal_before_arguments (__main__.SortedUniqueClearTest.test_head_loaded_once_after_disposal_before_arguments) ...
+  test_head_loaded_once_after_disposal_before_arguments (__main__.SortedUniqueClearTest.test_head_loaded_once_after_disposal_before_arguments) (flag=True, head=4294967296) ... FAIL
+
+======================================================================
+FAIL: test_head_loaded_once_after_disposal_before_arguments (__main__.SortedUniqueClearTest.test_head_loaded_once_after_disposal_before_arguments) (flag=True, head=4294967296)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "tests/test_sorted_unique_clear_50470_115.py", line 126, in test_head_loaded_once_after_disposal_before_arguments
+    self.assertEqual(trace, expected)
+AssertionError: Lists differ: [('he[33 chars]', ('head', False, [], [(1, 10)]), ('chain', [[19 chars]4)])] != [('he[33 chars]', ('chain', [(4294967296, 3, 4)])]
+
+First differing element 2:
+('head', False, [], [(1, 10)])
+('chain', [(4294967296, 3, 4)])
+
+First list contains 1 additional elements.
+First extra element 3:
+('chain', [('replacement', 3, 4)])
+
++ [('head', False, [], [(1, 10)]), 'args', ('chain', [(4294967296, 3, 4)])]
+- [('head', False, [], [(1, 10)]),
+-  'args',
+-  ('head', False, [], [(1, 10)]),
+-  ('chain', [('replacement', 3, 4)])]
+
+----------------------------------------------------------------------
+Ran 1 test in 0.001s
+
+FAILED (failures=1)
+After caching the tested head
+test_bool_capacity_refused_before_disposal (__main__.NativeWidthExactnessTest.test_bool_capacity_refused_before_disposal) ... ok
+test_bool_pair_refused_before_any_disposal (__main__.NativeWidthExactnessTest.test_bool_pair_refused_before_any_disposal) ... ok
+test_float_flag_and_wide_pair_wrap (__main__.NativeWidthExactnessTest.test_float_flag_and_wide_pair_wrap) ... ok
+test_unread_arms_stay_unread (__main__.NativeWidthExactnessTest.test_unread_arms_stay_unread) ... ok
+test_all_duplicates_disposed_once (__main__.SortedUniqueClearTest.test_all_duplicates_disposed_once) ... ok
+test_chain_order_and_delete_sizes (__main__.SortedUniqueClearTest.test_chain_order_and_delete_sizes) ... ok
+test_duplicate_at_end (__main__.SortedUniqueClearTest.test_duplicate_at_end) ... ok
+test_empty_range_flag_set_runs_virtual_phase (__main__.SortedUniqueClearTest.test_empty_range_flag_set_runs_virtual_phase) ... ok
+test_flag_clear_frees_only (__main__.SortedUniqueClearTest.test_flag_clear_frees_only) ... ok
+test_head_loaded_once_after_disposal_before_arguments (__main__.SortedUniqueClearTest.test_head_loaded_once_after_disposal_before_arguments) ... ok
+test_native_width_flag_pairs_and_freed (__main__.SortedUniqueClearTest.test_native_width_flag_pairs_and_freed) ... ok
+test_no_buffer_nothing_freed (__main__.SortedUniqueClearTest.test_no_buffer_nothing_freed) ... ok
+test_no_duplicates_all_disposed_sorted (__main__.SortedUniqueClearTest.test_no_duplicates_all_disposed_sorted) ... ok
+test_null_head_skips_head_and_chain (__main__.SortedUniqueClearTest.test_null_head_skips_head_and_chain) ... ok
+test_null_object_guard (__main__.SortedUniqueClearTest.test_null_object_guard) ... ok
+test_null_qword_head_skips_head_and_chain (__main__.SortedUniqueClearTest.test_null_qword_head_skips_head_and_chain) ... ok
+test_same_first_different_second_both_kept (__main__.SortedUniqueClearTest.test_same_first_different_second_both_kept) ... ok
+test_second_clear_frees_again (__main__.SortedUniqueClearTest.test_second_clear_frees_again) ... ok
+test_single_element (__main__.SortedUniqueClearTest.test_single_element) ... ok
+test_sort_unique_dispose_order (__main__.SortedUniqueClearTest.test_sort_unique_dispose_order) ... ok
+
+----------------------------------------------------------------------
+Ran 20 tests in 0.001s
+
+OK
+instruction bytes checked: 159
+ALL CHECKS PASSED
+Targeted test against eight separately mutated models
+rejected head before pair disposal
+rejected head before end reset
+rejected flag-clear read
+rejected null-head argument read
+rejected null-head chain read
+rejected head reloaded
+rejected chain before head call
+rejected head truncated to dword
+Reviewed files at replay
+9342ff1a3217299f763841d6370e0e73a131bc4f2fc07a0b750b6242101267c3  tools/sorted_unique_clear_50470_115.py
+e638cb56d46477ae1fe0704bd25b81544c7f218cb69c6ef25d476a4c8490146d  tests/test_sorted_unique_clear_50470_115.py
+b876183806fb86631bef654f9760b5228130c5583c0356790a105b35e5ac4842  research/work-items/RE-001-sorted-unique-clear-50470-115/main.txt

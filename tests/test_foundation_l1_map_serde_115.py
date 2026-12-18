@@ -1,0 +1,49 @@
+"""Replay of the L1Map serde visitor packet."""
+import hashlib
+import importlib.util
+import json
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+PACKET = ROOT / 'research/work-items/RE-001-node115-foundation-l1-map-serde-visitors'
+
+
+class L1MapSerde(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        spec = importlib.util.spec_from_file_location('l1_map_serde_115', PACKET / 'census.py')
+        cls.mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(cls.mod)
+        cls.doc = cls.mod.base.verify()     # bytes, extents, digests and one flipped byte per window
+
+    def test_manifest_and_safe_source(self):
+        for line in (PACKET / 'MANIFEST.sha256').read_text().splitlines():
+            digest, rel = line.split('  ', 1)
+            self.assertEqual(hashlib.sha256((PACKET / rel).read_bytes()).hexdigest(), digest, rel)
+        for crate in 'lm':
+            self.assertIn('#![forbid(unsafe_code)]', (PACKET / f'harness/{crate}/src/lib.rs').read_text())
+
+    def test_windows_are_l1_map_visitors(self):
+        for w in self.doc['windows']:
+            self.assertRegex(w['symbol'], r'^L1Map<.*> visit_(map|seq)::<')
+            self.assertEqual((w['component'], w['dependency']), ('foundation', None))
+
+    def test_body_is_rejected_at_another_function(self):
+        target, pool = self.mod.base.Target(), (PACKET / 'bodies.bin').read_bytes()
+        w = self.doc['windows'][0]
+        size = w['end'] - w['start']
+        body = pool[w['offset']:w['offset'] + size]
+        other = target.read(w['end'], size)
+        self.assertFalse(self.mod.base.byte_progress.compare(body, other, w['relocations'])['relocation_qualified'])
+
+    def test_registered_rows_equal_the_packet(self):
+        prefix = json.loads((PACKET / 'plan.json').read_text())['prefix']
+        rows = {w['start']: w for w in self.mod.base.byte_progress.load_registry(ROOT)['windows'] if w['id'].startswith(prefix)}
+        self.assertEqual(set(rows), {w['start'] for w in self.doc['windows']})
+        for w in self.doc['windows']:
+            self.assertEqual((rows[w['start']]['end'], rows[w['start']]['source']['body_sha256']), (w['end'], w['body_sha256']))
+
+
+if __name__ == '__main__':
+    unittest.main()

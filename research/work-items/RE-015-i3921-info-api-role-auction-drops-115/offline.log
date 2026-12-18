@@ -1,0 +1,19 @@
+python3 research/work-items/RE-015-i3921-info-api-role-auction-drops-115/verify.py --rebuild --self-test
+RE-015-i3921-info-api-role-auction-drops-115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+rebuild identical rustc 1.95.0 (59807616e 2026-04-14)
+rejected wrong parent state
+rejected wrong child symbol
+rejected callee alias
+rejected wrong allocator slot
+rejected lost landing pad
+rejected shifted mask
+rejected changed state field
+0x29e9b80 _ZN4core3ptr75drop_in_place$LT$mylib..Service..user_role..$u7b$$u7b$closure$u7d$$u7d$$GT$ {'bytes': 138, 'raw_equal_bytes': 126, 'relocation_bytes': 12, 'non_relocation_bytes': 126, 'equal_non_relocation_bytes': 126, 'raw_equal': False, 'relocation_qualified': True, 'raw_difference_offsets': [75, 76, 77, 78, 126, 127, 128, 129, 134, 135, 136, 137], 'non_relocation_difference_offsets': []}
+variant votes non-relocation differences [7, 14, 18]
+variant load_body non-relocation differences [7]
+0x29e9c80 _ZN4core3ptr73drop_in_place$LT$mylib..Service..auction..$u7b$$u7b$closure$u7d$$u7d$$GT$ {'bytes': 137, 'raw_equal_bytes': 125, 'relocation_bytes': 12, 'non_relocation_bytes': 125, 'equal_non_relocation_bytes': 125, 'raw_equal': False, 'relocation_qualified': True, 'raw_difference_offsets': [74, 75, 76, 77, 125, 126, 127, 128, 133, 134, 135, 136], 'non_relocation_difference_offsets': []}
+variant spot_meta non-relocation differences []
+PASS 2 FDEs, 275 B, 251 raw-equal, 24 relocation bytes, 0 other differences
+python3 -m pytest -q tests/test_info_api_role_auction_drops_115.py tests/test_audit_i3929_harness_same_extent_census_115.py
+........                                                                 [100%]
+8 passed in 33.62s

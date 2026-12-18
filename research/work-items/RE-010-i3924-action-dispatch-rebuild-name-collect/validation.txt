@@ -1,0 +1,10 @@
+Root replay:
+PASS 7224 owned collector cases; exact allocation, partial front/back, pointer transfer, cleanup and ABI controls
+PASS 55 static corruptions; 4 Rust mutants; repeated objects equal; target 781 / candidate 768 bytes; 20 compiler relocations
+
+Isolated replay (work/w18-name-collect-isolated):
+PASS 7224 owned collector cases; exact allocation, partial front/back, pointer transfer, cleanup and ABI controls
+PASS 55 static corruptions; 4 Rust mutants; repeated objects equal; target 781 / candidate 768 bytes; 20 compiler relocations
+
+Initial make doctor verify: PASS; 10684 manifests, 77782 entries, 1 grandfathered missing historical row.
+No captured execution, emulation or networking. Full suite/catalogue assigned to coordinator.

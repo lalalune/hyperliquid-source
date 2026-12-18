@@ -1,0 +1,60 @@
+research/work-items/RE-012-i3921-info-api-web-cleanup-115
+Linux x86_64
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+3.12.3 pyelftools 0.33 Capstone 5.0.7
+CARGO_TARGET_DIR=work/c6/tests cargo +1.95.0 test --offline --locked --manifest-path research/work-items/RE-012-i3921-info-api-web-cleanup-115/Cargo.toml
+   Compiling info_web_cleanup v0.1.0 (research/work-items/RE-012-i3921-info-api-web-cleanup-115)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.67s
+     Running unittests src/main.rs (work/c6/tests/debug/deps/info_web_cleanup-2e2f5c99b12400be)
+
+running 3 tests
+test tests::owned_rows ... ok
+test tests::drop_response ... ok
+test tests::response_offsets ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+python3 research/work-items/RE-012-i3921-info-api-web-cleanup-115/verify.py --rebuild
+RE-012-i3921-info-api-web-cleanup-115 artifacts/node/115/hl-node a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+rustc +1.95.0 --edition=2021 -O -C overflow-checks=yes -C codegen-units=16 -C lto=thin --emit=obj --crate-name probe src/main.rs --out-dir objects
+Indirect Box drop rejected at offsets 15, 16 and 19
+Release two builds agree, wider layout gives 1334 bytes, first change 354
+WebSpot two builds agree, wider layout gives 440 bytes, first change 24
+Twaps two builds agree, wider layout gives 503 bytes, first change 37
+55 slots, 53 wrappers, 34 paired direct drops, 6973 bytes
+Release 0x2f03390 1299 bytes, 106 raw differences, 31 relocations, 0 other differences instruction and operand corruptions rejected
+WebSpot 0x2f03f70 424 bytes, 50 raw differences, 14 relocations, 0 other differences instruction and operand corruptions rejected
+Twaps 0x2f03d80 484 bytes, 20 raw differences, 6 relocations, 0 other differences instruction and operand corruptions rejected
+Optional 0x2f02700 57 bytes, 6 raw differences, 2 relocations, 0 other differences instruction and operand corruptions rejected
+PerpMeta 0x2f02b70 215 bytes, 26 raw differences, 7 relocations, 0 other differences instruction and operand corruptions rejected
+Contexts 0x2f03c20 120 bytes, 8 raw differences, 2 relocations, 0 other differences instruction and operand corruptions rejected
+Orders 0x2eea880 119 bytes, 16 raw differences, 4 relocations, 0 other differences instruction and operand corruptions rejected
+OpenOrders 0x2f02e20 92 bytes, 16 raw differences, 4 relocations, 0 other differences instruction and operand corruptions rejected
+Order 0x2ee7a10 297 bytes, 44 raw differences, 11 relocations, 0 other differences instruction and operand corruptions rejected
+0x2ee9c30 rejected, both optional-map calls go to 0x2ee7500 instead of 0x2f02700
+python3 research/work-items/RE-012-i3921-info-api-web-cleanup-115/verify.py --coverage
+RE-012-i3921-info-api-web-cleanup-115 artifacts/node/115/hl-node a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+55 slots, 53 wrappers, 34 paired direct drops, 6973 bytes
+Release 0x2f03390 1299 bytes, 106 raw differences, 31 relocations, 0 other differences instruction and operand corruptions rejected
+WebSpot 0x2f03f70 424 bytes, 50 raw differences, 14 relocations, 0 other differences instruction and operand corruptions rejected
+Twaps 0x2f03d80 484 bytes, 20 raw differences, 6 relocations, 0 other differences instruction and operand corruptions rejected
+Optional 0x2f02700 57 bytes, 6 raw differences, 2 relocations, 0 other differences instruction and operand corruptions rejected
+PerpMeta 0x2f02b70 215 bytes, 26 raw differences, 7 relocations, 0 other differences instruction and operand corruptions rejected
+Contexts 0x2f03c20 120 bytes, 8 raw differences, 2 relocations, 0 other differences instruction and operand corruptions rejected
+Orders 0x2eea880 119 bytes, 16 raw differences, 4 relocations, 0 other differences instruction and operand corruptions rejected
+OpenOrders 0x2f02e20 92 bytes, 16 raw differences, 4 relocations, 0 other differences instruction and operand corruptions rejected
+Order 0x2ee7a10 297 bytes, 44 raw differences, 11 relocations, 0 other differences instruction and operand corruptions rejected
+0x2ee9c30 rejected, both optional-map calls go to 0x2ee7500 instead of 0x2f02700
+Catalogue mismatch 0x2f02e20 node115-i3929-hse-2f02e20 [27, 72]
+dependency raw 6 FDEs 797 bytes
+dependency relocation 13 FDEs 2187 bytes
+dependency unmatched 1 FDEs 92 bytes
+foundation relocation 2 FDEs 561 bytes
+info-api relocation 12 FDEs 3336 bytes
+Unregistered direct pairs []

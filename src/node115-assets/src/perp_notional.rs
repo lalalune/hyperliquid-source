@@ -95,3 +95,6 @@ impl PerpMeta {
         }))
     }
 }
+
+mod native;
+pub use native::{NotionalFailure, NotionalRow};

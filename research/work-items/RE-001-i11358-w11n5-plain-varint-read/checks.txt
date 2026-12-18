@@ -1,0 +1,20 @@
+Base: d448906aa8ddf1433cf75a57e8d4757c278f0a54
+Environment: authorized Boat Linux checkout /home/user/jobs/1 on bx_gtcsntpg.
+All shell commands were sent through the supplied ./run controller.
+
+make doctor: PASS (doctor.log)
+make verify: PASS before adding the final packet manifest (verify.log).
+make reproduce: PASS (reproduce.log); regenerated only ignored work output.
+Focused replay from repository root: PASS, 69581 reference comparisons,
+four compiled mutations detected, target digest/FDE/calls checked,
+two identical Rust executable builds, target/candidate extent mismatch retained.
+make test: INCOMPLETE. Stopped the packet-owned make process during the full
+3200-module suite; partial output retained in test.log. No full-suite pass claimed.
+make catalogue-check: FAIL in pre-existing evidence validation:
+Byte evidence digest changed:
+research/work-items/RE-007-i3916-risk-tier-by-leverage/records.json
+No existing file was repaired or altered.
+Final no-argument replay from the packet directory: PASS; output hash matches root replay.
+Final make verify: PASS
+git diff --cached --check: PASS after stripping objdump trailing whitespace.
+Packet sha256sum -c MANIFEST.sha256: PASS.

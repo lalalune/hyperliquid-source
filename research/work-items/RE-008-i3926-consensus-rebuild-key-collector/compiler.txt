@@ -1,0 +1,52 @@
+
+collector.o:     file format elf64-x86-64
+
+
+Disassembly of section .text.collect_history_keys:
+
+0000000000000000 <collect_history_keys>:
+   0:	41 57                	push   %r15
+   2:	41 56                	push   %r14
+   4:	41 54                	push   %r12
+   6:	53                   	push   %rbx
+   7:	48 83 ec 48          	sub    $0x48,%rsp
+   b:	48 8b 47 40          	mov    0x40(%rdi),%rax
+   f:	48 89 44 24 40       	mov    %rax,0x40(%rsp)
+  14:	0f 10 07             	movups (%rdi),%xmm0
+  17:	0f 10 4f 10          	movups 0x10(%rdi),%xmm1
+  1b:	0f 10 57 20          	movups 0x20(%rdi),%xmm2
+  1f:	0f 10 5f 30          	movups 0x30(%rdi),%xmm3
+  23:	0f 29 5c 24 30       	movaps %xmm3,0x30(%rsp)
+  28:	0f 29 54 24 20       	movaps %xmm2,0x20(%rsp)
+  2d:	0f 29 4c 24 10       	movaps %xmm1,0x10(%rsp)
+  32:	0f 29 04 24          	movaps %xmm0,(%rsp)
+  36:	4c 8b 36             	mov    (%rsi),%r14
+  39:	4c 8b 7e 08          	mov    0x8(%rsi),%r15
+  3d:	4f 8d 24 bf          	lea    (%r15,%r15,4),%r12
+  41:	49 c1 e4 02          	shl    $0x2,%r12
+  45:	4c 03 66 10          	add    0x10(%rsi),%r12
+  49:	48 89 e3             	mov    %rsp,%rbx
+  4c:	0f 1f 40 00          	nopl   0x0(%rax)
+  50:	48 89 df             	mov    %rbx,%rdi
+  53:	e8 00 00 00 00       	call   58 <collect_history_keys+0x58>
+			54: R_X86_64_PLT32	next_key-0x4
+  58:	48 85 c0             	test   %rax,%rax
+  5b:	74 19                	je     76 <collect_history_keys+0x76>
+  5d:	8b 48 10             	mov    0x10(%rax),%ecx
+  60:	41 89 4c 24 10       	mov    %ecx,0x10(%r12)
+  65:	0f 10 00             	movups (%rax),%xmm0
+  68:	41 0f 11 04 24       	movups %xmm0,(%r12)
+  6d:	49 ff c7             	inc    %r15
+  70:	49 83 c4 14          	add    $0x14,%r12
+  74:	eb da                	jmp    50 <collect_history_keys+0x50>
+  76:	4d 89 3e             	mov    %r15,(%r14)
+  79:	48 83 c4 48          	add    $0x48,%rsp
+  7d:	5b                   	pop    %rbx
+  7e:	41 5c                	pop    %r12
+  80:	41 5e                	pop    %r14
+  82:	41 5f                	pop    %r15
+  84:	c3                   	ret
+  85:	4d 89 3e             	mov    %r15,(%r14)
+  88:	48 89 c7             	mov    %rax,%rdi
+  8b:	e8 00 00 00 00       	call   90 <collect_history_keys+0x90>
+			8c: R_X86_64_PLT32	_Unwind_Resume-0x4

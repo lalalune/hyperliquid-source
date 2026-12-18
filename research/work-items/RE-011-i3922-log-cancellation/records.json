@@ -1,0 +1,1337 @@
+{
+  "packet": "RE-011-i3922-log-cancellation",
+  "component": "evm-rpc",
+  "issue": 3922,
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "compiler": "rustc 1.95.0 (59807616e 2026-04-14)",
+  "inputs": {
+    "research/work-items/RE-011-i3922-log-cancellation/logs.rs": "8413d487a50c33458c618e4c604d919276df0ddb6c49feb8272e18b38546171d",
+    "research/work-items/RE-011-node115-evm-rpc-closure/records.json": "4c4253032d2c7792f7d431e83176d1b1172d9a35dae2759fccd1874200184d7a",
+    "research/work-items/RE-011-i3922-receipt-cancellation/verify.py": "7dc2afc26e50fe021bc11d9630cccc58c6ce3352dead8fddef7173443d6c4406",
+    "research/work-items/RE-011-node115-evm-rpc-identity-batch-4/records.json": "5c4c6eedc1be24cfb7b9b018c5d79a295418e470c3703c84526224183b80d291",
+    "research/work-items/RE-011-node115-evm-rpc-identity-batch-7/verify.py": "03d27b1071c6340a0cc53e6dcb555c43f09c3fd6a83b210f77d3d08ed17d62b4",
+    "research/work-items/RE-011-node115-evm-rpc-identity-batch-6/verify.py": "a028db2ccb0e8e5d63879aad274e684c7c3d8ff46a1a00d14c82b9c3753c3ab2"
+  },
+  "records": [
+    {
+      "method": "eth_getLogs",
+      "symbol": "_ZN4core3ptr68drop_in_place$LT$logs..Server..logs..$u7b$$u7b$closure$u7d$$u7d$$GT$17hba70390d1d300b34E",
+      "start": 43953040,
+      "end": 43953171,
+      "fde": {
+        "fde": 18241216,
+        "cie": 17028612,
+        "start": 43953040,
+        "end": 43953171,
+        "lsda": 2410792
+      },
+      "lsda_hex": "ff9b1901141e055f002a054d002f3a000069057d016e1500007f000000000000",
+      "call_sites": [
+        [
+          30,
+          5,
+          95
+        ],
+        [
+          42,
+          5,
+          77
+        ],
+        [
+          47,
+          58,
+          0
+        ],
+        [
+          105,
+          5,
+          125
+        ],
+        [
+          110,
+          21,
+          0
+        ]
+      ],
+      "relocations": [
+        {
+          "offset": 31,
+          "width": 4,
+          "type": 4,
+          "addend": -4,
+          "symbol": "_ZN52_$LT$logs..Scan$u20$as$u20$core..ops..drop..Drop$GT$4drop17h49e601dd367c7791E",
+          "target": "0x29e8830"
+        },
+        {
+          "offset": 43,
+          "width": 4,
+          "type": 4,
+          "addend": -4,
+          "symbol": "_ZN53_$LT$logs..Store$u20$as$u20$core..ops..drop..Drop$GT$4drop17h4bd3cb478eab4850E",
+          "target": "0x29e4c10"
+        },
+        {
+          "offset": 73,
+          "width": 4,
+          "type": 4,
+          "addend": -4,
+          "symbol": "_ZN54_$LT$logs..Filter$u20$as$u20$core..ops..drop..Drop$GT$4drop17ha7f60b05e3f8a8f3E",
+          "target": "0x29ee290"
+        },
+        {
+          "offset": 91,
+          "width": 4,
+          "type": 4,
+          "addend": -4,
+          "symbol": "_Unwind_Resume",
+          "target": "0x63f0a50"
+        },
+        {
+          "offset": 106,
+          "width": 4,
+          "type": 4,
+          "addend": -4,
+          "symbol": "_ZN53_$LT$logs..Store$u20$as$u20$core..ops..drop..Drop$GT$4drop17h4bd3cb478eab4850E",
+          "target": "0x29e4c10"
+        },
+        {
+          "offset": 121,
+          "width": 4,
+          "type": 4,
+          "addend": -4,
+          "symbol": "_Unwind_Resume",
+          "target": "0x63f0a50"
+        },
+        {
+          "offset": 127,
+          "width": 4,
+          "type": 9,
+          "addend": -4,
+          "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+          "target": "0x64df4c0"
+        }
+      ],
+      "source_offset": 0,
+      "source_body_sha256": "74e8085149c1f3a7482bb678997880693c209ad802ce2874c83abbefda87a468",
+      "target_body_sha256": "3a0cd71b7392a28de9e788695841f2f05f5566c20b262d59f97809367ba8dc94",
+      "comparison": {
+        "bytes": 131,
+        "raw_equal_bytes": 105,
+        "relocation_bytes": 28,
+        "non_relocation_bytes": 103,
+        "equal_non_relocation_bytes": 103,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          31,
+          32,
+          33,
+          34,
+          43,
+          44,
+          45,
+          46,
+          73,
+          74,
+          91,
+          92,
+          93,
+          94,
+          106,
+          107,
+          108,
+          109,
+          121,
+          122,
+          123,
+          124,
+          127,
+          128,
+          129,
+          130
+        ],
+        "non_relocation_difference_offsets": []
+      }
+    }
+  ],
+  "census": {
+    "handler_tables": {
+      "eth_call": {
+        "poll": 47220704,
+        "lea": 47222946,
+        "table": 105142376,
+        "size": 2224,
+        "align": 16,
+        "drop": 43951744,
+        "handler": 44212448
+      },
+      "eth_estimateGas": {
+        "poll": 47211248,
+        "lea": 47212548,
+        "table": 105141704,
+        "size": 2208,
+        "align": 16,
+        "drop": 43953616,
+        "handler": 44180928
+      },
+      "eth_feeHistory": {
+        "poll": 47234784,
+        "lea": 47237067,
+        "table": 105141648,
+        "size": 760,
+        "align": 8,
+        "drop": 43953408,
+        "handler": 44170528
+      },
+      "eth_getBlockByHash": {
+        "poll": 47203648,
+        "lea": 47204644,
+        "table": 105141760,
+        "size": 552,
+        "align": 8,
+        "drop": 43954768,
+        "handler": 44184400
+      },
+      "eth_getBlockByNumber": {
+        "poll": 47208624,
+        "lea": 47209484,
+        "table": 105141872,
+        "size": 464,
+        "align": 8,
+        "drop": 43955040,
+        "handler": 44189824
+      },
+      "eth_getBlockReceipts": {
+        "poll": 47239824,
+        "lea": 47241166,
+        "table": 105141816,
+        "size": 512,
+        "align": 8,
+        "drop": 43954928,
+        "handler": 44185824
+      },
+      "eth_getBlockTransactionCountByHash": {
+        "poll": 47201360,
+        "lea": 47202135,
+        "table": 105142152,
+        "size": 552,
+        "align": 8,
+        "drop": 43956560,
+        "handler": 44207232
+      },
+      "eth_getBlockTransactionCountByNumber": {
+        "poll": 47227616,
+        "lea": 47228290,
+        "table": 105142208,
+        "size": 464,
+        "align": 8,
+        "drop": 43956672,
+        "handler": 44208912
+      },
+      "eth_getLogs": {
+        "poll": 47214480,
+        "lea": 47216632,
+        "table": 105142432,
+        "size": 1944,
+        "align": 8,
+        "drop": 43953040,
+        "handler": 44223344
+      },
+      "eth_getTransactionByBlockHashAndIndex": {
+        "poll": 47229840,
+        "lea": 47230717,
+        "table": 105142264,
+        "size": 584,
+        "align": 8,
+        "drop": 43957296,
+        "handler": 44210016
+      },
+      "eth_getTransactionByBlockNumberAndIndex": {
+        "poll": 47218192,
+        "lea": 47218986,
+        "table": 105142320,
+        "size": 488,
+        "align": 8,
+        "drop": 43957872,
+        "handler": 44211504
+      },
+      "eth_getTransactionByHash": {
+        "poll": 47232400,
+        "lea": 47233162,
+        "table": 105141928,
+        "size": 568,
+        "align": 8,
+        "drop": 43955616,
+        "handler": 44197792
+      },
+      "eth_getTransactionReceipt": {
+        "poll": 47225232,
+        "lea": 47225994,
+        "table": 105141984,
+        "size": 512,
+        "align": 8,
+        "drop": 43955728,
+        "handler": 44199232
+      },
+      "eth_getSystemTxsByBlockHash": {
+        "poll": 47243216,
+        "lea": 47243987,
+        "table": 105142040,
+        "size": 576,
+        "align": 8,
+        "drop": 43956032,
+        "handler": 44204800
+      },
+      "eth_getSystemTxsByBlockNumber": {
+        "poll": 47206400,
+        "lea": 47207065,
+        "table": 105142096,
+        "size": 480,
+        "align": 8,
+        "drop": 43956448,
+        "handler": 44206304
+      }
+    },
+    "fdes": [
+      {
+        "start": 36888464,
+        "end": 36888558,
+        "sha256": "f263733de751aab7da4b96a4fb04a6ee9409c7c27a7ee50e58214a45f13593cd",
+        "roles": [
+          {
+            "role": "prior location reference",
+            "method": null
+          }
+        ]
+      },
+      {
+        "start": 36888560,
+        "end": 36890565,
+        "sha256": "c0f085b312569d58b6a8a0f3eda988a2a0613022a68d93dcb48a557ab5cec25c",
+        "roles": [
+          {
+            "role": "prior location reference",
+            "method": null
+          }
+        ]
+      },
+      {
+        "start": 43951744,
+        "end": 43952341,
+        "sha256": "362eee650a0ce39fa3430ef650fb8fff6dbb77a15c548b3c913e98ce0dbfc829",
+        "roles": [
+          {
+            "role": "handler drop",
+            "method": "eth_call"
+          }
+        ]
+      },
+      {
+        "start": 43953040,
+        "end": 43953171,
+        "sha256": "3a0cd71b7392a28de9e788695841f2f05f5566c20b262d59f97809367ba8dc94",
+        "roles": [
+          {
+            "role": "handler drop",
+            "method": "eth_getLogs"
+          }
+        ]
+      },
+      {
+        "start": 43953408,
+        "end": 43953494,
+        "sha256": "ee85544a6f0e84323ad8bab86298f533bd4d6f27441beca37298b171b8267d2b",
+        "roles": [
+          {
+            "role": "handler drop",
+            "method": "eth_feeHistory"
+          }
+        ]
+      },
+      {
+        "start": 43953616,
+        "end": 43953967,
+        "sha256": "88d4565e6ba0c93e68a72b69a7b272420f0780c211530384c4afd4cf4f56f47b",
+        "roles": [
+          {
+            "role": "handler drop",
+            "method": "eth_estimateGas"
+          }
+        ]
+      },
+      {
+        "start": 43954768,
+        "end": 43954879,
+        "sha256": "f7cc3249c6d39b60140cde54311a5192e6734761ea3be4490d579aa4868f0c27",
+        "roles": [
+          {
+            "role": "handler drop",
+            "method": "eth_getBlockByHash"
+          }
+        ]
+      },
+      {
+        "start": 43954928,
+        "end": 43955030,
+        "sha256": "a17bccf3d03b2efa78f3b6eb30da52de3c46aad7a4784420fb7f5c1c32890ee1",
+        "roles": [
+          {
+            "role": "handler drop",
+            "method": "eth_getBlockReceipts"
+          }
+        ]
+      },
+      {
+        "start": 43955040,
+        "end": 43955142,
+        "sha256": "6734472d04277bc4d9ff201f2964085bbee083b93b7e752ffdc04301e39498d8",
+        "roles": [
+          {
+            "role": "handler drop",
+            "method": "eth_getBlockByNumber"
+          }
+        ]
+      },
+      {
+        "start": 43955616,
+        "end": 43955727,
+        "sha256": "67bf91b9163c62a5f26c81479de3cbbf04dd595c163aa01e0544f7f44a2ed8fc",
+        "roles": [
+          {
+            "role": "handler drop",
+            "method": "eth_getTransactionByHash"
+          }
+        ]
+      },
+      {
+        "start": 43955728,
+        "end": 43955830,
+        "sha256": "5a99ed093b15334ffae5529fcce159c8aace06a20e2b85001024d592685a9d66",
+        "roles": [
+          {
+            "role": "handler drop",
+            "method": "eth_getTransactionReceipt"
+          }
+        ]
+      },
+      {
+        "start": 43956032,
+        "end": 43956143,
+        "sha256": "da1e7a851c3a62e605b0011f9321361d6b3ed69c0aa5fcc32c1f4175eac2979d",
+        "roles": [
+          {
+            "role": "handler drop",
+            "method": "eth_getSystemTxsByBlockHash"
+          }
+        ]
+      },
+      {
+        "start": 43956448,
+        "end": 43956550,
+        "sha256": "9aa9f2ba65fd1875fb2d8edeca858dbdd83cc485098fb182b5db44d3d3ea9d1f",
+        "roles": [
+          {
+            "role": "handler drop",
+            "method": "eth_getSystemTxsByBlockNumber"
+          }
+        ]
+      },
+      {
+        "start": 43956560,
+        "end": 43956671,
+        "sha256": "6ae2c5a3bbc07ba6aaae2dd45ccd8dae58af9d9a7b1d7d4850958adc5981607b",
+        "roles": [
+          {
+            "role": "handler drop",
+            "method": "eth_getBlockTransactionCountByHash"
+          }
+        ]
+      },
+      {
+        "start": 43956672,
+        "end": 43956774,
+        "sha256": "b12f2ae67f78cdd9f35fb6d772a782158b218b6ffe21593a4963340cef778ee1",
+        "roles": [
+          {
+            "role": "handler drop",
+            "method": "eth_getBlockTransactionCountByNumber"
+          }
+        ]
+      },
+      {
+        "start": 43957296,
+        "end": 43957407,
+        "sha256": "3621458919695ed5dee8dfdafdf0c0790cd44e599da7aa9aad130445952910ba",
+        "roles": [
+          {
+            "role": "handler drop",
+            "method": "eth_getTransactionByBlockHashAndIndex"
+          }
+        ]
+      },
+      {
+        "start": 43957872,
+        "end": 43957974,
+        "sha256": "154fbb81ca61aa629f62abfd4abd41dc3fc92050196976c478b1ba14ddd4f113",
+        "roles": [
+          {
+            "role": "handler drop",
+            "method": "eth_getTransactionByBlockNumberAndIndex"
+          }
+        ]
+      },
+      {
+        "start": 45225424,
+        "end": 45228038,
+        "sha256": "f58459d09630e799457110e12955f72952b955a01c1ad64c2e0ff6868e2dc0ee",
+        "roles": [
+          {
+            "role": "prior location reference",
+            "method": null
+          }
+        ]
+      },
+      {
+        "start": 45260672,
+        "end": 45263206,
+        "sha256": "4554e7b270f11e56cbad0ce1126183294dd37016d20fc827a69a2e7ed9019863",
+        "roles": [
+          {
+            "role": "prior location reference",
+            "method": null
+          }
+        ]
+      },
+      {
+        "start": 47183744,
+        "end": 47184692,
+        "sha256": "5ecfbcba0082c86da8cd5824dddafa1682d7c3c6f7c1d3795693d4b8b117d10e",
+        "roles": [
+          {
+            "role": "callback",
+            "method": "eth_usingBigBlocks"
+          }
+        ]
+      },
+      {
+        "start": 47185232,
+        "end": 47186571,
+        "sha256": "29c0354c25ccf9d3f3a50b3b925a9a6249ad56cfca8eee3b89742279000dcf70",
+        "roles": [
+          {
+            "role": "callback",
+            "method": "eth_getTransactionCount"
+          }
+        ]
+      },
+      {
+        "start": 47186576,
+        "end": 47187972,
+        "sha256": "2226e6028d81e99bc5c9d62fe1a2e1b450ecae383dbcd7c122ed6f6df1d2b59c",
+        "roles": [
+          {
+            "role": "callback",
+            "method": "eth_getCode"
+          }
+        ]
+      },
+      {
+        "start": 47187984,
+        "end": 47188463,
+        "sha256": "743cdc0425af36017af36e8e2882b9896eeb29ebe547eb3600368ef4118d99d3",
+        "roles": [
+          {
+            "role": "callback",
+            "method": "eth_blockNumber"
+          }
+        ]
+      },
+      {
+        "start": 47188464,
+        "end": 47189881,
+        "sha256": "a377a6b6b8b4a531d8ce2603f5a1c2a99cdee81651516343a492e59d7be17a78",
+        "roles": [
+          {
+            "role": "callback",
+            "method": "eth_getBalance"
+          }
+        ]
+      },
+      {
+        "start": 47189888,
+        "end": 47190156,
+        "sha256": "32b28278c97f76c84521fa6e7e1d47bc6116361c737cfcd69ae2fd4eb32486e9",
+        "roles": [
+          {
+            "role": "callback",
+            "method": "eth_syncing"
+          }
+        ]
+      },
+      {
+        "start": 47190160,
+        "end": 47190446,
+        "sha256": "bdc81805e66170c08ec1df59caa40c94cbe47b9385479bc57efc2f83ef75922d",
+        "roles": [
+          {
+            "role": "callback",
+            "method": "eth_maxPriorityFeePerGas"
+          }
+        ]
+      },
+      {
+        "start": 47190448,
+        "end": 47190927,
+        "sha256": "2edaa5f2a86302c4c44741fbdbfbc1a20222ec80078ba5e2dbe0d69bb0bb6c53",
+        "roles": [
+          {
+            "role": "callback",
+            "method": "eth_gasPrice"
+          }
+        ]
+      },
+      {
+        "start": 47190928,
+        "end": 47191318,
+        "sha256": "5bdd74c35f255b7c9e3716394c566b2d14f300ca1f76d35b7bda5138028c03f4",
+        "roles": [
+          {
+            "role": "callback",
+            "method": "eth_chainId"
+          }
+        ]
+      },
+      {
+        "start": 47191760,
+        "end": 47192239,
+        "sha256": "66e84806563d3e20a6e729e14eccffcbf68280bc0c4e12f767a9952461fea8aa",
+        "roles": [
+          {
+            "role": "callback",
+            "method": "eth_bigBlockGasPrice"
+          }
+        ]
+      },
+      {
+        "start": 47192240,
+        "end": 47195349,
+        "sha256": "01074e2a9420be4ba9183068315b56b6639cd5eb6a1eba69ba14b071391196ea",
+        "roles": [
+          {
+            "role": "callback",
+            "method": "eth_getStorageAt"
+          }
+        ]
+      },
+      {
+        "start": 47198720,
+        "end": 47198891,
+        "sha256": "a41e1e1506cab85f84c007ccf4d7294134a51914584ba4737b316a8ec40f6369",
+        "roles": [
+          {
+            "role": "callback",
+            "method": "eth_call"
+          }
+        ]
+      },
+      {
+        "start": 47198896,
+        "end": 47199067,
+        "sha256": "505c1d4ef73819a8c736275b3806d3144aa176cd312f90e802fcfbce07a9f990",
+        "roles": [
+          {
+            "role": "callback",
+            "method": "eth_feeHistory"
+          }
+        ]
+      },
+      {
+        "start": 47199072,
+        "end": 47199243,
+        "sha256": "258c5fbb855cc3b1c69d7bd93ddb7d8f6940f37e2930f3341b939e197cf9843e",
+        "roles": [
+          {
+            "role": "callback",
+            "method": "eth_getBlockTransactionCountByNumber"
+          }
+        ]
+      },
+      {
+        "start": 47199248,
+        "end": 47199419,
+        "sha256": "e1fd1d04581efc1d628f924894501ae315f596fba6bff1f349d31b851f77d91f",
+        "roles": [
+          {
+            "role": "callback",
+            "method": "eth_getBlockReceipts"
+          }
+        ]
+      },
+      {
+        "start": 47199424,
+        "end": 47199595,
+        "sha256": "af9291dd6bfa76fd78a1d0b72f676651386fd5f26f8494220ecc3e88a6c76e51",
+        "roles": [
+          {
+            "role": "callback",
+            "method": "eth_getTransactionByBlockNumberAndIndex"
+          }
+        ]
+      },
+      {
+        "start": 47199600,
+        "end": 47199771,
+        "sha256": "6a130d6a7f3b88540e708a6a2e3753c8a5ccf0476b9cd772d5af09e62e25a350",
+        "roles": [
+          {
+            "role": "callback",
+            "method": "eth_getTransactionReceipt"
+          }
+        ]
+      },
+      {
+        "start": 47199776,
+        "end": 47199947,
+        "sha256": "fa9769f3e975ceb15105efe2582da0e020d651a63779eccc5e0cd27407b64b13",
+        "roles": [
+          {
+            "role": "callback",
+            "method": "eth_getTransactionByBlockHashAndIndex"
+          }
+        ]
+      },
+      {
+        "start": 47199952,
+        "end": 47200123,
+        "sha256": "3447ea889be692529f3e676fd1c6a9760198c4b5bfb3d1a707e9734182083bb0",
+        "roles": [
+          {
+            "role": "callback",
+            "method": "eth_getSystemTxsByBlockNumber"
+          }
+        ]
+      },
+      {
+        "start": 47200128,
+        "end": 47200299,
+        "sha256": "d1874d6ac907f692b0f046f7accee2a5b0f3409ad60de892e5bfc3d6d3122f76",
+        "roles": [
+          {
+            "role": "callback",
+            "method": "eth_getTransactionByHash"
+          }
+        ]
+      },
+      {
+        "start": 47200304,
+        "end": 47200475,
+        "sha256": "08001e13563f1096dd6162d4afedfb834938581f460de68cc7cfb852073d17dc",
+        "roles": [
+          {
+            "role": "callback",
+            "method": "eth_getBlockByHash"
+          }
+        ]
+      },
+      {
+        "start": 47200480,
+        "end": 47200651,
+        "sha256": "401db874fa7b6c370fdc764c3f40a5de8347d1dfff489273a3caad0497ea4e90",
+        "roles": [
+          {
+            "role": "callback",
+            "method": "eth_getBlockByNumber"
+          }
+        ]
+      },
+      {
+        "start": 47200656,
+        "end": 47200827,
+        "sha256": "e18008df3be3328b46b980874df807c73ce5a4d9a35f588ec98e89987813fd65",
+        "roles": [
+          {
+            "role": "callback",
+            "method": "eth_getBlockTransactionCountByHash"
+          }
+        ]
+      },
+      {
+        "start": 47200832,
+        "end": 47201003,
+        "sha256": "76c618f71f07d26b51317cab8d09ff653ea90b63eaa4f422058ff6f2803bbec9",
+        "roles": [
+          {
+            "role": "callback",
+            "method": "eth_getLogs"
+          }
+        ]
+      },
+      {
+        "start": 47201008,
+        "end": 47201179,
+        "sha256": "6ff7062e0c498926849ef785e3c394eaf3ba8be08d1da4f52bcf0b5d4690198e",
+        "roles": [
+          {
+            "role": "callback",
+            "method": "eth_getSystemTxsByBlockHash"
+          }
+        ]
+      },
+      {
+        "start": 47201184,
+        "end": 47201355,
+        "sha256": "070cd8bbf8107a4836667ae9a92147de58e84a0b8c05cc447f1c02a33712dc4d",
+        "roles": [
+          {
+            "role": "callback",
+            "method": "eth_estimateGas"
+          }
+        ]
+      },
+      {
+        "start": 47201360,
+        "end": 47203633,
+        "sha256": "36f4262c7ecac08a419ec0cb56ee378c3c72e1f9c5ce6442b721b11fa0def03f",
+        "roles": [
+          {
+            "role": "prior location reference",
+            "method": null
+          },
+          {
+            "role": "request poll",
+            "method": "eth_getBlockTransactionCountByHash"
+          }
+        ]
+      },
+      {
+        "start": 47203648,
+        "end": 47206392,
+        "sha256": "2a72a979253e3a7ed150eeabe4daff808c4838c670ad03e43c04cd45ccefba83",
+        "roles": [
+          {
+            "role": "prior location reference",
+            "method": null
+          },
+          {
+            "role": "request poll",
+            "method": "eth_getBlockByHash"
+          }
+        ]
+      },
+      {
+        "start": 47206400,
+        "end": 47208614,
+        "sha256": "21578eaccfc0894da6cab96000a7fa3fa7eb22b923c41fad689b7aede001fa63",
+        "roles": [
+          {
+            "role": "prior location reference",
+            "method": null
+          },
+          {
+            "role": "request poll",
+            "method": "eth_getSystemTxsByBlockNumber"
+          }
+        ]
+      },
+      {
+        "start": 47208624,
+        "end": 47211244,
+        "sha256": "ee6421816a3e46415ccffae98f7aa005704404d0bf77566cce5a556d14862622",
+        "roles": [
+          {
+            "role": "prior location reference",
+            "method": null
+          },
+          {
+            "role": "request poll",
+            "method": "eth_getBlockByNumber"
+          }
+        ]
+      },
+      {
+        "start": 47211248,
+        "end": 47214470,
+        "sha256": "d2b9807a4fdbf5314547cf0e8cde004779ec4db7d26d66ad33a83d00acd0d464",
+        "roles": [
+          {
+            "role": "prior location reference",
+            "method": null
+          },
+          {
+            "role": "request poll",
+            "method": "eth_estimateGas"
+          }
+        ]
+      },
+      {
+        "start": 47214480,
+        "end": 47218186,
+        "sha256": "9204206f63560de6fe7bebeb6156600111e361de9813112c1f2b6515bdb52061",
+        "roles": [
+          {
+            "role": "prior location reference",
+            "method": null
+          },
+          {
+            "role": "request poll",
+            "method": "eth_getLogs"
+          }
+        ]
+      },
+      {
+        "start": 47218192,
+        "end": 47220694,
+        "sha256": "863153fba8a47ec8605feee9b61c92d705823f32c6b8b4628d9f1cb334334ab9",
+        "roles": [
+          {
+            "role": "prior location reference",
+            "method": null
+          },
+          {
+            "role": "request poll",
+            "method": "eth_getTransactionByBlockNumberAndIndex"
+          }
+        ]
+      },
+      {
+        "start": 47220704,
+        "end": 47225222,
+        "sha256": "113f1730ee43d4ecaf1778f3565eb2c70d88e9ce5d39649683f23f459652c596",
+        "roles": [
+          {
+            "role": "prior location reference",
+            "method": null
+          },
+          {
+            "role": "request poll",
+            "method": "eth_call"
+          }
+        ]
+      },
+      {
+        "start": 47225232,
+        "end": 47227601,
+        "sha256": "276662a90c9ed6b4992c2234afbe9d3aa8ba9711d482d71268a77d8572cacb5d",
+        "roles": [
+          {
+            "role": "prior location reference",
+            "method": null
+          },
+          {
+            "role": "request poll",
+            "method": "eth_getTransactionReceipt"
+          }
+        ]
+      },
+      {
+        "start": 47227616,
+        "end": 47229830,
+        "sha256": "771051a270312befd1434d44550dbd8db1c61dea08c40697b79ab621026285cc",
+        "roles": [
+          {
+            "role": "prior location reference",
+            "method": null
+          },
+          {
+            "role": "request poll",
+            "method": "eth_getBlockTransactionCountByNumber"
+          }
+        ]
+      },
+      {
+        "start": 47229840,
+        "end": 47232391,
+        "sha256": "5fbcd141f8a30b562c66b259c948050a2e3ef77568868ded97f859500e324ebe",
+        "roles": [
+          {
+            "role": "prior location reference",
+            "method": null
+          },
+          {
+            "role": "request poll",
+            "method": "eth_getTransactionByBlockHashAndIndex"
+          }
+        ]
+      },
+      {
+        "start": 47232400,
+        "end": 47234769,
+        "sha256": "c26c952397cb0e8d2c2aaadfc003eafd96720fd5620bb3805ae12a6e7047bf54",
+        "roles": [
+          {
+            "role": "prior location reference",
+            "method": null
+          },
+          {
+            "role": "request poll",
+            "method": "eth_getTransactionByHash"
+          }
+        ]
+      },
+      {
+        "start": 47234784,
+        "end": 47239810,
+        "sha256": "7ae0114652d6c41ef30f2074fe2c64b0c2bc9466ed0631b633c80e65611ea2cb",
+        "roles": [
+          {
+            "role": "prior location reference",
+            "method": null
+          },
+          {
+            "role": "request poll",
+            "method": "eth_feeHistory"
+          }
+        ]
+      },
+      {
+        "start": 47239824,
+        "end": 47243210,
+        "sha256": "cf2fe8f04652438a9c161f82e95c2962814c1ed7e0004cb57047283127fc1ce4",
+        "roles": [
+          {
+            "role": "prior location reference",
+            "method": null
+          },
+          {
+            "role": "request poll",
+            "method": "eth_getBlockReceipts"
+          }
+        ]
+      },
+      {
+        "start": 47243216,
+        "end": 47245483,
+        "sha256": "ac4801fc5a351874c3e9524de3a36e09c552d69b88ebe4e00400f8a756140cd9",
+        "roles": [
+          {
+            "role": "prior location reference",
+            "method": null
+          },
+          {
+            "role": "request poll",
+            "method": "eth_getSystemTxsByBlockHash"
+          }
+        ]
+      },
+      {
+        "start": 48058576,
+        "end": 48058723,
+        "sha256": "6210b35d02bc2cb96a35d3926a4691e50c1be3be991705a0f3b1a9d67bd1093d",
+        "roles": [
+          {
+            "role": "once",
+            "method": "eth_blockNumber"
+          }
+        ]
+      },
+      {
+        "start": 48058896,
+        "end": 48059043,
+        "sha256": "b5df7dfd5ca16906627d987d7c6b418d0a16604372e03baa1317cd193919a6c5",
+        "roles": [
+          {
+            "role": "once",
+            "method": "eth_gasPrice"
+          }
+        ]
+      },
+      {
+        "start": 48059056,
+        "end": 48059290,
+        "sha256": "275e9f9c0aabd448d9b055a8b6f179cce9eb732f5c6c85256b8e4d1a2aee7491",
+        "roles": [
+          {
+            "role": "once",
+            "method": "eth_getTransactionReceipt"
+          }
+        ]
+      },
+      {
+        "start": 48059296,
+        "end": 48059530,
+        "sha256": "121099d9b8182a092c555915f459b0713eeeaa0b6a78b4aedeb8d77dea882d19",
+        "roles": [
+          {
+            "role": "once",
+            "method": "eth_getLogs"
+          }
+        ]
+      },
+      {
+        "start": 48059536,
+        "end": 48059770,
+        "sha256": "24ed8fdd4f9005390240a09a9ec7e05567a29631ae4778d073e52eafe184ae34",
+        "roles": [
+          {
+            "role": "once",
+            "method": "eth_getBlockTransactionCountByNumber"
+          }
+        ]
+      },
+      {
+        "start": 48059776,
+        "end": 48060010,
+        "sha256": "c47ee4640247eda828f97fea0daaa878366682bb0468732a9e07e5796be917dd",
+        "roles": [
+          {
+            "role": "once",
+            "method": "eth_getBlockByNumber"
+          }
+        ]
+      },
+      {
+        "start": 48060016,
+        "end": 48060250,
+        "sha256": "f94da21423ca32d3c4ed0e02e41a88816204471c93f5f66d6cf5d66744e325e7",
+        "roles": [
+          {
+            "role": "once",
+            "method": "eth_getTransactionByBlockNumberAndIndex"
+          }
+        ]
+      },
+      {
+        "start": 48060256,
+        "end": 48060403,
+        "sha256": "78b46ae3238c867d17662423f5eb17212e056167987714cec54fce13f720f3ac",
+        "roles": [
+          {
+            "role": "once",
+            "method": "eth_getTransactionCount"
+          }
+        ]
+      },
+      {
+        "start": 48060416,
+        "end": 48060563,
+        "sha256": "bfeec99357b5a3a578bd60980984165bc1e9829d727d8fecc28c96fab2ed4c5b",
+        "roles": [
+          {
+            "role": "once",
+            "method": "eth_chainId"
+          }
+        ]
+      },
+      {
+        "start": 48060672,
+        "end": 48060906,
+        "sha256": "98f71b66f4b1fdb52df89eecb8f5b293bf81d844cdbad88868449ecb8859c071",
+        "roles": [
+          {
+            "role": "once",
+            "method": "eth_getTransactionByHash"
+          }
+        ]
+      },
+      {
+        "start": 48060912,
+        "end": 48061146,
+        "sha256": "f60bae38e944546b43851eaa8e5a1761bf4a6d4d76fbc66bf9985a7d01c7af98",
+        "roles": [
+          {
+            "role": "once",
+            "method": "eth_getBlockTransactionCountByHash"
+          }
+        ]
+      },
+      {
+        "start": 48061152,
+        "end": 48061294,
+        "sha256": "ec6b4c567ff764b61e7ac1481ea83b9b433ecaad49f32d47c824ce754c9050e7",
+        "roles": [
+          {
+            "role": "once",
+            "method": "eth_maxPriorityFeePerGas"
+          }
+        ]
+      },
+      {
+        "start": 48061296,
+        "end": 48061530,
+        "sha256": "60c09cbdc1405225260dbc74d6b60040ec8115270e9251ef6890914f24cbd139",
+        "roles": [
+          {
+            "role": "once",
+            "method": "eth_getSystemTxsByBlockHash"
+          }
+        ]
+      },
+      {
+        "start": 48061536,
+        "end": 48061683,
+        "sha256": "4491bee71db68dd2b0f1c90ba4c9d5395824d65cac095a9857312e9f3f9610b5",
+        "roles": [
+          {
+            "role": "once",
+            "method": "eth_getBalance"
+          }
+        ]
+      },
+      {
+        "start": 48061696,
+        "end": 48061930,
+        "sha256": "ff1f4be3738b5a573e8ebe1326fe7d68450c1e82dbdbeedba16fbe440f48eacc",
+        "roles": [
+          {
+            "role": "once",
+            "method": "eth_getBlockReceipts"
+          }
+        ]
+      },
+      {
+        "start": 48062096,
+        "end": 48062330,
+        "sha256": "db0723daf93f647c3212d7fc9189315695e1fd363790182c83d71b3462ef7af8",
+        "roles": [
+          {
+            "role": "once",
+            "method": "eth_getTransactionByBlockHashAndIndex"
+          }
+        ]
+      },
+      {
+        "start": 48062704,
+        "end": 48062851,
+        "sha256": "f123902e368c66257859aeeaeb2694b70ce8d4a39a163979558c9553e4f0cdd9",
+        "roles": [
+          {
+            "role": "once",
+            "method": "eth_getStorageAt"
+          }
+        ]
+      },
+      {
+        "start": 48062864,
+        "end": 48063011,
+        "sha256": "4cfb2123f8398909d67ccb5ceed14c9aa6efec67c135cf03cb3788870cf7db67",
+        "roles": [
+          {
+            "role": "once",
+            "method": "eth_usingBigBlocks"
+          }
+        ]
+      },
+      {
+        "start": 48063024,
+        "end": 48063258,
+        "sha256": "ab8f7c232b184564a3c4b379d08f3b5333fd09b79d553e54bace28642310a55b",
+        "roles": [
+          {
+            "role": "once",
+            "method": "eth_getSystemTxsByBlockNumber"
+          }
+        ]
+      },
+      {
+        "start": 48063264,
+        "end": 48063498,
+        "sha256": "9612dc066336db2a26dce1e130f3971e9b00855920d4703e37634be0d837d7ab",
+        "roles": [
+          {
+            "role": "once",
+            "method": "eth_getBlockByHash"
+          }
+        ]
+      },
+      {
+        "start": 48063504,
+        "end": 48063646,
+        "sha256": "70957d4783b26ce2d08fed3a30c7595c59317b745c78d4b2737757471297df20",
+        "roles": [
+          {
+            "role": "once",
+            "method": "eth_syncing"
+          }
+        ]
+      },
+      {
+        "start": 48063648,
+        "end": 48063795,
+        "sha256": "2a35a02e77bfc9c0826a7e808a86343b857bf2c13253ec45bdd26fb0fcb6233b",
+        "roles": [
+          {
+            "role": "once",
+            "method": "eth_getCode"
+          }
+        ]
+      },
+      {
+        "start": 48063808,
+        "end": 48063955,
+        "sha256": "c41cb5c88504093eab48171cef9e1afadb777a9b219df0b7baf16a9c490f3414",
+        "roles": [
+          {
+            "role": "once",
+            "method": "eth_bigBlockGasPrice"
+          }
+        ]
+      },
+      {
+        "start": 48063968,
+        "end": 48064202,
+        "sha256": "cabcc4edef4c7220aa9efddaab37a987d17ae544e168ebfaedcb33aacad1ece1",
+        "roles": [
+          {
+            "role": "once",
+            "method": "eth_estimateGas"
+          }
+        ]
+      },
+      {
+        "start": 48064208,
+        "end": 48064442,
+        "sha256": "40ead276166798f5a588e536597c96d431aa388ecb733c0a64da8f2b06d9329d",
+        "roles": [
+          {
+            "role": "once",
+            "method": "eth_feeHistory"
+          }
+        ]
+      },
+      {
+        "start": 48064448,
+        "end": 48064682,
+        "sha256": "d16ddb4884e1dcefb5d152bd2761591064358caaaf6c4afd3d8da4ad0b83f7eb",
+        "roles": [
+          {
+            "role": "once",
+            "method": "eth_call"
+          }
+        ]
+      },
+      {
+        "start": 48461216,
+        "end": 48465470,
+        "sha256": "9b408969d7723332c505fdac7adb2a4fce33046b55116b257175a32bf9c877a7",
+        "roles": [
+          {
+            "role": "prior location reference",
+            "method": null
+          }
+        ]
+      },
+      {
+        "start": 48465472,
+        "end": 48469022,
+        "sha256": "e3cb8d7f75e77da13794a1d45b0519760c3c7d3a9b039a284d152e50e3b7e58a",
+        "roles": [
+          {
+            "role": "prior location reference",
+            "method": null
+          }
+        ]
+      },
+      {
+        "start": 48483168,
+        "end": 48491779,
+        "sha256": "b2bfffbb2112a3e5aed32db04d177c2b311a125ec2779dad704bdbd8441fcaf8",
+        "roles": [
+          {
+            "role": "prior location reference",
+            "method": null
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -454,7 +454,8 @@ def main() -> None:
     for it in items:
         va, end, sz = it["start"], it["end"], it["length"]
         reg_w = reg_by_id.get(it["id"])
-        if reg_w is None or reg_w["start"] != va or reg_w["end"] != end or reg_w.get("component") != "storage":
+        # The owner comes from the registry: RE-009-i3910-storage-owner-audit moved some of these windows.
+        if reg_w is None or reg_w["start"] != va or reg_w["end"] != end:
             raise RuntimeError(f"registry mismatch for {it['id']}")
         wit_w = reg_by_id.get(it["witness_id"])
         if wit_w is None or wit_w["start"] != it["witness_start"] or wit_w["end"] != it["witness_end"]:

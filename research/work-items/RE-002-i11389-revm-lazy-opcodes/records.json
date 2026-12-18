@@ -1,0 +1,2424 @@
+{
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "tables": [
+  "6441210",
+  "6441f00",
+  "6485ef8",
+  "6486c60",
+  "649eea0"
+ ],
+ "models": [
+  {
+   "symbol": "_ZN16revm_interpreter12instructions7control6revert17h6335b9dd3a11b733E",
+   "offset": 0,
+   "length": 29,
+   "body_sha256": "282f42d7aee734992d69bdc1febc21d57c70349360ff0d0b72215bca72320455",
+   "relocations": [
+    {
+     "offset": 22,
+     "width": 4,
+     "type": 4,
+     "addend": -4,
+     "symbol": "_ZN16revm_interpreter12instructions7control12return_inner17h8958c68384823fd9E"
+    }
+   ]
+  },
+  {
+   "symbol": "_ZN16revm_interpreter12instructions10arithmetic3exp17hcb7f30bd5a16e5f9E",
+   "offset": 29,
+   "length": 330,
+   "body_sha256": "b86c8c978e0de2a4e0af219e2cf98799f42116d8e1799d042c7f38bc7fb3152f",
+   "relocations": [
+    {
+     "offset": 271,
+     "width": 4,
+     "type": 4,
+     "addend": -4,
+     "symbol": "_ZN5ruint3pow42_$LT$impl$u20$ruint..Uint$LT$_$C$_$GT$$GT$12wrapping_pow17h66fe96d24653158dE"
+    }
+   ]
+  },
+  {
+   "symbol": "_ZN16revm_interpreter12instructions6memory5mcopy17h132edadb7dda8148E",
+   "offset": 359,
+   "length": 543,
+   "body_sha256": "cc3cfe89647c94705499625216bab0f4851d135eeaff0f7fefcf849b614abccb",
+   "relocations": [
+    {
+     "offset": 354,
+     "width": 4,
+     "type": 9,
+     "addend": -4,
+     "symbol": "memmove"
+    },
+    {
+     "offset": 447,
+     "width": 4,
+     "type": 9,
+     "addend": -4,
+     "symbol": "_ZN16revm_interpreter11interpreter13shared_memory18resize_memory_cold17h1f8c8de1f0b89f12E"
+    },
+    {
+     "offset": 472,
+     "width": 4,
+     "type": 2,
+     "addend": -4,
+     "symbol": "anon.d65c716426fae8cea860eee8121e17a7.1"
+    },
+    {
+     "offset": 483,
+     "width": 4,
+     "type": 9,
+     "addend": -4,
+     "symbol": "_RNvNtNtCsgEmfK2I1SDS_4core5slice5index16slice_index_fail"
+    },
+    {
+     "offset": 492,
+     "width": 4,
+     "type": 2,
+     "addend": -4,
+     "symbol": "anon.d65c716426fae8cea860eee8121e17a7.22"
+    },
+    {
+     "offset": 499,
+     "width": 4,
+     "type": 2,
+     "addend": -4,
+     "symbol": "anon.3b64c571bbedf57340b97367a1676030.11"
+    },
+    {
+     "offset": 510,
+     "width": 4,
+     "type": 9,
+     "addend": -4,
+     "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking9panic_fmt"
+    },
+    {
+     "offset": 519,
+     "width": 4,
+     "type": 2,
+     "addend": -4,
+     "symbol": "anon.3b64c571bbedf57340b97367a1676030.10"
+    },
+    {
+     "offset": 525,
+     "width": 4,
+     "type": 9,
+     "addend": -4,
+     "symbol": "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow"
+    },
+    {
+     "offset": 539,
+     "width": 4,
+     "type": 4,
+     "addend": -4,
+     "symbol": "_Unwind_Resume"
+    }
+   ]
+  },
+  {
+   "symbol": "_ZN16revm_interpreter12instructions6memory5mload17h582e0e7fb5235364E",
+   "offset": 902,
+   "length": 312,
+   "body_sha256": "16262acd114e31804638bf306d4a91f5240f57000f4acee1123901004befad35",
+   "relocations": [
+    {
+     "offset": 247,
+     "width": 4,
+     "type": 9,
+     "addend": -4,
+     "symbol": "_ZN16revm_interpreter11interpreter13shared_memory18resize_memory_cold17h1f8c8de1f0b89f12E"
+    },
+    {
+     "offset": 266,
+     "width": 4,
+     "type": 2,
+     "addend": -4,
+     "symbol": "anon.47fa7cfb6c2f2a5a8d7f6d4765e3e26f.25"
+    },
+    {
+     "offset": 272,
+     "width": 4,
+     "type": 9,
+     "addend": -4,
+     "symbol": "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow"
+    },
+    {
+     "offset": 279,
+     "width": 4,
+     "type": 2,
+     "addend": -4,
+     "symbol": "anon.3b64c571bbedf57340b97367a1676030.5"
+    },
+    {
+     "offset": 288,
+     "width": 4,
+     "type": 2,
+     "addend": -4,
+     "symbol": "anon.3b64c571bbedf57340b97367a1676030.6"
+    },
+    {
+     "offset": 294,
+     "width": 4,
+     "type": 9,
+     "addend": -4,
+     "symbol": "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow"
+    },
+    {
+     "offset": 308,
+     "width": 4,
+     "type": 4,
+     "addend": -4,
+     "symbol": "_Unwind_Resume"
+    }
+   ]
+  },
+  {
+   "symbol": "_ZN16revm_interpreter12instructions6memory6mstore17h30f4c91f6f226dc2E",
+   "offset": 1214,
+   "length": 301,
+   "body_sha256": "1878fb738bfd4d0081a9fe4063604f16241e7d9d7aa4f1b4e7161de530d1b03e",
+   "relocations": [
+    {
+     "offset": 252,
+     "width": 4,
+     "type": 9,
+     "addend": -4,
+     "symbol": "_ZN16revm_interpreter11interpreter13shared_memory18resize_memory_cold17h1f8c8de1f0b89f12E"
+    },
+    {
+     "offset": 268,
+     "width": 4,
+     "type": 2,
+     "addend": -4,
+     "symbol": "anon.3b64c571bbedf57340b97367a1676030.13"
+    },
+    {
+     "offset": 277,
+     "width": 4,
+     "type": 2,
+     "addend": -4,
+     "symbol": "anon.3b64c571bbedf57340b97367a1676030.14"
+    },
+    {
+     "offset": 283,
+     "width": 4,
+     "type": 9,
+     "addend": -4,
+     "symbol": "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow"
+    },
+    {
+     "offset": 297,
+     "width": 4,
+     "type": 4,
+     "addend": -4,
+     "symbol": "_Unwind_Resume"
+    }
+   ]
+  },
+  {
+   "symbol": "_ZN16revm_interpreter12instructions6memory7mstore817hd8a76efa22884761E",
+   "offset": 1515,
+   "length": 240,
+   "body_sha256": "0d9893bca82ef07e7a6583041d2f80b0fae6a525e25b0128a0f05dc8bc351522",
+   "relocations": [
+    {
+     "offset": 191,
+     "width": 4,
+     "type": 9,
+     "addend": -4,
+     "symbol": "_ZN16revm_interpreter11interpreter13shared_memory18resize_memory_cold17h1f8c8de1f0b89f12E"
+    },
+    {
+     "offset": 207,
+     "width": 4,
+     "type": 2,
+     "addend": -4,
+     "symbol": "anon.3b64c571bbedf57340b97367a1676030.13"
+    },
+    {
+     "offset": 216,
+     "width": 4,
+     "type": 2,
+     "addend": -4,
+     "symbol": "anon.3b64c571bbedf57340b97367a1676030.14"
+    },
+    {
+     "offset": 222,
+     "width": 4,
+     "type": 9,
+     "addend": -4,
+     "symbol": "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow"
+    },
+    {
+     "offset": 236,
+     "width": 4,
+     "type": 4,
+     "addend": -4,
+     "symbol": "_Unwind_Resume"
+    }
+   ]
+  },
+  {
+   "symbol": "_ZN16revm_interpreter12instructions6system12calldatacopy17hb164c1cbc025d771E",
+   "offset": 1755,
+   "length": 619,
+   "body_sha256": "e98ccdd4ab0c5a090f675a8d215ab2e2c1d0a6d31dc95282f58a220d178e02bb",
+   "relocations": [
+    {
+     "offset": 348,
+     "width": 4,
+     "type": 9,
+     "addend": -4,
+     "symbol": "memcpy"
+    },
+    {
+     "offset": 385,
+     "width": 4,
+     "type": 9,
+     "addend": -4,
+     "symbol": "_ZN124_$LT$revm_interpreter..interpreter..shared_memory..SharedMemory$u20$as$u20$revm_interpreter..interpreter_types..MemoryTr$GT$20set_data_from_global17h5d9890759137af83E"
+    },
+    {
+     "offset": 436,
+     "width": 4,
+     "type": 9,
+     "addend": -4,
+     "symbol": "memset"
+    },
+    {
+     "offset": 521,
+     "width": 4,
+     "type": 9,
+     "addend": -4,
+     "symbol": "_ZN16revm_interpreter11interpreter13shared_memory18resize_memory_cold17h1f8c8de1f0b89f12E"
+    },
+    {
+     "offset": 553,
+     "width": 4,
+     "type": 2,
+     "addend": -4,
+     "symbol": "anon.3b64c571bbedf57340b97367a1676030.20"
+    },
+    {
+     "offset": 559,
+     "width": 4,
+     "type": 9,
+     "addend": -4,
+     "symbol": "_RNvNtCsgEmfK2I1SDS_4core6option13unwrap_failed"
+    },
+    {
+     "offset": 568,
+     "width": 4,
+     "type": 2,
+     "addend": -4,
+     "symbol": "anon.3b64c571bbedf57340b97367a1676030.15"
+    },
+    {
+     "offset": 577,
+     "width": 4,
+     "type": 2,
+     "addend": -4,
+     "symbol": "anon.3b64c571bbedf57340b97367a1676030.19"
+    },
+    {
+     "offset": 586,
+     "width": 4,
+     "type": 2,
+     "addend": -4,
+     "symbol": "anon.3b64c571bbedf57340b97367a1676030.16"
+    },
+    {
+     "offset": 595,
+     "width": 4,
+     "type": 2,
+     "addend": -4,
+     "symbol": "anon.3b64c571bbedf57340b97367a1676030.18"
+    },
+    {
+     "offset": 601,
+     "width": 4,
+     "type": 9,
+     "addend": -4,
+     "symbol": "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow"
+    },
+    {
+     "offset": 615,
+     "width": 4,
+     "type": 4,
+     "addend": -4,
+     "symbol": "_Unwind_Resume"
+    }
+   ]
+  },
+  {
+   "symbol": "_ZN16revm_interpreter12instructions6system14returndatacopy17h52cd5c2c69399fe7E",
+   "offset": 2374,
+   "length": 645,
+   "body_sha256": "2286d5798dae74a1e66b647044030b6b61fd4e30b76985e9707cd718606b76bc",
+   "relocations": [
+    {
+     "offset": 391,
+     "width": 4,
+     "type": 9,
+     "addend": -4,
+     "symbol": "memcpy"
+    },
+    {
+     "offset": 457,
+     "width": 4,
+     "type": 9,
+     "addend": -4,
+     "symbol": "memset"
+    },
+    {
+     "offset": 541,
+     "width": 4,
+     "type": 9,
+     "addend": -4,
+     "symbol": "_ZN16revm_interpreter11interpreter13shared_memory18resize_memory_cold17h1f8c8de1f0b89f12E"
+    },
+    {
+     "offset": 571,
+     "width": 4,
+     "type": 2,
+     "addend": -4,
+     "symbol": "anon.3b64c571bbedf57340b97367a1676030.20"
+    },
+    {
+     "offset": 577,
+     "width": 4,
+     "type": 9,
+     "addend": -4,
+     "symbol": "_RNvNtCsgEmfK2I1SDS_4core6option13unwrap_failed"
+    },
+    {
+     "offset": 586,
+     "width": 4,
+     "type": 2,
+     "addend": -4,
+     "symbol": "anon.3b64c571bbedf57340b97367a1676030.15"
+    },
+    {
+     "offset": 599,
+     "width": 4,
+     "type": 2,
+     "addend": -4,
+     "symbol": "anon.3b64c571bbedf57340b97367a1676030.19"
+    },
+    {
+     "offset": 608,
+     "width": 4,
+     "type": 2,
+     "addend": -4,
+     "symbol": "anon.3b64c571bbedf57340b97367a1676030.16"
+    },
+    {
+     "offset": 617,
+     "width": 4,
+     "type": 2,
+     "addend": -4,
+     "symbol": "anon.3b64c571bbedf57340b97367a1676030.18"
+    },
+    {
+     "offset": 623,
+     "width": 4,
+     "type": 9,
+     "addend": -4,
+     "symbol": "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow"
+    },
+    {
+     "offset": 641,
+     "width": 4,
+     "type": 4,
+     "addend": -4,
+     "symbol": "_Unwind_Resume"
+    }
+   ]
+  },
+  {
+   "symbol": "_ZN16revm_interpreter12instructions6system8codecopy17hc41ce0e71a5e6320E",
+   "offset": 3019,
+   "length": 637,
+   "body_sha256": "bbc1ac3831ce1566c2af1d7bd5948f85072318bbabe42d2ea59be2e9acecdafc",
+   "relocations": [
+    {
+     "offset": 373,
+     "width": 4,
+     "type": 9,
+     "addend": -4,
+     "symbol": "memcpy"
+    },
+    {
+     "offset": 441,
+     "width": 4,
+     "type": 9,
+     "addend": -4,
+     "symbol": "memset"
+    },
+    {
+     "offset": 469,
+     "width": 4,
+     "type": 2,
+     "addend": -4,
+     "symbol": "anon.ffd49d99e555afcb8f56e116c1587f76.5"
+    },
+    {
+     "offset": 480,
+     "width": 4,
+     "type": 9,
+     "addend": -4,
+     "symbol": "_RNvNtNtCsgEmfK2I1SDS_4core5slice5index16slice_index_fail"
+    },
+    {
+     "offset": 545,
+     "width": 4,
+     "type": 9,
+     "addend": -4,
+     "symbol": "_ZN16revm_interpreter11interpreter13shared_memory18resize_memory_cold17h1f8c8de1f0b89f12E"
+    },
+    {
+     "offset": 571,
+     "width": 4,
+     "type": 2,
+     "addend": -4,
+     "symbol": "anon.3b64c571bbedf57340b97367a1676030.20"
+    },
+    {
+     "offset": 577,
+     "width": 4,
+     "type": 9,
+     "addend": -4,
+     "symbol": "_RNvNtCsgEmfK2I1SDS_4core6option13unwrap_failed"
+    },
+    {
+     "offset": 586,
+     "width": 4,
+     "type": 2,
+     "addend": -4,
+     "symbol": "anon.3b64c571bbedf57340b97367a1676030.15"
+    },
+    {
+     "offset": 595,
+     "width": 4,
+     "type": 2,
+     "addend": -4,
+     "symbol": "anon.3b64c571bbedf57340b97367a1676030.19"
+    },
+    {
+     "offset": 604,
+     "width": 4,
+     "type": 2,
+     "addend": -4,
+     "symbol": "anon.3b64c571bbedf57340b97367a1676030.16"
+    },
+    {
+     "offset": 613,
+     "width": 4,
+     "type": 2,
+     "addend": -4,
+     "symbol": "anon.3b64c571bbedf57340b97367a1676030.18"
+    },
+    {
+     "offset": 619,
+     "width": 4,
+     "type": 9,
+     "addend": -4,
+     "symbol": "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow"
+    },
+    {
+     "offset": 633,
+     "width": 4,
+     "type": 4,
+     "addend": -4,
+     "symbol": "_Unwind_Resume"
+    }
+   ]
+  },
+  {
+   "symbol": "_ZN16revm_interpreter12instructions8contract4call17h3ffdeb4e63ef3adeE",
+   "offset": 3656,
+   "length": 672,
+   "body_sha256": "1a9e1ea7b029570cf268114e00ea6a6db52bca4b1d4ce746afcdfe0fa5a7548a",
+   "relocations": [
+    {
+     "offset": 140,
+     "width": 4,
+     "type": 4,
+     "addend": -4,
+     "symbol": "_ZN16revm_interpreter12instructions8contract12call_helpers31get_memory_input_and_out_ranges17h63a8433d84fe6be9E"
+    },
+    {
+     "offset": 254,
+     "width": 4,
+     "type": 9,
+     "addend": -4,
+     "symbol": "_ZN16revm_interpreter12instructions8contract12call_helpers21load_acc_and_calc_gas17hd8d0999d246d6c6bE"
+    },
+    {
+     "offset": 533,
+     "width": 4,
+     "type": 9,
+     "addend": -4,
+     "symbol": "_rjem_malloc"
+    },
+    {
+     "offset": 560,
+     "width": 4,
+     "type": 9,
+     "addend": -4,
+     "symbol": "memcpy"
+    },
+    {
+     "offset": 599,
+     "width": 4,
+     "type": 4,
+     "addend": -4,
+     "symbol": "_ZN125_$LT$revm_interpreter..interpreter..ext_bytecode..ExtBytecode$u20$as$u20$revm_interpreter..interpreter_types..LoopControl$GT$10set_action17hb4d2c76f71e2a3e9E"
+    },
+    {
+     "offset": 639,
+     "width": 4,
+     "type": 9,
+     "addend": -4,
+     "symbol": "_RNvNtCslNYArtu3iFV_5alloc5alloc18handle_alloc_error"
+    },
+    {
+     "offset": 654,
+     "width": 4,
+     "type": 4,
+     "addend": -4,
+     "symbol": "_ZN4core3ptr82drop_in_place$LT$revm_interpreter..interpreter_action..call_inputs..CallInputs$GT$17hdd097667297d4a3aE"
+    },
+    {
+     "offset": 662,
+     "width": 4,
+     "type": 4,
+     "addend": -4,
+     "symbol": "_Unwind_Resume"
+    },
+    {
+     "offset": 668,
+     "width": 4,
+     "type": 9,
+     "addend": -4,
+     "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup"
+    }
+   ]
+  },
+  {
+   "symbol": "_ZN16revm_interpreter12instructions8contract4call17h8675013cb93214ceE",
+   "offset": 4328,
+   "length": 656,
+   "body_sha256": "5d6a0f26e45d4f2a54df39975eeaa6269028367f9049e6ceb2e42d77e465e699",
+   "relocations": [
+    {
+     "offset": 140,
+     "width": 4,
+     "type": 4,
+     "addend": -4,
+     "symbol": "_ZN16revm_interpreter12instructions8contract12call_helpers31get_memory_input_and_out_ranges17h63a8433d84fe6be9E"
+    },
+    {
+     "offset": 254,
+     "width": 4,
+     "type": 9,
+     "addend": -4,
+     "symbol": "_ZN16revm_interpreter12instructions8contract12call_helpers21load_acc_and_calc_gas17hd8d0999d246d6c6bE"
+    },
+    {
+     "offset": 517,
+     "width": 4,
+     "type": 9,
+     "addend": -4,
+     "symbol": "_rjem_malloc"
+    },
+    {
+     "offset": 544,
+     "width": 4,
+     "type": 9,
+     "addend": -4,
+     "symbol": "memcpy"
+    },
+    {
+     "offset": 583,
+     "width": 4,
+     "type": 4,
+     "addend": -4,
+     "symbol": "_ZN125_$LT$revm_interpreter..interpreter..ext_bytecode..ExtBytecode$u20$as$u20$revm_interpreter..interpreter_types..LoopControl$GT$10set_action17hb4d2c76f71e2a3e9E"
+    },
+    {
+     "offset": 623,
+     "width": 4,
+     "type": 9,
+     "addend": -4,
+     "symbol": "_RNvNtCslNYArtu3iFV_5alloc5alloc18handle_alloc_error"
+    },
+    {
+     "offset": 638,
+     "width": 4,
+     "type": 4,
+     "addend": -4,
+     "symbol": "_ZN4core3ptr82drop_in_place$LT$revm_interpreter..interpreter_action..call_inputs..CallInputs$GT$17hdd097667297d4a3aE"
+    },
+    {
+     "offset": 646,
+     "width": 4,
+     "type": 4,
+     "addend": -4,
+     "symbol": "_Unwind_Resume"
+    },
+    {
+     "offset": 652,
+     "width": 4,
+     "type": 9,
+     "addend": -4,
+     "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup"
+    }
+   ]
+  },
+  {
+   "symbol": "_ZN16revm_interpreter12instructions8contract4call17ha23c0bfe221ccfc2E",
+   "offset": 4984,
+   "length": 749,
+   "body_sha256": "4af9892b6e61b9b43540cbb6cbf5dc68115c8aca0bf8284a7a42db0be137d356",
+   "relocations": [
+    {
+     "offset": 215,
+     "width": 4,
+     "type": 4,
+     "addend": -4,
+     "symbol": "_ZN16revm_interpreter12instructions8contract12call_helpers31get_memory_input_and_out_ranges17h63a8433d84fe6be9E"
+    },
+    {
+     "offset": 324,
+     "width": 4,
+     "type": 9,
+     "addend": -4,
+     "symbol": "_ZN16revm_interpreter12instructions8contract12call_helpers21load_acc_and_calc_gas17hd8d0999d246d6c6bE"
+    },
+    {
+     "offset": 614,
+     "width": 4,
+     "type": 9,
+     "addend": -4,
+     "symbol": "_rjem_malloc"
+    },
+    {
+     "offset": 641,
+     "width": 4,
+     "type": 9,
+     "addend": -4,
+     "symbol": "memcpy"
+    },
+    {
+     "offset": 680,
+     "width": 4,
+     "type": 4,
+     "addend": -4,
+     "symbol": "_ZN125_$LT$revm_interpreter..interpreter..ext_bytecode..ExtBytecode$u20$as$u20$revm_interpreter..interpreter_types..LoopControl$GT$10set_action17hb4d2c76f71e2a3e9E"
+    },
+    {
+     "offset": 716,
+     "width": 4,
+     "type": 9,
+     "addend": -4,
+     "symbol": "_RNvNtCslNYArtu3iFV_5alloc5alloc18handle_alloc_error"
+    },
+    {
+     "offset": 731,
+     "width": 4,
+     "type": 4,
+     "addend": -4,
+     "symbol": "_ZN4core3ptr82drop_in_place$LT$revm_interpreter..interpreter_action..call_inputs..CallInputs$GT$17hdd097667297d4a3aE"
+    },
+    {
+     "offset": 739,
+     "width": 4,
+     "type": 4,
+     "addend": -4,
+     "symbol": "_Unwind_Resume"
+    },
+    {
+     "offset": 745,
+     "width": 4,
+     "type": 9,
+     "addend": -4,
+     "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup"
+    }
+   ]
+  },
+  {
+   "symbol": "_ZN16revm_interpreter12instructions8contract4call17h016a1a29e1c67301E",
+   "offset": 5733,
+   "length": 752,
+   "body_sha256": "9b8cc37727e5d0ed91eede8952a8b33486ebf29cb3236360fc28e1e897ba67a6",
+   "relocations": [
+    {
+     "offset": 202,
+     "width": 4,
+     "type": 4,
+     "addend": -4,
+     "symbol": "_ZN16revm_interpreter12instructions8contract12call_helpers31get_memory_input_and_out_ranges17h63a8433d84fe6be9E"
+    },
+    {
+     "offset": 322,
+     "width": 4,
+     "type": 9,
+     "addend": -4,
+     "symbol": "_ZN16revm_interpreter12instructions8contract12call_helpers21load_acc_and_calc_gas17hd8d0999d246d6c6bE"
+    },
+    {
+     "offset": 614,
+     "width": 4,
+     "type": 9,
+     "addend": -4,
+     "symbol": "_rjem_malloc"
+    },
+    {
+     "offset": 641,
+     "width": 4,
+     "type": 9,
+     "addend": -4,
+     "symbol": "memcpy"
+    },
+    {
+     "offset": 683,
+     "width": 4,
+     "type": 4,
+     "addend": -4,
+     "symbol": "_ZN125_$LT$revm_interpreter..interpreter..ext_bytecode..ExtBytecode$u20$as$u20$revm_interpreter..interpreter_types..LoopControl$GT$10set_action17hb4d2c76f71e2a3e9E"
+    },
+    {
+     "offset": 719,
+     "width": 4,
+     "type": 9,
+     "addend": -4,
+     "symbol": "_RNvNtCslNYArtu3iFV_5alloc5alloc18handle_alloc_error"
+    },
+    {
+     "offset": 734,
+     "width": 4,
+     "type": 4,
+     "addend": -4,
+     "symbol": "_ZN4core3ptr82drop_in_place$LT$revm_interpreter..interpreter_action..call_inputs..CallInputs$GT$17hdd097667297d4a3aE"
+    },
+    {
+     "offset": 742,
+     "width": 4,
+     "type": 4,
+     "addend": -4,
+     "symbol": "_Unwind_Resume"
+    },
+    {
+     "offset": 748,
+     "width": 4,
+     "type": 9,
+     "addend": -4,
+     "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup"
+    }
+   ]
+  }
+ ],
+ "records": [
+  {
+   "start": 43620048,
+   "end": 43620077,
+   "target_sha256": "4542518b5c47936ca91b756fd6c0d2880fad1f717d5564caabb110a9e06bbb26",
+   "model": 0,
+   "handler": "control::revert",
+   "slots": [
+    [
+     "6441210",
+     253
+    ],
+    [
+     "6441f00",
+     253
+    ]
+   ],
+   "raw_equal": 25,
+   "relocations": [
+    {
+     "offset": 22,
+     "width": 4,
+     "type": 4,
+     "addend": -4,
+     "symbol": "_ZN16revm_interpreter12instructions7control12return_inner17h8958c68384823fd9E"
+    }
+   ],
+   "source_offset": 0,
+   "source_body_sha256": "282f42d7aee734992d69bdc1febc21d57c70349360ff0d0b72215bca72320455"
+  },
+  {
+   "start": 70439376,
+   "end": 70439706,
+   "target_sha256": "0197da18831fb3942060b80062fcdbb3a2e8dc9de8aafa83cb73335dc0d418bf",
+   "model": 1,
+   "handler": "arithmetic::exp",
+   "slots": [
+    [
+     "6485ef8",
+     10
+    ],
+    [
+     "6486c60",
+     10
+    ]
+   ],
+   "raw_equal": 327,
+   "relocations": [
+    {
+     "offset": 271,
+     "width": 4,
+     "type": 4,
+     "addend": -4,
+     "symbol": "_ZN5ruint3pow42_$LT$impl$u20$ruint..Uint$LT$_$C$_$GT$$GT$12wrapping_pow17h66fe96d24653158dE"
+    }
+   ],
+   "source_offset": 29,
+   "source_body_sha256": "b86c8c978e0de2a4e0af219e2cf98799f42116d8e1799d042c7f38bc7fb3152f"
+  },
+  {
+   "start": 70465072,
+   "end": 70465615,
+   "target_sha256": "7775c839497c9342c0a9c95df16c521fcb15abc59120a8d405a8a8d33cf0acba",
+   "model": 2,
+   "handler": "memory::mcopy",
+   "slots": [
+    [
+     "6485ef8",
+     94
+    ],
+    [
+     "6486c60",
+     94
+    ]
+   ],
+   "raw_equal": 503,
+   "relocations": [
+    {
+     "offset": 354,
+     "width": 4,
+     "type": 9,
+     "addend": -4,
+     "symbol": "memmove"
+    },
+    {
+     "offset": 447,
+     "width": 4,
+     "type": 9,
+     "addend": -4,
+     "symbol": "_ZN16revm_interpreter11interpreter13shared_memory18resize_memory_cold17h1f8c8de1f0b89f12E"
+    },
+    {
+     "offset": 472,
+     "width": 4,
+     "type": 2,
+     "addend": -4,
+     "symbol": "anon.d65c716426fae8cea860eee8121e17a7.1"
+    },
+    {
+     "offset": 483,
+     "width": 4,
+     "type": 9,
+     "addend": -4,
+     "symbol": "_RNvNtNtCsgEmfK2I1SDS_4core5slice5index16slice_index_fail"
+    },
+    {
+     "offset": 492,
+     "width": 4,
+     "type": 2,
+     "addend": -4,
+     "symbol": "anon.d65c716426fae8cea860eee8121e17a7.22"
+    },
+    {
+     "offset": 499,
+     "width": 4,
+     "type": 2,
+     "addend": -4,
+     "symbol": "anon.3b64c571bbedf57340b97367a1676030.11"
+    },
+    {
+     "offset": 510,
+     "width": 4,
+     "type": 9,
+     "addend": -4,
+     "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking9panic_fmt"
+    },
+    {
+     "offset": 519,
+     "width": 4,
+     "type": 2,
+     "addend": -4,
+     "symbol": "anon.3b64c571bbedf57340b97367a1676030.10"
+    },
+    {
+     "offset": 525,
+     "width": 4,
+     "type": 9,
+     "addend": -4,
+     "symbol": "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow"
+    },
+    {
+     "offset": 539,
+     "width": 4,
+     "type": 4,
+     "addend": -4,
+     "symbol": "_Unwind_Resume"
+    }
+   ],
+   "source_offset": 359,
+   "source_body_sha256": "cc3cfe89647c94705499625216bab0f4851d135eeaff0f7fefcf849b614abccb"
+  },
+  {
+   "start": 70465616,
+   "end": 70465928,
+   "target_sha256": "96da74e2d58ff88e051a53e111492ce78cde31d181196cec65154aacfd99dcec",
+   "model": 3,
+   "handler": "memory::mload",
+   "slots": [
+    [
+     "6485ef8",
+     81
+    ],
+    [
+     "6486c60",
+     81
+    ]
+   ],
+   "raw_equal": 284,
+   "relocations": [
+    {
+     "offset": 247,
+     "width": 4,
+     "type": 9,
+     "addend": -4,
+     "symbol": "_ZN16revm_interpreter11interpreter13shared_memory18resize_memory_cold17h1f8c8de1f0b89f12E"
+    },
+    {
+     "offset": 266,
+     "width": 4,
+     "type": 2,
+     "addend": -4,
+     "symbol": "anon.47fa7cfb6c2f2a5a8d7f6d4765e3e26f.25"
+    },
+    {
+     "offset": 272,
+     "width": 4,
+     "type": 9,
+     "addend": -4,
+     "symbol": "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow"
+    },
+    {
+     "offset": 279,
+     "width": 4,
+     "type": 2,
+     "addend": -4,
+     "symbol": "anon.3b64c571bbedf57340b97367a1676030.5"
+    },
+    {
+     "offset": 288,
+     "width": 4,
+     "type": 2,
+     "addend": -4,
+     "symbol": "anon.3b64c571bbedf57340b97367a1676030.6"
+    },
+    {
+     "offset": 294,
+     "width": 4,
+     "type": 9,
+     "addend": -4,
+     "symbol": "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow"
+    },
+    {
+     "offset": 308,
+     "width": 4,
+     "type": 4,
+     "addend": -4,
+     "symbol": "_Unwind_Resume"
+    }
+   ],
+   "source_offset": 902,
+   "source_body_sha256": "16262acd114e31804638bf306d4a91f5240f57000f4acee1123901004befad35"
+  },
+  {
+   "start": 70466032,
+   "end": 70466333,
+   "target_sha256": "fca9c0b018313fa50bd60fd90ea2d6b04fe915a432dff57498927f60e6c3d733",
+   "model": 4,
+   "handler": "memory::mstore",
+   "slots": [
+    [
+     "6485ef8",
+     82
+    ],
+    [
+     "6486c60",
+     82
+    ]
+   ],
+   "raw_equal": 281,
+   "relocations": [
+    {
+     "offset": 252,
+     "width": 4,
+     "type": 9,
+     "addend": -4,
+     "symbol": "_ZN16revm_interpreter11interpreter13shared_memory18resize_memory_cold17h1f8c8de1f0b89f12E"
+    },
+    {
+     "offset": 268,
+     "width": 4,
+     "type": 2,
+     "addend": -4,
+     "symbol": "anon.3b64c571bbedf57340b97367a1676030.13"
+    },
+    {
+     "offset": 277,
+     "width": 4,
+     "type": 2,
+     "addend": -4,
+     "symbol": "anon.3b64c571bbedf57340b97367a1676030.14"
+    },
+    {
+     "offset": 283,
+     "width": 4,
+     "type": 9,
+     "addend": -4,
+     "symbol": "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow"
+    },
+    {
+     "offset": 297,
+     "width": 4,
+     "type": 4,
+     "addend": -4,
+     "symbol": "_Unwind_Resume"
+    }
+   ],
+   "source_offset": 1214,
+   "source_body_sha256": "1878fb738bfd4d0081a9fe4063604f16241e7d9d7aa4f1b4e7161de530d1b03e"
+  },
+  {
+   "start": 70466336,
+   "end": 70466576,
+   "target_sha256": "7b50f33102eb3f81ee292bd6fe04741c1b85afa288785852543604a7c41812d0",
+   "model": 5,
+   "handler": "memory::mstore8",
+   "slots": [
+    [
+     "6485ef8",
+     83
+    ],
+    [
+     "6486c60",
+     83
+    ]
+   ],
+   "raw_equal": 220,
+   "relocations": [
+    {
+     "offset": 191,
+     "width": 4,
+     "type": 9,
+     "addend": -4,
+     "symbol": "_ZN16revm_interpreter11interpreter13shared_memory18resize_memory_cold17h1f8c8de1f0b89f12E"
+    },
+    {
+     "offset": 207,
+     "width": 4,
+     "type": 2,
+     "addend": -4,
+     "symbol": "anon.3b64c571bbedf57340b97367a1676030.13"
+    },
+    {
+     "offset": 216,
+     "width": 4,
+     "type": 2,
+     "addend": -4,
+     "symbol": "anon.3b64c571bbedf57340b97367a1676030.14"
+    },
+    {
+     "offset": 222,
+     "width": 4,
+     "type": 9,
+     "addend": -4,
+     "symbol": "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow"
+    },
+    {
+     "offset": 236,
+     "width": 4,
+     "type": 4,
+     "addend": -4,
+     "symbol": "_Unwind_Resume"
+    }
+   ],
+   "source_offset": 1515,
+   "source_body_sha256": "0d9893bca82ef07e7a6583041d2f80b0fae6a525e25b0128a0f05dc8bc351522"
+  },
+  {
+   "start": 70466576,
+   "end": 70467195,
+   "target_sha256": "243e3b07b322f77eff0c3088f5512b87f6aaa1d97a0f780c9a7120629ca02932",
+   "model": 6,
+   "handler": "system::calldatacopy",
+   "slots": [
+    [
+     "6485ef8",
+     55
+    ],
+    [
+     "6486c60",
+     55
+    ]
+   ],
+   "raw_equal": 571,
+   "relocations": [
+    {
+     "offset": 348,
+     "width": 4,
+     "type": 9,
+     "addend": -4,
+     "symbol": "memcpy"
+    },
+    {
+     "offset": 385,
+     "width": 4,
+     "type": 9,
+     "addend": -4,
+     "symbol": "_ZN124_$LT$revm_interpreter..interpreter..shared_memory..SharedMemory$u20$as$u20$revm_interpreter..interpreter_types..MemoryTr$GT$20set_data_from_global17h5d9890759137af83E"
+    },
+    {
+     "offset": 436,
+     "width": 4,
+     "type": 9,
+     "addend": -4,
+     "symbol": "memset"
+    },
+    {
+     "offset": 521,
+     "width": 4,
+     "type": 9,
+     "addend": -4,
+     "symbol": "_ZN16revm_interpreter11interpreter13shared_memory18resize_memory_cold17h1f8c8de1f0b89f12E"
+    },
+    {
+     "offset": 553,
+     "width": 4,
+     "type": 2,
+     "addend": -4,
+     "symbol": "anon.3b64c571bbedf57340b97367a1676030.20"
+    },
+    {
+     "offset": 559,
+     "width": 4,
+     "type": 9,
+     "addend": -4,
+     "symbol": "_RNvNtCsgEmfK2I1SDS_4core6option13unwrap_failed"
+    },
+    {
+     "offset": 568,
+     "width": 4,
+     "type": 2,
+     "addend": -4,
+     "symbol": "anon.3b64c571bbedf57340b97367a1676030.15"
+    },
+    {
+     "offset": 577,
+     "width": 4,
+     "type": 2,
+     "addend": -4,
+     "symbol": "anon.3b64c571bbedf57340b97367a1676030.19"
+    },
+    {
+     "offset": 586,
+     "width": 4,
+     "type": 2,
+     "addend": -4,
+     "symbol": "anon.3b64c571bbedf57340b97367a1676030.16"
+    },
+    {
+     "offset": 595,
+     "width": 4,
+     "type": 2,
+     "addend": -4,
+     "symbol": "anon.3b64c571bbedf57340b97367a1676030.18"
+    },
+    {
+     "offset": 601,
+     "width": 4,
+     "type": 9,
+     "addend": -4,
+     "symbol": "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow"
+    },
+    {
+     "offset": 615,
+     "width": 4,
+     "type": 4,
+     "addend": -4,
+     "symbol": "_Unwind_Resume"
+    }
+   ],
+   "source_offset": 1755,
+   "source_body_sha256": "e98ccdd4ab0c5a090f675a8d215ab2e2c1d0a6d31dc95282f58a220d178e02bb"
+  },
+  {
+   "start": 70467584,
+   "end": 70468229,
+   "target_sha256": "508474d1f3a1637a809116649802e54f3a2d89c16843ac2ef47b0f0787af8d01",
+   "model": 7,
+   "handler": "system::returndatacopy",
+   "slots": [
+    [
+     "6485ef8",
+     62
+    ],
+    [
+     "6486c60",
+     62
+    ]
+   ],
+   "raw_equal": 601,
+   "relocations": [
+    {
+     "offset": 391,
+     "width": 4,
+     "type": 9,
+     "addend": -4,
+     "symbol": "memcpy"
+    },
+    {
+     "offset": 457,
+     "width": 4,
+     "type": 9,
+     "addend": -4,
+     "symbol": "memset"
+    },
+    {
+     "offset": 541,
+     "width": 4,
+     "type": 9,
+     "addend": -4,
+     "symbol": "_ZN16revm_interpreter11interpreter13shared_memory18resize_memory_cold17h1f8c8de1f0b89f12E"
+    },
+    {
+     "offset": 571,
+     "width": 4,
+     "type": 2,
+     "addend": -4,
+     "symbol": "anon.3b64c571bbedf57340b97367a1676030.20"
+    },
+    {
+     "offset": 577,
+     "width": 4,
+     "type": 9,
+     "addend": -4,
+     "symbol": "_RNvNtCsgEmfK2I1SDS_4core6option13unwrap_failed"
+    },
+    {
+     "offset": 586,
+     "width": 4,
+     "type": 2,
+     "addend": -4,
+     "symbol": "anon.3b64c571bbedf57340b97367a1676030.15"
+    },
+    {
+     "offset": 599,
+     "width": 4,
+     "type": 2,
+     "addend": -4,
+     "symbol": "anon.3b64c571bbedf57340b97367a1676030.19"
+    },
+    {
+     "offset": 608,
+     "width": 4,
+     "type": 2,
+     "addend": -4,
+     "symbol": "anon.3b64c571bbedf57340b97367a1676030.16"
+    },
+    {
+     "offset": 617,
+     "width": 4,
+     "type": 2,
+     "addend": -4,
+     "symbol": "anon.3b64c571bbedf57340b97367a1676030.18"
+    },
+    {
+     "offset": 623,
+     "width": 4,
+     "type": 9,
+     "addend": -4,
+     "symbol": "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow"
+    },
+    {
+     "offset": 641,
+     "width": 4,
+     "type": 4,
+     "addend": -4,
+     "symbol": "_Unwind_Resume"
+    }
+   ],
+   "source_offset": 2374,
+   "source_body_sha256": "2286d5798dae74a1e66b647044030b6b61fd4e30b76985e9707cd718606b76bc"
+  },
+  {
+   "start": 70468576,
+   "end": 70469213,
+   "target_sha256": "b7d2c1c13a7c2846961fc25df71796eebe6d4dd502a3cf1473c36543814b4b47",
+   "model": 8,
+   "handler": "system::codecopy",
+   "slots": [
+    [
+     "6485ef8",
+     57
+    ],
+    [
+     "6486c60",
+     57
+    ]
+   ],
+   "raw_equal": 585,
+   "relocations": [
+    {
+     "offset": 373,
+     "width": 4,
+     "type": 9,
+     "addend": -4,
+     "symbol": "memcpy"
+    },
+    {
+     "offset": 441,
+     "width": 4,
+     "type": 9,
+     "addend": -4,
+     "symbol": "memset"
+    },
+    {
+     "offset": 469,
+     "width": 4,
+     "type": 2,
+     "addend": -4,
+     "symbol": "anon.ffd49d99e555afcb8f56e116c1587f76.5"
+    },
+    {
+     "offset": 480,
+     "width": 4,
+     "type": 9,
+     "addend": -4,
+     "symbol": "_RNvNtNtCsgEmfK2I1SDS_4core5slice5index16slice_index_fail"
+    },
+    {
+     "offset": 545,
+     "width": 4,
+     "type": 9,
+     "addend": -4,
+     "symbol": "_ZN16revm_interpreter11interpreter13shared_memory18resize_memory_cold17h1f8c8de1f0b89f12E"
+    },
+    {
+     "offset": 571,
+     "width": 4,
+     "type": 2,
+     "addend": -4,
+     "symbol": "anon.3b64c571bbedf57340b97367a1676030.20"
+    },
+    {
+     "offset": 577,
+     "width": 4,
+     "type": 9,
+     "addend": -4,
+     "symbol": "_RNvNtCsgEmfK2I1SDS_4core6option13unwrap_failed"
+    },
+    {
+     "offset": 586,
+     "width": 4,
+     "type": 2,
+     "addend": -4,
+     "symbol": "anon.3b64c571bbedf57340b97367a1676030.15"
+    },
+    {
+     "offset": 595,
+     "width": 4,
+     "type": 2,
+     "addend": -4,
+     "symbol": "anon.3b64c571bbedf57340b97367a1676030.19"
+    },
+    {
+     "offset": 604,
+     "width": 4,
+     "type": 2,
+     "addend": -4,
+     "symbol": "anon.3b64c571bbedf57340b97367a1676030.16"
+    },
+    {
+     "offset": 613,
+     "width": 4,
+     "type": 2,
+     "addend": -4,
+     "symbol": "anon.3b64c571bbedf57340b97367a1676030.18"
+    },
+    {
+     "offset": 619,
+     "width": 4,
+     "type": 9,
+     "addend": -4,
+     "symbol": "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow"
+    },
+    {
+     "offset": 633,
+     "width": 4,
+     "type": 4,
+     "addend": -4,
+     "symbol": "_Unwind_Resume"
+    }
+   ],
+   "source_offset": 3019,
+   "source_body_sha256": "bbc1ac3831ce1566c2af1d7bd5948f85072318bbabe42d2ea59be2e9acecdafc"
+  },
+  {
+   "start": 70474448,
+   "end": 70474477,
+   "target_sha256": "4542518b5c47936ca91b756fd6c0d2880fad1f717d5564caabb110a9e06bbb26",
+   "model": 0,
+   "handler": "control::revert",
+   "slots": [
+    [
+     "6485ef8",
+     253
+    ],
+    [
+     "6486c60",
+     253
+    ]
+   ],
+   "raw_equal": 25,
+   "relocations": [
+    {
+     "offset": 22,
+     "width": 4,
+     "type": 4,
+     "addend": -4,
+     "symbol": "_ZN16revm_interpreter12instructions7control12return_inner17h8958c68384823fd9E"
+    }
+   ],
+   "source_offset": 0,
+   "source_body_sha256": "282f42d7aee734992d69bdc1febc21d57c70349360ff0d0b72215bca72320455"
+  },
+  {
+   "start": 82858288,
+   "end": 82858831,
+   "target_sha256": "9e02ab5e8e1671085db26d73b7b0eec79bdfee0d33d309769945927aa26d178e",
+   "model": 2,
+   "handler": "memory::mcopy",
+   "slots": [
+    [
+     "649eea0",
+     94
+    ]
+   ],
+   "raw_equal": 503,
+   "relocations": [
+    {
+     "offset": 354,
+     "width": 4,
+     "type": 9,
+     "addend": -4,
+     "symbol": "memmove"
+    },
+    {
+     "offset": 447,
+     "width": 4,
+     "type": 9,
+     "addend": -4,
+     "symbol": "_ZN16revm_interpreter11interpreter13shared_memory18resize_memory_cold17h1f8c8de1f0b89f12E"
+    },
+    {
+     "offset": 472,
+     "width": 4,
+     "type": 2,
+     "addend": -4,
+     "symbol": "anon.d65c716426fae8cea860eee8121e17a7.1"
+    },
+    {
+     "offset": 483,
+     "width": 4,
+     "type": 9,
+     "addend": -4,
+     "symbol": "_RNvNtNtCsgEmfK2I1SDS_4core5slice5index16slice_index_fail"
+    },
+    {
+     "offset": 492,
+     "width": 4,
+     "type": 2,
+     "addend": -4,
+     "symbol": "anon.d65c716426fae8cea860eee8121e17a7.22"
+    },
+    {
+     "offset": 499,
+     "width": 4,
+     "type": 2,
+     "addend": -4,
+     "symbol": "anon.3b64c571bbedf57340b97367a1676030.11"
+    },
+    {
+     "offset": 510,
+     "width": 4,
+     "type": 9,
+     "addend": -4,
+     "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking9panic_fmt"
+    },
+    {
+     "offset": 519,
+     "width": 4,
+     "type": 2,
+     "addend": -4,
+     "symbol": "anon.3b64c571bbedf57340b97367a1676030.10"
+    },
+    {
+     "offset": 525,
+     "width": 4,
+     "type": 9,
+     "addend": -4,
+     "symbol": "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow"
+    },
+    {
+     "offset": 539,
+     "width": 4,
+     "type": 4,
+     "addend": -4,
+     "symbol": "_Unwind_Resume"
+    }
+   ],
+   "source_offset": 359,
+   "source_body_sha256": "cc3cfe89647c94705499625216bab0f4851d135eeaff0f7fefcf849b614abccb"
+  },
+  {
+   "start": 82858832,
+   "end": 82859144,
+   "target_sha256": "bd40d720c8dc513262469490773d91e19be03d2c7dd0909c4de383f8a1d50da1",
+   "model": 3,
+   "handler": "memory::mload",
+   "slots": [
+    [
+     "649eea0",
+     81
+    ]
+   ],
+   "raw_equal": 284,
+   "relocations": [
+    {
+     "offset": 247,
+     "width": 4,
+     "type": 9,
+     "addend": -4,
+     "symbol": "_ZN16revm_interpreter11interpreter13shared_memory18resize_memory_cold17h1f8c8de1f0b89f12E"
+    },
+    {
+     "offset": 266,
+     "width": 4,
+     "type": 2,
+     "addend": -4,
+     "symbol": "anon.47fa7cfb6c2f2a5a8d7f6d4765e3e26f.25"
+    },
+    {
+     "offset": 272,
+     "width": 4,
+     "type": 9,
+     "addend": -4,
+     "symbol": "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow"
+    },
+    {
+     "offset": 279,
+     "width": 4,
+     "type": 2,
+     "addend": -4,
+     "symbol": "anon.3b64c571bbedf57340b97367a1676030.5"
+    },
+    {
+     "offset": 288,
+     "width": 4,
+     "type": 2,
+     "addend": -4,
+     "symbol": "anon.3b64c571bbedf57340b97367a1676030.6"
+    },
+    {
+     "offset": 294,
+     "width": 4,
+     "type": 9,
+     "addend": -4,
+     "symbol": "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow"
+    },
+    {
+     "offset": 308,
+     "width": 4,
+     "type": 4,
+     "addend": -4,
+     "symbol": "_Unwind_Resume"
+    }
+   ],
+   "source_offset": 902,
+   "source_body_sha256": "16262acd114e31804638bf306d4a91f5240f57000f4acee1123901004befad35"
+  },
+  {
+   "start": 82859248,
+   "end": 82859549,
+   "target_sha256": "5db06a004b2cf50ab339542fdb969ae3a557902e9043476383cf949f6816dccc",
+   "model": 4,
+   "handler": "memory::mstore",
+   "slots": [
+    [
+     "649eea0",
+     82
+    ]
+   ],
+   "raw_equal": 281,
+   "relocations": [
+    {
+     "offset": 252,
+     "width": 4,
+     "type": 9,
+     "addend": -4,
+     "symbol": "_ZN16revm_interpreter11interpreter13shared_memory18resize_memory_cold17h1f8c8de1f0b89f12E"
+    },
+    {
+     "offset": 268,
+     "width": 4,
+     "type": 2,
+     "addend": -4,
+     "symbol": "anon.3b64c571bbedf57340b97367a1676030.13"
+    },
+    {
+     "offset": 277,
+     "width": 4,
+     "type": 2,
+     "addend": -4,
+     "symbol": "anon.3b64c571bbedf57340b97367a1676030.14"
+    },
+    {
+     "offset": 283,
+     "width": 4,
+     "type": 9,
+     "addend": -4,
+     "symbol": "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow"
+    },
+    {
+     "offset": 297,
+     "width": 4,
+     "type": 4,
+     "addend": -4,
+     "symbol": "_Unwind_Resume"
+    }
+   ],
+   "source_offset": 1214,
+   "source_body_sha256": "1878fb738bfd4d0081a9fe4063604f16241e7d9d7aa4f1b4e7161de530d1b03e"
+  },
+  {
+   "start": 82859552,
+   "end": 82859792,
+   "target_sha256": "44dc03f2df5c0de52a9fa2aa67f91983aa73127b59bae1c9bdc4230057ff3567",
+   "model": 5,
+   "handler": "memory::mstore8",
+   "slots": [
+    [
+     "649eea0",
+     83
+    ]
+   ],
+   "raw_equal": 220,
+   "relocations": [
+    {
+     "offset": 191,
+     "width": 4,
+     "type": 9,
+     "addend": -4,
+     "symbol": "_ZN16revm_interpreter11interpreter13shared_memory18resize_memory_cold17h1f8c8de1f0b89f12E"
+    },
+    {
+     "offset": 207,
+     "width": 4,
+     "type": 2,
+     "addend": -4,
+     "symbol": "anon.3b64c571bbedf57340b97367a1676030.13"
+    },
+    {
+     "offset": 216,
+     "width": 4,
+     "type": 2,
+     "addend": -4,
+     "symbol": "anon.3b64c571bbedf57340b97367a1676030.14"
+    },
+    {
+     "offset": 222,
+     "width": 4,
+     "type": 9,
+     "addend": -4,
+     "symbol": "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow"
+    },
+    {
+     "offset": 236,
+     "width": 4,
+     "type": 4,
+     "addend": -4,
+     "symbol": "_Unwind_Resume"
+    }
+   ],
+   "source_offset": 1515,
+   "source_body_sha256": "0d9893bca82ef07e7a6583041d2f80b0fae6a525e25b0128a0f05dc8bc351522"
+  },
+  {
+   "start": 82859792,
+   "end": 82860411,
+   "target_sha256": "8fe15b9b85097bc5044dd11c56c2e582aa67a4bf313bf19633583071a9e7e6fe",
+   "model": 6,
+   "handler": "system::calldatacopy",
+   "slots": [
+    [
+     "649eea0",
+     55
+    ]
+   ],
+   "raw_equal": 571,
+   "relocations": [
+    {
+     "offset": 348,
+     "width": 4,
+     "type": 9,
+     "addend": -4,
+     "symbol": "memcpy"
+    },
+    {
+     "offset": 385,
+     "width": 4,
+     "type": 9,
+     "addend": -4,
+     "symbol": "_ZN124_$LT$revm_interpreter..interpreter..shared_memory..SharedMemory$u20$as$u20$revm_interpreter..interpreter_types..MemoryTr$GT$20set_data_from_global17h5d9890759137af83E"
+    },
+    {
+     "offset": 436,
+     "width": 4,
+     "type": 9,
+     "addend": -4,
+     "symbol": "memset"
+    },
+    {
+     "offset": 521,
+     "width": 4,
+     "type": 9,
+     "addend": -4,
+     "symbol": "_ZN16revm_interpreter11interpreter13shared_memory18resize_memory_cold17h1f8c8de1f0b89f12E"
+    },
+    {
+     "offset": 553,
+     "width": 4,
+     "type": 2,
+     "addend": -4,
+     "symbol": "anon.3b64c571bbedf57340b97367a1676030.20"
+    },
+    {
+     "offset": 559,
+     "width": 4,
+     "type": 9,
+     "addend": -4,
+     "symbol": "_RNvNtCsgEmfK2I1SDS_4core6option13unwrap_failed"
+    },
+    {
+     "offset": 568,
+     "width": 4,
+     "type": 2,
+     "addend": -4,
+     "symbol": "anon.3b64c571bbedf57340b97367a1676030.15"
+    },
+    {
+     "offset": 577,
+     "width": 4,
+     "type": 2,
+     "addend": -4,
+     "symbol": "anon.3b64c571bbedf57340b97367a1676030.19"
+    },
+    {
+     "offset": 586,
+     "width": 4,
+     "type": 2,
+     "addend": -4,
+     "symbol": "anon.3b64c571bbedf57340b97367a1676030.16"
+    },
+    {
+     "offset": 595,
+     "width": 4,
+     "type": 2,
+     "addend": -4,
+     "symbol": "anon.3b64c571bbedf57340b97367a1676030.18"
+    },
+    {
+     "offset": 601,
+     "width": 4,
+     "type": 9,
+     "addend": -4,
+     "symbol": "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow"
+    },
+    {
+     "offset": 615,
+     "width": 4,
+     "type": 4,
+     "addend": -4,
+     "symbol": "_Unwind_Resume"
+    }
+   ],
+   "source_offset": 1755,
+   "source_body_sha256": "e98ccdd4ab0c5a090f675a8d215ab2e2c1d0a6d31dc95282f58a220d178e02bb"
+  },
+  {
+   "start": 82860800,
+   "end": 82861445,
+   "target_sha256": "b3072a62c9a7cdf41d4518784c864a5b8f086f2b5143b5a5845d0dee57ec7a76",
+   "model": 7,
+   "handler": "system::returndatacopy",
+   "slots": [
+    [
+     "649eea0",
+     62
+    ]
+   ],
+   "raw_equal": 601,
+   "relocations": [
+    {
+     "offset": 391,
+     "width": 4,
+     "type": 9,
+     "addend": -4,
+     "symbol": "memcpy"
+    },
+    {
+     "offset": 457,
+     "width": 4,
+     "type": 9,
+     "addend": -4,
+     "symbol": "memset"
+    },
+    {
+     "offset": 541,
+     "width": 4,
+     "type": 9,
+     "addend": -4,
+     "symbol": "_ZN16revm_interpreter11interpreter13shared_memory18resize_memory_cold17h1f8c8de1f0b89f12E"
+    },
+    {
+     "offset": 571,
+     "width": 4,
+     "type": 2,
+     "addend": -4,
+     "symbol": "anon.3b64c571bbedf57340b97367a1676030.20"
+    },
+    {
+     "offset": 577,
+     "width": 4,
+     "type": 9,
+     "addend": -4,
+     "symbol": "_RNvNtCsgEmfK2I1SDS_4core6option13unwrap_failed"
+    },
+    {
+     "offset": 586,
+     "width": 4,
+     "type": 2,
+     "addend": -4,
+     "symbol": "anon.3b64c571bbedf57340b97367a1676030.15"
+    },
+    {
+     "offset": 599,
+     "width": 4,
+     "type": 2,
+     "addend": -4,
+     "symbol": "anon.3b64c571bbedf57340b97367a1676030.19"
+    },
+    {
+     "offset": 608,
+     "width": 4,
+     "type": 2,
+     "addend": -4,
+     "symbol": "anon.3b64c571bbedf57340b97367a1676030.16"
+    },
+    {
+     "offset": 617,
+     "width": 4,
+     "type": 2,
+     "addend": -4,
+     "symbol": "anon.3b64c571bbedf57340b97367a1676030.18"
+    },
+    {
+     "offset": 623,
+     "width": 4,
+     "type": 9,
+     "addend": -4,
+     "symbol": "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow"
+    },
+    {
+     "offset": 641,
+     "width": 4,
+     "type": 4,
+     "addend": -4,
+     "symbol": "_Unwind_Resume"
+    }
+   ],
+   "source_offset": 2374,
+   "source_body_sha256": "2286d5798dae74a1e66b647044030b6b61fd4e30b76985e9707cd718606b76bc"
+  },
+  {
+   "start": 82861792,
+   "end": 82862429,
+   "target_sha256": "8c44a1c52c3919ed4313d6df0583ffb38ff5cce8349b8054915edf16c3697479",
+   "model": 8,
+   "handler": "system::codecopy",
+   "slots": [
+    [
+     "649eea0",
+     57
+    ]
+   ],
+   "raw_equal": 585,
+   "relocations": [
+    {
+     "offset": 373,
+     "width": 4,
+     "type": 9,
+     "addend": -4,
+     "symbol": "memcpy"
+    },
+    {
+     "offset": 441,
+     "width": 4,
+     "type": 9,
+     "addend": -4,
+     "symbol": "memset"
+    },
+    {
+     "offset": 469,
+     "width": 4,
+     "type": 2,
+     "addend": -4,
+     "symbol": "anon.ffd49d99e555afcb8f56e116c1587f76.5"
+    },
+    {
+     "offset": 480,
+     "width": 4,
+     "type": 9,
+     "addend": -4,
+     "symbol": "_RNvNtNtCsgEmfK2I1SDS_4core5slice5index16slice_index_fail"
+    },
+    {
+     "offset": 545,
+     "width": 4,
+     "type": 9,
+     "addend": -4,
+     "symbol": "_ZN16revm_interpreter11interpreter13shared_memory18resize_memory_cold17h1f8c8de1f0b89f12E"
+    },
+    {
+     "offset": 571,
+     "width": 4,
+     "type": 2,
+     "addend": -4,
+     "symbol": "anon.3b64c571bbedf57340b97367a1676030.20"
+    },
+    {
+     "offset": 577,
+     "width": 4,
+     "type": 9,
+     "addend": -4,
+     "symbol": "_RNvNtCsgEmfK2I1SDS_4core6option13unwrap_failed"
+    },
+    {
+     "offset": 586,
+     "width": 4,
+     "type": 2,
+     "addend": -4,
+     "symbol": "anon.3b64c571bbedf57340b97367a1676030.15"
+    },
+    {
+     "offset": 595,
+     "width": 4,
+     "type": 2,
+     "addend": -4,
+     "symbol": "anon.3b64c571bbedf57340b97367a1676030.19"
+    },
+    {
+     "offset": 604,
+     "width": 4,
+     "type": 2,
+     "addend": -4,
+     "symbol": "anon.3b64c571bbedf57340b97367a1676030.16"
+    },
+    {
+     "offset": 613,
+     "width": 4,
+     "type": 2,
+     "addend": -4,
+     "symbol": "anon.3b64c571bbedf57340b97367a1676030.18"
+    },
+    {
+     "offset": 619,
+     "width": 4,
+     "type": 9,
+     "addend": -4,
+     "symbol": "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow"
+    },
+    {
+     "offset": 633,
+     "width": 4,
+     "type": 4,
+     "addend": -4,
+     "symbol": "_Unwind_Resume"
+    }
+   ],
+   "source_offset": 3019,
+   "source_body_sha256": "bbc1ac3831ce1566c2af1d7bd5948f85072318bbabe42d2ea59be2e9acecdafc"
+  },
+  {
+   "start": 82864464,
+   "end": 82865136,
+   "target_sha256": "d0ce1dcaa1f9f62bd05908113a317ea5602cf2caacc60fe29736223df29f1cd6",
+   "model": 9,
+   "handler": "contract::call",
+   "slots": [
+    [
+     "649eea0",
+     244
+    ]
+   ],
+   "raw_equal": 637,
+   "relocations": [
+    {
+     "offset": 140,
+     "width": 4,
+     "type": 4,
+     "addend": -4,
+     "symbol": "_ZN16revm_interpreter12instructions8contract12call_helpers31get_memory_input_and_out_ranges17h63a8433d84fe6be9E"
+    },
+    {
+     "offset": 254,
+     "width": 4,
+     "type": 9,
+     "addend": -4,
+     "symbol": "_ZN16revm_interpreter12instructions8contract12call_helpers21load_acc_and_calc_gas17hd8d0999d246d6c6bE"
+    },
+    {
+     "offset": 533,
+     "width": 4,
+     "type": 9,
+     "addend": -4,
+     "symbol": "_rjem_malloc"
+    },
+    {
+     "offset": 560,
+     "width": 4,
+     "type": 9,
+     "addend": -4,
+     "symbol": "memcpy"
+    },
+    {
+     "offset": 599,
+     "width": 4,
+     "type": 4,
+     "addend": -4,
+     "symbol": "_ZN125_$LT$revm_interpreter..interpreter..ext_bytecode..ExtBytecode$u20$as$u20$revm_interpreter..interpreter_types..LoopControl$GT$10set_action17hb4d2c76f71e2a3e9E"
+    },
+    {
+     "offset": 639,
+     "width": 4,
+     "type": 9,
+     "addend": -4,
+     "symbol": "_RNvNtCslNYArtu3iFV_5alloc5alloc18handle_alloc_error"
+    },
+    {
+     "offset": 654,
+     "width": 4,
+     "type": 4,
+     "addend": -4,
+     "symbol": "_ZN4core3ptr82drop_in_place$LT$revm_interpreter..interpreter_action..call_inputs..CallInputs$GT$17hdd097667297d4a3aE"
+    },
+    {
+     "offset": 662,
+     "width": 4,
+     "type": 4,
+     "addend": -4,
+     "symbol": "_Unwind_Resume"
+    },
+    {
+     "offset": 668,
+     "width": 4,
+     "type": 9,
+     "addend": -4,
+     "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup"
+    }
+   ],
+   "source_offset": 3656,
+   "source_body_sha256": "1a9e1ea7b029570cf268114e00ea6a6db52bca4b1d4ce746afcdfe0fa5a7548a"
+  },
+  {
+   "start": 82865136,
+   "end": 82865792,
+   "target_sha256": "50e780ba69ac2c0b89db1aff9fc11f3dd0a10c99f70761b723348c35f274f724",
+   "model": 10,
+   "handler": "contract::call",
+   "slots": [
+    [
+     "649eea0",
+     250
+    ]
+   ],
+   "raw_equal": 621,
+   "relocations": [
+    {
+     "offset": 140,
+     "width": 4,
+     "type": 4,
+     "addend": -4,
+     "symbol": "_ZN16revm_interpreter12instructions8contract12call_helpers31get_memory_input_and_out_ranges17h63a8433d84fe6be9E"
+    },
+    {
+     "offset": 254,
+     "width": 4,
+     "type": 9,
+     "addend": -4,
+     "symbol": "_ZN16revm_interpreter12instructions8contract12call_helpers21load_acc_and_calc_gas17hd8d0999d246d6c6bE"
+    },
+    {
+     "offset": 517,
+     "width": 4,
+     "type": 9,
+     "addend": -4,
+     "symbol": "_rjem_malloc"
+    },
+    {
+     "offset": 544,
+     "width": 4,
+     "type": 9,
+     "addend": -4,
+     "symbol": "memcpy"
+    },
+    {
+     "offset": 583,
+     "width": 4,
+     "type": 4,
+     "addend": -4,
+     "symbol": "_ZN125_$LT$revm_interpreter..interpreter..ext_bytecode..ExtBytecode$u20$as$u20$revm_interpreter..interpreter_types..LoopControl$GT$10set_action17hb4d2c76f71e2a3e9E"
+    },
+    {
+     "offset": 623,
+     "width": 4,
+     "type": 9,
+     "addend": -4,
+     "symbol": "_RNvNtCslNYArtu3iFV_5alloc5alloc18handle_alloc_error"
+    },
+    {
+     "offset": 638,
+     "width": 4,
+     "type": 4,
+     "addend": -4,
+     "symbol": "_ZN4core3ptr82drop_in_place$LT$revm_interpreter..interpreter_action..call_inputs..CallInputs$GT$17hdd097667297d4a3aE"
+    },
+    {
+     "offset": 646,
+     "width": 4,
+     "type": 4,
+     "addend": -4,
+     "symbol": "_Unwind_Resume"
+    },
+    {
+     "offset": 652,
+     "width": 4,
+     "type": 9,
+     "addend": -4,
+     "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup"
+    }
+   ],
+   "source_offset": 4328,
+   "source_body_sha256": "5d6a0f26e45d4f2a54df39975eeaa6269028367f9049e6ceb2e42d77e465e699"
+  },
+  {
+   "start": 82865792,
+   "end": 82866541,
+   "target_sha256": "f7bb752228bc3ded27be1bfc70cacb1edc4096630aa6fbbda6817feede68c505",
+   "model": 11,
+   "handler": "contract::call",
+   "slots": [
+    [
+     "649eea0",
+     241
+    ]
+   ],
+   "raw_equal": 714,
+   "relocations": [
+    {
+     "offset": 215,
+     "width": 4,
+     "type": 4,
+     "addend": -4,
+     "symbol": "_ZN16revm_interpreter12instructions8contract12call_helpers31get_memory_input_and_out_ranges17h63a8433d84fe6be9E"
+    },
+    {
+     "offset": 324,
+     "width": 4,
+     "type": 9,
+     "addend": -4,
+     "symbol": "_ZN16revm_interpreter12instructions8contract12call_helpers21load_acc_and_calc_gas17hd8d0999d246d6c6bE"
+    },
+    {
+     "offset": 614,
+     "width": 4,
+     "type": 9,
+     "addend": -4,
+     "symbol": "_rjem_malloc"
+    },
+    {
+     "offset": 641,
+     "width": 4,
+     "type": 9,
+     "addend": -4,
+     "symbol": "memcpy"
+    },
+    {
+     "offset": 680,
+     "width": 4,
+     "type": 4,
+     "addend": -4,
+     "symbol": "_ZN125_$LT$revm_interpreter..interpreter..ext_bytecode..ExtBytecode$u20$as$u20$revm_interpreter..interpreter_types..LoopControl$GT$10set_action17hb4d2c76f71e2a3e9E"
+    },
+    {
+     "offset": 716,
+     "width": 4,
+     "type": 9,
+     "addend": -4,
+     "symbol": "_RNvNtCslNYArtu3iFV_5alloc5alloc18handle_alloc_error"
+    },
+    {
+     "offset": 731,
+     "width": 4,
+     "type": 4,
+     "addend": -4,
+     "symbol": "_ZN4core3ptr82drop_in_place$LT$revm_interpreter..interpreter_action..call_inputs..CallInputs$GT$17hdd097667297d4a3aE"
+    },
+    {
+     "offset": 739,
+     "width": 4,
+     "type": 4,
+     "addend": -4,
+     "symbol": "_Unwind_Resume"
+    },
+    {
+     "offset": 745,
+     "width": 4,
+     "type": 9,
+     "addend": -4,
+     "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup"
+    }
+   ],
+   "source_offset": 4984,
+   "source_body_sha256": "4af9892b6e61b9b43540cbb6cbf5dc68115c8aca0bf8284a7a42db0be137d356"
+  },
+  {
+   "start": 82866544,
+   "end": 82867296,
+   "target_sha256": "ebc2d4e6ef88dd22b616ec68f443fbc7262437dfec81701eeb839bb734685d44",
+   "model": 12,
+   "handler": "contract::call",
+   "slots": [
+    [
+     "649eea0",
+     242
+    ]
+   ],
+   "raw_equal": 717,
+   "relocations": [
+    {
+     "offset": 202,
+     "width": 4,
+     "type": 4,
+     "addend": -4,
+     "symbol": "_ZN16revm_interpreter12instructions8contract12call_helpers31get_memory_input_and_out_ranges17h63a8433d84fe6be9E"
+    },
+    {
+     "offset": 322,
+     "width": 4,
+     "type": 9,
+     "addend": -4,
+     "symbol": "_ZN16revm_interpreter12instructions8contract12call_helpers21load_acc_and_calc_gas17hd8d0999d246d6c6bE"
+    },
+    {
+     "offset": 614,
+     "width": 4,
+     "type": 9,
+     "addend": -4,
+     "symbol": "_rjem_malloc"
+    },
+    {
+     "offset": 641,
+     "width": 4,
+     "type": 9,
+     "addend": -4,
+     "symbol": "memcpy"
+    },
+    {
+     "offset": 683,
+     "width": 4,
+     "type": 4,
+     "addend": -4,
+     "symbol": "_ZN125_$LT$revm_interpreter..interpreter..ext_bytecode..ExtBytecode$u20$as$u20$revm_interpreter..interpreter_types..LoopControl$GT$10set_action17hb4d2c76f71e2a3e9E"
+    },
+    {
+     "offset": 719,
+     "width": 4,
+     "type": 9,
+     "addend": -4,
+     "symbol": "_RNvNtCslNYArtu3iFV_5alloc5alloc18handle_alloc_error"
+    },
+    {
+     "offset": 734,
+     "width": 4,
+     "type": 4,
+     "addend": -4,
+     "symbol": "_ZN4core3ptr82drop_in_place$LT$revm_interpreter..interpreter_action..call_inputs..CallInputs$GT$17hdd097667297d4a3aE"
+    },
+    {
+     "offset": 742,
+     "width": 4,
+     "type": 4,
+     "addend": -4,
+     "symbol": "_Unwind_Resume"
+    },
+    {
+     "offset": 748,
+     "width": 4,
+     "type": 9,
+     "addend": -4,
+     "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup"
+    }
+   ],
+   "source_offset": 5733,
+   "source_body_sha256": "9b8cc37727e5d0ed91eede8952a8b33486ebf29cb3236360fc28e1e897ba67a6"
+  },
+  {
+   "start": 88523536,
+   "end": 88523565,
+   "target_sha256": "ef43c771ca082008ff8cd5ccb368c7bde0624e9b164fea4e261fa7825747196e",
+   "model": 0,
+   "handler": "control::revert",
+   "slots": [
+    [
+     "649eea0",
+     253
+    ]
+   ],
+   "raw_equal": 25,
+   "relocations": [
+    {
+     "offset": 22,
+     "width": 4,
+     "type": 4,
+     "addend": -4,
+     "symbol": "_ZN16revm_interpreter12instructions7control12return_inner17h8958c68384823fd9E"
+    }
+   ],
+   "source_offset": 0,
+   "source_body_sha256": "282f42d7aee734992d69bdc1febc21d57c70349360ff0d0b72215bca72320455"
+  }
+ ],
+ "rejected_same_length_bodies": 66
+}

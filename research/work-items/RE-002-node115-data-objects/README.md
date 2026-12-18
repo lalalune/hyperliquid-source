@@ -123,12 +123,68 @@ A row is a lead: it says that the candidates built here differ. The window may c
 
 ### Crate releases
 
-[versions.tsv](versions.tsv), made by [versions.py](versions.py), compares every panic location under `z_vendor` with the crate sources in the
+[versions.tsv](versions.tsv) and [crate-releases.json](crate-releases.json), made by [versions.py](versions.py), compare every panic location under `z_vendor` with the crate sources in the
 local cargo cache. For 121 of 131 directories a release has a token at all positions; for 92 it is one release. Examples:
 serde_json 1.0.151 or 1.0.152, memchr 2.8.2, bytes 1.11.1, smallvec 1.13.2, tokio 1.53.1, chrono 0.4.38, h2 0.3.26, hyper 0.14.29,
 revm-context-interface 41.0.0. Most harness locks in this repository use other releases of serde_json, memchr, bytes and smallvec.
 Only cached releases were tried, and small counts of positions are weak. Ten directories have no cached release that fits, among them
 ruint, alloy-consensus, indexmap, ethabi, impl-serde and jsonrpsee-core.
+
+## Label and owner corrections
+
+[relabel.py](relabel.py) corrects 165 registered windows whose own node #115 bytes name another type than the label.
+[relabels.tsv](relabels.tsv) holds each correction with the old label, the old and new owner and its evidence, and was
+written by [make_relabels.py](make_relabels.py). Only `label`, `component` and `dependency` change. Extents, bytes,
+sources and comparison fields stay, so the code comparison of each window still holds: these bodies have the same
+shape for the labelled type and for the node's type. The note `[relabelled by RE-002-node115-data-objects: ...]` at the
+end of each new label gives the evidence.
+
+| Evidence | Windows | Rule, checked against the target by `relabel.py` |
+| --- | ---: | --- |
+| debug | 42 | A derived `Debug` passes the type's name with its length. The function passes the name in the row and not the labelled one |
+| debug (Option) | 15 | `Option<T>::deserialize` passes the name of `T` with its length: `ExpiresAfter`, `UsdcNtl`, `Ltv`, `Ntl` and `Oid` where labels said `BookOrderKey`, `NRounds` or `Wei` |
+| serde | 108 | A build of the labelled type produced a serde text, for example `struct VoteTrackerInner with 3 elements`, that occurs nowhere in the node. The node has the other text, for example `struct RawSignatureTracker with 3 elements` |
+
+The types of the Debug names come from the sources of the crate releases in versions.tsv and from the Rust 1.95 library.
+20 windows labelled `http::uri::InvalidUriParts` are `core::num::error::TryFromIntError`. 5 windows labelled
+`http::uri::InvalidUri` are `openssl::error::ErrorStack`. Others are `std::time::SystemTimeError`,
+`core::num::dec2flt::ParseFloatError`, `core::net::parser::AddrParseError`, `alloc::ffi::c_str::NulError`,
+`openssl::ssl::error::ErrorCode`, `chrono::format::ParseError`, `secp256k1::key::InvalidParityValue`,
+`jsonrpsee_types::error::ErrorObject` and `hyper::proto::h1::encode::NotEof`. Three remain uncertain, and their labels say
+so: `Elapsed` (tokio or tower), `Error { message }` (rocksdb 0.21.0 has the only such type among the vendored releases)
+and `Length` (crate not determined). Ten Debug leads stay as they are, because their Debug is written by hand or the
+type is an enum: `Box<dyn Any>`, lz4_flex `CompressError`, ruint `FromUintError`, rustc_hex `FromHexError`, http
+`HeaderValue` and `Version`, h2 `SettingsFlags` and `Ptr`.
+
+Owners change for 96 of the windows. A new owner comes from
+[RE-001-node115-function-owners](../RE-001-node115-function-owners/README.md) only when its rule is `own-type` for the type the
+node names. Otherwise the type's library decides: `rust-core`, `rust-std`, `rust-alloc` or `vendored-crates`.
+
+Two more windows, `node115-w20-serde-core-1828850` and `node115-w20-serde-core-2fae740`, read `UsdcNtlScaleSerde` where
+their build had `VaultOwnership`. They are left as they are, because
+[RE-001-node115-wave20-consolidation](../RE-001-node115-wave20-consolidation/README.md) rebuilds them from its own records
+and its test pins them. Windows whose label marks an unequal comparison keep the words `unmatched same-extent candidate`.
+
+| Old owner | New owner | Windows |
+| --- | --- | ---: |
+| foundation / vendored-crates | foundation / rust-core | 22 |
+| foundation | l1-shared | 21 |
+| foundation / vendored-crates | action-wire | 15 |
+| foundation / vendored-crates | staking | 8 |
+| foundation / vendored-crates | l1-shared | 7 |
+| abci | l1-shared | 6 |
+| foundation / vendored-crates | foundation | 5 |
+| foundation / vendored-crates | node-runtime | 3 |
+| foundation / vendored-crates | foundation / rust-std | 2 |
+| foundation | staking | 2 |
+| foundation | consensus | 2 |
+| foundation / vendored-crates | foundation / rust-alloc | 1 |
+| foundation / vendored-crates | fees | 1 |
+| foundation | node-runtime | 1 |
+
+```sh
+python3 research/work-items/RE-002-node115-data-objects/relabel.py    # 165 corrections, evidence failed 0, all in the registry
+```
 
 ## Method
 

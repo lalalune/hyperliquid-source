@@ -30,7 +30,7 @@ class VoteClones(unittest.TestCase):
         report, code = packet.run()
         self.assertEqual(report, self.report)
         self.assertEqual(code, self.code)
-        self.assertEqual(report['totals'], dict(functions=18, windows=75, bytes=77205, relocation_fields=1538))
+        self.assertEqual(report['totals'], dict(functions=20, windows=85, bytes=87242, relocation_fields=1799))
 
     def test_one_changed_byte_or_table_is_rejected(self):
         for record in self.report['records'][::6]:
@@ -67,7 +67,7 @@ class VoteClones(unittest.TestCase):
                 if reached and rows[operand['offset']].get('symbol'):
                     checked += 1
                     self.assertEqual(rows[operand['offset']]['symbol'], reached['symbol'].split('~')[0])
-        self.assertEqual(checked, 46)
+        self.assertEqual(checked, 53)
 
     def test_windows_do_not_overlap(self):
         ends = [(r['start'], r['end']) for r in self.report['records']]

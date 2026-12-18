@@ -1,0 +1,147 @@
+{
+ "schema_version": 1,
+ "issue": 3907,
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "target_data": {
+  "functions": 337,
+  "bytes": 172615,
+  "inventory_sha256": "259561afa129273382a0bea9a29a2af484b359f9226ecb438bf0545ea0b9ea24",
+  "by_role": {
+   "codec, coder not traced": [
+    2,
+    491
+   ],
+   "decoder": [
+    120,
+    69748
+   ],
+   "drop glue": [
+    9,
+    1050
+   ],
+   "encoder": [
+    148,
+    66691
+   ],
+   "entry": [
+    28,
+    23412
+   ],
+   "fork error formatting": [
+    19,
+    7575
+   ],
+   "varint": [
+    11,
+    3648
+   ]
+  },
+  "forwarding_codecs": 276,
+  "entry_points": 28,
+  "coder_not_traced": [
+   "0x232d8b0",
+   "0x2e374e0"
+  ],
+  "position_conflicts": 0,
+  "fork_location_functions": 100,
+  "fork_location_functions_inside": 100,
+  "library_boundary": [
+   "0x1680c10",
+   "0x1681da0",
+   "0x1681e40"
+  ],
+  "seeds": 33,
+  "seeds_whose_removal_loses_functions": [
+   {
+    "seed": "0x2935c50",
+    "lost": [
+     "0x2935c50"
+    ],
+    "conflicts": 0
+   },
+   {
+    "seed": "0x2935e30",
+    "lost": [
+     "0x232baa0",
+     "0x232bc10",
+     "0x2787e80",
+     "0x2935e30",
+     "0x2cd7fb0",
+     "0x2e37360"
+    ],
+    "conflicts": 0
+   },
+   {
+    "seed": "0x29360e0",
+    "lost": [
+     "0x232d8b0",
+     "0x29360e0",
+     "0x2e374e0"
+    ],
+    "conflicts": 0
+   },
+   {
+    "seed": "0x5822850",
+    "lost": [
+     "0x5822850"
+    ],
+    "conflicts": 0
+   },
+   {
+    "seed": "0x5822910",
+    "lost": [
+     "0x5822910"
+    ],
+    "conflicts": 0
+   },
+   {
+    "seed": "0x5822b90",
+    "lost": [
+     "0x5822b90"
+    ],
+    "conflicts": 0
+   }
+  ]
+ },
+ "registry_snapshot": {
+  "owners": {
+   "consensus": [
+    70,
+    25862
+   ],
+   "dependency:rust-core": [
+    14,
+    4532
+   ],
+   "dependency:vendored-crates": [
+    32,
+    18696
+   ],
+   "node-runtime": [
+    13,
+    5233
+   ],
+   "serialization": [
+    192,
+    101429
+   ],
+   "transport": [
+    16,
+    16863
+   ]
+  },
+  "serialization_functions": [
+   192,
+   101429
+  ],
+  "serialization_compared": [
+   150,
+   64666
+  ],
+  "serialization_uncompared": [
+   42,
+   36763
+  ],
+  "registered_serialization_outside_inventory": []
+ }
+}

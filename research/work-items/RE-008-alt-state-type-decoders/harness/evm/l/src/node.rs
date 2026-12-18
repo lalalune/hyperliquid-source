@@ -50,8 +50,8 @@ pub struct BuildBlockContext { pub mempool: Mempool, pub bucket_guard: BucketGua
 impl BuildBlockContext {
     /// Empty context whose guard starts now.
     fn every(bucket_millis: u64) -> Self { BuildBlockContext { mempool: Mempool::default(), bucket_guard: BucketGuard::now(bucket_millis), latest_block: None } }
-    #[inline(never)] fn small() -> Self { Self::every(2_000) }
-    #[inline(never)] fn big() -> Self { Self::every(60_000) }
+    #[cfg_attr(not(feature = "inline-defaults"), inline(never))] fn small() -> Self { Self::every(2_000) }
+    #[cfg_attr(not(feature = "inline-defaults"), inline(never))] fn big() -> Self { Self::every(60_000) }
 }
 #[derive(De)]
 pub enum EvmDbSerde { NoEvmDb {} }

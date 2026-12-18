@@ -1,0 +1,36 @@
+RE-011-i3918-evm-vec-fields-233a4f0
++ rustc +1.95.0 -Vv
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
++ cargo +1.95.0 -V
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
++ python3 -V
+Python 3.12.3
++ python3 -c 'import elftools;print(elftools.__version__)'
+0.33
++ CARGO_TARGET_DIR=../../../work/b3918/cargo
++ cargo +1.95.0 test --offline --locked
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.01s
+     Running unittests tx.rs (../../../work/b3918/cargo/debug/deps/tx-75a398d69ca69fad)
+
+running 2 tests
+test tests::fee_field ... ok
+test tests::list_field ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
++ python3 -B verify.py --rebuild
+node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+blob 0x233a4f0 178 bytes, raw equal 163 relocations 4 non-reloc diffs 0
+access 0x233b630 204 bytes, raw equal 188 relocations 4 non-reloc diffs 0
+distinct destinations 5
+rejected s.named == 2 non-relocation difference
+rejected "maxFeePerBlobGAs" key literal
+rejected "AccessLost" key literal
+rebuild matches records and unmodified object bodies
++ set +x

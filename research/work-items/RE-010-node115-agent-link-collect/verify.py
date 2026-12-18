@@ -120,6 +120,33 @@ def build(path):
     return Elf((path / "release" / PROBE).read_bytes(), True)
 
 
+# Both relinks were observed with Rust 1.95.0. Only displacements
+# differ. All four destinations of each actual build must pass
+# check() on the actual linked image before the archive comparison.
+ARCHIVE = "14616eb3380bbc5d58f85e50920e5ee77f487bd8883ea312d2f49599c77b1a14"
+RELINKS = {
+    "7904ce2821d7de5846a56182513a37fea43d6c05e0d69a7dbd9491d97bcb8b90",
+    "ec67b1e998f96474984b4034b2204d95c9d31540b353537cb71dcaf00ab053d6",
+}
+
+
+def check_replay(report, body):
+    archived = (HERE / "body.bin").read_bytes()
+    require(digest(archived) == ARCHIVE, "archived body drift")
+    record = (HERE / "records.json").read_bytes()
+    require(digest(record) == "a09fb7eaada8365658c41fe97cf9890b52d8b904212ebab2bef56eec81e10d48",
+            "archived report drift")
+    expected = json.loads(record)
+    row = expected["functions"]["links"]
+    require(row["source_body_sha256"] == ARCHIVE, "archived source digest")
+    if body != archived:
+        require(digest(body) in RELINKS, "unknown linked layout")
+        require(compare(body, archived, row["relocations"])["relocation_qualified"], "unmasked drift")
+        row["source_body_sha256"] = digest(body)
+    require((json.dumps(report, indent=1) + "\n").encode() ==
+            (json.dumps(expected, indent=1) + "\n").encode(), "drift in records.json")
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--write", action="store_true")
@@ -160,11 +187,12 @@ def main():
         blob += body
     report = dict(target_sha256=SHA, cargo=CARGO + LINK, builds=2, rejected_mutations=rejected, functions=functions,
                   rustc=subprocess.check_output(["rustc", "+1.95.0", "--version"], text=True).strip())
-    for name, value in [("records.json", (json.dumps(report, indent=1) + "\n").encode()), ("body.bin", blob)]:
-        path = HERE / name
-        if args.write:
-            path.write_bytes(value)
-        require(path.read_bytes() == value, "drift in " + name)
+    # Replaying a second layout must never replace the original evidence.
+    check_replay(report, blob)
+    if args.write:
+        require(digest(blob) == ARCHIVE, "cannot replace archive with a different layout")
+        (HERE / "records.json").write_bytes((json.dumps(report, indent=1) + "\n").encode())
+        (HERE / "body.bin").write_bytes(blob)
     total = [f["comparison"] for f in functions.values()]
     print(json.dumps([len(total)] + [sum(c[k] for c in total) for k in
                                      ("bytes", "equal_non_relocation_bytes", "non_relocation_bytes")]))

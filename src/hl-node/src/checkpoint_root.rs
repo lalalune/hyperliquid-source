@@ -4,23 +4,32 @@
 //! joined to both checkpoint writers in RE-009-node115-checkpoint-to-root-slots.
 //! A missing input must never become an empty or omitted capture in the fold.
 
+mod action_delayer;
 mod address_sets;
+mod agent_tracker;
 mod auctions;
+mod bridge2;
 mod bucket_guards;
+mod c_staking;
 mod clocks;
+mod exchange_msc;
 mod funding_error;
 mod hil;
 mod hyperliquidity;
 mod initial_balance;
 mod oh;
+mod perp_dexs;
 mod pmi;
+mod pt;
 mod reserve_accumulators;
 mod ring_maps;
 mod risk_settings;
 mod signature_trackers;
+mod spot_books;
 mod spot_twap;
 mod staking;
 mod sub_accounts;
+mod validator_votes;
 mod vtg;
 
 use std::{collections::BTreeMap, fmt};
@@ -193,6 +202,15 @@ impl Node115RootReport {
             .chain(spot_twap::rows(image, allocations))
             .chain(sub_accounts::rows(image, allocations))
             .chain(staking::rows(image, allocations))
+            .chain(agent_tracker::rows(image, allocations))
+            .chain(pt::rows(image, allocations))
+            .chain(exchange_msc::rows(image, allocations))
+            .chain(action_delayer::rows(image, allocations))
+            .chain(validator_votes::rows(image, allocations))
+            .chain(spot_books::rows(image, allocations))
+            .chain(perp_dexs::rows(image, allocations))
+            .chain(bridge2::rows(image, allocations))
+            .chain(c_staking::rows(image, allocations))
         {
             // Indices are constants of the recovered visitors, never supplied
             // by the checkpoint. Do not compact the gaps between those indices.

@@ -73,7 +73,9 @@ def main():
         if SHARD not in reg["shards"]:
             reg["shards"].append(SHARD)
         reg["evidence_sha256"].update(digests)
-        registry.write_text(json.dumps(reg, separators=(",", ":"), ensure_ascii=False) + "\n")
+        pretty = registry.read_text().startswith("{\n")  # keep the layout the file has
+        registry.write_text((json.dumps(reg, indent=2, ensure_ascii=False) if pretty
+                             else json.dumps(reg, separators=(",", ":"), ensure_ascii=False)) + "\n")
     if Path(SHARD).read_text() != shard:
         raise SystemExit("the shard is stale")
     if SHARD not in reg["shards"] or any(reg["evidence_sha256"].get(k) != v for k, v in digests.items()):
