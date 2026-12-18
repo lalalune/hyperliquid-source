@@ -13,6 +13,25 @@ sys.path.insert(0, str(ROOT / 'tools'))
 import abci_expanded_result115 as evidence
 
 
+class CompactRowsExactTypeTest(unittest.TestCase):
+    def test_compact_rows_rejects_alias_strides(self):
+        class Invented(int):
+            pass
+        bad_calls = [
+            lambda: evidence.compact_rows(b'abcdefgh', True, True),
+            lambda: evidence.compact_rows(b'abcdefgh', Invented(4), 2),
+            lambda: evidence.compact_rows(b'abcdefgh', 4.0, 2),
+            lambda: evidence.compact_rows(b'abcdefgh', 4, True),
+            lambda: evidence.compact_rows(b'abcdefgh', 4, 2.0),
+            lambda: evidence.compact_rows(b'abcdefgh', 4, Invented(2)),
+        ]
+        for call in bad_calls:
+            with self.assertRaises(ValueError):
+                call()
+        self.assertEqual(evidence.compact_rows(b'abcdefgh', 4, 2), b'abef')
+        self.assertEqual(evidence.compact_rows(b'', 4, 2), b'')
+
+
 class EvidenceTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
