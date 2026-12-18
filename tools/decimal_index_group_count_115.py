@@ -96,9 +96,20 @@ def decimal_index_group_count(bound, groups, text):
         return False, None
     if index < 0:
         raise ValueError("negative 32-bit index: binary reads out of bounds")
+    # ``groups`` is the documented list of (begin, end) pairs:
+    # a dict {0: (begin, end)} would alias the array through key
+    # indexing, and a dict/bytes pair would unpack as its keys /
+    # byte values ({1000: 1024} reads as begin 1000, end 1024;
+    # b"\x00*" as begin 0, end 42), formatting a count for a
+    # group nobody stored.
+    if type(groups) is not list:
+        raise ValueError("groups must be an exact list of pairs")
     if index >= len(groups):
         raise ValueError("index names no group: binary reads past the array")
-    begin, end = groups[index]
+    pair = groups[index]
+    if type(pair) not in (list, tuple) or len(pair) != 2:
+        raise ValueError("group must be an exact (begin, end) pair")
+    begin, end = pair
     begin = _exact(begin, "group begin") & U64_MAX
     end = _exact(end, "group end") & U64_MAX
     diff = (end - begin) & U64_MAX

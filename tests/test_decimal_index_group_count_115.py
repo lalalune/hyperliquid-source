@@ -141,6 +141,21 @@ def test_native_width_exactness():
     assert decimal_index_group_count(True, GROUPS, b"x") == (False, None)
 
 
+
+def test_groups_and_pair_shapes_refused():
+    # A dict groups container / dict-or-bytes pair is not the
+    # documented list of (begin, end) pairs.
+    for groups in ({0: (1000, 1024)}, b"\x00*",
+                   [{1000: 1024}], [b"\x00*"], [(1000, 1024, 0)]):
+        try:
+            decimal_index_group_count(10, groups, b"0")
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("group shape not refused: %r" % (groups,))
+    assert decimal_index_group_count(10, [(1000, 1024)], b"0") == (True, "3")
+
+
 TESTS = [
     test_parse_plain_index,
     test_parse_leading_zeros,
@@ -159,6 +174,7 @@ TESTS = [
     test_packet_records_match_model,
     test_packet_excerpts_present,
     test_native_width_exactness,
+    test_groups_and_pair_shapes_refused,
 ]
 
 
