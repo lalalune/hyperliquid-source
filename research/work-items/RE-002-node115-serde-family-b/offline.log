@@ -97,3 +97,23 @@ outside the list, l1-shared first-party: 2 functions, 766 bytes
 outside the list, node-runtime first-party: 1 functions, 1835 bytes
 outside the list, risk first-party: 3 functions, 16117 bytes
 outside the list, vaults first-party: 1 functions, 882 bytes
+
+$ owner correction 2026-12-18: owners.tsv.gz rows of the Oracle and ReferenceOracle functions (now risk in functions.tsv)
+0x1842f80 Oracle proved component:risk own-type
+0x1868330 ReferenceOracle proved component:risk own-type
+0x1b258c0 ReferenceOracle proved component:risk own-type
+0x1b2a7f0 Oracle proved component:risk own-type
+0x1f053d0 ReferenceOracle proved component:risk own-type
+0x1f09a80 Oracle proved component:risk own-type
+0x2fc9be0 Oracle proved component:risk own-type
+0x2fefc20 ReferenceOracle proved component:risk own-type
+0x31d2240 Oracle proved component:risk own-type
+0x323a950 ReferenceOracle proved component:risk own-type
+0x3ff7d80 ReferenceOracle proved component:risk own-type
+0x40f1c60 Oracle proved component:risk own-type
+0x481aee0 Oracle proved component:risk own-type
+0x483cdf0 ReferenceOracle proved component:risk own-type
+0x4a88230 Oracle proved component:risk own-type
+0x4c0e870 ReferenceOracle proved component:risk own-type
+$ census.py --verify
+verified 225 windows 575301 bytes 536450 raw-equal 
