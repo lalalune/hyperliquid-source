@@ -1,0 +1,203 @@
+{
+  "target": {
+    "path": "artifacts/node/115/hl-node",
+    "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
+  },
+  "windows": 3,
+  "rows": [
+    {
+      "start": "0x581fec0",
+      "size": 141,
+      "symbol": "_RINvXs_Cs6qLrfgYOrCK_4nodeNtB5_7AddressNtNtCs4j20JkY2wRI_12bincode_fork2de6Decode6decodeNtB5_5InputEB5_",
+      "offset": 0,
+      "relocations": [],
+      "source_sha256": "43099d683c7763c8202646662ad21741c7b9a77a7a6f039ddfb94d7e3195dddd",
+      "target_sha256": "43099d683c7763c8202646662ad21741c7b9a77a7a6f039ddfb94d7e3195dddd",
+      "matches": [
+        "0x581fec0"
+      ],
+      "fde": "0xf9c220",
+      "cie_va": "0xca6ed8",
+      "callers": [
+        {
+          "start": "0x542bfd0",
+          "size": 702,
+          "site": "0x542bfe8",
+          "call": "e8d33e3f00"
+        },
+        {
+          "start": "0x59d5ea0",
+          "size": 1654,
+          "site": "0x59d5ebc",
+          "call": "e8ff9fe4ff"
+        }
+      ],
+      "disassembly": [
+        "581fec0 4889f8 mov rax, rdi",
+        "581fec3 833e01 cmp dword ptr [rsi], 1",
+        "581fec6 751d jne 0x581fee5",
+        "581fec8 488b7e20 mov rdi, qword ptr [rsi + 0x20]",
+        "581fecc b102 mov cl, 2",
+        "581fece 4883ffeb cmp rdi, -0x15",
+        "581fed2 7772 ja 0x581ff46",
+        "581fed4 4c8b4608 mov r8, qword ptr [rsi + 8]",
+        "581fed8 4883c714 add rdi, 0x14",
+        "581fedc 48897e20 mov qword ptr [rsi + 0x20], rdi",
+        "581fee0 4c39c7 cmp rdi, r8",
+        "581fee3 7714 ja 0x581fef9",
+        "581fee5 488b4e18 mov rcx, qword ptr [rsi + 0x18]",
+        "581fee9 4883f913 cmp rcx, 0x13",
+        "581feed 7711 ja 0x581ff00",
+        "581feef ba14000000 mov edx, 0x14",
+        "581fef4 4829ca sub rdx, rcx",
+        "581fef7 31c9 xor ecx, ecx",
+        "581fef9 8808 mov byte ptr [rax], cl",
+        "581fefb 48895008 mov qword ptr [rax + 8], rdx",
+        "581feff c3 ret",
+        "581ff00 488b5610 mov rdx, qword ptr [rsi + 0x10]",
+        "581ff04 488d7a14 lea rdi, [rdx + 0x14]",
+        "581ff08 4883c1ec add rcx, -0x14",
+        "581ff0c 48897e10 mov qword ptr [rsi + 0x10], rdi",
+        "581ff10 48894e18 mov qword ptr [rsi + 0x18], rcx",
+        "581ff14 0fb74a04 movzx ecx, word ptr [rdx + 4]",
+        "581ff18 0fb67206 movzx esi, byte ptr [rdx + 6]",
+        "581ff1c 488b7a07 mov rdi, qword ptr [rdx + 7]",
+        "581ff20 440fb64213 movzx r8d, byte ptr [rdx + 0x13]",
+        "581ff25 448b0a mov r9d, dword ptr [rdx]",
+        "581ff28 44894801 mov dword ptr [rax + 1], r9d",
+        "581ff2c 66894805 mov word ptr [rax + 5], cx",
+        "581ff30 40887007 mov byte ptr [rax + 7], sil",
+        "581ff34 48897808 mov qword ptr [rax + 8], rdi",
+        "581ff38 8b4a0f mov ecx, dword ptr [rdx + 0xf]",
+        "581ff3b 894810 mov dword ptr [rax + 0x10], ecx",
+        "581ff3e 44884014 mov byte ptr [rax + 0x14], r8b",
+        "581ff42 c60012 mov byte ptr [rax], 0x12",
+        "581ff45 c3 ret",
+        "581ff46 8808 mov byte ptr [rax], cl",
+        "581ff48 48895008 mov qword ptr [rax + 8], rdx",
+        "581ff4c c3 ret"
+      ],
+      "aug": "zR",
+      "fde_range": 141,
+      "last_in_object": false,
+      "cie": "1400000000000000017a5200017810011b0c070890010000",
+      "program": "000000",
+      "lsda": null,
+      "bytes": 141,
+      "raw_equal_bytes": 141,
+      "relocation_bytes": 0,
+      "non_relocation_bytes": 141,
+      "equal_non_relocation_bytes": 141,
+      "raw_equal": true,
+      "relocation_qualified": true,
+      "raw_difference_offsets": [],
+      "non_relocation_difference_offsets": []
+    },
+    {
+      "start": "0x5820c70",
+      "size": 469,
+      "symbol": "_RINvCs6qLrfgYOrCK_4node4voteNtB2_5InputNtB2_5TimedEB2_",
+      "offset": 141,
+      "relocations": [
+        {
+          "offset": 173,
+          "type": 4,
+          "width": 4,
+          "addend": -4,
+          "symbol": ".text._RINvXs1_Cs6qLrfgYOrCK_4nodeNtB6_5TimedNtNtCs4j20JkY2wRI_12bincode_fork2de6Decode6decodeNtB6_5InputEB6_",
+          "target": "0x542c290",
+          "target_size": 617
+        }
+      ],
+      "source_sha256": "30e3697202af26cae0cec4900b7f6c0203c8966276317454386e3210f6889f69",
+      "target_sha256": "271dde684385a20a8d6462402aa95b0f05b0c814574dcc03ac919c40d97b3bf5",
+      "matches": [
+        "0x5820c70"
+      ],
+      "fde": "0xf9c32c",
+      "cie_va": "0xca6ed8",
+      "outer": "0x5968f10",
+      "lea": "0x5969029",
+      "vector_call": "0x5969038",
+      "vector": "0x58258f0",
+      "aug": "zR",
+      "fde_range": 469,
+      "last_in_object": false,
+      "cie": "1400000000000000017a5200017810011b0c070890010000",
+      "program": "024d0e10420e18420e20420e28420e30410e38470ee00283078c068d058e048f038602035e010e38410e30420e28420e20420e18420e10410e08c3cccdcecfc6000000",
+      "lsda": null,
+      "bytes": 469,
+      "raw_equal_bytes": 465,
+      "relocation_bytes": 4,
+      "non_relocation_bytes": 465,
+      "equal_non_relocation_bytes": 465,
+      "raw_equal": false,
+      "relocation_qualified": true,
+      "raw_difference_offsets": [
+        173,
+        174,
+        175,
+        176
+      ],
+      "non_relocation_difference_offsets": []
+    },
+    {
+      "start": "0x5820e50",
+      "size": 463,
+      "symbol": "_RINvCs6qLrfgYOrCK_4node4voteNtB2_5InputNtB2_3SigEB2_",
+      "offset": 610,
+      "relocations": [
+        {
+          "offset": 173,
+          "type": 4,
+          "width": 4,
+          "addend": -4,
+          "symbol": ".text._RINvXs0_Cs6qLrfgYOrCK_4nodeNtB6_3SigNtNtCs4j20JkY2wRI_12bincode_fork2de6Decode6decodeNtB6_5InputEB6_",
+          "target": "0x542efe0",
+          "target_size": 482
+        }
+      ],
+      "source_sha256": "0a2d8e6afe8af6c7f6d34ec8d52aac85e77c6b21d40ee8d0c7dc4120eaf8c96f",
+      "target_sha256": "65210f207e9d1eda6299ccd0b74a9c3a5ae6aa35828d185525a67607251ee9fa",
+      "matches": [
+        "0x5820e50"
+      ],
+      "fde": "0xf9c380",
+      "cie_va": "0xca6ed8",
+      "outer": "0x4de6470",
+      "lea": "0x4de647d",
+      "vector_call": "0x4de6489",
+      "vector": "0x5825e60",
+      "aug": "zR",
+      "fde_range": 463,
+      "last_in_object": false,
+      "cie": "1400000000000000017a5200017810011b0c070890010000",
+      "program": "024d0e10420e18420e20420e28420e30410e38470ec00283078c068d058e048f0386020358010e38410e30420e28420e20420e18420e10410e08c3cccdcecfc6000000",
+      "lsda": null,
+      "bytes": 463,
+      "raw_equal_bytes": 459,
+      "relocation_bytes": 4,
+      "non_relocation_bytes": 459,
+      "equal_non_relocation_bytes": 459,
+      "raw_equal": false,
+      "relocation_qualified": true,
+      "raw_difference_offsets": [
+        173,
+        174,
+        175,
+        176
+      ],
+      "non_relocation_difference_offsets": []
+    }
+  ],
+  "unwind": {
+    "total": 3,
+    "zr": 3,
+    "zplr": 0,
+    "cfa_exact": 3,
+    "lsda_exact": 0,
+    "code_bytes": 1073,
+    "cfa_bytes": 137,
+    "lsda_bytes": 0
+  }
+}
