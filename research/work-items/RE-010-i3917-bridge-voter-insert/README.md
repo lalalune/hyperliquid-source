@@ -181,3 +181,70 @@ promotion calls across different compilation contexts. They leave
 the full insert unmatched and do not prove one integrated layout.
 Next isolate whether a different key representation changes which
 half of the key the compiler addresses first at 0x3cdf927.
+
+## Equal-length 0x3cdf6b0 experiment
+
+Continue the locked insertion experiment above with one additional rustc
+option, `-Cllvm-args=-pre-RA-sched=list-ilp`. The input Rust and dependency
+versions are unchanged. This tests scheduling before register allocation.
+It does not identify the original build flags. The comparison applies to
+the same node #115 digest at the top of this packet. The new
+[signer analysis](../RE-010-i3917-bridge-finalized-flow/keys.json)
+also traces the call from 0x368ddba. This work follows the first
+comparison in the same packet. Run from the root on Linux x86-64.
+
+```sh
+p=research/work-items/RE-010-i3917-bridge-voter-insert
+python3 -B "$p/schedule.py"
+(cd "$p" && sha256sum -c MANIFEST.sha256)
+objdump -d -Mintel --start-address=0x3cdf6b0 --stop-address=0x3cdfa94 artifacts/node/115/hl-node
+```
+
+Two fresh builds produce the same [complete symbol](schedule.bin).
+Use `--write` to regenerate it and the [raw comparison](schedule.json).
+The first build context produced 1,002 bytes. This one produces 996.
+Each side has 219 instructions. All 24 jumps agree in position,
+opcode and destination. All eleven RELA offsets now agree, including
+the six fields that previously needed a shift. Their symbols, slots
+and constants pass the original binding checks. The 24-byte LSDA
+agrees in full, including the cleanup edge from the range at +0x100
+to +0x3c5. The new object has 759/996 bytes equal raw, 756/952
+outside the eleven four-byte relocation fields. All 196 remaining
+differences count against identity.
+
+### Accounting for the differences
+
+The records include both instruction sequences in each changed region.
+Offsets below are relative to 0x3cdf6b0 or the compiler symbol start.
+The checker compares exact instruction multisets in nine straight-line
+regions and verifies that no jump enters their interiors.
+
+| Half-open offsets | Observation |
+| --- | --- |
+| 0x42..0x52, 0x57..0x8f, 0x9b..0xb3 | Disjoint stores to the map or to the stack before conversion |
+| 0xc8..0xd7, 0xd7..0xf5 | Loads to distinct registers before clearing three separate stack words |
+| 0x11a..0x12d, 0x3c9..0x3dc | Four map stores, including the cleanup copy based at RCX |
+| 0x178..0x18f | Two word stores and one vector store, with XMM0 cleared before use |
+| 0x220..0x227 | INC R12 and ADD R13,32 exchange order. CMP AL,1 replaces their flags before the next jump |
+
+In the two arms beginning at +0x277 and +0x297, the compiler exchanges
+RAX and RSI relative to the node. The checker tests this substitution
+separately before the join at +0x2a5, for the two joined reads and for
+the eight stores. It also evaluates the three paths from +0x270, +0x273
+and +0x297 using the original symbolic transfer. All key reads, resulting
+stack words, preserved registers and the RCX test agree. The test replaces
+the arithmetic flags used during construction. On either successor of
+the jump at +0x2d6, both scratch registers are fully replaced before
+any possible read. The ring branch still passes the index in RDX
+through RSI before using RDX for the address of the key.
+
+[Offline replay](schedule.log) rejects 68 instruction changes, a missing
+or redirected operand at each of eleven fields, a truncation and a
+changed exception table. These checks assume valid ordinary memory,
+no concurrent observation of the temporary writes and no faults in
+the reordered accesses. They do not model intermediate flag values,
+instruction timing, the personality routine or full callee semantics.
+The register substitution and reordering are diagnostic only. No
+additional mask, twin credit, registry entry or gate change. Next
+isolate the ordering of the two pointer additions in the compiler
+before register allocation while retaining the original store order.
