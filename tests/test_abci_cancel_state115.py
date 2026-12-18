@@ -240,6 +240,20 @@ class ScheduledCancelStudy(unittest.TestCase):
             with self.subTest(invalid=invalid), self.assertRaises(ValueError):
                 study.node_insert_case(invalid, 11)
 
+    def test_adjacent_equal_requires_exact_bytes(self):
+        class FakeBytes(bytes):
+            def __getitem__(self, key):
+                return b'\x00' * len(range(*key.indices(20)))
+        key = bytes(range(20))
+        other = bytes([255] * 20)
+        for a, b in [(FakeBytes(other), bytes(20)), (bytes(20), FakeBytes(other)),
+                     (bytearray(key), key), (key, bytearray(key))]:
+            with self.subTest(a=type(a).__name__, b=type(b).__name__), \
+                    self.assertRaises(ValueError):
+                study.adjacent_equal(a, b)
+        self.assertTrue(study.adjacent_equal(key, key))
+        self.assertFalse(study.adjacent_equal(key, other))
+
     def test_clone_representation_guards(self):
         marker = 1 << 63
         self.assertEqual(study.clone_representation(0, 1, 0, marker), 'compact')
@@ -309,17 +323,3 @@ class ScheduledCancelStudy(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
-
-class ExactAdjacentEqualTest(unittest.TestCase):
-    def test_adjacent_equal_requires_exact_bytes(self):
-        class FakeBytes(bytes):
-            def __getitem__(self, key):
-                return b'\x00' * 20
-        key = bytes(range(20))
-        other = bytes([255] * 20)
-        for a, b in [(FakeBytes(other), key), (key, FakeBytes(other)),
-                     (bytearray(key), key), (key, bytearray(key))]:
-            with self.assertRaises(ValueError):
-                study.adjacent_equal(a, b)
-        self.assertTrue(study.adjacent_equal(key, key))
-        self.assertFalse(study.adjacent_equal(key, other))
