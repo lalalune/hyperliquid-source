@@ -1,0 +1,118 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "windows_total": 1,
+  "bytes_total": 188,
+  "raw_equal_bytes": 169,
+  "windows": [
+    {
+      "fde": 15163316,
+      "cie": 13266648,
+      "start": 66354496,
+      "end": 66354684,
+      "lsda": null,
+      "offset": 0,
+      "component": "foundation",
+      "dependency": "vendored-crates",
+      "symbol": "serde_json 1.0.154 Date key JSON (model) <serde_json::de::MapAccess<serde_json::read::StrRead> as serde_core::de::MapAccess>::next_key_seed::<core::marker::PhantomData<row_reads::Date>>",
+      "caller": "0x3738670",
+      "site": "0x37386e3",
+      "relocations": [
+        {
+          "offset": 17,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 88,
+          "type": 9,
+          "addend": -4
+        },
+        {
+          "offset": 114,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 178,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 184,
+          "type": 9,
+          "addend": -4
+        }
+      ],
+      "names": [
+        "<serde_json::de::MapAccess<_> as serde_core::de::MapAccess>::next_key_seed::has_next_key::<serde_json::read::StrRead>",
+        "<serde_json::read::StrRead as serde_json::read::Read>::parse_str",
+        "<chrono::naive::date::serde::NaiveDateVisitor as serde_core::de::Visitor>::visit_str::<serde_json::error::Error>",
+        "Location",
+        "core::panicking::panic_const::panic_const_add_overflow"
+      ],
+      "bindings": [
+        [
+          "0x3f479f0",
+          "0x3f479f0"
+        ],
+        [
+          "0x64e08f8",
+          "0x5c56b60"
+        ],
+        [
+          "0x44ebd10",
+          "0x44ebd10"
+        ],
+        [
+          "0x648f428",
+          "0x648f428"
+        ],
+        [
+          "0x64df520",
+          "0x1681da0"
+        ]
+      ],
+      "helper_extents": {
+        "0x3f479f0": [
+          355,
+          355
+        ],
+        "0x44ebd10": [
+          337,
+          337
+        ]
+      },
+      "body_sha256": "fcdfb4de509538c4cd4ca8920db01436c3e75e90ec92751bdd869ae9f7da182f",
+      "target_body_sha256": "a4dd8c7065795102d7b47afaafa851847d0d45de56853b9d18b1dd708f84b071",
+      "bytes": 188,
+      "raw_equal_bytes": 169,
+      "relocation_bytes": 20,
+      "non_relocation_bytes": 168,
+      "equal_non_relocation_bytes": 168,
+      "raw_equal": false,
+      "relocation_qualified": true,
+      "raw_difference_offsets": [
+        17,
+        18,
+        19,
+        20,
+        88,
+        89,
+        90,
+        91,
+        114,
+        115,
+        116,
+        178,
+        179,
+        180,
+        181,
+        184,
+        185,
+        186,
+        187
+      ],
+      "non_relocation_difference_offsets": []
+    }
+  ]
+}

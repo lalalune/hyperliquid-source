@@ -1,0 +1,487 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "windows_total": 2,
+  "bytes_total": 996,
+  "raw_equal_bytes": 908,
+  "windows": [
+    {
+      "start": 57949040,
+      "end": 57949839,
+      "offset": 0,
+      "component": "foundation",
+      "dependency": null,
+      "symbol": "JSON L1Map Time / delayed action rows (model) <row_reads::Rows<row_reads::Time, alloc::vec::Vec<family_b::misc::DelayedAction>> as serde_core::de::Visitor>::visit_map::<serde_json::de::MapAccess<serde_json::read::StrRead>>",
+      "relocations": [
+        {
+          "offset": 181,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 331,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 417,
+          "type": 9,
+          "addend": -4
+        },
+        {
+          "offset": 447,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 478,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 509,
+          "type": 9,
+          "addend": -4
+        },
+        {
+          "offset": 572,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 629,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 639,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 680,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 692,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 698,
+          "type": 9,
+          "addend": -4
+        },
+        {
+          "offset": 734,
+          "type": 9,
+          "addend": -4
+        },
+        {
+          "offset": 742,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 758,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 766,
+          "type": 9,
+          "addend": -4
+        },
+        {
+          "offset": 781,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 789,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 795,
+          "type": 9,
+          "addend": -4
+        }
+      ],
+      "bindings": [
+        [
+          "0x3f48390",
+          "0x3f48390"
+        ],
+        [
+          "0x3fbe210",
+          "0x3fbe210"
+        ],
+        [
+          "0x64e64f8",
+          "0x43bbc60"
+        ],
+        [
+          "0x3ef1a90",
+          "0x3ef1a90"
+        ],
+        [
+          "0x3da42d0",
+          "0x3da42d0"
+        ],
+        [
+          "0x64df4a0",
+          "0x635de30"
+        ],
+        [
+          "0x3cbed70",
+          "0x3cbed70"
+        ],
+        [
+          "0x79dce8",
+          "0x79dce8"
+        ],
+        [
+          "0x46f3240",
+          "0x46f3240"
+        ],
+        [
+          "0x3ef1a90",
+          "0x3ef1a90"
+        ],
+        [
+          "0x647dd08",
+          "0x647dd08"
+        ],
+        [
+          "0x64df520",
+          "0x1681da0"
+        ],
+        [
+          "0x64df4a0",
+          "0x635de30"
+        ],
+        [
+          "0x63f0a50",
+          "0x63f0a50"
+        ],
+        [
+          "0x36cd9e0",
+          "0x36cd9e0"
+        ],
+        [
+          "0x64df4c0",
+          "0x1680cab"
+        ],
+        [
+          "0x36d04d0",
+          "0x36d04d0"
+        ],
+        [
+          "0x63f0a50",
+          "0x63f0a50"
+        ],
+        [
+          "0x64df4c0",
+          "0x1680cab"
+        ]
+      ],
+      "names": [
+        "<serde_json::de::MapAccess<serde_json::read::StrRead> as serde_core::de::MapAccess>::next_key_seed::<core::marker::PhantomData<row_reads::Time>>",
+        "<&mut serde_json::de::Deserializer<serde_json::read::StrRead> as serde_core::de::Deserializer>::deserialize_seq::<<alloc::vec::Vec<_> as serde_core::de::Deserialize>::deserialize::VecVisitor<family_b::misc::DelayedAction>>",
+        "<alloc::raw_vec::RawVec<(row_reads::Time, alloc::vec::Vec<family_b::misc::DelayedAction>)>>::grow_one",
+        "<serde_json::de::Deserializer<serde_json::read::StrRead>>::peek_error",
+        "<alloc::vec::Vec<(row_reads::Time, alloc::vec::Vec<family_b::misc::DelayedAction>)> as core::ops::drop::Drop>::drop",
+        "_rjem_sdallocx",
+        "<family_b::L1Map<row_reads::Time, alloc::vec::Vec<family_b::misc::DelayedAction>>>::from_unique_rows",
+        "data",
+        "<serde_json::error::Error as serde_core::de::Error>::custom::<&str>",
+        "<serde_json::de::Deserializer<serde_json::read::StrRead>>::peek_error",
+        "data",
+        "core::panicking::panic_const::panic_const_add_overflow",
+        "_rjem_sdallocx",
+        "_Unwind_Resume",
+        "core::ptr::drop_in_place::<(row_reads::Time, alloc::vec::Vec<family_b::misc::DelayedAction>)>",
+        "core::panicking::panic_in_cleanup",
+        "core::ptr::drop_in_place::<alloc::vec::Vec<(row_reads::Time, alloc::vec::Vec<family_b::misc::DelayedAction>)>>",
+        "_Unwind_Resume",
+        "core::panicking::panic_in_cleanup"
+      ],
+      "constants": {
+        "0x79dce8": "duplicate key",
+        "0x647dd08": "Location serde_json/src/read.rs target 570:9 vs probe 597:9"
+      },
+      "caller": "0x3c978f0",
+      "site": "0x3c97b22",
+      "unregistered_helper_checks": {
+        "0x3f48390": {
+          "compiled": 197,
+          "target": 197,
+          "compiled_sha256": "969eb3e6ddde7984fa20de90d2f6514604fb7d22b0a14cae39630ff619032f4e",
+          "target_sha256": "bd19057f542ea6d0fe73f1d85a17fc02039f5240968e1d77fb98f4b75d1bff50",
+          "qualified": true,
+          "raw": 178
+        },
+        "0x3fbe210": {
+          "compiled": 679,
+          "target": 711,
+          "compiled_sha256": "682e8935ae7f3ec4f9980f2d8a06686c62cc994ccf3021d15811811b90660e17",
+          "target_sha256": "f6b35e1360faf1f6c0d18f120879e542e47e8f4fb973d14647c5c1dbf2d56c61"
+        },
+        "0x43bbc60": {
+          "compiled": 88,
+          "target": 100,
+          "compiled_sha256": "b4eabdf6b31bb9fa11d86fe9223b5bb7752ef1bbe6dd1a766f80cb10463f74ad",
+          "target_sha256": "41bdc9dbc8f7f04f580610438ad1ce78305b7f7c15811f887ec64d6765c71d25"
+        },
+        "0x3ef1a90": {
+          "compiled": 207,
+          "target": 102,
+          "compiled_sha256": "b473bef95f17310d6c0ad3a62fc27547341e9064abd538fe78c4e5cae954258b",
+          "target_sha256": "c30fa0e49e6863603c0cadfe4d8ba172ae40bb81410b5d856f1d5568a5fe8687"
+        },
+        "0x3da42d0": {
+          "compiled": 427,
+          "target": 445,
+          "compiled_sha256": "dc1f87034a641763dba6b1c16e9667e20e640127240dff3733d16601d194cd6e",
+          "target_sha256": "c1938da1aae640394ce67c39426fe2d8cdcb549bd18740e04714d26785fb8316"
+        },
+        "0x3cbed70": {
+          "compiled": 465,
+          "target": 459,
+          "compiled_sha256": "51e6fac10d1ddca95d24a5ba8a4826a8c7888e65d6b3c35cb05e5cad8e118bd2",
+          "target_sha256": "8d18a3e707e4666f758118797bfc214f8f93cc48c4fd5ad7fa3c0d4fb5047801"
+        },
+        "0x46f3240": {
+          "compiled": 123,
+          "target": 123,
+          "compiled_sha256": "4da4a9268ac24ae5fb46a3826596979da5c6eab424306dffed5c25c3413e15c3",
+          "target_sha256": "d98d079856f5c152d8f999c5aa3c3d7f8c4da40156761efc889930cdd5505b88",
+          "qualified": true,
+          "raw": 103
+        },
+        "0x36cd9e0": {
+          "compiled": 209,
+          "target": 195,
+          "compiled_sha256": "ceb3a3eea7749377dfce8394483fbae05bbf8dde480201f54a129541398e497b",
+          "target_sha256": "b67e89d2ea6a0b3f3f73b450cb54ab1f1eaf7fc0ee0c9f7783c968ff7c067da9"
+        },
+        "0x36d04d0": {
+          "compiled": 94,
+          "target": 94,
+          "compiled_sha256": "4edf517c5f40d2269bfea92ca85c28d435b0d54ea8cde945a25a828c922e766f",
+          "target_sha256": "7a5b94442ad00328eba50a6acc474a702c47c6f20a18c3a210dfd54cb7df1640",
+          "qualified": true,
+          "raw": 79
+        }
+      },
+      "body_sha256": "721dff5c0b12901b044fb153784abd5229c623ccc2da3aacec67dc61187657e4",
+      "target_body_sha256": "c134a8f3d26c4a10c81a2c24b7c558cfc6a475c3005a3d1a9baad322f1d9cf03",
+      "exception_table": "ff9b41013bae01a1018406009a030bea0500b30310820600d8030ac00500e203ba0100009c0522820600be052f0000ed050dfc050187060a99060191060e00007f00000000000000",
+      "cie": 17028612,
+      "fde": 18896080,
+      "lsda": 2899940,
+      "bytes": 799,
+      "raw_equal_bytes": 730,
+      "relocation_bytes": 76,
+      "non_relocation_bytes": 723,
+      "equal_non_relocation_bytes": 723,
+      "raw_equal": false,
+      "relocation_qualified": true,
+      "raw_difference_offsets": [
+        181,
+        182,
+        183,
+        331,
+        332,
+        333,
+        417,
+        418,
+        419,
+        420,
+        447,
+        448,
+        449,
+        478,
+        479,
+        480,
+        509,
+        510,
+        511,
+        512,
+        572,
+        573,
+        574,
+        629,
+        630,
+        631,
+        632,
+        639,
+        640,
+        641,
+        680,
+        681,
+        682,
+        692,
+        693,
+        694,
+        695,
+        698,
+        699,
+        700,
+        701,
+        734,
+        735,
+        736,
+        737,
+        742,
+        743,
+        744,
+        745,
+        758,
+        759,
+        760,
+        761,
+        766,
+        767,
+        768,
+        769,
+        781,
+        782,
+        783,
+        784,
+        789,
+        790,
+        791,
+        792,
+        795,
+        796,
+        797,
+        798
+      ],
+      "non_relocation_difference_offsets": []
+    },
+    {
+      "start": 66356112,
+      "end": 66356309,
+      "offset": 799,
+      "component": "foundation",
+      "dependency": "vendored-crates",
+      "symbol": "serde_json 1.0.154 Time key (model) <serde_json::de::MapAccess<serde_json::read::StrRead> as serde_core::de::MapAccess>::next_key_seed::<core::marker::PhantomData<row_reads::Time>>",
+      "relocations": [
+        {
+          "offset": 17,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 88,
+          "type": 9,
+          "addend": -4
+        },
+        {
+          "offset": 114,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 187,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 193,
+          "type": 9,
+          "addend": -4
+        }
+      ],
+      "bindings": [
+        [
+          "0x3f479f0",
+          "0x3f479f0"
+        ],
+        [
+          "0x64e08f8",
+          "0x5c56b60"
+        ],
+        [
+          "0x472e8c0",
+          "0x472e8c0"
+        ],
+        [
+          "0x6479d30",
+          "0x6479d30"
+        ],
+        [
+          "0x64df520",
+          "0x1681da0"
+        ]
+      ],
+      "names": [
+        "<serde_json::de::MapAccess<_> as serde_core::de::MapAccess>::next_key_seed::has_next_key::<serde_json::read::StrRead>",
+        "<serde_json::read::StrRead as serde_json::read::Read>::parse_str",
+        "<chrono::naive::datetime::serde::NaiveDateTimeVisitor as serde_core::de::Visitor>::visit_str::<serde_json::error::Error>",
+        "data",
+        "core::panicking::panic_const::panic_const_add_overflow"
+      ],
+      "constants": {
+        "0x6479d30": "Location serde_json/src/read.rs target 570:9 vs probe 597:9"
+      },
+      "caller": "0x3743b70",
+      "site": "0x3743c24",
+      "unregistered_helper_checks": {
+        "0x3f479f0": {
+          "compiled": 355,
+          "target": 355,
+          "compiled_sha256": "33d8d4bc19c1c5e45ed686def3054508aaa22910d0f1495e1573baddd533f28d",
+          "target_sha256": "6eb1efec5234ad1bcd66c72ae007ea990963a935223c93f83529c53e790595fa",
+          "qualified": true,
+          "raw": 343
+        },
+        "0x472e8c0": {
+          "compiled": 350,
+          "target": 350,
+          "compiled_sha256": "dc06b66a6b7263973a236d8231142ac5ad1f5a98e1d7c3e6ff1dcd122f8d65cd",
+          "target_sha256": "f225d313d700fb1ddd756befb4dc14791b65ec79159c037be14260d955f3efd9",
+          "qualified": true,
+          "raw": 330
+        }
+      },
+      "body_sha256": "969eb3e6ddde7984fa20de90d2f6514604fb7d22b0a14cae39630ff619032f4e",
+      "target_body_sha256": "bd19057f542ea6d0fe73f1d85a17fc02039f5240968e1d77fb98f4b75d1bff50",
+      "exception_table": null,
+      "cie": 13266648,
+      "fde": 15163680,
+      "lsda": null,
+      "bytes": 197,
+      "raw_equal_bytes": 178,
+      "relocation_bytes": 20,
+      "non_relocation_bytes": 177,
+      "equal_non_relocation_bytes": 177,
+      "raw_equal": false,
+      "relocation_qualified": true,
+      "raw_difference_offsets": [
+        17,
+        18,
+        19,
+        20,
+        88,
+        89,
+        90,
+        91,
+        114,
+        115,
+        116,
+        187,
+        188,
+        189,
+        190,
+        193,
+        194,
+        195,
+        196
+      ],
+      "non_relocation_difference_offsets": []
+    }
+  ]
+}

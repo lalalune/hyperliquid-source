@@ -1,0 +1,28 @@
+node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+0x3f4a556 jae 0x3f4a596
+0x3f4a562 movabs rdi, 0x100002600
+0x3f4a572 cmp r8, 0x3a
+0x3f4a576 ja 0x3f4a617
+0x3f4a57c bt rdi, r8
+0x3f4a580 jae 0x3f4a5bf
+0x3f4a596 mov qword ptr [rsp + 8], 3
+0x3f4a5bf cmp r8, 0x3a
+0x3f4a5c3 jne 0x3f4a617
+0x3f4a5c8 je 0x3f4a625
+0x3f4a5d3 call 0x40ff620
+0x3f4a5df jno 0x3f4a600
+0x3f4a617 mov qword ptr [rsp + 8], 6
+delimiter classes over 256 bytes verified
+Location serde_json/src/read.rs, probe 597:9 vs target 570:9
+0x375db18 calls 0x3f4a540 242 223 222 ['<serde_json::de::Deserializer<serde_json::read::StrRead>>::peek_error', '<&mut serde_json::de::Deserializer<serde_json::read::StrRead> as serde_core::de::Deserializer>::deserialize_struct::<<row_reads::MarginTableSerde as serde_core::de::Deserialize>::deserialize::__Visitor>', '<row_reads::MarginTable>::take_table', 'Location', 'core::panicking::panic_const::panic_const_add_overflow'] {'0x3ef1a90': [207, 102], '0x40ff620': [3654, 3756], '0x3896d80': [733, 315]}
+CIE 1400000000000000017a5200017810011b0c070890010000 object FDE 280000000c02000000000000f200000000410e10440e50830202b90e10410e08410e50550e10410e08410e50 target 28000000f8f91c006c3c0d03f200000000410e10440e50830202b90e10410e08410e50550e10410e08410e50
+rejected 0x3349dc0 at 0x3f4a5d4
+rejected 0x6479d30 at 0x3f4a628
+Location serde_json/src/read.rs, probe 597:9 vs target 570:9
+0x375db18 calls 0x3f4a540 242 223 222 ['<serde_json::de::Deserializer<serde_json::read::StrRead>>::peek_error', '<&mut serde_json::de::Deserializer<serde_json::read::StrRead> as serde_core::de::Deserializer>::deserialize_struct::<<row_reads::MarginTableSerde as serde_core::de::Deserialize>::deserialize::__Visitor>', '<row_reads::MarginTable>::take_table', 'Location', 'core::panicking::panic_const::panic_const_add_overflow'] {'0x3ef1a90': [207, 102], '0x40ff620': [3654, 3756], '0x3896d80': [733, 315]}
+CIE 1400000000000000017a5200017810011b0c070890010000 object FDE 280000000c02000000000000f200000000410e10440e50830202b90e10410e08410e50550e10410e08410e50 target 28000000f8f91c006c3c0d03f200000000410e10440e50830202b90e10410e08410e50550e10410e08410e50
+rejected 0x3349dc0 at 0x3f4a5d4
+rejected 0x6479d30 at 0x3f4a628
+bodies.bin 207a47c567d6668d92ae00d6f41dbe269845d3a992ebdd8b1a044ca4da92e88c
+census.json c6a49cb2e758937bcb3f837b1d2be050bffb86dd6e13d120e002772071f9325c
+verified two builds, shift, bit flip at every offset, bindings and CFI
