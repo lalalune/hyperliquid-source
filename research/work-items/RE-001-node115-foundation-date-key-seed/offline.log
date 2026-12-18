@@ -1,0 +1,76 @@
+node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+0x3738670 0x37386e3 calls 0x3f47d40
+0x3741960 0x37419d5 calls 0x3f47d40
+0x3758e60 0x3758ef9 calls 0x3f47d40
+0x3f47d50 call 0x3f479f0
+0x3f47d55 cmp byte ptr [rsp], 1
+0x3f47d59 jne 0x3f47d6c
+0x3f47d6c cmp byte ptr [rsp + 1], 0
+0x3f47d71 je 0x3f47dce
+0x3f47d7a cmp rax, -1
+0x3f47d7e je 0x3f47def
+0x3f47d84 inc rax
+0x3f47d9c cmp dword ptr [rsp], 2
+0x3f47da5 je 0x3f47dc2
+0x3f47db1 call 0x44ebd10
+0x3f47db6 cmp dword ptr [rsp + 0x18], 1
+0x3f47dbb jne 0x3f47de0
+0x3f47dc6 mov dword ptr [rbx], 1
+0x3f47dce mov qword ptr [rbx], 0
+0x3f47de4 mov dword ptr [rbx + 4], eax
+single key control 414 57788e7f6c9530e22fb608e5d4902fde30b04596846ef66e9fd0f43abce648c4 no call to has_next_key
+Location serde_json/src/read.rs, probe 597:9 vs target 570:9
+0x37386e3 calls 0x3f47d40 188 169 168 ['<serde_json::de::MapAccess<_> as serde_core::de::MapAccess>::next_key_seed::has_next_key::<serde_json::read::StrRead>', '<serde_json::read::StrRead as serde_json::read::Read>::parse_str', '<chrono::naive::date::serde::NaiveDateVisitor as serde_core::de::Visitor>::visit_str::<serde_json::error::Error>', 'Location', 'core::panicking::panic_const::panic_const_add_overflow'] {'0x3f479f0': [355, 355], '0x44ebd10': [337, 337]}
+parse_str extent mismatch 1069 22b229651feec46519961aafe8ce6428a8b0ba1a1258df5cdddafd0d3094d91d 619 b1116896f7e5f7ff18d8470564122213279503bdac661f09354a01582600a508
+callee control 0x3f479f0 33d8d4bc19c1c5e45ed686def3054508aaa22910d0f1495e1573baddd533f28d 6eb1efec5234ad1bcd66c72ae007ea990963a935223c93f83529c53e790595fa {'bytes': 355, 'raw_equal_bytes': 343, 'relocation_bytes': 12, 'non_relocation_bytes': 343, 'equal_non_relocation_bytes': 343, 'raw_equal': False, 'relocation_qualified': True, 'raw_difference_offsets': [107, 108, 109, 110, 345, 346, 347, 348, 351, 352, 353, 354], 'non_relocation_difference_offsets': []}
+field 0x6b 4 -4 0x3ef1a90
+field 0x159 2 -4 0x647dd08
+field 0x15f 9 -4 0x64df520
+callee control 0x44ebd10 ea4d8cf20053ef55d09672d28793dabc5517389bad28c3dd9b6bbed819899aa1 263b2d5a11557f5bc5ccb2a3965a9a0b2c821aabad4d1417b2d65a19787fe451 {'bytes': 337, 'raw_equal_bytes': 318, 'relocation_bytes': 20, 'non_relocation_bytes': 317, 'equal_non_relocation_bytes': 317, 'raw_equal': False, 'relocation_qualified': True, 'raw_difference_offsets': [202, 203, 204, 205, 209, 210, 211, 212, 224, 225, 226, 227, 260, 261, 262, 263, 322, 323, 324], 'non_relocation_difference_offsets': []}
+field 0xca 2 -4 0x6405480
+field 0xd1 2 188 0x6405540
+field 0xe0 4 -4 0x1620be0
+field 0x104 9 -4 0x64e1b48
+field 0x142 4 -4 0x46f37a0
+format table 0x6405480 192 1fe85beef15ced2924b4819bed0cb71f0189e9e84d8abee5d6bba779a5ae4ec7 two single hyphens at +56 and +128
+CIE 1400000000000000017a5200017810011b0c070890010000 object FDE 280000008c01000000000000bc00000000420e10410e18440e4083038e0202950e18410e10420e08410e4000 target 28000000e0f01c00841d0d03bc00000000420e10410e18440e4083038e0202950e18410e10420e08410e4000
+rejected 0x472e8c0 at 0x3f47db2
+rejected 0x6479d30 at 0x3f47df2
+Location serde_json/src/read.rs, probe 597:9 vs target 570:9
+0x37386e3 calls 0x3f47d40 188 169 168 ['<serde_json::de::MapAccess<_> as serde_core::de::MapAccess>::next_key_seed::has_next_key::<serde_json::read::StrRead>', '<serde_json::read::StrRead as serde_json::read::Read>::parse_str', '<chrono::naive::date::serde::NaiveDateVisitor as serde_core::de::Visitor>::visit_str::<serde_json::error::Error>', 'Location', 'core::panicking::panic_const::panic_const_add_overflow'] {'0x3f479f0': [355, 355], '0x44ebd10': [337, 337]}
+parse_str extent mismatch 1069 22b229651feec46519961aafe8ce6428a8b0ba1a1258df5cdddafd0d3094d91d 619 b1116896f7e5f7ff18d8470564122213279503bdac661f09354a01582600a508
+callee control 0x3f479f0 33d8d4bc19c1c5e45ed686def3054508aaa22910d0f1495e1573baddd533f28d 6eb1efec5234ad1bcd66c72ae007ea990963a935223c93f83529c53e790595fa {'bytes': 355, 'raw_equal_bytes': 343, 'relocation_bytes': 12, 'non_relocation_bytes': 343, 'equal_non_relocation_bytes': 343, 'raw_equal': False, 'relocation_qualified': True, 'raw_difference_offsets': [107, 108, 109, 110, 345, 346, 347, 348, 351, 352, 353, 354], 'non_relocation_difference_offsets': []}
+field 0x6b 4 -4 0x3ef1a90
+field 0x159 2 -4 0x647dd08
+field 0x15f 9 -4 0x64df520
+callee control 0x44ebd10 ea4d8cf20053ef55d09672d28793dabc5517389bad28c3dd9b6bbed819899aa1 263b2d5a11557f5bc5ccb2a3965a9a0b2c821aabad4d1417b2d65a19787fe451 {'bytes': 337, 'raw_equal_bytes': 318, 'relocation_bytes': 20, 'non_relocation_bytes': 317, 'equal_non_relocation_bytes': 317, 'raw_equal': False, 'relocation_qualified': True, 'raw_difference_offsets': [202, 203, 204, 205, 209, 210, 211, 212, 224, 225, 226, 227, 260, 261, 262, 263, 322, 323, 324], 'non_relocation_difference_offsets': []}
+field 0xca 2 -4 0x6405480
+field 0xd1 2 188 0x6405540
+field 0xe0 4 -4 0x1620be0
+field 0x104 9 -4 0x64e1b48
+field 0x142 4 -4 0x46f37a0
+format table 0x6405480 192 1fe85beef15ced2924b4819bed0cb71f0189e9e84d8abee5d6bba779a5ae4ec7 two single hyphens at +56 and +128
+CIE 1400000000000000017a5200017810011b0c070890010000 object FDE 280000008c01000000000000bc00000000420e10410e18440e4083038e0202950e18410e10420e08410e4000 target 28000000e0f01c00841d0d03bc00000000420e10410e18440e4083038e0202950e18410e10420e08410e4000
+rejected 0x472e8c0 at 0x3f47db2
+rejected 0x6479d30 at 0x3f47df2
+serde_json 1.0.140 control
+Location serde_json/src/read.rs, probe 570:9 vs target 570:9
+0x37386e3 calls 0x3f47d40 188 169 168 ['<serde_json::de::MapAccess<_> as serde_core::de::MapAccess>::next_key_seed::has_next_key::<serde_json::read::StrRead>', '<serde_json::read::StrRead as serde_json::read::Read>::parse_str', '<chrono::naive::date::serde::NaiveDateVisitor as serde_core::de::Visitor>::visit_str::<serde_json::error::Error>', 'Location', 'core::panicking::panic_const::panic_const_add_overflow'] {'0x3f479f0': [355, 355], '0x44ebd10': [337, 337]}
+parse_str extent mismatch 1069 22b229651feec46519961aafe8ce6428a8b0ba1a1258df5cdddafd0d3094d91d 619 b1116896f7e5f7ff18d8470564122213279503bdac661f09354a01582600a508
+callee control 0x3f479f0 33d8d4bc19c1c5e45ed686def3054508aaa22910d0f1495e1573baddd533f28d 6eb1efec5234ad1bcd66c72ae007ea990963a935223c93f83529c53e790595fa {'bytes': 355, 'raw_equal_bytes': 343, 'relocation_bytes': 12, 'non_relocation_bytes': 343, 'equal_non_relocation_bytes': 343, 'raw_equal': False, 'relocation_qualified': True, 'raw_difference_offsets': [107, 108, 109, 110, 345, 346, 347, 348, 351, 352, 353, 354], 'non_relocation_difference_offsets': []}
+field 0x6b 4 -4 0x3ef1a90
+field 0x159 2 -4 0x647dd08
+field 0x15f 9 -4 0x64df520
+callee control 0x44ebd10 ea4d8cf20053ef55d09672d28793dabc5517389bad28c3dd9b6bbed819899aa1 263b2d5a11557f5bc5ccb2a3965a9a0b2c821aabad4d1417b2d65a19787fe451 {'bytes': 337, 'raw_equal_bytes': 318, 'relocation_bytes': 20, 'non_relocation_bytes': 317, 'equal_non_relocation_bytes': 317, 'raw_equal': False, 'relocation_qualified': True, 'raw_difference_offsets': [202, 203, 204, 205, 209, 210, 211, 212, 224, 225, 226, 227, 260, 261, 262, 263, 322, 323, 324], 'non_relocation_difference_offsets': []}
+field 0xca 2 -4 0x6405480
+field 0xd1 2 188 0x6405540
+field 0xe0 4 -4 0x1620be0
+field 0x104 9 -4 0x64e1b48
+field 0x142 4 -4 0x46f37a0
+format table 0x6405480 192 1fe85beef15ced2924b4819bed0cb71f0189e9e84d8abee5d6bba779a5ae4ec7 two single hyphens at +56 and +128
+CIE 1400000000000000017a5200017810011b0c070890010000 object FDE 280000008c01000000000000bc00000000420e10410e18440e4083038e0202950e18410e10420e08410e4000 target 28000000e0f01c00841d0d03bc00000000420e10410e18440e4083038e0202950e18410e10420e08410e4000
+rejected 0x472e8c0 at 0x3f47db2
+rejected 0x6479d30 at 0x3f47df2
+bodies.bin fcdfb4de509538c4cd4ca8920db01436c3e75e90ec92751bdd869ae9f7da182f
+census.json 6af4fdd663661853096656d12670036f2d9a2d8cfe675db1a0612b888d9f7911
+verified two builds, shift, bit flip at every offset, bindings and CFI
