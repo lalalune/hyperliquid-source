@@ -322,3 +322,58 @@ p=research/work-items/RE-007-risk-netting-side
 python3 -B "$p/path.py" > work/netting-path.log
 diff -u "$p/path.log" work/netting-path.log
 ```
+
+## Why the two signed conversions need separate vtables
+
+Follow-up on 6f264dc03c. Both failure sites in 0x469b990 unwrap a
+Result with a 43-byte message and a zero-sized, align-one error.
+The two messages are byte-identical. The two unrelocated 32-byte
+Debug vtables are also byte-identical. Their offset +24 dynamic
+relocations select different complete FDEs.
+
+| Input | Sign branch | Failure block | Vtable | Method | Raw | Placed |
+| --- | --- | --- | --- | --- | ---: | ---: |
+| Margin | 0x469ba1f | 0x469bc55 | 0x6493768 | 0x4592980..0x4592aa3 | 247 | 291 |
+| Quantity | 0x469ba75 | 0x469bc7a | 0x6484120 | 0x41d5100..0x41d5225 | 263 | 293 |
+| Unit formatter | | | | 0x46dc890..0x46dc8a5 | 13 | 21 |
+
+convert.rs exercises the same u64 to i64 conversion in two modules.
+The compiled sign branch returns the input up to i64::MAX and takes
+the error path from 2^63. These two probe entries have identical
+47-byte unplaced code. Neither is a target function comparison.
+Their local ABS64 records name the same mangled TryFromIntError
+Debug method in **different objects**. Following each definition in
+its own codegen unit reproduces both target selections at once.
+Merging by symbol name would lose one of them.
+
+The quantity formatter calls 0x46dc890 twice. That body passes the
+two bytes `()` at 0x7d9d45 to Formatter::pad via 0x64df720.
+The margin formatter supplies that literal and calls through the
+same slot directly. Its 0x64e00a0 slot and the first method of
+the shared 48-byte PadAdapter table at 0x64078f8 both resolve to
+0x1686bd0. convert.log records the matching literal and table bytes,
+the adapter's three ABS64 roles, target RELATIVE addends and all 21
+four-byte instruction fields with addend -4. No other masking applies.
+Both builds agree, including the frame records. All three CIE and
+CFA programs match, as do the parsed exception records. Changing one
+bit per byte, shifting either boundary by one or swapping the vtable
+methods fails. Reducing the ThinLTO import instruction limit from
+180 to 140 changes only the margin formatter's extent among the two
+methods, from 291 to 304 bytes.
+
+This explains a plausible compiler mechanism. The original flags and
+module boundaries are unknown. The two-unit probe is separate from
+reader.py, whose caller still uses a single vtable. The Location
+values differ from qtys/mod.rs 847:1 and 848:1. This leaves the
+caller, adapter methods, pad, panic implementation and final linkage
+open. All three helper windows already exist in foundation. No new
+registration or gate change. Next recover both vtable choices in the
+actual caller without losing the position and lookup matches.
+
+```sh
+p=research/work-items/RE-007-risk-netting-side
+cpus=$(python3 -c 'import os; print(",".join(map(str,sorted(os.sched_getaffinity(0))[:4])))')
+taskset -c "$cpus" python3 -B "$p/convert.py" > work/netting-convert.log
+diff -u "$p/convert.log" work/netting-convert.log
+(cd "$p" && sha256sum -c MANIFEST.sha256)
+```
