@@ -35,7 +35,24 @@ class TradingStateRematch(unittest.TestCase):
     def test_windows_are_the_records(self):
         self.assertEqual(sorted((w['start'], w['end']) for w in self.windows),
                          sorted((r['start'], r['end']) for r in self.records))
-        self.assertTrue(all(w['source']['path'] == packet.REL + '/bodies.bin' for w in self.windows))
+        records = {r['start']: r for r in self.records}
+        for window in self.windows:
+            w = window
+            if w.get('placement_evidence'):
+                # A placement must preserve this packet and reproduce the full target.
+                prior = w['prior_candidate']
+                for key in ('id', 'component', 'start', 'end', 'target_body_sha256', 'evidence'):
+                    self.assertEqual(w[key], prior[key])
+                src = w['source']
+                i = src['offset']
+                self.assertEqual(src['length'], w['end'] - w['start'])
+                self.assertEqual((ROOT / src['path']).read_bytes()[i:i + src['length']],
+                                 self.image.body(w['start']))
+                self.assertFalse(w.get('relocations'))
+                w = prior
+            self.assertEqual(w['source']['path'], packet.REL + '/bodies.bin')
+            self.assertEqual(w['source']['offset'], records[w['start']]['source_offset'])
+            self.assertEqual(w['source']['body_sha256'], records[w['start']]['source_body_sha256'])
 
     def test_other_record_is_rejected(self):
         r = copy.deepcopy(next(r for r in self.records if r['basis'] == 'literals'))
