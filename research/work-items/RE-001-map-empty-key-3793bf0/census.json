@@ -1,0 +1,129 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "records": [
+    {
+      "start": 58276848,
+      "end": 58276977,
+      "relocations": [
+        {
+          "offset": 73,
+          "kind": 4,
+          "role": "::visit_u8",
+          "addend": -4,
+          "destination": "0x380aa90",
+          "helper": {
+            "start": 58763920,
+            "end": 58764034,
+            "relocations": [
+              {
+                "offset": 35,
+                "kind": 2,
+                "role": "tuple vtable",
+                "addend": -4,
+                "destination": "0x646ad10",
+                "formatter": {
+                  "start": 59618816,
+                  "end": 59618841,
+                  "relocations": [
+                    {
+                      "offset": 14,
+                      "kind": 2,
+                      "role": "literal",
+                      "addend": -4,
+                      "destination": "0x7a0390",
+                      "literal_hex": "61207475706c65206f662073697a652032"
+                    }
+                  ],
+                  "source_offset": 0,
+                  "symbol": "<<(_, _) as serde_core::de::Deserialize>::deserialize::TupleVisitor<p06rows::Empty, ()> as serde_core::de::Expected>::fmt",
+                  "source_body_sha256": "0c11cbf00fc5df71ac349fd0a8d2c0193fdfc0448ab149c4fb50915ec8a3fd06",
+                  "target_body_sha256": "a1bbffb1073ccf410ea581c8c795bf4e978132b2e7076ee99cf1767b1e7a3105",
+                  "raw_equal": 21,
+                  "outside": 21
+                }
+              },
+              {
+                "offset": 57,
+                "kind": 9,
+                "role": "Unexpected::fmt",
+                "addend": -4,
+                "destination": "0x64dfed0",
+                "via_got": "0x5c4f380"
+              },
+              {
+                "offset": 79,
+                "kind": 2,
+                "role": "Deserializer::fmt",
+                "addend": -4,
+                "destination": "0x452a050"
+              },
+              {
+                "offset": 91,
+                "kind": 2,
+                "role": "literal",
+                "addend": -4,
+                "destination": "0x44f07a",
+                "literal_hex": "0e696e76616c696420747970653a20c00b2c20657870656374656420c000"
+              },
+              {
+                "offset": 101,
+                "kind": 4,
+                "role": "Error::custom",
+                "addend": -4,
+                "destination": "0x3046740"
+              }
+            ],
+            "source_offset": 0,
+            "symbol": "<<(_, _) as serde_core::de::Deserialize>::deserialize::TupleVisitor<p06rows::Empty, ()> as serde_core::de::Visitor>::visit_u8::<rmp_serde::decode::Error>",
+            "source_body_sha256": "005d93e8e0a7c7f4bb0c83eefa7cd6a32ddd9758d0e849aba53dd5f0a3924f13",
+            "target_body_sha256": "1f3e2a2d67d5256d5da310c552d5348fa17fabd483b3f3f2c05cfef566b8e4c9",
+            "raw_equal": 95,
+            "outside": 94,
+            "unwind": {
+              "source": "1c000000bc000000000000007200000000410e10440e608302026b0e10410e08",
+              "target": "1c000000a006170014359f027200000000410e10440e608302026b0e10410e08",
+              "lsda": null
+            }
+          }
+        },
+        {
+          "offset": 119,
+          "kind": 2,
+          "role": "Location",
+          "addend": -4,
+          "destination": "0x6473f88",
+          "location": {
+            "suffix": "/src/de/value.rs",
+            "line": 1096,
+            "column": 17
+          }
+        },
+        {
+          "offset": 125,
+          "kind": 9,
+          "role": "panic_const_add_overflow",
+          "addend": -4,
+          "destination": "0x64df520",
+          "via_got": "0x1681da0"
+        }
+      ],
+      "source_offset": 0,
+      "symbol": "<p06rows::l1::Rows<p06rows::Empty, ()> as serde_core::de::Visitor>::visit_seq::<serde_core::de::value::SeqDeserializer<core::iter::adapters::copied::Copied<core::slice::iter::Iter<u8>>, rmp_serde::decode::Error>>",
+      "source_body_sha256": "0b29bf0b937b14bec9fc82cfb6f979a3410bd22d09669351b74f8585a3d4c264",
+      "target_body_sha256": "e2ad7540071253e0c75b5bef93ad08042d9156563cf95b1ade237a93a0e4fcb0",
+      "raw_equal": 118,
+      "outside": 117,
+      "unwind": {
+        "source": "2000000064000000000000008100000000410e10440e308302710e10410e08410e300000",
+        "target": "20000000e400160030cc98028100000000410e10440e308302710e10410e08410e300000",
+        "lsda": null
+      },
+      "caller": {
+        "start": 53495920,
+        "site": 53497363,
+        "source_length": 1960,
+        "target_length": 2179
+      }
+    }
+  ]
+}
