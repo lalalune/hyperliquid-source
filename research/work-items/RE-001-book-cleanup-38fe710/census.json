@@ -1,0 +1,289 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "records": [
+    {
+      "object_symbol": "_RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeINtCs8touFmM9zT8_5state4BookNtBJ_5FirstEEBJ_",
+      "start": 59762448,
+      "end": 59762604,
+      "symbol": "core::ptr::drop_in_place::<state::Book<state::First>>",
+      "source_offset": 0,
+      "source_body_sha256": "b86fa9f9ef98a06f8ac69c61c7da125b252469f49b6cab73f9f9ac363cac7aa3",
+      "target_body_sha256": "486c66d999bc10b1e8613a68162c1ae2022abfe64ae49c5c8e27326dcb1daf27",
+      "raw_equal": 121,
+      "outside": 120,
+      "raw_target": "41574156534889fb49bf01000000000000804883c760e8b5110300488b334885f67410488b7b0848c1e60331d2ff155d0dbe024c397b407409488d7b40e80e0effff4883c3204889df5b415e415fe9ed09ffff4989c6eb2a4989c6488b334885f67410488b7b0848c1e60331d2ff151d0dbe024c397b407409488d7b40e8ce0dffff4883c3204889dfe8b209ffff4c89f7e8aa22af02ff15140dbe02",
+      "context": {
+        "caller": "0x38cef40",
+        "end": "0x38cf3ae",
+        "calls": {
+          "0x38cf0e7": "488d7c2470e824f60200",
+          "0x38cf39b": "488d7c2470e870f30200"
+        }
+      },
+      "unwind": {
+        "fde": 19020200,
+        "cie": 17028612,
+        "start": 59762448,
+        "end": 59762604,
+        "lsda": 2960988,
+        "object_fde": "3000000024000000000000009c0000000400000000420e10420e18410e2083048e038f0202450e18420e10420e08450e20000000",
+        "target_fde": "30000000a8631e0060ad6d029c00000004a3f40aff420e10420e18410e2083048e038f0202450e18420e10420e08450e20000000",
+        "extra_object_nops": 0,
+        "lsda_bytes": "ff9b1d011616055800390953004237000079159601018e010e00007f0000000000000000"
+      },
+      "relocations": [
+        {
+          "offset": 23,
+          "type": 4,
+          "addend": -4,
+          "symbol": "<alloc::collections::btree::map::BTreeMap<u64, ()> as core::ops::drop::Drop>::drop",
+          "destination": "0x392f8e0"
+        },
+        {
+          "offset": 47,
+          "type": 9,
+          "addend": -4,
+          "symbol": "_rjem_sdallocx",
+          "destination": "0x64df4a0",
+          "via_got": "0x635de30"
+        },
+        {
+          "offset": 62,
+          "type": 4,
+          "addend": -4,
+          "symbol": "core::ptr::drop_in_place::<state::l1_map::L1Map<u64, state::Cell<state::First>>>",
+          "destination": "0x38ef560"
+        },
+        {
+          "offset": 79,
+          "type": 4,
+          "addend": -4,
+          "symbol": "core::ptr::drop_in_place::<state::l1_map::L1Map<u64, state::Trigger<state::First>>>",
+          "destination": "0x38ef150"
+        },
+        {
+          "offset": 111,
+          "type": 9,
+          "addend": -4,
+          "symbol": "_rjem_sdallocx",
+          "destination": "0x64df4a0",
+          "via_got": "0x635de30"
+        },
+        {
+          "offset": 126,
+          "type": 4,
+          "addend": -4,
+          "symbol": "core::ptr::drop_in_place::<state::l1_map::L1Map<u64, state::Cell<state::First>>>",
+          "destination": "0x38ef560"
+        },
+        {
+          "offset": 138,
+          "type": 4,
+          "addend": -4,
+          "symbol": "core::ptr::drop_in_place::<state::l1_map::L1Map<u64, state::Trigger<state::First>>>",
+          "destination": "0x38ef150"
+        },
+        {
+          "offset": 146,
+          "type": 4,
+          "addend": -4,
+          "symbol": "_Unwind_Resume",
+          "destination": "0x63f0a50"
+        },
+        {
+          "offset": 152,
+          "type": 9,
+          "addend": -4,
+          "symbol": "core::panicking::panic_in_cleanup",
+          "destination": "0x64df4c0",
+          "via_got": "0x1680cab"
+        }
+      ],
+      "helpers": {
+        "0x392f8e0": {
+          "symbol": "<alloc::collections::btree::map::BTreeMap<u64, ()> as core::ops::drop::Drop>::drop",
+          "source_length": 730,
+          "target_length": 730,
+          "source_sha256": "307d96f6f555f1700981c7283fa2dd86267e4fc4e93dd2cf76fe789fbef077bb",
+          "target_sha256": "217da981cec8512dcb585b9abf5a34b3fa40b0f141af1277b19b91a839bab003",
+          "differences": [
+            67,
+            68,
+            69,
+            70,
+            72,
+            73,
+            74,
+            428,
+            429,
+            430,
+            431,
+            433,
+            434,
+            435
+          ]
+        },
+        "0x38ef560": {
+          "symbol": "core::ptr::drop_in_place::<state::l1_map::L1Map<u64, state::Cell<state::First>>>",
+          "source_length": 506,
+          "target_length": 388,
+          "source_sha256": "3950379f4ebb3b169640098f82b4c6c5d655d66f6f67210204f501f01dcc6337",
+          "target_sha256": "532c808ea26d03447f0010cf79a757b2e98cb61aeb7313ac1ef2f6bec474b052",
+          "ring_stride": 224,
+          "tree_stride": 216
+        },
+        "0x38ef150": {
+          "symbol": "core::ptr::drop_in_place::<state::l1_map::L1Map<u64, state::Trigger<state::First>>>",
+          "source_length": 447,
+          "target_length": 349,
+          "source_sha256": "cb35ed034d0918afd396b2d596f6c2ede53fd1d35f30fca8ebeed6d70b81b846",
+          "target_sha256": "425a3002777285dbfd91c3a4f52f9cbf95b2fdb1364cc12ba5b1d69476463b53",
+          "ring_stride": 208,
+          "tree_stride": 200
+        }
+      }
+    },
+    {
+      "object_symbol": "_RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeINtCs8touFmM9zT8_5state4BookNtBJ_6SecondEEBJ_",
+      "start": 59762608,
+      "end": 59762764,
+      "symbol": "core::ptr::drop_in_place::<state::Book<state::Second>>",
+      "source_offset": 156,
+      "source_body_sha256": "b86fa9f9ef98a06f8ac69c61c7da125b252469f49b6cab73f9f9ac363cac7aa3",
+      "target_body_sha256": "bfdc9d72c9d17bd1df6d1cca4321662ac69048484f4481b2de7c4892e72a94d1",
+      "raw_equal": 121,
+      "outside": 120,
+      "raw_target": "41574156534889fb49bf01000000000000804883c760e815110300488b334885f67410488b7b0848c1e60331d2ff15bd0cbe024c397b407409488d7b40e8fe0effff4883c3204889df5b415e415fe9ad0affff4989c6eb2a4989c6488b334885f67410488b7b0848c1e60331d2ff157d0cbe024c397b407409488d7b40e8be0effff4883c3204889dfe8720affff4c89f7e80a22af02ff15740cbe02",
+      "context": {
+        "caller": "0x38cfd70",
+        "end": "0x38d01de",
+        "calls": {
+          "0x38cff17": "488d7c2470e894e80200",
+          "0x38d01cb": "488d7c2470e8e0e50200"
+        }
+      },
+      "unwind": {
+        "fde": 19020252,
+        "cie": 17028612,
+        "start": 59762608,
+        "end": 59762764,
+        "lsda": 2961024,
+        "object_fde": "3400000058000000000000009c0000000400000000420e10420e18410e2083048e038f0202450e18420e10420e08450e2000000000000000",
+        "target_fde": "30000000dc631e00ccad6d029c0000000493f40aff420e10420e18410e2083048e038f0202450e18420e10420e08450e20000000",
+        "extra_object_nops": 4,
+        "lsda_bytes": "ff9b1d011616055800390953004237000079159601018e010e00007f0000000000000000"
+      },
+      "relocations": [
+        {
+          "offset": 23,
+          "type": 4,
+          "addend": -4,
+          "symbol": "<alloc::collections::btree::map::BTreeMap<u64, ()> as core::ops::drop::Drop>::drop",
+          "destination": "0x392f8e0"
+        },
+        {
+          "offset": 47,
+          "type": 9,
+          "addend": -4,
+          "symbol": "_rjem_sdallocx",
+          "destination": "0x64df4a0",
+          "via_got": "0x635de30"
+        },
+        {
+          "offset": 62,
+          "type": 4,
+          "addend": -4,
+          "symbol": "core::ptr::drop_in_place::<state::l1_map::L1Map<u64, state::Cell<state::Second>>>",
+          "destination": "0x38ef6f0"
+        },
+        {
+          "offset": 79,
+          "type": 4,
+          "addend": -4,
+          "symbol": "core::ptr::drop_in_place::<state::l1_map::L1Map<u64, state::Trigger<state::Second>>>",
+          "destination": "0x38ef2b0"
+        },
+        {
+          "offset": 111,
+          "type": 9,
+          "addend": -4,
+          "symbol": "_rjem_sdallocx",
+          "destination": "0x64df4a0",
+          "via_got": "0x635de30"
+        },
+        {
+          "offset": 126,
+          "type": 4,
+          "addend": -4,
+          "symbol": "core::ptr::drop_in_place::<state::l1_map::L1Map<u64, state::Cell<state::Second>>>",
+          "destination": "0x38ef6f0"
+        },
+        {
+          "offset": 138,
+          "type": 4,
+          "addend": -4,
+          "symbol": "core::ptr::drop_in_place::<state::l1_map::L1Map<u64, state::Trigger<state::Second>>>",
+          "destination": "0x38ef2b0"
+        },
+        {
+          "offset": 146,
+          "type": 4,
+          "addend": -4,
+          "symbol": "_Unwind_Resume",
+          "destination": "0x63f0a50"
+        },
+        {
+          "offset": 152,
+          "type": 9,
+          "addend": -4,
+          "symbol": "core::panicking::panic_in_cleanup",
+          "destination": "0x64df4c0",
+          "via_got": "0x1680cab"
+        }
+      ],
+      "helpers": {
+        "0x392f8e0": {
+          "symbol": "<alloc::collections::btree::map::BTreeMap<u64, ()> as core::ops::drop::Drop>::drop",
+          "source_length": 730,
+          "target_length": 730,
+          "source_sha256": "307d96f6f555f1700981c7283fa2dd86267e4fc4e93dd2cf76fe789fbef077bb",
+          "target_sha256": "217da981cec8512dcb585b9abf5a34b3fa40b0f141af1277b19b91a839bab003",
+          "differences": [
+            67,
+            68,
+            69,
+            70,
+            72,
+            73,
+            74,
+            428,
+            429,
+            430,
+            431,
+            433,
+            434,
+            435
+          ]
+        },
+        "0x38ef6f0": {
+          "symbol": "core::ptr::drop_in_place::<state::l1_map::L1Map<u64, state::Cell<state::Second>>>",
+          "source_length": 506,
+          "target_length": 388,
+          "source_sha256": "3950379f4ebb3b169640098f82b4c6c5d655d66f6f67210204f501f01dcc6337",
+          "target_sha256": "e6be8098f6c83c125a13ac13284d99afafb744ba29b3918ddd783b38b002dc60",
+          "ring_stride": 224,
+          "tree_stride": 216
+        },
+        "0x38ef2b0": {
+          "symbol": "core::ptr::drop_in_place::<state::l1_map::L1Map<u64, state::Trigger<state::Second>>>",
+          "source_length": 447,
+          "target_length": 349,
+          "source_sha256": "cb35ed034d0918afd396b2d596f6c2ede53fd1d35f30fca8ebeed6d70b81b846",
+          "target_sha256": "8a4c4319ebbb34e6a7b984f3b8a7290b49c91755fa444935d92567924d1148af",
+          "ring_stride": 208,
+          "tree_stride": 200
+        }
+      }
+    }
+  ]
+}

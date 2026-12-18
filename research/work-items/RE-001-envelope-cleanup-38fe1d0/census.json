@@ -1,0 +1,360 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "records": [
+    {
+      "start": 59761104,
+      "end": 59762160,
+      "symbol": "core::ptr::drop_in_place::<(u128, alloy_consensus::transaction::envelope::EthereumTxEnvelope<alloy_consensus::transaction::eip4844::TxEip4844>)>",
+      "source_offset": 0,
+      "source_body_sha256": "3ecfa6d7c9270f0a0cb25a7b986296685ed452b096662f8466837f2aef92d939",
+      "target_body_sha256": "656930084b86518d33d7e7b97e244b03895d09abe61d5222002cb9d42b20933f",
+      "raw_equal": 916,
+      "outside": 916,
+      "raw_target": "41574156415453504889fb488b47104883f8030f8714020000488d0d4809eafc486304814801c8ffe0488b4330488b7338488d7b48488b5340ff50208b83180100008d48fe83f9020f8290020000e9870200004c8bb3a80000004d85f674414c8bbba00000004983c7084c8b255f12be02eb16666666662e0f1f8400000000004983c73049ffce7417498b77f84885f674ee498b3f48c1e60531d241ffd4ebe0488b83980000004885c07417488bbba000000048c1e004488d344031d2ff150d12be02488b4340488b7348488d7b58488b5350ff50208b83380100008d48fe83f9020f82f6010000e9ed0100004c8bb3b80000004d85f674374c8bbbb00000004983c7084c8b25c511be02eb0c0f1f004983c73049ffce7417498b77f84885f674ee498b3f48c1e60531d241ffd4ebe0488b83a80000004885c07417488bbbb000000048c1e004488d344031d2ff157d11be02488bb3c00000004885f67413488bbbc800000048c1e60531d2ff155e11be02488b4340488b7348488d7b58488b5350ff50208b83580100008d48fe83f9020f8247010000e93e0100004c8bb3980000004d85f674384c8bbb900000004983c7084c8b251611be02eb0d0f1f40004983c73049ffce7417498b77f84885f674ee498b3f48c1e60531d241ffd4ebe0488b83880000004885c07417488bbb9000000048c1e004488d344031d2ff15cd10be02488b4340488b7348488d7b58488b5350ff50208b83280100008d48fe83f9020f82b6000000e9ad0000004c8bb3a80000004d85f674374c8bbba00000004983c7084c8b258510be02eb0c0f1f004983c73049ffce7417498b77f84885f674ee498b3f48c1e60531d241ffd4ebe0488b83980000004885c07417488bbba000000048c1e004488d344031d2ff153d10be02488b83b00000004885c0741a488bbbb80000004889c148c1e107488d34c131d2ff151710be02488b4340488b7348488d7b58488b5350ff50208b83480100008d48fe83f902720485c0750c4883c4085b415c415e415fc3488d3d8132eafc488d15f808b702be79000000ff15e511be028b8b480100008d51fe83fa020f82e200000085c90f84da000000488d3d4e32eafc488d15c508b702be79000000ff15b211be02e9dd000000ff15af0fbe028b8b280100008d51fe83fa020f82a400000085c90f849c000000488d3d1032eafc488d158708b702be79000000ff157411be02e99f000000ff15710fbe028b8b580100008d51fe83fa02726a85c97466488d3dda31eafc488d155108b702be79000000ff153e11be02eb6cff153e0fbe028b8b180100008d51fe83fa02723785c97433488d3da731eafc488d151e08b702be79000000ff150b11be02eb39ff150b0fbe028b8b380100008d51fe83fa02720485c975084889c7e88124af02488d3d6c31eafc488d15e307b702be79000000ff15d010be020f0bff15d00ebe02",
+      "context": [
+        {
+          "caller": "0x389fb50",
+          "end": "0x389fe1d",
+          "pc": "0x389fda5",
+          "stride": "0x389fd68",
+          "raw": "4869f06001000031d2ff1529f7c3024889d84881c4480400005b415c415d415e415f5dc3bf100000004889deff15fef6c3024889c3488dbc24e0020000e826e40500"
+        },
+        {
+          "caller": "0x38afc60",
+          "end": "0x38afe5d",
+          "pc": "0x38afdee",
+          "stride": "0x38afdbf",
+          "raw": "4869f06001000031d2ff15d2f6c2024889d84881c4f80200005b415c415d415e415f5dc34889c3488dbc2490010000e8dde30400"
+        },
+        {
+          "caller": "0x38b2070",
+          "end": "0x38b2352",
+          "pc": "0x38b22d7",
+          "stride": "0x38b22a9",
+          "raw": "4869f06001000031d2ff15e8d1c202e968ffffff488d3dc41cbc02ff1556d2c2020f0b4889c3488dbc2490010000e8f4be0400"
+        }
+      ],
+      "unwind": {
+        "fde": 19020076,
+        "cie": 17028612,
+        "start": 59761104,
+        "end": 59762160,
+        "lsda": 2960848,
+        "cfi": "420e10420e18420e20410e28410e3083058c048e038f0203da020e28410e20420e18420e10420e08410e30",
+        "lsda_bytes": "ff9b61015c3903b207003c97010000d30103e50700d601ac010000820303ff060085038e010000930403c106009604b3010000c90503830600cc055100009d0619bb0601db0619f90601910719ac0701c40719df0701dd07220000ff07199a08017f000000000000"
+      },
+      "relocations": [
+        {
+          "offset": 28,
+          "type": 2,
+          "addend": -4,
+          "symbol": "switch",
+          "destination": "0x79eb38",
+          "relative_to_function": [
+            41,
+            412,
+            83,
+            237
+          ],
+          "target_table": "c1f6150334f81503ebf6150385f71503"
+        },
+        {
+          "offset": 109,
+          "type": 9,
+          "addend": -4,
+          "symbol": "_rjem_sdallocx",
+          "destination": "0x64df4a0",
+          "via_got": "0x635de30"
+        },
+        {
+          "offset": 191,
+          "type": 9,
+          "addend": -4,
+          "symbol": "_rjem_sdallocx",
+          "destination": "0x64df4a0",
+          "via_got": "0x635de30"
+        },
+        {
+          "offset": 263,
+          "type": 9,
+          "addend": -4,
+          "symbol": "_rjem_sdallocx",
+          "destination": "0x64df4a0",
+          "via_got": "0x635de30"
+        },
+        {
+          "offset": 335,
+          "type": 9,
+          "addend": -4,
+          "symbol": "_rjem_sdallocx",
+          "destination": "0x64df4a0",
+          "via_got": "0x635de30"
+        },
+        {
+          "offset": 366,
+          "type": 9,
+          "addend": -4,
+          "symbol": "_rjem_sdallocx",
+          "destination": "0x64df4a0",
+          "via_got": "0x635de30"
+        },
+        {
+          "offset": 438,
+          "type": 9,
+          "addend": -4,
+          "symbol": "_rjem_sdallocx",
+          "destination": "0x64df4a0",
+          "via_got": "0x635de30"
+        },
+        {
+          "offset": 511,
+          "type": 9,
+          "addend": -4,
+          "symbol": "_rjem_sdallocx",
+          "destination": "0x64df4a0",
+          "via_got": "0x635de30"
+        },
+        {
+          "offset": 583,
+          "type": 9,
+          "addend": -4,
+          "symbol": "_rjem_sdallocx",
+          "destination": "0x64df4a0",
+          "via_got": "0x635de30"
+        },
+        {
+          "offset": 655,
+          "type": 9,
+          "addend": -4,
+          "symbol": "_rjem_sdallocx",
+          "destination": "0x64df4a0",
+          "via_got": "0x635de30"
+        },
+        {
+          "offset": 693,
+          "type": 9,
+          "addend": -4,
+          "symbol": "_rjem_sdallocx",
+          "destination": "0x64df4a0",
+          "via_got": "0x635de30"
+        },
+        {
+          "offset": 749,
+          "type": 2,
+          "addend": -4,
+          "symbol": "Once message",
+          "destination": "0x7a1742",
+          "message": "internal error: entered unreachable code: invalid Once state"
+        },
+        {
+          "offset": 756,
+          "type": 2,
+          "addend": -4,
+          "symbol": "Location",
+          "destination": "0x646edc0",
+          "path": "/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/std/src/sys/sync/once/futex.rs",
+          "line": 91,
+          "column": 18,
+          "raw": "000000000000000056000000000000005b00000012000000"
+        },
+        {
+          "offset": 767,
+          "type": 9,
+          "addend": -4,
+          "symbol": "core::panicking::panic_fmt",
+          "destination": "0x64df6b8",
+          "via_got": "0x1680e80"
+        },
+        {
+          "offset": 800,
+          "type": 2,
+          "addend": -4,
+          "symbol": "Once message",
+          "destination": "0x7a1742",
+          "message": "internal error: entered unreachable code: invalid Once state"
+        },
+        {
+          "offset": 807,
+          "type": 2,
+          "addend": -4,
+          "symbol": "Location",
+          "destination": "0x646edc0",
+          "path": "/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/std/src/sys/sync/once/futex.rs",
+          "line": 91,
+          "column": 18,
+          "raw": "000000000000000056000000000000005b00000012000000"
+        },
+        {
+          "offset": 818,
+          "type": 9,
+          "addend": -4,
+          "symbol": "core::panicking::panic_fmt",
+          "destination": "0x64df6b8",
+          "via_got": "0x1680e80"
+        },
+        {
+          "offset": 829,
+          "type": 9,
+          "addend": -4,
+          "symbol": "core::panicking::panic_in_cleanup",
+          "destination": "0x64df4c0",
+          "via_got": "0x1680cab"
+        },
+        {
+          "offset": 862,
+          "type": 2,
+          "addend": -4,
+          "symbol": "Once message",
+          "destination": "0x7a1742",
+          "message": "internal error: entered unreachable code: invalid Once state"
+        },
+        {
+          "offset": 869,
+          "type": 2,
+          "addend": -4,
+          "symbol": "Location",
+          "destination": "0x646edc0",
+          "path": "/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/std/src/sys/sync/once/futex.rs",
+          "line": 91,
+          "column": 18,
+          "raw": "000000000000000056000000000000005b00000012000000"
+        },
+        {
+          "offset": 880,
+          "type": 9,
+          "addend": -4,
+          "symbol": "core::panicking::panic_fmt",
+          "destination": "0x64df6b8",
+          "via_got": "0x1680e80"
+        },
+        {
+          "offset": 891,
+          "type": 9,
+          "addend": -4,
+          "symbol": "core::panicking::panic_in_cleanup",
+          "destination": "0x64df4c0",
+          "via_got": "0x1680cab"
+        },
+        {
+          "offset": 916,
+          "type": 2,
+          "addend": -4,
+          "symbol": "Once message",
+          "destination": "0x7a1742",
+          "message": "internal error: entered unreachable code: invalid Once state"
+        },
+        {
+          "offset": 923,
+          "type": 2,
+          "addend": -4,
+          "symbol": "Location",
+          "destination": "0x646edc0",
+          "path": "/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/std/src/sys/sync/once/futex.rs",
+          "line": 91,
+          "column": 18,
+          "raw": "000000000000000056000000000000005b00000012000000"
+        },
+        {
+          "offset": 934,
+          "type": 9,
+          "addend": -4,
+          "symbol": "core::panicking::panic_fmt",
+          "destination": "0x64df6b8",
+          "via_got": "0x1680e80"
+        },
+        {
+          "offset": 942,
+          "type": 9,
+          "addend": -4,
+          "symbol": "core::panicking::panic_in_cleanup",
+          "destination": "0x64df4c0",
+          "via_got": "0x1680cab"
+        },
+        {
+          "offset": 967,
+          "type": 2,
+          "addend": -4,
+          "symbol": "Once message",
+          "destination": "0x7a1742",
+          "message": "internal error: entered unreachable code: invalid Once state"
+        },
+        {
+          "offset": 974,
+          "type": 2,
+          "addend": -4,
+          "symbol": "Location",
+          "destination": "0x646edc0",
+          "path": "/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/std/src/sys/sync/once/futex.rs",
+          "line": 91,
+          "column": 18,
+          "raw": "000000000000000056000000000000005b00000012000000"
+        },
+        {
+          "offset": 985,
+          "type": 9,
+          "addend": -4,
+          "symbol": "core::panicking::panic_fmt",
+          "destination": "0x64df6b8",
+          "via_got": "0x1680e80"
+        },
+        {
+          "offset": 993,
+          "type": 9,
+          "addend": -4,
+          "symbol": "core::panicking::panic_in_cleanup",
+          "destination": "0x64df4c0",
+          "via_got": "0x1680cab"
+        },
+        {
+          "offset": 1019,
+          "type": 4,
+          "addend": -4,
+          "symbol": "_Unwind_Resume",
+          "destination": "0x63f0a50"
+        },
+        {
+          "offset": 1026,
+          "type": 2,
+          "addend": -4,
+          "symbol": "Once message",
+          "destination": "0x7a1742",
+          "message": "internal error: entered unreachable code: invalid Once state"
+        },
+        {
+          "offset": 1033,
+          "type": 2,
+          "addend": -4,
+          "symbol": "Location",
+          "destination": "0x646edc0",
+          "path": "/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/std/src/sys/sync/once/futex.rs",
+          "line": 91,
+          "column": 18,
+          "raw": "000000000000000056000000000000005b00000012000000"
+        },
+        {
+          "offset": 1044,
+          "type": 9,
+          "addend": -4,
+          "symbol": "core::panicking::panic_fmt",
+          "destination": "0x64df6b8",
+          "via_got": "0x1680e80"
+        },
+        {
+          "offset": 1052,
+          "type": 9,
+          "addend": -4,
+          "symbol": "core::panicking::panic_in_cleanup",
+          "destination": "0x64df4c0",
+          "via_got": "0x1680cab"
+        }
+      ],
+      "indirect": [
+        57,
+        211,
+        386,
+        531,
+        713
+      ]
+    }
+  ]
+}
