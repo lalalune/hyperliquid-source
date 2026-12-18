@@ -1,0 +1,41 @@
+Linux x86-64 #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+R_X86_64_RELATIVE [('0x6444bd8', '0x2a01ee0'), ('0x64df4a0', '0x635de30')]
+allocator label tikv-jemalloc-sys (0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7) _rjem_sdallocx
+
+FDE 0x26dfcd0 0x26dfe2e 350 bytes, record 0x1131538 CIE 0x103d604 LSDA 0x22f818
+target body 84a9e38ee4c4f954c1d37693b4e6b1275d9fc1a0b5430e995a39def240953a51
+prior node115-i3929-hse3-26dfcd0 research/work-items/RE-002-i3929-harness-same-extent-wave3/census.json row 124 9fd00a10d71ca2d9bfe4a0589d8fe7b19645be98e2ba803675f660a895699ae8
+research/work-items/RE-002-i3929-harness-same-extent-wave3/bodies.bin 49bde577b926c9d01e93618c215151f39ba18bcd38e27ac061eb4397ed72f2ed offset 32594 body d02daaa9a92aa020704cf8bbc54354f75daf9b0d7195be590d31502769659ebf
+result {'bytes': 350, 'raw_equal_bytes': 307, 'relocation_bytes': 40, 'non_relocation_bytes': 310, 'equal_non_relocation_bytes': 307, 'raw_equal': False, 'relocation_qualified': False, 'raw_difference_offsets': [32, 33, 34, 35, 184, 185, 201, 202, 203, 204, 284, 285, 286, 287, 290, 291, 292, 293, 299, 300, 301, 302, 306, 307, 308, 309, 317, 318, 319, 320, 330, 332, 333, 334, 335, 340, 341, 342, 343, 346, 347, 348, 349], 'non_relocation_difference_offsets': [184, 185, 330]}
+store 48c7827003000000000000 cleanup argument 488d7c2410
+current node115-harness-rematch-05-26dfcd0 research/work-items/RE-002-node115-harness-rematch-05/census.json row 145 559a28aa891513dfb80cfecbd2f93b25c5f1dc108e4d2d18782dcc4ff5b615a4
+research/work-items/RE-002-node115-harness-rematch-05/bodies.bin e0bbe2d37ff5de910b1ef4e910bd5d66ef1896bd6e5d89e519545de28ec889ff offset 50118 body f6e8fb845755e8fb300b5910f9f7118657346c5521a3d2cadfd94a4a687467a9
+result {'bytes': 350, 'raw_equal_bytes': 310, 'relocation_bytes': 40, 'non_relocation_bytes': 310, 'equal_non_relocation_bytes': 310, 'raw_equal': False, 'relocation_qualified': True, 'raw_difference_offsets': [32, 33, 34, 35, 201, 202, 203, 204, 284, 285, 286, 287, 290, 291, 292, 293, 299, 300, 301, 302, 306, 307, 308, 309, 317, 318, 319, 320, 332, 333, 334, 335, 340, 341, 342, 343, 346, 347, 348, 349], 'non_relocation_difference_offsets': []}
+store 48c7826001000000000000 cleanup argument 488d7c2430
+previous v current compiler differences [(184, '0x70', '0x60'), (185, '0x3', '0x1'), (330, '0x10', '0x30')]
+direct call cleanup 0x26dfe1b -> 0x26b1e00, extent 0x26b1ed2
+Rust ET_REL l1map_operations_sweep60-acf976e26976f309.l1map_operations_sweep60.a0b39d774ecb7e7d-cgu.15.rcgu.o d9ce41145262757e407684454e4ef64130bb99b6fe672e7aad69c515ee245338
+STT_FUNC _ZN5alloc11collections5btree3map5entry30OccupiedEntry$LT$K$C$V$C$A$GT$9remove_kv17h24d41b216e0306b4E length 350 body SHA256 f6e8fb845755e8fb300b5910f9f7118657346c5521a3d2cadfd94a4a687467a9
+RELA (offset,kind,width,addend) [(32, 4, 4, -4), (201, 9, 4, -4), (284, 2, 4, -4), (290, 9, 4, -4), (299, 2, 4, -4), (306, 2, 4, -4), (317, 9, 4, -4), (332, 4, 4, -4), (340, 4, 4, -4), (346, 9, 4, -4)]
+PASS exact compiler symbol, complete body and fields, independent target interval and both previous and active results
+
+FDE 0x2a01ee0 0x2a01f6d 141 bytes, record 0x1168c50 CIE 0x103d604 LSDA 0x24e384
+target body 0a7451e52d5346f62f455a1e8de8dd47baaf79a88de246db7285aa38655e3d02
+prior node115-i3929-hse2-2a01ee0 research/work-items/RE-002-i3929-harness-same-extent-wave2/census.json row 343 41c6b3bb0ec561d5d4c9395350420bf18436a03c4da2e3fe5e96cbeee33c64c2
+research/work-items/RE-002-i3929-harness-same-extent-wave2/bodies.bin b7016cd659bbbb8b289cef467e3db9b6a5942a1a4f49049626ec9adb711eb0f0 offset 56103 body 38bb0d7a78e6ebf6d0611f968f6b418fe7ccd27c9a89e4724629925a4766e340
+result {'bytes': 141, 'raw_equal_bytes': 107, 'relocation_bytes': 32, 'non_relocation_bytes': 109, 'equal_non_relocation_bytes': 107, 'raw_equal': False, 'relocation_qualified': False, 'raw_difference_offsets': [35, 36, 37, 38, 60, 61, 62, 63, 65, 83, 84, 85, 86, 90, 91, 92, 93, 97, 98, 99, 100, 108, 109, 110, 111, 118, 129, 130, 131, 132, 137, 138, 139, 140], 'non_relocation_difference_offsets': [65, 118]}
+normal be48000000 unwind be48000000
+current node115-i3929-hse2-2a01ee0 research/work-items/RE-002-node115-hashbrown-anyhow-message-drops/records.json row 2 683bea72c50bd14f338daa9dce90e66f21df1f3034126a3bb7179e2757f512d0
+research/work-items/RE-002-node115-hashbrown-anyhow-message-drops/bodies.bin 51402c09a6319f36dca0a188da0e99ce87330ec5b4778e0aac9e3fa974159505 offset 342 body 941bdaa9b515d37cbb53fd90266af8dc85b170e97f5fe99e2d24c7eb2d38ba51
+result {'bytes': 141, 'raw_equal_bytes': 109, 'relocation_bytes': 32, 'non_relocation_bytes': 109, 'equal_non_relocation_bytes': 109, 'raw_equal': False, 'relocation_qualified': True, 'raw_difference_offsets': [35, 36, 37, 38, 60, 61, 62, 63, 83, 84, 85, 86, 90, 91, 92, 93, 97, 98, 99, 100, 108, 109, 110, 111, 129, 130, 131, 132, 137, 138, 139, 140], 'non_relocation_difference_offsets': []}
+normal be50000000 unwind be50000000
+previous v current compiler differences [(65, '0x48', '0x50'), (118, '0x48', '0x50')]
+allocator branch 0x2a01f1a ff1580d5ad03 -> slot 0x64df4a0
+allocator branch 0x2a01f31 ff2569d5ad03 -> slot 0x64df4a0
+allocator branch 0x2a01f5f ff153bd5ad03 -> slot 0x64df4a0
+Rust ET_REL error_probe.error_probe.9839b95a7d2e136f-cgu.1.rcgu.o d7583ac5135fae372557cca8ee5787d4d17d9cae388ccb6e3ff8222c83705a23
+STT_FUNC _ZN6anyhow5error17object_drop_front17h8130c325c29045b5E length 141 body SHA256 941bdaa9b515d37cbb53fd90266af8dc85b170e97f5fe99e2d24c7eb2d38ba51
+RELA (offset,kind,width,addend) [(35, 4, 4, -4), (60, 9, 4, -4), (83, 9, 4, -4), (90, 2, 4, -4), (97, 2, 4, -4), (108, 9, 4, -4), (129, 9, 4, -4), (137, 4, 4, -4)]
+object relocation symbols ['_ZN70_$LT$alloc..vec..Vec$LT$T$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17h02fe4946200c7d5aE', '_rjem_sdallocx', '_rjem_sdallocx', 'anon.a0b2802aa3a939fca6ae595fa8598219.1.llvm.5446819383174396153', 'anon.a0b2802aa3a939fca6ae595fa8598219.3.llvm.5446819383174396153', '_RNvNtCsgEmfK2I1SDS_4core9panicking9panic_fmt', '_rjem_sdallocx', '_Unwind_Resume']
+all message symbols match archived record True
+PASS exact compiler symbol, complete body and fields, independent target interval and both previous and active results

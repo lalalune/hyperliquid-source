@@ -1,0 +1,17 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+Python 3.14.10 pyelftools 0.33 Capstone 5.0.7
+GNU readelf (GNU Binutils) 2.47
+Two clean builds C and D produced identical ThinLTO objects, combined objects and inputs.json
+Five complete tables, 64 anchors, four source positions and three host opcodes each
+single 0x43319a0 350 of 354 raw, 0 literal differences
+single 0x29951e0 339 of 354 raw, 11 literal differences
+single 0x4f04fc0 339 of 354 raw, 11 literal differences
+multi 0x43319a0 333 of 354 raw, 17 literal differences
+multi 0x29951e0 344 of 354 raw, 6 literal differences
+multi 0x4f04fc0 344 of 354 raw, 6 literal differences
+Rejected 350 one-bit mutations, a field omission, a one-byte shift and 510 wrong roles
+Open R_X86_64_GOTPCREL at +266. Observed slot 0x64e6450 leads to 0x43c8b20
+Stand-in provider 588 bytes versus 920 in the native image. No provider or call credit
+bodies.bin cadae3c56e6adfd63173f23e67cd841e1ddd8169c2fb5c97b5de2bb9ee681a73
+records.json 17aefb245f693490a9acd5cc898fac08a04069be327c9390dbc394ffb0dd8801
+local.json ab538fc421ce365702a5fb090601e28e6e1680a58468a2855ce60f54733d450a

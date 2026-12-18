@@ -16,7 +16,8 @@ ROOT = HERE.parents[2]
 sys.path.insert(0, str(ROOT / "tools"))
 sys.path.insert(0, str(HERE))
 from byte_progress import compare, digest, require
-from agent_serialize_links import named_call, replay
+from agent_serialize_links import PROBE_SIZES, named_call, replay
+from borrowed_object import check_object, save_objects
 from elf_index import sections
 from fde_extents import eh_frame_records
 
@@ -81,22 +82,34 @@ def check(f, body, start, data, secs, seen, syms=None):
             calls[off] = named_call(syms, d, KIND[va])
         seen.setdefault(va, d)
         require(seen[va] == d, "one callee per target callee")
-    got = []
+    got, refs = [], {}
     for off in f["got"]:
         require(body[off - 2:off] == b"\xff\x15", "GOT call opcode")
         d = dest(body, start, off)
         if syms is None:
-            require(d == HEX and d in rel, "target GOT slot")
+            require(d == HEX and rel.get(d) == 0x2eabb50, "target GOT slot")
         else:
-            require("10to_hex_raw" in syms[rel[d]][0], "probe GOT target")
+            section, = [s for s in secs if s["name"] == ".got"]
+            require(section["address"] <= d <= section["address"] + section["size"] - 8, "probe GOT section")
+            rows = [r for r in struct.iter_unpack("<QQq", table(data, secs, ".rela.dyn")) if r[0] == d]
+            require(d in rel and rows == [(d, 8, rel[d])] and rel[d] in syms, "probe GOT relocation")
+            name, size = syms[rel[d]]
+            require(re.fullmatch(r"_ZN17hl_l1s_maser_util10to_hex_raw17h[0-9a-f]{16}E", name)
+                    and size == 503, "probe GOT target")
+            refs[off] = dict(address=d, symbol=name, value=rel[d], size=size)
         got.append(hex(rel[d]))
     for off, va, text in f["strings"]:
         require(body[off - 3:off - 1] == b"\x48\x8d", "lea opcode")
         d = dest(body, start, off)
         if syms is None:
             require(d == va, "target string address")
+        else:
+            section, = [s for s in secs if s["name"] == ".rodata"]
+            require(section["address"] <= d <= section["address"] + section["size"] - len(text),
+                    "probe literal section")
+            refs[off] = dict(address=d, literal=text.decode())
         require(read(data, secs, d, len(text)) == text, "literal %r" % text)
-    return got if syms is None else dict(start=start, calls=calls)
+    return got if syms is None else dict(start=start, calls=calls, data=refs)
 
 
 def rows_of(f):
@@ -130,6 +143,23 @@ def target():
     return out
 
 
+def select_borrowed(candidates):
+    # The two target writers share four call destinations. The FallibleWriter
+    # instance can be first in address order, even at exactly the same extent.
+    main, extra = candidates
+    require(len(main) == 2 and len(extra) == 1, "borrowed instance counts")
+
+    def calls(f, pair):
+        return {va: pair[1]["calls"][off] for off, va in f["calls"]}
+
+    common = calls(FUNCS[1], extra[0])
+    require(set(common) == {MAP, ARR, STR, NEWTYPE} and
+            all(call["size"] == PROBE_SIZES[hex(va)] for va, call in common.items()), "borrowed helpers")
+    hits = [item for item in main if calls(FUNCS[0], item) == common]
+    require(len(hits) == 1, "ambiguous borrowed instance")
+    return [hits + [item for item in main if item != hits[0]], extra]
+
+
 def build(path, probe=HERE / "harness", exact=True):
     subprocess.run(CARGO + ["--manifest-path", str(probe / "Cargo.toml"), "--target-dir", str(path)],
                    check=True, capture_output=True)
@@ -139,7 +169,9 @@ def build(path, probe=HERE / "harness", exact=True):
     mark = "$GT$9serialize"
     if not exact:
         return dict((f["name"], sorted(x[1] for v, x in syms.items() if f["name"] + mark in x[0])) for f in FUNCS)
-    out = []
+    objects = save_objects(probe, path, data)
+    frames = eh_frame_records(data, secs)[1]
+    candidates = []
     for f in FUNCS:
         size = f["end"] - f["start"]
         hits = sorted(v for v, x in syms.items() if f["name"] + mark in x[0] and x[1] == size)
@@ -148,8 +180,16 @@ def build(path, probe=HERE / "harness", exact=True):
         require(all(compare(b, bodies[0], rows_of(f))["relocation_qualified"] for b in bodies),
                 "same-size instances differ outside relocation fields")
         links = [check(f, body, va, data, secs, dict(), syms) for va, body in zip(hits, bodies)]
-        out.append(dict(body=bodies[0], instances=len(hits), links=links))
-    return out
+        for va, body, link in zip(hits, bodies, links, strict=True):
+            name = syms[va][0]
+            link["object"] = check_object(objects[name], name, body, link, data, rows_of(f))
+            for address in {va, *(c["address"] for c in link["calls"].values()),
+                            *(c["value"] for c in link["data"].values() if "value" in c)}:
+                frame, = [r for r in frames if r["start"] == address]
+                require(frame["end"] == address + syms[address][1], "linked probe FDE")
+        candidates.append(list(zip(bodies, links, strict=True)))
+    return [dict(body=items[0][0], instances=len(items), links=[link for _, link in items])
+            for items in select_borrowed(candidates)]
 
 
 def control(tmp):

@@ -1,0 +1,145 @@
+# Original full run
+4bcc754a839034ddd665f940ac4e2a7910a9d759 RE-009 #11358 validate the shard path and checkpoint before opening native EvmState
+test_external_symbols_are_registered_jemalloc (tests.test_sysroot_residual_census_115.SysrootResidualCensus115Tests.test_external_symbols_are_registered_jemalloc) ... ok
+test_harness_descriptions (tests.test_sysroot_residual_census_115.SysrootResidualCensus115Tests.test_harness_descriptions) ... ok
+test_manifest_covers_every_harness_file (tests.test_sysroot_residual_census_115.SysrootResidualCensus115Tests.test_manifest_covers_every_harness_file) ... ok
+test_names_root_in_sysroot_crates (tests.test_sysroot_residual_census_115.SysrootResidualCensus115Tests.test_names_root_in_sysroot_crates)
+The recorded (hash-stripped) names root every path in a sysroot crate or a harness stand-in. ... ok
+test_referenced_locations_are_sysroot (tests.test_sysroot_residual_census_115.SysrootResidualCensus115Tests.test_referenced_locations_are_sysroot)
+Every panic Location a matched #115 function takes the address of is rustc library or std's vendored deps. ... ok
+test_residual_verdicts_agree_with_census_and_registry (tests.test_sysroot_residual_census_115.SysrootResidualCensus115Tests.test_residual_verdicts_agree_with_census_and_registry) ... FAIL
+test_sysroot_peer_predictions (tests.test_sysroot_residual_census_115.SysrootResidualCensus115Tests.test_sysroot_peer_predictions)
+Reconstruct the relative operands from separate FDEs and compare the complete output. ... ok
+test_tls_offsets_consistent_and_in_segment (tests.test_sysroot_residual_census_115.SysrootResidualCensus115Tests.test_tls_offsets_consistent_and_in_segment) ... ok
+test_tpoff32_is_a_plain_field (tests.test_sysroot_residual_census_115.SysrootResidualCensus115Tests.test_tpoff32_is_a_plain_field) ... ok
+test_windows_do_not_overlap (tests.test_sysroot_residual_census_115.SysrootResidualCensus115Tests.test_windows_do_not_overlap) ... ok
+test_windows_registered_and_qualified (tests.test_sysroot_residual_census_115.SysrootResidualCensus115Tests.test_windows_registered_and_qualified) ... ok
+
+======================================================================
+FAIL: test_residual_verdicts_agree_with_census_and_registry (tests.test_sysroot_residual_census_115.SysrootResidualCensus115Tests.test_residual_verdicts_agree_with_census_and_registry)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "tests/test_sysroot_residual_census_115.py", line 549, in test_residual_verdicts_agree_with_census_and_registry
+    raw_equal += self.check_placement(w, unmatched.get(w['start'], ()))
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "tests/test_sysroot_residual_census_115.py", line 117, in check_placement
+    self.assertEqual(result['non_relocation_difference_offsets'], list(differences), w['id'])
+AssertionError: Lists differ: [] != [184, 185, 330]
+
+Second list contains 3 additional elements.
+First extra element 0:
+184
+
+- []
++ [184, 185, 330] : node115-i3929-hse3-26dfcd0
+
+----------------------------------------------------------------------
+Ran 11 tests in 6.841s
+
+FAILED (failures=1)
+exit_status=1
+# First pair alone
+test_residual_verdicts_agree_with_census_and_registry (tests.test_sysroot_residual_census_115.SysrootResidualCensus115Tests.test_residual_verdicts_agree_with_census_and_registry) ... FAIL
+
+======================================================================
+FAIL: test_residual_verdicts_agree_with_census_and_registry (tests.test_sysroot_residual_census_115.SysrootResidualCensus115Tests.test_residual_verdicts_agree_with_census_and_registry)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "tests/test_sysroot_residual_census_115.py", line 554, in test_residual_verdicts_agree_with_census_and_registry
+    raw_equal += self.check_placement(w, unmatched.get(w['start'], ()))
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "tests/test_sysroot_residual_census_115.py", line 117, in check_placement
+    self.assertEqual(result['non_relocation_difference_offsets'], list(differences), w['id'])
+AssertionError: Lists differ: [] != [65, 118]
+
+Second list contains 2 additional elements.
+First extra element 0:
+65
+
+- []
++ [65, 118] : node115-i3929-hse2-2a01ee0
+
+----------------------------------------------------------------------
+Ran 1 test in 4.843s
+
+FAILED (failures=1)
+exit_status=1
+# Refreshed base before correction
+1d8a36add1cea14ed7e5e94841ea6dd8709917df Merge pull request #11581 from lalalune/kimi/node115-registry-canonical-12-16
+test_residual_verdicts_agree_with_census_and_registry (tests.test_sysroot_residual_census_115.SysrootResidualCensus115Tests.test_residual_verdicts_agree_with_census_and_registry) ... FAIL
+
+======================================================================
+FAIL: test_residual_verdicts_agree_with_census_and_registry (tests.test_sysroot_residual_census_115.SysrootResidualCensus115Tests.test_residual_verdicts_agree_with_census_and_registry)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "tests/test_sysroot_residual_census_115.py", line 549, in test_residual_verdicts_agree_with_census_and_registry
+    raw_equal += self.check_placement(w, unmatched.get(w['start'], ()))
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "tests/test_sysroot_residual_census_115.py", line 117, in check_placement
+    self.assertEqual(result['non_relocation_difference_offsets'], list(differences), w['id'])
+AssertionError: Lists differ: [] != [184, 185, 330]
+
+Second list contains 3 additional elements.
+First extra element 0:
+184
+
+- []
++ [184, 185, 330] : node115-i3929-hse3-26dfcd0
+
+----------------------------------------------------------------------
+Ran 1 test in 3.359s
+
+FAILED (failures=1)
+exit_status=1
+# Corrected census and related tests
+test_external_symbols_are_registered_jemalloc (tests.test_sysroot_residual_census_115.SysrootResidualCensus115Tests.test_external_symbols_are_registered_jemalloc) ... ok
+test_harness_descriptions (tests.test_sysroot_residual_census_115.SysrootResidualCensus115Tests.test_harness_descriptions) ... ok
+test_manifest_covers_every_harness_file (tests.test_sysroot_residual_census_115.SysrootResidualCensus115Tests.test_manifest_covers_every_harness_file) ... ok
+test_names_root_in_sysroot_crates (tests.test_sysroot_residual_census_115.SysrootResidualCensus115Tests.test_names_root_in_sysroot_crates)
+The recorded (hash-stripped) names root every path in a sysroot crate or a harness stand-in. ... ok
+test_referenced_locations_are_sysroot (tests.test_sysroot_residual_census_115.SysrootResidualCensus115Tests.test_referenced_locations_are_sysroot)
+Every panic Location a matched #115 function takes the address of is rustc library or std's vendored deps. ... ok
+test_residual_verdicts_agree_with_census_and_registry (tests.test_sysroot_residual_census_115.SysrootResidualCensus115Tests.test_residual_verdicts_agree_with_census_and_registry) ... ok
+test_sysroot_peer_predictions (tests.test_sysroot_residual_census_115.SysrootResidualCensus115Tests.test_sysroot_peer_predictions)
+Reconstruct the relative operands from separate FDEs and compare the complete output. ... ok
+test_tls_offsets_consistent_and_in_segment (tests.test_sysroot_residual_census_115.SysrootResidualCensus115Tests.test_tls_offsets_consistent_and_in_segment) ... ok
+test_tpoff32_is_a_plain_field (tests.test_sysroot_residual_census_115.SysrootResidualCensus115Tests.test_tpoff32_is_a_plain_field) ... ok
+test_windows_do_not_overlap (tests.test_sysroot_residual_census_115.SysrootResidualCensus115Tests.test_windows_do_not_overlap) ... ok
+test_windows_registered_and_qualified (tests.test_sysroot_residual_census_115.SysrootResidualCensus115Tests.test_windows_registered_and_qualified) ... ok
+
+----------------------------------------------------------------------
+Ran 11 tests in 9.907s
+
+OK
+test_external_fields (tests.test_sysroot_import_placements_115.SysrootImportPlacements.test_external_fields) ... ok
+test_changed_records_are_rejected (tests.test_harness_rematch_115.HarnessRematch.test_changed_records_are_rejected) ... ok
+test_drop_glue_names_a_type_only_when_every_reference_agrees (tests.test_harness_rematch_115.HarnessRematch.test_drop_glue_names_a_type_only_when_every_reference_agrees) ... ok
+test_every_batch (tests.test_harness_rematch_115.HarnessRematch.test_every_batch) ... ok
+test_owner_rules (tests.test_harness_rematch_115.HarnessRematch.test_owner_rules) ... ok
+test_classifier_negative_controls (tests.test_audit_i3929_harness_same_extent_wave2_115.HarnessSameExtentWave2115Tests.test_classifier_negative_controls) ... ok
+test_counts_match_log (tests.test_audit_i3929_harness_same_extent_wave2_115.HarnessSameExtentWave2115Tests.test_counts_match_log) ... ok
+test_flipped_byte_breaks_qualified_window (tests.test_audit_i3929_harness_same_extent_wave2_115.HarnessSameExtentWave2115Tests.test_flipped_byte_breaks_qualified_window) ... ok
+test_staged_load_coverage (tests.test_audit_i3929_harness_same_extent_wave2_115.HarnessSameExtentWave2115Tests.test_staged_load_coverage) ... ok
+test_verify_and_manifest (tests.test_audit_i3929_harness_same_extent_wave2_115.HarnessSameExtentWave2115Tests.test_verify_and_manifest) ... ok
+test_workspace_members_excluded (tests.test_audit_i3929_harness_same_extent_wave2_115.HarnessSameExtentWave2115Tests.test_workspace_members_excluded) ... ok
+test_classifier_negative_controls (tests.test_audit_i3929_harness_same_extent_wave3_115.HarnessSameExtentWave3115Tests.test_classifier_negative_controls) ... ok
+test_counts_match_log (tests.test_audit_i3929_harness_same_extent_wave3_115.HarnessSameExtentWave3115Tests.test_counts_match_log) ... ok
+test_flipped_byte_breaks_qualified_window (tests.test_audit_i3929_harness_same_extent_wave3_115.HarnessSameExtentWave3115Tests.test_flipped_byte_breaks_qualified_window) ... ok
+test_staged_load_coverage (tests.test_audit_i3929_harness_same_extent_wave3_115.HarnessSameExtentWave3115Tests.test_staged_load_coverage) ... ok
+test_verify_and_manifest (tests.test_audit_i3929_harness_same_extent_wave3_115.HarnessSameExtentWave3115Tests.test_verify_and_manifest) ... ok
+test_workspace_members_excluded (tests.test_audit_i3929_harness_same_extent_wave3_115.HarnessSameExtentWave3115Tests.test_workspace_members_excluded) ... ok
+
+----------------------------------------------------------------------
+Ran 17 tests in 52.607s
+
+OK
+VERIFIED: 625 same-extent windows, 180,983 B, 195 relocation-qualified, 154,658 raw-equal B; 55 superseded by same-extent windows
+VERIFIED: 247 same-extent windows, 70,426 B, 43 relocation-qualified, 62,152 raw-equal B
+exit_status=0
+# Repository gate on clean base
+python3 tools/verify_imports.py
+Verified 39 imported files and all pinned source repositories.
+python3 tools/verify_packets.py
+verify_packets: Packet file digest mismatch: tests/test_fees_i3913_b_bucket_115.py
+make: *** [Makefile:14: verify] Error 1
+exit_status=2
