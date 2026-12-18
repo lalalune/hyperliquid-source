@@ -1,0 +1,16 @@
+RE-010-node115-link-admission-pair a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+--crate-type=bin --edition=2021 --emit=obj -Copt-level=3 -Coverflow-checks=yes -Ccodegen-units=16 -Clto=thin -Cllvm-args=--machine-sink-split-probability-threshold=100 -Cllvm-args=--tail-merge-size=2
+timed 0x54f56c0 0x54f5f5e 2151 raw, 2138/2138 outside fields
+Caller 0x54a3dbc frame equal cleanup [[1474, '0x5551140', 2176, 2187, '0x524d480', 2200, 2195]]
+Default tail merge size differs at [267, 268, 269, 270, 271, 273, 274, 765, 766, 768, 1029, 1030, 1031, 1032, 1033, 1035, 1036, 1037, 1038]
+recording 0x552bfd0 0x552c86e 2152 raw, 2138/2138 outside fields
+Caller 0x54a334c frame equal cleanup [[1474, '0x5551140', 2176, 2187, '0x524d480', 2200, 2195]]
+Default tail merge size differs at [267, 268, 269, 270, 271, 273, 274, 765, 766, 768, 1029, 1030, 1031, 1032, 1033, 1035, 1036, 1037, 1038]
+Rejected 4412 byte changes, four extent changes and six unwind mutations.
