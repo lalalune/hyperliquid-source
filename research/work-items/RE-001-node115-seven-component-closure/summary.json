@@ -1,0 +1,222 @@
+{
+  "components": {
+    "bridge": {
+      "foreign_seeds": 56,
+      "indirect": 217,
+      "measured": 348,
+      "raw_twin_members": 0,
+      "reachable_outside": {
+        "dependency": 2836,
+        "open": 1148,
+        "other": 726
+      },
+      "seeds": 430,
+      "size": 366562,
+      "split": {
+        "open": 15,
+        "raw": 144,
+        "reloc": 189
+      }
+    },
+    "dex-registry": {
+      "foreign_seeds": 60,
+      "indirect": 501,
+      "measured": 614,
+      "raw_twin_members": 1,
+      "reachable_outside": {
+        "dependency": 4162,
+        "open": 2292,
+        "other": 1325
+      },
+      "seeds": 942,
+      "size": 713464,
+      "split": {
+        "open": 12,
+        "raw": 180,
+        "reloc": 422
+      }
+    },
+    "evm": {
+      "foreign_seeds": 83,
+      "indirect": 1107,
+      "measured": 564,
+      "raw_twin_members": 15,
+      "reachable_outside": {
+        "dependency": 3414,
+        "open": 942,
+        "other": 408
+      },
+      "seeds": 686,
+      "size": 1136727,
+      "split": {
+        "open": 105,
+        "raw": 168,
+        "reloc": 291
+      }
+    },
+    "evm-rpc": {
+      "foreign_seeds": 0,
+      "indirect": 307,
+      "measured": 161,
+      "raw_twin_members": 0,
+      "reachable_outside": {
+        "dependency": 1089,
+        "open": 328,
+        "other": 71
+      },
+      "seeds": 162,
+      "size": 257201,
+      "split": {
+        "open": 21,
+        "raw": 10,
+        "reloc": 130
+      }
+    },
+    "info-api": {
+      "foreign_seeds": 127,
+      "indirect": 501,
+      "measured": 519,
+      "raw_twin_members": 1,
+      "reachable_outside": {
+        "dependency": 5770,
+        "open": 2156,
+        "other": 1702
+      },
+      "seeds": 736,
+      "size": 230299,
+      "split": {
+        "open": 10,
+        "raw": 96,
+        "reloc": 413
+      }
+    },
+    "l1-shared": {
+      "foreign_seeds": 35,
+      "indirect": 586,
+      "measured": 607,
+      "raw_twin_members": 6,
+      "reachable_outside": {
+        "dependency": 4518,
+        "open": 1755,
+        "other": 1008
+      },
+      "seeds": 659,
+      "size": 890932,
+      "split": {
+        "open": 54,
+        "raw": 49,
+        "reloc": 504
+      }
+    },
+    "staking": {
+      "foreign_seeds": 78,
+      "indirect": 643,
+      "measured": 724,
+      "raw_twin_members": 30,
+      "reachable_outside": {
+        "dependency": 2565,
+        "open": 188,
+        "other": 285
+      },
+      "seeds": 834,
+      "size": 1037285,
+      "split": {
+        "open": 44,
+        "raw": 335,
+        "reloc": 345
+      }
+    }
+  },
+  "coverage_sha256": "c442a801e1a05dc699d8a5d99ccb2b20e4c68fcbad990244c01485430f316cda",
+  "fdes": 135313,
+  "non_exact": [],
+  "operands": 1634417,
+  "operands_by_component": {
+    "bridge": {
+      "address_slots": 71,
+      "call": 2577,
+      "got-call": 899,
+      "got-jmp": 60,
+      "got-ref": 18,
+      "jump": 9,
+      "ref": 180,
+      "table": 6,
+      "unresolved": 213,
+      "vtable": 182
+    },
+    "dex-registry": {
+      "address_slots": 106,
+      "call": 5158,
+      "got-call": 2160,
+      "got-jmp": 9,
+      "got-ref": 14,
+      "jump": 15,
+      "ref": 268,
+      "table": 41,
+      "unresolved": 460,
+      "vtable": 424
+    },
+    "evm": {
+      "address_slots": 137,
+      "call": 7927,
+      "got-call": 3250,
+      "got-jmp": 2,
+      "got-ref": 109,
+      "jump": 23,
+      "ref": 857,
+      "table": 145,
+      "unresolved": 928,
+      "vtable": 776
+    },
+    "evm-rpc": {
+      "address_slots": 108,
+      "call": 1891,
+      "got-call": 1947,
+      "got-jmp": 21,
+      "got-ref": 51,
+      "jump": 29,
+      "ref": 194,
+      "table": 34,
+      "unresolved": 441,
+      "vtable": 179
+    },
+    "info-api": {
+      "address_slots": 238,
+      "call": 1690,
+      "got-call": 1880,
+      "got-jmp": 85,
+      "got-ref": 64,
+      "jump": 66,
+      "ref": 5,
+      "table": 785,
+      "unresolved": 564,
+      "vtable": 417
+    },
+    "l1-shared": {
+      "address_slots": 145,
+      "call": 6077,
+      "got-call": 2754,
+      "got-jmp": 10,
+      "got-ref": 33,
+      "jump": 28,
+      "ref": 395,
+      "table": 41,
+      "unresolved": 479,
+      "vtable": 515
+    },
+    "staking": {
+      "address_slots": 195,
+      "call": 6699,
+      "got-call": 2951,
+      "got-jmp": 5,
+      "got-ref": 23,
+      "jump": 9,
+      "ref": 574,
+      "table": 23,
+      "unresolved": 432,
+      "vtable": 690
+    }
+  },
+  "revision": "c7571fdad16640f50c6e88390b66b28d0e509279",
+  "target": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
+}
