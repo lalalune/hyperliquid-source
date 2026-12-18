@@ -1,0 +1,109 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+Linux x86-64 #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+{'fde': 19928732, 'cie': 17028612, 'start': 81968048, 'end': 81969495, 'lsda': 3654964}
+caller 0x57e7f20 0x57e8246 ff15a430d000 slot 0x64eb2f0
+caller 0x57e82e0 0x57e8325 ff15c52fd000 slot 0x64eb2f0
+caller 0x57e8870 0x57e8887 ff15632ad000 slot 0x64eb2f0
+body 0x4e2bbb0 1447 eb2f3e9979dc68e2a4b4b31bf5521cbd2d02fb938e17b1517d2e973d442826bb 317 instructions
+0x4e2bbf5 e846d19b00 digest 0x57e8d40
+0x4e2bde4 e88705ca00 keys 0x5acc370
+0x4e2be7f e8ec04ca00 keys 0x5acc370
+0x4e2bf91 e8baa9d700 rounds 0x5ba6950
+0x4e2bfa3 e81840f9ff build 0x4dbffc0
+0x4e2c149 ff1551336b01 free 0x64df4a0
+0x4e2c152 e8f9485c01 resume 0x63f0a50
+two builds _ZN4node3map7concise17h4e5c1c8d810f2195E {'.text._ZN4node3map6digest17h39eaa74d13bcd629E': 21, '_ZN111_$LT$alloc..vec..Vec$LT$T$GT$$u20$as$u20$alloc..vec..spec_from_iter_nested..SpecFromIterNested$LT$T$C$I$GT$$GT$9from_iter17hda4ae6b9262234eaE': 856, '_ZN111_$LT$alloc..vec..Vec$LT$T$GT$$u20$as$u20$alloc..vec..spec_from_iter_nested..SpecFromIterNested$LT$T$C$I$GT$$GT$9from_iter17h573dc27f514e67c2E': 864, '.text._ZN4node3map5build17h08ea0f059962a695E': 289}
+body 0x0 1500 0e865535f6fcf33cec5cb87aac57b221c823b83ab5a77707c337e4b1df7ad73a 321 instructions
+0x46 4 -4 digest .text._ZN4node3map6digest17h39eaa74d13bcd629E
+0x207 4 -4 keys _ZN111_$LT$alloc..vec..Vec$LT$T$GT$$u20$as$u20$alloc..vec..spec_from_iter_nested..SpecFromIterNested$LT$T$C$I$GT$$GT$9from_iter17hda4ae6b9262234eaE
+0x2bd 4 -4 keys _ZN111_$LT$alloc..vec..Vec$LT$T$GT$$u20$as$u20$alloc..vec..spec_from_iter_nested..SpecFromIterNested$LT$T$C$I$GT$$GT$9from_iter17hda4ae6b9262234eaE
+0x3ea 4 -4 rounds _ZN111_$LT$alloc..vec..Vec$LT$T$GT$$u20$as$u20$alloc..vec..spec_from_iter_nested..SpecFromIterNested$LT$T$C$I$GT$$GT$9from_iter17h573dc27f514e67c2E
+0x3ff 4 -4 build .text._ZN4node3map5build17h08ea0f059962a695E
+0x5d0 9 -4 free _rjem_sdallocx
+0x5d8 4 -4 resume _Unwind_Resume
+successor 0 1
+successor 18446744073709551614 18446744073709551615
+successor 18446744073709551615 18446744073709551615
+keys 0x60 4 -4 _ZN5rules10next_large17hf63f16a02df85cbeE 0x513b200
+keys 0xf0 9 -4 _RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error 0x64df498
+keys 0x10c 9 -4 _rjem_malloc 0x64df480
+keys 0x224 4 -4 _ZN5rules10next_large17hf63f16a02df85cbeE 0x513b200
+keys 0x2b6 4 -4 _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17hee6a34b15a3a7b32E 0x5963a10
+keys 0x32a 9 -4 _RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error 0x64df498
+keys 0x34c 9 -4 _rjem_sdallocx 0x64df4a0
+keys 0x354 4 -4 _Unwind_Resume 0x63f0a50
+placed 0x5acc370 856 aa5871f2af4baf21dcc2e42e2533a63b743ed401b3aea39d52863391cb08007c d42fbe5559f4922bea62753f7cd24f00184d20c6efd1cd408f412983ec36cd79
+build 0x2f 4 -4 _ZN5alloc3vec16Vec$LT$T$C$A$GT$8dedup_by17h93a7382579673b6cE 0x5b2d1d0
+build 0x69 4 -4 _ZN136_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$GT$$u20$as$u20$core..iter..traits..collect..FromIterator$LT$$LP$K$C$V$RP$$GT$$GT$9from_iter17h56f7a1fc119e6682E 0x516c140
+build 0x9c 4 -4 _ZN5alloc11collections9vec_deque21VecDeque$LT$T$C$A$GT$9shrink_to17h736640efa1c6d784E 0x58027b0
+build 0xcf 4 -4 _ZN4core5slice4sort6shared9smallsort25insertion_sort_shift_left17ha426451418a36900E 0x53e5db0
+build 0xe2 9 -4 _ZN4core5slice4sort6stable14driftsort_main17h595a749a0cfc5343E 0x64e8658
+build 0x115 9 -4 _rjem_sdallocx 0x64df4a0
+build 0x11d 4 -4 _Unwind_Resume 0x63f0a50
+placed 0x4dbffc0 289 8697f516e6b5660c1636e6b4a71f788ffebf5ae637adba0e494396129e5f2475 b2548e6d69acd0337a0235a6877237264911d53d6fdaea37d1180acdee7e6a80
+round collector 864 target 1271
+sample ['digest', 'keys'] defined bytes 192
+0x0 ('result', 'keys', 0)
+0x18 ('load', ('input', 64))
+0x28 ('load', ('input', 80))
+0x30 ('load', ('input', 88))
+0x38 ('load', ('input', 96))
+0x40 ('load', ('input', 104))
+0x60 ('part', 9223372036854775809, 0)
+0xa0 ('load', ('input', 8))
+0xa8 ('load', ('input', 16))
+0xb0 ('part', ('cmovne', ('inc', 8, ('word', (('load', ('cmovne', ('cmp', 8, ('word', (('load', ('input', 24)), ('load', ('input', 28)))), 9223372036854775809), ('input', 160), ('input', 80))), ('load', ('offset', ('cmovne', ('cmp', 8, ('word', (('load', ('input', 24)), ('load', ('input', 28)))), 9223372036854775809), ('input', 160), ('input', 80)), 4))))), ('inc', 8, ('word', (('load', ('cmovne', ('cmp', 8, ('word', (('load', ('input', 24)), ('load', ('input', 28)))), 9223372036854775809), ('input', 160), ('input', 80))), ('load', ('offset', ('cmovne', ('cmp', 8, ('word', (('load', ('input', 24)), ('load', ('input', 28)))), 9223372036854775809), ('input', 160), ('input', 80)), 4))))), 18446744073709551615), 0)
+0xb8 ('result', 'digest', 0)
+0xd8 ('load', ('input', 272))
+0xe4 ('load', ('input', 284))
+sample ['digest', 'keys', 'rounds', 'build'] defined bytes 248
+0x0 ('result', 'keys', 0)
+0x18 ('load', ('offset', ('cmove', ('cmp', 8, ('word', (('load', ('input', 168)), ('load', ('input', 172)))), 9223372036854775809), ('input', 24), ('input', 168)), 32))
+0x28 ('load', ('offset', ('cmove', ('cmp', 8, ('word', (('load', ('input', 168)), ('load', ('input', 172)))), 9223372036854775809), ('input', 24), ('input', 168)), 48))
+0x30 ('load', ('offset', ('cmove', ('cmp', 8, ('word', (('load', ('input', 168)), ('load', ('input', 172)))), 9223372036854775809), ('input', 24), ('input', 168)), 56))
+0x38 ('load', ('offset', ('cmove', ('cmp', 8, ('word', (('load', ('input', 168)), ('load', ('input', 172)))), 9223372036854775809), ('input', 24), ('input', 168)), 64))
+0x40 ('load', ('offset', ('cmove', ('cmp', 8, ('word', (('load', ('input', 168)), ('load', ('input', 172)))), 9223372036854775809), ('input', 24), ('input', 168)), 72))
+0x60 ('result', 'build', 0)
+0x80 ('load', ('input', 160))
+0x88 ('load', ('input', 72))
+0x90 ('load', ('input', 56))
+0xa0 ('load', ('input', 8))
+0xa8 ('load', ('input', 16))
+0xb0 ('part', ('cmovne', ('inc', 8, ('word', (('load', ('cmovne', ('cmp', 8, ('word', (('load', ('input', 24)), ('load', ('input', 28)))), 9223372036854775809), ('input', 160), ('input', 80))), ('load', ('offset', ('cmovne', ('cmp', 8, ('word', (('load', ('input', 24)), ('load', ('input', 28)))), 9223372036854775809), ('input', 160), ('input', 80)), 4))))), ('inc', 8, ('word', (('load', ('cmovne', ('cmp', 8, ('word', (('load', ('input', 24)), ('load', ('input', 28)))), 9223372036854775809), ('input', 160), ('input', 80))), ('load', ('offset', ('cmovne', ('cmp', 8, ('word', (('load', ('input', 24)), ('load', ('input', 28)))), 9223372036854775809), ('input', 160), ('input', 80)), 4))))), 18446744073709551615), 0)
+0xb8 ('result', 'digest', 0)
+0xd8 ('load', ('input', 272))
+0xe4 ('load', ('input', 284))
+PASS normal path flows 30 06195a67c1af0b778d6d297c7a8aa19e0980e83f03503d654bd09586ca7fedc9
+body 0x4e2bbb0 1447 910a3a024f296182dbec688ad53a9d8ddbc703b83b14039bda4d4f92b51b51bd 317 instructions
+0x4e2bbf5 e846d19b00 digest 0x57e8d40
+0x4e2bde4 e88705ca00 keys 0x5acc370
+0x4e2be7f e8ec04ca00 keys 0x5acc370
+0x4e2bf91 e8baa9d700 rounds 0x5ba6950
+0x4e2bfa3 e81840f9ff build 0x4dbffc0
+0x4e2c149 ff1551336b01 free 0x64df4a0
+0x4e2c152 e8f9485c01 resume 0x63f0a50
+TC source +0x48 to +0x50 changes output +0x88 on 25 paths
+body 0x0 1500 2ece796d9d1dc08c46c255394ec1a55f20832dc60cb9e9187835cdb7a602a862 321 instructions
+0x46 4 -4 digest .text._ZN4node3map6digest17h39eaa74d13bcd629E
+0x207 4 -4 keys _ZN111_$LT$alloc..vec..Vec$LT$T$GT$$u20$as$u20$alloc..vec..spec_from_iter_nested..SpecFromIterNested$LT$T$C$I$GT$$GT$9from_iter17hda4ae6b9262234eaE
+0x2bd 4 -4 keys _ZN111_$LT$alloc..vec..Vec$LT$T$GT$$u20$as$u20$alloc..vec..spec_from_iter_nested..SpecFromIterNested$LT$T$C$I$GT$$GT$9from_iter17hda4ae6b9262234eaE
+0x3ea 4 -4 rounds _ZN111_$LT$alloc..vec..Vec$LT$T$GT$$u20$as$u20$alloc..vec..spec_from_iter_nested..SpecFromIterNested$LT$T$C$I$GT$$GT$9from_iter17h573dc27f514e67c2E
+0x3ff 4 -4 build .text._ZN4node3map5build17h08ea0f059962a695E
+0x5d0 9 -4 free _rjem_sdallocx
+0x5d8 4 -4 resume _Unwind_Resume
+parent [56, 60]
+body 0x0 1489 e6e6060201c84205f4f9a4b8c84de3cdc4ed0744f37a03ec2ee32da789c71f8f 319 instructions
+0x46 4 -4 digest .text._ZN4node3map6digest17h39eaa74d13bcd629E
+0x207 4 -4 keys _ZN111_$LT$alloc..vec..Vec$LT$T$GT$$u20$as$u20$alloc..vec..spec_from_iter_nested..SpecFromIterNested$LT$T$C$I$GT$$GT$9from_iter17hda4ae6b9262234eaE
+0x2bd 4 -4 keys _ZN111_$LT$alloc..vec..Vec$LT$T$GT$$u20$as$u20$alloc..vec..spec_from_iter_nested..SpecFromIterNested$LT$T$C$I$GT$$GT$9from_iter17hda4ae6b9262234eaE
+0x3ea 4 -4 rounds _ZN111_$LT$alloc..vec..Vec$LT$T$GT$$u20$as$u20$alloc..vec..spec_from_iter_nested..SpecFromIterNested$LT$T$C$I$GT$$GT$9from_iter17h573dc27f514e67c2E
+0x3ff 4 -4 build .text._ZN4node3map5build17h08ea0f059962a695E
+0x5c5 9 -4 free _rjem_sdallocx
+0x5cd 4 -4 resume _Unwind_Resume
+wrap [176, 180]
