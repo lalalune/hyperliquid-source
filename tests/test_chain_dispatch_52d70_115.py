@@ -191,6 +191,23 @@ def main():
     except ValueError:
         check("null head node raises", True)
 
+    for _null in (0, 1 << 64):
+        try:
+            chain_dispatch(_null, [])
+            check("null-qword owner raises", False)
+        except ValueError:
+            check("null-qword owner raises", True)
+        try:
+            run(_null)
+            check("null-qword head node raises", False)
+        except ValueError:
+            check("null-qword head node raises", True)
+        try:
+            run(Node(GLOBAL_VALUE, _null))
+            check("null-qword link raises", False)
+        except ValueError:
+            check("null-qword link raises", True)
+
     print("%d checks pass" % len(CHECKS))
 
 
