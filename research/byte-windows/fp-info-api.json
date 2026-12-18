@@ -13916,6 +13916,33 @@
           "relocations"
         ]
       }
+    },
+    {
+      "id": "node115-info-outcome-keywords-2eb6a40",
+      "component": "info-api",
+      "label": "outcomeTemplates keywords JSON array of string and hint pairs",
+      "target": "node115",
+      "start": 48982592,
+      "end": 48985600,
+      "target_body_sha256": "f6805096bcbeed3fd2f17a9bd3433e58146a7e186028d64c9571c53e721a55a6",
+      "evidence": "research/work-items/RE-012-info-outcome-keywords-115/census.json",
+      "dependency": "vendored-crates",
+      "source_kind": "serde_core collect_seq with serde_json",
+      "boundary_basis": "Full #115 FDE, JSON array call path, rustc 1.95.0 symbol, CFI and LSDA",
+      "source": {
+        "path": "research/work-items/RE-012-info-outcome-keywords-115/bodies.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "body_sha256": "942634800ec41dc2f1e54522ca7dae30f3f7254f1e0f962919751d1ad9975ba1"
+      },
+      "relocations": {
+        "path": "research/work-items/RE-012-info-outcome-keywords-115/census.json",
+        "pointer": [
+          "records",
+          0,
+          "relocations"
+        ]
+      }
     }
   ]
 }
