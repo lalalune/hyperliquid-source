@@ -36,9 +36,9 @@ class EnumCalls(unittest.TestCase):
             self.assertTrue(row['after']['raw_equal'])
             self.assertEqual(row['source_body_sha256'], row['target_body_sha256'])
 
-    def test_registration_and_each_shift(self):
-        shard = json.loads((ROOT/'research/byte-windows/fp-action-wire.json').read_bytes())
-        live = {w['start']: w for w in shard['windows']}
+    def test_historical_placement_and_each_shift(self):
+        history = ROOT/'research/work-items/RE-005-i3912-action-compiler-windows/historical.json'
+        live = {w['start']: w for w in json.loads(history.read_bytes())}
         count = 0
         for i, r in enumerate(self.rows):
             start = r['start']

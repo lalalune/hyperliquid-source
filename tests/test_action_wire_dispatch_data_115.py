@@ -30,8 +30,8 @@ class ActionDispatcherData(unittest.TestCase):
         self.assertEqual([r['pool'] for r in self.rows], [0]*4+[1]*3+[2]*4)
 
     def test_only_call_masks_survive(self):
-        shard = json.loads((ROOT/'research/byte-windows/fp-action-wire.json').read_bytes())
-        live = {w['start']: w for w in shard['windows']}
+        history = ROOT/'research/work-items/RE-005-i3912-action-compiler-windows/historical.json'
+        live = {w['start']: w for w in json.loads(history.read_bytes())}
         for i, row in enumerate(self.rows):
             window = live[row['start']]
             base = 'research/work-items/RE-005-i3912-action-'

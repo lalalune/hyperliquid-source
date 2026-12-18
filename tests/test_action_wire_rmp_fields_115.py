@@ -185,9 +185,9 @@ class RmpFields(unittest.TestCase):
                 self.assertEqual(r['start']+field+4+struct.unpack_from('<i', linked, field)[0],
                                  proof['address'])
 
-    def test_registered_bytes_prior_aliases_and_shifts(self):
-        live = {w['start']: w for w in json.loads((ROOT/'research/byte-windows/fp-action-wire.json')
-                                                  .read_bytes())['windows']}
+    def test_historical_bytes_prior_aliases_and_shifts(self):
+        history = ROOT/'research/work-items/RE-005-i3912-action-compiler-windows/historical.json'
+        live = {w['start']: w for w in json.loads(history.read_bytes())}
         count = aliases = 0
         for idx, r in enumerate(self.rows):
             start, pos, size = r['start'], r['source_offset'], r['end']-r['start']

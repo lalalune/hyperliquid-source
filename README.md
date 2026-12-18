@@ -49,7 +49,7 @@ Byte figures include open-source dependency windows; see the generated tables be
 | Measure | Done | Share |
 | --- | ---: | ---: |
 | Milestones with complete evidence | 31 of 102 | **30%** |
-| Node code matched | 17.3 of 23.9 MB | **72%** |
+| Node code matched | 17.2 of 23.9 MB | **72%** |
 | All code matched, including libraries | 64.0 of 83.7 MB | 76% |
 | Modules that build | 23 of 23 | 100% |
 | Modules finished | 1 of 23 | 4% |
@@ -70,8 +70,8 @@ masking linked addresses. Another 12.9 MB is not yet assigned to a module or a m
 | [Action dispatch and handlers](docs/COMPONENTS.md#action-dispatch) | **80%** | 609 of 674 | 791 KB |
 | [Assets and fixed-point quantities](docs/COMPONENTS.md#assets) | **79%** | 667 of 745 | 732 KB |
 | [Remaining L1 state helpers](docs/COMPONENTS.md#l1-shared) | **79%** | 557 of 607 | 796 KB |
-| [Action wire and signing](docs/COMPONENTS.md#action-wire) | **78%** | 3,801 of 4,363 | 4,512 KB |
 | [Vaults and subaccounts](docs/COMPONENTS.md#vaults) | **78%** | 248 of 278 | 320 KB |
+| [Action wire and signing](docs/COMPONENTS.md#action-wire) | **77%** | 3,798 of 4,363 | 4,512 KB |
 | [Bridge and withdrawals](docs/COMPONENTS.md#bridge) | **77%** | 346 of 389 | 389 KB |
 | [HyperEVM execution](docs/COMPONENTS.md#evm) | **77%** | 447 of 509 | 960 KB |
 | [Network transport](docs/COMPONENTS.md#transport) | **72%** | 220 of 246 | 168 KB |

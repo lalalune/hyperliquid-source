@@ -36,9 +36,9 @@ class DispatcherCalls(unittest.TestCase):
         self.assertEqual(sum(len(r['relocations']) for r in self.rows), 321)
         self.assertTrue(all(not r['after']['raw_equal'] for r in self.rows))
 
-    def test_live_window_and_exact_restore(self):
-        shard = json.loads((ROOT/'research/byte-windows/fp-action-wire.json').read_bytes())
-        live = {w['start']: w for w in shard['windows']}
+    def test_historical_window_and_exact_restore(self):
+        history = ROOT/'research/work-items/RE-005-i3912-action-compiler-windows/historical.json'
+        live = {w['start']: w for w in json.loads(history.read_bytes())}
         for i, (row, old) in enumerate(zip(self.rows, self.prev, strict=True)):
             current = live[row['start']]
             base = 'research/work-items/RE-005-i3912-action-'

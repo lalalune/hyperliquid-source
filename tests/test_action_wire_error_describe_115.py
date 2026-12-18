@@ -69,11 +69,24 @@ class ActionErrorDescribeTests(unittest.TestCase):
     def test_registry_entry(self) -> None:
         shard = json.loads((ROOT / "research/byte-windows/fp-action-wire.json").read_text(encoding="utf-8"))
         hits = [w for w in shard["windows"] if w["id"] == WINDOW_ID]
+        if not hits:
+            # The lower Wave 1 withdrawal removed this window. Keep checking
+            # its precise extent and identity against the withdrawal record.
+            packet = PACKET.with_name("RE-005-node115-wire-low-wave1-withdrawal")
+            audit = json.loads((packet / "records.json").read_bytes())
+            self.assertEqual(audit["target_sha256"], verify.TARGET_SHA256)
+            row, = [r for r in audit["records"] if r["id"] == WINDOW_ID]
+            self.assertEqual((row["start"], row["end"]), (verify.FN_VA, verify.FN_END))
+            self.assertEqual(row["target_body_sha256"], self.rec["function"]["node_sha256"])
+            self.assertTrue(row["source"]["path"].endswith("action-wire-relocations-wave1/placed.bin"))
+            self.assertFalse(any(w["target"] == "node115" and w["start"] == verify.FN_VA
+                                 for w in shard["windows"]))
+            return
         self.assertEqual(len(hits), 1)
         w = hits[0]
         self.assertEqual((w["start"], w["end"], w["component"]), (verify.FN_VA, verify.FN_END, "action-wire"))
         self.assertEqual(w["target_body_sha256"], self.rec["function"]["node_sha256"])
-        # Wave 1 retains the unplaced build under the same node #115 window.
+        self.assertNotIn("/placed.", w["source"]["path"])
         while w["evidence"] != str((PACKET / "records.json").relative_to(ROOT)):
             prior = w["prior_candidate"]
             for key in ("id", "component", "target", "start", "end", "target_body_sha256"):

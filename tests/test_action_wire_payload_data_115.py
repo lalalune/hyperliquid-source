@@ -150,9 +150,9 @@ class PayloadData(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'duplicate switch'):
             proof.tables(self.base, extra+duplicate, mini)
 
-    def test_window_chain(self):
-        from byte_progress import load_registry
-        windows = load_registry(ROOT)['windows']
+    def test_historical_window_chain(self):
+        history = HERE.with_name('RE-005-i3912-action-compiler-windows')/'historical.json'
+        windows = json.loads(history.read_bytes())
         selected = [w for w in windows if w['target'] == 'node115' and w['start'] in self.prior]
         index = {w['start']: w for w in selected}
         self.assertEqual(len(selected), len(index))

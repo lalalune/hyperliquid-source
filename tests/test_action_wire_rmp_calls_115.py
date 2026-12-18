@@ -76,8 +76,8 @@ class RmpCalls(unittest.TestCase):
         self.assertEqual((aliases, no_literals), (9, 34))
 
     def test_reverse_placements_and_shift_each(self):
-        shard = json.loads((ROOT/'research/byte-windows/fp-action-wire.json').read_bytes())
-        live = {w['start']: w for w in shard['windows']}
+        history = ROOT/'research/work-items/RE-005-i3912-action-compiler-windows/historical.json'
+        live = {w['start']: w for w in json.loads(history.read_bytes())}
         shifts = 0
         for i, r in enumerate(self.rows):
             start, size, pos = r['start'], r['end']-r['start'], r['source_offset']
