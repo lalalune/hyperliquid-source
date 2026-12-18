@@ -1,0 +1,37 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+714a44118fbfd25f271ee1d8920385e09295994c810fe84fe24ea11041d013f1  research/work-items/RE-004-fees-optional-state/state.rs
+69f8960cbf28018839a63080841ec2c525f11991eb7e0f854ff9f9449dd42923  research/work-items/RE-004-fees-trial-json/trial.rs
+0fedf245a7058bba028daa9679832f617976c6885fde1481a22a78acee81f340  research/work-items/RE-002-node115-trading-state-encoders/harness/Cargo.lock
+c8c3d18e2ca79fe8e57d79194e5dd791e6f76677304dd9f8abb065e792c13451  work/fees-trial-json/model.rs
+a plain
+0000000000000000 00000000000008ed T <&mut serde_json::de::Deserializer<serde_json::read::StrRead> as serde_core::de::Deserializer>::deserialize_struct::<<fee::FeeTrial as serde_core::de::Deserialize>::deserialize::__Visitor>
+0000000000000000 0000000000000be9 T <&mut serde_json::de::Deserializer<serde_json::read::StrRead> as serde_core::de::Deserializer>::deserialize_struct::<<fee::UserFeeState as serde_core::de::Deserialize>::deserialize::__Visitor>
+a io
+0000000000000000 000000000000092b T <&mut serde_json::de::Deserializer<serde_json::read::StrRead> as serde_core::de::Deserializer>::deserialize_struct::<<fee::FeeTrial as serde_core::de::Deserialize>::deserialize::__Visitor>
+0000000000000000 0000000000000c2a T <&mut serde_json::de::Deserializer<serde_json::read::StrRead> as serde_core::de::Deserializer>::deserialize_struct::<<fee::UserFeeState as serde_core::de::Deserialize>::deserialize::__Visitor>
+b plain
+0000000000000000 00000000000008ed T <&mut serde_json::de::Deserializer<serde_json::read::StrRead> as serde_core::de::Deserializer>::deserialize_struct::<<fee::FeeTrial as serde_core::de::Deserialize>::deserialize::__Visitor>
+0000000000000000 0000000000000be9 T <&mut serde_json::de::Deserializer<serde_json::read::StrRead> as serde_core::de::Deserializer>::deserialize_struct::<<fee::UserFeeState as serde_core::de::Deserialize>::deserialize::__Visitor>
+b io
+0000000000000000 000000000000092b T <&mut serde_json::de::Deserializer<serde_json::read::StrRead> as serde_core::de::Deserializer>::deserialize_struct::<<fee::FeeTrial as serde_core::de::Deserialize>::deserialize::__Visitor>
+0000000000000000 0000000000000c2a T <&mut serde_json::de::Deserializer<serde_json::read::StrRead> as serde_core::de::Deserializer>::deserialize_struct::<<fee::UserFeeState as serde_core::de::Deserialize>::deserialize::__Visitor>
+derived plain
+0000000000000000 000000000000089f T <&mut serde_json::de::Deserializer<serde_json::read::StrRead> as serde_core::de::Deserializer>::deserialize_struct::<<fee::FeeTrial as serde_core::de::Deserialize>::deserialize::__Visitor>
+0000000000000000 0000000000000be9 T <&mut serde_json::de::Deserializer<serde_json::read::StrRead> as serde_core::de::Deserializer>::deserialize_struct::<<fee::UserFeeState as serde_core::de::Deserialize>::deserialize::__Visitor>
+derived io
+0000000000000000 00000000000008dd T <&mut serde_json::de::Deserializer<serde_json::read::StrRead> as serde_core::de::Deserializer>::deserialize_struct::<<fee::FeeTrial as serde_core::de::Deserialize>::deserialize::__Visitor>
+0000000000000000 0000000000000c2a T <&mut serde_json::de::Deserializer<serde_json::read::StrRead> as serde_core::de::Deserializer>::deserialize_struct::<<fee::UserFeeState as serde_core::de::Deserialize>::deserialize::__Visitor>
+running 6 tests
+test tests::fields ... ok
+test tests::layout ... ok
+test tests::rate_width ... ok
+test tests::whitespace_and_consumption ... ok
+test trial_controls::errors ... ok
+test trial_controls::maps_and_sequences ... ok
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
