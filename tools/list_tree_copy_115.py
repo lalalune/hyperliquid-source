@@ -132,6 +132,15 @@ def copy_list(head, nodes, link, alloc):
                 except Exception:
                     raise _AllocFailed()
                 fresh = _exact(fresh, "allocated address") & MASK64
+                # _Znwm hands back a fresh non-null block: a zero
+                # or repeated address is not a new node. Storing
+                # it would overwrite the earlier copy in the map
+                # (and a zero head copy reads as no copy at all),
+                # silently losing a node instead of refusing.
+                if fresh == 0 or fresh in copies:
+                    raise ValueError(
+                        "allocator returned a duplicate or null "
+                        "address %#x" % fresh)
                 copies[fresh] = {"w0": word, "tail": tail,
                                  "prev": current_link, "next": 0, "child": 0}
                 if head_copy == 0:
