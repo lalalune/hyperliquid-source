@@ -1,5 +1,7 @@
 """Node #115 state codecs: committed bodies compare, and rebuild when possible."""
+import importlib.util
 import json
+import re
 import shutil
 import subprocess
 import sys
@@ -39,6 +41,47 @@ class RiskStateCodecs115Test(unittest.TestCase):
         proc = run("--rebuild")
         self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
         self.assertIn("rebuild identical", proc.stdout)
+
+    def test_oracle_selector_backreference_control(self):
+        spec = importlib.util.spec_from_file_location("risk_state_codecs_verify", PACKET / "verify.py")
+        verify = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(verify)
+        config = json.loads((PACKET / "packet.json").read_text())
+        # Recover the original v0 hash widths from recorded relocation symbols.
+        crates = {}
+        for row in self.doc["records"]:
+            for field in row["relocations"]:
+                for tag, crate in re.findall(r"(Cs[0-9A-Za-z]+_)([0-9]+[a-z_]+)", field["symbol"]):
+                    self.assertEqual(crates.setdefault(crate, tag), tag)
+                    self.assertEqual(len(tag[2:-1]), 10 if crate == "9rmp_serde" else 11)
+
+        def original(symbol):
+            return re.sub(r"Cs_([0-9]+[a-z_]+)", lambda m: crates[m[1]] + m[1], symbol)
+
+        for symbol in {row["symbol"] for row in config["windows"]}:
+            self.assertEqual(verify.plain_name(original(symbol)), verify.plain_name(symbol, recorded=True))
+
+        item = config["windows"][0]
+        rebuilt_symbol = (
+            "_RINvXsi_NtCsbjpKUb1ASBG_9rmp_serde6encodeQINtB6_10SerializerQNtB6_14FallibleWriter"
+            "ENtNtCs6DQTvsMfGzU_10serde_core3ser10Serializer11collect_seqRINtNtCslNYArtu3iFV_"
+            "5alloc3vec3VecINtNtCs12E3rgBgBK1_17risk_state_codecs6oracle13OracleKindMapNtB2R_8OraclePxEEEB2T_"
+        )
+        body = (PACKET / "bodies.bin").read_bytes()[:922]
+        selected = (body, [])
+        self.assertEqual(verify.pick({rebuilt_symbol: selected}, item), selected)
+        # B6_ names rmp_serde::encode, a different module for OraclePx.
+        for wrong in (rebuilt_symbol.replace("B2R_", "B6_"), rebuilt_symbol.replace("B2T_", "B6_"),
+                      rebuilt_symbol.replace("B2R_", "B2Q_"), rebuilt_symbol.replace("B2R_", "Bzz_")):
+            with self.assertRaisesRegex(ValueError, "found 0"):
+                verify.pick({wrong: selected}, item)
+        visitor = next(row for row in config["windows"] if "BigNtlPriv" in row["symbol"])
+        renamed = original(visitor["symbol"]).replace("BigNtlPriv", "BogNtlPriv")
+        with self.assertRaisesRegex(ValueError, "found 0"):
+            verify.pick({renamed: selected}, visitor)
+        corrupted = bytes([body[0] ^ 1]) + body[1:]
+        with self.assertRaisesRegex(ValueError, "found 2"):
+            verify.pick({rebuilt_symbol: selected, rebuilt_symbol + ".llvm.42": (corrupted, [])}, item)
 
     def test_shard_windows_are_records(self):
         rows = {r["id"]: (r["start"], r["end"], r["component"]) for r in self.doc["records"]}

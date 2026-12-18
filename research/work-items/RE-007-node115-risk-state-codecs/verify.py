@@ -209,14 +209,46 @@ def functions(obj: bytes):
     return out
 
 
-def plain_name(name):
-    """v0 symbol without crate disambiguators and ThinLTO suffixes: both depend on the build path."""
-    return re.sub(r"\.llvm\.[0-9]+$", "", re.sub(r"Cs[0-9A-Za-z]+_", "Cs_", name))
+# The 17 packet names use one- or two-digit Rust v0 backreferences. Match
+# whole crate tags first (a hash may contain B) and leave BigNtlPriv intact.
+_TOKEN = re.compile(r"Cs[0-9A-Za-z]+_(?=[0-9])|B([1-9A-Za-z][0-9A-Za-z]?)_")
+_BASE62 = "0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ"
+
+
+def plain_name(name, *, recorded=False):
+    """Compare v0 destinations in the same name after collapsing variable-width tokens."""
+    name = re.sub(r"\.llvm\.[0-9]+$", "", name)
+    if recorded:
+        # packet.json elided the hashes but retained the original byte offsets.
+        # records.json relocation symbols give their widths (checked by the tests).
+        def restore(m):
+            width = 10 if name.startswith("9rmp_serde", m.end()) else 11
+            return "Cs" + "x" * width + "_"
+        name = re.sub(r"Cs_(?=[0-9])", restore, name)
+
+    spans = []
+    def token(m):
+        result = "Cs_"
+        if m[1]:
+            # Nonempty B digits encode offset minus one, counted after "_R".
+            value = 0
+            for digit in m[1]:
+                value = 62 * value + _BASE62.index(digit)
+            dest = 3 + value
+            if dest >= m.start() or any(a < dest < b for a, b in spans):
+                return "!invalid!"
+            # Count each preceding token as one position, preserving its start.
+            pos = dest - sum(b - a - 1 for a, b in spans if b <= dest)
+            result = f"@{pos}@"
+        spans.append(m.span())
+        return result
+    return _TOKEN.sub(token, name)
 
 
 def pick(funcs, item):
     """The compiled function with this plain name; several copies must have one body."""
-    hits = [v for k, v in funcs.items() if plain_name(k) == item["symbol"]]
+    expected = plain_name(item["symbol"], recorded=True)
+    hits = [v for k, v in funcs.items() if plain_name(k) == expected]
     if not hits or any(h[0] != hits[0][0] for h in hits):
         raise ValueError(f"expected one body for {item['symbol']}, found {len(hits)}")
     return hits[0]
