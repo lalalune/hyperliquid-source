@@ -27,8 +27,8 @@ def unwind(img, va, n, length, personality):
     return frame, (cie[:19]+cie[23:], fde[12:17]+fde[21:], table)
 
 
-def analyse(node, path, allocator=False):
-    previous = vacant.analyse(node, path, rehash=True)
+def analyse(node, path, allocator=False, *, range_caller=None):
+    previous = vacant.analyse(node, path, rehash=True, range_caller=range_caller)
     img = m.Image(path)
     syms = img.elf.get_section_by_name(".symtab")
     funcs = [s for s in syms.iter_symbols() if s["st_info"]["type"] == "STT_FUNC"]
@@ -132,6 +132,8 @@ def analyse(node, path, allocator=False):
     metrics = previous["metrics"] + [r["comparison"] for r in records]
     totals = {k: sum(c[k] for c in metrics) for k in ("bytes", "raw_equal_bytes",
               "equal_non_relocation_bytes", "non_relocation_bytes", "relocation_bytes")}
+    if range_caller is not None:
+        return previous["range_records"] + records, totals
     return dict(target_sha256=trees.SHA, totals=totals, text_sha256=previous["text_sha256"], roots=roots, linked_slots=slots,
                 previous=previous["previous"] + [(r["start"], r["linked"], digest(bytes.fromhex(r["compiled_hex"])))
                                                  for r in previous["rows"][:2]], records=records), bytes(bodies)

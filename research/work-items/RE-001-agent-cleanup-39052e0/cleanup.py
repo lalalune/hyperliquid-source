@@ -20,7 +20,7 @@ NAV = b"/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collec
 PANIC = 0x64df4c0
 
 
-def routes(body, va, frame, names):
+def routes(body, va, frame, names, floor=0x5e4):
     """Decode this specific LPStart-omitted, ULEB128 call-site table."""
     lsda = bytes.fromhex(frame["lsda_hex"])
     require(lsda[:5] == bytes.fromhex("ff9b5d0159") and lsda[94:] == b"\x7f\0", "LSDA envelope")
@@ -28,7 +28,7 @@ def routes(body, va, frame, names):
     md.detail = True
     code = {i.address-va: i for i in md.disasm(body, va)}
     calls = [k for k, i in code.items() if i.mnemonic == "call"]
-    labels = {k: names[k+code[k].size-4] for k in calls if k >= 0x5e4}
+    labels = {k: names[k+code[k].size-4] for k in calls if k >= floor}
     pos = 5
 
     def read():
@@ -47,7 +47,7 @@ def routes(body, va, frame, names):
         # repeats the pair drain. Record one traversal and its exit.
         steps, seen = [], set()
         while pc:
-            require(pc in code and pc >= 0x5e4 and pc not in seen, "landing path")
+            require(pc in code and pc >= floor and pc not in seen, "landing path")
             seen.add(pc)
             i = code[pc]
             if i.mnemonic == "jmp":
@@ -80,11 +80,12 @@ def routes(body, va, frame, names):
     return rows
 
 
-def parent(node, img, symbols, rels, control):
+def parent(node, img, symbols, rels, control, ranged=False):
     fn, = [s for s in symbols.iter_symbols() if "8maintain17" in s.name]
     x, y = m.START, fn["st_value"]
-    require(fn["st_size"] == m.SIZE and fn["st_info"]["type"] == "STT_FUNC", "maintain")
-    a, b = node.read(x, m.SIZE), img.read(y, m.SIZE)
+    size = 1652 if ranged else m.SIZE
+    require(fn["st_size"] == size and fn["st_info"]["type"] == "STT_FUNC", "maintain")
+    a, b = node.read(x, m.SIZE), img.read(y, size)
     targets, sources, linked, edges = {}, {}, {}, []
     for (i, u, op), (j, w, verb) in zip(m.references(a, x), m.references(b, y), strict=True):
         require(op == verb and linked.setdefault(u, w) == w, "caller binding")
@@ -103,6 +104,13 @@ def parent(node, img, symbols, rels, control):
                 literal = m.primary.LITERALS[u]
                 require(node.read(u, len(literal)) == img.read(w, len(literal)) == literal, "literal")
             continue
+        if ranged and u == 0x4717440:
+            require(kind == 4 and s["st_info"]["type"] == "STT_SECTION" and
+                    s["st_value"] + add + 4 == w, "local hash call")
+            local, = [f for f in symbols.iter_symbols() if f["st_value"] == w
+                      and f["st_info"]["type"] == "STT_FUNC" and m.NAMES[u] in f.name]
+            edges[-1].update(local=local.name, extent=local["st_size"])
+            continue
         require(add == -4 and kind == (9 if u in m.GOT else 4), "call field")
         if u in m.GOT:
             require(node.relative[u] == m.GOT[u] and img.relative[w] == s["st_value"] and
@@ -115,11 +123,18 @@ def parent(node, img, symbols, rels, control):
             require(s["st_value"] == w and m.NAMES[u] in s.name, "parent PLT32")
             if u in BODIES:
                 require(s["st_size"] == BODIES[u], "cursor or drop")
-    require(len(edges) == 31 and sorted(k-y for k in rels if y <= k < y+m.SIZE) == list(sources),
+    require(len(edges) == 31 and sorted(k-y for k in rels if y <= k < y+size) == list(sources),
             "parent relocation inventory")
     require(len(set(linked.values())) == len(linked) and
             [list(targets.values()).count(k) for k in BODIES] == [3, 2, 1, 4], "call multiplicity")
-    t, p = m.frame(node, x), m.frame(img, y)
+    t = m.frame(node, x)
+    if ranged:
+        p = img.extent(y, size)
+        p["lsda_hex"] = img.read(p["lsda"], 96).hex()
+        p["personality_slot"] = m.dest(bytes.fromhex(p["cie_hex"]), p["cie"], 19) - 4
+        p["personality"] = img.relative[p["personality_slot"]]
+    else:
+        p = m.frame(img, y)
     require(t["personality"] == 0x5cad7b0 and p["personality"] == next(
         s["st_value"] for s in symbols.iter_symbols() if s.name == "rust_eh_personality"), "personality")
     def cfi(frame):
@@ -128,26 +143,41 @@ def parent(node, img, symbols, rels, control):
         return cie[:19]+cie[23:], fde[12:17]+fde[21:]
 
     tc, tf = cfi(t)
-    require((tc, tf + bytes(4 if control else 0))
+    if ranged:
+        # Smaller range build frame and earlier epilogue. Require exactly
+        # those CFI differences and the four trailing DW_CFA_nop bytes.
+        require(tf.count(b"\x0e\xb0\x03") == 2 and tf.count(b"\x03\xb9\x05") == 1, "frame shape")
+        require(tf[:4] == struct.pack("<I", m.SIZE), "target extent")
+        tf = struct.pack("<I", size) + tf[4:]
+        tf = (tf.replace(b"\x0e\xb0\x03", b"\x0e\x90\x03")
+                .replace(b"\x03\xb9\x05", b"\x03\x99\x05"))
+    require((tc, tf + bytes(4 if control or ranged else 0))
             == cfi(p), "parent CFI")
-    left, right = routes(a, x, t, targets), routes(b, y, p, sources)
+    floor = 0x5c4 if ranged else 0x5e4
+    left, right = routes(a, x, t, targets), routes(b, y, p, sources, floor)
+    # Pair iterator output moves from rsp+0x160 to rsp+0xf8. Preserve
+    # both instruction streams and compare exactly the two changed uses.
+    slots = {"4c8db42460010000": "4c8db424f8000000",
+             "4883bc246001000000": "4883bc24f800000000"} if ranged else {}
+    require(all(any(i in r["path"] for r in left) for i in slots), "output slots")
     for l, r in zip(left, right, strict=True):
-        require(all(l[k] == r[k] for k in ("calls", "action", "path")), "exception route")
+        require(l["calls"] == r["calls"] and l["action"] == r["action"] and
+                [slots.get(i, i) for i in l["path"]] == r["path"], "exception route")
     require(t["lsda_hex"] != p["lsda_hex"], "reassess raw LSDA")
     # Keep the table syntactically valid but send the first retain through
     # the second retain's pad. Also invert one drop argument and loop edge.
     table = bytearray.fromhex(p["lsda_hex"])
     table[7:9] = table[13:15]
     require(table != bytes.fromhex(p["lsda_hex"]), "distinct landing pads")
-    redirected = routes(b, y, dict(p, lsda_hex=table.hex()), sources)
+    redirected = routes(b, y, dict(p, lsda_hex=table.hex()), sources, floor)
     require(redirected[0]["path"] == right[1]["path"] != right[0]["path"], "pad redirect")
     changed = bytearray(b)
-    changed[0x66a] ^= 1
-    require(routes(bytes(changed), y, p, sources) != right, "drop argument")
+    changed[0x64a if ranged else 0x66a] ^= 1
+    require(routes(bytes(changed), y, p, sources, floor) != right, "drop argument")
     changed = bytearray(b)
-    changed[0x665] ^= 1
+    changed[0x645 if ranged else 0x665] ^= 1
     try:
-        routes(bytes(changed), y, p, sources)
+        routes(bytes(changed), y, p, sources, floor)
     except ValueError as exc:
         require(str(exc) == "drain loop", "wrong rejection")
     else:
@@ -157,16 +187,29 @@ def parent(node, img, symbols, rels, control):
                         target_hash=digest(a), source_hash=digest(b), compiled_hex=b.hex())
 
 
-def analyse(node, path, control):
+def analyse(node, path, control, ranged=False):
     img = m.Image(path)
     syms = img.elf.get_section_by_name(".symtab")
     rels = {r["r_offset"]: r for r in img.elf.get_section_by_name(".rela.text").iter_relocations()}
-    linked, caller = parent(node, img, syms, rels, control)
+    linked, caller = parent(node, img, syms, rels, control, ranged)
     loops = sorted(s["st_size"] for s in syms.iter_symbols() if "10retain_mut17" in s.name)
-    require(loops == ([366, 502, 631, 1040, 1265] if control else [366, 481, 631, 677, 895]),
+    require(loops == ([366, 502, 631, 1040, 1265] if control or ranged else [366, 481, 631, 677, 895]),
             "retain sizes")
     records = []
-    for x, n in BODIES.items():
+    selection = dict(BODIES)
+    if ranged:
+        import rehash
+        prior, totals = rehash.analyse(node, path, allocator=True, range_caller=linked)
+        entry, = [r for r in prior if r["start"] == 0x3ec7f10]
+        drops = [(f["offset"], f["linked"]) for f in entry["fields"] if f["target"] == 0x392ffe0]
+        require([o for o, _ in drops] == [991, 1012] and drops[0][1] == drops[1][1], "shared tree drop")
+        linked[0x392ffe0] = drops[0][1]
+        selection.update({0x392ffe0: 849, 0x4717440: 363, 0x45927a0: 471, 0x3ee64f0: 300})
+        lookup, = [r for r in prior if r["start"] == 0x4716520]
+        writer, = [f["linked"] for f in lookup["fields"] if f["target"] == 0x45927a0]
+        linked[0x45927a0] = writer
+        caller.update(insertion_totals=totals, insertions=prior)
+    for x, n in selection.items():
         y = linked[x]
         a, b = node.read(x, n), img.read(y, n)
         trefs, srefs = m.references(a, x), m.references(b, y)
@@ -178,9 +221,14 @@ def analyse(node, path, control):
                     [i for i, _, _ in srefs][:3] == [394, 454, 856], "reassess control")
             row.update(target_refs=trefs, linked_refs=srefs)
             continue
-        lsda = 0 if x in DROP else 16
+        lsda = {PAIR: 16, SINGLE: 16, 0x392ffe0: 11}.get(x, 0)
+        if ranged:
+            require(any(s["st_info"]["type"] == "STT_FUNC" and s["st_value"] == y and s["st_size"] == n
+                        for s in syms.iter_symbols()), "linked extent")
         t, left = trees.unwind(node, x, n, lsda, caller["target_frame"]["personality"])
         p, right = trees.unwind(img, y, n, lsda, caller["source_frame"]["personality"])
+        if x == 0x392ffe0:
+            left = (left[0], left[1] + bytes(4), left[2])
         require(left == right, "CIE/CFI/LSDA")
         fields = []
         for (i, u, op), (j, w, verb) in zip(trefs, srefs, strict=True):
@@ -193,6 +241,17 @@ def analyse(node, path, control):
             if x in DROP:
                 require(i == 119 and u == DROP[x] and kind == 4 and add == -4 and
                         s["st_value"] == w and m.NAMES[u] in s.name, "drop PLT32")
+            elif x == 0x4717440:
+                require(i == 117 and u == 0x45927a0 and kind == 4 and add == -4 and
+                        s["st_value"] == w and m.NAMES[u] in s.name, "shared writer")
+            elif x == 0x3ee64f0 and u in m.GOT:
+                require(kind == 9 and add == -4 and node.relative[u] == m.GOT[u] and
+                        img.relative[w] == s["st_value"] and m.ROLES[u] in s.name, "find panic GOT")
+                field.update(target_function=m.GOT[u], source_function=img.relative[w])
+            elif x == 0x3ee64f0:
+                require(kind == 2 and s["st_value"] + add + 4 == w, "find location PC32")
+                field["location"] = m.location(node, u)
+                require(field["location"] == m.location(img, w), "find coordinates")
             elif u in GOT:
                 address, tag = GOT[u]
                 require(kind == 9 and add == -4 and node.relative[u] == address and

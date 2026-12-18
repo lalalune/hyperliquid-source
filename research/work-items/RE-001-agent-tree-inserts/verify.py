@@ -119,8 +119,20 @@ def controls(a, b, x, y, rows):
     return len(b) + len(rows) + 4
 
 
-def analyse(node, path, growth=False):
-    parent, _ = m.analyse(node, path)
+def analyse(node, path, growth=False, *, range_caller=None):
+    if range_caller is None:
+        parent, _ = m.analyse(node, path)
+    else:
+        # The six-unit range probe has a shorter parent. Bind its actual
+        # calls to the independently checked retain family and tree insert.
+        require(growth, "range profile")
+        rows, _, text = m.family.analyse(node, path)
+        retains = [dict(start=r["start"], linked=r["source_fde"]["start"]) for r in rows
+                   if r["start"] in range_caller]
+        require(len(retains) == 4 and all(range_caller[r["start"]] == r["linked"]
+                                           for r in retains), "range retains")
+        parent = dict(retains=retains, text_sha256=text,
+                      helpers=[dict(start=0x3900d60, linked=range_caller[0x3900d60])])
     if not growth:
         require(parent["text_sha256"] == json.loads((BASE / "records.json").read_text())["text_sha256"],
                 "maintenance build drift")
@@ -162,8 +174,9 @@ def analyse(node, path, growth=False):
         require(fn["st_info"]["type"] == "STT_FUNC" and fn["st_size"] == n, "symbol extent")
         t, left = unwind(node, x, n, length, 0x5cad7b0)
         p, right = unwind(img, y, n, length, personality)
-        if x in (filt.FILTER, filt.FOLD):
-            # Only these two source FDEs have four extra DW_CFA_nop bytes.
+        padding = (filt.FILTER, filt.FOLD) if range_caller is None else (filt.FILTER, 0x34bd400)
+        if x in padding:
+            # Four extra DW_CFA_nop bytes at the end of the source FDE.
             left = (left[0], left[1] + bytes(4), left[2])
         require(left == right, f"unwind {x:x}")
         a, b = node.read(x, n), img.read(y, n)

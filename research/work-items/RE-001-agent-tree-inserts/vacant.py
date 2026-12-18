@@ -32,8 +32,8 @@ def frame(img, start):
     return f
 
 
-def analyse(node, path, *, rehash=False):
-    prior, _ = trees.analyse(node, path, growth=True)
+def analyse(node, path, *, rehash=False, range_caller=None):
+    prior, _ = trees.analyse(node, path, growth=True, range_caller=range_caller)
     img = m.Image(path)
     syms = img.elf.get_section_by_name(".symtab")
     funcs = [s for s in syms.iter_symbols() if s["st_info"]["type"] == "STT_FUNC"]
@@ -42,11 +42,15 @@ def analyse(node, path, *, rehash=False):
     slots = {r["target"]: r["linked"] for f in prior["functions"] for r in f["fields"] if r["type"] == 9}
     caller, = [f for f in funcs if "8maintain17" in f.name]
     base = caller["st_value"]
-    ins, = [(o, y) for o, y, op in m.references(img.read(base, m.SIZE), base)
+    size, site = (m.SIZE, 0x335) if range_caller is None else (1652, 0x315)
+    require(caller["st_size"] == size, "caller extent")
+    ins, = [(o, y) for o, y, op in m.references(img.read(base, size), base)
             if op == "call" and "13insert_unique17" in syms.get_symbol(rels[base+o]["r_info_sym"]).name]
     require(m.dest(node.read(m.START, m.SIZE), m.START, 0x330) == ENTRY, "target caller")
     linked[ENTRY] = ins[1]
-    require(ins[0] == 0x335, "linked caller")
+    require(ins[0] == site, "linked caller")
+    if range_caller is not None:
+        require(ins[1] == range_caller[ENTRY], "range entry")
     records = []
     twin = None
     for x, n, tag in [(ENTRY, 1030, "13insert_unique17"), (BUCKET, 100, "8grow_one17"),
@@ -127,6 +131,8 @@ def analyse(node, path, *, rehash=False):
                 previous=[(f["start"], f["linked"], f["source_sha256"]) for f in prior["functions"]])
 
     if rehash:
+        if range_caller is not None:
+            result["range_records"] = prior["functions"] + records
         result["metrics"] = [r["comparison"] for r in prior["functions"] + records[:2]]
     return result
 

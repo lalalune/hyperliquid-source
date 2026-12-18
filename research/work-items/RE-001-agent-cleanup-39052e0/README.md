@@ -104,3 +104,78 @@ No registration, denominator or gate change. Allocator and panic
 bodies, personality implementation, global data, vtables and whole-ELF
 layout remain open. Next isolate the extra jump at parent +0x5e4 and
 the hash input copied to the stack in the Rust caller.
+
+## Joint link through the pending tree destructor at 0x392ffe0
+
+This second comparison starts from the tree probe revision above and
+adds two ordinary BTreeSet range users to the binary crate. They retain
+code for the single and pair key types. They are a code generation
+experiment, with no claim that #115 uses these particular callers.
+Reproduce with the same tools and working directory as above.
+
+```sh
+D=research/work-items/RE-001-agent-cleanup-39052e0
+(cd "$D/../RE-001-agent-tree-inserts" && sha256sum -c MANIFEST.sha256)
+(cd "$D" && sha256sum -c MANIFEST.sha256)
+bash "$D/range.sh" >work/agent-range.log
+cmp "$D/joint.log" work/agent-range.log
+```
+
+The script saves the original 16-unit links before compiling the added
+range users with six binary codegen units. The library still uses two.
+Both new .text hashes and both original .text hashes must agree within
+their respective pairs. To regenerate the six-unit records from this
+build directory run `python3 -B "$D/joint.py" "$directory" --write`.
+[joint.bin](joint.bin) holds the compiled bodies in [joint.json](joint.json)
+summary order. Each site lists the displacement offset, ELF relocation
+type, target VA and linked VA. All fields are four bytes. The parent
+bytes and both sets of exception routes are in the JSON separately.
+
+The #115 maintenance displacement at +0x330 calls 0x3ec7f10. Its
+six-unit counterpart at +0x315 calls 0x379d0. Both calls inside this
+1,030-byte insertion at +991 and +1012 lead to one BTreeMap drop
+implementation. Its target FDE is [0x392ffe0, 0x3930331), linked at
+0x3cfe0. The 16-unit control agrees at 811/849 raw positions. Two
+reordered instruction pairs leave 14 unequal bytes outside the fields
+at +67..74 and +500..507. The six-unit build agrees at 825/849 raw
+positions and 825/825 outside fields.
+
+* At +51, +694, +785 and +828 GOTPCREL references select sdallocx via
+  0x64df4a0. The two loads, tail jump and call agree in both images.
+* At +835 PC32 selects the navigate.rs location at 0x646ebc0, line
+  600, column 48. The final GOTPCREL at +841 calls unwrap_failed via
+  0x64df830. Both targets and their linked symbols are checked.
+* CIE and 15-byte LSDA agree after resolving pointers. The source FDE
+  adds four trailing DW_CFA_nop bytes. The control set rejects 849
+  single-byte mutations, six redirected target operands and four
+  truncated or extended extents per link.
+
+The same link passes the five retain comparisons, four iterator and
+iterator-drop comparisons and 22 insertion, growth and resize
+comparisons. The caller's hash at +0x251 maps to a section-relative
+PLT32 at +0x22b. Resolving the addend selects the local 363-byte
+0x3ada0. Its +117 call and the 0x4716520 lookup's +161 call reach
+the same byte-identical 471-byte writer at 0x3d3d0 (target 0x45927a0).
+The 300-byte find at 0x3ee64f0 also matches outside its eight fields.
+In the tree verifier, the extra four source CFI padding bytes apply to
+0x3da7d60 and 0x34bd400 in this configuration, with no extra padding
+at 0x3d3a760.
+
+[joint.log](joint.log) totals only the 22 insertion family members,
+four iterator bodies, pending drop, hash, writer and find. Those 30
+distinct FDEs have 19,273/20,576 raw positions equal and 19,248/19,248
+equal outside 332 fields. Both linked copies of 0x43bd550 are checked
+and the second is excluded from totals. The five retain paths remain
+separate. 21,269 corruption and extent checks per link include the
+second copy. The existing rust-core window node115-rsc-392ffe0 keeps
+its credit. No registrations or gate changes.
+
+The parent remains unmatched at 1,652 versus 1,684 bytes. Its frame
+uses 0x158 instead of 0x178 bytes. The route comparison permits exactly
+two changed instructions for the cursor output at rsp+0xf8 instead of
+rsp+0x160, plus the measured CFI differences recorded in cleanup.py.
+All 31 references and 15 exception routes are checked. This provides
+no parent byte credit. Next isolate why #115 saves the 20-byte user
+key separately before the hash while this link reloads it from the
+pair copy. The allocator, unwind and panic implementations and global
+layout remain unresolved.
