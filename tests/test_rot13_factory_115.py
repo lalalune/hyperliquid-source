@@ -139,6 +139,12 @@ class TestCipherObject(unittest.TestCase):
         self.assertEqual(MAP_ENTRIES["block_size"]["verification"], 1)
         self.assertEqual(DEFAULT_BLOCK_SIZE, 32)
 
+    def test_entries_not_aliased_across_ciphers(self):
+        first, second = Rot13BlockCipher(32), Rot13BlockCipher(32)
+        first.groups[0]["entries"]["block_size"]["type"] = 99
+        self.assertEqual(second.groups[0]["entries"]["block_size"]["type"], 22)
+        self.assertEqual(MAP_ENTRIES["block_size"]["type"], 22)
+
     def test_create_replaces_slot(self):
         slot = [None]
         new, old = create_cipher("ROT13:16", slot)
