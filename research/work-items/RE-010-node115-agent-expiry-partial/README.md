@@ -66,4 +66,23 @@ fails if it changes, so a later fix can promote the packet to an identity packet
 ## Replay
 
 `python3 -B research/work-items/RE-010-node115-agent-expiry-partial/verify.py` prints the comparison (~60 s).
-`--write` regenerates `records.json` and `body.bin`. Test: `tests/test_l1_shared_agent_expiry_partial_115.py`.
+Use `--write` to save the live report and body under `work/RE-010-node115-agent-expiry-partial/`.
+Run `python3 -B -m unittest tests.test_l1_shared_agent_expiry_partial_115` for the controls.
+
+## Checkout-dependent expiry call
+
+With Rust 1.95.0, an alternate checkout failed the original report comparison. Three offline links
+had `e8 b5 68 00 00`, `e8 b5 6c 00 00` and `e8 75 65 00 00` at caller offset `+0x1b6`.
+All 800 bytes outside that rel32 operand agreed. The target instruction at `0x3be8816` is
+`e8 45 bb 2e 00` and reaches FDE `[0x3ed4360,0x3ed463e)`.
+
+An auxiliary link in each of two roots retained the caller byte for byte. From this directory run
+`cargo +1.95.0 rustc --offline --locked --release --manifest-path harness/bin/Cargo.toml --target-dir ../../../work/expiry-link -- -Clink-arg=-Wl,--emit-relocs`.
+In `readelf -Wr ../../../work/expiry-link/release/hl_l1s_agerase_bin` the operand at `+0x1b7` has
+`R_X86_64_PLT32` with addend −4. The order of the 734-, 831- and 1012-byte
+`IndexMapCore::swap_remove_full` specializations varies. Both live builds must call the unique
+734-byte symbol. Its 17 four-byte references are listed in `REMOVE_FIELDS`. The verifier decodes
+their positions and checks the remaining 666 bytes against the same digest in both probes and #115.
+References within that helper are outside this comparison. The full expiry caller must agree across
+the two builds. The original report and body retain their separate SHA-256 pins. Replaying the report
+uses the archived body hash only after the live call and every other caller byte pass.

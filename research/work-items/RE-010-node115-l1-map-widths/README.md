@@ -36,4 +36,23 @@ One flipped bit at every 61st unmasked byte must be rejected (2 controls).
 python3 research/work-items/RE-010-node115-l1-map-widths/verify.py
 ```
 
-`--write` regenerates `records.json` and `body.bin`; without it the run fails on drift.
+Use `--write` to save the live report and body under `work/RE-010-node115-l1-map-widths/`.
+Run `python3 -B -m unittest tests.test_l1_shared_map_widths_115` for the controls.
+
+## Checkout-dependent drop references
+
+The original report comparison failed in an offline Rust 1.95.0 build. Across three checkout paths,
+only bytes `+0x23,+0x24,+0x54,+0x55` differed from the frozen caller. Both builds in each replay
+must have identical `.text` and resolve the two four-byte PLT32 references (addend −4) as follows.
+
+| Operand | Target FDE start | Probe symbol role | Equal bytes outside callee relocations |
+| --- | --- | --- | --- |
+| `+0x23` | `0x458e100` | `VecDeque::drop` | 226 / 226 |
+| `+0x54` | `0x3931db0` | `BTreeMap::drop` | 177 / 177 |
+
+The decoded destinations must equal the function symbols selected by `.rela.text`. All other
+115 caller bytes, including both allocator references and the unwind transfer, stay fixed against the
+archive. The live drop glue symbol retains the complete recorded type and must have a 16-digit lowercase
+hexadecimal Rust suffix and a decimal u64 LLVM suffix. The original report and body keep independent
+SHA-256 pins. The verifier compares each body directly to #115 and reproduces the archived comparison
+from the archived bytes. No link-specific names or bytes are added to the registry.

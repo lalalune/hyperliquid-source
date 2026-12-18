@@ -130,13 +130,65 @@ def swapped(ops):
     return re.sub(r"\b(r13[dwb]?|rbp|ebp|bpl|bp)\b", lambda m: SWAP[m.group(1)], ops)
 
 
+ARCHIVE_BODY = "15d2ede6ca9a81c04f380d69f1f2882098d2f3a779c9b8f0d114e348a714c4d3"
+ARCHIVE_REPORT = "30c11d0638b2615387f595d86d2e5bc92531e0ee8ca3e358621c25c6184d3e8c"
+REMOVE = 0x3ed4360
+REMOVE_SIZE = 734
+REMOVE_NAME = "_ZN8indexmap3map4core25" + CALLEES[REMOVE]
+# Four-byte operands confirmed by the auxiliary --emit-relocs link of the same caller.
+REMOVE_FIELDS = (59, 524, 530, 640, 647, 653, 660, 666, 673, 679, 686, 693, 704, 711, 717, 724, 730)
+
+
+def remove_destination(body, va, syms):
+    """The only movable caller field is the E8 at +0x1b6, with its operand at +0x1b7."""
+    require(len(body) == END - START and body[0x1b6] == 0xe8, "expiry call shape")
+    dest = va + 0x1bb + struct.unpack_from("<i", body, 0x1b7)[0]
+    if syms is None:
+        require(dest == REMOVE, "target swap_remove_full")
+    else:
+        matches = [a for a, (name, size) in syms.items() if size == REMOVE_SIZE
+                   and re.fullmatch(re.escape(REMOVE_NAME) + r"17h[0-9a-f]{16}E", name)]
+        require(matches == [dest], "wrong swap_remove_full specialization")
+    return dest
+
+
+def check_remove(code):
+    """Bind both live specializations to the target beyond their symbol names."""
+    md = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_64)
+    md.detail = True
+    fields = []
+    for i in md.disasm(code, 0):
+        if i.mnemonic == "call" and i.imm_size == 4:
+            fields.append(i.address + i.imm_offset)
+        if i.disp_size == 4 and "rip" in i.op_str:
+            fields.append(i.address + i.disp_offset)
+    require(len(code) == REMOVE_SIZE and tuple(fields) == REMOVE_FIELDS, "swap_remove_full fields")
+    excluded = {off + j for off in fields for j in range(4)}
+    fixed = bytes(b for n, b in enumerate(code) if n not in excluded)
+    require(digest(fixed) == "3f390fe4e7e06daafce1c6620061ec273e3949834fcc9591649891e063f24bae",
+            "swap_remove_full code")
+
+
+def check_archive(body, report, frozen, recorded):
+    require(digest(frozen) == ARCHIVE_BODY and digest(recorded) == ARCHIVE_REPORT, "archive digest")
+    require(body[:0x1b7] == frozen[:0x1b7] and body[0x1bb:] == frozen[0x1bb:], "caller drift")
+    require(report["source_body_sha256"] == digest(body), "live body digest")
+    archived = dict(report, source_body_sha256=digest(frozen))
+    require((json.dumps(archived, indent=2) + "\n").encode() == recorded, "drift in records.json")
+
+
 def target():
     data = (ROOT / "artifacts/node/115/hl-node").read_bytes()
     require(digest(data) == SHA, "wrong target")
     secs = sections(data)
-    fde, = [r for r in eh_frame_records(data, secs)[1] if r["start"] == START]
+    rows = eh_frame_records(data, secs)[1]
+    fde, = [r for r in rows if r["start"] == START]
+    remove, = [r for r in rows if r["start"] == REMOVE]
+    require(remove["end"] == REMOVE + REMOVE_SIZE, "swap_remove_full FDE")
     require(fde["end"] == END, "FDE changed")
     body = read(data, secs, START, END - START)
+    dest = remove_destination(body, START, None)
+    check_remove(read(data, secs, dest, REMOVE_SIZE))
     return body, fde, stream(body, START, data, secs)
 
 
@@ -148,6 +200,8 @@ def build(path):
     syms = symbols(data, secs)
     (va, (name, size)), = [(v, x) for v, x in syms.items() if SYMBOL in x[0]]
     body = read(data, secs, va, size)
+    dest = remove_destination(body, va, syms)
+    check_remove(read(data, secs, dest, REMOVE_SIZE))
     return body, stream(body, va, data, secs, syms)
 
 
@@ -157,8 +211,8 @@ def main():
     (ROOT / "work").mkdir(exist_ok=True)
     with tempfile.TemporaryDirectory(dir=ROOT / "work") as tmp:
         body, (pins, ppads) = build(Path(tmp) / "first")
-        second, _ = build(Path(tmp) / "second")
-        require(body == second, "build drift")
+        second, analysis = build(Path(tmp) / "second")
+        require(body == second and analysis == (pins, ppads), "build drift")
     require(len(tins) == len(pins), "instruction count %d vs %d" % (len(tins), len(pins)))
     same, swap, other = [], [], []
     for n, (t, p) in enumerate(zip(tins, pins)):
@@ -180,11 +234,13 @@ def main():
                   target_padding_insns=tpads, rebuild_padding_insns=ppads,
                   register_swap=["rbp", "r13"], register_swap_indexes=swap,
                   target_body_sha256=digest(captured), source_body_sha256=digest(body), comparison=result)
-    for name, value in [("records.json", (json.dumps(report, indent=2) + "\n").encode()), ("body.bin", body)]:
-        path = HERE / name
-        if write:
-            path.write_bytes(value)
-        require(path.read_bytes() == value, "drift in " + name)
+    check_archive(body, report, (HERE / "body.bin").read_bytes(), (HERE / "records.json").read_bytes())
+    if write:
+        output = ROOT / "work" / HERE.name
+        output.mkdir(exist_ok=True)
+        (output / "body.bin").write_bytes(body)
+        (output / "records.json").write_text(json.dumps(report, indent=2) + "\n")
+    print("live body", digest(body), "swap_remove_full 0x3ed4360 666/666 non-relocation bytes")
     print(json.dumps(result, sort_keys=True))
 
 
