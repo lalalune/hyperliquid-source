@@ -1,0 +1,38 @@
+two builds equal
+node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 capstone 5.0.7 pyelftools 0.33
+rustc 1.95.0 (59807616e 2026-04-14)
+controls [{'length': 1105, 'sha256': 'a385f01cfccb423271afaa1a0aac161e7b5b26ff369e1b56eac98c91140efe87'}, {'length': 1268, 'sha256': '0c44ec58efdcc317899f73e2416c97a7195fe1cd143c9cd67f1a78fe20f29a6f'}]
+personality 0x5cad7b0 LSDA 0x282520 ff9b21011c00d5060000d50615800900ee070de808008309089309018b090e00007f000000000000
+FDE 0x11a5a5c CIE 0x103d604 frame padding delta 0
+0x23ce3e0 + 0x17fb 0x642f858 l1/src/book/book_orders.rs 137 44
+0x23ce3e0 + 0x1fd9 0x642f9c8 l1/src/book/level.rs 32 54
+0x23ce3e0+0x1d30 -> 0x2dcb770 LSDA 0x282520 [(853, 874, 1152, 0), (1006, 1019, 1128, 0), (1155, 1163, 1171, 1)] +0x486 -> 0x2ddd410
+tag 2 -> return, tree sentinel 1<<63, ring strides 24 and 32, cleanup +0xdf
+250 instructions, signed tree keys, compact stride 136, tree length < 32, both installs equal
+0x24c8ac0 357 matches outside 0 relocation bytes
+0x26e0050 240 matches outside 48 relocation bytes
+0x24df610 797 matches outside 36 relocation bytes
+0x236ca30 742 matches outside 52 relocation bytes
+0x2480ed0 iterator drop excluded, extents 1014 1030 192bc4cb77e80a285e4620399a99be9822affa480c91ca172bb3ca55c7c00411
+0x2ddd410 259 matches outside 20 relocation bytes
+unplaced differences [154, 155, 156, 157, 207, 208, 209, 210, 563, 564, 565, 566, 870, 871, 872, 873, 1015, 1016, 1017, 1018, 1159, 1160, 1161, 1167, 1168, 1169, 1170, 1173, 1174, 1175, 1176]
+bindings [['0x99', '0x9a', '0x24c8ac0', '0x24c8ac0'], ['0xce', '0xcf', '0x26e0050', '0x26e0050'], ['0x232', '0x233', '0x24df610', '0x24df610'], ['0x365', '0x366', '0x236ca30', '0x236ca30'], ['0x3f6', '0x3f7', '0x2480ed0', '0x2480ed0'], ['0x486', '0x487', '0x2ddd410', '0x2ddd410'], ['0x48e', '0x48f', '0x63f0a50', '0x63f0a50'], ['0x493', '0x495', '0x64df4c0', '0x1680cab']]
+0x2dcb770..0x2dcbc09 1177 33c5ceeb249e576579862603aec7486cd9e4a1bd6c09db80f008265ad0995bce placed differences []
+rejected: extent
+flip 0x9a rejected: text
+flip 0xcf rejected: text
+flip 0x233 rejected: text
+flip 0x366 rejected: text
+flip 0x3f7 rejected: text
+flip 0x487 rejected: text
+flip 0x48f rejected: text
+flip 0x495 rejected: text
+flip 0x5e rejected: text
+flip 0x123 rejected: text
+flip 0x2cd rejected: text
+flip 0x2cf rejected: text
+flip 0x37d rejected: text
+flip 0x472 rejected: text
+rejected: LSDA
+personality 0x5cad7b0 LSDA 0x282520 ff9b21011c00d5060000d50615800900ee070de808008309089309018b090e00007f000000000000
+rejected: CFI

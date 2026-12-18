@@ -1,0 +1,47 @@
+double builds equal, ring-first control differs 219 bytes
+node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 capstone 5.0.7 pyelftools 0.33
+rustc 1.95.0 (59807616e 2026-04-14)
+0x23ce3e0 + 0x17fb 0x642f858 l1/src/book/book_orders.rs 137 44
+0x23ce3e0 + 0x1fd9 0x642f9c8 l1/src/book/level.rs 32 54
+0x23ce3e0+0x1d30 -> 0x2dcb770 LSDA 0x282520 [(853, 874, 1152, 0), (1006, 1019, 1128, 0), (1155, 1163, 1171, 1)] +0x486 -> 0x2ddd410
+tag 2 -> return, tree sentinel 1<<63, ring strides 24 and 32, cleanup +0xdf
+eight units +4 trailing DW_CFA_nop bytes, four units exact CFI
+personality 0x5cad7b0 LSDA 0x21b7f0 ffff0110008c0700008c070da807009907110000
+FDE 0x110d33c CIE 0x103d604 frame padding delta 0
+0x2447830..0x2447bda 938 3bc0275e7167ef8aca19b784c5222f1a4c56979f9d39c5b3910862b91d066f16 zero differences
+bindings [['0xe9', '0x64df4a0', '0x635de30'], ['0x12e', '0x64df4a0', '0x635de30'], ['0x1f3', '0x64df4a0', '0x635de30'], ['0x388', '0x64df4a0', '0x635de30'], ['0x38f', '0x642fba8', '0x43a956'], ['0x395', '0x64df830', '0x1680c10'], ['0x39e', '0x642fc20', '0x43a956'], ['0x3a4', '0x64df830', '0x1680c10']]
+unlinked differences [233, 234, 235, 236, 302, 303, 304, 305, 499, 500, 501, 502, 904, 905, 906, 907, 911, 912, 913, 914, 917, 918, 919, 920, 926, 927, 928, 929, 932, 933, 934, 935]
+rejected: extent
+flip 0xe9 rejected: text
+flip 0x12e rejected: text
+flip 0x1f3 rejected: text
+flip 0x388 rejected: text
+flip 0x38f rejected: text
+flip 0x395 rejected: text
+flip 0x39e rejected: text
+flip 0x3a4 rejected: text
+rejected: LSDA
+personality 0x5cad7b0 LSDA 0x21b7f0 ffff0110008c0700008c070da807009907110000
+rejected: CFI
+personality 0x5cad7b0 LSDA 0x28372c ffff010ba0010bdf0100ab0158000000
+FDE 0x11a7f90 CIE 0x103d604 frame padding delta 0
+0x2ddd410..0x2ddd513 259 b231e5e5aae93f13947c00e065d863e8e6de1c8af4dcc667b41ca442257a1750 zero differences
+bindings [['0x71', '0x64df4a0', '0x635de30'], ['0xa7', '0x2447830', '0x2447830'], ['0xd1', '0x64df4a0', '0x635de30'], ['0xf7', '0x64df4a0', '0x635de30'], ['0xff', '0x63f0a50', '0x63f0a50']]
+unlinked differences [113, 114, 115, 116, 167, 168, 169, 170, 209, 210, 211, 212, 247, 248, 249, 250, 255, 256, 257, 258]
+rejected: extent
+flip 0x71 rejected: text
+flip 0xa7 rejected: text
+flip 0xd1 rejected: text
+flip 0xf7 rejected: text
+flip 0xff rejected: text
+flip 0xb rejected: text
+flip 0x18 rejected: text
+flip 0x1f rejected: text
+flip 0x68 rejected: text
+flip 0xba rejected: text
+flip 0xc3 rejected: text
+flip 0xf2 rejected: text
+rejected: LSDA
+personality 0x5cad7b0 LSDA 0x28372c ffff010ba0010bdf0100ab0158000000
+rejected: CFI
+substitute outer iterator 0x244a820 rejected: text

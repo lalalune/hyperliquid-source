@@ -1,0 +1,227 @@
+eight-unit and three-unit double builds equal
+control units 16 ring first False 3265 bytes, different
+control units 8 ring first True 1991 bytes, different
+node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 capstone 5.0.7 pyelftools 0.33
+rustc 1.95.0 (59807616e 2026-04-14)
+unlinked 2677 b2311941a8c9dfa4b78b9e3c123f40eb73b0fe6e83ffe092e985c94a9a694837
+0x23ebea0+0x23e1 -> 0x2db9e30 -> 0x236ca30, 0x24c8ac0, 0x23aee20
+personality 0x5cad7b0 LSDA 0x1c5ef4 ff9b4501400090060000900610eb1300a006eb0c00008b1310f314009d1310c81400af1319b01400ca1310ae1400dc130d9c1400b3140dc21401cb141aed1401e5141000007f000000000000
+FDE 0x10ad000 CIE 0x103d604 frame padding delta 0
+0x23aee20+0xec and 0x23b8000+0xd6 -> 0x1d33ec0..0x1d34935 9c49538839cd2f05be7922fef38821420f9b46c166dc5853da8be0f7941d391b zero differences
+bindings [['0xfe', '0x64df508', None], ['0x291', '0x64df4a0', '0x635de30'], ['0x31c', '0x2447830', '0x2447830'], ['0x342', '0x64df4a0', '0x635de30'], ['0x572', '0x64df480', '0x6355830'], ['0x5d5', '0x64df480', '0x6355830'], ['0x617', '0x64df480', '0x6355830'], ['0x89c', '0x28230c0', '0x28230c0'], ['0x945', '0x1cbda10', '0x1cbda10'], ['0x975', '0x5cd6a8', None], ['0x97c', '0x641fa70', None], ['0x987', '0x64df730', '0x1680e60'], ['0x997', '0x64df490', '0x141e251'], ['0x9a9', '0x64df490', '0x141e251'], ['0x9b2', '0x4585c0', None], ['0x9b9', '0x641fae8', None], ['0x9c4', '0x64df730', '0x1680e60'], ['0x9d6', '0x64df490', '0x141e251'], ['0x9df', '0x641fb00', None], ['0x9e5', '0x64df830', '0x1680c10'], ['0xa16', '0x64df4a0', '0x635de30'], ['0xa28', '0x64df4a0', '0x635de30'], ['0xa3c', '0x1c543b0', '0x1c543b0'], ['0xa44', '0x64df4c0', '0x1680cab'], ['0xa54', '0x1c543b0', '0x1c543b0'], ['0xa61', '0x1c5b080', '0x1c5b080'], ['0xa69', '0x63f0a50', '0x63f0a50'], ['0xa6f', '0x64df4c0', '0x1680cab']]
+room at 10,11,12 [True, False, False] leaf 1512 internal 1608
+unlinked differences [254, 255, 256, 257, 657, 658, 659, 660, 796, 797, 798, 834, 835, 836, 837, 1394, 1395, 1396, 1397, 1493, 1494, 1495, 1496, 1559, 1560, 1561, 1562, 2204, 2205, 2206, 2373, 2374, 2375, 2376, 2421, 2422, 2423, 2424, 2428, 2429, 2430, 2431, 2439, 2440, 2441, 2442, 2455, 2456, 2457, 2458, 2473, 2474, 2475, 2476, 2482, 2483, 2484, 2485, 2489, 2490, 2491, 2492, 2500, 2501, 2502, 2503, 2518, 2519, 2520, 2521, 2527, 2528, 2529, 2530, 2533, 2534, 2535, 2536, 2582, 2583, 2584, 2585, 2600, 2601, 2602, 2603, 2620, 2621, 2622, 2623, 2628, 2629, 2630, 2631, 2644, 2645, 2646, 2647, 2657, 2658, 2659, 2660, 2665, 2666, 2667, 2668, 2671, 2672, 2673, 2674]
+rejected: extent
+flip 0x138 rejected: text
+flip 0x149 rejected: text
+flip 0x26b rejected: text
+flip 0x337 rejected: text
+flip 0x439 rejected: text
+flip 0x56c rejected: text
+flip 0x5cf rejected: text
+flip 0xfe rejected: text
+flip 0x291 rejected: text
+flip 0x31c rejected: text
+flip 0x342 rejected: text
+flip 0x572 rejected: text
+flip 0x5d5 rejected: text
+flip 0x617 rejected: text
+flip 0x89c rejected: text
+flip 0x945 rejected: text
+flip 0x975 rejected: text
+flip 0x97c rejected: text
+flip 0x987 rejected: text
+flip 0x997 rejected: text
+flip 0x9a9 rejected: text
+flip 0x9b2 rejected: text
+flip 0x9b9 rejected: text
+flip 0x9c4 rejected: text
+flip 0x9d6 rejected: text
+flip 0x9df rejected: text
+flip 0x9e5 rejected: text
+flip 0xa16 rejected: text
+flip 0xa28 rejected: text
+flip 0xa3c rejected: text
+flip 0xa44 rejected: text
+flip 0xa54 rejected: text
+flip 0xa61 rejected: text
+flip 0xa69 rejected: text
+flip 0xa6f rejected: text
+rejected: LSDA
+personality 0x5cad7b0 LSDA 0x1c5ef4 ff9b4501400090060000900610eb1300a006eb0c00008b1310f314009d1310c81400af1319b01400ca1310ae1400dc130d9c1400b3140dc21401cb141aed1401e5141000007f000000000000
+rejected: CFI
+swap dedup cleanup 0x1c5b080 for 0x1c5b620 rejected: text
+0x23f0a80+0x2875 -> 0x2db1040 -> 0x2343820, 0x24c8ac0, 0x23b41d0
+personality 0x5cad7b0 LSDA 0x1c421c ff9b4501400090060000900610eb1300a006eb0c00008b1310f314009d1310c81400af1319b01400ca1310ae1400dc130d9c1400b3140dc21401cb141aed1401e5141000007f000000000000
+FDE 0x10aac40 CIE 0x103d604 frame padding delta 0
+0x23b41d0+0xec and 0x23b1c90+0xd6 -> 0x1cf6810..0x1cf7285 0fe0b9befacf8e908949f80d29d91de542661b06b7a8a0ce6bc44d932fcb5961 zero differences
+bindings [['0xfe', '0x64df508', None], ['0x291', '0x64df4a0', '0x635de30'], ['0x31c', '0x2447830', '0x2447830'], ['0x342', '0x64df4a0', '0x635de30'], ['0x572', '0x64df480', '0x6355830'], ['0x5d5', '0x64df480', '0x6355830'], ['0x617', '0x64df480', '0x6355830'], ['0x89c', '0x28230c0', '0x28230c0'], ['0x945', '0x1cbda10', '0x1cbda10'], ['0x975', '0x5cd6a8', None], ['0x97c', '0x641fa70', None], ['0x987', '0x64df730', '0x1680e60'], ['0x997', '0x64df490', '0x141e251'], ['0x9a9', '0x64df490', '0x141e251'], ['0x9b2', '0x4585c0', None], ['0x9b9', '0x641fae8', None], ['0x9c4', '0x64df730', '0x1680e60'], ['0x9d6', '0x64df490', '0x141e251'], ['0x9df', '0x641fb00', None], ['0x9e5', '0x64df830', '0x1680c10'], ['0xa16', '0x64df4a0', '0x635de30'], ['0xa28', '0x64df4a0', '0x635de30'], ['0xa3c', '0x1c543b0', '0x1c543b0'], ['0xa44', '0x64df4c0', '0x1680cab'], ['0xa54', '0x1c543b0', '0x1c543b0'], ['0xa61', '0x1c5b620', '0x1c5b620'], ['0xa69', '0x63f0a50', '0x63f0a50'], ['0xa6f', '0x64df4c0', '0x1680cab']]
+room at 10,11,12 [True, False, False] leaf 1512 internal 1608
+unlinked differences [254, 255, 256, 257, 657, 658, 659, 660, 797, 798, 834, 835, 836, 837, 1394, 1395, 1396, 1397, 1493, 1494, 1495, 1496, 1559, 1560, 1561, 1562, 2204, 2205, 2206, 2373, 2374, 2375, 2376, 2421, 2422, 2423, 2424, 2428, 2429, 2430, 2431, 2439, 2440, 2441, 2442, 2455, 2456, 2457, 2458, 2473, 2474, 2475, 2476, 2482, 2483, 2484, 2485, 2489, 2490, 2491, 2492, 2500, 2501, 2502, 2503, 2518, 2519, 2520, 2521, 2527, 2528, 2529, 2530, 2533, 2534, 2535, 2536, 2582, 2583, 2584, 2585, 2600, 2601, 2602, 2603, 2620, 2621, 2622, 2623, 2628, 2629, 2630, 2631, 2644, 2645, 2646, 2647, 2657, 2658, 2659, 2660, 2665, 2666, 2667, 2668, 2671, 2672, 2673, 2674]
+rejected: extent
+flip 0x138 rejected: text
+flip 0x149 rejected: text
+flip 0x26b rejected: text
+flip 0x337 rejected: text
+flip 0x439 rejected: text
+flip 0x56c rejected: text
+flip 0x5cf rejected: text
+flip 0xfe rejected: text
+flip 0x291 rejected: text
+flip 0x31c rejected: text
+flip 0x342 rejected: text
+flip 0x572 rejected: text
+flip 0x5d5 rejected: text
+flip 0x617 rejected: text
+flip 0x89c rejected: text
+flip 0x945 rejected: text
+flip 0x975 rejected: text
+flip 0x97c rejected: text
+flip 0x987 rejected: text
+flip 0x997 rejected: text
+flip 0x9a9 rejected: text
+flip 0x9b2 rejected: text
+flip 0x9b9 rejected: text
+flip 0x9c4 rejected: text
+flip 0x9d6 rejected: text
+flip 0x9df rejected: text
+flip 0x9e5 rejected: text
+flip 0xa16 rejected: text
+flip 0xa28 rejected: text
+flip 0xa3c rejected: text
+flip 0xa44 rejected: text
+flip 0xa54 rejected: text
+flip 0xa61 rejected: text
+flip 0xa69 rejected: text
+flip 0xa6f rejected: text
+rejected: LSDA
+personality 0x5cad7b0 LSDA 0x1c421c ff9b4501400090060000900610eb1300a006eb0c00008b1310f314009d1310c81400af1319b01400ca1310ae1400dc130d9c1400b3140dc21401cb141aed1401e5141000007f000000000000
+rejected: CFI
+swap dedup cleanup 0x1c5b620 for 0x1c5b080 rejected: text
+personality 0x5cad7b0 LSDA 0x372a68 ff9b4501400090060000900610eb1300a006eb0c00008b1310f314009d1310c81400af1319b01400ca1310ae1400dc130d9c1400b3140dc21401cb141aed1401e5141000007f000000000000
+FDE 0x12ef4dc CIE 0x103d604 frame padding delta 0
+0x5153d20+0xec and 0x5162470+0xd6 -> 0x4ccc300..0x4cccd75 e02a757bbd4d0b916625136f78fb608ecc9d31fe7c177d874da45e8e1c2be086 zero differences
+bindings [['0xfe', '0x64df508', None], ['0x291', '0x64df4a0', '0x635de30'], ['0x31c', '0x51da3a0', '0x51da3a0'], ['0x342', '0x64df4a0', '0x635de30'], ['0x572', '0x64df480', '0x6355830'], ['0x5d5', '0x64df480', '0x6355830'], ['0x617', '0x64df480', '0x6355830'], ['0x89c', '0x59ce610', '0x59ce610'], ['0x945', '0x4c8ea00', '0x4c8ea00'], ['0x975', '0x913338', None], ['0x97c', '0x649a468', None], ['0x987', '0x64df730', '0x1680e60'], ['0x997', '0x64df490', '0x141e251'], ['0x9a9', '0x64df490', '0x141e251'], ['0x9b2', '0x4585c0', None], ['0x9b9', '0x649a4e0', None], ['0x9c4', '0x64df730', '0x1680e60'], ['0x9d6', '0x64df490', '0x141e251'], ['0x9df', '0x649a4f8', None], ['0x9e5', '0x64df830', '0x1680c10'], ['0xa16', '0x64df4a0', '0x635de30'], ['0xa28', '0x64df4a0', '0x635de30'], ['0xa3c', '0x4c29d30', '0x4c29d30'], ['0xa44', '0x64df4c0', '0x1680cab'], ['0xa54', '0x4c29d30', '0x4c29d30'], ['0xa61', '0x4c30780', '0x4c30780'], ['0xa69', '0x63f0a50', '0x63f0a50'], ['0xa6f', '0x64df4c0', '0x1680cab']]
+room at 10,11,12 [True, False, False] leaf 1512 internal 1608
+unlinked differences [254, 255, 256, 257, 657, 658, 659, 660, 796, 797, 798, 834, 835, 836, 837, 1394, 1395, 1396, 1397, 1493, 1494, 1495, 1496, 1559, 1560, 1561, 1562, 2204, 2205, 2206, 2373, 2374, 2375, 2376, 2421, 2422, 2423, 2424, 2428, 2429, 2430, 2431, 2439, 2440, 2441, 2442, 2455, 2456, 2457, 2458, 2473, 2474, 2475, 2476, 2482, 2483, 2484, 2485, 2489, 2490, 2491, 2492, 2500, 2501, 2502, 2503, 2518, 2519, 2520, 2521, 2527, 2528, 2529, 2530, 2533, 2534, 2535, 2536, 2582, 2583, 2584, 2585, 2600, 2601, 2602, 2603, 2620, 2621, 2622, 2623, 2628, 2629, 2630, 2631, 2644, 2645, 2646, 2647, 2657, 2658, 2659, 2660, 2665, 2666, 2667, 2668, 2671, 2672, 2673, 2674]
+rejected: extent
+flip 0x138 rejected: text
+flip 0x149 rejected: text
+flip 0x26b rejected: text
+flip 0x337 rejected: text
+flip 0x439 rejected: text
+flip 0x56c rejected: text
+flip 0x5cf rejected: text
+flip 0xfe rejected: text
+flip 0x291 rejected: text
+flip 0x31c rejected: text
+flip 0x342 rejected: text
+flip 0x572 rejected: text
+flip 0x5d5 rejected: text
+flip 0x617 rejected: text
+flip 0x89c rejected: text
+flip 0x945 rejected: text
+flip 0x975 rejected: text
+flip 0x97c rejected: text
+flip 0x987 rejected: text
+flip 0x997 rejected: text
+flip 0x9a9 rejected: text
+flip 0x9b2 rejected: text
+flip 0x9b9 rejected: text
+flip 0x9c4 rejected: text
+flip 0x9d6 rejected: text
+flip 0x9df rejected: text
+flip 0x9e5 rejected: text
+flip 0xa16 rejected: text
+flip 0xa28 rejected: text
+flip 0xa3c rejected: text
+flip 0xa44 rejected: text
+flip 0xa54 rejected: text
+flip 0xa61 rejected: text
+flip 0xa69 rejected: text
+flip 0xa6f rejected: text
+rejected: LSDA
+personality 0x5cad7b0 LSDA 0x372a68 ff9b4501400090060000900610eb1300a006eb0c00008b1310f314009d1310c81400af1319b01400ca1310ae1400dc130d9c1400b3140dc21401cb141aed1401e5141000007f000000000000
+rejected: CFI
+swap dedup cleanup 0x4c30780 for 0x4c30ba0 rejected: text
+personality 0x5cad7b0 LSDA 0x373e28 ff9b4501400090060000900610eb1300a006eb0c00008b1310f314009d1310c81400af1319b01400ca1310ae1400dc130d9c1400b3140dc21401cb141aed1401e5141000007f000000000000
+FDE 0x12f0e18 CIE 0x103d604 frame padding delta 0
+0x515c470+0xec and 0x5166bc0+0xd6 -> 0x4cf8060..0x4cf8ad5 026ad2405ee419440f741495de59a3b19189baf9bb606cf449e35efa84b0eefa zero differences
+bindings [['0xfe', '0x64df508', None], ['0x291', '0x64df4a0', '0x635de30'], ['0x31c', '0x51da3a0', '0x51da3a0'], ['0x342', '0x64df4a0', '0x635de30'], ['0x572', '0x64df480', '0x6355830'], ['0x5d5', '0x64df480', '0x6355830'], ['0x617', '0x64df480', '0x6355830'], ['0x89c', '0x59ce610', '0x59ce610'], ['0x945', '0x4c8ea00', '0x4c8ea00'], ['0x975', '0x913338', None], ['0x97c', '0x649a468', None], ['0x987', '0x64df730', '0x1680e60'], ['0x997', '0x64df490', '0x141e251'], ['0x9a9', '0x64df490', '0x141e251'], ['0x9b2', '0x4585c0', None], ['0x9b9', '0x649a4e0', None], ['0x9c4', '0x64df730', '0x1680e60'], ['0x9d6', '0x64df490', '0x141e251'], ['0x9df', '0x649a4f8', None], ['0x9e5', '0x64df830', '0x1680c10'], ['0xa16', '0x64df4a0', '0x635de30'], ['0xa28', '0x64df4a0', '0x635de30'], ['0xa3c', '0x4c29d30', '0x4c29d30'], ['0xa44', '0x64df4c0', '0x1680cab'], ['0xa54', '0x4c29d30', '0x4c29d30'], ['0xa61', '0x4c30ba0', '0x4c30ba0'], ['0xa69', '0x63f0a50', '0x63f0a50'], ['0xa6f', '0x64df4c0', '0x1680cab']]
+room at 10,11,12 [True, False, False] leaf 1512 internal 1608
+unlinked differences [254, 255, 256, 257, 657, 658, 659, 660, 796, 797, 798, 834, 835, 836, 837, 1394, 1395, 1396, 1397, 1493, 1494, 1495, 1496, 1559, 1560, 1561, 1562, 2204, 2205, 2206, 2373, 2374, 2375, 2376, 2421, 2422, 2423, 2424, 2428, 2429, 2430, 2431, 2439, 2440, 2441, 2442, 2455, 2456, 2457, 2458, 2473, 2474, 2475, 2476, 2482, 2483, 2484, 2485, 2489, 2490, 2491, 2492, 2500, 2501, 2502, 2503, 2518, 2519, 2520, 2521, 2527, 2528, 2529, 2530, 2533, 2534, 2535, 2536, 2582, 2583, 2584, 2585, 2600, 2601, 2602, 2603, 2620, 2621, 2622, 2623, 2628, 2629, 2630, 2631, 2644, 2645, 2646, 2647, 2657, 2658, 2659, 2660, 2665, 2666, 2667, 2668, 2671, 2672, 2673, 2674]
+rejected: extent
+flip 0x138 rejected: text
+flip 0x149 rejected: text
+flip 0x26b rejected: text
+flip 0x337 rejected: text
+flip 0x439 rejected: text
+flip 0x56c rejected: text
+flip 0x5cf rejected: text
+flip 0xfe rejected: text
+flip 0x291 rejected: text
+flip 0x31c rejected: text
+flip 0x342 rejected: text
+flip 0x572 rejected: text
+flip 0x5d5 rejected: text
+flip 0x617 rejected: text
+flip 0x89c rejected: text
+flip 0x945 rejected: text
+flip 0x975 rejected: text
+flip 0x97c rejected: text
+flip 0x987 rejected: text
+flip 0x997 rejected: text
+flip 0x9a9 rejected: text
+flip 0x9b2 rejected: text
+flip 0x9b9 rejected: text
+flip 0x9c4 rejected: text
+flip 0x9d6 rejected: text
+flip 0x9df rejected: text
+flip 0x9e5 rejected: text
+flip 0xa16 rejected: text
+flip 0xa28 rejected: text
+flip 0xa3c rejected: text
+flip 0xa44 rejected: text
+flip 0xa54 rejected: text
+flip 0xa61 rejected: text
+flip 0xa69 rejected: text
+flip 0xa6f rejected: text
+rejected: LSDA
+personality 0x5cad7b0 LSDA 0x373e28 ff9b4501400090060000900610eb1300a006eb0c00008b1310f314009d1310c81400af1319b01400ca1310ae1400dc130d9c1400b3140dc21401cb141aed1401e5141000007f000000000000
+rejected: CFI
+swap dedup cleanup 0x4c30ba0 for 0x4c30780 rejected: text
+personality 0x5cad7b0 LSDA 0x1c5ef4 ff9b4501400090060000900610eb1300a006eb0c00008b1310f314009d1310c81400af1319b01400ca1310ae1400dc130d9c1400b3140dc21401cb141aed1401e5141000007f000000000000
+FDE 0x10ad000 CIE 0x103d604 frame padding delta 0
+personality 0x5cad7b0 LSDA 0x1c421c ff9b4501400090060000900610eb1300a006eb0c00008b1310f314009d1310c81400af1319b01400ca1310ae1400dc130d9c1400b3140dc21401cb141aed1401e5141000007f000000000000
+FDE 0x10aac40 CIE 0x103d604 frame padding delta 0
+personality 0x5cad7b0 LSDA 0x372a68 ff9b4501400090060000900610eb1300a006eb0c00008b1310f314009d1310c81400af1319b01400ca1310ae1400dc130d9c1400b3140dc21401cb141aed1401e5141000007f000000000000
+FDE 0x12ef4dc CIE 0x103d604 frame padding delta 0
+personality 0x5cad7b0 LSDA 0x373e28 ff9b4501400090060000900610eb1300a006eb0c00008b1310f314009d1310c81400af1319b01400ca1310ae1400dc130d9c1400b3140dc21401cb141aed1401e5141000007f000000000000
+FDE 0x12f0e18 CIE 0x103d604 frame padding delta 0
+8 units direct helper 0x1c5b080 87 fields 5 other differences []
+8 units direct helper 0x1c543b0 243 fields 5 other differences []
+8 units direct helper 0x1cbda10 1147 fields 16 other differences []
+8 units direct helper 0x28230c0 198 fields 6 other differences []
+8 units direct helper 0x2447830 938 fields 8 other differences []
+8 units direct helper 0x1c5b620 87 fields 5 other differences []
+8 units direct helper 0x4c30780 87 fields 5 other differences []
+8 units direct helper 0x4c29d30 243 fields 5 other differences []
+8 units direct helper 0x4c8ea00 1147 fields 16 other differences []
+8 units direct helper 0x59ce610 198 fields 6 other differences [41, 42, 43, 44, 45, 46, 47]
+8 units direct helper 0x51da3a0 938 fields 8 other differences []
+8 units direct helper 0x4c30ba0 87 fields 5 other differences []
+3 units direct helper 0x1c5b080 87 fields 5 other differences []
+3 units direct helper 0x1c543b0 243 fields 5 other differences []
+3 units direct helper 0x1cbda10 1147 fields 16 other differences []
+3 units direct helper 0x28230c0 198 fields 6 other differences [41, 42, 43, 44, 45, 46, 47]
+3 units direct helper 0x2447830 938 fields 8 other differences []
+3 units direct helper 0x1c5b620 87 fields 5 other differences []
+3 units direct helper 0x4c30780 87 fields 5 other differences []
+3 units direct helper 0x4c29d30 243 fields 5 other differences []
+3 units direct helper 0x4c8ea00 1147 fields 16 other differences []
+3 units direct helper 0x59ce610 198 fields 6 other differences []
+3 units direct helper 0x51da3a0 938 fields 8 other differences []
+3 units direct helper 0x4c30ba0 87 fields 5 other differences []
+rejected: message
+rejected: location
+rejected: path
