@@ -333,9 +333,9 @@ class CompactRootEvidenceTests(unittest.TestCase):
             pass
         rows = [(0, 0x100, 0x110, None, 0, b'')]
         self.assertEqual(subject.callsite_witness(rows, 0x102, 5), rows[0])
-        self.assertIsNone(subject.callsite_witness(rows, 0x108, 1))
+        self.assertIsNone(subject.callsite_witness(rows, 0x110, 1))
         for site, length in ((FakeInt(0x102), 5), (0x102, FakeInt(5)),
-                             (0x102, True), (256.0, 5), (0x102, 5.0)):
+                             (0x102, True), (256.0, 5), (0x102, 5.0), (-1, 1), (-256, 512)):
             with self.assertRaises(ValueError):
                 subject.callsite_witness(rows, site, length)
 
