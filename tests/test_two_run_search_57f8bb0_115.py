@@ -156,6 +156,23 @@ def run_tests():
         else:
             raise AssertionError("%s: expected ValueError" % label)
 
+    # keys container shape: bytes would be searched as byte
+    # values (head byte 10 matches key 10 below) and a dict by
+    # integer key; both refuse. The empty arm reads no record,
+    # so its keys shape stays unread, and a tuple array searches.
+    for label, bad_keys in (("bytes keys", b"\x0a\x14"),
+                            ("dict keys", {0: 10, 1: 20}),
+                            ("str keys", "ab")):
+        try:
+            two_run_search(0, 0, 2, bad_keys, 10)
+        except ValueError:
+            CHECKS.append(label)
+        else:
+            raise AssertionError("%s: expected ValueError" % label)
+    check("empty arm ignores keys shape",
+          two_run_search(0, 0, 0, b"\x0a\x14", 10), (1, 0))
+    check("tuple keys", two_run_search(0, 0, 2, (10, 20), 10), (0, 0))
+
     print("%d checks pass" % len(CHECKS))
 
 
