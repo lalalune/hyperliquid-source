@@ -1,0 +1,29 @@
+RE-001 #3906 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 pyelftools 0.33 capstone 5.0.7
+rustc 1.95.0 (59807616e 2026-04-14)
+callback 0x5a8e962 488b7b784885ff7405488b07ff10
+plain optional DailyLiner 475
+0x5a8e8a0 0x5a8ea8a four tables with optional callback and writer _ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17h808b38d0e5ceab78E 0x2d560 57eb2b9d3097a9f06033e9948a9c8f856ed137738f02c7cf7ede2895be2fd776
+caller 0x5a56f27 ff15e3ffa800 0x64e6f10 -> 0x5a8e8a0
+caller 0x5a56f45 ff25c5ffa800 0x64e6f10 -> 0x5a8e8a0
+caller 0x5a56f69 ff15a1ffa800 0x64e6f10 -> 0x5a8e8a0
+caller 0x5a56f80 ff158affa800 0x64e6f10 -> 0x5a8e8a0
+FDE 0x13ab744 CFI target/source 420e10420e18410e2083048e038f020375010e18420e10420e08460e20410e18420e10420e08410e200000 420e10420e18410e2083048e038f020375010e18420e10420e08460e20410e18420e10420e08410e200000 LSDA 0x3eb444 ff9b1d0117ce01028a03009a020cb60300a2030cb00301ae033c00007f000000
+field 69 9 -4 _rjem_sdallocx 0xba098 0x64df4a0 0x635de30 [152, 165]
+field 129 9 -4 _rjem_sdallocx 0xba098 0x64df4a0 0x635de30 [152, 165]
+field 160 9 -4 _rjem_sdallocx 0xba098 0x64df4a0 0x635de30 [152, 165]
+field 190 9 -4 _rjem_sdallocx 0xba098 0x64df4a0 0x635de30 [152, 165]
+field 269 9 -4 _rjem_sdallocx 0xba098 0x64df4a0 0x635de30 [152, 165]
+field 290 4 -4 _ZN53_$LT$main..Owned$u20$as$u20$core..ops..drop..Drop$GT$4drop17hc5c1eaf5ba0469d7E 0x2d280 0x5a4d200 0x5a4d200 [5, 360]
+field 350 9 -4 _rjem_sdallocx 0xba098 0x64df4a0 0x635de30 [152, 165]
+field 384 9 -4 _rjem_sdallocx 0xba098 0x64df4a0 0x635de30 [152, 165]
+field 405 4 -4 _ZN79_$LT$hashbrown..raw..RawTable$LT$T$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17h961d7429a0d83d20E 0x2d2c0 0x4ecfb90 0x4ecfb90 [59, 59]
+field 426 4 -4 _ZN53_$LT$main..Owned$u20$as$u20$core..ops..drop..Drop$GT$4drop17hc5c1eaf5ba0469d7E 0x2d280 0x5a4d200 0x5a4d200 [5, 360]
+field 434 9 -4 _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup 0xba1d0 0x64df4c0 0x1680cab [20, 20]
+field 449 4 -4 _ZN79_$LT$hashbrown..raw..RawTable$LT$T$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17ha90b26fec6c05ee4E 0x2d300 0x4ecfb50 0x4ecfb50 [54, 54]
+field 478 9 -4 _rjem_sdallocx 0xba098 0x64df4a0 0x635de30 [152, 165]
+field 486 4 -4 _Unwind_Resume 0xb1840 0x63f0a50 0x63f0a50 None
+raw 448 / 490 outside 434 rejected 490 flips, short, long
+control 0x4ecfb90 0x2d2c0 59 equal outside 54 free via 0x64df4a0
+control 0x4ecfb50 0x2d300 54 equal outside 49 free via 0x64df4a0
+writer wrapper e96bfdffff to 0x2cff0 source/target 450 360
+one rust-alloc FDE 490 raw 448 outside 434

@@ -1,0 +1,33 @@
+RE-001 #3906 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 pyelftools 0.33
+rustc 1.95.0 (59807616e 2026-04-14)
+caller 0x5a8bd0e e85d82fbff 0x5a43f70
+default rotation and cold threshold 88
+symbol _ZN4core3ptr176drop_in_place$LT$tokio..sync..mpsc..chan..Chan$LT$$LP$alloc..sync..Arc$LT$alloc..vec..Vec$LT$u8$GT$$GT$$C$std..time..Instant$RP$$C$tokio..sync..mpsc..bounded..Semaphore$GT$$GT$17h677e109e4f81a51fE 0x2b3a0 e39a35dd29cb13d72d4f7889fafbd0e6f54a8e57f3ac67207f292998566b5819
+target FDE 0x13a48fc 420e10420e18420e20410e28440e4083058c048e038f0202850e28410e20420e18420e10420e08430e40440e28410e20420e18420e10420e08410e40000000 LSDA ff9b190115200ea601002e8e010000bc0103c70101bf010e00007f00
+source CFI 420e10420e18420e20410e28440e4083058c048e038f0202850e28410e20420e18420e10420e08430e40440e28410e20420e18420e10420e08410e4000000000000000 LSDA ff9b190114202ca601004c700000bc0103c70101bf010e00007f0000
+field 27 9 -4 _ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17he4fe4692b93eb558E 0xb7988 0x64e4cb8 0x5a8e7c0
+field 42 4 -4 _ZN5tokio4sync4mpsc4list11Rx$LT$T$GT$3pop17h6c9a6218543582e3E 0x2b510 0x58193b0 -
+field 88 9 -4 _rjem_sdallocx 0xb7748 0x64df4a0 0x635de30
+field 195 4 -4 _Unwind_Resume 0xaf110 0x63f0a50 -
+field 201 9 -4 _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup 0xb7878 0x64df4c0 0x1680cab
+0x5a43f70 0x5a4403d raw 189 outside 185 flips rejected 205
+control 0x58193b0 478 raw 469 outside 466
+list.rs 57 416 45
+list.rs 65 416 45
+control 0x5a8e7c0 57 raw 51 outside 49
+ThinLTO force-import-all control only
+import diagnostics 180 including ['Error importing module: Failed to import function _Unwind_Backtrace due to None', 'Error importing module: Failed to import function _Unwind_DeleteException due to None']
+symbol _ZN4core3ptr176drop_in_place$LT$tokio..sync..mpsc..chan..Chan$LT$$LP$alloc..sync..Arc$LT$alloc..vec..Vec$LT$u8$GT$$GT$$C$std..time..Instant$RP$$C$tokio..sync..mpsc..bounded..Semaphore$GT$$GT$17h677e109e4f81a51fE 0x2b4d0 19f7b2bba5e41697367f601b16056be97cf36107bb71f92060a1ef2e15f6df69
+target FDE 0x13a48fc 420e10420e18420e20410e28440e4083058c048e038f0202850e28410e20420e18420e10420e08430e40440e28410e20420e18420e10420e08410e40000000 LSDA ff9b190115200ea601002e8e010000bc0103c70101bf010e00007f00
+source CFI 420e10420e18420e20410e28440e4083058c048e038f0202850e28410e20420e18420e10420e08430e40440e28410e20420e18420e10420e08410e4000000000000000 LSDA ff9b190115200ea601002e8e010000bc0103c70101bf010e00007f00
+field 27 9 -4 _ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17he4fe4692b93eb558E 0xb7a90 0x64e4cb8 0x5a8e7c0
+field 42 4 -4 _ZN5tokio4sync4mpsc4list11Rx$LT$T$GT$3pop17h6c9a6218543582e3E 0x2b640 0x58193b0 -
+field 88 9 -4 _rjem_sdallocx 0xb7808 0x64df4a0 0x635de30
+field 195 4 -4 _Unwind_Resume 0xaf1e0 0x63f0a50 -
+field 201 9 -4 _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup 0xb7980 0x64df4c0 0x1680cab
+0x5a43f70 0x5a4403d raw 189 outside 185 flips rejected 205
+control 0x58193b0 478 raw 469 outside 466
+list.rs 57 416 45
+list.rs 65 416 45
+control 0x5a8e7c0 57 raw 51 outside 49
+verified one rust-core window 205 bytes
