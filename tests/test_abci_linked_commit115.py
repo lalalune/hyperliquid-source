@@ -372,5 +372,28 @@ class LinkedCommitEvidenceTests(unittest.TestCase):
             packet.checked_windows(self.data, self.secs)
 
 
+class ExactBytesModelTests(unittest.TestCase):
+    def test_short_string_and_selector_require_exact_bytes(self):
+        class FakeBytes(bytes):
+            def __len__(self):
+                return 1
+        class FakeKey(bytes):
+            def __len__(self):
+                return 10
+        constants = {'string_small_base': 0xa0, 'string_small_limit': 32}
+        selector = {'key_length': 10,
+                    'key_first_u64': int.from_bytes(b'abci_sta', 'little'),
+                    'key_last_u16': int.from_bytes(b'te', 'little'),
+                    'matched_suffix': 'rmp', 'other_suffix': 'json'}
+        with self.assertRaises(ValueError):
+            packet.short_string(FakeBytes(b'x' * 40), constants)
+        with self.assertRaises(ValueError):
+            packet.select_suffix(FakeKey(b'abci_stateX'), selector)
+        self.assertEqual(packet.short_string(b'height', constants).hex(),
+                         'a6686569676874')
+        self.assertEqual(packet.select_suffix(b'abci_state', selector), 'rmp')
+        self.assertEqual(packet.select_suffix(b'abci_statX', selector), 'json')
+
+
 if __name__ == '__main__':
     unittest.main()
