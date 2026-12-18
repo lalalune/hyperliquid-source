@@ -1,0 +1,18 @@
+# Run with python3 -B from the repository root.
+import pathlib, tempfile, shutil, subprocess
+root=pathlib.Path.cwd()
+rel=pathlib.Path('research/work-items/RE-001-i11360-w14n48-read-return')
+p=root/rel
+files=[f for f in p.iterdir() if f.is_file()]
+with (p/'isolation.log').open('w') as log:
+    for label in ['short-', 'different-absolute-layout-']:
+        with tempfile.TemporaryDirectory(prefix=label,dir=p) as temp:
+            isolated=pathlib.Path(temp)
+            (isolated/rel).mkdir(parents=True)
+            for f in files:
+                if f.name!='isolation.log':shutil.copy2(f,isolated/rel/f.name)
+            for name in ['tools/x86_115.py','tools/elf_index.py','tools/fde_extents.py','artifacts/node/115/hl-node']:
+                dst=isolated/name;dst.parent.mkdir(parents=True,exist_ok=True)
+                shutil.copy2(root/name,dst)
+            log.write('Isolated layout '+label+'\n');log.flush()
+            subprocess.run(['python3','-B',str(isolated/rel/'replay.py')],cwd=isolated,stdout=log,stderr=subprocess.STDOUT,check=True)

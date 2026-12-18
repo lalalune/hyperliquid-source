@@ -1,0 +1,170 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "source_sha256": "1c4d3bac902aeefe670847a00e4a7b12e233f611fa9443536e21db18863277b1",
+  "rustc": "rustc 1.95.0 (59807616e 2026-04-14)",
+  "capstone": "5.0.7",
+  "flags": [
+    "--crate-type",
+    "lib",
+    "--emit=obj",
+    "-C",
+    "opt-level=3",
+    "-C",
+    "panic=abort",
+    "-C",
+    "relocation-model=static",
+    "-Z",
+    "tls-model=initial-exec"
+  ],
+  "RUSTC_BOOTSTRAP": "1",
+  "target_range": [
+    "0x3ced370",
+    "0x3ced3ac"
+  ],
+  "target_hex": "48c7c168fbffff64488b0425000000004801c86480790c007401c3534889fe64488b3c2500000000488dbf68fbffff4889c3e8093c22004889d85bc3",
+  "compiler_hex": "488b0d0000000064488b0425000000004801c86480790c007401c3534889fe64488b3c250000000048033d000000004889c3e8000000004889d85bc3",
+  "target_sha": "eba95519024cc25ad1d28672560ae583b8430a217dda92391e70e62e90a536d7",
+  "compiler_sha": "acffc28ebdba0d324ada661a1bfef8a481c1f8757f212e1b1c8bbb57b77b4922",
+  "target_length": 60,
+  "compiler_length": 60,
+  "comparison": "raw-equal-linked-wrapper",
+  "linked_hex": "48c7c168fbffff64488b0425000000004801c86480790c007401c3534889fe64488b3c2500000000488dbf68fbffff4889c3e8093c22004889d85bc3",
+  "linked_sha256": "eba95519024cc25ad1d28672560ae583b8430a217dda92391e70e62e90a536d7",
+  "linked_raw_equal_bytes": 60,
+  "tls_segment": {
+    "p_type": "PT_TLS",
+    "p_flags": 4,
+    "p_offset": 940,
+    "p_vaddr": 63889408,
+    "p_paddr": 63889408,
+    "p_filesz": 0,
+    "p_memsz": 1176,
+    "p_align": 4
+  },
+  "linker": "GNU ld (GNU Binutils for Ubuntu) 2.42",
+  "link_controls": [
+    {
+      "name": "wrong_tls_extent",
+      "result": "linked bytes differ",
+      "sha256": "9acfa20577058cda8429ecf77bad7a1d724cec4f0ba9828bbd0932b3c404cd24"
+    },
+    {
+      "name": "wrong_helper",
+      "result": "linked bytes differ",
+      "sha256": "eb55d28e010b0d3a0420388d69dc19cb39759e0da95446deea1ba9236b14dda0"
+    }
+  ],
+  "unannotated_length": 48,
+  "normalization_masks": [],
+  "relocations": [
+    {
+      "offset": 3,
+      "type": 22,
+      "symbol": "QUEUED_TLS",
+      "addend": -4
+    },
+    {
+      "offset": 43,
+      "type": 22,
+      "symbol": "QUEUED_TLS",
+      "addend": -4
+    },
+    {
+      "offset": 51,
+      "type": 4,
+      "symbol": "initialize",
+      "addend": -4
+    }
+  ],
+  "static_fixtures": 3072,
+  "target_instructions": 15,
+  "compiler_instructions": 15,
+  "controls": [
+    {
+      "name": "tls_offset",
+      "offset": 3,
+      "replacement": 105,
+      "result": "rejected outside transfer domain"
+    },
+    {
+      "name": "flag_offset",
+      "offset": 22,
+      "replacement": 13,
+      "result": "rejected outside transfer domain"
+    },
+    {
+      "name": "flag_value",
+      "offset": 23,
+      "replacement": 1,
+      "result": "unequal transfer"
+    },
+    {
+      "name": "reverse_guard",
+      "offset": 24,
+      "replacement": 117,
+      "result": "unequal transfer"
+    },
+    {
+      "name": "skip_call_branch",
+      "offset": 25,
+      "replacement": 32,
+      "result": "rejected outside transfer domain"
+    },
+    {
+      "name": "incoming_argument",
+      "offset": 30,
+      "replacement": 255,
+      "result": "unequal transfer"
+    },
+    {
+      "name": "initializer_pointer",
+      "offset": 43,
+      "replacement": 105,
+      "result": "unequal transfer"
+    },
+    {
+      "name": "return_save",
+      "offset": 49,
+      "replacement": 203,
+      "result": "unequal transfer"
+    },
+    {
+      "name": "helper_target",
+      "offset": 51,
+      "replacement": 10,
+      "result": "rejected outside transfer domain"
+    },
+    {
+      "name": "return_pointer",
+      "offset": 57,
+      "replacement": 240,
+      "result": "unequal transfer"
+    },
+    {
+      "name": "callee_restore",
+      "offset": 58,
+      "replacement": 89,
+      "result": "rejected outside transfer domain"
+    },
+    {
+      "name": "truncated",
+      "result": "incomplete extent/CFG"
+    },
+    {
+      "name": "extended",
+      "result": "incomplete extent/CFG"
+    },
+    {
+      "name": "QUEUED_TLS_3_addend",
+      "result": "relocation rejected"
+    },
+    {
+      "name": "QUEUED_TLS_43_addend",
+      "result": "relocation rejected"
+    },
+    {
+      "name": "initialize_51_addend",
+      "result": "relocation rejected"
+    }
+  ]
+}

@@ -1,0 +1,97 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "functions": [
+    {
+      "start": "0x6129f60",
+      "end": "0x612a000",
+      "fde_section_offset": 3604848,
+      "sha256": "9bd09307422f5e06b99d3631e0c5b6ddfad78cb5258524275fc78caaf20d07fe",
+      "bytes": 160,
+      "transfers": [
+        [
+          "0x6129f85",
+          "je",
+          "0x6129ff0"
+        ],
+        [
+          "0x6129f8b",
+          "jne",
+          "0x6129fe0"
+        ],
+        [
+          "0x6129fb6",
+          "je",
+          "0x6129fd8"
+        ],
+        [
+          "0x6129fc5",
+          "jbe",
+          "0x6129fd8"
+        ],
+        [
+          "0x6129fcc",
+          "jmp",
+          "0x612ce10"
+        ],
+        [
+          "0x6129fe7",
+          "je",
+          "0x6129f8d"
+        ],
+        [
+          "0x6129fed",
+          "jmp",
+          "0x6129f8d"
+        ],
+        [
+          "0x6129ff9",
+          "call",
+          "0x6129d90"
+        ],
+        [
+          "0x6129ffe",
+          "jmp",
+          "0x6129f8d"
+        ]
+      ]
+    },
+    {
+      "start": "0x612a000",
+      "end": "0x612a01a",
+      "fde_section_offset": 3604884,
+      "sha256": "59c86e9a3c418679b398a61cacf9f10c466f2a866fefdc8b4521293089307cbc",
+      "bytes": 26,
+      "transfers": [
+        [
+          "0x612a00c",
+          "call",
+          "0x63f11d0"
+        ],
+        [
+          "0x612a015",
+          "jmp",
+          "0x6129f60"
+        ]
+      ]
+    },
+    {
+      "start": "0x612ce10",
+      "end": "0x612ce2f",
+      "fde_section_offset": 3605548,
+      "sha256": "c78bee61f9f90dd325aef1643a48673d7231d4c80798aa1f950a34beff4a2780",
+      "bytes": 31,
+      "transfers": [
+        [
+          "0x612ce28",
+          "je",
+          "0x612ce2e"
+        ]
+      ]
+    }
+  ],
+  "swap_plt": {
+    "address": "0x63f11d0",
+    "symbol": "_ZNSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEE4swapERS4_"
+  },
+  "byte_corruption_controls": 217
+}

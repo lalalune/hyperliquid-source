@@ -1,0 +1,40 @@
+$ python3 xrefs.py
+0x458700 44 lea sites ['0x14c2880', '0x3bc9b20', '0x43ce420', '0x43ceec0', '0x43cfec0', '0x43d1670', '0x43d1fd0', '0x43d2b20', '0x43d3610', '0x43d4360', '0x43d5340', '0x43d5b60', '0x43d6b60', '0x43d7c40', '0x43d83c0', '0x43d9000', '0x43da2a0', '0x43dad60', '0x43db810', '0x4426e90', '0x44278e0', '0x4428520', '0x44297f0', '0x442a240', '0x442b240', '0x442baa0', '0x442c450', '0x4436d70', '0x44377a0', '0x4438050', '0x44389c0', '0x44396b0', '0x443a790', '0x443b000', '0x443b950', '0x443c780', '0x443d650', '0x44ffa30', '0x4500670', '0x4501a30', '0x4502910', '0x4503770', '0x564d360', '0x57d15b0']
+0x64ab968 1 lea sites ['0x564d360']
+0x64b1120 1 lea sites ['0x57d15b0']
+0x63fa528 1 lea sites ['0x14c2880']
+0x6479890 1 lea sites ['0x3bc9b20']
+0x648e198 40 lea sites ['0x43ce420', '0x43ceec0', '0x43cfec0', '0x43d1670', '0x43d1fd0', '0x43d2b20', '0x43d3610', '0x43d4360', '0x43d5340', '0x43d5b60', '0x43d6b60', '0x43d7c40', '0x43d83c0', '0x43d9000', '0x43da2a0', '0x43dad60', '0x43db810', '0x4426e90', '0x44278e0', '0x4428520', '0x44297f0', '0x442a240', '0x442b240', '0x442baa0', '0x442c450', '0x4436d70', '0x44377a0', '0x4438050', '0x44389c0', '0x44396b0', '0x443a790', '0x443b000', '0x443b950', '0x443c780', '0x443d650', '0x44ffa30', '0x4500670', '0x4501a30', '0x4502910', '0x4503770']
+
+$ python3 verify.py --rebuild  (rustc 1.95.0, RE-008 harness, bin two)
+[
+ {
+  "reader": "0x564d360",
+  "length_raw_equal": 32,
+  "pointer_file_bytes_equal": 32,
+  "relocated_slots_equal": 4,
+  "sections_equal": true
+ },
+ {
+  "reader": "0x57d15b0",
+  "length_raw_equal": 32,
+  "pointer_file_bytes_equal": 32,
+  "relocated_slots_equal": 4,
+  "sections_equal": true
+ },
+ {
+  "reader": "0x14c2880",
+  "length_raw_equal": 32,
+  "pointer_file_bytes_equal": 32,
+  "relocated_slots_equal": 4,
+  "sections_equal": true
+ }
+]
+OK
+
+$ python3 verify.py
+OK
+$ python3 -m unittest tests.test_constants_chain_name_tables_115
+Ran 4 tests in 1.286s
+
+OK

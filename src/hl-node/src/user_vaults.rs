@@ -32,6 +32,8 @@ use crate::sub_accounts::moment;
 use crate::trades::{Venue, main_dex};
 use crate::usd;
 
+mod equities;
+
 /// The tag words of router arms 7, 42, 43 and 44.
 const CREATE: u64 = 0x86 + 7;
 const DISTRIBUTE: u64 = 0x86 + 42;
@@ -47,6 +49,13 @@ pub struct Vaults {
     rows: BTreeMap<Address, Vault>,
     /// Time of the last `vaultTransfer` of anyone, at +0x42a0.
     last_transfer: Option<Moment>,
+}
+
+/// A leadingVaults row at 0x2ed8b10, in wire order.
+#[derive(serde::Serialize)]
+pub(crate) struct LeadingVault<'a> {
+    address: String,
+    name: &'a str,
 }
 
 /// What the actions change. An error of one is a #115 tag.
@@ -85,6 +94,19 @@ impl WithdrawalBook for NoOrders {
 impl Vaults {
     pub fn get(&self, address: &Address) -> Option<&Vault> {
         self.rows.get(address)
+    }
+
+    /// 0x23703e0 collects the table key and name in key order. A closed
+    /// vault still has the vault role but is omitted here.
+    pub(crate) fn leading(&self, leader: &Address) -> Vec<LeadingVault<'_>> {
+        self.rows
+            .iter()
+            .filter(|(_, vault)| vault.leader == *leader && !vault.closed)
+            .map(|(key, vault)| LeadingVault {
+                address: crate::engine::format_hex_20(key),
+                name: &vault.name,
+            })
+            .collect()
     }
 
     /// Run an action of `user`. The outer error refuses the block. The answer is

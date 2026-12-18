@@ -1,0 +1,21 @@
+cwd research/work-items/RE-007-node115-dex-registry-json-value-rmp-tuples
+$ python3 verify.py
+0x22875c0..0x22877eb 555 B: 522 raw equal, 40 relocation, 515 single-byte changes rejected
+0x228d540..0x228d76b 555 B: 523 raw equal, 40 relocation, 515 single-byte changes rejected
+0x41bbdb0..0x41bbfdb 555 B: 520 raw equal, 40 relocation, 515 single-byte changes rejected
+0x41c3de0..0x41c400b 555 B: 521 raw equal, 40 relocation, 515 single-byte changes rejected
+0x5311c00..0x5311e2b 555 B: 521 raw equal, 40 relocation, 515 single-byte changes rejected
+0x531b240..0x531b46b 555 B: 523 raw equal, 40 relocation, 515 single-byte changes rejected
+PASS 6 windows, 3330 B, 3130 raw equal, 240 relocation
+exit 0
+
+$ python3 verify.py --rebuild
+rebuild reproduces bodies.bin and the relocation lists
+0x22875c0..0x22877eb 555 B: 522 raw equal, 40 relocation, 515 single-byte changes rejected
+0x228d540..0x228d76b 555 B: 523 raw equal, 40 relocation, 515 single-byte changes rejected
+0x41bbdb0..0x41bbfdb 555 B: 520 raw equal, 40 relocation, 515 single-byte changes rejected
+0x41c3de0..0x41c400b 555 B: 521 raw equal, 40 relocation, 515 single-byte changes rejected
+0x5311c00..0x5311e2b 555 B: 521 raw equal, 40 relocation, 515 single-byte changes rejected
+0x531b240..0x531b46b 555 B: 523 raw equal, 40 relocation, 515 single-byte changes rejected
+PASS 6 windows, 3330 B, 3130 raw equal, 240 relocation
+exit 0

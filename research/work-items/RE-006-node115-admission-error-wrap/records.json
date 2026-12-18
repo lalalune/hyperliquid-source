@@ -1,0 +1,94 @@
+{
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "bodies_sha256": "f6feeb6b1f1a5ecf83a2fbdeed7cda540e0e07810356741f7b755cd026dc903f",
+ "records": [
+  {
+   "id": "node115-re006-admerr-2894640",
+   "label": "Order admission error wrap: variant 0xc8 with the spot asset id and the inner error (0x2894640)",
+   "component": "orderbook",
+   "dependency": null,
+   "start": 42550848,
+   "end": 42550952,
+   "symbol": "_ZN15admission_error4wrap17hcfe470d30ca1c7d5E",
+   "source_offset": 0,
+   "source_body_sha256": "f6feeb6b1f1a5ecf83a2fbdeed7cda540e0e07810356741f7b755cd026dc903f",
+   "raw_equal_bytes": 93,
+   "relocations": [
+    {
+     "offset": 27,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN15admission_error4meta11external_id17hb48655cd11bdac0fE",
+     "destination": 74100272,
+     "section": ".text",
+     "callee_bytes": 526,
+     "callee_equal": false
+    },
+    {
+     "offset": 92,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_rjem_sdallocx",
+     "destination": 105772192,
+     "section": ".got"
+    },
+    {
+     "offset": 100,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_Unwind_Resume",
+     "destination": 104794704,
+     "section": ".plt",
+     "plt": true
+    }
+   ]
+  },
+  {
+   "id": "node115-re006-admerr-517a600",
+   "label": "Order admission error wrap: variant 0xc8 with the spot asset id and the inner error (0x517a600)",
+   "component": "orderbook",
+   "dependency": null,
+   "start": 85435904,
+   "end": 85436008,
+   "symbol": "_ZN15admission_error4wrap17hcfe470d30ca1c7d5E",
+   "source_offset": 0,
+   "source_body_sha256": "f6feeb6b1f1a5ecf83a2fbdeed7cda540e0e07810356741f7b755cd026dc903f",
+   "raw_equal_bytes": 92,
+   "relocations": [
+    {
+     "offset": 27,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN15admission_error4meta11external_id17hb48655cd11bdac0fE",
+     "destination": 74100272,
+     "section": ".text",
+     "callee_bytes": 526,
+     "callee_equal": false
+    },
+    {
+     "offset": 92,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_rjem_sdallocx",
+     "destination": 105772192,
+     "section": ".got"
+    },
+    {
+     "offset": 100,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_Unwind_Resume",
+     "destination": 104794704,
+     "section": ".plt",
+     "plt": true
+    }
+   ]
+  }
+ ]
+}

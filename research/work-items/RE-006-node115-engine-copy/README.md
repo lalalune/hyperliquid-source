@@ -40,8 +40,9 @@ length (`0x54df920`/`0x54e03e0` 580/600 instructions, `0x5580d10`/`0x55806e0`
 
 Observation: every exchange field from `0x7c0` up sits 0xb70 bytes higher
 for the copy, and the fields below (`+0x38` next ID, `+0x60` clock,
-`+0x3f0`) stay. Unknown: which exchange type owns the second layout; the
-names are not in the binary near these functions.
+`+0x3f0`) stay. `src/clearinghouse/src/asset_mark.rs` already names the two owners
+`ExchangeDexes` (clearinghouses at `+0x7c0`) and `WideDexes` (`+0x1330`)
+from the mark readers. Unknown: which exchange type uses the wide layout.
 
 ### Replay (`copy_replay.py`)
 
@@ -54,9 +55,9 @@ those bytes stops the run.
 
 Result, from `copy_replay.log`:
 
-* All **85 sequences, 790 operations and 8,982 lines** that the copy prints
+* All **85 sequences, 790 operations and 10,447 lines** that the copy prints
   equal `src/exchange/tests/data/whole_call_115.tsv` (sha256
-  `761cbf6b…7c9d07`), the vectors that `Exchange::execute_perp_limit` and
+  `9b82eafb…dd74c8`, including the event records), the vectors that `Exchange::execute_perp_limit` and
   `Exchange::cancel_perp_rest` already match in
   `src/exchange/tests/whole_call_115.rs`.
 * 240 functions and 6,690,229 instructions, the same counts as the original
@@ -127,5 +128,5 @@ python3 -B -m unittest tests.test_engine_copy_115
 
 Check run for this packet: `python3 -B
 research/work-items/RE-006-node115-whole-match-call/verify.py` (unchanged
-output, `ok 761cbf6b…`), the Rust suites `node115-orderbook`, `exchange
+output, `ok 9b82eafb…`), the Rust suites `node115-orderbook`, `exchange
 --test whole_call_115` and `hl-node --test perp_orders`.

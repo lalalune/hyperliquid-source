@@ -1,0 +1,30 @@
+{
+  "base_commit": "07fa984dcc0d5e150df2c7fcfcd834218d74f07c",
+  "tools": {
+    "python": "3.12.3",
+    "capstone": "5.0.7",
+    "pyelftools": "0.33",
+    "objdump": "GNU objdump (GNU Binutils for Ubuntu) 2.42"
+  },
+  "selected_target": "0x2e8ac00..0x2e8afb9",
+  "registry_overlaps": [],
+  "readme_mentions": [
+    "RE-001-i11388-w11n47-connector-arc (unresolved callee only)"
+  ],
+  "public_hyper_source_in_checkout": "not found; no networking used",
+  "exploratory_candidates": [
+    {
+      "flags": "opt-level=3 overflow-checks=yes (default inline threshold)",
+      "drop_length": 201,
+      "separate_dying_next_length": 922
+    },
+    {
+      "flags": "opt-level=3 overflow-checks=yes llvm-args=--inline-threshold=500",
+      "drop_length": 1274
+    },
+    {
+      "flags": "opt-level=3 overflow-checks=yes llvm-args=--inline-threshold=600",
+      "drop_length": 911
+    }
+  ]
+}

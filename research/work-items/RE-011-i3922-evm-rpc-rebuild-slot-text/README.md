@@ -115,3 +115,11 @@ unwind closure remain outside this change. Existing dependencies are built,
 not independently revalidated in full. No acceptance gate change requested.
 Next: recover non-string JsonStorageKey admission and its native error projection
 without broadening this string-only evidence into a complete RPC claim.
+
+## Integrated storage parameters
+
+The original handler hash was `ff36759c8becbfc99e096f54ec2c759055291fe91650afabec9f3667225f54b5`.
+The new source pin includes the [numeric and array slot parser](../RE-011-i3922-evm-rpc-rebuild-slot-values/README.md)
+and [named parameter adapter](../RE-011-i3922-evm-rpc-rebuild-storage-named/README.md).
+Those packets test the additional input forms. The original text parser and
+its archived target observations are unchanged.

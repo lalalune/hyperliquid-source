@@ -1,0 +1,164 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "target_extent": [
+    "0x60e2d0",
+    "0x60e2fe"
+  ],
+  "target_file_offset": "0x60e2d0",
+  "payload_hex": "616c6c20617373657473206d7573742062652068616c746564206265666f72652064697361626c696e6720646578",
+  "target_occurrences": [
+    "0x60e2d0",
+    "0x929eea"
+  ],
+  "code_range": [
+    "0x2c49c9a",
+    "0x2c49cec"
+  ],
+  "code_hex": "bd2e000000bf2e000000ff15d65789034885c00f84b22a00004989c50f100531469cfd0f11401e0f100518469cfd0f114010f30f6f05fc459cfdf30f7f0066bbf000bd2e00000041be2e000000e9a70f0000",
+  "disassembly": [
+    "2c49c9a: bd2e000000 mov ebp, 0x2e",
+    "2c49c9f: bf2e000000 mov edi, 0x2e",
+    "2c49ca4: ff15d6578903 call qword ptr [rip + 0x38957d6]",
+    "2c49caa: 4885c0 test rax, rax",
+    "2c49cad: 0f84b22a0000 je 0x2c4c765",
+    "2c49cb3: 4989c5 mov r13, rax",
+    "2c49cb6: 0f100531469cfd movups xmm0, xmmword ptr [rip - 0x263b9cf]",
+    "2c49cbd: 0f11401e movups xmmword ptr [rax + 0x1e], xmm0",
+    "2c49cc1: 0f100518469cfd movups xmm0, xmmword ptr [rip - 0x263b9e8]",
+    "2c49cc8: 0f114010 movups xmmword ptr [rax + 0x10], xmm0",
+    "2c49ccc: f30f6f05fc459cfd movdqu xmm0, xmmword ptr [rip - 0x263ba04]",
+    "2c49cd4: f30f7f00 movdqu xmmword ptr [rax], xmm0",
+    "2c49cd8: 66bbf000 mov bx, 0xf0",
+    "2c49cdc: bd2e000000 mov ebp, 0x2e",
+    "2c49ce1: 41be2e000000 mov r14d, 0x2e",
+    "2c49ce7: e9a70f0000 jmp 0x2c4ac93"
+  ],
+  "loads": [
+    {
+      "site": "0x2c49cb6",
+      "bytes": "0f100531469cfd",
+      "destination": "0x60e2ee",
+      "width": 16
+    },
+    {
+      "site": "0x2c49cc1",
+      "bytes": "0f100518469cfd",
+      "destination": "0x60e2e0",
+      "width": 16
+    },
+    {
+      "site": "0x2c49ccc",
+      "bytes": "f30f6f05fc459cfd",
+      "destination": "0x60e2d0",
+      "width": 16
+    }
+  ],
+  "store_offsets": [
+    30,
+    16,
+    0
+  ],
+  "length_sites": [
+    "0x2c49c9a",
+    "0x2c49c9f",
+    "0x2c49cdc",
+    "0x2c49ce1"
+  ],
+  "duplicate_storage": [
+    {
+      "extent": [
+        "0x60e2d0",
+        "0x60e2fe"
+      ],
+      "file_offset": "0x60e2d0",
+      "dynamic_addends": []
+    },
+    {
+      "extent": [
+        "0x929eea",
+        "0x929f18"
+      ],
+      "file_offset": "0x929eea",
+      "dynamic_addends": []
+    }
+  ],
+  "dynamic_relocations": [],
+  "dynamic_addends": [],
+  "objects": [
+    {
+      "member": "exchange-f8f18b2365be3590.exchange.e06c317288956c76-cgu.01.rcgu.o",
+      "section": ".rodata..Lanon.ca05ccbea8ecd2a7a6a94031ec727e8b.91",
+      "section_size": 46,
+      "flags": 2,
+      "entry_size": 0,
+      "offset": 0,
+      "bytes": "616c6c20617373657473206d7573742062652068616c746564206265666f72652064697361626c696e6720646578",
+      "relocations": [
+        {
+          "owner": ".text._ZN8exchange4halt50_$LT$impl$u20$exchange..orchestrator..Exchange$GT$11disable_dex17hf08cbf52901c9201E",
+          "offset": "0x278",
+          "type": 2,
+          "addend": -4,
+          "symbol_value": 0,
+          "destination_offset": 0
+        }
+      ]
+    }
+  ],
+  "linked_extent": [
+    "0x18c90",
+    "0x18cbe"
+  ],
+  "linked_method": [
+    "0x1ff40",
+    "0x201e8"
+  ],
+  "linked_references": [
+    {
+      "site": "0x201b8",
+      "destination": "0x18c90",
+      "type": 2,
+      "addend": 476,
+      "symbol": ""
+    }
+  ],
+  "suffixes": [
+    {
+      "length": 16,
+      "target_occurrences": [
+        "0x60e2ee",
+        "0x929f08"
+      ],
+      "linked_occurrences": [
+        "0x18cae"
+      ]
+    },
+    {
+      "length": 13,
+      "target_occurrences": [
+        "0x60e2f1",
+        "0x929f0b"
+      ],
+      "linked_occurrences": [
+        "0x18cb1"
+      ]
+    }
+  ],
+  "controls_rejected": 61,
+  "masks": [],
+  "inputs": {
+    "src/exchange/src/halt.rs": "29c310b39db0b1bfa00e5b049e80eb0db639bef109f99a3a9d1839e437c37ab0",
+    "src/exchange/Cargo.toml": "97d6d15417e954e24ab2da6156beedd9de133924fbdab6e4778da2d0cf66751d",
+    "src/exchange/Cargo.lock": "8587640e60c23a7eb20fcac911d8b1321144ede825f4ff5d961d7f758194b402",
+    "src/exchange/tests/stake_gate.rs": "96fc0950d92254b1e4db99155ad236c7f52833910eb02ea91bf8b557a224d4c3"
+  },
+  "tools": {
+    "rustc": "rustc 1.95.0 (59807616e 2026-04-14)",
+    "ld": "GNU ld (GNU Binutils for Ubuntu) 2.42",
+    "ar": "GNU ar (GNU Binutils for Ubuntu) 2.42",
+    "python": "3.12.3",
+    "capstone": "5.0.7",
+    "pyelftools": "0.33"
+  },
+  "metadata_controls_rejected": 2
+}

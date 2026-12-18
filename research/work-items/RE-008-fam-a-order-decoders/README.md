@@ -4,11 +4,11 @@ Target: Linux x86-64 `artifacts/node/115/hl-node`, SHA-256
 `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`.
 Question: which record definitions make `#[derive(Deserialize)]` produce the
 node's large decoders for 21 named records (210 functions, 1,188,786 bytes)?
-Issues: orderbook #3915, action-wire #3912, evm #3918, exchange #3919.
+Issues: orderbook #3915, action-wire #3912, evm #3918, exchange #3919, abci #3923.
 
 ## Result
 
-143 complete functions, 585,039 bytes, 546,570 raw-equal, from 44 compiled bodies.
+149 complete functions, 646,739 bytes, 604,314 raw-equal, from 46 compiled bodies.
 
 | Component | Record | Functions | Bytes |
 |---|---|---:|---:|
@@ -18,6 +18,7 @@ Issues: orderbook #3915, action-wire #3912, evm #3918, exchange #3919.
 | evm | ReadPrecompileResult | 2 of 2 | 5,730 |
 | orderbook | BookOrder | 16 of 16 | 96,284 |
 | orderbook | OrderCore | 12 of 16 | 64,452 |
+| orderbook | Book | 6 of 16 | 61,700 |
 | orderbook | TrailingStopOrder | 16 of 16 | 57,620 |
 | orderbook | WaitingTwap | 16 of 16 | 56,556 |
 | orderbook | TriggerOrder | 16 of 16 | 49,398 |
@@ -48,6 +49,25 @@ Issues: orderbook #3915, action-wire #3912, evm #3918, exchange #3919.
   inlined; they equal `deserialize_newtype_struct::<BookOrders>` of this build.
   `plan.json` accepts that name for them (`also`). The 0x1a78 copies are the
   Slab reader itself, called twice from each 0x361f Book reader.
+- `Book.last_trade_px` is a required `Px`, not an option: its sequence element
+  decoder 0x3b6da90 expects `tuple struct Px` and tests the value against zero,
+  and the map reader has a missing-field error for it. With that, the sequence
+  readers 0x2fac6e0 and 0x2fad290 differ only in the linker's TLS rewrite
+  (next point).
+- The 0xba6 Book readers load the `RandomState` key cache of the default
+  `cloid_tracker` with `mov r13, [rip+x@GOTTPOFF]`; the static link rewrote it
+  to `mov r13, imm32` (initial-exec to local-exec). The census accepts exactly
+  that rewrite through the registry's own rule (`gottpoff-ie-le` in
+  `tools/byte_progress.py`, the rule RE-012-node115-tcp-write-polls/replay.py
+  applies), records it on the relocation as `relaxation`, and `--verify` flips
+  each of the three rewritten bytes on both sides as a corruption control.
+- Book user states are rows of 0x70 bytes (`user_states` drop 0x458e360), so the
+  in-memory `BookUserState` is 0x58 bytes. Its drop 0x452c1b0 frees a set, a
+  vector of 8-byte items and a map of 224-byte rows, the size of
+  `(Oid, UntriggeredOrder)`, and leaves one 8-byte word. With a 0x58-byte state
+  the four 0x366e MessagePack readers equal the target. The conversion from
+  `UserStateSerde` (inlined in 0x3157750) is not reconstructed; `book.rs` keeps
+  only the layout and no function of that conversion is credited.
 - A duration is accepted in `0.0..infinity` (0x2787b70 and inline in 0x184a3e0).
 
 ## Method and limits
@@ -56,14 +76,16 @@ Issues: orderbook #3915, action-wire #3912, evm #3918, exchange #3919.
 target's field names, length errors, store offsets and callees, starting from
 the types of RE-008, RE-010 and RE-002-node115-deps-wave-content. Both are built
 with rustc 1.95.0, ThinLTO and 16 codegen units. `census.py` keeps a function only if it covers
-a complete unwind range, equals the target outside relocated four-byte fields,
+a complete unwind range, equals the target outside relocated four-byte fields
+(and the exact three-byte TLS rewrite described above, two Book functions),
 names the claimed record in its symbol, and every relocated field leads to the
 same kind of object, with equal constants and jump tables. Calls are checked
 to reach a function start; their identity is not proven. One compiled body is
 used for every copy that equals it. The wire decoders are instances of serde's
 private `ContentDeserializer::deserialize_struct` with the record's derived
 visitor inlined; they are attributed to the record's owner. Type names not
-found in the target, and the error type's payload, are stand-ins. The converters and
+found in the target, the error type's payload, and the nested types the
+Book readers call (whose bodies are not compared), are stand-ins. The converters and
 the text parser in `wires/` only fix call shapes and are not credited.
 
 The 0x3f..0x41 JSON copies come from `build.sh second`: as in RE-010, two extra
@@ -80,11 +102,11 @@ What was tried, for the next attempt:
   reader (`#[inline(never)]`) moved the MessagePack copy from 0x1b89 to 0x1b0f
   and did not help; it was not kept. The JSON copies still differ where the
   nested `TwapSchedule` value is kept in pieces (0x1e99906).
-- `Book`: the sequence readers 0xba6 differ by a TLS access the linker relaxed
-  (`mov reg, imm32` against `mov reg, [rip]`), which the census cannot mask, and
-  by drop-flag order. The 0x361f readers call the Slab reader 0x17ef280 twice,
-  which needs the `BookOrders` wrapper inlined into Book; no unit count did
-  that. 0xdc is the variant whose first field fails inline.
+- `Book`: the remaining readers are the 0x361f MessagePack readers, which call
+  the Slab reader 0x17ef280 twice (the `BookOrders` wrapper inlined into Book;
+  no unit count did that), the JSON readers 0x341e and 0x34ae (one extra
+  0x110-byte vector free that the target shares with another path), and 0xdc,
+  the variant whose first field fails inline.
 - `UserStates`: field order is `user_to_state`, `users_with_positions`,
   `check_all_users_for_liquidatables`, `asset_to_oi_szi`, `open_order_tracker`,
   `ar` (from the sequence reader's callees). The target inlines one
@@ -96,11 +118,64 @@ What was tried, for the next attempt:
   way round does not change the build.
 - `ModifyWire` 0xb06, `ModifyAction` 0xea0, `PerpData` 0x3d3 and
   `TwapSchedule` 0x494 are copies with a different inlining of one helper.
-- `Locus` and `Exchange` are not built. Their field names are in
-  RE-008-abci-state-fields-115; the small readers (0x2e7, 0xe1, 0x5a2) need the
-  result layout (error tag 2 at offset 0) and the first fields' types.
+- `Locus` is built (`state/l/src/locus.rs`) and its layout equals the node's,
+  but none of its 8 readers matches yet; see below. `Exchange` is not built.
 - The JSON-RPC `Request` (0x1f1ce50) is a dependency type and is not in the
   plan; the draft in `state/l/src/family.rs` is 0x1f bytes longer.
+
+## Locus and Exchange
+
+[`state-fields/fields.py`](state-fields/fields.py) reads the element decoders
+of the two MessagePack-bytes sequence readers (Locus 0x2fc21d0, Exchange
+0x2fe66b0) and writes [`state-fields/fields.tsv`](state-fields/fields.tsv): for
+each element its box offset (from RE-008-locus-msc-fields-115 and
+RE-008-abci-state-fields-115), the call site and decoder, the type name the
+decoder gives serde's `Expected` (`struct BolePool`, `tuple struct Px`, ...),
+and whether a missing element is an `invalid_length` error. That element k is
+the k-th listed call site is inferred from their order and from those error
+indices. The Locus result agrees with the missing-field errors of its map
+reader 0x1ac8460: only `uaR` and `msc` have defaults.
+
+Locus (`state/l/src/locus.rs`, 0xba0 bytes): `ctx` Context, `cls`
+`Clearinghouses` (a vector of 0x510-byte `Clearinghouse`, 19 elements), `scl`
+SpotClearinghouse, `ftr` FeeTracker, `ust` a sequenced map of `UserState`
+(0x60-byte entries, values without drop glue), `chn` enum Chain, `pdl` bool,
+`uaR` map from user to a sequence of items (0x30-byte rows; the drop 0x30152f0
+is assigned to `uaR` because `vlt` is the map with 0xd0-byte rows), `blp` BolePool (22
+elements, taken from RE-008-alt-state-type-decoders), `qus` a set of addresses,
+`ctr` ExchangeCounters, `uac` a sequenced map with 0xe8-byte entries and plain
+0xc8-byte values, `vlt` map with 0xd0-byte rows whose values have drop glue (drop 0x30336a0; the
+byte at row +0xb7 is read in RE-008-move-token-leg-115),
+`hcm` Hip3CrossMarginTradingMode, `pmu` u64, `msc` LocusMisc (defaults, `apw`
+0.4). With these sizes the compiler places all 16 fields at the node's box
+offsets; `cargo check --features sizes` in `state/` asserts every offset and
+size. The `Clearinghouse`, `ust` value, `uac` value and `vlt` value are
+stand-ins of the right size and drop shape. The 0.4 default of `apw` is kept by
+a transparent `Apw` newtype; a hand-written `Default` for `LocusMisc` instead
+added a 0x40-byte stack slot to the sequence reader.
+
+State of the Locus readers in this build: the sequence reader 0x2fc21d0 has the
+same length (0x13e6) and 88 differing bytes, all in the `msc` element and its
+default (which of the three flags is kept in a register, and the order of the
+deque's `head` and `len` slots). The MessagePack readers are 0x5c62 bytes
+against 0x5c5d and 0x5cfa, the JSON readers 0x4885 against 0x4581 and 0x453e.
+0xe1 (0x4814850) and 0x2e7 (0x183c570) are sequence readers in which the first
+one or three element decoders are inlined and fail on a byte; they depend on
+where the compiler inlines.
+
+Exchange (59 elements, all types in `fields.tsv`): `locus` Locus,
+`perp_dexs` tuple struct PerpDexs, `spot_books` tuple struct Books, six
+`BucketGuard` fields, `last_hlp_cancel_time`, `post_only_until_time` and `lvt`
+are `Time`, `scheduled_freeze_height`, `hlp_start_of_day_account_value`, the
+three gas auctions, `partial_liquidation_cooldown` and `pmi` are options,
+`initial_usdc_evm_system_balance` is `Wei`, `lhvt` and `advt` are
+`HashSignatureTracker`, `msc` is `ExchangeMisc`. Elements 29, 32, 36 and 43 to
+55 and 57 have defaults. The largest Exchange readers are the MessagePack map
+readers 0x1850600 and 0x4827e70 (60,709 bytes each) and 0x2fd7260 (62,530
+bytes), called from 0x199ce60, 0x49da420 and 0x32caf70; they begin with the
+`locus` key and call the Locus readers 0x1ac8460, 0x49abeb0 and 0x332c430. The
+JSON readers 0x1f2bd40 and 0x40908e0 call map readers of 77,343 and 77,663
+bytes (0x1d7f620, 0x3efb050).
 
 ## Replay
 
@@ -108,6 +183,8 @@ What was tried, for the next attempt:
 p=research/work-items/RE-008-fam-a-order-decoders
 s=$("$p/build.sh" state); t=$("$p/build.sh" second); w=$("$p/build.sh" wires)
 python3 "$p/census.py" --verify --rebuild "$s" "$t" "$w"
+python3 "$p/state-fields/fields.py" | diff - "$p/state-fields/fields.tsv"
+(cd "$p/state" && cargo +1.95.0 check --offline --target x86_64-unknown-linux-gnu --features sizes)
 python3 -m unittest tests/test_fam_a_order_decoders_115.py -v
 ```
 

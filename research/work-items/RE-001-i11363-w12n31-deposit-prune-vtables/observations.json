@@ -1,0 +1,246 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "methods": [
+    {
+      "va": "0x292d3b0",
+      "file_offset": "0x292c3b0",
+      "fde_offset": "0xc6c54",
+      "length": 25,
+      "bytes": "488b3e488b4608488b4018488d35e4d9eafdba44000000ffe0",
+      "sha256": "20b90de09b2e6217aac8518608438e0cf8f9430b3b32c79de8b57a90c9008b98",
+      "literal_va": "0x7dada6",
+      "literal": "struct variant VoteGlobalAction::SetFinishedDepositVotePruneDuration",
+      "instructions": [
+        "0x292d3b0: mov rdi, qword ptr [rsi]",
+        "0x292d3b3: mov rax, qword ptr [rsi + 8]",
+        "0x292d3b7: mov rax, qword ptr [rax + 0x18]",
+        "0x292d3bb: lea rsi, [rip - 0x215261c]",
+        "0x292d3c2: mov edx, 0x44",
+        "0x292d3c7: jmp rax"
+      ]
+    },
+    {
+      "va": "0x46de030",
+      "file_offset": "0x46dd030",
+      "fde_offset": "0x2500d8",
+      "length": 25,
+      "bytes": "488b3e488b4608488b4018488d3564cd0ffcba44000000ffe0",
+      "sha256": "97586da31c34e71e3e73fbfb4b49941367f39e56d1afe3fecfe8f0a3e9b3cd8d",
+      "literal_va": "0x7dada6",
+      "literal": "struct variant VoteGlobalAction::SetFinishedDepositVotePruneDuration",
+      "instructions": [
+        "0x46de030: mov rdi, qword ptr [rsi]",
+        "0x46de033: mov rax, qword ptr [rsi + 8]",
+        "0x46de037: mov rax, qword ptr [rax + 0x18]",
+        "0x46de03b: lea rsi, [rip - 0x3f0329c]",
+        "0x46de042: mov edx, 0x44",
+        "0x46de047: jmp rax"
+      ]
+    },
+    {
+      "va": "0x53d6810",
+      "file_offset": "0x53d5810",
+      "fde_offset": "0x2d23c4",
+      "length": 25,
+      "bytes": "488b3e488b4608488b4018488d35844540fbba44000000ffe0",
+      "sha256": "653af28b5001c318f23f85612f813358279ae83c0b45a0e3e9c4144ff1bc8cb3",
+      "literal_va": "0x7dada6",
+      "literal": "struct variant VoteGlobalAction::SetFinishedDepositVotePruneDuration",
+      "instructions": [
+        "0x53d6810: mov rdi, qword ptr [rsi]",
+        "0x53d6813: mov rax, qword ptr [rsi + 8]",
+        "0x53d6817: mov rax, qword ptr [rax + 0x18]",
+        "0x53d681b: lea rsi, [rip - 0x4bfba7c]",
+        "0x53d6822: mov edx, 0x44",
+        "0x53d6827: jmp rax"
+      ]
+    }
+  ],
+  "tables": [
+    {
+      "va": "0x6425ab0",
+      "file_offset": "0x6423ab0",
+      "bytes": "0000000000000000000000000000000001000000000000000000000000000000",
+      "method": "0x292d3b0",
+      "relocation": {
+        "offset": "0x6425ac8",
+        "type": 8,
+        "symbol": 0,
+        "addend": "0x292d3b0"
+      },
+      "xrefs": [
+        {
+          "va": "0x1dffa9d",
+          "fde": "0x1dff410",
+          "instruction": "lea rdx, [rip + 0x462600c]"
+        }
+      ]
+    },
+    {
+      "va": "0x643c9f8",
+      "file_offset": "0x643a9f8",
+      "bytes": "0000000000000000000000000000000001000000000000000000000000000000",
+      "method": "0x292d3b0",
+      "relocation": {
+        "offset": "0x643ca10",
+        "type": 8,
+        "symbol": 0,
+        "addend": "0x292d3b0"
+      },
+      "xrefs": [
+        {
+          "va": "0x2841085",
+          "fde": "0x2841060",
+          "instruction": "lea rax, [rip + 0x3bfb96c]"
+        },
+        {
+          "va": "0x284b55b",
+          "fde": "0x284b540",
+          "instruction": "lea rax, [rip + 0x3bf1496]"
+        },
+        {
+          "va": "0x2859ad5",
+          "fde": "0x2859ab0",
+          "instruction": "lea rax, [rip + 0x3be2f1c]"
+        }
+      ]
+    },
+    {
+      "va": "0x6480c00",
+      "file_offset": "0x647ec00",
+      "bytes": "0000000000000000000000000000000001000000000000000000000000000000",
+      "method": "0x46de030",
+      "relocation": {
+        "offset": "0x6480c18",
+        "type": 8,
+        "symbol": 0,
+        "addend": "0x46de030"
+      },
+      "xrefs": [
+        {
+          "va": "0x3fa917f",
+          "fde": "0x3fa8ad0",
+          "instruction": "lea rdx, [rip + 0x24d7a7a]"
+        }
+      ]
+    },
+    {
+      "va": "0x6490330",
+      "file_offset": "0x648e330",
+      "bytes": "0000000000000000000000000000000001000000000000000000000000000000",
+      "method": "0x46de030",
+      "relocation": {
+        "offset": "0x6490348",
+        "type": 8,
+        "symbol": 0,
+        "addend": "0x46de030"
+      },
+      "xrefs": [
+        {
+          "va": "0x45ab2c0",
+          "fde": "0x45ab2a0",
+          "instruction": "lea rax, [rip + 0x1ee5069]"
+        },
+        {
+          "va": "0x45afefb",
+          "fde": "0x45afee0",
+          "instruction": "lea rax, [rip + 0x1ee042e]"
+        },
+        {
+          "va": "0x45b2f55",
+          "fde": "0x45b2f30",
+          "instruction": "lea rax, [rip + 0x1edd3d4]"
+        },
+        {
+          "va": "0x45ba66b",
+          "fde": "0x45ba650",
+          "instruction": "lea rax, [rip + 0x1ed5cbe]"
+        },
+        {
+          "va": "0x45c0724",
+          "fde": "0x45c0700",
+          "instruction": "lea rax, [rip + 0x1ecfc05]"
+        },
+        {
+          "va": "0x45c3a24",
+          "fde": "0x45c3a00",
+          "instruction": "lea rax, [rip + 0x1ecc905]"
+        },
+        {
+          "va": "0x45c6fd5",
+          "fde": "0x45c6fb0",
+          "instruction": "lea rax, [rip + 0x1ec9354]"
+        },
+        {
+          "va": "0x45cdbf1",
+          "fde": "0x45cdbd0",
+          "instruction": "lea rax, [rip + 0x1ec2738]"
+        },
+        {
+          "va": "0x45cdff4",
+          "fde": "0x45cdfd0",
+          "instruction": "lea rax, [rip + 0x1ec2335]"
+        },
+        {
+          "va": "0x45d6603",
+          "fde": "0x45d65e0",
+          "instruction": "lea rax, [rip + 0x1eb9d26]"
+        },
+        {
+          "va": "0x45db710",
+          "fde": "0x45db6f0",
+          "instruction": "lea rax, [rip + 0x1eb4c19]"
+        },
+        {
+          "va": "0x45e44e5",
+          "fde": "0x45e44c0",
+          "instruction": "lea rax, [rip + 0x1eabe44]"
+        },
+        {
+          "va": "0x45e8033",
+          "fde": "0x45e8010",
+          "instruction": "lea rax, [rip + 0x1ea82f6]"
+        },
+        {
+          "va": "0x45ea642",
+          "fde": "0x45ea620",
+          "instruction": "lea rax, [rip + 0x1ea5ce7]"
+        },
+        {
+          "va": "0x45ed7d0",
+          "fde": "0x45ed7b0",
+          "instruction": "lea rax, [rip + 0x1ea2b59]"
+        }
+      ]
+    },
+    {
+      "va": "0x64a4e20",
+      "file_offset": "0x64a2e20",
+      "bytes": "0000000000000000000000000000000001000000000000000000000000000000",
+      "method": "0x53d6810",
+      "relocation": {
+        "offset": "0x64a4e38",
+        "type": 8,
+        "symbol": 0,
+        "addend": "0x53d6810"
+      },
+      "xrefs": [
+        {
+          "va": "0x5332e35",
+          "fde": "0x5332e10",
+          "instruction": "lea rax, [rip + 0x1171fe4]"
+        },
+        {
+          "va": "0x533975b",
+          "fde": "0x5339740",
+          "instruction": "lea rax, [rip + 0x116b6be]"
+        },
+        {
+          "va": "0x5341045",
+          "fde": "0x5341020",
+          "instruction": "lea rax, [rip + 0x1163dd4]"
+        }
+      ]
+    }
+  ]
+}

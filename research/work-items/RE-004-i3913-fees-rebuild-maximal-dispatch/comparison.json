@@ -1,0 +1,299 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "source_sha256": "93e18e2fd43ad43b23e09f8cfe969254831f7c3758e7d34a989ae0697a47d34b",
+  "rustc": "rustc 1.95.0 (59807616e 2026-04-14)",
+  "capstone": "5.0.7",
+  "flags": [
+    "--edition",
+    "2024",
+    "--crate-type",
+    "lib",
+    "--emit=obj",
+    "-C",
+    "opt-level=3",
+    "-C",
+    "panic=abort",
+    "-C",
+    "relocation-model=static",
+    "-Z",
+    "tls-model=initial-exec"
+  ],
+  "environment": {
+    "RUSTC_BOOTSTRAP": "1"
+  },
+  "target_range": [
+    "0x3b917f0",
+    "0x3b91898"
+  ],
+  "target_length": 168,
+  "compiler_length": 166,
+  "target_body_sha256": "c32939b52121298f2c623de5d3d27878e134fb9ee9ce9a4c502fde058152652f",
+  "compiler_raw_hex": "415741564154534881ec980000004889fb4c8b250000000064498b14244885d2741a4889dfe8000000004889d84881c4980000005b415c415e415fc34989f6ff1500000000488b004c8db88000000064498b14244885d2741948398210010000743c4889df4c89fe4c89f1e800000000ebb8488d7c2410ba880000004c89f6ff15000000004c897c2408488d542408be000000004889dfe800000000eb8c4c89f6e97cffffff",
+  "compiler_body_sha256": "e0c44333c120aff739dd9031e4f6323b7ce7b3b44e63497c9889ada405999977",
+  "compiler_relocations": [
+    {
+      "offset": 20,
+      "type": 22,
+      "addend": -4,
+      "symbol": "WORKER"
+    },
+    {
+      "offset": 38,
+      "type": 4,
+      "addend": -4,
+      "symbol": "local"
+    },
+    {
+      "offset": 65,
+      "type": 2,
+      "addend": -4,
+      "symbol": "INITIALIZE"
+    },
+    {
+      "offset": 108,
+      "type": 4,
+      "addend": -4,
+      "symbol": "foreign"
+    },
+    {
+      "offset": 129,
+      "type": 9,
+      "addend": -4,
+      "symbol": "memcpy"
+    },
+    {
+      "offset": 144,
+      "type": 10,
+      "addend": 0,
+      "symbol": "CALLBACK"
+    },
+    {
+      "offset": 152,
+      "type": 4,
+      "addend": -4,
+      "symbol": "queued"
+    }
+  ],
+  "bindings": {
+    "local": 62420576,
+    "foreign": 62457680,
+    "queued": 66140848,
+    "initialize": 105795184,
+    "memcpy": 105772296,
+    "callback": 105334096,
+    "tls_got": 117444608
+  },
+  "tls_binding_note": "Synthetic symbolic GOT address only; it contains the observed TLS offset -0x488. No linked-byte identity is claimed.",
+  "fixtures": [
+    {
+      "fixture": [
+        false,
+        false,
+        false
+      ],
+      "summary_sha256": "606f69efd28a9327877a37983dfe90c3b5acdf3d8bc5c514e4fad578567f8abf"
+    },
+    {
+      "fixture": [
+        false,
+        false,
+        true
+      ],
+      "summary_sha256": "606f69efd28a9327877a37983dfe90c3b5acdf3d8bc5c514e4fad578567f8abf"
+    },
+    {
+      "fixture": [
+        false,
+        true,
+        false
+      ],
+      "summary_sha256": "74e1138f1b8788abd658dc3c9ec6bc2b1562dc2f418963f68790f21ab773f0ac"
+    },
+    {
+      "fixture": [
+        false,
+        true,
+        true
+      ],
+      "summary_sha256": "8ed3dafad46a5d2d33654c34e561516e5f57e90b9bb3ffbe0f534fb130079e56"
+    },
+    {
+      "fixture": [
+        true,
+        false,
+        false
+      ],
+      "summary_sha256": "cc9586965735c78c6558e115b016782cfa96a9a98efc114ad3491e2880b44908"
+    },
+    {
+      "fixture": [
+        true,
+        false,
+        true
+      ],
+      "summary_sha256": "cc9586965735c78c6558e115b016782cfa96a9a98efc114ad3491e2880b44908"
+    },
+    {
+      "fixture": [
+        true,
+        true,
+        false
+      ],
+      "summary_sha256": "cc9586965735c78c6558e115b016782cfa96a9a98efc114ad3491e2880b44908"
+    },
+    {
+      "fixture": [
+        true,
+        true,
+        true
+      ],
+      "summary_sha256": "cc9586965735c78c6558e115b016782cfa96a9a98efc114ad3491e2880b44908"
+    }
+  ],
+  "target_instructions": 46,
+  "compiler_instructions": 45,
+  "controls": [
+    {
+      "name": "initial_tls_offset",
+      "va": "0x3b91804",
+      "replacement": 121,
+      "rejection": "outside checked transfer domain"
+    },
+    {
+      "name": "initial_tls_branch",
+      "va": "0x3b91810",
+      "replacement": 117,
+      "rejection": "outside checked transfer domain"
+    },
+    {
+      "name": "initializer_slot",
+      "va": "0x3b9181c",
+      "replacement": 81,
+      "rejection": "outside checked transfer domain"
+    },
+    {
+      "name": "registry_indirection",
+      "va": "0x3b91822",
+      "replacement": 8,
+      "rejection": "unequal summary"
+    },
+    {
+      "name": "queue_offset",
+      "va": "0x3b91826",
+      "replacement": 129,
+      "rejection": "unequal summary"
+    },
+    {
+      "name": "reload_tls_offset",
+      "va": "0x3b9182e",
+      "replacement": 37,
+      "rejection": "outside checked transfer domain"
+    },
+    {
+      "name": "reload_branch",
+      "va": "0x3b91832",
+      "replacement": 117,
+      "rejection": "outside checked transfer domain"
+    },
+    {
+      "name": "registry_field",
+      "va": "0x3b91837",
+      "replacement": 24,
+      "rejection": "outside checked transfer domain"
+    },
+    {
+      "name": "registry_equal_branch",
+      "va": "0x3b9183b",
+      "replacement": 116,
+      "rejection": "unequal summary"
+    },
+    {
+      "name": "local_context",
+      "va": "0x3b91842",
+      "replacement": 246,
+      "rejection": "unequal summary"
+    },
+    {
+      "name": "local_call",
+      "va": "0x3b91844",
+      "replacement": 25,
+      "rejection": "outside checked transfer domain"
+    },
+    {
+      "name": "return_pointer",
+      "va": "0x3b9184a",
+      "replacement": 240,
+      "rejection": "outside checked transfer domain"
+    },
+    {
+      "name": "stack_restore",
+      "va": "0x3b9184e",
+      "replacement": 144,
+      "rejection": "outside checked transfer domain"
+    },
+    {
+      "name": "copy_length",
+      "va": "0x3b91860",
+      "replacement": 135,
+      "rejection": "outside checked transfer domain"
+    },
+    {
+      "name": "copy_source",
+      "va": "0x3b91866",
+      "replacement": 246,
+      "rejection": "outside checked transfer domain"
+    },
+    {
+      "name": "copy_slot",
+      "va": "0x3b91869",
+      "replacement": 156,
+      "rejection": "outside checked transfer domain"
+    },
+    {
+      "name": "queue_frame_offset",
+      "va": "0x3b91871",
+      "replacement": 16,
+      "rejection": "outside checked transfer domain"
+    },
+    {
+      "name": "callback_data",
+      "va": "0x3b91875",
+      "replacement": 216,
+      "rejection": "unequal summary"
+    },
+    {
+      "name": "frame_pointer",
+      "va": "0x3b9187d",
+      "replacement": 16,
+      "rejection": "outside checked transfer domain"
+    },
+    {
+      "name": "queued_call",
+      "va": "0x3b91882",
+      "replacement": 43,
+      "rejection": "outside checked transfer domain"
+    },
+    {
+      "name": "foreign_context",
+      "va": "0x3b91890",
+      "replacement": 241,
+      "rejection": "unequal summary"
+    },
+    {
+      "name": "foreign_call",
+      "va": "0x3b91892",
+      "replacement": 187,
+      "rejection": "outside checked transfer domain"
+    },
+    {
+      "name": "truncated",
+      "rejection": "incomplete CFG coverage"
+    },
+    {
+      "name": "extended",
+      "rejection": "incomplete CFG coverage"
+    }
+  ],
+  "comparison_mode": "extent-mismatch",
+  "normalization_masks": []
+}

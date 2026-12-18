@@ -1,0 +1,28 @@
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+node 0x3d973d0 631 85c5451a73bbb024646968615f141834956215f865db7acb8aa735c2dc2c698e
+a 16f7002a39594efa7f1dfec26ff5b110e76bc2e50d01f21cb001bae7ce2df2af
+probe 0x1c530 631 7904ce2821d7de5846a56182513a37fea43d6c05e0d69a7dbd9491d97bcb8b90
+old vs probe [116, 117, 211, 212, 387, 388, 590, 591]
+116 target 0x4716520 probe 0x1f2e0 opaque ['_ZN17agent_links_probe8index_of17h14eeec6619d64caaE']
+211 target 0x64dfb50 probe 0x64898 import memcmp
+387 target 0x64dfb50 probe 0x64898 import memcmp
+590 target 0x3900b00 probe 0x21a30 opaque ['_ZN5alloc11collections5btree3map25BTreeMap$LT$K$C$V$C$A$GT$6insert17hb0feee5ab0bd9070E']
+destination checks rejected all 16 one-byte mutations
+longer-build-root 16f7002a39594efa7f1dfec26ff5b110e76bc2e50d01f21cb001bae7ce2df2af
+probe 0x1c530 631 7904ce2821d7de5846a56182513a37fea43d6c05e0d69a7dbd9491d97bcb8b90
+old vs probe [116, 117, 211, 212, 387, 388, 590, 591]
+116 target 0x4716520 probe 0x1f2e0 opaque ['_ZN17agent_links_probe8index_of17h14eeec6619d64caaE']
+211 target 0x64dfb50 probe 0x64898 import memcmp
+387 target 0x64dfb50 probe 0x64898 import memcmp
+590 target 0x3900b00 probe 0x21a30 opaque ['_ZN5alloc11collections5btree3map25BTreeMap$LT$K$C$V$C$A$GT$6insert17hb0feee5ab0bd9070E']
+destination checks rejected all 16 one-byte mutations
+test_exact_linked_layouts_and_rejections (tests.test_l1_shared_agent_link_collect_115.AgentLinkCollect115Tests.test_exact_linked_layouts_and_rejections) ... ok
+test_manifest_binds_packet (tests.test_l1_shared_agent_link_collect_115.AgentLinkCollect115Tests.test_manifest_binds_packet) ... ok
+test_packet_replays (tests.test_l1_shared_agent_link_collect_115.AgentLinkCollect115Tests.test_packet_replays) ... ok
+test_records (tests.test_l1_shared_agent_link_collect_115.AgentLinkCollect115Tests.test_records) ... ok
+test_registered_once (tests.test_l1_shared_agent_link_collect_115.AgentLinkCollect115Tests.test_registered_once) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 18.055s
+
+OK

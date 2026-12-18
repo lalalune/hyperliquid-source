@@ -1,0 +1,35 @@
+120f0989056f10690d71bf72f5fde8537d040ba5
+rustc 1.95.0 (59807616e 2026-04-14)
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+Python 3.12.3
+capstone 5.0.7 pyelftools 0.33
+GNU objdump (GNU Binutils for Ubuntu) 2.42
+GNU ar (GNU Binutils for Ubuntu) 2.42
+
+make doctor verify: exit 0 (work/round8-38/doctor-verify.log)
+python3 tools/verify_imports.py
+Verified 39 imported files and all pinned source repositories.
+python3 tools/verify_packets.py
+Verified 10061 evidence-packet manifests and 72968 entries (2651 grandfathered rows reference no committed file).
+
+make reproduce: exit 0 (work/round8-38/reproduce.log)
+Valid signature: artifacts/visor/captured/hl-visor
+Pinned upstream binary, signature and public key match.
+Reproduced hl-node-115 inventory.
+Reproduced hl-visor inventory.
+
+Resumed validation (same source base 120f0989056f10690d71bf72f5fde8537d040ba5):
+make doctor verify > work/worker38-doctor-verify.log 2>&1: exit 0
+make reproduce > work/worker38-reproduce.log 2>&1: exit 0
+python3 -B research/work-items/RE-010-i3920-dex-registry-rebuild-halt-error-drop/replay.py > work/worker38-replay-final.log 2>&1: exit 0
+Final replay includes 841/843-byte boundary controls, all original controls,
+four fresh offline Rust variants, and complete retained comparison equality.
+Vendored tikv-jemallocator emits unexpected_cfgs warnings for mipsel and
+powerpc64le; these warnings are retained in the ignored full build log.
+git fetch origin main: exit 0; inspected b2ebe0cd1d76501f989f9c9251794657670d54b6.
+No overlapping registered window at 0x42320d0 and no packet at that tip.
+git status --short --branch: exit 128 following fetch, missing shallow-history
+parent 2eb1f4b1f138e1318fb1d06d5e9db227abf073b7 while traversing
+ae68fdac46aa21657c45eac85f8f3e6996c70211. No history repair attempted.
+git status --short: exit 0; only this new packet is untracked.
+git diff --check: exit 0.

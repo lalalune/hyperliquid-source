@@ -1,0 +1,75 @@
+RE-010 #3925 / node #115 / static-only validation
+Target sha256: a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Base: 862c4a7a05510618ba224eb43b805464bcd01158
+Latest fetched main overlap check: b2ebe0cd1d76501f989f9c9251794657670d54b6
+45 changed registry shards inspected: zero overlap with [0x1caf870,0x1cb0885).
+Python 3.12.3; Capstone 5.0.7; rustc 1.95.0 (59807616e 2026-04-14); GNU binutils 2.42.
+
+$ make doctor verify > work/worker29/doctor-verify.log 2>&1
+Exit 0. Final output:
+SHA-256 OK: artifacts/visor/captured/hl-visor.asc
+Valid signature: artifacts/node/115/hl-node
+Valid signature: artifacts/visor/captured/hl-visor
+Pinned upstream binary, signature and public key match.
+python3 tools/verify_imports.py
+Verified 39 imported files and all pinned source repositories.
+python3 tools/verify_packets.py
+Verified 10117 evidence-packet manifests and 73350 entries (0 grandfathered rows reference no committed file).
+
+$ make reproduce > work/worker29/reproduce.log 2>&1
+Exit 0. Final output:
+Valid signature: artifacts/visor/captured/hl-visor
+Pinned upstream binary, signature and public key match.
+Reproduced hl-node-115 inventory.
+Reproduced hl-visor inventory.
+
+Exploration: the original sweep27 source build succeeded, but no complete
+4,117-byte split function was emitted. The 4,092-byte tuple candidate is
+retained in exploration.json as an extent mismatch (no comparison credit).
+
+Initial record run completed both builds, but was stopped during full-image
+copy mutation checks because copying a 106 MB image per mutant was too slow.
+Only the local checker was changed to overlay reads; no test was removed.
+A concurrently launched no-argument replay passed both builds and all controls,
+but failed at reading observations.json before the recording run had created it:
+fresh source build 1
+fresh source build 2
+FileNotFoundError: [Errno 2] No such file or directory: '<repo>/research/work-items/RE-010-i3925-vaults-ownership-split-niche/observations.json'
+
+$ python3 -B research/work-items/RE-010-i3925-vaults-ownership-split-niche/replay.py --record
+Exit 0 (overlay checker):
+fresh source build 1
+fresh source build 2
+PASS: 4117-byte complete split helper, 3821 invariant bytes, 74 resolved relocation fields, 132-byte LSDA
+PASS: two fresh source builds equal; 4037 corruption/boundary controls; creation insertion call buffers
+Static comparison only; transitive callee bodies and full vault identity remain open.
+
+$ python3 -B research/work-items/RE-010-i3925-vaults-ownership-split-niche/replay.py
+Exit 0 (ordinary no-argument replay, repository root):
+fresh source build 1
+fresh source build 2
+PASS: 4117-byte complete split helper, 3821 invariant bytes, 74 resolved relocation fields, 132-byte LSDA
+PASS: two fresh source builds equal; 4037 corruption/boundary controls; creation insertion call buffers
+Static comparison only; transitive callee bodies and full vault identity remain open.
+
+$ git diff --check
+Exit 0. Full test suite and catalogue checks remain coordinator-owned.
+
+$ make verify > work/worker29/verify-final.log 2>&1
+Exit 0. Final output:
+Pinned upstream binary, signature and public key match.
+python3 tools/verify_imports.py
+Verified 39 imported files and all pinned source repositories.
+python3 tools/verify_packets.py
+Verified 10118 evidence-packet manifests and 73358 entries (0 grandfathered rows reference no committed file).
+
+$ sha256sum -c MANIFEST.sha256 (packet directory)
+Exit 0: all eight authored payload files OK.
+
+$ git fetch origin main
+Exit 0. Final overlap inspection:
+Precommit fetched main: 32eda42c3ec6e8c0c2cd6538b69c12d640aae866
+Changed registry shards: 66; overlaps: []
+
+$ git diff --cached --check
+Exit 0.

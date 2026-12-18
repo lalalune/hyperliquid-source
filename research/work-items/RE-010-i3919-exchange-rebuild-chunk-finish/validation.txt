@@ -1,0 +1,32 @@
+Reference HEAD: 28db14324bba70fec04fd2692ad2adbec7958044
+Assigned checkout: /home/user/jobs/4 on bx_eyvyr57n
+Target: a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+
+PASS: make doctor verify
+Baseline log: work/w20-doctor-verify.log
+Final source log: work/w20-chunk-final-doctor-verify.log
+Authentic artifacts/signatures, 39 imported files, 10685 packet manifests.
+Optional tool availability does not establish exact rebuild readiness.
+
+PASS: python3 research/work-items/RE-010-i3919-exchange-rebuild-chunk-finish/replay.py
+Main root: /home/user/jobs/4
+Isolated root A: /home/user/jobs/4/work/w20-isolated-a
+Isolated root B: /home/user/jobs/4/work/w20-isolated-different-depth/b
+Each isolated root contained only a copy of this packet and a hard link to the
+necessary authenticated artifact input; replay created its own work outputs.
+The replay source, Rust files, pinned target/call records and comparison outputs
+were identical in all three roots. Validation logs were added afterward.
+Each replay built twice, tested O0/O3, rejected all four compiled source mutants,
+checked 19 instruction and five binding-record corruptions, and checked two
+owned-source allocation-failure aborts. No artifact execution or emulation.
+135 ownership cases/profile; full comparison target 246/source 240 bytes.
+Retained report and bytes matched in each absolute path. No masks or identity.
+
+PASS: rustfmt --edition 2021 --check research/work-items/RE-010-i3919-exchange-rebuild-chunk-finish/{recovery,check}.rs
+PASS: git diff --check
+MANIFEST.sha256 uses packet-relative filenames, pins every other packet file,
+and is validated by both replay and the repository packet verifier.
+
+No inventory/literal changes: make reproduce not applicable.
+Full suite/catalogue: coordinator-owned, not claimed here.
+No networking, external messages, other agents, target execution or gate edits.

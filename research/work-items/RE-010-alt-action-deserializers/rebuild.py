@@ -30,6 +30,8 @@ NODE = ROOT / 'artifacts/node/115/hl-node'
 SHA = 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
 SHARD = ROOT / 'research/byte-windows/fp-action-wire.json'
 CRATE = 'node115_alt_trading'
+# Other packets also register windows that use bodies.bin, so the id tells which are this packet's.
+PREFIX = 'node115-alt-action-deserialize-'
 ABS64, PC32, PLT32, GOTPCREL = 1, 2, 4, 9
 TRIPLE = 'x86_64-unknown-linux-gnu'
 # Cargo hashes the absolute path of path dependencies into crate names, and rustc's merging of codegen
@@ -417,7 +419,7 @@ def window(record, image, called=frozenset(), reuse=frozenset()):
             f'Decoder generic reached from an Action payload ({record["symbol"]})' if attributed else
             f'serde/rmp-serde/serde_json generic instance, caller not established ({record["symbol"]})')
     extra = {} if mine else {'dependency': 'vendored-crates'}
-    return dict(id=f'node115-alt-action-deserialize-{start:x}', label=what,
+    return dict(id=f'{PREFIX}{start:x}', label=what,
                 component='action-wire' if attributed and not l1map(record['symbol']) else 'foundation', **extra, target='node115',
                 start=start, end=record['end'], target_body_sha256=digest(image.body(start)),
                 source=dict(path=f'{REL}/bodies.bin', encoding='binary', offset=record['source_offset'],
@@ -430,9 +432,9 @@ def window(record, image, called=frozenset(), reuse=frozenset()):
 
 def register(image, stored):
     shard = json.loads(SHARD.read_text())
-    shard['windows'] = [w for w in shard['windows'] if not w['source']['path'].startswith(REL + '/')]
+    shard['windows'] = [w for w in shard['windows'] if not w['id'].startswith(PREFIX)]
     taken = sorted((w['start'], w['end']) for w in load_registry(ROOT)['windows']
-                   if w['target'] == 'node115' and not w['source']['path'].startswith(REL + '/'))
+                   if w['target'] == 'node115' and not w['id'].startswith(PREFIX))
     added, called, again, other = [], reached(image, stored), reused(stored), other_callees(stored)
     for record in stored:
         if record['start'] in other:

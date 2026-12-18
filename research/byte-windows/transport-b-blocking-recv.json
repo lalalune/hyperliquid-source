@@ -1,0 +1,30 @@
+{
+  "schema_version": 1,
+  "windows": [
+    {
+      "id": "node115-transport-b-blocking-recv-5ab6df0",
+      "label": "Metered blocking receive of replay delivery (0x5ab6df0)",
+      "component": "transport",
+      "target": "node115",
+      "start": 95120880,
+      "end": 95122101,
+      "target_body_sha256": "af20e5fb371b0ad9451eeb88db903a0106298e6a8ee5095c8e8139be787f062b",
+      "source": {
+        "path": "research/work-items/RE-012-i3911-b-blocking-recv/rebuilt.hex",
+        "encoding": "hex",
+        "offset": 0,
+        "length": 1221,
+        "body_sha256": "128d910703839766e327f2714aea7c9db145df4e6d33fa83e0227c6eff2af180"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Complete node #115 FDE and Rust 1.95.0 ThinLTO object STT_FUNC. Independent link confirms all 47 relocation sites and 13 LSDA rows. Helper extents and Location differences remain open.",
+      "evidence": "research/work-items/RE-012-i3911-b-blocking-recv/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-012-i3911-b-blocking-recv/records.json",
+        "pointer": [
+          "relocations"
+        ]
+      }
+    }
+  ]
+}

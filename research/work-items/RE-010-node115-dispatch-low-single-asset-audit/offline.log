@@ -1,0 +1,251 @@
+RE-010-node115-dispatch-low-single-asset-audit
+Node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Static parsing and reconstructed-source tests only.
+
+$ Two fresh offline builds per mode; verify.py --write
+Two fresh empty-CARGO_HOME offline builds agree in both allocator modes.
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+0x50d6980 {"jemalloc": {"status": "extent-mismatch", "source_length": 323, "target_length": 295}, "system-control": {"bytes": 295, "raw_equal_bytes": 274, "relocation_bytes": 24, "non_relocation_bytes": 271, "equal_non_relocation_bytes": 271, "raw_equal": false, "relocation_qualified": true, "raw_difference_offsets": [53, 54, 55, 56, 174, 175, 176, 221, 222, 223, 277, 278, 279, 285, 286, 287, 288, 291, 292, 293, 294], "non_relocation_difference_offsets": [], "status": "rejected: allocator and helper closure unproven"}} controls 11
+0x50d6ab0 {"jemalloc": {"status": "extent-mismatch", "source_length": 323, "target_length": 295}, "system-control": {"bytes": 295, "raw_equal_bytes": 272, "relocation_bytes": 24, "non_relocation_bytes": 271, "equal_non_relocation_bytes": 269, "raw_equal": false, "relocation_qualified": false, "raw_difference_offsets": [32, 33, 53, 54, 55, 56, 174, 175, 176, 221, 222, 223, 277, 278, 279, 285, 286, 287, 288, 291, 292, 293, 294], "non_relocation_difference_offsets": [32, 33], "status": "rejected: allocator and helper closure unproven"}} controls 11
+No registered windows; identity remains false.
+
+$ cargo +1.95.0 test --offline --locked with empty CARGO_HOME
+   Compiling find-msvc-tools v0.1.18 (/workspace/workers/action-dispatch-low/src/node115-risk-spot-keyed-refresh/vendor/find-msvc-tools-0.1.18)
+   Compiling shlex v2.0.1 (/workspace/workers/action-dispatch-low/src/node115-consensus/vendor/shlex-2.0.1)
+   Compiling libc v0.2.191 (/workspace/workers/action-dispatch-low/src/net-utils/vendor/libc-0.2.191)
+   Compiling classifier v0.1.0 (/workspace/workers/action-dispatch-low/research/work-items/RE-010-node115-dispatch-low-asset-scopes/lib)
+   Compiling cc v1.14.0 (/workspace/workers/action-dispatch-low/src/node115-risk-spot-keyed-refresh/vendor/cc-1.14.0)
+   Compiling tikv-jemalloc-sys v0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7 (/workspace/workers/action-dispatch-low/src/node115-risk-spot-keyed-refresh/vendor/tikv-jemalloc-sys-0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7)
+   Compiling tikv-jemallocator v0.6.0 (/workspace/workers/action-dispatch-low/src/node115-risk-spot-keyed-refresh/vendor/tikv-jemallocator-0.6.0)
+warning: unexpected `cfg` condition value: `mipsel`
+  --> /workspace/workers/action-dispatch-low/src/node115-risk-spot-keyed-refresh/vendor/tikv-jemallocator-0.6.0/src/lib.rs:48:5
+   |
+48 |     target_arch = "mipsel",
+   |     ^^^^^^^^^^^^^^--------
+   |                   |
+   |                   help: there is a expected value with a similar name: `"mips64"`
+   |
+   = note: expected values for `target_arch` are: `aarch64`, `amdgpu`, `arm`, `arm64ec`, `avr`, `bpf`, `csky`, `hexagon`, `loongarch32`, `loongarch64`, `m68k`, `mips`, `mips32r6`, `mips64`, `mips64r6`, `msp430`, `nvptx64`, `powerpc`, `powerpc64`, `riscv32`, `riscv64`, `s390x`, `sparc`, `sparc64`, `wasm32`, `wasm64`, `x86`, `x86_64`, and `xtensa`
+   = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+   = note: `#[warn(unexpected_cfgs)]` on by default
+
+warning: unexpected `cfg` condition value: `powerpc64le`
+  --> /workspace/workers/action-dispatch-low/src/node115-risk-spot-keyed-refresh/vendor/tikv-jemallocator-0.6.0/src/lib.rs:57:5
+   |
+57 |     target_arch = "powerpc64le",
+   |     ^^^^^^^^^^^^^^-------------
+   |                   |
+   |                   help: there is a expected value with a similar name: `"powerpc64"`
+   |
+   = note: expected values for `target_arch` are: `aarch64`, `amdgpu`, `arm`, `arm64ec`, `avr`, `bpf`, `csky`, `hexagon`, `loongarch32`, `loongarch64`, `m68k`, `mips`, `mips32r6`, `mips64`, `mips64r6`, `msp430`, `nvptx64`, `powerpc`, `powerpc64`, `riscv32`, `riscv64`, `s390x`, `sparc`, `sparc64`, `wasm32`, `wasm64`, `x86`, `x86_64`, and `xtensa`
+   = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+warning: `tikv-jemallocator` (lib) generated 2 warnings
+   Compiling dispatch-low-single-asset-audit v0.1.0 (/workspace/workers/action-dispatch-low/research/work-items/RE-010-node115-dispatch-low-single-asset-audit)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 30.03s
+     Running unittests main.rs (work/single-asset-tests/debug/deps/scope-26c113a8ed37e7fc)
+
+running 3 tests
+test tests::layout_and_group_boundary ... ok
+test tests::collect_distinct_and_propagate_first_failure ... ok
+test tests::length_before_asset_errors ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+$ python3 -B -m unittest -v tests.test_dispatch_low_single_asset_audit_115
+test_all_target_edges_reject_redirection (tests.test_dispatch_low_single_asset_audit_115.SingleAssetAudit.test_all_target_edges_reject_redirection) ... ok
+test_contexts_are_not_interchangeable (tests.test_dispatch_low_single_asset_audit_115.SingleAssetAudit.test_contexts_are_not_interchangeable) ... ok
+test_no_credit_for_control (tests.test_dispatch_low_single_asset_audit_115.SingleAssetAudit.test_no_credit_for_control) ... ok
+test_target_replay (tests.test_dispatch_low_single_asset_audit_115.SingleAssetAudit.test_target_replay) ... ok
+test_wrong_compiler_body_rejected (tests.test_dispatch_low_single_asset_audit_115.SingleAssetAudit.test_wrong_compiler_body_rejected) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 1.129s
+
+OK
+
+$ Baseline make verify: FAILED before any edits
+python3 tools/artifacts.py verify
+SHA-256 OK: artifacts/keys/pub_key.asc
+SHA-256 OK: artifacts/node/115/hl-node
+SHA-256 OK: artifacts/node/115/hl-node.asc
+SHA-256 OK: artifacts/node/115/node_metadata.json
+SHA-256 OK: artifacts/visor/captured/hl-visor
+SHA-256 OK: artifacts/visor/captured/hl-visor.asc
+Valid signature: artifacts/node/115/hl-node
+Valid signature: artifacts/visor/captured/hl-visor
+Pinned upstream binary, signature and public key match.
+python3 tools/verify_imports.py
+Verified 39 imported files and all pinned source repositories.
+python3 tools/verify_packets.py
+verify_packets: Packet file digest mismatch: ../../../src/net-utils/src/channel.rs
+make: *** [Makefile:14: verify] Error 1
+
+$ make catalogue-check: FAILED (pre-existing stale catalogue)
+python3 tools/catalogue.py --check
+Stale catalogue: research/catalogue/components.json; run make catalogue
+make: *** [Makefile:32: catalogue-check] Error 1
+
+$ python3 tools/byte_window_overlaps.py: exit 0
+
+make test: interrupted; full 3396-file inventory incomplete. No full-suite pass claimed.
+
+Targeted repository runner:
+
+[1/1] test_dispatch_low_single_asset_audit_115.py
+test_all_target_edges_reject_redirection (test_dispatch_low_single_asset_audit_115.SingleAssetAudit.test_all_target_edges_reject_redirection) ... ok
+test_contexts_are_not_interchangeable (test_dispatch_low_single_asset_audit_115.SingleAssetAudit.test_contexts_are_not_interchangeable) ... ok
+test_no_credit_for_control (test_dispatch_low_single_asset_audit_115.SingleAssetAudit.test_no_credit_for_control) ... ok
+test_target_replay (test_dispatch_low_single_asset_audit_115.SingleAssetAudit.test_target_replay) ... ok
+test_wrong_compiler_body_rejected (test_dispatch_low_single_asset_audit_115.SingleAssetAudit.test_wrong_compiler_body_rejected) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 1.189s
+
+OK
+
+Isolated unittest discovery: 1 files attempted; 0 failed.
+
+Full-suite termination:
+
+[43/3396] test_abci_history_pop_first_115.py
+test_bodies_controls_and_registry (test_abci_history_pop_first_115.AbciHistoryPopFirst115.test_bodies_controls_and_registry) ... 
+Interrupted; unittest inventory is incomplete.
+make: *** [Makefile:16: test] Error 130
+
+Resumed on 2a79462134, 2026-12-17. Prior failures above are preserved.
+
+$ python3 -B research/work-items/RE-010-node115-dispatch-low-single-asset-audit/verify.py --rebuild
+Two fresh empty-CARGO_HOME offline builds agree in both allocator modes.
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+0x50d6980 {"jemalloc": {"status": "extent-mismatch", "source_length": 323, "target_length": 295}, "system-control": {"bytes": 295, "raw_equal_bytes": 274, "relocation_bytes": 24, "non_relocation_bytes": 271, "equal_non_relocation_bytes": 271, "raw_equal": false, "relocation_qualified": true, "raw_difference_offsets": [53, 54, 55, 56, 174, 175, 176, 221, 222, 223, 277, 278, 279, 285, 286, 287, 288, 291, 292, 293, 294], "non_relocation_difference_offsets": [], "status": "rejected: allocator and helper closure unproven"}} controls 11
+0x50d6ab0 {"jemalloc": {"status": "extent-mismatch", "source_length": 323, "target_length": 295}, "system-control": {"bytes": 295, "raw_equal_bytes": 272, "relocation_bytes": 24, "non_relocation_bytes": 271, "equal_non_relocation_bytes": 269, "raw_equal": false, "relocation_qualified": false, "raw_difference_offsets": [32, 33, 53, 54, 55, 56, 174, 175, 176, 221, 222, 223, 277, 278, 279, 285, 286, 287, 288, 291, 292, 293, 294], "non_relocation_difference_offsets": [32, 33], "status": "rejected: allocator and helper closure unproven"}} controls 11
+No registered windows; identity remains false.
+
+$ python3 -B -m unittest -v tests.test_dispatch_low_single_asset_audit_115
+test_all_target_edges_reject_redirection (tests.test_dispatch_low_single_asset_audit_115.SingleAssetAudit.test_all_target_edges_reject_redirection) ... ok
+test_compiled_fields_reject_kind_and_destination_changes (tests.test_dispatch_low_single_asset_audit_115.SingleAssetAudit.test_compiled_fields_reject_kind_and_destination_changes) ... ok
+test_contexts_are_not_interchangeable (tests.test_dispatch_low_single_asset_audit_115.SingleAssetAudit.test_contexts_are_not_interchangeable) ... ok
+test_no_credit_for_control (tests.test_dispatch_low_single_asset_audit_115.SingleAssetAudit.test_no_credit_for_control) ... ok
+test_target_call_kinds_reject_opcode_changes (tests.test_dispatch_low_single_asset_audit_115.SingleAssetAudit.test_target_call_kinds_reject_opcode_changes) ... ok
+test_target_replay (tests.test_dispatch_low_single_asset_audit_115.SingleAssetAudit.test_target_replay) ... ok
+test_wrong_compiler_body_rejected (tests.test_dispatch_low_single_asset_audit_115.SingleAssetAudit.test_wrong_compiler_body_rejected) ... ok
+
+----------------------------------------------------------------------
+Ran 7 tests in 1.186s
+
+OK
+
+$ empty CARGO_HOME cargo +1.95.0 test --offline --locked --manifest-path research/work-items/RE-010-node115-dispatch-low-single-asset-audit/Cargo.toml
+   Compiling shlex v2.0.1 (/workspace/workers/action-dispatch-low/src/node115-consensus/vendor/shlex-2.0.1)
+   Compiling find-msvc-tools v0.1.18 (/workspace/workers/action-dispatch-low/src/node115-risk-spot-keyed-refresh/vendor/find-msvc-tools-0.1.18)
+   Compiling libc v0.2.191 (/workspace/workers/action-dispatch-low/src/net-utils/vendor/libc-0.2.191)
+   Compiling classifier v0.1.0 (/workspace/workers/action-dispatch-low/research/work-items/RE-010-node115-dispatch-low-asset-scopes/lib)
+   Compiling cc v1.14.0 (/workspace/workers/action-dispatch-low/src/node115-risk-spot-keyed-refresh/vendor/cc-1.14.0)
+   Compiling tikv-jemalloc-sys v0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7 (/workspace/workers/action-dispatch-low/src/node115-risk-spot-keyed-refresh/vendor/tikv-jemalloc-sys-0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7)
+   Compiling tikv-jemallocator v0.6.0 (/workspace/workers/action-dispatch-low/src/node115-risk-spot-keyed-refresh/vendor/tikv-jemallocator-0.6.0)
+warning: unexpected `cfg` condition value: `mipsel`
+  --> /workspace/workers/action-dispatch-low/src/node115-risk-spot-keyed-refresh/vendor/tikv-jemallocator-0.6.0/src/lib.rs:48:5
+   |
+48 |     target_arch = "mipsel",
+   |     ^^^^^^^^^^^^^^--------
+   |                   |
+   |                   help: there is a expected value with a similar name: `"mips64"`
+   |
+   = note: expected values for `target_arch` are: `aarch64`, `amdgpu`, `arm`, `arm64ec`, `avr`, `bpf`, `csky`, `hexagon`, `loongarch32`, `loongarch64`, `m68k`, `mips`, `mips32r6`, `mips64`, `mips64r6`, `msp430`, `nvptx64`, `powerpc`, `powerpc64`, `riscv32`, `riscv64`, `s390x`, `sparc`, `sparc64`, `wasm32`, `wasm64`, `x86`, `x86_64`, and `xtensa`
+   = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+   = note: `#[warn(unexpected_cfgs)]` on by default
+
+warning: unexpected `cfg` condition value: `powerpc64le`
+  --> /workspace/workers/action-dispatch-low/src/node115-risk-spot-keyed-refresh/vendor/tikv-jemallocator-0.6.0/src/lib.rs:57:5
+   |
+57 |     target_arch = "powerpc64le",
+   |     ^^^^^^^^^^^^^^-------------
+   |                   |
+   |                   help: there is a expected value with a similar name: `"powerpc64"`
+   |
+   = note: expected values for `target_arch` are: `aarch64`, `amdgpu`, `arm`, `arm64ec`, `avr`, `bpf`, `csky`, `hexagon`, `loongarch32`, `loongarch64`, `m68k`, `mips`, `mips32r6`, `mips64`, `mips64r6`, `msp430`, `nvptx64`, `powerpc`, `powerpc64`, `riscv32`, `riscv64`, `s390x`, `sparc`, `sparc64`, `wasm32`, `wasm64`, `x86`, `x86_64`, and `xtensa`
+   = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+warning: `tikv-jemallocator` (lib) generated 2 warnings
+   Compiling dispatch-low-single-asset-audit v0.1.0 (/workspace/workers/action-dispatch-low/research/work-items/RE-010-node115-dispatch-low-single-asset-audit)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 23.31s
+     Running unittests main.rs (work/dispatch-low-resume/test-target/debug/deps/scope-26c113a8ed37e7fc)
+
+running 3 tests
+test tests::collect_distinct_and_propagate_first_failure ... ok
+test tests::layout_and_group_boundary ... ok
+test tests::length_before_asset_errors ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+$ make verify
+python3 tools/artifacts.py verify
+SHA-256 OK: artifacts/keys/pub_key.asc
+SHA-256 OK: artifacts/node/115/hl-node
+SHA-256 OK: artifacts/node/115/hl-node.asc
+SHA-256 OK: artifacts/node/115/node_metadata.json
+SHA-256 OK: artifacts/visor/captured/hl-visor
+SHA-256 OK: artifacts/visor/captured/hl-visor.asc
+Valid signature: artifacts/node/115/hl-node
+Valid signature: artifacts/visor/captured/hl-visor
+Pinned upstream binary, signature and public key match.
+python3 tools/verify_imports.py
+Verified 39 imported files and all pinned source repositories.
+python3 tools/verify_packets.py
+Verified 11133 evidence-packet manifests and 82547 entries (2 grandfathered rows reference no committed file).
+
+$ make reproduce
+python3 tools/reproduce.py
+SHA-256 OK: artifacts/keys/pub_key.asc
+SHA-256 OK: artifacts/node/115/hl-node
+SHA-256 OK: artifacts/node/115/hl-node.asc
+SHA-256 OK: artifacts/node/115/node_metadata.json
+SHA-256 OK: artifacts/visor/captured/hl-visor
+SHA-256 OK: artifacts/visor/captured/hl-visor.asc
+Valid signature: artifacts/node/115/hl-node
+Valid signature: artifacts/visor/captured/hl-visor
+Pinned upstream binary, signature and public key match.
+Reproduced hl-node-115 inventory.
+Reproduced hl-visor inventory.
+
+$ make catalogue-check
+python3 tools/catalogue.py --check
+Stale catalogue: research/catalogue/components.json; run make catalogue
+make: *** [Makefile:32: catalogue-check] Error 1
+
+$ python3 tools/byte_window_overlaps.py
+
+Resumed full make test was interrupted; the 3402-file suite did not complete. No full-suite pass claimed. Final output:
+test_same_size_different_row_strides (test_abci_high_state_maps_115.StateMaps.test_same_size_different_row_strides) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.496s
+
+OK
+Rejected 6752 byte mutations and 94 masked swaps across both images
+
+[43/3402] test_abci_history_pop_first_115.py
+test_bodies_controls_and_registry (test_abci_history_pop_first_115.AbciHistoryPopFirst115.test_bodies_controls_and_registry) ... 
+Interrupted; unittest inventory is incomplete.
+make: *** [Makefile:16: test] Error 130
+
+$ python3 -B tools/run_tests.py --only test_dispatch_low_single_asset_audit_115.py
+
+[1/1] test_dispatch_low_single_asset_audit_115.py
+test_all_target_edges_reject_redirection (test_dispatch_low_single_asset_audit_115.SingleAssetAudit.test_all_target_edges_reject_redirection) ... ok
+test_compiled_fields_reject_kind_and_destination_changes (test_dispatch_low_single_asset_audit_115.SingleAssetAudit.test_compiled_fields_reject_kind_and_destination_changes) ... ok
+test_contexts_are_not_interchangeable (test_dispatch_low_single_asset_audit_115.SingleAssetAudit.test_contexts_are_not_interchangeable) ... ok
+test_no_credit_for_control (test_dispatch_low_single_asset_audit_115.SingleAssetAudit.test_no_credit_for_control) ... ok
+test_target_call_kinds_reject_opcode_changes (test_dispatch_low_single_asset_audit_115.SingleAssetAudit.test_target_call_kinds_reject_opcode_changes) ... ok
+test_target_replay (test_dispatch_low_single_asset_audit_115.SingleAssetAudit.test_target_replay) ... ok
+test_wrong_compiler_body_rejected (test_dispatch_low_single_asset_audit_115.SingleAssetAudit.test_wrong_compiler_body_rejected) ... ok
+
+----------------------------------------------------------------------
+Ran 7 tests in 1.131s
+
+OK
+
+Isolated unittest discovery: 1 files attempted; 0 failed.

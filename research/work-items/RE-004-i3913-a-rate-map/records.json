@@ -1,0 +1,81 @@
+{
+  "task": "RE-004-i3913-a-rate-map",
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "source_sha256": "0e41cf2fdc6a8b1a0790228fb7667c7836bcd13b0de8811afa92a1f9e07f3b59",
+  "start": 57300032,
+  "end": 57300128,
+  "body_sha256": "6808d8c6990955bd1be60b558cf767ae9581aa5cede4ff62a63e296ec0a71149",
+  "target_body_sha256": "3a2cb1ba3cbc515566ce6a23bd803715559c91570202ef8ffa7c57f01af00246",
+  "raw_equal_bytes": 88,
+  "raw_differences": [
+    11,
+    12,
+    13,
+    14,
+    26,
+    27,
+    28,
+    29
+  ],
+  "relocations": [
+    {
+      "offset": 11,
+      "width": 4,
+      "type": 2,
+      "addend": -4,
+      "target_va": "0x79d4bf"
+    },
+    {
+      "offset": 26,
+      "width": 4,
+      "type": 4,
+      "addend": -4,
+      "target_va": "0x2f58790"
+    }
+  ],
+  "non_relocation_diffs": 0,
+  "helper_sha256": "3c12be73f5cca3da020b75b685c454e8e61baeaba85a4e12639af28a42472c69",
+  "target_helper_sha256": "7b9c8104fda5747761c78d4d2ce27faeeb3f5cc2c8cd4c720697c75c823dd375",
+  "literal": "FeeRateMapSerde",
+  "callers": [
+    50659471,
+    50755068,
+    50757094,
+    52269131,
+    53993527
+  ],
+  "validator_literals": [
+    [
+      57289229,
+      4559824,
+      5.0
+    ],
+    [
+      57289243,
+      4560016,
+      0.5
+    ],
+    [
+      57289311,
+      4559536,
+      1.0
+    ],
+    [
+      57290483,
+      4561744,
+      0.0001
+    ],
+    [
+      57290539,
+      4561648,
+      0.001
+    ]
+  ],
+  "uncredited_twin": {
+    "start": 41314208,
+    "references": [
+      6254805,
+      24921648
+    ]
+  }
+}

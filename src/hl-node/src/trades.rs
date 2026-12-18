@@ -145,6 +145,12 @@ impl Trading {
         self.volumes.get(user).map_or(0, |volume| volume.0)
     }
 
+    /// Main clearinghouse +0x4a8. The signed total is converted before
+    /// division at 0x2a50aa3 and 0x2a50bd7, including beyond 2^53.
+    pub(crate) fn total_net_deposit(&self) -> f64 {
+        self.aggregate as f64 / 1e6
+    }
+
     /// The tracker at +0x178 of the fee state.
     pub fn fee_value(&self) -> i64 {
         self.fee_value
@@ -535,6 +541,9 @@ impl Trading {
         }
     }
 }
+
+#[cfg(test)]
+mod perp_dex_status_tests;
 
 #[cfg(test)]
 mod tests {

@@ -1,0 +1,170 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "base": "a25a8fe02294cf506a77d322e24c18a55849dc68",
+  "coordinator": "2e068446739e6ef1ffb577b2d4774b5cbfa41ed2",
+  "fde": {
+    "start": 63886192,
+    "end": 63886252,
+    "unwind": [
+      {
+        "kind": "fde",
+        "va": 15030720,
+        "hex": "18000000ecea1a00a879e9023c000000005c0e1083025f0e08c30000"
+      },
+      {
+        "kind": "cie",
+        "va": 13266648,
+        "hex": "1400000000000000017a5200017810011b0c070890010000"
+      }
+    ]
+  },
+  "chunks": [
+    {
+      "va": 63886192,
+      "hex": "48c7c168fbffff64488b0425000000004801c86480790c007401c3534889fe64488b3c2500000000488dbf68fbffff4889c3e8093c22004889d85bc3"
+    },
+    {
+      "va": 66129840,
+      "hex": "4889f8807f0c0075444885f6741f448b4e04440fb646080fb67e090fb7560a8b4e0cf60601c70600000000750a31c931ff4531c04531c9448908448840044088780566895006894808c6400c01c3"
+    },
+    {
+      "va": 66140848,
+      "hex": "415741564154534881ecf80000004989d74889fb31ffff164885c00f8482"
+    },
+    {
+      "va": 62462066,
+      "hex": "488d35d72c8e02"
+    }
+  ],
+  "callback_relocation": [
+    {
+      "r_offset": 105334096,
+      "r_info": 8,
+      "r_info_sym": 0,
+      "r_info_type": 8,
+      "r_addend": 63886192
+    }
+  ],
+  "initializer_catalogue": [
+    {
+      "id": "node115-deps-wave-join-3f10fb0",
+      "label": "std rustc 1.95.0 _ZN3std3sys12thread_local6native4lazy20Storage$LT$T$C$D$GT$16get_or_init_slow17h79f5dc8feefe48e1E",
+      "component": "foundation",
+      "dependency": "rust-std",
+      "target": "node115",
+      "start": 66129840,
+      "end": 66129918,
+      "target_body_sha256": "c8836e82973907c656956b94eb88dfd4fb3d5995f88a9ef8d21e196f1a4d07e7",
+      "source": {
+        "path": "research/work-items/RE-002-node115-deps-wave-join/bodies.bin",
+        "encoding": "binary",
+        "offset": 7803,
+        "length": 78,
+        "body_sha256": "c8836e82973907c656956b94eb88dfd4fb3d5995f88a9ef8d21e196f1a4d07e7"
+      },
+      "source_kind": "rustc 1.95.0 single-crate ThinLTO build of vendored rayon-core",
+      "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function",
+      "evidence": "research/work-items/RE-002-node115-deps-wave-join/census.json",
+      "relocations": null
+    }
+  ],
+  "component": {
+    "id": "fees",
+    "name": "Fees and volume",
+    "patterns": [
+      "l1/fees/*",
+      "l1/raw_vlm.rs",
+      "l1/scaled_vlm.rs"
+    ],
+    "depends_on": [
+      "assets"
+    ],
+    "scope": "Fee tiers, volume accounting and rebates",
+    "first_task": "Recover maker/taker fee formulas and time-window rollover.",
+    "artifact": "node115",
+    "implementation_paths": [
+      "src/node115-fee-point-classifier",
+      "src/node115-raw-threshold",
+      "src/node115-fee-window-scan",
+      "src/node115-fee-active-scaling",
+      "src/node115-fee-failure-selection",
+      "src/node115-fee-map-iteration",
+      "src/node115-fee-schedule-compose",
+      "src/node115-fee-trial",
+      "src/node115-fees"
+    ]
+  },
+  "seed_record": {
+    "binary_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+    "status": "No inferred reference-address seeds. Use node115 work-item records and its authenticated FDE index.",
+    "items": []
+  },
+  "coordinator_accessor_overlap": [
+    {
+      "path": "research/byte-windows/dep-vendored-crates-p13.json",
+      "record": {
+        "id": "node115-vc13-rayon-3ced370",
+        "label": "core rustc 1.95.0 _ZN4core3ops8function6FnOnce9call_once17h197662e4821ac0dbE",
+        "component": "foundation",
+        "dependency": "rust-std",
+        "target": "node115",
+        "start": 63886192,
+        "end": 63886252,
+        "target_body_sha256": "eba95519024cc25ad1d28672560ae583b8430a217dda92391e70e62e90a536d7",
+        "source": {
+          "path": "research/work-items/RE-002-node115-part-vendored-crates-13-rayon/bodies.bin",
+          "encoding": "binary",
+          "offset": 14264,
+          "length": 60,
+          "body_sha256": "acffc28ebdba0d324ada661a1bfef8a481c1f8757f212e1b1c8bbb57b77b4922"
+        },
+        "source_kind": "rustc 1.95.0 ThinLTO build of published crates",
+        "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function",
+        "evidence": "research/work-items/RE-002-node115-part-vendored-crates-13-rayon/census.json",
+        "relocations": {
+          "path": "research/work-items/RE-002-node115-part-vendored-crates-13-rayon/census.json",
+          "pointer": [
+            "records",
+            35,
+            "relocations"
+          ]
+        }
+      }
+    }
+  ],
+  "prior_template_comparison": {
+    "id": "node115-vc13-rayon-3ced370",
+    "start": 63886192,
+    "end": 63886252,
+    "symbol": "_ZN4core3ops8function6FnOnce9call_once17h197662e4821ac0dbE",
+    "crate": "core",
+    "codegen_units": 16,
+    "source_offset": 14264,
+    "source_body_sha256": "acffc28ebdba0d324ada661a1bfef8a481c1f8757f212e1b1c8bbb57b77b4922",
+    "target_body_sha256": "eba95519024cc25ad1d28672560ae583b8430a217dda92391e70e62e90a536d7",
+    "locations": [],
+    "raw_equal_bytes": 45,
+    "relocations": [
+      {
+        "offset": 3,
+        "width": 4,
+        "kind": 22,
+        "addend": -4,
+        "relaxation": "gottpoff-ie-le"
+      },
+      {
+        "offset": 43,
+        "width": 4,
+        "kind": 22,
+        "addend": -4,
+        "relaxation": "gottpoff-ie-le"
+      },
+      {
+        "offset": 51,
+        "width": 4,
+        "kind": 4,
+        "addend": -4
+      }
+    ]
+  }
+}

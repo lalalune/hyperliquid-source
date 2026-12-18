@@ -1,0 +1,34 @@
+RE-004 #3913 queued TLS accessor; static-only Linux x86-64 checks.
+Target #115 SHA-256 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Base a25a8fe02294cf506a77d322e24c18a55849dc68
+Python 3.12.3; pyelftools 0.33; Capstone 5.0.7.
+Compiler/linker version and exact flags: comparison.json; link invocation: replay.py.
+
+PASS make doctor verify > work/w28-fees/doctor-verify.log 2>&1 (baseline, exit 0)
+PASS make reproduce > work/w28-fees/reproduce.log 2>&1 (exit 0)
+PASS make doctor verify > work/w28-fees/final-doctor-verify.log 2>&1 (final, exit 0)
+PASS python3 research/work-items/RE-004-i3913-fees-rebuild-queued-tls/replay.py
+  Whole target digest, original FDE/CIE and extent, address-taken callback
+  relocation, dispatcher/callback xrefs, duplicate independent compile/link.
+  All 15 instructions in each body visited across 3072 static transfer cases.
+  16 transfer/extent/relocation corruption controls and 2 negative links.
+  Complete compiler-produced linked wrapper: 60/60 bytes raw equal, no masks.
+  Initial no-cold-hint candidate reproduced: 48 vs 60 bytes, not equal.
+PASS same replay from work/w28-fees/isolated-a/packet
+PASS same replay from work/w28-fees/isolated-b/deeper/packet
+  Each isolated root contains only packet files, with NODE115_ELF supplying
+  the authenticated original ELF as a read-only input. No imported modules,
+  registry checkout or historical Git objects are needed by replay.
+PASS git diff --check
+
+Exploration correction: an initial xref assertion assumed a mov-immediate
+at 0x3b91874 and failed. Actual bytes at 0x3b91872 are RIP-relative LEA;
+the retained focused record and replay verify that exact seven-byte instruction.
+The initial 48-byte compiler mismatch is retained in unannotated.json/.txt.
+The first staged diff check rejected trailing spaces after operandless ret
+in the listings. Listing generation now strips trailing whitespace; the
+final replay and staged diff check pass. Raw instruction bytes are unchanged.
+No control was suppressed to obtain the final result.
+No captured binary or compiler-produced object/link output was executed.
+No full-suite or catalogue result claimed; those remain coordinator work.
+The external initializer body and whole TLS layout are outside the new proof.

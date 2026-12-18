@@ -1,0 +1,31 @@
+Full #115 artifact digest and focused slices verified
+Complete 433-byte FDE decoded; 433 byte fingerprint controls rejected (not behavior tests)
+Two identical compiler objects; complete candidate 336 bytes versus target 433: extent mismatch, no masks
+warning: value assigned to `tree` is never read
+  --> checks.rs:47:62
+   |
+47 |     user[..8].copy_from_slice(&0x100000000u64.to_le_bytes());tree[0xe8+2*7]=0;check(&h,&user,false,(0x1a2,0));
+   |                                                              ^^^^^^^^^^^^^^^^
+   |
+   = help: maybe it is overwritten before being read?
+   = note: `#[warn(unused_assignments)]` (part of `#[warn(unused)]`) on by default
+
+warning: 1 warning emitted
+debug : 336896 cases and boundary controls passed; expected bounds panics caught
+warning: value assigned to `tree` is never read
+  --> checks.rs:47:62
+   |
+47 |     user[..8].copy_from_slice(&0x100000000u64.to_le_bytes());tree[0xe8+2*7]=0;check(&h,&user,false,(0x1a2,0));
+   |                                                              ^^^^^^^^^^^^^^^^
+   |
+   = help: maybe it is overwritten before being read?
+   = note: `#[warn(unused_assignments)]` (part of `#[warn(unused)]`) on by default
+
+warning: 1 warning emitted
+optimized : 336896 cases and boundary controls passed; expected bounds panics caught
+Semantic mutant rejected: missing
+Semantic mutant rejected: wrap
+Semantic mutant rejected: bit
+Semantic mutant rejected: tree-width
+Semantic mutant rejected: payload
+PASS: native allocation, error destruction, unwind and helper implementations remain open

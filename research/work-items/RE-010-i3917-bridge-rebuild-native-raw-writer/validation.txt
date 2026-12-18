@@ -1,0 +1,42 @@
+RE-010 #3917 native raw writer: focused offline validation
+Target SHA-256: a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+No captured code executed. Only authored Rust test programs ran.
+
+python3 research/work-items/RE-010-i3917-bridge-rebuild-native-raw-writer/replay.py
+PASS: 2959 fixtures; 6 compiled mutants rejected; 610 byte/extent integrity controls.
+PASS: two complete writer objects identical; two complete dependency archives identical.
+PASS: no-argument replay at /home/user/jobs/6 and /home/user/jobs/6/work/w32-isolated-native.
+PASS: original input/descriptor/guard preservation and native Vec/descriptor layout checks.
+Output SHA-256: 0cfd957a202adb0984d808480676ffa623359834c36b959bbd3a903605159231
+Writer: 532 source bytes / 580 target bytes; extent mismatch.
+Writer source SHA-256: 4ee85a81f6736ef7c4d3cebd197186a278a5edb3a866b7dc89da8cab07af1c0c
+Linked dynamic helper: 330 source bytes / 279 target bytes; extent mismatch.
+No normalized-byte score, masks or placement applied.
+
+research/work-items/RE-010-i3917-bridge-rebuild-native-raw-writer/implementation.rs: rejected before build (AssertionError: implementation.rs)
+research/work-items/RE-010-i3917-bridge-rebuild-dynamic-word-tail/implementation.rs: rejected before build (AssertionError: research/work-items/RE-010-i3917-bridge-rebuild-dynamic-word-tail/implementation.rs)
+
+make doctor verify: PASS (baseline; 10800 packet manifests / 79023 entries).
+make reproduce: PASS; both retained inventories reproduced.
+git diff --check: PASS before staging; repeated before commit.
+Full test suite/catalogue: coordinator responsibility; not run here.
+
+Development failures retained:
+1. Rust rejected dynamic1.rlib: archive name must start with lib. Corrected naming.
+2. Two differently named output archives were not byte-identical because archive
+   member naming depends on the output basename. Builds now use identical basenames
+   in separate build1/build2 directories. The full-archive equality assertion remains
+   enabled and passes; no comparison field or control was suppressed.
+3. Staged whitespace validation caught one trailing space in retained disassembly.
+   Generator and retained output were corrected; validation was rerun.
+4. Native writer and dynamic-helper extent mismatches remain open, as above.
+
+Tools: Capstone 5.0.7; pyelftools 0.33.
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+GNU ar (GNU Binutils for Ubuntu) 2.42

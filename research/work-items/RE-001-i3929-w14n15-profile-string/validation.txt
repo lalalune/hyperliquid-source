@@ -1,0 +1,42 @@
+Static replay
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "recovered_function": [
+    "0x2699d20",
+    "0x2699e37"
+  ],
+  "bytes": 279,
+  "instructions": 69,
+  "callers": 3,
+  "controls_rejected": [
+    "target mutation",
+    "writer call mutation",
+    "success discriminator mutation",
+    "error branch mutation",
+    "cleanup call mutation",
+    "injected partial ownership",
+    "truncated FDE"
+  ],
+  "registry_overlap": false,
+  "census_overlap": false,
+  "historical_census_collision": "confirmed; focused regression remains failing",
+  "captured_target_executed": false
+}
+
+make verify (exit 0)
+python3 tools/artifacts.py verify
+SHA-256 OK: artifacts/keys/pub_key.asc
+SHA-256 OK: artifacts/node/115/hl-node
+SHA-256 OK: artifacts/node/115/hl-node.asc
+SHA-256 OK: artifacts/node/115/node_metadata.json
+SHA-256 OK: artifacts/visor/captured/hl-visor
+SHA-256 OK: artifacts/visor/captured/hl-visor.asc
+Valid signature: artifacts/node/115/hl-node
+Valid signature: artifacts/visor/captured/hl-visor
+Pinned upstream binary, signature and public key match.
+python3 tools/verify_imports.py
+Verified 39 imported files and all pinned source repositories.
+python3 tools/verify_packets.py
+Verified 10842 evidence-packet manifests and 79520 entries (1 grandfathered rows reference no committed file).
+
+Initial unstaged git diff --check passed before adding the packet. Staged check then detected GNU objdump trailing spaces; these were removed without changing any bytes or instructions. Final staged check passed. Focused census regression: exit 1, unchanged 3 pass / 1 failure / 1 error; see regression-after.txt. Full suite not run (coordinator owns it).

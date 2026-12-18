@@ -1,0 +1,655 @@
+{
+  "work_item": "RE-015-i3921-info-api-outer-drops-115",
+  "component": "info-api",
+  "target": {
+    "path": "artifacts/node/115/hl-node",
+    "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
+  },
+  "sources": {
+    "research/work-items/RE-015-node115-info-api-identity-batch-11/harness/Cargo.lock": "8ccd6576adbd0307dc334032d12b68ed5f6240db596de75bc748ff7eb35cf08b",
+    "research/work-items/RE-015-node115-info-api-identity-batch-11/harness/Cargo.toml": "4da1990cd67f3ca1289e71531d97b26ff5c7bf28562f1083fdd554a2509703a2",
+    "research/work-items/RE-015-node115-info-api-identity-batch-11/harness/mybin/Cargo.toml": "d8841e1a4ef70163d2339748f7763e2d31073f78046d4cbf0a974ebf5f2d8ee5",
+    "research/work-items/RE-015-node115-info-api-identity-batch-11/harness/mybin/src/main.rs": "7a45ce870be9a10dc8a42c756219ef6eb49579b866e8b0f0d913c279268e42b2",
+    "research/work-items/RE-015-node115-info-api-identity-batch-11/harness/myinner/Cargo.toml": "e09e7ff7190b305c2dfe2d252d3274989d1abab135957a0efb4ec505bb41ce5b",
+    "research/work-items/RE-015-node115-info-api-identity-batch-11/harness/myinner/src/error.rs": "46e7f01f3bdf45163c1d7d9a4c073c2a81b96c872f0a00e7af226061e1f7681c",
+    "research/work-items/RE-015-node115-info-api-identity-batch-11/harness/myinner/src/lib.rs": "5a1a8f50c905a99c96e845e7573b65b9d2257232bbb5490d72076fc2757e60b2",
+    "research/work-items/RE-015-node115-info-api-identity-batch-11/harness/myinner/src/types.rs": "f75d96ee84b576421b7cc3fdd9924b9825632f06033064c08594cc0a69f9cfc6",
+    "research/work-items/RE-015-node115-info-api-identity-batch-11/harness/mylib/Cargo.toml": "04d31c8d4e7b26764d64d33ab91a2e458374f65811911835c3d8cb8ed514cee2",
+    "research/work-items/RE-015-node115-info-api-identity-batch-11/harness/mylib/src/lib.rs": "9da570aa91639f2ba40b7c92db9efd3d3a8dbd140b9bcec90e637f5f2bf1e8a8",
+    "research/work-items/RE-015-node115-stream-f-logic-wave2-byte-matches/harness/mylib/src/lib.rs": "839ef7e93ba1b81278e0c64e11ce1606241421b99bb8bf76a3b0d232085aea59",
+    "research/work-items/RE-015-node115-stream-f-logic-wave2-byte-matches/harness/mybin/src/main.rs": "1f4bef1565c98ce8f58a05910a6662d4eb9b6c547bb26d08fdc70b0fc001b243"
+  },
+  "rustc": "rustc 1.95.0 (59807616e 2026-04-14)",
+  "records": [
+    {
+      "id": "node115-i3929-hse-29ecf10",
+      "start": 43962128,
+      "end": 43962265,
+      "symbol": "_ZN4core3ptr85drop_in_place$LT$mylib..AbciStateInfoHandler..w0_u64..$u7b$$u7b$closure$u7d$$u7d$$GT$17he7b7ee5c392764f1E",
+      "source_offset": 0,
+      "source_body_sha256": "7a2e50c085ca92f1de8528377c6c71e1ee6b0515dc366b609375b54b71fef7e9",
+      "target_sha256": "b0a5920fac4359c32f91a08f95e31f3a26a42307a69b32c35ee11c6d5512d239",
+      "relocations": [
+        {
+          "offset": 74,
+          "kind": 9,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 125,
+          "kind": 9,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 133,
+          "kind": 4,
+          "addend": -4,
+          "width": 4
+        }
+      ],
+      "relocation_symbols": [
+        "_rjem_sdallocx",
+        "_rjem_sdallocx",
+        "_Unwind_Resume"
+      ],
+      "destinations": [
+        105772192,
+        105772192,
+        104794704
+      ],
+      "call_sites": [
+        [
+          26,
+          5,
+          84,
+          0
+        ],
+        [
+          31,
+          106,
+          0,
+          0
+        ]
+      ],
+      "comparison": {
+        "bytes": 137,
+        "raw_equal_bytes": 125,
+        "relocation_bytes": 12,
+        "non_relocation_bytes": 125,
+        "equal_non_relocation_bytes": 125,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          74,
+          75,
+          76,
+          77,
+          125,
+          126,
+          127,
+          128,
+          133,
+          134,
+          135,
+          136
+        ],
+        "non_relocation_difference_offsets": []
+      },
+      "variants": {
+        "0x29ef5f0": [
+          7
+        ],
+        "0x29f0250": [
+          7
+        ],
+        "0x29f1580": [
+          7
+        ]
+      },
+      "linked_layouts": [
+        [
+          48,
+          8
+        ],
+        [
+          64,
+          8
+        ]
+      ],
+      "node_vtables": [
+        [
+          105131536,
+          48,
+          8,
+          43507216
+        ],
+        [
+          105131664,
+          64,
+          8,
+          43526448
+        ],
+        [
+          105131696,
+          48,
+          8,
+          43524928
+        ],
+        [
+          105131728,
+          48,
+          8,
+          43510816
+        ],
+        [
+          105131792,
+          48,
+          8,
+          43516800
+        ],
+        [
+          105131888,
+          64,
+          8,
+          43506368
+        ],
+        [
+          105132016,
+          48,
+          8,
+          43506784
+        ],
+        [
+          105132048,
+          48,
+          8,
+          43517232
+        ],
+        [
+          105132144,
+          48,
+          8,
+          43508144
+        ],
+        [
+          105132240,
+          48,
+          8,
+          43514704
+        ],
+        [
+          105132272,
+          48,
+          8,
+          43513184
+        ],
+        [
+          105132400,
+          48,
+          8,
+          43512752
+        ],
+        [
+          105132432,
+          48,
+          8,
+          43517664
+        ],
+        [
+          105132528,
+          48,
+          8,
+          43513616
+        ],
+        [
+          105132592,
+          48,
+          8,
+          43512256
+        ],
+        [
+          105132688,
+          48,
+          8,
+          43519072
+        ]
+      ],
+      "constructor_calls": [
+        43501253,
+        43501546,
+        43501664
+      ]
+    },
+    {
+      "id": "node115-i3929-hse-29ef5f0",
+      "start": 43972080,
+      "end": 43972217,
+      "symbol": "_ZN4core3ptr89drop_in_place$LT$mylib..AbciStateInfoHandler..wa_a20_p32..$u7b$$u7b$closure$u7d$$u7d$$GT$17he5d009bbf12ff6d6E",
+      "source_offset": 137,
+      "source_body_sha256": "2d6f825ad884523bf08f213bbe8b762e0a6c752a7ffb0160c88f0e2b5c1a8ef9",
+      "target_sha256": "728d0efad4694c44e7b2df967372e256564592af3124d7d8f6ab04780669d12e",
+      "relocations": [
+        {
+          "offset": 74,
+          "kind": 9,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 125,
+          "kind": 9,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 133,
+          "kind": 4,
+          "addend": -4,
+          "width": 4
+        }
+      ],
+      "relocation_symbols": [
+        "_rjem_sdallocx",
+        "_rjem_sdallocx",
+        "_Unwind_Resume"
+      ],
+      "destinations": [
+        105772192,
+        105772192,
+        104794704
+      ],
+      "call_sites": [
+        [
+          26,
+          5,
+          84,
+          0
+        ],
+        [
+          31,
+          106,
+          0,
+          0
+        ]
+      ],
+      "comparison": {
+        "bytes": 137,
+        "raw_equal_bytes": 125,
+        "relocation_bytes": 12,
+        "non_relocation_bytes": 125,
+        "equal_non_relocation_bytes": 125,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          74,
+          75,
+          76,
+          77,
+          125,
+          126,
+          127,
+          128,
+          133,
+          134,
+          135,
+          136
+        ],
+        "non_relocation_difference_offsets": []
+      },
+      "variants": {
+        "0x29ecf10": [
+          7
+        ],
+        "0x29f0250": [
+          7
+        ],
+        "0x29f1580": [
+          7
+        ]
+      },
+      "linked_layouts": [
+        [
+          64,
+          8
+        ]
+      ],
+      "node_vtables": [
+        [
+          105131760,
+          64,
+          8,
+          43522080
+        ],
+        [
+          105131824,
+          64,
+          8,
+          43510352
+        ],
+        [
+          105131920,
+          64,
+          8,
+          43518096
+        ],
+        [
+          105131984,
+          64,
+          8,
+          43503728
+        ],
+        [
+          105132112,
+          64,
+          8,
+          43511792
+        ],
+        [
+          105132176,
+          64,
+          8,
+          43521616
+        ],
+        [
+          105132336,
+          64,
+          8,
+          43515600
+        ],
+        [
+          105132368,
+          64,
+          8,
+          43525360
+        ],
+        [
+          105132496,
+          64,
+          8,
+          43523200
+        ],
+        [
+          105132624,
+          64,
+          8,
+          43515136
+        ],
+        [
+          105132720,
+          64,
+          8,
+          43504192
+        ],
+        [
+          105132912,
+          64,
+          8,
+          43505760
+        ],
+        [
+          105132944,
+          64,
+          8,
+          43503264
+        ],
+        [
+          105132976,
+          64,
+          8,
+          43528480
+        ],
+        [
+          105133008,
+          64,
+          8,
+          43518560
+        ],
+        [
+          105133040,
+          64,
+          8,
+          43511184
+        ],
+        [
+          105133104,
+          64,
+          8,
+          43505296
+        ],
+        [
+          105133168,
+          64,
+          8,
+          43519520
+        ]
+      ],
+      "constructor_calls": [
+        43501816
+      ]
+    },
+    {
+      "id": "node115-i3929-hse-29f0250",
+      "start": 43975248,
+      "end": 43975385,
+      "symbol": "_ZN4core3ptr89drop_in_place$LT$mylib..AbciStateInfoHandler..wa_a40_u64..$u7b$$u7b$closure$u7d$$u7d$$GT$17h50f78b766ac1061eE",
+      "source_offset": 274,
+      "source_body_sha256": "e88c18b880606e69180fa852d2946e360d7009820a140b6abcef2129811b7531",
+      "target_sha256": "d1761856c240368324e9129c31e66a7a4e88d82a0ae06c09208c1b42389a8f5e",
+      "relocations": [
+        {
+          "offset": 74,
+          "kind": 9,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 125,
+          "kind": 9,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 133,
+          "kind": 4,
+          "addend": -4,
+          "width": 4
+        }
+      ],
+      "relocation_symbols": [
+        "_rjem_sdallocx",
+        "_rjem_sdallocx",
+        "_Unwind_Resume"
+      ],
+      "destinations": [
+        105772192,
+        105772192,
+        104794704
+      ],
+      "call_sites": [
+        [
+          26,
+          5,
+          84,
+          0
+        ],
+        [
+          31,
+          106,
+          0,
+          0
+        ]
+      ],
+      "comparison": {
+        "bytes": 137,
+        "raw_equal_bytes": 125,
+        "relocation_bytes": 12,
+        "non_relocation_bytes": 125,
+        "equal_non_relocation_bytes": 125,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          74,
+          75,
+          76,
+          77,
+          125,
+          126,
+          127,
+          128,
+          133,
+          134,
+          135,
+          136
+        ],
+        "non_relocation_difference_offsets": []
+      },
+      "variants": {
+        "0x29ecf10": [
+          7
+        ],
+        "0x29ef5f0": [
+          7
+        ],
+        "0x29f1580": [
+          7
+        ]
+      },
+      "linked_layouts": [
+        [
+          88,
+          8
+        ]
+      ],
+      "node_vtables": [
+        [
+          105131856,
+          88,
+          8,
+          43526928
+        ]
+      ],
+      "constructor_calls": [
+        43501992
+      ]
+    },
+    {
+      "id": "node115-i3929-hse-29f1580",
+      "start": 43980160,
+      "end": 43980297,
+      "symbol": "_ZN4core3ptr91drop_in_place$LT$mylib..AbciStateInfoHandler..wa_u64_r32v2..$u7b$$u7b$closure$u7d$$u7d$$GT$17h7c1f8096f1998f3eE",
+      "source_offset": 411,
+      "source_body_sha256": "8429c53e3d24d1012fb0ab9a69fb92f0144bf1fb87370672deadbdada6a7b669",
+      "target_sha256": "668faa37cafbddea57e4e9034e8ea465b37c2f42e1688c53fa3588d257a25955",
+      "relocations": [
+        {
+          "offset": 74,
+          "kind": 9,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 125,
+          "kind": 9,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 133,
+          "kind": 4,
+          "addend": -4,
+          "width": 4
+        }
+      ],
+      "relocation_symbols": [
+        "_rjem_sdallocx",
+        "_rjem_sdallocx",
+        "_Unwind_Resume"
+      ],
+      "destinations": [
+        105772192,
+        105772192,
+        104794704
+      ],
+      "call_sites": [
+        [
+          26,
+          5,
+          84,
+          0
+        ],
+        [
+          31,
+          106,
+          0,
+          0
+        ]
+      ],
+      "comparison": {
+        "bytes": 137,
+        "raw_equal_bytes": 125,
+        "relocation_bytes": 12,
+        "non_relocation_bytes": 125,
+        "equal_non_relocation_bytes": 125,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          74,
+          75,
+          76,
+          77,
+          125,
+          126,
+          127,
+          128,
+          133,
+          134,
+          135,
+          136
+        ],
+        "non_relocation_difference_offsets": []
+      },
+      "variants": {
+        "0x29ecf10": [
+          7
+        ],
+        "0x29ef5f0": [
+          7
+        ],
+        "0x29f0250": [
+          7
+        ]
+      },
+      "linked_layouts": [
+        [
+          56,
+          8
+        ]
+      ],
+      "node_vtables": [
+        [
+          105131632,
+          56,
+          8,
+          43520000
+        ],
+        [
+          105132304,
+          56,
+          8,
+          43502688
+        ],
+        [
+          105132752,
+          56,
+          8,
+          43521168
+        ]
+      ],
+      "constructor_calls": [
+        43501393
+      ]
+    }
+  ]
+}

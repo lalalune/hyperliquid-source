@@ -1,0 +1,43 @@
+$ git rev-parse HEAD
+edcfbaf41d4dffa002f9b37da3f8bce59beb2fbe
+$ python3 verify.py   (registry as on main; placeholders.tsv copied by verify.py --seed from ../RE-001-node115-function-owners/proposed-moves.tsv)
+{"target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301", "verified_rows_at_their_owner": 15, "placeholders_listed": 490, "verdicts": {"kept: type table rejected in review": 8, "owner verified": 482}, "verified_windows": 482, "verified_bytes": 1697233, "verified_per_owner": {"action-wire": {"windows": 197, "bytes": 649027}, "assets": {"windows": 13, "bytes": 56892}, "bridge": {"windows": 20, "bytes": 86902}, "consensus": {"windows": 7, "bytes": 7436}, "dex-registry": {"windows": 8, "bytes": 33285}, "evm": {"windows": 7, "bytes": 33540}, "evm-rpc": {"windows": 6, "bytes": 11800}, "exchange": {"windows": 44, "bytes": 205590}, "fees": {"windows": 24, "bytes": 97691}, "l1-shared": {"windows": 20, "bytes": 89448}, "node-runtime": {"windows": 32, "bytes": 98655}, "orderbook": {"windows": 26, "bytes": 58495}, "risk": {"windows": 36, "bytes": 136233}, "staking": {"windows": 21, "bytes": 47523}, "transport": {"windows": 5, "bytes": 20204}, "vaults": {"windows": 16, "bytes": 64512}}}
+$ sha256sum ../RE-001-node115-function-owners/proposed-moves.tsv placeholders.tsv
+5daa75275ea160cf3b62db9f22bb224fbd8bb1cf887e218eb76e69a7b0f31be6  ../RE-001-node115-function-owners/proposed-moves.tsv
+77ce4ba60079d642c7e39b30715bba76ee66ed6c2781776028c906168e0bc2b0  placeholders.tsv
+$ python3 verify.py --apply
+{"target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301", "verified_rows_at_their_owner": 15, "placeholders_listed": 490, "verdicts": {"kept: type table rejected in review": 8, "owner verified": 482}, "verified_windows": 482, "verified_bytes": 1697233, "verified_per_owner": {"action-wire": {"windows": 197, "bytes": 649027}, "assets": {"windows": 13, "bytes": 56892}, "bridge": {"windows": 20, "bytes": 86902}, "consensus": {"windows": 7, "bytes": 7436}, "dex-registry": {"windows": 8, "bytes": 33285}, "evm": {"windows": 7, "bytes": 33540}, "evm-rpc": {"windows": 6, "bytes": 11800}, "exchange": {"windows": 44, "bytes": 205590}, "fees": {"windows": 24, "bytes": 97691}, "l1-shared": {"windows": 20, "bytes": 89448}, "node-runtime": {"windows": 32, "bytes": 98655}, "orderbook": {"windows": 26, "bytes": 58495}, "risk": {"windows": 36, "bytes": 136233}, "staking": {"windows": 21, "bytes": 47523}, "transport": {"windows": 5, "bytes": 20204}, "vaults": {"windows": 16, "bytes": 64512}}}
+rewrote 1 shards; moved 467
+$ python3 verify.py   (after the move)
+{"target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301", "verified_rows_at_their_owner": 482, "placeholders_listed": 490, "verdicts": {"kept: type table rejected in review": 8, "owner verified": 482}, "verified_windows": 482, "verified_bytes": 1697233, "verified_per_owner": {"action-wire": {"windows": 197, "bytes": 649027}, "assets": {"windows": 13, "bytes": 56892}, "bridge": {"windows": 20, "bytes": 86902}, "consensus": {"windows": 7, "bytes": 7436}, "dex-registry": {"windows": 8, "bytes": 33285}, "evm": {"windows": 7, "bytes": 33540}, "evm-rpc": {"windows": 6, "bytes": 11800}, "exchange": {"windows": 44, "bytes": 205590}, "fees": {"windows": 24, "bytes": 97691}, "l1-shared": {"windows": 20, "bytes": 89448}, "node-runtime": {"windows": 32, "bytes": 98655}, "orderbook": {"windows": 26, "bytes": 58495}, "risk": {"windows": 36, "bytes": 136233}, "staking": {"windows": 21, "bytes": 47523}, "transport": {"windows": 5, "bytes": 20204}, "vaults": {"windows": 16, "bytes": 64512}}}
+$ cut -f3,6 review.tsv | sort | uniq -c
+    197 action-wire	owner verified
+     13 assets	owner verified
+     20 bridge	owner verified
+      7 consensus	owner verified
+      8 dex-registry	owner verified
+      7 evm	owner verified
+      6 evm-rpc	owner verified
+     44 exchange	owner verified
+     24 fees	owner verified
+      8 foundation	kept: type table rejected in review
+     20 l1-shared	owner verified
+     32 node-runtime	owner verified
+     26 orderbook	owner verified
+      1 registered	verdict
+     36 risk	owner verified
+     21 staking	owner verified
+      5 transport	owner verified
+     16 vaults	owner verified
+$ grep -v "owner verified" review.tsv
+start_va	window_id	registered	types	proposed_owner	verdict
+0x1809b50	elf-rmp-message-readers-1809b50	foundation	Mempool	component:consensus	kept: type table rejected in review
+0x1812ea0	node115-fp-elf-rmp-struct-reader-1812ea0	foundation	ErrDurGuard	component:node-runtime	kept: type table rejected in review
+0x1e848c0	node115-fp-elf-json-struct-reader-1e848c0	foundation	Mempool	component:consensus	kept: type table rejected in review
+0x1ec9a20	node115-fp-elf-json-struct-reader-1ec9a20	foundation	ErrDurGuard	component:node-runtime	kept: type table rejected in review
+0x2f97dc0	node115-fp-elf-rmp-struct-reader-2f97dc0	foundation	ErrDurGuard	component:node-runtime	kept: type table rejected in review
+0x40898f0	node115-fp-elf-json-struct-reader-40898f0	foundation	ErrDurGuard	component:node-runtime	kept: type table rejected in review
+0x47e1260	elf-rmp-message-readers-47e1260	foundation	Mempool	component:consensus	kept: type table rejected in review
+0x47ea590	node115-fp-elf-rmp-struct-reader-47ea590	foundation	ErrDurGuard	component:node-runtime	kept: type table rejected in review
+$ wc -l moved.tsv
+468 moved.tsv

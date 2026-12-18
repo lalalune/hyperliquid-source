@@ -15,6 +15,8 @@ use crate::config::{Configuration, Endian, IntEncoding, Limit};
 use crate::enc::ByteVec;
 use crate::error::{AllowedEnumVariants, DecodeError, IntegerType};
 
+pub mod heartbeat;
+
 /// Maximum preallocation budget per container decode observed in node #115 `0x58245fe`
 /// (`cmpq $0xa3d, %r12` for 400-byte elements => `1_048_576 / 400 = 2621`).
 pub const MAX_PREALLOCATION_SIZE: usize = 1024 * 1024;

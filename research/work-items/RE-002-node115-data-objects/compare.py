@@ -19,6 +19,7 @@ import bisect
 import collections
 import hashlib
 import json
+import os
 from pathlib import Path
 import pickle
 import struct
@@ -102,6 +103,10 @@ class Comparer:
         self.objs, self.globals, self.memo, self.bodies = [], {}, {}, {}
         self.ranges = {}      # (va, size) -> record
         self.functions = {}   # node FDE -> best verdict over compiled candidates
+        # bodies kept for registration: node FDE -> (symbol, body, [(offset, type, addend)]); DOBJ_KEEP names a list
+        keep = os.environ.get('DOBJ_KEEP')
+        self.keep = {int(x, 16) for x in Path(keep).read_text().split()} if keep else set()
+        self.kept = {}
 
     def add(self, obj):
         self.objs.append(obj)
@@ -327,6 +332,8 @@ class Comparer:
                     new = (verdict, sum(counts.values()), counts[DIFFERENT], plain, s[0], reasons)
                     if old is None or (RANK[new[0]], -new[2]) > (RANK[old[0]], -old[2]):
                         self.functions[va] = new
+                    if va in self.keep and verdict == EQUAL and va not in self.kept:
+                        self.kept[va] = (s[0], bytes(body), [(off - value, typ, add) for off, typ, _, add in rows])
         return distinct
 
 
@@ -343,7 +350,7 @@ def main():
     out = scan.CACHE / 'compare'
     out.mkdir(parents=True, exist_ok=True)
     with (out / f'{args.tag}.pickle').open('wb') as handle:
-        pickle.dump({'tag': args.tag, 'ranges': c.ranges, 'functions': c.functions}, handle)
+        pickle.dump({'tag': args.tag, 'ranges': c.ranges, 'functions': c.functions, 'kept': c.kept}, handle)
     by = collections.Counter()
     for (va, size), row in c.ranges.items():
         by[row[0], target.node.section(va)] += size

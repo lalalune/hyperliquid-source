@@ -1,0 +1,21 @@
+python3 research/work-items/RE-015-i3921-info-api-compute-drops-115/verify.py --rebuild --self-test
+   Compiling myinner v0.1.0 (research/work-items/RE-015-node115-info-api-identity-batch-11/harness/myinner)
+   Compiling mylib v0.1.0 (research/work-items/RE-015-node115-info-api-identity-batch-11/harness/mylib)
+   Compiling mybin v0.1.0 (research/work-items/RE-015-node115-info-api-identity-batch-11/harness/mybin)
+    Finished `release` profile [optimized] target(s) in 6.27s
+RE-015-i3921-info-api-compute-drops-115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+rebuild identical rustc 1.95.0 (59807616e 2026-04-14)
+rejected wrong extent
+rejected identical code, other symbol
+rejected identical code, other poll
+rejected wrong allocator
+rejected wrong slot
+rejected lost landing pad
+rejected shifted mask
+rejected changed state field
+0x29ebd90 _ZN4core3ptr86drop_in_place$LT$mylib..compute_small_vault_summaries..$u7b$$u7b$closure$u7d$$u7d$$GT$ {'bytes': 138, 'raw_equal_bytes': 126, 'relocation_bytes': 12, 'non_relocation_bytes': 126, 'equal_non_relocation_bytes': 126, 'raw_equal': False, 'relocation_qualified': True, 'raw_difference_offsets': [75, 76, 77, 78, 126, 127, 128, 129, 134, 135, 136, 137], 'non_relocation_difference_offsets': []}
+0x2aa8b30 _ZN4core3ptr77drop_in_place$LT$mylib..outcome_meta_compute..$u7b$$u7b$closure$u7d$$u7d$$GT$ {'bytes': 138, 'raw_equal_bytes': 126, 'relocation_bytes': 12, 'non_relocation_bytes': 126, 'equal_non_relocation_bytes': 126, 'raw_equal': False, 'relocation_qualified': True, 'raw_difference_offsets': [75, 76, 77, 78, 126, 127, 128, 129, 134, 135, 136, 137], 'non_relocation_difference_offsets': []}
+PASS 2 FDEs, 276 B, 252 raw-equal, 24 relocation bytes, 0 other differences
+python3 -m pytest -q tests/test_info_api_compute_drops_115.py tests/test_audit_i3929_harness_same_extent_census_115.py
+........                                                                 [100%]
+8 passed in 31.61s

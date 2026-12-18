@@ -213,7 +213,8 @@ fn settle(
         return Ok(Err(TAG_BALANCE));
     }
     if usd::activation_fee(house, spot, (user, unpaid), to) != 0 {
-        // `0x2bfc4e0` looks for a token that can pay it.
+        // `0x2bfc4e0` looks for a token that can pay it among those of
+        // `quote_token_to_status`, which is not stored (RE-010-i11358-spot-send-fee).
         return Err("the fee for a new account is not implemented".into());
     }
     // `0x3bf4b00` puts the amount on hold and `0x3bfa910` takes it from both. It

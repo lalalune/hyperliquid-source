@@ -10,6 +10,7 @@ PACKETS = {
     "RE-004-i3908-p02a-small-readers": (11, 2608, 2413),
     "RE-004-i3908-p02b-event-writers": (2, 833, 774),
     "RE-004-i3908-p02c-content-serializers": (2, 1242, 1108),
+    "RE-004-i3908-p02e-outcome-side-spec": (1, 432, 378),
 }
 
 

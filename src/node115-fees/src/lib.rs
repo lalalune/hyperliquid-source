@@ -10,12 +10,16 @@
 
 pub mod cached_state;
 pub mod credit;
+pub mod daily_lanes;
 pub mod lifecycle;
 pub mod open_order_cap;
 pub mod owned_scaling;
 pub mod perp_summary;
+mod rate_error;
+pub mod rate_map;
 pub mod referral_total;
 pub mod referral_volume;
+pub mod referrer_entry;
 pub mod reward_claim;
 pub mod reward_rows;
 pub mod schedule;
@@ -32,6 +36,7 @@ pub mod spot_ordered;
 pub mod spot_routes;
 pub mod stake_delta;
 pub mod tiers;
+pub mod trial_rates;
 pub mod vlm;
 pub mod volume_fold;
 

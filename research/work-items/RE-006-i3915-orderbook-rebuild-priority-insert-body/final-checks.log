@@ -1,0 +1,90 @@
+Baseline: make doctor verify > work/worker22-doctor-verify.log 2>&1
+: false
+}
+python3 tools/artifacts.py verify
+SHA-256 OK: artifacts/keys/pub_key.asc
+SHA-256 OK: artifacts/node/115/hl-node
+SHA-256 OK: artifacts/node/115/hl-node.asc
+SHA-256 OK: artifacts/node/115/node_metadata.json
+SHA-256 OK: artifacts/visor/captured/hl-visor
+SHA-256 OK: artifacts/visor/captured/hl-visor.asc
+Valid signature: artifacts/node/115/hl-node
+Valid signature: artifacts/visor/captured/hl-visor
+Pinned upstream binary, signature and public key match.
+python3 tools/verify_imports.py
+Verified 39 imported files and all pinned source repositories.
+python3 tools/verify_packets.py
+Verified 10684 evidence-packet manifests and 77782 entries (1 grandfathered rows reference no committed file).
+
+Main replay: python3 research/work-items/RE-006-i3915-orderbook-rebuild-priority-insert-body/replay.py
+HELPER_COMPARISON [{"candidates": [{"length": 237, "raw_equal": false, "sha256": "a10719a3aebd6d7e0768254ca40d974e8b9299a20095ba5a339dfbb34304c24c"}], "target": "0x51edf20", "target_length": 290}, {"candidates": [{"length": 253, "raw_equal": false, "sha256": "aaf8fbd4a455e5afa4bdf359cf90abc31e895bc895e90c9ba97ef789556f6678"}], "target": "0x57ef760", "target_length": 253}, {"candidates": [{"length": 494, "raw_equal": false, "sha256": "71a2926e1266355c4762ffcf88a0fe3d82585094763258934f5a842f985c85c0"}], "target": "0x57fa600", "target_length": 467}, {"candidates": [{"length": 430, "raw_equal": false, "sha256": "4182fbba7d4d183e970b14b9aff57d0fa0692ea314325bcabcfd8b098e610fe5"}], "target": "0x5167840", "target_length": 413}, {"candidates": [{"length": 996, "raw_equal": false, "sha256": "44f55631e02ae53551953999013165ba599b59ab52815ce44d48c665ca2af0c7"}], "target": "0x51da3a0", "target_length": 938}, {"candidates": [{"length": 657, "raw_equal": false, "sha256": "f0d3bed8dd1b965702707768e096cfa7b6887061945426e85401f47b3c66d933"}], "target": "0x5ba3a60", "target_length": 641}]
+running 2 tests
+test tests::boundaries_and_replacement ... ok
+test tests::wrapped_ring_and_priority_order ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+running 2 tests
+test tests::boundaries_and_replacement ... ok
+test tests::wrapped_ring_and_priority_order ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+MUTATION demote-bound exit 101 test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+MUTATION promote-bound exit 101 test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+MUTATION hit-promotes exit 101 test result: FAILED. 0 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+MUTATION replace-return exit 101 test result: FAILED. 0 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+MUTATION priority-direction exit 101 test result: FAILED. 0 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+{"candidate_length": 1231, "candidate_sha256": "5180641b3f8714b39a815dd44648122b00975d7b2ec201c5ade1e1b1dc93f918", "comparison_mode": "extent-mismatch", "mask": [], "raw_equal": false, "target_length": 1215, "target_sha256": "6c186efaed547c6acef026d5ad93f954485d933d4924d5254d1f9a1120a463b4", "two_builds_equal": true}
+PASS: 12 instruction corruptions; 5 Rust semantic mutations rejected; debug/release boundary tests
+
+Isolated root: /home/user/jobs/4/work/isolated-priority-a
+Command: python3 packet/replay.py
+HELPER_COMPARISON [{"candidates": [{"length": 237, "raw_equal": false, "sha256": "a10719a3aebd6d7e0768254ca40d974e8b9299a20095ba5a339dfbb34304c24c"}], "target": "0x51edf20", "target_length": 290}, {"candidates": [{"length": 253, "raw_equal": false, "sha256": "aaf8fbd4a455e5afa4bdf359cf90abc31e895bc895e90c9ba97ef789556f6678"}], "target": "0x57ef760", "target_length": 253}, {"candidates": [{"length": 494, "raw_equal": false, "sha256": "71a2926e1266355c4762ffcf88a0fe3d82585094763258934f5a842f985c85c0"}], "target": "0x57fa600", "target_length": 467}, {"candidates": [{"length": 430, "raw_equal": false, "sha256": "4182fbba7d4d183e970b14b9aff57d0fa0692ea314325bcabcfd8b098e610fe5"}], "target": "0x5167840", "target_length": 413}, {"candidates": [{"length": 996, "raw_equal": false, "sha256": "44f55631e02ae53551953999013165ba599b59ab52815ce44d48c665ca2af0c7"}], "target": "0x51da3a0", "target_length": 938}, {"candidates": [{"length": 657, "raw_equal": false, "sha256": "f0d3bed8dd1b965702707768e096cfa7b6887061945426e85401f47b3c66d933"}], "target": "0x5ba3a60", "target_length": 641}]
+running 2 tests
+test tests::boundaries_and_replacement ... ok
+test tests::wrapped_ring_and_priority_order ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+running 2 tests
+test tests::boundaries_and_replacement ... ok
+test tests::wrapped_ring_and_priority_order ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+MUTATION demote-bound exit 101 test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+MUTATION promote-bound exit 101 test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+MUTATION hit-promotes exit 101 test result: FAILED. 0 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+MUTATION replace-return exit 101 test result: FAILED. 0 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+MUTATION priority-direction exit 101 test result: FAILED. 0 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+{"candidate_length": 1231, "candidate_sha256": "5180641b3f8714b39a815dd44648122b00975d7b2ec201c5ade1e1b1dc93f918", "comparison_mode": "extent-mismatch", "mask": [], "raw_equal": false, "target_length": 1215, "target_sha256": "6c186efaed547c6acef026d5ad93f954485d933d4924d5254d1f9a1120a463b4", "two_builds_equal": true}
+PASS: 12 instruction corruptions; 5 Rust semantic mutations rejected; debug/release boundary tests
+
+Isolated root: /home/user/jobs/4/work/isolated-priority-b/deeper
+Command: python3 packet/replay.py
+HELPER_COMPARISON [{"candidates": [{"length": 237, "raw_equal": false, "sha256": "a10719a3aebd6d7e0768254ca40d974e8b9299a20095ba5a339dfbb34304c24c"}], "target": "0x51edf20", "target_length": 290}, {"candidates": [{"length": 253, "raw_equal": false, "sha256": "aaf8fbd4a455e5afa4bdf359cf90abc31e895bc895e90c9ba97ef789556f6678"}], "target": "0x57ef760", "target_length": 253}, {"candidates": [{"length": 494, "raw_equal": false, "sha256": "71a2926e1266355c4762ffcf88a0fe3d82585094763258934f5a842f985c85c0"}], "target": "0x57fa600", "target_length": 467}, {"candidates": [{"length": 430, "raw_equal": false, "sha256": "4182fbba7d4d183e970b14b9aff57d0fa0692ea314325bcabcfd8b098e610fe5"}], "target": "0x5167840", "target_length": 413}, {"candidates": [{"length": 996, "raw_equal": false, "sha256": "44f55631e02ae53551953999013165ba599b59ab52815ce44d48c665ca2af0c7"}], "target": "0x51da3a0", "target_length": 938}, {"candidates": [{"length": 657, "raw_equal": false, "sha256": "f0d3bed8dd1b965702707768e096cfa7b6887061945426e85401f47b3c66d933"}], "target": "0x5ba3a60", "target_length": 641}]
+running 2 tests
+test tests::boundaries_and_replacement ... ok
+test tests::wrapped_ring_and_priority_order ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+running 2 tests
+test tests::boundaries_and_replacement ... ok
+test tests::wrapped_ring_and_priority_order ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+MUTATION demote-bound exit 101 test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+MUTATION promote-bound exit 101 test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+MUTATION hit-promotes exit 101 test result: FAILED. 0 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+MUTATION replace-return exit 101 test result: FAILED. 0 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+MUTATION priority-direction exit 101 test result: FAILED. 0 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+{"candidate_length": 1231, "candidate_sha256": "5180641b3f8714b39a815dd44648122b00975d7b2ec201c5ade1e1b1dc93f918", "comparison_mode": "extent-mismatch", "mask": [], "raw_equal": false, "target_length": 1215, "target_sha256": "6c186efaed547c6acef026d5ad93f954485d933d4924d5254d1f9a1120a463b4", "two_builds_equal": true}
+PASS: 12 instruction corruptions; 5 Rust semantic mutations rejected; debug/release boundary tests
+
+First staged diff check found one trailing space in replay.py; removed. Repeated git diff --cached --check passed.
+
+Final command: make verify > work/priority-insert-final-verify.log 2>&1
+Valid signature: artifacts/node/115/hl-node
+Valid signature: artifacts/visor/captured/hl-visor
+Pinned upstream binary, signature and public key match.
+python3 tools/verify_imports.py
+Verified 39 imported files and all pinned source repositories.
+python3 tools/verify_packets.py
+Verified 10685 evidence-packet manifests and 77796 entries (1 grandfathered rows reference no committed file).

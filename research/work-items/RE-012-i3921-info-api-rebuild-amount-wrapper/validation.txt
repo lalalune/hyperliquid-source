@@ -1,0 +1,45 @@
+Platform: authorized Boat Linux x86-64 checkout /home/user/jobs/7.
+Base: c631c4a869529abfea2c8e8e3e4a02f509b33455 (refs/remotes/coordinator/w13).
+Python 3.12.3; Capstone 5.0.7; pyelftools 0.33; GNU binutils 2.42.
+rustc 1.95.0 (59807616e 2026-04-14).
+
+make doctor verify > work/w42/doctor-verify.log 2>&1
+PASS: authentic target/signatures, 39 imports and pinned repositories,
+10824 packet manifests / 79323 entries. Doctor still reports exact full
+rebuild unavailable; Ghidra and IDA are not installed. No bypass.
+
+make reproduce > work/w42/reproduce-wrapper.log 2>&1
+PASS: reproduced hl-node-115 and hl-visor inventories. Static data only.
+
+python3 research/work-items/RE-012-i3921-info-api-rebuild-amount-wrapper/replay.py
+PASS: complete 227-byte Rust symbol, 7 verified relocation records,
+227/227 final bytes equal, all 254 controls rejected.
+Rust tests: 2160 encoding/capacity cases and 2 failure-ordering cases.
+Only independently authored test executables run, with system allocation and
+a controlled formatter. The captured artifacts and normal library never run.
+
+Two isolated replay commands, following shutil.copytree(packet, destination):
+(cd work/w42-isolated-a && python3 replay.py)
+(cd work/w42-isolated-path-length-control-b && python3 replay.py)
+PASS both: same unlinked symbol hash, relocation records, linked hash,
+2162 cases and 254 controls. Both explicitly report sealed-excerpt mode.
+Copies contain only this packet; no source checkout, artifact, registry,
+prior packet, Cargo cache or historical Git objects are required.
+Unlinked SHA256: 3742dc275791e661de478f9dc789858c2a9aae42812bcc8069617a47c144634f
+Linked SHA256: 643f3073013bc5b528dc6c59fd4ffc6527d6eab80b4f78af720a5207ec7bfb41
+
+make doctor verify > work/w42/doctor-verify-final.log 2>&1
+PASS before final manifest creation; full-suite/catalogue remain coordinator-owned.
+
+Retained exploratory negatives:
+1. External escape + one codegen unit: 187-byte wrapper, extent mismatch.
+2. Public escape + extend_from_slice: 222-byte wrapper, extent mismatch.
+3. Saving length before reserve: 227-byte wrapper, unequal instruction body.
+Their original unlinked bytes/hashes are in negative-trials.json.
+--emit=obj with -o and codegen-units=16 warned and reset CGUs to 1;
+final builds use --out-dir and retain 16 CGUs.
+Initial evidence export raised TypeError formatting None caller LSDA as hex;
+corrected to preserve None and rerun successfully before packet validation.
+
+No network calls, captured execution, shared-source edits, generated-file
+updates, acceptance-gate changes, or full identity claim.

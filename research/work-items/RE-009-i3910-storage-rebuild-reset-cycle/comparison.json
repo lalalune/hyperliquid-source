@@ -1,0 +1,59 @@
+{
+  "compiler": "rustc 1.95.0 (59807616e 2026-04-14)",
+  "normalization": "none; unequal complete extents are not aligned",
+  "functions": [
+    {
+      "name": "reset",
+      "target_start": "0x6129f60",
+      "compiled_bytes": 137,
+      "compiled_sha256": "e680f4c99092eda3ac9d6e621033a5fd407457b27732e1c02b72f155cd1a5526",
+      "compiled_hex": "5348c7471000000000b80100000048837f2800751748837f1800745331c0488b4f20c704810000000048ffc04889472848c7476008000000c7477c00000000c687820000000048c747400000000080bf83000000007416f20f104768660f57c9660f2ec176075bff25000000005bc3488d47184889fb4889c731f6e8000000004889df488b4328eb95",
+      "relocations": [
+        {
+          "offset": 105,
+          "type": 9,
+          "addend": -4,
+          "symbol": "reset_annex"
+        },
+        {
+          "offset": 124,
+          "type": 4,
+          "addend": -4,
+          "symbol": ""
+        }
+      ],
+      "target_bytes": 160,
+      "target_sha256": "9bd09307422f5e06b99d3631e0c5b6ddfad78cb5258524275fc78caaf20d07fe",
+      "comparison": "extent-mismatch"
+    },
+    {
+      "name": "swap_and_reset",
+      "target_start": "0x612a000",
+      "compiled_bytes": 34,
+      "compiled_sha256": "5b54d319d183a4e8cadab28a822a2609450c5a6edef144c6d107b4fefe84d337",
+      "compiled_hex": "0f10060f100f0f11070f110e488b4710488b4e1048894f1048894610ff2500000000",
+      "relocations": [
+        {
+          "offset": 30,
+          "type": 9,
+          "addend": -4,
+          "symbol": "reset"
+        }
+      ],
+      "target_bytes": 26,
+      "target_sha256": "59c86e9a3c418679b398a61cacf9f10c466f2a866fefdc8b4521293089307cbc",
+      "comparison": "extent-mismatch"
+    },
+    {
+      "name": "reset_annex",
+      "target_start": "0x612ce10",
+      "compiled_bytes": 24,
+      "compiled_sha256": "398fa41640d03eca11e6762129a232d4a6052dc495fb4276808d4f14093b4fcd",
+      "compiled_hex": "48c7477000000000c687830000000148c7475800000000c3",
+      "relocations": [],
+      "target_bytes": 31,
+      "target_sha256": "c78bee61f9f90dd325aef1643a48673d7231d4c80798aa1f950a34beff4a2780",
+      "comparison": "extent-mismatch"
+    }
+  ]
+}

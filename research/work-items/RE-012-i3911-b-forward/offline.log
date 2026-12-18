@@ -1,0 +1,106 @@
+Static link and offline test excerpts
+rustc 1.95.0 (59807616e 2026-04-14)
+Python 3.12.3
+GNU objdump (GNU Binutils for Ubuntu) 2.42
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+bash research/work-items/RE-012-i3911-b-forward/rebuild.sh (initial capture and independent repeat)
+    Finished `release` profile [optimized] target(s) in 28.16s
+node 2760 Rust 4151 no registration
+    Finished `release` profile [optimized] target(s) in 24.40s
+node 2760 Rust 4151 no registration
+python3 -B census.py --owners <pinned owners.tsv.gz>
+different 6 additional 22
+{'revision': 'a72de45ed1992c5e074e835edd37db9dd7427f49', 'target': 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301', 'counts': Counter({'registered': 91, 'unregistered': 8, 'extent-mismatch': 4, 'serialization': 2}), 'sizes': Counter({'registered': 40679, 'extent-mismatch': 15487, 'unregistered': 11650, 'serialization': 1724}), 'rodata_targets': 180, 'slots': 27, 'referenced': 18}
+cargo +1.95.0 test --offline --locked --manifest-path src/net-utils/Cargo.toml --all-features (debug and release)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 8.66s
+test channel::tests::blocking_forward_drains_both_outputs_independently ... ok
+test channel::tests::rejected_copy_is_dropped_before_original_even_when_both_queues_close ... ok
+test result: ok. 148 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.15s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.16s
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.15s
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.12s
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+    Finished `release` profile [optimized] target(s) in 23.98s
+test channel::tests::blocking_forward_drains_both_outputs_independently ... ok
+test channel::tests::rejected_copy_is_dropped_before_original_even_when_both_queues_close ... ok
+test result: ok. 148 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+python3 -B -m unittest -v tests/test_transport_b_*_115.py
+test_referents_and_redirects (tests.test_transport_b_blocking_recv_115.BlockingReceive.test_referents_and_redirects) ... ok
+test_registration (tests.test_transport_b_blocking_recv_115.BlockingReceive.test_registration) ... ok
+test_table_corruption (tests.test_transport_b_blocking_recv_115.BlockingReceive.test_table_corruption) ... ok
+test_unmasked_bytes (tests.test_transport_b_blocking_recv_115.BlockingReceive.test_unmasked_bytes) ... ok
+test_all_upper_mismatch_references (tests.test_transport_b_forward_115.Forward.test_all_upper_mismatch_references) ... ok
+test_branch_and_send_mutations (tests.test_transport_b_forward_115.Forward.test_branch_and_send_mutations) ... ok
+test_closure_and_inner_drop_table (tests.test_transport_b_forward_115.Forward.test_closure_and_inner_drop_table) ... ok
+test_selected_census_and_wrong_extent (tests.test_transport_b_forward_115.Forward.test_selected_census_and_wrong_extent) ... ok
+test_target_and_independent_link (tests.test_transport_b_forward_115.Forward.test_target_and_independent_link) ... ok
+test_cutoff_width_and_branch_controls (tests.test_transport_b_lz4_dictionary_115.Dictionary.test_cutoff_width_and_branch_controls) ... ok
+test_each_call_and_resolved_slot (tests.test_transport_b_lz4_dictionary_115.Dictionary.test_each_call_and_resolved_slot) ... ok
+test_writer (tests.test_transport_b_lz4_dictionary_115.Dictionary.test_writer) ... ok
+test_records (tests.test_transport_b_raw_timeout_115.RawTimeout.test_records) ... ok
+test_reject_inactive_store_and_wrong_calls (tests.test_transport_b_raw_timeout_115.RawTimeout.test_reject_inactive_store_and_wrong_calls) ... ok
+test_reject_inactive_value_as_default (tests.test_transport_b_raw_timeout_115.RawTimeout.test_reject_inactive_value_as_default) ... ok
+test_records (tests.test_transport_b_rpc_alert_115.RpcAlert.test_records) ... ok
+test_reject_altered_templates_and_site (tests.test_transport_b_rpc_alert_115.RpcAlert.test_reject_altered_templates_and_site) ... ok
+test_reject_different_branches_inputs_and_observer (tests.test_transport_b_rpc_alert_115.RpcAlert.test_reject_different_branches_inputs_and_observer) ... ok
+test_reject_wrong_resume (tests.test_transport_b_rpc_alert_115.RpcAlert.test_reject_wrong_resume) ... ok
+test_complete_comparisons_and_redirect_controls (tests.test_transport_b_write_sampling_115.WriteSampling.test_complete_comparisons_and_redirect_controls) ... ok
+test_factory_rejects_each_wrong_slot (tests.test_transport_b_write_sampling_115.WriteSampling.test_factory_rejects_each_wrong_slot) ... ok
+test_registry_excludes_preexisting_drop (tests.test_transport_b_write_sampling_115.WriteSampling.test_registry_excludes_preexisting_drop) ... ok
+
+----------------------------------------------------------------------
+Ran 22 tests in 4.718s
+
+OK
+bash research/work-items/RE-012-i3911-b-blocking-recv/rebuild.sh
+0x5ab6df0 extent 1221 raw object 1055 raw linked 1085 outside relocation fields 1021 LSDA rows 13
+bash research/work-items/RE-012-i3911-b-rpc-alert/rebuild.sh
+records.json: OK
+rebuilt.hex: OK
+edges.tsv: OK
+without tcp-reports 0x48d70 5876 ddd016b1db74f1b5bf0d3cdfebf06bbbc0c64e62e2f81b92d64a609787e2699b
+make reproduce
+Reproduced hl-node-115 inventory.
+Reproduced hl-visor inventory.

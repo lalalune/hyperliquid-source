@@ -1,0 +1,232 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "start": 64266736,
+  "end": 64267833,
+  "body_sha256": "091e363ab4bf44d88ba2c7243ec3a56849dd2a1b1dc3d9b56a089acb94cbbb03",
+  "base_commit": "2e068446739e6ef1ffb577b2d4774b5cbfa41ed2",
+  "fde": {
+    "start_va": "0x3d4a1f0",
+    "end_va": "0x3d4a639",
+    "size": "1097",
+    "section": ".text",
+    "fde_va": "0x125b3c8",
+    "cie_va": "0x103d604",
+    "lsda_va": "0x305068",
+    "unwind_index": "69027",
+    "raw": "50000000c8dd210020eeae0249040000048f9c0aff410e10420e18420e20420e28420e30410e38470ef00283078c068d058e048f0386020388030e38410e30420e28420e20420e18420e10410e08410ef0020000"
+  },
+  "calls": [
+    {
+      "site": 64266815,
+      "bytes": "e86cbb7900",
+      "destination": 72244656,
+      "label": "alloc (rustc-1.95.0-sysroot) _ZN61_$LT$$u5b$V$u5d$$u20$as$u20$alloc..slice..Concat$LT$T$GT$$GT$6concat17h28544eb183829c2aE (one of 6 identical bodies)"
+    },
+    {
+      "site": 64266851,
+      "bytes": "ff1537bf7902",
+      "slot": 105800096,
+      "relocation_type": 8,
+      "destination": 97733776,
+      "label": "librocksdb-sys 0.11.0+8.1.1 rocksdb_readoptions_create"
+    },
+    {
+      "site": 64266867,
+      "bytes": "ff153fb97902",
+      "slot": 105798584,
+      "relocation_type": 8,
+      "destination": 97731872,
+      "label": "librocksdb-sys 0.11.0+8.1.1 rocksdb_create_iterator"
+    },
+    {
+      "site": 64266975,
+      "bytes": "ff15cbb87902",
+      "slot": 105798576,
+      "relocation_type": 8,
+      "destination": 97732672,
+      "label": "librocksdb-sys 0.11.0+8.1.1 rocksdb_iter_seek"
+    },
+    {
+      "site": 64267075,
+      "bytes": "ff1597ad7902",
+      "slot": 105795808,
+      "relocation_type": 8,
+      "destination": 97732832,
+      "label": "librocksdb-sys 0.11.0+8.1.1 rocksdb_iter_next"
+    },
+    {
+      "site": 64267084,
+      "bytes": "ff15567d7902",
+      "slot": 105783464,
+      "relocation_type": 8,
+      "destination": 97732624,
+      "label": "librocksdb-sys 0.11.0+8.1.1 rocksdb_iter_valid"
+    },
+    {
+      "site": 64267101,
+      "bytes": "ff15457d7902",
+      "slot": 105783464,
+      "relocation_type": 8,
+      "destination": 97732624,
+      "label": "librocksdb-sys 0.11.0+8.1.1 rocksdb_iter_valid"
+    },
+    {
+      "site": 64267132,
+      "bytes": "ff152e7d7902",
+      "slot": 105783472,
+      "relocation_type": 8,
+      "destination": 97732864,
+      "label": "librocksdb-sys 0.11.0+8.1.1 rocksdb_iter_key"
+    },
+    {
+      "site": 64267175,
+      "bytes": "ff154b567902",
+      "slot": 105773560,
+      "relocation_type": 6,
+      "symbol": "bcmp"
+    },
+    {
+      "site": 64267256,
+      "bytes": "ff15aa7c7902",
+      "slot": 105783464,
+      "relocation_type": 8,
+      "destination": 97732624,
+      "label": "librocksdb-sys 0.11.0+8.1.1 rocksdb_iter_valid"
+    },
+    {
+      "site": 64267287,
+      "bytes": "ff159b7c7902",
+      "slot": 105783480,
+      "relocation_type": 8,
+      "destination": 97732896,
+      "label": "librocksdb-sys 0.11.0+8.1.1 rocksdb_iter_value"
+    },
+    {
+      "site": 64267318,
+      "bytes": "e845ddffff",
+      "destination": 64258432,
+      "label": "evm state table decode::<U256>: rmp_serde depth 32, error \"{e}: {base64}\" (0x3d48180)"
+    },
+    {
+      "site": 64267440,
+      "bytes": "ff15daf17902",
+      "slot": 105813648,
+      "relocation_type": 8,
+      "destination": 71024048,
+      "label": "alloc (rustc-1.95.0-sysroot) _ZN5alloc7raw_vec19RawVec$LT$T$C$A$GT$8grow_one17h39df73c460561eb4E"
+    },
+    {
+      "site": 64267484,
+      "bytes": "e8af9e9a00",
+      "destination": 74400656,
+      "label": "unresolved"
+    },
+    {
+      "site": 64267606,
+      "bytes": "ff154cab7902",
+      "slot": 105795752,
+      "relocation_type": 8,
+      "destination": 97732576,
+      "label": "librocksdb-sys 0.11.0+8.1.1 rocksdb_iter_destroy"
+    },
+    {
+      "site": 64267615,
+      "bytes": "ff1523b67902",
+      "slot": 105798536,
+      "relocation_type": 8,
+      "destination": 97733920,
+      "label": "librocksdb-sys 0.11.0+8.1.1 rocksdb_readoptions_destroy"
+    },
+    {
+      "site": 64267641,
+      "bytes": "ff15214f7902",
+      "slot": 105772192,
+      "relocation_type": 8,
+      "destination": 104193584,
+      "label": "tikv-jemalloc-sys (0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7) _rjem_sdallocx"
+    },
+    {
+      "site": 64267675,
+      "bytes": "ff158f527902",
+      "slot": 105773104,
+      "relocation_type": 8,
+      "destination": 23596048,
+      "label": "rustc 1.95.0 _RNvNtCsgEmfK2I1SDS_4core6option13unwrap_failed"
+    },
+    {
+      "site": 64267702,
+      "bytes": "e895d50000",
+      "destination": 64322384,
+      "label": "unresolved"
+    },
+    {
+      "site": 64267709,
+      "bytes": "ff15fd4e7902",
+      "slot": 105772224,
+      "relocation_type": 8,
+      "destination": 23596203,
+      "label": "rustc 1.95.0 _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup"
+    },
+    {
+      "site": 64267726,
+      "bytes": "e81db80000",
+      "destination": 64314864,
+      "label": "masked twin of FDE 0x26ac0f0 (0x3d55df0)"
+    },
+    {
+      "site": 64267741,
+      "bytes": "e87eb80000",
+      "destination": 64314976,
+      "label": "core (rustc-1.95.0-sysroot) _ZN4core3ptr77drop_in_place$LT$alloc..vec..Vec$LT$hl_w20_unb_lib..gen_drops..L_SSSS$GT$$GT$17h3abcae52b184c0c0E [layout-equivalent type parameters; original node types unknown; profile release]"
+    },
+    {
+      "site": 64267754,
+      "bytes": "e801b80000",
+      "destination": 64314864,
+      "label": "masked twin of FDE 0x26ac0f0 (0x3d55df0)"
+    },
+    {
+      "site": 64267769,
+      "bytes": "e8b2269a00",
+      "destination": 74370224,
+      "label": "masked twin of FDE 0x2437f20 (0x46eccb0)"
+    },
+    {
+      "site": 64267779,
+      "bytes": "e858b80000",
+      "destination": 64314976,
+      "label": "core (rustc-1.95.0-sysroot) _ZN4core3ptr77drop_in_place$LT$alloc..vec..Vec$LT$hl_w20_unb_lib..gen_drops..L_SSSS$GT$$GT$17h3abcae52b184c0c0E [layout-equivalent type parameters; original node types unknown; profile release]"
+    },
+    {
+      "site": 64267807,
+      "bytes": "ff157b4e7902",
+      "slot": 105772192,
+      "relocation_type": 8,
+      "destination": 104193584,
+      "label": "tikv-jemalloc-sys (0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7) _rjem_sdallocx"
+    },
+    {
+      "site": 64267816,
+      "bytes": "e823646a02",
+      "destination": 104794704,
+      "label": "unresolved"
+    },
+    {
+      "site": 64267821,
+      "bytes": "ff158d4e7902",
+      "slot": 105772224,
+      "relocation_type": 8,
+      "destination": 23596203,
+      "label": "rustc 1.95.0 _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup"
+    },
+    {
+      "site": 64267827,
+      "bytes": "ff15874e7902",
+      "slot": 105772224,
+      "relocation_type": 8,
+      "destination": 23596203,
+      "label": "rustc 1.95.0 _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup"
+    }
+  ],
+  "registry_overlap_at_base": false
+}

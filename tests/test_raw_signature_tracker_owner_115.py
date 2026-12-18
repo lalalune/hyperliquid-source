@@ -13,7 +13,9 @@ TARGET = ROOT / 'artifacts/node/115/hl-node'
 sys.path.insert(0, str(ROOT / 'tools'))
 import byte_progress  # noqa: E402
 
-UNREGISTERED = {0x28a6bf0, 0x3684050, 0x53706e0}
+UNREGISTERED = set()
+# Encoders of the same type that load no key string, so writers.tsv does not list them (README).
+VEC_WRITERS = {0x28a8660, 0x36855e0, 0x5370ba0}
 
 
 class RawSignatureTrackerOwner(unittest.TestCase):
@@ -32,6 +34,9 @@ class RawSignatureTrackerOwner(unittest.TestCase):
         self.assertLessEqual(set(self.rows) - UNREGISTERED, set(windows))
         for start, w in windows.items():
             self.assertEqual((w['component'], w.get('dependency'), w['end'] - start), ('l1-shared', None, int(self.rows[start]['size'])), hex(start))
+        for w in byte_progress.load_registry(ROOT)['windows']:
+            if w['start'] in VEC_WRITERS and w.get('target') == 'node115':
+                self.assertEqual((w['component'], w['end'] - w['start']), ('l1-shared', 903), hex(w['start']))
 
     @unittest.skipUnless(TARGET.is_file() and TARGET.stat().st_size > 1 << 20, 'node #115 binary required')
     def test_links_and_a_wrong_offset(self):

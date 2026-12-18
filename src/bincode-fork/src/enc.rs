@@ -1,7 +1,7 @@
 //! Encoder traits, writers, and primitive/container implementations for node #115
 //! `z_forks/bincode-fork` (`src/enc/write.rs` and varint writers at `0x5822850`/`0x5822910`).
 
-use std::collections::{BTreeMap, BTreeSet};
+use std::collections::{BTreeMap, BTreeSet, VecDeque};
 use std::ffi::{CStr, CString};
 use std::io::Write;
 use std::num::{
@@ -374,6 +374,20 @@ pub const fn zigzag_i128(v: i128) -> u128 {
 /// Wire encoding trait mirroring `bincode::Encode`.
 pub trait Encode {
     fn encode<W: Writer>(&self, encoder: &mut EncoderImpl<W>) -> Result<(), EncodeError>;
+
+    /// Write a fixed array without a length prefix. Byte arrays use one writer call.
+    fn encode_array<W: Writer, const N: usize>(
+        items: &[Self; N],
+        encoder: &mut EncoderImpl<W>,
+    ) -> Result<(), EncodeError>
+    where
+        Self: Sized,
+    {
+        for item in items {
+            item.encode(encoder)?;
+        }
+        Ok(())
+    }
 }
 
 impl<T: Encode + ?Sized> Encode for &T {
@@ -397,6 +411,14 @@ impl Encode for bool {
 impl Encode for u8 {
     fn encode<W: Writer>(&self, encoder: &mut EncoderImpl<W>) -> Result<(), EncodeError> {
         encoder.write_u8(*self)
+    }
+
+    fn encode_array<W: Writer, const N: usize>(
+        items: &[Self; N],
+        encoder: &mut EncoderImpl<W>,
+    ) -> Result<(), EncodeError> {
+        // #115 0x24e896b checks the entire 20-byte address before advancing.
+        encoder.write_bytes(items)
     }
 }
 
@@ -521,12 +543,21 @@ impl<T: Encode> Encode for Vec<T> {
     }
 }
 
-impl<T: Encode, const N: usize> Encode for [T; N] {
+// #115 0x24e8860 counts the logical sequence across the ring boundary.
+// The length is encoded once, including when both slices are empty.
+impl<T: Encode> Encode for VecDeque<T> {
     fn encode<W: Writer>(&self, encoder: &mut EncoderImpl<W>) -> Result<(), EncodeError> {
+        encoder.write_usize(self.len())?;
         for item in self {
             item.encode(encoder)?;
         }
         Ok(())
+    }
+}
+
+impl<T: Encode, const N: usize> Encode for [T; N] {
+    fn encode<W: Writer>(&self, encoder: &mut EncoderImpl<W>) -> Result<(), EncodeError> {
+        T::encode_array(self, encoder)
     }
 }
 

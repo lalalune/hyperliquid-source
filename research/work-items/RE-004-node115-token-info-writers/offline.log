@@ -1,0 +1,69 @@
+toolchain: rustc 1.95.0 (59807616e 2026-04-14)
+$ cd harness && CARGO_TARGET_DIR=OBJ RUSTFLAGS="-C save-temps -C symbol-mangling-version=v0" cargo +1.95.0 build --release --offline   (fresh token_info objects)
+    Finished `release` profile [optimized] target(s)
+$ writers.py --write OBJDIR/release/deps
+('assets', '') 26 8529
+windows 26 bytes 8529 {'already registered': 627}
+$ writers.py --register
+registered {'research/byte-windows/fp-assets.json': 26}
+$ writers.py --verify --rebuild OBJDIR/release/deps
+verified 26 windows 8529 bytes 7997 raw-equal
+$ writers.py --near OBJDIR/release/deps
+0x274b060 #115 676 B, rebuilt 676 B
+    +0x1d3 rebuilt cmp byte ptr [r15 + 0xb], 1 | #115 cmp byte ptr [r15 + 0xb], 0
+    +0x1d8 rebuilt jne 0x1f4 | #115 je 0x1f4
+0x3be1ca0 #115 668 B, rebuilt 676 B
+0x5177db0 #115 676 B, rebuilt 676 B
+    +0x1d3 rebuilt cmp byte ptr [r15 + 0xb], 1 | #115 cmp byte ptr [r15 + 0xb], 0
+    +0x1d8 rebuilt jne 0x1f4 | #115 je 0x1f4
+$ writers.py --links OBJDIR/release/deps
+<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>
+    0x231e050 142 B x15  alloc (rustc-1.95.0-sysroot) _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h2a920b82417006b9E
+    0x43bd910 142 B x14  alloc (rustc-1.95.0-sysroot) _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h2a920b82417006b9E
+    0x5963a10 142 B x15  alloc (rustc-1.95.0-sysroot) _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h2a920b82417006b9E
+<alloc::raw_vec::RawVecInner>::finish_grow
+    0x231dc90 233 B x4  alloc (rustc-1.95.0-sysroot) _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$11finish_grow17h35abe1703db9747dE
+    0x43bd550 233 B x3  alloc (rustc-1.95.0-sysroot) _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$11finish_grow17h6ca979616a401b22E [layout-equivalent type para
+    0x5963650 233 B x4  alloc (rustc-1.95.0-sysroot) _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$11finish_grow17h35abe1703db9747dE
+<token_info::Annotation as serde_core::ser::Serialize>::serialize::<&mut rmp_serde::encode::Serializer<&mut rmp_serde::encode::FallibleWriter>>
+    0x274b060 676 B x1  not registered
+    0x3be1ca0 668 B x1  not registered
+    0x5177db0 676 B x1  not registered
+<token_info::EvmContract as serde_core::ser::Serialize>::serialize::<&mut rmp_serde::encode::Serializer<&mut rmp_serde::encode::FallibleWriter>>
+    0x2928290 307 B x1  <token_info::EvmContract as serde_core::ser::Serialize>::serialize::<&mut rmp_serde::encode::Serializer<&mut rmp_serde::encode::Fa
+    0x3c45890 307 B x1  <token_info::EvmContract as serde_core::ser::Serialize>::serialize::<&mut rmp_serde::encode::Serializer<&mut rmp_serde::encode::Fa
+    0x5a2a370 307 B x1  <token_info::EvmContract as serde_core::ser::Serialize>::serialize::<&mut rmp_serde::encode::Serializer<&mut rmp_serde::encode::Fa
+hex_text::to_hex_raw
+    0x2eabb50 398 B x6  impl-serde 0.4.0: _ZN10impl_serde9serialize10to_hex_raw17h094e2c7a270f6912E
+rmp::encode::sint::write_sint::<&mut rmp_serde::encode::FallibleWriter>
+    0x25e92f0 2233 B x1  rmp (0.8.14) _ZN3rmp6encode4sint10write_sint17he279c6ace96c6723E
+    0x3d50670 2216 B x1  not registered
+    0x4e386d0 2193 B x1  not registered
+rmp::encode::sint::write_sint::<alloc::vec::Vec<u8>>
+    0x25e8e80 1127 B x1  rmp (0.8.15) _ZN3rmp6encode4sint10write_sint17h8af0932ece30e432E
+    0x3d50f20 1127 B x1  rmp (0.8.15) _ZN3rmp6encode4sint10write_sint17h8af0932ece30e432E
+    0x4e38270 1115 B x1  not registered
+rmp::encode::str::write_str::<&mut rmp_serde::encode::FallibleWriter>
+    0x25e8750 1184 B x9  rmp (0.8.14) _ZN3rmp6encode3str9write_str17hd6065b10f889bfd1E
+    0x41c6110 1270 B x8  rmp (0.8.14) _ZN3rmp6encode3str9write_str17h20278b576b88f0fbE
+    0x57cf860 1201 B x9  rmp (0.8.14) _ZN3rmp6encode3str9write_str17he1ebbe7c18acdf3dE
+rmp::encode::str::write_str::<alloc::vec::Vec<u8>>
+    0x25e8bf0 650 B x2  rmp (0.8.14) _ZN3rmp6encode3str9write_str17h3f249a222d9295f5E
+    0x41c6610 532 B x2  rmp (0.8.14) _ZN3rmp6encode3str9write_str17h21a3aa8f05e6cd09E
+    0x57cf5d0 650 B x2  rmp (0.8.14) _ZN3rmp6encode3str9write_str17h3f249a222d9295f5E
+rmp::encode::uint::write_uint::<&mut rmp_serde::encode::FallibleWriter>
+    0x25e9c70 658 B x2  rmp (0.8.14) _ZN3rmp6encode4uint10write_uint17hcdaeb6ecca4a11c8E
+    0x3d517e0 626 B x1  not registered
+    0x57d00b0 405 B x2  rmp (0.8.15) _ZN3rmp6encode4uint10write_uint17h7ff1385da81ed9a9E
+rmp::encode::uint::write_uint::<alloc::vec::Vec<u8>>
+    0x25e9f10 901 B x1  rmp (0.8.14) _ZN3rmp6encode4uint10write_uint17heea0878d17249746E
+    0x3d51450 901 B x1  rmp (0.8.14) _ZN3rmp6encode4uint10write_uint17heea0878d17249746E
+    0x57cfd20 901 B x1  rmp (0.8.15) _ZN3rmp6encode4uint10write_uint17h27553f30274cedf5E
+rmp::encode::write_array_len::<&mut rmp_serde::encode::FallibleWriter>
+    0x25e7940 713 B x1  rmp (0.8.14) _ZN3rmp6encode15write_array_len17h42b4935287cec36eE
+    0x3d50270 713 B x1  rmp (0.8.14) _ZN3rmp6encode15write_array_len17h42b4935287cec36eE
+    0x57ceba0 735 B x1  rmp (0.8.14) _ZN3rmp6encode15write_array_len17h8c8a0d4422fbfa4aE
+rmp::encode::write_map_len::<&mut rmp_serde::encode::FallibleWriter>
+    0x25e7670 713 B x1  rmp (0.8.14) _ZN3rmp6encode13write_map_len17h8464fda1c6e33653E
+    0x3d4f6d0 713 B x1  rmp (0.8.14) _ZN3rmp6encode13write_map_len17h8464fda1c6e33653E
+    0x57ce100 735 B x1  rmp (0.8.14) _ZN3rmp6encode13write_map_len17heb2fb4c9de3aa6e8E

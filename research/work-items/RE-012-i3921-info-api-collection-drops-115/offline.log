@@ -1,0 +1,75 @@
+research/work-items/RE-012-i3921-info-api-collection-drops-115
+Linux x86_64
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+3.12.3 pyelftools 0.33 Capstone 5.0.7
+CARGO_TARGET_DIR=work/slicec/tests cargo +1.95.0 test --offline --locked --manifest-path research/work-items/RE-012-i3921-info-api-collection-drops-115/Cargo.toml
+   Compiling info_collection_drops v0.1.0 (research/work-items/RE-012-i3921-info-api-collection-drops-115)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.06s
+     Running unittests src/main.rs (work/slicec/tests/debug/deps/info_collection_drops-59b59a4c12c87458)
+
+running 10 tests
+test metadata_layout ... ok
+test deployment_layout ... ok
+test deployment_rows ... ok
+test metadata_rows ... ok
+test tests::response_layout ... ok
+test tests::both_collections ... ok
+test web_layout ... ok
+test web_rows ... ok
+test summary_relationships ... ok
+test summary_layout ... ok
+
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+python3 research/work-items/RE-012-i3921-info-api-collection-drops-115/verify.py --rebuild --coverage
+RE-012-i3921-info-api-collection-drops-115 artifacts/node/115/hl-node a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+rustc +1.95.0 --edition=2021 -O -C overflow-checks=yes -C codegen-units=16 -C lto=thin --emit=obj --crate-name probe src/main.rs --out-dir objects
+Health two builds agree, changed layout rejected at offsets [30]
+DeployState two builds agree, changed layout rejected at offsets [147]
+Web two builds agree, changed layout rejected at offsets [17, 21, 58, 138]
+Dex two builds agree, wider address changes extent to 341
+PerpMeta two builds agree, variant length 219 first change 28
+Summaries two builds agree, variant length 222 first change 29
+Summary two builds agree, variant length 45 first change 27
+55 slots, 53 wrappers, 34 paired direct drops, 6973 bytes
+Registered direct pairs (includes dependencies): 30 4816 bytes
+Open direct pair 0x2f02b70 215 bytes
+Open direct pair 0x2f03390 1299 bytes
+Open direct pair 0x2f03ca0 219 bytes
+Open direct pair 0x2f03f70 424 bytes
+Health 0x2f02b40 40 bytes, 6 raw differences, 2 relocations, 0 other differences instruction and all operand corruptions rejected
+DeployState 0x2ee8750 194 bytes, 28 raw differences, 7 relocations, 0 other differences instruction and all operand corruptions rejected
+Web 0x2f02990 173 bytes, 24 raw differences, 6 relocations, 0 other differences instruction and all operand corruptions rejected
+Dex 0x2ee8150 345 bytes, 26 raw differences, 7 relocations, 0 other differences instruction and all operand corruptions rejected
+PerpMeta 0x2f02b70 215 bytes, 26 raw differences, 7 relocations, 0 other differences instruction and all operand corruptions rejected
+Summaries 0x2f03ca0 219 bytes, 26 raw differences, 7 relocations, 0 other differences instruction and all operand corruptions rejected
+Summary 0x2ee8420 45 bytes, 7 raw differences, 2 relocations, 0 other differences instruction and all operand corruptions rejected
+
+After registration
+python3 research/work-items/RE-012-i3921-info-api-collection-drops-115/verify.py --rebuild --coverage
+RE-012-i3921-info-api-collection-drops-115 artifacts/node/115/hl-node a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+rustc +1.95.0 --edition=2021 -O -C overflow-checks=yes -C codegen-units=16 -C lto=thin --emit=obj --crate-name probe src/main.rs --out-dir objects
+Health two builds agree, changed layout rejected at offsets [30]
+DeployState two builds agree, changed layout rejected at offsets [147]
+Web two builds agree, changed layout rejected at offsets [17, 21, 58, 138]
+Dex two builds agree, wider address changes extent to 341
+PerpMeta two builds agree, variant length 219 first change 28
+Summaries two builds agree, variant length 222 first change 29
+Summary two builds agree, variant length 45 first change 27
+55 slots, 53 wrappers, 34 paired direct drops, 6973 bytes
+Registered direct pairs (includes dependencies): 32 5250 bytes
+Open direct pair 0x2f03390 1299 bytes
+Open direct pair 0x2f03f70 424 bytes
+Health 0x2f02b40 40 bytes, 6 raw differences, 2 relocations, 0 other differences instruction and all operand corruptions rejected
+DeployState 0x2ee8750 194 bytes, 28 raw differences, 7 relocations, 0 other differences instruction and all operand corruptions rejected
+Web 0x2f02990 173 bytes, 24 raw differences, 6 relocations, 0 other differences instruction and all operand corruptions rejected
+Dex 0x2ee8150 345 bytes, 26 raw differences, 7 relocations, 0 other differences instruction and all operand corruptions rejected
+PerpMeta 0x2f02b70 215 bytes, 26 raw differences, 7 relocations, 0 other differences instruction and all operand corruptions rejected
+Summaries 0x2f03ca0 219 bytes, 26 raw differences, 7 relocations, 0 other differences instruction and all operand corruptions rejected
+Summary 0x2ee8420 45 bytes, 7 raw differences, 2 relocations, 0 other differences instruction and all operand corruptions rejected

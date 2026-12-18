@@ -1,0 +1,85 @@
+RE-009 #3923 reverse-image-cursor; Linux x86-64 #115
+Target SHA-256 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+make doctor verify >work/w14/doctor-verify.log 2>&1: PASS
+Verified 39 imported files and all pinned source repositories.
+python3 tools/verify_packets.py
+Verified 10684 evidence-packet manifests and 77782 entries (1 grandfathered rows reference no committed file).
+make reproduce >work/w14/reproduce.log 2>&1: PASS
+Reproduced hl-node-115 inventory.
+Reproduced hl-visor inventory.
+python3 research/work-items/RE-009-i3923-abci-rebuild-reverse-image-cursor/replay.py: PASS
+opt=0
+
+running 4 tests
+test malformed_images_are_atomic_and_empty_short_circuits ... ok
+test resumed_internal_edge_and_tag_upper_word ... ok
+test unsigned_keys_and_fiftieth_prefix ... ok
+test whole_traversal_and_native_staging ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+
+opt=3
+
+running 4 tests
+test malformed_images_are_atomic_and_empty_short_circuits ... ok
+test resumed_internal_edge_and_tag_upper_word ... ok
+test unsigned_keys_and_fiftieth_prefix ... ok
+test whole_traversal_and_native_staging ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+mutation=key-offset
+test result: FAILED. 3 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+mutation=value-stride
+test result: FAILED. 3 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+mutation=remaining
+test result: FAILED. 2 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+mutation=parent-slot
+test result: FAILED. 1 passed; 3 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+mutation=preceding-child
+test result: FAILED. 0 passed; 4 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+mutation=staged-level
+test result: FAILED. 0 passed; 4 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+mutation=wide-tag
+test result: FAILED. 3 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+CARGO_BUILD_JOBS=2 cargo +1.95.0 test --offline --locked --manifest-path src/node115-raw-history-retention/Cargo.toml -j 2: PASS
+test tests::duplicate_replaces_and_old_insertion_discards_itself ... ok
+test tests::exact_fiftieth_inclusive_boundary ... ok
+test tests::all_digest_lanes_and_incoming_padding ... ok
+test tests::removed_reference_skips_then_retained_mismatch_stops ... ok
+test tests::shuffled_unsigned_keys_against_sorted_log_oracle ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.11s
+
+   Doc-tests node115_raw_history_retention
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+Isolated replay roots: work/reverse-path-a and work/reverse-path-b/deeper-checkout
+Each contains only the packet, new source module and symlink to the authenticated target. Both replays PASS.
+Development controls: fixture total assertion reported actual 3042 versus mistaken expected 3001; corrected expected total.
+Static caller assertion rejected a five-byte assumption for the six-byte 0f85 conditional tail branch; verifier now decodes its actual instruction.
+No captured artifact was executed. Full suite/catalogue owned by coordinator.
+pyelftools 0.33; capstone 5.0.7
+Python 3.12.3
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+
+Final make verify initially FAILED: Packet file digest mismatch: src/node115-raw-history-retention/lib.rs.
+The sole authored export line was removed to preserve prior evidence; new Rust module remains directly compiled by packet tests.

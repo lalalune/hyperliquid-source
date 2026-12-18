@@ -1,5 +1,5 @@
 RE-002 rust-core drop-glue layouts (rust-core-p03): raw log (static only; the captured binary is never executed)
-2026-12-17T23:12Z
+2026-12-17T23:53Z
 
 $ rustc +1.95.0 -V
 rustc 1.95.0 (59807616e 2026-04-14)
@@ -31,10 +31,10 @@ f906facb11719ab158a2c9e1d27c1179d452ee76e7daedb8fac42d0e299b0041  drops.drops.87
 93ae1f1e96f83bcef61c63c8c88351cac2edc6aea4e29dc753e613d5de7639b0  drops.drops.87d191fc55fe0067-cgu.15.rcgu.o
 
 $ python3 research/work-items/RE-002-i3929-rust-core-drop-layouts/pack.py TMPDIR/p03drops research/work-items/RE-002-i3929-rust-core-drop-layouts/select.json
-windows 45 bytes 16442 raw-equal 15268 bodies 15 rejected 17
+windows 19 bytes 7674 raw-equal 7089 bodies 8 rejected 43
 
 $ python3 research/work-items/RE-002-i3929-rust-core-drop-layouts/tools/relmatch.py --show 70 TMPDIR/p03drops
-objects 16 functions 21903; free FDEs 15532; hits 239 / 14397 B ; no contradicted reference 18 / 1548 B ; every reference equal 18 / 1548 B
+objects 16 functions 21903; free FDEs 14284; hits 219 / 6884 B ; no contradicted reference 15 / 806 B ; every reference equal 15 / 806 B
 0x230b5f0  1458 eq=17 diff=6 consistent_names=0 core::ptr::drop_in_place<drops::t230b5f0_R0::S14>
       differs: callee alloc::collections::btree::map::IntoIter<K,V,A>::dying_next: 769 bytes differ
       differs: callee alloc::collections::btree::map::IntoIter<K,V,A>::dying_next: 769 bytes differ
@@ -44,47 +44,7 @@ objects 16 functions 21903; free FDEs 15532; hits 239 / 14397 B ; no contradicte
 0x5b1eb10  1458 eq=17 diff=6 consistent_names=0 core::ptr::drop_in_place<drops::t230b5f0_R0::S14>
       differs: callee alloc::collections::btree::map::IntoIter<K,V,A>::dying_next: 768 bytes differ
       differs: callee alloc::collections::btree::map::IntoIter<K,V,A>::dying_next: 768 bytes differ
-0x18a4c60   488 eq=5 diff=3 consistent_names=0 <drops::Call<T> as core::ops::drop::Drop>::drop
-      differs: callee alloc::collections::btree::map::IntoIter<K,V,A>::dying_next: 769 bytes differ
-      differs: callee alloc::collections::btree::map::IntoIter<K,V,A>::dying_next: 766 bytes differ
-0x1c5e4d0   488 eq=5 diff=3 consistent_names=0 <drops::Call<T> as core::ops::drop::Drop>::drop
-      differs: callee alloc::collections::btree::map::IntoIter<K,V,A>::dying_next: 769 bytes differ
-      differs: callee alloc::collections::btree::map::IntoIter<K,V,A>::dying_next: 766 bytes differ
-0x1db2a80   488 eq=5 diff=3 consistent_names=0 <drops::Call<T> as core::ops::drop::Drop>::drop
-      differs: callee alloc::collections::btree::map::IntoIter<K,V,A>::dying_next: 769 bytes differ
-      differs: callee alloc::collections::btree::map::IntoIter<K,V,A>::dying_next: 766 bytes differ
-0x2438ba0   488 eq=5 diff=3 consistent_names=0 <drops::Call<T> as core::ops::drop::Drop>::drop
-      differs: callee alloc::collections::btree::map::IntoIter<K,V,A>::dying_next: 769 bytes differ
-      differs: callee alloc::collections::btree::map::IntoIter<K,V,A>::dying_next: 766 bytes differ
-0x302d1f0   488 eq=5 diff=3 consistent_names=0 <drops::Call<T> as core::ops::drop::Drop>::drop
-      differs: callee alloc::collections::btree::map::IntoIter<K,V,A>::dying_next: 769 bytes differ
-      differs: callee alloc::collections::btree::map::IntoIter<K,V,A>::dying_next: 766 bytes differ
-0x34ad340   488 eq=5 diff=3 consistent_names=0 <drops::Call<T> as core::ops::drop::Drop>::drop
-      differs: callee alloc::collections::btree::map::IntoIter<K,V,A>::dying_next: 769 bytes differ
-      differs: callee alloc::collections::btree::map::IntoIter<K,V,A>::dying_next: 766 bytes differ
-0x36de6d0   488 eq=5 diff=3 consistent_names=0 <drops::Call<T> as core::ops::drop::Drop>::drop
-      differs: callee alloc::collections::btree::map::IntoIter<K,V,A>::dying_next: 769 bytes differ
-      differs: callee alloc::collections::btree::map::IntoIter<K,V,A>::dying_next: 766 bytes differ
-0x38fb190   488 eq=5 diff=3 consistent_names=0 <drops::Call<T> as core::ops::drop::Drop>::drop
-      differs: callee alloc::collections::btree::map::IntoIter<K,V,A>::dying_next: 769 bytes differ
-      differs: callee alloc::collections::btree::map::IntoIter<K,V,A>::dying_next: 766 bytes differ
-0x3d0fa90   488 eq=5 diff=3 consistent_names=0 <drops::Call<T> as core::ops::drop::Drop>::drop
-      differs: callee alloc::collections::btree::map::IntoIter<K,V,A>::dying_next: 769 bytes differ
-      differs: callee alloc::collections::btree::map::IntoIter<K,V,A>::dying_next: 766 bytes differ
-0x3f3fe00   488 eq=5 diff=3 consistent_names=0 <drops::Call<T> as core::ops::drop::Drop>::drop
-      differs: callee alloc::collections::btree::map::IntoIter<K,V,A>::dying_next: 769 bytes differ
-      differs: callee alloc::collections::btree::map::IntoIter<K,V,A>::dying_next: 766 bytes differ
-0x4878d60   488 eq=5 diff=3 consistent_names=0 <drops::Call<T> as core::ops::drop::Drop>::drop
-      differs: callee alloc::collections::btree::map::IntoIter<K,V,A>::dying_next: 769 bytes differ
-      differs: callee alloc::collections::btree::map::IntoIter<K,V,A>::dying_next: 766 bytes differ
-0x4c33930   488 eq=5 diff=3 consistent_names=0 <drops::Call<T> as core::ops::drop::Drop>::drop
-      differs: callee alloc::collections::btree::map::IntoIter<K,V,A>::dying_next: 769 bytes differ
-      differs: callee alloc::collections::btree::map::IntoIter<K,V,A>::dying_next: 766 bytes differ
-0x51c5150   488 eq=5 diff=3 consistent_names=0 <drops::Call<T> as core::ops::drop::Drop>::drop
-      differs: callee alloc::collections::btree::map::IntoIter<K,V,A>::dying_next: 769 bytes differ
-      differs: callee alloc::collections::btree::map::IntoIter<K,V,A>::dying_next: 766 bytes differ
 0x24ff480   478 eq=2 diff=0 consistent_names=1 <alloc::collections::vec_deque::VecDeque<T,A> as core::ops::drop::Drop>::drop
-0x2ee1800   478 eq=2 diff=0 consistent_names=1 <alloc::collections::vec_deque::VecDeque<T,A> as core::ops::drop::Drop>::drop
 0x393f740   290 eq=4 diff=4 consistent_names=0 <alloc::collections::btree::map::IntoIter<K,V,A> as core::ops::drop::Drop>::drop
       differs: callee alloc::collections::btree::map::IntoIter<K,V,A>::dying_next: 770 bytes differ
       differs: callee alloc::collections::btree::map::IntoIter<K,V,A>::dying_next: 770 bytes differ
@@ -92,16 +52,6 @@ objects 16 functions 21903; free FDEs 15532; hits 239 / 14397 B ; no contradicte
       differs: callee alloc::collections::btree::map::IntoIter<K,V,A>::dying_next: 769 bytes differ
       differs: callee alloc::collections::btree::map::IntoIter<K,V,A>::dying_next: 769 bytes differ
 0x24fcbc0   263 eq=2 diff=0 consistent_names=1 <alloc::collections::vec_deque::VecDeque<T,A> as core::ops::drop::Drop>::drop
-0x2ee1bb0   263 eq=2 diff=0 consistent_names=1 <alloc::collections::vec_deque::VecDeque<T,A> as core::ops::drop::Drop>::drop
-0x23283a0   151 eq=2 diff=3 consistent_names=0 <alloc::vec::Vec<T,A> as core::ops::drop::Drop>::drop
-      differs: callee <drops::Call<T> as core::ops::drop::Drop>::drop: length 779 vs 5
-      differs: callee <drops::Call<T> as core::ops::drop::Drop>::drop: length 362 vs 5
-0x3da6fb0   151 eq=2 diff=3 consistent_names=0 <alloc::vec::Vec<T,A> as core::ops::drop::Drop>::drop
-      differs: callee <drops::Call<T> as core::ops::drop::Drop>::drop: length 817 vs 5
-      differs: callee <drops::Call<T> as core::ops::drop::Drop>::drop: length 276 vs 5
-0x3da7120   119 eq=1 diff=2 consistent_names=0 <alloc::vec::Vec<T,A> as core::ops::drop::Drop>::drop
-      differs: callee <drops::Stub<_> as core::ops::drop::Drop>::drop: length 748 vs 14
-      differs: callee <drops::Stub<_> as core::ops::drop::Drop>::drop: length 748 vs 14
 0x3d13630    27 eq=1 diff=0 consistent_names=4 core::ptr::drop_in_place<alloc::collections::btree::node::Handle<alloc::collections::btree::node::NodeRef<alloc::collect
 0x46eeae0    27 eq=1 diff=0 consistent_names=4 core::ptr::drop_in_place<alloc::collections::btree::node::Handle<alloc::collections::btree::node::NodeRef<alloc::collect
 0x3d908a0     9 eq=0 diff=1 consistent_names=0 core::ptr::drop_in_place<drops::t2433140_C0::S4>
@@ -160,8 +110,6 @@ objects 16 functions 21903; free FDEs 15532; hits 239 / 14397 B ; no contradicte
       differs: allocator _rjem_malloc vs None
 0x1603ec0     6 eq=0 diff=1 consistent_names=0 _RNvCsfLfy6EI15iL_7___rustc12___rust_alloc
       differs: allocator _rjem_malloc vs None
-0x169b460     6 eq=0 diff=1 consistent_names=0 _RNvCsfLfy6EI15iL_7___rustc12___rust_alloc
-      differs: allocator _rjem_malloc vs None
 0x16bfba0     6 eq=0 diff=1 consistent_names=0 _RNvCsfLfy6EI15iL_7___rustc12___rust_alloc
       differs: allocator _rjem_malloc vs None
 0x17a6b40     6 eq=0 diff=1 consistent_names=0 _RNvCsfLfy6EI15iL_7___rustc12___rust_alloc
@@ -190,14 +138,52 @@ objects 16 functions 21903; free FDEs 15532; hits 239 / 14397 B ; no contradicte
       differs: allocator _rjem_malloc vs None
 0x3916970     6 eq=0 diff=1 consistent_names=0 _RNvCsfLfy6EI15iL_7___rustc12___rust_alloc
       differs: allocator _rjem_malloc vs None
+0x3b83130     6 eq=0 diff=1 consistent_names=0 _RNvCsfLfy6EI15iL_7___rustc12___rust_alloc
+      differs: allocator _rjem_malloc vs None
+0x3b83140     6 eq=0 diff=1 consistent_names=0 _RNvCsfLfy6EI15iL_7___rustc12___rust_alloc
+      differs: allocator _rjem_malloc vs None
+0x3d1af00     6 eq=0 diff=1 consistent_names=0 _RNvCsfLfy6EI15iL_7___rustc12___rust_alloc
+      differs: allocator _rjem_malloc vs None
+0x3d1af10     6 eq=0 diff=1 consistent_names=0 _RNvCsfLfy6EI15iL_7___rustc12___rust_alloc
+      differs: allocator _rjem_malloc vs None
+0x3d292d0     6 eq=0 diff=1 consistent_names=0 _RNvCsfLfy6EI15iL_7___rustc12___rust_alloc
+      differs: allocator _rjem_malloc vs None
+0x3d292e0     6 eq=0 diff=1 consistent_names=0 _RNvCsfLfy6EI15iL_7___rustc12___rust_alloc
+      differs: allocator _rjem_malloc vs None
+0x3d5e950     6 eq=0 diff=1 consistent_names=0 _RNvCsfLfy6EI15iL_7___rustc12___rust_alloc
+      differs: allocator _rjem_malloc vs None
+0x3f46e70     6 eq=0 diff=1 consistent_names=0 _RNvCsfLfy6EI15iL_7___rustc12___rust_alloc
+      differs: allocator _rjem_malloc vs None
+0x41ad060     6 eq=0 diff=1 consistent_names=0 _RNvCsfLfy6EI15iL_7___rustc12___rust_alloc
+      differs: allocator _rjem_malloc vs None
+0x41c9f60     6 eq=0 diff=1 consistent_names=0 _RNvCsfLfy6EI15iL_7___rustc12___rust_alloc
+      differs: allocator _rjem_malloc vs None
+0x41c9f70     6 eq=0 diff=1 consistent_names=0 _RNvCsfLfy6EI15iL_7___rustc12___rust_alloc
+      differs: allocator _rjem_malloc vs None
+0x41d45f0     6 eq=0 diff=1 consistent_names=0 _RNvCsfLfy6EI15iL_7___rustc12___rust_alloc
+      differs: allocator _rjem_malloc vs None
+0x41d4600     6 eq=0 diff=1 consistent_names=0 _RNvCsfLfy6EI15iL_7___rustc12___rust_alloc
+      differs: allocator _rjem_malloc vs None
+0x41f8040     6 eq=0 diff=1 consistent_names=0 _RNvCsfLfy6EI15iL_7___rustc12___rust_alloc
+      differs: allocator _rjem_malloc vs None
+0x41f8050     6 eq=0 diff=1 consistent_names=0 _RNvCsfLfy6EI15iL_7___rustc12___rust_alloc
+      differs: allocator _rjem_malloc vs None
+0x43025f0     6 eq=0 diff=1 consistent_names=0 _RNvCsfLfy6EI15iL_7___rustc12___rust_alloc
+      differs: allocator _rjem_malloc vs None
+0x4302e50     6 eq=0 diff=1 consistent_names=0 _RNvCsfLfy6EI15iL_7___rustc12___rust_alloc
+      differs: allocator _rjem_malloc vs None
+0x4302e60     6 eq=0 diff=1 consistent_names=0 _RNvCsfLfy6EI15iL_7___rustc12___rust_alloc
+      differs: allocator _rjem_malloc vs None
+0x4302e70     6 eq=0 diff=1 consistent_names=0 _RNvCsfLfy6EI15iL_7___rustc12___rust_alloc
+      differs: allocator _rjem_malloc vs None
 
 $ sha256sum research/work-items/RE-002-i3929-rust-core-drop-layouts/bodies.bin research/work-items/RE-002-i3929-rust-core-drop-layouts/windows.json research/byte-windows/dep-rust-core-p03-drops.json
-ac7a7323fcd4f2c9ce53409cf599e0e2264f3f650cc0d9bafc4b99f566ca9e6c  research/work-items/RE-002-i3929-rust-core-drop-layouts/bodies.bin
-7a72681df9a4e4f437b8e85f696a68c2d9de656ee21582ba5d1081caa5366e58  research/work-items/RE-002-i3929-rust-core-drop-layouts/windows.json
-0a2e7a836d19ad6876fda1acfc9a8ac3e061e3c33aa104426363993c0b8733f1  research/byte-windows/dep-rust-core-p03-drops.json
+a3863a38e1dcc4a8a238e1b01dd9b6a2941cd2a4683d0d8dfbbeb4fcf27d8ad9  research/work-items/RE-002-i3929-rust-core-drop-layouts/bodies.bin
+0854fcbdc7ad68e696cec66c6d8883acd42b1c696c4302fe63c89e0be4010bd8  research/work-items/RE-002-i3929-rust-core-drop-layouts/windows.json
+1b14f2260ec8017d6ce7ee96f9ed5b9fe64914f6508ede3cd7aa81b04a81ba9b  research/byte-windows/dep-rust-core-p03-drops.json
 
 $ python3 tools/byte_window_overlaps.py
 
 $ python3 -m pytest -q tests/test_rust_core_p03_drop_layouts_115.py
 ...                                                                      [100%]
-3 passed in 9.36s
+3 passed in 7.59s

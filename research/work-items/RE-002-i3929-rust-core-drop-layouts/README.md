@@ -8,26 +8,24 @@ Worker: rust-core-p03 (part list rust-core-p03).
 Result
 ------
 
-45 complete .text FDEs (16,442 B, 15,268 raw-equal) compare relocation-qualified with bodies compiled by rustc 1.95.0.
-Each one is equal to a compiled body outside its 4-byte relocation fields. They are 15 distinct bodies:
+19 complete .text FDEs (7,674 B, 7,089 raw-equal) compare relocation-qualified with bodies compiled by rustc 1.95.0.
+Each one is equal to a compiled body outside its 4-byte relocation fields. They are 8 distinct bodies:
 
 - 3 x 1472 B: an out-of-line drop_in_place body for an unidentified type T. It is compiled as Call::drop, an
   inline(never) wrapper over drop_in_place of T.
-- 9 x 488 B: drop_in_place of a struct that drops two small-or-tree maps and then a BTreeMap.
-- 2 x 504, 4 x 362, 5 x 215 and 1 x 157 B: drop_in_place of further stand-in structs.
-- 6 x 276, 2 x 140, 2 x 125 and 5 x 95 B: drop_in_place of the BTreeMap IntoIter DropGuard.
-- 3 x 252 B: the BTreeMap Drop impl (rust-alloc).
-- 1 x 259 B: the btree_map::IntoIter Drop impl (rust-alloc).
+- 3 x 215 and 1 x 157 B: drop_in_place of stand-in structs.
+- 6 x 276, 2 x 140 and 2 x 125 B: drop_in_place of the BTreeMap IntoIter DropGuard.
 - 2 x 135 B: drop of a slice of stand-in structs.
 
-Of the 327 relocation fields, 189 resolve equal: mostly _rjem_sdallocx through the GOT, _Unwind_Resume and
-panic_in_cleanup. 114 differ: they are callees whose compiled body is a stand-in, such as dying_next for a stand-in
-key/value pair, a nested drop, or a Stub for an unidentified callee. 24 are unverified. The test checks that every
+Of the 165 relocation fields, 98 resolve equal: mostly _rjem_sdallocx through the GOT, _Unwind_Resume and
+panic_in_cleanup. 56 differ: they are callees whose compiled body is a stand-in, such as dying_next for a stand-in
+key/value pair, a nested drop, or a Stub for an unidentified callee. 11 are unverified. The test checks that every
 PLT32 callee field lands on the start of a complete FDE, or on the _Unwind_Resume stub at 0x63f0a50.
 
 Not registered, but listed in windows.json under rejected:
-- 14 windows that also match are already registered by other packets: rust-core-p02-state-drops and
-  foundation-tagged-buffers. They add no credit here.
+- 40 windows that also match were registered first by other packets. They add no credit here. The packets are
+  harness-rematch-05, foundation-tagged-buffers, rust-core-p02 state drops and decoders, info-api replies and
+  rust-core-drop-glue.
 - 3 windows of 1458 B (0x230b5f0, 0x51c32d0, 0x5b1eb10) fail the one-destination-per-callee rule (see Method, step 4).
 
 Method

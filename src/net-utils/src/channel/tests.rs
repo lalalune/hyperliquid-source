@@ -166,3 +166,93 @@ fn replacing_cancelled_waiter_receives_frame_sent_by_old_waker_drop() {
     assert_eq!(signal.0.load(Relaxed), 1);
     assert_eq!(pin!(rx.recv()).poll(&mut cx), Poll::Ready(None));
 }
+
+#[test]
+fn blocking_receive_in_runtime_leaves_both_owners_and_meter_intact() {
+    // At 0x5ab6e4f the runtime guard precedes both queue probes.
+    let (tx, mut rx) = unbounded();
+    let shared = Arc::new(17);
+    assert!(tx.send((Box::new(9), shared.clone())));
+    drop(tx);
+    let rt = tokio::runtime::Builder::new_current_thread()
+        .build()
+        .unwrap();
+    let panic = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+        rt.block_on(async { rx.blocking_recv() })
+    }))
+    .unwrap_err();
+    let text = panic.downcast_ref::<String>().unwrap();
+    assert!(text.starts_with("Cannot block the current thread from within a runtime."));
+    assert_eq!(rx.pending(), 1);
+    let (unique, delivered) = rx.blocking_recv().unwrap();
+    assert_eq!(*unique, 9);
+    assert!(Arc::ptr_eq(&shared, &delivered));
+    assert_eq!(rx.pending(), 0);
+    for _ in 0..2 {
+        assert!(rx.blocking_recv().is_none());
+        assert_eq!(rx.pending(), 0);
+    }
+}
+
+#[test]
+fn blocking_forward_drains_both_outputs_independently() {
+    // Cross the 32-slot queue boundary on both paths. Unselected items
+    // must keep their position on the main queue.
+    for close_replay in [false, true] {
+        for close_output in [false, true] {
+            let (tx, rx) = unbounded();
+            let (replay, mut copies) = unbounded();
+            let (out, mut originals) = unbounded();
+            let meters = [
+                rx.pending.clone(),
+                copies.pending.clone(),
+                originals.pending.clone(),
+            ];
+            let values: Vec<_> = (0..100).map(Arc::new).collect();
+            for v in &values {
+                assert!(tx.send(v.clone()));
+            }
+            drop(tx);
+            if close_replay {
+                copies.inner.close();
+            }
+            if close_output {
+                originals.inner.close();
+            }
+            rx.blocking_forward(replay, out, |item| (**item % 3 == 0).then(|| item.clone()));
+            assert_eq!(meters[0].load(Relaxed), 0);
+            assert_eq!(copies.pending(), if close_replay { 0 } else { 34 });
+            assert_eq!(originals.pending(), if close_output { 0 } else { 100 });
+            for v in &values {
+                if !close_output {
+                    assert!(Arc::ptr_eq(&originals.blocking_recv().unwrap(), v));
+                }
+                if !close_replay && **v % 3 == 0 {
+                    assert!(Arc::ptr_eq(&copies.blocking_recv().unwrap(), v));
+                }
+                assert_eq!(Arc::strong_count(v), 1);
+            }
+            assert!(copies.blocking_recv().is_none());
+            assert!(originals.blocking_recv().is_none());
+            assert!(meters.iter().all(|m| m.load(Relaxed) == 0));
+        }
+    }
+}
+
+#[test]
+fn rejected_copy_is_dropped_before_original_even_when_both_queues_close() {
+    struct Witness(Arc<AtomicUsize>, usize);
+    impl Drop for Witness {
+        fn drop(&mut self) {
+            assert_eq!(self.0.fetch_add(1, Relaxed), self.1);
+        }
+    }
+    let (tx, rx) = unbounded();
+    let (replay, copies) = unbounded();
+    let (out, originals) = unbounded();
+    let order = Arc::new(AtomicUsize::new(0));
+    assert!(tx.send(Witness(order.clone(), 1)));
+    drop((tx, copies, originals));
+    rx.blocking_forward(replay, out, |item| Some(Witness(item.0.clone(), 0)));
+    assert_eq!(order.load(Relaxed), 2);
+}

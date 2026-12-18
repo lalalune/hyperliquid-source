@@ -1,0 +1,78 @@
+{
+ "landed": {
+  "features": "write,wframe,wconnect",
+  "edits": []
+ },
+ "no_extra_roots": {
+  "features": "write",
+  "edits": []
+ },
+ "only_write_frame_root": {
+  "features": "write,wframe",
+  "edits": []
+ },
+ "only_connect_root": {
+  "features": "write,wconnect",
+  "edits": []
+ },
+ "disconnected_not_inline_always": {
+  "features": "write,wframe,wconnect",
+  "edits": [
+   [
+    "net-utils/src/tcp/client.rs",
+    "    #[inline(always)]\n    fn disconnected",
+    "    fn disconnected"
+   ]
+  ]
+ },
+ "disconnected_returns_string": {
+  "features": "write,wframe,wconnect",
+  "edits": [
+   [
+    "net-utils/src/tcp/client.rs",
+    "fn disconnected(&self) -> Error {",
+    "fn disconnected(&self) -> String {"
+   ],
+   [
+    "net-utils/src/tcp/client.rs",
+    "Error::msg(format!(\n            \"{} @@ [self.desc: {:?}]\",\n            LimitedDisplay(format_args!(\"TcpClient not connected\")),\n            LimitedDisplay(&self.description)\n        ))",
+    "format!(\n            \"{} @@ [self.desc: {:?}]\",\n            LimitedDisplay(format_args!(\"TcpClient not connected\")),\n            LimitedDisplay(&self.description)\n        )"
+   ],
+   [
+    "net-utils/src/tcp/client.rs",
+    "Err(self.disconnected())",
+    "Err(Error::msg(self.disconnected()))"
+   ]
+  ]
+ },
+ "disconnected_anyhow_macro": {
+  "features": "write,wframe,wconnect",
+  "edits": [
+   [
+    "net-utils/src/tcp/client.rs",
+    "Error::msg(format!(\n            \"{} @@ [self.desc: {:?}]\",\n            LimitedDisplay(format_args!(\"TcpClient not connected\")),\n            LimitedDisplay(&self.description)\n        ))",
+    "anyhow::anyhow!(format!(\n            \"{} @@ [self.desc: {:?}]\",\n            LimitedDisplay(format_args!(\"TcpClient not connected\")),\n            LimitedDisplay(&self.description)\n        ))"
+   ]
+  ]
+ },
+ "disconnected_let_binding": {
+  "features": "write,wframe,wconnect",
+  "edits": [
+   [
+    "net-utils/src/tcp/client.rs",
+    "Error::msg(format!(\n            \"{} @@ [self.desc: {:?}]\",\n            LimitedDisplay(format_args!(\"TcpClient not connected\")),\n            LimitedDisplay(&self.description)\n        ))",
+    "let message = format!(\n            \"{} @@ [self.desc: {:?}]\",\n            LimitedDisplay(format_args!(\"TcpClient not connected\")),\n            LimitedDisplay(&self.description)\n        );\n        Error::msg(message)"
+   ]
+  ]
+ },
+ "limit_bound_before_timeout": {
+  "features": "write,wframe,wconnect",
+  "edits": [
+   [
+    "net-utils/src/tcp/deadline.rs",
+    "    let output = timeout(duration_from_seconds(seconds), operation)",
+    "    let limit = duration_from_seconds(seconds);\n    let output = timeout(limit, operation)"
+   ]
+  ]
+ }
+}
