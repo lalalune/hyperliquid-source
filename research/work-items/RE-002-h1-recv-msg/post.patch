@@ -1,0 +1,32 @@
+--- a/src/lib.rs
++++ b/src/lib.rs
+@@ -11,12 +11,13 @@
+ }
+ pub fn grow64(v: &mut Vec<u64>, n: usize) { v.reserve(n) }
+ pub fn grow24(v: &mut Vec<[u8; 24]>, n: usize) { v.reserve(n) }
+-pub async fn client_get_tls(uri: hyper::Uri) -> usize {
+-    let c: Client<hyper_tls::HttpsConnector<hyper::client::HttpConnector>, Body> = Client::builder().build(hyper_tls::HttpsConnector::new());
+-    match c.get(uri).await { Ok(r) => hyper::body::to_bytes(r.into_body()).await.map(|b| b.len()).unwrap_or(0), Err(_) => 0 }
+-}
+-pub async fn client_req_tls(uri: hyper::Uri, body: Vec<u8>) -> usize {
++pub async fn client_req_tls(uri: hyper::Uri, body: Vec<u8>) -> Result<usize, Box<dyn std::error::Error + Send + Sync>> {
+     let c: Client<hyper_tls::HttpsConnector<hyper::client::HttpConnector>, Body> = Client::builder().build(hyper_tls::HttpsConnector::new());
+     let req = Request::post(uri).body(Body::from(body)).unwrap();
+-    match c.request(req).await { Ok(r) => hyper::body::to_bytes(r.into_body()).await.map(|b| b.len()).unwrap_or(0), Err(_) => 0 }
++    let response = c.request(req).await?;
++    Ok(hyper::body::to_bytes(response.into_body()).await?.len())
++}
++
++pub fn fetch(rt: &tokio::runtime::Runtime, uri: hyper::Uri) -> usize {
++    rt.block_on(client_req_tls(uri, Vec::new())).unwrap_or_default()
+ }
+--- a/src/main.rs
++++ b/src/main.rs
+@@ -4,6 +4,6 @@
+ use std::hint::black_box as bb;
+ fn main() {
+     let rt = tokio::runtime::Runtime::new().unwrap();
+-    if bb(std::env::args().count()) > 7 { println!("{}", rt.block_on(hl_hf_probe::client_get_tls(bb("https://127.0.0.1:1/".parse().unwrap())))); println!("{}", rt.block_on(hl_hf_probe::client_req_tls(bb("https://127.0.0.1:1/".parse().unwrap()), vec![1]))); }
++    if bb(std::env::args().count()) > 7 { println!("{}", hl_hf_probe::fetch(&rt, bb("https://127.0.0.1:1/".parse().unwrap()))); }
+     let mut a = Vec::new(); hl_hf_probe::grow64(&mut a, bb(3)); let mut c = Vec::new(); hl_hf_probe::grow24(&mut c, bb(3)); println!("{} {}", a.capacity(), c.capacity());
+ }

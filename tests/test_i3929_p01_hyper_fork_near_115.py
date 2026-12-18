@@ -55,6 +55,14 @@ class HyperForkNear(unittest.TestCase):
                 self.assertEqual((w["start"], w["end"], w["dependency"]), (r["start"], r["end"], r["dependency"]))
                 w = w["prior_candidate"]
                 self.assertEqual(w["id"], r["id"])
+            if r["start"] == 0x16CAE70:
+                self.assertEqual(w["evidence"], "research/work-items/RE-002-h1-recv-msg/records.json")
+                self.assertIn("relocation-qualified match", w["label"])
+                self.assertEqual(w["source"]["body_sha256"],
+                                 "a98ae5a6bacc9b8eb22312e48bbb5273049a77b1f90ae45f87190bd83e151cea")
+                self.assertEqual((w["start"], w["end"], w["dependency"]), (r["start"], r["end"], r["dependency"]))
+                w = w["prior_candidate"]
+                self.assertEqual(w["id"], r["id"])
             if r["start"] == 0x15CD520:
                 # Check the replacement, then replay the original census assertions below.
                 self.assertEqual(w["evidence"], "research/work-items/RE-002-h2-client-eos/records.json")
