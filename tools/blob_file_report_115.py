@@ -53,11 +53,32 @@ def leaf_value(f10):
     return (_exact(f10, "f10") + 62) & MASK
 
 
+def _entry_list(entries):
+    """Materialize the entry range once, refusing aliasing shapes.
+
+    The range is a sequence of entry dicts. A dict/str/bytes
+    ``entries`` would otherwise be walked as its keys/characters,
+    and a one-shot iterator would be consumed by ``sums`` before
+    ``report`` could count it. Each entry must be the documented
+    plain dict, not a list/str that crashes on ``entry["f10"]``.
+    """
+    if entries is None or isinstance(entries, (str, bytes, bytearray, dict)):
+        raise ValueError("entries must be a sequence of entry dicts")
+    try:
+        materialized = list(entries)
+    except TypeError:
+        raise ValueError("entries must be a sequence of entry dicts") from None
+    for entry in materialized:
+        if type(entry) is not dict:
+            raise ValueError("entry must be an exact dict")
+    return materialized
+
+
 def sums(entries):
     """(leaf_sum, other_sum) over the entry range, both wrapping."""
     leaf_sum = 0
     other_sum = 0
-    for entry in entries:
+    for entry in _entry_list(entries):
         leaf_sum = (leaf_sum + leaf_value(entry["f10"])) & MASK
         other_sum = (other_sum + _exact(entry["e50"], "e50")) & MASK
     return leaf_sum, other_sum
@@ -82,6 +103,10 @@ def format_double(value):
 
 def report(entries):
     """The full report string the getter assigns into *out."""
+    # Materialize before summing: a one-shot iterator consumed by
+    # sums() would leave len(entries) below with nothing to count
+    # (TypeError after the sums were already computed).
+    entries = _entry_list(entries)
     leaf_sum, other_sum = sums(entries)
     ratio = amplification(leaf_sum, other_sum)
     return (

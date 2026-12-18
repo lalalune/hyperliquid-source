@@ -557,11 +557,18 @@ pub fn parse_info_request_kind(json_body: &[u8]) -> Result<InfoRequestKind, Requ
 
     let mut scratch = Vec::new();
     let mut found_type: Option<String> = None;
+    // Payload-field keys seen so far, and the first repeat of each.
+    // Only names some variant declares are tracked, so both lists stay
+    // bounded by the union of `payload_fields()` however large the
+    // body is; unknown keys are ignored exactly as serde ignores them.
+    let mut seen_payload_keys: Vec<Vec<u8>> = Vec::new();
+    let mut duplicate_payload_keys: Vec<(Vec<u8>, usize)> = Vec::new();
     loop {
         skip_ws(json_body, &mut cursor);
         if json_body.get(cursor) != Some(&b'"') {
             return Err(syntax_err(json_body, cursor, None));
         }
+        let key_pos = cursor;
         cursor += 1;
         scratch.clear();
         let key_bytes = match scan_json_string(json_body, &mut cursor, &mut scratch)
@@ -601,6 +608,20 @@ pub fn parse_info_request_kind(json_body: &[u8]) -> Result<InfoRequestKind, Requ
             })?;
             found_type = Some(val_str);
         } else {
+            if ALL_INFO_REQUEST_KINDS.into_iter().any(|kind| {
+                kind.payload_fields()
+                    .iter()
+                    .any(|f| f.as_bytes() == key_bytes.as_slice())
+            })
+            {
+                if seen_payload_keys.contains(&key_bytes) {
+                    if !duplicate_payload_keys.iter().any(|(k, _)| *k == key_bytes) {
+                        duplicate_payload_keys.push((key_bytes.clone(), key_pos));
+                    }
+                } else {
+                    seen_payload_keys.push(key_bytes.clone());
+                }
+            }
             skip_json_value(json_body, &mut cursor, 0)?;
         }
 
@@ -621,7 +642,22 @@ pub fn parse_info_request_kind(json_body: &[u8]) -> Result<InfoRequestKind, Requ
     }
 
     let wire = found_type.ok_or(RequestParseError::MissingTypeField)?;
-    InfoRequestKind::from_wire_name(&wire).ok_or(RequestParseError::UnknownVariant(wire))
+    let kind = InfoRequestKind::from_wire_name(&wire)
+        .ok_or(RequestParseError::UnknownVariant(wire))?;
+    // The internally tagged serde enum this mirrors also rejects a
+    // repeated payload field of the resolved variant (duplicate
+    // field), wherever it sits relative to the `type` tag; keeping
+    // whichever value a later reader picks would dispatch a body the
+    // node refuses, e.g. {"type":"meta","dex":null,"dex":"perp"}.
+    // A repeat of a name this variant does not declare is an unknown
+    // field, which serde ignores, so it stays accepted.
+    if let Some((_, dup_pos)) = duplicate_payload_keys
+        .iter()
+        .find(|(k, _)| kind.payload_fields().iter().any(|f| f.as_bytes() == k.as_slice()))
+    {
+        return Err(syntax_err(json_body, *dup_pos, None));
+    }
+    Ok(kind)
 }
 
 #[cfg(test)]
@@ -723,6 +759,41 @@ mod tests {
             parse_info_request_kind(br#"{"dex":null,"type":"meta"}"#),
             Ok(InfoRequestKind::Meta)
         );
+    }
+
+    #[test]
+    fn duplicate_payload_field_is_a_syntax_error() {
+        // The internally tagged enum rejects a repeated payload field
+        // of the resolved variant, before or after the `type` tag and
+        // however the key is escaped.
+        for bad in [
+            &br#"{"type":"meta","dex":null,"dex":"perp"}"#[..],
+            br#"{"dex":null,"dex":"perp","type":"meta"}"#,
+            br#"{"type":"meta","dex":null,"d\u0065x":"perp"}"#,
+            br#"{"type":"webData2","user":"0x1","user":"0x2"}"#,
+        ] {
+            assert!(
+                matches!(
+                    parse_info_request_kind(bad),
+                    Err(RequestParseError::Syntax { .. })
+                ),
+                "{bad:?}"
+            );
+        }
+        // A repeated name the resolved variant does not declare is an
+        // unknown field, which serde ignores; a single payload field
+        // still parses.
+        for good in [
+            &br#"{"type":"meta","dex":null,"user":"0x1","user":"0x2"}"#[..],
+            br#"{"type":"meta","x":1,"x":2}"#,
+            br#"{"dex":null,"type":"meta"}"#,
+        ] {
+            assert_eq!(
+                parse_info_request_kind(good),
+                Ok(InfoRequestKind::Meta),
+                "{good:?}"
+            );
+        }
     }
 
     #[test]

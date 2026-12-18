@@ -43,7 +43,9 @@ MASK64 = (1 << 64) - 1
 
 def _qword(name, value):
     """Read the +0x08 size field at native qword width."""
-    if not isinstance(value, int) or isinstance(value, bool):
+    # Exact int only: an int subclass __and__ could spell a
+    # different qword than its face value when masked below.
+    if type(value) is not int:
         raise ValueError("%s is not a qword: %r" % (name, value))
     return value & MASK64
 
@@ -58,7 +60,17 @@ class StringObject:
         # length is the writable area; ``inline`` tracks whether
         # the data pointer names that inline area (True) or a heap
         # allocation (False).
-        self.buffer = bytearray(16) if buffer is None else bytearray(buffer)
+        if buffer is None:
+            self.buffer = bytearray(16)
+        elif isinstance(buffer, (bytes, bytearray)) or (
+                isinstance(buffer, memoryview) and buffer.itemsize == 1):
+            self.buffer = bytearray(buffer)
+        else:
+            # bytearray(5) would alias an int buffer to five NUL
+            # bytes and bytearray("abc") crashes without an
+            # encoding; the buffer is the object's writable area,
+            # so only a bytes-like area models it.
+            raise TypeError("buffer must be bytes-like")
         self.size = size
         self.capacity = capacity
         self.inline = inline
@@ -85,8 +97,14 @@ def string_range_fill(dest, source):
     Returns the destination object. ``source`` may contain NUL
     bytes; the copy is by length, not by terminator.
     """
-    if not isinstance(source, (bytes, bytearray)):
+    if not isinstance(source, (bytes, bytearray)) and not (
+            isinstance(source, memoryview) and source.itemsize == 1):
         raise TypeError("source must be bytes")
+    # Snapshot before copying: a bytearray/memoryview source that
+    # aliases dest.buffer must not change under the fill.
+    source = bytes(source)
+    if type(dest.buffer) is not bytearray:
+        raise ValueError("dest buffer must be a bytearray")
     length = len(source)
     if length <= SSO_LIMIT:
         if length + 1 > len(dest.buffer):
