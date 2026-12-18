@@ -1,0 +1,125 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+3.12.3 pyelftools 0.33
+Build 1
+node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+edge 0x1bdd100 0x1bdd2e2 0x18f38a0
+edge 0x1bdd100 0x1bdd485 0x18f38a0
+edge 0x1f42c60 0x1f434b9 0x2d89740
+edge 0x1f42c60 0x1f435fd 0x2d89740
+edge 0x1de2800 0x1de292c 0x1e3e040
+edge 0x1de2800 0x1de29fd 0x1e3d700
+edge 0x1e3e040 0x1e3e113 0x26f99a0
+edge 0x1e3d700 0x1e3d7c2 0x2675fd0
+edge 0x2675fd0 0x2676091 0x1f5ab90
+edge 0x22f9b80 0x22f9bb0 0x2309b80
+label 0x1f43c0b 0x64204d8 b'struct ActionDelayer with 6 elements'
+label 0x1bde0c9 0x641d3b0 b'struct ActionDelayer with 6 elements'
+label 0x1f5b90b 0x64204e8 b'struct DelayedAction with 6 elements'
+label 0x1f42f99 0x5d305c b'delayed_actions'
+label 0x1bddd75 0x5c99d2 b'delayed_actions'
+element stride 0x2676030 328
+element stride 0x22f9bc3 328
+element stride 0x22f9c23 328
+0x27e3bc0 0x27e3ebd <small_map::de::MapVisitor<fam_a_decode::Time, alloc::vec::Vec<fam_a_decode::misc::DelayedAction>> as serde_core::de::Visitor>::visit_seq::<serde_core::de::value::SeqDeserializer<core::iter::adapters::copied::Copied<core::slice::iter::Iter<u8>>, rmp_serde::decode::Error>>
+source 6d9a2d69f7c175fc7c7d8bb16705bc7d04ae73192a4360b754a7ed8ade1198bc target ad0dc7f3f7c81d298ba2978a01e3c5b9b41ae34fed24bf5ae4cc66c7babf0798
+raw 686 non-reloc 685
+offset:type:addend:linked_i32 80:9:-4:63944812 99:9:-4:63944817 261:4:-4:-1665593 379:9:-4:63973305 418:4:-4:6006986 558:4:-4:-5153394 593:9:-4:63944331 605:2:-4:-35572173 615:4:-4:-15885051 632:2:-4:63218812 638:9:-4:63944414 653:4:-4:-454353 661:9:-4:63944295 685:4:-4:-5153521 720:9:-4:63944204 728:4:-4:62966708 734:9:-4:63944222 747:4:-4:-445055 755:4:-4:62966681 761:9:-4:63944195
+CFI 410e10420e18420e20420e28420e30410e38470ef00183078c068d058e048f03860203cc010e38410e30420e28420e20420e18420e10410e08410ef0010000 LSDA ff9b4901440081020000810208e40500f60209840500ff02ae010000ad0405990500b204430000f5040de2050087050a930501a5050cdc0501b105360000e70508f70501ef050e00007f000000000000
+helper 0x264d290 125 125 True 106
+helper 0x43bbc60 100 100 True 94
+helper 0x2d9e630 3049 459 None None
+helper 0x22f9b80 209 195 None None
+count overflow serde_core/src/de/value.rs 1096 17 different build paths
+helper 0x2774f80 209 195 None None
+helper 0x2777430 192 192 True 168
+rejected seed 0x1c09020 at 0x27e3cc5
+rejected 3 byte changes and 20 redirections
+0x27e81f0 0x27e84cb <small_map::de::MapVisitor<fam_a_decode::Time, alloc::vec::Vec<fam_a_decode::misc::DelayedAction>> as serde_core::de::Visitor>::visit_seq::<&mut rmp_serde::decode::SeqAccess<rmp_serde::decode::ReadRefReader<[u8]>, rmp_serde::config::DefaultConfig>>
+source 0b2fdeb09da7759f82d4ecc666ba743edb503613e7310b79c0acb1346fbc6b13 target 39d9208bce7e66678414f0d6f0e30993997473f81b6e560a57ee95874d3f1a81
+raw 660 non-reloc 659
+offset:type:addend:linked_i32 79:9:-4:63926845 209:4:-4:-12448421 327:9:-4:63955389 392:4:-4:5989044 526:4:-4:-5171330 561:9:-4:63926395 573:2:-4:-35590109 583:4:-4:-15902987 607:9:-4:63926341 620:4:-4:-472288 628:9:-4:63926360 653:4:-4:-5171457 688:9:-4:63926268 696:4:-4:62948772 702:9:-4:63926286 713:4:-4:-462989 721:4:-4:62948747 727:9:-4:63926261
+CFI 410e10420e18420e20420e28420e30410e38470e800283078c068d058e048f03860203b2010e38410e30420e28420e20420e18420e10410e08410e80020000 LSDA ff9b3d0139c8010dc20500c20209e30400cb02c20100008d0405f804009204540000e6040af2040185050cbc05019105340000c50508d50501cd050e00007f0000000000
+helper 0x1c09020 2470 2470 True 2323
+helper 0x43bbc60 100 100 True 94
+helper 0x2d9e630 3049 459 None None
+helper 0x22f9b80 209 195 None None
+helper 0x2774f80 209 195 None None
+helper 0x2777430 192 192 True 168
+rejected seed 0x264d290 at 0x27e82c1
+rejected 3 byte changes and 18 redirections
+0x2806dd0 0x280702b <small_map::de::MapVisitor<fam_a_decode::Time, alloc::vec::Vec<fam_a_decode::misc::DelayedAction>> as serde_core::de::Visitor>::visit_seq::<serde_json::de::SeqAccess<serde_json::read::StrRead>>
+source 1923f4eba732c198374658d6c48d93cd4a37e86a27c235564b8615072d2038f8 target cd10277ca4449a9b8606d4a85a98417a6862587a406f0f7e45bfaadd2ef6926e
+raw 541 non-reloc 539
+offset:type:addend:linked_i32 159:4:-4:-10634867 258:9:-4:63829538 318:4:-4:-5297042 353:9:-4:63800683 398:4:-4:5863118 455:2:-4:-35715911 465:4:-4:6468395 492:4:-4:-598080 500:9:-4:63800568 525:4:-4:-5297249 560:9:-4:63800476 568:4:-4:62822980 574:9:-4:63800494 585:4:-4:-588781 593:4:-4:62822955 599:9:-4:63800469
+CFI 410e10420e18420e20420e28420e30410e38470ee00183078c068d058e048f03860203a8010e38410e30420e28420e20420e18420e10410e08410ee0010000 LSDA ff9b39013498010bc20400fd0109e30300bd0205f80300c202a4010000e6030af2030185040cbc04019104340000c50408d50401cd040e00007f000000000000
+helper 0x1de2800 945 945 True 828
+helper 0x43bbc60 100 100 True 94
+helper 0x22f9b80 209 195 None None
+helper 0x2d9e630 3049 459 None None
+helper 0x2774f80 209 195 None None
+helper 0x2777430 192 192 True 168
+rejected seed 0x264d290 at 0x2806e6f
+rejected 3 byte changes and 16 redirections
+verified 3 windows 2099 bytes 1887 raw-equal
+Build 2
+node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+edge 0x1bdd100 0x1bdd2e2 0x18f38a0
+edge 0x1bdd100 0x1bdd485 0x18f38a0
+edge 0x1f42c60 0x1f434b9 0x2d89740
+edge 0x1f42c60 0x1f435fd 0x2d89740
+edge 0x1de2800 0x1de292c 0x1e3e040
+edge 0x1de2800 0x1de29fd 0x1e3d700
+edge 0x1e3e040 0x1e3e113 0x26f99a0
+edge 0x1e3d700 0x1e3d7c2 0x2675fd0
+edge 0x2675fd0 0x2676091 0x1f5ab90
+edge 0x22f9b80 0x22f9bb0 0x2309b80
+label 0x1f43c0b 0x64204d8 b'struct ActionDelayer with 6 elements'
+label 0x1bde0c9 0x641d3b0 b'struct ActionDelayer with 6 elements'
+label 0x1f5b90b 0x64204e8 b'struct DelayedAction with 6 elements'
+label 0x1f42f99 0x5d305c b'delayed_actions'
+label 0x1bddd75 0x5c99d2 b'delayed_actions'
+element stride 0x2676030 328
+element stride 0x22f9bc3 328
+element stride 0x22f9c23 328
+0x27e3bc0 0x27e3ebd <small_map::de::MapVisitor<fam_a_decode::Time, alloc::vec::Vec<fam_a_decode::misc::DelayedAction>> as serde_core::de::Visitor>::visit_seq::<serde_core::de::value::SeqDeserializer<core::iter::adapters::copied::Copied<core::slice::iter::Iter<u8>>, rmp_serde::decode::Error>>
+source 6d9a2d69f7c175fc7c7d8bb16705bc7d04ae73192a4360b754a7ed8ade1198bc target ad0dc7f3f7c81d298ba2978a01e3c5b9b41ae34fed24bf5ae4cc66c7babf0798
+raw 686 non-reloc 685
+offset:type:addend:linked_i32 80:9:-4:63944812 99:9:-4:63944817 261:4:-4:-1665593 379:9:-4:63973305 418:4:-4:6006986 558:4:-4:-5153394 593:9:-4:63944331 605:2:-4:-35572173 615:4:-4:-15885051 632:2:-4:63218812 638:9:-4:63944414 653:4:-4:-454353 661:9:-4:63944295 685:4:-4:-5153521 720:9:-4:63944204 728:4:-4:62966708 734:9:-4:63944222 747:4:-4:-445055 755:4:-4:62966681 761:9:-4:63944195
+CFI 410e10420e18420e20420e28420e30410e38470ef00183078c068d058e048f03860203cc010e38410e30420e28420e20420e18420e10410e08410ef0010000 LSDA ff9b4901440081020000810208e40500f60209840500ff02ae010000ad0405990500b204430000f5040de2050087050a930501a5050cdc0501b105360000e70508f70501ef050e00007f000000000000
+helper 0x264d290 125 125 True 106
+helper 0x43bbc60 100 100 True 94
+helper 0x2d9e630 3049 459 None None
+helper 0x22f9b80 209 195 None None
+count overflow serde_core/src/de/value.rs 1096 17 different build paths
+helper 0x2774f80 209 195 None None
+helper 0x2777430 192 192 True 168
+rejected seed 0x1c09020 at 0x27e3cc5
+rejected 3 byte changes and 20 redirections
+0x27e81f0 0x27e84cb <small_map::de::MapVisitor<fam_a_decode::Time, alloc::vec::Vec<fam_a_decode::misc::DelayedAction>> as serde_core::de::Visitor>::visit_seq::<&mut rmp_serde::decode::SeqAccess<rmp_serde::decode::ReadRefReader<[u8]>, rmp_serde::config::DefaultConfig>>
+source 0b2fdeb09da7759f82d4ecc666ba743edb503613e7310b79c0acb1346fbc6b13 target 39d9208bce7e66678414f0d6f0e30993997473f81b6e560a57ee95874d3f1a81
+raw 660 non-reloc 659
+offset:type:addend:linked_i32 79:9:-4:63926845 209:4:-4:-12448421 327:9:-4:63955389 392:4:-4:5989044 526:4:-4:-5171330 561:9:-4:63926395 573:2:-4:-35590109 583:4:-4:-15902987 607:9:-4:63926341 620:4:-4:-472288 628:9:-4:63926360 653:4:-4:-5171457 688:9:-4:63926268 696:4:-4:62948772 702:9:-4:63926286 713:4:-4:-462989 721:4:-4:62948747 727:9:-4:63926261
+CFI 410e10420e18420e20420e28420e30410e38470e800283078c068d058e048f03860203b2010e38410e30420e28420e20420e18420e10410e08410e80020000 LSDA ff9b3d0139c8010dc20500c20209e30400cb02c20100008d0405f804009204540000e6040af2040185050cbc05019105340000c50508d50501cd050e00007f0000000000
+helper 0x1c09020 2470 2470 True 2323
+helper 0x43bbc60 100 100 True 94
+helper 0x2d9e630 3049 459 None None
+helper 0x22f9b80 209 195 None None
+helper 0x2774f80 209 195 None None
+helper 0x2777430 192 192 True 168
+rejected seed 0x264d290 at 0x27e82c1
+rejected 3 byte changes and 18 redirections
+0x2806dd0 0x280702b <small_map::de::MapVisitor<fam_a_decode::Time, alloc::vec::Vec<fam_a_decode::misc::DelayedAction>> as serde_core::de::Visitor>::visit_seq::<serde_json::de::SeqAccess<serde_json::read::StrRead>>
+source 1923f4eba732c198374658d6c48d93cd4a37e86a27c235564b8615072d2038f8 target cd10277ca4449a9b8606d4a85a98417a6862587a406f0f7e45bfaadd2ef6926e
+raw 541 non-reloc 539
+offset:type:addend:linked_i32 159:4:-4:-10634867 258:9:-4:63829538 318:4:-4:-5297042 353:9:-4:63800683 398:4:-4:5863118 455:2:-4:-35715911 465:4:-4:6468395 492:4:-4:-598080 500:9:-4:63800568 525:4:-4:-5297249 560:9:-4:63800476 568:4:-4:62822980 574:9:-4:63800494 585:4:-4:-588781 593:4:-4:62822955 599:9:-4:63800469
+CFI 410e10420e18420e20420e28420e30410e38470ee00183078c068d058e048f03860203a8010e38410e30420e28420e20420e18420e10410e08410ee0010000 LSDA ff9b39013498010bc20400fd0109e30300bd0205f80300c202a4010000e6030af2030185040cbc04019104340000c50408d50401cd040e00007f000000000000
+helper 0x1de2800 945 945 True 828
+helper 0x43bbc60 100 100 True 94
+helper 0x22f9b80 209 195 None None
+helper 0x2d9e630 3049 459 None None
+helper 0x2774f80 209 195 None None
+helper 0x2777430 192 192 True 168
+rejected seed 0x264d290 at 0x2806e6f
+rejected 3 byte changes and 16 redirections
+verified 3 windows 2099 bytes 1887 raw-equal

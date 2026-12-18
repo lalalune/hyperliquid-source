@@ -1,0 +1,417 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "crate": "map_rows",
+  "windows_total": 1,
+  "bytes_total": 835,
+  "raw_equal_bytes": 772,
+  "unique_bodies": 1,
+  "windows": [
+    {
+      "start": 41836352,
+      "end": 41837187,
+      "caller": "0x17bf280",
+      "call_site": "0x17bf47f",
+      "component": "foundation",
+      "dependency": null,
+      "rust_symbol": "<small_map::de::MapVisitor<core::net::ip_addr::Ipv4Addr, map_rows::FirewallEntry> as serde_core::de::Visitor>::visit_seq::<rmp_serde::decode::ExtDeserializer<rmp_serde::decode::ReadRefReader<[u8]>, rmp_serde::config::DefaultConfig>>",
+      "symbol": "FirewallIps SmallMap::visit_seq rmp_serde ExtDeserializer",
+      "body_sha256": "6b1fb6f2a51f0cd21785e10a85d4889a9f9c8261a85bfe3b2b16c120bf0479b5",
+      "target_body_sha256": "db7489ad3d214a2a2694ea60a603f0d46afd481d378d8575cd758fdf4d3aaa13",
+      "offset": 0,
+      "raw_equal_bytes": 772,
+      "comparison": {
+        "bytes": 835,
+        "raw_equal_bytes": 772,
+        "relocation_bytes": 64,
+        "non_relocation_bytes": 771,
+        "equal_non_relocation_bytes": 771,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          101,
+          102,
+          103,
+          236,
+          237,
+          238,
+          239,
+          267,
+          268,
+          269,
+          270,
+          351,
+          352,
+          353,
+          354,
+          456,
+          457,
+          458,
+          459,
+          530,
+          531,
+          532,
+          533,
+          583,
+          584,
+          585,
+          586,
+          643,
+          644,
+          645,
+          646,
+          711,
+          712,
+          713,
+          714,
+          739,
+          740,
+          741,
+          742,
+          749,
+          750,
+          751,
+          752,
+          792,
+          793,
+          794,
+          795,
+          802,
+          803,
+          804,
+          805,
+          810,
+          811,
+          812,
+          813,
+          823,
+          824,
+          825,
+          826,
+          831,
+          832,
+          833,
+          834
+        ],
+        "non_relocation_difference_offsets": []
+      },
+      "builder_control": {
+        "profile_units": 3,
+        "start": 47887568,
+        "bytes": 448,
+        "symbol": "small_map::build::build::<core::net::ip_addr::Ipv4Addr, map_rows::FirewallEntry>",
+        "source_sha256": "b97343532b0d3bfa28d07cb397f66b96bab3bc93a88556682e8298de22dbbec6",
+        "target_sha256": "27e5f04337bcb0396ed52c41568ada9a2a0442d10073285a2197fdd65d336099",
+        "fields": [
+          {
+            "offset": 112,
+            "type": 9,
+            "addend": -4,
+            "symbol": "_rjem_sdallocx",
+            "pointee": "0x635de30",
+            "destination": "0x64df4a0"
+          },
+          {
+            "offset": 204,
+            "type": 4,
+            "addend": -4,
+            "symbol": "<alloc::collections::btree::map::BTreeMap<core::net::ip_addr::Ipv4Addr, map_rows::FirewallEntry> as core::iter::traits::collect::FromIterator<(core::net::ip_addr::Ipv4Addr, map_rows::FirewallEntry)>>::from_iter::<alloc::vec::into_iter::IntoIter<(core::net::ip_addr::Ipv4Addr, map_rows::FirewallEntry)>>",
+            "destination": "0x23af180"
+          },
+          {
+            "offset": 248,
+            "type": 9,
+            "addend": -4,
+            "symbol": "_rjem_sdallocx",
+            "pointee": "0x635de30",
+            "destination": "0x64df4a0"
+          },
+          {
+            "offset": 286,
+            "type": 4,
+            "addend": -4,
+            "symbol": "<alloc::collections::vec_deque::VecDeque<(core::net::ip_addr::Ipv4Addr, map_rows::FirewallEntry)>>::shrink_to",
+            "destination": "0x24cfb70"
+          },
+          {
+            "offset": 377,
+            "type": 4,
+            "addend": -4,
+            "symbol": "core::slice::sort::shared::smallsort::insertion_sort_shift_left::<(core::net::ip_addr::Ipv4Addr, map_rows::FirewallEntry), <[(core::net::ip_addr::Ipv4Addr, map_rows::FirewallEntry)]>::sort_by<small_map::build::build<core::net::ip_addr::Ipv4Addr, map_rows::FirewallEntry>::{closure#0}>::{closure#0}>",
+            "destination": "0x26cc8e0"
+          },
+          {
+            "offset": 399,
+            "type": 9,
+            "addend": -4,
+            "symbol": "core::slice::sort::stable::driftsort_main::<(core::net::ip_addr::Ipv4Addr, map_rows::FirewallEntry), <[(core::net::ip_addr::Ipv4Addr, map_rows::FirewallEntry)]>::sort_by<small_map::build::build<core::net::ip_addr::Ipv4Addr, map_rows::FirewallEntry>::{closure#0}>::{closure#0}, alloc::vec::Vec<(core::net::ip_addr::Ipv4Addr, map_rows::FirewallEntry)>>",
+            "pointee": "0x4f38ba0",
+            "destination": "0x64e8550"
+          },
+          {
+            "offset": 415,
+            "type": 4,
+            "addend": -4,
+            "symbol": "core::ptr::drop_in_place::<alloc::vec::Vec<(core::net::ip_addr::Ipv4Addr, map_rows::FirewallEntry)>>",
+            "destination": "0x2de3160"
+          },
+          {
+            "offset": 423,
+            "type": 4,
+            "addend": -4,
+            "symbol": "_Unwind_Resume",
+            "destination": "0x63f0a50"
+          },
+          {
+            "offset": 436,
+            "type": 4,
+            "addend": -4,
+            "symbol": "core::ptr::drop_in_place::<alloc::collections::vec_deque::VecDeque<(core::net::ip_addr::Ipv4Addr, map_rows::FirewallEntry)>>",
+            "destination": "0x2de8120"
+          },
+          {
+            "offset": 444,
+            "type": 4,
+            "addend": -4,
+            "symbol": "_Unwind_Resume",
+            "destination": "0x63f0a50"
+          }
+        ],
+        "unwind": {
+          "fde": 18493512,
+          "cie": 17028612,
+          "start": 47887568,
+          "end": 47888016,
+          "lsda": 2625084,
+          "lsda_hex": "ffff0116009602000096020cab030082031198030093032d00000000",
+          "cfi_hex": "410e10420e18420e20420e28420e30410e38440e900183078c068d058e048f0386020349010e38410e30420e28420e20420e18420e10410e08410e90010000",
+          "extra_source_nops": 0
+        },
+        "comparison": {
+          "bytes": 448,
+          "raw_equal_bytes": 410,
+          "relocation_bytes": 40,
+          "non_relocation_bytes": 408,
+          "equal_non_relocation_bytes": 408,
+          "raw_equal": false,
+          "relocation_qualified": true,
+          "raw_difference_offsets": [
+            112,
+            113,
+            114,
+            115,
+            204,
+            205,
+            206,
+            207,
+            248,
+            249,
+            250,
+            251,
+            286,
+            287,
+            288,
+            289,
+            377,
+            378,
+            379,
+            380,
+            399,
+            400,
+            401,
+            402,
+            415,
+            416,
+            417,
+            423,
+            424,
+            425,
+            426,
+            436,
+            437,
+            438,
+            444,
+            445,
+            446,
+            447
+          ],
+          "non_relocation_difference_offsets": []
+        }
+      },
+      "helpers": {
+        "47887568": {
+          "compiled": 596,
+          "target": 448,
+          "compiled_sha256": "d54737585a13cb295a7a8fc1560308575c331fb858061730d57fd06ec835ddf3",
+          "target_sha256": "27e5f04337bcb0396ed52c41568ada9a2a0442d10073285a2197fdd65d336099"
+        },
+        "40137712": {
+          "compiled": 125,
+          "target": 125,
+          "compiled_sha256": "c6f9913b36147917dd21c5f796377a8be48e4cdbb5f9b5c7b66493a9ea17a1c7",
+          "target_sha256": "b3b380d1e666ab7e4a0635554ddecd8a98fb7f6d86a1c9d1c705601ca1370357",
+          "qualified": true,
+          "raw": 106
+        },
+        "40091904": {
+          "compiled": 126,
+          "target": 126,
+          "compiled_sha256": "823375fa4ca58ee6826096aa41fea1b8b48f6388515ad4a5f91637b8f9ba65c1",
+          "target_sha256": "e764499359de7e103dcea8435a1cf5a1f587b0c026ed10bcb708e338fd4614ae",
+          "qualified": true,
+          "raw": 107
+        },
+        "105801496": {
+          "compiled": 100,
+          "target": 100,
+          "compiled_sha256": "9d0369d482938e3ea22f07da277993de410436509965b1ba563a88dbc9018b6c",
+          "target_sha256": "436267fe0b8d58157fde8875848e4f539e40277fe82360a5fae6486cd2c7fec6",
+          "qualified": true,
+          "raw": 95
+        },
+        "41393728": {
+          "compiled": 124,
+          "target": 124,
+          "compiled_sha256": "027a1caf1d965e00c09ea21840cbcf242f4cef3c26f3f6d9c9d4ae86843950b3",
+          "target_sha256": "9b25fdb13f2eb0045ae259f81936676271febabd56aa56032a305240c295a2bd",
+          "qualified": true,
+          "raw": 116
+        }
+      },
+      "operands": {
+        "function": 7,
+        "got-function": 5,
+        "plt-or-data": 3,
+        "constant": 1
+      },
+      "relocations": [
+        {
+          "offset": 101,
+          "type": 4,
+          "addend": -4,
+          "symbol": "small_map::build::build::<core::net::ip_addr::Ipv4Addr, map_rows::FirewallEntry>",
+          "destination": "0x2dab4d0"
+        },
+        {
+          "offset": 236,
+          "type": 4,
+          "addend": -4,
+          "symbol": "<<(_, _) as serde_core::de::Deserialize>::deserialize::TupleVisitor<core::net::ip_addr::Ipv4Addr, map_rows::FirewallEntry> as serde_core::de::Visitor>::visit_i8::<rmp_serde::decode::Error>",
+          "destination": "0x26473f0"
+        },
+        {
+          "offset": 267,
+          "type": 4,
+          "addend": -4,
+          "symbol": "<<(_, _) as serde_core::de::Deserialize>::deserialize::TupleVisitor<core::net::ip_addr::Ipv4Addr, map_rows::FirewallEntry> as serde_core::de::Visitor>::visit_bytes::<rmp_serde::decode::Error>",
+          "destination": "0x263c100"
+        },
+        {
+          "offset": 351,
+          "type": 9,
+          "addend": -4,
+          "symbol": "<alloc::raw_vec::RawVec<(core::net::ip_addr::Ipv4Addr, map_rows::FirewallEntry)>>::grow_one",
+          "pointee": "0x5962770",
+          "destination": "0x64e6718"
+        },
+        {
+          "offset": 456,
+          "type": 4,
+          "addend": -4,
+          "symbol": "<<(_, _) as serde_core::de::Deserialize>::deserialize::TupleVisitor<core::net::ip_addr::Ipv4Addr, map_rows::FirewallEntry> as serde_core::de::Visitor>::visit_bytes::<rmp_serde::decode::Error>",
+          "destination": "0x263c100"
+        },
+        {
+          "offset": 530,
+          "type": 9,
+          "addend": -4,
+          "symbol": "<alloc::raw_vec::RawVec<(core::net::ip_addr::Ipv4Addr, map_rows::FirewallEntry)>>::grow_one",
+          "pointee": "0x5962770",
+          "destination": "0x64e6718"
+        },
+        {
+          "offset": 583,
+          "type": 2,
+          "addend": -4,
+          "symbol": "short read error",
+          "destination": "0x641ccb0"
+        },
+        {
+          "offset": 643,
+          "type": 9,
+          "addend": -4,
+          "symbol": "_rjem_sdallocx",
+          "pointee": "0x635de30",
+          "destination": "0x64df4a0"
+        },
+        {
+          "offset": 711,
+          "type": 9,
+          "addend": -4,
+          "symbol": "_rjem_sdallocx",
+          "pointee": "0x635de30",
+          "destination": "0x64df4a0"
+        },
+        {
+          "offset": 739,
+          "type": 2,
+          "addend": -4,
+          "symbol": "duplicate key",
+          "destination": "0x5f7454"
+        },
+        {
+          "offset": 749,
+          "type": 4,
+          "addend": -4,
+          "symbol": "<rmp_serde::decode::Error as serde_core::de::Error>::custom::<&str>",
+          "destination": "0x18bdb30"
+        },
+        {
+          "offset": 792,
+          "type": 9,
+          "addend": -4,
+          "symbol": "_rjem_sdallocx",
+          "pointee": "0x635de30",
+          "destination": "0x64df4a0"
+        },
+        {
+          "offset": 802,
+          "type": 4,
+          "addend": -4,
+          "symbol": "core::ptr::drop_in_place::<alloc::vec::Vec<(core::net::ip_addr::Ipv4Addr, map_rows::FirewallEntry)>>",
+          "destination": "0x2779e40"
+        },
+        {
+          "offset": 810,
+          "type": 4,
+          "addend": -4,
+          "symbol": "_Unwind_Resume",
+          "destination": "0x63f0a50"
+        },
+        {
+          "offset": 823,
+          "type": 4,
+          "addend": -4,
+          "symbol": "core::ptr::drop_in_place::<alloc::vec::Vec<(core::net::ip_addr::Ipv4Addr, map_rows::FirewallEntry)>>",
+          "destination": "0x2779e40"
+        },
+        {
+          "offset": 831,
+          "type": 4,
+          "addend": -4,
+          "symbol": "_Unwind_Resume",
+          "destination": "0x63f0a50"
+        }
+      ],
+      "unwind": {
+        "fde": 18112004,
+        "cie": 17028612,
+        "start": 41836352,
+        "end": 41837187,
+        "lsda": 2334240,
+        "lsda_hex": "ffff012300e6010000e60129ae0600d8020b840600bf030d8206008b040bfb05009604ad02000000",
+        "cfi_hex": "410e10420e18420e20420e28420e30410e38470ee00183078c068d058e048f03860203c4020e38410e30420e28420e20420e18420e10410e08410ee0010000",
+        "extra_source_nops": 0
+      }
+    }
+  ]
+}
