@@ -1,0 +1,58 @@
+Linux x86_64
+3.12.3 (main, Jun 19 2026, 12:46:00) [GCC 13.3.0] 0.33
+GNU nm (GNU Binutils for Ubuntu) 2.42
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+41af379197e9a0a4ea83440217371c1616394e16a395422c250f029cf049e98a  research/work-items/RE-005-i3912-pretty-sub-deployers/build.sh
+c08dafc1961ac42ecfcbff7980302d6694056c4ad6fe564202a1144146caeb45  research/work-items/RE-005-i3912-pretty-sub-deployers/census.py
+1265e229c712b3fb5c0fe259c30858b04b6eb12ef89edc9cb794175a3c010840  research/work-items/RE-005-i3912-pretty-force-epoch/profile.py
+cad9be2e2467e20174f470b94823b4239b087d1e3423818ca243d1c9fb40b9e4  research/work-items/RE-005-i3912-pretty-bridge-entry/profile.py
+1a69b9640f790a35fd4c140e9319a792749eaf62788fb10c8ec3b11254379f80  research/work-items/RE-005-i3912-pretty-cancel-sequence/profile.py
+rustc 1.95.0 (59807616e 2026-04-14)
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+f17b5f422a7f375a1df4103ab8d36f2288fc09847639c4483c27530ae64caa4a  research/work-items/RE-010-i3912-action-serializers-rmp0814/harness/Cargo.lock
+c8878c8da03de1d534d025f3111e9d9272c55c0a276aa1568676f2ac9cd7496b  research/work-items/RE-005-i3912-pretty-sub-deployers/driver.rs
+1a69b9640f790a35fd4c140e9319a792749eaf62788fb10c8ec3b11254379f80  research/work-items/RE-005-i3912-pretty-sub-deployers/../RE-005-i3912-pretty-cancel-sequence/profile.py
+bea364a6199b57c2aa5a96a6bb0530176850dbeaaee908a6307fe610c873c8e3  work/l72/suba/serde/src/private/ser.rs
+63b365dfb1dc7b54b20f2984346cd82bdcd04ee79507b1e048b8bbade6aac053  work/l72/suba/ordinary/src/ser.rs
+12205e3a6cdf4f935eb2153e01661d119b5dc1b1a767483c87787f98b767e29d  work/l72/suba/ordinary/src/error.rs
+ordinary
+0000000000407712 0000000000001904 t <&mut serde_json::ser::Serializer<W,F> as serde_core::ser::Serializer>::collect_seq
+0000000000412064 0000000000000300 t tagged_arm_rmp::encode
+0000000000412368 0000000000000465 t node115_alt_trading_action_serialize::outcome::_::<impl serde_core::ser::Serialize for node115_alt_trading_action_serialize::outcome::SubDeployerVariant>::serialize
+63b365dfb1dc7b54b20f2984346cd82bdcd04ee79507b1e048b8bbade6aac053  work/l72/suba/swapped/src/ser.rs
+12205e3a6cdf4f935eb2153e01661d119b5dc1b1a767483c87787f98b767e29d  work/l72/suba/swapped/src/error.rs
+swapped
+0000000000407712 0000000000001948 t <&mut serde_json::ser::Serializer<W,F> as serde_core::ser::Serializer>::collect_seq
+0000000000412112 0000000000000300 t tagged_arm_rmp::encode
+0000000000412416 0000000000000465 t node115_alt_trading_action_serialize::outcome::_::<impl serde_core::ser::Serialize for node115_alt_trading_action_serialize::outcome::SubDeployerVariant>::serialize
+rustc 1.95.0 (59807616e 2026-04-14)
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+f17b5f422a7f375a1df4103ab8d36f2288fc09847639c4483c27530ae64caa4a  research/work-items/RE-010-i3912-action-serializers-rmp0814/harness/Cargo.lock
+c8878c8da03de1d534d025f3111e9d9272c55c0a276aa1568676f2ac9cd7496b  research/work-items/RE-005-i3912-pretty-sub-deployers/driver.rs
+1a69b9640f790a35fd4c140e9319a792749eaf62788fb10c8ec3b11254379f80  research/work-items/RE-005-i3912-pretty-sub-deployers/../RE-005-i3912-pretty-cancel-sequence/profile.py
+bea364a6199b57c2aa5a96a6bb0530176850dbeaaee908a6307fe610c873c8e3  work/l72/subb/serde/src/private/ser.rs
+63b365dfb1dc7b54b20f2984346cd82bdcd04ee79507b1e048b8bbade6aac053  work/l72/subb/ordinary/src/ser.rs
+12205e3a6cdf4f935eb2153e01661d119b5dc1b1a767483c87787f98b767e29d  work/l72/subb/ordinary/src/error.rs
+ordinary
+0000000000407712 0000000000001904 t <&mut serde_json::ser::Serializer<W,F> as serde_core::ser::Serializer>::collect_seq
+0000000000412064 0000000000000300 t tagged_arm_rmp::encode
+0000000000412368 0000000000000465 t node115_alt_trading_action_serialize::outcome::_::<impl serde_core::ser::Serialize for node115_alt_trading_action_serialize::outcome::SubDeployerVariant>::serialize
+63b365dfb1dc7b54b20f2984346cd82bdcd04ee79507b1e048b8bbade6aac053  work/l72/subb/swapped/src/ser.rs
+12205e3a6cdf4f935eb2153e01661d119b5dc1b1a767483c87787f98b767e29d  work/l72/subb/swapped/src/error.rs
+swapped
+0000000000407712 0000000000001948 t <&mut serde_json::ser::Serializer<W,F> as serde_core::ser::Serializer>::collect_seq
+0000000000412112 0000000000000300 t tagged_arm_rmp::encode
+0000000000412416 0000000000000465 t node115_alt_trading_action_serialize::outcome::_::<impl serde_core::ser::Serialize for node115_alt_trading_action_serialize::outcome::SubDeployerVariant>::serialize
+RE-005 #3912 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Two builds identical 1904 67ff6de294efc36812ce5f3abbd628a13336e8d4c37ab6870c4d6dfd1a403742
+0x43bd910 build and node sizes 127 142 unmasked differences uncompared CFI different
+0x4713ba0 build and node sizes 1046 520 unmasked differences uncompared CFI different
+0x3c0b800 build and node sizes 465 480 unmasked differences uncompared CFI different
+0x3ee7590 build and node sizes 300 260 unmasked differences uncompared CFI different
+0x1680e60 build and node sizes 18 18 unmasked differences [] CFI equal
+0x1681da0 build and node sizes 25 25 unmasked differences [] CFI equal
+0x1681e40 build and node sizes 25 25 unmasked differences [] CFI equal
+0x4623ab0 setSubDeployers 1753 / 1904 raw, 1748 / 1748 outside relocations, CFI equal
+One bit flipped per byte. Truncation rejected.
+Swapped variant and allowed {'swapped': True, 'length': 1948, 'sha256': '6f77f809c704142db7e7939ddeb36809a2dd2db57fbbb0d54ba0c27b2c80905f'}
+Variant tables {'table': '0x7b3748', 'entries': 'cc804503868145032c81450359814503fc804503', 'refs': [{'block': 20, 'name': 'registerAndAssociateNamedOutcomeFromTemplate', 'dest': '0x7bab00'}, {'block': 206, 'name': 'registerQuestionFromTemplate', 'dest': '0x7bab2c'}, {'block': 116, 'name': 'registerStandaloneOutcomeFromTemplate', 'dest': '0x7bab48'}, {'block': 161, 'name': 'settleOutcome', 'dest': '0x7bab6d'}, {'block': 68, 'name': 'settleQuestion', 'dest': '0x7bab7a'}]} {'table': '0x11aa4', 'entries': '43300500ee3005009a300500c430050070300500', 'refs': [{'block': 23, 'name': 'registerAndAssociateNamedOutcomeFromTemplate', 'dest': '0x11ac6'}, {'block': 194, 'name': 'registerQuestionFromTemplate', 'dest': '0x11af2'}, {'block': 110, 'name': 'registerStandaloneOutcomeFromTemplate', 'dest': '0x11b0e'}, {'block': 152, 'name': 'settleOutcome', 'dest': '0x11b33'}, {'block': 68, 'name': 'settleQuestion', 'dest': '0x11b40'}]}
