@@ -1,0 +1,1160 @@
+{
+  "target": {
+    "path": "artifacts/node/115/hl-node",
+    "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
+  },
+  "inputs": {
+    "src/node115-risk-spot-hold-reserve/vendor/equivalent-1.0.3/src/lib.rs": "7d70bce18582aea798c22795b8ca283552daa4fda16d00c4090377767ab1c432",
+    "src/node115-risk-spot-hold-reserve/vendor/hashbrown-0.15.2/src/control/bitmask.rs": "53dcdac056620f02c475b618d33e69f34152ea559d86bd4545546144f017baa0",
+    "src/node115-risk-spot-hold-reserve/vendor/hashbrown-0.15.2/src/control/group/generic.rs": "939b2e35e6ea5430a606a054ffc8ea3e22b867d83f2afed15525cf59a617eb6e",
+    "src/node115-risk-spot-hold-reserve/vendor/hashbrown-0.15.2/src/control/group/mod.rs": "795443113ab125e2017db443a578084d6a588965070380f1951a513377545c4c",
+    "src/node115-risk-spot-hold-reserve/vendor/hashbrown-0.15.2/src/control/group/neon.rs": "bde7726d321bd036cb9001818f962784346b932087b9f655c85ab26667d55fbb",
+    "src/node115-risk-spot-hold-reserve/vendor/hashbrown-0.15.2/src/control/group/sse2.rs": "833da90ab3fd72d306d5b999de96a4b6b52aa1a16ee7273c89bd12c9ead3bc45",
+    "src/node115-risk-spot-hold-reserve/vendor/hashbrown-0.15.2/src/control/mod.rs": "83fede19e9c5a26fd2c7372e6cf92547d32ade4cd69fde8a0eaaeb1be6ddc2ba",
+    "src/node115-risk-spot-hold-reserve/vendor/hashbrown-0.15.2/src/control/tag.rs": "9c94ab42aad3918bd77ffafdeb253f7f773a8f98bf56e36b85ebdc7a11ef676b",
+    "src/node115-risk-spot-hold-reserve/vendor/hashbrown-0.15.2/src/external_trait_impls/mod.rs": "d69528827794524cfd9acbeacc1ac4f6131e3c7574311e6d919f818f65fbff07",
+    "src/node115-risk-spot-hold-reserve/vendor/hashbrown-0.15.2/src/external_trait_impls/rayon/helpers.rs": "ba105bf0853ebc45157f22116ad0f55d3bdab75e721d8e7a677c7b912d0c0c6d",
+    "src/node115-risk-spot-hold-reserve/vendor/hashbrown-0.15.2/src/external_trait_impls/rayon/map.rs": "e1e08653c6c3d2f0586638ab7baf082c06fdc5551b5852b0f9e73aa9484b4955",
+    "src/node115-risk-spot-hold-reserve/vendor/hashbrown-0.15.2/src/external_trait_impls/rayon/mod.rs": "126edc882501dddd25e442d9236508b5b386eb8c0a9f5d654f2dd081086c1616",
+    "src/node115-risk-spot-hold-reserve/vendor/hashbrown-0.15.2/src/external_trait_impls/rayon/raw.rs": "04012fb2e99648819b4bc0044107ed3cb94013e242b7865075c5bd9ebf1b6865",
+    "src/node115-risk-spot-hold-reserve/vendor/hashbrown-0.15.2/src/external_trait_impls/rayon/set.rs": "7539348ff7bc6e3cce6b3c019d62dc401eea0138c578fef729c2593e8ead1cfa",
+    "src/node115-risk-spot-hold-reserve/vendor/hashbrown-0.15.2/src/external_trait_impls/rayon/table.rs": "aebd92261f44aef2e4c13a80a566e0308655396a3cc6f973d330d2f5ba26fc45",
+    "src/node115-risk-spot-hold-reserve/vendor/hashbrown-0.15.2/src/external_trait_impls/serde.rs": "6dbe104dee16b453b6b048b541c6e02c6d067d970dfafd243fc4360288b0168c",
+    "src/node115-risk-spot-hold-reserve/vendor/hashbrown-0.15.2/src/lib.rs": "88334b30ce84e9efd572e9de11502d54fc79487d7686e216b0d9dfd666f05664",
+    "src/node115-risk-spot-hold-reserve/vendor/hashbrown-0.15.2/src/macros.rs": "98a26b908fc0fbe6a58d008a317e550013d615eb3cc17a5054a573c62c1d74cb",
+    "src/node115-risk-spot-hold-reserve/vendor/hashbrown-0.15.2/src/map.rs": "f7f86560e5c584268f59c50744aec74de9734a83167fbf873135f94efaaf37ee",
+    "src/node115-risk-spot-hold-reserve/vendor/hashbrown-0.15.2/src/raw/alloc.rs": "902f8588d0fdee3e5c3dc02410f41d4b38ac88843727387f929f3186b3a2d322",
+    "src/node115-risk-spot-hold-reserve/vendor/hashbrown-0.15.2/src/raw/mod.rs": "f23b52c26abd9df5da85a4631e422b3d1bbfa93798717bf65a72a8d8659f24ea",
+    "src/node115-risk-spot-hold-reserve/vendor/hashbrown-0.15.2/src/raw_entry.rs": "41f54fabf968b6ba19a6fbb41372f7e86e1ccd221622591816fe48bcc3797369",
+    "src/node115-risk-spot-hold-reserve/vendor/hashbrown-0.15.2/src/rustc_entry.rs": "b0e6b20d93fa79edb2950ecdffc1431f43a6819a326fe08891cc7bfc6cd73bd2",
+    "src/node115-risk-spot-hold-reserve/vendor/hashbrown-0.15.2/src/scopeguard.rs": "1a246e08a63c06cd8ad934bd7da229421bf804f991ae93cd7e242da27ca6c601",
+    "src/node115-risk-spot-hold-reserve/vendor/hashbrown-0.15.2/src/set.rs": "bab55589003d948b03f18119f11c8dbfc8851a59248f9b06e52f76a345740f85",
+    "src/node115-risk-spot-hold-reserve/vendor/hashbrown-0.15.2/src/table.rs": "85043980c76999eb2f6156ae7ecfe1eb1ba929515428dc7a3c444349acb09893",
+    "src/node115-risk-spot-hold-reserve/vendor/hashbrown-0.15.2/src/util.rs": "8fa74d2e0da6199e693b1b2d68aba6d80bff60dd599d51bef2dcd8ea77b1ffff",
+    "src/node115-risk-spot-hold-release/vendor/indexmap-2.10.0/src/arbitrary.rs": "068713b1e8e762dbe9e4d19d555e77c17e59408335a40f4777d6100340605655",
+    "src/node115-risk-spot-hold-release/vendor/indexmap-2.10.0/src/borsh.rs": "66a6bca84297fa9afa5324fe63c2ed0ff70e02bd1f44af2f879be7868ac85e87",
+    "src/node115-risk-spot-hold-release/vendor/indexmap-2.10.0/src/lib.rs": "8bce0a9f7e2bf1098283189c3ab9ef9e8d99a89457d1ce2306bd5429b5cea73e",
+    "src/node115-risk-spot-hold-release/vendor/indexmap-2.10.0/src/macros.rs": "3f173a3cdbed13d06eb4db5f143dab1f9861039915994e10390c2cb894891301",
+    "src/node115-risk-spot-hold-release/vendor/indexmap-2.10.0/src/map/core/entry.rs": "d6d49a7ed55355c8603977b75912803b29e1f3fad18686802a7cb999640ec171",
+    "src/node115-risk-spot-hold-release/vendor/indexmap-2.10.0/src/map/core/extract.rs": "f937d88e1a49db286b4020679b275d1184699665de41f9161f7485b9fc90998a",
+    "src/node115-risk-spot-hold-release/vendor/indexmap-2.10.0/src/map/core/raw_entry_v1.rs": "1f82817468bb9e97ebdbd30c753072a5ed40043400c0ed1c09099838bba677c6",
+    "src/node115-risk-spot-hold-release/vendor/indexmap-2.10.0/src/map/core.rs": "e2f07050d9065762138af662441945efaef80dddff4412bf0b3336fd9579fc79",
+    "src/node115-risk-spot-hold-release/vendor/indexmap-2.10.0/src/map/iter.rs": "01a8fb31b5103c8779b2d7f3d42bcadfe751dc9fa50b0191713177a4538c5012",
+    "src/node115-risk-spot-hold-release/vendor/indexmap-2.10.0/src/map/mutable.rs": "aa025b948706f3a7e853af054e244dee7c9b896541819a97426498b12a638076",
+    "src/node115-risk-spot-hold-release/vendor/indexmap-2.10.0/src/map/serde_seq.rs": "ce06b5bb816c15ea8fe3d2c358baa90fe6f45ecb585623a69592d6de69319194",
+    "src/node115-risk-spot-hold-release/vendor/indexmap-2.10.0/src/map/slice.rs": "fff6aa346bd71eed6169f0c54fb3bf6a9ce415b16bfa49eaddf2ffef47cd6183",
+    "src/node115-risk-spot-hold-release/vendor/indexmap-2.10.0/src/map/tests.rs": "c075bde78222e2de55dcaf2af2ebb280cec014a951b870ee9261d521c3d34840",
+    "src/node115-risk-spot-hold-release/vendor/indexmap-2.10.0/src/map.rs": "16ed9d3fa137265d3542c54e8d7067f81c4437707f4a9a1cac329c69e208dbd1",
+    "src/node115-risk-spot-hold-release/vendor/indexmap-2.10.0/src/rayon/map.rs": "345d3315f24fa7ab40b17b13d6e4759ac5ccbb7963e24baf0be13ec47a92ad17",
+    "src/node115-risk-spot-hold-release/vendor/indexmap-2.10.0/src/rayon/mod.rs": "da256bc6ce16bd7aee261b60e27fcc15cb20fd400ff022aade7a8ab9f0033482",
+    "src/node115-risk-spot-hold-release/vendor/indexmap-2.10.0/src/rayon/set.rs": "149d9927de9b8417c9f69c0b4b4aeb1ab75ad717bac5851e85f93cb7af4cc8c1",
+    "src/node115-risk-spot-hold-release/vendor/indexmap-2.10.0/src/serde.rs": "23fd6b5e8f6795e4121693ac16dab61e76c4d8c83e6da1b3ef26d081fae28e79",
+    "src/node115-risk-spot-hold-release/vendor/indexmap-2.10.0/src/set/iter.rs": "c51fff3636b11c9a686542a4eb0e892476782a1c9384cee83a4b93ab26fc6e99",
+    "src/node115-risk-spot-hold-release/vendor/indexmap-2.10.0/src/set/mutable.rs": "42a4118b123b9bc8385e2023d9f1d48230e61b8fec2cfa60782836949b639aac",
+    "src/node115-risk-spot-hold-release/vendor/indexmap-2.10.0/src/set/slice.rs": "7881d29a4aedf583831ab8b76fc2f09715bf8443b70bac8a4141ffa38b571cf7",
+    "src/node115-risk-spot-hold-release/vendor/indexmap-2.10.0/src/set/tests.rs": "590bb03244518b8304c8eb51b50e5977241425fabb00ec721792f7ccd8e561e5",
+    "src/node115-risk-spot-hold-release/vendor/indexmap-2.10.0/src/set.rs": "324dc4e51b5e22888e7061cfdb9fc36b57720bd489f82cffcde4f6d07d85db86",
+    "src/node115-risk-spot-hold-release/vendor/indexmap-2.10.0/src/util.rs": "a0e512cf0bc5ccdeff5a64629da2cd976d7f6586194cc6901c118bc8b6287132",
+    "slots.rs": "0935806a46750cf0fe57366a9cc93129e45d146855b98177a38a496735cf07cc"
+  },
+  "objects": {
+    "default": {
+      "pop": {
+        "body": "41565350488b4e104885c90f846201000048ffc948894e10488d14494c8b4e08488b46184d8b04d1410f1044d1084d89c149c1e939488b562066410f6ec9660f60c9f20f70c900660f70c9444531d2660f76d24921d0f3420f6f1c00660f6fe3660f74e166440fd7dc0f1f8000000000664585db743af3450fbccb4d01c10f82ff000000418d5bff4421db4921d149c1e1034989c64d29ce4189db49394ef875cfeb43666666662e0f1f840000000000660f74da66440fd7cb4585c90f85a60000004983faf00f84c40000004983c2104d01d00f837affffff488d3d00000000ff150000000049c1f903498d49f04821d1f30f6f0c08660f76d2660f74ca660fd7d1f3420f6f0c08660f74ca66440fd7c16641ba1f0066440fbdd24183f20f4181c800000100f3450fbcc04501d0b280664183f80f7713488b56284883faff747648ffc248895628b2ff4883f9ef774d4288140888540810488b46304885c0744948ffc8488946300f114708b801000000eb0231c04889074889f84883c4085b415ec3488d3d00000000ff1500000000488d3d00000000ff1500000000488d3d00000000ff1500000000488d3d00000000ff1500000000488d3d00000000ff1500000000",
+        "fields": [
+          {
+            "offset": 220,
+            "kind": 2,
+            "addend": -4,
+            "symbol": ".data.rel.ro..Lanon.04917d2c220da6215a4e521cbe666c66.9",
+            "data": "000000000000000045000000000000005900000009000000",
+            "path": "/home/ubuntu/hl/code_Mainnet/z_vendor/hashbrown-0.15.2/src/raw/mod.rs",
+            "path_offset": 83
+          },
+          {
+            "offset": 226,
+            "kind": 9,
+            "addend": -4,
+            "symbol": "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow"
+          },
+          {
+            "offset": 390,
+            "kind": 2,
+            "addend": -4,
+            "symbol": ".data.rel.ro..Lanon.04917d2c220da6215a4e521cbe666c66.10",
+            "data": "000000000000000045000000000000005e0700001d000000",
+            "path": "/home/ubuntu/hl/code_Mainnet/z_vendor/hashbrown-0.15.2/src/raw/mod.rs",
+            "path_offset": 83
+          },
+          {
+            "offset": 396,
+            "kind": 9,
+            "addend": -4,
+            "symbol": "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow"
+          },
+          {
+            "offset": 403,
+            "kind": 2,
+            "addend": -4,
+            "symbol": ".data.rel.ro..Lanon.04917d2c220da6215a4e521cbe666c66.8",
+            "data": "000000000000000045000000000000005800000009000000",
+            "path": "/home/ubuntu/hl/code_Mainnet/z_vendor/hashbrown-0.15.2/src/raw/mod.rs",
+            "path_offset": 83
+          },
+          {
+            "offset": 409,
+            "kind": 9,
+            "addend": -4,
+            "symbol": "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow"
+          },
+          {
+            "offset": 416,
+            "kind": 2,
+            "addend": -4,
+            "symbol": ".data.rel.ro..Lanon.04917d2c220da6215a4e521cbe666c66.12",
+            "data": "000000000000000045000000000000008c09000016000000",
+            "path": "/home/ubuntu/hl/code_Mainnet/z_vendor/hashbrown-0.15.2/src/raw/mod.rs",
+            "path_offset": 83
+          },
+          {
+            "offset": 422,
+            "kind": 9,
+            "addend": -4,
+            "symbol": "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow"
+          },
+          {
+            "offset": 429,
+            "kind": 2,
+            "addend": -4,
+            "symbol": ".data.rel.ro..Lanon.04917d2c220da6215a4e521cbe666c66.13",
+            "data": "000000000000000045000000000000002e0c000009000000",
+            "path": "/home/ubuntu/hl/code_Mainnet/z_vendor/hashbrown-0.15.2/src/raw/mod.rs",
+            "path_offset": 83
+          },
+          {
+            "offset": 435,
+            "kind": 9,
+            "addend": -4,
+            "symbol": "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_sub_overflow"
+          },
+          {
+            "offset": 442,
+            "kind": 2,
+            "addend": -4,
+            "symbol": ".data.rel.ro..Lanon.04917d2c220da6215a4e521cbe666c66.11",
+            "data": "00000000000000004500000000000000290c00000d000000",
+            "path": "/home/ubuntu/hl/code_Mainnet/z_vendor/hashbrown-0.15.2/src/raw/mod.rs",
+            "path_offset": 83
+          },
+          {
+            "offset": 448,
+            "kind": 9,
+            "addend": -4,
+            "symbol": "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow"
+          }
+        ],
+        "frame": "280000003000000000000000c401000000420e10410e18410e2083038e02037b010e18410e10420e08410e20",
+        "cie": "1400000000000000017a5200017810011b0c070890010000"
+      },
+      "remove": {
+        "body": "55415741565350488b47104885c00f841a030000488b164883f8010f85c0000000488b4708483b50080f85fd02000048c7471000000000488b30488b50104989f049c1e839488b4718488b4f2066410f6ec0660f60c0f20f70c000660f70c0444531c9660f76c94821cef30f6f1430660f6fda660f74d866440fd7d30f1f4000664585d27431f3450fbcc24901f00f824b030000458d5aff4521d34921c849c1e0034989c24d29c249837af8004589da75cee97c020000660f74d166440fd7c24585c00f85fa0200004983f9f00f842c0300004983c1104c01ce738be93e02000049bbc5a9622eea7a35f14c0fafda49c1c3144c8b4f08488b77184c89d948c1e9394c8b4720660f6ec1660f60c0f20f70c000660f70c044660f76c931db4d21c3f3420f6f141e660f6fda660f74d866440fd7f36666662e0f1f840000000000664585f6744af3450fbcd64d01da0f828b0200004d21c24a8d0cd5000000004989f74929cf498b4ff84839c10f837a020000418d6eff4421f5488d0c494189ee493b54c90875b9eb330f1f8000000000660f74d1660fd7ca85c90f858c0100004883fbf00f84550200004883c3104901db0f8367ffffffe963010000498d4af04c21c1f30f6f040e660f76c9660f74c1660fd7d0f3420f6f0416660f74c166440fd7d866bb1f00660fbdda83f30f4181cb00000100f3450fbcdb4101dbb280664183fb0f7717488b57284883faff0f841202000048ffc248895728b2ff4883f9ef0f87e50100004288141688540e10488b4f304885c90f84dd01000049f7da48ffc948894f304a8b4cd6f84839c10f837f0100004c8d14494b8b54d11048ffc84c8d1c404b8b5cd910430f1004d9430f1104d14b895cd110488947104839c10f833e0100004b8d3cd1488b3f4989f949c1e93966410f6ec1660f60c0f20f70c000660f70c0444531c94c21c7f30f6f143e660f6fda660f74d866440fd7db6690664585db7434f3450fbcd34901fa0f820b010000418d5bff4421db4d21c24e8d1cd5000000004989f64d29de4189db493946f875cbe9c1000000660f74d166440fd7d24585d20f85270100004983f9f00f84e90000004983c1104c01cf738a488d3d00000000ff150000000031c0e99500000049c1f803498d70f04821cef30f6f0430660f76c9660f74c1660fd7c8f3420f6f0400660f74c166440fd7c86641ba1f0066440fbdd14183f20f4181c900000100f3450fbcc94501d1b180664183f90f7717488b4f284883f9ff0f849400000048ffc148894f28b1ff4883feef776b42880c00884c3010488b47304885c0746748ffc848894730eb0849f7da4a894cd6f8b8010000004883c4085b415e415f5dc34889cf4889c6ff1500000000488d3d00000000ff1500000000488d15000000004889cf4889c6ff1500000000488d3d00000000ff1500000000488d3d00000000ff1500000000488d3d00000000ff1500000000488d3d00000000ff1500000000488d3d00000000488d1500000000be0f000000ff1500000000",
+        "fields": [
+          {
+            "offset": 802,
+            "kind": 2,
+            "addend": -4,
+            "symbol": ".data.rel.ro..Lanon.04917d2c220da6215a4e521cbe666c66.9",
+            "data": "000000000000000045000000000000005900000009000000",
+            "path": "/home/ubuntu/hl/code_Mainnet/z_vendor/hashbrown-0.15.2/src/raw/mod.rs",
+            "path_offset": 83
+          },
+          {
+            "offset": 808,
+            "kind": 9,
+            "addend": -4,
+            "symbol": "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow"
+          },
+          {
+            "offset": 987,
+            "kind": 9,
+            "addend": -4,
+            "symbol": "_RNvNvMs_NtCslNYArtu3iFV_5alloc3vecINtB6_3VecppE11swap_remove13assert_failed"
+          },
+          {
+            "offset": 994,
+            "kind": 2,
+            "addend": -4,
+            "symbol": ".data.rel.ro..Lanon.04917d2c220da6215a4e521cbe666c66.10",
+            "data": "000000000000000045000000000000005e0700001d000000",
+            "path": "/home/ubuntu/hl/code_Mainnet/z_vendor/hashbrown-0.15.2/src/raw/mod.rs",
+            "path_offset": 83
+          },
+          {
+            "offset": 1000,
+            "kind": 9,
+            "addend": -4,
+            "symbol": "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow"
+          },
+          {
+            "offset": 1007,
+            "kind": 2,
+            "addend": -4,
+            "symbol": ".data.rel.ro..Lanon.04917d2c220da6215a4e521cbe666c66.4",
+            "data": "00000000000000003e000000000000003b00000023000000",
+            "path": "/home/ubuntu/hl/code_Mainnet/z_vendor/indexmap/src/map/core.rs",
+            "path_offset": 20
+          },
+          {
+            "offset": 1019,
+            "kind": 9,
+            "addend": -4,
+            "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking18panic_bounds_check"
+          },
+          {
+            "offset": 1026,
+            "kind": 2,
+            "addend": -4,
+            "symbol": ".data.rel.ro..Lanon.04917d2c220da6215a4e521cbe666c66.8",
+            "data": "000000000000000045000000000000005800000009000000",
+            "path": "/home/ubuntu/hl/code_Mainnet/z_vendor/hashbrown-0.15.2/src/raw/mod.rs",
+            "path_offset": 83
+          },
+          {
+            "offset": 1032,
+            "kind": 9,
+            "addend": -4,
+            "symbol": "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow"
+          },
+          {
+            "offset": 1039,
+            "kind": 2,
+            "addend": -4,
+            "symbol": ".data.rel.ro..Lanon.04917d2c220da6215a4e521cbe666c66.12",
+            "data": "000000000000000045000000000000008c09000016000000",
+            "path": "/home/ubuntu/hl/code_Mainnet/z_vendor/hashbrown-0.15.2/src/raw/mod.rs",
+            "path_offset": 83
+          },
+          {
+            "offset": 1045,
+            "kind": 9,
+            "addend": -4,
+            "symbol": "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow"
+          },
+          {
+            "offset": 1052,
+            "kind": 2,
+            "addend": -4,
+            "symbol": ".data.rel.ro..Lanon.04917d2c220da6215a4e521cbe666c66.13",
+            "data": "000000000000000045000000000000002e0c000009000000",
+            "path": "/home/ubuntu/hl/code_Mainnet/z_vendor/hashbrown-0.15.2/src/raw/mod.rs",
+            "path_offset": 83
+          },
+          {
+            "offset": 1058,
+            "kind": 9,
+            "addend": -4,
+            "symbol": "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_sub_overflow"
+          },
+          {
+            "offset": 1065,
+            "kind": 2,
+            "addend": -4,
+            "symbol": ".data.rel.ro..Lanon.04917d2c220da6215a4e521cbe666c66.11",
+            "data": "00000000000000004500000000000000290c00000d000000",
+            "path": "/home/ubuntu/hl/code_Mainnet/z_vendor/hashbrown-0.15.2/src/raw/mod.rs",
+            "path_offset": 83
+          },
+          {
+            "offset": 1071,
+            "kind": 9,
+            "addend": -4,
+            "symbol": "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow"
+          },
+          {
+            "offset": 1078,
+            "kind": 2,
+            "addend": -4,
+            "symbol": ".rodata..Lanon.04917d2c220da6215a4e521cbe666c66.5",
+            "data": "696e646578206e6f7420666f756e64"
+          },
+          {
+            "offset": 1085,
+            "kind": 2,
+            "addend": -4,
+            "symbol": ".data.rel.ro..Lanon.04917d2c220da6215a4e521cbe666c66.6",
+            "data": "00000000000000003e000000000000004b0000000a000000",
+            "path": "/home/ubuntu/hl/code_Mainnet/z_vendor/indexmap/src/map/core.rs",
+            "path_offset": 20
+          },
+          {
+            "offset": 1096,
+            "kind": 9,
+            "addend": -4,
+            "symbol": "_RNvNtCsgEmfK2I1SDS_4core6option13expect_failed"
+          }
+        ],
+        "frame": "3c000000ac000000000000004c04000000410e10420e18420e20410e28410e3083058e048f03860203c5030e28410e20420e18420e10410e08410e3000000000",
+        "cie": "1400000000000000017a5200017810011b0c070890010000"
+      },
+      "position": {
+        "body": "41565350488b47104885c0741d4883f801751f488b4f0831c0483b71080f94c031d24883c4085b415ec34883c4085b415ec348b9c5a9622eea7a35f1480fafce48c1c1144c8b47084c8b4f184889ca48c1ea39488b7f20660f6ec2660f60c0f20f70c000660f70c044660f76c94531d24821f9f3410f6f1409660f6fda660f74d866440fd7db662e0f1f840000000000664585db743af3410fbcd34801ca726f4821fa48c1e2034c89cb4829d3488b53f84839c27366418d5bff4421db4c8d34524189db4b3b74f00875c5eb2b0f1f00660f74d1660fd7d285d275294983faf074504983c2104c01d17385488d3d00000000ff1500000000b8010000004883c4085b415ec331c04883c4085b415ec3488d3d00000000ff1500000000488d0d000000004889d74889c64889caff1500000000488d3d00000000ff1500000000",
+        "fields": [
+          {
+            "offset": 238,
+            "kind": 2,
+            "addend": -4,
+            "symbol": ".data.rel.ro..Lanon.04917d2c220da6215a4e521cbe666c66.9",
+            "data": "000000000000000045000000000000005900000009000000",
+            "path": "/home/ubuntu/hl/code_Mainnet/z_vendor/hashbrown-0.15.2/src/raw/mod.rs",
+            "path_offset": 83
+          },
+          {
+            "offset": 244,
+            "kind": 9,
+            "addend": -4,
+            "symbol": "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow"
+          },
+          {
+            "offset": 274,
+            "kind": 2,
+            "addend": -4,
+            "symbol": ".data.rel.ro..Lanon.04917d2c220da6215a4e521cbe666c66.10",
+            "data": "000000000000000045000000000000005e0700001d000000",
+            "path": "/home/ubuntu/hl/code_Mainnet/z_vendor/hashbrown-0.15.2/src/raw/mod.rs",
+            "path_offset": 83
+          },
+          {
+            "offset": 280,
+            "kind": 9,
+            "addend": -4,
+            "symbol": "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow"
+          },
+          {
+            "offset": 287,
+            "kind": 2,
+            "addend": -4,
+            "symbol": ".data.rel.ro..Lanon.04917d2c220da6215a4e521cbe666c66.4",
+            "data": "00000000000000003e000000000000003b00000023000000",
+            "path": "/home/ubuntu/hl/code_Mainnet/z_vendor/indexmap/src/map/core.rs",
+            "path_offset": 20
+          },
+          {
+            "offset": 302,
+            "kind": 9,
+            "addend": -4,
+            "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking18panic_bounds_check"
+          },
+          {
+            "offset": 309,
+            "kind": 2,
+            "addend": -4,
+            "symbol": ".data.rel.ro..Lanon.04917d2c220da6215a4e521cbe666c66.8",
+            "data": "000000000000000045000000000000005800000009000000",
+            "path": "/home/ubuntu/hl/code_Mainnet/z_vendor/hashbrown-0.15.2/src/raw/mod.rs",
+            "path_offset": 83
+          },
+          {
+            "offset": 315,
+            "kind": 9,
+            "addend": -4,
+            "symbol": "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow"
+          }
+        ],
+        "frame": "4c0000005c000000000000003f01000000420e10410e18410e2083038e02620e18410e10420e08410e20440e18410e10420e08410e2002cf0e18410e10420e08410e20460e18410e10420e08410e2000",
+        "cie": "1400000000000000017a5200017810011b0c070890010000"
+      }
+    },
+    "peel30": {
+      "pop": {
+        "body": "41565350488b4e104885c90f846201000048ffc948894e10488d14494c8b4e08488b46184d8b04d1410f1044d1084d89c149c1e939488b562066410f6ec9660f60c9f20f70c900660f70c9444531d2660f76d24921d0f3420f6f1c00660f6fe3660f74e166440fd7dc0f1f8000000000664585db743af3450fbccb4d01c10f82ff000000418d5bff4421db4921d149c1e1034989c64d29ce4189db49394ef875cfeb43666666662e0f1f840000000000660f74da66440fd7cb4585c90f85a60000004983faf00f84c40000004983c2104d01d00f837affffff488d3d00000000ff150000000049c1f903498d49f04821d1f30f6f0c08660f76d2660f74ca660fd7d1f3420f6f0c08660f74ca66440fd7c16641ba1f0066440fbdd24183f20f4181c800000100f3450fbcc04501d0b280664183f80f7713488b56284883faff747648ffc248895628b2ff4883f9ef774d4288140888540810488b46304885c0744948ffc8488946300f114708b801000000eb0231c04889074889f84883c4085b415ec3488d3d00000000ff1500000000488d3d00000000ff1500000000488d3d00000000ff1500000000488d3d00000000ff1500000000488d3d00000000ff1500000000",
+        "fields": [
+          {
+            "offset": 220,
+            "kind": 2,
+            "addend": -4,
+            "symbol": ".data.rel.ro..Lanon.04917d2c220da6215a4e521cbe666c66.9",
+            "data": "000000000000000045000000000000005900000009000000",
+            "path": "/home/ubuntu/hl/code_Mainnet/z_vendor/hashbrown-0.15.2/src/raw/mod.rs",
+            "path_offset": 83
+          },
+          {
+            "offset": 226,
+            "kind": 9,
+            "addend": -4,
+            "symbol": "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow"
+          },
+          {
+            "offset": 390,
+            "kind": 2,
+            "addend": -4,
+            "symbol": ".data.rel.ro..Lanon.04917d2c220da6215a4e521cbe666c66.10",
+            "data": "000000000000000045000000000000005e0700001d000000",
+            "path": "/home/ubuntu/hl/code_Mainnet/z_vendor/hashbrown-0.15.2/src/raw/mod.rs",
+            "path_offset": 83
+          },
+          {
+            "offset": 396,
+            "kind": 9,
+            "addend": -4,
+            "symbol": "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow"
+          },
+          {
+            "offset": 403,
+            "kind": 2,
+            "addend": -4,
+            "symbol": ".data.rel.ro..Lanon.04917d2c220da6215a4e521cbe666c66.8",
+            "data": "000000000000000045000000000000005800000009000000",
+            "path": "/home/ubuntu/hl/code_Mainnet/z_vendor/hashbrown-0.15.2/src/raw/mod.rs",
+            "path_offset": 83
+          },
+          {
+            "offset": 409,
+            "kind": 9,
+            "addend": -4,
+            "symbol": "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow"
+          },
+          {
+            "offset": 416,
+            "kind": 2,
+            "addend": -4,
+            "symbol": ".data.rel.ro..Lanon.04917d2c220da6215a4e521cbe666c66.12",
+            "data": "000000000000000045000000000000008c09000016000000",
+            "path": "/home/ubuntu/hl/code_Mainnet/z_vendor/hashbrown-0.15.2/src/raw/mod.rs",
+            "path_offset": 83
+          },
+          {
+            "offset": 422,
+            "kind": 9,
+            "addend": -4,
+            "symbol": "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow"
+          },
+          {
+            "offset": 429,
+            "kind": 2,
+            "addend": -4,
+            "symbol": ".data.rel.ro..Lanon.04917d2c220da6215a4e521cbe666c66.13",
+            "data": "000000000000000045000000000000002e0c000009000000",
+            "path": "/home/ubuntu/hl/code_Mainnet/z_vendor/hashbrown-0.15.2/src/raw/mod.rs",
+            "path_offset": 83
+          },
+          {
+            "offset": 435,
+            "kind": 9,
+            "addend": -4,
+            "symbol": "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_sub_overflow"
+          },
+          {
+            "offset": 442,
+            "kind": 2,
+            "addend": -4,
+            "symbol": ".data.rel.ro..Lanon.04917d2c220da6215a4e521cbe666c66.11",
+            "data": "00000000000000004500000000000000290c00000d000000",
+            "path": "/home/ubuntu/hl/code_Mainnet/z_vendor/hashbrown-0.15.2/src/raw/mod.rs",
+            "path_offset": 83
+          },
+          {
+            "offset": 448,
+            "kind": 9,
+            "addend": -4,
+            "symbol": "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow"
+          }
+        ],
+        "frame": "280000003000000000000000c401000000420e10410e18410e2083038e02037b010e18410e10420e08410e20",
+        "cie": "1400000000000000017a5200017810011b0c070890010000"
+      },
+      "remove": {
+        "body": "5541574156415453488b16488b77104883fe0174114885f60f85d30000004889f0e9ae030000488b4708483b50080f850403000048c7471000000000488b30488b50104989f049c1e839488b4718488b4f2066410f6ec0660f60c0f20f70c000660f70c0444531c9660f76c94821cef30f6f1430660f6fda660f74d866440fd7d36666666666662e0f1f840000000000664585d27431f3450fbcc24901f00f8244030000458d5aff4521d34921c849c1e0034989c24d29c249837af8004589da75cee978020000660f74d166440fd7c24585c00f85ec0200004983f9f00f84220300004983c1104c01ce7380e93a02000048bbc5a9622eea7a35f1480fafda48c1c3144c8b57084c8b47184889d848c1e8394c8b4f20660f6ec0660f60c0f20f70c000660f70c04431c0660f76c94531f64c21cbf3410f6f1418660f6fda660f74d866440fd7fb660f1f840000000000664585ff744af3450fbcdf4901db0f82840200004d21cb4a8d0cdd000000004d89c44929cc498b4c24f84839f10f8372020000418d6fff4421fd488d0c494189ef493b54ca0875b8eb32660f1f440000660f74d1660fd7ca85c90f852d0200004983fef00f844b0200004983c6104c01f30f836affffffe95f010000498d43f04c21c8f3410f6f0400660f76c9660f74c1660fd7c8f3430f6f0418660f74c1660fd7d066bb1f00660fbdd983f30f81ca00000100f30fbcd201dab1806683fa0f7717488b4f284883f9ff0f840c02000048ffc148894f28b1ff4883f8ef0f87df01000043880c1841884c0010488b47304885c00f84d601000049f7db48ffc8488947304b8b4cd8f84839f10f837e0100004c8d1c494b8b54da1048ffce488d0476498b5cc210410f1004c2430f1104da4b895cda1048897710b8010000004839f10f833d0100004b8d3cda488b3f4989fa49c1ea3966410f6ec2660f60c0f20f70c000660f70c0444531d24c21cff3410f6f1438660f6fda660f74d8660fd7db6685db7431f3440fbcdb4901fb0f82050100008d6bff21dd4d21cb4a8d1cdd000000004d89c64929de89eb493976f875cfe9c6000000660f74d166440fd7da4585db0f85210100004983faf00f84e30000004983c2104c01d77390488d3d00000000ff150000000031c0e99500000049c1f803498d70f04821cef30f6f0430660f76c9660f74c1660fd7c8f3420f6f0400660f74c166440fd7c86641ba1f0066440fbdd14183f20f4181c900000100f3450fbcc94501d1b180664183f90f7717488b4f284883f9ff0f848e00000048ffc148894f28b1ff4883feef776542880c00884c3010488b47304885c0746148ffc848894730b801000000eb0849f7db4b894cd8f85b415c415e415f5dc3ebf54889cfff1500000000488d3d00000000ff1500000000488d15000000004889cfff1500000000488d3d00000000ff1500000000488d3d00000000ff1500000000488d3d00000000ff1500000000488d3d00000000ff1500000000488d3d00000000488d1500000000be0f000000ff1500000000",
+        "fields": [
+          {
+            "offset": 814,
+            "kind": 2,
+            "addend": -4,
+            "symbol": ".data.rel.ro..Lanon.04917d2c220da6215a4e521cbe666c66.9",
+            "data": "000000000000000045000000000000005900000009000000",
+            "path": "/home/ubuntu/hl/code_Mainnet/z_vendor/hashbrown-0.15.2/src/raw/mod.rs",
+            "path_offset": 83
+          },
+          {
+            "offset": 820,
+            "kind": 9,
+            "addend": -4,
+            "symbol": "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow"
+          },
+          {
+            "offset": 996,
+            "kind": 9,
+            "addend": -4,
+            "symbol": "_RNvNvMs_NtCslNYArtu3iFV_5alloc3vecINtB6_3VecppE11swap_remove13assert_failed"
+          },
+          {
+            "offset": 1003,
+            "kind": 2,
+            "addend": -4,
+            "symbol": ".data.rel.ro..Lanon.04917d2c220da6215a4e521cbe666c66.10",
+            "data": "000000000000000045000000000000005e0700001d000000",
+            "path": "/home/ubuntu/hl/code_Mainnet/z_vendor/hashbrown-0.15.2/src/raw/mod.rs",
+            "path_offset": 83
+          },
+          {
+            "offset": 1009,
+            "kind": 9,
+            "addend": -4,
+            "symbol": "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow"
+          },
+          {
+            "offset": 1016,
+            "kind": 2,
+            "addend": -4,
+            "symbol": ".data.rel.ro..Lanon.04917d2c220da6215a4e521cbe666c66.4",
+            "data": "00000000000000003e000000000000003b00000023000000",
+            "path": "/home/ubuntu/hl/code_Mainnet/z_vendor/indexmap/src/map/core.rs",
+            "path_offset": 20
+          },
+          {
+            "offset": 1025,
+            "kind": 9,
+            "addend": -4,
+            "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking18panic_bounds_check"
+          },
+          {
+            "offset": 1032,
+            "kind": 2,
+            "addend": -4,
+            "symbol": ".data.rel.ro..Lanon.04917d2c220da6215a4e521cbe666c66.8",
+            "data": "000000000000000045000000000000005800000009000000",
+            "path": "/home/ubuntu/hl/code_Mainnet/z_vendor/hashbrown-0.15.2/src/raw/mod.rs",
+            "path_offset": 83
+          },
+          {
+            "offset": 1038,
+            "kind": 9,
+            "addend": -4,
+            "symbol": "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow"
+          },
+          {
+            "offset": 1045,
+            "kind": 2,
+            "addend": -4,
+            "symbol": ".data.rel.ro..Lanon.04917d2c220da6215a4e521cbe666c66.12",
+            "data": "000000000000000045000000000000008c09000016000000",
+            "path": "/home/ubuntu/hl/code_Mainnet/z_vendor/hashbrown-0.15.2/src/raw/mod.rs",
+            "path_offset": 83
+          },
+          {
+            "offset": 1051,
+            "kind": 9,
+            "addend": -4,
+            "symbol": "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow"
+          },
+          {
+            "offset": 1058,
+            "kind": 2,
+            "addend": -4,
+            "symbol": ".data.rel.ro..Lanon.04917d2c220da6215a4e521cbe666c66.13",
+            "data": "000000000000000045000000000000002e0c000009000000",
+            "path": "/home/ubuntu/hl/code_Mainnet/z_vendor/hashbrown-0.15.2/src/raw/mod.rs",
+            "path_offset": 83
+          },
+          {
+            "offset": 1064,
+            "kind": 9,
+            "addend": -4,
+            "symbol": "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_sub_overflow"
+          },
+          {
+            "offset": 1071,
+            "kind": 2,
+            "addend": -4,
+            "symbol": ".data.rel.ro..Lanon.04917d2c220da6215a4e521cbe666c66.11",
+            "data": "00000000000000004500000000000000290c00000d000000",
+            "path": "/home/ubuntu/hl/code_Mainnet/z_vendor/hashbrown-0.15.2/src/raw/mod.rs",
+            "path_offset": 83
+          },
+          {
+            "offset": 1077,
+            "kind": 9,
+            "addend": -4,
+            "symbol": "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow"
+          },
+          {
+            "offset": 1084,
+            "kind": 2,
+            "addend": -4,
+            "symbol": ".rodata..Lanon.04917d2c220da6215a4e521cbe666c66.5",
+            "data": "696e646578206e6f7420666f756e64"
+          },
+          {
+            "offset": 1091,
+            "kind": 2,
+            "addend": -4,
+            "symbol": ".data.rel.ro..Lanon.04917d2c220da6215a4e521cbe666c66.6",
+            "data": "00000000000000003e000000000000004b0000000a000000",
+            "path": "/home/ubuntu/hl/code_Mainnet/z_vendor/indexmap/src/map/core.rs",
+            "path_offset": 20
+          },
+          {
+            "offset": 1102,
+            "kind": 9,
+            "addend": -4,
+            "symbol": "_RNvNtCsgEmfK2I1SDS_4core6option13expect_failed"
+          }
+        ],
+        "frame": "3c000000ac000000000000005204000000410e10420e18420e20420e28410e3083068c058e048f03860203cd030e28420e20420e18420e10410e08410e300000",
+        "cie": "1400000000000000017a5200017810011b0c070890010000"
+      },
+      "position": {
+        "body": "41565350488b47104883f801740d4885c0751f4883c4085b415ec3488b4f0831c0483b71080f94c031d24883c4085b415ec348b9c5a9622eea7a35f1480fafce48c1c1144c8b47084c8b4f184889ca48c1ea39488b7f20660f6ec2660f60c0f20f70c000660f70c044660f76c94531d24821f9f3410f6f1409660f6fda660f74d866440fd7db662e0f1f840000000000664585db743af3410fbcd34801ca726f4821fa48c1e2034c89cb4829d3488b53f84839c27366418d5bff4421db4c8d34524189db4b3b74f00875c5eb2b0f1f00660f74d1660fd7d285d275294983faf074504983c2104c01d17385488d3d00000000ff1500000000b8010000004883c4085b415ec331c04883c4085b415ec3488d3d00000000ff1500000000488d0d000000004889d74889c64889caff1500000000488d3d00000000ff1500000000",
+        "fields": [
+          {
+            "offset": 238,
+            "kind": 2,
+            "addend": -4,
+            "symbol": ".data.rel.ro..Lanon.04917d2c220da6215a4e521cbe666c66.9",
+            "data": "000000000000000045000000000000005900000009000000",
+            "path": "/home/ubuntu/hl/code_Mainnet/z_vendor/hashbrown-0.15.2/src/raw/mod.rs",
+            "path_offset": 83
+          },
+          {
+            "offset": 244,
+            "kind": 9,
+            "addend": -4,
+            "symbol": "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow"
+          },
+          {
+            "offset": 274,
+            "kind": 2,
+            "addend": -4,
+            "symbol": ".data.rel.ro..Lanon.04917d2c220da6215a4e521cbe666c66.10",
+            "data": "000000000000000045000000000000005e0700001d000000",
+            "path": "/home/ubuntu/hl/code_Mainnet/z_vendor/hashbrown-0.15.2/src/raw/mod.rs",
+            "path_offset": 83
+          },
+          {
+            "offset": 280,
+            "kind": 9,
+            "addend": -4,
+            "symbol": "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow"
+          },
+          {
+            "offset": 287,
+            "kind": 2,
+            "addend": -4,
+            "symbol": ".data.rel.ro..Lanon.04917d2c220da6215a4e521cbe666c66.4",
+            "data": "00000000000000003e000000000000003b00000023000000",
+            "path": "/home/ubuntu/hl/code_Mainnet/z_vendor/indexmap/src/map/core.rs",
+            "path_offset": 20
+          },
+          {
+            "offset": 302,
+            "kind": 9,
+            "addend": -4,
+            "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking18panic_bounds_check"
+          },
+          {
+            "offset": 309,
+            "kind": 2,
+            "addend": -4,
+            "symbol": ".data.rel.ro..Lanon.04917d2c220da6215a4e521cbe666c66.8",
+            "data": "000000000000000045000000000000005800000009000000",
+            "path": "/home/ubuntu/hl/code_Mainnet/z_vendor/hashbrown-0.15.2/src/raw/mod.rs",
+            "path_offset": 83
+          },
+          {
+            "offset": 315,
+            "kind": 9,
+            "addend": -4,
+            "symbol": "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow"
+          }
+        ],
+        "frame": "4c0000005c000000000000003f01000000420e10410e18410e2083038e02530e18410e10420e08410e20530e18410e10420e08410e2002cf0e18410e10420e08410e20460e18410e10420e08410e2000",
+        "cie": "1400000000000000017a5200017810011b0c070890010000"
+      }
+    }
+  },
+  "records": [
+    {
+      "name": "pop",
+      "mode": "default",
+      "va": 40853520,
+      "raw_misses": [
+        221,
+        222,
+        223,
+        226,
+        227,
+        228,
+        229,
+        390,
+        391,
+        392,
+        393,
+        396,
+        397,
+        398,
+        399,
+        403,
+        404,
+        405,
+        406,
+        409,
+        410,
+        411,
+        412,
+        416,
+        417,
+        418,
+        419,
+        422,
+        423,
+        424,
+        425,
+        429,
+        430,
+        431,
+        432,
+        435,
+        436,
+        437,
+        438,
+        442,
+        443,
+        444,
+        445,
+        448,
+        449,
+        450,
+        451
+      ],
+      "bindings": [
+        [
+          220,
+          105085424,
+          4438273
+        ],
+        [
+          226,
+          105772320,
+          23600544
+        ],
+        [
+          390,
+          105085448,
+          4438273
+        ],
+        [
+          396,
+          105772320,
+          23600544
+        ],
+        [
+          403,
+          105085400,
+          4438273
+        ],
+        [
+          409,
+          105772320,
+          23600544
+        ],
+        [
+          416,
+          105085520,
+          4438273
+        ],
+        [
+          422,
+          105772320,
+          23600544
+        ],
+        [
+          429,
+          105085640,
+          4438273
+        ],
+        [
+          435,
+          105773128,
+          23600704
+        ],
+        [
+          442,
+          105085616,
+          4438273
+        ],
+        [
+          448,
+          105772320,
+          23600544
+        ]
+      ],
+      "unwind": {
+        "fde": 13920412,
+        "cie": 13266648,
+        "target_frame": "28000000c8f909006cf79a01c401000000420e10410e18410e2083038e02037b010e18410e10420e08410e20",
+        "object_nop_bytes": 0
+      },
+      "alternate_length": 452,
+      "alternate_misses": []
+    },
+    {
+      "name": "remove",
+      "mode": "default",
+      "va": 82016784,
+      "raw_misses": [
+        802,
+        803,
+        804,
+        805,
+        808,
+        809,
+        810,
+        811,
+        987,
+        988,
+        989,
+        990,
+        994,
+        995,
+        996,
+        997,
+        1000,
+        1001,
+        1002,
+        1003,
+        1007,
+        1008,
+        1009,
+        1010,
+        1019,
+        1020,
+        1021,
+        1022,
+        1026,
+        1027,
+        1028,
+        1029,
+        1032,
+        1033,
+        1034,
+        1035,
+        1039,
+        1040,
+        1041,
+        1042,
+        1045,
+        1046,
+        1047,
+        1048,
+        1052,
+        1053,
+        1054,
+        1055,
+        1058,
+        1059,
+        1060,
+        1061,
+        1065,
+        1066,
+        1067,
+        1068,
+        1071,
+        1072,
+        1073,
+        1074,
+        1078,
+        1079,
+        1080,
+        1081,
+        1085,
+        1086,
+        1087,
+        1088,
+        1096,
+        1097,
+        1098,
+        1099
+      ],
+      "bindings": [
+        [
+          802,
+          105507616,
+          4438273
+        ],
+        [
+          808,
+          105772320,
+          23600544
+        ],
+        [
+          987,
+          105772752,
+          21095130
+        ],
+        [
+          994,
+          105507640,
+          4438273
+        ],
+        [
+          1000,
+          105772320,
+          23600544
+        ],
+        [
+          1007,
+          105507144,
+          4404915
+        ],
+        [
+          1019,
+          105772576,
+          23596223
+        ],
+        [
+          1026,
+          105507592,
+          4438273
+        ],
+        [
+          1032,
+          105772320,
+          23600544
+        ],
+        [
+          1039,
+          105507904,
+          4438273
+        ],
+        [
+          1045,
+          105772320,
+          23600544
+        ],
+        [
+          1052,
+          105508264,
+          4438273
+        ],
+        [
+          1058,
+          105773128,
+          23600704
+        ],
+        [
+          1065,
+          105508240,
+          4438273
+        ],
+        [
+          1071,
+          105772320,
+          23600544
+        ],
+        [
+          1078,
+          9539232,
+          null
+        ],
+        [
+          1085,
+          105507168,
+          4404915
+        ],
+        [
+          1096,
+          105772912,
+          23595984
+        ]
+      ],
+      "unwind": {
+        "fde": 15906552,
+        "cie": 13266648,
+        "target_frame": "380000002448280010c3f0034c04000000410e10420e18420e20410e28410e3083058e048f03860203c5030e28410e20420e18420e10410e08410e30",
+        "object_nop_bytes": 4
+      },
+      "alternate_length": 1106,
+      "alternate_misses": null
+    },
+    {
+      "name": "position",
+      "mode": "peel30",
+      "va": 82788368,
+      "raw_misses": [
+        238,
+        239,
+        240,
+        241,
+        244,
+        245,
+        246,
+        247,
+        274,
+        275,
+        276,
+        277,
+        280,
+        281,
+        282,
+        283,
+        287,
+        288,
+        289,
+        290,
+        302,
+        303,
+        304,
+        305,
+        309,
+        310,
+        311,
+        312,
+        315,
+        316,
+        317,
+        318
+      ],
+      "bindings": [
+        [
+          238,
+          105507616,
+          4438273
+        ],
+        [
+          244,
+          105772320,
+          23600544
+        ],
+        [
+          274,
+          105507640,
+          4438273
+        ],
+        [
+          280,
+          105772320,
+          23600544
+        ],
+        [
+          287,
+          105507144,
+          4404915
+        ],
+        [
+          302,
+          105772576,
+          23596223
+        ],
+        [
+          309,
+          105507592,
+          4438273
+        ],
+        [
+          315,
+          105772320,
+          23600544
+        ]
+      ],
+      "unwind": {
+        "fde": 15944732,
+        "cie": 13266648,
+        "target_frame": "4c00000048dd2800ecf3fb033f01000000420e10410e18410e2083038e02530e18410e10420e08410e20530e18410e10420e08410e2002cf0e18410e10420e08410e20460e18410e10420e08410e2000",
+        "object_nop_bytes": 0
+      },
+      "alternate_length": 319,
+      "alternate_misses": [
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        20,
+        21,
+        23,
+        24,
+        25,
+        26,
+        27,
+        28,
+        29,
+        30,
+        31,
+        32,
+        33,
+        34,
+        35,
+        36,
+        37,
+        38,
+        39,
+        40,
+        41
+      ]
+    }
+  ],
+  "windows": [
+    {
+      "id": "node115-re006-slot-map-26f6010",
+      "component": "orderbook",
+      "dependency": "vendored-crates",
+      "target": "node115",
+      "start": 40853520,
+      "end": 40853972,
+      "label": "IndexMap book slot pop (0x26f6010)",
+      "target_body_sha256": "b9e06457dab09e9d9feb75f8ab4f8ef4141f3274343753dbaf52bb52b1e1c2d9",
+      "source_kind": "Rust IndexMap 2.10.0 and hashbrown 0.15.2 probe",
+      "boundary_basis": "Complete #115 FDE, two book callers, matched CFI and panic Locations",
+      "source": {
+        "path": "research/work-items/RE-006-slot-map-4e37a10/bodies.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "body_sha256": "b9e06457dab09e9d9feb75f8ab4f8ef4141f3274343753dbaf52bb52b1e1c2d9"
+      },
+      "evidence": "research/work-items/RE-006-slot-map-4e37a10/windows.json",
+      "relocations": null
+    },
+    {
+      "id": "node115-re006-slot-map-4e37a10",
+      "component": "orderbook",
+      "dependency": "vendored-crates",
+      "target": "node115",
+      "start": 82016784,
+      "end": 82017884,
+      "label": "IndexMap book slot remove (0x4e37a10)",
+      "target_body_sha256": "7198d869bf8f939a3f953b36c4e1279a6849240e68cd86dc39518509843a2385",
+      "source_kind": "Rust IndexMap 2.10.0 and hashbrown 0.15.2 probe",
+      "boundary_basis": "Complete #115 FDE, two book callers, matched CFI and panic Locations",
+      "source": {
+        "path": "research/work-items/RE-006-slot-map-4e37a10/bodies.bin",
+        "encoding": "binary",
+        "offset": 452,
+        "body_sha256": "7198d869bf8f939a3f953b36c4e1279a6849240e68cd86dc39518509843a2385"
+      },
+      "evidence": "research/work-items/RE-006-slot-map-4e37a10/windows.json",
+      "relocations": null
+    },
+    {
+      "id": "node115-re006-slot-map-4ef4010",
+      "component": "orderbook",
+      "dependency": "vendored-crates",
+      "target": "node115",
+      "start": 82788368,
+      "end": 82788687,
+      "label": "IndexMap book slot position (0x4ef4010)",
+      "target_body_sha256": "05b749456b1fccdfb9adc166530c85cc87c16c30f5827934ae82a484e0abe891",
+      "source_kind": "Rust IndexMap 2.10.0 and hashbrown 0.15.2 probe",
+      "boundary_basis": "Complete #115 FDE, two book callers, matched CFI and panic Locations",
+      "source": {
+        "path": "research/work-items/RE-006-slot-map-4e37a10/bodies.bin",
+        "encoding": "binary",
+        "offset": 1552,
+        "body_sha256": "05b749456b1fccdfb9adc166530c85cc87c16c30f5827934ae82a484e0abe891"
+      },
+      "evidence": "research/work-items/RE-006-slot-map-4e37a10/windows.json",
+      "relocations": null
+    }
+  ]
+}

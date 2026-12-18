@@ -1,0 +1,430 @@
+{
+  "target": {
+    "path": "artifacts/node/115/hl-node",
+    "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
+  },
+  "inputs": {
+    "research/work-items/RE-002-node115-alloc-ring-row-units/probe.rs": "9879ccc0843c92f14c70a5e36120df7ff648f2561c632046daeafa2abc3eb938",
+    "research/work-items/RE-006-node115-priority-range/crate/main.rs": "2e7bdb856a51e77c9ff1a93f4d3f62f9f1ce269077bc105a0c4b11b3aebf712e",
+    "research/work-items/RE-006-node115-priority-range/crate/roots.rs": "97bf0c5e35f617383fa095a94ad07d70fa95ba4db067410cc0d82ec1264a9b4e",
+    "research/work-items/RE-006-node115-priority-range/crate/mymap.rs": "86c2eda5574898a23ebc4047c45fa02caeac51707c837ffedbcc4205dc2869a0",
+    "research/work-items/RE-006-trigger-remove-2dca280/row.rs": "7886772b4ca4127a001511caf812409730a719040014e4075512bc785f32b18b"
+  },
+  "control": {
+    "length": 378,
+    "sha256": "568b03bd2a116504017c6c658bb804dfa3aca3ec9089db2015dccc5a2a2a8120"
+  },
+  "compiled": {
+    "symbol": ".text._ZN5alloc11collections5btree3map25BTreeMap$LT$K$C$V$C$A$GT$6remove17hc1347881cc7a4e95E",
+    "body": "415741564154534881ec080200004889fb488b0641bc030000004885c00f84400100004989f6488b4e08488b120fb7b8aa0900004189f841c1e00348c7c6ffffffff66666666662e0f1f8400000000004d85c0742b483b54f010410f97c14180d90048ffc64983c0f84180f90174e1410fb6f985ff7420eb0a0f1f80000000004889fe4883e9010f82d6000000488b84f0b0090000eb96488944241048894c241848897424204c89742428c644240f004c8dbc2410010000488d742410488d54240f4c89ffe800000000488d7c2430bae00000004c89feff150000000049ff4e10807c240f01753e498b3e4885ff0f8484000000498b46084885c00f8486000000488b8fb009000049890e48ffc84989460848c70100000000be100a000031d2ff15000000004c8b742438488d742440488dbc2410010000bad0000000ff15000000004983fe03741a488d7b08488db42410010000bad0000000ff15000000004d89f44c89234889d84881c4080200005b415c415e415fc3488d3d00000000ff1500000000eb19488d3d00000000488d1500000000be21000000ff15000000000f0b4889c3837c243802488d442438488d7c2440480f45f8e8000000004889dfe800000000",
+    "fields": [
+      {
+        "offset": 198,
+        "kind": 4,
+        "addend": -4,
+        "symbol": "_ZN5alloc11collections5btree6remove269_$LT$impl$u20$alloc..collections..btree..node..Handle$LT$alloc..collections..btree..node..NodeRef$LT$alloc..collections..btree..node..marker..Mut$C$K$C$V$C$alloc..collections..btree..node..marker..LeafOrInternal$GT$$C$alloc..collections..btree..node..marker..KV$GT$$GT$18remove_kv_tracking17h011b0ffaa5a51352E",
+        "helper": {
+          "body": "554157415641554154534881ec080200004889fb488b06488b7e08488b4e104885ff0f84eb010000488b8cc8b00900004889f848ffc80f84c20000004883c7fe4889c64883e60774224531c00f1f4000440fb789aa0900004a8b8cc9b009000049ffc04c39c675e84c29c04883ff070f828900000066662e0f1f8400000000000fb7b1aa090000488b8cf1b00900000fb7b1aa090000488b8cf1b00900000fb7b1aa090000488b8cf1b00900000fb7b1aa090000488b8cf1b00900000fb7b1aa090000488b8cf1b00900000fb7b1aa090000488b8cf1b00900000fb7b1aa090000488b8cf1b00900000fb7b1aa090000488b8cf1b00900004883c0f875820fb781aa09000048ffc848894c242048c7442428000000004889442430488d7c2438488d742420e8000000004c8b6c2438488d742440488dbc2430010000bad8000000ff15000000004c8bbc2418010000488bac24200100004c8ba42428010000410fb787aa0900004939c4721c0f1f4000450fb7a7a80900004d8b3f48ffc566453ba7aa09000073e84969c4d80000004d8d34074983c6604b8b44e708488904244f896ce708488d7c24384c8b2d00000000bad80000004c89f641ffd5488db42430010000bad80000004c89f741ffd54885ed74644b8d04e74805b80900004889e94883e107745631d20f1f80000000004c8b38498d87b009000048ffc24839d175ee4889e94829d14531e44883fd08733feb7e488944240848c74424100000000048894c2418488d7424084889dfe800000000e98d00000049ffc4eb544889e94531e44883fd0872480f1f8000000000488b00488b80b0090000488b80b0090000488b80b0090000488b80b0090000488b80b0090000488b80b00900004c8bb8b0090000498d87b00900004883c1f875bf488b0424488903488d7b08488d742438bad8000000ff15000000004c89bbe000000048c783e8000000000000004c89a3f00000004889d84881c4080200005b415c415d415e415f5dc3",
+          "fields": [
+            {
+              "offset": 294,
+              "kind": 4,
+              "addend": -4,
+              "symbol": ".text._ZN5alloc11collections5btree6remove259_$LT$impl$u20$alloc..collections..btree..node..Handle$LT$alloc..collections..btree..node..NodeRef$LT$alloc..collections..btree..node..marker..Mut$C$K$C$V$C$alloc..collections..btree..node..marker..Leaf$GT$$C$alloc..collections..btree..node..marker..KV$GT$$GT$14remove_leaf_kv17h7edaf1bed97fc29aE"
+            },
+            {
+              "offset": 323,
+              "kind": 9,
+              "addend": -4,
+              "symbol": "memcpy"
+            },
+            {
+              "offset": 429,
+              "kind": 9,
+              "addend": -4,
+              "symbol": "memcpy"
+            },
+            {
+              "offset": 559,
+              "kind": 4,
+              "addend": -4,
+              "symbol": ".text._ZN5alloc11collections5btree6remove259_$LT$impl$u20$alloc..collections..btree..node..Handle$LT$alloc..collections..btree..node..NodeRef$LT$alloc..collections..btree..node..marker..Mut$C$K$C$V$C$alloc..collections..btree..node..marker..Leaf$GT$$C$alloc..collections..btree..node..marker..KV$GT$$GT$14remove_leaf_kv17h7edaf1bed97fc29aE"
+            },
+            {
+              "offset": 680,
+              "kind": 9,
+              "addend": -4,
+              "symbol": "memcpy"
+            }
+          ]
+        }
+      },
+      {
+        "offset": 217,
+        "kind": 9,
+        "addend": -4,
+        "symbol": "memcpy"
+      },
+      {
+        "offset": 290,
+        "kind": 9,
+        "addend": -4,
+        "symbol": "sdallocx"
+      },
+      {
+        "offset": 319,
+        "kind": 9,
+        "addend": -4,
+        "symbol": "memcpy"
+      },
+      {
+        "offset": 348,
+        "kind": 9,
+        "addend": -4,
+        "symbol": "memcpy"
+      },
+      {
+        "offset": 379,
+        "kind": 2,
+        "addend": -4,
+        "symbol": "anon.1a0923eddb314831891030e68560a86f.4.llvm.8882930663558858654",
+        "data": "00000000000000006000000000000000660200002a000000",
+        "path": "/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/map/entry.rs"
+      },
+      {
+        "offset": 385,
+        "kind": 9,
+        "addend": -4,
+        "symbol": "_RNvNtCsgEmfK2I1SDS_4core6option13unwrap_failed"
+      },
+      {
+        "offset": 394,
+        "kind": 2,
+        "addend": -4,
+        "symbol": "anon.291ebd77523031ac226a0cf260a5f3fa.15.llvm.9487076104762933522",
+        "data": "617373657274696f6e206661696c65643a2073656c662e686569676874203e2030"
+      },
+      {
+        "offset": 401,
+        "kind": 2,
+        "addend": -4,
+        "symbol": "anon.291ebd77523031ac226a0cf260a5f3fa.16.llvm.9487076104762933522",
+        "data": "00000000000000005b000000000000006a02000009000000",
+        "path": "/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/node.rs"
+      },
+      {
+        "offset": 412,
+        "kind": 9,
+        "addend": -4,
+        "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking5panic"
+      },
+      {
+        "offset": 441,
+        "kind": 4,
+        "addend": -4,
+        "symbol": "_ZN21foundation_map_replay8free_row17h8c5791596db18902E",
+        "helper": {
+          "body": "534889fb488b77304885f67410488b7b3848c1e60331d2ff1500000000488b73584889f048f7d870137311488b7b6048c1e60531d25bff25000000005bc3",
+          "fields": [
+            {
+              "offset": 25,
+              "kind": 9,
+              "addend": -4,
+              "symbol": "sdallocx"
+            },
+            {
+              "offset": 56,
+              "kind": 9,
+              "addend": -4,
+              "symbol": "sdallocx"
+            }
+          ]
+        }
+      },
+      {
+        "offset": 449,
+        "kind": 4,
+        "addend": -4,
+        "symbol": "_Unwind_Resume"
+      }
+    ],
+    "cie": "1c00000000000000017a504c5200017810079b000000001b1b0c070890010000",
+    "frame": "400000000c03000000000000c50100000400000000420e10420e18420e20410e28470eb00483058c048e038f020362010e28410e20420e18420e10420e08410eb0040000",
+    "lsda": "ffff011000f8020000f80228a20300a003250000"
+  },
+  "records": [
+    {
+      "start": 85823888,
+      "bindings": [
+        [
+          198,
+          80935824,
+          80935824
+        ],
+        [
+          217,
+          105772296,
+          105772296
+        ],
+        [
+          290,
+          105772192,
+          104193584
+        ],
+        [
+          319,
+          105772296,
+          105772296
+        ],
+        [
+          348,
+          105772296,
+          105772296
+        ],
+        [
+          379,
+          105526992,
+          4392004
+        ],
+        [
+          385,
+          105773104,
+          23596048
+        ],
+        [
+          394,
+          9516056,
+          9516056
+        ],
+        [
+          401,
+          105489704,
+          4408568
+        ],
+        [
+          412,
+          105772848,
+          23596640
+        ],
+        [
+          441,
+          85752560,
+          85752560
+        ],
+        [
+          449,
+          104794704,
+          104794704
+        ]
+      ],
+      "unplaced_differences": [
+        198,
+        199,
+        200,
+        201,
+        217,
+        218,
+        219,
+        220,
+        290,
+        291,
+        292,
+        293,
+        319,
+        320,
+        321,
+        322,
+        348,
+        349,
+        350,
+        351,
+        379,
+        380,
+        381,
+        382,
+        385,
+        386,
+        387,
+        388,
+        394,
+        395,
+        396,
+        397,
+        401,
+        402,
+        403,
+        404,
+        413,
+        414,
+        415,
+        441,
+        442,
+        443,
+        444,
+        449,
+        450,
+        451,
+        452
+      ],
+      "fde": 20112724
+    },
+    {
+      "start": 85818752,
+      "bindings": [
+        [
+          198,
+          80935824,
+          80935824
+        ],
+        [
+          217,
+          105772296,
+          105772296
+        ],
+        [
+          290,
+          105772192,
+          104193584
+        ],
+        [
+          319,
+          105772296,
+          105772296
+        ],
+        [
+          348,
+          105772296,
+          105772296
+        ],
+        [
+          379,
+          105526992,
+          4392004
+        ],
+        [
+          385,
+          105773104,
+          23596048
+        ],
+        [
+          394,
+          9516056,
+          9516056
+        ],
+        [
+          401,
+          105489704,
+          4408568
+        ],
+        [
+          412,
+          105772848,
+          23596640
+        ],
+        [
+          441,
+          85752560,
+          85752560
+        ],
+        [
+          449,
+          104794704,
+          104794704
+        ]
+      ],
+      "unplaced_differences": [
+        198,
+        199,
+        200,
+        201,
+        217,
+        218,
+        219,
+        220,
+        290,
+        291,
+        292,
+        293,
+        319,
+        320,
+        321,
+        322,
+        348,
+        349,
+        350,
+        351,
+        379,
+        380,
+        381,
+        382,
+        385,
+        386,
+        387,
+        388,
+        394,
+        395,
+        396,
+        397,
+        401,
+        402,
+        403,
+        404,
+        412,
+        413,
+        414,
+        415,
+        441,
+        442,
+        443,
+        444,
+        449,
+        450,
+        451,
+        452
+      ],
+      "fde": 20112336
+    }
+  ],
+  "windows": [
+    {
+      "id": "node115-re006-tree-row-51d9190",
+      "component": "orderbook",
+      "dependency": "rust-alloc",
+      "target": "node115",
+      "start": 85823888,
+      "end": 85824341,
+      "label": "BTreeMap removal of wide book row (0x51d9190)",
+      "target_body_sha256": "9bfb1917e43901fee0e77f385c3f47193d5bfd300294bd84328c364eff59956b",
+      "source_kind": "sysroot-crate rebuild",
+      "boundary_basis": "Complete #115 FDE, Rust 1.95.0 BTreeMap::remove, book caller, CFI and LSDA",
+      "source": {
+        "path": "research/work-items/RE-006-tree-row-51d9190/bodies.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "body_sha256": "9bfb1917e43901fee0e77f385c3f47193d5bfd300294bd84328c364eff59956b"
+      },
+      "evidence": "research/work-items/RE-006-tree-row-51d9190/windows.json",
+      "relocations": null
+    },
+    {
+      "id": "node115-re006-tree-row-51d7d80",
+      "component": "orderbook",
+      "dependency": "rust-alloc",
+      "target": "node115",
+      "start": 85818752,
+      "end": 85819205,
+      "label": "BTreeMap removal of wide book row (0x51d7d80)",
+      "target_body_sha256": "97e7dc579937cc16d69319145e05f5abed5d7a4196cebc63f0f1d8d7de876319",
+      "source_kind": "sysroot-crate rebuild",
+      "boundary_basis": "Complete #115 FDE, Rust 1.95.0 BTreeMap::remove, book caller, CFI and LSDA",
+      "source": {
+        "path": "research/work-items/RE-006-tree-row-51d9190/bodies.bin",
+        "encoding": "binary",
+        "offset": 453,
+        "body_sha256": "97e7dc579937cc16d69319145e05f5abed5d7a4196cebc63f0f1d8d7de876319"
+      },
+      "evidence": "research/work-items/RE-006-tree-row-51d9190/windows.json",
+      "relocations": null
+    }
+  ]
+}
