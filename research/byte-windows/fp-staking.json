@@ -25937,6 +25937,24 @@
           "relocations"
         ]
       }
+    },
+    {
+      "id": "node115-staking-cstaking-bin-48099b0",
+      "component": "staking",
+      "target": "node115",
+      "label": "CStaking byte sequence rejection (0x48099b0)",
+      "start": 75536816,
+      "end": 75537041,
+      "target_body_sha256": "bb5d4784b16e1867b8ff830a6dbf014893a3751e890daab5c6d553f9c51c48e9",
+      "source": {
+        "path": "research/work-items/RE-008-staking-cstaking-bin-48099b0/bodies.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "body_sha256": "bb5d4784b16e1867b8ff830a6dbf014893a3751e890daab5c6d553f9c51c48e9"
+      },
+      "source_kind": "first-party clean-room Rust rebuild",
+      "boundary_basis": "Full #115 FDE and rustc 1.95.0 read_seq section with ten ELF RELA placements",
+      "evidence": "research/work-items/RE-008-staking-cstaking-bin-48099b0/census.json"
     }
   ]
 }
