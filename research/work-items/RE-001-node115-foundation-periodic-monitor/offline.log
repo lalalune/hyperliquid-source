@@ -1,0 +1,40 @@
++ rustc +1.95.0 --version
+rustc 1.95.0 (59807616e 2026-04-14)
++ deps=/home/user/hl115-kimi-3906/work/re001-periodic-monitor-target/release/deps
++ tokio=/home/user/hl115-kimi-3906/work/re001-periodic-monitor-build/release/deps
++ for d in a b
++ w=/home/user/hl115-kimi-3906/work/periodic-monitor-a
++ rm -rf /home/user/hl115-kimi-3906/work/periodic-monitor-a
++ mkdir -p /home/user/hl115-kimi-3906/work/periodic-monitor-a
++ bash research/work-items/RE-001-node115-foundation-periodic-monitor/build.sh /home/user/hl115-kimi-3906/work/periodic-monitor-a/out /home/user/hl115-kimi-3906/work/re001-periodic-monitor-target/release/deps /home/user/hl115-kimi-3906/work/re001-periodic-monitor-build/release/deps
++ for d in a b
++ w=/home/user/hl115-kimi-3906/work/periodic-monitor-b
++ rm -rf /home/user/hl115-kimi-3906/work/periodic-monitor-b
++ mkdir -p /home/user/hl115-kimi-3906/work/periodic-monitor-b
++ bash research/work-items/RE-001-node115-foundation-periodic-monitor/build.sh /home/user/hl115-kimi-3906/work/periodic-monitor-b/out /home/user/hl115-kimi-3906/work/re001-periodic-monitor-target/release/deps /home/user/hl115-kimi-3906/work/re001-periodic-monitor-build/release/deps
++ python3 -B research/work-items/RE-001-node115-foundation-periodic-monitor/replay.py work/periodic-monitor-a/out work/periodic-monitor-b/out --write
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 builds 2 registered False
+outer 0x15d5b00 469 430 matched False non-relocation unmatched
+timer 0x15d5cb0 955 955 matched True non-relocation 847
+wait_drop 0x15df2a0 126 126 matched True non-relocation 102
++ python3 -B research/work-items/RE-001-node115-foundation-periodic-monitor/replay.py
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 builds 0 registered False
+outer 0x15d5b00 469 430 matched False non-relocation unmatched
+timer 0x15d5cb0 955 955 matched True non-relocation 847
+wait_drop 0x15df2a0 126 126 matched True non-relocation 102
++ python3 -B -m unittest -v tests/test_foundation_periodic_monitor_115.py
+test_retained_negative_result (tests.test_foundation_periodic_monitor_115.PeriodicMonitorTests.test_retained_negative_result) ... ok
+test_source_corruption_and_relocation_mutation_are_rejected (tests.test_foundation_periodic_monitor_115.PeriodicMonitorTests.test_source_corruption_and_relocation_mutation_are_rejected) ... ok
+test_timer_and_wait_drop_every_non_relocation_byte (tests.test_foundation_periodic_monitor_115.PeriodicMonitorTests.test_timer_and_wait_drop_every_non_relocation_byte) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 2.622s
+
+OK
++ rm -rf work/periodic-monitor-control
++ MONITOR_SPAWN_STATEMENT=1
++ bash research/work-items/RE-001-node115-foundation-periodic-monitor/build.sh /home/user/hl115-kimi-3906/work/periodic-monitor-control/out /home/user/hl115-kimi-3906/work/re001-periodic-monitor-target/release/deps /home/user/hl115-kimi-3906/work/re001-periodic-monitor-build/release/deps
++ python3 -B -c 'import importlib.util; from pathlib import Path; p=Path("research/work-items/RE-001-node115-foundation-periodic-monitor/replay.py"); s=importlib.util.spec_from_file_location("m",p); m=importlib.util.module_from_spec(s); s.loader.exec_module(m); a=m.extract(Path("work/periodic-monitor-a/out")); b=m.extract(Path("work/periodic-monitor-control/out")); assert a==b; print("spawn-statement selected objects and bodies: identical")'
+spawn-statement selected objects and bodies: identical
++ sha256sum artifacts/node/115/hl-node
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
