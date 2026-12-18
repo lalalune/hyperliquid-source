@@ -270,6 +270,36 @@ def main():
                    owner5, emit_ok, mk_create(), set_parameter) == 0
                and owner5["holder"] is None)
 
+    # --- exact integers: an int subclass cannot invent the native
+    # param/value/kind/field through __and__ (bool/non-int pass-through
+    # behaviour is unchanged).
+    class _Invented(int):
+        def __new__(cls, real, invented):
+            obj = int.__new__(cls, real)
+            obj.invented = invented
+            return obj
+        def __and__(self, mask):
+            return self.invented
+    n += check("int-subclass param rejected",
+               bounds_for(_Invented(0, 201)) == (-40, 0, 0))
+    p_sub = {}
+    n += check("int-subclass apply param rejected",
+               apply_param(p_sub, _Invented(0, 201), 1) == -40
+               and p_sub == {})
+    n += check("int-subclass kind rejected",
+               make_holder(_Invented(0, 7), TEMPLATE_QWORDS, 2, 0x7FF5,
+                           mk_create(), set_parameter) is None)
+    h_sub = make_holder(7, (_Invented(0, 5), 0, 0, 0, 0, 0),
+                        _Invented(0, 2), _Invented(0, 3),
+                        mk_create(), set_parameter)
+    n += check("int-subclass holder fields not masked-invented",
+               h_sub is not None and type(h_sub["template"][0]) is _Invented
+               and h_sub["template"][0] == 0
+               and type(h_sub["field_40"]) is _Invented
+               and h_sub["field_40"] == 0
+               and type(h_sub["field_48"]) is _Invented
+               and h_sub["field_48"] == 0)
+
     print("all %d tests passed" % n)
     return 0
 

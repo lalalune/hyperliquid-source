@@ -57,14 +57,14 @@ ERR_PARAM_UNSUPPORTED = -60
 def _s32(value):
     # Parameter ids and values are int32 (the zstd enum/int
     # arguments); non-integers pass through unchanged.
-    if isinstance(value, bool) or not isinstance(value, int):
+    if type(value) is not int:
         return value
     value &= 0xFFFFFFFF
     return value - (1 << 32) if value >= 1 << 31 else value
 
 
 def _byte(value):
-    if isinstance(value, bool) or not isinstance(value, int):
+    if type(value) is not int:
         return value
     return value & 0xFF
 
@@ -403,14 +403,9 @@ def make_holder(kind, template, arg3, arg4, create, set_parameter_fn):
         "table": FACTORY_TABLE,
         "kind_byte": KIND_ZSTD,
         "template": tuple(
-            q & ((1 << 64) - 1) if isinstance(q, int)
-            and not isinstance(q, bool) else q for q in template),
-        "field_40": arg3 & 0xFFFFFFFF
-        if isinstance(arg3, int) and not isinstance(arg3, bool)
-        else arg3,
-        "field_48": arg4 & ((1 << 64) - 1)
-        if isinstance(arg4, int) and not isinstance(arg4, bool)
-        else arg4,
+            q & ((1 << 64) - 1) if type(q) is int else q for q in template),
+        "field_40": arg3 & 0xFFFFFFFF if type(arg3) is int else arg3,
+        "field_48": arg4 & ((1 << 64) - 1) if type(arg4) is int else arg4,
         "cctx": ctx,
         "field_58": 0,
         "field_60": 0,
