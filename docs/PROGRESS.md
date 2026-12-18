@@ -34,7 +34,7 @@ Full-scope acceptance reviewed on **2026-12-17**.
 
 Accepted full-scope gates: **70/92**.
 
-**381 active Rust implementation areas · 380 top-level Cargo manifests · 10938 #115 research work items.**
+**381 active Rust implementation areas · 380 top-level Cargo manifests · 10945 #115 research work items.**
 
 These inventory counts describe available work, not completed components.
 
@@ -48,18 +48,18 @@ These inventory counts describe available work, not completed components.
 | Components fully built | 23/23 | 100.00% |
 | Components with full behavioral validation | 23/23 | 100.00% |
 | Components with full code/data identity | 1/23 | 4.35% |
-| Target .text bytes compared | 65,413,173/83,719,936 | 78.13333% |
-| Target .text bytes raw-equal | 62,716,226/83,719,936 | 74.91194% |
-| Target .text bytes relocation-qualified | 65,321,345/83,719,936 | 78.02364% |
+| Target .text bytes compared | 65,422,064/83,719,936 | 78.14395% |
+| Target .text bytes raw-equal | 62,724,539/83,719,936 | 74.92187% |
+| Target .text bytes relocation-qualified | 65,330,236/83,719,936 | 78.03426% |
 | Non-.text file-backed bytes compared | 1,896/22,176,096 | 0.00855% |
 | Non-.text file-backed bytes raw-equal | 1,896/22,176,096 | 0.00855% |
-| Whole-ELF bytes compared | 65,415,069/105,896,032 | 61.77292% |
-| Whole-ELF bytes raw-equal | 62,718,122/105,896,032 | 59.22613% |
+| Whole-ELF bytes compared | 65,423,960/105,896,032 | 61.78131% |
+| Whole-ELF bytes raw-equal | 62,726,435/105,896,032 | 59.23398% |
 | First-party .text bytes compared | 18,051,290/83,719,936 | 21.56152% |
-| Indexed unwind starts with a comparison window at the same address | 123,701/135,313 | 91.41842% |
+| Indexed unwind starts with a comparison window at the same address | 123,715/135,313 | 91.42876% |
 | Component work areas with registered Rust paths | 23/23 | 100.00% |
 | Active `src/` Rust areas registered in `components.json` | 378/381 | 99.21% |
-| Research work items with top-level `MANIFEST.sha256`/`manifest.sha256` | 10,809/10,938 | 98.82% |
+| Research work items with top-level `MANIFEST.sha256`/`manifest.sha256` | 10,816/10,945 | 98.82% |
 | Tracked research questions with reviewed evidence | 4/5 | 80.00% |
 
 Gate percentages require acceptance of the full component scope.
@@ -81,8 +81,8 @@ reconstruction. Published artifacts and bitcode alone do not prove a source buil
 | --- | --- | ---: | ---: | ---: |
 | node115 | compiler-builtins | 3,003/3,003 (100.00%) | 18/18 (100.00%) | 18/18 (100.00%) |
 | node115 | native-libraries | 7,132,888/7,132,888 (100.00%) | 12,353/12,353 (100.00%) | 12,353/12,353 (100.00%) |
-| node115 | rust-alloc | 6,334,051/6,468,162 (97.93%) | 5,581/9,934 (56.18%) | 9,928/9,934 (99.94%) |
-| node115 | rust-core | 6,838,280/7,027,128 (97.31%) | 9,814/19,367 (50.67%) | 19,356/19,367 (99.94%) |
+| node115 | rust-alloc | 6,334,156/6,468,281 (97.93%) | 5,581/9,935 (56.18%) | 9,929/9,935 (99.94%) |
+| node115 | rust-core | 6,846,488/7,035,900 (97.31%) | 9,814/19,380 (50.64%) | 19,369/19,380 (99.94%) |
 | node115 | rust-std | 504,812/524,692 (96.21%) | 610/1,273 (47.92%) | 1,270/1,273 (99.76%) |
 | node115 | socket2 | 454/454 (100.00%) | 2/2 (100.00%) | 2/2 (100.00%) |
 | node115 | vendored-crates | 24,911,842/26,203,138 (95.07%) | 36,546/59,016 (61.93%) | 58,877/59,016 (99.76%) |
@@ -129,11 +129,11 @@ Both complete source and target extents are authenticated. These candidates have
 
 ## Full target coverage
 
-Compared .text: 65,413,173/83,719,936 bytes (78.13333%). Raw-equal positions: 62,716,226/83,719,936 (74.91194%). Whole ELF reproduced: no.
+Compared .text: 65,422,064/83,719,936 bytes (78.14395%). Raw-equal positions: 62,724,539/83,719,936 (74.92187%). Whole ELF reproduced: no.
 
 Compared non-.text file-backed data: 1,896/22,176,096 bytes (0.00855%). Raw-equal positions: 1,896/22,176,096 (0.00855%).
 
-Of 135,313 node #115 unwind-index entries, 123,701 start at the address of a compared code window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 19 compared code windows that start elsewhere; their 63,607 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
+Of 135,313 node #115 unwind-index entries, 123,715 start at the address of a compared code window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 19 compared code windows that start elsewhere; their 63,607 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
 | Whole ELF bytes | .text bytes | Other executable bytes | Allocated data/metadata bytes | Zero-fill bytes |
 | ---: | ---: | ---: | ---: | ---: |
@@ -22980,6 +22980,7 @@ Of 135,313 node #115 unwind-index entries, 123,701 start at the address of a com
 | [IntoIter::try_fold registering children with Yes and No labels](../research/work-items/RE-010-i3919-exchange-child-register/census.json) | `0x2706850..0x2706b57` | Rust 1.95.0 alloc iterator with independent registration closure | 727/775 (93.81%) |
 | [Extend outcome records from a mapped singleton array](../research/work-items/RE-010-i3919-exchange-event-append/census.json) | `0x241b120..0x241b1d2` | Rust 1.95.0 iterator probe with independent outcome event layout | 158/178 (88.76%) |
 | [BTreeMap::clone_subtree for LiquidateAction address to asset set (layout model)](../research/work-items/RE-005-i3912-liquidate-tree-clone/census.json) | `0x5227830..0x5227daa` | Rust 1.95.0 sysroot monomorphization | 1,262/1,402 (90.01%) |
+| [Vec::clear of 712-byte exchange records with unwind loop](../research/work-items/RE-010-i3919-exchange-record-clear/census.json) | `0x241b0a0..0x241b117` | Rust 1.95.0 Vec::clear over eight-slot record model | 105/119 (88.24%) |
 | [alloc (rustc-1.95.0-sysroot) <btree_map::IntoIter<K,V> as Drop>::drop for a probe row layout [stand-in types; owner unknown] (0x393bc90)](../research/work-items/RE-002-node115-alloc-ring-row-units/records.json) | `0x393bc90..0x393bd0a` | sysroot-crate rebuild | 98/122 (80.33%) |
 | [alloc (rustc-1.95.0-sysroot) <vec::IntoIter<(K,V)> as Drop>::drop for a probe row layout [stand-in types; owner unknown] (0x3d61f60)](../research/work-items/RE-002-node115-alloc-ring-row-units/records.json) | `0x3d61f60..0x3d61fe4` | sysroot-crate rebuild | 124/132 (93.94%) |
 | [alloc (rustc-1.95.0-sysroot) <Vec<T> as Drop>::drop (element loop) for a probe element layout [stand-in types; owner unknown] (0x3da7670)](../research/work-items/RE-002-node115-alloc-ring-row-units/records.json) | `0x3da7670..0x3da76e7` | sysroot-crate rebuild | 103/119 (86.55%) |
@@ -36186,6 +36187,19 @@ Of 135,313 node #115 unwind-index entries, 123,701 start at the address of a com
 | [core::ptr::drop_in_place::<cleanup::Folder> (representative layout, 0x38f2d80)](../research/work-items/RE-001-core-adapters-38ed080/census.json) | `0x38f2d80..0x38f2d9b` | Rust 1.95.0 core, layout models and vendored ruint 1.21.1 | 23/27 (85.19%) |
 | [core::ptr::drop_in_place::<star::Star> (representative layout, 0x38faba0)](../research/work-items/RE-001-core-adapters-38ed080/census.json) | `0x38faba0..0x38fac77` | Rust 1.95.0 core, layout models and vendored ruint 1.21.1 | 199/215 (92.56%) |
 | [<&&ruint::Uint<256: usize, 4: usize> as core::fmt::Debug>::fmt (representative layout, 0x3c4c810)](../research/work-items/RE-001-core-adapters-38ed080/census.json) | `0x3c4c810..0x3c4c81b` | Rust 1.95.0 core, layout models and vendored ruint 1.21.1 | 8/11 (72.73%) |
+| [drop_in_place of the tag-seven event payload in an exchange record](../research/work-items/RE-010-i3919-exchange-record-drop/census.json) | `0x230e2d0..0x230e3bf` | Rust 1.95.0 automatic event destructor with independent layout | 198/239 (82.85%) |
+| [drop_in_place of a 648-byte record element with two 296-byte halves](../research/work-items/RE-010-i3919-exchange-entry-drop/census.json) | `0x23023a0..0x230244f` | Rust 1.95.0 record element destructor with independent layout | 159/175 (90.86%) |
+| [712-byte record drop with 648-byte elements](../research/work-items/RE-010-i3919-exchange-record-pair/census.json) | `0x22feb40..0x22feead` | Rust 1.95.0 record cleanup with independent layout | 830/877 (94.64%) |
+| [696-byte record drop with 632-byte elements](../research/work-items/RE-010-i3919-exchange-record-pair/census.json) | `0x22fcdc0..0x22fd12d` | Rust 1.95.0 record cleanup with independent layout | 829/877 (94.53%) |
+| [632-byte record element drop with two 288-byte halves](../research/work-items/RE-010-i3919-exchange-record-pair/census.json) | `0x23007c0..0x230086f` | Rust 1.95.0 record cleanup with independent layout | 159/175 (90.86%) |
+| [Flush unwind drop_in_place for 296-byte side slice](../research/work-items/RE-010-i3919-exchange-flush-cleanup/census.json) | `0x2301ab0..0x2301b1e` | Rust 1.95.0 drop glue with independently modeled exchange records | 106/110 (96.36%) |
+| [Flush unwind drop_in_place for 288-byte side slice](../research/work-items/RE-010-i3919-exchange-flush-cleanup/census.json) | `0x22ff600..0x22ff66e` | Rust 1.95.0 drop glue with independently modeled exchange records | 106/110 (96.36%) |
+| [Flush unwind drop_in_place for shared nested payload](../research/work-items/RE-010-i3919-exchange-flush-cleanup/census.json) | `0x2438460..0x2438510` | Rust 1.95.0 drop glue with independently modeled exchange records | 158/176 (89.77%) |
+| [Exchange record drop in place, 8 table entries, 648 B element](../research/work-items/RE-010-i3919-exchange-flush-records/census.json) | `0x242b530..0x242b9dd` | Rust 1.95.0 exchange record drop glue and inlined drop in a consuming function | 1,127/1,197 (94.15%) |
+| [Exchange record drop in place, 8 table entries, 632 B element](../research/work-items/RE-010-i3919-exchange-flush-records/census.json) | `0x2429fd0..0x242a47d` | Rust 1.95.0 exchange record drop glue and inlined drop in a consuming function | 1,128/1,197 (94.24%) |
+| [Exchange record drop in place, 7 table entries, 632 B element](../research/work-items/RE-010-i3919-exchange-flush-records/census.json) | `0x2429210..0x24296cd` | Rust 1.95.0 exchange record drop glue and inlined drop in a consuming function | 1,142/1,213 (94.15%) |
+| [Exchange record release by value, 7 table entries, 648 B element](../research/work-items/RE-010-i3919-exchange-flush-records/census.json) | `0x282bee0..0x282c39d` | Rust 1.95.0 exchange record drop glue and inlined drop in a consuming function | 1,133/1,213 (93.40%) |
+| [Exchange record release by value, 7 table entries, 632 B element](../research/work-items/RE-010-i3919-exchange-flush-records/census.json) | `0x282c3a0..0x282c85d` | Rust 1.95.0 exchange record drop glue and inlined drop in a consuming function | 1,133/1,213 (93.40%) |
 | [std::sys::backtrace::__rust_end_short_backtrace for rust_oom](../research/work-items/RE-001-node115-reserve-growth/comparison.json) | `0x5c78370..0x5c78379` | Placed Rust allocation failure dispatch | 9/9 (100.00%) |
 | [std::__rust_alloc_error_handler](../research/work-items/RE-001-node115-reserve-growth/comparison.json) | `0x5c827a0..0x5c827b3` | Placed Rust allocation failure dispatch | 19/19 (100.00%) |
 | [std::process::abort](../research/work-items/RE-001-node115-reserve-growth/comparison.json) | `0x5c9b050..0x5c9b059` | Placed Rust allocation failure dispatch | 9/9 (100.00%) |

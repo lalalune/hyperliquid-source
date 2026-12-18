@@ -84,7 +84,7 @@ masking linked addresses. Another 12.2 MB is not yet assigned to a module or a m
 | [EVM JSON-RPC](docs/COMPONENTS.md#evm-rpc) | **63%** | 145 of 165 | 260 KB |
 | [Info API](docs/COMPONENTS.md#info-api) | **43%** | 520 of 660 | 510 KB |
 | [Consensus](docs/COMPONENTS.md#consensus) | **42%** | 662 of 780 | 629 KB |
-| [Exchange orchestration](docs/COMPONENTS.md#exchange) | **41%** | 709 of 1,048 | 2,298 KB |
+| [Exchange orchestration](docs/COMPONENTS.md#exchange) | **41%** | 709 of 1,047 | 2,296 KB |
 | [Node runtime and gossip](docs/COMPONENTS.md#node-runtime) | **32%** | 735 of 1,011 | 1,330 KB |
 
 These percentages measure matching code, not tested behavior. Totals can change as functions are assigned.

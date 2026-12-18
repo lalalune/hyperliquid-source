@@ -1,0 +1,38 @@
+node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+0x242b530 two clean builds agree extra_case 0
+0x242b530 1197 raw 1127 outside 1117 placed 1197 copies 1
+0x5ecb18 cases ['0x242b95f', '0x242b738', '0x242b613', '0x242b64a', '0x242b56b', '0x242b791', '0x242b56b', '0x242b690']
+0x242b530 CIE 32 FDE 136 target 136 calls [[575, 8, 1170, 0], [583, 292, 0, 0], [875, 5, 1160, 0], [880, 317, 0, 0]]
+helpers (address, object, target, raw differences if aligned) [('0x23023a0', 185, 175, None), ('0x2437740', 196, 297, None), ('0x24388c0', 239, 238, None), ('0x24432e0', 938, 938, 798), ('0x243a3f0', 30, 30, 4)]
+0x2429fd0 two clean builds agree extra_case 8
+0x2429fd0 1197 raw 1128 outside 1117 placed 1197 copies 1
+0x5ecaf8 cases ['0x242a3ff', '0x242a1d8', '0x242a0b3', '0x242a0ea', '0x242a00b', '0x242a231', '0x242a00b', '0x242a130']
+0x2429fd0 CIE 32 FDE 136 target 136 calls [[575, 8, 1170, 0], [583, 292, 0, 0], [875, 5, 1160, 0], [880, 317, 0, 0]]
+helpers (address, object, target, raw differences if aligned) [('0x23007c0', 185, 175, None), ('0x2437740', 196, 297, None), ('0x24388c0', 239, 238, None), ('0x24432e0', 938, 938, 798), ('0x243a3f0', 30, 30, 4)]
+0x2429210 two clean builds agree drop 8
+0x2429210 1213 raw 1142 outside 1133 placed 1213 copies 1
+0x5ecadc cases ['0x242964f', '0x242924b', '0x242934c', '0x2429383', '0x24292a4', '0x2429425', '0x242943f']
+0x2429210 CIE 32 FDE 136 target 136 calls [[114, 8, 1186, 0], [122, 769, 0, 0], [891, 5, 1176, 0], [896, 317, 0, 0]]
+helpers (address, object, target, raw differences if aligned) [('0x2437740', 196, 297, None), ('0x23007c0', 185, 175, None), ('0x24388c0', 239, 238, None), ('0x24432e0', 938, 938, 798), ('0x243a3f0', 30, 30, 4)]
+0x282bee0 two clean builds agree release_record 0
+0x282bee0 1213 raw 1133 outside 1133 placed 1213 copies 1
+0x5f6030 cases ['0x282c31f', '0x282bf1b', '0x282c01c', '0x282c053', '0x282bf74', '0x282c0f5', '0x282c10f']
+0x282bee0 CIE 32 FDE 140 target 136 calls [[114, 8, 1186, 0], [122, 769, 0, 0], [891, 5, 1176, 0], [896, 317, 0, 0]]
+helpers (address, object, target, raw differences if aligned) [('0x277fc00', 196, 297, None), ('0x23023a0', 185, 175, None), ('0x27815f0', 239, 238, None), ('0x24432e0', 938, 938, 798), ('0x2783a50', 30, 30, 4)]
+0x282c3a0 two clean builds agree release_record 8
+0x282c3a0 1213 raw 1133 outside 1133 placed 1213 copies 1
+0x5f604c cases ['0x282c7df', '0x282c3db', '0x282c4dc', '0x282c513', '0x282c434', '0x282c5b5', '0x282c5cf']
+0x282c3a0 CIE 32 FDE 140 target 136 calls [[114, 8, 1186, 0], [122, 769, 0, 0], [891, 5, 1176, 0], [896, 317, 0, 0]]
+helpers (address, object, target, raw differences if aligned) [('0x277fc00', 196, 297, None), ('0x23007c0', 185, 175, None), ('0x27815f0', 239, 238, None), ('0x24432e0', 938, 938, 798), ('0x2783a50', 30, 30, 4)]
+control 0x242b530 0x2429fd0 [62, 79, 107, 114, 128, 144, 161, 179, 193, 218, 315, 340, 355, 372, 400, 407, 421, 437, 454, 472, 486, 511]
+control 0x282bee0 0x282c3a0 [151, 168, 196, 203, 217, 233, 250, 268, 282, 307, 411, 436, 562, 579, 607, 614, 628, 644, 661, 679, 693, 718]
+control 0x2429210 0x282c3a0 [16, 19]
+independent event-append 0x24388c0 -> 0x24388c0 238
+independent event-append 0x24388c0 -> 0x27815f0 238
+independent record-pair 0x23023a0 -> 0x23023a0 175
+independent record-pair 0x23007c0 -> 0x23007c0 175
+independent record-pair 0x24432e0 -> 0x24432e0 938
+independent flush-cleanup 0x2437740 -> 0x2437740 297
+independent flush-cleanup 0x2437740 -> 0x277fc00 297
+independent flush-cleanup 0x243a3f0 -> 0x243a3f0 30
+independent flush-cleanup 0x243a3f0 -> 0x2783a50 30
