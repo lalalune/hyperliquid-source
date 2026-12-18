@@ -244,6 +244,14 @@ class BinaryContextTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'unmapped'):
             subject.read_va(data, [dict(row, flags=0)], 0x100, 1)
 
+    def test_name_sections_are_unique_and_file_backed(self):
+        row = {'name': '.x', 'type': 1}
+        self.assertEqual(subject.named_section([row], '.x'), row)
+        with self.assertRaises(ValueError):
+            subject.named_section([row, dict(row)], '.x')
+        with self.assertRaises(ValueError):
+            subject.named_section([dict(row, type=8)], '.x')
+
     def test_bytes_at_requires_exact_expected(self):
         class FakeBytes(bytes):
             pass
@@ -258,14 +266,6 @@ class BinaryContextTests(unittest.TestCase):
                     subject.bytes_at(b'abcdef', [row], 0x100, bad)
         with self.assertRaises(ValueError):
             subject.bytes_at(b'abcdef', [row], 0x100, b'abd')
-
-    def test_name_sections_are_unique_and_file_backed(self):
-        row = {'name': '.x', 'type': 1}
-        self.assertEqual(subject.named_section([row], '.x'), row)
-        with self.assertRaises(ValueError):
-            subject.named_section([row, dict(row)], '.x')
-        with self.assertRaises(ValueError):
-            subject.named_section([dict(row, type=8)], '.x')
 
     def test_layout_identity_and_negative_controls(self):
         rows, values = subject.operand_rows(self.image, self.secs)
