@@ -1,0 +1,54 @@
+python3 research/work-items/RE-005-i3912-twap-fmt/check.py work/fmtbuild11a
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+0x2e325b0 228 raw 180 fixed 180 LSDA 44
+0x2df70d0 21 raw 17 fixed 17 LSDA 0
+0x2cefa50 108 raw 100 fixed 100 LSDA 0
+0x2cef940 270 raw 266 fixed 266 LSDA 0
+0x2dd34d0 19 raw 11 fixed 11 LSDA 0
+0x2cef920 25 raw 21 fixed 21 LSDA 0
+0x2e325b0 data 0x64512e0 0x6451a00 0x6451310 /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/string.rs 2916 14
+0x30461f0 218 raw 174 fixed 174 LSDA 40
+0x3025e60 21 raw 17 fixed 17 LSDA 0
+0x2f342d0 108 raw 100 fixed 100 LSDA 0
+0x2f341c0 270 raw 266 fixed 266 LSDA 0
+0x2f341a0 25 raw 21 fixed 21 LSDA 0
+0x30461f0 data 0x6464e90 0x6464ed8 0x6464ec0 /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/string.rs 2916 14
+0x2df6730 488 raw 448 fixed 440 LSDA 20
+0x2df7230 209 raw 189 fixed 189 LSDA 16
+0x2dfd080 388 raw 360 fixed 356 LSDA 28
+0x2dffc10 226 raw 210 fixed 210 LSDA 20
+0x3025070 842 raw 788 fixed 778 LSDA 40
+0x3025e80 209 raw 189 fixed 189 LSDA 16
+0x302ef40 226 raw 210 fixed 210 LSDA 20
+0x3025070 299 control 488b7f185b address 4883c7185b
+0x3025070 380 control 488b7f105b address 4883c7105b
+0x3025070 448 control 498b7e08e8 address 498d7e08e8
+{'functions': 18, 'raw': 3567, 'fixed': 3545, 'extent': 3901, 'lsda': 244, 'entries': 450, 'records': 6, 'pointers': 12}
+comparison reproduced
+python3 research/work-items/RE-005-i3912-twap-fmt/check.py work/fmtbuild11b
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+0x2e325b0 228 raw 180 fixed 180 LSDA 44
+0x2df70d0 21 raw 17 fixed 17 LSDA 0
+0x2cefa50 108 raw 100 fixed 100 LSDA 0
+0x2cef940 270 raw 266 fixed 266 LSDA 0
+0x2dd34d0 19 raw 11 fixed 11 LSDA 0
+0x2cef920 25 raw 21 fixed 21 LSDA 0
+0x2e325b0 data 0x64512e0 0x6451a00 0x6451310 /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/string.rs 2916 14
+0x30461f0 218 raw 174 fixed 174 LSDA 40
+0x3025e60 21 raw 17 fixed 17 LSDA 0
+0x2f342d0 108 raw 100 fixed 100 LSDA 0
+0x2f341c0 270 raw 266 fixed 266 LSDA 0
+0x2f341a0 25 raw 21 fixed 21 LSDA 0
+0x30461f0 data 0x6464e90 0x6464ed8 0x6464ec0 /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/string.rs 2916 14
+0x2df6730 488 raw 448 fixed 440 LSDA 20
+0x2df7230 209 raw 189 fixed 189 LSDA 16
+0x2dfd080 388 raw 360 fixed 356 LSDA 28
+0x2dffc10 226 raw 210 fixed 210 LSDA 20
+0x3025070 842 raw 788 fixed 778 LSDA 40
+0x3025e80 209 raw 189 fixed 189 LSDA 16
+0x302ef40 226 raw 210 fixed 210 LSDA 20
+0x3025070 299 control 488b7f185b address 4883c7185b
+0x3025070 380 control 488b7f105b address 4883c7105b
+0x3025070 448 control 498b7e08e8 address 498d7e08e8
+{'functions': 18, 'raw': 3567, 'fixed': 3545, 'extent': 3901, 'lsda': 244, 'entries': 450, 'records': 6, 'pointers': 12}
+comparison reproduced

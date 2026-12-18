@@ -1,0 +1,339 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "sources": [
+    {
+      "symbol": "_ZN58_$LT$twap..Twap$u20$as$u20$serde_core..de..Deserialize$GT$11deserialize",
+      "source_offset": 0,
+      "source_body_sha256": "c383f6f026d8c4c3bc2d6483e4c61467311b5e5ada3223f881df865b7ac229bc",
+      "relocations": [
+        {
+          "offset": 23,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 30,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 51,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 137,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 346,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ],
+      "refers": [
+        [
+          "bytes",
+          "54776170576972655365726465"
+        ],
+        [
+          "strings",
+          [
+            "61",
+            "6173736574",
+            "62",
+            "6973427579",
+            "73",
+            "737a",
+            "72",
+            "7265647563654f6e6c79",
+            "6d",
+            "6d696e75746573",
+            "72616e646f6d697a65",
+            "74"
+          ]
+        ],
+        [
+          "symbol",
+          "_ZN106_$LT$serde..private..de..content..ContentDeserializer$LT$E$GT$$u20$as$u20$serde_core..de..Deserializer$GT$18deserialize_struct"
+        ],
+        [
+          "symbol",
+          "_ZN7decimal6scaled"
+        ],
+        [
+          "symbol",
+          "_ZN66_$LT$serde_json..error..Error$u20$as$u20$serde_core..de..Error$GT$6custom"
+        ]
+      ]
+    },
+    {
+      "symbol": "_ZN58_$LT$twap..Twap$u20$as$u20$serde_core..de..Deserialize$GT$11deserialize",
+      "source_offset": 361,
+      "source_body_sha256": "f1dd41a30c20582e691c64f2e7032cd1d580482cdc5b825bb6459d67298a0b91",
+      "relocations": [
+        {
+          "offset": 23,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 30,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 51,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 122,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 331,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ],
+      "refers": [
+        [
+          "bytes",
+          "54776170576972655365726465"
+        ],
+        [
+          "strings",
+          [
+            "61",
+            "6173736574",
+            "62",
+            "6973427579",
+            "73",
+            "737a",
+            "72",
+            "7265647563654f6e6c79",
+            "6d",
+            "6d696e75746573",
+            "72616e646f6d697a65",
+            "74"
+          ]
+        ],
+        [
+          "symbol",
+          "_ZN106_$LT$serde..private..de..content..ContentDeserializer$LT$E$GT$$u20$as$u20$serde_core..de..Deserializer$GT$18deserialize_struct"
+        ],
+        [
+          "symbol",
+          "_ZN7decimal6scaled"
+        ],
+        [
+          "symbol",
+          "_ZN66_$LT$rmp_serde..decode..Error$u20$as$u20$serde_core..de..Error$GT$6custom"
+        ]
+      ]
+    }
+  ],
+  "records": [
+    {
+      "start": 43168512,
+      "end": 43168873,
+      "basis": "literals",
+      "source": 0
+    },
+    {
+      "start": 63223440,
+      "end": 63223780,
+      "basis": "literals",
+      "source": 1
+    }
+  ],
+  "comparisons": [
+    {
+      "cfi": [
+        "LOC CFA rbx rbp r12 r13 r14 r15 ra",
+        "+0 rsp+8 u u u u u u c-8",
+        "+1 rsp+16 u u u u u u c-8",
+        "+3 rsp+24 u u u u u u c-8",
+        "+5 rsp+32 u u u u u u c-8",
+        "+7 rsp+40 u u u u u u c-8",
+        "+9 rsp+48 u u u u u u c-8",
+        "+a rsp+56 u u u u u u c-8",
+        "+11 rsp+368 c-56 c-16 c-48 c-40 c-32 c-24 c-8",
+        "+bf rsp+56 c-56 c-16 c-48 c-40 c-32 c-24 c-8",
+        "+c0 rsp+48 c-56 c-16 c-48 c-40 c-32 c-24 c-8",
+        "+c2 rsp+40 c-56 c-16 c-48 c-40 c-32 c-24 c-8",
+        "+c4 rsp+32 c-56 c-16 c-48 c-40 c-32 c-24 c-8",
+        "+c6 rsp+24 c-56 c-16 c-48 c-40 c-32 c-24 c-8",
+        "+c8 rsp+16 c-56 c-16 c-48 c-40 c-32 c-24 c-8",
+        "+c9 rsp+8 c-56 c-16 c-48 c-40 c-32 c-24 c-8",
+        "+ca rsp+368 c-56 c-16 c-48 c-40 c-32 c-24 c-8"
+      ],
+      "comparison": {
+        "bytes": 361,
+        "raw_equal_bytes": 342,
+        "relocation_bytes": 20,
+        "non_relocation_bytes": 341,
+        "equal_non_relocation_bytes": 341,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          23,
+          24,
+          25,
+          26,
+          30,
+          31,
+          32,
+          33,
+          51,
+          52,
+          53,
+          54,
+          137,
+          138,
+          139,
+          140,
+          346,
+          347,
+          348
+        ],
+        "non_relocation_difference_offsets": []
+      },
+      "target_body_sha256": "32358ae01647a6f1bba4ec0217594df0f4206e3851500efeed90963106957a39",
+      "destinations": [
+        6290950,
+        105122440,
+        34314944,
+        105794816,
+        48440752
+      ],
+      "helpers": [
+        {
+          "start": 34314944,
+          "symbol": "_ZN106_$LT$serde..private..de..content..ContentDeserializer$LT$E$GT$$u20$as$u20$serde_core..de..Deserializer$GT$18deserialize_struct",
+          "target_size": 5416,
+          "source_size": 6087,
+          "target_sha256": "38317efe454a5f3b2c58ee61abd8fb65ce135c407680a6cc7e25b612c5b48412",
+          "source_sha256": "93c5d6298d624cc5d110f83ff6eba0b657c5ea514a0fe87ae749a26ff155060e"
+        },
+        {
+          "start": 48440752,
+          "symbol": "_ZN66_$LT$serde_json..error..Error$u20$as$u20$serde_core..de..Error$GT$6custom",
+          "target_size": 228,
+          "source_size": 258,
+          "target_sha256": "051e923d8600645aeb0b279129e8b2a43af6dcc7b7d01acffa176dd93dea7337",
+          "source_sha256": "86ebe055d2c0331bab5b6e2614b723c8a8997c91c4aaffefaa6298a7e30cc5b2"
+        }
+      ],
+      "controls": []
+    },
+    {
+      "cfi": [
+        "LOC CFA rbx rbp r12 r13 r14 r15 ra",
+        "+0 rsp+8 u u u u u u c-8",
+        "+1 rsp+16 u u u u u u c-8",
+        "+3 rsp+24 u u u u u u c-8",
+        "+5 rsp+32 u u u u u u c-8",
+        "+7 rsp+40 u u u u u u c-8",
+        "+9 rsp+48 u u u u u u c-8",
+        "+a rsp+56 u u u u u u c-8",
+        "+11 rsp+336 c-56 c-16 c-48 c-40 c-32 c-24 c-8",
+        "+b3 rsp+56 c-56 c-16 c-48 c-40 c-32 c-24 c-8",
+        "+b4 rsp+48 c-56 c-16 c-48 c-40 c-32 c-24 c-8",
+        "+b6 rsp+40 c-56 c-16 c-48 c-40 c-32 c-24 c-8",
+        "+b8 rsp+32 c-56 c-16 c-48 c-40 c-32 c-24 c-8",
+        "+ba rsp+24 c-56 c-16 c-48 c-40 c-32 c-24 c-8",
+        "+bc rsp+16 c-56 c-16 c-48 c-40 c-32 c-24 c-8",
+        "+bd rsp+8 c-56 c-16 c-48 c-40 c-32 c-24 c-8",
+        "+be rsp+336 c-56 c-16 c-48 c-40 c-32 c-24 c-8"
+      ],
+      "comparison": {
+        "bytes": 340,
+        "raw_equal_bytes": 320,
+        "relocation_bytes": 20,
+        "non_relocation_bytes": 320,
+        "equal_non_relocation_bytes": 320,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          23,
+          24,
+          25,
+          26,
+          30,
+          31,
+          32,
+          33,
+          51,
+          52,
+          53,
+          54,
+          122,
+          123,
+          124,
+          125,
+          331,
+          332,
+          333,
+          334
+        ],
+        "non_relocation_difference_offsets": []
+      },
+      "target_body_sha256": "5352950563f8e22b79cde8f42f1abadf729c3ca7e1d2dedad3ec9860e7aad91e",
+      "destinations": [
+        8111113,
+        105343584,
+        61053840,
+        105794816,
+        50618864
+      ],
+      "helpers": [
+        {
+          "start": 61053840,
+          "symbol": "_ZN106_$LT$serde..private..de..content..ContentDeserializer$LT$E$GT$$u20$as$u20$serde_core..de..Deserializer$GT$18deserialize_struct",
+          "target_size": 7095,
+          "source_size": 6699,
+          "target_sha256": "65c8b43c377f28efe174de4629ac07f63e7adb749acf0a4cd2a95318a6825245",
+          "source_sha256": "6bba1ac404f823cdae0ab8aaa22128d056be442615ea55df05f40a1acacad58b"
+        },
+        {
+          "start": 50618864,
+          "symbol": "_ZN66_$LT$rmp_serde..decode..Error$u20$as$u20$serde_core..de..Error$GT$6custom",
+          "target_size": 218,
+          "source_size": 248,
+          "target_sha256": "291045d67a1ffbd61ae28f51c8f4bfd124826d770df2a5e79f2edf54bb574fc2",
+          "source_sha256": "e08222daed1067685304a6a91c2cec769bcdaa2101c30522a03ce7eea1eae3e6"
+        }
+      ],
+      "controls": [
+        {
+          "start": 63223104,
+          "target_size": 332,
+          "source_size": 328,
+          "source_sha256": "4f9a5c9be9f323d85d3d534115bcad2dd1ba24d911077ca1d5bf492a85bd33b5",
+          "target_sha256": "309f71a37d0d52bb0bb85756b3b8d1eabe4f881a1646bfc05e1958f1490ba573"
+        },
+        {
+          "start": 43168880,
+          "target_size": 366,
+          "source_size": 340,
+          "source_sha256": "f1dd41a30c20582e691c64f2e7032cd1d580482cdc5b825bb6459d67298a0b91",
+          "target_sha256": "df6fc2119c444275cf93d6d7f19dfd4ac58254c2a79ed56aa189491e2d086fab"
+        }
+      ]
+    }
+  ]
+}
