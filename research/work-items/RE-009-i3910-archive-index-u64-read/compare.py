@@ -138,6 +138,11 @@ def normalized_symbol(symbol):
     symbol = re.sub(r"17h[0-9a-f]{16}E", "17hE", symbol)
     symbol = re.sub(r"\.llvm\.\d+", ".llvm.N", symbol)
     symbol = re.sub(r"^\.Lanon\.[0-9a-f]+\.(\d+)$", r".Lanon.HASH.\1", symbol)
+    symbol = re.sub(
+        r"^anon\.[0-9a-f]{32}\.(\d+)\.llvm\.N$",
+        r"anon.HASH.\1.llvm.N",
+        symbol,
+    )
     return symbol
 
 
