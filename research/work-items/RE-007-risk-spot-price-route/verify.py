@@ -14,6 +14,7 @@ from elftools.elf.elffile import ELFFile
 
 sys.path.insert(0, 'tools')
 from byte_progress import compare
+from spot_object_witness import witnesses, verify_report
 
 PACKET = Path(__file__).resolve().parent.relative_to(Path.cwd())
 NODE = Path("artifacts/node/115/hl-node")
@@ -24,6 +25,23 @@ DEST = [0x47172c0, 0x3ed2180] * 2 + [0x47172c0, 0x3ed2b10, 0x64e4e90,
         0x6476678, 0x64df620] * 2 + [0x6493b30, 0x64df620] * 2
 DIFF = [0x1bf, 0x1c3, 0x1d0, 0x1dc, 0x1e1, 0x25f, 0x26f, 0x270, 0x274,
         0x275, 0x279, 0x282, 0x288]
+
+
+# Original records.json and the compiler definitions observed at two roots.
+REPORT_SHA = '9ccafe715e5414421f4cbfe3ad980d67a12942941df0d9f3efa924d26000c13f'
+HELPERS = {
+    99: ('17h188ecb07aa4495afE',
+          '3885f83d44bcb85a1e2f42c0e2d791ca3c776420c76e25eda9858f18e6fb7425',
+          '402e5ff36611639dc7b1934fa3b2fde3528e060662d176f197e76cd97c3ae8fc'),
+    115: ('17h903b5f73dad4b455E',
+           '9b513b53586a48abd7850782e3686c1c3d9cff170dc4e47387a7cc28362c7ae6',
+           'd9a39ffb6a1b20538bd7e22ec4aff1684102c70208699aee8e3ade7ee5f03fa0'),
+    392: ('17h26d4dd95bb251a46E',
+           'feb74ae230711d0b173ee1a353f53ae101f4a5bcccad31e93ba5a83340c6d6c8',
+           'd9a39ffb6a1b20538bd7e22ec4aff1684102c70208699aee8e3ade7ee5f03fa0'),
+}
+HELPERS[240] = HELPERS[376] = HELPERS[99]
+HELPERS[256] = HELPERS[115]
 
 
 def sha(data):
@@ -65,7 +83,7 @@ def build():
             name = label.name or obj.get_section(label["st_shndx"]).name
             fields.append(dict(offset=rel["r_offset"], kind=rel["r_info_type"],
                                width=4, addend=rel["r_addend"], symbol=name))
-        return sec.data(), fields, unwind(path, 0)
+        return sec.data(), fields, unwind(path, 0), witnesses([obj], obj, sec, HELPERS)
 
 
 def check(body, target, fields):
@@ -95,7 +113,7 @@ def main():
     print("RE-007", DIGEST, "capstone", capstone.__version__, flush=True)
     built = build()
     assert built == build()
-    body, fields, rows = built
+    body, fields, rows, helpers = built
     assert len(rows) > 1 and rows == unwind(NODE, START)
     print("Two builds identical, equal CFI rows", len(rows)-1)
     dynamic = sp.check_output(["readelf", "-Wr", NODE], text=True)
@@ -136,6 +154,7 @@ def main():
     record = dict(start=START, end=END, target_sha256=DIGEST, source_offset=0,
                   source_body_sha256=sha(body), target_body_sha256=sha(target),
                   cfi=rows, relocations=fields, destinations=list(map(hex, DEST)), comparison=result)
+    record = verify_report(record, helpers, HELPERS, REPORT_SHA)
     for filename, payload in [("route.bin",body), ("records.json",(json.dumps(record,indent=2)+"\n").encode())]:
         if sys.argv[1:] == ["--write"]:
             (PACKET / filename).write_bytes(payload)

@@ -95,3 +95,29 @@ No claim of full parallel collector, helper, reporting, data, vtable, unwind
 or ELF identity. No gate change. Next isolate the selected-set drop in a
 separate codegen unit and check whether its unwind edge restores the third
 cleanup call and stack reuse.
+
+## RE-007 #3916 · Offline replay at two checkout roots
+
+On b911b79cf6, rustc 1.95.0 reproduced the saved function bytes but
+a direct `records.json` comparison failed. Two offline builds per root
+isolated the report drift to compiler disambiguators at six PLT32 fields.
+The [object checks](../RE-007-risk-spot-price-route/spot_object_witness.py) require the exact E8 call encoding,
+-4 addend, symbol stem, unique function definition, helper code and
+outgoing relocation evidence before restoring a name ending in a copy.
+Repeated symbols must map one to one. The entire restored JSON must
+match the archived digest and file. [Replay log](replay.log) records
+both fresh report hashes and names plus corruption controls.
+
+The +83 select and +478 remove calls resolve to 509-byte and 5-byte
+helpers. The latter jumps to a 977-byte `swap_remove`. The former uses a
+753-byte `par_extend`. Their emitted bytes are pinned too. For `dying_next`
+the Rust names stay exact. Only the common decimal LLVM suffix varies
+at +393, +679, +919 and +999, with +393 repeated at +999. Two bodies
+are 938 bytes but have different digests, and the third is 958 bytes.
+Their panic locations resolve to the same 24-byte records and filename.
+The 1103 vs 1061 byte mismatch and different CFA rows remain. No mask,
+alignment or qualification change.
+
+These helper fingerprints compare current source objects across roots.
+The original packet retained the caller and report, not the old helper
+objects. They do not establish target helper identity or add gate credit.

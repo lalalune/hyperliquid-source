@@ -596,7 +596,7 @@ def run_rebuild(write: bool = False) -> dict:
         cov = byte_progress.load_coverage(
             ROOT,
             str(reg_path.relative_to(ROOT)),
-            [{"id": "bridge", "artifact": "node115"}],
+            json.loads((ROOT / "research/components.json").read_text(encoding="utf-8"))["components"],
         )
         bcov = cov["components"]["bridge"]
         check(bcov["windows"] == len(records), f"Expected {len(records)} staged windows")
