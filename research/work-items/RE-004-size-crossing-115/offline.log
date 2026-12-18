@@ -1,0 +1,29 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+3.12.3 5.0.7 0.33
+281cafa394b71a07687b86d468bf201f40dced5944e7ab321ed64b93d339e146  research/work-items/RE-004-size-crossing-115/sign.rs
+
+running 5 tests
+test tests::layout ... ok
+test tests::low_dword_and_duplicates ... ok
+test tests::reach_and_cross ... ok
+test tests::saturation_does_not_change_sign ... ok
+test tests::size_too_large - should panic ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+RE-004 #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+0x6482770 l1/src/qtys/impl_sz.rs 39 1
+0x6482758 l1/src/qtys/mod.rs 848 1
+0x5901dd0 0x590325f call 0x50ebc20
+0x5909b30 0x590afbf call 0x50ebc20
+BTreeMap::insert source / target [489, 547]
+0x50ebc20 FDE 0xf51700 raw 492 placed 530 CIE/CFI equal mutations rejected 530 including masked 40
+0x41d5100 FDE 0xe7f0ec raw 263 placed 293 CIE/CFI equal mutations rejected 293 including masked 32
+bodies.bin e3f96874340ec9d529a33957f933f8de8bdd35d0c85c564a8717013f1c2097e7
+records.json 3d2e1f16695dbbaf669b272cbe1be3e821d5e45dc3bbdbf01be187b700e11f7d

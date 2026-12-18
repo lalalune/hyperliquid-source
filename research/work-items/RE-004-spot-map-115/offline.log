@@ -1,0 +1,44 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+3.12.3 5.0.7 0.33
+debfb2d06ece3cdd5c0ac8ecc0b8accb29ca19cd63a49b5fdacc11f754c41cbd  research/work-items/RE-004-spot-map-115/map.rs
+7f20d9b101c394aacccc52a82245b2bec70a81be4085487de92e8b233ee9ac6d  research/work-items/RE-004-spot-map-115/base.rs
+c8f299194b0bf68c854fc4bb5ee86f950fa800853c676d9a251cbf84c4dd2b7d  research/work-items/RE-004-spot-map-115/tests.rs
+0a041fb0cefbb64cf0e4c48692b77cfe80beea1e3de9abda7b71cfe0c2be6a21  research/work-items/RE-004-i3908-b19-wire-asset-and-scaled-product/harness/Cargo.lock
+
+running 7 tests
+test tests::conversion_error_precedes_all_writes ... ok
+test tests::invalid_scale_unwinds_even_for_zero ... ok
+test tests::overflow_reports_then_clamps ... ok
+test tests::product_error_retains_first_write ... ok
+test tests::snapshot_precedes_both_updates ... ok
+test tests::strides_and_niches ... ok
+test tests::underflow_skips_just_one_store ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+RE-004 #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+0x3d19df0 call 0x46decb0
+0x3d19e00 call 0x46e0fe0
+0x3d19e15 cmp rax, 2
+0x3d19fcf call 0x449bbc0
+0x3d19fdc cmp rbx, 2
+0x3d19fe2 mov byte ptr [r14 + 8], 0x11
+0x3d19fe7 mov qword ptr [r14], 3
+0x46ded6f 6 0x64e4ed8 0x3c4b1a0 cleanup 0x46df12b
+0x46deddf 6 0x64e4ed8 0x3c4b1a0 cleanup 0x46df11c
+0x46df08f 15 0x64e4ea8 0x4524e40 cleanup 0x46df12b
+0x46df0b1 15 0x64e4ea8 0x4524e40 cleanup 0x46df11c
+0x46df0d3 15 0x64e4ea8 0x4524e40 cleanup 0x46df12b
+0x46df0f5 15 0x64e4ea8 0x4524e40 cleanup 0x46df11c
+0x3c4b1a0 raw 196 placed 212 mutations rejected 212 CFI padding 4
+0x46e9fc0 raw 87 placed 95 mutations rejected 95 CFI padding 0
+unwind by instruction index {'sites': [[0, 43, None], [43, 44, 256], [68, 69, 252], [69, 223, None], [223, 226, 256], [230, 233, 252], [237, 240, 256], [244, 247, 252], [247, 267, None]], 'after_stack_restore': 209} swapped cleanup rejected
+0x46decb0 extent mismatch 1200 vs 1201, no credit 267 instructions 29 differences 23 reference mutations rejected
+differing instruction indices [32, 33, 34, 35, 46, 49, 52, 54, 55, 84, 87, 98, 123, 124, 125, 128, 130, 174, 175, 176, 177, 184, 187, 189, 201, 226, 228, 240, 242]
+records.json 48d3f5093deed508baebd52e97dd18d528eee51ae4ee5314b20fea96eaa8fd53
