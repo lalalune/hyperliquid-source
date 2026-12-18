@@ -1,0 +1,179 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "target_start": "0x22ed900",
+  "target_body_sha256": "d1f1a85d0d1ffb28672f9f46425eac307730fda602794a0345287c7950a51d11",
+  "source_sha256": "bf011817fd79f835147411f58c953bc976425b9efc0265db106c407c448c0fb8",
+  "object_hex": "55415741564154534883ec5089d54889fb4c8b36450fb6be9a0b00004183be80000000010f85de000000498b8e8800000048894c24084d8ba6900500004c89e048f7d80f8179000000498b86980500004885c00f84af000000498b96a0050000440fb780ba0000004589c141c1e10348c7c7a8ffffff48c7c6ffffffff0f1f004d8d14394983faa87425483b4cf010410f97c24180da004883c7f848ffc64180fa0174dc450fb6c24585c07460eb034c89c64883ea017250488b84f0c0000000eb9e498dbe90050000488d742408ff1500000000a8017530493b96a80500007327490396a005000031c04c39e2490f43c44829c2498b869805000048c1e2044801d04883c008eb084531c0eb0c4829f84c8b0841b801000000498db6880d0000410fb6d74c8d7c24104c89ff4c89f1ff1500000000400fb6cd4889df4c89fe4c89f2ff15000000004889d84883c4505b415c415e415f5dc3",
+  "fields": [
+    [
+      208,
+      9,
+      "find",
+      -4
+    ],
+    [
+      305,
+      9,
+      "stage",
+      -4
+    ],
+    [
+      324,
+      9,
+      "consume",
+      -4
+    ]
+  ],
+  "target_loop": "440fb788ba0000004589ca41c1e20348c7c7a8ffffff48c7c6ffffffff0f1f004d8d1c3a4983fba87425483b4cf010410f97c34180db004883c7f848ffc64180fb0174dc450fb6cb4585c97469eb034c89ce4883ea010f821c060000488b84f0c0000000eb9a",
+  "anchors": [
+    {
+      "36624664": "movabs rbp, 0x8000000000000000",
+      "36624674": "mov r14, qword ptr [rsi]",
+      "36624685": "cmp dword ptr [r14 + 0x80], 1",
+      "36624693": "jne 0x22ed9d6",
+      "36624699": "mov rcx, qword ptr [r14 + 0x88]",
+      "36624714": "mov r15, qword ptr [r14 + 0x590]",
+      "36624721": "cmp r15, rbp",
+      "36624724": "jne 0x22ed9db",
+      "36624730": "mov rax, qword ptr [r14 + 0x598]",
+      "36624737": "test rax, rax",
+      "36624740": "je 0x22ed9d6",
+      "36624742": "mov rdx, qword ptr [r14 + 0x5a0]",
+      "36624749": "xor r8d, r8d",
+      "36624854": "xor r8d, r8d",
+      "36624857": "jmp 0x22eda32",
+      "36626408": "jmp 0x22eda32",
+      "36624934": "sub rax, rdi",
+      "36624937": "mov r9, qword ptr [rax]",
+      "36624940": "mov r8d, 1",
+      "36624967": "call qword ptr [rip + 0x41f74f3]"
+    },
+    {
+      "17": "mov r14, qword ptr [rsi]",
+      "28": "cmp dword ptr [r14 + 0x80], 1",
+      "36": "jne 0x108",
+      "42": "mov rcx, qword ptr [r14 + 0x88]",
+      "54": "mov r12, qword ptr [r14 + 0x590]",
+      "61": "mov rax, r12",
+      "64": "neg rax",
+      "67": "jno 0xc2",
+      "73": "mov rax, qword ptr [r14 + 0x598]",
+      "80": "test rax, rax",
+      "83": "je 0x108",
+      "89": "mov rdx, qword ptr [r14 + 0x5a0]",
+      "264": "xor r8d, r8d",
+      "267": "jmp 0x119",
+      "269": "sub rax, rdi",
+      "272": "mov r9, qword ptr [rax]",
+      "275": "mov r8d, 1",
+      "303": "call qword ptr [rip]"
+    }
+  ],
+  "instructions": [
+    [
+      "movzx",
+      "r9d, word ptr [rax + 0xba]"
+    ],
+    [
+      "mov",
+      "r10d, r9d"
+    ],
+    [
+      "shl",
+      "r10d, 3"
+    ],
+    [
+      "mov",
+      "rdi, 0xffffffffffffffa8"
+    ],
+    [
+      "mov",
+      "rsi, 0xffffffffffffffff"
+    ],
+    [
+      "nop",
+      "dword ptr [rax]"
+    ],
+    [
+      "lea",
+      "r11, [r10 + rdi]"
+    ],
+    [
+      "cmp",
+      "r11, -0x58"
+    ],
+    [
+      "je",
+      "20"
+    ],
+    [
+      "cmp",
+      "rcx, qword ptr [rax + rsi*8 + 0x10]"
+    ],
+    [
+      "seta",
+      "r11b"
+    ],
+    [
+      "sbb",
+      "r11b, 0"
+    ],
+    [
+      "add",
+      "rdi, -8"
+    ],
+    [
+      "inc",
+      "rsi"
+    ],
+    [
+      "cmp",
+      "r11b, 1"
+    ],
+    [
+      "je",
+      "6"
+    ],
+    [
+      "movzx",
+      "r9d, r11b"
+    ],
+    [
+      "test",
+      "r9d, r9d"
+    ],
+    [
+      "je",
+      "hit"
+    ],
+    [
+      "jmp",
+      "21"
+    ],
+    [
+      "mov",
+      "rsi, r9"
+    ],
+    [
+      "sub",
+      "rdx, 1"
+    ],
+    [
+      "jb",
+      "miss"
+    ],
+    [
+      "mov",
+      "rax, qword ptr [rax + rsi*8 + 0xc0]"
+    ],
+    [
+      "jmp",
+      "0"
+    ]
+  ],
+  "signed_control": "55415741564154534883ec5089d54889fb4c8b36450fb6be9a0b00004183be80000000010f85e1000000498b8e8800000048894c24084d8ba6900500004c89e048f7d80f817c000000498b86980500004885c00f84b2000000498b96a0050000440fb780ba0000004589c141c1e10348c7c7a8ffffff48c7c6ffffffff0f1f004d8d14394983faa87428483b4cf010410f9cc3410f9fc24528da4883c7f848ffc64180fa0174d9450fb6c24585c07460eb034c89c64883ea017250488b84f0c0000000eb9b498dbe90050000488d742408ff1500000000a8017530493b96a80500007327490396a005000031c04c39e2490f43c44829c2498b869805000048c1e2044801d04883c008eb084531c0eb0c4829f84c8b0841b801000000498db6880d0000410fb6d74c8d7c24104c89ff4c89f1ff1500000000400fb6cd4889df4c89fe4c89f2ff15000000004889d84883c4505b415c415e415f5dc3",
+  "cases": 510,
+  "surviving_changes": [
+    30
+  ]
+}
