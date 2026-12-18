@@ -50,14 +50,14 @@ Byte figures include open-source dependency windows; see the generated tables be
 | --- | ---: | ---: |
 | Milestones with complete evidence | 31 of 102 | **30%** |
 | Node code matched | 18.8 of 24.4 MB | **77%** |
-| All code matched, including libraries | 67.0 of 83.7 MB | 80% |
+| All code matched, including libraries | 67.1 of 83.7 MB | 80% |
 | Modules that build | 23 of 23 | 100% |
 | Modules finished | 1 of 23 | 4% |
 | Delivery requirements met | 3 of 9 | 33% |
 
 The low end counts only milestones with evidence for their full scope. The high end is the share of
 known node code with a matching rebuild. Code counts as matched when it equals the original after
-masking linked addresses. Another 11.1 MB is not yet assigned to a module or a matched library.
+masking linked addresses. Another 11.0 MB is not yet assigned to a module or a matched library.
 
 ## Progress by module
 
@@ -65,27 +65,27 @@ masking linked addresses. Another 11.1 MB is not yet assigned to a module or a m
 | --- | ---: | ---: | ---: |
 | [Global configuration](docs/COMPONENTS.md#constants) | **100%** | 45 of 45 | 37 KB |
 | [Serialization fork](docs/COMPONENTS.md#serialization) | **99%** | 192 of 193 | 102 KB |
-| [Action wire and signing](docs/COMPONENTS.md#action-wire) | **86%** | 4,023 of 4,340 | 4,536 KB |
-| [Assets and fixed-point quantities](docs/COMPONENTS.md#assets) | **84%** | 744 of 792 | 767 KB |
+| [Action wire and signing](docs/COMPONENTS.md#action-wire) | **86%** | 4,025 of 4,341 | 4,539 KB |
+| [Assets and fixed-point quantities](docs/COMPONENTS.md#assets) | **84%** | 745 of 793 | 768 KB |
 | [Staking and validator lifecycle](docs/COMPONENTS.md#staking) | **83%** | 736 of 768 | 1,122 KB |
 | [Fees and volume](docs/COMPONENTS.md#fees) | **83%** | 392 of 421 | 454 KB |
 | [Storage and snapshots](docs/COMPONENTS.md#storage) | **83%** | 126 of 147 | 115 KB |
 | [Vaults and subaccounts](docs/COMPONENTS.md#vaults) | **81%** | 259 of 287 | 371 KB |
-| [Action dispatch and handlers](docs/COMPONENTS.md#action-dispatch) | **81%** | 655 of 715 | 809 KB |
+| [Action dispatch and handlers](docs/COMPONENTS.md#action-dispatch) | **81%** | 658 of 718 | 811 KB |
 | [HyperEVM execution](docs/COMPONENTS.md#evm) | **80%** | 528 of 585 | 1,121 KB |
-| [Remaining L1 state helpers](docs/COMPONENTS.md#l1-shared) | **80%** | 561 of 605 | 811 KB |
+| [Remaining L1 state helpers](docs/COMPONENTS.md#l1-shared) | **80%** | 562 of 605 | 811 KB |
 | [Bridge and withdrawals](docs/COMPONENTS.md#bridge) | **78%** | 336 of 373 | 372 KB |
-| [Network transport](docs/COMPONENTS.md#transport) | **77%** | 239 of 258 | 168 KB |
-| [Foundation utilities](docs/COMPONENTS.md#foundation) | **75%** | 5,930 of 6,482 | 5,912 KB |
+| [Network transport](docs/COMPONENTS.md#transport) | **77%** | 240 of 259 | 169 KB |
+| [Foundation utilities](docs/COMPONENTS.md#foundation) | **75%** | 5,935 of 6,481 | 5,907 KB |
 | [DEX registry](docs/COMPONENTS.md#dex-registry) | **71%** | 622 of 739 | 962 KB |
 | [Clearinghouses and risk](docs/COMPONENTS.md#risk) | **70%** | 866 of 976 | 717 KB |
 | [Block execution and state](docs/COMPONENTS.md#abci) | **69%** | 2,150 of 2,360 | 1,147 KB |
 | [Order books and matching](docs/COMPONENTS.md#orderbook) | **68%** | 1,183 of 1,338 | 1,891 KB |
 | [EVM JSON-RPC](docs/COMPONENTS.md#evm-rpc) | **67%** | 154 of 170 | 263 KB |
-| [Info API](docs/COMPONENTS.md#info-api) | **50%** | 540 of 647 | 487 KB |
+| [Info API](docs/COMPONENTS.md#info-api) | **50%** | 541 of 648 | 487 KB |
 | [Consensus](docs/COMPONENTS.md#consensus) | **45%** | 689 of 786 | 628 KB |
-| [Exchange orchestration](docs/COMPONENTS.md#exchange) | **42%** | 742 of 1,065 | 2,310 KB |
-| [Node runtime and gossip](docs/COMPONENTS.md#node-runtime) | **32%** | 740 of 1,003 | 1,322 KB |
+| [Exchange orchestration](docs/COMPONENTS.md#exchange) | **42%** | 746 of 1,069 | 2,313 KB |
+| [Node runtime and gossip](docs/COMPONENTS.md#node-runtime) | **32%** | 740 of 1,002 | 1,321 KB |
 
 These percentages measure matching code, not tested behavior. Totals can change as functions are assigned.
 See the [detailed progress tables](docs/PROGRESS.md) for gates, libraries and byte counts.
