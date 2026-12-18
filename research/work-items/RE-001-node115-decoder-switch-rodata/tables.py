@@ -15,7 +15,7 @@ import objdump_check
 
 REPORT = (HERE / "records.json").relative_to(ROOT).as_posix()
 SOURCE = (HERE / "linked.bin").relative_to(ROOT).as_posix()
-BUILDS = ["rmp", "json", "second"]
+BUILDS = ["rmp", "json", "second", "pair", "state", "evm", "state-json", "orders", "rows"]
 
 
 def consumers(node, discover, taken):
@@ -101,7 +101,9 @@ def compare(out, discover):
 def twins(results):
     for a, b, c in ((0x4e9518, 0x74167c, 0x873bd0),
                     (0x5a9180, 0x716ca8, 0x8a2e0c),
-                    (0x5deaac, 0x7a58f8, 0x92dfcc)):
+                    (0x5deaac, 0x7a58f8, 0x92dfcc),
+                    (0x4d44a4, 0x741ea4, 0x8dbb90),
+                    (0x5b1294, 0x713774, 0x8e4cac)):
         first, body = results[a]
         for dst in (b, c):
             r, other = results[dst]

@@ -16,3 +16,10 @@ build() {
 for format in rmp json second; do
     CARGO_PROFILE_RELEASE_CODEGEN_UNITS=16 build "$format" RE-002-node115-serde-family-b/harness --features "$format,content"
 done
+build pair RE-008-alt-pair-contexts/harness
+s=RE-008-alt-state-type-decoders/harness
+build state "$s/state" --features full
+build evm "$s/evm"
+build state-json "$s/state" --features json
+build orders RE-008-fam-a-order-decoders/state
+build rows RE-008-node115-vendored-p02-decoders/harness
