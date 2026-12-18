@@ -50,14 +50,14 @@ Byte figures include open-source dependency windows; see the generated tables be
 | --- | ---: | ---: |
 | Milestones with complete evidence | 31 of 102 | **30%** |
 | Node code matched | 17.4 of 24.0 MB | **73%** |
-| All code matched, including libraries | 64.2 of 83.7 MB | 77% |
+| All code matched, including libraries | 64.3 of 83.7 MB | 77% |
 | Modules that build | 23 of 23 | 100% |
 | Modules finished | 1 of 23 | 4% |
 | Delivery requirements met | 3 of 9 | 33% |
 
 The low end counts only milestones with evidence for their full scope. The high end is the share of
 known node code with a matching rebuild. Code counts as matched when it equals the original after
-masking linked addresses. Another 12.8 MB is not yet assigned to a module or a matched library.
+masking linked addresses. Another 12.7 MB is not yet assigned to a module or a matched library.
 
 ## Progress by module
 

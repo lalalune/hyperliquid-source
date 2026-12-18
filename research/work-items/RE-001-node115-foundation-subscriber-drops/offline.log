@@ -1,0 +1,53 @@
+RE-001 #3906 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 pyelftools 0.33
+rustc 1.95.0 (59807616e 2026-04-14)
+caller 0x5a4e8b6 ff15048aa900 0x64e72c0 -> 0x5a8c530
+caller 0x5a4ea3a ff158088a900 0x64e72c0 -> 0x5a8c530
+direct 0x5a8c5ef e86c4c7cff 0x5251260
+direct 0x5a8c60f e82cc6d4ff 0x57d8c40
+direct 0x5a8c61a e821c6d4ff 0x57d8c40
+direct 0x5a8c79c e89fc4d4ff 0x57d8c40
+slice one unit, two units, repeat [116, 330, 330]
+0x5251260 0x525139c 0x2c7a0 _ZN99_$LT$alloc..collections..btree..map..IntoIter$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17he1a093495ffb9cd7E 9f57f2a18813ef7464cd04b37edd58877d38a5ff7b0b202379b6d8d8910246e3
+FDE 0x1337278 CFI target/source 420e10420e18420e20420e28410e30440e5083068c058d048e038f0202ef0e30410e28420e20420e18420e10420e08410e5000 420e10420e18420e20420e28410e30440e5083068c058d048e038f0202ef0e30410e28420e20420e18420e10420e08410e5000 LSDA ff9b250120007b00007b568b0200ed0106860200970209b00201a00208b60201a8021400007f0000
+field 25 4 -4 _ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$10dying_next17hb80bc2b63d678a9fE.llvm.7792749611905892521 0x2c400 0x51e8020 -
+field 46 9 -4 _ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17h0c8303ba900a34e8E 0xb9480 0x64e5b80 0x5a8bd00
+field 71 4 -4 _ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$10dying_next17hb80bc2b63d678a9fE.llvm.7792749611905892521 0x2c400 0x51e8020 -
+field 124 4 -4 _ZN5tokio4sync4mpsc4list11Tx$LT$T$GT$5close17h8d2eb42cad27c30cE 0x2c0a0 0x581b8c0 -
+field 284 9 -4 _ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17h0c8303ba900a34e8E 0xb9480 0x64e5b80 0x5a8bd00
+field 292 4 -4 _ZN4core3ptr210drop_in_place$LT$$LT$alloc..collections..btree..map..IntoIter$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$..drop..DropGuard$LT$$u5b$u8$u3b$$u20$20$u5d$$C$main..Subscriber$C$alloc..alloc..Global$GT$$GT$17hfb58a81991834130E.llvm.7792749611905892521 0x2c2d0 0x51bef80 -
+field 300 4 -4 _Unwind_Resume 0xb0b40 0x63f0a50 -
+field 306 9 -4 _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup 0xb9358 0x64df4c0 0x1680cab
+field 312 9 -4 _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup 0xb9358 0x64df4c0 0x1680cab
+raw 283 of 316 outside 280 flips rejected 316
+0x51bef80 0x51bf0a9 0x2c2d0 _ZN4core3ptr210drop_in_place$LT$$LT$alloc..collections..btree..map..IntoIter$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$..drop..DropGuard$LT$$u5b$u8$u3b$$u20$20$u5d$$C$main..Subscriber$C$alloc..alloc..Global$GT$$GT$17hfb58a81991834130E.llvm.7792749611905892521 02db2da1b348a0587260fccc8c7e1f38501bfa2c818e21885155ddddc760894e
+FDE 0x132c3e0 CFI target/source 420e10420e18420e20420e28410e30440e5083068c058d048e038f0202ef0e30410e28420e20420e18420e10420e08410e5000 420e10420e18420e20420e28410e30440e5083068c058d048e038f0202ef0e30410e28420e20420e18420e10420e08410e5000 LSDA ff9b1d0119007b00007b56860200d101410000920209a302019b020e00007f00
+field 25 4 -4 _ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$10dying_next17hb80bc2b63d678a9fE.llvm.7792749611905892521 0x2c400 0x51e8020 -
+field 46 9 -4 _ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17h0c8303ba900a34e8E 0xb9480 0x64e5b80 0x5a8bd00
+field 71 4 -4 _ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$10dying_next17hb80bc2b63d678a9fE.llvm.7792749611905892521 0x2c400 0x51e8020 -
+field 124 4 -4 _ZN5tokio4sync4mpsc4list11Tx$LT$T$GT$5close17h8d2eb42cad27c30cE 0x2c0a0 0x581b8c0 -
+field 279 9 -4 _ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17h0c8303ba900a34e8E 0xb9480 0x64e5b80 0x5a8bd00
+field 287 4 -4 _Unwind_Resume 0xb0b40 0x63f0a50 -
+field 293 9 -4 _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup 0xb9358 0x64df4c0 0x1680cab
+raw 271 of 297 outside 269 flips rejected 297
+0x57d8c40 0x57d8d8a 0x2be50 _ZN4core3ptr82drop_in_place$LT$$u5b$$LP$$u5b$u8$u3b$$u20$20$u5d$$C$main..Subscriber$RP$$u5d$$GT$17h25c912694c1a8a8eE af094f2c567ae16568d47dfb21b4e8f4d9ea88c13d2560373e4dc034e0128888
+FDE 0x1377950 CFI target/source 410e10420e18420e20420e28420e30410e38410e4083078c068d058e048f03860202e50e38410e30420e28420e20420e18420e10410e08410e4000 410e10420e18420e20420e28420e30410e38410e4083078c068d058e048f03860202e50e38410e30420e28420e20420e18420e10410e08410e4000 LSDA ff9b21011c6d54800200de0109fb01008d0209be0201a5020cc40201b1021900007f0000
+field 110 4 -4 _ZN5tokio4sync4mpsc4list11Tx$LT$T$GT$5close17h8d2eb42cad27c30cE 0x2c0a0 0x581b8c0 -
+field 227 9 -4 _ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17h0c8303ba900a34e8E 0xb9480 0x64e5b80 0x5a8bd00
+field 274 9 -4 _ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17h0c8303ba900a34e8E 0xb9480 0x64e5b80 0x5a8bd00
+field 301 4 27356 _ZN4core3ptr72drop_in_place$LT$$LP$$u5b$u8$u3b$$u20$20$u5d$$C$main..Subscriber$RP$$GT$17h91b844fad34075c3E 0x2bd90 0x57d7ed0 -
+field 314 4 -4 _Unwind_Resume 0xb0b40 0x63f0a50 -
+field 320 9 -4 _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup 0xb9358 0x64df4c0 0x1680cab
+field 326 9 -4 _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup 0xb9358 0x64df4c0 0x1680cab
+raw 310 of 330 outside 302 flips rejected 330
+0x57d7ed0 0x57d7f85 0x2bd90 _ZN4core3ptr72drop_in_place$LT$$LP$$u5b$u8$u3b$$u20$20$u5d$$C$main..Subscriber$RP$$GT$17h91b844fad34075c3E bfdc6710b7eeaf61a85b8ada75cd777603e3488e56740ad20e9ceb7f02c8d604
+FDE 0x1377670 CFI target/source 420e10410e18410e2083038e02027d0e18410e10420e08460e20440e18410e10420e08410e2000 420e10410e18410e2083038e02027d0e18410e10420e08460e20440e18410e10420e08410e2000 LSDA ff9b1901142051920100712d00009e0109af0101a7010e00007f0000
+field 33 4 -4 _ZN5tokio4sync4mpsc4list11Tx$LT$T$GT$5close17h8d2eb42cad27c30cE 0x2c0a0 0x581b8c0 -
+field 134 9 -4 _ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17h0c8303ba900a34e8E 0xb9480 0x64e5b80 0x5a8bd00
+field 163 9 -4 _ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17h0c8303ba900a34e8E 0xb9480 0x64e5b80 0x5a8bd00
+field 171 4 -4 _Unwind_Resume 0xb0b40 0x63f0a50 -
+field 177 9 -4 _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup 0xb9358 0x64df4c0 0x1680cab
+raw 166 of 181 outside 161 flips rejected 181
+already registered 0x51e8020 node115-w20-sysroot-mono-51e8020 source/target 922 938
+already registered 0x581b8c0 node115-w2-thinlto-581b8c0 source/target 450 443
+already registered 0x5a8bd00 node115-dcopy-5a8bd00 source/target 109 109
+four FDEs 1124 raw 1030 outside 1012

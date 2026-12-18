@@ -1,0 +1,35 @@
+RE-001 #3906 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 pyelftools 0.33
+rustc 1.95.0 (59807616e 2026-04-14)
+direct 0x5a5cd2a e871a5ffff 0x5a572a0
+direct 0x5a5cd40 e85ba5ffff 0x5a572a0
+without force-import-all 560
+first import diagnostics 356 sample ['Error importing module: Failed to import function _Unwind_Backtrace due to None', 'Error importing module: Failed to import function _Unwind_DeleteException due to None']
+repeat import diagnostics 356 sample ['Error importing module: Failed to import function _Unwind_Backtrace due to None', 'Error importing module: Failed to import function _Unwind_DeleteException due to None']
+0x5a572a0 0x5a574c1 0x32570 _ZN4core3ptr35drop_in_place$LT$main..Receiver$GT$17hf3308536b073ee9dE 16d16d3982b0ff6fac7521a13221b2bc961e51d5ed440e2b7bb181676240e622
+FDE 0x13a8a4c CFI target/source 410e10420e18420e20420e28420e30410e38470ed00383078c068d058e048f0386020379010e38410e30420e28420e20420e18420e10410e08460ed003470e38410e30420e28420e20420e18420e10410e08410ed00300 410e10420e18420e20420e28420e30410e38470ed00383078c068d058e048f0386020379010e38410e30420e28420e20420e18420e10410e08460ed003470e38410e30420e28420e20420e18420e10410e08410ed00300 LSDA ff9b390134660bcc0300de0103c50300f00130d30300b0022cce0300e90209c70300b2030ecc0300d6030a9b0401e7030a950401f1033000007f0000
+field 109 9 -4 _ZN5tokio4sync6notify11NotifyGuard14notify_waiters17h5ce9d80039b7eb61E 0xd0a70 0x64e01e8 0x5ce57c0
+field 250 4 -4 _ZN5tokio4sync4mpsc4list11Rx$LT$T$GT$3pop17h6da9848a563df16cE 0x31db0 0x5819d10 -
+field 284 4 29388 _ZN4core3ptr32drop_in_place$LT$up..Message$GT$17h7ea6bf983ab88fe2E 0x32330 0x5a4cfe0 -
+field 314 4 -4 _ZN5tokio4sync4mpsc4list11Rx$LT$T$GT$3pop17h6da9848a563df16cE 0x31db0 0x5819d10 -
+field 344 4 29388 _ZN4core3ptr32drop_in_place$LT$up..Message$GT$17h7ea6bf983ab88fe2E 0x32330 0x5a4cfe0 -
+field 366 9 -4 _ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17h5cba5c559b153430E 0xd0a78 0x64e72e0 0x5a8cf40
+field 406 9 -4 _ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17hfb0c16a03f7f9721E 0xd0a80 0x64e6eb0 0x5a8c0f0
+field 430 9 -4 _RNvNtCsjrHSEGnQ3l9_3std7process5abort 0xd0a88 0x64e02e8 0x5c9b050
+field 444 9 -4 _ZN11parking_lot9raw_mutex8RawMutex9lock_slow17ha28b7467eaffdb6aE 0xd0a90 0x64e01f8 0x5bb59d0
+field 476 4 33212 _ZN82_$LT$tokio..sync..mpsc..chan..Rx$LT$T$C$S$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop28_$u7b$$u7b$closure$u7d$$u7d$18Guard$LT$T$C$S$GT$5drain17h640a4f0131c6a20fE 0x33220 0x5a472b0 -
+field 493 9 -4 _ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17h5cba5c559b153430E 0xd0a78 0x64e72e0 0x5a8cf40
+field 521 9 -4 _ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17hfb0c16a03f7f9721E 0xd0a80 0x64e6eb0 0x5a8c0f0
+field 529 4 -4 _Unwind_Resume 0xc7de0 0x63f0a50 -
+field 535 9 -4 _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup 0xd0928 0x64df4c0 0x1680cab
+field 541 9 -4 _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup 0xd0928 0x64df4c0 0x1680cab
+raw 503 of 545 outside 485 flips rejected 545
+helper NotifyGuard14notify_waiters 0x5ce57c0 source/target 1085 1086
+helper 3pop17 0x5819d10 source/target 455 499
+helper up..Message 0x5a4cfe0 source/target 566 445
+helper 9drop_slow 0x5a8cf40 source/target 284 284
+helper 9drop_slow 0x5a8c0f0 source/target 30 30
+helper process5abort 0x5c9b050 source/target 9 9
+helper RawMutex9lock_slow 0x5bb59d0 source/target 1793 1693
+helper 5drain 0x5a472b0 source/target 117 148
+helper panic_in_cleanup 0x1680cab source/target 20 20
+one rust-core FDE 545 raw 503 outside 485
