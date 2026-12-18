@@ -164,3 +164,31 @@ fn facade_counts_rejections_without_consuming_the_global_allowance() {
     assert_eq!(limiter.ip_rejected_bytes(IP), u64::MAX);
     assert_eq!(limiter.global_bytes(), 0);
 }
+
+#[test]
+fn facade_mapped_and_plain_ipv4_share_one_bucket() {
+    // `::ffff:203.0.113.7` (dual-stack socket / proxy spelling) is the
+    // same client as `203.0.113.7`: alternating spellings must not
+    // double the per-IP budget.
+    let plain = IpAddr::V4(Ipv4Addr::new(203, 0, 113, 7));
+    let mapped = IpAddr::V6(Ipv4Addr::new(203, 0, 113, 7).to_ipv6_mapped());
+    let mut limiter = RateLimiter::new(Duration::from_secs(60), 10, u64::MAX, None);
+    let now = Instant::now();
+    assert_eq!(
+        limiter.check_and_charge(plain, 10, now),
+        RateLimitDecision::Allowed
+    );
+    assert_eq!(
+        limiter.check_and_charge(mapped, 1, now),
+        RateLimitDecision::RejectedPerIp
+    );
+    assert_eq!(limiter.ip_bytes(plain), 11);
+    assert_eq!(limiter.ip_bytes(mapped), 11);
+    assert_eq!(limiter.ip_rejected_bytes(plain), 1);
+    assert_eq!(limiter.ip_rejected_bytes(mapped), 1);
+    // A plain IPv6 client keeps its own bucket.
+    assert_eq!(
+        limiter.check_and_charge(IpAddr::V6(Ipv6Addr::LOCALHOST), 10, now),
+        RateLimitDecision::Allowed
+    );
+}

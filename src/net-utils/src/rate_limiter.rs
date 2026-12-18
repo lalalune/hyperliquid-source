@@ -238,6 +238,15 @@ impl RateLimiter {
     }
 
     pub fn check_and_charge(&mut self, ip: IpAddr, bytes: u64, now: Instant) -> RateLimitDecision {
+        // An IPv4-mapped IPv6 address (`::ffff:203.0.113.7`, as a
+        // dual-stack socket or a proxy header spells it) is the same
+        // client as the plain IPv4 form, so keying the per-IP bucket
+        // on the raw `IpAddr` gives that client two buckets and twice
+        // the budget by alternating spellings — the split
+        // `canonical_rate_limit_ip` in info-api's router already
+        // closes for its limiter. Canonicalize the facade key the
+        // same way; plain IPv6 clients keep their own bucket.
+        let ip = ip.to_canonical();
         self.maybe_reset(now);
         let next_global = self.global_bytes.saturating_add(bytes);
         let rejection = if next_global > self.global_bytes_limit {
@@ -258,11 +267,16 @@ impl RateLimiter {
     }
 
     pub fn ip_bytes(&self, ip: IpAddr) -> u64 {
-        self.buckets.usage(&ip).map_or(0, |row| row.amount)
+        self.buckets
+            .usage(&ip.to_canonical())
+            .map_or(0, |row| row.amount)
     }
 
     pub fn ip_rejected_bytes(&self, ip: IpAddr) -> u64 {
-        self.ip_rejected_bytes.get(&ip).copied().unwrap_or(0)
+        self.ip_rejected_bytes
+            .get(&ip.to_canonical())
+            .copied()
+            .unwrap_or(0)
     }
 
     pub fn global_bytes(&self) -> u64 {
