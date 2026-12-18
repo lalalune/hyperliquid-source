@@ -244,9 +244,9 @@ impl DbHome {
 
     /// Select the newest completed checkpoint, then require its regular payload file.
     ///
-    /// Node #115 selects by height and completion marker before the caller reads a
-    /// payload. A missing payload therefore rejects the newest row rather than
-    /// silently selecting an older checkpoint.
+    /// This is the reconstructed local startup policy. The native scanners
+    /// establish marker-complete row discovery, but do not establish native #115
+    /// missing-payload fallback behavior at this boundary.
     pub fn load_latest_checkpoint_with_payload_file(
         &self,
         filename: &str,
