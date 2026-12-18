@@ -1,0 +1,32 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+3.12.3 5.0.7 0.33
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+1fd2bdc9801c50c3d3b997b015d1290db4a97db76dbcd656e1465dc2d38d9c0d  research/work-items/RE-004-node115-perp-amount-linked/perp.rs
+ec6bd97438585c9b137993a022887dabb9d0556bac1214d8682588b6448c5187  research/work-items/RE-004-node115-perp-twap-trigger/census.py
+
+running 5 tests
+test tests::exact_units ... ok
+test tests::forward_bounds ... ok
+test tests::precision_before_reduction_and_bounds ... ok
+test tests::require_row ... ok
+test tests::signed_limits ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+bodies.bin cbc9ca4b466320b32845c9742d2c78b09ab78b8d548b884a30d1a4824b3f9f45
+census.json 53502ce7afac340f04e8d1df5d869afabd867eaf6ddacdbc0be26495954113c2
+RE-004 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 0x22e5380..0x22e5694 two builds agree
+bytes 788
+raw_equal_bytes 757
+relocation_bytes 32
+non_relocation_difference_offsets []
+instructions 197
+callers [{'site': 47406244, 'start': 47405696, 'end': 47409244, 'raw': 'e8d7f65aff'}]
+Rejected 788 bit flips and 8 shifted destinations
+CIE and CFI agree, no LSDA. exclusive limit rejected, length 788

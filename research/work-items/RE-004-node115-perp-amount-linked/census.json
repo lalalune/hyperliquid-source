@@ -1,0 +1,209 @@
+{
+  "target": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "records": [
+    {
+      "fde": 13607724,
+      "cie": 13266648,
+      "start": 36590464,
+      "end": 36591252,
+      "lsda": null,
+      "bytes": 788,
+      "raw_equal_bytes": 757,
+      "relocation_bytes": 32,
+      "non_relocation_bytes": 756,
+      "equal_non_relocation_bytes": 756,
+      "raw_equal": false,
+      "relocation_qualified": true,
+      "raw_difference_offsets": [
+        309,
+        310,
+        311,
+        312,
+        488,
+        489,
+        490,
+        543,
+        544,
+        545,
+        546,
+        551,
+        552,
+        553,
+        554,
+        571,
+        572,
+        573,
+        574,
+        579,
+        580,
+        581,
+        582,
+        778,
+        779,
+        780,
+        781,
+        784,
+        785,
+        786,
+        787
+      ],
+      "non_relocation_difference_offsets": [],
+      "source_offset": 0,
+      "edges": [
+        {
+          "site": 36590771,
+          "symbol": "position",
+          "address": 105795200,
+          "binding": {
+            "fde": [
+              71865840,
+              71866093
+            ]
+          }
+        },
+        {
+          "site": 36590951,
+          "symbol": ".text._ZN4perp6margin17h37b0ba81c1c92c42E",
+          "address": 43165632,
+          "binding": {
+            "fde": [
+              43165632,
+              43167390
+            ]
+          }
+        },
+        {
+          "site": 36591003,
+          "symbol": ".LCPI1_0",
+          "address": 4526608,
+          "binding": {
+            "data": "00003043000030450000000000000000"
+          }
+        },
+        {
+          "site": 36591011,
+          "symbol": ".LCPI1_1",
+          "address": 4522352,
+          "binding": {
+            "data": "00000000000030430000000000003045"
+          }
+        },
+        {
+          "site": 36591031,
+          "symbol": ".LCPI1_2",
+          "address": 4560664,
+          "binding": {
+            "data": "0000000000004e40"
+          }
+        },
+        {
+          "site": 36591039,
+          "symbol": ".LCPI1_3",
+          "address": 4558864,
+          "binding": {
+            "data": "000000000000f07f"
+          }
+        },
+        {
+          "site": 36591239,
+          "symbol": ".data.rel.ro..Lanon.0ba4439ee9a46d9d9f14c60f88f45f87.1",
+          "address": 105343144,
+          "binding": {
+            "location": [
+              "l1/src/perp_meta.rs",
+              163,
+              38
+            ],
+            "probe_location": [
+              14,
+              80,
+              35
+            ]
+          }
+        },
+        {
+          "site": 36591246,
+          "symbol": "_RNvNtCsgEmfK2I1SDS_4core6option13unwrap_failed",
+          "address": 105773104,
+          "binding": {
+            "fde": [
+              23596048,
+              23596073
+            ]
+          }
+        }
+      ],
+      "relocations": [
+        {
+          "offset": 309,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 488,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 543,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 551,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 571,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 579,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 778,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 784,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        }
+      ],
+      "instructions": 197,
+      "unwind": {
+        "cie": "1400000000000000017a5200017810011b0c070890010000",
+        "source_fde": "5000000030000000000000001403000000410e10420e18420e20420e28420e30410e38470ed00183078c068d058e048f03860202e20e38410e30420e28420e20420e18420e10410e08410ed00100000000000000",
+        "target_fde": "4c000000583405004cb05e011403000000410e10420e18420e20420e28420e30410e38470ed00183078c068d058e048f03860202e20e38410e30420e28420e20420e18420e10410e08410ed001000000"
+      },
+      "target_body_sha256": "24ee80906f280745e2aec9300016af43e831073f12093c34cd5e97a3d463bf64",
+      "source_body_sha256": "cbc9ca4b466320b32845c9742d2c78b09ab78b8d548b884a30d1a4824b3f9f45",
+      "placed_sha256": "24ee80906f280745e2aec9300016af43e831073f12093c34cd5e97a3d463bf64",
+      "callers": [
+        {
+          "site": 47406244,
+          "start": 47405696,
+          "end": 47409244,
+          "raw": "e8d7f65aff"
+        }
+      ]
+    }
+  ],
+  "exclusive_limit": {
+    "length": 788,
+    "raw": "554157415641554154534881ec980000004989d1488b5e3848ba4b598638d6c56d344889d848f7e248c1ea0b4c69d2102700004889d84c29d0493b4010410f92c2493b50500f85b00200004584d20f84b3020000498b500848c1e005440fb65c021d4489da83ea08777a440fb67650488b4640440fb67e514c8b6e48440fb6665241ba0100000075184889c24c09d248c1ea20744531d249f7f24885d27545eb5df7daf6c201740c41ba0a0000004183fb0774d5f6c202740e4d6bd26489d583e50e83fd0274c2f6c2040f85d60000004585db750fe9df00000031d241f7f24885d2741a66c7076a004889f84881c4980000005b415c415d415e415f5dc34584ff0f84860000004c896c24184989fd4c89c7448864240e4989f44c89ce4889da44887c240f4589f74d89c64889cd4889442410ff15000000004c89e6440fb664240e4d89f04589fe440fb67c240f4c89ef4c8b6c24184889c2488b4424104885d2410f9fc14989d249f7da4c0f48d24c39d00f83070100004885d20f84fe0000004889e94530f10f84f20000004180f60148ba01000000000000804839167525b20231c9eb704d69d21027000083e20c83fa040f84d0feffff4d69d200e1f505e9c4feffff4c89ed48894424104989fd410fb6c6488d7c24204889da4989ca89c14d89c14d89d0e8000000000fb74424203da20100000f858d000000488b4c2428488b7424300fb65424384c89ef488b4424104989ed66490f6ecd660f620d00000000660f5c0d00000000660f28c1660f15c1f20f58c1f20f590500000000660f2e0500000000660f57c97404660f28c84889770888571048895f1848894720f20f114f2848894f3044887f38448867394488773a66c707a201e96afeffff66c707d300e960feffff0fb74c24264c89ef6641894d068b4c242241894d020fb64c24380f10442449410f1145290f10442459410f1145390f10442469410f1145490f10442479410f114559488b942488000000498955680f10442439410f114519660f10442428664189450066410f11450841884d18e9eefdffff4531d24584d20f854dfdffff488d3d00000000ff1500000000"
+  }
+}
