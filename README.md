@@ -76,14 +76,14 @@ masking linked addresses. Another 12.0 MB is not yet assigned to a module or a m
 | [Bridge and withdrawals](docs/COMPONENTS.md#bridge) | **78%** | 336 of 374 | 374 KB |
 | [Storage and snapshots](docs/COMPONENTS.md#storage) | **78%** | 113 of 140 | 106 KB |
 | [Network transport](docs/COMPONENTS.md#transport) | **76%** | 224 of 244 | 162 KB |
-| [Foundation utilities](docs/COMPONENTS.md#foundation) | **73%** | 5,801 of 6,503 | 6,000 KB |
+| [Foundation utilities](docs/COMPONENTS.md#foundation) | **73%** | 5,801 of 6,502 | 5,999 KB |
 | [DEX registry](docs/COMPONENTS.md#dex-registry) | **70%** | 606 of 727 | 935 KB |
 | [Clearinghouses and risk](docs/COMPONENTS.md#risk) | **68%** | 860 of 978 | 699 KB |
 | [Block execution and state](docs/COMPONENTS.md#abci) | **68%** | 2,120 of 2,345 | 1,138 KB |
 | [Order books and matching](docs/COMPONENTS.md#orderbook) | **67%** | 1,142 of 1,307 | 1,857 KB |
 | [EVM JSON-RPC](docs/COMPONENTS.md#evm-rpc) | **63%** | 146 of 166 | 261 KB |
 | [Info API](docs/COMPONENTS.md#info-api) | **44%** | 532 of 655 | 508 KB |
-| [Consensus](docs/COMPONENTS.md#consensus) | **43%** | 666 of 778 | 627 KB |
+| [Consensus](docs/COMPONENTS.md#consensus) | **43%** | 667 of 778 | 627 KB |
 | [Exchange orchestration](docs/COMPONENTS.md#exchange) | **41%** | 713 of 1,050 | 2,300 KB |
 | [Node runtime and gossip](docs/COMPONENTS.md#node-runtime) | **32%** | 736 of 1,007 | 1,327 KB |
 
