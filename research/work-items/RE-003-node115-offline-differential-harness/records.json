@@ -1,5 +1,6 @@
 {
   "architecture": "x86_64",
+  "captured_artifact_approval_status": "not-run",
   "controls": [
     {
       "actual": "match",
@@ -83,6 +84,205 @@
     "umount2": 166,
     "unshare": 272,
     "vfork": 58
+  },
+  "fixture_identity_controls": [
+    {
+      "actual": "rejected",
+      "bounded_read_max_allowed_bytes": 33,
+      "bounded_read_requested_bytes": 33,
+      "control": "F10_oversized_fixture_rejected_before_full_read",
+      "expected": "rejected",
+      "fixture_actual_bytes": 4096,
+      "max_fixture_bytes": 32,
+      "notes": "Stat size is checked before opening; defensive read is capped at max_fixture_bytes+1 so an oversized fixture is never fully loaded into memory.",
+      "passed": true,
+      "processes_launched": 0,
+      "reasons": [
+        "oversized_fixture"
+      ],
+      "stat_size_rejection_opened_fixture": false
+    },
+    {
+      "actual": "rejected",
+      "control": "F11_unlisted_extra_file_rejected_by_manifest_file_set",
+      "expected": "rejected",
+      "notes": "MANIFEST.sha256 must match the exact recursive packet file-set; unlisted/extra files, missing files, duplicates, traversal paths, and symlinks are rejected.",
+      "passed": true,
+      "processes_launched": 0,
+      "reason": "unlisted_file_in_packet",
+      "unlisted_binary_file_rejected": true,
+      "unlisted_text_file_rejected": true
+    },
+    {
+      "actual": "rejected",
+      "control": "F12_unlisted_binary_scanned_rejected_even_unlisted",
+      "expected": "rejected",
+      "notes": "Recursive text-only scan covers every file under the packet directory, including files absent from MANIFEST.sha256; ELF/Mach-O magics, NUL bytes, non-UTF-8 bytes, and binary control characters are rejected.",
+      "passed": true,
+      "processes_launched": 0,
+      "reason": "binary_content_in_packet_file",
+      "scanned_packet_files_count": 6,
+      "unlisted_elf_rejected": true,
+      "unlisted_macho_rejected": true,
+      "unlisted_nul_binary_rejected": true
+    },
+    {
+      "actual": "match",
+      "control": "F1_fixture_manifest_hashes_match_frozen_bytes",
+      "expected": "match",
+      "passed": true
+    },
+    {
+      "actual": "match",
+      "control": "F2_records_json_binds_exact_fixture_hashes",
+      "expected": "match",
+      "passed": true
+    },
+    {
+      "actual": "rejected",
+      "control": "F3_one_byte_fixture_mutation_rejected_before_launch",
+      "expected": "rejected",
+      "passed": true,
+      "processes_launched": 0,
+      "reason": "fixture_sha256_mismatch"
+    },
+    {
+      "actual": "not-run",
+      "control": "F4_captured_artifact_approval_stays_not_run",
+      "expected": "not-run",
+      "passed": true,
+      "processes_launched": 0,
+      "reason": "captured_artifact_requires_separate_execution_approval"
+    },
+    {
+      "actual": "rejected",
+      "control": "F5_missing_fixture_rejected_before_launch",
+      "expected": "rejected",
+      "passed": true,
+      "processes_launched": 0,
+      "reason": "missing_fixture_file"
+    },
+    {
+      "actual": "rejected",
+      "control": "F6_forbidden_env_and_mask_controls_rejected_before_launch",
+      "expected": "rejected",
+      "passed": true,
+      "processes_launched": 0,
+      "reasons": [
+        "forbidden_env_var:GITHUB_TOKEN",
+        "unapproved_normalization_mask:unreviewed_mask",
+        "altered_normalization_mask:reviewed_mask"
+      ]
+    },
+    {
+      "actual": "failed",
+      "admission_reason": "no_sandbox:unsupported_arch:arm64,missing_isolation_facility:bwrap",
+      "control": "F7_fail_closed_no_sandbox_across_platforms",
+      "expected": "failed",
+      "isolation_blockers": [
+        "unsupported_arch:arm64",
+        "missing_isolation_facility:bwrap"
+      ],
+      "passed": true,
+      "processes_launched": 0
+    },
+    {
+      "actual": "blocked_no_sandbox",
+      "control": "F8_self_test_blocked_no_sandbox_without_execution",
+      "controls_passed": 0,
+      "controls_total": 0,
+      "expected": "blocked_no_sandbox",
+      "passed": true,
+      "processes_launched": 0
+    },
+    {
+      "actual": "rejected",
+      "control": "F9_forbidden_env_deny_by_default_allowlist_bare_names_rejected",
+      "expected": "rejected",
+      "notes": "Any env key outside the reviewed allowlist is forbidden by default, including bare token/secret/password/proxy names and mixed-case variants.",
+      "passed": true,
+      "processes_launched": 0,
+      "reasons": [
+        "forbidden_env_var:TOKEN",
+        "forbidden_env_var:SECRET",
+        "forbidden_env_var:PASSWORD",
+        "forbidden_env_var:PROXY",
+        "forbidden_env_var:token",
+        "forbidden_env_var:Secret"
+      ],
+      "rejected_bare_keys": [
+        "TOKEN",
+        "SECRET",
+        "PASSWORD",
+        "PROXY"
+      ],
+      "rejected_mixed_case_keys": [
+        "token",
+        "Secret",
+        "password",
+        "Proxy"
+      ],
+      "rejected_other_unreviewed_keys": [
+        "GITHUB_TOKEN",
+        "AWS_SECRET_ACCESS_KEY",
+        "PRIVATE_KEY",
+        "HTTP_PROXY",
+        "ARBITRARY_UNREVIEWED_VAR"
+      ],
+      "reviewed_allowlist": [
+        "LC_ALL",
+        "TZ",
+        "PATH"
+      ]
+    }
+  ],
+  "fixture_packet": {
+    "captured_artifact_approval_status": "not-run",
+    "fixture_format_version": "re003-synthetic-json-v1",
+    "fixtures": [
+      {
+        "byte_length": 18,
+        "format_version": "re003-synthetic-json-v1",
+        "id": "re003-fx-001-int-sum",
+        "path": "fixtures/synthetic-int-sum.json",
+        "sha256": "f29637746eff57271eaee1310e34f7674f106c713edfb716d339672bccf82d9b"
+      },
+      {
+        "byte_length": 26,
+        "format_version": "re003-synthetic-json-v1",
+        "id": "re003-fx-002-int-boundary",
+        "path": "fixtures/synthetic-int-boundary.json",
+        "sha256": "6a2b3e2d72e1e130dbcc300411d1c8217fc84aa69f45234217242da5ca7ef30b"
+      }
+    ],
+    "manifest_path": "research/work-items/RE-003-node115-offline-differential-fixtures/manifest.json",
+    "manifest_sha256": "b7fddc4a2640ffb768fe4d56c7f051d72a6f444f0d9861a8fee2ddba849546a6",
+    "packet_id": "RE-003-node115-offline-differential-fixtures",
+    "target_execution_status": "not-run",
+    "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
+  },
+  "host_validation": {
+    "admission_reason_no_sandbox": "no_sandbox:unsupported_arch:arm64,missing_isolation_facility:bwrap",
+    "bwrap": "absent",
+    "captured_artifact_approval_status": "not-run",
+    "executable_validation_claimed": false,
+    "host_architecture": "arm64",
+    "host_os": "Darwin 25.4.0",
+    "no_sandbox": true,
+    "offline_tests_launch_processes": 0,
+    "python_version": "3.9.6",
+    "sandbox_available": false,
+    "sandbox_execution_claimed": false,
+    "target_artifact": {
+      "expected_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+      "expected_size_bytes": 105896032,
+      "git_lfs_available": false,
+      "hydrated": false,
+      "hydrated_target_path": "artifacts/node/115/hl-node",
+      "lfs_pointer_on_disk_sha256": "ee8e8dce60b77e09c651ad07f5498816d2c2c8cfe9bd88e920f62594c2489f0e",
+      "observed_in_snapshot": "artifacts/ directory is absent in this partial snapshot; the upstream checkout exposes a 134-byte Git LFS pointer (oid sha256:a6e2897c...5301, size 105896032), not the hydrated binary"
+    },
+    "target_execution_status": "not-run"
   },
   "policy_id": "re003-bwrap-unshare-all-seccomp-x86_64-v1",
   "sandbox_tool": "bubblewrap 0.13.1",

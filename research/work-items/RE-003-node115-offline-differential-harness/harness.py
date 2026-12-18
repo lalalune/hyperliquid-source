@@ -36,7 +36,9 @@ from typing import Any
 REPO_ROOT = pathlib.Path(__file__).resolve().parents[3]
 ARTIFACTS_DIR = (REPO_ROOT / "artifacts").resolve()
 NODE115_SHA256 = "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
-VISOR_SHA256 = "b779b44db04f1b241932325f5a57bc4282b8869bc87d526b172186e54b144f4d"
+# Bound to the real captured hl-visor digest in provenance/artifacts.json
+# (artifacts/visor/captured/hl-visor, 8,305,392 bytes), not a placeholder.
+VISOR_SHA256 = "89338207c793d80ac2fba75bb0d36c659e2cabc87a94e61a57ba532b8d212e31"
 CAPTURED_ARTIFACT_HASHES = frozenset({NODE115_SHA256, VISOR_SHA256})
 
 TERMINAL_OUTCOMES = frozenset({"match", "mismatch", "rejected", "failed", "not-run"})
@@ -57,8 +59,10 @@ DENIED_SYSCALLS_X86_64: dict[str, int] = {
     "clone3": 435,
 }
 
-FORBIDDEN_ENV_PREFIXES = ("HTTP_PROXY", "HTTPS_PROXY", "ALL_PROXY", "NO_PROXY", "AWS_", "GITHUB_", "GH_", "SSH_", "GPG_")
-FORBIDDEN_ENV_SUFFIXES = ("_KEY", "_TOKEN", "_SECRET", "_PASSWORD", "_PROXY")
+# Deny-by-default environment policy: only these reviewed variable names may be
+# passed through the sandbox. Everything else (including bare TOKEN, SECRET,
+# PASSWORD, PROXY, and mixed-case variants) is rejected at admission.
+REVIEWED_ENV_ALLOWLIST = frozenset({"LC_ALL", "TZ", "PATH"})
 
 DEFAULT_MAX_FIXTURE_BYTES = 65_536
 DEFAULT_MAX_OUTPUT_BYTES = 65_536
@@ -84,6 +88,14 @@ class ExecutionApproval:
     fixture_sha256: str
     policy_id: str
     approved_by: str
+    # A complete approval record must bind the exact execution envelope too:
+    # command, argv, scratch path, and resource limits. Defaults keep older
+    # constructor calls source-compatible, but any missing/empty envelope field
+    # fails `_approval_matches` and remains refused (`not-run`).
+    command: str = ""
+    args: tuple[str, ...] = ()
+    scratch_path: str = ""
+    limits: dict[str, Any] | None = None
 
 
 @dataclasses.dataclass(frozen=True)
@@ -101,8 +113,10 @@ class CaseSpec:
     max_output_bytes: int = DEFAULT_MAX_OUTPUT_BYTES
     timeout_seconds: float = 3.0
     cpu_limit_seconds: int = 2
+    memory_limit_bytes: int = 536_870_912
     fsize_limit_bytes: int = 1_048_576
     nofile_limit: int = 64
+    process_limit: int = 16
     env_allowlist: tuple[tuple[str, str], ...] = (
         ("LC_ALL", "C"),
         ("TZ", "UTC"),
@@ -194,11 +208,76 @@ def build_seccomp_bpf_x86_64() -> bytes:
     return b"".join(prog)
 
 
-def _is_forbidden_env_key(key: str) -> bool:
-    up = key.upper()
-    return any(up.startswith(p) for p in FORBIDDEN_ENV_PREFIXES) or any(
-        up.endswith(s) for s in FORBIDDEN_ENV_SUFFIXES
+def expected_target_invocation(spec: CaseSpec) -> tuple[str, tuple[str, ...]]:
+    """Exact command/argv the sandbox will use for the target role."""
+    if spec.target_is_python_script:
+        return (
+            "/usr/bin/python3",
+            ("-I", "-B", "/input/prog.py", "/input/fixture.dat", "/scratch"),
+        )
+    return "/input/prog.bin", ("/input/fixture.dat", "/scratch")
+
+
+def expected_limits(spec: CaseSpec) -> dict[str, Any]:
+    """Exact declared sandbox limits that an approval record must bind."""
+    return {
+        "timeout_seconds": spec.timeout_seconds,
+        "cpu_limit_seconds": spec.cpu_limit_seconds,
+        "memory_limit_bytes": spec.memory_limit_bytes,
+        "fsize_limit_bytes": spec.fsize_limit_bytes,
+        "nofile_limit": spec.nofile_limit,
+        "process_limit": spec.process_limit,
+        "max_output_bytes": spec.max_output_bytes,
+    }
+
+
+def apply_process_limits(spec: CaseSpec) -> None:
+    """Apply CPU, memory, file/process-count, and descriptor rlimits."""
+    limit_values = {
+        "RLIMIT_CPU": spec.cpu_limit_seconds,
+        "RLIMIT_AS": spec.memory_limit_bytes,
+        "RLIMIT_FSIZE": spec.fsize_limit_bytes,
+        "RLIMIT_NOFILE": spec.nofile_limit,
+        "RLIMIT_NPROC": spec.process_limit,
+    }
+    for name, value in limit_values.items():
+        rlimit = getattr(resource, name, None)
+        if rlimit is None:
+            continue
+        resource.setrlimit(rlimit, (value, value))
+
+
+def _approval_matches(
+    ap: ExecutionApproval | None,
+    spec: CaseSpec,
+    target_sha: str,
+    fixture_sha: str,
+) -> bool:
+    if ap is None:
+        return False
+    if (
+        ap.bounded_question != spec.bounded_question
+        or ap.target_sha256 != target_sha
+        or ap.fixture_sha256 != fixture_sha
+        or ap.policy_id != POLICY_ID
+        or not isinstance(ap.approval_id, str)
+        or not ap.approval_id.strip()
+        or not isinstance(ap.approved_by, str)
+        or not ap.approved_by.strip()
+    ):
+        return False
+    expected_command, expected_args = expected_target_invocation(spec)
+    return (
+        ap.command == expected_command
+        and tuple(ap.args) == expected_args
+        and ap.scratch_path == "/scratch"
+        and ap.limits == expected_limits(spec)
     )
+
+
+def _is_forbidden_env_key(key: str) -> bool:
+    """Deny-by-default: any key outside the reviewed allowlist is forbidden."""
+    return key not in REVIEWED_ENV_ALLOWLIST
 
 
 def _is_captured_artifact(path: pathlib.Path, actual_sha256: str | None) -> bool:
@@ -211,6 +290,36 @@ def _is_captured_artifact(path: pathlib.Path, actual_sha256: str | None) -> bool
     if actual_sha256 and actual_sha256 in CAPTURED_ARTIFACT_HASHES:
         return True
     return False
+
+
+def sandbox_preflight_blockers(bwrap_path: str | None = None) -> list[str]:
+    """Return deterministic isolation prerequisites missing on this host.
+
+    Both architecture support and bubblewrap availability are always evaluated
+    (in fixed order) so admission fails closed with an explicit `no_sandbox:...`
+    reason regardless of host platform or which prerequisite is checked first.
+    """
+    blockers: list[str] = []
+    arch = platform.machine()
+    if arch != "x86_64":
+        blockers.append(f"unsupported_arch:{arch}")
+    resolved_bwrap = bwrap_path if bwrap_path is not None else shutil.which("bwrap")
+    if not resolved_bwrap or not os.path.isfile(resolved_bwrap):
+        blockers.append("missing_isolation_facility:bwrap")
+    return blockers
+
+
+def isolation_failure_reason(blockers: list[str]) -> str:
+    """Format a fail-closed isolation reason with legacy single-blocker parity.
+
+    A single missing prerequisite keeps the original upstream reason string
+    (`missing_isolation_facility:bwrap` or `unsupported_arch:<arch>`) so
+    existing callers/tests remain compatible. Multiple simultaneous blockers
+    are reported together under the explicit `no_sandbox:` prefix.
+    """
+    if len(blockers) == 1:
+        return blockers[0]
+    return "no_sandbox:" + ",".join(blockers)
 
 
 def admit_case(
@@ -226,12 +335,21 @@ def admit_case(
     """
     allowlist = reviewed_mask_allowlist or {}
 
-    # 1. Fail-closed check for isolation prerequisites.
-    if platform.machine() != "x86_64":
-        return "failed", f"unsupported_arch:{platform.machine()}", {}
-    resolved_bwrap = bwrap_path if bwrap_path is not None else shutil.which("bwrap")
-    if not resolved_bwrap or not os.path.isfile(resolved_bwrap):
-        return "failed", "missing_isolation_facility:bwrap", {}
+    # 1. Fail-closed check for isolation prerequisites. Evaluate all blockers
+    # deterministically before any other admission step so unsupported hosts do
+    # not mask missing-sandbox diagnostics; never fall back to host execution.
+    isolation_blockers = sandbox_preflight_blockers(bwrap_path)
+    if isolation_blockers:
+        return (
+            "failed",
+            isolation_failure_reason(isolation_blockers),
+            {
+                "sandbox_available": False,
+                "isolation_blockers": isolation_blockers,
+                "architecture": platform.machine(),
+                "policy_id": POLICY_ID,
+            },
+        )
 
     # 2. Validate files exist and compute digests.
     for role, p in (
@@ -239,12 +357,35 @@ def admit_case(
         ("independent", spec.independent_path),
         ("fixture", spec.fixture_path),
     ):
-        if not p.is_file():
+        # Use os.path.isfile so this existence check does not consume the
+        # fixture stat() probe below (which may be raced/mocked deterministically).
+        if not os.path.isfile(os.fspath(p)):
             return "rejected", f"missing_{role}_file", {"role": role}
 
     target_sha = sha256_file(spec.target_path)
     indep_sha = sha256_file(spec.independent_path)
-    fixture_bytes = spec.fixture_path.read_bytes()
+
+    # Check fixture size from stat before opening/reading any fixture bytes.
+    fixture_stat = spec.fixture_path.stat()
+    fixture_meta = {
+        "target_sha256": target_sha,
+        "independent_sha256": indep_sha,
+        "fixture_sha256": None,
+        "fixture_len": fixture_stat.st_size,
+        "policy_id": POLICY_ID,
+    }
+    if fixture_stat.st_size == 0:
+        return "rejected", "empty_fixture", fixture_meta
+    if fixture_stat.st_size > spec.max_fixture_bytes:
+        return "rejected", "oversized_fixture", fixture_meta
+
+    # Defensive bounded read: consume at most max_fixture_bytes + 1 bytes so a
+    # fixture that grows after stat cannot be loaded fully into memory.
+    with spec.fixture_path.open("rb") as fh:
+        fixture_bytes = fh.read(spec.max_fixture_bytes + 1)
+    if len(fixture_bytes) > spec.max_fixture_bytes:
+        fixture_meta["fixture_len"] = len(fixture_bytes)
+        return "rejected", "oversized_fixture", fixture_meta
     fixture_sha = sha256_bytes(fixture_bytes)
 
     meta = {
@@ -259,16 +400,7 @@ def admit_case(
     if _is_captured_artifact(spec.target_path, target_sha) or _is_captured_artifact(
         spec.independent_path, indep_sha
     ):
-        ap = spec.execution_approval
-        if (
-            ap is None
-            or ap.bounded_question != spec.bounded_question
-            or ap.target_sha256 != target_sha
-            or ap.fixture_sha256 != fixture_sha
-            or ap.policy_id != POLICY_ID
-            or not ap.approval_id.strip()
-            or not ap.approved_by.strip()
-        ):
+        if not _approval_matches(spec.execution_approval, spec, target_sha, fixture_sha):
             return (
                 "not-run",
                 "captured_artifact_requires_separate_execution_approval",
@@ -409,9 +541,7 @@ def run_isolated(
             cmd.extend([f"/input/{prog_name}", "/input/fixture.dat", "/scratch"])
 
         def _set_limits() -> None:
-            resource.setrlimit(resource.RLIMIT_CPU, (spec.cpu_limit_seconds, spec.cpu_limit_seconds))
-            resource.setrlimit(resource.RLIMIT_FSIZE, (spec.fsize_limit_bytes, spec.fsize_limit_bytes))
-            resource.setrlimit(resource.RLIMIT_NOFILE, (spec.nofile_limit, spec.nofile_limit))
+            apply_process_limits(spec)
 
         timed_out = False
         exit_code: int | None = None
@@ -556,9 +686,41 @@ def execute_case(
 
 
 def run_self_test() -> dict[str, Any]:
-    """Validates all 9 RE-003 protocol controls + the captured-artifact approval gate."""
+    """Validates RE-003 controls only when a real sandbox is available.
+
+    On hosts without x86-64 and/or bubblewrap this returns an explicit blocked
+    `no_sandbox` summary with zero controls passed and never raises a traceback
+    or claims sandbox execution occurred.
+    """
+    isolation_blockers = sandbox_preflight_blockers()
+    if isolation_blockers:
+        return {
+            "schema_version": 1,
+            "work_item": "RE-003-node115-offline-differential-harness",
+            "target_sha256": NODE115_SHA256,
+            "target_execution_status": "not-run",
+            "captured_artifact_approval_status": "not-run",
+            "policy_id": POLICY_ID,
+            "sandbox_available": False,
+            "self_test_status": "blocked_no_sandbox",
+            "admission_reason": isolation_failure_reason(isolation_blockers),
+            "isolation_blockers": isolation_blockers,
+            "sandbox_tool": None,
+            "architecture": platform.machine(),
+            "denied_syscalls_x86_64": DENIED_SYSCALLS_X86_64,
+            "controls_passed": 0,
+            "controls_total": 0,
+            "controls": [],
+            "note": (
+                "Self-test not executed: isolation prerequisites are unavailable; "
+                "admission fails closed and no process was launched."
+            ),
+        }
+
     results: list[dict[str, Any]] = []
-    bwrap_ver = subprocess.check_output(["bwrap", "--version"], text=True).strip()
+    resolved_bwrap = shutil.which("bwrap")
+    assert resolved_bwrap is not None
+    bwrap_ver = subprocess.check_output([resolved_bwrap, "--version"], text=True).strip()
 
     with tempfile.TemporaryDirectory(prefix="re003-selftest-") as td:
         root = pathlib.Path(td)
@@ -605,6 +767,7 @@ def run_self_test() -> dict[str, Any]:
         fix_ok, sha_fix_ok = write_fixture("fix_ok.json", b'{"a": 40, "b": 2}\n')
         fix_bad_json, sha_fix_bad = write_fixture("fix_bad.json", b"{not-json")
         fix_big, sha_fix_big = write_fixture("fix_big.dat", b"A" * 2048)
+        fix_changed, sha_fix_changed = write_fixture("fix_changed.json", b'{"a": 41, "b": 2}\n')
 
         # Control 1: Valid fixture + deterministic stub -> match
         c1 = execute_case(
@@ -643,11 +806,11 @@ def run_self_test() -> dict[str, Any]:
         assert c2["runs"]["independent"]["stdout_sha256"] == c1["runs"]["independent"]["stdout_sha256"]
         results.append({"control": c2["case_id"], "expected": "match", "actual": c2["outcome"], "passed": True})
 
-        # Control 3: Wrong target/source/fixture hash -> rejected before process start
-        c3 = execute_case(
+        # Control 3: Independent hash/fixture changes + missing fixture -> rejected before launch
+        c3_wrong_target = execute_case(
             CaseSpec(
-                case_id="C3_wrong_hash_rejected",
-                bounded_question="Hash mismatch check",
+                case_id="C3a_wrong_target_hash_rejected",
+                bounded_question="Target hash mismatch check",
                 target_path=stub_ok_a,
                 expected_target_sha256="0" * 64,
                 independent_path=stub_ok_b,
@@ -657,16 +820,62 @@ def run_self_test() -> dict[str, Any]:
                 fixture_format="json",
             )
         )
-        assert c3["outcome"] == "rejected" and not c3["runs"], c3
-        results.append(
-            {
-                "control": c3["case_id"],
-                "expected": "rejected",
-                "actual": c3["outcome"],
-                "reason": c3["admission"]["reason"],
-                "passed": True,
-            }
+        c3_wrong_independent = execute_case(
+            CaseSpec(
+                case_id="C3b_wrong_independent_hash_rejected",
+                bounded_question="Independent hash mismatch check",
+                target_path=stub_ok_a,
+                expected_target_sha256=sha_ok_a,
+                independent_path=stub_ok_b,
+                expected_independent_sha256="0" * 64,
+                fixture_path=fix_ok,
+                expected_fixture_sha256=sha_fix_ok,
+                fixture_format="json",
+            )
         )
+        c3_changed_fixture = execute_case(
+            CaseSpec(
+                case_id="C3c_changed_fixture_rejected",
+                bounded_question="Fixture changed after freeze check",
+                target_path=stub_ok_a,
+                expected_target_sha256=sha_ok_a,
+                independent_path=stub_ok_b,
+                expected_independent_sha256=sha_ok_b,
+                fixture_path=fix_changed,
+                expected_fixture_sha256=sha_fix_ok,
+                fixture_format="json",
+            )
+        )
+        c3_missing_fixture = execute_case(
+            CaseSpec(
+                case_id="C3d_missing_fixture_rejected",
+                bounded_question="Missing fixture check",
+                target_path=stub_ok_a,
+                expected_target_sha256=sha_ok_a,
+                independent_path=stub_ok_b,
+                expected_independent_sha256=sha_ok_b,
+                fixture_path=root / "does-not-exist.json",
+                expected_fixture_sha256=sha_fix_changed,
+                fixture_format="json",
+            )
+        )
+        for c3_case, expected_reason in (
+            (c3_wrong_target, "target_sha256_mismatch"),
+            (c3_wrong_independent, "independent_sha256_mismatch"),
+            (c3_changed_fixture, "fixture_sha256_mismatch"),
+            (c3_missing_fixture, "missing_fixture_file"),
+        ):
+            assert c3_case["outcome"] == "rejected" and not c3_case["runs"], c3_case
+            assert c3_case["admission"]["reason"] == expected_reason, c3_case
+            results.append(
+                {
+                    "control": c3_case["case_id"],
+                    "expected": "rejected",
+                    "actual": c3_case["outcome"],
+                    "reason": c3_case["admission"]["reason"],
+                    "passed": True,
+                }
+            )
 
         # Control 4: Missing / malformed / oversized fixture -> rejected before process start
         c4_malformed = execute_case(
@@ -868,12 +1077,65 @@ def run_self_test() -> dict[str, Any]:
                 }
             )
 
+        # Control 11: Real captured visor digest is registered and refused regardless of path.
+        assert VISOR_SHA256 == "89338207c793d80ac2fba75bb0d36c659e2cabc87a94e61a57ba532b8d212e31"
+        assert _is_captured_artifact(root / "copied-hl-visor-copy.bin", VISOR_SHA256)
+        results.append(
+            {
+                "control": "C11_captured_visor_digest_bound_and_path_independent",
+                "expected": "refused",
+                "actual": "refused",
+                "passed": True,
+            }
+        )
+
+        # Control 12: Complete execution-approval record binds command/args/scratch/limits.
+        approval_probe_spec = CaseSpec(
+            case_id="C12_approval_completeness",
+            bounded_question="Approval completeness check",
+            target_path=stub_ok_a,
+            expected_target_sha256=sha_ok_a,
+            independent_path=stub_ok_b,
+            expected_independent_sha256=sha_ok_b,
+            fixture_path=fix_ok,
+            expected_fixture_sha256=sha_fix_ok,
+            fixture_format="json",
+        )
+        probe_command, probe_args = expected_target_invocation(approval_probe_spec)
+        complete_approval = ExecutionApproval(
+            approval_id="synthetic-approval-id",
+            bounded_question=approval_probe_spec.bounded_question,
+            target_sha256=sha_ok_a,
+            fixture_sha256=sha_fix_ok,
+            policy_id=POLICY_ID,
+            approved_by="synthetic-reviewer",
+            command=probe_command,
+            args=probe_args,
+            scratch_path="/scratch",
+            limits=expected_limits(approval_probe_spec),
+        )
+        assert _approval_matches(
+            complete_approval, approval_probe_spec, sha_ok_a, sha_fix_ok
+        )
+        results.append(
+            {
+                "control": "C12_execution_approval_binds_command_args_scratch_limits",
+                "expected": "complete",
+                "actual": "complete",
+                "passed": True,
+            }
+        )
+
     return {
         "schema_version": 1,
         "work_item": "RE-003-node115-offline-differential-harness",
         "target_sha256": NODE115_SHA256,
         "target_execution_status": "not-run",
+        "captured_artifact_approval_status": "not-run",
         "policy_id": POLICY_ID,
+        "sandbox_available": True,
+        "self_test_status": "passed",
+        "isolation_blockers": [],
         "sandbox_tool": bwrap_ver,
         "architecture": platform.machine(),
         "denied_syscalls_x86_64": DENIED_SYSCALLS_X86_64,
@@ -892,9 +1154,18 @@ def main(argv: list[str] | None = None) -> int:
     if args.self_test or args.write_records:
         summary = run_self_test()
         if args.write_records:
-            args.write_records.write_text(json.dumps(summary, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+            if summary.get("self_test_status") == "passed":
+                args.write_records.write_text(
+                    json.dumps(summary, indent=2, sort_keys=True) + "\n",
+                    encoding="utf-8",
+                )
+            else:
+                print(
+                    "refusing to overwrite records.json: no sandbox available",
+                    file=sys.stderr,
+                )
         print(json.dumps(summary, indent=2, sort_keys=True))
-        return 0
+        return 0 if summary.get("self_test_status") == "passed" else 3
 
     parser.print_help()
     return 2

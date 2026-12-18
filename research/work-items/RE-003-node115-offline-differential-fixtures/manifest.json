@@ -1,0 +1,80 @@
+{
+  "schema_version": 1,
+  "packet_id": "RE-003-node115-offline-differential-fixtures",
+  "packet_revision": 1,
+  "work_item": "RE-003-node115-offline-differential-fixtures",
+  "target": {
+    "architecture": "x86_64",
+    "artifact": "hl-node #115",
+    "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
+  },
+  "target_execution_status": "not-run",
+  "captured_artifact_approval_status": "not-run",
+  "fixture_format_version": "re003-synthetic-json-v1",
+  "license": "MIT",
+  "sanitization_summary": "All fixtures are newly authored minimal UTF-8 JSON text containing only synthetic integers. No live account data, chain data, keys, credentials, tokens, PII, executable bytes, or binary transplant are present.",
+  "validation_environment": {
+    "host_os": "Darwin 25.4.0",
+    "host_architecture": "arm64",
+    "python_version": "3.9.6",
+    "sandbox_tool_bwrap": "absent",
+    "no_sandbox": true,
+    "no_sandbox_reason": "no_sandbox:unsupported_arch:arm64,missing_isolation_facility:bwrap",
+    "target_artifact_hydrated": false,
+    "target_artifact_note": "Full checkout artifacts/node/115/hl-node is a 134-byte Git LFS pointer (oid sha256:a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301, size 105896032; on-disk SHA-256 ee8e8dce60b77e09c651ad07f5498816d2c2c8cfe9bd88e920f62594c2489f0e); artifacts/ is absent from this partial snapshot and git-lfs is unavailable, so no hydrated target bytes were available.",
+    "executable_sandbox_validation": "not-run",
+    "offline_tests_launch_processes": 0
+  },
+  "fixtures": [
+    {
+      "id": "re003-fx-001-int-sum",
+      "path": "fixtures/synthetic-int-sum.json",
+      "provenance": "Newly authored synthetic input for the RE-003 offline differential fixture-identity packet; not captured from a live network, account, chain dataset, or target binary.",
+      "license": "MIT",
+      "format_version": "re003-synthetic-json-v1",
+      "byte_length": 18,
+      "sha256": "f29637746eff57271eaee1310e34f7674f106c713edfb716d339672bccf82d9b",
+      "intended_boundary": "Bounded JSON decode of two in-range signed integers and deterministic integer addition; exercises the admission/fixture-identity boundary only, not any claim about captured node #115 behavior.",
+      "expected_result": {
+        "exit_code": 0,
+        "stdout_utf8": "42\n",
+        "stdout_sha256": "084c799cd551dd1d8d5c5f9a5d593b2e931f5e36122ee5c793c1d08a19839cc0",
+        "independently_justified": "Plain integer arithmetic 40 + 2 = 42, independently computed as sum([40, 2]) = 42; not derived from the captured executable under test."
+      },
+      "sanitization_record": {
+        "synthetic_only": true,
+        "contains_live_data": false,
+        "contains_keys_or_credentials": false,
+        "contains_pii": false,
+        "contains_executable_bytes": false,
+        "reviewed_text_utf8": true,
+        "notes": "18-byte UTF-8 JSON object with two synthetic integers and trailing newline; frozen verbatim in this packet."
+      }
+    },
+    {
+      "id": "re003-fx-002-int-boundary",
+      "path": "fixtures/synthetic-int-boundary.json",
+      "provenance": "Newly authored synthetic input for the RE-003 offline differential fixture-identity packet; not captured from a live network, account, chain dataset, or target binary.",
+      "license": "MIT",
+      "format_version": "re003-synthetic-json-v1",
+      "byte_length": 26,
+      "sha256": "6a2b3e2d72e1e130dbcc300411d1c8217fc84aa69f45234217242da5ca7ef30b",
+      "intended_boundary": "Bounded signed 32-bit boundary input: maximum signed 32-bit integer plus one, used to keep an arithmetic boundary fixture distinct from the baseline sum; exercises fixture identity/admission only, not captured node #115 behavior.",
+      "expected_result": {
+        "exit_code": 0,
+        "stdout_utf8": "2147483648\n",
+        "stdout_sha256": "604fec38960d7c5bd3bd6c06ad8f4b42eac0bb30ea02d43518d0f9f11d5e131e",
+        "independently_justified": "Plain integer arithmetic 2147483647 + 1 = 2147483648; independently confirmed with Python int arithmetic and distinct from the 32-bit wraparound value -2147483648; not derived from the captured executable under test."
+      },
+      "sanitization_record": {
+        "synthetic_only": true,
+        "contains_live_data": false,
+        "contains_keys_or_credentials": false,
+        "contains_pii": false,
+        "contains_executable_bytes": false,
+        "reviewed_text_utf8": true,
+        "notes": "26-byte UTF-8 JSON object with two synthetic integers and trailing newline; frozen verbatim in this packet."
+      }
+    }
+  ]
+}
