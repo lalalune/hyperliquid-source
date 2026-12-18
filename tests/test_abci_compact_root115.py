@@ -94,6 +94,21 @@ class CompactRootEvidenceTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             subject.ensure_no_fde_overlap(chosen, [chosen, {'start': 9, 'end': 11}])
 
+    def test_ensure_no_fde_overlap_requires_exact_int_range(self):
+        class FakeInt(int):
+            pass
+        chosen = {'start': 10, 'end': 20}
+        subject.ensure_no_fde_overlap(chosen, [chosen, {'start': 20, 'end': 25}])
+        for bad_chosen, others in [
+                ({'start': FakeInt(10), 'end': 20}, [{'start': 20, 'end': 25}]),
+                ({'start': 10, 'end': 20.0}, [{'start': 20, 'end': 25}]),
+                (chosen, [{'start': 20.0, 'end': 25}]),
+                (chosen, [{'start': 20, 'end': FakeInt(25)}]),
+                (chosen, [{'start': float('nan'), 'end': 25}]),
+                (chosen, [{'start': 20, 'end': True}])]:
+            with self.assertRaises(ValueError):
+                subject.ensure_no_fde_overlap(bad_chosen, [bad_chosen] + others)
+
     def test_selected_direct_transfers_and_each_bad_displacement(self):
         for name, site, opcode, target in subject.TRANSFERS:
             with self.subTest(name=name):
