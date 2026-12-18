@@ -1,0 +1,296 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "records": [
+    {
+      "symbol": "convert",
+      "body": "554157415641554154534883ec384989f64889fb833e01757e4c8ba2500200004d85e40f88c40100004d8b7e084c89f84c01e00f80440100004c89fe48c1fe3f4883c6024889c748c1ff3f4883c7024531c04885c0490f4ff84d85ff490f4ff0743539fe7431418b860801000089442420410f1086f80000000f29442410488d7424104889cf4989cf4989d4e8000000004c89e24c89f94183be200100000175774c8ba2500200004d85e40f883c0100004d8bbe2801000049f7dc4c89f84c01e00f80f10000004c89fa48c1fa3f4883c2024889c648c1fe3f4883c60231ff4885c0480f4ff74d85ff480f4fd7742939f27425418b862802000089442420410f1086180200000f29442410488d7424104889cfe800000000418b862802000089442434410f1086180200000f11442424418b860801000089442420410f1086f80000000f29442410488b442430488943200f11038b442420894310488b442424488943148b44242c89431c4889d84883c4385b415c415d415e415f5dc348c1f83f48bf00000000000000804831c74d01fc488d35000000004c0f40e731ff4989cd4889d5ff15000000004889ea4c89e94c89e0e981feffff48c1f83f48ba00000000000000804831c24d01fc488d35000000004c0f40e231ff4989cdff15000000004c89e94c89e0e9dafeffff488d3d00000000488d0d000000004c8d0500000000488d54240fbe2b000000ff1500000000",
+      "relocations": [
+        {
+          "offset": 141,
+          "width": 4,
+          "kind": 4,
+          "symbol": "_ZN5alloc11collections5btree3map25BTreeMap$LT$K$C$V$C$A$GT$6insert17hf2843b0f82999c4aE",
+          "addend": -4
+        },
+        {
+          "offset": 276,
+          "width": 4,
+          "kind": 4,
+          "symbol": "_ZN5alloc11collections5btree3map25BTreeMap$LT$K$C$V$C$A$GT$6insert17hf2843b0f82999c4aE",
+          "addend": -4
+        },
+        {
+          "offset": 404,
+          "width": 4,
+          "kind": 2,
+          "symbol": ".data.rel.ro..Lanon.31168275dcaac634489082b54c4c66d0.6",
+          "addend": -4
+        },
+        {
+          "offset": 422,
+          "width": 4,
+          "kind": 9,
+          "symbol": "overflow_event",
+          "addend": -4
+        },
+        {
+          "offset": 463,
+          "width": 4,
+          "kind": 2,
+          "symbol": ".data.rel.ro..Lanon.31168275dcaac634489082b54c4c66d0.6",
+          "addend": -4
+        },
+        {
+          "offset": 478,
+          "width": 4,
+          "kind": 9,
+          "symbol": "overflow_event",
+          "addend": -4
+        },
+        {
+          "offset": 496,
+          "width": 4,
+          "kind": 2,
+          "symbol": ".rodata..Lanon.31168275dcaac634489082b54c4c66d0.3",
+          "addend": -4
+        },
+        {
+          "offset": 503,
+          "width": 4,
+          "kind": 2,
+          "symbol": ".data.rel.ro..Lanon.31168275dcaac634489082b54c4c66d0.2",
+          "addend": -4
+        },
+        {
+          "offset": 510,
+          "width": 4,
+          "kind": 2,
+          "symbol": ".data.rel.ro..Lanon.31168275dcaac634489082b54c4c66d0.5",
+          "addend": -4
+        },
+        {
+          "offset": 526,
+          "width": 4,
+          "kind": 9,
+          "symbol": "_RNvNtCsgEmfK2I1SDS_4core6result13unwrap_failed",
+          "addend": -4
+        }
+      ],
+      "destinations": [
+        85799424,
+        85799424,
+        105391984,
+        105795240,
+        105391984,
+        105795240,
+        8164858,
+        105398560,
+        105391960,
+        105772704
+      ],
+      "cie": "1400000000000000017a5200017810011b0c070890010000",
+      "cfi": "410e10420e18420e20420e28420e30410e38440e7083078c068d058e048f0386020364010e38410e30420e28420e20420e18420e10410e08410e70",
+      "data": {
+        "0x6482770": {
+          "source_location": [
+            "research/work-items/RE-004-size-crossing-115/sign.rs",
+            56,
+            17
+          ],
+          "target_location_equal": false
+        },
+        "debug": ".text._RNvXs5_NtNtCsgEmfK2I1SDS_4core3num5errorNtB5_15TryFromIntErrorNtNtB9_3fmt5Debug3fmt",
+        "0x6482758": {
+          "source_location": [
+            "research/work-items/RE-004-size-crossing-115/sign.rs",
+            52,
+            46
+          ],
+          "target_location_equal": false
+        },
+        "insert_extents": [
+          489,
+          547
+        ]
+      },
+      "start": 84851744,
+      "end": 84852274,
+      "fde": 16062208,
+      "source_body_sha256": "e3f96874340ec9d529a33957f933f8de8bdd35d0c85c564a8717013f1c2097e7",
+      "target_body_sha256": "0dcc2f295b60ad27024d4203bd584844d3879d66d5604a3b35428e893ee46b20",
+      "comparison": {
+        "bytes": 530,
+        "raw_equal_bytes": 492,
+        "relocation_bytes": 40,
+        "non_relocation_bytes": 490,
+        "equal_non_relocation_bytes": 490,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          141,
+          142,
+          143,
+          276,
+          277,
+          278,
+          404,
+          405,
+          406,
+          407,
+          422,
+          423,
+          424,
+          425,
+          463,
+          464,
+          465,
+          466,
+          478,
+          479,
+          480,
+          481,
+          496,
+          497,
+          498,
+          499,
+          503,
+          504,
+          505,
+          506,
+          510,
+          511,
+          512,
+          513,
+          526,
+          527,
+          528,
+          529
+        ],
+        "non_relocation_difference_offsets": []
+      },
+      "source_offset": 0
+    }
+  ],
+  "formatter": {
+    "symbol": "_RNvXs5_NtNtCsgEmfK2I1SDS_4core3num5errorNtB5_15TryFromIntErrorNtNtB9_3fmt5Debug3fmt",
+    "body": "4157415641554154534883ec404989f748897c24084c8b364c8b6e084d8b6518488d3500000000ba0f0000004c89f741ffd4b30184c0741089d84883c4405b415c415d415e415fc341f64712807537488d3500000000ba010000004c89f741ffd484c075d3488d7c24084c89fee80000000084c075c24d8b37498b47084c8b6018e986000000488d3500000000ba020000004c89f741ffd484c0759cc6442407014c897424284c896c2430488d4424074889442438498b47104889442420488d4424284889442410488d05000000004889442418488d7c2408488d742410e80000000084c00f854dffffff488b7c2410488b442418488d3500000000ba02000000ff501884c00f852cffffff488d3500000000ba010000004c89f741ffd489c3e913ffffff",
+    "relocations": [
+      {
+        "offset": 35,
+        "width": 4,
+        "kind": 2,
+        "symbol": ".rodata..Lanon.31168275dcaac634489082b54c4c66d0.1",
+        "addend": -4
+      },
+      {
+        "offset": 82,
+        "width": 4,
+        "kind": 2,
+        "symbol": "anon.58baeeae7d5fe476157d296c9f08f803.41.llvm.5844774155465566772",
+        "addend": -4
+      },
+      {
+        "offset": 110,
+        "width": 4,
+        "kind": 4,
+        "symbol": "_ZN42_$LT$$RF$T$u20$as$u20$core..fmt..Debug$GT$3fmt17h872b2f2819a6d1feE",
+        "addend": -4
+      },
+      {
+        "offset": 137,
+        "width": 4,
+        "kind": 2,
+        "symbol": "anon.58baeeae7d5fe476157d296c9f08f803.42.llvm.5844774155465566772",
+        "addend": -4
+      },
+      {
+        "offset": 203,
+        "width": 4,
+        "kind": 2,
+        "symbol": "anon.58baeeae7d5fe476157d296c9f08f803.102.llvm.5844774155465566772",
+        "addend": -4
+      },
+      {
+        "offset": 223,
+        "width": 4,
+        "kind": 4,
+        "symbol": "_ZN42_$LT$$RF$T$u20$as$u20$core..fmt..Debug$GT$3fmt17h872b2f2819a6d1feE",
+        "addend": -4
+      },
+      {
+        "offset": 248,
+        "width": 4,
+        "kind": 2,
+        "symbol": "anon.58baeeae7d5fe476157d296c9f08f803.40.llvm.5844774155465566772",
+        "addend": -4
+      },
+      {
+        "offset": 271,
+        "width": 4,
+        "kind": 2,
+        "symbol": "anon.58baeeae7d5fe476157d296c9f08f803.59.llvm.5844774155465566772",
+        "addend": -4
+      }
+    ],
+    "destinations": [
+      8159323,
+      4646852,
+      74303632,
+      4646853,
+      104888568,
+      74303632,
+      4646850,
+      4646989
+    ],
+    "cie": "1400000000000000017a5200017810011b0c070890010000",
+    "cfi": "420e10420e18420e20420e28410e30440e7083068c058d048e038f02710e30410e28420e20420e18420e10420e08410e700000",
+    "data": {},
+    "start": 69030144,
+    "end": 69030437,
+    "fde": 15200492,
+    "source_body_sha256": "ddcec87db7e59bbf4bc450a75387df7550476a92a2e68c9ff32d972cfc91cc4b",
+    "target_body_sha256": "2874443a857391b4d88ce810ab02b6a3d6906e818185f065e3db8d54025695a3",
+    "comparison": {
+      "bytes": 293,
+      "raw_equal_bytes": 263,
+      "relocation_bytes": 32,
+      "non_relocation_bytes": 261,
+      "equal_non_relocation_bytes": 261,
+      "raw_equal": false,
+      "relocation_qualified": true,
+      "raw_difference_offsets": [
+        35,
+        36,
+        37,
+        38,
+        82,
+        83,
+        84,
+        85,
+        110,
+        111,
+        112,
+        137,
+        138,
+        139,
+        140,
+        203,
+        204,
+        205,
+        206,
+        223,
+        224,
+        225,
+        248,
+        249,
+        250,
+        251,
+        271,
+        272,
+        273,
+        274
+      ],
+      "non_relocation_difference_offsets": []
+    }
+  }
+}
