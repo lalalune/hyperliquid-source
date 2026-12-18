@@ -14293,6 +14293,32 @@
           "relocations"
         ]
       }
+    },
+    {
+      "id": "node115-info-exchange-status-2b7c760",
+      "component": "info-api",
+      "label": "exchangeStatus strict post-only time comparison, optional diagnostic and milliseconds",
+      "target": "node115",
+      "start": 45598560,
+      "end": 45599270,
+      "target_body_sha256": "ec0aec22fd4c83b0b12072a3d62b02df8971b27ef1e4666af69eaa96eebf6e98",
+      "evidence": "research/work-items/RE-012-info-exchange-status-115/census.json",
+      "source_kind": "Rust exchangeStatus projection using Chrono 0.4.38",
+      "boundary_basis": "Full #115 FDE, exchangeStatus calls, rustc 1.95.0 symbol, CFI and LSDA",
+      "source": {
+        "path": "research/work-items/RE-012-info-exchange-status-115/bodies.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "body_sha256": "344dbfdf1dbb2b9160d602e8fbe7006a7cd095ec501012af4de6391d9bf6a720"
+      },
+      "relocations": {
+        "path": "research/work-items/RE-012-info-exchange-status-115/census.json",
+        "pointer": [
+          "records",
+          0,
+          "relocations"
+        ]
+      }
     }
   ]
 }
