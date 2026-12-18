@@ -1,0 +1,156 @@
+$ python3 -B rebuild.py --build DIR --write
+registered 9 windows, 7432 bytes
+{"bytes": 8180, "callees_equal_size": 44, "callees_other_size": 50, "callees_unsized": 43, "functions": 10, "literal_operands_equal": 26, "raw_equal_bytes": 7384}
+negative controls rejected: 5
+$ python3 -B rebuild.py --register   (after four more entries in withheld, components set to foundation)
+registered 5 windows, 3802 bytes
+$ python3 -B rebuild.py --callees
+{"bytes": 8180, "callees_equal_size": 44, "callees_other_size": 50, "callees_unsized": 43, "functions": 10, "literal_operands_equal": 26, "raw_equal_bytes": 7384}
+negative controls rejected: 5
+0x26a3270 919 units16 _ZN4base1u14read_from_file
+    _ZN4base8boundary6expand 140 -> 0x1500c10 266 foundation shared tilde path expander: path.strip_prefix("~/").map_or_else(|| path.to_string(), |rest| format!("{}/{}", STATIC_CONFIG.home_dir, rest))
+    _ZN4base8boundary7is_file 256 -> 0x1500d20 291 Storage is_file (0x1500d20)
+    _RNvNvNtCslNYArtu3iFV_5alloc3fmt6format12format_inner 408 -> 0x141e3a0 408 alloc (rustc-1.95.0-sysroot) _RNvNvNtCslNYArtu3iFV_5alloc3fmt6format12format_inner
+    _ZN6anyhow5error31_$LT$impl$u20$anyhow..Error$GT$3msg 100 -> 0x2a02000 110 anyhow msg for timestamp errors (0x14cbdd0) [FDE twin of 0x14cbdd0; relocation destinations unverified]
+    _RNvXsj_NtCsjrHSEGnQ3l9_3std4pathNtB5_10ComponentsNtNtNtNtCsgEmfK2I1SDS_4core4iter6traits12double_ended19DoubleEndedIterator9next_back 1041 -> 0x5cab560 1041 rustc 1.95.0 _RNvXsj_NtCsjrHSEGnQ3l9_3std4pathNtB5_10ComponentsNtNtNtNtCsgEmfK2I1SDS_4core4iter6traits12double_ended19DoubleEndedIterator9next_back
+    _ZN3std3ffi6os_str5OsStr20eq_ignore_ascii_case 321 -> 0x159fca0 321 mime (0.3.17,0.3.18) _ZN4mime8eq_ascii17h763fa863e8e26f27E.llvm.15880034318224282019 (one of 2 identical bodies)
+    _RNvNvNtCsjrHSEGnQ3l9_3std2fs4read5inner 928 -> 0x5ca4d50 951 std (rustc-1.95.0-sysroot) _RNvNvNtCsjrHSEGnQ3l9_3std2fs4read5inner
+    unlikely._ZN4base1u14read_from_file28_$u7b$$u7b$closure$u7d$$u7d$ None -> 0x26a40c0 115 same compiled body as node115-fp-rateconfig-50dd4f0 (0x50dd4f0), but 2 of 8 callee/data referents differ: +0x34 0x43aa89->0x43dbe3, +0x3e 0x5101070->0
+    _RNvNvNtCsjrHSEGnQ3l9_3std2fs14read_to_string5inner 1043 -> 0x5ca4940 1033 std (rustc-1.95.0-sysroot) _RNvNvNtCsjrHSEGnQ3l9_3std2fs14read_to_string5inner
+    unlikely._ZN4base1u14read_from_file28_$u7b$$u7b$closure$u7d$$u7d$ None -> 0x26a4140 115 same compiled body as node115-fp-rateconfig-50dd4f0 (0x50dd4f0), but 1 of 8 callee/data referents differ: +0x3e 0x5101070->0x26e2a40. Concrete type no
+    _ZN10serde_json2de10from_trait 334 -> 0x1d736f0 334 serde_json (1.0.154) _ZN10serde_json2de10from_trait17h2711855162307cabE (one of 2 identical bodies)
+    unlikely._ZN4base1u14read_from_file28_$u7b$$u7b$closure$u7d$$u7d$ None -> 0x26a41c0 198 same compiled body as node115-fp-abci-state-writer-26a6af0 (0x26a6af0), but 2 of 12 callee/data referents differ: +0x13 0x24a7c50->0x262da70, +0x33 0x
+    _rjem_sdallocx None -> 0x635de30 165 tikv-jemalloc-sys (0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7) _rjem_sdallocx
+    _ZN9rmp_serde6decode25Deserializer$LT$R$C$C$GT$9any_inner 8100 -> 0x1a4cce0 7524 <rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>>>::any_inner::<<alt_state_decode::fam::ValidatorConfig as serde_core::de::Dese
+    unlikely._ZN4base1u14read_from_file28_$u7b$$u7b$closure$u7d$$u7d$ None -> 0x26a4020 160 same compiled body as node115-fp-ip-config-reader-50dd570 (0x50dd570), but 1 of 10 callee/data referents differ: +0x39 0x5101070->0x26e2a40. Concrete 
+    _Unwind_Resume None -> 0x63f0a50 None no window
+0x26a3930 896 units16 _ZN4base1u14read_from_file
+    _ZN4base8boundary6expand 140 -> 0x1500c10 266 foundation shared tilde path expander: path.strip_prefix("~/").map_or_else(|| path.to_string(), |rest| format!("{}/{}", STATIC_CONFIG.home_dir, rest))
+    _ZN4base8boundary7is_file 256 -> 0x1500d20 291 Storage is_file (0x1500d20)
+    _RNvNvNtCslNYArtu3iFV_5alloc3fmt6format12format_inner 408 -> 0x141e3a0 408 alloc (rustc-1.95.0-sysroot) _RNvNvNtCslNYArtu3iFV_5alloc3fmt6format12format_inner
+    _ZN6anyhow5error31_$LT$impl$u20$anyhow..Error$GT$3msg 100 -> 0x2a02000 110 anyhow msg for timestamp errors (0x14cbdd0) [FDE twin of 0x14cbdd0; relocation destinations unverified]
+    _RNvXsj_NtCsjrHSEGnQ3l9_3std4pathNtB5_10ComponentsNtNtNtNtCsgEmfK2I1SDS_4core4iter6traits12double_ended19DoubleEndedIterator9next_back 1041 -> 0x5cab560 1041 rustc 1.95.0 _RNvXsj_NtCsjrHSEGnQ3l9_3std4pathNtB5_10ComponentsNtNtNtNtCsgEmfK2I1SDS_4core4iter6traits12double_ended19DoubleEndedIterator9next_back
+    _ZN3std3ffi6os_str5OsStr20eq_ignore_ascii_case 321 -> 0x159fca0 321 mime (0.3.17,0.3.18) _ZN4mime8eq_ascii17h763fa863e8e26f27E.llvm.15880034318224282019 (one of 2 identical bodies)
+    _RNvNvNtCsjrHSEGnQ3l9_3std2fs4read5inner 928 -> 0x5ca4d50 951 std (rustc-1.95.0-sysroot) _RNvNvNtCsjrHSEGnQ3l9_3std2fs4read5inner
+    unlikely._ZN4base1u14read_from_file28_$u7b$$u7b$closure$u7d$$u7d$ None -> 0x26a40c0 115 same compiled body as node115-fp-rateconfig-50dd4f0 (0x50dd4f0), but 2 of 8 callee/data referents differ: +0x34 0x43aa89->0x43dbe3, +0x3e 0x5101070->0
+    _RNvNvNtCsjrHSEGnQ3l9_3std2fs14read_to_string5inner 1043 -> 0x5ca4940 1033 std (rustc-1.95.0-sysroot) _RNvNvNtCsjrHSEGnQ3l9_3std2fs14read_to_string5inner
+    unlikely._ZN4base1u14read_from_file28_$u7b$$u7b$closure$u7d$$u7d$ None -> 0x26a4140 115 same compiled body as node115-fp-rateconfig-50dd4f0 (0x50dd4f0), but 1 of 8 callee/data referents differ: +0x3e 0x5101070->0x26e2a40. Concrete type no
+    _ZN10serde_json2de10from_trait 370 -> 0x1d74720 372 no window
+    unlikely._ZN4base1u14read_from_file28_$u7b$$u7b$closure$u7d$$u7d$ None -> 0x26a41c0 198 same compiled body as node115-fp-abci-state-writer-26a6af0 (0x26a6af0), but 2 of 12 callee/data referents differ: +0x13 0x24a7c50->0x262da70, +0x33 0x
+    _rjem_sdallocx None -> 0x635de30 165 tikv-jemalloc-sys (0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7) _rjem_sdallocx
+    _ZN9rmp_serde6decode25Deserializer$LT$R$C$C$GT$9any_inner 7072 -> 0x1bb2790 5283 no window
+    unlikely._ZN4base1u14read_from_file28_$u7b$$u7b$closure$u7d$$u7d$ None -> 0x26a4020 160 same compiled body as node115-fp-ip-config-reader-50dd570 (0x50dd570), but 1 of 10 callee/data referents differ: +0x39 0x5101070->0x26e2a40. Concrete 
+    _Unwind_Resume None -> 0x63f0a50 None no window
+0x50db930 896 units16 _ZN4base1u14read_from_file
+    _ZN4base8boundary6expand 140 -> 0x1500c10 266 foundation shared tilde path expander: path.strip_prefix("~/").map_or_else(|| path.to_string(), |rest| format!("{}/{}", STATIC_CONFIG.home_dir, rest))
+    _ZN4base8boundary7is_file 256 -> 0x1500d20 291 Storage is_file (0x1500d20)
+    _RNvNvNtCslNYArtu3iFV_5alloc3fmt6format12format_inner 408 -> 0x141e3a0 408 alloc (rustc-1.95.0-sysroot) _RNvNvNtCslNYArtu3iFV_5alloc3fmt6format12format_inner
+    _ZN6anyhow5error31_$LT$impl$u20$anyhow..Error$GT$3msg 100 -> 0x4ece230 110 Disconnected client anyhow message (0x4ece230)
+    _RNvXsj_NtCsjrHSEGnQ3l9_3std4pathNtB5_10ComponentsNtNtNtNtCsgEmfK2I1SDS_4core4iter6traits12double_ended19DoubleEndedIterator9next_back 1041 -> 0x5cab560 1041 rustc 1.95.0 _RNvXsj_NtCsjrHSEGnQ3l9_3std4pathNtB5_10ComponentsNtNtNtNtCsgEmfK2I1SDS_4core4iter6traits12double_ended19DoubleEndedIterator9next_back
+    _ZN3std3ffi6os_str5OsStr20eq_ignore_ascii_case 321 -> 0x159fca0 321 mime (0.3.17,0.3.18) _ZN4mime8eq_ascii17h763fa863e8e26f27E.llvm.15880034318224282019 (one of 2 identical bodies)
+    _RNvNvNtCsjrHSEGnQ3l9_3std2fs4read5inner 928 -> 0x5ca4d50 951 std (rustc-1.95.0-sysroot) _RNvNvNtCsjrHSEGnQ3l9_3std2fs4read5inner
+    unlikely._ZN4base1u14read_from_file28_$u7b$$u7b$closure$u7d$$u7d$ None -> 0x50dd470 115 IP config reader read failure closure, reload-unit instance: anyhow!("read: {path}: {err}") (0x50dd470)
+    _RNvNvNtCsjrHSEGnQ3l9_3std2fs14read_to_string5inner 1043 -> 0x5ca4940 1033 std (rustc-1.95.0-sysroot) _RNvNvNtCsjrHSEGnQ3l9_3std2fs14read_to_string5inner
+    unlikely._ZN4base1u14read_from_file28_$u7b$$u7b$closure$u7d$$u7d$ None -> 0x50dd4f0 115 IP config read failure (0x50dd4f0)
+    _ZN10serde_json2de10from_trait 370 -> 0x5257cb0 372 no window
+    unlikely._ZN4base1u14read_from_file28_$u7b$$u7b$closure$u7d$$u7d$ None -> 0x50dd610 198 IP config JSON failure (0x50dd610)
+    _rjem_sdallocx None -> 0x635de30 165 tikv-jemalloc-sys (0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7) _rjem_sdallocx
+    _ZN9rmp_serde6decode25Deserializer$LT$R$C$C$GT$9any_inner 7072 -> 0x49eea80 5283 no window
+    unlikely._ZN4base1u14read_from_file28_$u7b$$u7b$closure$u7d$$u7d$ None -> 0x50dd570 160 IP config reader rmp failure closure, reload-unit instance: anyhow!("rmp_from_slice: {path}: {err}") (0x50dd570)
+    _Unwind_Resume None -> 0x63f0a50 None no window
+0x50dbcb0 892 units16 _ZN4base1u14read_from_file
+    _ZN4base8boundary6expand 140 -> 0x1500c10 266 foundation shared tilde path expander: path.strip_prefix("~/").map_or_else(|| path.to_string(), |rest| format!("{}/{}", STATIC_CONFIG.home_dir, rest))
+    _ZN4base8boundary7is_file 256 -> 0x1500d20 291 Storage is_file (0x1500d20)
+    _RNvNvNtCslNYArtu3iFV_5alloc3fmt6format12format_inner 408 -> 0x141e3a0 408 alloc (rustc-1.95.0-sysroot) _RNvNvNtCslNYArtu3iFV_5alloc3fmt6format12format_inner
+    _ZN6anyhow5error31_$LT$impl$u20$anyhow..Error$GT$3msg 100 -> 0x4ece230 110 Disconnected client anyhow message (0x4ece230)
+    _RNvXsj_NtCsjrHSEGnQ3l9_3std4pathNtB5_10ComponentsNtNtNtNtCsgEmfK2I1SDS_4core4iter6traits12double_ended19DoubleEndedIterator9next_back 1041 -> 0x5cab560 1041 rustc 1.95.0 _RNvXsj_NtCsjrHSEGnQ3l9_3std4pathNtB5_10ComponentsNtNtNtNtCsgEmfK2I1SDS_4core4iter6traits12double_ended19DoubleEndedIterator9next_back
+    _ZN3std3ffi6os_str5OsStr20eq_ignore_ascii_case 321 -> 0x159fca0 321 mime (0.3.17,0.3.18) _ZN4mime8eq_ascii17h763fa863e8e26f27E.llvm.15880034318224282019 (one of 2 identical bodies)
+    _RNvNvNtCsjrHSEGnQ3l9_3std2fs4read5inner 928 -> 0x5ca4d50 951 std (rustc-1.95.0-sysroot) _RNvNvNtCsjrHSEGnQ3l9_3std2fs4read5inner
+    unlikely._ZN4base1u14read_from_file28_$u7b$$u7b$closure$u7d$$u7d$ None -> 0x50dd470 115 IP config reader read failure closure, reload-unit instance: anyhow!("read: {path}: {err}") (0x50dd470)
+    _RNvNvNtCsjrHSEGnQ3l9_3std2fs14read_to_string5inner 1043 -> 0x5ca4940 1033 std (rustc-1.95.0-sysroot) _RNvNvNtCsjrHSEGnQ3l9_3std2fs14read_to_string5inner
+    unlikely._ZN4base1u14read_from_file28_$u7b$$u7b$closure$u7d$$u7d$ None -> 0x50dd4f0 115 IP config read failure (0x50dd4f0)
+    _rjem_sdallocx None -> 0x635de30 165 tikv-jemalloc-sys (0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7) _rjem_sdallocx
+    _ZN10serde_json2de10from_trait 396 -> 0x5257e30 396 no window
+    unlikely._ZN4base1u14read_from_file28_$u7b$$u7b$closure$u7d$$u7d$ None -> 0x50dd610 198 IP config JSON failure (0x50dd610)
+    _ZN9rmp_serde6decode25Deserializer$LT$R$C$C$GT$9any_inner 8729 -> 0x48d0280 8702 no window
+    unlikely._ZN4base1u14read_from_file28_$u7b$$u7b$closure$u7d$$u7d$ None -> 0x50dd570 160 IP config reader rmp failure closure, reload-unit instance: anyhow!("rmp_from_slice: {path}: {err}") (0x50dd570)
+    _Unwind_Resume None -> 0x63f0a50 None no window
+0x50dc030 919 units16 _ZN4base1u14read_from_file
+    _ZN4base8boundary6expand 140 -> 0x1500c10 266 foundation shared tilde path expander: path.strip_prefix("~/").map_or_else(|| path.to_string(), |rest| format!("{}/{}", STATIC_CONFIG.home_dir, rest))
+    _ZN4base8boundary7is_file 256 -> 0x1500d20 291 Storage is_file (0x1500d20)
+    _RNvNvNtCslNYArtu3iFV_5alloc3fmt6format12format_inner 408 -> 0x141e3a0 408 alloc (rustc-1.95.0-sysroot) _RNvNvNtCslNYArtu3iFV_5alloc3fmt6format12format_inner
+    _ZN6anyhow5error31_$LT$impl$u20$anyhow..Error$GT$3msg 100 -> 0x4ece230 110 Disconnected client anyhow message (0x4ece230)
+    _RNvXsj_NtCsjrHSEGnQ3l9_3std4pathNtB5_10ComponentsNtNtNtNtCsgEmfK2I1SDS_4core4iter6traits12double_ended19DoubleEndedIterator9next_back 1041 -> 0x5cab560 1041 rustc 1.95.0 _RNvXsj_NtCsjrHSEGnQ3l9_3std4pathNtB5_10ComponentsNtNtNtNtCsgEmfK2I1SDS_4core4iter6traits12double_ended19DoubleEndedIterator9next_back
+    _ZN3std3ffi6os_str5OsStr20eq_ignore_ascii_case 321 -> 0x159fca0 321 mime (0.3.17,0.3.18) _ZN4mime8eq_ascii17h763fa863e8e26f27E.llvm.15880034318224282019 (one of 2 identical bodies)
+    _RNvNvNtCsjrHSEGnQ3l9_3std2fs4read5inner 928 -> 0x5ca4d50 951 std (rustc-1.95.0-sysroot) _RNvNvNtCsjrHSEGnQ3l9_3std2fs4read5inner
+    unlikely._ZN4base1u14read_from_file28_$u7b$$u7b$closure$u7d$$u7d$ None -> 0x50dd470 115 IP config reader read failure closure, reload-unit instance: anyhow!("read: {path}: {err}") (0x50dd470)
+    _RNvNvNtCsjrHSEGnQ3l9_3std2fs14read_to_string5inner 1043 -> 0x5ca4940 1033 std (rustc-1.95.0-sysroot) _RNvNvNtCsjrHSEGnQ3l9_3std2fs14read_to_string5inner
+    unlikely._ZN4base1u14read_from_file28_$u7b$$u7b$closure$u7d$$u7d$ None -> 0x50dd4f0 115 IP config read failure (0x50dd4f0)
+    _ZN10serde_json2de10from_trait 334 -> 0x5258bc0 334 serde_json (1.0.154) _ZN10serde_json2de10from_trait17h2711855162307cabE (one of 2 identical bodies)
+    unlikely._ZN4base1u14read_from_file28_$u7b$$u7b$closure$u7d$$u7d$ None -> 0x50dd610 198 IP config JSON failure (0x50dd610)
+    _rjem_sdallocx None -> 0x635de30 165 tikv-jemalloc-sys (0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7) _rjem_sdallocx
+    _ZN9rmp_serde6decode25Deserializer$LT$R$C$C$GT$9any_inner 8100 -> 0x4951b60 7524 <rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>>>::any_inner::<<alt_state_decode::fam::ValidatorConfig as serde_core::de::Dese
+    unlikely._ZN4base1u14read_from_file28_$u7b$$u7b$closure$u7d$$u7d$ None -> 0x50dd570 160 IP config reader rmp failure closure, reload-unit instance: anyhow!("rmp_from_slice: {path}: {err}") (0x50dd570)
+    _Unwind_Resume None -> 0x63f0a50 None no window
+0x50dce20 789 units16 _ZN4base1u14read_from_file
+    _ZN4base8boundary6expand 140 -> 0x1500c10 266 foundation shared tilde path expander: path.strip_prefix("~/").map_or_else(|| path.to_string(), |rest| format!("{}/{}", STATIC_CONFIG.home_dir, rest))
+    _ZN4base8boundary7is_file 256 -> 0x1500d20 291 Storage is_file (0x1500d20)
+    _RNvNvNtCslNYArtu3iFV_5alloc3fmt6format12format_inner 408 -> 0x141e3a0 408 alloc (rustc-1.95.0-sysroot) _RNvNvNtCslNYArtu3iFV_5alloc3fmt6format12format_inner
+    _ZN6anyhow5error31_$LT$impl$u20$anyhow..Error$GT$3msg 100 -> 0x4ece230 110 Disconnected client anyhow message (0x4ece230)
+    _RNvXsj_NtCsjrHSEGnQ3l9_3std4pathNtB5_10ComponentsNtNtNtNtCsgEmfK2I1SDS_4core4iter6traits12double_ended19DoubleEndedIterator9next_back 1041 -> 0x5cab560 1041 rustc 1.95.0 _RNvXsj_NtCsjrHSEGnQ3l9_3std4pathNtB5_10ComponentsNtNtNtNtCsgEmfK2I1SDS_4core4iter6traits12double_ended19DoubleEndedIterator9next_back
+    _ZN3std3ffi6os_str5OsStr20eq_ignore_ascii_case 321 -> 0x159fca0 321 mime (0.3.17,0.3.18) _ZN4mime8eq_ascii17h763fa863e8e26f27E.llvm.15880034318224282019 (one of 2 identical bodies)
+    _RNvNvNtCsjrHSEGnQ3l9_3std2fs4read5inner 928 -> 0x5ca4d50 951 std (rustc-1.95.0-sysroot) _RNvNvNtCsjrHSEGnQ3l9_3std2fs4read5inner
+    unlikely._ZN4base1u14read_from_file28_$u7b$$u7b$closure$u7d$$u7d$ None -> 0x50dd470 115 IP config reader read failure closure, reload-unit instance: anyhow!("read: {path}: {err}") (0x50dd470)
+    _RNvNvNtCsjrHSEGnQ3l9_3std2fs14read_to_string5inner 1043 -> 0x5ca4940 1033 std (rustc-1.95.0-sysroot) _RNvNvNtCsjrHSEGnQ3l9_3std2fs14read_to_string5inner
+    unlikely._ZN4base1u14read_from_file28_$u7b$$u7b$closure$u7d$$u7d$ None -> 0x50dd4f0 115 IP config read failure (0x50dd4f0)
+    _rjem_sdallocx None -> 0x635de30 165 tikv-jemalloc-sys (0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7) _rjem_sdallocx
+    _ZN10serde_json2de10from_trait 277 -> 0x52580d0 277 serde_json::de::from_trait::h0ff38c4ad604e1c5 (0x52580d0)
+    unlikely._ZN4base1u14read_from_file28_$u7b$$u7b$closure$u7d$$u7d$ None -> 0x50dd610 198 IP config JSON failure (0x50dd610)
+    _ZN9rmp_serde6decode25Deserializer$LT$R$C$C$GT$9any_inner 5338 -> 0x4aeedc0 4660 no window
+    unlikely._ZN4base1u14read_from_file28_$u7b$$u7b$closure$u7d$$u7d$ None -> 0x50dd570 160 IP config reader rmp failure closure, reload-unit instance: anyhow!("rmp_from_slice: {path}: {err}") (0x50dd570)
+    _Unwind_Resume None -> 0x63f0a50 None no window
+0x57d2c90 748 units16 _ZN4base21file_mod_time_tracker27FileModTimeTracker$LT$T$GT$17reload_if_changed
+    _ZN6chrono6offset3utc3Utc3now 264 -> 0x1629690 261 chrono (0.4.38,0.4.41) _ZN6chrono6offset3utc3Utc3now17hc390f05eb5e8a662E
+    _ZN4base8boundary7Cadence4tick 394 -> 0x154ce40 416 IP registry UTC cadence (0x154ce40)
+    _ZN12node115_base4time13modified_time 273 -> 0x15027d0 273 foundation whole-second file timestamp (0x15027d0)
+    _ZN4base1u14read_from_file 896 -> 0x50db930 896 node115-base read_from_file::<T> (expand, is_file, MessagePack or JSON) (0x50db930)
+    _ZN6anyhow5error62_$LT$impl$u20$core..fmt..Display$u20$for$u20$anyhow..Error$GT$3fmt 8 -> 0x1457050 8 anyhow Error Display for multiplier load (0x1457050)
+    _ZN4base8boundary6report 37 -> 0x150b310 1951 no window
+    _ZN99_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop 845 -> 0x52489e0 845 core (rustc-1.95.0-sysroot, std-only monomorphization; type arguments are a layout-equivalent representative) core::ptr::drop_in_place::<alloc::collec
+    _rjem_sdallocx None -> 0x635de30 165 tikv-jemalloc-sys (0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7) _rjem_sdallocx
+    _RNvMs0_NtNtNtNtCsjrHSEGnQ3l9_3std3sys4sync4once5futexNtB5_4Once4call 540 -> 0x5c87d50 540 rustc 1.95.0 _RNvMs0_NtNtNtNtCsjrHSEGnQ3l9_3std3sys4sync4once5futexNtB5_4Once4call
+    _Unwind_Resume None -> 0x63f0a50 None no window
+    _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup 20 -> 0x1680cab 20 rustc 1.95.0 _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup
+0x57d2f80 795 units16 _ZN4base21file_mod_time_tracker27FileModTimeTracker$LT$T$GT$17reload_if_changed
+    _ZN6chrono6offset3utc3Utc3now 264 -> 0x1629690 261 chrono (0.4.38,0.4.41) _ZN6chrono6offset3utc3Utc3now17hc390f05eb5e8a662E
+    _ZN4base8boundary7Cadence4tick 394 -> 0x154ce40 416 IP registry UTC cadence (0x154ce40)
+    _ZN12node115_base4time13modified_time 273 -> 0x15027d0 273 foundation whole-second file timestamp (0x15027d0)
+    _ZN4base1u14read_from_file 892 -> 0x50dbcb0 892 node115-base read_from_file::<T> (expand, is_file, MessagePack or JSON) (0x50dbcb0)
+    _ZN6anyhow5error62_$LT$impl$u20$core..fmt..Display$u20$for$u20$anyhow..Error$GT$3fmt 8 -> 0x1457050 8 anyhow Error Display for multiplier load (0x1457050)
+    _ZN4base8boundary6report 37 -> 0x150b310 1951 no window
+    _rjem_sdallocx None -> 0x635de30 165 tikv-jemalloc-sys (0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7) _rjem_sdallocx
+    _ZN99_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop 730 -> 0x5249e80 730 core (rustc-1.95.0-sysroot, std-only monomorphization; type arguments are a layout-equivalent representative) core::ptr::drop_in_place::<alloc::collec
+    _RNvMs0_NtNtNtNtCsjrHSEGnQ3l9_3std3sys4sync4once5futexNtB5_4Once4call 540 -> 0x5c87d50 540 rustc 1.95.0 _RNvMs0_NtNtNtNtCsjrHSEGnQ3l9_3std3sys4sync4once5futexNtB5_4Once4call
+    _Unwind_Resume None -> 0x63f0a50 None no window
+    _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup 20 -> 0x1680cab 20 rustc 1.95.0 _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup
+0x57d3500 694 units16 _ZN4base21file_mod_time_tracker27FileModTimeTracker$LT$T$GT$17reload_if_changed
+    _ZN6chrono6offset3utc3Utc3now 264 -> 0x1629690 261 chrono (0.4.38,0.4.41) _ZN6chrono6offset3utc3Utc3now17hc390f05eb5e8a662E
+    _ZN4base8boundary7Cadence4tick 394 -> 0x154ce40 416 IP registry UTC cadence (0x154ce40)
+    _ZN12node115_base4time13modified_time 273 -> 0x15027d0 273 foundation whole-second file timestamp (0x15027d0)
+    _ZN4base1u14read_from_file 919 -> 0x50dc030 919 node115-base read_from_file::<T> (expand, is_file, MessagePack or JSON) (0x50dc030)
+    _ZN6anyhow5error62_$LT$impl$u20$core..fmt..Display$u20$for$u20$anyhow..Error$GT$3fmt 8 -> 0x1457050 8 anyhow Error Display for multiplier load (0x1457050)
+    _ZN4base8boundary6report 37 -> 0x150b310 1951 no window
+    _rjem_sdallocx None -> 0x635de30 165 tikv-jemalloc-sys (0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7) _rjem_sdallocx
+    _RNvMs0_NtNtNtNtCsjrHSEGnQ3l9_3std3sys4sync4once5futexNtB5_4Once4call 540 -> 0x5c87d50 540 rustc 1.95.0 _RNvMs0_NtNtNtNtCsjrHSEGnQ3l9_3std3sys4sync4once5futexNtB5_4Once4call
+    _Unwind_Resume None -> 0x63f0a50 None no window
+    _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup 20 -> 0x1680cab 20 rustc 1.95.0 _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup
+0x57d37c0 632 units16 _ZN4base21file_mod_time_tracker27FileModTimeTracker$LT$T$GT$17reload_if_changed
+    _ZN6chrono6offset3utc3Utc3now 264 -> 0x1629690 261 chrono (0.4.38,0.4.41) _ZN6chrono6offset3utc3Utc3now17hc390f05eb5e8a662E
+    _ZN4base8boundary7Cadence4tick 394 -> 0x154ce40 416 IP registry UTC cadence (0x154ce40)
+    _ZN12node115_base4time13modified_time 273 -> 0x15027d0 273 foundation whole-second file timestamp (0x15027d0)
+    _ZN4base1u14read_from_file 789 -> 0x50dce20 789 node115-base read_from_file::<T> (expand, is_file, MessagePack or JSON) (0x50dce20)
+    _ZN6anyhow5error62_$LT$impl$u20$core..fmt..Display$u20$for$u20$anyhow..Error$GT$3fmt 8 -> 0x1457050 8 anyhow Error Display for multiplier load (0x1457050)
+    _ZN4base8boundary6report 37 -> 0x150b310 1951 no window
+    _RNvMs0_NtNtNtNtCsjrHSEGnQ3l9_3std3sys4sync4once5futexNtB5_4Once4call 540 -> 0x5c87d50 540 rustc 1.95.0 _RNvMs0_NtNtNtNtCsjrHSEGnQ3l9_3std3sys4sync4once5futexNtB5_4Once4call
+    _Unwind_Resume None -> 0x63f0a50 None no window
+    _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup 20 -> 0x1680cab 20 rustc 1.95.0 _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup
