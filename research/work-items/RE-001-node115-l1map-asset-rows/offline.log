@@ -1,0 +1,31 @@
+RE-001-node115-l1map-asset-rows a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+rustc 1.95.0 (59807616e 2026-04-14) capstone 5.0.7 pyelftools 0.33
+RUSTFLAGS -C link-arg=-Wl,--unresolved-symbols=ignore-all command cargo +1.95.0 rustc --quiet --release --offline --locked -j4 -p exch --lib -- -Csave-temps
+8ef704306764242087c110566932d0bc2c00e5f28e8cd7cdd668b00ca696e0d6 research/work-items/RE-001-node115-l1map-asset-rows/upper.rs
+c82b276de981755db767e1a78cc82d440028fd77eb2a87764328a510e2c7b85a research/work-items/RE-010-i3919-exchange-l1map-from-rows/probe/Cargo.lock
+e6f395319d3912039bedc533aaa8e8d04753ccab36eed3cd6bf0db4376294454 research/work-items/RE-010-i3919-exchange-l1map-from-rows/probe/Cargo.toml
+5820059bcd6532e08d5475a92e0ef785258f190a3463cd44ce0373cb735b5aa5 research/work-items/RE-010-i3919-exchange-l1map-from-rows/probe/base/Cargo.toml
+99cada191e73d1366fa5790ea55e1b7398c25c01f173d5255c333450b1dbb308 research/work-items/RE-010-i3919-exchange-l1map-from-rows/probe/base/src/lib.rs
+d4c4cce3a2dbf28ab0b1be34ea69d62bd97f4ad420838bf0af966334aaf8ab44 research/work-items/RE-010-i3919-exchange-l1map-from-rows/probe/exch/Cargo.toml
+ced371312072f9f44412e7abd86525bd175e32ef438778a0197bda0bab688f30 research/work-items/RE-010-i3919-exchange-l1map-from-rows/probe/exch/src/lib.rs
+64-byte control upper 275 53bc0684c8bdef496a7f39fe40c38f413f0b63443275a266a8294ad0a7748adc
+0x3cc5ab0 upper 275 raw 244 outside 239 / 239 frame equal differences []
+  45 4 _ZN5alloc3vec16Vec$LT$T$C$A$GT$8dedup_by17h6a2390ae429425dbE 0x3d9adb0
+  107 4 _ZN136_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$GT$$u20$as$u20$core..iter..traits..collect..FromIterator$LT$$LP$K$C$V$RP$$GT$$GT$9from_iter17hb78a1361dde7d492E 0x3895120
+  164 4 _ZN5alloc11collections9vec_deque21VecDeque$LT$T$C$A$GT$9shrink_to17h6b4d4fd69429fe8dE 0x4566240
+  210 4 _ZN4core5slice4sort6shared9smallsort25insertion_sort_shift_left17hf957344bb132fb91E 0x436cfe0
+  226 9 _ZN4core5slice4sort6stable14driftsort_main17h4683e7f426ac77b2E 0x64e8ff0
+  244 4 .text._ZN4core3ptr150drop_in_place$LT$alloc..collections..vec_deque..VecDeque$LT$$LP$$u5b$u8$u3b$$u20$20$u5d$$C$alloc..vec..Vec$LT$$u5b$u64$u3b$$u20$9$u5d$$GT$$RP$$GT$$GT$17hc69f62a568873271E 0x3cfd330
+  252 4 _Unwind_Resume 0x63f0a50
+  263 4 .text._ZN4core3ptr126drop_in_place$LT$alloc..vec..Vec$LT$$LP$$u5b$u8$u3b$$u20$20$u5d$$C$alloc..vec..Vec$LT$$u5b$u64$u3b$$u20$9$u5d$$GT$$RP$$GT$$GT$17h963eefde1b681a04E 0x3cf8bd0
+  271 4 _Unwind_Resume 0x63f0a50
+64-byte control dedup 457 888f9fc149d58827cb02c55004fccddffd14a8f9ffad97ba7cb7932f79ca1ca5
+0x3d9adb0 dedup 461 raw 453 outside 453 / 453 frame equal differences []
+  204 9 _rjem_sdallocx 0x64df4a0
+  224 9 _rjem_sdallocx 0x64df4a0
+64-byte control ring 293 a0e48698e35308fd7396ff7b590f5a8db6657992e880d4a728e07a5869943560
+0x3cfd330 ring 297 raw 285 outside 285 / 285 frame equal differences []
+  122 9 _rjem_sdallocx 0x64df4a0
+  198 9 _rjem_sdallocx 0x64df4a0
+  247 9 _rjem_sdallocx 0x64df4a0
+Rejected 1033 byte flips and 14 symbol substitutions
