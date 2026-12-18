@@ -464,12 +464,61 @@ fn skip_json_value(input: &[u8], cursor: &mut usize) -> Result<(), RequestParseE
                 }
                 *cursor += 1;
             }
-            if *cursor == start {
-                return Err(syntax_err(input, *cursor, None));
+            if *cursor == start || !valid_json_primitive(&input[start..*cursor]) {
+                // A skipped field still has to be a JSON value: a bare
+                // token that is not true/false/null or a JSON number
+                // (`tru`, `12abc`, `01`, `+1`, `NaN`) is malformed
+                // JSON, not a field the dispatcher may ignore.
+                return Err(syntax_err(input, start, None));
             }
             Ok(())
         }
     }
+}
+
+/// Whether a bare (unquoted) token is a JSON primitive: `true`,
+/// `false`, `null`, or a number in the JSON grammar
+/// `-?(0|[1-9][0-9]*)(\.[0-9]+)?([eE][+-]?[0-9]+)?`.
+fn valid_json_primitive(token: &[u8]) -> bool {
+    if matches!(token, b"true" | b"false" | b"null") {
+        return true;
+    }
+    let mut i = usize::from(token.first() == Some(&b'-'));
+    // Integer part: a single zero, or a non-zero digit then digits.
+    match token.get(i) {
+        Some(b'0') => i += 1,
+        Some(b'1'..=b'9') => {
+            i += 1;
+            while token.get(i).is_some_and(u8::is_ascii_digit) {
+                i += 1;
+            }
+        }
+        _ => return false,
+    }
+    // Fraction part.
+    if token.get(i) == Some(&b'.') {
+        i += 1;
+        if !token.get(i).is_some_and(u8::is_ascii_digit) {
+            return false;
+        }
+        while token.get(i).is_some_and(u8::is_ascii_digit) {
+            i += 1;
+        }
+    }
+    // Exponent part.
+    if matches!(token.get(i), Some(b'e' | b'E')) {
+        i += 1;
+        if matches!(token.get(i), Some(b'+' | b'-')) {
+            i += 1;
+        }
+        if !token.get(i).is_some_and(u8::is_ascii_digit) {
+            return false;
+        }
+        while token.get(i).is_some_and(u8::is_ascii_digit) {
+            i += 1;
+        }
+    }
+    i == token.len()
 }
 
 /// Parse the top-level `"type"` discriminator of a `/info` JSON request body using
@@ -587,5 +636,44 @@ mod tests {
         assert_eq!(tags(2), [7, 8, 10, 17]);
         assert_eq!(tags(60), [0, 2, 30, 33, 35, 41, 52]);
         assert_eq!(tags(20).len(), 44);
+    }
+
+    #[test]
+    fn malformed_primitive_fields_are_syntax_errors() {
+        // Skipped non-`type` fields must still be JSON values, at the
+        // top level and nested in objects/arrays.
+        for bad in [
+            &br#"{"type":"meta","x":tru}"#[..],
+            br#"{"type":"meta","x":nulL}"#,
+            br#"{"type":"meta","x":12abc}"#,
+            br#"{"type":"meta","x":01}"#,
+            br#"{"type":"meta","x":+1}"#,
+            br#"{"type":"meta","x":NaN}"#,
+            br#"{"type":"meta","x":1e}"#,
+            br#"{"type":"meta","x":{"y":-}}"#,
+            br#"{"type":"meta","x":[truex]}"#,
+        ] {
+            assert!(
+                matches!(
+                    parse_info_request_kind(bad),
+                    Err(RequestParseError::Syntax { .. })
+                ),
+                "{bad:?}"
+            );
+        }
+        for good in [
+            &br#"{"type":"meta","x":true}"#[..],
+            br#"{"type":"meta","x":false}"#,
+            br#"{"type":"meta","x":null}"#,
+            br#"{"type":"meta","x":0}"#,
+            br#"{"type":"meta","x":-0.5e+10}"#,
+            br#"{"type":"meta","x":[1,2.5,-3E-2]}"#,
+        ] {
+            assert_eq!(
+                parse_info_request_kind(good),
+                Ok(InfoRequestKind::Meta),
+                "{good:?}"
+            );
+        }
     }
 }
