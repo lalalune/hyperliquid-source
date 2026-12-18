@@ -45,9 +45,13 @@ def parse_bool(text):
     other spelling throws in the binary (shared throw block at
     0x61d1437); here it raises ValueError.
     """
-    if text in ("true", "1"):
+    # Exact str only: tuple membership falls back to the operand's
+    # reflected __eq__, so an object answering True to every
+    # comparison parsed as "true" without spelling it, and a str
+    # subclass could do the same.
+    if type(text) is str and text in ("true", "1"):
         return True
-    if text in ("false", "0"):
+    if type(text) is str and text in ("false", "0"):
         return False
     raise ValueError(f"not a bool spelling: {text!r}")
 
@@ -88,6 +92,10 @@ class EmulatedClockOptions:
         self.real_sleeps = []       # durations actually slept (for tests)
 
     def get_option(self, name):
+        # The option name is exact text: an equality-spoofing
+        # operand matched the first comparison and read that flag.
+        if type(name) is not str:
+            raise KeyError(name)
         if name == "time_elapse_only_sleep":
             return format_bool(self.time_elapse_only_sleep)
         if name == "mock_sleep":
@@ -95,6 +103,8 @@ class EmulatedClockOptions:
         raise KeyError(name)
 
     def set_option(self, name, value):
+        if type(name) is not str:
+            raise KeyError(name)
         parsed = parse_bool(value)
         if name == "time_elapse_only_sleep":
             # Setter 0x6026ba0 writes BOTH +0x48 and +0x49.

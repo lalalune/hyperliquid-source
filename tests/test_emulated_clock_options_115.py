@@ -54,6 +54,37 @@ def test_parse_bool_rejects_other_spellings():
             parse_bool(bad)
 
 
+def test_option_name_and_bool_spelling_are_exact_text():
+    # Tuple membership / name comparison fall back to the operand's
+    # reflected __eq__: an object answering True to everything
+    # parsed as "true" and matched the first option name, writing
+    # both flags without naming either.
+    class Spoof:
+        def __eq__(self, other):
+            return True
+
+        def __hash__(self):
+            return 0
+
+    class FakeStr(str):
+        def __eq__(self, other):
+            return True
+
+    opts = EmulatedClockOptions(FakeClock())
+    for bad in (Spoof(), FakeStr("nope"), b"true", True):
+        with pytest.raises(ValueError):
+            parse_bool(bad)
+    for bad_name in (Spoof(), FakeStr("nope"), b"mock_sleep"):
+        with pytest.raises(KeyError):
+            opts.get_option(bad_name)
+        with pytest.raises(KeyError):
+            opts.set_option(bad_name, "true")
+    assert opts.time_elapse_only_sleep is False
+    assert opts.mock_sleep is False
+    opts.set_option("mock_sleep", "true")
+    assert opts.get_option("mock_sleep") == "true"
+
+
 def test_getters_format_flags():
     opts = EmulatedClockOptions(FakeClock(), time_elapse_only_sleep=True)
     assert opts.get_option("time_elapse_only_sleep") == "true"
