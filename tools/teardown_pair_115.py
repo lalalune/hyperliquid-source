@@ -20,8 +20,15 @@ MASK64 = (1 << 64) - 1
 
 
 def _qword(name, value):
-    """Read a field at native qword width (exact integers only)."""
-    if not isinstance(value, int) or isinstance(value, bool):
+    """Read a field at native qword width (exact integers only).
+
+    An int subclass can override __and__ to mask a live begin
+    pointer to null (skipping the sized delete) or invent the
+    capacity end the delete size is read from; a qword field
+    holds an exact integer, as the sibling teardown models read
+    theirs.
+    """
+    if type(value) is not int:
         raise ValueError("%s is not a qword: %r" % (name, value))
     return value & MASK64
 

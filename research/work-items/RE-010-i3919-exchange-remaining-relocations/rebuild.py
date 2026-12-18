@@ -419,6 +419,72 @@ def unwrap_original_census_window(w: dict) -> dict:
     return cur
 
 
+# This unplaced formatter was in the 0972a7f01 Exchange scan. The live
+# registry assigns it to Storage. It supplied neither a witness nor a placement.
+SHARD_DISPLAY_ID = "node115-fp-w5-exchange-1696db0"
+
+
+def historical_scan(wins: list[dict]) -> tuple[list[dict], list[dict]]:
+    """Partition this batch's original inputs before building any witnesses."""
+    raw_exchange_windows: list[dict] = []
+    held_out: list[dict] = []
+    for w in wins:
+        if w["id"] == SHARD_DISPLAY_ID:
+            # Allow the original registry and the corrected Storage attribution.
+            owner = (w["component"], w["label"])
+            if owner not in {
+                ("exchange", "exchange exchange_kind_display_fmt_1696db0 (RE-007-node115-stream-e2-debug-byte-matches)"),
+                ("storage", "storage <RocksDbShard as Display>::fmt, variants Exchange, Rpc, EvmState "
+                            "(0x1696db0; registered by RE-007-node115-stream-e2-debug-byte-matches as ExchangeKind)"),
+            } or w.get("prior_candidate"):
+                raise ValueError("Unexpected shard display owner or history")
+        elif w["component"] != "exchange":
+            if w.get("comparison_mode", "offset-aligned") == "offset-aligned":
+                held_out.append(w)
+            continue
+        if w.get("dependency"):
+            continue
+        if w.get("evidence", "").startswith(BATCH1_REL):
+            continue
+        cur = unwrap_original_census_window(w)
+        if cur.get("evidence", "").startswith(BATCH1_REL):
+            continue
+        ev_name = cur.get("evidence", "").split("/")[-2]
+        if ev_name in ELIGIBLE_CENSUS_NAMES:
+            raw_exchange_windows.append(cur)
+
+    # Bind every historical ID to its original interval, input and relocation
+    # pointer, including rows with no predictions. Live component labels can
+    # change independently of those inputs.
+    fields = ("start", "end", "target_body_sha256", "source", "evidence", "relocations")
+    inputs = {w["id"]: [w[k] for k in fields] for w in raw_exchange_windows}
+    encoded = json.dumps(inputs, sort_keys=True, separators=(",", ":")).encode()
+    if len(raw_exchange_windows) != 139 or sha256_bytes(encoded) != (
+        "df1c1f0f9dc4816860d7f794cbe4cf9aa6681bc77f741ba4fb3fd1585f82dbf8"
+    ):
+        raise ValueError("Batch 2 historical scan inputs changed")
+    return raw_exchange_windows, held_out
+
+
+def check_shard_display(w: dict, record: dict, source: bytes, target: bytes, rela: dict) -> None:
+    """Verify the scan-only row after freezing all placement predictions."""
+    if (
+        w["target"] != "node115"
+        or record["component"] != "exchange"
+        or record["label"] != "exchange_kind_display_fmt_1696db0"
+        or (record["start"], record["end"], record["source_offset"]) != (w["start"], w["end"], w["source"]["offset"])
+        or not sha256_bytes(source) == record["source_body_sha256"] == w["source"]["body_sha256"]
+        or not sha256_bytes(target) == record["target_body_sha256"] == w["target_body_sha256"]
+        or rela.get(0x64E2078) != w["start"]
+        or rela.get(0x64DF720) != 0x167FA70
+    ):
+        raise ValueError("Shard display source, target or owner anchor changed")
+    fields = [(r["offset"], r["kind"], r["width"], r["addend"]) for r in record["relocations"]]
+    expected = [(off, kind, 4, -4) for off, kind in zip((18, 32, 39, 53, 60, 74), (2, 9) * 3)]
+    if fields != expected or not bp.compare(source, target, record["relocations"])["relocation_qualified"]:
+        raise ValueError("Shard display relocation evidence changed")
+
+
 def run_placement(root: Path, registry_path: Path) -> tuple[bytes, bytes, dict, dict]:
     blob, secs, rela = parse_target(root)
     text, rodata, dr = secs[".text"], secs[".rodata"], secs[".data.rel.ro"]
@@ -437,6 +503,7 @@ def run_placement(root: Path, registry_path: Path) -> tuple[bytes, bytes, dict, 
     registry = byte_progress.load_registry(root, Path(registry_path).resolve().relative_to(Path(root).resolve()))
     pinned = registry["evidence_sha256"]
     wins = registry["windows"]
+    raw_exchange_windows, held_out = historical_scan(wins)
 
     json_cache: dict[str, dict] = {}
     bin_cache: dict[str, bytes] = {}
@@ -473,9 +540,7 @@ def run_placement(root: Path, registry_path: Path) -> tuple[bytes, bytes, dict, 
     ser_got_ctx: dict[tuple[bytes, bytes], set[int]] = defaultdict(set)
     ws_got_ctx: dict[tuple[bytes, bytes], set[int]] = defaultdict(set)
 
-    for w in wins:
-        if w["component"] == "exchange" or w.get("comparison_mode", "offset-aligned") != "offset-aligned":
-            continue
+    for w in held_out:
         orig = unwrap_original_census_window(w)
         ev_path = orig.get("evidence", "")
         ev_name = ev_path.split("/")[-2] if "/" in ev_path else ""
@@ -578,19 +643,6 @@ def run_placement(root: Path, registry_path: Path) -> tuple[bytes, bytes, dict, 
 
     # Phase 2: Freeze ALL predictions for remaining untouched `exchange` windows BEFORE reading
     # any `exchange` target `.text` bytes. Strictly skip any window owned by Batch 1.
-    raw_exchange_windows: list[dict] = []
-    for w in wins:
-        if w["component"] != "exchange" or w.get("dependency"):
-            continue
-        if w.get("evidence", "").startswith(BATCH1_REL):
-            continue
-        cur = unwrap_original_census_window(w)
-        if cur.get("evidence", "").startswith(BATCH1_REL):
-            continue
-        ev_name = cur.get("evidence", "").split("/")[-2]
-        if ev_name in ELIGIBLE_CENSUS_NAMES:
-            raw_exchange_windows.append(cur)
-
     frozen_predictions: dict[str, dict[int, tuple[int, str]]] = {}
 
     for w in raw_exchange_windows:
@@ -819,6 +871,14 @@ def run_placement(root: Path, registry_path: Path) -> tuple[bytes, bytes, dict, 
 
     for w in raw_exchange_windows:
         wid = w["id"]
+        if wid == SHARD_DISPLAY_ID:
+            if wid in frozen_predictions:
+                raise ValueError("Cannot place the historical shard display")
+            record = load_json_ev(w["evidence"])["records"][5]
+            offset = w["source"]["offset"]
+            length = w["end"] - w["start"]
+            source = load_bin_ev(w["source"]["path"])[offset : offset + length]
+            check_shard_display(w, record, source, blob[w["start"] + tshift : w["end"] + tshift], rela)
         if wid not in frozen_predictions:
             continue
         s, e = w["start"], w["end"]

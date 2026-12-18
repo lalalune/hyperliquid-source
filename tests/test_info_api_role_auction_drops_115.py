@@ -6,6 +6,9 @@ import sys
 import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "tools"))
+import byte_progress  # noqa: E402
+
 PACKET = ROOT / "research/work-items/RE-015-i3921-info-api-role-auction-drops-115"
 
 
@@ -16,9 +19,18 @@ class EmbeddedServiceDrops(unittest.TestCase):
         self.assertEqual(log.count("rejected "), 7)
 
     def test_census_candidates_preserved(self):
-        windows = json.loads((ROOT / "research/byte-windows.json").read_text())["windows"]
+        registry = byte_progress.load_registry(ROOT)
+        canonical_ids = {
+            0x29E9B80: "node115-info-api-i3921-drop-29e9b80",
+            0x29E9C80: "node115-info-api-i3921-drop-29e9c80",
+        }
         for row in json.loads((PACKET / "records.json").read_text())["records"]:
-            window, = [w for w in windows if w["id"] == row["id"]]
+            # The canonical info-api rows supersede the rejected same-extent Rayon candidates.
+            window, = [w for w in registry["windows"] if w.get("target") == "node115"
+                       and w["start"] == row["start"]]
+            self.assertEqual(window["id"], canonical_ids[row["start"]])
+            self.assertEqual((window["end"], window["component"]), (row["end"], "info-api"))
+            self.assertEqual(window["target_body_sha256"], row["target_sha256"])
             prior = window["prior_candidate"]
             i = prior["relocations"]["pointer"][1]
             original = json.loads((ROOT / prior["evidence"]).read_text())["records"][i]
@@ -28,3 +40,7 @@ class EmbeddedServiceDrops(unittest.TestCase):
             self.assertEqual(original["source_body_sha256"], prior["source"]["body_sha256"])
             self.assertEqual(original["target_body_sha256"], row["target_sha256"])
             self.assertEqual(window["source"]["body_sha256"], row["source_body_sha256"])
+            for path in (window["source"]["path"], window["evidence"],
+                         prior["source"]["path"], prior["evidence"]):
+                self.assertEqual(registry["evidence_sha256"][path],
+                                 byte_progress.digest((ROOT / path).read_bytes()))

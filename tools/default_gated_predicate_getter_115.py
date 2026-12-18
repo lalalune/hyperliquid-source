@@ -75,7 +75,10 @@ def predicate_getter(outer, out):
     # the caller (joined, decoded, deserialized) is the same
     # default slot; an identity check sent it down the override
     # arm, which then tried to call the string.
-    if isinstance(slot, str) and slot == DEFAULT_SLOT:
+    # Exact str only: a str subclass compares through its own
+    # __eq__, so a callable override slot could alias the
+    # default address and never be called.
+    if type(slot) is str and slot == DEFAULT_SLOT:
         out[0] = 0
         return 1
     arg = (_exact_int(member["field30"], "field30") + 0x40) & MASK64

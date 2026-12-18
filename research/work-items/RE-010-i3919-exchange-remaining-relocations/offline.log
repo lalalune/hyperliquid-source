@@ -3,3 +3,77 @@ placed_by_rule: {"dr_slice_table_reg3": 24, "nv_from_utf8_lossy": 19, "nv_got_sd
 Wrote placed.bin (36770 B), rejected.bin (0 B), comparison.json (223265 B)
 Wrote delta JSON: work/i3919/delta-batch2-exchange-remaining-relocations.json (103 windows)
 CHECK PASS: all committed packet artifacts match deterministic rebuild byte-for-byte.
+
+=== Historical scan replay on 42f46792e2d49e2dabc01c1bbab27d7f56f91bf9 ===
+Before the fix, comparison.json was the only differing file.
+placed.bin actual 027ddc13f9baf8d33511dfdbce1a85c144cd1838acf5be853edf7a37ddd0449d expected 027ddc13f9baf8d33511dfdbce1a85c144cd1838acf5be853edf7a37ddd0449d equal True
+rejected.bin actual e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 expected e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 equal True
+comparison.json actual a7954104084b7ae70082d9410598f573ea4604581441d34704a06bbc5e073ab2 expected 352974f2e8b6a6b00c582aa83117cd903d64f32788f8ac4b8d2ae57a35b32ada equal False
+delta 103 {'exchange'}
+--- stored
++++ replayed
+@@ -68,7 +68,7 @@
+     "non_exchange_ws_got_contexts": 7
+   },
+   "summary": {
+-    "total_eligible_exchange_windows_scanned": 139,
++    "total_eligible_exchange_windows_scanned": 138,
+     "upgraded_windows": 103,
+     "upgraded_bytes": 36770,
+     "full_raw_equal_windows": 57,
+Batch 1 registry 0972a7f014c89e1e902372030d7fdb37da72a1e6
+RE-010-i3919-exchange-remaining-relocations: upgraded=103/139 full_raw=57 (10,176 B) relocs=278/278 (rejected=0) raw_gain=+1,081 B (+8 shift failed=278/278, 1-bit failed=103/103)
+placed_by_rule: {"dr_slice_table_reg3": 24, "nv_from_utf8_lossy": 19, "nv_got_sdallocx": 36, "nv_plt_unwind_resume": 22, "nv_serde_err": 41, "nv_serialize_got": 40, "nv_ws_got": 12, "rodata_expecting": 33, "rodata_jtable": 14, "rodata_serialize_literal": 7, "rodata_simd16": 30}
+CHECK PASS: all committed packet artifacts match deterministic rebuild byte-for-byte.
+
+Current registry
+RE-010-i3919-exchange-remaining-relocations: upgraded=103/139 full_raw=57 (10,176 B) relocs=278/278 (rejected=0) raw_gain=+1,081 B (+8 shift failed=278/278, 1-bit failed=103/103)
+placed_by_rule: {"dr_slice_table_reg3": 24, "nv_from_utf8_lossy": 19, "nv_got_sdallocx": 36, "nv_plt_unwind_resume": 22, "nv_serde_err": 41, "nv_serialize_got": 40, "nv_ws_got": 12, "rodata_expecting": 33, "rodata_jtable": 14, "rodata_serialize_literal": 7, "rodata_simd16": 30}
+CHECK PASS: all committed packet artifacts match deterministic rebuild byte-for-byte.
+
+Static FDE evidence and negative controls
+FDE {'fde': '0xcc4dd4', 'cie': '0xca6ed8', 'start': '0x1696db0', 'end': '0x1696dfe', 'lsda': None}
+target SHA 757e8deed086c2d7fd4354f596a248f49742263d31c19456ab704a28b43fab35 source SHA 44933cc1e750bdff855c60a360f9319715be8b7f331a2e679e6b3a9bb2e82b1c
+qualified {'bytes': 78, 'raw_equal_bytes': 54, 'relocation_bytes': 24, 'non_relocation_bytes': 54, 'equal_non_relocation_bytes': 54, 'raw_equal': False, 'relocation_qualified': True, 'raw_difference_offsets': [18, 19, 20, 21, 32, 33, 34, 35, 39, 40, 41, 42, 53, 54, 55, 56, 60, 61, 62, 63, 74, 75, 76, 77], 'non_relocation_difference_offsets': []}
+0x1696db0 4889f0 mov rax, rsi
+0x1696db3 0fb60f movzx ecx, byte ptr [rdi]
+0x1696db6 85c9 test ecx, ecx
+0x1696db8 741a je 0x1696dd4
+0x1696dba 83f901 cmp ecx, 1
+0x1696dbd 752a jne 0x1696de9
+0x1696dbf 488d356246defe lea rsi, [rip - 0x121b99e]
+0x1696dc6 ba03000000 mov edx, 3
+0x1696dcb 4889c7 mov rdi, rax
+0x1696dce ff254c89e404 jmp qword ptr [rip + 0x4e4894c]
+0x1696dd4 488d35e527dcfe lea rsi, [rip - 0x123d81b]
+0x1696ddb ba08000000 mov edx, 8
+0x1696de0 4889c7 mov rdi, rax
+0x1696de3 ff253789e404 jmp qword ptr [rip + 0x4e48937]
+0x1696de9 488d35682cdcfe lea rsi, [rip - 0x123d398]
+0x1696df0 ba08000000 mov edx, 8
+0x1696df5 4889c7 mov rdi, rax
+0x1696df8 ff252289e404 jmp qword ptr [rip + 0x4e48922]
+Python 3.12.3 capstone 5.0.7 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Batch 1 139 scanned. Replay 139 with 138 Exchange, 1 Storage.
+Anchor excluded from both witness sets and absent from placed records: node115-fp-w5-exchange-1696db0
+Owner exchange exchange exchange_kind_display_fmt_1696db0 (RE-007-node115-stream-e2-debug-byte-matches)
+Owner storage storage <RocksDbShard as Display>::fmt, variants Exchange, Rpc, EvmState (0x1696db0; registered by RE-007-node115-stream-e2-debug-byte-matches as ExchangeKind)
+Caller 0x5b80245 loads slot 0x64e2078 -> 0x1696db0
+field 18 dest 0x47b428 rela -
+field 32 dest 0x64df720 rela 0x167fa70
+field 39 dest 0x4595c0 rela -
+field 53 dest 0x64df720 rela 0x167fa70
+field 60 dest 0x459a58 rela -
+field 74 dest 0x64df720 rela 0x167fa70
+REJECT replace ['id'] Batch 2 historical scan inputs changed
+REJECT replace ['component'] Unexpected shard display owner or history
+REJECT replace ['component'] Unexpected shard display owner or history
+REJECT replace ['prior_candidate'] Unexpected shard display owner or history
+REJECT replace ['start'] Batch 2 historical scan inputs changed
+REJECT replace ['source'] Batch 2 historical scan inputs changed
+REJECT replace ['target_body_sha256'] Batch 2 historical scan inputs changed
+REJECT replace ['relocations'] Batch 2 historical scan inputs changed
+REJECT missing owner Batch 2 historical scan inputs changed
+REJECT duplicate owner Batch 2 historical scan inputs changed
+REJECT forced placement: Cannot place the historical shard display
+PASS
