@@ -207,6 +207,37 @@ def test_packet_records_match_model_windows():
         "0x5df1739", "0x5df186a", "0x5ebd196", "0x5f6d67e"]
 
 
+def test_entry_and_selector_shapes_refused():
+    # A two-byte bytes entry would unpack to begin=0, end=8
+    # (nonempty) and a two-key dict to its keys; both refuse.
+    for bad in (b"\x00\x08", {0: 1, 8: 2}, [0, 8], (0,)):
+        try:
+            pred(2, [(0x1000, 0x1018), bad], 1).run()
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("expected ValueError for entry %r" % (bad,))
+    # The entries container itself: dict/bytes/str do not alias it.
+    for bad in ({0: (0, 0)}, b"ab", "ab"):
+        try:
+            pred(1, bad, 0, 0)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("expected ValueError for entries %r" % (bad,))
+    # Selector contract is exactly 0/1.
+    entries = [(0x1000, 0x1018), (0x2000, 0x2008)]
+    for bad in ("yes", 2, [], None, True):
+        try:
+            pred(2, entries, 1, 0, selector=lambda g, v=bad: v).run()
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("expected ValueError for selector %r" % (bad,))
+    assert pred(2, entries, 1, 0, selector=lambda g: 1).run() == 1
+    assert pred(2, entries, 1, 0, selector=lambda g: 0).run() == 0
+
+
 TESTS = [v for k, v in sorted(globals().items())
          if k.startswith("test_")]
 
