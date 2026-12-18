@@ -94,8 +94,9 @@ checks the resulting static state signature:
 The five negative controls reject changing `31 c0` to `31 c9` (`ECX` instead of
 `EAX`), changing `45 31 e4` to `45 31 ed` (`R13D` instead of `R12D`), substituting
 `b0 01` (nonzero `AL=1`), truncating the pair, and changing the first relocation
-referent from allocator slot `0x64df4a0` to `0x64df4a4`. These are parser and
-static state-signature checks, not target execution or emulation.
+referent from allocator slot `0x64df4a0` to `0x64df4a4`. The relocation control
+passes the mutated target body through `ops.insert.resolve` and requires rejection.
+These are parser and static state-signature checks, not target execution or emulation.
 
 ## Deterministic offline reproduction
 
@@ -116,8 +117,10 @@ SocketAddr linked files must be identical; their recorded SHA-256 is
 `eda18844de8d137741cd5ccda5ed9bc4052cf53d2803a2bcf6a2e69056672973`.
 The current linked probe SHA-256 is
 `b53c672af1869884a4f23c4af64e358b8d353913b66c0150b047a734ada5c504`.
-`--record` regenerates observations only after explicit review. The packet was
-recorded once and then verified in two independent fresh-build runs.
+`--record` regenerates observations only after explicit review. The original
+two-object packet was recorded once and verified in two independent fresh-build
+runs. The updated resolver control was rerun independently and retained in
+`replay.log`; no fresh two-object rebuild is claimed for this correction.
 
 ## Validation and limitations
 
@@ -128,8 +131,8 @@ and 82,512 entries. `make catalogue-check` failed on pre-existing stale generate
 regeneration changed six tracked files but only added unrelated risk source
 listings, with no reference to this packet. All six were restored byte-for-byte;
 no generated catalogue change is included. Exact output is retained in
-`validation.log`; replay output, including preserved development failures and
-both successful verification passes, is in `replay.log`.
+`validation.log`; replay output, including preserved development failures,
+both original verification passes and the focused resolver control, is in `replay.log`.
 
 The unbounded 3,366-file full `make test` is not run or claimed. No registry,
 generated catalogue, PR #11485, submodule, imported artifact, or prior evidence
