@@ -27,6 +27,23 @@ class ScheduledCancelStudy(unittest.TestCase):
         del table, fdes
         cls.files = study.collect(cls.data)
 
+    def test_digest_checked_requires_exact_inputs(self):
+        class FakeStr(str):
+            def __ne__(self, other):
+                return False
+        data = b'node115'
+        digest = hashlib.sha256(data).hexdigest()
+        self.assertEqual(study.digest_checked(data, digest), digest)
+        for bad_data, bad_expected in ((bytearray(data), digest),
+                                       (data, FakeStr('0' * 64)),
+                                       (data, digest.encode())):
+            with self.subTest(data=type(bad_data).__name__,
+                              expected=type(bad_expected).__name__):
+                with self.assertRaises(ValueError):
+                    study.digest_checked(bad_data, bad_expected)
+        with self.assertRaises(ValueError):
+            study.digest_checked(data, '0' * 64)
+
     def test_authenticated_target_and_bad_digest(self):
         self.assertEqual(study.digest_checked(self.data, study.TARGET_SHA256), study.TARGET_SHA256)
         with self.assertRaisesRegex(ValueError, 'SHA-256'):
