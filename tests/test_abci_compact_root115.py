@@ -439,6 +439,27 @@ class CompactRootEvidenceTests(unittest.TestCase):
             subject.immediate(self.patched(0x5a34e8f, b'\x90'), 0x5a34e8f,
                               bytes.fromhex('48898424'), '<I')
 
+    def test_check_apply_projection_requires_exact_int_fields(self):
+        class FakeInt(int):
+            pass
+        fields = {'apply_callback_body_stack': 0xb8, 'apply_callback_input_stack': 0x60,
+                  'apply_wrapper_owner_stack': 0xb8, 'apply_dispatch_input_stack': 0x60,
+                  'apply_callback_owner_pointer': 0x70, 'callback_owner_slot': 0x70,
+                  'apply_callback_body_adjustment': 0x10, 'callback_owner_body': 0x10,
+                  'apply_wrapper_owner_input': 0x58, 'gate_compact_pointer_slot': 0xb00}
+        context = {'existing_owner_context': 0x6a8,
+                   'existing_context_state_slot': 0x458, 'existing_owner_input': 0x58}
+        self.assertEqual(subject.check_apply_projection(fields, context),
+                         (0x58, 0x58, 0xb00))
+        for key in fields:
+            for bad in (FakeInt(fields[key]), float(fields[key])):
+                with self.assertRaises(ValueError):
+                    subject.check_apply_projection(dict(fields, **{key: bad}), context)
+        for key in context:
+            for bad in (FakeInt(context[key]), float(context[key])):
+                with self.assertRaises(ValueError):
+                    subject.check_apply_projection(fields, dict(context, **{key: bad}))
+
     def test_same_owner_mode_controls_direct_root_and_apply_arms(self):
         fields = {row['label']: int(row['value'], 16)
                   for row in self.rows(self.outputs['immediates.tsv'])}
