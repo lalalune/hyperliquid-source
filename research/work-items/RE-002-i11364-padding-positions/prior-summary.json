@@ -1,0 +1,33 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "basis_commit": "467c448364caed6c41c5477f76e71466a83b009b",
+  "source_results_sha256": "c1e44e80f8a69dffde3f998d13c484d14a5755d1bb59bc8c1fc030fad2457742",
+  "padding_rows": 149,
+  "directions": {
+    "node-padded": 70,
+    "rebuild-padded": 79
+  },
+  "marked_side_is_final_fde": true,
+  "unmarked_side_may_also_be_final_fde": true,
+  "final_unmarked_counterexample": "5cf0700",
+  "sysroot_padding_rule": {
+    "objects": 326,
+    "fdes": 3595,
+    "padded_last": 215,
+    "padded_elsewhere": 0
+  },
+  "direct_rebuild": {
+    "reproduced_rows": 5,
+    "node_padded": 4,
+    "rebuild_padded": 1,
+    "missing": [
+      {
+        "harness": 40,
+        "starts": [
+          "47510a0",
+          "5cae530"
+        ]
+      }
+    ]
+  }
+}
