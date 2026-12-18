@@ -26231,6 +26231,60 @@
         "length": 667,
         "body_sha256": "93bb31658661c5ff46a9e83a56bf83dfb27bdcfbdc70d39d17999b43327023d8"
       }
+    },
+    {
+      "id": "node115-staking-retired-json-3c39420",
+      "component": "staking",
+      "target": "node115",
+      "label": "RetiredSigner pretty JSON record with validator and last_epoch_round (0x3c39420)",
+      "start": 63149088,
+      "end": 63149858,
+      "target_body_sha256": "118d1153bb18d921c1fbc53d00c6f7a576aa8d39913cbe10b9b2adf380b9fb89",
+      "evidence": "research/work-items/RE-008-staking-retired-json-3c39420/census.json",
+      "source_kind": "Rust 1.95.0 ThinLTO with serde_json 1.0.154 borrowed Vec specialization",
+      "source": {
+        "path": "research/work-items/RE-008-staking-retired-json-3c39420/bodies.bin",
+        "offset": 0,
+        "encoding": "binary",
+        "length": 770,
+        "body_sha256": "07225161613bd75aefea10a8ba3ffa4fbd73f496658b64f2a25461379ddcde3e"
+      },
+      "boundary_basis": "FDE, STT_FUNC, CFI and pretty sequence caller 0x460bd20",
+      "relocations": {
+        "path": "research/work-items/RE-008-staking-retired-json-3c39420/census.json",
+        "pointer": [
+          "records",
+          0,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-staking-state-json-3c38550",
+      "component": "staking",
+      "target": "node115",
+      "label": "CStaking pretty JSON writer, all 26 fields (0x3c38550)",
+      "start": 63145296,
+      "end": 63146495,
+      "target_body_sha256": "7d4755588f7c26439e02165b0d1bd2e0e4f19e0e5bb64c8919f58f6b15cb2c8a",
+      "evidence": "research/work-items/RE-008-staking-state-json-3c38550/census.json",
+      "source_kind": "Rust 1.95.0 ThinLTO, serde_json 1.0.154 and trading state encoders",
+      "source": {
+        "path": "research/work-items/RE-008-staking-state-json-3c38550/bodies.bin",
+        "offset": 0,
+        "encoding": "binary",
+        "length": 1199,
+        "body_sha256": "514844d062240e38fec4451f1ce43201342ce3ad704d812608409fff36b43bed"
+      },
+      "boundary_basis": "FDE, STT_FUNC, CFI and c_staking field caller 0x3d2c590",
+      "relocations": {
+        "path": "research/work-items/RE-008-staking-state-json-3c38550/census.json",
+        "pointer": [
+          "records",
+          0,
+          "relocations"
+        ]
+      }
     }
   ]
 }
