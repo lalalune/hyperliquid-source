@@ -183,6 +183,24 @@ def test_packet_records():
         assert (PACKET_DIR / name).exists()
 
 
+def test_getter_refuses_non_list_out_before_storing():
+    # out is the documented one-element list mirroring the rsi
+    # store pointer: a dict would silently take the store at
+    # key 0 and the getter would still return 1, exactly the
+    # aliasing the sibling group-sum getter refuses.
+    outer = {"field788": {"field28": {"chain": [
+        node(1, [[(1, 9), (2, 1)]])]}}}
+    for bad in ({}, [], [None, None], (None,), "x"):
+        try:
+            distinct_sum_getter(outer, bad)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("bad out accepted: %r" % (bad,))
+    out = [None]
+    assert distinct_sum_getter(outer, out) == 1
+    assert out[0] == 10
+
 def main():
     tests = [v for k, v in sorted(globals().items())
              if k.startswith("test_")]
