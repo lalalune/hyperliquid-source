@@ -58,21 +58,20 @@ SCORE_THRESHOLD = 1.0
 
 
 def _s64(value):
-    value &= MASK64
+    value = int.__and__(value, MASK64)
     return value - (1 << 64) if value >= (1 << 63) else value
 
 
 def _s32(value):
-    value &= MASK32
+    value = int.__and__(value, MASK32)
     return value - (1 << 32) if value >= (1 << 31) else value
 
 
 def _exact(name, value):
-    # Raw qword/dword/byte fields: bool must not alias 1/0, and
-    # float/string/None must be refused, not crash in the mask.
-    # Exact int only: an int subclass computes through its own
-    # __sub__/__and__, so its face value is not the raw field.
-    if type(value) is not int:
+    # Model boundary: bool and non-int objects are malformed. Int
+    # subclasses carry their face value; base-int operations below keep
+    # overridden dunders from changing that value.
+    if isinstance(value, bool) or not isinstance(value, int):
         raise ValueError("%s must be an exact integer" % name)
     return value
 
@@ -86,15 +85,15 @@ def need_sum(first, second, base):
     _exact("first", first)
     _exact("second", second)
     _exact("base", base)
-    diff = _s64(first - second)
-    return ((diff >> 4) + base) & MASK64
+    diff = _s64(int.__sub__(first, second))
+    return int.__and__(int.__add__(diff >> 4, base), MASK64)
 
 
 def level_gate(obj):
     """The 0x5f6b720 gate: 0 when flag set, else count - 2 (s32 wrap)."""
-    if _exact("flag", obj["flag"]) & 0xFF != 0:
+    if int.__and__(_exact("flag", obj["flag"]), 0xFF) != 0:
         return 0
-    return _s32(_exact("count", obj["count"]) - 2)
+    return _s32(int.__sub__(_exact("count", obj["count"]), 2))
 
 
 def predicate(obj):
@@ -128,10 +127,16 @@ def predicate(obj):
         if index >= len(scores):
             raise ValueError("score scan ran past the scores list")
         score = scores[index]
-        # Exact int/float only: a subclass compares through its
-        # own __ge__, so a 0.0 score could alias >= 1.0.
-        if type(score) not in (int, float):
+        # Numeric subclasses are compared by face value through the
+        # base-type descriptor, not through an overridden __ge__.
+        if isinstance(score, bool) or not isinstance(score, (int, float)):
             raise ValueError("score must be a number")
         index += 1
-        if score >= SCORE_THRESHOLD:
+        if isinstance(score, int):
+            # The threshold is exactly 1.0, so integer comparison with 1
+            # is equivalent and avoids lossy float conversion.
+            meets_threshold = int.__ge__(score, 1)
+        else:
+            meets_threshold = float.__ge__(score, SCORE_THRESHOLD)
+        if meets_threshold:
             return 1
