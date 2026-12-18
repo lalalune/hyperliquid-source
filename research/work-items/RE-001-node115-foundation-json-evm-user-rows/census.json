@@ -1,0 +1,232 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "windows_total": 1,
+  "bytes_total": 759,
+  "raw_equal_bytes": 724,
+  "windows": [
+    {
+      "start": 58035040,
+      "end": 58035799,
+      "offset": 0,
+      "component": "foundation",
+      "dependency": null,
+      "symbol": "JSON L1Map EVM user rows (model) <row_reads::Rows<alt_state_decode::User, row_reads::EvmUserState> as serde_core::de::Visitor>::visit_map::<serde_json::de::MapAccess<serde_json::read::StrRead>>",
+      "relocations": [
+        {
+          "offset": 195,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 233,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 291,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 509,
+          "type": 9,
+          "addend": -4
+        },
+        {
+          "offset": 569,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 665,
+          "type": 9,
+          "addend": -4
+        },
+        {
+          "offset": 693,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 703,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 747,
+          "type": 9,
+          "addend": -4
+        },
+        {
+          "offset": 755,
+          "type": 4,
+          "addend": -4
+        }
+      ],
+      "bindings": [
+        [
+          "0x3f479f0",
+          "0x3f479f0"
+        ],
+        [
+          "0x421a240",
+          "0x421a240"
+        ],
+        [
+          "0x3f4a880",
+          "0x3f4a880"
+        ],
+        [
+          "0x64e6638",
+          "0x43bbe90"
+        ],
+        [
+          "0x3cbf7f0",
+          "0x3cbf7f0"
+        ],
+        [
+          "0x64df4a0",
+          "0x635de30"
+        ],
+        [
+          "0x79dce8",
+          "0x79dce8"
+        ],
+        [
+          "0x46f3240",
+          "0x46f3240"
+        ],
+        [
+          "0x64df4a0",
+          "0x635de30"
+        ],
+        [
+          "0x63f0a50",
+          "0x63f0a50"
+        ]
+      ],
+      "names": [
+        "<serde_json::de::MapAccess<_> as serde_core::de::MapAccess>::next_key_seed::has_next_key::<serde_json::read::StrRead>",
+        "<alt_state_decode::User as serde_core::de::Deserialize>::deserialize::<serde_json::de::MapKey<serde_json::read::StrRead>>",
+        "<serde_json::de::MapAccess<serde_json::read::StrRead> as serde_core::de::MapAccess>::next_value_seed::<core::marker::PhantomData<row_reads::EvmUserState>>",
+        "<alloc::raw_vec::RawVec<(alt_state_decode::User, row_reads::EvmUserState)>>::grow_one",
+        "<alt_state_decode::L1Map<alt_state_decode::User, row_reads::EvmUserState>>::from_unique_rows",
+        "_rjem_sdallocx",
+        "data",
+        "<serde_json::error::Error as serde_core::de::Error>::custom::<&str>",
+        "_rjem_sdallocx",
+        "_Unwind_Resume"
+      ],
+      "constants": {
+        "0x79dce8": "duplicate key"
+      },
+      "caller": "0x3c75790",
+      "site": "0x3c759d6",
+      "unregistered_helper_checks": {
+        "0x3f479f0": {
+          "compiled": 355,
+          "target": 355,
+          "compiled_sha256": "33d8d4bc19c1c5e45ed686def3054508aaa22910d0f1495e1573baddd533f28d",
+          "target_sha256": "6eb1efec5234ad1bcd66c72ae007ea990963a935223c93f83529c53e790595fa",
+          "qualified": true,
+          "raw": 343
+        },
+        "0x421a240": {
+          "compiled": 224,
+          "target": 224,
+          "compiled_sha256": "7dc18d7a52167ce25f4c654988cbae21803b6b261d69a9aa68891b02f7e3ab98",
+          "target_sha256": "49bfe344c9c25edd67591535b374bd9dce58d57fce2eff650c6e4174327f576a",
+          "qualified": true,
+          "raw": 209
+        },
+        "0x3fdede0": {
+          "compiled": 3844,
+          "target": 2527,
+          "compiled_sha256": "0ff7d010e723bc489f5e3b845011bd1b12218592160ec2642e391875ed40fc0d",
+          "target_sha256": "75c53211bb5b4c7596c1eb5bf977129d40b1d4a1f656028d4168fabe39748159"
+        },
+        "0x3f4a880": {
+          "compiled": 179,
+          "target": 179,
+          "compiled_sha256": "5ee3673cc29435c21d2a3cb0b363e4ca51d10d80f93315f57ed88d7e23c35aaa",
+          "target_sha256": "e5595f3d91a65d75c6f779f386a2367e222f0fe472c250c1d432e9f45f6caee6",
+          "qualified": true,
+          "raw": 164,
+          "reader": "<&mut serde_json::de::Deserializer<serde_json::read::StrRead> as serde_core::de::Deserializer>::deserialize_struct::<<row_reads::EvmUserState as serde_core::de::Deserialize>::deserialize::__Visitor>",
+          "reader_va": "0x3fdede0"
+        },
+        "0x43bbe90": {
+          "compiled": 88,
+          "target": 100,
+          "compiled_sha256": "b4eabdf6b31bb9fa11d86fe9223b5bb7752ef1bbe6dd1a766f80cb10463f74ad",
+          "target_sha256": "dac4ad921be7436351969f1e7c6fed7c6522e60e8a91bd0240c1fec1598f3bd9"
+        },
+        "0x3cbf7f0": {
+          "compiled": 447,
+          "target": 441,
+          "compiled_sha256": "367160043d22ff865780fa8928ed343469f9771eba8fdac6a6e1607bc7aa3018",
+          "target_sha256": "0e860ffe45ec312b3862f6b5a3142b3e014a1741381460c90c7b22bed0c3e782"
+        },
+        "0x46f3240": {
+          "compiled": 123,
+          "target": 123,
+          "compiled_sha256": "4da4a9268ac24ae5fb46a3826596979da5c6eab424306dffed5c25c3413e15c3",
+          "target_sha256": "d98d079856f5c152d8f999c5aa3c3d7f8c4da40156761efc889930cdd5505b88",
+          "qualified": true,
+          "raw": 103
+        }
+      },
+      "body_sha256": "27fac659fe7c83b59e0b4f73bc103c2920c7853f8dada975c3f653de84243d65",
+      "target_body_sha256": "ae67ab2692e154a185b91b1c2922a735ec691d281993cfa57feca4f96deadacb",
+      "exception_table": "ffff010dba01c702d105008104f6010000000000",
+      "cie": 17028612,
+      "fde": 18905164,
+      "lsda": 2903948,
+      "bytes": 759,
+      "raw_equal_bytes": 724,
+      "relocation_bytes": 40,
+      "non_relocation_bytes": 719,
+      "equal_non_relocation_bytes": 719,
+      "raw_equal": false,
+      "relocation_qualified": true,
+      "raw_difference_offsets": [
+        195,
+        196,
+        197,
+        233,
+        234,
+        235,
+        291,
+        292,
+        293,
+        509,
+        510,
+        511,
+        512,
+        569,
+        570,
+        571,
+        665,
+        666,
+        667,
+        668,
+        693,
+        694,
+        695,
+        696,
+        703,
+        704,
+        705,
+        747,
+        748,
+        749,
+        750,
+        755,
+        756,
+        757,
+        758
+      ],
+      "non_relocation_difference_offsets": []
+    }
+  ]
+}
