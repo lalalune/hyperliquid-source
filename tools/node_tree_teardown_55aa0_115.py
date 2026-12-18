@@ -97,21 +97,32 @@ def destroy(root, emit):
     events = []
     seen = set()
 
-    def collect(node):
-        while node is not None:
+    # Walk with an explicit stack instead of recursing on the +0x18
+    # (down) link: a down chain deeper than Python's recursion limit
+    # used to raise RecursionError before any event was emitted.
+    # Entries are (node, payload, is_emit): visit entries
+    # validate/snapshot the node, then push, in reverse
+    # order, the +0x10 (next) visit, this node's emit, and the
+    # down-subtree visit, preserving validation order and the
+    # down -> release -> free 0x38 -> next event order exactly.
+    if root is not None:
+        stack = [(root, None, False)]
+        while stack:
+            node, payload, is_emit = stack.pop()
+            if is_emit:
+                if payload is not None:
+                    events.append(("release", payload))
+                events.append(("free", node, NODE_SIZE))
+                continue
             if id(node) in seen:
                 raise ValueError("node revisited: %r" % (node,))
             seen.add(id(node))
             payload, down, nxt = _node_slots(node)
             payload = _payload(payload)
+            if nxt is not None:
+                stack.append((nxt, None, False))
+            stack.append((node, payload, True))
             if down is not None:
-                collect(down)
-            if payload is not None:
-                events.append(("release", payload))
-            events.append(("free", node, NODE_SIZE))
-            node = nxt
-
-    if root is not None:
-        collect(root)
+                stack.append((down, None, False))
     for event in events:
         emit(event)
