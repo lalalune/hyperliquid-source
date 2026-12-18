@@ -1,0 +1,404 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+RE-008 #3926 Linux x86-64 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+literal 0x3a 0x458dd0 b'Hardfork'
+literal 0x57 0x459180 b'hardfork'
+literal 0x7f 0x459990 b'expected'
+literal 0xa6 0x6178b2 b'TxTooLarge'
+literal 0xc3 0x61785b b'tx_hash'
+literal 0xeb 0x617307 b'n_bytes'
+literal 0x11b 0x617830 b'AddTxNotSignedAction'
+literal 0x13a 0x617814 b'AddTxDuplicate'
+literal 0x156 0x617822 b'AddTxCommitted'
+literal 0x172 0x617763 b'ClientBlockMissingCommitProof'
+literal 0x19b 0x6177ef b'ValidatorIPMismatch'
+literal 0x1b8 0x6169ca b'validator'
+literal 0x1e0 0x617802 b'node_ip'
+literal 0x1fc 0x617809 b'expected_ip'
+literal 0x233 0x6172fb b'Equivocation'
+literal 0x250 0x6176cd b'known_block'
+literal 0x278 0x6176d8 b'new_block'
+literal 0x2a8 0x6178bc b'SignerNotValidator'
+literal 0x2d0 0x46e7c4 b'('
+literal 0x310 0x617691 b'BadHeartbeatAckDestination'
+literal 0x32d 0x6176ab b'heartbeat_validator'
+literal 0x364 0x6177dd b'NodeMsgDeserialize'
+literal 0x38c 0x46e7c4 b'('
+literal 0x3c3 0x61767c b'TcBadQc'
+literal 0x3e7 0x617620 b'BlockAlreadyRegistered'
+literal 0x40f 0x46e7c4 b'('
+literal 0x44f 0x61788b b'MissingValidatorSetRound'
+literal 0x477 0x46e7c4 b'('
+literal 0x4b3 0x617683 b'BlockTcQcRound'
+literal 0x4d0 0x459b78 b'qc_round'
+literal 0x503 0x61765f b'VerifyTcSignature'
+literal 0x51a 0x617750 b'ClientBlockTxHashes'
+literal 0x53e 0x617743 b'ClientBlockTx'
+literal 0x55a 0x6175f7 b'VerifyQcSignature'
+literal 0x571 0x6176be b'EmptyValidators'
+literal 0x596 0x617608 b'BadBlockRound'
+literal 0x5b3 0x617615 b'block_round'
+literal 0x5db 0x617046 b'last_commit_round'
+literal 0x603 0x61764b b'QcNoQuorum'
+literal 0x61f 0x6175d9 b'SignableContentVerifySignature'
+literal 0x63b 0x6177bd b'CommitProofConsecutive'
+literal 0x657 0x6176e1 b'RpcNotFound'
+literal 0x67c 0x6178a3 b'BlockTooManyTxs'
+literal 0x6a4 0x46e7c4 b'('
+literal 0x6db 0x617704 b'RpcBadResponse'
+literal 0x6f7 0x617636 b'QcRoundBeforeHardfork'
+literal 0x713 0x617712 b'NoClientBlocks'
+literal 0x738 0x453b90 b'BadBlockProposer'
+literal 0x755 0x459ad0 b'proposer'
+literal 0x77d 0x459990 b'expected'
+literal 0x79b 0x4549f0 b'QcGenesisInvalid'
+literal 0x7b7 0x6176ec b'RpcNoPeerResponse'
+literal 0x7d3 0x617670 b'TimeoutBadQc'
+literal 0x7ef 0x617655 b'TcNoQuorum'
+literal 0x80b 0x6177a6 b'CommitProofGrandchildQc'
+literal 0x82b 0x6177d3 b'RpcRequest'
+literal 0x853 0x46e7c4 b'('
+literal 0x89b 0x6178ce b'CertifiedRoundsOutOfOrder'
+literal 0x8b8 0x617041 b'round'
+literal 0x8e3 0x6175af b'certified_parent_round'
+literal 0x8fb 0x6175c5 b'committed_round'
+literal 0x932 0x617720 b'ClientBlockQcRound'
+literal 0x94f 0x617041 b'round'
+literal 0x977 0x459990 b'expected'
+literal 0x99e 0x61786d b'AddTxDuplicateBroadcasterNonce'
+literal 0x9bb 0x61785b b'tx_hash'
+literal 0x9e3 0x4504d0 b'existing_tx_hash'
+literal 0xa0f 0x6176fd b'RpcPeer'
+literal 0xa37 0x46e7c5 b'(\n'
+literal 0xabc 0x456400 b'BlockDuplicateTx'
+literal 0xae1 0x617732 b'ClientBlockQcHash'
+literal 0xafe 0x459eb4 b'hash'
+literal 0xb26 0x459990 b'expected'
+literal 0xb72 0x46e92e b' }'
+literal 0xb8a 0x46e84c b'}'
+literal 0xba9 0x617780 b'ClientBlockMissingTx'
+literal 0xbcd 0x46e7c4 b'('
+literal 0xbf9 0x46e7c5 b'(\n'
+literal 0xc6c 0x46e7c2 b',\n'
+literal 0xc8c 0x46e84d b')'
+literal 0xcab 0x617794 b'CommitProofChildQc'
+literal 0xccf 0x617844 b'TxUnexpectedBroadcaster'
+literal 0xcec 0x61785b b'tx_hash'
+literal 0xd14 0x617862 b'broadcaster'
+literal 0xd3c 0x458000 b'ClientBlockUnexpectedCommitProof'
+literal 0xd57 0x46e7c5 b'(\n'
+literal 0xdc5 0x46e7c5 b'(\n'
+literal 0xe33 0x46e7c5 b'(\n'
+literal 0xea1 0x46e7c5 b'(\n'
+literal 0xf0b 0x46e7c5 b'(\n'
+0x2e30d40 150 656d0a3c1fd59241b1019cad4e6f0b268ed293657768076128b161bf0dee3672 961a4c5a7ed40ad43e3d0a00ddef0db37c5e70b756cdb86e59c9bf78a8eb75fe {'bytes': 3967, 'raw_equal_bytes': 3368, 'relocation_bytes': 600, 'non_relocation_bytes': 3367, 'equal_non_relocation_bytes': 3367, 'raw_equal': False, 'relocation_qualified': True}
+tag 0 0x2e30d63 0x3a Hardfork
+tag 1 0x2e31351 0x61f SignableContentVerifySignature
+tag 2 0x2e3128c 0x55a VerifyQcSignature
+tag 3 0x2e312bf 0x596 BadBlockRound
+tag 4 0x2e31111 0x3e7 BlockAlreadyRegistered
+tag 5 0x2e31429 0x6f7 QcRoundBeforeHardfork
+tag 6 0x2e314cd 0x79b QcGenesisInvalid
+tag 7 0x2e31335 0x603 QcNoQuorum
+tag 8 0x2e31521 0x7ef TcNoQuorum
+tag 9 0x2e31235 0x503 VerifyTcSignature
+tag 10 0x2e31505 0x7d3 TimeoutBadQc
+tag 11 0x2e310f5 0x3c3 TcBadQc
+tag 12 0x2e311e0 0x4b3 BlockTcQcRound
+tag 13 0x2e31461 0x738 BadBlockProposer
+tag 14 0x2e31039 0x310 BadHeartbeatAckDestination
+tag 15 0x2e312a3 0x571 EmptyValidators
+tag 16 0x2e30f5c 0x233 Equivocation
+tag 17 0x2e31389 0x657 RpcNotFound
+tag 18 0x2e314e9 0x7b7 RpcNoPeerResponse
+tag 19 0x2e3173d 0xa0f RpcPeer
+tag 20 0x2e3140d 0x6db RpcBadResponse
+tag 21 0x2e31445 0x713 NoClientBlocks
+tag 22 0x2e3165b 0x932 ClientBlockQcRound
+tag 23 0x2e3180a 0xae1 ClientBlockQcHash
+tag 24 0x2e31268 0x53e ClientBlockTx
+tag 25 0x2e3124c 0x51a ClientBlockTxHashes
+tag 26 0x2e31a6e 0xd3c ClientBlockUnexpectedCommitProof
+tag 27 0x2e30ea4 0x172 ClientBlockMissingCommitProof
+tag 28 0x2e318d3 0xba9 ClientBlockMissingTx
+tag 29 0x2e319dd 0xcab CommitProofChildQc
+tag 30 0x2e3153d 0x80b CommitProofGrandchildQc
+tag 31 0x2e3136d 0x63b CommitProofConsecutive
+tag 32 0x2e31559 0x82b RpcRequest
+tag 33 0x2e3108e 0x364 NodeMsgDeserialize
+tag 34 0x2e30ec0 0x19b ValidatorIPMismatch
+tag 35 0x2e30e64 0x13a AddTxDuplicate
+tag 36 0x2e30e80 0x156 AddTxCommitted
+tag 37 0x2e30e45 0x11b AddTxNotSignedAction
+tag 38 0x2e319f9 0xccf TxUnexpectedBroadcaster
+tag 39 0x2e316c7 0x99e AddTxDuplicateBroadcasterNonce
+tag 40 0x2e31178 0x44f MissingValidatorSetRound
+tag 41 0x2e313a5 0x67c BlockTooManyTxs
+tag 42 0x2e317e6 0xabc BlockDuplicateTx
+tag 43 0x2e30dcf 0xa6 TxTooLarge
+tag 44 0x2e30fd2 0x2a8 SignerNotValidator
+tag 45 0x2e315c0 0x89b CertifiedRoundsOutOfOrder
+serializer 0 0x25fbbb7 0x25fbbee 0x458dd0 Hardfork
+serializer 1 0x25fc784 0x25fc7a3 0x5f21f5 SignableContentVerifySignature
+serializer 2 0x25fc5ef 0x25fc60e 0x5f2213 VerifyQcSignature
+serializer 3 0x25fc64f 0x25fc686 0x5f2224 BadBlockRound
+serializer 4 0x25fc358 0x25fc38f 0x5f224d BlockAlreadyRegistered
+serializer 5 0x25fc92a 0x25fc949 0x5f2263 QcRoundBeforeHardfork
+serializer 6 0x25fca8f 0x25fcaae 0x4549f0 QcGenesisInvalid
+serializer 7 0x25fc754 0x25fc773 0x5f2278 QcNoQuorum
+serializer 8 0x25fcb1f 0x25fcb3e 0x5f2282 TcNoQuorum
+serializer 9 0x25fc547 0x25fc566 0x5f228c VerifyTcSignature
+serializer 10 0x25fcaef 0x25fcb0e 0x5f229d TimeoutBadQc
+serializer 11 0x25fc328 0x25fc347 0x5f22a9 TcBadQc
+serializer 12 0x25fc468 0x25fc49f 0x5f22b0 BlockTcQcRound
+serializer 13 0x25fc98a 0x25fc9c1 0x453b90 BadBlockProposer
+serializer 14 0x25fc175 0x25fc1ac 0x5f22be BadHeartbeatAckDestination
+serializer 15 0x25fc61f 0x25fc63e 0x5f22eb EmptyValidators
+serializer 16 0x25fbf98 0x25fbfcf 0x5f22fa Equivocation
+serializer 17 0x25fc7e4 0x25fc803 0x5f231a RpcNotFound
+serializer 18 0x25fcabf 0x25fcade 0x5f2325 RpcNoPeerResponse
+serializer 19 0x25fcef2 0x25fcf31 0x5f2336 RpcPeer
+serializer 20 0x25fc8fa 0x25fc919 0x5f233d RpcBadResponse
+serializer 21 0x25fc95a 0x25fc979 0x5f234b NoClientBlocks
+serializer 22 0x25fcce8 0x25fcd1f 0x5f2359 ClientBlockQcRound
+serializer 23 0x25fd020 0x25fd057 0x5f2370 ClientBlockQcHash
+serializer 24 0x25fc5a7 0x25fc5de 0x5f2381 ClientBlockTx
+serializer 25 0x25fc577 0x25fc596 0x5f238e ClientBlockTxHashes
+serializer 26 0x25fd320 0x25fd33f 0x458000 ClientBlockUnexpectedCommitProof
+serializer 27 0x25fbe67 0x25fbe86 0x5f23a1 ClientBlockMissingCommitProof
+serializer 28 0x25fd125 0x25fd15c 0x5f23be ClientBlockMissingTx
+serializer 29 0x25fd1fe 0x25fd21d 0x5f23d2 CommitProofChildQc
+serializer 30 0x25fcb4f 0x25fcb6e 0x5f23e4 CommitProofGrandchildQc
+serializer 31 0x25fc7b4 0x25fc7d3 0x5f23fb CommitProofConsecutive
+serializer 32 0x25fcb7f 0x25fcbbe 0x5f2411 RpcRequest
+serializer 33 0x25fc27a 0x25fc2b1 0x5f241b NodeMsgDeserialize
+serializer 34 0x25fbe97 0x25fbece 0x5f242d ValidatorIPMismatch
+serializer 35 0x25fbdd7 0x25fbe0e 0x5f245b AddTxDuplicate
+serializer 36 0x25fbe1f 0x25fbe56 0x5f2469 AddTxCommitted
+serializer 37 0x25fbd94 0x25fbdcb 0x5f2477 AddTxNotSignedAction
+serializer 38 0x25fd22e 0x25fd265 0x5f248b TxUnexpectedBroadcaster
+serializer 39 0x25fcded 0x25fce24 0x5f24b4 AddTxDuplicateBroadcasterNonce
+serializer 40 0x25fc3a0 0x25fc3d7 0x5f24d2 MissingValidatorSetRound
+serializer 41 0x25fc814 0x25fc84f 0x5f24ea BlockTooManyTxs
+serializer 42 0x25fcfd8 0x25fd00f 0x456400 BlockDuplicateTx
+serializer 43 0x25fbca6 0x25fbcdd 0x5f24f9 TxTooLarge
+serializer 44 0x25fc0d0 0x25fc107 0x5f250a SignerNotValidator
+serializer 45 0x25fcbcf 0x25fcc06 0x5f251c CertifiedRoundsOutOfOrder
+vtable 0x64078f8 000000000000000018000000000000000800000000000000000000000000000000000000000000000000000000000000
+slot 0x18 0x1686bd0 _RNvXs0_NtNtCsgEmfK2I1SDS_4core3fmt8buildersNtB5_10PadAdapterNtB7_5Write9write_str
+slot 0x20 0x1686b70 _RNvXs0_NtNtCsgEmfK2I1SDS_4core3fmt8buildersNtB5_10PadAdapterNtB7_5Write10write_char
+slot 0x28 0x168aa10 _RNvYNtNtNtCsgEmfK2I1SDS_4core3fmt8builders10PadAdapterNtB6_5Write9write_fmtB8_.llvm.5844774155465566772
+vtable 0x6451c88 0000000000000000080000000000000008000000000000000000000000000000
+slot 0x18 0x2d487c0 _ZN42_$LT$$RF$T$u20$as$u20$core..fmt..Debug$GT$3fmt17hbf86ab43979c6e76E
+vtable 0x6451ca8 0000000000000000080000000000000008000000000000000000000000000000
+slot 0x18 0x2d498f0 _ZN42_$LT$$RF$T$u20$as$u20$core..fmt..Debug$GT$3fmt17hc0b5b3ab656fc694E
+vtable 0x6451ce8 0000000000000000080000000000000008000000000000000000000000000000
+slot 0x18 0x24a6610 _ZN42_$LT$$RF$T$u20$as$u20$core..fmt..Debug$GT$3fmt17hdbe161ac738bb30aE
+vtable 0x64525c8 0000000000000000100000000000000008000000000000000000000000000000
+slot 0x18 0x2e33800 _ZN52_$LT$probe..Hardfork$u20$as$u20$core..fmt..Debug$GT$3fmt17he1d4120f4553391fE
+vtable 0x64525e8 0000000000000000080000000000000008000000000000000000000000000000
+slot 0x18 0x2e2ff10 _ZN49_$LT$probe..Round$u20$as$u20$core..fmt..Debug$GT$3fmt17h841c354709a58047E
+vtable 0x6452608 0000000000000000200000000000000001000000000000000000000000000000
+slot 0x18 0x2e336d0 _ZN53_$LT$probe..BlockHash$u20$as$u20$core..fmt..Debug$GT$3fmt17hbe5bee9e0d94ed64E
+vtable 0x6452640 0000000000000000140000000000000001000000000000000000000000000000
+slot 0x18 0x581f7a0 _ZN56_$LT$accounts..Validator$u20$as$u20$core..fmt..Debug$GT$3fmt17h3477deae98edf8a0E
+vtable 0x6452660 0000000000000000080000000000000008000000000000000000000000000000
+slot 0x18 0x2d48690 _ZN42_$LT$$RF$T$u20$as$u20$core..fmt..Debug$GT$3fmt17h90550c149b88a62eE
+vtable 0x64526e0 0000000000000000080000000000000008000000000000000000000000000000
+slot 0x18 0x2772400 _ZN42_$LT$$RF$T$u20$as$u20$core..fmt..Debug$GT$3fmt17hc6fe7f3e48e7a98aE
+vtable 0x6452700 0000000000000000080000000000000008000000000000000000000000000000
+slot 0x18 0x292c660 _ZN42_$LT$$RF$T$u20$as$u20$core..fmt..Debug$GT$3fmt17h4ac81fbfa8974669E
+vtable 0x6452720 0000000000000000180000000000000008000000000000000000000000000000
+slot 0x0 0x2df70d0 _ZN4core3ptr42drop_in_place$LT$alloc..string..String$GT$17h9e8f6c03474d4622E
+slot 0x18 0x2cefcd0 _RNvXsr_NtCslNYArtu3iFV_5alloc6stringNtB5_6StringNtNtCsgEmfK2I1SDS_4core3fmt5Debug3fmt
+vtable 0x6452740 0000000000000000080000000000000008000000000000000000000000000000
+slot 0x18 0x2d48220 _ZN42_$LT$$RF$T$u20$as$u20$core..fmt..Debug$GT$3fmt17h6673294b20795f80E
+vtable 0x6452760 0000000000000000040000000000000001000000000000000000000000000000
+slot 0x18 0x2e220e0 _ZN50_$LT$probe..NodeIp$u20$as$u20$core..fmt..Debug$GT$3fmt17hc25693cd8460d1b9E
+vtable 0x6452780 0000000000000000080000000000000008000000000000000000000000000000
+slot 0x18 0x22f3a10 _ZN42_$LT$$RF$T$u20$as$u20$core..fmt..Debug$GT$3fmt17hdca0758dc61af480E
+vtable 0x64527a0 0000000000000000200000000000000001000000000000000000000000000000
+slot 0x18 0x2e39420 _ZN59_$LT$probe..ConsensusTxHash$u20$as$u20$core..fmt..Debug$GT$3fmt17hf1975edb4037c120E
+vtable 0x64527c0 0000000000000000080000000000000008000000000000000000000000000000
+slot 0x18 0x241ebc0 _ZN42_$LT$$RF$T$u20$as$u20$core..fmt..Debug$GT$3fmt17h78a7e3f857a09c3fE
+GOT 0x64dfad0 0x167d950
+GOT 0x64df700 0x1689750
+helper 0x167d950 390 54c4f94913786f3c9e838dff75328a261eda2ad5939fee1d941affa4dc9fc1f7 31186c955933babc770b727c75061c5e270efac7fd0a308eb4520e1ae5033569
+  operand 0x5d 2 anon.58baeeae7d5fe476157d296c9f08f803.37.llvm.5844774155465566772 0x46e7bb b', '
+  operand 0x64 2 .rodata..Lanon.58baeeae7d5fe476157d296c9f08f803.36 0x46e7b8 b' { '
+  operand 0x9a 2 .rodata..Lanon.58baeeae7d5fe476157d296c9f08f803.38 0x46e7bd b': '
+  operand 0xcf 2 .rodata..Lanon.58baeeae7d5fe476157d296c9f08f803.39 0x46e7bf b' {\n'
+  operand 0x11c 2 anon.58baeeae7d5fe476157d296c9f08f803.102.llvm.5844774155465566772 0x64078f8 -
+  operand 0x126 9 _RNvXs0_NtNtCsgEmfK2I1SDS_4core3fmt8buildersNtB5_10PadAdapterNtB7_5Write9write_str 0x64e00a0 -
+  operand 0x135 2 .rodata..Lanon.58baeeae7d5fe476157d296c9f08f803.38 0x46e7bd b': '
+  operand 0x144 9 _RNvXs0_NtNtCsgEmfK2I1SDS_4core3fmt8buildersNtB5_10PadAdapterNtB7_5Write9write_str 0x64e00a0 -
+  operand 0x172 2 anon.58baeeae7d5fe476157d296c9f08f803.40.llvm.5844774155465566772 0x46e7c2 b',\n'
+helper 0x1686b70 95 fd006118da76e482db9f31d9efcc30c58fa883291d6a6dd56642d6fa79470791 f6b8b87fe6061bbd9d6ac77b92485bb94fa838e6f8c3c36f31d339dd7da98b86
+  operand 0x1f 2 .Lanon.58baeeae7d5fe476157d296c9f08f803.287 0x45a128 b'    '
+helper 0x1686bd0 630 d093f648b3b126089dbd2293cc7deb41b736a0fb07ce13d296f64a7c1078c337 fc968173616031f08d0a0e77dedca4e6cc4b81ddd1f7cb57e74b10cfae20cb2d
+  operand 0x23e 2 .Lanon.58baeeae7d5fe476157d296c9f08f803.287 0x45a128 b'    '
+helper 0x1689750 942 1929feaa8c00e925c14254b767adcdedf113d8ed66ebd185926f0168aa821bc3 c11ef8901458a13e672ef150ffada632048322134c4a467011d3efc1a8948351
+  operand 0x174 4 .text._RNvMNtNtCsgEmfK2I1SDS_4core4char7methodsc16escape_debug_ext 0x167d1f0 -
+  operand 0x384 2 .data.rel.ro..Lanon.58baeeae7d5fe476157d296c9f08f803.402 0x64080f0 -
+  operand 0x397 9 _RNvNtCsgEmfK2I1SDS_4core3str16slice_error_fail 0x64df670 -
+  operand 0x39e 2 .data.rel.ro..Lanon.58baeeae7d5fe476157d296c9f08f803.403 0x6408108 -
+  operand 0x3aa 9 _RNvNtCsgEmfK2I1SDS_4core3str16slice_error_fail 0x64df670 -
+helper 0x168aa10 19 a517a2847d9b2d37c11f6af80ad29ca9608b3346c110e5c70a4c68c257f13a98 1e45d7cc5bb1bb477901c86a4259ef3edefc85c705a1302c1de97345edacde82
+  operand 0x9 2 anon.58baeeae7d5fe476157d296c9f08f803.102.llvm.5844774155465566772 0x64078f8 -
+  operand 0xf 9 _RNvNtCsgEmfK2I1SDS_4core3fmt5write 0x64df6f0 -
+helper 0x22f3a10 346 f76a9548a867ecab0e5ef8ca4fd70316478b0a9319245bec712756a26fe4a800 476543e0ca050cc3a00a6dd8af1e0a59823a28bffaadcff7250e59373824d08f
+  operand 0x2e 2 .Lanon.29cced55b3e839103f3a4e3c5d41fb38.2 0x459fb0 b'Some'
+  operand 0x61 2 .Lanon.29cced55b3e839103f3a4e3c5d41fb38.0 0x45a0c0 b'None'
+  operand 0x83 2 anon.58baeeae7d5fe476157d296c9f08f803.41.llvm.5844774155465566772 0x46e7c4 b'('
+  operand 0x9f 4 _ZN42_$LT$$RF$T$u20$as$u20$core..fmt..Debug$GT$3fmt17h822e6684c80d7aa9E 0x26a0fe0 -
+  operand 0xba 2 anon.58baeeae7d5fe476157d296c9f08f803.42.llvm.5844774155465566772 0x46e7c5 b'(\n'
+  operand 0x100 2 anon.58baeeae7d5fe476157d296c9f08f803.102.llvm.5844774155465566772 0x64078f8 -
+  operand 0x114 4 _ZN42_$LT$$RF$T$u20$as$u20$core..fmt..Debug$GT$3fmt17h822e6684c80d7aa9E 0x26a0fe0 -
+  operand 0x12d 2 anon.58baeeae7d5fe476157d296c9f08f803.40.llvm.5844774155465566772 0x46e7c2 b',\n'
+  operand 0x144 2 anon.58baeeae7d5fe476157d296c9f08f803.59.llvm.5844774155465566772 0x46e84d b')'
+helper 0x241ebc0 71 1101f436881ed0f5ab9ec9297e394de44797937ce65054b4726d4afba8571ed1 af6adbd4c9713fad07d8fca04aea96364a14dcfe1fcf8cefb6b6ed4fa6857394
+  operand 0x22 9 _ZN56_$LT$accounts..Address$u20$as$u20$core..fmt..Display$GT$3fmt17hd6de659ddb98a8c4E 0x64e0ae0 -
+  operand 0x35 2 .Lanon.fb9215f533d972dad21fb495a36214dd.1 0x431b9c b'\x0cBroadcaster(\xc0\x01)\x00'
+  operand 0x3e 9 _RNvNtCsgEmfK2I1SDS_4core3fmt5write 0x64df6f0 -
+helper 0x24a6610 421 1d135fc6e38a133a122c8ad276fb831343aaf2be1d3e3fc47eed71804e087db1 c6288443866f96680ddf0e3b91c0788fc34e98aadc4a7ccf5c6e11f1af9bb238
+  operand 0x2e 2 anon.58baeeae7d5fe476157d296c9f08f803.147.llvm.5844774155465566772 0x46ea12 b'00010203040506070809101112131415161718192021222324252627282930313233343536373839404142434445464748495051525354555657585960616263646566676869707172737475767778798081828384858687888990919293949596979899'
+  operand 0x10f 9 _RNvMsa_NtCsgEmfK2I1SDS_4core3fmtNtB5_9Formatter12pad_integral 0x64dfa00 -
+  operand 0x122 2 anon.58baeeae7d5fe476157d296c9f08f803.1.llvm.5844774155465566772 0x455d40 b'0123456789abcdef'
+  operand 0x155 2 anon.58baeeae7d5fe476157d296c9f08f803.346.llvm.5844774155465566772 0x450b60 b'0123456789ABCDEF'
+  operand 0x188 2 anon.58baeeae7d5fe476157d296c9f08f803.334.llvm.5844774155465566772 0x4790cd b'0x'
+  operand 0x19b 9 _RNvMsa_NtCsgEmfK2I1SDS_4core3fmtNtB5_9Formatter12pad_integral 0x64dfa00 -
+helper 0x25eade0 9 12538037abecfcbb7da84e8557750e6142da2f8206314ca3ce9f3e0ca23eb153 15d32c7240a6e50b593551a53ec87d55541ee19f7a374fb1c132c8c7e9cdf41b
+  operand 0x5 9 _RNvXs6_NtNtCsgEmfK2I1SDS_4core3net7ip_addrNtB5_8Ipv4AddrNtNtB9_3fmt7Display3fmt 0x64e1068 -
+helper 0x2772400 221 61fab4989e667ef1456779943ebf35e1270a048cb6b7a07b28dc4171223e9956 a1511d21e859145b82960711cd575f1ccdc5e79069a0f3c59dd81b16fb0295ec
+  operand 0x22 2 .Lanon.000176003becccd8e13d045460b570fc.6 0x458dd0 b'Hardfork'
+  operand 0x3f 2 .rodata..Lanon.000176003becccd8e13d045460b570fc.7 0x5f6d02 b'version'
+  operand 0x46 2 .data.rel.ro..Lanon.000176003becccd8e13d045460b570fc.4 0x643b4a0 -
+  operand 0x4d 9 _RNvMs1_NtNtCsgEmfK2I1SDS_4core3fmt8buildersNtB5_11DebugStruct5field 0x64dfad0 -
+  operand 0x67 2 .rodata..Lanon.000176003becccd8e13d045460b570fc.8 0x5f6695 b'round'
+  operand 0x6e 2 .data.rel.ro..Lanon.000176003becccd8e13d045460b570fc.5 0x643b608 -
+  operand 0xb0 2 anon.58baeeae7d5fe476157d296c9f08f803.97.llvm.5844774155465566772 0x46e92e b' }'
+  operand 0xc5 2 anon.58baeeae7d5fe476157d296c9f08f803.56.llvm.5844774155465566772 0x46e84c b'}'
+helper 0x292c660 71 1101f436881ed0f5ab9ec9297e394de44797937ce65054b4726d4afba8571ed1 86604a655e648c7b2f141430453b88fd99dfa6da3e03734ae3895372557e5fb1
+  operand 0x22 9 _ZN56_$LT$accounts..Address$u20$as$u20$core..fmt..Display$GT$3fmt17hd6de659ddb98a8c4E 0x64e0ae0 -
+  operand 0x35 2 .Lanon.fb9215f533d972dad21fb495a36214dd.0 0x43b035 b'\nValidator(\xc0\x01)\x00'
+  operand 0x3e 9 _RNvNtCsgEmfK2I1SDS_4core3fmt5write 0x64df6f0 -
+helper 0x2cefcd0 20 0ee1b7440425ad311c2bf407b8b189067daaa87ee021d22ef943192baa07f557 0ed50efa5d4f03823bfb4d50cd472bccb3f95bdcb080a8de156e0b8facce6745
+  operand 0x10 9 _RNvXsh_NtCsgEmfK2I1SDS_4core3fmteNtB5_5Debug3fmt 0x64df700 -
+helper 0x2d48220 20 6a0567f87a52497809216e0b80816f6cc5a7701d4efc29bd2d4ae18c887e8f16 d3a89f3ca8caeeff131e2734ff1b2dae83327b44904fc3caa6e5c5fa6d784fcf
+  operand 0x10 9 _RNvXsh_NtCsgEmfK2I1SDS_4core3fmteNtB5_5Debug3fmt 0x64df700 -
+helper 0x2d48690 296 10f49d682be04aa5533e3810e76a0081be805c234ac02451ca0c624b56579a6b f7eb2be372e2e36311afdeacd2660548e00e24dc7388a8b412434678bd070075
+  operand 0x26 2 .rodata..Lanon.000176003becccd8e13d045460b570fc.10 0x61713d b'BlockHash'
+  operand 0x55 2 anon.58baeeae7d5fe476157d296c9f08f803.41.llvm.5844774155465566772 0x46e7c4 b'('
+  operand 0x71 4 _ZN42_$LT$$RF$T$u20$as$u20$core..fmt..Debug$GT$3fmt17he168c9cbdd3ed5d6E 0x292c620 -
+  operand 0x8c 2 anon.58baeeae7d5fe476157d296c9f08f803.42.llvm.5844774155465566772 0x46e7c5 b'(\n'
+  operand 0xce 2 anon.58baeeae7d5fe476157d296c9f08f803.102.llvm.5844774155465566772 0x64078f8 -
+  operand 0xe2 4 _ZN42_$LT$$RF$T$u20$as$u20$core..fmt..Debug$GT$3fmt17he168c9cbdd3ed5d6E 0x292c620 -
+  operand 0xfb 2 anon.58baeeae7d5fe476157d296c9f08f803.40.llvm.5844774155465566772 0x46e7c2 b',\n'
+  operand 0x112 2 anon.58baeeae7d5fe476157d296c9f08f803.59.llvm.5844774155465566772 0x46e84d b')'
+helper 0x2d487c0 296 d9e59e60d0c89a382badd67e39f5025bbe33d69bcc2e189915b6fd4206e922f5 1591820a79e3d6ee53dfd95d2da5110a875decfe1c3d816b76be595ca50d9b9b
+  operand 0x26 2 .rodata..Lanon.000176003becccd8e13d045460b570fc.1 0x616a33 b'Round'
+  operand 0x55 2 anon.58baeeae7d5fe476157d296c9f08f803.41.llvm.5844774155465566772 0x46e7c4 b'('
+alias 0x24a6610 _ZN42_$LT$$RF$T$u20$as$u20$core..fmt..Debug$GT$3fmt17h73531a0852eeddd1E _ZN42_$LT$$RF$T$u20$as$u20$core..fmt..Debug$GT$3fmt17hdbe161ac738bb30aE
+  operand 0x71 4 _ZN42_$LT$$RF$T$u20$as$u20$core..fmt..Debug$GT$3fmt17h73531a0852eeddd1E 0x24a6610 -
+  operand 0x8c 2 anon.58baeeae7d5fe476157d296c9f08f803.42.llvm.5844774155465566772 0x46e7c5 b'(\n'
+  operand 0xce 2 anon.58baeeae7d5fe476157d296c9f08f803.102.llvm.5844774155465566772 0x64078f8 -
+alias 0x24a6610 _ZN42_$LT$$RF$T$u20$as$u20$core..fmt..Debug$GT$3fmt17h73531a0852eeddd1E _ZN42_$LT$$RF$T$u20$as$u20$core..fmt..Debug$GT$3fmt17hdbe161ac738bb30aE
+  operand 0xe2 4 _ZN42_$LT$$RF$T$u20$as$u20$core..fmt..Debug$GT$3fmt17h73531a0852eeddd1E 0x24a6610 -
+  operand 0xfb 2 anon.58baeeae7d5fe476157d296c9f08f803.40.llvm.5844774155465566772 0x46e7c2 b',\n'
+  operand 0x112 2 anon.58baeeae7d5fe476157d296c9f08f803.59.llvm.5844774155465566772 0x46e84d b')'
+helper 0x2d498f0 296 4295c5755dde2cde9600b68adfa8621177e6ee75a16beeeae2b44b71d5b43760 55ac6867743c061b19d52c0c20cbf98ec7d9e71c562e577b6c0e5c98bb22bb9a
+  operand 0x26 2 .rodata..Lanon.000176003becccd8e13d045460b570fc.92 0x616a24 b'ConsensusTxHash'
+  operand 0x55 2 anon.58baeeae7d5fe476157d296c9f08f803.41.llvm.5844774155465566772 0x46e7c4 b'('
+  operand 0x71 4 _ZN42_$LT$$RF$T$u20$as$u20$core..fmt..Debug$GT$3fmt17he168c9cbdd3ed5d6E 0x292c620 -
+  operand 0x8c 2 anon.58baeeae7d5fe476157d296c9f08f803.42.llvm.5844774155465566772 0x46e7c5 b'(\n'
+  operand 0xce 2 anon.58baeeae7d5fe476157d296c9f08f803.102.llvm.5844774155465566772 0x64078f8 -
+  operand 0xe2 4 _ZN42_$LT$$RF$T$u20$as$u20$core..fmt..Debug$GT$3fmt17he168c9cbdd3ed5d6E 0x292c620 -
+  operand 0xfb 2 anon.58baeeae7d5fe476157d296c9f08f803.40.llvm.5844774155465566772 0x46e7c2 b',\n'
+  operand 0x112 2 anon.58baeeae7d5fe476157d296c9f08f803.59.llvm.5844774155465566772 0x46e84d b')'
+helper 0x2df70d0 21 5685a34249220553231e8ccd8f7a991e97efd8ad8a7ec745b779c769090b58c2 10011f69e807d3ca10216fdbd8fe2bb06ef397f65765adad2bd65315cd63ffe0
+  operand 0x10 9 _rjem_sdallocx 0x64df4a0 -
+helper 0x2e220e0 293 96aa57687f30ccbfed56ce79e7a34b11473a7093dd7985ba229888114b30d9cd 87fb49dcdaae73c5805083e3a0515360fb884c81ea42a00081e909f4e161008d
+  operand 0x23 2 .rodata..Lanon.000176003becccd8e13d045460b570fc.3 0x61735a b'Ip'
+  operand 0x52 2 anon.58baeeae7d5fe476157d296c9f08f803.41.llvm.5844774155465566772 0x46e7c4 b'('
+  operand 0x6e 4 _ZN42_$LT$$RF$T$u20$as$u20$core..fmt..Debug$GT$3fmt17h4dcec40b44d5e4e2E 0x25eade0 -
+  operand 0x89 2 anon.58baeeae7d5fe476157d296c9f08f803.42.llvm.5844774155465566772 0x46e7c5 b'(\n'
+  operand 0xcb 2 anon.58baeeae7d5fe476157d296c9f08f803.102.llvm.5844774155465566772 0x64078f8 -
+  operand 0xdf 4 _ZN42_$LT$$RF$T$u20$as$u20$core..fmt..Debug$GT$3fmt17h4dcec40b44d5e4e2E 0x25eade0 -
+  operand 0xf8 2 anon.58baeeae7d5fe476157d296c9f08f803.40.llvm.5844774155465566772 0x46e7c2 b',\n'
+  operand 0x10f 2 anon.58baeeae7d5fe476157d296c9f08f803.59.llvm.5844774155465566772 0x46e84d b')'
+helper 0x2e2ff10 293 9e2655055377e98f7a434ff6473ea3a06d54cdedfe7952bb93c5343cb08f0a18 6b80a8b8b8516ef6e2519716f4a3329117777b87fd1f01cdb768d413716781f5
+  operand 0x23 2 .rodata..Lanon.000176003becccd8e13d045460b570fc.1 0x616a33 b'Round'
+  operand 0x52 2 anon.58baeeae7d5fe476157d296c9f08f803.41.llvm.5844774155465566772 0x46e7c4 b'('
+alias 0x24a6610 _ZN42_$LT$$RF$T$u20$as$u20$core..fmt..Debug$GT$3fmt17h73531a0852eeddd1E _ZN42_$LT$$RF$T$u20$as$u20$core..fmt..Debug$GT$3fmt17hdbe161ac738bb30aE
+  operand 0x6e 4 _ZN42_$LT$$RF$T$u20$as$u20$core..fmt..Debug$GT$3fmt17h73531a0852eeddd1E 0x24a6610 -
+  operand 0x89 2 anon.58baeeae7d5fe476157d296c9f08f803.42.llvm.5844774155465566772 0x46e7c5 b'(\n'
+  operand 0xcb 2 anon.58baeeae7d5fe476157d296c9f08f803.102.llvm.5844774155465566772 0x64078f8 -
+alias 0x24a6610 _ZN42_$LT$$RF$T$u20$as$u20$core..fmt..Debug$GT$3fmt17h73531a0852eeddd1E _ZN42_$LT$$RF$T$u20$as$u20$core..fmt..Debug$GT$3fmt17hdbe161ac738bb30aE
+  operand 0xdf 4 _ZN42_$LT$$RF$T$u20$as$u20$core..fmt..Debug$GT$3fmt17h73531a0852eeddd1E 0x24a6610 -
+  operand 0xf8 2 anon.58baeeae7d5fe476157d296c9f08f803.40.llvm.5844774155465566772 0x46e7c2 b',\n'
+  operand 0x10f 2 anon.58baeeae7d5fe476157d296c9f08f803.59.llvm.5844774155465566772 0x46e84d b')'
+helper 0x2e336d0 293 d14e74dde4a8eaabe79df86053e277ab1ad9d7e00bfba06b65f5adeb5c9056b7 7eaad79fedd5091f858c03db3ad24a38aecc94140db2dba83c1c0ff2f1c6f8f8
+  operand 0x23 2 .rodata..Lanon.000176003becccd8e13d045460b570fc.10 0x61713d b'BlockHash'
+  operand 0x52 2 anon.58baeeae7d5fe476157d296c9f08f803.41.llvm.5844774155465566772 0x46e7c4 b'('
+  operand 0x6e 4 _ZN42_$LT$$RF$T$u20$as$u20$core..fmt..Debug$GT$3fmt17he168c9cbdd3ed5d6E 0x292c620 -
+  operand 0x89 2 anon.58baeeae7d5fe476157d296c9f08f803.42.llvm.5844774155465566772 0x46e7c5 b'(\n'
+  operand 0xcb 2 anon.58baeeae7d5fe476157d296c9f08f803.102.llvm.5844774155465566772 0x64078f8 -
+  operand 0xdf 4 _ZN42_$LT$$RF$T$u20$as$u20$core..fmt..Debug$GT$3fmt17he168c9cbdd3ed5d6E 0x292c620 -
+  operand 0xf8 2 anon.58baeeae7d5fe476157d296c9f08f803.40.llvm.5844774155465566772 0x46e7c2 b',\n'
+  operand 0x10f 2 anon.58baeeae7d5fe476157d296c9f08f803.59.llvm.5844774155465566772 0x46e84d b')'
+helper 0x2e33800 221 c9def3e7bd84cb8c74d3fc9e8e954aed51ca3f16f9de68cf88b8f761cc6e2893 d4567e3b227272aaa5755d0b6862daeb0fe24f448df3b87692c984b69fbf3ac6
+  operand 0x22 2 .Lanon.000176003becccd8e13d045460b570fc.6 0x458dd0 b'Hardfork'
+  operand 0x3f 2 .rodata..Lanon.000176003becccd8e13d045460b570fc.7 0x617d34 b'version'
+  operand 0x46 2 .data.rel.ro..Lanon.000176003becccd8e13d045460b570fc.4 0x6452800 -
+  operand 0x4d 9 _RNvMs1_NtNtCsgEmfK2I1SDS_4core3fmt8buildersNtB5_11DebugStruct5field 0x64dfad0 -
+  operand 0x67 2 .rodata..Lanon.000176003becccd8e13d045460b570fc.8 0x617041 b'round'
+  operand 0x6e 2 .data.rel.ro..Lanon.000176003becccd8e13d045460b570fc.5 0x6451c88 -
+  operand 0xb0 2 anon.58baeeae7d5fe476157d296c9f08f803.97.llvm.5844774155465566772 0x46e92e b' }'
+  operand 0xc5 2 anon.58baeeae7d5fe476157d296c9f08f803.56.llvm.5844774155465566772 0x46e84c b'}'
+helper 0x2e39420 293 ddcec87db7e59bbf4bc450a75387df7550476a92a2e68c9ff32d972cfc91cc4b 0f415cbbdaa1bc99e814a6a648b35856442177362efc54fc277eed2e7eecebba
+  operand 0x23 2 .rodata..Lanon.000176003becccd8e13d045460b570fc.92 0x616a24 b'ConsensusTxHash'
+  operand 0x52 2 anon.58baeeae7d5fe476157d296c9f08f803.41.llvm.5844774155465566772 0x46e7c4 b'('
+  operand 0x6e 4 _ZN42_$LT$$RF$T$u20$as$u20$core..fmt..Debug$GT$3fmt17he168c9cbdd3ed5d6E 0x292c620 -
+  operand 0x89 2 anon.58baeeae7d5fe476157d296c9f08f803.42.llvm.5844774155465566772 0x46e7c5 b'(\n'
+  operand 0xcb 2 anon.58baeeae7d5fe476157d296c9f08f803.102.llvm.5844774155465566772 0x64078f8 -
+  operand 0xdf 4 _ZN42_$LT$$RF$T$u20$as$u20$core..fmt..Debug$GT$3fmt17he168c9cbdd3ed5d6E 0x292c620 -
+  operand 0xf8 2 anon.58baeeae7d5fe476157d296c9f08f803.40.llvm.5844774155465566772 0x46e7c2 b',\n'
+  operand 0x10f 2 anon.58baeeae7d5fe476157d296c9f08f803.59.llvm.5844774155465566772 0x46e84d b')'
+helper 0x581f7a0 68 23c367089da1983ad86c8b90a3daa927c1b4b2dedc887354da4dc5927428c424 94c059d073494bb98177ced568c16a459affe2fcce55c70fb92fc81b63511033
+  operand 0x1f 9 _ZN56_$LT$accounts..Address$u20$as$u20$core..fmt..Display$GT$3fmt17hd6de659ddb98a8c4E 0x64e0ae0 -
+  operand 0x32 2 .Lanon.000176003becccd8e13d045460b570fc.11 0x43b035 b'\nValidator(\xc0\x01)\x00'
+  operand 0x3b 9 _RNvNtCsgEmfK2I1SDS_4core3fmt5write 0x64df6f0 -
+supplemental 23 5625 118 fixed 5153
+callee 0x167d950 390 _RNvMs1_NtNtCsgEmfK2I1SDS_4core3fmt8buildersNtB5_11DebugStruct5field
+callee 0x1686b70 95 _RNvXs0_NtNtCsgEmfK2I1SDS_4core3fmt8buildersNtB5_10PadAdapterNtB7_5Write10write_char
+callee 0x1686bd0 630 _RNvXs0_NtNtCsgEmfK2I1SDS_4core3fmt8buildersNtB5_10PadAdapterNtB7_5Write9write_str
+callee 0x1689750 942 _RNvXsh_NtCsgEmfK2I1SDS_4core3fmteNtB5_5Debug3fmt
+callee 0x168aa10 19 _RNvYNtNtNtCsgEmfK2I1SDS_4core3fmt8builders10PadAdapterNtB6_5Write9write_fmtB8_.llvm.5844774155465566772
+callee 0x22f3a10 346 _ZN42_$LT$$RF$T$u20$as$u20$core..fmt..Debug$GT$3fmt17hdca0758dc61af480E
+callee 0x241ebc0 71 _ZN42_$LT$$RF$T$u20$as$u20$core..fmt..Debug$GT$3fmt17h78a7e3f857a09c3fE
+callee 0x24a6610 421 _ZN42_$LT$$RF$T$u20$as$u20$core..fmt..Debug$GT$3fmt17hdbe161ac738bb30aE
+callee 0x25eade0 9 _ZN42_$LT$$RF$T$u20$as$u20$core..fmt..Debug$GT$3fmt17h4dcec40b44d5e4e2E
+callee 0x2772400 221 _ZN42_$LT$$RF$T$u20$as$u20$core..fmt..Debug$GT$3fmt17hc6fe7f3e48e7a98aE
+callee 0x292c660 71 _ZN42_$LT$$RF$T$u20$as$u20$core..fmt..Debug$GT$3fmt17h4ac81fbfa8974669E
+callee 0x2cefcd0 20 _RNvXsr_NtCslNYArtu3iFV_5alloc6stringNtB5_6StringNtNtCsgEmfK2I1SDS_4core3fmt5Debug3fmt
+callee 0x2d48220 20 _ZN42_$LT$$RF$T$u20$as$u20$core..fmt..Debug$GT$3fmt17h6673294b20795f80E
+callee 0x2d48690 296 _ZN42_$LT$$RF$T$u20$as$u20$core..fmt..Debug$GT$3fmt17h90550c149b88a62eE
+callee 0x2d487c0 296 _ZN42_$LT$$RF$T$u20$as$u20$core..fmt..Debug$GT$3fmt17hbf86ab43979c6e76E
+callee 0x2d498f0 296 _ZN42_$LT$$RF$T$u20$as$u20$core..fmt..Debug$GT$3fmt17hc0b5b3ab656fc694E
+callee 0x2df70d0 21 _ZN4core3ptr42drop_in_place$LT$alloc..string..String$GT$17h9e8f6c03474d4622E
+callee 0x2e220e0 293 _ZN50_$LT$probe..NodeIp$u20$as$u20$core..fmt..Debug$GT$3fmt17hc25693cd8460d1b9E
+callee 0x2e2ff10 293 _ZN49_$LT$probe..Round$u20$as$u20$core..fmt..Debug$GT$3fmt17h841c354709a58047E
+callee 0x2e336d0 293 _ZN53_$LT$probe..BlockHash$u20$as$u20$core..fmt..Debug$GT$3fmt17hbe5bee9e0d94ed64E
+callee 0x2e33800 221 _ZN52_$LT$probe..Hardfork$u20$as$u20$core..fmt..Debug$GT$3fmt17he1d4120f4553391fE
+callee 0x2e39420 293 _ZN59_$LT$probe..ConsensusTxHash$u20$as$u20$core..fmt..Debug$GT$3fmt17hf1975edb4037c120E
+callee 0x581f7a0 68 _ZN56_$LT$accounts..Validator$u20$as$u20$core..fmt..Debug$GT$3fmt17h3477deae98edf8a0E
+caller 0x2e1d1c8 488d0d91486303 0x6451a60
+caller 0x2e1d1cf 4c8d05ca496303 0x6451ba0
+FDE 0xd98574 CFI True 420e10420e18420e20420e28410e30440e7083068c058d048e038f02033c0d0e30410e28420e20420e18420e10420e08420e700321020e30410e28420e20420e18420e10420e08 420e10420e18420e20420e28410e30440e7083068c058d048e038f02033c0d0e30410e28420e20420e18420e10420e08420e700321020e30410e28420e20420e18420e10420e08 LSDA True  -
+plain 3969 c9d9fd917b33eae8007c2ed78be9732f2ba486978e5977475d7dda2c9123a290 swapped literal mismatches ['0x603', '0x7ef']
+PASS 3967 mutations 90 literal uses 17 vtables
