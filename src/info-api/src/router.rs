@@ -152,9 +152,7 @@ impl UserIp {
                 // at that first entry charges the rate limiter to the
                 // socket peer (the proxy) for every such client
                 // instead of to the client named by the next hop.
-                xff_ip = value
-                    .split(',')
-                    .find_map(|hop| hop.trim().parse::<IpAddr>().ok());
+                xff_ip = value.split(',').find_map(parse_forwarded_hop);
             }
         }
         Self(cf_ip.or(xff_ip).unwrap_or(peer_ip))
@@ -305,6 +303,37 @@ impl InfoRequestRateLimiter {
             metric,
         })
     }
+}
+
+/// Parse one `x-forwarded-for` hop. Some proxies spell the hop as an
+/// authority -- a bracketed IPv6 literal with an optional port
+/// (`[2001:db8::1]:443`) or an IPv4 address with a port
+/// (`203.0.113.8:1234`) -- and a bare `IpAddr` parse rejects both,
+/// so the first-valid-hop scan skipped the client it names and
+/// charged the next hop (or the socket peer) instead. A port, when
+/// present, must still be a valid `u16`; anything else stays
+/// unparseable and the scan moves on as before.
+fn parse_forwarded_hop(hop: &str) -> Option<IpAddr> {
+    let hop = hop.trim();
+    if let Ok(ip) = hop.parse::<IpAddr>() {
+        return Some(ip);
+    }
+    if let Some(rest) = hop.strip_prefix('[') {
+        let (inside, after) = rest.split_once(']')?;
+        let ip = inside.parse::<IpAddr>().ok()?;
+        if after.is_empty() {
+            return Some(ip);
+        }
+        after.strip_prefix(':')?.parse::<u16>().ok()?;
+        return Some(ip);
+    }
+    let (host, port) = hop.rsplit_once(':')?;
+    if host.contains(':') {
+        return None;
+    }
+    let ip = host.parse::<Ipv4Addr>().ok()?;
+    port.parse::<u16>().ok()?;
+    Some(IpAddr::V4(ip))
 }
 
 /// Rate-limiter bucket key for `ip`: an IPv4-mapped IPv6 address
@@ -644,6 +673,26 @@ mod tests {
         for v6 in ["::", "::1"] {
             let ip: IpAddr = v6.parse().unwrap();
             assert_eq!(canonical_rate_limit_ip(ip), ip, "{v6}");
+        }
+    }
+
+    #[test]
+    fn bracketed_or_ported_x_forwarded_for_hop_names_the_client() {
+        let peer: IpAddr = "192.0.2.1".parse().unwrap();
+        for (xff, expected) in [
+            ("[2001:db8::1]:443, 198.51.100.9", "2001:db8::1"),
+            ("[2001:db8::2], 198.51.100.9", "2001:db8::2"),
+            ("203.0.113.8:1234, 198.51.100.9", "203.0.113.8"),
+            // An invalid port is not a hop: the scan moves on.
+            ("203.0.113.8:notaport, 198.51.100.9", "198.51.100.9"),
+            ("[2001:db8::1]:99999, 198.51.100.9", "198.51.100.9"),
+            ("unknown, 198.51.100.9", "198.51.100.9"),
+        ] {
+            assert_eq!(
+                UserIp::from_headers(peer, [("x-forwarded-for", xff)]).ip(),
+                expected.parse::<IpAddr>().unwrap(),
+                "{xff}"
+            );
         }
     }
 
