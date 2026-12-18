@@ -50,7 +50,7 @@ Byte figures include open-source dependency windows; see the generated tables be
 | --- | ---: | ---: |
 | Milestones with complete evidence | 31 of 102 | **30%** |
 | Node code matched | 18.8 of 24.4 MB | **77%** |
-| All code matched, including libraries | 67.0 of 83.7 MB | 80% |
+| All code matched, including libraries | 67.1 of 83.7 MB | 80% |
 | Modules that build | 23 of 23 | 100% |
 | Modules finished | 1 of 23 | 4% |
 | Delivery requirements met | 3 of 9 | 33% |
@@ -79,7 +79,7 @@ masking linked addresses. Another 11.1 MB is not yet assigned to a module or a m
 | [Foundation utilities](docs/COMPONENTS.md#foundation) | **75%** | 5,930 of 6,482 | 5,912 KB |
 | [DEX registry](docs/COMPONENTS.md#dex-registry) | **71%** | 622 of 739 | 962 KB |
 | [Clearinghouses and risk](docs/COMPONENTS.md#risk) | **70%** | 866 of 976 | 717 KB |
-| [Block execution and state](docs/COMPONENTS.md#abci) | **69%** | 2,150 of 2,360 | 1,147 KB |
+| [Block execution and state](docs/COMPONENTS.md#abci) | **69%** | 2,153 of 2,361 | 1,148 KB |
 | [Order books and matching](docs/COMPONENTS.md#orderbook) | **68%** | 1,183 of 1,338 | 1,891 KB |
 | [EVM JSON-RPC](docs/COMPONENTS.md#evm-rpc) | **67%** | 154 of 170 | 263 KB |
 | [Info API](docs/COMPONENTS.md#info-api) | **50%** | 540 of 647 | 487 KB |
