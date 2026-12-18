@@ -7740,6 +7740,110 @@
           "relocations"
         ]
       }
+    },
+    {
+      "id": "node115-i3922-paired-request-2d04540",
+      "component": "evm-rpc",
+      "target": "node115",
+      "start": 47203648,
+      "end": 47206392,
+      "label": "eth_getBlockByHash request poll (0x2d04540)",
+      "target_body_sha256": "2a72a979253e3a7ed150eeabe4daff808c4838c670ad03e43c04cd45ccefba83",
+      "source": {
+        "path": "research/work-items/RE-011-i3922-paired-request-polls/polls.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "body_sha256": "2db8f4b26dcc21180fc31ce9c5ff5837b2736c6628a9019720c7c7bab3b03ff0"
+      },
+      "source_kind": "First-party Rust request poll with modeled RPC and handler boundaries",
+      "boundary_basis": "Full FDE, registration and handler vtables, jump tables and LSDA in rebuild.py",
+      "evidence": "research/work-items/RE-011-i3922-paired-request-polls/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-011-i3922-paired-request-polls/records.json",
+        "pointer": [
+          "records",
+          0,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-i3922-paired-request-2d058b0",
+      "component": "evm-rpc",
+      "target": "node115",
+      "start": 47208624,
+      "end": 47211244,
+      "label": "eth_getBlockByNumber request poll (0x2d058b0)",
+      "target_body_sha256": "ee6421816a3e46415ccffae98f7aa005704404d0bf77566cce5a556d14862622",
+      "source": {
+        "path": "research/work-items/RE-011-i3922-paired-request-polls/polls.bin",
+        "encoding": "binary",
+        "offset": 2744,
+        "body_sha256": "712f3206c9dbc73e866534cfb9878b0e61a23ae80b0180b52515aa3e9ce1e297"
+      },
+      "source_kind": "First-party Rust request poll with modeled RPC and handler boundaries",
+      "boundary_basis": "Full FDE, registration and handler vtables, jump tables and LSDA in rebuild.py",
+      "evidence": "research/work-items/RE-011-i3922-paired-request-polls/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-011-i3922-paired-request-polls/records.json",
+        "pointer": [
+          "records",
+          1,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-i3922-paired-request-2d07e10",
+      "component": "evm-rpc",
+      "target": "node115",
+      "start": 47218192,
+      "end": 47220694,
+      "label": "eth_getTransactionByBlockNumberAndIndex request poll (0x2d07e10)",
+      "target_body_sha256": "863153fba8a47ec8605feee9b61c92d705823f32c6b8b4628d9f1cb334334ab9",
+      "source": {
+        "path": "research/work-items/RE-011-i3922-paired-request-polls/polls.bin",
+        "encoding": "binary",
+        "offset": 5364,
+        "body_sha256": "e83550c2e88d8739b44e0b148edeb452573c7d1716ae5572317f31031dcb494b"
+      },
+      "source_kind": "First-party Rust request poll with modeled RPC and handler boundaries",
+      "boundary_basis": "Full FDE, registration and handler vtables, jump tables and LSDA in rebuild.py",
+      "evidence": "research/work-items/RE-011-i3922-paired-request-polls/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-011-i3922-paired-request-polls/records.json",
+        "pointer": [
+          "records",
+          2,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-i3922-paired-request-2d0ab90",
+      "component": "evm-rpc",
+      "target": "node115",
+      "start": 47229840,
+      "end": 47232391,
+      "label": "eth_getTransactionByBlockHashAndIndex request poll (0x2d0ab90)",
+      "target_body_sha256": "5fbcd141f8a30b562c66b259c948050a2e3ef77568868ded97f859500e324ebe",
+      "source": {
+        "path": "research/work-items/RE-011-i3922-paired-request-polls/polls.bin",
+        "encoding": "binary",
+        "offset": 7866,
+        "body_sha256": "236d9a3081386ca936968112d9674ba7b1439dfd9ecb03b325fcd16a01f7a73d"
+      },
+      "source_kind": "First-party Rust request poll with modeled RPC and handler boundaries",
+      "boundary_basis": "Full FDE, registration and handler vtables, jump tables and LSDA in rebuild.py",
+      "evidence": "research/work-items/RE-011-i3922-paired-request-polls/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-011-i3922-paired-request-polls/records.json",
+        "pointer": [
+          "records",
+          3,
+          "relocations"
+        ]
+      }
     }
   ]
 }
