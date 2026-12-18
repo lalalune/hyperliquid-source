@@ -5,7 +5,9 @@
 paths in research/components.json with an empty CARGO_HOME, so nothing can come
 from a package cache, and writes builds.tsv. Without it the committed builds.tsv
 is checked against the README table and the current tree:
-  - every registered path has a manifest and a lock;
+  - each Cargo path has a manifest and a lock;
+  - two later risk probes compile via rustc against existing locked crates;
+    verify their reviewed inputs separately, without extending builds.tsv;
   - a lock with registry packages must be one recorded as failing here.
 New crates may appear after the snapshot; they are counted, not rejected.
 """
@@ -14,8 +16,36 @@ from pathlib import Path
 
 PACKET = Path(__file__).resolve().parent
 ROOT = PACKET.parents[2]
+sys.path.insert(0, str(ROOT / 'tools'))
+from verify_packets import digest, parse_manifest
+
 TABLE = PACKET / 'builds.tsv'
 HEADER = 'component\tcrate\tregistry_packages\tresult\ttests_passed\ttests_failed'
+
+
+# These post-snapshot probes use rustc --extern with rlibs from a locked
+# sibling. The price probe also includes the book-chain main.rs as a module.
+DIRECT_RUSTC = {
+    'src/node115-risk-spot-price-route': ('src/node115-risk-book-chain', 'src/main.rs', 'route.bin'),
+    'src/node115-risk-spot-prune': ('src/node115-risk-spot-keyed-refresh', 'main.rs', 'prune.bin'),
+}
+
+
+def check_direct_rustc(path):
+    provider, entry, binary = DIRECT_RUSTC[path]
+    packet = 'research/work-items/RE-007-' + path.removeprefix('src/node115-')
+    required = {f'{path}/main.rs', f'{path}/ext.rs', f'{provider}/{entry}',
+                f'{provider}/Cargo.toml', f'{provider}/Cargo.lock',
+                f'{packet}/build.sh', f'{packet}/records.json', f'{packet}/{binary}'}
+    tracked = subprocess.check_output(['git', 'ls-files', '--', path, *sorted(required)],
+                                      cwd=ROOT, text=True).splitlines()
+    if set(tracked) != required or any((ROOT / path / f).exists() for f in ('Cargo.toml', 'Cargo.lock')):
+        raise ValueError(f'Direct rustc input set changed: {path}')
+    pins = {rel: want for want, rel in parse_manifest(PACKET / 'MANIFEST.sha256')}
+    for rel in sorted(required):
+        full = ROOT / rel
+        if not full.is_file() or digest(full) != pins.get(os.path.relpath(full, PACKET)):
+            raise ValueError(f'Direct rustc input changed: {rel}')
 
 
 def crates():
@@ -85,6 +115,9 @@ def check(rows, readme, tree):
             raise ValueError(f'README row differs from builds.tsv: {name}')
     known = {crate for _, crate, *_ in rows}
     for name, path, locks in tree:
+        if name == 'risk' and path in DIRECT_RUSTC and path not in known and not locks:
+            check_direct_rustc(path)
+            continue
         if path not in locks:
             raise ValueError(f'Registered path has no tracked lock: {path}')
         if not (ROOT / path / 'Cargo.toml').is_file():
@@ -124,6 +157,8 @@ def main():
     rows, readme, tree = load(), (PACKET / 'README.md').read_text(), crates()
     total, failing, new = check(rows, readme, tree)
     print(f'{total - failing}/{total} recorded crates build and pass offline; {new} newer crates not in the snapshot.')
+    direct = sum(path in DIRECT_RUSTC and not locks for _, path, locks in tree)
+    print(f'{direct} later direct rustc probes checked separately (inputs only, no build credit).')
     print(f'Negative controls rejected ({controls(rows, readme, tree)}/3).')
 
 

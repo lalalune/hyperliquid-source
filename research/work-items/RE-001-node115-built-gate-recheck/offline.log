@@ -1,3 +1,120 @@
 $ python3 research/work-items/RE-001-node115-built-gate-recheck/recheck.py
 375/375 recorded crates build and pass offline; 1 newer crates not in the snapshot.
 Negative controls rejected (3/3).
+
+=== Later risk probes at c950e84a5cb88ed876bf0cb183f73429d1cd341d ===
+recheck: Registered path has no tracked lock: src/node115-risk-spot-price-route
+
+$ python3 research/work-items/RE-007-risk-spot-price-route/verify.py
+RE-007 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 capstone 5.0.7
+
+running 4 tests
+test tests::fast_path_and_suppression ... ok
+test tests::only_first_bridge_and_no_recursion ... ok
+test tests::past_pair_end - should panic ... ok
+test tests::past_token_end - should panic ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 4 tests
+test tests::fast_path_and_suppression ... ok
+test tests::only_first_bridge_and_no_recursion ... ok
+test tests::past_pair_end - should panic ... ok
+test tests::past_token_end - should panic ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+Two builds identical, equal CFI rows 32
+{'bytes': 836, 'raw_equal_bytes': 754, 'relocation_bytes': 76, 'non_relocation_bytes': 760, 'equal_non_relocation_bytes': 747, 'raw_equal': False, 'relocation_qualified': False, 'raw_difference_offsets': [99, 100, 101, 115, 116, 117, 240, 241, 242, 256, 257, 258, 376, 377, 378, 392, 393, 394, 447, 451, 464, 476, 481, 568, 569, 570, 571, 607, 623, 624, 628, 629, 633, 642, 648, 676, 677, 678, 679, 732, 733, 734, 756, 757, 758, 759, 762, 763, 764, 765, 769, 770, 771, 772, 778, 779, 780, 781, 785, 786, 787, 788, 794, 795, 796, 797, 801, 802, 803, 804, 813, 814, 815, 816, 820, 821, 822, 823, 832, 833, 834, 835], 'non_relocation_difference_offsets': [447, 451, 464, 476, 481, 607, 623, 624, 628, 629, 633, 642, 648]}
+rejected entry
+rejected call destination
+rejected exit
+rejected shifted extent
+0x3bf638d mov r9, qword ptr [rdi + 0x38] target r8, qword ptr [rdi + 0x38]
+0x3bf6391 cmp rbx, r9 target rbx, r8
+0x3bf639e mov r8, qword ptr [rdi + 0x30] target r9, qword ptr [rdi + 0x30]
+0x3bf63a9 mov r10, qword ptr [r8 + rax + 0x58] target r10, qword ptr [r9 + rax + 0x58]
+0x3bf63ae mov r11, qword ptr [r8 + rax + 0x60] target r11, qword ptr [r9 + rax + 0x60]
+0x3bf642d cmp rax, r9 target rax, r8
+0x3bf643d mov r9, qword ptr [r8 + rax + 0x58] target r8, qword ptr [r9 + rax + 0x58]
+0x3bf6442 mov r8, qword ptr [r8 + rax + 0x60] target r9, qword ptr [r9 + rax + 0x60]
+0x3bf6447 shl r8, 3 target r9, 3
+0x3bf6450 cmp r8, r10 target r9, r10
+0x3bf6455 mov rax, qword ptr [r9 + r10] target rax, qword ptr [r8 + r10]
+same mnemonic and length 217 instructions
+2c6f6a4c11fa4ca240fa2cc4d3b105f2cbff7e66d08747d78ef2fe66cd102d79 route.bin
+Traceback (most recent call last):
+  File "research/work-items/RE-007-risk-spot-price-route/verify.py", line 147, in <module>
+    main()
+  File "research/work-items/RE-007-risk-spot-price-route/verify.py", line 142, in main
+    assert (PACKET / filename).read_bytes() == payload
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError
+
+$ python3 research/work-items/RE-007-risk-spot-prune/verify.py
+RE-007 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 capstone 5.0.7
+
+running 3 tests
+test tests::clean_before_membership ... ok
+test tests::cutover ... ok
+test tests::vetoes_and_swaps ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 3 tests
+test tests::clean_before_membership ... ok
+test tests::cutover ... ok
+test tests::vetoes_and_swaps ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+16 CFI rows each, main CFA source rsp+416 target rsp+336
+two equal builds, extent mismatch 1103 vs 1061
+target destinations 0x3c6d7b0 0x64e95e8 0x39094e0 0x4715d00 0x64df4a0 0x3905a40 0x64df4a0 0x390e190 0x64df4a0 0x39094e0 0x46ee9d0 0x64df4c0 0x3d0f040 0x3d02c90 0x63f0a50 0x64df4c0 0x64df4c0
+source RELA fields 16
+instructions 223 vs 224
+rejected call displacement at 0x3bf6561
+rejected call displacement at 0x3bf66ec
+rejected call displacement at 0x3bf6944
+rejected shifted start
+prune.bin d72b7b1e749e7f7d4b40555b1a7c8a2b00b7d9095dc7a6c628daa9092b8dd0ea
+Traceback (most recent call last):
+  File "research/work-items/RE-007-risk-spot-prune/verify.py", line 142, in <module>
+    main()
+  File "research/work-items/RE-007-risk-spot-prune/verify.py", line 137, in main
+    assert (PACKET / name).read_bytes() == payload
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError
+
+=== Frozen records vs two fresh roots ===
+Node #115 Linux x86-64 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+price node115-risk-spot-route-3bf61d0 FDE 0xe4f88c [0x3bf61d0,0x3bf6514) source=836 target=836
+source 2c6f6a4c11fa4ca240fa2cc4d3b105f2cbff7e66d08747d78ef2fe66cd102d79 target 72eb5ea7c3cc4f1ddbdf0c6db002082425992840f569ba86183bea7132b287d2
+matched bytes raw 754 outside fields 747 / 760 residual [447, 451, 464, 476, 481, 607, 623, 624, 628, 629, 633, 642, 648]
+replay identical function bytes; differing symbol fields at indices [0, 1, 2, 3, 4, 5] all other fields equal
+alt identical function bytes; differing symbol fields at indices [0, 1, 2, 3, 4, 5] all other fields equal
+prune node115-risk-spot-prune-3bf6520 FDE 0x1242630 [0x3bf6520,0x3bf6945) source=1103 target=1061
+source d72b7b1e749e7f7d4b40555b1a7c8a2b00b7d9095dc7a6c628daa9092b8dd0ea target d1ccd6804481cd01b2e889c904aee0305f30fe6ddeb83c82038b9d33e66895a2
+source fields 16 target calls 17 extent mismatch, no masks
+replay identical function bytes; differing symbol fields at indices [0, 2, 3, 5, 7, 9] all other fields equal
+alt identical function bytes; differing symbol fields at indices [0, 2, 3, 5, 7, 9] all other fields equal
+archived rows 378 distinct paths 375 tests including repeats 4905
+recorded table 10444a08bcad0285bd51025a5e0e0689a1dca077429019997e4734b7b6746a3a
+PASS
+
+=== Corruption controls ===
+recheck: Direct rustc input changed: src/node115-risk-spot-price-route/main.rs
+recheck: Direct rustc input changed: src/node115-risk-spot-prune/ext.rs
+recheck: Direct rustc input changed: research/work-items/RE-007-risk-spot-price-route/build.sh
+recheck: Direct rustc input changed: research/work-items/RE-007-risk-spot-prune/records.json
+recheck: Direct rustc input changed: src/node115-risk-book-chain/Cargo.lock
+recheck: Direct rustc input changed: src/node115-risk-spot-keyed-refresh/Cargo.toml
+recheck: Direct rustc input set changed: src/node115-risk-spot-price-route
+recheck: Direct rustc input set changed: src/node115-risk-spot-prune
+
+=== Snapshot check ===
+375/375 recorded crates build and pass offline; 56 newer crates not in the snapshot.
+2 later direct rustc probes checked separately (inputs only, no build credit).
+Negative controls rejected (3/3).

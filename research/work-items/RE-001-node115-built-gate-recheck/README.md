@@ -50,7 +50,34 @@ No first-party lock names a registry package any more.
 | `evm-rpc` | 8 | 8 | 156 | 0 |
 | `constants` | 4 | 4 | 80 | 0 |
 
-Every registered path has a manifest and a lock; on December 11, 37 had no manifest.
+At that snapshot every registered path had a manifest and a lock. On December 11, 37 had no manifest.
+
+## Later direct Rust builds
+
+At `c950e84a5cb88ed876bf0cb183f73429d1cd341d` the current-tree check stopped at
+`src/node115-risk-spot-price-route` because it had no Cargo.lock. Two later Risk
+paths use direct rustc commands. Their existing build scripts compile vendored
+dependencies with Cargo 1.95.0, offline and locked, then pass the resulting
+rlibs to rustc 1.95.0. Neither probe adds a row to the 375-crate snapshot.
+
+| Later source | Locked provider | Repeated fixture results |
+| --- | --- | --- |
+| [spot-price-route](../RE-007-risk-spot-price-route/build.sh) | `src/node115-risk-book-chain`, including its `src/main.rs` and indexmap 2.10.0 | 4 passed per build |
+| [spot-prune](../RE-007-risk-spot-prune/build.sh) | `src/node115-risk-spot-keyed-refresh`, including indexmap 2.7.1, rayon 1.10.0 and tikv-jemallocator 0.6.0 | 3 passed per build |
+
+The check binds each path to its two tracked Rust files, the provider's main source,
+manifest and lock, and the matching packet's build script, record and compiled body.
+A missing lock on a registered Cargo path still fails. The direct checks authenticate
+inputs only. To repeat the builds, run each linked script with bash and a fresh
+output directory from the repository root. Only synthetic tests ran.
+
+Both fresh objects matched their archived function bytes. The original packet
+verifiers failed their final `records.json` equality check on this checkout.
+A second checkout root reproduced changes confined to six relocation symbol
+names per packet. The 836-byte route still has 13 differences outside the
+19 recorded fields. Prune still has a 1,103-byte source and 1,061-byte target.
+Neither qualifies. [Offline evidence](offline.log) retains both failures, the
+target and source digests, and the input corruption controls. No gate change.
 
 ## What this means for the 14 partial ratings
 
@@ -73,6 +100,6 @@ python3 research/work-items/RE-001-node115-built-gate-recheck/recheck.py --run T
 python3 -m unittest tests.test_built_gate_recheck_115
 ```
 
-The check fails if a registered path loses its manifest or lock, or if a crate that passed here starts to
+The check fails if a registered Cargo path loses its manifest or lock, or if a crate that passed here starts to
 need the registry. It does not rebuild anything, so later compile errors need `--run`. Three negative
 controls cover a changed result, a missing row and a path without a lock. Nothing here runs the captured node.
