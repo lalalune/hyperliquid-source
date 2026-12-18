@@ -1,0 +1,69 @@
+
+artifacts/node/115/hl-node:	file format elf64-x86-64
+
+Disassembly of section .text:
+
+0000000001419300 <.text>:
+ 2d57c60: 48 89 f0                     	movq	%rsi, %rax
+ 2d57c63: 48 8b 0f                     	movq	(%rdi), %rcx
+ 2d57c66: 48 89 ca                     	movq	%rcx, %rdx
+ 2d57c69: 48 f7 da                     	negq	%rdx
+ 2d57c6c: 71 24                        	jno	0x2d57c92 <.text+0x193e992>
+ 2d57c6e: 48 8b 4f 08                  	movq	0x8(%rdi), %rcx
+ 2d57c72: 31 f6                        	xorl	%esi, %esi
+ 2d57c74: 49 89 c8                     	movq	%rcx, %r8
+ 2d57c77: 48 85 c9                     	testq	%rcx, %rcx
+ 2d57c7a: 41 0f 95 c1                  	setne	%r9b
+ 2d57c7e: 74 04                        	je	0x2d57c84 <.text+0x193e984>
+ 2d57c80: 4c 8b 47 18                  	movq	0x18(%rdi), %r8
+ 2d57c84: 48 8b 57 10                  	movq	0x10(%rdi), %rdx
+ 2d57c88: 44 88 ce                     	movb	%r9b, %sil
+ 2d57c8b: 31 ff                        	xorl	%edi, %edi
+ 2d57c8d: 49 89 f1                     	movq	%rsi, %r9
+ 2d57c90: eb 65                        	jmp	0x2d57cf7 <.text+0x193e9f7>
+ 2d57c92: 48 8b 57 18                  	movq	0x18(%rdi), %rdx
+ 2d57c96: 48 85 d2                     	testq	%rdx, %rdx
+ 2d57c99: 74 2a                        	je	0x2d57cc5 <.text+0x193e9c5>
+ 2d57c9b: 48 8b 77 10                  	movq	0x10(%rdi), %rsi
+ 2d57c9f: 45 31 c0                     	xorl	%r8d, %r8d
+ 2d57ca2: 48 39 ce                     	cmpq	%rcx, %rsi
+ 2d57ca5: 4c 0f 43 c1                  	cmovaeq	%rcx, %r8
+ 2d57ca9: 4c 29 c6                     	subq	%r8, %rsi
+ 2d57cac: 49 89 c9                     	movq	%rcx, %r9
+ 2d57caf: 49 29 f1                     	subq	%rsi, %r9
+ 2d57cb2: 49 89 d0                     	movq	%rdx, %r8
+ 2d57cb5: 4d 29 c8                     	subq	%r9, %r8
+ 2d57cb8: 77 12                        	ja	0x2d57ccc <.text+0x193e9cc>
+ 2d57cba: 48 01 f2                     	addq	%rsi, %rdx
+ 2d57cbd: 45 31 c0                     	xorl	%r8d, %r8d
+ 2d57cc0: 48 89 d1                     	movq	%rdx, %rcx
+ 2d57cc3: eb 07                        	jmp	0x2d57ccc <.text+0x193e9cc>
+ 2d57cc5: 31 f6                        	xorl	%esi, %esi
+ 2d57cc7: 31 c9                        	xorl	%ecx, %ecx
+ 2d57cc9: 45 31 c0                     	xorl	%r8d, %r8d
+ 2d57ccc: 48 8b 57 08                  	movq	0x8(%rdi), %rdx
+ 2d57cd0: 48 8d 3c 76                  	leaq	(%rsi,%rsi,2), %rdi
+ 2d57cd4: 48 c1 e7 04                  	shlq	$0x4, %rdi
+ 2d57cd8: 48 01 d7                     	addq	%rdx, %rdi
+ 2d57cdb: 48 8d 0c 49                  	leaq	(%rcx,%rcx,2), %rcx
+ 2d57cdf: 48 c1 e1 04                  	shlq	$0x4, %rcx
+ 2d57ce3: 48 01 d1                     	addq	%rdx, %rcx
+ 2d57ce6: 4b 8d 34 40                  	leaq	(%r8,%r8,2), %rsi
+ 2d57cea: 48 c1 e6 04                  	shlq	$0x4, %rsi
+ 2d57cee: 48 01 d6                     	addq	%rdx, %rsi
+ 2d57cf1: 41 b9 02 00 00 00            	movl	$0x2, %r9d
+ 2d57cf7: 48 83 ec 48                  	subq	$0x48, %rsp
+ 2d57cfb: 4c 89 0c 24                  	movq	%r9, (%rsp)
+ 2d57cff: 48 89 7c 24 08               	movq	%rdi, 0x8(%rsp)
+ 2d57d04: 48 89 4c 24 10               	movq	%rcx, 0x10(%rsp)
+ 2d57d09: 48 89 54 24 18               	movq	%rdx, 0x18(%rsp)
+ 2d57d0e: 48 89 74 24 20               	movq	%rsi, 0x20(%rsp)
+ 2d57d13: 48 c7 44 24 28 00 00 00 00   	movq	$0x0, 0x28(%rsp)
+ 2d57d1c: 48 89 4c 24 30               	movq	%rcx, 0x30(%rsp)
+ 2d57d21: 48 89 54 24 38               	movq	%rdx, 0x38(%rsp)
+ 2d57d26: 4c 89 44 24 40               	movq	%r8, 0x40(%rsp)
+ 2d57d2b: 48 89 e6                     	movq	%rsp, %rsi
+ 2d57d2e: 48 89 c7                     	movq	%rax, %rdi
+ 2d57d31: e8 0a 99 7d ff               	callq	0x2531640 <.text+0x1118340>
+ 2d57d36: 48 83 c4 48                  	addq	$0x48, %rsp
+ 2d57d3a: c3                           	retq
