@@ -1,0 +1,58 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+f17b5f422a7f375a1df4103ab8d36f2288fc09847639c4483c27530ae64caa4a  research/work-items/RE-010-i3912-action-serializers-rmp0814/harness/Cargo.lock
+725ba436984e0a8907d4640abb2e9c089841c47d1533fea497252c7fbc4f344c  research/work-items/RE-005-action-margin-25e3850/driver.rs
+be7f59b38bea3550478ad5c63c4dd2675d39a9976f7c22bb61d62aafc087b7aa  research/work-items/RE-005-action-margin-25e3850/fields.rs
+598783fae8c69270b28626d0ba74471f85685db68371272c7d80c46526a84529  research/work-items/RE-005-action-margin-25e3850/../RE-005-action-compact-25e68b0/profile.py
+45eb4b358938b261835bb2ca0c5e67d0b3299a5f855e3e49356131454fbb86a2  research/work-items/RE-005-action-margin-25e3850/../RE-005-action-compact-25e68b0/fields.rs
+49d12525f00a8a6e947e614a0ccffd86d6eec4b0350d2d6b17dbe44aea9a7df9  work/margina/ordinary/src/ser.rs
+a13add05a63adf53d89e37effa03221d897a60486cfe360a5a958c0dd2a7e90d  work/margina/ordinary/src/error.rs
+work/margina/ordinary
+0000000000405808 0000000000000679 t tagged_arm_rmp::arms::UpdateUserLeverageAction::serialize
+0000000000406496 0000000000000681 t tagged_arm_rmp::arms::UpdateIsolatedMarginAction::serialize
+49d12525f00a8a6e947e614a0ccffd86d6eec4b0350d2d6b17dbe44aea9a7df9  work/margina/inline/src/ser.rs
+a13add05a63adf53d89e37effa03221d897a60486cfe360a5a958c0dd2a7e90d  work/margina/inline/src/error.rs
+work/margina/inline
+0000000000405040 0000000000000995 t tagged_arm_rmp::arms::UpdateUserLeverageAction::serialize
+0000000000406048 0000000000001046 t tagged_arm_rmp::arms::UpdateIsolatedMarginAction::serialize
+rustc 1.95.0 (59807616e 2026-04-14)
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+f17b5f422a7f375a1df4103ab8d36f2288fc09847639c4483c27530ae64caa4a  research/work-items/RE-010-i3912-action-serializers-rmp0814/harness/Cargo.lock
+725ba436984e0a8907d4640abb2e9c089841c47d1533fea497252c7fbc4f344c  research/work-items/RE-005-action-margin-25e3850/driver.rs
+be7f59b38bea3550478ad5c63c4dd2675d39a9976f7c22bb61d62aafc087b7aa  research/work-items/RE-005-action-margin-25e3850/fields.rs
+598783fae8c69270b28626d0ba74471f85685db68371272c7d80c46526a84529  research/work-items/RE-005-action-margin-25e3850/../RE-005-action-compact-25e68b0/profile.py
+45eb4b358938b261835bb2ca0c5e67d0b3299a5f855e3e49356131454fbb86a2  research/work-items/RE-005-action-margin-25e3850/../RE-005-action-compact-25e68b0/fields.rs
+49d12525f00a8a6e947e614a0ccffd86d6eec4b0350d2d6b17dbe44aea9a7df9  work/marginb/ordinary/src/ser.rs
+a13add05a63adf53d89e37effa03221d897a60486cfe360a5a958c0dd2a7e90d  work/marginb/ordinary/src/error.rs
+work/marginb/ordinary
+0000000000405808 0000000000000679 t tagged_arm_rmp::arms::UpdateUserLeverageAction::serialize
+0000000000406496 0000000000000681 t tagged_arm_rmp::arms::UpdateIsolatedMarginAction::serialize
+49d12525f00a8a6e947e614a0ccffd86d6eec4b0350d2d6b17dbe44aea9a7df9  work/marginb/inline/src/ser.rs
+a13add05a63adf53d89e37effa03221d897a60486cfe360a5a958c0dd2a7e90d  work/marginb/inline/src/error.rs
+work/marginb/inline
+0000000000405040 0000000000000995 t tagged_arm_rmp::arms::UpdateUserLeverageAction::serialize
+0000000000406048 0000000000001046 t tagged_arm_rmp::arms::UpdateIsolatedMarginAction::serialize
+RE-005 #3912 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Two builds identical 1360 e8f59401ff02e14e62977a6592d8d467d83cb7e5e1b708298ce7457f43655234
+0x26101a0 build and node sizes 850 467 unmasked differences unequal lengths CFI different
+0x25a0dc0 build and node sizes 383 485 unmasked differences unequal lengths CFI different
+0x259ef80 build and node sizes 531 535 unmasked differences unequal lengths CFI different
+0x25bf330 build and node sizes 552 552 unmasked differences [] CFI equal
+0x25fb8f0 build and node sizes 321 321 unmasked differences [276, 277] CFI equal
+0x5c54800 build and node sizes 121 121 unmasked differences [] CFI open
+0x231e050 build and node sizes 127 142 unmasked differences unequal lengths CFI different
+0x25e3850 UpdateUserLeverage 616 / 679 raw, 611 / 611 outside relocations, CFI equal. One bit flipped per byte. Truncation rejected.
+0x26101a0 build and node sizes 850 467 unmasked differences unequal lengths CFI different
+0x25a0dc0 build and node sizes 383 485 unmasked differences unequal lengths CFI different
+0x259ef80 build and node sizes 531 535 unmasked differences unequal lengths CFI different
+0x25bf330 build and node sizes 552 552 unmasked differences [] CFI equal
+0x25fb780 build and node sizes 366 366 unmasked differences [] CFI equal
+0x5c54800 build and node sizes 121 121 unmasked differences [] CFI open
+0x231e050 build and node sizes 127 142 unmasked differences unequal lengths CFI different
+0x25e4fe0 UpdateIsolatedMargin 618 / 681 raw, 613 / 613 outside relocations, CFI equal. One bit flipped per byte. Truncation rejected.
+Cross-pair substitution rejected. Inline controls {'length': 995, 'sha256': '662b5a8f2699464af4c8e2cafa11c98b937d4374d481d43e63f882ee43ed15b2', 'linked_sha256': 'b2ad3be3a57704f6d0d36dafba23fe881e289533abd63322c05789c02eca4fb6'} {'length': 1046, 'sha256': '46433bdeba561149f4f194989d31d0a68b9b58ed26fbbe1d2f7ad73882dac52e', 'linked_sha256': '4727b22a940b38b4d2e479377efcb30de0969aed790b414a035278e73fea9bcb'}
+..........
+----------------------------------------------------------------------
+Ran 10 tests in 7.983s
+
+OK
