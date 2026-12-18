@@ -1,0 +1,12 @@
+$ python3 -B research/work-items/RE-007-i3920-perp-notional-check-windows/verify.py
+0x276d0f0 223 raw-equal 207 got 0x64e4e88 -> 0x3d19870 literals equal 3
+0x5b00f70 223 raw-equal 208 got 0x64e4e88 -> 0x3d19870 literals equal 3
+2 windows 446 bytes 415 raw-equal
+$ python3 research/work-items/RE-004-i3908-b-notional/verify.py   (source packet, static replay)
+RE-004-i3908-b-notional a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 raw 208 / 223, 40 literal bytes equal
+Uncredited. Unresolved: cap allow-list predicate, cap table resolution, cap panic Location
+$ direct calls into the two extents (e8 rel32 scan of .text)
+0x276d0f0 <- 0x2894d54
+0x5b00f70 <- 0x517ad1b
+0x5b00f70 <- 0x517be0b
+$ overlaps.py (no output means none)
