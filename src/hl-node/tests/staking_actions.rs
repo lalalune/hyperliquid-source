@@ -269,6 +269,7 @@ fn a_deposit_moves_the_native_token_into_staking() {
 
     let root = engine.abci_state_root();
     engine.persist_checkpoint().unwrap();
+    drop(engine);
     assert_eq!(dir.open().abci_state_root(), root);
 
     // Without the token, the amount is not looked at.

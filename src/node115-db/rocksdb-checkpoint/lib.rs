@@ -2,10 +2,12 @@
 //! Linux x86-64 node #115. See RE-009-node115-rocksdb-checkpoint-properties.
 //! Offline native DB operations on caller-owned synthetic trees only.
 mod hub;
+mod kv;
 mod owned;
 mod retry;
 
 pub use hub::NativeHub;
+pub use kv::NativeShardKvStore;
 pub use owned::{OwnedDatabase, OwnedHome};
 
 use node115_db::{

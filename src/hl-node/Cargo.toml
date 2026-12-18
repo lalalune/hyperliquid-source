@@ -33,6 +33,7 @@ node115-base = { path = "../node115-base" }
 node115-cli-validators = { path = "../node115-cli-validators" }
 node115-consensus = { path = "../node115-consensus" }
 node115-db = { path = "../node115-db" }
+node115-rocksdb-checkpoint = { path = "../node115-db/rocksdb-checkpoint" }
 node115-fees = { path = "../node115-fees" }
 node115-orderbook = { path = "../node115-orderbook" }
 node115-position-transition = { path = "../node115-position-transition" }
@@ -158,8 +159,8 @@ unicode-ident = { path = "../node-runtime/vendor/unicode-ident-1.0.27" }
 zmij = { path = "../node-runtime/vendor/zmij-1.0.23" }
 
 # Consensus recovery (RE-008).
-cc = { path = "../node115-consensus/vendor/cc-1.12.0" }
-find-msvc-tools = { path = "../node115-consensus/vendor/find-msvc-tools-0.1.16" }
+cc = { path = "../node115-db/vendor/cc-1.13.0" }
+find-msvc-tools = { path = "../node115-db/vendor/find-msvc-tools-0.1.17" }
 secp256k1-sys = { path = "../node115-consensus/vendor/secp256k1-sys-0.10.0" }
 shlex = { path = "../node115-consensus/vendor/shlex-2.0.1" }
 
@@ -188,3 +189,32 @@ socket2 = { path = "../net-utils/vendor/socket2-0.6.5" }
 tokio = { path = "../net-utils/vendor/tokio-1.53.1" }
 tokio-macros = { path = "../net-utils/vendor/tokio-macros-2.7.2" }
 zerocopy = { path = "../net-utils/vendor/zerocopy-0.8.66" }
+
+# Native RocksDB recovery (RE-009), vendored for empty-registry offline builds.
+bindgen = { path = "../node115-db/vendor/bindgen-0.65.1" }
+bitflags = { path = "../node115-db/vendor/bitflags-1.3.2" }
+bzip2-sys = { path = "../node115-db/vendor/bzip2-sys-0.1.13+1.0.8" }
+cexpr = { path = "../node115-db/vendor/cexpr-0.6.0" }
+clang-sys = { path = "../node115-db/vendor/clang-sys-1.9.1" }
+glob = { path = "../node115-db/vendor/glob-0.3.4" }
+jobserver = { path = "../node115-db/vendor/jobserver-0.1.35" }
+lazy_static = { path = "../node115-db/vendor/lazy_static-1.5.1" }
+lazycell = { path = "../node115-db/vendor/lazycell-1.3.0" }
+libloading = { path = "../node115-db/vendor/libloading-0.8.9" }
+librocksdb-sys = { path = "../node115-db/vendor/librocksdb-sys-0.11.0+8.1.1" }
+libz-sys = { path = "../node115-db/vendor/libz-sys-1.1.33" }
+lz4-sys = { path = "../node115-db/vendor/lz4-sys-1.11.1+lz4-1.10.0" }
+minimal-lexical = { path = "../node115-db/vendor/minimal-lexical-0.2.1" }
+nom = { path = "../node115-db/vendor/nom-7.1.3" }
+peeking_take_while = { path = "../node115-db/vendor/peeking_take_while-0.1.2" }
+pkg-config = { path = "../node115-db/vendor/pkg-config-0.3.34" }
+prettyplease = { path = "../node115-db/vendor/prettyplease-0.2.37" }
+regex = { path = "../node115-db/vendor/regex-1.13.2" }
+regex-automata = { path = "../node115-db/vendor/regex-automata-0.4.19" }
+regex-syntax = { path = "../node115-db/vendor/regex-syntax-0.8.12" }
+rocksdb = { path = "../node115-db/vendor/rocksdb-0.21.0" }
+rustc-hash = { path = "../node115-db/vendor/rustc-hash-1.1.0" }
+shlex-1-3-0 = { package = "shlex", path = "../node115-db/vendor/shlex-1.3.0" }
+syn-2-0-119 = { package = "syn", path = "../node115-l1-block-number-precompile/vendor/syn-2.0.119" }
+vcpkg = { path = "../node115-db/vendor/vcpkg-0.2.15" }
+zstd-sys = { path = "../node115-db/vendor/zstd-sys-2.2.0+zstd.1.6.0" }

@@ -220,6 +220,14 @@ pub enum DbWriteBatchOp {
     },
 }
 
+/// Storage interface shared by the pure-std fixture store and native RocksDB.
+/// Implementations validate the complete batch before applying any operation.
+pub trait ShardKvStore: Send + Sync {
+    fn get(&self, cf: &str, key: &[u8]) -> io::Result<Option<Vec<u8>>>;
+    fn keys(&self, cf: &str) -> io::Result<Vec<Vec<u8>>>;
+    fn write_batch(&mut self, ops: &[DbWriteBatchOp]) -> io::Result<()>;
+}
+
 const KV_FILE_MAGIC: &[u8; 8] = b"HL115KV1";
 
 /// Pure-std crash-safe on-disk KV store for a single node #115 `RocksDbShard`,
@@ -397,6 +405,26 @@ impl PersistentShardKvStore {
             io::Error::new(io::ErrorKind::NotFound, format!("missing cf `{cf}`"))
         })?;
         write_kv_file_atomic(&self.root_dir.join(format!("{cf}.kv")), entries)
+    }
+}
+
+impl ShardKvStore for PersistentShardKvStore {
+    fn get(&self, cf: &str, key: &[u8]) -> io::Result<Option<Vec<u8>>> {
+        let family = self.data.get(cf).ok_or_else(|| {
+            io::Error::new(io::ErrorKind::NotFound, format!("unknown column family `{cf}`"))
+        })?;
+        Ok(family.get(key).cloned())
+    }
+
+    fn keys(&self, cf: &str) -> io::Result<Vec<Vec<u8>>> {
+        let family = self.data.get(cf).ok_or_else(|| {
+            io::Error::new(io::ErrorKind::NotFound, format!("unknown column family `{cf}`"))
+        })?;
+        Ok(family.keys().cloned().collect())
+    }
+
+    fn write_batch(&mut self, ops: &[DbWriteBatchOp]) -> io::Result<()> {
+        PersistentShardKvStore::write_batch(self, ops)
     }
 }
 

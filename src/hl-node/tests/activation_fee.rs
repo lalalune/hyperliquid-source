@@ -48,15 +48,17 @@ fn encode(action: UserAction<'_>) -> Vec<u8> {
         .unwrap()
 }
 
-struct Net {
-    engine: NodeEngine,
-    dir: std::path::PathBuf,
+struct Dir(std::path::PathBuf);
+
+impl Drop for Dir {
+    fn drop(&mut self) {
+        let _ = std::fs::remove_dir_all(&self.0);
+    }
 }
 
-impl Drop for Net {
-    fn drop(&mut self) {
-        let _ = std::fs::remove_dir_all(&self.dir);
-    }
+struct Net {
+    engine: NodeEngine,
+    dir: Dir,
 }
 
 impl Net {
@@ -83,7 +85,7 @@ impl Net {
         perps.trading = Some(Trading::new(terms, BucketGuard::new(1_000), BucketGuard::new(3_600_000)));
         drop(perps);
         engine.begin_block_guard_mut().bucket_millis = 1_000;
-        Self { engine, dir }
+        Self { engine, dir: Dir(dir) }
     }
 
     /// Stakes of the signers, one key each.
@@ -204,7 +206,8 @@ fn a_withdrawal_goes_to_the_bridge_without_its_fee() {
 
     let root = net.engine.abci_state_root();
     net.engine.persist_checkpoint().unwrap();
-    let mut engine = NodeEngine::open_or_restore(ChainName::Testnet, &net.dir).unwrap();
+    drop(net.engine);
+    let mut engine = NodeEngine::open_or_restore(ChainName::Testnet, &net.dir.0).unwrap();
     assert_eq!(engine.abci_state_root(), root);
     assert_eq!(*engine.withdraw_fee_mut(), Some(1_000_000));
     assert_eq!(engine.bridge2_state().pending_withdrawals.len(), 1);

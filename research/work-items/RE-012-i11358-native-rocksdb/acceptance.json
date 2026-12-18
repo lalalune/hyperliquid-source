@@ -1,0 +1,47 @@
+{
+  "schema_version": 1,
+  "issue": 11358,
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "base_commit": "743280eee62fd9db27ccfa92e3d82bd05ee0f6df",
+  "locked_path_packages": 413,
+  "recovery_tests": {
+    "passed": 22,
+    "failed": 0,
+    "sigkill_reopen_attempts": 40
+  },
+  "native_layout": {
+    "current": true,
+    "legacy_default_kv": false
+  },
+  "bindings_sha256": "536278e8541ca9ce7eac776d647543f05ad06f458263a09ad756eb64f6e2f1ef",
+  "container_acceptance": {
+    "status": "passed",
+    "offline_no_cache_builds": 2,
+    "binary_sha256": "a0798904134f6c16f10ee02c47520d5ad44d8a2cdb874b1d4d710eb347d2e7d7",
+    "binaries_match": true,
+    "unprivileged_uid": 10000,
+    "clean_restart": true,
+    "sigkill_exit": 137,
+    "sigkill_recovery": true,
+    "corrupt_checkpoint_exit": 4,
+    "vendored_notice_sets": 43,
+    "missing_notice_sets": 0
+  },
+  "component_gate_requested": false,
+  "restart_fixture_release_tests": {
+    "passed": 29,
+    "failed": 0
+  },
+  "final_focused_tests": {
+    "passed": 51,
+    "failed": 0
+  },
+  "repository_verification": {
+    "doctor_verify_catalogue_check": "passed",
+    "evidence_manifests": 10835,
+    "evidence_entries": 79459,
+    "imports": 39
+  },
+  "broad_make_test": "timed out after 1800 seconds; unrelated missing generated FDE fixtures also observed; not claimed",
+  "complete_release_suite": "not completed after focused fixture corrections; not claimed"
+}

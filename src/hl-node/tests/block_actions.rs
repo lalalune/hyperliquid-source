@@ -453,6 +453,7 @@ fn a_signed_approval_sets_the_fee_that_info_reports() {
     assert_eq!(result, ActionResult::Applied);
     let root = engine.abci_state_root();
     engine.persist_checkpoint().unwrap();
+    drop(engine);
 
     let restored = dir.open();
     assert_eq!(restored.abci_state_root(), root);

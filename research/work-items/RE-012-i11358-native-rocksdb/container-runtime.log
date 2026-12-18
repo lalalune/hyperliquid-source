@@ -1,0 +1,65 @@
+target_sha256=a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+image_1=sha256:6a55727d24e5a19deefd60b916bd18a92d894deab1d6ea81b3fd2a673d23401e
+uid=10000(hluser) gid=10000(hluser) groups=10000(hluser)
+a0798904134f6c16f10ee02c47520d5ad44d8a2cdb874b1d4d710eb347d2e7d7  /usr/local/bin/hl-node
+	linux-vdso.so.1 (0x00007ee3f5161000)
+	libstdc++.so.6 => /lib/x86_64-linux-gnu/libstdc++.so.6 (0x00007ee3f40eb000)
+	libgcc_s.so.1 => /lib/x86_64-linux-gnu/libgcc_s.so.1 (0x00007ee3f40bd000)
+	libm.so.6 => /lib/x86_64-linux-gnu/libm.so.6 (0x00007ee3f3fd4000)
+	libc.so.6 => /lib/x86_64-linux-gnu/libc.so.6 (0x00007ee3f3dc1000)
+	/lib64/ld-linux-x86-64.so.2 (0x00007ee3f5163000)
+65ad51d459d906e4bc99ed32bb15f58b41f21f7893a024600d6da984692a8161
+=== clean boot ===
+HTTP/1.1 200 OK
+Content-Type: application/json
+Content-Length: 274
+Connection: close
+
+{"status":"ok","chain":"Testnet","height":0,"round":0,"committedRound":0,"abciStateRoot":"0xf336ef6d55f286370a8705a6ff1a455a5ce5062582916f0b76e836e9382971ee","evmKvCount":0,"evmBlockGasLimit":3000000,"serveInfo":true,"serveEvmRpc":true,"livePeers":"disabled","subsystems":6}HTTP/1.1 200 OK
+Content-Type: application/json
+Content-Length: 26
+Connection: close
+
+{"status":"shutting_down"}exit=0
+=== native layout and clean restart ===
+000004.log
+CURRENT
+IDENTITY
+LOCK
+LOG
+MANIFEST-000005
+OPTIONS-000007
+hl115-i11358-runtime
+HTTP/1.1 200 OK
+Content-Type: application/json
+Content-Length: 274
+Connection: close
+
+{"status":"ok","chain":"Testnet","height":0,"round":0,"committedRound":0,"abciStateRoot":"0xf336ef6d55f286370a8705a6ff1a455a5ce5062582916f0b76e836e9382971ee","evmKvCount":0,"evmBlockGasLimit":3000000,"serveInfo":true,"serveEvmRpc":true,"livePeers":"disabled","subsystems":6}HTTP/1.1 200 OK
+Content-Type: application/json
+Content-Length: 26
+Connection: close
+
+{"status":"shutting_down"}exit=0
+=== SIGKILL and recovery ===
+hl115-i11358-runtime
+sigkill_exit=137
+hl115-i11358-runtime
+HTTP/1.1 200 OK
+Content-Type: application/json
+Content-Length: 274
+Connection: close
+
+{"status":"ok","chain":"Testnet","height":0,"round":0,"committedRound":0,"abciStateRoot":"0xf336ef6d55f286370a8705a6ff1a455a5ce5062582916f0b76e836e9382971ee","evmKvCount":0,"evmBlockGasLimit":3000000,"serveInfo":true,"serveEvmRpc":true,"livePeers":"disabled","subsystems":6}HTTP/1.1 200 OK
+Content-Type: application/json
+Content-Length: 26
+Connection: close
+
+{"status":"shutting_down"}exit=0
+=== corrupt checkpoint rejection ===
+gossip built-in roots=2
+error: checkpoint restore failed: lt_hashes.json verification failed at /home/hluser/hl/data/checkpoint/0/lt_hashes.json: expected ident at line 1 column 2
+corrupt_checkpoint_exit=4
+hl115-i11358-runtime
+hl115-i11358-data
+CONTAINER_RUNTIME_ACCEPTANCE_PASSED

@@ -69,22 +69,7 @@ impl<const EVM: bool> OwnedHome<EVM> {
 
     #[inline(always)]
     fn open_owned(owner: Arc<OwnedDbDir>, gib: Option<usize>) -> OwnedDatabase {
-        let mut blocks = BlockBasedOptions::default();
-        let default = if EVM {
-            EVM_DEFAULT_CACHE_BYTES
-        } else {
-            CORE_DEFAULT_CACHE_BYTES
-        };
-        let mib = gib
-            .map(|n| n.saturating_mul(1024))
-            .unwrap_or((default >> 20) as usize);
-        let cache = Cache::new_lru_cache(mib.saturating_mul(1024 * 1024));
-        blocks.set_block_cache(&cache);
-        blocks.set_block_size(if EVM { EVM_BLOCK_SIZE } else { CORE_BLOCK_SIZE } as usize);
-        let mut options = Options::default();
-        options.create_if_missing(true);
-        options.set_write_buffer_size(WRITE_BUFFER_BYTES as usize);
-        options.set_block_based_table_factory(&blocks);
+        let options = options_for_shard(if EVM { EvmState } else { Exchange }, gib);
         // 0x452487f sets the family count to zero. Both paths reach rocksdb_open.
         let db = DB::open(&options, owner.path()).unwrap();
         OwnedDatabase {
@@ -92,6 +77,29 @@ impl<const EVM: bool> OwnedHome<EVM> {
             owner: Some(owner),
         }
     }
+}
+
+/// Construct the binary-grounded native options without acquiring a directory
+/// lease. The integrated node owns its data-directory lock at a higher layer.
+pub(crate) fn options_for_shard(shard: RocksDbShard, gib: Option<usize>) -> Options {
+    let evm = shard == EvmState;
+    let default = if evm {
+        EVM_DEFAULT_CACHE_BYTES
+    } else {
+        CORE_DEFAULT_CACHE_BYTES
+    };
+    let mib = gib
+        .map(|n| n.saturating_mul(1024))
+        .unwrap_or((default >> 20) as usize);
+    let cache = Cache::new_lru_cache(mib.saturating_mul(1024 * 1024));
+    let mut blocks = BlockBasedOptions::default();
+    blocks.set_block_cache(&cache);
+    blocks.set_block_size(if evm { EVM_BLOCK_SIZE } else { CORE_BLOCK_SIZE } as usize);
+    let mut options = Options::default();
+    options.create_if_missing(true);
+    options.set_write_buffer_size(WRITE_BUFFER_BYTES as usize);
+    options.set_block_based_table_factory(&blocks);
+    options
 }
 
 impl OwnedHome<true> {
