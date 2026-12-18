@@ -1,0 +1,48 @@
+RE-001 #3906 #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 pyelftools 0.33 Python 3.12.3
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+Cargo.lock 3451cdb400d6671ee520dfd945a3208c990dd8f5c4160bf6421744025e43f885
+Cargo.toml 3ce35477dc2b05c8713ffa12aafd75c8e6d7c50ea8918e668a1886b608cd43ee
+b/src/main.rs 819bf687bd8b22f1ab1a08f5ce12c8adc16b98ed0ff44cb174aed8fa1d9b7f70
+l/src/lib.rs ca74996685aaf2a2435c1ac0a65fc75e96a079f0328aa0e203dd5f7222e756a7
+u/src/lib.rs b28f739011fb12ae0302daa6363b5aa8787abb4034e22574d3c28ecbb4659089
+0x187e6d0 {'fde': 17347184, 'cie': 17028612, 'start': 25683664, 'end': 25683928, 'lsda': 1732880} HashHardQuorum<AbciDigest> two builds cd8d4ccd0eecef6983d82db9025698ce0e334b74c974b5bca7c2abb57f9a6f07 _RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeINtCshCusr8UOHGw_16alt_state_decode14HashHardQuorumNtBJ_10AbciDigestEEBJ_
+equal CFI 420e10410e18440e800183038e0202970e18410e10420e08460e800102400e18410e10420e08410e800100 equal LSDA ff9b1901151905eb01001ed4010000f20108820201fa010e00007f0000000000
+witness 0x1a11880 ['0x1a11f6d', '0x1a1225b'] f76aafbfd96fed3b769e74ddcd3e6895c1ee1c9500eff06427be3d422449bad2 2912
+witness 0x187fe30 [] 89ca783afcbffc7791a6ac45a71bab9230f8e1cf1640ab1b8ff696c80d09c53f 163
++0x1a kind 4 -4 4Drop4drop -> 0x2478910 resolves 0x2478910
++0x32 kind 9 -4 _rjem_sdallocx -> 0x64df4a0 resolves 0x635de30
++0xa3 kind 9 -4 _rjem_sdallocx -> 0x64df4a0 resolves 0x635de30
++0xd7 kind 4 -4 dying_next -> 0x2448aa0 resolves 0x2448aa0
++0xf6 kind 4 -4 drop_in_place -> 0x187fe30 resolves 0x187fe30
++0xfe kind 4 -4 _Unwind_Resume -> 0x63f0a50 resolves 0x63f0a50
++0x104 kind 9 -4 panic_in_cleanup -> 0x64df4c0 resolves 0x1680cab
+Rejected length +/-1, shift, alternate cleanup 0x26aa660 and 2112 bit flips {'bytes': 264, 'raw_equal_bytes': 240, 'relocation_bytes': 28, 'non_relocation_bytes': 236, 'equal_non_relocation_bytes': 236, 'raw_equal': False, 'relocation_qualified': True, 'raw_difference_offsets': [26, 27, 28, 50, 51, 52, 53, 163, 164, 165, 166, 215, 216, 217, 246, 247, 254, 255, 256, 257, 260, 261, 262, 263], 'non_relocation_difference_offsets': []}
+Alternate pair site 0x2687cbd -> 0x22fc4b0, 248 vs 264 _RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeTyINtCshCusr8UOHGw_16alt_state_decode14HashHardQuorumNtBL_10AbciDigestEEEBL_.llvm.11316734195060086390
+Alternate pair site 0x2687d1c -> 0x22fc4b0, 248 vs 264 _RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeTyINtCshCusr8UOHGw_16alt_state_decode14HashHardQuorumNtBL_10AbciDigestEEEBL_.llvm.11316734195060086390
+Alternate pair site 0x268b81d -> 0x22fc4b0, 248 vs 264 _RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeTyINtCshCusr8UOHGw_16alt_state_decode14HashHardQuorumNtBL_10AbciDigestEEEBL_.llvm.11316734195060086390
+Alternate pair site 0x268b88c -> 0x22fc4b0, 248 vs 264 _RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeTyINtCshCusr8UOHGw_16alt_state_decode14HashHardQuorumNtBL_10AbciDigestEEEBL_.llvm.11316734195060086390
+Alternate pair site 0x2687cbd -> 0x22fc4b0, 248 vs 264 _RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeTyINtCshCusr8UOHGw_16alt_state_decode14HashHardQuorumNtBL_10AbciDigestEEEBL_.llvm.11316734195060086390
+Alternate pair site 0x2687d1c -> 0x22fc4b0, 248 vs 264 _RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeTyINtCshCusr8UOHGw_16alt_state_decode14HashHardQuorumNtBL_10AbciDigestEEEBL_.llvm.11316734195060086390
+Alternate pair site 0x268b81d -> 0x22fc4b0, 248 vs 264 _RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeTyINtCshCusr8UOHGw_16alt_state_decode14HashHardQuorumNtBL_10AbciDigestEEEBL_.llvm.11316734195060086390
+Alternate pair site 0x268b88c -> 0x22fc4b0, 248 vs 264 _RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeTyINtCshCusr8UOHGw_16alt_state_decode14HashHardQuorumNtBL_10AbciDigestEEEBL_.llvm.11316734195060086390
+0x26aaa20 {'fde': 18010996, 'cie': 17028612, 'start': 40544800, 'end': 40545064, 'lsda': 2284132} (u64, HashHardQuorum<AbciDigest>) two builds 3d512a686c128c88505f9fc387cf1b2e762eb5369204ed38801dafbda0bde64b _RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeTyINtCshCusr8UOHGw_16alt_state_decode14HashHardQuorumNtBL_10AbciDigestEEEBL_.llvm.17117997097406692114
+equal CFI 420e10410e18440e800183038e0202980e18410e10420e08460e80017f0e18410e10420e08410e80010000 equal LSDA ff9b1901151a05eb01001fd3010000f20108820201fa010e00007f0000000000
+witness 0x2687a60 ['0x2687cfb'] 0086f7e861c0ed243dfa132a779a30ac62ad1c6ade34580a9d653aac84cedfe4 712
+witness 0x268b5a0 ['0x268b870'] 772f4a51159778a25c6e4cad354420d0a71882f498a1a33f492fd218a4de6320 766
+witness 0x26aa660 [] 89ca783afcbffc7791a6ac45a71bab9230f8e1cf1640ab1b8ff696c80d09c53f 163
++0x1b kind 4 -4 4Drop4drop -> 0x2478910 resolves 0x2478910
++0x33 kind 9 -4 _rjem_sdallocx -> 0x64df4a0 resolves 0x635de30
++0xa4 kind 9 -4 _rjem_sdallocx -> 0x64df4a0 resolves 0x635de30
++0xd7 kind 4 -4 dying_next -> 0x2448aa0 resolves 0x2448aa0
++0xf6 kind 4 -4 drop_in_place -> 0x26aa660 resolves 0x26aa660
++0xfe kind 4 -4 _Unwind_Resume -> 0x63f0a50 resolves 0x63f0a50
++0x104 kind 9 -4 panic_in_cleanup -> 0x64df4c0 resolves 0x1680cab
+Rejected length +/-1, shift, alternate cleanup 0x187fe30 and 2112 bit flips {'bytes': 264, 'raw_equal_bytes': 236, 'relocation_bytes': 28, 'non_relocation_bytes': 236, 'equal_non_relocation_bytes': 236, 'raw_equal': False, 'relocation_qualified': True, 'raw_difference_offsets': [27, 28, 29, 30, 51, 52, 53, 54, 164, 165, 166, 167, 215, 216, 217, 218, 246, 247, 248, 249, 254, 255, 256, 257, 260, 261, 262, 263], 'non_relocation_difference_offsets': []}
+census.json d3eccbe75761046f67c0b10a67a0ca390607865e52766f70956c8eda9ef7b38a
+bodies.bin ab7832c9e2cf94ec88cc4cbe2467caa45dfd483f925fc37b4f28189212ec5d90
