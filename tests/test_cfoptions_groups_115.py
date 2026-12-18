@@ -133,3 +133,28 @@ def test_native_width_exactness_2300():
     else:
         raise AssertionError("accepted bool capacity")
     assert vec.size == 1
+
+
+def test_register_refuses_non_list_groups_and_surrogate_name():
+    # A tuple/dict groups replacement refuses before capacity
+    # grows; a lone-surrogate name has no std::string bytes.
+    vec = GroupVector()
+    vec.register("a", 0x20, 0x1000, 1)
+    kept = list(vec.groups)
+    for bad_groups in (tuple(kept), {"a": kept[0]}, "a"):
+        vec.groups = bad_groups
+        try:
+            vec.register("b", 0x20, 0x1000, 1)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("non-list groups not refused")
+        assert vec.capacity == 1
+    vec.groups = kept
+    assert (vec.size, vec.capacity) == (1, 1)
+    try:
+        OptionGroup("\ud800", 0, 0, 0)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("surrogate name accepted")
