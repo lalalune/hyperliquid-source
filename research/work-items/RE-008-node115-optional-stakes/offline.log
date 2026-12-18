@@ -1,0 +1,35 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+RE-008 #3926 Linux x86-64 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+0x595f52b 488d35bd8efdfa 0x9383ef
+0x595f53a e801137bff 0x5110840
+0x51108fd e80e1cc4ff 0x4d52510
+0x5112269 e812bbeeff 0x4ffdd80
+0x510f806 e8e57af0ff 0x50172f0
+0x64df4c0 RELATIVE 0x1680cab
+0x64e6440 RELATIVE 0x5c558a0
+0x64e6448 RELATIVE 0x5c55a00
+0x917330 b'validator_to_stake'
+0x917342 b'hard_validators'
+0x37 9 _ZN82_$LT$serde_json..value..ser..Serializer$u20$as$u20$serde_core..ser..Serializer$GT$13serialize_map17h2eb3e1cf1611764cE 0x64e6440
+0xa4 2 .rodata..Lanon.ced87b1b7d31d04f643fdca97f2707e3.0 0x917330
+0xb4 4 _ZN89_$LT$serde_json..value..ser..SerializeMap$u20$as$u20$serde_core..ser..SerializeStruct$GT$15serialize_field17h5721376fae697792E 0x51120f0
+0xc4 2 .rodata..Lanon.ced87b1b7d31d04f643fdca97f2707e3.1 0x917342
+0xd4 4 _ZN89_$LT$serde_json..value..ser..SerializeMap$u20$as$u20$serde_core..ser..SerializeStruct$GT$15serialize_field17hb78f627d863ffffeE 0x510f740
+0xec 4 .text._ZN4core3ptr57drop_in_place$LT$serde_json..value..ser..SerializeMap$GT$17hb76a1de480c5e47aE 0x4df8560
+0x151 9 _ZN89_$LT$serde_json..value..ser..SerializeMap$u20$as$u20$serde_core..ser..SerializeStruct$GT$3end17h96cc99a989aa0dc4E 0x64e6448
+0x15e 4 .text._ZN4core3ptr57drop_in_place$LT$serde_json..value..ser..SerializeMap$GT$17hb76a1de480c5e47aE 0x4df8560
+0x166 4 _Unwind_Resume 0x63f0a50
+0x16c 9 _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup 0x64df4c0
+0x4d52510 0x4d52680 7310be42343733c3cc3ac704925b342f6360ba49598e4feb63fd662307e52fe3 f53e6ddc1ac5280ea1c24402d556d4c7837b0528e9ded26a7b0aa02b012709c0 {'bytes': 368, 'raw_equal_bytes': 332, 'relocation_bytes': 40, 'non_relocation_bytes': 328, 'equal_non_relocation_bytes': 328, 'raw_equal': False, 'relocation_qualified': True, 'raw_difference_offsets': [55, 56, 57, 58, 164, 165, 166, 167, 180, 181, 182, 196, 197, 198, 199, 212, 213, 214, 236, 237, 238, 337, 338, 339, 340, 350, 351, 352, 358, 359, 360, 361, 364, 365, 366, 367], 'non_relocation_difference_offsets': []}
+helper 0x51120f0 _ZN89_$LT$serde_json..value..ser..SerializeMap$u20$as$u20$serde_core..ser..SerializeStruct$GT$15serialize_field17h5721376fae697792E 919 5cb88266f79cd77cc5e668d414fed51f971c1fd58a0a437c3b4874d681929683 759 6a57516d8052b0f971c97356390d5d6024f8c9911849fa2c0c944f32e3a3be82
+helper 0x510f740 _ZN89_$LT$serde_json..value..ser..SerializeMap$u20$as$u20$serde_core..ser..SerializeStruct$GT$15serialize_field17hb78f627d863ffffeE 615 a2c9b6cb59078e7d22ad47b768edad68c97899d80617ace1b176518b0493d65f 580 a70ce8131dfc1a1d8dd653bf297a963d7b25f4ac1dc0a7bb5b8c0164d1967f7a
+helper 0x4df8560 _ZN4core3ptr57drop_in_place$LT$serde_json..value..ser..SerializeMap$GT$17hb76a1de480c5e47aE 353 09a1f0d08f49467f8074d931e13be0bbca02be5b5a469bbb5ad745a8d6d0d85b 323 d70e86e2b0cd62f1232413c4ec154b4b631b5852cb3dbcfaca869589c10885b6
+CFI 420e10420e18410e20470ee00183048e038f0202ee0e20410e18420e10420e08410ee001000000 LSDA ff9b21011c00a1010000a10137d70200d80182010000da0208ea0201e2020e00007f000000000000
+capacity one 16ded02c19b311f151d82cc3f78dc53d5eac19d3bfcfca899727b8b62accbebc [49]
+PASS stakes builder, 368 mutations
