@@ -267,6 +267,31 @@ class CompactRootEvidenceTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             subject.parse_captures(raw[:-1])
 
+    def test_captures_require_exact_raw_and_start(self):
+        class FakeBytes(bytes):
+            pass
+        class FakeInt(int):
+            pass
+        base = 0x128
+        raw = bytearray(b'\x49\x8d\x87' + struct.pack('<I', 0)
+                        + b'\x4c\x89\xbc\x24' + struct.pack('<I', base)
+                        + b'\x48\x89\x84\x24' + struct.pack('<I', base + 8))
+        for index in range(2, 74):
+            raw += (b'\x49\x8d\x87' + struct.pack('<I', index)
+                    + b'\x48\x89\x84\x24' + struct.pack('<I', base + index * 8))
+        raw = bytes(raw)
+        start = 0x4e35155 - len(raw)
+        rows = subject.parse_captures(raw, start)
+        self.assertEqual((len(rows), rows[0][2], rows[-1][2]), (74, base, base + 73 * 8))
+        for bad in (FakeBytes(raw), bytearray(raw)):
+            with self.subTest(raw=type(bad).__name__):
+                with self.assertRaises(ValueError):
+                    subject.parse_captures(bad, start)
+        for bad in (FakeInt(start), float(start)):
+            with self.subTest(start=type(bad).__name__):
+                with self.assertRaises(ValueError):
+                    subject.parse_captures(raw, bad)
+
     def test_descriptor_count_stride_and_corruption(self):
         raw = bytearray(self.read(0x4e35173, 0x4e352fd - 0x4e35173))
         rows = subject.parse_descriptor_stores(raw)

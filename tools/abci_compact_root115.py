@@ -288,6 +288,8 @@ def relative_relocations(data, secs, wanted):
 
 def parse_captures(raw, start=0x4e34d06):
     """Decode only the fixed sequence that builds 74 pointer arguments."""
+    if type(raw) is not bytes or type(start) is not int:
+        raise ValueError('capture raw/start must be exact bytes/int')
     if len(raw) != 0x4e35155 - start or raw[:3] != b'\x49\x8d\x87':
         raise ValueError('invalid first capture')
     if raw[7:11] != b'\x4c\x89\xbc\x24' or raw[15:19] != b'\x48\x89\x84\x24':
