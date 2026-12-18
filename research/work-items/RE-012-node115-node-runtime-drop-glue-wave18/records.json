@@ -1,0 +1,446 @@
+{
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "toolchain": "rustc 1.95.0 (59807616e 2026-04-14)",
+ "records": [
+  {
+   "start": 85666896,
+   "end": 85667202,
+   "source_offset": 0,
+   "target_body_sha256": "6934d1f0c1e847ddf125e69fa7e842b573d8eac3686930e5812888a9c64db3a1",
+   "source_body_sha256": "3f548ec542bd99680e3130c147b66f688ea7a88f123cd35d49051b834e1fa375",
+   "bytes": 306,
+   "relocation_bytes": 36,
+   "non_relocation_bytes": 270,
+   "non_relocation_differences": 0,
+   "relocations": [
+    {
+     "offset": 53,
+     "type": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 148,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 182,
+     "type": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 213,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 234,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 276,
+     "type": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 288,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 296,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 302,
+     "type": 2,
+     "addend": -4,
+     "width": 4
+    }
+   ],
+   "target_destinations": [
+    "0x64df4a0",
+    "0x585ba80",
+    "0x64df4a0",
+    "0x5255d70",
+    "0x51c3960",
+    "0x64df4a0",
+    "0x51c3960",
+    "0x63f0a50",
+    "0x64df4c0"
+   ],
+   "component": "node-runtime",
+   "dependency": "rust-core",
+   "owner_evidence": "only caller 0x51cf360, whose location is node/src/aux.rs:262",
+   "role": "optional log record with a writer and a small-or-large map of grouped rows",
+   "rust_type": "Option<Rec306x>",
+   "codegen_units": 16,
+   "operand_pairs": {
+    "0x64df4a0": "slot _rjem_sdallocx",
+    "0x585ba80": "_ZN94_$LT$alloc..collections..vec_deque..VecDeque$LT$T$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop",
+    "0x5255d70": "_ZN99_$LT$alloc..collections..btree..map..IntoIter$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop",
+    "0x51c3960": "_ZN56_$LT$m..e2..WriterX$u20$as$u20$core..ops..drop..Drop$GT$4drop",
+    "0x63f0a50": "_Unwind_Resume",
+    "0x64df4c0": "slot _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup"
+   },
+   "lsda_call_sites": 5,
+   "lsda_equal": true
+  },
+  {
+   "start": 90329776,
+   "end": 90330082,
+   "source_offset": 0,
+   "target_body_sha256": "b4f1befb7890cd15d462b98d7ea8dc2408ed2b082f10faa7df854ccd15e6e8b2",
+   "source_body_sha256": "3f548ec542bd99680e3130c147b66f688ea7a88f123cd35d49051b834e1fa375",
+   "bytes": 306,
+   "relocation_bytes": 36,
+   "non_relocation_bytes": 270,
+   "non_relocation_differences": 0,
+   "relocations": [
+    {
+     "offset": 53,
+     "type": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 148,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 182,
+     "type": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 213,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 234,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 276,
+     "type": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 288,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 296,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 302,
+     "type": 2,
+     "addend": -4,
+     "width": 4
+    }
+   ],
+   "target_destinations": [
+    "0x64df4a0",
+    "0x585ba80",
+    "0x64df4a0",
+    "0x5255d70",
+    "0x5635ef0",
+    "0x64df4a0",
+    "0x5635ef0",
+    "0x63f0a50",
+    "0x64df4c0"
+   ],
+   "component": "node-runtime",
+   "dependency": "rust-core",
+   "owner_evidence": "caller 0x56305d0 is dropped from 0x563e6b0, which 0x5a6bfb0 (node/src/node.rs:608) calls",
+   "role": "optional log record with a writer and a small-or-large map of grouped rows",
+   "rust_type": "Option<Rec306x>",
+   "codegen_units": 16,
+   "operand_pairs": {
+    "0x64df4a0": "slot _rjem_sdallocx",
+    "0x585ba80": "_ZN94_$LT$alloc..collections..vec_deque..VecDeque$LT$T$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop",
+    "0x5255d70": "_ZN99_$LT$alloc..collections..btree..map..IntoIter$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop",
+    "0x5635ef0": "_ZN56_$LT$m..e2..WriterX$u20$as$u20$core..ops..drop..Drop$GT$4drop",
+    "0x63f0a50": "_Unwind_Resume",
+    "0x64df4c0": "slot _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup"
+   },
+   "lsda_call_sites": 5,
+   "lsda_equal": true
+  },
+  {
+   "start": 94633504,
+   "end": 94633810,
+   "source_offset": 0,
+   "target_body_sha256": "f95ca147a48e42ad409f45e27e478630c67d3eae8d2a7a177e10bdd703ca60a8",
+   "source_body_sha256": "3f548ec542bd99680e3130c147b66f688ea7a88f123cd35d49051b834e1fa375",
+   "bytes": 306,
+   "relocation_bytes": 36,
+   "non_relocation_bytes": 270,
+   "non_relocation_differences": 0,
+   "relocations": [
+    {
+     "offset": 53,
+     "type": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 148,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 182,
+     "type": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 213,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 234,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 276,
+     "type": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 288,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 296,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 302,
+     "type": 2,
+     "addend": -4,
+     "width": 4
+    }
+   ],
+   "target_destinations": [
+    "0x64df4a0",
+    "0x585ba80",
+    "0x64df4a0",
+    "0x5255d70",
+    "0x5a4d200",
+    "0x64df4a0",
+    "0x5a4d200",
+    "0x63f0a50",
+    "0x64df4c0"
+   ],
+   "component": "node-runtime",
+   "dependency": "rust-core",
+   "owner_evidence": "caller 0x5a4ac60 is dropped from 0x5a52a00, which 0x5a6bfb0 (node/src/node.rs:608) calls",
+   "role": "optional log record with a writer and a small-or-large map of grouped rows",
+   "rust_type": "Option<Rec306x>",
+   "codegen_units": 16,
+   "operand_pairs": {
+    "0x64df4a0": "slot _rjem_sdallocx",
+    "0x585ba80": "_ZN94_$LT$alloc..collections..vec_deque..VecDeque$LT$T$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop",
+    "0x5255d70": "_ZN99_$LT$alloc..collections..btree..map..IntoIter$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop",
+    "0x5a4d200": "_ZN56_$LT$m..e2..WriterX$u20$as$u20$core..ops..drop..Drop$GT$4drop",
+    "0x63f0a50": "_Unwind_Resume",
+    "0x64df4c0": "slot _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup"
+   },
+   "lsda_call_sites": 5,
+   "lsda_equal": true
+  },
+  {
+   "start": 94646336,
+   "end": 94646643,
+   "source_offset": 306,
+   "target_body_sha256": "e981691688d53422202ca8f8459b9c682f11fe2f92a6eb910bdc09428ab23cf4",
+   "source_body_sha256": "84b8c03e23a1670bb9d4ae64a4b0b753c16e92dbd1a844fa05a0608303266e1f",
+   "bytes": 307,
+   "relocation_bytes": 32,
+   "non_relocation_bytes": 275,
+   "non_relocation_differences": 0,
+   "relocations": [
+    {
+     "offset": 151,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 188,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 199,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 234,
+     "type": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 265,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 289,
+     "type": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 297,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 303,
+     "type": 2,
+     "addend": -4,
+     "width": 4
+    }
+   ],
+   "target_destinations": [
+    "0x5250480",
+    "0x57d76b0",
+    "0x57d76b0",
+    "0x64df4a0",
+    "0x57d76b0",
+    "0x64df4a0",
+    "0x63f0a50",
+    "0x64df4c0"
+   ],
+   "component": "node-runtime",
+   "dependency": "rust-core",
+   "owner_evidence": "only caller 0x5a62220, the child peers status task of node/src/gossip_rpc.rs (its own location is base/src/lu.rs:215); the map callees 0x57d76b0 and 0x5250480 are the client block cache drops of RE-012-node115-client-cache-map",
+   "role": "client block cache with a small-or-large map",
+   "rust_type": "ClientCache",
+   "codegen_units": 16,
+   "operand_pairs": {
+    "0x5250480": "_ZN99_$LT$alloc..collections..btree..map..IntoIter$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop",
+    "0x57d76b0": "_ZN4core3ptr118drop_in_place$LT$$u5b$$LP$u64$C$$LP$alloc..sync..Arc$LT$up..ShA$GT$$C$alloc..sync..Arc$LT$up..ShB$GT$$RP$$RP$$u5d$$GT$",
+    "0x64df4a0": "slot _rjem_sdallocx",
+    "0x63f0a50": "_Unwind_Resume",
+    "0x64df4c0": "slot _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup"
+   },
+   "lsda_call_sites": 5,
+   "lsda_equal": true
+  },
+  {
+   "start": 94648768,
+   "end": 94649025,
+   "source_offset": 613,
+   "target_body_sha256": "69295e74dc3ae7aba7609ac56f9de4f97274ebe3e3ee3dff4e56f332d07c4fc4",
+   "source_body_sha256": "d9af8c379a7514ea0c541c97a915521edcc5429ac5393cc22b30fe3e26e98af2",
+   "bytes": 257,
+   "relocation_bytes": 24,
+   "non_relocation_bytes": 233,
+   "non_relocation_differences": 0,
+   "relocations": [
+    {
+     "offset": 34,
+     "type": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 58,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 124,
+     "type": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 138,
+     "type": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 247,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 253,
+     "type": 2,
+     "addend": -4,
+     "width": 4
+    }
+   ],
+   "target_destinations": [
+    "0x64e4cb8",
+    "0x5819b20",
+    "0x64e4cb8",
+    "0x64df4a0",
+    "0x63f0a50",
+    "0x64df4c0"
+   ],
+   "component": "node-runtime",
+   "dependency": "vendored-crates",
+   "owner_evidence": "callers 0x5a7c7d0 (base/src/lu.rs:215) and the Arc drop_slow 0x5a8ee10; the channel owner is not traced, so the component follows the part list",
+   "role": "unbounded channel state of numbered shared items",
+   "rust_type": "tokio::sync::mpsc::chan::Chan<Numb<Arc<_>>, unbounded::Semaphore>",
+   "codegen_units": 1,
+   "operand_pairs": {
+    "0x64e4cb8": "slot _ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow",
+    "0x5819b20": "_ZN5tokio4sync4mpsc4list11Rx$LT$T$GT$3pop",
+    "0x64df4a0": "slot _rjem_sdallocx",
+    "0x63f0a50": "_Unwind_Resume",
+    "0x64df4c0": "slot _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup"
+   },
+   "lsda_call_sites": 4,
+   "lsda_equal": true
+  }
+ ]
+}
