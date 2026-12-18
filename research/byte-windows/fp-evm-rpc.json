@@ -7095,6 +7095,33 @@
           "relocations"
         ]
       }
+    },
+    {
+      "id": "node115-i3922-eth-call-result-2aa7cc0",
+      "component": "evm-rpc",
+      "target": "node115",
+      "dependency": "rust-core",
+      "start": 44727488,
+      "end": 44728524,
+      "label": "eth_call Result drop (0x2aa7cc0)",
+      "target_body_sha256": "297c51cd1ce156287d24aac62e07bdc35e2a7eaeb4c2cff66a1f7888e4fdc07f",
+      "source": {
+        "path": "research/work-items/RE-011-i3922-call-result/output.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "body_sha256": "e76dfc65e47ba008c697962edeb09ce4890adf1310cc4268e08c07d42af2fecd"
+      },
+      "source_kind": "Rust result ownership model, unplaced compiler object",
+      "boundary_basis": "Whole #115 FDE, CFA, LSDA and callers in check_result.py",
+      "evidence": "research/work-items/RE-011-i3922-call-result/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-011-i3922-call-result/records.json",
+        "pointer": [
+          "records",
+          0,
+          "relocations"
+        ]
+      }
     }
   ]
 }
