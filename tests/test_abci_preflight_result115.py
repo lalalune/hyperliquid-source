@@ -358,5 +358,39 @@ class SyntheticControls(unittest.TestCase):
             subject.later_change(-1, 0, 0, 0)
 
 
+class ExactTypePreflightResultTest(unittest.TestCase):
+    def test_exact_types_rejected_for_aliases_and_subclasses(self):
+        class Invented(int):
+            pass
+        cases = [
+            lambda: subject.sat_inc(True), lambda: subject.sat_inc(Invented(1)),
+            lambda: subject.sat_inc(1.0),
+            lambda: subject.sequential_mode2_check(True, 6),
+            lambda: subject.sequential_mode2_check(5, 6.0),
+            lambda: subject.sequential_mode2_check(Invented(5), 6),
+            lambda: subject.item_state_advance(True, 99),
+            lambda: subject.item_state_advance(1.0, 99),
+            lambda: subject.item_state_advance(1, 99.0),
+            lambda: subject.item_state_advance(Invented(1), 99),
+            lambda: subject.later_change(True, 1, 3, 4),
+            lambda: subject.later_change(1, 1.0, 3, 4),
+            lambda: subject.later_change(1, 1, Invented(3), 4),
+            lambda: subject.signed32(True), lambda: subject.signed32(1.0),
+            lambda: subject.signed32(Invented(1)),
+            lambda: subject.clock_is_later((True, 0, 0), (0, 0, 0)),
+            lambda: subject.clock_is_later((1.0, 0, 0), (0, 0, 0)),
+            lambda: subject.clock_is_later((0, 0, 0), (0, Invented(0), 0)),
+        ]
+        for i, fn in enumerate(cases):
+            with self.subTest(case=i), self.assertRaises(ValueError):
+                fn()
+        self.assertEqual(subject.sat_inc(0), 1)
+        self.assertEqual(subject.sequential_mode2_check(5, 6), (6, True))
+        self.assertEqual(subject.item_state_advance(1, 99), (1, 100))
+        self.assertEqual(subject.later_change(1, 1, 3, 4), 1)
+        self.assertEqual(subject.signed32(0xffffffff), -1)
+        self.assertTrue(subject.clock_is_later((1, 2, 4), (1, 2, 3)))
+
+
 if __name__ == '__main__':
     unittest.main()
