@@ -267,6 +267,8 @@ def checked_transfer(read, site, expected_op, expected_target):
 
 
 def relative_relocations(data, secs, wanted):
+    if type(data) is not bytes:
+        raise ValueError('relocation data must be exact bytes')
     candidates = [s for s in secs if s['name'] == '.rela.dyn' and s['type'] == 4]
     if len(candidates) != 1 or candidates[0]['size'] % 24:
         raise ValueError('invalid relocation section')
@@ -338,6 +340,8 @@ def parse_descriptor_stores(raw, start=0x4e35173):
 
 def parse_lsda(data, secs, fde):
     """Read selected call-site records, without interpreting their action tables."""
+    if type(data) is not bytes:
+        raise ValueError('LSDA data must be exact bytes')
     if fde['lsda'] is None:
         return []
     matches = [s for s in secs if s['name'] == '.gcc_except_table' and s['type'] != 8]
