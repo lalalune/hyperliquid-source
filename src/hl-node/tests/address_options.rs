@@ -4,20 +4,22 @@ use hl_node::cli::{CliAction, CliError, parse_args};
 fn address_callbacks_check_the_full_input_and_keep_the_original_value() {
     let digits = "aB".repeat(20);
     for (command, option, required) in [
-        ("delegate", "validator", "--wei=1"),
+        ("delegate", "validator", "1"),
         (
             "change-validator-profile",
             "signer",
-            "--abci-state-fln=fixture",
+            "fixture",
         ),
     ] {
+        // The validator is the first positional of delegate; the signer is a --long option.
         let parse = |value: &str| {
-            parse_args([
-                "--chain=Testnet",
-                command,
-                required,
-                &format!("--{option}={value}"),
-            ])
+            let flag = format!("--{option}={value}");
+            let args = if option == "validator" {
+                ["--chain=Testnet", command, value, required]
+            } else {
+                ["--chain=Testnet", command, required, &flag]
+            };
+            parse_args(args)
         };
         for value in [
             digits.clone(),
@@ -50,9 +52,8 @@ fn validator_replaces_reader_details_with_the_same_variant() {
         let error = parse_args([
             "--chain=Testnet",
             "delegate",
-            "--wei=1",
-            "--validator",
             &value,
+            "1",
         ])
         .unwrap_err();
         assert_eq!(
@@ -85,7 +86,7 @@ fn signer_keeps_reader_precedence_and_decoder_relative_positions() {
         let err = parse_args([
             "--chain=Testnet",
             "change-validator-profile",
-            "--abci-state-fln=fixture",
+            "fixture",
             "--signer",
             &value,
         ])

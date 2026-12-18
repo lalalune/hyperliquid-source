@@ -2,7 +2,7 @@ use node_runtime::cli::{Command, expect_generated_wallet, parse_args};
 use std::{cell::Cell, panic::catch_unwind, rc::Rc};
 
 fn command(json: &str) -> Command {
-    parse_args(&["--chain", "Local", "send-signed-action", "--action", json])
+    parse_args(&["--chain", "Local", "send-signed-action", json])
         .unwrap()
         .command
 }

@@ -1,0 +1,12 @@
+[package]
+name = "rpcshim"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+
+[dependencies]
+jsonrpsee-core = { version = "=0.26.1", features = ["server"] }
+jsonrpsee-types = "=0.26.1"
+tikv-jemallocator = "=0.6.0"
+serde_json = "1"
+ctxlib = { path = "../ctxlib" }

@@ -25,7 +25,7 @@ class PerpAssetWriters(unittest.TestCase):
         cls.target = cls.mod.Target()
 
     def test_totals(self):
-        self.assertEqual((self.doc['windows_total'], self.doc['bytes_total'], self.doc['raw_equal_bytes']), (3, 2439, 2296))
+        self.assertEqual((self.doc['windows_total'], self.doc['bytes_total'], self.doc['raw_equal_bytes']), (5, 4533, 4246))
 
     def rel(self, at, size):
         return at + size + struct.unpack('<i', self.target.read(at + size - 4, 4))[0]
@@ -35,6 +35,14 @@ class PerpAssetWriters(unittest.TestCase):
             code = self.target.read(start, 813)
             calls = [self.rel(start + i, 5) for i in range(len(code) - 5) if code[i] == 0xe8]
             self.assertIn(calls[4] if len(calls) > 4 else None, (0x2924dc0, 0x3c41210, 0x5a27570), hex(start))
+
+    def test_perp_meta_map_stride_is_72(self):
+        body = (PACKET / 'bodies.bin').read_bytes()
+        for w in self.doc['windows']:
+            if w['end'] - w['start'] != 1047:
+                continue
+            for code in (self.target.read(w['start'], 1047), body[w['offset']:w['offset'] + 1047]):
+                self.assertEqual(code[0x200:0x208].hex(), '488d0cc9488d3cca', hex(w['start']))
 
     def test_each_window_is_credited_once(self):
         rows = self.mod.byte_progress.load_registry(ROOT)['windows']

@@ -1,0 +1,21 @@
+{
+ "id_prefix": "node115-rust-core-enum-drop-",
+ "shard": "research/byte-windows/dep-rust-core-enum-drops.json",
+ "component": "node-runtime",
+ "dependency": "rust-core",
+ "source_kind": "Rust drop glue (core::ptr::drop_in_place) of a layout-equivalent probe enum",
+ "min_bytes": 10,
+ "symbol": "drop_in_place",
+ "label": "core (rustc 1.95.0) drop glue for %(instance)s (%(start)s)",
+ "types": {
+  "E2abace0": "a niche-tagged enum: tag 2 holds a promoted Box argument, an Arc and a String; tags 0 and 1 are an inner enum dropped out of line",
+  "E2c9e520": "a niche-tagged enum: tag 2 holds a promoted Box argument, an Arc and a String; tags 0 and 1 are an inner enum dropped out of line",
+  "E5a510e0": "a niche-tagged enum: tag 2 holds a promoted Box argument, an Arc and a String; tags 0 and 1 are an inner enum dropped out of line",
+  "S2a9e540": "an Option, niche in the first field, of a struct holding a 0xb0-byte value dropped out of line and an enum whose data variant is a Vec of 0x140-byte rows with three Strings",
+  "S2c8b4f0": "an Option, niche in the first field, of a struct holding a 0xb0-byte value dropped out of line and an enum whose data variant is a Vec of 0x140-byte rows with three Strings",
+  "S51b5da0": "an Option, niche in the first field, of a struct holding a 0xb0-byte value dropped out of line and an enum whose data variant is a Vec of 0x140-byte rows with three Strings",
+  "S5627440": "an Option, niche in the first field, of a struct holding a 0xb0-byte value dropped out of line and an enum whose data variant is a Vec of 0x140-byte rows with three Strings",
+  "S5a41e20": "an Option, niche in the first field, of a struct holding a 0xb0-byte value dropped out of line and an enum whose data variant is a Vec of 0x140-byte rows with three Strings",
+  "Nb3": "an enum whose data variant is a Vec of 0x140-byte rows with three Strings and that has at least two dataless variants in the capacity niche"
+ }
+}
