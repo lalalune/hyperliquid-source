@@ -1,0 +1,72 @@
+{
+  "schema_version": 1,
+  "windows": [],
+  "data_windows": [
+    {
+      "id": "node115-h2-zmij-487490",
+      "target": "node115",
+      "component": "foundation",
+      "dependency": "vendored-crates",
+      "section": ".rodata",
+      "address": 4748432,
+      "size": 4112,
+      "target_body_sha256": "22119cb6777f129803ed4d4cb7feae54d9bb9deab9eec6dd297f1af01661ddcb",
+      "source_kind": "rustc 1.95.0 h2 0.3.26 or zmij 1.0.23",
+      "label": "h2 encode",
+      "boundary_basis": "Complete relocation-free input section and PC32 xref",
+      "evidence": "research/work-items/RE-001-node115-huffman-zmij-rodata/records.json",
+      "relocations": null,
+      "source": {
+        "path": "research/work-items/RE-001-node115-huffman-zmij-rodata/compiled.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "length": 4112,
+        "body_sha256": "22119cb6777f129803ed4d4cb7feae54d9bb9deab9eec6dd297f1af01661ddcb"
+      }
+    },
+    {
+      "id": "node115-h2-zmij-4884a0",
+      "target": "node115",
+      "component": "foundation",
+      "dependency": "vendored-crates",
+      "section": ".rodata",
+      "address": 4752544,
+      "size": 65536,
+      "target_body_sha256": "07b0307488f1fd468fb66d1694a7d412451fa29a0c050dc3d85e5c62747ed4cd",
+      "source_kind": "rustc 1.95.0 h2 0.3.26 or zmij 1.0.23",
+      "label": "h2 decode",
+      "boundary_basis": "Complete relocation-free input section and PC32 xref",
+      "evidence": "research/work-items/RE-001-node115-huffman-zmij-rodata/records.json",
+      "relocations": null,
+      "source": {
+        "path": "research/work-items/RE-001-node115-huffman-zmij-rodata/compiled.bin",
+        "encoding": "binary",
+        "offset": 4112,
+        "length": 65536,
+        "body_sha256": "07b0307488f1fd468fb66d1694a7d412451fa29a0c050dc3d85e5c62747ed4cd"
+      }
+    },
+    {
+      "id": "node115-h2-zmij-950b00",
+      "target": "node115",
+      "component": "foundation",
+      "dependency": "vendored-crates",
+      "section": ".rodata",
+      "address": 9767680,
+      "size": 17152,
+      "target_body_sha256": "1eee6b36c8fe2e172970e29da93b9d06824b4d5bce4aef4da5daeae86bd57b9f",
+      "source_kind": "rustc 1.95.0 h2 0.3.26 or zmij 1.0.23",
+      "label": "zmij STATIC_DATA",
+      "boundary_basis": "Complete relocation-free input section and PC32 xref",
+      "evidence": "research/work-items/RE-001-node115-huffman-zmij-rodata/records.json",
+      "relocations": null,
+      "source": {
+        "path": "research/work-items/RE-001-node115-huffman-zmij-rodata/compiled.bin",
+        "encoding": "binary",
+        "offset": 69648,
+        "length": 17152,
+        "body_sha256": "1eee6b36c8fe2e172970e29da93b9d06824b4d5bce4aef4da5daeae86bd57b9f"
+      }
+    }
+  ]
+}
