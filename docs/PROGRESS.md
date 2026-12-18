@@ -34,7 +34,7 @@ Full-scope acceptance reviewed on **2026-12-17**.
 
 Accepted full-scope gates: **70/92**.
 
-**381 active Rust implementation areas · 380 top-level Cargo manifests · 11956 #115 research work items.**
+**381 active Rust implementation areas · 380 top-level Cargo manifests · 11959 #115 research work items.**
 
 These inventory counts describe available work, not completed components.
 
@@ -48,18 +48,18 @@ These inventory counts describe available work, not completed components.
 | Components fully built | 23/23 | 100.00% |
 | Components with full behavioral validation | 23/23 | 100.00% |
 | Components with full code/data identity | 1/23 | 4.35% |
-| Target .text bytes compared | 67,163,888/83,719,936 | 80.22449% |
-| Target .text bytes raw-equal | 64,395,895/83,719,936 | 76.91823% |
-| Target .text bytes relocation-qualified | 67,088,455/83,719,936 | 80.13438% |
+| Target .text bytes compared | 67,166,832/83,719,936 | 80.22800% |
+| Target .text bytes raw-equal | 64,398,653/83,719,936 | 76.92153% |
+| Target .text bytes relocation-qualified | 67,091,399/83,719,936 | 80.13790% |
 | Non-.text file-backed bytes compared | 6,496,005/22,176,096 | 29.29283% |
 | Non-.text file-backed bytes raw-equal | 6,496,005/22,176,096 | 29.29283% |
-| Whole-ELF bytes compared | 73,659,893/105,896,032 | 69.55869% |
-| Whole-ELF bytes raw-equal | 70,891,900/105,896,032 | 66.94481% |
+| Whole-ELF bytes compared | 73,662,837/105,896,032 | 69.56147% |
+| Whole-ELF bytes raw-equal | 70,894,658/105,896,032 | 66.94742% |
 | First-party .text bytes compared | 18,841,739/83,719,936 | 22.50568% |
-| Indexed unwind starts with a comparison window at the same address | 125,573/135,313 | 92.80187% |
+| Indexed unwind starts with a comparison window at the same address | 125,576/135,313 | 92.80409% |
 | Component work areas with registered Rust paths | 23/23 | 100.00% |
 | Active `src/` Rust areas registered in `components.json` | 378/381 | 99.21% |
-| Research work items with top-level `MANIFEST.sha256`/`manifest.sha256` | 11,827/11,956 | 98.92% |
+| Research work items with top-level `MANIFEST.sha256`/`manifest.sha256` | 11,830/11,959 | 98.92% |
 | Tracked research questions with reviewed evidence | 4/5 | 80.00% |
 
 Gate percentages require acceptance of the full component scope.
@@ -81,7 +81,7 @@ reconstruction. Published artifacts and bitcode alone do not prove a source buil
 | --- | --- | ---: | ---: | ---: |
 | node115 | compiler-builtins | 3,003/3,003 (100.00%) | 18/18 (100.00%) | 18/18 (100.00%) |
 | node115 | native-libraries | 7,132,888/7,132,888 (100.00%) | 12,353/12,353 (100.00%) | 12,353/12,353 (100.00%) |
-| node115 | rust-alloc | 6,448,186/6,590,839 (97.84%) | 5,584/10,284 (54.30%) | 10,278/10,284 (99.94%) |
+| node115 | rust-alloc | 6,450,944/6,593,783 (97.83%) | 5,584/10,287 (54.28%) | 10,281/10,287 (99.94%) |
 | node115 | rust-core | 6,943,258/7,142,165 (97.22%) | 9,820/19,652 (49.97%) | 19,640/19,652 (99.94%) |
 | node115 | rust-std | 507,901/527,910 (96.21%) | 610/1,278 (47.73%) | 1,275/1,278 (99.77%) |
 | node115 | socket2 | 454/454 (100.00%) | 2/2 (100.00%) | 2/2 (100.00%) |
@@ -149,11 +149,11 @@ Both complete source and target extents are authenticated. These candidates have
 
 ## Full target coverage
 
-Compared .text: 67,163,888/83,719,936 bytes (80.22449%). Raw-equal positions: 64,395,895/83,719,936 (76.91823%). Whole ELF reproduced: no.
+Compared .text: 67,166,832/83,719,936 bytes (80.22800%). Raw-equal positions: 64,398,653/83,719,936 (76.92153%). Whole ELF reproduced: no.
 
 Compared non-.text file-backed data: 6,496,005/22,176,096 bytes (29.29283%). Raw-equal positions: 6,496,005/22,176,096 (29.29283%).
 
-Of 135,313 node #115 unwind-index entries, 125,573 start at the address of a compared code window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 19 compared code windows that start elsewhere; their 63,607 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
+Of 135,313 node #115 unwind-index entries, 125,576 start at the address of a compared code window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 19 compared code windows that start elsewhere; their 63,607 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
 | Whole ELF bytes | .text bytes | Other executable bytes | Allocated data/metadata bytes | Zero-fill bytes |
 | ---: | ---: | ---: | ---: | ---: |
@@ -23121,6 +23121,9 @@ Of 135,313 node #115 unwind-index entries, 125,573 start at the address of a com
 | [alloc Vec::from_iter over cloned bridge voter keys (0x3dd9f10)](../research/work-items/RE-010-i3917-bridge-voter-vectors/records.json) | `0x3dd9f10..0x3dda220` | rustc 1.95.0 linked ThinLTO bridge tracker probe | 755/784 (96.30%) |
 | [BTreeSet::from_iter, four-byte values from 24-byte rows (0x22baf90)](../research/work-items/RE-001-node115-filtered-row-sets/census.json) | `0x22baf90..0x22bb2ed` | Rust 1.95.0 ThinLTO, layout representatives | 820/861 (95.24%) |
 | [BTreeSet::from_iter, 20-byte keys filtered from 248-byte rows (0x22bce50)](../research/work-items/RE-001-node115-filtered-row-sets/census.json) | `0x22bce50..0x22bd161` | Rust 1.95.0 ThinLTO, layout representatives | 744/785 (94.78%) |
+| [<alloc::collections::btree::map::BTreeMap<state::Key, core::option::Option<[u64; 4: usize]>>>::remove::<state::Key> (representative layout, 0x3902f30)](../research/work-items/RE-001-tagged-remove-3902f30/census.json) | `0x3902f30..0x390318a` | Rust 1.95.0 alloc BTreeMap remove, representative tagged key | 574/602 (95.35%) |
+| [<alloc::collections::btree::map::BTreeMap<state::Item, ()>>::insert (representative layout, 0x3900910)](../research/work-items/RE-001-settlement-insert-3900910/census.json) | `0x3900910..0x3900af3` | Rust 1.95.0 alloc BTreeMap insert, representative 152-byte settlement key | 471/483 (97.52%) |
+| [<alloc::collections::btree::map::BTreeMap<_, _, _> as core::clone::Clone>::clone::clone_subtree::<[u8; 32: usize], state::Value, alloc::alloc::Global> (representative layout, 0x39221a0)](../research/work-items/RE-001-snapshot-clone-39221a0/census.json) | `0x39221a0..0x39228e3` | Rust 1.95.0 alloc BTreeMap clone_subtree, representative validator member layout | 1,713/1,859 (92.15%) |
 | [alloc (rustc-1.95.0-sysroot) <btree_map::IntoIter<K,V> as Drop>::drop for a probe row layout [stand-in types; owner unknown] (0x393bc90)](../research/work-items/RE-002-node115-alloc-ring-row-units/records.json) | `0x393bc90..0x393bd0a` | sysroot-crate rebuild | 98/122 (80.33%) |
 | [alloc (rustc-1.95.0-sysroot) <vec::IntoIter<(K,V)> as Drop>::drop for a probe row layout [stand-in types; owner unknown] (0x3d61f60)](../research/work-items/RE-002-node115-alloc-ring-row-units/records.json) | `0x3d61f60..0x3d61fe4` | sysroot-crate rebuild | 124/132 (93.94%) |
 | [alloc (rustc-1.95.0-sysroot) <Vec<T> as Drop>::drop (element loop) for a probe element layout [stand-in types; owner unknown] (0x3da7670)](../research/work-items/RE-002-node115-alloc-ring-row-units/records.json) | `0x3da7670..0x3da76e7` | sysroot-crate rebuild | 103/119 (86.55%) |
