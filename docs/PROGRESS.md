@@ -99167,7 +99167,7 @@ Of 135,313 node #115 unwind-index entries, 122,868 start at the address of a com
 | [Serialize for UnvalidatedReferenceOracleConfigChange](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x46b3cb0..0x46b4225` | first-party clean-room rebuild | 1,231/1,397 (88.12%) |
 | [Serialize for SetBole](../research/work-items/RE-010-i3912-action-wire-relocations-wave1/comparison.json) | `0x46b4ac0..0x46b56f4` | first-party clean-room rebuild (reused for an additional target copy of the same compiled body) | 2,662/3,124 (85.21%) |
 | [Serialize for SetBole](../research/work-items/RE-010-i3912-action-wire-relocations-wave1/comparison.json) | `0x46b5700..0x46b68d6` | first-party clean-room rebuild (reused for an additional target copy of the same compiled body) | 4,098/4,566 (89.75%) |
-| [Serialize for CancelAction](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x46c9950..0x46c9b65` | first-party clean-room rebuild | 499/533 (93.62%) |
+| [Serialize for CancelByCloidAction (MessagePack, dispatch slot 4)](../research/work-items/RE-005-i3912-cancel-by-cloid-writer/binding.json) | `0x46c9950..0x46c9b65` | first-party clean-room rebuild | 499/533 (93.62%) |
 | [Serialize for CancelByCloid](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x46c9f70..0x46ca0a1` | first-party clean-room rebuild | 270/305 (88.52%) |
 | [Serialize for EvmUserModifyAction](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x46ca2b0..0x46ca496` | first-party clean-room rebuild | 443/486 (91.15%) |
 | [Serialize for AgentSendAssetAction](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x46ca720..0x46cac60` | first-party clean-room rebuild | 1,217/1,344 (90.55%) |
