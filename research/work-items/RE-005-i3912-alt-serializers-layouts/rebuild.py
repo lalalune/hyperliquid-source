@@ -53,9 +53,21 @@ def build(directory, layout):
         shutil.rmtree(directory / ('out-' + layout['name']), ignore_errors=True)
 
 
+def layout_candidate(active):
+    # A later placement may retain our compiler record behind the linked section.
+    w = active
+    while isinstance(w, dict):
+        if w.get('source', {}).get('path') == REL + '/bodies.bin':
+            require(all(w[k] == active[k] for k in ('id', 'component', 'target', 'start', 'end', 'target_body_sha256')),
+                    'different target behind placement')
+            return w
+        w = w.get('prior_candidate')
+    return None
+
+
 def taken_spans():
     return sorted((w['start'], w['end']) for w in R.load_registry(ROOT)['windows']
-                  if w['target'] == 'node115' and not w['source']['path'].startswith(REL + '/'))
+                  if w['target'] == 'node115' and layout_candidate(w) is None)
 
 
 def overlaps(spans, start, end):

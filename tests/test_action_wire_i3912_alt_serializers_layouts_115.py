@@ -67,7 +67,18 @@ class AltSerializersLayouts(unittest.TestCase):
 
     def test_windows_registered(self):
         reg = R.load_registry(ROOT)
-        mine = dict((w["start"], w) for w in reg["windows"] if w["source"]["path"].startswith(packet.REL + "/"))
+        mine = {}
+        for active in reg["windows"]:
+            w = packet.layout_candidate(active)
+            if w:
+                self.assertNotIn(w["start"], mine)
+                mine[w["start"]] = w
+        original = mine[0x36ab130]
+        self.assertFalse(packet.overlaps(packet.taken_spans(), original["start"], original["end"]))
+        changed = dict(original, end=original["end"] + 1, prior_candidate=original,
+                       source={"path": "other/placed.hex"})
+        with self.assertRaisesRegex(ValueError, "different target"):
+            packet.layout_candidate(changed)
         self.assertEqual(sorted(mine), sorted(self.doc["registered"]))
         for w in mine.values():
             if "dependency" in w:
