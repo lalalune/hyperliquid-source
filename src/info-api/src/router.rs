@@ -144,7 +144,7 @@ impl UserIp {
             // header map lookup: a later duplicate must not replace
             // the client IP the rate limiter charges.
             if name.eq_ignore_ascii_case("cf-connecting-ip") && cf_ip.is_none() {
-                if let Ok(ip) = value.trim().parse::<IpAddr>() {
+                if let Some(ip) = parse_cf_connecting_ip(value.trim()) {
                     cf_ip = Some(ip);
                 }
             } else if name.eq_ignore_ascii_case("x-forwarded-for") && xff_ip.is_none() {
@@ -305,6 +305,32 @@ impl InfoRequestRateLimiter {
             metric,
         })
     }
+}
+
+/// Parse a `cf-connecting-ip` value that may carry an RFC 6874 zone
+/// identifier (`fe80::1%eth0`, or the URI form `fe80::1%25eth0`): a
+/// proxy on a link-local hop spells the client that way, and a bare
+/// `IpAddr` parse rejects the zone, so the header was ignored and
+/// the rate limiter charged the `x-forwarded-for` hop (or the socket
+/// peer) instead of the client Cloudflare named. The zone names the
+/// proxy's interface, not the client, so it is dropped; it must
+/// still be a non-empty zone id, and a zone on an IPv4 literal stays
+/// unparseable, so an invalid value still falls through as before.
+fn parse_cf_connecting_ip(text: &str) -> Option<IpAddr> {
+    if let Ok(ip) = text.parse::<IpAddr>() {
+        return Some(ip);
+    }
+    let (addr, zone) = text.split_once('%')?;
+    // `%25` is the percent-encoded `%` of the URI form.
+    let zone = zone.strip_prefix("25").unwrap_or(zone);
+    if zone.is_empty()
+        || !zone
+            .bytes()
+            .all(|b| b.is_ascii_alphanumeric() || matches!(b, b'-' | b'_' | b'.' | b'~'))
+    {
+        return None;
+    }
+    addr.parse::<std::net::Ipv6Addr>().ok().map(IpAddr::V6)
 }
 
 /// Parse one `x-forwarded-for` hop. Some proxies spell the hop as an
@@ -973,5 +999,38 @@ mod tests {
         // keeps its own IPv6 bucket.
         let other: IpAddr = "64:ff9b:1:cb00:171:700::".parse().unwrap();
         assert_eq!(canonical_rate_limit_ip(other), other);
+    }
+
+    #[test]
+    fn zone_id_cf_connecting_ip_names_the_client() {
+        let peer: IpAddr = "192.0.2.1".parse().unwrap();
+        for (cf, expected) in [
+            ("fe80::1%eth0", "fe80::1"),
+            ("fe80::2%25eth0", "fe80::2"),
+            ("2001:db8::7%en0", "2001:db8::7"),
+        ] {
+            assert_eq!(
+                UserIp::from_headers(
+                    peer,
+                    [("cf-connecting-ip", cf), ("x-forwarded-for", "198.51.100.9")],
+                )
+                .ip(),
+                expected.parse::<IpAddr>().unwrap(),
+                "{cf}"
+            );
+        }
+        // An empty or malformed zone, or a zone on an IPv4 literal,
+        // is not a client: the x-forwarded-for hop still names it.
+        for cf in ["fe80::1%", "fe80::1%bad zone", "203.0.113.8%eth0"] {
+            assert_eq!(
+                UserIp::from_headers(
+                    peer,
+                    [("cf-connecting-ip", cf), ("x-forwarded-for", "198.51.100.9")],
+                )
+                .ip(),
+                "198.51.100.9".parse::<IpAddr>().unwrap(),
+                "{cf}"
+            );
+        }
     }
 }
