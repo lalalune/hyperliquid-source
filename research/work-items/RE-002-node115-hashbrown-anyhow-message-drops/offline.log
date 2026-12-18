@@ -1,0 +1,29 @@
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+61f0dcc0d1ab0610cd752e1aa71ef6b2e266e6e8ef23745ea279e30a28094f71  research/work-items/RE-002-node115-hashbrown-anyhow-message-drops/rebuild.py
+53fb0bd79c1d328f51fb2a044dbf299537477e712470cec4fa84654f6beca27a  research/work-items/RE-002-node115-hashbrown-anyhow-message-drops/probe.rs
+python3 -B research/work-items/RE-002-node115-hashbrown-anyhow-message-drops/rebuild.py thinlto-surge --prior work/map45/research/work-items --output-dir work/map45/ssproof1
+WARN `--no-project` was provided, but no project was found
+80 unrevised compiler profiles 8a7850e221b102bd4ef981ede9bdc8377eac9a5e0b1f0f5f0eadaa609e1d6eb5
+HSE2 prior node115-i3929-hse2-2a01ee0 38bb0d7a78e6ebf6d0611f968f6b418fe7ccd27c9a89e4724629925a4766e340 107/141 rejected offsets 65,118
+0x29e1900 drop_in_place String 159 8 127
+0x2a01a40 object_drop String 183 10 143
+0x2a01ee0 object_drop_front String 141 8 109
+0x4746960 drop_in_place &str 92 5 74
+body bytes, fields, direct, outside (575, 31, 453, 451) byte mutations 575
+51402c09a6319f36dca0a188da0e99ce87330ec5b4778e0aac9e3fa974159505 bodies.bin
+683bea72c50bd14f338daa9dce90e66f21df1f3034126a3bb7179e2757f512d0 records.json
+8a7850e221b102bd4ef981ede9bdc8377eac9a5e0b1f0f5f0eadaa609e1d6eb5 profiles.tsv
+python3 -B research/work-items/RE-002-node115-hashbrown-anyhow-message-drops/rebuild.py clean59 --prior work/map45/research/work-items --output-dir work/map45/ssproof2
+WARN `--no-project` was provided, but no project was found
+80 unrevised compiler profiles 8a7850e221b102bd4ef981ede9bdc8377eac9a5e0b1f0f5f0eadaa609e1d6eb5
+HSE2 prior node115-i3929-hse2-2a01ee0 38bb0d7a78e6ebf6d0611f968f6b418fe7ccd27c9a89e4724629925a4766e340 107/141 rejected offsets 65,118
+0x29e1900 drop_in_place String 159 8 127
+0x2a01a40 object_drop String 183 10 143
+0x2a01ee0 object_drop_front String 141 8 109
+0x4746960 drop_in_place &str 92 5 74
+body bytes, fields, direct, outside (575, 31, 453, 451) byte mutations 575
+51402c09a6319f36dca0a188da0e99ce87330ec5b4778e0aac9e3fa974159505 bodies.bin
+683bea72c50bd14f338daa9dce90e66f21df1f3034126a3bb7179e2757f512d0 records.json
+8a7850e221b102bd4ef981ede9bdc8377eac9a5e0b1f0f5f0eadaa609e1d6eb5 profiles.tsv
+cmp work/map45/ssproof{1,2}/records.json && cmp work/map45/ssproof{1,2}/bodies.bin
+exit 0

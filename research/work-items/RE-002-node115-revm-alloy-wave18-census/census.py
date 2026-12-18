@@ -405,7 +405,7 @@ RPC = 'research/work-items/RE-011-i3922-evm-rpc-ownership-hash-error-data/observ
 ANCHOR_SUBSET = 'research/work-items/RE-001-i11362-w12n17-signed-dispatch/anchor-subset.json'
 METADATA = {
     ANCHOR_SUBSET: '22cbab1cf2b6456f7e777a871bcde41cb1d850dbbbc3f8f8c1d6bea6db81b6e2',
-    OWNERS: '5fc369cd400a9e2aa996649d175cd5de35237e9d59a7815f07af0b8cd4a89187',
+    OWNERS: '2a14b0d92ef4b5ae72c56ed46c67253a73266bf13a1e10dbbbf20e02e7a7ddb1',
     RPC: '308835d837696bd43289528be7be151b21fe7cd7f12340cb68aa01a4bc588b1f',
 }
 

@@ -34,7 +34,7 @@ Full-scope acceptance reviewed on **2026-12-17**.
 
 Accepted full-scope gates: **70/92**.
 
-**377 active Rust implementation areas · 375 top-level Cargo manifests · 10324 #115 research work items.**
+**377 active Rust implementation areas · 375 top-level Cargo manifests · 10331 #115 research work items.**
 
 These inventory counts describe available work, not completed components.
 
@@ -48,16 +48,16 @@ These inventory counts describe available work, not completed components.
 | Components fully built | 23/23 | 100.00% |
 | Components with full behavioral validation | 23/23 | 100.00% |
 | Components with full code/data identity | 1/23 | 4.35% |
-| Target .text bytes compared | 64,149,893/83,719,936 | 76.62439% |
-| Target .text bytes raw-equal | 61,549,538/83,719,936 | 73.51838% |
-| Target .text bytes relocation-qualified | 64,005,138/83,719,936 | 76.45149% |
-| Whole-ELF bytes compared | 64,149,893/105,896,032 | 60.57818% |
-| Whole-ELF bytes raw-equal | 61,549,538/105,896,032 | 58.12261% |
+| Target .text bytes compared | 64,155,998/83,719,936 | 76.63169% |
+| Target .text bytes raw-equal | 61,555,236/83,719,936 | 73.52518% |
+| Target .text bytes relocation-qualified | 64,011,522/83,719,936 | 76.45911% |
+| Whole-ELF bytes compared | 64,155,998/105,896,032 | 60.58395% |
+| Whole-ELF bytes raw-equal | 61,555,236/105,896,032 | 58.12799% |
 | First-party .text bytes compared | 17,226,557/83,719,936 | 20.57641% |
-| Indexed unwind starts with a comparison window at the same address | 122,243/135,313 | 90.34091% |
+| Indexed unwind starts with a comparison window at the same address | 122,262/135,313 | 90.35495% |
 | Component work areas with registered Rust paths | 23/23 | 100.00% |
 | Active `src/` Rust areas registered in `components.json` | 376/377 | 99.73% |
-| Research work items with top-level `MANIFEST.sha256`/`manifest.sha256` | 10,197/10,324 | 98.77% |
+| Research work items with top-level `MANIFEST.sha256`/`manifest.sha256` | 10,204/10,331 | 98.77% |
 | Tracked research questions with reviewed evidence | 4/5 | 80.00% |
 
 Gate percentages require acceptance of the full component scope.
@@ -79,11 +79,11 @@ reconstruction. Published artifacts and bitcode alone do not prove a source buil
 | --- | --- | ---: | ---: | ---: |
 | node115 | compiler-builtins | 3,003/3,003 (100.00%) | 18/18 (100.00%) | 18/18 (100.00%) |
 | node115 | native-libraries | 7,132,888/7,132,888 (100.00%) | 12,353/12,353 (100.00%) | 12,353/12,353 (100.00%) |
-| node115 | rust-alloc | 6,258,855/6,389,965 (97.95%) | 5,561/9,790 (56.80%) | 9,749/9,790 (99.58%) |
-| node115 | rust-core | 6,788,272/6,973,034 (97.35%) | 9,807/19,200 (51.08%) | 19,101/19,200 (99.48%) |
+| node115 | rust-alloc | 6,255,258/6,386,091 (97.95%) | 5,561/9,783 (56.84%) | 9,742/9,783 (99.58%) |
+| node115 | rust-core | 6,785,109/6,969,701 (97.35%) | 9,807/19,186 (51.12%) | 19,087/19,186 (99.48%) |
 | node115 | rust-std | 504,185/524,008 (96.22%) | 609/1,271 (47.92%) | 1,268/1,271 (99.76%) |
 | node115 | socket2 | 454/454 (100.00%) | 2/2 (100.00%) | 2/2 (100.00%) |
-| node115 | vendored-crates | 24,626,139/25,897,566 (95.09%) | 36,538/58,649 (62.30%) | 58,468/58,649 (99.69%) |
+| node115 | vendored-crates | 24,638,597/25,910,878 (95.09%) | 36,538/58,689 (62.26%) | 58,510/58,689 (99.70%) |
 | node115 | zstandard | 2,418/2,418 (100.00%) | 2/2 (100.00%) | 2/2 (100.00%) |
 
 ### Unmatched candidates with different extents
@@ -108,9 +108,9 @@ Both complete source and target extents are authenticated. These candidates have
 
 ## Full target coverage
 
-Compared .text: 64,149,893/83,719,936 bytes (76.62439%). Raw-equal positions: 61,549,538/83,719,936 (73.51838%). Whole ELF reproduced: no.
+Compared .text: 64,155,998/83,719,936 bytes (76.63169%). Raw-equal positions: 61,555,236/83,719,936 (73.52518%). Whole ELF reproduced: no.
 
-Of 135,313 node #115 unwind-index entries, 122,243 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 19 compared windows that start elsewhere; their 63,607 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
+Of 135,313 node #115 unwind-index entries, 122,262 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 19 compared windows that start elsewhere; their 63,607 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
 | Whole ELF bytes | .text bytes | Other executable bytes | Allocated data/metadata bytes | Zero-fill bytes |
 | ---: | ---: | ---: | ---: | ---: |
@@ -120552,7 +120552,7 @@ Of 135,313 node #115 unwind-index entries, 122,243 start at the address of a com
 | [http unmatched same-extent candidate: _ZN4http10extensions10Extensions6remove17hb40b163b0578158dE](../research/work-items/RE-002-i3929-harness-same-extent-wave2/census.json) | `0x29f7060..0x29f7277` | published-crate rebuild | 487/535 (91.03%) |
 | [bytes relocation-qualified match: _ZN5bytes3buf7buf_mut6BufMut6put_i817h6bf08519c818f1a6E](../research/work-items/RE-002-i3929-harness-same-extent-wave2/census.json) | `0x29f8410..0x29f845a` | published-crate rebuild | 70/74 (94.59%) |
 | [anyhow unmatched same-extent candidate: _ZN6anyhow5error11object_drop17h09b00a4a48bf288aE](../research/work-items/RE-002-i3929-harness-same-extent-wave2/census.json) | `0x2a018e0..0x2a0196d` | published-crate rebuild | 107/141 (75.89%) |
-| [anyhow unmatched same-extent candidate: _ZN6anyhow5error11object_drop17h09b00a4a48bf288aE](../research/work-items/RE-002-i3929-harness-same-extent-wave2/census.json) | `0x2a01ee0..0x2a01f6d` | published-crate rebuild | 107/141 (75.89%) |
+| [anyhow::ErrorImpl<MessageError<String>> object_drop_front 0x2a01ee0](../research/work-items/RE-002-node115-hashbrown-anyhow-message-drops/records.json) | `0x2a01ee0..0x2a01f6d` | Rust 1.95.0 ThinLTO release compiler output, unplaced | 109/141 (77.30%) |
 | [anyhow unmatched same-extent candidate: _ZN6anyhow5error11object_drop17h09b00a4a48bf288aE](../research/work-items/RE-002-i3929-harness-same-extent-wave2/census.json) | `0x2a01f70..0x2a01ffd` | published-crate rebuild | 107/141 (75.89%) |
 | [hashbrown unmatched same-extent candidate: _ZN79_$LT$hashbrown..raw..RawTable$LT$T$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17h9101](../research/work-items/RE-002-i3929-harness-same-extent-wave2/census.json) | `0x2a03780..0x2a03860` | published-crate rebuild | 211/224 (94.20%) |
 | [openssl relocation-qualified match: _ZN7openssl3ssl3bio5bread17h9bcc4ece687e84bbE](../research/work-items/RE-002-i3929-harness-same-extent-wave2/census.json) | `0x2a0d3f0..0x2a0d5c6` | published-crate rebuild | 394/470 (83.83%) |
@@ -120681,7 +120681,7 @@ Of 135,313 node #115 unwind-index entries, 122,243 start at the address of a com
 | [tokio relocation-qualified match: _ZN89_$LT$tokio..net..tcp..stream..TcpStream$u20$as$u20$tokio..io..async_write..AsyncWrite$GT$13](../research/work-items/RE-002-i3929-harness-same-extent-wave2/census.json) | `0x2e4bed0..0x2e4bf23` | published-crate rebuild | 59/83 (71.08%) |
 | [hyper_tls relocation-qualified match: _ZN99_$LT$hyper_tls..stream..MaybeHttpsStream$LT$T$GT$$u20$as$u20$tokio..io..async_write..AsyncW](../research/work-items/RE-002-i3929-harness-same-extent-wave2/census.json) | `0x2e4c600..0x2e4c662` | published-crate rebuild | 71/98 (72.45%) |
 | [Hyper Body cleanup, stream-enabled 0.14.16 probe with futures-core 0.3.31](../research/work-items/RE-002-node115-tokio-hyper-body-wake/records.json) | `0x2e89980..0x2e89b8e` | rustc 1.95.0 post-ThinLTO object | 452/526 (85.93%) |
-| [serde_core::ser::SerializeMap::serialize_entry, type not identified: same compiled body as 0x5099cd0, 1 of 13 destinations equal](../research/work-items/RE-002-node115-partial-sibling-bodies-02/census.json) | `0x2ebb420..0x2ebb6a8` | Rust 1.95.0 body of another registered window, reused for a copy of the same code | 607/648 (93.67%) |
+| [<serde_json::ser::Compound<&mut alloc::vec::Vec<u8>, serde_json::ser::CompactFormatter> as serde_core::ser::SerializeMap>::serialize_entry::<str, alloc::vec::Vec<typed::SpotAssetCtxApi>>](../research/work-items/RE-002-node115-serde-spot-asset-context/comparison.json) | `0x2ebb420..0x2ebb6a8` | Rust 1.95.0 ThinLTO serde_core 1.0.229 serde_json 1.0.154 typed probe with unmodified compiler relocations | 607/648 (93.67%) |
 | [serde_core unmatched same-extent candidate: _ZN10serde_core3ser12SerializeMap15serialize_entry17h22a04e911260e939E](../research/work-items/RE-002-i3929-harness-same-extent-wave2/census.json) | `0x2ebdc50..0x2ebdede` | published-crate rebuild | 587/654 (89.76%) |
 | [serde_core unmatched same-extent candidate: _ZN10serde_core3ser12SerializeMap15serialize_entry17h22a04e911260e939E](../research/work-items/RE-002-i3929-harness-same-extent-wave2/census.json) | `0x2ec1280..0x2ec150e` | published-crate rebuild | 587/654 (89.76%) |
 | [serde_core unmatched same-extent candidate: _ZN10serde_core3ser12SerializeMap15serialize_entry17h17bc7181ecd061feE](../research/work-items/RE-002-i3929-harness-same-extent-wave2/census.json) | `0x2ec3740..0x2ec39c8` | published-crate rebuild | 600/648 (92.59%) |
@@ -120999,7 +120999,7 @@ Of 135,313 node #115 unwind-index entries, 122,243 start at the address of a com
 | [serde_core Position visit_newtype_struct (0x2cf3320)](../research/work-items/RE-002-node115-serde-fee-position-visitors/comparison.json) | `0x2cf3320..0x2cf3393` | Rust 1.95.0 ThinLTO serde_core 1.0.229 FeeTrial/Position probe with unchanged compiler relocations | 97/115 (84.35%) |
 | [serde_core Position visit_u8 (0x2d1b1a0)](../research/work-items/RE-002-node115-serde-fee-position-visitors/comparison.json) | `0x2d1b1a0..0x2d1b21c` | Rust 1.95.0 ThinLTO serde_core 1.0.229 FeeTrial/Position probe with unchanged compiler relocations | 105/124 (84.68%) |
 | [jsonrpsee_core relocation-qualified match: _ZN4core3ptr99drop_in_place$LT$core..option..Option$LT$jsonrpsee_core..server..rpc_module..Metho](../research/work-items/RE-002-i3929-harness-same-extent-wave3/census.json) | `0x2e06480..0x2e064da` | published-crate rebuild | 70/90 (77.78%) |
-| [rmp_serde unmatched same-extent candidate: _ZN93_$LT$rmp_serde..encode..Compound$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..SerializeStruct$G](../research/work-items/RE-002-i3929-harness-same-extent-wave3/census.json) | `0x2e47250..0x2e472da` | published-crate rebuild | 129/138 (93.48%) |
+| [<rmp_serde::encode::Compound<&mut rmp_serde::encode::FallibleWriter, rmp_serde::config::DefaultConfig> as serde_core::ser::SerializeStruct>::serialize_field::<u64>](../research/work-items/RE-002-node115-rmp-single-field/comparison.json) | `0x2e47250..0x2e472da` | Rust 1.95.0 ThinLTO rmp-serde 1.3.0 typed probe with unmodified compiler relocations | 130/138 (94.20%) |
 | [rmp_serde relocation-qualified match: _ZN105_$LT$$RF$mut$u20$rmp_serde..decode..Deserializer$LT$R$C$C$GT$$u20$as$u20$serde_core..de..D](../research/work-items/RE-002-i3929-harness-same-extent-wave3/census.json) | `0x2f7d0f0..0x2f7d3d4` | published-crate rebuild | 717/740 (96.89%) |
 | [core unmatched same-extent candidate: _ZN4core3ptr148drop_in_place$LT$core..result..Result$LT$hl_i3929_sq_lib..UntaggedWrap$LT$hl_i392](../research/work-items/RE-002-i3929-harness-same-extent-wave3/census.json) | `0x3000d60..0x3000da2` | published-crate rebuild | 49/66 (74.24%) |
 | [core unmatched same-extent candidate: _ZN4core3ptr148drop_in_place$LT$core..result..Result$LT$hl_i3929_sq_lib..UntaggedWrap$LT$hl_i392](../research/work-items/RE-002-i3929-harness-same-extent-wave3/census.json) | `0x3000e40..0x3000e82` | published-crate rebuild | 49/66 (74.24%) |
@@ -122382,5 +122382,24 @@ Of 135,313 node #115 unwind-index entries, 122,243 start at the address of a com
 | [ErrorObject Debug::fmt 0x5bd7cf0](../research/work-items/RE-002-node115-hashbrown-diagnostic-tables/records.json) | `0x5bd7cf0..0x5bd7dea` | Rust 1.95.0 ThinLTO release compiler output, unplaced | 214/250 (85.60%) |
 | [revm-bytecode 41.0.0 <JumpTable as core::fmt::Debug>::fmt candidate](../research/work-items/RE-002-node115-tokio-revm-jump-table/records.json) | `0x5bde720..0x5bde812` | Unlinked rustc 1.95.0 ThinLTO object from public REVM sources | 210/242 (86.78%) |
 | [alloc::sync::Arc<T,A>::drop_slow for REVM Bytecode candidate](../research/work-items/RE-002-node115-tokio-revm-bytecode-arc/records.json) | `0x5bde820..0x5bde931` | Unlinked rustc 1.95.0 ThinLTO object from public REVM sources | 235/273 (86.08%) |
+| [revm-interpreter 41.0.0 generic mcopy candidate](../research/work-items/RE-002-node115-tokio-revm-storage-copy/records.json) | `0x29971e0..0x2997402` | rustc 1.95.0 independent compiler object | 506/546 (92.67%) |
+| [revm-interpreter 41.0.0 generic mstore candidate](../research/work-items/RE-002-node115-tokio-revm-storage-copy/records.json) | `0x29975b0..0x29976dc` | rustc 1.95.0 independent compiler object | 280/300 (93.33%) |
+| [revm-interpreter 41.0.0 generic mstore8 candidate](../research/work-items/RE-002-node115-tokio-revm-storage-copy/records.json) | `0x29976e0..0x29977d4` | rustc 1.95.0 independent compiler object | 224/244 (91.80%) |
+| [revm-interpreter 41.0.0 generic calldatacopy candidate](../research/work-items/RE-002-node115-tokio-revm-storage-copy/records.json) | `0x29977e0..0x2997a47` | rustc 1.95.0 independent compiler object | 567/615 (92.20%) |
+| [revm-interpreter 41.0.0 generic returndatacopy candidate](../research/work-items/RE-002-node115-tokio-revm-storage-copy/records.json) | `0x2997bd0..0x2997e58` | rustc 1.95.0 independent compiler object | 604/648 (93.21%) |
+| [revm-interpreter 41.0.0 generic codecopy candidate](../research/work-items/RE-002-node115-tokio-revm-storage-copy/records.json) | `0x2997fb0..0x2998235` | rustc 1.95.0 independent compiler object | 593/645 (91.94%) |
+| [revm-interpreter 41.0.0 generic ret candidate](../research/work-items/RE-002-node115-tokio-revm-host-dispatch/records.json) | `0x2999560..0x2999571` | rustc 1.95.0 independent compiler object | 13/17 (76.47%) |
+| [anyhow::ErrorImpl<MessageError<String>> drop_in_place 0x29e1900](../research/work-items/RE-002-node115-hashbrown-anyhow-message-drops/records.json) | `0x29e1900..0x29e199f` | Rust 1.95.0 ThinLTO release compiler output, unplaced | 127/159 (79.87%) |
+| [anyhow::ErrorImpl<MessageError<String>> object_drop 0x2a01a40](../research/work-items/RE-002-node115-hashbrown-anyhow-message-drops/records.json) | `0x2a01a40..0x2a01af7` | Rust 1.95.0 ThinLTO release compiler output, unplaced | 143/183 (78.14%) |
+| [native_tls::Error drop_in_place 0x2c954f0](../research/work-items/RE-002-node115-hashbrown-native-tls-drop/records.json) | `0x2c954f0..0x2c9568c` | Rust 1.95.0 ThinLTO release compiler output, unplaced | 398/412 (96.60%) |
+| [revm-interpreter 41.0.0 generic selfbalance candidate](../research/work-items/RE-002-node115-tokio-revm-host-dispatch/records.json) | `0x432ed00..0x432edc7` | rustc 1.95.0 independent compiler object | 195/199 (97.99%) |
+| [revm-interpreter 41.0.0 generic sload candidate](../research/work-items/RE-002-node115-tokio-revm-storage-copy/records.json) | `0x4330ea0..0x43310c8` | rustc 1.95.0 independent compiler object | 536/552 (97.10%) |
+| [revm-interpreter 41.0.0 generic ret candidate](../research/work-items/RE-002-node115-tokio-revm-host-dispatch/records.json) | `0x4335960..0x4335971` | rustc 1.95.0 independent compiler object | 13/17 (76.47%) |
+| [anyhow::ErrorImpl<MessageError<&str>> drop_in_place 0x4746960](../research/work-items/RE-002-node115-hashbrown-anyhow-message-drops/records.json) | `0x4746960..0x47469bc` | Rust 1.95.0 ThinLTO release compiler output, unplaced | 74/92 (80.43%) |
+| [revm-interpreter 41.0.0 generic selfbalance candidate](../research/work-items/RE-002-node115-tokio-revm-host-dispatch/records.json) | `0x4f026b0..0x4f02777` | rustc 1.95.0 independent compiler object | 195/199 (97.99%) |
+| [revm-interpreter 41.0.0 generic selfdestruct candidate](../research/work-items/RE-002-node115-tokio-revm-journal-dispatch/records.json) | `0x4f02a00..0x4f02c35` | rustc 1.95.0 independent compiler object | 538/565 (95.22%) |
+| [revm-interpreter 41.0.0 generic sload candidate](../research/work-items/RE-002-node115-tokio-revm-storage-copy/records.json) | `0x4f04140..0x4f04368` | rustc 1.95.0 independent compiler object | 536/552 (97.10%) |
+| [revm-interpreter 41.0.0 generic tload candidate](../research/work-items/RE-002-node115-tokio-revm-journal-dispatch/records.json) | `0x4f04370..0x4f043ff` | rustc 1.95.0 independent compiler object | 140/143 (97.90%) |
+| [revm-interpreter 41.0.0 generic ret candidate](../research/work-items/RE-002-node115-tokio-revm-host-dispatch/records.json) | `0x546c1b0..0x546c1c1` | rustc 1.95.0 independent compiler object | 13/17 (76.47%) |
 
 The window list is not a function census. Data, calls, ABI, relocations and whole-program behavior remain acceptance requirements.

@@ -73,7 +73,7 @@ masking linked addresses. Another 12.9 MB is not yet assigned to a module or a m
 | [Vaults and subaccounts](docs/COMPONENTS.md#vaults) | **78%** | 248 of 278 | 320 KB |
 | [Action wire and signing](docs/COMPONENTS.md#action-wire) | **77%** | 3,798 of 4,363 | 4,512 KB |
 | [Bridge and withdrawals](docs/COMPONENTS.md#bridge) | **77%** | 346 of 389 | 389 KB |
-| [HyperEVM execution](docs/COMPONENTS.md#evm) | **77%** | 447 of 509 | 960 KB |
+| [HyperEVM execution](docs/COMPONENTS.md#evm) | **77%** | 447 of 505 | 959 KB |
 | [Network transport](docs/COMPONENTS.md#transport) | **72%** | 220 of 246 | 168 KB |
 | [DEX registry](docs/COMPONENTS.md#dex-registry) | **69%** | 602 of 726 | 935 KB |
 | [Foundation utilities](docs/COMPONENTS.md#foundation) | **67%** | 5,473 of 6,505 | 6,113 KB |
@@ -85,7 +85,7 @@ masking linked addresses. Another 12.9 MB is not yet assigned to a module or a m
 | [Info API](docs/COMPONENTS.md#info-api) | **41%** | 495 of 634 | 499 KB |
 | [Exchange orchestration](docs/COMPONENTS.md#exchange) | **41%** | 702 of 1,045 | 2,294 KB |
 | [Consensus](docs/COMPONENTS.md#consensus) | **39%** | 639 of 764 | 607 KB |
-| [Node runtime and gossip](docs/COMPONENTS.md#node-runtime) | **30%** | 713 of 1,003 | 1,326 KB |
+| [Node runtime and gossip](docs/COMPONENTS.md#node-runtime) | **30%** | 713 of 1,002 | 1,325 KB |
 
 These percentages measure matching code, not tested behavior. Totals can change as functions are assigned.
 See the [detailed progress tables](docs/PROGRESS.md) for gates, libraries and byte counts.

@@ -56,7 +56,27 @@ class ScopedSiblingBodies(unittest.TestCase):
 
     def test_registration_preserves_rejected_candidate(self):
         registry = self.m["load_registry"](ROOT)
-        row = next(w for w in registry["windows"] if w["id"] == WINDOW_ID)
+        typed = next(w for w in registry["windows"] if w["id"] == WINDOW_ID)
+        packet = "research/work-items/RE-002-node115-serde-spot-asset-context"
+        self.assertEqual(typed["evidence"], f"{packet}/comparison.json")
+        self.assertEqual(typed["source"]["path"], f"{packet}/bodies.bin")
+        self.assertEqual(typed["source"]["offset"], 0)
+        self.assertEqual(typed["source"]["length"], 648)
+        self.assertIn("Vec<typed::SpotAssetCtxApi>", typed["label"])
+        row = typed["prior_candidate"]
+        for key in ("id", "start", "end", "target", "target_body_sha256", "component", "dependency"):
+            self.assertEqual(typed[key], row[key])
+        self.assertEqual(self.m["body"](typed["source"], 648), self.m["body"](row["source"], 648))
+        self.assertEqual(self.m["relocations"](typed), self.m["relocations"](row))
+        self.assertEqual(row, dict(self.m["windows"](self.doc)[WINDOW_ID],
+                                   prior_candidate=row["prior_candidate"]))
+        proof = json.loads((ROOT / typed["evidence"]).read_bytes())["records"][0]
+        self.assertEqual(proof["symbol"], typed["label"])
+        self.assertEqual(proof["source_body_sha256"], typed["source"]["body_sha256"])
+        self.assertIn([0x2F16040, 21, 0x2EBB420], proof["typed_edges"])
+        for offset in (221, 295):
+            self.assertIn([0x2EBB420, offset, 0x2ED7F30], proof["typed_edges"])
+            self.assertIn([offset, 0x2ED7F30, 0x51CCFC0], proof["sibling_edges"])
         self.assertEqual(row["evidence"], f"{self.m['REL']}/census.json")
         self.assertEqual(row["dependency"], "vendored-crates")
         self.assertIn("type not identified", row["label"])

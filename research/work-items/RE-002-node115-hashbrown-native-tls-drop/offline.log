@@ -1,0 +1,35 @@
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+8d535bb4e4e5568ea1fd65f068e4075675ee59ecada58afd4571da74761cec9c  research/work-items/RE-002-node115-hashbrown-native-tls-drop/rebuild.py
+c554d23deaf3c1d77651fa3acd3ca80ab883030c9737d75ad81ef170cf720568  research/work-items/RE-002-node115-hashbrown-native-tls-drop/probe.rs
+python3 -B research/work-items/RE-002-node115-hashbrown-native-tls-drop/rebuild.py thinlto-surge --prior work/map45/research/work-items --output-dir work/map45/stproof1
+64 compiler profiles 22d9be32becd333b5e0ce2ec585c61df125f79e5e0885ffbb630f6cd054ecd6d
+0x2c954f0 child 54 0x2c96c90 [(209, 173, False), (209, 209, True)]
+0x2c954f0 child 62 0x2c98db0 [(175, 175, True), (175, 175, True)]
+0x2c954f0 412 raw 398 4 fields
+0x14c4a90 child 54 0x14c4d00 [(209, 173, False), (209, 209, True)]
+0x14c4a90 child 62 0x14c4e50 [(203, 203, True), (203, 203, True)]
+0x14c4a90 419 raw 405 4 fields
+0x1740d70 child 54 0x1740fe0 [(209, 173, False), (209, 209, True)]
+0x1740d70 child 62 0x17411c0 [(203, 203, True), (203, 203, True)]
+0x1740d70 419 raw 405 4 fields
+412 byte controls, 2 alternate profiles, 3 tables, 1 new FDE
+5dfa6563a9f205dc3012f729f736c9ffd10330870937992c802f795938287395 bodies.bin
+4b4ce2ee51958f6a96f3450cdff14e05b7593ddb6c5f3b0c01c54a0cecadf691 records.json
+22d9be32becd333b5e0ce2ec585c61df125f79e5e0885ffbb630f6cd054ecd6d profiles.tsv
+python3 -B research/work-items/RE-002-node115-hashbrown-native-tls-drop/rebuild.py clean59 --prior work/map45/research/work-items --output-dir work/map45/stproof2
+64 compiler profiles 22d9be32becd333b5e0ce2ec585c61df125f79e5e0885ffbb630f6cd054ecd6d
+0x2c954f0 child 54 0x2c96c90 [(209, 173, False), (209, 209, True)]
+0x2c954f0 child 62 0x2c98db0 [(175, 175, True), (175, 175, True)]
+0x2c954f0 412 raw 398 4 fields
+0x14c4a90 child 54 0x14c4d00 [(209, 173, False), (209, 209, True)]
+0x14c4a90 child 62 0x14c4e50 [(203, 203, True), (203, 203, True)]
+0x14c4a90 419 raw 405 4 fields
+0x1740d70 child 54 0x1740fe0 [(209, 173, False), (209, 209, True)]
+0x1740d70 child 62 0x17411c0 [(203, 203, True), (203, 203, True)]
+0x1740d70 419 raw 405 4 fields
+412 byte controls, 2 alternate profiles, 3 tables, 1 new FDE
+5dfa6563a9f205dc3012f729f736c9ffd10330870937992c802f795938287395 bodies.bin
+4b4ce2ee51958f6a96f3450cdff14e05b7593ddb6c5f3b0c01c54a0cecadf691 records.json
+22d9be32becd333b5e0ce2ec585c61df125f79e5e0885ffbb630f6cd054ecd6d profiles.tsv
+cmp work/map45/stproof{1,2}/records.json && cmp work/map45/stproof{1,2}/bodies.bin && cmp work/map45/stproof{1,2}/profiles.tsv
+exit 0

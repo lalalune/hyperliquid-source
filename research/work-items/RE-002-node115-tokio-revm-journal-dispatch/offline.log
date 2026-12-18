@@ -1,0 +1,22 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+Python 3.14.10 pyelftools 0.33 Capstone 5.0.7
+GNU readelf (GNU Binutils) 2.47
+Two clean builds C and D produced identical ThinLTO objects, combined objects and inputs.json
+Five 256-entry tables, 64 anchors each, four source positions and three complete host opcodes
+tload three journal & EIP-8037 0x270 0x265 literal misses []
+tload eip journal & EIP-8037 0x270 0x265 literal misses []
+tload two journal & EIP-8037 0x268 0x264 literal misses [76]
+tload four journal & EIP-8037 0x270 0x266 literal misses []
+tload limit journal & EIP-8037 0x270 0x26a literal misses []
+0x4f04370 tload 140 of 143 1 fields
+selfdestruct three journal & EIP-8037 0x270 0x265 literal misses []
+selfdestruct eip journal & EIP-8037 0x270 0x265 literal misses []
+selfdestruct two journal & EIP-8037 0x268 0x264 literal misses [135, 316]
+selfdestruct four journal & EIP-8037 0x270 0x266 literal misses [316]
+selfdestruct limit journal & EIP-8037 0x270 0x26a literal misses [316]
+0x4f02a00 selfdestruct 538 of 565 7 fields
+Rejected 676 literal mutations, eight field omissions, two wrong roles and two shifted windows
+Two unplaced functions. Both journal helpers differ in size. No helper or feature identity credit
+bodies.bin 3442be0345697a405f1d59a3edd106f0f6413f8de23feb30b0120b76e11ad251
+records.json 6cc65667c2e460a22600d6ccf44ab5a1cdca07d1631575da3f429b454aa419b5
+local.json bcf28df6022a0d3962aaed021f02be220aeb97a33e5408c8fef40fd27e240ba7

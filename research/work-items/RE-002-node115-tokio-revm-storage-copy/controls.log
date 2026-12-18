@@ -1,0 +1,22 @@
+Earlier trial without remapping the temporary path in library bitcode metadata
+single rlib A 58bbdc9ef90a1c1cfcb16a8ac66b5e3260bdca1ac9441b903683d4ff00af99cd
+single rlib B 16d24e2e08df5b7ef3aa174a51cbbc290cc6b13ba09e6cd837fa71861fe02a12
+single A/B final object hashes agree 7 linked 50c0a0f7e3ec39d8e6c9cb21c7f96e9ff598973687f4c6d87ab5309e3fac4fa8
+single rlib C/D 619423a976aea50ec89cc65b82af55881b0f64e7081f77d1327ae6c2da06d9e9
+single A/B match C/D on all objects captured by both filters 4 including all measured methods
+owned rlib A 09502ad107e1af0ce68933a3dd4f5aa6bbd143f831471a26fa1e82bbf5fe85e7
+owned rlib B dd596b8b6534868995d285a8887ef170fe5d87cb9ccaf87a95da41d7320bd6ea
+owned A/B final object hashes agree 20 linked 8ad9650489b8c1b92da7556e1ab92277d5d8dc61a1b671b3a394c5c5b0eaa00e
+owned rlib C/D 1fc5bbde15641eb2960bb4c40275f90bf41a20e61ccaa1dc0b7cb33d149f562b
+owned A/B match C/D on all objects captured by both filters 17 including all measured methods
+borrowed rlib A cfe8dafc16d5d791c195984c5fe9fa7572d11ae45e85fb7264bc3e3e893a72ef
+borrowed rlib B 976c15e6b479a868993f0a4c1541ba951d978a50c7becc9591036811bbde7a9d
+borrowed A/B final object hashes agree 20 linked 7df51c07ea05c70e11efa17a8e28660400539b8479350387fa2e6656deb22d46
+borrowed rlib C/D 033092b2f5eac23f93bc9f0301724815cc6918b285c569c145d441806b5eaa88
+borrowed A/B match C/D on all objects captured by both filters 17 including all measured methods
+cache rlib A b76df9aeda937d641eb4eecbb5da358008ac7a1a416de9210dd72a97bec201f5
+cache rlib B 87b4132da0b4cf3c703e1efcbca08428b333bda334521150773a032e82a7d374
+cache A/B final object hashes agree 19 linked 3ddea2267a53e380fa486acc36cbc87c2bdaa6be5e2710c90b140895195508d6
+cache rlib C/D 215e60f481ea36328a8db328261092594d5f56a514d4be0828b0fd1ace9741fe
+cache A/B match C/D on all objects captured by both filters 16 including all measured methods
+Strict replay uses two fresh roots C/D with path remapping and includes all table/REVM interpreter objects.
