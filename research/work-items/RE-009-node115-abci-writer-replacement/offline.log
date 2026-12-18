@@ -1,0 +1,10 @@
+RE-009 #3923 Linux node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+rustc +1.95.0 --edition=2024 -O -Coverflow-checks=yes --emit=obj -Clto=thin -Ccodegen-units=2 -Adead_code -Cllvm-args=-import-instr-limit={8,10} release.rs
+Prior +61 from cleanup +23: 0x2337a10 213/213 placed, alternate 0x41d42a0 rejected
+0x2df6940 161/213 raw, 161/161 outside RELA, 13 placed, FDE 0x11af324, 32 B LSDA
+0x2dd9980 79/103 raw, 79/79 outside RELA, 6 placed, FDE 0x11a73a8, 12 B LSDA
+Rejected limit 10 [132, 125] vs [213, 103], opcode changes and all 19 placement mutations
+0x2df6940 same size 143 same shape 5 same bindings ['0x2df6940']
+0x2dd9980 same size 164 same shape 29 same bindings ['0x1c54340', '0x24291a0', '0x24aa8d0', '0x26a8b80', '0x29e1820', '0x2a96830', '0x2c84a50', '0x2dd9980']
+0x2337a10 prior vendor build 414 raw of 482, 17 placements
+96 cases, 8 effect sequences, 80 B replacement, 7 mutations rejected
