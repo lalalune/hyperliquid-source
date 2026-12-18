@@ -39,8 +39,10 @@ def run_wrapper(op, mutex, result, error_text):
     # spelling are the null pointer; opaque tokens pass through.
     if isinstance(mutex, bool):
         raise ValueError("mutex pointer must not be a bool")
+    # Read the qword through int.__and__ so an int subclass cannot
+    # invent a null (or non-null) pointer through an __and__ override.
     if mutex is None or (isinstance(mutex, int)
-                         and mutex & ((1 << 64) - 1) == 0):
+                         and int.__and__(mutex, (1 << 64) - 1) == 0):
         raise ValueError("null mutex pointer")
     # The pthread result is tested at dword width; a bool result
     # must not alias the accepted 0 / fatal 1 codes.
