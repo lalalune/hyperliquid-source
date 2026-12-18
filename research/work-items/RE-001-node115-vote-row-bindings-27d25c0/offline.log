@@ -1,0 +1,132 @@
+bodies.bin: OK
+census.json: OK
+harness/b/Cargo.toml: OK
+harness/b/src/main.rs: OK
+harness/Cargo.lock: OK
+harness/Cargo.toml: OK
+harness/l/Cargo.toml: OK
+harness/l/src/lib.rs: OK
+harness/u/Cargo.toml: OK
+harness/u/src/lib.rs: OK
+offline.log: OK
+plan.json: OK
+README.md: OK
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+3.12.3 pyelftools 0.33
+verified 1195 windows 1393490 bytes 1310033 raw-equal
+node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 Capstone 5.0.7
+0x1b76a80 0x1b76bb5 calls 0x278a360
+0x1b76a80 0x1b76c63 calls 0x27d25c0
+0x1b76a80 0x1b76f78 calls 0x27de2f0
+0x278a360 0x278a476 calls 0x1a62250
+0x278a360 0x278a4aa calls 0x1b5f110
+0x278a360 0x278a612 calls 0x2da0390
+0x27d25c0 0x27d26c5 calls 0x190b2c0
+0x27d25c0 0x27d283e calls 0x2da0390
+0x27de2f0 0x27de559 calls 0x2da0390
+0x190b2c0 0x190b487 calls 0x1a62250
+0x190b2c0 0x190b68a calls 0x1b5f110
+0x1a62250 0x1a638cd 0x641d080 0x5c8d99 b'struct UserAndNonce with 2 elements'
+0x1b5f110 0x1b602ba 0x641f8b0 0x5cd00e b'struct UniqueKeyState with 2 elements'
+0x1a63c5f 0x5c8d98 b'u'
+0x1a63c68 0x5c8992 b'n'
+0x1b6068c 0x5cbd30 b'vts'
+0x1b60755 0x5cbd2d b'qst'
+0x1a6bdc0 0x1a6bef5 calls 0x27bd5e0
+0x1a6bdc0 0x1a6bfa3 calls 0x2803180
+0x1a6bdc0 0x1a6c2b8 calls 0x27dc4a0
+0x27bd5e0 0x27bd6d5 calls 0x1adafa0
+0x27bd5e0 0x27bd6ef calls 0x1c2a830
+0x2803180 0x2803261 calls 0x1924490
+0x1924490 0x192465e calls 0x1adafa0
+0x1924490 0x1924683 calls 0x1c2a830
+0x2803180 0x280333f calls 0x2da8cc0
+0x27dc4a0 0x27dc67e calls 0x2da8cc0
+0x1c2a830 0x1c2aa3a calls 0x1b07aa0
+0x1c2a830 0x1c2ab0e calls 0x1b39270
+0x1b07aa0 0x1b07bd5 calls 0x27c8a90
+0x1b07aa0 0x1b07c83 calls 0x27ebcd0
+0x1b07aa0 0x1b07f98 calls 0x27e3610
+0x1b39270 0x1b393a5 calls 0x279ec10
+0x279ec10 0x279ed07 calls 0x17bf4a0
+0x279ec10 0x279ed4f calls 0x17db330
+0x17bf4a0 0x17bf50d calls 0x1a03ff0
+0x17bf4a0 0x17bf7bf calls 0x17f9100
+0x1c2af04 0x641f830 0x5ccdce b'struct ValueState with 2 elements'
+0x17db5f0 0x641cec0 0x457e80 b'tuple struct Time with 1 element'
+0x17bf4f5 mov [rsp+0x50], 20
+0x17bf7a4 mov [rsp+0x50], 20
+NoVoter at 0x5f6f21 hex/bytes method 0x26a1990
+0x27c80c0 0x27c8467 calls ['0x1a3c780', '0x1a3c8b5'] LSDA 68 equal helper sites 6* 4 4
+0x27c8a90 0x27c8c42 calls ['0x1b07aa0', '0x1b07bd5'] LSDA 24 equal helper sites 3*
+0x27ca670 0x27caaee calls ['0x1aa8600', '0x1aa8735'] LSDA 68 equal helper sites 3*
+0x27ced00 0x27cf035 calls ['0x1a01950', '0x1a01b33'] LSDA 60 equal helper sites 4* 4
+0x27cf840 0x27cfb67 calls ['0x1c41b90', '0x1c41d73'] LSDA 68 equal helper sites 4* 4 4
+0x27cfb70 0x27cff16 calls ['0x19861b0', '0x1986393'] LSDA 60 equal helper sites 4* 3
+0x27cff20 0x27d030b calls ['0x1c41370', '0x1c41553'] LSDA 68 equal helper sites 3* 3
+0x27d25c0 0x27d2966 calls ['0x1b76a80', '0x1b76c63'] LSDA 60 equal helper sites 3* 6
+0x27d39b0 0x27d3cde calls ['0x1b7fe50', '0x1b80348'] LSDA 36 equal helper sites 3*
+0x27d44a0 0x27d4745 calls ['0x1a53340', '0x1a53523'] LSDA 60 equal helper sites 6*
+0x27d5560 0x27d57c8 calls ['0x1a06ad0', '0x1a06fc8'] LSDA 32 equal helper sites 3*
+0x27d6030 0x27d62ec calls ['0x1a53340', '0x1a53838'] LSDA 76 equal helper sites 6*
+0x27d8490 0x27d86d4 calls ['0x1a06ad0', '0x1a06cb3'] LSDA 16 equal helper sites 3*
+0x27d92b0 0x27d95d7 calls ['0x1a3c780', '0x1a3c963'] LSDA 68 equal helper sites 5* 4 4
+0x27da000 0x27da349 calls ['0x1a3c780', '0x1a3cc78'] LSDA 80 equal helper sites 5* 4 4
+0x27da350 0x27da670 calls ['0x1a66130', '0x1a66628'] LSDA 36 equal helper sites 3* 3
+0x27dc4a0 0x27dc7e9 calls ['0x1a6bdc0', '0x1a6c2b8'] LSDA 80 equal helper sites 4* 5 4
+0x27dcf10 0x27dd245 calls ['0x1a517b0', '0x1a51993'] LSDA 60 equal helper sites 4* 4
+0x27de2f0 0x27de677 calls ['0x1b76a80', '0x1b76f78'] LSDA 76 equal helper sites 4* 6
+0x27e1660 0x27e18c4 calls ['0x1af3350', '0x1af3848'] LSDA 32 equal helper sites 3*
+0x27e3610 0x27e37e8 calls ['0x1b07aa0', '0x1b07f98'] LSDA 36 equal helper sites 3*
+0x27e37f0 0x27e3bbd calls ['0x1aa8600', '0x1aa8af8'] LSDA 80 equal helper sites 4* 4
+0x27e56e0 0x27e5893 calls ['0x1a49440', '0x1a49938'] LSDA 32 equal helper sites 3*
+0x27e58a0 0x27e5bc0 calls ['0x193d050', '0x193d548'] LSDA 36 equal helper sites 3* 3
+0x27e7700 0x27e7aeb calls ['0x19e18f0', '0x19e1ad3'] LSDA 68 equal helper sites 4*
+0x27e7af0 0x27e7e4b calls ['0x1af3350', '0x1af3533'] LSDA 20 equal helper sites 3*
+0x27e7e50 0x27e81ec calls ['0x1c02220', '0x1c02403'] LSDA 60 equal helper sites 5*
+0x27ea960 0x27ead2d calls ['0x1c41370', '0x1c41868'] LSDA 80 equal helper sites 4* 4
+0x27eb7a0 0x27eba08 calls ['0x1ab4790', '0x1ab4c88'] LSDA 32 equal helper sites 3*
+0x27ebcd0 0x27ebe6c calls ['0x1b07aa0', '0x1b07c83'] LSDA 24 equal helper sites 3*
+0x27eca50 0x27ecdd7 calls ['0x19861b0', '0x19866a8'] LSDA 76 equal helper sites 5* 4
+0x27ee210 0x27ee59e calls ['0x1b7fe50', '0x1b80033'] LSDA 20 equal helper sites 3*
+0x27ee5a0 0x27ee908 calls ['0x193d050', '0x193d233'] LSDA 20 equal helper sites 3* 2
+0x27ef140 0x27ef52b calls ['0x1c02a40', '0x1c02c23'] LSDA 68 equal helper sites 3* 3
+0x27ef6a0 0x27ef9e9 calls ['0x1b3df10', '0x1b3e408'] LSDA 80 equal helper sites 4* 4 4
+0x27f0790 0x27f09f4 calls ['0x18c7950', '0x18c7e48'] LSDA 32 equal helper sites 3*
+0x27f31a0 0x27f3445 calls ['0x19d29a0', '0x19d2b83'] LSDA 60 equal helper sites 6*
+0x27f6000 0x27f6420 calls ['0x18f8ec0', '0x18f93b8'] LSDA 40 equal helper sites 6*
+0x27f71e0 0x27f75ad calls ['0x19e18f0', '0x19e1de8'] LSDA 80 equal helper sites 4*
+0x27f9e70 0x27fa0b4 calls ['0x1ab4790', '0x1ab4973'] LSDA 16 equal helper sites 2*
+0x27fbbe0 0x27fbf29 calls ['0x1c41b90', '0x1c42088'] LSDA 80 equal helper sites 4* 4 4
+0x27fd570 0x27fd96b calls ['0x18f8ec0', '0x18f90a3'] LSDA 28 equal helper sites 6*
+0x27ff700 0x27ffacd calls ['0x194e2a0', '0x194e798'] LSDA 80 equal helper sites 4* 4
+0x2802110 0x28023cc calls ['0x19d29a0', '0x19d2e98'] LSDA 76 equal helper sites 6*
+0x2802e20 0x280317b calls ['0x18c7950', '0x18c7b33'] LSDA 20 equal helper sites 2*
+0x2803180 0x28034a7 calls ['0x1a6bdc0', '0x1a6bfa3'] LSDA 68 equal helper sites 4* 5 4
+0x2805f60 0x28062df calls ['0x1c02220', '0x1c02718'] LSDA 76 equal helper sites 6*
+0x2806aa0 0x2806dc6 calls ['0x1a517b0', '0x1a51ca8'] LSDA 76 equal helper sites 4* 4
+0x2808ae0 0x2808ecb calls ['0x1aa8600', '0x1aa87e3'] LSDA 68 equal helper sites 4* 3
+0x280a8d0 0x280ac9d calls ['0x1c02a40', '0x1c02f38'] LSDA 80 equal helper sites 4* 4
+0x280b3a0 0x280b78b calls ['0x194e2a0', '0x194e483'] LSDA 68 equal helper sites 3* 4
+0x280cc80 0x280cf25 calls ['0x1980920', '0x1980e18'] LSDA 76 equal helper sites 6*
+0x2814180 0x2814483 calls ['0x1bbc500', '0x1bbc9f8'] LSDA 76 equal helper sites 6*
+0x2814ea0 0x2815127 calls ['0x1980920', '0x1980b03'] LSDA 60 equal helper sites 6*
+0x2815130 0x2815370 calls ['0x1a2d660', '0x1a2db58'] LSDA 32 equal helper sites 3*
+0x2816200 0x281640c calls ['0x1a2d660', '0x1a2d843'] LSDA 16 equal helper sites 3*
+0x27d25c0 UserNonce gains 0x190b2c0 0x2325700 0x277c050 builder still open
+0x27de2f0 UserNonce gains 0x2325700 0x277c050 builder still open
+0x27dc4a0 only Time model matches pair cleanup 0x277a9b0
+0x2803180 only Time model matches pair cleanup 0x277a9b0
+totals {'bytes': 44998, 'raw': 41567, 'outside': 41510, 'fields': 872, 'lsda': 3068, 'candidates': 90, 'calls': 56} distinct sources 35
+unique helper address/symbol pairs {'qualified': 145, 'length': 97, 'code': 8}
+rejected both text shifts, one code flip and LSDA shift per FDE, every field redirect
+comparison.json 524663374a19eccc8215931464ae080a07d945148952132613b8bf07da12953f
+verified 1195 windows 1393490 bytes 1310033 raw-equal
+Both replays agree.
