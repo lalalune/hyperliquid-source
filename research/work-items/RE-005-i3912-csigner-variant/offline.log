@@ -1,0 +1,49 @@
+RE-005 #3912 Linux x86-64 node #115
+Python 3.12.3
+GNU nm (GNU Binutils for Ubuntu) 2.42
+pyelftools 0.33
+bash research/work-items/RE-005-i3912-csigner-variant/build.sh work/lane27/va
+rustc 1.95.0 (59807616e 2026-04-14)
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+f17b5f422a7f375a1df4103ab8d36f2288fc09847639c4483c27530ae64caa4a  research/work-items/RE-010-i3912-action-serializers-rmp0814/harness/Cargo.lock
+d77bd5a218e00373ac6c3a597de0cd8da62063e0c86827cb85e03f100faa2aea  research/work-items/RE-005-i3912-csigner-variant/driver.rs
+CGUs 2
+0000000000429152 0000000000001052 t <tagged_arm_rmp::signer::CSignerAction as serde_core::ser::Serialize>::serialize
+0000000000452144 0000000000000634 t <serde::private::ser::TaggedSerializer<S> as serde_core::ser::Serializer>::serialize_struct_variant
+CGUs 8
+0000000000447568 0000000000001426 t <tagged_arm_rmp::signer::CSignerAction as serde_core::ser::Serialize>::serialize
+0000000000444800 0000000000000607 t <serde::private::ser::TaggedSerializer<S> as serde_core::ser::Serializer>::serialize_struct_variant
+bash research/work-items/RE-005-i3912-csigner-variant/build.sh work/lane27/vb
+rustc 1.95.0 (59807616e 2026-04-14)
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+f17b5f422a7f375a1df4103ab8d36f2288fc09847639c4483c27530ae64caa4a  research/work-items/RE-010-i3912-action-serializers-rmp0814/harness/Cargo.lock
+d77bd5a218e00373ac6c3a597de0cd8da62063e0c86827cb85e03f100faa2aea  research/work-items/RE-005-i3912-csigner-variant/driver.rs
+CGUs 2
+0000000000429152 0000000000001052 t <tagged_arm_rmp::signer::CSignerAction as serde_core::ser::Serialize>::serialize
+0000000000452144 0000000000000634 t <serde::private::ser::TaggedSerializer<S> as serde_core::ser::Serializer>::serialize_struct_variant
+CGUs 8
+0000000000447568 0000000000001426 t <tagged_arm_rmp::signer::CSignerAction as serde_core::ser::Serialize>::serialize
+0000000000444800 0000000000000607 t <serde::private::ser::TaggedSerializer<S> as serde_core::ser::Serializer>::serialize_struct_variant
+python3 -B research/work-items/RE-005-i3912-csigner-variant/census.py --builds work/lane27/va work/lane27/vb
+RE-005 #3912 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Two builds identical 634 0c528df1834adfc724edc303d9ae160921f97887a8a3288cafdf8d34afca59a5
+0x471cf80 578 of 634 raw, 578 of 578 outside RELA, CFI and 31-byte LSDA equal
+Caller 0x46daa0b control {'units': 8, 'length': 607, 'sha256': 'b63a49ca4d063b730ca5e8474fd300e22c24d0d00a2c6efbb64973fbbbce74c9'}
+0x3d4f6d0 target 713 compiled 672 differences extent mismatch
+0x41b1ac0 target 219 compiled 222 differences extent mismatch
+0x41c6110 target 1270 compiled 1271 differences extent mismatch
+0x41c6610 target 532 compiled 523 differences extent mismatch
+0x141e264 target 21 compiled 21 differences []
+0x1681da0 target 25 compiled 25 differences []
+One bit per byte tested. Masked mutations change resolved operands. Both length controls rejected.
+python3 -B research/work-items/RE-005-i3912-csigner-variant/census.py
+RE-005 #3912 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+0x471cf80 578 of 634 raw, 578 of 578 outside RELA, CFI and 31-byte LSDA equal
+Caller 0x46daa0b control {'units': 8, 'length': 607, 'sha256': 'b63a49ca4d063b730ca5e8474fd300e22c24d0d00a2c6efbb64973fbbbce74c9'}
+0x3d4f6d0 target 713 compiled 672 differences extent mismatch
+0x41b1ac0 target 219 compiled 222 differences extent mismatch
+0x41c6110 target 1270 compiled 1271 differences extent mismatch
+0x41c6610 target 532 compiled 523 differences extent mismatch
+0x141e264 target 21 compiled 21 differences []
+0x1681da0 target 25 compiled 25 differences []
+One bit per byte tested. Masked mutations change resolved operands. Both length controls rejected.

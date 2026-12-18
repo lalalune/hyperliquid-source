@@ -1,0 +1,39 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+f17b5f422a7f375a1df4103ab8d36f2288fc09847639c4483c27530ae64caa4a  research/work-items/RE-010-i3912-action-serializers-rmp0814/harness/Cargo.lock
+6abb27a06ad8451e9207071279e4ba6e65de80433c65cdff4babbc6a427fcd36  work/lane24/packet/driver.rs
+e88be6a7fca010477b2593755c0f7167234a85cdcbc08b18ae88ab7ad59a0403  work/lane24/packet/profile.py
+76df93bdc6249f63a3372900b3aca40546999e28fe4989af6db89fb74322626d  work/lane24/depa/ordinary/src/ser.rs
+12205e3a6cdf4f935eb2153e01661d119b5dc1b1a767483c87787f98b767e29d  work/lane24/depa/ordinary/src/error.rs
+serialize_value ordinary
+0000000000427440 0000000000000990 t <tagged_arm_rmp::arms::VoteEthDepositAction as serde_core::ser::Serialize>::serialize
+deafdba87ab63be72812f6926a9286aca98574e3e6a44365421644f3ba6ea2b9  work/lane24/depa/forced/src/ser.rs
+12205e3a6cdf4f935eb2153e01661d119b5dc1b1a767483c87787f98b767e29d  work/lane24/depa/forced/src/error.rs
+serialize_value forced
+0000000000427136 0000000000000990 t <tagged_arm_rmp::arms::VoteEthDepositAction as serde_core::ser::Serialize>::serialize
+rustc 1.95.0 (59807616e 2026-04-14)
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+f17b5f422a7f375a1df4103ab8d36f2288fc09847639c4483c27530ae64caa4a  research/work-items/RE-010-i3912-action-serializers-rmp0814/harness/Cargo.lock
+6abb27a06ad8451e9207071279e4ba6e65de80433c65cdff4babbc6a427fcd36  work/lane24/packet/driver.rs
+e88be6a7fca010477b2593755c0f7167234a85cdcbc08b18ae88ab7ad59a0403  work/lane24/packet/profile.py
+76df93bdc6249f63a3372900b3aca40546999e28fe4989af6db89fb74322626d  work/lane24/depb/ordinary/src/ser.rs
+12205e3a6cdf4f935eb2153e01661d119b5dc1b1a767483c87787f98b767e29d  work/lane24/depb/ordinary/src/error.rs
+serialize_value ordinary
+0000000000427440 0000000000000990 t <tagged_arm_rmp::arms::VoteEthDepositAction as serde_core::ser::Serialize>::serialize
+deafdba87ab63be72812f6926a9286aca98574e3e6a44365421644f3ba6ea2b9  work/lane24/depb/forced/src/ser.rs
+12205e3a6cdf4f935eb2153e01661d119b5dc1b1a767483c87787f98b767e29d  work/lane24/depb/forced/src/error.rs
+serialize_value forced
+0000000000427136 0000000000000990 t <tagged_arm_rmp::arms::VoteEthDepositAction as serde_core::ser::Serialize>::serialize
+RE-005 #3912 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Two builds identical 990 e59e732006044bd148ce02d2150c64cc02d84650a73d1fea55147575c74a63f4
+0x471ba50 build and node sizes 828 784 unmasked differences unequal lengths CFI different
+0x4713ba0 build and node sizes 522 520 unmasked differences unequal lengths CFI different
+0x3ee7590 build and node sizes 43 260 unmasked differences unequal lengths CFI different
+0x46ef580 build and node sizes 322 322 unmasked differences [277, 278] CFI equal
+0x44d3100 build and node sizes 1108 498 unmasked differences unequal lengths CFI different
+0x43bd910 build and node sizes 142 142 unmasked differences [] CFI equal
+0x5c54800 build and node sizes 121 121 unmasked differences [] CFI open
+0x1680e60 build and node sizes 18 18 unmasked differences [] CFI equal
+0x1681e40 build and node sizes 25 25 unmasked differences [] CFI equal
+0x46cc1a0 VoteEthDeposit 891 / 990 raw, 886 / 886 outside relocations, CFI equal. One bit flipped per byte. Truncation rejected.
+Forced inline control {'inline': 'always', 'length': 990, 'sha256': '7add7aac7b506aaa38a8b2c96293557c1afa754829e532628b19602de9672f79', 'differences': [421, 422, 423, 424, 425, 426, 427, 428], 'instructions': '4883c3084c8b7c2408'}
