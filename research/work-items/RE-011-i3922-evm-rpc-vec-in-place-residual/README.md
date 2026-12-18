@@ -90,4 +90,4 @@ Replay builds all three controls in fresh temporary directories, runs only the p
 - The 40-byte element layout and collector family do not identify the RPC element's fields or map closure.
 - The candidate tests are not captured execution, RPC execution, or target differential testing.
 - No transitive callee identity, LSDA equivalence, whole-handler identity, whole-node equivalence, or completion-gate credit is claimed.
-- No generated outputs changed, so `make catalogue` is not required for this packet.
+- `make catalogue` refreshes only the generated documented-work-item inventory counts in `docs/PROGRESS.md` and `docs/assets/research-progress.svg`; no byte registry or acceptance gate changes.
