@@ -1,0 +1,236 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "records": [
+    {
+      "start": 59691136,
+      "end": 59691214,
+      "symbol": "core::ptr::drop_in_place::<[cleanup::Half; 2: usize]>",
+      "source_offset": 0,
+      "source_body_sha256": "3916f3e60d86c2a520d5f253c1cec87444c48ed82aa516d05e7c85f640deb5f0",
+      "target_body_sha256": "fce9fa0ac61a406e5f05ef38e723ec0a43b504f182007114bc3a026956d81a1a",
+      "raw_equal": 66,
+      "outside": 62,
+      "raw_target": "41574156534889fb4531ff0f1f4400004983ff40740f4a8d3c3b4983c720e8ed330000ebeb5b415e415fc34989c64983ff40740c4883c3204889dfe8d03300004c89f7e88839b002ff15f223bf02",
+      "context": {
+        "caller": "0x38cca40",
+        "site": "0x38ccc0a",
+        "call": "e871040200",
+        "table": "0x646edd8",
+        "resolved": [
+          "0x38ed080",
+          "0x40",
+          "0x8",
+          "0x46f4af0",
+          "0x46f46d0"
+        ]
+      },
+      "unwind": {
+        "fde": 19007520,
+        "cie": 17028612,
+        "start": 59691136,
+        "end": 59691214,
+        "lsda": 2956012,
+        "cfi": "420e10420e18410e2083048e038f02610e18420e10420e08410e20",
+        "lsda_bytes": "ff9b11010c1e052b0038084801400e00007f000000000000"
+      },
+      "relocations": [
+        {
+          "offset": 31,
+          "type": 4,
+          "addend": -4,
+          "symbol": "core::ptr::drop_in_place::<cleanup::Half>",
+          "destination": "0x38f0490"
+        },
+        {
+          "offset": 60,
+          "type": 4,
+          "addend": -4,
+          "symbol": "core::ptr::drop_in_place::<cleanup::Half>",
+          "destination": "0x38f0490"
+        },
+        {
+          "offset": 68,
+          "type": 4,
+          "addend": -4,
+          "symbol": "_Unwind_Resume",
+          "destination": "0x63f0a50"
+        },
+        {
+          "offset": 74,
+          "type": 9,
+          "addend": -4,
+          "symbol": "core::panicking::panic_in_cleanup",
+          "destination": "0x64df4c0",
+          "via_got": "0x1680cab"
+        }
+      ],
+      "helpers": {
+        "0x38f0490": {
+          "symbol": "core::ptr::drop_in_place::<cleanup::Half>",
+          "source_length": 597,
+          "target_length": 439,
+          "source_sha256": "80819498aa9a52216de7be5b6d0b054909bc04f1f82a71628af6930c65d3b31f",
+          "target_sha256": "d7881afa6a5b9e4796732f25fdf6ea2d9789a3b542579a6a4b32ca4205519b18"
+        }
+      }
+    },
+    {
+      "start": 59714944,
+      "end": 59714971,
+      "symbol": "core::ptr::drop_in_place::<cleanup::Folder>",
+      "source_offset": 78,
+      "source_body_sha256": "a837c1d5156c6b17bdefd39f9782bb480f1e14cb06c18f0e091dc621627e5c17",
+      "target_body_sha256": "177edd8a1da50fd4d18f0dd829378f69a34a15bba7c6c6470e1077e26234c6a6",
+      "raw_equal": 23,
+      "outside": 23,
+      "raw_target": "833f027415488b77084885f6740c488b7f1031d2ff2506c7be02c3",
+      "context": {
+        "caller": "0x3876290",
+        "site": "0x3876b65",
+        "call": "e816c20700"
+      },
+      "unwind": {
+        "fde": 14902728,
+        "cie": 13266648,
+        "start": 59714944,
+        "end": 59714971,
+        "lsda": null,
+        "cfi": "000000"
+      },
+      "relocations": [
+        {
+          "offset": 22,
+          "type": 9,
+          "addend": -4,
+          "symbol": "_rjem_sdallocx",
+          "destination": "0x64df4a0",
+          "via_got": "0x635de30"
+        }
+      ],
+      "helpers": {}
+    },
+    {
+      "start": 59747232,
+      "end": 59747447,
+      "symbol": "core::ptr::drop_in_place::<star::Star>",
+      "source_offset": 105,
+      "source_body_sha256": "19d1ab9f9d0b7ec3741a30889e2365eb86dfde0b33aed1a626ee9dff353bd235",
+      "target_body_sha256": "174ae04e4ec1644ac425e0974fcbf478719288325772ca0854c16b204d7ee060",
+      "raw_equal": 199,
+      "outside": 199,
+      "raw_target": "4156535048bb0000000000000080488b0f488d43074839c175104883c7084883c4085b415ee9268affff4889ca4831da4885c9b805000000480f48c24883f8057761488d15ef3eeafc486304824801d0ffe04883c4085b415ec3488b77084885f674ef488b7f1048c1e604eb5b4885c97419488b4708486bf1384989fe4889c731d2ff157848be024c89f7488b77184839de74be4885f674b9488b7f2048c1e605eb25488b77084885f674a6488b7f10eb16488b77084839de74974885f67492488b7f1048c1e60231d24883c4085b415eff252948be02",
+      "context": {
+        "caller": "0x38f74f0",
+        "site": "0x38f80b2",
+        "tail": "e9e92a0000",
+        "outer_entry": "0x79e824",
+        "nested_test": "0fb643084883f8100f8789060000",
+        "cleanup": "488bb3800000004885f6740f488bbb8800000031d2ff150274be024883c3104889df4883c4605b415c415d415e415f"
+      },
+      "unwind": {
+        "fde": 14904952,
+        "cie": 13266648,
+        "start": 59747232,
+        "end": 59747447,
+        "lsda": null,
+        "cfi": "420e10410e18410e2083038e025e0e18410e10420e08450e206c0e18410e10420e08410e2002740e18410e10420e08"
+      },
+      "relocations": [
+        {
+          "offset": 38,
+          "type": 4,
+          "addend": -4,
+          "symbol": "core::ptr::drop_in_place::<star::l1_map::L1Map<alloc::string::String, alloc::string::String>>",
+          "destination": "0x38f35f0"
+        },
+        {
+          "offset": 69,
+          "type": 2,
+          "addend": -4,
+          "symbol": "proxy switch",
+          "destination": "0x79ead8",
+          "target_table": "1ac115031ac115031ac1150322c115037ac1150335c11503",
+          "relative_to_function": [
+            82,
+            82,
+            82,
+            90,
+            178,
+            109
+          ]
+        },
+        {
+          "offset": 132,
+          "type": 9,
+          "addend": -4,
+          "symbol": "_rjem_sdallocx",
+          "destination": "0x64df4a0",
+          "via_got": "0x635de30"
+        },
+        {
+          "offset": 211,
+          "type": 9,
+          "addend": -4,
+          "symbol": "_rjem_sdallocx",
+          "destination": "0x64df4a0",
+          "via_got": "0x635de30"
+        }
+      ],
+      "helpers": {
+        "0x38f35f0": {
+          "symbol": "core::ptr::drop_in_place::<star::l1_map::L1Map<alloc::string::String, alloc::string::String>>",
+          "source_length": 383,
+          "target_length": 348,
+          "source_sha256": "9dfb793949152fc83d11699a5b5eeadd5ca7c739c739c0e8dddbad62feb09b4c",
+          "target_sha256": "dba3e2007b0c61ad1312607645f0d15656b19e4715344a83b5810121064ba9a2"
+        }
+      }
+    },
+    {
+      "start": 63227920,
+      "end": 63227931,
+      "symbol": "<&&ruint::Uint<256: usize, 4: usize> as core::fmt::Debug>::fmt",
+      "source_offset": 320,
+      "source_body_sha256": "0e8d50f6ef0e367c63950ae543f72ad2dcc16b0ac4a2c438cd83cecf24ff8b86",
+      "target_body_sha256": "fbaa2391bdfab428cee1359105c66ede6eca188b5bf6d30155b87af25c240080",
+      "raw_equal": 8,
+      "outside": 7,
+      "raw_target": "488b07488b38e985187700",
+      "context": {
+        "table": "0x6487c38",
+        "resolved": [
+          "0x0",
+          "0x8",
+          "0x8",
+          "0x3c4c810"
+        ]
+      },
+      "unwind": {
+        "fde": 15026168,
+        "cie": 13266648,
+        "start": 63227920,
+        "end": 63227931,
+        "lsda": null,
+        "cfi": "000000"
+      },
+      "relocations": [
+        {
+          "offset": 7,
+          "type": 4,
+          "addend": -4,
+          "symbol": "<ruint::Uint<256: usize, 4: usize> as core::fmt::Debug>::fmt",
+          "destination": "0x43be0a0"
+        }
+      ],
+      "helpers": {
+        "0x43be0a0": {
+          "symbol": "<ruint::Uint<256: usize, 4: usize> as core::fmt::Debug>::fmt",
+          "source_length": 729,
+          "target_length": 1052,
+          "source_sha256": "52f5430218b9cd5d9ecaaac45605b15b5cc9eeb49cec59a02ef63952c44e9af5",
+          "target_sha256": "cdd8d39bdf00b8e5bff98e8bc12b9b89733b1a7976a97d97655a9d366b7aa042"
+        }
+      }
+    }
+  ]
+}
