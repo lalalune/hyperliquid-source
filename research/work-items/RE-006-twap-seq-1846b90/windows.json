@@ -1,0 +1,444 @@
+{
+  "target": {
+    "path": "artifacts/node/115/hl-node",
+    "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
+  },
+  "windows": [
+    {
+      "component": "orderbook",
+      "target": "node115",
+      "start": 25455504,
+      "end": 25456475,
+      "target_body_sha256": "45fcdb80f7ac0ba565da54262bda42203fb00139a109922ebc82acb696d25437",
+      "source": {
+        "path": "research/work-items/RE-006-twap-seq-1846b90/bodies.bin",
+        "encoding": "binary",
+        "offset": 6832,
+        "body_sha256": "45fcdb80f7ac0ba565da54262bda42203fb00139a109922ebc82acb696d25437"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "evidence": "research/work-items/RE-006-twap-seq-1846b90/windows.json",
+      "relocations": null,
+      "boundary_basis": "Complete #115 TwapTracker FDE, CFI, LSDA and rustc 1.95.0 post-ThinLTO STT_FUNC with target-assisted ELF placement",
+      "id": "node115-re006-twap-seq-1846b90",
+      "label": "Spot TwapTracker byte sequence visitor (0x1846b90)"
+    },
+    {
+      "component": "orderbook",
+      "target": "node115",
+      "start": 25454528,
+      "end": 25455499,
+      "target_body_sha256": "751702e79ae5b7a9d8bff751fe855ac784d6c488e7758eba6611dfd2e02cf409",
+      "source": {
+        "path": "research/work-items/RE-006-twap-seq-1846b90/bodies.bin",
+        "encoding": "binary",
+        "offset": 14635,
+        "body_sha256": "751702e79ae5b7a9d8bff751fe855ac784d6c488e7758eba6611dfd2e02cf409"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "evidence": "research/work-items/RE-006-twap-seq-1846b90/windows.json",
+      "relocations": null,
+      "boundary_basis": "Complete #115 TwapTracker FDE, CFI, LSDA and rustc 1.95.0 post-ThinLTO STT_FUNC with target-assisted ELF placement",
+      "id": "node115-re006-twap-seq-18467c0",
+      "label": "Perp TwapTracker byte sequence visitor (0x18467c0)"
+    },
+    {
+      "component": "orderbook",
+      "target": "node115",
+      "start": 75622800,
+      "end": 75623771,
+      "target_body_sha256": "b9d7c6db505d46c7d672511f23d03f451dc9b83a7a1a4223f601d1afbd507b43",
+      "source": {
+        "path": "research/work-items/RE-006-twap-seq-1846b90/bodies.bin",
+        "encoding": "binary",
+        "offset": 22438,
+        "body_sha256": "b9d7c6db505d46c7d672511f23d03f451dc9b83a7a1a4223f601d1afbd507b43"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "evidence": "research/work-items/RE-006-twap-seq-1846b90/windows.json",
+      "relocations": null,
+      "boundary_basis": "Complete #115 TwapTracker FDE, CFI, LSDA and rustc 1.95.0 post-ThinLTO STT_FUNC with target-assisted ELF placement",
+      "id": "node115-re006-twap-seq-481e990",
+      "label": "Spot TwapTracker byte sequence visitor (0x481e990)"
+    },
+    {
+      "component": "orderbook",
+      "target": "node115",
+      "start": 75623776,
+      "end": 75624747,
+      "target_body_sha256": "ceb6621dff883177e97a417af52def6bdca5dd1ff3f13a21292a2a583dd8e67a",
+      "source": {
+        "path": "research/work-items/RE-006-twap-seq-1846b90/bodies.bin",
+        "encoding": "binary",
+        "offset": 30241,
+        "body_sha256": "ceb6621dff883177e97a417af52def6bdca5dd1ff3f13a21292a2a583dd8e67a"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "evidence": "research/work-items/RE-006-twap-seq-1846b90/windows.json",
+      "relocations": null,
+      "boundary_basis": "Complete #115 TwapTracker FDE, CFI, LSDA and rustc 1.95.0 post-ThinLTO STT_FUNC with target-assisted ELF placement",
+      "id": "node115-re006-twap-seq-481ed60",
+      "label": "Perp TwapTracker byte sequence visitor (0x481ed60)"
+    }
+  ],
+  "replacements": [
+    {
+      "component": "orderbook",
+      "target": "node115",
+      "start": 26253328,
+      "end": 26260160,
+      "target_body_sha256": "523864f96d4bafafe35002f60423ae2020b7dc8b1dc5f1176638aa01f467aaad",
+      "source": {
+        "path": "research/work-items/RE-006-twap-seq-1846b90/bodies.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "body_sha256": "523864f96d4bafafe35002f60423ae2020b7dc8b1dc5f1176638aa01f467aaad"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "evidence": "research/work-items/RE-006-twap-seq-1846b90/windows.json",
+      "relocations": null,
+      "boundary_basis": "Complete #115 TwapTracker FDE, CFI, LSDA and rustc 1.95.0 post-ThinLTO STT_FUNC with target-assisted ELF placement",
+      "id": "node115-alt-decode14-1909810",
+      "label": "<rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>>>::any_inner::<<alt_state_decode::book::TwapTracker<_> as serde_core::de::Deserialize>::deserialize::__Visit (0x1909810)",
+      "prior_candidate": {
+        "id": "node115-alt-decode14-1909810",
+        "label": "<rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>>>::any_inner::<<alt_state_decode::book::TwapTracker<_> as serde_core::de::Deserialize>::deserialize::__Visit (0x1909810)",
+        "component": "orderbook",
+        "target": "node115",
+        "start": 26253328,
+        "end": 26260160,
+        "target_body_sha256": "523864f96d4bafafe35002f60423ae2020b7dc8b1dc5f1176638aa01f467aaad",
+        "source": {
+          "path": "research/work-items/RE-008-alt-walked-map-decoders/bodies.bin",
+          "encoding": "binary",
+          "offset": 0,
+          "length": 6832,
+          "body_sha256": "8fe680ee160f41a44be8a71afeef2220d87058f7c7261131bc05d15943107a65"
+        },
+        "source_kind": "first-party clean-room rebuild",
+        "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
+        "evidence": "research/work-items/RE-008-alt-walked-map-decoders/census.json",
+        "relocations": {
+          "path": "research/work-items/RE-008-alt-walked-map-decoders/census.json",
+          "pointer": [
+            "windows",
+            0,
+            "relocations"
+          ]
+        }
+      }
+    },
+    {
+      "component": "orderbook",
+      "target": "node115",
+      "start": 29402816,
+      "end": 29409648,
+      "target_body_sha256": "9817d78a6c2de054bba33475d460840b0d1b67db1496c47534827183d37cba88",
+      "source": {
+        "path": "research/work-items/RE-006-twap-seq-1846b90/bodies.bin",
+        "encoding": "binary",
+        "offset": 7803,
+        "body_sha256": "9817d78a6c2de054bba33475d460840b0d1b67db1496c47534827183d37cba88"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "evidence": "research/work-items/RE-006-twap-seq-1846b90/windows.json",
+      "relocations": null,
+      "boundary_basis": "Complete #115 TwapTracker FDE, CFI, LSDA and rustc 1.95.0 post-ThinLTO STT_FUNC with target-assisted ELF placement",
+      "id": "node115-alt-decode14-1c0a6c0",
+      "label": "<rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>>>::any_inner::<<alt_state_decode::book::TwapTracker<_> as serde_core::de::Deserialize>::deserialize::__Visit (0x1c0a6c0)",
+      "prior_candidate": {
+        "id": "node115-alt-decode14-1c0a6c0",
+        "label": "<rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>>>::any_inner::<<alt_state_decode::book::TwapTracker<_> as serde_core::de::Deserialize>::deserialize::__Visit (0x1c0a6c0)",
+        "component": "orderbook",
+        "target": "node115",
+        "start": 29402816,
+        "end": 29409648,
+        "target_body_sha256": "9817d78a6c2de054bba33475d460840b0d1b67db1496c47534827183d37cba88",
+        "source": {
+          "path": "research/work-items/RE-008-alt-walked-map-decoders/bodies.bin",
+          "encoding": "binary",
+          "offset": 0,
+          "length": 6832,
+          "body_sha256": "8fe680ee160f41a44be8a71afeef2220d87058f7c7261131bc05d15943107a65"
+        },
+        "source_kind": "first-party clean-room rebuild",
+        "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
+        "evidence": "research/work-items/RE-008-alt-walked-map-decoders/census.json",
+        "relocations": {
+          "path": "research/work-items/RE-008-alt-walked-map-decoders/census.json",
+          "pointer": [
+            "windows",
+            2,
+            "relocations"
+          ]
+        }
+      }
+    },
+    {
+      "component": "orderbook",
+      "target": "node115",
+      "start": 76368336,
+      "end": 76375168,
+      "target_body_sha256": "3438d6970908ab3de16261b9b8d7fee18562d1f07f793c059348799e356edb38",
+      "source": {
+        "path": "research/work-items/RE-006-twap-seq-1846b90/bodies.bin",
+        "encoding": "binary",
+        "offset": 15606,
+        "body_sha256": "3438d6970908ab3de16261b9b8d7fee18562d1f07f793c059348799e356edb38"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "evidence": "research/work-items/RE-006-twap-seq-1846b90/windows.json",
+      "relocations": null,
+      "boundary_basis": "Complete #115 TwapTracker FDE, CFI, LSDA and rustc 1.95.0 post-ThinLTO STT_FUNC with target-assisted ELF placement",
+      "id": "node115-alt-decode14-48d49d0",
+      "label": "<rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>>>::any_inner::<<alt_state_decode::book::TwapTracker<_> as serde_core::de::Deserialize>::deserialize::__Visit (0x48d49d0)",
+      "prior_candidate": {
+        "id": "node115-alt-decode14-48d49d0",
+        "label": "<rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>>>::any_inner::<<alt_state_decode::book::TwapTracker<_> as serde_core::de::Deserialize>::deserialize::__Visit (0x48d49d0)",
+        "component": "orderbook",
+        "target": "node115",
+        "start": 76368336,
+        "end": 76375168,
+        "target_body_sha256": "3438d6970908ab3de16261b9b8d7fee18562d1f07f793c059348799e356edb38",
+        "source": {
+          "path": "research/work-items/RE-008-alt-walked-map-decoders/bodies.bin",
+          "encoding": "binary",
+          "offset": 0,
+          "length": 6832,
+          "body_sha256": "8fe680ee160f41a44be8a71afeef2220d87058f7c7261131bc05d15943107a65"
+        },
+        "source_kind": "first-party clean-room rebuild",
+        "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
+        "evidence": "research/work-items/RE-008-alt-walked-map-decoders/census.json",
+        "relocations": {
+          "path": "research/work-items/RE-008-alt-walked-map-decoders/census.json",
+          "pointer": [
+            "windows",
+            4,
+            "relocations"
+          ]
+        }
+      }
+    },
+    {
+      "component": "orderbook",
+      "target": "node115",
+      "start": 76521696,
+      "end": 76528528,
+      "target_body_sha256": "ef14567f1c86665fef02f6328cd63c996dc591fb82394bea3c9c1c3adc8948bd",
+      "source": {
+        "path": "research/work-items/RE-006-twap-seq-1846b90/bodies.bin",
+        "encoding": "binary",
+        "offset": 23409,
+        "body_sha256": "ef14567f1c86665fef02f6328cd63c996dc591fb82394bea3c9c1c3adc8948bd"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "evidence": "research/work-items/RE-006-twap-seq-1846b90/windows.json",
+      "relocations": null,
+      "boundary_basis": "Complete #115 TwapTracker FDE, CFI, LSDA and rustc 1.95.0 post-ThinLTO STT_FUNC with target-assisted ELF placement",
+      "id": "node115-alt-decode14-48fa0e0",
+      "label": "<rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>>>::any_inner::<<alt_state_decode::book::TwapTracker<_> as serde_core::de::Deserialize>::deserialize::__Visit (0x48fa0e0)",
+      "prior_candidate": {
+        "id": "node115-alt-decode14-48fa0e0",
+        "label": "<rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>>>::any_inner::<<alt_state_decode::book::TwapTracker<_> as serde_core::de::Deserialize>::deserialize::__Visit (0x48fa0e0)",
+        "component": "orderbook",
+        "target": "node115",
+        "start": 76521696,
+        "end": 76528528,
+        "target_body_sha256": "ef14567f1c86665fef02f6328cd63c996dc591fb82394bea3c9c1c3adc8948bd",
+        "source": {
+          "path": "research/work-items/RE-008-alt-walked-map-decoders/bodies.bin",
+          "encoding": "binary",
+          "offset": 0,
+          "length": 6832,
+          "body_sha256": "8fe680ee160f41a44be8a71afeef2220d87058f7c7261131bc05d15943107a65"
+        },
+        "source_kind": "first-party clean-room rebuild",
+        "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
+        "evidence": "research/work-items/RE-008-alt-walked-map-decoders/census.json",
+        "relocations": {
+          "path": "research/work-items/RE-008-alt-walked-map-decoders/census.json",
+          "pointer": [
+            "windows",
+            6,
+            "relocations"
+          ]
+        }
+      }
+    },
+    {
+      "component": "orderbook",
+      "target": "node115",
+      "start": 51600128,
+      "end": 51606956,
+      "target_body_sha256": "f9012c369577d805bd44116e3b099ca4afe3f9b17ee18a4d0de1fd086ba902f9",
+      "source": {
+        "path": "research/work-items/RE-006-twap-seq-1846b90/bodies.bin",
+        "encoding": "binary",
+        "offset": 31212,
+        "body_sha256": "f9012c369577d805bd44116e3b099ca4afe3f9b17ee18a4d0de1fd086ba902f9"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "evidence": "research/work-items/RE-006-twap-seq-1846b90/windows.json",
+      "relocations": null,
+      "boundary_basis": "Complete #115 TwapTracker FDE, CFI, LSDA and rustc 1.95.0 post-ThinLTO STT_FUNC with target-assisted ELF placement",
+      "id": "node115-alt-decode8-3135b00",
+      "label": "<rmp_serde[47f5390e286b2be]::decode::Deserializer<rmp_serde[47f5390e286b2be]::decode::ReadRefReader<[u8]>>>::any_inner::<<alt_state_decode::book::TwapTracker<_> as serde_core::de:: (0x3135b00)",
+      "prior_candidate": {
+        "id": "node115-alt-decode8-3135b00",
+        "label": "<rmp_serde[47f5390e286b2be]::decode::Deserializer<rmp_serde[47f5390e286b2be]::decode::ReadRefReader<[u8]>>>::any_inner::<<alt_state_decode::book::TwapTracker<_> as serde_core::de:: (0x3135b00)",
+        "component": "orderbook",
+        "target": "node115",
+        "start": 51600128,
+        "end": 51606956,
+        "target_body_sha256": "f9012c369577d805bd44116e3b099ca4afe3f9b17ee18a4d0de1fd086ba902f9",
+        "source": {
+          "path": "research/work-items/RE-008-alt-exchange-book-records/bodies.bin",
+          "encoding": "binary",
+          "offset": 160443,
+          "length": 6828,
+          "body_sha256": "54c1524484a4be1a43a1a526fcb1ffd86173dc87fd89a70a7619dad002e15581"
+        },
+        "source_kind": "first-party clean-room rebuild",
+        "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
+        "evidence": "research/work-items/RE-008-alt-exchange-book-records/census.json",
+        "relocations": {
+          "path": "research/work-items/RE-008-alt-exchange-book-records/census.json",
+          "pointer": [
+            "windows",
+            150,
+            "relocations"
+          ]
+        }
+      }
+    },
+    {
+      "component": "orderbook",
+      "target": "node115",
+      "start": 52649744,
+      "end": 52656572,
+      "target_body_sha256": "87810c19ee48e68bfde0e5bb1cc571d1aa3f8a96337f4cea105efe6c1b10a663",
+      "source": {
+        "path": "research/work-items/RE-006-twap-seq-1846b90/bodies.bin",
+        "encoding": "binary",
+        "offset": 38040,
+        "body_sha256": "87810c19ee48e68bfde0e5bb1cc571d1aa3f8a96337f4cea105efe6c1b10a663"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "evidence": "research/work-items/RE-006-twap-seq-1846b90/windows.json",
+      "relocations": null,
+      "boundary_basis": "Complete #115 TwapTracker FDE, CFI, LSDA and rustc 1.95.0 post-ThinLTO STT_FUNC with target-assisted ELF placement",
+      "id": "node115-alt-decode8-3235f10",
+      "label": "<rmp_serde[47f5390e286b2be]::decode::Deserializer<rmp_serde[47f5390e286b2be]::decode::ReadRefReader<[u8]>>>::any_inner::<<alt_state_decode::book::TwapTracker<_> as serde_core::de:: (0x3235f10)",
+      "prior_candidate": {
+        "id": "node115-alt-decode8-3235f10",
+        "label": "<rmp_serde[47f5390e286b2be]::decode::Deserializer<rmp_serde[47f5390e286b2be]::decode::ReadRefReader<[u8]>>>::any_inner::<<alt_state_decode::book::TwapTracker<_> as serde_core::de:: (0x3235f10)",
+        "component": "orderbook",
+        "target": "node115",
+        "start": 52649744,
+        "end": 52656572,
+        "target_body_sha256": "87810c19ee48e68bfde0e5bb1cc571d1aa3f8a96337f4cea105efe6c1b10a663",
+        "source": {
+          "path": "research/work-items/RE-008-alt-exchange-book-records/bodies.bin",
+          "encoding": "binary",
+          "offset": 160443,
+          "length": 6828,
+          "body_sha256": "54c1524484a4be1a43a1a526fcb1ffd86173dc87fd89a70a7619dad002e15581"
+        },
+        "source_kind": "first-party clean-room rebuild",
+        "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
+        "evidence": "research/work-items/RE-008-alt-exchange-book-records/census.json",
+        "relocations": {
+          "path": "research/work-items/RE-008-alt-exchange-book-records/census.json",
+          "pointer": [
+            "windows",
+            160,
+            "relocations"
+          ]
+        }
+      }
+    }
+  ],
+  "comparisons": [
+    {
+      "start": 26253328,
+      "raw_sha256": "8fe680ee160f41a44be8a71afeef2220d87058f7c7261131bc05d15943107a65",
+      "raw_equal": 6476,
+      "placed_equal": 6832,
+      "fields": 94,
+      "market": "Spot"
+    },
+    {
+      "start": 25455504,
+      "raw_sha256": "5db3a9b9a12fd1a907f6b63f18a1660bacf86d3ea9a37811069371ff1db76c2f",
+      "raw_equal": 871,
+      "placed_equal": 971,
+      "fields": 27,
+      "market": "Spot"
+    },
+    {
+      "start": 29402816,
+      "raw_sha256": "8fe680ee160f41a44be8a71afeef2220d87058f7c7261131bc05d15943107a65",
+      "raw_equal": 6467,
+      "placed_equal": 6832,
+      "fields": 94,
+      "market": "Perp"
+    },
+    {
+      "start": 25454528,
+      "raw_sha256": "5db3a9b9a12fd1a907f6b63f18a1660bacf86d3ea9a37811069371ff1db76c2f",
+      "raw_equal": 871,
+      "placed_equal": 971,
+      "fields": 27,
+      "market": "Perp"
+    },
+    {
+      "start": 76368336,
+      "raw_sha256": "8fe680ee160f41a44be8a71afeef2220d87058f7c7261131bc05d15943107a65",
+      "raw_equal": 6474,
+      "placed_equal": 6832,
+      "fields": 94,
+      "market": "Spot"
+    },
+    {
+      "start": 75622800,
+      "raw_sha256": "5db3a9b9a12fd1a907f6b63f18a1660bacf86d3ea9a37811069371ff1db76c2f",
+      "raw_equal": 868,
+      "placed_equal": 971,
+      "fields": 27,
+      "market": "Spot"
+    },
+    {
+      "start": 76521696,
+      "raw_sha256": "8fe680ee160f41a44be8a71afeef2220d87058f7c7261131bc05d15943107a65",
+      "raw_equal": 6475,
+      "placed_equal": 6832,
+      "fields": 94,
+      "market": "Perp"
+    },
+    {
+      "start": 75623776,
+      "raw_sha256": "5db3a9b9a12fd1a907f6b63f18a1660bacf86d3ea9a37811069371ff1db76c2f",
+      "raw_equal": 869,
+      "placed_equal": 971,
+      "fields": 27,
+      "market": "Perp"
+    },
+    {
+      "start": 51600128,
+      "raw_sha256": "54c1524484a4be1a43a1a526fcb1ffd86173dc87fd89a70a7619dad002e15581",
+      "raw_equal": 6462,
+      "placed_equal": 6828,
+      "fields": 94,
+      "market": "Perp"
+    },
+    {
+      "start": 52649744,
+      "raw_sha256": "54c1524484a4be1a43a1a526fcb1ffd86173dc87fd89a70a7619dad002e15581",
+      "raw_equal": 6462,
+      "placed_equal": 6828,
+      "fields": 94,
+      "market": "Spot"
+    }
+  ]
+}
