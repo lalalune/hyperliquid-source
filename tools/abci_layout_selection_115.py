@@ -130,6 +130,8 @@ def fixed(data, va, expect):
 
 
 def call_target(data, va, kind):
+    if type(va) is not int or type(kind) is not str or kind not in ('slot', 'rel'):
+        raise ValueError('call address and kind must be exact')
     if kind == 'slot':
         raw = read_va(data, va, 6)
         if raw[:2] != b'\xff\x15':
