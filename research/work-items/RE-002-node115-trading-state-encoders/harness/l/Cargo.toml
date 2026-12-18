@@ -3,7 +3,12 @@ name = "trading_state_encoders"
 version = "0.0.0"
 edition = "2021"
 
+[[bin]]
+name = "trading_state_encoders_one"
+path = "src/one.rs"
+
 [features]
+probes = []
 inline-maps = []
 
 [dependencies]
@@ -14,3 +19,4 @@ rustc-hash = "2.1"
 serde_json = { version = "=1.0.154", features = ["raw_value", "unbounded_depth"] }
 chrono = { path = "../../../../../src/node115-base/vendor/chrono-0.4.38", default-features = false, features = ["serde"] }
 const-hex = { path = "../../../../../src/node115-db/vendor/const-hex-1.20.0" }
+tikv-jemallocator = "=0.6.0"

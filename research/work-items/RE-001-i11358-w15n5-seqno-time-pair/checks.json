@@ -1,0 +1,21 @@
+[
+  {
+    "command": [
+      "python3",
+      "-m",
+      "pytest",
+      "-q",
+      "tests/test_fde_extents.py"
+    ],
+    "exit": 0,
+    "log": "focused-tests.log"
+  },
+  {
+    "command": [
+      "make",
+      "catalogue-check"
+    ],
+    "exit": 2,
+    "log": "catalogue-check.log"
+  }
+]

@@ -1,0 +1,35 @@
+{
+  "artifact_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "component": {
+    "id": "bridge",
+    "name": "Bridge and withdrawals",
+    "patterns": [
+      "l1/bridge2.rs",
+      "l1/bridge_request.rs"
+    ],
+    "depends_on": [
+      "action-wire",
+      "assets"
+    ],
+    "scope": "Deposit/withdrawal requests and cross-chain signing",
+    "first_task": "Map message hashes, nonce lifecycle and validator signing threshold.",
+    "artifact": "node115",
+    "implementation_paths": [
+      "src/node115-bridge-event-name-decoder",
+      "src/node115-bridge-preimage",
+      "src/node115-bridge-request-abi",
+      "src/node115-bridge-request-mutation",
+      "src/node115-bridge-word-flatten",
+      "src/bridge"
+    ]
+  },
+  "seed_catalogue_items": [],
+  "seed_status": "No inferred reference-address seeds. Use node115 work-item records and its authenticated FDE index.",
+  "prior_candidate": {
+    "packet": "RE-010-i3917-bridge-rebuild-recursive-word-sizes",
+    "head_source_length": 150,
+    "head_target_length": 122,
+    "tail_source_length": 221,
+    "tail_target_length": 240
+  }
+}

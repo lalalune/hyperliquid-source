@@ -1,0 +1,155 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "rustc": "rustc 1.95.0 (59807616e 2026-04-14)",
+  "source_sha256": "8c846ec4cd056b5fd7b3546decc631301a44ad68cfc2f2b18cf4516e7db23806",
+  "target_extent": 173,
+  "source_extent": 230,
+  "source_body_sha256": "b1dec5fc302f5b1135532ba7b19888c2a0fc2c269d967a0b76719dc86b99d0f1",
+  "raw_equal": false,
+  "comparison": "unmatched",
+  "masks": [],
+  "two_build_bodies_equal": true,
+  "target_control_transfers": [
+    [
+      "0x613baa6",
+      "je",
+      "0x613bb20"
+    ],
+    [
+      "0x613bab5",
+      "jne",
+      "0x613bad0"
+    ],
+    [
+      "0x613bac0",
+      "jb",
+      "0x613baf5"
+    ],
+    [
+      "0x613badd",
+      "jbe",
+      "0x613baef"
+    ],
+    [
+      "0x613baf3",
+      "jae",
+      "0x613bac2"
+    ],
+    [
+      "0x613bafa",
+      "je",
+      "0x613bb20"
+    ],
+    [
+      "0x613bafc",
+      "call",
+      "0x6129b10"
+    ],
+    [
+      "0x613bb05",
+      "jne",
+      "0x613bb30"
+    ],
+    [
+      "0x613bb0b",
+      "jae",
+      "0x613bb20"
+    ],
+    [
+      "0x613bb14",
+      "jmp",
+      "0x613bac2"
+    ],
+    [
+      "0x613bb3b",
+      "jmp",
+      "0x613bac2"
+    ]
+  ],
+  "source_control_transfers": [
+    [
+      "0x11",
+      "je",
+      "0xc8"
+    ],
+    [
+      "0x2c",
+      "je",
+      "0x96"
+    ],
+    [
+      "0x3b",
+      "jbe",
+      "0x96"
+    ],
+    [
+      "0x9d",
+      "jae",
+      "0xca"
+    ],
+    [
+      "0xa6",
+      "je",
+      "0xc8"
+    ],
+    [
+      "0xae",
+      "call",
+      "qword ptr [rip]"
+    ],
+    [
+      "0xba",
+      "je",
+      "0xd6"
+    ],
+    [
+      "0xc6",
+      "jmp",
+      "0xca"
+    ],
+    [
+      "0xe4",
+      "jmp",
+      "0xca"
+    ]
+  ],
+  "source_relocations": [
+    {
+      "offset": 70,
+      "type": 2,
+      "symbol": ".LCPI0_0",
+      "addend": -4,
+      "section": ".rodata.cst8",
+      "symbol_data_hex": "000000000000e0c1"
+    },
+    {
+      "offset": 86,
+      "type": 2,
+      "symbol": ".LCPI0_1",
+      "addend": -4,
+      "section": ".rodata.cst8",
+      "symbol_data_hex": "0000c0ffffffdf41"
+    },
+    {
+      "offset": 121,
+      "type": 2,
+      "symbol": ".LCPI0_2",
+      "addend": -4,
+      "section": ".rodata.cst8",
+      "symbol_data_hex": "000000000000e041"
+    },
+    {
+      "offset": 176,
+      "type": 9,
+      "symbol": "estimate_after_kv",
+      "addend": -4,
+      "section": "SHN_UNDEF",
+      "symbol_data_hex": null
+    }
+  ],
+  "target_dynamic_relocations_in_body": [],
+  "tests_per_mode": 6,
+  "cartesian_cases_per_mode": 6720,
+  "compiled_mutants_rejected": 8,
+  "target_byte_corruptions_rejected": 173
+}

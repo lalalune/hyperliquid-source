@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Zero-peeking independent relocation placement for 80 node #115 `orderbook`
+"""Relocation placement (values decoded from #115 sections) for 80 node #115 `orderbook`
 windows (Issue #3915, Wave 1).
 
 Scope (80 active `orderbook` windows, 39,268 B total):
@@ -9,8 +9,8 @@ Scope (80 active `orderbook` windows, 39,268 B total):
     (origin `RE-006-node115-stream-e1-thinlto-byte-matches/main.rs`, rustc +1.95.0,
     0 external crates).
 
-Strictly zero-peeking placement (ZERO target `.text` reads before all placements
-are frozen):
+Placement reads no target `.text` before all placements are frozen; the values
+come from other #115 sections and registered windows:
   1. Pure ELF `.plt`/`.plt.sec` indirect jump -> `.rela.plt` (`_Unwind_Resume`).
   2. Pure ELF `.rela.dyn` `R_X86_64_GLOB_DAT` (`memcpy`).
   3. Pure ELF `.rela.dyn` `R_X86_64_RELATIVE` GOT -> unique registered
@@ -343,7 +343,7 @@ def resolve_relocation(
     sym_to_got: dict[str, list[int]],
     sym_to_plt: dict[str, int],
 ) -> tuple[int, str] | None:
-    """Strictly zero-peeking resolver (never touches target `.text`)."""
+    """Resolver that never reads target `.text`; values come from other #115 sections."""
     rt = rel["kind"]
     sym = rel.get("symbol", "")
     if rt == 4 and sym in PLT_SYMS and sym in sym_to_plt:
@@ -375,7 +375,7 @@ def place_all(
     fnd_by_id: dict[str, dict],
     va_shift: int = 0,
 ) -> tuple[bytes, list[dict], dict]:
-    """Phase 1 (zero-peeking): freeze all placed bodies using ONLY non-.text ELF sections + foundation."""
+    """Phase 1 (no target .text reads): freeze all placed bodies using ONLY non-.text ELF sections + foundation."""
     ro_data, ro_va, target_to_got, sym_to_got, sym_to_plt = parse_non_text_elf_tables(raw, secs)
     bcache: dict[str, bytes] = {}
     placed_chunks: list[bytes] = []

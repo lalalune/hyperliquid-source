@@ -58,7 +58,7 @@ Of the 193, 149 are compared (64,294 B: 101 raw-equal, 48 equal outside relocati
 - Declaring one seed with the wrong argument index produces conflicts and is rejected.
 - The search stopped at three library functions, all `core` panic helpers. They are recorded, so later registry
   edits cannot move the set.
-- 38 registered serialization windows are outside the inventory, all copies from the exact-copy packet (see below).
+- No registered serialization window is outside the inventory (38 exact-copy windows were moved to their owners; see below).
 - Not covered: a codec that was inlined completely into a non-codec caller, and a codec with no call to or from
   any other codec and no fork `Location`. Neither kind was searched for.
 
@@ -88,12 +88,14 @@ No body changed, so compared bytes of the whole node are the same. The correctio
 out of first-party serialization.
 
 [RE-001-node115-exact-copy-registration](../RE-001-node115-exact-copy-registration/README.md) places copies by their
-own evidence and otherwise keeps the owner of the source window. 38 of its windows still carry serialization from the
+own evidence and otherwise keeps the owner of the source window. 38 of its windows carried serialization from the
 windows above or from other non-codec bodies, and none is in this inventory; `closure.py` prints them. 13 are exact
 copies (five `core` bodies, eight forwarders). 25 are copies with other data: nine have the code of
 `<&IntegerType as Debug>` over other name tables, so they are `Debug` for other fieldless enums, and 16 are forwarders
-that load other type names. None of them is a serialization function. Their placement belongs to that packet and is
-left to it.
+that load other type names. None of them is a serialization function. They are now placed in that packet by its
+`own-name` rule (`NAMED` in its `owners.py`): the type name a forwarder loads, the first variant name of the table a
+`Debug` copy indexes (h2, std `io::ErrorKind`, the order `Tif`), or the rust-core tag of the source window. Its
+`search.py --check` verifies each name against node 115.
 
 ## Limits and next step
 

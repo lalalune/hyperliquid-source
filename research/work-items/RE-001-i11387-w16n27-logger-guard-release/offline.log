@@ -1,0 +1,39 @@
+
+running 1 test
+test debt_and_reference_boundaries ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+Target #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Capstone 5.0.7 pyelftools 0.33
+release 0x4740f60 complete FDE length 52 9c919f28daefad5a8c04d7fc1668676f4a59feb62f8645053b846e4306d8f26a
+caller 0x4740700 complete FDE length 178 a4da12db1d6b387175771eb3baa1587405409be8c6411aab18cc104dc0e50137
+slow 0x474b3f0 complete FDE length 417 5e64fed2003309a2ec3ca73e8a0c649490b69c2560a1cbe7274e9f2c36d4899c
+0x4740f60 488b4f08 mov rcx, qword ptr [rdi + 8]
+0x4740f64 48c7470800000000 mov qword ptr [rdi + 8], 0
+0x4740f6c 4885c9 test rcx, rcx
+0x4740f6f 7413 je 0x4740f84
+0x4740f71 488b07 mov rax, qword ptr [rdi]
+0x4740f74 4883c010 add rax, 0x10
+0x4740f78 ba03000000 mov edx, 3
+0x4740f7d f0480fb111 lock cmpxchg qword ptr [rcx], rdx
+0x4740f82 740f je 0x4740f93
+0x4740f84 488b07 mov rax, qword ptr [rdi]
+0x4740f87 f048ff08 lock dec qword ptr [rax]
+0x4740f8b 7506 jne 0x4740f93
+0x4740f8d ff25bd9fda01 jmp qword ptr [rip + 0x1da9fbd]
+0x4740f93 c3 ret
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+Unlinked SHA256 d242e53338e9635c0fa199f23732eec311dad8603a81d672ba646792fced33f1 raw difference offsets [47, 48, 49, 50]
+One R_X86_64_GOTPCREL at +47 -> 0x64eaf50 linked SHA256 9c919f28daefad5a8c04d7fc1668676f4a59feb62f8645053b846e4306d8f26a no masks
+PASS: every body byte corrupted in candidate and target; both extent controls; redirected GOT
+PASS: source mutation rejected: data, 3, -> data, 4,
+PASS: source mutation rejected: byte_add(16) -> byte_add(8)
+PASS: source mutation rejected: fetch_sub(1, -> fetch_sub(2,
+PASS: 24 branch/boundary fixtures; no captured executable run

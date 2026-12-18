@@ -92,3 +92,8 @@ remain inferred. Panic file placements, helper implementations, vtables
 outside the window, complete unwind encoding, link layout and other callers
 remain unverified. No gate change. Next compare the allocator decisions
 with the caller and price helpers built together under ThinLTO.
+
+The registered window is a same-extent comparison with 13 non-relocation
+register differences, not a match. Its label says "unmatched same-extent
+candidate", as the catalogue test requires for every row that is not
+relocation-qualified.

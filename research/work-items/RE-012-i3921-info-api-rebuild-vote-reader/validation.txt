@@ -1,0 +1,33 @@
+Reference: 75ac873a2a21732445f18a81b10253ae1b1e398e, codex/next-15-42.
+All shell work via ./run in the assigned private Linux checkout; no networking.
+
+make doctor verify >work/w15n42/doctor-verify.log 2>&1
+Exit 2. Doctor completed, rustc 1.95 available; Ghidra and rustc 1.94 absent.
+Target #115 SHA-256/signature passed; imported files/pins passed.
+verify_packets: Packet file digest mismatch: ../../../src/node115-base/src/l1_map.rs
+make: *** [Makefile:14: verify] Error 1
+Existing source and prior packet left untouched.
+
+python3 -B research/work-items/RE-012-i3921-info-api-rebuild-vote-reader/replay.py
+Exit 0. Retained stdout in offline.log. Two compiler builds, three Rust tests
+per build, 10 Rust mutation rejections, 10 semantic operand mutation rejections,
+4 extent rejection controls. Fresh body and relocation records agree across
+both source paths. Compiler candidate 338 bytes versus native 341: mismatch.
+No masks, target-byte transplantation, source execution of artifact or coverage claim.
+
+Python copytree/copyfile isolated-root check:
+Two fresh absolute roots under work/isolated-vote-reader-*/root-a and
+work/isolated-vote-reader-*/another-root-b contain only packet source/evidence
+and artifacts/node/115/hl-node. Ran the same no-argument replay from each root.
+Both exit 0; complete comparison JSON equality checked, including object body
+and actual relocation entries, independent of any Cargo hashes.
+
+make verify >work/w15n42/final-verify.log 2>&1
+Exit 2, same existing l1_map.rs packet digest mismatch after target/import checks.
+No failure bypass or out-of-scope repair. Full-suite/catalogue coordinator-owned.
+make reproduce not applicable: no inventory or literal analysis changed or
+interpreted. Selection used focused query/call/FDE records and empty seed list.
+
+Initial staged diff check detected trailing whitespace on the disassembled ret
+line. Removed that whitespace, refreshed manifest; staged diff check passed.
+Packet sha256sum -c MANIFEST.sha256 passed for all nine content files.

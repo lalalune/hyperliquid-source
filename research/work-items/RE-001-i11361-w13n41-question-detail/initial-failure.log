@@ -1,0 +1,8 @@
+Traceback (most recent call last):
+  File "/home/user/jobs/7/research/work-items/RE-001-i11361-w13n41-question-detail/replay.py", line 45, in <module>
+    e=json.loads((P/'evidence.json').read_text());code=verify(e)
+                                                       ^^^^^^^^^
+  File "/home/user/jobs/7/research/work-items/RE-001-i11361-w13n41-question-detail/replay.py", line 39, in verify
+    slot,info,target=struct.unpack('<QQq',raw);assert (slot,info,target)==(int(r['slot'],16),8,int(r['target'],16))
+                                                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError

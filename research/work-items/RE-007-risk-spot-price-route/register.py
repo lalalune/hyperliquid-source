@@ -13,7 +13,7 @@ record = str(here / "records.json")
 body = str(here / "route.bin")
 r = json.loads(Path(record).read_bytes())
 window = dict(id="node115-risk-spot-route-3bf61d0", component="risk", target="node115",
-              label="Spot clearinghouse direct or two-leg price selection, partial (0x3bf61d0)",
+              label="Spot clearinghouse direct or two-leg price selection, unmatched same-extent candidate, 13 register differences (0x3bf61d0)",
               start=r["start"], end=r["end"], target_body_sha256=r["target_body_sha256"],
               source_kind="first-party clean-room rebuild",
               boundary_basis="Complete node #115 .eh_frame FDE, 32 CFI rows equal to rustc 1.95.0 route",

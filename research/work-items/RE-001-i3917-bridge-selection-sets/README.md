@@ -54,3 +54,11 @@ and is attributed to `l1-shared`.
 `python3 verify.py` compares the committed compiler output with #115. `--build` compiles both programs twice first
 with rustc 1.95.0, opt-level 3, overflow checks and thin LTO; the wrapper flag needs `RUSTC_BOOTSTRAP=1`, which
 `verify.py` sets. Output with the rejected corruptions: `offline.log`.
+## Attribution update (2026-12-17, issue #3924)
+
+The nine `sets` windows (eight `BTreeSet<Key>::from_iter` and the insertion sort, 2,579 bytes) are std generics, so they are now
+registered as `foundation` with dependency `rust-alloc` (the collects) and `rust-core` (the sort), like the other sysroot
+monomorphs in the registry, and no longer as first-party `action-dispatch` code. `functions.py` carries the tags,
+`records.json` was rewritten by `report()` from the unchanged `bodies.bin`, and the match results are unchanged. Evidence:
+[RE-010-node115-action-dispatch-owner-corrections](../RE-010-node115-action-dispatch-owner-corrections/README.md).
+The two address sets keep their owners here; they are std generics too and are left to their lanes.
