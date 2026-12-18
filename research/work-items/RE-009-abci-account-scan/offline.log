@@ -1,0 +1,31 @@
+RE-009 #3923 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+0x5b3c490 calls 0x5921e20
+0x59221f7 calls 0x55ffa50
+0x5b361e0 calls 0x5921480
+0x5921857 calls 0x55ffa50
+excluded 0x2c6f7c0 redirect to 0x2390650 rejected
+0x55ffa50 raw 561 / 565 outside 561 mask survivors 4 placed survivors 0 unwind equal hits 2
+0x194 0x513f720 .text._ZN108_$LT$alloc..collections..btree..map..Iter$LT$K$C$V$GT$$u20$as$u20$core..iter..traits..iterator..Iterator$GT$4next
+0x513f720 raw 536 / 552 outside 536 mask survivors 16 placed survivors 0 unwind equal hits 3
+0x20d 0x64a3718 /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/navigate.rs:534:47
+0x213 0x64df830 _RNvNtCsgEmfK2I1SDS_4core6option13unwrap_failed
+0x21c 0x64a2068 /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/navigate.rs:161:36
+0x222 0x64df830 _RNvNtCsgEmfK2I1SDS_4core6option13unwrap_failed
+excluded 0x2c6f7c0 redirect to 0x2390650 rejected
+0x55ffa50 raw 561 / 565 outside 561 mask survivors 4 placed survivors 0 unwind equal hits 2
+0x194 0x513f720 .text._ZN108_$LT$alloc..collections..btree..map..Iter$LT$K$C$V$GT$$u20$as$u20$core..iter..traits..iterator..Iterator$GT$4next
+0x513f720 raw 536 / 552 outside 536 mask survivors 16 placed survivors 0 unwind equal hits 3
+0x20d 0x64a3718 /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/navigate.rs:534:47
+0x213 0x64df830 _RNvNtCsgEmfK2I1SDS_4core6option13unwrap_failed
+0x21c 0x64a2068 /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/navigate.rs:161:36
+0x222 0x64df830 _RNvNtCsgEmfK2I1SDS_4core6option13unwrap_failed
+without inline 565 bytes, differences [26, 44, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77, 78, 79, 80, 81, 82, 83, 84, 85, 86, 87, 88, 89, 90, 91, 92, 93, 94, 95, 96, 97, 98, 99, 100, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112, 113, 114, 115, 116, 117, 118, 119, 120, 121, 122, 123, 124, 126, 128, 129, 130, 131, 132, 133, 134, 135, 136, 137, 138, 139, 140, 141, 143, 144, 145, 146, 147, 148, 149, 150, 151, 153, 154, 155, 156, 157, 158, 159, 160, 161, 163, 164, 165, 166, 167, 168, 169, 171, 172, 173, 174, 175, 176, 177, 178, 179, 180, 181, 182, 183, 184, 185, 186, 187, 188, 189, 190, 191, 192, 193, 194, 195, 196, 197, 198, 199, 200, 201, 202, 203, 204, 205, 206, 207, 210, 211, 212, 213, 214, 215, 216, 217, 218, 219, 220, 221, 222, 223, 224, 225, 226, 227, 228, 229, 230, 231, 232, 233, 234, 235, 236, 237, 238, 239, 241, 242]
+bodies.bin d4f4bec18ba132ba726cc8ddd3ebc550d4204424f5bd4643133145920100c991
+census.json 5dc6adff82ff73f78ed7ee53fe4cb842f110e3c0127376c0c201733627d357df
