@@ -216,6 +216,8 @@ def ensure_no_fde_overlap(fde, all_fdes):
 
 
 def read_va(data, secs, address, length, executable=False):
+    if type(data) is not bytes:
+        raise ValueError('file-backed range input must be exact bytes')
     _, off = mapping(secs, address, length, executable)
     if off + length > len(data):
         raise ValueError('mapping extends beyond file')
