@@ -364,7 +364,7 @@ def parse_lsda(data, secs, fde):
 
 
 def callsite_witness(rows, site, length):
-    if length <= 0:
+    if type(site) is not int or type(length) is not int or length <= 0:
         raise ValueError('invalid call length')
     partial = [r for r in rows if site < r[2] and r[1] < site + length
                and not (r[1] <= site and site + length <= r[2])]
