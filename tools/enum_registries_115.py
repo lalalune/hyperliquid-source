@@ -85,6 +85,10 @@ FIELD_BYTES = {t: w for t, (_, _, w) in TYPES.items()}
 
 
 def _registry_for_type(option_type):
+    # The OptionType is an exact integer key: True/13.0 must not
+    # alias a registered type through hash/equality.
+    if type(option_type) is not int:
+        raise ValueError("option_type must be an exact integer")
     _, address, _ = TYPES[option_type]
     return UNORDERED[address]
 
@@ -97,6 +101,8 @@ def parse(option_type, name):
     (element_count > 20) has identical lookup semantics.
     """
     registry = _registry_for_type(option_type)
+    if type(name) is not str:
+        raise ValueError("name must be an exact string")
     if len(registry) > HASH_THRESHOLD:
         return _hash_lookup(registry, name)
     return _linear_lookup(registry, name)
@@ -128,6 +134,8 @@ def serialize(option_type, value):
     and compares ``cmp 0x28(%rsi),%eax`` (0x60bb187/0x60bb1ac), so
     bits above the field width never reach the compare.
     """
+    if type(value) is not int:
+        raise ValueError("value must be an exact integer")
     value &= (1 << (8 * FIELD_BYTES[option_type])) - 1
     registry = _registry_for_type(option_type)
     for name in reversed(list(registry)):
