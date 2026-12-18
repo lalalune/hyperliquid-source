@@ -21,6 +21,14 @@ def _load_sharded_registry(root_path, reg_path="research/byte-windows.json"):
     return _bp.load_registry(_root, reg_path)
 
 
+def _prior_candidates(window):
+    """Yield every retained alternative, including older nested alternatives."""
+    prior = window.get("prior_candidate")
+    while prior is not None:
+        yield prior
+        prior = prior.get("prior_candidate")
+
+
 REPO_ROOT = Path(__file__).resolve().parents[1]
 PACKET_DIR = REPO_ROOT / "research/work-items/RE-012-i3911-lz4-error-and-limited-display"
 sys.path.insert(0, str(REPO_ROOT / "tools"))
@@ -76,12 +84,18 @@ class TestTransportLz4ErrorAndLimitedDisplay115(unittest.TestCase):
         packet_rel = "research/work-items/RE-012-i3911-lz4-error-and-limited-display"
         existing_ids = {w["id"] for w in base_reg["windows"]}
         new_ids = {r["id"] for r in doc["records"]}
+        prior_owners = {
+            prior["id"]: (window, prior)
+            for window in base_reg["windows"]
+            for prior in _prior_candidates(window)
+            if "id" in prior
+        }
 
         if not new_ids.issubset(existing_ids):
             base_reg["evidence_sha256"][f"{packet_rel}/bodies.bin"] = bodies_sha
             base_reg["evidence_sha256"][f"{packet_rel}/records.json"] = records_sha
             # Only an identical node #115 FDE twin can give way to this candidate.
-            # Keep every other overlap for load_coverage to reject.
+            # A reviewed prior_candidate stays with its canonical owner and adds no second window.
             twins = {
                 (f"node115-fde-twin-{r['start']:x}", r["start"], r["end"], r["target_body_sha256"])
                 for r in doc["records"] if r["id"] not in existing_ids
@@ -122,6 +136,12 @@ class TestTransportLz4ErrorAndLimitedDisplay115(unittest.TestCase):
                 }
                 if r["dependency"] is not None:
                     win["dependency"] = r["dependency"]
+                if r["id"] in prior_owners:
+                    owner, prior = prior_owners[r["id"]]
+                    self.assertEqual(prior, win, f"Drifted prior_candidate metadata: {r['id']}")
+                    for key in ("start", "end", "target_body_sha256"):
+                        self.assertEqual(owner[key], win[key], f"Wrong canonical owner: {r['id']}")
+                    continue
                 base_reg["windows"].append(win)
 
         staged_dir = REPO_ROOT / "work/i3911"
@@ -136,7 +156,11 @@ class TestTransportLz4ErrorAndLimitedDisplay115(unittest.TestCase):
 
         by_id = {w["id"]: w for w in cov["windows"]}
         for r in doc["records"]:
-            row = by_id[r["id"]]
+            row_id = r["id"]
+            if row_id not in by_id:
+                self.assertIn(row_id, prior_owners, f"Missing candidate and prior_candidate: {row_id}")
+                row_id = prior_owners[row_id][0]["id"]
+            row = by_id[row_id]
             self.assertTrue(row["relocation_qualified"], f"Failed qualification: {r['id']}")
             self.assertEqual(row["non_relocation_difference_offsets"], [])
             self.assertEqual(row["bytes"], r["length"])
