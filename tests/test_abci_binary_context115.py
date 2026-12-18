@@ -277,6 +277,20 @@ class BinaryContextTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'unmapped'):
             subject.read_va(data, [dict(row, flags=0)], 0x100, 1)
 
+    def test_read_va_requires_exact_bytes_data(self):
+        class FakeBytes(bytes):
+            pass
+        row = {'type': 1, 'flags': 2, 'address': 0x100, 'offset': 0, 'size': 6}
+        self.assertEqual(subject.read_va(b'abcdef', [row], 0x100, 6),
+                         (b'abcdef', 0))
+        for bad in (bytearray(b'abcdef'), FakeBytes(b'abcdef'),
+                    memoryview(b'abcdef')):
+            with self.subTest(data=type(bad).__name__):
+                with self.assertRaises(ValueError):
+                    subject.read_va(bad, [row], 0x100, 6)
+        with self.assertRaises(ValueError):
+            subject.read_va(b'abcdef', [row], 0x106, 1)
+
     def test_name_sections_are_unique_and_file_backed(self):
         row = {'name': '.x', 'type': 1}
         self.assertEqual(subject.named_section([row], '.x'), row)

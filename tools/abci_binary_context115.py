@@ -160,6 +160,8 @@ def named_section(secs, name):
 
 def read_va(data, secs, va, size):
     """Read one unambiguous allocated, file-backed section without NOBITS."""
+    if type(data) is not bytes:
+        raise ValueError('file-backed range input must be exact bytes')
     if type(va) is not int or type(size) is not int or va < 0 or size <= 0:
         raise ValueError('invalid virtual-address range')
     end = va + size
