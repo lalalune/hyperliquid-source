@@ -12,7 +12,7 @@ def readers():
     return {r['start']:r for m in ROOTS for r in data[m][:2]}
 
 
-def extract(root,mode):
+def extract(root,mode,*,helpers=None,helpers_by_va=None,units=16):
     objects = []
     defs = defaultdict(list)
     roots = {}
@@ -25,12 +25,19 @@ def extract(root,mode):
                 defs[ob.symbol(s)].append((ob,i,v,n))
             if kind!=2 or not i or not n:
                 continue
+            if helpers is not None:
+                h = helpers.get((len(objects)-1,i))
+                if h is not None:
+                    require(v==0 and ob.body(i,v,n)[0].hex()==helpers_by_va[h]['code'],'helper body')
+                    roots[h] = ob,i,v,n
+                continue
             for h in ROOTS[mode]:
                 if 2*n==len(rows[h]['code']) and ob.section(i)[v:v+n].hex()==rows[h]['code']:
                     if demangle(ob.symbol(s)) in rows[h]['symbols']:
                         require(h not in roots,'ambiguous root')
                         roots[h] = ob,i,v,n
-    require(len(objects)==16 and set(roots)==set(ROOTS[mode]),'missing reader')
+    expected = ROOTS[mode] if helpers is None else helpers.values()
+    require(len(objects)==units and set(roots)==set(expected),'missing reader')
 
     def resolve(ob,s):
         _,_,i,v,n = ob.syms[s]
@@ -119,7 +126,8 @@ def dispatch(raw,h,dest,offsets):
     return raw==b''.join(struct.pack('<i',h+x-dest) for x in offsets)
 
 
-def verify(data,im,node):
+def verify(data,im,node,*,helper_rows=None):
+    rows = readers() if helper_rows is None else helper_rows
     require(set(map(int,data))==set(rows),'roots')
     observations = {}
     for h,row in rows.items():
@@ -178,6 +186,8 @@ def verify(data,im,node):
         print(hex(h),len(out),dict(Counter(r['kind'] for r in refs.values())),
               'dispatch entries',sum(len(r.get('offsets',[])) for r in refs.values()))
         observations[h] = out
+    if helper_rows is not None:
+        return observations
     for h,a,b in [(0x2097210,515,620),(0x2115190,469,564),(0x20affa0,485,638),(0x20f4fe0,417,583)]:
         first,second = (observations[h][t] for t in (a,b))
         offsets = data[str(h)][str(a)]['offsets']

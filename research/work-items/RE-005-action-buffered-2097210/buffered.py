@@ -24,7 +24,7 @@ SELECT = {
 }
 
 
-def extract(root, mode, im, *, cleanup=False, selection=SELECT, trace=False):
+def extract(root, mode, im, *, cleanup=False, selection=SELECT, trace=False, units=16):
     """Resolve section-local references by section and offset, including aliases."""
     objects = {}
     definitions = {}
@@ -48,7 +48,7 @@ def extract(root, mode, im, *, cleanup=False, selection=SELECT, trace=False):
         for sym,(_,kind,i,o,n) in enumerate(obj.syms):
             if sym>=objects[obj] and kind==2 and n and (obj,i,o) in definitions:
                 global_defs.setdefault(obj.symbol(sym),[]).append((obj,i,o))
-    require(len(objects)==16 and sorted(t[0] for t in todo)==sorted(ROOTS[mode]),'build roots')
+    require(len(objects)==units and sorted(t[0] for t in todo)==sorted(ROOTS[mode]),'build roots')
     todo.sort(key=lambda item:item[0])
     if trace and mode=='rmp':
         variant, = [key for key,(names,n) in definitions.items() if n==132 and

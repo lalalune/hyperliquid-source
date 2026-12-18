@@ -40,6 +40,37 @@ fi
 if [[ ${2:-decimal} == cleanup ]]; then
   sed -i '/^    #\[cfg(feature = "json")\]$/{N;/use_it::<Untagged>/s/.*\n//;}' "$out/$base/harness/l/src/content.rs"
 fi
+case ${2:-decimal} in
+  map-8|map-12|map-14|map-20|map-24|map-28|map-32)
+    modes=(json)
+    export CARGO_PROFILE_RELEASE_CODEGEN_UNITS=${2#map-}
+    ;;
+  map-u32|map-u16|map-u8)
+    modes=(json)
+    sed -i "s/pub enum Twins { G(/pub enum Twins { W(Vec<${2#map-}>), G(/" "$out/$base/harness/l/src/content.rs"
+    ;;
+  map-borrow-u32|map-borrow-u16|map-borrow-u8)
+    modes=(json)
+    sed -i "s/pub enum Untagged { A(/pub enum Untagged { W(Vec<${2#map-borrow-}>), A(/" "$out/$base/harness/l/src/content.rs"
+    ;;
+  map-BackstopLiquidator|map-PriorityTracker|map-CloidTracker)
+    modes=(json)
+    sed -i "s/both::<${2#map-}>(b);//" "$out/$base/harness/l/src/exch.rs"
+    ;;
+  map-inline)
+    modes=(json)
+    export CARGO_PROFILE_RELEASE_CODEGEN_UNITS=24
+    sed -i '/^pub fn run(b:/i #[inline(always)]' "$out/$base/harness/l/src/records.rs"
+    ;;
+  map-extra)
+    modes=(json)
+    sed -i "s/pub enum Twins { G(/pub enum Twins { Gas(votes::GasAuctionChangeParams), Rate(votes::NewPriorityRateDelayParams), G(/" "$out/$base/harness/l/src/content.rs"
+    ;;
+  map-less)
+    modes=(json)
+    sed -i "s/pub enum Untagged { A(CreateVaultAction), /pub enum Untagged { /" "$out/$base/harness/l/src/content.rs"
+    ;;
+esac
 for f in "${modes[@]}"; do
   CARGO_TARGET_DIR="$out/$f" cargo +1.95.0 rustc -p family_b_bin --bin family_b_bin -q --release --offline --locked --target x86_64-unknown-linux-gnu --manifest-path "$out/$base/harness/Cargo.toml" --features "$f,content" -- -C linker=/usr/bin/true
 done
