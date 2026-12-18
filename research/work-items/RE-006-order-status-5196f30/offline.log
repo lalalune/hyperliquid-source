@@ -1,0 +1,284 @@
+RE-006 #3915 Linux x86-64 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 pyelftools 0.33 capstone 5.0.7
+rustc 1.95.0 (59807616e 2026-04-14)
+Cargo.toml 1adb188319f8b369cd44d4f2e4e3537d70ce2de5309ec82e2e2f622819e612a2
+Cargo.lock d1c342d118a5095284e83b9fd723e815126fe18494906e29373fec47ceb1331a
+src/main.rs 0a7d4349060cbb926f040fd2979fe3656ffd841885c679287d85fb670447ecd1
+caller 0x25947d0 0x2594950 0x259488a jmp e9b1d6e6ff -> 0x2401f40
+caller 0x2402560 0x240282b 0x2402664 call e807fbffff -> 0x2402170
+caller 0x25db0d0 0x25db1e2 0x25db155 call e8c6f7ffff -> 0x25da920
+caller 0x2ec7570 0x2ec774a 0x2ec764d call e82e7a0100 -> 0x2edf080
+caller 0x4497bc0 0x4497d57 0x4497d17 call e8e4f5ffff -> 0x4497300
+caller 0x4497d60 0x44981e7 0x4497ee6 call e8c5f4ffff -> 0x44973b0
+caller 0x449c470 0x449c73b 0x449c574 call e8b7f9ffff -> 0x449bf30
+caller 0x520c6d0 0x520c806 0x520c755 jmp e92660f8ff -> 0x5192780
+caller 0x506af10 0x506b0ea 0x506afed call e83e781200 -> 0x5192830
+caller 0x5083390 0x5083479 0x5083402 call e809f61000 -> 0x5192a10
+caller 0x5073030 0x50731b0 0x50730ea jmp e9413e1200 -> 0x5196f30
+0x2401f40 0x2402019 _ZN27hl_node115_serialize_census1_98_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$hl_node115_serialize_census..SerEnumFam70$GT$9serialize17h6b274f10fcb8c9eaE hl_node115_serialize_census-1972050d219de121.hl_node115_serialize_census.c416a990ede80bbd-cgu.01.rcgu.o census offset 830
+  names ['tp', 'sl']
+  CIE 1400000000000000017a5200017810011b0c070890010000 unplaced FDE 1c000000f4ca000000000000d900000000410e10830202770e08410e10000000
+  FDE 0xd089d0 1c000000fc1a060068956f01d900000000410e10830202770e08410e10000000
+  RELA 0x28 2 -4 0x5ed23b sl
+  RELA 0x4c 2 -4 0x5ed239 tp
+  RELA 0x59 4 -4 0x25bf330 _ZN10serde_json3ser27format_escaped_str_contents17hb27832705703b2c6E.llvm.15913134284222965986
+  RELA 0x8d 4 -4 0x231e050 _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h16b08180898daf56E
+  RELA 0xab 4 -4 0x231e050 _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h16b08180898daf56E
+  RELA 0xcc 4 -4 0x231e050 _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h16b08180898daf56E
+  object c446424db0d781515c04ca989970e01f64ce3dc4c6e1e8028d71b94d5fe9c0d8 unequal [40, 41, 42, 43, 76, 77, 78, 79, 89, 90, 91, 141, 142, 143, 144, 171, 172, 173, 174, 204, 205, 206, 207]
+  previous f323a7093e389b8d9bdb00daa60a3406940c3ac3f0f7318a1e4439bf6898549a unequal [40, 41, 42, 43, 76, 77, 78, 79]
+  placed b5d722a5193910410fbb3821affb7a55cba5800cb119cf7b16270cdcaf17bd5c 217 unequal []
+0x2402170 0x2402249 _ZN27hl_node115_serialize_census1_98_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$hl_node115_serialize_census..SerEnumFam70$GT$9serialize17h6b274f10fcb8c9eaE hl_node115_serialize_census-1972050d219de121.hl_node115_serialize_census.c416a990ede80bbd-cgu.01.rcgu.o census offset 1380
+  names ['tp', 'sl']
+  CIE 1400000000000000017a5200017810011b0c070890010000 unplaced FDE 1c000000f4ca000000000000d900000000410e10830202770e08410e10000000
+  FDE 0xd08a1c 1c000000481b06004c976f01d900000000410e10830202770e08410e10000000
+  RELA 0x28 2 -4 0x5ed23b sl
+  RELA 0x4c 2 -4 0x5ed239 tp
+  RELA 0x59 4 -4 0x25bf330 _ZN10serde_json3ser27format_escaped_str_contents17hb27832705703b2c6E.llvm.15913134284222965986
+  RELA 0x8d 4 -4 0x231e050 _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h16b08180898daf56E
+  RELA 0xab 4 -4 0x231e050 _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h16b08180898daf56E
+  RELA 0xcc 4 -4 0x231e050 _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h16b08180898daf56E
+  object c446424db0d781515c04ca989970e01f64ce3dc4c6e1e8028d71b94d5fe9c0d8 unequal [40, 41, 42, 43, 76, 77, 78, 79, 89, 90, 91, 141, 142, 143, 144, 171, 172, 173, 174, 204, 205, 206, 207]
+  previous f83a888df832ae5054fa54463f44d0591b53fda9e72ac6fdedbe409998b9fc87 unequal [40, 41, 42, 43, 76, 77, 78, 79]
+  placed 0b10f9c9258a784349adb790c387e9e60b2d48b8abb095c9b9455217596ee30d 217 unequal []
+0x25da920 0x25da9c5 _ZN27hl_node115_serialize_census1_98_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$hl_node115_serialize_census..SerEnumFam28$GT$9serialize17h3cd185f9bb1c99cdE hl_node115_serialize_census-1972050d219de121.hl_node115_serialize_census.c416a990ede80bbd-cgu.01.rcgu.o census offset 5658
+  names ['Alo', 'Ioc', 'Gtc', 'FrontendMarket', 'LiquidationMarket']
+  CIE 1400000000000000017a5200017810011b0c070890010000 unplaced FDE 24000000305d000000000000a500000000420e10410e18410e2083038e02029d0e18410e10420e08
+  FDE 0xd2b5c4 24000000f046080054f38a01a500000000420e10410e18410e2083038e02029d0e18410e10420e08
+  table 0x5f0038 0fa9fe0159a9fe0134a9fe013da9fe0118a9fe01 arms [39, 113, 76, 85, 48]
+  RELA 0x1a 2 -4 0x5f0038 table
+  RELA 0x2a 2 -4 0x5f145e Alo
+  RELA 0x33 2 -4 0x5f1475 LiquidationMarket
+  RELA 0x40 4 -4 0x25e8750 _ZN3rmp6encode3str9write_str17h16b511c6e2c161f9E
+  RELA 0x4f 2 -4 0x5f1464 Gtc
+  RELA 0x58 2 -4 0x5f1467 FrontendMarket
+  RELA 0x65 4 -4 0x25e8750 _ZN3rmp6encode3str9write_str17h16b511c6e2c161f9E
+  RELA 0x74 2 -4 0x5f1461 Ioc
+  RELA 0x81 4 -4 0x25e8750 _ZN3rmp6encode3str9write_str17h16b511c6e2c161f9E
+  object cc3f66a8d3512a612398711d742fb96c623710c61f1a4912e6222be71d1fe3eb unequal [26, 27, 28, 29, 42, 43, 44, 45, 51, 52, 53, 54, 64, 65, 79, 80, 81, 82, 88, 89, 90, 91, 101, 102, 116, 117, 118, 119, 129, 130]
+  previous bcaeb7107b76768572ddc6f92ed243546238e17fda76d7cfdb3d0b2ef3863b49 unequal [42, 43, 44, 45, 79, 80, 81, 82, 116, 117, 118, 119]
+  placed 8f426385ea453fe3d4a35b1b0d843d86b27f573d8eefdb5f666a3df6e7196251 165 unequal []
+0x2edf080 0x2edf256 _ZN27hl_node115_serialize_census1_98_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$hl_node115_serialize_census..SerEnumFam28$GT$9serialize17hae7f94feecd35a45E hl_node115_serialize_census-1972050d219de121.hl_node115_serialize_census.c416a990ede80bbd-cgu.01.rcgu.o census offset 21583
+  names ['Alo', 'Ioc', 'Gtc', 'FrontendMarket', 'LiquidationMarket']
+  CIE 1400000000000000017a5200017810011b0c070890010000 unplaced FDE 1c000000645e000000000000d601000000410e1083020311010e08410e100000
+  FDE 0xda2c1c 1c00000048bd0f005cc41302d601000000410e1083020311010e08410e100000
+  table 0x641f78 1cd18902ccd1890277d189029fd1890247d18902 arms [20, 196, 111, 151, 63]
+  RELA 0x7 2 -4 0x641f78 table
+  RELA 0x36 2 -4 0x642190 Alo
+  RELA 0x61 2 -4 0x6421a7 LiquidationMarket
+  RELA 0x91 2 -4 0x642196 Gtc
+  RELA 0xb9 2 -4 0x642199 FrontendMarket
+  RELA 0xe6 2 -4 0x642193 Ioc
+  RELA 0xf3 4 -4 0x2ecabd0 _ZN10serde_json3ser27format_escaped_str_contents17h1f66389d2a058bfaE.llvm.15913134284222965986
+  RELA 0x127 4 -4 0x2ef3770 _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h16b08180898daf56E
+  RELA 0x145 4 -4 0x2ef3770 _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h16b08180898daf56E
+  RELA 0x166 4 -4 0x2ef3770 _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h16b08180898daf56E
+  RELA 0x187 4 -4 0x2ef3770 _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h16b08180898daf56E
+  RELA 0x1a8 4 -4 0x2ef3770 _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h16b08180898daf56E
+  RELA 0x1c9 4 -4 0x2ef3770 _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h16b08180898daf56E
+  object d6a2c13671782f66f76b7eeeb7f277dd50a03a1832d11cd5587fd593d7ffaae8 unequal [7, 8, 9, 10, 54, 55, 56, 57, 97, 98, 99, 100, 145, 146, 147, 148, 185, 186, 187, 188, 230, 231, 232, 233, 243, 244, 245, 246, 295, 296, 297, 325, 326, 327, 358, 359, 360, 391, 392, 393, 424, 425, 426, 457, 458, 459]
+  previous e5d5775be419c6e6fbb14733b9a7da1de0f6bcbddbb368985d2ae19981f1ff6a unequal [54, 55, 56, 57, 145, 146, 147, 148, 230, 231, 232, 233, 243, 244, 245, 246]
+  placed e1624be95962a027adf83b2313d43c79114dd0fd05ec469fb7281f58ab29bdc6 470 unequal []
+0x4497300 0x44973a5 _ZN27hl_node115_serialize_census1_98_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$hl_node115_serialize_census..SerEnumFam28$GT$9serialize17h3cd185f9bb1c99cdE hl_node115_serialize_census-1972050d219de121.hl_node115_serialize_census.c416a990ede80bbd-cgu.01.rcgu.o census offset 35459
+  names ['Alo', 'Ioc', 'Gtc', 'FrontendMarket', 'LiquidationMarket']
+  CIE 1400000000000000017a5200017810011b0c070890010000 unplaced FDE 24000000305d000000000000a500000000420e10410e18410e2083038e02029d0e18410e10420e08
+  FDE 0xebdc84 24000000b06d210074965d03a500000000420e10410e18410e2083038e02029d0e18410e10420e08
+  table 0x7cf5dc 4b7dcc03957dcc03707dcc03797dcc03547dcc03 arms [39, 113, 76, 85, 48]
+  RELA 0x1a 2 -4 0x7cf5dc table
+  RELA 0x2a 2 -4 0x7d0c45 Alo
+  RELA 0x33 2 -4 0x7d0c5c LiquidationMarket
+  RELA 0x40 4 -4 0x41c6110 _ZN3rmp6encode3str9write_str17h16b511c6e2c161f9E
+  RELA 0x4f 2 -4 0x7d0c4b Gtc
+  RELA 0x58 2 -4 0x7d0c4e FrontendMarket
+  RELA 0x65 4 -4 0x41c6110 _ZN3rmp6encode3str9write_str17h16b511c6e2c161f9E
+  RELA 0x74 2 -4 0x7d0c48 Ioc
+  RELA 0x81 4 -4 0x41c6110 _ZN3rmp6encode3str9write_str17h16b511c6e2c161f9E
+  object cc3f66a8d3512a612398711d742fb96c623710c61f1a4912e6222be71d1fe3eb unequal [26, 27, 28, 29, 42, 43, 44, 45, 51, 52, 53, 54, 64, 65, 66, 67, 79, 80, 81, 82, 88, 89, 90, 91, 101, 102, 103, 104, 116, 117, 118, 119, 129, 130, 131, 132]
+  previous f0021477b158e30452409105bcb1683693d94fcff0e395a679303a7a6421802d unequal [42, 43, 44, 45, 51, 52, 53, 54, 79, 80, 81, 82, 88, 89, 90, 91, 116, 117, 118, 119]
+  placed ead587707b60898fe6b8e7e1d3cc4f2d164ddd911aa9d8812eea381f4edbb694 165 unequal []
+0x44973b0 0x4497586 _ZN27hl_node115_serialize_census1_98_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$hl_node115_serialize_census..SerEnumFam28$GT$9serialize17hae7f94feecd35a45E hl_node115_serialize_census-1972050d219de121.hl_node115_serialize_census.c416a990ede80bbd-cgu.01.rcgu.o census offset 35624
+  names ['Alo', 'Ioc', 'Gtc', 'FrontendMarket', 'LiquidationMarket']
+  CIE 1400000000000000017a5200017810011b0c070890010000 unplaced FDE 1c000000645e000000000000d601000000410e1083020311010e08410e100000
+  FDE 0xebdcac 1c000000d86d2100fc965d03d601000000410e1083020311010e08410e100000
+  table 0x7cf5f0 d47dcc03847ecc032f7ecc03577ecc03ff7dcc03 arms [20, 196, 111, 151, 63]
+  RELA 0x7 2 -4 0x7cf5f0 table
+  RELA 0x36 2 -4 0x7d0c45 Alo
+  RELA 0x61 2 -4 0x7d0c5c LiquidationMarket
+  RELA 0x91 2 -4 0x7d0c4b Gtc
+  RELA 0xb9 2 -4 0x7d0c4e FrontendMarket
+  RELA 0xe6 2 -4 0x7d0c48 Ioc
+  RELA 0xf3 4 -4 0x46708b0 _ZN10serde_json3ser27format_escaped_str_contents17h1f66389d2a058bfaE.llvm.15913134284222965986
+  RELA 0x127 4 -4 0x43bd910 _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h16b08180898daf56E
+  RELA 0x145 4 -4 0x43bd910 _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h16b08180898daf56E
+  RELA 0x166 4 -4 0x43bd910 _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h16b08180898daf56E
+  RELA 0x187 4 -4 0x43bd910 _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h16b08180898daf56E
+  RELA 0x1a8 4 -4 0x43bd910 _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h16b08180898daf56E
+  RELA 0x1c9 4 -4 0x43bd910 _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h16b08180898daf56E
+  object d6a2c13671782f66f76b7eeeb7f277dd50a03a1832d11cd5587fd593d7ffaae8 unequal [7, 8, 9, 10, 54, 55, 56, 57, 97, 98, 99, 100, 145, 146, 147, 148, 185, 186, 187, 188, 230, 231, 232, 233, 243, 244, 245, 295, 296, 297, 298, 325, 326, 327, 328, 358, 359, 360, 361, 391, 392, 393, 394, 424, 425, 426, 427, 457, 458, 459, 460]
+  previous 160ed6adaa2862ccafdf3cdf00fe7e148f382cb1a77cd8d2d39e0040033b91d0 unequal [54, 55, 56, 57, 145, 146, 147, 148, 230, 231, 232, 233, 243, 244, 245]
+  placed 6eb8dd30e772a3df3240382fdc09d3a94523eb514c57c3bcf80b67b913675f4f 470 unequal []
+0x449bf30 0x449c009 _ZN27hl_node115_serialize_census1_98_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$hl_node115_serialize_census..SerEnumFam70$GT$9serialize17h6b274f10fcb8c9eaE hl_node115_serialize_census-1972050d219de121.hl_node115_serialize_census.c416a990ede80bbd-cgu.01.rcgu.o census offset 36957
+  names ['tp', 'sl']
+  CIE 1400000000000000017a5200017810011b0c070890010000 unplaced FDE 1c000000f4ca000000000000d900000000410e10830202770e08410e10000000
+  FDE 0xebe16c 1c00000098722100bcdd5d03d900000000410e10830202770e08410e10000000
+  RELA 0x28 2 -4 0x7d0de1 sl
+  RELA 0x4c 2 -4 0x7d0ddf tp
+  RELA 0x59 4 -4 0x46708b0 _ZN10serde_json3ser27format_escaped_str_contents17hb27832705703b2c6E.llvm.15913134284222965986
+  RELA 0x8d 4 -4 0x43bd910 _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h16b08180898daf56E
+  RELA 0xab 4 -4 0x43bd910 _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h16b08180898daf56E
+  RELA 0xcc 4 -4 0x43bd910 _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h16b08180898daf56E
+  object c446424db0d781515c04ca989970e01f64ce3dc4c6e1e8028d71b94d5fe9c0d8 unequal [40, 41, 42, 43, 76, 77, 78, 79, 89, 90, 91, 141, 142, 143, 144, 171, 172, 173, 174, 204, 205, 206, 207]
+  previous a0c7b844b1c2eefbb0c2f510885a75817dd660eeb0c111427635044d6a67acba unequal [40, 41, 42, 43, 76, 77, 78, 79]
+  placed f6ca0e3e06489ecba9743f7d0977cf6e359b36898131a4f38e4484d677e33c74 217 unequal []
+0x5192780 0x5192825 _ZN27hl_node115_serialize_census1_98_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$hl_node115_serialize_census..SerEnumFam28$GT$9serialize17h3cd185f9bb1c99cdE hl_node115_serialize_census-1972050d219de121.hl_node115_serialize_census.c416a990ede80bbd-cgu.01.rcgu.o census offset 48895
+  names ['Alo', 'Ioc', 'Gtc', 'FrontendMarket', 'LiquidationMarket']
+  CIE 1400000000000000017a5200017810011b0c070890010000 unplaced FDE 24000000305d000000000000a500000000420e10410e18410e2083038e02029d0e18410e10420e08
+  FDE 0xf5a5d4 2400000000372b00a4812304a500000000420e10410e18410e2083038e02029d0e18410e10420e08
+  table 0x91d264 435587048d55870468558704715587044c558704 arms [39, 113, 76, 85, 48]
+  RELA 0x1a 2 -4 0x91d264 table
+  RELA 0x2a 2 -4 0x91e4f1 Alo
+  RELA 0x33 2 -4 0x91e508 LiquidationMarket
+  RELA 0x40 4 -4 0x57cf860 _ZN3rmp6encode3str9write_str17h16b511c6e2c161f9E
+  RELA 0x4f 2 -4 0x91e4f7 Gtc
+  RELA 0x58 2 -4 0x91e4fa FrontendMarket
+  RELA 0x65 4 -4 0x57cf860 _ZN3rmp6encode3str9write_str17h16b511c6e2c161f9E
+  RELA 0x74 2 -4 0x91e4f4 Ioc
+  RELA 0x81 4 -4 0x57cf860 _ZN3rmp6encode3str9write_str17h16b511c6e2c161f9E
+  object cc3f66a8d3512a612398711d742fb96c623710c61f1a4912e6222be71d1fe3eb unequal [26, 27, 28, 29, 42, 43, 44, 45, 51, 52, 53, 54, 64, 65, 66, 79, 80, 81, 82, 88, 89, 90, 91, 101, 102, 103, 116, 117, 118, 119, 129, 130, 131]
+  previous 057765d69d4e1367b6b15020dbc1a6230b1b7b18f6b13ed49d8570a86f42fa5a unequal [42, 43, 44, 45, 51, 52, 53, 54, 79, 80, 81, 82, 88, 89, 90, 91, 116, 117, 118, 119]
+  placed d8eaa9f895fc8215c31bb29170d58a52ee673d83052e8eb6071024056767adb3 165 unequal []
+0x5192830 0x5192a06 _ZN27hl_node115_serialize_census1_98_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$hl_node115_serialize_census..SerEnumFam28$GT$9serialize17hae7f94feecd35a45E hl_node115_serialize_census-1972050d219de121.hl_node115_serialize_census.c416a990ede80bbd-cgu.01.rcgu.o census offset 49060
+  names ['Alo', 'Ioc', 'Gtc', 'FrontendMarket', 'LiquidationMarket']
+  CIE 1400000000000000017a5200017810011b0c070890010000 unplaced FDE 1c000000645e000000000000d601000000410e1083020311010e08410e100000
+  FDE 0xf5a5fc 1c00000028372b002c822304d601000000410e1083020311010e08410e100000
+  table 0x91d278 cc5587047c568704275687044f568704f7558704 arms [20, 196, 111, 151, 63]
+  RELA 0x7 2 -4 0x91d278 table
+  RELA 0x36 2 -4 0x91e4f1 Alo
+  RELA 0x61 2 -4 0x91e508 LiquidationMarket
+  RELA 0x91 2 -4 0x91e4f7 Gtc
+  RELA 0xb9 2 -4 0x91e4fa FrontendMarket
+  RELA 0xe6 2 -4 0x91e4f4 Ioc
+  RELA 0xf3 4 -4 0x50a3510 _ZN10serde_json3ser27format_escaped_str_contents17h1f66389d2a058bfaE.llvm.15913134284222965986
+  RELA 0x127 4 -4 0x5963a10 _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h16b08180898daf56E
+  RELA 0x145 4 -4 0x5963a10 _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h16b08180898daf56E
+  RELA 0x166 4 -4 0x5963a10 _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h16b08180898daf56E
+  RELA 0x187 4 -4 0x5963a10 _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h16b08180898daf56E
+  RELA 0x1a8 4 -4 0x5963a10 _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h16b08180898daf56E
+  RELA 0x1c9 4 -4 0x5963a10 _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h16b08180898daf56E
+  object d6a2c13671782f66f76b7eeeb7f277dd50a03a1832d11cd5587fd593d7ffaae8 unequal [7, 8, 9, 10, 54, 55, 56, 57, 97, 98, 99, 100, 145, 146, 147, 148, 185, 186, 187, 188, 230, 231, 232, 233, 243, 244, 245, 246, 295, 296, 297, 325, 326, 327, 358, 359, 360, 391, 392, 393, 424, 425, 426, 457, 458, 459]
+  previous 002e5c9ac7e2b7c570508abc9f548c157a078caa203366a5be6e1c84a7a18e19 unequal [54, 55, 56, 57, 145, 146, 147, 148, 230, 231, 232, 233, 243, 244, 245, 246]
+  placed 9d2125c8c5a90d7c8492e41dec189d53ce28d910977bc290c0da53bef758cb0e 470 unequal []
+0x5192a10 0x5192be6 _ZN27hl_node115_serialize_census1_98_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$hl_node115_serialize_census..SerEnumFam28$GT$9serialize17hae7f94feecd35a45E hl_node115_serialize_census-1972050d219de121.hl_node115_serialize_census.c416a990ede80bbd-cgu.01.rcgu.o census offset 49530
+  names ['Alo', 'Ioc', 'Gtc', 'FrontendMarket', 'LiquidationMarket']
+  CIE 1400000000000000017a5200017810011b0c070890010000 unplaced FDE 1c000000645e000000000000d601000000410e1083020311010e08410e100000
+  FDE 0xf5a61c 1c00000048372b00ec832304d601000000410e1083020311010e08410e100000
+  table 0x91d28c 9857870448588704f35787041b588704c3578704 arms [20, 196, 111, 151, 63]
+  RELA 0x7 2 -4 0x91d28c table
+  RELA 0x36 2 -4 0x91e4f1 Alo
+  RELA 0x61 2 -4 0x91e508 LiquidationMarket
+  RELA 0x91 2 -4 0x91e4f7 Gtc
+  RELA 0xb9 2 -4 0x91e4fa FrontendMarket
+  RELA 0xe6 2 -4 0x91e4f4 Ioc
+  RELA 0xf3 4 -4 0x50a3510 _ZN10serde_json3ser27format_escaped_str_contents17h1f66389d2a058bfaE.llvm.15913134284222965986
+  RELA 0x127 4 -4 0x5963a10 _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h16b08180898daf56E
+  RELA 0x145 4 -4 0x5963a10 _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h16b08180898daf56E
+  RELA 0x166 4 -4 0x5963a10 _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h16b08180898daf56E
+  RELA 0x187 4 -4 0x5963a10 _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h16b08180898daf56E
+  RELA 0x1a8 4 -4 0x5963a10 _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h16b08180898daf56E
+  RELA 0x1c9 4 -4 0x5963a10 _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h16b08180898daf56E
+  object d6a2c13671782f66f76b7eeeb7f277dd50a03a1832d11cd5587fd593d7ffaae8 unequal [7, 8, 9, 10, 54, 55, 56, 57, 97, 98, 99, 100, 145, 146, 147, 148, 185, 186, 187, 188, 230, 231, 232, 233, 243, 244, 245, 246, 295, 296, 297, 325, 326, 327, 358, 359, 360, 391, 392, 393, 424, 425, 426, 457, 458, 459]
+  previous 04fc12abd646d6ae296eace8165cd79ccd0795c469067c22d976a222b28394a9 unequal [54, 55, 56, 57, 145, 146, 147, 148, 230, 231, 232, 233, 243, 244, 245, 246]
+  placed 39b8d8f74386974c95a0984f057d48d8c13f7f458a5d095ce4f73cfe0e0f5ab7 470 unequal []
+0x5196f30 0x5197c09 _ZN27hl_node115_serialize_census1_98_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$hl_node115_serialize_census..SerEnumFam46$GT$9serialize17h070a7dd633e8b6fcE hl_node115_serialize_census-1972050d219de121.hl_node115_serialize_census.c416a990ede80bbd-cgu.01.rcgu.o census offset 50000
+  names ['open', 'filled', 'canceled', 'triggered', 'rejected', 'marginCanceled', 'perpMaxPositionCanceled', 'vaultWithdrawalCanceled', 'openInterestCapCanceled', 'selfTradeCanceled', 'reduceOnlyCanceled', 'siblingFilledCanceled', 'delistedCanceled', 'liquidatedCanceled', 'outcomeSettledCanceled', 'scheduledCancel', 'internalCancel', 'tickRejected', 'minTradeNtlRejected', 'perpMarginRejected', 'perpMaxPositionRejected', 'reduceOnlyRejected', 'badAloPxRejected', 'iocCancelRejected', 'badTriggerPxRejected', 'marketOrderNoLiquidityRejected', 'positionIncreaseAtOpenInterestCapRejected', 'positionFlipAtOpenInterestCapRejected', 'tooAggressiveAtOpenInterestCapRejected', 'openInterestIncreaseRejected', 'insufficientSpotBalanceRejected', 'oracleRejected', 'outcomeSettledRejected', 'hip3CrossMarginReduceOnly', 'hip3CrossMarginDisabled', 'haltedRejected', 'tooManyOpenOrdersRejected', 'invalidPriorityRejected', 'priorityAloReduceOnlyRejected', 'insufficientWeiCanceled']
+  CIE 1400000000000000017a5200017810011b0c070890010000 unplaced FDE 1c0000007c8b000000000000d90c000000410e1083020371060e08410e100000
+  FDE 0xf5a9d0 1c000000fc3a2b0058c52304d90c000000410e1083020371060e08410e100000
+  table 0x91d2cc 789c8704f99f87043e9f87049e9f87044e9e8704b4a0870444a18704ce9f8704cfa18704ae9e87049fa187041e9e87047e9e870414a18704be9d87046e9f87048e9d870459a087046fa18704d7a2870489a08704e4a0870457a2870404a387040e9f8704de9e8704c4a38704339d870434a3870464a38704faa1870429a087042aa28704ee9d8704639d8704d39c8704039d8704a89c870494a3870484a28704 arms [20, 917, 730, 826, 490, 1104, 1248, 874, 1387, 586, 1339, 442, 538, 1200, 346, 778, 298, 1013, 1291, 1651, 1061, 1152, 1523, 1696, 682, 634, 1888, 207, 1744, 1792, 1430, 965, 1478, 394, 255, 111, 159, 68, 1840, 1568]
+  RELA 0x7 2 -4 0x91d2cc table
+  RELA 0x36 2 -4 0x459ec8 open
+  RELA 0x66 2 -4 0x91f6ff invalidPriorityRejected
+  RELA 0x91 2 -4 0x91f6d8 haltedRejected
+  RELA 0xc1 2 -4 0x91f6e6 tooManyOpenOrdersRejected
+  RELA 0xf1 2 -4 0x91f5fe positionFlipAtOpenInterestCapRejected
+  RELA 0x121 2 -4 0x91f6c1 hip3CrossMarginDisabled
+  RELA 0x14c 2 -4 0x91f52a internalCancel
+  RELA 0x17c 2 -4 0x91f505 outcomeSettledCanceled
+  RELA 0x1ac 2 -4 0x91f6a8 hip3CrossMarginReduceOnly
+  RELA 0x1dc 2 -4 0x91f4de siblingFilledCanceled
+  RELA 0x20c 2 -4 0x4595d8 rejected
+  RELA 0x23c 2 -4 0x452860 delistedCanceled
+  RELA 0x26c 2 -4 0x91f4bb selfTradeCanceled
+  RELA 0x29c 2 -4 0x91f5b7 marketOrderNoLiquidityRejected
+  RELA 0x2cc 2 -4 0x91f5a3 badTriggerPxRejected
+  RELA 0x2fc 2 -4 0x4596e0 canceled
+  RELA 0x32c 2 -4 0x91f51b scheduledCancel
+  RELA 0x35c 2 -4 0x91f45f triggered
+  RELA 0x38c 2 -4 0x91f48d vaultWithdrawalCanceled
+  RELA 0x3b7 2 -4 0x91f2d1 filled
+  RELA 0x3e7 2 -4 0x91f684 oracleRejected
+  RELA 0x417 2 -4 0x91f538 tickRejected
+  RELA 0x447 2 -4 0x91f569 perpMaxPositionRejected
+  RELA 0x472 2 -4 0x91f468 marginCanceled
+  RELA 0x4a2 2 -4 0x91f580 reduceOnlyRejected
+  RELA 0x4d2 2 -4 0x91f4f3 liquidatedCanceled
+  RELA 0x502 2 -4 0x91f476 perpMaxPositionCanceled
+  RELA 0x52d 2 -4 0x91f544 minTradeNtlRejected
+  RELA 0x55d 2 -4 0x91f4cc reduceOnlyCanceled
+  RELA 0x58d 2 -4 0x91f4a4 openInterestCapCanceled
+  RELA 0x5b8 2 -4 0x91f665 insufficientSpotBalanceRejected
+  RELA 0x5e8 2 -4 0x91f692 outcomeSettledRejected
+  RELA 0x615 2 -4 0x451400 badAloPxRejected
+  RELA 0x642 2 -4 0x91f733 insufficientWeiCanceled
+  RELA 0x64f 4 -4 0x50a3510 _ZN10serde_json3ser27format_escaped_str_contents17hb27832705703b2c6E.llvm.15913134284222965986
+  RELA 0x695 2 -4 0x91f557 perpMarginRejected
+  RELA 0x6c2 2 -4 0x91f592 iocCancelRejected
+  RELA 0x6f2 2 -4 0x91f623 tooAggressiveAtOpenInterestCapRejected
+  RELA 0x722 2 -4 0x91f649 openInterestIncreaseRejected
+  RELA 0x752 2 -4 0x91f716 priorityAloReduceOnlyRejected
+  RELA 0x782 2 -4 0x91f5d5 positionIncreaseAtOpenInterestCapRejected
+  RELA 0x7a4 4 -4 0x5963a10 _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h16b08180898daf56E
+  RELA 0x7c5 4 -4 0x5963a10 _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h16b08180898daf56E
+  RELA 0x7e6 4 -4 0x5963a10 _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h16b08180898daf56E
+  RELA 0x807 4 -4 0x5963a10 _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h16b08180898daf56E
+  RELA 0x828 4 -4 0x5963a10 _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h16b08180898daf56E
+  RELA 0x849 4 -4 0x5963a10 _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h16b08180898daf56E
+  RELA 0x86a 4 -4 0x5963a10 _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h16b08180898daf56E
+  RELA 0x88b 4 -4 0x5963a10 _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h16b08180898daf56E
+  RELA 0x8ac 4 -4 0x5963a10 _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h16b08180898daf56E
+  RELA 0x8cd 4 -4 0x5963a10 _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h16b08180898daf56E
+  RELA 0x8ee 4 -4 0x5963a10 _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h16b08180898daf56E
+  RELA 0x90f 4 -4 0x5963a10 _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h16b08180898daf56E
+  RELA 0x930 4 -4 0x5963a10 _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h16b08180898daf56E
+  RELA 0x951 4 -4 0x5963a10 _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h16b08180898daf56E
+  RELA 0x972 4 -4 0x5963a10 _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h16b08180898daf56E
+  RELA 0x993 4 -4 0x5963a10 _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h16b08180898daf56E
+  RELA 0x9b4 4 -4 0x5963a10 _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h16b08180898daf56E
+  RELA 0x9d5 4 -4 0x5963a10 _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h16b08180898daf56E
+  RELA 0x9f6 4 -4 0x5963a10 _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h16b08180898daf56E
+  RELA 0xa17 4 -4 0x5963a10 _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h16b08180898daf56E
+  RELA 0xa38 4 -4 0x5963a10 _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h16b08180898daf56E
+  RELA 0xa59 4 -4 0x5963a10 _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h16b08180898daf56E
+  RELA 0xa7a 4 -4 0x5963a10 _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h16b08180898daf56E
+  RELA 0xa9b 4 -4 0x5963a10 _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h16b08180898daf56E
+  RELA 0xabc 4 -4 0x5963a10 _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h16b08180898daf56E
+  RELA 0xadd 4 -4 0x5963a10 _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h16b08180898daf56E
+  RELA 0xafe 4 -4 0x5963a10 _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h16b08180898daf56E
+  RELA 0xb1f 4 -4 0x5963a10 _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h16b08180898daf56E
+  RELA 0xb40 4 -4 0x5963a10 _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h16b08180898daf56E
+  RELA 0xb61 4 -4 0x5963a10 _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h16b08180898daf56E
+  RELA 0xb82 4 -4 0x5963a10 _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h16b08180898daf56E
+  RELA 0xba3 4 -4 0x5963a10 _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h16b08180898daf56E
+  RELA 0xbc4 4 -4 0x5963a10 _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h16b08180898daf56E
+  RELA 0xbe5 4 -4 0x5963a10 _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h16b08180898daf56E
+  RELA 0xc06 4 -4 0x5963a10 _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h16b08180898daf56E
+  RELA 0xc27 4 -4 0x5963a10 _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h16b08180898daf56E
+  RELA 0xc48 4 -4 0x5963a10 _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h16b08180898daf56E
+  RELA 0xc69 4 -4 0x5963a10 _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h16b08180898daf56E
+  RELA 0xc8a 4 -4 0x5963a10 _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h16b08180898daf56E
+  RELA 0xcab 4 -4 0x5963a10 _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h16b08180898daf56E
+  RELA 0xccc 4 -4 0x5963a10 _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h16b08180898daf56E
+  object 889628994efc91e18398597461a911f418167e5d174a0f5fc2f9e513754b1c28 unequal [7, 8, 9, 10, 54, 55, 56, 57, 102, 103, 104, 105, 145, 146, 147, 148, 193, 194, 195, 196, 241, 242, 243, 244, 289, 290, 291, 292, 332, 333, 334, 335, 380, 381, 382, 383, 428, 429, 430, 431, 476, 477, 478, 479, 524, 525, 526, 527, 572, 573, 574, 575, 620, 621, 622, 623, 668, 669, 670, 671, 716, 717, 718, 719, 764, 765, 766, 767, 812, 813, 814, 815, 860, 861, 862, 863, 908, 909, 910, 911, 951, 952, 953, 954, 999, 1000, 1001, 1002, 1047, 1048, 1049, 1050, 1095, 1096, 1097, 1098, 1138, 1139, 1140, 1141, 1186, 1187, 1188, 1189, 1234, 1235, 1236, 1237, 1282, 1283, 1284, 1285, 1325, 1326, 1327, 1328, 1373, 1374, 1375, 1376, 1421, 1422, 1423, 1424, 1464, 1465, 1466, 1467, 1512, 1513, 1514, 1515, 1557, 1558, 1559, 1560, 1602, 1603, 1604, 1605, 1615, 1616, 1617, 1618, 1685, 1686, 1687, 1688, 1730, 1731, 1732, 1733, 1778, 1779, 1780, 1781, 1826, 1827, 1828, 1829, 1874, 1875, 1876, 1877, 1922, 1923, 1924, 1925, 1956, 1957, 1958, 1989, 1990, 1991, 2022, 2023, 2024, 2055, 2056, 2057, 2088, 2089, 2090, 2121, 2122, 2123, 2154, 2155, 2156, 2187, 2188, 2189, 2220, 2221, 2222, 2253, 2254, 2255, 2286, 2287, 2288, 2319, 2320, 2321, 2352, 2353, 2354, 2385, 2386, 2387, 2418, 2419, 2420, 2451, 2452, 2453, 2484, 2485, 2486, 2517, 2518, 2519, 2550, 2551, 2552, 2583, 2584, 2585, 2616, 2617, 2618, 2649, 2650, 2651, 2682, 2683, 2684, 2715, 2716, 2717, 2748, 2749, 2750, 2781, 2782, 2783, 2814, 2815, 2816, 2847, 2848, 2849, 2880, 2881, 2882, 2913, 2914, 2915, 2946, 2947, 2948, 2979, 2980, 2981, 3012, 3013, 3014, 3045, 3046, 3047, 3078, 3079, 3080, 3111, 3112, 3113, 3144, 3145, 3146, 3177, 3178, 3179, 3210, 3211, 3212, 3243, 3244, 3245, 3276, 3277, 3278]
+  previous d3cf2ad6457b6417933b161508140f49d0797da2d34c1c5f1de4375f9baf353b unequal [54, 55, 56, 57, 1615, 1616, 1617, 1618]
+  placed c4749d289323deeb80672536ed220a34738c7053cd5d70e48c5f3843773d6f54 3289 unequal []
+11 FDEs 4 object bodies 6315 placed bytes
+raw equal, previous equal, RELA, previous masks, table cells, names [5667, 6168, 180, 37, 75, 81]
+rejected every shifted operand (+8), byte flip, short/long extent, changed cell, changed name and four frame mutations per FDE
