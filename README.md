@@ -70,7 +70,7 @@ masking linked addresses. Another 13.7 MB is not yet assigned to a module or a m
 | [Action wire and signing](docs/COMPONENTS.md#action-wire) | **80%** | 3,826 of 4,341 | 4,475 KB |
 | [Action dispatch and handlers](docs/COMPONENTS.md#action-dispatch) | **79%** | 607 of 672 | 790 KB |
 | [Assets and fixed-point quantities](docs/COMPONENTS.md#assets) | **79%** | 645 of 729 | 716 KB |
-| [Remaining L1 state helpers](docs/COMPONENTS.md#l1-shared) | **78%** | 545 of 599 | 795 KB |
+| [Remaining L1 state helpers](docs/COMPONENTS.md#l1-shared) | **78%** | 548 of 602 | 798 KB |
 | [Vaults and subaccounts](docs/COMPONENTS.md#vaults) | **77%** | 243 of 273 | 313 KB |
 | [Bridge and withdrawals](docs/COMPONENTS.md#bridge) | **76%** | 342 of 386 | 384 KB |
 | [HyperEVM execution](docs/COMPONENTS.md#evm) | **76%** | 442 of 515 | 961 KB |
@@ -83,7 +83,7 @@ masking linked addresses. Another 13.7 MB is not yet assigned to a module or a m
 | [Storage and snapshots](docs/COMPONENTS.md#storage) | **59%** | 101 of 139 | 110 KB |
 | [EVM JSON-RPC](docs/COMPONENTS.md#evm-rpc) | **56%** | 126 of 146 | 221 KB |
 | [Info API](docs/COMPONENTS.md#info-api) | **40%** | 478 of 618 | 494 KB |
-| [Consensus](docs/COMPONENTS.md#consensus) | **39%** | 639 of 768 | 609 KB |
+| [Consensus](docs/COMPONENTS.md#consensus) | **38%** | 636 of 765 | 606 KB |
 | [Exchange orchestration](docs/COMPONENTS.md#exchange) | **38%** | 666 of 1,010 | 2,179 KB |
 | [Node runtime and gossip](docs/COMPONENTS.md#node-runtime) | **30%** | 692 of 985 | 1,324 KB |
 

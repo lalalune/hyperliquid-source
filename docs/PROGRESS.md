@@ -12,7 +12,7 @@ Full-scope acceptance reviewed on **2026-12-17**.
 | [Serialization fork](COMPONENTS.md#serialization) | 3/4 | 75% | 64,294 | 149 |
 | [Storage and snapshots](COMPONENTS.md#storage) | 3/4 | 75% | 65,232 | 101 |
 | [Network transport](COMPONENTS.md#transport) | 3/4 | 75% | 119,437 | 214 |
-| [Consensus](COMPONENTS.md#consensus) | 3/4 | 75% | 234,673 | 639 |
+| [Consensus](COMPONENTS.md#consensus) | 3/4 | 75% | 231,610 | 636 |
 | [Node runtime and gossip](COMPONENTS.md#node-runtime) | 3/4 | 75% | 397,047 | 692 |
 | [Block execution and state](COMPONENTS.md#abci) | 3/4 | 75% | 746,643 | 2,061 |
 | [Action wire and signing](COMPONENTS.md#action-wire) | 3/4 | 75% | 3,559,576 | 3,826 |
@@ -27,7 +27,7 @@ Full-scope acceptance reviewed on **2026-12-17**.
 | [HyperEVM execution](COMPONENTS.md#evm) | 3/4 | 75% | 731,324 | 442 |
 | [Staking and validator lifecycle](COMPONENTS.md#staking) | 3/4 | 75% | 856,740 | 654 |
 | [DEX registry](COMPONENTS.md#dex-registry) | 3/4 | 75% | 628,571 | 589 |
-| [Remaining L1 state helpers](COMPONENTS.md#l1-shared) | 3/4 | 75% | 621,284 | 545 |
+| [Remaining L1 state helpers](COMPONENTS.md#l1-shared) | 3/4 | 75% | 624,347 | 548 |
 | [Info API](COMPONENTS.md#info-api) | 3/4 | 75% | 199,689 | 478 |
 | [EVM JSON-RPC](COMPONENTS.md#evm-rpc) | 3/4 | 75% | 123,488 | 126 |
 | [Global configuration](COMPONENTS.md#constants) | 4/4 | 100% | 36,112 | 44 |
