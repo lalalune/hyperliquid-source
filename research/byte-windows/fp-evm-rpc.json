@@ -7844,6 +7844,114 @@
           "relocations"
         ]
       }
+    },
+    {
+      "id": "node115-i3922-server-release-2deeea0",
+      "component": "evm-rpc",
+      "target": "node115",
+      "start": 48164512,
+      "end": 48164680,
+      "dependency": "rust-core",
+      "label": "RPC server Inner cleanup (0x2deeea0)",
+      "target_body_sha256": "732ff9f023cdb0a12a4b627250fbfe35be9e9c1e18e96a85af65106d04a091c3",
+      "source": {
+        "path": "research/work-items/RE-011-i3922-server-release/release.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "body_sha256": "fe00948133d09fb6f4c54f96366c114ab5b435f51c9a091d96a5db51392f92df"
+      },
+      "source_kind": "Rust Arc and core drop glue with modeled handle and observer boundaries",
+      "boundary_basis": "Full FDE, module constructor and poll xrefs, call bindings and LSDA in rebuild.py",
+      "evidence": "research/work-items/RE-011-i3922-server-release/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-011-i3922-server-release/records.json",
+        "pointer": [
+          "records",
+          0,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-i3922-server-release-2dff930",
+      "component": "evm-rpc",
+      "target": "node115",
+      "start": 48232752,
+      "end": 48232987,
+      "dependency": "rust-core",
+      "label": "RPC server Client cleanup (0x2dff930)",
+      "target_body_sha256": "3f1bbe6fb9ae4d3e243049cc92e2c2f668c85d30c72d605f40d2ec0f7f916c6c",
+      "source": {
+        "path": "research/work-items/RE-011-i3922-server-release/release.bin",
+        "encoding": "binary",
+        "offset": 168,
+        "body_sha256": "c1c39a542b7a3e78fbad1151774d773cb5bb203b5ec83dffde3dcfba23fa80ff"
+      },
+      "source_kind": "Rust Arc and core drop glue with modeled handle and observer boundaries",
+      "boundary_basis": "Full FDE, module constructor and poll xrefs, call bindings and LSDA in rebuild.py",
+      "evidence": "research/work-items/RE-011-i3922-server-release/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-011-i3922-server-release/records.json",
+        "pointer": [
+          "records",
+          1,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-i3922-server-release-5a8d150",
+      "component": "evm-rpc",
+      "target": "node115",
+      "start": 94949712,
+      "end": 94950091,
+      "dependency": "rust-alloc",
+      "label": "RPC server Server cleanup (0x5a8d150)",
+      "target_body_sha256": "b3974281a427135e3ab3a87fe18ffaff656be14b8a7415df4c0e76becf75e776",
+      "source": {
+        "path": "research/work-items/RE-011-i3922-server-release/release.bin",
+        "encoding": "binary",
+        "offset": 403,
+        "body_sha256": "b6d96999242229b27e96bd11e107c23da02e90329803e54f7b8ab46a1023c769"
+      },
+      "source_kind": "Rust Arc and core drop glue with modeled handle and observer boundaries",
+      "boundary_basis": "Full FDE, module constructor and poll xrefs, call bindings and LSDA in rebuild.py",
+      "evidence": "research/work-items/RE-011-i3922-server-release/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-011-i3922-server-release/records.json",
+        "pointer": [
+          "records",
+          2,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-i3922-server-release-5a54160",
+      "component": "evm-rpc",
+      "target": "node115",
+      "start": 94716256,
+      "end": 94716491,
+      "dependency": "rust-core",
+      "label": "RPC server Client cleanup (0x5a54160)",
+      "target_body_sha256": "fb46396468106e62736910ca7689a2c5e202500e51f90878f356bca87f5a45c4",
+      "source": {
+        "path": "research/work-items/RE-011-i3922-server-release/release.bin",
+        "encoding": "binary",
+        "offset": 168,
+        "body_sha256": "c1c39a542b7a3e78fbad1151774d773cb5bb203b5ec83dffde3dcfba23fa80ff"
+      },
+      "source_kind": "Rust Arc and core drop glue with modeled handle and observer boundaries",
+      "boundary_basis": "Full FDE, module constructor and poll xrefs, call bindings and LSDA in rebuild.py",
+      "evidence": "research/work-items/RE-011-i3922-server-release/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-011-i3922-server-release/records.json",
+        "pointer": [
+          "records",
+          3,
+          "relocations"
+        ]
+      }
     }
   ]
 }
