@@ -16,13 +16,33 @@ AFTER_NESTED = "Unexpected chars after nested options"
 SPACE = " \t\n\v\f\r"  # isspace() in the C locale
 
 
+def _text(value):
+    # The parser walks a std::string byte sequence: only an exact
+    # str spells it, and a lone surrogate has no UTF-8 encoding, so
+    # it would be stored in the caller's map with no byte spelling.
+    if type(value) is not str:
+        raise ValueError("text must be an exact string")
+    try:
+        value.encode()
+    except UnicodeEncodeError:
+        raise ValueError("text must be UTF-8 encodable")
+    return value
+
+
 def trim(text):
     """0x61d11f0. Both scans stop where they meet (0x61d1242, 0x61d1251), so text that is all whitespace keeps its last character."""
+    text = _text(text)
     return text.strip(SPACE) or text[-1:]
 
 
 def next_token(text, start):
     """0x60b97f0 with delimiter ';'. Returns (error or None, value, end); end is None when the value ran to the end of the text."""
+    text = _text(text)
+    # ``start`` is a byte offset into the text: a negative spelling
+    # would index from the end and tokenize the tail instead of
+    # refusing, and True would alias offset 1.
+    if type(start) is not int or start < 0:
+        raise ValueError("start must be a non-negative exact integer")
     size = len(text)
     while start < size and text[start] in SPACE:
         start += 1
@@ -49,7 +69,7 @@ def next_token(text, start):
 
 def parse(text):
     """0x60c1190. Returns (code, message, entries); entries assigned before an error stay in the caller's map."""
-    text = trim(text)
+    text = trim(_text(text))
     while len(text) > 2 and text[0] == "{" and text[-1] == "}":
         text = trim(text[1:-1])
     entries, at = {}, 0
