@@ -224,6 +224,17 @@ class CheckpointEvidenceTests(unittest.TestCase):
             with self.subTest(left=len(left), right=len(right)), self.assertRaises(ValueError):
                 probe.compare_mask(left, right)
 
+    def test_compare_mask_requires_exact_bytes_operands(self):
+        class FakeBytes(bytes):
+            pass
+        base = bytes(range(32))
+        self.assertEqual(probe.compare_mask(base, bytearray(base)), 0xffff)
+        for bad in (FakeBytes(base), list(base), base.decode('latin1')):
+            with self.assertRaises(ValueError):
+                probe.compare_mask(bad, base)
+            with self.assertRaises(ValueError):
+                probe.compare_mask(base, bad)
+
     def test_pointer_height_and_flag_projection(self):
         self.assertEqual(self.joins['pointer_word_relative_to_parent_result'], '0x380')
         self.assertEqual(self.joins['parent_mode_source_offset'], '0xb20')
