@@ -321,5 +321,28 @@ class SyntheticModelTests(unittest.TestCase):
             subject.encode_subset(0, 14, 0)
 
 
+
+
+class EncodeExactTypeTest(unittest.TestCase):
+    def test_bytes_and_tuple_exact_type(self):
+        class FakeBytes(bytes):
+            def __len__(self):
+                return 1
+        class FakeHex(bytes):
+            def hex(self, *args, **kwargs):
+                return 'ff' * 20
+        class FakeTuple(tuple):
+            def __len__(self):
+                return 1
+        cases = ((0, 15, FakeBytes(b'x' * 300)), (0, 2, FakeHex(bytes(20))),
+                 (0, 11, FakeHex(bytes(32))), (0, 0, FakeTuple((2, 3, 2))),
+                 (0, 1, (FakeBytes(b'x' * 300),)), (0, 13, FakeTuple((7, 8, 9))))
+        for args in cases:
+            with self.subTest(args=args), self.assertRaises(ValueError):
+                subject.encode_subset(*args)
+        self.assertEqual(subject.encode_subset(0, 15, b'bad'), b'\x92\xa3err\xa3bad')
+        self.assertEqual(subject.encode_subset(0, 0, (2, 3)),
+                         b'\x92\xa2ok\x92\xa5order\x91\x92\xaewaitingForFill\xb1waitingForTrigger')
+
 if __name__ == '__main__':
     unittest.main()
