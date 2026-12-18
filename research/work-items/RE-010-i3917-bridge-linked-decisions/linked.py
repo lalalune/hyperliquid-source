@@ -19,7 +19,7 @@ from cleanup import (ROOT, FREE, RESUME, DIS, Image, check_frame, destination, d
 from rebuild import unwind, compare_frames
 
 
-def build(path, drains=False):
+def build(path, drains=False, finalized=False):
     prepare(path)
     integrated.compose_map(path/'base.rs')
     tags = path/'src/tags.rs'
@@ -37,13 +37,27 @@ def build(path, drains=False):
     source = source.replace('fn main() {', '''fn main() {
     black_box((vote_deposit as *const (), vote_epoch as *const (), vote_withdrawal as *const ()));''')
     source += '\nmod decision;\nmod wrappers {\n' + (HERE/'wrappers.rs').read_text() + '\n}\nuse wrappers::*;\n'
+    if finalized:
+        old = """record.status = Status::Done(d.clone());
+            let votes = votes.clone();
+            return Some((votes.first, votes.second, d));"""
+        require(source.count(old) == 1 and not drains, 'finalization path')
+        source = source.replace(old, """record.status = Status::Done(d);
+            let value = match &record.status {
+                Status::Done(x) => x.clone(),
+                Status::Open => unreachable!(),
+            };
+            let first = { let m = votes.first.clone(); m };
+            let (value, second) = (value, votes.second.clone());
+            return Some((first, second, value));""")
     main.write_text(source)
     subprocess.run(['rustc', '+1.95.0', '--crate-type=rlib', '--crate-name=base', '--edition=2024',
                     '-Copt-level=3', '-Coverflow-checks=yes', '-Cembed-bitcode=yes', 'base.rs'],
                    cwd=path, check=True)
     subprocess.run(['cargo', '+1.95.0', 'rustc', '-j4', '--offline', '--locked', '--release',
                     '--bin', 'node115_error_drop', '--', '--extern', 'base=libbase.rlib',
-                    '-Clink-arg=-Wl,--emit-relocs', *(['-Ccodegen-units=2'] if drains else [])], cwd=path, check=True)
+                    '-Clink-arg=-Wl,--emit-relocs', *(['-Ccodegen-units=2'] if drains else []),
+                    *(['-Cllvm-args=-memssa-check-limit=40'] if finalized else [])], cwd=path, check=True)
     return (path/'target/release/node115_error_drop').read_bytes()
 
 

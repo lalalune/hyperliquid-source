@@ -165,3 +165,83 @@ These comparisons cannot establish a simultaneous match for both
 builds or the original build profile. Next isolate which compilation
 boundary preserves the 16-unit wrappers and the two-unit tree drains
 in one image.
+
+## Withdrawal tracker at 0x368c5b0 · partial result
+
+Run from the root with the same locked dependencies.
+
+```sh
+p=research/work-items/RE-010-i3917-bridge-linked-decisions
+python3 -B "$p/finalized.py"
+```
+
+The call at 0x3f0eb42 reaches the complete FDE [0x368c5b0, 0x368d379).
+This separate experiment uses the default CGU count with
+`-Cllvm-args=-memssa-check-limit=40`. It moves the digest into Done,
+clones the saved digest and the first map, then pairs the digest with
+the second clone before returning the triple. This is a code generation
+hypothesis for the probe's concrete clone types. It does not establish
+the original Rust expressions or the behavior of arbitrary Clone impls.
+
+Two fresh builds yield the same [3529 bytes](finalized.bin) and
+[comparison](finalized.json). The 715 instruction boundaries, branch
+and landing edges, CFI under the masks above and entire LSDA agree.
+The [prior probe](../RE-010-i3917-bridge-finalized-flow/result.py)
+left 65 differences outside RELA. Here 3387/3529 bytes agree raw and
+3379/3385 agree outside 36 four-byte fields. The two calls at
+0x368d19a and 0x368d366 now resolve to the same triple destructor
+corresponding to 0x36d3a40. The field walk checks symbols, destinations,
+source locations and repeated references. Callee identities remain
+hypotheses where their bodies have no independent match.
+
+All six differences are low bytes of RSP displacements within
+[0x368d03e, 0x368d06e). Each pair below is one 8-byte load and store.
+
+| Order | Target source → destination | Probe source → destination |
+| --- | --- | --- |
+| 1 | +0x120 → +0x1e0 | +0x110 → +0x1d0 |
+| 2 | +0x110 → +0x1d0 | +0x118 → +0x1d8 |
+| 3 | +0x118 → +0x1d8 | +0x120 → +0x1e0 |
+
+The prior symbolic stack interpreter checks the entire 80-byte transfer
+starting at 0x368cffb, including no jump into the sequence and no
+overlapping writes. Only RCX differs on exit. The LEA at 0x368d06e
+overwrites it from R12 before use. This is a local observation under
+ordinary stack access. No copy bytes are masked or reordered. The
+[negative controls](finalized.log) cover mutations at every byte, each
+missing field, truncation and a wrong stack slot at each of the six
+positions on both sides. The comparison fails relocation-qualified
+identity and remains unregistered. The next question is which lowering
+of the second map copy emits the trailing word first.
+
+### Where the three loads originate in this build
+
+The [compiler dump excerpt](finalized.log) shows two transfers at
+offsets 0 and 16 of stack object 8 immediately before LLVM's
+`x86-avoid-sfb` pass. That pass splits the first 16-byte transfer
+into two 8-byte transfers. The final 8-byte transfer stays last.
+The ascending order is already present before machine scheduling.
+A trailing-word-first copy before this split would be consistent
+with the node. No target compiler intermediate form is available.
+
+To reproduce the excerpt, run the following from the repository root
+with `p` set as above. The second compilation enables diagnostic dumps.
+The extracted symbol still compares byte-for-byte to finalized.bin.
+
+```sh
+d=$(mktemp -d "$PWD/work/finalized.XXXXXXXX")
+PYTHONPATH="$p" python3 -B -c 'from linked import *; build(Path(sys.argv[1]), finalized=True)' "$d/probe"
+(
+  cd "$d/probe"
+  cargo +1.95.0 rustc -j1 --offline --locked --release --bin node115_error_drop -- \
+    --extern base=libbase.rlib -Clink-arg=-Wl,--emit-relocs \
+    '-Cllvm-args=-memssa-check-limit=40 -filter-print-funcs=a368c5b0 -print-before=x86-avoid-sfb -print-after=x86-avoid-sfb'
+) >"$d/dump" 2>&1
+grep -E '^# .*Dump|MOV(APS|64)(rm %stack\.8,|mr %stack\.25,)' "$d/dump"
+PYTHONPATH="$p" python3 -B - "$d/probe/target/release/node115_error_drop" <<'PY'
+from linked import Image, Path, sys, HERE, require
+image = Image(Path(sys.argv[1]).read_bytes(), False)
+(pc, n), = [(a, n) for a, (s, n) in image.symbols.items() if s == 'a368c5b0']
+require(image.read(pc, n) == (HERE/'finalized.bin').read_bytes(), 'dump changed symbol')
+PY
+```

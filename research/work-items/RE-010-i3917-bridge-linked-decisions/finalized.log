@@ -1,0 +1,15 @@
+RE-010 #3917 Linux x86-64 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Two identical partial comparisons at 0x368c5b0 3387 / 3529 raw equal, six differences outside 36 RELA.
+Rejected 3529 single-byte changes, 36 omissions, one truncation and 12 stack displacements.
+# *** IR Dump Before X86 Avoid Store Forwarding Blocks (x86-avoid-sfb) ***:
+  %444:vr128 = MOVAPSrm %stack.8, 1, $noreg, 0, $noreg :: (dereferenceable load (s128) from %ir.18, !noalias !1341)
+  MOVAPSmr %stack.25, 1, $noreg, 0, $noreg, killed %444:vr128 :: (store (s128) into %ir.34, !noalias !1341)
+  %445:gr64 = MOV64rm %stack.8, 1, $noreg, 16, $noreg :: (dereferenceable load (s64) from %ir.18 + 16, align 16, !noalias !1341)
+  MOV64mr %stack.25, 1, $noreg, 16, $noreg, killed %445:gr64 :: (store (s64) into %ir.34 + 16, align 16, !noalias !1341)
+# *** IR Dump After X86 Avoid Store Forwarding Blocks (x86-avoid-sfb) ***:
+  %493:gr64 = MOV64rm %stack.8, 1, $noreg, 0, $noreg :: (dereferenceable load (s64) from %ir.18, align 16, !noalias !1341)
+  MOV64mr %stack.25, 1, $noreg, 0, $noreg, killed %493:gr64 :: (store (s64) into %ir.34, align 16, !noalias !1341)
+  %494:gr64 = MOV64rm %stack.8, 1, $noreg, 8, $noreg :: (dereferenceable load (s64) from %ir.18 + 8, basealign 16, !noalias !1341)
+  MOV64mr %stack.25, 1, $noreg, 8, $noreg, killed %494:gr64 :: (store (s64) into %ir.34 + 8, basealign 16, !noalias !1341)
+  %445:gr64 = MOV64rm %stack.8, 1, $noreg, 16, $noreg :: (dereferenceable load (s64) from %ir.18 + 16, align 16, !noalias !1341)
+  MOV64mr %stack.25, 1, $noreg, 16, $noreg, killed %445:gr64 :: (store (s64) into %ir.34 + 16, align 16, !noalias !1341)
