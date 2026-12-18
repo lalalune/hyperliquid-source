@@ -1,0 +1,49 @@
+running 1 test
+test loop_retains_decoder_errors_and_stops ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+{
+  "comparison": {
+    "candidate_admission_bytes": 555,
+    "candidate_body_sha256": "5cf9e1265a8a3d2bb0a4c5c976538c29eadddf5cc068403199ffee1a337b2857",
+    "normalization": "none; different scope/ABI; no match claimed",
+    "raw_equal": false,
+    "target_bytes": 1097
+  },
+  "ffi_calls_bound": 29,
+  "offline_cases": 33800,
+  "outcomes": {
+    "row": 2328,
+    "skip": 6576,
+    "stop": 24896
+  },
+  "rust_mutant_disagreements": {
+    "endianness": {
+      "completed_lines": 33800,
+      "disagreements": 2328,
+      "exit_code": 0
+    },
+    "ignore-query": {
+      "completed_lines": 33800,
+      "disagreements": 6952,
+      "exit_code": 0
+    },
+    "limb-order": {
+      "completed_lines": 33800,
+      "disagreements": 2328,
+      "exit_code": 0
+    },
+    "skip-as-stop": {
+      "completed_lines": 33800,
+      "disagreements": 6576,
+      "exit_code": 0
+    },
+    "tail-size": {
+      "completed_lines": 255,
+      "disagreements": 0,
+      "exit_code": 101
+    }
+  },
+  "static_fact_mutations_rejected": 29,
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
+}

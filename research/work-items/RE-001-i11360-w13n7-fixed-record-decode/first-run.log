@@ -1,0 +1,22 @@
+Traceback (most recent call last):
+  File "/home/user/jobs/2/research/work-items/RE-001-i11360-w13n7-fixed-record-decode/replay.py", line 111, in <module>
+    if __name__=='__main__':main()
+                            ^^^^^^
+  File "/home/user/jobs/2/research/work-items/RE-001-i11360-w13n7-fixed-record-decode/replay.py", line 94, in main
+    mutant,_=target(img,case,{addr:byte})
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/user/jobs/2/research/work-items/RE-001-i11360-w13n7-fixed-record-decode/replay.py", line 23, in target
+    m.run(0x5968840,{X.RDI:OUT,X.RSI:DEC})
+  File "/home/user/jobs/2/tools/x86_115.py", line 792, in run
+    pc = self.step(row)
+         ^^^^^^^^^^^^^^
+  File "/home/user/jobs/2/tools/x86_115.py", line 909, in step
+    self.stub(hook)
+  File "/home/user/jobs/2/tools/x86_115.py", line 759, in stub
+    hook(self)
+  File "/home/user/jobs/2/research/work-items/RE-001-i11360-w13n7-fixed-record-decode/replay.py", line 19, in copy
+    q.memory.put_bytes(dst,q.memory.bytes_at(src,n));q.regs[X.RAX]=dst
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/user/jobs/2/tools/x86_115.py", line 622, in put_bytes
+    raise Halt("write outside stack and heap: %#x" % addr)
+x86_115.Halt: write outside stack and heap: 0x7feffdec1

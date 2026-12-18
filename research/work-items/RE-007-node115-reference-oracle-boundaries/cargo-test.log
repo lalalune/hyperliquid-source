@@ -1,0 +1,254 @@
+   Compiling node115-quantity-notification v0.1.0 (/workspace/workers/risk-3916-a/src/node115-quantity-notification)
+   Compiling node115-margin-range v0.1.0 (/workspace/workers/risk-3916-a/src/node115-margin-range)
+   Compiling node115-margin-row-adapter v0.1.0 (/workspace/workers/risk-3916-a/src/node115-margin-flat-compose/row-adapter)
+   Compiling node115-borrow-lend-codec v0.1.0 (/workspace/workers/risk-3916-a/src/node115-borrow-lend-codec)
+   Compiling node115-margin-flat-compose v0.1.0 (/workspace/workers/risk-3916-a/src/node115-margin-flat-compose)
+   Compiling node115-position-transition v0.1.0 (/workspace/workers/risk-3916-a/src/node115-position-transition)
+   Compiling node115-borrow-lend-content-assembly v0.1.0 (/workspace/workers/risk-3916-a/src/node115-borrow-lend-content-assembly)
+   Compiling node115-notional-collector v0.1.0 (/workspace/workers/risk-3916-a/src/node115-notional-collector)
+   Compiling node115-leverage-aggregate v0.1.0 (/workspace/workers/risk-3916-a/src/node115-leverage-aggregate)
+   Compiling node115-margin-mode-codec v0.1.0 (/workspace/workers/risk-3916-a/src/node115-margin-mode-codec)
+   Compiling node115-clearinghouse-ntl-ratio v0.1.0 (/workspace/workers/risk-3916-a/src/node115-clearinghouse-ntl-ratio)
+   Compiling node115-oracle-outcome-kind v0.1.0 (/workspace/workers/risk-3916-a/src/node115-oracle-outcome-kind)
+   Compiling node115-margin-tree-range v0.1.0 (/workspace/workers/risk-3916-a/src/node115-margin-tree-range)
+   Compiling node115-outcome-account-projection v0.1.0 (/workspace/workers/risk-3916-a/src/node115-outcome-account-projection)
+   Compiling node115-oracle-entry-lifecycle v0.1.0 (/workspace/workers/risk-3916-a/src/node115-oracle-entry-lifecycle)
+   Compiling node115-oracle-named-admission v0.1.0 (/workspace/workers/risk-3916-a/src/node115-oracle-named-admission)
+   Compiling node115-margin-mode-identifier v0.1.0 (/workspace/workers/risk-3916-a/src/node115-margin-mode-identifier)
+   Compiling node115-outcome-fraction-scale v0.1.0 (/workspace/workers/risk-3916-a/src/node115-outcome-fraction-scale)
+   Compiling node115-outcome-record-msgpack v0.1.0 (/workspace/workers/risk-3916-a/src/node115-outcome-record-msgpack)
+   Compiling node115-outcome-payload v0.1.0 (/workspace/workers/risk-3916-a/src/node115-outcome-payload)
+   Compiling node115-oracle-nested-keys v0.1.0 (/workspace/workers/risk-3916-a/src/node115-oracle-nested-keys)
+warning: enum `TextOutput` is never used
+  --> /workspace/workers/risk-3916-a/src/node115-outcome-payload/../node115-json-string-scanner/lib.rs:15:10
+   |
+15 | pub enum TextOutput<'a> {
+   |          ^^^^^^^^^^
+   |
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: function `scan_utf8` is never used
+  --> /workspace/workers/risk-3916-a/src/node115-outcome-payload/../node115-json-string-scanner/lib.rs:22:8
+   |
+22 | pub fn scan_utf8<'a>(
+   |        ^^^^^^^^^
+
+warning: variant `Bytes` is never constructed
+  --> /workspace/workers/risk-3916-a/src/node115-outcome-payload/../node115-json-string-scanner/lib.rs:59:5
+   |
+57 | enum Mode {
+   |      ---- variant in this enum
+58 |     Text,
+59 |     Bytes,
+   |     ^^^^^
+   |
+   = note: `Mode` has a derived impl for the trait `Clone`, but this is intentionally ignored during dead code analysis
+
+warning: function `scan_bytes` is never used
+   --> /workspace/workers/risk-3916-a/src/node115-outcome-payload/../node115-json-string-scanner/lib.rs:143:8
+    |
+143 | pub fn scan_bytes<'a>(
+    |        ^^^^^^^^^^
+
+warning: function `skip_string` is never used
+   --> /workspace/workers/risk-3916-a/src/node115-outcome-payload/../node115-json-string-scanner/lib.rs:154:8
+    |
+154 | pub fn skip_string(input: &[u8], cursor: &mut usize) -> Result<(), Error> {
+    |        ^^^^^^^^^^^
+
+warning: `node115-outcome-payload` (lib) generated 5 warnings
+   Compiling clearinghouse v0.1.0 (/workspace/workers/risk-3916-a/src/clearinghouse)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 3.06s
+     Running unittests src/lib.rs (src/clearinghouse/target/debug/deps/clearinghouse-2729561671c4c6bc)
+
+running 41 tests
+test asset_mark::tests::quotient_selects_the_dex_and_remainder_the_row ... ok
+test margin_comparison::tests::union_of_bounds_in_every_storage_pair ... ok
+test margin_resolver::tests::layout ... ok
+test margin_table_registration::tests::check_order_inside_the_loop ... ok
+test margin_table_registration::tests::deduction_saturates_like_the_carry_and_borrow_branches ... ok
+test margin_table_registration::tests::deductions_and_upper_bounds ... ok
+test margin_table_registration::tests::description_and_count_limits ... ok
+test margin_table_registration::tests::first_tier_rules ... ok
+test margin_table_registration::tests::later_bound_rules ... ok
+test margin_table_registration::tests::invalid_ids ... ok
+test margin_table_registration::tests::nonzero_wire_decoder ... ok
+test margin_table_registration::tests::resolver_reads_the_registered_tiers ... ok
+test margin_table_registration::tests::wire_tier_layout ... ok
+test margin_table_registration::tests::tags_and_display ... ok
+test margin_table_registration::tests::ids_cap_and_representation ... ok
+test margin_table_registration::tests::short_trees_are_flattened_before_insert ... ok
+test netting_margin::tests::native_offsets ... ok
+test netting_margin::tests::mark_times_change_at_negative_floor ... ok
+test margin_tiers::tests::native_offsets ... ok
+test margin_tiers::tests::wrapped_front_is_borrowed_in_place ... ok
+test netting_margin::tests::rejection_does_not_skip_second_side ... ok
+test margin_tiers::tests::leftmost_value_in_leaf_and_internal_trees ... ok
+test position_summary::tests::backstop_rounds_once_and_clamps_doubling ... ok
+test oracle_notional::tests::full_keys_share_price_only ... ok
+test oracle_notional::tests::address_calculations ... ok
+test position_summary::tests::custom_inclusive_tiers_and_saturated_deduction ... ok
+test position_summary::tests::native_offsets_and_five_requirements ... ok
+test position_summary::tests::signed_endpoints_and_wide_division ... ok
+test row_requests::tests::a_refused_row_is_reported_and_later_rows_still_run ... ok
+test row_requests::tests::rows_keep_their_order_and_select_their_own_dex ... ok
+test asset_mark::tests::the_first_asset_past_the_last_dex_panics - should panic ... ok
+test asset_mark::tests::a_missing_row_does_not_spill_into_the_next_dex - should panic ... ok
+test margin_tiers::tests::empty_variants_fail_at_lookup ... ok
+test netting_margin::tests::absent_price_stops_before_projection ... ok
+test position_summary::tests::invalid_product_precedes_zero_arm ... ok
+test margin_resolver::tests::custom_resolution_borrows_the_exact_record ... ok
+test margin_resolver::tests::zero_resolves_before_the_nonempty_check ... ok
+test oracle_notional::tests::missing_key_does_not_skip_oracle_bounds_check - should panic ... ok
+test position_summary::tests::predecessor_across_wrap_and_tree_separators ... ok
+test margin_comparison::tests::uncovered_peer_bound_panics ... ok
+test margin_table_registration::tests::exhaustive_boundary_domain ... ok
+
+test result: ok. 41 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+
+     Running tests/adversarial_risk.rs (src/clearinghouse/target/debug/deps/adversarial_risk-715e0a1982f016de)
+
+running 4 tests
+test margin_table_store_and_position_risk_boundaries ... ok
+test spot_balance_guards_0x3bf4fa0_and_0x3bf4950_overflow_underflow_and_queries ... ok
+test reference_oracle_0x366f900_strict_threshold_clock_skew_and_modes ... ok
+test liquidation_0x44dcf80_and_classify_exact_boundaries ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/backstop_residual.rs (src/clearinghouse/target/debug/deps/backstop_residual-5792307e8250059f)
+
+running 3 tests
+test empty_collection_routes_to_account_but_stopped_collection_does_not ... ok
+test last_equal_key_survivor_receives_signed_residual_with_saturation ... ok
+test truncation_remainder_goes_to_first_sorted_difference_only ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/behavior_differential_115.rs (src/clearinghouse/target/debug/deps/behavior_differential_115-ade29eb79af7f5a0)
+
+running 1 test
+test replay_all_240_node115_emulated_risk_vectors ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/genesis_balance_writes.rs (src/clearinghouse/target/debug/deps/genesis_balance_writes-965e086bab4a2f54)
+
+running 3 tests
+test empty_batches_do_not_create_staging_state ... ok
+test independent_maps_preserve_other_tokens_and_blacklist ... ok
+test repeated_keys_replace_in_order_including_zero ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/integration.rs (src/clearinghouse/target/debug/deps/integration-babc35a3a2fcb3ba)
+
+running 18 tests
+test clearinghouse_micro_crates_compose_cleanly ... ok
+test existing_holder_weight_rounds_supply_and_ratio_in_binary64 ... ok
+test isolated_check_0x447e810_enforces_fraction_mode_and_shortfall_emit ... ok
+test existing_holder_weight_skips_only_the_exact_system_address ... ok
+test existing_holder_weight_uses_only_wei_above_dust ... ok
+test liquidation_backstop_allocation_0x44dcf80_and_adl_classification_match_rules ... ok
+test liquidation_clamp_boundary_2_pow_63_minus_1024_truncates_not_saturates ... ok
+test margin_table_maintenance_and_backstop_match_node115_0x38b54b0_and_0x38b5300 ... ok
+test position_fold_0x3bebd70_handles_cross_isolated_and_bounds ... ok
+test position_margin_summary_0x448b800_and_available_margin_0x3beb700_match_rules ... ok
+test position_ratio_0x446b840_and_margin_test_0x469b990_match_rules ... ok
+test reconciliation_credits_the_first_tied_holder_in_either_input_order ... ok
+test reconciliation_inserts_past_smaller_weights_but_stops_at_a_tie ... ok
+test reference_oracle_0x366f900_and_oracle_kind_0x3db4e40_match_rules ... ok
+test reconciliation_keeps_equal_runs_across_the_sort_cutoff ... ok
+test spot_clearinghouse_genesis_validation_and_hyperliquidity_rules_match_node115 ... ok
+test spot_clearinghouse_pro_rata_distribution_balance_and_fill_deltas_match_node115 ... ok
+test spot_existing_token_balances_0x3d5e540_enforces_ratio_filter_and_overflow ... ok
+
+test result: ok. 18 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/isolated_margin_limit.rs (src/clearinghouse/target/debug/deps/isolated_margin_limit-8e5acc6e5b601ef5)
+
+running 2 tests
+test exact_minimum_and_subtraction_underflow_have_distinct_reports ... ok
+test signed_limit_applies_to_required_margin_after_leverage_and_cap ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/margin_search.rs (src/clearinghouse/target/debug/deps/margin_search-4e2eb103b78683ec)
+
+running 1 test
+test logical_indices_on_both_sides_of_every_wrap ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/margin_table_ids.rs (src/clearinghouse/target/debug/deps/margin_table_ids-97a765214a7b2a32)
+
+running 3 tests
+test batch_check_reports_the_previous_accepted_id ... ok
+test guard_matches_emulated_query ... ok
+test ids_below_50_pass_without_a_custom_key_in_both_representations ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/margin_table_snapshot.rs (src/clearinghouse/target/debug/deps/margin_table_snapshot-62d98f2e0f904d00)
+
+running 6 tests
+test id_map_matches_emulated_target ... ok
+test conversion_matches_emulated_target ... ok
+test loaded_tables_escape_registration_invariants ... ok
+test loaded_ids_below_50_are_kept_but_resolve_to_builtins ... ok
+test more_than_one_hundred_tables_load_as_a_tree ... ok
+test resolver_on_loaded_maps_matches_emulated_target ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/margin_tag_115.rs (src/clearinghouse/target/debug/deps/margin_tag_115-224f23c34a281de1)
+
+running 2 tests
+test odd_tag_checks_the_floor_but_only_one_adds_second ... ok
+test all_byte_tags_at_both_margin_floors ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/margin_threshold.rs (src/clearinghouse/target/debug/deps/margin_threshold-319ad443d54de7e4)
+
+running 1 test
+test cross_requirements_at_registered_tier_boundary ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/oracle_update.rs (src/clearinghouse/target/debug/deps/oracle_update-849a6cc4f35236cf)
+
+running 2 tests
+test classification_rejects_before_counting_even_at_zero_limit ... ok
+test count_must_stay_strictly_below_limit ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/position_readers.rs (src/clearinghouse/target/debug/deps/position_readers-7df28d224247e908)
+
+running 1 test
+test full_asset_keys_and_both_position_words_survive_ring_wrap_and_tree_lookup ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/reference_oracle_binary_boundaries.rs (src/clearinghouse/target/debug/deps/reference_oracle_binary_boundaries-2b40985a7bfd7a77)
+
+running 1 test
+test node115_static_reference_oracle_boundaries ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/spot_clawback_115.rs (src/clearinghouse/target/debug/deps/spot_clawback_115-da2069ae1ff7d295)
+
+running 2 tests
+test fraction_is_unused_without_an_excess ... ok
+test skipped_clawback_reports_the_untrimmed_remainder ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests clearinghouse
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+

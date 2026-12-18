@@ -1,0 +1,73 @@
+000 4156 push r14
+002 53 push rbx
+003 50 push rax
+004 80bf1003000003 cmp byte ptr [rdi + 0x310], 3
+00b 0f8591000000 jne 0x2ca58c2
+011 4889fb mov rbx, rdi
+014 80bf0903000003 cmp byte ptr [rdi + 0x309], 3
+01b 0f8581000000 jne 0x2ca58c2
+021 80bb0003000003 cmp byte ptr [rbx + 0x300], 3
+028 754c jne 0x2ca5896
+02a 80bbfa02000003 cmp byte ptr [rbx + 0x2fa], 3
+031 7543 jne 0x2ca5896
+033 488dbb70010000 lea rdi, [rbx + 0x170]
+03a 80bb6801000000 cmp byte ptr [rbx + 0x168], 0
+041 7411 je 0x2ca5874
+043 488b07 mov rax, qword ptr [rdi]
+046 f048ff08 lock dec qword ptr [rax]
+04a 7517 jne 0x2ca5883
+04c ff1556a58303 call qword ptr [rip + 0x383a556]
+052 eb0f jmp 0x2ca5883
+054 488b07 mov rax, qword ptr [rdi]
+057 f048ff08 lock dec qword ptr [rax]
+05b 7506 jne 0x2ca5883
+05d ff1535a58303 call qword ptr [rip + 0x383a535]
+063 488dbb78010000 lea rdi, [rbx + 0x178]
+06a e801afffff call 0x2ca0790
+06f c683f902000000 mov byte ptr [rbx + 0x2f9], 0
+076 488bb380000000 mov rsi, qword ptr [rbx + 0x80]
+07d 4885f6 test rsi, rsi
+080 740f je 0x2ca58b1
+082 488bbb88000000 mov rdi, qword ptr [rbx + 0x88]
+089 31d2 xor edx, edx
+08b ff15ef9b8303 call qword ptr [rip + 0x3839bef]
+091 488b7368 mov rsi, qword ptr [rbx + 0x68]
+095 488d047500000000 lea rax, [rsi*2]
+09d 4885c0 test rax, rax
+0a0 7508 jne 0x2ca58ca
+0a2 4883c408 add rsp, 8
+0a6 5b pop rbx
+0a7 415e pop r14
+0a9 c3 ret
+0aa 488b7b70 mov rdi, qword ptr [rbx + 0x70]
+0ae 31d2 xor edx, edx
+0b0 4883c408 add rsp, 8
+0b4 5b pop rbx
+0b5 415e pop r14
+0b7 ff25c39b8303 jmp qword ptr [rip + 0x3839bc3]
+0bd 4989c6 mov r14, rax
+0c0 488dbb78010000 lea rdi, [rbx + 0x178]
+0c7 e8a4aeffff call 0x2ca0790
+0cc eb09 jmp 0x2ca58f7
+0ce ff15cc9b8303 call qword ptr [rip + 0x3839bcc]
+0d4 4989c6 mov r14, rax
+0d7 c683f902000000 mov byte ptr [rbx + 0x2f9], 0
+0de 488bb380000000 mov rsi, qword ptr [rbx + 0x80]
+0e5 4885f6 test rsi, rsi
+0e8 7511 jne 0x2ca591b
+0ea 488b7368 mov rsi, qword ptr [rbx + 0x68]
+0ee 4885f6 test rsi, rsi
+0f1 7f20 jg 0x2ca5933
+0f3 4c89f7 mov rdi, r14
+0f6 e835b17403 call 0x63f0a50
+0fb 488bbb88000000 mov rdi, qword ptr [rbx + 0x88]
+102 31d2 xor edx, edx
+104 ff15769b8303 call qword ptr [rip + 0x3839b76]
+10a 488b7368 mov rsi, qword ptr [rbx + 0x68]
+10e 4885f6 test rsi, rsi
+111 7ee0 jle 0x2ca5913
+113 488b7b70 mov rdi, qword ptr [rbx + 0x70]
+117 31d2 xor edx, edx
+119 ff15619b8303 call qword ptr [rip + 0x3839b61]
+11f 4c89f7 mov rdi, r14
+122 e809b17403 call 0x63f0a50

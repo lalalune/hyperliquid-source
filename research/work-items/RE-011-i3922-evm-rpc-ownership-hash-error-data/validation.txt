@@ -1,0 +1,8 @@
+Target: node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+rustc 1.95.0 (59807616e 2026-04-14)
+Python 3.12.3
+capstone 5.0.7 pyelftools 0.33
+make doctor verify: PASS (work/worker43-round5/doctor-verify.log)
+make reproduce: PASS (work/worker43-round5/reproduce.log)
+python3 -B research/work-items/RE-011-i3922-evm-rpc-ownership-hash-error-data/replay.py
+PASS: 124 complete physical data bytes; 3 RELATIVE records; 2 fresh identical Rust objects; 111 corruption controls; no target execution

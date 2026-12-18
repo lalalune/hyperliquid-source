@@ -34,8 +34,11 @@ CRATES = {
     ],
     'node115-wrapped-u64-search': [
         ('keys[mid] <= needle', 'keys[mid] < needle'),
-        ('if needle == pivot {', 'if false {'),
-        ('head - capacity', 'head - capacity + 1'),
+        # The sealed rows call probe. Keep probe_physical unchanged.
+        ('let pivot = keys[first];\n        if needle == pivot {',
+         'let pivot = keys[first];\n        if false {'),
+        ('let normalized = if head >= capacity {\n        head - capacity',
+         'let normalized = if head >= capacity {\n        head - capacity + 1'),
     ],
     'node115-indirect-triplet-insert': [
         ('(i32, u32, u32) {\n    (key[0] as i32, ', '(u32, u32, u32) {\n    (key[0], '),
@@ -65,6 +68,13 @@ UNIT_CRATES = {
     'node115-symbol-prefix': [('b"PURR"', 'b"PURS"')],
     'node115-u64-key-hash': [('8u64 << 56', '7u64 << 56')],
     'node115-weighted-fastfold': [('* 2 < (basis', '* 2 <= (basis')],
+}
+
+# Require the comparison itself in both directions, even when the crate
+# also runs unrelated integration tests.
+SEALED_TESTS = {
+    'node115-packed-millis': 'conversion::tests::frozen_native_rows_across_five_instances',
+    'node115-wrapped-u64-search': 'every_sealed_row_matches_for_both_leaves',
 }
 
 
@@ -113,6 +123,8 @@ class SealedCorpusCrates(unittest.TestCase):
                 result = self.run_crate(name)
                 self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
                 expected = 'test every_sealed_row_matches' if name in CRATES else 'test tests::'
+                if name in SEALED_TESTS:
+                    expected = f'test {SEALED_TESTS[name]} ... ok'
                 self.assertIn(expected, result.stdout)
 
     def test_wrong_sources_fail_the_comparison(self):
@@ -122,6 +134,7 @@ class SealedCorpusCrates(unittest.TestCase):
                     result = self.run_crate(name, change)
                     self.assertEqual(result.returncode, 101, result.stdout)
                     failed = r'every_sealed_row_matches\w*' if name in CRATES else r'\S+'
+                    failed = SEALED_TESTS.get(name, failed)
                     self.assertRegex(result.stdout, rf'(?m)^test {failed} \.\.\. FAILED$')
 
 

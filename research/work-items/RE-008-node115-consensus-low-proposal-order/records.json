@@ -1,0 +1,55 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "sources": {
+    "src/node115-consensus/src/voting/proposal_order.rs": "4df83df0e8e19da50eebe16d39fc3d520be5c71a206296fbb5423144b92e150d",
+    "research/work-items/RE-008-node115-consensus-low-certificate-runs/verify.py": "afd983cc9ebe3d468e4a274f6d840707679c6478c22fda74c1eb60d61035883e",
+    "research/work-items/RE-008-node115-consensus-low-proposal-order/main.rs": "371fa71e23d0b4bc9a42c6aa8466ac0c5cdad8fccb1458d207b47ed13d946d34",
+    "research/work-items/RE-008-node115-consensus-low-proposal-order/Cargo.toml": "943ef2e98d9ccd54b75ed7536dc54ed35ef5d89e2d6f8ed677b624b0b552a1a7",
+    "research/work-items/RE-008-node115-consensus-low-proposal-order/Cargo.lock": "0ceb9fcde605f1325f5b3f628ee393137e01d3ecea6835fa1e07a7ffbf3c6a5f"
+  },
+  "compiled": {
+    "symbol": "_ZN4core5slice4sort6shared9smallsort25insertion_sort_shift_left",
+    "fde": {
+      "fde": 47628,
+      "cie": 44056,
+      "start": 195536,
+      "end": 195860,
+      "lsda": null
+    },
+    "unwind": {
+      "cie": "1400000000000000017a5200017810011b0c070890010000",
+      "fde": "2c000000f80d0000bc4102004401000000570e10420e18410e2083048e0386020324010e18420e10410e08c3cec60000"
+    }
+  },
+  "dispatch": {
+    "0x2e14acc": "cmp r15,0x2",
+    "0x2e14ad0": "jae 2e152b5",
+    "0x2e152b5": "cmp r15,0x15",
+    "0x2e152b9": "jae 2e152dd",
+    "0x2e152c3": "mov edx,0x1",
+    "0x2e152c8": "mov rsi,r15",
+    "0x2e152cb": "call 26d3cc0",
+    "0x2e152d8": "jmp 2e14ad6"
+  },
+  "windows": [
+    {
+      "fde": {
+        "fde": 13910540,
+        "cie": 13266648,
+        "start": 40713408,
+        "end": 40713732,
+        "lsda": null
+      },
+      "unwind": {
+        "cie": "1400000000000000017a5200017810011b0c070890010000",
+        "fde": "2c00000038d30900acfa98014401000000570e10420e18410e2083048e0386020324010e18420e10410e08c3cec60000"
+      },
+      "offset": 0,
+      "raw_equal": 324,
+      "mutations_rejected": 324,
+      "sha256": "37aa7cc70fbd07041df6247c08a9db6edac6f4a26d2abb2a9f0023286aacf836",
+      "masks": [],
+      "relocations": []
+    }
+  ]
+}

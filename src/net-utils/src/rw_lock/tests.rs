@@ -337,3 +337,36 @@ fn delay_report_compacts_entire_runs_including_owned_keys() {
         assert_eq!((key.as_ptr(), delay), winner);
     }
 }
+
+#[test]
+fn delay_report_compares_full_byte_keys_and_preserves_winner_bits() {
+    // At 0x477c71c and 0x477c7ec the length check precedes bcmp.
+    // Preserve all three payload words, even for signed zero or NaN.
+    let mut rows = Vec::new();
+    collapse_report_runs(&mut rows);
+    let mut expected = Vec::new();
+    for (i, key) in ["", "a", "a\0", "a\0b", "a\0c", "é"]
+        .into_iter()
+        .enumerate()
+    {
+        let winner = WriterDelay {
+            count: u64::MAX - i as u64,
+            total_seconds: -0.0,
+            max_seconds: f64::from_bits(0x7ff8_0000_0000_0001 + i as u64),
+        };
+        rows.push((key.to_owned(), WriterDelay::default()));
+        rows.push((key.to_owned(), winner));
+        expected.push((key, winner));
+    }
+    collapse_report_runs(&mut rows);
+    assert_eq!(rows.len(), expected.len());
+    for ((name, value), (key, winner)) in rows.into_iter().zip(expected) {
+        assert_eq!(name, key);
+        assert_eq!(value.count, winner.count);
+        assert_eq!(
+            value.total_seconds.to_bits(),
+            winner.total_seconds.to_bits()
+        );
+        assert_eq!(value.max_seconds.to_bits(), winner.max_seconds.to_bits());
+    }
+}

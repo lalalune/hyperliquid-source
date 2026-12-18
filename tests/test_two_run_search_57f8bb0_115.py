@@ -138,6 +138,24 @@ def run_tests():
     check("empty arm ignores unread record keys",
           two_run_search(8, 6, 1 << 64, [True, 1.5, "x"], 40), (1, 0))
 
+    # Int-subclass words refuse: a subclass __and__ must not spell
+    # a descriptor/key/record word as a different qword.
+    class Sneaky(int):
+        def __and__(self, mask):
+            return 0
+
+    for label, call in (
+            ("subclass f3", lambda: two_run_search(8, 6, Sneaky(5), keys, 40)),
+            ("subclass key", lambda: two_run_search(8, 6, 5, keys, Sneaky(40))),
+            ("subclass record key",
+             lambda: two_run_search(8, 6, 5, [Sneaky(10)] + keys[1:], 40))):
+        try:
+            call()
+        except ValueError:
+            CHECKS.append(label)
+        else:
+            raise AssertionError("%s: expected ValueError" % label)
+
     print("%d checks pass" % len(CHECKS))
 
 

@@ -1,0 +1,72 @@
+
+artifacts/node/115/hl-node:     file format elf64-x86-64
+
+
+Disassembly of section .text:
+
+0000000001838680 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x450fdb0>:
+ 1838680:	48 83 fa 01          	cmp    $0x1,%rdx
+ 1838684:	74 21                	je     18386a7 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x450fd89>
+ 1838686:	83 fa 02             	cmp    $0x2,%edx
+ 1838689:	75 4f                	jne    18386da <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x450fd56>
+ 183868b:	0f b6 06             	movzbl (%rsi),%eax
+ 183868e:	83 f8 6c             	cmp    $0x6c,%eax
+ 1838691:	74 38                	je     18386cb <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x450fd65>
+ 1838693:	83 f8 6e             	cmp    $0x6e,%eax
+ 1838696:	75 42                	jne    18386da <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x450fd56>
+ 1838698:	b0 05                	mov    $0x5,%al
+ 183869a:	80 7e 01 6f          	cmpb   $0x6f,0x1(%rsi)
+ 183869e:	75 3a                	jne    18386da <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x450fd56>
+ 18386a0:	88 47 01             	mov    %al,0x1(%rdi)
+ 18386a3:	c6 07 09             	movb   $0x9,(%rdi)
+ 18386a6:	c3                   	ret
+ 18386a7:	0f b6 06             	movzbl (%rsi),%eax
+ 18386aa:	83 c0 bd             	add    $0xffffffbd,%eax
+ 18386ad:	83 f8 31             	cmp    $0x31,%eax
+ 18386b0:	77 28                	ja     18386da <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x450fd56>
+ 18386b2:	48 8d 0d fb 36 c7 fe 	lea    -0x138c905(%rip),%rcx        # 4abdb4 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x589c67c>
+ 18386b9:	48 63 04 81          	movslq (%rcx,%rax,4),%rax
+ 18386bd:	48 01 c8             	add    %rcx,%rax
+ 18386c0:	ff e0                	jmp    *%rax
+ 18386c2:	b0 02                	mov    $0x2,%al
+ 18386c4:	88 47 01             	mov    %al,0x1(%rdi)
+ 18386c7:	c6 07 09             	movb   $0x9,(%rdi)
+ 18386ca:	c3                   	ret
+ 18386cb:	80 7e 01 6e          	cmpb   $0x6e,0x1(%rsi)
+ 18386cf:	75 09                	jne    18386da <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x450fd56>
+ 18386d1:	31 c0                	xor    %eax,%eax
+ 18386d3:	88 47 01             	mov    %al,0x1(%rdi)
+ 18386d6:	c6 07 09             	movb   $0x9,(%rdi)
+ 18386d9:	c3                   	ret
+ 18386da:	b0 0a                	mov    $0xa,%al
+ 18386dc:	88 47 01             	mov    %al,0x1(%rdi)
+ 18386df:	c6 07 09             	movb   $0x9,(%rdi)
+ 18386e2:	c3                   	ret
+ 18386e3:	b0 07                	mov    $0x7,%al
+ 18386e5:	88 47 01             	mov    %al,0x1(%rdi)
+ 18386e8:	c6 07 09             	movb   $0x9,(%rdi)
+ 18386eb:	c3                   	ret
+ 18386ec:	b0 03                	mov    $0x3,%al
+ 18386ee:	88 47 01             	mov    %al,0x1(%rdi)
+ 18386f1:	c6 07 09             	movb   $0x9,(%rdi)
+ 18386f4:	c3                   	ret
+ 18386f5:	b0 09                	mov    $0x9,%al
+ 18386f7:	88 47 01             	mov    %al,0x1(%rdi)
+ 18386fa:	c6 07 09             	movb   $0x9,(%rdi)
+ 18386fd:	c3                   	ret
+ 18386fe:	b0 04                	mov    $0x4,%al
+ 1838700:	88 47 01             	mov    %al,0x1(%rdi)
+ 1838703:	c6 07 09             	movb   $0x9,(%rdi)
+ 1838706:	c3                   	ret
+ 1838707:	b0 01                	mov    $0x1,%al
+ 1838709:	88 47 01             	mov    %al,0x1(%rdi)
+ 183870c:	c6 07 09             	movb   $0x9,(%rdi)
+ 183870f:	c3                   	ret
+ 1838710:	b0 08                	mov    $0x8,%al
+ 1838712:	88 47 01             	mov    %al,0x1(%rdi)
+ 1838715:	c6 07 09             	movb   $0x9,(%rdi)
+ 1838718:	c3                   	ret
+ 1838719:	b0 06                	mov    $0x6,%al
+ 183871b:	88 47 01             	mov    %al,0x1(%rdi)
+ 183871e:	c6 07 09             	movb   $0x9,(%rdi)
+ 1838721:	c3                   	ret

@@ -36,9 +36,49 @@ class TimedRecordingWrappersWave2Test(unittest.TestCase):
         img = X.load_image()
         blob, doc, _ = mod.build_all(img)
         self.assertEqual((PACKET / "rebuilt.hex").read_text(), blob.hex() + "\n")
-        self.assertEqual(json.loads((PACKET / "records.json").read_text()), doc)
+        mod.verify_report((PACKET / "records.json").read_bytes(), doc)
         self.assertEqual(len(doc["records"]), 68)
         self.assertEqual(sum(r["size"] for r in doc["records"]), 146002)
+
+    def test_relocation_suffix_mapping(self) -> None:
+        mod = load_verify()
+        archived = (PACKET / "records.json").read_bytes()
+        fresh = json.loads(archived)
+        self.assertEqual(mod.verify_report(archived, fresh), {})
+        # Replay all four observed groups, including both hash and anonymous symbols.
+        changes = {
+            "16127630586317816639": "10626539269407320459",
+            "10906116128934448105": "17827936152652998743",
+            "11919588648705376319": "7618275426469332782",
+            "13929986849370889798": "4730238651093962613",
+        }
+        fields = [rel for row in fresh["records"] for rel in row["relocations"]]
+        groups = [[r for r in fields if r["symbol"].endswith(".llvm." + a)] for a in changes]
+        self.assertEqual([len(g) for g in groups], [116, 12, 4, 4])
+        for group, new in zip(groups, changes.values(), strict=True):
+            for rel in group:
+                rel["symbol"] = rel["symbol"].rsplit(".", 1)[0] + "." + new
+        self.assertEqual(mod.verify_report(archived, fresh), changes)
+
+        def reject(field, key, value):
+            original = field[key]
+            field[key] = value
+            try:
+                with self.assertRaises(ValueError):
+                    mod.verify_report(archived, fresh)
+            finally:
+                field[key] = original
+
+        anon = next(r for r in groups[1] if r["symbol"].startswith("anon."))
+        reject(anon, "symbol", anon["symbol"].replace(".1.llvm.", ".2.llvm."))
+        reject(anon, "kind", 0)
+        got = next(r for r in fields if "got_target_va" in r)
+        reject(got, "got_target_va", got["got_target_va"] + 1)
+        reject(fresh["records"][0], "build_group", "other")
+        for rel in groups[2]:
+            rel["symbol"] = rel["symbol"].rsplit(".", 1)[0] + "." + changes["13929986849370889798"]
+        with self.assertRaisesRegex(ValueError, "colliding"):
+            mod.verify_report(archived, fresh)
 
     def test_negative_corruption_controls_rejected(self) -> None:
         mod = load_verify()

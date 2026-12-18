@@ -1,0 +1,103 @@
+# Target: Linux x86-64 node #115, a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301. Static only.
+$ python3 research/work-items/RE-010-i11358-vaults/check.py
+8 creations, 14 transfers, 9 changes
+control: first deposit and fee at 0x2c3d849 changes 6 of 8 rows
+control: the most that the fee may be at 0x2c3d8f9 changes 6 of 8 rows
+control: a name that is taken at 0x2c3daa2 changes 2 of 8 rows
+control: an address that is taken at 0x2c3db33 changes 4 of 8 rows
+control: the wait of 300 ms at 0x2c3f7c9 changes 2 of 14 rows
+control: the largest amount at 0x2c3f844 changes 1 of 14 rows
+control: a closed vault at 0x2c3fce7 changes 7 of 14 rows
+control: the least deposit at 0x2c3fd07 changes 1 of 14 rows
+control: who leads the vault at 0x2bde5c6 changes 8 of 9 rows
+control: where the second flag goes at 0x2bde628 changes 4 of 9 rows
+5 anchors in spotSend match
+
+$ cargo +1.95.0 test --offline --locked --no-fail-fast --manifest-path src/hl-node/Cargo.toml  (macOS, rustc 1.95.0)
+test block_actions::tests::the_leader_changes_the_flags_of_a_vault ... ok
+test block_actions::tests::a_vault_lives_from_its_creation_to_its_last_distribution ... ok
+test block_actions::tests::vaults_are_created_after_the_checks_of_node_115 ... ok
+test block_actions::tests::the_fields_of_vault_actions_reach_their_handlers ... ok
+test ledgers::tests::every_ledger_field_survives_a_round_trip ... ok
+test spot_send::tests::a_token_is_named_with_its_identifier ... ok
+test spot_send::tests::a_send_leaves_what_is_on_hold ... ok
+test spot_send::tests::the_checks_come_in_the_order_of_node_115 ... ok
+test block_actions::tests::vault_transfers_are_checked_in_the_order_of_node_115 ... ok
+all hl-node test targets: 350 passed, 0 failed
+
+$ cargo check --target x86_64-unknown-linux-gnu --tests (same manifest)
+    Finished `dev` profile [unoptimized] target(s) in 9.41s
+
+# Deliberate faults in the source, each run with cargo test --lib
+first run: FAULT: accounts.vaults.last_transfer = self.last_transfer; -> let _ = self.last_transfer;
+first run: test block_actions::tests::vault_transfers_are_checked_in_the_order_of_node_115 ... FAILED
+first run: test result: FAILED. 124 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out
+first run: FAULT: self.last_transfer = accounts.vaults.last_transfer; -> 
+first run: test block_actions::tests::vault_transfers_are_checked_in_the_order_of_node_115 ... FAILED
+first run: test result: FAILED. 124 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out
+first run: FAULT: who.insert(row.leader); -> 
+first run: FAULT: who.extend(row.entries.keys()); -> 
+first run: test block_actions::tests::a_vault_lives_from_its_creation_to_its_last_distribution ... FAILED
+first run: test result: FAILED. 124 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out
+first run: FAULT: who.insert(routes.remainder); -> 
+first run: FAULT: const TAG_DUPLICATE: u16 = 0; -> const TAG_DUPLICATE: u16 = 1;
+first run: test block_actions::tests::vaults_are_created_after_the_checks_of_node_115 ... FAILED
+first run: test result: FAILED. 124 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out
+first run: FAULT: const TAG_UNKNOWN: u16 = 7; -> const TAG_UNKNOWN: u16 = 8;
+first run: test block_actions::tests::the_leader_changes_the_flags_of_a_vault ... FAILED
+first run: test block_actions::tests::vault_transfers_are_checked_in_the_order_of_node_115 ... FAILED
+first run: test result: FAILED. 123 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out
+first run: FAULT: const TAG_AMOUNT: u16 = 0x154; -> const TAG_AMOUNT: u16 = 0x155;
+first run: test block_actions::tests::vault_transfers_are_checked_in_the_order_of_node_115 ... FAILED
+first run: test result: FAILED. 124 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out
+first run: FAULT: &[(*allow_deposits).into(), (*always_close_on_withdraw).into()] -> &[(*always_close_on_withdraw).into(), (*allow_deposits).into()]
+first run: test block_actions::tests::the_leader_changes_the_flags_of_a_vault ... FAILED
+first run: test result: FAILED. 124 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out
+first run: FAULT: ChainName::Testnet => ChainKind::Testnet -> ChainName::Testnet => ChainKind::Mainnet
+first run: test block_actions::tests::a_vault_lives_from_its_creation_to_its_last_distribution ... FAILED
+first run: test result: FAILED. 124 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out
+first run: FAULT: (row.commission.to_bits(), row.lockup_seconds) -> (0f64.to_bits(), row.lockup_seconds)
+first run: test block_actions::tests::a_vault_lives_from_its_creation_to_its_last_distribution ... FAILED
+first run: test result: FAILED. 124 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out
+first run: FAULT: out.vaults = Vaults::decode(input)?; -> Vaults::decode(input)?;
+first run: test block_actions::tests::a_vault_lives_from_its_creation_to_its_last_distribution ... FAILED
+first run: test block_actions::tests::the_leader_changes_the_flags_of_a_vault ... FAILED
+first run: test block_actions::tests::vaults_are_created_after_the_checks_of_node_115 ... FAILED
+first run: test block_actions::tests::vault_transfers_are_checked_in_the_order_of_node_115 ... FAILED
+first run: test ledgers::tests::every_ledger_field_survives_a_round_trip ... FAILED
+first run: test result: FAILED. 120 passed; 5 failed; 0 ignored; 0 measured; 0 filtered out
+first run: FAULT: || vaults.get(&to).is_some() -> 
+first run: test spot_send::tests::the_checks_come_in_the_order_of_node_115 ... FAILED
+first run: test result: FAILED. 124 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out
+first run: FAULT: Ok(Some(address)) => ActionResult::VaultCreated(address), -> Ok(Some(_)) => ActionResult::Applied,
+first run: test block_actions::tests::a_vault_lives_from_its_creation_to_its_last_distribution ... FAILED
+first run: test result: FAILED. 124 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out
+second run: FAULT: who.insert(row.leader); -> 
+second run: test block_actions::tests::a_vault_lives_from_its_creation_to_its_last_distribution ... FAILED
+second run: test result: FAILED. 124 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out
+second run: FAULT: who.insert(routes.remainder); -> 
+second run: test block_actions::tests::a_vault_lives_from_its_creation_to_its_last_distribution ... FAILED
+second run: test result: FAILED. 124 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out
+second run: FAULT: who.extend(routes.rates.iter().map(|row| row.0)); -> 
+second run: test block_actions::tests::a_vault_lives_from_its_creation_to_its_last_distribution ... FAILED
+second run: test result: FAILED. 124 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out
+15 faults, each failing a test. In the first run the tests did not yet give the leader and the fee remainder a balance, so the faults that leave them out passed; the second run has them after that change, and a third such fault.
+
+# An absent flag of vaultModify (after the commit that added this packet)
+$ cargo +1.95.0 test --offline --locked --manifest-path src/action-wire/Cargo.toml
+test an_absent_vault_flag_is_nil ... ok
+action-wire: 102 passed, 0 failed
+$ cargo +1.95.0 test --offline --locked --manifest-path src/hl-node/Cargo.toml --lib vault
+test block_actions::tests::a_vault_lives_from_its_creation_to_its_last_distribution ... ok
+test block_actions::tests::vaults_are_created_after_the_checks_of_node_115 ... ok
+test block_actions::tests::the_leader_changes_the_flags_of_a_vault ... ok
+test block_actions::tests::vault_transfers_are_checked_in_the_order_of_node_115 ... ok
+test block_actions::tests::the_fields_of_vault_actions_reach_their_handlers ... ok
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 120 filtered out
+FAULT: flag.map_or(2, u8::from) -> flag.map_or(0, u8::from)
+test block_actions::tests::the_leader_changes_the_flags_of_a_vault ... FAILED
+test result: FAILED. 4 passed; 1 failed; 0 ignored; 0 measured; 120 filtered out
+FAULT: [flag(allow_deposits), flag(always_close_on_withdraw)] -> [flag(always_close_on_withdraw), flag(allow_deposits)]
+test block_actions::tests::the_leader_changes_the_flags_of_a_vault ... FAILED
+test result: FAILED. 4 passed; 1 failed; 0 ignored; 0 measured; 120 filtered out
+2 of 2 faults fail a test

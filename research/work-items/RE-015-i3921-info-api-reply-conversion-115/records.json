@@ -1,0 +1,372 @@
+{
+  "work_item": "RE-015-i3921-info-api-reply-conversion-115",
+  "component": "info-api",
+  "target": {
+    "path": "artifacts/node/115/hl-node",
+    "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
+  },
+  "sources": {
+    "research/work-items/RE-015-i3921-info-api-reply-conversion-115/reply.rs": "dfb7bc15ce8fe0842dd4be6385f79f0d1aa421a4a3a397508b5b2aab4dcdf49b",
+    "research/work-items/RE-015-node115-info-api-identity-batch-10/records.json": "d1901cad030fb4ffecf97d86edf55fc1f8b0dbfc980bb4948c095f2a1bff95f1",
+    "research/work-items/RE-015-node115-info-api-identity-batch-10/verify.py": "f56e432692e70756b7cdc1a8a003adea1ae43e3df0c99f644d290a070b8164a5"
+  },
+  "witness": {
+    "caller": 48491792,
+    "call": 48499472,
+    "caller_sha256": "57400cb7fa96018895c3401962fd2162ae6eb4a36b090f190355bf53893f7403",
+    "caller_source_sha256": "a784cff79b49b539ab78f3e93773ef7f855b38e68fa04d621703083bbb8bc7db",
+    "callee_references": [
+      [
+        48538308,
+        4562760,
+        "null"
+      ],
+      [
+        48538842,
+        4534336,
+        "application/json"
+      ],
+      [
+        48535435,
+        4562760,
+        "null"
+      ],
+      [
+        48536907,
+        4534336,
+        "application/json"
+      ],
+      [
+        49124083,
+        6561332,
+        "content-type"
+      ],
+      [
+        49124141,
+        4534336,
+        "application/json"
+      ],
+      [
+        44485218,
+        6311543,
+        "size overflows MAX_SIZE"
+      ]
+    ],
+    "raw_converter": 49124064,
+    "panic_cleanup": 23596203,
+    "lsda": 2533360,
+    "sites": [
+      [
+        0,
+        164,
+        0,
+        0
+      ],
+      [
+        164,
+        16,
+        376,
+        0
+      ],
+      [
+        262,
+        16,
+        363,
+        0
+      ],
+      [
+        366,
+        21,
+        395,
+        1
+      ],
+      [
+        387,
+        14,
+        0,
+        0
+      ]
+    ]
+  },
+  "rustc": "rustc 1.95.0 (59807616e 2026-04-14)",
+  "build": [
+    "rustc",
+    "+1.95.0",
+    "--edition=2024",
+    "--crate-type=lib",
+    "--emit=obj",
+    "-Copt-level=3",
+    "-Coverflow-checks=yes",
+    "-Crelocation-model=pie"
+  ],
+  "records": [
+    {
+      "id": "node115-info-api-i3921-2b92590",
+      "start": 45688208,
+      "end": 45688609,
+      "source_offset": 0,
+      "source_body_sha256": "be8c3913cbcb97d3bae9107faf18795d7a146f8ef3433b0ac71d2fe972602e9d",
+      "target_sha256": "3ad1ebc5fdbd97f0111337bdbbfa4831bc3c2f2bf7cb7dfc865c5fa5fcef3160",
+      "relocations": [
+        {
+          "offset": 36,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 71,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 83,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 176,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 274,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 370,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 383,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 391,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 397,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        }
+      ],
+      "relocation_symbols": [
+        "_ZN5reply5error5empty",
+        "memcpy",
+        "raw_response",
+        "_ZN5reply4json",
+        "_ZN171_$LT$http..header..map..HeaderMap$LT$T$GT$$u20$as$u20$core..iter..traits..collect..Extend$LT$$LP$core..option..Option$LT$http..header..name..HeaderName$GT$$C$T$RP$$GT$$GT$6extend",
+        "_ZN4core3ptr129drop_in_place$LT$http..response..Response$LT$core..pin..Pin$LT$alloc..boxed..Box$LT$dyn$u20$myinner..axum..Frames$GT$$GT$$GT$$GT$",
+        "_ZN4core3ptr49drop_in_place$LT$http..header..map..HeaderMap$GT$",
+        "_Unwind_Resume",
+        "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup"
+      ],
+      "sites": [
+        [
+          0,
+          164,
+          0,
+          0
+        ],
+        [
+          164,
+          16,
+          376,
+          0
+        ],
+        [
+          262,
+          16,
+          363,
+          0
+        ],
+        [
+          366,
+          21,
+          395,
+          1
+        ],
+        [
+          387,
+          14,
+          0,
+          0
+        ]
+      ],
+      "destinations": [
+        48538224,
+        105772296,
+        105805792,
+        48535296,
+        44483776,
+        46717872,
+        46766256,
+        104794704,
+        105772224
+      ],
+      "comparison": {
+        "bytes": 401,
+        "raw_equal_bytes": 369,
+        "relocation_bytes": 36,
+        "non_relocation_bytes": 365,
+        "equal_non_relocation_bytes": 365,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          36,
+          37,
+          38,
+          71,
+          72,
+          73,
+          74,
+          83,
+          84,
+          85,
+          86,
+          176,
+          177,
+          178,
+          274,
+          275,
+          276,
+          277,
+          370,
+          371,
+          372,
+          383,
+          384,
+          385,
+          391,
+          392,
+          393,
+          394,
+          397,
+          398,
+          399,
+          400
+        ],
+        "non_relocation_difference_offsets": []
+      }
+    }
+  ],
+  "wrong_converter": {
+    "sha256": "be8c3913cbcb97d3bae9107faf18795d7a146f8ef3433b0ac71d2fe972602e9d",
+    "relocations": [
+      {
+        "offset": 36,
+        "width": 4,
+        "kind": 4,
+        "addend": -4
+      },
+      {
+        "offset": 71,
+        "width": 4,
+        "kind": 9,
+        "addend": -4
+      },
+      {
+        "offset": 83,
+        "width": 4,
+        "kind": 9,
+        "addend": -4
+      },
+      {
+        "offset": 176,
+        "width": 4,
+        "kind": 4,
+        "addend": -4
+      },
+      {
+        "offset": 274,
+        "width": 4,
+        "kind": 4,
+        "addend": -4
+      },
+      {
+        "offset": 370,
+        "width": 4,
+        "kind": 4,
+        "addend": -4
+      },
+      {
+        "offset": 383,
+        "width": 4,
+        "kind": 4,
+        "addend": -4
+      },
+      {
+        "offset": 391,
+        "width": 4,
+        "kind": 4,
+        "addend": -4
+      },
+      {
+        "offset": 397,
+        "width": 4,
+        "kind": 9,
+        "addend": -4
+      }
+    ],
+    "relocation_symbols": [
+      "_ZN5reply5error5empty",
+      "memcpy",
+      "text_response",
+      "_ZN5reply4json",
+      "_ZN171_$LT$http..header..map..HeaderMap$LT$T$GT$$u20$as$u20$core..iter..traits..collect..Extend$LT$$LP$core..option..Option$LT$http..header..name..HeaderName$GT$$C$T$RP$$GT$$GT$6extend",
+      "_ZN4core3ptr129drop_in_place$LT$http..response..Response$LT$core..pin..Pin$LT$alloc..boxed..Box$LT$dyn$u20$myinner..axum..Frames$GT$$GT$$GT$$GT$",
+      "_ZN4core3ptr49drop_in_place$LT$http..header..map..HeaderMap$GT$",
+      "_Unwind_Resume",
+      "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup"
+    ],
+    "sites": [
+      [
+        0,
+        164,
+        0,
+        0
+      ],
+      [
+        164,
+        16,
+        376,
+        0
+      ],
+      [
+        262,
+        16,
+        363,
+        0
+      ],
+      [
+        366,
+        21,
+        395,
+        1
+      ],
+      [
+        387,
+        14,
+        0,
+        0
+      ]
+    ]
+  },
+  "single_unit": {
+    "length": 3186,
+    "sha256": "b50a44fdc6deb4a2d4fe066537fd2f9a272b480e16e604fe91ff27c1d6c8821e"
+  }
+}

@@ -1,0 +1,23 @@
+$ rustc +1.95.0 -vV
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+$ cargo +1.95.0 build --locked --release --target x86_64-unknown-linux-gnu --manifest-path research/work-items/RE-002-node115-p19-l1map-rmp-encoders/harness/Cargo.toml
+    Finished `release` profile [optimized] target(s) in 2m 19s
+$ python3 research/work-items/RE-002-node115-p19-l1map-rmp-encoders/census.py --generate $TMPDIR/pk/x86_64-unknown-linux-gnu/release/deps
+20 windows, 37059 bytes, 35376 raw-equal, 1924 relocation-field bytes, 16 distinct bodies, 0 other differences
+named callees against registered labels: {'same': 125, 'unregistered': 1}
+refused: []
+$ python3 research/work-items/RE-002-node115-p19-l1map-rmp-encoders/census.py --register
+20 windows, 37059 bytes, 35376 raw-equal, 1924 relocation-field bytes, 16 distinct bodies, 0 other differences
+named callees against registered labels: {'same': 125, 'unregistered': 1}
+registered 20
+$ python3 research/work-items/RE-002-node115-p19-l1map-rmp-encoders/census.py --rebuild $TMPDIR/pk/x86_64-unknown-linux-gnu/release/deps
+rebuild reproduces all 16 bodies
+$ python3 research/work-items/RE-002-node115-p19-l1map-rmp-encoders/census.py --verify
+20 windows, 37059 bytes, 35376 raw-equal, 1924 relocation-field bytes, 16 distinct bodies, 0 other differences
+named callees against registered labels: {'same': 125, 'unregistered': 1}

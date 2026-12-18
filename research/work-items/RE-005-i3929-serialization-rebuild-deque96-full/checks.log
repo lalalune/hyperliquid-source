@@ -1,0 +1,39 @@
+opt-level=0
+
+running 4 tests
+test actual_overflow_retains_committed_stages ... actual checked-overflow state cases=127
+ok
+test all_write_failures_preserve_prefix ... injected first-error boundaries=34
+ok
+test length_and_scalar_boundaries ... ok
+test wrapped_order_and_real_bytes ... wrapped wire/size cases=6160
+ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in <elapsed>s
+
+
+opt-level=3
+
+running 4 tests
+test actual_overflow_retains_committed_stages ... actual checked-overflow state cases=127
+ok
+test all_write_failures_preserve_prefix ... injected first-error boundaries=34
+ok
+test length_and_scalar_boundaries ... ok
+test wrapped_order_and_real_bytes ... wrapped wire/size cases=6160
+ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in <elapsed>s
+
+
+compiled mutation rejected: omit-count
+
+compiled mutation rejected: reverse-rows
+
+compiled mutation rejected: omit-tail
+
+compiled mutation rejected: wrong-marker
+
+compiled mutation rejected: wrong-threshold
+
+compiled mutation rejected: atomic-fixed-overflow

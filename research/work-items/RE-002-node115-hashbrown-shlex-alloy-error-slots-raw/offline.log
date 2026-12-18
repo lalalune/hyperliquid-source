@@ -1,0 +1,19 @@
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+da941d372bd4a5bf272d877e5f358dc088195b30010463ae2d8332645206dbaa  research/work-items/RE-002-node115-hashbrown-shlex-alloy-error-slots-raw/rebuild.py
+7afba7041c8787870d4cc9e43c031321f08ce8999aaff09eaa0aa2cbece576d4  research/work-items/RE-002-node115-hashbrown-shlex-alloy-error-slots-raw/probe.rs
+python3 -B research/work-items/RE-002-node115-hashbrown-shlex-alloy-error-slots-raw/rebuild.py thinlto-surge --prior work/map45/research/work-items --output-dir work/map45/seproof1
+rejected object-only trial 6bc563a4d27796cdf55d7bd860760922e7378eb2165231822e29f952074bec8c Debug 21,21 Display unresolved
+InvalidSignatureS ['0x63f4e48'] rejected 24 constants [24, 32, 56, 64]
+Nul ['0x63f99c0'] rejected 24 constants [24, 32, 56, 64]
+FDEs 4 raw bytes 10 prior controls 4
+0e9848c3f6df434820cd2aeb98c741143f150e9991d0e206c09cef0a35b03366 bodies.bin
+7e9f8be35b2e3f70c87456d7ee712eeafc76974aaf719edb632b8e63019480dd records.json
+python3 -B research/work-items/RE-002-node115-hashbrown-shlex-alloy-error-slots-raw/rebuild.py clean59 --prior work/map45/research/work-items --output-dir work/map45/seproof2
+rejected object-only trial 6bc563a4d27796cdf55d7bd860760922e7378eb2165231822e29f952074bec8c Debug 21,21 Display unresolved
+InvalidSignatureS ['0x63f4e48'] rejected 24 constants [24, 32, 56, 64]
+Nul ['0x63f99c0'] rejected 24 constants [24, 32, 56, 64]
+FDEs 4 raw bytes 10 prior controls 4
+0e9848c3f6df434820cd2aeb98c741143f150e9991d0e206c09cef0a35b03366 bodies.bin
+7e9f8be35b2e3f70c87456d7ee712eeafc76974aaf719edb632b8e63019480dd records.json
+cmp work/map45/seproof{1,2}/records.json && cmp work/map45/seproof{1,2}/bodies.bin
+exit 0

@@ -1,0 +1,47 @@
+ELF VA; complete FDE hash in comparison.json; selected original search and demotion instructions:
+04de4b1f 498b7e10                       mov rdi, qword ptr [r14 + 0x10]
+04de4b23 31c0                           xor eax, eax
+04de4b25 4c39ef                         cmp rdi, r13
+04de4b28 490f43c5                       cmovae rax, r13
+04de4b2c 4829c7                         sub rdi, rax
+04de4b2f 4c89e8                         mov rax, r13
+04de4b32 4829f8                         sub rax, rdi
+04de4b35 4c89f9                         mov rcx, r15
+04de4b38 4829c1                         sub rcx, rax
+04de4b3b 0f86f1000000                   jbe 0x4de4c32
+04de4b41 4d8b4e08                       mov r9, qword ptr [r14 + 8]
+04de4b45 488b32                         mov rsi, qword ptr [rdx]
+04de4b48 493931                         cmp qword ptr [r9], rsi
+04de4b4b 0f8342030000                   jae 0x4de4e93
+04de4b51 bd01000000                     mov ebp, 1
+04de4b56 4883f901                       cmp rcx, 1
+04de4b5a 7436                           je 0x4de4b92
+04de4b5c 31ed                           xor ebp, ebp
+04de4b5e 6690                           nop
+04de4b60 4889ca                         mov rdx, rcx
+04de4b63 48d1ea                         shr rdx, 1
+04de4b66 488d3c2a                       lea rdi, [rdx + rbp]
+04de4b6a 4c8d04bf                       lea r8, [rdi + rdi*4]
+04de4b6e 4b3934c1                       cmp qword ptr [r9 + r8*8], rsi
+04de4b72 480f42ef                       cmovb rbp, rdi
+04de4b76 4829d1                         sub rcx, rdx
+04de4b79 4883f901                       cmp rcx, 1
+04de4b7d 77e1                           ja 0x4de4b60
+04de4b7f 488d0cad00000000               lea rcx, [rbp*4]
+04de4b87 4801e9                         add rcx, rbp
+04de4b8a 493934c9                       cmp qword ptr [r9 + rcx*8], rsi
+04de4b8e 4883d500                       adc rbp, 0
+04de4b92 4801c5                         add rbp, rax
+04de4b95 e9f8000000                     jmp 0x4de4c92
+04de4bbf 4883f81f                       cmp rax, 0x1f
+04de4bc3 0f87c9010000                   ja 0x4de4d92
+04de4c2c 31c0                           xor eax, eax
+04de4c2e 31ff                           xor edi, edi
+04de4c30 eb04                           jmp 0x4de4c36
+04de4c32 4a8d043f                       lea rax, [rdi + r15]
+04de4c36 4d8b4e08                       mov r9, qword ptr [r14 + 8]
+04de4c3a 488d0cbf                       lea rcx, [rdi + rdi*4]
+04de4c3e 498d0cc9                       lea rcx, [r9 + rcx*8]
+04de4c42 4829f8                         sub rax, rdi
+04de4d92 4983fd1f                       cmp r13, 0x1f
+04de4e93 488d0cbf                       lea rcx, [rdi + rdi*4]

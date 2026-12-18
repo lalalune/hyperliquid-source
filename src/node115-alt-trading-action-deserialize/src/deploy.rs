@@ -158,17 +158,17 @@ pub mod hip3_deploy {
             dex: UnvalidatedString,
             fee_recipient: User,
         },
-        SetMarginTableIds(UnvalidatedVec<(Coin, Unvalidated<MarginTableId>)>),
-        SetOpenInterestCaps(UnvalidatedVec<(Coin, u64)>),
-        SetFundingMultipliers(UnvalidatedVec<(Coin, Decimal)>),
-        SetFundingInterestRates(UnvalidatedVec<(Coin, Decimal)>),
-        SetFundingClamps(UnvalidatedVec<(Coin, Decimal)>),
+        SetMarginTableIds(UnvalidatedMap<Coin, Unvalidated<MarginTableId>>),
+        SetOpenInterestCaps(UnvalidatedMap<Coin, u64>),
+        SetFundingMultipliers(UnvalidatedMap<Coin, Decimal>),
+        SetFundingInterestRates(UnvalidatedMap<Coin, Decimal>),
+        SetFundingClamps(UnvalidatedMap<Coin, Decimal>),
         SetSubDeployers {
             dex: UnvalidatedString,
             sub_deployers: UnvalidatedVec<SetSubDeployerInput>,
         },
-        SetMarginModes(UnvalidatedVec<(Coin, MarginMode)>),
-        SetDeployerFees(UnvalidatedVec<(Coin, Hip3DeployerFee)>),
+        SetMarginModes(UnvalidatedMap<Coin, MarginMode>),
+        SetDeployerFees(UnvalidatedMap<Coin, Hip3DeployerFee>),
         DisableDex(UnvalidatedString),
         SetPerpAnnotation {
             coin: Coin,
@@ -212,7 +212,7 @@ pub mod spot_deploy {
     #[derive(Deserialize)]
     #[serde(rename_all = "camelCase", rename_all_fields = "camelCase")]
     pub enum SpotDeployAction {
-        RegisterToken(TokenSpec),
+        RegisterToken(Unvalidated<TokenSpec>),
         RegisterToken2 {
             spec: TokenSpec,
             max_gas: Unvalidated<u64>,

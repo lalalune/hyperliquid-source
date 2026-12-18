@@ -1,0 +1,36 @@
+Resumed worker 36 validation, Linux x86-64 Boat checkout, 2026-12-17.
+Target: a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301.
+Source base: b3b10d332; only the previously unfinished owned files are included.
+
+PASS make doctor verify
+  Log: work/worker36/doctor-verify.log (ignored).
+  Verified 39 imported files and all pinned source repositories.
+  Verified 10065 evidence-packet manifests and 72994 entries
+  (2651 grandfathered rows reference no committed file).
+PASS python3 -B research/work-items/RE-008-i3928-staking-rebuild-retirement-transition/replay.py
+  Log: work/worker36/retirement-replay.log (ignored); original run in offline.log.
+  Two builds: 3 tests each; 16000 transition cases / 3960 wrapped inputs each.
+  17 original instruction mutations rejected; 6 compiled mutants exit 101.
+  2365 target bytes / 4180 source bytes; extent mismatch; no masks.
+  15 original calls, 13 RIP-relative operands, 49 source relocation records.
+PASS cmp research/work-items/RE-008-i3928-staking-rebuild-retirement-transition/results.json work/worker36-retirement-transition/results.json
+PASS cmp research/work-items/RE-008-i3928-staking-rebuild-retirement-transition/original.tsv work/worker36-retirement-transition/original.tsv
+PASS CARGO_BUILD_JOBS=2 CARGO_TARGET_DIR="$PWD/work/worker36-round8/cargo-target" cargo test --offline --locked -j 2 --manifest-path src/node115-validator-unregister/Cargo.toml
+  Six integration tests pass; log: work/worker36/cargo-test.log (ignored).
+PASS python3 -B work/worker36-round8/relocated-checkout/research/work-items/RE-008-i3928-staking-rebuild-retirement-transition/replay.py
+PASS cmp work/worker36-retirement-transition/results.json work/worker36-round8/relocated-checkout/work/worker36-retirement-transition/results.json
+PASS cmp work/worker36-retirement-transition/original.tsv work/worker36-round8/relocated-checkout/work/worker36-retirement-transition/original.tsv
+PASS rustfmt --check --edition 2021 src/node115-validator-unregister/retirement_transition.rs work/worker36-retirement-transition/build1/checks.rs work/worker36-retirement-transition/build1/probe.rs
+  Initial direct formatting check of packet drivers failed because their module
+  is staged beside them only during replay. Checking staged copies succeeds.
+PASS SHA-256 checks of every support-inputs.json entry.
+
+No captured program execution; only authored Rust tests execute.
+Full suite/catalogue assigned to coordinator; no whole-node claim or gate edits.
+No inventory/literal analysis changes; make reproduce not required.
+PASS git diff --cached --check (all ten authored files staged explicitly).
+PASS initial background git fetch origin main; inspected fetched tip
+  b2ebe0cd1d76501f989f9c9251794657670d54b6 before commit. No changes to the
+  unregister crate or this packet, and zero overlapping registered windows.
+  Redundant timeout 90 git fetch origin main retry exited 124 without output;
+  the original fetch succeeded independently. No merge/rebase/push performed.

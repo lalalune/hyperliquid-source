@@ -1,0 +1,851 @@
+{
+ "identified_callees": {
+  "0x6355830": {
+   "symbol": "_rjem_malloc$",
+   "why": "registered window: tikv-jemalloc"
+  },
+  "0x635de30": {
+   "symbol": "_rjem_sdallocx$",
+   "why": "registered window: tikv-jemalloc"
+  },
+  "0x4ec87d0": {
+   "symbol": "cons\\.\\.Tc\\$GT",
+   "why": "registered window: derive for {round, high_qc_round, hardfork, validator_to_attested_round}"
+  },
+  "0x4ec8c00": {
+   "symbol": "cons\\.\\.LogBlock\\$GT",
+   "why": "registered window: LogBlock::serialize"
+  },
+  "0x4ec9970": {
+   "symbol": "cons\\.\\.Timeout\\$GT",
+   "why": "registered window: derive for {validator, round, hardfork, high_qc_round}"
+  },
+  "0x4ec9b90": {
+   "symbol": "cons\\.\\.ClientBlock\\$GT",
+   "why": "registered window: derive for {round, time, txs, proof_len, txs_len}"
+  },
+  "0x595f650": {
+   "symbol": "cons\\.\\.Vote\\$GT",
+   "why": "registered window: ConsensusVotePayload::serialize"
+  },
+  "0x2309610": {
+   "symbol": "drop_in_place.LT.serde_json..value..Value.GT.17h",
+   "why": "registered window: drop_in_place::<serde_json::Value>, another unit"
+  },
+  "0x5a758f0": {
+   "symbol": "cons\\.\\.ConsensusError\\$GT",
+   "why": "unregistered 5904-byte derive for the consensus enum Error, read from its variant strings; the model enum has only some variants"
+  },
+  "0x50a2410": {
+   "symbol": "Ipv4Addr.GT.9serialize|serde_json5value8to_value17h",
+   "why": "unregistered 326-byte body that formats four u8 values with serde_core format_u8 into a dotted buffer: Ipv4Addr::serialize; the harness copy differs in inlining"
+  },
+  "0x2b6cb40": {
+   "symbol": "11insert_full17h",
+   "why": "registered window: indexmap insert_full for String keys, another indexmap build"
+  },
+  "0x23243d0": {
+   "symbol": "Vec.LT.T.C.A.GT..*Drop.GT.4drop17h",
+   "why": "unregistered 427-byte loop over 104-byte buckets that frees the String key and matches the six Value tags: the same Vec<Bucket<String, Value>> drop with more inlining"
+  },
+  "0x4e50b60": {
+   "symbol": "drop_in_place.LT.serde_json..value..Value.GT.17h",
+   "why": "registered window: drop_in_place::<serde_json::Value>, another unit"
+  },
+  "0x5c50c10": {
+   "symbol": "_ZN10serde_json2de10from_trait",
+   "why": "registered window names the same symbol: serde_json (1.0.154) _ZN10serde_json2de10from_trait17h1adf8a"
+  },
+  "0x26ec100": {
+   "symbol": "SerializeStruct.GT.15serialize_field",
+   "why": "unregistered 429-byte serialize_field::<bool>: copies the key, stores Value::Bool through insert_full; it loads the bool before the key allocation, the harness copy (431 B) after it"
+  },
+  "0x162a760": {
+   "symbol": "NaiveTime.*Debug.GT.3fmt",
+   "why": "registered window names the same symbol: chrono 0.4.38"
+  },
+  "0x51123f0": {
+   "symbol": "SerializeStruct.GT.15serialize_field",
+   "why": "unregistered 759-byte serialize_field::<L1Map<Address, Round>>: same key copy, same ring/tree iterator and the bound collect_seq 0x502a5f0; the harness copy (770 B) stores the iterator fields earlier"
+  },
+  "0x635a7a0": {
+   "symbol": "^_rjem_realloc$",
+   "why": "unregistered 7975-byte body directly after _rjem_rallocx with the null/size checks of jemalloc.c realloc; the local C compiler inlines differently"
+  },
+  "0x63577f0": {
+   "symbol": "^_rjem_mallocx$",
+   "why": "registered window: tikv-jemalloc"
+  },
+  "0x595f490": {
+   "symbol": "cons..EpochStakes.GT",
+   "why": "registered window: ConsensusEpochStakes::serialize, same two fields {stakes, jailed_validators}; the registered copy has SerializeMap drop inlined"
+  },
+  "0x1680bd0": {
+   "symbol": "_RNvNtCsgEmfK2I1SDS_4core6option13expect_failed$",
+   "why": "registered window names the same symbol"
+  },
+  "0x6350210": {
+   "symbol": "do_rallocx$",
+   "why": "registered window names the same symbol"
+  }
+ },
+ "windows": [
+  {
+   "start": "0x16b9370",
+   "codegen_units": 8,
+   "component": "foundation",
+   "symbol": "_ZN4core3ptr45drop_in_place\\$LT\\$serde_json\\.\\.value\\.\\.Value\\$GT\\$",
+   "label": "_ZN4core3ptr45drop_in_place$LT$serde_json..value..Value$GT$",
+   "dependency": "rust-core"
+  },
+  {
+   "start": "0x1717e60",
+   "codegen_units": 8,
+   "component": "foundation",
+   "symbol": "_ZN4core3ptr100drop_in_place\\$LT\\$indexmap\\.\\.map\\.\\.IndexMap\\$LT\\$alloc\\.\\.string\\.\\.String\\$C\\$serde_json\\.\\.value\\.\\.Value\\$GT\\$\\$GT\\$",
+   "label": "_ZN4core3ptr100drop_in_place$LT$indexmap..map..IndexMap$LT$alloc..string..String$C$serde_json..value..Value$GT$$GT$",
+   "dependency": "rust-core"
+  },
+  {
+   "start": "0x1718540",
+   "codegen_units": 8,
+   "component": "foundation",
+   "symbol": "_ZN4core3ptr116drop_in_place\\$LT\\$alloc\\.\\.vec\\.\\.Vec\\$LT\\$indexmap\\.\\.Bucket\\$LT\\$alloc\\.\\.string\\.\\.String\\$C\\$serde_json\\.\\.value\\.\\.Value\\$GT\\$\\$GT\\$\\$GT\\$",
+   "label": "_ZN4core3ptr116drop_in_place$LT$alloc..vec..Vec$LT$indexmap..Bucket$LT$alloc..string..String$C$serde_json..value..Value$GT$$GT$$GT$",
+   "dependency": "rust-core"
+  },
+  {
+   "start": "0x1726490",
+   "codegen_units": 8,
+   "component": "foundation",
+   "symbol": "_ZN4core3ptr45drop_in_place\\$LT\\$serde_json\\.\\.value\\.\\.Value\\$GT\\$",
+   "label": "_ZN4core3ptr45drop_in_place$LT$serde_json..value..Value$GT$",
+   "dependency": "rust-core"
+  },
+  {
+   "start": "0x172d810",
+   "codegen_units": 8,
+   "component": "foundation",
+   "symbol": "_ZN8indexmap3map25IndexMap\\$LT\\$K\\$C\\$V\\$C\\$S\\$GT\\$11insert_full",
+   "label": "_ZN8indexmap3map25IndexMap$LT$K$C$V$C$S$GT$11insert_full",
+   "dependency": "vendored-crates"
+  },
+  {
+   "start": "0x1dacba0",
+   "codegen_units": 8,
+   "component": "foundation",
+   "symbol": "_ZN4core3ptr45drop_in_place\\$LT\\$serde_json\\.\\.value\\.\\.Value\\$GT\\$",
+   "label": "_ZN4core3ptr45drop_in_place$LT$serde_json..value..Value$GT$",
+   "dependency": "rust-core"
+  },
+  {
+   "start": "0x26ae950",
+   "codegen_units": 8,
+   "component": "foundation",
+   "symbol": "_ZN4core3ptr45drop_in_place\\$LT\\$serde_json\\.\\.value\\.\\.Value\\$GT\\$",
+   "label": "_ZN4core3ptr45drop_in_place$LT$serde_json..value..Value$GT$",
+   "dependency": "rust-core"
+  },
+  {
+   "start": "0x26eb010",
+   "codegen_units": 8,
+   "component": "foundation",
+   "symbol": "_ZN89_\\$LT\\$serde_json\\.\\.value\\.\\.ser\\.\\.SerializeMap\\$u20\\$as\\$u20\\$serde_core\\.\\.ser\\.\\.SerializeStruct\\$GT\\$15serialize_field",
+   "label": "_ZN89_$LT$serde_json..value..ser..SerializeMap$u20$as$u20$serde_core..ser..SerializeStruct$GT$15serialize_field",
+   "dependency": "vendored-crates"
+  },
+  {
+   "start": "0x26eb1d0",
+   "codegen_units": 8,
+   "component": "foundation",
+   "symbol": "_ZN89_\\$LT\\$serde_json\\.\\.value\\.\\.ser\\.\\.SerializeMap\\$u20\\$as\\$u20\\$serde_core\\.\\.ser\\.\\.SerializeStruct\\$GT\\$15serialize_field",
+   "label": "_ZN89_$LT$serde_json..value..ser..SerializeMap$u20$as$u20$serde_core..ser..SerializeStruct$GT$15serialize_field",
+   "dependency": "vendored-crates"
+  },
+  {
+   "start": "0x26eb390",
+   "codegen_units": 8,
+   "component": "foundation",
+   "symbol": "_ZN89_\\$LT\\$serde_json\\.\\.value\\.\\.ser\\.\\.SerializeMap\\$u20\\$as\\$u20\\$serde_core\\.\\.ser\\.\\.SerializeStruct\\$GT\\$15serialize_field",
+   "label": "_ZN89_$LT$serde_json..value..ser..SerializeMap$u20$as$u20$serde_core..ser..SerializeStruct$GT$15serialize_field",
+   "dependency": "vendored-crates"
+  },
+  {
+   "start": "0x26eb5e0",
+   "codegen_units": 8,
+   "component": "foundation",
+   "symbol": "_ZN89_\\$LT\\$serde_json\\.\\.value\\.\\.ser\\.\\.SerializeMap\\$u20\\$as\\$u20\\$serde_core\\.\\.ser\\.\\.SerializeStruct\\$GT\\$15serialize_field",
+   "label": "_ZN89_$LT$serde_json..value..ser..SerializeMap$u20$as$u20$serde_core..ser..SerializeStruct$GT$15serialize_field",
+   "dependency": "vendored-crates"
+  },
+  {
+   "start": "0x26eba60",
+   "codegen_units": 4,
+   "component": "foundation",
+   "symbol": "_ZN89_\\$LT\\$serde_json\\.\\.value\\.\\.ser\\.\\.SerializeMap\\$u20\\$as\\$u20\\$serde_core\\.\\.ser\\.\\.SerializeStruct\\$GT\\$15serialize_field",
+   "label": "_ZN89_$LT$serde_json..value..ser..SerializeMap$u20$as$u20$serde_core..ser..SerializeStruct$GT$15serialize_field",
+   "dependency": "vendored-crates"
+  },
+  {
+   "start": "0x26ebcc0",
+   "codegen_units": 8,
+   "component": "foundation",
+   "symbol": "_ZN89_\\$LT\\$serde_json\\.\\.value\\.\\.ser\\.\\.SerializeMap\\$u20\\$as\\$u20\\$serde_core\\.\\.ser\\.\\.SerializeStruct\\$GT\\$15serialize_field",
+   "label": "_ZN89_$LT$serde_json..value..ser..SerializeMap$u20$as$u20$serde_core..ser..SerializeStruct$GT$15serialize_field",
+   "dependency": "vendored-crates"
+  },
+  {
+   "start": "0x26ec2b0",
+   "codegen_units": 8,
+   "component": "foundation",
+   "symbol": "_ZN89_\\$LT\\$serde_json\\.\\.value\\.\\.ser\\.\\.SerializeMap\\$u20\\$as\\$u20\\$serde_core\\.\\.ser\\.\\.SerializeStruct\\$GT\\$15serialize_field",
+   "label": "_ZN89_$LT$serde_json..value..ser..SerializeMap$u20$as$u20$serde_core..ser..SerializeStruct$GT$15serialize_field",
+   "dependency": "vendored-crates"
+  },
+  {
+   "start": "0x273f3b0",
+   "codegen_units": 8,
+   "component": "info-api",
+   "symbol": "cons..SnapshotRequest.GT.9serialize",
+   "label": "info request enum, tag type, {referrerStates, l4Snapshots {includeUsers, includeTriggerOrders, coin, includeL4Details}}: derived Serialize for serde_json::value::Serializer",
+   "dependency": null
+  },
+  {
+   "start": "0x277e8c0",
+   "codegen_units": 8,
+   "component": "foundation",
+   "symbol": "_ZN4core3ptr45drop_in_place\\$LT\\$serde_json\\.\\.value\\.\\.Value\\$GT\\$",
+   "label": "_ZN4core3ptr45drop_in_place$LT$serde_json..value..Value$GT$",
+   "dependency": "rust-core"
+  },
+  {
+   "start": "0x2780510",
+   "codegen_units": 8,
+   "component": "foundation",
+   "symbol": "_ZN4core3ptr57drop_in_place\\$LT\\$serde_json\\.\\.value\\.\\.ser\\.\\.SerializeMap\\$GT\\$",
+   "label": "_ZN4core3ptr57drop_in_place$LT$serde_json..value..ser..SerializeMap$GT$",
+   "dependency": "rust-core"
+  },
+  {
+   "start": "0x2df7c40",
+   "codegen_units": 8,
+   "component": "foundation",
+   "symbol": "_ZN4core3ptr45drop_in_place\\$LT\\$serde_json\\.\\.value\\.\\.Value\\$GT\\$",
+   "label": "_ZN4core3ptr45drop_in_place$LT$serde_json..value..Value$GT$",
+   "dependency": "rust-core"
+  },
+  {
+   "start": "0x3d81c40",
+   "codegen_units": 8,
+   "component": "foundation",
+   "symbol": "_ZN4core3ptr100drop_in_place\\$LT\\$indexmap\\.\\.map\\.\\.IndexMap\\$LT\\$alloc\\.\\.string\\.\\.String\\$C\\$serde_json\\.\\.value\\.\\.Value\\$GT\\$\\$GT\\$",
+   "label": "_ZN4core3ptr100drop_in_place$LT$indexmap..map..IndexMap$LT$alloc..string..String$C$serde_json..value..Value$GT$$GT$",
+   "dependency": "rust-core"
+  },
+  {
+   "start": "0x3d83de0",
+   "codegen_units": 8,
+   "component": "foundation",
+   "symbol": "_ZN4core3ptr116drop_in_place\\$LT\\$alloc\\.\\.vec\\.\\.Vec\\$LT\\$indexmap\\.\\.Bucket\\$LT\\$alloc\\.\\.string\\.\\.String\\$C\\$serde_json\\.\\.value\\.\\.Value\\$GT\\$\\$GT\\$\\$GT\\$",
+   "label": "_ZN4core3ptr116drop_in_place$LT$alloc..vec..Vec$LT$indexmap..Bucket$LT$alloc..string..String$C$serde_json..value..Value$GT$$GT$$GT$",
+   "dependency": "rust-core"
+  },
+  {
+   "start": "0x4873760",
+   "codegen_units": 8,
+   "component": "foundation",
+   "symbol": "_ZN4core3ptr45drop_in_place\\$LT\\$serde_json\\.\\.value\\.\\.Value\\$GT\\$",
+   "label": "_ZN4core3ptr45drop_in_place$LT$serde_json..value..Value$GT$",
+   "dependency": "rust-core"
+  },
+  {
+   "start": "0x4d51fc0",
+   "codegen_units": 8,
+   "component": "foundation",
+   "symbol": "_ZN10serde_json5value8to_value",
+   "label": "_ZN10serde_json5value8to_value",
+   "dependency": "vendored-crates"
+  },
+  {
+   "start": "0x4d52170",
+   "codegen_units": 8,
+   "component": "foundation",
+   "symbol": "_ZN10serde_json5value8to_value",
+   "label": "_ZN10serde_json5value8to_value",
+   "dependency": "vendored-crates"
+  },
+  {
+   "start": "0x4d522c0",
+   "codegen_units": 8,
+   "component": "consensus",
+   "symbol": "cons..Hardfork.GT.9serialize",
+   "label": "<Hardfork as serde::Serialize>::serialize for serde_json::value::Serializer",
+   "dependency": null
+  },
+  {
+   "start": "0x4df4ca0",
+   "codegen_units": 8,
+   "component": "foundation",
+   "symbol": "_ZN4core3ptr45drop_in_place\\$LT\\$serde_json\\.\\.value\\.\\.Value\\$GT\\$",
+   "label": "_ZN4core3ptr45drop_in_place$LT$serde_json..value..Value$GT$",
+   "dependency": "rust-core"
+  },
+  {
+   "start": "0x4df8560",
+   "codegen_units": 8,
+   "component": "foundation",
+   "symbol": "_ZN4core3ptr57drop_in_place\\$LT\\$serde_json\\.\\.value\\.\\.ser\\.\\.SerializeMap\\$GT\\$",
+   "label": "_ZN4core3ptr57drop_in_place$LT$serde_json..value..ser..SerializeMap$GT$",
+   "dependency": "rust-core"
+  },
+  {
+   "start": "0x4ec89e0",
+   "codegen_units": 8,
+   "component": "consensus",
+   "symbol": "cons..MsgConcise.GT.9serialize",
+   "label": "MsgConcise::serialize for the serde_json RawValueEmitter (each of the 7 variants returns the invalid raw value error)",
+   "dependency": null
+  },
+  {
+   "start": "0x4ef0f40",
+   "codegen_units": 8,
+   "component": "foundation",
+   "symbol": "_ZN8indexmap3map25IndexMap\\$LT\\$K\\$C\\$V\\$C\\$S\\$GT\\$11insert_full",
+   "label": "_ZN8indexmap3map25IndexMap$LT$K$C$V$C$S$GT$11insert_full",
+   "dependency": "vendored-crates"
+  },
+  {
+   "start": "0x4f32d70",
+   "codegen_units": 8,
+   "component": "foundation",
+   "symbol": "_ZN4core3ptr45drop_in_place\\$LT\\$serde_json\\.\\.value\\.\\.Value\\$GT\\$",
+   "label": "_ZN4core3ptr45drop_in_place$LT$serde_json..value..Value$GT$",
+   "dependency": "rust-core"
+  },
+  {
+   "start": "0x4f34240",
+   "codegen_units": 8,
+   "component": "foundation",
+   "symbol": "_ZN4core3ptr57drop_in_place\\$LT\\$serde_json\\.\\.value\\.\\.ser\\.\\.SerializeMap\\$GT\\$",
+   "label": "_ZN4core3ptr57drop_in_place$LT$serde_json..value..ser..SerializeMap$GT$",
+   "dependency": "rust-core"
+  },
+  {
+   "start": "0x4faeb90",
+   "codegen_units": 8,
+   "component": "consensus",
+   "symbol": "cons..BlockNumber.GT.9serialize",
+   "label": "consensus struct {n, last_block_hash}: derived Serialize for serde_json::value::Serializer",
+   "dependency": null
+  },
+  {
+   "start": "0x4faee20",
+   "codegen_units": 8,
+   "component": "consensus",
+   "symbol": "cons..RpcRequest.GT.9serialize",
+   "label": "<RpcRequest as serde::Serialize>::serialize for serde_json::value::Serializer",
+   "dependency": null
+  },
+  {
+   "start": "0x4feade0",
+   "codegen_units": 8,
+   "component": "foundation",
+   "symbol": "_ZN106_\\$LT\\$serde_json\\.\\.value\\.\\.ser\\.\\.SerializeStructVariant\\$u20\\$as\\$u20\\$serde_core\\.\\.ser\\.\\.SerializeStructVariant\\$GT\\$15serialize_field",
+   "label": "_ZN106_$LT$serde_json..value..ser..SerializeStructVariant$u20$as$u20$serde_core..ser..SerializeStructVariant$GT$15serialize_field",
+   "dependency": "vendored-crates"
+  },
+  {
+   "start": "0x4feb500",
+   "codegen_units": 8,
+   "component": "foundation",
+   "symbol": "_ZN106_\\$LT\\$serde_json\\.\\.value\\.\\.ser\\.\\.SerializeStructVariant\\$u20\\$as\\$u20\\$serde_core\\.\\.ser\\.\\.SerializeStructVariant\\$GT\\$15serialize_field",
+   "label": "_ZN106_$LT$serde_json..value..ser..SerializeStructVariant$u20$as$u20$serde_core..ser..SerializeStructVariant$GT$15serialize_field",
+   "dependency": "vendored-crates"
+  },
+  {
+   "start": "0x4feb630",
+   "codegen_units": 8,
+   "component": "foundation",
+   "symbol": "_ZN106_\\$LT\\$serde_json\\.\\.value\\.\\.ser\\.\\.SerializeStructVariant\\$u20\\$as\\$u20\\$serde_core\\.\\.ser\\.\\.SerializeStructVariant\\$GT\\$15serialize_field",
+   "label": "_ZN106_$LT$serde_json..value..ser..SerializeStructVariant$u20$as$u20$serde_core..ser..SerializeStructVariant$GT$15serialize_field",
+   "dependency": "vendored-crates"
+  },
+  {
+   "start": "0x4feb940",
+   "codegen_units": 8,
+   "component": "foundation",
+   "symbol": "_ZN106_\\$LT\\$serde_json\\.\\.value\\.\\.ser\\.\\.SerializeStructVariant\\$u20\\$as\\$u20\\$serde_core\\.\\.ser\\.\\.SerializeStructVariant\\$GT\\$15serialize_field",
+   "label": "_ZN106_$LT$serde_json..value..ser..SerializeStructVariant$u20$as$u20$serde_core..ser..SerializeStructVariant$GT$15serialize_field",
+   "dependency": "vendored-crates"
+  },
+  {
+   "start": "0x4febaf0",
+   "codegen_units": 8,
+   "component": "foundation",
+   "symbol": "_ZN106_\\$LT\\$serde_json\\.\\.value\\.\\.ser\\.\\.SerializeStructVariant\\$u20\\$as\\$u20\\$serde_core\\.\\.ser\\.\\.SerializeStructVariant\\$GT\\$15serialize_field",
+   "label": "_ZN106_$LT$serde_json..value..ser..SerializeStructVariant$u20$as$u20$serde_core..ser..SerializeStructVariant$GT$15serialize_field",
+   "dependency": "vendored-crates"
+  },
+  {
+   "start": "0x4febca0",
+   "codegen_units": 8,
+   "component": "foundation",
+   "symbol": "_ZN106_\\$LT\\$serde_json\\.\\.value\\.\\.ser\\.\\.SerializeStructVariant\\$u20\\$as\\$u20\\$serde_core\\.\\.ser\\.\\.SerializeStructVariant\\$GT\\$15serialize_field",
+   "label": "_ZN106_$LT$serde_json..value..ser..SerializeStructVariant$u20$as$u20$serde_core..ser..SerializeStructVariant$GT$15serialize_field",
+   "dependency": "vendored-crates"
+  },
+  {
+   "start": "0x4ffdd80",
+   "codegen_units": 8,
+   "component": "foundation",
+   "symbol": "_ZN10serde_core3ser10Serializer11collect_seq",
+   "label": "_ZN10serde_core3ser10Serializer11collect_seq",
+   "dependency": "vendored-crates"
+  },
+  {
+   "start": "0x50172f0",
+   "codegen_units": 10,
+   "component": "foundation",
+   "symbol": "_ZN10serde_core3ser10Serializer11collect_seq",
+   "label": "_ZN10serde_core3ser10Serializer11collect_seq",
+   "dependency": "vendored-crates"
+  },
+  {
+   "start": "0x5024020",
+   "codegen_units": 8,
+   "component": "foundation",
+   "symbol": "_ZN10serde_core3ser10Serializer11collect_seq",
+   "label": "_ZN10serde_core3ser10Serializer11collect_seq",
+   "dependency": "vendored-crates"
+  },
+  {
+   "start": "0x502a5f0",
+   "codegen_units": 8,
+   "component": "foundation",
+   "symbol": "_ZN10serde_core3ser10Serializer11collect_seq",
+   "label": "_ZN10serde_core3ser10Serializer11collect_seq",
+   "dependency": "vendored-crates"
+  },
+  {
+   "start": "0x505da00",
+   "codegen_units": 8,
+   "component": "foundation",
+   "symbol": "_ZN10serde_core3ser10Serializer11collect_seq",
+   "label": "_ZN10serde_core3ser10Serializer11collect_seq",
+   "dependency": "vendored-crates"
+  },
+  {
+   "start": "0x50f0750",
+   "codegen_units": 8,
+   "component": "foundation",
+   "symbol": "_ZN4core3ptr45drop_in_place\\$LT\\$serde_json\\.\\.value\\.\\.Value\\$GT\\$",
+   "label": "_ZN4core3ptr45drop_in_place$LT$serde_json..value..Value$GT$",
+   "dependency": "rust-core"
+  },
+  {
+   "start": "0x51040f0",
+   "codegen_units": 8,
+   "component": "foundation",
+   "symbol": "_ZN82_\\$LT\\$serde_json\\.\\.value\\.\\.ser\\.\\.Serializer\\$u20\\$as\\$u20\\$serde_core\\.\\.ser\\.\\.Serializer\\$GT\\$11collect_str",
+   "label": "_ZN82_$LT$serde_json..value..ser..Serializer$u20$as$u20$serde_core..ser..Serializer$GT$11collect_str",
+   "dependency": "vendored-crates"
+  },
+  {
+   "start": "0x51041f0",
+   "codegen_units": 8,
+   "component": "foundation",
+   "symbol": "_ZN82_\\$LT\\$serde_json\\.\\.value\\.\\.ser\\.\\.Serializer\\$u20\\$as\\$u20\\$serde_core\\.\\.ser\\.\\.Serializer\\$GT\\$25serialize_newtype_variant",
+   "label": "_ZN82_$LT$serde_json..value..ser..Serializer$u20$as$u20$serde_core..ser..Serializer$GT$25serialize_newtype_variant",
+   "dependency": "vendored-crates"
+  },
+  {
+   "start": "0x5104520",
+   "codegen_units": 8,
+   "component": "foundation",
+   "symbol": "_ZN82_\\$LT\\$serde_json\\.\\.value\\.\\.ser\\.\\.Serializer\\$u20\\$as\\$u20\\$serde_core\\.\\.ser\\.\\.Serializer\\$GT\\$25serialize_newtype_variant",
+   "label": "_ZN82_$LT$serde_json..value..ser..Serializer$u20$as$u20$serde_core..ser..Serializer$GT$25serialize_newtype_variant",
+   "dependency": "vendored-crates"
+  },
+  {
+   "start": "0x5104770",
+   "codegen_units": 8,
+   "component": "foundation",
+   "symbol": "_ZN82_\\$LT\\$serde_json\\.\\.value\\.\\.ser\\.\\.Serializer\\$u20\\$as\\$u20\\$serde_core\\.\\.ser\\.\\.Serializer\\$GT\\$25serialize_newtype_variant",
+   "label": "_ZN82_$LT$serde_json..value..ser..Serializer$u20$as$u20$serde_core..ser..Serializer$GT$25serialize_newtype_variant",
+   "dependency": "vendored-crates"
+  },
+  {
+   "start": "0x51049c0",
+   "codegen_units": 8,
+   "component": "foundation",
+   "symbol": "_ZN82_\\$LT\\$serde_json\\.\\.value\\.\\.ser\\.\\.Serializer\\$u20\\$as\\$u20\\$serde_core\\.\\.ser\\.\\.Serializer\\$GT\\$25serialize_newtype_variant",
+   "label": "_ZN82_$LT$serde_json..value..ser..Serializer$u20$as$u20$serde_core..ser..Serializer$GT$25serialize_newtype_variant",
+   "dependency": "vendored-crates"
+  },
+  {
+   "start": "0x5104c10",
+   "codegen_units": 8,
+   "component": "foundation",
+   "symbol": "_ZN82_\\$LT\\$serde_json\\.\\.value\\.\\.ser\\.\\.Serializer\\$u20\\$as\\$u20\\$serde_core\\.\\.ser\\.\\.Serializer\\$GT\\$25serialize_newtype_variant",
+   "label": "_ZN82_$LT$serde_json..value..ser..Serializer$u20$as$u20$serde_core..ser..Serializer$GT$25serialize_newtype_variant",
+   "dependency": "vendored-crates"
+  },
+  {
+   "start": "0x5104f60",
+   "codegen_units": 8,
+   "component": "foundation",
+   "symbol": "_ZN82_\\$LT\\$serde_json\\.\\.value\\.\\.ser\\.\\.Serializer\\$u20\\$as\\$u20\\$serde_core\\.\\.ser\\.\\.Serializer\\$GT\\$25serialize_newtype_variant",
+   "label": "_ZN82_$LT$serde_json..value..ser..Serializer$u20$as$u20$serde_core..ser..Serializer$GT$25serialize_newtype_variant",
+   "dependency": "vendored-crates"
+  },
+  {
+   "start": "0x51051b0",
+   "codegen_units": 8,
+   "component": "foundation",
+   "symbol": "_ZN82_\\$LT\\$serde_json\\.\\.value\\.\\.ser\\.\\.Serializer\\$u20\\$as\\$u20\\$serde_core\\.\\.ser\\.\\.Serializer\\$GT\\$25serialize_newtype_variant",
+   "label": "_ZN82_$LT$serde_json..value..ser..Serializer$u20$as$u20$serde_core..ser..Serializer$GT$25serialize_newtype_variant",
+   "dependency": "vendored-crates"
+  },
+  {
+   "start": "0x5105500",
+   "codegen_units": 8,
+   "component": "foundation",
+   "symbol": "_ZN82_\\$LT\\$serde_json\\.\\.value\\.\\.ser\\.\\.Serializer\\$u20\\$as\\$u20\\$serde_core\\.\\.ser\\.\\.Serializer\\$GT\\$25serialize_newtype_variant",
+   "label": "_ZN82_$LT$serde_json..value..ser..Serializer$u20$as$u20$serde_core..ser..Serializer$GT$25serialize_newtype_variant",
+   "dependency": "vendored-crates"
+  },
+  {
+   "start": "0x5105730",
+   "codegen_units": 8,
+   "component": "foundation",
+   "symbol": "_ZN82_\\$LT\\$serde_json\\.\\.value\\.\\.ser\\.\\.Serializer\\$u20\\$as\\$u20\\$serde_core\\.\\.ser\\.\\.Serializer\\$GT\\$25serialize_newtype_variant",
+   "label": "_ZN82_$LT$serde_json..value..ser..Serializer$u20$as$u20$serde_core..ser..Serializer$GT$25serialize_newtype_variant",
+   "dependency": "vendored-crates"
+  },
+  {
+   "start": "0x5105980",
+   "codegen_units": 8,
+   "component": "foundation",
+   "symbol": "_ZN82_\\$LT\\$serde_json\\.\\.value\\.\\.ser\\.\\.Serializer\\$u20\\$as\\$u20\\$serde_core\\.\\.ser\\.\\.Serializer\\$GT\\$25serialize_newtype_variant",
+   "label": "_ZN82_$LT$serde_json..value..ser..Serializer$u20$as$u20$serde_core..ser..Serializer$GT$25serialize_newtype_variant",
+   "dependency": "vendored-crates"
+  },
+  {
+   "start": "0x5105bd0",
+   "codegen_units": 8,
+   "component": "foundation",
+   "symbol": "_ZN82_\\$LT\\$serde_json\\.\\.value\\.\\.ser\\.\\.Serializer\\$u20\\$as\\$u20\\$serde_core\\.\\.ser\\.\\.Serializer\\$GT\\$25serialize_newtype_variant",
+   "label": "_ZN82_$LT$serde_json..value..ser..Serializer$u20$as$u20$serde_core..ser..Serializer$GT$25serialize_newtype_variant",
+   "dependency": "vendored-crates"
+  },
+  {
+   "start": "0x5105e00",
+   "codegen_units": 8,
+   "component": "foundation",
+   "symbol": "_ZN82_\\$LT\\$serde_json\\.\\.value\\.\\.ser\\.\\.Serializer\\$u20\\$as\\$u20\\$serde_core\\.\\.ser\\.\\.Serializer\\$GT\\$25serialize_newtype_variant",
+   "label": "_ZN82_$LT$serde_json..value..ser..Serializer$u20$as$u20$serde_core..ser..Serializer$GT$25serialize_newtype_variant",
+   "dependency": "vendored-crates"
+  },
+  {
+   "start": "0x5106050",
+   "codegen_units": 8,
+   "component": "foundation",
+   "symbol": "_ZN82_\\$LT\\$serde_json\\.\\.value\\.\\.ser\\.\\.Serializer\\$u20\\$as\\$u20\\$serde_core\\.\\.ser\\.\\.Serializer\\$GT\\$25serialize_newtype_variant",
+   "label": "_ZN82_$LT$serde_json..value..ser..Serializer$u20$as$u20$serde_core..ser..Serializer$GT$25serialize_newtype_variant",
+   "dependency": "vendored-crates"
+  },
+  {
+   "start": "0x51062a0",
+   "codegen_units": 8,
+   "component": "foundation",
+   "symbol": "_ZN82_\\$LT\\$serde_json\\.\\.value\\.\\.ser\\.\\.Serializer\\$u20\\$as\\$u20\\$serde_core\\.\\.ser\\.\\.Serializer\\$GT\\$25serialize_newtype_variant",
+   "label": "_ZN82_$LT$serde_json..value..ser..Serializer$u20$as$u20$serde_core..ser..Serializer$GT$25serialize_newtype_variant",
+   "dependency": "vendored-crates"
+  },
+  {
+   "start": "0x51064f0",
+   "codegen_units": 8,
+   "component": "foundation",
+   "symbol": "_ZN82_\\$LT\\$serde_json\\.\\.value\\.\\.ser\\.\\.Serializer\\$u20\\$as\\$u20\\$serde_core\\.\\.ser\\.\\.Serializer\\$GT\\$25serialize_newtype_variant",
+   "label": "_ZN82_$LT$serde_json..value..ser..Serializer$u20$as$u20$serde_core..ser..Serializer$GT$25serialize_newtype_variant",
+   "dependency": "vendored-crates"
+  },
+  {
+   "start": "0x5106740",
+   "codegen_units": 8,
+   "component": "foundation",
+   "symbol": "_ZN82_\\$LT\\$serde_json\\.\\.value\\.\\.ser\\.\\.Serializer\\$u20\\$as\\$u20\\$serde_core\\.\\.ser\\.\\.Serializer\\$GT\\$25serialize_newtype_variant",
+   "label": "_ZN82_$LT$serde_json..value..ser..Serializer$u20$as$u20$serde_core..ser..Serializer$GT$25serialize_newtype_variant",
+   "dependency": "vendored-crates"
+  },
+  {
+   "start": "0x510f300",
+   "codegen_units": 8,
+   "component": "foundation",
+   "symbol": "_ZN89_\\$LT\\$serde_json\\.\\.value\\.\\.ser\\.\\.SerializeMap\\$u20\\$as\\$u20\\$serde_core\\.\\.ser\\.\\.SerializeStruct\\$GT\\$15serialize_field",
+   "label": "_ZN89_$LT$serde_json..value..ser..SerializeMap$u20$as$u20$serde_core..ser..SerializeStruct$GT$15serialize_field",
+   "dependency": "vendored-crates"
+  },
+  {
+   "start": "0x510f4c0",
+   "codegen_units": 8,
+   "component": "foundation",
+   "symbol": "_ZN89_\\$LT\\$serde_json\\.\\.value\\.\\.ser\\.\\.SerializeMap\\$u20\\$as\\$u20\\$serde_core\\.\\.ser\\.\\.SerializeStruct\\$GT\\$15serialize_field",
+   "label": "_ZN89_$LT$serde_json..value..ser..SerializeMap$u20$as$u20$serde_core..ser..SerializeStruct$GT$15serialize_field",
+   "dependency": "vendored-crates"
+  },
+  {
+   "start": "0x510fbe0",
+   "codegen_units": 8,
+   "component": "foundation",
+   "symbol": "_ZN89_\\$LT\\$serde_json\\.\\.value\\.\\.ser\\.\\.SerializeMap\\$u20\\$as\\$u20\\$serde_core\\.\\.ser\\.\\.SerializeStruct\\$GT\\$15serialize_field",
+   "label": "_ZN89_$LT$serde_json..value..ser..SerializeMap$u20$as$u20$serde_core..ser..SerializeStruct$GT$15serialize_field",
+   "dependency": "vendored-crates"
+  },
+  {
+   "start": "0x510fef0",
+   "codegen_units": 8,
+   "component": "foundation",
+   "symbol": "_ZN89_\\$LT\\$serde_json\\.\\.value\\.\\.ser\\.\\.SerializeMap\\$u20\\$as\\$u20\\$serde_core\\.\\.ser\\.\\.SerializeStruct\\$GT\\$15serialize_field",
+   "label": "_ZN89_$LT$serde_json..value..ser..SerializeMap$u20$as$u20$serde_core..ser..SerializeStruct$GT$15serialize_field",
+   "dependency": "vendored-crates"
+  },
+  {
+   "start": "0x5110180",
+   "codegen_units": 8,
+   "component": "foundation",
+   "symbol": "_ZN89_\\$LT\\$serde_json\\.\\.value\\.\\.ser\\.\\.SerializeMap\\$u20\\$as\\$u20\\$serde_core\\.\\.ser\\.\\.SerializeStruct\\$GT\\$15serialize_field",
+   "label": "_ZN89_$LT$serde_json..value..ser..SerializeMap$u20$as$u20$serde_core..ser..SerializeStruct$GT$15serialize_field",
+   "dependency": "vendored-crates"
+  },
+  {
+   "start": "0x5110430",
+   "codegen_units": 8,
+   "component": "foundation",
+   "symbol": "_ZN89_\\$LT\\$serde_json\\.\\.value\\.\\.ser\\.\\.SerializeMap\\$u20\\$as\\$u20\\$serde_core\\.\\.ser\\.\\.SerializeStruct\\$GT\\$15serialize_field",
+   "label": "_ZN89_$LT$serde_json..value..ser..SerializeMap$u20$as$u20$serde_core..ser..SerializeStruct$GT$15serialize_field",
+   "dependency": "vendored-crates"
+  },
+  {
+   "start": "0x5110a90",
+   "codegen_units": 8,
+   "component": "foundation",
+   "symbol": "_ZN89_\\$LT\\$serde_json\\.\\.value\\.\\.ser\\.\\.SerializeMap\\$u20\\$as\\$u20\\$serde_core\\.\\.ser\\.\\.SerializeStruct\\$GT\\$15serialize_field",
+   "label": "_ZN89_$LT$serde_json..value..ser..SerializeMap$u20$as$u20$serde_core..ser..SerializeStruct$GT$15serialize_field",
+   "dependency": "vendored-crates"
+  },
+  {
+   "start": "0x5110d00",
+   "codegen_units": 8,
+   "component": "foundation",
+   "symbol": "_ZN89_\\$LT\\$serde_json\\.\\.value\\.\\.ser\\.\\.SerializeMap\\$u20\\$as\\$u20\\$serde_core\\.\\.ser\\.\\.SerializeStruct\\$GT\\$15serialize_field",
+   "label": "_ZN89_$LT$serde_json..value..ser..SerializeMap$u20$as$u20$serde_core..ser..SerializeStruct$GT$15serialize_field",
+   "dependency": "vendored-crates"
+  },
+  {
+   "start": "0x5110f70",
+   "codegen_units": 8,
+   "component": "foundation",
+   "symbol": "_ZN89_\\$LT\\$serde_json\\.\\.value\\.\\.ser\\.\\.SerializeMap\\$u20\\$as\\$u20\\$serde_core\\.\\.ser\\.\\.SerializeStruct\\$GT\\$15serialize_field",
+   "label": "_ZN89_$LT$serde_json..value..ser..SerializeMap$u20$as$u20$serde_core..ser..SerializeStruct$GT$15serialize_field",
+   "dependency": "vendored-crates"
+  },
+  {
+   "start": "0x5111130",
+   "codegen_units": 8,
+   "component": "foundation",
+   "symbol": "_ZN89_\\$LT\\$serde_json\\.\\.value\\.\\.ser\\.\\.SerializeMap\\$u20\\$as\\$u20\\$serde_core\\.\\.ser\\.\\.SerializeStruct\\$GT\\$15serialize_field",
+   "label": "_ZN89_$LT$serde_json..value..ser..SerializeMap$u20$as$u20$serde_core..ser..SerializeStruct$GT$15serialize_field",
+   "dependency": "vendored-crates"
+  },
+  {
+   "start": "0x5111560",
+   "codegen_units": 8,
+   "component": "foundation",
+   "symbol": "_ZN89_\\$LT\\$serde_json\\.\\.value\\.\\.ser\\.\\.SerializeMap\\$u20\\$as\\$u20\\$serde_core\\.\\.ser\\.\\.SerializeStruct\\$GT\\$15serialize_field",
+   "label": "_ZN89_$LT$serde_json..value..ser..SerializeMap$u20$as$u20$serde_core..ser..SerializeStruct$GT$15serialize_field",
+   "dependency": "vendored-crates"
+  },
+  {
+   "start": "0x51126f0",
+   "codegen_units": 8,
+   "component": "foundation",
+   "symbol": "_ZN89_\\$LT\\$serde_json\\.\\.value\\.\\.ser\\.\\.SerializeMap\\$u20\\$as\\$u20\\$serde_core\\.\\.ser\\.\\.SerializeStruct\\$GT\\$15serialize_field",
+   "label": "_ZN89_$LT$serde_json..value..ser..SerializeMap$u20$as$u20$serde_core..ser..SerializeStruct$GT$15serialize_field",
+   "dependency": "vendored-crates"
+  },
+  {
+   "start": "0x5112e00",
+   "codegen_units": 8,
+   "component": "foundation",
+   "symbol": "_ZN89_\\$LT\\$serde_json\\.\\.value\\.\\.ser\\.\\.SerializeMap\\$u20\\$as\\$u20\\$serde_core\\.\\.ser\\.\\.SerializeStruct\\$GT\\$15serialize_field",
+   "label": "_ZN89_$LT$serde_json..value..ser..SerializeMap$u20$as$u20$serde_core..ser..SerializeStruct$GT$15serialize_field",
+   "dependency": "vendored-crates"
+  },
+  {
+   "start": "0x5113050",
+   "codegen_units": 8,
+   "component": "foundation",
+   "symbol": "_ZN89_\\$LT\\$serde_json\\.\\.value\\.\\.ser\\.\\.SerializeMap\\$u20\\$as\\$u20\\$serde_core\\.\\.ser\\.\\.SerializeStruct\\$GT\\$15serialize_field",
+   "label": "_ZN89_$LT$serde_json..value..ser..SerializeMap$u20$as$u20$serde_core..ser..SerializeStruct$GT$15serialize_field",
+   "dependency": "vendored-crates"
+  },
+  {
+   "start": "0x525be70",
+   "codegen_units": 8,
+   "component": "foundation",
+   "symbol": "_ZN4core3ptr45drop_in_place\\$LT\\$serde_json\\.\\.value\\.\\.Value\\$GT\\$",
+   "label": "_ZN4core3ptr45drop_in_place$LT$serde_json..value..Value$GT$",
+   "dependency": "rust-core"
+  },
+  {
+   "start": "0x56329b0",
+   "codegen_units": 8,
+   "component": "foundation",
+   "symbol": "_ZN4core3ptr45drop_in_place\\$LT\\$serde_json\\.\\.value\\.\\.Value\\$GT\\$",
+   "label": "_ZN4core3ptr45drop_in_place$LT$serde_json..value..Value$GT$",
+   "dependency": "rust-core"
+  },
+  {
+   "start": "0x57e1bb0",
+   "codegen_units": 8,
+   "component": "foundation",
+   "symbol": "_ZN4core3ptr45drop_in_place\\$LT\\$serde_json\\.\\.value\\.\\.Value\\$GT\\$",
+   "label": "_ZN4core3ptr45drop_in_place$LT$serde_json..value..Value$GT$",
+   "dependency": "rust-core"
+  },
+  {
+   "start": "0x5953fe0",
+   "codegen_units": 4,
+   "component": "foundation",
+   "symbol": "_ZN4core3ptr57drop_in_place\\$LT\\$serde_json\\.\\.value\\.\\.ser\\.\\.SerializeMap\\$GT\\$",
+   "label": "_ZN4core3ptr57drop_in_place$LT$serde_json..value..ser..SerializeMap$GT$",
+   "dependency": "rust-core"
+  },
+  {
+   "start": "0x5a517f0",
+   "codegen_units": 8,
+   "component": "foundation",
+   "symbol": "_ZN4core3ptr67drop_in_place\\$LT\\$serde_json\\.\\.value\\.\\.ser\\.\\.SerializeStructVariant\\$GT\\$",
+   "label": "_ZN4core3ptr67drop_in_place$LT$serde_json..value..ser..SerializeStructVariant$GT$",
+   "dependency": "rust-core"
+  },
+  {
+   "start": "0x5b0a5b0",
+   "codegen_units": 10,
+   "component": "foundation",
+   "symbol": "_ZN4core3ptr103drop_in_place\\$LT\\$\\$u5b\\$indexmap\\.\\.Bucket\\$LT\\$alloc\\.\\.string\\.\\.String\\$C\\$serde_json\\.\\.value\\.\\.Value\\$GT\\$\\$u5d\\$\\$GT\\$",
+   "label": "_ZN4core3ptr103drop_in_place$LT$$u5b$indexmap..Bucket$LT$alloc..string..String$C$serde_json..value..Value$GT$$u5d$$GT$",
+   "dependency": "rust-core"
+  },
+  {
+   "start": "0x5b0d350",
+   "codegen_units": 10,
+   "component": "foundation",
+   "symbol": "_ZN4core3ptr116drop_in_place\\$LT\\$alloc\\.\\.vec\\.\\.Vec\\$LT\\$indexmap\\.\\.Bucket\\$LT\\$alloc\\.\\.string\\.\\.String\\$C\\$serde_json\\.\\.value\\.\\.Value\\$GT\\$\\$GT\\$\\$GT\\$",
+   "label": "_ZN4core3ptr116drop_in_place$LT$alloc..vec..Vec$LT$indexmap..Bucket$LT$alloc..string..String$C$serde_json..value..Value$GT$$GT$$GT$",
+   "dependency": "rust-core"
+  },
+  {
+   "start": "0x5b1ca90",
+   "codegen_units": 8,
+   "component": "foundation",
+   "symbol": "_ZN4core3ptr45drop_in_place\\$LT\\$serde_json\\.\\.value\\.\\.Value\\$GT\\$",
+   "label": "_ZN4core3ptr45drop_in_place$LT$serde_json..value..Value$GT$",
+   "dependency": "rust-core"
+  },
+  {
+   "start": "0x5b1fe10",
+   "codegen_units": 8,
+   "component": "foundation",
+   "symbol": "_ZN4core3ptr57drop_in_place\\$LT\\$serde_json\\.\\.value\\.\\.ser\\.\\.SerializeMap\\$GT\\$",
+   "label": "_ZN4core3ptr57drop_in_place$LT$serde_json..value..ser..SerializeMap$GT$",
+   "dependency": "rust-core"
+  },
+  {
+   "start": "0x5b28480",
+   "codegen_units": 10,
+   "component": "foundation",
+   "symbol": "_ZN4core3ptr93drop_in_place\\$LT\\$indexmap\\.\\.Bucket\\$LT\\$alloc\\.\\.string\\.\\.String\\$C\\$serde_json\\.\\.value\\.\\.Value\\$GT\\$\\$GT\\$",
+   "label": "_ZN4core3ptr93drop_in_place$LT$indexmap..Bucket$LT$alloc..string..String$C$serde_json..value..Value$GT$$GT$",
+   "dependency": "rust-core"
+  },
+  {
+   "start": "0x5b2b5e0",
+   "codegen_units": 8,
+   "component": "consensus",
+   "symbol": "cons..HeartbeatSnapshot.GT.9serialize",
+   "label": "<HeartbeatSnapshot as serde::Serialize>::serialize for serde_json::value::Serializer",
+   "dependency": null
+  },
+  {
+   "start": "0x5b2b750",
+   "codegen_units": 8,
+   "component": "consensus",
+   "symbol": "cons..Heartbeat.GT.9serialize",
+   "label": "<Heartbeat as serde::Serialize>::serialize for serde_json::value::Serializer",
+   "dependency": null
+  },
+  {
+   "start": "0x5b2b910",
+   "codegen_units": 8,
+   "component": "consensus",
+   "symbol": "cons..HeartbeatAck.GT.9serialize",
+   "label": "<HeartbeatAck as serde::Serialize>::serialize for serde_json::value::Serializer",
+   "dependency": null
+  },
+  {
+   "start": "0x5b2bab0",
+   "codegen_units": 8,
+   "component": "consensus",
+   "symbol": "cons..HorizonStatus.GT.9serialize",
+   "label": "<HorizonStatus as serde::Serialize>::serialize for serde_json::value::Serializer",
+   "dependency": null
+  },
+  {
+   "start": "0x5b4f6a0",
+   "codegen_units": 10,
+   "component": "foundation",
+   "symbol": "_ZN70_\\$LT\\$alloc\\.\\.vec\\.\\.Vec\\$LT\\$T\\$C\\$A\\$GT\\$\\$u20\\$as\\$u20\\$core\\.\\.ops\\.\\.drop\\.\\.Drop\\$GT\\$4drop",
+   "label": "_ZN70_$LT$alloc..vec..Vec$LT$T$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop",
+   "dependency": "rust-alloc"
+  },
+  {
+   "start": "0x5bcecd0",
+   "codegen_units": 8,
+   "component": "foundation",
+   "symbol": "_ZN4core3ptr103drop_in_place\\$LT\\$\\$u5b\\$indexmap\\.\\.Bucket\\$LT\\$alloc\\.\\.string\\.\\.String\\$C\\$serde_json\\.\\.value\\.\\.Value\\$GT\\$\\$u5d\\$\\$GT\\$",
+   "label": "_ZN4core3ptr103drop_in_place$LT$$u5b$indexmap..Bucket$LT$alloc..string..String$C$serde_json..value..Value$GT$$u5d$$GT$",
+   "dependency": "rust-core"
+  },
+  {
+   "start": "0x5bcf170",
+   "codegen_units": 8,
+   "component": "foundation",
+   "symbol": "_ZN4core3ptr45drop_in_place\\$LT\\$serde_json\\.\\.value\\.\\.Value\\$GT\\$",
+   "label": "_ZN4core3ptr45drop_in_place$LT$serde_json..value..Value$GT$",
+   "dependency": "rust-core"
+  },
+  {
+   "start": "0x5bcf220",
+   "codegen_units": 8,
+   "component": "foundation",
+   "symbol": "_ZN4core3ptr55drop_in_place\\$LT\\$\\$u5b\\$serde_json\\.\\.value\\.\\.Value\\$u5d\\$\\$GT\\$",
+   "label": "_ZN4core3ptr55drop_in_place$LT$$u5b$serde_json..value..Value$u5d$$GT$",
+   "dependency": "rust-core"
+  },
+  {
+   "start": "0x5bd17a0",
+   "codegen_units": 8,
+   "component": "foundation",
+   "symbol": "_ZN4core3ptr45drop_in_place\\$LT\\$serde_json\\.\\.value\\.\\.Value\\$GT\\$",
+   "label": "_ZN4core3ptr45drop_in_place$LT$serde_json..value..Value$GT$",
+   "dependency": "rust-core"
+  }
+ ],
+ "codegen_units": [
+  8,
+  10,
+  4
+ ]
+}

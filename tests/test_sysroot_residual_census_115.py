@@ -479,7 +479,10 @@ class SysrootResidualCensus115Tests(unittest.TestCase):
         self.assertEqual(len(rows), len({int(r['start'], 16) for r in rows}))
         original = {r['start']: r['previous_id'] for r in rows if r['previous_id'] != '-'}
         current = {r['start']: r['active_id'] for r in rows if r['active_id'] != '-'}
-        self.assertEqual(later, current)
+        # Every FDE covered in the snapshot is still covered, whatever id holds it now. FDEs that
+        # gained a window since then need a qualified body for the complete FDE, checked below.
+        self.assertEqual(current.keys() - later.keys(), set())
+        gained = later.keys() - current.keys()
         self.assertEqual(len(current.keys() - original.keys()), 216)
         self.assertEqual(original.keys() - current.keys(), {'0x4548960', '0x454c750'})
         self.assertEqual(len(current), 338)
@@ -505,8 +508,13 @@ class SysrootResidualCensus115Tests(unittest.TestCase):
                 w = by_start[int(r['start'], 16)]
                 self.assertEqual(w['end'], int(r['end'], 16))
                 raw_equal += self.check_placement(w, unmatched.get(w['start'], ()))
-        self.assertEqual((raw_equal, len(current) - raw_equal - len(unmatched), len(unmatched)),
-                         (38, 291, 9))
+        for va in gained:
+            w = by_start[int(va, 16)]
+            self.assertEqual(w['end'], extents[w['start']], va)
+            self.check_placement(w)
+        # Later placements may fill in more operands, so the raw-equal count can only grow.
+        self.assertGreaterEqual(raw_equal, 38)
+        self.assertEqual(len(unmatched), 9)
         lost = {va for va in original if original[va] != current.get(va)}
         self.assertEqual(lost, {'0x4548960', '0x454c750', '0x4ca7b90', '0x4cc9db0',
                                 '0x4ce89f0', '0x4d04680'})

@@ -1,0 +1,58 @@
+Before, python3 -B -m unittest -v tests/test_vaults_i3925_relocations_115.py
+test_deterministic_rebuild_and_counts (tests.test_vaults_i3925_relocations_115.VaultsI3925RelocationsTest.test_deterministic_rebuild_and_counts) ... FAIL
+test_manifest_sha256_integrity (tests.test_vaults_i3925_relocations_115.VaultsI3925RelocationsTest.test_manifest_sha256_integrity) ... ok
+test_registry_or_staged_delta_passes_byte_progress (tests.test_vaults_i3925_relocations_115.VaultsI3925RelocationsTest.test_registry_or_staged_delta_passes_byte_progress) ... ok
+test_reversibility_shift_and_corruption_controls (tests.test_vaults_i3925_relocations_115.VaultsI3925RelocationsTest.test_reversibility_shift_and_corruption_controls) ... ok
+
+======================================================================
+FAIL: test_deterministic_rebuild_and_counts (tests.test_vaults_i3925_relocations_115.VaultsI3925RelocationsTest.test_deterministic_rebuild_and_counts)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "tests/test_vaults_i3925_relocations_115.py", line 55, in test_deterministic_rebuild_and_counts
+    self.assertEqual(placed, self.placed)
+AssertionError: b'AVSH\x83\xec\x18H\x89\xf8H\x83\xfa\t\x0f\[59915 chars]\xe0' != b'H\x83\xfa\x05t9H\x83\xfa\x06uN\xb8norm3\x[59915 chars]\xe0'
+
+----------------------------------------------------------------------
+Ran 4 tests in 43.260s
+
+FAILED (failures=1)
+
+Before, comparison by ID (individual rows omitted)
+synchronized target a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 comparison 156372113eb247b3cb11110c67f063d3a59b94868e6b5c232d4d8c00293d5354
+placed 21597 d9f430f8112b369fcfac795977973971ff4c399761822960a2d9ad7d2c8668b5 archived 21597 e734a70919a3e897788dc31f969c2787250534253870d998eb1923496cb23b1a equal False
+rejected 0 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 True
+diff sections ['placed_bin_sha256', 'records', 'summary']
+summary {'total_vaults_windows_scanned': 149, 'upgraded_windows': 113, 'upgraded_bytes': 21597, 'full_raw_equal_windows': 109, 'full_raw_equal_bytes': 20677, 'proposed_relocations': 357, 'accepted_relocations': 357, 'rejected_relocations': 0, 'prior_raw_equal_bytes': 20170, 'placed_raw_equal_bytes': 21583, 'raw_equal_byte_gain': 1413, 'placed_by_rule': {'dr_slice_table_reg3': 56, 'nv_from_utf8_lossy': 43, 'nv_got_sdallocx': 86, 'nv_plt_unwind_resume': 43, 'nv_serde_err': 52, 'rodata_expecting': 57, 'rodata_jtable': 20}, 'negative_controls': {'plus8_shift_tested': 357, 'plus8_shift_failed': 357, 'plus8_shift_changed_bytes': 369, 'one_bit_flip_tested': 113, 'one_bit_flip_failed': 113, 'reversibility_verified': 113}}
+records 113 113 extra [] missing []
+counts {'exact_fde': 113, 'same_body': 113, 'same_record': 0, 'same_except_offset': 113, 'offset_moved': 113, 'raw_equal': 109}
+reordered digest e734a70919a3e897788dc31f969c2787250534253870d998eb1923496cb23b1a
+
+After, comparison by ID (individual rows omitted)
+fixed target a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 comparison 156372113eb247b3cb11110c67f063d3a59b94868e6b5c232d4d8c00293d5354
+placed 21597 e734a70919a3e897788dc31f969c2787250534253870d998eb1923496cb23b1a archived 21597 e734a70919a3e897788dc31f969c2787250534253870d998eb1923496cb23b1a equal True
+rejected 0 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 True
+diff sections []
+summary {'total_vaults_windows_scanned': 129, 'upgraded_windows': 113, 'upgraded_bytes': 21597, 'full_raw_equal_windows': 109, 'full_raw_equal_bytes': 20677, 'proposed_relocations': 357, 'accepted_relocations': 357, 'rejected_relocations': 0, 'prior_raw_equal_bytes': 20170, 'placed_raw_equal_bytes': 21583, 'raw_equal_byte_gain': 1413, 'placed_by_rule': {'dr_slice_table_reg3': 56, 'nv_from_utf8_lossy': 43, 'nv_got_sdallocx': 86, 'nv_plt_unwind_resume': 43, 'nv_serde_err': 52, 'rodata_expecting': 57, 'rodata_jtable': 20}, 'negative_controls': {'plus8_shift_tested': 357, 'plus8_shift_failed': 357, 'plus8_shift_changed_bytes': 369, 'one_bit_flip_tested': 113, 'one_bit_flip_failed': 113, 'reversibility_verified': 113}}
+records 113 113 extra [] missing []
+counts {'exact_fde': 113, 'same_body': 113, 'same_record': 113, 'same_except_offset': 113, 'offset_moved': 0, 'raw_equal': 109}
+reordered digest e734a70919a3e897788dc31f969c2787250534253870d998eb1923496cb23b1a
+
+After, --check and tests
+RE-001-i3925-vaults-relocations: upgraded=113/129 full_raw=109 (20,677 B) relocs=357/357 raw_gain=+1,413 B (+8 shift failed=357/357, 1-bit failed=113/113)
+CHECK PASS: all committed packet artifacts match deterministic rebuild byte-for-byte.
+test_deterministic_rebuild_and_counts (tests.test_vaults_i3925_relocations_115.VaultsI3925RelocationsTest.test_deterministic_rebuild_and_counts) ... ok
+test_manifest_sha256_integrity (tests.test_vaults_i3925_relocations_115.VaultsI3925RelocationsTest.test_manifest_sha256_integrity) ... ok
+test_original_census_order_and_input_controls (tests.test_vaults_i3925_relocations_115.VaultsI3925RelocationsTest.test_original_census_order_and_input_controls) ... ok
+test_registry_or_staged_delta_passes_byte_progress (tests.test_vaults_i3925_relocations_115.VaultsI3925RelocationsTest.test_registry_or_staged_delta_passes_byte_progress) ... ok
+test_reversibility_shift_and_corruption_controls (tests.test_vaults_i3925_relocations_115.VaultsI3925RelocationsTest.test_reversibility_shift_and_corruption_controls) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 51.683s
+
+OK
+
+After, reverse registry in memory
+reversed placed.bin e734a70919a3e897788dc31f969c2787250534253870d998eb1923496cb23b1a
+reversed rejected.bin e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+reversed comparison.json 156372113eb247b3cb11110c67f063d3a59b94868e6b5c232d4d8c00293d5354
+reversed registry 112767 ordered deltas 113 surviving pointers 4

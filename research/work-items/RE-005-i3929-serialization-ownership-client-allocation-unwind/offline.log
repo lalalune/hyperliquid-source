@@ -1,0 +1,20 @@
+b659f4b9efc79b7f76fd80ae79360d08b696bdea
+Python 3.12.3
+capstone 5.0.7
+pyelftools 0.33
+GNU objdump (GNU Binutils for Ubuntu) 2.42
+8097a0b28ad4bdb57f261836f2d09d19c9a41c7703c5b49dfe456a7c697d6737  work/worker3-doctor-verify.log
+SHA-256 OK: artifacts/node/115/hl-node
+SHA-256 OK: artifacts/node/115/hl-node.asc
+SHA-256 OK: artifacts/node/115/node_metadata.json
+SHA-256 OK: artifacts/visor/captured/hl-visor
+SHA-256 OK: artifacts/visor/captured/hl-visor.asc
+Valid signature: artifacts/node/115/hl-node
+Valid signature: artifacts/visor/captured/hl-visor
+Pinned upstream binary, signature and public key match.
+python3 tools/verify_imports.py
+Verified 39 imported files and all pinned source repositories.
+python3 tools/verify_packets.py
+verify_packets: Packet file digest mismatch: src/clearinghouse/src/margin_tiers.rs
+make: *** [Makefile:14: verify] Error 1
+PASS: 632 static code bytes; 6 exception-call bindings; 27 boundaries; 75 corruption controls; no target execution

@@ -1,0 +1,363 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "source_sha256": "e4e08a1967a70ea289ccd0c6cc10ce88d964b6675564aab8d948db00c99c52f2",
+  "rustc": "rustc 1.95.0 (59807616e 2026-04-14)",
+  "capstone": "5.0.7",
+  "pyelftools": "0.33",
+  "python": "3.12.3",
+  "build_options": [
+    "--edition",
+    "2024",
+    "--crate-type",
+    "lib",
+    "--emit=obj",
+    "-Dwarnings",
+    "-C",
+    "opt-level=3",
+    "-C",
+    "panic=abort",
+    "-C",
+    "relocation-model=static"
+  ],
+  "target_range": [
+    "0x457cbf0",
+    "0x457ccac"
+  ],
+  "fde": {
+    "fde": 15555056,
+    "cie": 13266648,
+    "start": 72862704,
+    "end": 72862892,
+    "lsda": null,
+    "index": 83956,
+    "next_index_upper_bound": 72862896,
+    "section": ".text",
+    "fde_raw": "200000001ceb2200f8716a03bc00000000410e10470ec001830202b20e10410e08000000",
+    "cie_raw": "1400000000000000017a5200017810011b0c070890010000"
+  },
+  "helper_fde": {
+    "fde": 15087596,
+    "cie": 13266648,
+    "start": 64862784,
+    "end": 64862910,
+    "lsda": null,
+    "index": 70438,
+    "next_index_upper_bound": 64862912,
+    "section": ".text",
+    "fde_raw": "4000000018c91b004c82f7027e00000000420e10420e18420e20420e28410e3083068c058d048e038f02025d0e38420e40490e30440e28420e20420e18420e10420e0800",
+    "cie_raw": "1400000000000000017a5200017810011b0c070890010000"
+  },
+  "target_body_sha256": "13b59900ba5f86484f9d9b97c249414c62daf75ba6ead8eb633a62222fe4327f",
+  "compiler_body_sha256": "3aedbdde1e441843f387adfc7e5f2e27c584d16ed699fb48922c770e067df4c4",
+  "bound_body_sha256": "6651140e9a541ca01f1228c1430f0cb4abff2c8b280e2e3a9d2dd118e6a8f059",
+  "target_length": 188,
+  "compiler_length": 180,
+  "byte_comparison": "extent-mismatch",
+  "two_builds_identical": true,
+  "relocations": [
+    {
+      "offset": 164,
+      "type": 4,
+      "addend": -4,
+      "symbol": "drive"
+    }
+  ],
+  "helper_binding": "0x3ddba40",
+  "xref": {
+    "site": "0x36a5cb2",
+    "bytes": "e8396fed00"
+  },
+  "symbolic_contract": {
+    "destination": "0x3ddba40",
+    "consumer_offset": -168,
+    "scratch_offset": -177,
+    "bound_offset": -176,
+    "scale_offset": -56,
+    "length": 6,
+    "owned_scale_bytes": 48,
+    "borrowed_scale_bytes": 48,
+    "range": [
+      0,
+      18446744073709551615
+    ],
+    "direction": 0
+  },
+  "target_transfer": {
+    "calls": [
+      {
+        "site": "0x457cc9b",
+        "destination": "0x3ddba40",
+        "consumer_offset": -168,
+        "scratch_offset": -177,
+        "bound_offset": -176,
+        "scale_offset": -56,
+        "length": 6,
+        "owned_scale_bytes": 48,
+        "borrowed_scale_bytes": 48,
+        "range": [
+          0,
+          18446744073709551615
+        ],
+        "direction": 0
+      }
+    ],
+    "reads": [
+      [
+        "input",
+        48,
+        16
+      ],
+      [
+        "input",
+        64,
+        16
+      ],
+      [
+        "input",
+        80,
+        16
+      ],
+      [
+        "input",
+        48,
+        16
+      ],
+      [
+        "input",
+        64,
+        16
+      ],
+      [
+        "input",
+        80,
+        16
+      ]
+    ],
+    "writes": [
+      [
+        "stack",
+        -176,
+        8
+      ],
+      [
+        "stack",
+        -72,
+        16
+      ],
+      [
+        "stack",
+        -88,
+        16
+      ],
+      [
+        "stack",
+        -104,
+        16
+      ],
+      [
+        "stack",
+        -24,
+        16
+      ],
+      [
+        "stack",
+        -40,
+        16
+      ],
+      [
+        "stack",
+        -56,
+        16
+      ],
+      [
+        "stack",
+        -168,
+        8
+      ],
+      [
+        "stack",
+        -160,
+        8
+      ],
+      [
+        "stack",
+        -152,
+        8
+      ],
+      [
+        "stack",
+        -144,
+        8
+      ],
+      [
+        "stack",
+        -136,
+        8
+      ],
+      [
+        "stack",
+        -128,
+        8
+      ],
+      [
+        "stack",
+        -120,
+        8
+      ],
+      [
+        "stack",
+        -112,
+        1
+      ]
+    ],
+    "instructions": 35
+  },
+  "compiler_transfer": {
+    "calls": [
+      {
+        "site": "0x457cc93",
+        "destination": "0x3ddba40",
+        "consumer_offset": -168,
+        "scratch_offset": -177,
+        "bound_offset": -176,
+        "scale_offset": -56,
+        "length": 6,
+        "owned_scale_bytes": 48,
+        "borrowed_scale_bytes": 48,
+        "range": [
+          0,
+          18446744073709551615
+        ],
+        "direction": 0
+      }
+    ],
+    "reads": [
+      [
+        "input",
+        48,
+        16
+      ],
+      [
+        "input",
+        64,
+        16
+      ],
+      [
+        "input",
+        80,
+        16
+      ],
+      [
+        "input",
+        48,
+        16
+      ],
+      [
+        "input",
+        64,
+        16
+      ],
+      [
+        "input",
+        80,
+        16
+      ]
+    ],
+    "writes": [
+      [
+        "stack",
+        -176,
+        8
+      ],
+      [
+        "stack",
+        -72,
+        16
+      ],
+      [
+        "stack",
+        -88,
+        16
+      ],
+      [
+        "stack",
+        -104,
+        16
+      ],
+      [
+        "stack",
+        -24,
+        16
+      ],
+      [
+        "stack",
+        -40,
+        16
+      ],
+      [
+        "stack",
+        -56,
+        16
+      ],
+      [
+        "stack",
+        -168,
+        8
+      ],
+      [
+        "stack",
+        -160,
+        8
+      ],
+      [
+        "stack",
+        -152,
+        8
+      ],
+      [
+        "stack",
+        -144,
+        8
+      ],
+      [
+        "stack",
+        -136,
+        8
+      ],
+      [
+        "stack",
+        -128,
+        8
+      ],
+      [
+        "stack",
+        -120,
+        8
+      ],
+      [
+        "stack",
+        -112,
+        1
+      ]
+    ],
+    "instructions": 34
+  },
+  "corruption_controls": [
+    "scale_source",
+    "owned_scale_destination",
+    "second_scale_source",
+    "length",
+    "capture_source",
+    "scratch_aliases_bound",
+    "bound_initial",
+    "range_start",
+    "range_end",
+    "direction",
+    "call_count",
+    "call_target"
+  ],
+  "extent_controls": 2,
+  "positive_disjoint_scratch_control": true,
+  "execution": false,
+  "full_behavior_claim": false
+}

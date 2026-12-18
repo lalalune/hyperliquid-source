@@ -1,0 +1,122 @@
+build.sh (last line)
+    Finished `release` profile [optimized] target(s) in 7.83s
+
+check.py --diff
+N 5ab43a9 mov qword ptr [sp], R
+R 19 mov R, R
+R 40 mov qword ptr [sp], R
+N 5ab476f mov R, qword ptr [sp]
+N 5ab4986 mov R, 0xffffffffffffeed0
+R 5f4 mov R, qword ptr [R]
+N 5ab4f71 jmp inside
+R bdf mov byte ptr [R + 0x49], 0
+R be3 mov byte ptr [R + 0x48], 2
+R be7 mov R, R
+R bea call outside
+N 5ab53a4 mov R, 0xffffffffffffeed0
+R 101d mov R, qword ptr [R]
+N 5ab56c6 movabs R, 0x8000000000000000
+N 5ab56d0 cmp R, R
+N 5ab56d3 je inside
+N 5ab56d8 je inside
+R 1342 jle inside
+R 1499 mov R, R
+R 14a1 mov R, R
+R 14fa mov dword ptr [R + 8], R
+R 150b mov R, qword ptr [R + 0x70]
+N 5ab589b mov R, qword ptr [R + 0x70]
+N 5ab589f mov qword ptr [R + 8], R
+R 152f mov R, dword ptr [R + 8]
+R 15a2 add R, 0x20
+R 15b4 mov R, R
+R 15b7 mov R, R
+N 5ab5942 add R, 0x20
+N 5ab5946 mov R, R
+N 5ab5949 mov R, qword ptr [R + 8]
+N 5ab59f3 jmp inside
+N 5ab59fe jne inside
+R 1667 je inside
+R 166d mov R, R
+N 5ab5a08 mov R, R
+N 5ab5a0b mov R, R
+N 5ab5a0e xor R, R
+N 5ab5a10 call qword ptr [R]
+N 5ab5a16 mov R, R
+R 1675 jmp inside
+N 5ab5b2f je inside
+R 1790 jne inside
+R 1792 mov byte ptr [R + 0x49], 0
+R 1796 mov byte ptr [R + 0x48], 2
+R 179a mov R, R
+R 179d call outside
+{"native_bytes": 6077, "rebuilt_bytes": 6078, "raw_equal": false, "native_instructions": 1109, "rebuilt_instructions": 1112, "equal_instructions": 1061, "equal_ignoring_registers_and_stack_slots": 1087}
+exit 0
+
+build.sh --features connect (last line)
+    Finished `release` profile [optimized] target(s) in 9.14s
+
+check.py --connect --diff
+R 1ca xor R, R
+N 5ab286b movsd R, qword ptr [R + 0x3b8]
+R 1ed movsd R, qword ptr [sp]
+N 5ab287b movups R, xmmword ptr [R + 0x3a8]
+N 5ab2882 movups xmmword ptr [R + 0x388], R
+N 5ab2889 movzx R, byte ptr [R + 0x3cb]
+R 1fb mov qword ptr [R + 0x388], R
+R 202 mov qword ptr [R + 0x390], R
+R 210 call qword ptr [R]
+R 216 mov R, R
+R 219 mov R, R
+N 5ab28ad movsd R, qword ptr [R + 0x3c0]
+N 5ab28b5 call qword ptr [R]
+N 5ab28bb mov R, R
+N 5ab28be mov R, R
+N 5ab2a27 mov R, 0xffffffffffffeed0
+R 399 mov R, qword ptr [R]
+R 4cf mov byte ptr [R + 0x3c9], 0
+R 4d6 mov byte ptr [R + 0x3ca], 1
+R 4dd mov byte ptr [R + 0x3d0], 1
+R 4e4 mov R, qword ptr [R + 0x18]
+R 4e8 test R, R
+R 4eb je inside
+R 4f1 mov R, qword ptr [R + 0x20]
+R 4f5 xor R, R
+R 4f7 call qword ptr [R]
+R 56d mov byte ptr [R + 0x3c9], 0
+N 5ab2be4 mov byte ptr [R + 0x3c9], 0
+N 5ab2bf9 cmp R, 2
+N 5ab2bfd jae inside
+R 5b2 cmp R, 2
+R 5b6 je inside
+N 5ab2c47 jmp inside
+N 5ab2c49 mov R, qword ptr [R + 0x18]
+N 5ab2c4d test R, R
+N 5ab2c50 je inside
+N 5ab2c52 mov R, qword ptr [R + 0x20]
+N 5ab2c56 xor R, R
+N 5ab2c58 call qword ptr [R]
+R 62c movsd R, qword ptr [R + 0x3b8]
+R 634 movsd qword ptr [sp], R
+R 63a mov R, qword ptr [R + 0x3a8]
+R 641 mov R, qword ptr [R + 0x3b0]
+R 648 movzx R, byte ptr [R + 0x3cb]
+N 5ab2d92 jmp inside
+{"native_bytes": 2009, "rebuilt_bytes": 2055, "raw_equal": false, "native_instructions": 399, "rebuilt_instructions": 404, "equal_instructions": 364, "equal_ignoring_registers_and_stack_slots": 379}
+exit 0
+
+controls.py: native_bytes rebuilt_bytes raw_equal native_instructions rebuilt_instructions equal_instructions equal_ignoring_registers_and_stack_slots
+landed | 6077 6078 False 1109 1112 1061 1087
+units_24 | 6077 5050 False 1109 934 462 685
+early_return | 6077 6061 False 1109 1107 1038 1062
+print_time_inline | 6077 6072 False 1109 1112 862 1085
+program_static_inline | 6077 6071 False 1109 1112 1056 1083
+elapsed_by_reference | 6077 6068 False 1109 1113 951 1070
+add_saturating_only | 6077 6070 False 1109 1110 1057 1083
+add_operands_swapped | 6077 6078 False 1109 1112 1059 1085
+chunk_bound_first | 6077 6078 False 1109 1112 1060 1086
+anyhow_macro | 6077 6081 False 1109 1112 1030 1086
+connect_landed | 2009 2055 False 399 404 364 379
+connect_units_24 | 2009 1567 False 399 316 179 260
+connect_shared_measure | 2009 2043 False 399 402 273 374
+connect_await_joined | 2009 2056 False 399 405 358 372
+connect_elapsed_by_reference | 2009 2055 False 399 404 345 377

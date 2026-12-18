@@ -1,0 +1,21 @@
+host: Linux x86-64, rustc +1.95.0, python Python 3.12.3
+$ census.py rebuild <build b1>/u*
+objects 942 functions 18532; free FDEs 131587; hits 791 / 243359 B ; no contradicted reference 488 / 217462 B ; every reference equal 468 / 215795 B
+rebuilt 36 of 36 recorded bodies with the same relocations, all references equal
+$ census.py rebuild <build b2>/u*
+objects 942 functions 18532; free FDEs 131587; hits 791 / 243359 B ; no contradicted reference 488 / 217462 B ; every reference equal 468 / 215795 B
+rebuilt 36 of 36 recorded bodies with the same relocations, all references equal
+$ match/relmatch.py --all --min 1500 <build b1>/u* (filtered with grep to the two excluded windows and the three lines after each)
+0x3ebafe0  2206 eq=7 diff=4 consistent_names=0 _RINvNtNtNtNtCsgEmfK2I1SDS_4core5slice4sort6stable5drift4sortTNtCs1wCvwHvJsu8_10sort_pairs12OrderedFloatAhj14_ENvYBW_NtN
+      differs: callee _RINvNtNtNtNtCsgEmfK2I1SDS_4core5slice4sort6stable9quicksort9quicksortTNtCs1wCvwHvJsu8_10s: length 1910 vs 3659
+      differs: callee _RINvNtNtNtNtCsgEmfK2I1SDS_4core5slice4sort6stable9quicksort9quicksortTNtCs1wCvwHvJsu8_10s: length 1910 vs 3659
+0x5c8eb20  2164 eq=0 diff=0 consistent_names=1 _RNvMs8_NtNtCsduwmD7cSIQq_5gimli4read5indexINtB5_9UnitIndexINtNtB7_12endian_slice11EndianSliceNtNtB9_9endianity12LittleE
+--
+0x3e0dec0  2142 eq=2 diff=4 consistent_names=0 _RINvNtNtNtNtCsgEmfK2I1SDS_4core5slice4sort6stable5drift4sortTNtCs1wCvwHvJsu8_10sort_pairs12OrderedFloatNtBZ_5IndexENvYB
+      differs: callee _RINvNtNtNtNtCsgEmfK2I1SDS_4core5slice4sort6stable9quicksort9quicksortTNtCs1wCvwHvJsu8_10s: length 2458 vs 3300
+      differs: callee _RINvNtNtNtNtCsgEmfK2I1SDS_4core5slice4sort6stable9quicksort9quicksortTNtCs1wCvwHvJsu8_10s: length 2458 vs 3300
+0x5cac060  2132 eq=23 diff=0 consistent_names=1 _RNvXst_NtNtCsgEmfK2I1SDS_4core3str7patternReNtB5_7Pattern15is_contained_in
+$ census.py verify
+verified {'windows': 36, 'bytes': 54262, 'equal_bytes_before_relocation': 53110, 'relocations': 294}
+$ census.py self-test
+self-test passed: 5 corrupted records rejected

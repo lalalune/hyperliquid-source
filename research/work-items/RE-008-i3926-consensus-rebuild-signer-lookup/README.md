@@ -143,3 +143,11 @@ argument succeeded. No target or repository check was bypassed.
 Next question: bind the physical signer descriptor's mutation/ownership lifetime
 to the producer snapshot; complete the >20 member sort and native allocation
 closure before claiming the full 56-byte projector.
+
+## Full history integration
+
+The original short lookup is the unchanged first 4781 bytes of
+`signer_lookup.rs` (SHA-256 `2657112924db4d21071608662fa289c6460ad233e0a6f1b975937e4e470b6a6b`). The updated source hash
+also covers the appended full-length projection tested separately by
+`RE-008-i3926-consensus-rebuild-full-members`. The short lookup retains its
+original limit. The target observations and earlier log are unchanged.

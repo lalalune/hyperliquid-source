@@ -1,0 +1,131 @@
+
+running 6 tests
+test maps::tests::l1map_and_entry_strides_match_node115_layouts ... ok
+test maps::tests::small_and_large_representations_compare_identically ... ok
+test tests::layout ... ok
+test tests::map_visitation_is_not_sorting ... ok
+test tests::unsigned_precedence_and_prefixes ... ok
+test tests::all_key_bytes_and_tree_boundaries ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+
+running 6 tests
+test maps::tests::small_and_large_representations_compare_identically ... ok
+test maps::tests::l1map_and_entry_strides_match_node115_layouts ... ok
+test tests::layout ... ok
+test tests::map_visitation_is_not_sorting ... ok
+test tests::unsigned_precedence_and_prefixes ... ok
+test tests::all_key_bytes_and_tree_boundaries ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+signed-word compiler mutation: rejected outside relocation fields
+{
+  "length": 340,
+  "raw_equal_bytes": 325,
+  "outside_relocations_equal": 324,
+  "relocation_resolved_equal": 340,
+  "byte_corruptions_rejected": 340,
+  "caller_xrefs": [
+    "0x2af74c6"
+  ],
+  "dependencies": [
+    {
+      "role": "map",
+      "source_length": 833,
+      "target_fde": {
+        "fde": 14256568,
+        "cie": 13266648,
+        "start": 48452432,
+        "end": 48452842,
+        "lsda": null
+      },
+      "source_sha256": "3e81cf1690f3cb0d4e4e9732edd1adf0ba62c88a43a32c90e96c744ffff9987a",
+      "target_sha256": "a1a3a791a7a5af2fe37cb6a2f5146117ff2a7d702fd7bf1067c03c2201949dac",
+      "raw_equal": false,
+      "relocations": [
+        {
+          "offset": 416,
+          "type": 9,
+          "addend": -4,
+          "symbol": "memcmp",
+          "section": "SHN_UNDEF",
+          "value": 0
+        },
+        {
+          "offset": 548,
+          "type": 4,
+          "addend": -4,
+          "symbol": "",
+          "section": ".text._ZN5probe4maps10next_large17hfbce490f36929b7eE",
+          "value": 0
+        },
+        {
+          "offset": 660,
+          "type": 4,
+          "addend": -4,
+          "symbol": "",
+          "section": ".text._ZN5probe4maps10next_large17hfbce490f36929b7eE",
+          "value": 0
+        },
+        {
+          "offset": 797,
+          "type": 4,
+          "addend": -4,
+          "symbol": "",
+          "section": ".text._ZN5probe4maps10next_large17hfbce490f36929b7eE",
+          "value": 0
+        }
+      ]
+    },
+    {
+      "role": "key-next",
+      "source_length": 511,
+      "target_fde": {
+        "fde": 17825592,
+        "cie": 17028612,
+        "start": 37255968,
+        "end": 37256502,
+        "lsda": 2182140
+      },
+      "source_sha256": "ae028f5ce7ff3f7fba5f58ff13b8822351eb7cffb3bebeef0d61cf730c962387",
+      "target_sha256": "b470ebca756951745fb178b1ecc9a156160d0bc9cca6d70dc8cd0c76d79adaac",
+      "raw_equal": false,
+      "relocations": [
+        {
+          "offset": 484,
+          "type": 2,
+          "addend": -4,
+          "symbol": "",
+          "section": ".data.rel.ro..Lanon.0603eca1c1003ec32012eba701e3f431.3",
+          "value": 0
+        },
+        {
+          "offset": 490,
+          "type": 9,
+          "addend": -4,
+          "symbol": "_RNvNtCsgEmfK2I1SDS_4core6option13unwrap_failed",
+          "section": "SHN_UNDEF",
+          "value": 0
+        },
+        {
+          "offset": 499,
+          "type": 2,
+          "addend": -4,
+          "symbol": "",
+          "section": ".data.rel.ro..Lanon.0603eca1c1003ec32012eba701e3f431.1",
+          "value": 0
+        },
+        {
+          "offset": 505,
+          "type": 9,
+          "addend": -4,
+          "symbol": "_RNvNtCsgEmfK2I1SDS_4core6option13unwrap_failed",
+          "section": "SHN_UNDEF",
+          "value": 0
+        }
+      ]
+    }
+  ]
+}

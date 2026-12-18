@@ -1,0 +1,433 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "rustc": "rustc 1.95.0 (59807616e 2026-04-14)\nbinary: rustc\ncommit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860\ncommit-date: 2026-04-14\nhost: x86_64-unknown-linux-gnu\nrelease: 1.95.0\nLLVM version: 22.1.2",
+  "fde_start": 62209968,
+  "fde_length": 165,
+  "two_builds_equal": true,
+  "comparisons": [
+    {
+      "region": "dispatch",
+      "length": 165,
+      "linked_sha256": "94ea2f01c9d561272fb25c23f24f101babf540d088ae5f696191558480cb9d1e",
+      "equal": true,
+      "linked_hex": "4883c2fe4883fa100f8785000000488d053f9cc5fc48630c904801c1ffe166813e6964756e31c0884701c60700c348b86b6579776f72645448330648b97264546f48696e7448334e054809c17545b003884701c60700c3813e726f6c657534b001884701c60700c3f30f6f060fb74610660f6ec8660f7405d4ec8ffc660f740d8cd58ffc660fdbc8660fd7c13dffff00007409b004884701c60700c3b002884701c60700c3",
+      "raw_mismatch_offsets": [
+        17,
+        18,
+        19,
+        20,
+        120,
+        121,
+        122,
+        123,
+        128,
+        129,
+        130,
+        131
+      ]
+    },
+    {
+      "region": "jump_table",
+      "length": 68,
+      "linked_sha256": "66f7cf2b1dd1e639b5da877f34bf23796ca2962c102db0edfef5adf2f1909d12",
+      "equal": true,
+      "linked_hex": "ca633a033f643a0303643a033f643a033f643a033f643a033f643a033f643a033f643a033f643a033f643a03da633a033f643a033f643a033f643a033f643a0314643a03",
+      "raw_mismatch_offsets": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22,
+        23,
+        24,
+        25,
+        26,
+        27,
+        28,
+        29,
+        30,
+        31,
+        32,
+        33,
+        34,
+        35,
+        36,
+        37,
+        38,
+        39,
+        40,
+        41,
+        42,
+        43,
+        44,
+        45,
+        46,
+        47,
+        48,
+        49,
+        50,
+        51,
+        52,
+        53,
+        54,
+        55,
+        56,
+        57,
+        58,
+        59,
+        60,
+        61,
+        62,
+        63,
+        64,
+        65,
+        66,
+        67
+      ]
+    },
+    {
+      "region": "name_prefix",
+      "length": 16,
+      "linked_sha256": "71f7c9096bfbe26c36e73f62ab5340b8ff481a6451ef69e1997cd23cb0363426",
+      "equal": true,
+      "linked_hex": "6e616d65416e64446573637269707469",
+      "raw_mismatch_offsets": []
+    },
+    {
+      "region": "name_suffix",
+      "length": 16,
+      "linked_sha256": "fdc3658d94bb16fae302197a6254d7966261ffba969e4e9c3b26bce638eaf972",
+      "equal": true,
+      "linked_hex": "6f6e0000000000000000000000000000",
+      "raw_mismatch_offsets": []
+    }
+  ],
+  "relocations": [
+    {
+      "region": "dispatch",
+      "offset": 17,
+      "symbol": ".rodata.template_field",
+      "addend": -4,
+      "symbol_va": 8051716,
+      "place_va": 62209985,
+      "value": -54158273
+    },
+    {
+      "region": "dispatch",
+      "offset": 120,
+      "symbol": ".LCPI0_0",
+      "addend": -4,
+      "symbol_va": 4533504,
+      "place_va": 62210088,
+      "value": -57676588
+    },
+    {
+      "region": "dispatch",
+      "offset": 128,
+      "symbol": ".LCPI0_1",
+      "addend": -4,
+      "symbol_va": 4527552,
+      "place_va": 62210096,
+      "value": -57682548
+    },
+    {
+      "region": "jump_table",
+      "offset": 0,
+      "symbol": ".text.template_field",
+      "addend": 30,
+      "symbol_va": 62209968,
+      "place_va": 8051716,
+      "value": 54158282
+    },
+    {
+      "region": "jump_table",
+      "offset": 4,
+      "symbol": ".text.template_field",
+      "addend": 151,
+      "symbol_va": 62209968,
+      "place_va": 8051720,
+      "value": 54158399
+    },
+    {
+      "region": "jump_table",
+      "offset": 8,
+      "symbol": ".text.template_field",
+      "addend": 95,
+      "symbol_va": 62209968,
+      "place_va": 8051724,
+      "value": 54158339
+    },
+    {
+      "region": "jump_table",
+      "offset": 12,
+      "symbol": ".text.template_field",
+      "addend": 159,
+      "symbol_va": 62209968,
+      "place_va": 8051728,
+      "value": 54158399
+    },
+    {
+      "region": "jump_table",
+      "offset": 16,
+      "symbol": ".text.template_field",
+      "addend": 163,
+      "symbol_va": 62209968,
+      "place_va": 8051732,
+      "value": 54158399
+    },
+    {
+      "region": "jump_table",
+      "offset": 20,
+      "symbol": ".text.template_field",
+      "addend": 167,
+      "symbol_va": 62209968,
+      "place_va": 8051736,
+      "value": 54158399
+    },
+    {
+      "region": "jump_table",
+      "offset": 24,
+      "symbol": ".text.template_field",
+      "addend": 171,
+      "symbol_va": 62209968,
+      "place_va": 8051740,
+      "value": 54158399
+    },
+    {
+      "region": "jump_table",
+      "offset": 28,
+      "symbol": ".text.template_field",
+      "addend": 175,
+      "symbol_va": 62209968,
+      "place_va": 8051744,
+      "value": 54158399
+    },
+    {
+      "region": "jump_table",
+      "offset": 32,
+      "symbol": ".text.template_field",
+      "addend": 179,
+      "symbol_va": 62209968,
+      "place_va": 8051748,
+      "value": 54158399
+    },
+    {
+      "region": "jump_table",
+      "offset": 36,
+      "symbol": ".text.template_field",
+      "addend": 183,
+      "symbol_va": 62209968,
+      "place_va": 8051752,
+      "value": 54158399
+    },
+    {
+      "region": "jump_table",
+      "offset": 40,
+      "symbol": ".text.template_field",
+      "addend": 187,
+      "symbol_va": 62209968,
+      "place_va": 8051756,
+      "value": 54158399
+    },
+    {
+      "region": "jump_table",
+      "offset": 44,
+      "symbol": ".text.template_field",
+      "addend": 90,
+      "symbol_va": 62209968,
+      "place_va": 8051760,
+      "value": 54158298
+    },
+    {
+      "region": "jump_table",
+      "offset": 48,
+      "symbol": ".text.template_field",
+      "addend": 195,
+      "symbol_va": 62209968,
+      "place_va": 8051764,
+      "value": 54158399
+    },
+    {
+      "region": "jump_table",
+      "offset": 52,
+      "symbol": ".text.template_field",
+      "addend": 199,
+      "symbol_va": 62209968,
+      "place_va": 8051768,
+      "value": 54158399
+    },
+    {
+      "region": "jump_table",
+      "offset": 56,
+      "symbol": ".text.template_field",
+      "addend": 203,
+      "symbol_va": 62209968,
+      "place_va": 8051772,
+      "value": 54158399
+    },
+    {
+      "region": "jump_table",
+      "offset": 60,
+      "symbol": ".text.template_field",
+      "addend": 207,
+      "symbol_va": 62209968,
+      "place_va": 8051776,
+      "value": 54158399
+    },
+    {
+      "region": "jump_table",
+      "offset": 64,
+      "symbol": ".text.template_field",
+      "addend": 168,
+      "symbol_va": 62209968,
+      "place_va": 8051780,
+      "value": 54158356
+    }
+  ],
+  "entries": [
+    {
+      "length": 2,
+      "delta": 54158282,
+      "target_va": 62209998,
+      "literal": "id",
+      "result_field": 0
+    },
+    {
+      "length": 3,
+      "delta": 54158399,
+      "target_va": 62210115,
+      "literal": null,
+      "result_field": 4
+    },
+    {
+      "length": 4,
+      "delta": 54158339,
+      "target_va": 62210055,
+      "literal": "role",
+      "result_field": 1
+    },
+    {
+      "length": 5,
+      "delta": 54158399,
+      "target_va": 62210115,
+      "literal": null,
+      "result_field": 4
+    },
+    {
+      "length": 6,
+      "delta": 54158399,
+      "target_va": 62210115,
+      "literal": null,
+      "result_field": 4
+    },
+    {
+      "length": 7,
+      "delta": 54158399,
+      "target_va": 62210115,
+      "literal": null,
+      "result_field": 4
+    },
+    {
+      "length": 8,
+      "delta": 54158399,
+      "target_va": 62210115,
+      "literal": null,
+      "result_field": 4
+    },
+    {
+      "length": 9,
+      "delta": 54158399,
+      "target_va": 62210115,
+      "literal": null,
+      "result_field": 4
+    },
+    {
+      "length": 10,
+      "delta": 54158399,
+      "target_va": 62210115,
+      "literal": null,
+      "result_field": 4
+    },
+    {
+      "length": 11,
+      "delta": 54158399,
+      "target_va": 62210115,
+      "literal": null,
+      "result_field": 4
+    },
+    {
+      "length": 12,
+      "delta": 54158399,
+      "target_va": 62210115,
+      "literal": null,
+      "result_field": 4
+    },
+    {
+      "length": 13,
+      "delta": 54158298,
+      "target_va": 62210014,
+      "literal": "keywordToHint",
+      "result_field": 3
+    },
+    {
+      "length": 14,
+      "delta": 54158399,
+      "target_va": 62210115,
+      "literal": null,
+      "result_field": 4
+    },
+    {
+      "length": 15,
+      "delta": 54158399,
+      "target_va": 62210115,
+      "literal": null,
+      "result_field": 4
+    },
+    {
+      "length": 16,
+      "delta": 54158399,
+      "target_va": 62210115,
+      "literal": null,
+      "result_field": 4
+    },
+    {
+      "length": 17,
+      "delta": 54158399,
+      "target_va": 62210115,
+      "literal": null,
+      "result_field": 4
+    },
+    {
+      "length": 18,
+      "delta": 54158356,
+      "target_va": 62210072,
+      "literal": "nameAndDescription",
+      "result_field": 2
+    }
+  ],
+  "byte_corruption_controls": 265,
+  "extent_controls": 8,
+  "wrong_binding_controls": 20,
+  "wrong_source_control": true,
+  "rust_tests": "\nrunning 2 tests\ntest tests::accepted_fields_and_every_ascii_substitution ... ok\ntest tests::lengths_prefixes_suffixes_and_utf8 ... ok\n\ntest result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\n",
+  "captured_binary_executed": false,
+  "normalization_masks": []
+}

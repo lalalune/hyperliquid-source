@@ -1,0 +1,123 @@
+{
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "windows": [
+  {
+   "start": "0x2766800",
+   "bytes": 150,
+   "previous_component": "exchange",
+   "owner": "fees",
+   "rule": "type",
+   "direct": [
+    "expecting tuple struct FeeRateMapSerde"
+   ],
+   "callers": [
+    {
+     "start": "0x1805200",
+     "direct": [
+      "struct VipFees with 3 elements"
+     ]
+    },
+    {
+     "start": "0x1809d70",
+     "direct": [
+      "struct FeeSchedule with 8 elements"
+     ]
+    },
+    {
+     "start": "0x180cbf0",
+     "direct": [
+      "struct FeeTrial with 3 elements"
+     ]
+    },
+    {
+     "start": "0x1810b60",
+     "direct": []
+    }
+   ]
+  },
+  {
+   "start": "0x36a54a0",
+   "bytes": 150,
+   "previous_component": "exchange",
+   "owner": "fees",
+   "rule": "type",
+   "direct": [
+    "expecting tuple struct FeeRateMapSerde"
+   ],
+   "callers": [
+    {
+     "start": "0x2f89a90",
+     "direct": [
+      "struct VipFees with 3 elements"
+     ]
+    },
+    {
+     "start": "0x2f8e920",
+     "direct": [
+      "struct FeeSchedule with 8 elements"
+     ]
+    },
+    {
+     "start": "0x2f919a0",
+     "direct": [
+      "struct FeeTrial with 3 elements"
+     ]
+    },
+    {
+     "start": "0x2f95c80",
+     "direct": []
+    }
+   ]
+  },
+  {
+   "start": "0x54979e0",
+   "bytes": 150,
+   "previous_component": "exchange",
+   "owner": "fees",
+   "rule": "type",
+   "direct": [
+    "expecting tuple struct FeeRateMapSerde"
+   ],
+   "callers": [
+    {
+     "start": "0x47dc6b0",
+     "direct": [
+      "struct VipFees with 3 elements"
+     ]
+    },
+    {
+     "start": "0x47e1480",
+     "direct": [
+      "struct FeeSchedule with 8 elements"
+     ]
+    },
+    {
+     "start": "0x47e43a0",
+     "direct": [
+      "struct FeeTrial with 3 elements"
+     ]
+    },
+    {
+     "start": "0x47e8480",
+     "direct": []
+    }
+   ]
+  },
+  {
+   "start": "0x2830170",
+   "bytes": 280,
+   "previous_component": "abci",
+   "owner": "fees",
+   "rule": "key",
+   "direct": [],
+   "callers": [
+    {
+     "start": "0x2765730",
+     "direct": []
+    }
+   ],
+   "own_key": "extra_destination_fractions",
+   "caller_loads_key": true
+  }
+ ]
+}

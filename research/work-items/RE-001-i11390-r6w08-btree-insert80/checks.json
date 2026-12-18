@@ -1,0 +1,63 @@
+{
+  "research_base": "9228a69fadf2d3badc918016d2f1c26ffce01662",
+  "latest_origin_main_checked": "e4a078f0bd422f115df4fd7b61a39d9c4eeefadc",
+  "latest_input_check": "git diff --name-only HEAD origin/main -- artifacts/node/115/hl-node tools/elf_index.py tools/fde_extents.py research/work-items/RE-002-node115-std-census/rust-LICENSE-MIT research/work-items/RE-002-node115-std-census/rust-COPYRIGHT: empty",
+  "tools": {
+    "rustc": "rustc 1.95.0 (59807616e 2026-04-14)\nbinary: rustc\ncommit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860\ncommit-date: 2026-04-14\nhost: x86_64-unknown-linux-gnu\nrelease: 1.95.0\nLLVM version: 22.1.2\n",
+    "python": "3.12.3",
+    "capstone": "5.0.7",
+    "pyelftools": "0.33",
+    "binutils": "2.42"
+  },
+  "commands": [
+    {
+      "command": "make doctor > work/w8-doctor.log 2>&1",
+      "exit_code": 0
+    },
+    {
+      "command": "make verify > work/w8-verify.log 2>&1",
+      "exit_code": 0
+    },
+    {
+      "command": "python3 -B research/work-items/RE-001-i11390-r6w08-btree-insert80/replay.py --rebuild --out work/w8-insert80-second",
+      "exit_code": 0,
+      "result": "independent second native object and measurements identical"
+    },
+    {
+      "command": "python3 -B research/work-items/RE-001-i11390-r6w08-btree-insert80/replay.py --objects work/w8-insert80-second",
+      "exit_code": 0,
+      "result": "final report identical using second-build object"
+    },
+    {
+      "command": "python3 -B research/work-items/RE-001-i11390-r6w08-btree-insert80/replay.py",
+      "exit_code": 0,
+      "result": "standalone replay identical"
+    },
+    {
+      "command": "python3 -B research/work-items/RE-001-i11390-r6w08-btree-insert80/replay.py --objects work/w8-corrupt-object --out work/w8-corrupt-replay",
+      "expected_exit_code": 1,
+      "observed_exit_code": 1,
+      "mutation": "first insert_recursing section first opcode XOR 1",
+      "result": "rejected: replay differs: measurements.json"
+    },
+    {
+      "command": "make verify > work/w8-final-verify.log 2>&1",
+      "exit_code": 0,
+      "result": "10004 evidence-packet manifests, 72652 entries verified"
+    },
+    {
+      "command": "(cd research/work-items/RE-001-i11390-r6w08-btree-insert80 && sha256sum -c MANIFEST.sha256)",
+      "exit_code": 0
+    },
+    {
+      "command": "git diff --check",
+      "exit_code": 0
+    }
+  ],
+  "no_captured_binary_execution": true,
+  "no_generated_probe_execution": true,
+  "maximum_build_jobs": 2,
+  "full_suite_catalogue": "coordinator-owned, not claimed",
+  "reproduce": "not run: no inventory/literal analysis",
+  "rebuild_dependency_limitation": "optional fresh build requires recorded rlibs; standalone default uses retained native object"
+}

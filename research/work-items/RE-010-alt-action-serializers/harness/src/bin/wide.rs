@@ -1,5 +1,8 @@
 //! The main binary with vectors of wider items, which grow through the same function as the
 //! byte buffers and so keep its layout arguments.
+#[cfg(feature = "separate-unit")]
+#[path = "../separate.rs"]
+mod separate;
 use node115_alt_trading_action_serialize::{keyed_to_json, nonces, Action, Keyed};
 use rmp_serde::{encode::Error, Serializer};
 use serde::Serialize;
@@ -49,6 +52,8 @@ fn keys(maps: &Keyed) -> [Vec<u64>; 2] {
 fn main() {
     black_box(keys as fn(&_) -> _);
     black_box(keyed as fn(&_, _) -> _);
+    #[cfg(feature = "separate-unit")]
+    black_box((separate::held as fn(&_) -> _, separate::BULK));
     black_box(displayed as fn(&_) -> _);
     black_box(compact as fn(&_) -> _);
     black_box(pretty as fn(&_) -> _);

@@ -91,7 +91,9 @@ equal the slot key.
 Its own FDE (`0x61bcda6..0x61bcdda`) covers the fragment the cache
 routine's landing pads jump into. Entry at `0x61bcda6` (after
 allocation): sized-delete the record at the cache frame's stack slot
-`+0x08` with size `0x30`, then fall into `0x61bcdb5`. Entry at
+`+0x08` with size `0x30`, then fall into `0x61bcdb5`. There is no null
+test between this entry and the sized-delete call; null-qword handling
+belongs to the `[S+0x60]` cached-path branch, not this cleanup entry. Entry at
 `0x61bcdb5` (allocation failure, notification failure or after the free): call
 `0x60d52f0` on the lock slot, check the canary, and resume unwinding
 with the exception object in `rbx`. The cleanup reads the same stack

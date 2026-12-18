@@ -1,0 +1,40 @@
+Final make verify (exit 0)
+python3 tools/artifacts.py verify
+SHA-256 OK: artifacts/keys/pub_key.asc
+SHA-256 OK: artifacts/node/115/hl-node
+SHA-256 OK: artifacts/node/115/hl-node.asc
+SHA-256 OK: artifacts/node/115/node_metadata.json
+SHA-256 OK: artifacts/visor/captured/hl-visor
+SHA-256 OK: artifacts/visor/captured/hl-visor.asc
+Valid signature: artifacts/node/115/hl-node
+Valid signature: artifacts/visor/captured/hl-visor
+Pinned upstream binary, signature and public key match.
+python3 tools/verify_imports.py
+Verified 39 imported files and all pinned source repositories.
+python3 tools/verify_packets.py
+Verified 10004 evidence-packet manifests and 72652 entries (2651 grandfathered rows reference no committed file).
+
+make reproduce (exit 0)
+python3 tools/reproduce.py
+SHA-256 OK: artifacts/keys/pub_key.asc
+SHA-256 OK: artifacts/node/115/hl-node
+SHA-256 OK: artifacts/node/115/hl-node.asc
+SHA-256 OK: artifacts/node/115/node_metadata.json
+SHA-256 OK: artifacts/visor/captured/hl-visor
+SHA-256 OK: artifacts/visor/captured/hl-visor.asc
+Valid signature: artifacts/node/115/hl-node
+Valid signature: artifacts/visor/captured/hl-visor
+Pinned upstream binary, signature and public key match.
+Reproduced hl-node-115 inventory.
+Reproduced hl-visor inventory.
+
+Fresh offline build tail (exit 0)
+   = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+warning: `tikv-jemallocator` (lib) generated 2 warnings
+   Compiling aws-u64-probe v0.1.0 (/home/user/jobs/8/research/work-items/RE-001-i3909-r6w45-aws-u64/harness)
+    Finished `release` profile [optimized] target(s) in 43.78s
+
+Static replay (exit 0)
+candidates: [('_ZN196_$LT$global_constants..aws_name.._..$LT$impl$u20$serde_core..de..Deserialize$u20$for$u20$global_constants..aws_name..AwsName$GT$..deserialize..__FieldVisitor$u20$as$u20$serde_core..de..Visitor$GT$9visit_u6417hee27832b4de42053E', 637)]
+comparison: {'bytes': 637, 'raw_equal_bytes': 610, 'relocation_bytes': 28, 'non_relocation_bytes': 609, 'equal_non_relocation_bytes': 609, 'raw_equal': False, 'relocation_qualified': True, 'raw_difference_offsets': [16, 17, 18, 19, 521, 522, 523, 524, 533, 534, 535, 536, 555, 556, 557, 558, 577, 578, 579, 589, 590, 591, 592, 607, 608, 609, 610], 'non_relocation_difference_offsets': []}

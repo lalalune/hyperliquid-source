@@ -1,0 +1,304 @@
+{
+  "entry": [
+    [
+      "push",
+      "r15",
+      "4157"
+    ],
+    [
+      "push",
+      "r14",
+      "4156"
+    ],
+    [
+      "push",
+      "r12",
+      "4154"
+    ],
+    [
+      "push",
+      "rbx",
+      "53"
+    ],
+    [
+      "sub",
+      "rsp, 0x48",
+      "4883ec48"
+    ],
+    [
+      "mov",
+      "rax, qword ptr [rdi]",
+      "488b07"
+    ],
+    [
+      "mov",
+      "r14, qword ptr [rax]",
+      "4c8b30"
+    ],
+    [
+      "mov",
+      "rbx, qword ptr [rax + 8]",
+      "488b5808"
+    ],
+    [
+      "mov",
+      "r12, qword ptr [rax + 0x10]",
+      "4c8b6010"
+    ],
+    [
+      "mov",
+      "qword ptr [rax], 0",
+      "48c70000000000"
+    ],
+    [
+      "test",
+      "r14, r14",
+      "4d85f6"
+    ],
+    [
+      "je",
+      "taken",
+      "length"
+    ]
+  ],
+  "length": [
+    [
+      "test",
+      "rbx, rbx",
+      "4885db"
+    ],
+    [
+      "negative",
+      "overflow",
+      "empty_test"
+    ]
+  ],
+  "overflow": [
+    [
+      "xor",
+      "edi, edi",
+      "31ff"
+    ],
+    [
+      "mov",
+      "rsi, rbx",
+      "4889de"
+    ],
+    [
+      "call",
+      "qword ptr [allocation_error]",
+      "ff1500000000"
+    ],
+    [
+      "noreturn"
+    ]
+  ],
+  "empty_test": [
+    [
+      "je",
+      "empty",
+      "allocate"
+    ]
+  ],
+  "allocate": [
+    [
+      "mov",
+      "rdi, rbx",
+      "4889df"
+    ],
+    [
+      "call",
+      "qword ptr [allocate]",
+      "ff1500000000"
+    ],
+    [
+      "test",
+      "rax, rax",
+      "4885c0"
+    ],
+    [
+      "je",
+      "oom",
+      "copy"
+    ]
+  ],
+  "copy": [
+    [
+      "mov",
+      "r15, rax",
+      "4989c7"
+    ],
+    [
+      "mov",
+      "rdi, rax",
+      "4889c7"
+    ],
+    [
+      "mov",
+      "rsi, r14",
+      "4c89f6"
+    ],
+    [
+      "mov",
+      "rdx, rbx",
+      "4889da"
+    ],
+    [
+      "call",
+      "qword ptr [memcpy]",
+      "ff1500000000"
+    ],
+    [
+      "jmp",
+      "publish"
+    ]
+  ],
+  "empty": [
+    [
+      "mov",
+      "r15d, 1",
+      "41bf01000000"
+    ],
+    [
+      "fallthrough",
+      "publish"
+    ]
+  ],
+  "publish": [
+    [
+      "mov",
+      "qword ptr [rsp + 8], rbx",
+      "48895c2408"
+    ],
+    [
+      "mov",
+      "qword ptr [rsp + 0x10], r15",
+      "4c897c2410"
+    ],
+    [
+      "mov",
+      "qword ptr [rsp + 0x18], rbx",
+      "48895c2418"
+    ],
+    [
+      "lea",
+      "rdx, [ID_LOCATION]",
+      "488d1500000000"
+    ],
+    [
+      "lea",
+      "rdi, [rsp + 0x20]",
+      "488d7c2420"
+    ],
+    [
+      "lea",
+      "rsi, [rsp + 8]",
+      "488d742408"
+    ],
+    [
+      "call",
+      "qword ptr [construct]",
+      "ff1500000000"
+    ],
+    [
+      "mov",
+      "byte ptr [rsp + 0x40], 1",
+      "c644244001"
+    ],
+    [
+      "movups",
+      "xmm0, xmmword ptr [rsp + 0x20]",
+      "0f10442420"
+    ],
+    [
+      "movups",
+      "xmm1, xmmword ptr [rsp + 0x30]",
+      "0f104c2430"
+    ],
+    [
+      "movups",
+      "xmmword ptr [r12 + 0x10], xmm1",
+      "410f114c2410"
+    ],
+    [
+      "movups",
+      "xmmword ptr [r12], xmm0",
+      "410f110424"
+    ],
+    [
+      "mov",
+      "rax, qword ptr [rsp + 0x40]",
+      "488b442440"
+    ],
+    [
+      "mov",
+      "qword ptr [r12 + 0x20], rax",
+      "4989442420"
+    ],
+    [
+      "add",
+      "rsp, 0x48",
+      "4883c448"
+    ],
+    [
+      "pop",
+      "rbx",
+      "5b"
+    ],
+    [
+      "pop",
+      "r12",
+      "415c"
+    ],
+    [
+      "pop",
+      "r14",
+      "415e"
+    ],
+    [
+      "pop",
+      "r15",
+      "415f"
+    ],
+    [
+      "ret",
+      "",
+      "c3"
+    ]
+  ],
+  "taken": [
+    [
+      "lea",
+      "rdi, [TAKE_LOCATION]",
+      "488d3d00000000"
+    ],
+    [
+      "call",
+      "qword ptr [taken]",
+      "ff1500000000"
+    ],
+    [
+      "noreturn"
+    ]
+  ],
+  "oom": [
+    [
+      "mov",
+      "edi, 1",
+      "bf01000000"
+    ],
+    [
+      "mov",
+      "rsi, rbx",
+      "4889de"
+    ],
+    [
+      "call",
+      "qword ptr [allocation_error]",
+      "ff1500000000"
+    ],
+    [
+      "noreturn"
+    ]
+  ]
+}

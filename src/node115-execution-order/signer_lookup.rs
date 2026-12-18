@@ -126,3 +126,20 @@ pub fn short_history_signers(keys: &[Key], map: &SignerMap<'_>) -> Result<Vec<Ke
     result.dedup();
     Ok(result)
 }
+
+/// Logical member projection for every input length in producer 0x451f060.
+/// Unlike `short_history_signers`, this includes the >=21-input sort branch.
+/// This recovers the sorted unique keys, not the native tree descriptor,
+/// allocator, panic ABI, or scratch allocation policy. Fixture premises and
+/// validation errors are those of `resolve_signer_key`.
+pub fn history_signers(keys: &[Key], map: &SignerMap<'_>) -> Result<Vec<Key>, LookupError> {
+    let mut result = keys
+        .iter()
+        .map(|key| resolve_signer_key(*key, map))
+        .collect::<Result<Vec<_>, _>>()?;
+    // Both target paths use unsigned lexicographic twenty-byte comparisons.
+    // Stable sorting follows the long branch; equal keys carry no payload.
+    result.sort();
+    result.dedup();
+    Ok(result)
+}

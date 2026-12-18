@@ -1,0 +1,41 @@
+
+artifacts/node/115/hl-node:     file format elf64-x86-64
+
+
+Disassembly of section .text:
+
+000000000282ef50 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x35194e0>:
+ 282ef50:	41 57                	push   r15
+ 282ef52:	41 56                	push   r14
+ 282ef54:	53                   	push   rbx
+ 282ef55:	48 83 ec 10          	sub    rsp,0x10
+ 282ef59:	48 89 d3             	mov    rbx,rdx
+ 282ef5c:	80 7e 0b 00          	cmp    BYTE PTR [rsi+0xb],0x0
+ 282ef60:	74 29                	je     282ef8b <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x35194a5>
+ 282ef62:	48 8d 05 d6 82 dc fd 	lea    rax,[rip+0xfffffffffddc82d6]        # 5f723f <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x57511f1>
+ 282ef69:	ba 0f 00 00 00       	mov    edx,0xf
+ 282ef6e:	49 89 fe             	mov    r14,rdi
+ 282ef71:	48 89 f7             	mov    rdi,rsi
+ 282ef74:	49 89 f7             	mov    r15,rsi
+ 282ef77:	48 89 c6             	mov    rsi,rax
+ 282ef7a:	e8 d1 97 db ff       	call   25e8750 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x375fce0>
+ 282ef7f:	4c 89 fe             	mov    rsi,r15
+ 282ef82:	4c 89 f7             	mov    rdi,r14
+ 282ef85:	48 83 f8 02          	cmp    rax,0x2
+ 282ef89:	75 18                	jne    282efa3 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x351948d>
+ 282ef8b:	48 89 1c 24          	mov    QWORD PTR [rsp],rbx
+ 282ef8f:	48 89 e0             	mov    rax,rsp
+ 282ef92:	48 89 44 24 08       	mov    QWORD PTR [rsp+0x8],rax
+ 282ef97:	48 8d 54 24 08       	lea    rdx,[rsp+0x8]
+ 282ef9c:	e8 bf f9 a4 ff       	call   227e960 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x3ac9ad0>
+ 282efa1:	eb 15                	jmp    282efb8 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x3519478>
+ 282efa3:	48 b9 00 00 00 00 00 	movabs rcx,0x8000000000000000
+ 282efaa:	00 00 80
+ 282efad:	48 89 0f             	mov    QWORD PTR [rdi],rcx
+ 282efb0:	48 89 47 08          	mov    QWORD PTR [rdi+0x8],rax
+ 282efb4:	48 89 57 10          	mov    QWORD PTR [rdi+0x10],rdx
+ 282efb8:	48 83 c4 10          	add    rsp,0x10
+ 282efbc:	5b                   	pop    rbx
+ 282efbd:	41 5e                	pop    r14
+ 282efbf:	41 5f                	pop    r15
+ 282efc1:	c3                   	ret

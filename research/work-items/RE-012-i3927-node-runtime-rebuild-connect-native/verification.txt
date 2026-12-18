@@ -1,0 +1,29 @@
+RE-012 #3927 native connect cancellation verification
+Linux x86-64, Python 3.12.3, pyelftools 0.33, Capstone 5.0.7
+rustc 1.95.0 (59807616e 2026-04-14)
+
+PASS make doctor verify >work/w12-doctor-verify.log 2>&1
+Authentic #115 input/signatures, 39 imports, 10684 existing packet manifests.
+Doctor exact_rebuild_ready remains false.
+PASS python3 research/work-items/RE-012-i3927-node-runtime-rebuild-connect-native/replay.py
+No arguments. Full target digest, FDE extent, LSDA bytes/table and helper bytes checked.
+PASS (cd work/w12-connect-path-one && python3 packet/replay.py)
+PASS (cd work/w12-connect-path-two/nested && python3 packet/replay.py)
+Both isolated absolute paths are under /home/user/jobs/2/; each contains only a
+copy of this new packet plus temporary authored build outputs under work/.
+Only the two isolated checks ran concurrently; at most two rustc jobs.
+PASS rustfmt --edition 2021 --check research/work-items/RE-012-i3927-node-runtime-rebuild-connect-native/native.rs research/work-items/RE-012-i3927-node-runtime-rebuild-connect-native/probe.rs
+PASS git diff --check
+
+No make reproduce: no inventory/literal analysis changed.
+Full suite/catalogue assigned to coordinator. No captured execution/networking.
+259-byte compiler section vs 273-byte target: expected extent mismatch, zero identity credit.
+104704 interpreted cases; 103384 native non-aborting cases per opt 0/3;
+12 distinct double-unwind traces abort per profile; 3 native source mutations,
+12 instruction mutations, 6 LSDA mutations, digest/truncation controls pass.
+work/w12-final-replay.log sha256 f6b698d3c87960452cf13badb2a4ede40ff5466450f83dbe6b3ee57c3658c47e
+work/w12-path-one.log sha256 f6b698d3c87960452cf13badb2a4ede40ff5466450f83dbe6b3ee57c3658c47e
+work/w12-path-two.log sha256 f6b698d3c87960452cf13badb2a4ede40ff5466450f83dbe6b3ee57c3658c47e
+Staged diff initially rejected trailing whitespace in two instruction listings and one oracle EOF; corrected, no semantic changes.
+PASS final make verify >work/w12-final-verify.log 2>&1: 10685 manifests, 77796 entries; 39 imports and authenticated artifacts.
+PASS corrected git diff --cached --check and all 14 packet MANIFEST entries.

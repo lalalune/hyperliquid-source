@@ -1,0 +1,12 @@
+$ python3 -B verify.py --write
+RE-011-i3922-send-raw-params a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+rustc 1.95.0 (59807616e 2026-04-14)
+rejected payload field despite identical wrapper bytes and matching destinations
+visitor 3797 vs 1973 B, no visitor credit
+PASS 0x16ffb20..0x16ffc77 343 B raw=324 0 non-relocation diffs, 5 destinations, 5 LSDA rows, 7 corruptions rejected
+$ python3 -B verify.py --rebuild
+RE-011-i3922-send-raw-params a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+rustc 1.95.0 (59807616e 2026-04-14)
+rejected payload field despite identical wrapper bytes and matching destinations
+visitor 3797 vs 1973 B, no visitor credit
+PASS 0x16ffb20..0x16ffc77 343 B raw=324 0 non-relocation diffs, 5 destinations, 5 LSDA rows, 7 corruptions rejected

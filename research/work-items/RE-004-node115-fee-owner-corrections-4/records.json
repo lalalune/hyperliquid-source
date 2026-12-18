@@ -1,0 +1,239 @@
+{
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "windows": [
+  {
+   "start": "0x27667a0",
+   "bytes": 96,
+   "previous_component": "exchange",
+   "owner": "fees",
+   "rule": "type",
+   "callers": [
+    {
+     "start": "0x18ff260",
+     "direct": [
+      "struct FeeSchedule with 8 elements"
+     ]
+    },
+    {
+     "start": "0x19f23f0",
+     "direct": [
+      "struct FeeTrial with 3 elements"
+     ]
+    },
+    {
+     "start": "0x1a75ac0",
+     "direct": []
+    },
+    {
+     "start": "0x1be4860",
+     "direct": [
+      "struct VipFees with 3 elements"
+     ]
+    }
+   ],
+   "loads_type_name": true
+  },
+  {
+   "start": "0x36a5440",
+   "bytes": 96,
+   "previous_component": "exchange",
+   "owner": "fees",
+   "rule": "type",
+   "callers": [
+    {
+     "start": "0x304f770",
+     "direct": [
+      "struct VipFees with 3 elements"
+     ]
+    },
+    {
+     "start": "0x30673b0",
+     "direct": []
+    },
+    {
+     "start": "0x31d8560",
+     "direct": [
+      "struct FeeTrial with 3 elements"
+     ]
+    },
+    {
+     "start": "0x337dc30",
+     "direct": [
+      "struct FeeSchedule with 8 elements"
+     ]
+    }
+   ],
+   "loads_type_name": true
+  },
+  {
+   "start": "0x5497a80",
+   "bytes": 96,
+   "previous_component": "exchange",
+   "owner": "fees",
+   "rule": "type",
+   "callers": [
+    {
+     "start": "0x48c18d0",
+     "direct": [
+      "struct FeeTrial with 3 elements"
+     ]
+    },
+    {
+     "start": "0x4971fd0",
+     "direct": [
+      "struct VipFees with 3 elements"
+     ]
+    },
+    {
+     "start": "0x4a06570",
+     "direct": []
+    },
+    {
+     "start": "0x4acc910",
+     "direct": [
+      "struct FeeSchedule with 8 elements"
+     ]
+    }
+   ],
+   "loads_type_name": true
+  },
+  {
+   "start": "0x5674390",
+   "bytes": 280,
+   "previous_component": "abci",
+   "owner": "fees",
+   "rule": "key",
+   "callers": [
+    {
+     "start": "0x56795d0",
+     "direct": []
+    }
+   ],
+   "own_key": "extra_destination_fractions",
+   "writer": "0x56795d0",
+   "writer_bytes": 1466,
+   "writer_tracker_keys": [
+    "fee_schedule",
+    "user_states",
+    "referrer_states",
+    "trials_disabled"
+   ],
+   "chain": [
+    {
+     "start": "0x5674390",
+     "callers": [
+      "0x56795d0"
+     ]
+    }
+   ]
+  },
+  {
+   "start": "0x2766d10",
+   "bytes": 278,
+   "previous_component": "exchange",
+   "owner": "fees",
+   "rule": "chain",
+   "callers": [
+    {
+     "start": "0x223f4f0",
+     "direct": []
+    }
+   ],
+   "own_key": "t",
+   "writer": "0x28b7cf0",
+   "writer_bytes": 679,
+   "writer_tracker_keys": [
+    "fee_schedule",
+    "user_states",
+    "referrer_states",
+    "trials_disabled"
+   ],
+   "chain": [
+    {
+     "start": "0x2766d10",
+     "callers": [
+      "0x223f4f0"
+     ]
+    },
+    {
+     "start": "0x223f4f0",
+     "callers": [
+      "0x2766e30"
+     ]
+    },
+    {
+     "start": "0x2766e30",
+     "callers": [
+      "0x220f5b0"
+     ]
+    },
+    {
+     "start": "0x220f5b0",
+     "callers": [
+      "0x2d55e70"
+     ]
+    },
+    {
+     "start": "0x2d55e70",
+     "callers": [
+      "0x28b7cf0"
+     ]
+    }
+   ]
+  },
+  {
+   "start": "0x5197c10",
+   "bytes": 278,
+   "previous_component": "exchange",
+   "owner": "fees",
+   "rule": "chain",
+   "callers": [
+    {
+     "start": "0x52bba60",
+     "direct": []
+    }
+   ],
+   "own_key": "t",
+   "writer": "0x56795d0",
+   "writer_bytes": 1466,
+   "writer_tracker_keys": [
+    "fee_schedule",
+    "user_states",
+    "referrer_states",
+    "trials_disabled"
+   ],
+   "chain": [
+    {
+     "start": "0x5197c10",
+     "callers": [
+      "0x52bba60"
+     ]
+    },
+    {
+     "start": "0x52bba60",
+     "callers": [
+      "0x51981a0"
+     ]
+    },
+    {
+     "start": "0x51981a0",
+     "callers": [
+      "0x5279c20"
+     ]
+    },
+    {
+     "start": "0x5279c20",
+     "callers": [
+      "0x4da9070"
+     ]
+    },
+    {
+     "start": "0x4da9070",
+     "callers": [
+      "0x56795d0"
+     ]
+    }
+   ]
+  }
+ ]
+}

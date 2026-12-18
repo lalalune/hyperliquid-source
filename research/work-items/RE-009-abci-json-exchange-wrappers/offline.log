@@ -1,0 +1,25 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+python3 research/work-items/RE-009-abci-json-exchange-wrappers/check.py
+RE-009 #3923 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
++ cargo +1.95.0 build --release --offline --locked -j4 --target x86_64-unknown-linux-gnu --target-dir work/json-exchange --manifest-path research/work-items/RE-001-node115-foundation-small-map-json-wave3/Cargo.toml -p serde_json -p serde
+    Finished `release` profile [optimized] target(s) in 0.01s
++ rustc +1.95.0 --target x86_64-unknown-linux-gnu --crate-type=bin --edition=2021 -Copt-level=3 -Coverflow-checks=yes -Ccodegen-units=16 --emit=obj -Ldependency=work/json-exchange/x86_64-unknown-linux-gnu/release/deps --extern serde=work/json-exchange/x86_64-unknown-linux-gnu/release/deps/libserde-cb3d832cd175a8ff.rlib --extern serde_json=work/json-exchange/x86_64-unknown-linux-gnu/release/deps/libserde_json-5aade00c8587df01.rlib research/work-items/RE-009-abci-json-exchange-wrappers/json.rs --out-dir work/json-exchange/tmp1t7q6tv4
++ cargo +1.95.0 build --release --offline --locked -j4 --target x86_64-unknown-linux-gnu --target-dir work/json-exchange --manifest-path research/work-items/RE-001-node115-foundation-small-map-json-wave3/Cargo.toml -p serde_json -p serde
+    Finished `release` profile [optimized] target(s) in 0.01s
++ rustc +1.95.0 --target x86_64-unknown-linux-gnu --crate-type=bin --edition=2021 -Copt-level=3 -Coverflow-checks=yes -Ccodegen-units=16 --emit=obj -Ldependency=work/json-exchange/x86_64-unknown-linux-gnu/release/deps --extern serde=work/json-exchange/x86_64-unknown-linux-gnu/release/deps/libserde-cb3d832cd175a8ff.rlib --extern serde_json=work/json-exchange/x86_64-unknown-linux-gnu/release/deps/libserde_json-5aade00c8587df01.rlib research/work-items/RE-009-abci-json-exchange-wrappers/json.rs --out-dir work/json-exchange/tmp5yfvvcl7
+0x5481690 613 raw 555 qualified 549 relocations 16
+0x5482640 613 raw 555 qualified 549 relocations 16
+0x510d230 520 raw 485 qualified 480 relocations 10
+0x509aae0 196 raw 175 qualified 172 relocations 6
+0x50a3510 552 raw 516 qualified 512 relocations 10
+0x5084ac0 unmatched 193 vs 196, no aligned comparison
+two builds, opcode and operand mutations, nested writer swaps and 70/73 common offsets and both aux null stores passed
+bodies.bin c2895a5a86144a8e2e9776d58168325461c784cd7594f421d72f72706a1878bb
+census.json 50e108a269daaaf8dc25ef59b3ac270779ac023effc70a364682a2641bb21cbf
+exit 0

@@ -1,0 +1,154 @@
+$ python3 -B research/work-items/RE-007-node115-dex-registry-scope-split/verify.py --write
+dependency [57, 43625]
+other [3, 3596]
+registry [7, 8426]
+registry-location [1, 971]
+undecided [1, 2468]
+total_function_windows_bounds [590, 592]
+0x1865570  2230 registry          MainOrHip3 reader; RE-001 owners: proved own-type MainOrHip3 (reviewed); only caller codec
+0x21f5d30   167 dependency        no Location, no registry name: generic instance
+0x21f6c40   290 dependency        no Location, no registry name: generic instance
+0x2255a40  1284 dependency        library Locations of rmp-serde
+0x2272770  1180 dependency        library Locations of rmp-serde
+0x22755b0  1152 dependency        library Locations of rmp-serde
+0x22b45c0  1880 dependency        no Location, no registry name: generic instance
+0x22b5990  1749 dependency        no Location, no registry name: generic instance
+0x233c470   437 dependency        no Location, no registry name: generic instance
+0x2346690   505 dependency        no Location, no registry name: generic instance
+0x2369600   505 dependency        no Location, no registry name: generic instance
+0x2375e90  1111 dependency        no Location, no registry name: generic instance
+0x237eb90  1369 dependency        no Location, no registry name: generic instance
+0x23fd480  1745 dependency        library Locations of alloc, core
+0x2526010  1701 dependency        library Locations of serde-json
+0x2751a50   501 dependency        library Locations of serde-json
+0x2a88650   971 registry-location first-party Locations assets, dex-registry
+0x2b86f90   142 dependency        no Location, no registry name: generic instance
+0x2bc3310    17 registry          serde newtype shim naming registry type Hip3Deployer
+0x2bc44a0   710 dependency        library Locations of serde-json
+0x2cec9a0   196 dependency        library Locations of serde-json
+0x2d2e980   782 dependency        no Location, no registry name: generic instance
+0x2d2ec90   782 dependency        no Location, no registry name: generic instance
+0x2ddf240   131 dependency        no Location, no registry name: generic instance
+0x2ebcec0   474 dependency        library Locations of serde-json
+0x2eeb760  1773 dependency        library Locations of alloc
+0x2eecd40  1013 dependency        no Location, no registry name: generic instance
+0x2f14cd0  1244 dependency        library Locations of alloc
+0x2fec920  2197 registry          MainOrHip3 reader; RE-001 owners: proved own-type MainOrHip3 (reviewed); only caller any_i
+0x38cca40   477 dependency        no Location, no registry name: generic instance
+0x38ed080    78 dependency        no Location, no registry name: generic instance
+0x3bcb350   503 dependency        no Location, no registry name: generic instance
+0x3bcb6c0   326 dependency        no Location, no registry name: generic instance
+0x3c48b40  1746 registry          deploy checks: field name deployer; messages on deployer trading fee share, existing perp 
+0x3ce6720   787 dependency        no Location, no registry name: generic instance
+0x3d2a6b0   122 dependency        no Location, no registry name: generic instance
+0x3d9b0c0   442 dependency        no Location, no registry name: generic instance
+0x3f17df0   297 other             first-party Locations of foundation
+0x3f19f10   141 dependency        no Location, no registry name: generic instance
+0x4127370   290 dependency        no Location, no registry name: generic instance
+0x41277b0   167 dependency        no Location, no registry name: generic instance
+0x419a670  1062 dependency        library Locations of rmp-serde
+0x419c5c0  1157 dependency        library Locations of rmp-serde
+0x4202c80   892 other             first-party Locations of assets, foundation
+0x4207750   501 dependency        library Locations of serde-json
+0x4309810   267 dependency        no Location, no registry name: generic instance
+0x4477d00  2407 other             first-party Locations of assets
+0x449fd20    17 registry          serde newtype shim naming registry type Hip3Deployer
+0x44ad030  2468 undecided         only std once.rs Location; callers are the parked tag-52 vault lookup group; RE-001 owners
+0x44be0a0   460 dependency        library Locations of serde-json
+0x48398b0  2202 registry          MainOrHip3 reader; RE-001 owners: proved own-type MainOrHip3 (reviewed); only caller codec
+0x4d72a90   501 dependency        library Locations of serde-json
+0x4e17580   320 dependency        library Locations of serde-core
+0x4e51e10   165 dependency        no Location, no registry name: generic instance
+0x5008ba0  1701 dependency        library Locations of serde-json
+0x526e940   167 dependency        no Location, no registry name: generic instance
+0x5270160   290 dependency        no Location, no registry name: generic instance
+0x5274280  1651 dependency        library Locations of rmp-serde
+0x52b1d00  1321 dependency        library Locations of rmp-serde
+0x52df900  1651 dependency        library Locations of rmp-serde
+0x549e040    17 registry          serde newtype shim naming registry type Hip3Deployer
+0x567af50   196 dependency        library Locations of serde-json
+0x591a800  1311 dependency        library Locations of core
+0x591ad20  1311 dependency        library Locations of core
+0x5a10db0   750 dependency        no Location, no registry name: generic instance
+0x5a110a0   750 dependency        no Location, no registry name: generic instance
+0x5a11390   750 dependency        no Location, no registry name: generic instance
+0x5a11680   750 dependency        no Location, no registry name: generic instance
+0x5b6d440   437 dependency        no Location, no registry name: generic instance
+wrote split.json
+$ python3 -B research/work-items/RE-007-node115-dex-registry-scope-split/verify.py
+dependency [57, 43625]
+other [3, 3596]
+registry [7, 8426]
+registry-location [1, 971]
+undecided [1, 2468]
+total_function_windows_bounds [590, 592]
+0x1865570  2230 registry          MainOrHip3 reader; RE-001 owners: proved own-type MainOrHip3 (reviewed); only caller codec
+0x21f5d30   167 dependency        no Location, no registry name: generic instance
+0x21f6c40   290 dependency        no Location, no registry name: generic instance
+0x2255a40  1284 dependency        library Locations of rmp-serde
+0x2272770  1180 dependency        library Locations of rmp-serde
+0x22755b0  1152 dependency        library Locations of rmp-serde
+0x22b45c0  1880 dependency        no Location, no registry name: generic instance
+0x22b5990  1749 dependency        no Location, no registry name: generic instance
+0x233c470   437 dependency        no Location, no registry name: generic instance
+0x2346690   505 dependency        no Location, no registry name: generic instance
+0x2369600   505 dependency        no Location, no registry name: generic instance
+0x2375e90  1111 dependency        no Location, no registry name: generic instance
+0x237eb90  1369 dependency        no Location, no registry name: generic instance
+0x23fd480  1745 dependency        library Locations of alloc, core
+0x2526010  1701 dependency        library Locations of serde-json
+0x2751a50   501 dependency        library Locations of serde-json
+0x2a88650   971 registry-location first-party Locations assets, dex-registry
+0x2b86f90   142 dependency        no Location, no registry name: generic instance
+0x2bc3310    17 registry          serde newtype shim naming registry type Hip3Deployer
+0x2bc44a0   710 dependency        library Locations of serde-json
+0x2cec9a0   196 dependency        library Locations of serde-json
+0x2d2e980   782 dependency        no Location, no registry name: generic instance
+0x2d2ec90   782 dependency        no Location, no registry name: generic instance
+0x2ddf240   131 dependency        no Location, no registry name: generic instance
+0x2ebcec0   474 dependency        library Locations of serde-json
+0x2eeb760  1773 dependency        library Locations of alloc
+0x2eecd40  1013 dependency        no Location, no registry name: generic instance
+0x2f14cd0  1244 dependency        library Locations of alloc
+0x2fec920  2197 registry          MainOrHip3 reader; RE-001 owners: proved own-type MainOrHip3 (reviewed); only caller any_i
+0x38cca40   477 dependency        no Location, no registry name: generic instance
+0x38ed080    78 dependency        no Location, no registry name: generic instance
+0x3bcb350   503 dependency        no Location, no registry name: generic instance
+0x3bcb6c0   326 dependency        no Location, no registry name: generic instance
+0x3c48b40  1746 registry          deploy checks: field name deployer; messages on deployer trading fee share, existing perp 
+0x3ce6720   787 dependency        no Location, no registry name: generic instance
+0x3d2a6b0   122 dependency        no Location, no registry name: generic instance
+0x3d9b0c0   442 dependency        no Location, no registry name: generic instance
+0x3f17df0   297 other             first-party Locations of foundation
+0x3f19f10   141 dependency        no Location, no registry name: generic instance
+0x4127370   290 dependency        no Location, no registry name: generic instance
+0x41277b0   167 dependency        no Location, no registry name: generic instance
+0x419a670  1062 dependency        library Locations of rmp-serde
+0x419c5c0  1157 dependency        library Locations of rmp-serde
+0x4202c80   892 other             first-party Locations of assets, foundation
+0x4207750   501 dependency        library Locations of serde-json
+0x4309810   267 dependency        no Location, no registry name: generic instance
+0x4477d00  2407 other             first-party Locations of assets
+0x449fd20    17 registry          serde newtype shim naming registry type Hip3Deployer
+0x44ad030  2468 undecided         only std once.rs Location; callers are the parked tag-52 vault lookup group; RE-001 owners
+0x44be0a0   460 dependency        library Locations of serde-json
+0x48398b0  2202 registry          MainOrHip3 reader; RE-001 owners: proved own-type MainOrHip3 (reviewed); only caller codec
+0x4d72a90   501 dependency        library Locations of serde-json
+0x4e17580   320 dependency        library Locations of serde-core
+0x4e51e10   165 dependency        no Location, no registry name: generic instance
+0x5008ba0  1701 dependency        library Locations of serde-json
+0x526e940   167 dependency        no Location, no registry name: generic instance
+0x5270160   290 dependency        no Location, no registry name: generic instance
+0x5274280  1651 dependency        library Locations of rmp-serde
+0x52b1d00  1321 dependency        library Locations of rmp-serde
+0x52df900  1651 dependency        library Locations of rmp-serde
+0x549e040    17 registry          serde newtype shim naming registry type Hip3Deployer
+0x567af50   196 dependency        library Locations of serde-json
+0x591a800  1311 dependency        library Locations of core
+0x591ad20  1311 dependency        library Locations of core
+0x5a10db0   750 dependency        no Location, no registry name: generic instance
+0x5a110a0   750 dependency        no Location, no registry name: generic instance
+0x5a11390   750 dependency        no Location, no registry name: generic instance
+0x5a11680   750 dependency        no Location, no registry name: generic instance
+0x5b6d440   437 dependency        no Location, no registry name: generic instance
+PASS: split.json reproduces

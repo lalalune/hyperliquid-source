@@ -1,0 +1,108 @@
+[
+  {
+    "registry": "research/byte-windows/dep-vendored-crates-05.json",
+    "record": {
+      "id": "node115-conc-w17-2ecabd0",
+      "label": "serde_json (1.0.154) _ZN10serde_json3ser27format_escaped_str_contents17ha5b3197297372e16E",
+      "component": "foundation",
+      "dependency": "vendored-crates",
+      "target": "node115",
+      "start": 49064912,
+      "end": 49065464,
+      "target_body_sha256": "b9e29c6471d7bb34bdff5e1c22ecac5d305a062dda38689887e2d0553de73205",
+      "source": {
+        "path": "research/work-items/RE-002-node115-json-string-writers-link/linked-code.bin",
+        "encoding": "binary",
+        "offset": 1404,
+        "length": 552,
+        "body_sha256": "b9e29c6471d7bb34bdff5e1c22ecac5d305a062dda38689887e2d0553de73205"
+      },
+      "source_kind": "Rust JSON string writers",
+      "boundary_basis": "Complete source function and authenticated ELF FDE. Compiler escape and hex tables and separate formatting references constrain the writers.",
+      "evidence": "research/work-items/RE-002-node115-json-string-writers-link/linked-comparison.json",
+      "relocations": null,
+      "prior_candidate": {
+        "id": "node115-conc-w17-2ecabd0",
+        "label": "serde_json (1.0.154) _ZN10serde_json3ser27format_escaped_str_contents17ha5b3197297372e16E",
+        "component": "foundation",
+        "dependency": "vendored-crates",
+        "target": "node115",
+        "start": 49064912,
+        "end": 49065464,
+        "target_body_sha256": "b9e29c6471d7bb34bdff5e1c22ecac5d305a062dda38689887e2d0553de73205",
+        "source": {
+          "path": "research/work-items/RE-002-node115-concrete-crates-wave17-census/bodies.bin",
+          "encoding": "binary",
+          "offset": 10409,
+          "body_sha256": "a57ecbc865d022fe6c959b7695a3eb58a9b089c2c179d2eba9e5fecde2cc562b"
+        },
+        "source_kind": "published-crate rebuild",
+        "boundary_basis": "Complete .eh_frame .text FDE matched to rustc 1.95.0 workspace ThinLTO unmodified crates.io concrete crates Wave-17 census with PIE .data.rel.ro Location gate",
+        "evidence": "research/work-items/RE-002-node115-concrete-crates-wave17-census/census.json",
+        "relocations": {
+          "path": "research/work-items/RE-002-node115-concrete-crates-wave17-census/census.json",
+          "pointer": [
+            "windows",
+            207,
+            "relocations"
+          ]
+        }
+      }
+    },
+    "compiler_excerpt_hex": "554157415641554154534883ec184889d34c8b25f0676103488b0df167610341bf010000004889f50f1f8400000000004a8d043b4883f8010f8484010000440fb67500470fb62c3448ffc549ffcf4584ed74dd4d85ff744b4c89fa48f7da488b074c8b4f104c29c84839c248897c24080f87bb0000004c890c24488b442408488b78084c01cfff15ac486103488b7c2408488b04244c29f848894710488b0d6d6761034c01fb48ffcb4180fd7575514489f083e00f41c1ee04460fb63431440fb63c01488b07488b77104829f04883f8050f8696000000488b4708c704305c753030448874300444887c30054883c606eb3366666666662e0f1f840000000000488b07488b77104829f04883f8010f8684000000488b4708c604305c44886c30014883c602488977104889eee9eefeffffb90100000041b801000000488b7c240848897424104c89ce48891424488b1424e84a8a0200488b7c2408488b1424488b7424104c8b4f10e909ffffffba06000000b90100000041b8010000004989fde81b8a0200488b0d846661034c89ef498b7510e93fffffffba020000004989cfb90100000041b8010000004989fee8ed8902004c89f94c89f7498b7610e952ffffff4885db7429488b074c8b7f104c29f84839c377294989fe488b7f084c01ff4889daff154f4761034901df4d897e104883c4185b415c415d415e415f5dc3b90100000041b8010000004989fc4989f64c89fe4889dae8858902004c89e74c89f64d8b7c2410ebae",
+    "target_offset": 49060816
+  },
+  {
+    "registry": "research/byte-windows/dep-rust-alloc-01.json",
+    "record": {
+      "id": "node115-coll-w12-2ef3770",
+      "label": "alloc (rustc-1.95.0-sysroot) _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h2a920b82417006b9E",
+      "component": "foundation",
+      "dependency": "rust-alloc",
+      "target": "node115",
+      "start": 49231728,
+      "end": 49231870,
+      "target_body_sha256": "dbc61b1f59bf605bac63eec3617c72eaba77554d7090010172125c3093e187c6",
+      "source": {
+        "path": "research/work-items/RE-002-node115-sort-reverse-link/linked-code.bin",
+        "encoding": "binary",
+        "offset": 5997,
+        "length": 142,
+        "body_sha256": "dbc61b1f59bf605bac63eec3617c72eaba77554d7090010172125c3093e187c6"
+      },
+      "source_kind": "placed Rust sort and alloc",
+      "boundary_basis": "Complete source function and authenticated ELF FDE. Separate recursive callers, source locations and allocator witnesses identify all destinations.",
+      "evidence": "research/work-items/RE-002-node115-sort-reverse-link/linked-comparison.json",
+      "relocations": null,
+      "prior_candidate": {
+        "id": "node115-coll-w12-2ef3770",
+        "label": "alloc (rustc-1.95.0-sysroot) _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h2a920b82417006b9E",
+        "component": "foundation",
+        "dependency": "rust-alloc",
+        "target": "node115",
+        "start": 49231728,
+        "end": 49231870,
+        "target_body_sha256": "dbc61b1f59bf605bac63eec3617c72eaba77554d7090010172125c3093e187c6",
+        "source": {
+          "path": "research/work-items/RE-002-node115-collections-monomorph-census/bodies.bin",
+          "encoding": "binary",
+          "offset": 233,
+          "body_sha256": "c10ebdaa5d0aeb47f00439a82a0e64fa4b7852702a972e58507af4dcde793ea8"
+        },
+        "source_kind": "sysroot-crate rebuild",
+        "boundary_basis": "Complete .eh_frame .text FDE matched to rustc 1.95.0 workspace ThinLTO sysroot collections/sort monomorphization with .data.rel.ro Location gate",
+        "evidence": "research/work-items/RE-002-node115-collections-monomorph-census/census.json",
+        "relocations": {
+          "path": "research/work-items/RE-002-node115-collections-monomorph-census/census.json",
+          "pointer": [
+            "windows",
+            710,
+            "relocations"
+          ]
+        }
+      }
+    },
+    "compiler_excerpt_hex": "4156534883ec184d89c14d85c0750831ffff1511bd5e034801f272f34989c8488b37488d04364839c2480f47c231c94981f9010400000f92c14983f901488d4c4901bb08000000480f45d94839d8480f47d84989fe488b57084889e74889d9e8acfeffff833c24017414488b4424084989460849891e4883c4185b415ec3488b7c2408488b742410ff159abc5e03",
+    "target_offset": 49227632
+  }
+]

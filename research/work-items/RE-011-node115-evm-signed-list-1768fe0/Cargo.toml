@@ -1,0 +1,20 @@
+[package]
+name = "evm_signed_list"
+version = "0.0.0"
+license = "MIT"
+edition = "2021"
+publish = false
+[workspace]
+[[bin]]
+name = "evm_signed_list"
+path = "main.rs"
+[profile.release]
+overflow-checks = true
+lto = "thin"
+codegen-units = 16
+[dependencies]
+tikv-jemallocator = "=0.6.0"
+evm_tx_wire = {path="../RE-011-node115-evm-tx-wire-176b400"}
+
+[lib]
+path = "lib.rs"

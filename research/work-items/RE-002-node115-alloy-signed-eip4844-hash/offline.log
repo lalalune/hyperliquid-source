@@ -1,0 +1,18 @@
+$ rustc +1.95.0 -V
+rustc 1.95.0 (59807616e 2026-04-14)
+[exit 0]
+$ python3 research/work-items/RE-002-node115-alloy-signed-eip4844-hash/census.py --write work/b1 work/b2
+2 identical builds
+verified {"fdes": 8, "bytes": 616, "raw_equal_bytes": 530}
+[exit 0]
+$ nm -S cgu1 | Once::call_once_force closures (b1)
+ 000000000000004d T _ZN3std4sync4once4Once15call_once_force28_$u7b$$u7b$closure$u7d$$u7d$17h0c0ddfaf7cbc37beE.llvm.9727470572170426865
+$ nm -S cgu16 | Once::call_once_force closures (b1)
+ 0000000000000052 T _ZN3std4sync4once4Once15call_once_force28_$u7b$$u7b$closure$u7d$$u7d$17hdc3b725c1141da3eE.llvm.13652919040228495325
+$ nm -S cgu1 | Once::call_once_force closures (b2)
+ 000000000000004d T _ZN3std4sync4once4Once15call_once_force28_$u7b$$u7b$closure$u7d$$u7d$17h0c0ddfaf7cbc37beE.llvm.9727470572170426865
+$ nm -S cgu16 | Once::call_once_force closures (b2)
+ 0000000000000052 T _ZN3std4sync4once4Once15call_once_force28_$u7b$$u7b$closure$u7d$$u7d$17hdc3b725c1141da3eE.llvm.13652919040228495325
+$ (scratch build, not replayed by build.sh) uses/src/lib.rs without the direct tx_hash call, one codegen unit
+ 00000000000004c1 T _ZN3std4sync4once4Once15call_once_force28_$u7b$$u7b$closure$u7d$$u7d$17h0c0ddfaf7cbc37beE.llvm.16230683112880266200
+(the closure inlines tx_hash: 1,217 bytes)

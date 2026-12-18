@@ -34,6 +34,15 @@ class ForkReaderReplay(unittest.TestCase):
         live = [r for r in registry["windows"] if r["start"] in starts]
         self.assertEqual(len(live), len(starts))
         owners = {w["start"]: w for w in live}
+        self.assertEqual(set(owners), starts)
+        # Current ownership is independent of the archived candidate lineage.
+        for w in live:
+            self.assertEqual(w["target"], "node115")
+            self.assertEqual(w["end"], frames[w["start"]])
+            overlaps = [v for v in registry["windows"]
+                        if v["target"] == "node115"
+                        and v["start"] < w["end"] and w["start"] < v["end"]]
+            self.assertEqual([v["id"] for v in overlaps], [w["id"]])
         archives = {}
         records = {}
 
@@ -68,7 +77,37 @@ class ForkReaderReplay(unittest.TestCase):
         groups = {}
         for tag in {r["shard"] for r in rows}:
             file = ROOT / "research/byte-windows" / (tag + ".json")
-            groups[tag] = {w["start"]: w for w in json.loads(file.read_bytes())["windows"]}
+            candidates = json.loads(file.read_bytes())["windows"]
+            if tag == "alt-trading-state-json-w2":
+                # The census records all 198 compiler candidates. Registration
+                # deliberately excludes the 25 equivalent SmallMap-owned ranges.
+                base = "research/work-items/RE-010-alt-trading-state-json-trackers-and-value/"
+                registered = {w["start"]: w for w in candidates}
+                self.assertEqual(len(registered), len(candidates))
+                census = json.loads(load(base + "census.json"))
+                self.assertEqual(census["target_sha256"], digest(node))
+                candidates = [dict(
+                    id="alt-trading-json-w2-" + format(r["start"], "x"),
+                    start=r["start"], end=r["end"], component=r["component"],
+                    dependency=r.get("dependency"), target="node115",
+                    target_body_sha256=r["target_body_sha256"],
+                    source=dict(path=base + "bodies.bin", offset=r["offset"],
+                                length=r["end"] - r["start"], body_sha256=r["body_sha256"]),
+                    relocations=dict(path=base + "census.json", pointer=["windows", i, "relocations"]))
+                    for i, r in enumerate(census["windows"])]
+                self.assertTrue(set(registered) <= {w["start"] for w in candidates})
+                for i, candidate in enumerate(candidates):
+                    if candidate["start"] in registered:
+                        w = registered[candidate["start"]]
+                        for key in ("id", "start", "end", "target", "target_body_sha256", "relocations"):
+                            self.assertEqual(w[key], candidate[key])
+                        for key, value in candidate["source"].items():
+                            self.assertEqual(w["source"][key], value)
+                        # Attribution remains the reviewed shard's metadata;
+                        # the census supplies original compiler facts.
+                        candidates[i] = w
+            groups[tag] = {w["start"]: w for w in candidates}
+            self.assertEqual(len(groups[tag]), len(candidates))
         self.assertEqual(sum(map(len, groups.values())), len(rows))
         for row in rows:
             a = int(row["start"], 16)
@@ -79,7 +118,14 @@ class ForkReaderReplay(unittest.TestCase):
                 target = node[shift+a:shift+frames[a]]
                 body, fields = compiler(w)
                 self.assertEqual((digest(body), digest(target)), (row["compiler_sha256"], row["target_sha256"]))
-                owner = owners[a]
+                self.assertEqual(w["target_body_sha256"], digest(target))
+                current = owners[a]
+                self.assertEqual(current["target_body_sha256"], digest(target))
+                self.assertEqual((current.get("dependency"), current["component"]),
+                                 (w.get("dependency"), w["component"]))
+                current_body, current_fields = compiler(current)
+                self.assertTrue(compare(current_body, target, current_fields)["relocation_qualified"])
+                owner = current
                 while owner["id"] != row["registered_id"] or owner["source"]["body_sha256"] != digest(body):
                     owner = owner["prior_candidate"]
                 self.assertEqual((owner["start"], owner["end"], owner["target_body_sha256"]),

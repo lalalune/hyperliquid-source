@@ -1,0 +1,42 @@
+{
+  "base_commit": "1f0f5564caf627047973d7736eff1c40ec380767",
+  "artifact_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "component_record": {
+    "id": "evm-rpc",
+    "name": "EVM JSON-RPC",
+    "patterns": [
+      "evm_rpc/*"
+    ],
+    "depends_on": [
+      "evm",
+      "storage"
+    ],
+    "scope": "JSON-RPC routing, EVM reads and transaction forwarding",
+    "first_task": "Map method dispatch and wire errors against the captured release.",
+    "artifact": "node115",
+    "implementation_paths": [
+      "src/evm-rpc",
+      "src/node115-block-number-text",
+      "src/node115-fee-history-reward",
+      "src/node115-raw-hex-decoder",
+      "src/node115-raw-response-translation",
+      "src/node115-rpc-store-fifo",
+      "src/node115-storage-key-builder",
+      "src/node115-evm-rpc-field-identifier-expecting",
+      "src/node115-evm-rpc-expensive-call-limiter"
+    ]
+  },
+  "seed_record": {
+    "binary_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+    "status": "No inferred reference-address seeds. Use node115 work-item records and its authenticated FDE index.",
+    "items": []
+  },
+  "inventory_header": "start\tend\tbytes\tclass\tsource_crates\tfirst_referrers\treferrers",
+  "inventory_row": "0x2692260\t0x2692438\t472\tevm_rpc-referrers-only\t-\t0x2a1fd20\t1",
+  "prior_evidence": [
+    "RE-011-node115-fee-history-base-fee-params",
+    "RE-011-node115-fee-history-block-entries"
+  ],
+  "overlap_check": "No exact-start registered window at 0x2692260 in research/byte-windows.json or research/byte-windows/*.json at this base; no prior compiler-comparison packet found. Prior emulation evidence is credited, not repeated.",
+  "authored_files": "Only this new packet. No registered or manifest-pinned existing source is modified."
+}

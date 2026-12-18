@@ -1,0 +1,236 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "caller": {
+    "address": 105153104,
+    "path": "node/src/consensus/server.rs",
+    "line": 613,
+    "column": 50,
+    "call": 45063537
+  },
+  "records": [
+    {
+      "start": 47111680,
+      "end": 47112019,
+      "target_body_sha256": "be3a48e3abe0b25a345598c5131e18e6ffad49546c4a21bb9a215087f6e51ed2",
+      "target": "55415741564155415453504c8b7f08f049ff4710488b1e4c8b76084c8b6e104c8b27498b8424c0010000660f1f440000a8010f85c50000004883f8fe0f84ed000000488d4802f0490fb18c24c001000075de498dbc2480000000bd0100000041bf01000000f04d0fc1bc24880000004c89fee85923feff4183e71f4b8d0c7f48891cc84c8974c8084c896cc8104489f948d3e5f04809a810030000498b842410010000666666662e0f1f8400000000004889c14883c902f0490fb18c241001000075ed4889c1b0054885c97553498b8c2400010000498bbc240801000049c78424000100000000000031d249879424100100004885c97428ff5108eb214889d848f7d87019730e4c89f74889de31d2ff158b157f03f049ff4f1031c0eb02b0054883c4085b415c415d415e415f5dc3ff15b3237f034989c74885db740e4c89f74889de31d2ff1555157f034c89ffe8fd2a7003",
+      "binary": "driver",
+      "symbol": "_ZN6driver7channel15Sender$LT$T$GT$11send_status",
+      "source_offset": 0,
+      "source_size": 339,
+      "source_body_sha256": "f963b7387580555ab71557c750ced323915d9353c5fd3eeb8ff8207157a8e6bd",
+      "relocations": [
+        {
+          "offset": 115,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 273,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 305,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 327,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 335,
+          "kind": 4,
+          "addend": -4
+        }
+      ],
+      "comparison": {
+        "bytes": 339,
+        "raw_equal_bytes": 319,
+        "relocation_bytes": 20,
+        "non_relocation_bytes": 319,
+        "equal_non_relocation_bytes": 319,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          115,
+          116,
+          117,
+          118,
+          273,
+          274,
+          275,
+          276,
+          305,
+          306,
+          307,
+          308,
+          327,
+          328,
+          329,
+          330,
+          335,
+          336,
+          337,
+          338
+        ],
+        "non_relocation_difference_offsets": []
+      },
+      "bindings": [
+        {
+          "offset": 115,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_ZN5tokio4sync4mpsc4list11Tx$LT$T$GT$10find_block",
+          "destination": 46989776
+        },
+        {
+          "offset": 273,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_rjem_sdallocx",
+          "destination": 105772192,
+          "target": 104193584
+        },
+        {
+          "offset": 305,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_RNvNtCs_3std7process5abort",
+          "destination": 105775848,
+          "target": 97103952
+        },
+        {
+          "offset": 327,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_rjem_sdallocx",
+          "destination": 105772192,
+          "target": 104193584
+        },
+        {
+          "offset": 335,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_Unwind_Resume",
+          "destination": 104794704
+        }
+      ],
+      "lsda": {
+        "address": 2590024,
+        "raw": "ffff010a6f08b5020077dc0100000000"
+      }
+    },
+    {
+      "start": 46989776,
+      "end": 46990210,
+      "target_body_sha256": "2d42528eb5302ecf552696492e3269a3efa77739dc601c23e0396f99926897be",
+      "target": "55415741564155415453504989f74983e7e0488b0f4c89f8482b810003000075124889c84883c4085b415c415d415e415f5dc34889fb48c1e80583e61f4839f0400f97c5488d81000300004c8b255ef28003eb206666662e0f1f84000000000031edf390488d81000300004c39b90003000074ad4989ce488b89080300004885c90f85a90000004c8b284983fddf0f8711010000bf2003000041ffd44885c00f84f00000004889c14983c5204c89a8000300000f57c00f11800803000048c780180300000000000031c0f0490fb18e08030000745b4889c2488b80000300004883c0204889810003000031c0f0480fb18a08030000742d4889c6660f1f440000f390488b86000300004883c0204889810003000031c0f0480fb18e080300004889c675dc4889d1660f1f840000000000498b861003000083f8ff0f94c04084c50f841affffff4c89f0f0480fb10b0f850cfffffff0834c24c000488b43084989861803000048b80000000001000000f04909861003000040b501f390488d81000300004c39b9000300000f85e4feffffe98cfeffffbf08000000be20030000ff151bf18003488d3d1ceb7703ff159ef18003",
+      "binary": "driver",
+      "symbol": "_ZN5tokio4sync4mpsc4list11Tx$LT$T$GT$10find_block",
+      "source_offset": 339,
+      "source_size": 434,
+      "source_body_sha256": "1384876e83d8667420a4360edd143029b4bbfd77718e215939097d59c035d049",
+      "relocations": [
+        {
+          "offset": 78,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 417,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 424,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 430,
+          "kind": 9,
+          "addend": -4
+        }
+      ],
+      "comparison": {
+        "bytes": 434,
+        "raw_equal_bytes": 418,
+        "relocation_bytes": 16,
+        "non_relocation_bytes": 418,
+        "equal_non_relocation_bytes": 418,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          78,
+          79,
+          80,
+          81,
+          417,
+          418,
+          419,
+          420,
+          424,
+          425,
+          426,
+          427,
+          430,
+          431,
+          432,
+          433
+        ],
+        "non_relocation_difference_offsets": []
+      },
+      "bindings": [
+        {
+          "offset": 78,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_rjem_malloc",
+          "destination": 105772160,
+          "target": 104159280
+        },
+        {
+          "offset": 417,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_RNvNtCs_5alloc5alloc18handle_alloc_error",
+          "destination": 105772176,
+          "target": 21094993
+        },
+        {
+          "offset": 424,
+          "kind": 2,
+          "addend": -4,
+          "symbol": "anon",
+          "destination": 105180824,
+          "location": {
+            "source_suffix": "tokio-1.53.1/src/sync/mpsc/block.rs",
+            "target": "/home/ubuntu/hl/code_Mainnet/z_vendor/tokio/src/sync/mpsc/block.rs",
+            "line": 361,
+            "column": 36,
+            "path_equal": false
+          }
+        },
+        {
+          "offset": 430,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_RNvNtNtCs_4core9panicking11panic_const24panic_const_add_overflow",
+          "destination": 105772320,
+          "target": 23600544
+        }
+      ],
+      "lsda": {
+        "address": null,
+        "raw": ""
+      }
+    }
+  ],
+  "wake": {
+    "call": 47111928,
+    "slot": 8,
+    "runtime_target": null
+  }
+}

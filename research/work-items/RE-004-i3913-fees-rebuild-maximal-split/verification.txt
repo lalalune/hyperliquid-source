@@ -1,0 +1,12 @@
+python3 research/work-items/RE-004-i3913-fees-rebuild-maximal-split/replay.py
+boundary partitions 675 all instructions 85 83 lengths 399 366
+{"boundary_partitions": 675, "controls": 24, "arithmetic_cases": 9, "comparison": "extent-mismatch"}
+
+sha256sum -c research/work-items/RE-004-i3913-fees-rebuild-maximal-split/MANIFEST.sha256
+8/8 packet members OK
+make doctor verify > work/w28-doctor-verify-final.log 2>&1
+exit 0; signatures/imports verified; 10068 packet manifests, 73017 entries verified
+make reproduce > work/w28-reproduce-final.log 2>&1
+exit 0; reproduced hl-node-115 and hl-visor inventories
+git diff --check
+exit 0

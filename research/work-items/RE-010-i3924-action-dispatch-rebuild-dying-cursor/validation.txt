@@ -1,0 +1,8 @@
+Command: python3 research/work-items/RE-010-i3924-action-dispatch-rebuild-dying-cursor/replay.py
+PASS 959 yielded handles; 38 tree shapes; release-size/count/uniqueness; exhausted poison controls; low32/full64 tag distinction
+PASS 42 static facts/corruptions; debug/release and 2 failure controls each; target 938 / candidate 853 bytes; 5 compiler relocations
+
+Command: make doctor verify
+doctor verify: FAIL exit 2
+verify_packets: Packet file digest mismatch: src/clearinghouse/src/margin_tiers.rs
+Unrelated baseline and final failure; no fix attempted.

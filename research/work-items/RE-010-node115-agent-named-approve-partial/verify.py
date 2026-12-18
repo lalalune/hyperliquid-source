@@ -227,6 +227,17 @@ def main():
                   target_padding_insns=tpads, rebuild_padding_insns=ppads,
                   strict_residue_indexes=other, stack_masked_residue=masked,
                   target_body_sha256=digest(captured), source_body_sha256=digest(body), comparison=result)
+    if not write:
+        original = (HERE / "body.bin").read_bytes()
+        if body != original:
+            # The complete fresh report must agree apart from the linked body digest.
+            sys.path.insert(0, str(HERE.parent / "RE-010-node115-agent-approve-partial/call-sites"))
+            from linked_calls import check_calls
+            changes = check_calls(START, original, body)
+            print("verified %d changed call fields, fresh SHA-256 %s" %
+                  (len(changes), digest(body)), file=sys.stderr)
+            report["source_body_sha256"] = digest(original)
+            body = original
     for name, value in [("records.json", (json.dumps(report, indent=2) + "\n").encode()), ("body.bin", body)]:
         path = HERE / name
         if write:

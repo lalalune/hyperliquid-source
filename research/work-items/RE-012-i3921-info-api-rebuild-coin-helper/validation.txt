@@ -1,0 +1,68 @@
+RE-012 #3921 coin helper; static/offline checks only.
+Platform: authorized Boat Linux x86-64 checkout /home/user/jobs/7.
+rustc 1.95.0 (59807616e 2026-04-14); GNU binutils 2.42;
+Capstone 5.0.7; pyelftools 0.33.
+
+PASS make doctor verify > work/worker42-doctor-verify.log 2>&1
+PASS make reproduce > work/worker42-coin-reproduce.log 2>&1
+PASS make verify > work/worker42-coin-final-verify.log 2>&1
+Full suite/catalogue checks are coordinator-owned and were not run here.
+
+Build 1 (fresh work/worker42-coin-build):
+CARGO_BUILD_JOBS=2 CARGO_PROFILE_RELEASE_CODEGEN_UNITS=24 CARGO_TARGET_DIR="$PWD/work/worker42-coin-build" RUSTFLAGS='-C save-temps' cargo +1.95.0 build --offline --locked --release --target x86_64-unknown-linux-gnu --manifest-path research/work-items/RE-010-alt-action-serializers/harness/Cargo.toml
+PASS exit 0, 2m25s; full log work/worker42-coin-build.log.
+
+Build 2 (fresh work/worker42-coin-build2):
+CARGO_BUILD_JOBS=2 CARGO_PROFILE_RELEASE_CODEGEN_UNITS=24 CARGO_TARGET_DIR="$PWD/work/worker42-coin-build2" RUSTFLAGS='-C save-temps' cargo +1.95.0 build --offline --locked --release --target x86_64-unknown-linux-gnu --manifest-path research/work-items/RE-010-alt-action-serializers/harness/Cargo.toml --bin shared
+PASS exit 0, 1m17s; full log work/worker42-coin-build2.log.
+Both builds emitted existing vendored-code/check-cfg warnings; no build failure.
+
+For each build directory:
+python3 research/work-items/RE-012-i3921-info-api-rebuild-coin-helper/replay.py --objects work/worker42-coin-build/x86_64-unknown-linux-gnu/release/deps
+python3 research/work-items/RE-012-i3921-info-api-rebuild-coin-helper/replay.py --objects work/worker42-coin-build2/x86_64-unknown-linux-gnu/release/deps
+PASS 498 -> 532/532 raw bytes; 11 relocations; 694 prior helper bytes; 549 corruption controls; 6 fresh object matches
+The two complete result JSON objects compare equal, including all six symbol
+records, body digests, ELF relocation geometry and full referent names.
+Build 1 inspected objects while its remaining harness binaries were compiling;
+its complete Cargo invocation subsequently exited 0. Build 2 inspection ran
+after Cargo completed.
+
+Initial fresh-object inspection failed 'fresh ELF relocation referents': prior
+records strip Rust/LLVM hash suffixes but fresh ELF symbols retain them. Replay
+now applies the prior recorder's exact short() rule for name comparison and
+preserves full names in the new result. No code byte or relocation was masked.
+The error above preserves the initial negative result. This is a corrected
+comparator representation mismatch, not a claimed initial pass.
+
+PASS no-argument replay, deterministic result compared with stored comparison
+(excluding optional fresh_compiler_matches); observations compared byte-for-byte.
+PASS git diff --check.
+
+--- Compact original verification output ---
+
+worker42-doctor-verify.log
+Pinned upstream binary, signature and public key match.
+python3 tools/verify_imports.py
+Verified 39 imported files and all pinned source repositories.
+python3 tools/verify_packets.py
+Verified 9666 evidence-packet manifests and 70641 entries (1 grandfathered rows reference no committed file).
+
+worker42-coin-reproduce.log
+Valid signature: artifacts/node/115/hl-node
+Valid signature: artifacts/visor/captured/hl-visor
+Pinned upstream binary, signature and public key match.
+Reproduced hl-node-115 inventory.
+Reproduced hl-visor inventory.
+
+worker42-coin-final-verify.log
+Pinned upstream binary, signature and public key match.
+python3 tools/verify_imports.py
+Verified 39 imported files and all pinned source repositories.
+python3 tools/verify_packets.py
+Verified 9666 evidence-packet manifests and 70641 entries (1 grandfathered rows reference no committed file).
+
+PASS final git fetch origin main -> c162a4ab1ecaa092dd566348d236dfde4fc0c585
+No source differences versus fetched main in the existing harness, Action crate,
+position-integer crate or info-api crate. The final main shard still retains
+the unplaced coin-helper body hash.
+PASS python3 tools/verify_packets.py: 9667 manifests / 70650 entries; one pre-existing grandfathered row.

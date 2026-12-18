@@ -76,9 +76,42 @@ def section(blob, row):
     return blob[row["offset"]:row["offset"] + row["size"]]
 
 
-def build():
+# The two clearinghouse changes only inserted lines. Invert them in memory
+# for this historical packet, after authenticating the entire current files.
+# Line numbers are 1-based, inclusive, in the pinned current sources.
+INSERTIONS = {
+    "src/clearinghouse/src/margin_resolver.rs":
+        ("480b7e2d5983cfc65ce2384b714a0d7f0c15323ee419a701efa2d3f67119d8a8", [(192, 194)]),
+    "src/clearinghouse/src/margin_tiers.rs":
+        ("752bb291c5ed80e09afa0dc76c27bd7872ed2c4fdf6c638073de775802475739", [(46, 55), (66, 79)]),
+}
+OWNED = "src/clearinghouse/src/margin_owned.rs"
+LIVE_REPORT = "ebcf0da316501153fcf52b9890faf605dfe86c168b3ffc90c4a5fbe0ad8ed704"
+
+
+def packet_sources(root=ROOT):
+    expected = json.loads((HERE / "records.json").read_bytes())["sources"]
+    require(set(expected) == set(SOURCES), "source inventory")
+    require(digest((root / OWNED).read_bytes()) == "c54cd1d1fc3681efaf7a881fb17b370307c99de2039883b281b4dd1f3ccea8bf",
+            f"source digest {OWNED}")
+    result = {}
+    for name in SOURCES:
+        data = (root / name).read_bytes()
+        if name in INSERTIONS:
+            pin, spans = INSERTIONS[name]
+            require(digest(data) == pin, f"current source digest {name}")
+            lines = data.splitlines(keepends=True)
+            for first, last in reversed(spans):
+                del lines[first - 1:last]
+            data = b"".join(lines)
+        require(digest(data) == expected[name], f"source digest {name}")
+        result[name] = data
+    return result
+
+
+def build(root=ROOT):
     with tempfile.TemporaryDirectory() as tmp:
-        subprocess.run([*BUILD, "--out-dir", tmp], cwd=ROOT, check=True, capture_output=True)
+        subprocess.run([*BUILD, "--out-dir", tmp], cwd=root, check=True, capture_output=True)
         objs = sorted(Path(tmp).glob("*.o"))
         hits = []
         for path in objs:
@@ -177,7 +210,7 @@ def resolve(code, relocs, dests, target, dyn, fdes, read_va):
     return fields
 
 
-def measure():
+def measure(root=ROOT):
     image, secs, dyn, read_va = target_image()
     fdes = eh_frame_records(image)[1]
     fde, = [r for r in fdes if r["start"] == START]
@@ -186,8 +219,8 @@ def measure():
     target = image[START + delta:END + delta]
     version = subprocess.check_output(["rustc", "+1.95.0", "-Vv"], text=True)
     require("LLVM version: 22.1.2" in version and "host: x86_64-unknown-linux-gnu" in version, "compiler")
-    first = build()
-    require(first == build(), "rebuild drift")
+    first = build(root)
+    require(first == build(root), "rebuild drift")
     code, relocs, dests, search_sizes, objects, folds = first
     require(len(code) == END - START, "extent")
     search_fde, = [r for r in fdes if r["start"] == DIRECT[1]]
@@ -216,7 +249,7 @@ def measure():
                   rejected=rejected, codegen_objects=objects, **result)
     doc = dict(work_item=HERE.name, target=NODE, target_sha256=SHA, component="risk", crate=CRATE,
                compiler=version, build=BUILD + ["--out-dir", "TMPDIR"],
-               sources={p: digest((ROOT / p).read_bytes()) for p in SOURCES},
+               sources={p: digest((root / p).read_bytes()) for p in SOURCES},
                records=[record])
     bodies = code
     for spec in EXTENTS:
@@ -250,6 +283,22 @@ def extent_record(spec, image, fdes, delta, body, callees, offset, objects):
                 built_bytes=len(body), target_fde_bytes=end - start, source_body_sha256=digest(body),
                 target_body_sha256=digest(target), status="unmatched-extent", relocations=None,
                 target_btree_next_calls=calls, build_callees=callees, codegen_objects=objects, note=NOTE)
+
+
+def replay():
+    with tempfile.TemporaryDirectory() as tmp:
+        for name, data in packet_sources().items():
+            path = Path(tmp) / name
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_bytes(data)
+        code, doc = measure(Path(tmp))
+    # Same four emitted bodies. The current fold location symbols have
+    # different names, so pin the entire separate report without dropping them.
+    current, live = measure()
+    live["sources"][OWNED] = digest((ROOT / OWNED).read_bytes())
+    require(current == code, "current bodies drift")
+    require(digest((json.dumps(live, indent=2) + "\n").encode()) == LIVE_REPORT, "current report drift")
+    return code, doc
 
 
 def check_committed():
@@ -290,8 +339,7 @@ def check_committed():
         if "literal" in field:
             lit = field["literal"].encode()
             require(read_va(int(field["linked"], 16), len(lit)) == lit, "literal")
-    for name, want in doc["sources"].items():
-        require(digest((ROOT / name).read_bytes()) == want, f"source digest {name}")
+    packet_sources()
     return rec
 
 
@@ -301,7 +349,7 @@ if __name__ == "__main__":
     parser.add_argument("--rebuild", action="store_true", help="rebuild twice and require the committed files")
     args = parser.parse_args()
     if args.write or args.rebuild:
-        code, doc = measure()
+        code, doc = replay()
         text = json.dumps(doc, indent=2) + "\n"
         if args.write:
             (HERE / "bodies.bin").write_bytes(code)

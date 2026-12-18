@@ -1,0 +1,15 @@
+0x3ced370 53                       push rbx
+0x3ced371 488b0500000000           mov rax, qword ptr [rip]
+0x3ced378 64488b1c2500000000       mov rbx, qword ptr fs:[0]
+0x3ced381 4801c3                   add rbx, rax
+0x3ced384 6480780c00               cmp byte ptr fs:[rax + 0xc], 0
+0x3ced389 7405                     je 0x3ced390
+0x3ced38b 4889d8                   mov rax, rbx
+0x3ced38e 5b                       pop rbx
+0x3ced38f c3                       ret
+0x3ced390 4889fe                   mov rsi, rdi
+0x3ced393 4889df                   mov rdi, rbx
+0x3ced396 e800000000               call 0x3ced39b
+0x3ced39b 4889d8                   mov rax, rbx
+0x3ced39e 5b                       pop rbx
+0x3ced39f c3                       ret

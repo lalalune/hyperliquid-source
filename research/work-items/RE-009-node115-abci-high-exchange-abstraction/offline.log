@@ -1,0 +1,280 @@
+research/work-items/RE-009-node115-abci-high-exchange-abstraction
+Node #115 Linux x86-64
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+$ python3 -B research/work-items/RE-009-node115-abci-high-exchange-abstraction/verify.py --write
+RE-009-node115-abci-high-exchange-abstraction a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 rustc 1.95.0 (59807616e 2026-04-14)
+cargo +1.95.0 rustc --release --offline --locked --target x86_64-unknown-linux-gnu -- -C link-arg=-Wl,--emit-relocs
+   Compiling proc-macro2 v1.0.107 (<repo>/src/node-runtime/vendor/proc-macro2-1.0.107)
+   Compiling unicode-ident v1.0.27 (<repo>/src/node-runtime/vendor/unicode-ident-1.0.27)
+   Compiling quote v1.0.47 (<repo>/src/node-runtime/vendor/quote-1.0.47)
+   Compiling autocfg v1.5.1 (<repo>/src/node-runtime/vendor/autocfg-1.5.1)
+   Compiling serde_core v1.0.229 (<repo>/src/node-runtime/vendor/serde_core-1.0.229)
+   Compiling shlex v2.0.1 (<repo>/src/node115-consensus/vendor/shlex-2.0.1)
+   Compiling find-msvc-tools v0.1.18 (<repo>/src/node115-risk-spot-keyed-refresh/vendor/find-msvc-tools-0.1.18)
+   Compiling num-traits v0.2.19 (<repo>/src/node-runtime/vendor/num-traits-0.2.19)
+   Compiling serde v1.0.229 (<repo>/src/node-runtime/vendor/serde-1.0.229)
+   Compiling libc v0.2.191 (<repo>/src/net-utils/vendor/libc-0.2.191)
+   Compiling cc v1.14.0 (<repo>/src/node115-risk-spot-keyed-refresh/vendor/cc-1.14.0)
+   Compiling paste v1.0.15 (<repo>/src/node115-l1-block-number-precompile/vendor/paste-1.0.15)
+   Compiling syn v3.0.10 (<repo>/src/node-runtime/vendor/syn-3.0.10)
+   Compiling tikv-jemalloc-sys v0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7 (<repo>/src/node115-risk-spot-keyed-refresh/vendor/tikv-jemalloc-sys-0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7)
+   Compiling byteorder v1.5.0 (<repo>/src/node-runtime/vendor/byteorder-1.5.0)
+   Compiling rmp v0.8.14 (<repo>/src/node115-db/vendor/rmp-0.8.14)
+   Compiling serde_derive v1.0.229 (<repo>/src/node-runtime/vendor/serde_derive-1.0.229)
+warning: struct `MarkerWriteError` is never constructed
+   --> /repo/src/node115-db/vendor/rmp-0.8.14/src/decode/mod.rs:173:8
+    |
+173 | struct MarkerWriteError<E: RmpReadErr>(E);
+    |        ^^^^^^^^^^^^^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `rmp` (lib) generated 1 warning
+   Compiling base_l1map v0.1.0 (<repo>/research/work-items/RE-009-i3923-abci-rmp-serde-wave12/abci_rmp_harness/base_l1map)
+   Compiling rmp-serde v1.3.0 (<repo>/src/node-runtime/vendor/rmp-serde-1.3.0)
+   Compiling tikv-jemallocator v0.6.0 (<repo>/src/node115-risk-spot-keyed-refresh/vendor/tikv-jemallocator-0.6.0)
+warning: unexpected `cfg` condition value: `mipsel`
+  --> /repo/src/node115-risk-spot-keyed-refresh/vendor/tikv-jemallocator-0.6.0/src/lib.rs:48:5
+   |
+48 |     target_arch = "mipsel",
+   |     ^^^^^^^^^^^^^^--------
+   |                   |
+   |                   help: there is a expected value with a similar name: `"mips64"`
+   |
+   = note: expected values for `target_arch` are: `aarch64`, `amdgpu`, `arm`, `arm64ec`, `avr`, `bpf`, `csky`, `hexagon`, `loongarch32`, `loongarch64`, `m68k`, `mips`, `mips32r6`, `mips64`, `mips64r6`, `msp430`, `nvptx64`, `powerpc`, `powerpc64`, `riscv32`, `riscv64`, `s390x`, `sparc`, `sparc64`, `wasm32`, `wasm64`, `x86`, `x86_64`, and `xtensa`
+   = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+   = note: `#[warn(unexpected_cfgs)]` on by default
+
+warning: unexpected `cfg` condition value: `powerpc64le`
+  --> /repo/src/node115-risk-spot-keyed-refresh/vendor/tikv-jemallocator-0.6.0/src/lib.rs:57:5
+   |
+57 |     target_arch = "powerpc64le",
+   |     ^^^^^^^^^^^^^^-------------
+   |                   |
+   |                   help: there is a expected value with a similar name: `"powerpc64"`
+   |
+   = note: expected values for `target_arch` are: `aarch64`, `amdgpu`, `arm`, `arm64ec`, `avr`, `bpf`, `csky`, `hexagon`, `loongarch32`, `loongarch64`, `m68k`, `mips`, `mips32r6`, `mips64`, `mips64r6`, `msp430`, `nvptx64`, `powerpc`, `powerpc64`, `riscv32`, `riscv64`, `s390x`, `sparc`, `sparc64`, `wasm32`, `wasm64`, `x86`, `x86_64`, and `xtensa`
+   = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+warning: `tikv-jemallocator` (lib) generated 2 warnings
+   Compiling exchange_maps v0.1.0 (<repo>/research/work-items/RE-009-node115-abci-high-exchange-abstraction/probe)
+warning: variants `E`, `I`, `Z`, `U`, and `P` are never constructed
+  --> src/main.rs:9:5
+   |
+ 8 | enum Abstraction {
+   |      ----------- variants in this enum
+ 9 |     E,
+   |     ^
+10 |     I,
+   |     ^
+11 |     Z,
+   |     ^
+12 |     U,
+   |     ^
+13 |     P,
+   |     ^
+   |
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `exchange_maps` (bin "exchange_maps") generated 1 warning
+    Finished `release` profile [optimized] target(s) in 1m 04s
+build 1 ELF 84f7838e578f43005c5311241d776fc97b696649bf58335db743283355561430
+0x2cd40 -> 0x5675cd0, 80/92 raw, 80 unmasked equal
+  +0x14 type 2 a 0x1c888 -> 0x929556
+  +0x24 type 4 write_str 0x2c590 -> 0x57cf860
+  +0x3d type 4 exchange_maps..Abstraction 0x2d0e0 -> 0x4d93a20
+0x2cc90 -> 0x5673b90, 157/167 raw, 155 unmasked equal
+  +0x45 type 4 exchange_maps..Abstraction 0x2cdc0 -> 0x4d93c70
+  +0x63 type 4 do_reserve_and_handle 0x2cb80 -> 0x5963a10
+  +0x93 type 4 do_reserve_and_handle 0x2cb80 -> 0x5963a10
+0x2d0e0 -> 0x4d93a20, 99/127 raw, 99 unmasked equal
+  +0x1a type 2 jump_table 0x1c874 -> 0x915198
+  +0x2a type 2 e 0x1c889 -> 0x91679f
+  +0x33 type 2 p 0x1c88d -> 0x9166ba
+  +0x3c type 2 z 0x1c88b -> 0x9167a1
+  +0x45 type 2 u 0x1c88c -> 0x9167a2
+  +0x4e type 2 i 0x1c88a -> 0x9167a0
+  +0x5b type 4 write_str 0x2c590 -> 0x57cf860
+0x2cdc0 -> 0x4d93c70, 753/788 raw, 744 unmasked equal
+  +0xd type 2 jump_table 0x1c860 -> 0x9151c0
+  +0x13a type 4 do_reserve_and_handle 0x2cb80 -> 0x5963a10
+  +0x16d type 4 do_reserve_and_handle 0x2cb80 -> 0x5963a10
+  +0x19e type 4 do_reserve_and_handle 0x2cb80 -> 0x5963a10
+  +0x1d1 type 4 do_reserve_and_handle 0x2cb80 -> 0x5963a10
+  +0x202 type 4 do_reserve_and_handle 0x2cb80 -> 0x5963a10
+  +0x235 type 4 do_reserve_and_handle 0x2cb80 -> 0x5963a10
+  +0x266 type 4 do_reserve_and_handle 0x2cb80 -> 0x5963a10
+  +0x299 type 4 do_reserve_and_handle 0x2cb80 -> 0x5963a10
+  +0x2ca type 4 do_reserve_and_handle 0x2cb80 -> 0x5963a10
+  +0x2fd type 4 do_reserve_and_handle 0x2cb80 -> 0x5963a10
+cargo +1.95.0 rustc --release --offline --locked --target x86_64-unknown-linux-gnu -- -C link-arg=-Wl,--emit-relocs
+   Compiling proc-macro2 v1.0.107 (<repo>/src/node-runtime/vendor/proc-macro2-1.0.107)
+   Compiling quote v1.0.47 (<repo>/src/node-runtime/vendor/quote-1.0.47)
+   Compiling unicode-ident v1.0.27 (<repo>/src/node-runtime/vendor/unicode-ident-1.0.27)
+   Compiling serde_core v1.0.229 (<repo>/src/node-runtime/vendor/serde_core-1.0.229)
+   Compiling find-msvc-tools v0.1.18 (<repo>/src/node115-risk-spot-keyed-refresh/vendor/find-msvc-tools-0.1.18)
+   Compiling shlex v2.0.1 (<repo>/src/node115-consensus/vendor/shlex-2.0.1)
+   Compiling autocfg v1.5.1 (<repo>/src/node-runtime/vendor/autocfg-1.5.1)
+   Compiling cc v1.14.0 (<repo>/src/node115-risk-spot-keyed-refresh/vendor/cc-1.14.0)
+   Compiling serde v1.0.229 (<repo>/src/node-runtime/vendor/serde-1.0.229)
+   Compiling paste v1.0.15 (<repo>/src/node115-l1-block-number-precompile/vendor/paste-1.0.15)
+   Compiling num-traits v0.2.19 (<repo>/src/node-runtime/vendor/num-traits-0.2.19)
+   Compiling syn v3.0.10 (<repo>/src/node-runtime/vendor/syn-3.0.10)
+   Compiling libc v0.2.191 (<repo>/src/net-utils/vendor/libc-0.2.191)
+   Compiling serde_derive v1.0.229 (<repo>/src/node-runtime/vendor/serde_derive-1.0.229)
+   Compiling tikv-jemalloc-sys v0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7 (<repo>/src/node115-risk-spot-keyed-refresh/vendor/tikv-jemalloc-sys-0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7)
+   Compiling byteorder v1.5.0 (<repo>/src/node-runtime/vendor/byteorder-1.5.0)
+   Compiling rmp v0.8.14 (<repo>/src/node115-db/vendor/rmp-0.8.14)
+warning: struct `MarkerWriteError` is never constructed
+   --> /repo/src/node115-db/vendor/rmp-0.8.14/src/decode/mod.rs:173:8
+    |
+173 | struct MarkerWriteError<E: RmpReadErr>(E);
+    |        ^^^^^^^^^^^^^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `rmp` (lib) generated 1 warning
+   Compiling base_l1map v0.1.0 (<repo>/research/work-items/RE-009-i3923-abci-rmp-serde-wave12/abci_rmp_harness/base_l1map)
+   Compiling rmp-serde v1.3.0 (<repo>/src/node-runtime/vendor/rmp-serde-1.3.0)
+   Compiling tikv-jemallocator v0.6.0 (<repo>/src/node115-risk-spot-keyed-refresh/vendor/tikv-jemallocator-0.6.0)
+warning: unexpected `cfg` condition value: `mipsel`
+  --> /repo/src/node115-risk-spot-keyed-refresh/vendor/tikv-jemallocator-0.6.0/src/lib.rs:48:5
+   |
+48 |     target_arch = "mipsel",
+   |     ^^^^^^^^^^^^^^--------
+   |                   |
+   |                   help: there is a expected value with a similar name: `"mips64"`
+   |
+   = note: expected values for `target_arch` are: `aarch64`, `amdgpu`, `arm`, `arm64ec`, `avr`, `bpf`, `csky`, `hexagon`, `loongarch32`, `loongarch64`, `m68k`, `mips`, `mips32r6`, `mips64`, `mips64r6`, `msp430`, `nvptx64`, `powerpc`, `powerpc64`, `riscv32`, `riscv64`, `s390x`, `sparc`, `sparc64`, `wasm32`, `wasm64`, `x86`, `x86_64`, and `xtensa`
+   = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+   = note: `#[warn(unexpected_cfgs)]` on by default
+
+warning: unexpected `cfg` condition value: `powerpc64le`
+  --> /repo/src/node115-risk-spot-keyed-refresh/vendor/tikv-jemallocator-0.6.0/src/lib.rs:57:5
+   |
+57 |     target_arch = "powerpc64le",
+   |     ^^^^^^^^^^^^^^-------------
+   |                   |
+   |                   help: there is a expected value with a similar name: `"powerpc64"`
+   |
+   = note: expected values for `target_arch` are: `aarch64`, `amdgpu`, `arm`, `arm64ec`, `avr`, `bpf`, `csky`, `hexagon`, `loongarch32`, `loongarch64`, `m68k`, `mips`, `mips32r6`, `mips64`, `mips64r6`, `msp430`, `nvptx64`, `powerpc`, `powerpc64`, `riscv32`, `riscv64`, `s390x`, `sparc`, `sparc64`, `wasm32`, `wasm64`, `x86`, `x86_64`, and `xtensa`
+   = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+warning: `tikv-jemallocator` (lib) generated 2 warnings
+   Compiling exchange_maps v0.1.0 (<repo>/research/work-items/RE-009-node115-abci-high-exchange-abstraction/probe)
+warning: variants `E`, `I`, `Z`, `U`, and `P` are never constructed
+  --> src/main.rs:9:5
+   |
+ 8 | enum Abstraction {
+   |      ----------- variants in this enum
+ 9 |     E,
+   |     ^
+10 |     I,
+   |     ^
+11 |     Z,
+   |     ^
+12 |     U,
+   |     ^
+13 |     P,
+   |     ^
+   |
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `exchange_maps` (bin "exchange_maps") generated 1 warning
+    Finished `release` profile [optimized] target(s) in 51.31s
+build 2 ELF 84f7838e578f43005c5311241d776fc97b696649bf58335db743283355561430
+0x2cd40 -> 0x5675cd0, 80/92 raw, 80 unmasked equal
+  +0x14 type 2 a 0x1c888 -> 0x929556
+  +0x24 type 4 write_str 0x2c590 -> 0x57cf860
+  +0x3d type 4 exchange_maps..Abstraction 0x2d0e0 -> 0x4d93a20
+0x2cc90 -> 0x5673b90, 157/167 raw, 155 unmasked equal
+  +0x45 type 4 exchange_maps..Abstraction 0x2cdc0 -> 0x4d93c70
+  +0x63 type 4 do_reserve_and_handle 0x2cb80 -> 0x5963a10
+  +0x93 type 4 do_reserve_and_handle 0x2cb80 -> 0x5963a10
+0x2d0e0 -> 0x4d93a20, 99/127 raw, 99 unmasked equal
+  +0x1a type 2 jump_table 0x1c874 -> 0x915198
+  +0x2a type 2 e 0x1c889 -> 0x91679f
+  +0x33 type 2 p 0x1c88d -> 0x9166ba
+  +0x3c type 2 z 0x1c88b -> 0x9167a1
+  +0x45 type 2 u 0x1c88c -> 0x9167a2
+  +0x4e type 2 i 0x1c88a -> 0x9167a0
+  +0x5b type 4 write_str 0x2c590 -> 0x57cf860
+0x2cdc0 -> 0x4d93c70, 753/788 raw, 744 unmasked equal
+  +0xd type 2 jump_table 0x1c860 -> 0x9151c0
+  +0x13a type 4 do_reserve_and_handle 0x2cb80 -> 0x5963a10
+  +0x16d type 4 do_reserve_and_handle 0x2cb80 -> 0x5963a10
+  +0x19e type 4 do_reserve_and_handle 0x2cb80 -> 0x5963a10
+  +0x1d1 type 4 do_reserve_and_handle 0x2cb80 -> 0x5963a10
+  +0x202 type 4 do_reserve_and_handle 0x2cb80 -> 0x5963a10
+  +0x235 type 4 do_reserve_and_handle 0x2cb80 -> 0x5963a10
+  +0x266 type 4 do_reserve_and_handle 0x2cb80 -> 0x5963a10
+  +0x299 type 4 do_reserve_and_handle 0x2cb80 -> 0x5963a10
+  +0x2ca type 4 do_reserve_and_handle 0x2cb80 -> 0x5963a10
+  +0x2fd type 4 do_reserve_and_handle 0x2cb80 -> 0x5963a10
+0x5675cd0: rejected 184 byte mutations and 6 masked swaps
+0x5673b90: rejected 334 byte mutations and 6 masked swaps
+0x4d93a20: rejected 254 byte mutations and 14 masked swaps
+0x4d93c70: rejected 1576 byte mutations and 22 masked swaps
+bodies.bin 33bf9bc14aae6a9ba9e46375d6ae8645304779fc57b6076041541b5e720a4da5
+records.json a72cb744628ebcdc4512c7614aa0f24dfdc8d45686b2b4f4c5009b68f19a94cb
+exit 0
+$ python3 -m unittest -v tests.test_abci_high_exchange_abstraction_115
+test_corruption (tests.test_abci_high_exchange_abstraction_115.ExchangeAbstraction.test_corruption) ... ok
+test_registered_functions (tests.test_abci_high_exchange_abstraction_115.ExchangeAbstraction.test_registered_functions) ... ok
+test_tables_reject_changes (tests.test_abci_high_exchange_abstraction_115.ExchangeAbstraction.test_tables_reject_changes) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.921s
+
+OK
+0x5675cd0: rejected 184 byte mutations and 6 masked swaps
+0x5673b90: rejected 334 byte mutations and 6 masked swaps
+0x4d93a20: rejected 254 byte mutations and 14 masked swaps
+0x4d93c70: rejected 1576 byte mutations and 22 masked swaps
+exit 0
+$ python3 tools/byte_window_overlaps.py
+exit 0
+$ TMPH=$(mktemp -d) && CARGO_HOME="$TMPH" CARGO_TARGET_DIR="$PWD/work/test-abstraction" cargo test --offline --locked --manifest-path research/work-items/RE-009-node115-abci-high-exchange-abstraction/probe/Cargo.toml
+warning: struct `MarkerWriteError` is never constructed
+   --> <repo>/src/node115-db/vendor/rmp-0.8.14/src/decode/mod.rs:173:8
+    |
+173 | struct MarkerWriteError<E: RmpReadErr>(E);
+    |        ^^^^^^^^^^^^^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: unexpected `cfg` condition value: `mipsel`
+  --> <repo>/src/node115-risk-spot-keyed-refresh/vendor/tikv-jemallocator-0.6.0/src/lib.rs:48:5
+   |
+48 |     target_arch = "mipsel",
+   |     ^^^^^^^^^^^^^^--------
+   |                   |
+   |                   help: there is a expected value with a similar name: `"mips64"`
+   |
+   = note: expected values for `target_arch` are: `aarch64`, `amdgpu`, `arm`, `arm64ec`, `avr`, `bpf`, `csky`, `hexagon`, `loongarch32`, `loongarch64`, `m68k`, `mips`, `mips32r6`, `mips64`, `mips64r6`, `msp430`, `nvptx64`, `powerpc`, `powerpc64`, `riscv32`, `riscv64`, `s390x`, `sparc`, `sparc64`, `wasm32`, `wasm64`, `x86`, `x86_64`, and `xtensa`
+   = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+   = note: `#[warn(unexpected_cfgs)]` on by default
+
+warning: unexpected `cfg` condition value: `powerpc64le`
+  --> <repo>/src/node115-risk-spot-keyed-refresh/vendor/tikv-jemallocator-0.6.0/src/lib.rs:57:5
+   |
+57 |     target_arch = "powerpc64le",
+   |     ^^^^^^^^^^^^^^-------------
+   |                   |
+   |                   help: there is a expected value with a similar name: `"powerpc64"`
+   |
+   = note: expected values for `target_arch` are: `aarch64`, `amdgpu`, `arm`, `arm64ec`, `avr`, `bpf`, `csky`, `hexagon`, `loongarch32`, `loongarch64`, `m68k`, `mips`, `mips32r6`, `mips64`, `mips64r6`, `msp430`, `nvptx64`, `powerpc`, `powerpc64`, `riscv32`, `riscv64`, `s390x`, `sparc`, `sparc64`, `wasm32`, `wasm64`, `x86`, `x86_64`, and `xtensa`
+   = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+warning: `rmp` (lib) generated 1 warning
+warning: `tikv-jemallocator` (lib) generated 2 warnings
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.13s
+     Running unittests src/main.rs (work/test-abstraction/debug/deps/exchange_maps-fed27dd7dc1731ec)
+
+running 2 tests
+test tests::all_five_wire_tags ... ok
+test tests::sequence_and_buffer_agree ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+exit 0

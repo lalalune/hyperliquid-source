@@ -1,0 +1,14 @@
+{
+  "base_commit": "9228a69fadf2d3badc918016d2f1c26ffce01662",
+  "final_origin_main": "c1446297623ca83e9641faea3c001daa96dc109e",
+  "relevant_changes_since_base": [],
+  "commands": {
+    "make doctor": "PASS; analysis_ready true, exact_rebuild_ready false",
+    "make verify": "PASS (baseline and final)",
+    "make reproduce": "PASS",
+    "python3 -B research/work-items/RE-001-i3909-r6w45-aws-u64/replay.py": "PASS (fresh two-job offline build and static checks)",
+    "git diff --check": "PASS"
+  },
+  "build_jobs": 2,
+  "captured_binaries_executed": false
+}

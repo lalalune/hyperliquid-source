@@ -1,0 +1,36 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "fde": [
+    "0x2f19330",
+    "0x2f19518"
+  ],
+  "cases": 720,
+  "visited_instructions": 111,
+  "operand_mutants_rejected": [
+    "0x2f19351",
+    "0x2f193f7",
+    "0x2f19431",
+    "0x2f1944e",
+    "0x2f1947a",
+    "0x2f19487",
+    "0x2f1949a",
+    "0x2f194d5"
+  ],
+  "rust_mutants_rejected": 4,
+  "native_execution": false,
+  "helper_boundary": [
+    "0x35bea90 tree lookup fixture",
+    "0x455ada0 rank lookup fixture",
+    "allocation/memcpy/free modeled"
+  ],
+  "comparison": {
+    "source_length": 368,
+    "target_length": 488,
+    "source_sha256": "e89bec224eacedf383d647dc7146a69de648b88b4ea2c87fcacb8c4f60c36808",
+    "target_sha256": "bfdeb313130189a6a022f4b3926efec5914024f3870bbdb2df7c7053e7c15821",
+    "raw_equal": false,
+    "mode": "extent-mismatch",
+    "normalization_masks": [],
+    "two_build_function_bytes_equal": true
+  }
+}

@@ -1,0 +1,152 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "source_sha256": "40dad39d48c163dfc1622528d30240d610bc004d9934c2028e212b0984ea86ea",
+  "base": "d448906aa8ddf1433cf75a57e8d4757c278f0a54",
+  "extent": [
+    "0x4ef75a0",
+    "0x4ef76df"
+  ],
+  "body_sha256": "6d72918cbab3a387959bfa167be65f69c6dd040b7a8276316c4f8ea9082ae35f",
+  "source_body_sha256": "bd575adb85ebb76c3585a1ee28e8d57e1dbae77e3a34cb69df9cbe4f4d9bd30c",
+  "target_bytes": 319,
+  "source_bytes": 319,
+  "raw_equal_bytes": 303,
+  "raw_difference_offsets": [
+    21,
+    22,
+    23,
+    24,
+    29,
+    30,
+    31,
+    32,
+    174,
+    175,
+    176,
+    177,
+    294,
+    295,
+    296,
+    297
+  ],
+  "relocation_excluded_equal_bytes": 303,
+  "relocations": [
+    {
+      "offset": 21,
+      "type": "R_X86_64_PC32",
+      "addend": -4,
+      "symbol": ".LCPI9_0",
+      "target_data": "0x4503b0",
+      "data_hex": "0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f"
+    },
+    {
+      "offset": 29,
+      "type": "R_X86_64_PC32",
+      "addend": -4,
+      "symbol": ".LCPI9_1",
+      "target_data": "0x455d40",
+      "data_hex": "30313233343536373839616263646566"
+    },
+    {
+      "offset": 174,
+      "type": "R_X86_64_PC32",
+      "addend": -4,
+      "symbol": ".Lanon.b14e2be389f9723ad429690fe45b17e8.20",
+      "target_data": "0x455d40",
+      "data_hex": "30313233343536373839616263646566"
+    },
+    {
+      "offset": 294,
+      "type": "R_X86_64_PC32",
+      "addend": -4,
+      "symbol": ".Lanon.b14e2be389f9723ad429690fe45b17e8.20",
+      "target_data": "0x455d40",
+      "data_hex": "30313233343536373839616263646566"
+    }
+  ],
+  "debug_cases": 568,
+  "caller_relocations": [
+    [
+      "0x64df480",
+      "0x6355830"
+    ],
+    [
+      "0x64dfa60",
+      "0x6500098"
+    ],
+    [
+      "0x64dfa68",
+      "0x5cadd50"
+    ]
+  ],
+  "joined_cases": 568,
+  "joined_lazy_cases": 284,
+  "joined_visited_instructions": 47,
+  "joined_output_sha256": "23dab060f4581b382875ed9d470e994de21a1b1e1072180377aab3d77130de36",
+  "instructions": 76,
+  "visited_instructions": 76,
+  "branches": [
+    [
+      "0x4ef75ad",
+      "0x4ef7618"
+    ],
+    [
+      "0x4ef7616",
+      "0x4ef75d0"
+    ],
+    [
+      "0x4ef761f",
+      "0x4ef76de"
+    ],
+    [
+      "0x4ef7634",
+      "0x4ef763a"
+    ],
+    [
+      "0x4ef7638",
+      "0x4ef76b8"
+    ],
+    [
+      "0x4ef76ad",
+      "0x4ef7660"
+    ],
+    [
+      "0x4ef76b3",
+      "0x4ef76dd"
+    ]
+  ],
+  "calls": [],
+  "selected_inbound_xref": "0x5860469",
+  "caller_body_sha256": "c2e8992764d754eb03465f84bb78ba53aa20480fa5d2be8a1732146a59ab4ccf",
+  "caller_fde": [
+    "0x58603e0",
+    "0x5860563"
+  ],
+  "dynamic_relocations_in_body_or_tables": [],
+  "cases": 568,
+  "negative_rust_controls": {
+    "uppercase": 540,
+    "vector-mask": 504,
+    "vector-shift": 504,
+    "scalar-low": 461
+  },
+  "target_mutations_rejected": [
+    "0x4ef75dd",
+    "0x4ef766a",
+    "0x4ef7603"
+  ],
+  "bounds_controls": [
+    "short-input",
+    "short-output"
+  ],
+  "two_build_object_sha256": "fd862af0f9af3eeb32c3195ec0a72f12569294e77c132b54727193e2dc101caf",
+  "two_build_rlib_sha256": "3ae5cb554a04f598549697301bb8b37c96c2ef1bdd171a8dd70d01b624f95e73",
+  "output_sha256": "95f680d5ca79cf53336315fed0013de728e8f807f6085987224874af8c95782f",
+  "rustc": "rustc 1.95.0 (59807616e 2026-04-14)",
+  "capstone": "5.0.7",
+  "imported_inputs": {
+    "tools/evm_call_outcome_codec_115.py": "036bdd5df5fb3c0264e7cc6dcc968bec156cf58aa05acf48b89348b6295d855d",
+    "tools/fde_extents.py": "d0e245719151e784a0eba1c7dfe3e424362610797ce3b3c71516fc517da47bb2",
+    "research/work-items/RE-011-i3918-evm-rebuild-result-hex/oracle.py": "acc2b6b965d3132aec0e3f0d063e23c4255b1dc480d7791ab0cfeaf32f40fd22"
+  }
+}

@@ -1,0 +1,16 @@
+[package]
+name = "debug_forwarders"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+
+[dependencies]
+tikv-jemallocator = "=0.6.0"
+chrono = { path = "../../../src/node115-base/vendor/chrono-0.4.38", default-features = false }
+
+[profile.release]
+lto = "thin"
+overflow-checks = true
+codegen-units = 256
+
+[workspace]

@@ -1,0 +1,28 @@
+[package]
+name = "dexreg_deployer_label"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+publish = false
+
+[dependencies]
+indexmap = "=2.7.1"
+support = { path = "support" }
+tikv-jemallocator = "=0.6.0"
+
+[profile.release]
+opt-level = 3
+overflow-checks = true
+codegen-units = 16
+lto = "thin"
+
+[lints.rust]
+unexpected_cfgs = { level = "warn", check-cfg = ["cfg(neg_generic)", "cfg(neg_value_match)", "cfg(neg_late_eng)", "cfg(neg_no_uses)"] }
+
+[patch.crates-io]
+equivalent = { path = "../../../../src/node115-risk-spot-hold-reserve/vendor/equivalent-1.0.3" }
+hashbrown = { path = "../../../../src/node115-risk-spot-hold-reserve/vendor/hashbrown-0.15.2" }
+indexmap = { path = "../../../../src/node115-risk-spot-hold-reserve/vendor/indexmap-2.7.1" }
+
+[workspace]
+members = ["support"]

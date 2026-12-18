@@ -25,9 +25,9 @@ class OutOfCguUnwindTests(unittest.TestCase):
     def test_committed_cfa_programs_equal_node(self) -> None:
         rec, equal, equal_mod_nops, lsda_equal = unwind.check_committed()
         s = rec["summary"]
-        self.assertEqual((s["pairs"], s["windows_paired"], s["pc_range_equal"], s["lsdas"], s["lsda_bytes"]), (104, 32, 104, 14, 282))
-        self.assertEqual((equal, equal_mod_nops, lsda_equal), (103, 104, 14))
-        self.assertEqual((s["cfa_equal"], s["cfa_equal_mod_trailing_nops"], s["lsda_equal"]), (103, 104, 14))
+        self.assertEqual((s["pairs"], s["windows_paired"], s["pc_range_equal"], s["lsdas"], s["lsda_bytes"]), (111, 35, 111, 14, 282))
+        self.assertEqual((equal, equal_mod_nops, lsda_equal), (110, 111, 14))
+        self.assertEqual((s["cfa_equal"], s["cfa_equal_mod_trailing_nops"], s["lsda_equal"]), (110, 111, 14))
         self.assertEqual(s["trailing_nop_differences"], ["0x154aa00"])
         self.assertEqual(s["cies"], ["0x103d604", "0xca6ed8"])
         self.assertEqual(len(s["unpaired"]), 3)
@@ -35,7 +35,7 @@ class OutOfCguUnwindTests(unittest.TestCase):
     def test_overlap_with_codec_unwind(self) -> None:
         old, new = unwind.overlap_with_codec_unwind()
         self.assertEqual(len(old), 23)
-        self.assertEqual(new, ["0x14be160", "0x14be630", "0x14bf120", "0x14c07c0", "0x14c12b0", "0x14c2880", "0x15474d0", "0x154aa00", "0x1568d80"])
+        self.assertEqual(new, ["0x14be160", "0x14be630", "0x14bf120", "0x14c07c0", "0x14c12b0", "0x14c1cb0", "0x14c2880", "0x15474d0", "0x154aa00", "0x1568d80", "0x564d360", "0x57d15b0"])
 
 
 if __name__ == "__main__":

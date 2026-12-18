@@ -1,0 +1,287 @@
+{
+  "packet": "RE-011-i3922-receipt-cancellation",
+  "component": "evm-rpc",
+  "issue": 3922,
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "compiler": "rustc 1.95.0 (59807616e 2026-04-14)",
+  "inputs": {
+    "research/work-items/RE-011-node115-evm-rpc-identity-batch-5/harness.rs": "ff977301a3ce08a1604e819a54b0695b5706f8946c62e93d12df2daa5e922043",
+    "src/evm-rpc/src/block_query.rs": "faa79a320fdfb348ff554bd6755bac6664b1ff1562e2b0c97004a22cbc0c2b35",
+    "src/evm-rpc/src/block_read.rs": "9a4e254d7cab43e3867f9721aa65cd46552d8ded636d4d7018cb2299bb3074ea",
+    "src/evm-rpc/src/transaction.rs": "b852a081007097afe4e7fb20a939ae5f6c765806fa2aea3fe2e3b7017f4b9aa5",
+    "src/node115-block-number-text/src/lib.rs": "7092865758776c2d652f1b0856a95b0e84c63a9654708e53dd3847aa53cad21b",
+    "research/work-items/RE-011-node115-evm-rpc-identity-batch-4/records.json": "5c4c6eedc1be24cfb7b9b018c5d79a295418e470c3703c84526224183b80d291",
+    "research/work-items/RE-011-i3922-receipt-cancellation/receipt.rs": "42a868fbc6487f561c9c80c26aaf0fde75c09f04a897818503964f3cdc4bf80b",
+    "research/work-items/RE-011-node115-evm-rpc-identity-batch-7/verify.py": "03d27b1071c6340a0cc53e6dcb555c43f09c3fd6a83b210f77d3d08ed17d62b4",
+    "research/work-items/RE-011-node115-evm-rpc-identity-batch-6/verify.py": "a028db2ccb0e8e5d63879aad274e684c7c3d8ff46a1a00d14c82b9c3753c3ab2"
+  },
+  "totals": {
+    "bytes": 204,
+    "raw_equal_bytes": 165,
+    "relocation_bytes": 40,
+    "non_relocation_bytes": 164,
+    "equal_non_relocation_bytes": 164,
+    "windows": 2,
+    "raw_equal_windows": 0,
+    "relocation_qualified_windows": 2
+  },
+  "records": [
+    {
+      "method": "eth_getBlockReceipts",
+      "symbol": "_ZN4core3ptr79drop_in_place$LT$model..Server..block_receipts..$u7b$$u7b$closure$u7d$$u7d$$GT$17hc2793c34127b81ceE",
+      "start": 43954928,
+      "end": 43955030,
+      "fde": {
+        "fde": 18241620,
+        "cie": 17028612,
+        "start": 43954928,
+        "end": 43955030,
+        "lsda": 2410988
+      },
+      "route": {
+        "poll": 47239824,
+        "lea": 47241166,
+        "table": 105141816,
+        "size": 512,
+        "align": 8,
+        "drop": 43954928,
+        "handler": 44185824
+      },
+      "state_offsets": [
+        504,
+        497,
+        473
+      ],
+      "read_offset": 264,
+      "store_offset": 56,
+      "lsda_hex": "ff9b150110290549002e22000050086001580e00007f000000000000",
+      "call_sites": [
+        [
+          41,
+          5,
+          73
+        ],
+        [
+          46,
+          34,
+          0
+        ],
+        [
+          80,
+          8,
+          96
+        ],
+        [
+          88,
+          14,
+          0
+        ]
+      ],
+      "relocations": [
+        {
+          "offset": 42,
+          "width": 4,
+          "type": 4,
+          "addend": -4,
+          "symbol": "_ZN4core3ptr61drop_in_place$LT$model..read..$u7b$$u7b$closure$u7d$$u7d$$GT$17h715861c92605e0cbE",
+          "target": "0x29e6c90"
+        },
+        {
+          "offset": 61,
+          "width": 4,
+          "type": 4,
+          "addend": -4,
+          "symbol": "_ZN54_$LT$model..Store$u20$as$u20$core..ops..drop..Drop$GT$4drop17ha1f3ab78fa0133f6E",
+          "target": "0x29e4c10"
+        },
+        {
+          "offset": 84,
+          "width": 4,
+          "type": 4,
+          "addend": -4,
+          "symbol": "_ZN54_$LT$model..Store$u20$as$u20$core..ops..drop..Drop$GT$4drop17ha1f3ab78fa0133f6E",
+          "target": "0x29e4c10"
+        },
+        {
+          "offset": 92,
+          "width": 4,
+          "type": 4,
+          "addend": -4,
+          "symbol": "_Unwind_Resume",
+          "target": "0x63f0a50"
+        },
+        {
+          "offset": 98,
+          "width": 4,
+          "type": 9,
+          "addend": -4,
+          "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+          "target": "0x64df4c0"
+        }
+      ],
+      "source_offset": 0,
+      "source_body_sha256": "3d08d27ef2bddf5acd76a2b111014e634cfa3981e82ecd4636f9c42af2f374a8",
+      "target_body_sha256": "a17bccf3d03b2efa78f3b6eb30da52de3c46aad7a4784420fb7f5c1c32890ee1",
+      "comparison": {
+        "bytes": 102,
+        "raw_equal_bytes": 83,
+        "relocation_bytes": 20,
+        "non_relocation_bytes": 82,
+        "equal_non_relocation_bytes": 82,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          42,
+          43,
+          44,
+          45,
+          61,
+          62,
+          63,
+          64,
+          84,
+          85,
+          86,
+          87,
+          93,
+          94,
+          95,
+          98,
+          99,
+          100,
+          101
+        ],
+        "non_relocation_difference_offsets": []
+      }
+    },
+    {
+      "method": "eth_getTransactionReceipt",
+      "symbol": "_ZN4core3ptr84drop_in_place$LT$model..Server..transaction_receipt..$u7b$$u7b$closure$u7d$$u7d$$GT$17h89d91c0937276724E",
+      "start": 43955728,
+      "end": 43955830,
+      "fde": {
+        "fde": 18241936,
+        "cie": 17028612,
+        "start": 43955728,
+        "end": 43955830,
+        "lsda": 2411120
+      },
+      "route": {
+        "poll": 47225232,
+        "lea": 47225994,
+        "table": 105141984,
+        "size": 512,
+        "align": 8,
+        "drop": 43955728,
+        "handler": 44199232
+      },
+      "state_offsets": [
+        504,
+        480,
+        448
+      ],
+      "read_offset": 200,
+      "store_offset": 48,
+      "lsda_hex": "ff9b150110290549002e22000050086001580e00007f000000000000",
+      "call_sites": [
+        [
+          41,
+          5,
+          73
+        ],
+        [
+          46,
+          34,
+          0
+        ],
+        [
+          80,
+          8,
+          96
+        ],
+        [
+          88,
+          14,
+          0
+        ]
+      ],
+      "relocations": [
+        {
+          "offset": 42,
+          "width": 4,
+          "type": 4,
+          "addend": -4,
+          "symbol": "_ZN4core3ptr61drop_in_place$LT$model..read..$u7b$$u7b$closure$u7d$$u7d$$GT$17h715861c92605e0cbE",
+          "target": "0x29e6c90"
+        },
+        {
+          "offset": 61,
+          "width": 4,
+          "type": 4,
+          "addend": -4,
+          "symbol": "_ZN54_$LT$model..Store$u20$as$u20$core..ops..drop..Drop$GT$4drop17ha1f3ab78fa0133f6E",
+          "target": "0x29e4c10"
+        },
+        {
+          "offset": 84,
+          "width": 4,
+          "type": 4,
+          "addend": -4,
+          "symbol": "_ZN54_$LT$model..Store$u20$as$u20$core..ops..drop..Drop$GT$4drop17ha1f3ab78fa0133f6E",
+          "target": "0x29e4c10"
+        },
+        {
+          "offset": 92,
+          "width": 4,
+          "type": 4,
+          "addend": -4,
+          "symbol": "_Unwind_Resume",
+          "target": "0x63f0a50"
+        },
+        {
+          "offset": 98,
+          "width": 4,
+          "type": 9,
+          "addend": -4,
+          "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+          "target": "0x64df4c0"
+        }
+      ],
+      "source_offset": 102,
+      "source_body_sha256": "ccfa93241c3ecd8455e16d63f55bf1a02009f735e58b6c2b90461d574ecde7d8",
+      "target_body_sha256": "5a99ed093b15334ffae5529fcce159c8aace06a20e2b85001024d592685a9d66",
+      "comparison": {
+        "bytes": 102,
+        "raw_equal_bytes": 82,
+        "relocation_bytes": 20,
+        "non_relocation_bytes": 82,
+        "equal_non_relocation_bytes": 82,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          42,
+          43,
+          44,
+          45,
+          61,
+          62,
+          63,
+          64,
+          84,
+          85,
+          86,
+          87,
+          92,
+          93,
+          94,
+          95,
+          98,
+          99,
+          100,
+          101
+        ],
+        "non_relocation_difference_offsets": []
+      }
+    }
+  ]
+}

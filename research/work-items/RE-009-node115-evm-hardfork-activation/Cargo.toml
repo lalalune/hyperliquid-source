@@ -1,0 +1,18 @@
+[package]
+name = "hardfork_activation"
+version = "0.1.0"
+license = "MIT"
+publish = false
+edition = "2021"
+
+[dependencies]
+alloy-hardforks = "=0.4.4"
+tikv-jemallocator = "=0.6.0"
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+codegen-units = 256
+overflow-checks = true
+
+[workspace]

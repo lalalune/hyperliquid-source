@@ -1,0 +1,48 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+f17b5f422a7f375a1df4103ab8d36f2288fc09847639c4483c27530ae64caa4a  research/work-items/RE-010-i3912-action-serializers-rmp0814/harness/Cargo.lock
+dae708c64b9db71fd13163b6b9a448528fe66bc0c964c9b8b03b4968861b4680  work/gov5/driver.rs
+18 CGUs
+0000000000001074 node115_alt_trading_action_serialize::payloads::gov_propose::_::<impl serde_core::ser::Serialize for node115_alt_trading_action_serialize::payloads::gov_propose::GovProposeAction>::serialize
+0000000000001186 node115_alt_trading_action_serialize::payloads::send_to_evm_with_data::_::<impl serde_core::ser::Serialize for node115_alt_trading_action_serialize::payloads::send_to_evm_with_data::SendToEvmWithDataAction>::serialize
+0000000000001270 rmp::encode::str::write_str
+0000000000000532 rmp::encode::str::write_str
+16 CGUs
+0000000000001074 node115_alt_trading_action_serialize::payloads::gov_propose::_::<impl serde_core::ser::Serialize for node115_alt_trading_action_serialize::payloads::gov_propose::GovProposeAction>::serialize
+0000000000001214 node115_alt_trading_action_serialize::payloads::send_to_evm_with_data::_::<impl serde_core::ser::Serialize for node115_alt_trading_action_serialize::payloads::send_to_evm_with_data::SendToEvmWithDataAction>::serialize
+0000000000001184 rmp::encode::str::write_str
+0000000000000650 rmp::encode::str::write_str
+17 CGUs
+0000000000001058 node115_alt_trading_action_serialize::payloads::gov_propose::_::<impl serde_core::ser::Serialize for node115_alt_trading_action_serialize::payloads::gov_propose::GovProposeAction>::serialize
+0000000000001214 node115_alt_trading_action_serialize::payloads::send_to_evm_with_data::_::<impl serde_core::ser::Serialize for node115_alt_trading_action_serialize::payloads::send_to_evm_with_data::SendToEvmWithDataAction>::serialize
+0000000000001261 rmp::encode::str::write_str
+0000000000000532 rmp::encode::str::write_str
+rustc 1.95.0 (59807616e 2026-04-14)
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+f17b5f422a7f375a1df4103ab8d36f2288fc09847639c4483c27530ae64caa4a  research/work-items/RE-010-i3912-action-serializers-rmp0814/harness/Cargo.lock
+dae708c64b9db71fd13163b6b9a448528fe66bc0c964c9b8b03b4968861b4680  work/gov5/driver.rs
+18 CGUs
+0000000000001074 node115_alt_trading_action_serialize::payloads::gov_propose::_::<impl serde_core::ser::Serialize for node115_alt_trading_action_serialize::payloads::gov_propose::GovProposeAction>::serialize
+0000000000001186 node115_alt_trading_action_serialize::payloads::send_to_evm_with_data::_::<impl serde_core::ser::Serialize for node115_alt_trading_action_serialize::payloads::send_to_evm_with_data::SendToEvmWithDataAction>::serialize
+0000000000001270 rmp::encode::str::write_str
+0000000000000532 rmp::encode::str::write_str
+16 CGUs
+0000000000001074 node115_alt_trading_action_serialize::payloads::gov_propose::_::<impl serde_core::ser::Serialize for node115_alt_trading_action_serialize::payloads::gov_propose::GovProposeAction>::serialize
+0000000000001214 node115_alt_trading_action_serialize::payloads::send_to_evm_with_data::_::<impl serde_core::ser::Serialize for node115_alt_trading_action_serialize::payloads::send_to_evm_with_data::SendToEvmWithDataAction>::serialize
+0000000000001184 rmp::encode::str::write_str
+0000000000000650 rmp::encode::str::write_str
+17 CGUs
+0000000000001058 node115_alt_trading_action_serialize::payloads::gov_propose::_::<impl serde_core::ser::Serialize for node115_alt_trading_action_serialize::payloads::gov_propose::GovProposeAction>::serialize
+0000000000001214 node115_alt_trading_action_serialize::payloads::send_to_evm_with_data::_::<impl serde_core::ser::Serialize for node115_alt_trading_action_serialize::payloads::send_to_evm_with_data::SendToEvmWithDataAction>::serialize
+0000000000001261 rmp::encode::str::write_str
+0000000000000532 rmp::encode::str::write_str
+RE-005 #3912 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Two builds identical 1074 045ce3a912e556438ae309ebc33e7e3c7b947b4ecda2ed86905440a622ae01ce
+GovPropose 0x44b4a70 988/1074 raw, 986 non-relocation flips, 22 destination changes and short extent rejected, CFI OK
+Source controls: {'sixteen': {'body_sha256': '045ce3a912e556438ae309ebc33e7e3c7b947b4ecda2ed86905440a622ae01ce', 'write_str': 650}, 'seventeen': {'length': 1058, 'body_sha256': '8c17c96659c03488e4ec07952296302e84db8cb04c8311efb5341826c381987e'}, 'send': {'va': '0x44cac50', 'length': 1214, 'object_sha256': '57a1a70410fddac9d37e5a49572dbffc1171737466fc032aadef9972a47c4152', 'differences': [714, 715], 'target': '418b97b4000000', 'source': '498d97b4000000'}}
+0x467f2d0 Chain 689 B, CFI OK, object sizes [689]
+0x3c31230 GovCategory 725 B, CFI OK, object sizes [725]
+0x43bd910 do_reserve_and_handle 142 B, CFI OK, object sizes [142]
+0x41c6610 write_str 532 B, CFI OK, object sizes [532]
+0x44f77c0 serialize_field 133 B, CFI OK, object sizes [133, 133, 241]
+0x3ee76a0 serialize_uint 332 B, CFI OK, object sizes [332]

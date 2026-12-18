@@ -1,0 +1,67 @@
+$ python3 census.py --verify --rebuild
+0x46e05d0   621 B raw-equal   553 relocations  18 action-wire: SideMap<Unvalidated<Token>> as Serialize, for serde ContentSerializer (JSON error type)
+0x50ec110   621 B raw-equal   555 relocations  18 action-wire: SideMap<Unvalidated<Token>> as Serialize, for serde ContentSerializer (JSON error type), second copy
+functions 2, bytes 1242, raw-equal 1108, differences outside relocation fields 0
+clean rebuild gives all 2 bodies
+warning: unexpected `cfg` condition value: `mipsel`
+  --> /home/user/w/assets-p02/src/node115-risk-spot-keyed-refresh/vendor/tikv-jemallocator-0.6.0/src/lib.rs:48:5
+   |
+48 |     target_arch = "mipsel",
+   |     ^^^^^^^^^^^^^^--------
+   |                   |
+   |                   help: there is a expected value with a similar name: `"mips64"`
+   |
+   = note: expected values for `target_arch` are: `aarch64`, `amdgpu`, `arm`, `arm64ec`, `avr`, `bpf`, `csky`, `hexagon`, `loongarch32`, `loongarch64`, `m68k`, `mips`, `mips32r6`, `mips64`, `mips64r6`, `msp430`, `nvptx64`, `powerpc`, `powerpc64`, `riscv32`, `riscv64`, `s390x`, `sparc`, `sparc64`, `wasm32`, `wasm64`, `x86`, `x86_64`, and `xtensa`
+   = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+   = note: `#[warn(unexpected_cfgs)]` on by default
+
+warning: unexpected `cfg` condition value: `powerpc64le`
+  --> /home/user/w/assets-p02/src/node115-risk-spot-keyed-refresh/vendor/tikv-jemallocator-0.6.0/src/lib.rs:57:5
+   |
+57 |     target_arch = "powerpc64le",
+   |     ^^^^^^^^^^^^^^-------------
+   |                   |
+   |                   help: there is a expected value with a similar name: `"powerpc64"`
+   |
+   = note: expected values for `target_arch` are: `aarch64`, `amdgpu`, `arm`, `arm64ec`, `avr`, `bpf`, `csky`, `hexagon`, `loongarch32`, `loongarch64`, `m68k`, `mips`, `mips32r6`, `mips64`, `mips64r6`, `msp430`, `nvptx64`, `powerpc`, `powerpc64`, `riscv32`, `riscv64`, `s390x`, `sparc`, `sparc64`, `wasm32`, `wasm64`, `x86`, `x86_64`, and `xtensa`
+   = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+$ python3 census.py --operands
+0x46e05d0
+  +0x1d _rjem_malloc | 0x64df480 .got -> 0x6355830
+  +0x4d .text._ZN16hl_i3908_p02c_l111unvalidated1_108_$LT$impl$u20$serde_core..ser..Serialize$u20$ | 0x469a670 function of 253 B
+  +0xb0 .text._ZN16hl_i3908_p02c_l111unvalidated1_108_$LT$impl$u20$serde_core..ser..Serialize$u20$ | 0x469a670 function of 253 B
+  +0xee .text._ZN4core3ptr58drop_in_place$LT$serde..private..ser..content..Content$GT$17he4cf70639 | 0x3d90d10 function of 1005 B
+  +0x103 _rjem_sdallocx | 0x64df4a0 .got -> 0x635de30
+  +0x18d _rjem_malloc | 0x64df480 .got -> 0x6355830
+  +0x1bf .rodata..Lanon.400fc417db5d7de1397b0ddf2566d419.70 | 0x7db945 .rodata b'SideMapcalled `Result::u'
+  +0x1f0 _RNvNtCslNYArtu3iFV_5alloc5alloc18handle_alloc_error | 0x64df490 .got -> 0x141e251
+  +0x202 _RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error | 0x64df498 .got -> 0x141e264
+  +0x20f .text._ZN4core3ptr81drop_in_place$LT$alloc..vec..Vec$LT$serde..private..ser..content..Cont | 0x46eed80 function of 172 B
+  +0x217 _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup | 0x64df4c0 .got -> 0x1680cab
+  +0x22d .text._ZN4core3ptr58drop_in_place$LT$serde..private..ser..content..Content$GT$17he4cf70639 | 0x3d90d10 function of 1005 B
+  +0x242 _rjem_sdallocx | 0x64df4a0 .got -> 0x635de30
+  +0x24a _Unwind_Resume | 0x63f0a50 .plt b'\xff%"\xd7\x0f\x00h\x01\x00\x00\x00\xe9\xd0\xff\xff\xff\xff%\x1a\xd7\x0f\x00h\x02'
+  +0x250 _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup | 0x64df4c0 .got -> 0x1680cab
+  +0x25b .text._ZN4core3ptr58drop_in_place$LT$serde..private..ser..content..Content$GT$17he4cf70639 | 0x46ecd10 function of 1005 B
+  +0x263 _Unwind_Resume | 0x63f0a50 .plt b'\xff%"\xd7\x0f\x00h\x01\x00\x00\x00\xe9\xd0\xff\xff\xff\xff%\x1a\xd7\x0f\x00h\x02'
+  +0x269 _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup | 0x64df4c0 .got -> 0x1680cab
+0x50ec110
+  +0x1d _rjem_malloc | 0x64df480 .got -> 0x6355830
+  +0x4d .text._ZN16hl_i3908_p02c_l111unvalidated1_108_$LT$impl$u20$serde_core..ser..Serialize$u20$ | 0x50ba9f0 function of 253 B
+  +0xb0 .text._ZN16hl_i3908_p02c_l111unvalidated1_108_$LT$impl$u20$serde_core..ser..Serialize$u20$ | 0x50ba9f0 function of 253 B
+  +0xee .text._ZN4core3ptr58drop_in_place$LT$serde..private..ser..content..Content$GT$17he4cf70639 | 0x5b20290 function of 1005 B
+  +0x103 _rjem_sdallocx | 0x64df4a0 .got -> 0x635de30
+  +0x18d _rjem_malloc | 0x64df480 .got -> 0x6355830
+  +0x1bf .rodata..Lanon.400fc417db5d7de1397b0ddf2566d419.70 | 0x91b3d1 .rodata b'SideMapaddressnanormalTp'
+  +0x1f0 _RNvNtCslNYArtu3iFV_5alloc5alloc18handle_alloc_error | 0x64df490 .got -> 0x141e251
+  +0x202 _RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error | 0x64df498 .got -> 0x141e264
+  +0x20f .text._ZN4core3ptr81drop_in_place$LT$alloc..vec..Vec$LT$serde..private..ser..content..Cont | 0x50f2430 function of 172 B
+  +0x217 _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup | 0x64df4c0 .got -> 0x1680cab
+  +0x22d .text._ZN4core3ptr58drop_in_place$LT$serde..private..ser..content..Content$GT$17he4cf70639 | 0x5b20290 function of 1005 B
+  +0x242 _rjem_sdallocx | 0x64df4a0 .got -> 0x635de30
+  +0x24a _Unwind_Resume | 0x63f0a50 .plt b'\xff%"\xd7\x0f\x00h\x01\x00\x00\x00\xe9\xd0\xff\xff\xff\xff%\x1a\xd7\x0f\x00h\x02'
+  +0x250 _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup | 0x64df4c0 .got -> 0x1680cab
+  +0x25b .text._ZN4core3ptr58drop_in_place$LT$serde..private..ser..content..Content$GT$17he4cf70639 | 0x50f0be0 function of 1005 B
+  +0x263 _Unwind_Resume | 0x63f0a50 .plt b'\xff%"\xd7\x0f\x00h\x01\x00\x00\x00\xe9\xd0\xff\xff\xff\xff%\x1a\xd7\x0f\x00h\x02'
+  +0x269 _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup | 0x64df4c0 .got -> 0x1680cab

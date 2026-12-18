@@ -1,0 +1,193 @@
+target
+03ed6d80 4157                           push r15
+03ed6d82 4156                           push r14
+03ed6d84 4154                           push r12
+03ed6d86 53                             push rbx
+03ed6d87 50                             push rax
+03ed6d88 4889d3                         mov rbx, rdx
+03ed6d8b 488b0a                         mov rcx, qword ptr [rdx]
+03ed6d8e 488b05e38c6002                 mov rax, qword ptr [rip + 0x2608ce3]
+03ed6d95 4c8b00                         mov r8, qword ptr [rax]
+03ed6d98 48334e20                       xor rcx, qword ptr [rsi + 0x20]
+03ed6d9c 488b4208                       mov rax, qword ptr [rdx + 8]
+03ed6da0 4c31c0                         xor rax, r8
+03ed6da3 48f7e1                         mul rcx
+03ed6da6 4831d0                         xor rax, rdx
+03ed6da9 48334310                       xor rax, qword ptr [rbx + 0x10]
+03ed6dad 4989fe                         mov r14, rdi
+03ed6db0 4c334318                       xor r8, qword ptr [rbx + 0x18]
+03ed6db4 49f7e0                         mul r8
+03ed6db7 4831c2                         xor rdx, rax
+03ed6dba 4889d7                         mov rdi, rdx
+03ed6dbd 48c1ef39                       shr rdi, 0x39
+03ed6dc1 488b06                         mov rax, qword ptr [rsi]
+03ed6dc4 488b4e08                       mov rcx, qword ptr [rsi + 8]
+03ed6dc8 660f6ec7                       movd xmm0, edi
+03ed6dcc 660f60c0                       punpcklbw xmm0, xmm0
+03ed6dd0 f20f70c000                     pshuflw xmm0, xmm0, 0
+03ed6dd5 660f70c044                     pshufd xmm0, xmm0, 0x44
+03ed6dda 31ff                           xor edi, edi
+03ed6ddc 660f76c9                       pcmpeqd xmm1, xmm1
+03ed6de0 4989d0                         mov r8, rdx
+03ed6de3 4921c8                         and r8, rcx
+03ed6de6 f3420f6f1400                   movdqu xmm2, xmmword ptr [rax + r8]
+03ed6dec 660f6fda                       movdqa xmm3, xmm2
+03ed6df0 660f74d8                       pcmpeqb xmm3, xmm0
+03ed6df4 66440fd7cb                     pmovmskb r9d, xmm3
+03ed6df9 4585c9                         test r9d, r9d
+03ed6dfc 7452                           je 0x3ed6e50
+03ed6dfe f3450fbcd1                     tzcnt r10d, r9d
+03ed6e03 4d01c2                         add r10, r8
+03ed6e06 4921ca                         and r10, rcx
+03ed6e09 49f7da                         neg r10
+03ed6e0c 4d6bd268                       imul r10, r10, 0x68
+03ed6e10 f3420f6f5c1098                 movdqu xmm3, xmmword ptr [rax + r10 - 0x68]
+03ed6e17 f3420f6f6410a8                 movdqu xmm4, xmmword ptr [rax + r10 - 0x58]
+03ed6e1e f30f6f2b                       movdqu xmm5, xmmword ptr [rbx]
+03ed6e22 660f74eb                       pcmpeqb xmm5, xmm3
+03ed6e26 f30f6f5b10                     movdqu xmm3, xmmword ptr [rbx + 0x10]
+03ed6e2b 660f74dc                       pcmpeqb xmm3, xmm4
+03ed6e2f 660fdbdd                       pand xmm3, xmm5
+03ed6e33 66440fd7db                     pmovmskb r11d, xmm3
+03ed6e38 4181fbffff0000                 cmp r11d, 0xffff
+03ed6e3f 742d                           je 0x3ed6e6e
+03ed6e41 458d51ff                       lea r10d, [r9 - 1]
+03ed6e45 664521ca                       and r10w, r9w
+03ed6e49 4589d1                         mov r9d, r10d
+03ed6e4c 75b0                           jne 0x3ed6dfe
+03ed6e4e 6690                           nop
+03ed6e50 660f74d1                       pcmpeqb xmm2, xmm1
+03ed6e54 66440fd7ca                     pmovmskb r9d, xmm2
+03ed6e59 4585c9                         test r9d, r9d
+03ed6e5c 7524                           jne 0x3ed6e82
+03ed6e5e 4901f8                         add r8, rdi
+03ed6e61 4983c010                       add r8, 0x10
+03ed6e65 4883c710                       add rdi, 0x10
+03ed6e69 e975ffffff                     jmp 0x3ed6de3
+03ed6e6e 4c01d0                         add rax, r10
+03ed6e71 49894608                       mov qword ptr [r14 + 8], rax
+03ed6e75 49897610                       mov qword ptr [r14 + 0x10], rsi
+03ed6e79 49c70600000000                 mov qword ptr [r14], 0
+03ed6e80 eb23                           jmp 0x3ed6ea5
+03ed6e82 48837e1000                     cmp qword ptr [rsi + 0x10], 0
+03ed6e87 742b                           je 0x3ed6eb4
+03ed6e89 498936                         mov qword ptr [r14], rsi
+03ed6e8c 49895608                       mov qword ptr [r14 + 8], rdx
+03ed6e90 f30f6f03                       movdqu xmm0, xmmword ptr [rbx]
+03ed6e94 f30f6f4b10                     movdqu xmm1, xmmword ptr [rbx + 0x10]
+03ed6e99 f3410f7f4610                   movdqu xmmword ptr [r14 + 0x10], xmm0
+03ed6e9f f3410f7f4e20                   movdqu xmmword ptr [r14 + 0x20], xmm1
+03ed6ea5 4c89f0                         mov rax, r14
+03ed6ea8 4883c408                       add rsp, 8
+03ed6eac 5b                             pop rbx
+03ed6ead 415c                           pop r12
+03ed6eaf 415e                           pop r14
+03ed6eb1 415f                           pop r15
+03ed6eb3 c3                             ret
+03ed6eb4 488d4620                       lea rax, [rsi + 0x20]
+03ed6eb8 4989f7                         mov r15, rsi
+03ed6ebb be01000000                     mov esi, 1
+03ed6ec0 4c89ff                         mov rdi, r15
+03ed6ec3 4989d4                         mov r12, rdx
+03ed6ec6 4889c2                         mov rdx, rax
+03ed6ec9 b901000000                     mov ecx, 1
+03ed6ece ff1554016102                   call qword ptr [rip + 0x2610154]
+03ed6ed4 4c89e2                         mov rdx, r12
+03ed6ed7 4c89fe                         mov rsi, r15
+03ed6eda ebad                           jmp 0x3ed6e89
+source
+00000000 4157                           push r15
+00000002 4156                           push r14
+00000004 4154                           push r12
+00000006 53                             push rbx
+00000007 50                             push rax
+00000008 4889d3                         mov rbx, rdx
+0000000b 488b0500000000                 mov rax, qword ptr [rip]
+00000012 488b08                         mov rcx, qword ptr [rax]
+00000015 488b5208                       mov rdx, qword ptr [rdx + 8]
+00000019 4831ca                         xor rdx, rcx
+0000001c 488b4620                       mov rax, qword ptr [rsi + 0x20]
+00000020 483303                         xor rax, qword ptr [rbx]
+00000023 48f7e2                         mul rdx
+00000026 4831d0                         xor rax, rdx
+00000029 48334310                       xor rax, qword ptr [rbx + 0x10]
+0000002d 4989fe                         mov r14, rdi
+00000030 48334b18                       xor rcx, qword ptr [rbx + 0x18]
+00000034 48f7e1                         mul rcx
+00000037 4831c2                         xor rdx, rax
+0000003a 4889d0                         mov rax, rdx
+0000003d 48c1e839                       shr rax, 0x39
+00000041 660f6ec0                       movd xmm0, eax
+00000045 660f60c0                       punpcklbw xmm0, xmm0
+00000049 f20f70c000                     pshuflw xmm0, xmm0, 0
+0000004e 660f70c044                     pshufd xmm0, xmm0, 0x44
+00000053 488b06                         mov rax, qword ptr [rsi]
+00000056 488b4e08                       mov rcx, qword ptr [rsi + 8]
+0000005a 31ff                           xor edi, edi
+0000005c 660f76c9                       pcmpeqd xmm1, xmm1
+00000060 4989d0                         mov r8, rdx
+00000063 4921c8                         and r8, rcx
+00000066 f3420f6f1400                   movdqu xmm2, xmmword ptr [rax + r8]
+0000006c 660f6fda                       movdqa xmm3, xmm2
+00000070 660f74d8                       pcmpeqb xmm3, xmm0
+00000074 66440fd7cb                     pmovmskb r9d, xmm3
+00000079 4585c9                         test r9d, r9d
+0000007c 744f                           je 0xcd
+0000007e 6690                           nop
+00000080 f3450fbcd1                     tzcnt r10d, r9d
+00000085 4d01c2                         add r10, r8
+00000088 4921ca                         and r10, rcx
+0000008b 4d6bd298                       imul r10, r10, -0x68
+0000008f f3420f6f5c1098                 movdqu xmm3, xmmword ptr [rax + r10 - 0x68]
+00000096 f3420f6f6410a8                 movdqu xmm4, xmmword ptr [rax + r10 - 0x58]
+0000009d f30f6f2b                       movdqu xmm5, xmmword ptr [rbx]
+000000a1 660f74eb                       pcmpeqb xmm5, xmm3
+000000a5 f30f6f5b10                     movdqu xmm3, xmmword ptr [rbx + 0x10]
+000000aa 660f74dc                       pcmpeqb xmm3, xmm4
+000000ae 660fdbdd                       pand xmm3, xmm5
+000000b2 66440fd7db                     pmovmskb r11d, xmm3
+000000b7 4181fbffff0000                 cmp r11d, 0xffff
+000000be 742b                           je 0xeb
+000000c0 458d51ff                       lea r10d, [r9 - 1]
+000000c4 664521ca                       and r10w, r9w
+000000c8 4589d1                         mov r9d, r10d
+000000cb 75b3                           jne 0x80
+000000cd 660f74d1                       pcmpeqb xmm2, xmm1
+000000d1 66440fd7ca                     pmovmskb r9d, xmm2
+000000d6 4585c9                         test r9d, r9d
+000000d9 7531                           jne 0x10c
+000000db 4901f8                         add r8, rdi
+000000de 4983c010                       add r8, 0x10
+000000e2 4883c710                       add rdi, 0x10
+000000e6 e978ffffff                     jmp 0x63
+000000eb 4c01d0                         add rax, r10
+000000ee 49894608                       mov qword ptr [r14 + 8], rax
+000000f2 49897610                       mov qword ptr [r14 + 0x10], rsi
+000000f6 49c70600000000                 mov qword ptr [r14], 0
+000000fd 4c89f0                         mov rax, r14
+00000100 4883c408                       add rsp, 8
+00000104 5b                             pop rbx
+00000105 415c                           pop r12
+00000107 415e                           pop r14
+00000109 415f                           pop r15
+0000010b c3                             ret
+0000010c 48837e1000                     cmp qword ptr [rsi + 0x10], 0
+00000111 741e                           je 0x131
+00000113 498936                         mov qword ptr [r14], rsi
+00000116 49895608                       mov qword ptr [r14 + 8], rdx
+0000011a f30f6f03                       movdqu xmm0, xmmword ptr [rbx]
+0000011e f30f6f4b10                     movdqu xmm1, xmmword ptr [rbx + 0x10]
+00000123 f3410f7f4e20                   movdqu xmmword ptr [r14 + 0x20], xmm1
+00000129 f3410f7f4610                   movdqu xmmword ptr [r14 + 0x10], xmm0
+0000012f ebcc                           jmp 0xfd
+00000131 488d4620                       lea rax, [rsi + 0x20]
+00000135 4989f7                         mov r15, rsi
+00000138 be01000000                     mov esi, 1
+0000013d 4c89ff                         mov rdi, r15
+00000140 4989d4                         mov r12, rdx
+00000143 4889c2                         mov rdx, rax
+00000146 b901000000                     mov ecx, 1
+0000014b ff1500000000                   call qword ptr [rip]
+00000151 4c89e2                         mov rdx, r12
+00000154 4c89fe                         mov rsi, r15
+00000157 ebba                           jmp 0x113

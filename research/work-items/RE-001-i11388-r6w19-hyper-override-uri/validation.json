@@ -1,0 +1,56 @@
+{
+  "checks": [
+    {
+      "command": "make doctor",
+      "exit_code": 0,
+      "log_path": "work/r6w19/doctor.log",
+      "log_sha256": "081c2e05caa7b36035a8918da9654d8e13f3f8b7e0e5f8cf7079445412f6115d",
+      "summary": [
+        "analysis_ready: true",
+        "exact_rebuild_ready: false",
+        "ghidra.available: false",
+        "captured_binaries_executed: false"
+      ]
+    },
+    {
+      "command": "make verify",
+      "exit_code": 0,
+      "log_path": "work/r6w19/verify.log",
+      "log_sha256": "a4555ff7e4f41ab2158849fb8a7608b349b8b36048f76ac286ab84d34671103c",
+      "summary": [
+        "python3 tools/verify_imports.py",
+        "Verified 39 imported files and all pinned source repositories.",
+        "python3 tools/verify_packets.py",
+        "Verified 10003 evidence-packet manifests and 72641 entries (2651 grandfathered rows reference no committed file)."
+      ]
+    },
+    {
+      "command": "make reproduce",
+      "exit_code": 0,
+      "log_path": "work/r6w19/reproduce.log",
+      "log_sha256": "8df90fc43ec45df589cd9c1f2d1b192e53acdec5ff861ebaa259582102ac20af",
+      "summary": [
+        "Valid signature: artifacts/visor/captured/hl-visor",
+        "Pinned upstream binary, signature and public key match.",
+        "Reproduced hl-node-115 inventory.",
+        "Reproduced hl-visor inventory."
+      ]
+    }
+  ],
+  "full_suite_and_catalogue": "coordinator-owned; not run by this worker",
+  "base_commit": "9228a69fadf2d3badc918016d2f1c26ffce01662",
+  "latest_origin_main_checked": "6668ecc362b0309e9f614cc91c16b83df7a8d340",
+  "latest_origin_main_relevant_paths_unchanged": [
+    "artifacts/node/115/hl-node",
+    "tools/fde_extents.py",
+    "tools/elf_index.py",
+    "research/work-items/RE-002-node115-deps-wave-override",
+    "research/work-items/RE-002-node115-dep-forks-hyper-fork-proof",
+    "research/work-items/RE-002-node115-tokio-format-raw",
+    "research/work-items/RE-002-i3929-hyper-fork-tracing-log-census/harness/Cargo.lock"
+  ],
+  "prior_branch_preserved": {
+    "name": "codex/replay-19-01a2856f-repair2",
+    "commit": "32d4ba6fa2cf17f1b34236bc2c0768b15e0d7b8d"
+  }
+}

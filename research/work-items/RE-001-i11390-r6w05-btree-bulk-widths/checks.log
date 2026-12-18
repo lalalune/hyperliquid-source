@@ -1,0 +1,70 @@
+make doctor verify: exit 0
+python3 tools/artifacts.py verify
+SHA-256 OK: artifacts/keys/pub_key.asc
+SHA-256 OK: artifacts/node/115/hl-node
+SHA-256 OK: artifacts/node/115/hl-node.asc
+SHA-256 OK: artifacts/node/115/node_metadata.json
+SHA-256 OK: artifacts/visor/captured/hl-visor
+SHA-256 OK: artifacts/visor/captured/hl-visor.asc
+Valid signature: artifacts/node/115/hl-node
+Valid signature: artifacts/visor/captured/hl-visor
+Pinned upstream binary, signature and public key match.
+python3 tools/verify_imports.py
+Verified 39 imported files and all pinned source repositories.
+python3 tools/verify_packets.py
+Verified 10003 evidence-packet manifests and 72641 entries (2651 grandfathered rows reference no committed file).
+
+make reproduce: exit 0
+SHA-256 OK: artifacts/node/115/hl-node
+SHA-256 OK: artifacts/node/115/hl-node.asc
+SHA-256 OK: artifacts/node/115/node_metadata.json
+SHA-256 OK: artifacts/visor/captured/hl-visor
+SHA-256 OK: artifacts/visor/captured/hl-visor.asc
+Valid signature: artifacts/node/115/hl-node
+Valid signature: artifacts/visor/captured/hl-visor
+Pinned upstream binary, signature and public key match.
+Reproduced hl-node-115 inventory.
+Reproduced hl-visor inventory.
+
+python3 research/work-items/RE-001-i11390-r6w05-btree-bulk-widths/replay.py: exit 0
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "layout": {
+    "key_stride": 32,
+    "value_stride": 64,
+    "capacity": 11,
+    "key_base": 704,
+    "value_base": 0,
+    "parent": 1056,
+    "parent_index": 1064,
+    "length": 1066,
+    "leaf_allocation": 1072,
+    "edges": 1072,
+    "internal_allocation": 1168
+  },
+  "siblings": [
+    {
+      "start": "0x1cfc450",
+      "raw_equal_bytes_to_first": 3539,
+      "normalized_equal_bytes_to_first": 3539
+    },
+    {
+      "start": "0x1d3caf0",
+      "raw_equal_bytes_to_first": 3431,
+      "normalized_equal_bytes_to_first": 3539
+    },
+    {
+      "start": "0x4cccd80",
+      "raw_equal_bytes_to_first": 3405,
+      "normalized_equal_bytes_to_first": 3539
+    },
+    {
+      "start": "0x4d12930",
+      "raw_equal_bytes_to_first": 3406,
+      "normalized_equal_bytes_to_first": 3539
+    }
+  ],
+  "probes": 15,
+  "equal_extent_probes": 0,
+  "negative_controls": 5
+}

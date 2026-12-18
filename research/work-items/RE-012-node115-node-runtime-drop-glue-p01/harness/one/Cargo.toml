@@ -1,0 +1,12 @@
+[package]
+name = "one"
+version = "0.1.0"
+edition = "2021"
+publish = false
+license = "MIT"
+[dependencies]
+dep = { path = "../dep" }
+tikv-jemallocator = { path = "../../../../../src/node115-risk-spot-keyed-refresh/vendor/tikv-jemallocator-0.6.0" }
+anyhow = { path = "../../../../../src/node115-base/vendor/anyhow-1.0.86" }
+bytes = { path = "../../../../../src/net-utils/vendor/bytes-1.12.2" }
+tokio = { path = "../../../../../src/net-utils/vendor/tokio-1.53.1", features = ["rt-multi-thread", "time", "net", "sync", "io-util"] }

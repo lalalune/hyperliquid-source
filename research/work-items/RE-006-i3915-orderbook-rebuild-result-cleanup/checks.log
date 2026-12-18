@@ -1,0 +1,42 @@
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.03s
+     Running tests/twap_result_cleanup.rs (work/round8-22/result-cleanup/target/debug/deps/twap_result_cleanup-0a50de31b41d102e)
+
+running 4 tests
+test signed_niches_and_two_release_ordering ... ok
+test byte_subtags_and_nested_niches ... ok
+test owned_box_and_dynamic_unwind_guards ... ok
+test all_native_top_level_dispatch_destinations ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.19s
+
+    Finished `release` profile [optimized] target(s) in 0.02s
+     Running tests/twap_result_cleanup.rs (work/round8-22/result-cleanup/target/release/deps/twap_result_cleanup-a1953cafc6cd6133)
+
+running 4 tests
+test signed_niches_and_two_release_ordering ... ok
+test owned_box_and_dynamic_unwind_guards ... ok
+test byte_subtags_and_nested_niches ... ok
+test all_native_top_level_dispatch_destinations ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.23s
+
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.02s
+     Running tests/twap_result_reducer.rs (work/round8-22/result-cleanup/target/debug/deps/twap_result_reducer-dfa3e2d1c8fbdfde)
+
+running 4 tests
+test complete_error_bit_gate_and_non_success_tags ... ok
+test wide_integer_reference_boundaries ... ok
+test aggregate_validation_and_key_rejection ... ok
+test overflow_precedes_key_rejection_and_stores ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/twap_take.rs (work/round8-22/result-cleanup/target/debug/deps/twap_take-11d98ca9904154df)
+
+running 2 tests
+test missing_take_preserves_the_user_created_by_advance ... ok
+test only_a_successful_last_take_removes_the_user ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+{"dispatch_cases": 65536, "fde_bytes": 842, "instructions": 235, "static_operand_controls": ["0x5a4a7bc", "0x5a4a940", "0x5a4a765", "0x5a4a824", "0x5a4a77f", "0x5a4a9d2"], "tables": 4, "target_execution": false}

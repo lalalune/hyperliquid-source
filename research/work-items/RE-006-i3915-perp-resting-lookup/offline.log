@@ -1,0 +1,39 @@
+$ python3 verify.py
+rustc 1.95.0 (59807616e 2026-04-14) node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
++0x26 perp_lookup::perp_book -> 0x276e000
++0x8a <perp_lookup::Core>::find -> 0x26f5c10
++0x12c perp_lookup::act -> 0x2bc0050
++0x1a2 core::ptr::drop_in_place::<perp_lookup::L1Err> -> 0x2c94f00
++0x1bd lib.rs:64:27 -> 0x644ac08
++0x1cc core::panicking::panic_bounds_check -> 0x64df620
+0x2c2e060 raw 441/464, outside RELA 440/440, 15 controls rejected
+bodies.bin b177645f141e9a433475bdf6e2fddb2ac2385ca3802c1fcac8a422b640874529
+records.json 8f7ef288b99cc1c889b39034dc4643497eafe121b93e83fc56deaa900c0686e8
+Two clean builds agree on section and RELAs. No placement.
+$ cargo +1.95.0 test --offline --locked
+running 4 tests
+test tests::layout ... ok
+test tests::every_owner_byte_matters ... ok
+test tests::single_and_multi_entry_forward_and_reduce ... ok
+test tests::vacant_or_missing_never_calls_calculation ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests perp_lookup
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+$ python3 -O verify.py
+rustc 1.95.0 (59807616e 2026-04-14) node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
++0x26 perp_lookup::perp_book -> 0x276e000
++0x8a <perp_lookup::Core>::find -> 0x26f5c10
++0x12c perp_lookup::act -> 0x2bc0050
++0x1a2 core::ptr::drop_in_place::<perp_lookup::L1Err> -> 0x2c94f00
++0x1bd lib.rs:64:27 -> 0x644ac08
++0x1cc core::panicking::panic_bounds_check -> 0x64df620
+0x2c2e060 raw 441/464, outside RELA 440/440, 15 controls rejected
+bodies.bin b177645f141e9a433475bdf6e2fddb2ac2385ca3802c1fcac8a422b640874529
+records.json 8f7ef288b99cc1c889b39034dc4643497eafe121b93e83fc56deaa900c0686e8
+Two clean builds agree on section and RELAs. No placement.

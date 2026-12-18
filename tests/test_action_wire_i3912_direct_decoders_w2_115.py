@@ -31,7 +31,7 @@ class TestActionWireI3912Wave6(unittest.TestCase):
         self.assertGreaterEqual(len(ws), 69)
         self.assertGreaterEqual(sum(w["end"] - w["start"] for w in ws), 28801)
         for w in ws:
-            if w["component"] != "action-wire":
+            if w["component"] != "action-wire" and "L1Map" not in w["label"]:
                 self.assertIn(w.get("dependency"), ("vendored-crates", "rust-core", "rust-alloc", "rust-std"))
 
 

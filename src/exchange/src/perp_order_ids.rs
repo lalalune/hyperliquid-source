@@ -65,6 +65,11 @@ pub enum PerpInsertion<T = PerpBookOrder> {
     Rejected {
         error: OrderError,
         event: PerpRejection,
+        /// Makers that a crossing order unlinked before its rejection, with
+        /// their statuses. 0x58fc770 emits these records before the
+        /// rejection (RE-006-node115-whole-match-call).
+        removals: Vec<crate::perp_removal::PerpRemoval>,
+        statuses: Vec<crate::perp_status::PerpOrderStatus>,
     },
 }
 
@@ -169,7 +174,12 @@ impl Exchange {
                     },
                     status,
                 };
-                PerpInsertion::Rejected { error, event }
+                PerpInsertion::Rejected {
+                    error,
+                    event,
+                    removals: vec![],
+                    statuses: vec![],
+                }
             }
         };
         self.next_order_id = oid.saturating_add(1);

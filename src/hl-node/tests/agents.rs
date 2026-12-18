@@ -97,7 +97,9 @@ fn an_agent_cancels_the_order_of_its_owner_after_a_restart() {
         serve_info: true,
         serve_evm_rpc: false,
     };
-    let server = LocalHttpServer::start(Arc::new(RwLock::new(engine)), config).unwrap();
+    let root = engine.abci_state_root();
+    let engine = Arc::new(RwLock::new(engine));
+    let server = LocalHttpServer::start(Arc::clone(&engine), config).unwrap();
     let ask = |user| {
         let body = format!(r#"{{"type":"extraAgents","user":"{}"}}"#, format_hex_20(user));
         http_post(server.local_addr(), "/info", &body).unwrap().body
@@ -105,6 +107,25 @@ fn an_agent_cancels_the_order_of_its_owner_after_a_restart() {
     let (address, until) = (format_hex_20(&agent), NOW + 90 * 86_400_000);
     assert_eq!(ask(&owner), format!(r#"[{{"name":"bot","address":"{address}","validUntil":{until}}}]"#));
     assert_eq!(ask(&agent), "[]");
+    // A restored agent can resolve its owner even though it has no agents
+    // of its own. The fresh userRole lookup reads the reverse tracker.
+    let role = |user| {
+        let body = format!(r#"{{"type":"userRole","user":"{}"}}"#, format_hex_20(user));
+        http_post(server.local_addr(), "/info", &body).unwrap()
+    };
+    assert_ne!(owner, agent);
+    let reply = role(&agent);
+    assert_eq!(reply.status_code, 200, "{}", reply.body);
+    let hex = owner.map(|b| format!("{b:02x}")).concat();
+    assert_eq!(reply.body, format!(r#"{{"role":"agent","data":{{"user":"0x{hex}"}}}}"#));
+    // A reverse-map miss does not determine a role.
+    for other in [&owner, &[0; 20]] {
+        assert_eq!(role(other).status_code, 500);
+    }
+    for bad in [r#"{"type":"userRole"}"#, r#"{"type":"userRole","user":"0x07"}"#] {
+        assert_eq!(http_post(server.local_addr(), "/info", bad).unwrap().status_code, 422);
+    }
+    assert_eq!(engine.read().unwrap().abci_state_root(), root);
     server.stop();
     let _ = fs::remove_dir_all(&dir);
 }

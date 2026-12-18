@@ -1,0 +1,278 @@
+{
+ "id": "i3924-eth-rpc-json",
+ "component": "evm-rpc",
+ "dependency": "vendored-crates",
+ "source_kind": "upstream crate build",
+ "windows": [
+  {
+   "start": "0x14500d0",
+   "end": "0x1450253",
+   "symbol": "_ZN9const_hex12encode_inner",
+   "label": "Ethereum RPC JSON writer: const_hex::encode_inner"
+  },
+  {
+   "start": "0x1454dc0",
+   "end": "0x1454f43",
+   "symbol": "_ZN9const_hex12encode_inner",
+   "label": "Ethereum RPC JSON writer: const_hex::encode_inner"
+  },
+  {
+   "start": "0x16c1740",
+   "end": "0x16c182f",
+   "symbol": "_ZN16alloy_primitives4bits5serde107_\\$LT\\$impl\\$u20\\$serde_core\\.\\.ser\\.\\.Serialize\\$u20\\$for\\$u20\\$alloy_primitives\\.\\.bits\\.\\.fixed\\.\\.FixedBytes\\$LT\\$_\\$GT\\$\\$GT\\$9serialize",
+   "label": "Ethereum RPC JSON writer: alloy_primitives::bits::serde::<impl serde_core::ser::Serialize for alloy_primitives::bits::fixed::FixedBytes<_>>::serialize"
+  },
+  {
+   "start": "0x22cfd70",
+   "end": "0x22cff9d",
+   "symbol": "_ZN13alloy_eip77029auth_list1_102_\\$LT\\$impl\\$u20\\$serde_core\\.\\.ser\\.\\.Serialize\\$u20\\$for\\$u20\\$alloy_eip7702\\.\\.auth_list\\.\\.SignedAuthorization\\$GT\\$9serialize",
+   "label": "Ethereum RPC JSON writer: alloy_eip7702::auth_list::_::<impl serde_core::ser::Serialize for alloy_eip7702::auth_list::SignedAuthorization>::serialize"
+  },
+  {
+   "start": "0x2331790",
+   "end": "0x2331914",
+   "symbol": "_ZN88_\\$LT\\$serde_json\\.\\.ser\\.\\.Compound\\$LT\\$W\\$C\\$F\\$GT\\$\\$u20\\$as\\$u20\\$serde_core\\.\\.ser\\.\\.SerializeMap\\$GT\\$3end",
+   "label": "Ethereum RPC JSON writer: <serde_json::ser::Compound<W,F> as serde_core::ser::SerializeMap>::end"
+  },
+  {
+   "start": "0x250e2a0",
+   "end": "0x250e3f6",
+   "symbol": "_ZN105_\\$LT\\$serde\\.\\.private\\.\\.ser\\.\\.FlatMapSerializeStruct\\$LT\\$M\\$GT\\$\\$u20\\$as\\$u20\\$serde_core\\.\\.ser\\.\\.SerializeStruct\\$GT\\$15serialize_field",
+   "label": "Ethereum RPC JSON writer: <serde::private::ser::FlatMapSerializeStruct<M> as serde_core::ser::SerializeStruct>::serialize_field"
+  },
+  {
+   "start": "0x250e400",
+   "end": "0x250e56e",
+   "symbol": "_ZN105_\\$LT\\$serde\\.\\.private\\.\\.ser\\.\\.FlatMapSerializeStruct\\$LT\\$M\\$GT\\$\\$u20\\$as\\$u20\\$serde_core\\.\\.ser\\.\\.SerializeStruct\\$GT\\$15serialize_field",
+   "label": "Ethereum RPC JSON writer: <serde::private::ser::FlatMapSerializeStruct<M> as serde_core::ser::SerializeStruct>::serialize_field"
+  },
+  {
+   "start": "0x250e570",
+   "end": "0x250e627",
+   "symbol": "_ZN105_\\$LT\\$serde\\.\\.private\\.\\.ser\\.\\.FlatMapSerializeStruct\\$LT\\$M\\$GT\\$\\$u20\\$as\\$u20\\$serde_core\\.\\.ser\\.\\.SerializeStruct\\$GT\\$15serialize_field",
+   "label": "Ethereum RPC JSON writer: <serde::private::ser::FlatMapSerializeStruct<M> as serde_core::ser::SerializeStruct>::serialize_field"
+  },
+  {
+   "start": "0x250e630",
+   "end": "0x250e783",
+   "symbol": "_ZN105_\\$LT\\$serde\\.\\.private\\.\\.ser\\.\\.FlatMapSerializeStruct\\$LT\\$M\\$GT\\$\\$u20\\$as\\$u20\\$serde_core\\.\\.ser\\.\\.SerializeStruct\\$GT\\$15serialize_field",
+   "label": "Ethereum RPC JSON writer: <serde::private::ser::FlatMapSerializeStruct<M> as serde_core::ser::SerializeStruct>::serialize_field"
+  },
+  {
+   "start": "0x250e790",
+   "end": "0x250e8e9",
+   "symbol": "_ZN105_\\$LT\\$serde\\.\\.private\\.\\.ser\\.\\.FlatMapSerializeStruct\\$LT\\$M\\$GT\\$\\$u20\\$as\\$u20\\$serde_core\\.\\.ser\\.\\.SerializeStruct\\$GT\\$15serialize_field",
+   "label": "Ethereum RPC JSON writer: <serde::private::ser::FlatMapSerializeStruct<M> as serde_core::ser::SerializeStruct>::serialize_field"
+  },
+  {
+   "start": "0x250e8f0",
+   "end": "0x250ea55",
+   "symbol": "_ZN105_\\$LT\\$serde\\.\\.private\\.\\.ser\\.\\.FlatMapSerializeStruct\\$LT\\$M\\$GT\\$\\$u20\\$as\\$u20\\$serde_core\\.\\.ser\\.\\.SerializeStruct\\$GT\\$15serialize_field",
+   "label": "Ethereum RPC JSON writer: <serde::private::ser::FlatMapSerializeStruct<M> as serde_core::ser::SerializeStruct>::serialize_field"
+  },
+  {
+   "start": "0x250ea60",
+   "end": "0x250ebd4",
+   "symbol": "_ZN105_\\$LT\\$serde\\.\\.private\\.\\.ser\\.\\.FlatMapSerializeStruct\\$LT\\$M\\$GT\\$\\$u20\\$as\\$u20\\$serde_core\\.\\.ser\\.\\.SerializeStruct\\$GT\\$15serialize_field",
+   "label": "Ethereum RPC JSON writer: <serde::private::ser::FlatMapSerializeStruct<M> as serde_core::ser::SerializeStruct>::serialize_field"
+  },
+  {
+   "start": "0x250ebe0",
+   "end": "0x250ecc4",
+   "symbol": "_ZN105_\\$LT\\$serde\\.\\.private\\.\\.ser\\.\\.FlatMapSerializeStruct\\$LT\\$M\\$GT\\$\\$u20\\$as\\$u20\\$serde_core\\.\\.ser\\.\\.SerializeStruct\\$GT\\$15serialize_field",
+   "label": "Ethereum RPC JSON writer: <serde::private::ser::FlatMapSerializeStruct<M> as serde_core::ser::SerializeStruct>::serialize_field"
+  },
+  {
+   "start": "0x250ecd0",
+   "end": "0x250ee44",
+   "symbol": "_ZN105_\\$LT\\$serde\\.\\.private\\.\\.ser\\.\\.FlatMapSerializeStruct\\$LT\\$M\\$GT\\$\\$u20\\$as\\$u20\\$serde_core\\.\\.ser\\.\\.SerializeStruct\\$GT\\$15serialize_field",
+   "label": "Ethereum RPC JSON writer: <serde::private::ser::FlatMapSerializeStruct<M> as serde_core::ser::SerializeStruct>::serialize_field"
+  },
+  {
+   "start": "0x250ee50",
+   "end": "0x250efa5",
+   "symbol": "_ZN105_\\$LT\\$serde\\.\\.private\\.\\.ser\\.\\.FlatMapSerializeStruct\\$LT\\$M\\$GT\\$\\$u20\\$as\\$u20\\$serde_core\\.\\.ser\\.\\.SerializeStruct\\$GT\\$15serialize_field",
+   "label": "Ethereum RPC JSON writer: <serde::private::ser::FlatMapSerializeStruct<M> as serde_core::ser::SerializeStruct>::serialize_field"
+  },
+  {
+   "start": "0x250efb0",
+   "end": "0x250f11d",
+   "symbol": "_ZN105_\\$LT\\$serde\\.\\.private\\.\\.ser\\.\\.FlatMapSerializeStruct\\$LT\\$M\\$GT\\$\\$u20\\$as\\$u20\\$serde_core\\.\\.ser\\.\\.SerializeStruct\\$GT\\$15serialize_field",
+   "label": "Ethereum RPC JSON writer: <serde::private::ser::FlatMapSerializeStruct<M> as serde_core::ser::SerializeStruct>::serialize_field"
+  },
+  {
+   "start": "0x250f120",
+   "end": "0x250f1d7",
+   "symbol": "_ZN105_\\$LT\\$serde\\.\\.private\\.\\.ser\\.\\.FlatMapSerializeStruct\\$LT\\$M\\$GT\\$\\$u20\\$as\\$u20\\$serde_core\\.\\.ser\\.\\.SerializeStruct\\$GT\\$15serialize_field",
+   "label": "Ethereum RPC JSON writer: <serde::private::ser::FlatMapSerializeStruct<M> as serde_core::ser::SerializeStruct>::serialize_field"
+  },
+  {
+   "start": "0x25903d0",
+   "end": "0x2590520",
+   "symbol": "_ZN10serde_core3ser12SerializeMap15serialize_entry",
+   "label": "Ethereum RPC JSON writer: serde_core::ser::SerializeMap::serialize_entry"
+  },
+  {
+   "start": "0x2594ab0",
+   "end": "0x2594b8c",
+   "symbol": "_ZN10serde_core3ser12SerializeMap15serialize_entry",
+   "label": "Ethereum RPC JSON writer: serde_core::ser::SerializeMap::serialize_entry"
+  },
+  {
+   "start": "0x2595980",
+   "end": "0x2595afa",
+   "symbol": "_ZN10serde_core3ser12SerializeMap15serialize_entry",
+   "label": "Ethereum RPC JSON writer: serde_core::ser::SerializeMap::serialize_entry"
+  },
+  {
+   "start": "0x259a430",
+   "end": "0x259a56c",
+   "symbol": "_ZN10serde_core3ser12SerializeMap15serialize_entry",
+   "label": "Ethereum RPC JSON writer: serde_core::ser::SerializeMap::serialize_entry"
+  },
+  {
+   "start": "0x259d7b0",
+   "end": "0x259d88c",
+   "symbol": "_ZN10serde_core3ser12SerializeMap15serialize_entry",
+   "label": "Ethereum RPC JSON writer: serde_core::ser::SerializeMap::serialize_entry"
+  },
+  {
+   "start": "0x25a2fc0",
+   "end": "0x25a30f5",
+   "symbol": "_ZN10serde_core3ser12SerializeMap15serialize_entry",
+   "label": "Ethereum RPC JSON writer: serde_core::ser::SerializeMap::serialize_entry"
+  },
+  {
+   "start": "0x25a8c20",
+   "end": "0x25a8cf9",
+   "symbol": "_ZN10serde_core3ser12SerializeMap15serialize_entry",
+   "label": "Ethereum RPC JSON writer: serde_core::ser::SerializeMap::serialize_entry"
+  },
+  {
+   "start": "0x25ad180",
+   "end": "0x25ad2df",
+   "symbol": "_ZN10serde_core3ser12SerializeMap15serialize_entry",
+   "label": "Ethereum RPC JSON writer: serde_core::ser::SerializeMap::serialize_entry"
+  },
+  {
+   "start": "0x25b3530",
+   "end": "0x25b367f",
+   "symbol": "_ZN10serde_core3ser12SerializeMap15serialize_entry",
+   "label": "Ethereum RPC JSON writer: serde_core::ser::SerializeMap::serialize_entry"
+  },
+  {
+   "start": "0x25b8b70",
+   "end": "0x25b8c55",
+   "symbol": "_ZN10serde_core3ser12SerializeMap15serialize_entry",
+   "label": "Ethereum RPC JSON writer: serde_core::ser::SerializeMap::serialize_entry"
+  },
+  {
+   "start": "0x262d460",
+   "end": "0x262d5bf",
+   "symbol": "_ZN10serde_core3ser12SerializeMap15serialize_entry",
+   "label": "Ethereum RPC JSON writer: serde_core::ser::SerializeMap::serialize_entry"
+  },
+  {
+   "start": "0x262d5c0",
+   "end": "0x262d688",
+   "symbol": "_ZN99_\\$LT\\$serde\\.\\.private\\.\\.ser\\.\\.FlatMapSerializeMap\\$LT\\$M\\$GT\\$\\$u20\\$as\\$u20\\$serde_core\\.\\.ser\\.\\.SerializeMap\\$GT\\$15serialize_entry",
+   "label": "Ethereum RPC JSON writer: <serde::private::ser::FlatMapSerializeMap<M> as serde_core::ser::SerializeMap>::serialize_entry"
+  },
+  {
+   "start": "0x262d690",
+   "end": "0x262d7e0",
+   "symbol": "_ZN10serde_core3ser12SerializeMap15serialize_entry",
+   "label": "Ethereum RPC JSON writer: serde_core::ser::SerializeMap::serialize_entry"
+  },
+  {
+   "start": "0x262d8a0",
+   "end": "0x262d954",
+   "symbol": "_ZN99_\\$LT\\$serde\\.\\.private\\.\\.ser\\.\\.FlatMapSerializeMap\\$LT\\$M\\$GT\\$\\$u20\\$as\\$u20\\$serde_core\\.\\.ser\\.\\.SerializeMap\\$GT\\$15serialize_entry",
+   "label": "Ethereum RPC JSON writer: <serde::private::ser::FlatMapSerializeMap<M> as serde_core::ser::SerializeMap>::serialize_entry"
+  },
+  {
+   "start": "0x2967920",
+   "end": "0x29679f5",
+   "symbol": "_ZN11alloy_serde8quantity3opt9serialize",
+   "label": "Ethereum RPC JSON writer: alloy_serde::quantity::opt::serialize"
+  },
+  {
+   "start": "0x298af40",
+   "end": "0x298b04d",
+   "symbol": "_ZN16alloy_primitives4bits5serde107_\\$LT\\$impl\\$u20\\$serde_core\\.\\.ser\\.\\.Serialize\\$u20\\$for\\$u20\\$alloy_primitives\\.\\.bits\\.\\.fixed\\.\\.FixedBytes\\$LT\\$_\\$GT\\$\\$GT\\$9serialize",
+   "label": "Ethereum RPC JSON writer: alloy_primitives::bits::serde::<impl serde_core::ser::Serialize for alloy_primitives::bits::fixed::FixedBytes<_>>::serialize"
+  },
+  {
+   "start": "0x298b050",
+   "end": "0x298b14f",
+   "symbol": "_ZN16alloy_primitives4bits5serde107_\\$LT\\$impl\\$u20\\$serde_core\\.\\.ser\\.\\.Serialize\\$u20\\$for\\$u20\\$alloy_primitives\\.\\.bits\\.\\.fixed\\.\\.FixedBytes\\$LT\\$_\\$GT\\$\\$GT\\$9serialize",
+   "label": "Ethereum RPC JSON writer: alloy_primitives::bits::serde::<impl serde_core::ser::Serialize for alloy_primitives::bits::fixed::FixedBytes<_>>::serialize"
+  },
+  {
+   "start": "0x298b480",
+   "end": "0x298b759",
+   "symbol": "_ZN16alloy_primitives4bits5serde107_\\$LT\\$impl\\$u20\\$serde_core\\.\\.ser\\.\\.Serialize\\$u20\\$for\\$u20\\$alloy_primitives\\.\\.bits\\.\\.fixed\\.\\.FixedBytes\\$LT\\$_\\$GT\\$\\$GT\\$9serialize",
+   "label": "Ethereum RPC JSON writer: alloy_primitives::bits::serde::<impl serde_core::ser::Serialize for alloy_primitives::bits::fixed::FixedBytes<_>>::serialize"
+  },
+  {
+   "start": "0x298bcd0",
+   "end": "0x298be4b",
+   "symbol": "_ZN16alloy_primitives4bits5serde107_\\$LT\\$impl\\$u20\\$serde_core\\.\\.ser\\.\\.Serialize\\$u20\\$for\\$u20\\$alloy_primitives\\.\\.bits\\.\\.fixed\\.\\.FixedBytes\\$LT\\$_\\$GT\\$\\$GT\\$9serialize",
+   "label": "Ethereum RPC JSON writer: alloy_primitives::bits::serde::<impl serde_core::ser::Serialize for alloy_primitives::bits::fixed::FixedBytes<_>>::serialize"
+  },
+  {
+   "start": "0x298c310",
+   "end": "0x298c3fd",
+   "symbol": "_ZN16alloy_primitives4bits5serde107_\\$LT\\$impl\\$u20\\$serde_core\\.\\.ser\\.\\.Serialize\\$u20\\$for\\$u20\\$alloy_primitives\\.\\.bits\\.\\.fixed\\.\\.FixedBytes\\$LT\\$_\\$GT\\$\\$GT\\$9serialize",
+   "label": "Ethereum RPC JSON writer: alloy_primitives::bits::serde::<impl serde_core::ser::Serialize for alloy_primitives::bits::fixed::FixedBytes<_>>::serialize"
+  },
+  {
+   "start": "0x298c550",
+   "end": "0x298c63f",
+   "symbol": "_ZN16alloy_primitives4bits5serde107_\\$LT\\$impl\\$u20\\$serde_core\\.\\.ser\\.\\.Serialize\\$u20\\$for\\$u20\\$alloy_primitives\\.\\.bits\\.\\.fixed\\.\\.FixedBytes\\$LT\\$_\\$GT\\$\\$GT\\$9serialize",
+   "label": "Ethereum RPC JSON writer: alloy_primitives::bits::serde::<impl serde_core::ser::Serialize for alloy_primitives::bits::fixed::FixedBytes<_>>::serialize"
+  },
+  {
+   "start": "0x2a1a0b0",
+   "end": "0x2a1a0fd",
+   "symbol": "_ZN88_\\$LT\\$serde_json\\.\\.ser\\.\\.Compound\\$LT\\$W\\$C\\$F\\$GT\\$\\$u20\\$as\\$u20\\$serde_core\\.\\.ser\\.\\.SerializeMap\\$GT\\$3end",
+   "label": "Ethereum RPC JSON writer: <serde_json::ser::Compound<W,F> as serde_core::ser::SerializeMap>::end"
+  },
+  {
+   "start": "0x2a315b0",
+   "end": "0x2a31733",
+   "symbol": "_ZN9const_hex12encode_inner",
+   "label": "Ethereum RPC JSON writer: const_hex::encode_inner"
+  },
+  {
+   "start": "0x3d3f240",
+   "end": "0x3d3f32f",
+   "symbol": "_ZN16alloy_primitives4bits5serde107_\\$LT\\$impl\\$u20\\$serde_core\\.\\.ser\\.\\.Serialize\\$u20\\$for\\$u20\\$alloy_primitives\\.\\.bits\\.\\.fixed\\.\\.FixedBytes\\$LT\\$_\\$GT\\$\\$GT\\$9serialize",
+   "label": "Ethereum RPC JSON writer: alloy_primitives::bits::serde::<impl serde_core::ser::Serialize for alloy_primitives::bits::fixed::FixedBytes<_>>::serialize"
+  },
+  {
+   "start": "0x3d40850",
+   "end": "0x3d40b29",
+   "symbol": "_ZN16alloy_primitives4bits5serde107_\\$LT\\$impl\\$u20\\$serde_core\\.\\.ser\\.\\.Serialize\\$u20\\$for\\$u20\\$alloy_primitives\\.\\.bits\\.\\.fixed\\.\\.FixedBytes\\$LT\\$_\\$GT\\$\\$GT\\$9serialize",
+   "label": "Ethereum RPC JSON writer: alloy_primitives::bits::serde::<impl serde_core::ser::Serialize for alloy_primitives::bits::fixed::FixedBytes<_>>::serialize"
+  },
+  {
+   "start": "0x4592490",
+   "end": "0x4592613",
+   "symbol": "_ZN9const_hex12encode_inner",
+   "label": "Ethereum RPC JSON writer: const_hex::encode_inner"
+  },
+  {
+   "start": "0x58603e0",
+   "end": "0x5860563",
+   "symbol": "_ZN9const_hex12encode_inner",
+   "label": "Ethereum RPC JSON writer: const_hex::encode_inner"
+  },
+  {
+   "start": "0x5bdb900",
+   "end": "0x5bdba83",
+   "symbol": "_ZN9const_hex12encode_inner",
+   "label": "Ethereum RPC JSON writer: const_hex::encode_inner"
+  }
+ ]
+}

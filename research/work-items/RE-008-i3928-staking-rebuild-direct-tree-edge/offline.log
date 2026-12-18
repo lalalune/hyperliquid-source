@@ -1,0 +1,20 @@
+positive Rust checks: 0
+
+running 4 tests
+search comparisons=4794
+test closure_checks::exact_duplicate_position_and_missing_gap ... ok
+caller comparisons=18900
+test closure_checks::real_search_composes_with_parent_in_both_layouts ... ok
+direct Iter::Large ordered key/value/pointer checks=5266; 56 schedules
+test direct_edge_tests::direct_arm_keeps_forward_order_and_payload_identity ... ok
+tree pointer/value comparisons=76528; 224 schedules; clone and fused exhaustion checked
+test tree_callee_checks::cursor_front_back_clone_and_exhaustion ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+negative Rust checks: 101
+assertion `left == right` failed
+  left: 1
+ right: 0
+Two builds identical. Direct caller/tree edge: 826/826 + 537/537 nonrelocation bytes.
+Search 285 != 283; diagnostic placeholder unclosed; no full path identity.

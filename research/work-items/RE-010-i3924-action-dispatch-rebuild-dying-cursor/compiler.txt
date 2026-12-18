@@ -1,0 +1,217 @@
+
+work/worker18/dying-cursor/a.o:     file format elf64-x86-64
+
+
+Disassembly of section .text.dying_next:
+
+0000000000000000 <dying_next>:
+   0:	55                   	push   rbp
+   1:	41 57                	push   r15
+   3:	41 56                	push   r14
+   5:	41 55                	push   r13
+   7:	41 54                	push   r12
+   9:	53                   	push   rbx
+   a:	50                   	push   rax
+   b:	49 89 fd             	mov    r13,rdi
+   e:	48 8b 46 40          	mov    rax,QWORD PTR [rsi+0x40]
+  12:	48 85 c0             	test   rax,rax
+  15:	0f 84 d6 00 00 00    	je     f1 <dying_next+0xf1>
+  1b:	48 ff c8             	dec    rax
+  1e:	48 89 46 40          	mov    QWORD PTR [rsi+0x40],rax
+  22:	83 3e 01             	cmp    DWORD PTR [rsi],0x1
+  25:	0f 85 1f 03 00 00    	jne    34a <dying_next+0x34a>
+  2b:	48 8b 7e 08          	mov    rdi,QWORD PTR [rsi+0x8]
+  2f:	4c 8b 7e 10          	mov    r15,QWORD PTR [rsi+0x10]
+  33:	4c 8b 76 18          	mov    r14,QWORD PTR [rsi+0x18]
+  37:	48 85 ff             	test   rdi,rdi
+  3a:	0f 84 61 01 00 00    	je     1a1 <dying_next+0x1a1>
+  40:	0f b7 87 ee 01 00 00 	movzx  eax,WORD PTR [rdi+0x1ee]
+  47:	49 39 c6             	cmp    r14,rax
+  4a:	0f 83 ff 01 00 00    	jae    24f <dying_next+0x24f>
+  50:	49 89 fc             	mov    r12,rdi
+  53:	4d 85 ff             	test   r15,r15
+  56:	0f 84 59 02 00 00    	je     2b5 <dying_next+0x2b5>
+  5c:	4c 89 fa             	mov    rdx,r15
+  5f:	4b 8b 84 f4 f8 01 00 	mov    rax,QWORD PTR [r12+r14*8+0x1f8]
+  66:	00
+  67:	48 ff ca             	dec    rdx
+  6a:	0f 84 ae 01 00 00    	je     21e <dying_next+0x21e>
+  70:	49 8d 7f fe          	lea    rdi,[r15-0x2]
+  74:	89 d1                	mov    ecx,edx
+  76:	83 e1 07             	and    ecx,0x7
+  79:	48 83 ff 07          	cmp    rdi,0x7
+  7d:	72 58                	jb     d7 <dying_next+0xd7>
+  7f:	48 83 e2 f8          	and    rdx,0xfffffffffffffff8
+  83:	66 66 66 66 2e 0f 1f 	data16 data16 data16 cs nop WORD PTR [rax+rax*1+0x0]
+  8a:	84 00 00 00 00 00
+  90:	48 8b 80 f0 01 00 00 	mov    rax,QWORD PTR [rax+0x1f0]
+  97:	48 8b 80 f0 01 00 00 	mov    rax,QWORD PTR [rax+0x1f0]
+  9e:	48 8b 80 f0 01 00 00 	mov    rax,QWORD PTR [rax+0x1f0]
+  a5:	48 8b 80 f0 01 00 00 	mov    rax,QWORD PTR [rax+0x1f0]
+  ac:	48 8b 80 f0 01 00 00 	mov    rax,QWORD PTR [rax+0x1f0]
+  b3:	48 8b 80 f0 01 00 00 	mov    rax,QWORD PTR [rax+0x1f0]
+  ba:	48 8b 80 f0 01 00 00 	mov    rax,QWORD PTR [rax+0x1f0]
+  c1:	48 8b 80 f0 01 00 00 	mov    rax,QWORD PTR [rax+0x1f0]
+  c8:	48 83 c2 f8          	add    rdx,0xfffffffffffffff8
+  cc:	75 c2                	jne    90 <dying_next+0x90>
+  ce:	48 85 c9             	test   rcx,rcx
+  d1:	0f 84 47 01 00 00    	je     21e <dying_next+0x21e>
+  d7:	31 d2                	xor    edx,edx
+  d9:	0f 1f 80 00 00 00 00 	nop    DWORD PTR [rax+0x0]
+  e0:	48 8b 80 f0 01 00 00 	mov    rax,QWORD PTR [rax+0x1f0]
+  e7:	48 ff c9             	dec    rcx
+  ea:	75 f4                	jne    e0 <dying_next+0xe0>
+  ec:	e9 cb 01 00 00       	jmp    2bc <dying_next+0x2bc>
+  f1:	48 8b 06             	mov    rax,QWORD PTR [rsi]
+  f4:	48 8b 7e 08          	mov    rdi,QWORD PTR [rsi+0x8]
+  f8:	4c 8b 76 10          	mov    r14,QWORD PTR [rsi+0x10]
+  fc:	48 8b 4e 18          	mov    rcx,QWORD PTR [rsi+0x18]
+ 100:	48 c7 06 00 00 00 00 	mov    QWORD PTR [rsi],0x0
+ 107:	48 83 f8 01          	cmp    rax,0x1
+ 10b:	0f 85 fe 01 00 00    	jne    30f <dying_next+0x30f>
+ 111:	48 85 ff             	test   rdi,rdi
+ 114:	0f 85 c6 01 00 00    	jne    2e0 <dying_next+0x2e0>
+ 11a:	48 85 c9             	test   rcx,rcx
+ 11d:	0f 84 b7 01 00 00    	je     2da <dying_next+0x2da>
+ 123:	89 c8                	mov    eax,ecx
+ 125:	83 e0 07             	and    eax,0x7
+ 128:	4c 89 f7             	mov    rdi,r14
+ 12b:	48 83 f9 08          	cmp    rcx,0x8
+ 12f:	72 56                	jb     187 <dying_next+0x187>
+ 131:	48 83 e1 f8          	and    rcx,0xfffffffffffffff8
+ 135:	4c 89 f7             	mov    rdi,r14
+ 138:	0f 1f 84 00 00 00 00 	nop    DWORD PTR [rax+rax*1+0x0]
+ 13f:	00
+ 140:	48 8b 97 f0 01 00 00 	mov    rdx,QWORD PTR [rdi+0x1f0]
+ 147:	48 8b 92 f0 01 00 00 	mov    rdx,QWORD PTR [rdx+0x1f0]
+ 14e:	48 8b 92 f0 01 00 00 	mov    rdx,QWORD PTR [rdx+0x1f0]
+ 155:	48 8b 92 f0 01 00 00 	mov    rdx,QWORD PTR [rdx+0x1f0]
+ 15c:	48 8b 92 f0 01 00 00 	mov    rdx,QWORD PTR [rdx+0x1f0]
+ 163:	48 8b 92 f0 01 00 00 	mov    rdx,QWORD PTR [rdx+0x1f0]
+ 16a:	48 8b 92 f0 01 00 00 	mov    rdx,QWORD PTR [rdx+0x1f0]
+ 171:	48 8b ba f0 01 00 00 	mov    rdi,QWORD PTR [rdx+0x1f0]
+ 178:	48 83 c1 f8          	add    rcx,0xfffffffffffffff8
+ 17c:	75 c2                	jne    140 <dying_next+0x140>
+ 17e:	48 85 c0             	test   rax,rax
+ 181:	0f 84 56 01 00 00    	je     2dd <dying_next+0x2dd>
+ 187:	45 31 f6             	xor    r14d,r14d
+ 18a:	66 0f 1f 44 00 00    	nop    WORD PTR [rax+rax*1+0x0]
+ 190:	48 8b bf f0 01 00 00 	mov    rdi,QWORD PTR [rdi+0x1f0]
+ 197:	48 ff c8             	dec    rax
+ 19a:	75 f4                	jne    190 <dying_next+0x190>
+ 19c:	e9 3f 01 00 00       	jmp    2e0 <dying_next+0x2e0>
+ 1a1:	48 8d 46 10          	lea    rax,[rsi+0x10]
+ 1a5:	4d 85 f6             	test   r14,r14
+ 1a8:	74 7b                	je     225 <dying_next+0x225>
+ 1aa:	44 89 f1             	mov    ecx,r14d
+ 1ad:	83 e1 07             	and    ecx,0x7
+ 1b0:	4c 89 ff             	mov    rdi,r15
+ 1b3:	49 83 fe 08          	cmp    r14,0x8
+ 1b7:	72 57                	jb     210 <dying_next+0x210>
+ 1b9:	49 83 e6 f8          	and    r14,0xfffffffffffffff8
+ 1bd:	4c 89 ff             	mov    rdi,r15
+ 1c0:	48 8b 97 f0 01 00 00 	mov    rdx,QWORD PTR [rdi+0x1f0]
+ 1c7:	48 8b 92 f0 01 00 00 	mov    rdx,QWORD PTR [rdx+0x1f0]
+ 1ce:	48 8b 92 f0 01 00 00 	mov    rdx,QWORD PTR [rdx+0x1f0]
+ 1d5:	48 8b 92 f0 01 00 00 	mov    rdx,QWORD PTR [rdx+0x1f0]
+ 1dc:	48 8b 92 f0 01 00 00 	mov    rdx,QWORD PTR [rdx+0x1f0]
+ 1e3:	48 8b 92 f0 01 00 00 	mov    rdx,QWORD PTR [rdx+0x1f0]
+ 1ea:	48 8b 92 f0 01 00 00 	mov    rdx,QWORD PTR [rdx+0x1f0]
+ 1f1:	48 8b ba f0 01 00 00 	mov    rdi,QWORD PTR [rdx+0x1f0]
+ 1f8:	49 83 c6 f8          	add    r14,0xfffffffffffffff8
+ 1fc:	75 c2                	jne    1c0 <dying_next+0x1c0>
+ 1fe:	48 85 c9             	test   rcx,rcx
+ 201:	74 25                	je     228 <dying_next+0x228>
+ 203:	66 66 66 66 2e 0f 1f 	data16 data16 data16 cs nop WORD PTR [rax+rax*1+0x0]
+ 20a:	84 00 00 00 00 00
+ 210:	48 8b bf f0 01 00 00 	mov    rdi,QWORD PTR [rdi+0x1f0]
+ 217:	48 ff c9             	dec    rcx
+ 21a:	75 f4                	jne    210 <dying_next+0x210>
+ 21c:	eb 0a                	jmp    228 <dying_next+0x228>
+ 21e:	31 d2                	xor    edx,edx
+ 220:	e9 97 00 00 00       	jmp    2bc <dying_next+0x2bc>
+ 225:	4c 89 ff             	mov    rdi,r15
+ 228:	48 c7 06 01 00 00 00 	mov    QWORD PTR [rsi],0x1
+ 22f:	48 89 7e 08          	mov    QWORD PTR [rsi+0x8],rdi
+ 233:	0f 57 c0             	xorps  xmm0,xmm0
+ 236:	0f 11 00             	movups XMMWORD PTR [rax],xmm0
+ 239:	45 31 f6             	xor    r14d,r14d
+ 23c:	45 31 ff             	xor    r15d,r15d
+ 23f:	0f b7 87 ee 01 00 00 	movzx  eax,WORD PTR [rdi+0x1ee]
+ 246:	49 39 c6             	cmp    r14,rax
+ 249:	0f 82 01 fe ff ff    	jb     50 <dying_next+0x50>
+ 24f:	4c 89 2c 24          	mov    QWORD PTR [rsp],r13
+ 253:	49 89 f5             	mov    r13,rsi
+ 256:	bd f0 01 00 00       	mov    ebp,0x1f0
+ 25b:	48 8b 1d 00 00 00 00 	mov    rbx,QWORD PTR [rip+0x0]        # 262 <dying_next+0x262>
+			25e: R_X86_64_GOTPCREL	release_node-0x4
+ 262:	66 66 66 66 66 2e 0f 	data16 data16 data16 data16 cs nop WORD PTR [rax+rax*1+0x0]
+ 269:	1f 84 00 00 00 00 00
+ 270:	4c 8b 27             	mov    r12,QWORD PTR [rdi]
+ 273:	4d 85 e4             	test   r12,r12
+ 276:	0f 84 aa 00 00 00    	je     326 <dying_next+0x326>
+ 27c:	44 0f b7 b7 ec 01 00 	movzx  r14d,WORD PTR [rdi+0x1ec]
+ 283:	00
+ 284:	4d 85 ff             	test   r15,r15
+ 287:	be 50 02 00 00       	mov    esi,0x250
+ 28c:	48 0f 44 f5          	cmove  rsi,rbp
+ 290:	31 d2                	xor    edx,edx
+ 292:	ff d3                	call   rbx
+ 294:	49 ff c7             	inc    r15
+ 297:	4c 89 e7             	mov    rdi,r12
+ 29a:	66 45 3b b4 24 ee 01 	cmp    r14w,WORD PTR [r12+0x1ee]
+ 2a1:	00 00
+ 2a3:	73 cb                	jae    270 <dying_next+0x270>
+ 2a5:	4c 89 ee             	mov    rsi,r13
+ 2a8:	4c 8b 2c 24          	mov    r13,QWORD PTR [rsp]
+ 2ac:	4d 85 ff             	test   r15,r15
+ 2af:	0f 85 a7 fd ff ff    	jne    5c <dying_next+0x5c>
+ 2b5:	49 8d 56 01          	lea    rdx,[r14+0x1]
+ 2b9:	4c 89 e0             	mov    rax,r12
+ 2bc:	4d 89 65 00          	mov    QWORD PTR [r13+0x0],r12
+ 2c0:	4d 89 7d 08          	mov    QWORD PTR [r13+0x8],r15
+ 2c4:	4d 89 75 10          	mov    QWORD PTR [r13+0x10],r14
+ 2c8:	48 89 46 08          	mov    QWORD PTR [rsi+0x8],rax
+ 2cc:	48 c7 46 10 00 00 00 	mov    QWORD PTR [rsi+0x10],0x0
+ 2d3:	00
+ 2d4:	48 89 56 18          	mov    QWORD PTR [rsi+0x18],rdx
+ 2d8:	eb 3d                	jmp    317 <dying_next+0x317>
+ 2da:	4c 89 f7             	mov    rdi,r14
+ 2dd:	45 31 f6             	xor    r14d,r14d
+ 2e0:	bb f0 01 00 00       	mov    ebx,0x1f0
+ 2e5:	4c 8b 3d 00 00 00 00 	mov    r15,QWORD PTR [rip+0x0]        # 2ec <dying_next+0x2ec>
+			2e8: R_X86_64_GOTPCREL	release_node-0x4
+ 2ec:	0f 1f 40 00          	nop    DWORD PTR [rax+0x0]
+ 2f0:	4c 8b 27             	mov    r12,QWORD PTR [rdi]
+ 2f3:	4d 85 f6             	test   r14,r14
+ 2f6:	be 50 02 00 00       	mov    esi,0x250
+ 2fb:	48 0f 44 f3          	cmove  rsi,rbx
+ 2ff:	31 d2                	xor    edx,edx
+ 301:	41 ff d7             	call   r15
+ 304:	49 ff c6             	inc    r14
+ 307:	4c 89 e7             	mov    rdi,r12
+ 30a:	4d 85 e4             	test   r12,r12
+ 30d:	75 e1                	jne    2f0 <dying_next+0x2f0>
+ 30f:	49 c7 45 00 00 00 00 	mov    QWORD PTR [r13+0x0],0x0
+ 316:	00
+ 317:	48 83 c4 08          	add    rsp,0x8
+ 31b:	5b                   	pop    rbx
+ 31c:	41 5c                	pop    r12
+ 31e:	41 5d                	pop    r13
+ 320:	41 5e                	pop    r14
+ 322:	41 5f                	pop    r15
+ 324:	5d                   	pop    rbp
+ 325:	c3                   	ret
+ 326:	4d 85 ff             	test   r15,r15
+ 329:	b8 f0 01 00 00       	mov    eax,0x1f0
+ 32e:	be 50 02 00 00       	mov    esi,0x250
+ 333:	48 0f 44 f0          	cmove  rsi,rax
+ 337:	31 d2                	xor    edx,edx
+ 339:	ff 15 00 00 00 00    	call   QWORD PTR [rip+0x0]        # 33f <dying_next+0x33f>
+			33b: R_X86_64_GOTPCREL	release_node-0x4
+ 33f:	bf 02 00 00 00       	mov    edi,0x2
+ 344:	ff 15 00 00 00 00    	call   QWORD PTR [rip+0x0]        # 34a <dying_next+0x34a>
+			346: R_X86_64_GOTPCREL	cursor_failure-0x4
+ 34a:	bf 01 00 00 00       	mov    edi,0x1
+ 34f:	ff 15 00 00 00 00    	call   QWORD PTR [rip+0x0]        # 355 <dying_next+0x355>
+			351: R_X86_64_GOTPCREL	cursor_failure-0x4

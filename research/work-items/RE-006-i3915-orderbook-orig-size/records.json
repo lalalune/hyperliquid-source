@@ -1,0 +1,196 @@
+{
+  "node_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "caller_0x2c24420": "41f6c4017412b3014c89ef488b7424604c89fae888987bff",
+  "records": [
+    {
+      "start": 37608640,
+      "end": 37608845,
+      "source_offset": 0,
+      "source_body_sha256": "41e3eaf85af2eda5eff08ef349933f9b98feb2171a7906a28cbeb521bffc69bf",
+      "target_sha256": "44137602c2eae64942cc9a3ee181826ff6170e978a929d4e0e6ed2d26f36f43b",
+      "relocations": [
+        {
+          "offset": 102,
+          "kind": 4,
+          "width": 4,
+          "addend": -4,
+          "symbol": "<indexmap::map::core::IndexMapCore<u64, usize>>::get_index_of::<u64>",
+          "destination": "0x26f5c10"
+        },
+        {
+          "offset": 189,
+          "kind": 2,
+          "width": 4,
+          "addend": -4,
+          "symbol": "indexmap-2.10.0/src/map.rs",
+          "line": 762,
+          "column": 26,
+          "destination": "0x644ac08"
+        },
+        {
+          "offset": 201,
+          "kind": 9,
+          "width": 4,
+          "addend": -4,
+          "symbol": "core::panicking::panic_bounds_check",
+          "destination": "0x64df620",
+          "got_addend": "0x1680cbf"
+        }
+      ],
+      "comparison": {
+        "bytes": 205,
+        "raw_equal_bytes": 194,
+        "relocation_bytes": 12,
+        "non_relocation_bytes": 193,
+        "equal_non_relocation_bytes": 193,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          102,
+          103,
+          104,
+          189,
+          190,
+          191,
+          192,
+          201,
+          202,
+          203,
+          204
+        ],
+        "non_relocation_difference_offsets": []
+      },
+      "scope": "orderbook"
+    },
+    {
+      "start": 40852496,
+      "end": 40852740,
+      "source_offset": 0,
+      "source_body_sha256": "9b513b53586a48abd7850782e3686c1c3d9cff170dc4e47387a7cc28362c7ae6",
+      "target_sha256": "fd30cb8ea382eb0f9b75050f380e2b95c4acfbf90e76252b01ea138c6a32e22d",
+      "relocations": [
+        {
+          "offset": 174,
+          "kind": 2,
+          "width": 4,
+          "addend": -4,
+          "symbol": "hashbrown-0.15.2/src/raw/mod.rs",
+          "line": 89,
+          "column": 9,
+          "destination": "0x64379f0"
+        },
+        {
+          "offset": 180,
+          "kind": 9,
+          "width": 4,
+          "addend": -4,
+          "symbol": "core::panicking::panic_const::panic_const_add_overflow",
+          "destination": "0x64df520",
+          "got_addend": "0x1681da0"
+        },
+        {
+          "offset": 202,
+          "kind": 2,
+          "width": 4,
+          "addend": -4,
+          "symbol": "hashbrown-0.15.2/src/raw/mod.rs",
+          "line": 1886,
+          "column": 29,
+          "destination": "0x6437a08"
+        },
+        {
+          "offset": 208,
+          "kind": 9,
+          "width": 4,
+          "addend": -4,
+          "symbol": "core::panicking::panic_const::panic_const_add_overflow",
+          "destination": "0x64df520",
+          "got_addend": "0x1681da0"
+        },
+        {
+          "offset": 215,
+          "kind": 2,
+          "width": 4,
+          "addend": -4,
+          "symbol": "indexmap-2.10.0/src/map/core.rs",
+          "line": 59,
+          "column": 35,
+          "destination": "0x6437880"
+        },
+        {
+          "offset": 227,
+          "kind": 9,
+          "width": 4,
+          "addend": -4,
+          "symbol": "core::panicking::panic_bounds_check",
+          "destination": "0x64df620",
+          "got_addend": "0x1680cbf"
+        },
+        {
+          "offset": 234,
+          "kind": 2,
+          "width": 4,
+          "addend": -4,
+          "symbol": "hashbrown-0.15.2/src/raw/mod.rs",
+          "line": 88,
+          "column": 9,
+          "destination": "0x64379d8"
+        },
+        {
+          "offset": 240,
+          "kind": 9,
+          "width": 4,
+          "addend": -4,
+          "symbol": "core::panicking::panic_const::panic_const_add_overflow",
+          "destination": "0x64df520",
+          "got_addend": "0x1681da0"
+        }
+      ],
+      "comparison": {
+        "bytes": 244,
+        "raw_equal_bytes": 212,
+        "relocation_bytes": 32,
+        "non_relocation_bytes": 212,
+        "equal_non_relocation_bytes": 212,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          174,
+          175,
+          176,
+          177,
+          180,
+          181,
+          182,
+          183,
+          202,
+          203,
+          204,
+          205,
+          208,
+          209,
+          210,
+          211,
+          215,
+          216,
+          217,
+          218,
+          227,
+          228,
+          229,
+          230,
+          234,
+          235,
+          236,
+          237,
+          240,
+          241,
+          242,
+          243
+        ],
+        "non_relocation_difference_offsets": []
+      },
+      "scope": "vendored-crates (context only)"
+    }
+  ]
+}

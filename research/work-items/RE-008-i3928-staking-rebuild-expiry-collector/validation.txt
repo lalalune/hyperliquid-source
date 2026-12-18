@@ -1,0 +1,49 @@
+Reference HEAD: 75ac873a2a21732445f18a81b10253ae1b1e398e
+
+Commands and observed results (offline, assigned Boat checkout):
+make doctor verify > work/w36-new/doctor-verify.log 2>&1
+Baseline: doctor passed; verify failed, exit 2.
+make doctor verify > work/w36-new/final-doctor-verify.log 2>&1
+Final: make doctor verify: 2
+Pinned upstream binary, signature and public key match.
+python3 tools/verify_imports.py
+Verified 39 imported files and all pinned source repositories.
+python3 tools/verify_packets.py
+verify_packets: Packet file digest mismatch: ../../../src/node115-base/src/l1_map.rs
+make: *** [Makefile:14: verify] Error 1
+
+python3 -B research/work-items/RE-008-i3928-staking-rebuild-expiry-collector/replay.py
+PASS: 893-byte complete collector; 865/865 nonrelocation bytes; seven checked bindings.
+PASS: two path-distinct builds, 28000 collector + 1722 partial-iterator cases, three compiled mutations.
+PASS: 865 byte corruptions, 7 operand redirects, 7 wrong addends, 7 wrong symbols, truncated body.
+LIMIT: extra tree-step wrapper; helper/data/unwind and full-path identity remain open.
+
+python3 -B work/w36-new/isolated-a/research/work-items/RE-008-i3928-staking-rebuild-expiry-collector/replay.py
+PASS: 893-byte complete collector; 865/865 nonrelocation bytes; seven checked bindings.
+PASS: two path-distinct builds, 28000 collector + 1722 partial-iterator cases, three compiled mutations.
+PASS: 865 byte corruptions, 7 operand redirects, 7 wrong addends, 7 wrong symbols, truncated body.
+LIMIT: extra tree-step wrapper; helper/data/unwind and full-path identity remain open.
+
+python3 -B work/w36-new/isolated-b-longer-root/research/work-items/RE-008-i3928-staking-rebuild-expiry-collector/replay.py
+PASS: 893-byte complete collector; 865/865 nonrelocation bytes; seven checked bindings.
+PASS: two path-distinct builds, 28000 collector + 1722 partial-iterator cases, three compiled mutations.
+PASS: 865 byte corruptions, 7 operand redirects, 7 wrong addends, 7 wrong symbols, truncated body.
+LIMIT: extra tree-step wrapper; helper/data/unwind and full-path identity remain open.
+
+Python byte equality: results.json and original.tsv match packet in both isolated absolute roots.
+git diff --check: passed before staging (new files untracked).
+First staged diff check rejected a trailing space on the recorded ret instruction; trimmed raw instruction text and replay renderer before final checks.
+An early post-commit query attempted HEAD^ before a commit existed in the shallow checkout and failed; no history operation performed.
+No make reproduce: no inventory/literal interpretation. Full suite/catalogue assigned to coordinator.
+
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+GNU objdump (GNU Binutils for Ubuntu) 2.42
+
+After trimming disassembly trailing whitespace, all three full replays passed again; Python independently confirmed both isolated results.json and original.tsv match.
+Python 3.12.3; pyelftools 0.33; Capstone 5.0.7.

@@ -1,0 +1,10 @@
+$ census.py --register
+skipped {}
+verified {"bytes": 10608, "bytes vendored-crates": 10608, "distinct bodies": 3, "raw_equal_bytes": 9833, "references equal": 126, "references open": 39, "references same function": 39, "replaced": 0, "windows": 12, "windows vendored-crates": 12}
+registered 12 new windows, replaced 0
+$ python3 -m unittest tests/test_pretty_pair_writers_115.py tests/test_harness_rematch_115.py
+.......
+----------------------------------------------------------------------
+Ran 7 tests in 0.086s
+
+OK

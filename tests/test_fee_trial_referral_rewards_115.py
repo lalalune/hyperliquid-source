@@ -1,3 +1,5 @@
+import sys
+import subprocess
 import hashlib
 import json
 import struct
@@ -15,6 +17,13 @@ TEXT_VA = 0x1419300
 TEXT_OFF = 0x1418300
 RODATA_VA = 0x430400
 RODATA_OFF = 0x430400
+
+
+def setUpModule():
+    # The FDE index is generated, untracked output; a fresh checkout has none.
+    if not (ROOT / 'work/index/node-115-fde.tsv').is_file():
+        subprocess.run([sys.executable, 'tools/fde_extents.py', '--release', '115'],
+                       cwd=ROOT, check=True, capture_output=True)
 
 
 class TestFeeTrialReferralRewards115(unittest.TestCase):

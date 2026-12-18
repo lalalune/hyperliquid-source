@@ -327,11 +327,8 @@ impl Book {
             if book.oid_to_slot.contains_key(&order.oid) {
                 return Err(InsertError::DuplicateOid(order.oid));
             }
-            if let Some(cloid) = order.cloid
-                && book.cloid_tracker.contains_key(&(order.user, cloid))
-            {
-                return Err(InsertError::DuplicateCloid(cloid));
-            }
+            // #115 keeps orders that repeat an owner's client ID; the later
+            // row takes the tracker entry. `set_cloid_entry` restores others.
             book.rest(order, sink).map_err(InsertError::Slab)?;
         }
         Ok(book)
@@ -480,6 +477,27 @@ impl Book {
         self.slab.get(slot)
     }
 
+    /// Every client-ID tracker entry, sorted. An order that repeats an owner's
+    /// client ID can rest without an entry (RE-006-node115-whole-match-call).
+    pub fn cloid_entries(&self) -> BTreeMap<(UserAddress, [u8; 16]), u64> {
+        self.cloid_tracker.iter().map(|(&key, &oid)| (key, oid)).collect()
+    }
+
+    /// Point `(user, cloid)` at a resting order of that owner with that client
+    /// ID, or remove the entry. Used to restore a stored tracker. Returns
+    /// false, changing nothing, if `oid` names no such order.
+    pub fn set_cloid_entry(&mut self, user: UserAddress, cloid: [u8; 16], oid: Option<u64>) -> bool {
+        let Some(oid) = oid else {
+            self.cloid_tracker.remove(&(user, cloid));
+            return true;
+        };
+        let fits = self.get_order(oid).is_some_and(|o| o.user == user && o.cloid == Some(cloid));
+        if fits {
+            self.cloid_tracker.insert((user, cloid), oid);
+        }
+        fits
+    }
+
     /// Lookup resting order by `(user, cloid)` via `cloid_tracker`.
     #[inline]
     pub fn get_order_by_cloid(&self, user: &UserAddress, cloid: [u8; 16]) -> Option<&OrderRecord> {
@@ -586,11 +604,9 @@ impl Book {
         if self.oid_to_slot.contains_key(&req.oid) {
             return Err(price_cap_or(InsertError::DuplicateOid(req.oid)));
         }
-        if let Some(cloid) = req.cloid
-            && self.cloid_tracker.contains_key(&(req.user, cloid))
-        {
-            return Err(price_cap_or(InsertError::DuplicateCloid(cloid)));
-        }
+        // No client-ID test: 0x58fc770 and its callers 0x559c760, 0x5593810
+        // and 0x55f7090 never read the tracker, and a repeated ID rests
+        // (RE-006-node115-whole-match-call).
         if self.kind == BookKind::Perp
             && !req.reduce_only
             && let Some(oi_cap) = self.max_open_interest
@@ -820,11 +836,8 @@ impl Book {
         if self.oid_to_slot.contains_key(&req.oid) {
             return Err(InsertError::DuplicateOid(req.oid));
         }
-        if let Some(cloid) = req.cloid
-            && self.cloid_tracker.contains_key(&(req.user, cloid))
-        {
-            return Err(InsertError::DuplicateCloid(cloid));
-        }
+        // A repeated client ID rests: 0x58fc770 keeps both orders and the
+        // tracker names the newer one (RE-006-node115-whole-match-call).
         let key = req.side.signed_price_key(req.limit_px.raw());
         let record = OrderRecord {
             oid: req.oid,
@@ -924,13 +937,14 @@ impl Book {
             self.half_mut(side).remove(&key);
         }
         self.oid_to_slot.remove(&resting.oid);
-        if resting.reduce_only && let Some(ids) = self.reduce_only_orders.get_mut(&resting.user) {
-            ids.retain(|&(id, _)| id != resting.oid);
-            if ids.is_empty() {
-                self.reduce_only_orders.remove(&resting.user);
-            }
-        }
-        if let Some(cloid) = resting.cloid {
+        // The owner's reduce-only queue keeps the ID. Unlinking leaves it in
+        // place on node #115, and the next reconciliation drops missing
+        // orders (RE-006-node115-whole-match-call). An order displaced from
+        // the tracker by a newer one with the same client ID leaves the
+        // newer entry in place.
+        if let Some(cloid) = resting.cloid
+            && self.cloid_tracker.get(&(resting.user, cloid)) == Some(&resting.oid)
+        {
             self.cloid_tracker.remove(&(resting.user, cloid));
         }
         if let Some(slots) = self.user_slots.get_mut(&resting.user) {

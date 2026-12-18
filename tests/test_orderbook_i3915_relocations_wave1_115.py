@@ -48,7 +48,9 @@ class TestOrderbookRelocationsWave1115(unittest.TestCase):
         self.assertEqual(hashlib.sha256(placed_bytes).hexdigest(), comp["placed_bin_sha256"])
 
         reg = bp.load_registry(ROOT)
-        by_id = {w["id"]: w for w in reg["windows"]}
+        sys.path.append(str(ROOT / "research/work-items/RE-001-node115-function-owners"))
+        from moved import restore  # one window moved from orderbook to risk since
+        by_id = {w["id"]: w for w in restore(reg["windows"])}
         staged_windows = []
         for idx, rec in enumerate(comp["records"]):
             wid = rec["id"]

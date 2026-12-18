@@ -8,7 +8,8 @@ use std::sync::{Arc, Mutex, RwLock};
 
 use bincode_fork::{
     AllowedEnumVariants, Decode, DecodeError, DecoderImpl, IntegerType, SliceReader, encode_to_vec,
-    standard, wire_compat::u64_reader_state::Error as U64Error,
+    standard,
+    wire_compat::{u32_varint::ReadError as U32Error, u64_reader_state::Error as U64Error},
 };
 use net_utils::{
     ClientBlocksError, FramedTcpStream, GossipRpcRequest, GossipRpcResponse, GossipStatus,
@@ -18,7 +19,7 @@ use node115_base::bucket_guard::BucketGuard;
 use node115_base::time::{unix_millis, utc_now};
 pub use node115_client_block_success as wire;
 use node115_replay_wire_encoder::encode_client_blocks;
-use wire::{Client, replay_parent_projection, replay_retained_parent_link};
+use wire::{Client, Parent, replay_parent_projection, replay_retained_parent_link};
 
 use crate::NodeError;
 
@@ -30,7 +31,8 @@ pub use child::{
 
 pub const MAX_CLIENT_BLOCK_ROUNDS: u64 = 100;
 pub const CLIENT_BLOCK_CACHE_LIMIT: usize = 150_000;
-const REQUEST_LIMIT: u64 = 1_000;
+/// Maximum size of a gossip RPC request, before and after decompression.
+pub const REQUEST_LIMIT: u64 = 1_000;
 
 fn now_ms() -> u64 {
     unix_millis(&utc_now())
@@ -92,7 +94,7 @@ impl Counter {
 }
 
 #[derive(Debug)]
-pub(crate) struct GossipLimits {
+pub struct GossipLimits {
     ordinary: IpSemaphore,
     reserved: IpSemaphore,
     reserved_parent: Option<Ipv4Addr>,
@@ -123,6 +125,20 @@ impl GossipLimits {
         pool.try_acquire(ip.into()).map_err(|_| NodeError::PeerFull)
     }
 
+    /// Charge before taking a slot. Keep the permit for the whole RPC exchange.
+    pub fn admit_connection(&self, ip: Ipv4Addr) -> Result<IpSemaphorePermit, NodeError> {
+        // The outer counter drops the stream before decoding any request.
+        if self
+            .requests
+            .lock()
+            .unwrap()
+            .exceeds(ip, 1, 1_000, now_ms())
+        {
+            return Err(NodeError::PeerRateLimit);
+        }
+        self.try_permit(ip)
+    }
+
     pub(crate) fn receive(
         &self,
         listener: &TcpListener,
@@ -139,16 +155,7 @@ impl GossipLimits {
         let IpAddr::V4(ip) = addr.ip() else {
             return Err(rpc_error("gossip rpc requires IPv4"));
         };
-        // The outer counter drops the stream before decoding any request.
-        if self
-            .requests
-            .lock()
-            .unwrap()
-            .exceeds(ip, 1, 1_000, now_ms())
-        {
-            return Err(NodeError::PeerRateLimit);
-        }
-        let permit = self.try_permit(ip)?;
+        let permit = self.admit_connection(ip)?;
         let request = stream
             .recv_limited_bincode(REQUEST_LIMIT)
             .map_err(rpc_error)?;
@@ -186,7 +193,9 @@ impl GossipLimits {
         Ok(())
     }
 
-    pub(crate) fn range(
+    /// Charge an admissible inclusive span before consulting the retained bounds.
+    /// The bounds are the first parent round and the last available round.
+    pub fn range(
         &self,
         ip: Ipv4Addr,
         known_peer: bool,
@@ -313,6 +322,7 @@ impl GossipRpc {
 
 /// Decode the nested result without treating Client as a length-prefixed blob.
 /// The two outer discriminants count against the child decoder's budget.
+/// Certificate votes are returned in signer order with the last vote per signer.
 pub fn decode_client_blocks(
     body: &[u8],
     limit: u64,
@@ -338,7 +348,17 @@ fn decode_block_reply(
             decoder.bytes_read(),
         )
         .result
-        .map(Ok)
+        .map(|mut clients| {
+            // Preserve the original wire charges before projecting the native maps.
+            for client in &mut clients {
+                normalize_parent(&mut client.block.header.parent);
+                if let Some(proof) = &mut client.block.commit_proof {
+                    normalize_parent(&mut proof.header.parent);
+                    normalize_quorum(&mut proof.quorum_certificate);
+                }
+            }
+            Ok(clients)
+        })
         .map_err(client_payload_error),
         1 => ClientBlocksError::decode(&mut decoder)
             .map(Err)
@@ -358,22 +378,69 @@ fn decode_block_reply(
     .map(Some)
 }
 
-// 0x5824f3c reads the Client count with 0x5821250. The response reader
-// forwards that decode error, including the distinct short/long marker types.
+// #115 0x4de6470 and 0x4dbf950 sort stably on the 20-byte address.
+// Both compactors replace the retained row, including all its payload fields.
+fn normalize_votes<T>(rows: &mut Vec<T>, signer: impl Fn(&T) -> [u8; 20]) {
+    rows.sort_by_key(&signer);
+    rows.dedup_by(|later, kept| {
+        if signer(later) != signer(kept) {
+            return false;
+        }
+        std::mem::swap(kept, later);
+        true
+    });
+}
+
+fn normalize_quorum(qc: &mut wire::QuorumCertificate) {
+    normalize_votes(&mut qc.votes, |row| row.signer);
+}
+
+fn normalize_parent(parent: &mut Parent) {
+    match parent {
+        Parent::QuorumCertificate(qc) => normalize_quorum(qc),
+        Parent::Timeout {
+            certificate,
+            quorum_certificate,
+        } => {
+            normalize_quorum(&mut certificate.quorum_certificate);
+            normalize_votes(&mut certificate.votes, |row| row.signer);
+            if let Some(qc) = quorum_certificate {
+                normalize_quorum(qc);
+            }
+        }
+    }
+}
+
+// The count reader at 0x5824f3c and the parent tag at 0x59d5f80 propagate
+// scalar errors before any variant check. The latter names BlockParent.
 fn client_payload_error(error: wire::Error) -> NodeError {
     let fallback = || rpc_error(format!("client block decoding: {error:?}"));
-    let wire::Error::U64(scalar) = error else {
-        return fallback();
-    };
-    rpc_error(match scalar {
-        U64Error::Limit => DecodeError::LimitExceeded,
-        U64Error::UnexpectedEnd { additional } => DecodeError::UnexpectedEnd {
+    rpc_error(match error {
+        wire::Error::InvalidParentTag(found) => DecodeError::UnexpectedVariant {
+            type_name: "BlockParent",
+            allowed: &AllowedEnumVariants::Range { min: 0, max: 1 },
+            found,
+        },
+        wire::Error::U64(U64Error::Limit) | wire::Error::U32(U32Error::Limit) => {
+            DecodeError::LimitExceeded
+        }
+        wire::Error::U64(U64Error::UnexpectedEnd { additional })
+        | wire::Error::U32(U32Error::UnexpectedEnd { additional }) => DecodeError::UnexpectedEnd {
             additional: additional as usize,
         },
-        U64Error::Invalid {
+        wire::Error::U32(U32Error::Invalid { found_raw }) => {
+            let Some(found) = IntegerType::from_raw(found_raw) else {
+                return fallback();
+            };
+            DecodeError::InvalidIntegerType {
+                expected: IntegerType::U32,
+                found,
+            }
+        }
+        wire::Error::U64(U64Error::Invalid {
             expected_raw,
             found_raw,
-        } => {
+        }) => {
             let Some(expected) = IntegerType::from_raw(expected_raw) else {
                 return fallback();
             };
@@ -382,6 +449,7 @@ fn client_payload_error(error: wire::Error) -> NodeError {
             };
             DecodeError::InvalidIntegerType { expected, found }
         }
+        _ => return fallback(),
     })
 }
 

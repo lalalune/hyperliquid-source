@@ -1,0 +1,123 @@
+http 0.2.12 src/header/name.rs; original line numbers; MIT OR Apache-2.0
+62:     _priv: (),
+63: }
+64:
+65: macro_rules! standard_headers {
+66:     (
+67:         $(
+68:             $(#[$docs:meta])*
+69:             ($konst:ident, $upcase:ident, $name_bytes:literal);
+70:         )+
+71:     ) => {
+72:         #[derive(Debug, Clone, Copy, Eq, PartialEq, Hash)]
+73:         enum StandardHeader {
+74:             $(
+75:                 $konst,
+76:             )+
+77:         }
+78:
+79:         $(
+80:             $(#[$docs])*
+81:             pub const $upcase: HeaderName = HeaderName {
+82:                 inner: Repr::Standard(StandardHeader::$konst),
+83:             };
+84:         )+
+85:
+86:         impl StandardHeader {
+87:             #[inline]
+88:             fn as_str(&self) -> &'static str {
+89:                 match *self {
+90:                     // Safety: test_parse_standard_headers ensures these &[u8]s are &str-safe.
+91:                     $(
+92:                     StandardHeader::$konst => unsafe { std::str::from_utf8_unchecked( $name_bytes ) },
+93:                     )+
+94:                 }
+95:             }
+96:
+97:             const fn from_bytes(name_bytes: &[u8]) -> Option<StandardHeader> {
+98:                 match name_bytes {
+99:                     $(
+100:                         $name_bytes => Some(StandardHeader::$konst),
+101:                     )+
+102:                     _ => None,
+167:     (Accept, ACCEPT, b"accept");
+182:     (AcceptCharset, ACCEPT_CHARSET, b"accept-charset");
+210:     (AcceptEncoding, ACCEPT_ENCODING, b"accept-encoding");
+235:     (AcceptLanguage, ACCEPT_LANGUAGE, b"accept-language");
+245:     (AcceptRanges, ACCEPT_RANGES, b"accept-ranges");
+270:     (AccessControlAllowCredentials, ACCESS_CONTROL_ALLOW_CREDENTIALS, b"access-control-allow-credentials");
+286:     (AccessControlAllowHeaders, ACCESS_CONTROL_ALLOW_HEADERS, b"access-control-allow-headers");
+293:     (AccessControlAllowMethods, ACCESS_CONTROL_ALLOW_METHODS, b"access-control-allow-methods");
+297:     (AccessControlAllowOrigin, ACCESS_CONTROL_ALLOW_ORIGIN, b"access-control-allow-origin");
+301:     (AccessControlExposeHeaders, ACCESS_CONTROL_EXPOSE_HEADERS, b"access-control-expose-headers");
+304:     (AccessControlMaxAge, ACCESS_CONTROL_MAX_AGE, b"access-control-max-age");
+308:     (AccessControlRequestHeaders, ACCESS_CONTROL_REQUEST_HEADERS, b"access-control-request-headers");
+312:     (AccessControlRequestMethod, ACCESS_CONTROL_REQUEST_METHOD, b"access-control-request-method");
+320:     (Age, AGE, b"age");
+329:     (Allow, ALLOW, b"allow");
+332:     (AltSvc, ALT_SVC, b"alt-svc");
+338:     (Authorization, AUTHORIZATION, b"authorization");
+346:     (CacheControl, CACHE_CONTROL, b"cache-control");
+351:     (CacheStatus, CACHE_STATUS, b"cache-status");
+358:     (CdnCacheControl, CDN_CACHE_CONTROL, b"cdn-cache-control");
+373:     (Connection, CONNECTION, b"connection");
+393:     (ContentDisposition, CONTENT_DISPOSITION, b"content-disposition");
+405:     (ContentEncoding, CONTENT_ENCODING, b"content-encoding");
+420:     (ContentLanguage, CONTENT_LANGUAGE, b"content-language");
+426:     (ContentLength, CONTENT_LENGTH, b"content-length");
+439:     (ContentLocation, CONTENT_LOCATION, b"content-location");
+442:     (ContentRange, CONTENT_RANGE, b"content-range");
+450:     (ContentSecurityPolicy, CONTENT_SECURITY_POLICY, b"content-security-policy");
+458:     (ContentSecurityPolicyReportOnly, CONTENT_SECURITY_POLICY_REPORT_ONLY, b"content-security-policy-report-only");
+470:     (ContentType, CONTENT_TYPE, b"content-type");
+477:     (Cookie, COOKIE, b"cookie");
+483:     (Dnt, DNT, b"dnt");
+486:     (Date, DATE, b"date");
+502:     (Etag, ETAG, b"etag");
+521:     (Expect, EXPECT, b"expect");
+530:     (Expires, EXPIRES, b"expires");
+542:     (Forwarded, FORWARDED, b"forwarded");
+551:     (From, FROM, b"from");
+562:     (Host, HOST, b"host");
+587:     (IfMatch, IF_MATCH, b"if-match");
+604:     (IfModifiedSince, IF_MODIFIED_SINCE, b"if-modified-since");
+640:     (IfNoneMatch, IF_NONE_MATCH, b"if-none-match");
+656:     (IfRange, IF_RANGE, b"if-range");
+677:     (IfUnmodifiedSince, IF_UNMODIFIED_SINCE, b"if-unmodified-since");
+680:     (LastModified, LAST_MODIFIED, b"last-modified");
+684:     (Link, LINK, b"link");
+715:     (Location, LOCATION, b"location");
+719:     (MaxForwards, MAX_FORWARDS, b"max-forwards");
+727:     (Origin, ORIGIN, b"origin");
+735:     (Pragma, PRAGMA, b"pragma");
+753:     (ProxyAuthenticate, PROXY_AUTHENTICATE, b"proxy-authenticate");
+760:     (ProxyAuthorization, PROXY_AUTHORIZATION, b"proxy-authorization");
+768:     (PublicKeyPins, PUBLIC_KEY_PINS, b"public-key-pins");
+775:     (PublicKeyPinsReportOnly, PUBLIC_KEY_PINS_REPORT_ONLY, b"public-key-pins-report-only");
+785:     (Range, RANGE, b"range");
+793:     (Referer, REFERER, b"referer");
+797:     (ReferrerPolicy, REFERRER_POLICY, b"referrer-policy");
+801:     (Refresh, REFRESH, b"refresh");
+813:     (RetryAfter, RETRY_AFTER, b"retry-after");
+819:     (SecWebSocketAccept, SEC_WEBSOCKET_ACCEPT, b"sec-websocket-accept");
+826:     (SecWebSocketExtensions, SEC_WEBSOCKET_EXTENSIONS, b"sec-websocket-extensions");
+835:     (SecWebSocketKey, SEC_WEBSOCKET_KEY, b"sec-websocket-key");
+842:     (SecWebSocketProtocol, SEC_WEBSOCKET_PROTOCOL, b"sec-websocket-protocol");
+850:     (SecWebSocketVersion, SEC_WEBSOCKET_VERSION, b"sec-websocket-version");
+859:     (Server, SERVER, b"server");
+862:     (SetCookie, SET_COOKIE, b"set-cookie");
+865:     (StrictTransportSecurity, STRICT_TRANSPORT_SECURITY, b"strict-transport-security");
+875:     (Te, TE, b"te");
+879:     (Trailer, TRAILER, b"trailer");
+893:     (TransferEncoding, TRANSFER_ENCODING, b"transfer-encoding");
+897:     (UserAgent, USER_AGENT, b"user-agent");
+900:     (Upgrade, UPGRADE, b"upgrade");
+904:     (UpgradeInsecureRequests, UPGRADE_INSECURE_REQUESTS, b"upgrade-insecure-requests");
+916:     (Vary, VARY, b"vary");
+925:     (Via, VIA, b"via");
+933:     (Warning, WARNING, b"warning");
+937:     (WwwAuthenticate, WWW_AUTHENTICATE, b"www-authenticate");
+952:     (XContentTypeOptions, X_CONTENT_TYPE_OPTIONS, b"x-content-type-options");
+965:     (XDnsPrefetchControl, X_DNS_PREFETCH_CONTROL, b"x-dns-prefetch-control");
+975:     (XFrameOptions, X_FRAME_OPTIONS, b"x-frame-options");
+986:     (XXssProtection, X_XSS_PROTECTION, b"x-xss-protection");

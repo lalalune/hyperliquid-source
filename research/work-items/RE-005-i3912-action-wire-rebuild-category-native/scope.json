@@ -1,0 +1,38 @@
+{
+  "component": {
+    "id": "action-wire",
+    "name": "Action wire and signing",
+    "patterns": [
+      "l1/action/*",
+      "l1/action_delayer.rs"
+    ],
+    "depends_on": [
+      "serialization",
+      "foundation"
+    ],
+    "scope": "Action envelopes, signing payloads and delayed actions",
+    "first_task": "Recover tags, signing domains, replay checks and error precedence.",
+    "artifact": "node115",
+    "implementation_paths": [
+      "src/node115-signed-action-four-field",
+      "src/node115-usd-class-transfer",
+      "src/node115-action-admission-binding",
+      "src/node115-action-any-reader",
+      "src/node115-action-enum-variant-matchers",
+      "src/node115-governance-codec",
+      "src/node115-msgpack-number-identifier",
+      "src/node115-noop-preimage",
+      "src/node115-twap-action-wire",
+      "src/node115-twap-cancel-signing-input",
+      "src/node115-vote-choice-weight",
+      "src/action-wire",
+      "src/node115-alt-trading-action-serialize",
+      "src/node115-alt-trading-action-deserialize"
+    ]
+  },
+  "seed": {
+    "binary_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+    "status": "No inferred reference-address seeds. Use node115 work-item records and its authenticated FDE index.",
+    "items": []
+  }
+}

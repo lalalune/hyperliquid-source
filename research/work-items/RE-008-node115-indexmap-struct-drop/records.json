@@ -1,0 +1,1637 @@
+{
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "toolchain": "rustc 1.95.0",
+ "note": "bodies.bin holds harness bodies with every relocation field zeroed; no #115 bytes are copied into it",
+ "records": [
+  {
+   "start": 25834208,
+   "end": 25834436,
+   "start_va": "0x18a32e0",
+   "label": "core (rustc 1.95.0) drop_in_place of a struct with 64 plain bytes at 0x0, an IndexMap of 64-byte buckets without drop at 0x40 (hashbrown 0.15.2 indices at 0x58) and an Option<Vec> of 80-byte plain rows at 0x88, dropped first [layout-equivalent representative] (0x18a32e0)",
+   "component": "foundation",
+   "dependency": "rust-core",
+   "context": "one of 12 byte-identical copies (shape 659ffef6ae); the type is decoded and dropped by L1 state code, for example the rmp-serde exchange state decoder 0x1850600 and ABCI state load",
+   "call_sites": [
+    "0x1855821",
+    "0x185d364",
+    "0x185de9d",
+    "0x185f15d"
+   ],
+   "source_symbol": "_ZN4core3ptr48drop_in_place$LT$indexmap_struct_drop..Outer$GT$17hc65207f910d1f2b8E",
+   "source_offset": 0,
+   "source_body_sha256": "659ffef6aed42d9c62bb9f820dfdbe7ef2b1c55ce5ee0cf7070a84056a40a6b8",
+   "target_body_sha256": "f04703a96d67b2c9a7b8dadada07da96a5a742f8036a2b801cfd21df6f0d545b",
+   "comparison": {
+    "bytes": 228,
+    "raw_equal_bytes": 196,
+    "relocation_bytes": 32,
+    "non_relocation_bytes": 196,
+    "equal_non_relocation_bytes": 196,
+    "raw_equal": false,
+    "relocation_qualified": true
+   },
+   "destinations": [
+    "+0x39 got _rjem_sdallocx -> slot 0x64df4a0 RELATIVE 0x635de30 (165 B)",
+    "+0x7c got _rjem_sdallocx -> slot 0x64df4a0 RELATIVE 0x635de30 (165 B)",
+    "+0x9c got _rjem_sdallocx -> slot 0x64df4a0 RELATIVE 0x635de30 (165 B)",
+    "+0xab data '00000000000000004500000000000000b909000009000000', 24 B, 1 pointer fields not compared, at 0x64459b0: equal",
+    "+0xb4 data '00000000000000004500000000000000a90000002b000000', 24 B, 1 pointer fields not compared, at 0x6445938: equal",
+    "+0xba got _RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow -> slot 0x64df520 RELATIVE 0x1681da0 (25 B)",
+    "+0xd8 got _rjem_sdallocx -> slot 0x64df4a0 RELATIVE 0x635de30 (165 B)",
+    "+0xe0 code _Unwind_Resume -> PLT stub 0x63f0a50 of the same dynamic symbol"
+   ],
+   "relocations": [
+    {
+     "offset": 57,
+     "type": 9,
+     "width": 4,
+     "addend": 0,
+     "meaning": {
+      "kind": "got",
+      "symbol": "_rjem_sdallocx",
+      "addend": -4
+     }
+    },
+    {
+     "offset": 124,
+     "type": 9,
+     "width": 4,
+     "addend": 0,
+     "meaning": {
+      "kind": "got",
+      "symbol": "_rjem_sdallocx",
+      "addend": -4
+     }
+    },
+    {
+     "offset": 156,
+     "type": 9,
+     "width": 4,
+     "addend": 0,
+     "meaning": {
+      "kind": "got",
+      "symbol": "_rjem_sdallocx",
+      "addend": -4
+     }
+    },
+    {
+     "offset": 171,
+     "type": 2,
+     "width": 4,
+     "addend": 0,
+     "meaning": {
+      "kind": "data",
+      "symbol": "anon.4dbce0e35fe3284eb7204a7de4d535f7.4.llvm.739656659424356673",
+      "addend": -4,
+      "bytes": "00000000000000004500000000000000b909000009000000",
+      "pointers": [
+       0
+      ]
+     }
+    },
+    {
+     "offset": 180,
+     "type": 2,
+     "width": 4,
+     "addend": 0,
+     "meaning": {
+      "kind": "data",
+      "symbol": "anon.4dbce0e35fe3284eb7204a7de4d535f7.2.llvm.739656659424356673",
+      "addend": -4,
+      "bytes": "00000000000000004500000000000000a90000002b000000",
+      "pointers": [
+       0
+      ]
+     }
+    },
+    {
+     "offset": 186,
+     "type": 9,
+     "width": 4,
+     "addend": 0,
+     "meaning": {
+      "kind": "got",
+      "symbol": "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow",
+      "addend": -4
+     }
+    },
+    {
+     "offset": 216,
+     "type": 9,
+     "width": 4,
+     "addend": 0,
+     "meaning": {
+      "kind": "got",
+      "symbol": "_rjem_sdallocx",
+      "addend": -4
+     }
+    },
+    {
+     "offset": 224,
+     "type": 4,
+     "width": 4,
+     "addend": 0,
+     "meaning": {
+      "kind": "code",
+      "symbol": "_Unwind_Resume",
+      "addend": -4
+     }
+    }
+   ]
+  },
+  {
+   "start": 31134640,
+   "end": 31134868,
+   "start_va": "0x1db13b0",
+   "label": "core (rustc 1.95.0) drop_in_place of a struct with 64 plain bytes at 0x0, an IndexMap of 64-byte buckets without drop at 0x40 (hashbrown 0.15.2 indices at 0x58) and an Option<Vec> of 80-byte plain rows at 0x88, dropped first [layout-equivalent representative] (0x1db13b0)",
+   "component": "foundation",
+   "dependency": "rust-core",
+   "context": "one of 12 byte-identical copies (shape 659ffef6ae); the type is decoded and dropped by L1 state code, for example the rmp-serde exchange state decoder 0x1850600 and ABCI state load",
+   "call_sites": [
+    "0x1d86618",
+    "0x1d901ec",
+    "0x1d90e14",
+    "0x1d92138"
+   ],
+   "source_symbol": "_ZN4core3ptr48drop_in_place$LT$indexmap_struct_drop..Outer$GT$17hc65207f910d1f2b8E",
+   "source_offset": 0,
+   "source_body_sha256": "659ffef6aed42d9c62bb9f820dfdbe7ef2b1c55ce5ee0cf7070a84056a40a6b8",
+   "target_body_sha256": "fb2bf20e5a0d56c2872deeeadcdb4ba554fa06d223570861e0b198336e35161b",
+   "comparison": {
+    "bytes": 228,
+    "raw_equal_bytes": 196,
+    "relocation_bytes": 32,
+    "non_relocation_bytes": 196,
+    "equal_non_relocation_bytes": 196,
+    "raw_equal": false,
+    "relocation_qualified": true
+   },
+   "destinations": [
+    "+0x39 got _rjem_sdallocx -> slot 0x64df4a0 RELATIVE 0x635de30 (165 B)",
+    "+0x7c got _rjem_sdallocx -> slot 0x64df4a0 RELATIVE 0x635de30 (165 B)",
+    "+0x9c got _rjem_sdallocx -> slot 0x64df4a0 RELATIVE 0x635de30 (165 B)",
+    "+0xab data '00000000000000004500000000000000b909000009000000', 24 B, 1 pointer fields not compared, at 0x64459b0: equal",
+    "+0xb4 data '00000000000000004500000000000000a90000002b000000', 24 B, 1 pointer fields not compared, at 0x6445938: equal",
+    "+0xba got _RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow -> slot 0x64df520 RELATIVE 0x1681da0 (25 B)",
+    "+0xd8 got _rjem_sdallocx -> slot 0x64df4a0 RELATIVE 0x635de30 (165 B)",
+    "+0xe0 code _Unwind_Resume -> PLT stub 0x63f0a50 of the same dynamic symbol"
+   ],
+   "relocations": [
+    {
+     "offset": 57,
+     "type": 9,
+     "width": 4,
+     "addend": 0,
+     "meaning": {
+      "kind": "got",
+      "symbol": "_rjem_sdallocx",
+      "addend": -4
+     }
+    },
+    {
+     "offset": 124,
+     "type": 9,
+     "width": 4,
+     "addend": 0,
+     "meaning": {
+      "kind": "got",
+      "symbol": "_rjem_sdallocx",
+      "addend": -4
+     }
+    },
+    {
+     "offset": 156,
+     "type": 9,
+     "width": 4,
+     "addend": 0,
+     "meaning": {
+      "kind": "got",
+      "symbol": "_rjem_sdallocx",
+      "addend": -4
+     }
+    },
+    {
+     "offset": 171,
+     "type": 2,
+     "width": 4,
+     "addend": 0,
+     "meaning": {
+      "kind": "data",
+      "symbol": "anon.4dbce0e35fe3284eb7204a7de4d535f7.4.llvm.739656659424356673",
+      "addend": -4,
+      "bytes": "00000000000000004500000000000000b909000009000000",
+      "pointers": [
+       0
+      ]
+     }
+    },
+    {
+     "offset": 180,
+     "type": 2,
+     "width": 4,
+     "addend": 0,
+     "meaning": {
+      "kind": "data",
+      "symbol": "anon.4dbce0e35fe3284eb7204a7de4d535f7.2.llvm.739656659424356673",
+      "addend": -4,
+      "bytes": "00000000000000004500000000000000a90000002b000000",
+      "pointers": [
+       0
+      ]
+     }
+    },
+    {
+     "offset": 186,
+     "type": 9,
+     "width": 4,
+     "addend": 0,
+     "meaning": {
+      "kind": "got",
+      "symbol": "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow",
+      "addend": -4
+     }
+    },
+    {
+     "offset": 216,
+     "type": 9,
+     "width": 4,
+     "addend": 0,
+     "meaning": {
+      "kind": "got",
+      "symbol": "_rjem_sdallocx",
+      "addend": -4
+     }
+    },
+    {
+     "offset": 224,
+     "type": 4,
+     "width": 4,
+     "addend": 0,
+     "meaning": {
+      "kind": "code",
+      "symbol": "_Unwind_Resume",
+      "addend": -4
+     }
+    }
+   ]
+  },
+  {
+   "start": 44799296,
+   "end": 44799524,
+   "start_va": "0x2ab9540",
+   "label": "core (rustc 1.95.0) drop_in_place of a struct with 64 plain bytes at 0x0, an IndexMap of 64-byte buckets without drop at 0x40 (hashbrown 0.15.2 indices at 0x58) and an Option<Vec> of 80-byte plain rows at 0x88, dropped first [layout-equivalent representative] (0x2ab9540)",
+   "component": "foundation",
+   "dependency": "rust-core",
+   "context": "one of 12 byte-identical copies (shape 659ffef6ae); the type is decoded and dropped by L1 state code, for example the rmp-serde exchange state decoder 0x1850600 and ABCI state load",
+   "call_sites": [
+    "0x2aa081d",
+    "0x2aa0c8e",
+    "0x2ac433d",
+    "0x2ac47ae"
+   ],
+   "source_symbol": "_ZN4core3ptr48drop_in_place$LT$indexmap_struct_drop..Outer$GT$17hc65207f910d1f2b8E",
+   "source_offset": 0,
+   "source_body_sha256": "659ffef6aed42d9c62bb9f820dfdbe7ef2b1c55ce5ee0cf7070a84056a40a6b8",
+   "target_body_sha256": "80f445f6f44d6f0ed4b0bae4512b8c84a92792a4fe2aad2969d270eb7d892d87",
+   "comparison": {
+    "bytes": 228,
+    "raw_equal_bytes": 196,
+    "relocation_bytes": 32,
+    "non_relocation_bytes": 196,
+    "equal_non_relocation_bytes": 196,
+    "raw_equal": false,
+    "relocation_qualified": true
+   },
+   "destinations": [
+    "+0x39 got _rjem_sdallocx -> slot 0x64df4a0 RELATIVE 0x635de30 (165 B)",
+    "+0x7c got _rjem_sdallocx -> slot 0x64df4a0 RELATIVE 0x635de30 (165 B)",
+    "+0x9c got _rjem_sdallocx -> slot 0x64df4a0 RELATIVE 0x635de30 (165 B)",
+    "+0xab data '00000000000000004500000000000000b909000009000000', 24 B, 1 pointer fields not compared, at 0x64459b0: equal",
+    "+0xb4 data '00000000000000004500000000000000a90000002b000000', 24 B, 1 pointer fields not compared, at 0x6445938: equal",
+    "+0xba got _RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow -> slot 0x64df520 RELATIVE 0x1681da0 (25 B)",
+    "+0xd8 got _rjem_sdallocx -> slot 0x64df4a0 RELATIVE 0x635de30 (165 B)",
+    "+0xe0 code _Unwind_Resume -> PLT stub 0x63f0a50 of the same dynamic symbol"
+   ],
+   "relocations": [
+    {
+     "offset": 57,
+     "type": 9,
+     "width": 4,
+     "addend": 0,
+     "meaning": {
+      "kind": "got",
+      "symbol": "_rjem_sdallocx",
+      "addend": -4
+     }
+    },
+    {
+     "offset": 124,
+     "type": 9,
+     "width": 4,
+     "addend": 0,
+     "meaning": {
+      "kind": "got",
+      "symbol": "_rjem_sdallocx",
+      "addend": -4
+     }
+    },
+    {
+     "offset": 156,
+     "type": 9,
+     "width": 4,
+     "addend": 0,
+     "meaning": {
+      "kind": "got",
+      "symbol": "_rjem_sdallocx",
+      "addend": -4
+     }
+    },
+    {
+     "offset": 171,
+     "type": 2,
+     "width": 4,
+     "addend": 0,
+     "meaning": {
+      "kind": "data",
+      "symbol": "anon.4dbce0e35fe3284eb7204a7de4d535f7.4.llvm.739656659424356673",
+      "addend": -4,
+      "bytes": "00000000000000004500000000000000b909000009000000",
+      "pointers": [
+       0
+      ]
+     }
+    },
+    {
+     "offset": 180,
+     "type": 2,
+     "width": 4,
+     "addend": 0,
+     "meaning": {
+      "kind": "data",
+      "symbol": "anon.4dbce0e35fe3284eb7204a7de4d535f7.2.llvm.739656659424356673",
+      "addend": -4,
+      "bytes": "00000000000000004500000000000000a90000002b000000",
+      "pointers": [
+       0
+      ]
+     }
+    },
+    {
+     "offset": 186,
+     "type": 9,
+     "width": 4,
+     "addend": 0,
+     "meaning": {
+      "kind": "got",
+      "symbol": "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow",
+      "addend": -4
+     }
+    },
+    {
+     "offset": 216,
+     "type": 9,
+     "width": 4,
+     "addend": 0,
+     "meaning": {
+      "kind": "got",
+      "symbol": "_rjem_sdallocx",
+      "addend": -4
+     }
+    },
+    {
+     "offset": 224,
+     "type": 4,
+     "width": 4,
+     "addend": 0,
+     "meaning": {
+      "kind": "code",
+      "symbol": "_Unwind_Resume",
+      "addend": -4
+     }
+    }
+   ]
+  },
+  {
+   "start": 46780672,
+   "end": 46780900,
+   "start_va": "0x2c9d100",
+   "label": "core (rustc 1.95.0) drop_in_place of a struct with 64 plain bytes at 0x0, an IndexMap of 64-byte buckets without drop at 0x40 (hashbrown 0.15.2 indices at 0x58) and an Option<Vec> of 80-byte plain rows at 0x88, dropped first [layout-equivalent representative] (0x2c9d100)",
+   "component": "foundation",
+   "dependency": "rust-core",
+   "context": "one of 12 byte-identical copies (shape 659ffef6ae); the type is decoded and dropped by L1 state code, for example the rmp-serde exchange state decoder 0x1850600 and ABCI state load",
+   "call_sites": [
+    "0x2c88a9d",
+    "0x2c88f11",
+    "0x2ca76ed",
+    "0x2ca7b5e"
+   ],
+   "source_symbol": "_ZN4core3ptr48drop_in_place$LT$indexmap_struct_drop..Outer$GT$17hc65207f910d1f2b8E",
+   "source_offset": 0,
+   "source_body_sha256": "659ffef6aed42d9c62bb9f820dfdbe7ef2b1c55ce5ee0cf7070a84056a40a6b8",
+   "target_body_sha256": "7ba617786a2ca3fc8fb538bd5276d54ca229cda39977f4eb42a2b2cc46e34da4",
+   "comparison": {
+    "bytes": 228,
+    "raw_equal_bytes": 197,
+    "relocation_bytes": 32,
+    "non_relocation_bytes": 196,
+    "equal_non_relocation_bytes": 196,
+    "raw_equal": false,
+    "relocation_qualified": true
+   },
+   "destinations": [
+    "+0x39 got _rjem_sdallocx -> slot 0x64df4a0 RELATIVE 0x635de30 (165 B)",
+    "+0x7c got _rjem_sdallocx -> slot 0x64df4a0 RELATIVE 0x635de30 (165 B)",
+    "+0x9c got _rjem_sdallocx -> slot 0x64df4a0 RELATIVE 0x635de30 (165 B)",
+    "+0xab data '00000000000000004500000000000000b909000009000000', 24 B, 1 pointer fields not compared, at 0x64459b0: equal",
+    "+0xb4 data '00000000000000004500000000000000a90000002b000000', 24 B, 1 pointer fields not compared, at 0x6445938: equal",
+    "+0xba got _RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow -> slot 0x64df520 RELATIVE 0x1681da0 (25 B)",
+    "+0xd8 got _rjem_sdallocx -> slot 0x64df4a0 RELATIVE 0x635de30 (165 B)",
+    "+0xe0 code _Unwind_Resume -> PLT stub 0x63f0a50 of the same dynamic symbol"
+   ],
+   "relocations": [
+    {
+     "offset": 57,
+     "type": 9,
+     "width": 4,
+     "addend": 0,
+     "meaning": {
+      "kind": "got",
+      "symbol": "_rjem_sdallocx",
+      "addend": -4
+     }
+    },
+    {
+     "offset": 124,
+     "type": 9,
+     "width": 4,
+     "addend": 0,
+     "meaning": {
+      "kind": "got",
+      "symbol": "_rjem_sdallocx",
+      "addend": -4
+     }
+    },
+    {
+     "offset": 156,
+     "type": 9,
+     "width": 4,
+     "addend": 0,
+     "meaning": {
+      "kind": "got",
+      "symbol": "_rjem_sdallocx",
+      "addend": -4
+     }
+    },
+    {
+     "offset": 171,
+     "type": 2,
+     "width": 4,
+     "addend": 0,
+     "meaning": {
+      "kind": "data",
+      "symbol": "anon.4dbce0e35fe3284eb7204a7de4d535f7.4.llvm.739656659424356673",
+      "addend": -4,
+      "bytes": "00000000000000004500000000000000b909000009000000",
+      "pointers": [
+       0
+      ]
+     }
+    },
+    {
+     "offset": 180,
+     "type": 2,
+     "width": 4,
+     "addend": 0,
+     "meaning": {
+      "kind": "data",
+      "symbol": "anon.4dbce0e35fe3284eb7204a7de4d535f7.2.llvm.739656659424356673",
+      "addend": -4,
+      "bytes": "00000000000000004500000000000000a90000002b000000",
+      "pointers": [
+       0
+      ]
+     }
+    },
+    {
+     "offset": 186,
+     "type": 9,
+     "width": 4,
+     "addend": 0,
+     "meaning": {
+      "kind": "got",
+      "symbol": "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow",
+      "addend": -4
+     }
+    },
+    {
+     "offset": 216,
+     "type": 9,
+     "width": 4,
+     "addend": 0,
+     "meaning": {
+      "kind": "got",
+      "symbol": "_rjem_sdallocx",
+      "addend": -4
+     }
+    },
+    {
+     "offset": 224,
+     "type": 4,
+     "width": 4,
+     "addend": 0,
+     "meaning": {
+      "kind": "code",
+      "symbol": "_Unwind_Resume",
+      "addend": -4
+     }
+    }
+   ]
+  },
+  {
+   "start": 48220048,
+   "end": 48220276,
+   "start_va": "0x2dfc790",
+   "label": "core (rustc 1.95.0) drop_in_place of a struct with 64 plain bytes at 0x0, an IndexMap of 64-byte buckets without drop at 0x40 (hashbrown 0.15.2 indices at 0x58) and an Option<Vec> of 80-byte plain rows at 0x88, dropped first [layout-equivalent representative] (0x2dfc790)",
+   "component": "foundation",
+   "dependency": "rust-core",
+   "context": "one of 12 byte-identical copies (shape 659ffef6ae); the type is decoded and dropped by L1 state code, for example the rmp-serde exchange state decoder 0x1850600 and ABCI state load",
+   "call_sites": [
+    "0x2df27f1",
+    "0x2df2cea",
+    "0x2e0364d",
+    "0x2e03abe"
+   ],
+   "source_symbol": "_ZN4core3ptr48drop_in_place$LT$indexmap_struct_drop..Outer$GT$17hc65207f910d1f2b8E",
+   "source_offset": 0,
+   "source_body_sha256": "659ffef6aed42d9c62bb9f820dfdbe7ef2b1c55ce5ee0cf7070a84056a40a6b8",
+   "target_body_sha256": "df74087a81bfff526e812534cfd9668e89ec52cf6e29bcba6d576e15ca4e26a9",
+   "comparison": {
+    "bytes": 228,
+    "raw_equal_bytes": 196,
+    "relocation_bytes": 32,
+    "non_relocation_bytes": 196,
+    "equal_non_relocation_bytes": 196,
+    "raw_equal": false,
+    "relocation_qualified": true
+   },
+   "destinations": [
+    "+0x39 got _rjem_sdallocx -> slot 0x64df4a0 RELATIVE 0x635de30 (165 B)",
+    "+0x7c got _rjem_sdallocx -> slot 0x64df4a0 RELATIVE 0x635de30 (165 B)",
+    "+0x9c got _rjem_sdallocx -> slot 0x64df4a0 RELATIVE 0x635de30 (165 B)",
+    "+0xab data '00000000000000004500000000000000b909000009000000', 24 B, 1 pointer fields not compared, at 0x64459b0: equal",
+    "+0xb4 data '00000000000000004500000000000000a90000002b000000', 24 B, 1 pointer fields not compared, at 0x6445938: equal",
+    "+0xba got _RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow -> slot 0x64df520 RELATIVE 0x1681da0 (25 B)",
+    "+0xd8 got _rjem_sdallocx -> slot 0x64df4a0 RELATIVE 0x635de30 (165 B)",
+    "+0xe0 code _Unwind_Resume -> PLT stub 0x63f0a50 of the same dynamic symbol"
+   ],
+   "relocations": [
+    {
+     "offset": 57,
+     "type": 9,
+     "width": 4,
+     "addend": 0,
+     "meaning": {
+      "kind": "got",
+      "symbol": "_rjem_sdallocx",
+      "addend": -4
+     }
+    },
+    {
+     "offset": 124,
+     "type": 9,
+     "width": 4,
+     "addend": 0,
+     "meaning": {
+      "kind": "got",
+      "symbol": "_rjem_sdallocx",
+      "addend": -4
+     }
+    },
+    {
+     "offset": 156,
+     "type": 9,
+     "width": 4,
+     "addend": 0,
+     "meaning": {
+      "kind": "got",
+      "symbol": "_rjem_sdallocx",
+      "addend": -4
+     }
+    },
+    {
+     "offset": 171,
+     "type": 2,
+     "width": 4,
+     "addend": 0,
+     "meaning": {
+      "kind": "data",
+      "symbol": "anon.4dbce0e35fe3284eb7204a7de4d535f7.4.llvm.739656659424356673",
+      "addend": -4,
+      "bytes": "00000000000000004500000000000000b909000009000000",
+      "pointers": [
+       0
+      ]
+     }
+    },
+    {
+     "offset": 180,
+     "type": 2,
+     "width": 4,
+     "addend": 0,
+     "meaning": {
+      "kind": "data",
+      "symbol": "anon.4dbce0e35fe3284eb7204a7de4d535f7.2.llvm.739656659424356673",
+      "addend": -4,
+      "bytes": "00000000000000004500000000000000a90000002b000000",
+      "pointers": [
+       0
+      ]
+     }
+    },
+    {
+     "offset": 186,
+     "type": 9,
+     "width": 4,
+     "addend": 0,
+     "meaning": {
+      "kind": "got",
+      "symbol": "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow",
+      "addend": -4
+     }
+    },
+    {
+     "offset": 216,
+     "type": 9,
+     "width": 4,
+     "addend": 0,
+     "meaning": {
+      "kind": "got",
+      "symbol": "_rjem_sdallocx",
+      "addend": -4
+     }
+    },
+    {
+     "offset": 224,
+     "type": 4,
+     "width": 4,
+     "addend": 0,
+     "meaning": {
+      "kind": "code",
+      "symbol": "_Unwind_Resume",
+      "addend": -4
+     }
+    }
+   ]
+  },
+  {
+   "start": 50509456,
+   "end": 50509684,
+   "start_va": "0x302b690",
+   "label": "core (rustc 1.95.0) drop_in_place of a struct with 64 plain bytes at 0x0, an IndexMap of 64-byte buckets without drop at 0x40 (hashbrown 0.15.2 indices at 0x58) and an Option<Vec> of 80-byte plain rows at 0x88, dropped first [layout-equivalent representative] (0x302b690)",
+   "component": "foundation",
+   "dependency": "rust-core",
+   "context": "one of 12 byte-identical copies (shape 659ffef6ae); the type is decoded and dropped by L1 state code, for example the rmp-serde exchange state decoder 0x1850600 and ABCI state load",
+   "call_sites": [
+    "0x2fdc487",
+    "0x2fe4430",
+    "0x2fe4f86",
+    "0x2fe64d7"
+   ],
+   "source_symbol": "_ZN4core3ptr48drop_in_place$LT$indexmap_struct_drop..Outer$GT$17hc65207f910d1f2b8E",
+   "source_offset": 0,
+   "source_body_sha256": "659ffef6aed42d9c62bb9f820dfdbe7ef2b1c55ce5ee0cf7070a84056a40a6b8",
+   "target_body_sha256": "12b7ee17cc34daaa680998dfa85f15c2c49e71ea8faf94dfa7e740f092d826f4",
+   "comparison": {
+    "bytes": 228,
+    "raw_equal_bytes": 196,
+    "relocation_bytes": 32,
+    "non_relocation_bytes": 196,
+    "equal_non_relocation_bytes": 196,
+    "raw_equal": false,
+    "relocation_qualified": true
+   },
+   "destinations": [
+    "+0x39 got _rjem_sdallocx -> slot 0x64df4a0 RELATIVE 0x635de30 (165 B)",
+    "+0x7c got _rjem_sdallocx -> slot 0x64df4a0 RELATIVE 0x635de30 (165 B)",
+    "+0x9c got _rjem_sdallocx -> slot 0x64df4a0 RELATIVE 0x635de30 (165 B)",
+    "+0xab data '00000000000000004500000000000000b909000009000000', 24 B, 1 pointer fields not compared, at 0x647a820: equal",
+    "+0xb4 data '00000000000000004500000000000000a90000002b000000', 24 B, 1 pointer fields not compared, at 0x647a910: equal",
+    "+0xba got _RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow -> slot 0x64df520 RELATIVE 0x1681da0 (25 B)",
+    "+0xd8 got _rjem_sdallocx -> slot 0x64df4a0 RELATIVE 0x635de30 (165 B)",
+    "+0xe0 code _Unwind_Resume -> PLT stub 0x63f0a50 of the same dynamic symbol"
+   ],
+   "relocations": [
+    {
+     "offset": 57,
+     "type": 9,
+     "width": 4,
+     "addend": 0,
+     "meaning": {
+      "kind": "got",
+      "symbol": "_rjem_sdallocx",
+      "addend": -4
+     }
+    },
+    {
+     "offset": 124,
+     "type": 9,
+     "width": 4,
+     "addend": 0,
+     "meaning": {
+      "kind": "got",
+      "symbol": "_rjem_sdallocx",
+      "addend": -4
+     }
+    },
+    {
+     "offset": 156,
+     "type": 9,
+     "width": 4,
+     "addend": 0,
+     "meaning": {
+      "kind": "got",
+      "symbol": "_rjem_sdallocx",
+      "addend": -4
+     }
+    },
+    {
+     "offset": 171,
+     "type": 2,
+     "width": 4,
+     "addend": 0,
+     "meaning": {
+      "kind": "data",
+      "symbol": "anon.4dbce0e35fe3284eb7204a7de4d535f7.4.llvm.739656659424356673",
+      "addend": -4,
+      "bytes": "00000000000000004500000000000000b909000009000000",
+      "pointers": [
+       0
+      ]
+     }
+    },
+    {
+     "offset": 180,
+     "type": 2,
+     "width": 4,
+     "addend": 0,
+     "meaning": {
+      "kind": "data",
+      "symbol": "anon.4dbce0e35fe3284eb7204a7de4d535f7.2.llvm.739656659424356673",
+      "addend": -4,
+      "bytes": "00000000000000004500000000000000a90000002b000000",
+      "pointers": [
+       0
+      ]
+     }
+    },
+    {
+     "offset": 186,
+     "type": 9,
+     "width": 4,
+     "addend": 0,
+     "meaning": {
+      "kind": "got",
+      "symbol": "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow",
+      "addend": -4
+     }
+    },
+    {
+     "offset": 216,
+     "type": 9,
+     "width": 4,
+     "addend": 0,
+     "meaning": {
+      "kind": "got",
+      "symbol": "_rjem_sdallocx",
+      "addend": -4
+     }
+    },
+    {
+     "offset": 224,
+     "type": 4,
+     "width": 4,
+     "addend": 0,
+     "meaning": {
+      "kind": "code",
+      "symbol": "_Unwind_Resume",
+      "addend": -4
+     }
+    }
+   ]
+  },
+  {
+   "start": 64024176,
+   "end": 64024404,
+   "start_va": "0x3d0ee70",
+   "label": "core (rustc 1.95.0) drop_in_place of a struct with 64 plain bytes at 0x0, an IndexMap of 64-byte buckets without drop at 0x40 (hashbrown 0.15.2 indices at 0x58) and an Option<Vec> of 80-byte plain rows at 0x88, dropped first [layout-equivalent representative] (0x3d0ee70)",
+   "component": "foundation",
+   "dependency": "rust-core",
+   "context": "one of 12 byte-identical copies (shape 659ffef6ae); the type is decoded and dropped by L1 state code, for example the rmp-serde exchange state decoder 0x1850600 and ABCI state load",
+   "call_sites": [
+    "0x3c2f357",
+    "0x3cf197d",
+    "0x3cf1df1",
+    "0x3d155ed"
+   ],
+   "source_symbol": "_ZN4core3ptr48drop_in_place$LT$indexmap_struct_drop..Outer$GT$17hc65207f910d1f2b8E",
+   "source_offset": 0,
+   "source_body_sha256": "659ffef6aed42d9c62bb9f820dfdbe7ef2b1c55ce5ee0cf7070a84056a40a6b8",
+   "target_body_sha256": "284abef238becdefef0ff3869f5bf41ea1e7a987b4502491b3a0f753acc6bd00",
+   "comparison": {
+    "bytes": 228,
+    "raw_equal_bytes": 196,
+    "relocation_bytes": 32,
+    "non_relocation_bytes": 196,
+    "equal_non_relocation_bytes": 196,
+    "raw_equal": false,
+    "relocation_qualified": true
+   },
+   "destinations": [
+    "+0x39 got _rjem_sdallocx -> slot 0x64df4a0 RELATIVE 0x635de30 (165 B)",
+    "+0x7c got _rjem_sdallocx -> slot 0x64df4a0 RELATIVE 0x635de30 (165 B)",
+    "+0x9c got _rjem_sdallocx -> slot 0x64df4a0 RELATIVE 0x635de30 (165 B)",
+    "+0xab data '00000000000000004500000000000000b909000009000000', 24 B, 1 pointer fields not compared, at 0x647a820: equal",
+    "+0xb4 data '00000000000000004500000000000000a90000002b000000', 24 B, 1 pointer fields not compared, at 0x647a910: equal",
+    "+0xba got _RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow -> slot 0x64df520 RELATIVE 0x1681da0 (25 B)",
+    "+0xd8 got _rjem_sdallocx -> slot 0x64df4a0 RELATIVE 0x635de30 (165 B)",
+    "+0xe0 code _Unwind_Resume -> PLT stub 0x63f0a50 of the same dynamic symbol"
+   ],
+   "relocations": [
+    {
+     "offset": 57,
+     "type": 9,
+     "width": 4,
+     "addend": 0,
+     "meaning": {
+      "kind": "got",
+      "symbol": "_rjem_sdallocx",
+      "addend": -4
+     }
+    },
+    {
+     "offset": 124,
+     "type": 9,
+     "width": 4,
+     "addend": 0,
+     "meaning": {
+      "kind": "got",
+      "symbol": "_rjem_sdallocx",
+      "addend": -4
+     }
+    },
+    {
+     "offset": 156,
+     "type": 9,
+     "width": 4,
+     "addend": 0,
+     "meaning": {
+      "kind": "got",
+      "symbol": "_rjem_sdallocx",
+      "addend": -4
+     }
+    },
+    {
+     "offset": 171,
+     "type": 2,
+     "width": 4,
+     "addend": 0,
+     "meaning": {
+      "kind": "data",
+      "symbol": "anon.4dbce0e35fe3284eb7204a7de4d535f7.4.llvm.739656659424356673",
+      "addend": -4,
+      "bytes": "00000000000000004500000000000000b909000009000000",
+      "pointers": [
+       0
+      ]
+     }
+    },
+    {
+     "offset": 180,
+     "type": 2,
+     "width": 4,
+     "addend": 0,
+     "meaning": {
+      "kind": "data",
+      "symbol": "anon.4dbce0e35fe3284eb7204a7de4d535f7.2.llvm.739656659424356673",
+      "addend": -4,
+      "bytes": "00000000000000004500000000000000a90000002b000000",
+      "pointers": [
+       0
+      ]
+     }
+    },
+    {
+     "offset": 186,
+     "type": 9,
+     "width": 4,
+     "addend": 0,
+     "meaning": {
+      "kind": "got",
+      "symbol": "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow",
+      "addend": -4
+     }
+    },
+    {
+     "offset": 216,
+     "type": 9,
+     "width": 4,
+     "addend": 0,
+     "meaning": {
+      "kind": "got",
+      "symbol": "_rjem_sdallocx",
+      "addend": -4
+     }
+    },
+    {
+     "offset": 224,
+     "type": 4,
+     "width": 4,
+     "addend": 0,
+     "meaning": {
+      "kind": "code",
+      "symbol": "_Unwind_Resume",
+      "addend": -4
+     }
+    }
+   ]
+  },
+  {
+   "start": 66315136,
+   "end": 66315364,
+   "start_va": "0x3f3e380",
+   "label": "core (rustc 1.95.0) drop_in_place of a struct with 64 plain bytes at 0x0, an IndexMap of 64-byte buckets without drop at 0x40 (hashbrown 0.15.2 indices at 0x58) and an Option<Vec> of 80-byte plain rows at 0x88, dropped first [layout-equivalent representative] (0x3f3e380)",
+   "component": "foundation",
+   "dependency": "rust-core",
+   "context": "one of 12 byte-identical copies (shape 659ffef6ae); the type is decoded and dropped by L1 state code, for example the rmp-serde exchange state decoder 0x1850600 and ABCI state load",
+   "call_sites": [
+    "0x3f01f6b",
+    "0x3f0bd4e",
+    "0x3f0c8fd",
+    "0x3f0db48"
+   ],
+   "source_symbol": "_ZN4core3ptr48drop_in_place$LT$indexmap_struct_drop..Outer$GT$17hc65207f910d1f2b8E",
+   "source_offset": 0,
+   "source_body_sha256": "659ffef6aed42d9c62bb9f820dfdbe7ef2b1c55ce5ee0cf7070a84056a40a6b8",
+   "target_body_sha256": "a66047e5b5efb52c6b35003114cc9729341d13f1471a00b07a6ef8ad759e7ff6",
+   "comparison": {
+    "bytes": 228,
+    "raw_equal_bytes": 196,
+    "relocation_bytes": 32,
+    "non_relocation_bytes": 196,
+    "equal_non_relocation_bytes": 196,
+    "raw_equal": false,
+    "relocation_qualified": true
+   },
+   "destinations": [
+    "+0x39 got _rjem_sdallocx -> slot 0x64df4a0 RELATIVE 0x635de30 (165 B)",
+    "+0x7c got _rjem_sdallocx -> slot 0x64df4a0 RELATIVE 0x635de30 (165 B)",
+    "+0x9c got _rjem_sdallocx -> slot 0x64df4a0 RELATIVE 0x635de30 (165 B)",
+    "+0xab data '00000000000000004500000000000000b909000009000000', 24 B, 1 pointer fields not compared, at 0x647a820: equal",
+    "+0xb4 data '00000000000000004500000000000000a90000002b000000', 24 B, 1 pointer fields not compared, at 0x647a910: equal",
+    "+0xba got _RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow -> slot 0x64df520 RELATIVE 0x1681da0 (25 B)",
+    "+0xd8 got _rjem_sdallocx -> slot 0x64df4a0 RELATIVE 0x635de30 (165 B)",
+    "+0xe0 code _Unwind_Resume -> PLT stub 0x63f0a50 of the same dynamic symbol"
+   ],
+   "relocations": [
+    {
+     "offset": 57,
+     "type": 9,
+     "width": 4,
+     "addend": 0,
+     "meaning": {
+      "kind": "got",
+      "symbol": "_rjem_sdallocx",
+      "addend": -4
+     }
+    },
+    {
+     "offset": 124,
+     "type": 9,
+     "width": 4,
+     "addend": 0,
+     "meaning": {
+      "kind": "got",
+      "symbol": "_rjem_sdallocx",
+      "addend": -4
+     }
+    },
+    {
+     "offset": 156,
+     "type": 9,
+     "width": 4,
+     "addend": 0,
+     "meaning": {
+      "kind": "got",
+      "symbol": "_rjem_sdallocx",
+      "addend": -4
+     }
+    },
+    {
+     "offset": 171,
+     "type": 2,
+     "width": 4,
+     "addend": 0,
+     "meaning": {
+      "kind": "data",
+      "symbol": "anon.4dbce0e35fe3284eb7204a7de4d535f7.4.llvm.739656659424356673",
+      "addend": -4,
+      "bytes": "00000000000000004500000000000000b909000009000000",
+      "pointers": [
+       0
+      ]
+     }
+    },
+    {
+     "offset": 180,
+     "type": 2,
+     "width": 4,
+     "addend": 0,
+     "meaning": {
+      "kind": "data",
+      "symbol": "anon.4dbce0e35fe3284eb7204a7de4d535f7.2.llvm.739656659424356673",
+      "addend": -4,
+      "bytes": "00000000000000004500000000000000a90000002b000000",
+      "pointers": [
+       0
+      ]
+     }
+    },
+    {
+     "offset": 186,
+     "type": 9,
+     "width": 4,
+     "addend": 0,
+     "meaning": {
+      "kind": "got",
+      "symbol": "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow",
+      "addend": -4
+     }
+    },
+    {
+     "offset": 216,
+     "type": 9,
+     "width": 4,
+     "addend": 0,
+     "meaning": {
+      "kind": "got",
+      "symbol": "_rjem_sdallocx",
+      "addend": -4
+     }
+    },
+    {
+     "offset": 224,
+     "type": 4,
+     "width": 4,
+     "addend": 0,
+     "meaning": {
+      "kind": "code",
+      "symbol": "_Unwind_Resume",
+      "addend": -4
+     }
+    }
+   ]
+  },
+  {
+   "start": 75986832,
+   "end": 75987060,
+   "start_va": "0x4877790",
+   "label": "core (rustc 1.95.0) drop_in_place of a struct with 64 plain bytes at 0x0, an IndexMap of 64-byte buckets without drop at 0x40 (hashbrown 0.15.2 indices at 0x58) and an Option<Vec> of 80-byte plain rows at 0x88, dropped first [layout-equivalent representative] (0x4877790)",
+   "component": "foundation",
+   "dependency": "rust-core",
+   "context": "one of 12 byte-identical copies (shape 659ffef6ae); the type is decoded and dropped by L1 state code, for example the rmp-serde exchange state decoder 0x1850600 and ABCI state load",
+   "call_sites": [
+    "0x482d091",
+    "0x4834bd4",
+    "0x483570d",
+    "0x48369cd"
+   ],
+   "source_symbol": "_ZN4core3ptr48drop_in_place$LT$indexmap_struct_drop..Outer$GT$17hc65207f910d1f2b8E",
+   "source_offset": 0,
+   "source_body_sha256": "659ffef6aed42d9c62bb9f820dfdbe7ef2b1c55ce5ee0cf7070a84056a40a6b8",
+   "target_body_sha256": "f185d07e4a4005acb8034973b395f7b7751aad6a1542e53e62eef865eb2ea729",
+   "comparison": {
+    "bytes": 228,
+    "raw_equal_bytes": 196,
+    "relocation_bytes": 32,
+    "non_relocation_bytes": 196,
+    "equal_non_relocation_bytes": 196,
+    "raw_equal": false,
+    "relocation_qualified": true
+   },
+   "destinations": [
+    "+0x39 got _rjem_sdallocx -> slot 0x64df4a0 RELATIVE 0x635de30 (165 B)",
+    "+0x7c got _rjem_sdallocx -> slot 0x64df4a0 RELATIVE 0x635de30 (165 B)",
+    "+0x9c got _rjem_sdallocx -> slot 0x64df4a0 RELATIVE 0x635de30 (165 B)",
+    "+0xab data '00000000000000004500000000000000b909000009000000', 24 B, 1 pointer fields not compared, at 0x649e8b8: equal",
+    "+0xb4 data '00000000000000004500000000000000a90000002b000000', 24 B, 1 pointer fields not compared, at 0x649ea60: equal",
+    "+0xba got _RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow -> slot 0x64df520 RELATIVE 0x1681da0 (25 B)",
+    "+0xd8 got _rjem_sdallocx -> slot 0x64df4a0 RELATIVE 0x635de30 (165 B)",
+    "+0xe0 code _Unwind_Resume -> PLT stub 0x63f0a50 of the same dynamic symbol"
+   ],
+   "relocations": [
+    {
+     "offset": 57,
+     "type": 9,
+     "width": 4,
+     "addend": 0,
+     "meaning": {
+      "kind": "got",
+      "symbol": "_rjem_sdallocx",
+      "addend": -4
+     }
+    },
+    {
+     "offset": 124,
+     "type": 9,
+     "width": 4,
+     "addend": 0,
+     "meaning": {
+      "kind": "got",
+      "symbol": "_rjem_sdallocx",
+      "addend": -4
+     }
+    },
+    {
+     "offset": 156,
+     "type": 9,
+     "width": 4,
+     "addend": 0,
+     "meaning": {
+      "kind": "got",
+      "symbol": "_rjem_sdallocx",
+      "addend": -4
+     }
+    },
+    {
+     "offset": 171,
+     "type": 2,
+     "width": 4,
+     "addend": 0,
+     "meaning": {
+      "kind": "data",
+      "symbol": "anon.4dbce0e35fe3284eb7204a7de4d535f7.4.llvm.739656659424356673",
+      "addend": -4,
+      "bytes": "00000000000000004500000000000000b909000009000000",
+      "pointers": [
+       0
+      ]
+     }
+    },
+    {
+     "offset": 180,
+     "type": 2,
+     "width": 4,
+     "addend": 0,
+     "meaning": {
+      "kind": "data",
+      "symbol": "anon.4dbce0e35fe3284eb7204a7de4d535f7.2.llvm.739656659424356673",
+      "addend": -4,
+      "bytes": "00000000000000004500000000000000a90000002b000000",
+      "pointers": [
+       0
+      ]
+     }
+    },
+    {
+     "offset": 186,
+     "type": 9,
+     "width": 4,
+     "addend": 0,
+     "meaning": {
+      "kind": "got",
+      "symbol": "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow",
+      "addend": -4
+     }
+    },
+    {
+     "offset": 216,
+     "type": 9,
+     "width": 4,
+     "addend": 0,
+     "meaning": {
+      "kind": "got",
+      "symbol": "_rjem_sdallocx",
+      "addend": -4
+     }
+    },
+    {
+     "offset": 224,
+     "type": 4,
+     "width": 4,
+     "addend": 0,
+     "meaning": {
+      "kind": "code",
+      "symbol": "_Unwind_Resume",
+      "addend": -4
+     }
+    }
+   ]
+  },
+  {
+   "start": 81758288,
+   "end": 81758516,
+   "start_va": "0x4df8850",
+   "label": "core (rustc 1.95.0) drop_in_place of a struct with 64 plain bytes at 0x0, an IndexMap of 64-byte buckets without drop at 0x40 (hashbrown 0.15.2 indices at 0x58) and an Option<Vec> of 80-byte plain rows at 0x88, dropped first [layout-equivalent representative] (0x4df8850)",
+   "component": "foundation",
+   "dependency": "rust-core",
+   "context": "one of 12 byte-identical copies (shape 659ffef6ae); the type is decoded and dropped by L1 state code, for example the rmp-serde exchange state decoder 0x1850600 and ABCI state load",
+   "call_sites": [
+    "0x4dea0bd",
+    "0x4dea6ff"
+   ],
+   "source_symbol": "_ZN4core3ptr48drop_in_place$LT$indexmap_struct_drop..Outer$GT$17hc65207f910d1f2b8E",
+   "source_offset": 0,
+   "source_body_sha256": "659ffef6aed42d9c62bb9f820dfdbe7ef2b1c55ce5ee0cf7070a84056a40a6b8",
+   "target_body_sha256": "822abb9f67ba95953a32c428a5c25665d0862090649d890012c71f66d7c55d30",
+   "comparison": {
+    "bytes": 228,
+    "raw_equal_bytes": 196,
+    "relocation_bytes": 32,
+    "non_relocation_bytes": 196,
+    "equal_non_relocation_bytes": 196,
+    "raw_equal": false,
+    "relocation_qualified": true
+   },
+   "destinations": [
+    "+0x39 got _rjem_sdallocx -> slot 0x64df4a0 RELATIVE 0x635de30 (165 B)",
+    "+0x7c got _rjem_sdallocx -> slot 0x64df4a0 RELATIVE 0x635de30 (165 B)",
+    "+0x9c got _rjem_sdallocx -> slot 0x64df4a0 RELATIVE 0x635de30 (165 B)",
+    "+0xab data '00000000000000004500000000000000b909000009000000', 24 B, 1 pointer fields not compared, at 0x649e8b8: equal",
+    "+0xb4 data '00000000000000004500000000000000a90000002b000000', 24 B, 1 pointer fields not compared, at 0x649ea60: equal",
+    "+0xba got _RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow -> slot 0x64df520 RELATIVE 0x1681da0 (25 B)",
+    "+0xd8 got _rjem_sdallocx -> slot 0x64df4a0 RELATIVE 0x635de30 (165 B)",
+    "+0xe0 code _Unwind_Resume -> PLT stub 0x63f0a50 of the same dynamic symbol"
+   ],
+   "relocations": [
+    {
+     "offset": 57,
+     "type": 9,
+     "width": 4,
+     "addend": 0,
+     "meaning": {
+      "kind": "got",
+      "symbol": "_rjem_sdallocx",
+      "addend": -4
+     }
+    },
+    {
+     "offset": 124,
+     "type": 9,
+     "width": 4,
+     "addend": 0,
+     "meaning": {
+      "kind": "got",
+      "symbol": "_rjem_sdallocx",
+      "addend": -4
+     }
+    },
+    {
+     "offset": 156,
+     "type": 9,
+     "width": 4,
+     "addend": 0,
+     "meaning": {
+      "kind": "got",
+      "symbol": "_rjem_sdallocx",
+      "addend": -4
+     }
+    },
+    {
+     "offset": 171,
+     "type": 2,
+     "width": 4,
+     "addend": 0,
+     "meaning": {
+      "kind": "data",
+      "symbol": "anon.4dbce0e35fe3284eb7204a7de4d535f7.4.llvm.739656659424356673",
+      "addend": -4,
+      "bytes": "00000000000000004500000000000000b909000009000000",
+      "pointers": [
+       0
+      ]
+     }
+    },
+    {
+     "offset": 180,
+     "type": 2,
+     "width": 4,
+     "addend": 0,
+     "meaning": {
+      "kind": "data",
+      "symbol": "anon.4dbce0e35fe3284eb7204a7de4d535f7.2.llvm.739656659424356673",
+      "addend": -4,
+      "bytes": "00000000000000004500000000000000a90000002b000000",
+      "pointers": [
+       0
+      ]
+     }
+    },
+    {
+     "offset": 186,
+     "type": 9,
+     "width": 4,
+     "addend": 0,
+     "meaning": {
+      "kind": "got",
+      "symbol": "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow",
+      "addend": -4
+     }
+    },
+    {
+     "offset": 216,
+     "type": 9,
+     "width": 4,
+     "addend": 0,
+     "meaning": {
+      "kind": "got",
+      "symbol": "_rjem_sdallocx",
+      "addend": -4
+     }
+    },
+    {
+     "offset": 224,
+     "type": 4,
+     "width": 4,
+     "addend": 0,
+     "meaning": {
+      "kind": "code",
+      "symbol": "_Unwind_Resume",
+      "addend": -4
+     }
+    }
+   ]
+  },
+  {
+   "start": 90409696,
+   "end": 90409924,
+   "start_va": "0x5638ae0",
+   "label": "core (rustc 1.95.0) drop_in_place of a struct with 64 plain bytes at 0x0, an IndexMap of 64-byte buckets without drop at 0x40 (hashbrown 0.15.2 indices at 0x58) and an Option<Vec> of 80-byte plain rows at 0x88, dropped first [layout-equivalent representative] (0x5638ae0)",
+   "component": "foundation",
+   "dependency": "rust-core",
+   "context": "one of 12 byte-identical copies (shape 659ffef6ae); the type is decoded and dropped by L1 state code, for example the rmp-serde exchange state decoder 0x1850600 and ABCI state load",
+   "call_sites": [
+    "0x55f3461",
+    "0x56354ad",
+    "0x563591e",
+    "0x563f2cd"
+   ],
+   "source_symbol": "_ZN4core3ptr48drop_in_place$LT$indexmap_struct_drop..Outer$GT$17hc65207f910d1f2b8E",
+   "source_offset": 0,
+   "source_body_sha256": "659ffef6aed42d9c62bb9f820dfdbe7ef2b1c55ce5ee0cf7070a84056a40a6b8",
+   "target_body_sha256": "ca233381b33f11f272f690e3fdbeed59f2faca23dbcb1d65519f00c19a0f9c91",
+   "comparison": {
+    "bytes": 228,
+    "raw_equal_bytes": 204,
+    "relocation_bytes": 32,
+    "non_relocation_bytes": 196,
+    "equal_non_relocation_bytes": 196,
+    "raw_equal": false,
+    "relocation_qualified": true
+   },
+   "destinations": [
+    "+0x39 got _rjem_sdallocx -> slot 0x64df4a0 RELATIVE 0x635de30 (165 B)",
+    "+0x7c got _rjem_sdallocx -> slot 0x64df4a0 RELATIVE 0x635de30 (165 B)",
+    "+0x9c got _rjem_sdallocx -> slot 0x64df4a0 RELATIVE 0x635de30 (165 B)",
+    "+0xab data '00000000000000004500000000000000b909000009000000', 24 B, 1 pointer fields not compared, at 0x649e8b8: equal",
+    "+0xb4 data '00000000000000004500000000000000a90000002b000000', 24 B, 1 pointer fields not compared, at 0x649ea60: equal",
+    "+0xba got _RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow -> slot 0x64df520 RELATIVE 0x1681da0 (25 B)",
+    "+0xd8 got _rjem_sdallocx -> slot 0x64df4a0 RELATIVE 0x635de30 (165 B)",
+    "+0xe0 code _Unwind_Resume -> PLT stub 0x63f0a50 of the same dynamic symbol"
+   ],
+   "relocations": [
+    {
+     "offset": 57,
+     "type": 9,
+     "width": 4,
+     "addend": 0,
+     "meaning": {
+      "kind": "got",
+      "symbol": "_rjem_sdallocx",
+      "addend": -4
+     }
+    },
+    {
+     "offset": 124,
+     "type": 9,
+     "width": 4,
+     "addend": 0,
+     "meaning": {
+      "kind": "got",
+      "symbol": "_rjem_sdallocx",
+      "addend": -4
+     }
+    },
+    {
+     "offset": 156,
+     "type": 9,
+     "width": 4,
+     "addend": 0,
+     "meaning": {
+      "kind": "got",
+      "symbol": "_rjem_sdallocx",
+      "addend": -4
+     }
+    },
+    {
+     "offset": 171,
+     "type": 2,
+     "width": 4,
+     "addend": 0,
+     "meaning": {
+      "kind": "data",
+      "symbol": "anon.4dbce0e35fe3284eb7204a7de4d535f7.4.llvm.739656659424356673",
+      "addend": -4,
+      "bytes": "00000000000000004500000000000000b909000009000000",
+      "pointers": [
+       0
+      ]
+     }
+    },
+    {
+     "offset": 180,
+     "type": 2,
+     "width": 4,
+     "addend": 0,
+     "meaning": {
+      "kind": "data",
+      "symbol": "anon.4dbce0e35fe3284eb7204a7de4d535f7.2.llvm.739656659424356673",
+      "addend": -4,
+      "bytes": "00000000000000004500000000000000a90000002b000000",
+      "pointers": [
+       0
+      ]
+     }
+    },
+    {
+     "offset": 186,
+     "type": 9,
+     "width": 4,
+     "addend": 0,
+     "meaning": {
+      "kind": "got",
+      "symbol": "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow",
+      "addend": -4
+     }
+    },
+    {
+     "offset": 216,
+     "type": 9,
+     "width": 4,
+     "addend": 0,
+     "meaning": {
+      "kind": "got",
+      "symbol": "_rjem_sdallocx",
+      "addend": -4
+     }
+    },
+    {
+     "offset": 224,
+     "type": 4,
+     "width": 4,
+     "addend": 0,
+     "meaning": {
+      "kind": "code",
+      "symbol": "_Unwind_Resume",
+      "addend": -4
+     }
+    }
+   ]
+  },
+  {
+   "start": 94700560,
+   "end": 94700788,
+   "start_va": "0x5a50410",
+   "label": "core (rustc 1.95.0) drop_in_place of a struct with 64 plain bytes at 0x0, an IndexMap of 64-byte buckets without drop at 0x40 (hashbrown 0.15.2 indices at 0x58) and an Option<Vec> of 80-byte plain rows at 0x88, dropped first [layout-equivalent representative] (0x5a50410)",
+   "component": "foundation",
+   "dependency": "rust-core",
+   "context": "one of 12 byte-identical copies (shape 659ffef6ae); the type is decoded and dropped by L1 state code, for example the rmp-serde exchange state decoder 0x1850600 and ABCI state load",
+   "call_sites": [
+    "0x5a49421",
+    "0x5a4991a",
+    "0x5a5361d",
+    "0x5a53c70"
+   ],
+   "source_symbol": "_ZN4core3ptr48drop_in_place$LT$indexmap_struct_drop..Outer$GT$17hc65207f910d1f2b8E",
+   "source_offset": 0,
+   "source_body_sha256": "659ffef6aed42d9c62bb9f820dfdbe7ef2b1c55ce5ee0cf7070a84056a40a6b8",
+   "target_body_sha256": "88956a5d2fe14461184e61e5a7905490c71190aa455d833194e4a86cd28bbd44",
+   "comparison": {
+    "bytes": 228,
+    "raw_equal_bytes": 204,
+    "relocation_bytes": 32,
+    "non_relocation_bytes": 196,
+    "equal_non_relocation_bytes": 196,
+    "raw_equal": false,
+    "relocation_qualified": true
+   },
+   "destinations": [
+    "+0x39 got _rjem_sdallocx -> slot 0x64df4a0 RELATIVE 0x635de30 (165 B)",
+    "+0x7c got _rjem_sdallocx -> slot 0x64df4a0 RELATIVE 0x635de30 (165 B)",
+    "+0x9c got _rjem_sdallocx -> slot 0x64df4a0 RELATIVE 0x635de30 (165 B)",
+    "+0xab data '00000000000000004500000000000000b909000009000000', 24 B, 1 pointer fields not compared, at 0x649e8b8: equal",
+    "+0xb4 data '00000000000000004500000000000000a90000002b000000', 24 B, 1 pointer fields not compared, at 0x649ea60: equal",
+    "+0xba got _RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow -> slot 0x64df520 RELATIVE 0x1681da0 (25 B)",
+    "+0xd8 got _rjem_sdallocx -> slot 0x64df4a0 RELATIVE 0x635de30 (165 B)",
+    "+0xe0 code _Unwind_Resume -> PLT stub 0x63f0a50 of the same dynamic symbol"
+   ],
+   "relocations": [
+    {
+     "offset": 57,
+     "type": 9,
+     "width": 4,
+     "addend": 0,
+     "meaning": {
+      "kind": "got",
+      "symbol": "_rjem_sdallocx",
+      "addend": -4
+     }
+    },
+    {
+     "offset": 124,
+     "type": 9,
+     "width": 4,
+     "addend": 0,
+     "meaning": {
+      "kind": "got",
+      "symbol": "_rjem_sdallocx",
+      "addend": -4
+     }
+    },
+    {
+     "offset": 156,
+     "type": 9,
+     "width": 4,
+     "addend": 0,
+     "meaning": {
+      "kind": "got",
+      "symbol": "_rjem_sdallocx",
+      "addend": -4
+     }
+    },
+    {
+     "offset": 171,
+     "type": 2,
+     "width": 4,
+     "addend": 0,
+     "meaning": {
+      "kind": "data",
+      "symbol": "anon.4dbce0e35fe3284eb7204a7de4d535f7.4.llvm.739656659424356673",
+      "addend": -4,
+      "bytes": "00000000000000004500000000000000b909000009000000",
+      "pointers": [
+       0
+      ]
+     }
+    },
+    {
+     "offset": 180,
+     "type": 2,
+     "width": 4,
+     "addend": 0,
+     "meaning": {
+      "kind": "data",
+      "symbol": "anon.4dbce0e35fe3284eb7204a7de4d535f7.2.llvm.739656659424356673",
+      "addend": -4,
+      "bytes": "00000000000000004500000000000000a90000002b000000",
+      "pointers": [
+       0
+      ]
+     }
+    },
+    {
+     "offset": 186,
+     "type": 9,
+     "width": 4,
+     "addend": 0,
+     "meaning": {
+      "kind": "got",
+      "symbol": "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow",
+      "addend": -4
+     }
+    },
+    {
+     "offset": 216,
+     "type": 9,
+     "width": 4,
+     "addend": 0,
+     "meaning": {
+      "kind": "got",
+      "symbol": "_rjem_sdallocx",
+      "addend": -4
+     }
+    },
+    {
+     "offset": 224,
+     "type": 4,
+     "width": 4,
+     "addend": 0,
+     "meaning": {
+      "kind": "code",
+      "symbol": "_Unwind_Resume",
+      "addend": -4
+     }
+    }
+   ]
+  }
+ ]
+}

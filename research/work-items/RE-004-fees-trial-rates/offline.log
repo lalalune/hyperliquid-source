@@ -1,0 +1,31 @@
+node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 capstone 5.0.7 pyelftools 0.33
+rustc 1.95.0 (59807616e 2026-04-14)
+compact negative sizes and hashes {57300288: (853, '0aa6e7f686adfc4a6c0be1457ce83c4e98c282ac5b7d656b4bd51aba5a362305'), 69330144: (201, '56431cc7810f71bb6dbf276c16ac84f8e3fdf580605b88add2454a6781e3efd1')}
+trial caller 73bc16d825c54afbd1a9f1bfc39514cf3e8425fad769bb511b8ec675c4b83eaa 0x3c184d6 e865d0a8ff0fb78c24a000000081f9a2010000
+RELATIVE 0x64e4e60 0x43099f0
+RELATIVE 0x64e4e68 0x5c44b40
+RELATIVE 0x64e6af0 0x421e4e0
+uncredited endpoint 0x43099f0 502 2aa28d66ae5e990017a332daab2f4a28f17306dc97503f73df4912a148a864ff
+uncredited endpoint 0x5c44b40 669 77d250b978dba5e9a6b4b00533c652138383a878d13037766d8008f769e2d6c0
+uncredited endpoint 0x42320d0 842 68a3acb4441abd0cf99ca2492184d8d971fbce83e0acf8a6cacb3d54d5a5fd0a
+FDE 0x36a5540 0xe01370 rows 8 two builds f82083d29e0c34bc94af9f6ffcc705e90f9955857b26ea3cd025876cadfb4b75
+0x36a5569 9 0x64e4e60 destination 0x43099f0 local size 1113
+0x36a559d 9 0x64e4e68 destination 0x5c44b40 local size 81
+0x36a55bf 4 0x42320d0 destination 0x42320d0 local size 194
+0x36a55df 9 0x64e4e60 destination 0x43099f0 local size 1113
+0x36a5613 9 0x64e4e68 destination 0x5c44b40 local size 81
+0x36a5635 4 0x42320d0 destination 0x42320d0 local size 194
+0x36a5655 9 0x64e4e60 destination 0x43099f0 local size 1113
+0x36a5689 9 0x64e4e68 destination 0x5c44b40 local size 81
+0x36a56ab 4 0x42320d0 destination 0x42320d0 local size 194
+0x36a56c1 9 0x64e6af0 destination 0x421e4e0 local size 336
+text matches outside RELA ['0x36a5540']
+rejected 7232 bit flips and 10 wrong bindings
+{'bytes': 904, 'raw_equal_bytes': 867, 'relocation_bytes': 40, 'non_relocation_bytes': 864, 'equal_non_relocation_bytes': 864, 'raw_equal': False, 'relocation_qualified': True, 'raw_difference_offsets': [41, 42, 43, 44, 93, 94, 95, 96, 127, 128, 129, 159, 160, 161, 162, 211, 212, 213, 214, 245, 246, 247, 277, 278, 279, 280, 329, 330, 331, 332, 363, 364, 365, 385, 386, 387, 388], 'non_relocation_difference_offsets': []}
+FDE 0x421e4e0 0xe8b568 rows 11 two builds 8313cc1fe5bb692da284dc3655dea527c0be9626dd08bb2b1df6a6f8c91a15f5
+0x421e4fd 9 0x64e4e60 destination 0x43099f0 local size 1113
+0x421e529 9 0x64e4e68 destination 0x5c44b40 local size 81
+0x421e54e 4 0x42320d0 destination 0x42320d0 local size 194
+text matches outside RELA ['0x421e4e0']
+rejected 2688 bit flips and 3 wrong bindings
+{'bytes': 336, 'raw_equal_bytes': 325, 'relocation_bytes': 12, 'non_relocation_bytes': 324, 'equal_non_relocation_bytes': 324, 'raw_equal': False, 'relocation_qualified': True, 'raw_difference_offsets': [29, 30, 31, 32, 73, 74, 75, 76, 110, 111, 112], 'non_relocation_difference_offsets': []}

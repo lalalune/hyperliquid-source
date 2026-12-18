@@ -1,0 +1,20 @@
+rustc 1.95.0 (59807616e 2026-04-14) ThinLTO a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+0x24e8860 536 bytes, raw equal 519 non-relocation equal 516 CIE and CFA verified
+   {'offset': 45, 'destination': '0x29360e0'}
+   {'offset': 348, 'destination': '0x2788050'}
+   {'offset': 376, 'destination': '0x2788050'}
+   {'offset': 526, 'destination': '0x643b688', 'file': 'z_forks/bincode-fork/src/enc/write.rs', 'line': 78, 'column': 9, 'path_va': '0x439c31'}
+   {'offset': 532, 'destination': '0x64df520', 'addend': '0x1681da0'}
+0x2788050 151 bytes, raw equal 139 non-relocation equal 135 CIE and CFA verified
+   {'offset': 34, 'destination': '0x29360e0'}
+   {'offset': 57, 'destination': '0x29360e0'}
+   {'offset': 80, 'destination': '0x29360e0'}
+   {'offset': 103, 'destination': '0x29360e0'}
+0x29360e0 155 bytes, raw equal 147 non-relocation equal 147 CIE and CFA verified
+   {'offset': 145, 'destination': '0x6440bd8', 'file': 'z_forks/bincode-fork/src/enc/write.rs', 'line': 78, 'column': 9, 'path_va': '0x439c31'}
+   {'offset': 151, 'destination': '0x64df520', 'addend': '0x1681da0'}
+Panic boundary {'start': '0x1681da0', 'literal': '0x46eadd', 'message': 'attempt to add with overflow', 'got': '0x64df6b8', 'panic_fmt': '0x1680e80'}
+Rejected same-size iterator control at offsets [408, 409, 410, 411, 412, 413, 414, 415, 416]
+snapshot {'total_function_windows': 83, 'mapped_bytes': 35740, 'registered': 81, 'registered_bytes': 31848, 'unregistered': ['0x298f160', '0x2ce1dc0']}
+current {'total_function_windows': 83, 'mapped_bytes': 35740, 'registered': 81, 'registered_bytes': 31848, 'unregistered': ['0x298f160', '0x2ce1dc0']}
+One unplaced relocation-qualified window. No helper, raw or gate credit.

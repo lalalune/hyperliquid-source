@@ -1,0 +1,32 @@
+{
+ "patches": [
+  [
+   "RMPS",
+   "src/node-runtime/vendor/rmp-serde-1.3.0",
+   "src/encode.rs",
+   "    fn serialize_f64("
+  ]
+ ],
+ "windows": [
+  {
+   "id": "node115-fp-dexreg-rmp-deployer-fee-state-44a1410",
+   "start": "0x44a1410",
+   "end": "0x44a1652",
+   "probe": "probe",
+   "symbol": "..DeployerFeeState"
+  },
+  {
+   "id": "node115-fp-vaults-rmp-backstop-liquidator-params-44a38a0",
+   "start": "0x44a38a0",
+   "end": "0x44a3bc4",
+   "probe": "probe",
+   "symbol": "..Hip3BackstopLiquidatorParams"
+  }
+ ],
+ "negatives": [
+  [
+   "probe",
+   "no inline control"
+  ]
+ ]
+}

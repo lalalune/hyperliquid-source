@@ -1,6 +1,6 @@
 {
  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
- "registry_commit": "9f641c3d1595b6eea2d0a3686ae5d7fc7c47c512",
+ "registry_commit": "32a3473a5724ae6dc0d66b5fc99a981a54ed81dc",
  "functions": 135313,
  "bytes": 82661417,
  "columns": [
@@ -11,158 +11,158 @@
  ],
  "classes": {
   "lead": [
-   28708,
-   25465134,
-   17657,
-   19246366
+   27374,
+   24644358,
+   14583,
+   17275837
   ],
   "proved": [
-   102983,
-   55369962,
-   2289,
-   6408674
+   105069,
+   56300933,
+   1451,
+   4680773
   ],
   "unknown": [
-   3622,
-   1826321,
-   3434,
-   1775295
+   2870,
+   1716126,
+   2506,
+   1658310
   ]
  },
  "rules": {
   "proved own-type": [
-   4401,
-   12256883,
-   1060,
-   5063348
+   4152,
+   11618742,
+   559,
+   3404290
   ],
   "proved registered-symbol": [
-   90933,
-   37875073,
+   92989,
+   39114868,
    0,
    0
   ],
   "proved registered-component": [
-   4980,
-   3441593,
+   5457,
+   3788054,
    0,
    0
   ],
   "proved own-location": [
-   460,
-   1047893,
-   185,
-   815847
+   455,
+   1035904,
+   180,
+   804530
   ],
   "proved crate-location": [
-   269,
-   290082,
-   206,
-   249325
+   354,
+   338714,
+   259,
+   281015
   ],
   "proved drop-slot": [
-   407,
-   104296,
-   270,
-   78451
+   342,
+   96496,
+   194,
+   68178
   ],
   "proved copy": [
-   1533,
-   354142,
-   568,
-   201703
+   1320,
+   308155,
+   259,
+   122760
   ],
   "lead type-unsettled": [
-   586,
-   1369305,
-   138,
-   686180
+   804,
+   1877738,
+   140,
+   737929
   ],
   "lead registered-claim": [
-   8801,
-   4420084,
+   10179,
+   5058309,
    0,
    0
   ],
   "lead masked-twin": [
-   628,
-   208456,
-   490,
-   175367
+   338,
+   113737,
+   82,
+   34215
   ],
   "lead symbol-order": [
-   286,
-   310203,
-   250,
-   295057
+   262,
+   256733,
+   227,
+   241902
   ],
   "lead inlined-location": [
-   822,
-   2459464,
-   822,
-   2459464
+   801,
+   2446609,
+   801,
+   2446609
   ],
   "lead inventory": [
-   3794,
-   3772270,
-   3230,
-   3320338
+   3234,
+   3358125,
+   2639,
+   2884971
   ],
   "lead library-location": [
-   5479,
-   7928355,
-   5082,
-   7576365
+   4717,
+   7038858,
+   4344,
+   6695465
   ],
   "lead vtable-sibling": [
-   73,
-   1917,
-   66,
-   1826
+   50,
+   1581,
+   32,
+   1153
   ],
   "lead callers-first-party": [
-   3671,
-   2251483,
-   3351,
-   2108233
+   3199,
+   2090682,
+   2880,
+   1954704
   ],
   "lead callers-dependency": [
-   4568,
-   2743597,
-   4228,
-   2623536
+   3790,
+   2401986,
+   3438,
+   2278889
   ],
   "unknown none": [
-   3622,
-   1826321,
-   3434,
-   1775295
+   2870,
+   1716126,
+   2506,
+   1658310
   ]
  },
  "unknown_reasons": {
   "no evidence of its own; its callers have different owners": [
-   1896,
-   970447
+   1607,
+   888648
   ],
   "only Locations of several libraries": [
    146,
    365468
   ],
   "no evidence of its own and no direct caller found": [
-   773,
-   210004
+   479,
+   205014
   ],
   "no evidence of its own; its callers have no owner": [
-   275,
-   123614
+   229,
+   109960
   ],
   "no evidence of its own; only reached through a table": [
-   476,
-   55032
+   356,
+   46431
   ],
   "listed by several inventories": [
-   42,
-   46490
+   39,
+   45339
   ],
   "first-party": [
    12,
@@ -175,44 +175,44 @@
  },
  "hold_out": {
   "callers-dependency": {
-   "tested": 3384,
-   "same_owner": 1003,
-   "same_side": 1909,
-   "first_party": 1475,
+   "tested": 3647,
+   "same_owner": 1014,
+   "same_side": 1929,
+   "first_party": 1718,
    "first_party_same_owner": 0,
    "most_common_misses": [
     [
      "crate:serde | component:action-wire",
-     297
+     305
     ],
     [
      "crate:rmp_serde | component:action-wire",
-     123
+     119
     ],
     [
      "crate:serde_json | sysroot:core",
-     111
+     118
     ],
     [
      "sysroot:alloc | sysroot:core",
-     106
-    ],
-    [
-     "crate:serde | component:staking",
-     73
+     105
     ],
     [
      "crate:rmp_serde | component:risk",
-     67
+     82
+    ],
+    [
+     "crate:serde | component:staking",
+     72
     ]
    ]
   },
   "callers-first-party": {
-   "tested": 3197,
-   "first_party": 2657,
-   "first_party_same_owner": 1880,
-   "same_owner": 1880,
-   "same_side": 2657,
+   "tested": 3462,
+   "first_party": 2919,
+   "first_party_same_owner": 2018,
+   "same_owner": 2018,
+   "same_side": 2919,
    "most_common_misses": [
     [
      "component:foundation | sysroot:core",
@@ -220,39 +220,43 @@
     ],
     [
      "component:action-wire | component:risk",
-     58
+     55
     ],
     [
      "component:action-wire | crate:serde",
-     56
-    ],
-    [
-     "component:action-wire | component:staking",
-     46
+     54
     ],
     [
      "component:dex-registry | component:action-wire",
-     43
+     50
     ],
     [
-     "component:action-wire | component:orderbook",
-     41
+     "component:action-wire | component:staking",
+     48
+    ],
+    [
+     "component:action-wire | crate:rmp_serde",
+     45
     ]
    ]
   },
   "copy": {
-   "tested": 18031,
-   "same_owner": 17768,
-   "same_side": 17839,
-   "first_party": 1065,
-   "first_party_same_owner": 837,
+   "tested": 18622,
+   "same_owner": 18270,
+   "same_side": 18351,
+   "first_party": 1240,
+   "first_party_same_owner": 924,
    "most_common_misses": [
     [
      "sysroot:core | component:node-runtime",
-     49
+     93
     ],
     [
      "sysroot:core | component:action-wire",
+     40
+    ],
+    [
+     "sysroot:core | component:exchange",
      32
     ],
     [
@@ -260,24 +264,20 @@
      26
     ],
     [
-     "sysroot:core | component:exchange",
-     21
-    ],
-    [
      "component:foundation | component:node-runtime",
-     17
+     23
     ],
     [
      "sysroot:core | component:serialization",
-     17
+     19
     ]
    ]
   },
   "crate-location": {
-   "tested": 1963,
-   "same_owner": 1937,
-   "same_side": 1954,
-   "first_party": 9,
+   "tested": 2010,
+   "same_owner": 1985,
+   "same_side": 2003,
+   "first_party": 7,
    "first_party_same_owner": 0,
    "most_common_misses": [
     [
@@ -285,7 +285,7 @@
      3
     ],
     [
-     "crate:tokio | sysroot:core",
+     "crate:rayon_core | sysroot:core",
      3
     ],
     [
@@ -293,7 +293,7 @@
      2
     ],
     [
-     "crate:rayon_core | component:risk",
+     "crate:tokio | sysroot:core",
      2
     ],
     [
@@ -301,21 +301,21 @@
      2
     ],
     [
-     "sysroot:alloc | component:exchange",
+     "crate:clap | sysroot:alloc",
      1
     ]
    ]
   },
   "derived-part (not used)": {
-   "tested": 1330,
-   "same_owner": 42,
-   "same_side": 190,
-   "first_party": 167,
-   "first_party_same_owner": 42,
+   "tested": 1347,
+   "same_owner": 50,
+   "same_side": 205,
+   "first_party": 182,
+   "first_party_same_owner": 50,
    "most_common_misses": [
     [
      "component:exchange | crate:serde_core",
-     122
+     124
     ],
     [
      "component:foundation | crate:rmp_serde",
@@ -327,23 +327,23 @@
     ],
     [
      "component:exchange | crate:rmp_serde",
-     63
-    ],
-    [
-     "component:l1-shared | crate:rmp_serde",
-     60
+     69
     ],
     [
      "component:risk | crate:rmp_serde",
+     60
+    ],
+    [
+     "component:l1-shared | crate:rmp_serde",
      60
     ]
    ]
   },
   "drop-slot": {
-   "tested": 748,
-   "same_owner": 661,
-   "same_side": 664,
-   "first_party": 84,
+   "tested": 783,
+   "same_owner": 685,
+   "same_side": 689,
+   "first_party": 94,
    "first_party_same_owner": 0,
    "most_common_misses": [
     [
@@ -356,6 +356,10 @@
     ],
     [
      "sysroot:core | component:info-api",
+     14
+    ],
+    [
+     "sysroot:core | component:abci",
      13
     ],
     [
@@ -365,60 +369,56 @@
     [
      "sysroot:core | component:action-wire",
      5
-    ],
-    [
-     "sysroot:core | component:abci",
-     4
     ]
    ]
   },
   "final lead": {
-   "tested": 61759,
-   "same_owner": 55402,
-   "same_side": 58150,
-   "first_party": 9850,
-   "first_party_same_owner": 5986,
+   "tested": 63756,
+   "first_party": 11341,
+   "first_party_same_owner": 6690,
+   "same_owner": 56593,
+   "same_side": 59756,
    "most_common_misses": [
     [
      "component:action-wire | crate:serde",
-     407
+     411
     ],
     [
      "crate:serde | component:action-wire",
-     297
+     310
     ],
     [
      "sysroot:alloc | sysroot:core",
-     215
+     219
     ],
     [
      "crate:serde_json | component:action-wire",
-     209
+     218
     ],
     [
      "crate:rmp_serde | component:action-wire",
-     124
+     120
     ],
     [
      "crate:serde_json | sysroot:core",
-     111
+     118
     ]
    ]
   },
   "final proved": {
-   "tested": 23769,
-   "same_owner": 22513,
-   "same_side": 22694,
-   "first_party": 3355,
-   "first_party_same_owner": 2969,
+   "tested": 24681,
+   "same_owner": 23361,
+   "same_side": 23499,
+   "first_party": 3752,
+   "first_party_same_owner": 3328,
    "most_common_misses": [
     [
      "component:action-wire | crate:serde",
-     369
+     376
     ],
     [
      "sysroot:core | component:node-runtime",
-     80
+     124
     ],
     [
      "component:action-wire | crate:serde_json",
@@ -429,87 +429,87 @@
      57
     ],
     [
-     "component:info-api | crate:serde",
-     38
+     "sysroot:core | component:action-wire",
+     45
     ],
     [
-     "sysroot:core | component:action-wire",
-     37
+     "component:info-api | crate:serde",
+     38
     ]
    ]
   },
   "final unknown": {
-   "tested": 4744,
-   "same_owner": 0,
-   "same_side": 2356,
-   "first_party": 2388,
+   "tested": 5189,
+   "first_party": 2613,
    "first_party_same_owner": 0,
+   "same_owner": 0,
+   "same_side": 2576,
    "most_common_misses": [
     [
      "none: | component:abci",
-     1194
+     1234
     ],
     [
      "none: | sysroot:core",
-     818
+     933
     ],
     [
      "none: | component:action-wire",
-     340
+     376
     ],
     [
      "none: | crate:serde_core",
-     259
+     252
     ],
     [
      "none: | crate:tokio",
-     209
+     210
     ],
     [
      "none: | sysroot:alloc",
-     190
+     198
     ]
    ]
   },
   "first answer": {
-   "tested": 85528,
-   "same_owner": 77915,
-   "same_side": 80844,
-   "first_party": 13205,
-   "first_party_same_owner": 8955,
+   "tested": 88437,
+   "first_party": 15093,
+   "first_party_same_owner": 10018,
+   "same_owner": 79954,
+   "same_side": 83255,
    "most_common_misses": [
     [
      "component:action-wire | crate:serde",
-     776
+     787
     ],
     [
      "crate:serde | component:action-wire",
-     297
+     310
     ],
     [
      "sysroot:alloc | sysroot:core",
-     231
+     237
     ],
     [
      "crate:serde_json | component:action-wire",
-     209
+     218
+    ],
+    [
+     "sysroot:core | component:node-runtime",
+     172
     ],
     [
      "crate:rmp_serde | component:action-wire",
-     124
-    ],
-    [
-     "component:action-wire | component:staking",
-     119
+     120
     ]
    ]
   },
   "inlined-location": {
-   "tested": 788,
-   "first_party": 784,
-   "first_party_same_owner": 673,
-   "same_owner": 673,
-   "same_side": 784,
+   "tested": 815,
+   "first_party": 811,
+   "first_party_same_owner": 696,
+   "same_owner": 696,
+   "same_side": 811,
    "most_common_misses": [
     [
      "component:serialization | component:consensus",
@@ -521,7 +521,7 @@
     ],
     [
      "component:assets | component:fees",
-     10
+     13
     ],
     [
      "component:foundation | component:evm-rpc",
@@ -538,19 +538,27 @@
    ]
   },
   "inventory": {
-   "tested": 1478,
-   "same_owner": 1102,
-   "same_side": 1289,
-   "first_party": 1289,
-   "first_party_same_owner": 1102,
+   "tested": 2088,
+   "first_party": 1873,
+   "first_party_same_owner": 1453,
+   "same_owner": 1453,
+   "same_side": 1873,
    "most_common_misses": [
     [
      "component:foundation | crate:serde_json",
      94
     ],
     [
+     "component:consensus | component:l1-shared",
+     69
+    ],
+    [
      "component:info-api | component:foundation",
      44
+    ],
+    [
+     "component:foundation | component:orderbook",
+     43
     ],
     [
      "component:serialization | component:consensus",
@@ -558,23 +566,15 @@
     ],
     [
      "component:foundation | component:action-wire",
-     14
-    ],
-    [
-     "component:info-api | crate:serde_core",
-     13
-    ],
-    [
-     "component:foundation | sysroot:core",
-     12
+     16
     ]
    ]
   },
   "library-location": {
-   "tested": 13940,
-   "same_owner": 10099,
-   "same_side": 12053,
-   "first_party": 1887,
+   "tested": 14388,
+   "same_owner": 10314,
+   "same_side": 12300,
+   "first_party": 2088,
    "first_party_same_owner": 0,
    "most_common_misses": [
     [
@@ -583,102 +583,77 @@
     ],
     [
      "crate:hashbrown | sysroot:core",
-     547
+     553
     ],
     [
      "crate:serde_core | component:foundation",
-     343
+     350
     ],
     [
      "crate:serde_json | component:foundation",
-     297
+     303
     ],
     [
      "crate:serde_json | component:action-wire",
-     263
+     282
     ],
     [
      "crate:indexmap | component:action-dispatch",
-     218
+     258
     ]
    ]
   },
   "masked-twin": {
-   "tested": 48789,
-   "same_owner": 48506,
-   "same_side": 48626,
-   "first_party": 3310,
-   "first_party_same_owner": 3055,
+   "tested": 49596,
+   "same_owner": 49202,
+   "same_side": 49372,
+   "first_party": 3743,
+   "first_party_same_owner": 3378,
    "most_common_misses": [
     [
-     "sysroot:core | component:action-wire",
-     38
+     "crate:rmp_serde | component:abci",
+     44
     ],
     [
-     "crate:rmp_serde | component:abci",
+     "sysroot:core | component:action-wire",
+     39
+    ],
+    [
+     "component:foundation | component:abci",
      30
     ],
     [
-     "sysroot:core | component:node-runtime",
-     22
-    ],
-    [
-     "component:staking | component:consensus",
-     21
-    ],
-    [
-     "sysroot:core | component:consensus",
-     17
+     "crate:url | component:storage",
+     27
     ],
     [
      "component:foundation | component:action-wire",
-     17
+     27
+    ],
+    [
+     "sysroot:core | component:node-runtime",
+     24
     ]
    ]
   },
   "own-location": {
-   "tested": 361,
-   "first_party": 361,
-   "first_party_same_owner": 352,
-   "same_owner": 352,
-   "same_side": 361,
-   "most_common_misses": [
-    [
-     "component:evm | component:storage",
-     2
-    ],
-    [
-     "component:exchange | component:action-dispatch",
-     2
-    ],
-    [
-     "component:assets | component:risk",
-     1
-    ],
-    [
-     "component:risk | component:orderbook",
-     1
-    ],
-    [
-     "component:risk | component:dex-registry",
-     1
-    ],
-    [
-     "component:exchange | component:staking",
-     1
-    ]
-   ]
+   "tested": 366,
+   "first_party": 366,
+   "first_party_same_owner": 366,
+   "same_owner": 366,
+   "same_side": 366,
+   "most_common_misses": []
   },
   "own-type": {
-   "tested": 1228,
-   "same_owner": 410,
-   "same_side": 440,
-   "first_party": 415,
-   "first_party_same_owner": 401,
+   "tested": 1531,
+   "same_owner": 697,
+   "same_side": 722,
+   "first_party": 695,
+   "first_party_same_owner": 688,
    "most_common_misses": [
     [
      "component:action-wire | crate:serde",
-     369
+     376
     ],
     [
      "component:action-wire | crate:serde_json",
@@ -703,18 +678,22 @@
    ]
   },
   "symbol-order": {
-   "tested": 3144,
-   "same_owner": 3116,
-   "same_side": 3126,
-   "first_party": 18,
+   "tested": 3200,
+   "same_owner": 3157,
+   "same_side": 3167,
+   "first_party": 33,
    "first_party_same_owner": 0,
    "most_common_misses": [
+    [
+     "crate:serde | component:orderbook",
+     11
+    ],
     [
      "sysroot:core | sysroot:alloc",
      7
     ],
     [
-     "sysroot:alloc | component:consensus",
+     "crate:serde | component:action-wire",
      7
     ],
     [
@@ -722,25 +701,21 @@
      4
     ],
     [
+     "sysroot:core | component:consensus",
+     2
+    ],
+    [
      "crate:serde | component:vaults",
      2
-    ],
-    [
-     "sysroot:alloc | crate:percent_encoding",
-     2
-    ],
-    [
-     "sysroot:core | component:vaults",
-     1
     ]
    ]
   },
   "type-table (not used)": {
-   "tested": 192,
-   "same_owner": 66,
-   "same_side": 179,
-   "first_party": 179,
-   "first_party_same_owner": 66,
+   "tested": 195,
+   "same_owner": 70,
+   "same_side": 182,
+   "first_party": 182,
+   "first_party_same_owner": 70,
    "most_common_misses": [
     [
      "component:action-wire | component:orderbook",
@@ -759,8 +734,8 @@
      10
     ],
     [
-     "component:transport | component:risk",
-     6
+     "component:transport | component:action-wire",
+     7
     ],
     [
      "component:evm | component:action-wire",
@@ -769,49 +744,45 @@
    ]
   },
   "type-unsettled": {
-   "tested": 565,
-   "first_party": 128,
-   "first_party_same_owner": 33,
-   "same_owner": 33,
-   "same_side": 128,
+   "tested": 687,
+   "first_party": 230,
+   "first_party_same_owner": 52,
+   "same_owner": 52,
+   "same_side": 230,
    "most_common_misses": [
     [
      "component:action-wire | crate:serde",
-     351
+     357
+    ],
+    [
+     "component:exchange | crate:serde",
+     20
     ],
     [
      "component:risk | component:assets",
-     17
+     19
+    ],
+    [
+     "component:foundation | component:node-runtime",
+     16
     ],
     [
      "component:exchange | component:action-wire",
      16
     ],
     [
-     "component:exchange | crate:serde",
-     15
-    ],
-    [
      "component:action-wire | crate:serde_json",
      14
-    ],
-    [
-     "component:orderbook | component:exchange",
-     12
     ]
    ]
   },
   "vtable-sibling": {
-   "tested": 403,
-   "same_owner": 283,
-   "same_side": 400,
-   "first_party": 3,
+   "tested": 454,
+   "same_owner": 363,
+   "same_side": 450,
+   "first_party": 4,
    "first_party_same_owner": 0,
    "most_common_misses": [
-    [
-     "crate:tracing_core | sysroot:core",
-     37
-    ],
     [
      "sysroot:core | sysroot:alloc",
      27
@@ -825,8 +796,12 @@
      11
     ],
     [
+     "sysroot:core | crate:http",
+     6
+    ],
+    [
      "sysroot:std | sysroot:core",
-     4
+     5
     ],
     [
      "sysroot:core | crate:serde_core",
@@ -847,6 +822,7 @@
   "/home/ubuntu/hl/code_Mainnet/z_vendor/chrono/src/naive/internals.rs",
   "/home/ubuntu/hl/code_Mainnet/z_vendor/chrono/src/offset/local/tz_info/parser.rs",
   "/home/ubuntu/hl/code_Mainnet/z_vendor/chrono/src/offset/local/tz_info/rule.rs",
+  "/home/ubuntu/hl/code_Mainnet/z_vendor/const-hex/src/lib.rs",
   "/home/ubuntu/hl/code_Mainnet/z_vendor/curve25519-dalek-ng/src/backend/serial/u64/field.rs",
   "/home/ubuntu/hl/code_Mainnet/z_vendor/futures-channel/src/mpsc/mod.rs",
   "/home/ubuntu/hl/code_Mainnet/z_vendor/futures-channel/src/mpsc/queue.rs",
@@ -868,12 +844,12 @@
   "/home/ubuntu/hl/code_Mainnet/z_vendor/hyper/src/proto/h1/conn.rs",
   "/home/ubuntu/hl/code_Mainnet/z_vendor/hyper/src/proto/h2/ping.rs",
   "/home/ubuntu/hl/code_Mainnet/z_vendor/impl-serde/src/serialize.rs",
-  "/home/ubuntu/hl/code_Mainnet/z_vendor/itoa/src/lib.rs",
   "/home/ubuntu/hl/code_Mainnet/z_vendor/k256/src/arithmetic/field/field_5x52.rs",
   "/home/ubuntu/hl/code_Mainnet/z_vendor/memchr/src/arch/generic/memchr.rs",
   "/home/ubuntu/hl/code_Mainnet/z_vendor/openssl/src/ssl/mod.rs",
   "/home/ubuntu/hl/code_Mainnet/z_vendor/rayon-core/src/job.rs",
   "/home/ubuntu/hl/code_Mainnet/z_vendor/rayon-core/src/latch.rs",
+  "/home/ubuntu/hl/code_Mainnet/z_vendor/rayon-core/src/registry.rs",
   "/home/ubuntu/hl/code_Mainnet/z_vendor/rayon-core/src/sleep/counters.rs",
   "/home/ubuntu/hl/code_Mainnet/z_vendor/revm-interpreter/src/interpreter/shared_memory.rs",
   "/home/ubuntu/hl/code_Mainnet/z_vendor/ruint/src/fmt.rs",
@@ -920,28 +896,29 @@
   "z_forks/revm-precompile/src/modexp.rs"
  ],
  "double_claims": {
-  "lead": 233,
-  "open": 251,
-  "settled": 146,
+  "lead": 236,
+  "open": 242,
+  "settled": 158,
   "settled, none of the claimants": 3
  },
  "moves": {
-  "dependency tag on derived code of a first-party type": 1380,
-  "drop glue counted as a component": 89,
-  "label and component disagree": 293,
-  "other component, source file": 86,
-  "other component, type table": 3,
-  "unsettled type": 278,
-  "window has no real owner yet": 490
+  "dependency tag on derived code of a first-party type": 1437,
+  "drop glue counted as a component": 99,
+  "label and component disagree": 253,
+  "other component, source file": 39,
+  "other component, type table": 30,
+  "unsettled type": 428,
+  "window has no real owner yet": 443
  },
  "type_basis": {
   "ambiguous": 5,
   "dependency": 11,
-  "file": 47,
+  "file": 46,
+  "layer": 11,
   "none": 1,
   "path": 3,
   "pattern": 58,
-  "reviewed": 379,
-  "split": 29
+  "reviewed": 351,
+  "split": 47
  }
 }

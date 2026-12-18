@@ -1,0 +1,137 @@
+
+work/worker18/tree-cursor/a.o:     file format elf64-x86-64
+
+
+Disassembly of section .text.next_tree:
+
+0000000000000000 <next_tree>:
+   0:	50                   	push   rax
+   1:	48 8b 47 40          	mov    rax,QWORD PTR [rdi+0x40]
+   5:	48 85 c0             	test   rax,rax
+   8:	74 36                	je     40 <next_tree+0x40>
+   a:	48 ff c8             	dec    rax
+   d:	48 89 47 40          	mov    QWORD PTR [rdi+0x40],rax
+  11:	83 3f 01             	cmp    DWORD PTR [rdi],0x1
+  14:	0f 85 df 01 00 00    	jne    1f9 <next_tree+0x1f9>
+  1a:	48 8b 4f 08          	mov    rcx,QWORD PTR [rdi+0x8]
+  1e:	48 85 c9             	test   rcx,rcx
+  21:	74 21                	je     44 <next_tree+0x44>
+  23:	48 8b 77 10          	mov    rsi,QWORD PTR [rdi+0x10]
+  27:	4c 8b 47 18          	mov    r8,QWORD PTR [rdi+0x18]
+  2b:	0f b7 81 ee 01 00 00 	movzx  eax,WORD PTR [rcx+0x1ee]
+  32:	49 39 c0             	cmp    r8,rax
+  35:	0f 83 b5 00 00 00    	jae    f0 <next_tree+0xf0>
+  3b:	e9 d7 00 00 00       	jmp    117 <next_tree+0x117>
+  40:	31 c0                	xor    eax,eax
+  42:	59                   	pop    rcx
+  43:	c3                   	ret
+  44:	48 8d 47 10          	lea    rax,[rdi+0x10]
+  48:	48 8b 4f 10          	mov    rcx,QWORD PTR [rdi+0x10]
+  4c:	48 8b 57 18          	mov    rdx,QWORD PTR [rdi+0x18]
+  50:	48 85 d2             	test   rdx,rdx
+  53:	74 79                	je     ce <next_tree+0xce>
+  55:	48 89 d6             	mov    rsi,rdx
+  58:	48 83 e6 07          	and    rsi,0x7
+  5c:	0f 84 78 01 00 00    	je     1da <next_tree+0x1da>
+  62:	45 31 c0             	xor    r8d,r8d
+  65:	66 66 2e 0f 1f 84 00 	data16 cs nop WORD PTR [rax+rax*1+0x0]
+  6c:	00 00 00 00
+  70:	48 8b 89 f0 01 00 00 	mov    rcx,QWORD PTR [rcx+0x1f0]
+  77:	49 ff c0             	inc    r8
+  7a:	4c 39 c6             	cmp    rsi,r8
+  7d:	75 f1                	jne    70 <next_tree+0x70>
+  7f:	48 89 d6             	mov    rsi,rdx
+  82:	4c 29 c6             	sub    rsi,r8
+  85:	48 83 fa 08          	cmp    rdx,0x8
+  89:	72 43                	jb     ce <next_tree+0xce>
+  8b:	0f 1f 44 00 00       	nop    DWORD PTR [rax+rax*1+0x0]
+  90:	48 8b 89 f0 01 00 00 	mov    rcx,QWORD PTR [rcx+0x1f0]
+  97:	48 8b 89 f0 01 00 00 	mov    rcx,QWORD PTR [rcx+0x1f0]
+  9e:	48 8b 89 f0 01 00 00 	mov    rcx,QWORD PTR [rcx+0x1f0]
+  a5:	48 8b 89 f0 01 00 00 	mov    rcx,QWORD PTR [rcx+0x1f0]
+  ac:	48 8b 89 f0 01 00 00 	mov    rcx,QWORD PTR [rcx+0x1f0]
+  b3:	48 8b 89 f0 01 00 00 	mov    rcx,QWORD PTR [rcx+0x1f0]
+  ba:	48 8b 89 f0 01 00 00 	mov    rcx,QWORD PTR [rcx+0x1f0]
+  c1:	48 8b 89 f0 01 00 00 	mov    rcx,QWORD PTR [rcx+0x1f0]
+  c8:	48 83 c6 f8          	add    rsi,0xfffffffffffffff8
+  cc:	75 c2                	jne    90 <next_tree+0x90>
+  ce:	48 c7 07 01 00 00 00 	mov    QWORD PTR [rdi],0x1
+  d5:	48 89 4f 08          	mov    QWORD PTR [rdi+0x8],rcx
+  d9:	0f 57 c0             	xorps  xmm0,xmm0
+  dc:	0f 11 00             	movups XMMWORD PTR [rax],xmm0
+  df:	45 31 c0             	xor    r8d,r8d
+  e2:	31 f6                	xor    esi,esi
+  e4:	0f b7 81 ee 01 00 00 	movzx  eax,WORD PTR [rcx+0x1ee]
+  eb:	49 39 c0             	cmp    r8,rax
+  ee:	72 27                	jb     117 <next_tree+0x117>
+  f0:	48 8b 01             	mov    rax,QWORD PTR [rcx]
+  f3:	48 85 c0             	test   rax,rax
+  f6:	0f 84 f0 00 00 00    	je     1ec <next_tree+0x1ec>
+  fc:	48 ff c6             	inc    rsi
+  ff:	44 0f b7 81 ec 01 00 	movzx  r8d,WORD PTR [rcx+0x1ec]
+ 106:	00
+ 107:	48 89 c1             	mov    rcx,rax
+ 10a:	66 44 3b 80 ee 01 00 	cmp    r8w,WORD PTR [rax+0x1ee]
+ 111:	00
+ 112:	73 dc                	jae    f0 <next_tree+0xf0>
+ 114:	48 89 c1             	mov    rcx,rax
+ 117:	4b 8d 04 80          	lea    rax,[r8+r8*4]
+ 11b:	48 8d 04 81          	lea    rax,[rcx+rax*4]
+ 11f:	48 05 10 01 00 00    	add    rax,0x110
+ 125:	4b 8d 14 40          	lea    rdx,[r8+r8*2]
+ 129:	48 8d 14 d1          	lea    rdx,[rcx+rdx*8]
+ 12d:	48 83 c2 08          	add    rdx,0x8
+ 131:	48 85 f6             	test   rsi,rsi
+ 134:	0f 84 86 00 00 00    	je     1c0 <next_tree+0x1c0>
+ 13a:	49 89 f1             	mov    r9,rsi
+ 13d:	4a 8b 8c c1 f8 01 00 	mov    rcx,QWORD PTR [rcx+r8*8+0x1f8]
+ 144:	00
+ 145:	49 ff c9             	dec    r9
+ 148:	0f 84 77 00 00 00    	je     1c5 <next_tree+0x1c5>
+ 14e:	48 83 c6 fe          	add    rsi,0xfffffffffffffffe
+ 152:	4d 89 c8             	mov    r8,r9
+ 155:	49 83 e0 07          	and    r8,0x7
+ 159:	74 17                	je     172 <next_tree+0x172>
+ 15b:	45 31 d2             	xor    r10d,r10d
+ 15e:	66 90                	xchg   ax,ax
+ 160:	48 8b 89 f0 01 00 00 	mov    rcx,QWORD PTR [rcx+0x1f0]
+ 167:	49 ff c2             	inc    r10
+ 16a:	4d 39 d0             	cmp    r8,r10
+ 16d:	75 f1                	jne    160 <next_tree+0x160>
+ 16f:	4d 29 d1             	sub    r9,r10
+ 172:	45 31 c0             	xor    r8d,r8d
+ 175:	48 83 fe 07          	cmp    rsi,0x7
+ 179:	72 4d                	jb     1c8 <next_tree+0x1c8>
+ 17b:	0f 1f 44 00 00       	nop    DWORD PTR [rax+rax*1+0x0]
+ 180:	48 8b 89 f0 01 00 00 	mov    rcx,QWORD PTR [rcx+0x1f0]
+ 187:	48 8b 89 f0 01 00 00 	mov    rcx,QWORD PTR [rcx+0x1f0]
+ 18e:	48 8b 89 f0 01 00 00 	mov    rcx,QWORD PTR [rcx+0x1f0]
+ 195:	48 8b 89 f0 01 00 00 	mov    rcx,QWORD PTR [rcx+0x1f0]
+ 19c:	48 8b 89 f0 01 00 00 	mov    rcx,QWORD PTR [rcx+0x1f0]
+ 1a3:	48 8b 89 f0 01 00 00 	mov    rcx,QWORD PTR [rcx+0x1f0]
+ 1aa:	48 8b 89 f0 01 00 00 	mov    rcx,QWORD PTR [rcx+0x1f0]
+ 1b1:	48 8b 89 f0 01 00 00 	mov    rcx,QWORD PTR [rcx+0x1f0]
+ 1b8:	49 83 c1 f8          	add    r9,0xfffffffffffffff8
+ 1bc:	75 c2                	jne    180 <next_tree+0x180>
+ 1be:	eb 08                	jmp    1c8 <next_tree+0x1c8>
+ 1c0:	49 ff c0             	inc    r8
+ 1c3:	eb 03                	jmp    1c8 <next_tree+0x1c8>
+ 1c5:	45 31 c0             	xor    r8d,r8d
+ 1c8:	48 89 4f 08          	mov    QWORD PTR [rdi+0x8],rcx
+ 1cc:	48 c7 47 10 00 00 00 	mov    QWORD PTR [rdi+0x10],0x0
+ 1d3:	00
+ 1d4:	4c 89 47 18          	mov    QWORD PTR [rdi+0x18],r8
+ 1d8:	59                   	pop    rcx
+ 1d9:	c3                   	ret
+ 1da:	48 89 d6             	mov    rsi,rdx
+ 1dd:	48 83 fa 08          	cmp    rdx,0x8
+ 1e1:	0f 83 a9 fe ff ff    	jae    90 <next_tree+0x90>
+ 1e7:	e9 e2 fe ff ff       	jmp    ce <next_tree+0xce>
+ 1ec:	48 8b 3d 00 00 00 00 	mov    rdi,QWORD PTR [rip+0x0]        # 1f3 <next_tree+0x1f3>
+			1ef: R_X86_64_GOTPCREL	MISSING_PARENT-0x4
+ 1f3:	ff 15 00 00 00 00    	call   QWORD PTR [rip+0x0]        # 1f9 <next_tree+0x1f9>
+			1f5: R_X86_64_GOTPCREL	tree_invariant_failed-0x4
+ 1f9:	48 8b 3d 00 00 00 00 	mov    rdi,QWORD PTR [rip+0x0]        # 200 <next_tree+0x200>
+			1fc: R_X86_64_GOTPCREL	BAD_TAG-0x4
+ 200:	ff 15 00 00 00 00    	call   QWORD PTR [rip+0x0]        # 206 <next_tree+0x206>
+			202: R_X86_64_GOTPCREL	tree_invariant_failed-0x4

@@ -1,0 +1,44 @@
+research/work-items/RE-012-i3921-info-api-subaccount-drops-115
+Linux x86_64
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+3.12.3 pyelftools 0.33 Capstone 5.0.7
+CARGO_TARGET_DIR=work/c4/tests cargo +1.95.0 test --offline --locked --manifest-path research/work-items/RE-012-i3921-info-api-subaccount-drops-115/Cargo.toml
+   Compiling info_subaccount_drops v0.1.0 (research/work-items/RE-012-i3921-info-api-subaccount-drops-115)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.91s
+     Running unittests src/main.rs (work/c4/tests/debug/deps/info_subaccount_drops-f1f1e030a9a9ec51)
+
+running 4 tests
+test tests::layouts ... ok
+test tests::missing_empty_and_populated ... ok
+test multi_states ... ok
+test multi_layout ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+python3 research/work-items/RE-012-i3921-info-api-subaccount-drops-115/verify.py --rebuild
+RE-012-i3921-info-api-subaccount-drops-115 artifacts/node/115/hl-node a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+rustc +1.95.0 --edition=2021 -O -C overflow-checks=yes -C codegen-units=16 -C lto=thin --emit=obj --crate-name probe src/main.rs --out-dir objects
+Reply two builds agree, wider layout gives 94 bytes, first change 36
+Rows two builds agree, wider layout gives 327 bytes, first change 35
+Single two builds agree, wider layout gives 160 bytes, first change 83
+Spot two builds agree, wider layout gives 440 bytes, first change 24
+Batch two builds agree, wider layout gives 206 bytes, first change 57
+Multi two builds agree, wider layout gives 175 bytes, first change 11
+Ring two builds agree, wider layout gives 461 bytes, first change 9
+55 slots, 53 wrappers, 34 paired direct drops, 6973 bytes
+Reply 0x2f02540 94 bytes, 16 raw differences, 4 relocations, 0 other differences instruction and operand corruptions rejected
+Rows 0x2eeaa80 327 bytes, 20 raw differences, 5 relocations, 0 other differences instruction and operand corruptions rejected
+Single 0x2ee82b0 161 bytes, 14 raw differences, 4 relocations, 0 other differences instruction and operand corruptions rejected
+Spot 0x2ee9c30 424 bytes, 53 raw differences, 14 relocations, 0 other differences instruction and operand corruptions rejected
+Optional 0x2ee7500 57 bytes, 7 raw differences, 2 relocations, 0 other differences instruction and operand corruptions rejected
+Batch 0x2f025a0 206 bytes, 24 raw differences, 6 relocations, 0 other differences instruction and operand corruptions rejected
+Multi 0x2ee8360 181 bytes, 31 raw differences, 9 relocations, 0 other differences instruction and operand corruptions rejected
+DexTree 0x2f0e030 339 bytes, 12 raw differences, 3 relocations, 0 other differences instruction and operand corruptions rejected
+Ring 0x2ee1800 478 bytes, 8 raw differences, 2 relocations, 0 other differences instruction and operand corruptions rejected
+0x2f03f70 excluded, both optional-map calls go to 0x2f02700 instead of 0x2ee7500

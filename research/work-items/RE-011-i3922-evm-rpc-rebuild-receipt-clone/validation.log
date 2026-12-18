@@ -1,0 +1,12 @@
+make doctor verify: PASS
+make reproduce: PASS
+Initial replay --record: PASS (354 target / 357 candidate bytes, unmatched; 33411 subranges; 561 failures; 8 rejected controls)
+receipt-a-: PASS: complete target 354 bytes; candidate 357 bytes, unmatched; 33411 subranges; 561 injected failures; 8 controls rejected
+receipt-longer-absolute-path-b-: PASS: complete target 354 bytes; candidate 357 bytes, unmatched; 33411 subranges; 561 injected failures; 8 controls rejected
+Environment: Linux x86_64; Python 3.12.3; pyelftools 0.33; Capstone 5.0.7
+GNU objdump (GNU Binutils for Ubuntu) 2.42
+Isolation setup first attempt: existing work/w44/isolated-a caused FileExistsError; preserved existing directory, retried in uniquely generated packet-only directories.
+First staged diff check: trailing whitespace on two ret disassembly lines; corrected emitter and outputs. No instruction bytes changed.
+Final emitter: replay PASS in two fresh isolated copies with different absolute path lengths; same complete candidate hashes and relocations, all 8 controls enabled.
+Final make verify: PASS; 10842 packet manifests / 79521 entries verified, one pre-existing grandfathered row.
+git diff --cached --check: PASS after emitter correction. Final packet SHA-256 manifest: PASS.

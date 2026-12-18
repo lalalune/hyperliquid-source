@@ -1,0 +1,394 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "commands": [
+    "rustc +1.95.0 --edition=2021 -O -Coverflow-checks=yes -Ccodegen-units=16 --crate-type rlib grow.rs",
+    "rustc +1.95.0 --edition=2021 -O -Coverflow-checks=yes -Ccodegen-units=16 -Clto=thin -Clinker=true -Csave-temps --extern grow=libgrow.rlib probe.rs"
+  ],
+  "compiler": "rustc 1.95.0 (59807616e 2026-04-14)\nbinary: rustc\ncommit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860\ncommit-date: 2026-04-14\nhost: x86_64-unknown-linux-gnu\nrelease: 1.95.0\nLLVM version: 22.1.2\n",
+  "builds": 2,
+  "source_sha256": {
+    "grow.rs": "191b32e7bbfb5c933e0113e9ac08b3ec41c5984999e08dbebe5549194e574215",
+    "probe.rs": "369c1f31d5236bcfff0a15659c922b65455fde6d258b4c6497522e31bbc0dd7d"
+  },
+  "control_sizes": [
+    501,
+    1060,
+    1255
+  ],
+  "records": [
+    {
+      "fde": 13723964,
+      "cie": 13266648,
+      "start": 38505392,
+      "end": 38506647,
+      "lsda": null,
+      "name": "_ZN5alloc11collections11binary_heap23BinaryHeap$LT$T$C$A$GT$3pop17h37f39e7972d18f8fE",
+      "callers": [
+        {
+          "site": 43675416,
+          "caller": 43674512,
+          "call_hex": "e8931cb1ff"
+        }
+      ],
+      "masked_fde_matches": [
+        {
+          "start": 38505392,
+          "slots": [
+            105773904,
+            105773904,
+            105773904
+          ]
+        },
+        {
+          "start": 82621072,
+          "slots": [
+            105773904,
+            105773904,
+            105773904
+          ]
+        }
+      ],
+      "target_frame": "4800000068fa06006c227a01e704000000410e10420e18420e20420e28420e30410e38470eb00283078c068d058e048f03860203cb040e38410e30420e28420e20420e18420e10410e080000",
+      "object_frame": "480000001c00000000000000e704000000410e10420e18420e20420e28420e30410e38470eb00283078c068d058e048f03860203cb040e38410e30420e28420e20420e18420e10410e080000",
+      "source_offset": 0,
+      "source_body_sha256": "038d44c03026d16db468314003c30ca717b27df4fa2422caf804d7f293ea72b3",
+      "target_body_sha256": "08503241e3611c7ed537619832fccde3b96d5d26c3ffeafc563b81bcbfe59ed0",
+      "relocations": [
+        {
+          "offset": 620,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 819,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 955,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        }
+      ],
+      "edges": [
+        {
+          "operand": 38506012,
+          "symbol": "memcmp",
+          "slot": 105773904,
+          "load_to_r15": false,
+          "rela_info_addend": [
+            51539607558,
+            0
+          ]
+        },
+        {
+          "operand": 38506211,
+          "symbol": "memcmp",
+          "slot": 105773904,
+          "load_to_r15": false,
+          "rela_info_addend": [
+            51539607558,
+            0
+          ]
+        },
+        {
+          "operand": 38506347,
+          "symbol": "memcmp",
+          "slot": 105773904,
+          "load_to_r15": true,
+          "rela_info_addend": [
+            51539607558,
+            0
+          ]
+        }
+      ],
+      "redirected_operand": 620,
+      "bytes": 1255,
+      "raw_equal_bytes": 1243,
+      "relocation_bytes": 12,
+      "non_relocation_bytes": 1243,
+      "equal_non_relocation_bytes": 1243,
+      "raw_equal": false,
+      "relocation_qualified": true,
+      "raw_difference_offsets": [
+        620,
+        621,
+        622,
+        623,
+        819,
+        820,
+        821,
+        822,
+        955,
+        956,
+        957,
+        958
+      ],
+      "non_relocation_difference_offsets": [],
+      "row_bytes": 64,
+      "method": "pop",
+      "object_sha256": "3254c0fc93467c36d7368da4fa5ddc9cddf24c525db54d59dc1a53187e2436e7"
+    },
+    {
+      "fde": 13724040,
+      "cie": 13266648,
+      "start": 38506656,
+      "end": 38507716,
+      "lsda": null,
+      "name": "_ZN5alloc11collections11binary_heap23BinaryHeap$LT$T$C$A$GT$3pop17h62411086a8872feaE",
+      "callers": [
+        {
+          "site": 47388096,
+          "caller": 47387952,
+          "call_hex": "e8db7a78ff"
+        },
+        {
+          "site": 47388795,
+          "caller": 47387952,
+          "call_hex": "e8207878ff"
+        },
+        {
+          "site": 47388820,
+          "caller": 47387952,
+          "call_hex": "e8077878ff"
+        },
+        {
+          "site": 47389264,
+          "caller": 47389120,
+          "call_hex": "e84b7678ff"
+        },
+        {
+          "site": 47389963,
+          "caller": 47389120,
+          "call_hex": "e8907378ff"
+        },
+        {
+          "site": 47389988,
+          "caller": 47389120,
+          "call_hex": "e8777378ff"
+        },
+        {
+          "site": 47390886,
+          "caller": 47390288,
+          "call_hex": "e8f56f78ff"
+        },
+        {
+          "site": 47392502,
+          "caller": 47391904,
+          "call_hex": "e8a56978ff"
+        }
+      ],
+      "masked_fde_matches": [
+        {
+          "start": 38506656,
+          "slots": [
+            105773904,
+            105773904
+          ]
+        },
+        {
+          "start": 82620000,
+          "slots": [
+            105773904,
+            105773904
+          ]
+        }
+      ],
+      "target_frame": "68000000b4fa060010277a012404000000510e10420e18420e20420e28420e30410e38470ef00183078c068d058e048f0386020305010e08c3c6cccdcecf480ef001830786028c068d058e048f0303eb020e38410e30420e28420e20420e18420e10410e08c3cccdcecfc600",
+      "object_frame": "6800000068000000000000002404000000510e10420e18420e20420e28420e30410e38470ef00183078c068d058e048f0386020305010e08c3c6cccdcecf480ef001830786028c068d058e048f0303eb020e38410e30420e28420e20420e18420e10410e08c3cccdcecfc600",
+      "source_offset": 1255,
+      "source_body_sha256": "66366b9e984cad144e9c084d21a2af0da2da21c563fa1ca2b2fd6225e0574183",
+      "target_body_sha256": "e7fe9f7cb18f415b38c17039ecc37501498180c0e9b8a195b77566ee7cc5afc3",
+      "relocations": [
+        {
+          "offset": 522,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 889,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        }
+      ],
+      "edges": [
+        {
+          "operand": 38507178,
+          "symbol": "memcmp",
+          "slot": 105773904,
+          "load_to_r15": false,
+          "rela_info_addend": [
+            51539607558,
+            0
+          ]
+        },
+        {
+          "operand": 38507545,
+          "symbol": "memcmp",
+          "slot": 105773904,
+          "load_to_r15": false,
+          "rela_info_addend": [
+            51539607558,
+            0
+          ]
+        }
+      ],
+      "redirected_operand": 522,
+      "bytes": 1060,
+      "raw_equal_bytes": 1052,
+      "relocation_bytes": 8,
+      "non_relocation_bytes": 1052,
+      "equal_non_relocation_bytes": 1052,
+      "raw_equal": false,
+      "relocation_qualified": true,
+      "raw_difference_offsets": [
+        522,
+        523,
+        524,
+        525,
+        889,
+        890,
+        891,
+        892
+      ],
+      "non_relocation_difference_offsets": [],
+      "row_bytes": 40,
+      "method": "pop",
+      "object_sha256": "3254c0fc93467c36d7368da4fa5ddc9cddf24c525db54d59dc1a53187e2436e7"
+    },
+    {
+      "fde": 13724148,
+      "cie": 13266648,
+      "start": 38507728,
+      "end": 38508245,
+      "lsda": null,
+      "name": "_ZN5alloc11collections11binary_heap23BinaryHeap$LT$T$C$A$GT$4push17h127a6ddefe071370E",
+      "callers": [
+        {
+          "site": 43678370,
+          "caller": 43674512,
+          "call_hex": "e8291ab1ff"
+        },
+        {
+          "site": 43678884,
+          "caller": 43674512,
+          "call_hex": "e82718b1ff"
+        }
+      ],
+      "masked_fde_matches": [
+        {
+          "start": 38507728,
+          "slots": [
+            105798672,
+            105773904,
+            105773904
+          ]
+        },
+        {
+          "start": 72636448,
+          "slots": [
+            105798672,
+            105773904,
+            105773904
+          ]
+        },
+        {
+          "start": 82622336,
+          "slots": [
+            105798672,
+            105773904,
+            105773904
+          ]
+        }
+      ],
+      "target_frame": "4800000020fb0600d42a7a010502000000410e10420e18420e20420e28420e30410e38440ea00183078c068d058e048f03860203ec010e38410e30420e28420e20420e18420e10410e080000",
+      "object_frame": "4c000000d4000000000000000502000000410e10420e18420e20420e28420e30410e38440ea00183078c068d058e048f03860203ec010e38410e30420e28420e20420e18420e10410e08000000000000",
+      "source_offset": 2315,
+      "source_body_sha256": "6ae519ce28fe9bd49d3ea3fae6a649f9b39e6ceb21578efd4786daf57b02f1b5",
+      "target_body_sha256": "2fa181c0c56ac0acc9260bee8938afe08acb90651c0edae930d5eeb7525ebb25",
+      "relocations": [
+        {
+          "offset": 34,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 319,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 335,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        }
+      ],
+      "edges": [
+        {
+          "operand": 38507762,
+          "symbol": "_ZN5alloc7raw_vec19RawVec$LT$T$C$A$GT$8grow_one17h598259c044de0d2bE",
+          "slot": 105798672,
+          "load_to_r15": false,
+          "rela_info_addend": [
+            8,
+            71027968
+          ]
+        },
+        {
+          "operand": 38508047,
+          "symbol": "memcmp",
+          "slot": 105773904,
+          "load_to_r15": false,
+          "rela_info_addend": [
+            51539607558,
+            0
+          ]
+        },
+        {
+          "operand": 38508063,
+          "symbol": "memcmp",
+          "slot": 105773904,
+          "load_to_r15": true,
+          "rela_info_addend": [
+            51539607558,
+            0
+          ]
+        }
+      ],
+      "redirected_operand": 34,
+      "bytes": 517,
+      "raw_equal_bytes": 505,
+      "relocation_bytes": 12,
+      "non_relocation_bytes": 505,
+      "equal_non_relocation_bytes": 505,
+      "raw_equal": false,
+      "relocation_qualified": true,
+      "raw_difference_offsets": [
+        34,
+        35,
+        36,
+        37,
+        319,
+        320,
+        321,
+        322,
+        335,
+        336,
+        337,
+        338
+      ],
+      "non_relocation_difference_offsets": [],
+      "row_bytes": 64,
+      "method": "push",
+      "object_sha256": "3254c0fc93467c36d7368da4fa5ddc9cddf24c525db54d59dc1a53187e2436e7"
+    }
+  ]
+}

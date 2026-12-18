@@ -1,0 +1,32 @@
+Linux x86-64, static target inspection only. All commands below exited 0.
+Root replay output: offline.log. Two fresh source objects and two Rust tests pass.
+The retained 233/207-byte extent mismatch is NOT a successful identity comparison.
+
+make doctor verify
+log SHA-256 765af386e8c53b2b56e64344a40b7c7f657bdddcd2d90887b9b7063b9db5856e
+python3 tools/verify_imports.py
+Verified 39 imported files and all pinned source repositories.
+python3 tools/verify_packets.py
+Verified 10448 evidence-packet manifests and 75516 entries (1 grandfathered rows reference no committed file).
+
+make -j2 reproduce
+log SHA-256 8df90fc43ec45df589cd9c1f2d1b192e53acdec5ff861ebaa259582102ac20af
+Valid signature: artifacts/visor/captured/hl-visor
+Pinned upstream binary, signature and public key match.
+Reproduced hl-node-115 inventory.
+Reproduced hl-visor inventory.
+
+python3 -B research/work-items/RE-010-i3917-bridge-ownership-vote-pair/replay.py
+log SHA-256 bb7e1ac982a4cd795ff1bcf049415cc0c888e9cdd1f0984726f93d33a1c19b99
+{"result": "PASS", "functions": 12, "incoming_key_calls": 15, "incoming_pair_calls": 3, "selected_pairs": 3, "instruction_assertions": 267, "mutation_controls": 63, "nonentry_controls": 12, "digest_controls": 1}
+
+(cd research/work-items/RE-010-i3917-bridge-ownership-pair-cleanup && python3 -B replay.py)
+log SHA-256 1a00e9a7f62806c07d9769296350fe243c1091349ad240b77ea2bd8a7a1e9023
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+PASS: 3 cleanup FDEs; 6 dependency FDEs; 57 middle instructions; 207 byte mutations; 2 wrong-callee controls; 3 nonentries; 2 source builds; 2 Rust tests.
+RETAINED MISMATCH: Rust 233 bytes versus target 207; no aligned-byte or identity credit.
+
+git diff --check and git diff --cached --check: passed before commit.
+MANIFEST.sha256: all entries passed before commit.
+Full suite/catalogue: coordinator-owned, not run by this packet.

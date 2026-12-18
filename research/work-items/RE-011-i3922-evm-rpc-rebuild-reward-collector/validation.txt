@@ -1,0 +1,21 @@
+Reference: 2e068446739e6ef1ffb577b2d4774b5cbfa41ed2; Linux x86-64 node #115.
+All commands run through the assigned ./run controller, in its private checkout.
+make doctor verify >work/w44/doctor-verify.log 2>&1
+  PASS: artifacts/signatures/imports; 10800 packet manifests, 79023 entries.
+python3 research/work-items/RE-011-i3922-evm-rpc-rebuild-reward-collector/replay.py
+  PASS: 737 target bytes versus 726 source bytes; extent-mismatch (negative).
+  PASS: two sequential body/relocation builds identical; no masks.
+  PASS: 1338 synthetic inputs, 922 returns, 416 subtraction panics.
+  PASS: CFG corruption controls 3/3, Rust mutations 4/4.
+  Mutants change 93, 266, 416, 681 cases respectively.
+Isolated copies contain only this packet and artifacts/node/115/hl-node.
+python3 <packet>/replay.py, cwd=<checkout>/work/w44/isolation-a
+  PASS (exit 0): same frozen compiler record and all controls.
+python3 <packet>/replay.py, cwd=<checkout>/work/w44/isolation-b/deeper
+  PASS (exit 0): same frozen compiler record and all controls.
+make reproduce >work/w44/reproduce.log 2>&1
+  PASS (exit 0): authenticated inputs; reproduced node/visor inventories.
+make verify >work/w44/final-verify.log 2>&1
+  PASS (exit 0): 10801 packet manifests, 79032 entries.
+git diff --check; git diff --cached --check
+  PASS. Full test suite/catalogue are coordinator-owned and were not run.

@@ -1,0 +1,31 @@
++ d=research/work-items/RE-012-node115-delay-schedule-4fbb630
++ rustc +1.95.0 --version
+rustc 1.95.0 (59807616e 2026-04-14)
++ sha256sum artifacts/node/115/hl-node
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
++ python3 -B research/work-items/RE-012-node115-delay-schedule-4fbb630/census.py --build work/proven1 --reload work/reload
+0x4fbb630 842 / 976 raw, 36 bound, residual []
+0x57d2c90 674 / 748 raw, 23 bound, residual []
+0x4f30810 50 / 57 raw, 2 bound, residual []
+0x4f2d6d0 50 / 57 raw, 2 bound, residual []
+Verified all 1838 one-bit mutations and eight extent controls
++ python3 -B research/work-items/RE-012-node115-delay-schedule-4fbb630/census.py --build work/proven2 --reload work/reload2
+0x4fbb630 842 / 976 raw, 36 bound, residual []
+0x57d2c90 674 / 748 raw, 23 bound, residual []
+0x4f30810 50 / 57 raw, 2 bound, residual []
+0x4f2d6d0 50 / 57 raw, 2 bound, residual []
+Verified all 1838 one-bit mutations and eight extent controls
++ python3 -B research/work-items/RE-012-node115-delay-schedule-4fbb630/census.py
+0x4fbb630 842 / 976 raw, 36 bound, residual []
+0x57d2c90 674 / 748 raw, 23 bound, residual []
+0x4f30810 50 / 57 raw, 2 bound, residual []
+0x4f2d6d0 50 / 57 raw, 2 bound, residual []
+Verified all 1838 one-bit mutations and eight extent controls
++ python3 -B -m unittest tests.test_node_runtime_delay_schedule_snapshot_115
+....
+----------------------------------------------------------------------
+Ran 4 tests in 0.203s
+
+OK
++ python3 -B research/work-items/RE-012-node115-delay-schedule-4fbb630/control.py work/tailcontrol
+Default tail duplication: 985 bytes dd681d22d1d0d4a0baf4e0c205f9e39eedf03e3e8b20b143c19691a97addc711 {'target_instructions': 214, 'model_instructions': 217, 'aligned_equal_instructions': 210, 'target_multiset_equal': False, 'residual_hunks': [{'op': 'delete', 'model': ['xor ecx, ecx', 'mov al, 1', 'lock cmpxchg byte ptr [rbx], cl', 'je T', 'mov rdi, rbx', 'xor esi, esi', 'call qword ptr [rip + X]'], 'target': []}, {'op': 'insert', 'model': [], 'target': ['mov rdi, rbx', 'xor esi, esi', 'call qword ptr [rip + X]', 'jmp T']}]}

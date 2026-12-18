@@ -1,0 +1,184 @@
+$ rustc +1.95.0 -vV
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+
+$ python3 compare.py --check (clean build 1, new directory)
+    Finished `release` profile [optimized] target(s) in 12.19s
+bodies.bin 98569 18a7802fff70b673476328076acb94dd43a2687326567c35c05a39bc33b399bb
+bodies.json a49d43f26a9eab850cf6502564a056b205eeab823a79c3d6f43388568c1739cf
+$ python3 compare.py --check (clean build 2, new directory)
+    Finished `release` profile [optimized] target(s) in 13.39s
+bodies.bin 98569 18a7802fff70b673476328076acb94dd43a2687326567c35c05a39bc33b399bb
+bodies.json a49d43f26a9eab850cf6502564a056b205eeab823a79c3d6f43388568c1739cf
+
+$ python3 compare.py --register
+{
+ "targets": 227,
+ "windows": 81,
+ "bytes": 155052,
+ "raw_equal_bytes": 147314,
+ "non_relocation_bytes": 146632,
+ "distinct_bodies": 19,
+ "relocations": 2105,
+ "bindings": {
+  "GLOB_DAT memcpy": 189,
+  "Location": 158,
+  "RELATIVE": 158,
+  "callee equals compiled callee": 1434,
+  "payload writer": 62,
+  "registered": 104
+ },
+ "rejected": 146
+}
+rejected 0x25204b0 matched, already registered
+rejected 0x25217f0 no compiled body
+rejected 0x2522030 matched, already registered
+rejected 0x2522930 no compiled body
+rejected 0x2524320 no compiled body
+rejected 0x2524b60 no compiled body
+rejected 0x2525200 no compiled body
+rejected 0x2525830 no compiled body
+rejected 0x2526010 no compiled body
+rejected 0x25266c0 matched, already registered
+rejected 0x2526e20 no compiled body
+rejected 0x2528690 matched, already registered
+rejected 0x2529130 no compiled body
+rejected 0x2529970 no compiled body
+rejected 0x252a120 no compiled body
+rejected 0x252aef0 matched, already registered
+rejected 0x252b650 no compiled body
+rejected 0x252bd00 no compiled body
+rejected 0x252c440 matched, already registered
+rejected 0x252d310 no compiled body
+rejected 0x252d630 matched, already registered
+rejected 0x252e4f0 no compiled body
+rejected 0x252f270 matched, already registered
+rejected 0x25303e0 no compiled body
+rejected 0x2530ef0 matched, already registered
+rejected 0x2531640 no compiled body
+rejected 0x2531d90 no compiled body
+rejected 0x2533cd0 no compiled body
+rejected 0x2534860 no compiled body
+rejected 0x2534f60 matched, already registered
+rejected 0x2536950 matched, already registered
+rejected 0x2538480 matched, already registered
+rejected 0x2539490 matched, already registered
+rejected 0x253a3a0 matched, already registered
+rejected 0x253ab60 matched, already registered
+rejected 0x253b320 matched, already registered
+rejected 0x253c9c0 no compiled body
+rejected 0x253d1e0 matched, already registered
+rejected 0x253d940 no compiled body
+rejected 0x253e360 no compiled body
+rejected 0x253eb60 matched, already registered
+rejected 0x2540230 no compiled body
+rejected 0x25408c0 no compiled body
+rejected 0x2540be0 no compiled body
+rejected 0x2541380 no compiled body
+rejected 0x2541930 no compiled body
+rejected 0x2542a90 matched, already registered
+rejected 0x25431f0 no compiled body
+rejected 0x2543870 no compiled body
+rejected 0x2544380 no compiled body
+rejected 0x2544940 no compiled body
+rejected 0x2551520 matched, already registered
+rejected 0x2551c80 matched, already registered
+rejected 0x255ea70 no compiled body
+rejected 0x25629c0 matched, already registered
+rejected 0x2567630 no compiled body
+rejected 0x2567f70 matched, already registered
+rejected 0x256eb10 matched, already registered
+rejected 0x256fa00 no compiled body
+rejected 0x2577080 matched, already registered
+rejected 0x2578030 matched, already registered
+rejected 0x257c980 matched, already registered
+rejected 0x257ec00 matched, already registered
+rejected 0x2582240 matched, already registered
+rejected 0x258ba80 no compiled body
+rejected 0x45f0a50 matched, already registered
+rejected 0x45f11b0 matched, already registered
+rejected 0x45f20b0 matched, already registered
+rejected 0x45f3670 no compiled body
+rejected 0x45f6db0 no compiled body
+rejected 0x45fc070 no compiled body
+rejected 0x45fc8b0 no compiled body
+rejected 0x45ff6b0 no compiled body
+rejected 0x4607450 no compiled body
+rejected 0x46089b0 matched, already registered
+rejected 0x4609110 matched, already registered
+rejected 0x4609fa0 matched, already registered
+rejected 0x460ae60 matched, already registered
+rejected 0x460b5c0 matched, already registered
+rejected 0x4610390 matched, already registered
+rejected 0x4619b30 matched, already registered
+rejected 0x461bc20 matched, already registered
+rejected 0x461d2a0 no compiled body
+rejected 0x461d850 matched, already registered
+rejected 0x461dfb0 matched, already registered
+rejected 0x4622c10 matched, already registered
+rejected 0x4625830 matched, already registered
+rejected 0x462a970 matched, already registered
+rejected 0x462b700 no compiled body
+rejected 0x462df70 matched, already registered
+rejected 0x462e6d0 no compiled body
+rejected 0x46323c0 no compiled body
+rejected 0x46326e0 matched, already registered
+rejected 0x4633d10 matched, already registered
+rejected 0x4634ba0 matched, already registered
+rejected 0x4636c70 matched, already registered
+rejected 0x463a930 no compiled body
+rejected 0x463dc00 matched, already registered
+rejected 0x463f2c0 matched, already registered
+rejected 0x4ffbce0 no compiled body
+rejected 0x4ffcec0 matched, already registered
+rejected 0x4ffe800 matched, already registered
+rejected 0x4ffef60 matched, already registered
+rejected 0x50013d0 no compiled body
+rejected 0x5003970 no compiled body
+rejected 0x5004020 matched, already registered
+rejected 0x50057a0 no compiled body
+rejected 0x5007000 matched, already registered
+rejected 0x5008ba0 no compiled body
+rejected 0x500af80 no compiled body
+rejected 0x500ba90 no compiled body
+rejected 0x500ebf0 matched, already registered
+rejected 0x5010cf0 no compiled body
+rejected 0x5011ae0 no compiled body
+rejected 0x5012860 no compiled body
+rejected 0x5019160 no compiled body
+rejected 0x501fa50 no compiled body
+rejected 0x5020420 matched, already registered
+rejected 0x5021c60 matched, already registered
+rejected 0x5022700 matched, already registered
+rejected 0x5023840 matched, already registered
+rejected 0x5026da0 matched, already registered
+rejected 0x5028680 no compiled body
+rejected 0x50293e0 matched, already registered
+rejected 0x502c2a0 no compiled body
+rejected 0x502c530 no compiled body
+rejected 0x502e380 no compiled body
+rejected 0x5034500 matched, already registered
+rejected 0x5034c60 matched, already registered
+rejected 0x503a750 no compiled body
+rejected 0x503d570 no compiled body
+rejected 0x503dcc0 matched, already registered
+rejected 0x503f650 matched, already registered
+rejected 0x5041330 matched, already registered
+rejected 0x5044200 matched, already registered
+rejected 0x5045090 matched, already registered
+rejected 0x5046b60 no compiled body
+rejected 0x5049d40 matched, already registered
+rejected 0x504d010 matched, already registered
+rejected 0x5051e60 no compiled body
+rejected 0x5055050 no compiled body
+rejected 0x5057950 no compiled body
+rejected 0x5059500 matched, already registered
+rejected 0x5059c60 matched, already registered
+rejected 0x505ceb0 no compiled body
+rejected 0x505f9b0 no compiled body
+registered 81 research/byte-windows/dep-json-l1map-pair-seq.json

@@ -1,0 +1,26 @@
+{
+  "isolated_replays": [
+    {
+      "path_suffix": "one",
+      "exit_code": 0,
+      "stdout": "PASS opt0: 1057 native-instruction/Rust boundary comparisons\nPASS opt3: 1057 native-instruction/Rust boundary comparisons\nCompiler: complete 232-byte FDE / 232-byte Rust body; 27 non-relocation differences retained\nPASS 3 compiled wrapper corruption controls\nPASS 4 interpreted instruction corruption controls\nPASS focused input hashes, FDEs, allocator bindings, caller instruction boundaries, repeated object builds\nRows SHA256 3b61deff94227025d23d20757c479df7a8dce225879e8bba0019f49fc9365193\n",
+      "packet_copy_byte_equal": true,
+      "source_has_no_absolute_checkout_path": true
+    },
+    {
+      "path_suffix": "nested/different/two",
+      "exit_code": 0,
+      "stdout": "PASS opt0: 1057 native-instruction/Rust boundary comparisons\nPASS opt3: 1057 native-instruction/Rust boundary comparisons\nCompiler: complete 232-byte FDE / 232-byte Rust body; 27 non-relocation differences retained\nPASS 3 compiled wrapper corruption controls\nPASS 4 interpreted instruction corruption controls\nPASS focused input hashes, FDEs, allocator bindings, caller instruction boundaries, repeated object builds\nRows SHA256 3b61deff94227025d23d20757c479df7a8dce225879e8bba0019f49fc9365193\n",
+      "packet_copy_byte_equal": true,
+      "source_has_no_absolute_checkout_path": true
+    }
+  ],
+  "inputs_copied": [
+    "tools/x86_115.py",
+    "tools/elf_index.py",
+    "tools/fde_extents.py",
+    "artifacts/node/115/hl-node"
+  ],
+  "temporary_parent": "work/w15n7-paths-<random>",
+  "same_output": true
+}

@@ -2,6 +2,7 @@
 import hashlib
 import importlib.util
 import json
+import sys
 import unittest
 from pathlib import Path
 
@@ -68,12 +69,23 @@ class Packet:
     def test_registered_rows_equal_the_packet(self):
         import byte_progress
         prefix = json.loads((self.packet / 'plan.json').read_text())['prefix']
-        rows = {w['start']: w for w in byte_progress.load_registry(ROOT)['windows'] if w['id'].startswith(prefix)}
+        # Compare under the owners the packet was built with (RE-001-node115-function-owners/moved-windows.tsv).
+        sys.path.append(str(ROOT / 'research/work-items/RE-001-node115-function-owners'))
+        from moved import restore
+        rows = {w['start']: w for w in restore(byte_progress.load_registry(ROOT)['windows']) if w['id'].startswith(prefix)}
         for w in self.doc['windows']:
             row = rows.get(w['start'])
             if row is not None and row['source']['path'].startswith(self.packet.relative_to(ROOT).as_posix()):
-                self.assertEqual((row['end'], row['source']['body_sha256'], row.get('dependency')),
-                                 (w['end'], w['body_sha256'], w['dependency']))
+                self.assertEqual((row['end'], row['source']['body_sha256']), (w['end'], w['body_sha256']))
+                self.assertIn(row.get('dependency'), {w['dependency']} | moved_to_serde(w))
+
+
+def moved_to_serde(w):
+    """serde impls for core and alloc types, such as Option, Vec, VecDeque and BTreeSet, are serde code.
+
+    census.py tags them by the crate of the type; the registry later moved them to the vendored-crates dependency.
+    """
+    return {'vendored-crates'} if ' as serde_core::de::' in w['symbol'] else set()
 
 
 class StateDecoders(Packet, unittest.TestCase):
@@ -152,10 +164,64 @@ class OracleHip3Template(Packet, unittest.TestCase):
 
 
 
+class StateJsonReaders(Packet, unittest.TestCase):
+    packet = ROOT / 'research/work-items/RE-001-node115-state-json-readers'
+
+
+class EvmJsonReaders(Packet, unittest.TestCase):
+    packet = ROOT / 'research/work-items/RE-011-node115-evm-json-readers'
+    unsafe_crates = {'p'}
+
+
 class SpotEvmOutcome(Packet, unittest.TestCase):
     packet = ROOT / 'research/work-items/RE-008-alt-spot-evm-outcome'
     unsafe_crates = {'b'}  # b/src/main.rs holds the zero-C _rjem_* GlobalAlloc shim; l and u enforce #![forbid(unsafe_code)]
 
 
+class WalkedMapDecoders(Packet, unittest.TestCase):
+    packet = ROOT / 'research/work-items/RE-008-alt-walked-map-decoders'
+    unsafe_crates = {'b'}
+
+    def test_only_selected_functions_are_windows(self):
+        select = json.loads((self.packet / 'plan.json').read_text())['select']
+        named = {int(a, 16): name for name, rows in select.items() for a in rows}
+        for w in self.doc['windows']:
+            self.assertIn(named[w['start']], w['symbol'])
+        self.assertEqual({named[w['start']] for w in self.doc['windows']}, {'TwapTracker', 'LocusMisc'})
+
+
+class OrderTupleDecoders(Packet, unittest.TestCase):
+    packet = ROOT / 'research/work-items/RE-008-alt-order-tuple-decoders'
+    unsafe_crates = {'b'}
+
+    def test_first_party_rows_name_their_record(self):
+        '''Every window is serde tuple code instantiated by rmp_serde: a dependency, not first-party.'''
+        self.assertEqual({(w['component'], w['dependency']) for w in self.doc['windows']},
+                         {('foundation', 'vendored-crates')})
+
+    def test_only_selected_functions_are_windows(self):
+        select = json.loads((self.packet / 'plan.json').read_text())['select']
+        named = {int(a, 16): name.split(", ")[1].rstrip(")") for name, rows in select.items() for a in rows}
+        self.assertEqual(set(named), {w['start'] for w in self.doc['windows']})
+        for w in self.doc['windows']:
+            self.assertIn('TupleVisitor<alt_state_decode::Oid, alt_state_decode::book::' + named[w['start']], w['symbol'])
+
+
 if __name__ == '__main__':
     unittest.main()
+
+
+class L1MapHintedRows(Packet, unittest.TestCase):
+    packet = ROOT / 'research/work-items/RE-001-node115-l1map-hinted-rows'
+    unsafe_crates = {'b'}      # the inherited driver declares the allocator shim
+
+    def test_first_party_rows_name_their_record(self):
+        for w in self.doc['windows']:
+            self.assertTrue(w['dependency'] or (w['component'] == 'foundation' and 'L1Map<' in w['symbol']), hex(w['start']))
+
+    def test_helper_is_the_only_source_change(self):
+        base = (ROOT / 'research/work-items/RE-008-alt-spot-evm-outcome/harness/l/src/lib.rs').read_text()
+        here = (self.packet / 'harness/l/src/lib.rs').read_text()
+        self.assertIn('pub mod row_buffer', here)
+        self.assertEqual(here.count('row_buffer::with_hint::<(K, V)>(a.size_hint())'), 2)
+        self.assertNotIn('row_buffer', base)

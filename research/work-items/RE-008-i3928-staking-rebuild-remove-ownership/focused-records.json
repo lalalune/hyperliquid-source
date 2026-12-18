@@ -1,0 +1,150 @@
+[
+  {
+    "source_registry": "research/byte-windows.json",
+    "record": {
+      "id": "node115-staking-lifecycle-std-callee-4562190",
+      "label": "alloc (rustc-1.95.0-sysroot) VecDeque::remove (48-byte element) called from c_staking_validator_lifecycle [layout-equivalent type parameters; original node types unknown]",
+      "component": "foundation",
+      "dependency": "rust-alloc",
+      "target": "node115",
+      "start": 72753552,
+      "end": 72753770,
+      "target_body_sha256": "58e5b62f06c5c13191e05f6f236a5c1dd7aea11b20b4467d4573d835bc438fb2",
+      "source": {
+        "path": "research/work-items/RE-008-node115-lifecycle-std-callees/source-4562190.hex",
+        "encoding": "hex",
+        "offset": 0,
+        "length": 218,
+        "body_sha256": "329e12bcd852197b79d569b6bc5689848c6bf47b0f5962e965f748d731f91cd3"
+      },
+      "source_kind": "sysroot-crate rebuild",
+      "boundary_basis": "Complete node 115 .text FDE equals the rustc 1.95.0 opt-level=3 object section outside its relocation fields, which resolve to registered windows (wrap_copy, or the _rjem_sdallocx GOT slot)",
+      "evidence": "research/work-items/RE-008-node115-lifecycle-std-callees/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-008-node115-lifecycle-std-callees/records.json",
+        "pointer": [
+          "records",
+          0,
+          "relocations"
+        ]
+      }
+    }
+  },
+  {
+    "source_registry": "research/byte-windows.json",
+    "record": {
+      "id": "node115-staking-lifecycle-std-callee-4562050",
+      "label": "alloc (rustc-1.95.0-sysroot) VecDeque::remove (112-byte element) called from c_staking_validator_lifecycle [layout-equivalent type parameters; original node types unknown]",
+      "component": "foundation",
+      "dependency": "rust-alloc",
+      "target": "node115",
+      "start": 72753232,
+      "end": 72753540,
+      "target_body_sha256": "64ada9c14c937991937d7391b25b0431c68c9fc94210322a5127e0d586ba81cd",
+      "source": {
+        "path": "research/work-items/RE-008-node115-lifecycle-std-callees/source-4562050.hex",
+        "encoding": "hex",
+        "offset": 0,
+        "length": 308,
+        "body_sha256": "04e0f089702b335f7523674fa0fb13ca56549218e4e183333ff45baf5c7b8a90"
+      },
+      "source_kind": "sysroot-crate rebuild",
+      "boundary_basis": "Complete node 115 .text FDE equals the rustc 1.95.0 opt-level=3 object section outside its relocation fields, which resolve to registered windows (wrap_copy, or the _rjem_sdallocx GOT slot)",
+      "evidence": "research/work-items/RE-008-node115-lifecycle-std-callees/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-008-node115-lifecycle-std-callees/records.json",
+        "pointer": [
+          "records",
+          1,
+          "relocations"
+        ]
+      }
+    }
+  },
+  {
+    "source_registry": "research/byte-windows/dep-rust-alloc-02.json",
+    "record": {
+      "id": "node115-w20-unattributed-b-4575f60",
+      "label": "alloc (rustc-1.95.0-sysroot) _ZN5alloc11collections9vec_deque21VecDeque$LT$T$C$A$GT$9wrap_copy17h2bf2c41a50769d2fE [layout-equivalent type parameters; original node types unknown; profile release]",
+      "component": "foundation",
+      "dependency": "rust-alloc",
+      "target": "node115",
+      "start": 72834912,
+      "end": 72835670,
+      "target_body_sha256": "d96f79226eee4e99ad4ed786007dca33c81e97f265c7e2ac5c61d9485d331941",
+      "source": {
+        "path": "research/work-items/RE-002-node115-wave20-alloc-drop-link/linked-code.bin",
+        "encoding": "binary",
+        "offset": 142874,
+        "length": 758,
+        "body_sha256": "d96f79226eee4e99ad4ed786007dca33c81e97f265c7e2ac5c61d9485d331941"
+      },
+      "source_kind": "Rust ThinLTO allocation and drop glue",
+      "boundary_basis": "Complete source function and authenticated ELF FDE. Independent allocator wrappers, source symbols and named relocation targets.",
+      "evidence": "research/work-items/RE-002-node115-wave20-alloc-drop-link/linked-comparison.json",
+      "relocations": null,
+      "prior_candidate": {
+        "source": {
+          "path": "research/work-items/RE-001-node115-wave20-unattributed-b-census/bodies.bin",
+          "encoding": "binary",
+          "offset": 31450,
+          "body_sha256": "a1bc7b80f5e2204f953a599225fc55061334b4ad9f392d59caad6b4e925c195c"
+        },
+        "relocations": {
+          "path": "research/work-items/RE-001-node115-wave20-unattributed-b-census/windows.json",
+          "pointer": [
+            "records",
+            1213,
+            "relocations"
+          ]
+        },
+        "evidence": "research/work-items/RE-001-node115-wave20-unattributed-b-census/windows.json",
+        "source_kind": "sysroot-crate rebuild",
+        "boundary_basis": "Complete .eh_frame .text FDE matched to an unmodified rustc 1.95.0 sysroot generic instantiation compiled in the Wave-20 unattributed-b workspace ThinLTO harness (profile release) with PIE .data.rel.ro Location gate"
+      }
+    }
+  },
+  {
+    "source_registry": "research/byte-windows/dep-rust-alloc-02.json",
+    "record": {
+      "id": "node115-w20-unattributed-b-4577ce0",
+      "label": "alloc (rustc-1.95.0-sysroot) _ZN5alloc11collections9vec_deque21VecDeque$LT$T$C$A$GT$9wrap_copy17h657b8e3a35e77ef0E [layout-equivalent type parameters; original node types unknown; profile release]",
+      "component": "foundation",
+      "dependency": "rust-alloc",
+      "target": "node115",
+      "start": 72842464,
+      "end": 72843030,
+      "target_body_sha256": "f2b3a6e5cbf08675b37351ef02811262b92146a15971e9663240540c93e1db26",
+      "source": {
+        "path": "research/work-items/RE-002-node115-wave20-alloc-drop-link/linked-code.bin",
+        "encoding": "binary",
+        "offset": 150313,
+        "length": 566,
+        "body_sha256": "f2b3a6e5cbf08675b37351ef02811262b92146a15971e9663240540c93e1db26"
+      },
+      "source_kind": "Rust ThinLTO allocation and drop glue",
+      "boundary_basis": "Complete source function and authenticated ELF FDE. Independent allocator wrappers, source symbols and named relocation targets.",
+      "evidence": "research/work-items/RE-002-node115-wave20-alloc-drop-link/linked-comparison.json",
+      "relocations": null,
+      "prior_candidate": {
+        "source": {
+          "path": "research/work-items/RE-001-node115-wave20-unattributed-b-census/bodies.bin",
+          "encoding": "binary",
+          "offset": 35015,
+          "body_sha256": "18efd6b2da9f6e4579e1e7c14d4299e8cb32e5dad8c398458a68c092f07f73b2"
+        },
+        "relocations": {
+          "path": "research/work-items/RE-001-node115-wave20-unattributed-b-census/windows.json",
+          "pointer": [
+            "records",
+            1224,
+            "relocations"
+          ]
+        },
+        "evidence": "research/work-items/RE-001-node115-wave20-unattributed-b-census/windows.json",
+        "source_kind": "sysroot-crate rebuild",
+        "boundary_basis": "Complete .eh_frame .text FDE matched to an unmodified rustc 1.95.0 sysroot generic instantiation compiled in the Wave-20 unattributed-b workspace ThinLTO harness (profile release) with PIE .data.rel.ro Location gate"
+      }
+    }
+  }
+]

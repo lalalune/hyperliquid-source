@@ -1,0 +1,60 @@
+# Target: node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+$ python3 research/work-items/RE-010-i11358-vault-address/check.py
+29 anchors match
+the 92 classes of 0x36c2fa0, both HLP addresses and the mask of HLP actions match vault_address.rs
+34 changed bytes are each reported once
+
+$ cargo +1.95.0 test --offline --locked --manifest-path src/hl-node/Cargo.toml
+hl-node: 370 passed, 0 failed in all test binaries
+test block_actions::tests::a_key_acts_for_a_sub_account_of_its_account_from_the_next_block ... ok
+test block_actions::tests::a_vault_address_reaches_the_lookup ... ok
+test vault_address::tests::the_checks_come_in_the_order_of_the_target ... ok
+test vault_address::tests::the_classes_cover_the_92_actions ... ok
+test blocks_that_cannot_be_executed_in_full_change_nothing ... ok
+
+# Deliberate faults in the source, each run against cargo test --lib:
+caught .map(|account| Who { account, ..who }) 
+caught         Some(_) if class == 1 => Err(TAG_VAULT_ACTION),
+ 
+caught     if class == 2 { 
+caught if hlp == Some(named) && !HLP_ACTIONS.contains(&index) 
+caught ChainName::Mainnet => Some(HLP_MAINNET), 
+caught Some(owner) if owner != account => Err(TAG_NOT_THE_OWNER), 
+caught rows.iter().any(|row| row.address == *address)).map(|(owner, _)| *owner) 
+caught named: record.vault_address.map(|named| (named, body.variant().index)), 
+
+$ cargo check --target x86_64-unknown-linux-gnu --tests (hl-node)
+    Finished `dev` profile [unoptimized] target(s) in 9.27s
+
+# After the readers of 0x4d90ba0 and the leader of 0x55e8d30 were added:
+# Target: node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+$ python3 research/work-items/RE-010-i11358-vault-address/check.py
+68 anchors match
+the 92 classes of 0x36c2fa0, both HLP addresses and the mask of HLP actions match vault_address.rs
+14 arms of 0x4d90ba0 go to the readers named in the README
+87 changed bytes are each reported once
+
+$ cargo +1.95.0 test -j4 --offline --locked --manifest-path src/hl-node/Cargo.toml   (Linux x86-64 host, rustc 1.95.0)
+hl-node: 382 passed, 0 failed in all test binaries, tests/loopback_processes.rs included
+test block_actions::tests::a_vault_address_reaches_the_lookup ... ok
+test block_actions::tests::a_key_acts_for_a_sub_account_of_its_account_from_the_next_block ... ok
+test block_actions::tests::the_assets_of_an_action_for_a_vault_are_those_of_its_rows ... ok
+test block_actions::tests::the_leader_acts_for_its_vault_on_the_first_dex ... ok
+test vault_address::tests::a_vault_takes_actions_of_its_leader_on_the_first_dex ... ok
+test vault_address::tests::the_checks_come_in_the_order_of_the_target ... ok
+test vault_address::tests::the_classes_cover_the_92_actions ... ok
+test blocks_that_cannot_be_executed_in_full_change_nothing ... ok
+test a_signed_cancel_reaches_a_follower_and_survives_its_kill ... ok
+
+# Deliberate faults in the source, each run against cargo test --lib (macOS):
+caught let leader = leader(&first).unwrap_or(first); 
+caught if asset as usize >= markets { 
+caught if asset >= 10_000 { 
+caught return Ok(if leader == account { Ok(named) } else { Err(TAG_NOT_THE_LEADER) }); 
+caught             Err(tag) => return Ok(Err(tag)), 
+caught         Step::Cancel(rows) if rows.len() > vault_address::MAX_ROWS => too_long,
+ 
+NOT CAUGHT Step::Modify(request) if request.is_batch && request.len() > vault_address::MAX_ROWS => too_long, ['test result: ok. 136 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.63s']
+caught u32::from_le_bytes(order[32..36] 
+caught let leader = |address: &Address| ledgers.vaults.get(address).map(|vault| vault.leader); 
+# The fault that is not caught is equivalent: a single modify has one row, so it never reaches 10,001.

@@ -1,0 +1,11 @@
+{"functions": 3, "protected_calls_to_cleanup": 27, "cleanup_calls_to_second_pad": 3, "negative_controls": 1423, "pc_boundary_checks": 3225, "target_executed": false}
+Command: python3 research/work-items/RE-010-i3924-action-dispatch-ownership-preparation-unwind/replay.py
+Result: PASS (JSON above); no target execution.
+Command: make -j2 doctor verify
+Result: PASS; verbose output work/worker17-doctor-verify.log. 10455 pre-existing packet manifests verified.
+Command: make -j2 reproduce
+Result: PASS; verbose output work/worker17-reproduce.log. Node #115 and visor inventories reproduced by the repository target; neither artifact executed.
+Scope: focused static evidence only; full suite/catalogue assigned to coordinator.
+Final make -j2 doctor verify: PASS; work/worker17-final-doctor-verify.log reports 10456 manifests / 75538 entries verified.
+No-argument replay repeated: PASS. sha256sum -c MANIFEST.sha256: PASS (4 entries).
+git diff --check and git diff --cached --check: PASS.

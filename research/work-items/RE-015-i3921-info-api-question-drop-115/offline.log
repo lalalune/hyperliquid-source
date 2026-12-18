@@ -1,0 +1,16 @@
+python3 research/work-items/RE-015-i3921-info-api-question-drop-115/verify.py --rebuild --self-test
+RE-015-i3921-info-api-question-drop-115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+rebuild identical rustc 1.95.0 (59807616e 2026-04-14)
+rejected map type
+rejected panic file
+rejected allocator
+rejected body
+rejected helper
+rejected field
+0x29e1400 {'bytes': 65, 'raw_equal_bytes': 53, 'relocation_bytes': 12, 'non_relocation_bytes': 53, 'equal_non_relocation_bytes': 53, 'raw_equal': False, 'relocation_qualified': True, 'raw_difference_offsets': [27, 28, 29, 30, 48, 49, 50, 51, 61, 62, 63, 64], 'non_relocation_difference_offsets': []}
+map edge only {'bytes': 730, 'raw_equal_bytes': 706, 'relocation_bytes': 24, 'non_relocation_bytes': 706, 'equal_non_relocation_bytes': 706, 'raw_equal': False, 'relocation_qualified': True, 'raw_difference_offsets': [51, 52, 53, 54, 586, 587, 588, 589, 669, 670, 671, 672, 709, 710, 711, 712, 716, 717, 718, 719, 722, 723, 724, 725], 'non_relocation_difference_offsets': []} ['/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/navigate.rs', 600, 48]
+wide variant {'source_body_sha256': '7fcfdced6d4edad3e863282eb145ace7017b176feb65568e3e74f9c5ec67eb99', 'callee': '_ZN4core3ptr78drop_in_place$LT$alloc..collections..btree..map..BTreeMap$LT$u64$C$u64$GT$$GT$', 'helper_size': 845, 'helper_sha256': '8307fd8c4759ffbe36bf5d146b7b4a4a3ef07c5ea8a6fc1d774063600ca09aec'}
+PASS 1 FDE, 65 B, 0 non-relocation differences
+python3 -m pytest -q tests/test_info_api_question_drop_115.py
+.                                                                        [100%]
+1 passed in 1.21s

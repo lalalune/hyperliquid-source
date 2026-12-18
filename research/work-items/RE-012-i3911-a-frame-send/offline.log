@@ -1,0 +1,56 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+verify_send.py fresh
+RE-012-i3911-a-frame-send a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+0x2cede00 339 bytes, 5 fields, 319 raw equal
+0x2cd01d0 434 bytes, 4 fields, 418 raw equal
+Queue helper uncredited. Panic path prefix differs. Waker method is dynamic.
+verify_send.py again
+RE-012-i3911-a-frame-send a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+0x2cede00 339 bytes, 5 fields, 319 raw equal
+0x2cd01d0 434 bytes, 4 fields, 418 raw equal
+Queue helper uncredited. Panic path prefix differs. Waker method is dynamic.
+test_exact_fdes_and_corruptions (test_transport_a_frame_send_115.FrameSend.test_exact_fdes_and_corruptions) ... ok
+test_listener_status_and_wake_slot (test_transport_a_frame_send_115.FrameSend.test_listener_status_and_wake_slot) ... ok
+
+----------------------------------------------------------------------
+Ran 2 tests in 0.284s
+
+OK
+cargo +1.95.0 test --offline --locked --manifest-path src/net-utils/Cargo.toml --features channels,rate-files (selected output)
+test channel::tests::close_preserves_buffered_items_and_rolls_back_after_disposal ... ok
+test channel::tests::blocking_receive_drains_across_blocks_with_shared_producers ... ok
+test channel::tests::frame_status_survives_block_rollover_and_close ... ok
+test channel::tests::empty_repoll_registers_and_cancellation_does_not_consume ... ok
+test channel::tests::failed_send_drops_nonclone_value_when_receiver_is_gone ... ok
+test channel::tests::last_sender_wakes_registered_receiver_without_changing_count ... ok
+test channel::tests::replacing_cancelled_waiter_receives_frame_sent_by_old_waker_drop ... ok
+test result: ok. 60 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.10s
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.11s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s

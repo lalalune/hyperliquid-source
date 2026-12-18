@@ -1,0 +1,62 @@
+research/work-items/RE-011-i3922-read-callbacks
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+3.12.3 0.33
+CARGO_TARGET_DIR=$PWD/work/bx/build3 cargo +1.95.0 test --offline --locked --manifest-path "$p/harness/Cargo.toml"
+   Compiling sampler v0.1.0 (/workspace/agent-1/research/work-items/RE-011-i3922-read-callbacks/harness/sampler)
+   Compiling rpc_read v0.1.0 (/workspace/agent-1/research/work-items/RE-011-i3922-read-callbacks/harness)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.48s
+     Running unittests src/main.rs (work/bx/build3/debug/deps/rpc_read-2905e44dd708b4e0)
+
+running 4 tests
+test tests::layout ... ok
+test tests::floor ... ok
+test tests::read_both_headers_and_unlock ... ok
+test tests::unwind_releases_guard ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+python3 -B research/work-items/RE-011-i3922-read-callbacks/verify.py
+height 0x2a3eb60..0x2a3f072: 1298 B, 1130 raw equal, 42 fields, 20 bindings, 0 non-relocation diffs
+big_block_price 0x2a4bed0..0x2a4c477: 1447 B, 1271 raw equal, 44 fields, 21 bindings, 0 non-relocation diffs
+gas_price 0x2a53630..0x2a53bd7: 1447 B, 1271 raw equal, 44 fields, 21 bindings, 0 non-relocation diffs
+PASS committed evidence a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+python3 -B research/work-items/RE-011-i3922-read-callbacks/verify.py --rebuild
+height 0x2a3eb60..0x2a3f072: 1298 B, 1130 raw equal, 42 fields, 20 bindings, 0 non-relocation diffs
+big_block_price 0x2a4bed0..0x2a4c477: 1447 B, 1271 raw equal, 44 fields, 21 bindings, 0 non-relocation diffs
+gas_price 0x2a53630..0x2a53bd7: 1447 B, 1271 raw equal, 44 fields, 21 bindings, 0 non-relocation diffs
+PASS offline rebuild a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+python3 -B research/work-items/RE-011-i3922-read-callbacks/variants.py
+height 0x2a3eb60..0x2a3f072: 1298 B, 1130 raw equal, 42 fields, 20 bindings, 0 non-relocation diffs
+height incremented result 1289 vs 1298
+height rejected source variant FDE extent
+height rejected opcode difference outside relocations
+height rejected field difference outside relocations
+height rejected bijection bijection
+height rejected pool pool
+height rejected once.rs once.rs
+height rejected LSDA LSDA
+big_block_price 0x2a4bed0..0x2a4c477: 1447 B, 1271 raw equal, 44 fields, 21 bindings, 0 non-relocation diffs
+big_block_price swapped header, non-relocation offsets [249, 250, 259, 260, 266, 267, 273, 274, 552, 553, 562, 563, 569, 570, 576, 577]
+big_block_price rejected source variant difference outside relocations
+big_block_price rejected opcode difference outside relocations
+big_block_price rejected field difference outside relocations
+big_block_price rejected bijection bijection
+big_block_price rejected pool pool
+big_block_price rejected once.rs once.rs
+big_block_price rejected LSDA LSDA
+gas_price 0x2a53630..0x2a53bd7: 1447 B, 1271 raw equal, 44 fields, 21 bindings, 0 non-relocation diffs
+gas_price swapped header, non-relocation offsets [249, 250, 259, 260, 266, 267, 273, 274, 552, 553, 562, 563, 569, 570, 576, 577]
+gas_price rejected source variant difference outside relocations
+gas_price rejected opcode difference outside relocations
+gas_price rejected field difference outside relocations
+gas_price rejected bijection bijection
+gas_price rejected pool pool
+gas_price rejected once.rs once.rs
+gas_price rejected LSDA LSDA

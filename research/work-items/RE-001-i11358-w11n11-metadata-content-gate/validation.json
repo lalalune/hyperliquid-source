@@ -1,0 +1,29 @@
+{
+  "target": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "base": "d448906aa8ddf1433cf75a57e8d4757c278f0a54",
+  "checks": {
+    "make doctor": "passed; Ghidra unavailable, not used",
+    "make verify": "passed initially and after staging adapter evidence: 10600 manifests, 77016 entries; final log/validation metadata then included in regenerated manifest",
+    "make reproduce": "passed",
+    "new replay": "passed: 8 Rust tests; 8 rejected Rust mutants; 133 rejected instruction mutations",
+    "mode-2 replay": "passed; 10 controls",
+    "joined-state replay": "passed; 6 controls; 365 instructions",
+    "configuration input replay": "passed; 26 controls",
+    "make test": "incomplete: explicitly terminated broad suite after it moved beyond focused packet checks; raw partial log compressed",
+    "make catalogue-check": "failed: existing byte-evidence digest mismatch",
+    "git diff --cached --check": "passed after stripping raw-tool trailing whitespace",
+    "packet manifest": "sha256sum -c passed"
+  },
+  "catalogue_failure": {
+    "path": "research/work-items/RE-007-i3916-risk-tier-by-leverage/records.json",
+    "unchanged_from_HEAD": true,
+    "sha256": "1982278376477aab94efffe35b7c7f2bca4bf9faa5d8a03201c473ca01a07019"
+  },
+  "known_gaps": [
+    "underlying deserializer",
+    "error allocator and drop bodies",
+    "native ABI equivalence",
+    "exception cleanup",
+    "full startup acceptance"
+  ]
+}

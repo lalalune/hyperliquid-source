@@ -1,0 +1,21 @@
+Target: node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Tools: rustc 1.95.0 (59807616e 2026-04-14), GNU objdump 2.42,
+Python 3.12.3, Capstone 5.0.7, pyelftools 0.33. Linux x86-64. Serial builds.
+PASS make doctor verify (work/w4-doctor-verify.log).
+PASS make reproduce (work/batch-cost/reproduce.log).
+PASS python3 -B research/work-items/RE-005-i3929-serialization-rebuild-batch-cost/replay.py
+PASS isolated source copy work/batch-cost-path-a/packet/replay.py, absolute script path, root cwd.
+PASS isolated source copy work/batch-cost-path-b/deeper/isolated/replay.py, absolute script path, root cwd.
+Each replay: 324 cases at opt-level=0 and 324 at opt-level=3; five semantic mutants;
+157 byte/operand/table corruption checks; both rejected extent candidates;
+149-byte wrapper and 133/133 non-relocation bytes with four bound operands and eight table entries.
+PASS make verify (work/batch-cost/final-verify.log): 10894 manifests, 80032 entries,
+1 grandfathered row with no committed file; 39 imported files and source pins verified.
+PASS git diff --check.
+Full suite/catalogue: coordinator-owned; not rerun by this worker.
+Final runner also creates work/ if absent; executable sources/flags unchanged after isolated replays.
+No target execution, networking, shared-source edits, gate updates or coverage claim.
+Final default replay: PASS (work/batch-cost/final-replay.log).
+Initial staged diff check rejected trailing whitespace in disassembly exports;
+export formatting was stripped and its generator corrected. No instruction,
+operand, comparison, fixture or compiler option changed. Final staged check passed.

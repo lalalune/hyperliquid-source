@@ -1,0 +1,57 @@
+{
+  "window_record": {
+    "id": "node115-ovf-vendor-169e1d0",
+    "label": "ethabi 18.0.0 (overflow-checks): _ZN6ethabi7encoder23encode_head_tail_append17h36d5905574e89f5bE",
+    "component": "foundation",
+    "target": "node115",
+    "start": 23716304,
+    "end": 23716674,
+    "target_body_sha256": "635aec4280187d5946c35732d6b09ca9cd1dfe10da55648f599cbf4025d0fb22",
+    "source": {
+      "path": "research/work-items/RE-002-node115-vendor-overflow-census/bodies.bin",
+      "encoding": "binary",
+      "offset": 57908,
+      "body_sha256": "b20bc799258a69f91f82fc3a63505b1f68b4aba502a0ec7c65b955ca5472e745"
+    },
+    "source_kind": "published-crate rebuild",
+    "boundary_basis": "Unique complete node115 FDE; complete function section of a rustc 1.95.0 -C overflow-checks=yes crates.io rebuild; only masked hit",
+    "evidence": "research/work-items/RE-002-node115-vendor-overflow-census/census.json",
+    "relocations": {
+      "path": "research/work-items/RE-002-node115-vendor-overflow-census/census.json",
+      "pointer": [
+        "records",
+        92,
+        "relocations"
+      ]
+    },
+    "dependency": "vendored-crates"
+  },
+  "seed_record": {
+    "binary_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+    "status": "No inferred reference-address seeds. Use node115 work-item records and its authenticated FDE index.",
+    "items": []
+  },
+  "bridge_component": {
+    "id": "bridge",
+    "name": "Bridge and withdrawals",
+    "patterns": [
+      "l1/bridge2.rs",
+      "l1/bridge_request.rs"
+    ],
+    "depends_on": [
+      "action-wire",
+      "assets"
+    ],
+    "scope": "Deposit/withdrawal requests and cross-chain signing",
+    "first_task": "Map message hashes, nonce lifecycle and validator signing threshold.",
+    "artifact": "node115",
+    "implementation_paths": [
+      "src/node115-bridge-event-name-decoder",
+      "src/node115-bridge-preimage",
+      "src/node115-bridge-request-abi",
+      "src/node115-bridge-request-mutation",
+      "src/node115-bridge-word-flatten",
+      "src/bridge"
+    ]
+  }
+}

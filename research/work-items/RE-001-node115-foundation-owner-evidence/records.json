@@ -1,0 +1,206 @@
+{
+ "schema_version": 1,
+ "issue": 3906,
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "functions": 3300,
+ "bytes": 3344372,
+ "classes": {
+  "base-location": [
+   109,
+   169373
+  ],
+  "family": [
+   130,
+   49484
+  ],
+  "family-conflict": [
+   79,
+   13780
+  ],
+  "library-location": [
+   593,
+   980182
+  ],
+  "map-reader": [
+   929,
+   757326
+  ],
+  "named-type": [
+   275,
+   807521
+  ],
+  "open": [
+   1164,
+   514755
+  ],
+  "other-location": [
+   21,
+   51951
+  ]
+ },
+ "owners": {
+  "?": [
+   1870,
+   1587801
+  ],
+  "abci": [
+   12,
+   51863
+  ],
+  "abci/foundation": [
+   32,
+   27419
+  ],
+  "action-dispatch": [
+   1,
+   27
+  ],
+  "action-wire": [
+   20,
+   78120
+  ],
+  "action-wire/foundation": [
+   3,
+   7343
+  ],
+  "assets": [
+   27,
+   69281
+  ],
+  "assets+dex-registry": [
+   1,
+   3015
+  ],
+  "assets+dex-registry+orderbook": [
+   2,
+   6404
+  ],
+  "assets+exchange": [
+   1,
+   1292
+  ],
+  "assets+foundation": [
+   1,
+   701
+  ],
+  "assets+risk": [
+   1,
+   783
+  ],
+  "assets/foundation": [
+   7,
+   18602
+  ],
+  "bridge": [
+   14,
+   42215
+  ],
+  "consensus": [
+   11,
+   7092
+  ],
+  "consensus+transport": [
+   1,
+   4620
+  ],
+  "dependency:rust-alloc": [
+   1,
+   194
+  ],
+  "dependency:rust-core": [
+   54,
+   11859
+  ],
+  "dependency:rust-std": [
+   2,
+   154
+  ],
+  "dependency:vendored-crates": [
+   9,
+   3981
+  ],
+  "dex-registry": [
+   6,
+   31920
+  ],
+  "evm": [
+   26,
+   99659
+  ],
+  "evm-rpc": [
+   1,
+   8611
+  ],
+  "exchange": [
+   13,
+   73648
+  ],
+  "fees": [
+   8,
+   25212
+  ],
+  "foundation": [
+   1108,
+   1068212
+  ],
+  "foundation/risk": [
+   1,
+   1873
+  ],
+  "foundation/staking": [
+   4,
+   14563
+  ],
+  "node-runtime": [
+   11,
+   4942
+  ],
+  "orderbook": [
+   12,
+   24552
+  ],
+  "risk": [
+   4,
+   1558
+  ],
+  "staking": [
+   27,
+   57303
+  ],
+  "storage": [
+   1,
+   227
+  ],
+  "transport": [
+   7,
+   3647
+  ],
+  "vaults": [
+   1,
+   5679
+  ]
+ },
+ "registry_snapshot": {
+  "whole_function_windows": 111899,
+  "map_reader_windows_by_owner": {
+   "foundation": 1129,
+   "action-wire": 26
+  },
+  "family_rule_holdout": {
+   "first_party": {
+    "conflict": 1876,
+    "no_family": 11925,
+    "same_owner": 2721,
+    "same_side": 243,
+    "wrong_side": 265
+   },
+   "dependency": {
+    "conflict": 5765,
+    "no_family": 47587,
+    "same_owner": 40911,
+    "same_side": 436,
+    "wrong_side": 170
+   }
+  }
+ }
+}

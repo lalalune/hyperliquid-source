@@ -1,0 +1,119 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "cases": 499,
+  "matched": 499,
+  "baseline": "UnsupportedRecordType(5)",
+  "ranges": [
+    {
+      "start": "0x5f03d60",
+      "end": "0x5f0418f",
+      "sha256": "5abe50700f160c10f8303c09238cf28963e9490d370055a3e6ae5f84fc3fb32e",
+      "census_symbol": "rocksdb::log::Writer::AddRecord(rocksdb::Slice const&, rocksdb::Env::IOPriority)"
+    },
+    {
+      "start": "0x5f01f10",
+      "end": "0x5f0294c",
+      "sha256": "009ce2af0e8375e661091444cf3ee95acaadc5b8a4333ec6f588682a21c52ba4",
+      "census_symbol": "rocksdb::log::Reader::ReadRecord(rocksdb::Slice*, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >*, rocksdb::WALRecoveryMode, unsigned long*)"
+    },
+    {
+      "start": "0x5f01a30",
+      "end": "0x5f01e7d",
+      "sha256": "9c5b6dcbcbc0f4017ab39d2a4c19d2132e1bdede3cb4c874ace33b9eb39787bd",
+      "census_symbol": "rocksdb::log::Reader::ReadPhysicalRecord(rocksdb::Slice*, unsigned long*, unsigned long*)"
+    },
+    {
+      "start": "0x61e6b70",
+      "end": "0x61e7c68",
+      "sha256": "e2a3bfe4eb6fa8799368ec122ccd977915688122faabce5e72f85179e1963a07",
+      "census_symbol": "rocksdb::CheckpointImpl::CreateCheckpoint(std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const&, unsigned long, unsigned long*)"
+    },
+    {
+      "start": "0x5dd0dd0",
+      "end": "0x5dd3521",
+      "sha256": "bb4f43bdfa5000ca845d5ea77462eb2287c4cdd66c886a12229fa31c63568435",
+      "census_symbol": "rocksdb::DBImpl::GetLiveFilesStorageInfo(rocksdb::LiveFilesStorageInfoOptions const&, std::vector<rocksdb::LiveFileStorageInfo, std::allocator<rocksdb::LiveFileStorageInfo> >*)"
+    }
+  ],
+  "linked_dependency_windows": [
+    {
+      "start": "0x5f03d60",
+      "source": {
+        "path": "research/work-items/RE-002-node115-rocksdb-snappy-source-link/linked-code.bin",
+        "encoding": "binary",
+        "offset": 1623356,
+        "length": 1071,
+        "body_sha256": "5abe50700f160c10f8303c09238cf28963e9490d370055a3e6ae5f84fc3fb32e"
+      },
+      "equal_bytes": 1071
+    },
+    {
+      "start": "0x5f01f10",
+      "source": {
+        "path": "research/work-items/RE-002-node115-rocksdb-snappy-source-link/linked-code.bin",
+        "encoding": "binary",
+        "offset": 1615840,
+        "length": 2620,
+        "body_sha256": "009ce2af0e8375e661091444cf3ee95acaadc5b8a4333ec6f588682a21c52ba4"
+      },
+      "equal_bytes": 2620
+    },
+    {
+      "start": "0x5f01a30",
+      "source": {
+        "path": "research/work-items/RE-002-node115-rocksdb-snappy-source-link/linked-code.bin",
+        "encoding": "binary",
+        "offset": 1614610,
+        "length": 1101,
+        "body_sha256": "9c5b6dcbcbc0f4017ab39d2a4c19d2132e1bdede3cb4c874ace33b9eb39787bd"
+      },
+      "equal_bytes": 1101
+    },
+    {
+      "start": "0x61e6b70",
+      "source": {
+        "path": "research/work-items/RE-002-node115-rocksdb-snappy-source-link/linked-code.bin",
+        "encoding": "binary",
+        "offset": 4196631,
+        "length": 4344,
+        "body_sha256": "e2a3bfe4eb6fa8799368ec122ccd977915688122faabce5e72f85179e1963a07"
+      },
+      "equal_bytes": 4344
+    },
+    {
+      "start": "0x5dd0dd0",
+      "source": {
+        "path": "research/work-items/RE-002-node115-rocksdb-snappy-source-link/linked-code.bin",
+        "encoding": "binary",
+        "offset": 581542,
+        "length": 10065,
+        "body_sha256": "bb4f43bdfa5000ca845d5ea77462eb2287c4cdd66c886a12229fa31c63568435"
+      },
+      "equal_bytes": 10065
+    }
+  ],
+  "reference_prefix_sha256": "cf368ab93ea5d002e682e894e577f11e544700a1956532c918f31952122af42a",
+  "source_sha256": {
+    "src/node115-db/src/rocks_db/wal_records.rs": "ffe80ff6a3beb7944fc5d463f9ec090eb7b13821fb7a10611eb4c59013ad0417",
+    "src/node115-db/vendor/librocksdb-sys-0.11.0+8.1.1/rocksdb/db/log_reader.cc": "54a1e471790a18be4d60775268edf83ad585c0acf4aa27a4435cd69d53d1558b",
+    "src/node115-db/vendor/librocksdb-sys-0.11.0+8.1.1/rocksdb/db/log_format.h": "7aaf22d0c9c3c6ea032b50870d88a1804673f0495927757dc865e469a0ff46b0",
+    "research/work-items/RE-001-i11358-w26-recyclable-wal-header/decoder.rs": "55f34beb3b942f0d20f2e26f7513ac62c416a494fd556e219964e39bd50367a2",
+    "research/work-items/RE-001-i11358-w26-recyclable-wal-header/reference.cc": "c9aef8d5d7ed03afb4739f5bdea2bdbbb7519655d63c18b7fab324f9e95b2cca"
+  },
+  "tools": {
+    "rustc": "rustc 1.95.0 (59807616e 2026-04-14)",
+    "g++": "g++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0",
+    "python": "3.12.3",
+    "capstone": "5.0.7"
+  },
+  "normalization_masks": [],
+  "mutant_mismatches": {
+    "wrong-header-size": 244,
+    "truncate-expected-log": 12,
+    "omit-log-from-crc": 220
+  },
+  "input_stream_sha256": "4fc4bbdae520aa37bcabb33aa0ca4fb4b729ac4aa77f686879405a07bf9d87d9",
+  "reference_output_sha256": "1626dad0fcec038d4c2f25091e8776274541032809c02deb4f8d7a9bb988bcfd",
+  "rust_output_sha256": "1626dad0fcec038d4c2f25091e8776274541032809c02deb4f8d7a9bb988bcfd",
+  "case_results_sha256": "6ac05af0b49c462acc252c47726f9755cc6cb00b6d5bb32344bbdbc9b5dc9a77"
+}

@@ -164,3 +164,18 @@ FAULT: #[serde(rename_all = "camelCase")] -> (removed)
 test an_agent_cancels_the_order_of_its_owner_after_a_restart ... FAILED
 test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.12s
 22 of 22 faults fail a test
+
+# The named agents that volume allows, with `cargo test --lib`
+$ python3 research/work-items/RE-010-i3929-agents/check.py
+41 anchors match, and each rejects a changed byte
+test block_actions::tests::volume_allows_more_named_agents ... ok
+test result: ok. 120 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+FAULT: Allowance::Volume(volume) -> Allowance::Volume(volume.min(9_999_999))
+test block_actions::tests::volume_allows_more_named_agents ... FAILED
+test result: FAILED. 119 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out
+FAULT: lend(&[signer]).scaled_volume(signer, -> lend(&[signer]).scaled_volume(agent,
+test block_actions::tests::volume_allows_more_named_agents ... FAILED
+test result: FAILED. 119 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out
+2 of 2 faults fail a test

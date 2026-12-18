@@ -1,0 +1,52 @@
+{
+ "objects": "vote_quorum_probe*.rcgu.o",
+ "targets": [
+  {
+   "start": "0x28a9b70",
+   "size": 561,
+   "symbol": "6quorum",
+   "component": "l1-shared",
+   "label": "Votes<Digest, Voter, ()>::quorum, address rule in another crate (0x28a9b70)",
+   "context": "called by 0x28b02b0, reached from the vote_global action",
+   "call_sites": [
+    "0x28b149d",
+    "0x28b1525"
+   ]
+  },
+  {
+   "start": "0x28aa050",
+   "size": 798,
+   "symbol": "6quorum",
+   "component": "consensus",
+   "label": "Votes<Address, Address, Sig>::quorum (0x28aa050)",
+   "context": "called by 0x28b1ab0, reached from the consensus state machine 0x2e098e0 through 0x2cc00c0",
+   "call_sites": [
+    "0x28b28b9",
+    "0x28b296e"
+   ]
+  }
+ ],
+ "controls": [
+  {
+   "why": "address side tested before the digest side",
+   "file": "src/lib.rs",
+   "old": "a.reached(r, &key_set(&self.first))\n            && b.reached(r, &key_set(&self.second))",
+   "new": "b.reached(r, &key_set(&self.second))\n            && a.reached(r, &key_set(&self.first))",
+   "min_lost": 1
+  },
+  {
+   "why": "Sig of 64 bytes instead of 72",
+   "file": "src/lib.rs",
+   "old": "pub s: [u64; 4], pub v: u64",
+   "new": "pub s: [u64; 4]",
+   "min_lost": 1
+  },
+  {
+   "why": "voter key shares the Address type, so its set drop is inlined",
+   "file": "base/src/lib.rs",
+   "old": "#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, PartialOrd, Ord)]\npub struct Voter(pub [u8; 20]);",
+   "new": "pub type Voter = Address;",
+   "min_lost": 1
+  }
+ ]
+}

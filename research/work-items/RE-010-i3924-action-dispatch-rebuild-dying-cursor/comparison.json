@@ -1,0 +1,117 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "target_fde": [
+    "0x24432e0",
+    "0x244368a"
+  ],
+  "target_body_sha256": "5889241fd0033086b8a8dd20fd10f6ea1ce14aaa584dbd52f07d0fe5d132fbb7",
+  "target_bytes": 938,
+  "candidate_bytes": 853,
+  "candidate_sha256": "26c4f2bcc54ce54352739d73c812f7e3db2cc9c9bd528186924d4280966bd9f9",
+  "comparison": "extent-mismatch",
+  "raw_equal": false,
+  "normalization_masks": [],
+  "repeat_objects_equal": true,
+  "facts_and_corruptions": 42,
+  "selected_upsert_xrefs": [
+    "0x2dc0083",
+    "0x2dc00da",
+    "0x2dc038d",
+    "0x2dc03ec"
+  ],
+  "target_calls": [
+    {
+      "site": "0x24433e5",
+      "slot": "0x64df4a0"
+    },
+    {
+      "site": "0x2443408",
+      "slot": "0x64df4a0"
+    },
+    {
+      "site": "0x2443506",
+      "slot": "0x64df4a0"
+    },
+    {
+      "site": "0x2443666",
+      "slot": "0x64df4a0"
+    },
+    {
+      "site": "0x2443673",
+      "slot": "0x64df830"
+    },
+    {
+      "site": "0x2443682",
+      "slot": "0x64df830"
+    }
+  ],
+  "target_bindings": [
+    {
+      "slot": "0x64df4a0",
+      "target": "0x635de30",
+      "end": "0x635ded5",
+      "sha256": "714fc5cdd28a2587427c9dac8a25685ec09695a3a21bc9af0eb09b29ae503f61"
+    },
+    {
+      "slot": "0x64df830",
+      "target": "0x1680c10",
+      "end": "0x1680c29",
+      "sha256": "6c62896561a5c8454ceb1945a882a798dcaefe52e78852cbbfee08835a16a81e"
+    }
+  ],
+  "candidate_relocations": [
+    {
+      "offset": 606,
+      "type": 9,
+      "addend": -4,
+      "symbol": "release_node"
+    },
+    {
+      "offset": 744,
+      "type": 9,
+      "addend": -4,
+      "symbol": "release_node"
+    },
+    {
+      "offset": 827,
+      "type": 9,
+      "addend": -4,
+      "symbol": "release_node"
+    },
+    {
+      "offset": 838,
+      "type": 9,
+      "addend": -4,
+      "symbol": "cursor_failure"
+    },
+    {
+      "offset": 849,
+      "type": 9,
+      "addend": -4,
+      "symbol": "cursor_failure"
+    }
+  ],
+  "opaque_panic_data": [
+    {
+      "va": "0x642fba8",
+      "sha256_24": "141f9b60ce7918fcee78eaf2a8e48defcf929b86d3797c4caeb131eba83abeb2"
+    },
+    {
+      "va": "0x642fc20",
+      "sha256_24": "aae1decb809dd2ae282a9ffd26bd4d4795387299916cd64d5409098a8c89c81b"
+    }
+  ],
+  "tests_debug_release": [
+    "PASS 959 yielded handles; 38 tree shapes; release-size/count/uniqueness; exhausted poison controls; low32/full64 tag distinction",
+    "PASS 959 yielded handles; 38 tree shapes; release-size/count/uniqueness; exhausted poison controls; low32/full64 tag distinction"
+  ],
+  "failure_exit_codes": [
+    71,
+    72
+  ],
+  "tools": {
+    "rustc": "rustc 1.95.0 (59807616e 2026-04-14)",
+    "binutils": "GNU objdump (GNU Binutils for Ubuntu) 2.42",
+    "capstone": "5.0.7"
+  }
+}

@@ -1,0 +1,135 @@
+{
+ "bodies_digest": "9a95149b75b86fbe0775a0b18307b797b9ab726d737ec2b0ea22532ac05b8efa",
+ "entry": [
+  "0x58fc770",
+  "0x5901dd0",
+  "0x58e0280"
+ ],
+ "event_tags": {
+  "10": 398,
+  "2": 600,
+  "3": 887,
+  "6": 140,
+  "8": 280,
+  "end": 647
+ },
+ "function_digest": "012becd74b4efbb7c3c0ba39c765814a55d00d294ce2e821d29af24452c4b83f",
+ "functions": 240,
+ "instructions": 6690229,
+ "main": [
+  {
+   "at": "0x58fc770",
+   "sha256": "1dc31ed992d33dcc88bcfcc5c6241333df3d8d9d088903c5038881a983e7591d",
+   "size": 7515
+  },
+  {
+   "at": "0x5901dd0",
+   "sha256": "69712a6423044cdfd8b9a5ddf17ffa1a7c6346381471234df8aa587d04e4b2c6",
+   "size": 16153
+  },
+  {
+   "at": "0x5911dd0",
+   "sha256": "8013aaf47e0df72099d1aaee51090b7896d4a2c0815f2d36c7a37362ba4b2379",
+   "size": 2415
+  },
+  {
+   "at": "0x58e0280",
+   "sha256": "1fff7a3fc10833e7ed084b0ab34c1bf2bb73fbb3755c4217d60e0b956daa89df",
+   "size": 1120
+  }
+ ],
+ "mutations": {
+  "named": [
+   {
+    "at": "0x5911ea4",
+    "scenario": "self_trade",
+    "why": "equal owner addresses select the self-trade cancellation"
+   },
+   {
+    "at": "0x5911ec7",
+    "scenario": "protected_pair",
+    "why": "first protected-address test"
+   },
+   {
+    "at": "0x5911f37",
+    "scenario": "reduce_only_maker_wrong_side",
+    "why": "reduce-only flag of the maker at slot +0xc0"
+   }
+  ],
+  "swept": {
+   "0x58e0280": {
+    "differs": 4,
+    "jumps": 14,
+    "stops": 4,
+    "unchanged": [
+     "0x58e0375",
+     "0x58e0464",
+     "0x58e0475",
+     "0x58e04b6",
+     "0x58e0532",
+     "0x58e05c7"
+    ]
+   },
+   "0x58fc770": {
+    "differs": 5,
+    "jumps": 22,
+    "stops": 9,
+    "unchanged": [
+     "0x58fc805",
+     "0x58fc970",
+     "0x58fcda4",
+     "0x58fcf1a",
+     "0x58fd397",
+     "0x58fd5c4",
+     "0x58fd666",
+     "0x58fdf47"
+    ]
+   },
+   "0x5901dd0": {
+    "differs": 57,
+    "jumps": 144,
+    "stops": 67,
+    "unchanged": [
+     "0x5901e6a",
+     "0x5901f19",
+     "0x590243c",
+     "0x5902680",
+     "0x590272a",
+     "0x5902858",
+     "0x5902945",
+     "0x590368a",
+     "0x5903700",
+     "0x59046e5",
+     "0x5904e02",
+     "0x5904e47",
+     "0x590508f",
+     "0x5905143",
+     "0x5905255",
+     "0x5905283",
+     "0x5905330",
+     "0x5905656",
+     "0x59056ae",
+     "0x5905762"
+    ]
+   },
+   "0x5911dd0": {
+    "differs": 6,
+    "jumps": 14,
+    "stops": 8,
+    "unchanged": []
+   }
+  }
+ },
+ "operations": 790,
+ "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "stubs": {
+  "alloc": 6433,
+  "free": 822,
+  "getrandom": 85,
+  "memcmp": 3327,
+  "memcpy": 17490,
+  "memset": 601,
+  "realloc": 482
+ },
+ "vectors": "9b82eafb9b44dae4f9194d7efc56f07fa0491974d12223ae867b370246dd74c8"
+}

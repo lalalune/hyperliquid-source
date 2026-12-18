@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Zero-peeking independent relocation placement for 80 node #115 `orderbook`
+"""Relocation placement (values decoded from #115 sections) for 80 node #115 `orderbook`
 windows (Issue #3915, Wave 1).
 
 Scope (80 active `orderbook` windows, 39,268 B total):
@@ -9,8 +9,8 @@ Scope (80 active `orderbook` windows, 39,268 B total):
     (origin `RE-006-node115-stream-e1-thinlto-byte-matches/main.rs`, rustc +1.95.0,
     0 external crates).
 
-Strictly zero-peeking placement (ZERO target `.text` reads before all placements
-are frozen):
+Placement reads no target `.text` before all placements are frozen; the values
+come from other #115 sections and registered windows:
   1. Pure ELF `.plt`/`.plt.sec` indirect jump -> `.rela.plt` (`_Unwind_Resume`).
   2. Pure ELF `.rela.dyn` `R_X86_64_GLOB_DAT` (`memcpy`).
   3. Pure ELF `.rela.dyn` `R_X86_64_RELATIVE` GOT -> unique registered
@@ -45,6 +45,8 @@ ROOT = PACKET_DIR.parents[2]
 sys.path.insert(0, str(ROOT / "tools"))
 
 import byte_progress as bp  # noqa: E402
+sys.path.append(str(ROOT / 'research/work-items/RE-001-node115-function-owners'))
+from moved import restore  # noqa: E402  (windows moved to other components since this packet was built)
 
 TARGET_REL = "artifacts/node/115/hl-node"
 TARGET_BIN = ROOT / TARGET_REL
@@ -220,7 +222,7 @@ def parse_obj_dir(obj_dir: Path) -> tuple[dict[str, tuple[bytes, list[dict]]], d
 def extract_previous() -> dict:
     """Rebuild both 0-dep orderbook packets via rustc +1.95.0 and freeze previous.json."""
     reg = bp.load_registry(ROOT)
-    wins = reg["windows"]
+    wins = restore(reg["windows"])
     with tempfile.TemporaryDirectory(prefix="ob_reloc_w1_") as tmp:
         tmp_p = Path(tmp)
         # 1. Build RE-006-node115-orderbook-fde-rebuild
@@ -341,7 +343,7 @@ def resolve_relocation(
     sym_to_got: dict[str, list[int]],
     sym_to_plt: dict[str, int],
 ) -> tuple[int, str] | None:
-    """Strictly zero-peeking resolver (never touches target `.text`)."""
+    """Resolver that never reads target `.text`; values come from other #115 sections."""
     rt = rel["kind"]
     sym = rel.get("symbol", "")
     if rt == 4 and sym in PLT_SYMS and sym in sym_to_plt:
@@ -373,7 +375,7 @@ def place_all(
     fnd_by_id: dict[str, dict],
     va_shift: int = 0,
 ) -> tuple[bytes, list[dict], dict]:
-    """Phase 1 (zero-peeking): freeze all placed bodies using ONLY non-.text ELF sections + foundation."""
+    """Phase 1 (no target .text reads): freeze all placed bodies using ONLY non-.text ELF sections + foundation."""
     ro_data, ro_va, target_to_got, sym_to_got, sym_to_plt = parse_non_text_elf_tables(raw, secs)
     bcache: dict[str, bytes] = {}
     placed_chunks: list[bytes] = []
@@ -650,7 +652,7 @@ def main() -> int:
     secs = parse_elf_sections(raw)
 
     reg = bp.load_registry(ROOT)
-    fnd_by_id = {w["id"]: w for w in reg["windows"] if w.get("component") == "foundation"}
+    fnd_by_id = {w["id"]: w for w in restore(reg["windows"]) if w.get("component") == "foundation"}
 
     placed1, comp1 = build_once(prev, raw, secs, fnd_by_id)
     if args.double_build:

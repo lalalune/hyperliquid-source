@@ -1,0 +1,13 @@
+[package]
+name = "hl_node115_l1seq_bin"
+version = "0.0.0"
+edition = "2021"
+
+[dependencies]
+hl_node115_l1seq_ring_a = { path = "../ring_a" }
+hl_node115_l1seq_ring_c = { path = "../ring_c" }
+hl_node115_l1seq_ring_d = { path = "../ring_d" }
+hl_node115_l1seq_l1_a = { path = "../l1_a" }
+hl_node115_l1seq_l1_c = { path = "../l1_c" }
+hl_node115_l1seq_l1_d = { path = "../l1_d" }
+tikv-jemallocator = "=0.6.0"

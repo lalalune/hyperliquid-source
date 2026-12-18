@@ -10,6 +10,20 @@ ROOT = Path(__file__).resolve().parents[1]
 PACKET = ROOT / "research/work-items/RE-002-node115-deps-wave-alloy-serde"
 
 
+# These visit_seq bodies read the first-party TxEip*Wire types, so they moved to evm
+# (RE-011-node115-evm-function-ownership). The byte comparison is unchanged.
+MOVED_TO_EVM = {
+    "node115-deps-wave-alloy-serde-2f82070",
+    "node115-deps-wave-alloy-serde-2f82960",
+    "node115-deps-wave-alloy-serde-2f82f90",
+    "node115-deps-wave-alloy-serde-2f834e0",
+    "node115-deps-wave-alloy-serde-47d4f60",
+    "node115-deps-wave-alloy-serde-47d5850",
+    "node115-deps-wave-alloy-serde-47d5e80",
+    "node115-deps-wave-alloy-serde-47d63d0",
+}
+
+
 class AlloySerdeTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
@@ -100,8 +114,13 @@ class AlloySerdeTests(unittest.TestCase):
         self.assertGreater(len(rows), 0)
         for w in rows:
             actual = live[w["id"]]
-            for key in ("start", "end", "target_body_sha256", "dependency", "component"):
+            keys = ("start", "end", "target_body_sha256", "dependency", "component")
+            if w["id"] in MOVED_TO_EVM:
+                keys = keys[:3]
+                self.assertEqual((actual["component"], actual.get("dependency")), ("evm", None))
+            for key in keys:
                 self.assertEqual(actual[key], w[key])
+        self.assertTrue(MOVED_TO_EVM <= set(w["id"] for w in rows))
 
 
 if __name__ == "__main__":

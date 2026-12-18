@@ -5,6 +5,7 @@ import hashlib
 import io
 import json
 import os
+import re
 from pathlib import Path
 import runpy
 import struct
@@ -164,6 +165,35 @@ def report(rows, control):
     return blob, dict(target_sha256=d.SHA, records=records, control=result)
 
 
+def verify_records(archived, replay):
+    """Allow a bijective legacy Rust hash rename at the three declared roles."""
+    expected = json.loads(archived)
+    actual = json.loads(replay)
+    assert (json.dumps(actual, indent=2) + "\n").encode() == replay
+    renames = {}
+    before_hashes, after_hashes = set(), set()
+    for old, new in zip(expected["records"], actual["records"], strict=True):
+        assert old["start"] == new["start"]
+        a, b = (re.fullmatch(r"(_ZN4core3ptr\d+drop_in_place\$LT\$.+\$GT\$17h)([0-9a-f]{16})E",
+                             row["symbol"]) for row in (old, new))
+        assert a and b and a[1] == b[1], "changed drop role"
+        before_hashes.add(a[2])
+        after_hashes.add(b[2])
+        renames[new["symbol"]] = old["symbol"]
+    assert len(renames) == len(before_hashes) == len(after_hashes) == 3
+    for row in actual["records"]:
+        row["symbol"] = renames[row["symbol"]]
+        for field in row["relocations"]:
+            section, plus, suffix = field["symbol"].partition("+")
+            for prefix in (".text.", ".rodata."):
+                if section.startswith(prefix):
+                    name = section.removeprefix(prefix)
+                    assert name in renames, "unbound drop reference"
+                    field["symbol"] = prefix + renames[name] + plus + suffix
+    assert (json.dumps(actual, indent=2) + "\n").encode() == archived
+    print("verified three drop symbols and their section references")
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--write", action="store_true")
@@ -175,5 +205,8 @@ if __name__ == "__main__":
     for name, content in [("bodies.bin", blob), ("records.json", (json.dumps(doc, indent=2)+"\n").encode())]:
         if args.write:
             (HERE / name).write_bytes(content)
-        assert (HERE / name).read_bytes() == content
+        if name == "records.json":
+            verify_records((HERE / name).read_bytes(), content)
+        else:
+            assert (HERE / name).read_bytes() == content
     print("two clean builds and negative build verified")

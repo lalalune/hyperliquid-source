@@ -1,0 +1,47 @@
+RE-005 #3912 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+helper 0x5127400 _ZN94_$LT$serde..private..ser..TaggedSerializer$LT$S$GT$$u20$as$u20$serde_core..ser..Serializer$GT$25serialize_newtype_variant 04d11f0f265c5f040975cb04e6a6f161c633efa1a03be04b36906c37dfdfbf2e
+{'bytes': 566, 'raw_equal_bytes': 526, 'relocation_bytes': 48, 'non_relocation_bytes': 518, 'equal_non_relocation_bytes': 518, 'raw_equal': False, 'relocation_qualified': True, 'raw_difference_offsets': [86, 87, 88, 89, 192, 193, 194, 195, 269, 270, 345, 346, 347, 364, 365, 366, 367, 371, 372, 373, 374, 382, 383, 384, 385, 406, 407, 408, 440, 441, 442, 477, 478, 479, 513, 514, 515, 550, 551, 552], 'non_relocation_difference_offsets': []}
+86 4 0x509a2b0 symbol _ZN10serde_core3ser12SerializeMap15serialize_entry
+child 522 524 8676243c235fc2e2685b337cec7b4c21db4cd1b423e97a0775da3e133ac4758e c190b8fe6e960c18a2ffe3ee2ec1443046663582f3676f2ffab222dc66b74b9f
+object 0xf6 4883c408 add rsp, 8
+target 0x509a3a6 31c0 xor eax, eax
+target 0x509a3a8 4883c408 add rsp, 8
+192 4 0x50a3510 symbol _ZN10serde_json3ser27format_escaped_str_contents
+child 552 552 a57ecbc865d022fe6c959b7695a3eb58a9b089c2c179d2eba9e5fecde2cc562b a474ccaf015540132c302032c9dd5f3511a69b8d2c2326fb1b818e8a5fd78877
+268 4 0x5a29b10 symbol _ZN36node115_alt_trading_action_serialize6deploy11spot_deploy1_125_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$node115_alt_trading_action_serialize..deploy..spot_deploy..TokenSpec$GT$9serialize
+child 320 326 197410b54d9a826178a602773d97a37579d247c7f7f92f5a3668a0907a89b9c0 d125843b9c5cef322b8895711de19675e4ffcdfcc466052af2acae29d0c4116b
+object 0x24 49ff4610 inc qword ptr [r14 + 0x10]
+object 0xce 48ff4310 inc qword ptr [rbx + 0x10]
+target 0x5a29b34 48ffc0 inc rax
+target 0x5a29b37 49894610 mov qword ptr [r14 + 0x10], rax
+target 0x5a29be1 48ffc6 inc rsi
+target 0x5a29be4 48897310 mov qword ptr [rbx + 0x10], rsi
+345 4 0x5963a10 symbol _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle
+child 142 142 c10ebdaa5d0aeb47f00439a82a0e64fa4b7852702a972e58507af4dcde793ea8 37f864d40da7794e460e18291f2e0762d6b0a6b0656e4d9dd13edb27ea145db0
+364 2 0x91c251 bytes 696e7465726e616c206572726f723a20656e746572656420756e726561636861626c6520636f6465
+371 2 0x64a1ea0 data None
+382 9 0x64df730 symbol _RNvNtCsgEmfK2I1SDS_4core9panicking5panic
+406 4 0x5963a10 symbol _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle
+child 142 142 c10ebdaa5d0aeb47f00439a82a0e64fa4b7852702a972e58507af4dcde793ea8 37f864d40da7794e460e18291f2e0762d6b0a6b0656e4d9dd13edb27ea145db0
+440 4 0x5963a10 symbol _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle
+child 142 142 c10ebdaa5d0aeb47f00439a82a0e64fa4b7852702a972e58507af4dcde793ea8 37f864d40da7794e460e18291f2e0762d6b0a6b0656e4d9dd13edb27ea145db0
+477 4 0x5963a10 symbol _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle
+child 142 142 c10ebdaa5d0aeb47f00439a82a0e64fa4b7852702a972e58507af4dcde793ea8 37f864d40da7794e460e18291f2e0762d6b0a6b0656e4d9dd13edb27ea145db0
+513 4 0x5963a10 symbol _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle
+child 142 142 c10ebdaa5d0aeb47f00439a82a0e64fa4b7852702a972e58507af4dcde793ea8 37f864d40da7794e460e18291f2e0762d6b0a6b0656e4d9dd13edb27ea145db0
+550 4 0x5963a10 symbol _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle
+child 142 142 c10ebdaa5d0aeb47f00439a82a0e64fa4b7852702a972e58507af4dcde793ea8 37f864d40da7794e460e18291f2e0762d6b0a6b0656e4d9dd13edb27ea145db0
+Location 0x449ad3 59 641 42 panic GOT -> 0x1680e60
+0x5122670 payload 0x53a6400 changed fields [268]
+0x5124310 payload 0x53a52e0 changed fields [268]
+0x5124550 payload 0x53ac3c0 changed fields [268]
+0x5124790 payload 0x5360650 changed fields [268]
+0x51271c0 payload 0x53aed90 changed fields [268]
+0x5127400 payload 0x5a29b10 changed fields []
+0x512dd40 payload 0x53c31c0 changed fields [268]
+0x512e2f0 payload 0x53a76b0 changed fields [268]
+0x512f150 payload 0x53a6400 changed fields [268]
+0x512f390 payload 0x54a0780 changed fields [268]
+0x512fdf0 payload 0x4d81320 changed fields [268]
+CFI 14 rows equal, selected by .rela.eh_frame
+LSDA: none in target or candidate

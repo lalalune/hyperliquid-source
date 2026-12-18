@@ -1,0 +1,19 @@
+$ rustc +1.95.0 -Vv
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+$ build.sh A; build.sh B (two clean output directories)
+    Finished `release` profile [optimized] target(s) in 18.69s
+    Finished `release` profile [optimized] target(s) in 17.24s
+$ census.py --write A B
+2 identical builds
+verified {"fdes": 1, "bytes": 177, "raw_equal_bytes": 153}
+$ summary, not replayed by build.sh: the same probe at 16 codegen units also gives a 177-byte shim equal to 0x2a92a50 outside relocations
+$ census.py
+verified {"fdes": 1, "bytes": 177, "raw_equal_bytes": 153}
+$ python3 tools/run_tests.py --only tests/test_header_hash_cell_115.py
+Isolated unittest discovery: 1 files attempted; 0 failed.

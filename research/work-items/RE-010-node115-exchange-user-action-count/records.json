@@ -1,0 +1,52 @@
+{
+ "schema_version": 1,
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "rustc": "1.95.0",
+ "flags": [
+  "cargo",
+  "+1.95.0",
+  "build",
+  "--release",
+  "--offline",
+  "--locked"
+ ],
+ "records": [
+  {
+   "start": 37348528,
+   "end": 37348666,
+   "symbol": "_RNvCs_17user_action_count14note_unlimited",
+   "source_offset": 0,
+   "source_body_sha256": "1fe84595bcba112ff36467c5c91f73f89d848ec017021ffc493a931197b38052",
+   "target_body_sha256": "fb8a0b1d22f89ab429c88533f9ad96c99d52e2133f64d0f8905f45f552a09d24",
+   "relocations": [
+    {
+     "offset": 65,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_RINvMs4_NtCs_8indexmap3mapINtB6_8IndexMapAhj14_NtCs_17user_action_count5UsageE4hashBO_EBW_",
+     "destination": "0x2b6e540",
+     "callee_equal": false
+    },
+    {
+     "offset": 101,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_RNvMNtNtNtCs_8indexmap3map4core5entryINtB4_12IndexMapCoreAhj14_NtCs_17user_action_count5UsageE5entryB1c_",
+     "destination": "0x26f7eb0",
+     "callee_equal": false
+    },
+    {
+     "offset": 109,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_RINvMs_NtNtNtCs_8indexmap3map4core5entryINtB5_5EntryAhj14_NtCs_17user_action_count5UsageE14or_insert_withNvMs_B17_B15_3newEB17_",
+     "destination": "0x26f6ff0",
+     "callee_equal": false
+    }
+   ]
+  }
+ ]
+}

@@ -12,16 +12,39 @@
   "fdes_padded_as_last_of_an_object": 457
  },
  "prior": {
-  "windows": 564,
-  "packets": 13,
-  "also_here": 237,
+  "windows": 577,
+  "packets": 16,
+  "also_here": 371,
   "result_here": {
-   "equal": 235,
-   "padding": 2
+   "equal": 363,
+   "padding": 5,
+   "call-site-ranges": 3
   },
   "compiled_bytes": {
-   "program_agree": 459,
+   "program_agree": 465,
    "lsda_agree": 173
+  }
+ },
+ "open": {
+  "build-failed": {
+   "windows": 782,
+   "fde_bytes": 50108,
+   "lsda_bytes": 22768
+  },
+  "native": {
+   "windows": 7,
+   "fde_bytes": 188,
+   "lsda_bytes": 4
+  },
+  "not-built": {
+   "windows": 11577,
+   "fde_bytes": 833768,
+   "lsda_bytes": 342283
+  },
+  "other-build": {
+   "windows": 3247,
+   "fde_bytes": 217212,
+   "lsda_bytes": 119858
   }
  },
  "groups": {
@@ -32,58 +55,63 @@
    "lsdas": 52682
   },
   "compared": {
-   "functions": 111227,
-   "fde_bytes": 6035252,
-   "lsda_bytes": 1657925,
-   "lsdas": 38408
+   "functions": 119678,
+   "fde_bytes": 6595988,
+   "lsda_bytes": 1884494,
+   "lsdas": 42615
   },
   "raw_equal_code": {
-   "functions": 68629,
-   "fde_bytes": 3216172,
-   "lsda_bytes": 423485,
-   "lsdas": 14151
+   "functions": 69079,
+   "fde_bytes": 3237388,
+   "lsda_bytes": 425199,
+   "lsdas": 14187
   },
   "rebuilt": {
-   "functions": 59990,
-   "fde_bytes": 2902460,
-   "lsda_bytes": 630109,
-   "lsdas": 13924
+   "functions": 104065,
+   "fde_bytes": 5494712,
+   "lsda_bytes": 1399581,
+   "lsdas": 33630
   },
   "equal": {
-   "functions": 59954,
-   "fde_bytes": 2899784,
-   "lsda_bytes": 629194,
-   "lsdas": 13896
+   "functions": 103774,
+   "fde_bytes": 5480752,
+   "lsda_bytes": 1394891,
+   "lsdas": 33510
   },
   "equal_raw_equal_code": {
-   "functions": 41597,
-   "fde_bytes": 1734296,
-   "lsda_bytes": 87164,
-   "lsdas": 4047
+   "functions": 66521,
+   "fde_bytes": 3081652,
+   "lsda_bytes": 377655,
+   "lsdas": 13072
   },
   "equal_among_several_records": {
-   "functions": 1655,
-   "fde_bytes": 78660,
-   "lsda_bytes": 20934,
-   "lsdas": 678
+   "functions": 8813,
+   "fde_bytes": 422724,
+   "lsda_bytes": 92438,
+   "lsdas": 3804
   },
   "equal_under_8_literal_bytes": {
-   "functions": 418,
-   "fde_bytes": 8420,
-   "lsda_bytes": 0,
-   "lsdas": 0
+   "functions": 1349,
+   "fde_bytes": 27352,
+   "lsda_bytes": 12,
+   "lsdas": 3
   }
  },
  "results": {
+  "call-site-ranges": {
+   "windows": 13,
+   "fde_bytes": 836,
+   "lsda_bytes": 323
+  },
   "equal": {
-   "windows": 59954,
-   "fde_bytes": 2899784,
-   "lsda_bytes": 629194
+   "windows": 103774,
+   "fde_bytes": 5480752,
+   "lsda_bytes": 1394891
   },
   "padding": {
-   "windows": 36,
-   "fde_bytes": 2676,
-   "lsda_bytes": 915
+   "windows": 278,
+   "fde_bytes": 13124,
+   "lsda_bytes": 4367
   }
  }
 }

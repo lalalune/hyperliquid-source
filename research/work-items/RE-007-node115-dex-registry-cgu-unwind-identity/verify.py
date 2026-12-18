@@ -44,6 +44,8 @@ R_X86_64_RELATIVE = 8
 
 sys.path.insert(0, str(ROOT / "tools"))
 import byte_progress  # noqa: E402
+sys.path.append(str(ROOT / "research/work-items/RE-001-node115-function-owners"))
+from moved import restore  # noqa: E402
 from elf_index import sections as elf_sections  # noqa: E402
 
 
@@ -510,6 +512,7 @@ def compile_harness(kind: str, pkt: str, rflags: str | None, work_root: Path) ->
 def build_records(tgt: Target, work_root: Path) -> dict:
     rustc_ver = subprocess.check_output(["rustc", "+1.95.0", "--version"], text=True).strip()
     reg = byte_progress.load_registry(ROOT)
+    reg = {**reg, "windows": restore(reg["windows"])}  # owners as when this packet was built
     dex_ws = sorted(
         (w for w in reg["windows"] if w["component"] == "dex-registry"),
         key=lambda w: w["start"],
@@ -641,6 +644,7 @@ def verify_records(rec: dict, tgt: Target) -> dict:
     check(len(rows) == rec["windows"] and len(rows) > 0, "window count mismatch")
 
     reg = byte_progress.load_registry(ROOT)
+    reg = {**reg, "windows": restore(reg["windows"])}  # owners as when this packet was built
     dex_by_start = {w["start"]: w for w in reg["windows"] if w["component"] == "dex-registry"}
 
     seen: set[int] = set()

@@ -31,6 +31,12 @@ changed since the last block, `0x3be7fc0` finds the agents that have expired and
 due in six seconds. Both clocks are set back by 10 seconds before that comparison. So an
 expired agent acts until the next full hour and a little longer.
 
+**How many have a name.** `0x2c75620` adds the volume of the owner (`0x2c75f2f`) and of its
+sub-accounts (`0x2c75f4f`), in units of 0.01 USD. From 100,000 USD on the owner may have
+20 more named agents than the first three, and two more for each 100,000,000 USD, for at
+most 70 times. The writer takes the number in `r9`, as in
+[`account-allowance`](../RE-001-node115-agent-erase-source/account-allowance/README.md).
+
 ## In `hl-node`
 
 Blocks can carry `approveAgent`, and the signer of each action is looked up as above.
@@ -41,6 +47,9 @@ of the agent. The nonces and the usage were both kept for the signer. A comment 
 `agents.rs` joins the rules of `node115-agent-erase-state` to the ledgers. The agents are a
 new last section of `ledgers.bin`. It is left out when empty, so earlier checkpoints are
 read as before.
+
+The volume is that of the trades in blocks and of sub-accounts. Before blocks had trades, it
+was always 0.
 
 The reply to `extraAgents` in `/info` has the fields and the order of `0x294a930`, which the
 `info-api` crate had already recovered. Agents that expired are in it until they are swept.
@@ -53,11 +62,10 @@ balance first. What the tests expect is unchanged.
 - An action of class 2 by a key that is no account is still admitted. #115 refuses it with
   `0x36` unless one of three tables has the key (`0x5484b5c`). They are not stored.
 - Also not stored are accounts with several signers (`0x124`) and the list behind
-  `0x55ffa50` (`0x81`).
+  `0x55ffa50` (`0x81`). [`RE-010-i11358-signer-guards`](../RE-010-i11358-signer-guards/README.md)
+  names both: `multi_sig_tracker`, and the field `ta2` of `SpotMeta`.
 - The sweep in #115 also removes the agents of owners that `0x4e37630` does not return, and
   nonces older than two days. Neither is done here. The window check refuses such nonces.
-- No trade runs in a block, so no account has the volume that allows more than three named
-  agents.
 - `approveAgent` refuses the block if the state has no begin-block period, because an agent
   would then never expire. It also does so on the local chain, where #115 panics for a named
   agent.

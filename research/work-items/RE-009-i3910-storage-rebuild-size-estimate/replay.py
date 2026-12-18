@@ -1,0 +1,99 @@
+#!/usr/bin/env python3
+"""Offline static authentication, Rust tests and complete-body comparison. No target execution."""
+import hashlib, io, json, pathlib, struct, subprocess, sys, tempfile
+from elftools.elf.elffile import ELFFile
+from elftools.dwarf.callframe import CallFrameInfo
+from elftools.dwarf.structs import DWARFStructs
+from capstone import Cs, CS_ARCH_X86, CS_MODE_64, CS_GRP_CALL, CS_GRP_JUMP
+from capstone.x86 import X86_OP_IMM
+P=pathlib.Path(__file__).resolve().parent
+ROOT=pathlib.Path.cwd()
+sha=lambda b:hashlib.sha256(b).hexdigest()
+def command(args):
+    return subprocess.check_output(args,stderr=subprocess.STDOUT,text=True)
+def transfers(raw,start):
+    md=Cs(CS_ARCH_X86,CS_MODE_64);md.detail=True
+    ins=list(md.disasm(raw,start));assert sum(i.size for i in ins)==len(raw)
+    sites={i.address for i in ins};out=[]
+    for i in ins:
+        if i.group(CS_GRP_CALL) or i.group(CS_GRP_JUMP):
+            dest=i.operands[0].imm if i.operands[0].type==X86_OP_IMM else None
+            if dest is not None and start<=dest<start+len(raw):assert dest in sites
+            out.append([hex(i.address),i.mnemonic,hex(dest) if dest is not None else i.op_str])
+    return out,ins
+if '--record' not in sys.argv:
+    for line in (P/'MANIFEST.sha256').read_text().splitlines():
+        digest,name=line.split('  ',1);assert sha((P/name).read_bytes())==digest,name
+r=json.loads((P/'target.json').read_text())
+data=(ROOT/'artifacts/node/115/hl-node').read_bytes();assert sha(data)==r['target_sha256']
+e=ELFFile(io.BytesIO(data))
+def read(va,n):
+    for s in e.iter_segments():
+        if s['p_type']=='PT_LOAD' and s['p_vaddr']<=va and va+n<=s['p_vaddr']+s['p_filesz']:
+            off=s['p_offset']+va-s['p_vaddr'];return data[off:off+n]
+    raise AssertionError(hex(va))
+target=read(r['start'],r['end']-r['start'])
+assert target.hex()==r['body_hex'] and sha(target)==r['body_sha256']
+assert read(r['caller_site'],5).hex()==r['caller_hex']
+assert r['caller_site']+5+struct.unpack('<i',bytes.fromhex(r['caller_hex'])[1:])[0]==r['start']
+h=e.get_section_by_name('.eh_frame_hdr');hb=h.data();assert hb[:4]==bytes.fromhex('011b033b')
+rows={(h['sh_addr']+a,h['sh_addr']+d) for a,d in struct.iter_unpack('<ii',hb[12:])}
+eh=e.get_section_by_name('.eh_frame')
+cfi=CallFrameInfo(io.BytesIO(eh.data()),eh['sh_size'],eh['sh_addr'],DWARFStructs(little_endian=True,dwarf_format=32,address_size=8),for_eh_frame=True)
+for f in r['fdes']:
+    assert (f['start'],eh['sh_addr']+f['eh_offset']) in rows
+    entry=cfi._parse_entry_at(f['eh_offset'])
+    assert entry['initial_location']==f['start'] and entry['address_range']==f['end']-f['start']
+    assert f['file_offset']==eh['sh_offset']+f['eh_offset']
+    transfers(read(f['start'],f['end']-f['start']),f['start'])
+target_relocations=[]
+for section in e.iter_sections():
+    if section['sh_type'] in ('SHT_RELA','SHT_REL'):
+        for relocation in section.iter_relocations():
+            if r['start']<=relocation['r_offset']<r['end']:target_relocations.append(dict(relocation.entry))
+assert not target_relocations
+edges,ins=transfers(target,r['start'])
+assert all(m!='call' for _,m,_ in edges)
+# Each byte is independently corrupted; both body equality and digest must fail.
+for i in range(len(target)):
+    b=bytearray(target);b[i]^=1;assert bytes(b)!=target and sha(b)!=r['body_sha256']
+work=ROOT/'work';work.mkdir(exist_ok=True)
+with tempfile.TemporaryDirectory(prefix='size-estimate-',dir=work) as tmp:
+    w=pathlib.Path(tmp)
+    for opt in ['0','3']:
+        exe=w/f'test{opt}'
+        command(['rustc','+1.95.0','--edition=2024','--test',str(P/'checks.rs'),'-C',f'opt-level={opt}','-C','overflow-checks=yes','-o',str(exe)])
+        print(command([str(exe)]).strip())
+    objects=[]
+    for i in range(2):
+        obj=w/f'candidate{i}.o'
+        command(['rustc','+1.95.0','--edition=2024','--crate-type=lib','--emit=obj','-C','opt-level=3','-C','panic=abort','-C','codegen-units=1',str(P/'recovered.rs'),'-o',str(obj)])
+        ef=ELFFile(io.BytesIO(obj.read_bytes()));sym=next(s for s in ef.get_section_by_name('.symtab').iter_symbols() if s.name=='estimate_after_kv')
+        sec=ef.get_section(sym['st_shndx']);offset=sym['st_value'];body=sec.data()[offset:offset+sym['st_size']]
+        reloc=[]
+        for rs in ef.iter_sections():
+            if rs['sh_type'] in ('SHT_RELA','SHT_REL') and rs['sh_info']==sym['st_shndx']:
+                syms=ef.get_section(rs['sh_link'])
+                for rr in rs.iter_relocations():
+                    if offset<=rr['r_offset']<offset+len(body):
+                        ss=syms.get_symbol(rr['r_info_sym']);reloc.append({'offset':rr['r_offset']-offset,'type':rr['r_info_type'],'symbol':ss.name,'addend':rr['r_addend'] if rs['sh_type']=='SHT_RELA' else None,'section':ef.get_section(ss['st_shndx']).name,'symbol_data_hex':ef.get_section(ss['st_shndx']).data()[ss['st_value']:ss['st_value']+8].hex()})
+        objects.append((body,reloc))
+    assert objects[0]==objects[1]
+    body,reloc=objects[0];src_edges,source_ins=transfers(body,0)
+    # Compiled behavioral mutants must fail the unchanged boundary suite.
+    mutations=[('value.len >> 1','value.len >> 2'),('s.counter >= s.interval','s.counter > s.interval'),('key.len <= 127 || s.delta == 1','s.delta == 1'),('groups(key.len)','groups(key.len as u32 as u64)'),('truncated as u16 | 1','truncated as u16 | 0'),('s.utilization > 0.0','s.utilization >= 0.0')]
+    original=(P/'recovered.rs').read_text()
+    for i,(old,new) in enumerate(mutations):
+        assert old in original
+        (w/'recovered.rs').write_text(original.replace(old,new));(w/'checks.rs').write_text((P/'checks.rs').read_text())
+        command(['rustc','+1.95.0','--edition=2024','--test',str(w/'checks.rs'),'-C','opt-level=3','-o',str(w/'mutant')])
+        run=subprocess.run([str(w/'mutant')],stdout=subprocess.PIPE,stderr=subprocess.STDOUT,text=True)
+        assert run.returncode!=0, f'mutant {i} survived'
+    report={'target_sha256':r['target_sha256'],'rustc':command(['rustc','+1.95.0','--version']).strip(),'source_sha256':sha((P/'recovered.rs').read_bytes()),'target_extent':len(target),'source_extent':len(body),'source_body_sha256':sha(body),'raw_equal':body==target,'comparison':'raw-equal' if body==target else 'unmatched','masks':[],'two_build_bodies_equal':True,'target_control_transfers':edges,'source_control_transfers':src_edges,'source_relocations':reloc,'target_dynamic_relocations_in_body':target_relocations,'tests_per_mode':5,'cartesian_cases_per_mode':2880,'compiled_mutants_rejected':len(mutations),'target_byte_corruptions_rejected':len(target)}
+    output=json.dumps(report,indent=2)+'\n'
+    if '--record' in sys.argv:
+        (P/'comparison.json').write_text(output)
+        (P/'source.asm').write_text('\n'.join(f'{i.address:x}: {i.bytes.hex()} {i.mnemonic} {i.op_str}'.rstrip() for i in source_ins)+'\n')
+        (P/'target.asm').write_text('\n'.join(f'{i.address:x}: {i.bytes.hex()} {i.mnemonic} {i.op_str}'.rstrip() for i in ins)+'\n')
+    else:assert (P/'comparison.json').read_text()==output
+    print(output)

@@ -1,0 +1,71 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "rust_source_sha256": "9bc5f61a210f353935dd6d308a5632cb436b5ddbc459b509fb8ec21f9f8e8eab",
+  "command": "rustc +1.95.0 --edition=2021 --crate-type=lib -Copt-level=3 -Coverflow-checks=yes --emit=obj swap.rs -o swap.o",
+  "builds": 2,
+  "records": [
+    {
+      "start": 21302928,
+      "end": 21303459,
+      "frame": {
+        "fde": 13280104,
+        "cie": 13266648,
+        "start": 21302928,
+        "end": 21303459,
+        "lsda": null,
+        "index": 403,
+        "next_index_upper_bound": 21303472,
+        "section": ".text"
+      },
+      "symbol": "_ZN4swap8exchange17hf70b9e1ed1de0cd0E",
+      "sites": [
+        {
+          "caller": "0x14514a0",
+          "load": "0x1451732",
+          "argument": "ecx, 0xd8",
+          "call": "0x145173a",
+          "to": "0x1450c00",
+          "raw": "b9d80000004c89f7e8c1f4ffff"
+        },
+        {
+          "caller": "0x1451800",
+          "load": "0x1451a81",
+          "argument": "ecx, 0x20",
+          "call": "0x1451a89",
+          "to": "0x1450c00",
+          "raw": "b9200000004531c0e872f1ffff"
+        },
+        {
+          "caller": "0x1451b50",
+          "load": "0x1451dc6",
+          "argument": "ecx, 0x14",
+          "call": "0x1451dce",
+          "to": "0x1450c00",
+          "raw": "b9140000004531c0e82deeffff"
+        },
+        {
+          "caller": "0x1450c00",
+          "load": "0x1450d80",
+          "argument": "rdx, r14",
+          "call": "0x1450d83",
+          "to": "0x1450e90",
+          "raw": "4c89f2e808010000"
+        }
+      ],
+      "instructions": 134,
+      "raw_equal": 531,
+      "relocations": [],
+      "target_body_sha256": "465a77c877970b928962805ad238b6d5590eccc591d19c4f08b0e57a9cdcd9f7",
+      "source_body_sha256": "465a77c877970b928962805ad238b6d5590eccc591d19c4f08b0e57a9cdcd9f7",
+      "cie_hex": "1400000000000000017a5200017810011b0c070890010000",
+      "fde_hex": "1000000094340000206b7a001302000000000000",
+      "rejected": {
+        "truncation": true,
+        "shifted": true,
+        "bit_flips": 531,
+        "width_128_bytes": 397,
+        "width_128_sha256": "32591ff1e7b631231e4859d263415f9e7029f4ae99ea21c9776e9961d782c3e2"
+      }
+    }
+  ]
+}

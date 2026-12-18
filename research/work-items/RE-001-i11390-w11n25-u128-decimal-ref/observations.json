@@ -1,0 +1,46 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "address": "0x5bdb6d0",
+  "end": "0x5bdb723",
+  "target_body_sha256": "c3be99e2e53a67c96ad8cb5c8215adf4143f95e16ea9d90aca8caaeffe24b7ee",
+  "source_body_sha256": "85a13f8d766ff2a4988e6386175ddcb8bdc46ac3eb893b1c0ae987bbd6f01abc",
+  "body_length": 83,
+  "placed_body_sha256": "c3be99e2e53a67c96ad8cb5c8215adf4143f95e16ea9d90aca8caaeffe24b7ee",
+  "raw_equal_before_placement": 76,
+  "full_equal_after_two_declared_relocations": true,
+  "two_object_builds_identical": true,
+  "relocations": [
+    {
+      "offset": "0x25",
+      "type": 4,
+      "symbol": ".text._ZN5probe14decimal_digits17h6404308b8d22e1a7E"
+    },
+    {
+      "offset": "0x47",
+      "type": 9,
+      "symbol": "_RNvMsa_NtCsgEmfK2I1SDS_4core3fmtNtB5_9Formatter12pad_integral"
+    }
+  ],
+  "helpers": [
+    {
+      "address": "0x167d430",
+      "label": "rustc 1.95.0 _RNvMs0_NtNtCsgEmfK2I1SDS_4core3fmt3numo10__fmt_inner",
+      "bytes": 1312,
+      "sha256": "bd0e4fe8e6ac1a25e2029940be80027bd368d123627fc3245d6968104e60e91e",
+      "evidence": "research/work-items/RE-002-node115-sysroot-shared-bindings-link/linked-comparison.json"
+    },
+    {
+      "address": "0x167e9d0",
+      "label": "rustc 1.95.0 _RNvMsa_NtCsgEmfK2I1SDS_4core3fmtNtB5_9Formatter12pad_integral",
+      "bytes": 1265,
+      "sha256": "4c1a5f84160e486d6fb9804e611712e67eb56a94fa48b6f95b2f91c49364c154",
+      "evidence": "research/work-items/RE-002-node115-std-table-link/linked-comparison.json"
+    }
+  ],
+  "body_single_byte_controls_rejected": 83,
+  "cfi": "symbol recovered\ncode outside relocation fields True\nrange equal\ncfa equal\ncie equal\npersonality equal\nlsda equal\ntypes equal\nresult equal\n",
+  "cfi_corruption": "symbol recovered\ncode outside relocation fields True\nrange equal\ncfa equal\ncie differs\n  compiled 1400000000000000017a5200017810011b0c071090010000\n  target   1400000000000000017a5200017810011b0c070890010000\npersonality equal\nlsda equal\ntypes equal\nresult target-has-no-table\n",
+  "tests": "values=120 boundary/format/error checks=2400\n",
+  "compiler": "rustc 1.95.0 (59807616e 2026-04-14)\nbinary: rustc\ncommit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860\ncommit-date: 2026-04-14\nhost: x86_64-unknown-linux-gnu\nrelease: 1.95.0\nLLVM version: 22.1.2\n",
+  "objdump": "GNU objdump (GNU Binutils for Ubuntu) 2.42"
+}

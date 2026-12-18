@@ -1,0 +1,13 @@
+Traceback (most recent call last):
+  File "/home/user/jobs/2/research/work-items/RE-001-i11358-w11n11-metadata-content-gate/replay.py", line 108, in <module>
+    if __name__=='__main__': main()
+                             ^^^^^^
+  File "/home/user/jobs/2/research/work-items/RE-001-i11358-w11n11-metadata-content-gate/replay.py", line 58, in main
+    actual=inspect(data)
+           ^^^^^^^^^^^^^
+  File "/home/user/jobs/2/research/work-items/RE-001-i11358-w11n11-metadata-content-gate/replay.py", line 31, in inspect
+    need(sum(i.size for i in ins)==len(b),'disassembly gap')
+  File "/home/user/jobs/2/research/work-items/RE-001-i11358-w11n11-metadata-content-gate/replay.py", line 17, in need
+    if not ok: raise ValueError(why)
+               ^^^^^^^^^^^^^^^^^^^^^
+ValueError: disassembly gap

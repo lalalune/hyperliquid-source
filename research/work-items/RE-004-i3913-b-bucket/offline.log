@@ -1,0 +1,41 @@
+$ python3 -B research/work-items/RE-004-i3913-b-bucket/verify.py --build
+RE-004-i3913-b-bucket #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+two independent offline builds reproduce both unmodified bodies and all references
+0x549a720 raw 1194 / 1254 non-relocation differences 0 bound fields 20 one-bit controls 1254 upper twins []
+  uncredited write_map_len 0x57cdfd0 build/target 291 291
+  uncredited write_array_len 0x57cee80 build/target 291 291
+  uncredited write_uint 0x57cfd20 build/target 926 901
+  uncredited do_reserve_and_handle 0x5963a10 build/target 142 142
+0x549b060 raw 611 / 677 non-relocation differences 0 bound fields 20 one-bit controls 677 upper twins []
+  uncredited write_map_len 0x57ce100 build/target 735 735
+  uncredited write_array_len 0x57ceba0 build/target 735 735
+  uncredited write_str 0x57cf860 build/target 1261 1201
+  uncredited write_uint 0x57d00b0 build/target 1941 405
+$ CARGO_HOME=work/empty-test CARGO_TARGET_DIR=work/test-bucket cargo +1.95.0 test --offline --locked --manifest-path src/node115-fees/bucket-codec/Cargo.toml -j 4
+running 2 tests
+test tests::unsigned_width_transitions ... ok
+test tests::all_presence_masks_preserve_key_order_and_compact_count ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 0 tests
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 0 tests
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+$ python3 -B -m unittest tests/test_fees_i3913_b_bucket_115.py
+.RE-004-i3913-b-bucket #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+0x549a720 raw 1194 / 1254 non-relocation differences 0 bound fields 20 one-bit controls 1254 upper twins []
+  uncredited write_map_len 0x57cdfd0 build/target 291 291
+  uncredited write_array_len 0x57cee80 build/target 291 291
+  uncredited write_uint 0x57cfd20 build/target 926 901
+  uncredited do_reserve_and_handle 0x5963a10 build/target 142 142
+0x549b060 raw 611 / 677 non-relocation differences 0 bound fields 20 one-bit controls 677 upper twins []
+  uncredited write_map_len 0x57ce100 build/target 735 735
+  uncredited write_array_len 0x57ceba0 build/target 735 735
+  uncredited write_str 0x57cf860 build/target 1261 1201
+  uncredited write_uint 0x57d00b0 build/target 1941 405
+.....
+----------------------------------------------------------------------
+Ran 6 tests in 1.947s
+
+OK
+$ python3 tools/byte_window_overlaps.py
+exit 0

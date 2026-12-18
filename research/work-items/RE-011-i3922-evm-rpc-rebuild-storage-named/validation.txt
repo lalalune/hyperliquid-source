@@ -1,0 +1,44 @@
+doctor-verify:
+Pinned upstream binary, signature and public key match.
+python3 tools/verify_imports.py
+Verified 39 imported files and all pinned source repositories.
+python3 tools/verify_packets.py
+Verified 10684 evidence-packet manifests and 77782 entries (1 grandfathered rows reference no committed file).
+
+reproduce:
+Valid signature: artifacts/node/115/hl-node
+Valid signature: artifacts/visor/captured/hl-visor
+Pinned upstream binary, signature and public key match.
+Reproduced hl-node-115 inventory.
+Reproduced hl-visor inventory.
+
+handlers:
+test all_29_node115_methods_registered_and_exercised ... ok
+test adversarial_jsonrpc_errors_batch_limits_and_limiter_throttling ... ok
+
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+
+replay:
+authenticated #115; FDE 0x1f4f020..0x1f4fd1e; 19 windows; 57 static corruption controls
+3906 field-sequence controls; 32 complete RPC request checks passed
+3906 field-sequence controls; 32 complete RPC request checks passed
+4 Rust mutation controls rejected; debug and optimized harnesses passed
+
+isolated-a:
+authenticated #115; FDE 0x1f4f020..0x1f4fd1e; 19 windows; 57 static corruption controls
+3906 field-sequence controls; 32 complete RPC request checks passed
+3906 field-sequence controls; 32 complete RPC request checks passed
+4 Rust mutation controls rejected; debug and optimized harnesses passed
+
+isolated-b:
+authenticated #115; FDE 0x1f4f020..0x1f4fd1e; 19 windows; 57 static corruption controls
+3906 field-sequence controls; 32 complete RPC request checks passed
+3906 field-sequence controls; 32 complete RPC request checks passed
+4 Rust mutation controls rejected; debug and optimized harnesses passed
+
+final make verify (exit 2):
+Verified 39 imported files and all pinned source repositories.
+python3 tools/verify_packets.py
+verify_packets: Packet file digest mismatch: src/evm-rpc/src/handlers.rs
+make: *** [Makefile:14: verify] Error 1

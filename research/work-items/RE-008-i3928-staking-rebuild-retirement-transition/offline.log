@@ -1,0 +1,33 @@
+running 3 tests
+test history_boundaries_and_full_key_width ... ok
+test sequential_updates_and_hysteresis ... ok
+transition comparisons: 16000; physically wrapped: 3960
+test exhaustive_transition_and_preservation ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+running 3 tests
+test history_boundaries_and_full_key_width ... ok
+test sequential_updates_and_hysteresis ... ok
+transition comparisons: 16000; physically wrapped: 3960
+test exhaustive_transition_and_preservation ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+{
+  "target_bytes": 2365,
+  "source_bytes": 4180,
+  "comparison": {
+    "mode": "extent-mismatch",
+    "raw_equal": false,
+    "masks": [],
+    "call_target_identity": "not established: owned layouts and allocator differ"
+  },
+  "static_controls": 17,
+  "source_controls": {
+    "demotion_inclusive": 101,
+    "promotion_late": 101,
+    "existing_member_suppresses_write": 101,
+    "history_first": 101,
+    "key_prefix_only": 101,
+    "wrong_owner": 101
+  }
+}

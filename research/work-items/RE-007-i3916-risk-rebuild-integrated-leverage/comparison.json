@@ -1,0 +1,267 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "base": "b659f4b9efc79b7f76fd80ae79360d08b696bdea",
+  "source_sha256": "752bb291c5ed80e09afa0dc76c27bd7872ed2c4fdf6c638073de775802475739",
+  "compiler": "rustc 1.95.0 (59807616e 2026-04-14)\nbinary: rustc\ncommit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860\ncommit-date: 2026-04-14\nhost: x86_64-unknown-linux-gnu\nrelease: 1.95.0\nLLVM version: 22.1.2",
+  "flags": [
+    "rustc",
+    "+1.95.0",
+    "--edition=2021",
+    "--crate-type=lib",
+    "-C",
+    "opt-level=3",
+    "-C",
+    "overflow-checks=on",
+    "-C",
+    "codegen-units=1",
+    "--emit=obj"
+  ],
+  "target_range": [
+    "0x38b4f80",
+    "0x38b52ff"
+  ],
+  "baseline_length": 882,
+  "baseline_sha256": "8f178170a76d93fa0a20d1e9222fddd3190ff12a1f22bf575a7a9bf8cf2d8003",
+  "source_length": 895,
+  "source_body_sha256": "205e081621592893043cc42d7e157c53a45c22bb9e44bc1a0f823998554fae71",
+  "target_body_sha256": "c2e0e2ff7f565e50565ea6e3f136a031311333b7af1c2c2f3d779e6aa145af20",
+  "raw_equal": 879,
+  "non_relocation_equal": 879,
+  "relocations": [
+    {
+      "offset": 868,
+      "kind": 2,
+      "addend": -4,
+      "referent": [
+        "/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/navigate.rs",
+        546,
+        52
+      ],
+      "target": "0x646ebf0"
+    },
+    {
+      "offset": 874,
+      "kind": 9,
+      "addend": -4,
+      "referent": "_RNvNtCsgEmfK2I1SDS_4core6option13unwrap_failed",
+      "target": "0x64df830"
+    },
+    {
+      "offset": 883,
+      "kind": 2,
+      "addend": -4,
+      "referent": [
+        "/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/navigate.rs",
+        166,
+        35
+      ],
+      "target": "0x646e170"
+    },
+    {
+      "offset": 889,
+      "kind": 9,
+      "addend": -4,
+      "referent": "_RNvNtCsgEmfK2I1SDS_4core6option13unwrap_failed",
+      "target": "0x64df830"
+    }
+  ],
+  "target_slots": {
+    "0x646e170": "0x43a956",
+    "0x646ebf0": "0x43a956",
+    "0x64df830": "0x1680c10",
+    "0x64e6dc0": "0x3c43150",
+    "0x64e94f8": "0x38b4e20",
+    "0x64e9500": "0x38b4f80"
+  },
+  "cfi": "410e10420e18410e2083048e03860203e9020e18420e10410e08410e20026c0e18420e10410e08410e2000",
+  "cfg_edges": [
+    [
+      "0x38b4f91",
+      "jno",
+      "0x38b5233"
+    ],
+    [
+      "0x38b4fa5",
+      "je",
+      "0x38b4fab"
+    ],
+    [
+      "0x38b4fb3",
+      "jmp",
+      "0x38b4fe4"
+    ],
+    [
+      "0x38b4fde",
+      "jbe",
+      "0x38b5266"
+    ],
+    [
+      "0x38b4fe8",
+      "jb",
+      "0x38b526c"
+    ],
+    [
+      "0x38b4ff2",
+      "je",
+      "0x38b52f0"
+    ],
+    [
+      "0x38b4ffb",
+      "je",
+      "0x38b5020"
+    ],
+    [
+      "0x38b5000",
+      "je",
+      "0x38b5120"
+    ],
+    [
+      "0x38b5013",
+      "jne",
+      "0x38b5156"
+    ],
+    [
+      "0x38b5019",
+      "jmp",
+      "0x38b4fc7"
+    ],
+    [
+      "0x38b5023",
+      "je",
+      "0x38b5068"
+    ],
+    [
+      "0x38b502f",
+      "je",
+      "0x38b5070"
+    ],
+    [
+      "0x38b5055",
+      "jne",
+      "0x38b5040"
+    ],
+    [
+      "0x38b5061",
+      "jae",
+      "0x38b5080"
+    ],
+    [
+      "0x38b5063",
+      "jmp",
+      "0x38b510a"
+    ],
+    [
+      "0x38b506b",
+      "jmp",
+      "0x38b510a"
+    ],
+    [
+      "0x38b5077",
+      "jb",
+      "0x38b510a"
+    ],
+    [
+      "0x38b5104",
+      "jne",
+      "0x38b5080"
+    ],
+    [
+      "0x38b5117",
+      "jne",
+      "0x38b5006"
+    ],
+    [
+      "0x38b512a",
+      "je",
+      "0x38b52e1"
+    ],
+    [
+      "0x38b5141",
+      "je",
+      "0x38b5120"
+    ],
+    [
+      "0x38b5150",
+      "je",
+      "0x38b4fc7"
+    ],
+    [
+      "0x38b5164",
+      "je",
+      "0x38b4fc0"
+    ],
+    [
+      "0x38b5171",
+      "je",
+      "0x38b519b"
+    ],
+    [
+      "0x38b5196",
+      "jne",
+      "0x38b5180"
+    ],
+    [
+      "0x38b51a3",
+      "jb",
+      "0x38b4fc0"
+    ],
+    [
+      "0x38b522c",
+      "jne",
+      "0x38b51b0"
+    ],
+    [
+      "0x38b522e",
+      "jmp",
+      "0x38b4fc0"
+    ],
+    [
+      "0x38b523a",
+      "je",
+      "0x38b5271"
+    ],
+    [
+      "0x38b5259",
+      "ja",
+      "0x38b5278"
+    ],
+    [
+      "0x38b5264",
+      "jmp",
+      "0x38b5278"
+    ],
+    [
+      "0x38b5296",
+      "jmp",
+      "0x38b52b1"
+    ],
+    [
+      "0x38b52af",
+      "jbe",
+      "0x38b52d5"
+    ],
+    [
+      "0x38b52b4",
+      "jne",
+      "0x38b52a0"
+    ],
+    [
+      "0x38b52b9",
+      "je",
+      "0x38b526c"
+    ],
+    [
+      "0x38b52d3",
+      "ja",
+      "0x38b52b1"
+    ]
+  ],
+  "two_builds_identical": true,
+  "tests": "7 passed",
+  "compiled_mutants_rejected": [
+    "strict",
+    "truncated"
+  ],
+  "prior_comparator_controls": 19,
+  "unique_coverage_increment": 0
+}

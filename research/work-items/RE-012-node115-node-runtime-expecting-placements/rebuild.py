@@ -27,6 +27,9 @@ sys.path.insert(0, str(ROOT / 'tools'))
 from byte_progress import compare, load_registry  # noqa: E402
 from elf_index import sections  # noqa: E402
 from fde_extents import fde_extents  # noqa: E402
+import sys as _sys
+_sys.path.append(str(__import__("pathlib").Path(__file__).resolve().parents[3] / "research/work-items/RE-001-node115-function-owners"))
+from moved import restore as _restore  # owners as when this packet was built; later moves are in moved-windows.tsv
 
 TARGET = 'artifacts/node/115/hl-node'
 TARGET_SHA = 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
@@ -191,7 +194,7 @@ def build():
     if sha(data) != TARGET_SHA:
         raise ValueError('Target SHA-256 mismatch')
     elf = Elf(data)
-    windows = load_windows(load_registry(ROOT))
+    windows = load_windows((lambda r: {**r, "windows": _restore(r["windows"])})(load_registry(ROOT)))
     compiled = {w['start']: candidate(w) for w in windows}
     predictions = predict(elf, windows, {start: body for start, (body, _) in compiled.items()})
 

@@ -1,0 +1,38 @@
+
+[1/1] test_first_party_serialize_wave2_census_115.py
+test_all_records_strict_first_party_and_rodata_anchored (test_first_party_serialize_wave2_census_115.FirstPartySerializeWave2Census115Test.test_all_records_strict_first_party_and_rodata_anchored) ... ok
+test_cli_verify_self_test (test_first_party_serialize_wave2_census_115.FirstPartySerializeWave2Census115Test.test_cli_verify_self_test) ... ERROR
+test_manifest_and_forbid_unsafe (test_first_party_serialize_wave2_census_115.FirstPartySerializeWave2Census115Test.test_manifest_and_forbid_unsafe) ... ok
+test_verify_and_negative_controls (test_first_party_serialize_wave2_census_115.FirstPartySerializeWave2Census115Test.test_verify_and_negative_controls) ... FAIL
+test_zero_overlap_against_byte_windows (test_first_party_serialize_wave2_census_115.FirstPartySerializeWave2Census115Test.test_zero_overlap_against_byte_windows) ... ok
+
+======================================================================
+ERROR: test_cli_verify_self_test (test_first_party_serialize_wave2_census_115.FirstPartySerializeWave2Census115Test.test_cli_verify_self_test)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/user/jobs/3/tests/test_first_party_serialize_wave2_census_115.py", line 69, in test_cli_verify_self_test
+    res = subprocess.run(
+          ^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/subprocess.py", line 571, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '['/usr/bin/python3', '/home/user/jobs/3/research/work-items/RE-001-node115-first-party-serialize-wave2-census/census.py', '--self-test']' returned non-zero exit status 1.
+
+======================================================================
+FAIL: test_verify_and_negative_controls (test_first_party_serialize_wave2_census_115.FirstPartySerializeWave2Census115Test.test_verify_and_negative_controls)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/user/jobs/3/tests/test_first_party_serialize_wave2_census_115.py", line 37, in test_verify_and_negative_controls
+    data = census.verify_committed()
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/user/jobs/3/research/work-items/RE-001-node115-first-party-serialize-wave2-census/census.py", line 523, in verify_committed
+    raise AssertionError(
+AssertionError: overlap at 0x23ccbc0..0x23ccd0e against research/work-items/RE-002-i3929-p12-vote-action-pretty-json/records.json (0x23ccbc0..0x23ccd0e)
+
+----------------------------------------------------------------------
+Ran 5 tests in 9.017s
+
+FAILED (failures=1, errors=1)
+Unittest child exited with status 1
+
+Isolated unittest discovery: 1 files attempted; 1 failed.
+FAILED FILE: test_first_party_serialize_wave2_census_115.py

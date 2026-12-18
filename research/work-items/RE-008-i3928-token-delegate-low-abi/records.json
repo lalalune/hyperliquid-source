@@ -1,0 +1,108 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "component": "staking",
+  "issue": 3928,
+  "slice": "A: below 0x3000000",
+  "start": 46566320,
+  "end": 46567040,
+  "target_length": 720,
+  "target_body_sha256": "0516777786f117003f743dd02dc569e7109bf7877f5c7c8728e8fe251fe4f7b5",
+  "candidate_length": 713,
+  "candidate_sha256": "fb066e69ea93a269bb558a3148a220a23bd5e95a63efbc7540ca2e6ef1c0ad2f",
+  "comparison": "extent-mismatch; raw prefix comparison only; no normalization or placement",
+  "raw_prefix_differences": 647,
+  "uncompared_tail_bytes": 7,
+  "matched_fdes": 0,
+  "credited_bytes": 0,
+  "flags": [
+    "--edition=2024",
+    "--crate-type=lib",
+    "--crate-name=token_low",
+    "-Copt-level=3",
+    "-Coverflow-checks=yes",
+    "-Crelocation-model=pie"
+  ],
+  "compiler": "rustc 1.95.0 (59807616e 2026-04-14)",
+  "relocations": [
+    [
+      57,
+      4,
+      -4,
+      ".text._ZN9token_low10drop_error17h27888f93401c14a3E"
+    ],
+    [
+      296,
+      9,
+      -4,
+      "ledger"
+    ],
+    [
+      453,
+      9,
+      -4,
+      "registration"
+    ],
+    [
+      497,
+      9,
+      -4,
+      "exempt"
+    ],
+    [
+      509,
+      9,
+      -4,
+      "lookup"
+    ],
+    [
+      645,
+      2,
+      -4,
+      ".LCPI2_0"
+    ],
+    [
+      651,
+      9,
+      -4,
+      "deadline"
+    ]
+  ],
+  "literal_hex": [
+    "000000007e187e41"
+  ],
+  "target_literal_va": 4558936,
+  "helper_equivalence": false,
+  "behavior": "256 interpreted non-self action kinds versus source-built wrapper with recording helpers; no target execution",
+  "controls": [
+    {
+      "name": "unchecked_payload",
+      "compiled_length": 716,
+      "compiled_sha256": "c194896b43090189723fe3ada13d1275d2c07c58595c8d2495e3170505d11edf",
+      "test_rejected": true
+    },
+    {
+      "name": "delegate_tag",
+      "compiled_length": 711,
+      "compiled_sha256": "cac7cd247cf6d22e726a42bddede7e8d08e586827d5abea0d88ce8b132ba0374",
+      "test_rejected": true
+    },
+    {
+      "name": "chain_offset",
+      "compiled_length": 713,
+      "compiled_sha256": "bad1d70d8f329389aaa0c0bb5e6de8c9fbac6f5e898b301338e7c7166e5ae617",
+      "test_rejected": true
+    }
+  ],
+  "variants": [
+    {
+      "name": "u8_payload",
+      "length": 713,
+      "sha256": "fb066e69ea93a269bb558a3148a220a23bd5e95a63efbc7540ca2e6ef1c0ad2f"
+    },
+    {
+      "name": "default_enum_repr",
+      "length": 715,
+      "sha256": "9d11852d914cff8942acd86b8d7ad35d29ba66356e9cc24ab99601c9d4485193"
+    }
+  ]
+}

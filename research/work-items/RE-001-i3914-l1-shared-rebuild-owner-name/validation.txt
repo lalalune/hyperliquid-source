@@ -1,0 +1,117 @@
+Baseline make doctor verify: exit 0. make reproduce: exit 0.
+Preserved failed final make verify (before restoring pinned lib.rs):
+python3 tools/artifacts.py verify
+SHA-256 OK: artifacts/keys/pub_key.asc
+SHA-256 OK: artifacts/node/115/hl-node
+SHA-256 OK: artifacts/node/115/hl-node.asc
+SHA-256 OK: artifacts/node/115/node_metadata.json
+SHA-256 OK: artifacts/visor/captured/hl-visor
+SHA-256 OK: artifacts/visor/captured/hl-visor.asc
+Valid signature: artifacts/node/115/hl-node
+Valid signature: artifacts/visor/captured/hl-visor
+Pinned upstream binary, signature and public key match.
+python3 tools/verify_imports.py
+Verified 39 imported files and all pinned source repositories.
+python3 tools/verify_packets.py
+verify_packets: Packet file digest mismatch: src/node115-token-id/src/lib.rs
+make: *** [Makefile:14: verify] Error 1
+
+Final replay after restoring pinned lib.rs (exit 0):
++ rustc +1.95.0 --edition=2021 --crate-type=lib --emit=obj -C opt-level=3 /home/user/jobs/7/src/node115-token-id/src/owner_lookup.rs -o /home/user/jobs/7/work/worker40-owner-name-replay/owner-a.o
++ rustc +1.95.0 --edition=2021 --crate-type=lib --emit=obj -C opt-level=3 /home/user/jobs/7/src/node115-token-id/src/owner_lookup.rs -o /home/user/jobs/7/work/worker40-owner-name-replay/owner-b.o
++ rustc +1.95.0 --edition=2021 --emit=obj -C opt-level=3 /home/user/jobs/7/research/work-items/RE-001-i3914-l1-shared-rebuild-owner-name/probe.rs -o /home/user/jobs/7/work/worker40-owner-name-replay/probe.o
++ cargo +1.95.0 test --offline --locked --manifest-path /home/user/jobs/7/src/node115-token-id/Cargo.toml --target-dir /home/user/jobs/7/work/worker40-owner-name-replay/cargo
+   Compiling node115-token-id v0.1.0 (/home/user/jobs/7/src/node115-token-id)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.95s
+     Running unittests src/lib.rs (work/worker40-owner-name-replay/cargo/debug/deps/node115_token_id-3f6e90e96fdcc3a9)
+
+running 1 test
+test tests::name_length_limit_is_32_bits ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/owner_lookup.rs (work/worker40-owner-name-replay/cargo/debug/deps/owner_lookup-777c8280f686c80d)
+
+running 3 tests
+test equal_name_is_same_owner_without_decimal_key_fields ... ok
+test tree_levels_and_exact_name_bytes ... ok
+test all_small_ring_shapes_match_sorted_name_search ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.13s
+
+     Running tests/token_id.rs (work/worker40-owner-name-replay/cargo/debug/deps/token_id-cff91939009c9b08)
+
+running 8 tests
+test changing_one_field_changes_the_id ... ok
+test decimals_precheck_helper_rejects_the_former_example ... ok
+test selected_check_index_limit_runs_before_id_derivation ... ok
+test scout_anchor_by_hand ... ok
+test selected_check_duplicate_id_is_key_membership ... ok
+test keccak256_published_vectors_and_chunking ... ok
+test wrong_implementations_are_not_confused_with_the_node ... ok
+test corpus_matches_frozen_oracle ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.15s
+
+   Doc-tests node115_token_id
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
++ cargo +1.95.0 test --release --offline --locked --manifest-path /home/user/jobs/7/src/node115-token-id/Cargo.toml --target-dir /home/user/jobs/7/work/worker40-owner-name-replay/cargo
+   Compiling node115-token-id v0.1.0 (/home/user/jobs/7/src/node115-token-id)
+    Finished `release` profile [optimized] target(s) in 1.99s
+     Running unittests src/lib.rs (work/worker40-owner-name-replay/cargo/release/deps/node115_token_id-c67f73e2dd443d46)
+
+running 1 test
+test tests::name_length_limit_is_32_bits ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/owner_lookup.rs (work/worker40-owner-name-replay/cargo/release/deps/owner_lookup-66bf5a0c3e1748d5)
+
+running 3 tests
+test equal_name_is_same_owner_without_decimal_key_fields ... ok
+test tree_levels_and_exact_name_bytes ... ok
+test all_small_ring_shapes_match_sorted_name_search ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+
+     Running tests/token_id.rs (work/worker40-owner-name-replay/cargo/release/deps/token_id-f919b93bb95858f8)
+
+running 8 tests
+test decimals_precheck_helper_rejects_the_former_example ... ok
+test keccak256_published_vectors_and_chunking ... ok
+test scout_anchor_by_hand ... ok
+test selected_check_duplicate_id_is_key_membership ... ok
+test selected_check_index_limit_runs_before_id_derivation ... ok
+test changing_one_field_changes_the_id ... ok
+test wrong_implementations_are_not_confused_with_the_node ... ok
+test corpus_matches_frozen_oracle ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests node115_token_id
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+PASS: two reproducible builds, 706-byte ring search, 6 corruption controls; wrapper mismatch retained.
+
+Final make verify after restoration: exit 0
+python3 tools/artifacts.py verify
+SHA-256 OK: artifacts/keys/pub_key.asc
+SHA-256 OK: artifacts/node/115/hl-node
+SHA-256 OK: artifacts/node/115/hl-node.asc
+SHA-256 OK: artifacts/node/115/node_metadata.json
+SHA-256 OK: artifacts/visor/captured/hl-visor
+SHA-256 OK: artifacts/visor/captured/hl-visor.asc
+Valid signature: artifacts/node/115/hl-node
+Valid signature: artifacts/visor/captured/hl-visor
+Pinned upstream binary, signature and public key match.
+python3 tools/verify_imports.py
+Verified 39 imported files and all pinned source repositories.
+python3 tools/verify_packets.py
+Verified 10042 evidence-packet manifests and 72833 entries (2651 grandfathered rows reference no committed file).

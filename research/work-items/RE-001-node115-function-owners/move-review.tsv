@@ -1,0 +1,90 @@
+start_va	size	window_id	from	owner	verdict	reason
+0x17c1b80	7029	node115-alt-decode3-17c1b80	abci	component:l1-shared	moved	decodes or names only RawSignatureTracker; its methods are in l1/src/raw_signature_tracker.rs
+0x17c5510	7029	node115-alt-decode3-17c5510	abci	component:l1-shared	moved	decodes or names only RawSignatureTracker; its methods are in l1/src/raw_signature_tracker.rs
+0x17d0dc0	7379	node115-alt-decode3-17d0dc0	foundation	component:l1-shared	moved	decodes or names only RawSignatureTracker; its methods are in l1/src/raw_signature_tracker.rs
+0x17d7ad0	7029	node115-alt-decode3-17d7ad0	foundation	component:l1-shared	moved	decodes or names only RawSignatureTracker; its methods are in l1/src/raw_signature_tracker.rs
+0x17d9650	7387	node115-alt-decode3-17d9650	foundation	component:l1-shared	moved	decodes or names only RawSignatureTracker; its methods are in l1/src/raw_signature_tracker.rs
+0x17dbc30	7035	node115-alt-decode7-17dbc30	foundation	component:l1-shared	moved	decodes or names only RawSignatureTracker; its methods are in l1/src/raw_signature_tracker.rs
+0x17e1440	7387	node115-alt-decode3-17e1440	foundation	component:l1-shared	moved	decodes or names only RawSignatureTracker; its methods are in l1/src/raw_signature_tracker.rs
+0x17f1820	7379	node115-alt-decode3-17f1820	foundation	component:l1-shared	moved	decodes or names only RawSignatureTracker; its methods are in l1/src/raw_signature_tracker.rs
+0x1958030	5713	node115-alt-decode5-1958030	foundation	component:foundation	kept	kept: its decoders are called from Exchange and Oracle in l1, so it cannot belong to the node crate; the type table was wrong
+0x19fd1b0	10521	node115-alt-decode11a-19fd1b0	exchange	component:dex-registry	moved	decodes only PerpDex, l1/src/dex_registry/perp_dex.rs
+0x1aa4410	5984	node115-alt-decode3-1aa4410	foundation	component:l1-shared	moved	decodes or names only RawSignatureTracker; its methods are in l1/src/raw_signature_tracker.rs
+0x1af8db0	7075	node115-alt-decode13-1af8db0	evm	crate:alloy_primitives	moved	alloy_primitives LogData: the two other LogData functions are registered to that crate; no first-party Location
+0x1bd6460	7150	node115-alt-decode4-1bd6460	evm	component:evm	kept	kept: every decoder of this Mempool is called from BuildBlockContext, a field of HyperEvm. An l1 type cannot be node/src/consensus/mempool.rs; the type table was wrong
+0x1f14120	3654	node115-i3908-assets-json-w2a-1f14120	assets	component:risk	moved	decodes only MarginTableSerde, l1/src/clearinghouse/margin_table.rs
+0x25eb5b0	25	node115-fp-w3-exp-172-struct-variant-evmdbserde-noevmdb-25eb5b0	storage	component:evm	moved	names only EvmDbSerde, l1/src/evm/evm_db.rs
+0x25eb7c0	25	node115-fp-w3-exp-003-enum-evmdbserde-25eb7c0	storage	component:evm	moved	names only EvmDbSerde, l1/src/evm/evm_db.rs
+0x2773c50	25	node115-fp-w4-2773c50	consensus	component:l1-shared	moved	the binary spells the path l1::hard_quorum_policy::NoVoter
+0x2773c70	25	node115-fp-dbg-w1-risk-2773c70	risk	component:dex-registry	moved	names only Clearinghouses, l1/src/dex_registry/clearinghouses.rs
+0x292c870	25	node115-fp-dbg-w1-consensus-292c870	consensus	component:l1-shared	moved	decodes or names only RawSignatureTracker; its methods are in l1/src/raw_signature_tracker.rs
+0x292cb10	25	node115-fp-w4-292cb10	staking	component:action-wire	moved	names only VoteGlobalAction, l1/src/action/vote_global.rs
+0x292cc50	25	node115-fp-w4-292cc50	staking	component:action-wire	moved	names only VoteGlobalAction, l1/src/action/vote_global.rs
+0x292cdf0	25	node115-fp-w4-292cdf0	staking	component:action-wire	moved	names only VoteGlobalAction, l1/src/action/vote_global.rs
+0x292ce30	25	node115-fp-w4-292ce30	staking	component:action-wire	moved	names only VoteGlobalAction, l1/src/action/vote_global.rs
+0x292d790	25	node115-fp-w4-292d790	staking	component:action-wire	moved	names only VoteGlobalAction, l1/src/action/vote_global.rs
+0x292d910	25	node115-fp-w3-exp-163-struct-vaulttransferaction-292d910	vaults	component:action-wire	moved	names only VaultTransferAction, l1/src/action/vault_transfer.rs
+0x292db10	25	node115-fp-w4-292db10	staking	component:action-wire	moved	names only VoteGlobalAction, l1/src/action/vote_global.rs
+0x292dc70	25	node115-fp-w4-292dc70	staking	component:action-wire	moved	names only VoteGlobalAction, l1/src/action/vote_global.rs
+0x2c58c70	1761	node115-staking-category-count-2c58c70	staking	component:exchange	moved	the only function with stake_requirement.rs:64; its only caller belongs to exchange
+0x2d4a040	25	node115-fp-w4-2d4a040	consensus	component:l1-shared	moved	the binary spells the path l1::node_types::round::Round
+0x2f46800	7029	node115-alt-decode3-2f46800	abci	component:l1-shared	moved	decodes or names only RawSignatureTracker; its methods are in l1/src/raw_signature_tracker.rs
+0x2f4b550	7029	node115-alt-decode3-2f4b550	abci	component:l1-shared	moved	decodes or names only RawSignatureTracker; its methods are in l1/src/raw_signature_tracker.rs
+0x2f51000	7387	node115-alt-decode3-2f51000	foundation	component:l1-shared	moved	decodes or names only RawSignatureTracker; its methods are in l1/src/raw_signature_tracker.rs
+0x2f55980	7029	node115-alt-decode3-2f55980	foundation	component:l1-shared	moved	decodes or names only RawSignatureTracker; its methods are in l1/src/raw_signature_tracker.rs
+0x2f5a430	7035	node115-alt-decode7-2f5a430	foundation	component:l1-shared	moved	decodes or names only RawSignatureTracker; its methods are in l1/src/raw_signature_tracker.rs
+0x2f5c2b0	7379	node115-alt-decode3-2f5c2b0	foundation	component:l1-shared	moved	decodes or names only RawSignatureTracker; its methods are in l1/src/raw_signature_tracker.rs
+0x2f5df90	7379	node115-alt-decode3-2f5df90	foundation	component:l1-shared	moved	decodes or names only RawSignatureTracker; its methods are in l1/src/raw_signature_tracker.rs
+0x2f633a0	7387	node115-alt-decode3-2f633a0	foundation	component:l1-shared	moved	decodes or names only RawSignatureTracker; its methods are in l1/src/raw_signature_tracker.rs
+0x3072f70	10521	node115-alt-decode11a-3072f70	exchange	component:dex-registry	moved	decodes only PerpDex, l1/src/dex_registry/perp_dex.rs
+0x31c5780	5984	node115-alt-decode3-31c5780	foundation	component:l1-shared	moved	decodes or names only RawSignatureTracker; its methods are in l1/src/raw_signature_tracker.rs
+0x32a4460	7150	node115-alt-decode4-32a4460	evm	component:evm	kept	kept: every decoder of this Mempool is called from BuildBlockContext, a field of HyperEvm. An l1 type cannot be node/src/consensus/mempool.rs; the type table was wrong
+0x32a9920	5713	node115-alt-decode5-32a9920	foundation	component:foundation	kept	kept: its decoders are called from Exchange and Oracle in l1, so it cannot belong to the node crate; the type table was wrong
+0x36ccfb0	25	node115-fp-dbg-w1-consensus-36ccfb0	consensus	component:l1-shared	moved	decodes or names only RawSignatureTracker; its methods are in l1/src/raw_signature_tracker.rs
+0x38c2580	271	node115-fp-storage-current-38c2580	storage	component:evm	moved	the only function with evm/hash.rs:68 and no other Location
+0x38db780	25	node115-fp-w3-exp-003-enum-evmdbserde-38db780	storage	component:evm	moved	names only EvmDbSerde, l1/src/evm/evm_db.rs
+0x38dbb60	25	node115-fp-w3-exp-172-struct-variant-evmdbserde-noevmdb-38dbb60	storage	component:evm	moved	names only EvmDbSerde, l1/src/evm/evm_db.rs
+0x3915d30	751	node115-fp-storage-exact-3915d30	storage	component:evm	moved	the only function with evm_db.rs:91 and 94 and no other Location
+0x3bfa910	761	node115-re004-apply-delta-assets-3bfa910	assets	component:risk	moved	spot_clearinghouse/types.rs:159 and quantity helpers only; none of the six other holders of that Location cites another component
+0x3c43150	420	node115-risk-margin-resolver-3c43150	risk	component:assets	moved	the only function with perp_meta.rs:247; the only other Location is std Once
+0x3d987f0	834	node115-re006-obfde-3d987f0	orderbook	component:risk	moved	the only function with clearinghouse.rs:544; books.rs:14 is an accessor that many components inline
+0x42296d0	25	node115-fp-w4-42296d0	consensus	component:l1-shared	moved	the binary spells the path l1::hard_quorum_policy::NoVoter
+0x4456370	25	node115-fp-w3-exp-163-struct-vaulttransferaction-4456370	vaults	component:action-wire	moved	names only VaultTransferAction, l1/src/action/vault_transfer.rs
+0x446bf60	666	node115-fp-dexreg-register-asset-446bf60	dex-registry	component:risk	moved	the only function with oracle.rs:110 and no other Location
+0x44dc210	25	node115-fp-dbg-w1-risk-44dc210	risk	component:dex-registry	moved	names only Clearinghouses, l1/src/dex_registry/clearinghouses.rs
+0x452a0a0	25	node115-fp-w4-452a0a0	consensus	component:l1-shared	moved	the binary spells the path l1::node_types::round::Round
+0x46dd990	25	node115-fp-w4-46dd990	staking	component:action-wire	moved	names only VoteGlobalAction, l1/src/action/vote_global.rs
+0x46ddb10	25	node115-fp-w4-46ddb10	staking	component:action-wire	moved	names only VoteGlobalAction, l1/src/action/vote_global.rs
+0x46ddb30	25	node115-fp-w4-46ddb30	staking	component:action-wire	moved	names only VoteGlobalAction, l1/src/action/vote_global.rs
+0x46ddc30	25	node115-fp-w4-46ddc30	staking	component:action-wire	moved	names only VoteGlobalAction, l1/src/action/vote_global.rs
+0x46ddd30	25	node115-fp-w4-46ddd30	staking	component:action-wire	moved	names only VoteGlobalAction, l1/src/action/vote_global.rs
+0x46dddf0	25	node115-fp-w4-46dddf0	staking	component:action-wire	moved	names only VoteGlobalAction, l1/src/action/vote_global.rs
+0x46de410	25	node115-fp-w4-46de410	staking	component:action-wire	moved	names only VoteGlobalAction, l1/src/action/vote_global.rs
+0x4796540	7029	node115-alt-decode3-4796540	foundation	component:l1-shared	moved	decodes or names only RawSignatureTracker; its methods are in l1/src/raw_signature_tracker.rs
+0x479d3c0	7379	node115-alt-decode3-479d3c0	foundation	component:l1-shared	moved	decodes or names only RawSignatureTracker; its methods are in l1/src/raw_signature_tracker.rs
+0x47a2380	7029	node115-alt-decode3-47a2380	abci	component:l1-shared	moved	decodes or names only RawSignatureTracker; its methods are in l1/src/raw_signature_tracker.rs
+0x47aace0	7387	node115-alt-decode3-47aace0	foundation	component:l1-shared	moved	decodes or names only RawSignatureTracker; its methods are in l1/src/raw_signature_tracker.rs
+0x47b06b0	7387	node115-alt-decode3-47b06b0	foundation	component:l1-shared	moved	decodes or names only RawSignatureTracker; its methods are in l1/src/raw_signature_tracker.rs
+0x47b54b0	7379	node115-alt-decode3-47b54b0	foundation	component:l1-shared	moved	decodes or names only RawSignatureTracker; its methods are in l1/src/raw_signature_tracker.rs
+0x47bc1d0	7029	node115-alt-decode3-47bc1d0	abci	component:l1-shared	moved	decodes or names only RawSignatureTracker; its methods are in l1/src/raw_signature_tracker.rs
+0x47c72d0	7035	node115-alt-decode7-47c72d0	foundation	component:l1-shared	moved	decodes or names only RawSignatureTracker; its methods are in l1/src/raw_signature_tracker.rs
+0x49eff30	5713	node115-alt-decode5-49eff30	foundation	component:foundation	kept	kept: its decoders are called from Exchange and Oracle in l1, so it cannot belong to the node crate; the type table was wrong
+0x4a01ce0	7150	node115-alt-decode4-4a01ce0	evm	component:evm	kept	kept: every decoder of this Mempool is called from BuildBlockContext, a field of HyperEvm. An l1 type cannot be node/src/consensus/mempool.rs; the type table was wrong
+0x4b0cef0	10521	node115-alt-decode11a-4b0cef0	exchange	component:dex-registry	moved	decodes only PerpDex, l1/src/dex_registry/perp_dex.rs
+0x4bc7760	5984	node115-alt-decode3-4bc7760	foundation	component:l1-shared	moved	decodes or names only RawSignatureTracker; its methods are in l1/src/raw_signature_tracker.rs
+0x50d93e0	25	node115-fp-w3-exp-003-enum-evmdbserde-50d93e0	storage	component:evm	moved	names only EvmDbSerde, l1/src/evm/evm_db.rs
+0x50d95e0	25	node115-fp-w3-exp-172-struct-variant-evmdbserde-noevmdb-50d95e0	storage	component:evm	moved	names only EvmDbSerde, l1/src/evm/evm_db.rs
+0x53d58d0	25	node115-fp-w4-53d58d0	staking	component:action-wire	moved	names only VoteGlobalAction, l1/src/action/vote_global.rs
+0x53d5a90	25	node115-fp-dbg-w1-consensus-53d5a90	consensus	component:l1-shared	moved	decodes or names only RawSignatureTracker; its methods are in l1/src/raw_signature_tracker.rs
+0x53d5bf0	25	node115-fp-w4-53d5bf0	staking	component:action-wire	moved	names only VoteGlobalAction, l1/src/action/vote_global.rs
+0x53d5dd0	25	node115-fp-w4-53d5dd0	staking	component:action-wire	moved	names only VoteGlobalAction, l1/src/action/vote_global.rs
+0x53d5e50	25	node115-fp-w4-53d5e50	staking	component:action-wire	moved	names only VoteGlobalAction, l1/src/action/vote_global.rs
+0x53d60f0	25	node115-fp-w4-53d60f0	staking	component:action-wire	moved	names only VoteGlobalAction, l1/src/action/vote_global.rs
+0x53d61b0	25	node115-fp-w4-53d61b0	consensus	component:l1-shared	moved	the binary spells the path l1::node_types::round::Round
+0x53d6370	25	node115-fp-w4-53d6370	staking	component:action-wire	moved	names only VoteGlobalAction, l1/src/action/vote_global.rs
+0x53d66b0	25	node115-fp-w3-exp-163-struct-vaulttransferaction-53d66b0	vaults	component:action-wire	moved	names only VaultTransferAction, l1/src/action/vault_transfer.rs
+0x53d6870	25	node115-fp-w4-53d6870	staking	component:action-wire	moved	names only VoteGlobalAction, l1/src/action/vote_global.rs
+0x560fa10	1381	node115-fp-action-dispatch-timed-cvalidator-560fa10	action-dispatch	component:exchange	moved	impl_user.rs:195 only; same code as 0x2c77640, already registered under exchange. The routers that call it stay in action-dispatch
+0x560ff80	1405	node115-fp-action-dispatch-recording-cvalidator-560ff80	action-dispatch	component:exchange	moved	impl_user.rs:195 only; same handler as 0x2c77640, already registered under exchange. The routers that call it stay in action-dispatch
+0x5942150	25	node115-fp-w4-5942150	consensus	component:l1-shared	moved	the binary spells the path l1::hard_quorum_policy::NoVoter
+0x5b09390	25	node115-risk-logdata-expecting-5b09390	risk	crate:alloy_primitives	moved	alloy_primitives LogData: the two other LogData functions are registered to that crate; no first-party Location

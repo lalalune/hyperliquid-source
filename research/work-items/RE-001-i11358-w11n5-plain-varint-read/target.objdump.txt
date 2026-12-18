@@ -1,0 +1,72 @@
+
+artifacts/node/115/hl-node:     file format elf64-x86-64
+
+
+Disassembly of section .text:
+
+000000000619a120 <_ZNKSt5ctypeIcE8do_widenEc@@Base+0x451cf0>:
+ 619a120:	f3 0f 1e fa          	endbr64
+ 619a124:	41 54                	push   %r12
+ 619a126:	49 89 d4             	mov    %rdx,%r12
+ 619a129:	55                   	push   %rbp
+ 619a12a:	48 89 cd             	mov    %rcx,%rbp
+ 619a12d:	b9 06 00 00 00       	mov    $0x6,%ecx
+ 619a132:	53                   	push   %rbx
+ 619a133:	48 8d 1d c3 d5 29 fa 	lea    -0x5d62a3d(%rip),%rbx        # 4376fd <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x5910d33>
+ 619a13a:	48 83 ec 20          	sub    $0x20,%rsp
+ 619a13e:	64 48 8b 04 25 28 00 	mov    %fs:0x28,%rax
+ 619a145:	00 00
+ 619a147:	48 89 44 24 18       	mov    %rax,0x18(%rsp)
+ 619a14c:	48 8b 07             	mov    (%rdi),%rax
+ 619a14f:	48 89 1c 24          	mov    %rbx,(%rsp)
+ 619a153:	48 c7 44 24 08 00 00 	movq   $0x0,0x8(%rsp)
+ 619a15a:	00 00
+ 619a15c:	8b 50 18             	mov    0x18(%rax),%edx
+ 619a15f:	29 f2                	sub    %esi,%edx
+ 619a161:	39 ca                	cmp    %ecx,%edx
+ 619a163:	48 0f 47 d1          	cmova  %rcx,%rdx
+ 619a167:	80 38 00             	cmpb   $0x0,(%rax)
+ 619a16a:	74 74                	je     619a1e0 <_ZNKSt5ctypeIcE8do_widenEc@@Base+0x451db0>
+ 619a16c:	89 f3                	mov    %esi,%ebx
+ 619a16e:	48 03 58 08          	add    0x8(%rax),%rbx
+ 619a172:	48 89 54 24 08       	mov    %rdx,0x8(%rsp)
+ 619a177:	48 89 1c 24          	mov    %rbx,(%rsp)
+ 619a17b:	48 8d 34 13          	lea    (%rbx,%rdx,1),%rsi
+ 619a17f:	48 39 f3             	cmp    %rsi,%rbx
+ 619a182:	73 07                	jae    619a18b <_ZNKSt5ctypeIcE8do_widenEc@@Base+0x451d5b>
+ 619a184:	0f b6 03             	movzbl (%rbx),%eax
+ 619a187:	84 c0                	test   %al,%al
+ 619a189:	79 45                	jns    619a1d0 <_ZNKSt5ctypeIcE8do_widenEc@@Base+0x451da0>
+ 619a18b:	4c 89 e2             	mov    %r12,%rdx
+ 619a18e:	48 89 df             	mov    %rbx,%rdi
+ 619a191:	e8 5a 33 02 00       	call   61bd4f0 <_ZNKSt5ctypeIcE8do_widenEc@@Base+0x4750c0>
+ 619a196:	48 89 c2             	mov    %rax,%rdx
+ 619a199:	48 29 da             	sub    %rbx,%rdx
+ 619a19c:	48 85 c0             	test   %rax,%rax
+ 619a19f:	b8 00 00 00 00       	mov    $0x0,%eax
+ 619a1a4:	0f 45 c2             	cmovne %edx,%eax
+ 619a1a7:	89 45 00             	mov    %eax,0x0(%rbp)
+ 619a1aa:	b8 01 00 00 00       	mov    $0x1,%eax
+ 619a1af:	48 8b 54 24 18       	mov    0x18(%rsp),%rdx
+ 619a1b4:	64 48 2b 14 25 28 00 	sub    %fs:0x28,%rdx
+ 619a1bb:	00 00
+ 619a1bd:	75 38                	jne    619a1f7 <_ZNKSt5ctypeIcE8do_widenEc@@Base+0x451dc7>
+ 619a1bf:	48 83 c4 20          	add    $0x20,%rsp
+ 619a1c3:	5b                   	pop    %rbx
+ 619a1c4:	5d                   	pop    %rbp
+ 619a1c5:	41 5c                	pop    %r12
+ 619a1c7:	c3                   	ret
+ 619a1c8:	0f 1f 84 00 00 00 00 	nopl   0x0(%rax,%rax,1)
+ 619a1cf:	00
+ 619a1d0:	41 89 04 24          	mov    %eax,(%r12)
+ 619a1d4:	b8 01 00 00 00       	mov    $0x1,%eax
+ 619a1d9:	eb cc                	jmp    619a1a7 <_ZNKSt5ctypeIcE8do_widenEc@@Base+0x451d77>
+ 619a1db:	0f 1f 44 00 00       	nopl   0x0(%rax,%rax,1)
+ 619a1e0:	48 89 e1             	mov    %rsp,%rcx
+ 619a1e3:	e8 18 fb ff ff       	call   6199d00 <_ZNKSt5ctypeIcE8do_widenEc@@Base+0x4518d0>
+ 619a1e8:	84 c0                	test   %al,%al
+ 619a1ea:	74 c3                	je     619a1af <_ZNKSt5ctypeIcE8do_widenEc@@Base+0x451d7f>
+ 619a1ec:	48 8b 1c 24          	mov    (%rsp),%rbx
+ 619a1f0:	48 8b 54 24 08       	mov    0x8(%rsp),%rdx
+ 619a1f5:	eb 84                	jmp    619a17b <_ZNKSt5ctypeIcE8do_widenEc@@Base+0x451d4b>
+ 619a1f7:	e8 74 6b 25 00       	call   63f0d70 <__stack_chk_fail@plt>

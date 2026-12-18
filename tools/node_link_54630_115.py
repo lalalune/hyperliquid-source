@@ -72,6 +72,13 @@ def _qword(value, name):
     return _exact(value, name) & MASK64
 
 
+def _is_null_pointer(value):
+    """A pointer qword is null as None, 0, or 2**64 wrapping to 0;
+    opaque non-integer tokens stay live."""
+    return value is None or (type(value) is int
+                             and value & MASK64 == 0)
+
+
 class Node:
     """One list node. slot_id is the comparable +0xc0 function value;
     slot_fn is the opaque handler callable behind that value."""
@@ -141,7 +148,7 @@ def link_node(holder, byte_arg, flag):
     out_pair = [None, None]
     aux = [None]
     chain_node.slot_fn(out_pair, chain_node, aux)
-    if out_pair[1] is not None:
+    if not _is_null_pointer(out_pair[1]):
         holder.freed.append(out_pair[1])
     node = Node()
     node.vptr = VPTR

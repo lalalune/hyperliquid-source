@@ -1,0 +1,59 @@
+Linux x86_64
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+Python 3.12.3 pyelftools 0.33
+CARGO_TARGET_DIR=$PWD/work/3921/check cargo +1.95.0 test --offline --locked --manifest-path research/work-items/RE-012-i3921-info-api-outcome-meta-115/Cargo.toml
+   Compiling info_outcomes v0.1.0 (./research/work-items/RE-012-i3921-info-api-outcome-meta-115)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.78s
+     Running unittests src/lib.rs (work/3921/check/debug/deps/info_outcomes-f2b03e206ce35921)
+
+running 4 tests
+test tests::settlement_question_and_spec ... ok
+test tests::field_order_and_presence ... ok
+test tests::strides_and_offsets ... ok
+test tests::zero_suppression_is_bitwise ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running unittests src/main.rs (work/3921/check/debug/deps/info_outcomes-5148b4b7935c6fe6)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests info_outcomes
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+python3 research/work-items/RE-012-i3921-info-api-outcome-meta-115/verify.py --rebuild
+RE-012-i3921-info-api-outcome-meta-115 artifacts/node/115/hl-node a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+cargo +1.95.0 rustc --release --offline --locked --bin info_outcomes -- -C save-temps
+Two clean rebuilds agree. Rejected numeric-zero variant sizes {'LinkedQuestion': 326, 'Outcome': 534, 'OutcomeMeta': 357, 'Settlement': 338, 'Spec': 532}
+window OutcomeMeta 0x2f16a00 378 bytes, 48 raw differences, 12 relocations, 0 other differences
+window Outcome 0x2f16b80 514 bytes, 72 raw differences, 18 relocations, 0 other differences
+window Spec 0x2f16d90 514 bytes, 72 raw differences, 18 relocations, 0 other differences
+witness Settlement 0x2f16720 338 bytes, 48 raw differences, 12 relocations, 0 other differences
+witness LinkedQuestion 0x2f16fa0 326 bytes, 36 raw differences, 9 relocations, 0 other differences
+31 unique bindings, GOT, literals, caller edges and corruption controls OK
+python3 tools/byte_window_overlaps.py (exit 0, no output)
+python3 - <<'PY'
+from pathlib import Path
+import json,sys,hashlib
+sys.path.insert(0,"tools")
+from fde_extents import eh_frame_records
+data=Path("artifacts/node/115/hl-node").read_bytes()
+assert hashlib.sha256(data).hexdigest()=="a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
+bounds={(f["start"],f["end"]) for f in eh_frame_records(data)[1]}
+rows=json.loads(Path("research/byte-windows/fp-info-api.json").read_bytes())["windows"]
+slice_c=[(r["start"],r["end"]) for r in rows if r["start"]>=0x2c00000]
+assert len(slice_c)==len(set(slice_c)) and set(slice_c)<=bounds
+print("Slice C exact FDE extents",len(slice_c),"bytes",sum(b-a for a,b in slice_c))
+PY
+Slice C exact FDE extents 85 bytes 75522

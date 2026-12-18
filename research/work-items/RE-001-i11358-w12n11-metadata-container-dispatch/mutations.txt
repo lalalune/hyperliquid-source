@@ -1,0 +1,349 @@
+array_tag: rejected by Rust assertions (101)
+
+running 8 tests
+test all_selector_bits_and_array_neighbors ... FAILED
+test delegated_unwinds_do_not_double_release ... ok
+test invalid_type_unwind_releases_once_without_output_writes ... ok
+test negative_selector_five_delegates_then_releases_on_return_and_unwind ... ok
+test exact_array_tag_borrows_payload_and_preserves_helper_result ... ok
+test nonnegative_tags_are_objects ... ok
+test rejected_tags_preserve_error_and_untouched_output_tail ... FAILED
+test release_decision_uses_original_tag ... FAILED
+
+failures:
+
+---- all_selector_bits_and_array_neighbors stdout ----
+
+thread 'all_selector_bits_and_array_neighbors' (934180) panicked at /home/user/jobs/2/research/work-items/RE-001-i11358-w12n11-metadata-container-dispatch/scratch/array_tag/tests.rs:70:9:
+assertion `left == right` failed
+  left: ["invalid", "release"]
+ right: ["object", "release"]
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- rejected_tags_preserve_error_and_untouched_output_tail stdout ----
+
+thread 'rejected_tags_preserve_error_and_untouched_output_tail' (934186) panicked at /home/user/jobs/2/research/work-items/RE-001-i11358-w12n11-metadata-container-dispatch/scratch/array_tag/tests.rs:44:13:
+assertion `left == right` failed
+  left: ["array"]
+ right: ["invalid", "release"]
+
+---- release_decision_uses_original_tag stdout ----
+
+thread 'release_decision_uses_original_tag' (934187) panicked at /home/user/jobs/2/research/work-items/RE-001-i11358-w12n11-metadata-container-dispatch/scratch/array_tag/tests.rs:52:5:
+assertion `left == right` failed
+  left: 9223372036854775811
+ right: 0
+
+
+failures:
+    all_selector_bits_and_array_neighbors
+    rejected_tags_preserve_error_and_untouched_output_tail
+    release_decision_uses_original_tag
+
+test result: FAILED. 5 passed; 3 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+object_sign: rejected by Rust assertions (101)
+
+running 8 tests
+test all_selector_bits_and_array_neighbors ... ok
+test invalid_type_unwind_releases_once_without_output_writes ... ok
+test delegated_unwinds_do_not_double_release ... FAILED
+test negative_selector_five_delegates_then_releases_on_return_and_unwind ... ok
+test nonnegative_tags_are_objects ... FAILED
+test exact_array_tag_borrows_payload_and_preserves_helper_result ... ok
+test rejected_tags_preserve_error_and_untouched_output_tail ... ok
+test release_decision_uses_original_tag ... ok
+
+failures:
+
+---- delegated_unwinds_do_not_double_release stdout ----
+
+thread 'delegated_unwinds_do_not_double_release' (934227) panicked at /home/user/jobs/2/research/work-items/RE-001-i11358-w12n11-metadata-container-dispatch/scratch/object_sign/tests.rs:8:91:
+injected helper failure
+
+thread 'delegated_unwinds_do_not_double_release' (934227) panicked at /home/user/jobs/2/research/work-items/RE-001-i11358-w12n11-metadata-container-dispatch/scratch/object_sign/tests.rs:62:9:
+assertion failed: catch_unwind(AssertUnwindSafe(||
+                deserialize_container(&mut o, &mut v, &mut h))).is_err()
+
+---- nonnegative_tags_are_objects stdout ----
+
+thread 'nonnegative_tags_are_objects' (934231) panicked at /home/user/jobs/2/research/work-items/RE-001-i11358-w12n11-metadata-container-dispatch/scratch/object_sign/tests.rs:30:9:
+assertion `left == right` failed
+  left: ["invalid"]
+ right: ["object"]
+
+
+failures:
+    delegated_unwinds_do_not_double_release
+    nonnegative_tags_are_objects
+
+test result: FAILED. 6 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+negative_object: rejected by Rust assertions (101)
+
+running 8 tests
+test all_selector_bits_and_array_neighbors ... FAILED
+test delegated_unwinds_do_not_double_release ... ok
+test exact_array_tag_borrows_payload_and_preserves_helper_result ... ok
+test negative_selector_five_delegates_then_releases_on_return_and_unwind ... FAILED
+test invalid_type_unwind_releases_once_without_output_writes ... ok
+test nonnegative_tags_are_objects ... ok
+test rejected_tags_preserve_error_and_untouched_output_tail ... ok
+test release_decision_uses_original_tag ... ok
+
+failures:
+
+---- all_selector_bits_and_array_neighbors stdout ----
+
+thread 'all_selector_bits_and_array_neighbors' (934274) panicked at /home/user/jobs/2/research/work-items/RE-001-i11358-w12n11-metadata-container-dispatch/scratch/negative_object/tests.rs:70:9:
+assertion `left == right` failed
+  left: ["invalid", "release"]
+ right: ["object", "release"]
+
+---- negative_selector_five_delegates_then_releases_on_return_and_unwind stdout ----
+
+thread 'negative_selector_five_delegates_then_releases_on_return_and_unwind' (934278) panicked at /home/user/jobs/2/research/work-items/RE-001-i11358-w12n11-metadata-container-dispatch/scratch/negative_object/tests.rs:79:9:
+assertion `left == right` failed
+  left: ["invalid", "release"]
+ right: ["object", "release"]
+
+
+failures:
+    all_selector_bits_and_array_neighbors
+    negative_selector_five_delegates_then_releases_on_return_and_unwind
+
+test result: FAILED. 6 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+error_tag: rejected by Rust assertions (101)
+
+running 8 tests
+test all_selector_bits_and_array_neighbors ... ok
+test delegated_unwinds_do_not_double_release ... ok
+test exact_array_tag_borrows_payload_and_preserves_helper_result ... ok
+test invalid_type_unwind_releases_once_without_output_writes ... ok
+test rejected_tags_preserve_error_and_untouched_output_tail ... FAILED
+test negative_selector_five_delegates_then_releases_on_return_and_unwind ... ok
+test release_decision_uses_original_tag ... FAILED
+test nonnegative_tags_are_objects ... ok
+
+failures:
+
+---- rejected_tags_preserve_error_and_untouched_output_tail stdout ----
+
+thread 'rejected_tags_preserve_error_and_untouched_output_tail' (934327) panicked at /home/user/jobs/2/research/work-items/RE-001-i11358-w12n11-metadata-container-dispatch/scratch/error_tag/tests.rs:45:13:
+assertion `left == right` failed
+  left: [1, 0]
+ right: [7, 0]
+
+---- release_decision_uses_original_tag stdout ----
+
+thread 'release_decision_uses_original_tag' (934328) panicked at /home/user/jobs/2/research/work-items/RE-001-i11358-w12n11-metadata-container-dispatch/scratch/error_tag/tests.rs:52:69:
+assertion `left == right` failed
+  left: [1, 321]
+ right: [7, 321]
+
+
+failures:
+    rejected_tags_preserve_error_and_untouched_output_tail
+    release_decision_uses_original_tag
+
+test result: FAILED. 6 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+error_payload: rejected by Rust assertions (101)
+
+running 8 tests
+test all_selector_bits_and_array_neighbors ... ok
+test exact_array_tag_borrows_payload_and_preserves_helper_result ... ok
+test invalid_type_unwind_releases_once_without_output_writes ... ok
+test delegated_unwinds_do_not_double_release ... ok
+test negative_selector_five_delegates_then_releases_on_return_and_unwind ... ok
+test nonnegative_tags_are_objects ... ok
+test rejected_tags_preserve_error_and_untouched_output_tail ... FAILED
+test release_decision_uses_original_tag ... FAILED
+
+failures:
+
+---- rejected_tags_preserve_error_and_untouched_output_tail stdout ----
+
+thread 'rejected_tags_preserve_error_and_untouched_output_tail' (934375) panicked at /home/user/jobs/2/research/work-items/RE-001-i11358-w12n11-metadata-container-dispatch/scratch/error_payload/tests.rs:45:13:
+assertion `left == right` failed
+  left: [7, 0]
+ right: [7, 1]
+
+---- release_decision_uses_original_tag stdout ----
+
+thread 'release_decision_uses_original_tag' (934376) panicked at /home/user/jobs/2/research/work-items/RE-001-i11358-w12n11-metadata-container-dispatch/scratch/error_payload/tests.rs:52:69:
+assertion `left == right` failed
+  left: [7, 0]
+ right: [7, 321]
+
+
+failures:
+    rejected_tags_preserve_error_and_untouched_output_tail
+    release_decision_uses_original_tag
+
+test result: FAILED. 6 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+no_release: rejected by Rust assertions (101)
+
+running 8 tests
+test all_selector_bits_and_array_neighbors ... FAILED
+test delegated_unwinds_do_not_double_release ... ok
+test exact_array_tag_borrows_payload_and_preserves_helper_result ... ok
+test negative_selector_five_delegates_then_releases_on_return_and_unwind ... FAILED
+test invalid_type_unwind_releases_once_without_output_writes ... FAILED
+test rejected_tags_preserve_error_and_untouched_output_tail ... FAILED
+test release_decision_uses_original_tag ... FAILED
+test nonnegative_tags_are_objects ... ok
+
+failures:
+
+---- all_selector_bits_and_array_neighbors stdout ----
+
+thread 'all_selector_bits_and_array_neighbors' (934415) panicked at /home/user/jobs/2/research/work-items/RE-001-i11358-w12n11-metadata-container-dispatch/scratch/no_release/tests.rs:70:9:
+assertion `left == right` failed
+  left: ["object"]
+ right: ["object", "release"]
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- negative_selector_five_delegates_then_releases_on_return_and_unwind stdout ----
+
+thread 'negative_selector_five_delegates_then_releases_on_return_and_unwind' (934419) panicked at /home/user/jobs/2/research/work-items/RE-001-i11358-w12n11-metadata-container-dispatch/scratch/no_release/tests.rs:79:9:
+assertion `left == right` failed
+  left: ["object"]
+ right: ["object", "release"]
+
+---- invalid_type_unwind_releases_once_without_output_writes stdout ----
+
+thread 'invalid_type_unwind_releases_once_without_output_writes' (934418) panicked at /home/user/jobs/2/research/work-items/RE-001-i11358-w12n11-metadata-container-dispatch/scratch/no_release/tests.rs:8:91:
+injected helper failure
+
+thread 'invalid_type_unwind_releases_once_without_output_writes' (934418) panicked at /home/user/jobs/2/research/work-items/RE-001-i11358-w12n11-metadata-container-dispatch/scratch/no_release/tests.rs:57:5:
+assertion `left == right` failed
+  left: ["invalid"]
+ right: ["invalid", "release"]
+
+---- rejected_tags_preserve_error_and_untouched_output_tail stdout ----
+
+thread 'rejected_tags_preserve_error_and_untouched_output_tail' (934421) panicked at /home/user/jobs/2/research/work-items/RE-001-i11358-w12n11-metadata-container-dispatch/scratch/no_release/tests.rs:44:13:
+assertion `left == right` failed
+  left: ["invalid"]
+ right: ["invalid", "release"]
+
+---- release_decision_uses_original_tag stdout ----
+
+thread 'release_decision_uses_original_tag' (934422) panicked at /home/user/jobs/2/research/work-items/RE-001-i11358-w12n11-metadata-container-dispatch/scratch/no_release/tests.rs:52:25:
+assertion `left == right` failed
+  left: ["invalid"]
+ right: ["invalid", "release"]
+
+
+failures:
+    all_selector_bits_and_array_neighbors
+    invalid_type_unwind_releases_once_without_output_writes
+    negative_selector_five_delegates_then_releases_on_return_and_unwind
+    rejected_tags_preserve_error_and_untouched_output_tail
+    release_decision_uses_original_tag
+
+test result: FAILED. 3 passed; 5 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+double_release_array: rejected by Rust assertions (101)
+
+running 8 tests
+test all_selector_bits_and_array_neighbors ... ok
+test exact_array_tag_borrows_payload_and_preserves_helper_result ... FAILED
+test delegated_unwinds_do_not_double_release ... FAILED
+test negative_selector_five_delegates_then_releases_on_return_and_unwind ... ok
+test invalid_type_unwind_releases_once_without_output_writes ... ok
+test nonnegative_tags_are_objects ... ok
+test rejected_tags_preserve_error_and_untouched_output_tail ... ok
+test release_decision_uses_original_tag ... ok
+
+failures:
+
+---- exact_array_tag_borrows_payload_and_preserves_helper_result stdout ----
+
+thread 'exact_array_tag_borrows_payload_and_preserves_helper_result' (934464) panicked at /home/user/jobs/2/research/work-items/RE-001-i11358-w12n11-metadata-container-dispatch/scratch/double_release_array/tests.rs:36:5:
+assertion `left == right` failed
+  left: ["array", "release"]
+ right: ["array"]
+
+---- delegated_unwinds_do_not_double_release stdout ----
+
+thread 'delegated_unwinds_do_not_double_release' (934463) panicked at /home/user/jobs/2/research/work-items/RE-001-i11358-w12n11-metadata-container-dispatch/scratch/double_release_array/tests.rs:8:91:
+injected helper failure
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+thread 'delegated_unwinds_do_not_double_release' (934463) panicked at /home/user/jobs/2/research/work-items/RE-001-i11358-w12n11-metadata-container-dispatch/scratch/double_release_array/tests.rs:63:9:
+assertion `left == right` failed
+  left: ["array", "release"]
+ right: ["array"]
+
+
+failures:
+    delegated_unwinds_do_not_double_release
+    exact_array_tag_borrows_payload_and_preserves_helper_result
+
+test result: FAILED. 6 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+payload_offset: rejected by Rust assertions (101)
+
+running 8 tests
+test all_selector_bits_and_array_neighbors ... ok
+test invalid_type_unwind_releases_once_without_output_writes ... ok
+test rejected_tags_preserve_error_and_untouched_output_tail ... ok
+test nonnegative_tags_are_objects ... ok
+test negative_selector_five_delegates_then_releases_on_return_and_unwind ... ok
+test release_decision_uses_original_tag ... ok
+test delegated_unwinds_do_not_double_release ... ok
+test exact_array_tag_borrows_payload_and_preserves_helper_result ... FAILED
+
+failures:
+
+---- exact_array_tag_borrows_payload_and_preserves_helper_result stdout ----
+
+thread 'exact_array_tag_borrows_payload_and_preserves_helper_result' (934510) panicked at /home/user/jobs/2/research/work-items/RE-001-i11358-w12n11-metadata-container-dispatch/scratch/payload_offset/tests.rs:36:37:
+assertion `left == right` failed
+  left: [9223372036854775812, 11, 22, 33, 44, 55, 66, 77, 88]
+ right: [11, 22, 33, 44, 55, 66, 77, 88]
+
+
+failures:
+    exact_array_tag_borrows_payload_and_preserves_helper_result
+
+test result: FAILED. 7 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+recheck_mutated_tag: rejected by Rust assertions (101)
+
+running 8 tests
+test delegated_unwinds_do_not_double_release ... ok
+test nonnegative_tags_are_objects ... ok
+test all_selector_bits_and_array_neighbors ... ok
+test negative_selector_five_delegates_then_releases_on_return_and_unwind ... ok
+test invalid_type_unwind_releases_once_without_output_writes ... ok
+test release_decision_uses_original_tag ... FAILED
+test rejected_tags_preserve_error_and_untouched_output_tail ... ok
+test exact_array_tag_borrows_payload_and_preserves_helper_result ... ok
+
+failures:
+
+---- release_decision_uses_original_tag stdout ----
+
+thread 'release_decision_uses_original_tag' (934561) panicked at /home/user/jobs/2/research/work-items/RE-001-i11358-w12n11-metadata-container-dispatch/scratch/recheck_mutated_tag/tests.rs:52:25:
+assertion `left == right` failed
+  left: ["invalid"]
+ right: ["invalid", "release"]
+
+
+failures:
+    release_decision_uses_original_tag
+
+test result: FAILED. 7 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s

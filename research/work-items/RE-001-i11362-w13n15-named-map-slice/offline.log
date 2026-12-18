@@ -1,0 +1,68 @@
+target a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 FDE and complete leaf CFG verified; xrefs [{"destination": "0x293a3a0", "function": "0x2937a80", "source": "0x2937d27"}, {"destination": "0x2941740", "function": "0x293a3a0", "source": "0x293a782"}, {"destination": "0x293a3a0", "function": "0x293c160", "source": "0x293c266"}]
+rustc 1.95.0 (59807616e 2026-04-14) capstone 5.0.7
+helper gap: candidate map comparator 828 bytes; target map comparator 425 bytes; no helper equivalence claimed
+object body 4157415641554154534839ce755b4989f7b3014885f674534989d64989fc4983c6184983c4184c8b2d000000000f1f00498b5424f8493b56f8752e498b76f0498b7c24f041ffd585c0751e4c89e74c89f6e80000000084c0740f4983c6384983c43849ffcf75c9eb0231db89d85b415c415d415e415fc3
+comparison: complete 119-byte extent; 111 unmasked bytes equal; two verified relocation fields
+controls: 111 nonrelocation byte mutations, truncation, 2 destination mutations rejected
+
+/home/user/jobs/3/work/tmp1t3be_nq/a.o:     file format elf64-x86-64
+
+
+Disassembly of section .text.named_map_slice_eq:
+
+0000000000000000 <named_map_slice_eq>:
+   0:	41 57                	push   r15
+   2:	41 56                	push   r14
+   4:	41 55                	push   r13
+   6:	41 54                	push   r12
+   8:	53                   	push   rbx
+   9:	48 39 ce             	cmp    rsi,rcx
+   c:	75 5b                	jne    69 <named_map_slice_eq+0x69>
+   e:	49 89 f7             	mov    r15,rsi
+  11:	b3 01                	mov    bl,0x1
+  13:	48 85 f6             	test   rsi,rsi
+  16:	74 53                	je     6b <named_map_slice_eq+0x6b>
+  18:	49 89 d6             	mov    r14,rdx
+  1b:	49 89 fc             	mov    r12,rdi
+  1e:	49 83 c6 18          	add    r14,0x18
+  22:	49 83 c4 18          	add    r12,0x18
+  26:	4c 8b 2d 00 00 00 00 	mov    r13,QWORD PTR [rip+0x0]        # 2d <named_map_slice_eq+0x2d>
+			29: R_X86_64_GOTPCREL	bcmp-0x4
+  2d:	0f 1f 00             	nop    DWORD PTR [rax]
+  30:	49 8b 54 24 f8       	mov    rdx,QWORD PTR [r12-0x8]
+  35:	49 3b 56 f8          	cmp    rdx,QWORD PTR [r14-0x8]
+  39:	75 2e                	jne    69 <named_map_slice_eq+0x69>
+  3b:	49 8b 76 f0          	mov    rsi,QWORD PTR [r14-0x10]
+  3f:	49 8b 7c 24 f0       	mov    rdi,QWORD PTR [r12-0x10]
+  44:	41 ff d5             	call   r13
+  47:	85 c0                	test   eax,eax
+  49:	75 1e                	jne    69 <named_map_slice_eq+0x69>
+  4b:	4c 89 e7             	mov    rdi,r12
+  4e:	4c 89 f6             	mov    rsi,r14
+  51:	e8 00 00 00 00       	call   56 <named_map_slice_eq+0x56>
+			52: R_X86_64_PLT32	.text._ZN70_$LT$candidate..L1Map$LT$K$C$V$GT$$u20$as$u20$core..cmp..PartialEq$GT$2eq17h34b18d2b84f7cd30E-0x4
+  56:	84 c0                	test   al,al
+  58:	74 0f                	je     69 <named_map_slice_eq+0x69>
+  5a:	49 83 c6 38          	add    r14,0x38
+  5e:	49 83 c4 38          	add    r12,0x38
+  62:	49 ff cf             	dec    r15
+  65:	75 c9                	jne    30 <named_map_slice_eq+0x30>
+  67:	eb 02                	jmp    6b <named_map_slice_eq+0x6b>
+  69:	31 db                	xor    ebx,ebx
+  6b:	89 d8                	mov    eax,ebx
+  6d:	5b                   	pop    rbx
+  6e:	41 5c                	pop    r12
+  70:	41 5d                	pop    r13
+  72:	41 5e                	pop    r14
+  74:	41 5f                	pop    r15
+  76:	c3                   	ret
+
+
+running 1 test
+boundary and mutation cases: 2752
+test tests::layout_and_boundaries ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+PASS; original type/source owner unresolved; no target code executed
