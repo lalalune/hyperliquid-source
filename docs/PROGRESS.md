@@ -28,13 +28,13 @@ Full-scope acceptance reviewed on **2026-12-17**.
 | [Staking and validator lifecycle](COMPONENTS.md#staking) | 3/4 | 75% | 898,331 | 709 |
 | [DEX registry](COMPONENTS.md#dex-registry) | 3/4 | 75% | 651,381 | 605 |
 | [Remaining L1 state helpers](COMPONENTS.md#l1-shared) | 3/4 | 75% | 625,277 | 555 |
-| [Info API](COMPONENTS.md#info-api) | 3/4 | 75% | 217,417 | 519 |
-| [EVM JSON-RPC](COMPONENTS.md#evm-rpc) | 3/4 | 75% | 155,454 | 141 |
+| [Info API](COMPONENTS.md#info-api) | 3/4 | 75% | 216,253 | 516 |
+| [EVM JSON-RPC](COMPONENTS.md#evm-rpc) | 3/4 | 75% | 155,066 | 140 |
 | [Global configuration](COMPONENTS.md#constants) | 4/4 | 100% | 36,755 | 45 |
 
 Accepted full-scope gates: **70/92**.
 
-**381 active Rust implementation areas · 380 top-level Cargo manifests · 10680 #115 research work items.**
+**381 active Rust implementation areas · 380 top-level Cargo manifests · 10679 #115 research work items.**
 
 These inventory counts describe available work, not completed components.
 
@@ -48,18 +48,18 @@ These inventory counts describe available work, not completed components.
 | Components fully built | 23/23 | 100.00% |
 | Components with full behavioral validation | 23/23 | 100.00% |
 | Components with full code/data identity | 1/23 | 4.35% |
-| Target .text bytes compared | 64,916,207/83,719,936 | 77.53972% |
-| Target .text bytes raw-equal | 62,252,795/83,719,936 | 74.35839% |
-| Target .text bytes relocation-qualified | 64,791,764/83,719,936 | 77.39108% |
+| Target .text bytes compared | 64,914,655/83,719,936 | 77.53787% |
+| Target .text bytes raw-equal | 62,251,343/83,719,936 | 74.35665% |
+| Target .text bytes relocation-qualified | 64,790,212/83,719,936 | 77.38923% |
 | Non-.text file-backed bytes compared | 1,896/22,176,096 | 0.00855% |
 | Non-.text file-backed bytes raw-equal | 1,896/22,176,096 | 0.00855% |
-| Whole-ELF bytes compared | 64,918,103/105,896,032 | 61.30362% |
-| Whole-ELF bytes raw-equal | 62,254,691/105,896,032 | 58.78850% |
-| First-party .text bytes compared | 17,712,912/83,719,936 | 21.15734% |
-| Indexed unwind starts with a comparison window at the same address | 123,189/135,313 | 91.04003% |
+| Whole-ELF bytes compared | 64,916,551/105,896,032 | 61.30216% |
+| Whole-ELF bytes raw-equal | 62,253,239/105,896,032 | 58.78713% |
+| First-party .text bytes compared | 17,711,360/83,719,936 | 21.15549% |
+| Indexed unwind starts with a comparison window at the same address | 123,185/135,313 | 91.03708% |
 | Component work areas with registered Rust paths | 23/23 | 100.00% |
 | Active `src/` Rust areas registered in `components.json` | 378/381 | 99.21% |
-| Research work items with top-level `MANIFEST.sha256`/`manifest.sha256` | 10,551/10,680 | 98.79% |
+| Research work items with top-level `MANIFEST.sha256`/`manifest.sha256` | 10,550/10,679 | 98.79% |
 | Tracked research questions with reviewed evidence | 4/5 | 80.00% |
 
 Gate percentages require acceptance of the full component scope.
@@ -119,11 +119,11 @@ Both complete source and target extents are authenticated. These candidates have
 
 ## Full target coverage
 
-Compared .text: 64,916,207/83,719,936 bytes (77.53972%). Raw-equal positions: 62,252,795/83,719,936 (74.35839%). Whole ELF reproduced: no.
+Compared .text: 64,914,655/83,719,936 bytes (77.53787%). Raw-equal positions: 62,251,343/83,719,936 (74.35665%). Whole ELF reproduced: no.
 
 Compared non-.text file-backed data: 1,896/22,176,096 bytes (0.00855%). Raw-equal positions: 1,896/22,176,096 (0.00855%).
 
-Of 135,313 node #115 unwind-index entries, 123,189 start at the address of a compared code window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 19 compared code windows that start elsewhere; their 63,607 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
+Of 135,313 node #115 unwind-index entries, 123,185 start at the address of a compared code window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 19 compared code windows that start elsewhere; their 63,607 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
 | Whole ELF bytes | .text bytes | Other executable bytes | Allocated data/metadata bytes | Zero-fill bytes |
 | ---: | ---: | ---: | ---: | ---: |
@@ -118256,10 +118256,6 @@ Of 135,313 node #115 unwind-index entries, 123,189 start at the address of a com
 | [<[indexmap::Bucket<Address, trackers::NonceSetDe>] as alloc::slice::SpecCloneIntoVec<indexmap::Bucket<Address, trackers::NonceSetDe>, alloc::alloc::Global>>::clone_into (0x5b54790) [clone code of the recovered state types; RE-005-i3912-indexmap-clones, build cgu6]](../research/work-items/RE-005-i3912-indexmap-clones/census.json) | `0x5b54790..0x5b54a79` | sysroot and published-crate rebuild | 697/745 (93.56%) |
 | [<exch::OutcomeSpec as core::clone::Clone>::clone (0x5b67e50) [clone code of the recovered state types; RE-005-i3912-indexmap-clones, build cgu6]](../research/work-items/RE-005-i3912-indexmap-clones/census.json) | `0x5b67e50..0x5b6808a` | first-party clean-room rebuild | 511/570 (89.65%) |
 | [Critical message initial state with ignore and acknowledgment tracker cleanup](../research/work-items/RE-001-node115-foundation-message-init/critical/records.json) | `0x150c020..0x150c1de` | rustc 1.95.0 ThinLTO unplaced compiler section | 396/446 (88.79%) |
-| [exact copy of node115-info-error-cleanup-29ef330 (0x29ef330); every callee and data referent is equivalent. Owner from this copy's own callers. Source window: info result shared error cleanup node115_error_drop..Inner](../research/work-items/RE-001-node115-i11355-info-error-copies/strict.json) | `0x2ab9db0..0x2ab9f34` | compiled body of the source window, reused for an exact copy (equivalent callees and data) | 366/388 (94.33%) |
-| [exact copy of node115-info-error-cleanup-29ef330 (0x29ef330); every callee and data referent is equivalent. Source window: info result shared error cleanup node115_error_drop..Inner](../research/work-items/RE-001-node115-i11355-info-error-copies/strict.json) | `0x2dfd080..0x2dfd204` | compiled body of the source window, reused for an exact copy (equivalent callees and data) | 366/388 (94.33%) |
-| [exact copy of node115-info-error-cleanup-29ef330 (0x29ef330); every callee and data referent is equivalent. Source window: info result shared error cleanup node115_error_drop..Inner](../research/work-items/RE-001-node115-i11355-info-error-copies/strict.json) | `0x5b20920..0x5b20aa4` | compiled body of the source window, reused for an exact copy (equivalent callees and data) | 360/388 (92.78%) |
-| [exact copy of node115-info-error-cleanup-29ef330 (0x29ef330); every callee and data referent is equivalent. Source window: info result shared error cleanup node115_error_drop..Inner](../research/work-items/RE-001-node115-i11355-info-error-copies/strict.json) | `0x5bdd8a0..0x5bdda24` | compiled body of the source window, reused for an exact copy (equivalent callees and data) | 360/388 (92.78%) |
 | [Rust Mixed storage drop at 0x15acda0 (layout representative)](../research/work-items/RE-001-node115-upper-l1map-drop-variants/tail-bindings/owned-storage/records.json) | `0x15acda0..0x15acdd4` | rustc 1.95.0 ThinLTO unplaced compiler section | 44/52 (84.62%) |
 | [Rust Mixed storage drop at 0x174ee40 (layout representative)](../research/work-items/RE-001-node115-upper-l1map-drop-variants/tail-bindings/owned-storage/records.json) | `0x174ee40..0x174ee74` | rustc 1.95.0 ThinLTO unplaced compiler section | 44/52 (84.62%) |
 | [Rust Triple storage drop at 0x23085b0 (layout representative)](../research/work-items/RE-001-node115-upper-l1map-drop-variants/tail-bindings/owned-storage/records.json) | `0x23085b0..0x2308610` | rustc 1.95.0 ThinLTO unplaced compiler section | 84/96 (87.50%) |
