@@ -1,0 +1,78 @@
+{
+ "schema_version": 1,
+ "packet": "RE-010-node115-exchange-outcome-in-place-collect",
+ "target": {
+  "path": "artifacts/node/115/hl-node",
+  "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
+ },
+ "records": [
+  {
+   "id": "node115-exchange-in-place-collect-5960c50",
+   "label": "alloc (rustc 1.95.0 sysroot) in_place_collect::from_iter_in_place, Vec<(String, String)> into Result<Vec<u64>, BigErr> through a map closure with four captured references (exchange collect; try_fold 0x5867d20 builds the sides Yes/No and calls 0x55d8810) (0x5960c50)",
+   "component": "exchange",
+   "start": 93719632,
+   "end": 93720095,
+   "symbol": "_ZN5alloc3vec16in_place_collect18from_iter_in_place17h097a4ec2671fa9f7E",
+   "target_body_sha256": "a607c2faab4ff79ebccb237b32162a8202f13d25f5afa9afe143251306581998",
+   "source_body_sha256": "a7ad47ea4e5a736a8ff0b9daebe6c92028ceecd65c85b004c43b2bd4e68c550b",
+   "comparison": {
+    "bytes": 463,
+    "raw_equal_bytes": 443,
+    "relocation_bytes": 24,
+    "equal_non_relocation_bytes": 439
+   },
+   "relocations": [
+    {
+     "offset": 86,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN103_$LT$alloc..vec..into_iter..IntoIter$LT$T$C$A$GT$$u20$as$u20$core..iter..traits..iterator..Iterator$GT$8try_fold17ha52510f170ea7effE",
+     "target": "0x5867d20"
+    },
+    {
+     "offset": 176,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_rjem_sdallocx",
+     "target": "0x64df4a0"
+    },
+    {
+     "offset": 331,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_rjem_sdallocx",
+     "target": "0x64df4a0"
+    },
+    {
+     "offset": 422,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_rjem_sdallocx",
+     "target": "0x64df4a0"
+    },
+    {
+     "offset": 451,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN4core3ptr340drop_in_place$LT$core..iter..adapters..GenericShunt$LT$core..iter..adapters..map..Map$LT$alloc..vec..into_iter..IntoIter$LT$$LP$alloc..string..String$C$alloc..string..String$RP$$GT$$C$exchange_in_place..register_all..$u7b$$u7b$closure$u7d$$u7d$$GT$$C$core..result..Result$LT$core..convert..Infallible$C$exchange_in_place..BigErr$GT$$GT$$GT$17h459e2c5ca392d15dE.llvm.5890837573716578012",
+     "target": "0x594ae30"
+    },
+    {
+     "offset": 459,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_Unwind_Resume",
+     "target": "0x63f0a50"
+    }
+   ],
+   "dependency": "rust-alloc",
+   "source_offset": 0
+  }
+ ]
+}
