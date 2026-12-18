@@ -273,6 +273,40 @@ def test_native_width_exactness():
           dst == [b"oldhdr", True] and src[1] == 0x2222)
 
 
+def test_hash_tail_bytes_sign_extended():
+    # 0x61c34a0 folds tail bytes in with movsbl (see the dedicated
+    # model tools/hash_entry_61c34a0_115.py): a tail byte >= 0x80
+    # contributes its signed value, not its unsigned byte value.
+    # Anchors are that model's outputs for the same inputs/seeds.
+    check("hash 0xff tail sign-extended",
+          m.hash115(b"\xff", 397) == 0x517C4DF6)
+    check("hash 0x80 tail sign-extended",
+          m.hash115(b"\x80", m.SEED) == 0x91B755F4)
+    check("hash second tail byte sign-extended",
+          m.hash115(b"a\x80", m.SEED) == 0xDDBCDDD4)
+    check("hash third tail byte sign-extended",
+          m.hash115(b"ab\xff", m.SEED) == 0x0FF101A5)
+    check("hash tail after a word sign-extended",
+          m.hash115(b"abcd\x80", 397) == 0xB938D55A)
+
+
+def test_null_qword_member_and_table():
+    # A plain 0 / 2**64 member is the null member (key handling
+    # skipped, no epilogue release) and a plain 0 / 2**64 probe
+    # table is the null table at host +0xc60 (driver called).
+    for null in (0, 1 << 64):
+        res = m.scan(True, null, 0, 16, 0, [5], ["old"],
+                     ["p0", "p1", "pair"], 100, 116, 9,
+                     null, True, 0, False, None,
+                     lambda p, n, s: 0, lambda: (3, 1), 0)
+        check("null-qword member/table take the null arms",
+              res.return_value == 3
+              and "driver_called" in res.events
+              and "member_released" not in res.events
+              and res.out_max[0] == 5
+              and res.out_string[0] == "old")
+
+
 TESTS = [v for k, v in sorted(globals().items())
          if k.startswith("test_")]
 
