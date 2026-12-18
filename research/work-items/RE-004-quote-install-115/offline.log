@@ -1,0 +1,60 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+README.md: OK
+bodies.bin: OK
+census.json: OK
+census.py: OK
+map.patch: OK
+offline.log: OK
+quote.rs: OK
+replay.sh: OK
+3.12.3 0.33
+3ff4b1f7a78c1a2b789f4ed0153a6f8c6f865ed5c79ecbc00002baeb8f995222  quote.rs
+620518efe1ed347989140a2da6591ea3b091b2b86a544a28138df7e611516b53  map.rs
+2e225f79014447fad4979f1ae21f03d4b9542dbfffce1e7201bb6f099191ae64  research/work-items/RE-004-node115-schedule-request/Cargo.lock
+0a041fb0cefbb64cf0e4c48692b77cfe80beea1e3de9abda7b71cfe0c2be6a21  research/work-items/RE-004-i3908-b19-wire-asset-and-scaled-product/harness/Cargo.lock
+5159acf859e43fc4dc4486abcbb908002eca57492a0ede82368ee92279d3d841  src/node115-base/src/time.rs
+078e5d6b1a638c2642d48f4c360d5cdb114a634bb6e99f8783a0caa649743fdf  src/node115-base/src/l1_map.rs
+support 0x4556d70 289 289 raw equal 289
+support 0x4551b00 284 284 raw equal 284
+support 0x39094e0 938 938 raw equal 145
+support 0x387ca60 408 409 raw equal unaligned
+support 0x3935f50 139 139 raw equal 135
+support 0x3dad670 641 641 raw equal 587
+support 0x3cd8900 1068 1068 raw equal 1020
+support 0x3f19b30 241 232 raw equal unaligned
+records.json 9405470b8882b8f01825db88dfa06b5da2fc9af94492014e2f23be5396b1676e
+bodies.bin 9262e6474b4154fe47a8aa993785cea371b6a9af9c591cb0ba79f1ea7d9298cb
+RE-004 #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 0x3c497c0 1520/1582 raw, 17 placements, 1582/1582 placed
+CFI, LSDA, 3 callers, 1582 mutations, shifted tree destructor and twin scan PASS
+support 0x4556d70 289 289 raw equal 289
+support 0x4551b00 284 284 raw equal 284
+support 0x39094e0 938 938 raw equal 145
+support 0x387ca60 408 409 raw equal unaligned
+support 0x3935f50 139 139 raw equal 135
+support 0x3dad670 641 641 raw equal 587
+support 0x3cd8900 1068 1068 raw equal 1020
+support 0x3f19b30 241 232 raw equal unaligned
+records.json 9405470b8882b8f01825db88dfa06b5da2fc9af94492014e2f23be5396b1676e
+bodies.bin 9262e6474b4154fe47a8aa993785cea371b6a9af9c591cb0ba79f1ea7d9298cb
+RE-004 #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 0x3c497c0 1520/1582 raw, 17 placements, 1582/1582 placed
+CFI, LSDA, 3 callers, 1582 mutations, shifted tree destructor and twin scan PASS
+
+running 10 tests
+test map::tests::insert_transfers_vector_ownership_across_promotion ... ok
+test map::tests::lazy_insert_reads_the_input_only_on_a_miss ... ok
+test map::tests::small_and_large_entry_operations_match ... ok
+test tests::compact_hit_at_limit_does_not_promote_or_overwrite ... ok
+test tests::malformed_link - should panic ... ok
+test tests::missing_token - should panic ... ok
+test tests::offsets ... ok
+test tests::precedence ... ok
+test tests::promote_on_miss_demote_below_32 ... ok
+test tests::short_circuit_and_insert ... ok
+
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
