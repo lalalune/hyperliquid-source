@@ -6,84 +6,27 @@ commit-date: 2026-04-14
 host: x86_64-unknown-linux-gnu
 release: 1.95.0
 LLVM version: 22.1.2
-+ CARGO_HOME=$(mktemp -d) RUSTFLAGS="-Csave-temps -Csymbol-mangling-version=v0" cargo +1.95.0 build --release --offline --locked --manifest-path research/work-items/RE-001-node115-p06-l1map-readers/harness/Cargo.toml --target-dir $TMPDIR/pkt
-warning: patch `allocator-api2 v0.2.22 ($REPO/research/work-items/RE-001-node115-alt-indexmap-dupkey-visitors/harness/allocator-api2)` was not used in the crate graph
-warning: patch `equivalent v1.0.3 ($REPO/src/node115-risk-spot-hold-reserve/vendor/equivalent-1.0.3)` was not used in the crate graph
-warning: patch `hashbrown v0.15.2 ($REPO/src/node115-risk-spot-hold-reserve/vendor/hashbrown-0.15.2)` was not used in the crate graph
-warning: patch `indexmap v2.7.1 ($REPO/src/node115-risk-spot-hold-reserve/vendor/indexmap-2.7.1)` was not used in the crate graph
-warning: patch `rustc-hash v2.1.1 ($REPO/src/node115-base/vendor/rustc-hash-2.1.1)` was not used in the crate graph
++ CARGO_HOME=$(mktemp -d) RUSTFLAGS="-Csave-temps -Csymbol-mangling-version=v0" cargo +1.95.0 build --release --offline --locked  --manifest-path research/work-items/RE-001-node115-p06-l1map-readers/harness/Cargo.toml --target-dir $TMPDIR/pkt
 help: Check that the patched package version and available features are compatible
       with the dependency requirements. If the patch has a different version from
       what is locked in the Cargo.lock file, run `cargo update` to use the new
       version. This may also occur with an optional dependency that is not enabled.
-   Compiling proc-macro2 v1.0.107 ($REPO/src/node-runtime/vendor/proc-macro2-1.0.107)
-   Compiling quote v1.0.47 ($REPO/src/node-runtime/vendor/quote-1.0.47)
-   Compiling unicode-ident v1.0.27 ($REPO/src/node-runtime/vendor/unicode-ident-1.0.27)
-   Compiling serde_core v1.0.229 ($REPO/src/node-runtime/vendor/serde_core-1.0.229)
-   Compiling autocfg v1.5.1 ($REPO/src/node-runtime/vendor/autocfg-1.5.1)
-   Compiling find-msvc-tools v0.1.16 ($REPO/src/node115-consensus/vendor/find-msvc-tools-0.1.16)
-   Compiling shlex v2.0.1 ($REPO/src/node115-consensus/vendor/shlex-2.0.1)
-   Compiling num-traits v0.2.19 ($REPO/src/node-runtime/vendor/num-traits-0.2.19)
-   Compiling paste v1.0.15 ($REPO/src/node115-l1-block-number-precompile/vendor/paste-1.0.15)
-   Compiling syn v3.0.10 ($REPO/src/node-runtime/vendor/syn-3.0.10)
-   Compiling cc v1.12.0 ($REPO/src/node115-consensus/vendor/cc-1.12.0)
-   Compiling serde v1.0.229 ($REPO/src/node-runtime/vendor/serde-1.0.229)
-   Compiling zmij v1.0.23 ($REPO/src/node-runtime/vendor/zmij-1.0.23)
-   Compiling libc v0.2.191 ($REPO/src/net-utils/vendor/libc-0.2.191)
-   Compiling tikv-jemalloc-sys v0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7 ($REPO/src/node115-risk-spot-keyed-refresh/vendor/tikv-jemalloc-sys-0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7)
-   Compiling serde_derive v1.0.229 ($REPO/src/node-runtime/vendor/serde_derive-1.0.229)
-   Compiling byteorder v1.5.0 ($REPO/src/node-runtime/vendor/byteorder-1.5.0)
-   Compiling serde_json v1.0.154 ($REPO/src/node-runtime/vendor/serde_json-1.0.154)
-   Compiling rmp v0.8.14 ($REPO/src/node115-db/vendor/rmp-0.8.14)
-warning: struct `MarkerWriteError` is never constructed
-   --> $REPO/src/node115-db/vendor/rmp-0.8.14/src/decode/mod.rs:173:8
-    |
-173 | struct MarkerWriteError<E: RmpReadErr>(E);
-    |        ^^^^^^^^^^^^^^^^
-    |
-    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
-
-warning: `rmp` (lib) generated 1 warning
-   Compiling memchr v2.8.3 ($REPO/src/node-runtime/vendor/memchr-2.8.3)
-   Compiling itoa v1.0.19 ($REPO/src/node-runtime/vendor/itoa-1.0.19)
-   Compiling rmp-serde v1.3.0 ($REPO/src/node-runtime/vendor/rmp-serde-1.3.0)
-   Compiling p06rows v0.0.0 ($REPO/research/work-items/RE-001-node115-p06-l1map-readers/harness/l)
-   Compiling tikv-jemallocator v0.6.0 ($REPO/src/node115-risk-spot-keyed-refresh/vendor/tikv-jemallocator-0.6.0)
-warning: unexpected `cfg` condition value: `mipsel`
-  --> $REPO/src/node115-risk-spot-keyed-refresh/vendor/tikv-jemallocator-0.6.0/src/lib.rs:48:5
-   |
-48 |     target_arch = "mipsel",
-   |     ^^^^^^^^^^^^^^--------
-   |                   |
-   |                   help: there is a expected value with a similar name: `"mips64"`
-   |
-   = note: expected values for `target_arch` are: `aarch64`, `amdgpu`, `arm`, `arm64ec`, `avr`, `bpf`, `csky`, `hexagon`, `loongarch32`, `loongarch64`, `m68k`, `mips`, `mips32r6`, `mips64`, `mips64r6`, `msp430`, `nvptx64`, `powerpc`, `powerpc64`, `riscv32`, `riscv64`, `s390x`, `sparc`, `sparc64`, `wasm32`, `wasm64`, `x86`, `x86_64`, and `xtensa`
-   = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
-   = note: `#[warn(unexpected_cfgs)]` on by default
-
-warning: unexpected `cfg` condition value: `powerpc64le`
-  --> $REPO/src/node115-risk-spot-keyed-refresh/vendor/tikv-jemallocator-0.6.0/src/lib.rs:57:5
-   |
-57 |     target_arch = "powerpc64le",
-   |     ^^^^^^^^^^^^^^-------------
-   |                   |
-   |                   help: there is a expected value with a similar name: `"powerpc64"`
-   |
-   = note: expected values for `target_arch` are: `aarch64`, `amdgpu`, `arm`, `arm64ec`, `avr`, `bpf`, `csky`, `hexagon`, `loongarch32`, `loongarch64`, `m68k`, `mips`, `mips32r6`, `mips64`, `mips64r6`, `msp430`, `nvptx64`, `powerpc`, `powerpc64`, `riscv32`, `riscv64`, `s390x`, `sparc`, `sparc64`, `wasm32`, `wasm64`, `x86`, `x86_64`, and `xtensa`
-   = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
-
-warning: `tikv-jemallocator` (lib) generated 2 warnings
-   Compiling p06rows_bin v0.0.0 ($REPO/research/work-items/RE-001-node115-p06-l1map-readers/harness/b)
-    Finished `release` profile [optimized] target(s) in 6m 52s
+    Finished `release` profile [optimized] target(s) in 5m 26s
++ CARGO_HOME=$(mktemp -d) RUSTFLAGS="-Csave-temps -Csymbol-mangling-version=v0" cargo +1.95.0 build --release --offline --locked --features second --manifest-path research/work-items/RE-001-node115-p06-l1map-readers/harness/Cargo.toml --target-dir $TMPDIR/pkt2
+help: Check that the patched package version and available features are compatible
+      with the dependency requirements. If the patch has a different version from
+      what is locked in the Cargo.lock file, run `cargo update` to use the new
+      version. This may also occur with an optional dependency that is not enabled.
+    Finished `release` profile [optimized] target(s) in 3m 09s
 + git rev-parse origin/main
-5fd9e43388f6c1f900b9b8f6f7cf8862c459aec4
-+ python3 research/work-items/RE-001-node115-p06-l1map-readers/census.py --write $TMPDIR/pkt/release/deps
-('foundation', '') 73 50335
-('foundation', 'rust-alloc') 24 10830
-('foundation', 'rust-core') 63 12261
-windows 160 bytes 73426 {'already registered': 34992, 'operand or attribution check': 1}
-+ python3 research/work-items/RE-001-node115-p06-l1map-readers/census.py --verify --rebuild $TMPDIR/pkt/release/deps
-verified 160 windows 73426 bytes 68162 raw-equal
+77490dc8c1b4ebb79741d399022ba2d4294ad20d
++ git show origin/main:research/work-items/RE-001-node115-p06-l1map-readers/bodies.bin > $TMPDIR/old_bodies.bin  (39100 bytes)
++ python3 research/work-items/RE-001-node115-p06-l1map-readers/census.py --write $TMPDIR/pkt/release/deps,$TMPDIR/pkt2/release/deps
+(stdout of --write was not captured in this run; summary read back from census.json: windows 176, bytes 86285, not_selected {"already registered": 35416})
++ python3 research/work-items/RE-001-node115-p06-l1map-readers/census.py --keep $TMPDIR/old_bodies.bin
+kept 39100 bytes; bodies.bin now 47696 bytes
++ python3 research/work-items/RE-001-node115-p06-l1map-readers/census.py --verify --rebuild $TMPDIR/pkt/release/deps,$TMPDIR/pkt2/release/deps
+verified 176 windows 86285 bytes 80030 raw-equal
 + python3 research/work-items/RE-001-node115-p06-l1map-readers/census.py --register
-registered research/byte-windows/p06-l1map-readers.json 160 windows
+registered research/byte-windows/p06-l1map-readers.json 176 windows
 + overlaps.py  (prints nothing when no window overlaps)

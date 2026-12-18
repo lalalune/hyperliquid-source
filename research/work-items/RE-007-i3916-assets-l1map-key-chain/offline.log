@@ -1,0 +1,35 @@
+$ python3 research/work-items/RE-007-i3916-assets-l1map-key-chain/verify.py
+RE-007-i3916-assets-l1map-key-chain: 2/2 complete FDEs relocation-qualified (0 raw-equal), 2836 target bytes, 2759 raw-equal bytes, 0 non-relocation differences, 0 unmatched, 0 data fields equal, 6 negative controls rejected
+
+$ python3 research/work-items/RE-007-i3916-assets-l1map-key-chain/verify.py --report
+node115-assets-l1map-key-chain-22b2a70 0x22b2a70..0x22b2ffa status=relocation-qualified built=1418 target=1418
+  reloc +0x002b kind=4  addend=-4  built=00000000 target=618d0d00 -> 0x238b800 _RNvXsk_NtNtNtCslNYArtu3iFV_5alloc11collections5btree3mapINtB5_4IteryNtNtCskuKWb0JTYTI_16assets_key_chain4keys3V40ENtNtNtNtCsgEmfK2I1SDS_4core4iter6tr
+  reloc +0x00cb kind=4  addend=-4  built=00000000 target=c18c0d00 -> 0x238b800 _RNvXsk_NtNtNtCslNYArtu3iFV_5alloc11collections5btree3mapINtB5_4IteryNtNtCskuKWb0JTYTI_16assets_key_chain4keys3V40ENtNtNtNtCsgEmfK2I1SDS_4core4iter6tr
+  reloc +0x0249 kind=9  addend=-4  built=00000000 target=dbc72204 -> 0x64df498 _RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error -> 0x141e264
+  reloc +0x0252 kind=9  addend=-4  built=00000000 target=bac72204 -> 0x64df480 _rjem_malloc -> 0x6355830
+  reloc +0x028a kind=9  addend=-4  built=00000000 target=0ac82204 -> 0x64df508 memcpy -> import
+  reloc +0x02c0 kind=4  addend=-4  built=00000000 target=cc8a0d00 -> 0x238b800 _RNvXsk_NtNtNtCslNYArtu3iFV_5alloc11collections5btree3mapINtB5_4IteryNtNtCskuKWb0JTYTI_16assets_key_chain4keys3V40ENtNtNtNtCsgEmfK2I1SDS_4core4iter6tr
+  reloc +0x0346 kind=4  addend=-4  built=00000000 target=468a0d00 -> 0x238b800 _RNvXsk_NtNtNtCslNYArtu3iFV_5alloc11collections5btree3mapINtB5_4IteryNtNtCskuKWb0JTYTI_16assets_key_chain4keys3V40ENtNtNtNtCsgEmfK2I1SDS_4core4iter6tr
+  reloc +0x04f1 kind=4  addend=-4  built=00000000 target=ebb00600 -> 0x231e050 _RINvNvMs2_NtCslNYArtu3iFV_5alloc7raw_vecINtB8_11RawVecInnerpE7reserve21do_reserve_and_handleNtNtBa_5alloc6GlobalECskuKWb0JTYTI_16assets_key_chain
+  reloc +0x0560 kind=9  addend=-4  built=00000000 target=c4c42204 -> 0x64df498 _RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error -> 0x141e264
+  reloc +0x057e kind=9  addend=-4  built=00000000 target=aec42204 -> 0x64df4a0 _rjem_sdallocx -> 0x635de30
+  reloc +0x0586 kind=4  addend=-4  built=00000000 target=56da1304 -> 0x63f0a50 _Unwind_Resume
+  bytes=1418 raw_equal=1379 relocation_field=44 non_relocation_differences=[]
+node115-assets-l1map-key-chain-5aca580 0x5aca580..0x5acab0a status=relocation-qualified built=1418 target=1418
+  reloc +0x002b kind=4  addend=-4  built=00000000 target=81d466ff -> 0x5137a30 _RNvXsk_NtNtNtCslNYArtu3iFV_5alloc11collections5btree3mapINtB5_4IteryNtNtCskuKWb0JTYTI_16assets_key_chain4keys3V40ENtNtNtNtCsgEmfK2I1SDS_4core4iter6tr
+  reloc +0x00cb kind=4  addend=-4  built=00000000 target=e1d366ff -> 0x5137a30 _RNvXsk_NtNtNtCslNYArtu3iFV_5alloc11collections5btree3mapINtB5_4IteryNtNtCskuKWb0JTYTI_16assets_key_chain4keys3V40ENtNtNtNtCsgEmfK2I1SDS_4core4iter6tr
+  reloc +0x0249 kind=9  addend=-4  built=00000000 target=cb4ca100 -> 0x64df498 _RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error -> 0x141e264
+  reloc +0x0252 kind=9  addend=-4  built=00000000 target=aa4ca100 -> 0x64df480 _rjem_malloc -> 0x6355830
+  reloc +0x028a kind=9  addend=-4  built=00000000 target=fa4ca100 -> 0x64df508 memcpy -> import
+  reloc +0x02c0 kind=4  addend=-4  built=00000000 target=ecd166ff -> 0x5137a30 _RNvXsk_NtNtNtCslNYArtu3iFV_5alloc11collections5btree3mapINtB5_4IteryNtNtCskuKWb0JTYTI_16assets_key_chain4keys3V40ENtNtNtNtCsgEmfK2I1SDS_4core4iter6tr
+  reloc +0x0346 kind=4  addend=-4  built=00000000 target=66d166ff -> 0x5137a30 _RNvXsk_NtNtNtCslNYArtu3iFV_5alloc11collections5btree3mapINtB5_4IteryNtNtCskuKWb0JTYTI_16assets_key_chain4keys3V40ENtNtNtNtCsgEmfK2I1SDS_4core4iter6tr
+  reloc +0x04f1 kind=4  addend=-4  built=00000000 target=9b8fe9ff -> 0x5963a10 _RINvNvMs2_NtCslNYArtu3iFV_5alloc7raw_vecINtB8_11RawVecInnerpE7reserve21do_reserve_and_handleNtNtBa_5alloc6GlobalECskuKWb0JTYTI_16assets_key_chain
+  reloc +0x0560 kind=9  addend=-4  built=00000000 target=b449a100 -> 0x64df498 _RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error -> 0x141e264
+  reloc +0x057e kind=9  addend=-4  built=00000000 target=9e49a100 -> 0x64df4a0 _rjem_sdallocx -> 0x635de30
+  reloc +0x0586 kind=4  addend=-4  built=00000000 target=465f9200 -> 0x63f0a50 _Unwind_Resume
+  bytes=1418 raw_equal=1380 relocation_field=44 non_relocation_differences=[]
+RE-007-i3916-assets-l1map-key-chain: 2/2 complete FDEs relocation-qualified (0 raw-equal), 2836 target bytes, 2759 raw-equal bytes, 0 non-relocation differences, 0 unmatched, 0 data fields equal, 6 negative controls rejected
+
+$ python3 research/work-items/RE-007-i3916-assets-l1map-key-chain/verify.py --rebuild
+RE-007-i3916-assets-l1map-key-chain: 2/2 complete FDEs relocation-qualified (0 raw-equal), 2836 target bytes, 2759 raw-equal bytes, 0 non-relocation differences, 0 unmatched, 0 data fields equal, 6 negative controls rejected, rebuild identical
+

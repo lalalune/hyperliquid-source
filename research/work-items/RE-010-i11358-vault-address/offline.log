@@ -58,3 +58,28 @@ NOT CAUGHT Step::Modify(request) if request.is_batch && request.len() > vault_ad
 caught u32::from_le_bytes(order[32..36] 
 caught let leader = |address: &Address| ledgers.vaults.get(address).map(|vault| vault.leader); 
 # The fault that is not caught is equivalent: a single modify has one row, so it never reaches 10,001.
+
+# After a spot pair, an outcome and another DEX of a vault got their tags (no state here has them):
+$ python3 research/work-items/RE-010-i11358-vault-address/check.py
+70 anchors match
+the 92 classes of 0x36c2fa0, both HLP addresses and the mask of HLP actions match vault_address.rs
+14 arms of 0x4d90ba0 go to the readers named in the README
+89 changed bytes are each reported once
+
+$ cargo +1.95.0 test -j3 --locked --offline --manifest-path src/hl-node/Cargo.toml --lib -- vault  (macOS arm64)
+test vault_address::tests::a_vault_takes_actions_of_its_leader_on_the_first_dex ... ok
+test block_actions::tests::the_leader_acts_for_its_vault_on_the_first_dex ... ok
+test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 131 filtered out; finished in 0.20s
+
+$ cargo +1.95.0 test -j4 --offline --locked --no-fail-fast --manifest-path src/hl-node/Cargo.toml   (Linux x86-64 host bx_qdbnz7gh, rustc 1.95.0)
+hl-node 411 passed, 1 failed: checkpoint_kill::killed_writer_always_reopens_and_never_loses_a_height
+("the writer made too little progress: 0", load average 16-20 on 16 cores; the child writes one checkpoint in 0.3 s
+ there, and the test kills it after 15 to 67 ms). Run again alone: failed once more, then 6 passed, 0 failed.
+
+# Deliberate faults in vault_address.rs, each run against cargo test --lib -- vault (macOS):
+caught     an asset out of range gives 0x195 in place of 0x64
+caught     the loop stops after the first asset
+caught     the first DEX has one perpetual more
+NOT CAUGHT any perpetual, of any DEX, passes
+NOT CAUGHT a spot pair or another DEX that is there passes
+# Both are equivalent here: with one DEX and no spot pair or outcome the lookup gives no such market.

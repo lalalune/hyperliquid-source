@@ -11,6 +11,7 @@ specs.json lists every target function, the compiled symbol and the attribution.
 import argparse
 import bisect
 import hashlib
+import importlib.util
 import json
 import os
 import struct
@@ -254,6 +255,26 @@ def operands():
             print(f"  +{at:#x} {row['symbol'][:90]} | {address:#x} {text}")
 
 
+def literals(deps):
+    spec = importlib.util.spec_from_file_location("re010", ROOT / "research/work-items/RE-010-alt-action-serializers/rebuild.py")
+    re010 = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(re010)
+    re010.CRATE = SPECS["crate"]
+    functions = []
+    for obj in sorted(Path(deps).glob(SPECS.get("objects", SPECS["bin"] + "-*.o"))):
+        functions += re010.read_object(obj)[0]
+    accepted = re010.search(re010.Image((ROOT / "artifacts/node/115/hl-node").read_bytes()), functions)
+    for row in SPECS["windows"]:
+        start = int(row["start"], 16)
+        if start not in accepted:
+            raise ValueError("literal check rejects " + hex(start))
+        (name, _, _), basis = accepted[start]
+        if not all(p in name for p in row["symbol"]):
+            raise ValueError("literal check gives another function at " + hex(start) + ": " + name)
+        how = basis if isinstance(basis, str) else "called from accepted " + hex(basis)
+        print(hex(start), "literal check:", how + ";", re010.short(name)[-100:])
+
+
 def rebuild():
     doc, _ = load()
     with tempfile.TemporaryDirectory(prefix="p02-rebuild-") as build:
@@ -261,6 +282,8 @@ def rebuild():
         subprocess.run(["cargo", "+1.95.0", "build", "--quiet", "--release", "--target", "x86_64-unknown-linux-gnu", "--offline",
                         "--locked", "--manifest-path", str(HERE / "harness/Cargo.toml")], check=True, env=env)
         have = set(sha(f["body"]) for f in compiled(Path(build) / "x86_64-unknown-linux-gnu/release/deps"))
+        if SPECS.get("crate"):
+            literals(Path(build) / "x86_64-unknown-linux-gnu/release/deps")
     missing = [w["id"] for w in doc["windows"] if w["source"]["body_sha256"] not in have]
     if missing:
         raise ValueError(f"not reproduced: {missing}")

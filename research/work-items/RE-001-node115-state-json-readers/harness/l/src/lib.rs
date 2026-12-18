@@ -360,7 +360,7 @@ pub struct SignatureTracker<H: Ord>(VoteTrackerInner<HardQuorum, u64, H, CValida
 impl<H> Default for HardforkHashTracker<H> { fn default() -> Self { Self { q: false, l: None } } }
 #[derive(De)] pub struct HeightTime { pub t: Time }
 #[derive(De)] #[serde(bound(deserialize = "H: Deserialize<'de> + Ord"))] pub struct HashSignatureTracker<H: Ord> {
-    pub tracker: SignatureTracker<H>, pub qrs: Vec<(u64, HashHardQuorum<H>)>, pub highest_quorum_height: u64,
+    pub tracker: SignatureTracker<H>, #[serde(alias = "quorum_l1_hashes")] pub qrs: Vec<(u64, HashHardQuorum<H>)>, pub highest_quorum_height: u64,
     #[serde(default)] pub htm: L1Map<u64, HeightTime>, pub adu: Duration, #[serde(default)] pub h: HardforkHashTracker<H>,
 }
 
@@ -481,6 +481,7 @@ pub fn exercise_all(b: &[u8]) {
     let mut de = rmp_serde::Deserializer::from_read_ref(b);
     let _ = std::hint::black_box((&mut de).deserialize_seq(de::IgnoredAny));
     use_it::<Delegations>(b);
+    use_it::<ValueState<Validator, CValidator, Signature>>(b);
     use_it::<CStaking>(b);
     small::run(b);
     bridge::run(b);
@@ -529,6 +530,8 @@ pub fn exercise_all(b: &[u8]) {
     walk::<exch::Date, spot_evm::Aqav2DayHistory>(std::hint::black_box(Default::default()));
     walk::<Validator, ()>(std::hint::black_box(Default::default()));
     walk::<CValidator, ()>(std::hint::black_box(Default::default()));
+    walk::<Validator, Signature>(std::hint::black_box(Default::default()));
+    walk::<CValidator, Signature>(std::hint::black_box(Default::default()));
     walk::<book::PriorityKey, book::BookOrderKey>(std::hint::black_box(Default::default()));
     walk::<Validator, staking::ValidatorState>(std::hint::black_box(Default::default()));
     use_it::<L1Map<CValidator, CValidatorProfile>>(b);

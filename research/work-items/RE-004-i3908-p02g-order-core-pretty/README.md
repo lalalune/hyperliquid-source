@@ -35,6 +35,8 @@ all ten bodies are equal outside relocations.
   `0x5918650` and `0x5918c50` (branch key `t`).
 - The compiled PerpMarket and SpotMarket instances give the same body, so a window does not say which market it
   is; the label names both. Copies that differ only in callees (writer type) are not told apart either.
+- `--rebuild` also runs a string-literal check (the RE-010 action-serializer search, `literals()` in `census.py`):
+  every window is accepted on its own key literals as the type its spec names; the result lines are in `offline.log`.
 - Relocated operands are listed in `offline.log`; key literals agree (for example `a`, `b`, `c`, `r` in
   `0x5a1f310`), and the `c` field of TrailingStopOrder calls `0x5196660`, the OrderCore window here.
 - The RE-002 packet itself is unchanged; its registered windows do not include any OrderCore-bearing type.
