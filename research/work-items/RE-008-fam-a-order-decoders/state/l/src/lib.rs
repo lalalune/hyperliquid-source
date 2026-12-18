@@ -418,6 +418,8 @@ pub mod records;
 mod spot_evm;
 #[allow(non_snake_case)] pub mod family;
 #[allow(non_snake_case)] pub mod locus;
+#[cfg(feature = "sizes")] pub mod misc;
+#[cfg(feature = "sizes")] pub mod exchange;
 #[derive(De, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Default)] pub struct Token(pub u64);
 #[derive(De, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)] pub struct TwapId(pub u64);
 #[derive(De, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)] pub struct Oid(pub u64);
