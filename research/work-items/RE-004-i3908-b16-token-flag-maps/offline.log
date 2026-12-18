@@ -33,3 +33,65 @@ warning: unexpected `cfg` condition value: `powerpc64le`
 warning: `tikv-jemallocator` (lib) generated 2 warnings
    Compiling hl_i3908_b16_bin v0.0.0 (research/work-items/RE-004-i3908-b16-token-flag-maps/harness/bin)
     Finished `release` profile [optimized] target(s) in 40.44s
+
+
+Canonical B16 lineage repair; base 92966d354891e4eb007e03f504207f1f85ed1c43.
+Target: node #115 SHA-256 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301.
+
+PYTHONDONTWRITEBYTECODE=1 python3 research/work-items/RE-004-i3908-b16-token-flag-maps/census.py --verify
+Verified 1 active complete FDEs, 1 first-party (618 B, raw_equal=574 B / 92.88%), 1 canonical supersession
+
+PYTHONDONTWRITEBYTECODE=1 python3 tools/byte_window_overlaps.py
+(no output; exit 0)
+
+docker run --rm --platform linux/amd64 -v <isolated-worktree>:/repo -w /repo rust:1.95.0 sh -c 'PYTHONDONTWRITEBYTECODE=1 python3 research/work-items/RE-004-i3908-b16-token-flag-maps/census.py --verify --rebuild'
+   Compiling shlex v2.0.1 (/repo/src/node115-consensus/vendor/shlex-2.0.1)
+   Compiling find-msvc-tools v0.1.18 (/repo/src/node115-risk-spot-keyed-refresh/vendor/find-msvc-tools-0.1.18)
+   Compiling libc v0.2.191 (/repo/src/net-utils/vendor/libc-0.2.191)
+   Compiling hl_i3908_b16_one v0.0.0 (/repo/research/work-items/RE-004-i3908-b16-token-flag-maps/harness/one)
+   Compiling hl_i3908_b16_l1 v0.0.0 (/repo/research/work-items/RE-004-i3908-b16-token-flag-maps/harness/l1)
+   Compiling cc v1.14.0 (/repo/src/node115-risk-spot-keyed-refresh/vendor/cc-1.14.0)
+   Compiling tikv-jemalloc-sys v0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7 (/repo/src/node115-risk-spot-keyed-refresh/vendor/tikv-jemalloc-sys-0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7)
+   Compiling tikv-jemallocator v0.6.0 (/repo/src/node115-risk-spot-keyed-refresh/vendor/tikv-jemallocator-0.6.0)
+warning: unexpected `cfg` condition value: `mipsel`
+  --> /repo/src/node115-risk-spot-keyed-refresh/vendor/tikv-jemallocator-0.6.0/src/lib.rs:48:5
+   |
+48 |     target_arch = "mipsel",
+   |     ^^^^^^^^^^^^^^--------
+   |                   |
+   |                   help: there is a expected value with a similar name: `"mips64"`
+   |
+   = note: expected values for `target_arch` are: `aarch64`, `amdgpu`, `arm`, `arm64ec`, `avr`, `bpf`, `csky`, `hexagon`, `loongarch32`, `loongarch64`, `m68k`, `mips`, `mips32r6`, `mips64`, `mips64r6`, `msp430`, `nvptx64`, `powerpc`, `powerpc64`, `riscv32`, `riscv64`, `s390x`, `sparc`, `sparc64`, `wasm32`, `wasm64`, `x86`, `x86_64`, and `xtensa`
+   = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+   = note: `#[warn(unexpected_cfgs)]` on by default
+
+warning: unexpected `cfg` condition value: `powerpc64le`
+  --> /repo/src/node115-risk-spot-keyed-refresh/vendor/tikv-jemallocator-0.6.0/src/lib.rs:57:5
+   |
+57 |     target_arch = "powerpc64le",
+   |     ^^^^^^^^^^^^^^-------------
+   |                   |
+   |                   help: there is a expected value with a similar name: `"powerpc64"`
+   |
+   = note: expected values for `target_arch` are: `aarch64`, `amdgpu`, `arm`, `arm64ec`, `avr`, `bpf`, `csky`, `hexagon`, `loongarch32`, `loongarch64`, `m68k`, `mips`, `mips32r6`, `mips64`, `mips64r6`, `msp430`, `nvptx64`, `powerpc`, `powerpc64`, `riscv32`, `riscv64`, `s390x`, `sparc`, `sparc64`, `wasm32`, `wasm64`, `x86`, `x86_64`, and `xtensa`
+   = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+warning: `tikv-jemallocator` (lib) generated 2 warnings
+   Compiling hl_i3908_b16_bin v0.0.0 (/repo/research/work-items/RE-004-i3908-b16-token-flag-maps/harness/bin)
+    Finished `release` profile [optimized] target(s) in 10m 40s
+
+The pinned Linux x86-64 offline build completed with the two warnings above. The outer
+command reached its time limit during post-build verification; the standalone final
+packet verifier and focused staged-coverage results are recorded separately here.
+No captured node binary was executed.
+
+PYTHONDONTWRITEBYTECODE=1 python3 -m unittest -v tests.test_assets_i3908_b16_token_flag_maps_115
+All nine non-manifest tests passed, including canonical ownership, broken-lineage and
+corruption controls, exact FDE bounds, no-overlap, verifier, and staged byte coverage.
+The only failure before the required manifest refresh was the expected stale README digest:
+AssertionError: '6dc4aca663356596576003e08d337398e592411f980860f1fd94f18de4636c7f' != '883cf750a2ab9177fd551e2262a8d2f02ada06f2e24732a66635f004a24fc962' : MANIFEST digest mismatch for README.md
+Ran 10 tests in 476.260s
+
+make catalogue
+python3 tools/catalogue.py
+Catalogue and progress tables regenerated.

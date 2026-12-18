@@ -12,12 +12,21 @@ Can two `assets` FDEs with `spot_meta.rs` panic locations be reproduced from ind
 
 ## Result
 
-2 complete first-party FDEs / 1,236 B, 0 non-relocation differences, from 2 distinct compiled bodies.
+One active complete first-party FDE / 618 B, 0 non-relocation differences, plus one
+superseded 618 B comparison retained only for lineage. The active and superseded
+FDEs reuse one compiled body.
 
-| FDE | Bytes | Raw-equal | Reloc sites | Attribution | Reconstruction |
-| --- | ---: | ---: | ---: | --- | --- |
-| `0x54c8710..0x54c897a` | 618 | 574 | 12 | first-party | `set_flags`: check and store a token flag map, then call `0x54c64a0` |
-| `0x54c8980..0x54c8bea` | 618 | 574 | 12 | first-party | `set_flags`: the same, then call `0x54c5f30` |
+| FDE | Bytes | Raw-equal | Reloc sites | Attribution | Reconstruction | Registry status |
+| --- | ---: | ---: | ---: | --- | --- | --- |
+| `0x54c8710..0x54c897a` | 618 | 574 | 12 | first-party | `set_flags`: check and store a token flag map, then call `0x54c64a0` | Active as `node115-fp-i3908-b16-assets-54c8710` |
+| `0x54c8980..0x54c8bea` | 618 | 574 | 12 | first-party | `set_flags`: the same, then call `0x54c5f30` | Superseded by canonical `node115-dcopy-54c8980`; no B16 byte credit |
+
+The canonical owner remains in `research/byte-windows/exact-copies-differing-callees.json`,
+with evidence in `RE-001-node115-exact-copy-registration/differing.json`. The B16
+`windows.json` retains the superseded target/source hashes, relocation pointer and
+comparison under `superseded_windows`; verification requires that canonical record
+to remain present exactly once with the same extent and hashes. Only the distinct
+`0x54c8710` FDE is staged from this packet.
 
 ## Observed semantics
 
