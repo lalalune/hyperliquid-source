@@ -1,0 +1,135 @@
+
+/home/user/hl115-kimi-3920-entry-spill/work/entry-spill/target-u8-reversed-r14-required-specific/release/deps/dex_class-d328b01b4d119ef0.dex_class.167c5fb753b91942-cgu.00.rcgu.o:     file format elf64-x86-64
+
+
+Disassembly of section .text._ZN4core3ptr37drop_in_place$LT$support..Failure$GT$17h94a9a954779c2be3E:
+
+Disassembly of section .text._ZN53_$LT$support..Failure$u20$as$u20$core..fmt..Debug$GT$3fmt17hbcfd334222fbda58E:
+
+Disassembly of section .text._ZN9dex_class11tree_search17h10732b52d4a83539E:
+
+Disassembly of section .text._ZN9dex_class4Rows4find17h3f798a1ea8eaa481E:
+
+Disassembly of section .text._ZN9dex_class4main17he476f684d3a11acfE:
+
+Disassembly of section .text._ZN9dex_class5check17h56db72ace27ba28fE:
+
+0000000000000000 <_ZN9dex_class5check17h56db72ace27ba28fE>:
+   0:	55                   	push   rbp
+   1:	41 57                	push   r15
+   3:	41 56                	push   r14
+   5:	41 55                	push   r13
+   7:	41 54                	push   r12
+   9:	53                   	push   rbx
+   a:	48 81 ec 88 00 00 00 	sub    rsp,0x88
+  11:	44 89 44 24 0c       	mov    DWORD PTR [rsp+0xc],r8d
+  16:	48 3b 51 10          	cmp    rdx,QWORD PTR [rcx+0x10]
+  1a:	0f 83 36 01 00 00    	jae    156 <_ZN9dex_class5check17h56db72ace27ba28fE+0x156>
+  20:	49 89 f7             	mov    r15,rsi
+  23:	48 89 fb             	mov    rbx,rdi
+  26:	4c 8b 69 08          	mov    r13,QWORD PTR [rcx+0x8]
+  2a:	4c 69 f2 10 05 00 00 	imul   r14,rdx,0x510
+  31:	66 c7 44 24 10 56 01 	mov    WORD PTR [rsp+0x10],0x156
+  38:	48 8d 7c 24 10       	lea    rdi,[rsp+0x10]
+  3d:	e8 00 00 00 00       	call   42 <_ZN9dex_class5check17h56db72ace27ba28fE+0x42>
+			3e: R_X86_64_PLT32	.text._ZN4core3ptr37drop_in_place$LT$support..Failure$GT$17h94a9a954779c2be3E-0x4
+  42:	31 c0                	xor    eax,eax
+  44:	4b 3b 84 35 78 03 00 	cmp    rax,QWORD PTR [r13+r14*1+0x378]
+  4b:	00 
+  4c:	70 1d                	jo     6b <_ZN9dex_class5check17h56db72ace27ba28fE+0x6b>
+  4e:	48 b8 00 00 00 00 00 	movabs rax,0x8000000000000000
+  55:	00 00 80 
+  58:	4d 01 f5             	add    r13,r14
+  5b:	49 8b ad 08 04 00 00 	mov    rbp,QWORD PTR [r13+0x408]
+  62:	4c 8d 60 01          	lea    r12,[rax+0x1]
+  66:	4c 39 e5             	cmp    rbp,r12
+  69:	75 0d                	jne    78 <_ZN9dex_class5check17h56db72ace27ba28fE+0x78>
+  6b:	c6 43 02 01          	mov    BYTE PTR [rbx+0x2],0x1
+  6f:	66 b8 a2 01          	mov    ax,0x1a2
+  73:	e9 aa 00 00 00       	jmp    122 <_ZN9dex_class5check17h56db72ace27ba28fE+0x122>
+  78:	4d 8d b5 08 04 00 00 	lea    r14,[r13+0x408]
+  7f:	48 39 c5             	cmp    rbp,rax
+  82:	75 49                	jne    cd <_ZN9dex_class5check17h56db72ace27ba28fE+0xcd>
+  84:	49 8b b5 10 04 00 00 	mov    rsi,QWORD PTR [r13+0x410]
+  8b:	48 85 f6             	test   rsi,rsi
+  8e:	0f 84 85 00 00 00    	je     119 <_ZN9dex_class5check17h56db72ace27ba28fE+0x119>
+  94:	49 8b 95 18 04 00 00 	mov    rdx,QWORD PTR [r13+0x418]
+  9b:	48 8d 7c 24 10       	lea    rdi,[rsp+0x10]
+  a0:	4c 89 f9             	mov    rcx,r15
+  a3:	e8 00 00 00 00       	call   a8 <_ZN9dex_class5check17h56db72ace27ba28fE+0xa8>
+			a4: R_X86_64_PLT32	.text._ZN9dex_class11tree_search17h10732b52d4a83539E-0x4
+  a8:	83 7c 24 10 01       	cmp    DWORD PTR [rsp+0x10],0x1
+  ad:	74 6a                	je     119 <_ZN9dex_class5check17h56db72ace27ba28fE+0x119>
+  af:	48 8b 44 24 18       	mov    rax,QWORD PTR [rsp+0x18]
+  b4:	48 8b 4c 24 28       	mov    rcx,QWORD PTR [rsp+0x28]
+  b9:	48 8d 04 48          	lea    rax,[rax+rcx*2]
+  bd:	48 05 e8 00 00 00    	add    rax,0xe8
+  c3:	0f b6 08             	movzx  ecx,BYTE PTR [rax]
+  c6:	80 f9 02             	cmp    cl,0x2
+  c9:	74 4e                	je     119 <_ZN9dex_class5check17h56db72ace27ba28fE+0x119>
+  cb:	eb 6d                	jmp    13a <_ZN9dex_class5check17h56db72ace27ba28fE+0x13a>
+  cd:	4c 89 f7             	mov    rdi,r14
+  d0:	4c 89 fe             	mov    rsi,r15
+  d3:	e8 00 00 00 00       	call   d8 <_ZN9dex_class5check17h56db72ace27ba28fE+0xd8>
+			d4: R_X86_64_PLT32	.text._ZN9dex_class4Rows4find17h3f798a1ea8eaa481E-0x4
+  d8:	a8 01                	test   al,0x1
+  da:	75 3d                	jne    119 <_ZN9dex_class5check17h56db72ace27ba28fE+0x119>
+  dc:	49 3b 95 20 04 00 00 	cmp    rdx,QWORD PTR [r13+0x420]
+  e3:	73 34                	jae    119 <_ZN9dex_class5check17h56db72ace27ba28fE+0x119>
+  e5:	49 03 95 18 04 00 00 	add    rdx,QWORD PTR [r13+0x418]
+  ec:	31 c0                	xor    eax,eax
+  ee:	48 39 ea             	cmp    rdx,rbp
+  f1:	48 0f 43 c5          	cmovae rax,rbp
+  f5:	48 29 c2             	sub    rdx,rax
+  f8:	49 8b 85 10 04 00 00 	mov    rax,QWORD PTR [r13+0x410]
+  ff:	48 8d 0c 92          	lea    rcx,[rdx+rdx*4]
+ 103:	48 8d 0c 8a          	lea    rcx,[rdx+rcx*4]
+ 107:	48 01 d1             	add    rcx,rdx
+ 10a:	48 01 c8             	add    rax,rcx
+ 10d:	48 83 c0 14          	add    rax,0x14
+ 111:	0f b6 08             	movzx  ecx,BYTE PTR [rax]
+ 114:	80 f9 02             	cmp    cl,0x2
+ 117:	75 21                	jne    13a <_ZN9dex_class5check17h56db72ace27ba28fE+0x13a>
+ 119:	66 b8 9d 01          	mov    ax,0x19d
+ 11d:	66 41 be 9d 01       	mov    r14w,0x19d
+ 122:	66 89 03             	mov    WORD PTR [rbx],ax
+ 125:	48 89 d8             	mov    rax,rbx
+ 128:	48 81 c4 88 00 00 00 	add    rsp,0x88
+ 12f:	5b                   	pop    rbx
+ 130:	41 5c                	pop    r12
+ 132:	41 5d                	pop    r13
+ 134:	41 5e                	pop    r14
+ 136:	41 5f                	pop    r15
+ 138:	5d                   	pop    rbp
+ 139:	c3                   	ret
+ 13a:	80 7c 24 0c 00       	cmp    BYTE PTR [rsp+0xc],0x0
+ 13f:	75 09                	jne    14a <_ZN9dex_class5check17h56db72ace27ba28fE+0x14a>
+ 141:	66 b8 20 01          	mov    ax,0x120
+ 145:	f6 c1 01             	test   cl,0x1
+ 148:	75 d8                	jne    122 <_ZN9dex_class5check17h56db72ace27ba28fE+0x122>
+ 14a:	4d 39 26             	cmp    QWORD PTR [r14],r12
+ 14d:	0f 94 43 02          	sete   BYTE PTR [rbx+0x2]
+ 151:	e9 19 ff ff ff       	jmp    6f <_ZN9dex_class5check17h56db72ace27ba28fE+0x6f>
+ 156:	66 c7 44 24 10 56 01 	mov    WORD PTR [rsp+0x10],0x156
+ 15d:	48 8d 3d 00 00 00 00 	lea    rdi,[rip+0x0]        # 164 <_ZN9dex_class5check17h56db72ace27ba28fE+0x164>
+			160: R_X86_64_PC32	.rodata..Lanon.95de17ee1670c599c1bb465958ea83b6.1-0x4
+ 164:	48 8d 0d 00 00 00 00 	lea    rcx,[rip+0x0]        # 16b <_ZN9dex_class5check17h56db72ace27ba28fE+0x16b>
+			167: R_X86_64_PC32	.data.rel.ro..Lanon.95de17ee1670c599c1bb465958ea83b6.0-0x4
+ 16b:	4c 8d 05 00 00 00 00 	lea    r8,[rip+0x0]        # 172 <_ZN9dex_class5check17h56db72ace27ba28fE+0x172>
+			16e: R_X86_64_PC32	.data.rel.ro..Lanon.95de17ee1670c599c1bb465958ea83b6.12-0x4
+ 172:	48 8d 54 24 10       	lea    rdx,[rsp+0x10]
+ 177:	be 2b 00 00 00       	mov    esi,0x2b
+ 17c:	ff 15 00 00 00 00    	call   QWORD PTR [rip+0x0]        # 182 <_ZN9dex_class5check17h56db72ace27ba28fE+0x182>
+			17e: R_X86_64_GOTPCREL	_RNvNtCsgEmfK2I1SDS_4core6result13unwrap_failed-0x4
+ 182:	0f 0b                	ud2
+ 184:	48 89 c3             	mov    rbx,rax
+ 187:	48 8d 7c 24 10       	lea    rdi,[rsp+0x10]
+ 18c:	e8 00 00 00 00       	call   191 <_ZN9dex_class5check17h56db72ace27ba28fE+0x191>
+			18d: R_X86_64_PLT32	.text._ZN4core3ptr37drop_in_place$LT$support..Failure$GT$17h94a9a954779c2be3E-0x4
+ 191:	48 89 df             	mov    rdi,rbx
+ 194:	e8 00 00 00 00       	call   199 <_ZN9dex_class5check17h56db72ace27ba28fE+0x199>
+			195: R_X86_64_PLT32	_Unwind_Resume-0x4
+ 199:	ff 15 00 00 00 00    	call   QWORD PTR [rip+0x0]        # 19f <_ZN9dex_class5check17h56db72ace27ba28fE+0x19f>
+			19b: R_X86_64_GOTPCREL	_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup-0x4
+
+Disassembly of section .text.main:

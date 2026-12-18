@@ -1,0 +1,157 @@
+{
+  "work_item": "RE-007-node115-dex-entry-spill-negative",
+  "issue": 3920,
+  "component": "dex-registry",
+  "base_commit": "76c195109a95d6b5c495f607bd0d847f703f087b",
+  "predecessor": {
+    "pr": 11501,
+    "commit": "7d60f90011680c1950ca3147ce0e9247a470afe4",
+    "relationship": "Read-only predecessor; this packet is separate and the predecessor branch is unchanged."
+  },
+  "target": {
+    "path": "artifacts/node/115/hl-node",
+    "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+    "coordinate_system": "ELF virtual address",
+    "fde_start": 72513136,
+    "fde_end": 72513569,
+    "body_path": "target.bin",
+    "body_sha256": "f43a04d263a5aaba601f3ab680d3cb940bd3fd9297b30c2596c47e0500178e3f",
+    "bytes": 433
+  },
+  "candidate": {
+    "path": "candidate.bin",
+    "source": "main.rs",
+    "object_path": "candidate.rcgu.o",
+    "object_sha256": "36884baa8f66b827d2b7b25d38bf1c95162e5896fd7cc048698ee1c88fce8964",
+    "body_sha256": "1efb46ec3241fcdcf882dd9a48621c322605347d2ff1706b73a60c5aab269c54",
+    "bytes": 423,
+    "compiled_symbol": "_ZN9dex_class5check17h56db72ace27ba28fE",
+    "compiler": "rustc 1.95.0 (59807616e 2026-04-14)",
+    "build": "cargo +1.95.0 rustc --release --offline --locked --quiet -- -Csave-temps",
+    "relocations": [
+      {
+        "offset": 62,
+        "width": 4,
+        "type": 4,
+        "addend": -4
+      },
+      {
+        "offset": 188,
+        "width": 4,
+        "type": 4,
+        "addend": -4
+      },
+      {
+        "offset": 230,
+        "width": 4,
+        "type": 4,
+        "addend": -4
+      },
+      {
+        "offset": 360,
+        "width": 4,
+        "type": 2,
+        "addend": -4
+      },
+      {
+        "offset": 367,
+        "width": 4,
+        "type": 2,
+        "addend": -4
+      },
+      {
+        "offset": 374,
+        "width": 4,
+        "type": 2,
+        "addend": -4
+      },
+      {
+        "offset": 390,
+        "width": 4,
+        "type": 9,
+        "addend": -4
+      },
+      {
+        "offset": 405,
+        "width": 4,
+        "type": 4,
+        "addend": -4
+      },
+      {
+        "offset": 413,
+        "width": 4,
+        "type": 4,
+        "addend": -4
+      },
+      {
+        "offset": 419,
+        "width": 4,
+        "type": 9,
+        "addend": -4
+      }
+    ]
+  },
+  "comparison": {
+    "comparison_mode": "extent-mismatch-register-allocation",
+    "relocation_qualified": false,
+    "raw_equal_bytes": null,
+    "normalized_equal_bytes": null,
+    "registered_window": false,
+    "identity_credit": false,
+    "gate_credit": false,
+    "progress_credit": false,
+    "extent_delta": -10,
+    "instruction_count": 103,
+    "candidate_instruction_count": 103,
+    "mnemonic_sequence_equal": true,
+    "mnemonic_sequence_sha256": "d8e683f618b4d416db4cddbb628abad4b04e49f554023cfe492c88588a40bced",
+    "instruction_sequence_path": "instructions.json",
+    "entry_store": {
+      "target_offset": 17,
+      "candidate_offset": 17,
+      "bytes": "4489442404",
+      "instruction": "mov DWORD PTR [rsp+0x4],r8d"
+    },
+    "late_branch": {
+      "target_start_offset": 315,
+      "candidate_start_offset": 306,
+      "mnemonics": [
+        "cmp",
+        "je",
+        "cmp",
+        "jne",
+        "mov",
+        "test",
+        "jne"
+      ],
+      "target_comparison": "cmp BYTE PTR [rsp+0x4],0x0 followed by jne",
+      "candidate_comparison": "cmp BYTE PTR [rsp+0x4],0x0 followed by jne",
+      "target_error_tag_register": "r14w",
+      "candidate_error_tag_register": "bp"
+    },
+    "remaining_difference": "Candidate loads house kind into r14 and materializes error tags in bp; target loads house kind into rbp and materializes error tags in r14w. Encoding lengths and relative displacements leave the candidate 10 bytes shorter despite the identical 103-instruction mnemonic sequence."
+  },
+  "negative_variants": {
+    "path": "variants.json",
+    "candidate_count": 36,
+    "compile_rejected_count": 1,
+    "new_codegen_probes_for_packaging": 0
+  },
+  "observed_helpers": {
+    "0x44e0810": "error cleanup/drop; exact source identity unknown",
+    "0x35bea90": "tree-search call/result ABI only; algorithm and source identity unknown",
+    "0x455ada0": "ring/sorted-search call only; algorithm and source identity unknown"
+  },
+  "codegen_devices": [
+    "The volatile-u32 entry write and reversed u8 condition are scheduling probes, not claims about original source.",
+    "The noinline tree_search stand-in returns a synthetic Found value and is not executable tree-search semantics.",
+    "The raw final tag read and Found.padding are layout/codegen devices, not established source types."
+  ],
+  "limitations": [
+    "The 433-byte target is not reproduced: the closest candidate is 423 bytes and has non-target register allocation.",
+    "Identical mnemonic sequence and selected matching instructions are not byte identity and earn no raw-equal, normalized, registration, identity, gate, or progress credit.",
+    "No tree-search, error-cleanup, or ring-search helper identity or body is claimed.",
+    "The packet is replay-only; verification performs no compilation and never executes the captured target or synthetic candidate.",
+    "No byte-window registry, acceptance gate, component integration, or main/shared source file is changed."
+  ]
+}
