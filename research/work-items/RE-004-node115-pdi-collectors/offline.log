@@ -1,0 +1,78 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+3.12.3 5.0.7 0.33
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+65df59a2563c5f2c8255c1c45cbad1a8476439024f232396c5e50ecaa768e4d2  src/node115-assets/src/pdi_collect.rs
+a5e587afe32296149b90929e319591c6732ad44dcf9580bcaecbc9aff6756c29  src/node115-assets/tests/pdi_collect.rs
+f07059a5ad8fd9dfef9f4cf6571011dc854c8532c9c3c7859e4c427267dd9300  research/work-items/RE-004-node115-asset-price-triple/marks.rs
+b4d6902d6b38d4aff7c21f6438bd3c13d692322e2b2e040e7d84621a7886cc4f  research/work-items/RE-007-node115-asset-decimals/harness/Cargo.toml
+a42f3add1977d6c07b2018cd30732af09e14fa1008e07732d5de7f72d0f3bd9c  research/work-items/RE-007-node115-asset-decimals/harness/Cargo.lock
+6ae07ba922b2bd605afcf23b68193f9ff59f8314f20838bd85f833880d72c112  research/work-items/RE-007-node115-asset-decimals/harness/src/first.rs
+698f237c9d5b62b93b8778276a838aa3ac953ec4bea5f1ffc0eb9c9f3ee28265  research/work-items/RE-007-node115-asset-decimals/harness/src/main.rs
+6b6ac0f3c319593be16e31a545de014f0874b13e94b0d05ae06e8783f79be6af  research/work-items/RE-007-node115-asset-decimals/harness/src/prices.rs
+6ae07ba922b2bd605afcf23b68193f9ff59f8314f20838bd85f833880d72c112  research/work-items/RE-007-node115-asset-decimals/harness/src/second.rs
+4a097c9747692a974b83aee6610ce1785eaf0d43bfb137ddff8ad22678b06a81  research/work-items/RE-007-node115-asset-decimals/harness/books/Cargo.toml
+7eb601c923c05181c1f4483c86a05863047c0ee57f73e36c86596e4ffc350f7e  research/work-items/RE-007-node115-asset-decimals/harness/books/src/lib.rs
+9bcfa7339e2ba137e47f7be9172dc14fd22a135e5352e9647961a9e97b346a0f  tools/x86_115.py
+e4160f75f411c8d633861277bf7e52caa2b3754406c2df1989b2ac0c4eb6a755  allocator.rs
+004d439a02d56969c2ebc0d555d1d69dd1a25cecceee6120ce03767889496e1a  books.rs
+9eb71d2edb045f613ac0b4a58b98483c171919f60e7bb2f720234451a16b880a  collect.rs
+e4160f75f411c8d633861277bf7e52caa2b3754406c2df1989b2ac0c4eb6a755  allocator.rs
+6ae07ba922b2bd605afcf23b68193f9ff59f8314f20838bd85f833880d72c112  first.rs
+912283d87926b6583829d42f7331265fbf5b6c07aba88632289aeb37c2629349  main.rs
+e36dfa2214ee40e5155af4cbc2cba9ce34e3d6e4ee2d3710c1c9b7eb4ed7ae63  marks.rs
+65df59a2563c5f2c8255c1c45cbad1a8476439024f232396c5e50ecaa768e4d2  pdi.rs
+145212ba59382d5806fa33d546b137c1a019c1eae9dc56d4e3826013d055a036  pdi_tests.rs
+6b6ac0f3c319593be16e31a545de014f0874b13e94b0d05ae06e8783f79be6af  prices.rs
+6ae07ba922b2bd605afcf23b68193f9ff59f8314f20838bd85f833880d72c112  second.rs
+
+running 14 tests
+test marks::tests::empty_maps ... ok
+test marks::tests::view_and_result_layout ... ok
+test marks::tests::wrapped_deque_and_multilevel_tree ... ok
+test marks::three_maps_by_dex ... ok
+test pdi_tests::exact_arithmetic_boundary ... ok
+test pdi_tests::late_addition_overflow - should panic ... ok
+test pdi_tests::multiplication_overflow - should panic ... ok
+test pdi_tests::range_and_namespace_boundaries ... ok
+test pdi_tests::signed_allocation_limit_precedes_arithmetic - should panic ... ok
+test pdi_tests::wrapped_byte_count_precedes_arithmetic - should panic ... ok
+test tests::gives_both_prices_of_every_asset ... ok
+test tests::rejects_a_missing_book - should panic ... ok
+test tests::rejects_a_missing_oracle_row - should panic ... ok
+test tests::rejects_seven_size_decimals - should panic ... ok
+
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 2 tests
+test out_of_bounds ... ok
+test stored_order ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+books.bin addb8bf63830d17e6ab8e5be201c05875105994ee0cddcc4e5bac127724a1cf4
+stored.json 2314f5296faf4cf752bc3bacf0a5800ae49b878d6eb2f2b0bcd299ee48718556
+RE-004 #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 two builds agree
+0x2360700 275 / 307 raw, eight placements, CFI/LSDA agree
+matching starts ['0x2360700'] plain length 315
+fixtures 3124 allocation controls 6
+coverage [{'seen': 92, 'total': 95, 'missed': ['0x6e', '0x73', '0x100']}, {'seen': 92, 'total': 95, 'missed': ['0x6e', '0x73', '0x100']}, {'seen': 91, 'total': 94, 'missed': ['0x77', '0x7c', '0x108']}] mutations rejected 6
+bodies.bin 99364b30b5c33c85eaf2f6dfccf883dd137a33acce59044ec1b67c4fbbfc1506
+census.json 59d3dd2d8ce1e30192ddc1e143ff1324d08420baf4579931d21983fbfdb0cf9b
+RE-004 #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 two builds agree
+0x22b3160 276 / 312 raw, 9 placements, CFI/LSDA agree ['0x22b3160']
+0x234b760 395 / 435 raw, 10 placements, CFI/LSDA agree ['0x234b760', '0x236a120']
+0x236a120 395 / 435 raw, 10 placements, CFI/LSDA agree ['0x234b760', '0x236a120']
+0x22e4810 1037 / 1135 raw, 25 placements, CFI/LSDA agree -
+0x22e44c0 839 / 848 raw, 3 placements, CFI/LSDA agree -
+0x24c7070 284 / 284 raw, 0 placements, CFI/LSDA agree -
+without alignment 0x22b3160 312 vs 312 equal positions 233
+without alignment 0x234b760 436 vs 435 equal positions 84
+without alignment 0x236a120 436 vs 435 equal positions 84
+Swapped book and triple price calls rejected in both directions
