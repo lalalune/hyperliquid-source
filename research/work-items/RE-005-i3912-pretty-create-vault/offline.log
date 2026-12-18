@@ -1,0 +1,41 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+f17b5f422a7f375a1df4103ab8d36f2288fc09847639c4483c27530ae64caa4a  research/work-items/RE-010-i3912-action-serializers-rmp0814/harness/Cargo.lock
+3d393295e841b093cb73ffaae3bf10ec182383b25db7482f7c9e26b52ecef819  work/lane20/vault/driver.rs
+0fdc0822794baf9c0198c5cf3685e5926489947e4a179c94f7b17b7d2d3dd7af  work/lane20/vault/profile.py
+5d27e7d59c292190ce025f17c5d72f4704fca7ffeca161bbfce390dc027bf599  work/vlt20a/ordinary/src/ser.rs
+12205e3a6cdf4f935eb2153e01661d119b5dc1b1a767483c87787f98b767e29d  work/vlt20a/ordinary/src/error.rs
+fee-count ordinary
+0000000000424192 0000000000001110 t <tagged_arm_rmp::CreateVaultAction as serde_core::ser::Serialize>::serialize
+5d27e7d59c292190ce025f17c5d72f4704fca7ffeca161bbfce390dc027bf599  work/vlt20a/constant/src/ser.rs
+12205e3a6cdf4f935eb2153e01661d119b5dc1b1a767483c87787f98b767e29d  work/vlt20a/constant/src/error.rs
+fee-count constant
+0000000000424176 0000000000001116 t <tagged_arm_rmp::CreateVaultAction as serde_core::ser::Serialize>::serialize
+rustc 1.95.0 (59807616e 2026-04-14)
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+f17b5f422a7f375a1df4103ab8d36f2288fc09847639c4483c27530ae64caa4a  research/work-items/RE-010-i3912-action-serializers-rmp0814/harness/Cargo.lock
+3d393295e841b093cb73ffaae3bf10ec182383b25db7482f7c9e26b52ecef819  work/lane20/vault/driver.rs
+0fdc0822794baf9c0198c5cf3685e5926489947e4a179c94f7b17b7d2d3dd7af  work/lane20/vault/profile.py
+5d27e7d59c292190ce025f17c5d72f4704fca7ffeca161bbfce390dc027bf599  work/vlt20b/ordinary/src/ser.rs
+12205e3a6cdf4f935eb2153e01661d119b5dc1b1a767483c87787f98b767e29d  work/vlt20b/ordinary/src/error.rs
+fee-count ordinary
+0000000000424192 0000000000001110 t <tagged_arm_rmp::CreateVaultAction as serde_core::ser::Serialize>::serialize
+5d27e7d59c292190ce025f17c5d72f4704fca7ffeca161bbfce390dc027bf599  work/vlt20b/constant/src/ser.rs
+12205e3a6cdf4f935eb2153e01661d119b5dc1b1a767483c87787f98b767e29d  work/vlt20b/constant/src/error.rs
+fee-count constant
+0000000000424176 0000000000001116 t <tagged_arm_rmp::CreateVaultAction as serde_core::ser::Serialize>::serialize
+RE-005 #3912 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Two builds identical 1110 c0dc088856e712955b4bd107cd01dd6bd01f4c9b15c4b21e099f0bdb0ddedd2b
+0x471ba50 build and node sizes 839 784 unmasked differences unequal lengths CFI different
+0x4713ba0 build and node sizes 515 520 unmasked differences unequal lengths CFI different
+0x46708b0 build and node sizes 552 552 unmasked differences [] CFI equal
+0x46ef580 build and node sizes 5 322 unmasked differences unequal lengths CFI different
+0x43cdf40 build and node sizes 124 434 unmasked differences unequal lengths CFI different
+0x4653d90 build and node sizes 348 354 unmasked differences unequal lengths CFI different
+0x4719120 build and node sizes 321 330 unmasked differences unequal lengths CFI different
+0x5c54800 build and node sizes 121 121 unmasked differences [] CFI open
+0x1680e60 build and node sizes 18 18 unmasked differences [] CFI equal
+0x43bd910 build and node sizes 127 142 unmasked differences unequal lengths CFI different
+0x46c8cb0 CreateVault 993 / 1110 raw, 986 / 986 outside relocations, CFI equal. One bit flipped per byte. Truncation rejected.
+Constant count control {'field_count': 5, 'length': 1116, 'sha256': 'c78731310a445077b82fb55a095d75eae248f1f9ed2c26d01c348c74f6f0c3b6'}
+Shared itoa u64 converter vs 0x46ef580 [] equal unwind True

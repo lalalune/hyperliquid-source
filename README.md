@@ -67,7 +67,7 @@ masking linked addresses. Another 12.2 MB is not yet assigned to a module or a m
 | [Serialization fork](docs/COMPONENTS.md#serialization) | **91%** | 150 of 154 | 71 KB |
 | [Staking and validator lifecycle](docs/COMPONENTS.md#staking) | **83%** | 726 of 764 | 1,109 KB |
 | [Fees and volume](docs/COMPONENTS.md#fees) | **82%** | 375 of 404 | 434 KB |
-| [Action wire and signing](docs/COMPONENTS.md#action-wire) | **82%** | 3,938 of 4,341 | 4,507 KB |
+| [Action wire and signing](docs/COMPONENTS.md#action-wire) | **82%** | 3,939 of 4,342 | 4,508 KB |
 | [Assets and fixed-point quantities](docs/COMPONENTS.md#assets) | **82%** | 701 of 767 | 757 KB |
 | [Action dispatch and handlers](docs/COMPONENTS.md#action-dispatch) | **80%** | 627 of 690 | 798 KB |
 | [HyperEVM execution](docs/COMPONENTS.md#evm) | **80%** | 501 of 559 | 1,099 KB |
