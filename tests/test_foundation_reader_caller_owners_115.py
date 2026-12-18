@@ -37,8 +37,8 @@ class ReaderCallerOwnersTests(unittest.TestCase):
     def test_counts(self):
         s = json.loads((PACKET / "summary.json").read_text())
         self.assertEqual(s["generic_windows"], 442)
-        self.assertEqual(s["moved_windows"], 141)
-        self.assertEqual(sum(r["verdict"] == "owner verified" for r in self.review), 141)
+        self.assertEqual(s["moved_windows"], 156)
+        self.assertEqual(sum(r["verdict"] == "owner verified" for r in self.review), 156)
 
     def test_verified_windows_sit_with_the_type_owner(self):
         for r in self.review:

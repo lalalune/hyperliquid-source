@@ -1,4 +1,4 @@
-# RE-001: owners for 141 generic MessagePack reader windows under foundation, from model role and call graph
+# RE-001: owners for 156 generic MessagePack reader windows under foundation, from model role and call graph
 
 - Component: `foundation` (issue #3906).
 - Target: Linux x86-64 node #115, SHA-256 `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`.
@@ -24,7 +24,9 @@ A window is relabelled only when two independent sources name the same single ty
    [RE-001-node115-fde-component-ownership](../RE-001-node115-fde-component-ownership/README.md) (`ownership.graph`),
    take the nearest functions, callers or callees up to 3 steps away, whose code loads a serde derive string
    (`.data.rel.ro` `&str` resolved through `R_X86_64_RELATIVE`). All of them together must name exactly that type.
-   A window that names a type itself uses its own strings.
+   When callers and callees together are ambiguous, the nearest callers alone (up to 3 steps), then the nearest
+   callees alone, may name it instead (`depth` column `up N` / `down N`). A window that names a type itself uses
+   its own strings.
 
 The owner is the type row of [type-owners.tsv](../RE-001-node115-function-owners/type-owners.tsv), basis `reviewed`
 or `file` only. `Mempool` and `ErrDurGuard` stay in foundation (type table rejected in the review of #11362).
@@ -34,7 +36,7 @@ Drop glue (`drop_in_place::<Result<T, Error>>`) is not touched here.
 
 | Verdict | Windows |
 | --- | ---: |
-| kept: call graph names other or no types | 172 |
+| kept: call graph names other or no types | 145 |
 | kept: drop glue (owner by drop rule, not by reader) | 35 |
 | kept: model role names 0 types | 12 |
 | kept: no reviewed owner for ActionDelayer (component:action-wire split) | 3 |
@@ -50,12 +52,12 @@ Drop glue (`drop_in_place::<Result<T, Error>>`) is not touched here.
 | kept: no reviewed owner for RetiredSigner (component:staking split) | 2 |
 | kept: no reviewed owner for SetUsdcRouting (component:action-wire pattern) | 5 |
 | kept: no reviewed owner for TwapHeapKey (component:orderbook split) | 2 |
-| kept: no reviewed owner for UserState ( ambiguous) | 19 |
+| kept: no reviewed owner for UserState ( ambiguous) | 31 |
 | kept: no reviewed owner for ValidatorL1VoteAction (component:action-wire split) | 6 |
 | kept: type table rejected in review | 8 |
-| owner verified | 141 |
+| owner verified | 156 |
 
-The 141 verified windows (111,972 bytes) get the label `MessagePack reader of T (0x...)` or
+The 156 verified windows (113,412 bytes) get the label `MessagePack reader of T (0x...)` or
 `MessagePack field visitor of T (0x...)` and the owner of T:
 
 | Owner | Windows | Bytes |
@@ -66,23 +68,23 @@ The 141 verified windows (111,972 bytes) get the label `MessagePack reader of T 
 | dex-registry | 3 | 2,949 |
 | exchange | 6 | 1,725 |
 | fees | 6 | 1,944 |
-| foundation | 28 | 42,037 |
+| foundation | 31 | 42,088 |
 | l1-shared | 9 | 2,292 |
-| node-runtime | 5 | 1,545 |
+| node-runtime | 17 | 2,934 |
 | orderbook | 50 | 49,997 |
 | risk | 15 | 4,176 |
 | transport | 1 | 201 |
 | vaults | 3 | 819 |
 
-The 28 foundation rows are readers of `base` types (`BucketGuard`, `BucketLimits`, `DeterministicEma`,
-`LatestValue`, `ValueState`): they keep their component and get a specific label. The other 113 windows
-(69,935 bytes) leave foundation credit.
+The 31 foundation rows are readers of `base` types (`BucketGuard`, `BucketLimits`, `DeterministicEma`,
+`LatestValue`, `Time`, `ValueState`): they keep their component and get a specific label. The other 125 windows
+(71,324 bytes) leave foundation credit.
 
 ## Unknowns
 
-- 172 windows reach many derive strings within 3 steps (shared `ContentDeserializer` and `any_num` hubs) or none.
+- 145 windows reach many derive strings within 3 steps (shared `ContentDeserializer` and `any_num` hubs) or none.
   They need a narrower rule (for example only direct callers through the visitor vtable), not a looser one.
-- 74 windows name a type whose owner is `split`, `pattern` or `ambiguous` in the type table (`UserState` 19,
+- 86 windows name a type whose owner is `split`, `pattern` or `ambiguous` in the type table (`UserState` 31,
   `ReserveLegState` 11, ...). They stay in foundation until that table is reviewed for those types.
 - The 35 `Result<T, Error>` drop windows follow the drop-glue rule, which is a policy question for the owner table.
 
