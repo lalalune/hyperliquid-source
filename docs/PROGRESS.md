@@ -34,7 +34,7 @@ Full-scope acceptance reviewed on **2026-12-17**.
 
 Accepted full-scope gates: **70/92**.
 
-**381 active Rust implementation areas · 380 top-level Cargo manifests · 11141 #115 research work items.**
+**381 active Rust implementation areas · 380 top-level Cargo manifests · 11142 #115 research work items.**
 
 These inventory counts describe available work, not completed components.
 
@@ -49,17 +49,17 @@ These inventory counts describe available work, not completed components.
 | Components with full behavioral validation | 23/23 | 100.00% |
 | Components with full code/data identity | 1/23 | 4.35% |
 | Target .text bytes compared | 65,664,193/83,719,936 | 78.43316% |
-| Target .text bytes raw-equal | 62,957,509/83,719,936 | 75.20014% |
-| Target .text bytes relocation-qualified | 65,572,365/83,719,936 | 78.32348% |
+| Target .text bytes raw-equal | 62,957,656/83,719,936 | 75.20032% |
+| Target .text bytes relocation-qualified | 65,574,405/83,719,936 | 78.32591% |
 | Non-.text file-backed bytes compared | 1,896/22,176,096 | 0.00855% |
 | Non-.text file-backed bytes raw-equal | 1,896/22,176,096 | 0.00855% |
 | Whole-ELF bytes compared | 65,666,089/105,896,032 | 62.00996% |
-| Whole-ELF bytes raw-equal | 62,959,405/105,896,032 | 59.45398% |
+| Whole-ELF bytes raw-equal | 62,959,552/105,896,032 | 59.45412% |
 | First-party .text bytes compared | 18,194,400/83,719,936 | 21.73246% |
 | Indexed unwind starts with a comparison window at the same address | 124,086/135,313 | 91.70294% |
 | Component work areas with registered Rust paths | 23/23 | 100.00% |
 | Active `src/` Rust areas registered in `components.json` | 378/381 | 99.21% |
-| Research work items with top-level `MANIFEST.sha256`/`manifest.sha256` | 11,012/11,141 | 98.84% |
+| Research work items with top-level `MANIFEST.sha256`/`manifest.sha256` | 11,013/11,142 | 98.84% |
 | Tracked research questions with reviewed evidence | 4/5 | 80.00% |
 
 Gate percentages require acceptance of the full component scope.
@@ -85,7 +85,7 @@ reconstruction. Published artifacts and bitcode alone do not prove a source buil
 | node115 | rust-core | 6,862,407/7,053,347 (97.29%) | 9,815/19,447 (50.47%) | 19,436/19,447 (99.94%) |
 | node115 | rust-std | 504,902/524,795 (96.21%) | 610/1,275 (47.84%) | 1,272/1,275 (99.76%) |
 | node115 | socket2 | 454/454 (100.00%) | 2/2 (100.00%) | 2/2 (100.00%) |
-| node115 | vendored-crates | 24,973,175/26,269,787 (95.06%) | 36,546/59,145 (61.79%) | 59,006/59,145 (99.76%) |
+| node115 | vendored-crates | 24,973,322/26,269,787 (95.06%) | 36,546/59,145 (61.79%) | 59,010/59,145 (99.77%) |
 | node115 | zstandard | 2,418/2,418 (100.00%) | 2/2 (100.00%) | 2/2 (100.00%) |
 
 ### Unmatched candidates with different extents
@@ -133,7 +133,7 @@ Both complete source and target extents are authenticated. These candidates have
 
 ## Full target coverage
 
-Compared .text: 65,664,193/83,719,936 bytes (78.43316%). Raw-equal positions: 62,957,509/83,719,936 (75.20014%). Whole ELF reproduced: no.
+Compared .text: 65,664,193/83,719,936 bytes (78.43316%). Raw-equal positions: 62,957,656/83,719,936 (75.20032%). Whole ELF reproduced: no.
 
 Compared non-.text file-backed data: 1,896/22,176,096 bytes (0.00855%). Raw-equal positions: 1,896/22,176,096 (0.00855%).
 
@@ -121062,7 +121062,7 @@ Of 135,313 node #115 unwind-index entries, 124,086 start at the address of a com
 | [core relocation-qualified match: _ZN4core3ptr93drop_in_place$LT$core..pin..Pin$LT$alloc..boxed..Box$LT$tokio..time..sleep..Sleep$](../research/work-items/RE-002-i3929-harness-same-extent-census/census.json) | `0x171b7c0..0x171b83f` | published-crate rebuild | 95/127 (74.80%) |
 | [hyper_tls relocation-qualified match: _ZN4core3ptr98drop_in_place$LT$hyper_tls..stream..MaybeHttpsStream$LT$tokio..net..tcp..stream..T](../research/work-items/RE-002-i3929-harness-same-extent-census/census.json) | `0x171b910..0x171b983` | published-crate rebuild | 79/115 (68.70%) |
 | [alloc relocation-qualified match: _ZN5alloc3vec16Vec$LT$T$C$A$GT$6retain28_$u7b$$u7b$closure$u7d$$u7d$17h49f839a3303488f6E](../research/work-items/RE-002-i3929-harness-same-extent-census/census.json) | `0x171b9a0..0x171bca7` | published-crate rebuild | 684/775 (88.26%) |
-| [native_tls unmatched same-extent candidate: _ZN10native_tls30MidHandshakeTlsStream$LT$S$GT$9handshake17hbba05350fee5e4b8E](../research/work-items/RE-002-i3929-harness-same-extent-census/census.json) | `0x1725b10..0x1725c44` | published-crate rebuild | 282/308 (91.56%) |
+| [native-tls 0.2.14 MidHandshakeTlsStream::handshake](../research/work-items/RE-002-tls-openssl-read/records.json) | `0x1725b10..0x1725c44` | published-crate rebuild | 292/308 (94.81%) |
 | [tokio relocation-qualified match: _ZN4core3ptr282drop_in_place$LT$core..option..Option$LT$tokio..sync..oneshot..Sender$LT$core..re](../research/work-items/RE-002-i3929-harness-same-extent-census/census.json) | `0x1726bc0..0x1726c5b` | published-crate rebuild | 139/155 (89.68%) |
 | [http relocation-qualified match: _ZN4core3ptr42drop_in_place$LT$http..response..Parts$GT$17heea0bce29c1ad2a3E](../research/work-items/RE-002-i3929-harness-same-extent-census/census.json) | `0x1726d30..0x1726da1` | published-crate rebuild | 81/113 (71.68%) |
 | [tokio relocation-qualified match: _ZN4core3ptr55drop_in_place$LT$tokio..net..tcp..stream..TcpStream$GT$17he1bb13de014db9a8E](../research/work-items/RE-002-i3929-harness-same-extent-census/census.json) | `0x1726e20..0x1726ee8` | published-crate rebuild | 150/200 (75.00%) |
@@ -122054,7 +122054,7 @@ Of 135,313 node #115 unwind-index entries, 124,086 start at the address of a com
 | [core relocation-qualified match: _ZN4core3ptr126drop_in_place$LT$core..result..Result$LT$alloc..collections..btree..set..BTreeSet](../research/work-items/RE-002-i3929-harness-same-extent-wave2/census.json) | `0x14a8330..0x14a83eb` | published-crate rebuild | 174/187 (93.05%) |
 | [indexmap relocation-qualified match: _ZN4core3ptr118drop_in_place$LT$alloc..vec..Vec$LT$indexmap..Bucket$LT$u32$C$alloc..vec..Vec$LT$](../research/work-items/RE-002-i3929-harness-same-extent-wave2/census.json) | `0x14a92d0..0x14a93bc` | published-crate rebuild | 228/236 (96.61%) |
 | [anyhow relocation-qualified match: _ZN6anyhow5error11object_drop17h3d14b872939c6e65E](../research/work-items/RE-002-i3929-harness-same-extent-wave2/census.json) | `0x14cb850..0x14cb8b5` | published-crate rebuild | 74/101 (73.27%) |
-| [openssl unmatched same-extent candidate: _ZN7openssl3ssl18SslStream$LT$S$GT$11read_uninit17h73e78ba0a3ee4496E](../research/work-items/RE-002-i3929-harness-same-extent-wave2/census.json) | `0x14cdcf0..0x14cdfc5` | published-crate rebuild | 658/725 (90.76%) |
+| [openssl 0.10.73 SslStream::read_uninit, 14 root CGUs](../research/work-items/RE-002-tls-openssl-read/records.json) | `0x14cdcf0..0x14cdfc5` | published-crate rebuild | 693/725 (95.59%) |
 | [impl_serde relocation-qualified match: _ZN97_$LT$impl_serde..serialize..deserialize_check_len..Visitor$u20$as$u20$serde_core..de..Visit](../research/work-items/RE-002-i3929-harness-same-extent-wave2/census.json) | `0x1511b30..0x1511b9a` | published-crate rebuild | 94/106 (88.68%) |
 | [indexmap relocation-qualified match: _ZN4core3ptr118drop_in_place$LT$alloc..vec..Vec$LT$indexmap..Bucket$LT$u32$C$alloc..vec..Vec$LT$](../research/work-items/RE-002-i3929-harness-same-extent-wave2/census.json) | `0x152c550..0x152c63c` | published-crate rebuild | 228/236 (96.61%) |
 | [indexmap relocation-qualified match: _ZN4core3ptr118drop_in_place$LT$alloc..vec..Vec$LT$indexmap..Bucket$LT$u32$C$alloc..vec..Vec$LT$](../research/work-items/RE-002-i3929-harness-same-extent-wave2/census.json) | `0x154f680..0x154f76c` | published-crate rebuild | 228/236 (96.61%) |
@@ -122074,7 +122074,7 @@ Of 135,313 node #115 unwind-index entries, 124,086 start at the address of a com
 | [tokio unmatched same-extent candidate: _ZN5tokio4task5spawn5spawn17hdf18e6dcc0d1bf3bE](../research/work-items/RE-002-i3929-harness-same-extent-wave2/census.json) | `0x15cac30..0x15caec7` | published-crate rebuild | 528/663 (79.64%) |
 | [tokio unmatched same-extent candidate: _ZN5tokio4task5spawn5spawn17hd0b7839528d41b8dE](../research/work-items/RE-002-i3929-harness-same-extent-wave2/census.json) | `0x15caed0..0x15cb0e9` | published-crate rebuild | 398/537 (74.12%) |
 | [hyper_tls relocation-qualified match: _ZN99_$LT$hyper_tls..stream..MaybeHttpsStream$LT$T$GT$$u20$as$u20$tokio..io..async_write..AsyncW](../research/work-items/RE-002-i3929-harness-same-extent-wave2/census.json) | `0x15ceab0..0x15ceb12` | published-crate rebuild | 72/98 (73.47%) |
-| [native_tls unmatched same-extent candidate: _ZN10native_tls3imp18TlsStream$LT$S$GT$8shutdown17hea9c9f1e588d2cfeE](../research/work-items/RE-002-i3929-harness-same-extent-wave2/census.json) | `0x15d1880..0x15d19cf` | published-crate rebuild | 245/335 (73.13%) |
+| [native-tls 0.2.14 imp::TlsStream::shutdown, 3 root CGUs](../research/work-items/RE-002-tls-openssl-read/records.json) | `0x15d1880..0x15d19cf` | published-crate rebuild | 313/335 (93.43%) |
 | [tokio relocation-qualified match: _ZN4core3ptr1229drop_in_place$LT$tokio..runtime..task..core..CoreStage$LT$hyper..proto..h2..clie](../research/work-items/RE-002-i3929-harness-same-extent-wave2/census.json) | `0x15da080..0x15da10a` | published-crate rebuild | 124/138 (89.86%) |
 | [tokio relocation-qualified match: _ZN4core3ptr1229drop_in_place$LT$tokio..runtime..task..core..CoreStage$LT$hyper..proto..h2..clie](../research/work-items/RE-002-i3929-harness-same-extent-wave2/census.json) | `0x15da3c0..0x15da44a` | published-crate rebuild | 126/138 (91.30%) |
 | [core relocation-qualified match: _ZN4core3ptr154drop_in_place$LT$core..cell..RefCell$LT$core..option..Option$LT$alloc..boxed..Box](../research/work-items/RE-002-i3929-harness-same-extent-wave2/census.json) | `0x15dabf0..0x15daccf` | published-crate rebuild | 185/223 (82.96%) |
@@ -122119,7 +122119,7 @@ Of 135,313 node #115 unwind-index entries, 124,086 start at the address of a com
 | [Rust Arc::drop_slow layout 0x16bc1a0 (payload unknown)](../research/work-items/RE-002-node115-hashbrown-alloc-list-layouts/records.json) | `0x16bc1a0..0x16bc204` | Rust 1.95.0 ThinLTO release compiler output, unplaced | 84/100 (84.00%) |
 | [tokio::task::spawn::spawn (0x16bc790): 12 of 23 references agree](../research/work-items/RE-002-node115-harness-rematch-01/census.json) | `0x16bc790..0x16bca3a` | Rust 1.95.0 ThinLTO rebuild of a committed harness | 590/682 (86.51%) |
 | [tokio::task::spawn::spawn (0x16bcda0): 12 of 25 references agree](../research/work-items/RE-002-node115-harness-rematch-01/census.json) | `0x16bcda0..0x16bcfb5` | Rust 1.95.0 ThinLTO rebuild of a committed harness | 433/533 (81.24%) |
-| [openssl unmatched same-extent candidate: _ZN7openssl3ssl18SslStream$LT$S$GT$11read_uninit17h160954876cc8e830E](../research/work-items/RE-002-i3929-harness-same-extent-wave2/census.json) | `0x16d5070..0x16d5310` | published-crate rebuild | 610/672 (90.77%) |
+| [openssl 0.10.73 SslStream::read_uninit](../research/work-items/RE-002-tls-openssl-read/records.json) | `0x16d5070..0x16d5310` | published-crate rebuild | 644/672 (95.83%) |
 | [futures_util relocation-qualified match: _ZN4core3ptr756drop_in_place$LT$futures_util..future..future..Map$LT$futures_util..future..try_f](../research/work-items/RE-002-i3929-harness-same-extent-wave2/census.json) | `0x16df790..0x16dfab2` | published-crate rebuild | 654/802 (81.55%) |
 | [bytes relocation-qualified match: _ZN5bytes3buf7buf_mut6BufMut6put_i817h6bf08519c818f1a6E](../research/work-items/RE-002-i3929-harness-same-extent-wave2/census.json) | `0x16e1050..0x16e109a` | published-crate rebuild | 70/74 (94.59%) |
 | [hyper unmatched same-extent candidate: _ZN4core3ptr189drop_in_place$LT$hyper..proto..h1..conn..Conn$LT$hyper_tls..stream..MaybeHttpsStr](../research/work-items/RE-002-i3929-harness-same-extent-wave2/census.json) | `0x16f21f0..0x16f22ed` | published-crate rebuild | 186/253 (73.52%) |
