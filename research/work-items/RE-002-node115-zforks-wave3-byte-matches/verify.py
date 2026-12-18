@@ -39,6 +39,8 @@ MULTI_COPY_MAX_HITS = 4
 sys.path.insert(0, str(ROOT / "tools"))
 from byte_progress import RELAXATIONS, compare, load_registry, relaxation_bytes  # noqa: E402
 from elf_index import sections  # noqa: E402
+sys.path.insert(0, str(HERE.parent / 'RE-002-node115-wave13-monomorph-census/peer-readers'))
+from dependency_peer_reports import PeerReports  # noqa: E402
 from peer_comparisons import owned_bodies, repeats_body  # noqa: E402
 from fde_extents import fde_extents  # noqa: E402
 
@@ -221,6 +223,7 @@ def collect_existing_intervals(
     intervals: list[tuple[int, int, str]] = []
     registry = load_registry(ROOT)
     owned = owned_bodies(ROOT, WINDOW_PREFIX, registry) if exclude_self else {}
+    peers = PeerReports(ROOT, HERE, registry, WINDOW_PREFIX)
     for w in registry.get("windows", []):
         if w.get("target") != "node115":
             continue
@@ -235,15 +238,17 @@ def collect_existing_intervals(
             if committed_only and not (rec_file.parent / "MANIFEST.sha256").is_file():
                 continue
             try:
-                d = json.loads(rec_file.read_text())
+                raw = rec_file.read_bytes()
+                d = json.loads(raw)
             except Exception:
                 continue
             rows = d if isinstance(d, list) else d.get("windows", d.get("records", []))
             if not isinstance(rows, list):
                 continue
             label = str(rec_file.relative_to(ROOT))
-            for r in rows:
-                if not isinstance(r, dict):
+            repeated = peers.repeats(rec_file, raw, d) if exclude_self else set()
+            for index, r in enumerate(rows):
+                if index in repeated or not isinstance(r, dict):
                     continue
                 if repeats_body(owned, d, r):
                     continue

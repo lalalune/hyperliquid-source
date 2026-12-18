@@ -46,7 +46,7 @@ def test_builder_layout():
     check("reserved +0xa0 zero", rec["+0xa0"] == 0)
     check("type is 22", rec["+0xa8"] == 22)
     check("verification field", rec["+0xac"] == 1)
-    check("flags field", rec["+0xb0"] == 0x2000)
+    check("flags field", rec["+0xb0"] == 0x2400)
     # The +0x04 padding dword is never written by the builder or
     # the copy helper, so it is absent from the model.
     check("padding +0x04 unwritten", "+0x04" not in rec)
@@ -56,7 +56,7 @@ def test_builder_layout():
     rec2 = m.build_record(0x40, 0, 2)
     check("offset varies", rec2["+0x00"] == 0x40)
     check("verification varies", rec2["+0xac"] == 0)
-    check("flags vary", rec2["+0xb0"] == 2)
+    check("flags vary", rec2["+0xb0"] == 0x402)
     check("hooks fixed", rec2["+0x18"] == 0x5FCC660
           and rec2["+0x20"] == 0x5FD4C30 and rec2["+0xa8"] == 22)
 
@@ -77,6 +77,51 @@ def test_manager_ops():
         check("op%d no-op" % op, value is None and code == 0)
 
 
+def test_builder_to_copy():
+    # The call at 0x5fd0266 passes the builder temporary unchanged.
+    for args in ((0, 1, 0x2000), (2**32 + 7, 2**32 + 1, 2**32 + 0x2000)):
+        flat = m.build_record(*args)
+        before = flat.copy()
+        out = m.copy_record({"+0x04": "pad"}, flat)
+        check("raw temporary unchanged", before == flat)
+        check("offset and padding", out["+0x00"] == args[0] & 0xffffffff
+              and out["+0x04"] == "pad")
+        check("empty capture still installs the pair",
+              out["+0x08"] == {"manager": 0x5FCC660, "invoker": 0x5FD4C30,
+                               "functor": None})
+        check("same projection as expanded input",
+              out == m.copy_record({"+0x04": "pad"}, _record_with_members(*args)))
+
+    class Observed(dict):
+        def __getitem__(self, key):
+            seen.append(key)
+            return super().__getitem__(key)
+
+    for given, expected in ((0, 0x400), (2, 0x402), (0x400, 0x400),
+                            (0x2000, 0x2400), (0x2400, 0x2400),
+                            (0xffffffff, 0xffffffff), ((1 << 32) + 2, 0x402)):
+        flat = m.build_record(0, 1, given)
+        check("shared flag is set before copy",
+              flat["+0xb0"] == m.copy_record({}, flat)["+0xb0"] == expected)
+
+    offsets = range(0x08, 0xA8, 0x20)
+    for index in offsets:
+        flat = Observed(m.build_record(0, 1, 0x2000))
+        flat["+0x18"] = 1 << 64
+        flat[f"+0x{index + 16:02x}"] = m.MANAGER
+        flat[f"+0x{index + 24:02x}"] = m.INVOKER
+        seen = []
+        out = m.copy_record({}, flat)
+        for off in offsets:
+            member = out[f"+0x{off:02x}"]
+            live = index == off
+            check("manager qword selects member", member["manager"] ==
+                  (m.MANAGER if live else None))
+            check("invoker read only for a live manager",
+                  (f"+0x{off + 24:02x}" in seen) == live and
+                  member["invoker"] == (m.INVOKER if live else None))
+
+
 def test_copy_record():
     src = _record_with_members(0, 1, 0x2000)
     out = {}
@@ -89,7 +134,7 @@ def test_copy_record():
     check("copy leaves member 4 empty", out["+0x88"]["invoker"] is None)
     check("copy type", out["+0xa8"] == 22)
     check("copy verification", out["+0xac"] == 1)
-    check("copy flags", out["+0xb0"] == 0x2000)
+    check("copy flags", out["+0xb0"] == 0x2400)
     check("copy never writes padding", "+0x04" not in out)
 
 
@@ -576,6 +621,7 @@ def main():
     test_builder_layout()
     test_builder_temp_cleanup_noop()
     test_manager_ops()
+    test_builder_to_copy()
     test_copy_record()
     test_copy_record_valid_inline_members()
     test_status_move()

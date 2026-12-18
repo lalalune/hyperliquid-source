@@ -1,0 +1,124 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "source_sha256": "a9c5a8cb8ea68f6b02bac965acbac755b115f8e010209aacba5955c8e23de014",
+  "body_sha256": "c2e8992764d754eb03465f84bb78ba53aa20480fa5d2be8a1732146a59ab4ccf",
+  "extent": [
+    "0x58603e0",
+    "0x5860563"
+  ],
+  "bytes": 387,
+  "instructions": 104,
+  "visited_instructions": 92,
+  "unvisited": [
+    "0x5860460",
+    "0x5860463",
+    "0x5860466",
+    "0x5860469",
+    "0x586046e",
+    "0x586054a",
+    "0x586054d",
+    "0x5860550",
+    "0x5860553",
+    "0x5860555",
+    "0x586055b",
+    "0x586055e"
+  ],
+  "cases": 584,
+  "lazy_cases": 35,
+  "failure_boundary_controls": [
+    {
+      "length": 0,
+      "allocate": false,
+      "call": [
+        105772184,
+        [
+          1,
+          2,
+          6655295901103053916
+        ]
+      ]
+    },
+    {
+      "length": 5,
+      "allocate": false,
+      "call": [
+        105772184,
+        [
+          1,
+          12,
+          6655295901103053916
+        ]
+      ]
+    },
+    {
+      "length": 4611686018427387903,
+      "allocate": true,
+      "call": [
+        105772184,
+        [
+          0,
+          9223372036854775808,
+          4611686018427387903
+        ]
+      ]
+    },
+    {
+      "length": 9223372036854775807,
+      "allocate": true,
+      "call": [
+        105772320,
+        [
+          105582624,
+          268435456,
+          9223372036854775807
+        ]
+      ]
+    }
+  ],
+  "negative_rust_controls": {
+    "uppercase": 479,
+    "wrong-prefix": 584,
+    "reverse-high": 551,
+    "drop-last": 583
+  },
+  "target_mutation_rejected": true,
+  "raw_byte_identity_claim": false,
+  "normalization_masks": [],
+  "relocations": [
+    {
+      "slot": "0x64df480",
+      "type": 8,
+      "addend": "0x6355830"
+    },
+    {
+      "slot": "0x64df498",
+      "type": 8,
+      "addend": "0x141e264"
+    },
+    {
+      "slot": "0x64df4a0",
+      "type": 8,
+      "addend": "0x635de30"
+    },
+    {
+      "slot": "0x64df520",
+      "type": 8,
+      "addend": "0x1681da0"
+    },
+    {
+      "slot": "0x64dfa60",
+      "type": 8,
+      "addend": "0x6500098"
+    },
+    {
+      "slot": "0x64dfa68",
+      "type": 8,
+      "addend": "0x5cadd50"
+    }
+  ],
+  "caller": "0x531cd88",
+  "rustc": "rustc 1.95.0 (59807616e 2026-04-14)",
+  "capstone": "5.0.7",
+  "two_build_rlib_sha256": "ffcbe3e8f485ea930fa1a02f0856099fcb3d344850bfeeecb93d2c86cf662702",
+  "output_sha256": "5527c130c692970983f7d6877f28270e2085a363f1f5d5656fe9df3a2b670277"
+}

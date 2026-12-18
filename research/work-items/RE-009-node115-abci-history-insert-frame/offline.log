@@ -1,0 +1,16 @@
+$ python3 -B research/work-items/RE-009-node115-abci-history-insert-frame/verify.py
+RE-009 #3923 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+0x2dbe650 extent mismatch 1291 1279 b7379302574d032560f9175431288304a711e8dc57c38021cccc063fc475e19d 491d8cbbce43c144dcd56a038aaf10c353033d5f02a98e0e6b2e4831187e7b9c
+297 instructions, 28 internal branches, 21 external fields
+0x2dbe65a 4881ecf8000000 4881ecd8000000 sub rsp, 0xf8 rsp, 0xd8
+0x2dbe9e0 488dbc24d8000000 488d7c2410 lea rdi, [rsp + 0xd8] rdi, [rsp + 0x10]
+0x2dbe9f7 4883bc24d800000000 48837c241000 cmp qword ptr [rsp + 0xd8], 0 qword ptr [rsp + 0x10], 0
+0x2dbe9ff 4c8bb424e0000000 4c8b742418 mov r14, qword ptr [rsp + 0xe0] r14, qword ptr [rsp + 0x18]
+0x2dbea04 488b8424e8000000 488b442420 mov rax, qword ptr [rsp + 0xe8] rax, qword ptr [rsp + 0x20]
+0x2dbea19 4881c4f8000000 4881c4d8000000 add rsp, 0xf8 rsp, 0xd8
+62/31 control 1291 530ad7e361173c7d6694cca5c2b209fb346e7bcb02b251a9463f1ff77bee615e
+rejected threshold 0x2dbe685
+rejected branch 0x2dbe691
+rejected opcode 0x2dbe650
+rejected call 37171455
+exit 0

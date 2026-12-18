@@ -1,0 +1,46 @@
+Task RE-001, issue #3914, worker 39, round 5. Static node #115 only.
+SHA-256 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+All commands ran through ./run in the assigned remote checkout.
+
+Initial git fetch origin main: PASS.
+Clean status confirmed; git switch -c codex/verified-round5-39 origin/main: PASS.
+Source baseline 32d4ba6fa2cf17f1b34236bc2c0768b15e0d7b8d.
+Prior branches preserved; git log --all --grep=3914 inspected.
+Final precommit fetch: PASS, origin/main 8e5c836fd428db0278924fae5cbf56552a7730f4.
+git grep -l 4215360 origin/main -- 'research/work-items/**/README.md':
+  prior tag3-net, loc-edge-42155ee, gate-callee only; no new overlapping reconstruction.
+Local catalogue windows overlapping [0x4215360,0x42155fb): none.
+Seed catalogue: zero entries; matching #115 digest.
+
+make doctor verify > work/worker39-doctor-verify.log 2>&1: PASS, exit 0.
+Doctor: analysis_ready true, exact_rebuild_ready false.
+Verify: artifact hashes/signatures/pins/imports passed;
+9951 existing manifests and 72233 entries verified, with 2651 grandfathered entries.
+make reproduce > work/worker39-round5-reproduce.log 2>&1: PASS, exit 0.
+Both retained inventories reproduced; no captured target execution.
+
+Initial 9920-case replay generated a PASS record. The controller invocation
+returned exit 1 without output; remote log readback showed PASS. No cause
+was reported; this is not counted as a successful controller invocation.
+Mutation evaluator was then extended to interpret all inverted conditions;
+unsupported-instruction/assertion errors no longer count as mutation kills.
+Quotient boundary fixtures were extended.
+python3 -B research/work-items/RE-001-i3914-l1-shared-ownership-paired-valuation/replay.py --write
+  > work/worker39-paired-tightened.log 2>&1: PASS, exit 0.
+12580 cases in each of two fresh, sequential builds; 179/182 instructions
+reached, 3 proven-unreachable error-code-2 instructions. Seven semantic
+mutations rejected by changed outputs; two invalid FDE boundaries rejected.
+
+Tool versions: Python 3.12.3; Capstone 5.0.7; pyelftools 0.33;
+GNU readelf (GNU Binutils for Ubuntu) 2.42;
+rustc 1.95.0 (59807616e 2026-04-14).
+Rust commands: rustc --edition=2021 -C opt-level=0 model.rs -o <work>/model-0;
+then the same with opt-level=2 and model-2. Actual paths derive from packet
+location; no network, Cargo dependency installation, or target executable runs.
+Full suite and catalogue validation remain with the coordinator.
+
+Final default replay:
+python3 -B research/work-items/RE-001-i3914-l1-shared-ownership-paired-valuation/replay.py
+  > research/work-items/RE-001-i3914-l1-shared-ownership-paired-valuation/offline.log 2>&1
+PASS, exit 0; 12580 cases at both optimization levels; all saved records
+and original disassembly reproduce without --write.

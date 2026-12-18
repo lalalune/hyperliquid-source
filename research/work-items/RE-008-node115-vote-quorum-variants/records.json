@@ -1,0 +1,305 @@
+{
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "toolchain": "rustc 1.95.0",
+ "note": "bodies.bin holds harness bodies with every relocation field zeroed; no #115 bytes are copied into it",
+ "records": [
+  {
+   "start": 42638192,
+   "end": 42638753,
+   "start_va": "0x28a9b70",
+   "label": "Votes<Digest, Voter, ()>::quorum, address rule in another crate (0x28a9b70)",
+   "component": "l1-shared",
+   "context": "called by 0x28b02b0, reached from the vote_global action",
+   "call_sites": [
+    "0x28b149d",
+    "0x28b1525"
+   ],
+   "source_symbol": "_ZN17vote_quorum_probe22Votes$LT$A$C$B$C$V$GT$6quorum17h84f3b4ad488436d6E",
+   "source_offset": 0,
+   "source_body_sha256": "9c5da324574fbf0037cf5383bfa8a09de56e37cf93855a1eb791bdb0b15a86be",
+   "target_body_sha256": "bc2cfb7057aa4f61cad2f504ed40f69d76ad9e5d58f57e291bb91e4ba3106383",
+   "comparison": {
+    "bytes": 561,
+    "raw_equal_bytes": 522,
+    "relocation_bytes": 40,
+    "non_relocation_bytes": 521,
+    "equal_non_relocation_bytes": 521,
+    "raw_equal": false,
+    "relocation_qualified": true
+   },
+   "destinations": [
+    "+0xdc code _ZN120_$LT$alloc..collections..btree..set..BTreeSet$LT$T$GT$$u20$as$u20$core..iter..traits..collect..FromIterator$LT$T$GT$$GT$9from_iter17h6f2ca682154bd884E -> 0x22c0240 (1123 B)",
+    "+0xec code _ZN17vote_quorum_probe15sets_has_quorum17h9624a3143dda25abE -> 0x36c7f70 (1204 B)",
+    "+0xf8 code _ZN99_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17hfb8af7edc082777aE -> 0x246fa80 (849 B)",
+    "+0x1d7 code _ZN120_$LT$alloc..collections..btree..set..BTreeSet$LT$T$GT$$u20$as$u20$core..iter..traits..collect..FromIterator$LT$T$GT$$GT$9from_iter17h5e85e1a81a743354E -> 0x22bc500 (1177 B)",
+    "+0x1e6 got _ZN4base9ext_share17hface7849d59d37abE -> slot 0x64e0160 RELATIVE 0x14cf1d0 (1302 B)",
+    "+0x1f2 code _ZN99_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17heca6d5193764f092E -> 0x24726c0 (845 B)",
+    "+0x210 code _ZN99_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17heca6d5193764f092E -> 0x24726c0 (845 B)",
+    "+0x21f code _ZN99_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17hfb8af7edc082777aE -> 0x246fa80 (849 B)",
+    "+0x227 code _Unwind_Resume -> PLT stub 0x63f0a50 of the same dynamic symbol",
+    "+0x22d got _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup -> slot 0x64df4c0 RELATIVE 0x1680cab (20 B)"
+   ],
+   "relocations": [
+    {
+     "offset": 220,
+     "type": 4,
+     "width": 4,
+     "addend": 0,
+     "meaning": {
+      "kind": "code",
+      "symbol": "_ZN120_$LT$alloc..collections..btree..set..BTreeSet$LT$T$GT$$u20$as$u20$core..iter..traits..collect..FromIterator$LT$T$GT$$GT$9from_iter17h6f2ca682154bd884E",
+      "addend": -4
+     }
+    },
+    {
+     "offset": 236,
+     "type": 4,
+     "width": 4,
+     "addend": 0,
+     "meaning": {
+      "kind": "code",
+      "symbol": "_ZN17vote_quorum_probe15sets_has_quorum17h9624a3143dda25abE",
+      "addend": -4
+     }
+    },
+    {
+     "offset": 248,
+     "type": 4,
+     "width": 4,
+     "addend": 0,
+     "meaning": {
+      "kind": "code",
+      "symbol": "_ZN99_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17hfb8af7edc082777aE",
+      "addend": -4
+     }
+    },
+    {
+     "offset": 471,
+     "type": 4,
+     "width": 4,
+     "addend": 0,
+     "meaning": {
+      "kind": "code",
+      "symbol": "_ZN120_$LT$alloc..collections..btree..set..BTreeSet$LT$T$GT$$u20$as$u20$core..iter..traits..collect..FromIterator$LT$T$GT$$GT$9from_iter17h5e85e1a81a743354E",
+      "addend": -4
+     }
+    },
+    {
+     "offset": 486,
+     "type": 9,
+     "width": 4,
+     "addend": 0,
+     "meaning": {
+      "kind": "got",
+      "symbol": "_ZN4base9ext_share17hface7849d59d37abE",
+      "addend": -4
+     }
+    },
+    {
+     "offset": 498,
+     "type": 4,
+     "width": 4,
+     "addend": 0,
+     "meaning": {
+      "kind": "code",
+      "symbol": "_ZN99_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17heca6d5193764f092E",
+      "addend": -4
+     }
+    },
+    {
+     "offset": 528,
+     "type": 4,
+     "width": 4,
+     "addend": 0,
+     "meaning": {
+      "kind": "code",
+      "symbol": "_ZN99_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17heca6d5193764f092E",
+      "addend": -4
+     }
+    },
+    {
+     "offset": 543,
+     "type": 4,
+     "width": 4,
+     "addend": 0,
+     "meaning": {
+      "kind": "code",
+      "symbol": "_ZN99_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17hfb8af7edc082777aE",
+      "addend": -4
+     }
+    },
+    {
+     "offset": 551,
+     "type": 4,
+     "width": 4,
+     "addend": 0,
+     "meaning": {
+      "kind": "code",
+      "symbol": "_Unwind_Resume",
+      "addend": -4
+     }
+    },
+    {
+     "offset": 557,
+     "type": 9,
+     "width": 4,
+     "addend": 0,
+     "meaning": {
+      "kind": "got",
+      "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+      "addend": -4
+     }
+    }
+   ]
+  },
+  {
+   "start": 42639440,
+   "end": 42640238,
+   "start_va": "0x28aa050",
+   "label": "Votes<Address, Address, Sig>::quorum (0x28aa050)",
+   "component": "consensus",
+   "context": "called by 0x28b1ab0, reached from the consensus state machine 0x2e098e0 through 0x2cc00c0",
+   "call_sites": [
+    "0x28b28b9",
+    "0x28b296e"
+   ],
+   "source_symbol": "_ZN17vote_quorum_probe22Votes$LT$A$C$B$C$V$GT$6quorum17ha5cd67fa3513c9d2E",
+   "source_offset": 561,
+   "source_body_sha256": "eff591d9312a5800dc00e470d4d1b781b1200feaab1a90257f34b050e8f10cc2",
+   "target_body_sha256": "187d3b2dbdd3d97db93069a3a65b0f23953df0a156df0172b328ef6cb31a6595",
+   "comparison": {
+    "bytes": 798,
+    "raw_equal_bytes": 758,
+    "relocation_bytes": 40,
+    "non_relocation_bytes": 758,
+    "equal_non_relocation_bytes": 758,
+    "raw_equal": false,
+    "relocation_qualified": true
+   },
+   "destinations": [
+    "+0xe7 code _ZN120_$LT$alloc..collections..btree..set..BTreeSet$LT$T$GT$$u20$as$u20$core..iter..traits..collect..FromIterator$LT$T$GT$$GT$9from_iter17hafde2c594de70b4fE -> 0x22bdfa0 (1177 B)",
+    "+0xf3 got _ZN4base9ext_weigh17hee1e0c36aa4b99e1E -> slot 0x64e6a98 RELATIVE 0x4d3e1a0 (365 B)",
+    "+0x167 code _ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$10dying_next17hfbc128d8bb7ec1a6E.llvm.9565755460881510186 -> 0x2447f90 (938 B)",
+    "+0x254 code _ZN120_$LT$alloc..collections..btree..set..BTreeSet$LT$T$GT$$u20$as$u20$core..iter..traits..collect..FromIterator$LT$T$GT$$GT$9from_iter17hafde2c594de70b4fE -> 0x22bdfa0 (1177 B)",
+    "+0x262 code _ZN17vote_quorum_probe16share_has_quorum17h5c4ddd953daface6E -> 0x2738a80 (511 B)",
+    "+0x2d7 code _ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$10dying_next17hfbc128d8bb7ec1a6E.llvm.9565755460881510186 -> 0x2447f90 (938 B)",
+    "+0x2fd code _ZN99_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17h0aba13d4865c2c62E -> 0x246e3a0 (139 B)",
+    "+0x30c code _ZN99_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17h0aba13d4865c2c62E -> 0x246e3a0 (139 B)",
+    "+0x314 code _Unwind_Resume -> PLT stub 0x63f0a50 of the same dynamic symbol",
+    "+0x31a got _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup -> slot 0x64df4c0 RELATIVE 0x1680cab (20 B)"
+   ],
+   "relocations": [
+    {
+     "offset": 231,
+     "type": 4,
+     "width": 4,
+     "addend": 0,
+     "meaning": {
+      "kind": "code",
+      "symbol": "_ZN120_$LT$alloc..collections..btree..set..BTreeSet$LT$T$GT$$u20$as$u20$core..iter..traits..collect..FromIterator$LT$T$GT$$GT$9from_iter17hafde2c594de70b4fE",
+      "addend": -4
+     }
+    },
+    {
+     "offset": 243,
+     "type": 9,
+     "width": 4,
+     "addend": 0,
+     "meaning": {
+      "kind": "got",
+      "symbol": "_ZN4base9ext_weigh17hee1e0c36aa4b99e1E",
+      "addend": -4
+     }
+    },
+    {
+     "offset": 359,
+     "type": 4,
+     "width": 4,
+     "addend": 0,
+     "meaning": {
+      "kind": "code",
+      "symbol": "_ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$10dying_next17hfbc128d8bb7ec1a6E.llvm.9565755460881510186",
+      "addend": -4
+     }
+    },
+    {
+     "offset": 596,
+     "type": 4,
+     "width": 4,
+     "addend": 0,
+     "meaning": {
+      "kind": "code",
+      "symbol": "_ZN120_$LT$alloc..collections..btree..set..BTreeSet$LT$T$GT$$u20$as$u20$core..iter..traits..collect..FromIterator$LT$T$GT$$GT$9from_iter17hafde2c594de70b4fE",
+      "addend": -4
+     }
+    },
+    {
+     "offset": 610,
+     "type": 4,
+     "width": 4,
+     "addend": 0,
+     "meaning": {
+      "kind": "code",
+      "symbol": "_ZN17vote_quorum_probe16share_has_quorum17h5c4ddd953daface6E",
+      "addend": -4
+     }
+    },
+    {
+     "offset": 727,
+     "type": 4,
+     "width": 4,
+     "addend": 0,
+     "meaning": {
+      "kind": "code",
+      "symbol": "_ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$10dying_next17hfbc128d8bb7ec1a6E.llvm.9565755460881510186",
+      "addend": -4
+     }
+    },
+    {
+     "offset": 765,
+     "type": 4,
+     "width": 4,
+     "addend": 0,
+     "meaning": {
+      "kind": "code",
+      "symbol": "_ZN99_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17h0aba13d4865c2c62E",
+      "addend": -4
+     }
+    },
+    {
+     "offset": 780,
+     "type": 4,
+     "width": 4,
+     "addend": 0,
+     "meaning": {
+      "kind": "code",
+      "symbol": "_ZN99_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17h0aba13d4865c2c62E",
+      "addend": -4
+     }
+    },
+    {
+     "offset": 788,
+     "type": 4,
+     "width": 4,
+     "addend": 0,
+     "meaning": {
+      "kind": "code",
+      "symbol": "_Unwind_Resume",
+      "addend": -4
+     }
+    },
+    {
+     "offset": 794,
+     "type": 9,
+     "width": 4,
+     "addend": 0,
+     "meaning": {
+      "kind": "got",
+      "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+      "addend": -4
+     }
+    }
+   ]
+  }
+ ]
+}

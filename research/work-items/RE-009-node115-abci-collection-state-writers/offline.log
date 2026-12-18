@@ -1,0 +1,66 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+$ python3 research/work-items/RE-009-node115-abci-collection-state-writers/check.py --out SCRATCH
+node 115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+ 477 B   9 relocations _ZN10serde_core3ser10Serializer11collect_seq17h0f8e7631dd02d2e9E
+       census ['0x25829a0']
+       0x25829a0 collect_seq of u64 into compact JSON: 441 of 441 bytes outside relocation fields equal, 443 raw-equal of 477
+3334 B  51 relocations _ZN10serde_core3ser10Serializer11collect_seq17h5587107cda142a7cE
+       census []
+5384 B  88 relocations _ZN10serde_core3ser10Serializer11collect_seq17h9743e3cb46ab285eE
+       census []
+1752 B  30 relocations _ZN2fu11write_value17habf913619872a93fE
+       census ['0x26a4290']
+       0x26a4290 write_value of (u64, &&map), 80-byte rows: 1632 of 1632 bytes outside relocation fields equal, 1637 raw-equal of 1752
+1181 B  17 relocations _ZN2fu11write_value17had3c6ec651fa9110E
+       census ['0x26a5100', '0x26a6650']
+       0x26a5100 write_value of &map, 96-byte rows: 1113 of 1113 bytes outside relocation fields equal, 1117 raw-equal of 1181
+       0x26a6650 write_value of &map, 96-byte rows: 1113 of 1113 bytes outside relocation fields equal, 1117 raw-equal of 1181
+1752 B  30 relocations _ZN2fu11write_value17hd9c89f82a44c0ec2E
+       census ['0x26a5890', '0x26a5f70']
+       0x26a5890 write_value of (u64, &&map), 96-byte rows: 1632 of 1632 bytes outside relocation fields equal, 1638 raw-equal of 1752
+       0x26a5f70 write_value of (u64, &&map), 96-byte rows: 1632 of 1632 bytes outside relocation fields equal, 1637 raw-equal of 1752
+1181 B  17 relocations _ZN2fu11write_value17hf47ce8350a5809ddE
+       census ['0x26a4970']
+       0x26a4970 write_value of &map, 80-byte rows: 1113 of 1113 bytes outside relocation fields equal, 1117 raw-equal of 1181
+ 250 B   1 relocations _ZN9rmp_serde6encode11write_named17h136839894fb23851E
+       census []
+ 250 B   1 relocations _ZN9rmp_serde6encode11write_named17h7fed10691f3382afE
+       census []
+ 805 B  10 relocations _ZN9rmp_serde6encode11write_named17hcca04ea6e02a5653E
+       census ['0x2299b30', '0x2299e60']
+       0x2299b30 rmp_serde write_named of (u64, &&map), 96-byte rows: 765 of 765 bytes outside relocation fields equal, 769 raw-equal of 805
+       0x2299e60 rmp_serde write_named of (u64, &&map), 96-byte rows: 765 of 765 bytes outside relocation fields equal, 769 raw-equal of 805
+ 805 B  10 relocations _ZN9rmp_serde6encode11write_named17hf44c4c370ba2c906E
+       census ['0x229a190']
+       0x229a190 rmp_serde write_named of (u64, &&map), 80-byte rows: 765 of 765 bytes outside relocation fields equal, 768 raw-equal of 805
+  43 B   2 relocations _ZN4core3ptr72drop_in_place$LT$app..SmallMap$LT$u64$C$$u5b$u64$u3b$$u20$9$u5d$$GT$$GT$17hd7a9538092bbc139E
+       census ['0x187fe00', '0x18a4ff0', '0x1db2d50', '0x2abb8d0', '0x2c9f0c0', '0x2de0e30', '0x2dfe120', '0x48548c0', '0x4879030', '0x4df9730', '0x563a600', '0x5a51500']
+  43 B   2 relocations _ZN4core3ptr73drop_in_place$LT$app..SmallMap$LT$u64$C$$u5b$u64$u3b$$u20$11$u5d$$GT$$GT$17hb558c9c98e06403eE
+       census ['0x18ab630', '0x1db8c90', '0x2784410', '0x2ac9460', '0x2cac170', '0x30075d0', '0x30175d0', '0x3019bc0', '0x3033d40', '0x34a3ff0', '0x34a5e80', '0x34a6370', '0x36d0250', '0x38ecd00', '0x3cfc920', '0x3d549f0', '0x3d845d0', '0x3f21da0', '0x3f464f0', '0x452d1c0']
+   3 B   0 relocations _ZN73_$LT$app..SmallMap$LT$K$C$V$GT$$u20$as$u20$serde_core..ser..Serialize$GT$9serialize17h0d5309b78185b61cE
+       census ['0x146ad60', '0x162c680', '0x163b670', '0x164c230', '0x1655140', '0x166a370', '0x2999600', '0x2ce1c50', '0x2e4bf30', '0x3b5a620', '0x4335a00', '0x4f06540', '0x5ca7750', '0x5ca8920', '0x5d006c0']
+ 219 B   1 relocations _ZN73_$LT$app..SmallMap$LT$K$C$V$GT$$u20$as$u20$serde_core..ser..Serialize$GT$9serialize17h29a705552b9e76ffE
+       census ['0x4da9a30']
+       0x4da9a30 Serialize for map: 215 of 215 bytes outside relocation fields equal, 216 raw-equal of 219
+ 233 B   1 relocations _ZN73_$LT$app..SmallMap$LT$K$C$V$GT$$u20$as$u20$serde_core..ser..Serialize$GT$9serialize17h2c567e53860aabc4E
+       census ['0x2d56e50', '0x4daa150']
+       0x4daa150 Serialize for map: 229 of 229 bytes outside relocation fields equal, 230 raw-equal of 233
+ 219 B   1 relocations _ZN73_$LT$app..SmallMap$LT$K$C$V$GT$$u20$as$u20$serde_core..ser..Serialize$GT$9serialize17h8dbe39e2d319dabaE
+       census []
+ 233 B   1 relocations _ZN73_$LT$app..SmallMap$LT$K$C$V$GT$$u20$as$u20$serde_core..ser..Serialize$GT$9serialize17he26821ad041c8a75E
+       census ['0x2d56030', '0x4da94e0']
+       0x4da94e0 Serialize for map: 229 of 229 bytes outside relocation fields equal, 230 raw-equal of 233
+   3 B   0 relocations _ZN73_$LT$app..SmallMap$LT$K$C$V$GT$$u20$as$u20$serde_core..ser..Serialize$GT$9serialize17he8e53ed8a5c18203E
+       census ['0x146ad60', '0x162c680', '0x163b670', '0x164c230', '0x1655140', '0x166a370', '0x2999600', '0x2ce1c50', '0x2e4bf30', '0x3b5a620', '0x4335a00', '0x4f06540', '0x5ca7750', '0x5ca8920', '0x5d006c0']
+  70 B   2 relocations _ZN4core3ptr45drop_in_place$LT$rmp_serde..encode..Error$GT$17h5de666f8325b0b84E
+       census ['0x26ae890', '0x36db6a0', '0x38f7430', '0x3d0aa30', '0x50f0690']
+       0x50f0690 drop glue of rmp_serde encode::Error: 62 of 62 bytes outside relocation fields equal, 62 raw-equal of 70
+bodies.bin 4139844069468fff83d17cf5e50a58f0864def123759de80bb97adee935ec47d
+records.json 09533aa978024b7e773b42c3ba7ce86d11e1eb97e90b3c8f092520cb61961bd3
+exit 0
+$ python3 research/work-items/RE-009-node115-abci-collection-state-writers/variants.py --out SCRATCH
+committed probe [(1181, ['0x26a4970']), (1181, ['0x26a5100', '0x26a6650']), (1752, ['0x26a4290']), (1752, ['0x26a5890', '0x26a5f70'])]
+iterator wrapped in each match arm [(1213, []), (1213, []), (1780, []), (1780, [])]
+second integer user removed [(1181, ['0x26a4970']), (1181, ['0x26a5100', '0x26a6650']), (1686, []), (1686, [])]
+tuple holds the map reference, not a reference to it [(1181, ['0x26a4970']), (1181, ['0x26a5100', '0x26a6650']), (1752, []), (1752, ['0x26a4290'])]
+exit 0

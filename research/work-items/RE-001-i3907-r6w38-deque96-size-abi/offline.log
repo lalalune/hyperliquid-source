@@ -1,0 +1,28 @@
+debug
+
+running 6 tests
+test tests::count_prefix_boundaries ... ok
+test tests::empty_and_integer_boundaries ... ok
+test tests::partial_state_boundaries ... ok
+test tests::raw_32_bytes_is_not_four_varints ... ok
+test tests::record_abi ... ok
+test tests::split_order_and_size ... split cases=3416
+ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+
+
+release
+
+running 6 tests
+test tests::count_prefix_boundaries ... ok
+test tests::empty_and_integer_boundaries ... ok
+test tests::partial_state_boundaries ... ok
+test tests::raw_32_bytes_is_not_four_varints ... ok
+test tests::record_abi ... ok
+test tests::split_order_and_size ... split cases=3416
+ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+PASS static FDE/CFG/xrefs, 14 byte controls, two ABI builds, 6 compiled counterexamples

@@ -8,16 +8,56 @@ original ELF virtual addresses. The captured node was only read, never executed.
 
 The node serializes its `Action` enum through eleven compiled copies: two compact JSON,
 three indented JSON and six MessagePack. One independent Rust description of the payload
-types, `src/node115-alt-trading-action-serialize`, compiles to bodies equal to 4,057 whole
-`.text` functions (2,096,399 bytes) outside their relocation fields.
+types, `src/node115-alt-trading-action-serialize`, compiles to bodies equal to 4,114 whole
+`.text` functions (2,199,174 bytes) outside their relocation fields.
 
 | Source of the body | Functions | Bytes |
 | --- | ---: | ---: |
-| `Serialize` of a payload type written here | 1,234 | 946,847 |
-| generic of serde, serde_json 1.0.154 or rmp-serde 1.3.0 | 2,823 | 1,149,552 |
+| `Serialize` of a payload type written here | 1,245 | 1,026,548 |
+| generic of serde, serde_json 1.0.154 or rmp-serde 1.3.0 | 2,869 | 1,172,626 |
 
-Raw equality is 1,897,791 of 2,096,399 bytes. Other packets already hold some of these
-functions. This packet registers the 2,719 that no other packet holds, 1,577,007 bytes.
+Raw equality is 1,990,913 of 2,199,174 bytes. Other packets already hold some of these
+functions. This packet registers 2,239 windows (1,154,757 bytes) that no other packet holds; copies whose
+callees differ are left out as the reuse callee audit decides (see below).
+
+### `SpotDeployAction` and the token writer (2026-12-17)
+
+The 11 `SpotDeployAction` serializers (0x28c66b0, 0x28c8010, 0x28c9a60, 0x28cb4b0, 0x3b57270, 0x3b58cc0, 0x3b5a630,
+0x53855a0, 0x5386ff0, 0x5388950, 0x538a2b0; 72,543 B, 64,928 B raw-equal) now match. Seven are registered here;
+0x53855a0, 0x5386ff0, 0x5388950 and 0x538a2b0 were registered meanwhile from RE-005-i3912-spot-deploy-json and -rmp. Two things were wrong:
+
+- `registerToken2.spec` is `Unvalidated<TokenSpec>`, not `TokenSpec`. The target writes that field through
+  0x50ae220, 0x467db30 or 0x25c66b0 (442 B each), which box the `TokenSpec` content into
+  `Content::NewtypeStruct("Unvalidated", ..)` (`lea rcx` to "Unvalidated", length 11, at +0x80). JSON hides the
+  wrapper; only the buffered writer shows it. With the plain type LLVM built that writer into
+  `SpotDeployAction::serialize`; with the wrapper it stays a call, as in the target.
+- The buffered token writer `<Unvalidated<Token>>::serialize::<ContentSerializer>` (0x50ba9f0, 0x469a670, 253 B,
+  [RE-005-node115-unvalidated-token-content](../RE-005-node115-unvalidated-token-content/README.md)) takes its argument
+  by pointer and is not built into its callers in two of the three modules. Pre-link IR (`thin-lto-input.bc`, 2 units)
+  showed why our builds differed: every direct caller of that instance was in one codegen unit, so rustc made it
+  internal, LLVM promoted the argument to a value, and the callers loaded the number (`mov rsi, [r14+8]` where the
+  target has `mov rsi, r14`). When the unit that holds `SpotDeployAction` calls it directly instead, ThinLTO imports
+  and inlines it. The target behaves as if a third unit also called it. The harness feature `separate-unit` adds
+  exactly that: `harness/src/separate.rs` writes `Direct<Unvalidated<Token>>` (a generic transparent wrapper; the MIR
+  inliner resolves a plain wrapper and then calls the inner writer instead) and holds 200 filler functions, so that
+  rustc never merges that module with the payloads. Built with 4 and 3 codegen units, it gives the pointer form. The
+  third module of the target (0x28c66b0, 0x28c8010, 0x28c9a60, 0x28cb4b0) has the by-value form of the plain 3-unit build.
+
+Inference, not established: in #115 the token writer has callers in more than two codegen units. Which crates or
+modules those are is unknown; the filler module is a build device, not a claim about the node source.
+
+The new record has 59 functions (103,879 B) that the one before lacked, and lacks two of its functions:
+`StartFeeTrialAction::serialize` 0x36ab130 (814 B) and a `SerializeStruct::serialize_field` 0x520cef0 (290 B) come out of
+none of the 13 builds, nor out of 18 scratch builds with other unit limits. Their windows are withdrawn, because the
+corrected source does not reproduce them.
+
+Copies found since the [reuse callee audit](../RE-005-node115-reuse-callee-audit/README.md) are judged here with its
+comparison (`reuse_withdrawn()`), library records included. The audit judged the first record and keeps it in
+`snapshot/first-serializer-record.json`. A new copy whose callees differ from those of the lowest copy is left out,
+with one exception: a payload serializer identified by its own literals (variant names and keys) is registered, and its
+label says "same compiled body as a lower copy, but some callees differ: another serializer". Five windows carry it,
+three of them `SpotDeployAction` copies: compact and indented JSON and the two MessagePack forms call different writers
+from the same code. 17 new copies (library generics and records known only through a caller) are left out.
 
 ### Correction of the first record
 
@@ -109,7 +149,7 @@ These choices were tested by compiling both ways. Only the stated one gives the 
 
 rustc merges codegen units down to a limit, which decides what LLVM inlines and shares. The
 node has these serializers in several crates, merged differently. No limit gives all of them,
-so the harness is compiled with six limits, and with five for `inline-maps`. Each match comes whole from one build.
+so the harness is compiled with six limits, with five for `inline-maps` and with two for `separate-unit`. Each match comes whole from one build.
 
 The target's field writers take the key as an argument because other types of the node use them too. With the
 payloads alone, LLVM builds the key into every writer that has one user. The harness binary `shared` therefore also
@@ -137,8 +177,7 @@ vectors only and two with wider ones.
 - Every `Action` variant has a payload type now. The `Action` enum itself matches in seven functions,
   `VoteGlobalAction` (114 variants) and `CSignerAction` in eight, `Hip3DeployAction`, `UserOutcomeAction` and
   `SpotUserAction` in eleven, `OutcomeDeployOperation` and `ValidatorL1VoteAction` in five.
-- `SpotDeployAction` matches in no copy: the target passes `Unvalidated<Token>` by value there, which no build
-  here does. Its payload types below it do match.
+- `SpotDeployAction` matches in all 11 copies since 2026-12-17 (see the section of that date).
 - The fourth word of `EvmBytes` stands in for a shared buffer. The leverage type is
   non-zero here because its position needs a niche; the real constraint is unknown.
 - `hex.rs` stands in for impl-serde 0.4.0. Its `serialize_uint` and `serialize_raw` compile to

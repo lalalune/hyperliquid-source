@@ -1,0 +1,64 @@
+RE-009 #3923; static target comparison; no captured binary execution
+Target SHA-256 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Source checkout b7afab26968638c5f50e58fd5f8796fe725a398a
+$ make doctor verify > work/i3923-resume-doctor-verify.log 2>&1
+PASS; analysis_ready=true; exact_rebuild_ready=false (Cargo locks, toolchain provenance and complete implementation remain open).
+Pinned upstream binary, signature and public key match.
+python3 tools/verify_imports.py
+Verified 39 imported files and all pinned source repositories.
+python3 tools/verify_packets.py
+Verified 9673 evidence-packet manifests and 70687 entries (2651 grandfathered rows reference no committed file).
+$ make reproduce > work/i3923-resume-reproduce.log 2>&1
+PASS
+Reproduced hl-node-115 inventory.
+Reproduced hl-visor inventory.
+$ python3 -B research/work-items/RE-009-i3923-abci-rebuild-retention-wrapper/replay.py --out work/retention-wrapper-final
+
+running 5 tests
+test cases::retention_cutoff_and_replacement ... ok
+test map::tests::lazy_insert_reads_the_input_only_on_a_miss ... ok
+test cases::reverse_and_interleaved_tree_boundaries ... ok
+test cases::every_flat_ring_head_and_empty_exhaustion ... ok
+test map::tests::small_and_large_entry_operations_match ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+{"full_link_identity": false, "new_helper_byte_credit": 0, "non_relocation_bytes_per_instance": 1648, "placed_equal_bytes_per_instance": 1868, "relocations_per_instance": 55, "source_bodies": 1, "source_bytes": 1868, "target_instances": 2}
+
+$ python3 research/work-items/RE-009-i3923-abci-rebuild-retention-wrapper/check_overlap.py
+{
+  "revision": "51380396669285a5593aaed6525116922d3c9dec",
+  "registry_files": 77,
+  "windows": 111762,
+  "ranges": [
+    {
+      "start": "0x5a03fa0",
+      "end": "0x5a046ec",
+      "overlaps": []
+    },
+    {
+      "start": "0x5a046f0",
+      "end": "0x5a04e3c",
+      "overlaps": []
+    }
+  ]
+}
+
+Full suite/catalogue reserved for coordinator; no gate changes.
+
+Initial git diff --cached --check rejected two disassembly lines with trailing whitespace.
+Removed trailing whitespace in the exporter and replayed successfully:
+$ python3 -B research/work-items/RE-009-i3923-abci-rebuild-retention-wrapper/replay.py --out work/retention-wrapper-clean
+
+running 5 tests
+test cases::every_flat_ring_head_and_empty_exhaustion ... ok
+test map::tests::lazy_insert_reads_the_input_only_on_a_miss ... ok
+test cases::reverse_and_interleaved_tree_boundaries ... ok
+test cases::retention_cutoff_and_replacement ... ok
+test map::tests::small_and_large_entry_operations_match ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+{"full_link_identity": false, "new_helper_byte_credit": 0, "non_relocation_bytes_per_instance": 1648, "placed_equal_bytes_per_instance": 1868, "relocations_per_instance": 55, "source_bodies": 1, "source_bytes": 1868, "target_instances": 2}

@@ -1,0 +1,16 @@
+target authenticated; reset 234 bytes/52 instructions within 2473-byte owner
+source 283 bytes/67 instructions; two identical fresh builds; complete selected-region structural comparison
+byte controls: 513 rejected / 517; equivalent normalized instructions accepted: [['target', '0x7f'], ['target', '0xa4'], ['target', '0xd9'], ['source', '0xa9']]; 4 relocation-kind controls rejected
+3 direct reset entries plus invalid-successor fallthrough; 5 target LSDA boundary controls; both source iterator calls route to index replacement
+
+running 3 tests
+test tests::index_released_queue_retained ... ok
+test tests::native_layout ... ok
+test tests::unwind_installs_empty_index_but_preserves_queue ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+compiled retain_index mutant rejected
+compiled release_queue mutant rejected
+PASS: bounded structural proof; no full FDE, byte identity or gate claim

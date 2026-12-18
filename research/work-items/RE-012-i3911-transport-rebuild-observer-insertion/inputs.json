@@ -1,0 +1,110 @@
+{
+  "reference_commit": "75ac873a2a21732445f18a81b10253ae1b1e398e",
+  "artifact_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "focused_windows": [
+    {
+      "id": "node115-fp-tcp-client-5ab2e60",
+      "label": "TcpClient write poll (0x5ab2e60)",
+      "component": "transport",
+      "target": "node115",
+      "start": 95104608,
+      "end": 95107661,
+      "target_body_sha256": "fe2f33611b4eae18a0e1d42f649af2c51803da6e22d2726c7f80f6dd0832333e",
+      "source": {
+        "path": "research/work-items/RE-012-node115-chunk-write/rebuilt.hex",
+        "encoding": "hex",
+        "offset": 1418,
+        "body_sha256": "45a025e38f2ebd47725e0a4cdb1143db6887cd0e6d09044f4671c21791c41882",
+        "length": 2968
+      },
+      "source_kind": "first-party rebuild",
+      "boundary_basis": "Complete #115 .eh_frame FDE and Rust ThinLTO STT_FUNC with caller or table binding",
+      "evidence": "research/work-items/RE-012-node115-chunk-write/records.json",
+      "comparison_mode": "extent-mismatch"
+    },
+    {
+      "id": "node115-fp-chunk-write-5ab5be0",
+      "label": "TCP write body poll (0x5ab5be0)",
+      "component": "transport",
+      "target": "node115",
+      "start": 95116256,
+      "end": 95120604,
+      "target_body_sha256": "ddfa8fe39cb056654cfb49807c4c77424dce7be6e0eab7b97e050e74fadc8186",
+      "source": {
+        "path": "research/work-items/RE-012-node115-tcp-write-polls/write-body.placed.hex",
+        "encoding": "hex",
+        "offset": 0,
+        "length": 4348,
+        "body_sha256": "ddfa8fe39cb056654cfb49807c4c77424dce7be6e0eab7b97e050e74fadc8186"
+      },
+      "source_kind": "first-party clean-room rebuild (relocations placed)",
+      "boundary_basis": "Complete #115 .eh_frame FDE and Rust 1.95.0 ThinLTO STT_FUNC; 111 relocation fields placed (1 with linker TLS relaxation) with one-to-one referent binding, equal LSDA call-site table (43 rows)",
+      "evidence": "research/work-items/RE-012-node115-tcp-write-polls/records.json",
+      "relocations": null,
+      "prior_candidate": {
+        "id": "node115-fp-chunk-write-5ab5be0",
+        "label": "TCP write body poll (0x5ab5be0)",
+        "component": "transport",
+        "target": "node115",
+        "start": 95116256,
+        "end": 95120604,
+        "target_body_sha256": "ddfa8fe39cb056654cfb49807c4c77424dce7be6e0eab7b97e050e74fadc8186",
+        "source": {
+          "path": "research/work-items/RE-012-node115-chunk-write/rebuilt.hex",
+          "encoding": "hex",
+          "offset": 4386,
+          "body_sha256": "15b810822f64094a5c2e5e67bd18dd688b154d1cbc980600612166b3cd7548c7",
+          "length": 3819
+        },
+        "source_kind": "first-party rebuild",
+        "boundary_basis": "Complete #115 .eh_frame FDE and Rust ThinLTO STT_FUNC with TCP write or cancellation call path",
+        "evidence": "research/work-items/RE-012-node115-chunk-write/records.json",
+        "comparison_mode": "extent-mismatch"
+      }
+    },
+    {
+      "id": "node115-fp-tcp-timing-47855c0",
+      "label": "Sample TCP codec timing after counter increments (0x47855c0)",
+      "component": "transport",
+      "target": "node115",
+      "start": 74995136,
+      "end": 74996234,
+      "target_body_sha256": "d4d408bb2fa0bdb5ba0776820883bdd9ce6268bac61c7ca988c2fd3f43c358cd",
+      "source": {
+        "path": "research/work-items/RE-012-node115-lz4-timing/sampler-placement/placed.hex",
+        "encoding": "hex",
+        "offset": 0,
+        "length": 1098,
+        "body_sha256": "d4d408bb2fa0bdb5ba0776820883bdd9ce6268bac61c7ca988c2fd3f43c358cd"
+      },
+      "source_kind": "first-party rebuild",
+      "boundary_basis": "Complete #115 .eh_frame FDE, GOT slot 0x64e7798 and its four codec callers. Standalone first-party probe sample.rs, not yet the src/net-utils timing module. Non-default code generation: edition 2024, -O, LLVM nounwind inference disabled; draw, observer construction and update are opaque externals. 46 relocations placed. The net-utils build measured 837 bytes (prior candidate).",
+      "evidence": "research/work-items/RE-012-node115-lz4-timing/sampler-placement/results.json",
+      "prior_candidate": {
+        "source": {
+          "path": "research/work-items/RE-012-node115-lz4-timing/rebuilt.hex",
+          "encoding": "hex",
+          "offset": 847,
+          "body_sha256": "47dd070c78378a5c1ecc132333fa4dc0023495de0a2538a451bed22b13d424a8",
+          "length": 837
+        },
+        "source_kind": "first-party rebuild",
+        "boundary_basis": "Complete #115 .eh_frame FDE and Rust ThinLTO STT_FUNC from the LZ4 read and write paths",
+        "evidence": "research/work-items/RE-012-node115-lz4-timing/records.json",
+        "comparison_mode": "extent-mismatch"
+      },
+      "relocations": null
+    }
+  ],
+  "selected_target_registered": false,
+  "overlap_review": "Existing transport diagnostic/connect packets excluded. RE-008 observer packets describe parent and line writers; no recovery of 0x14c71f0 found. Complete target has no registered window in this snapshot.",
+  "python_packages": {
+    "capstone": "5.0.7",
+    "pyelftools": "0.33"
+  },
+  "focused_seed_record": {
+    "binary_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+    "status": "No inferred reference-address seeds. Use node115 work-item records and its authenticated FDE index.",
+    "items": []
+  }
+}

@@ -1,0 +1,28 @@
+"""RE-004 issue 3913: replay the UserFeeBucket owned-Vec rmp packet (three windows, 3762 B)."""
+import hashlib
+import subprocess
+import sys
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+PACKET = ROOT / 'research/work-items/RE-004-node115-fee-bucket-owned-rmp'
+
+
+class FeeBucketOwnedRmpTests(unittest.TestCase):
+    def test_manifest(self):
+        rows = [line.split() for line in (PACKET / 'MANIFEST.sha256').read_text().splitlines() if line.strip()]
+        self.assertGreaterEqual(len(rows), 9)
+        for digest, name in rows:
+            self.assertEqual(hashlib.sha256((PACKET / name).read_bytes()).hexdigest(), digest, name)
+
+    def test_replay(self):
+        out = subprocess.run([sys.executable, str(PACKET / 'verify.py')], cwd=ROOT,
+                             capture_output=True, text=True, check=True).stdout
+        self.assertIn('3 window(s), 3762 bytes relocation-qualified', out)
+        for n in (0x549A720, 0x28B8F50, 0x3C1E650):
+            self.assertIn(hex(n), out)
+
+
+if __name__ == '__main__':
+    unittest.main()

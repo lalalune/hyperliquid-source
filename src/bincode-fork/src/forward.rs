@@ -196,3 +196,66 @@ impl Encode for SnapshotWire {
         write_rows(e, &self.values)
     }
 }
+
+/// Wire projection of the twelve-way writer at node #115 0x542cc40.
+/// Variant names describe native tags, not recovered application meanings.
+/// A, B and R supply the separately recovered nested record encoders. This
+/// type does not promise the native boxed/Arc ownership layout or result ABI.
+/// Target correspondence is restricted to the standard little-endian varint
+/// configuration. `V11` preserves all eight bytes without float conversion.
+pub enum Envelope12<'a, A, B, R> {
+    V0(&'a A),
+    V1(&'a [u8]),
+    V2 { number: usize, fixed: &'a [u8; 32], rows: &'a [R] },
+    V3 { number: usize, fixed: &'a [u8; 32] },
+    V4(&'a B),
+    V5,
+    V6,
+    V7,
+    V8,
+    V9 { number: usize, fixed: &'a [u8; 32] },
+    V10 { number: usize, fixed: &'a [u8; 32] },
+    V11([u8; 8]),
+}
+
+impl<A: Encode, B: Encode, R: Encode> Encode for Envelope12<'_, A, B, R> {
+    fn encode<W: Writer>(&self, e: &mut EncoderImpl<W>) -> Result<(), EncodeError> {
+        match self {
+            Self::V0(value) => { e.write_u32(0)?; value.encode(e) }
+            Self::V1(bytes) => {
+                e.write_u32(1)?;
+                e.write_usize(bytes.len())?;
+                e.write_bytes(bytes)
+            }
+            Self::V2 { number, fixed, rows } => {
+                e.write_u32(2)?;
+                e.write_usize(*number)?;
+                e.write_bytes(*fixed)?;
+                e.write_usize(rows.len())?;
+                for row in *rows { row.encode(e)?; }
+                Ok(())
+            }
+            Self::V3 { number, fixed } => {
+                e.write_u32(3)?;
+                e.write_usize(*number)?;
+                e.write_bytes(*fixed)
+            }
+            Self::V4(value) => { e.write_u32(4)?; value.encode(e) }
+            Self::V5 => e.write_u32(5),
+            Self::V6 => e.write_u32(6),
+            Self::V7 => e.write_u32(7),
+            Self::V8 => e.write_u32(8),
+            Self::V9 { number, fixed } => {
+                e.write_u32(9)?;
+                e.write_usize(*number)?;
+                e.write_bytes(*fixed)
+            }
+            Self::V10 { number, fixed } => {
+                e.write_u32(10)?;
+                e.write_usize(*number)?;
+                e.write_bytes(*fixed)
+            }
+            Self::V11(bytes) => { e.write_u32(11)?; e.write_bytes(bytes) }
+        }
+    }
+}

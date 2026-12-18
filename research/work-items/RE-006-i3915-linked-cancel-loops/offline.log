@@ -1,0 +1,26 @@
+d=research/work-items/RE-006-i3915-linked-cancel-loops
+python3 -B "$d/verify.py"
+RE-006-i3915-linked-cancel-loops rustc 1.95.0 (59807616e 2026-04-14) a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+0x23def70 raw 227/250, outside RELA 226/226, 6 bindings, 22 corruptions rejected
+0x23df070 raw 248/271, outside RELA 247/247, 6 bindings, 22 corruptions rejected
+0x243a3f0 raw 26/30, outside RELA 26/26, 1 bindings, 5 corruptions rejected
+bodies.bin 03bee9b2a13d56d963c3f3027876ae7052f1980dafcb6ea7ac9ed858911a5fd1
+records.json e54090a393930cdc373b64dbb31d46f54025659d1a01b129ad591047c3a848ae
+Two clean locked builds agree. Two orderbook windows. No placement or drop glue credit.
+cargo +1.95.0 test --offline --locked --manifest-path "$d/Cargo.toml"
+   Compiling cancel-children v0.1.0 (research/work-items/RE-006-i3915-linked-cancel-loops)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.94s
+     Running unittests lib.rs (work/child/target/debug/deps/cancel_children-1f6648c744765c83)
+
+running 3 tests
+test tests::layout ... ok
+test tests::both_pass_every_id_in_order_with_reason_two ... ok
+test tests::unwind_stops_the_walk ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+   Doc-tests cancel_children
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s

@@ -11,6 +11,7 @@ description = "Node #115 EVM checkpoint hash reconstruction from sorted shard en
 path = "lib.rs"
 
 [dependencies]
+rayon = "=1.10.0"
 node115-abci = { path = "../../node115-abci" }
 node115-db = { path = ".." }
 revm-bytecode = { version = "=41.0.0", features = ["serde"] }
@@ -79,3 +80,9 @@ unicode-segmentation = { path = "../vendor/unicode-segmentation-1.13.3" }
 unicode-xid = { path = "../../node115-l1-block-number-precompile/vendor/unicode-xid-0.2.6" }
 wyz = { path = "../vendor/wyz-0.5.1" }
 zmij = { path = "../../node-runtime/vendor/zmij-1.0.23" }
+crossbeam-deque = { path = "../../net-utils/vendor/crossbeam-deque-0.8.8" }
+crossbeam-epoch = { path = "../../net-utils/vendor/crossbeam-epoch-0.9.21" }
+crossbeam-utils = { path = "../../net-utils/vendor/crossbeam-utils-0.8.23" }
+either = { path = "../../node115-risk-spot-keyed-refresh/vendor/either-1.19.0" }
+rayon = { path = "../../node115-risk-spot-keyed-refresh/vendor/rayon-1.10.0" }
+rayon-core = { path = "../../net-utils/vendor/rayon-core-1.12.1" }

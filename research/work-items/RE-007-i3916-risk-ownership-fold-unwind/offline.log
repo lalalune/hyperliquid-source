@@ -1,0 +1,16 @@
+PASS #115: 165 instructions, 5 LSDA rows, all 6 calls assigned, 4 distinct landing pads, 11 controls
+Pricing and bounds preserve original allocation; grow cleanup uses stack copy; zero capacity skips free; nonzero passes capacity*24 and flags 0.
+No captured execution; all five extent mismatches remain open.
+PASS rebuilt Rust: 636 bytes/161 instructions, 4 LSDA rows/5 calls versus target 647/165, 5 rows/6 calls
+entry-through-return: target 541, source 544, delta +3
+bounds-panic-blocks: target 30, source 25, delta -5
+grow-cleanup: target 28, source 28, delta +0
+landing-trampolines: target 4, source 2, delta -2
+shared-cleanup-and-resume: target 44, source 37, delta -7
+Both target bounds pads converge to the same cleanup; different pad addresses do not imply different ownership.
+RE-007-node115-risk-mark-collect: 0/5 complete FDEs relocation-qualified (0 raw-equal), 4059 target bytes, 0 raw-equal bytes, 0 non-relocation differences, 5 unmatched, 0 negative controls rejected
+src/node115-risk-mark-collect/Cargo.lock: OK
+src/node115-risk-mark-collect/Cargo.toml: OK
+src/node115-risk-mark-collect/px/Cargo.toml: OK
+src/node115-risk-mark-collect/px/src/lib.rs: OK
+src/node115-risk-mark-collect/src/main.rs: OK

@@ -1,0 +1,26 @@
+{
+  "base_commit": "2e068446739e6ef1ffb577b2d4774b5cbfa41ed2",
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "seed_status": {
+    "binary_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+    "status": "No inferred reference-address seeds. Use node115 work-item records and its authenticated FDE index.",
+    "items": []
+  },
+  "new_addresses": [
+    "0x6427fc8",
+    "0x6470278",
+    "0x64ac810"
+  ],
+  "duplicate_search": "rg -l 6427fc8|6470278|64ac810 research/work-items --glob *.md --glob *.py --glob *.json: no matches before new packet",
+  "scope": "Only this new packet. Prior deposit-prune work intentionally not restored. No shared source is changed.",
+  "tools": {
+    "python": "Python 3.12.3",
+    "rustc": "rustc 1.95.0 (59807616e 2026-04-14)",
+    "objdump": "GNU objdump (GNU Binutils for Ubuntu) 2.42",
+    "readelf": "GNU readelf (GNU Binutils for Ubuntu) 2.42"
+  },
+  "python_packages": {
+    "pyelftools": "0.33",
+    "capstone": "5.0.7"
+  }
+}

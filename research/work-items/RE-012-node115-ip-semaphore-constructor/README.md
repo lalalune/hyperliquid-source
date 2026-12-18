@@ -72,7 +72,7 @@ symbols). Anchors are checked exactly: `0x1548bb0`, `0x154c700`, `0x141e3a0`,
 
 | FDE start | Purpose | Bytes | Raw equal | Result |
 |---|---|---:|---:|---|
-| 0x47710e0 | Pool constructor | 1,402 | 1,196 | unmatched, same extent |
+| 0x47710e0 | Pool constructor | 1,402 | 1,244 | relocation-qualified |
 | 0x4771660 | compute closure body | 239 | 199 | relocation-qualified |
 | 0x476fee0 | closure `call_once` shim | 99 | 85 | relocation-qualified |
 | 0x4770550 | closure capture drop | 21 | 17 | relocation-qualified, already credited elsewhere |
@@ -81,13 +81,30 @@ symbols). Anchors are checked exactly: `0x1548bb0`, `0x154c700`, `0x141e3a0`,
 | 0x4770f40 | acquisition (regression) | 409 | 363 | relocation-qualified, unchanged |
 | 0x4770650 | observer drop via comparison layout | 144 | 118 | layout check only, no credit |
 
-The constructor now has the target extent, frame size (0x868) and the same
-instruction sequence. 1,194 of 1,242 non-relocation bytes are equal. All 48
-differing bytes are 24 RSP displacement fields: the two 0x260-byte regions at
-`rsp+0x140` and `rsp+0x3a0` are exchanged. After exchanging only those fields
-the body is relocation-qualified; the checker asserts this. The exchange is
-a stated residual and earns no credit. In the rebuilt IR the `create` result
-alloca precedes the copied observer; #115 implies the opposite order.
+The constructor is relocation-qualified: 1,242 of 1,242 non-relocation bytes
+are equal (1,244 raw-equal bytes; the 160 relocation bytes are masked and
+resolved). Earlier builds had the same extent, frame size (0x868) and
+instruction sequence, but 48 bytes differed in 24 RSP displacement fields:
+the two 0x260-byte regions at `rsp+0x140` and `rsp+0x3a0` were exchanged.
+
+Observation (#115, 0x47712d7..0x477137b): `create` writes its result to
+`rsp+0x3a0`, the caller stores `Some(0.8)` and the +0x25c flag there, copies
+it to `rsp+0x140` (the copy the unwind path drops while the closure box is
+allocated), and after the box moves the observer into the pool from
+`rsp+0x3a0` again. `rsp+0x140` is then reused for a 0x70-byte temporary.
+With one `.with_alert(0.8)` step the rebuild moves from the copy instead and
+reuses the `create` slot, which exchanges the regions.
+
+Inference: the acquire observer passes through two by-value builder steps.
+The snapshot writes `.with_secondary(ACQUIRE_ALERT).alerting_on()`.
+[variants.py](variants.py) rebuilds the controls in
+[variants.json](variants.json) (validation.txt has the output):
+`with_alert` twice and `with_secondary(..).with_alert(..)` give the same
+bytes; one `with_alert` step leaves the exchanged regions; the flag before
+the secondary (`alerting_on().with_secondary(..)`) changes the store order and
+fails the check. The original method names and the second step's purpose
+are not established. The compute closure 0x4771660 still uses one
+`with_alert(0.5)` step and stays relocation-qualified.
 
 The observer drop matches through the comparison layout in
 [observer-layout](observer-layout/src/lib.rs). That crate only fixes the
@@ -96,7 +113,7 @@ external observer; it is not a reconstruction of `0x1548bb0`.
 
 ## Unknowns and gaps
 
-* The exact source that orders the two observer slots; the hasher type; the
+* The original builder methods (two by-value steps are inferred); the hasher type; the
   bodies of `0x1548bb0`, `0x154c700` and the observer drop; the data bytes of
   vtable `0x6496578` and of the rebuilt vtable are not compared.
 * No caller of the profile (compute lookups, recording) is reconstructed.
@@ -118,7 +135,8 @@ the per-IP try_acquire call. All three checkers rewrite their records.json
 and rebuilt.hex byte-identically from this build (validation.txt).
 Reconciling the snapshot with the current src/net-utils module is open.
 
-The snapshot has since changed in one place: LockSite::run takes registry,
+The snapshot has since changed in two places. The acquire observer uses two
+builder steps (see Comparison). Also, LockSite::run takes registry,
 address and call site, binds the lock identity first and builds the Request
 itself, and its closure holds a reference to the request. This closes the
 lock-site wrapper 0x4774c50 (see that packet). A fresh build rewrites this

@@ -1,0 +1,10 @@
+Root replay: PASS
+Packet-directory replay: PASS
+Both replay reports identical: PASS
+make doctor verify: PASS (initial snapshot)
+make reproduce: PASS
+Subsequent make verify: PASS (repository-partial.log)
+make test: INCOMPLETE; controller interrupted during 3200-module suite, not a pass
+make catalogue-check: FAIL, pre-existing risk-tier-by-leverage records digest mismatch; affected file equals HEAD
+Packet manifest hash validation: PASS
+git diff --check and git diff --cached --check: PASS

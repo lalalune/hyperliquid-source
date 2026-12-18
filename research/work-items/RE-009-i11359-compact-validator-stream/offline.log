@@ -1,0 +1,72 @@
+Linux x86_64
+Python 3.12.3
+rustc 1.95.0 (59807616e 2026-04-14)
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+Source parent 05c432a4762ecd69e68df625ed5699d41f388175
+0caf80d338163019ff2c036e8e6b3ec036e87714ee46ef7e30ce277cb36662ff  src/hl-node/src/checkpoint_root.rs
+5dc5c8cf8390d3703d0b3b22031e1973b40b85c5ca3de553c025aac6b6d490b8  src/hl-node/src/checkpoint_root/ring_maps.rs
+34a06086162f734c0a0255f86100a742eca697e0a697c7a2b134e65493ca0e10  src/hl-node/tests/checkpoint_root.rs
+slot 48 at +0x37f0, visitor 0x3b84a10
+0x3c5d130 verified map spans, stride 48, value offset 24
+descriptor 0x6467a90, size 32, visitor 0x3c5d130
+descriptor 0x6467ab8, size 16, visitor 0x4514cf0
+descriptor 0x6465430, size 16, visitor 0x46f4560
+descriptor 0x6476bc0, size 20, visitor 0x41f8050
+descriptor 0x6477778, size 24, visitor 0x364cba0
+descriptor 0x6473ff8, size 8, visitor 0x14199b0
+descriptor 0x64679b0, size 12, visitor 0x3d5e950
+descriptor 0x64679d8, size 8, visitor 0x1419900
+descriptor 0x648ee68, size 8, visitor 0x1419900
+descriptor 0x648e1f0, size 8, visitor 0x14199b0
+FDE 0x1419900..0x14199ac 4d6794a2cc905535ac80dc33db3adf8a7e17b792ec8c6b28b867233fe4a8a554 3 checks
+FDE 0x3b84a10..0x3b84a93 cd447aeed9cdd64521b76749fdc2350e238e186b061b446d587d67d6dadd4c41 3 checks
+FDE 0x364cef0..0x364cf41 2740109b2982ed7c656b64bc94a87119d32957426d3beb763cce05b597646c05 1 checks
+FDE 0x364d040..0x364d0cd 7433281e70d8a8ea19608c39ec7e512622565de5558a7625ef8bbb86992cb399 7 checks
+FDE 0x3c5d130..0x3c5d4e7 3f6ab4d44e195f088e048011e6b3ce376eda50c4b17248ab6d8237d1ffff754b 5 checks
+FDE 0x364cba0..0x364cc05 8627e8c2cfc3a9d05bd7f584a1612c90f00fc945ec521b6ea094981498cd34e0 5 checks
+FDE 0x4514cf0..0x4514d66 240adfbfa89aa85e4e2baa56f4a794baa77bc79f9ed651504dedef74a592c0ce 7 checks
+FDE 0x46f4560..0x46f4611 573f925c5be18863333b1b1429a97d65decdbff4589946f1db16de70dbca2e4f 3 checks
+FDE 0x3d5e950..0x3d5e956 9b16049280e0b27d3fdae0e47c76f599170dc7dde0429c1270628a76a93bef30 1 checks
+FDE 0x41f8050..0x41f8056 f81ece905404f8266044762805a7a0486e8141c4ffae4bc20d7ccf6b822496e9 1 checks
+FDE 0x141b3c0..0x141b469 7d1c849c0326bed6d6a3454fa874b14d2b7709f898c1bf0c907171fb62967b10 3 checks
+option words 1 and 0
+slot 48 and slot 19 normal tree cursors agree
+test adjacent_clocks_hash_their_own_signed_epoch_and_raw_fraction ... ok
+test both_address_sets_stream_all_twenty_bytes_in_tree_order ... ok
+test compact_rows_keep_native_gaps_and_reproduce_the_reference_leaves ... ok
+test malformed_or_wrong_height_image_does_not_yield_a_report ... ok
+test funding_error_clocks_keep_independent_niches_and_duration_bits ... ok
+test guards_use_two_distinct_raw_qwords_in_native_child_order ... ok
+test empty_address_sets_are_count_only_but_missing_nodes_stay_unknown ... ok
+test every_position_agrees_with_the_pinned_writer_join ... ok
+test hyperliquidity_nested_ranges_preserve_both_option_levels_and_real_empty_vectors ... ok
+test one_materialized_flag_only_changes_its_own_capture ... ok
+test both_compact_signature_trackers_match_the_independent_raw_oracle ... ok
+test initial_usdc_amount_has_a_real_empty_leaf_and_excludes_its_neighbors ... ok
+test oh_keeps_row_counts_vector_lengths_triples_and_two_quantity_streams_separate ... ok
+test multi_sig_map_concatenates_members_but_counts_each_tree_individually ... ok
+test names_hash_stored_utf8_byte_lengths_and_ignore_unvisited_data ... ok
+test partial_cooldown_uses_the_low_dword_and_preserves_signed_zero ... ok
+test user_evm_state_orders_bool_before_time_and_rejects_malformed_flags_locally ... ok
+test reserve_accumulators_reorder_all_eight_word_columns_and_handle_absent_clocks ... ok
+test two_visited_rows_with_one_address_do_not_materialize_a_map ... ok
+test validator_stream_preserves_its_single_child_and_reverse_ordered_clock_fields ... ok
+test all_three_gas_auctions_share_the_nested_option_and_six_group_layout ... ok
+test funding_error_presence_checks_the_whole_date_word_before_clock_conversion ... ok
+test wrapped_scheduled_cancels_skip_absent_times_but_keep_all_tags_and_counts ... ok
+test local_roots_and_restart_never_supply_native_captures ... ok
+test vtg_fixture::complete_vtg_subtrees_match_both_preserved_oracles ... ok
+test both_clocks_agree_with_the_independent_slot_15_projection_on_packed_boundaries ... ok
+test partial_or_inconsistent_address_trees_never_publish_a_partial_member_digest ... ok
+test signature_tracker_rejects_a_partial_corrupt_or_aliased_allocation ... ok
+test remaining_amount_map_hashes_ordered_columns_across_the_ring_boundary ... ok
+test wrapped_staking_links_keep_tag_positions_and_only_visited_payload_streams ... ok
+test vtg_fixture::unavailable_vtg_variants_and_short_outer_buffers_keep_the_tracker_missing ... ok
+test all_five_map_iterators_visit_left_separator_right_in_the_same_order_as_ring_rows ... ok
+test remaining_amount_map_skips_empty_streams_and_rejects_incomplete_buffers ... ok
+test vtg_fixture::materialized_candidate_streams_match_all_119_preserved_p_cases ... ok
+test pmi_distinguishes_absence_and_a_zero_address_and_ignores_storage_padding ... ok
+test default_hip3_limits_order_is_not_memory_order ... ok
+test each_guard_input_bit_changes_only_its_native_child ... ok
+test hil_modes_keep_a_single_nested_child_before_the_optional_half_life ... ok
+test result: ok. 38 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.26s

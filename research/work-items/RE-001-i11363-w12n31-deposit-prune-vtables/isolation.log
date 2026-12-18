@@ -1,0 +1,29 @@
+Command: python3 <isolated-absolute-path>/packet/replay.py
+Only packet inputs and target copied.
+
+running 2 tests
+test tests::visitor_layout ... ok
+test tests::writer_boundaries ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "complete_methods": 3,
+  "complete_vtables": 5,
+  "method_size": 25,
+  "table_size": 32,
+  "table_alignment": 8,
+  "visitor_size": 0,
+  "visitor_alignment": 1,
+  "object_sha256": "b0ad07e682ddacb53d4d317d9e9d521dda9a25e7ba1d98d99163f9e30843700d",
+  "single_pc32_binding_per_method": true,
+  "raw_table_payload_equal": true,
+  "relocation_resolved_tables_equal": true,
+  "corruption_controls_rejected": 304,
+  "tools": {
+    "rustc": "rustc 1.95.0 (59807616e 2026-04-14)",
+    "python": "3.12.3"
+  }
+}
+PASS: original and isolated measurements, including object hashes, identical.

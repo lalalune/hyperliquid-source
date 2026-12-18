@@ -1,0 +1,24 @@
+
+thread 'main' (1050587) panicked at /packet/.replay-jv9hahol/mutant.rs:24:40:
+range end index 52 out of range for slice of length 51
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+running 1 test
+test loop_retains_decoder_errors_and_stops ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+Traceback (most recent call last):
+  File "/home/user/jobs/1/research/work-items/RE-001-i11358-w13n5-storage-prefix-scan/replay.py", line 139, in <module>
+    if __name__=='__main__':main()
+                            ^^^^^^
+  File "/home/user/jobs/1/research/work-items/RE-001-i11358-w13n5-storage-prefix-scan/replay.py", line 131, in main
+    got=run([str(t/'mutant')],input=feed).splitlines();counts[name]=sum(a!=b for a,b in zip(got,expected_lines));assert counts[name]>0
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/user/jobs/1/research/work-items/RE-001-i11358-w13n5-storage-prefix-scan/replay.py", line 11, in run
+    def run(args,**kw): return subprocess.check_output(args,text=True,**kw)
+                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/subprocess.py", line 466, in check_output
+    return run(*popenargs, stdout=PIPE, timeout=timeout, check=True,
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/subprocess.py", line 571, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '['/home/user/jobs/1/research/work-items/RE-001-i11358-w13n5-storage-prefix-scan/.replay-jv9hahol/mutant']' returned non-zero exit status 101.

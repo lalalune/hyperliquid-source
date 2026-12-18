@@ -1,0 +1,42 @@
+running 1 test
+test tests::branches_copy_and_return_boundaries ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "fde_and_body_checks": 9,
+  "direct_call_edges": 6,
+  "location_edges": 18,
+  "target_byte_corruption_controls": 306,
+  "rust_model_cases": 180,
+  "rust_mutants_rejected": 3,
+  "two_builds_identical": true,
+  "comparison_masks": [],
+  "comparisons": [
+    {
+      "name": "adapter_a",
+      "target_va": "0x28fbb90",
+      "target_size": 102,
+      "candidate_size": 90,
+      "raw_equal": false,
+      "candidate_sha256": "c5af6982e2638716786882527775aeb9cf8a09ba3816cfe4f240b5efa363991d"
+    },
+    {
+      "name": "adapter_b",
+      "target_va": "0x57a4430",
+      "target_size": 102,
+      "candidate_size": 90,
+      "raw_equal": false,
+      "candidate_sha256": "c5af6982e2638716786882527775aeb9cf8a09ba3816cfe4f240b5efa363991d"
+    },
+    {
+      "name": "adapter_c",
+      "target_va": "0x57a44a0",
+      "target_size": 102,
+      "candidate_size": 90,
+      "raw_equal": false,
+      "candidate_sha256": "c5af6982e2638716786882527775aeb9cf8a09ba3816cfe4f240b5efa363991d"
+    }
+  ],
+  "captured_binary_executed": false
+}

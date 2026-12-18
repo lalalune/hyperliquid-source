@@ -1,0 +1,18 @@
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+90f25d1b8df7c4b2ac6f6f47fff97a7e814378705a9d22da0c7413dd77931d15  research/work-items/RE-002-node115-hashbrown-hyper-timeout-errors/rebuild.py
+python3 -B research/work-items/RE-002-node115-hashbrown-hyper-timeout-errors/rebuild.py thinlto-surge --prior work/map45/research/work-items --output-dir work/map45/saproof1
+02 TimedOut ['0x6455890', '0x6455bf0', '0x645b038', '0x645b890'] rejected 21
+11 KeepAliveTimedOut ['0x6455b00', '0x645b398'] rejected 23
+11 TimedOut ['0x6455890', '0x6455bf0', '0x645b038', '0x645b890'] rejected 21
+FDEs 13 bytes 71 raw 55 direct 9 prior controls 13
+8579324616be4cd5345997308c2127d192736b066fbaf8afeb99bfcc99f53f7f bodies.bin
+26b17af0fce9eadd29049c5d5f0990d0e720d2c85055a0d7ba05275d6275c173 records.json
+python3 -B research/work-items/RE-002-node115-hashbrown-hyper-timeout-errors/rebuild.py clean59 --prior work/map45/research/work-items --output-dir work/map45/saproof2
+02 TimedOut ['0x6455890', '0x6455bf0', '0x645b038', '0x645b890'] rejected 21
+11 KeepAliveTimedOut ['0x6455b00', '0x645b398'] rejected 23
+11 TimedOut ['0x6455890', '0x6455bf0', '0x645b038', '0x645b890'] rejected 21
+FDEs 13 bytes 71 raw 55 direct 9 prior controls 13
+8579324616be4cd5345997308c2127d192736b066fbaf8afeb99bfcc99f53f7f bodies.bin
+26b17af0fce9eadd29049c5d5f0990d0e720d2c85055a0d7ba05275d6275c173 records.json
+cmp work/map45/saproof{1,2}/records.json && cmp work/map45/saproof{1,2}/bodies.bin
+exit 0

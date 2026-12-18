@@ -1,0 +1,165 @@
+{
+  "executable_sha256": "61bf4a7bf4b8e46beed3265fa90be31a1a9513e1a9391afb31cd4ba5f9b33e4f",
+  "failure_cases": 54,
+  "input_sha256": "632fbfce8052ed27055b9fefcda26ed482c0a89edebdf67e0465983ccd03d401",
+  "object_sha256": "69cf8d01de5693dfa21759087d4d6ecc13387e9344e387e715a1296310ecab01",
+  "output_sha256": "9bff79396dce1ae2329322535af82353ca07901a38f488cfc6c53152dd4c5b7c",
+  "rustc": "rustc 1.95.0 (59807616e 2026-04-14)",
+  "semantic_controls": [
+    {
+      "exit": -6,
+      "first_input": [
+        0,
+        8,
+        0,
+        0,
+        18364758544493064728,
+        18446744073709551615
+      ],
+      "name": "minimum"
+    },
+    {
+      "exit": -6,
+      "first_input": [
+        0,
+        8,
+        0,
+        0,
+        18364758544493064728,
+        18446744073709551615
+      ],
+      "name": "stride"
+    },
+    {
+      "exit": -6,
+      "first_input": [
+        0,
+        8,
+        0,
+        0,
+        18364758544493064728,
+        18446744073709551615
+      ],
+      "name": "alignment"
+    },
+    {
+      "exit": 0,
+      "first_input": [
+        0,
+        8,
+        0,
+        0,
+        18364758544493064728,
+        18446744073709551615
+      ],
+      "name": "error-tag"
+    },
+    {
+      "exit": -6,
+      "first_input": [
+        0,
+        8,
+        0,
+        1,
+        8,
+        88
+      ],
+      "name": "error-order"
+    },
+    {
+      "exit": -6,
+      "first_input": [
+        0,
+        8,
+        0,
+        1,
+        0,
+        0
+      ],
+      "name": "failure-publication"
+    },
+    {
+      "exit": 101,
+      "first_input": [
+        0,
+        8,
+        0,
+        0,
+        18364758544493064728,
+        18446744073709551615
+      ],
+      "name": "length-clobber"
+    },
+    {
+      "exit": 0,
+      "first_input": [
+        0,
+        8,
+        0,
+        0,
+        18364758544493064728,
+        18446744073709551615
+      ],
+      "name": "pointer-clobber"
+    }
+  ],
+  "static": {
+    "branch_edges": [
+      [
+        "0x43bc9be",
+        "0x43bc9d4"
+      ]
+    ],
+    "caller": "0x433bcf0",
+    "comparison": "complete structural correspondence; unequal extents; no byte-identity credit",
+    "error_slot": "0x64df498",
+    "error_target": "0x141e264",
+    "fde": {
+      "cie": 13266648,
+      "end": 71027172,
+      "fde": 15355032,
+      "index": 78149,
+      "lsda": null,
+      "next_index_upper_bound": 71027184,
+      "section": ".text",
+      "start": 71027072
+    },
+    "finish_grow": "0x43bd550",
+    "journal_call_sites": [
+      "0x433c521"
+    ],
+    "relocations": [
+      [
+        55,
+        9,
+        -4,
+        "finish_grow"
+      ],
+      [
+        92,
+        9,
+        -4,
+        "grow_error"
+      ]
+    ],
+    "source_body_sha256": "b2aca958fd3cf0c2d8c72e30d7b00206805cf92b9ac7b8647f4632176a56ca11",
+    "source_extent": 96,
+    "source_instructions": 26,
+    "target_body_sha256": "9fb6998efd093b1999c622bc7174ce7d0873029e90cf14dd343a1caf79ad2695",
+    "target_extent": 100,
+    "target_instructions": 27,
+    "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
+  },
+  "static_controls": [
+    "minimum",
+    "alignment",
+    "stride",
+    "error-tag",
+    "error-branch",
+    "pointer-destination",
+    "capacity-source",
+    "error-second-word"
+  ],
+  "success_cases": 4326,
+  "two_builds_equal": true
+}

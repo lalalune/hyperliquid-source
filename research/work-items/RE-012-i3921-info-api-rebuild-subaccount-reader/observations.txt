@@ -1,0 +1,26 @@
+Target SHA-256 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+FDE 0x297acc0..0x297ae87 sha256=f6ba2354a1c1cb21742aef0ec0664dc305fe2322adba8cc45368a34a1dc68836 fde=0x115e564 lsda=2386736
+FDE 0x234e4a0..0x234e5ed sha256=79193405909c2cef8fbd20afe4da1751f1ea7a7abbdd09203ae62f5ca887757c fde=0x10facc0 lsda=2169148
+FDE 0x2cfa630..0x2cfa7f2 sha256=1d1fe274bff6a1912a65381ae3de3a8a4403f851ed76b0929c3455465500624f fde=0x11992e0 lsda=2591476
+FDE 0x2f135d0..0x2f13743 sha256=df6bf9293a49de04947cd189821664d54a5ac0e8f73874f8f1f1b2cfc978cc38 fde=0xda562c lsda=None
+FDE 0x2313690..0x23136ec sha256=cee677db91cd0e253f0d609f3014bd17c1b39cba63ca1b127817354c5448a9db fde=0x10f5a8c lsda=2156728
+FDE 0x2329000..0x2329147 sha256=f7ddc03a7d7aeab7d10441c4c1fec4168ccfa6e42663e0eef6b7db2f59580055 fde=0x10f8c18 lsda=2164248
+FDE 0x2e021a0..0x2e0221f sha256=624a1c45c2e737c0ec62dacfcd297e97579dedeb4890d388f1284c95bdee552f fde=0xd97608 lsda=None
+0x2313697 e864590100               call 0x2329000
+0x23136a8 4869f058010000           imul rsi, rax, 0x158
+0x2329012 488b4f10                 mov rcx, qword ptr [rdi + 0x10]
+0x2329052 e809b6feff               call 0x2314660
+0x232905c 4929ec                   sub r12, rbp
+0x232905f 0f84a2000000             je 0x2329107
+0x232906a 4869c558010000           imul rax, rbp, 0x158
+0x232907a 488bb401a8000000         mov rsi, qword ptr [rcx + rax + 0xa8]
+0x2329087 498bbeb0000000           mov rdi, qword ptr [r14 + 0xb0]
+0x232909f 4d8bbed0000000           mov r15, qword ptr [r14 + 0xd0]
+0x23290c0 4881c390000000           add rbx, 0x90
+0x2cfa68e 498d6c2418               lea rbp, [r12 + 0x18]
+0x2cfa693 4c896c2408               mov qword ptr [rsp + 8], r13
+0x2cfa698 c7042400000000           mov dword ptr [rsp], 0
+0x2cfa6c5 4531c0                   xor r8d, r8d
+0x2cfa6e7 4c89ea                   mov rdx, r13
+0x2e021b0 4c8b7f10                 mov r15, qword ptr [rdi + 0x10]
+0x2e021d0 4981c490000000           add r12, 0x90

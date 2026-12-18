@@ -1,0 +1,486 @@
+{
+  "selected_raw_instructions": {
+    "0x5c45d73": [
+      "4885d2",
+      "test",
+      "rdx, rdx"
+    ],
+    "0x5c45d76": [
+      "7474",
+      "je",
+      "0x5c45dec"
+    ],
+    "0x5c45d92": [
+      "48f7e2",
+      "mul",
+      "rdx"
+    ],
+    "0x5c45d95": [
+      "702c",
+      "jo",
+      "0x5c45dc3"
+    ],
+    "0x5c45db9": [
+      "4c037008",
+      "add",
+      "r14, qword ptr [rax + 8]"
+    ],
+    "0x5c45dc1": [
+      "73ed",
+      "jae",
+      "0x5c45db0"
+    ],
+    "0x5c45ddc": [
+      "4d85f6",
+      "test",
+      "r14, r14"
+    ],
+    "0x5c45ddf": [
+      "7927",
+      "jns",
+      "0x5c45e08"
+    ],
+    "0x5c45dec": [
+      "48c70700000000",
+      "mov",
+      "qword ptr [rdi], 0"
+    ],
+    "0x5c45df3": [
+      "48c7470801000000",
+      "mov",
+      "qword ptr [rdi + 8], 1"
+    ],
+    "0x5c45dfb": [
+      "48c7471000000000",
+      "mov",
+      "qword ptr [rdi + 0x10], 0"
+    ],
+    "0x5c45e1a": [
+      "ff1560968900",
+      "call",
+      "qword ptr [rip + 0x899660]"
+    ],
+    "0x5c45e82": [
+      "ff1580968900",
+      "call",
+      "qword ptr [rip + 0x899680]"
+    ],
+    "0x5c45e9c": [
+      "4883fb04",
+      "cmp",
+      "rbx, 4"
+    ],
+    "0x5c45ea0": [
+      "0f87da010000",
+      "ja",
+      "0x5c46080"
+    ],
+    "0x5c45ea6": [
+      "488d059beacffa",
+      "lea",
+      "rax, [rip - 0x5301565]"
+    ],
+    "0x5c45ead": [
+      "48630c98",
+      "movsxd",
+      "rcx, dword ptr [rax + rbx*4]"
+    ],
+    "0x5c45eb1": [
+      "4801c1",
+      "add",
+      "rcx, rax"
+    ],
+    "0x5c45eb9": [
+      "ffe1",
+      "jmp",
+      "rcx"
+    ],
+    "0x5c45ee7": [
+      "41ffd7",
+      "call",
+      "r15"
+    ],
+    "0x5c460e5": [
+      "4d29e6",
+      "sub",
+      "r14, r12"
+    ],
+    "0x5c460f2": [
+      "4c897710",
+      "mov",
+      "qword ptr [rdi + 0x10], r14"
+    ],
+    "0x5c460f6": [
+      "0f10442420",
+      "movups",
+      "xmm0, xmmword ptr [rsp + 0x20]"
+    ],
+    "0x5c460fb": [
+      "0f1107",
+      "movups",
+      "xmmword ptr [rdi], xmm0"
+    ],
+    "0x5c4616b": [
+      "ff152f938900",
+      "call",
+      "qword ptr [rip + 0x89932f]"
+    ]
+  },
+  "direct_cfg_edges": [
+    [
+      "0x5c45d76",
+      "0x5c45dec"
+    ],
+    [
+      "0x5c45d95",
+      "0x5c45dc3"
+    ],
+    [
+      "0x5c45db3",
+      "0x5c45ddc"
+    ],
+    [
+      "0x5c45dc1",
+      "0x5c45db0"
+    ],
+    [
+      "0x5c45ddf",
+      "0x5c45e08"
+    ],
+    [
+      "0x5c45e03",
+      "0x5c460fe"
+    ],
+    [
+      "0x5c45e12",
+      "0x5c45e31"
+    ],
+    [
+      "0x5c45e23",
+      "0x5c46149"
+    ],
+    [
+      "0x5c45e2f",
+      "0x5c45e36"
+    ],
+    [
+      "0x5c45e63",
+      "0x5c4612b"
+    ],
+    [
+      "0x5c45e6e",
+      "0x5c45e8b"
+    ],
+    [
+      "0x5c45ea0",
+      "0x5c46080"
+    ],
+    [
+      "0x5c45ec1",
+      "0x5c460e5"
+    ],
+    [
+      "0x5c45ed8",
+      "0x5c46110"
+    ],
+    [
+      "0x5c45ef6",
+      "0x5c45ed0"
+    ],
+    [
+      "0x5c45ef8",
+      "0x5c460e5"
+    ],
+    [
+      "0x5c45f03",
+      "0x5c460e5"
+    ],
+    [
+      "0x5c45f14",
+      "0x5c46110"
+    ],
+    [
+      "0x5c45f31",
+      "0x5c46110"
+    ],
+    [
+      "0x5c45f4f",
+      "0x5c45f10"
+    ],
+    [
+      "0x5c45f51",
+      "0x5c460e5"
+    ],
+    [
+      "0x5c45f5c",
+      "0x5c460e5"
+    ],
+    [
+      "0x5c45f74",
+      "0x5c46110"
+    ],
+    [
+      "0x5c45f93",
+      "0x5c46110"
+    ],
+    [
+      "0x5c45fb1",
+      "0x5c45f70"
+    ],
+    [
+      "0x5c45fb3",
+      "0x5c460e5"
+    ],
+    [
+      "0x5c45fbe",
+      "0x5c460e5"
+    ],
+    [
+      "0x5c45fd4",
+      "0x5c46110"
+    ],
+    [
+      "0x5c45ffa",
+      "0x5c46110"
+    ],
+    [
+      "0x5c46018",
+      "0x5c45fd0"
+    ],
+    [
+      "0x5c4601a",
+      "0x5c460e5"
+    ],
+    [
+      "0x5c46025",
+      "0x5c460e5"
+    ],
+    [
+      "0x5c46043",
+      "0x5c46110"
+    ],
+    [
+      "0x5c46060",
+      "0x5c46110"
+    ],
+    [
+      "0x5c4607c",
+      "0x5c46040"
+    ],
+    [
+      "0x5c4607e",
+      "0x5c460e5"
+    ],
+    [
+      "0x5c46086",
+      "0x5c460e5"
+    ],
+    [
+      "0x5c46093",
+      "0x5c46110"
+    ],
+    [
+      "0x5c460bd",
+      "0x5c46110"
+    ],
+    [
+      "0x5c460e3",
+      "0x5c46090"
+    ],
+    [
+      "0x5c46144",
+      "0x5c45e70"
+    ],
+    [
+      "0x5c46162",
+      "0x5c46171"
+    ]
+  ],
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "rustc": "rustc 1.95.0 (59807616e 2026-04-14)",
+  "source_adapter_sha256": "4444a68d795aa4f84e32f3fb9c6281689ec0f5f1b02591a315a81aac47be6ed6",
+  "fresh_source_body_sha256": "1736e57ba545d49b28c79175f7b0fec37c63db0ef8a4582e2498f16690b0128a",
+  "fresh_source_length": 1056,
+  "fresh_builds_equal": true,
+  "fresh_source_table_cases": [
+    [
+      0,
+      337,
+      0
+    ],
+    [
+      1,
+      703,
+      1
+    ],
+    [
+      2,
+      502,
+      2
+    ],
+    [
+      3,
+      600,
+      3
+    ],
+    [
+      4,
+      413,
+      4
+    ]
+  ],
+  "candidate_body_sha256": "18642d5d71fa52d52ef73c1d9196082425bf40ebbcd5fe81607835e9ee1f8515",
+  "target_body_sha256": "f12eeca6368924e5aeb3ab3cc57b46c43628608ab7530c8b1b9b93b6982218b6",
+  "target_fde": [
+    "0x5c45d60",
+    "0x5c46179"
+  ],
+  "table_va": "0x944948",
+  "table_sha256": "8e2977281eba97bc415838881acf92addadcfeaac70ee3a10fad9c5ca8313a7b",
+  "case_targets": [
+    "0x5c45ebb",
+    "0x5c4601f",
+    "0x5c45f56",
+    "0x5c45fb8",
+    "0x5c45efd"
+  ],
+  "table_entries_hex": "73153005d71630050e16300570163005b5153005",
+  "placed_field": 329,
+  "remaining_masked_fields": [
+    {
+      "addend": -4,
+      "kind": 2,
+      "offset": 102,
+      "width": 4
+    },
+    {
+      "addend": -4,
+      "kind": 2,
+      "offset": 109,
+      "width": 4
+    },
+    {
+      "addend": -4,
+      "kind": 2,
+      "offset": 947,
+      "width": 4
+    },
+    {
+      "addend": -4,
+      "kind": 2,
+      "offset": 954,
+      "width": 4
+    },
+    {
+      "addend": -4,
+      "kind": 4,
+      "offset": 982,
+      "width": 4
+    }
+  ],
+  "compared_unmasked_bytes": 1029,
+  "raw_equal_before": 1027,
+  "raw_equal_after": 1031,
+  "placed_body_sha256": "43aaa8687510959f5ca01417dde7264d7eb5fd8e2f79cdaa691077d1e2a4b355",
+  "wrapper_fde": [
+    "0x5c449c0",
+    "0x5c44b3f"
+  ],
+  "wrapper_body_sha256": "0fd95c0a3231d2ee7d2edddb0238987a3409d7d221ce511ab35ef5921e82ee22",
+  "wrapper_contracts": {
+    "0x5c44a48": [
+      "mov",
+      "qword ptr [rsp + 0x18], r15"
+    ],
+    "0x5c44a4d": [
+      "mov",
+      "qword ptr [rsp + 0x20], r12"
+    ],
+    "0x5c44a52": [
+      "mov",
+      "qword ptr [rsp + 0x28], r13"
+    ],
+    "0x5c44a57": [
+      "mov",
+      "qword ptr [rsp + 0x30], rax"
+    ],
+    "0x5c44a69": [
+      "mov",
+      "edx, 2"
+    ],
+    "0x5c44a6e": [
+      "mov",
+      "ecx, 1"
+    ],
+    "0x5c44a73": [
+      "xor",
+      "r8d, r8d"
+    ],
+    "0x5c44a76": [
+      "call",
+      "0x5c45d60"
+    ],
+    "0x5c44a7b": [
+      "mov",
+      "r15, qword ptr [rsp + 0x80]"
+    ],
+    "0x5c44a83": [
+      "mov",
+      "r12, qword ptr [rsp + 0x88]"
+    ],
+    "0x5c44a8b": [
+      "mov",
+      "rbp, qword ptr [rsp + 0x90]"
+    ],
+    "0x5c44a9c": [
+      "mov",
+      "rdi, r13"
+    ],
+    "0x5c44aca": [
+      "mov",
+      "rdi, r12"
+    ],
+    "0x5c44acd": [
+      "mov",
+      "rsi, r15"
+    ],
+    "0x5c44ad2": [
+      "mov",
+      "ebx, eax"
+    ],
+    "0x5c44ada": [
+      "mov",
+      "eax, ebx"
+    ]
+  },
+  "wrapper_calls": {
+    "0x5c44aa1": {
+      "slot": "0x64df4a0",
+      "relative_addend": "0x635de30"
+    },
+    "0x5c44ad4": {
+      "slot": "0x64df4a0",
+      "relative_addend": "0x635de30"
+    },
+    "0x5c44b31": {
+      "slot": "0x64df4a0",
+      "relative_addend": "0x635de30"
+    },
+    "0x5c44abf": {
+      "slot": "0x64dfa00",
+      "relative_addend": "0x167e9d0"
+    }
+  },
+  "negative_controls": {
+    "case_swap": 1,
+    "nonboundary_case": 1,
+    "table_byte_flips": 20,
+    "displacement_byte_flips": 4,
+    "body_extent": 2
+  },
+  "limitations": [
+    "fresh source 1056 bytes differs from 1049-byte target; no fresh whole-body match",
+    "five archived relocation fields remain masked",
+    "no captured target execution or full-component gate claim"
+  ]
+}

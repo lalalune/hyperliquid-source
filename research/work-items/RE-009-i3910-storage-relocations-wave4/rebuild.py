@@ -50,6 +50,8 @@ REL_COMPARISON = f"{REL_DIR}/comparison.json"
 sys.path.insert(0, str(REPO_ROOT / "tools"))
 import byte_progress  # noqa: E402
 from elf_index import sections  # noqa: E402
+sys.path.append(str(REPO_ROOT / 'research/work-items/RE-001-node115-function-owners'))
+from moved import restore  # noqa: E402  (windows moved to other components since this packet was built)
 
 EXPECTED_BINARY_SHA256 = "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
 EXPECTED_BINARY_SIZE = 105_896_032
@@ -291,6 +293,7 @@ def place_window_zero_peeking(
 
 def discover_inputs(elf: ElfSymbolTables) -> dict:
     reg = byte_progress.load_registry(REPO_ROOT)
+    reg = {**reg, "windows": restore(reg["windows"])}
     w3_ids: set[str] = set()
     if WAVE3_COMPARISON_PATH.exists():
         w3 = json.loads(WAVE3_COMPARISON_PATH.read_text())
@@ -531,6 +534,7 @@ def load_verified_witness_map(inputs: dict, reg_by_id: dict[str, dict]) -> dict[
 
 def run_placement(inputs: dict, bin_data: bytes, secs: dict, elf: ElfSymbolTables) -> tuple[bytes, dict]:
     reg = byte_progress.load_registry(REPO_ROOT)
+    reg = {**reg, "windows": restore(reg["windows"])}
     reg_by_id = {r["id"]: r for r in reg["windows"]}
     witness_sym_to_va = load_verified_witness_map(inputs, reg_by_id)
     pinned_hashes = inputs["pinned_file_sha256"]
@@ -734,6 +738,7 @@ def run_negative_controls(
 ) -> dict[str, int]:
     """Run 5 negative-control suites across every upgraded window."""
     reg = byte_progress.load_registry(REPO_ROOT)
+    reg = {**reg, "windows": restore(reg["windows"])}
     reg_by_id = {r["id"]: r for r in reg["windows"]}
     witness_sym_to_va = load_verified_witness_map(inputs, reg_by_id)
     file_cache: dict[str, bytes] = {}

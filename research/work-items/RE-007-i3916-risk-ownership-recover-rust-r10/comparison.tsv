@@ -1,0 +1,101 @@
+TARGET
+0x5bc0aa0	4157	push	r15
+0x5bc0aa2	4156	push	r14
+0x5bc0aa4	53	push	rbx
+0x5bc0aa5	4989ce	mov	r14, rcx
+0x5bc0aa8	4889d3	mov	rbx, rdx
+0x5bc0aab	488b4608	mov	rax, qword ptr [rsi + 8]
+0x5bc0aaf	4883f803	cmp	rax, 3
+0x5bc0ab3	750c	jne	0x5bc0ac1
+0x5bc0ab5	4889df	mov	rdi, rbx
+0x5bc0ab8	4c89f6	mov	rsi, r14
+0x5bc0abb	ff15df619200	call	qword ptr [rip + 0x9261df]
+0x5bc0ac1	4883c608	add	rsi, 8
+0x5bc0ac5	ff15e5619200	call	qword ptr [rip + 0x9261e5]
+0x5bc0acb	ebe8	jmp	0x5bc0ab5
+0x5bc0acd	4989c7	mov	r15, rax
+0x5bc0ad0	498b06	mov	rax, qword ptr [r14]
+0x5bc0ad3	4885c0	test	rax, rax
+0x5bc0ad6	7405	je	0x5bc0add
+0x5bc0ad8	4889df	mov	rdi, rbx
+0x5bc0adb	ffd0	call	rax
+0x5bc0add	498b7608	mov	rsi, qword ptr [r14 + 8]
+0x5bc0ae1	4885f6	test	rsi, rsi
+0x5bc0ae4	7421	je	0x5bc0b07
+0x5bc0ae6	498b4610	mov	rax, qword ptr [r14 + 0x10]
+0x5bc0aea	f3480fbcc8	tzcnt	rcx, rax
+0x5bc0aef	31d2	xor	edx, edx
+0x5bc0af1	4839f0	cmp	rax, rsi
+0x5bc0af4	0f47d1	cmova	edx, ecx
+0x5bc0af7	4883f811	cmp	rax, 0x11
+0x5bc0afb	0f43d1	cmovae	edx, ecx
+0x5bc0afe	4889df	mov	rdi, rbx
+0x5bc0b01	ff1599e99100	call	qword ptr [rip + 0x91e999]
+0x5bc0b07	4c89ff	mov	rdi, r15
+0x5bc0b0a	e841ff8200	call	0x63f0a50
+0x5bc0b0f	498b7608	mov	rsi, qword ptr [r14 + 8]
+0x5bc0b13	4885f6	test	rsi, rsi
+0x5bc0b16	7421	je	0x5bc0b39
+0x5bc0b18	498b4610	mov	rax, qword ptr [r14 + 0x10]
+0x5bc0b1c	f3480fbcc8	tzcnt	rcx, rax
+0x5bc0b21	31d2	xor	edx, edx
+0x5bc0b23	4839f0	cmp	rax, rsi
+0x5bc0b26	0f47d1	cmova	edx, ecx
+0x5bc0b29	4883f811	cmp	rax, 0x11
+0x5bc0b2d	0f43d1	cmovae	edx, ecx
+0x5bc0b30	4889df	mov	rdi, rbx
+0x5bc0b33	ff1567e99100	call	qword ptr [rip + 0x91e967]
+0x5bc0b39	ff1581e99100	call	qword ptr [rip + 0x91e981]
+SOURCE
+_ZN4core3ptr40drop_in_place$LT$recover..Allocation$GT$17h102b331d5e1170c4E+0x0	4889f0	mov	rax, rsi
+_ZN4core3ptr40drop_in_place$LT$recover..Allocation$GT$17h102b331d5e1170c4E+0x3	488b7608	mov	rsi, qword ptr [rsi + 8]
+_ZN4core3ptr40drop_in_place$LT$recover..Allocation$GT$17h102b331d5e1170c4E+0x7	4885f6	test	rsi, rsi
+_ZN4core3ptr40drop_in_place$LT$recover..Allocation$GT$17h102b331d5e1170c4E+0xa	7423	je	0x2f
+_ZN4core3ptr40drop_in_place$LT$recover..Allocation$GT$17h102b331d5e1170c4E+0xc	488b4010	mov	rax, qword ptr [rax + 0x10]
+_ZN4core3ptr40drop_in_place$LT$recover..Allocation$GT$17h102b331d5e1170c4E+0x10	b940000000	mov	ecx, 0x40
+_ZN4core3ptr40drop_in_place$LT$recover..Allocation$GT$17h102b331d5e1170c4E+0x15	f3480fbcc8	tzcnt	rcx, rax
+_ZN4core3ptr40drop_in_place$LT$recover..Allocation$GT$17h102b331d5e1170c4E+0x1a	31d2	xor	edx, edx
+_ZN4core3ptr40drop_in_place$LT$recover..Allocation$GT$17h102b331d5e1170c4E+0x1c	4883f811	cmp	rax, 0x11
+_ZN4core3ptr40drop_in_place$LT$recover..Allocation$GT$17h102b331d5e1170c4E+0x20	0f43d1	cmovae	edx, ecx
+_ZN4core3ptr40drop_in_place$LT$recover..Allocation$GT$17h102b331d5e1170c4E+0x23	4839f0	cmp	rax, rsi
+_ZN4core3ptr40drop_in_place$LT$recover..Allocation$GT$17h102b331d5e1170c4E+0x26	0f47d1	cmova	edx, ecx
+_ZN4core3ptr40drop_in_place$LT$recover..Allocation$GT$17h102b331d5e1170c4E+0x29	ff2500000000	jmp	qword ptr [rip]
+_ZN4core3ptr40drop_in_place$LT$recover..Allocation$GT$17h102b331d5e1170c4E+0x2f	c3	ret
+recover+0x0	4157	push	r15
+recover+0x2	4156	push	r14
+recover+0x4	53	push	rbx
+recover+0x5	4989ce	mov	r14, rcx
+recover+0x8	4889d3	mov	rbx, rdx
+recover+0xb	488b4608	mov	rax, qword ptr [rsi + 8]
+recover+0xf	4883f803	cmp	rax, 3
+recover+0x13	740a	je	0x1f
+recover+0x15	4883c608	add	rsi, 8
+recover+0x19	ff1500000000	call	qword ptr [rip]
+recover+0x1f	4889df	mov	rdi, rbx
+recover+0x22	4c89f6	mov	rsi, r14
+recover+0x25	ff1500000000	call	qword ptr [rip]
+recover+0x2b	4989c7	mov	r15, rax
+recover+0x2e	498b06	mov	rax, qword ptr [r14]
+recover+0x31	4885c0	test	rax, rax
+recover+0x34	7405	je	0x3b
+recover+0x36	4889df	mov	rdi, rbx
+recover+0x39	ffd0	call	rax
+recover+0x3b	498b7608	mov	rsi, qword ptr [r14 + 8]
+recover+0x3f	4885f6	test	rsi, rsi
+recover+0x42	7426	je	0x6a
+recover+0x44	498b4610	mov	rax, qword ptr [r14 + 0x10]
+recover+0x48	b940000000	mov	ecx, 0x40
+recover+0x4d	f3480fbcc8	tzcnt	rcx, rax
+recover+0x52	31d2	xor	edx, edx
+recover+0x54	4883f811	cmp	rax, 0x11
+recover+0x58	0f43d1	cmovae	edx, ecx
+recover+0x5b	4839f0	cmp	rax, rsi
+recover+0x5e	0f47d1	cmova	edx, ecx
+recover+0x61	4889df	mov	rdi, rbx
+recover+0x64	ff1500000000	call	qword ptr [rip]
+recover+0x6a	4c89ff	mov	rdi, r15
+recover+0x6d	e800000000	call	0x72
+recover+0x72	4889df	mov	rdi, rbx
+recover+0x75	4c89f6	mov	rsi, r14
+recover+0x78	e800000000	call	0x7d
+recover+0x7d	ff1500000000	call	qword ptr [rip]

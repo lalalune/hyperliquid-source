@@ -1,0 +1,13 @@
+[package]
+name = "p20_rmp_n0"
+version = "0.0.0"
+edition = "2021"
+license = "MIT"
+publish = false
+
+[dependencies]
+p20_rmp = { path = "../../lib" }
+serde = { version = "=1.0.229", features = ["derive"] }
+
+[lib]
+path = "lib.rs"

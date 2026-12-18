@@ -1,0 +1,40 @@
+va	bytes	instruction
+0x446a224	ff15bebd0702	call qword ptr [rip + 0x207bdbe]
+0x446a22a	3c03	cmp al, 3
+0x446a22c	0f85d9000000	jne 0x446a30b
+0x446a30b	0fb6f0	movzx esi, al
+0x446a316	e845050000	call 0x446a860
+0x446a860	4157	push r15
+0x446a862	4156	push r14
+0x446a864	4155	push r13
+0x446a866	4154	push r12
+0x446a868	53	push rbx
+0x446a869	4889fb	mov rbx, rdi
+0x446a86c	488d055d8d36fc	lea rax, [rip - 0x3c972a3]
+0x446a873	400fb6ce	movzx ecx, sil
+0x446a877	4c8b34c8	mov r14, qword ptr [rax + rcx*8]
+0x446a87b	4c8d3d668d36fc	lea r15, [rip - 0x3c9729a]
+0x446a882	4d632c8f	movsxd r13, dword ptr [r15 + rcx*4]
+0x446a886	4c89f7	mov rdi, r14
+0x446a889	ff15f14b0702	call qword ptr [rip + 0x2074bf1]
+0x446a88f	4885c0	test rax, rax
+0x446a892	7430	je 0x446a8c4
+0x446a894	4989c4	mov r12, rax
+0x446a897	4d01ef	add r15, r13
+0x446a89a	4889c7	mov rdi, rax
+0x446a89d	4c89fe	mov rsi, r15
+0x446a8a0	4c89f2	mov rdx, r14
+0x446a8a3	ff155f4c0702	call qword ptr [rip + 0x2074c5f]
+0x446a8a9	4c897308	mov qword ptr [rbx + 8], r14
+0x446a8ad	4c896310	mov qword ptr [rbx + 0x10], r12
+0x446a8b1	4c897318	mov qword ptr [rbx + 0x18], r14
+0x446a8b5	66c703f000	mov word ptr [rbx], 0xf0
+0x446a8ba	5b	pop rbx
+0x446a8bb	415c	pop r12
+0x446a8bd	415d	pop r13
+0x446a8bf	415e	pop r14
+0x446a8c1	415f	pop r15
+0x446a8c3	c3	ret
+0x446a8c4	bf01000000	mov edi, 1
+0x446a8c9	4c89f6	mov rsi, r14
+0x446a8cc	ff15c64b0702	call qword ptr [rip + 0x2074bc6]

@@ -1,0 +1,76 @@
+
+artifacts/node/115/hl-node:     file format elf64-x86-64
+
+
+Disassembly of section .text:
+
+0000000003b53ab0 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x21f4980>:
+ 3b53ab0:	48 83 c2 f9          	add    $0xfffffffffffffff9,%rdx
+ 3b53ab4:	48 83 fa 0b          	cmp    $0xb,%rdx
+ 3b53ab8:	0f 87 be 00 00 00    	ja     3b53b7c <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x21f48b4>
+ 3b53abe:	48 8d 05 df a0 c5 fc 	lea    -0x33a5f21(%rip),%rax        # 7adba4 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x559a88c>
+ 3b53ac5:	48 63 0c 90          	movslq (%rax,%rdx,4),%rcx
+ 3b53ac9:	48 01 c1             	add    %rax,%rcx
+ 3b53acc:	ff e1                	jmp    *%rcx
+ 3b53ace:	b8 6f 75 74 63       	mov    $0x6374756f,%eax
+ 3b53ad3:	33 06                	xor    (%rsi),%eax
+ 3b53ad5:	b9 63 6f 6d 65       	mov    $0x656d6f63,%ecx
+ 3b53ada:	33 4e 03             	xor    0x3(%rsi),%ecx
+ 3b53add:	09 c1                	or     %eax,%ecx
+ 3b53adf:	0f 84 a0 00 00 00    	je     3b53b85 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x21f48ab>
+ 3b53ae5:	b8 64 65 74 61       	mov    $0x61746564,%eax
+ 3b53aea:	33 06                	xor    (%rsi),%eax
+ 3b53aec:	b9 61 69 6c 73       	mov    $0x736c6961,%ecx
+ 3b53af1:	33 4e 03             	xor    0x3(%rsi),%ecx
+ 3b53af4:	09 c1                	or     %eax,%ecx
+ 3b53af6:	0f 85 80 00 00 00    	jne    3b53b7c <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x21f48b4>
+ 3b53afc:	b0 02                	mov    $0x2,%al
+ 3b53afe:	88 47 01             	mov    %al,0x1(%rdi)
+ 3b53b01:	c6 07 09             	movb   $0x9,(%rdi)
+ 3b53b04:	c3                   	ret
+ 3b53b05:	48 b8 73 65 74 74 6c 	movabs $0x7246656c74746573,%rax
+ 3b53b0c:	65 46 72
+ 3b53b0f:	48 33 06             	xor    (%rsi),%rax
+ 3b53b12:	48 b9 46 72 61 63 74 	movabs $0x6e6f697463617246,%rcx
+ 3b53b19:	69 6f 6e
+ 3b53b1c:	48 33 4e 06          	xor    0x6(%rsi),%rcx
+ 3b53b20:	48 09 c1             	or     %rax,%rcx
+ 3b53b23:	75 57                	jne    3b53b7c <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x21f48b4>
+ 3b53b25:	b0 01                	mov    $0x1,%al
+ 3b53b27:	88 47 01             	mov    %al,0x1(%rdi)
+ 3b53b2a:	c6 07 09             	movb   $0x9,(%rdi)
+ 3b53b2d:	c3                   	ret
+ 3b53b2e:	48 b8 73 69 64 65 4e 	movabs $0x656d614e65646973,%rax
+ 3b53b35:	61 6d 65
+ 3b53b38:	48 33 06             	xor    (%rsi),%rax
+ 3b53b3b:	0f b6 4e 08          	movzbl 0x8(%rsi),%ecx
+ 3b53b3f:	48 83 f1 73          	xor    $0x73,%rcx
+ 3b53b43:	48 09 c1             	or     %rax,%rcx
+ 3b53b46:	75 34                	jne    3b53b7c <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x21f48b4>
+ 3b53b48:	b0 04                	mov    $0x4,%al
+ 3b53b4a:	88 47 01             	mov    %al,0x1(%rdi)
+ 3b53b4d:	c6 07 09             	movb   $0x9,(%rdi)
+ 3b53b50:	c3                   	ret
+ 3b53b51:	f3 0f 6f 06          	movdqu (%rsi),%xmm0
+ 3b53b55:	0f b7 46 10          	movzwl 0x10(%rsi),%eax
+ 3b53b59:	66 0f 6e c8          	movd   %eax,%xmm1
+ 3b53b5d:	66 0f 74 05 9b f1 8f 	pcmpeqb -0x3700e65(%rip),%xmm0        # 452d00 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x58f5730>
+ 3b53b64:	fc
+ 3b53b65:	66 0f 74 0d 53 da 8f 	pcmpeqb -0x37025ad(%rip),%xmm1        # 4515c0 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x58f6e70>
+ 3b53b6c:	fc
+ 3b53b6d:	66 0f db c8          	pand   %xmm0,%xmm1
+ 3b53b71:	66 0f d7 c1          	pmovmskb %xmm1,%eax
+ 3b53b75:	3d ff ff 00 00       	cmp    $0xffff,%eax
+ 3b53b7a:	74 12                	je     3b53b8e <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x21f48a2>
+ 3b53b7c:	b0 05                	mov    $0x5,%al
+ 3b53b7e:	88 47 01             	mov    %al,0x1(%rdi)
+ 3b53b81:	c6 07 09             	movb   $0x9,(%rdi)
+ 3b53b84:	c3                   	ret
+ 3b53b85:	31 c0                	xor    %eax,%eax
+ 3b53b87:	88 47 01             	mov    %al,0x1(%rdi)
+ 3b53b8a:	c6 07 09             	movb   $0x9,(%rdi)
+ 3b53b8d:	c3                   	ret
+ 3b53b8e:	b0 03                	mov    $0x3,%al
+ 3b53b90:	88 47 01             	mov    %al,0x1(%rdi)
+ 3b53b93:	c6 07 09             	movb   $0x9,(%rdi)
+ 3b53b96:	c3                   	ret

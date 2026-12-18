@@ -1,0 +1,450 @@
+Linux x86_64
+rustc 1.95.0 (59807616e 2026-04-14)
+Python 3.12.3
+pyelftools 0.33
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+76bef19ce1c11ac3b467097f31b54a451b8b1b5b0bb31743433e70894b5a7f9f  src/node115-assets/spot-info/Cargo.toml
+ee41a37ce3b280148200e9bb389be937afe604cb114caf0004e6b90d2648a958  src/node115-assets/spot-info/Cargo.lock
+4296069cd6745fe1b536b9fcec607c4ee8c225ab94b03477e3e5fa29cb7891a0  src/node115-assets/spot-info/src/lib.rs
+$ python3 research/work-items/RE-004-i3908-a-spot-info/verify.py --rebuild
+   Compiling proc-macro2 v1.0.107
+   Compiling quote v1.0.47
+   Compiling unicode-ident v1.0.27
+   Compiling autocfg v1.5.1
+   Compiling serde_core v1.0.228
+   Compiling shlex v2.0.1
+   Compiling find-msvc-tools v0.1.18
+   Compiling serde v1.0.228
+   Compiling num-traits v0.2.19
+   Compiling cc v1.14.0
+   Compiling syn v2.0.119
+   Compiling libc v0.2.191
+   Compiling node115-open-interest-cap v0.1.0 (<repo>/src/node115-open-interest-cap)
+   Compiling node115-price-list-retain v0.1.0 (<repo>/src/node115-price-list-retain)
+   Compiling tikv-jemalloc-sys v0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7
+   Compiling rmp v0.8.15
+   Compiling node115-u256-decimal-scale v0.1.0 (<repo>/src/node115-u256-decimal-scale)
+   Compiling node115-quantity-notification v0.1.0 (<repo>/src/node115-quantity-notification)
+   Compiling node115-quantity-preparation-adapter v0.1.0 (<repo>/src/node115-quantity-preparation-adapter)
+   Compiling node115-signed-scalar v0.1.0 (<repo>/src/node115-signed-scalar)
+   Compiling node115-spot-price-band v0.1.0 (<repo>/src/node115-spot-price-band)
+   Compiling node115-spot-scalar-conversions v0.1.0 (<repo>/src/node115-spot-scalar-conversions)
+   Compiling serde_derive v1.0.228
+   Compiling node115-decimal96-conversion v0.1.0 (<repo>/src/node115-decimal96-conversion)
+   Compiling node115-three-digit-decimal v0.1.0 (<repo>/src/node115-three-digit-decimal)
+   Compiling byteorder v1.5.0
+   Compiling node115-five-significant-digits v0.1.0 (<repo>/src/node115-five-significant-digits)
+   Compiling node115-f64-powi-leaf v0.1.0 (<repo>/src/node115-f64-powi-leaf)
+   Compiling node115-f64-decimal v0.1.0 (<repo>/src/node115-f64-decimal)
+   Compiling node115-quantity-source v0.1.0 (<repo>/src/node115-quantity-source)
+   Compiling node115-assets v0.1.0 (<repo>/src/node115-assets)
+   Compiling chrono v0.4.38 (<repo>/src/node115-base/vendor/chrono-0.4.38)
+   Compiling rmp-serde v1.3.0
+warning: unexpected `cfg` condition value: `bench`
+   --> <repo>/src/node115-base/vendor/chrono-0.4.38/src/lib.rs:504:13
+    |
+504 | #![cfg_attr(feature = "bench", feature(test))] // lib stability features as per RFC #507
+    |             ^^^^^^^^^^^^^^^^^
+    |
+    = note: expected values for `feature` are: `__internal_bench`, `alloc`, `android-tzdata`, `arbitrary`, `clock`, `default`, `iana-time-zone`, `js-sys`, `libc`, `now`, `oldtime`, `pure-rust-locales`, `rkyv`, `rkyv-16`, `rkyv-32`, `rkyv-64`, `rkyv-validation`, `serde`, `std`, `unstable-locales`, `wasm-bindgen`, `wasmbind`, `winapi`, and `windows-targets`
+    = help: consider adding `bench` as a feature in `Cargo.toml`
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+    = note: `#[warn(unexpected_cfgs)]` on by default
+
+   Compiling node115-assets-spot-info v0.1.0 (<repo>/src/node115-assets/spot-info)
+warning: `chrono` (lib) generated 1 warning
+   Compiling tikv-jemallocator v0.6.0
+   Compiling assets_spot_bin v0.0.0 (<repo>/research/work-items/RE-004-i3908-a-spot-info/harness)
+    Finished `release` profile [optimized] target(s) in 59.36s
+0x2f88750..0x2f88885: 282 of 309 raw equal, 0 differences outside 7 object relocations
+$ cargo +1.95.0 test --offline --locked --manifest-path src/node115-assets/spot-info/Cargo.toml
+   Compiling proc-macro2 v1.0.107
+   Compiling quote v1.0.47
+   Compiling unicode-ident v1.0.27
+   Compiling autocfg v1.5.1
+   Compiling serde_core v1.0.228
+   Compiling serde v1.0.228
+   Compiling num-traits v0.2.19
+   Compiling node115-open-interest-cap v0.1.0 (<repo>/src/node115-open-interest-cap)
+   Compiling node115-price-list-retain v0.1.0 (<repo>/src/node115-price-list-retain)
+   Compiling node115-signed-scalar v0.1.0 (<repo>/src/node115-signed-scalar)
+   Compiling node115-f64-powi-leaf v0.1.0 (<repo>/src/node115-f64-powi-leaf)
+   Compiling syn v2.0.119
+   Compiling node115-quantity-notification v0.1.0 (<repo>/src/node115-quantity-notification)
+   Compiling rmp v0.8.15
+   Compiling node115-quantity-preparation-adapter v0.1.0 (<repo>/src/node115-quantity-preparation-adapter)
+   Compiling node115-five-significant-digits v0.1.0 (<repo>/src/node115-five-significant-digits)
+   Compiling node115-f64-decimal v0.1.0 (<repo>/src/node115-f64-decimal)
+   Compiling node115-decimal96-conversion v0.1.0 (<repo>/src/node115-decimal96-conversion)
+   Compiling node115-spot-scalar-conversions v0.1.0 (<repo>/src/node115-spot-scalar-conversions)
+   Compiling node115-three-digit-decimal v0.1.0 (<repo>/src/node115-three-digit-decimal)
+   Compiling node115-quantity-source v0.1.0 (<repo>/src/node115-quantity-source)
+   Compiling node115-u256-decimal-scale v0.1.0 (<repo>/src/node115-u256-decimal-scale)
+   Compiling node115-spot-price-band v0.1.0 (<repo>/src/node115-spot-price-band)
+   Compiling byteorder v1.5.0
+   Compiling node115-assets v0.1.0 (<repo>/src/node115-assets)
+   Compiling serde_derive v1.0.228
+   Compiling chrono v0.4.38 (<repo>/src/node115-base/vendor/chrono-0.4.38)
+   Compiling rmp-serde v1.3.0
+warning: unexpected `cfg` condition value: `bench`
+   --> <repo>/src/node115-base/vendor/chrono-0.4.38/src/lib.rs:504:13
+    |
+504 | #![cfg_attr(feature = "bench", feature(test))] // lib stability features as per RFC #507
+    |             ^^^^^^^^^^^^^^^^^
+    |
+    = note: expected values for `feature` are: `__internal_bench`, `alloc`, `android-tzdata`, `arbitrary`, `clock`, `default`, `iana-time-zone`, `js-sys`, `libc`, `now`, `oldtime`, `pure-rust-locales`, `rkyv`, `rkyv-16`, `rkyv-32`, `rkyv-64`, `rkyv-validation`, `serde`, `std`, `unstable-locales`, `wasm-bindgen`, `wasmbind`, `winapi`, and `windows-targets`
+    = help: consider adding `bench` as a feature in `Cargo.toml`
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+    = note: `#[warn(unexpected_cfgs)]` on by default
+
+   Compiling node115-assets-spot-info v0.1.0 (<repo>/src/node115-assets/spot-info)
+warning: `chrono` (lib) generated 1 warning
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 6.70s
+     Running unittests src/lib.rs (src/node115-assets/spot-info/target/debug/deps/node115_assets_spot_info-bc3641eb75d4da38)
+
+running 3 tests
+test tests::array_pair_and_epoch_default ... ok
+test tests::explicit_deployment_time ... ok
+test tests::bin_requires_a_pair_as_the_first_field ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests node115_assets_spot_info
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+$ python3 -m unittest discover -s tests -p test_assets_a_spot_info_115.py -v
+test_extent_instructions_and_relocation_table (test_assets_a_spot_info_115.SpotInfo.test_extent_instructions_and_relocation_table) ... ok
+test_fde_and_raw_comparison (test_assets_a_spot_info_115.SpotInfo.test_fde_and_raw_comparison) ... ok
+test_reject_redirects_even_if_relocation_qualified (test_assets_a_spot_info_115.SpotInfo.test_reject_redirects_even_if_relocation_qualified) ... ok
+test_specializations_and_data (test_assets_a_spot_info_115.SpotInfo.test_specializations_and_data) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 2.002s
+
+OK
+
+$ python3 tools/byte_window_overlaps.py
+No output, exit 0 before and after registration on local base f32bca21f7.
+
+RR-03 offline replay with existing repository vendor directories.
+CARGO_HOME was set to a new empty directory. Repository paths are abbreviated.
+$ python3 research/work-items/RE-004-i3908-a-spot-info/verify.py --rebuild
+   Compiling proc-macro2 v1.0.107 (<repo>/src/node-runtime/vendor/proc-macro2-1.0.107)
+   Compiling unicode-ident v1.0.27 (<repo>/src/node-runtime/vendor/unicode-ident-1.0.27)
+   Compiling quote v1.0.47 (<repo>/src/node-runtime/vendor/quote-1.0.47)
+   Compiling autocfg v1.5.1 (<repo>/src/node-runtime/vendor/autocfg-1.5.1)
+   Compiling serde_core v1.0.228 (<repo>/src/node115-db/vendor/serde_core-1.0.228)
+   Compiling shlex v2.0.1 (<repo>/src/node115-consensus/vendor/shlex-2.0.1)
+   Compiling find-msvc-tools v0.1.18 (<repo>/src/node115-risk-spot-keyed-refresh/vendor/find-msvc-tools-0.1.18)
+   Compiling serde v1.0.228 (<repo>/src/node115-db/vendor/serde-1.0.228)
+   Compiling num-traits v0.2.19 (<repo>/src/node-runtime/vendor/num-traits-0.2.19)
+   Compiling cc v1.14.0 (<repo>/src/node115-risk-spot-keyed-refresh/vendor/cc-1.14.0)
+   Compiling syn v2.0.119 (<repo>/src/node115-l1-block-number-precompile/vendor/syn-2.0.119)
+   Compiling libc v0.2.191 (<repo>/src/net-utils/vendor/libc-0.2.191)
+   Compiling node115-open-interest-cap v0.1.0 (<repo>/src/node115-open-interest-cap)
+   Compiling node115-price-list-retain v0.1.0 (<repo>/src/node115-price-list-retain)
+   Compiling tikv-jemalloc-sys v0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7 (<repo>/src/node115-risk-spot-keyed-refresh/vendor/tikv-jemalloc-sys-0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7)
+   Compiling rmp v0.8.15 (<repo>/src/node-runtime/vendor/rmp-0.8.15)
+   Compiling node115-f64-powi-leaf v0.1.0 (<repo>/src/node115-f64-powi-leaf)
+   Compiling node115-quantity-preparation-adapter v0.1.0 (<repo>/src/node115-quantity-preparation-adapter)
+   Compiling node115-spot-price-band v0.1.0 (<repo>/src/node115-spot-price-band)
+   Compiling node115-u256-decimal-scale v0.1.0 (<repo>/src/node115-u256-decimal-scale)
+   Compiling node115-five-significant-digits v0.1.0 (<repo>/src/node115-five-significant-digits)
+   Compiling node115-signed-scalar v0.1.0 (<repo>/src/node115-signed-scalar)
+   Compiling node115-spot-scalar-conversions v0.1.0 (<repo>/src/node115-spot-scalar-conversions)
+   Compiling node115-quantity-source v0.1.0 (<repo>/src/node115-quantity-source)
+   Compiling node115-decimal96-conversion v0.1.0 (<repo>/src/node115-decimal96-conversion)
+   Compiling node115-three-digit-decimal v0.1.0 (<repo>/src/node115-three-digit-decimal)
+   Compiling serde_derive v1.0.228 (<repo>/src/node115-db/vendor/serde_derive-1.0.228)
+   Compiling byteorder v1.5.0 (<repo>/src/node-runtime/vendor/byteorder-1.5.0)
+   Compiling node115-f64-decimal v0.1.0 (<repo>/src/node115-f64-decimal)
+   Compiling node115-quantity-notification v0.1.0 (<repo>/src/node115-quantity-notification)
+   Compiling node115-assets v0.1.0 (<repo>/src/node115-assets)
+   Compiling chrono v0.4.38 (<repo>/src/node115-base/vendor/chrono-0.4.38)
+   Compiling rmp-serde v1.3.0 (<repo>/src/node-runtime/vendor/rmp-serde-1.3.0)
+warning: unexpected `cfg` condition value: `bench`
+   --> <repo>/src/node115-base/vendor/chrono-0.4.38/src/lib.rs:504:13
+    |
+504 | #![cfg_attr(feature = "bench", feature(test))] // lib stability features as per RFC #507
+    |             ^^^^^^^^^^^^^^^^^
+    |
+    = note: expected values for `feature` are: `__internal_bench`, `alloc`, `android-tzdata`, `arbitrary`, `clock`, `default`, `iana-time-zone`, `js-sys`, `libc`, `now`, `oldtime`, `pure-rust-locales`, `rkyv`, `rkyv-16`, `rkyv-32`, `rkyv-64`, `rkyv-validation`, `serde`, `std`, `unstable-locales`, `wasm-bindgen`, `wasmbind`, `winapi`, and `windows-targets`
+    = help: consider adding `bench` as a feature in `Cargo.toml`
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+    = note: `#[warn(unexpected_cfgs)]` on by default
+
+   Compiling node115-assets-spot-info v0.1.0 (<repo>/src/node115-assets/spot-info)
+warning: `chrono` (lib) generated 1 warning
+   Compiling tikv-jemallocator v0.6.0 (<repo>/src/node115-risk-spot-keyed-refresh/vendor/tikv-jemallocator-0.6.0)
+warning: unexpected `cfg` condition value: `mipsel`
+  --> <repo>/src/node115-risk-spot-keyed-refresh/vendor/tikv-jemallocator-0.6.0/src/lib.rs:48:5
+   |
+48 |     target_arch = "mipsel",
+   |     ^^^^^^^^^^^^^^--------
+   |                   |
+   |                   help: there is a expected value with a similar name: `"mips64"`
+   |
+   = note: expected values for `target_arch` are: `aarch64`, `amdgpu`, `arm`, `arm64ec`, `avr`, `bpf`, `csky`, `hexagon`, `loongarch32`, `loongarch64`, `m68k`, `mips`, `mips32r6`, `mips64`, `mips64r6`, `msp430`, `nvptx64`, `powerpc`, `powerpc64`, `riscv32`, `riscv64`, `s390x`, `sparc`, `sparc64`, `wasm32`, `wasm64`, `x86`, `x86_64`, and `xtensa`
+   = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+   = note: `#[warn(unexpected_cfgs)]` on by default
+
+warning: unexpected `cfg` condition value: `powerpc64le`
+  --> <repo>/src/node115-risk-spot-keyed-refresh/vendor/tikv-jemallocator-0.6.0/src/lib.rs:57:5
+   |
+57 |     target_arch = "powerpc64le",
+   |     ^^^^^^^^^^^^^^-------------
+   |                   |
+   |                   help: there is a expected value with a similar name: `"powerpc64"`
+   |
+   = note: expected values for `target_arch` are: `aarch64`, `amdgpu`, `arm`, `arm64ec`, `avr`, `bpf`, `csky`, `hexagon`, `loongarch32`, `loongarch64`, `m68k`, `mips`, `mips32r6`, `mips64`, `mips64r6`, `msp430`, `nvptx64`, `powerpc`, `powerpc64`, `riscv32`, `riscv64`, `s390x`, `sparc`, `sparc64`, `wasm32`, `wasm64`, `x86`, `x86_64`, and `xtensa`
+   = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+warning: `tikv-jemallocator` (lib) generated 2 warnings
+   Compiling assets_spot_bin v0.0.0 (<repo>/research/work-items/RE-004-i3908-a-spot-info/harness)
+    Finished `release` profile [optimized] target(s) in 49.61s
+0x2f88750..0x2f88885: 282 of 309 raw equal, 0 differences outside 7 object relocations
+$ python3 -m unittest discover -s tests -p "test_assets_a_*115.py" -v
+test_check_all_decimal_bits (test_assets_a_perp_amounts_115.PerpAmounts.test_check_all_decimal_bits) ... ok
+test_complete_fdes (test_assets_a_perp_amounts_115.PerpAmounts.test_complete_fdes) ... ok
+test_mask_cannot_hide_redirects (test_assets_a_perp_amounts_115.PerpAmounts.test_mask_cannot_hide_redirects) ... ok
+test_reject_register_swap (test_assets_a_perp_amounts_115.PerpAmounts.test_reject_register_swap) ... ok
+test_extent_instructions_and_relocation_table (test_assets_a_spot_info_115.SpotInfo.test_extent_instructions_and_relocation_table) ... ok
+test_fde_and_raw_comparison (test_assets_a_spot_info_115.SpotInfo.test_fde_and_raw_comparison) ... ok
+test_reject_redirects_even_if_relocation_qualified (test_assets_a_spot_info_115.SpotInfo.test_reject_redirects_even_if_relocation_qualified) ... ok
+test_specializations_and_data (test_assets_a_spot_info_115.SpotInfo.test_specializations_and_data) ... ok
+
+----------------------------------------------------------------------
+Ran 8 tests in 3.421s
+
+OK
+0x37bf640 491 bytes, 465 raw equal, 0 non-relocation differences
+0x3d6edd0 257 bytes, 234 raw equal, 0 non-relocation differences
+0x3d963b0 120 bytes, 112 raw equal, 0 non-relocation differences
+$ sha256sum src/node115-assets/spot-info/{Cargo.toml,Cargo.lock,src/lib.rs}
+6dedfa80aaf1203468bc5b2936c0c27be0f5b6f1b08db25175f21e0bfd5b510f  src/node115-assets/spot-info/Cargo.toml
+e38564ddfce2eebd7aa91421cc0c40378cff995a910cf722266459aa4cb67bb9  src/node115-assets/spot-info/Cargo.lock
+4296069cd6745fe1b536b9fcec607c4ee8c225ab94b03477e3e5fa29cb7891a0  src/node115-assets/spot-info/src/lib.rs
+$ for c in src/node115-assets src/node115-assets/spot-info; do cargo +1.95.0 test --offline --locked --manifest-path "$c/Cargo.toml"; done
+   Compiling node115-open-interest-cap v0.1.0 (<repo>/src/node115-open-interest-cap)
+   Compiling node115-quantity-preparation-adapter v0.1.0 (<repo>/src/node115-quantity-preparation-adapter)
+   Compiling node115-f64-decimal v0.1.0 (<repo>/src/node115-f64-decimal)
+   Compiling node115-spot-price-band v0.1.0 (<repo>/src/node115-spot-price-band)
+   Compiling node115-price-list-retain v0.1.0 (<repo>/src/node115-price-list-retain)
+   Compiling node115-f64-powi-leaf v0.1.0 (<repo>/src/node115-f64-powi-leaf)
+   Compiling node115-decimal96-conversion v0.1.0 (<repo>/src/node115-decimal96-conversion)
+   Compiling node115-spot-scalar-conversions v0.1.0 (<repo>/src/node115-spot-scalar-conversions)
+   Compiling node115-quantity-source v0.1.0 (<repo>/src/node115-quantity-source)
+   Compiling node115-u256-decimal-scale v0.1.0 (<repo>/src/node115-u256-decimal-scale)
+   Compiling node115-quantity-notification v0.1.0 (<repo>/src/node115-quantity-notification)
+   Compiling node115-three-digit-decimal v0.1.0 (<repo>/src/node115-three-digit-decimal)
+   Compiling node115-five-significant-digits v0.1.0 (<repo>/src/node115-five-significant-digits)
+   Compiling node115-signed-scalar v0.1.0 (<repo>/src/node115-signed-scalar)
+   Compiling node115-assets v0.1.0 (<repo>/src/node115-assets)
+warning: the `#![no_std]` attribute can only be used at the crate root
+ --> tests/../../node115-sub256-borrow/lib.rs:1:1
+  |
+1 | #![no_std]
+  | ^^^^^^^^^^
+  |
+  = note: `#[warn(unused_attributes)]` (part of `#[warn(unused)]`) on by default
+
+warning: the `#![no_std]` attribute can only be used at the crate root
+ --> tests/../../node115-mixed-tuple-threshold/lib.rs:1:1
+  |
+1 | #![no_std]
+  | ^^^^^^^^^^
+
+warning: `node115-assets` (test "behavior_differential_115") generated 2 warnings
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 4.93s
+     Running unittests src/lib.rs (work/empty-compiled/debug/deps/node115_assets-e6a08d1efb4cf727)
+
+running 2 tests
+test meta::fixed_tick::tests::reject_corrupted_callee_result ... ok
+test meta::token_hash::tests::frozen_original_return_words ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/adversarial_115.rs (work/empty-compiled/debug/deps/adversarial_115-3c2a7404a412ee9f)
+
+running 6 tests
+test decimal96_normalize_zero_coeff_zero_scale_and_flag_masking ... ok
+test builtin_margin_table_limit_is_strictly_below_50 ... ok
+test pdi_namespace_and_side_signed_price_key ... ok
+test deployer_fee_share_legacy_mainnet_vs_general_transitions ... ok
+test qtys_overflow_sinks_and_clamped_f64_scaling ... ok
+test spot_token_wei_per_sz_and_checked_sz_to_wei_boundaries ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/behavior_differential_115.rs (work/empty-compiled/debug/deps/behavior_differential_115-721f2dad510714f3)
+
+running 5 tests
+test fixed_point_quantity_bounds_and_overflow_sink_match_node115_rules ... ok
+test sub256_borrow_crate::tests::borrow_propagates_through_maximal_right_limbs ... ok
+test sub256_borrow_crate::tests::equality_has_zero_result_and_no_borrow ... ok
+test sub256_borrow_crate::tests::zero_minus_one_wraps_and_reports_borrow ... ok
+test matches_all_243_emulated_node115_assets_vectors ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/exact_float_text.rs (work/empty-compiled/debug/deps/exact_float_text-e792a38ec4de8b15)
+
+running 2 tests
+test format_with_a_precision_gives_the_115_exact_text ... ok
+test half_away_from_zero_misses_exactly_the_ties_rounded_down ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/indexed_spot.rs (work/empty-compiled/debug/deps/indexed_spot-8d746dac80d592fc)
+
+running 2 tests
+test eighth_group_matches_before_empty_exit_and_later_bad_bucket ... ok
+test pair_before_lookup_before_decimal_validation ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/integration.rs (work/empty-compiled/debug/deps/integration-34c19b970b1522fb)
+
+running 9 tests
+test pdi_encoding_and_range_match_node115_0x22b3160 ... ok
+test meta_scaling_lookups_deployer_fee_share_and_clamped_f64_match_node115 ... ok
+test saturating_quantities_report_and_clamp_like_node115 ... ok
+test pow10_table_matches_rodata_0x5ed748 ... ok
+test side_polarity_matches_node115_0x5911890 ... ok
+test perp_meta_checks_match_node115_0x22e4810 ... ok
+test spot_meta_dual_price_matches_node115_0x22f5de0 ... ok
+test wire_qty_and_reexported_microcrates_interoperate ... ok
+test spot_prices_cover_all_byte_indexed_decimal_divisors ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/pdi_range_115.rs (work/empty-compiled/debug/deps/pdi_range_115-5f9b9d9e9ad8d3f4)
+
+running 2 tests
+test empty_skips_multiply_and_late_carry_discards_prefix ... ok
+test rejects_both_native_allocation_size_failures ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/perp_amounts.rs (work/empty-compiled/debug/deps/perp_amounts-2449350b265e42ff)
+
+running 3 tests
+test signed_sizes_use_the_full_byte_and_clone_nonempty_names ... ok
+test zero_tolerates_missing_rows_and_wrong_namespace ... ok
+test nonzero_misses_unwind_after_a_successful_clone ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/perp_categories.rs (work/empty-compiled/debug/deps/perp_categories-108e155d95823ee4)
+
+running 4 tests
+test independently_projects_each_unresolved_asset_to_an_empty_name ... ok
+test last_equal_name_survives_the_small_sort_and_unresolved_names_are_empty ... ok
+test resolves_and_sorts_categories_across_dexs ... ok
+test supplies_an_empty_projection_and_bounds_large_sort_ties ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/perp_grid.rs (work/empty-compiled/debug/deps/perp_grid-d634bd4b5d79db06)
+
+running 1 test
+test wire_conversion_preserves_rejection_order ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/perp_name_lookup.rs (work/empty-compiled/debug/deps/perp_name_lookup-18449c5f7bb861b4)
+
+running 3 tests
+test integrated_lookup_matches_the_retained_node115_results ... ok
+test checked_index_follows_the_rows_actually_scanned ... ok
+test resolve_exchange_name_in_its_ordered_namespace ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/perp_notional.rs (work/empty-compiled/debug/deps/perp_notional-667a58f7d89a7a81)
+
+running 2 tests
+test trigger_alignment_precedes_zero_size_and_bid_raises_only_effective_price ... ok
+test only_first_product_short_circuits_the_lookup ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/perp_size.rs (work/empty-compiled/debug/deps/perp_size-33a92997895eb846)
+
+running 3 tests
+test size_indexes_the_full_byte_while_price_checks_six_minus_decimals ... ok
+test only_zero_bypasses_namespace_and_row_checks ... ok
+test unsigned_rounding_at_halfway_and_across_the_u64_ceiling ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/perp_tier.rs (work/empty-compiled/debug/deps/perp_tier-a5a68c8072ca2f6d)
+
+running 2 tests
+test truncated_id_column_only_matters_when_tier_is_read ... ok
+test selector_trigger_exposure_and_limit_precedence ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/relative.rs (work/empty-compiled/debug/deps/relative-0210929cf34d9010)
+
+running 5 tests
+test nonfinite_floor_and_saturated_tick_product ... ok
+test advance_always_adds_one_tick_even_on_exact_multiples ... ok
+test override_uses_base_before_either_token_lookup ... ok
+test exponent_overflow_keeps_significant_digit_scale ... ok
+test perp_validation_is_required_even_for_zero ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests node115_assets
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Compiling proc-macro2 v1.0.107 (<repo>/src/node-runtime/vendor/proc-macro2-1.0.107)
+   Compiling quote v1.0.47 (<repo>/src/node-runtime/vendor/quote-1.0.47)
+   Compiling unicode-ident v1.0.27 (<repo>/src/node-runtime/vendor/unicode-ident-1.0.27)
+   Compiling autocfg v1.5.1 (<repo>/src/node-runtime/vendor/autocfg-1.5.1)
+   Compiling serde_core v1.0.228 (<repo>/src/node115-db/vendor/serde_core-1.0.228)
+   Compiling serde v1.0.228 (<repo>/src/node115-db/vendor/serde-1.0.228)
+   Compiling num-traits v0.2.19 (<repo>/src/node-runtime/vendor/num-traits-0.2.19)
+   Compiling byteorder v1.5.0 (<repo>/src/node-runtime/vendor/byteorder-1.5.0)
+   Compiling syn v2.0.119 (<repo>/src/node115-l1-block-number-precompile/vendor/syn-2.0.119)
+   Compiling node115-assets v0.1.0 (<repo>/src/node115-assets)
+   Compiling rmp v0.8.15 (<repo>/src/node-runtime/vendor/rmp-0.8.15)
+   Compiling serde_derive v1.0.228 (<repo>/src/node115-db/vendor/serde_derive-1.0.228)
+   Compiling chrono v0.4.38 (<repo>/src/node115-base/vendor/chrono-0.4.38)
+   Compiling rmp-serde v1.3.0 (<repo>/src/node-runtime/vendor/rmp-serde-1.3.0)
+warning: unexpected `cfg` condition value: `bench`
+   --> <repo>/src/node115-base/vendor/chrono-0.4.38/src/lib.rs:504:13
+    |
+504 | #![cfg_attr(feature = "bench", feature(test))] // lib stability features as per RFC #507
+    |             ^^^^^^^^^^^^^^^^^
+    |
+    = note: expected values for `feature` are: `__internal_bench`, `alloc`, `android-tzdata`, `arbitrary`, `clock`, `default`, `iana-time-zone`, `js-sys`, `libc`, `now`, `oldtime`, `pure-rust-locales`, `rkyv`, `rkyv-16`, `rkyv-32`, `rkyv-64`, `rkyv-validation`, `serde`, `std`, `unstable-locales`, `wasm-bindgen`, `wasmbind`, `winapi`, and `windows-targets`
+    = help: consider adding `bench` as a feature in `Cargo.toml`
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+    = note: `#[warn(unexpected_cfgs)]` on by default
+
+   Compiling node115-assets-spot-info v0.1.0 (<repo>/src/node115-assets/spot-info)
+warning: `chrono` (lib) generated 1 warning
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 11.44s
+     Running unittests src/lib.rs (work/empty-compiled/debug/deps/node115_assets_spot_info-d98172b5e0e11b1b)
+
+running 3 tests
+test tests::bin_requires_a_pair_as_the_first_field ... ok
+test tests::array_pair_and_epoch_default ... ok
+test tests::explicit_deployment_time ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests node115_assets_spot_info
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s

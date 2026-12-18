@@ -1,0 +1,20 @@
+
+running 2 tests
+test tests::error_contract ... ok
+test tests::storage_limit_and_layout ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+PASS static: 3 complete FDEs, 41 ABI/arithmetic facts, error CFG excludes publication and free
+{
+  "cases": 39808,
+  "input_sha256": "b94178d3f92bc26f828dfa55d518853f796189d4f684763641b8f7dab04c5aa8",
+  "model_mutations_rejected": 5,
+  "output_sha256": "19b4520d8b84acc35e3c25771576028c71dcb1c5b58cac4622308c573d267056",
+  "source_sha256": "d9733762678ea3cbc7d944e6bba78b4f45f5e335a0c1f7bf32c170c0555fb4b7",
+  "storage_max_buckets": 72057594037927936,
+  "storage_max_capacity": 63050394783186944,
+  "storage_max_layout": 7566047373982433296,
+  "two_builds_equal": true
+}
+rustc 1.95.0 (59807616e 2026-04-14) Capstone 5.0.7

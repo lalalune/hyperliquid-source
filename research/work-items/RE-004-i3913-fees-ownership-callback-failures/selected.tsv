@@ -1,0 +1,50 @@
+va	bytes	mnemonic	operands
+0x371fb38	0fb69380000000	movzx	edx, byte ptr [rbx + 0x80]
+0x371fb3f	c6838000000002	mov	byte ptr [rbx + 0x80], 2
+0x371fb46	80fa02	cmp	dl, 2
+0x371fb49	0f848d010000	je	0x371fcdc
+0x371fb52	482b31	sub	rsi, qword ptr [rcx]
+0x371fb55	0f8293010000	jb	0x371fcee
+0x371fb93	88542478	mov	byte ptr [rsp + 0x78], dl
+0x371fbb0	ba01000000	mov	edx, 1
+0x371fbb8	e8f3017a00	call	0x3ebfdb0
+0x371fbd0	4c8b6c2438	mov	r13, qword ptr [rsp + 0x38]
+0x371fbdb	4883ea03	sub	rdx, 3
+0x371fbe4	480f43ca	cmovae	rcx, rdx
+0x371fc22	ffd0	call	rax
+0x371fc55	48892b	mov	qword ptr [rbx], rbp
+0x371fc58	4c897b08	mov	qword ptr [rbx + 8], r15
+0x371fc5c	4c897310	mov	qword ptr [rbx + 0x10], r14
+0x371fc60	4c896b18	mov	qword ptr [rbx + 0x18], r13
+0x371fc64	0fb6aba0000000	movzx	ebp, byte ptr [rbx + 0xa0]
+0x371fc75	4080fd01	cmp	bpl, 1
+0x371fc7b	f048ff07	lock inc	qword ptr [rdi]
+0x371fc7f	0f8e21010000	jle	0x371fda6
+0x371fc91	b803000000	mov	eax, 3
+0x371fc96	48878390000000	xchg	qword ptr [rbx + 0x90], rax
+0x371fc9d	4883f802	cmp	rax, 2
+0x371fca3	4881c7d8010000	add	rdi, 0x1d8
+0x371fcaa	e831114a02	call	0x5bc0de0
+0x371fcb9	f048ff08	lock dec	qword ptr [rax]
+0x371fcbd	750b	jne	0x371fcca
+0x371fd00	498b742408	mov	rsi, qword ptr [r12 + 8]
+0x371fd08	7422	je	0x371fd2c
+0x371fd2c	48892b	mov	qword ptr [rbx], rbp
+0x371fd2f	4c897b08	mov	qword ptr [rbx + 8], r15
+0x371fd38	48894310	mov	qword ptr [rbx + 0x10], rax
+0x371fd3c	4c896b18	mov	qword ptr [rbx + 0x18], r13
+0x371fd40	eb59	jmp	0x371fd9b
+0x371fd45	7454	je	0x371fd9b
+0x371fd4c	f048ff08	lock dec	qword ptr [rax]
+0x371fd50	7549	jne	0x371fd9b
+0x371fd5d	eb3c	jmp	0x371fd9b
+0x371fd65	4889c7	mov	rdi, rax
+0x371fd75	f048ff09	lock dec	qword ptr [rcx]
+0x371fd79	6448ff0c25a0fbffff	dec	qword ptr fs:[0xfffffffffffffba0]
+0x371fd82	4989c7	mov	r15, rax
+0x371fd85	4989d6	mov	r14, rdx
+0x371fd88	64c60425a8fbffff00	mov	byte ptr fs:[0xfffffffffffffba8], 0
+0x371fd91	bd05000000	mov	ebp, 5
+0x371fd96	e93afeffff	jmp	0x371fbd5
+0x371fda6	0f0b	ud2
+0x5bbf668	be57000000	mov	esi, 0x57

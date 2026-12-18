@@ -45,6 +45,9 @@ from elf_index import sections  # noqa: E402
 
 import capstone  # noqa: E402
 
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "RE-008-node115-consensus-owner-corrections"))
+import corrections as owner_corrections  # noqa: E402
+
 TARGET_REL = "artifacts/node/115/hl-node"
 TARGET_SHA256 = "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
 TARGET_SIZE = 105_896_032
@@ -339,7 +342,7 @@ def run_placement(root: Path, registry_path: Path) -> tuple[bytes, bytes, dict, 
             windows.extend(shard_data.get("windows", []))
         registry["windows"] = windows
     pinned = registry["evidence_sha256"]
-    wins = registry["windows"]
+    wins = owner_corrections.undo(registry)["windows"]
 
     # Pure ELF `.got` inversions from `.dynsym` + matched non-first-party windows
     got_lo, got_hi = got["address"], got["address"] + got["size"]
@@ -446,6 +449,10 @@ def run_placement(root: Path, registry_path: Path) -> tuple[bytes, bytes, dict, 
         and load_original_window(w)["evidence"].split("/")[-2] in ELIGIBLE_CENSUSES
         and w["id"] not in PEER_RELOC_EXCLUDED_IDS
     ]
+    # Registry shards can be reordered, so keep the order of the committed records.
+    committed = json.loads((Path(__file__).resolve().parent / "comparison.json").read_text(encoding="utf-8"))
+    order = {r["start"]: i for i, r in enumerate(committed["records"])}
+    raw_ser_windows.sort(key=lambda w: order.get(w["start"], len(order)))
     frozen_predictions: dict[str, dict[int, tuple[int, str]]] = {}
 
     for w in raw_ser_windows:

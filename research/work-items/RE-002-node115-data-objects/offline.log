@@ -1,0 +1,194 @@
+# RE-002-node115-data-objects offline log, 2026-12-17T22:02Z, main b4586c2bbd
+# python Python 3.12.14, capstone 5.0.7, rustc 1.95.0 (59807616e 2026-04-14)
+$ sha256sum artifacts/node/115/hl-node
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+$ python3 scan.py
+135440 ranges (127 without FDE), 955404 references, 19974 jump-table candidates, 4 undecoded bytes
+$ python3 partition.py
+.rodata 7792192
+  jump table                                   19974   4420868
+  binary data, referenced                       1623   2562571
+  text, referenced                             20823    483039
+  text, length from a slice                     7015    220825
+  constant loaded by code                       2395     35698
+  alignment zeros                               5614     22342
+  binary data, not referenced                    163     19178
+  binary data behind text                        398     12753
+  powers of ten, f64                              12      4656
+  relative string table                           73      4192
+  text, not referenced                           107      3985
+  zero bytes, referenced                          48       879
+  NUL-separated text                              18       614
+  powers of ten, u64                               2       280
+  powers of ten, u32                               6       240
+  zero bytes, not referenced                       1        72
+  (no rule)                                        0         0
+.data.rel.ro 964136
+  Rust vtable                                  12581    438720
+  panic location                                8475    203400
+  string slices                                 3523    114272
+  tracing metadata                               571     68520
+  C++ vtable                                     378     48032
+  function pointer table                         225     25376
+  struct with pointers, type undecided           167     22808
+  C++ type info                                  720     15208
+  tokio task table                               153     12240
+  string pointer table                           200     10328
+  zero words after a record                      197      2344
+  zero words, referenced                         109      1736
+  plain words, type undecided                    140      1152
+  (no rule)                                        0         0
+.data 66536
+  struct with pointers, type undecided           585     41696
+  zero words, referenced                         128     10536
+  plain words, type undecided                    357      8624
+  zero words after a record                      264      4616
+  function pointer table                          57       504
+  string pointer table                            14       392
+  bytes smaller than a word                       40       152
+  string slices                                    1        16
+  (no rule)                                        0         0
+{}
+$ build log (per harness: seconds, summary)
+alt-action-deserializers-harness 344s {"callee .data.rel.ro": 48000, "equal .data": 2465, "equal .data.rel.ro": 201032, "equal .rodata": 1495428, "open .rodata": 112}
+alt-action-serializers-harness 89s {"callee .data.rel.ro": 1760, "equal .data": 2441, "equal .data.rel.ro": 12584, "equal .rodata": 80910, "open .rodata": 112}
+alt-evm-decoders-harness 205s {"callee .data.rel.ro": 37760, "equal .data": 2441, "equal .data.rel.ro": 122280, "equal .rodata": 1503504, "open .rodata": 112}
+alt-exchange-book-records-harness 350s {"callee .data.rel.ro": 25792, "equal .data": 2451, "equal .data.rel.ro": 173384, "equal .rodata": 2521798, "open .rodata": 112}
+alt-exchange-book-rmp-harness 432s {"callee .data.rel.ro": 25792, "equal .data": 2451, "equal .data.rel.ro": 173384, "equal .rodata": 2521798, "open .rodata": 112}
+alt-global-votes-harness 208s {"callee .data.rel.ro": 32864, "equal .data": 2441, "equal .data.rel.ro": 155032, "equal .rodata": 2008106, "open .rodata": 112}
+alt-oracle-hip3-template-harness 366s {"callee .data.rel.ro": 23296, "equal .data": 2451, "equal .data.rel.ro": 181648, "equal .rodata": 2761596, "open .rodata": 112}
+alt-spot-evm-outcome-harness 329s {"callee .data.rel.ro": 22144, "equal .data": 2451, "equal .data.rel.ro": 187648, "equal .rodata": 2837826, "open .rodata": 112}
+alt-staking-decoders-harness 106s {"callee .data.rel.ro": 47328, "equal .data": 2441, "equal .data.rel.ro": 102760, "equal .rodata": 1046869, "open .rodata": 112}
+alt-top-state-trackers-harness 293s {"callee .data.rel.ro": 25152, "equal .data": 2451, "equal .data.rel.ro": 176104, "equal .rodata": 2612662, "open .rodata": 112}
+alt-trading-state-json-decoders-harness 70s {"callee .data.rel.ro": 3744, "equal .data": 2475, "equal .data.rel.ro": 46776, "equal .rodata": 92364, "open .rodata": 112}
+alt-vault-oracle-meta-harness 275s {"callee .data.rel.ro": 24864, "equal .data": 2451, "equal .data.rel.ro": 177752, "equal .rodata": 2667267, "open .rodata": 112}
+alt-vote-trackers-harness 104s {"callee .data.rel.ro": 42816, "equal .data": 2441, "equal .data.rel.ro": 113392, "equal .rodata": 1339737, "open .rodata": 112}
+i3929-h2-tracing-log-census-harness 36s {"callee .data.rel.ro": 6016, "equal .data": 8359, "equal .data.rel.ro": 95168, "equal .rodata": 195845, "open .data": 8, "open .rodata": 2264}
+node115-constants-cgu-order-harness 22s {"callee .data.rel.ro": 2320, "equal .data": 2465, "equal .data.rel.ro": 16480, "equal .rodata": 54916, "open .rodata": 112}
+node115-deps-wave-content 101s {"callee .data.rel.ro": 80112, "equal .data": 2465, "equal .data.rel.ro": 58560, "equal .rodata": 313112, "open .rodata": 112}
+node115-deps-wave-operations 216s {"callee .data.rel.ro": 93392, "equal .data": 2465, "equal .data.rel.ro": 95856, "equal .rodata": 394582, "open .rodata": 112}
+node115-deps-wave-requests 286s {"callee .data.rel.ro": 92912, "equal .data": 2465, "equal .data.rel.ro": 113184, "equal .rodata": 266061, "open .rodata": 112}
+node115-dex-registry-identity-batch-9-harness 127s {"callee .data.rel.ro": 39616, "equal .data": 2451, "equal .data.rel.ro": 122448, "equal .rodata": 1603052, "open .rodata": 112}
+node115-elf-json-small-map 17s {"callee .data.rel.ro": 3136, "equal .data": 2465, "equal .data.rel.ro": 14304, "equal .rodata": 63088, "open .rodata": 112}
+node115-elf-rmp-action-readers 90s {"callee .data.rel.ro": 58560, "equal .data": 2441, "equal .data.rel.ro": 93120, "equal .rodata": 665774, "open .rodata": 112}
+node115-elf-rmp-struct-readers 121s {"callee .data.rel.ro": 63328, "equal .data": 2441, "equal .data.rel.ro": 82488, "equal .rodata": 561161, "open .rodata": 112}
+node115-rmp-serde-any-num-census-harness 65s {"callee .data.rel.ro": 83488, "equal .data": 2441, "equal .data.rel.ro": 59632, "equal .rodata": 188499, "open .rodata": 112}
+node115-thinlto-std-vendor-census-sv2 174s {"callee .data.rel.ro": 12128, "equal .data": 2819, "equal .data.rel.ro": 60104, "equal .rodata": 172828, "open .data": 8, "open .rodata": 3032}
+node115-vendor-census-build1 296s {"callee .data.rel.ro": 21496, "equal .data": 31772, "equal .data.rel.ro": 9720, "equal .rodata": 37553, "open .data.rel.ro": 32, "open .rodata": 1632}
+node115-vendor-census-build2 210s {"callee .data.rel.ro": 13072, "equal .data": 252, "equal .data.rel.ro": 4104, "equal .rodata": 17418, "open .data.rel.ro": 32, "open .rodata": 1620}
+$ failed builds (not used; sv2 and build1 failed once before the archive step was replaced and were then built)
+node115-thinlto-std-vendor-census-sv1 build:
+node115-thinlto-std-vendor-census-sv1 metadata:
+node115-vendor-overflow-census-extra build:
+node115-vendor-overflow-census-hyper1416 build:
+$ python3 compare.py sysroot ... (run earlier in this session; its pickle is reused)
+$ python3 native.py
+  missed zstd-sys-2.0.13+zstd.1.5.6 error_private.c .L.str.9 63
+  missed zstd-sys-2.0.13+zstd.1.5.6 error_private.c .L.str.33 62
+  missed zstd-sys-2.0.13+zstd.1.5.6 cover.c .L.str.17 55
+  missed zstd-sys-2.0.13+zstd.1.5.6 zdict.c .L.str.28 55
+$ python3 report.py
+.rodata 7792192 equal 5982997 callee 0 open 3100
+  jump table                                19974  4420868 equal  3332892 callee       0
+  binary data, referenced                    1623  2562571 equal  2378570 callee       0
+  text, referenced                          20823   483039 equal   119310 callee       0
+  text, length from a slice                  7015   220825 equal   134151 callee       0
+  constant loaded by code                    2395    35698 equal     9995 callee       0
+  alignment zeros                            5614    22342 equal      466 callee       0
+  binary data, not referenced                 163    19178 equal       56 callee       0
+  binary data behind text                     398    12753 equal     1324 callee       0
+  powers of ten, f64                           12     4656 equal     2656 callee       0
+  relative string table                        73     4192 equal        8 callee       0
+  text, not referenced                        107     3985 equal     3200 callee       0
+  zero bytes, referenced                       48      879 equal       89 callee       0
+  NUL-separated text                           18      614 equal        0 callee       0
+  powers of ten, u64                            2      280 equal      128 callee       0
+  powers of ten, u32                            6      240 equal       80 callee       0
+  zero bytes, not referenced                    1       72 equal       72 callee       0
+.data.rel.ro 964136 equal 414832 callee 33704 open 0
+  Rust vtable                               12581   438720 equal   233192 callee   31792
+  panic location                             8475   203400 equal    65040 callee       0
+  string slices                              3523   114272 equal    77184 callee       0
+  tracing metadata                            571    68520 equal    29040 callee       0
+  C++ vtable                                  378    48032 equal        0 callee       0
+  function pointer table                      225    25376 equal     2632 callee      40
+  struct with pointers, type undecided        167    22808 equal      552 callee     112
+  C++ type info                               720    15208 equal        0 callee       0
+  tokio task table                            153    12240 equal      320 callee    1760
+  string pointer table                        200    10328 equal     6136 callee       0
+  zero words after a record                   197     2344 equal      160 callee       0
+  zero words, referenced                      109     1736 equal      256 callee       0
+  plain words, type undecided                 140     1152 equal      320 callee       0
+.data 66536 equal 40331 callee 0 open 8
+  struct with pointers, type undecided        585    41696 equal    34824 callee       0
+  zero words, referenced                      128    10536 equal     2520 callee       0
+  plain words, type undecided                 357     8624 equal     1529 callee       0
+  zero words after a record                   264     4616 equal     1344 callee       0
+  function pointer table                       57      504 equal       48 callee       0
+  string pointer table                         14      392 equal       16 callee       0
+  bytes smaller than a word                    40      152 equal       50 callee       0
+  string slices                                 1       16 equal        0 callee       0
+{
+ ".data other: both ends on a boundary": 276,
+ ".data other: compiled objects": 281,
+ ".data.rel.ro other: both ends on a boundary": 12573,
+ ".data.rel.ro other: compiled objects": 12573,
+ ".rodata jump table: both ends on a boundary": 7884,
+ ".rodata jump table: bytes": 3332892,
+ ".rodata jump table: bytes found by the target-only rule": 3332892,
+ ".rodata jump table: compiled objects": 7884,
+ ".rodata jump table: found past the compiled end": 0,
+ ".rodata other: both ends on a boundary": 11325,
+ ".rodata other: compiled objects": 12033
+}
+{'not registered callee': 79, 'not registered different': 165, 'not registered equal': 703, 'not registered open': 15, 'registered callee': 5352, 'registered different': 2363, 'registered equal': 46258, 'registered open': 24} {'not registered bytes': 882240, 'not registered equal': 23908, 'registered bytes': 3538628, 'registered equal': 3308984} contradicting windows 1700
+vendored-crates                  exclusive  2954167 equal  2576517  shared   163976
+native-libraries                 exclusive  2521588 equal  2216655  shared     1021
+(uncompared function)            exclusive  1263067 equal    36584  shared   205514
+foundation                       exclusive   691041 equal   642712  shared    30450
+action-wire                      exclusive   208762 equal   156352  shared    56782
+staking                          exclusive   115870 equal   114781  shared    11827
+rust-core                        exclusive   104973 equal    83578  shared    17670
+evm                              exclusive    95200 equal    73500  shared     7048
+assets                           exclusive    75465 equal    72934  shared    12353
+exchange                         exclusive    69809 equal    63911  shared     8560
+abci                             exclusive    67602 equal    16564  shared    14890
+dex-registry                     exclusive    66634 equal    37411  shared    11693
+rust-std                         exclusive    53059 equal    39467  shared    15244
+(no reference found)             exclusive    36166 equal     4652  shared        0
+orderbook                        exclusive    36017 equal    26537  shared     9521
+fees                             exclusive    28216 equal    26391  shared     6062
+risk                             exclusive    25909 equal    23322  shared    14749
+(padding)                        exclusive    22342 equal      466  shared        0
+consensus                        exclusive    16178 equal    11673  shared     4162
+info-api                         exclusive    15206 equal     4036  shared     4169
+rust-alloc                       exclusive    13355 equal     4024  shared    13389
+vaults                           exclusive    12974 equal    12047  shared     5667
+bridge                           exclusive    10289 equal     4883  shared     6150
+l1-shared                        exclusive     8317 equal     6371  shared     3782
+action-dispatch                  exclusive     7630 equal     2876  shared    17957
+constants                        exclusive     7465 equal     5657  shared     1222
+node-runtime                     exclusive     5829 equal      370  shared     4946
+storage                          exclusive     4786 equal     1264  shared     3011
+transport                        exclusive     4173 equal      193  shared     3523
+evm-rpc                          exclusive     3430 equal       38  shared     2214
+serialization                    exclusive     2703 equal      474  shared      832
+(code without unwind entry)      exclusive      908 equal        0  shared       16
+compiler-builtins                exclusive       56 equal       56  shared       56
+$ python3 versions.py
+{'directories with a version that has all positions': 121, 'cached versions miss positions': 10, 'not cached': 0}
+$ python3 debug_names.py
+{'Debug windows with one text load': 202, 'name not loaded': 52}
+$ python3 verify.py
+33002 compiled objects equal the node; every pointer in them is accounted for
+87157 objects partition .rodata, .data.rel.ro and .data as recorded
+
+# label and owner corrections, 2026-12-17T22:56Z, base registry 9ae64837e4
+$ python3 versions.py
+{'directories with a version that has all positions': 121, 'cached versions miss positions': 10, 'not cached': 0}
+$ python3 make_relabels.py
+{'corrections': 165, 'Debug labels kept': 10, 'left to the packet that pins them': ['node115-w20-serde-core-2fae740', 'node115-w20-serde-core-1828850']}
+$ python3 relabel.py --apply   (on the base registry)
+{'corrections': 165, 'evidence failed': 0, 'already in the registry': 0, 'written': 165}
+$ python3 relabel.py
+{'corrections': 165, 'evidence failed': 0, 'already in the registry': 165, 'not yet written': 0}

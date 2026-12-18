@@ -1,0 +1,25 @@
+$ python3 -B research/work-items/RE-001-node115-foundation-drop-layouts/rebuild.py --check
+rebuilt bodies and records are identical to the committed ones
+88 functions, 12421 bytes: 10799 raw-equal, the other 1622 are inside 454 relocation fields
+fields: 259 GOT to a complete function, 51 call, 144 call to a complete function
+negative controls rejected: 88 bit flips, 88 one-byte shifts
+exit 0
+$ python3 -B research/work-items/RE-001-node115-foundation-drop-layouts/rebuild.py --recorded
+88 functions, 12421 bytes: 10799 raw-equal, the other 1622 are inside 454 relocation fields
+fields: 259 GOT to a complete function, 51 call, 144 call to a complete function
+negative controls rejected: 88 bit flips, 88 one-byte shifts
+exit 0
+$ python3 -B research/work-items/RE-001-node115-foundation-drop-layouts/try_units.py
+1 units: 19 of 88 equal; short: A209 0/16, A162 0/6, A67 0/4, A139 0/3, A185 4/20, A194b 1/2, A194 0/1, A129 0/2, A174 0/4, A200 0/1, A87 0/1, A87 0/1, A103 0/1, A39 0/3, A101 0/9
+1 units with iterator users: 19 of 88 equal; short: A209 0/16, A162 0/6, A67 0/4, A139 0/3, A185 4/20, A194b 1/2, A194 0/1, A129 0/2, A174 0/4, A200 0/1, A87 0/1, A87 0/1, A103 0/1, A39 0/3, A101 0/9
+2 units: 40 of 88 equal; short: A209 0/16, A162 0/6, A139 0/3, A185 16/20, A194b 1/2, A194 0/1, A174 0/4, A200 0/1, A39 0/3, A101 0/9
+2 units with iterator users: 40 of 88 equal; short: A209 0/16, A162 0/6, A139 0/3, A185 16/20, A194b 1/2, A194 0/1, A174 0/4, A200 0/1, A39 0/3, A101 0/9
+4 units: 71 of 88 equal; short: A101 0/5, A139 0/3, A185 16/20, A194b 1/2, A200 0/1, A87 0/1, A87 0/1, A103 0/1
+4 units with iterator users: 71 of 88 equal; short: A101 0/5, A185 16/20, A194b 1/2, A174 0/4, A87 0/1, A87 0/1, A103 0/1
+8 units: 74 of 88 equal; short: A101 0/5, A139 0/3, A185 16/20, A194b 1/2, A200 0/1
+8 units with iterator users: 74 of 88 equal; short: A101 0/5, A185 16/20, A194b 1/2, A174 0/4
+16 units: 74 of 88 equal; short: A101 0/5, A139 0/3, A185 16/20, A194b 1/2, A200 0/1
+16 units with iterator users: 74 of 88 equal; short: A101 0/5, A185 16/20, A194b 1/2, A174 0/4
+64 units: 74 of 88 equal; short: A101 0/5, A139 0/3, A185 16/20, A194b 1/2, A200 0/1
+64 units with iterator users: 74 of 88 equal; short: A101 0/5, A185 16/20, A194b 1/2, A174 0/4
+exit 0

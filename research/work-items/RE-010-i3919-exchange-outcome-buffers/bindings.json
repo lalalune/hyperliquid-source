@@ -1,0 +1,120 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "bindings": {
+    "_rjem_malloc": [
+      105772160,
+      104159280,
+      194
+    ],
+    "handle_alloc_error": [
+      105772176,
+      21094993,
+      19
+    ],
+    "_rjem_sdallocx": [
+      105772192,
+      104193584,
+      165
+    ]
+  },
+  "records": [
+    {
+      "start": 95122640,
+      "end": 95122671,
+      "dependency": "rust-alloc",
+      "role": "allocate",
+      "source_offset": 0,
+      "source_body_sha256": "73631ee97e3b3a82b7b6ca1a108cce1117cb75ec3468d051d496e34b094bca0e",
+      "target_body_sha256": "f3ca3113d5acdf35f2367d7df66f116f78a75eac572ee51065e5b1af53b4bc5f",
+      "target_hex": "534889fbff15a67fa2004885c074025bc3bf080000004889deff15a17fa200",
+      "sites": [
+        "0x5af3382",
+        "0x5af36e9",
+        "0x5af4b92",
+        "0x5af4ef9"
+      ],
+      "relocations": [
+        {
+          "offset": 6,
+          "kind": 9,
+          "addend": -4,
+          "width": 4,
+          "symbol": "_rjem_malloc"
+        },
+        {
+          "offset": 27,
+          "kind": 9,
+          "addend": -4,
+          "width": 4,
+          "symbol": "_RNvNtCslNYArtu3iFV_5alloc5alloc18handle_alloc_error"
+        }
+      ],
+      "comparison": {
+        "bytes": 31,
+        "raw_equal_bytes": 25,
+        "relocation_bytes": 8,
+        "non_relocation_bytes": 23,
+        "equal_non_relocation_bytes": 23,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          6,
+          7,
+          8,
+          27,
+          28,
+          29
+        ],
+        "non_relocation_difference_offsets": []
+      }
+    },
+    {
+      "start": 95574480,
+      "end": 95574551,
+      "dependency": "rust-core",
+      "role": "drop_in_place",
+      "source_offset": 31,
+      "source_body_sha256": "e0b75d6b663059f59b952507ee36ecb51dd8f35ab2a1456f8500286ffe1f377a",
+      "target_body_sha256": "15e79877a9fb031725f14804b09b6e3c17c3a71b95eea3d0b577ab2839f60135",
+      "target_hex": "53833f017722488b77484885f67419488b475048c1e6044889fb4889c731d2ff15ab9a9b004889df488b77784885f67414488bbf8000000048c1e60431d25bff258b9a9b005bc3",
+      "sites": [
+        "0x5af394f",
+        "0x5af515f"
+      ],
+      "relocations": [
+        {
+          "offset": 33,
+          "kind": 9,
+          "addend": -4,
+          "width": 4,
+          "symbol": "_rjem_sdallocx"
+        },
+        {
+          "offset": 65,
+          "kind": 9,
+          "addend": -4,
+          "width": 4,
+          "symbol": "_rjem_sdallocx"
+        }
+      ],
+      "comparison": {
+        "bytes": 71,
+        "raw_equal_bytes": 65,
+        "relocation_bytes": 8,
+        "non_relocation_bytes": 63,
+        "equal_non_relocation_bytes": 63,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          33,
+          34,
+          35,
+          65,
+          66,
+          67
+        ],
+        "non_relocation_difference_offsets": []
+      }
+    }
+  ]
+}

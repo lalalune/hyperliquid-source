@@ -1,0 +1,1260 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "compiler": "rustc 1.95.0 (59807616e 2026-04-14)\nbinary: rustc\ncommit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860\ncommit-date: 2026-04-14\nhost: x86_64-unknown-linux-gnu\nrelease: 1.95.0\nLLVM version: 22.1.2\n",
+  "capstone": "5.0.7",
+  "pyelftools": "0.33",
+  "flags": [
+    "rustc",
+    "+1.95.0",
+    "--edition=2024",
+    "--emit=obj",
+    "-Copt-level=3",
+    "-Coverflow-checks=yes",
+    "-Ccodegen-units=8",
+    "-Clto=thin",
+    "-Awarnings"
+  ],
+  "source_inputs": {
+    "research/work-items/RE-009-i3923-abci-rebuild-retention-wrapper/probe.rs": "8d949d856102647972c20709a75a1369766ae3218e419a088a968444e4a63f5d",
+    "research/work-items/RE-009-i3923-abci-rebuild-retention-wrapper/cases.rs": "6bba99823f9c788a01ce5bba2cc02d7423265a25068e53fd132420522af7ba29",
+    "src/node115-base/src/l1_map.rs": "f6a1e0247a6cf68398d65987470d1199cce8be77116e4df62c8a7b35f5039a1e",
+    "research/work-items/RE-009-node115-abci-history-split-off/probe/alloc.rs": "42d7d96cf1d5ebbc747b37ff7c507a649a73abf6274a961bf118a896fcb7f38a"
+  },
+  "source_symbol": "publish",
+  "source_sha256": "2a5bb8f20dad7f0af19f73e4d8cf0789e5bb864b1d09e8ac87a6ae37eae4204d",
+  "records": [
+    {
+      "va": "0x5a03fa0",
+      "end": "0x5a046ec",
+      "fde": {
+        "fde": 20580844,
+        "cie": 17028612,
+        "start": 94388128,
+        "end": 94389996,
+        "lsda": 4076208
+      },
+      "file_offset": "0x5a02fa0",
+      "bytes": 1868,
+      "raw_equal_bytes": 1650,
+      "non_relocation_equal_bytes": 1648,
+      "target_sha256": "5f6959df7e707821620d3566a0402b1695aa81c10b740f8f1de1838ad597af33",
+      "placed_sha256": "5f6959df7e707821620d3566a0402b1695aa81c10b740f8f1de1838ad597af33",
+      "bindings": [
+        {
+          "offset": 25,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "instruction": "0x5a03fb8",
+          "source_symbol": ".text._ZN5probe6insert17h65f0d3db022e3cddE",
+          "target": "0x4dd45c0",
+          "closure": "signature/role binding; inserted-value helper body not compared"
+        },
+        {
+          "offset": 280,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "instruction": "0x5a040b7",
+          "source_symbol": "_ZN5probe9tree_back17h20072e3fd5a54c6cE",
+          "target": "0x514dc20",
+          "closure": "outlined bridge to std reverse iterator; five-byte source bridge differs from target callee"
+        },
+        {
+          "offset": 366,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "instruction": "0x5a0410d",
+          "source_symbol": "_ZN5probe9tree_back17h20072e3fd5a54c6cE",
+          "target": "0x514dc20",
+          "closure": "outlined bridge to std reverse iterator; five-byte source bridge differs from target callee"
+        },
+        {
+          "offset": 455,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "instruction": "0x5a04166",
+          "source_symbol": "_ZN5probe9tree_back17h20072e3fd5a54c6cE",
+          "target": "0x514dc20",
+          "closure": "outlined bridge to std reverse iterator; five-byte source bridge differs from target callee"
+        },
+        {
+          "offset": 548,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "instruction": "0x5a041c3",
+          "source_symbol": "_ZN5probe9tree_back17h20072e3fd5a54c6cE",
+          "target": "0x514dc20",
+          "closure": "outlined bridge to std reverse iterator; five-byte source bridge differs from target callee"
+        },
+        {
+          "offset": 654,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "instruction": "0x5a0422d",
+          "source_symbol": "_ZN5probe9tree_back17h20072e3fd5a54c6cE",
+          "target": "0x514dc20",
+          "closure": "outlined bridge to std reverse iterator; five-byte source bridge differs from target callee"
+        },
+        {
+          "offset": 739,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "instruction": "0x5a04282",
+          "source_symbol": "_ZN5probe9tree_back17h20072e3fd5a54c6cE",
+          "target": "0x514dc20",
+          "closure": "outlined bridge to std reverse iterator; five-byte source bridge differs from target callee"
+        },
+        {
+          "offset": 845,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "instruction": "0x5a042ec",
+          "source_symbol": "_ZN5probe9tree_back17h20072e3fd5a54c6cE",
+          "target": "0x514dc20",
+          "closure": "outlined bridge to std reverse iterator; five-byte source bridge differs from target callee"
+        },
+        {
+          "offset": 864,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "instruction": "0x5a042ff",
+          "source_symbol": "_ZN5probe113_$LT$impl$u20$core..iter..traits..double_ended..DoubleEndedIterator$u20$for$u20$probe..map..Iter$LT$K$C$V$GT$$GT$9next_back17had5e5be5bccc2a57E",
+          "target": "0x4e2a530",
+          "closure": "hybrid reverse step; independently compared below"
+        },
+        {
+          "offset": 883,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "instruction": "0x5a04312",
+          "source_symbol": "_ZN5probe113_$LT$impl$u20$core..iter..traits..double_ended..DoubleEndedIterator$u20$for$u20$probe..map..Iter$LT$K$C$V$GT$$GT$9next_back17had5e5be5bccc2a57E",
+          "target": "0x4e2a530",
+          "closure": "hybrid reverse step; independently compared below"
+        },
+        {
+          "offset": 902,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "instruction": "0x5a04325",
+          "source_symbol": "_ZN5probe113_$LT$impl$u20$core..iter..traits..double_ended..DoubleEndedIterator$u20$for$u20$probe..map..Iter$LT$K$C$V$GT$$GT$9next_back17had5e5be5bccc2a57E",
+          "target": "0x4e2a530",
+          "closure": "hybrid reverse step; independently compared below"
+        },
+        {
+          "offset": 921,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "instruction": "0x5a04338",
+          "source_symbol": "_ZN5probe113_$LT$impl$u20$core..iter..traits..double_ended..DoubleEndedIterator$u20$for$u20$probe..map..Iter$LT$K$C$V$GT$$GT$9next_back17had5e5be5bccc2a57E",
+          "target": "0x4e2a530",
+          "closure": "hybrid reverse step; independently compared below"
+        },
+        {
+          "offset": 940,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "instruction": "0x5a0434b",
+          "source_symbol": "_ZN5probe113_$LT$impl$u20$core..iter..traits..double_ended..DoubleEndedIterator$u20$for$u20$probe..map..Iter$LT$K$C$V$GT$$GT$9next_back17had5e5be5bccc2a57E",
+          "target": "0x4e2a530",
+          "closure": "hybrid reverse step; independently compared below"
+        },
+        {
+          "offset": 959,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "instruction": "0x5a0435e",
+          "source_symbol": "_ZN5probe113_$LT$impl$u20$core..iter..traits..double_ended..DoubleEndedIterator$u20$for$u20$probe..map..Iter$LT$K$C$V$GT$$GT$9next_back17had5e5be5bccc2a57E",
+          "target": "0x4e2a530",
+          "closure": "hybrid reverse step; independently compared below"
+        },
+        {
+          "offset": 978,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "instruction": "0x5a04371",
+          "source_symbol": "_ZN5probe113_$LT$impl$u20$core..iter..traits..double_ended..DoubleEndedIterator$u20$for$u20$probe..map..Iter$LT$K$C$V$GT$$GT$9next_back17had5e5be5bccc2a57E",
+          "target": "0x4e2a530",
+          "closure": "hybrid reverse step; independently compared below"
+        },
+        {
+          "offset": 997,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "instruction": "0x5a04384",
+          "source_symbol": "_ZN5probe113_$LT$impl$u20$core..iter..traits..double_ended..DoubleEndedIterator$u20$for$u20$probe..map..Iter$LT$K$C$V$GT$$GT$9next_back17had5e5be5bccc2a57E",
+          "target": "0x4e2a530",
+          "closure": "hybrid reverse step; independently compared below"
+        },
+        {
+          "offset": 1016,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "instruction": "0x5a04397",
+          "source_symbol": "_ZN5probe113_$LT$impl$u20$core..iter..traits..double_ended..DoubleEndedIterator$u20$for$u20$probe..map..Iter$LT$K$C$V$GT$$GT$9next_back17had5e5be5bccc2a57E",
+          "target": "0x4e2a530",
+          "closure": "hybrid reverse step; independently compared below"
+        },
+        {
+          "offset": 1035,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "instruction": "0x5a043aa",
+          "source_symbol": "_ZN5probe113_$LT$impl$u20$core..iter..traits..double_ended..DoubleEndedIterator$u20$for$u20$probe..map..Iter$LT$K$C$V$GT$$GT$9next_back17had5e5be5bccc2a57E",
+          "target": "0x4e2a530",
+          "closure": "hybrid reverse step; independently compared below"
+        },
+        {
+          "offset": 1054,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "instruction": "0x5a043bd",
+          "source_symbol": "_ZN5probe113_$LT$impl$u20$core..iter..traits..double_ended..DoubleEndedIterator$u20$for$u20$probe..map..Iter$LT$K$C$V$GT$$GT$9next_back17had5e5be5bccc2a57E",
+          "target": "0x4e2a530",
+          "closure": "hybrid reverse step; independently compared below"
+        },
+        {
+          "offset": 1073,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "instruction": "0x5a043d0",
+          "source_symbol": "_ZN5probe113_$LT$impl$u20$core..iter..traits..double_ended..DoubleEndedIterator$u20$for$u20$probe..map..Iter$LT$K$C$V$GT$$GT$9next_back17had5e5be5bccc2a57E",
+          "target": "0x4e2a530",
+          "closure": "hybrid reverse step; independently compared below"
+        },
+        {
+          "offset": 1092,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "instruction": "0x5a043e3",
+          "source_symbol": "_ZN5probe113_$LT$impl$u20$core..iter..traits..double_ended..DoubleEndedIterator$u20$for$u20$probe..map..Iter$LT$K$C$V$GT$$GT$9next_back17had5e5be5bccc2a57E",
+          "target": "0x4e2a530",
+          "closure": "hybrid reverse step; independently compared below"
+        },
+        {
+          "offset": 1111,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "instruction": "0x5a043f6",
+          "source_symbol": "_ZN5probe113_$LT$impl$u20$core..iter..traits..double_ended..DoubleEndedIterator$u20$for$u20$probe..map..Iter$LT$K$C$V$GT$$GT$9next_back17had5e5be5bccc2a57E",
+          "target": "0x4e2a530",
+          "closure": "hybrid reverse step; independently compared below"
+        },
+        {
+          "offset": 1130,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "instruction": "0x5a04409",
+          "source_symbol": "_ZN5probe113_$LT$impl$u20$core..iter..traits..double_ended..DoubleEndedIterator$u20$for$u20$probe..map..Iter$LT$K$C$V$GT$$GT$9next_back17had5e5be5bccc2a57E",
+          "target": "0x4e2a530",
+          "closure": "hybrid reverse step; independently compared below"
+        },
+        {
+          "offset": 1149,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "instruction": "0x5a0441c",
+          "source_symbol": "_ZN5probe113_$LT$impl$u20$core..iter..traits..double_ended..DoubleEndedIterator$u20$for$u20$probe..map..Iter$LT$K$C$V$GT$$GT$9next_back17had5e5be5bccc2a57E",
+          "target": "0x4e2a530",
+          "closure": "hybrid reverse step; independently compared below"
+        },
+        {
+          "offset": 1168,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "instruction": "0x5a0442f",
+          "source_symbol": "_ZN5probe113_$LT$impl$u20$core..iter..traits..double_ended..DoubleEndedIterator$u20$for$u20$probe..map..Iter$LT$K$C$V$GT$$GT$9next_back17had5e5be5bccc2a57E",
+          "target": "0x4e2a530",
+          "closure": "hybrid reverse step; independently compared below"
+        },
+        {
+          "offset": 1187,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "instruction": "0x5a04442",
+          "source_symbol": "_ZN5probe113_$LT$impl$u20$core..iter..traits..double_ended..DoubleEndedIterator$u20$for$u20$probe..map..Iter$LT$K$C$V$GT$$GT$9next_back17had5e5be5bccc2a57E",
+          "target": "0x4e2a530",
+          "closure": "hybrid reverse step; independently compared below"
+        },
+        {
+          "offset": 1206,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "instruction": "0x5a04455",
+          "source_symbol": "_ZN5probe113_$LT$impl$u20$core..iter..traits..double_ended..DoubleEndedIterator$u20$for$u20$probe..map..Iter$LT$K$C$V$GT$$GT$9next_back17had5e5be5bccc2a57E",
+          "target": "0x4e2a530",
+          "closure": "hybrid reverse step; independently compared below"
+        },
+        {
+          "offset": 1225,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "instruction": "0x5a04468",
+          "source_symbol": "_ZN5probe113_$LT$impl$u20$core..iter..traits..double_ended..DoubleEndedIterator$u20$for$u20$probe..map..Iter$LT$K$C$V$GT$$GT$9next_back17had5e5be5bccc2a57E",
+          "target": "0x4e2a530",
+          "closure": "hybrid reverse step; independently compared below"
+        },
+        {
+          "offset": 1244,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "instruction": "0x5a0447b",
+          "source_symbol": "_ZN5probe113_$LT$impl$u20$core..iter..traits..double_ended..DoubleEndedIterator$u20$for$u20$probe..map..Iter$LT$K$C$V$GT$$GT$9next_back17had5e5be5bccc2a57E",
+          "target": "0x4e2a530",
+          "closure": "hybrid reverse step; independently compared below"
+        },
+        {
+          "offset": 1263,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "instruction": "0x5a0448e",
+          "source_symbol": "_ZN5probe113_$LT$impl$u20$core..iter..traits..double_ended..DoubleEndedIterator$u20$for$u20$probe..map..Iter$LT$K$C$V$GT$$GT$9next_back17had5e5be5bccc2a57E",
+          "target": "0x4e2a530",
+          "closure": "hybrid reverse step; independently compared below"
+        },
+        {
+          "offset": 1282,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "instruction": "0x5a044a1",
+          "source_symbol": "_ZN5probe113_$LT$impl$u20$core..iter..traits..double_ended..DoubleEndedIterator$u20$for$u20$probe..map..Iter$LT$K$C$V$GT$$GT$9next_back17had5e5be5bccc2a57E",
+          "target": "0x4e2a530",
+          "closure": "hybrid reverse step; independently compared below"
+        },
+        {
+          "offset": 1301,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "instruction": "0x5a044b4",
+          "source_symbol": "_ZN5probe113_$LT$impl$u20$core..iter..traits..double_ended..DoubleEndedIterator$u20$for$u20$probe..map..Iter$LT$K$C$V$GT$$GT$9next_back17had5e5be5bccc2a57E",
+          "target": "0x4e2a530",
+          "closure": "hybrid reverse step; independently compared below"
+        },
+        {
+          "offset": 1320,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "instruction": "0x5a044c7",
+          "source_symbol": "_ZN5probe113_$LT$impl$u20$core..iter..traits..double_ended..DoubleEndedIterator$u20$for$u20$probe..map..Iter$LT$K$C$V$GT$$GT$9next_back17had5e5be5bccc2a57E",
+          "target": "0x4e2a530",
+          "closure": "hybrid reverse step; independently compared below"
+        },
+        {
+          "offset": 1339,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "instruction": "0x5a044da",
+          "source_symbol": "_ZN5probe113_$LT$impl$u20$core..iter..traits..double_ended..DoubleEndedIterator$u20$for$u20$probe..map..Iter$LT$K$C$V$GT$$GT$9next_back17had5e5be5bccc2a57E",
+          "target": "0x4e2a530",
+          "closure": "hybrid reverse step; independently compared below"
+        },
+        {
+          "offset": 1358,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "instruction": "0x5a044ed",
+          "source_symbol": "_ZN5probe113_$LT$impl$u20$core..iter..traits..double_ended..DoubleEndedIterator$u20$for$u20$probe..map..Iter$LT$K$C$V$GT$$GT$9next_back17had5e5be5bccc2a57E",
+          "target": "0x4e2a530",
+          "closure": "hybrid reverse step; independently compared below"
+        },
+        {
+          "offset": 1377,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "instruction": "0x5a04500",
+          "source_symbol": "_ZN5probe113_$LT$impl$u20$core..iter..traits..double_ended..DoubleEndedIterator$u20$for$u20$probe..map..Iter$LT$K$C$V$GT$$GT$9next_back17had5e5be5bccc2a57E",
+          "target": "0x4e2a530",
+          "closure": "hybrid reverse step; independently compared below"
+        },
+        {
+          "offset": 1396,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "instruction": "0x5a04513",
+          "source_symbol": "_ZN5probe113_$LT$impl$u20$core..iter..traits..double_ended..DoubleEndedIterator$u20$for$u20$probe..map..Iter$LT$K$C$V$GT$$GT$9next_back17had5e5be5bccc2a57E",
+          "target": "0x4e2a530",
+          "closure": "hybrid reverse step; independently compared below"
+        },
+        {
+          "offset": 1415,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "instruction": "0x5a04526",
+          "source_symbol": "_ZN5probe113_$LT$impl$u20$core..iter..traits..double_ended..DoubleEndedIterator$u20$for$u20$probe..map..Iter$LT$K$C$V$GT$$GT$9next_back17had5e5be5bccc2a57E",
+          "target": "0x4e2a530",
+          "closure": "hybrid reverse step; independently compared below"
+        },
+        {
+          "offset": 1434,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "instruction": "0x5a04539",
+          "source_symbol": "_ZN5probe113_$LT$impl$u20$core..iter..traits..double_ended..DoubleEndedIterator$u20$for$u20$probe..map..Iter$LT$K$C$V$GT$$GT$9next_back17had5e5be5bccc2a57E",
+          "target": "0x4e2a530",
+          "closure": "hybrid reverse step; independently compared below"
+        },
+        {
+          "offset": 1453,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "instruction": "0x5a0454c",
+          "source_symbol": "_ZN5probe113_$LT$impl$u20$core..iter..traits..double_ended..DoubleEndedIterator$u20$for$u20$probe..map..Iter$LT$K$C$V$GT$$GT$9next_back17had5e5be5bccc2a57E",
+          "target": "0x4e2a530",
+          "closure": "hybrid reverse step; independently compared below"
+        },
+        {
+          "offset": 1472,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "instruction": "0x5a0455f",
+          "source_symbol": "_ZN5probe113_$LT$impl$u20$core..iter..traits..double_ended..DoubleEndedIterator$u20$for$u20$probe..map..Iter$LT$K$C$V$GT$$GT$9next_back17had5e5be5bccc2a57E",
+          "target": "0x4e2a530",
+          "closure": "hybrid reverse step; independently compared below"
+        },
+        {
+          "offset": 1491,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "instruction": "0x5a04572",
+          "source_symbol": "_ZN5probe113_$LT$impl$u20$core..iter..traits..double_ended..DoubleEndedIterator$u20$for$u20$probe..map..Iter$LT$K$C$V$GT$$GT$9next_back17had5e5be5bccc2a57E",
+          "target": "0x4e2a530",
+          "closure": "hybrid reverse step; independently compared below"
+        },
+        {
+          "offset": 1510,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "instruction": "0x5a04585",
+          "source_symbol": "_ZN5probe113_$LT$impl$u20$core..iter..traits..double_ended..DoubleEndedIterator$u20$for$u20$probe..map..Iter$LT$K$C$V$GT$$GT$9next_back17had5e5be5bccc2a57E",
+          "target": "0x4e2a530",
+          "closure": "hybrid reverse step; independently compared below"
+        },
+        {
+          "offset": 1529,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "instruction": "0x5a04598",
+          "source_symbol": "_ZN5probe113_$LT$impl$u20$core..iter..traits..double_ended..DoubleEndedIterator$u20$for$u20$probe..map..Iter$LT$K$C$V$GT$$GT$9next_back17had5e5be5bccc2a57E",
+          "target": "0x4e2a530",
+          "closure": "hybrid reverse step; independently compared below"
+        },
+        {
+          "offset": 1548,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "instruction": "0x5a045ab",
+          "source_symbol": "_ZN5probe113_$LT$impl$u20$core..iter..traits..double_ended..DoubleEndedIterator$u20$for$u20$probe..map..Iter$LT$K$C$V$GT$$GT$9next_back17had5e5be5bccc2a57E",
+          "target": "0x4e2a530",
+          "closure": "hybrid reverse step; independently compared below"
+        },
+        {
+          "offset": 1567,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "instruction": "0x5a045be",
+          "source_symbol": "_ZN5probe113_$LT$impl$u20$core..iter..traits..double_ended..DoubleEndedIterator$u20$for$u20$probe..map..Iter$LT$K$C$V$GT$$GT$9next_back17had5e5be5bccc2a57E",
+          "target": "0x4e2a530",
+          "closure": "hybrid reverse step; independently compared below"
+        },
+        {
+          "offset": 1586,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "instruction": "0x5a045d1",
+          "source_symbol": "_ZN5probe113_$LT$impl$u20$core..iter..traits..double_ended..DoubleEndedIterator$u20$for$u20$probe..map..Iter$LT$K$C$V$GT$$GT$9next_back17had5e5be5bccc2a57E",
+          "target": "0x4e2a530",
+          "closure": "hybrid reverse step; independently compared below"
+        },
+        {
+          "offset": 1605,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "instruction": "0x5a045e4",
+          "source_symbol": "_ZN5probe113_$LT$impl$u20$core..iter..traits..double_ended..DoubleEndedIterator$u20$for$u20$probe..map..Iter$LT$K$C$V$GT$$GT$9next_back17had5e5be5bccc2a57E",
+          "target": "0x4e2a530",
+          "closure": "hybrid reverse step; independently compared below"
+        },
+        {
+          "offset": 1624,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "instruction": "0x5a045f7",
+          "source_symbol": "_ZN5probe113_$LT$impl$u20$core..iter..traits..double_ended..DoubleEndedIterator$u20$for$u20$probe..map..Iter$LT$K$C$V$GT$$GT$9next_back17had5e5be5bccc2a57E",
+          "target": "0x4e2a530",
+          "closure": "hybrid reverse step; independently compared below"
+        },
+        {
+          "offset": 1643,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "instruction": "0x5a0460a",
+          "source_symbol": "_ZN5probe113_$LT$impl$u20$core..iter..traits..double_ended..DoubleEndedIterator$u20$for$u20$probe..map..Iter$LT$K$C$V$GT$$GT$9next_back17had5e5be5bccc2a57E",
+          "target": "0x4e2a530",
+          "closure": "hybrid reverse step; independently compared below"
+        },
+        {
+          "offset": 1662,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "instruction": "0x5a0461d",
+          "source_symbol": "_ZN5probe113_$LT$impl$u20$core..iter..traits..double_ended..DoubleEndedIterator$u20$for$u20$probe..map..Iter$LT$K$C$V$GT$$GT$9next_back17had5e5be5bccc2a57E",
+          "target": "0x4e2a530",
+          "closure": "hybrid reverse step; independently compared below"
+        },
+        {
+          "offset": 1707,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "instruction": "0x5a0464a",
+          "source_symbol": "_ZN5probe48_$LT$impl$u20$probe..map..L1Map$LT$K$C$V$GT$$GT$9split_off17hcdf42b13a2208460E",
+          "target": "0x4de5ad0",
+          "closure": "signature/role binding; this compiled split helper not compared"
+        },
+        {
+          "offset": 1724,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "instruction": "0x5a0465b",
+          "source_symbol": "_ZN99_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17hd5019d025a51ec66E",
+          "target": "0x5248d30",
+          "closure": "typed tree drop; body not compared"
+        },
+        {
+          "offset": 1814,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "instruction": "0x5a046b4",
+          "source_symbol": "sdallocx",
+          "target": "0x64df4a0",
+          "got_pointee": "0x635de30",
+          "closure": "allocator ABI binding only; target allocator not linked or executed"
+        },
+        {
+          "offset": 1864,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "instruction": "0x5a046e7",
+          "source_symbol": "_Unwind_Resume",
+          "target": "0x63f0a50",
+          "plt_slot": "0x64ee178",
+          "closure": "PLT slot binding; unwinder body and LSDA not compared"
+        }
+      ]
+    },
+    {
+      "va": "0x5a046f0",
+      "end": "0x5a04e3c",
+      "fde": {
+        "fde": 20580908,
+        "cie": 17028612,
+        "start": 94390000,
+        "end": 94391868,
+        "lsda": 4076232
+      },
+      "file_offset": "0x5a036f0",
+      "bytes": 1868,
+      "raw_equal_bytes": 1650,
+      "non_relocation_equal_bytes": 1648,
+      "target_sha256": "a228d1176ae43ef94f16b5bcaaf676d66e932fb9706aab50cf3f7cadd1c904a9",
+      "placed_sha256": "a228d1176ae43ef94f16b5bcaaf676d66e932fb9706aab50cf3f7cadd1c904a9",
+      "bindings": [
+        {
+          "offset": 25,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "instruction": "0x5a04708",
+          "source_symbol": ".text._ZN5probe6insert17h65f0d3db022e3cddE",
+          "target": "0x4dce8b0",
+          "closure": "signature/role binding; inserted-value helper body not compared"
+        },
+        {
+          "offset": 280,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "instruction": "0x5a04807",
+          "source_symbol": "_ZN5probe9tree_back17h20072e3fd5a54c6cE",
+          "target": "0x514dc20",
+          "closure": "outlined bridge to std reverse iterator; five-byte source bridge differs from target callee"
+        },
+        {
+          "offset": 366,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "instruction": "0x5a0485d",
+          "source_symbol": "_ZN5probe9tree_back17h20072e3fd5a54c6cE",
+          "target": "0x514dc20",
+          "closure": "outlined bridge to std reverse iterator; five-byte source bridge differs from target callee"
+        },
+        {
+          "offset": 455,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "instruction": "0x5a048b6",
+          "source_symbol": "_ZN5probe9tree_back17h20072e3fd5a54c6cE",
+          "target": "0x514dc20",
+          "closure": "outlined bridge to std reverse iterator; five-byte source bridge differs from target callee"
+        },
+        {
+          "offset": 548,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "instruction": "0x5a04913",
+          "source_symbol": "_ZN5probe9tree_back17h20072e3fd5a54c6cE",
+          "target": "0x514dc20",
+          "closure": "outlined bridge to std reverse iterator; five-byte source bridge differs from target callee"
+        },
+        {
+          "offset": 654,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "instruction": "0x5a0497d",
+          "source_symbol": "_ZN5probe9tree_back17h20072e3fd5a54c6cE",
+          "target": "0x514dc20",
+          "closure": "outlined bridge to std reverse iterator; five-byte source bridge differs from target callee"
+        },
+        {
+          "offset": 739,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "instruction": "0x5a049d2",
+          "source_symbol": "_ZN5probe9tree_back17h20072e3fd5a54c6cE",
+          "target": "0x514dc20",
+          "closure": "outlined bridge to std reverse iterator; five-byte source bridge differs from target callee"
+        },
+        {
+          "offset": 845,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "instruction": "0x5a04a3c",
+          "source_symbol": "_ZN5probe9tree_back17h20072e3fd5a54c6cE",
+          "target": "0x514dc20",
+          "closure": "outlined bridge to std reverse iterator; five-byte source bridge differs from target callee"
+        },
+        {
+          "offset": 864,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "instruction": "0x5a04a4f",
+          "source_symbol": "_ZN5probe113_$LT$impl$u20$core..iter..traits..double_ended..DoubleEndedIterator$u20$for$u20$probe..map..Iter$LT$K$C$V$GT$$GT$9next_back17had5e5be5bccc2a57E",
+          "target": "0x4e2a4e0",
+          "closure": "hybrid reverse step; independently compared below"
+        },
+        {
+          "offset": 883,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "instruction": "0x5a04a62",
+          "source_symbol": "_ZN5probe113_$LT$impl$u20$core..iter..traits..double_ended..DoubleEndedIterator$u20$for$u20$probe..map..Iter$LT$K$C$V$GT$$GT$9next_back17had5e5be5bccc2a57E",
+          "target": "0x4e2a4e0",
+          "closure": "hybrid reverse step; independently compared below"
+        },
+        {
+          "offset": 902,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "instruction": "0x5a04a75",
+          "source_symbol": "_ZN5probe113_$LT$impl$u20$core..iter..traits..double_ended..DoubleEndedIterator$u20$for$u20$probe..map..Iter$LT$K$C$V$GT$$GT$9next_back17had5e5be5bccc2a57E",
+          "target": "0x4e2a4e0",
+          "closure": "hybrid reverse step; independently compared below"
+        },
+        {
+          "offset": 921,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "instruction": "0x5a04a88",
+          "source_symbol": "_ZN5probe113_$LT$impl$u20$core..iter..traits..double_ended..DoubleEndedIterator$u20$for$u20$probe..map..Iter$LT$K$C$V$GT$$GT$9next_back17had5e5be5bccc2a57E",
+          "target": "0x4e2a4e0",
+          "closure": "hybrid reverse step; independently compared below"
+        },
+        {
+          "offset": 940,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "instruction": "0x5a04a9b",
+          "source_symbol": "_ZN5probe113_$LT$impl$u20$core..iter..traits..double_ended..DoubleEndedIterator$u20$for$u20$probe..map..Iter$LT$K$C$V$GT$$GT$9next_back17had5e5be5bccc2a57E",
+          "target": "0x4e2a4e0",
+          "closure": "hybrid reverse step; independently compared below"
+        },
+        {
+          "offset": 959,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "instruction": "0x5a04aae",
+          "source_symbol": "_ZN5probe113_$LT$impl$u20$core..iter..traits..double_ended..DoubleEndedIterator$u20$for$u20$probe..map..Iter$LT$K$C$V$GT$$GT$9next_back17had5e5be5bccc2a57E",
+          "target": "0x4e2a4e0",
+          "closure": "hybrid reverse step; independently compared below"
+        },
+        {
+          "offset": 978,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "instruction": "0x5a04ac1",
+          "source_symbol": "_ZN5probe113_$LT$impl$u20$core..iter..traits..double_ended..DoubleEndedIterator$u20$for$u20$probe..map..Iter$LT$K$C$V$GT$$GT$9next_back17had5e5be5bccc2a57E",
+          "target": "0x4e2a4e0",
+          "closure": "hybrid reverse step; independently compared below"
+        },
+        {
+          "offset": 997,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "instruction": "0x5a04ad4",
+          "source_symbol": "_ZN5probe113_$LT$impl$u20$core..iter..traits..double_ended..DoubleEndedIterator$u20$for$u20$probe..map..Iter$LT$K$C$V$GT$$GT$9next_back17had5e5be5bccc2a57E",
+          "target": "0x4e2a4e0",
+          "closure": "hybrid reverse step; independently compared below"
+        },
+        {
+          "offset": 1016,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "instruction": "0x5a04ae7",
+          "source_symbol": "_ZN5probe113_$LT$impl$u20$core..iter..traits..double_ended..DoubleEndedIterator$u20$for$u20$probe..map..Iter$LT$K$C$V$GT$$GT$9next_back17had5e5be5bccc2a57E",
+          "target": "0x4e2a4e0",
+          "closure": "hybrid reverse step; independently compared below"
+        },
+        {
+          "offset": 1035,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "instruction": "0x5a04afa",
+          "source_symbol": "_ZN5probe113_$LT$impl$u20$core..iter..traits..double_ended..DoubleEndedIterator$u20$for$u20$probe..map..Iter$LT$K$C$V$GT$$GT$9next_back17had5e5be5bccc2a57E",
+          "target": "0x4e2a4e0",
+          "closure": "hybrid reverse step; independently compared below"
+        },
+        {
+          "offset": 1054,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "instruction": "0x5a04b0d",
+          "source_symbol": "_ZN5probe113_$LT$impl$u20$core..iter..traits..double_ended..DoubleEndedIterator$u20$for$u20$probe..map..Iter$LT$K$C$V$GT$$GT$9next_back17had5e5be5bccc2a57E",
+          "target": "0x4e2a4e0",
+          "closure": "hybrid reverse step; independently compared below"
+        },
+        {
+          "offset": 1073,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "instruction": "0x5a04b20",
+          "source_symbol": "_ZN5probe113_$LT$impl$u20$core..iter..traits..double_ended..DoubleEndedIterator$u20$for$u20$probe..map..Iter$LT$K$C$V$GT$$GT$9next_back17had5e5be5bccc2a57E",
+          "target": "0x4e2a4e0",
+          "closure": "hybrid reverse step; independently compared below"
+        },
+        {
+          "offset": 1092,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "instruction": "0x5a04b33",
+          "source_symbol": "_ZN5probe113_$LT$impl$u20$core..iter..traits..double_ended..DoubleEndedIterator$u20$for$u20$probe..map..Iter$LT$K$C$V$GT$$GT$9next_back17had5e5be5bccc2a57E",
+          "target": "0x4e2a4e0",
+          "closure": "hybrid reverse step; independently compared below"
+        },
+        {
+          "offset": 1111,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "instruction": "0x5a04b46",
+          "source_symbol": "_ZN5probe113_$LT$impl$u20$core..iter..traits..double_ended..DoubleEndedIterator$u20$for$u20$probe..map..Iter$LT$K$C$V$GT$$GT$9next_back17had5e5be5bccc2a57E",
+          "target": "0x4e2a4e0",
+          "closure": "hybrid reverse step; independently compared below"
+        },
+        {
+          "offset": 1130,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "instruction": "0x5a04b59",
+          "source_symbol": "_ZN5probe113_$LT$impl$u20$core..iter..traits..double_ended..DoubleEndedIterator$u20$for$u20$probe..map..Iter$LT$K$C$V$GT$$GT$9next_back17had5e5be5bccc2a57E",
+          "target": "0x4e2a4e0",
+          "closure": "hybrid reverse step; independently compared below"
+        },
+        {
+          "offset": 1149,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "instruction": "0x5a04b6c",
+          "source_symbol": "_ZN5probe113_$LT$impl$u20$core..iter..traits..double_ended..DoubleEndedIterator$u20$for$u20$probe..map..Iter$LT$K$C$V$GT$$GT$9next_back17had5e5be5bccc2a57E",
+          "target": "0x4e2a4e0",
+          "closure": "hybrid reverse step; independently compared below"
+        },
+        {
+          "offset": 1168,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "instruction": "0x5a04b7f",
+          "source_symbol": "_ZN5probe113_$LT$impl$u20$core..iter..traits..double_ended..DoubleEndedIterator$u20$for$u20$probe..map..Iter$LT$K$C$V$GT$$GT$9next_back17had5e5be5bccc2a57E",
+          "target": "0x4e2a4e0",
+          "closure": "hybrid reverse step; independently compared below"
+        },
+        {
+          "offset": 1187,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "instruction": "0x5a04b92",
+          "source_symbol": "_ZN5probe113_$LT$impl$u20$core..iter..traits..double_ended..DoubleEndedIterator$u20$for$u20$probe..map..Iter$LT$K$C$V$GT$$GT$9next_back17had5e5be5bccc2a57E",
+          "target": "0x4e2a4e0",
+          "closure": "hybrid reverse step; independently compared below"
+        },
+        {
+          "offset": 1206,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "instruction": "0x5a04ba5",
+          "source_symbol": "_ZN5probe113_$LT$impl$u20$core..iter..traits..double_ended..DoubleEndedIterator$u20$for$u20$probe..map..Iter$LT$K$C$V$GT$$GT$9next_back17had5e5be5bccc2a57E",
+          "target": "0x4e2a4e0",
+          "closure": "hybrid reverse step; independently compared below"
+        },
+        {
+          "offset": 1225,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "instruction": "0x5a04bb8",
+          "source_symbol": "_ZN5probe113_$LT$impl$u20$core..iter..traits..double_ended..DoubleEndedIterator$u20$for$u20$probe..map..Iter$LT$K$C$V$GT$$GT$9next_back17had5e5be5bccc2a57E",
+          "target": "0x4e2a4e0",
+          "closure": "hybrid reverse step; independently compared below"
+        },
+        {
+          "offset": 1244,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "instruction": "0x5a04bcb",
+          "source_symbol": "_ZN5probe113_$LT$impl$u20$core..iter..traits..double_ended..DoubleEndedIterator$u20$for$u20$probe..map..Iter$LT$K$C$V$GT$$GT$9next_back17had5e5be5bccc2a57E",
+          "target": "0x4e2a4e0",
+          "closure": "hybrid reverse step; independently compared below"
+        },
+        {
+          "offset": 1263,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "instruction": "0x5a04bde",
+          "source_symbol": "_ZN5probe113_$LT$impl$u20$core..iter..traits..double_ended..DoubleEndedIterator$u20$for$u20$probe..map..Iter$LT$K$C$V$GT$$GT$9next_back17had5e5be5bccc2a57E",
+          "target": "0x4e2a4e0",
+          "closure": "hybrid reverse step; independently compared below"
+        },
+        {
+          "offset": 1282,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "instruction": "0x5a04bf1",
+          "source_symbol": "_ZN5probe113_$LT$impl$u20$core..iter..traits..double_ended..DoubleEndedIterator$u20$for$u20$probe..map..Iter$LT$K$C$V$GT$$GT$9next_back17had5e5be5bccc2a57E",
+          "target": "0x4e2a4e0",
+          "closure": "hybrid reverse step; independently compared below"
+        },
+        {
+          "offset": 1301,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "instruction": "0x5a04c04",
+          "source_symbol": "_ZN5probe113_$LT$impl$u20$core..iter..traits..double_ended..DoubleEndedIterator$u20$for$u20$probe..map..Iter$LT$K$C$V$GT$$GT$9next_back17had5e5be5bccc2a57E",
+          "target": "0x4e2a4e0",
+          "closure": "hybrid reverse step; independently compared below"
+        },
+        {
+          "offset": 1320,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "instruction": "0x5a04c17",
+          "source_symbol": "_ZN5probe113_$LT$impl$u20$core..iter..traits..double_ended..DoubleEndedIterator$u20$for$u20$probe..map..Iter$LT$K$C$V$GT$$GT$9next_back17had5e5be5bccc2a57E",
+          "target": "0x4e2a4e0",
+          "closure": "hybrid reverse step; independently compared below"
+        },
+        {
+          "offset": 1339,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "instruction": "0x5a04c2a",
+          "source_symbol": "_ZN5probe113_$LT$impl$u20$core..iter..traits..double_ended..DoubleEndedIterator$u20$for$u20$probe..map..Iter$LT$K$C$V$GT$$GT$9next_back17had5e5be5bccc2a57E",
+          "target": "0x4e2a4e0",
+          "closure": "hybrid reverse step; independently compared below"
+        },
+        {
+          "offset": 1358,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "instruction": "0x5a04c3d",
+          "source_symbol": "_ZN5probe113_$LT$impl$u20$core..iter..traits..double_ended..DoubleEndedIterator$u20$for$u20$probe..map..Iter$LT$K$C$V$GT$$GT$9next_back17had5e5be5bccc2a57E",
+          "target": "0x4e2a4e0",
+          "closure": "hybrid reverse step; independently compared below"
+        },
+        {
+          "offset": 1377,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "instruction": "0x5a04c50",
+          "source_symbol": "_ZN5probe113_$LT$impl$u20$core..iter..traits..double_ended..DoubleEndedIterator$u20$for$u20$probe..map..Iter$LT$K$C$V$GT$$GT$9next_back17had5e5be5bccc2a57E",
+          "target": "0x4e2a4e0",
+          "closure": "hybrid reverse step; independently compared below"
+        },
+        {
+          "offset": 1396,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "instruction": "0x5a04c63",
+          "source_symbol": "_ZN5probe113_$LT$impl$u20$core..iter..traits..double_ended..DoubleEndedIterator$u20$for$u20$probe..map..Iter$LT$K$C$V$GT$$GT$9next_back17had5e5be5bccc2a57E",
+          "target": "0x4e2a4e0",
+          "closure": "hybrid reverse step; independently compared below"
+        },
+        {
+          "offset": 1415,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "instruction": "0x5a04c76",
+          "source_symbol": "_ZN5probe113_$LT$impl$u20$core..iter..traits..double_ended..DoubleEndedIterator$u20$for$u20$probe..map..Iter$LT$K$C$V$GT$$GT$9next_back17had5e5be5bccc2a57E",
+          "target": "0x4e2a4e0",
+          "closure": "hybrid reverse step; independently compared below"
+        },
+        {
+          "offset": 1434,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "instruction": "0x5a04c89",
+          "source_symbol": "_ZN5probe113_$LT$impl$u20$core..iter..traits..double_ended..DoubleEndedIterator$u20$for$u20$probe..map..Iter$LT$K$C$V$GT$$GT$9next_back17had5e5be5bccc2a57E",
+          "target": "0x4e2a4e0",
+          "closure": "hybrid reverse step; independently compared below"
+        },
+        {
+          "offset": 1453,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "instruction": "0x5a04c9c",
+          "source_symbol": "_ZN5probe113_$LT$impl$u20$core..iter..traits..double_ended..DoubleEndedIterator$u20$for$u20$probe..map..Iter$LT$K$C$V$GT$$GT$9next_back17had5e5be5bccc2a57E",
+          "target": "0x4e2a4e0",
+          "closure": "hybrid reverse step; independently compared below"
+        },
+        {
+          "offset": 1472,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "instruction": "0x5a04caf",
+          "source_symbol": "_ZN5probe113_$LT$impl$u20$core..iter..traits..double_ended..DoubleEndedIterator$u20$for$u20$probe..map..Iter$LT$K$C$V$GT$$GT$9next_back17had5e5be5bccc2a57E",
+          "target": "0x4e2a4e0",
+          "closure": "hybrid reverse step; independently compared below"
+        },
+        {
+          "offset": 1491,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "instruction": "0x5a04cc2",
+          "source_symbol": "_ZN5probe113_$LT$impl$u20$core..iter..traits..double_ended..DoubleEndedIterator$u20$for$u20$probe..map..Iter$LT$K$C$V$GT$$GT$9next_back17had5e5be5bccc2a57E",
+          "target": "0x4e2a4e0",
+          "closure": "hybrid reverse step; independently compared below"
+        },
+        {
+          "offset": 1510,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "instruction": "0x5a04cd5",
+          "source_symbol": "_ZN5probe113_$LT$impl$u20$core..iter..traits..double_ended..DoubleEndedIterator$u20$for$u20$probe..map..Iter$LT$K$C$V$GT$$GT$9next_back17had5e5be5bccc2a57E",
+          "target": "0x4e2a4e0",
+          "closure": "hybrid reverse step; independently compared below"
+        },
+        {
+          "offset": 1529,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "instruction": "0x5a04ce8",
+          "source_symbol": "_ZN5probe113_$LT$impl$u20$core..iter..traits..double_ended..DoubleEndedIterator$u20$for$u20$probe..map..Iter$LT$K$C$V$GT$$GT$9next_back17had5e5be5bccc2a57E",
+          "target": "0x4e2a4e0",
+          "closure": "hybrid reverse step; independently compared below"
+        },
+        {
+          "offset": 1548,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "instruction": "0x5a04cfb",
+          "source_symbol": "_ZN5probe113_$LT$impl$u20$core..iter..traits..double_ended..DoubleEndedIterator$u20$for$u20$probe..map..Iter$LT$K$C$V$GT$$GT$9next_back17had5e5be5bccc2a57E",
+          "target": "0x4e2a4e0",
+          "closure": "hybrid reverse step; independently compared below"
+        },
+        {
+          "offset": 1567,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "instruction": "0x5a04d0e",
+          "source_symbol": "_ZN5probe113_$LT$impl$u20$core..iter..traits..double_ended..DoubleEndedIterator$u20$for$u20$probe..map..Iter$LT$K$C$V$GT$$GT$9next_back17had5e5be5bccc2a57E",
+          "target": "0x4e2a4e0",
+          "closure": "hybrid reverse step; independently compared below"
+        },
+        {
+          "offset": 1586,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "instruction": "0x5a04d21",
+          "source_symbol": "_ZN5probe113_$LT$impl$u20$core..iter..traits..double_ended..DoubleEndedIterator$u20$for$u20$probe..map..Iter$LT$K$C$V$GT$$GT$9next_back17had5e5be5bccc2a57E",
+          "target": "0x4e2a4e0",
+          "closure": "hybrid reverse step; independently compared below"
+        },
+        {
+          "offset": 1605,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "instruction": "0x5a04d34",
+          "source_symbol": "_ZN5probe113_$LT$impl$u20$core..iter..traits..double_ended..DoubleEndedIterator$u20$for$u20$probe..map..Iter$LT$K$C$V$GT$$GT$9next_back17had5e5be5bccc2a57E",
+          "target": "0x4e2a4e0",
+          "closure": "hybrid reverse step; independently compared below"
+        },
+        {
+          "offset": 1624,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "instruction": "0x5a04d47",
+          "source_symbol": "_ZN5probe113_$LT$impl$u20$core..iter..traits..double_ended..DoubleEndedIterator$u20$for$u20$probe..map..Iter$LT$K$C$V$GT$$GT$9next_back17had5e5be5bccc2a57E",
+          "target": "0x4e2a4e0",
+          "closure": "hybrid reverse step; independently compared below"
+        },
+        {
+          "offset": 1643,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "instruction": "0x5a04d5a",
+          "source_symbol": "_ZN5probe113_$LT$impl$u20$core..iter..traits..double_ended..DoubleEndedIterator$u20$for$u20$probe..map..Iter$LT$K$C$V$GT$$GT$9next_back17had5e5be5bccc2a57E",
+          "target": "0x4e2a4e0",
+          "closure": "hybrid reverse step; independently compared below"
+        },
+        {
+          "offset": 1662,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "instruction": "0x5a04d6d",
+          "source_symbol": "_ZN5probe113_$LT$impl$u20$core..iter..traits..double_ended..DoubleEndedIterator$u20$for$u20$probe..map..Iter$LT$K$C$V$GT$$GT$9next_back17had5e5be5bccc2a57E",
+          "target": "0x4e2a4e0",
+          "closure": "hybrid reverse step; independently compared below"
+        },
+        {
+          "offset": 1707,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "instruction": "0x5a04d9a",
+          "source_symbol": "_ZN5probe48_$LT$impl$u20$probe..map..L1Map$LT$K$C$V$GT$$GT$9split_off17hcdf42b13a2208460E",
+          "target": "0x4de4a60",
+          "closure": "signature/role binding; this compiled split helper not compared"
+        },
+        {
+          "offset": 1724,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "instruction": "0x5a04dab",
+          "source_symbol": "_ZN99_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17hd5019d025a51ec66E",
+          "target": "0x5248d30",
+          "closure": "typed tree drop; body not compared"
+        },
+        {
+          "offset": 1814,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "instruction": "0x5a04e04",
+          "source_symbol": "sdallocx",
+          "target": "0x64df4a0",
+          "got_pointee": "0x635de30",
+          "closure": "allocator ABI binding only; target allocator not linked or executed"
+        },
+        {
+          "offset": 1864,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "instruction": "0x5a04e37",
+          "source_symbol": "_Unwind_Resume",
+          "target": "0x63f0a50",
+          "plt_slot": "0x64ee178",
+          "closure": "PLT slot binding; unwinder body and LSDA not compared"
+        }
+      ]
+    }
+  ],
+  "callers": [
+    {
+      "fde": {
+        "fde": 20581140,
+        "cie": 17028612,
+        "start": 94404288,
+        "end": 94406428,
+        "lsda": 4076696
+      },
+      "call": "0x5a07fe5",
+      "target": "0x5a03fa0",
+      "bytes": "e8b6bfffff"
+    },
+    {
+      "fde": {
+        "fde": 20581368,
+        "cie": 17028612,
+        "start": 94406432,
+        "end": 94408572,
+        "lsda": 4076812
+      },
+      "call": "0x5a08ac7",
+      "target": "0x5a046f0",
+      "bytes": "e824bcffff"
+    }
+  ],
+  "bridge": {
+    "symbol": "_ZN5probe9tree_back17h20072e3fd5a54c6cE",
+    "bytes_hex": "e900000000",
+    "relocations": [
+      {
+        "offset": 1,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "symbol": "_ZN123_$LT$alloc..collections..btree..map..Iter$LT$K$C$V$GT$$u20$as$u20$core..iter..traits..double_ended..DoubleEndedIterator$GT$9next_back17h4d234957cb6b0f83E"
+      }
+    ],
+    "limitation": "source bridge has an extra tail-jump boundary; native helper identity is not established by wrapper placement"
+  },
+  "controls": [
+    {
+      "control": "borrowed-cutoff-lifetime",
+      "bytes": 1868,
+      "non_relocation_match": false,
+      "backward_bridge": true,
+      "rejected": true,
+      "different_non_relocation_offsets": [
+        6,
+        269,
+        1697,
+        1822,
+        1827,
+        1838,
+        1847,
+        1852
+      ]
+    },
+    {
+      "control": "rank-49-instead-of-50",
+      "bytes": 1849,
+      "non_relocation_match": false,
+      "backward_bridge": true,
+      "rejected": true
+    },
+    {
+      "control": "trim-only-at-52",
+      "bytes": 1868,
+      "non_relocation_match": false,
+      "backward_bridge": true,
+      "rejected": true
+    },
+    {
+      "control": "forward-tree-bridge",
+      "bytes": 1868,
+      "non_relocation_match": true,
+      "backward_bridge": false,
+      "rejected": true
+    }
+  ],
+  "negative_sha256": "a384c049d58a2512a926d17e08441ce91b01d85510f6c43f427a58e837627afe",
+  "totals": {
+    "source_bodies": 1,
+    "source_bytes": 1868,
+    "target_instances": 2,
+    "relocations_per_instance": 55,
+    "non_relocation_bytes_per_instance": 1648,
+    "placed_equal_bytes_per_instance": 1868,
+    "new_helper_byte_credit": 0,
+    "full_link_identity": false
+  }
+}

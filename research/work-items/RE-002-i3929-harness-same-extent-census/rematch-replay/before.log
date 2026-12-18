@@ -1,0 +1,26 @@
+FF                                                                       [100%]
+=================================== FAILURES ===================================
+_ HarnessSameExtentCensus115Tests.test_named_peer_evidence_preserves_failed_candidates _
+tests/test_audit_i3929_harness_same_extent_census_115.py:56: in test_named_peer_evidence_preserves_failed_candidates
+    checked = replay()
+              ^^^^^^^^
+tests/test_audit_i3929_harness_same_extent_census_115.py:54: in replay
+    return self.mod.reviewed_peers(registry, self.doc, self.bodies, self.target, text)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+research/work-items/RE-002-i3929-harness-same-extent-census/census.py:258: in reviewed_peers
+    assert owner["source"]["body_sha256"] == sha(old)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AssertionError
+___________ HarnessSameExtentCensus115Tests.test_verify_and_manifest ___________
+tests/test_audit_i3929_harness_same_extent_census_115.py:41: in test_verify_and_manifest
+    self.mod.verify()
+research/work-items/RE-002-i3929-harness-same-extent-census/census.py:596: in verify
+    reviewed_peers(registry, doc, bodies, data, text)
+research/work-items/RE-002-i3929-harness-same-extent-census/census.py:258: in reviewed_peers
+    assert owner["source"]["body_sha256"] == sha(old)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_audit_i3929_harness_same_extent_census_115.py::HarnessSameExtentCensus115Tests::test_named_peer_evidence_preserves_failed_candidates
+FAILED tests/test_audit_i3929_harness_same_extent_census_115.py::HarnessSameExtentCensus115Tests::test_verify_and_manifest
+2 failed, 4 deselected in 7.64s

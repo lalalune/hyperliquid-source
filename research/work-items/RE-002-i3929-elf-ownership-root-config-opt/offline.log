@@ -1,0 +1,40 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "compiler": "rustc 1.95.0 (59807616e 2026-04-14)",
+  "capstone": "5.0.7",
+  "flags": [
+    "--edition=2021",
+    "--crate-type=lib",
+    "--emit=obj",
+    "-C",
+    "opt-level=2",
+    "-C",
+    "relocation-model=pic"
+  ],
+  "object_sha256": "58c6a5221492f77edad2c3dd9a27fce5d188df1cfe92e68b98d94da15c9f3784",
+  "nodes": 91,
+  "unique_compared_bytes": 4803,
+  "record_bytes": 3640,
+  "string_bytes": 1163,
+  "relocations": 182,
+  "relocation_kinds": {
+    "h": 81,
+    "n": 3,
+    "s": 91,
+    "x": 7
+  },
+  "controls": [
+    "root tag",
+    "root padding",
+    "root count",
+    "last option field truncated",
+    "missing root child relocation",
+    "root child shifted one byte",
+    "swap config opt child relocations",
+    "NUL name content",
+    "handler FDE plus one",
+    "compiled named constructor count",
+    "compiled indexed constructor count"
+  ]
+}
+PASS: 91 distinct nodes, two fresh identical Rust objects, relocation plans at two bases; target never executed

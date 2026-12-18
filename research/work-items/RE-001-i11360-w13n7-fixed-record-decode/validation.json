@@ -1,0 +1,26 @@
+{
+  "python3 --version": "Python 3.12.3",
+  "rustc +1.95.0 -Vv": "rustc 1.95.0 (59807616e 2026-04-14)\nbinary: rustc\ncommit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860\ncommit-date: 2026-04-14\nhost: x86_64-unknown-linux-gnu\nrelease: 1.95.0\nLLVM version: 22.1.2",
+  "objdump --version": "GNU objdump (GNU Binutils for Ubuntu) 2.42\nCopyright (C) 2024 Free Software Foundation, Inc.\nThis program is free software; you may redistribute it under the terms of\nthe GNU General Public License version 3 or (at your option) any later version.\nThis program has absolutely no warranty.",
+  "git rev-parse HEAD": "2e068446739e6ef1ffb577b2d4774b5cbfa41ed2",
+  "git rev-parse refs/remotes/coordinator/w13": "2e068446739e6ef1ffb577b2d4774b5cbfa41ed2",
+  "baseline_checks": "make doctor verify passed; analysis_ready true, exact_rebuild_ready false, Ghidra absent. Combined initial inspection later exited 1 on the missing previous-w12 README; make steps succeeded.",
+  "initial_failures": [
+    "first-run.log: copy-length mutation addressed a high immediate byte, causing interpreter out-of-range write; corrected to 0x5821525.",
+    "second-run.log: slow-marker mutation addressed the instruction prefix, causing interpreter out-of-range read; corrected to displacement byte 0x5822720. All eight controls remain enabled."
+  ],
+  "scope": "Only this new packet modified; existing registered sources and evidence left untouched. No fetch or target execution.",
+  "checks": {
+    "make verify": "PASS, post-change verify.log",
+    "make reproduce": "PASS, reproduce.log",
+    "focused_unittest": "7 passed",
+    "default_replay": "2514 cases and 8 controls passed at both opt levels",
+    "isolated_second_path": "PASS, all controls enabled",
+    "make catalogue-check": "FAIL exit 2: stale research/catalogue/byte-coverage.json",
+    "git diff --check": "PASS before stage; repeated on staged packet"
+  },
+  "catalogue_blobs": {
+    "working": "dc8d263c977dc283d5c5674e5bde670126b3d8e8",
+    "baseline": "dc8d263c977dc283d5c5674e5bde670126b3d8e8"
+  }
+}

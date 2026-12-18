@@ -7,6 +7,14 @@ pub enum SnapshotRoot<W: Write> {
     Leaf(Box<BufWriter<W>>),
 }
 
+impl<W: Write> SnapshotRoot<W> {
+    /// Allocate absent child slots. #115 constructors 0x26e5530 and
+    /// 0x3d29f50 instantiate this shape with two and sixteen slots.
+    pub fn children<const N: usize>() -> Self {
+        Self::Children((0..N).map(|_| None).collect())
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -23,6 +31,25 @@ mod tests {
         fn flush(&mut self) -> io::Result<()> {
             Ok(())
         }
+    }
+
+    #[test]
+    fn constructors_preserve_absent_slots() {
+        fn check<const N: usize>() {
+            let SnapshotRoot::Children(mut slots) = SnapshotRoot::<io::Sink>::children::<N>() else {
+                panic!("expected children");
+            };
+            assert_eq!(slots.len(), N);
+            assert!(slots.iter().all(Option::is_none));
+            if N > 0 {
+                slots[0] = Some(SnapshotRoot::children::<0>());
+                assert!(slots[1..].iter().all(Option::is_none));
+            }
+        }
+        check::<0>();
+        check::<1>();
+        check::<2>();
+        check::<16>();
     }
 
     #[test]

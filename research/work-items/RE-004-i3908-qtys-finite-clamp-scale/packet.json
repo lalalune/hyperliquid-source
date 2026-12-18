@@ -1,0 +1,110 @@
+{
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "flags": [
+  "-C",
+  "opt-level=3",
+  "-C",
+  "overflow-checks=yes",
+  "-C",
+  "codegen-units=1"
+ ],
+ "crates": [
+  {
+   "name": "hl_num",
+   "source": "hl_num.rs",
+   "path": "hl_num.rs",
+   "flags": [
+    "--crate-type=rlib"
+   ]
+  },
+  {
+   "name": "hl_alloc",
+   "source": "hl_alloc.rs",
+   "path": "hl_alloc.rs",
+   "flags": [
+    "--crate-type=rlib"
+   ]
+  },
+  {
+   "name": "l1",
+   "source": "qtys.rs",
+   "path": "l1/src/qtys/mod.rs",
+   "flags": [
+    "--crate-type=cdylib",
+    "-C",
+    "save-temps=yes",
+    "-C",
+    "lto=thin",
+    "--extern",
+    "hl_num=libhl_num.rlib",
+    "--extern",
+    "hl_alloc=libhl_alloc.rlib"
+   ],
+   "place_at_line": {
+    "/*LINE847*/": 847
+   }
+  }
+ ],
+ "windows": [
+  {
+   "id": "node115-fp-w5-assets-46a6aa0",
+   "symbol": "scale_unsigned_qty",
+   "component": "assets",
+   "start": 74082976,
+   "end": 74083146,
+   "label": "qtys: scale an unsigned i64 quantity by f64 (sign check at l1/src/qtys/mod.rs:847:1; product limited to [-2^63, 2^63], non-finite gives 0, result at least 0; names inferred)"
+  },
+  {
+   "id": "node115-re004-fclamp-assets-46dc0b0",
+   "symbol": "scale_record",
+   "component": "assets",
+   "start": 74301616,
+   "end": 74302151,
+   "label": "qtys: scale three i64 totals (+0x60 unsigned, +0x78, +0x80) of a 0x88-byte record passed by value (sign check at l1/src/qtys/mod.rs:847:1; names inferred)"
+  },
+  {
+   "id": "node115-fp-w7-assets-2bde660",
+   "symbol": "scale_by_remainder",
+   "component": "assets",
+   "start": 45999712,
+   "end": 45999891,
+   "label": "assets qtys::scale_one_minus_frac (RE-004-node115-stream-e1-orderbook-assets-logic-byte-matches)"
+  },
+  {
+   "id": "node115-fp-w7-assets-54a70a0",
+   "symbol": "scale_by_remainder",
+   "component": "assets",
+   "start": 88764576,
+   "end": 88764755,
+   "label": "assets qtys::scale_one_minus_frac (RE-004-node115-stream-e1-orderbook-assets-logic-byte-matches)"
+  },
+  {
+   "id": "node115-fp-w7-risk-44811d0",
+   "symbol": "scale_u64_by_rate",
+   "component": "risk",
+   "start": 71832016,
+   "end": 71832240,
+   "label": "risk Clearinghouse::scale_u64_by_rate (l1/src/clearinghouse/clearinghouse.rs) (RE-007-node115-risk-exchange-vaults-logic-byte-matches)"
+  },
+  {
+   "id": "node115-fp-w7-risk-44812b0",
+   "symbol": "scale_i64_by_rate",
+   "component": "risk",
+   "start": 71832240,
+   "end": 71832436,
+   "label": "risk Clearinghouse::scale_i64_by_rate (l1/src/clearinghouse/clearinghouse.rs) (RE-007-node115-risk-exchange-vaults-logic-byte-matches)"
+  }
+ ],
+ "negative": [
+  {
+   "name": "upper bound next_down(2^63) as in the superseded source",
+   "replace": "i64::MAX as f64)",
+   "with": "(i64::MAX as f64).next_down())"
+  },
+  {
+   "name": "totals read after the record is moved",
+   "replace": "let totals = record.totals;\n    let mut out = record;",
+   "with": "let mut out = record;\n    let totals = out.totals;"
+  }
+ ]
+}

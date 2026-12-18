@@ -1,0 +1,12 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+$ bash research/work-items/RE-002-node115-rust-core-async-drops/build.sh OUT
+$ python3 -B research/work-items/RE-002-node115-rust-core-async-drops/tools/packet.py research/work-items/RE-002-node115-rust-core-async-drops --rebuild --objects OUT/objects
+rebuild: all 5 distinct compiled bodies reproduced
+$ python3 -B research/work-items/RE-002-node115-rust-core-async-drops/tools/packet.py research/work-items/RE-002-node115-rust-core-async-drops --check
+    2 functions     66 bytes  the future of an async fn that awaits a future built from its one owned parameter
+    3 functions    279 bytes  the future of an async fn that keeps a String across one await
+    2 functions    124 bytes  the future of an async fn that moves a String into a task and awaits its join handle
+    1 functions     68 bytes  the future of an async fn with 48 bytes of Copy parameters, a u8 and an owned parameter moved into the awaited future
+    2 functions    128 bytes  the future of an async fn with a u8 parameter and an owned parameter moved into the awaited future
+check: 10 functions, 665 bytes, 572 raw-equal, 0 differences outside 27 relocation fields
+operands: {'stand-in': 13, 'equal': 14} ; controls: 39 one-bit changes and 10 one-byte shifts rejected

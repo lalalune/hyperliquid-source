@@ -1,0 +1,130 @@
+{
+  "target": {
+    "path": "artifacts/node/115/hl-node",
+    "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
+  },
+  "windows": [
+    {
+      "id": "node115-re006-filter-pair-233ca60",
+      "component": "orderbook",
+      "target": "node115",
+      "label": "Filtered order IDs, 112-byte pairs at 0x233ca60",
+      "start": 36948576,
+      "end": 36948987,
+      "target_body_sha256": "6fb70357b3704c2e82e6600de91d955b5816b6a00f058eea08d94aa6fbb510f0",
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Complete #115 FDE with caller, CFI and two PLT32 bindings checked",
+      "source": {
+        "path": "research/work-items/RE-006-filter-pair-233c630/bodies.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "body_sha256": "6fb70357b3704c2e82e6600de91d955b5816b6a00f058eea08d94aa6fbb510f0"
+      },
+      "evidence": "research/work-items/RE-006-filter-pair-233c630/windows.json",
+      "relocations": null
+    },
+    {
+      "id": "node115-re006-filter-pair-233c630",
+      "component": "orderbook",
+      "target": "node115",
+      "label": "Filtered order IDs, 96-byte pairs at 0x233c630",
+      "start": 36947504,
+      "end": 36947916,
+      "target_body_sha256": "f8fe062f593e0caaed460f414ac12461d29020c8efe8464f38743bc45f3bf2af",
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Complete #115 FDE with caller, CFI and two PLT32 bindings checked",
+      "source": {
+        "path": "research/work-items/RE-006-filter-pair-233c630/bodies.bin",
+        "encoding": "binary",
+        "offset": 411,
+        "body_sha256": "f8fe062f593e0caaed460f414ac12461d29020c8efe8464f38743bc45f3bf2af"
+      },
+      "evidence": "research/work-items/RE-006-filter-pair-233c630/windows.json",
+      "relocations": null
+    }
+  ],
+  "results": [
+    {
+      "start": 36948576,
+      "reference": 36947920,
+      "symbol": ".text._ZN5alloc3vec16Vec$LT$T$C$A$GT$16extend_desugared17h8d18a83440fda458E",
+      "unlinked": "55415741564155415453504889f34989fe4c8d66084c8d6e18488b034883f8020f85ba000000488b4b48488b7b08488b531066666666662e0f1f8400000000004839d7742b488d7770498934244889f84885ff0f84330100004c8b01418338017442eb4d6666662e0f1f840000000000410f104500410f11042448897b1848895320488b4308488b53104839d00f84f9000000488d7070498934244c8b0141833801750d4c8b48084889f74d3b4808758f488b284d8b7e104d3b3e0f84ab000000498b46084a892cf849ffc74d897e10488b034883f8020f8449ffffff0f1f004883f802754a488b4308488b4b104839c8751c410f104500410f1104244889431848894b20488b4308483b43107450488d487049890c24488d50084885c0751deb6a66666666662e0f1f8400000000004889dfe8000000004885c0744f488b4b48488b098339010f8564ffffff488b12483b51080f8457ffffff488b03eb8131c0488d50084885c075d3eb20ba01000000b90800000041b8080000004c89f74c89fee800000000e935ffffff4883c4085b415c415d415e415f5dc3",
+      "unlinked_sha256": "31f74c4a7f8631b29b80e4c345284deb46c510a423e409ffc55f62784ad3e61e",
+      "relocations": [
+        {
+          "offset": 308,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_ZN34node115_orderbook_extend_filter_w525SmallMapIter$LT$K$C$V$GT$9next_slow17h7c882b12009b8775E"
+        },
+        {
+          "offset": 387,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h989cdd19076ce746E"
+        }
+      ],
+      "calls": {
+        "307": 37289952,
+        "386": 36823120
+      },
+      "unlinked_differences": [
+        308,
+        309,
+        310,
+        387,
+        388,
+        389,
+        390
+      ],
+      "cie": "1400000000000000017a5200017810011b0c070890010000",
+      "fde": "480000001c000000000000009b01000000410e10420e18420e20420e28420e30410e38410e4083078c068d058e048f0386020385010e38410e30420e28420e20420e18420e10410e08000000"
+    },
+    {
+      "start": 36947504,
+      "reference": 36946640,
+      "symbol": ".text._ZN5alloc3vec16Vec$LT$T$C$A$GT$16extend_desugared17hc98b3cc2e3eedf90E",
+      "unlinked": "55415741564155415453504889f34989fe4c8d66084c8d6e18488b034883f8020f85ba000000488b4b48488b7b08488b531066666666662e0f1f8400000000004839d7742b488d7760498934244889f84885ff0f84340100004c8b01418338017442eb4d6666662e0f1f840000000000410f104500410f11042448897b1848895320488b4308488b53104839d00f84fa000000488d7060498934244c8b0141833801750d4c8b48184889f74d3b4808758f488b284d8b7e104d3b3e0f84ac000000498b46084a892cf849ffc74d897e10488b034883f8020f8449ffffff0f1f004883f802754a488b4308488b4b104839c8751c410f104500410f1104244889431848894b20488b4308483b43107451488d486049890c24488d50084885c0751deb6b66666666662e0f1f8400000000004889dfe8000000004885c07450488b4b48488b098339010f8564ffffff488b5210483b51080f8456ffffff488b03eb8031c0488d50084885c075d2eb20ba01000000b90800000041b8080000004c89f74c89fee800000000e934ffffff4883c4085b415c415d415e415f5dc3",
+      "unlinked_sha256": "ff7072379e01f99be0b7d0d616866db7097cc8f3cd748f4da92be6b78ab304a7",
+      "relocations": [
+        {
+          "offset": 308,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_ZN34node115_orderbook_extend_filter_w525SmallMapIter$LT$K$C$V$GT$9next_slow17hb265dffc8ee2c992E"
+        },
+        {
+          "offset": 388,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h989cdd19076ce746E"
+        }
+      ],
+      "calls": {
+        "307": 37248336,
+        "387": 36823120
+      },
+      "unlinked_differences": [
+        308,
+        309,
+        310,
+        388,
+        389,
+        390,
+        391
+      ],
+      "cie": "1400000000000000017a5200017810011b0c070890010000",
+      "fde": "4800000068000000000000009c01000000410e10420e18420e20420e28420e30410e38410e4083078c068d058e048f0386020386010e38410e30420e28420e20420e18420e10410e08000000"
+    }
+  ],
+  "inputs": {
+    "Cargo.toml": "d4c9775e0ba218437f04664b366236ab9486330530b0cfbc9a13a954d5208a0f",
+    "Cargo.lock": "cd38444f4d3ef3339d9d946fa7f854a667255c80395c548f80b0bde682f5daef",
+    "main.rs": "fe3ca6d961dfd65a7c58476ef62455bec7151254b60664795477cf0d5fe854d4",
+    "verify.py": "d42219d692593018c54ce6955c468f17b2030d6254024b52f2257ff115be2335"
+  }
+}

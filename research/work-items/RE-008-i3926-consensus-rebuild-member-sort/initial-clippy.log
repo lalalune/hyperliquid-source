@@ -1,0 +1,46 @@
+    Checking node115-execution-order v0.1.0 (/home/user/jobs/2/src/node115-execution-order)
+error: doc quote line without `>` marker
+  --> member_scratch.rs:22:5
+   |
+22 | /// Error represents its allocation-layout failure branch, not native panic ABI.
+   |     ^
+   |
+   = help: if this not intended to be a quote at all, escape it with `\>`
+   = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.95.0/index.html#doc_lazy_continuation
+   = note: `-D clippy::doc-lazy-continuation` implied by `-D warnings`
+   = help: to override `-D warnings` add `#[allow(clippy::doc_lazy_continuation)]`
+help: add markers to start of line
+   |
+22 | /// > Error represents its allocation-layout failure branch, not native panic ABI.
+   |     +
+
+error: doc quote line without `>` marker
+  --> member_scratch.rs:23:5
+   |
+23 | /// For a real slice, its own representable byte length is an additional premise.
+   |     ^
+   |
+   = help: if this not intended to be a quote at all, escape it with `\>`
+   = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.95.0/index.html#doc_lazy_continuation
+help: add markers to start of line
+   |
+23 | /// > For a real slice, its own representable byte length is an additional premise.
+   |     +
+
+error: could not compile `node115-execution-order` (lib) due to 2 previous errors
+warning: build failed, waiting for other jobs to finish...
+error: could not compile `node115-execution-order` (lib test) due to 2 previous errors
+
+Second run:
+    Checking node115-execution-order v0.1.0 (/home/user/jobs/2/src/node115-execution-order)
+error: digits of hex, binary or octal literal not in groups of equal size
+  --> tests/member_scratch.rs:65:21
+   |
+65 |     let mut state = 0x3926_115_u64;
+   |                     ^^^^^^^^^^^^^^ help: consider: `0x0392_6115_u64`
+   |
+   = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.95.0/index.html#unusual_byte_groupings
+   = note: `-D clippy::unusual-byte-groupings` implied by `-D warnings`
+   = help: to override `-D warnings` add `#[allow(clippy::unusual_byte_groupings)]`
+
+error: could not compile `node115-execution-order` (test "member_scratch") due to 1 previous error

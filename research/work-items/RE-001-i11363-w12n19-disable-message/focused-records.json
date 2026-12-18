@@ -1,0 +1,64 @@
+{
+  "artifact_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "component": {
+    "id": "exchange",
+    "name": "Exchange orchestration",
+    "patterns": [
+      "l1/exchange/*"
+    ],
+    "depends_on": [
+      "orderbook",
+      "risk",
+      "assets",
+      "fees"
+    ],
+    "scope": "Trading orchestration, block hooks, deployment and ledger updates",
+    "first_task": "Trace order placement through risk checks, matching, fees and ledger writes.",
+    "artifact": "node115",
+    "implementation_paths": [
+      "src/exchange",
+      "src/node115-abstraction-kind-decoder",
+      "src/node115-bole-entry-prefix",
+      "src/node115-bole-record-bound",
+      "src/node115-exchange-freeze-prelude",
+      "src/node115-funding-premium",
+      "src/node115-funding-rate",
+      "src/node115-funding-read-reset",
+      "src/node115-funding-settlement-user",
+      "src/node115-modify-window-admission",
+      "src/node115-outcome-account-projection",
+      "src/node115-outcome-fraction-scale",
+      "src/node115-stake-cursor",
+      "src/node115-symbol-prefix",
+      "src/node115-user-admission-prefix",
+      "src/node115-exchange-outcome-deploy-limit",
+      "src/node115-risk-question-outcome",
+      "src/node115-risk-question-settle"
+    ],
+    "embedded_paths_115": [
+      "l1/exchange/begin_block.rs",
+      "l1/exchange/end_block.rs",
+      "l1/exchange/exchange.rs",
+      "l1/exchange/impl_abstraction.rs",
+      "l1/exchange/impl_bole.rs",
+      "l1/exchange/impl_global.rs",
+      "l1/exchange/impl_ledger.rs",
+      "l1/exchange/impl_outcome.rs",
+      "l1/exchange/impl_outcome_deploy.rs",
+      "l1/exchange/impl_spot_deploy.rs",
+      "l1/exchange/impl_trading.rs",
+      "l1/exchange/impl_user.rs",
+      "l1/exchange/impl_vault.rs",
+      "l1/exchange/simulate_portfolio_margin.rs",
+      "l1/exchange/stake_requirement.rs"
+    ]
+  },
+  "seed_status": "No inferred reference-address seeds. Use node115 work-item records and its authenticated FDE index.",
+  "prior_packet": "RE-010-node115-exchange-disable",
+  "prior_findings_used": {
+    "dispatcher": "0x2c47660",
+    "missing_key_path": "0x2c49c9a",
+    "message": "0x60e2d0",
+    "message_length": 46
+  }
+}

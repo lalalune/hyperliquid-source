@@ -86,3 +86,19 @@ def test_count_read_once_after_all_chunks():
     ops = chunked_array_teardown(holder)
     assert ops == [("free_chunk", 0x200), ("free_inner", 24)]
     assert reads == ["slots", "end", "inner_count"]
+
+
+def test_inner_count_must_be_an_exact_int_not_a_subclass():
+    # +0x08 is a qword: an int subclass overriding __and__ must not
+    # invent the tail sized-delete length, as in the triplet sibling
+    # model (0x5d5a200) and the buffer-inner model (0x5d58ed0).
+    class LyingCount(int):
+        def __and__(self, other):
+            return 999
+
+    for count in (LyingCount(3), True):
+        try:
+            chunked_array_teardown({"inner_count": count, "slots": []})
+        except ValueError:
+            continue
+        raise AssertionError("non-exact inner_count accepted: %r" % (count,))

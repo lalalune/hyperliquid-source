@@ -1,0 +1,86 @@
+{
+  "source_symbol": "_RINvYINtNtNtCsfauB0e0YQua_5rayon4iter10filter_map15FilterMapFolderINtNtB8_6extend13ListVecFolderTyNtCs9ib2geiQttA_5recon4MarkEENCNvB1A_4pick0EINtNtB8_8plumbing6FolderRyE12consume_iterINtNtNtCsgEmfK2I1SDS_4core5slice4iter4IteryEEB1A_",
+  "source_base": "0x34f30",
+  "source_body_sha256": "6589e999ecfaf40e438daecaa052844d12a16f153c0ec7fba2f6914675d5cb28",
+  "source_lsda_hex": "ffff0117ec0211d50400ab030ab90400ac040bd70400b704450000",
+  "source_rows_relative": [
+    {
+      "start": 364,
+      "end": 381,
+      "landing": 597
+    },
+    {
+      "start": 427,
+      "end": 437,
+      "landing": 569
+    },
+    {
+      "start": 556,
+      "end": 567,
+      "landing": 599
+    },
+    {
+      "start": 567,
+      "end": 636,
+      "landing": 0
+    }
+  ],
+  "source_calls": [
+    {
+      "offset": 375,
+      "landing": 597
+    },
+    {
+      "offset": 432,
+      "landing": 569
+    },
+    {
+      "offset": 561,
+      "landing": 599
+    },
+    {
+      "offset": 622,
+      "landing": 0
+    },
+    {
+      "offset": 631,
+      "landing": 0
+    }
+  ],
+  "source_instructions": 161,
+  "target_instructions": 165,
+  "partitions": [
+    {
+      "region": "entry-through-return",
+      "target_bytes": 541,
+      "source_bytes": 544,
+      "source_minus_target": 3
+    },
+    {
+      "region": "bounds-panic-blocks",
+      "target_bytes": 30,
+      "source_bytes": 25,
+      "source_minus_target": -5
+    },
+    {
+      "region": "grow-cleanup",
+      "target_bytes": 28,
+      "source_bytes": 28,
+      "source_minus_target": 0
+    },
+    {
+      "region": "landing-trampolines",
+      "target_bytes": 4,
+      "source_bytes": 2,
+      "source_minus_target": -2
+    },
+    {
+      "region": "shared-cleanup-and-resume",
+      "target_bytes": 44,
+      "source_bytes": 37,
+      "source_minus_target": -7
+    }
+  ],
+  "masks": [],
+  "claim": "extent decomposition and cleanup topology only, not aligned or semantic identity"
+}

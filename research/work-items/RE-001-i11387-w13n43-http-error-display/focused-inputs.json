@@ -1,0 +1,229 @@
+{
+  "baseline": "63c4b340ac7d6e071602066dd1d5c9be722e3109",
+  "task": "RE-001 #11387 / #3929",
+  "overlaps": [],
+  "debug_ownership_records": [
+    {
+      "id": "node115-i3929-hsf-2e50ba0",
+      "label": "http relocation-qualified match: _ZN68_$LT$http..status..InvalidStatusCode$u20$as$u20$core..fmt..Debug$GT$3fmt17h39fca1e0c0dc38b1",
+      "component": "foundation",
+      "dependency": "vendored-crates",
+      "target": "node115",
+      "start": 48565152,
+      "end": 48565177,
+      "target_body_sha256": "48ffbdba67ad54d68ddbed8a4ff35c27bebb3388801be25189d3063c27dcca5d",
+      "source": {
+        "path": "research/work-items/RE-002-i3929-harness-small-fde-census/bodies.bin",
+        "encoding": "binary",
+        "offset": 423,
+        "length": 25,
+        "body_sha256": "0c11cbf00fc5df71ac349fd0a8d2c0193fdfc0448ab149c4fb50915ec8a3fd06"
+      },
+      "source_kind": "published-crate rebuild",
+      "boundary_basis": "Complete .eh_frame .text FDE compared with a same-length rustc 1.95.0 ThinLTO function with equal referenced literal data from the committed RE-002-i3929-h2-tracing-log-census harness rebuild (relocation-qualified match)",
+      "evidence": "research/work-items/RE-002-i3929-harness-small-fde-census/census.json",
+      "relocations": {
+        "path": "research/work-items/RE-002-i3929-harness-small-fde-census/census.json",
+        "pointer": [
+          "records",
+          55,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-i3929-hsf-2e50b60",
+      "label": "http relocation-qualified match: _ZN64_$LT$http..method..InvalidMethod$u20$as$u20$core..fmt..Debug$GT$3fmt17hd1c1a97f9aa3cda1E",
+      "component": "foundation",
+      "dependency": "vendored-crates",
+      "target": "node115",
+      "start": 48565088,
+      "end": 48565113,
+      "target_body_sha256": "1e50c5b294d58ff0f25d66de454629f8daeada7b055cd8ef13c8a14108188075",
+      "source": {
+        "path": "research/work-items/RE-002-i3929-harness-small-fde-census/bodies.bin",
+        "encoding": "binary",
+        "offset": 248,
+        "length": 25,
+        "body_sha256": "8f36b0ef7a72fd10b9dd29101d079c49e90ce63bbf9d759b83a8419174e96119"
+      },
+      "source_kind": "published-crate rebuild",
+      "boundary_basis": "Complete .eh_frame .text FDE compared with a same-length rustc 1.95.0 ThinLTO function with equal referenced literal data from the committed RE-002-i3929-h2-tracing-log-census harness rebuild (relocation-qualified match)",
+      "evidence": "research/work-items/RE-002-i3929-harness-small-fde-census/census.json",
+      "relocations": {
+        "path": "research/work-items/RE-002-i3929-harness-small-fde-census/census.json",
+        "pointer": [
+          "records",
+          53,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-conc-w17-2e506d0",
+      "label": "http (0.2.12) _ZN58_$LT$http..uri..InvalidUri$u20$as$u20$core..fmt..Debug$GT$3fmt17h68721e295719e649E",
+      "component": "foundation",
+      "dependency": "vendored-crates",
+      "target": "node115",
+      "start": 48563920,
+      "end": 48564213,
+      "target_body_sha256": "404f5e08e2d17beaea57e06eea73838777a11b537b48b7d303f4cb7badc89918",
+      "source": {
+        "path": "research/work-items/RE-002-i3929-vendor-peer-relocations/placed.bin",
+        "encoding": "binary",
+        "offset": 101503,
+        "length": 293,
+        "body_sha256": "182d971068dfc39cf05d4f96b49ae5c2f6151a88bd25b0cf20baea2bb3d19fcc"
+      },
+      "source_kind": "peer-relocation vendored-crate placement",
+      "boundary_basis": "Complete source section and node #115 FDE; placed fields predicted from held-out peer templates and unwind-matched local calls prior to comparison.",
+      "evidence": "research/work-items/RE-002-i3929-vendor-peer-relocations/comparison.json",
+      "relocations": {
+        "path": "research/work-items/RE-002-i3929-vendor-peer-relocations/comparison.json",
+        "pointer": [
+          "records",
+          429,
+          "relocations"
+        ]
+      },
+      "prior_candidate": {
+        "id": "node115-conc-w17-2e506d0",
+        "label": "http (0.2.12) _ZN58_$LT$http..uri..InvalidUri$u20$as$u20$core..fmt..Debug$GT$3fmt17h68721e295719e649E",
+        "component": "foundation",
+        "dependency": "vendored-crates",
+        "target": "node115",
+        "start": 48563920,
+        "end": 48564213,
+        "target_body_sha256": "404f5e08e2d17beaea57e06eea73838777a11b537b48b7d303f4cb7badc89918",
+        "source": {
+          "path": "research/work-items/RE-002-node115-concrete-crates-wave17-census/bodies.bin",
+          "encoding": "binary",
+          "offset": 7051,
+          "body_sha256": "e8ee2ca8566c4b58811180c7f3a5d09fa8bb6b2a6afeaff3cb74fb5d2e1f6ea4"
+        },
+        "source_kind": "published-crate rebuild",
+        "boundary_basis": "Complete .eh_frame .text FDE matched to rustc 1.95.0 workspace ThinLTO unmodified crates.io concrete crates Wave-17 census with PIE .data.rel.ro Location gate",
+        "evidence": "research/work-items/RE-002-node115-concrete-crates-wave17-census/census.json",
+        "relocations": {
+          "path": "research/work-items/RE-002-node115-concrete-crates-wave17-census/census.json",
+          "pointer": [
+            "windows",
+            187,
+            "relocations"
+          ]
+        }
+      }
+    },
+    {
+      "id": "node115-conc-w17-2e50a30",
+      "label": "http (0.2.12) _ZN63_$LT$http..uri..InvalidUriParts$u20$as$u20$core..fmt..Debug$GT$3fmt17hc052a83bada53014E",
+      "component": "foundation",
+      "dependency": "vendored-crates",
+      "target": "node115",
+      "start": 48564784,
+      "end": 48565077,
+      "target_body_sha256": "35b06a456278a5ac53c7ef2e0ccd7dbbe9f53b87e3155f6160fff8905e17c6e7",
+      "source": {
+        "path": "research/work-items/RE-002-node115-concrete-crates-wave17-census/bodies.bin",
+        "encoding": "binary",
+        "offset": 6758,
+        "body_sha256": "ddcec87db7e59bbf4bc450a75387df7550476a92a2e68c9ff32d972cfc91cc4b"
+      },
+      "source_kind": "published-crate rebuild",
+      "boundary_basis": "Complete .eh_frame .text FDE matched to rustc 1.95.0 workspace ThinLTO unmodified crates.io concrete crates Wave-17 census with PIE .data.rel.ro Location gate",
+      "evidence": "research/work-items/RE-002-node115-concrete-crates-wave17-census/census.json",
+      "relocations": {
+        "path": "research/work-items/RE-002-node115-concrete-crates-wave17-census/census.json",
+        "pointer": [
+          "windows",
+          188,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-i3929-hsf-2e544f0",
+      "label": "http relocation-qualified match: _ZN74_$LT$http..header..name..InvalidHeaderName$u20$as$u20$core..fmt..Debug$GT$3fmt17h7a6f9ccc07",
+      "component": "foundation",
+      "dependency": "vendored-crates",
+      "target": "node115",
+      "start": 48579824,
+      "end": 48579849,
+      "target_body_sha256": "12fb34af4d2067b4a866c206b1f0b31815184a17e32ebb82bd49e6eb1a01da03",
+      "source": {
+        "path": "research/work-items/RE-002-i3929-harness-small-fde-census/bodies.bin",
+        "encoding": "binary",
+        "offset": 423,
+        "length": 25,
+        "body_sha256": "0c11cbf00fc5df71ac349fd0a8d2c0193fdfc0448ab149c4fb50915ec8a3fd06"
+      },
+      "source_kind": "published-crate rebuild",
+      "boundary_basis": "Complete .eh_frame .text FDE compared with a same-length rustc 1.95.0 ThinLTO function with equal referenced literal data from the committed RE-002-i3929-h2-tracing-log-census harness rebuild (relocation-qualified match)",
+      "evidence": "research/work-items/RE-002-i3929-harness-small-fde-census/census.json",
+      "relocations": {
+        "path": "research/work-items/RE-002-i3929-harness-small-fde-census/census.json",
+        "pointer": [
+          "records",
+          57,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-i3929-hsf-2e54d80",
+      "label": "http relocation-qualified match: _ZN76_$LT$http..header..value..InvalidHeaderValue$u20$as$u20$core..fmt..Debug$GT$3fmt17h99912d03",
+      "component": "foundation",
+      "dependency": "vendored-crates",
+      "target": "node115",
+      "start": 48582016,
+      "end": 48582041,
+      "target_body_sha256": "3344f2bc4659859787bd224977998f9fa9bef60df3514c8a8771f064f27040e3",
+      "source": {
+        "path": "research/work-items/RE-002-i3929-harness-small-fde-census/bodies.bin",
+        "encoding": "binary",
+        "offset": 473,
+        "length": 25,
+        "body_sha256": "d03057c99fe9f9fecef35a4822df78844ce82e35e8a6a901774c2661df1db12f"
+      },
+      "source_kind": "published-crate rebuild",
+      "boundary_basis": "Complete .eh_frame .text FDE compared with a same-length rustc 1.95.0 ThinLTO function with equal referenced literal data from the committed RE-002-i3929-h2-tracing-log-census harness rebuild (relocation-qualified match)",
+      "evidence": "research/work-items/RE-002-i3929-harness-small-fde-census/census.json",
+      "relocations": {
+        "path": "research/work-items/RE-002-i3929-harness-small-fde-census/census.json",
+        "pointer": [
+          "records",
+          61,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-i3929-hsf-2e549b0",
+      "label": "http relocation-qualified match: _ZN70_$LT$http..header..map..MaxSizeReached$u20$as$u20$core..fmt..Debug$GT$3fmt17hd00ebba3b691f6",
+      "component": "foundation",
+      "dependency": "vendored-crates",
+      "target": "node115",
+      "start": 48581040,
+      "end": 48581065,
+      "target_body_sha256": "942ec455f4e4db8b1418c8af2499fe52cefe35f812f8479d34bf50bd62201fa4",
+      "source": {
+        "path": "research/work-items/RE-002-i3929-harness-small-fde-census/bodies.bin",
+        "encoding": "binary",
+        "offset": 52,
+        "length": 25,
+        "body_sha256": "879f149dd3da829c88b51ac89f25e0e691c1cfcbacf3657ed1370ca66bd71a18"
+      },
+      "source_kind": "published-crate rebuild",
+      "boundary_basis": "Complete .eh_frame .text FDE compared with a same-length rustc 1.95.0 ThinLTO function with equal referenced literal data from the committed RE-002-i3929-h2-tracing-log-census harness rebuild (relocation-qualified match)",
+      "evidence": "research/work-items/RE-002-i3929-harness-small-fde-census/census.json",
+      "relocations": {
+        "path": "research/work-items/RE-002-i3929-harness-small-fde-census/census.json",
+        "pointer": [
+          "records",
+          59,
+          "relocations"
+        ]
+      }
+    }
+  ]
+}

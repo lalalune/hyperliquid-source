@@ -1,0 +1,17 @@
+$ rustc +1.95.0 -Vv
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+$ census.py --write A B (two clean build.sh output directories)
+2 identical builds
+verified {"fdes": 4, "bytes": 356, "raw_equal_bytes": 311}
+$ summary, not replayed by build.sh: scratch builds of other versions of the probe (closure lengths)
+Signed::hash only, 16 and 1 codegen units: 77 and 77, no match
+with direct calls, EIP-4844 type byte from black_box, 16, 1 and 2 codegen units: 82 (compare True for 0x4350270 and 0x43543c0) and 101
+with direct calls, EIP-4844 type byte literal 3: 16 and 3 codegen units 82 and 101; 1 and 2 codegen units 82 and 96, compare True for all four
+$ census.py
+verified {"fdes": 4, "bytes": 356, "raw_equal_bytes": 311}

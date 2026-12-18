@@ -1,0 +1,187 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "body_sha256": "9c98e92c4e0619680043a15ab0f0b584c559bf2336aec091fafe47f958892484",
+  "body_bytes": 189,
+  "instruction_count": 62,
+  "calls": [
+    [
+      "0x4483871",
+      null,
+      "0x47171f0"
+    ],
+    [
+      "0x44838b3",
+      null,
+      "0x47172c0"
+    ],
+    [
+      "0x44838c4",
+      null,
+      "0x3ed2d10"
+    ],
+    [
+      "0x4483917",
+      "0x64df620",
+      "0x1680cbf"
+    ]
+  ],
+  "branches": [
+    [
+      "0x4483879",
+      "je",
+      "0x44838fa"
+    ],
+    [
+      "0x4483882",
+      "je",
+      "0x448389d"
+    ],
+    [
+      "0x4483888",
+      "jne",
+      "0x44838a2"
+    ],
+    [
+      "0x4483899",
+      "je",
+      "0x44838e3"
+    ],
+    [
+      "0x448389b",
+      "jmp",
+      "0x44838fe"
+    ],
+    [
+      "0x44838a0",
+      "jmp",
+      "0x44838fe"
+    ],
+    [
+      "0x44838cf",
+      "je",
+      "0x44838fa"
+    ],
+    [
+      "0x44838d7",
+      "jae",
+      "0x448390a"
+    ],
+    [
+      "0x44838e1",
+      "je",
+      "0x44838fa"
+    ],
+    [
+      "0x44838f8",
+      "jmp",
+      "0x44838fe"
+    ]
+  ],
+  "caller_slot": [
+    "0x64e8ba0",
+    "0x4483860"
+  ],
+  "location": {
+    "va": "0x6493b30",
+    "path_va": "0x449ca9",
+    "path": "/home/ubuntu/hl/code_Mainnet/z_vendor/indexmap/src/map.rs",
+    "line": 762,
+    "column": 26,
+    "bytes": "00000000000000003900000000000000fa0200001a000000"
+  },
+  "fde": {
+    "start": "0x4483860",
+    "end": "0x448391d",
+    "fde": "0xebc944",
+    "cie": "0xca6ed8",
+    "lsda": null
+  },
+  "caller_fde": [
+    "0x2ef3f00",
+    "0x2ef404d"
+  ],
+  "controls_rejected": [
+    "singleton_key",
+    "singleton_branch",
+    "hash_seed",
+    "probe_presence",
+    "probe_bound",
+    "row_stride",
+    "first_offset",
+    "second_offset",
+    "caller_subtract",
+    "caller_slot",
+    "location_line"
+  ],
+  "source_variants_rejected": [
+    "wrong_second_word",
+    "wrong_row_stride"
+  ],
+  "source_comparison": {
+    "symbol": "resting_pair",
+    "target_extent": 189,
+    "source_extent": 191,
+    "source_sha256": "792b5dfb2ad4d157aa3a069245be7c752df7ab5490d1611b1c020aa5d1c107bc",
+    "same_extent": false,
+    "raw_equal": false,
+    "normalization": "none; no identity credit",
+    "relocations": [
+      {
+        "offset": 19,
+        "type": 9,
+        "addend": -4,
+        "symbol": "user_rows"
+      },
+      {
+        "offset": 86,
+        "type": 9,
+        "addend": -4,
+        "symbol": "asset_hash"
+      },
+      {
+        "offset": 104,
+        "type": 9,
+        "addend": -4,
+        "symbol": "asset_probe"
+      },
+      {
+        "offset": 169,
+        "type": 2,
+        "addend": -4,
+        "symbol": ""
+      },
+      {
+        "offset": 176,
+        "type": 2,
+        "addend": -4,
+        "symbol": ""
+      },
+      {
+        "offset": 187,
+        "type": 9,
+        "addend": -4,
+        "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking5panic"
+      }
+    ],
+    "identical_fresh_object_builds": 2
+  },
+  "tests": {
+    "fixtures": 6016,
+    "categories": {
+      "missing": 1232,
+      "empty": 1204,
+      "singleton_hit": 192,
+      "singleton_miss": 1013,
+      "probe_miss": 407,
+      "indexed_hit": 597,
+      "probe_bounds": 770,
+      "null_entries": 601
+    },
+    "input_sha256": "565f312d585897b7d053b73038c8dba92d68a7418e519cc31460b8a11b97f27b",
+    "output_sha256": "ab8d214a9acb86fe50f3438d39704fa3232814943044863b340bd6156e681a8b",
+    "optimization_levels": [
+      0,
+      3
+    ]
+  }
+}

@@ -1,0 +1,637 @@
+RE-002 node 115 state-record drop glue: raw log (the captured binary is read, never executed)
+2026-12-17T23:31:08Z
+
+$ rustc +1.95.0 -vV
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+
+$ sha256sum artifacts/node/115/hl-node
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+
+$ python3 research/work-items/RE-002-node115-rust-core-p02-state-drops/packet.py --build --match --verify
+   Compiling p02_state_drops v0.0.0 (./research/work-items/RE-002-node115-rust-core-p02-state-drops/harness)
+    Finished `release` profile [optimized] target(s) in 42.78s
+   Compiling p02_state_drops v0.0.0 (./research/work-items/RE-002-node115-rust-core-p02-state-drops/harness)
+    Finished `cgu1` profile [optimized] target(s) in 30.92s
+   Compiling p02_state_drops v0.0.0 (./research/work-items/RE-002-node115-rust-core-p02-state-drops/harness)
+    Finished `cgu8` profile [optimized] target(s) in 35.16s
+   Compiling p02_state_drops v0.0.0 (./research/work-items/RE-002-node115-rust-core-p02-state-drops/harness)
+    Finished `cgu64` profile [optimized] target(s) in 41.08s
+{
+ "windows": 171,
+ "bytes": 40488,
+ "raw_equal_bytes": 36370,
+ "every_reference_equal": {
+  "windows": 90,
+  "bytes": 21634
+ },
+ "some_callee_not_reproduced": {
+  "windows": 81,
+  "bytes": 18854
+ },
+ "rejected_addresses": {
+  "every_candidate_contradicted": 0,
+  "callee_not_reproduced_outside_allocation": 67
+ }
+}
+windows 171 bytes 40488 raw-equal 36370 corrupted copies rejected 171
+
+$ python3 research/work-items/RE-002-node115-rust-core-p02-state-drops/packet.py --list
+0x1881140 75 64 equal peek core::ptr::drop_in_place<(u64,S3<alloc::vec::Vec<u8>,L1<[u64; 4],u64>,u64>)>
+0x18a3900 279 246 open records core::ptr::drop_in_place<S2<X<28_usize,20_u32>,core::option::Option<alloc::vec::Vec<Log>>>> 
+    0x189f610 callee <X<_,_> as core::ops::drop::Drop>::drop: length 347 vs 25
+0x18a3a20 276 250 open records core::ptr::drop_in_place<S2<L1<Q<u64>,[u64; 3]>,L1<u64,[u32; 3]>>> 
+    0x2441210 callee alloc::collections::btree::map::IntoIter<K,V,A>::dying_next: 769 bytes differ 
+    0x2470e10 callee <alloc::collections::btree::map::BTreeMap<K,V,A> as core::ops::drop::Drop>::drop: length 849 vs 845
+0x18a4c60 488 458 equal peeked core::ptr::drop_in_place<S3<L1<Q<[u8; 20]>,u64>,L1<Q<u64>,u64>,alloc::collections::btree::set::BTreeSet<Q<[u8; 20]>>>>
+0x18a60e0 216 195 equal peeked core::ptr::drop_in_place<S3<core::option::Option<u64>,L1<[u8; 20],[u64; 2]>,alloc::collections::btree::set::BTreeSet<Q<[u8; 20]>>>>
+0x18a92f0 316 257 open records core::ptr::drop_in_place<F2> 
+    0x2474750 callee <alloc::collections::btree::map::BTreeMap<K,V,A> as core::ops::drop::Drop>::drop: length 273 vs 257 
+    0x24fc7a0 callee <alloc::collections::vec_deque::VecDeque<T,A> as core::ops::drop::Drop>::drop: length 333 vs 307
+0x18a9430 316 257 open records core::ptr::drop_in_place<F2> 
+    0x2474750 callee <alloc::collections::btree::map::BTreeMap<K,V,A> as core::ops::drop::Drop>::drop: length 273 vs 257 
+    0x24fc7a0 callee <alloc::collections::vec_deque::VecDeque<T,A> as core::ops::drop::Drop>::drop: length 333 vs 307
+0x1c55b50 206 184 open peeked core::ptr::drop_in_place<core::option::Option<core::option::Option<([u64; 2],alloc::vec::Vec<S2<[u64; 2],X<39_usize,4_u32>>>)>>> 
+    0x2309b80 callee <X<_,_> as core::ops::drop::Drop>::drop: length 4242 vs 25
+0x1c568c0 61 55 open peek core::ptr::drop_in_place<core::option::Option<core::option::Option<([u64; 4],S2<alloc::vec::Vec<[u8; 32]>,X<44_usize,6_u32>>)>>> 
+    0x1c5d950 callee <X<_,_> as core::ops::drop::Drop>::drop: length 659 vs 25
+0x1c57510 157 145 equal plain core::ptr::drop_in_place<core::iter::adapters::peekable::Peekable<alloc::vec::into_iter::IntoIter<(u64,S3<core::option::Option<u64>,alloc::vec::Vec<u8>,[u64; 10
+0x1c575b0 196 178 open records core::ptr::drop_in_place<S2<[u64; 7],L1<[u64; 6],S2<L1<Q<[u8; 20]>,[u64; 9]>,L1<Q<[u8; 20]>,[u64; 9]>>>>> 
+    0x24822a0 callee <alloc::collections::btree::map::IntoIter<K,V,A> as core::ops::drop::Drop>::drop: length 1871 vs 1829
+0x1c57ae0 206 185 open peeked core::ptr::drop_in_place<core::option::Option<core::option::Option<([u64; 3],alloc::vec::Vec<S2<[u64; 2],X<42_usize,5_u32>>>)>>> 
+    0x23001a0 callee <X<_,_> as core::ops::drop::Drop>::drop: length 330 vs 25
+0x1c58770 196 178 open peeked core::ptr::drop_in_place<(u64,S3<core::option::Option<u64>,[u64; 5],L1<[u64; 6],S2<L1<Q<[u8; 20]>,[u64; 9]>,L1<Q<[u8; 20]>,[u64; 9]>>>>)> 
+    0x24822a0 callee <alloc::collections::btree::map::IntoIter<K,V,A> as core::ops::drop::Drop>::drop: length 1871 vs 1829
+0x1c58aa0 321 294 open peeked core::ptr::drop_in_place<core::option::Option<core::option::Option<([u64; 3],L1<S2<Bytes,u64>,Cb>)>>> 
+    0x2483990 callee <alloc::collections::btree::map::IntoIter<K,V,A> as core::ops::drop::Drop>::drop: 4 bytes differ 
+    0x24abca0 callee core::ptr::drop_in_place<[(S2<Bytes,u64>,C: 4 bytes differ
+0x1c59260 227 209 open records core::ptr::drop_in_place<core::option::Option<core::option::Option<(u64,L1<[u64; 4],S2<L1<Q<[u8; 20]>,[u64; 9]>,L1<Q<[u8; 20]>,[u64; 9]>>>)>>> 
+    0x24829f0 callee <alloc::collections::btree::map::IntoIter<K,V,A> as core::ops::drop::Drop>::drop: length 1920 vs 1829
+0x1c59780 238 205 open peeked core::ptr::drop_in_place<core::iter::adapters::peekable::Peekable<alloc::vec::into_iter::IntoIter<([u64; 2],alloc::vec::Vec<S2<[u64; 2],X<39_usize,4_u32>>>)>>> 
+    0x2309b80 callee <X<_,_> as core::ops::drop::Drop>::drop: length 4242 vs 25
+0x1c59870 227 209 open records core::ptr::drop_in_place<core::option::Option<core::option::Option<(u64,L1<[u64; 4],S2<L1<Q<[u8; 20]>,[u64; 9]>,L1<Q<[u8; 20]>,[u64; 9]>>>)>>> 
+    0x24829f0 callee <alloc::collections::btree::map::IntoIter<K,V,A> as core::ops::drop::Drop>::drop: length 1920 vs 1829
+0x1c59b10 209 197 equal plain core::ptr::drop_in_place<core::iter::adapters::peekable::Peekable<alloc::vec::into_iter::IntoIter<(u64,S2<core::option::Option<alloc::vec::Vec<[u64; 3]>>,u64>)>
+0x1c59bf0 91 76 equal peek core::ptr::drop_in_place<core::iter::adapters::peekable::Peekable<alloc::vec::into_iter::IntoIter<([u64; 3],F<X<27_usize,1_u32>>)>>>
+0x1c59c50 91 76 equal peek core::ptr::drop_in_place<core::iter::adapters::peekable::Peekable<alloc::vec::into_iter::IntoIter<([u64; 3],F<X<27_usize,1_u32>>)>>>
+0x1c59ef0 84 69 equal peeked core::ptr::drop_in_place<core::iter::adapters::peekable::Peekable<alloc::vec::into_iter::IntoIter<(u64,S3<core::option::Option<u64>,L1<[u8; 20],[u64; 2]>,alloc:
+0x1c59fd0 206 188 open peeked core::ptr::drop_in_place<core::option::Option<core::option::Option<(u64,S3<core::option::Option<u64>,[u64; 5],L1<[u64; 6],S2<L1<Q<[u8; 20]>,[u64; 9]>,L1<Q<[u8;  
+    0x24822a0 callee <alloc::collections::btree::map::IntoIter<K,V,A> as core::ops::drop::Drop>::drop: length 1871 vs 1829
+0x1c5b010 111 90 open peek core::ptr::drop_in_place<core::iter::adapters::peekable::Peekable<alloc::vec::into_iter::IntoIter<([u64; 4],S2<alloc::vec::Vec<[u8; 32]>,X<44_usize,6_u32>>)>>> 
+    0x1c5d950 callee <X<_,_> as core::ops::drop::Drop>::drop: length 659 vs 25
+0x1c5b960 238 205 open peeked core::ptr::drop_in_place<core::iter::adapters::peekable::Peekable<alloc::vec::into_iter::IntoIter<([u64; 3],alloc::vec::Vec<S2<[u64; 2],X<42_usize,5_u32>>>)>>> 
+    0x23001a0 callee <X<_,_> as core::ops::drop::Drop>::drop: length 330 vs 25
+0x1c5c2e0 358 315 open peeked core::ptr::drop_in_place<core::iter::adapters::peekable::Peekable<alloc::vec::into_iter::IntoIter<([u64; 3],L1<S2<Bytes,u64>,Cb>)>>> 
+    0x2483990 callee <alloc::collections::btree::map::IntoIter<K,V,A> as core::ops::drop::Drop>::drop: 4 bytes differ 
+    0x24abca0 callee core::ptr::drop_in_place<[(S2<Bytes,u64>,C: 4 bytes differ
+0x1c5c890 228 206 open peeked core::ptr::drop_in_place<core::iter::adapters::peekable::Peekable<alloc::vec::into_iter::IntoIter<([u64; 3],L1<Q<u64>,[u64; 11]>)>>> 
+    0x2824aa0 callee <alloc::vec::into_iter::IntoIter<T,A> as core::ops::drop::Drop>::drop: length 417 vs 1030
+0x1c5d1b0 91 72 equal peeked core::ptr::drop_in_place<core::iter::adapters::peekable::Peekable<alloc::vec::into_iter::IntoIter<([u64; 6],S2<L1<Q<[u8; 20]>,[u64; 9]>,L1<Q<[u8; 20]>,[u64; 9]>
+0x1c5d2c0 228 206 open peeked core::ptr::drop_in_place<core::iter::adapters::peekable::Peekable<alloc::vec::into_iter::IntoIter<([u64; 3],L1<Q<u64>,[u64; 11]>)>>> 
+    0x2825bf0 callee <alloc::vec::into_iter::IntoIter<T,A> as core::ops::drop::Drop>::drop: length 417 vs 1030
+0x1c5dbf0 240 207 open peeked core::ptr::drop_in_place<core::iter::adapters::peekable::Peekable<alloc::vec::into_iter::IntoIter<(u64,S3<core::option::Option<u64>,[u64; 5],L1<[u64; 6],S2<L1<Q 
+    0x24822a0 callee <alloc::collections::btree::map::IntoIter<K,V,A> as core::ops::drop::Drop>::drop: length 1871 vs 1829
+0x1c5e4d0 488 458 equal peeked core::ptr::drop_in_place<S3<L1<Q<[u8; 20]>,u64>,L1<Q<u64>,u64>,alloc::collections::btree::set::BTreeSet<Q<[u8; 20]>>>>
+0x1c5f0d0 216 195 equal peeked core::ptr::drop_in_place<S3<core::option::Option<u64>,L1<[u8; 20],[u64; 2]>,alloc::collections::btree::set::BTreeSet<Q<[u8; 20]>>>>
+0x1c5faf0 207 166 open plain core::ptr::drop_in_place<F<X<27_usize,1_u32>>> 
+    0x2474750 callee <alloc::collections::btree::map::BTreeMap<K,V,A> as core::ops::drop::Drop>::drop: length 273 vs 206 
+    0x24fc7a0 callee <alloc::collections::vec_deque::VecDeque<T,A> as core::ops::drop::Drop>::drop: length 333 vs 313
+0x1c5fbc0 207 166 open plain core::ptr::drop_in_place<F<X<27_usize,1_u32>>> 
+    0x2474750 callee <alloc::collections::btree::map::BTreeMap<K,V,A> as core::ops::drop::Drop>::drop: length 273 vs 206 
+    0x24fc7a0 callee <alloc::collections::vec_deque::VecDeque<T,A> as core::ops::drop::Drop>::drop: length 333 vs 313
+0x1d92eb0 100 85 equal outcomes core::ptr::drop_in_place<core::result::Result<S3<core::option::Option<u64>,[u64; 6],Bytes>,serde_json::error::Error>>
+0x1d96730 100 85 equal outcomes core::ptr::drop_in_place<core::result::Result<S3<core::option::Option<u64>,[u64; 6],Bytes>,serde_json::error::Error>>
+0x1d97c80 214 196 equal fallible core::ptr::drop_in_place<core::result::Result<S4<core::option::Option<u64>,[u64; 22],core::option::Option<alloc::collections::btree::map::BTreeMap<Q<[u64; 4]>,u
+0x1d98d10 222 197 open outcomes core::ptr::drop_in_place<core::result::Result<alloc::vec::Vec<X<43_usize,11_u32>>,serde_json::error::Error>> 
+    0x23093f0 callee <X<_,_> as core::ops::drop::Drop>::drop: length 426 vs 25
+0x1d99ff0 75 64 equal peek core::ptr::drop_in_place<(u64,S3<alloc::vec::Vec<u8>,L1<[u64; 4],u64>,u64>)>
+0x1d9a220 131 112 equal fallible core::ptr::drop_in_place<core::result::Result<S2<alloc::vec::Vec<u8>,alloc::vec::Vec<[u64; 3]>>,serde_json::error::Error>>
+0x1d9c910 223 198 open outcomes core::ptr::drop_in_place<core::result::Result<alloc::vec::Vec<X<64_usize,13_u32>>,serde_json::error::Error>> 
+    0x230c6f0 callee <X<_,_> as core::ops::drop::Drop>::drop: length 381 vs 25
+0x1d9f330 222 201 open outcomes core::ptr::drop_in_place<core::result::Result<alloc::vec::Vec<X<162_usize,12_u32>>,serde_json::error::Error>> 
+    0x230f810 callee <X<_,_> as core::ops::drop::Drop>::drop: length 1097 vs 25
+0x1da15e0 222 198 open outcomes core::ptr::drop_in_place<core::result::Result<S2<[u64; 2],alloc::vec::Vec<S2<[u64; 2],X<39_usize,4_u32>>>>,serde_json::error::Error>> 
+    0x2309b80 callee <X<_,_> as core::ops::drop::Drop>::drop: length 4242 vs 25
+0x1da2540 222 198 open outcomes core::ptr::drop_in_place<core::result::Result<alloc::vec::Vec<S2<[u64; 2],X<42_usize,5_u32>>>,serde_json::error::Error>> 
+    0x23001a0 callee <X<_,_> as core::ops::drop::Drop>::drop: length 330 vs 25
+0x1da4e90 159 133 equal fallible core::ptr::drop_in_place<core::result::Result<S6<u64,alloc::vec::Vec<u8>,u64,alloc::vec::Vec<u8>,u64,S2<alloc::vec::Vec<u8>,alloc::vec::Vec<u8>>>,serde_json::er
+0x1da5b70 371 349 equal fallible core::ptr::drop_in_place<core::result::Result<alloc::collections::vec_deque::VecDeque<S2<[u64; 2],alloc::vec::Vec<[u64; 12]>>>,serde_json::error::Error>>
+0x1db19d0 276 250 open records core::ptr::drop_in_place<S2<L1<Q<u64>,[u64; 3]>,L1<u64,[u32; 3]>>> 
+    0x2441210 callee alloc::collections::btree::map::IntoIter<K,V,A>::dying_next: 769 bytes differ 
+    0x2470e10 callee <alloc::collections::btree::map::BTreeMap<K,V,A> as core::ops::drop::Drop>::drop: length 849 vs 845
+0x1db2a80 488 458 equal peeked core::ptr::drop_in_place<S3<L1<Q<[u8; 20]>,u64>,L1<Q<u64>,u64>,alloc::collections::btree::set::BTreeSet<Q<[u8; 20]>>>>
+0x1db3b50 216 195 equal peeked core::ptr::drop_in_place<S3<core::option::Option<u64>,L1<[u8; 20],[u64; 2]>,alloc::collections::btree::set::BTreeSet<Q<[u8; 20]>>>>
+0x1db6b20 316 257 open records core::ptr::drop_in_place<F2> 
+    0x2474750 callee <alloc::collections::btree::map::BTreeMap<K,V,A> as core::ops::drop::Drop>::drop: length 273 vs 257 
+    0x24fc7a0 callee <alloc::collections::vec_deque::VecDeque<T,A> as core::ops::drop::Drop>::drop: length 333 vs 307
+0x1db6c60 316 257 open records core::ptr::drop_in_place<F2> 
+    0x2474750 callee <alloc::collections::btree::map::BTreeMap<K,V,A> as core::ops::drop::Drop>::drop: length 273 vs 257 
+    0x24fc7a0 callee <alloc::collections::vec_deque::VecDeque<T,A> as core::ops::drop::Drop>::drop: length 333 vs 307
+0x22fc6c0 76 68 equal plain core::ptr::drop_in_place<core::option::Option<E1<8_usize,2_usize>>>
+0x22fc740 171 164 equal shared_next core::ptr::drop_in_place<L1<Q<[u8; 32]>,u8>>
+0x22fcd10 171 164 equal peeked core::ptr::drop_in_place<([u64; 3],L1<Q<[u64; 4]>,u64>,[u64; 3])>
+0x22fd3d0 284 254 open fallible core::ptr::drop_in_place<alloc::vec::Vec<indexmap::Bucket<alloc::string::String,serde_json::value::Value>>> 
+    0x22fb7c0 callee core::ptr::drop_in_place<indexmap::map::core::IndexMapCore<alloc::string::String,serde_jso: length 205 vs 252
+0x22fd710 171 164 equal shared_next core::ptr::drop_in_place<L1<Q<[u8; 20]>,u8>>
+0x22fdcc0 187 180 equal shared_next core::ptr::drop_in_place<core::option::Option<L1<Q<u64>,u64>>>
+0x22fdd80 171 164 equal shared_next core::ptr::drop_in_place<S2<[u64; 3],L1<Q<u64>,u64>>>
+0x22fe1d0 75 64 equal plain core::ptr::drop_in_place<(u64,S3<alloc::vec::Vec<u8>,L1<[u64; 4],u64>,u64>)>
+0x22fe6d0 99 92 open plain core::ptr::drop_in_place<alloc::vec::Vec<S2<u64,N<9_usize,8_u32>>>> 
+    0x2311360 callee <N<_,_> as core::ops::drop::Drop>::drop: length 157 vs 24
+0x2300490 131 120 open records core::ptr::drop_in_place<alloc::vec::Vec<S2<alloc::vec::Vec<u8>,S3<alloc::vec::Vec<u8>,alloc::vec::Vec<alloc::vec::Vec<u8>>,core::option::Option<alloc::vec::Vec 
+    0x2311360 callee core::ptr::drop_in_place<S3<alloc::vec::Vec<u8>,alloc::vec::Vec<alloc::ve: length 157 vs 167
+0x2307770 196 178 open peeked core::ptr::drop_in_place<(u64,S3<core::option::Option<u64>,[u64; 5],L1<[u64; 6],S2<L1<Q<[u8; 20]>,[u64; 9]>,L1<Q<[u8; 20]>,[u64; 9]>>>>)> 
+    0x24822a0 callee <alloc::collections::btree::map::IntoIter<K,V,A> as core::ops::drop::Drop>::drop: length 1871 vs 1829
+0x2312360 65 57 equal outcomes core::ptr::drop_in_place<S2<E1<8_usize,2_usize>,[u64; 16]>>
+0x23136f0 162 136 equal plain core::ptr::drop_in_place<S3<[u64; 16],L1<[u8; 20],u64>,L1<u64,[u64; 6]>>>
+0x23267e0 107 103 equal outcomes <alloc::vec::Vec<T,A> as core::ops::drop::Drop>::drop
+0x242b160 99 91 open plain core::ptr::drop_in_place<alloc::vec::Vec<S2<u64,N<9_usize,8_u32>>>> 
+    0x2311360 callee <N<_,_> as core::ops::drop::Drop>::drop: length 157 vs 24
+0x242cf00 131 119 open records core::ptr::drop_in_place<alloc::vec::Vec<S2<alloc::vec::Vec<u8>,S3<alloc::vec::Vec<u8>,alloc::vec::Vec<alloc::vec::Vec<u8>>,core::option::Option<alloc::vec::Vec 
+    0x2311360 callee core::ptr::drop_in_place<S3<alloc::vec::Vec<u8>,alloc::vec::Vec<alloc::ve: length 157 vs 167
+0x2438ba0 488 460 equal peeked core::ptr::drop_in_place<S3<L1<Q<[u8; 20]>,u64>,L1<Q<u64>,u64>,alloc::collections::btree::set::BTreeSet<Q<[u8; 20]>>>>
+0x24aba90 75 63 equal peek core::ptr::drop_in_place<(u64,S3<alloc::vec::Vec<u8>,L1<[u64; 4],u64>,u64>)>
+0x24b0330 362 334 equal peeked core::ptr::drop_in_place<([u64; 6],S2<L1<Q<[u8; 20]>,[u64; 9]>,L1<Q<[u8; 20]>,[u64; 9]>>)>
+0x24b26a0 196 177 open peeked core::ptr::drop_in_place<(u64,S3<core::option::Option<u64>,[u64; 5],L1<[u64; 6],S2<L1<Q<[u8; 20]>,[u64; 9]>,L1<Q<[u8; 20]>,[u64; 9]>>>>)> 
+    0x24822a0 callee <alloc::collections::btree::map::IntoIter<K,V,A> as core::ops::drop::Drop>::drop: length 1871 vs 1829
+0x24b67c0 488 454 equal peeked core::ptr::drop_in_place<(u64,S3<L1<Q<[u8; 20]>,u64>,L1<Q<u64>,u64>,alloc::collections::btree::set::BTreeSet<Q<[u8; 20]>>>)>
+0x26ad110 196 176 open records core::ptr::drop_in_place<S2<[u64; 7],L1<[u64; 6],S2<L1<Q<[u8; 20]>,[u64; 9]>,L1<Q<[u8; 20]>,[u64; 9]>>>>> 
+    0x24822a0 callee <alloc::collections::btree::map::IntoIter<K,V,A> as core::ops::drop::Drop>::drop: length 1871 vs 1829
+0x26b1f80 279 245 open records core::ptr::drop_in_place<S2<X<28_usize,20_u32>,core::option::Option<alloc::vec::Vec<Log>>>> 
+    0x26aeb20 callee <X<_,_> as core::ops::drop::Drop>::drop: length 637 vs 25
+0x26b20a0 276 248 open records core::ptr::drop_in_place<S2<L1<Q<u64>,[u64; 3]>,L1<u64,[u32; 3]>>> 
+    0x2441210 callee alloc::collections::btree::map::IntoIter<K,V,A>::dying_next: 769 bytes differ 
+    0x2470e10 callee <alloc::collections::btree::map::BTreeMap<K,V,A> as core::ops::drop::Drop>::drop: length 849 vs 845
+0x26b4730 216 192 equal peeked core::ptr::drop_in_place<S3<core::option::Option<u64>,L1<[u8; 20],[u64; 2]>,alloc::collections::btree::set::BTreeSet<Q<[u8; 20]>>>>
+0x26b6690 488 454 equal peeked core::ptr::drop_in_place<(u64,S3<L1<Q<[u8; 20]>,u64>,L1<Q<u64>,u64>,alloc::collections::btree::set::BTreeSet<Q<[u8; 20]>>>)>
+0x27773e0 75 63 equal peek core::ptr::drop_in_place<(u64,S3<alloc::vec::Vec<u8>,L1<[u64; 4],u64>,u64>)>
+0x277c8e0 362 334 equal peeked core::ptr::drop_in_place<([u64; 6],S2<L1<Q<[u8; 20]>,[u64; 9]>,L1<Q<[u8; 20]>,[u64; 9]>>)>
+0x277dd00 196 176 open peeked core::ptr::drop_in_place<(u64,S3<core::option::Option<u64>,[u64; 5],L1<[u64; 6],S2<L1<Q<[u8; 20]>,[u64; 9]>,L1<Q<[u8; 20]>,[u64; 9]>>>>)> 
+    0x24822a0 callee <alloc::collections::btree::map::IntoIter<K,V,A> as core::ops::drop::Drop>::drop: length 1871 vs 1829
+0x2783e50 488 454 equal peeked core::ptr::drop_in_place<(u64,S3<L1<Q<[u8; 20]>,u64>,L1<Q<u64>,u64>,alloc::collections::btree::set::BTreeSet<Q<[u8; 20]>>>)>
+0x28253c0 156 148 equal plain <alloc::vec::into_iter::IntoIter<T,A> as core::ops::drop::Drop>::drop
+0x2829aa0 256 228 equal peek <alloc::vec::into_iter::IntoIter<T,A> as core::ops::drop::Drop>::drop
+0x2930a60 196 176 open records core::ptr::drop_in_place<S2<[u64; 7],L1<[u64; 6],S2<L1<Q<[u8; 20]>,[u64; 9]>,L1<Q<[u8; 20]>,[u64; 9]>>>>> 
+    0x24822a0 callee <alloc::collections::btree::map::IntoIter<K,V,A> as core::ops::drop::Drop>::drop: length 1871 vs 1829
+0x2abd970 216 192 equal peeked core::ptr::drop_in_place<S3<core::option::Option<u64>,L1<[u8; 20],[u64; 2]>,alloc::collections::btree::set::BTreeSet<Q<[u8; 20]>>>>
+0x2ca1810 216 192 equal peeked core::ptr::drop_in_place<S3<core::option::Option<u64>,L1<[u8; 20],[u64; 2]>,alloc::collections::btree::set::BTreeSet<Q<[u8; 20]>>>>
+0x2ddd210 99 91 open plain core::ptr::drop_in_place<alloc::vec::Vec<S2<u64,N<9_usize,8_u32>>>> 
+    0x2311360 callee <N<_,_> as core::ops::drop::Drop>::drop: length 157 vs 24
+0x2ddf240 131 119 open records core::ptr::drop_in_place<alloc::vec::Vec<S2<alloc::vec::Vec<u8>,S3<alloc::vec::Vec<u8>,alloc::vec::Vec<alloc::vec::Vec<u8>>,core::option::Option<alloc::vec::Vec 
+    0x2311360 callee core::ptr::drop_in_place<S3<alloc::vec::Vec<u8>,alloc::vec::Vec<alloc::ve: length 157 vs 167
+0x302d1f0 488 458 equal peeked core::ptr::drop_in_place<S3<L1<Q<[u8; 20]>,u64>,L1<Q<u64>,u64>,alloc::collections::btree::set::BTreeSet<Q<[u8; 20]>>>>
+0x3031920 316 255 open records core::ptr::drop_in_place<F2> 
+    0x39337c0 callee <alloc::collections::btree::map::BTreeMap<K,V,A> as core::ops::drop::Drop>::drop: length 273 vs 257 
+    0x458bc60 callee <alloc::collections::vec_deque::VecDeque<T,A> as core::ops::drop::Drop>::drop: length 333 vs 307
+0x3031a60 316 255 open records core::ptr::drop_in_place<F2> 
+    0x39337c0 callee <alloc::collections::btree::map::BTreeMap<K,V,A> as core::ops::drop::Drop>::drop: length 273 vs 257 
+    0x458bc60 callee <alloc::collections::vec_deque::VecDeque<T,A> as core::ops::drop::Drop>::drop: length 333 vs 307
+0x34a5280 206 184 open peeked core::ptr::drop_in_place<core::option::Option<core::option::Option<([u64; 2],alloc::vec::Vec<S2<[u64; 2],X<39_usize,4_u32>>>)>>> 
+    0x3d8e910 callee <X<_,_> as core::ops::drop::Drop>::drop: length 4365 vs 25
+0x34a70c0 206 184 open peeked core::ptr::drop_in_place<core::option::Option<core::option::Option<([u64; 3],alloc::vec::Vec<S2<[u64; 2],X<42_usize,5_u32>>>)>>> 
+    0x3d85960 callee <X<_,_> as core::ops::drop::Drop>::drop: length 748 vs 25
+0x34a7f40 321 290 open peeked core::ptr::drop_in_place<core::option::Option<core::option::Option<([u64; 3],L1<S2<Bytes,u64>,Cb>)>>> 
+    0x3938810 callee <alloc::collections::btree::map::IntoIter<K,V,A> as core::ops::drop::Drop>::drop: 4 bytes differ 
+    0x452d3a0 callee core::ptr::drop_in_place<[(S2<Bytes,u64>,C: 4 bytes differ
+0x34a8c60 238 205 open peeked core::ptr::drop_in_place<core::iter::adapters::peekable::Peekable<alloc::vec::into_iter::IntoIter<([u64; 2],alloc::vec::Vec<S2<[u64; 2],X<39_usize,4_u32>>>)>>> 
+    0x3d8e910 callee <X<_,_> as core::ops::drop::Drop>::drop: length 4365 vs 25
+0x34a8f70 209 197 equal plain core::ptr::drop_in_place<core::iter::adapters::peekable::Peekable<alloc::vec::into_iter::IntoIter<(u64,S2<core::option::Option<alloc::vec::Vec<[u64; 3]>>,u64>)>
+0x34a9110 91 76 equal peek core::ptr::drop_in_place<core::iter::adapters::peekable::Peekable<alloc::vec::into_iter::IntoIter<([u64; 3],F<X<27_usize,1_u32>>)>>>
+0x34a9170 91 76 equal peek core::ptr::drop_in_place<core::iter::adapters::peekable::Peekable<alloc::vec::into_iter::IntoIter<([u64; 3],F<X<27_usize,1_u32>>)>>>
+0x34a9230 84 69 open peeked core::ptr::drop_in_place<core::iter::adapters::peekable::Peekable<alloc::vec::into_iter::IntoIter<(u64,S3<core::option::Option<u64>,L1<[u8; 20],[u64; 2]>,alloc: 
+    0x34ae070 callee core::ptr::drop_in_place<S3<core::option::Option<u64>,L1<[: length 314 vs 216
+0x34aa960 238 205 open peeked core::ptr::drop_in_place<core::iter::adapters::peekable::Peekable<alloc::vec::into_iter::IntoIter<([u64; 3],alloc::vec::Vec<S2<[u64; 2],X<42_usize,5_u32>>>)>>> 
+    0x3d85960 callee <X<_,_> as core::ops::drop::Drop>::drop: length 748 vs 25
+0x34ab3e0 358 312 open peeked core::ptr::drop_in_place<core::iter::adapters::peekable::Peekable<alloc::vec::into_iter::IntoIter<([u64; 3],L1<S2<Bytes,u64>,Cb>)>>> 
+    0x3938810 callee <alloc::collections::btree::map::IntoIter<K,V,A> as core::ops::drop::Drop>::drop: 4 bytes differ 
+    0x452d3a0 callee core::ptr::drop_in_place<[(S2<Bytes,u64>,C: 4 bytes differ
+0x34ad340 488 458 equal peeked core::ptr::drop_in_place<S3<L1<Q<[u8; 20]>,u64>,L1<Q<u64>,u64>,alloc::collections::btree::set::BTreeSet<Q<[u8; 20]>>>>
+0x34ae9b0 207 165 open plain core::ptr::drop_in_place<F<X<27_usize,1_u32>>> 
+    0x39337c0 callee <alloc::collections::btree::map::BTreeMap<K,V,A> as core::ops::drop::Drop>::drop: length 273 vs 206 
+    0x458bc60 callee <alloc::collections::vec_deque::VecDeque<T,A> as core::ops::drop::Drop>::drop: length 333 vs 313
+0x34aea80 207 165 open plain core::ptr::drop_in_place<F<X<27_usize,1_u32>>> 
+    0x39337c0 callee <alloc::collections::btree::map::BTreeMap<K,V,A> as core::ops::drop::Drop>::drop: length 273 vs 206 
+    0x458bc60 callee <alloc::collections::vec_deque::VecDeque<T,A> as core::ops::drop::Drop>::drop: length 333 vs 313
+0x36de6d0 488 458 equal peeked core::ptr::drop_in_place<S3<L1<Q<[u8; 20]>,u64>,L1<Q<u64>,u64>,alloc::collections::btree::set::BTreeSet<Q<[u8; 20]>>>>
+0x38fb190 488 462 equal peeked core::ptr::drop_in_place<S3<L1<Q<[u8; 20]>,u64>,L1<Q<u64>,u64>,alloc::collections::btree::set::BTreeSet<Q<[u8; 20]>>>>
+0x3d0fa90 488 454 equal peeked core::ptr::drop_in_place<S3<L1<Q<[u8; 20]>,u64>,L1<Q<u64>,u64>,alloc::collections::btree::set::BTreeSet<Q<[u8; 20]>>>>
+0x3d5bc20 488 454 equal peeked core::ptr::drop_in_place<(u64,S3<L1<Q<[u8; 20]>,u64>,L1<Q<u64>,u64>,alloc::collections::btree::set::BTreeSet<Q<[u8; 20]>>>)>
+0x3d647d0 156 148 equal plain <alloc::vec::into_iter::IntoIter<T,A> as core::ops::drop::Drop>::drop
+0x3d83940 76 68 equal plain core::ptr::drop_in_place<core::option::Option<E1<8_usize,2_usize>>>
+0x3d916f0 279 245 open records core::ptr::drop_in_place<S2<X<28_usize,20_u32>,core::option::Option<alloc::vec::Vec<Log>>>> 
+    0x3d8e650 callee <X<_,_> as core::ops::drop::Drop>::drop: length 637 vs 25
+0x3d95e10 488 454 equal peeked core::ptr::drop_in_place<(u64,S3<L1<Q<[u8; 20]>,u64>,L1<Q<u64>,u64>,alloc::collections::btree::set::BTreeSet<Q<[u8; 20]>>>)>
+0x3da5540 107 103 equal outcomes <alloc::vec::Vec<T,A> as core::ops::drop::Drop>::drop
+0x3f3fe00 488 454 equal peeked core::ptr::drop_in_place<S3<L1<Q<[u8; 20]>,u64>,L1<Q<u64>,u64>,alloc::collections::btree::set::BTreeSet<Q<[u8; 20]>>>>
+0x3f441d0 316 254 open records core::ptr::drop_in_place<F2> 
+    0x39337c0 callee <alloc::collections::btree::map::BTreeMap<K,V,A> as core::ops::drop::Drop>::drop: length 273 vs 257 
+    0x458bc60 callee <alloc::collections::vec_deque::VecDeque<T,A> as core::ops::drop::Drop>::drop: length 333 vs 307
+0x3f44310 316 254 open records core::ptr::drop_in_place<F2> 
+    0x39337c0 callee <alloc::collections::btree::map::BTreeMap<K,V,A> as core::ops::drop::Drop>::drop: length 273 vs 257 
+    0x458bc60 callee <alloc::collections::vec_deque::VecDeque<T,A> as core::ops::drop::Drop>::drop: length 333 vs 307
+0x4230ff0 76 68 equal plain core::ptr::drop_in_place<core::option::Option<E1<8_usize,2_usize>>>
+0x4234100 65 57 equal outcomes core::ptr::drop_in_place<S2<E1<8_usize,2_usize>,[u64; 16]>>
+0x45365f0 488 454 equal peeked core::ptr::drop_in_place<(u64,S3<L1<Q<[u8; 20]>,u64>,L1<Q<u64>,u64>,alloc::collections::btree::set::BTreeSet<Q<[u8; 20]>>>)>
+0x4855c50 75 64 equal peek core::ptr::drop_in_place<(u64,S3<alloc::vec::Vec<u8>,L1<[u64; 4],u64>,u64>)>
+0x4877de0 276 250 open records core::ptr::drop_in_place<S2<L1<Q<u64>,[u64; 3]>,L1<u64,[u32; 3]>>> 
+    0x51df460 callee alloc::collections::btree::map::IntoIter<K,V,A>::dying_next: 768 bytes differ 
+    0x5244c40 callee <alloc::collections::btree::map::BTreeMap<K,V,A> as core::ops::drop::Drop>::drop: length 849 vs 845
+0x4878d60 488 458 equal peeked core::ptr::drop_in_place<S3<L1<Q<[u8; 20]>,u64>,L1<Q<u64>,u64>,alloc::collections::btree::set::BTreeSet<Q<[u8; 20]>>>>
+0x487a0c0 216 195 equal peeked core::ptr::drop_in_place<S3<core::option::Option<u64>,L1<[u8; 20],[u64; 2]>,alloc::collections::btree::set::BTreeSet<Q<[u8; 20]>>>>
+0x487d2a0 316 257 open records core::ptr::drop_in_place<F2> 
+    0x52490a0 callee <alloc::collections::btree::map::BTreeMap<K,V,A> as core::ops::drop::Drop>::drop: length 273 vs 257 
+    0x585df00 callee <alloc::collections::vec_deque::VecDeque<T,A> as core::ops::drop::Drop>::drop: length 333 vs 307
+0x487d3e0 316 257 open records core::ptr::drop_in_place<F2> 
+    0x52490a0 callee <alloc::collections::btree::map::BTreeMap<K,V,A> as core::ops::drop::Drop>::drop: length 273 vs 257 
+    0x585df00 callee <alloc::collections::vec_deque::VecDeque<T,A> as core::ops::drop::Drop>::drop: length 333 vs 307
+0x4c2b460 206 184 open peeked core::ptr::drop_in_place<core::option::Option<core::option::Option<([u64; 2],alloc::vec::Vec<S2<[u64; 2],X<39_usize,4_u32>>>)>>> 
+    0x5b1d0f0 callee <X<_,_> as core::ops::drop::Drop>::drop: length 4460 vs 25
+0x4c2c190 61 55 open peek core::ptr::drop_in_place<core::option::Option<core::option::Option<([u64; 4],S2<alloc::vec::Vec<[u8; 32]>,X<44_usize,6_u32>>)>>> 
+    0x4c32f40 callee <X<_,_> as core::ops::drop::Drop>::drop: length 659 vs 25
+0x4c2d200 206 184 open peeked core::ptr::drop_in_place<core::option::Option<core::option::Option<([u64; 3],alloc::vec::Vec<S2<[u64; 2],X<42_usize,5_u32>>>)>>> 
+    0x5b11010 callee <X<_,_> as core::ops::drop::Drop>::drop: length 748 vs 25
+0x4c2df50 321 293 open peeked core::ptr::drop_in_place<core::option::Option<core::option::Option<([u64; 3],L1<S2<Bytes,u64>,Cb>)>>> 
+    0x5255190 callee <alloc::collections::btree::map::IntoIter<K,V,A> as core::ops::drop::Drop>::drop: 4 bytes differ 
+    0x57d8de0 callee core::ptr::drop_in_place<[(S2<Bytes,u64>,C: 4 bytes differ
+0x4c2e6b0 227 209 open records core::ptr::drop_in_place<core::option::Option<core::option::Option<(u64,L1<[u64; 4],S2<L1<Q<[u8; 20]>,[u64; 9]>,L1<Q<[u8; 20]>,[u64; 9]>>>)>>> 
+    0x52505f0 callee <alloc::collections::btree::map::IntoIter<K,V,A> as core::ops::drop::Drop>::drop: length 1920 vs 1829
+0x4c2ee70 238 205 open peeked core::ptr::drop_in_place<core::iter::adapters::peekable::Peekable<alloc::vec::into_iter::IntoIter<([u64; 2],alloc::vec::Vec<S2<[u64; 2],X<39_usize,4_u32>>>)>>> 
+    0x5b1d0f0 callee <X<_,_> as core::ops::drop::Drop>::drop: length 4460 vs 25
+0x4c2ef60 227 209 open records core::ptr::drop_in_place<core::option::Option<core::option::Option<(u64,L1<[u64; 4],S2<L1<Q<[u8; 20]>,[u64; 9]>,L1<Q<[u8; 20]>,[u64; 9]>>>)>>> 
+    0x52505f0 callee <alloc::collections::btree::map::IntoIter<K,V,A> as core::ops::drop::Drop>::drop: length 1920 vs 1829
+0x4c2f2d0 91 76 equal peek core::ptr::drop_in_place<core::iter::adapters::peekable::Peekable<alloc::vec::into_iter::IntoIter<([u64; 3],F<X<27_usize,1_u32>>)>>>
+0x4c2f330 91 76 equal peek core::ptr::drop_in_place<core::iter::adapters::peekable::Peekable<alloc::vec::into_iter::IntoIter<([u64; 3],F<X<27_usize,1_u32>>)>>>
+0x4c2f690 84 69 equal peeked core::ptr::drop_in_place<core::iter::adapters::peekable::Peekable<alloc::vec::into_iter::IntoIter<(u64,S3<core::option::Option<u64>,L1<[u8; 20],[u64; 2]>,alloc:
+0x4c30710 111 90 open peek core::ptr::drop_in_place<core::iter::adapters::peekable::Peekable<alloc::vec::into_iter::IntoIter<([u64; 4],S2<alloc::vec::Vec<[u8; 32]>,X<44_usize,6_u32>>)>>> 
+    0x4c32f40 callee <X<_,_> as core::ops::drop::Drop>::drop: length 659 vs 25 
+    0x59d0c90 callee core::ptr::drop_in_place<alloc::vec::into_iter::IntoIter<([u64; 4],S2<alloc:: 101 bytes differ
+0x4c30ec0 238 208 open peeked core::ptr::drop_in_place<core::iter::adapters::peekable::Peekable<alloc::vec::into_iter::IntoIter<([u64; 3],alloc::vec::Vec<S2<[u64; 2],X<42_usize,5_u32>>>)>>> 
+    0x5b11010 callee <X<_,_> as core::ops::drop::Drop>::drop: length 748 vs 25
+0x4c31730 358 315 open peeked core::ptr::drop_in_place<core::iter::adapters::peekable::Peekable<alloc::vec::into_iter::IntoIter<([u64; 3],L1<S2<Bytes,u64>,Cb>)>>> 
+    0x5255190 callee <alloc::collections::btree::map::IntoIter<K,V,A> as core::ops::drop::Drop>::drop: 4 bytes differ 
+    0x57d8de0 callee core::ptr::drop_in_place<[(S2<Bytes,u64>,C: 4 bytes differ 
+    0x59d37b0 callee <alloc::vec::into_iter::IntoIter<T,A> as core::ops::drop::Drop>::drop: 73 bytes differ
+0x4c31ce0 228 206 open peeked core::ptr::drop_in_place<core::iter::adapters::peekable::Peekable<alloc::vec::into_iter::IntoIter<([u64; 3],L1<Q<u64>,[u64; 11]>)>>> 
+    0x59d3ab0 callee <alloc::vec::into_iter::IntoIter<T,A> as core::ops::drop::Drop>::drop: length 433 vs 1030
+0x4c32880 228 206 open peeked core::ptr::drop_in_place<core::iter::adapters::peekable::Peekable<alloc::vec::into_iter::IntoIter<([u64; 3],L1<Q<u64>,[u64; 11]>)>>> 
+    0x59d48f0 callee <alloc::vec::into_iter::IntoIter<T,A> as core::ops::drop::Drop>::drop: length 433 vs 1030
+0x4c33930 488 458 equal peeked core::ptr::drop_in_place<S3<L1<Q<[u8; 20]>,u64>,L1<Q<u64>,u64>,alloc::collections::btree::set::BTreeSet<Q<[u8; 20]>>>>
+0x4c34730 216 195 equal peeked core::ptr::drop_in_place<S3<core::option::Option<u64>,L1<[u8; 20],[u64; 2]>,alloc::collections::btree::set::BTreeSet<Q<[u8; 20]>>>>
+0x4c34e50 207 166 open plain core::ptr::drop_in_place<F<X<27_usize,1_u32>>> 
+    0x52490a0 callee <alloc::collections::btree::map::BTreeMap<K,V,A> as core::ops::drop::Drop>::drop: length 273 vs 206 
+    0x585df00 callee <alloc::collections::vec_deque::VecDeque<T,A> as core::ops::drop::Drop>::drop: length 333 vs 313
+0x4c34f20 207 166 open plain core::ptr::drop_in_place<F<X<27_usize,1_u32>>> 
+    0x52490a0 callee <alloc::collections::btree::map::BTreeMap<K,V,A> as core::ops::drop::Drop>::drop: length 273 vs 206 
+    0x585df00 callee <alloc::collections::vec_deque::VecDeque<T,A> as core::ops::drop::Drop>::drop: length 333 vs 313
+0x4dfa670 216 195 equal peeked core::ptr::drop_in_place<S3<core::option::Option<u64>,L1<[u8; 20],[u64; 2]>,alloc::collections::btree::set::BTreeSet<Q<[u8; 20]>>>>
+0x4dfd370 488 458 equal peeked core::ptr::drop_in_place<(u64,S3<L1<Q<[u8; 20]>,u64>,L1<Q<u64>,u64>,alloc::collections::btree::set::BTreeSet<Q<[u8; 20]>>>)>
+0x4e51660 276 250 open records core::ptr::drop_in_place<S2<L1<Q<u64>,[u64; 3]>,L1<u64,[u32; 3]>>> 
+    0x51df460 callee alloc::collections::btree::map::IntoIter<K,V,A>::dying_next: 768 bytes differ 
+    0x5244c40 callee <alloc::collections::btree::map::BTreeMap<K,V,A> as core::ops::drop::Drop>::drop: length 849 vs 845
+0x51c5150 488 457 equal peeked core::ptr::drop_in_place<S3<L1<Q<[u8; 20]>,u64>,L1<Q<u64>,u64>,alloc::collections::btree::set::BTreeSet<Q<[u8; 20]>>>>
+0x51c6ae0 216 194 equal peeked core::ptr::drop_in_place<S3<core::option::Option<u64>,L1<[u8; 20],[u64; 2]>,alloc::collections::btree::set::BTreeSet<Q<[u8; 20]>>>>
+0x563c9d0 216 195 equal peeked core::ptr::drop_in_place<S3<core::option::Option<u64>,L1<[u8; 20],[u64; 2]>,alloc::collections::btree::set::BTreeSet<Q<[u8; 20]>>>>
+0x57d75a0 216 195 equal peeked core::ptr::drop_in_place<(u64,S3<core::option::Option<u64>,L1<[u8; 20],[u64; 2]>,alloc::collections::btree::set::BTreeSet<Q<[u8; 20]>>>)>
+0x57d8980 75 65 equal peek core::ptr::drop_in_place<(u64,S3<alloc::vec::Vec<u8>,L1<[u64; 4],u64>,u64>)>
+0x57dd900 362 340 equal peeked core::ptr::drop_in_place<([u64; 6],S2<L1<Q<[u8; 20]>,[u64; 9]>,L1<Q<[u8; 20]>,[u64; 9]>>)>
+0x57e5680 488 458 equal peeked core::ptr::drop_in_place<(u64,S3<L1<Q<[u8; 20]>,u64>,L1<Q<u64>,u64>,alloc::collections::btree::set::BTreeSet<Q<[u8; 20]>>>)>
+0x5947130 171 164 equal shared_next core::ptr::drop_in_place<L1<Q<[u8; 32]>,u8>>
+0x5947420 171 164 equal peeked core::ptr::drop_in_place<([u64; 3],L1<Q<[u64; 4]>,u64>,[u64; 3])>
+0x5947e50 171 164 equal shared_next core::ptr::drop_in_place<L1<Q<[u8; 20]>,u8>>
+0x5948320 171 164 equal shared_next core::ptr::drop_in_place<S2<[u64; 3],L1<Q<u64>,u64>>>
+0x5948670 75 65 equal plain core::ptr::drop_in_place<(u64,S3<alloc::vec::Vec<u8>,L1<[u64; 4],u64>,u64>)>
+0x5958460 316 261 open records core::ptr::drop_in_place<F2> 
+    0x52490a0 callee <alloc::collections::btree::map::BTreeMap<K,V,A> as core::ops::drop::Drop>::drop: length 273 vs 257 
+    0x585df00 callee <alloc::collections::vec_deque::VecDeque<T,A> as core::ops::drop::Drop>::drop: length 333 vs 307
+0x59585a0 316 261 open records core::ptr::drop_in_place<F2> 
+    0x52490a0 callee <alloc::collections::btree::map::BTreeMap<K,V,A> as core::ops::drop::Drop>::drop: length 273 vs 257 
+    0x585df00 callee <alloc::collections::vec_deque::VecDeque<T,A> as core::ops::drop::Drop>::drop: length 333 vs 307
+0x59ceea0 256 233 equal peek <alloc::vec::into_iter::IntoIter<T,A> as core::ops::drop::Drop>::drop
+0x5a52920 216 195 equal peeked core::ptr::drop_in_place<S3<core::option::Option<u64>,L1<[u8; 20],[u64; 2]>,alloc::collections::btree::set::BTreeSet<Q<[u8; 20]>>>>
+0x5b0bda0 216 195 equal peeked core::ptr::drop_in_place<(u64,S3<core::option::Option<u64>,L1<[u8; 20],[u64; 2]>,alloc::collections::btree::set::BTreeSet<Q<[u8; 20]>>>)>
+0x5b0c570 76 70 equal plain core::ptr::drop_in_place<core::option::Option<E1<8_usize,2_usize>>>
+0x5b0e900 75 65 equal peek core::ptr::drop_in_place<(u64,S3<alloc::vec::Vec<u8>,L1<[u64; 4],u64>,u64>)>
+0x5b18020 362 338 equal peeked core::ptr::drop_in_place<([u64; 6],S2<L1<Q<[u8; 20]>,[u64; 9]>,L1<Q<[u8; 20]>,[u64; 9]>>)>
+0x5b19910 196 179 open peeked core::ptr::drop_in_place<(u64,S3<core::option::Option<u64>,[u64; 5],L1<[u64; 6],S2<L1<Q<[u8; 20]>,[u64; 9]>,L1<Q<[u8; 20]>,[u64; 9]>>>>)> 
+    0x52517b0 callee <alloc::collections::btree::map::IntoIter<K,V,A> as core::ops::drop::Drop>::drop: length 1871 vs 1829
+0x5b20f70 279 251 open records core::ptr::drop_in_place<S2<X<28_usize,20_u32>,core::option::Option<alloc::vec::Vec<Log>>>> 
+    0x5b1ccc0 callee <X<_,_> as core::ops::drop::Drop>::drop: length 637 vs 25
+0x5b21090 276 252 open records core::ptr::drop_in_place<S2<L1<Q<u64>,[u64; 3]>,L1<u64,[u32; 3]>>> 
+    0x51df460 callee alloc::collections::btree::map::IntoIter<K,V,A>::dying_next: 768 bytes differ 
+    0x5244c40 callee <alloc::collections::btree::map::BTreeMap<K,V,A> as core::ops::drop::Drop>::drop: length 849 vs 845
+0x5b275a0 488 458 equal peeked core::ptr::drop_in_place<(u64,S3<L1<Q<[u8; 20]>,u64>,L1<Q<u64>,u64>,alloc::collections::btree::set::BTreeSet<Q<[u8; 20]>>>)>
+0x5b4afe0 107 104 equal outcomes <alloc::vec::Vec<T,A> as core::ops::drop::Drop>::drop
+
+$ python3 research/work-items/RE-002-node115-rust-core-p02-state-drops/packet.py --trim
+covered by another packet: 0x18a4c60
+covered by another packet: 0x1c5e4d0
+covered by another packet: 0x1db2a80
+covered by another packet: 0x2438ba0
+covered by another packet: 0x24b67c0
+covered by another packet: 0x26b6690
+covered by another packet: 0x2783e50
+covered by another packet: 0x302d1f0
+covered by another packet: 0x34ad340
+covered by another packet: 0x36de6d0
+covered by another packet: 0x38fb190
+covered by another packet: 0x3d0fa90
+covered by another packet: 0x3d5bc20
+covered by another packet: 0x3d95e10
+covered by another packet: 0x3f3fe00
+covered by another packet: 0x45365f0
+covered by another packet: 0x4878d60
+covered by another packet: 0x4c33930
+covered by another packet: 0x4dfd370
+covered by another packet: 0x51c5150
+covered by another packet: 0x57d75a0
+covered by another packet: 0x57e5680
+covered by another packet: 0x5b0bda0
+covered by another packet: 0x5b275a0
+{
+ "windows": 147,
+ "bytes": 29320,
+ "raw_equal_bytes": 25931,
+ "every_reference_equal": {
+  "windows": 66,
+  "bytes": 10466
+ },
+ "some_callee_not_reproduced": {
+  "windows": 81,
+  "bytes": 18854
+ },
+ "rejected_addresses": {
+  "every_candidate_contradicted": 0,
+  "callee_not_reproduced_outside_allocation": 67
+ }
+}
+
+$ python3 research/work-items/RE-002-node115-rust-core-p02-state-drops/packet.py --verify
+windows 147 bytes 29320 raw-equal 25931 corrupted copies rejected 147
+
+$ python3 research/work-items/RE-002-node115-rust-core-p02-state-drops/packet.py --list
+0x1881140 75 64 equal peek core::ptr::drop_in_place<(u64,S3<alloc::vec::Vec<u8>,L1<[u64; 4],u64>,u64>)>
+0x18a3900 279 246 open records core::ptr::drop_in_place<S2<X<28_usize,20_u32>,core::option::Option<alloc::vec::Vec<Log>>>> 
+    0x189f610 callee <X<_,_> as core::ops::drop::Drop>::drop: length 347 vs 25
+0x18a3a20 276 250 open records core::ptr::drop_in_place<S2<L1<Q<u64>,[u64; 3]>,L1<u64,[u32; 3]>>> 
+    0x2441210 callee alloc::collections::btree::map::IntoIter<K,V,A>::dying_next: 769 bytes differ 
+    0x2470e10 callee <alloc::collections::btree::map::BTreeMap<K,V,A> as core::ops::drop::Drop>::drop: length 849 vs 845
+0x18a60e0 216 195 equal peeked core::ptr::drop_in_place<S3<core::option::Option<u64>,L1<[u8; 20],[u64; 2]>,alloc::collections::btree::set::BTreeSet<Q<[u8; 20]>>>>
+0x18a92f0 316 257 open records core::ptr::drop_in_place<F2> 
+    0x2474750 callee <alloc::collections::btree::map::BTreeMap<K,V,A> as core::ops::drop::Drop>::drop: length 273 vs 257 
+    0x24fc7a0 callee <alloc::collections::vec_deque::VecDeque<T,A> as core::ops::drop::Drop>::drop: length 333 vs 307
+0x18a9430 316 257 open records core::ptr::drop_in_place<F2> 
+    0x2474750 callee <alloc::collections::btree::map::BTreeMap<K,V,A> as core::ops::drop::Drop>::drop: length 273 vs 257 
+    0x24fc7a0 callee <alloc::collections::vec_deque::VecDeque<T,A> as core::ops::drop::Drop>::drop: length 333 vs 307
+0x1c55b50 206 184 open peeked core::ptr::drop_in_place<core::option::Option<core::option::Option<([u64; 2],alloc::vec::Vec<S2<[u64; 2],X<39_usize,4_u32>>>)>>> 
+    0x2309b80 callee <X<_,_> as core::ops::drop::Drop>::drop: length 4242 vs 25
+0x1c568c0 61 55 open peek core::ptr::drop_in_place<core::option::Option<core::option::Option<([u64; 4],S2<alloc::vec::Vec<[u8; 32]>,X<44_usize,6_u32>>)>>> 
+    0x1c5d950 callee <X<_,_> as core::ops::drop::Drop>::drop: length 659 vs 25
+0x1c57510 157 145 equal plain core::ptr::drop_in_place<core::iter::adapters::peekable::Peekable<alloc::vec::into_iter::IntoIter<(u64,S3<core::option::Option<u64>,alloc::vec::Vec<u8>,[u64; 10
+0x1c575b0 196 178 open records core::ptr::drop_in_place<S2<[u64; 7],L1<[u64; 6],S2<L1<Q<[u8; 20]>,[u64; 9]>,L1<Q<[u8; 20]>,[u64; 9]>>>>> 
+    0x24822a0 callee <alloc::collections::btree::map::IntoIter<K,V,A> as core::ops::drop::Drop>::drop: length 1871 vs 1829
+0x1c57ae0 206 185 open peeked core::ptr::drop_in_place<core::option::Option<core::option::Option<([u64; 3],alloc::vec::Vec<S2<[u64; 2],X<42_usize,5_u32>>>)>>> 
+    0x23001a0 callee <X<_,_> as core::ops::drop::Drop>::drop: length 330 vs 25
+0x1c58770 196 178 open peeked core::ptr::drop_in_place<(u64,S3<core::option::Option<u64>,[u64; 5],L1<[u64; 6],S2<L1<Q<[u8; 20]>,[u64; 9]>,L1<Q<[u8; 20]>,[u64; 9]>>>>)> 
+    0x24822a0 callee <alloc::collections::btree::map::IntoIter<K,V,A> as core::ops::drop::Drop>::drop: length 1871 vs 1829
+0x1c58aa0 321 294 open peeked core::ptr::drop_in_place<core::option::Option<core::option::Option<([u64; 3],L1<S2<Bytes,u64>,Cb>)>>> 
+    0x2483990 callee <alloc::collections::btree::map::IntoIter<K,V,A> as core::ops::drop::Drop>::drop: 4 bytes differ 
+    0x24abca0 callee core::ptr::drop_in_place<[(S2<Bytes,u64>,C: 4 bytes differ
+0x1c59260 227 209 open records core::ptr::drop_in_place<core::option::Option<core::option::Option<(u64,L1<[u64; 4],S2<L1<Q<[u8; 20]>,[u64; 9]>,L1<Q<[u8; 20]>,[u64; 9]>>>)>>> 
+    0x24829f0 callee <alloc::collections::btree::map::IntoIter<K,V,A> as core::ops::drop::Drop>::drop: length 1920 vs 1829
+0x1c59780 238 205 open peeked core::ptr::drop_in_place<core::iter::adapters::peekable::Peekable<alloc::vec::into_iter::IntoIter<([u64; 2],alloc::vec::Vec<S2<[u64; 2],X<39_usize,4_u32>>>)>>> 
+    0x2309b80 callee <X<_,_> as core::ops::drop::Drop>::drop: length 4242 vs 25
+0x1c59870 227 209 open records core::ptr::drop_in_place<core::option::Option<core::option::Option<(u64,L1<[u64; 4],S2<L1<Q<[u8; 20]>,[u64; 9]>,L1<Q<[u8; 20]>,[u64; 9]>>>)>>> 
+    0x24829f0 callee <alloc::collections::btree::map::IntoIter<K,V,A> as core::ops::drop::Drop>::drop: length 1920 vs 1829
+0x1c59b10 209 197 equal plain core::ptr::drop_in_place<core::iter::adapters::peekable::Peekable<alloc::vec::into_iter::IntoIter<(u64,S2<core::option::Option<alloc::vec::Vec<[u64; 3]>>,u64>)>
+0x1c59bf0 91 76 equal peek core::ptr::drop_in_place<core::iter::adapters::peekable::Peekable<alloc::vec::into_iter::IntoIter<([u64; 3],F<X<27_usize,1_u32>>)>>>
+0x1c59c50 91 76 equal peek core::ptr::drop_in_place<core::iter::adapters::peekable::Peekable<alloc::vec::into_iter::IntoIter<([u64; 3],F<X<27_usize,1_u32>>)>>>
+0x1c59ef0 84 69 equal peeked core::ptr::drop_in_place<core::iter::adapters::peekable::Peekable<alloc::vec::into_iter::IntoIter<(u64,S3<core::option::Option<u64>,L1<[u8; 20],[u64; 2]>,alloc:
+0x1c59fd0 206 188 open peeked core::ptr::drop_in_place<core::option::Option<core::option::Option<(u64,S3<core::option::Option<u64>,[u64; 5],L1<[u64; 6],S2<L1<Q<[u8; 20]>,[u64; 9]>,L1<Q<[u8;  
+    0x24822a0 callee <alloc::collections::btree::map::IntoIter<K,V,A> as core::ops::drop::Drop>::drop: length 1871 vs 1829
+0x1c5b010 111 90 open peek core::ptr::drop_in_place<core::iter::adapters::peekable::Peekable<alloc::vec::into_iter::IntoIter<([u64; 4],S2<alloc::vec::Vec<[u8; 32]>,X<44_usize,6_u32>>)>>> 
+    0x1c5d950 callee <X<_,_> as core::ops::drop::Drop>::drop: length 659 vs 25
+0x1c5b960 238 205 open peeked core::ptr::drop_in_place<core::iter::adapters::peekable::Peekable<alloc::vec::into_iter::IntoIter<([u64; 3],alloc::vec::Vec<S2<[u64; 2],X<42_usize,5_u32>>>)>>> 
+    0x23001a0 callee <X<_,_> as core::ops::drop::Drop>::drop: length 330 vs 25
+0x1c5c2e0 358 315 open peeked core::ptr::drop_in_place<core::iter::adapters::peekable::Peekable<alloc::vec::into_iter::IntoIter<([u64; 3],L1<S2<Bytes,u64>,Cb>)>>> 
+    0x2483990 callee <alloc::collections::btree::map::IntoIter<K,V,A> as core::ops::drop::Drop>::drop: 4 bytes differ 
+    0x24abca0 callee core::ptr::drop_in_place<[(S2<Bytes,u64>,C: 4 bytes differ
+0x1c5c890 228 206 open peeked core::ptr::drop_in_place<core::iter::adapters::peekable::Peekable<alloc::vec::into_iter::IntoIter<([u64; 3],L1<Q<u64>,[u64; 11]>)>>> 
+    0x2824aa0 callee <alloc::vec::into_iter::IntoIter<T,A> as core::ops::drop::Drop>::drop: length 417 vs 1030
+0x1c5d1b0 91 72 equal peeked core::ptr::drop_in_place<core::iter::adapters::peekable::Peekable<alloc::vec::into_iter::IntoIter<([u64; 6],S2<L1<Q<[u8; 20]>,[u64; 9]>,L1<Q<[u8; 20]>,[u64; 9]>
+0x1c5d2c0 228 206 open peeked core::ptr::drop_in_place<core::iter::adapters::peekable::Peekable<alloc::vec::into_iter::IntoIter<([u64; 3],L1<Q<u64>,[u64; 11]>)>>> 
+    0x2825bf0 callee <alloc::vec::into_iter::IntoIter<T,A> as core::ops::drop::Drop>::drop: length 417 vs 1030
+0x1c5dbf0 240 207 open peeked core::ptr::drop_in_place<core::iter::adapters::peekable::Peekable<alloc::vec::into_iter::IntoIter<(u64,S3<core::option::Option<u64>,[u64; 5],L1<[u64; 6],S2<L1<Q 
+    0x24822a0 callee <alloc::collections::btree::map::IntoIter<K,V,A> as core::ops::drop::Drop>::drop: length 1871 vs 1829
+0x1c5f0d0 216 195 equal peeked core::ptr::drop_in_place<S3<core::option::Option<u64>,L1<[u8; 20],[u64; 2]>,alloc::collections::btree::set::BTreeSet<Q<[u8; 20]>>>>
+0x1c5faf0 207 166 open plain core::ptr::drop_in_place<F<X<27_usize,1_u32>>> 
+    0x2474750 callee <alloc::collections::btree::map::BTreeMap<K,V,A> as core::ops::drop::Drop>::drop: length 273 vs 206 
+    0x24fc7a0 callee <alloc::collections::vec_deque::VecDeque<T,A> as core::ops::drop::Drop>::drop: length 333 vs 313
+0x1c5fbc0 207 166 open plain core::ptr::drop_in_place<F<X<27_usize,1_u32>>> 
+    0x2474750 callee <alloc::collections::btree::map::BTreeMap<K,V,A> as core::ops::drop::Drop>::drop: length 273 vs 206 
+    0x24fc7a0 callee <alloc::collections::vec_deque::VecDeque<T,A> as core::ops::drop::Drop>::drop: length 333 vs 313
+0x1d92eb0 100 85 equal outcomes core::ptr::drop_in_place<core::result::Result<S3<core::option::Option<u64>,[u64; 6],Bytes>,serde_json::error::Error>>
+0x1d96730 100 85 equal outcomes core::ptr::drop_in_place<core::result::Result<S3<core::option::Option<u64>,[u64; 6],Bytes>,serde_json::error::Error>>
+0x1d97c80 214 196 equal fallible core::ptr::drop_in_place<core::result::Result<S4<core::option::Option<u64>,[u64; 22],core::option::Option<alloc::collections::btree::map::BTreeMap<Q<[u64; 4]>,u
+0x1d98d10 222 197 open outcomes core::ptr::drop_in_place<core::result::Result<alloc::vec::Vec<X<43_usize,11_u32>>,serde_json::error::Error>> 
+    0x23093f0 callee <X<_,_> as core::ops::drop::Drop>::drop: length 426 vs 25
+0x1d99ff0 75 64 equal peek core::ptr::drop_in_place<(u64,S3<alloc::vec::Vec<u8>,L1<[u64; 4],u64>,u64>)>
+0x1d9a220 131 112 equal fallible core::ptr::drop_in_place<core::result::Result<S2<alloc::vec::Vec<u8>,alloc::vec::Vec<[u64; 3]>>,serde_json::error::Error>>
+0x1d9c910 223 198 open outcomes core::ptr::drop_in_place<core::result::Result<alloc::vec::Vec<X<64_usize,13_u32>>,serde_json::error::Error>> 
+    0x230c6f0 callee <X<_,_> as core::ops::drop::Drop>::drop: length 381 vs 25
+0x1d9f330 222 201 open outcomes core::ptr::drop_in_place<core::result::Result<alloc::vec::Vec<X<162_usize,12_u32>>,serde_json::error::Error>> 
+    0x230f810 callee <X<_,_> as core::ops::drop::Drop>::drop: length 1097 vs 25
+0x1da15e0 222 198 open outcomes core::ptr::drop_in_place<core::result::Result<S2<[u64; 2],alloc::vec::Vec<S2<[u64; 2],X<39_usize,4_u32>>>>,serde_json::error::Error>> 
+    0x2309b80 callee <X<_,_> as core::ops::drop::Drop>::drop: length 4242 vs 25
+0x1da2540 222 198 open outcomes core::ptr::drop_in_place<core::result::Result<alloc::vec::Vec<S2<[u64; 2],X<42_usize,5_u32>>>,serde_json::error::Error>> 
+    0x23001a0 callee <X<_,_> as core::ops::drop::Drop>::drop: length 330 vs 25
+0x1da4e90 159 133 equal fallible core::ptr::drop_in_place<core::result::Result<S6<u64,alloc::vec::Vec<u8>,u64,alloc::vec::Vec<u8>,u64,S2<alloc::vec::Vec<u8>,alloc::vec::Vec<u8>>>,serde_json::er
+0x1da5b70 371 349 equal fallible core::ptr::drop_in_place<core::result::Result<alloc::collections::vec_deque::VecDeque<S2<[u64; 2],alloc::vec::Vec<[u64; 12]>>>,serde_json::error::Error>>
+0x1db19d0 276 250 open records core::ptr::drop_in_place<S2<L1<Q<u64>,[u64; 3]>,L1<u64,[u32; 3]>>> 
+    0x2441210 callee alloc::collections::btree::map::IntoIter<K,V,A>::dying_next: 769 bytes differ 
+    0x2470e10 callee <alloc::collections::btree::map::BTreeMap<K,V,A> as core::ops::drop::Drop>::drop: length 849 vs 845
+0x1db3b50 216 195 equal peeked core::ptr::drop_in_place<S3<core::option::Option<u64>,L1<[u8; 20],[u64; 2]>,alloc::collections::btree::set::BTreeSet<Q<[u8; 20]>>>>
+0x1db6b20 316 257 open records core::ptr::drop_in_place<F2> 
+    0x2474750 callee <alloc::collections::btree::map::BTreeMap<K,V,A> as core::ops::drop::Drop>::drop: length 273 vs 257 
+    0x24fc7a0 callee <alloc::collections::vec_deque::VecDeque<T,A> as core::ops::drop::Drop>::drop: length 333 vs 307
+0x1db6c60 316 257 open records core::ptr::drop_in_place<F2> 
+    0x2474750 callee <alloc::collections::btree::map::BTreeMap<K,V,A> as core::ops::drop::Drop>::drop: length 273 vs 257 
+    0x24fc7a0 callee <alloc::collections::vec_deque::VecDeque<T,A> as core::ops::drop::Drop>::drop: length 333 vs 307
+0x22fc6c0 76 68 equal plain core::ptr::drop_in_place<core::option::Option<E1<8_usize,2_usize>>>
+0x22fc740 171 164 equal shared_next core::ptr::drop_in_place<L1<Q<[u8; 32]>,u8>>
+0x22fcd10 171 164 equal peeked core::ptr::drop_in_place<([u64; 3],L1<Q<[u64; 4]>,u64>,[u64; 3])>
+0x22fd3d0 284 254 open fallible core::ptr::drop_in_place<alloc::vec::Vec<indexmap::Bucket<alloc::string::String,serde_json::value::Value>>> 
+    0x22fb7c0 callee core::ptr::drop_in_place<indexmap::map::core::IndexMapCore<alloc::string::String,serde_jso: length 205 vs 252
+0x22fd710 171 164 equal shared_next core::ptr::drop_in_place<L1<Q<[u8; 20]>,u8>>
+0x22fdcc0 187 180 equal shared_next core::ptr::drop_in_place<core::option::Option<L1<Q<u64>,u64>>>
+0x22fdd80 171 164 equal shared_next core::ptr::drop_in_place<S2<[u64; 3],L1<Q<u64>,u64>>>
+0x22fe1d0 75 64 equal plain core::ptr::drop_in_place<(u64,S3<alloc::vec::Vec<u8>,L1<[u64; 4],u64>,u64>)>
+0x22fe6d0 99 92 open plain core::ptr::drop_in_place<alloc::vec::Vec<S2<u64,N<9_usize,8_u32>>>> 
+    0x2311360 callee <N<_,_> as core::ops::drop::Drop>::drop: length 157 vs 24
+0x2300490 131 120 open records core::ptr::drop_in_place<alloc::vec::Vec<S2<alloc::vec::Vec<u8>,S3<alloc::vec::Vec<u8>,alloc::vec::Vec<alloc::vec::Vec<u8>>,core::option::Option<alloc::vec::Vec 
+    0x2311360 callee core::ptr::drop_in_place<S3<alloc::vec::Vec<u8>,alloc::vec::Vec<alloc::ve: length 157 vs 167
+0x2307770 196 178 open peeked core::ptr::drop_in_place<(u64,S3<core::option::Option<u64>,[u64; 5],L1<[u64; 6],S2<L1<Q<[u8; 20]>,[u64; 9]>,L1<Q<[u8; 20]>,[u64; 9]>>>>)> 
+    0x24822a0 callee <alloc::collections::btree::map::IntoIter<K,V,A> as core::ops::drop::Drop>::drop: length 1871 vs 1829
+0x2312360 65 57 equal outcomes core::ptr::drop_in_place<S2<E1<8_usize,2_usize>,[u64; 16]>>
+0x23136f0 162 136 equal plain core::ptr::drop_in_place<S3<[u64; 16],L1<[u8; 20],u64>,L1<u64,[u64; 6]>>>
+0x23267e0 107 103 equal outcomes <alloc::vec::Vec<T,A> as core::ops::drop::Drop>::drop
+0x242b160 99 91 open plain core::ptr::drop_in_place<alloc::vec::Vec<S2<u64,N<9_usize,8_u32>>>> 
+    0x2311360 callee <N<_,_> as core::ops::drop::Drop>::drop: length 157 vs 24
+0x242cf00 131 119 open records core::ptr::drop_in_place<alloc::vec::Vec<S2<alloc::vec::Vec<u8>,S3<alloc::vec::Vec<u8>,alloc::vec::Vec<alloc::vec::Vec<u8>>,core::option::Option<alloc::vec::Vec 
+    0x2311360 callee core::ptr::drop_in_place<S3<alloc::vec::Vec<u8>,alloc::vec::Vec<alloc::ve: length 157 vs 167
+0x24aba90 75 63 equal peek core::ptr::drop_in_place<(u64,S3<alloc::vec::Vec<u8>,L1<[u64; 4],u64>,u64>)>
+0x24b0330 362 334 equal peeked core::ptr::drop_in_place<([u64; 6],S2<L1<Q<[u8; 20]>,[u64; 9]>,L1<Q<[u8; 20]>,[u64; 9]>>)>
+0x24b26a0 196 177 open peeked core::ptr::drop_in_place<(u64,S3<core::option::Option<u64>,[u64; 5],L1<[u64; 6],S2<L1<Q<[u8; 20]>,[u64; 9]>,L1<Q<[u8; 20]>,[u64; 9]>>>>)> 
+    0x24822a0 callee <alloc::collections::btree::map::IntoIter<K,V,A> as core::ops::drop::Drop>::drop: length 1871 vs 1829
+0x26ad110 196 176 open records core::ptr::drop_in_place<S2<[u64; 7],L1<[u64; 6],S2<L1<Q<[u8; 20]>,[u64; 9]>,L1<Q<[u8; 20]>,[u64; 9]>>>>> 
+    0x24822a0 callee <alloc::collections::btree::map::IntoIter<K,V,A> as core::ops::drop::Drop>::drop: length 1871 vs 1829
+0x26b1f80 279 245 open records core::ptr::drop_in_place<S2<X<28_usize,20_u32>,core::option::Option<alloc::vec::Vec<Log>>>> 
+    0x26aeb20 callee <X<_,_> as core::ops::drop::Drop>::drop: length 637 vs 25
+0x26b20a0 276 248 open records core::ptr::drop_in_place<S2<L1<Q<u64>,[u64; 3]>,L1<u64,[u32; 3]>>> 
+    0x2441210 callee alloc::collections::btree::map::IntoIter<K,V,A>::dying_next: 769 bytes differ 
+    0x2470e10 callee <alloc::collections::btree::map::BTreeMap<K,V,A> as core::ops::drop::Drop>::drop: length 849 vs 845
+0x26b4730 216 192 equal peeked core::ptr::drop_in_place<S3<core::option::Option<u64>,L1<[u8; 20],[u64; 2]>,alloc::collections::btree::set::BTreeSet<Q<[u8; 20]>>>>
+0x27773e0 75 63 equal peek core::ptr::drop_in_place<(u64,S3<alloc::vec::Vec<u8>,L1<[u64; 4],u64>,u64>)>
+0x277c8e0 362 334 equal peeked core::ptr::drop_in_place<([u64; 6],S2<L1<Q<[u8; 20]>,[u64; 9]>,L1<Q<[u8; 20]>,[u64; 9]>>)>
+0x277dd00 196 176 open peeked core::ptr::drop_in_place<(u64,S3<core::option::Option<u64>,[u64; 5],L1<[u64; 6],S2<L1<Q<[u8; 20]>,[u64; 9]>,L1<Q<[u8; 20]>,[u64; 9]>>>>)> 
+    0x24822a0 callee <alloc::collections::btree::map::IntoIter<K,V,A> as core::ops::drop::Drop>::drop: length 1871 vs 1829
+0x28253c0 156 148 equal plain <alloc::vec::into_iter::IntoIter<T,A> as core::ops::drop::Drop>::drop
+0x2829aa0 256 228 equal peek <alloc::vec::into_iter::IntoIter<T,A> as core::ops::drop::Drop>::drop
+0x2930a60 196 176 open records core::ptr::drop_in_place<S2<[u64; 7],L1<[u64; 6],S2<L1<Q<[u8; 20]>,[u64; 9]>,L1<Q<[u8; 20]>,[u64; 9]>>>>> 
+    0x24822a0 callee <alloc::collections::btree::map::IntoIter<K,V,A> as core::ops::drop::Drop>::drop: length 1871 vs 1829
+0x2abd970 216 192 equal peeked core::ptr::drop_in_place<S3<core::option::Option<u64>,L1<[u8; 20],[u64; 2]>,alloc::collections::btree::set::BTreeSet<Q<[u8; 20]>>>>
+0x2ca1810 216 192 equal peeked core::ptr::drop_in_place<S3<core::option::Option<u64>,L1<[u8; 20],[u64; 2]>,alloc::collections::btree::set::BTreeSet<Q<[u8; 20]>>>>
+0x2ddd210 99 91 open plain core::ptr::drop_in_place<alloc::vec::Vec<S2<u64,N<9_usize,8_u32>>>> 
+    0x2311360 callee <N<_,_> as core::ops::drop::Drop>::drop: length 157 vs 24
+0x2ddf240 131 119 open records core::ptr::drop_in_place<alloc::vec::Vec<S2<alloc::vec::Vec<u8>,S3<alloc::vec::Vec<u8>,alloc::vec::Vec<alloc::vec::Vec<u8>>,core::option::Option<alloc::vec::Vec 
+    0x2311360 callee core::ptr::drop_in_place<S3<alloc::vec::Vec<u8>,alloc::vec::Vec<alloc::ve: length 157 vs 167
+0x3031920 316 255 open records core::ptr::drop_in_place<F2> 
+    0x39337c0 callee <alloc::collections::btree::map::BTreeMap<K,V,A> as core::ops::drop::Drop>::drop: length 273 vs 257 
+    0x458bc60 callee <alloc::collections::vec_deque::VecDeque<T,A> as core::ops::drop::Drop>::drop: length 333 vs 307
+0x3031a60 316 255 open records core::ptr::drop_in_place<F2> 
+    0x39337c0 callee <alloc::collections::btree::map::BTreeMap<K,V,A> as core::ops::drop::Drop>::drop: length 273 vs 257 
+    0x458bc60 callee <alloc::collections::vec_deque::VecDeque<T,A> as core::ops::drop::Drop>::drop: length 333 vs 307
+0x34a5280 206 184 open peeked core::ptr::drop_in_place<core::option::Option<core::option::Option<([u64; 2],alloc::vec::Vec<S2<[u64; 2],X<39_usize,4_u32>>>)>>> 
+    0x3d8e910 callee <X<_,_> as core::ops::drop::Drop>::drop: length 4365 vs 25
+0x34a70c0 206 184 open peeked core::ptr::drop_in_place<core::option::Option<core::option::Option<([u64; 3],alloc::vec::Vec<S2<[u64; 2],X<42_usize,5_u32>>>)>>> 
+    0x3d85960 callee <X<_,_> as core::ops::drop::Drop>::drop: length 748 vs 25
+0x34a7f40 321 290 open peeked core::ptr::drop_in_place<core::option::Option<core::option::Option<([u64; 3],L1<S2<Bytes,u64>,Cb>)>>> 
+    0x3938810 callee <alloc::collections::btree::map::IntoIter<K,V,A> as core::ops::drop::Drop>::drop: 4 bytes differ 
+    0x452d3a0 callee core::ptr::drop_in_place<[(S2<Bytes,u64>,C: 4 bytes differ
+0x34a8c60 238 205 open peeked core::ptr::drop_in_place<core::iter::adapters::peekable::Peekable<alloc::vec::into_iter::IntoIter<([u64; 2],alloc::vec::Vec<S2<[u64; 2],X<39_usize,4_u32>>>)>>> 
+    0x3d8e910 callee <X<_,_> as core::ops::drop::Drop>::drop: length 4365 vs 25
+0x34a8f70 209 197 equal plain core::ptr::drop_in_place<core::iter::adapters::peekable::Peekable<alloc::vec::into_iter::IntoIter<(u64,S2<core::option::Option<alloc::vec::Vec<[u64; 3]>>,u64>)>
+0x34a9110 91 76 equal peek core::ptr::drop_in_place<core::iter::adapters::peekable::Peekable<alloc::vec::into_iter::IntoIter<([u64; 3],F<X<27_usize,1_u32>>)>>>
+0x34a9170 91 76 equal peek core::ptr::drop_in_place<core::iter::adapters::peekable::Peekable<alloc::vec::into_iter::IntoIter<([u64; 3],F<X<27_usize,1_u32>>)>>>
+0x34a9230 84 69 open peeked core::ptr::drop_in_place<core::iter::adapters::peekable::Peekable<alloc::vec::into_iter::IntoIter<(u64,S3<core::option::Option<u64>,L1<[u8; 20],[u64; 2]>,alloc: 
+    0x34ae070 callee core::ptr::drop_in_place<S3<core::option::Option<u64>,L1<[: length 314 vs 216
+0x34aa960 238 205 open peeked core::ptr::drop_in_place<core::iter::adapters::peekable::Peekable<alloc::vec::into_iter::IntoIter<([u64; 3],alloc::vec::Vec<S2<[u64; 2],X<42_usize,5_u32>>>)>>> 
+    0x3d85960 callee <X<_,_> as core::ops::drop::Drop>::drop: length 748 vs 25
+0x34ab3e0 358 312 open peeked core::ptr::drop_in_place<core::iter::adapters::peekable::Peekable<alloc::vec::into_iter::IntoIter<([u64; 3],L1<S2<Bytes,u64>,Cb>)>>> 
+    0x3938810 callee <alloc::collections::btree::map::IntoIter<K,V,A> as core::ops::drop::Drop>::drop: 4 bytes differ 
+    0x452d3a0 callee core::ptr::drop_in_place<[(S2<Bytes,u64>,C: 4 bytes differ
+0x34ae9b0 207 165 open plain core::ptr::drop_in_place<F<X<27_usize,1_u32>>> 
+    0x39337c0 callee <alloc::collections::btree::map::BTreeMap<K,V,A> as core::ops::drop::Drop>::drop: length 273 vs 206 
+    0x458bc60 callee <alloc::collections::vec_deque::VecDeque<T,A> as core::ops::drop::Drop>::drop: length 333 vs 313
+0x34aea80 207 165 open plain core::ptr::drop_in_place<F<X<27_usize,1_u32>>> 
+    0x39337c0 callee <alloc::collections::btree::map::BTreeMap<K,V,A> as core::ops::drop::Drop>::drop: length 273 vs 206 
+    0x458bc60 callee <alloc::collections::vec_deque::VecDeque<T,A> as core::ops::drop::Drop>::drop: length 333 vs 313
+0x3d647d0 156 148 equal plain <alloc::vec::into_iter::IntoIter<T,A> as core::ops::drop::Drop>::drop
+0x3d83940 76 68 equal plain core::ptr::drop_in_place<core::option::Option<E1<8_usize,2_usize>>>
+0x3d916f0 279 245 open records core::ptr::drop_in_place<S2<X<28_usize,20_u32>,core::option::Option<alloc::vec::Vec<Log>>>> 
+    0x3d8e650 callee <X<_,_> as core::ops::drop::Drop>::drop: length 637 vs 25
+0x3da5540 107 103 equal outcomes <alloc::vec::Vec<T,A> as core::ops::drop::Drop>::drop
+0x3f441d0 316 254 open records core::ptr::drop_in_place<F2> 
+    0x39337c0 callee <alloc::collections::btree::map::BTreeMap<K,V,A> as core::ops::drop::Drop>::drop: length 273 vs 257 
+    0x458bc60 callee <alloc::collections::vec_deque::VecDeque<T,A> as core::ops::drop::Drop>::drop: length 333 vs 307
+0x3f44310 316 254 open records core::ptr::drop_in_place<F2> 
+    0x39337c0 callee <alloc::collections::btree::map::BTreeMap<K,V,A> as core::ops::drop::Drop>::drop: length 273 vs 257 
+    0x458bc60 callee <alloc::collections::vec_deque::VecDeque<T,A> as core::ops::drop::Drop>::drop: length 333 vs 307
+0x4230ff0 76 68 equal plain core::ptr::drop_in_place<core::option::Option<E1<8_usize,2_usize>>>
+0x4234100 65 57 equal outcomes core::ptr::drop_in_place<S2<E1<8_usize,2_usize>,[u64; 16]>>
+0x4855c50 75 64 equal peek core::ptr::drop_in_place<(u64,S3<alloc::vec::Vec<u8>,L1<[u64; 4],u64>,u64>)>
+0x4877de0 276 250 open records core::ptr::drop_in_place<S2<L1<Q<u64>,[u64; 3]>,L1<u64,[u32; 3]>>> 
+    0x51df460 callee alloc::collections::btree::map::IntoIter<K,V,A>::dying_next: 768 bytes differ 
+    0x5244c40 callee <alloc::collections::btree::map::BTreeMap<K,V,A> as core::ops::drop::Drop>::drop: length 849 vs 845
+0x487a0c0 216 195 equal peeked core::ptr::drop_in_place<S3<core::option::Option<u64>,L1<[u8; 20],[u64; 2]>,alloc::collections::btree::set::BTreeSet<Q<[u8; 20]>>>>
+0x487d2a0 316 257 open records core::ptr::drop_in_place<F2> 
+    0x52490a0 callee <alloc::collections::btree::map::BTreeMap<K,V,A> as core::ops::drop::Drop>::drop: length 273 vs 257 
+    0x585df00 callee <alloc::collections::vec_deque::VecDeque<T,A> as core::ops::drop::Drop>::drop: length 333 vs 307
+0x487d3e0 316 257 open records core::ptr::drop_in_place<F2> 
+    0x52490a0 callee <alloc::collections::btree::map::BTreeMap<K,V,A> as core::ops::drop::Drop>::drop: length 273 vs 257 
+    0x585df00 callee <alloc::collections::vec_deque::VecDeque<T,A> as core::ops::drop::Drop>::drop: length 333 vs 307
+0x4c2b460 206 184 open peeked core::ptr::drop_in_place<core::option::Option<core::option::Option<([u64; 2],alloc::vec::Vec<S2<[u64; 2],X<39_usize,4_u32>>>)>>> 
+    0x5b1d0f0 callee <X<_,_> as core::ops::drop::Drop>::drop: length 4460 vs 25
+0x4c2c190 61 55 open peek core::ptr::drop_in_place<core::option::Option<core::option::Option<([u64; 4],S2<alloc::vec::Vec<[u8; 32]>,X<44_usize,6_u32>>)>>> 
+    0x4c32f40 callee <X<_,_> as core::ops::drop::Drop>::drop: length 659 vs 25
+0x4c2d200 206 184 open peeked core::ptr::drop_in_place<core::option::Option<core::option::Option<([u64; 3],alloc::vec::Vec<S2<[u64; 2],X<42_usize,5_u32>>>)>>> 
+    0x5b11010 callee <X<_,_> as core::ops::drop::Drop>::drop: length 748 vs 25
+0x4c2df50 321 293 open peeked core::ptr::drop_in_place<core::option::Option<core::option::Option<([u64; 3],L1<S2<Bytes,u64>,Cb>)>>> 
+    0x5255190 callee <alloc::collections::btree::map::IntoIter<K,V,A> as core::ops::drop::Drop>::drop: 4 bytes differ 
+    0x57d8de0 callee core::ptr::drop_in_place<[(S2<Bytes,u64>,C: 4 bytes differ
+0x4c2e6b0 227 209 open records core::ptr::drop_in_place<core::option::Option<core::option::Option<(u64,L1<[u64; 4],S2<L1<Q<[u8; 20]>,[u64; 9]>,L1<Q<[u8; 20]>,[u64; 9]>>>)>>> 
+    0x52505f0 callee <alloc::collections::btree::map::IntoIter<K,V,A> as core::ops::drop::Drop>::drop: length 1920 vs 1829
+0x4c2ee70 238 205 open peeked core::ptr::drop_in_place<core::iter::adapters::peekable::Peekable<alloc::vec::into_iter::IntoIter<([u64; 2],alloc::vec::Vec<S2<[u64; 2],X<39_usize,4_u32>>>)>>> 
+    0x5b1d0f0 callee <X<_,_> as core::ops::drop::Drop>::drop: length 4460 vs 25
+0x4c2ef60 227 209 open records core::ptr::drop_in_place<core::option::Option<core::option::Option<(u64,L1<[u64; 4],S2<L1<Q<[u8; 20]>,[u64; 9]>,L1<Q<[u8; 20]>,[u64; 9]>>>)>>> 
+    0x52505f0 callee <alloc::collections::btree::map::IntoIter<K,V,A> as core::ops::drop::Drop>::drop: length 1920 vs 1829
+0x4c2f2d0 91 76 equal peek core::ptr::drop_in_place<core::iter::adapters::peekable::Peekable<alloc::vec::into_iter::IntoIter<([u64; 3],F<X<27_usize,1_u32>>)>>>
+0x4c2f330 91 76 equal peek core::ptr::drop_in_place<core::iter::adapters::peekable::Peekable<alloc::vec::into_iter::IntoIter<([u64; 3],F<X<27_usize,1_u32>>)>>>
+0x4c2f690 84 69 equal peeked core::ptr::drop_in_place<core::iter::adapters::peekable::Peekable<alloc::vec::into_iter::IntoIter<(u64,S3<core::option::Option<u64>,L1<[u8; 20],[u64; 2]>,alloc:
+0x4c30710 111 90 open peek core::ptr::drop_in_place<core::iter::adapters::peekable::Peekable<alloc::vec::into_iter::IntoIter<([u64; 4],S2<alloc::vec::Vec<[u8; 32]>,X<44_usize,6_u32>>)>>> 
+    0x4c32f40 callee <X<_,_> as core::ops::drop::Drop>::drop: length 659 vs 25 
+    0x59d0c90 callee core::ptr::drop_in_place<alloc::vec::into_iter::IntoIter<([u64; 4],S2<alloc:: 101 bytes differ
+0x4c30ec0 238 208 open peeked core::ptr::drop_in_place<core::iter::adapters::peekable::Peekable<alloc::vec::into_iter::IntoIter<([u64; 3],alloc::vec::Vec<S2<[u64; 2],X<42_usize,5_u32>>>)>>> 
+    0x5b11010 callee <X<_,_> as core::ops::drop::Drop>::drop: length 748 vs 25
+0x4c31730 358 315 open peeked core::ptr::drop_in_place<core::iter::adapters::peekable::Peekable<alloc::vec::into_iter::IntoIter<([u64; 3],L1<S2<Bytes,u64>,Cb>)>>> 
+    0x5255190 callee <alloc::collections::btree::map::IntoIter<K,V,A> as core::ops::drop::Drop>::drop: 4 bytes differ 
+    0x57d8de0 callee core::ptr::drop_in_place<[(S2<Bytes,u64>,C: 4 bytes differ 
+    0x59d37b0 callee <alloc::vec::into_iter::IntoIter<T,A> as core::ops::drop::Drop>::drop: 73 bytes differ
+0x4c31ce0 228 206 open peeked core::ptr::drop_in_place<core::iter::adapters::peekable::Peekable<alloc::vec::into_iter::IntoIter<([u64; 3],L1<Q<u64>,[u64; 11]>)>>> 
+    0x59d3ab0 callee <alloc::vec::into_iter::IntoIter<T,A> as core::ops::drop::Drop>::drop: length 433 vs 1030
+0x4c32880 228 206 open peeked core::ptr::drop_in_place<core::iter::adapters::peekable::Peekable<alloc::vec::into_iter::IntoIter<([u64; 3],L1<Q<u64>,[u64; 11]>)>>> 
+    0x59d48f0 callee <alloc::vec::into_iter::IntoIter<T,A> as core::ops::drop::Drop>::drop: length 433 vs 1030
+0x4c34730 216 195 equal peeked core::ptr::drop_in_place<S3<core::option::Option<u64>,L1<[u8; 20],[u64; 2]>,alloc::collections::btree::set::BTreeSet<Q<[u8; 20]>>>>
+0x4c34e50 207 166 open plain core::ptr::drop_in_place<F<X<27_usize,1_u32>>> 
+    0x52490a0 callee <alloc::collections::btree::map::BTreeMap<K,V,A> as core::ops::drop::Drop>::drop: length 273 vs 206 
+    0x585df00 callee <alloc::collections::vec_deque::VecDeque<T,A> as core::ops::drop::Drop>::drop: length 333 vs 313
+0x4c34f20 207 166 open plain core::ptr::drop_in_place<F<X<27_usize,1_u32>>> 
+    0x52490a0 callee <alloc::collections::btree::map::BTreeMap<K,V,A> as core::ops::drop::Drop>::drop: length 273 vs 206 
+    0x585df00 callee <alloc::collections::vec_deque::VecDeque<T,A> as core::ops::drop::Drop>::drop: length 333 vs 313
+0x4dfa670 216 195 equal peeked core::ptr::drop_in_place<S3<core::option::Option<u64>,L1<[u8; 20],[u64; 2]>,alloc::collections::btree::set::BTreeSet<Q<[u8; 20]>>>>
+0x4e51660 276 250 open records core::ptr::drop_in_place<S2<L1<Q<u64>,[u64; 3]>,L1<u64,[u32; 3]>>> 
+    0x51df460 callee alloc::collections::btree::map::IntoIter<K,V,A>::dying_next: 768 bytes differ 
+    0x5244c40 callee <alloc::collections::btree::map::BTreeMap<K,V,A> as core::ops::drop::Drop>::drop: length 849 vs 845
+0x51c6ae0 216 194 equal peeked core::ptr::drop_in_place<S3<core::option::Option<u64>,L1<[u8; 20],[u64; 2]>,alloc::collections::btree::set::BTreeSet<Q<[u8; 20]>>>>
+0x563c9d0 216 195 equal peeked core::ptr::drop_in_place<S3<core::option::Option<u64>,L1<[u8; 20],[u64; 2]>,alloc::collections::btree::set::BTreeSet<Q<[u8; 20]>>>>
+0x57d8980 75 65 equal peek core::ptr::drop_in_place<(u64,S3<alloc::vec::Vec<u8>,L1<[u64; 4],u64>,u64>)>
+0x57dd900 362 340 equal peeked core::ptr::drop_in_place<([u64; 6],S2<L1<Q<[u8; 20]>,[u64; 9]>,L1<Q<[u8; 20]>,[u64; 9]>>)>
+0x5947130 171 164 equal shared_next core::ptr::drop_in_place<L1<Q<[u8; 32]>,u8>>
+0x5947420 171 164 equal peeked core::ptr::drop_in_place<([u64; 3],L1<Q<[u64; 4]>,u64>,[u64; 3])>
+0x5947e50 171 164 equal shared_next core::ptr::drop_in_place<L1<Q<[u8; 20]>,u8>>
+0x5948320 171 164 equal shared_next core::ptr::drop_in_place<S2<[u64; 3],L1<Q<u64>,u64>>>
+0x5948670 75 65 equal plain core::ptr::drop_in_place<(u64,S3<alloc::vec::Vec<u8>,L1<[u64; 4],u64>,u64>)>
+0x5958460 316 261 open records core::ptr::drop_in_place<F2> 
+    0x52490a0 callee <alloc::collections::btree::map::BTreeMap<K,V,A> as core::ops::drop::Drop>::drop: length 273 vs 257 
+    0x585df00 callee <alloc::collections::vec_deque::VecDeque<T,A> as core::ops::drop::Drop>::drop: length 333 vs 307
+0x59585a0 316 261 open records core::ptr::drop_in_place<F2> 
+    0x52490a0 callee <alloc::collections::btree::map::BTreeMap<K,V,A> as core::ops::drop::Drop>::drop: length 273 vs 257 
+    0x585df00 callee <alloc::collections::vec_deque::VecDeque<T,A> as core::ops::drop::Drop>::drop: length 333 vs 307
+0x59ceea0 256 233 equal peek <alloc::vec::into_iter::IntoIter<T,A> as core::ops::drop::Drop>::drop
+0x5a52920 216 195 equal peeked core::ptr::drop_in_place<S3<core::option::Option<u64>,L1<[u8; 20],[u64; 2]>,alloc::collections::btree::set::BTreeSet<Q<[u8; 20]>>>>
+0x5b0c570 76 70 equal plain core::ptr::drop_in_place<core::option::Option<E1<8_usize,2_usize>>>
+0x5b0e900 75 65 equal peek core::ptr::drop_in_place<(u64,S3<alloc::vec::Vec<u8>,L1<[u64; 4],u64>,u64>)>
+0x5b18020 362 338 equal peeked core::ptr::drop_in_place<([u64; 6],S2<L1<Q<[u8; 20]>,[u64; 9]>,L1<Q<[u8; 20]>,[u64; 9]>>)>
+0x5b19910 196 179 open peeked core::ptr::drop_in_place<(u64,S3<core::option::Option<u64>,[u64; 5],L1<[u64; 6],S2<L1<Q<[u8; 20]>,[u64; 9]>,L1<Q<[u8; 20]>,[u64; 9]>>>>)> 
+    0x52517b0 callee <alloc::collections::btree::map::IntoIter<K,V,A> as core::ops::drop::Drop>::drop: length 1871 vs 1829
+0x5b20f70 279 251 open records core::ptr::drop_in_place<S2<X<28_usize,20_u32>,core::option::Option<alloc::vec::Vec<Log>>>> 
+    0x5b1ccc0 callee <X<_,_> as core::ops::drop::Drop>::drop: length 637 vs 25
+0x5b21090 276 252 open records core::ptr::drop_in_place<S2<L1<Q<u64>,[u64; 3]>,L1<u64,[u32; 3]>>> 
+    0x51df460 callee alloc::collections::btree::map::IntoIter<K,V,A>::dying_next: 768 bytes differ 
+    0x5244c40 callee <alloc::collections::btree::map::BTreeMap<K,V,A> as core::ops::drop::Drop>::drop: length 849 vs 845
+0x5b4afe0 107 104 equal outcomes <alloc::vec::Vec<T,A> as core::ops::drop::Drop>::drop
+

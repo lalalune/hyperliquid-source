@@ -1,0 +1,117 @@
+$ sh build.sh TARGET --features write,wframe,wconnect  (last line)
+    Finished `release` profile [optimized] target(s) in 7.93s
+
+$ python3 check.py TARGET --poll-write --write
+{"native_bytes": 3053, "rebuilt_bytes": 3021, "raw_equal": false, "native_instructions": 588, "rebuilt_instructions": 580, "equal_instructions": 487, "equal_ignoring_registers_and_stack_slots": 536}
+
+$ python3 check.py TARGET --poll-write --diff
+N 5ab2f7b movups R, xmmword ptr [sp]
+N 5ab2f83 movaps xmmword ptr [sp], R
+N 5ab2f8b mov R, qword ptr [sp]
+N 5ab2f93 mov qword ptr [sp], R
+R 26d mov qword ptr [sp], R
+R 282 mov qword ptr [sp], R
+N 5ab31ca mov qword ptr [sp], R
+N 5ab31e9 call qword ptr [R]
+N 5ab31ef mov R, R
+N 5ab31f2 mov R, R
+R 36e movsd qword ptr [R + 8], R
+R 3a3 mov R, R
+R 3a6 movsd R, qword ptr [R + 8]
+R 3ac call qword ptr [R]
+N 5ab3376 lea R, [R + 0x710]
+N 5ab337d mov R, 0xffffffffffffeed0
+R 504 mov R, qword ptr [R]
+R 544 jmp inside
+R 546 lea R, [R + 0xae2]
+R 54d mov qword ptr [sp], R
+R 552 movzx R, byte ptr [R + 0xae2]
+R 559 lea R, [R + 0x3b0]
+R 560 lea R, [R]
+R 567 movsxd R, dword ptr [R + R*4]
+R 56b add R, R
+R 56e jmp R
+R 570 movsd R, qword ptr [R + 0xad0]
+R 578 movsd qword ptr [R + 8], R
+R 57e mov R, qword ptr [R + 0xac0]
+R 585 mov R, qword ptr [R + 0xac8]
+R 58c movzx R, byte ptr [R + 0xae3]
+R 593 jmp inside
+R 598 mov qword ptr [sp], R
+R 59d mov R, qword ptr [R]
+R 5a4 movzx R, byte ptr fs:[R + 0x48]
+R 5aa cmp R, 1
+R 5ae jne inside
+N 5ab342b mov qword ptr [R + 8], R
+N 5ab3440 mov qword ptr [R + 8], R
+N 5ab34ca je inside
+R 6bf jne inside
+N 5ab34e0 mov R, qword ptr [R + 8]
+N 5ab34e8 jmp inside
+N 5ab34ed lea R, [R + 0xae2]
+N 5ab34f4 mov qword ptr [sp], R
+N 5ab34f9 movzx R, byte ptr [R + 0xae2]
+N 5ab3500 lea R, [R + 0x3b0]
+N 5ab3507 mov qword ptr [sp], R
+N 5ab350c lea R, [R]
+N 5ab3513 movsxd R, dword ptr [R + R*4]
+N 5ab3517 add R, R
+N 5ab351a jmp R
+N 5ab351c movsd R, qword ptr [R + 0xad0]
+N 5ab3524 movsd qword ptr [R + 8], R
+N 5ab352a mov R, qword ptr [R + 0xac0]
+N 5ab3531 mov R, qword ptr [R + 0xac8]
+N 5ab3538 movzx R, byte ptr [R + 0xae3]
+N 5ab353f lea R, [R + 0x3b0]
+R 73d lea R, [R + 0x710]
+R 77b lea R, [R + 0x710]
+R 79c mov R, qword ptr [sp]
+R 7a1 mov byte ptr [R], 3
+N 5ab3608 mov R, 3
+N 5ab360a mov R, qword ptr [sp]
+N 5ab360f mov byte ptr [R], R
+N 5ab3650 mov R, R
+R 7e9 cmp dword ptr [R], 2
+R 7ec je inside
+R 7f3 mov R, qword ptr [R + 0x20]
+N 5ab3737 mov R, 1
+N 5ab3739 mov R, qword ptr [sp]
+N 5ab373e mov byte ptr [R], R
+R 8d6 mov byte ptr [R + 0xae8], 1
+N 5ab379b jmp inside
+N 5ab37a0 mov qword ptr [sp], R
+N 5ab38a7 lea R, [R + 0xaa8]
+N 5ab38e1 mov R, qword ptr [R + 8]
+R ab0 mov R, qword ptr [R + 0x20]
+R ab4 mov qword ptr [R], 2
+R abb mov R, qword ptr [R]
+R abe mov R, R
+R ac1 call qword ptr [R]
+N 5ab393a jmp inside
+N 5ab393f mov R, R
+N 5ab3963 jmp inside
+N 5ab396d mov qword ptr [R], 2
+N 5ab3974 mov R, qword ptr [R]
+R b01 lea R, [R + 0x710]
+R b08 call outside
+R b0d jmp inside
+N 5ab397a call qword ptr [R]
+N 5ab397c jmp inside
+N 5ab3981 call qword ptr [R]
+N 5ab3987 mov R, R
+N 5ab398a mov R, R
+N 5ab398d call outside
+
+$ python3 controls.py TARGET   (name | native_bytes rebuilt_bytes raw_equal native_instr rebuilt_instr equal equal_ignoring_regs_stack)
+landed | 3053 3021 False 588 580 487 536
+no_extra_roots | 3053 4095 False 588 801 388 515
+only_write_frame_root | 3053 3889 False 588 762 451 524
+only_connect_root | 3053 3232 False 588 620 404 517
+disconnected_not_inline_always | 3053 2860 False 588 560 432 497
+disconnected_returns_string | 3053 3032 False 588 582 484 528
+disconnected_anyhow_macro | 3053 3021 False 588 580 487 536
+disconnected_let_binding | 3053 3021 False 588 580 487 536
+limit_bound_before_timeout | 3053 3021 False 588 580 487 536
+
+$ python3 baseline.py   (registered body: chunk-write rebuilt.hex offset 1418, 2968 bytes)
+{"native_bytes": 3053, "rebuilt_bytes": 2968, "raw_equal": false, "native_instructions": 588, "rebuilt_instructions": 572, "equal_instructions": 500, "equal_ignoring_registers_and_stack_slots": 541}

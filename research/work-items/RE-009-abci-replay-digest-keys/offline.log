@@ -1,0 +1,11 @@
+python3 -B research/work-items/RE-009-abci-replay-digest-keys/verify_keys.py --write
+RE-009 #3923 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
++ cargo +1.95.0 build -j4 --release --offline --locked --lib --manifest-path research/work-items/RE-009-node115-abci-maintenance-identity/probe/Cargo.toml --target-dir work/abci-key-check
+    Finished `release` profile [optimized] target(s) in 0.02s
++ rustc +1.95.0 --edition=2024 --target x86_64-unknown-linux-gnu -Copt-level=3 -Ccodegen-units=16 -Coverflow-checks=yes -Csave-temps -Clto=thin -Cllvm-args=-import-instr-limit=50 -Ldependency=work/abci-key-check/release/deps --extern tikv_jemallocator=work/abci-key-check/release/deps/libtikv_jemallocator-1c2ed7128b30f820.rlib --out-dir work/abci-key-check/tmp6sj9mevl research/work-items/RE-009-abci-replay-digest-keys/keys.rs
++ rustc +1.95.0 --edition=2024 --target x86_64-unknown-linux-gnu -Copt-level=3 -Ccodegen-units=16 -Coverflow-checks=yes -Csave-temps -Clto=thin -Cllvm-args=-import-instr-limit=50 -Ldependency=work/abci-key-check/release/deps --extern tikv_jemallocator=work/abci-key-check/release/deps/libtikv_jemallocator-1c2ed7128b30f820.rlib --out-dir work/abci-key-check/tmpftyl5mp0 research/work-items/RE-009-abci-replay-digest-keys/keys.rs
+0x5b71f70 840 raw 813 qualified 808 8 operands, opcode, cleanup controls passed
+0x5ba1640 840 raw 813 qualified 808 8 operands, opcode, cleanup controls passed
+bodies.bin 424412709348590057a15ab10605d359f7d51ad32f7539ff3849d295253ddff6
+census.json dc45ce50cde489b2651e87d963599b6b8ab2c9754cf36105377f947bc2e6efe5
+exit 0

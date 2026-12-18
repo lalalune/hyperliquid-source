@@ -1,0 +1,56 @@
+{
+  "target_length": 224,
+  "target_sha256": "4bfe594a5fd7b2fa7d5e5abd9adbb70c206079b6d9d1fa7d0c121a98a34b53fe",
+  "object_sha256": "3512732509c2854959d68450e9289fcb335db8862594837f1ece318214cd42c5",
+  "source_bodies": [
+    {
+      "section": ".text._ZN4core3ptr36drop_in_place$LT$helper..Release$GT$17h2c45a7714f272bfaE",
+      "length": 48,
+      "sha256": "62829fa30298c473aa368a03bc203b6e63838fcede24a87f7861eb24776d4b7c"
+    },
+    {
+      "section": ".text.nested_drop",
+      "length": 199,
+      "sha256": "d83a8b152fdabd38a3bab01b25a4420c3f552f92ab78b7aff2c2310fc1779915"
+    }
+  ],
+  "raw_equal": false,
+  "normalization": "none",
+  "relocations": [
+    [
+      ".rela.text._ZN4core3ptr36drop_in_place$LT$helper..Release$GT$17h2c45a7714f272bfaE",
+      43,
+      9,
+      "storage_release",
+      -4
+    ],
+    [
+      ".rela.text.nested_drop",
+      73,
+      9,
+      "storage_release",
+      -4
+    ],
+    [
+      ".rela.text.nested_drop",
+      173,
+      9,
+      "storage_release",
+      -4
+    ],
+    [
+      ".rela.text.nested_drop",
+      187,
+      4,
+      ".text._ZN4core3ptr36drop_in_place$LT$helper..Release$GT$17h2c45a7714f272bfaE",
+      -4
+    ],
+    [
+      ".rela.text.nested_drop",
+      195,
+      4,
+      "_Unwind_Resume",
+      -4
+    ]
+  ]
+}

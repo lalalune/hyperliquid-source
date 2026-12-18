@@ -1,0 +1,11 @@
+running 3 tests
+test tests::all_twenty_bytes_and_duplicates ... ok
+test tests::split_boundaries_and_ownership ... ok
+test tests::tree_dependency_handoff_and_copy ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+Rust assertion mutants rejected: missing-second-span, truncate-last-byte, erase-first-byte, skip-singleton
+Static anchors: 38 operand corruptions rejected: 10
+Full source/target extents: 3168 / 1177 ; no masks or identity credit
+Existing dependency body revalidated: 1713 bytes; no new dependency credit
+PASS: static target inspection and independent Rust tests; captured target never executed

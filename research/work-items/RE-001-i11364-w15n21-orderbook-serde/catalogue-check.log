@@ -1,0 +1,22 @@
+python3 tools/catalogue.py --check
+Traceback (most recent call last):
+  File "/home/user/jobs/4/tools/catalogue.py", line 492, in <module>
+    main()
+  File "/home/user/jobs/4/tools/catalogue.py", line 232, in main
+    for relative, content in generate().items():
+                             ^^^^^^^^^^
+  File "/home/user/jobs/4/tools/catalogue.py", line 447, in generate
+    coverage = load_coverage(root, 'research/byte-windows.json', components)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/user/jobs/4/tools/byte_progress.py", line 330, in load_coverage
+    relocations = record(reference['path'], reference['pointer']) if reference else []
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/user/jobs/4/tools/byte_progress.py", line 242, in record
+    records[path] = json.loads(evidence(path), object_pairs_hook=unique_object)
+                               ^^^^^^^^^^^^^^
+  File "/home/user/jobs/4/tools/byte_progress.py", line 236, in evidence
+    require(path in pinned and digest(data) == pinned[path], 'Byte evidence digest changed: ' + path)
+  File "/home/user/jobs/4/tools/byte_progress.py", line 11, in require
+    raise ValueError(message)
+ValueError: Byte evidence digest changed: research/work-items/RE-004-i3908-a-perp-amounts/records.json
+make: *** [Makefile:32: catalogue-check] Error 1

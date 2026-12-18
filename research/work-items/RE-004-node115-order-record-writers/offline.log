@@ -1,0 +1,79 @@
+toolchain: rustc 1.95.0 (59807616e 2026-04-14)
+$ writers.py --verify --rebuild OBJDIR
+verified 19 windows 10697 bytes 10018 raw-equal
+$ writers.py --links OBJDIR
+<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>
+    0x231e050 142 B x13  alloc (rustc-1.95.0-sysroot) _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h2a920b82417006b9E
+    0x43bd910 142 B x41  alloc (rustc-1.95.0-sysroot) _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h2a920b82417006b9E
+    0x5963a10 142 B x41  alloc (rustc-1.95.0-sysroot) _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h2a920b82417006b9E
+<alloc::raw_vec::RawVecInner>::finish_grow
+    0x231dc90 233 B x1  alloc (rustc-1.95.0-sysroot) _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$11finish_grow17h35abe1703db9747dE
+    0x43bd550 233 B x1  alloc (rustc-1.95.0-sysroot) _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$11finish_grow17h6ca979616a401b22E [layout-equivalent type para
+    0x5963650 233 B x1  alloc (rustc-1.95.0-sysroot) _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$11finish_grow17h35abe1703db9747dE
+<order_writers::OrderBuilderInfo as serde_core::ser::Serialize>::serialize::<&mut rmp_serde::encode::Serializer<&mut rmp_serde::encode::FallibleWriter>>
+    0x2d43ed0 423 B x1  Serialize for OrderBuilderInfo
+    0x36ae780 423 B x1  action-wire Order builder payload Builder::serialize (rmp, 0x36ae780)
+    0x5934a60 423 B x1  Serialize for OrderBuilderInfo
+<order_writers::OrderBuilderInfo as serde_core::ser::Serialize>::serialize::<&mut rmp_serde::encode::Serializer<alloc::vec::Vec<u8>, rmp_serde::config::StructMapConfig<rm
+    0x36ae930 714 B x1  Serialize for Action (rmp 0.8.14, action_serialize..types..OrderBuilderInfo$GT$9serialize)
+    0x5934c10 714 B x1  Serialize for OrderBuilderInfo
+<order_writers::TrailingStopOrder<order_writers::PerpMarket> as serde_core::ser::Serialize>::serialize::<&mut rmp_serde::encode::Serializer<&mut rmp_serde::encode::Fallib
+    0x2d387e0 606 B x1  not registered
+    0x2d38a40 606 B x1  not registered
+    0x38cbbe0 606 B x1  not registered
+    0x38cbe40 606 B x1  not registered
+<order_writers::TrailingStopOrder<order_writers::PerpMarket> as serde_core::ser::Serialize>::serialize::<&mut rmp_serde::encode::Serializer<alloc::vec::Vec<u8>>>
+    0x2d38310 1231 B x1  not registered
+    0x2d38fb0 1231 B x1  not registered
+    0x38cc0a0 1231 B x1  not registered
+    0x38cc570 1231 B x1  not registered
+    0x5a1f670 1231 B x1  not registered
+    0x5a20360 1231 B x1  not registered
+<order_writers::TriggerOrder<order_writers::PerpMarket> as serde_core::ser::Serialize>::serialize::<&mut rmp_serde::encode::Serializer<&mut rmp_serde::encode::FallibleWri
+    0x2402ed0 836 B x1  not registered
+    0x2403980 836 B x1  not registered
+    0x449d0b0 836 B x2  not registered
+<order_writers::TriggerOrder<order_writers::PerpMarket> as serde_core::ser::Serialize>::serialize::<&mut rmp_serde::encode::Serializer<alloc::vec::Vec<u8>>>
+    0x2403220 930 B x1  not registered
+    0x24035d0 930 B x1  not registered
+    0x449cd00 930 B x2  not registered
+    0x5a23a50 930 B x1  not registered
+    0x5a24440 930 B x1  not registered
+rmp::encode::str::write_str::<&mut rmp_serde::encode::FallibleWriter>
+    0x25e8750 1184 B x5  rmp (0.8.14) _ZN3rmp6encode3str9write_str17hd6065b10f889bfd1E
+    0x41c6110 1270 B x8  rmp (0.8.14) _ZN3rmp6encode3str9write_str17h20278b576b88f0fbE
+    0x57cf860 1201 B x4  rmp (0.8.14) _ZN3rmp6encode3str9write_str17he1ebbe7c18acdf3dE
+rmp::encode::uint::write_uint::<&mut rmp_serde::encode::FallibleWriter>
+    0x3d517e0 626 B x1  not registered
+    0x57d00b0 405 B x1  rmp (0.8.15) _ZN3rmp6encode4uint10write_uint17h7ff1385da81ed9a9E
+rmp::encode::uint::write_uint::<alloc::vec::Vec<u8>>
+    0x3d51450 901 B x1  rmp (0.8.14) _ZN3rmp6encode4uint10write_uint17heea0878d17249746E
+    0x57cfd20 901 B x1  rmp (0.8.15) _ZN3rmp6encode4uint10write_uint17h27553f30274cedf5E
+rmp::encode::write_map_len::<&mut rmp_serde::encode::FallibleWriter>
+    0x25e7670 713 B x4  rmp (0.8.14) _ZN3rmp6encode13write_map_len17h8464fda1c6e33653E
+    0x3d4f6d0 713 B x5  rmp (0.8.14) _ZN3rmp6encode13write_map_len17h8464fda1c6e33653E
+    0x57ce100 735 B x1  rmp (0.8.14) _ZN3rmp6encode13write_map_len17heb2fb4c9de3aa6e8E
+$ writers.py --near OBJDIR
+0x2d387e0 #115 606 B, rebuilt 584 B
+0x2d38310 #115 1231 B, rebuilt 1231 B
+    +0x81 rebuilt cmp byte ptr [r14 + 0x1b], 1 | #115 cmp byte ptr [r14 + 0x1b], 0
+    +0x86 rebuilt jne 0xbb | #115 je 0xbb
+    +0xdc rebuilt cmp byte ptr [r14 + 0x1b], 1 | #115 cmp byte ptr [r14 + 0x1b], 0
+    +0xe1 rebuilt jne 0x116 | #115 je 0x116
+0x2402ed0 #115 836 B, rebuilt 304 B
+0x260dfe0 #115 462 B, rebuilt 462 B
+    +0xfa rebuilt cmp byte ptr [r14 + 0xb], 1 | #115 cmp byte ptr [r14 + 0xb], 0
+    +0xff rebuilt jne 0x11b | #115 je 0x11b
+    +0x13e rebuilt cmp byte ptr [r14 + 0xb], 1 | #115 cmp byte ptr [r14 + 0xb], 0
+    +0x143 rebuilt jne 0x15f | #115 je 0x15f
+0x25dd010 #115 1096 B, rebuilt 969 B
+$ python3 -B -m unittest -v tests/test_assets_order_record_writers_115.py
+test_each_window_is_credited_once (tests.test_assets_order_record_writers_115.OrderRecordWriters.test_each_window_is_credited_once) ... ok
+test_manifest (tests.test_assets_order_record_writers_115.OrderRecordWriters.test_manifest) ... ok
+test_totals (tests.test_assets_order_record_writers_115.OrderRecordWriters.test_totals) ... ok
+test_variant_keys_and_writers (tests.test_assets_order_record_writers_115.OrderRecordWriters.test_variant_keys_and_writers) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in (time)
+
+OK

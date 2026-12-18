@@ -1,0 +1,15 @@
+{
+  "compiler": "rustc 1.95.0 (59807616e 2026-04-14)",
+  "candidate_bytes": 274,
+  "target_bytes": 275,
+  "comparison": "extent-mismatch",
+  "controls": {
+    "byte_mutations": 275,
+    "extent": 2,
+    "wrong_threshold": 1
+  },
+  "tests": "\nrunning 3 tests\ntest boundaries_and_post_dedup_threshold ... ok\ntest layout_and_sentinel ... ok\ntest unwind_ownership ... ok\n\ntest result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in <elapsed>s\n\n"
+}
+make doctor: completed
+make verify: FAILED (exit 2): Packet file digest mismatch: src/clearinghouse/src/margin_tiers.rs
+make -j2 reproduce: PASS

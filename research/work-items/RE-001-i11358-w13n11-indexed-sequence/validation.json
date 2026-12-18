@@ -1,0 +1,37 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "base": "2e068446739e6ef1ffb577b2d4774b5cbfa41ed2",
+  "tools": {
+    "rust": "rustc 1.95.0 (59807616e 2026-04-14)",
+    "python": "Python 3.12.3",
+    "objdump": "GNU objdump (GNU Binutils for Ubuntu) 2.42",
+    "capstone": "5.0.7",
+    "pyelftools": "0.33"
+  },
+  "focused_replay_sources": {
+    "research/work-items/RE-012-node115-nonvalidator-mode2-startup-route/verify.py": "dbb2898ae0766867a0219dd3756cae4ad3ef77d9e407f8582a74c87930ed1887",
+    "research/work-items/RE-009-node115-node-metadata-visitor/verify.py": "2c85ec846078b9019045bd156c9be3f87c5552aa8a7d6009a3e3d994ec7b1a23"
+  },
+  "checks": {
+    "make doctor verify": "passed before edits",
+    "make reproduce": "passed; reproduce.log",
+    "startup_route": "passed; route-replay.log",
+    "metadata_visitor": "passed; metadata-replay.log",
+    "new_replay": "passed; replay.log",
+    "isolated_replay": "passed; isolated-replay.log",
+    "make verify": "passed after edits; final-checks.log",
+    "make catalogue-check": "FAILED: stale research/catalogue/byte-coverage.json; shared catalogue unchanged and not regenerated",
+    "final_packet_manifest": "passed using repository parse_manifest/resolved/digest functions",
+    "git diff --cached --check": "passed after retaining unmodified objdump output as gzip",
+    "ordinary_git_blobs": "all three gzip entries verified byte-for-byte against staged Git objects; filter unset"
+  },
+  "initial_negative_result": "Sentinel source mutant survived unit test due to shared constant; fixed test literal independently bound to target; all nine rejected on rerun.",
+  "replay_roots": [
+    "/home/user/jobs/2",
+    "/home/user/jobs/2/research/work-items/RE-001-i11358-w13n11-indexed-sequence/scratch/isolated"
+  ],
+  "packaging_controls": [
+    "Initial staged diff rejected raw objdump trailing whitespace; retained exact raw output in native.txt.gz",
+    "Default gzip LFS filter detected; packet-local .gitattributes disables filter and staged objects verified as gzip bytes"
+  ]
+}

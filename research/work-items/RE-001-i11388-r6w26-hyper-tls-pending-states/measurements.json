@@ -1,0 +1,384 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "coordinate_system": "ELF VA",
+  "start": "0x15d09e0",
+  "end": "0x15d14eb",
+  "length": 2827,
+  "fde_va": "0x105ab80",
+  "body_sha256": "0d1c2a5ae47306bed3ea5b952ed0dfcb47a640c31710b13b2f59fa0b340c1f8c",
+  "instruction_count": 572,
+  "following_padding": "cccccccccc",
+  "dispatch_tables": [
+    {
+      "va": "0x469998",
+      "frame_offset": "0x39",
+      "bytes": "76701601c0791601b37916018c701601bd701601",
+      "targets": [
+        "0x15d0a0e",
+        "0x15d1358",
+        "0x15d134b",
+        "0x15d0a24",
+        "0x15d0a55"
+      ]
+    },
+    {
+      "va": "0x4699ac",
+      "frame_offset": "0x120",
+      "bytes": "db701601c8791601b9791601f7711601",
+      "targets": [
+        "0x15d0a87",
+        "0x15d1374",
+        "0x15d1365",
+        "0x15d0ba3"
+      ]
+    },
+    {
+      "va": "0x4699bc",
+      "frame_offset": "0xe0",
+      "bytes": "11721601c7791601d67916018072160164751601",
+      "targets": [
+        "0x15d0bcd",
+        "0x15d1383",
+        "0x15d1392",
+        "0x15d0c3c",
+        "0x15d0f20"
+      ]
+    }
+  ],
+  "direct_branch_count": 69,
+  "call_sites": [
+    {
+      "va": "0x15d0a34",
+      "operand": "qword ptr [rax + 0x18]"
+    },
+    {
+      "va": "0x15d0b14",
+      "operand": "rax"
+    },
+    {
+      "va": "0x15d0b3c",
+      "operand": "qword ptr [rip + 0x4f0e95e]"
+    },
+    {
+      "va": "0x15d0b6f",
+      "operand": "qword ptr [rip + 0x4f0e90b]"
+    },
+    {
+      "va": "0x15d0cb9",
+      "operand": "0x15d1650"
+    },
+    {
+      "va": "0x15d0d23",
+      "operand": "qword ptr [rip + 0x4f0f3a7]"
+    },
+    {
+      "va": "0x15d0d2c",
+      "operand": "qword ptr [rip + 0x4f0f3a6]"
+    },
+    {
+      "va": "0x15d0d8b",
+      "operand": "0x14cea00"
+    },
+    {
+      "va": "0x15d0d9b",
+      "operand": "qword ptr [rip + 0x4f0f0d7]"
+    },
+    {
+      "va": "0x15d0da4",
+      "operand": "0x15df090"
+    },
+    {
+      "va": "0x15d0f86",
+      "operand": "qword ptr [rip + 0x4f0f144]"
+    },
+    {
+      "va": "0x15d0f8f",
+      "operand": "qword ptr [rip + 0x4f0f143]"
+    },
+    {
+      "va": "0x15d0fc3",
+      "operand": "0x14cdfd0"
+    },
+    {
+      "va": "0x15d0fe5",
+      "operand": "qword ptr [rip + 0x4f0f0e5]"
+    },
+    {
+      "va": "0x15d0fee",
+      "operand": "qword ptr [rip + 0x4f0f0e4]"
+    },
+    {
+      "va": "0x15d10b5",
+      "operand": "qword ptr [rip + 0x4f0eefd]"
+    },
+    {
+      "va": "0x15d10c3",
+      "operand": "qword ptr [rip + 0x4f0ed9f]"
+    },
+    {
+      "va": "0x15d10d1",
+      "operand": "qword ptr [rip + 0x4f0ed99]"
+    },
+    {
+      "va": "0x15d1117",
+      "operand": "0x15da4d0"
+    },
+    {
+      "va": "0x15d1140",
+      "operand": "0x15dca90"
+    },
+    {
+      "va": "0x15d1158",
+      "operand": "0x15da450"
+    },
+    {
+      "va": "0x15d117d",
+      "operand": "qword ptr [rip + 0x4f0ec05]"
+    },
+    {
+      "va": "0x15d11c6",
+      "operand": "qword ptr [rip + 0x4f0e2b4]"
+    },
+    {
+      "va": "0x15d1203",
+      "operand": "qword ptr [rip + 0x4f0eb7f]"
+    },
+    {
+      "va": "0x15d121c",
+      "operand": "qword ptr [rip + 0x4f0e27e]"
+    },
+    {
+      "va": "0x15d126b",
+      "operand": "qword ptr [rip + 0x4f0ee5f]"
+    },
+    {
+      "va": "0x15d1274",
+      "operand": "qword ptr [rip + 0x4f0ee5e]"
+    },
+    {
+      "va": "0x15d12fe",
+      "operand": "qword ptr [rip + 0x4f0e46c]"
+    },
+    {
+      "va": "0x15d1313",
+      "operand": "qword ptr [rip + 0x4f0e177]"
+    },
+    {
+      "va": "0x15d1328",
+      "operand": "qword ptr [rip + 0x4f0e162]"
+    },
+    {
+      "va": "0x15d1343",
+      "operand": "qword ptr [rip + 0x4f0e427]"
+    },
+    {
+      "va": "0x15d1352",
+      "operand": "qword ptr [rip + 0x4f10008]"
+    },
+    {
+      "va": "0x15d135f",
+      "operand": "qword ptr [rip + 0x4f10003]"
+    },
+    {
+      "va": "0x15d136c",
+      "operand": "qword ptr [rip + 0x4f0ffee]"
+    },
+    {
+      "va": "0x15d137b",
+      "operand": "qword ptr [rip + 0x4f0ffe7]"
+    },
+    {
+      "va": "0x15d138a",
+      "operand": "qword ptr [rip + 0x4f0ffd8]"
+    },
+    {
+      "va": "0x15d1399",
+      "operand": "qword ptr [rip + 0x4f0ffc1]"
+    },
+    {
+      "va": "0x15d13c1",
+      "operand": "qword ptr [rip + 0x4f0eab1]"
+    },
+    {
+      "va": "0x15d13ce",
+      "operand": "0x15df090"
+    },
+    {
+      "va": "0x15d13d5",
+      "operand": "qword ptr [rip + 0x4f0e0e5]"
+    },
+    {
+      "va": "0x15d13e4",
+      "operand": "0x15e7650"
+    },
+    {
+      "va": "0x15d1411",
+      "operand": "0x15d8ce0"
+    },
+    {
+      "va": "0x15d142e",
+      "operand": "0x15da4d0"
+    },
+    {
+      "va": "0x15d1442",
+      "operand": "0x14c4a90"
+    },
+    {
+      "va": "0x15d1449",
+      "operand": "qword ptr [rip + 0x4f0e071]"
+    },
+    {
+      "va": "0x15d1457",
+      "operand": "0x14c52d0"
+    },
+    {
+      "va": "0x15d145e",
+      "operand": "qword ptr [rip + 0x4f0e05c]"
+    },
+    {
+      "va": "0x15d146a",
+      "operand": "0x15dc830"
+    },
+    {
+      "va": "0x15d147b",
+      "operand": "0x15dca90"
+    },
+    {
+      "va": "0x15d1493",
+      "operand": "0x15da450"
+    },
+    {
+      "va": "0x15d14a6",
+      "operand": "0x15deaf0"
+    },
+    {
+      "va": "0x15d14b3",
+      "operand": "qword ptr [rip + 0x4f0e8cf]"
+    },
+    {
+      "va": "0x15d14c7",
+      "operand": "qword ptr [rip + 0x4f0dfd3]"
+    },
+    {
+      "va": "0x15d14d4",
+      "operand": "0x63f0a50"
+    },
+    {
+      "va": "0x15d14d9",
+      "operand": "qword ptr [rip + 0x4f0dfe1]"
+    },
+    {
+      "va": "0x15d14df",
+      "operand": "qword ptr [rip + 0x4f0dfdb]"
+    },
+    {
+      "va": "0x15d14e5",
+      "operand": "qword ptr [rip + 0x4f0dfd5]"
+    }
+  ],
+  "comparison": [
+    {
+      "name": "http_pending",
+      "source_bytes": "48c70704000000c6463903c3",
+      "source_extent": 12,
+      "native_store_effects": [
+        [
+          "output",
+          0,
+          8,
+          4
+        ],
+        [
+          "frame",
+          57,
+          1,
+          3
+        ]
+      ],
+      "source_store_effects": [
+        [
+          "output",
+          0,
+          8,
+          4
+        ],
+        [
+          "frame",
+          57,
+          1,
+          3
+        ]
+      ],
+      "status": "store-projection-equal; not whole-function or byte equal"
+    },
+    {
+      "name": "tls_pending",
+      "source_bytes": "c686200100000348c70704000000c6463904c3",
+      "source_extent": 19,
+      "native_store_effects": [
+        [
+          "frame",
+          288,
+          1,
+          3
+        ],
+        [
+          "output",
+          0,
+          8,
+          4
+        ],
+        [
+          "frame",
+          57,
+          1,
+          4
+        ]
+      ],
+      "source_store_effects": [
+        [
+          "frame",
+          288,
+          1,
+          3
+        ],
+        [
+          "output",
+          0,
+          8,
+          4
+        ],
+        [
+          "frame",
+          57,
+          1,
+          4
+        ]
+      ],
+      "status": "store-projection-equal; not whole-function or byte equal"
+    }
+  ],
+  "controls": [
+    "output tag 4 -> 5 detected",
+    "HTTP resume state 3 -> 2 detected",
+    "internal dispatch target substitution differs"
+  ],
+  "rustc": "rustc 1.95.0 (59807616e 2026-04-14)",
+  "rust_flags": [
+    "--edition=2021",
+    "--crate-type=lib",
+    "--emit=obj",
+    "-C",
+    "opt-level=3",
+    "-C",
+    "overflow-checks=yes",
+    "-C",
+    "lto=thin"
+  ],
+  "capstone": "5.0.7",
+  "pyelftools": "0.33",
+  "compiled_object_sha256": "24c545149363f1d6f401bd8d2326b3a9759e3ce3c453da2e66d81fb06b93d5ff",
+  "two_builds_identical": true,
+  "normalization_masks": [],
+  "whole_function_compared": false
+}

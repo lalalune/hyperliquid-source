@@ -1,0 +1,165 @@
+{
+  "built": {
+    "elf_sha256": "b8cf76897a4c53ac91a6d7461d3fd06719e4ec8c4c2bdbeadbc7415fbe86fa81",
+    "literal_va": "0x97e4",
+    "method_raw": "488b3e488b4608488b4018488d35b2b7fbffba23000000ffe0",
+    "method_symbol": "_ZN56_$LT$visitor..SetUpdate$u20$as$u20$visitor..Expected$GT$9expecting17he0e264f4b7ee6203E",
+    "method_va": "0x4e020",
+    "relocation": [
+      330440,
+      8,
+      0,
+      319520
+    ],
+    "table_raw": "0000000000000000000000000000000001000000000000000000000000000000",
+    "table_va": "0x50ab0"
+  },
+  "flags": [
+    "--edition=2021",
+    "-C",
+    "opt-level=3",
+    "-C",
+    "lto=thin",
+    "-C",
+    "codegen-units=1"
+  ],
+  "focused_records_sha256": "7ac25f1e9dc483cba2a759157aa8adbadfebb460fee7524fa314cc784692b1a1",
+  "methods": [
+    {
+      "fde_size": 25,
+      "instructions": [
+        "29b06b0: mov rdi, qword ptr [rsi]",
+        "29b06b3: mov rax, qword ptr [rsi + 8]",
+        "29b06b7: mov rax, qword ptr [rax + 0x18]",
+        "29b06bb: lea rsi, [rip - 0x21de88f]",
+        "29b06c2: mov edx, 0x23",
+        "29b06c7: jmp rax"
+      ],
+      "literal_va": "0x7d1e33",
+      "raw": "488b3e488b4608488b4018488d357117e2fdba23000000ffe0",
+      "va": "0x29b06b0"
+    },
+    {
+      "fde_size": 25,
+      "instructions": [
+        "4464ab0: mov rdi, qword ptr [rsi]",
+        "4464ab3: mov rax, qword ptr [rsi + 8]",
+        "4464ab7: mov rax, qword ptr [rax + 0x18]",
+        "4464abb: lea rsi, [rip - 0x3c92c8f]",
+        "4464ac2: mov edx, 0x23",
+        "4464ac7: jmp rax"
+      ],
+      "literal_va": "0x7d1e33",
+      "raw": "488b3e488b4608488b4018488d3571d336fcba23000000ffe0",
+      "va": "0x4464ab0"
+    },
+    {
+      "fde_size": 25,
+      "instructions": [
+        "5942170: mov rdi, qword ptr [rsi]",
+        "5942173: mov rax, qword ptr [rsi + 8]",
+        "5942177: mov rax, qword ptr [rax + 0x18]",
+        "594217b: lea rsi, [rip - 0x517034f]",
+        "5942182: mov edx, 0x23",
+        "5942187: jmp rax"
+      ],
+      "literal_va": "0x7d1e33",
+      "raw": "488b3e488b4608488b4018488d35b1fce8faba23000000ffe0",
+      "va": "0x5942170"
+    }
+  ],
+  "results": {
+    "complete_resolved_equal": true,
+    "controls_rejected": 222,
+    "formatter_normalized_equal": true,
+    "formatter_raw_equal": false,
+    "linked_raw_equal": true,
+    "tables": 3,
+    "two_build_equal": true
+  },
+  "rust_tests": "\nrunning 1 test\ntest tests::boundary_and_error_propagation ... ok\n\ntest result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in <elapsed>s\n\n",
+  "source_sha256": "e8196f4378c3f894418b455e432d2bf14047759926c7b4d6451409c1647367db",
+  "tables": [
+    {
+      "file_offset": "0x6425b08",
+      "method_va": 43714224,
+      "raw": "0000000000000000000000000000000001000000000000000000000000000000",
+      "relocations": [
+        [
+          24,
+          8,
+          0,
+          43714224
+        ]
+      ],
+      "resolved": "000000000000000000000000000000000100000000000000b0069b0200000000",
+      "va": "0x6427b08",
+      "xrefs": [
+        {
+          "fde": "0x2019600",
+          "raw": "488d157fd94004",
+          "va": "0x201a182"
+        },
+        {
+          "fde": "0x201d130",
+          "raw": "488d0da29a4004",
+          "va": "0x201e05f"
+        }
+      ]
+    },
+    {
+      "file_offset": "0x646dc58",
+      "method_va": 71715504,
+      "raw": "0000000000000000000000000000000001000000000000000000000000000000",
+      "relocations": [
+        [
+          24,
+          8,
+          0,
+          71715504
+        ]
+      ],
+      "resolved": "000000000000000000000000000000000100000000000000b04a460400000000",
+      "va": "0x646fc58",
+      "xrefs": [
+        {
+          "fde": "0x3991170",
+          "raw": "488d155fdfad02",
+          "va": "0x3991cf2"
+        },
+        {
+          "fde": "0x3a95460",
+          "raw": "488d0dc2989d02",
+          "va": "0x3a9638f"
+        }
+      ]
+    },
+    {
+      "file_offset": "0x64aa850",
+      "method_va": 93593968,
+      "raw": "0000000000000000000000000000000001000000000000000000000000000000",
+      "relocations": [
+        [
+          24,
+          8,
+          0,
+          93593968
+        ]
+      ],
+      "resolved": "0000000000000000000000000000000001000000000000007021940500000000",
+      "va": "0x64ac850",
+      "xrefs": [
+        {
+          "fde": "0x56e71a0",
+          "raw": "488d0d7a47dc00",
+          "va": "0x56e80cf"
+        }
+      ]
+    }
+  ],
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "tools": {
+    "objdump": "GNU objdump (GNU Binutils for Ubuntu) 2.42\nCopyright (C) 2024 Free Software Foundation, Inc.\nThis program is free software; you may redistribute it under the terms of\nthe GNU General Public License version 3 or (at your option) any later version.\nThis program has absolutely no warranty.",
+    "rustc": "rustc 1.95.0 (59807616e 2026-04-14)"
+  }
+}

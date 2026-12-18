@@ -1,0 +1,16 @@
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+8fe374a9228c453048db9fd4b8c62bba85b9cadfc862f672cb37f99798345805  research/work-items/RE-002-node115-hashbrown-http-limits-policy-errors-raw/rebuild.py
+python3 -B research/work-items/RE-002-node115-hashbrown-http-limits-policy-errors-raw/rebuild.py thinlto-surge --prior work/map45/research/work-items --output-dir work/map45/sdproof1
+LengthLimitError ['0x642fe78'] rejected 24 constants [24, 32, 56, 64]
+ForceHttpsButUriNotHttps ['0x6400fc0', '0x640a660', '0x6440da8'] rejected 22 constants [24, 32, 56, 64]
+FDEs 6 raw bytes 12 prior controls 6
+27596e357bb3cce15a7816c023dbaaffb14f83f56bcc37f0dd1a295fe4389ba1 bodies.bin
+4cc140242c9aad544448609f840d0431e7e2bbfefb1be9f32143d4a634363ef3 records.json
+python3 -B research/work-items/RE-002-node115-hashbrown-http-limits-policy-errors-raw/rebuild.py clean59 --prior work/map45/research/work-items --output-dir work/map45/sdproof2
+LengthLimitError ['0x642fe78'] rejected 24 constants [24, 32, 56, 64]
+ForceHttpsButUriNotHttps ['0x6400fc0', '0x640a660', '0x6440da8'] rejected 22 constants [24, 32, 56, 64]
+FDEs 6 raw bytes 12 prior controls 6
+27596e357bb3cce15a7816c023dbaaffb14f83f56bcc37f0dd1a295fe4389ba1 bodies.bin
+4cc140242c9aad544448609f840d0431e7e2bbfefb1be9f32143d4a634363ef3 records.json
+cmp work/map45/sdproof{1,2}/records.json && cmp work/map45/sdproof{1,2}/bodies.bin
+exit 0

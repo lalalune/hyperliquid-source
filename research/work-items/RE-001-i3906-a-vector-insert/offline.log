@@ -1,0 +1,43 @@
+RE-001-i3906-a-vector-insert / foundation #3906
+python3 research/work-items/RE-001-i3906-a-vector-insert/verify.py
+rustc 1.95.0 (59807616e 2026-04-14)
+0x3cd2170 1096 B helper witness vector_insert_probe::l1_map::L1Map<K,V>::entry
+0x3707410 387 B helper witness alloc::collections::btree::map::entry::VacantEntry<K,V,A>::insert_entry
+0x3cef090 194 B helper witness core::ptr::drop_in_place<alloc::vec::Vec<vector_insert_probe::Item>>
+0x3f1dbf0 194 B helper witness core::ptr::drop_in_place<alloc::vec::Vec<vector_insert_probe::Item>>
+0x1680bd0 52 B helper witness core::option::expect_failed
+0x1680cab 20 B helper witness core::panicking::panic_in_cleanup
+0x5cad7b0 1439 B helper witness rust_eh_personality
+0x4547d00 292 B helper witness alloc::collections::vec_deque::VecDeque<T,A>::insert_mut
+#115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 0x3ce37d0..0x3ce39c8 504 B, 453 raw equal
+448/448 outside 14 fields, CFI and LSDA agree. No helper credit.
+python3 -m unittest -v tests/test_foundation_a_*py
+test_comparison_order_and_literals (tests.test_foundation_a_comparison_entry_115.ComparisonEntry.test_comparison_order_and_literals) ... ok
+test_every_source_byte_and_extent (tests.test_foundation_a_comparison_entry_115.ComparisonEntry.test_every_source_byte_and_extent) ... ok
+test_exact_fde_and_registry (tests.test_foundation_a_comparison_entry_115.ComparisonEntry.test_exact_fde_and_registry) ... ok
+test_mutated_bindings_and_mask (tests.test_foundation_a_comparison_entry_115.ComparisonEntry.test_mutated_bindings_and_mask) ... ok
+test_different_literal_and_callee (tests.test_foundation_a_sequenced_entry_115.SequencedEntry.test_different_literal_and_callee) ... ok
+test_each_byte_including_all_displacements (tests.test_foundation_a_sequenced_entry_115.SequencedEntry.test_each_byte_including_all_displacements) ... ok
+test_extent_unwind_and_bindings (tests.test_foundation_a_sequenced_entry_115.SequencedEntry.test_extent_unwind_and_bindings) ... ok
+test_registered_source_and_fde (tests.test_foundation_a_sequenced_entry_115.SequencedEntry.test_registered_source_and_fde) ... ok
+test_target_retargeting (tests.test_foundation_a_sequenced_entry_115.SequencedEntry.test_target_retargeting) ... ok
+test_complete_fde_and_registry (tests.test_foundation_a_vector_insert_115.VectorInsert.test_complete_fde_and_registry) ... ok
+test_every_source_byte_and_extent (tests.test_foundation_a_vector_insert_115.VectorInsert.test_every_source_byte_and_extent) ... ok
+test_got_literals_plt_and_unwind (tests.test_foundation_a_vector_insert_115.VectorInsert.test_got_literals_plt_and_unwind) ... ok
+test_reject_modified_record (tests.test_foundation_a_vector_insert_115.VectorInsert.test_reject_modified_record) ... ok
+test_retargeting_and_collapsed_cleanup (tests.test_foundation_a_vector_insert_115.VectorInsert.test_retargeting_and_collapsed_cleanup) ... ok
+test_caller_edges_and_layout (tests.test_foundation_a_vote_support_115.VoteSupport.test_caller_edges_and_layout) ... ok
+test_every_source_byte_and_extent (tests.test_foundation_a_vote_support_115.VoteSupport.test_every_source_byte_and_extent) ... ok
+test_exact_fde_and_registry (tests.test_foundation_a_vote_support_115.VoteSupport.test_exact_fde_and_registry) ... ok
+test_mutated_bindings_and_mask (tests.test_foundation_a_vote_support_115.VoteSupport.test_mutated_bindings_and_mask) ... ok
+
+----------------------------------------------------------------------
+Ran 18 tests in 2.085s
+
+OK
+cargo +1.95.0 test --offline --locked --manifest-path src/node115-base/Cargo.toml
+test l1_map::tests::lazy_insert_reads_the_input_only_on_a_miss ... ok
+test l1_map::tests::small_and_large_entry_operations_match ... ok
+test l1_map::tests::insert_transfers_vector_ownership_across_promotion ... ok
+node115-base: 247 passed, 0 failed
+python3 tools/byte_window_overlaps.py exited 0 with no output before and after registration.

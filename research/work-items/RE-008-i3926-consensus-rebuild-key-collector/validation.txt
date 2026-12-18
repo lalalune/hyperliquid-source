@@ -1,0 +1,18 @@
+Target: node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Python 3.12.3; Capstone 5.0.7; pyelftools 0.33; GNU binutils 2.42.
+rustc 1.95.0 (59807616e 2026-04-14).
+make doctor verify >work/w10/baseline.log 2>&1: PASS
+Baseline manifest verifier: 10684 manifests / 77782 entries.
+python3 <packet>/replay.py: PASS
+python3 -O <packet>/replay.py: PASS (offline.log)
+Isolated copies included only this packet and artifacts/node/115/hl-node, plus empty work/:
+/home/user/jobs/2/work/w10/isolated-a: python3 <packet>/replay.py: PASS
+/home/user/jobs/2/work/w10/isolated-b-longer-path: python3 <packet>/replay.py: PASS
+Each replay: two independent object builds; debug/optimized three-test suites;
+144 byte mutations, two call binding mutations, two extent mutations rejected;
+two compiled semantic mutants rejected.
+No target execution. No networking. No shared registry or gate changes.
+make verify >work/w10/final-verify.log 2>&1: PASS
+git diff --check: PASS
+Packet sha256sum -c MANIFEST.sha256: PASS
+Initial staged diff check caught one trailing space on the ret disassembly line; corrected before commit.

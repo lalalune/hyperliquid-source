@@ -1,0 +1,54 @@
+{
+  "source_sha256": "5949f559ddc165cea68ba5b15c414929a5cf5f2b52ea9551802e2ff446875109",
+  "source_length": 191,
+  "source_body_sha256": "4c2c4c1c445e497e3a3bdcc0dcee5d403876aaf2e516f08d259181577a0527f0",
+  "native_inlined_region": [
+    "0x42053a4",
+    "0x4205489"
+  ],
+  "native_fde": [
+    "0x4205370",
+    "0x4205dde"
+  ],
+  "comparison": "initialized-field dataflow contract, not a whole-function byte match",
+  "source_relocations": [],
+  "source_calls": [],
+  "native_checked_facts": 42,
+  "source_checked_facts": 26,
+  "controls": [
+    "compact tag one instead of two",
+    "tree count from height slot",
+    "back-root store redirected"
+  ],
+  "initialized_words": {
+    "compact": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "tree_root_present": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8
+    ],
+    "tree_root_absent": [
+      0,
+      1,
+      2,
+      4,
+      5,
+      6,
+      8
+    ]
+  },
+  "compact_tail": "native writes words 5..8, but tag 2 iterator never reads them; Rust leaves this inactive payload unspecified",
+  "empty_tree_height": "words 3 and 7 contain absent Option payload, ignored; never read in owned controls"
+}

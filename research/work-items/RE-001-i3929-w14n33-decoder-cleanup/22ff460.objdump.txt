@@ -1,0 +1,36 @@
+
+artifacts/node/115/hl-node:     file format elf64-x86-64
+
+
+Disassembly of section .text:
+
+00000000022ff460 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x3a48fd0>:
+ 22ff460:	41 56                	push   %r14
+ 22ff462:	53                   	push   %rbx
+ 22ff463:	50                   	push   %rax
+ 22ff464:	48 89 fb             	mov    %rdi,%rbx
+ 22ff467:	e8 44 66 02 00       	call   2325ab0 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x3a22980>
+ 22ff46c:	48 8b 33             	mov    (%rbx),%rsi
+ 22ff46f:	48 85 f6             	test   %rsi,%rsi
+ 22ff472:	74 17                	je     22ff48b <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x3a48fa5>
+ 22ff474:	48 8b 7b 08          	mov    0x8(%rbx),%rdi
+ 22ff478:	48 c1 e6 04          	shl    $0x4,%rsi
+ 22ff47c:	31 d2                	xor    %edx,%edx
+ 22ff47e:	48 83 c4 08          	add    $0x8,%rsp
+ 22ff482:	5b                   	pop    %rbx
+ 22ff483:	41 5e                	pop    %r14
+ 22ff485:	ff 25 15 00 1e 04    	jmp    *0x41e0015(%rip)        # 64df4a0 <__register_atfork@plt+0xed910>
+ 22ff48b:	48 83 c4 08          	add    $0x8,%rsp
+ 22ff48f:	5b                   	pop    %rbx
+ 22ff490:	41 5e                	pop    %r14
+ 22ff492:	c3                   	ret
+ 22ff493:	49 89 c6             	mov    %rax,%r14
+ 22ff496:	48 8b 33             	mov    (%rbx),%rsi
+ 22ff499:	48 85 f6             	test   %rsi,%rsi
+ 22ff49c:	74 10                	je     22ff4ae <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x3a48f82>
+ 22ff49e:	48 8b 7b 08          	mov    0x8(%rbx),%rdi
+ 22ff4a2:	48 c1 e6 04          	shl    $0x4,%rsi
+ 22ff4a6:	31 d2                	xor    %edx,%edx
+ 22ff4a8:	ff 15 f2 ff 1d 04    	call   *0x41dfff2(%rip)        # 64df4a0 <__register_atfork@plt+0xed910>
+ 22ff4ae:	4c 89 f7             	mov    %r14,%rdi
+ 22ff4b1:	e8 9a 15 0f 04       	call   63f0a50 <_Unwind_Resume@plt>

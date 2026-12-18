@@ -1,0 +1,13 @@
+Assigned remote checkout: /home/user/jobs/3 on bx_a4296k2k
+Baseline HEAD: 9228a69fadf2d3badc918016d2f1c26ffce01662
+Latest fetched origin/main: 1d9beaa6d00056771e8007dccf45645e14735780
+PASS: 27 lock/helper input files byte-identical at latest fetched main; block-importer gitlink unchanged.
+Baseline make doctor: exit 0 (optional tools missing as documented).
+Baseline make verify: exit 0.
+make reproduce: exit 0; node #115 and visor inventories reproduced by repository static parser.
+No captured binaries executed. Full suite/catalogue delegated to coordinator by assignment.
+{"candidate_versions": ["1.0.0-alpha.7", "21.0.3", "41.0.0", "43.0.3"], "coordinates": 5, "fde_extents": 7, "locations": 10, "lock_records": 26, "matched_recompiled_functions": 0, "paths": 2, "validated_lea_sites": 12}
+PASS: static evidence and three negative controls
+Final make verify: exit 0; authenticated retained artifacts, 39 imported files/pinned repositories, 10004 packet manifests / 72646 entries (2651 preexisting grandfathered missing-file rows).
+git diff --check: exit 0.
+Initial staged diff check caught an extra blank line at code-traces.txt EOF; generator corrected, regenerated, and default replay passed again.

@@ -1,0 +1,40 @@
+$ rustc +1.95.0 -Vv
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+$ bash research/work-items/RE-001-node115-foundation-bytes-visit-seq-cgu/build.sh work/c/u2 2
+objects 43
+$ bash research/work-items/RE-001-node115-foundation-bytes-visit-seq-cgu/build.sh work/c/u12 12
+objects 97
+$ python3 -B research/work-items/RE-001-node115-foundation-bytes-visit-seq-cgu/replay.py --write work/c/u2 work/c/u12
+RE-001-node115-foundation-bytes-visit-seq-cgu a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 builds 2
+candidates 211 windows 87 bytes 61094 distinct bodies 24 outside relocations 55226 raw equal 55454
+functions referred to 521 with the body of the compiled function 510 windows where all agree 76
+named by own text 64 by callers 23
+$ python3 -B research/work-items/RE-001-node115-foundation-bytes-visit-seq-cgu/replay.py work/c/u2 work/c/u12
+RE-001-node115-foundation-bytes-visit-seq-cgu a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 builds 2
+candidates 211 windows 87 bytes 61094 distinct bodies 24 outside relocations 55226 raw equal 55454
+functions referred to 521 with the body of the compiled function 510 windows where all agree 76
+named by own text 64 by callers 23
+$ python3 -B research/work-items/RE-001-node115-foundation-bytes-visit-seq-cgu/replay.py
+RE-001-node115-foundation-bytes-visit-seq-cgu a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 builds 0
+candidates 211 windows 87 bytes 61094 distinct bodies 24 outside relocations 55226 raw equal 55454
+functions referred to 521 with the body of the compiled function 510 windows where all agree 76
+named by own text 64 by callers 23
+$ python3 -B research/work-items/RE-001-node115-foundation-bytes-visit-seq-cgu/register.py
+registered 5 in research/byte-windows/foundation-bytes-visit-seq-cgu.json
+$ python3 -B -m unittest -v tests/test_foundation_bytes_visit_seq_cgu_115.py
+test_records (tests.test_foundation_bytes_visit_seq_cgu_115.BytesVisitSeqCguTests.test_records) ... ok
+test_registry (tests.test_foundation_bytes_visit_seq_cgu_115.BytesVisitSeqCguTests.test_registry) ... ok
+test_reject_another_type_name (tests.test_foundation_bytes_visit_seq_cgu_115.BytesVisitSeqCguTests.test_reject_another_type_name)
+The same code with the name of another struct is not accepted. ... ok
+test_reject_changed_bytes (tests.test_foundation_bytes_visit_seq_cgu_115.BytesVisitSeqCguTests.test_reject_changed_bytes) ... ok
+----------------------------------------------------------------------
+Ran 4 tests in 1.324s
+OK
+$ overlaps of node115 windows
+(end)

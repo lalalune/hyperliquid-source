@@ -1,0 +1,38 @@
+Python 3.14.10
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+Node #115 control, unmodified verify.py replay
+RE-001-i3925-vaults-error-drop a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 capstone 5.0.7
+clean build cargo +1.95.0 build --release --offline --locked
+clean build cargo +1.95.0 build --release --offline --locked
+clean build cargo +1.95.0 build --release --offline --locked --features control
+0x44acb25 calls 0x42320d0 with tag 176, sdallocx GOT and unwind PLT verified
+0x42320d0 size 842 raw 788 rejected 842 CIE/CFI/LSDA equal ['0x7c7828', '0x7c7a98', '0x64df4a0', '0x64df4a0', '0x4232440', '0x64df4a0', '0x7c7b90', '0x4232440', '0x7c7b00', '0x4232440', '0x4233f10', '0x64df4a0', '0x64df4a0', '0x4233f10', '0x64df4a0', '0x63f0a50']
+0x4232440 size 209 raw 189 rejected 209 CIE/CFI/LSDA equal ['0x64df4a0', '0x64df4a0', '0x64df4a0', '0x64df4a0', '0x63f0a50']
+0x4233f10 size 226 raw 210 rejected 226 CIE/CFI/LSDA equal ['0x64df4a0', '0x64df4a0', '0x64df4a0', '0x63f0a50']
+225 jump labels equal. Control without io_drop rejected at [300, 301, 381, 382, 449]
+Final records.json equality failed. An independent capture saved the generated files before the archive check.
+bodies.bin 7895380ccc209866624e88747daed02ac0fcf5c9eccd4808e5f6059b736fde28 True
+records.json 10e6291afee9e35bfd1b7389d0c510294c0f03001569469ea6bcd34c70bf2614 False
+All three legacy drop hashes changed, affecting three declarations and nine symbol references. All other bytes of records.json were identical.
+python3 -B check_symbols.py
+verified three drop symbols and their section references
+verified three drop symbols and their section references
+Rejected five hash/role/encoding controls, nine body/boundary/CFI changes, 50 operand changes and 225 altered jump labels.
+python3 -B verify.py in a second directory
+RE-001-i3925-vaults-error-drop.checked a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 capstone 5.0.7
+clean build cargo +1.95.0 build --release --offline --locked
+clean build cargo +1.95.0 build --release --offline --locked
+clean build cargo +1.95.0 build --release --offline --locked --features control
+0x44acb25 calls 0x42320d0 with tag 176, sdallocx GOT and unwind PLT verified
+0x42320d0 size 842 raw 788 rejected 842 CIE/CFI/LSDA equal ['0x7c7828', '0x7c7a98', '0x64df4a0', '0x64df4a0', '0x4232440', '0x64df4a0', '0x7c7b90', '0x4232440', '0x7c7b00', '0x4232440', '0x4233f10', '0x64df4a0', '0x64df4a0', '0x4233f10', '0x64df4a0', '0x63f0a50']
+0x4232440 size 209 raw 189 rejected 209 CIE/CFI/LSDA equal ['0x64df4a0', '0x64df4a0', '0x64df4a0', '0x64df4a0', '0x63f0a50']
+0x4233f10 size 226 raw 210 rejected 226 CIE/CFI/LSDA equal ['0x64df4a0', '0x64df4a0', '0x64df4a0', '0x63f0a50']
+225 jump labels equal. Control without io_drop rejected at [300, 301, 381, 382, 449]
+verified three drop symbols and their section references
+two clean builds and negative build verified

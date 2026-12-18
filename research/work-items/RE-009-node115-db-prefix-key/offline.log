@@ -1,0 +1,18 @@
+$ ./build.sh OUT
+OUT/release/deps
+[exit 0]
+$ python3 match.py --object OUT/release/deps
+object Table::prefix_key: 240 B, equals rebuilt.bin and named relocations: True
+Table::prefix_key 0x57c4620..0x57c4710: 240 B, raw equal 216, masked 32, unmasked equal True, relocations bound 8/8
+match.json reproduces: True
+[exit 0]
+$ python3 match.py --verify
+Table::prefix_key 0x57c4620..0x57c4710: 240 B, raw equal 216, masked 32, unmasked equal True, relocations bound 8/8
+match.json reproduces: True
+[exit 0]
+$ python3 controls.py SCRATCH
+control unmodified: target 240 B, rebuilt sizes [240], match True
+control with-capacity-extend: target 240 B, rebuilt sizes [197], match False
+control slice-to-vec: target 240 B, rebuilt sizes [209], match False
+control codegen-units-1: target 240 B, rebuilt sizes [461], match False
+[exit 0]

@@ -1,5 +1,6 @@
 //! Selected ordinary/flat history relation on valid unique unsigned keys.
 //! Native allocation, tree conversion and digest computation remain premises.
+pub mod leaf;
 use std::collections::BTreeMap;
 pub type Digest = [u8; 32];
 #[derive(Debug, Default, Clone, PartialEq, Eq)]

@@ -1,0 +1,108 @@
+
+work/RE-001-i11362-w12n15-record-adapters/model.o:     file format elf64-x86-64
+
+
+Disassembly of section .text.adapter_a:
+
+0000000000000000 <adapter_a>:
+   0:	48 8b 0a             	mov    rcx,QWORD PTR [rdx]
+   3:	b0 25                	mov    al,0x25
+   5:	48 83 f9 03          	cmp    rcx,0x3
+   9:	74 4e                	je     59 <adapter_a+0x59>
+   b:	83 f9 04             	cmp    ecx,0x4
+   e:	75 05                	jne    15 <adapter_a+0x15>
+  10:	0f b6 42 08          	movzx  eax,BYTE PTR [rdx+0x8]
+  14:	c3                   	ret
+  15:	41 57                	push   r15
+  17:	41 56                	push   r14
+  19:	53                   	push   rbx
+  1a:	48 81 ec e0 00 00 00 	sub    rsp,0xe0
+  21:	48 89 e3             	mov    rbx,rsp
+  24:	48 89 d0             	mov    rax,rdx
+  27:	ba e0 00 00 00       	mov    edx,0xe0
+  2c:	49 89 fe             	mov    r14,rdi
+  2f:	48 89 df             	mov    rdi,rbx
+  32:	49 89 f7             	mov    r15,rsi
+  35:	48 89 c6             	mov    rsi,rax
+  38:	ff 15 00 00 00 00    	call   QWORD PTR [rip+0x0]        # 3e <adapter_a+0x3e>
+			3a: R_X86_64_GOTPCREL	memcpy-0x4
+  3e:	4c 89 ff             	mov    rdi,r15
+  41:	4c 89 f6             	mov    rsi,r14
+  44:	48 89 da             	mov    rdx,rbx
+  47:	ff 15 00 00 00 00    	call   QWORD PTR [rip+0x0]        # 4d <adapter_a+0x4d>
+			49: R_X86_64_GOTPCREL	handler_a-0x4
+  4d:	48 81 c4 e0 00 00 00 	add    rsp,0xe0
+  54:	5b                   	pop    rbx
+  55:	41 5e                	pop    r14
+  57:	41 5f                	pop    r15
+  59:	c3                   	ret
+
+Disassembly of section .text.adapter_b:
+
+0000000000000000 <adapter_b>:
+   0:	48 8b 0a             	mov    rcx,QWORD PTR [rdx]
+   3:	b0 25                	mov    al,0x25
+   5:	48 83 f9 03          	cmp    rcx,0x3
+   9:	74 4e                	je     59 <adapter_b+0x59>
+   b:	83 f9 04             	cmp    ecx,0x4
+   e:	75 05                	jne    15 <adapter_b+0x15>
+  10:	0f b6 42 08          	movzx  eax,BYTE PTR [rdx+0x8]
+  14:	c3                   	ret
+  15:	41 57                	push   r15
+  17:	41 56                	push   r14
+  19:	53                   	push   rbx
+  1a:	48 81 ec e0 00 00 00 	sub    rsp,0xe0
+  21:	48 89 e3             	mov    rbx,rsp
+  24:	48 89 d0             	mov    rax,rdx
+  27:	ba e0 00 00 00       	mov    edx,0xe0
+  2c:	49 89 fe             	mov    r14,rdi
+  2f:	48 89 df             	mov    rdi,rbx
+  32:	49 89 f7             	mov    r15,rsi
+  35:	48 89 c6             	mov    rsi,rax
+  38:	ff 15 00 00 00 00    	call   QWORD PTR [rip+0x0]        # 3e <adapter_b+0x3e>
+			3a: R_X86_64_GOTPCREL	memcpy-0x4
+  3e:	4c 89 ff             	mov    rdi,r15
+  41:	4c 89 f6             	mov    rsi,r14
+  44:	48 89 da             	mov    rdx,rbx
+  47:	ff 15 00 00 00 00    	call   QWORD PTR [rip+0x0]        # 4d <adapter_b+0x4d>
+			49: R_X86_64_GOTPCREL	handler_b-0x4
+  4d:	48 81 c4 e0 00 00 00 	add    rsp,0xe0
+  54:	5b                   	pop    rbx
+  55:	41 5e                	pop    r14
+  57:	41 5f                	pop    r15
+  59:	c3                   	ret
+
+Disassembly of section .text.adapter_c:
+
+0000000000000000 <adapter_c>:
+   0:	48 8b 0a             	mov    rcx,QWORD PTR [rdx]
+   3:	b0 25                	mov    al,0x25
+   5:	48 83 f9 03          	cmp    rcx,0x3
+   9:	74 4e                	je     59 <adapter_c+0x59>
+   b:	83 f9 04             	cmp    ecx,0x4
+   e:	75 05                	jne    15 <adapter_c+0x15>
+  10:	0f b6 42 08          	movzx  eax,BYTE PTR [rdx+0x8]
+  14:	c3                   	ret
+  15:	41 57                	push   r15
+  17:	41 56                	push   r14
+  19:	53                   	push   rbx
+  1a:	48 81 ec e0 00 00 00 	sub    rsp,0xe0
+  21:	48 89 e3             	mov    rbx,rsp
+  24:	48 89 d0             	mov    rax,rdx
+  27:	ba e0 00 00 00       	mov    edx,0xe0
+  2c:	49 89 fe             	mov    r14,rdi
+  2f:	48 89 df             	mov    rdi,rbx
+  32:	49 89 f7             	mov    r15,rsi
+  35:	48 89 c6             	mov    rsi,rax
+  38:	ff 15 00 00 00 00    	call   QWORD PTR [rip+0x0]        # 3e <adapter_c+0x3e>
+			3a: R_X86_64_GOTPCREL	memcpy-0x4
+  3e:	4c 89 ff             	mov    rdi,r15
+  41:	4c 89 f6             	mov    rsi,r14
+  44:	48 89 da             	mov    rdx,rbx
+  47:	ff 15 00 00 00 00    	call   QWORD PTR [rip+0x0]        # 4d <adapter_c+0x4d>
+			49: R_X86_64_GOTPCREL	handler_c-0x4
+  4d:	48 81 c4 e0 00 00 00 	add    rsp,0xe0
+  54:	5b                   	pop    rbx
+  55:	41 5e                	pop    r14
+  57:	41 5f                	pop    r15
+  59:	c3                   	ret

@@ -1,0 +1,30 @@
+$ python3 -B research/work-items/RE-011-i3922-api-error-convert/verify.py --rebuild
+RE-011-i3922-api-error-convert a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+rustc 1.95.0 (59807616e 2026-04-14)
+rejected default LLVM (290 B, extent differs)
+rejected common sinking (288 B, extent differs)
+rejected memory dependencies (290 B, extent differs)
+rejected wrong missing-IP code (284 B, non-relocation offsets [151])
+rejected shared immutable input (292 B, extent differs)
+rejected opcode
+rejected truncation
+rejected masked callees exchanged
+rejected table arms exchanged
+rejected missing unwind row
+PASS 0x1705060..0x170517c 284 B raw=257 non-reloc diffs=0 relocations=7 destinations=6
+jump offsets [50, 150, 124, 131] LSDA rows [[103, 67, 254], [170, 92, 0], [262, 8, 278], [270, 14, 0]]
+$ python3 -B research/work-items/RE-011-i3922-api-error-convert/verify.py --rebuild
+RE-011-i3922-api-error-convert a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+rustc 1.95.0 (59807616e 2026-04-14)
+rejected default LLVM (290 B, extent differs)
+rejected common sinking (288 B, extent differs)
+rejected memory dependencies (290 B, extent differs)
+rejected wrong missing-IP code (284 B, non-relocation offsets [151])
+rejected shared immutable input (292 B, extent differs)
+rejected opcode
+rejected truncation
+rejected masked callees exchanged
+rejected table arms exchanged
+rejected missing unwind row
+PASS 0x1705060..0x170517c 284 B raw=257 non-reloc diffs=0 relocations=7 destinations=6
+jump offsets [50, 150, 124, 131] LSDA rows [[103, 67, 254], [170, 92, 0], [262, 8, 278], [270, 14, 0]]

@@ -1,0 +1,10 @@
+Command: make -j2 doctor verify > work/worker41-doctor-verify.log 2>&1
+Baseline: b659f4b9efc79b7f76fd80ae79360d08b696bdea
+Doctor: analysis_ready=true; exact_rebuild_ready=false
+Valid signature: artifacts/node/115/hl-node
+Valid signature: artifacts/visor/captured/hl-visor
+Pinned upstream binary, signature and public key match.
+Verified 39 imported files and all pinned source repositories.
+verify_packets: Packet file digest mismatch: src/clearinghouse/src/margin_tiers.rs
+make: *** [Makefile:14: verify] Error 1
+Overall make exit: 2. Existing source/packet not changed; no bypass.

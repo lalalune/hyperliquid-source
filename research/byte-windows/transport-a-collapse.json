@@ -1,0 +1,32 @@
+{
+  "schema_version": 1,
+  "windows": [
+    {
+      "id": "node115-transport-a-collapse-477c6b0",
+      "label": "Vec<(String, WriterDelay)>::dedup_by in delay report (0x477c6b0)",
+      "component": "transport",
+      "dependency": "rust-alloc",
+      "target": "node115",
+      "start": 74958512,
+      "end": 74958962,
+      "target_body_sha256": "b0987b9ef27e2a4b9c96ac6cf4dbc2b7f64d2adc455e4179c23f335635f59e14",
+      "source": {
+        "path": "research/work-items/RE-012-i3911-a-collapse/rebuilt.hex",
+        "encoding": "hex",
+        "offset": 0,
+        "length": 450,
+        "body_sha256": "3f6df1aa32719ca2971adceb012a539878641037cc265b91e843493aaacb7290"
+      },
+      "source_kind": "Rust 1.95.0 alloc monomorphization",
+      "boundary_basis": "Complete #115 FDE and STT_FUNC selected by collapse_report_runs relocation. Both bcmp imports and both jemalloc deallocations verified.",
+      "evidence": "research/work-items/RE-012-i3911-a-collapse/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-012-i3911-a-collapse/records.json",
+        "pointer": [
+          "record",
+          "relocations"
+        ]
+      }
+    }
+  ]
+}

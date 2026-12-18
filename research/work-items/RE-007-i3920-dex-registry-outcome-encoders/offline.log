@@ -1,0 +1,112 @@
+$ verify.py --rebuild
+RE-007-i3920-dex-registry-outcome-encoders a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 capstone 5.0.7
+rustc 1.95.0 (59807616e 2026-04-14) -C save-temps
+two clean builds agree 82ef85622c4252dd508ee34708385b564c19c3db6f8f85ab1bf9096cef1605a8
+23 windows, 12246 bytes, 12 distinct bodies, raw equal 11089 bytes, relocation fields 1184 bytes, whole windows raw equal 0
+  0x2908e60   432 raw   376 fields  14 node115-fp-i3920-outcome-args-2908e60
+      +0x84 -> 0x25e8750 callee differs: node 1184 bytes, probe 1270: _ZN3rmp6encode3str9write_str17h44609d780366341cE
+      +0x9d -> 0x25e9c70 callee differs: node 658 bytes, probe 1966: _ZN3rmp6encode4uint10write_uint17he840447e701efea3E
+      +0xc6 -> 0x25e8750 callee differs: node 1184 bytes, probe 1270: _ZN3rmp6encode3str9write_str17h44609d780366341cE
+      +0xfa -> 0x25e8750 callee differs: node 1184 bytes, probe 1270: _ZN3rmp6encode3str9write_str17h44609d780366341cE
+      +0x110 -> 0x25e8750 callee differs: node 1184 bytes, probe 1270: _ZN3rmp6encode3str9write_str17h44609d780366341cE
+      +0x131 -> 0x25e8750 callee differs: node 1184 bytes, probe 1270: _ZN3rmp6encode3str9write_str17h44609d780366341cE
+      +0x155 -> 0x2276c90 callee differs: node 264 bytes, probe 314: _ZN102_$LT$$RF$mut$u20$rmp_serde..encode..Serializer$LT$W$C$C$GT$$u20$as$u20$serde_core..s
+  0x44bf7f0   432 raw   376 fields  14 node115-fp-i3920-outcome-args-44bf7f0
+      +0x9d -> 0x3d517e0 callee differs: node 626 bytes, probe 1966: _ZN3rmp6encode4uint10write_uint17he840447e701efea3E
+      +0x155 -> 0x419e5f0 callee differs: node 264 bytes, probe 314: _ZN102_$LT$$RF$mut$u20$rmp_serde..encode..Serializer$LT$W$C$C$GT$$u20$as$u20$serde_core..s
+  0x2908b30   812 raw   756 fields  14 node115-fp-i3920-outcome-args-2908b30
+      +0xa0 -> 0x25e9f10 callee differs: node 901 bytes, probe 926: _ZN3rmp6encode4uint10write_uint17hc037959cf467867fE
+      +0x13b -> 0x25e8bf0 callee differs: node 650 bytes, probe 532: _ZN3rmp6encode3str9write_str17h1aed0c83a8595213E
+      +0x155 -> 0x25e8bf0 callee differs: node 650 bytes, probe 532: _ZN3rmp6encode3str9write_str17h1aed0c83a8595213E
+      +0x1c9 -> 0x22771c0 callee differs: node 330 bytes, probe 350: _ZN102_$LT$$RF$mut$u20$rmp_serde..encode..Serializer$LT$W$C$C$GT$$u20$as$u20$serde_core..s
+  0x44bf4c0   812 raw   756 fields  14 node115-fp-i3920-outcome-args-44bf4c0
+      +0xa0 -> 0x3d51450 callee differs: node 901 bytes, probe 926: _ZN3rmp6encode4uint10write_uint17hc037959cf467867fE
+      +0x1c9 -> 0x419f010 callee differs: node 330 bytes, probe 350: _ZN102_$LT$$RF$mut$u20$rmp_serde..encode..Serializer$LT$W$C$C$GT$$u20$as$u20$serde_core..s
+  0x2909480   551 raw   475 fields  19 node115-fp-i3920-register-question-2909480
+      +0x84 -> 0x25e8750 callee differs: node 1184 bytes, probe 1270: _ZN3rmp6encode3str9write_str17h44609d780366341cE
+      +0x9d -> 0x25e9c70 callee differs: node 658 bytes, probe 1966: _ZN3rmp6encode4uint10write_uint17he840447e701efea3E
+      +0xc6 -> 0x25e8750 callee differs: node 1184 bytes, probe 1270: _ZN3rmp6encode3str9write_str17h44609d780366341cE
+      +0xfe -> 0x25e8750 callee differs: node 1184 bytes, probe 1270: _ZN3rmp6encode3str9write_str17h44609d780366341cE
+      +0x118 -> 0x25e8750 callee differs: node 1184 bytes, probe 1270: _ZN3rmp6encode3str9write_str17h44609d780366341cE
+      +0x13d -> 0x25e8750 callee differs: node 1184 bytes, probe 1270: _ZN3rmp6encode3str9write_str17h44609d780366341cE
+      +0x171 -> 0x25e8750 callee differs: node 1184 bytes, probe 1270: _ZN3rmp6encode3str9write_str17h44609d780366341cE
+      +0x187 -> 0x25e8750 callee differs: node 1184 bytes, probe 1270: _ZN3rmp6encode3str9write_str17h44609d780366341cE
+      +0x1a8 -> 0x25e8750 callee differs: node 1184 bytes, probe 1270: _ZN3rmp6encode3str9write_str17h44609d780366341cE
+      +0x1cc -> 0x22755b0 callee differs: node 1152 bytes, probe 728: _ZN102_$LT$$RF$mut$u20$rmp_serde..encode..Serializer$LT$W$C$C$GT$$u20$as$u20$serde_core..s
+  0x44bfe10   551 raw   475 fields  19 node115-fp-i3920-register-question-44bfe10
+      +0x9d -> 0x3d517e0 callee differs: node 626 bytes, probe 1966: _ZN3rmp6encode4uint10write_uint17he840447e701efea3E
+      +0x1cc -> 0x419a670 callee differs: node 1062 bytes, probe 728: _ZN102_$LT$$RF$mut$u20$rmp_serde..encode..Serializer$LT$W$C$C$GT$$u20$as$u20$serde_core..s
+  0x29090a0   983 raw   895 fields  22 node115-fp-i3920-register-question-29090a0
+      +0xa4 -> 0x25e9f10 callee differs: node 901 bytes, probe 926: _ZN3rmp6encode4uint10write_uint17hc037959cf467867fE
+      +0x144 -> 0x25e8bf0 callee differs: node 650 bytes, probe 532: _ZN3rmp6encode3str9write_str17h1aed0c83a8595213E
+      +0x15e -> 0x25e8bf0 callee differs: node 650 bytes, probe 532: _ZN3rmp6encode3str9write_str17h1aed0c83a8595213E
+      +0x1e2 -> 0x25e8bf0 callee differs: node 650 bytes, probe 532: _ZN3rmp6encode3str9write_str17h1aed0c83a8595213E
+      +0x1f8 -> 0x25e8bf0 callee differs: node 650 bytes, probe 532: _ZN3rmp6encode3str9write_str17h1aed0c83a8595213E
+      +0x219 -> 0x25e8bf0 callee differs: node 650 bytes, probe 532: _ZN3rmp6encode3str9write_str17h1aed0c83a8595213E
+      +0x23f -> 0x2272770 callee differs: node 1180 bytes, probe 728: _ZN102_$LT$$RF$mut$u20$rmp_serde..encode..Serializer$LT$W$C$C$GT$$u20$as$u20$serde_core..s
+  0x44bfa30   983 raw   895 fields  22 node115-fp-i3920-register-question-44bfa30
+      +0xa4 -> 0x3d51450 callee differs: node 901 bytes, probe 926: _ZN3rmp6encode4uint10write_uint17hc037959cf467867fE
+      +0x23f -> 0x419c5c0 callee differs: node 1157 bytes, probe 728: _ZN102_$LT$$RF$mut$u20$rmp_serde..encode..Serializer$LT$W$C$C$GT$$u20$as$u20$serde_core..s
+  0x2909b00   309 raw   273 fields   9 node115-fp-i3920-template-instance-2909b00
+      +0x84 -> 0x25e8750 callee differs: node 1184 bytes, probe 1270: _ZN3rmp6encode3str9write_str17h44609d780366341cE
+      +0x9a -> 0x25e8750 callee differs: node 1184 bytes, probe 1270: _ZN3rmp6encode3str9write_str17h44609d780366341cE
+      +0xbb -> 0x25e8750 callee differs: node 1184 bytes, probe 1270: _ZN3rmp6encode3str9write_str17h44609d780366341cE
+      +0xdf -> 0x2270cf0 callee differs: node 306 bytes, probe 728: _ZN102_$LT$$RF$mut$u20$rmp_serde..encode..Serializer$LT$W$C$C$GT$$u20$as$u20$serde_core..s
+  0x44c0490   309 raw   274 fields   9 node115-fp-i3920-template-instance-44c0490
+      +0xdf -> 0x41a1950 callee differs: node 306 bytes, probe 728: _ZN102_$LT$$RF$mut$u20$rmp_serde..encode..Serializer$LT$W$C$C$GT$$u20$as$u20$serde_core..s
+  0x29096b0   523 raw   491 fields   8 node115-fp-i3920-template-instance-29096b0
+      +0x90 -> 0x25e8bf0 callee differs: node 650 bytes, probe 532: _ZN3rmp6encode3str9write_str17h1aed0c83a8595213E
+      +0x112 -> 0x226b570 callee differs: node 306 bytes, probe 728: _ZN102_$LT$$RF$mut$u20$rmp_serde..encode..Serializer$LT$W$C$C$GT$$u20$as$u20$serde_core..s
+  0x44c0040   523 raw   491 fields   8 node115-fp-i3920-template-instance-44c0040
+      +0x112 -> 0x419a200 callee differs: node 306 bytes, probe 728: _ZN102_$LT$$RF$mut$u20$rmp_serde..encode..Serializer$LT$W$C$C$GT$$u20$as$u20$serde_core..s
+  0x50cbd40   523 raw   498 fields   8 node115-fp-i3920-template-instance-50cbd40
+      +0x90 -> 0x57cf5d0 callee differs: node 650 bytes, probe 532: _ZN3rmp6encode3str9write_str17h1aed0c83a8595213E
+      +0x112 -> 0x52f5720 callee differs: node 306 bytes, probe 728: _ZN102_$LT$$RF$mut$u20$rmp_serde..encode..Serializer$LT$W$C$C$GT$$u20$as$u20$serde_core..s
+  0x2f16a00   378 raw   330 fields  12 node115-fp-i3920-outcome-meta-json-2f16a00
+      +0xc6 -> 0x2ec9150 callee differs: node 648 bytes, probe 648: _ZN10serde_core3ser12SerializeMap15serialize_entry17h2878ab5a6481c80eE
+      +0xf4 -> 0x2ebfd30 callee differs: node 384 bytes, probe 384: _ZN10serde_core3ser12SerializeMap15serialize_entry17h8dd2cb208ef6ef21E
+  0x2f16b80   514 raw   442 fields  18 node115-fp-i3920-outcome-spec-json-2f16b80
+      +0x77 -> 0x2ebb830 callee differs: node 387 bytes, probe 501: _ZN10serde_core3ser12SerializeMap15serialize_entry17h9d2024214345b3f6E
+      +0xf7 -> 0x2ebe140 callee differs: node 384 bytes, probe 524: _ZN10serde_core3ser12SerializeMap15serialize_entry17he84dab9d3cbfa9c8E
+      +0x122 -> 0x2ec25a0 callee differs: node 532 bytes, probe 547: _ZN10serde_core3ser12SerializeMap15serialize_entry17h038ac5d2bda6919dE
+      +0x17c -> 0x2ebfd30 callee differs: node 384 bytes, probe 384: _ZN10serde_core3ser12SerializeMap15serialize_entry17h8dd2cb208ef6ef21E
+  0x2f16d90   514 raw   442 fields  18 node115-fp-i3920-outcome-spec-json-2f16d90
+      +0x77 -> 0x2ebb830 callee differs: node 387 bytes, probe 501: _ZN10serde_core3ser12SerializeMap15serialize_entry17h9d2024214345b3f6E
+      +0xf7 -> 0x2ebe140 callee differs: node 384 bytes, probe 524: _ZN10serde_core3ser12SerializeMap15serialize_entry17he84dab9d3cbfa9c8E
+      +0x122 -> 0x2ec25a0 callee differs: node 532 bytes, probe 547: _ZN10serde_core3ser12SerializeMap15serialize_entry17h038ac5d2bda6919dE
+      +0x17c -> 0x2ebfd30 callee differs: node 384 bytes, probe 384: _ZN10serde_core3ser12SerializeMap15serialize_entry17h8dd2cb208ef6ef21E
+  0x2752810   844 raw   742 fields  26 node115-fp-i3920-reference-oracle-configs-2752810
+      +0x8d -> 0x25e8750 callee differs: node 1184 bytes, probe 1270: _ZN3rmp6encode3str9write_str17h44609d780366341cE
+      +0x138 -> 0x25e8750 callee differs: node 1184 bytes, probe 1270: _ZN3rmp6encode3str9write_str17h44609d780366341cE
+      +0x173 -> 0x25e8750 callee differs: node 1184 bytes, probe 1270: _ZN3rmp6encode3str9write_str17h44609d780366341cE
+      +0x1ab -> 0x25e8750 callee differs: node 1184 bytes, probe 1270: _ZN3rmp6encode3str9write_str17h44609d780366341cE
+      +0x1c5 -> 0x25e9c70 callee differs: node 658 bytes, probe 1966: _ZN3rmp6encode4uint10write_uint17he840447e701efea3E
+      +0x1fb -> 0x25e8750 callee differs: node 1184 bytes, probe 1270: _ZN3rmp6encode3str9write_str17h44609d780366341cE
+      +0x213 -> 0x25e85a0 callee differs: node 417 bytes, probe 417: _ZN3rmp6encode3dec9write_f6417h118ea0371da0567eE
+      +0x23d -> 0x25e8750 callee differs: node 1184 bytes, probe 1270: _ZN3rmp6encode3str9write_str17h44609d780366341cE
+      +0x2ba -> 0x25e8750 callee differs: node 1184 bytes, probe 1270: _ZN3rmp6encode3str9write_str17h44609d780366341cE
+      +0x2d0 -> 0x2d57470 callee differs: node 219 bytes, probe 286: _ZN3ser4wire3kto1_93_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$ser..wire..kto..C
+  0x2751fa0  1459 raw  1353 fields  27 node115-fp-i3920-reference-oracle-configs-2751fa0
+      +0x228 -> 0x25e9f10 callee differs: node 901 bytes, probe 926: _ZN3rmp6encode4uint10write_uint17hc037959cf467867fE
+      +0x268 -> 0x25e8bf0 callee differs: node 650 bytes, probe 532: _ZN3rmp6encode3str9write_str17h1aed0c83a8595213E
+      +0x2b7 -> 0x25e8bf0 callee differs: node 650 bytes, probe 532: _ZN3rmp6encode3str9write_str17h1aed0c83a8595213E
+      +0x326 -> 0x25e8bf0 callee differs: node 650 bytes, probe 532: _ZN3rmp6encode3str9write_str17h1aed0c83a8595213E
+      +0x33c -> 0x2d56a10 callee differs: node 219 bytes, probe 507: _ZN3ser4wire3kto1_93_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$ser..wire..kto..C
+  0x22e6f10   163 raw   154 fields   3 node115-fp-i3920-string-pair-22e6f10
+      +0x3f -> 0x25e8bf0 callee differs: node 650 bytes, probe 532: _ZN3rmp6encode3str9write_str17h1aed0c83a8595213E
+      +0x55 -> 0x25e8bf0 callee differs: node 650 bytes, probe 532: _ZN3rmp6encode3str9write_str17h1aed0c83a8595213E
+  0x3675c30   163 raw   154 fields   3 node115-fp-i3920-string-pair-3675c30
+  0x22e6fc0   156 raw   147 fields   3 node115-fp-i3920-string-pair-22e6fc0
+      +0x47 -> 0x25e8750 callee differs: node 1184 bytes, probe 1270: _ZN3rmp6encode3str9write_str17h44609d780366341cE
+      +0x5d -> 0x25e8750 callee differs: node 1184 bytes, probe 1270: _ZN3rmp6encode3str9write_str17h44609d780366341cE
+  0x3675b90   156 raw   147 fields   3 node115-fp-i3920-string-pair-3675b90
+  0x50bc720   156 raw   147 fields   3 node115-fp-i3920-string-pair-50bc720
+      +0x2c -> 0x57ceba0 callee differs: node 735 bytes, probe 713: _ZN3rmp6encode15write_array_len17h2131dc6cbcea9b2eE
+      +0x47 -> 0x57cf860 callee differs: node 1201 bytes, probe 1270: _ZN3rmp6encode3str9write_str17h44609d780366341cE
+      +0x5d -> 0x57cf860 callee differs: node 1201 bytes, probe 1270: _ZN3rmp6encode3str9write_str17h44609d780366341cE
+    138 fields: callee body equal outside relocations
+     77 fields: constant bytes equal
+      2 fields: callee not in probe objects
+      1 fields: constant of unknown length, not compared
+rejected 11062 one-bit changes outside relocation fields
+PASS 23 registered windows agree with records.json

@@ -1,0 +1,93 @@
+{
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "records": [
+  {
+   "name": "Table::prefix_key",
+   "section": ".text._ZN10prefix_key5Table10prefix_key",
+   "start": 92030496,
+   "end": 92030736,
+   "bytes": 240,
+   "source_offset": 0,
+   "source_body_sha256": "d0f9e346c89eb4006ee532bbc29a56c1c04b1db2b0a69ef95212b97882a608b6",
+   "target_body_sha256": "a3e4d4cad526d773a5d2f82962edb33b03b8cd167e3a3572069523edd37744c2",
+   "raw_equal_bytes": 216,
+   "masked_bytes": 32,
+   "unmasked_equal": true,
+   "relocations_bound": 8,
+   "relocations": [
+    {
+     "offset": 27,
+     "type": 9,
+     "addend": -4,
+     "symbol": "_RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error",
+     "destination": "0x64df498",
+     "bound": true,
+     "resolution": ".rela.dyn RELATIVE to registered window node115-std-141e264"
+    },
+    {
+     "offset": 45,
+     "type": 9,
+     "addend": -4,
+     "symbol": "_rjem_malloc",
+     "destination": "0x64df480",
+     "bound": true,
+     "resolution": ".rela.dyn RELATIVE to registered window node115-native-w3-tls-0315"
+    },
+    {
+     "offset": 82,
+     "type": 9,
+     "addend": -4,
+     "symbol": "memcpy",
+     "destination": "0x64df508",
+     "bound": true,
+     "resolution": ".rela.dyn GLOB_DAT memcpy"
+    },
+    {
+     "offset": 167,
+     "type": 4,
+     "addend": -4,
+     "symbol": "_ZN61_$LT$$u5b$V$u5d$$u20$as$u20$alloc..slice..Concat$LT$T$GT$$GT$6concat17h393b4dd1e16409d2E",
+     "destination": "0x5b3df10",
+     "bound": true,
+     "resolution": "registered window node115-rsc-5b3df10"
+    },
+    {
+     "offset": 186,
+     "type": 9,
+     "addend": -4,
+     "symbol": "_rjem_sdallocx",
+     "destination": "0x64df4a0",
+     "bound": true,
+     "resolution": ".rela.dyn RELATIVE to registered window node115-native-w3-tls-0320"
+    },
+    {
+     "offset": 215,
+     "type": 9,
+     "addend": -4,
+     "symbol": "_RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error",
+     "destination": "0x64df498",
+     "bound": true,
+     "resolution": ".rela.dyn RELATIVE to registered window node115-std-141e264"
+    },
+    {
+     "offset": 228,
+     "type": 4,
+     "addend": -4,
+     "symbol": ".text._ZN4core3ptr67drop_in_place$LT$$u5b$alloc..vec..Vec$LT$u8$GT$$u3b$$u20$2$u5d$$GT$17h78e7d4a2278ed14bE",
+     "destination": "0x57d8780",
+     "bound": true,
+     "resolution": "registered window node115-fde-twin-57d8780"
+    },
+    {
+     "offset": 236,
+     "type": 4,
+     "addend": -4,
+     "symbol": "_Unwind_Resume",
+     "destination": "0x63f0a50",
+     "bound": true,
+     "resolution": ".plt stub of JUMP_SLOT _Unwind_Resume"
+    }
+   ]
+  }
+ ]
+}

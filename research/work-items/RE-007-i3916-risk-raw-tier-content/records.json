@@ -1,0 +1,260 @@
+{
+  "component": "risk",
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "start": 87423536,
+  "end": 87423922,
+  "caller": 83794305,
+  "source_sha256": "95b70bc0183dfed0504c5d236e1a68df3279f14ae81c1946d7ba2c3776cefce6",
+  "target_body_sha256": "65821c5555ae3d20a234af192a37bb57abedfcdd2b1182932e83c0292e4024da",
+  "raw_equal": 329,
+  "non_relocation_equal": 326,
+  "differing_offsets": [
+    24,
+    25,
+    26,
+    27,
+    49,
+    50,
+    51,
+    52,
+    83,
+    84,
+    85,
+    86,
+    99,
+    100,
+    101,
+    102,
+    115,
+    116,
+    117,
+    118,
+    131,
+    132,
+    133,
+    134,
+    190,
+    191,
+    192,
+    225,
+    226,
+    227,
+    228,
+    287,
+    288,
+    289,
+    290,
+    298,
+    299,
+    300,
+    306,
+    307,
+    308,
+    309,
+    333,
+    334,
+    335,
+    368,
+    369,
+    370,
+    371,
+    376,
+    377,
+    378,
+    379,
+    382,
+    383,
+    384,
+    385
+  ],
+  "got": {
+    "0x64df480": "0x6355830",
+    "0x64df4a0": "0x635de30",
+    "0x64df498": "0x141e264",
+    "0x64df4c0": "0x1680cab"
+  },
+  "relocations": [
+    {
+      "offset": 24,
+      "width": 4,
+      "kind": 9,
+      "addend": -4
+    },
+    {
+      "offset": 49,
+      "width": 4,
+      "kind": 2,
+      "addend": -4
+    },
+    {
+      "offset": 83,
+      "width": 4,
+      "kind": 2,
+      "addend": -4
+    },
+    {
+      "offset": 99,
+      "width": 4,
+      "kind": 4,
+      "addend": -4
+    },
+    {
+      "offset": 115,
+      "width": 4,
+      "kind": 2,
+      "addend": -4
+    },
+    {
+      "offset": 131,
+      "width": 4,
+      "kind": 4,
+      "addend": -4
+    },
+    {
+      "offset": 190,
+      "width": 4,
+      "kind": 4,
+      "addend": -4
+    },
+    {
+      "offset": 225,
+      "width": 4,
+      "kind": 9,
+      "addend": -4
+    },
+    {
+      "offset": 287,
+      "width": 4,
+      "kind": 9,
+      "addend": -4
+    },
+    {
+      "offset": 298,
+      "width": 4,
+      "kind": 4,
+      "addend": -4
+    },
+    {
+      "offset": 306,
+      "width": 4,
+      "kind": 9,
+      "addend": -4
+    },
+    {
+      "offset": 333,
+      "width": 4,
+      "kind": 4,
+      "addend": -4
+    },
+    {
+      "offset": 368,
+      "width": 4,
+      "kind": 9,
+      "addend": -4
+    },
+    {
+      "offset": 376,
+      "width": 4,
+      "kind": 4,
+      "addend": -4
+    },
+    {
+      "offset": 382,
+      "width": 4,
+      "kind": 9,
+      "addend": -4
+    }
+  ],
+  "bindings": [
+    {
+      "offset": 24,
+      "target": 105772160,
+      "reference": "_rjem_malloc",
+      "built_helper_size": null
+    },
+    {
+      "offset": 49,
+      "target": 9588209,
+      "reference": "RawMarginTier",
+      "built_helper_size": null
+    },
+    {
+      "offset": 83,
+      "target": 9588222,
+      "reference": "lowerBound",
+      "built_helper_size": null
+    },
+    {
+      "offset": 99,
+      "target": 83823968,
+      "reference": "<serde::private::ser::content::SerializeStruct<serde_json::error::Error> as serde_core::ser::SerializeStruct>::serialize_field::<tier_content::Unvalidated<u64>>",
+      "built_helper_size": 241
+    },
+    {
+      "offset": 115,
+      "target": 9588232,
+      "reference": "maxLeverage",
+      "built_helper_size": null
+    },
+    {
+      "offset": 131,
+      "target": 83823056,
+      "reference": "<serde::private::ser::content::SerializeStruct<serde_json::error::Error> as serde_core::ser::SerializeStruct>::serialize_field::<tier_content::Unvalidated<tier_content::MaxLeverage>>",
+      "built_helper_size": 241
+    },
+    {
+      "offset": 190,
+      "target": 95552144,
+      "reference": "core::ptr::drop_in_place::<serde::private::ser::content::Content>",
+      "built_helper_size": 507
+    },
+    {
+      "offset": 225,
+      "target": 105772192,
+      "reference": "_rjem_sdallocx",
+      "built_helper_size": null
+    },
+    {
+      "offset": 287,
+      "target": 105772184,
+      "reference": "alloc::raw_vec::handle_error",
+      "built_helper_size": null
+    },
+    {
+      "offset": 298,
+      "target": 87937456,
+      "reference": "core::ptr::drop_in_place::<serde::private::ser::content::SerializeStruct<serde_json::error::Error>>",
+      "built_helper_size": 94
+    },
+    {
+      "offset": 306,
+      "target": 105772224,
+      "reference": "core::panicking::panic_in_cleanup",
+      "built_helper_size": null
+    },
+    {
+      "offset": 333,
+      "target": 95552144,
+      "reference": "core::ptr::drop_in_place::<serde::private::ser::content::Content>",
+      "built_helper_size": 507
+    },
+    {
+      "offset": 368,
+      "target": 105772192,
+      "reference": "_rjem_sdallocx",
+      "built_helper_size": null
+    },
+    {
+      "offset": 376,
+      "target": 104794704,
+      "reference": "_Unwind_Resume",
+      "built_helper_size": null
+    },
+    {
+      "offset": 382,
+      "target": 105772224,
+      "reference": "core::panicking::panic_in_cleanup",
+      "built_helper_size": null
+    }
+  ]
+}

@@ -1,0 +1,45 @@
+{
+  "base": "2e068446739e6ef1ffb577b2d4774b5cbfa41ed2",
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "component_record": {
+    "id": "abci",
+    "name": "Block execution and state",
+    "patterns": [
+      "l1/abci/*"
+    ],
+    "depends_on": [
+      "exchange",
+      "storage",
+      "serialization"
+    ],
+    "scope": "Block application, state roots and checkpoint handoff",
+    "first_task": "Bind begin/action/end-block call paths and state-root inputs for #115.",
+    "artifact": "node115",
+    "implementation_paths": [
+      "src/node115-abci",
+      "src/node115-abci-blake3",
+      "src/node115-abci-checkpoint-replay-fixture",
+      "src/node115-digest-reference-handoff",
+      "src/node115-digest-support-gate",
+      "src/node115-digest-vote-admission",
+      "src/node115-raw-history-retention",
+      "src/node115-context-encoder"
+    ]
+  },
+  "reused_mit_sources": {
+    "src/node115-digest-vote-admission/history.rs": "f3a3922ca50c286bbb5decc4329e5b9cf1e9ae7f7f1406b9cfe3d74bd276d045",
+    "research/work-items/RE-009-node115-abci-history-split-off/probe/alloc.rs": "42d7d96cf1d5ebbc747b37ff7c507a649a73abf6274a961bf118a896fcb7f38a"
+  },
+  "overlapping_registered_windows": [],
+  "seed_record": {
+    "binary_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+    "status": "No inferred reference-address seeds. Use node115 work-item records and its authenticated FDE index.",
+    "items": []
+  },
+  "native_record": {
+    "start": "0x2376960",
+    "end": "0x2376ca2",
+    "file_offset": "0x2375960",
+    "body_sha256": "33b965c1eeba56d02ab29fcf53efc064c1ef437123a78a1cfb7e0f3f56991f67"
+  }
+}

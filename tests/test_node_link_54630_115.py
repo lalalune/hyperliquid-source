@@ -288,3 +288,17 @@ def test_bool_count_anchor_and_slot_raise():
         pass
     else:
         raise AssertionError("bool slot value accepted")
+
+
+def test_null_qword_out_pair_second_element_not_freed():
+    # The out pair's second element is a pointer qword freed with
+    # delete[] only when non-null: a plain 0 (or 2**64 wrapping to
+    # it) is the null that frees nothing, exactly like None, while
+    # an opaque token still frees.
+    for null_qword in (0, 2 ** 64, None):
+        chain = _chain([("A", _handler("A", freed_ptr=null_qword))]
+                       + [(t, _handler(t)) for t in "BCDE"])
+        holder, tail = _holder(chain)
+        node = link_node(holder, 0x41, 1)
+        assert node is not None
+        assert holder.freed == [], null_qword

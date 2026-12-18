@@ -13,7 +13,7 @@ use node115_orderbook::{
 use std::collections::BTreeSet;
 use OrderError::InvalidLayout;
 
-#[derive(Debug, PartialEq, Eq)]
+#[derive(Clone, Debug, PartialEq, Eq)]
 pub struct PerpRemoval {
     pub asset: PerpAsset,
     pub order: OrderRecord,

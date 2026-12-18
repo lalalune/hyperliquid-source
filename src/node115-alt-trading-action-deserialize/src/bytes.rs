@@ -126,3 +126,42 @@ impl<'de> Deserialize<'de> for U256 {
         Ok(U256(bytes[0..wrote].into()))
     }
 }
+
+/// Byte string in a shared buffer: hexadecimal text or raw bytes, read like the Bytes of alloy-primitives 1.7.3.
+#[derive(Clone, PartialEq, Eq)]
+pub struct EvmBytes(pub ::bytes::Bytes);
+impl<'de> Deserialize<'de> for EvmBytes {
+    #[inline]
+    fn deserialize<D: Deserializer<'de>>(d: D) -> Result<Self, D::Error> {
+        struct BytesVisitor;
+        impl<'de> Visitor<'de> for BytesVisitor {
+            type Value = EvmBytes;
+            fn expecting(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+                f.write_str("a variable number of bytes represented as a hex string, an array of u8, or raw bytes")
+            }
+            fn visit_bytes<E: de::Error>(self, v: &[u8]) -> Result<EvmBytes, E> {
+                Ok(EvmBytes(v.to_vec().into()))
+            }
+            fn visit_byte_buf<E: de::Error>(self, v: Vec<u8>) -> Result<EvmBytes, E> {
+                Ok(EvmBytes(v.into()))
+            }
+            fn visit_seq<A: SeqAccess<'de>>(self, mut seq: A) -> Result<EvmBytes, A::Error> {
+                let mut bytes = Vec::with_capacity(seq.size_hint().unwrap_or(0));
+                while let Some(byte) = seq.next_element()? {
+                    bytes.push(byte);
+                }
+                Ok(EvmBytes(bytes.into()))
+            }
+            fn visit_str<E: de::Error>(self, v: &str) -> Result<EvmBytes, E> {
+                const_hex::decode(v)
+                    .map_err(|_| de::Error::invalid_value(de::Unexpected::Str(v), &"a valid hex string"))
+                    .map(|v| EvmBytes(v.into()))
+            }
+        }
+        if d.is_human_readable() {
+            d.deserialize_any(BytesVisitor)
+        } else {
+            d.deserialize_byte_buf(BytesVisitor)
+        }
+    }
+}

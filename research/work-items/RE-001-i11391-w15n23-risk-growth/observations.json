@@ -1,0 +1,1111 @@
+{
+  "target_digest": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "fde_ranges": {
+    "0x59630a0": 100,
+    "0x5963260": 100,
+    "0x5963650": 233
+  },
+  "target": {
+    "calibration": {
+      "size": 100,
+      "sha256": "04ae92c671d6a2b1d705f0186f35547d2540a5b5a69cb8d327882555236b1e1c",
+      "hex": "4156534883ec184889fb488b37488d04364883f80541be040000004c0f43f0488b57084889e741b80800000041b9b80200004c89f1e876050000833c24017414488b442408488943084c89334883c4185b415ec3488b7c2408488b742410ff1594c3b700",
+      "disassembly": [
+        "0x59630a0: 4156 push r14",
+        "0x59630a2: 53 push rbx",
+        "0x59630a3: 4883ec18 sub rsp, 0x18",
+        "0x59630a7: 4889fb mov rbx, rdi",
+        "0x59630aa: 488b37 mov rsi, qword ptr [rdi]",
+        "0x59630ad: 488d0436 lea rax, [rsi + rsi]",
+        "0x59630b1: 4883f805 cmp rax, 5",
+        "0x59630b5: 41be04000000 mov r14d, 4",
+        "0x59630bb: 4c0f43f0 cmovae r14, rax",
+        "0x59630bf: 488b5708 mov rdx, qword ptr [rdi + 8]",
+        "0x59630c3: 4889e7 mov rdi, rsp",
+        "0x59630c6: 41b808000000 mov r8d, 8",
+        "0x59630cc: 41b9b8020000 mov r9d, 0x2b8",
+        "0x59630d2: 4c89f1 mov rcx, r14",
+        "0x59630d5: e876050000 call 0x5963650",
+        "0x59630da: 833c2401 cmp dword ptr [rsp], 1",
+        "0x59630de: 7414 je 0x59630f4",
+        "0x59630e0: 488b442408 mov rax, qword ptr [rsp + 8]",
+        "0x59630e5: 48894308 mov qword ptr [rbx + 8], rax",
+        "0x59630e9: 4c8933 mov qword ptr [rbx], r14",
+        "0x59630ec: 4883c418 add rsp, 0x18",
+        "0x59630f0: 5b pop rbx",
+        "0x59630f1: 415e pop r14",
+        "0x59630f3: c3 ret ",
+        "0x59630f4: 488b7c2408 mov rdi, qword ptr [rsp + 8]",
+        "0x59630f9: 488b742410 mov rsi, qword ptr [rsp + 0x10]",
+        "0x59630fe: ff1594c3b700 call qword ptr [rip + 0xb7c394]"
+      ]
+    },
+    "holdout": {
+      "size": 100,
+      "sha256": "4e1b8edd8545fecdfdbcabcfd45cf038d27b7557d18107570a5fa972d1e8ff9a",
+      "hex": "4156534883ec184889fb488b37488d04364883f80541be040000004c0f43f0488b57084889e741b80800000041b9880200004c89f1e8b6030000833c24017414488b442408488943084c89334883c4185b415ec3488b7c2408488b742410ff15d4c1b700",
+      "disassembly": [
+        "0x5963260: 4156 push r14",
+        "0x5963262: 53 push rbx",
+        "0x5963263: 4883ec18 sub rsp, 0x18",
+        "0x5963267: 4889fb mov rbx, rdi",
+        "0x596326a: 488b37 mov rsi, qword ptr [rdi]",
+        "0x596326d: 488d0436 lea rax, [rsi + rsi]",
+        "0x5963271: 4883f805 cmp rax, 5",
+        "0x5963275: 41be04000000 mov r14d, 4",
+        "0x596327b: 4c0f43f0 cmovae r14, rax",
+        "0x596327f: 488b5708 mov rdx, qword ptr [rdi + 8]",
+        "0x5963283: 4889e7 mov rdi, rsp",
+        "0x5963286: 41b808000000 mov r8d, 8",
+        "0x596328c: 41b988020000 mov r9d, 0x288",
+        "0x5963292: 4c89f1 mov rcx, r14",
+        "0x5963295: e8b6030000 call 0x5963650",
+        "0x596329a: 833c2401 cmp dword ptr [rsp], 1",
+        "0x596329e: 7414 je 0x59632b4",
+        "0x59632a0: 488b442408 mov rax, qword ptr [rsp + 8]",
+        "0x59632a5: 48894308 mov qword ptr [rbx + 8], rax",
+        "0x59632a9: 4c8933 mov qword ptr [rbx], r14",
+        "0x59632ac: 4883c418 add rsp, 0x18",
+        "0x59632b0: 5b pop rbx",
+        "0x59632b1: 415e pop r14",
+        "0x59632b3: c3 ret ",
+        "0x59632b4: 488b7c2408 mov rdi, qword ptr [rsp + 8]",
+        "0x59632b9: 488b742410 mov rsi, qword ptr [rsp + 0x10]",
+        "0x59632be: ff15d4c1b700 call qword ptr [rip + 0xb7c1d4]"
+      ]
+    }
+  },
+  "target_finish_grow": {
+    "size": 233,
+    "sha256": "2f2072b8150471eda3ff36a70d029b609d17a224f93abbabb08ef5dc22659896",
+    "hex": "41574156415453504c89c84d89c74989d04889fb48f7e14989c60f90c048b900000000000000804c29f94939ce0f97c108c141bc01000000740db8080000004531f6e98f0000004885f674374983ff110f92c04d39f70f96c184c87518f3490fbcd74885d2740e4c89c74c89f6ff15bdbeb700eb424c89c74c89f6ff15b7beb700eb344d85f6743f4983ff110f92c04d39f70f96c184c87515f3490fbcf74885f6740b4c89f7ff1594beb700eb094c89f7ff1579bdb7004885c0750e4c897b08b810000000eb0f4c89f848894308b8100000004531e44c8934034c89234883c4085b415c415e415fc3",
+    "disassembly": [
+      "0x5963650: 4157 push r15",
+      "0x5963652: 4156 push r14",
+      "0x5963654: 4154 push r12",
+      "0x5963656: 53 push rbx",
+      "0x5963657: 50 push rax",
+      "0x5963658: 4c89c8 mov rax, r9",
+      "0x596365b: 4d89c7 mov r15, r8",
+      "0x596365e: 4989d0 mov r8, rdx",
+      "0x5963661: 4889fb mov rbx, rdi",
+      "0x5963664: 48f7e1 mul rcx",
+      "0x5963667: 4989c6 mov r14, rax",
+      "0x596366a: 0f90c0 seto al",
+      "0x596366d: 48b90000000000000080 movabs rcx, 0x8000000000000000",
+      "0x5963677: 4c29f9 sub rcx, r15",
+      "0x596367a: 4939ce cmp r14, rcx",
+      "0x596367d: 0f97c1 seta cl",
+      "0x5963680: 08c1 or cl, al",
+      "0x5963682: 41bc01000000 mov r12d, 1",
+      "0x5963688: 740d je 0x5963697",
+      "0x596368a: b808000000 mov eax, 8",
+      "0x596368f: 4531f6 xor r14d, r14d",
+      "0x5963692: e98f000000 jmp 0x5963726",
+      "0x5963697: 4885f6 test rsi, rsi",
+      "0x596369a: 7437 je 0x59636d3",
+      "0x596369c: 4983ff11 cmp r15, 0x11",
+      "0x59636a0: 0f92c0 setb al",
+      "0x59636a3: 4d39f7 cmp r15, r14",
+      "0x59636a6: 0f96c1 setbe cl",
+      "0x59636a9: 84c8 test al, cl",
+      "0x59636ab: 7518 jne 0x59636c5",
+      "0x59636ad: f3490fbcd7 tzcnt rdx, r15",
+      "0x59636b2: 4885d2 test rdx, rdx",
+      "0x59636b5: 740e je 0x59636c5",
+      "0x59636b7: 4c89c7 mov rdi, r8",
+      "0x59636ba: 4c89f6 mov rsi, r14",
+      "0x59636bd: ff15bdbeb700 call qword ptr [rip + 0xb7bebd]",
+      "0x59636c3: eb42 jmp 0x5963707",
+      "0x59636c5: 4c89c7 mov rdi, r8",
+      "0x59636c8: 4c89f6 mov rsi, r14",
+      "0x59636cb: ff15b7beb700 call qword ptr [rip + 0xb7beb7]",
+      "0x59636d1: eb34 jmp 0x5963707",
+      "0x59636d3: 4d85f6 test r14, r14",
+      "0x59636d6: 743f je 0x5963717",
+      "0x59636d8: 4983ff11 cmp r15, 0x11",
+      "0x59636dc: 0f92c0 setb al",
+      "0x59636df: 4d39f7 cmp r15, r14",
+      "0x59636e2: 0f96c1 setbe cl",
+      "0x59636e5: 84c8 test al, cl",
+      "0x59636e7: 7515 jne 0x59636fe",
+      "0x59636e9: f3490fbcf7 tzcnt rsi, r15",
+      "0x59636ee: 4885f6 test rsi, rsi",
+      "0x59636f1: 740b je 0x59636fe",
+      "0x59636f3: 4c89f7 mov rdi, r14",
+      "0x59636f6: ff1594beb700 call qword ptr [rip + 0xb7be94]",
+      "0x59636fc: eb09 jmp 0x5963707",
+      "0x59636fe: 4c89f7 mov rdi, r14",
+      "0x5963701: ff1579bdb700 call qword ptr [rip + 0xb7bd79]",
+      "0x5963707: 4885c0 test rax, rax",
+      "0x596370a: 750e jne 0x596371a",
+      "0x596370c: 4c897b08 mov qword ptr [rbx + 8], r15",
+      "0x5963710: b810000000 mov eax, 0x10",
+      "0x5963715: eb0f jmp 0x5963726",
+      "0x5963717: 4c89f8 mov rax, r15",
+      "0x596371a: 48894308 mov qword ptr [rbx + 8], rax",
+      "0x596371e: b810000000 mov eax, 0x10",
+      "0x5963723: 4531e4 xor r12d, r12d",
+      "0x5963726: 4c893403 mov qword ptr [rbx + rax], r14",
+      "0x596372a: 4c8923 mov qword ptr [rbx], r12",
+      "0x596372d: 4883c408 add rsp, 8",
+      "0x5963731: 5b pop rbx",
+      "0x5963732: 415c pop r12",
+      "0x5963734: 415e pop r14",
+      "0x5963736: 415f pop r15",
+      "0x5963738: c3 ret "
+    ]
+  },
+  "edges": {
+    "0x5a180c1": {
+      "size": 6,
+      "sha256": "cdb1526a6f01b9cf3f01fd4703b25b2056ce4c05d6d752980dab37ce979a87df",
+      "hex": "ff1561d9ac00",
+      "disassembly": [
+        "0x5a180c1: ff1561d9ac00 call qword ptr [rip + 0xacd961]"
+      ]
+    },
+    "0x5a18481": {
+      "size": 6,
+      "sha256": "5ddd36a96cd89087693761c75d0ba03692ee851317dde8138b115215862299cc",
+      "hex": "ff15a1d5ac00",
+      "disassembly": [
+        "0x5a18481: ff15a1d5ac00 call qword ptr [rip + 0xacd5a1]"
+      ]
+    },
+    "growth_pointer": {
+      "slot": "0x64e5a28",
+      "addend": "0x59630a0"
+    },
+    "error_pointer": {
+      "slot": "0x64df498",
+      "addend": "0x141e264"
+    }
+  },
+  "flags": [
+    "--edition=2021",
+    "--crate-name=risk_growth",
+    "--crate-type=lib",
+    "--emit=obj",
+    "-Copt-level=3",
+    "-Coverflow-checks=yes",
+    "-Ccodegen-units=1",
+    "-Cpanic=unwind"
+  ],
+  "builds": {
+    "0": {
+      "functions": {
+        "_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$14grow_amortized17ha13d028c7602d098E": {
+          "size": 119,
+          "sha256": "a148d5f70b2cb68336de3abb6c41e9199e33c16cb33a215f6437aaba9affa7c0",
+          "hex": "4156534883ec184989c94989d04889fb48ffc6488b07488d0c004839ce480f46f14883fe0541be040000004c0f43f6488b57084889e74889c64c89f1e800000000803c24007412488b442408488b5424104883c4185b415ec3488b442408488943084c893348b801000000000000804883c4185b415ec3",
+          "disassembly": [
+            "0x0: 4156 push r14",
+            "0x2: 53 push rbx",
+            "0x3: 4883ec18 sub rsp, 0x18",
+            "0x7: 4989c9 mov r9, rcx",
+            "0xa: 4989d0 mov r8, rdx",
+            "0xd: 4889fb mov rbx, rdi",
+            "0x10: 48ffc6 inc rsi",
+            "0x13: 488b07 mov rax, qword ptr [rdi]",
+            "0x16: 488d0c00 lea rcx, [rax + rax]",
+            "0x1a: 4839ce cmp rsi, rcx",
+            "0x1d: 480f46f1 cmovbe rsi, rcx",
+            "0x21: 4883fe05 cmp rsi, 5",
+            "0x25: 41be04000000 mov r14d, 4",
+            "0x2b: 4c0f43f6 cmovae r14, rsi",
+            "0x2f: 488b5708 mov rdx, qword ptr [rdi + 8]",
+            "0x33: 4889e7 mov rdi, rsp",
+            "0x36: 4889c6 mov rsi, rax",
+            "0x39: 4c89f1 mov rcx, r14",
+            "0x3c: e800000000 call 0x41",
+            "0x41: 803c2400 cmp byte ptr [rsp], 0",
+            "0x45: 7412 je 0x59",
+            "0x47: 488b442408 mov rax, qword ptr [rsp + 8]",
+            "0x4c: 488b542410 mov rdx, qword ptr [rsp + 0x10]",
+            "0x51: 4883c418 add rsp, 0x18",
+            "0x55: 5b pop rbx",
+            "0x56: 415e pop r14",
+            "0x58: c3 ret ",
+            "0x59: 488b442408 mov rax, qword ptr [rsp + 8]",
+            "0x5e: 48894308 mov qword ptr [rbx + 8], rax",
+            "0x62: 4c8933 mov qword ptr [rbx], r14",
+            "0x65: 48b80100000000000080 movabs rax, 0x8000000000000001",
+            "0x6f: 4883c418 add rsp, 0x18",
+            "0x73: 5b pop rbx",
+            "0x74: 415e pop r14",
+            "0x76: c3 ret "
+          ],
+          "relocations": [
+            {
+              "offset": 61,
+              "type": 4,
+              "addend": -4,
+              "symbol": ".text.unlikely._ZN5alloc7raw_vec20RawVecInner$LT$A$GT$11finish_grow17h45c735d4912afd19E"
+            }
+          ]
+        },
+        "_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$11finish_grow17h45c735d4912afd19E": {
+          "size": 175,
+          "sha256": "4e61d06e2507e91a366ffe970aca79bf954a16669cd132e3880caacd05421ccd",
+          "hex": "41574156415453504d89c74989d04889fb4c89c848f7e14989c60f90c048b900000000000000804c29f94939ce0f97c108c141bc01000000740ab8080000004531f6eb584885f6741d4c0fafce4c89c74c89ce4c89fa4c89f1ff15000000004885c0752ceb1c4d85f67422ff15000000004c89f74c89feff15000000004885c0750e4c897b08b810000000eb0f4c89f848894308b8100000004531e44c8934034c89234883c4085b415c415e415fc3",
+          "disassembly": [
+            "0x0: 4157 push r15",
+            "0x2: 4156 push r14",
+            "0x4: 4154 push r12",
+            "0x6: 53 push rbx",
+            "0x7: 50 push rax",
+            "0x8: 4d89c7 mov r15, r8",
+            "0xb: 4989d0 mov r8, rdx",
+            "0xe: 4889fb mov rbx, rdi",
+            "0x11: 4c89c8 mov rax, r9",
+            "0x14: 48f7e1 mul rcx",
+            "0x17: 4989c6 mov r14, rax",
+            "0x1a: 0f90c0 seto al",
+            "0x1d: 48b90000000000000080 movabs rcx, 0x8000000000000000",
+            "0x27: 4c29f9 sub rcx, r15",
+            "0x2a: 4939ce cmp r14, rcx",
+            "0x2d: 0f97c1 seta cl",
+            "0x30: 08c1 or cl, al",
+            "0x32: 41bc01000000 mov r12d, 1",
+            "0x38: 740a je 0x44",
+            "0x3a: b808000000 mov eax, 8",
+            "0x3f: 4531f6 xor r14d, r14d",
+            "0x42: eb58 jmp 0x9c",
+            "0x44: 4885f6 test rsi, rsi",
+            "0x47: 741d je 0x66",
+            "0x49: 4c0fafce imul r9, rsi",
+            "0x4d: 4c89c7 mov rdi, r8",
+            "0x50: 4c89ce mov rsi, r9",
+            "0x53: 4c89fa mov rdx, r15",
+            "0x56: 4c89f1 mov rcx, r14",
+            "0x59: ff1500000000 call qword ptr [rip]",
+            "0x5f: 4885c0 test rax, rax",
+            "0x62: 752c jne 0x90",
+            "0x64: eb1c jmp 0x82",
+            "0x66: 4d85f6 test r14, r14",
+            "0x69: 7422 je 0x8d",
+            "0x6b: ff1500000000 call qword ptr [rip]",
+            "0x71: 4c89f7 mov rdi, r14",
+            "0x74: 4c89fe mov rsi, r15",
+            "0x77: ff1500000000 call qword ptr [rip]",
+            "0x7d: 4885c0 test rax, rax",
+            "0x80: 750e jne 0x90",
+            "0x82: 4c897b08 mov qword ptr [rbx + 8], r15",
+            "0x86: b810000000 mov eax, 0x10",
+            "0x8b: eb0f jmp 0x9c",
+            "0x8d: 4c89f8 mov rax, r15",
+            "0x90: 48894308 mov qword ptr [rbx + 8], rax",
+            "0x94: b810000000 mov eax, 0x10",
+            "0x99: 4531e4 xor r12d, r12d",
+            "0x9c: 4c893403 mov qword ptr [rbx + rax], r14",
+            "0xa0: 4c8923 mov qword ptr [rbx], r12",
+            "0xa3: 4883c408 add rsp, 8",
+            "0xa7: 5b pop rbx",
+            "0xa8: 415c pop r12",
+            "0xaa: 415e pop r14",
+            "0xac: 415f pop r15",
+            "0xae: c3 ret "
+          ],
+          "relocations": [
+            {
+              "offset": 91,
+              "type": 9,
+              "addend": -4,
+              "symbol": "_RNvCsfLfy6EI15iL_7___rustc14___rust_realloc"
+            },
+            {
+              "offset": 109,
+              "type": 9,
+              "addend": -4,
+              "symbol": "_RNvCsfLfy6EI15iL_7___rustc35___rust_no_alloc_shim_is_unstable_v2"
+            },
+            {
+              "offset": 121,
+              "type": 9,
+              "addend": -4,
+              "symbol": "_RNvCsfLfy6EI15iL_7___rustc12___rust_alloc"
+            }
+          ]
+        },
+        "_ZN5alloc7raw_vec19RawVec$LT$T$C$A$GT$8grow_one17h431e3686c474d4d1E": {
+          "size": 48,
+          "sha256": "6061e4a9c2e80a81cb051c5e17014fb020f7ea94d310c0b441270f237ed1c9ac",
+          "hex": "50488b37ba08000000b988020000e80000000048b901000000000000804839c8750258c34889c74889d6ff1500000000",
+          "disassembly": [
+            "0x0: 50 push rax",
+            "0x1: 488b37 mov rsi, qword ptr [rdi]",
+            "0x4: ba08000000 mov edx, 8",
+            "0x9: b988020000 mov ecx, 0x288",
+            "0xe: e800000000 call 0x13",
+            "0x13: 48b90100000000000080 movabs rcx, 0x8000000000000001",
+            "0x1d: 4839c8 cmp rax, rcx",
+            "0x20: 7502 jne 0x24",
+            "0x22: 58 pop rax",
+            "0x23: c3 ret ",
+            "0x24: 4889c7 mov rdi, rax",
+            "0x27: 4889d6 mov rsi, rdx",
+            "0x2a: ff1500000000 call qword ptr [rip]"
+          ],
+          "relocations": [
+            {
+              "offset": 15,
+              "type": 4,
+              "addend": -4,
+              "symbol": ".text.unlikely._ZN5alloc7raw_vec20RawVecInner$LT$A$GT$14grow_amortized17ha13d028c7602d098E"
+            },
+            {
+              "offset": 44,
+              "type": 9,
+              "addend": -4,
+              "symbol": "_RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error"
+            }
+          ]
+        },
+        "_ZN5alloc7raw_vec19RawVec$LT$T$C$A$GT$8grow_one17h5a670c0a2041ae80E": {
+          "size": 48,
+          "sha256": "47c4a0e3d979863de6e5ac7579e5927a226d7a2957078b1aac25fdf473573444",
+          "hex": "50488b37ba01000000b911000000e80000000048b901000000000000804839c8750258c34889c74889d6ff1500000000",
+          "disassembly": [
+            "0x0: 50 push rax",
+            "0x1: 488b37 mov rsi, qword ptr [rdi]",
+            "0x4: ba01000000 mov edx, 1",
+            "0x9: b911000000 mov ecx, 0x11",
+            "0xe: e800000000 call 0x13",
+            "0x13: 48b90100000000000080 movabs rcx, 0x8000000000000001",
+            "0x1d: 4839c8 cmp rax, rcx",
+            "0x20: 7502 jne 0x24",
+            "0x22: 58 pop rax",
+            "0x23: c3 ret ",
+            "0x24: 4889c7 mov rdi, rax",
+            "0x27: 4889d6 mov rsi, rdx",
+            "0x2a: ff1500000000 call qword ptr [rip]"
+          ],
+          "relocations": [
+            {
+              "offset": 15,
+              "type": 4,
+              "addend": -4,
+              "symbol": ".text.unlikely._ZN5alloc7raw_vec20RawVecInner$LT$A$GT$14grow_amortized17ha13d028c7602d098E"
+            },
+            {
+              "offset": 44,
+              "type": 9,
+              "addend": -4,
+              "symbol": "_RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error"
+            }
+          ]
+        },
+        "_ZN5alloc7raw_vec19RawVec$LT$T$C$A$GT$8grow_one17hfd94174f7aa76f54E": {
+          "size": 48,
+          "sha256": "f7e5dab5f6d5db48dce19a481b9fa93df4408d269ef6303d88a62b0a1ce3d915",
+          "hex": "50488b37ba08000000b9b8020000e80000000048b901000000000000804839c8750258c34889c74889d6ff1500000000",
+          "disassembly": [
+            "0x0: 50 push rax",
+            "0x1: 488b37 mov rsi, qword ptr [rdi]",
+            "0x4: ba08000000 mov edx, 8",
+            "0x9: b9b8020000 mov ecx, 0x2b8",
+            "0xe: e800000000 call 0x13",
+            "0x13: 48b90100000000000080 movabs rcx, 0x8000000000000001",
+            "0x1d: 4839c8 cmp rax, rcx",
+            "0x20: 7502 jne 0x24",
+            "0x22: 58 pop rax",
+            "0x23: c3 ret ",
+            "0x24: 4889c7 mov rdi, rax",
+            "0x27: 4889d6 mov rsi, rdx",
+            "0x2a: ff1500000000 call qword ptr [rip]"
+          ],
+          "relocations": [
+            {
+              "offset": 15,
+              "type": 4,
+              "addend": -4,
+              "symbol": ".text.unlikely._ZN5alloc7raw_vec20RawVecInner$LT$A$GT$14grow_amortized17ha13d028c7602d098E"
+            },
+            {
+              "offset": 44,
+              "type": 9,
+              "addend": -4,
+              "symbol": "_RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error"
+            }
+          ]
+        },
+        "append_row": {
+          "size": 69,
+          "sha256": "43f75f09d9db5f1d1d5f5ea2a6aaac6228c54ae352bfd4085e316f6bdd13b993",
+          "hex": "41574156534889fb4c8b77104c3b3774234969feb802000048037b08bab8020000ff150000000049ffc64c8973105b415e415fc34889df4989f7ff15000000004c89feebcc",
+          "disassembly": [
+            "0x0: 4157 push r15",
+            "0x2: 4156 push r14",
+            "0x4: 53 push rbx",
+            "0x5: 4889fb mov rbx, rdi",
+            "0x8: 4c8b7710 mov r14, qword ptr [rdi + 0x10]",
+            "0xc: 4c3b37 cmp r14, qword ptr [rdi]",
+            "0xf: 7423 je 0x34",
+            "0x11: 4969feb8020000 imul rdi, r14, 0x2b8",
+            "0x18: 48037b08 add rdi, qword ptr [rbx + 8]",
+            "0x1c: bab8020000 mov edx, 0x2b8",
+            "0x21: ff1500000000 call qword ptr [rip]",
+            "0x27: 49ffc6 inc r14",
+            "0x2a: 4c897310 mov qword ptr [rbx + 0x10], r14",
+            "0x2e: 5b pop rbx",
+            "0x2f: 415e pop r14",
+            "0x31: 415f pop r15",
+            "0x33: c3 ret ",
+            "0x34: 4889df mov rdi, rbx",
+            "0x37: 4989f7 mov r15, rsi",
+            "0x3a: ff1500000000 call qword ptr [rip]",
+            "0x40: 4c89fe mov rsi, r15",
+            "0x43: ebcc jmp 0x11"
+          ],
+          "relocations": [
+            {
+              "offset": 35,
+              "type": 9,
+              "addend": -4,
+              "symbol": "memcpy"
+            },
+            {
+              "offset": 60,
+              "type": 9,
+              "addend": -4,
+              "symbol": "_ZN5alloc7raw_vec19RawVec$LT$T$C$A$GT$8grow_one17hfd94174f7aa76f54E"
+            }
+          ]
+        },
+        "calibration": {
+          "size": 76,
+          "sha256": "7c0ee3002fa847ba928d6d63740b4184927f363ac020c0a57561fc0a9082496b",
+          "hex": "41574156534c8b77104c3b37742a488b47084c89f148c1e1044c01f10fb65610885408100f10060f11040849ffc64c8977105b415e415fc34889fb4989f7ff15000000004c89fe4889dfebc2",
+          "disassembly": [
+            "0x0: 4157 push r15",
+            "0x2: 4156 push r14",
+            "0x4: 53 push rbx",
+            "0x5: 4c8b7710 mov r14, qword ptr [rdi + 0x10]",
+            "0x9: 4c3b37 cmp r14, qword ptr [rdi]",
+            "0xc: 742a je 0x38",
+            "0xe: 488b4708 mov rax, qword ptr [rdi + 8]",
+            "0x12: 4c89f1 mov rcx, r14",
+            "0x15: 48c1e104 shl rcx, 4",
+            "0x19: 4c01f1 add rcx, r14",
+            "0x1c: 0fb65610 movzx edx, byte ptr [rsi + 0x10]",
+            "0x20: 88540810 mov byte ptr [rax + rcx + 0x10], dl",
+            "0x24: 0f1006 movups xmm0, xmmword ptr [rsi]",
+            "0x27: 0f110408 movups xmmword ptr [rax + rcx], xmm0",
+            "0x2b: 49ffc6 inc r14",
+            "0x2e: 4c897710 mov qword ptr [rdi + 0x10], r14",
+            "0x32: 5b pop rbx",
+            "0x33: 415e pop r14",
+            "0x35: 415f pop r15",
+            "0x37: c3 ret ",
+            "0x38: 4889fb mov rbx, rdi",
+            "0x3b: 4989f7 mov r15, rsi",
+            "0x3e: ff1500000000 call qword ptr [rip]",
+            "0x44: 4c89fe mov rsi, r15",
+            "0x47: 4889df mov rdi, rbx",
+            "0x4a: ebc2 jmp 0xe"
+          ],
+          "relocations": [
+            {
+              "offset": 64,
+              "type": 9,
+              "addend": -4,
+              "symbol": "_ZN5alloc7raw_vec19RawVec$LT$T$C$A$GT$8grow_one17h5a670c0a2041ae80E"
+            }
+          ]
+        },
+        "holdout": {
+          "size": 69,
+          "sha256": "57cb8c7b3695ac38f4ae1b400556a8f7b782df1e0e8afe006687d907aade60e0",
+          "hex": "41574156534889fb4c8b77104c3b3774234969fe8802000048037b08ba88020000ff150000000049ffc64c8973105b415e415fc34889df4989f7ff15000000004c89feebcc",
+          "disassembly": [
+            "0x0: 4157 push r15",
+            "0x2: 4156 push r14",
+            "0x4: 53 push rbx",
+            "0x5: 4889fb mov rbx, rdi",
+            "0x8: 4c8b7710 mov r14, qword ptr [rdi + 0x10]",
+            "0xc: 4c3b37 cmp r14, qword ptr [rdi]",
+            "0xf: 7423 je 0x34",
+            "0x11: 4969fe88020000 imul rdi, r14, 0x288",
+            "0x18: 48037b08 add rdi, qword ptr [rbx + 8]",
+            "0x1c: ba88020000 mov edx, 0x288",
+            "0x21: ff1500000000 call qword ptr [rip]",
+            "0x27: 49ffc6 inc r14",
+            "0x2a: 4c897310 mov qword ptr [rbx + 0x10], r14",
+            "0x2e: 5b pop rbx",
+            "0x2f: 415e pop r14",
+            "0x31: 415f pop r15",
+            "0x33: c3 ret ",
+            "0x34: 4889df mov rdi, rbx",
+            "0x37: 4989f7 mov r15, rsi",
+            "0x3a: ff1500000000 call qword ptr [rip]",
+            "0x40: 4c89fe mov rsi, r15",
+            "0x43: ebcc jmp 0x11"
+          ],
+          "relocations": [
+            {
+              "offset": 35,
+              "type": 9,
+              "addend": -4,
+              "symbol": "memcpy"
+            },
+            {
+              "offset": 60,
+              "type": 9,
+              "addend": -4,
+              "symbol": "_ZN5alloc7raw_vec19RawVec$LT$T$C$A$GT$8grow_one17h431e3686c474d4d1E"
+            }
+          ]
+        }
+      },
+      "comparisons": {
+        "calibration": {
+          "raw_equal": false,
+          "relocation_operand_normalized_equal": false,
+          "source": {
+            "size": 48,
+            "sha256": "f7e5dab5f6d5db48dce19a481b9fa93df4408d269ef6303d88a62b0a1ce3d915",
+            "hex": "50488b37ba08000000b9b8020000e80000000048b901000000000000804839c8750258c34889c74889d6ff1500000000",
+            "disassembly": [
+              "0x0: 50 push rax",
+              "0x1: 488b37 mov rsi, qword ptr [rdi]",
+              "0x4: ba08000000 mov edx, 8",
+              "0x9: b9b8020000 mov ecx, 0x2b8",
+              "0xe: e800000000 call 0x13",
+              "0x13: 48b90100000000000080 movabs rcx, 0x8000000000000001",
+              "0x1d: 4839c8 cmp rax, rcx",
+              "0x20: 7502 jne 0x24",
+              "0x22: 58 pop rax",
+              "0x23: c3 ret ",
+              "0x24: 4889c7 mov rdi, rax",
+              "0x27: 4889d6 mov rsi, rdx",
+              "0x2a: ff1500000000 call qword ptr [rip]"
+            ],
+            "relocations": [
+              {
+                "offset": 15,
+                "type": 4,
+                "addend": -4,
+                "symbol": ".text.unlikely._ZN5alloc7raw_vec20RawVecInner$LT$A$GT$14grow_amortized17ha13d028c7602d098E"
+              },
+              {
+                "offset": 44,
+                "type": 9,
+                "addend": -4,
+                "symbol": "_RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error"
+              }
+            ]
+          }
+        },
+        "holdout": {
+          "raw_equal": false,
+          "relocation_operand_normalized_equal": false,
+          "source": {
+            "size": 48,
+            "sha256": "6061e4a9c2e80a81cb051c5e17014fb020f7ea94d310c0b441270f237ed1c9ac",
+            "hex": "50488b37ba08000000b988020000e80000000048b901000000000000804839c8750258c34889c74889d6ff1500000000",
+            "disassembly": [
+              "0x0: 50 push rax",
+              "0x1: 488b37 mov rsi, qword ptr [rdi]",
+              "0x4: ba08000000 mov edx, 8",
+              "0x9: b988020000 mov ecx, 0x288",
+              "0xe: e800000000 call 0x13",
+              "0x13: 48b90100000000000080 movabs rcx, 0x8000000000000001",
+              "0x1d: 4839c8 cmp rax, rcx",
+              "0x20: 7502 jne 0x24",
+              "0x22: 58 pop rax",
+              "0x23: c3 ret ",
+              "0x24: 4889c7 mov rdi, rax",
+              "0x27: 4889d6 mov rsi, rdx",
+              "0x2a: ff1500000000 call qword ptr [rip]"
+            ],
+            "relocations": [
+              {
+                "offset": 15,
+                "type": 4,
+                "addend": -4,
+                "symbol": ".text.unlikely._ZN5alloc7raw_vec20RawVecInner$LT$A$GT$14grow_amortized17ha13d028c7602d098E"
+              },
+              {
+                "offset": 44,
+                "type": 9,
+                "addend": -4,
+                "symbol": "_RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error"
+              }
+            ]
+          }
+        }
+      }
+    },
+    "100": {
+      "functions": {
+        "_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$11finish_grow17h45c735d4912afd19E": {
+          "size": 175,
+          "sha256": "4e61d06e2507e91a366ffe970aca79bf954a16669cd132e3880caacd05421ccd",
+          "hex": "41574156415453504d89c74989d04889fb4c89c848f7e14989c60f90c048b900000000000000804c29f94939ce0f97c108c141bc01000000740ab8080000004531f6eb584885f6741d4c0fafce4c89c74c89ce4c89fa4c89f1ff15000000004885c0752ceb1c4d85f67422ff15000000004c89f74c89feff15000000004885c0750e4c897b08b810000000eb0f4c89f848894308b8100000004531e44c8934034c89234883c4085b415c415e415fc3",
+          "disassembly": [
+            "0x0: 4157 push r15",
+            "0x2: 4156 push r14",
+            "0x4: 4154 push r12",
+            "0x6: 53 push rbx",
+            "0x7: 50 push rax",
+            "0x8: 4d89c7 mov r15, r8",
+            "0xb: 4989d0 mov r8, rdx",
+            "0xe: 4889fb mov rbx, rdi",
+            "0x11: 4c89c8 mov rax, r9",
+            "0x14: 48f7e1 mul rcx",
+            "0x17: 4989c6 mov r14, rax",
+            "0x1a: 0f90c0 seto al",
+            "0x1d: 48b90000000000000080 movabs rcx, 0x8000000000000000",
+            "0x27: 4c29f9 sub rcx, r15",
+            "0x2a: 4939ce cmp r14, rcx",
+            "0x2d: 0f97c1 seta cl",
+            "0x30: 08c1 or cl, al",
+            "0x32: 41bc01000000 mov r12d, 1",
+            "0x38: 740a je 0x44",
+            "0x3a: b808000000 mov eax, 8",
+            "0x3f: 4531f6 xor r14d, r14d",
+            "0x42: eb58 jmp 0x9c",
+            "0x44: 4885f6 test rsi, rsi",
+            "0x47: 741d je 0x66",
+            "0x49: 4c0fafce imul r9, rsi",
+            "0x4d: 4c89c7 mov rdi, r8",
+            "0x50: 4c89ce mov rsi, r9",
+            "0x53: 4c89fa mov rdx, r15",
+            "0x56: 4c89f1 mov rcx, r14",
+            "0x59: ff1500000000 call qword ptr [rip]",
+            "0x5f: 4885c0 test rax, rax",
+            "0x62: 752c jne 0x90",
+            "0x64: eb1c jmp 0x82",
+            "0x66: 4d85f6 test r14, r14",
+            "0x69: 7422 je 0x8d",
+            "0x6b: ff1500000000 call qword ptr [rip]",
+            "0x71: 4c89f7 mov rdi, r14",
+            "0x74: 4c89fe mov rsi, r15",
+            "0x77: ff1500000000 call qword ptr [rip]",
+            "0x7d: 4885c0 test rax, rax",
+            "0x80: 750e jne 0x90",
+            "0x82: 4c897b08 mov qword ptr [rbx + 8], r15",
+            "0x86: b810000000 mov eax, 0x10",
+            "0x8b: eb0f jmp 0x9c",
+            "0x8d: 4c89f8 mov rax, r15",
+            "0x90: 48894308 mov qword ptr [rbx + 8], rax",
+            "0x94: b810000000 mov eax, 0x10",
+            "0x99: 4531e4 xor r12d, r12d",
+            "0x9c: 4c893403 mov qword ptr [rbx + rax], r14",
+            "0xa0: 4c8923 mov qword ptr [rbx], r12",
+            "0xa3: 4883c408 add rsp, 8",
+            "0xa7: 5b pop rbx",
+            "0xa8: 415c pop r12",
+            "0xaa: 415e pop r14",
+            "0xac: 415f pop r15",
+            "0xae: c3 ret "
+          ],
+          "relocations": [
+            {
+              "offset": 91,
+              "type": 9,
+              "addend": -4,
+              "symbol": "_RNvCsfLfy6EI15iL_7___rustc14___rust_realloc"
+            },
+            {
+              "offset": 109,
+              "type": 9,
+              "addend": -4,
+              "symbol": "_RNvCsfLfy6EI15iL_7___rustc35___rust_no_alloc_shim_is_unstable_v2"
+            },
+            {
+              "offset": 121,
+              "type": 9,
+              "addend": -4,
+              "symbol": "_RNvCsfLfy6EI15iL_7___rustc12___rust_alloc"
+            }
+          ]
+        },
+        "_ZN5alloc7raw_vec19RawVec$LT$T$C$A$GT$8grow_one17h431e3686c474d4d1E": {
+          "size": 100,
+          "sha256": "abbccb28eed7d468957cf89d0750b696a7b66c797dcf010f6389925b7dcac048",
+          "hex": "4156534883ec184889fb488b37488d04364883f80541be040000004c0f43f0488b57084889e741b80800000041b9880200004c89f1e800000000833c24017414488b442408488943084c89334883c4185b415ec3488b7c2408488b742410ff1500000000",
+          "disassembly": [
+            "0x0: 4156 push r14",
+            "0x2: 53 push rbx",
+            "0x3: 4883ec18 sub rsp, 0x18",
+            "0x7: 4889fb mov rbx, rdi",
+            "0xa: 488b37 mov rsi, qword ptr [rdi]",
+            "0xd: 488d0436 lea rax, [rsi + rsi]",
+            "0x11: 4883f805 cmp rax, 5",
+            "0x15: 41be04000000 mov r14d, 4",
+            "0x1b: 4c0f43f0 cmovae r14, rax",
+            "0x1f: 488b5708 mov rdx, qword ptr [rdi + 8]",
+            "0x23: 4889e7 mov rdi, rsp",
+            "0x26: 41b808000000 mov r8d, 8",
+            "0x2c: 41b988020000 mov r9d, 0x288",
+            "0x32: 4c89f1 mov rcx, r14",
+            "0x35: e800000000 call 0x3a",
+            "0x3a: 833c2401 cmp dword ptr [rsp], 1",
+            "0x3e: 7414 je 0x54",
+            "0x40: 488b442408 mov rax, qword ptr [rsp + 8]",
+            "0x45: 48894308 mov qword ptr [rbx + 8], rax",
+            "0x49: 4c8933 mov qword ptr [rbx], r14",
+            "0x4c: 4883c418 add rsp, 0x18",
+            "0x50: 5b pop rbx",
+            "0x51: 415e pop r14",
+            "0x53: c3 ret ",
+            "0x54: 488b7c2408 mov rdi, qword ptr [rsp + 8]",
+            "0x59: 488b742410 mov rsi, qword ptr [rsp + 0x10]",
+            "0x5e: ff1500000000 call qword ptr [rip]"
+          ],
+          "relocations": [
+            {
+              "offset": 54,
+              "type": 4,
+              "addend": -4,
+              "symbol": ".text.unlikely._ZN5alloc7raw_vec20RawVecInner$LT$A$GT$11finish_grow17h45c735d4912afd19E"
+            },
+            {
+              "offset": 96,
+              "type": 9,
+              "addend": -4,
+              "symbol": "_RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error"
+            }
+          ]
+        },
+        "_ZN5alloc7raw_vec19RawVec$LT$T$C$A$GT$8grow_one17h5a670c0a2041ae80E": {
+          "size": 100,
+          "sha256": "6e62c58498000cda6726b9501b156896818d40e5d37b4438802f88f3013f92a1",
+          "hex": "4156534883ec184889fb488b37488d04364883f80541be040000004c0f43f0488b57084889e741b80100000041b9110000004c89f1e800000000833c24017414488b442408488943084c89334883c4185b415ec3488b7c2408488b742410ff1500000000",
+          "disassembly": [
+            "0x0: 4156 push r14",
+            "0x2: 53 push rbx",
+            "0x3: 4883ec18 sub rsp, 0x18",
+            "0x7: 4889fb mov rbx, rdi",
+            "0xa: 488b37 mov rsi, qword ptr [rdi]",
+            "0xd: 488d0436 lea rax, [rsi + rsi]",
+            "0x11: 4883f805 cmp rax, 5",
+            "0x15: 41be04000000 mov r14d, 4",
+            "0x1b: 4c0f43f0 cmovae r14, rax",
+            "0x1f: 488b5708 mov rdx, qword ptr [rdi + 8]",
+            "0x23: 4889e7 mov rdi, rsp",
+            "0x26: 41b801000000 mov r8d, 1",
+            "0x2c: 41b911000000 mov r9d, 0x11",
+            "0x32: 4c89f1 mov rcx, r14",
+            "0x35: e800000000 call 0x3a",
+            "0x3a: 833c2401 cmp dword ptr [rsp], 1",
+            "0x3e: 7414 je 0x54",
+            "0x40: 488b442408 mov rax, qword ptr [rsp + 8]",
+            "0x45: 48894308 mov qword ptr [rbx + 8], rax",
+            "0x49: 4c8933 mov qword ptr [rbx], r14",
+            "0x4c: 4883c418 add rsp, 0x18",
+            "0x50: 5b pop rbx",
+            "0x51: 415e pop r14",
+            "0x53: c3 ret ",
+            "0x54: 488b7c2408 mov rdi, qword ptr [rsp + 8]",
+            "0x59: 488b742410 mov rsi, qword ptr [rsp + 0x10]",
+            "0x5e: ff1500000000 call qword ptr [rip]"
+          ],
+          "relocations": [
+            {
+              "offset": 54,
+              "type": 4,
+              "addend": -4,
+              "symbol": ".text.unlikely._ZN5alloc7raw_vec20RawVecInner$LT$A$GT$11finish_grow17h45c735d4912afd19E"
+            },
+            {
+              "offset": 96,
+              "type": 9,
+              "addend": -4,
+              "symbol": "_RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error"
+            }
+          ]
+        },
+        "_ZN5alloc7raw_vec19RawVec$LT$T$C$A$GT$8grow_one17hfd94174f7aa76f54E": {
+          "size": 100,
+          "sha256": "08de0f82e9d578f14033ec55b457356166acfa1093c1200cb72a3bcc6c40cf03",
+          "hex": "4156534883ec184889fb488b37488d04364883f80541be040000004c0f43f0488b57084889e741b80800000041b9b80200004c89f1e800000000833c24017414488b442408488943084c89334883c4185b415ec3488b7c2408488b742410ff1500000000",
+          "disassembly": [
+            "0x0: 4156 push r14",
+            "0x2: 53 push rbx",
+            "0x3: 4883ec18 sub rsp, 0x18",
+            "0x7: 4889fb mov rbx, rdi",
+            "0xa: 488b37 mov rsi, qword ptr [rdi]",
+            "0xd: 488d0436 lea rax, [rsi + rsi]",
+            "0x11: 4883f805 cmp rax, 5",
+            "0x15: 41be04000000 mov r14d, 4",
+            "0x1b: 4c0f43f0 cmovae r14, rax",
+            "0x1f: 488b5708 mov rdx, qword ptr [rdi + 8]",
+            "0x23: 4889e7 mov rdi, rsp",
+            "0x26: 41b808000000 mov r8d, 8",
+            "0x2c: 41b9b8020000 mov r9d, 0x2b8",
+            "0x32: 4c89f1 mov rcx, r14",
+            "0x35: e800000000 call 0x3a",
+            "0x3a: 833c2401 cmp dword ptr [rsp], 1",
+            "0x3e: 7414 je 0x54",
+            "0x40: 488b442408 mov rax, qword ptr [rsp + 8]",
+            "0x45: 48894308 mov qword ptr [rbx + 8], rax",
+            "0x49: 4c8933 mov qword ptr [rbx], r14",
+            "0x4c: 4883c418 add rsp, 0x18",
+            "0x50: 5b pop rbx",
+            "0x51: 415e pop r14",
+            "0x53: c3 ret ",
+            "0x54: 488b7c2408 mov rdi, qword ptr [rsp + 8]",
+            "0x59: 488b742410 mov rsi, qword ptr [rsp + 0x10]",
+            "0x5e: ff1500000000 call qword ptr [rip]"
+          ],
+          "relocations": [
+            {
+              "offset": 54,
+              "type": 4,
+              "addend": -4,
+              "symbol": ".text.unlikely._ZN5alloc7raw_vec20RawVecInner$LT$A$GT$11finish_grow17h45c735d4912afd19E"
+            },
+            {
+              "offset": 96,
+              "type": 9,
+              "addend": -4,
+              "symbol": "_RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error"
+            }
+          ]
+        },
+        "append_row": {
+          "size": 69,
+          "sha256": "43f75f09d9db5f1d1d5f5ea2a6aaac6228c54ae352bfd4085e316f6bdd13b993",
+          "hex": "41574156534889fb4c8b77104c3b3774234969feb802000048037b08bab8020000ff150000000049ffc64c8973105b415e415fc34889df4989f7ff15000000004c89feebcc",
+          "disassembly": [
+            "0x0: 4157 push r15",
+            "0x2: 4156 push r14",
+            "0x4: 53 push rbx",
+            "0x5: 4889fb mov rbx, rdi",
+            "0x8: 4c8b7710 mov r14, qword ptr [rdi + 0x10]",
+            "0xc: 4c3b37 cmp r14, qword ptr [rdi]",
+            "0xf: 7423 je 0x34",
+            "0x11: 4969feb8020000 imul rdi, r14, 0x2b8",
+            "0x18: 48037b08 add rdi, qword ptr [rbx + 8]",
+            "0x1c: bab8020000 mov edx, 0x2b8",
+            "0x21: ff1500000000 call qword ptr [rip]",
+            "0x27: 49ffc6 inc r14",
+            "0x2a: 4c897310 mov qword ptr [rbx + 0x10], r14",
+            "0x2e: 5b pop rbx",
+            "0x2f: 415e pop r14",
+            "0x31: 415f pop r15",
+            "0x33: c3 ret ",
+            "0x34: 4889df mov rdi, rbx",
+            "0x37: 4989f7 mov r15, rsi",
+            "0x3a: ff1500000000 call qword ptr [rip]",
+            "0x40: 4c89fe mov rsi, r15",
+            "0x43: ebcc jmp 0x11"
+          ],
+          "relocations": [
+            {
+              "offset": 35,
+              "type": 9,
+              "addend": -4,
+              "symbol": "memcpy"
+            },
+            {
+              "offset": 60,
+              "type": 9,
+              "addend": -4,
+              "symbol": "_ZN5alloc7raw_vec19RawVec$LT$T$C$A$GT$8grow_one17hfd94174f7aa76f54E"
+            }
+          ]
+        },
+        "calibration": {
+          "size": 76,
+          "sha256": "7c0ee3002fa847ba928d6d63740b4184927f363ac020c0a57561fc0a9082496b",
+          "hex": "41574156534c8b77104c3b37742a488b47084c89f148c1e1044c01f10fb65610885408100f10060f11040849ffc64c8977105b415e415fc34889fb4989f7ff15000000004c89fe4889dfebc2",
+          "disassembly": [
+            "0x0: 4157 push r15",
+            "0x2: 4156 push r14",
+            "0x4: 53 push rbx",
+            "0x5: 4c8b7710 mov r14, qword ptr [rdi + 0x10]",
+            "0x9: 4c3b37 cmp r14, qword ptr [rdi]",
+            "0xc: 742a je 0x38",
+            "0xe: 488b4708 mov rax, qword ptr [rdi + 8]",
+            "0x12: 4c89f1 mov rcx, r14",
+            "0x15: 48c1e104 shl rcx, 4",
+            "0x19: 4c01f1 add rcx, r14",
+            "0x1c: 0fb65610 movzx edx, byte ptr [rsi + 0x10]",
+            "0x20: 88540810 mov byte ptr [rax + rcx + 0x10], dl",
+            "0x24: 0f1006 movups xmm0, xmmword ptr [rsi]",
+            "0x27: 0f110408 movups xmmword ptr [rax + rcx], xmm0",
+            "0x2b: 49ffc6 inc r14",
+            "0x2e: 4c897710 mov qword ptr [rdi + 0x10], r14",
+            "0x32: 5b pop rbx",
+            "0x33: 415e pop r14",
+            "0x35: 415f pop r15",
+            "0x37: c3 ret ",
+            "0x38: 4889fb mov rbx, rdi",
+            "0x3b: 4989f7 mov r15, rsi",
+            "0x3e: ff1500000000 call qword ptr [rip]",
+            "0x44: 4c89fe mov rsi, r15",
+            "0x47: 4889df mov rdi, rbx",
+            "0x4a: ebc2 jmp 0xe"
+          ],
+          "relocations": [
+            {
+              "offset": 64,
+              "type": 9,
+              "addend": -4,
+              "symbol": "_ZN5alloc7raw_vec19RawVec$LT$T$C$A$GT$8grow_one17h5a670c0a2041ae80E"
+            }
+          ]
+        },
+        "holdout": {
+          "size": 69,
+          "sha256": "57cb8c7b3695ac38f4ae1b400556a8f7b782df1e0e8afe006687d907aade60e0",
+          "hex": "41574156534889fb4c8b77104c3b3774234969fe8802000048037b08ba88020000ff150000000049ffc64c8973105b415e415fc34889df4989f7ff15000000004c89feebcc",
+          "disassembly": [
+            "0x0: 4157 push r15",
+            "0x2: 4156 push r14",
+            "0x4: 53 push rbx",
+            "0x5: 4889fb mov rbx, rdi",
+            "0x8: 4c8b7710 mov r14, qword ptr [rdi + 0x10]",
+            "0xc: 4c3b37 cmp r14, qword ptr [rdi]",
+            "0xf: 7423 je 0x34",
+            "0x11: 4969fe88020000 imul rdi, r14, 0x288",
+            "0x18: 48037b08 add rdi, qword ptr [rbx + 8]",
+            "0x1c: ba88020000 mov edx, 0x288",
+            "0x21: ff1500000000 call qword ptr [rip]",
+            "0x27: 49ffc6 inc r14",
+            "0x2a: 4c897310 mov qword ptr [rbx + 0x10], r14",
+            "0x2e: 5b pop rbx",
+            "0x2f: 415e pop r14",
+            "0x31: 415f pop r15",
+            "0x33: c3 ret ",
+            "0x34: 4889df mov rdi, rbx",
+            "0x37: 4989f7 mov r15, rsi",
+            "0x3a: ff1500000000 call qword ptr [rip]",
+            "0x40: 4c89fe mov rsi, r15",
+            "0x43: ebcc jmp 0x11"
+          ],
+          "relocations": [
+            {
+              "offset": 35,
+              "type": 9,
+              "addend": -4,
+              "symbol": "memcpy"
+            },
+            {
+              "offset": 60,
+              "type": 9,
+              "addend": -4,
+              "symbol": "_ZN5alloc7raw_vec19RawVec$LT$T$C$A$GT$8grow_one17h431e3686c474d4d1E"
+            }
+          ]
+        }
+      },
+      "comparisons": {
+        "calibration": {
+          "raw_equal": false,
+          "relocation_operand_normalized_equal": true,
+          "non_relocation_bit_mutations_rejected": 736,
+          "source": {
+            "size": 100,
+            "sha256": "08de0f82e9d578f14033ec55b457356166acfa1093c1200cb72a3bcc6c40cf03",
+            "hex": "4156534883ec184889fb488b37488d04364883f80541be040000004c0f43f0488b57084889e741b80800000041b9b80200004c89f1e800000000833c24017414488b442408488943084c89334883c4185b415ec3488b7c2408488b742410ff1500000000",
+            "disassembly": [
+              "0x0: 4156 push r14",
+              "0x2: 53 push rbx",
+              "0x3: 4883ec18 sub rsp, 0x18",
+              "0x7: 4889fb mov rbx, rdi",
+              "0xa: 488b37 mov rsi, qword ptr [rdi]",
+              "0xd: 488d0436 lea rax, [rsi + rsi]",
+              "0x11: 4883f805 cmp rax, 5",
+              "0x15: 41be04000000 mov r14d, 4",
+              "0x1b: 4c0f43f0 cmovae r14, rax",
+              "0x1f: 488b5708 mov rdx, qword ptr [rdi + 8]",
+              "0x23: 4889e7 mov rdi, rsp",
+              "0x26: 41b808000000 mov r8d, 8",
+              "0x2c: 41b9b8020000 mov r9d, 0x2b8",
+              "0x32: 4c89f1 mov rcx, r14",
+              "0x35: e800000000 call 0x3a",
+              "0x3a: 833c2401 cmp dword ptr [rsp], 1",
+              "0x3e: 7414 je 0x54",
+              "0x40: 488b442408 mov rax, qword ptr [rsp + 8]",
+              "0x45: 48894308 mov qword ptr [rbx + 8], rax",
+              "0x49: 4c8933 mov qword ptr [rbx], r14",
+              "0x4c: 4883c418 add rsp, 0x18",
+              "0x50: 5b pop rbx",
+              "0x51: 415e pop r14",
+              "0x53: c3 ret ",
+              "0x54: 488b7c2408 mov rdi, qword ptr [rsp + 8]",
+              "0x59: 488b742410 mov rsi, qword ptr [rsp + 0x10]",
+              "0x5e: ff1500000000 call qword ptr [rip]"
+            ],
+            "relocations": [
+              {
+                "offset": 54,
+                "type": 4,
+                "addend": -4,
+                "symbol": ".text.unlikely._ZN5alloc7raw_vec20RawVecInner$LT$A$GT$11finish_grow17h45c735d4912afd19E"
+              },
+              {
+                "offset": 96,
+                "type": 9,
+                "addend": -4,
+                "symbol": "_RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error"
+              }
+            ]
+          }
+        },
+        "holdout": {
+          "raw_equal": false,
+          "relocation_operand_normalized_equal": true,
+          "non_relocation_bit_mutations_rejected": 736,
+          "source": {
+            "size": 100,
+            "sha256": "abbccb28eed7d468957cf89d0750b696a7b66c797dcf010f6389925b7dcac048",
+            "hex": "4156534883ec184889fb488b37488d04364883f80541be040000004c0f43f0488b57084889e741b80800000041b9880200004c89f1e800000000833c24017414488b442408488943084c89334883c4185b415ec3488b7c2408488b742410ff1500000000",
+            "disassembly": [
+              "0x0: 4156 push r14",
+              "0x2: 53 push rbx",
+              "0x3: 4883ec18 sub rsp, 0x18",
+              "0x7: 4889fb mov rbx, rdi",
+              "0xa: 488b37 mov rsi, qword ptr [rdi]",
+              "0xd: 488d0436 lea rax, [rsi + rsi]",
+              "0x11: 4883f805 cmp rax, 5",
+              "0x15: 41be04000000 mov r14d, 4",
+              "0x1b: 4c0f43f0 cmovae r14, rax",
+              "0x1f: 488b5708 mov rdx, qword ptr [rdi + 8]",
+              "0x23: 4889e7 mov rdi, rsp",
+              "0x26: 41b808000000 mov r8d, 8",
+              "0x2c: 41b988020000 mov r9d, 0x288",
+              "0x32: 4c89f1 mov rcx, r14",
+              "0x35: e800000000 call 0x3a",
+              "0x3a: 833c2401 cmp dword ptr [rsp], 1",
+              "0x3e: 7414 je 0x54",
+              "0x40: 488b442408 mov rax, qword ptr [rsp + 8]",
+              "0x45: 48894308 mov qword ptr [rbx + 8], rax",
+              "0x49: 4c8933 mov qword ptr [rbx], r14",
+              "0x4c: 4883c418 add rsp, 0x18",
+              "0x50: 5b pop rbx",
+              "0x51: 415e pop r14",
+              "0x53: c3 ret ",
+              "0x54: 488b7c2408 mov rdi, qword ptr [rsp + 8]",
+              "0x59: 488b742410 mov rsi, qword ptr [rsp + 0x10]",
+              "0x5e: ff1500000000 call qword ptr [rip]"
+            ],
+            "relocations": [
+              {
+                "offset": 54,
+                "type": 4,
+                "addend": -4,
+                "symbol": ".text.unlikely._ZN5alloc7raw_vec20RawVecInner$LT$A$GT$11finish_grow17h45c735d4912afd19E"
+              },
+              {
+                "offset": 96,
+                "type": 9,
+                "addend": -4,
+                "symbol": "_RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error"
+              }
+            ]
+          }
+        }
+      }
+    }
+  },
+  "test_controls": {
+    "passing_tests_per_regime": 2,
+    "wrong_payload_exit": 101
+  }
+}

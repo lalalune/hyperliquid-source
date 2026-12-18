@@ -1,0 +1,30 @@
+All commands are executed in the authorized checkout through ./run.
+
+make doctor verify
+make -j2 reproduce
+python3 research/work-items/RE-001-i11363-w12n31-deposit-prune-vtables/replay.py
+
+The recorded second-path check is reproducible with this Python command from root:
+python3 - <<'PY'
+from pathlib import Path
+import shutil, tempfile, subprocess, json
+p=Path('research/work-items/RE-001-i11363-w12n31-deposit-prune-vtables').resolve()
+with tempfile.TemporaryDirectory(prefix='.isolation-',dir=p) as t:
+    root=Path(t); q=root/'packet'; q.mkdir()
+    target=root/'artifacts/node/115'; target.mkdir(parents=True)
+    for name in ['visitor.rs','replay.py','observations.json','focused-seeds.json']:
+        shutil.copy2(p/name,q/name)
+    shutil.copyfile('artifacts/node/115/hl-node',target/'hl-node')
+    print('First absolute packet path:',p)
+    print('Second absolute packet path:',q)
+    result=subprocess.run(['python3',str(q/'replay.py')],cwd=root,text=True,
+                          stdout=subprocess.PIPE,stderr=subprocess.STDOUT,check=True)
+    original=json.loads('{'+(p/'replay.log').read_text().split('\n{',1)[1])
+    isolated=json.loads('{'+result.stdout.split('\n{',1)[1])
+    assert original==isolated
+    print(result.stdout)
+    print('PASS: original/isolated measurements and object hashes identical')
+PY
+
+(cd research/work-items/RE-001-i11363-w12n31-deposit-prune-vtables && sha256sum -c MANIFEST.sha256)
+git diff --check

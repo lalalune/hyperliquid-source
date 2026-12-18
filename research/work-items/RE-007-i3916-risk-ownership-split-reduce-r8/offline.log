@@ -1,0 +1,232 @@
+
+running 6 tests
+test tests::budget_reset_and_all_dispatch_routes ... ok
+test tests::layouts ... ok
+test tests::leaf_priority_and_budget_boundaries ... ok
+test tests::reduce_links_empty_sides_and_wrapped_length ... ok
+test tests::retained_head_cleanup_checks_capacity_and_backlink ... ok
+test tests::subtraction_failure_precedes_dispatch ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+{
+  "source_mutations": [
+    {
+      "change": ".max( -> .min(",
+      "exit": 101,
+      "failed_tests": [
+        "test tests::budget_reset_and_all_dispatch_routes ... FAILED"
+      ]
+    },
+    {
+      "change": "left.len.wrapping_add(right.len) -> left.len.saturating_add(right.len)",
+      "exit": 101,
+      "failed_tests": [
+        "test tests::reduce_links_empty_sides_and_wrapped_length ... FAILED"
+      ]
+    },
+    {
+      "change": "(*left.tail).next = right.head -> (*left.tail).prev = right.head",
+      "exit": 101,
+      "failed_tests": [
+        "test tests::reduce_links_empty_sides_and_wrapped_length ... FAILED"
+      ]
+    }
+  ],
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "target_start": "0x29f9d30",
+  "target_end": "0x29fa058",
+  "target_length": 808,
+  "target_body_sha256": "4fd40ab5ee3d1a4df6325ae4ad10521e91adb60786f49d806477ba2431d9ba84",
+  "source_length": 648,
+  "source_body_sha256": "b17083c609968fbc44cdc8eef68e777531025fede54cc30b24c0158cd5d9c6f9",
+  "comparison": "extent-mismatch",
+  "raw_equal": false,
+  "normalization_masks": [],
+  "source_relocations": [
+    {
+      "offset": 125,
+      "type": 9,
+      "symbol": "fold",
+      "addend": -4
+    },
+    {
+      "offset": 137,
+      "type": 9,
+      "symbol": "complete",
+      "addend": -4
+    },
+    {
+      "offset": 176,
+      "type": 9,
+      "symbol": "worker_slot",
+      "addend": -4
+    },
+    {
+      "offset": 203,
+      "type": 9,
+      "symbol": "global_registry",
+      "addend": -4
+    },
+    {
+      "offset": 341,
+      "type": 9,
+      "symbol": "read_worker_tls",
+      "addend": -4
+    },
+    {
+      "offset": 367,
+      "type": 9,
+      "symbol": "join",
+      "addend": -4
+    },
+    {
+      "offset": 433,
+      "type": 9,
+      "symbol": "global_registry",
+      "addend": -4
+    },
+    {
+      "offset": 442,
+      "type": 9,
+      "symbol": "read_worker_tls",
+      "addend": -4
+    },
+    {
+      "offset": 486,
+      "type": 9,
+      "symbol": "cross",
+      "addend": -4
+    },
+    {
+      "offset": 515,
+      "type": 9,
+      "symbol": "free_sized",
+      "addend": -4
+    },
+    {
+      "offset": 633,
+      "type": 9,
+      "symbol": "cold",
+      "addend": -4
+    },
+    {
+      "offset": 644,
+      "type": 9,
+      "symbol": "bad_split",
+      "addend": -4
+    }
+  ],
+  "two_fresh_builds_equal": true,
+  "rustc": "rustc 1.95.0 (59807616e 2026-04-14)",
+  "target_instructions": 192,
+  "target_direct_branches": [
+    [
+      "0x29f9d69",
+      "0x29f9db4"
+    ],
+    [
+      "0x29f9daf",
+      "0x29f9f6d"
+    ],
+    [
+      "0x29f9db6",
+      "0x29f9dd2"
+    ],
+    [
+      "0x29f9dc8",
+      "0x29f9ddc"
+    ],
+    [
+      "0x29f9dd0",
+      "0x29f9de2"
+    ],
+    [
+      "0x29f9dd5",
+      "0x29f9d6b"
+    ],
+    [
+      "0x29f9dda",
+      "0x29f9df9"
+    ],
+    [
+      "0x29f9e06",
+      "0x29f9f7f"
+    ],
+    [
+      "0x29f9e1f",
+      "0x29f9e3f"
+    ],
+    [
+      "0x29f9e3d",
+      "0x29f9e83"
+    ],
+    [
+      "0x29f9e50",
+      "0x29f9f98"
+    ],
+    [
+      "0x29f9e5d",
+      "0x29f9ff8"
+    ],
+    [
+      "0x29f9ee4",
+      "0x29f9f00"
+    ],
+    [
+      "0x29f9ef1",
+      "0x29f9f5f"
+    ],
+    [
+      "0x29f9efe",
+      "0x29f9f62"
+    ],
+    [
+      "0x29f9f0e",
+      "0x29f9f6d"
+    ],
+    [
+      "0x29f9f17",
+      "0x29f9f34"
+    ],
+    [
+      "0x29f9f32",
+      "0x29f9f6d"
+    ],
+    [
+      "0x29f9f3b",
+      "0x29f9f45"
+    ],
+    [
+      "0x29f9f4b",
+      "0x29f9f20"
+    ],
+    [
+      "0x29f9f5d",
+      "0x29f9f20"
+    ],
+    [
+      "0x29f9ff3",
+      "0x29f9ebc"
+    ],
+    [
+      "0x29fa053",
+      "0x29f9ebc"
+    ]
+  ],
+  "contract_assertions": 67,
+  "closure_routes": 4,
+  "negative_controls": 10,
+  "caller_edges": [
+    "0x2951da8",
+    "0x2951f82"
+  ],
+  "got": {
+    "0x64df4a0": "0x635de30",
+    "0x64df6b8": "0x1680e80",
+    "0x64e4e70": "0x5bbc210"
+  },
+  "reader_sha256": "1982a5e1f3c22e877b520dff91ce606d8ef4ba2b0bb35a95694059f56b5e937f",
+  "ownership_reader_sha256": "2d95ad5d8ad50434589015eb140aee450da748da71878650a61e425e36453fe2"
+}
+PASS: complete target FDE checked; six own-Rust tests; two fresh builds; ten controls. No target execution or byte identity.

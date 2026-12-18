@@ -1,0 +1,55 @@
+target
+043bc980 4156                         push r14
+043bc982 53                           push rbx
+043bc983 4883ec18                     sub rsp, 0x18
+043bc987 4889fb                       mov rbx, rdi
+043bc98a 488b37                       mov rsi, qword ptr [rdi]
+043bc98d 488d0436                     lea rax, [rsi + rsi]
+043bc991 4883f805                     cmp rax, 5
+043bc995 41be04000000                 mov r14d, 4
+043bc99b 4c0f43f0                     cmovae r14, rax
+043bc99f 488b5708                     mov rdx, qword ptr [rdi + 8]
+043bc9a3 4889e7                       mov rdi, rsp
+043bc9a6 41b808000000                 mov r8d, 8
+043bc9ac 41b958000000                 mov r9d, 0x58
+043bc9b2 4c89f1                       mov rcx, r14
+043bc9b5 e8960b0000                   call 0x43bd550
+043bc9ba 833c2401                     cmp dword ptr [rsp], 1
+043bc9be 7414                         je 0x43bc9d4
+043bc9c0 488b442408                   mov rax, qword ptr [rsp + 8]
+043bc9c5 48894308                     mov qword ptr [rbx + 8], rax
+043bc9c9 4c8933                       mov qword ptr [rbx], r14
+043bc9cc 4883c418                     add rsp, 0x18
+043bc9d0 5b                           pop rbx
+043bc9d1 415e                         pop r14
+043bc9d3 c3                           ret
+043bc9d4 488b7c2408                   mov rdi, qword ptr [rsp + 8]
+043bc9d9 488b742410                   mov rsi, qword ptr [rsp + 0x10]
+043bc9de ff15b42a1202                 call qword ptr [rip + 0x2122ab4]
+authored Rust
+00000000 4156                         push r14
+00000002 53                           push rbx
+00000003 4883ec18                     sub rsp, 0x18
+00000007 4889fb                       mov rbx, rdi
+0000000a 488b37                       mov rsi, qword ptr [rdi]
+0000000d 488d0436                     lea rax, [rsi + rsi]
+00000011 4883f805                     cmp rax, 5
+00000015 41be04000000                 mov r14d, 4
+0000001b 4c0f43f0                     cmovae r14, rax
+0000001f 488b5708                     mov rdx, qword ptr [rdi + 8]
+00000023 4889e7                       mov rdi, rsp
+00000026 41b808000000                 mov r8d, 8
+0000002c 41b958000000                 mov r9d, 0x58
+00000032 4c89f1                       mov rcx, r14
+00000035 ff1500000000                 call qword ptr [rip]
+0000003b 833c2401                     cmp dword ptr [rsp], 1
+0000003f 488b7c2408                   mov rdi, qword ptr [rsp + 8]
+00000044 740f                         je 0x55
+00000046 48897b08                     mov qword ptr [rbx + 8], rdi
+0000004a 4c8933                       mov qword ptr [rbx], r14
+0000004d 4883c418                     add rsp, 0x18
+00000051 5b                           pop rbx
+00000052 415e                         pop r14
+00000054 c3                           ret
+00000055 488b742410                   mov rsi, qword ptr [rsp + 0x10]
+0000005a ff1500000000                 call qword ptr [rip]

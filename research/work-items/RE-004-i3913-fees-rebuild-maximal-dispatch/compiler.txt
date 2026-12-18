@@ -1,0 +1,45 @@
+0x3b917f0 4157                     push r15
+0x3b917f2 4156                     push r14
+0x3b917f4 4154                     push r12
+0x3b917f6 53                       push rbx
+0x3b917f7 4881ec98000000           sub rsp, 0x98
+0x3b917fe 4889fb                   mov rbx, rdi
+0x3b91801 4c8b25f8f74603           mov r12, qword ptr [rip + 0x346f7f8]
+0x3b91808 64498b1424               mov rdx, qword ptr fs:[r12]
+0x3b9180d 4885d2                   test rdx, rdx
+0x3b91810 741a                     je 0x3b9182c
+0x3b91812 4889df                   mov rdi, rbx
+0x3b91815 e8465effff               call 0x3b87660
+0x3b9181a 4889d8                   mov rax, rbx
+0x3b9181d 4881c498000000           add rsp, 0x98
+0x3b91824 5b                       pop rbx
+0x3b91825 415c                     pop r12
+0x3b91827 415e                     pop r14
+0x3b91829 415f                     pop r15
+0x3b9182b c3                       ret
+0x3b9182c 4989f6                   mov r14, rsi
+0x3b9182f ff153b369502             call qword ptr [rip + 0x295363b]
+0x3b91835 488b00                   mov rax, qword ptr [rax]
+0x3b91838 4c8db880000000           lea r15, [rax + 0x80]
+0x3b9183f 64498b1424               mov rdx, qword ptr fs:[r12]
+0x3b91844 4885d2                   test rdx, rdx
+0x3b91847 7419                     je 0x3b91862
+0x3b91849 48398210010000           cmp qword ptr [rdx + 0x110], rax
+0x3b91850 743c                     je 0x3b9188e
+0x3b91852 4889df                   mov rdi, rbx
+0x3b91855 4c89fe                   mov rsi, r15
+0x3b91858 4c89f1                   mov rcx, r14
+0x3b9185b e8f0eeffff               call 0x3b90750
+0x3b91860 ebb8                     jmp 0x3b9181a
+0x3b91862 488d7c2410               lea rdi, [rsp + 0x10]
+0x3b91867 ba88000000               mov edx, 0x88
+0x3b9186c 4c89f6                   mov rsi, r14
+0x3b9186f ff1593dc9402             call qword ptr [rip + 0x294dc93]
+0x3b91875 4c897c2408               mov qword ptr [rsp + 8], r15
+0x3b9187a 488d542408               lea rdx, [rsp + 8]
+0x3b9187f be50454706               mov esi, 0x6474550
+0x3b91884 4889df                   mov rdi, rbx
+0x3b91887 e824223800               call 0x3f13ab0
+0x3b9188c eb8c                     jmp 0x3b9181a
+0x3b9188e 4c89f6                   mov rsi, r14
+0x3b91891 e97cffffff               jmp 0x3b91812

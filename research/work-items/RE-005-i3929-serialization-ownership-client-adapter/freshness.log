@@ -1,0 +1,17 @@
+$ git fetch origin main
+From https://github.com/lalalune/hyperliquid-source
+ * branch                main       -> FETCH_HEAD
+   b2ebe0cd1..b659f4b9e  main       -> origin/main
+exit=0
+$ git log -3 --oneline origin/main
+b659f4b9e Merge node #115 work from the Claude swarm
+a2c025de9 RE-012 #3921 info-api: register coverage for 0x29e7f70 0x29e2370 0x230f360 0x29ec3c0 families after rebase
+e99ee0583 Merge node #115 work from node-runtime-p01: node-runtime: 22 drop-glue windows from compiled Rust (#3927)
+exit=0
+$ git rev-parse origin/main
+b659f4b9efc79b7f76fd80ae79360d08b696bdea
+exit=0
+$ git grep -l -i 5ab7f10 origin/main -- *.rs research/byte-windows.json research/byte-windows
+exit=1
+No Rust/registry address matches at the fetched tip. Earlier grep checks also found none on codex/re115-3-1, codex/newissues-w3-01a2856f, codex/replay-3-01a2856f-repair1 and codex/replay-3-01a2856f-repair5.
+An earlier redundant 60-second fetch retry timed out (124); the initial and final fetches succeeded.

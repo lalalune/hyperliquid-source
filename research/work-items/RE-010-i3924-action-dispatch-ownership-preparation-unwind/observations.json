@@ -1,0 +1,790 @@
+{
+  "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "functions": [
+    {
+      "start": "0x2c36330",
+      "end": "0x2c36762",
+      "file_offset": "0x2c35330",
+      "body_sha256": "0cab9343099d7d63d8092e20c55762ee4edbebe244e708054a8df9f39ceb635d",
+      "fde": "0x118b8e4",
+      "cie": "0x103d604",
+      "lsda": "0x26e648",
+      "lsda_file_offset": "0x26e648",
+      "lsda_raw": "ff9b2d0129387d8a0800b5018e010000c302cc018a08008f04eb030000fa070e8a0800a10803ac0801a4080e00007f0000000000",
+      "action_record": {
+        "table_end": 46,
+        "filter": -1,
+        "next": 0,
+        "type_base": 48
+      },
+      "callsite_rows": [
+        [
+          56,
+          125,
+          1034,
+          0
+        ],
+        [
+          181,
+          142,
+          0,
+          0
+        ],
+        [
+          323,
+          204,
+          1034,
+          0
+        ],
+        [
+          527,
+          491,
+          0,
+          0
+        ],
+        [
+          1018,
+          14,
+          1034,
+          0
+        ],
+        [
+          1057,
+          3,
+          1068,
+          1
+        ],
+        [
+          1060,
+          14,
+          0,
+          0
+        ]
+      ],
+      "calls": [
+        {
+          "va": "0x2c3636d",
+          "bytes": "ff1515a88a03",
+          "asm": "call qword ptr [rip + 0x38aa815]",
+          "landing": "0x2c3673a",
+          "action": 0,
+          "relative_slot": "0x64e0b88",
+          "resolved_target": "0x150d640"
+        },
+        {
+          "va": "0x2c36382",
+          "bytes": "ff10",
+          "asm": "call qword ptr [rax]",
+          "landing": "0x2c3673a",
+          "action": 0,
+          "relative_slot": null,
+          "resolved_target": null
+        },
+        {
+          "va": "0x2c363ce",
+          "bytes": "ff15b4a78a03",
+          "asm": "call qword ptr [rip + 0x38aa7b4]",
+          "landing": "0x2c3673a",
+          "action": 0,
+          "relative_slot": "0x64e0b88",
+          "resolved_target": "0x150d640"
+        },
+        {
+          "va": "0x2c363e3",
+          "bytes": "ff10",
+          "asm": "call qword ptr [rax]",
+          "landing": "0x2c3673a",
+          "action": 0,
+          "relative_slot": null,
+          "resolved_target": null
+        },
+        {
+          "va": "0x2c36483",
+          "bytes": "ff156fec8a03",
+          "asm": "call qword ptr [rip + 0x38aec6f]",
+          "landing": "0x2c3673a",
+          "action": 0,
+          "relative_slot": "0x64e50f8",
+          "resolved_target": "0x46dbba0"
+        },
+        {
+          "va": "0x2c364b0",
+          "bytes": "ff15c2168b03",
+          "asm": "call qword ptr [rip + 0x38b16c2]",
+          "landing": "0x2c3673a",
+          "action": 0,
+          "relative_slot": "0x64e7b78",
+          "resolved_target": "0x3c4a730"
+        },
+        {
+          "va": "0x2c364f8",
+          "bytes": "ff1502ec8a03",
+          "asm": "call qword ptr [rip + 0x38aec02]",
+          "landing": "0x2c3673a",
+          "action": 0,
+          "relative_slot": "0x64e5100",
+          "resolved_target": "0x446ad60"
+        },
+        {
+          "va": "0x2c36539",
+          "bytes": "ff15c1eb8a03",
+          "asm": "call qword ptr [rip + 0x38aebc1]",
+          "landing": "0x2c3673a",
+          "action": 0,
+          "relative_slot": "0x64e5100",
+          "resolved_target": "0x446ad60"
+        },
+        {
+          "va": "0x2c36612",
+          "bytes": "ff15688e8a03",
+          "asm": "call qword ptr [rip + 0x38a8e68]",
+          "landing": null,
+          "action": 0,
+          "relative_slot": "0x64df480",
+          "resolved_target": "0x6355830"
+        },
+        {
+          "va": "0x2c3662f",
+          "bytes": "ff15d38e8a03",
+          "asm": "call qword ptr [rip + 0x38a8ed3]",
+          "landing": null,
+          "action": 0,
+          "relative_slot": "0x64df508",
+          "resolved_target": null
+        },
+        {
+          "va": "0x2c36732",
+          "bytes": "ff15608d8a03",
+          "asm": "call qword ptr [rip + 0x38a8d60]",
+          "landing": "0x2c3673a",
+          "action": 0,
+          "relative_slot": "0x64df498",
+          "resolved_target": "0x141e264"
+        },
+        {
+          "va": "0x2c36751",
+          "bytes": "ff5020",
+          "asm": "call qword ptr [rax + 0x20]",
+          "landing": "0x2c3675c",
+          "action": 1,
+          "relative_slot": null,
+          "resolved_target": null
+        },
+        {
+          "va": "0x2c36757",
+          "bytes": "e8f4a27b03",
+          "asm": "call 0x63f0a50",
+          "landing": null,
+          "action": 0,
+          "relative_slot": null,
+          "resolved_target": "0x63f0a50"
+        },
+        {
+          "va": "0x2c3675c",
+          "bytes": "ff155e8d8a03",
+          "asm": "call qword ptr [rip + 0x38a8d5e]",
+          "landing": null,
+          "action": 0,
+          "relative_slot": "0x64df4c0",
+          "resolved_target": "0x1680cab"
+        }
+      ],
+      "selected_instructions": [
+        {
+          "va": "0x2c36341",
+          "bytes": "4889cb",
+          "asm": "mov rbx, rcx"
+        },
+        {
+          "va": "0x2c3673a",
+          "bytes": "4989c6",
+          "asm": "mov r14, rax"
+        },
+        {
+          "va": "0x2c3673d",
+          "bytes": "488b03",
+          "asm": "mov rax, qword ptr [rbx]"
+        },
+        {
+          "va": "0x2c36740",
+          "bytes": "4885c0",
+          "asm": "test rax, rax"
+        },
+        {
+          "va": "0x2c36743",
+          "bytes": "740f",
+          "asm": "je 0x2c36754"
+        },
+        {
+          "va": "0x2c36745",
+          "bytes": "488d7b18",
+          "asm": "lea rdi, [rbx + 0x18]"
+        },
+        {
+          "va": "0x2c36749",
+          "bytes": "488b7308",
+          "asm": "mov rsi, qword ptr [rbx + 8]"
+        },
+        {
+          "va": "0x2c3674d",
+          "bytes": "488b5310",
+          "asm": "mov rdx, qword ptr [rbx + 0x10]"
+        },
+        {
+          "va": "0x2c36751",
+          "bytes": "ff5020",
+          "asm": "call qword ptr [rax + 0x20]"
+        },
+        {
+          "va": "0x2c36754",
+          "bytes": "4c89f7",
+          "asm": "mov rdi, r14"
+        },
+        {
+          "va": "0x2c36757",
+          "bytes": "e8f4a27b03",
+          "asm": "call 0x63f0a50"
+        },
+        {
+          "va": "0x2c3675c",
+          "bytes": "ff155e8d8a03",
+          "asm": "call qword ptr [rip + 0x38a8d5e]"
+        }
+      ],
+      "normal_tail_callback": {
+        "va": "0x2c36453",
+        "bytes": "ffe0",
+        "asm": "jmp rax"
+      },
+      "normal_reachable_instructions": 234
+    },
+    {
+      "start": "0x557cfa0",
+      "end": "0x557d3d2",
+      "file_offset": "0x557bfa0",
+      "body_sha256": "3f10ec2b4063bbe79d841e269724e8f4b76dc5cb214f4706ccd5f3d4ee96b890",
+      "fde": "0x135a21c",
+      "cie": "0x103d604",
+      "lsda": "0x3b2048",
+      "lsda_file_offset": "0x3b2048",
+      "lsda_raw": "ff9b2d0129387d8a0800b5018e010000c302cc018a08008f04eb030000fa070e8a0800a10803ac0801a4080e00007f0000000000",
+      "action_record": {
+        "table_end": 46,
+        "filter": -1,
+        "next": 0,
+        "type_base": 48
+      },
+      "callsite_rows": [
+        [
+          56,
+          125,
+          1034,
+          0
+        ],
+        [
+          181,
+          142,
+          0,
+          0
+        ],
+        [
+          323,
+          204,
+          1034,
+          0
+        ],
+        [
+          527,
+          491,
+          0,
+          0
+        ],
+        [
+          1018,
+          14,
+          1034,
+          0
+        ],
+        [
+          1057,
+          3,
+          1068,
+          1
+        ],
+        [
+          1060,
+          14,
+          0,
+          0
+        ]
+      ],
+      "calls": [
+        {
+          "va": "0x557cfdd",
+          "bytes": "ff15a53bf600",
+          "asm": "call qword ptr [rip + 0xf63ba5]",
+          "landing": "0x557d3aa",
+          "action": 0,
+          "relative_slot": "0x64e0b88",
+          "resolved_target": "0x150d640"
+        },
+        {
+          "va": "0x557cff2",
+          "bytes": "ff10",
+          "asm": "call qword ptr [rax]",
+          "landing": "0x557d3aa",
+          "action": 0,
+          "relative_slot": null,
+          "resolved_target": null
+        },
+        {
+          "va": "0x557d03e",
+          "bytes": "ff15443bf600",
+          "asm": "call qword ptr [rip + 0xf63b44]",
+          "landing": "0x557d3aa",
+          "action": 0,
+          "relative_slot": "0x64e0b88",
+          "resolved_target": "0x150d640"
+        },
+        {
+          "va": "0x557d053",
+          "bytes": "ff10",
+          "asm": "call qword ptr [rax]",
+          "landing": "0x557d3aa",
+          "action": 0,
+          "relative_slot": null,
+          "resolved_target": null
+        },
+        {
+          "va": "0x557d0f3",
+          "bytes": "ff15ff7ff600",
+          "asm": "call qword ptr [rip + 0xf67fff]",
+          "landing": "0x557d3aa",
+          "action": 0,
+          "relative_slot": "0x64e50f8",
+          "resolved_target": "0x46dbba0"
+        },
+        {
+          "va": "0x557d120",
+          "bytes": "ff1552aaf600",
+          "asm": "call qword ptr [rip + 0xf6aa52]",
+          "landing": "0x557d3aa",
+          "action": 0,
+          "relative_slot": "0x64e7b78",
+          "resolved_target": "0x3c4a730"
+        },
+        {
+          "va": "0x557d168",
+          "bytes": "ff15927ff600",
+          "asm": "call qword ptr [rip + 0xf67f92]",
+          "landing": "0x557d3aa",
+          "action": 0,
+          "relative_slot": "0x64e5100",
+          "resolved_target": "0x446ad60"
+        },
+        {
+          "va": "0x557d1a9",
+          "bytes": "ff15517ff600",
+          "asm": "call qword ptr [rip + 0xf67f51]",
+          "landing": "0x557d3aa",
+          "action": 0,
+          "relative_slot": "0x64e5100",
+          "resolved_target": "0x446ad60"
+        },
+        {
+          "va": "0x557d282",
+          "bytes": "ff15f821f600",
+          "asm": "call qword ptr [rip + 0xf621f8]",
+          "landing": null,
+          "action": 0,
+          "relative_slot": "0x64df480",
+          "resolved_target": "0x6355830"
+        },
+        {
+          "va": "0x557d29f",
+          "bytes": "ff156322f600",
+          "asm": "call qword ptr [rip + 0xf62263]",
+          "landing": null,
+          "action": 0,
+          "relative_slot": "0x64df508",
+          "resolved_target": null
+        },
+        {
+          "va": "0x557d3a2",
+          "bytes": "ff15f020f600",
+          "asm": "call qword ptr [rip + 0xf620f0]",
+          "landing": "0x557d3aa",
+          "action": 0,
+          "relative_slot": "0x64df498",
+          "resolved_target": "0x141e264"
+        },
+        {
+          "va": "0x557d3c1",
+          "bytes": "ff5020",
+          "asm": "call qword ptr [rax + 0x20]",
+          "landing": "0x557d3cc",
+          "action": 1,
+          "relative_slot": null,
+          "resolved_target": null
+        },
+        {
+          "va": "0x557d3c7",
+          "bytes": "e88436e700",
+          "asm": "call 0x63f0a50",
+          "landing": null,
+          "action": 0,
+          "relative_slot": null,
+          "resolved_target": "0x63f0a50"
+        },
+        {
+          "va": "0x557d3cc",
+          "bytes": "ff15ee20f600",
+          "asm": "call qword ptr [rip + 0xf620ee]",
+          "landing": null,
+          "action": 0,
+          "relative_slot": "0x64df4c0",
+          "resolved_target": "0x1680cab"
+        }
+      ],
+      "selected_instructions": [
+        {
+          "va": "0x557cfb1",
+          "bytes": "4889cb",
+          "asm": "mov rbx, rcx"
+        },
+        {
+          "va": "0x557d3aa",
+          "bytes": "4989c6",
+          "asm": "mov r14, rax"
+        },
+        {
+          "va": "0x557d3ad",
+          "bytes": "488b03",
+          "asm": "mov rax, qword ptr [rbx]"
+        },
+        {
+          "va": "0x557d3b0",
+          "bytes": "4885c0",
+          "asm": "test rax, rax"
+        },
+        {
+          "va": "0x557d3b3",
+          "bytes": "740f",
+          "asm": "je 0x557d3c4"
+        },
+        {
+          "va": "0x557d3b5",
+          "bytes": "488d7b18",
+          "asm": "lea rdi, [rbx + 0x18]"
+        },
+        {
+          "va": "0x557d3b9",
+          "bytes": "488b7308",
+          "asm": "mov rsi, qword ptr [rbx + 8]"
+        },
+        {
+          "va": "0x557d3bd",
+          "bytes": "488b5310",
+          "asm": "mov rdx, qword ptr [rbx + 0x10]"
+        },
+        {
+          "va": "0x557d3c1",
+          "bytes": "ff5020",
+          "asm": "call qword ptr [rax + 0x20]"
+        },
+        {
+          "va": "0x557d3c4",
+          "bytes": "4c89f7",
+          "asm": "mov rdi, r14"
+        },
+        {
+          "va": "0x557d3c7",
+          "bytes": "e88436e700",
+          "asm": "call 0x63f0a50"
+        },
+        {
+          "va": "0x557d3cc",
+          "bytes": "ff15ee20f600",
+          "asm": "call qword ptr [rip + 0xf620ee]"
+        }
+      ],
+      "normal_tail_callback": {
+        "va": "0x557d0c3",
+        "bytes": "ffe0",
+        "asm": "jmp rax"
+      },
+      "normal_reachable_instructions": 234
+    },
+    {
+      "start": "0x557d3e0",
+      "end": "0x557d812",
+      "file_offset": "0x557c3e0",
+      "body_sha256": "fe70c79335faefefae48851b9c0e4b953e3e6d4f867e027ed6306fa4dfb9ac0e",
+      "fde": "0x135a28c",
+      "cie": "0x103d604",
+      "lsda": "0x3b207c",
+      "lsda_file_offset": "0x3b207c",
+      "lsda_raw": "ff9b2d0129387d8a0800b5018e010000c302cc018a08008f04eb030000fa070e8a0800a10803ac0801a4080e00007f0000000000",
+      "action_record": {
+        "table_end": 46,
+        "filter": -1,
+        "next": 0,
+        "type_base": 48
+      },
+      "callsite_rows": [
+        [
+          56,
+          125,
+          1034,
+          0
+        ],
+        [
+          181,
+          142,
+          0,
+          0
+        ],
+        [
+          323,
+          204,
+          1034,
+          0
+        ],
+        [
+          527,
+          491,
+          0,
+          0
+        ],
+        [
+          1018,
+          14,
+          1034,
+          0
+        ],
+        [
+          1057,
+          3,
+          1068,
+          1
+        ],
+        [
+          1060,
+          14,
+          0,
+          0
+        ]
+      ],
+      "calls": [
+        {
+          "va": "0x557d41d",
+          "bytes": "ff156537f600",
+          "asm": "call qword ptr [rip + 0xf63765]",
+          "landing": "0x557d7ea",
+          "action": 0,
+          "relative_slot": "0x64e0b88",
+          "resolved_target": "0x150d640"
+        },
+        {
+          "va": "0x557d432",
+          "bytes": "ff10",
+          "asm": "call qword ptr [rax]",
+          "landing": "0x557d7ea",
+          "action": 0,
+          "relative_slot": null,
+          "resolved_target": null
+        },
+        {
+          "va": "0x557d47e",
+          "bytes": "ff150437f600",
+          "asm": "call qword ptr [rip + 0xf63704]",
+          "landing": "0x557d7ea",
+          "action": 0,
+          "relative_slot": "0x64e0b88",
+          "resolved_target": "0x150d640"
+        },
+        {
+          "va": "0x557d493",
+          "bytes": "ff10",
+          "asm": "call qword ptr [rax]",
+          "landing": "0x557d7ea",
+          "action": 0,
+          "relative_slot": null,
+          "resolved_target": null
+        },
+        {
+          "va": "0x557d533",
+          "bytes": "ff15bf7bf600",
+          "asm": "call qword ptr [rip + 0xf67bbf]",
+          "landing": "0x557d7ea",
+          "action": 0,
+          "relative_slot": "0x64e50f8",
+          "resolved_target": "0x46dbba0"
+        },
+        {
+          "va": "0x557d560",
+          "bytes": "ff1512a6f600",
+          "asm": "call qword ptr [rip + 0xf6a612]",
+          "landing": "0x557d7ea",
+          "action": 0,
+          "relative_slot": "0x64e7b78",
+          "resolved_target": "0x3c4a730"
+        },
+        {
+          "va": "0x557d5a8",
+          "bytes": "ff15527bf600",
+          "asm": "call qword ptr [rip + 0xf67b52]",
+          "landing": "0x557d7ea",
+          "action": 0,
+          "relative_slot": "0x64e5100",
+          "resolved_target": "0x446ad60"
+        },
+        {
+          "va": "0x557d5e9",
+          "bytes": "ff15117bf600",
+          "asm": "call qword ptr [rip + 0xf67b11]",
+          "landing": "0x557d7ea",
+          "action": 0,
+          "relative_slot": "0x64e5100",
+          "resolved_target": "0x446ad60"
+        },
+        {
+          "va": "0x557d6c2",
+          "bytes": "ff15b81df600",
+          "asm": "call qword ptr [rip + 0xf61db8]",
+          "landing": null,
+          "action": 0,
+          "relative_slot": "0x64df480",
+          "resolved_target": "0x6355830"
+        },
+        {
+          "va": "0x557d6df",
+          "bytes": "ff15231ef600",
+          "asm": "call qword ptr [rip + 0xf61e23]",
+          "landing": null,
+          "action": 0,
+          "relative_slot": "0x64df508",
+          "resolved_target": null
+        },
+        {
+          "va": "0x557d7e2",
+          "bytes": "ff15b01cf600",
+          "asm": "call qword ptr [rip + 0xf61cb0]",
+          "landing": "0x557d7ea",
+          "action": 0,
+          "relative_slot": "0x64df498",
+          "resolved_target": "0x141e264"
+        },
+        {
+          "va": "0x557d801",
+          "bytes": "ff5020",
+          "asm": "call qword ptr [rax + 0x20]",
+          "landing": "0x557d80c",
+          "action": 1,
+          "relative_slot": null,
+          "resolved_target": null
+        },
+        {
+          "va": "0x557d807",
+          "bytes": "e84432e700",
+          "asm": "call 0x63f0a50",
+          "landing": null,
+          "action": 0,
+          "relative_slot": null,
+          "resolved_target": "0x63f0a50"
+        },
+        {
+          "va": "0x557d80c",
+          "bytes": "ff15ae1cf600",
+          "asm": "call qword ptr [rip + 0xf61cae]",
+          "landing": null,
+          "action": 0,
+          "relative_slot": "0x64df4c0",
+          "resolved_target": "0x1680cab"
+        }
+      ],
+      "selected_instructions": [
+        {
+          "va": "0x557d3f1",
+          "bytes": "4889cb",
+          "asm": "mov rbx, rcx"
+        },
+        {
+          "va": "0x557d7ea",
+          "bytes": "4989c6",
+          "asm": "mov r14, rax"
+        },
+        {
+          "va": "0x557d7ed",
+          "bytes": "488b03",
+          "asm": "mov rax, qword ptr [rbx]"
+        },
+        {
+          "va": "0x557d7f0",
+          "bytes": "4885c0",
+          "asm": "test rax, rax"
+        },
+        {
+          "va": "0x557d7f3",
+          "bytes": "740f",
+          "asm": "je 0x557d804"
+        },
+        {
+          "va": "0x557d7f5",
+          "bytes": "488d7b18",
+          "asm": "lea rdi, [rbx + 0x18]"
+        },
+        {
+          "va": "0x557d7f9",
+          "bytes": "488b7308",
+          "asm": "mov rsi, qword ptr [rbx + 8]"
+        },
+        {
+          "va": "0x557d7fd",
+          "bytes": "488b5310",
+          "asm": "mov rdx, qword ptr [rbx + 0x10]"
+        },
+        {
+          "va": "0x557d801",
+          "bytes": "ff5020",
+          "asm": "call qword ptr [rax + 0x20]"
+        },
+        {
+          "va": "0x557d804",
+          "bytes": "4c89f7",
+          "asm": "mov rdi, r14"
+        },
+        {
+          "va": "0x557d807",
+          "bytes": "e84432e700",
+          "asm": "call 0x63f0a50"
+        },
+        {
+          "va": "0x557d80c",
+          "bytes": "ff15ae1cf600",
+          "asm": "call qword ptr [rip + 0xf61cae]"
+        }
+      ],
+      "normal_tail_callback": {
+        "va": "0x557d503",
+        "bytes": "ffe0",
+        "asm": "jmp rax"
+      },
+      "normal_reachable_instructions": 234
+    }
+  ],
+  "resume": {
+    "stub": {
+      "va": "0x63f0a50",
+      "bytes": "ff2522d70f00",
+      "asm": "jmp qword ptr [rip + 0xfd722]"
+    },
+    "slot": "0x64ee178",
+    "symbol": "_Unwind_Resume"
+  },
+  "tools": {
+    "python": "3.12.3",
+    "capstone": "5.0.7",
+    "pyelftools": "0.33"
+  }
+}

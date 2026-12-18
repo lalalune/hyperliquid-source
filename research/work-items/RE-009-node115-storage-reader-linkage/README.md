@@ -56,3 +56,12 @@ were checked. Only compiler labels changed in these 29 records.
 The two projections with changed bodies preserve their own original bytes.
 The captured node was never executed. Native recovery, arbitrary database
 coverage and component identity remain open.
+
+## Key separators
+
+The only addition to the reader module list is `pub mod key_separator;`.
+Removing that declaration recovers the original reader source SHA-256
+`14575dff364e3d82edbbdab07e15a28201ac346d11ca903f554f5b6fd827c927`. The adjacent
+[separator comparison](../RE-009-i3910-storage-rebuild-key-separators/README.md)
+records the new module separately. Its unsuccessful compiler matches do not
+extend the reader coverage above.

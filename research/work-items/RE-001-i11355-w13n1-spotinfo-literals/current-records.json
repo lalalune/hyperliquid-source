@@ -1,0 +1,29 @@
+[
+  {
+    "id": "node115-dcopy-3c43780",
+    "label": "same compiled body as node115-fp-i3908-assets-rmp-w3-2925e40 (0x2925e40), but 4 of 10 callee/data referents differ: +0x8c 0x25e8750->0x41c6110, +0xae 0x2271760->0x41a5600, +0xd5 0x25e8750->0x41c6110, +0xfb 0x226f130->0x41a0380. Concrete type not established",
+    "component": "assets",
+    "target": "node115",
+    "start": 63190912,
+    "end": 63191237,
+    "target_body_sha256": "2683c546174f5428f293ab1a2eea32996704758eee76c23508ed77ca0690eecc",
+    "source": {
+      "path": "research/work-items/RE-004-i3908-assets-rmp-serializers-wave3/bodies.bin",
+      "encoding": "binary",
+      "offset": 2797,
+      "length": 325,
+      "body_sha256": "3988953f70411b179e925f72387e77b214d46dbd840d3bce81f641288edff73d"
+    },
+    "source_kind": "compiled body of the source window, reused for a copy whose callees or data differ",
+    "boundary_basis": "Complete .eh_frame .text FDE; the source window compiled body compares relocation-qualified",
+    "evidence": "research/work-items/RE-001-node115-exact-copy-registration/differing.json",
+    "relocations": {
+      "path": "research/work-items/RE-001-node115-exact-copy-registration/differing.json",
+      "pointer": [
+        "records",
+        390,
+        "relocations"
+      ]
+    }
+  }
+]

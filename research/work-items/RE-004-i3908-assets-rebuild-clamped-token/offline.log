@@ -1,0 +1,27 @@
+target a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+rustc rustc 1.95.0 (59807616e 2026-04-14)
+capstone 5.0.7
+clamped target_length 305 compiler_length 304 instructions 83 semantic_CFG_equal True
+clamped target_references [["0x3c492cd", "0x45547e0", "search", null], ["0x3c4930c", "0x3c49360", "fallback", "0x64e7168"], ["0x3c49326", "0x434f660", "multiply", null]]
+clamped compiler_body_sha256 9c06932326fd6d1c4874ffb9553a8abe3a360a1e4e74970a2adcc02588ba6670
+clamped target_CFG [["0x3c49242", "0x3c492c3"], ["0x3c4924e", "0x3c49306"], ["0x3c49288", "0x3c492b0"], ["0x3c492a2", "0x3c49280"], ["0x3c492aa", "0x3c492b3"], ["0x3c492ac", "0x3c49317"], ["0x3c492b7", "0x3c49306"], ["0x3c492c1", "0x3c4925b"], ["0x3c492d4", "0x3c49306"], ["0x3c492dd", "0x3c49306"], ["0x3c49304", "0x3c4931a"], ["0x3c49315", "0x3c4931d"]]
+multiply target_length 297 compiler_length 297 instructions 90 semantic_CFG_equal True
+multiply target_references [["0x434f742", "0x6476a48", "Location", "l1/src/spot_meta.rs", 1206, 57], ["0x434f749", "0x1680c10", "unwrap", "0x64df830"], ["0x434f765", "0x64768d8", "Location", "l1/src/spot_meta.rs", 119, 33], ["0x434f76c", "0x1680c10", "unwrap", "0x64df830"]]
+multiply compiler_body_sha256 0952c16ea0280f5a1008cd3f9f53a5083524b008f48c228e622d11d7646ce88c
+multiply raw_equal 281 denominator 297
+multiply target_CFG [["0x434f66d", "0x434f695"], ["0x434f673", "0x434f765"], ["0x434f68d", "0x434f742"], ["0x434f693", "0x434f6ca"], ["0x434f69b", "0x434f74f"], ["0x434f6ab", "0x434f6bc"], ["0x434f6d0", "0x434f6dd"], ["0x434f6db", "0x434f695"], ["0x434f6df", "0x434f6ef"], ["0x434f6ed", "0x434f695"], ["0x434f6f1", "0x434f704"], ["0x434f702", "0x434f695"], ["0x434f706", "0x434f71d"], ["0x434f717", "0x434f695"], ["0x434f71f", "0x434f742"], ["0x434f731", "0x434f742"], ["0x434f73c", "0x434f695"], ["0x434f759", "0x434f772"], ["0x434f763", "0x434f779"]]
+fallback target_length 211 compiler_length 211 instructions 58 semantic_CFG_equal True
+fallback target_references [["0x3c4940c", "0x6476a18", "Location", "l1/src/spot_meta.rs", 1074, 69], ["0x3c49413", "0x1680c10", "unwrap", "0x64df830"], ["0x3c49419", "0x64768d8", "Location", "l1/src/spot_meta.rs", 119, 33], ["0x3c49420", "0x1680c10", "unwrap", "0x64df830"], ["0x3c49426", "0x6476a30", "Location", "l1/src/spot_meta.rs", 1055, 9], ["0x3c4942d", "0x1681e40", "subtract_overflow", "0x64df848"]]
+fallback compiler_body_sha256 ec6cf61ae4042990e07800646ab36bcc0da69bc79a62a8ee93be3a5b185462cd
+fallback raw_equal 187 denominator 211
+fallback target_CFG [["0x3c49368", "0x3c49419"], ["0x3c49371", "0x3c49419"], ["0x3c4938a", "0x3c49426"], ["0x3c49395", "0x3c49399"], ["0x3c493a0", "0x3c493ac"], ["0x3c493aa", "0x3c49397"], ["0x3c493af", "0x3c493bf"], ["0x3c493bd", "0x3c49397"], ["0x3c493c2", "0x3c493d5"], ["0x3c493d3", "0x3c49397"], ["0x3c493d8", "0x3c493eb"], ["0x3c493e9", "0x3c49397"], ["0x3c493ee", "0x3c4940c"], ["0x3c49406", "0x3c4940c"], ["0x3c4940a", "0x3c49397"]]
+search target_length 289 compiler_length 289 instructions 92 semantic_CFG_equal True
+search target_references []
+search compiler_body_sha256 efd8647ce29441653c58a451d7fa514e7242a05e47f8c18e3c8b451d6c96a541
+search raw_equal 289 denominator 289
+search target_CFG [["0x45547e7", "0x4554884"], ["0x455480a", "0x455488a"], ["0x4554823", "0x45548ec"], ["0x455482e", "0x45548ed"], ["0x455483a", "0x455486f"], ["0x4554862", "0x4554840"], ["0x4554872", "0x4554878"], ["0x4554888", "0x4554890"], ["0x45548a3", "0x45548fe"], ["0x45548ae", "0x45548d4"], ["0x45548d2", "0x45548b0"], ["0x45548df", "0x45548e5"], ["0x45548e3", "0x45548e9"], ["0x45548fc", "0x45548a5"]]
+corruption_controls every instruction signature; extent and call-role controls
+raw_controls rejected changed cap, bound condition, call target, token field and decimal field
+cases 71342 four_implementations_each input_sha256 e789903cb251019385b162402f97a9ea2236528c9b40adbac6e0bb0d84a3d516 output_sha256 c84f8f5d931f69997a4f3b44db2a462d8474cd746fc04bcf8c295a7c93f48e49
+semantic_mutants {"inclusive": 9, "wide": 1189, "zero_is_absent": 226}
+PASS

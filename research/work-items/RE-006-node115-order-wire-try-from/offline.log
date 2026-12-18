@@ -1,0 +1,21 @@
+$ verify.py --rebuild --self-test --forms
+rebuild: 7 bodies identical
+control rejected: flipped body byte: bytes or extent differ at 0x2893c80
+control rejected: wrong target digest: record target digest
+control rejected: shifted start: body digest at 0x2893c90
+control rejected: dropped relocation: bytes or extent differ at 0x2893c80
+control rejected: wrong constant: constant at 0x2893c8e
+control rejected: wrong callee: destination at 0x2893cad
+control rejected: duplicate window: duplicate window
+form accepted-first at 0x241c0b0: 0 differing bytes
+form accepted-first at 0x4221100: 0 differing bytes
+form re008 at 0x241c0b0: 5 differing bytes
+form re008 at 0x4221100: 5 differing bytes
+form guard at 0x241c0b0: 5 differing bytes
+form guard at 0x4221100: 5 differing bytes
+form matches at 0x241c0b0: 5 differing bytes
+form matches at 0x4221100: 5 differing bytes
+orderbook: 7 windows, 1683 bytes, 1557 raw-equal, 0 differences outside relocation fields
+calls: 14, of which 7 reach a callee this build also reproduces
+callees not reproduced here: 0x18bdbb0/218 0x2e325b0/228 0x30461f0/218 0x46f3570/228 0x4891cf0/218
+rc=0

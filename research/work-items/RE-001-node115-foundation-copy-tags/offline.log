@@ -1,0 +1,22 @@
+$ git rev-parse HEAD
+f5847c3589a26d5d3d15bf2bb53eefa6e99fa14e
+$ python3 verify.py   (registry as on main)
+{"target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301", "copies_examined": 731, "verdicts": {"original untagged": {"windows": 173, "bytes": 20772}, "same function, tag added": {"windows": 89, "bytes": 15215}, "same function, tag present": {"windows": 233, "bytes": 28773}, "tag present, bodies differ": {"windows": 236, "bytes": 52982}}}
+$ python3 verify.py --apply
+{"target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301", "copies_examined": 731, "verdicts": {"original untagged": {"windows": 173, "bytes": 20772}, "same function, tag added": {"windows": 89, "bytes": 15215}, "same function, tag present": {"windows": 233, "bytes": 28773}, "tag present, bodies differ": {"windows": 236, "bytes": 52982}}}
+tagged 89 windows in ['research/byte-windows.json']
+$ python3 verify.py   (after tagging)
+{"target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301", "copies_examined": 731, "verdicts": {"original untagged": {"windows": 173, "bytes": 20772}, "same function, tag present": {"windows": 322, "bytes": 43988}, "tag present, bodies differ": {"windows": 236, "bytes": 52982}}}
+$ cut -f6,7 review.tsv | sort | uniq -c
+      1 original_dependency	verdict
+    173 	original untagged
+     51 rust-alloc	same function, tag present
+     10 rust-alloc	tag present, bodies differ
+    229 rust-core	same function, tag present
+     96 rust-core	tag present, bodies differ
+      8 rust-std	same function, tag present
+     15 rust-std	tag present, bodies differ
+     34 vendored-crates	same function, tag present
+    115 vendored-crates	tag present, bodies differ
+$ wc -l tagged.tsv
+90 tagged.tsv

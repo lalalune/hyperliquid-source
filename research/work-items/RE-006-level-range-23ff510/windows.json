@@ -1,0 +1,251 @@
+{
+  "target": {
+    "path": "artifacts/node/115/hl-node",
+    "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
+  },
+  "windows": [
+    {
+      "id": "node115-re006-level-range-23ff510",
+      "component": "orderbook",
+      "target": "node115",
+      "label": "Per-user price level view",
+      "start": 37745936,
+      "end": 37746441,
+      "target_body_sha256": "47a613b80b32300a11e11fdefd9a237c61199b720e98e35298cbd4bc54b43d74",
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Complete node #115 FDE, calls, location xrefs and LSDA",
+      "source": {
+        "path": "research/work-items/RE-006-level-range-23ff510/bodies.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "body_sha256": "47a613b80b32300a11e11fdefd9a237c61199b720e98e35298cbd4bc54b43d74"
+      },
+      "evidence": "research/work-items/RE-006-level-range-23ff510/windows.json",
+      "relocations": null
+    },
+    {
+      "id": "node115-re006-level-range-262dc90",
+      "component": "orderbook",
+      "target": "node115",
+      "label": "Priority range next",
+      "start": 40033424,
+      "end": 40033855,
+      "target_body_sha256": "adeee2a830cda947bd24a7bd82ba345eeed472c5a7aa8e9dadc926e213e9f76f",
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Complete node #115 FDE, calls, location xrefs and LSDA",
+      "source": {
+        "path": "research/work-items/RE-006-level-range-23ff510/bodies.bin",
+        "encoding": "binary",
+        "offset": 505,
+        "body_sha256": "adeee2a830cda947bd24a7bd82ba345eeed472c5a7aa8e9dadc926e213e9f76f"
+      },
+      "evidence": "research/work-items/RE-006-level-range-23ff510/windows.json",
+      "relocations": null
+    }
+  ],
+  "objects": [
+    {
+      "symbol": "_ZN16hl_re006_ob_book5level5Level4view17he497ba11576fa1dcE",
+      "raw": "554157415641554154534883ec4848897c243048c704240000000048c74424080800000048c7442410000000004c8b7608498b401048894424404939c60f92c022063c0148894c24280f854c010000498b480831ed31f6488954241848894c24386666666666662e0f1f8400000000004969c610010000833c01020f841e0100004801c84c8b68104c8b7018488b98e0000000f30f6f80f8000000f30f6f0a660f74c8660f6e8008010000660f6e5210660f74d0660fdbd1660fd7ca81f9ffff0000741c4889d84801e8726e4889c54d85ed7554e9c60000000f1f800000000048897424204c8bb8f00000004c8b6424104c3b242475094889e7ff1500000000488b4424084e893ce049ffc44c896424104889d8480344242072524889c6488b5424184d85ed74774c3b742440488b4c24380f8238ffffffeb654989f44989d731ff488d3500000000ff15000000004801eb48c7c0ffffffff480f42d84889dd4c89fa4c89e64d85ed75bdeb3231ff488d3500000000ff150000000048035c242048c7c0ffffffff480f42d84889de488b5424184d85ed758feb0431f631ed488b4c2410488b442430488948100f1004240f1100488b4c24284889481848896820488970284883c4485b415c415d415e415f5dc34889c3488b34244885f67411488b7c240848c1e60331d2ff15000000004889dfe800000000",
+      "relocations": [
+        [
+          252,
+          9,
+          -4,
+          "_ZN5alloc7raw_vec19RawVec$LT$T$C$A$GT$8grow_one17hcb5ca8e271cae702E",
+          null
+        ],
+        [
+          325,
+          2,
+          -4,
+          ".data.rel.ro..Lanon.8d75a0f98d6a6de2ce48a52ec3c9971a.3",
+          "000000000000000011000000000000001a00000029000000"
+        ],
+        [
+          331,
+          9,
+          -4,
+          "_ZN15hl_re006_ob_ext7bug_log17hca18134a1696e8a1E",
+          null
+        ],
+        [
+          370,
+          2,
+          -4,
+          ".data.rel.ro..Lanon.8d75a0f98d6a6de2ce48a52ec3c9971a.3",
+          "000000000000000011000000000000001a00000029000000"
+        ],
+        [
+          376,
+          9,
+          -4,
+          "_ZN15hl_re006_ob_ext7bug_log17hca18134a1696e8a1E",
+          null
+        ],
+        [
+          493,
+          9,
+          -4,
+          "_rjem_sdallocx",
+          null
+        ],
+        [
+          501,
+          4,
+          -4,
+          "_Unwind_Resume",
+          null
+        ]
+      ],
+      "destinations": [
+        105798352,
+        105052152,
+        105795240,
+        105052152,
+        105795240,
+        105772192,
+        104794704
+      ],
+      "differences": [
+        252,
+        253,
+        254,
+        255,
+        325,
+        326,
+        327,
+        328,
+        331,
+        332,
+        333,
+        334,
+        370,
+        371,
+        372,
+        373,
+        376,
+        377,
+        378,
+        379,
+        493,
+        494,
+        495,
+        496,
+        501,
+        502,
+        503,
+        504
+      ],
+      "cie": "1c00000000000000017a504c5200017810079b000000001b1b0c070890010000",
+      "frame": "540000002400000000000000f90100000400000000410e10420e18420e20420e28420e30410e38440e800183078c068d058e048f03860203bb010e38410e30420e28420e20420e18420e10410e08410e8001000000000000",
+      "lsda": "ffff010cf7018501d40300fc027d0000",
+      "inputs": {
+        "research/work-items/RE-006-node115-orderbook-ws-thinlto/harness/Cargo.lock": "a57c53e38edd63412e7f08111e5a5f78b042563463d810fbc8120cd2b02dcc8b",
+        "research/work-items/RE-006-node115-orderbook-ws-thinlto/harness/Cargo.toml": "107aa5a671ebbb962b97ecf17905922bd2cefd3e8072bd952dac92465fb9347c",
+        "research/work-items/RE-006-node115-orderbook-ws-thinlto/harness/bin/Cargo.toml": "5a13cff55a9a0593a6e92566c6e05021041ad10e348797b82cca9f4699c538b1",
+        "research/work-items/RE-006-node115-orderbook-ws-thinlto/harness/bin/src/main.rs": "8e2e6d450ffcb6e2092c5d2447ca10ff0909589788d0ee7bffc8b39e6f8472bf",
+        "research/work-items/RE-006-node115-orderbook-ws-thinlto/harness/book/Cargo.toml": "841375d64c385eb2af09306437a3606bb1b7070ea7e001fbfe20df86f27f7334",
+        "research/work-items/RE-006-node115-orderbook-ws-thinlto/harness/book/src/l1_map.rs": "4dedff2ff9d22314b3d4b1d05195eb9daa78c8f80055e1405b182fa7c89f6119",
+        "research/work-items/RE-006-node115-orderbook-ws-thinlto/harness/book/src/level.rs": "b0b17c623e748405f99a236d68e77d760c98ddd438acd8fd128e09d1d64180d6",
+        "research/work-items/RE-006-node115-orderbook-ws-thinlto/harness/book/src/lib.rs": "9581cd432c2ceea3975f145be5c8c4c35a244120777d6fefc1a07e39e5d08e63",
+        "research/work-items/RE-006-node115-orderbook-ws-thinlto/harness/book/src/market.rs": "4c571e1ea37cdfceb09804d73346f4d6705160e057eef1fd260690cdc32f65a5",
+        "research/work-items/RE-006-node115-orderbook-ws-thinlto/harness/book/src/order.rs": "25bb2ea5082c9a880926c14b114fcdbe1bd37c65d54b4f022d0f367f3eba779f",
+        "research/work-items/RE-006-node115-orderbook-ws-thinlto/harness/book/src/own_orders.rs": "b84c1f9db932b5fab297a97a4deb31ee3c4fe91f07e2b15c67313b055f78951d",
+        "research/work-items/RE-006-node115-orderbook-ws-thinlto/harness/book/src/pair.rs": "3efa873ab87e362231f6575cd841f19dfbff91dad3d7874eb42c92574c31c232",
+        "research/work-items/RE-006-node115-orderbook-ws-thinlto/harness/book/src/side_levels.rs": "aeca0daa546926d9ae5610ecef772fd446e034e6f6d190dd83bce35154470af7",
+        "research/work-items/RE-006-node115-orderbook-ws-thinlto/harness/ext/Cargo.toml": "4df88e4a9c812391e5462ca1a0deed272b480e79c71ae25adcdcd7263ee27ee8",
+        "research/work-items/RE-006-node115-orderbook-ws-thinlto/harness/ext/src/lib.rs": "5b12db074e7c53990e5ad55cbb792e7fb1a7136180bfeec317dc5022940dad7f",
+        "research/work-items/RE-006-node115-orderbook-ws-thinlto/harness/l1/Cargo.toml": "8cf944b3577a75def822ea2eccbe0a24358fcafe4b18ff4ad52f96668ee5660e",
+        "research/work-items/RE-006-node115-orderbook-ws-thinlto/harness/l1/src/books.rs": "86c6915897dbddf7ec5e5e853da988ee9d582790d3f544fa04d3744037a762f9",
+        "research/work-items/RE-006-node115-orderbook-ws-thinlto/harness/l1/src/cancel.rs": "79b91fc26eb00462a6a4fabf5b23f4f07408150a41f3170e2e664291c2a95f0d",
+        "research/work-items/RE-006-node115-orderbook-ws-thinlto/harness/l1/src/err.rs": "a3cfd51bdb57fc131388b8d1581e75848fbeda445ee6646e45f900fcafa77903",
+        "research/work-items/RE-006-node115-orderbook-ws-thinlto/harness/l1/src/events.rs": "01236e3ca426e29d13d20dffda74c05844f6e520a8f80c7d1f4236fb7a16d57f",
+        "research/work-items/RE-006-node115-orderbook-ws-thinlto/harness/l1/src/ex.rs": "6099209ec32f9716035c90d5193981da50479ef42ab3fbc5c1a5b37138cf982b",
+        "research/work-items/RE-006-node115-orderbook-ws-thinlto/harness/l1/src/insert.rs": "1e3697d5996fcf34910d6295d95c0bc028fc2f9fa56e8e947c74b0beb27bef49",
+        "research/work-items/RE-006-node115-orderbook-ws-thinlto/harness/l1/src/level.rs": "4526366b8fc0733e9db4a92c7cc9c7760ae2f38996d2cd115b04632aa41dd47e",
+        "research/work-items/RE-006-node115-orderbook-ws-thinlto/harness/l1/src/lib.rs": "98617d54406ae79c771c0ec3aa00777a07f533474aab79464d15078ec5d08f6c",
+        "research/work-items/RE-006-node115-orderbook-ws-thinlto/harness/l1/src/link.rs": "76544c99346b6d22b10b66e274d8d7c1a8f0abc5844e401aa736d64c78e1150b",
+        "research/work-items/RE-006-node115-orderbook-ws-thinlto/harness/l1/src/margin.rs": "b4684e36a2946d080b2808f45a6bbaf2e54d874a2a58e7b56ca74ccc70a5ec2b",
+        "research/work-items/RE-006-node115-orderbook-ws-thinlto/harness/l1/src/order.rs": "64fd2d86c1f09b9a49615a1bc8734493807735afd645a205e6a20693eb1bb145",
+        "research/work-items/RE-006-node115-orderbook-ws-thinlto/harness/l1/src/order_quote.rs": "a0228d6e7e54ade5abf54c2af2471b791fe71f94ec878826c7ef0aec5eb1ea2b",
+        "research/work-items/RE-006-node115-orderbook-ws-thinlto/harness/l1/src/priority_map.rs": "050a899392ce0cc86ccce0e2e468573c793df4e14dbd6279aacbf730caf8f760",
+        "research/work-items/RE-006-node115-orderbook-ws-thinlto/harness/l1/src/qty.rs": "af748624accb9ea846e388b3b73ffd9939d159af4184f613ebd71bf9557e39b5",
+        "research/work-items/RE-006-node115-orderbook-ws-thinlto/harness/l1/src/slab.rs": "d72423cd6c0c4879a77a48b28e961259eaffcc27c131aa844f3cecd31704d916",
+        "research/work-items/RE-006-node115-orderbook-ws-thinlto/harness/l1/src/spot_cancel.rs": "409490c95b53f1571d1facadd38e2153d16e5f54b702b06b7a313c16ff39c189",
+        "research/work-items/RE-006-node115-orderbook-ws-thinlto/harness/l1/src/unlink.rs": "9b47add78a13efbab561d64a79a49de2f73e0496e7bde508474b5477bd95e3f8",
+        "research/work-items/RE-006-node115-orderbook-ws-thinlto/harness/l1/src/with_books.rs": "7939ca46638bff2e69fb96beeb4d27169b68eb730991c7f4944d5137209bddd6",
+        "research/work-items/RE-006-node115-orderbook-ws-thinlto/harness/top/Cargo.toml": "eec94ba364d0cd867eef08e38187558292150409e52e4a974893fc2e8471e29f",
+        "research/work-items/RE-006-node115-orderbook-ws-thinlto/harness/top/src/lib.rs": "80045cb30e86b8b9e8481c1048bc53a325e99f3e052646e8ccfbad6a0d706a4b"
+      }
+    },
+    {
+      "symbol": "_ZN107_$LT$foundation_map_replay..mymap..Range$LT$K$C$V$GT$$u20$as$u20$core..iter..traits..iterator..Iterator$GT$4next17h9b6079dcf48f4ad4E",
+      "raw": "50488b074885c00f84fe00000083f801753b488d4f08488b4708488b57104839d0751d0f1047180f11014889471848895720488b4708483b47100f84cf000000488d5018488911488d501059c3488b4708488b57204885c00f84a4000000488b4f184839d0750a483b4f300f849a000000488b77100fb790120100004839d1730f4889c2eb30662e0f1f840000000000488b90b00000004885d20f84f100000048ffc60fb788100100004889d0663b8a1201000073da4889c848c1e0044885f674554c8d04ca4981c0200100004989f24983e207744a4531db0f1f80000000004d8b084d8d811801000049ffc34d39da75ee4989f24d29da4883fe08732b31f6eb6f4885d20f859500000031c059c331c0488d501059c3488d71014989d1eb514989f24883fe0872d531f60f1f4400004d8b004d8b80180100004d8b80180100004d8b80180100004d8b80180100004d8b80180100004d8b80180100004d8b88180100004d8d81180100004983c2f875bf4801d0488d14ca4881c2b80000004c894f0848c74710000000004889771859c3488d3d00000000ff15000000000f0b488d3d00000000ff15000000000f0b",
+      "relocations": [
+        [
+          404,
+          2,
+          -4,
+          "anon.cec5e4e7c2ea1d58f0bde5f860309939.4.llvm.12758104217984270693",
+          "00000000000000005f000000000000004f0000002f000000"
+        ],
+        [
+          410,
+          9,
+          -4,
+          "_RNvNtCsgEmfK2I1SDS_4core6option13unwrap_failed",
+          null
+        ],
+        [
+          419,
+          2,
+          -4,
+          "anon.cec5e4e7c2ea1d58f0bde5f860309939.3.llvm.12758104217984270693",
+          "00000000000000005f000000000000004e00000035000000"
+        ],
+        [
+          425,
+          9,
+          -4,
+          "_RNvNtCsgEmfK2I1SDS_4core6option13unwrap_failed",
+          null
+        ]
+      ],
+      "destinations": [
+        105053192,
+        105773104,
+        105053168,
+        105773104
+      ],
+      "differences": [
+        404,
+        405,
+        406,
+        407,
+        410,
+        411,
+        412,
+        413,
+        419,
+        420,
+        421,
+        422,
+        425,
+        426,
+        427,
+        428
+      ],
+      "cie": "1c00000000000000017a504c5200017810079b000000001b1b0c070890010000",
+      "frame": "300000002400000000000000af0100000400000000410e10024b0e08410e1002c10e08410e10470e08410e1002790e08410e1000",
+      "lsda": "ffff010b91030dad03009e0311000000",
+      "inputs": {
+        "research/work-items/RE-006-node115-priority-range/crate/Cargo.lock": "b4082047808c99719fa7a39d280d856785e754c7abeca46643db220d8f8a8f26",
+        "research/work-items/RE-006-node115-priority-range/crate/Cargo.toml": "2bc760e4e2f81014a1d0fa9ef679593504d30192c7fa48290cd5daab3faca004",
+        "research/work-items/RE-006-node115-priority-range/crate/main.rs": "2e7bdb856a51e77c9ff1a93f4d3f62f9f1ce269077bc105a0c4b11b3aebf712e",
+        "research/work-items/RE-006-node115-priority-range/crate/mymap.rs": "86c2eda5574898a23ebc4047c45fa02caeac51707c837ffedbcc4205dc2869a0",
+        "research/work-items/RE-006-node115-priority-range/crate/roots.rs": "97bf0c5e35f617383fa095a94ad07d70fa95ba4db067410cc0d82ec1264a9b4e"
+      }
+    }
+  ]
+}

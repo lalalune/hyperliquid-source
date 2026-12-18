@@ -1,0 +1,810 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "target_fde": {
+    "fde": 14541124,
+    "cie": 13266648,
+    "start": 56366240,
+    "end": 56367669,
+    "lsda": null
+  },
+  "compiler": "rustc 1.95.0 (59807616e 2026-04-14)\nbinary: rustc\ncommit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860\ncommit-date: 2026-04-14\nhost: x86_64-unknown-linux-gnu\nrelease: 1.95.0\nLLVM version: 22.1.2\n",
+  "capstone": "5.0.7",
+  "build": [
+    "rustc",
+    "+1.95.0",
+    "--crate-type=lib",
+    "--edition=2021",
+    "-C",
+    "opt-level=3",
+    "-C",
+    "overflow-checks=on",
+    "-C",
+    "codegen-units=16",
+    "-C",
+    "llvm-args=-simplifycfg-sink-common=false",
+    "--emit=obj",
+    "research/work-items/RE-007-i3916-risk-rebuild-range-abi/probe.rs"
+  ],
+  "input_hashes": {
+    "research/work-items/RE-007-i3916-risk-rebuild-range-abi/verify.py": "3dc5c147c9e891aa4c27f03ef1b1ad2a2eaf0911e862343a18e7dfa2a5ea4aed",
+    "research/work-items/RE-007-node115-margin-consumers/verify.py": "63a790c043504814bf9c8d3e82cc296fe3064fa6b0e622ef579196db932abe39",
+    "research/work-items/RE-007-i3916-risk-rebuild-range-abi/probe.rs": "33a1f76b045f0d0304892d4c7232e38c858e2854c7eb0d7251cf1a959180fd23",
+    "src/clearinghouse/src/margin_tiers.rs": "0cfb3fbf9e6bc94cb6320bcadb9f26af9760a0efc4002e3ad2d9f32d39a65d07"
+  },
+  "caller": {
+    "fde": {
+      "fde": 15030000,
+      "cie": 13266648,
+      "start": 63799504,
+      "end": 63799954,
+      "lsda": null
+    },
+    "pc": 63799654,
+    "hex": "e835938eff"
+  },
+  "direct_cfg_edges": [
+    [
+      33,
+      68
+    ],
+    [
+      39,
+      91
+    ],
+    [
+      44,
+      79
+    ],
+    [
+      50,
+      91
+    ],
+    [
+      62,
+      135
+    ],
+    [
+      64,
+      91
+    ],
+    [
+      66,
+      110
+    ],
+    [
+      71,
+      79
+    ],
+    [
+      77,
+      91
+    ],
+    [
+      89,
+      110
+    ],
+    [
+      195,
+      448
+    ],
+    [
+      228,
+      192
+    ],
+    [
+      236,
+      264
+    ],
+    [
+      323,
+      377
+    ],
+    [
+      356,
+      320
+    ],
+    [
+      364,
+      385
+    ],
+    [
+      375,
+      448
+    ],
+    [
+      383,
+      448
+    ],
+    [
+      515,
+      714
+    ],
+    [
+      548,
+      512
+    ],
+    [
+      556,
+      705
+    ],
+    [
+      574,
+      719
+    ],
+    [
+      580,
+      753
+    ],
+    [
+      643,
+      745
+    ],
+    [
+      672,
+      640
+    ],
+    [
+      680,
+      692
+    ],
+    [
+      682,
+      714
+    ],
+    [
+      701,
+      719
+    ],
+    [
+      703,
+      753
+    ],
+    [
+      717,
+      753
+    ],
+    [
+      723,
+      791
+    ],
+    [
+      751,
+      719
+    ],
+    [
+      759,
+      811
+    ],
+    [
+      809,
+      845
+    ],
+    [
+      899,
+      1167
+    ],
+    [
+      927,
+      896
+    ],
+    [
+      934,
+      973
+    ],
+    [
+      1043,
+      1167
+    ],
+    [
+      1071,
+      1040
+    ],
+    [
+      1078,
+      1117
+    ],
+    [
+      1123,
+      1167
+    ],
+    [
+      1235,
+      1397
+    ],
+    [
+      1267,
+      1232
+    ],
+    [
+      1274,
+      1388
+    ],
+    [
+      1282,
+      1394
+    ],
+    [
+      1331,
+      1394
+    ],
+    [
+      1355,
+      1328
+    ],
+    [
+      1362,
+      1397
+    ],
+    [
+      1370,
+      1397
+    ],
+    [
+      1386,
+      1397
+    ],
+    [
+      1400,
+      811
+    ]
+  ],
+  "source_symbol": "_ZN5alloc11collections5btree8navigate142_$LT$impl$u20$alloc..collections..btree..node..NodeRef$LT$BorrowType$C$K$C$V$C$alloc..collections..btree..node..marker..LeafOrInternal$GT$$GT$30find_leaf_edges_spanning_range17h0bb9d122ad3fe783E",
+  "source_sha256": "147f7c543063cd9de44cc13d9f0739d109b32ae7707fb0b81367d82e81cdb567",
+  "target_body_sha256": "76989994a4be118594f46315bb8bb1083e39be0eca75ce88dc41612af36a90dd",
+  "source_length": 1429,
+  "original_comparison": {
+    "bytes": 1429,
+    "raw_equal_bytes": 1357,
+    "relocation_bytes": 72,
+    "non_relocation_bytes": 1357,
+    "equal_non_relocation_bytes": 1357,
+    "raw_equal": false,
+    "relocation_qualified": true,
+    "raw_difference_offsets": [
+      97,
+      98,
+      99,
+      100,
+      113,
+      114,
+      115,
+      116,
+      120,
+      121,
+      122,
+      123,
+      131,
+      132,
+      133,
+      134,
+      138,
+      139,
+      140,
+      141,
+      145,
+      146,
+      147,
+      148,
+      156,
+      157,
+      158,
+      159,
+      247,
+      248,
+      249,
+      250,
+      270,
+      271,
+      272,
+      273,
+      397,
+      398,
+      399,
+      400,
+      431,
+      432,
+      433,
+      434,
+      451,
+      452,
+      453,
+      454,
+      778,
+      779,
+      780,
+      781,
+      956,
+      957,
+      958,
+      959,
+      990,
+      991,
+      992,
+      993,
+      1100,
+      1101,
+      1102,
+      1103,
+      1153,
+      1154,
+      1155,
+      1156,
+      1181,
+      1182,
+      1183,
+      1184
+    ],
+    "non_relocation_difference_offsets": []
+  },
+  "independent_placed_equal": 1413,
+  "observed_placed_equal": 1429,
+  "unresolved_independent_offsets": [
+    145,
+    146,
+    147,
+    148,
+    120,
+    121,
+    122,
+    123,
+    138,
+    139,
+    140,
+    141,
+    113,
+    114,
+    115,
+    116
+  ],
+  "relocations": [
+    {
+      "offset": 97,
+      "kind": 2,
+      "addend": -4,
+      "symbol": ".rodata._ZN5alloc11collections5btree8navigate142_$LT$impl$u20$alloc..collections..btree..node..NodeRef$LT$BorrowType$C$K$C$V$C$alloc..collections..btree..node..marker..LeafOrInternal$GT$$GT$30find_leaf_edges_spanning_range17h0bb9d122ad3fe783E",
+      "width": 4,
+      "instruction_offset": 94,
+      "source_hex": "488d1d00000000",
+      "target_hex": "488d1da7671dfd",
+      "binding": 7961772
+    },
+    {
+      "offset": 113,
+      "kind": 2,
+      "addend": -4,
+      "symbol": ".rodata..Lanon.dd40d823c5c5d4d7d02048788e736026.3",
+      "width": 4,
+      "instruction_offset": 110,
+      "source_hex": "488d3d00000000",
+      "target_hex": "488d3d2e6b1dfd",
+      "binding": 7962691
+    },
+    {
+      "offset": 120,
+      "kind": 2,
+      "addend": -4,
+      "symbol": ".data.rel.ro..Lanon.dd40d823c5c5d4d7d02048788e736026.4",
+      "width": 4,
+      "instruction_offset": 117,
+      "source_hex": "488d1500000000",
+      "target_hex": "488d15443dea02",
+      "binding": 105271904
+    },
+    {
+      "offset": 131,
+      "kind": 9,
+      "addend": -4,
+      "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking9panic_fmt",
+      "width": 4,
+      "instruction_offset": 129,
+      "source_hex": "ff1500000000",
+      "target_hex": "ff1591e1f102",
+      "binding": 105772728
+    },
+    {
+      "offset": 138,
+      "kind": 2,
+      "addend": -4,
+      "symbol": ".rodata..Lanon.dd40d823c5c5d4d7d02048788e736026.0",
+      "width": 4,
+      "instruction_offset": 135,
+      "source_hex": "488d3d00000000",
+      "target_hex": "488d3ddf6a1dfd",
+      "binding": 7962637
+    },
+    {
+      "offset": 145,
+      "kind": 2,
+      "addend": -4,
+      "symbol": ".data.rel.ro..Lanon.dd40d823c5c5d4d7d02048788e736026.2",
+      "width": 4,
+      "instruction_offset": 142,
+      "source_hex": "488d1500000000",
+      "target_hex": "488d15133dea02",
+      "binding": 105271880
+    },
+    {
+      "offset": 156,
+      "kind": 9,
+      "addend": -4,
+      "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking9panic_fmt",
+      "width": 4,
+      "instruction_offset": 154,
+      "source_hex": "ff1500000000",
+      "target_hex": "ff1578e1f102",
+      "binding": 105772728
+    },
+    {
+      "offset": 247,
+      "kind": 2,
+      "addend": 12,
+      "symbol": ".rodata._ZN5alloc11collections5btree8navigate142_$LT$impl$u20$alloc..collections..btree..node..NodeRef$LT$BorrowType$C$K$C$V$C$alloc..collections..btree..node..marker..LeafOrInternal$GT$$GT$30find_leaf_edges_spanning_range17h0bb9d122ad3fe783E",
+      "width": 4,
+      "instruction_offset": 244,
+      "source_hex": "488d0500000000",
+      "target_hex": "488d0521671dfd",
+      "binding": 7961772
+    },
+    {
+      "offset": 270,
+      "kind": 2,
+      "addend": 12,
+      "symbol": ".rodata._ZN5alloc11collections5btree8navigate142_$LT$impl$u20$alloc..collections..btree..node..NodeRef$LT$BorrowType$C$K$C$V$C$alloc..collections..btree..node..marker..LeafOrInternal$GT$$GT$30find_leaf_edges_spanning_range17h0bb9d122ad3fe783E",
+      "width": 4,
+      "instruction_offset": 267,
+      "source_hex": "488d0500000000",
+      "target_hex": "488d050a671dfd",
+      "binding": 7961772
+    },
+    {
+      "offset": 397,
+      "kind": 2,
+      "addend": 12,
+      "symbol": ".rodata._ZN5alloc11collections5btree8navigate142_$LT$impl$u20$alloc..collections..btree..node..NodeRef$LT$BorrowType$C$K$C$V$C$alloc..collections..btree..node..marker..LeafOrInternal$GT$$GT$30find_leaf_edges_spanning_range17h0bb9d122ad3fe783E",
+      "width": 4,
+      "instruction_offset": 394,
+      "source_hex": "488d0500000000",
+      "target_hex": "488d058b661dfd",
+      "binding": 7961772
+    },
+    {
+      "offset": 431,
+      "kind": 2,
+      "addend": 12,
+      "symbol": ".rodata._ZN5alloc11collections5btree8navigate142_$LT$impl$u20$alloc..collections..btree..node..NodeRef$LT$BorrowType$C$K$C$V$C$alloc..collections..btree..node..marker..LeafOrInternal$GT$$GT$30find_leaf_edges_spanning_range17h0bb9d122ad3fe783E",
+      "width": 4,
+      "instruction_offset": 428,
+      "source_hex": "488d0500000000",
+      "target_hex": "488d0569661dfd",
+      "binding": 7961772
+    },
+    {
+      "offset": 451,
+      "kind": 2,
+      "addend": 12,
+      "symbol": ".rodata._ZN5alloc11collections5btree8navigate142_$LT$impl$u20$alloc..collections..btree..node..NodeRef$LT$BorrowType$C$K$C$V$C$alloc..collections..btree..node..marker..LeafOrInternal$GT$$GT$30find_leaf_edges_spanning_range17h0bb9d122ad3fe783E",
+      "width": 4,
+      "instruction_offset": 448,
+      "source_hex": "488d0500000000",
+      "target_hex": "488d0555661dfd",
+      "binding": 7961772
+    },
+    {
+      "offset": 778,
+      "kind": 2,
+      "addend": 28,
+      "symbol": ".rodata._ZN5alloc11collections5btree8navigate142_$LT$impl$u20$alloc..collections..btree..node..NodeRef$LT$BorrowType$C$K$C$V$C$alloc..collections..btree..node..marker..LeafOrInternal$GT$$GT$30find_leaf_edges_spanning_range17h0bb9d122ad3fe783E",
+      "width": 4,
+      "instruction_offset": 775,
+      "source_hex": "4c8d3500000000",
+      "target_hex": "4c8d351e651dfd",
+      "binding": 7961772
+    },
+    {
+      "offset": 956,
+      "kind": 2,
+      "addend": 44,
+      "symbol": ".rodata._ZN5alloc11collections5btree8navigate142_$LT$impl$u20$alloc..collections..btree..node..NodeRef$LT$BorrowType$C$K$C$V$C$alloc..collections..btree..node..marker..LeafOrInternal$GT$$GT$30find_leaf_edges_spanning_range17h0bb9d122ad3fe783E",
+      "width": 4,
+      "instruction_offset": 953,
+      "source_hex": "488d0500000000",
+      "target_hex": "488d057c641dfd",
+      "binding": 7961772
+    },
+    {
+      "offset": 990,
+      "kind": 2,
+      "addend": 44,
+      "symbol": ".rodata._ZN5alloc11collections5btree8navigate142_$LT$impl$u20$alloc..collections..btree..node..NodeRef$LT$BorrowType$C$K$C$V$C$alloc..collections..btree..node..marker..LeafOrInternal$GT$$GT$30find_leaf_edges_spanning_range17h0bb9d122ad3fe783E",
+      "width": 4,
+      "instruction_offset": 987,
+      "source_hex": "488d0500000000",
+      "target_hex": "488d055a641dfd",
+      "binding": 7961772
+    },
+    {
+      "offset": 1100,
+      "kind": 2,
+      "addend": 44,
+      "symbol": ".rodata._ZN5alloc11collections5btree8navigate142_$LT$impl$u20$alloc..collections..btree..node..NodeRef$LT$BorrowType$C$K$C$V$C$alloc..collections..btree..node..marker..LeafOrInternal$GT$$GT$30find_leaf_edges_spanning_range17h0bb9d122ad3fe783E",
+      "width": 4,
+      "instruction_offset": 1097,
+      "source_hex": "488d0500000000",
+      "target_hex": "488d05ec631dfd",
+      "binding": 7961772
+    },
+    {
+      "offset": 1153,
+      "kind": 2,
+      "addend": 44,
+      "symbol": ".rodata._ZN5alloc11collections5btree8navigate142_$LT$impl$u20$alloc..collections..btree..node..NodeRef$LT$BorrowType$C$K$C$V$C$alloc..collections..btree..node..marker..LeafOrInternal$GT$$GT$30find_leaf_edges_spanning_range17h0bb9d122ad3fe783E",
+      "width": 4,
+      "instruction_offset": 1150,
+      "source_hex": "488d0500000000",
+      "target_hex": "488d05b7631dfd",
+      "binding": 7961772
+    },
+    {
+      "offset": 1181,
+      "kind": 2,
+      "addend": 44,
+      "symbol": ".rodata._ZN5alloc11collections5btree8navigate142_$LT$impl$u20$alloc..collections..btree..node..NodeRef$LT$BorrowType$C$K$C$V$C$alloc..collections..btree..node..marker..LeafOrInternal$GT$$GT$30find_leaf_edges_spanning_range17h0bb9d122ad3fe783E",
+      "width": 4,
+      "instruction_offset": 1178,
+      "source_hex": "488d0500000000",
+      "target_hex": "488d059b631dfd",
+      "binding": 7961772
+    }
+  ],
+  "table": {
+    "address": 7961772,
+    "length": 64,
+    "source_hex": "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+    "linked_hex": "9498e2021399e202b499e2029299e202b899e2022d9ae202909ae202ae9ae202309be202c39be202639ce202399ce2026f9ce202c89ce202209de202399de202",
+    "relocations": [
+      {
+        "offset": 0,
+        "kind": 2,
+        "addend": 160,
+        "symbol": ".text._ZN5alloc11collections5btree8navigate142_$LT$impl$u20$alloc..collections..btree..node..NodeRef$LT$BorrowType$C$K$C$V$C$alloc..collections..btree..node..marker..LeafOrInternal$GT$$GT$30find_leaf_edges_spanning_range17h0bb9d122ad3fe783E"
+      },
+      {
+        "offset": 4,
+        "kind": 2,
+        "addend": 291,
+        "symbol": ".text._ZN5alloc11collections5btree8navigate142_$LT$impl$u20$alloc..collections..btree..node..NodeRef$LT$BorrowType$C$K$C$V$C$alloc..collections..btree..node..marker..LeafOrInternal$GT$$GT$30find_leaf_edges_spanning_range17h0bb9d122ad3fe783E"
+      },
+      {
+        "offset": 8,
+        "kind": 2,
+        "addend": 456,
+        "symbol": ".text._ZN5alloc11collections5btree8navigate142_$LT$impl$u20$alloc..collections..btree..node..NodeRef$LT$BorrowType$C$K$C$V$C$alloc..collections..btree..node..marker..LeafOrInternal$GT$$GT$30find_leaf_edges_spanning_range17h0bb9d122ad3fe783E"
+      },
+      {
+        "offset": 12,
+        "kind": 2,
+        "addend": 426,
+        "symbol": ".text._ZN5alloc11collections5btree8navigate142_$LT$impl$u20$alloc..collections..btree..node..NodeRef$LT$BorrowType$C$K$C$V$C$alloc..collections..btree..node..marker..LeafOrInternal$GT$$GT$30find_leaf_edges_spanning_range17h0bb9d122ad3fe783E"
+      },
+      {
+        "offset": 16,
+        "kind": 2,
+        "addend": 468,
+        "symbol": ".text._ZN5alloc11collections5btree8navigate142_$LT$impl$u20$alloc..collections..btree..node..NodeRef$LT$BorrowType$C$K$C$V$C$alloc..collections..btree..node..marker..LeafOrInternal$GT$$GT$30find_leaf_edges_spanning_range17h0bb9d122ad3fe783E"
+      },
+      {
+        "offset": 20,
+        "kind": 2,
+        "addend": 589,
+        "symbol": ".text._ZN5alloc11collections5btree8navigate142_$LT$impl$u20$alloc..collections..btree..node..NodeRef$LT$BorrowType$C$K$C$V$C$alloc..collections..btree..node..marker..LeafOrInternal$GT$$GT$30find_leaf_edges_spanning_range17h0bb9d122ad3fe783E"
+      },
+      {
+        "offset": 24,
+        "kind": 2,
+        "addend": 692,
+        "symbol": ".text._ZN5alloc11collections5btree8navigate142_$LT$impl$u20$alloc..collections..btree..node..NodeRef$LT$BorrowType$C$K$C$V$C$alloc..collections..btree..node..marker..LeafOrInternal$GT$$GT$30find_leaf_edges_spanning_range17h0bb9d122ad3fe783E"
+      },
+      {
+        "offset": 28,
+        "kind": 2,
+        "addend": 726,
+        "symbol": ".text._ZN5alloc11collections5btree8navigate142_$LT$impl$u20$alloc..collections..btree..node..NodeRef$LT$BorrowType$C$K$C$V$C$alloc..collections..btree..node..marker..LeafOrInternal$GT$$GT$30find_leaf_edges_spanning_range17h0bb9d122ad3fe783E"
+      },
+      {
+        "offset": 32,
+        "kind": 2,
+        "addend": 860,
+        "symbol": ".text._ZN5alloc11collections5btree8navigate142_$LT$impl$u20$alloc..collections..btree..node..NodeRef$LT$BorrowType$C$K$C$V$C$alloc..collections..btree..node..marker..LeafOrInternal$GT$$GT$30find_leaf_edges_spanning_range17h0bb9d122ad3fe783E"
+      },
+      {
+        "offset": 36,
+        "kind": 2,
+        "addend": 1011,
+        "symbol": ".text._ZN5alloc11collections5btree8navigate142_$LT$impl$u20$alloc..collections..btree..node..NodeRef$LT$BorrowType$C$K$C$V$C$alloc..collections..btree..node..marker..LeafOrInternal$GT$$GT$30find_leaf_edges_spanning_range17h0bb9d122ad3fe783E"
+      },
+      {
+        "offset": 40,
+        "kind": 2,
+        "addend": 1175,
+        "symbol": ".text._ZN5alloc11collections5btree8navigate142_$LT$impl$u20$alloc..collections..btree..node..NodeRef$LT$BorrowType$C$K$C$V$C$alloc..collections..btree..node..marker..LeafOrInternal$GT$$GT$30find_leaf_edges_spanning_range17h0bb9d122ad3fe783E"
+      },
+      {
+        "offset": 44,
+        "kind": 2,
+        "addend": 1137,
+        "symbol": ".text._ZN5alloc11collections5btree8navigate142_$LT$impl$u20$alloc..collections..btree..node..NodeRef$LT$BorrowType$C$K$C$V$C$alloc..collections..btree..node..marker..LeafOrInternal$GT$$GT$30find_leaf_edges_spanning_range17h0bb9d122ad3fe783E"
+      },
+      {
+        "offset": 48,
+        "kind": 2,
+        "addend": 1195,
+        "symbol": ".text._ZN5alloc11collections5btree8navigate142_$LT$impl$u20$alloc..collections..btree..node..NodeRef$LT$BorrowType$C$K$C$V$C$alloc..collections..btree..node..marker..LeafOrInternal$GT$$GT$30find_leaf_edges_spanning_range17h0bb9d122ad3fe783E"
+      },
+      {
+        "offset": 52,
+        "kind": 2,
+        "addend": 1288,
+        "symbol": ".text._ZN5alloc11collections5btree8navigate142_$LT$impl$u20$alloc..collections..btree..node..NodeRef$LT$BorrowType$C$K$C$V$C$alloc..collections..btree..node..marker..LeafOrInternal$GT$$GT$30find_leaf_edges_spanning_range17h0bb9d122ad3fe783E"
+      },
+      {
+        "offset": 56,
+        "kind": 2,
+        "addend": 1380,
+        "symbol": ".text._ZN5alloc11collections5btree8navigate142_$LT$impl$u20$alloc..collections..btree..node..NodeRef$LT$BorrowType$C$K$C$V$C$alloc..collections..btree..node..marker..LeafOrInternal$GT$$GT$30find_leaf_edges_spanning_range17h0bb9d122ad3fe783E"
+      },
+      {
+        "offset": 60,
+        "kind": 2,
+        "addend": 1409,
+        "symbol": ".text._ZN5alloc11collections5btree8navigate142_$LT$impl$u20$alloc..collections..btree..node..NodeRef$LT$BorrowType$C$K$C$V$C$alloc..collections..btree..node..marker..LeafOrInternal$GT$$GT$30find_leaf_edges_spanning_range17h0bb9d122ad3fe783E"
+      }
+    ],
+    "edge_offsets": [
+      160,
+      287,
+      448,
+      414,
+      468,
+      585,
+      684,
+      714,
+      860,
+      1007,
+      1167,
+      1125,
+      1195,
+      1284,
+      1372,
+      1397
+    ]
+  },
+  "messages": [
+    {
+      "kind": "message",
+      "symbol": ".rodata..Lanon.dd40d823c5c5d4d7d02048788e736026.0",
+      "candidates": [
+        6085057,
+        7962637,
+        9516625
+      ],
+      "hex": "72616e676520737461727420616e6420656e642061726520657175616c20616e64206578636c7564656420696e2042547265654d6170",
+      "observed_address": 7962637
+    },
+    {
+      "kind": "message",
+      "symbol": ".rodata..Lanon.dd40d823c5c5d4d7d02048788e736026.3",
+      "candidates": [
+        6085111,
+        7962691,
+        9516679
+      ],
+      "hex": "72616e67652073746172742069732067726561746572207468616e2072616e676520656e6420696e2042547265654d6170",
+      "observed_address": 7962691
+    }
+  ],
+  "locations": [
+    {
+      "symbol": ".data.rel.ro..Lanon.dd40d823c5c5d4d7d02048788e736026.2",
+      "path": "/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/search.rs",
+      "line": 112,
+      "column": 21,
+      "candidates": [
+        104987776,
+        105271880,
+        105490040
+      ],
+      "raw_hex": "00000000000000005d000000000000007000000015000000",
+      "observed_address": 105271880
+    },
+    {
+      "symbol": ".data.rel.ro..Lanon.dd40d823c5c5d4d7d02048788e736026.4",
+      "path": "/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/search.rs",
+      "line": 121,
+      "column": 21,
+      "candidates": [
+        104987800,
+        105271904,
+        105490064
+      ],
+      "raw_hex": "00000000000000005d000000000000007900000015000000",
+      "observed_address": 105271904
+    }
+  ],
+  "panic_witness": {
+    "fde": {
+      "fde": 15126252,
+      "cie": 13266648,
+      "start": 65787920,
+      "end": 65788474,
+      "lsda": null
+    },
+    "calls": [
+      {
+        "pc": 65788468,
+        "hex": "ff157e1c6202",
+        "slot": 105772728,
+        "destination": 23596672
+      }
+    ],
+    "target_fde": {
+      "fde": 13381892,
+      "cie": 13266648,
+      "start": 23596672,
+      "end": 23596716,
+      "lsda": null
+    }
+  },
+  "negative_controls": [
+    "table entry 0",
+    "table entry 1",
+    "table entry 2",
+    "table entry 3",
+    "table entry 4",
+    "table entry 5",
+    "table entry 6",
+    "table entry 7",
+    "table entry 8",
+    "table entry 9",
+    "table entry 10",
+    "table entry 11",
+    "table entry 12",
+    "table entry 13",
+    "table entry 14",
+    "table entry 15",
+    "relocation at 97",
+    "relocation at 113",
+    "relocation at 120",
+    "relocation at 131",
+    "relocation at 138",
+    "relocation at 145",
+    "relocation at 156",
+    "relocation at 247",
+    "relocation at 270",
+    "relocation at 397",
+    "relocation at 431",
+    "relocation at 451",
+    "relocation at 778",
+    "relocation at 956",
+    "relocation at 990",
+    "relocation at 1100",
+    "relocation at 1153",
+    "relocation at 1181",
+    "duplicate data 0x641fc80",
+    "duplicate data 0x649a678",
+    "duplicate data 0x641fc98",
+    "duplicate data 0x649a690",
+    "duplicate data 0x913651",
+    "duplicate data 0x5cd9c1",
+    "duplicate data 0x5cd9f7",
+    "duplicate data 0x913687",
+    "truncated",
+    "opcode",
+    "out-of-body edge",
+    "wrong section",
+    "wrong type",
+    "duplicate offset",
+    "short table",
+    "missing table relocation",
+    "shifted table"
+  ]
+}

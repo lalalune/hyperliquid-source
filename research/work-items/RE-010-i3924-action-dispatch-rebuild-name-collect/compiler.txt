@@ -1,0 +1,221 @@
+
+work/w18-name-collect/a.o:     file format elf64-x86-64
+
+
+Disassembly of section .text.collect_names:
+
+0000000000000000 <collect_names>:
+   0:	41 57                	push   r15
+   2:	41 56                	push   r14
+   4:	41 55                	push   r13
+   6:	41 54                	push   r12
+   8:	53                   	push   rbx
+   9:	48 81 ec e0 00 00 00 	sub    rsp,0xe0
+  10:	49 89 f6             	mov    r14,rsi
+  13:	4c 8b 6e 40          	mov    r13,QWORD PTR [rsi+0x40]
+  17:	4c 89 e8             	mov    rax,r13
+  1a:	48 c1 e0 04          	shl    rax,0x4
+  1e:	4c 8d 3c 40          	lea    r15,[rax+rax*2]
+  22:	48 b8 aa aa aa aa aa 	movabs rax,0x2aaaaaaaaaaaaaa
+  29:	aa aa 02
+  2c:	49 39 c5             	cmp    r13,rax
+  2f:	76 11                	jbe    42 <collect_names+0x42>
+  31:	45 31 e4             	xor    r12d,r12d
+  34:	4c 89 e7             	mov    rdi,r12
+  37:	4c 89 fe             	mov    rsi,r15
+  3a:	ff 15 00 00 00 00    	call   QWORD PTR [rip+0x0]        # 40 <collect_names+0x40>
+			3c: R_X86_64_GOTPCREL	_RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error-0x4
+  40:	0f 0b                	ud2
+  42:	48 89 fb             	mov    rbx,rdi
+  45:	4d 85 ff             	test   r15,r15
+  48:	74 21                	je     6b <collect_names+0x6b>
+  4a:	ff 15 00 00 00 00    	call   QWORD PTR [rip+0x0]        # 50 <collect_names+0x50>
+			4c: R_X86_64_GOTPCREL	_RNvCsfLfy6EI15iL_7___rustc35___rust_no_alloc_shim_is_unstable_v2-0x4
+  50:	41 bc 08 00 00 00    	mov    r12d,0x8
+  56:	be 08 00 00 00       	mov    esi,0x8
+  5b:	4c 89 ff             	mov    rdi,r15
+  5e:	ff 15 00 00 00 00    	call   QWORD PTR [rip+0x0]        # 64 <collect_names+0x64>
+			60: R_X86_64_GOTPCREL	_RNvCsfLfy6EI15iL_7___rustc12___rust_alloc-0x4
+  64:	48 85 c0             	test   rax,rax
+  67:	75 0a                	jne    73 <collect_names+0x73>
+  69:	eb c9                	jmp    34 <collect_names+0x34>
+  6b:	b8 08 00 00 00       	mov    eax,0x8
+  70:	45 31 ed             	xor    r13d,r13d
+  73:	4c 89 6c 24 08       	mov    QWORD PTR [rsp+0x8],r13
+  78:	48 89 44 24 10       	mov    QWORD PTR [rsp+0x10],rax
+  7d:	48 c7 44 24 18 00 00 	mov    QWORD PTR [rsp+0x18],0x0
+  84:	00 00
+  86:	49 8b 56 40          	mov    rdx,QWORD PTR [r14+0x40]
+  8a:	48 89 94 24 d0 00 00 	mov    QWORD PTR [rsp+0xd0],rdx
+  91:	00
+  92:	41 0f 10 06          	movups xmm0,XMMWORD PTR [r14]
+  96:	41 0f 10 4e 10       	movups xmm1,XMMWORD PTR [r14+0x10]
+  9b:	41 0f 10 56 20       	movups xmm2,XMMWORD PTR [r14+0x20]
+  a0:	41 0f 10 5e 30       	movups xmm3,XMMWORD PTR [r14+0x30]
+  a5:	0f 29 9c 24 c0 00 00 	movaps XMMWORD PTR [rsp+0xc0],xmm3
+  ac:	00
+  ad:	0f 29 94 24 b0 00 00 	movaps XMMWORD PTR [rsp+0xb0],xmm2
+  b4:	00
+  b5:	0f 29 8c 24 a0 00 00 	movaps XMMWORD PTR [rsp+0xa0],xmm1
+  bc:	00
+  bd:	0f 29 84 24 90 00 00 	movaps XMMWORD PTR [rsp+0x90],xmm0
+  c4:	00
+  c5:	4c 39 ea             	cmp    rdx,r13
+  c8:	0f 87 53 01 00 00    	ja     221 <collect_names+0x221>
+  ce:	45 31 e4             	xor    r12d,r12d
+  d1:	49 8b 4e 40          	mov    rcx,QWORD PTR [r14+0x40]
+  d5:	48 89 8c 24 80 00 00 	mov    QWORD PTR [rsp+0x80],rcx
+  dc:	00
+  dd:	41 0f 10 06          	movups xmm0,XMMWORD PTR [r14]
+  e1:	41 0f 10 4e 10       	movups xmm1,XMMWORD PTR [r14+0x10]
+  e6:	41 0f 10 56 20       	movups xmm2,XMMWORD PTR [r14+0x20]
+  eb:	41 0f 10 5e 30       	movups xmm3,XMMWORD PTR [r14+0x30]
+  f0:	0f 29 5c 24 70       	movaps XMMWORD PTR [rsp+0x70],xmm3
+  f5:	0f 29 54 24 60       	movaps XMMWORD PTR [rsp+0x60],xmm2
+  fa:	0f 29 4c 24 50       	movaps XMMWORD PTR [rsp+0x50],xmm1
+  ff:	0f 29 44 24 40       	movaps XMMWORD PTR [rsp+0x40],xmm0
+ 104:	4b 8d 0c 64          	lea    rcx,[r12+r12*2]
+ 108:	48 c1 e1 04          	shl    rcx,0x4
+ 10c:	4c 8d 2c 01          	lea    r13,[rcx+rax*1]
+ 110:	49 83 c5 20          	add    r13,0x20
+ 114:	4c 8d 74 24 20       	lea    r14,[rsp+0x20]
+ 119:	4c 8d 7c 24 40       	lea    r15,[rsp+0x40]
+ 11e:	66 90                	xchg   ax,ax
+ 120:	4c 89 f7             	mov    rdi,r14
+ 123:	4c 89 fe             	mov    rsi,r15
+ 126:	e8 00 00 00 00       	call   12b <collect_names+0x12b>
+			127: R_X86_64_PLT32	.text._ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$10dying_next17h687295837be88b5bE-0x4
+ 12b:	48 8b 44 24 20       	mov    rax,QWORD PTR [rsp+0x20]
+ 130:	48 85 c0             	test   rax,rax
+ 133:	74 5a                	je     18f <collect_names+0x18f>
+ 135:	48 8b 54 24 30       	mov    rdx,QWORD PTR [rsp+0x30]
+ 13a:	48 8d 34 52          	lea    rsi,[rdx+rdx*2]
+ 13e:	48 8b 4c f0 08       	mov    rcx,QWORD PTR [rax+rsi*8+0x8]
+ 143:	48 89 cf             	mov    rdi,rcx
+ 146:	48 f7 df             	neg    rdi
+ 149:	70 44                	jo     18f <collect_names+0x18f>
+ 14b:	48 8d 34 f0          	lea    rsi,[rax+rsi*8]
+ 14f:	48 83 c6 08          	add    rsi,0x8
+ 153:	48 8d 14 92          	lea    rdx,[rdx+rdx*4]
+ 157:	0f 10 46 08          	movups xmm0,XMMWORD PTR [rsi+0x8]
+ 15b:	0f 29 44 24 20       	movaps XMMWORD PTR [rsp+0x20],xmm0
+ 160:	0f 10 84 90 10 01 00 	movups xmm0,XMMWORD PTR [rax+rdx*4+0x110]
+ 167:	00
+ 168:	8b 84 90 20 01 00 00 	mov    eax,DWORD PTR [rax+rdx*4+0x120]
+ 16f:	41 89 45 f0          	mov    DWORD PTR [r13-0x10],eax
+ 173:	41 0f 11 45 e0       	movups XMMWORD PTR [r13-0x20],xmm0
+ 178:	49 89 4d f8          	mov    QWORD PTR [r13-0x8],rcx
+ 17c:	0f 28 44 24 20       	movaps xmm0,XMMWORD PTR [rsp+0x20]
+ 181:	41 0f 11 45 00       	movups XMMWORD PTR [r13+0x0],xmm0
+ 186:	49 ff c4             	inc    r12
+ 189:	49 83 c5 30          	add    r13,0x30
+ 18d:	eb 91                	jmp    120 <collect_names+0x120>
+ 18f:	4c 89 64 24 18       	mov    QWORD PTR [rsp+0x18],r12
+ 194:	48 8d 7c 24 20       	lea    rdi,[rsp+0x20]
+ 199:	48 8d 74 24 40       	lea    rsi,[rsp+0x40]
+ 19e:	e8 00 00 00 00       	call   1a3 <collect_names+0x1a3>
+			19f: R_X86_64_PLT32	.text._ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$10dying_next17h687295837be88b5bE-0x4
+ 1a3:	48 8b 44 24 20       	mov    rax,QWORD PTR [rsp+0x20]
+ 1a8:	48 85 c0             	test   rax,rax
+ 1ab:	74 4f                	je     1fc <collect_names+0x1fc>
+ 1ad:	4c 8d 74 24 20       	lea    r14,[rsp+0x20]
+ 1b2:	4c 8d 7c 24 40       	lea    r15,[rsp+0x40]
+ 1b7:	4c 8b 25 00 00 00 00 	mov    r12,QWORD PTR [rip+0x0]        # 1be <collect_names+0x1be>
+			1ba: R_X86_64_GOTPCREL	_RNvCsfLfy6EI15iL_7___rustc14___rust_dealloc-0x4
+ 1be:	66 90                	xchg   ax,ax
+ 1c0:	48 8b 4c 24 30       	mov    rcx,QWORD PTR [rsp+0x30]
+ 1c5:	48 8d 0c 49          	lea    rcx,[rcx+rcx*2]
+ 1c9:	48 8b 74 c8 08       	mov    rsi,QWORD PTR [rax+rcx*8+0x8]
+ 1ce:	48 85 f6             	test   rsi,rsi
+ 1d1:	74 14                	je     1e7 <collect_names+0x1e7>
+ 1d3:	48 8d 04 c8          	lea    rax,[rax+rcx*8]
+ 1d7:	48 83 c0 08          	add    rax,0x8
+ 1db:	48 8b 78 08          	mov    rdi,QWORD PTR [rax+0x8]
+ 1df:	ba 01 00 00 00       	mov    edx,0x1
+ 1e4:	41 ff d4             	call   r12
+ 1e7:	4c 89 f7             	mov    rdi,r14
+ 1ea:	4c 89 fe             	mov    rsi,r15
+ 1ed:	e8 00 00 00 00       	call   1f2 <collect_names+0x1f2>
+			1ee: R_X86_64_PLT32	.text._ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$10dying_next17h687295837be88b5bE-0x4
+ 1f2:	48 8b 44 24 20       	mov    rax,QWORD PTR [rsp+0x20]
+ 1f7:	48 85 c0             	test   rax,rax
+ 1fa:	75 c4                	jne    1c0 <collect_names+0x1c0>
+ 1fc:	48 8b 44 24 18       	mov    rax,QWORD PTR [rsp+0x18]
+ 201:	48 89 43 10          	mov    QWORD PTR [rbx+0x10],rax
+ 205:	0f 10 44 24 08       	movups xmm0,XMMWORD PTR [rsp+0x8]
+ 20a:	0f 11 03             	movups XMMWORD PTR [rbx],xmm0
+ 20d:	48 89 d8             	mov    rax,rbx
+ 210:	48 81 c4 e0 00 00 00 	add    rsp,0xe0
+ 217:	5b                   	pop    rbx
+ 218:	41 5c                	pop    r12
+ 21a:	41 5d                	pop    r13
+ 21c:	41 5e                	pop    r14
+ 21e:	41 5f                	pop    r15
+ 220:	c3                   	ret
+ 221:	48 8d 7c 24 08       	lea    rdi,[rsp+0x8]
+ 226:	31 f6                	xor    esi,esi
+ 228:	e8 00 00 00 00       	call   22d <collect_names+0x22d>
+			229: R_X86_64_PLT32	.text.unlikely._ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h3dd689536abeba76E-0x4
+ 22d:	48 8b 44 24 10       	mov    rax,QWORD PTR [rsp+0x10]
+ 232:	4c 8b 64 24 18       	mov    r12,QWORD PTR [rsp+0x18]
+ 237:	e9 95 fe ff ff       	jmp    d1 <collect_names+0xd1>
+ 23c:	48 89 c3             	mov    rbx,rax
+ 23f:	48 8d bc 24 90 00 00 	lea    rdi,[rsp+0x90]
+ 246:	00
+ 247:	e8 00 00 00 00       	call   24c <collect_names+0x24c>
+			248: R_X86_64_PLT32	.text._ZN4core3ptr117drop_in_place$LT$alloc..collections..btree..map..IntoIter$LT$$u5b$u8$u3b$$u20$20$u5d$$C$alloc..string..String$GT$$GT$17hb826b74c0bf60506E-0x4
+ 24c:	eb 25                	jmp    273 <collect_names+0x273>
+ 24e:	ff 15 00 00 00 00    	call   QWORD PTR [rip+0x0]        # 254 <collect_names+0x254>
+			250: R_X86_64_GOTPCREL	_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup-0x4
+ 254:	eb 1a                	jmp    270 <collect_names+0x270>
+ 256:	48 89 c3             	mov    rbx,rax
+ 259:	4c 89 64 24 18       	mov    QWORD PTR [rsp+0x18],r12
+ 25e:	48 8d 7c 24 40       	lea    rdi,[rsp+0x40]
+ 263:	e8 00 00 00 00       	call   268 <collect_names+0x268>
+			264: R_X86_64_PLT32	.text._ZN4core3ptr117drop_in_place$LT$alloc..collections..btree..map..IntoIter$LT$$u5b$u8$u3b$$u20$20$u5d$$C$alloc..string..String$GT$$GT$17hb826b74c0bf60506E-0x4
+ 268:	eb 09                	jmp    273 <collect_names+0x273>
+ 26a:	ff 15 00 00 00 00    	call   QWORD PTR [rip+0x0]        # 270 <collect_names+0x270>
+			26c: R_X86_64_GOTPCREL	_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup-0x4
+ 270:	48 89 c3             	mov    rbx,rax
+ 273:	48 8d 7c 24 08       	lea    rdi,[rsp+0x8]
+ 278:	e8 00 00 00 00       	call   27d <collect_names+0x27d>
+			279: R_X86_64_PLT32	.text._ZN4core3ptr100drop_in_place$LT$alloc..vec..Vec$LT$$LP$$u5b$u8$u3b$$u20$20$u5d$$C$alloc..string..String$RP$$GT$$GT$17hc7d9844fd3ed172fE-0x4
+ 27d:	48 89 df             	mov    rdi,rbx
+ 280:	e8 00 00 00 00       	call   285 <collect_names+0x285>
+			281: R_X86_64_PLT32	_Unwind_Resume-0x4
+ 285:	48 89 c3             	mov    rbx,rax
+ 288:	48 8d 7c 24 40       	lea    rdi,[rsp+0x40]
+ 28d:	4c 89 f6             	mov    rsi,r14
+ 290:	e8 00 00 00 00       	call   295 <collect_names+0x295>
+			291: R_X86_64_PLT32	.text._ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$10dying_next17h687295837be88b5bE-0x4
+ 295:	48 8b 44 24 40       	mov    rax,QWORD PTR [rsp+0x40]
+ 29a:	48 85 c0             	test   rax,rax
+ 29d:	74 4d                	je     2ec <collect_names+0x2ec>
+ 29f:	4c 8d 7c 24 40       	lea    r15,[rsp+0x40]
+ 2a4:	4c 8b 25 00 00 00 00 	mov    r12,QWORD PTR [rip+0x0]        # 2ab <collect_names+0x2ab>
+			2a7: R_X86_64_GOTPCREL	_RNvCsfLfy6EI15iL_7___rustc14___rust_dealloc-0x4
+ 2ab:	0f 1f 44 00 00       	nop    DWORD PTR [rax+rax*1+0x0]
+ 2b0:	48 8b 4c 24 50       	mov    rcx,QWORD PTR [rsp+0x50]
+ 2b5:	48 8d 0c 49          	lea    rcx,[rcx+rcx*2]
+ 2b9:	48 8b 74 c8 08       	mov    rsi,QWORD PTR [rax+rcx*8+0x8]
+ 2be:	48 85 f6             	test   rsi,rsi
+ 2c1:	74 14                	je     2d7 <collect_names+0x2d7>
+ 2c3:	48 8d 04 c8          	lea    rax,[rax+rcx*8]
+ 2c7:	48 83 c0 08          	add    rax,0x8
+ 2cb:	48 8b 78 08          	mov    rdi,QWORD PTR [rax+0x8]
+ 2cf:	ba 01 00 00 00       	mov    edx,0x1
+ 2d4:	41 ff d4             	call   r12
+ 2d7:	4c 89 ff             	mov    rdi,r15
+ 2da:	4c 89 f6             	mov    rsi,r14
+ 2dd:	e8 00 00 00 00       	call   2e2 <collect_names+0x2e2>
+			2de: R_X86_64_PLT32	.text._ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$10dying_next17h687295837be88b5bE-0x4
+ 2e2:	48 8b 44 24 40       	mov    rax,QWORD PTR [rsp+0x40]
+ 2e7:	48 85 c0             	test   rax,rax
+ 2ea:	75 c4                	jne    2b0 <collect_names+0x2b0>
+ 2ec:	48 89 df             	mov    rdi,rbx
+ 2ef:	e8 00 00 00 00       	call   2f4 <collect_names+0x2f4>
+			2f0: R_X86_64_PLT32	_Unwind_Resume-0x4
+ 2f4:	ff 15 00 00 00 00    	call   QWORD PTR [rip+0x0]        # 2fa <collect_names+0x2fa>
+			2f6: R_X86_64_GOTPCREL	_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup-0x4
+ 2fa:	ff 15 00 00 00 00    	call   QWORD PTR [rip+0x0]        # 300 <collect_names+0x300>
+			2fc: R_X86_64_GOTPCREL	_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup-0x4

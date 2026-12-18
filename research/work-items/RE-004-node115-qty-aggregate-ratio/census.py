@@ -53,7 +53,7 @@ TARGET_SPECS = [
 ]
 
 sys.path.insert(0, str(ROOT / 'tools'))
-from byte_progress import compare  # noqa: E402
+from byte_progress import compare, load_registry  # noqa: E402
 from elf_index import sections  # noqa: E402
 from fde_extents import fde_extents  # noqa: E402
 
@@ -77,8 +77,69 @@ def tbytes(data, text, s, e):
     return data[off:off + (e - s)]
 
 
+COPY_ID = 'node115-xcopy-5afb3b0'
+COPY_EVIDENCE = 'research/work-items/RE-001-node115-exact-copy-registration/strict.json'
+
+
+def registered_windows(doc, registry):
+    """Require the original owner and its unique successor at the second extent."""
+    first, retired = doc['windows']
+    if (first['id'], retired['id']) != (PREFIX + '22f0280', PREFIX + '5afb3b0'):
+        raise ValueError('Unexpected historical quantity aggregate IDs')
+    ids = {first['id'], retired['id'], COPY_ID}
+    hits = [w for w in registry['windows'] if w['target'] == 'node115' and (
+        w['id'] in ids or any(w['start'] < r['end'] and r['start'] < w['end'] for r in (first, retired))
+    )]
+    hits.sort(key=lambda w: w['start'])
+    if len(hits) != 2 or hits[0] != first or hits[1]['id'] != COPY_ID:
+        raise ValueError('Missing, duplicate or competing quantity aggregate owner')
+    copy = hits[1]
+    if (any(copy[k] != retired[k] for k in ('component', 'start', 'end', 'target_body_sha256'))
+            or 'dependency' in copy or copy['evidence'] != COPY_EVIDENCE
+            or copy['source_kind'] != 'compiled body of the source window, reused for an exact copy (equivalent callees and data)'
+            or copy['source'] != dict(first['source'], length=490) or first['source'] != retired['source']):
+        raise ValueError('Changed aggregate copy identity')
+
+    def pinned(rel):
+        raw = (ROOT / rel).read_bytes()
+        if sha(raw) != registry['evidence_sha256'].get(rel):
+            raise ValueError(f'Unpinned aggregate evidence: {rel}')
+        return raw
+
+    if json.loads(pinned(f'{REL}/windows.json')) != doc or sha(pinned(f'{REL}/bodies.bin')) != first['source']['body_sha256']:
+        raise ValueError('Historical quantity aggregate evidence changed')
+    strict = json.loads(pinned(COPY_EVIDENCE))
+    pointer = copy['relocations']['pointer']
+    if (strict['target_sha256'] != TARGET_SHA256 or copy['relocations']['path'] != COPY_EVIDENCE
+            or len(pointer) != 3 or pointer[::2] != ['records', 'relocations']
+            or type(pointer[1]) is not int or not 0 <= pointer[1] < len(strict['records'])):
+        raise ValueError('Invalid aggregate copy pointer')
+    row = strict['records'][pointer[1]]
+    if (any(row[k] != copy[k] for k in ('component', 'source', 'start', 'end', 'target_body_sha256'))
+            or row['origin'] != first['id'] or row['twin'] != first['id']
+            or row['origin_start'] != first['start'] or row['twin_start'] != first['start']
+            or row['source_body_sha256'] != first['source']['body_sha256'] or row['source_offset'] != 0
+            or row['source_kind'] != first['source_kind'] or row['bytes'] != 490
+            or row['relocations'] != doc['relocations'][1] or row['relocations'] != doc['relocations'][0]
+            or not row['relocation_qualified'] or row['raw_equal_bytes'] != 469):
+        raise ValueError('Unrelated aggregate copy record')
+    return first, copy, row['referents']
+
+
+def check_referents(data, text, doc, referents):
+    # Each signed disp32 ends at offset+4. Decode the two ELF operands independently.
+    pair = doc['windows']
+    decoded = []
+    for rel in doc['relocations'][0]:
+        off = rel['offset']
+        fields = [w['start'] + off + 4 for w in pair]
+        decoded.append([off, 'd', *(va + struct.unpack('<i', tbytes(data, text, va - 4, va))[0]
+                                    for va in fields)])
+    if decoded != referents:
+        raise ValueError('Quantity aggregate copy referents disagree with node #115')
+
+
 def occupied_intervals():
-    from byte_progress import load_registry
     reg = load_registry(ROOT)
     iv = sorted(
         (w['start'], w['end'])
@@ -339,11 +400,12 @@ def rebuild_and_check(doc, bodies):
         )
         deps_dir = Path(td) / 'x86_64-unknown-linux-gnu/release/deps'
         funcs = load_compiled_funcs(deps_dir)
-        by_sha = {sha(f['body']): f for f in funcs}
-        for w in doc['windows']:
-            want = w['source']['body_sha256']
-            if want not in by_sha:
-                raise ValueError(f'Offline rebuild did not reproduce body {want} for {w["id"]}')
+        for w, fields, comparison in zip(doc['windows'], doc['relocations'], doc['comparisons'], strict=True):
+            offset = w['source']['offset']
+            body = bodies[offset:offset + w['end'] - w['start']]
+            if not any(f['body'] == body and f['symbol'] == comparison['compiled_symbol']
+                       and f['relocations'] == fields for f in funcs):
+                raise ValueError(f'Offline rebuild did not reproduce symbol, body and relocations for {w["id"]}')
 
 
 def verify(doc=None, bodies=None, rebuild=False, quiet=False):
@@ -357,7 +419,6 @@ def verify(doc=None, bodies=None, rebuild=False, quiet=False):
         raise ValueError('bodies.bin SHA-256 mismatch')
 
     data, text, fde_end = load_target()
-    occ = occupied_intervals()
     seen_starts = set()
     prev_end = -1
     total_bytes = 0
@@ -377,8 +438,6 @@ def verify(doc=None, bodies=None, rebuild=False, quiet=False):
         seen_starts.add(s)
         if fde_end.get(s) != e:
             raise ValueError(f'Window {w["id"]} ({hex(s)}..{hex(e)}) is not an exact .eh_frame .text FDE')
-        if overlaps(occ, s, e):
-            raise ValueError(f'Window {w["id"]} overlaps existing registry entry')
         tb = tbytes(data, text, s, e)
         if sha(tb) != w['target_body_sha256']:
             raise ValueError(f'Target digest mismatch for {w["id"]}')
@@ -399,11 +458,13 @@ def verify(doc=None, bodies=None, rebuild=False, quiet=False):
     if len(doc['windows']) != doc['summary']['windows'] or total_bytes != doc['summary']['bytes'] or total_raw != doc['summary']['raw_equal_bytes']:
         raise ValueError('Summary totals do not match verified windows')
 
+    _, _, referents = registered_windows(doc, load_registry(ROOT))
+    check_referents(data, text, doc, referents)
     if rebuild:
         rebuild_and_check(doc, bodies)
 
     if not quiet:
-        print(f'Verified {len(doc["windows"])} complete first-party assets FDE(s) '
+        print(f'Verified {len(doc["windows"])} historical assets FDE comparisons '
               f'({total_bytes} B, raw_equal={total_raw} B / {100.0*total_raw/total_bytes:.2f}%)')
     return len(doc['windows']), total_bytes, total_raw
 

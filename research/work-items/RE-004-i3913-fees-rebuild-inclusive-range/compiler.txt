@@ -1,0 +1,70 @@
+41cac80 4157 push r15
+41cac82 4156 push r14
+41cac84 53 push rbx
+41cac85 4883ec60 sub rsp, 0x60
+41cac89 4889fb mov rbx, rdi
+41cac8c 488b06 mov rax, qword ptr [rsi]
+41cac8f 488b4e08 mov rcx, qword ptr [rsi + 8]
+41cac93 4839c8 cmp rax, rcx
+41cac96 777b ja 0x41cad13
+41cac98 807e1000 cmp byte ptr [rsi + 0x10], 0
+41cac9c 7575 jne 0x41cad13
+41cac9e 4883f9ff cmp rcx, -1
+41caca2 0f84bf000000 je 0x41cad67
+41caca8 48ffc1 inc rcx
+41cacab 4531f6 xor r14d, r14d
+41cacae 4829c1 sub rcx, rax
+41cacb1 4c0f43f1 cmovae r14, rcx
+41cacb5 48c744240800000000 mov qword ptr [rsp + 8], 0
+41cacbe 4c89742410 mov qword ptr [rsp + 0x10], r14
+41cacc3 488d4c2418 lea rcx, [rsp + 0x18]
+41cacc8 4889442418 mov qword ptr [rsp + 0x18], rax
+41caccd 4c8d7c2420 lea r15, [rsp + 0x20]
+41cacd2 48894c2420 mov qword ptr [rsp + 0x20], rcx
+41cacd7 f30f6f02 movdqu xmm0, xmmword ptr [rdx]
+41cacdb 0f104a10 movups xmm1, xmmword ptr [rdx + 0x10]
+41cacdf 0f105220 movups xmm2, xmmword ptr [rdx + 0x20]
+41cace3 f30f7f442428 movdqu xmmword ptr [rsp + 0x28], xmm0
+41cace9 0f114c2438 movups xmmword ptr [rsp + 0x38], xmm1
+41cacee 0f11542448 movups xmmword ptr [rsp + 0x48], xmm2
+41cacf3 488b4230 mov rax, qword ptr [rdx + 0x30]
+41cacf7 4889442458 mov qword ptr [rsp + 0x58], rax
+41cacfc 31ff xor edi, edi
+41cacfe e87d2a9f01 call 0x5bbd780
+41cad03 488b00 mov rax, qword ptr [rax]
+41cad06 4885c0 test rax, rax
+41cad09 7411 je 0x41cad1c
+41cad0b 480510010000 add rax, 0x110
+41cad11 eb0f jmp 0x41cad22
+41cad13 48c70302000000 mov qword ptr [rbx], 2
+41cad1a eb3e jmp 0x41cad5a
+41cad1c ff154ea13102 call qword ptr [rip + 0x231a14e]
+41cad22 488b00 mov rax, qword ptr [rax]
+41cad25 488b8808020000 mov rcx, qword ptr [rax + 0x208]
+41cad2c 31c0 xor eax, eax
+41cad2e 4983feff cmp r14, -1
+41cad32 0f94c0 sete al
+41cad35 4839c8 cmp rax, rcx
+41cad38 480f47c8 cmova rcx, rax
+41cad3c 41b801000000 mov r8d, 1
+41cad42 4889df mov rdi, rbx
+41cad45 4c89f6 mov rsi, r14
+41cad48 31d2 xor edx, edx
+41cad4a 4531c9 xor r9d, r9d
+41cad4d 4157 push r15
+41cad4f 4156 push r14
+41cad51 e85a50cfff call 0x3ebfdb0
+41cad56 4883c410 add rsp, 0x10
+41cad5a 4889d8 mov rax, rbx
+41cad5d 4883c460 add rsp, 0x60
+41cad61 5b pop rbx
+41cad62 415e pop r14
+41cad64 415f pop r15
+41cad66 c3 ret
+41cad67 4889442408 mov qword ptr [rsp + 8], rax
+41cad6c 660f76c0 pcmpeqd xmm0, xmm0
+41cad70 f30f7f442410 movdqu xmmword ptr [rsp + 0x10], xmm0
+41cad76 488d742408 lea rsi, [rsp + 8]
+41cad7b 4889df mov rdi, rbx
+41cad7e e88d163200 call 0x44ec410
+41cad83 ebd5 jmp 0x41cad5a

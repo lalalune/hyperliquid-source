@@ -1,0 +1,132 @@
+$ python3 research/work-items/RE-010-i3912-multisig-bytes-field/verify.py
+RE-010-i3912-multisig-bytes-field a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 rustc 1.95.0 (59807616e 2026-04-14) Python 3.12.3 pyelftools 0.33
+clean cargo +1.95.0 build --release --offline --locked
+   Compiling proc-macro2 v1.0.107 (src/node-runtime/vendor/proc-macro2-1.0.107)
+   Compiling unicode-ident v1.0.27 (src/node-runtime/vendor/unicode-ident-1.0.27)
+   Compiling quote v1.0.47 (src/node-runtime/vendor/quote-1.0.47)
+   Compiling serde_core v1.0.229 (src/node-runtime/vendor/serde_core-1.0.229)
+   Compiling autocfg v1.5.1 (src/node-runtime/vendor/autocfg-1.5.1)
+   Compiling paste v1.0.15 (src/node115-l1-block-number-precompile/vendor/paste-1.0.15)
+   Compiling num-traits v0.2.19 (src/node-runtime/vendor/num-traits-0.2.19)
+   Compiling serde v1.0.229 (src/node-runtime/vendor/serde-1.0.229)
+   Compiling syn v3.0.10 (src/node-runtime/vendor/syn-3.0.10)
+   Compiling byteorder v1.5.0 (src/node-runtime/vendor/byteorder-1.5.0)
+   Compiling rmp v0.8.14 (src/node115-db/vendor/rmp-0.8.14)
+warning: struct `MarkerWriteError` is never constructed
+   --> src/node115-db/vendor/rmp-0.8.14/src/decode/mod.rs:173:8
+    |
+173 | struct MarkerWriteError<E: RmpReadErr>(E);
+    |        ^^^^^^^^^^^^^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `rmp` (lib) generated 1 warning
+   Compiling serde_bytes v0.11.19 (research/work-items/RE-008-alt-state-type-decoders/harness/state/serde_bytes)
+   Compiling serde_derive v1.0.229 (src/node-runtime/vendor/serde_derive-1.0.229)
+   Compiling rmp-serde v1.3.0 (src/node-runtime/vendor/rmp-serde-1.3.0)
+   Compiling node115-multisig-bytes-field v0.1.0 (research/work-items/RE-010-i3912-multisig-bytes-field)
+    Finished `release` profile [optimized] target(s) in 7.44s
+clean cargo +1.95.0 build --release --offline --locked
+   Compiling proc-macro2 v1.0.107 (src/node-runtime/vendor/proc-macro2-1.0.107)
+   Compiling unicode-ident v1.0.27 (src/node-runtime/vendor/unicode-ident-1.0.27)
+   Compiling quote v1.0.47 (src/node-runtime/vendor/quote-1.0.47)
+   Compiling autocfg v1.5.1 (src/node-runtime/vendor/autocfg-1.5.1)
+   Compiling serde_core v1.0.229 (src/node-runtime/vendor/serde_core-1.0.229)
+   Compiling paste v1.0.15 (src/node115-l1-block-number-precompile/vendor/paste-1.0.15)
+   Compiling num-traits v0.2.19 (src/node-runtime/vendor/num-traits-0.2.19)
+   Compiling serde v1.0.229 (src/node-runtime/vendor/serde-1.0.229)
+   Compiling syn v3.0.10 (src/node-runtime/vendor/syn-3.0.10)
+   Compiling byteorder v1.5.0 (src/node-runtime/vendor/byteorder-1.5.0)
+   Compiling rmp v0.8.14 (src/node115-db/vendor/rmp-0.8.14)
+warning: struct `MarkerWriteError` is never constructed
+   --> src/node115-db/vendor/rmp-0.8.14/src/decode/mod.rs:173:8
+    |
+173 | struct MarkerWriteError<E: RmpReadErr>(E);
+    |        ^^^^^^^^^^^^^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `rmp` (lib) generated 1 warning
+   Compiling serde_bytes v0.11.19 (research/work-items/RE-008-alt-state-type-decoders/harness/state/serde_bytes)
+   Compiling serde_derive v1.0.229 (src/node-runtime/vendor/serde_derive-1.0.229)
+   Compiling rmp-serde v1.3.0 (src/node-runtime/vendor/rmp-serde-1.3.0)
+   Compiling node115-multisig-bytes-field v0.1.0 (research/work-items/RE-010-i3912-multisig-bytes-field)
+    Finished `release` profile [optimized] target(s) in 8.91s
+rejected opcode +0 - difference outside relocation fields
+rejected target +40 - difference outside relocation fields
+rejected target +125 - difference outside relocation fields
+rejected short - extent
+rejected placed - unplaced field
+rejected missing relocation - relocation layout
+rejected other callee - source callee at +17: <rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>>>::any_inner::<serde_core::de::ignored_any::IgnoredAny>
+object 534883ec404889fb4889e7ba01000000e8000000000fb604243c09751e488b4c24180f104424080f1144240748894c241748894b180f114308eb380f104424010f104c24100f114c242f0f294424200f284424200f2904240f1044242f0f1144240f0f1044240f0f1143100f2804240f11430188034889d84883c4405bc3
+target 534883ec404889fb4889e7ba01000000e86bbb75ff0fb604243c09751e488b4c24180f104424080f1144240748894c241748894b180f114308eb380f104424010f104c24100f114c242f0f294424200f284424200f2904240f1044242f0f1144240f0f1044240f0f1143100f2804240f11430188034889d84883c4405bc3
+{
+  "component": "action-wire",
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "start": 62786880,
+  "end": 62787006,
+  "source_sha256": "4b8b086ba3ebbc194ff73eff36a032b9339899f8756e666ecbf8035904e18137",
+  "target_body_sha256": "b22923e4c752479f5591618a4797c5f9780db027e6f86c913cdf3c8725ba5f1c",
+  "raw_equal": 122,
+  "non_relocation_equal": 122,
+  "differing_offsets": [
+    17,
+    18,
+    19,
+    20
+  ],
+  "caller": 52430427,
+  "caller_fde": [
+    52422752,
+    52433101
+  ],
+  "source_symbols": [
+    "visit_map::__DeserializeWith as serde_core::de::Deserialize>::deserialize::<&mut rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>>>",
+    "visit_seq::__DeserializeWith as serde_core::de::Deserialize>::deserialize::<&mut rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>>>"
+  ],
+  "relocations": [
+    {
+      "offset": 17,
+      "width": 4,
+      "kind": 4,
+      "addend": -4
+    }
+  ],
+  "bindings": [
+    {
+      "offset": 17,
+      "source": "<rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>>>::any_inner::<serde_bytes::bytebuf::ByteBufVisitor>",
+      "target": "direct call to FDE 0x333c8c0..0x333d08d (1997 B)"
+    }
+  ]
+}
+122/126 raw equal, 122/122 outside relocation fields
+$ python3 tests/test_multisig_bytes_field_115.py
+..
+----------------------------------------------------------------------
+Ran 2 tests in 0.430s
+
+OK
+$ CARGO_TARGET_DIR=work/msb cargo +1.95.0 test --release --offline --locked --manifest-path research/work-items/RE-010-i3912-multisig-bytes-field/Cargo.toml
+   Compiling proc-macro2 v1.0.107 (src/node-runtime/vendor/proc-macro2-1.0.107)
+   Compiling quote v1.0.47 (src/node-runtime/vendor/quote-1.0.47)
+   Compiling unicode-ident v1.0.27 (src/node-runtime/vendor/unicode-ident-1.0.27)
+   Compiling serde_core v1.0.229 (src/node-runtime/vendor/serde_core-1.0.229)
+   Compiling autocfg v1.5.1 (src/node-runtime/vendor/autocfg-1.5.1)
+   Compiling paste v1.0.15 (src/node115-l1-block-number-precompile/vendor/paste-1.0.15)
+   Compiling num-traits v0.2.19 (src/node-runtime/vendor/num-traits-0.2.19)
+   Compiling serde v1.0.229 (src/node-runtime/vendor/serde-1.0.229)
+   Compiling syn v3.0.10 (src/node-runtime/vendor/syn-3.0.10)
+   Compiling byteorder v1.5.0 (src/node-runtime/vendor/byteorder-1.5.0)
+   Compiling rmp v0.8.14 (src/node115-db/vendor/rmp-0.8.14)
+   Compiling serde_bytes v0.11.19 (research/work-items/RE-008-alt-state-type-decoders/harness/state/serde_bytes)
+   Compiling serde_derive v1.0.229 (src/node-runtime/vendor/serde_derive-1.0.229)
+   Compiling rmp-serde v1.3.0 (src/node-runtime/vendor/rmp-serde-1.3.0)
+   Compiling node115-multisig-bytes-field v0.1.0 (research/work-items/RE-010-i3912-multisig-bytes-field)
+    Finished `release` profile [optimized] target(s) in 9.15s
+     Running unittests main.rs (work/msb/release/deps/multisig_bytes_field-2d5274b290aa5cab)
+running 2 tests
+test tests::decodes_bytes_field_from_map_and_array ... ok
+test tests::rejects_truncated_input ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s

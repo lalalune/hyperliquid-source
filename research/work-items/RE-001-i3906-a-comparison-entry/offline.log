@@ -1,0 +1,25 @@
+Offline rebuild with vendored dependencies and rustc +1.95.0. Two vendor cfg warnings per build (mipsel, powerpc64le).
+rustc 1.95.0 (59807616e 2026-04-14)
+#115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 0x3f17df0..0x3f17f19 297 B, 271 raw equal
+269/269 outside seven references, CFI and four comparison folds checked. No helper credit.
+test_comparison_order_and_literals (tests.test_foundation_a_comparison_entry_115.ComparisonEntry.test_comparison_order_and_literals) ... ok
+test_every_source_byte_and_extent (tests.test_foundation_a_comparison_entry_115.ComparisonEntry.test_every_source_byte_and_extent) ... ok
+test_exact_fde_and_registry (tests.test_foundation_a_comparison_entry_115.ComparisonEntry.test_exact_fde_and_registry) ... ok
+test_mutated_bindings_and_mask (tests.test_foundation_a_comparison_entry_115.ComparisonEntry.test_mutated_bindings_and_mask) ... ok
+test_different_literal_and_callee (tests.test_foundation_a_sequenced_entry_115.SequencedEntry.test_different_literal_and_callee) ... ok
+test_each_byte_including_all_displacements (tests.test_foundation_a_sequenced_entry_115.SequencedEntry.test_each_byte_including_all_displacements) ... ok
+test_extent_unwind_and_bindings (tests.test_foundation_a_sequenced_entry_115.SequencedEntry.test_extent_unwind_and_bindings) ... ok
+test_registered_source_and_fde (tests.test_foundation_a_sequenced_entry_115.SequencedEntry.test_registered_source_and_fde) ... ok
+test_target_retargeting (tests.test_foundation_a_sequenced_entry_115.SequencedEntry.test_target_retargeting) ... ok
+test_caller_edges_and_layout (tests.test_foundation_a_vote_support_115.VoteSupport.test_caller_edges_and_layout) ... ok
+test_every_source_byte_and_extent (tests.test_foundation_a_vote_support_115.VoteSupport.test_every_source_byte_and_extent) ... ok
+test_exact_fde_and_registry (tests.test_foundation_a_vote_support_115.VoteSupport.test_exact_fde_and_registry) ... ok
+test_mutated_bindings_and_mask (tests.test_foundation_a_vote_support_115.VoteSupport.test_mutated_bindings_and_mask) ... ok
+
+----------------------------------------------------------------------
+Ran 13 tests in 2.034s
+
+OK
+test comparison_entry::tests::compares_in_order_once_per_key_across_promotion ... ok
+node115-base 246 passed, 0 failed
+byte_window_overlaps.py exited 0 with no output before and after registration

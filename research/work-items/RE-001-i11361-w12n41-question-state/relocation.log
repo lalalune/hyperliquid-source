@@ -1,0 +1,53 @@
+isolated repository root: /home/user/jobs/7/research/work-items/RE-001-i11361-w12n41-question-state/.isolation-07y827i6/a
+
+running 2 tests
+test tests::append_preserves_prefix ... ok
+test tests::unsigned_max ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+rejected Rust mutant: variant
+rejected Rust mutant: payload
+rejected Rust mutant: close
+rejected Rust mutant: append
+complete source extent: 526 target extent: 468 raw equal: False
+source body sha256: 81c3b5685497f5ec49a995282abbff3ccd198db21b543b2252448dbfb2057049
+rejected instruction mutant: tag
+rejected instruction mutant: payload-offset
+rejected instruction mutant: closing-brace
+rejected semantic literal mutation: active capitalization
+rejected evidence mutation: digest
+rejected evidence mutation: range
+rejected evidence mutation: fde
+rejected evidence mutation: literal
+target: a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+tools: 3.12.3 capstone 5.0.7 rustc 1.95.0 (59807616e 2026-04-14)
+comparisons: 1736 instructions visited: 118 of 118 reserve sites: 7
+PASS: static reads and reconstructed Rust execution only; no captured target execution
+isolated repository root: /home/user/jobs/7/research/work-items/RE-001-i11361-w12n41-question-state/.isolation-07y827i6/b/deep
+
+running 2 tests
+test tests::unsigned_max ... ok
+test tests::append_preserves_prefix ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+rejected Rust mutant: variant
+rejected Rust mutant: payload
+rejected Rust mutant: close
+rejected Rust mutant: append
+complete source extent: 526 target extent: 468 raw equal: False
+source body sha256: 81c3b5685497f5ec49a995282abbff3ccd198db21b543b2252448dbfb2057049
+rejected instruction mutant: tag
+rejected instruction mutant: payload-offset
+rejected instruction mutant: closing-brace
+rejected semantic literal mutation: active capitalization
+rejected evidence mutation: digest
+rejected evidence mutation: range
+rejected evidence mutation: fde
+rejected evidence mutation: literal
+target: a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+tools: 3.12.3 capstone 5.0.7 rustc 1.95.0 (59807616e 2026-04-14)
+comparisons: 1736 instructions visited: 118 of 118 reserve sites: 7
+PASS: static reads and reconstructed Rust execution only; no captured target execution
+PASS: two different absolute roots; only packet inputs and target ELF copied

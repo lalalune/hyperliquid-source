@@ -1,0 +1,7 @@
+Initial isolated-copy replay: cargo exited 101.
+config.status: ./include/jemalloc/internal/private_symbols.sh: Permission denied
+config.status: ./include/jemalloc/internal/public_namespace.sh: Permission denied
+Cause: the new packet copy harness used shutil.copyfile, losing vendored executable modes.
+Correction: shutil.copy2 preserves source modes; fresh isolated roots are required.
+No vendor source or prior evidence modified; failure not waived.
+Second isolated replay: compiler bytes and tests passed, exact record comparison failed on three local Rust symbol disambiguator suffixes only. Canonical suffix comparison retains raw symbols and checks callee names with a negative control.

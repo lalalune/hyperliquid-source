@@ -1,0 +1,118 @@
+
+artifacts/node/115/hl-node:     file format elf64-x86-64
+
+
+Disassembly of section .text:
+
+000000000158cc00 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x47bb830>:
+ 158cc00:	0f b6 06             	movzbl (%rsi),%eax
+ 158cc03:	48 8d 0d 96 b2 ed fe 	lea    -0x1124d6a(%rip),%rcx        # 467ea0 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x58e0590>
+ 158cc0a:	48 63 04 81          	movslq (%rcx,%rax,4),%rax
+ 158cc0e:	48 01 c8             	add    %rcx,%rax
+ 158cc11:	ff e0                	jmp    *%rax
+ 158cc13:	b0 08                	mov    $0x8,%al
+ 158cc15:	88 07                	mov    %al,(%rdi)
+ 158cc17:	c3                   	ret
+ 158cc18:	0f 10 46 10          	movups 0x10(%rsi),%xmm0
+ 158cc1c:	0f 11 47 08          	movups %xmm0,0x8(%rdi)
+ 158cc20:	b0 06                	mov    $0x6,%al
+ 158cc22:	88 07                	mov    %al,(%rdi)
+ 158cc24:	c3                   	ret
+ 158cc25:	8b 46 04             	mov    0x4(%rsi),%eax
+ 158cc28:	89 47 04             	mov    %eax,0x4(%rdi)
+ 158cc2b:	b0 04                	mov    $0x4,%al
+ 158cc2d:	88 07                	mov    %al,(%rdi)
+ 158cc2f:	c3                   	ret
+ 158cc30:	48 8b 46 08          	mov    0x8(%rsi),%rax
+ 158cc34:	48 89 47 08          	mov    %rax,0x8(%rdi)
+ 158cc38:	b0 01                	mov    $0x1,%al
+ 158cc3a:	88 07                	mov    %al,(%rdi)
+ 158cc3c:	c3                   	ret
+ 158cc3d:	0f 10 46 10          	movups 0x10(%rsi),%xmm0
+ 158cc41:	0f 11 47 08          	movups %xmm0,0x8(%rdi)
+ 158cc45:	b0 05                	mov    $0x5,%al
+ 158cc47:	88 07                	mov    %al,(%rdi)
+ 158cc49:	c3                   	ret
+ 158cc4a:	f3 0f 10 46 04       	movss  0x4(%rsi),%xmm0
+ 158cc4f:	f3 0f 5a c0          	cvtss2sd %xmm0,%xmm0
+ 158cc53:	f2 0f 11 47 08       	movsd  %xmm0,0x8(%rdi)
+ 158cc58:	b0 03                	mov    $0x3,%al
+ 158cc5a:	88 07                	mov    %al,(%rdi)
+ 158cc5c:	c3                   	ret
+ 158cc5d:	0f b7 46 02          	movzwl 0x2(%rsi),%eax
+ 158cc61:	48 89 47 08          	mov    %rax,0x8(%rdi)
+ 158cc65:	b0 01                	mov    $0x1,%al
+ 158cc67:	88 07                	mov    %al,(%rdi)
+ 158cc69:	c3                   	ret
+ 158cc6a:	0f 10 46 08          	movups 0x8(%rsi),%xmm0
+ 158cc6e:	0f 11 47 08          	movups %xmm0,0x8(%rdi)
+ 158cc72:	b0 06                	mov    $0x6,%al
+ 158cc74:	88 07                	mov    %al,(%rdi)
+ 158cc76:	c3                   	ret
+ 158cc77:	8b 46 04             	mov    0x4(%rsi),%eax
+ 158cc7a:	48 89 47 08          	mov    %rax,0x8(%rdi)
+ 158cc7e:	b0 01                	mov    $0x1,%al
+ 158cc80:	88 07                	mov    %al,(%rdi)
+ 158cc82:	c3                   	ret
+ 158cc83:	48 63 46 04          	movslq 0x4(%rsi),%rax
+ 158cc87:	48 89 47 08          	mov    %rax,0x8(%rdi)
+ 158cc8b:	b0 02                	mov    $0x2,%al
+ 158cc8d:	88 07                	mov    %al,(%rdi)
+ 158cc8f:	c3                   	ret
+ 158cc90:	0f b6 46 01          	movzbl 0x1(%rsi),%eax
+ 158cc94:	88 47 01             	mov    %al,0x1(%rdi)
+ 158cc97:	31 c0                	xor    %eax,%eax
+ 158cc99:	88 07                	mov    %al,(%rdi)
+ 158cc9b:	c3                   	ret
+ 158cc9c:	0f b6 46 01          	movzbl 0x1(%rsi),%eax
+ 158cca0:	48 89 47 08          	mov    %rax,0x8(%rdi)
+ 158cca4:	b0 01                	mov    $0x1,%al
+ 158cca6:	88 07                	mov    %al,(%rdi)
+ 158cca8:	c3                   	ret
+ 158cca9:	48 0f be 46 01       	movsbq 0x1(%rsi),%rax
+ 158ccae:	48 89 47 08          	mov    %rax,0x8(%rdi)
+ 158ccb2:	b0 02                	mov    $0x2,%al
+ 158ccb4:	88 07                	mov    %al,(%rdi)
+ 158ccb6:	c3                   	ret
+ 158ccb7:	0f 10 46 08          	movups 0x8(%rsi),%xmm0
+ 158ccbb:	0f 11 47 08          	movups %xmm0,0x8(%rdi)
+ 158ccbf:	b0 05                	mov    $0x5,%al
+ 158ccc1:	88 07                	mov    %al,(%rdi)
+ 158ccc3:	c3                   	ret
+ 158ccc4:	48 0f bf 46 02       	movswq 0x2(%rsi),%rax
+ 158ccc9:	48 89 47 08          	mov    %rax,0x8(%rdi)
+ 158cccd:	b0 02                	mov    $0x2,%al
+ 158cccf:	88 07                	mov    %al,(%rdi)
+ 158ccd1:	c3                   	ret
+ 158ccd2:	f2 0f 10 46 08       	movsd  0x8(%rsi),%xmm0
+ 158ccd7:	f2 0f 11 47 08       	movsd  %xmm0,0x8(%rdi)
+ 158ccdc:	b0 03                	mov    $0x3,%al
+ 158ccde:	88 07                	mov    %al,(%rdi)
+ 158cce0:	c3                   	ret
+ 158cce1:	48 8b 46 08          	mov    0x8(%rsi),%rax
+ 158cce5:	48 89 47 08          	mov    %rax,0x8(%rdi)
+ 158cce9:	b0 02                	mov    $0x2,%al
+ 158cceb:	88 07                	mov    %al,(%rdi)
+ 158cced:	c3                   	ret
+ 158ccee:	b0 0a                	mov    $0xa,%al
+ 158ccf0:	88 07                	mov    %al,(%rdi)
+ 158ccf2:	c3                   	ret
+ 158ccf3:	b0 0b                	mov    $0xb,%al
+ 158ccf5:	88 07                	mov    %al,(%rdi)
+ 158ccf7:	c3                   	ret
+ 158ccf8:	b0 07                	mov    $0x7,%al
+ 158ccfa:	88 07                	mov    %al,(%rdi)
+ 158ccfc:	c3                   	ret
+ 158ccfd:	b0 09                	mov    $0x9,%al
+ 158ccff:	88 07                	mov    %al,(%rdi)
+ 158cd01:	c3                   	ret
+
+artifacts/node/115/hl-node:     file format elf64-x86-64
+
+Contents of section .rodata:
+ 467ea0 f04d1201 fc4d1201 bd4d1201 d74d1201  .M...M...M...M..
+ 467eb0 904d1201 094e1201 244e1201 e34d1201  .M...N..$N...M..
+ 467ec0 414e1201 aa4d1201 324e1201 854d1201  AN...M..2N...M..
+ 467ed0 9d4d1201 174e1201 784d1201 ca4d1201  .M...N..xM...M..
+ 467ee0 734d1201 734d1201 584e1201 5d4e1201  sM..sM..XN..]N..
+ 467ef0 4e4e1201 534e1201                    NN..SN..

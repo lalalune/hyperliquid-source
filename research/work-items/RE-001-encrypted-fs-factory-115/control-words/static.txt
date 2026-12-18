@@ -1,0 +1,86 @@
+node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+0x5ff3000 0x5ff3045 7ea9a7e7544370d361d1b574dc9808aa449c9470fe2feadcfbad539193bfb718
+0x5ff3000 f30f1efa endbr64
+0x5ff3004 488d0595cc4d00 lea rax, [rip + 0x4dcc95]
+0x5ff300b 53 push rbx
+0x5ff300c 4889fb mov rbx, rdi
+0x5ff300f 488907 mov qword ptr [rdi], rax
+0x5ff3012 488b7f38 mov rdi, qword ptr [rdi + 0x38]
+0x5ff3016 4885ff test rdi, rdi
+0x5ff3019 7405 je 0x5ff3020
+0x5ff301b e8a020d4ff call 0x5d350c0
+0x5ff3020 488d05c9c14d00 lea rax, [rip + 0x4dc1c9]
+0x5ff3027 488b7b28 mov rdi, qword ptr [rbx + 0x28]
+0x5ff302b 4883c010 add rax, 0x10
+0x5ff302f 488903 mov qword ptr [rbx], rax
+0x5ff3032 4885ff test rdi, rdi
+0x5ff3035 7405 je 0x5ff303c
+0x5ff3037 e88420d4ff call 0x5d350c0
+0x5ff303c 4889df mov rdi, rbx
+0x5ff303f 5b pop rbx
+0x5ff3040 e96b40ffff jmp 0x5fe70b0
+rejected 0x5ff3012 mov rdi, qword ptr [rdi + 0x30]
+rejected 0x5ff3019 jne 0x5ff3020
+rejected 0x5ff3027 mov rdi, qword ptr [rbx + 0x20]
+rejected 0x5ff3035 jne 0x5ff303c
+row 00 0 0
+row 01 0 0
+row 02 0 1
+row 03 0 1
+row 04 0 0
+row 05 0 0
+row 06 0 1
+row 07 0 1
+row 08 1 0
+row 09 1 0
+row 10 1 1
+row 11 1 1
+row 12 1 0
+row 13 1 0
+row 14 1 1
+row 15 1 1
+passed all 16 masks
+0x5ff3050 0x5ff30a2 87e4b1bf0928dca0007fa06fa6d8002d3efabd237c0c5dc8fb6757f92325127e
+0x5ff3050 f30f1efa endbr64
+0x5ff3054 488d0545cc4d00 lea rax, [rip + 0x4dcc45]
+0x5ff305b 53 push rbx
+0x5ff305c 4889fb mov rbx, rdi
+0x5ff305f 488907 mov qword ptr [rdi], rax
+0x5ff3062 488b7f38 mov rdi, qword ptr [rdi + 0x38]
+0x5ff3066 4885ff test rdi, rdi
+0x5ff3069 7405 je 0x5ff3070
+0x5ff306b e85020d4ff call 0x5d350c0
+0x5ff3070 488d0579c14d00 lea rax, [rip + 0x4dc179]
+0x5ff3077 488b7b28 mov rdi, qword ptr [rbx + 0x28]
+0x5ff307b 4883c010 add rax, 0x10
+0x5ff307f 488903 mov qword ptr [rbx], rax
+0x5ff3082 4885ff test rdi, rdi
+0x5ff3085 7405 je 0x5ff308c
+0x5ff3087 e83420d4ff call 0x5d350c0
+0x5ff308c 4889df mov rdi, rbx
+0x5ff308f e81c40ffff call 0x5fe70b0
+0x5ff3094 4889df mov rdi, rbx
+0x5ff3097 be40000000 mov esi, 0x40
+0x5ff309c 5b pop rbx
+0x5ff309d e9dedc3f00 jmp 0x63f0d80
+rejected 0x5ff3062 mov rdi, qword ptr [rdi + 0x30]
+rejected 0x5ff3069 jne 0x5ff3070
+rejected 0x5ff3077 mov rdi, qword ptr [rbx + 0x20]
+rejected 0x5ff3085 jne 0x5ff308c
+row 00 0 0
+row 01 0 0
+row 02 0 1
+row 03 0 1
+row 04 0 0
+row 05 0 0
+row 06 0 1
+row 07 0 1
+row 08 1 0
+row 09 1 0
+row 10 1 1
+row 11 1 1
+row 12 1 0
+row 13 1 0
+row 14 1 1
+row 15 1 1
+passed all 16 masks

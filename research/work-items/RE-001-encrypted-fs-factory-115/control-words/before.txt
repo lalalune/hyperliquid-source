@@ -1,0 +1,44 @@
+..........FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF.............
+======================================================================
+FAIL: test_destroy_does_not_inspect_the_alias (__main__.TestIndependentControlWords.test_destroy_does_not_inspect_the_alias)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "tests/test_encrypted_fs_factory_115.py", line 295, in test_destroy_does_not_inspect_the_alias
+    obj.destroy()
+    ~~~~~~~~~~~^^
+  File "tools/encrypted_fs_factory_115.py", line 214, in destroy
+    if not self.cipher.is_null():
+           ~~~~~~~~~~~~~~~~~~~^^
+  File "tools/encrypted_fs_factory_115.py", line 128, in is_null
+    return (_is_null_pointer(self.ptr)
+                             ^^^^^^^^
+  File "tests/test_encrypted_fs_factory_115.py", line 286, in ptr
+    raise AssertionError("object pointer read during destruction")
+AssertionError: object pointer read during destruction
+
+======================================================================
+FAIL: test_destruction_only_tests_the_control_words (__main__.TestIndependentControlWords.test_destruction_only_tests_the_control_words) (deleting=False, mask=1, zero=None)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "tests/test_encrypted_fs_factory_115.py", line 273, in test_destruction_only_tests_the_control_words
+    self.assertEqual(obj.destroy_log, expected)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Lists differ: ['res[19 chars] 'reset vtable to wrapper', 'release wrapped fs', 'group dtor'] != ['res[19 chars] 'reset vtable to wrapper', 'group dtor']
+
+First differing element 2:
+'release wrapped fs'
+'group dtor'
+
+First list contains 1 additional elements.
+First extra element 3:
+'group dtor'
+
++ ['reset vtable to impl', 'reset vtable to wrapper', 'group dtor']
+- ['reset vtable to impl',
+-  'reset vtable to wrapper',
+-  'release wrapped fs',
+-  'group dtor']
+
+======================================================================
+Ran 25 tests in 0.015s
+FAILED (failures=57)

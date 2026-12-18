@@ -108,3 +108,25 @@ def test_ref48_read_through_pointer_helper():
         else:
             raise AssertionError("malformed ref48 accepted: %r" % (bad,))
     assert run_teardown((None, 0), (None, 0), (None, 0), 1 << 64) == []
+
+
+def test_pointers_must_be_exact_ints_not_subclasses():
+    # Begin/end/ref48 are qword pointers: an int subclass overriding
+    # __and__ must not mask a null pointer to a live address or
+    # invent the sized-delete length, as in the buffer-inner sibling
+    # model (0x5d58ed0).
+    class LyingPtr(int):
+        def __and__(self, other):
+            return 0x1000
+
+    bad = [
+        ((LyingPtr(0), 0x1010), (None, 0), (None, 0), None),
+        ((100, LyingPtr(100)), (None, 0), (None, 0), None),
+        ((None, 0), (None, 0), (None, 0), LyingPtr(0)),
+    ]
+    for args in bad:
+        try:
+            run_teardown(*args)
+        except ValueError:
+            continue
+        raise AssertionError("non-exact pointer accepted: %r" % (args,))

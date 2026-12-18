@@ -1,0 +1,36 @@
+$ python3 verify.py --double-build
+double build: identical bodies
+callee: 2ca1b80: direct callees are opaque stand-ins, not compared
+2c8eb50   94 foundation   rust-core  1/1 destinations are registered windows  core drop_in_place::<core::array::Guard<Vec<T>>> (array clone unwind guard; T a 16-byte Copy stand-in) (0x2c8eb50)
+562a3a0   94 foundation   rust-core  1/1 destinations are registered windows  core drop_in_place::<core::array::Guard<Vec<T>>> (array clone unwind guard; T a 16-byte Copy stand-in) (0x562a3a0)
+2ca1b80  280 node-runtime -          5/8 destinations are registered windows  drop_in_place of an async fn state machine (nested async fn inlined; layout stand-in) (0x2ca1b80)
+{"window_count": 3, "total_bytes": 468, "bytes_by_owner": {"foundation/rust-core": 188, "node-runtime": 280}, "relocation_bytes": 40, "non_relocation_diffs": 0} {"accepts_true_window": true, "rejects_bitflip": true, "rejects_moved_relocation": true, "rejects_shifted_start": true, "rejects_bad_kind": true, "rejects_truncation": true}
+exit 0
+$ python3 verify.py --self-test
+{
+ "work_item": "RE-012-node115-node-runtime-p01-probes",
+ "issue": 3927,
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "bodies_sha256": "fdd60e2af54045e7c20e4f2054c435095c00a3948ccfbdf829588821bfd19acf",
+ "placed_sha256": "db4bb9f63a9c7db77276dbd7d9502f73084c011bc53f1d9cb6adea980edf4d68",
+ "destination_source": "read from node #115 operands",
+ "summary": {
+  "window_count": 3,
+  "total_bytes": 468,
+  "bytes_by_owner": {
+   "foundation/rust-core": 188,
+   "node-runtime": 280
+  },
+  "relocation_bytes": 40,
+  "non_relocation_diffs": 0
+ },
+ "negative_controls": {
+  "accepts_true_window": true,
+  "rejects_bitflip": true,
+  "rejects_moved_relocation": true,
+  "rejects_shifted_start": true,
+  "rejects_bad_kind": true,
+  "rejects_truncation": true
+ }
+}
+exit 0

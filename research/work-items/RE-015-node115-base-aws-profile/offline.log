@@ -1,0 +1,32 @@
+$ python3 verify.py --build
+build: _ZN4base11api_secrets11aws_profile17h6c2f16f0be8d7ebcE 349 B, 13 relocations, sha256 8010261e6b21f3b76cbfb64c339bfb2a618ce53b4151c5fcff266fa15dd0255c
+0x154abf0..0x154ad4d 349 B: raw equal 297, relocation fields 13, relocation-qualified True, twins []
+   {"equal": true, "field": 16, "kind": "GOT", "node_target": "0x64e0b40"}
+   {"equal": false, "field": 83, "kind": "GOT", "node": {"kind": "GOT", "to": {"instructions": 37, "instructions_sha256": "7dc90b3cec9897e82da2148f62289ea207865399342783b9cb8e11a660df8447", "kind": "function", "masked_sha256": "990f0877654b18f58a858c95da9d5a382b65c8f7a49bd2802dfdd4239376f973", "size": 194}}, "node_target": "0x64df480", "ours": {"kind": "GOT", "to": {"instructions": 35, "instructions_sha256": "5af310771cef44e1dc251756178a8ceb8d800b001c0a4cfb21ce81403c0d3364", "kind": "function", "masked_sha256": "9abe2f05c9b4d5d7a26ea8a080205349ca9ba3abb915bf8287082a36cbd387b4", "size": 178}}}
+   {"equal": true, "field": 110, "kind": "GOT import", "node_target": "0x64df508"}
+   {"equal": true, "field": 124, "kind": "writable static", "node_target": "0x64f01d8"}
+   {"equal": true, "field": 199, "kind": "data", "node_target": "0x63fdb38"}
+   {"equal": true, "field": 206, "kind": "data", "node_target": "0x63fdad0"}
+   {"equal": true, "field": 228, "kind": "GOT", "node_target": "0x64df9f0"}
+   {"equal": true, "field": 268, "kind": "writable static", "node_target": "0x64f01c0"}
+   {"equal": true, "field": 287, "kind": "writable static", "node_target": "0x64f01d8"}
+   {"equal": true, "field": 294, "kind": "data", "node_target": "0x63fe250"}
+   {"equal": true, "field": 301, "kind": "data", "node_target": "0x63fe278"}
+   {"equal": true, "field": 323, "kind": "GOT", "node_target": "0x64df9f0"}
+   {"equal": true, "field": 345, "kind": "GOT", "node_target": "0x64df498"}
+$ python3 verify.py --check
+check: records.json reproduces
+0x154abf0..0x154ad4d 349 B: raw equal 297, relocation fields 13, relocation-qualified True, twins []
+   {"equal": true, "field": 16, "kind": "GOT", "node_target": "0x64e0b40"}
+   {"equal": false, "field": 83, "kind": "GOT", "node": {"kind": "GOT", "to": {"instructions": 37, "instructions_sha256": "7dc90b3cec9897e82da2148f62289ea207865399342783b9cb8e11a660df8447", "kind": "function", "masked_sha256": "990f0877654b18f58a858c95da9d5a382b65c8f7a49bd2802dfdd4239376f973", "size": 194}}, "node_target": "0x64df480", "ours": {"kind": "GOT", "to": {"instructions": 35, "instructions_sha256": "5af310771cef44e1dc251756178a8ceb8d800b001c0a4cfb21ce81403c0d3364", "kind": "function", "masked_sha256": "9abe2f05c9b4d5d7a26ea8a080205349ca9ba3abb915bf8287082a36cbd387b4", "size": 178}}}
+   {"equal": true, "field": 110, "kind": "GOT import", "node_target": "0x64df508"}
+   {"equal": true, "field": 124, "kind": "writable static", "node_target": "0x64f01d8"}
+   {"equal": true, "field": 199, "kind": "data", "node_target": "0x63fdb38"}
+   {"equal": true, "field": 206, "kind": "data", "node_target": "0x63fdad0"}
+   {"equal": true, "field": 228, "kind": "GOT", "node_target": "0x64df9f0"}
+   {"equal": true, "field": 268, "kind": "writable static", "node_target": "0x64f01c0"}
+   {"equal": true, "field": 287, "kind": "writable static", "node_target": "0x64f01d8"}
+   {"equal": true, "field": 294, "kind": "data", "node_target": "0x63fe250"}
+   {"equal": true, "field": 301, "kind": "data", "node_target": "0x63fe278"}
+   {"equal": true, "field": 323, "kind": "GOT", "node_target": "0x64df9f0"}
+   {"equal": true, "field": 345, "kind": "GOT", "node_target": "0x64df498"}

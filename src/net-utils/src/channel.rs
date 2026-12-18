@@ -38,19 +38,42 @@ impl<T> Clone for Sender<T> {
     }
 }
 
+/// Result layout shared by the delayed workers and the frame send at
+/// 0x2cede00. Only Closed is observed here. The other names are unknown.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+#[repr(u8)]
+pub enum SendError {
+    Closed,
+    Unknown1,
+    Unknown2,
+    Unknown3,
+    Unknown4,
+}
+
 impl<T> Sender<T> {
     /// The caller loses ownership even when the receiver has gone away.
-    /// The boolean projects the two return paths, without assuming the
-    /// application-specific result type at 0x2ced9f1.
+    #[track_caller]
     pub fn send(&self, item: T) -> bool {
+        self.send_status(item).is_ok()
+    }
+
+    /// The listener hands off an owned frame and ignores the result.
+    /// On rejection, dispose of the item before undoing the count.
+    #[inline(never)]
+    #[track_caller]
+    pub fn send_status(&self, item: T) -> Result<(), SendError> {
+        use std::mem::ManuallyDrop;
         self.pending.fetch_add(1, Relaxed);
+        // Keep the ownership transfer before the permit check. A direct
+        // move sinks the three frame words past the reservation in rustc
+        // 1.95.0. No work may intervene while drop is suppressed.
+        let item = ManuallyDrop::into_inner(ManuallyDrop::new(item));
         match self.inner.send(item) {
-            Ok(()) => true,
+            Ok(()) => Ok(()),
             Err(rejected) => {
-                // 0x2ced9ff releases the payload before 0x2ceda04 rolls back.
                 drop(rejected);
                 self.pending.fetch_sub(1, Relaxed);
-                false
+                Err(SendError::Closed)
             }
         }
     }
@@ -70,9 +93,33 @@ impl<T> Receiver<T> {
 
     /// For synchronous callers outside a Tokio runtime.
     pub fn blocking_recv(&mut self) -> Option<T> {
-        let item = self.inner.blocking_recv()?;
-        self.pending.fetch_sub(1, Relaxed);
-        Some(item)
+        // 0x5ab719c publishes the returned tag before the conditional
+        // decrement. Preserve the whole Option, including terminal None.
+        let item = self.inner.blocking_recv();
+        if item.is_some() {
+            self.pending.fetch_sub(1, Relaxed);
+        }
+        item
+    }
+
+    /// Drain a synchronous input into the main queue. A selected item also
+    /// produces a separate delivery before the original changes hands.
+    /// Both outputs are best effort. Only input closure terminates the loop.
+    ///
+    /// The caller supplies the message-specific projection. At #115 0x5a35b05
+    /// two tags select an Arc to clone for the replay queue.
+    pub fn blocking_forward<U>(
+        mut self,
+        replay: Sender<U>,
+        output: Sender<T>,
+        select: impl Fn(&T) -> Option<U>,
+    ) {
+        while let Some(item) = self.blocking_recv() {
+            if let Some(copy) = select(&item) {
+                replay.send(copy);
+            }
+            output.send(item);
+        }
     }
 }
 

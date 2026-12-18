@@ -1,0 +1,54 @@
+{
+  "variants": [
+    {
+      "name": "isolated",
+      "length": 3175,
+      "comparison": {
+        "status": "extent-mismatch",
+        "target_length": 2407,
+        "source_length": 3175
+      },
+      "helpers": [
+        {
+          "target": "0x3534f10",
+          "status": "equal-outside-relocations",
+          "residual": 0
+        }
+      ]
+    },
+    {
+      "name": "shared-balancers",
+      "length": 1684,
+      "comparison": {
+        "status": "extent-mismatch",
+        "target_length": 2407,
+        "source_length": 1684
+      },
+      "helpers": [
+        {
+          "target": "0x3534f10",
+          "status": "equal-outside-relocations",
+          "residual": 0
+        },
+        {
+          "target": "0x3521c40",
+          "status": "equal-outside-relocations",
+          "residual": 0
+        }
+      ]
+    }
+  ],
+  "tests": "running 1 test\ncases=7956 rows=1485564; signed/unsigned extremes, exact and absent cuts, shapes, payload pointer preservation passed\ntest split_boundaries_and_ownership ... ok\n\ntest result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.19s",
+  "source_controls": {
+    "equal-cut-kept-left": 101,
+    "signed-day-as-unsigned": 101,
+    "unsigned-subfields-as-signed": 101
+  },
+  "controls": {
+    "positive_full_extent": true,
+    "single_byte_corruptions_rejected": 2407,
+    "truncated_extended_shifted_rejected": 3,
+    "ownership_and_comparator_pin_mutations_rejected": 52
+  },
+  "whole_root_identity": false
+}

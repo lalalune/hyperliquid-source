@@ -1,0 +1,174 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "rows": [
+    {
+      "start": "0x57f2b50",
+      "end": "0x57f2c3a",
+      "file_offset": 92216144,
+      "sha256": "4cc60ac8c07cb5a8a8f0b189cc876f83176e05237b9d254598f6e6220571ca0f",
+      "target_hex": "4c8b47184d85c07439488b0f488b571031c04839ca480f43c14829c24829d14c89c04829c87621488b7f084c8b064c3907767148c1e2054801fa4885c9751f31c0c331c931d2eb064901d04c89c14829d148c1e205480357084885c974e1488b3631c04883f901742b0f1f80000000004889c74989c849d1e84c01c04989c149c1e1054a39340a480f47c74c29c14883f90177dc4889c148c1e105483b340a4883d8ffc34883f80273044801c8c331d24889d64989c149d1e94c01ca4989d249c1e2054e390417480f47d64c29c84883f80177dc4889d048c1e0054c3b04074883daff4889d04801c8c3",
+      "fde_hex": "1000000078fa2e00fcc18504ea00000000000000",
+      "cie_hex": "1400000000000000017a5200017810011b0c070890010000",
+      "branches": [
+        [
+          7,
+          "je",
+          66
+        ],
+        [
+          37,
+          "jbe",
+          72
+        ],
+        [
+          49,
+          "jbe",
+          164
+        ],
+        [
+          61,
+          "jne",
+          94
+        ],
+        [
+          70,
+          "jmp",
+          78
+        ],
+        [
+          92,
+          "je",
+          63
+        ],
+        [
+          103,
+          "je",
+          148
+        ],
+        [
+          146,
+          "ja",
+          112
+        ],
+        [
+          168,
+          "jae",
+          174
+        ],
+        [
+          210,
+          "ja",
+          176
+        ]
+      ],
+      "callers": [
+        {
+          "site": "0x4dce7fa",
+          "entry": "0x4dce7b0",
+          "end": "0x4dce8a7",
+          "call_hex": "e85143a200",
+          "caller_sha256": "921ef3756c2f00b33405044918cebf127cda5271fa7fd12f17e5395e231c3f9b"
+        }
+      ]
+    },
+    {
+      "start": "0x57f35c0",
+      "end": "0x57f36aa",
+      "file_offset": 92218816,
+      "sha256": "15770fba5acab8249a2e466650d0bfdd64b1786130a1c913b8f124cae0af5954",
+      "target_hex": "4c8b47184d85c07439488b0f488b571031c04839ca480f43c14829c24829d14c89c04829c87621488b7f084c8b064c3907767148c1e2064801fa4885c9751f31c0c331c931d2eb064901d04c89c14829d148c1e206480357084885c974e1488b3631c04883f901742b0f1f80000000004889c74989c849d1e84c01c04989c149c1e1064a39340a480f47c74c29c14883f90177dc4889c148c1e106483b340a4883d8ffc34883f80273044801c8c331d24889d64989c149d1e94c01ca4989d249c1e2064e390417480f47d64c29c84883f80177dc4889d048c1e0064c3b04074883daff4889d04801c8c3",
+      "fde_hex": "10000000c8fb2e001ccb8504ea00000000000000",
+      "cie_hex": "1400000000000000017a5200017810011b0c070890010000",
+      "branches": [
+        [
+          7,
+          "je",
+          66
+        ],
+        [
+          37,
+          "jbe",
+          72
+        ],
+        [
+          49,
+          "jbe",
+          164
+        ],
+        [
+          61,
+          "jne",
+          94
+        ],
+        [
+          70,
+          "jmp",
+          78
+        ],
+        [
+          92,
+          "je",
+          63
+        ],
+        [
+          103,
+          "je",
+          148
+        ],
+        [
+          146,
+          "ja",
+          112
+        ],
+        [
+          168,
+          "jae",
+          174
+        ],
+        [
+          210,
+          "ja",
+          176
+        ]
+      ],
+      "callers": [
+        {
+          "site": "0x4dce4ca",
+          "entry": "0x4dce480",
+          "end": "0x4dce577",
+          "call_hex": "e8f150a200",
+          "caller_sha256": "3b3170af2d65c4065664985411494a4494c7045378105e2f7b32c065c307f45b"
+        }
+      ]
+    }
+  ],
+  "compiler_sha256": [
+    "4cc60ac8c07cb5a8a8f0b189cc876f83176e05237b9d254598f6e6220571ca0f",
+    "15770fba5acab8249a2e466650d0bfdd64b1786130a1c913b8f124cae0af5954"
+  ],
+  "raw_equal_bytes": 468,
+  "denominator_bytes": 468,
+  "relocations": [],
+  "masks": [],
+  "boundary_queries": 2953372,
+  "byte_corruption_controls": 468,
+  "extent_controls": 4,
+  "negative_compilations": [
+    {
+      "mutation": "strict",
+      "body_sha256": [
+        "e0edfb59c38dc0e626fd10a3f2dcb29ec7fc70ede7567920398228db34b4e4fe",
+        "fe5de3655157bf0aa358485dc0d6a34d024b30cfd14dee3a9e7de656f08740df"
+      ],
+      "test_exit": 101
+    },
+    {
+      "mutation": "signed",
+      "body_sha256": [
+        "17356cee05d8c11103f7f553a0d8c17c7ac33e06910ae5df24b489f8f3ec4ecb",
+        "05ed428ae03902d0cdf1700ce361016df28876c85fe4cb03ab9243a4a919ca90"
+      ],
+      "test_exit": 101
+    }
+  ]
+}

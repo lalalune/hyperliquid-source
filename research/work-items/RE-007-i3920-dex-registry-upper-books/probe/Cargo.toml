@@ -1,0 +1,17 @@
+[package]
+name = "dex_books"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+publish = false
+
+[dependencies]
+support = { path = "../../RE-007-node115-dex-registry-limits/probe/support" }
+
+[profile.release]
+opt-level = 3
+overflow-checks = true
+codegen-units = 16
+lto = "off"
+
+[workspace]

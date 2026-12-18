@@ -1,0 +1,164 @@
+running 2 tests
+test mocks::all_interest_and_gate_paths ... ok
+test mocks::corruption_and_unwind_paths ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "target_start": "0x1734ac0",
+  "target_length": 406,
+  "candidate_length": 398,
+  "raw_equal": false,
+  "comparison_mode": "extent-mismatch",
+  "normalization_masks": [],
+  "candidate_sha256": "5fe69585759a1bc15b77fb6dad940e9dc50cab6568a902eed406f8931c12d6cb",
+  "candidate_hex": "534881ecd0000000488b472048894424700f10070f104f100f294c24600f29442450488b0500000000488b004883f8020f830d010000488b1d000000000fb643108d48ff80f902721d84c00f84f2000000488b3d00000000ff150000000084c00f84dd000000488b3b0fb6f0ff150000000084c00f84c9000000488b0348837838000f84cf000000488d48300f1040300f1048400f298c24b00000000f298424a000000048c78424c000000000000000488d54245048891424488b15000000004889542408488b150000000048895424104889e24889542418488d9424a00000004889542420488d5424104889542428488b15000000004889542430488d542420488954243848c74424400100000048894c244848c784248000000001000000488d4c243848898c24900000004889842498000000488dbc2480000000ff1500000000488d7c2450ff15000000004881c4d00000005bc3488b3d00000000488b1500000000be22000000ff15000000000f0b4889c3488d7c2450ff15000000004889dfe800000000ff1500000000",
+  "relocations": [
+    {
+      "offset": 37,
+      "kind": 9,
+      "addend": -4,
+      "symbol": "maximum"
+    },
+    {
+      "offset": 57,
+      "kind": 9,
+      "addend": -4,
+      "symbol": "callsite"
+    },
+    {
+      "offset": 84,
+      "kind": 9,
+      "addend": -4,
+      "symbol": "callsite"
+    },
+    {
+      "offset": 90,
+      "kind": 9,
+      "addend": -4,
+      "symbol": "register"
+    },
+    {
+      "offset": 110,
+      "kind": 9,
+      "addend": -4,
+      "symbol": "enabled"
+    },
+    {
+      "offset": 188,
+      "kind": 9,
+      "addend": -4,
+      "symbol": "formatter"
+    },
+    {
+      "offset": 200,
+      "kind": 9,
+      "addend": -4,
+      "symbol": "template"
+    },
+    {
+      "offset": 243,
+      "kind": 9,
+      "addend": -4,
+      "symbol": "value_vtable"
+    },
+    {
+      "offset": 319,
+      "kind": 9,
+      "addend": -4,
+      "symbol": "emit"
+    },
+    {
+      "offset": 330,
+      "kind": 9,
+      "addend": -4,
+      "symbol": "cleanup"
+    },
+    {
+      "offset": 346,
+      "kind": 9,
+      "addend": -4,
+      "symbol": "panic_message"
+    },
+    {
+      "offset": 353,
+      "kind": 9,
+      "addend": -4,
+      "symbol": "panic_location"
+    },
+    {
+      "offset": 364,
+      "kind": 9,
+      "addend": -4,
+      "symbol": "failed"
+    },
+    {
+      "offset": 380,
+      "kind": 9,
+      "addend": -4,
+      "symbol": "cleanup"
+    },
+    {
+      "offset": 388,
+      "kind": 4,
+      "addend": -4,
+      "symbol": "_Unwind_Resume"
+    },
+    {
+      "offset": 394,
+      "kind": 9,
+      "addend": -4,
+      "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup"
+    }
+  ],
+  "target_sha256_body": "4a4b00f7240a2f051661d5f81f64efb2b73d579ab452974affc1327bab30f95d",
+  "tools": {
+    "rustc": "rustc 1.95.0 (59807616e 2026-04-14)",
+    "capstone": "5.0.7",
+    "pyelftools": "0.33"
+  },
+  "independent_build_paths_equal": true,
+  "lsda_callsites": [
+    [
+      83,
+      221,
+      379,
+      0
+    ],
+    [
+      304,
+      25,
+      0,
+      0
+    ],
+    [
+      329,
+      48,
+      379,
+      0
+    ],
+    [
+      382,
+      10,
+      400,
+      1
+    ],
+    [
+      392,
+      14,
+      0,
+      0
+    ]
+  ],
+  "target_byte_corruptions_rejected": 406,
+  "source_mutants_rejected": [
+    "level-boundary",
+    "zero-interest",
+    "cached-interest",
+    "registration-result",
+    "fieldset-check",
+    "field-index",
+    "parent-tag",
+    "cleanup-suppressed"
+  ]
+}

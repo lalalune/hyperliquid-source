@@ -35,12 +35,17 @@ class AgentApprovePartial115Tests(unittest.TestCase):
             digest, name = line.split("  ", 1)
             self.assertEqual(hashlib.sha256((PACKET / name).read_bytes()).hexdigest(), digest, name)
 
-    def test_not_registered(self):
+    def test_only_rebuilt_probe_registered(self):
         sys.path.insert(0, str(ROOT / "tools"))
         from byte_progress import load_registry
-        reg = load_registry(ROOT)
-        self.assertFalse([w for w in reg["windows"] if w.get("target") == "node115"
-                          and w["start"] < 0x3be8dc1 and w["end"] > 0x3be8990])
+        spans = ((0x3be8990, 0x3be8dc1),)
+        rows = [w for w in load_registry(ROOT)["windows"] if w.get("target") == "node115"
+                and any(w["start"] < end and w["end"] > start for start, end in spans)]
+        self.assertEqual(sorted((w["start"], w["end"]) for w in rows), list(spans))
+        for row in rows:
+            self.assertEqual(row["component"], "l1-shared")
+            self.assertEqual(row["source"]["path"], "research/work-items/RE-001-agent-approve-3be8990/bodies.bin")
+            self.assertEqual(row["evidence"], "research/work-items/RE-001-agent-approve-3be8990/census.json")
 
 
 if __name__ == "__main__":
