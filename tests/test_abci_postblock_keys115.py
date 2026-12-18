@@ -270,5 +270,34 @@ class PostblockKeysEvidenceTests(unittest.TestCase):
         self.assertEqual(val['cleanup_second_tail_allocation'], 0x30)
 
 
+class ExactIntModelTest(unittest.TestCase):
+    def test_exact_int_inputs_rejected_for_subclasses(self):
+        class _Invented(int):
+            def __new__(cls, value, invented):
+                obj = super().__new__(cls, value)
+                obj.invented = invented
+                return obj
+            def __and__(self, other):
+                return self.invented
+            def __rshift__(self, other):
+                return self.invented
+        # counter_model: tag 0 with invented __and__==1 takes the increment branch on base
+        with self.assertRaises(ValueError):
+            packet.counter_model(_Invented(0, 1), 0)
+        with self.assertRaises(ValueError):
+            packet.counter_model(1, True)
+        with self.assertRaises(ValueError):
+            packet.ring_count_model(_Invented(0, 1), 1)
+        with self.assertRaises(ValueError):
+            packet.ring_count_model(True, 1)
+        with self.assertRaises(ValueError):
+            packet.key_model({}, _Invented(0, 1), 0, 0)
+        with self.assertRaises(ValueError):
+            packet.key_model({}, True, 0, 0)
+        self.assertEqual(packet.counter_model(1, 0), (1, 1))
+        self.assertEqual(packet.counter_model(0, 0), (1, 1))
+        self.assertEqual(packet.ring_count_model(64, 1), 1)
+
+
 if __name__ == '__main__':
     unittest.main()
