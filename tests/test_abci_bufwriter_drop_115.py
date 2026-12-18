@@ -19,6 +19,8 @@ class AbciBufwriterDrop115(unittest.TestCase):
         self.assertEqual(result["candidate_error_destructor"], "jmp")
         self.assertGreater(result["control_bytes"], 348)
         self.assertFalse(result["identity_credit"])
+        self.assertEqual(result["canonical_window_id"], "node115-fp-abci-root-leaf-drop-41d4490")
+        self.assertFalse(result["alternate_window_registered"])
 
 
 if __name__ == "__main__":

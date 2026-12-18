@@ -12,7 +12,15 @@ sys.path.insert(0, str(HERE))
 import byte_progress
 import record
 
-WINDOW_ID = "node115-fp-abci-bufwriter-drop-41d4490-extent-mismatch"
+CANONICAL_WINDOW_ID = "node115-fp-abci-root-leaf-drop-41d4490"
+ALTERNATE_WINDOW_ID = "node115-fp-abci-bufwriter-drop-41d4490-extent-mismatch"
+CANONICAL_SOURCE_SHA256 = "f6f4172bd521646959ece660457462415c11271643b702cacc84edc48aeef991"
+PACKET_EVIDENCE_SHA256 = {
+    "research/work-items/RE-009-node115-abci-bufwriter-drop/bodies.bin":
+        "0dd057296a19719396e54c9b90a64a7078f66e2824610337cb230ad9d2d6a618",
+    "research/work-items/RE-009-node115-abci-bufwriter-drop/records.json":
+        "cdff9ac0f286016f21faf0867855b385e6903d69b8f357ea75f4f42a261d68cd",
+}
 
 
 def audit():
@@ -48,27 +56,35 @@ def audit():
     assert bytes(mutated) != candidate
     assert mutated[0x0E:0x12] != native[0x0E:0x12]
 
-    windows = byte_progress.load_registry(ROOT)["windows"]
-    matches = [w for w in windows if w["id"] == WINDOW_ID]
+    registry = byte_progress.load_registry(ROOT)
+    windows = registry["windows"]
+    matches = [w for w in windows if w["start"] == record.START and w["end"] == record.END]
     assert len(matches) == 1
     window = matches[0]
-    assert window["comparison_mode"] == "extent-mismatch"
-    assert window["start"] == record.START and window["end"] == record.END
+    assert window["id"] == CANONICAL_WINDOW_ID
     assert window["target_body_sha256"] == data["target"]["body_sha256"]
-    assert window["source"]["length"] == len(candidate)
-    assert window["source"]["offset"] == 0
-    assert window["source"]["body_sha256"] == candidate_row["source_body_sha256"]
-    assert "relocations" not in window
-    assert window["evidence"] == "research/work-items/RE-009-node115-abci-bufwriter-drop/records.json"
+    assert window.get("comparison_mode", "aligned") == "aligned"
+    assert window["source"]["length"] == len(native)
+    assert window["source"]["body_sha256"] == CANONICAL_SOURCE_SHA256
+    assert "relocations" in window
+    assert window["evidence"] == "research/work-items/RE-009-i3923-abci-root-leaf-drop/compiled.json"
+    alternate_matches = [w for w in windows if w["id"] == ALTERNATE_WINDOW_ID]
+    assert not alternate_matches
+    assert data["comparison_mode"] == "extent-mismatch"
     assert data["identity_credit"] is False
+    for relative_path, expected_digest in PACKET_EVIDENCE_SHA256.items():
+        assert registry["evidence_sha256"][relative_path] == expected_digest
+        assert hashlib.sha256((ROOT / relative_path).read_bytes()).hexdigest() == expected_digest
     result = {
         "target_bytes": len(native),
         "candidate_bytes": len(candidate),
         "control_bytes": len(control_body),
-        "comparison_mode": window["comparison_mode"],
+        "comparison_mode": data["comparison_mode"],
         "target_error_destructor": native_error["mnemonic"],
         "candidate_error_destructor": candidate_error["mnemonic"],
         "identity_credit": data["identity_credit"],
+        "canonical_window_id": window["id"],
+        "alternate_window_registered": bool(alternate_matches),
     }
     print(json.dumps(result, sort_keys=True))
     return result
