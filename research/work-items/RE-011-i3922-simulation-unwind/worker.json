@@ -1,0 +1,539 @@
+{
+  "call": {
+    "end": 45228038,
+    "fde": 18348032,
+    "lsda": 2502920,
+    "probe_sha256": "e7309cf2c90149eba72efdb2bd73d6bb707af63d53e98b703624b53340d045ce",
+    "source": {
+      "edges": {
+        "add": {
+          "pad": 2124,
+          "region": [
+            651,
+            14,
+            2124,
+            5
+          ],
+          "site": 660
+        },
+        "slow": {
+          "pad": 2124,
+          "region": [
+            1213,
+            14,
+            2124,
+            5
+          ],
+          "site": 1221
+        },
+        "submit": {
+          "pad": 2178,
+          "region": [
+            548,
+            33,
+            2178,
+            5
+          ],
+          "site": 576
+        }
+      },
+      "flag": "bpl",
+      "raw_cleanup": "4989c4488b842450010000f048ff08750e488dbc2450010000ff1500000000488dbc2480060000e80000000031edeb0cff15000000004989c440b501488b842460060000f048ff08750d488bbc2460060000e8000000004084ed740e4c89f7e800000000",
+      "release_calls": [
+        [
+          2149,
+          "pool"
+        ],
+        [
+          2163,
+          "result"
+        ],
+        [
+          2172,
+          "panic"
+        ]
+      ],
+      "submit_calls": [
+        [
+          2206,
+          "worker"
+        ],
+        [
+          2219,
+          "permit"
+        ]
+      ]
+    },
+    "source_length": 2375,
+    "source_sha256": "95d6599b9de09e74c9b09fd23c3087a03309d70eafcaabd28faa1ef83e92a1aa",
+    "start": 45225424,
+    "symbol": "tokio::runtime::task::raw::poll::<tokio::runtime::blocking::task::BlockingTask<probe::start::{closure#0}>, tokio::runtime::blocking::schedule::BlockingSchedule>",
+    "target": {
+      "edges": {
+        "add": {
+          "pad": 45227740,
+          "region": [
+            665,
+            14,
+            2316,
+            5
+          ],
+          "site": 45226098
+        },
+        "slow": {
+          "pad": 45227740,
+          "region": [
+            1225,
+            14,
+            2316,
+            5
+          ],
+          "site": 45226657
+        },
+        "submit": {
+          "pad": 45227794,
+          "region": [
+            550,
+            33,
+            2370,
+            5
+          ],
+          "site": 45226002
+        }
+      },
+      "flag": "bpl",
+      "raw_cleanup": "4989c4488b842420040000f048ff08750e488dbc2420040000ff15fd029c03488dbc2490080000e8b85df8ff31edeb0cff15aed59b034989c440b501488b842470080000f048ff08750e488dbc2470080000ff15e44f9c034084ed741d488dbc2478080000e8eabbf9ff",
+      "release_calls": [
+        [
+          45227765,
+          "pool"
+        ],
+        [
+          45227779,
+          "result"
+        ],
+        [
+          45227788,
+          "panic"
+        ]
+      ],
+      "submit_calls": [
+        [
+          45227822,
+          "worker"
+        ],
+        [
+          45227841,
+          "permit"
+        ]
+      ]
+    },
+    "target_sha256": "f58459d09630e799457110e12955f72952b955a01c1ad64c2e0ff6868e2dc0ee",
+    "witness": {
+      "bytes": 129,
+      "cie": 17028612,
+      "end": 44817329,
+      "equal_non_relocation_bytes": 105,
+      "fde": 18322728,
+      "filters": {
+        "1": [
+          -1
+        ]
+      },
+      "lsda": 2471908,
+      "lsda_hex": "ff9b190114230e5e00311d00004e0e5e006a097b01730e00007f000000000000",
+      "non_relocation_bytes": 105,
+      "non_relocation_difference_offsets": [],
+      "raw_difference_offsets": [
+        45,
+        46,
+        47,
+        48,
+        68,
+        69,
+        70,
+        71,
+        88,
+        89,
+        90,
+        91,
+        111,
+        112,
+        113,
+        114,
+        119,
+        120,
+        121,
+        122,
+        125,
+        126,
+        127,
+        128
+      ],
+      "raw_equal": false,
+      "raw_equal_bytes": 105,
+      "raw_hex": "41574156534889fb4c8b37448b7f084d85ff74204983c610b10131c0f0410fb00e752b4c89f74c89fe4c89f2e8000000004c8b33f049ff0e750e4889df5b415e415fff25000000005b415e415fc34c89f7ba00ca9a3bff1500000000ebc54989c6488b03f048ff0875094889dfff15000000004c89f7e800000000ff1500000000",
+      "relocation_bytes": 24,
+      "relocation_qualified": true,
+      "relocations": [
+        {
+          "addend": -4,
+          "destination": 97407760,
+          "kind": 4,
+          "offset": 45,
+          "reference": 97407760,
+          "symbol": "tokio::sync::batch_semaphore::Semaphore::add_permits_locked"
+        },
+        {
+          "addend": -4,
+          "destination": 97421504,
+          "kind": 9,
+          "offset": 68,
+          "reference": 105783800,
+          "symbol": "alloc::sync::Arc<T,A>::drop_slow"
+        },
+        {
+          "addend": -4,
+          "destination": 96164304,
+          "kind": 9,
+          "offset": 88,
+          "reference": 105775608,
+          "symbol": "parking_lot::raw_mutex::RawMutex::lock_slow"
+        },
+        {
+          "addend": -4,
+          "destination": 97421504,
+          "kind": 9,
+          "offset": 111,
+          "reference": 105783800,
+          "symbol": "alloc::sync::Arc<T,A>::drop_slow"
+        },
+        {
+          "addend": -4,
+          "destination": 104794704,
+          "kind": 4,
+          "offset": 119,
+          "reference": 104794704,
+          "symbol": "_Unwind_Resume"
+        },
+        {
+          "addend": -4,
+          "destination": 23596203,
+          "kind": 9,
+          "offset": 125,
+          "reference": 105772224,
+          "symbol": "core::panicking::panic_in_cleanup"
+        }
+      ],
+      "sites": [
+        [
+          35,
+          14,
+          94,
+          0
+        ],
+        [
+          49,
+          29,
+          0,
+          0
+        ],
+        [
+          78,
+          14,
+          94,
+          0
+        ],
+        [
+          106,
+          9,
+          123,
+          1
+        ],
+        [
+          115,
+          14,
+          0,
+          0
+        ]
+      ],
+      "source_body_sha256": "5afb7f793b431c2b98434fcf016c6a28d8770655429998509f9d54b1732f589b",
+      "source_offset": 0,
+      "start": 44817200,
+      "symbol": "core::ptr::drop_in_place::<probe::Timing>",
+      "target_body_sha256": "ac195e5d53375e2eaf98a7d1a9a929ce07879b40861b0030b99323158c5c2cec"
+    }
+  },
+  "estimate": {
+    "end": 45263206,
+    "fde": 18350196,
+    "lsda": 2506000,
+    "probe_sha256": "e7309cf2c90149eba72efdb2bd73d6bb707af63d53e98b703624b53340d045ce",
+    "source": {
+      "edges": {
+        "add": {
+          "pad": 2203,
+          "region": [
+            651,
+            14,
+            2203,
+            5
+          ],
+          "site": 660
+        },
+        "slow": {
+          "pad": 2203,
+          "region": [
+            943,
+            14,
+            2203,
+            5
+          ],
+          "site": 951
+        },
+        "submit": {
+          "pad": 2261,
+          "region": [
+            550,
+            33,
+            2261,
+            5
+          ],
+          "site": 578
+        }
+      },
+      "flag": "bpl",
+      "raw_cleanup": "4989c6488b442420f048ff08750b488d7c2420ff150000000080bc241001000025740d488dbc2410010000e80000000031edeb0fff15000000004d89f44989c640b501488b842490030000f048ff08750d488bbc2490030000e8000000004084ed740e4c89e7e800000000",
+      "release_calls": [
+        [
+          2222,
+          "pool"
+        ],
+        [
+          2246,
+          "result"
+        ],
+        [
+          2255,
+          "panic"
+        ]
+      ],
+      "submit_calls": [
+        [
+          2292,
+          "worker"
+        ],
+        [
+          2305,
+          "permit"
+        ]
+      ]
+    },
+    "source_length": 2448,
+    "source_sha256": "c14d67d2e0050aad405f4130d1c20d348a8f37a90da8e7e428d6aa5d23f8fb6e",
+    "start": 45260672,
+    "symbol": "tokio::runtime::task::raw::poll::<tokio::runtime::blocking::task::BlockingTask<probe::start::{closure#0}>, tokio::runtime::blocking::schedule::BlockingSchedule>",
+    "target": {
+      "edges": {
+        "add": {
+          "pad": 45262924,
+          "region": [
+            663,
+            14,
+            2252,
+            5
+          ],
+          "site": 45261344
+        },
+        "slow": {
+          "pad": 45262924,
+          "region": [
+            1006,
+            14,
+            2252,
+            5
+          ],
+          "site": 45261686
+        },
+        "submit": {
+          "pad": 45262989,
+          "region": [
+            550,
+            33,
+            2317,
+            5
+          ],
+          "site": 45261250
+        }
+      },
+      "flag": "r14b",
+      "raw_cleanup": "4989c4488b842410010000f048ff08750e488dbc2410010000ff158d799b0380bc24b000000025740d488dbc24b0000000e82ef5f8ff4531f6eb0fff15334c9b034c89f54989c441b601488b842460050000f048ff08750e488dbc2460050000ff1566c69b034584f6740e4889efe87132f9ff",
+      "release_calls": [
+        [
+          45262949,
+          "pool"
+        ],
+        [
+          45262973,
+          "result"
+        ],
+        [
+          45262983,
+          "panic"
+        ]
+      ],
+      "submit_calls": [
+        [
+          45263020,
+          "worker"
+        ],
+        [
+          45263034,
+          "permit"
+        ]
+      ]
+    },
+    "target_sha256": "4554e7b270f11e56cbad0ce1126183294dd37016d20fc827a69a2e7ed9019863",
+    "witness": {
+      "bytes": 129,
+      "cie": 17028612,
+      "end": 44817329,
+      "equal_non_relocation_bytes": 105,
+      "fde": 18322728,
+      "filters": {
+        "1": [
+          -1
+        ]
+      },
+      "lsda": 2471908,
+      "lsda_hex": "ff9b190114230e5e00311d00004e0e5e006a097b01730e00007f000000000000",
+      "non_relocation_bytes": 105,
+      "non_relocation_difference_offsets": [],
+      "raw_difference_offsets": [
+        45,
+        46,
+        47,
+        48,
+        68,
+        69,
+        70,
+        71,
+        88,
+        89,
+        90,
+        91,
+        111,
+        112,
+        113,
+        114,
+        119,
+        120,
+        121,
+        122,
+        125,
+        126,
+        127,
+        128
+      ],
+      "raw_equal": false,
+      "raw_equal_bytes": 105,
+      "raw_hex": "41574156534889fb4c8b37448b7f084d85ff74204983c610b10131c0f0410fb00e752b4c89f74c89fe4c89f2e8000000004c8b33f049ff0e750e4889df5b415e415fff25000000005b415e415fc34c89f7ba00ca9a3bff1500000000ebc54989c6488b03f048ff0875094889dfff15000000004c89f7e800000000ff1500000000",
+      "relocation_bytes": 24,
+      "relocation_qualified": true,
+      "relocations": [
+        {
+          "addend": -4,
+          "destination": 97407760,
+          "kind": 4,
+          "offset": 45,
+          "reference": 97407760,
+          "symbol": "tokio::sync::batch_semaphore::Semaphore::add_permits_locked"
+        },
+        {
+          "addend": -4,
+          "destination": 97421504,
+          "kind": 9,
+          "offset": 68,
+          "reference": 105783800,
+          "symbol": "alloc::sync::Arc<T,A>::drop_slow"
+        },
+        {
+          "addend": -4,
+          "destination": 96164304,
+          "kind": 9,
+          "offset": 88,
+          "reference": 105775608,
+          "symbol": "parking_lot::raw_mutex::RawMutex::lock_slow"
+        },
+        {
+          "addend": -4,
+          "destination": 97421504,
+          "kind": 9,
+          "offset": 111,
+          "reference": 105783800,
+          "symbol": "alloc::sync::Arc<T,A>::drop_slow"
+        },
+        {
+          "addend": -4,
+          "destination": 104794704,
+          "kind": 4,
+          "offset": 119,
+          "reference": 104794704,
+          "symbol": "_Unwind_Resume"
+        },
+        {
+          "addend": -4,
+          "destination": 23596203,
+          "kind": 9,
+          "offset": 125,
+          "reference": 105772224,
+          "symbol": "core::panicking::panic_in_cleanup"
+        }
+      ],
+      "sites": [
+        [
+          35,
+          14,
+          94,
+          0
+        ],
+        [
+          49,
+          29,
+          0,
+          0
+        ],
+        [
+          78,
+          14,
+          94,
+          0
+        ],
+        [
+          106,
+          9,
+          123,
+          1
+        ],
+        [
+          115,
+          14,
+          0,
+          0
+        ]
+      ],
+      "source_body_sha256": "5afb7f793b431c2b98434fcf016c6a28d8770655429998509f9d54b1732f589b",
+      "source_offset": 0,
+      "start": 44817200,
+      "symbol": "core::ptr::drop_in_place::<probe::Timing>",
+      "target_body_sha256": "ac195e5d53375e2eaf98a7d1a9a929ce07879b40861b0030b99323158c5c2cec"
+    }
+  },
+  "resume": {
+    "bytes": "ff2522d70f00",
+    "plt": 104794704,
+    "slot": 105832824,
+    "symbol": "_Unwind_Resume"
+  },
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
+}

@@ -1,0 +1,32 @@
+RE-011 #3922 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+call rustc +1.95.0 --edition=2021 --crate-type=rlib --crate-name=model -O -C overflow-checks=yes -C codegen-units=1 -C symbol-mangling-version=v0 -C llvm-args=-inline-threshold=300 -C llvm-args=-inline-cold-callsite-threshold=60 --emit=obj probe.rs
+call_negative rustc +1.95.0 --edition=2021 --crate-type=rlib --crate-name=model -O -C overflow-checks=yes -C codegen-units=1 -C symbol-mangling-version=v0 -C llvm-args=-inline-threshold=300 -C llvm-args=-inline-cold-callsite-threshold=60 --emit=obj probe.rs
+execution rustc +1.95.0 --edition=2021 --crate-type=rlib --crate-name=model -O -C overflow-checks=yes -C codegen-units=1 -C symbol-mangling-version=v0 -C llvm-args=-inline-threshold=350 -C llvm-args=-inline-cold-callsite-threshold=60 --emit=obj probe.rs
+estimate rustc +1.95.0 --edition=2021 --crate-type=bin --crate-name=model -O -C overflow-checks=yes -C codegen-units=4 -C symbol-mangling-version=v0 -C llvm-args=-inline-threshold=225 -C llvm-args=-inline-cold-callsite-threshold=15 -Clto=thin --emit=obj probe.rs
+estimate_negative rustc +1.95.0 --edition=2021 --crate-type=bin --crate-name=model -O -C overflow-checks=yes -C codegen-units=4 -C symbol-mangling-version=v0 -C llvm-args=-inline-threshold=225 -C llvm-args=-inline-cold-callsite-threshold=15 -Clto=thin --emit=obj --cfg smaller probe.rs
+ELF start end length raw outside fields sites offset
+records 0x29e7280 0x29e729d 29 23 21 2 0 0
+records 0x29e9de0 0x29e9dfd 29 23 21 2 0 0
+records 0x29ec000 0x29ec01d 29 23 21 2 0 0
+records 0x29ebee0 0x29ec000 288 268 264 6 4 29
+witnesses 0x29e2fc0 0x29e30ce 270 252 246 6 4 -
+witnesses 0x29e7050 0x29e7130 224 218 216 2 0 -
+witnesses 0x29f0370 0x29f068d 797 721 721 19 13 -
+witnesses 0x2309a30 0x2309a69 57 53 53 1 0 -
+witnesses 0x29e9670 0x29e9750 224 218 216 2 0 -
+site pad cleanup destination panic 0x2a4df20 0x2a4e2a1 0x2a4e2ac 0x29ec000 0x2a4e2b6
+site pad cleanup destination panic 0x2a4df8c 0x2a4e2bc 0x2a4e2c7 0x29e7280 0x2a4e2d1
+site pad cleanup destination panic 0x2a4e0e4 0x2a4e2d7 0x2a4e2e2 0x29e7280 0x2a4e342
+site pad cleanup destination panic 0x2a4de2e 0x2a4e2f1 0x2a4e2fc 0x29e9de0 0x2a4e388
+site pad cleanup destination panic 0x2a530c7 0x2a5351c 0x2a53535 0x29ef330 0x2a5353f
+site pad cleanup destination panic 0x2a53175 0x2a53545 0x2a53558 0x29ef330 0x2a53562
+site pad cleanup destination panic 0x2a53330 0x2a53568 0x2a5357d 0x29ef330 0x2a535e1
+site pad cleanup destination panic 0x2a52f84 0x2a5358c 0x2a5359b 0x29ef330 0x2a53627
+unmatched call 0x29ef330 316 / 388
+unmatched call 0x29f0370 249 / 797
+unmatched execution 0x29e7280 318 / 29
+unmatched estimate 0x29f27a0 2289 / 521
+unmatched estimate 0x29ef890 2289 / 213
+control first differences {'call': 2, 'estimate': 111}
+two builds agree, short frame, opcode, missing field, wrong cleanup rejected
+compiler bodies 317 cc5963e252ed068fd68bb4878c1d50ea86cad2ddcf7f4b2929f51027cb80aa4a
