@@ -1,0 +1,8 @@
+node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+whole-array copy preserves callee but changes caller bytes [70, 71, 72, 73, 74, 76, 77, 78, 79, 80, 81, 82, 83]
+0x5078020 +91 PLT32 -> _ZN5daily3vip15serialize_rates17ha3e63467f048e83eE at 0x543c650 two builds agree
+threshold 400: array 2032 identical, tuple 2038 rejected
+1912 raw of 2032 35 fields bound, CIE/CFI equal, 2032 low-bit changes rejected
+zmij f64 operand offsets [311, 615, 919, 1223]
+  twin 0x2701e20 raw-equal 1893 of 2032 destinations canonical->twin do_reserve_and_handle 0x5963a10->0x231e050 ; not credited (rule h)
+  twin 0x35c2420 raw-equal 1912 of 2032 destinations canonical->twin do_reserve_and_handle 0x5963a10->0x43bd910 ; not credited (rule h)

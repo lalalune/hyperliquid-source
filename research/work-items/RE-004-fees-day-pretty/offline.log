@@ -1,0 +1,15 @@
+node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+0x5078020 FeeRateMap entry 169 vs 169 two builds agree, calls from 0x54965d1, 0x5496d75, 0x5497f3b, 0x5497f91, 0x549a0c0
+148 raw bytes equal, 6 fields bound, CIE/CFI equal, 169 low-bit changes rejected
+  twin 0x258e860 raw-equal 148 of 169 destinations canonical->twin do_reserve_and_handle 0x5963a10->0x231e050, serialize_key 0x510d230->0x26077c0, serialize_rates 0x543c650->0x2701e20 ; not credited (rule h)
+  twin 0x4667920 raw-equal 150 of 169 destinations canonical->twin do_reserve_and_handle 0x5963a10->0x43bd910, serialize_key 0x510d230->0x4713ba0, serialize_rates 0x543c650->0x35c2420 ; not credited (rule h)
+0x50793a0 Option<DayRates> entry 229 vs 229 two builds agree, calls from 0x549a178
+205 raw bytes equal, 7 fields bound, CIE/CFI equal, 229 low-bit changes rejected
+  twin 0x259a340 raw-equal 203 of 229 destinations canonical->twin DayRates 0x5497eb0->0x28b6160, do_reserve_and_handle 0x5963a10->0x231e050, serialize_key 0x510d230->0x26077c0 ; not credited (rule h)
+  twin 0x465f420 raw-equal 204 of 229 destinations canonical->twin DayRates 0x5497eb0->0x3c1ba40, do_reserve_and_handle 0x5963a10->0x43bd910, serialize_key 0x510d230->0x4713ba0 ; not credited (rule h)
+0x5497eb0 DayRates 797 vs 821 two builds agree, calls from 0x50793eb
+field keys bne
+extent mismatch, no masks, entry calls ['0x5078020', '0x5078020']
+0x5499f70 DayParent 1211 vs 1207 two builds agree, calls from 0x50701de
+field keys rbts
+extent mismatch, no masks, entry calls ['0x5078020', '0x50793a0']
