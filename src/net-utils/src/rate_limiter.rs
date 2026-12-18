@@ -275,6 +275,18 @@ fn canonical_rate_limit_ip(ip: IpAddr) -> IpAddr {
                 segments[7] as u8,
             ));
         }
+
+        // The deprecated IPv4-compatible spelling (`::a.b.c.d`) names the
+        // same client. `::` and `::1` are not the IPv4 unspecified or
+        // loopback addresses and keep their own buckets.
+        if segments[..6] == [0; 6] && !(segments[6] == 0 && segments[7] <= 1) {
+            return IpAddr::V4(Ipv4Addr::new(
+                (segments[6] >> 8) as u8,
+                segments[6] as u8,
+                (segments[7] >> 8) as u8,
+                segments[7] as u8,
+            ));
+        }
     }
     ip
 }
