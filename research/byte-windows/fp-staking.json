@@ -26285,6 +26285,33 @@
           "relocations"
         ]
       }
+    },
+    {
+      "id": "node115-staking-signer-rows-3dbfff0",
+      "component": "staking",
+      "target": "node115",
+      "start": 64749552,
+      "end": 64751410,
+      "label": "Snapshot signer projection with profile lookup and owner fallback (0x3dbfff0)",
+      "evidence": "research/work-items/RE-008-staking-signer-rows-3dbfff0/census.json",
+      "target_body_sha256": "9b308ba67a328f9851b0552ea65a20f5192bd58792941ad3bb22db698d2b252c",
+      "source_kind": "first-party clean-room Rust rebuild",
+      "boundary_basis": "Complete #115 FDE, post-ThinLTO STT_FUNC, CFI and LSDA",
+      "source": {
+        "path": "research/work-items/RE-008-staking-signer-rows-3dbfff0/bodies.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "length": 1858,
+        "body_sha256": "d6638853f8db6eca6c169c45971a6c05d3409ffcdda4c09caec5eb706d363f64"
+      },
+      "relocations": {
+        "path": "research/work-items/RE-008-staking-signer-rows-3dbfff0/census.json",
+        "pointer": [
+          "records",
+          0,
+          "relocations"
+        ]
+      }
     }
   ]
 }
