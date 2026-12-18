@@ -31,18 +31,22 @@ def no_result(node):
             for t, a, n in [(0x47744e0, frame, 815), (0x4779470, stamp, 316)]]
 
 
-def linked(node, suffix):
-    label = 'split-unified-'+suffix
+def linked(node, suffix, output=None):
+    label = ('split-drop-report-' if output else 'split-unified-') + suffix
     link = Image(WORK/label/'driver')
     result = seconds['replay'](node, label)
     family = result['family']
     root, = family['drain']['records']
     drops = cleanup['replay'](node, label)
-    stream = lazy['replay'](node, label)
+    stream = output or lazy['replay'](node, label)
     require(stream['drain'] == root and drops['drain'] == root['source_va'], 'same drain')
     seq = family['sequence']
     helpers = {h['target']: h for h in family['drain']['helpers']+seq['helpers']}
     result.update(stream=stream['rows'], cleanup=drops['rows'])
+    if output:
+        # Record, timestamp error and retry alias are already covered below.
+        result['stream'] = [r for r in stream['rows']
+                            if r['target'] not in (0x14c37f0, 0x4779250, 0x15be1a0)]
     rows = [root, helpers[0x476be20], helpers[0x1546570], *family['rows'], family['flush'],
             *family['formatter'], seq, helpers[0x4778320], helpers[0x4771750],
             *result['rows'], *result['stream'], *result['cleanup']]
@@ -65,7 +69,12 @@ def linked(node, suffix):
         fields = row.get('fields', row.get('relocations'))
         cmp = bp.compare(code, native, fields)
         require(cmp == row['comparison'] and cmp['relocation_qualified'], 'comparison')
-        require(cfi(node, t) == cfi(link, a), 'CFI '+hex(t))
+        native_cfi, source_cfi = cfi(node, t), cfi(link, a)
+        if output and t == 0x162a9a0:
+            native_cfi = dict(native_cfi, program=native_cfi['program']+'00000000')
+        if output and t == 0x4779700:
+            source_cfi = dict(source_cfi, program=source_cfi['program']+'00000000')
+        require(native_cfi == source_cfi, 'CFI '+hex(t))
         for field in fields:
             off = field['offset']
             x, y = dest(native, t, off), dest(code, a, off)
@@ -79,10 +88,18 @@ def linked(node, suffix):
         summary.append(dict(target=t, source=a, bytes=n, raw=cmp['raw_equal_bytes'],
                             fields=len(fields), lsda=node.fdes[t]['lsda'] is not None))
 
+    if output:
+        text = 0x4649ca
+        copies = sorted(direct[text])
+        require(len(copies) == 2 and all(link.read(a, 43) == node.read(text, 43)
+                                        for a in copies), 'unwrap literal copies')
+        result['split_literal'] = dict(target=text, copies=copies)
+        direct[text] = {output['mapping'][text]}
     require(all(len(v) == 1 for v in direct.values()), 'one native address split')
     bindings = {t: next(iter(values)) for t, values in direct.items()}
     merged = {a: sorted(v) for a, v in reverse.items() if len(v) > 1}
-    require(merged == {targets[0x14c4d00]: [0x14c4d00, 0x1538380],
+    errors = [0x14c4d00, 0x1538380] + ([0x15be1a0] if output else [])
+    require(merged == {targets[0x14c4d00]: errors,
                        targets[0x4787e90]: [0x14cac50, 0x4787e90]}, 'unexpected merging')
     for t, a in list(bindings.items()):
         if t in node.slots and node.slots[t] in targets:
@@ -94,6 +111,16 @@ def linked(node, suffix):
         require(bindings.setdefault(method, link.slots[bindings[table]+off]) == targets[method],
                 'formatter method')
         graph[table].add(method)
+    if output:
+        cell = node.slots[0x64e0030]
+        bindings[cell] = link.slots[bindings[0x64e0030]]
+        graph[0x64e0030].add(cell)
+        for address, methods in output['tables'].items():
+            for offset, method in methods.items():
+                source = link.slots[bindings[address]+offset]
+                require(node.slots[address+offset] == method
+                        and bindings.setdefault(method, source) == targets[method], 'writer vtable')
+                graph[address].add(method)
     # Every counted function must be reached from this specific drain.
     seen, todo = set(), [0x47718a0]
     while todo:
@@ -114,7 +141,13 @@ def linked(node, suffix):
                                    (link, targets[0x4779470], targets[0x4779250])]:
             require(image.read(start+off-6, 6).hex() == '4885ff7405e8'
                     and dest(image.read(start, 336), start, off) == drop, 'guarded drop')
-    print('build', suffix, dict(totals), 'CFI equal, reachable from drain')
+    if output:
+        for t, a in output['mapping'].items():
+            if t in bindings:
+                require(bindings[t] == a, 'shared destination '+hex(t))
+        print('report', suffix, dict(totals), 'two CFI padding differences, reachable from drain')
+    else:
+        print('build', suffix, dict(totals), 'CFI equal, reachable from drain')
     print('merged targets', [[hex(x) for x in v] for v in merged.values()])
     result.update(summary=summary, totals=dict(totals), endpoints=bindings, merged=merged)
     return result
