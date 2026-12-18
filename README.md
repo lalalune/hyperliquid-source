@@ -49,7 +49,7 @@ Byte figures include open-source dependency windows; see the generated tables be
 | Measure | Done | Share |
 | --- | ---: | ---: |
 | Milestones with complete evidence | 31 of 102 | **30%** |
-| Node code matched | 18.5 of 24.3 MB | **76%** |
+| Node code matched | 18.6 of 24.3 MB | **76%** |
 | All code matched, including libraries | 66.3 of 83.7 MB | 79% |
 | Modules that build | 23 of 23 | 100% |
 | Modules finished | 1 of 23 | 4% |
@@ -76,8 +76,8 @@ masking linked addresses. Another 11.6 MB is not yet assigned to a module or a m
 | [Remaining L1 state helpers](docs/COMPONENTS.md#l1-shared) | **80%** | 560 of 604 | 810 KB |
 | [Bridge and withdrawals](docs/COMPONENTS.md#bridge) | **78%** | 336 of 373 | 372 KB |
 | [Network transport](docs/COMPONENTS.md#transport) | **77%** | 236 of 256 | 168 KB |
-| [Foundation utilities](docs/COMPONENTS.md#foundation) | **74%** | 5,878 of 6,492 | 5,946 KB |
-| [DEX registry](docs/COMPONENTS.md#dex-registry) | **70%** | 613 of 734 | 944 KB |
+| [Foundation utilities](docs/COMPONENTS.md#foundation) | **74%** | 5,878 of 6,491 | 5,937 KB |
+| [DEX registry](docs/COMPONENTS.md#dex-registry) | **70%** | 615 of 736 | 954 KB |
 | [Clearinghouses and risk](docs/COMPONENTS.md#risk) | **69%** | 866 of 979 | 720 KB |
 | [Block execution and state](docs/COMPONENTS.md#abci) | **69%** | 2,127 of 2,339 | 1,133 KB |
 | [Order books and matching](docs/COMPONENTS.md#orderbook) | **67%** | 1,156 of 1,319 | 1,865 KB |
