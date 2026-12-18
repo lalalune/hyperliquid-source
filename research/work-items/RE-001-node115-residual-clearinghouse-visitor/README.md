@@ -2,8 +2,8 @@
 
 Linux x86-64 node #115, SHA-256
 `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`.
-Reference 8c8c7668f2. Empty-attribution residual 0x3899fe0. One dependency
-window for vendored serde_core, allocated to foundation. The element is a
+Reference 8c8c7668f2. Empty-attribution extents 0x3899fe0 and 0x38a11b0. Two dependency
+windows for vendored serde_core, allocated to foundation. The element is a
 layout probe. This supplies no first-party schema or identity gate.
 
 ## Reproduce
@@ -17,6 +17,8 @@ p=research/work-items/RE-001-node115-residual-clearinghouse-visitor
 root=$(mktemp -d work/visitor.XXXXXXXX)
 bash "$p/build.sh" "$root"
 python3 "$p/check.py" "$root"
+python3 "$p/check.py" "$root" --copied
+objdump -d -Mintel --start-address=0x38a11b0 --stop-address=0x38a143f artifacts/node/115/hl-node
 objdump -d -Mintel --start-address=0x3899fe0 --stop-address=0x389a27d artifacts/node/115/hl-node
 objdump -d -Mintel --start-address=0x3d93110 --stop-address=0x3d931ba artifacts/node/115/hl-node
 ```
@@ -70,10 +72,34 @@ slots, memcpy import, unwind PLT, CFI except the CIE and linked PC/LSDA
 references, and all 72 LSDA bytes. It rejects truncation, one-bit changes
 to individual operands and sampled non-relocation bytes.
 
-The other visitor over copied bytes measures 655 bytes. A preliminary
+## Copied-byte visitor at 0x38a11b0
+
+The same caller has a second call at 0x2f4d844. The FDE spans
+0x38a11b0..0x38a143f (file offset 0x38a01b0). Its capacity comparison at
+0x38a11d6 and stride multiplication at 0x38a11f5 use the same 0x329
+and 0x510. Cleanup uses the same three drop targets 0x3d93110,
+0x38fb820 and 0x38fecb0. In this path the call at 0x38a12a0 goes to
+0x44826b0. The corresponding object reference is a U8Deserializer
+specialization. The overflow branch at 0x38a12b3 goes to 0x38a1331.
+The location record at 0x6473f88 refers to a path at 0x4366e1 ending
+in serde_core/src/de/value.rs, line 1096 column 17. Both objects
+identify the same increment of the SeqDeserializer element count.
+The checker compares suffix and coordinates. The absolute build paths differ.
+
+With --copied, check.py selects SeqDeserializer over Copied, records
+copied.bin and copied.json with --register, and checks against the same
+two builds. Of 655 bytes, 588 match raw and 583/583 match outside the
+18 four-byte relocation fields. In addition to the two kinds above, the
+location address uses R_X86_64_PC32 with addend -4. The same corruption
+controls apply. CFI agrees under the same exclusions and all 76 LSDA
+bytes agree at 0x2ce6e0. The two symbols differ in length and cannot
+substitute for one another. Each window has its own body, offsets, hashes,
+and incoming call. Shared helpers and location data receive no credit.
+
+A preliminary
 probe with oracle_hip3::Clearinghouse from the harness measured 685 bytes,
-stride 0x570 and capacity bound 0x2f1. Neither earns credit. There is one
-relocation-qualified window and zero whole raw matches. The actual record
+stride 0x570 and capacity bound 0x2f1. It earns no credit. There are two
+relocation-qualified windows and zero whole raw matches. The actual record
 decoder and drop bodies, linked data, personality, vtables, transitive
 helpers and complete ELF remain open. Next determine the 96-byte size
 difference by comparing the field access offsets in 0x3274e70 and the
