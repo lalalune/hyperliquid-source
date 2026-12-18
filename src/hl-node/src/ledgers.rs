@@ -49,6 +49,7 @@ use crate::trades::Trading;
 use crate::spot_send::TokenIds;
 use crate::sub_accounts::SubAccounts;
 use crate::user_vaults::Vaults;
+use crate::multi_sig_users::MultiSigUsers;
 use crate::validators;
 
 type Address = [u8; 20];
@@ -123,6 +124,8 @@ pub(crate) struct Ledgers {
     pub withdraw_fee: Option<u64>,
     pub sub_accounts: SubAccounts,
     pub vaults: Vaults,
+    /// `multi_sig_tracker`.
+    pub multi_sig: MultiSigUsers,
 }
 
 pub(crate) fn put<T: Encode>(out: &mut Vec<u8>, value: T) {
@@ -405,6 +408,7 @@ impl Ledgers {
             withdraw_fee: None,
             sub_accounts: SubAccounts::default(),
             vaults: Vaults::default(),
+            multi_sig: MultiSigUsers::default(),
         }
     }
 
@@ -524,6 +528,7 @@ impl Ledgers {
             self.sub_accounts.encode(),
             self.vaults.encode(),
             cloids,
+            self.multi_sig.encode(),
         ];
         while sections.last().is_some_and(|bytes| bytes.iter().all(|&byte| byte == 0)) {
             sections.pop();
@@ -684,6 +689,9 @@ impl Ledgers {
                 }
             }
         }
+        if !input.is_empty() {
+            out.multi_sig = MultiSigUsers::decode(input)?;
+        }
         // Trailing bytes, repeated keys and unsorted rows all fail here.
         if out.encode() != bytes {
             return Err("ledger encoding is not canonical".into());
@@ -826,6 +834,7 @@ mod tests {
         l.withdraw_fee = Some(1_000_000);
         l.sub_accounts = SubAccounts::sample();
         l.vaults = Vaults::sample();
+        l.multi_sig = MultiSigUsers::sample();
         l
     }
 
@@ -936,7 +945,12 @@ mod tests {
 
     /// The state before vaults were stored.
     fn without_vaults() -> Ledgers {
-        Ledgers { vaults: Vaults::default(), ..full() }
+        Ledgers { vaults: Vaults::default(), ..without_multi_sig() }
+    }
+
+    /// The state before multi-sig users were stored.
+    fn without_multi_sig() -> Ledgers {
+        Ledgers { multi_sig: MultiSigUsers::default(), ..full() }
     }
 
     /// The state before the leverage of accounts was stored.
@@ -1101,6 +1115,7 @@ mod tests {
         assert_eq!(after.withdraw_fee, before.withdraw_fee);
         assert_eq!(after.sub_accounts, before.sub_accounts);
         assert_eq!(after.vaults, before.vaults);
+        assert_eq!(after.multi_sig, before.multi_sig);
         assert_eq!(after.usd_sends, before.usd_sends);
         assert_eq!(after.token_ids, before.token_ids);
         assert_eq!(after.settings, before.settings);
@@ -1147,6 +1162,7 @@ mod tests {
             without_fee_tiers(),
             without_sub_accounts(),
             without_vaults(),
+            without_multi_sig(),
         ]
         .map(|ledgers| ledgers.encode());
         assert!(earlier.iter().chain([&bytes]).is_sorted_by(|a, b| a.len() < b.len()));
