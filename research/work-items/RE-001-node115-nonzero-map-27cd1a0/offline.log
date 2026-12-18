@@ -1,0 +1,47 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+3.12.3 pyelftools 0.33
+Build 1
+node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+signed byte TEST/JLE to 0x17f9427, Expected 0x6436110 slot +24 -> 0x26a1680
+0x27cd1a0 0x27cd4e6 <small_map::de::MapVisitor<alt_state_decode::Unvalidated<alloc::string::String>, alt_state_decode::Unvalidated<core::num::nonzero::NonZero<u32>>> as serde_core::de::Visitor>::visit_map::<&mut rmp_serde::decode::MapAccess<rmp_serde::decode::ReadRefReader<[u8]>, rmp_serde::config::DefaultConfig>>
+source fd06109f29b4bd2390274c8cafbe96c6e0b9d15089f4bf16f5a0700d80f65eb6 target ef09c8a6fa1010ed7983fab6a315984c471853b40336b0597fbeec33ae3f39d2 raw 772 non-reloc 770
+fields 68:9:0x64df480 114:2:0x5f174d 212:4:0x17cdd10 287:4:0x17c1880 336:9:0x64e67f8 416:4:0x2da4e70 572:9:0x64df4a0 649:9:0x64df4a0 707:9:0x64df4a0 735:2:0x5f7454 745:4:0x18bdb30 769:9:0x64df498 795:9:0x64df4a0 805:4:0x277d860 813:4:0x63f0a50 826:4:0x277d860 834:4:0x63f0a50
+CFI 410e10420e18420e20420e28420e30410e38470ec00183078c068d058e048f03860203c0020e38410e30420e28420e20420e18420e10410e08410ec0010000 LSDA ffff0118c50113b10600fc0127870600c9020b850600d402f2030000
+0x27d5c00 0x27d5e76 <small_map::de::MapVisitor<alt_state_decode::Unvalidated<alloc::string::String>, alt_state_decode::Unvalidated<core::num::nonzero::NonZero<u32>>> as serde_core::de::Visitor>::visit_seq::<&mut rmp_serde::decode::SeqAccess<rmp_serde::decode::ReadRefReader<[u8]>, rmp_serde::config::DefaultConfig>>
+source 8d6596fe6005c379b5dfaa6706579c17a15521f46055f3063027a94688bb8d58 target 62ae26aca1e63ebfcab7d0a84505d253701d61f085459b49311629268fb9c4d7 raw 576 non-reloc 574
+0x27db6d0 0x27db950 <small_map::de::MapVisitor<alt_state_decode::Unvalidated<alloc::string::String>, alt_state_decode::Unvalidated<core::num::nonzero::NonZero<u32>>> as serde_core::de::Visitor>::visit_seq::<serde_core::de::value::SeqDeserializer<core::iter::adapters::copied::Copied<core::slice::iter::Iter<u8>>, rmp_serde::decode::Error>>
+source a2db71c80f324532af24f912097313324fd6fddd46402d69bff0cc66c795c893 target fa7c9a327e5fcd2e7f97c5b3658a936b5d0620c7d38a79ed8fbe15ce3c9bcdf1 raw 578 non-reloc 576
+0x1b8ddb0 0x1b8e4f4 <rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>>>::any_inner::<serde_core::de::impls::StringVisitor>
+source a174251b00a30d9318d32e98c18ddc9ebee8bcf51d4c590e02122423967b2e41 target 190ed17fb1b5c633be184c589c3208136c04f39a5ea17137528a692661730e54 raw 1735 non-reloc 1728
+0x277d860 0x277d8d8 core::ptr::drop_in_place::<alloc::vec::Vec<(alt_state_decode::Unvalidated<alloc::string::String>, alt_state_decode::Unvalidated<core::num::nonzero::NonZero<u32>>)>>
+source 60ca719af6d22a0d01e30468eee20282cf2a911d6274372832e9516263d60cdf target 2c3e84c8cc2b7f632c130c67e675d61e1f42d4b62125c5b632d4438bcb1f8d2f raw 112 non-reloc 112
+0x26a1680 0x26a1699 <<core::num::nonzero::NonZero<u32> as serde_core::de::Deserialize>::deserialize::NonZeroVisitor as serde_core::de::Expected>::fmt
+source 8f36b0ef7a72fd10b9dd29101d079c49e90ce63bbf9d759b83a8419174e96119 target a718bffb86b0d2c147db108159a9980003dd146ae4ecdcdd15c3630ef8203adb raw 21 non-reloc 21
+unmatched 0x17cdd10 target 697 source [579]
+unmatched 0x17c1880 target 759 source [747]
+unmatched 0x2da4e70 target 424 source [457]
+six nonfield changes and seventeen redirections rejected
+verified 1 windows 838 bytes 772 raw-equal
+Build 2
+node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+signed byte TEST/JLE to 0x17f9427, Expected 0x6436110 slot +24 -> 0x26a1680
+0x27cd1a0 0x27cd4e6 <small_map::de::MapVisitor<alt_state_decode::Unvalidated<alloc::string::String>, alt_state_decode::Unvalidated<core::num::nonzero::NonZero<u32>>> as serde_core::de::Visitor>::visit_map::<&mut rmp_serde::decode::MapAccess<rmp_serde::decode::ReadRefReader<[u8]>, rmp_serde::config::DefaultConfig>>
+source fd06109f29b4bd2390274c8cafbe96c6e0b9d15089f4bf16f5a0700d80f65eb6 target ef09c8a6fa1010ed7983fab6a315984c471853b40336b0597fbeec33ae3f39d2 raw 772 non-reloc 770
+fields 68:9:0x64df480 114:2:0x5f174d 212:4:0x17cdd10 287:4:0x17c1880 336:9:0x64e67f8 416:4:0x2da4e70 572:9:0x64df4a0 649:9:0x64df4a0 707:9:0x64df4a0 735:2:0x5f7454 745:4:0x18bdb30 769:9:0x64df498 795:9:0x64df4a0 805:4:0x277d860 813:4:0x63f0a50 826:4:0x277d860 834:4:0x63f0a50
+CFI 410e10420e18420e20420e28420e30410e38470ec00183078c068d058e048f03860203c0020e38410e30420e28420e20420e18420e10410e08410ec0010000 LSDA ffff0118c50113b10600fc0127870600c9020b850600d402f2030000
+0x27d5c00 0x27d5e76 <small_map::de::MapVisitor<alt_state_decode::Unvalidated<alloc::string::String>, alt_state_decode::Unvalidated<core::num::nonzero::NonZero<u32>>> as serde_core::de::Visitor>::visit_seq::<&mut rmp_serde::decode::SeqAccess<rmp_serde::decode::ReadRefReader<[u8]>, rmp_serde::config::DefaultConfig>>
+source 8d6596fe6005c379b5dfaa6706579c17a15521f46055f3063027a94688bb8d58 target 62ae26aca1e63ebfcab7d0a84505d253701d61f085459b49311629268fb9c4d7 raw 576 non-reloc 574
+0x27db6d0 0x27db950 <small_map::de::MapVisitor<alt_state_decode::Unvalidated<alloc::string::String>, alt_state_decode::Unvalidated<core::num::nonzero::NonZero<u32>>> as serde_core::de::Visitor>::visit_seq::<serde_core::de::value::SeqDeserializer<core::iter::adapters::copied::Copied<core::slice::iter::Iter<u8>>, rmp_serde::decode::Error>>
+source a2db71c80f324532af24f912097313324fd6fddd46402d69bff0cc66c795c893 target fa7c9a327e5fcd2e7f97c5b3658a936b5d0620c7d38a79ed8fbe15ce3c9bcdf1 raw 578 non-reloc 576
+0x1b8ddb0 0x1b8e4f4 <rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>>>::any_inner::<serde_core::de::impls::StringVisitor>
+source a174251b00a30d9318d32e98c18ddc9ebee8bcf51d4c590e02122423967b2e41 target 190ed17fb1b5c633be184c589c3208136c04f39a5ea17137528a692661730e54 raw 1735 non-reloc 1728
+0x277d860 0x277d8d8 core::ptr::drop_in_place::<alloc::vec::Vec<(alt_state_decode::Unvalidated<alloc::string::String>, alt_state_decode::Unvalidated<core::num::nonzero::NonZero<u32>>)>>
+source 60ca719af6d22a0d01e30468eee20282cf2a911d6274372832e9516263d60cdf target 2c3e84c8cc2b7f632c130c67e675d61e1f42d4b62125c5b632d4438bcb1f8d2f raw 112 non-reloc 112
+0x26a1680 0x26a1699 <<core::num::nonzero::NonZero<u32> as serde_core::de::Deserialize>::deserialize::NonZeroVisitor as serde_core::de::Expected>::fmt
+source 8f36b0ef7a72fd10b9dd29101d079c49e90ce63bbf9d759b83a8419174e96119 target a718bffb86b0d2c147db108159a9980003dd146ae4ecdcdd15c3630ef8203adb raw 21 non-reloc 21
+unmatched 0x17cdd10 target 697 source [579]
+unmatched 0x17c1880 target 759 source [747]
+unmatched 0x2da4e70 target 424 source [457]
+six nonfield changes and seventeen redirections rejected
+verified 1 windows 838 bytes 772 raw-equal

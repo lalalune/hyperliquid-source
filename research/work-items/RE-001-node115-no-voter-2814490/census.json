@@ -1,0 +1,85 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "crate": "map_rows",
+  "windows_total": 1,
+  "bytes_total": 129,
+  "raw_equal_bytes": 117,
+  "unique_bodies": 1,
+  "windows": [
+    {
+      "start": 42026128,
+      "end": 42026257,
+      "caller": "0x194f450",
+      "call_site": "0x194f97f",
+      "component": "foundation",
+      "dependency": null,
+      "rust_symbol": "<small_map::de::MapVisitor<alt_state_decode::NoVoter, ()> as serde_core::de::Visitor>::visit_seq::<serde_core::de::value::SeqDeserializer<core::iter::adapters::copied::Copied<core::slice::iter::Iter<u8>>, rmp_serde::decode::Error>>",
+      "symbol": "SmallMap<NoVoter, ()>::visit_seq zero-sized pair layout, copied bytes",
+      "body_sha256": "0b29bf0b937b14bec9fc82cfb6f979a3410bd22d09669351b74f8585a3d4c264",
+      "target_body_sha256": "9738b118076f98f450a9c0dce531c83dc38a2a58a79f4989ea73929d609d1cd6",
+      "offset": 0,
+      "raw_equal_bytes": 117,
+      "comparison": {
+        "bytes": 129,
+        "raw_equal_bytes": 117,
+        "relocation_bytes": 12,
+        "non_relocation_bytes": 117,
+        "equal_non_relocation_bytes": 117,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          73,
+          74,
+          75,
+          76,
+          119,
+          120,
+          121,
+          122,
+          125,
+          126,
+          127,
+          128
+        ],
+        "non_relocation_difference_offsets": []
+      },
+      "operands": {
+        "function": 1,
+        "plt-or-data": 1,
+        "got-function": 1
+      },
+      "relocations": [
+        {
+          "offset": 73,
+          "type": 4,
+          "addend": -4,
+          "symbol": "<<(_, _) as serde_core::de::Deserialize>::deserialize::TupleVisitor<alt_state_decode::NoVoter, ()> as serde_core::de::Visitor>::visit_u8::<rmp_serde::decode::Error>",
+          "destination": "0x264b000"
+        },
+        {
+          "offset": 119,
+          "type": 2,
+          "addend": -4,
+          "symbol": "serde_core count overflow Location",
+          "destination": "0x642e2b8"
+        },
+        {
+          "offset": 125,
+          "type": 9,
+          "addend": -4,
+          "symbol": "core::panicking::panic_const::panic_const_add_overflow",
+          "pointee": "0x1681da0",
+          "destination": "0x64df520"
+        }
+      ],
+      "unwind": {
+        "fde": 13992452,
+        "cie": 13266648,
+        "start": 42026128,
+        "end": 42026257,
+        "lsda": null,
+        "cfi_hex": "410e10440e308302710e10410e08410e300000"
+      }
+    }
+  ]
+}
