@@ -1,0 +1,59 @@
+
+/home/user/hl115-i3912-next/artifacts/node/115/hl-node:     file format elf64-x86-64
+
+
+Disassembly of section .text:
+
+0000000004718d40 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x162f6f0>:
+ 4718d40:	41 57                	push   %r15
+ 4718d42:	41 56                	push   %r14
+ 4718d44:	53                   	push   %rbx
+ 4718d45:	48 83 ec 20          	sub    $0x20,%rsp
+ 4718d49:	80 3f 00             	cmpb   $0x0,(%rdi)
+ 4718d4c:	75 62                	jne    4718db0 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x162f680>
+ 4718d4e:	48 89 f3             	mov    %rsi,%rbx
+ 4718d51:	49 89 fe             	mov    %rdi,%r14
+ 4718d54:	48 8d 35 77 16 0c fc 	lea    -0x3f3e989(%rip),%rsi        # 7da3d2 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x556e05e>
+ 4718d5b:	ba 05 00 00 00       	mov    $0x5,%edx
+ 4718d60:	e8 3b ae ff ff       	call   4713ba0 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x1634890>
+ 4718d65:	41 80 3e 01          	cmpb   $0x1,(%r14)
+ 4718d69:	74 5f                	je     4718dca <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x162f666>
+ 4718d6b:	4d 8b 7e 08          	mov    0x8(%r14),%r15
+ 4718d6f:	4d 8b 37             	mov    (%r15),%r14
+ 4718d72:	49 8b 06             	mov    (%r14),%rax
+ 4718d75:	49 8b 76 10          	mov    0x10(%r14),%rsi
+ 4718d79:	48 29 f0             	sub    %rsi,%rax
+ 4718d7c:	48 83 f8 01          	cmp    $0x1,%rax
+ 4718d80:	76 61                	jbe    4718de3 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x162f64d>
+ 4718d82:	49 8b 46 08          	mov    0x8(%r14),%rax
+ 4718d86:	66 c7 04 30 3a 20    	movw   $0x203a,(%rax,%rsi,1)
+ 4718d8c:	48 83 c6 02          	add    $0x2,%rsi
+ 4718d90:	49 89 76 10          	mov    %rsi,0x10(%r14)
+ 4718d94:	49 8b 3f             	mov    (%r15),%rdi
+ 4718d97:	48 89 de             	mov    %rbx,%rsi
+ 4718d9a:	e8 a1 51 cb ff       	call   43cdf40 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x197a4f0>
+ 4718d9f:	41 c6 47 20 01       	movb   $0x1,0x20(%r15)
+ 4718da4:	31 c0                	xor    %eax,%eax
+ 4718da6:	48 83 c4 20          	add    $0x20,%rsp
+ 4718daa:	5b                   	pop    %rbx
+ 4718dab:	41 5e                	pop    %r14
+ 4718dad:	41 5f                	pop    %r15
+ 4718daf:	c3                   	ret
+ 4718db0:	48 c7 44 24 08 0a 00 	movq   $0xa,0x8(%rsp)
+ 4718db7:	00 00
+ 4718db9:	48 8d 7c 24 08       	lea    0x8(%rsp),%rdi
+ 4718dbe:	31 f6                	xor    %esi,%esi
+ 4718dc0:	31 d2                	xor    %edx,%edx
+ 4718dc2:	ff 15 40 7d dc 01    	call   *0x1dc7d40(%rip)        # 64e0b08 <__register_atfork@plt+0xeef78>
+ 4718dc8:	eb dc                	jmp    4718da6 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x162f68a>
+ 4718dca:	48 8d 3d 15 2b 0c fc 	lea    -0x3f3d4eb(%rip),%rdi        # 7db8e6 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x556cb4a>
+ 4718dd1:	48 8d 15 f8 ac d7 01 	lea    0x1d7acf8(%rip),%rdx        # 6493ad0 <__register_atfork@plt+0xa1f40>
+ 4718dd8:	be 28 00 00 00       	mov    $0x28,%esi
+ 4718ddd:	ff 15 4d 69 dc 01    	call   *0x1dc694d(%rip)        # 64df730 <__register_atfork@plt+0xedba0>
+ 4718de3:	ba 02 00 00 00       	mov    $0x2,%edx
+ 4718de8:	b9 01 00 00 00       	mov    $0x1,%ecx
+ 4718ded:	41 b8 01 00 00 00    	mov    $0x1,%r8d
+ 4718df3:	4c 89 f7             	mov    %r14,%rdi
+ 4718df6:	e8 15 4b ca ff       	call   43bd910 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x198ab20>
+ 4718dfb:	49 8b 76 10          	mov    0x10(%r14),%rsi
+ 4718dff:	eb 81                	jmp    4718d82 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x162f6ae>
