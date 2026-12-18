@@ -1,0 +1,39 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+3.12.3 pyelftools 0.33
+Build 1
+node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+0x27cb670 0x27cba8e rmp_serde::decode::MapAccess 1054 raw 979 non-reloc 978 fields 19 LSDA 68
+0x27d8150 0x27d8490 serde_core::de::value::SeqDeserializer 832 raw 753 non-reloc 752 fields 20 LSDA 80
+0x2810790 0x2810a0e serde_json::de::SeqAccess 638 raw 578 non-reloc 574 fields 16 LSDA 64
+helper 0x1b772a0 2055 raw 1929 sha256 e69eafa78497f7dd454f05915a984e0d0d3f12b8fc30d64bb8fbf019e3c52529
+helper 0x19ad2c0 1902 raw 1765 sha256 85bbab66b6693efb86dd9ea429b637f7274b9d5ceeb3f424394d5a4d57e7e2dc
+helper 0x264b590 125 raw 106 sha256 594ce0a430c22af33437749da967a325398bc8c7a067b7008fdfe69c68a9b54f
+helper 0x1de8cc0 1065 raw 946 sha256 0a015f453d4be5bb00c2c319e0abd3f4f4e47cc44717445df1817615c1b5511b
+helper 0x2303430 195 raw 171 sha256 699d450b4567c12975dd4cc5062ce41f85465c360cee3740acb2886439e47b11
+helper 0x277a460 195 raw 171 sha256 699d450b4567c12975dd4cc5062ce41f85465c360cee3740acb2886439e47b11
+helper 0x277b0b0 192 raw 168 sha256 256120f2582f0db6ae6bd7d5ca5ea8d584f162e03763f9902a942ac37a29e088
+unmatched builder 0x2daa670 source 874 target 543 5d8391e06fb9621611ff51470aa3a36f78db48ee64bbf553cc362cca7da71bda
+total 2524 raw 2310 pool sha256 bbdcb8b6c691e8dc070f0f85a8d7a5e74d008d6e2de6e38640991f6949663ef0
+CFI, LSDA, opcode changes and redirected growth controls passed
+verified 3 windows 2524 bytes 2310 raw-equal
+Build 2
+node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+0x27cb670 0x27cba8e rmp_serde::decode::MapAccess 1054 raw 979 non-reloc 978 fields 19 LSDA 68
+0x27d8150 0x27d8490 serde_core::de::value::SeqDeserializer 832 raw 753 non-reloc 752 fields 20 LSDA 80
+0x2810790 0x2810a0e serde_json::de::SeqAccess 638 raw 578 non-reloc 574 fields 16 LSDA 64
+helper 0x1b772a0 2055 raw 1929 sha256 e69eafa78497f7dd454f05915a984e0d0d3f12b8fc30d64bb8fbf019e3c52529
+helper 0x19ad2c0 1902 raw 1765 sha256 85bbab66b6693efb86dd9ea429b637f7274b9d5ceeb3f424394d5a4d57e7e2dc
+helper 0x264b590 125 raw 106 sha256 594ce0a430c22af33437749da967a325398bc8c7a067b7008fdfe69c68a9b54f
+helper 0x1de8cc0 1065 raw 946 sha256 0a015f453d4be5bb00c2c319e0abd3f4f4e47cc44717445df1817615c1b5511b
+helper 0x2303430 195 raw 171 sha256 699d450b4567c12975dd4cc5062ce41f85465c360cee3740acb2886439e47b11
+helper 0x277a460 195 raw 171 sha256 699d450b4567c12975dd4cc5062ce41f85465c360cee3740acb2886439e47b11
+helper 0x277b0b0 192 raw 168 sha256 256120f2582f0db6ae6bd7d5ca5ea8d584f162e03763f9902a942ac37a29e088
+unmatched builder 0x2daa670 source 874 target 543 5d8391e06fb9621611ff51470aa3a36f78db48ee64bbf553cc362cca7da71bda
+total 2524 raw 2310 pool sha256 bbdcb8b6c691e8dc070f0f85a8d7a5e74d008d6e2de6e38640991f6949663ef0
+CFI, LSDA, opcode changes and redirected growth controls passed
+verified 3 windows 2524 bytes 2310 raw-equal
+six codegen units a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+0x27cb670 size 1054 unmasked differences 8 first [806, 807, 809, 810] add rdi,24 at source offset 0x326
+0x27d8150 size 832 unmasked differences 315 first [144, 153, 157, 159] add rdi,24 at source offset 0x250
+0x2810790 size 638 unmasked differences 8 first [326, 327, 329, 330] add rdi,24 at source offset 0x146
