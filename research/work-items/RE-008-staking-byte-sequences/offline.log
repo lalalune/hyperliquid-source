@@ -1,0 +1,43 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+Python 3.12.3
+pyelftools 0.33
+build target-vote target-stake
+node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+0x1807ff0..0x18083be ValidatorState caller=0x1a67a71 raw=895/974 fields=21 outside_diff=0 CFI=63 LSDA=48
+0x18344d0..0x1834bcf Proposal caller=0x1ad7682 raw=1620/1791 fields=45 outside_diff=0 CFI=63 LSDA=108
+0x1840660..0x184081d L1VoteStakes caller=0x1b0ac94 raw=383/445 fields=16 outside_diff=0 CFI=59 LSDA=44
+0x1841ea0..0x18421e0 ActionTracker caller=0x1c245f5 raw=741/832 fields=24 outside_diff=0 CFI=63 LSDA=48
+0x184f210..0x184f451 CValidatorStakes caller=0x1977f34 raw=518/577 fields=17 outside_diff=0 CFI=63 LSDA=48
+0x1863120..0x18635fa CValidatorProfile caller=0x1a6d66b raw=1139/1242 fields=27 outside_diff=0 CFI=63 LSDA=60
+0x2f8c880..0x2f8cc4e ValidatorState caller=0x3246ec1 raw=894/974 fields=21 outside_diff=0 CFI=63 LSDA=48
+0x2fea4a0..0x2fea97a CValidatorProfile caller=0x319a64b raw=1137/1242 fields=27 outside_diff=0 CFI=63 LSDA=60
+0x2fead60..0x2feb16a PendingWithdrawals caller=0x334fa8d raw=955/1034 fields=21 outside_diff=0 CFI=63 LSDA=60
+0x2fc03c0..0x2fc07c7 EpochTracker caller=0x32f5735 raw=897/1031 fields=35 outside_diff=0 CFI=63 LSDA=100
+0x2fc03c0..0x2fc07c7 EpochTracker caller=0x32f5735 raw=897/1031 fields=35 outside_diff=0 CFI=63 LSDA=100
+CSigner and H160 equal, counted once
+census.json cb569592b3984d0d3cc44a4573b09e43c31ae43c49d63d539cc6d919942bfeb7
+bodies.bin ae4f3799b1d70151c30874e48a16a9207b90c13e48d43f95768863320afea913
+PASS shifted start, shortened extent, opcode flip and each missing mask rejected
+build target-repeat target-global-repeat
+node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+0x1807ff0..0x18083be ValidatorState caller=0x1a67a71 raw=895/974 fields=21 outside_diff=0 CFI=63 LSDA=48
+0x18344d0..0x1834bcf Proposal caller=0x1ad7682 raw=1620/1791 fields=45 outside_diff=0 CFI=63 LSDA=108
+0x1840660..0x184081d L1VoteStakes caller=0x1b0ac94 raw=383/445 fields=16 outside_diff=0 CFI=59 LSDA=44
+0x1841ea0..0x18421e0 ActionTracker caller=0x1c245f5 raw=741/832 fields=24 outside_diff=0 CFI=63 LSDA=48
+0x184f210..0x184f451 CValidatorStakes caller=0x1977f34 raw=518/577 fields=17 outside_diff=0 CFI=63 LSDA=48
+0x1863120..0x18635fa CValidatorProfile caller=0x1a6d66b raw=1139/1242 fields=27 outside_diff=0 CFI=63 LSDA=60
+0x2f8c880..0x2f8cc4e ValidatorState caller=0x3246ec1 raw=894/974 fields=21 outside_diff=0 CFI=63 LSDA=48
+0x2fea4a0..0x2fea97a CValidatorProfile caller=0x319a64b raw=1137/1242 fields=27 outside_diff=0 CFI=63 LSDA=60
+0x2fead60..0x2feb16a PendingWithdrawals caller=0x334fa8d raw=955/1034 fields=21 outside_diff=0 CFI=63 LSDA=60
+0x2fc03c0..0x2fc07c7 EpochTracker caller=0x32f5735 raw=897/1031 fields=35 outside_diff=0 CFI=63 LSDA=100
+0x2fc03c0..0x2fc07c7 EpochTracker caller=0x32f5735 raw=897/1031 fields=35 outside_diff=0 CFI=63 LSDA=100
+CSigner and H160 equal, counted once
+census.json cb569592b3984d0d3cc44a4573b09e43c31ae43c49d63d539cc6d919942bfeb7
+bodies.bin ae4f3799b1d70151c30874e48a16a9207b90c13e48d43f95768863320afea913
+PASS shifted start, shortened extent, opcode flip and each missing mask rejected

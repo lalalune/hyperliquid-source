@@ -1,0 +1,29 @@
+--- a/v/harness/l/src/lib.rs
++++ b/v/harness/l/src/lib.rs
+@@ -126,3 +126,3 @@
+             type Value = L1Map<K, V>;
+-            fn expecting(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result { f.write_str("a map") }
++            fn expecting(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result { f.write_str("a map or a sequence of tuples") }
+             fn visit_seq<A: SeqAccess<'de>>(self, mut a: A) -> Result<L1Map<K, V>, A::Error> {
+@@ -308,2 +308,3 @@
+-#[derive(De)] pub struct L1VoteStakes { pub vas: L1Map<CValidator, Wei>, pub qsf: f64 }
++#[derive(De)] pub struct L1ValidatorStakes(pub L1Map<CValidator, Wei>);
++#[derive(De)] pub struct L1VoteStakes { pub vas: L1ValidatorStakes, pub qsf: f64 }
+ #[derive(De)] pub struct ActionTracker { pub eti: Time, pub vtr: VoteTracker<HardQuorum, (), (), CValidator, CValidator, ()>, pub qre: bool, pub sta: L1VoteStakes }
+--- a/g/harness/l/src/lib.rs
++++ b/g/harness/l/src/lib.rs
+@@ -131,3 +131,3 @@
+             type Value = L1Map<K, V>;
+-            fn expecting(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result { f.write_str("a map") }
++            fn expecting(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result { f.write_str("a map or a sequence of tuples") }
+             fn visit_seq<A: SeqAccess<'de>>(self, mut a: A) -> Result<L1Map<K, V>, A::Error> {
+@@ -259,4 +259,7 @@
+ /// Rounds between two epoch changes; never zero.
+-#[derive(De, Clone, Copy)] pub struct EpochPeriod(pub std::num::NonZeroU64);
+-#[derive(De)] pub struct EpochTracker<V> { pub epoch_values: EpochValues<V>, pub current: V, pub period: EpochPeriod, pub n_keep: usize, pub current_round: Round }
++mod epoch {
++    #[derive(serde::Deserialize, Clone, Copy)]
++    pub struct NRounds(pub std::num::NonZeroU64);
++}
++#[derive(De)] pub struct EpochTracker<V> { pub epoch_values: EpochValues<V>, pub current: V, pub period: epoch::NRounds, pub n_keep: usize, pub current_round: Round }
+ #[derive(De)] pub struct Withdrawal { pub user: User, pub wei: Wei }

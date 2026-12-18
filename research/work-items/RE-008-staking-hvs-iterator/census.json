@@ -1,0 +1,175 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "records": [
+    {
+      "start": 37266784,
+      "end": 37267100,
+      "symbol": "_ZN4step8hvs_next17haade11d77605dcc8E",
+      "source_hex": "534883ec40488b47404885c0750831c04883c4405bc348ffc848894740833f01752c488b47084885c07530488d4f10488b4710488b57184885d20f84810000004889d64883e607751c4889d6eb2f488d3d00000000ff1500000000488b4f10488b5718eb714531c0488b809000000049ffc04c39c675f14889d64c29c64883fa08723e488b8090000000488b8090000000488b8090000000488b8090000000488b8090000000488b8090000000488b8090000000488b80900000004883c6f875c248c70701000000488947080f57c00f110131d231c90fb7b08e0000004839f273054889c6eb1e488b304885f6743c48ffc10fb7908c0000004889f0663b968e00000073e248894c2408488954241048893424488d7c24184889e34889dee8000000004889dfe800000000488d3d00000000ff15000000000f0b0f0b",
+      "placed_hex": "534883ec40488b47404885c0750831c04883c4405bc348ffc848894740833f01752c488b47084885c07530488d4f10488b4710488b57184885d20f84810000004889d64883e607751c4889d6eb2f488d3d633d0a04ff1575521504488b4f10488b5718eb714531c0488b809000000049ffc04c39c675f14889d64c29c64883fa08723e488b8090000000488b8090000000488b8090000000488b8090000000488b8090000000488b8090000000488b8090000000488b80900000004883c6f875c248c70701000000488947080f57c00f110131d231c90fb7b08e0000004839f273054889c6eb1e488b304885f6743c48ffc10fb7908c0000004889f0663b968e00000073e248894c2408488954241048893424488d7c24184889e34889dee87dd79dff4889dfe875818dff488d3d2e550a04ff15985115040f0b0f0b",
+      "raw_equal": 292,
+      "placed_equal": 316,
+      "target_body_sha256": "efdb501397ea90666c05e4718fbba36012049f280877222f2be771dde5cf58f6",
+      "source_body_sha256": "485430fb6b878da8a8b3327c3d5fecc5d61143b88da79ca17765a74f8a27cb79",
+      "relocations": [
+        {
+          "offset": 81,
+          "kind": 2,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 87,
+          "kind": 9,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 287,
+          "kind": 4,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 295,
+          "kind": 4,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 302,
+          "kind": 2,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 308,
+          "kind": 9,
+          "addend": -4,
+          "width": 4
+        }
+      ],
+      "references": [
+        {
+          "offset": 81,
+          "destination": "0x642e318",
+          "path": "/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/navigate.rs",
+          "va": "0x43a956",
+          "line": 161,
+          "column": 36
+        },
+        {
+          "offset": 87,
+          "destination": "0x64df830",
+          "symbol": "_RNvNtCsgEmfK2I1SDS_4core6option13unwrap_failed",
+          "target": "0x1680c10",
+          "body_sha256": "6c62896561a5c8454ceb1945a882a798dcaefe52e78852cbbfee08835a16a81e"
+        },
+        {
+          "offset": 287,
+          "destination": "0x1d67e00",
+          "callee": "_ZN5alloc11collections5btree8navigate235_$LT$impl$u20$alloc..collections..btree..node..Handle$LT$alloc..collections..btree..node..NodeRef$LT$BorrowType$C$K$C$V$C$alloc..collections..btree..node..marker..LeafOrInternal$GT$$C$alloc..collections..btree..node..marker..KV$GT$$GT$14next_leaf_edge17h686ab2157e5734c9E"
+        },
+        {
+          "offset": 295,
+          "destination": "0x1c62800",
+          "callee": "_ZN5alloc11collections5btree4node173Handle$LT$alloc..collections..btree..node..NodeRef$LT$alloc..collections..btree..node..marker..Immut$C$K$C$V$C$NodeType$GT$$C$alloc..collections..btree..node..marker..KV$GT$7into_kv17h05afdec0daee780dE"
+        },
+        {
+          "offset": 302,
+          "destination": "0x642fbc0",
+          "path": "/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/navigate.rs",
+          "va": "0x43a956",
+          "line": 534,
+          "column": 47
+        },
+        {
+          "offset": 308,
+          "destination": "0x64df830",
+          "symbol": "_RNvNtCsgEmfK2I1SDS_4core6option13unwrap_failed",
+          "target": "0x1680c10",
+          "body_sha256": "6c62896561a5c8454ceb1945a882a798dcaefe52e78852cbbfee08835a16a81e"
+        }
+      ],
+      "unwind": {
+        "fde": "0x1100258",
+        "cfi": "410e10440e5083024f0e10410e08410e500000",
+        "lsda": "0x214d3c",
+        "table": "ffff010b00ab020000ab020dba020000",
+        "personality_slot": "0x64efa28",
+        "personality_target": "0x5cad7b0",
+        "cie": "0x103d604",
+        "cie_bytes": "1c00000000000000017a504c5200017810079b11244b051b1b0c070890010000"
+      },
+      "source_offset": 0
+    },
+    {
+      "start": 30834176,
+      "end": 30834378,
+      "symbol": "_ZN5alloc11collections5btree8navigate235_$LT$impl$u20$alloc..collections..btree..node..Handle$LT$alloc..collections..btree..node..NodeRef$LT$BorrowType$C$K$C$V$C$alloc..collections..btree..node..marker..LeafOrInternal$GT$$C$alloc..collections..btree..node..marker..KV$GT$$GT$14next_leaf_edge17h686ab2157e5734c9E",
+      "source_hex": "4889f8488b0e488b5608488b76104885d20f8495000000488d0cf14881c1980000004889d74883e7070f84900000004531c066666666662e0f1f840000000000488b31488d8e9000000049ffc04c39c775ee4889d74c29c74883fa0872436690488b09488b8990000000488b8990000000488b8990000000488b8990000000488b8990000000488b8990000000488bb190000000488d8e900000004883c7f875bf4889300f57c00f114008c348ffc648890848c740080000000048897010c34889d74883fa087398ebd7",
+      "placed_hex": "4889f8488b0e488b5608488b76104885d20f8495000000488d0cf14881c1980000004889d74883e7070f84900000004531c066666666662e0f1f840000000000488b31488d8e9000000049ffc04c39c775ee4889d74c29c74883fa0872436690488b09488b8990000000488b8990000000488b8990000000488b8990000000488b8990000000488b8990000000488bb190000000488d8e900000004883c7f875bf4889300f57c00f114008c348ffc648890848c740080000000048897010c34889d74883fa087398ebd7",
+      "raw_equal": 202,
+      "placed_equal": 202,
+      "target_body_sha256": "fd7a2476c492d90aacb909ed2e46dd7b576b57da6a3cff826ce566005a9487c0",
+      "source_body_sha256": "fd7a2476c492d90aacb909ed2e46dd7b576b57da6a3cff826ce566005a9487c0",
+      "relocations": [],
+      "references": [],
+      "unwind": {
+        "fde": "0xce61b8",
+        "cfi": "000000",
+        "source_cfi": "00000000000000",
+        "lsda": null,
+        "cie": "0xca6ed8",
+        "cie_bytes": "1400000000000000017a5200017810011b0c070890010000"
+      }
+    },
+    {
+      "start": 29763584,
+      "end": 29763603,
+      "symbol": "_ZN5alloc11collections5btree4node173Handle$LT$alloc..collections..btree..node..NodeRef$LT$alloc..collections..btree..node..marker..Immut$C$K$C$V$C$NodeType$GT$$C$alloc..collections..btree..node..marker..KV$GT$7into_kv17h05afdec0daee780dE",
+      "source_hex": "50488d3d00000000be4b000000ff1500000000",
+      "placed_hex": "50488d3dc8ae96febe4b000000ff1505f78704",
+      "raw_equal": 11,
+      "placed_equal": 19,
+      "target_body_sha256": "a86191178576b7df78761af2d3c817e679c87ad9cc6aae3dd51c4df5b64d623a",
+      "source_body_sha256": "f8478c93c36a0fc8cd0b442280919da582ca18bf965874bdaf486f7cb96ac027",
+      "relocations": [
+        {
+          "offset": 4,
+          "kind": 2,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 15,
+          "kind": 9,
+          "addend": -4,
+          "width": 4
+        }
+      ],
+      "references": [
+        {
+          "offset": 4,
+          "destination": "0x5cd6d0",
+          "diagnostic": "attempted to instantiate uninhabited type `l1::hard_quorum_policy::NoVoter`"
+        },
+        {
+          "offset": 15,
+          "destination": "0x64e1f18",
+          "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking14panic_nounwind",
+          "target": "0x1680c90",
+          "body_sha256": "a8415476f175ecc76cc4068cc7115b48a91f7abc73a9f3452a9170f94805df01"
+        }
+      ],
+      "unwind": {
+        "fde": "0xce2f58",
+        "cfi": "410e10",
+        "lsda": null,
+        "table": "",
+        "cie": "0xca6ed8",
+        "cie_bytes": "1400000000000000017a5200017810011b0c070890010000"
+      }
+    }
+  ]
+}
