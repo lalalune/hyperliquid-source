@@ -1,0 +1,880 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "windows_total": 4,
+  "bytes_total": 2018,
+  "raw_equal_bytes": 1771,
+  "windows": [
+    {
+      "start": 44753328,
+      "end": 44753536,
+      "component": "foundation",
+      "dependency": "rust-core",
+      "symbol": "Shell task core::ptr::drop_in_place<tokio::runtime::task::core::Stage<tokio::runtime::blocking::task::BlockingTask<blocking::shell::wait_inner::{{closure}}::{{closure}}>>>::hf047351bf9d4b03b",
+      "body_sha256": "ad5e88cbe0434f4d4f72904aab19f3eea84294ef06b09429ad50f07047dade32",
+      "target_body_sha256": "2c8759fb9bbdafa25118af754c2d31f4c65837ffc25bc63e34dfb9cb974a46c4",
+      "relocations": [
+        {
+          "offset": 96,
+          "type": 9,
+          "addend": -4
+        },
+        {
+          "offset": 127,
+          "type": 9,
+          "addend": -4
+        },
+        {
+          "offset": 196,
+          "type": 9,
+          "addend": -4
+        },
+        {
+          "offset": 204,
+          "type": 4,
+          "addend": -4
+        }
+      ],
+      "destinations": [
+        "0x64df4a0",
+        "0x64df4a0",
+        "0x64df4a0",
+        "0x63f0a50"
+      ],
+      "names": [
+        "_rjem_sdallocx",
+        "_rjem_sdallocx",
+        "_rjem_sdallocx",
+        "_Unwind_Resume"
+      ],
+      "exception_table": "ffff010a30059b0100359b0100000000",
+      "got": {
+        "0x64df4a0": "0x635de30"
+      },
+      "cie": 17028612,
+      "fde": 18308724,
+      "lsda": 2463768,
+      "bytes": 208,
+      "raw_equal_bytes": 192,
+      "relocation_bytes": 16,
+      "non_relocation_bytes": 192,
+      "equal_non_relocation_bytes": 192,
+      "raw_equal": false,
+      "relocation_qualified": true,
+      "raw_difference_offsets": [
+        96,
+        97,
+        98,
+        99,
+        127,
+        128,
+        129,
+        130,
+        196,
+        197,
+        198,
+        199,
+        204,
+        205,
+        206,
+        207
+      ],
+      "non_relocation_difference_offsets": [],
+      "offset": 0
+    },
+    {
+      "start": 45176368,
+      "end": 45176745,
+      "component": "foundation",
+      "dependency": "vendored-crates",
+      "symbol": "Shell task tokio::runtime::task::raw::try_read_output::hfa8b6d488be71daf",
+      "body_sha256": "43ce0e409db39be854ad400cecb25145705ee90b1cf757a567f2f06006bbacdd",
+      "target_body_sha256": "f9020e7b0771945423359b0851bb8f78085898184bbe8b1c9bbfb22bdc2373b0",
+      "relocations": [
+        {
+          "offset": 23,
+          "type": 9,
+          "addend": -4
+        },
+        {
+          "offset": 212,
+          "type": 9,
+          "addend": -4
+        },
+        {
+          "offset": 239,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 246,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 257,
+          "type": 9,
+          "addend": -4
+        },
+        {
+          "offset": 311,
+          "type": 9,
+          "addend": -4
+        },
+        {
+          "offset": 346,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 359,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 367,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 373,
+          "type": 9,
+          "addend": -4
+        }
+      ],
+      "destinations": [
+        "0x64dfe80",
+        "0x64df4a0",
+        "0x6068d2",
+        "0x644a460",
+        "0x64df6b8",
+        "0x64df4a0",
+        "0x63f0a50",
+        "0x2aae1b0",
+        "0x63f0a50",
+        "0x64df4c0"
+      ],
+      "names": [
+        "tokio::runtime::task::harness::can_read_output::h49cb0feacf6381d2",
+        "_rjem_sdallocx",
+        "JoinHandle polled after completion",
+        "/src/runtime/task/core.rs:427:22",
+        "core::panicking::panic_fmt",
+        "_rjem_sdallocx",
+        "_Unwind_Resume",
+        "core::ptr::drop_in_place<tokio::runtime::task::core::Stage<tokio::runtime::blocking::task::BlockingTask<blocking::shell::wait_inner::{{closure}}::{{closure}}>>>::hf047351bf9d4b03b",
+        "_Unwind_Resume",
+        "core::panicking::panic_in_cleanup"
+      ],
+      "exception_table": "ff9b2d012700a7010000a701058c0200e20105870200ec0119de020085025c0000e1020af30201eb020e00007f00000000000000",
+      "got": {
+        "0x64df6b8": "0x1680e80",
+        "0x64df4c0": "0x1680cab",
+        "0x64df4a0": "0x635de30",
+        "0x64dfe80": "0x5cdb250"
+      },
+      "cie": 17028612,
+      "fde": 18340920,
+      "lsda": 2498072,
+      "bytes": 377,
+      "raw_equal_bytes": 337,
+      "relocation_bytes": 40,
+      "non_relocation_bytes": 337,
+      "equal_non_relocation_bytes": 337,
+      "raw_equal": false,
+      "relocation_qualified": true,
+      "raw_difference_offsets": [
+        23,
+        24,
+        25,
+        26,
+        212,
+        213,
+        214,
+        215,
+        239,
+        240,
+        241,
+        242,
+        246,
+        247,
+        248,
+        249,
+        257,
+        258,
+        259,
+        260,
+        311,
+        312,
+        313,
+        314,
+        346,
+        347,
+        348,
+        349,
+        359,
+        360,
+        361,
+        362,
+        367,
+        368,
+        369,
+        370,
+        373,
+        374,
+        375,
+        376
+      ],
+      "non_relocation_difference_offsets": [],
+      "offset": 208
+    },
+    {
+      "start": 45191728,
+      "end": 45192419,
+      "component": "foundation",
+      "dependency": "vendored-crates",
+      "symbol": "Shell task tokio::runtime::task::raw::drop_join_handle_slow::h54021425b113f726",
+      "body_sha256": "35e7167adea304f47c16368f4026718aaba59877e6cd922055d8177b6391a4ba",
+      "target_body_sha256": "2286082dd6f0264467a234f9fc4b04f54217eaca98c2d6dc40a874ffc40013aa",
+      "relocations": [
+        {
+          "offset": 91,
+          "type": 22,
+          "addend": -4,
+          "relaxation": "gottpoff-ie-le"
+        },
+        {
+          "offset": 131,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 138,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 149,
+          "type": 9,
+          "addend": -4
+        },
+        {
+          "offset": 156,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 165,
+          "type": 9,
+          "addend": -4
+        },
+        {
+          "offset": 201,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 253,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 262,
+          "type": 9,
+          "addend": -4
+        },
+        {
+          "offset": 355,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 388,
+          "type": 9,
+          "addend": -4
+        },
+        {
+          "offset": 395,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 402,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 413,
+          "type": 9,
+          "addend": -4
+        },
+        {
+          "offset": 431,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 449,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 471,
+          "type": 9,
+          "addend": -4
+        },
+        {
+          "offset": 479,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 521,
+          "type": 9,
+          "addend": -4
+        },
+        {
+          "offset": 530,
+          "type": 9,
+          "addend": -4
+        },
+        {
+          "offset": 537,
+          "type": 9,
+          "addend": -4
+        },
+        {
+          "offset": 553,
+          "type": 23,
+          "addend": 0,
+          "tls_offset": -1120
+        },
+        {
+          "offset": 564,
+          "type": 23,
+          "addend": 8,
+          "tls_offset": -1120
+        },
+        {
+          "offset": 626,
+          "type": 9,
+          "addend": -4
+        },
+        {
+          "offset": 687,
+          "type": 9,
+          "addend": -4
+        }
+      ],
+      "destinations": [
+        "-0x1130",
+        "0x94cfc6",
+        "0x64c5f08",
+        "0x64df730",
+        "0x5cdf410",
+        "0x64e0510",
+        "0x2aae1b0",
+        "0x5cdf410",
+        "0x64e0510",
+        "0x2aaf700",
+        "0x64df4a0",
+        "0x94cff5",
+        "0x64c5f20",
+        "0x64df730",
+        "0x2aae1b0",
+        "0x63f0a50",
+        "0x64df4a0",
+        "0x63f0a50",
+        "0x64e18e0",
+        "0x64dfe88",
+        "0x64dfe90",
+        "-0x460",
+        "-0x458",
+        "0x64df4a0",
+        "0x64df4c0"
+      ],
+      "names": [
+        "tokio::runtime::context::CONTEXT::{{constant}}::{{closure}}::__RUST_STD_INTERNAL_VAL::h93f7be9a9c6b3fc5",
+        "assertion failed: snapshot.is_join_interested()",
+        "/src/runtime/task/state.rs:387:13",
+        "core::panicking::panic",
+        "std::sys::thread_local::native::eager::destroy::hb9bc613ce5d755b2",
+        "std::sys::thread_local::destructors::linux_like::register",
+        "core::ptr::drop_in_place<tokio::runtime::task::core::Stage<tokio::runtime::blocking::task::BlockingTask<blocking::shell::wait_inner::{{closure}}::{{closure}}>>>::hf047351bf9d4b03b",
+        "std::sys::thread_local::native::eager::destroy::hb9bc613ce5d755b2",
+        "std::sys::thread_local::destructors::linux_like::register",
+        "core::ptr::drop_in_place<tokio::runtime::task::core::Cell<tokio::runtime::blocking::task::BlockingTask<blocking::shell::wait_inner::{{closure}}::{{closure}}>,tokio::runtime::blocking::schedule::BlockingSchedule>>::h0f1947e1379e81d2",
+        "_rjem_sdallocx",
+        "assertion failed: prev.ref_count() >= 1",
+        "/src/runtime/task/state.rs:502:9",
+        "core::panicking::panic",
+        "core::ptr::drop_in_place<tokio::runtime::task::core::Stage<tokio::runtime::blocking::task::BlockingTask<blocking::shell::wait_inner::{{closure}}::{{closure}}>>>::hf047351bf9d4b03b",
+        "_Unwind_Resume",
+        "_rjem_sdallocx",
+        "_Unwind_Resume",
+        "<tokio::runtime::task::core::TaskIdGuard as core::ops::drop::Drop>::drop::h2d07d5cd17299103",
+        "__rustc::__rust_panic_cleanup",
+        "std::panicking::panic_count::GLOBAL_PANIC_COUNT",
+        "std::panicking::panic_count::LOCAL_PANIC_COUNT::{K#0}::{closure#1}::__RUST_STD_INTERNAL_VAL",
+        "std::panicking::panic_count::LOCAL_PANIC_COUNT::{K#0}::{closure#1}::__RUST_STD_INTERNAL_VAL",
+        "_rjem_sdallocx",
+        "core::panicking::panic_in_cleanup"
+      ],
+      "exception_table": "ff9b4d013f0099010000990110a60305c50108e30305fa0110a10307aa0203b50300df0208c50300e702420000a9030aad0501b3034f000082040bad0501c10405fb04007f000000017d01000000000000000000",
+      "got": {
+        "0x64df4c0": "0x1680cab",
+        "0x64df4a0": "0x635de30",
+        "0x64df730": "0x1680e60",
+        "0x64e0510": "0x5ca0d20",
+        "0x64e18e0": "0x5cf6e20",
+        "0x64dfe88": "0x5bb19f0",
+        "0x64dfe90": "0x6500090"
+      },
+      "cie": 17028612,
+      "fde": 18344976,
+      "lsda": 2499760,
+      "bytes": 691,
+      "raw_equal_bytes": 588,
+      "relocation_bytes": 103,
+      "non_relocation_bytes": 588,
+      "equal_non_relocation_bytes": 588,
+      "raw_equal": false,
+      "relocation_qualified": true,
+      "raw_difference_offsets": [
+        88,
+        89,
+        90,
+        91,
+        92,
+        93,
+        94,
+        131,
+        132,
+        133,
+        134,
+        138,
+        139,
+        140,
+        141,
+        149,
+        150,
+        151,
+        152,
+        156,
+        157,
+        158,
+        159,
+        165,
+        166,
+        167,
+        168,
+        201,
+        202,
+        203,
+        204,
+        253,
+        254,
+        255,
+        256,
+        262,
+        263,
+        264,
+        265,
+        355,
+        356,
+        357,
+        358,
+        388,
+        389,
+        390,
+        391,
+        395,
+        396,
+        397,
+        398,
+        402,
+        403,
+        404,
+        405,
+        413,
+        414,
+        415,
+        416,
+        431,
+        432,
+        433,
+        434,
+        449,
+        450,
+        451,
+        452,
+        471,
+        472,
+        473,
+        474,
+        479,
+        480,
+        481,
+        482,
+        521,
+        522,
+        523,
+        524,
+        530,
+        531,
+        532,
+        533,
+        537,
+        538,
+        539,
+        540,
+        553,
+        554,
+        555,
+        556,
+        564,
+        565,
+        566,
+        567,
+        626,
+        627,
+        628,
+        629,
+        687,
+        688,
+        689,
+        690
+      ],
+      "non_relocation_difference_offsets": [],
+      "offset": 585
+    },
+    {
+      "start": 45337040,
+      "end": 45337782,
+      "offset": 1276,
+      "component": "foundation",
+      "dependency": "vendored-crates",
+      "symbol": "Shell task tokio::runtime::blocking::pool::spawn_blocking::hc452ad1598877d1a",
+      "body_sha256": "ff11de21e2c48fcc8f0fb7116499e2cf3762b358c0f254361de4c6dda7487723",
+      "target_body_sha256": "7cd872d3ced0fadd2a0a51bf5016c058dee1ca7e533463f87c66ba3d43384a04",
+      "relocations": [
+        {
+          "offset": 35,
+          "type": 9,
+          "addend": -4
+        },
+        {
+          "offset": 63,
+          "type": 9,
+          "addend": -4
+        },
+        {
+          "offset": 186,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 333,
+          "type": 9,
+          "addend": -4
+        },
+        {
+          "offset": 390,
+          "type": 9,
+          "addend": -4
+        },
+        {
+          "offset": 412,
+          "type": 9,
+          "addend": -4
+        },
+        {
+          "offset": 452,
+          "type": 9,
+          "addend": -4
+        },
+        {
+          "offset": 474,
+          "type": 9,
+          "addend": -4
+        },
+        {
+          "offset": 508,
+          "type": 9,
+          "addend": -4
+        },
+        {
+          "offset": 538,
+          "type": 9,
+          "addend": -4
+        },
+        {
+          "offset": 553,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 570,
+          "type": 9,
+          "addend": -4
+        },
+        {
+          "offset": 613,
+          "type": 9,
+          "addend": -4
+        },
+        {
+          "offset": 636,
+          "type": 9,
+          "addend": -4
+        },
+        {
+          "offset": 644,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 657,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 692,
+          "type": 9,
+          "addend": -4
+        },
+        {
+          "offset": 708,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 718,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 726,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 732,
+          "type": 9,
+          "addend": -4
+        },
+        {
+          "offset": 738,
+          "type": 9,
+          "addend": -4
+        }
+      ],
+      "destinations": [
+        "0x64e0848",
+        "0x64e16c0",
+        "0x6449b00",
+        "0x64df590",
+        "0x64df508",
+        "0x64e7718",
+        "0x64dfdc8",
+        "0x64dfdb8",
+        "0x64df490",
+        "0x64df4b0",
+        "0x431a60",
+        "0x64df6b8",
+        "0x64df4c0",
+        "0x64df4a0",
+        "0x63f0a50",
+        "0x2ab0780",
+        "0x64df4c0",
+        "0x2aaf700",
+        "0x2ab55b0",
+        "0x63f0a50",
+        "0x64df4c0",
+        "0x64df4c0"
+      ],
+      "names": [
+        "tokio::runtime::scheduler::Handle::current::h421f3928892a6f59",
+        "tokio::runtime::task::id::Id::next::NEXT_ID::hf0488dbb98072f4c",
+        "blocking task table",
+        "_rjem_mallocx",
+        "memcpy",
+        "tokio::runtime::blocking::pool::Spawner::spawn_task::hb2ed5b55d030b451",
+        "alloc::sync::Arc<T,A>::drop_slow::hac65f97fb9453a74",
+        "alloc::sync::Arc<T,A>::drop_slow::h108f2bc92fdedd88",
+        "alloc::alloc::handle_alloc_error",
+        "<std::io::error::Error as core::fmt::Display>::fmt",
+        "1e4f532063616e277420737061776e20776f726b6572207468726561643a20c000",
+        "core::panicking::panic_fmt",
+        "core::panicking::panic_in_cleanup",
+        "_rjem_sdallocx",
+        "_Unwind_Resume",
+        "core::ptr::drop_in_place<std::io::error::Error>::h0e448de2221869e9",
+        "core::panicking::panic_in_cleanup",
+        "core::ptr::drop_in_place<tokio::runtime::task::core::Cell<tokio::runtime::blocking::task::BlockingTask<blocking::shell::wait_inner::{{closure}}::{{closure}}>,tokio::runtime::blocking::schedule::BlockingSchedule>>::hce48645efbdb0007",
+        "core::ptr::drop_in_place<tokio::runtime::handle::Handle>::hd250ff903eab5416",
+        "_Unwind_Resume",
+        "core::panicking::panic_in_cleanup",
+        "core::panicking::panic_in_cleanup"
+      ],
+      "exception_table": "ff9b4901431e09e9040027e30200008a0316c30400a003500000f00310b80500a60418880500db0406e30401e1042a00008b0525b20501bb050de00501c8050ada0501d2051400007f00000000000000",
+      "got": {
+        "0x64e0848": "0x5cf2b50",
+        "0x64e16c0": "0x64fee40",
+        "0x64df590": "0x63577f0",
+        "0x64e7718": "0x5cf5100",
+        "0x64dfdc8": "0x5ce8da0",
+        "0x64dfdb8": "0x5ce86d0",
+        "0x64df490": "0x141e251",
+        "0x64df4b0": "0x5ca84b0",
+        "0x64df6b8": "0x1680e80",
+        "0x64df4c0": "0x1680cab",
+        "0x64df4a0": "0x635de30"
+      },
+      "helper_checks": {
+        "0x2ab0780": {
+          "compiled": 209,
+          "target": 209,
+          "compiled_sha256": "d500d4a327a1bceb16cc0cf736eb065fcb2ac0e6e4c424391e2f0892b06b228e",
+          "target_sha256": "36979d05772cb8e37c2e803b25164cb864be745d0c4fcde6fed988a69d7f7811",
+          "raw": 189,
+          "outside": 189,
+          "edges": [
+            "0x64df4a0",
+            "0x64df4a0",
+            "0x64df4a0",
+            "0x64df4a0",
+            "0x63f0a50"
+          ]
+        },
+        "0x2aaf700": {
+          "compiled": 229,
+          "target": 194,
+          "compiled_sha256": "7b88090a89ac4c402290d6e024e25bd8a3f6ee190bb5f63ea157863b25aa446a",
+          "target_sha256": "b698ccd5bc456e386eafc7c3f0d5aa2929c1e28dcc0dad6c65cc0417e404f666"
+        },
+        "0x2ab55b0": {
+          "compiled": 43,
+          "target": 43,
+          "compiled_sha256": "78c38d0a796a225672a79402f09fc978b8581869728b4a63ab51b890eec3cebc",
+          "target_sha256": "a1375bb786d11e85d7029f69e66d53f0f2d54da8f5a1035219b34c9f69ca03ba",
+          "raw": 35,
+          "outside": 35,
+          "edges": [
+            "0x64dfdc8",
+            "0x64dfdb8"
+          ]
+        }
+      },
+      "slots": {
+        "poll": "0x2b1d460",
+        "schedule": "0x2b2d620",
+        "dealloc": "0x2b2d580",
+        "try_read_output": "0x2b15630",
+        "drop_join_handle_slow": "0x2b19230",
+        "drop_abort_handle": "0x2b17ab0",
+        "shutdown": "0x2b2f8d0"
+      },
+      "cie": 17028612,
+      "fde": 18360960,
+      "lsda": 2514892,
+      "bytes": 742,
+      "raw_equal_bytes": 654,
+      "relocation_bytes": 88,
+      "non_relocation_bytes": 654,
+      "equal_non_relocation_bytes": 654,
+      "raw_equal": false,
+      "relocation_qualified": true,
+      "raw_difference_offsets": [
+        35,
+        36,
+        37,
+        38,
+        63,
+        64,
+        65,
+        66,
+        186,
+        187,
+        188,
+        189,
+        333,
+        334,
+        335,
+        336,
+        390,
+        391,
+        392,
+        393,
+        412,
+        413,
+        414,
+        415,
+        452,
+        453,
+        454,
+        455,
+        474,
+        475,
+        476,
+        477,
+        508,
+        509,
+        510,
+        511,
+        538,
+        539,
+        540,
+        541,
+        553,
+        554,
+        555,
+        556,
+        570,
+        571,
+        572,
+        573,
+        613,
+        614,
+        615,
+        616,
+        636,
+        637,
+        638,
+        639,
+        644,
+        645,
+        646,
+        647,
+        657,
+        658,
+        659,
+        660,
+        692,
+        693,
+        694,
+        695,
+        708,
+        709,
+        710,
+        711,
+        718,
+        719,
+        720,
+        721,
+        726,
+        727,
+        728,
+        729,
+        732,
+        733,
+        734,
+        735,
+        738,
+        739,
+        740,
+        741
+      ],
+      "non_relocation_difference_offsets": []
+    }
+  ]
+}

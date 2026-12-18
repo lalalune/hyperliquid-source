@@ -1,0 +1,180 @@
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 5.0.7
+0x2c7fa40 0x2c7fb66 calls 0x2b3c9d0
+0x2a91280 0x2a913a6 calls 0x2b3c9d0
+0x2b3c9f3 9 -4 0x64e0848 tokio::runtime::scheduler::Handle::current::h421f3928892a6f59
+0x2b3ca0f 9 -4 0x64e16c0 tokio::runtime::task::id::Id::next::NEXT_ID::hf0488dbb98072f4c
+slot 0x6449b00 0x2b1d460 poll
+slot 0x6449b08 0x2b2d620 schedule
+slot 0x6449b10 0x2b2d580 dealloc
+slot 0x6449b18 0x2b15630 try_read_output
+slot 0x6449b20 0x2b19230 drop_join_handle_slow
+slot 0x6449b28 0x2b17ab0 drop_abort_handle
+slot 0x6449b30 0x2b2f8d0 shutdown
+0x2b3ca8a 2 -4 0x6449b00 blocking task table
+0x2b3cb1d 9 -4 0x64df590 _rjem_mallocx
+0x2b3cb56 9 -4 0x64df508 memcpy
+0x2b3cb6c 9 -4 0x64e7718 tokio::runtime::blocking::pool::Spawner::spawn_task::hb2ed5b55d030b451
+0x2b3cb94 9 -4 0x64dfdc8 alloc::sync::Arc<T,A>::drop_slow::hac65f97fb9453a74
+0x2b3cbaa 9 -4 0x64dfdb8 alloc::sync::Arc<T,A>::drop_slow::h108f2bc92fdedd88
+0x2b3cbcc 9 -4 0x64df490 alloc::alloc::handle_alloc_error
+0x2b3cbea 9 -4 0x64df4b0 <std::io::error::Error as core::fmt::Display>::fmt
+0x2b3cbf9 2 -4 0x431a60 1e4f532063616e277420737061776e20776f726b6572207468726561643a20c000
+0x2b3cc0a 9 -4 0x64df6b8 core::panicking::panic_fmt
+0x2b3cc35 9 -4 0x64df4c0 core::panicking::panic_in_cleanup
+0x2b3cc4c 9 -4 0x64df4a0 _rjem_sdallocx
+0x2b3cc54 4 -4 0x63f0a50 _Unwind_Resume
+cleanup 0x2ab0780 {'compiled': 209, 'target': 209, 'compiled_sha256': 'd500d4a327a1bceb16cc0cf736eb065fcb2ac0e6e4c424391e2f0892b06b228e', 'target_sha256': '36979d05772cb8e37c2e803b25164cb864be745d0c4fcde6fed988a69d7f7811', 'raw': 189, 'outside': 189, 'edges': ['0x64df4a0', '0x64df4a0', '0x64df4a0', '0x64df4a0', '0x63f0a50']}
+0x2b3cc61 4 -4 0x2ab0780 core::ptr::drop_in_place<std::io::error::Error>::h0e448de2221869e9
+0x2b3cc84 9 -4 0x64df4c0 core::panicking::panic_in_cleanup
+cleanup 0x2aaf700 {'compiled': 229, 'target': 194, 'compiled_sha256': '7b88090a89ac4c402290d6e024e25bd8a3f6ee190bb5f63ea157863b25aa446a', 'target_sha256': 'b698ccd5bc456e386eafc7c3f0d5aa2929c1e28dcc0dad6c65cc0417e404f666'}
+0x2b3cc94 4 -4 0x2aaf700 core::ptr::drop_in_place<tokio::runtime::task::core::Cell<tokio::runtime::blocking::task::BlockingTask<blocking::shell::wait_inner::{{closure}}::{{closure}}>,tokio::runtime::blocking::schedule::BlockingSchedule>>::hce48645efbdb0007
+cleanup 0x2ab55b0 {'compiled': 43, 'target': 43, 'compiled_sha256': '78c38d0a796a225672a79402f09fc978b8581869728b4a63ab51b890eec3cebc', 'target_sha256': 'a1375bb786d11e85d7029f69e66d53f0f2d54da8f5a1035219b34c9f69ca03ba', 'raw': 35, 'outside': 35, 'edges': ['0x64dfdc8', '0x64dfdb8']}
+0x2b3cc9e 4 -4 0x2ab55b0 core::ptr::drop_in_place<tokio::runtime::handle::Handle>::hd250ff903eab5416
+0x2b3cca6 4 -4 0x63f0a50 _Unwind_Resume
+0x2b3ccac 9 -4 0x64df4c0 core::panicking::panic_in_cleanup
+0x2b3ccb2 9 -4 0x64df4c0 core::panicking::panic_in_cleanup
+rejected 0x2b3ca8a 0x6449ec0
+rejected 0x2b3cb94 0x64dfdb8
+rejected 0x2b3cbaa 0x64dfdc8
+rejected 0x2b3cc94 0x2aba1d0
+0x2b3c9d0 0x1182a80 742 654 22 80
+result cell 156 154 LSDA 52
+capacity 0x0 skip target/short True True
+capacity 0x1 skip target/short False False
+capacity 0x7fffffffffffffff skip target/short False False
+capacity 0x8000000000000000 skip target/short True True
+capacity 0x8000000000000001 skip target/short False True
+capacity 0xffffffffffffffff skip target/short False True
+CoreStage 5340d84922bdf4bd98a4ed6c0f1e0dff08f130fe3dd40a0b6c23ff947dbe8809 95 192
+0x2aae210 9 -4 0x64df4a0 _rjem_sdallocx
+0x2aae22f 9 -4 0x64df4a0 _rjem_sdallocx
+0x2aae274 9 -4 0x64df4a0 _rjem_sdallocx
+0x2aae27c 4 -4 0x63f0a50 _Unwind_Resume
+0x2aae1b0 0x1175e74 208 192 192 4 16
+0x2b15647 9 -4 0x64dfe80 tokio::runtime::task::harness::can_read_output::h49cb0feacf6381d2
+0x2b15704 9 -4 0x64df4a0 _rjem_sdallocx
+0x2b1571f 2 -4 0x6068d2 JoinHandle polled after completion
+0x2b15726 2 -4 0x644a460 /src/runtime/task/core.rs:427:22
+0x2b15731 9 -4 0x64df6b8 core::panicking::panic_fmt
+0x2b15767 9 -4 0x64df4a0 _rjem_sdallocx
+0x2b1578a 4 -4 0x63f0a50 _Unwind_Resume
+0x2b15797 4 -4 0x2aae1b0 core::ptr::drop_in_place<tokio::runtime::task::core::Stage<tokio::runtime::blocking::task::BlockingTask<blocking::shell::wait_inner::{{closure}}::{{closure}}>>>::hf047351bf9d4b03b
+0x2b1579f 4 -4 0x63f0a50 _Unwind_Resume
+0x2b157a5 9 -4 0x64df4c0 core::panicking::panic_in_cleanup
+0x2b15630 0x117dc38 377 337 337 10 52
+0x2b1928b 22 -4 -0x1130 tokio::runtime::context::CONTEXT::{{constant}}::{{closure}}::__RUST_STD_INTERNAL_VAL::h93f7be9a9c6b3fc5
+0x2b192b3 2 -4 0x94cfc6 assertion failed: snapshot.is_join_interested()
+0x2b192ba 2 -4 0x64c5f08 /src/runtime/task/state.rs:387:13
+0x2b192c5 9 -4 0x64df730 core::panicking::panic
+0x2b192cc 2 -4 0x5cdf410 std::sys::thread_local::native::eager::destroy::hb9bc613ce5d755b2
+0x2b192d5 9 -4 0x64e0510 std::sys::thread_local::destructors::linux_like::register
+0x2b192f9 4 -4 0x2aae1b0 core::ptr::drop_in_place<tokio::runtime::task::core::Stage<tokio::runtime::blocking::task::BlockingTask<blocking::shell::wait_inner::{{closure}}::{{closure}}>>>::hf047351bf9d4b03b
+0x2b1932d 2 -4 0x5cdf410 std::sys::thread_local::native::eager::destroy::hb9bc613ce5d755b2
+0x2b19336 9 -4 0x64e0510 std::sys::thread_local::destructors::linux_like::register
+0x2b19393 4 -4 0x2aaf700 core::ptr::drop_in_place<tokio::runtime::task::core::Cell<tokio::runtime::blocking::task::BlockingTask<blocking::shell::wait_inner::{{closure}}::{{closure}}>,tokio::runtime::blocking::schedule::BlockingSchedule>>::h0f1947e1379e81d2
+0x2b193b4 9 -4 0x64df4a0 _rjem_sdallocx
+0x2b193bb 2 -4 0x94cff5 assertion failed: prev.ref_count() >= 1
+0x2b193c2 2 -4 0x64c5f20 /src/runtime/task/state.rs:502:9
+0x2b193cd 9 -4 0x64df730 core::panicking::panic
+0x2b193df 4 -4 0x2aae1b0 core::ptr::drop_in_place<tokio::runtime::task::core::Stage<tokio::runtime::blocking::task::BlockingTask<blocking::shell::wait_inner::{{closure}}::{{closure}}>>>::hf047351bf9d4b03b
+0x2b193f1 4 -4 0x63f0a50 _Unwind_Resume
+0x2b19407 9 -4 0x64df4a0 _rjem_sdallocx
+0x2b1940f 4 -4 0x63f0a50 _Unwind_Resume
+0x2b19439 9 -4 0x64e18e0 <tokio::runtime::task::core::TaskIdGuard as core::ops::drop::Drop>::drop::h2d07d5cd17299103
+0x2b19442 9 -4 0x64dfe88 __rustc::__rust_panic_cleanup
+0x2b19449 9 -4 0x64dfe90 std::panicking::panic_count::GLOBAL_PANIC_COUNT
+0x2b19459 23 0 -0x460 std::panicking::panic_count::LOCAL_PANIC_COUNT::{K#0}::{closure#1}::__RUST_STD_INTERNAL_VAL
+0x2b19464 23 8 -0x458 std::panicking::panic_count::LOCAL_PANIC_COUNT::{K#0}::{closure#1}::__RUST_STD_INTERNAL_VAL
+0x2b194a2 9 -4 0x64df4a0 _rjem_sdallocx
+0x2b194df 9 -4 0x64df4c0 core::panicking::panic_in_cleanup
+0x2b19230 0x117ec10 691 588 588 25 84
+0x2b3c9f3 9 -4 0x64e0848 tokio::runtime::scheduler::Handle::current::h421f3928892a6f59
+0x2b3ca0f 9 -4 0x64e16c0 tokio::runtime::task::id::Id::next::NEXT_ID::hf0488dbb98072f4c
+slot 0x6449b00 0x2b1d460 poll
+slot 0x6449b08 0x2b2d620 schedule
+slot 0x6449b10 0x2b2d580 dealloc
+slot 0x6449b18 0x2b15630 try_read_output
+slot 0x6449b20 0x2b19230 drop_join_handle_slow
+slot 0x6449b28 0x2b17ab0 drop_abort_handle
+slot 0x6449b30 0x2b2f8d0 shutdown
+0x2b3ca8a 2 -4 0x6449b00 blocking task table
+0x2b3cb1d 9 -4 0x64df590 _rjem_mallocx
+0x2b3cb56 9 -4 0x64df508 memcpy
+0x2b3cb6c 9 -4 0x64e7718 tokio::runtime::blocking::pool::Spawner::spawn_task::hb2ed5b55d030b451
+0x2b3cb94 9 -4 0x64dfdc8 alloc::sync::Arc<T,A>::drop_slow::hac65f97fb9453a74
+0x2b3cbaa 9 -4 0x64dfdb8 alloc::sync::Arc<T,A>::drop_slow::h108f2bc92fdedd88
+0x2b3cbcc 9 -4 0x64df490 alloc::alloc::handle_alloc_error
+0x2b3cbea 9 -4 0x64df4b0 <std::io::error::Error as core::fmt::Display>::fmt
+0x2b3cbf9 2 -4 0x431a60 1e4f532063616e277420737061776e20776f726b6572207468726561643a20c000
+0x2b3cc0a 9 -4 0x64df6b8 core::panicking::panic_fmt
+0x2b3cc35 9 -4 0x64df4c0 core::panicking::panic_in_cleanup
+0x2b3cc4c 9 -4 0x64df4a0 _rjem_sdallocx
+0x2b3cc54 4 -4 0x63f0a50 _Unwind_Resume
+cleanup 0x2ab0780 {'compiled': 209, 'target': 209, 'compiled_sha256': 'd500d4a327a1bceb16cc0cf736eb065fcb2ac0e6e4c424391e2f0892b06b228e', 'target_sha256': '36979d05772cb8e37c2e803b25164cb864be745d0c4fcde6fed988a69d7f7811', 'raw': 189, 'outside': 189, 'edges': ['0x64df4a0', '0x64df4a0', '0x64df4a0', '0x64df4a0', '0x63f0a50']}
+0x2b3cc61 4 -4 0x2ab0780 core::ptr::drop_in_place<std::io::error::Error>::h0e448de2221869e9
+0x2b3cc84 9 -4 0x64df4c0 core::panicking::panic_in_cleanup
+cleanup 0x2aaf700 {'compiled': 229, 'target': 194, 'compiled_sha256': '7b88090a89ac4c402290d6e024e25bd8a3f6ee190bb5f63ea157863b25aa446a', 'target_sha256': 'b698ccd5bc456e386eafc7c3f0d5aa2929c1e28dcc0dad6c65cc0417e404f666'}
+0x2b3cc94 4 -4 0x2aaf700 core::ptr::drop_in_place<tokio::runtime::task::core::Cell<tokio::runtime::blocking::task::BlockingTask<blocking::shell::wait_inner::{{closure}}::{{closure}}>,tokio::runtime::blocking::schedule::BlockingSchedule>>::hce48645efbdb0007
+cleanup 0x2ab55b0 {'compiled': 43, 'target': 43, 'compiled_sha256': '78c38d0a796a225672a79402f09fc978b8581869728b4a63ab51b890eec3cebc', 'target_sha256': 'a1375bb786d11e85d7029f69e66d53f0f2d54da8f5a1035219b34c9f69ca03ba', 'raw': 35, 'outside': 35, 'edges': ['0x64dfdc8', '0x64dfdb8']}
+0x2b3cc9e 4 -4 0x2ab55b0 core::ptr::drop_in_place<tokio::runtime::handle::Handle>::hd250ff903eab5416
+0x2b3cca6 4 -4 0x63f0a50 _Unwind_Resume
+0x2b3ccac 9 -4 0x64df4c0 core::panicking::panic_in_cleanup
+0x2b3ccb2 9 -4 0x64df4c0 core::panicking::panic_in_cleanup
+rejected 0x2b3ca8a 0x6449ec0
+rejected 0x2b3cb94 0x64dfdb8
+rejected 0x2b3cbaa 0x64dfdc8
+rejected 0x2b3cc94 0x2aba1d0
+0x2b3c9d0 0x1182a80 742 654 22 80
+result cell 156 154 LSDA 52
+capacity 0x0 skip target/short True True
+capacity 0x1 skip target/short False False
+capacity 0x7fffffffffffffff skip target/short False False
+capacity 0x8000000000000000 skip target/short True True
+capacity 0x8000000000000001 skip target/short False True
+capacity 0xffffffffffffffff skip target/short False True
+CoreStage 5340d84922bdf4bd98a4ed6c0f1e0dff08f130fe3dd40a0b6c23ff947dbe8809 95 192
+0x2aae210 9 -4 0x64df4a0 _rjem_sdallocx
+0x2aae22f 9 -4 0x64df4a0 _rjem_sdallocx
+0x2aae274 9 -4 0x64df4a0 _rjem_sdallocx
+0x2aae27c 4 -4 0x63f0a50 _Unwind_Resume
+0x2aae1b0 0x1175e74 208 192 192 4 16
+0x2b15647 9 -4 0x64dfe80 tokio::runtime::task::harness::can_read_output::h49cb0feacf6381d2
+0x2b15704 9 -4 0x64df4a0 _rjem_sdallocx
+0x2b1571f 2 -4 0x6068d2 JoinHandle polled after completion
+0x2b15726 2 -4 0x644a460 /src/runtime/task/core.rs:427:22
+0x2b15731 9 -4 0x64df6b8 core::panicking::panic_fmt
+0x2b15767 9 -4 0x64df4a0 _rjem_sdallocx
+0x2b1578a 4 -4 0x63f0a50 _Unwind_Resume
+0x2b15797 4 -4 0x2aae1b0 core::ptr::drop_in_place<tokio::runtime::task::core::Stage<tokio::runtime::blocking::task::BlockingTask<blocking::shell::wait_inner::{{closure}}::{{closure}}>>>::hf047351bf9d4b03b
+0x2b1579f 4 -4 0x63f0a50 _Unwind_Resume
+0x2b157a5 9 -4 0x64df4c0 core::panicking::panic_in_cleanup
+0x2b15630 0x117dc38 377 337 337 10 52
+0x2b1928b 22 -4 -0x1130 tokio::runtime::context::CONTEXT::{{constant}}::{{closure}}::__RUST_STD_INTERNAL_VAL::h93f7be9a9c6b3fc5
+0x2b192b3 2 -4 0x94cfc6 assertion failed: snapshot.is_join_interested()
+0x2b192ba 2 -4 0x64c5f08 /src/runtime/task/state.rs:387:13
+0x2b192c5 9 -4 0x64df730 core::panicking::panic
+0x2b192cc 2 -4 0x5cdf410 std::sys::thread_local::native::eager::destroy::hb9bc613ce5d755b2
+0x2b192d5 9 -4 0x64e0510 std::sys::thread_local::destructors::linux_like::register
+0x2b192f9 4 -4 0x2aae1b0 core::ptr::drop_in_place<tokio::runtime::task::core::Stage<tokio::runtime::blocking::task::BlockingTask<blocking::shell::wait_inner::{{closure}}::{{closure}}>>>::hf047351bf9d4b03b
+0x2b1932d 2 -4 0x5cdf410 std::sys::thread_local::native::eager::destroy::hb9bc613ce5d755b2
+0x2b19336 9 -4 0x64e0510 std::sys::thread_local::destructors::linux_like::register
+0x2b19393 4 -4 0x2aaf700 core::ptr::drop_in_place<tokio::runtime::task::core::Cell<tokio::runtime::blocking::task::BlockingTask<blocking::shell::wait_inner::{{closure}}::{{closure}}>,tokio::runtime::blocking::schedule::BlockingSchedule>>::h0f1947e1379e81d2
+0x2b193b4 9 -4 0x64df4a0 _rjem_sdallocx
+0x2b193bb 2 -4 0x94cff5 assertion failed: prev.ref_count() >= 1
+0x2b193c2 2 -4 0x64c5f20 /src/runtime/task/state.rs:502:9
+0x2b193cd 9 -4 0x64df730 core::panicking::panic
+0x2b193df 4 -4 0x2aae1b0 core::ptr::drop_in_place<tokio::runtime::task::core::Stage<tokio::runtime::blocking::task::BlockingTask<blocking::shell::wait_inner::{{closure}}::{{closure}}>>>::hf047351bf9d4b03b
+0x2b193f1 4 -4 0x63f0a50 _Unwind_Resume
+0x2b19407 9 -4 0x64df4a0 _rjem_sdallocx
+0x2b1940f 4 -4 0x63f0a50 _Unwind_Resume
+0x2b19439 9 -4 0x64e18e0 <tokio::runtime::task::core::TaskIdGuard as core::ops::drop::Drop>::drop::h2d07d5cd17299103
+0x2b19442 9 -4 0x64dfe88 __rustc::__rust_panic_cleanup
+0x2b19449 9 -4 0x64dfe90 std::panicking::panic_count::GLOBAL_PANIC_COUNT
+0x2b19459 23 0 -0x460 std::panicking::panic_count::LOCAL_PANIC_COUNT::{K#0}::{closure#1}::__RUST_STD_INTERNAL_VAL
+0x2b19464 23 8 -0x458 std::panicking::panic_count::LOCAL_PANIC_COUNT::{K#0}::{closure#1}::__RUST_STD_INTERNAL_VAL
+0x2b194a2 9 -4 0x64df4a0 _rjem_sdallocx
+0x2b194df 9 -4 0x64df4c0 core::panicking::panic_in_cleanup
+0x2b19230 0x117ec10 691 588 588 25 84
+alone 8e676a2601913da81b14c7a40de876a71c8fd489cce52fc1a4e6552138a5d7b4 653 653
+bodies.bin b63d8b76791be0e717a36984e2b3b657707305062f39aad028712965b08c9a40
+census.json 86c8df3278393040b88cd1424862c42080061164a88955dda7216edb5018c8ec
