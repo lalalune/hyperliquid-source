@@ -1,0 +1,46 @@
+#!/usr/bin/env bash
+set -euo pipefail
+d=$(dirname "$0")
+out=${1:?fresh directory under work}
+mkdir "$out"
+target=x86_64-unknown-linux-gnu
+manifest=research/work-items/RE-010-i3912-action-serializers-rmp0814/harness/Cargo.toml
+export CARGO_TARGET_DIR="${CARGO_TARGET_DIR:-$PWD/$out/deps}" CARGO_BUILD_JOBS=2
+rustc +1.95.0 --version
+cargo +1.95.0 --version
+sha256sum "${manifest%/*}/Cargo.lock" "$d/driver.rs"
+RUSTFLAGS="-C save-temps" cargo +1.95.0 build --manifest-path "$manifest" \
+    -p serde -p rmp-serde -p rmp -p tikv-jemallocator -p node115-alt-trading-action-serialize \
+    --offline --locked --release --target "$target" >"$out/deps.log" 2>&1 || { tail -30 "$out/deps.log"; exit 1; }
+deps="$CARGO_TARGET_DIR/$target/release/deps"
+libraries() {
+    args=()
+    for name in "$@"; do
+        libs=("$deps"/lib"$name"-*.rlib)
+        test "${#libs[@]}" = 1 && test -f "${libs[0]}" || exit 1
+        args+=(--extern "$name=${libs[0]}")
+    done
+}
+base=$CARGO_TARGET_DIR
+dep=$deps
+o=$out/serde
+mkdir "$o"
+cp -r src/node-runtime/vendor/serde-1.0.229/src "$o/"
+sed -i '409i\        #[inline(always)]
+418i\        #[inline(never)]
+196i\    #[inline(never)]
+311i\    #[inline(never)]' "$o/src/private/ser.rs"
+sed -i 's/Box::new(tri!(value.serialize(self)))/Box::new(value.serialize(self)?)/' "$o/src/private/ser.rs"
+sed -i '/pub fn new(map: M, name:/i\        #[inline]' "$o/src/private/ser.rs"
+export OUT_DIR=$(echo "$base"/x86_64-unknown-linux-gnu/release/build/serde-*/out)
+rustc +1.95.0 --crate-name serde --edition=2021 -Cmetadata=lane26 -Copt-level=3 -Cembed-bitcode=yes -Coverflow-checks=yes --target x86_64-unknown-linux-gnu --crate-type lib --out-dir "$o" "$o/src/lib.rs" --cfg 'feature="derive"' --cfg 'feature="serde_derive"' --cfg 'feature="std"' --extern serde_core=$(echo "$dep"/libserde_core-*.rlib) --extern serde_derive=$(echo "$base"/release/deps/libserde_derive-*.so) -L "dependency=$dep" -L "dependency=$base/release/deps"
+libraries node115_alt_trading_action_serialize rmp_serde rmp tikv_jemallocator
+for i in 6 7; do
+    mkdir "$out/$i"
+    rustc +1.95.0 --edition=2021 -Copt-level=3 -Coverflow-checks=yes --target "$target" \
+        -L "dependency=$deps" -L "dependency=$CARGO_TARGET_DIR/release/deps" \
+        -Clto=thin -Csave-temps --crate-name tagged_arm_rmp "${args[@]}" \
+        --extern "serde=$o/libserde.rlib" --out-dir "$out/$i" "$d/driver.rs" -Ccodegen-units=$i --cfg owned --cfg named
+    echo "CGUs $i"
+    nm -SC --radix=d "$out/$i/tagged_arm_rmp" | grep -E 'TaggedSerializer.*serialize_tuple_variant'
+done
