@@ -297,5 +297,20 @@ class StateExportTests(unittest.TestCase):
                     self.assertEqual((dest / name).read_bytes(), (expected / name).read_bytes())
 
 
+class ExactBytesModelTests(unittest.TestCase):
+    def test_route_case_requires_exact_bytes_and_int(self):
+        class FakePath(bytes):
+            def __eq__(self, other):
+                return True
+        sink, suffix = b'/dev/null', b'rmp'
+        with self.assertRaises(ValueError):
+            m.route_case(FakePath(b'/etc/passwd'), 9, b'x.txt', sink, suffix)
+        with self.assertRaises(ValueError):
+            m.route_case(b'x.rmp', 9.0, b'x.rmp', sink, suffix)
+        self.assertEqual(m.route_case(sink, 9, b'x.rmp', sink, suffix), 'sink')
+        self.assertEqual(m.route_case(b'x.RMP', 9, b'x.RMP', sink, suffix), 'binary')
+        self.assertEqual(m.route_case(b'x.txt', 9, b'x.txt', sink, suffix), 'text')
+
+
 if __name__ == '__main__':
     unittest.main()
