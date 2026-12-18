@@ -3,13 +3,13 @@
 Issue #11390. Node #115 only, SHA-256 `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`.
 Static only: the probes are compiled, never run, and the node is read as bytes.
 
-**Result.** Twelve small probe programs emit 29 functions that equal 61 complete `.eh_frame` FDEs (56,169 bytes). None
-had a registered window at discovery. Every byte outside a relocation field and every exception table is equal; the 941 operand
+**Result.** Fifteen small probe programs emit 32 functions that equal 68 complete `.eh_frame` FDEs (64,396 bytes). None
+had a registered window at discovery. Every byte outside a relocation field and every exception table is equal; the 1,039 operand
 fields are resolved by the checks of the [rows packet](../RE-001-node115-alt-l1map-rows/README.md), not placed.
 
 | Family | Windows | Bytes |
 | --- | ---: | ---: |
-| `VecDeque::clone` | 23 | 26,705 |
+| `VecDeque::clone` | 30 | 34,932 |
 | `BTreeMap::clone::clone_subtree` | 13 | 18,131 |
 | `try_fold` of the cloned ring iterator and of the ring iterator | 12 | 7,216 |
 | `map_fold` closure that writes one copied row | 6 | 1,638 |
@@ -42,6 +42,14 @@ fields are resolved by the checks of the [rows packet](../RE-001-node115-alt-l1m
   That gives `0x58420c0` (1,195 bytes) and `0x583df00` (1,203 bytes). `0x5830420` has the same bytes but calls the
   unmatched walk `0x50f6480`, so it copies rows of another type with the same layout. The crates of that packet give
   982 and 925 bytes for these rows. A program with only the `(String, S1)` row (two to five units), or with both rows, matches neither.
+
+- Some rows hold an `Option` read before an inner map whose own copies stay separate functions. The node `try_fold` of
+  the ring iterator (for example `0x4fd73d0`, rows of 0x68 bytes) tests the `Option` tag, then calls a registered
+  `clone_subtree` (`0x521a4f0`) or ring copy (`0x58396d0`) for the inner map, then moves the key. `copies_option_b32`
+  (32-byte key), `copies_option_u64` (`u64` key) and `copies_option_w8` (64-byte key, `Option<Words<4>>`) rebuild these rows
+  with the inner map `One<L1Map<Bytes<20>, (One<L1Map<u64, u64>>, Bytes<32>)>>`. At four units their `VecDeque::clone`
+  equals `0x5842a30`, `0x58466a0`, `0x584c980` (1,136 bytes), `0x583abf0`, `0x583da50`, `0x5855b80` (1,200 bytes) and
+  `0x5845240` (1,219 bytes). The node walks themselves (`0x4fd73d0` and the others) are not matched.
 
 ## Inferences and unknowns
 
