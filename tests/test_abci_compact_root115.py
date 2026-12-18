@@ -193,6 +193,8 @@ class CompactRootEvidenceTests(unittest.TestCase):
                 subject.require_bytes(lambda a, n, v=bad_actual: v, 0x100, b'abc')
         with self.assertRaises(ValueError):
             subject.require_bytes(read, 0x100, b'abd')
+        with self.assertRaises(ValueError):
+            subject.require_bytes(read, 0x100, b'')
 
     def test_rip_reference_and_opcode_corruption(self):
         target, raw = subject.rip_target(self.read, 0x5a6ce58, b'\x48\x8d\x0d')
