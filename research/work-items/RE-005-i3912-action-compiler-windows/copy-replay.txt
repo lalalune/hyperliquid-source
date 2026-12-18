@@ -1,0 +1,72 @@
+RE-005 #3912 node #115 Linux x86-64 83107a56f1742b32e30729f5522b424c4bab6e9c
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+$ python3 -B -m unittest -v tests/test_action_wire_i3912_alt_serializers_layouts_115.py
+test_callee_audit_leaves_out_copies (tests.test_action_wire_i3912_alt_serializers_layouts_115.AltSerializersLayouts.test_callee_audit_leaves_out_copies) ... ok
+test_changed_body_is_rejected (tests.test_action_wire_i3912_alt_serializers_layouts_115.AltSerializersLayouts.test_changed_body_is_rejected) ... ok
+test_changed_literal_is_rejected (tests.test_action_wire_i3912_alt_serializers_layouts_115.AltSerializersLayouts.test_changed_literal_is_rejected) ... ok
+test_every_record_replays (tests.test_action_wire_i3912_alt_serializers_layouts_115.AltSerializersLayouts.test_every_record_replays) ... ok
+test_manifest (tests.test_action_wire_i3912_alt_serializers_layouts_115.AltSerializersLayouts.test_manifest) ... ok
+test_offline_log (tests.test_action_wire_i3912_alt_serializers_layouts_115.AltSerializersLayouts.test_offline_log) ... ok
+test_registered_set (tests.test_action_wire_i3912_alt_serializers_layouts_115.AltSerializersLayouts.test_registered_set) ... ok
+test_windows_registered (tests.test_action_wire_i3912_alt_serializers_layouts_115.AltSerializersLayouts.test_windows_registered) ... FAIL
+
+======================================================================
+FAIL: test_windows_registered (tests.test_action_wire_i3912_alt_serializers_layouts_115.AltSerializersLayouts.test_windows_registered)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "tests/test_action_wire_i3912_alt_serializers_layouts_115.py", line 82, in test_windows_registered
+    self.assertEqual(sorted(mine), sorted(self.doc["registered"]))
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Lists differ: [3972[93 chars]0, 74586976, 74589936, 74598160, 74599184, 746[21 chars]5712] != [3972[93 chars]0, 74600944, 85035712]
+
+First differing element 10:
+74586976
+74600944
+
+First list contains 5 additional elements.
+First extra element 12:
+74598160
+
+  [39723392,
+   39738048,
+   39738832,
+   39979952,
+   43063088,
+   43065344,
+   57323824,
+   74233184,
+   74581056,
+   74586640,
+-  74586976,
+-  74589936,
+-  74598160,
+-  74599184,
+   74600944,
+-  74632336,
+   85035712]
+
+----------------------------------------------------------------------
+Ran 8 tests in 2.662s
+
+FAILED (failures=1)
+With the copy checks on the same base
+$ python3 -B -m unittest -v tests/test_action_wire_compiler_windows_115.py tests/test_action_wire_i3912_alt_serializers_layouts_115.py
+test_corruption_outside_fields (tests.test_action_wire_compiler_windows_115.CompilerWindows.test_corruption_outside_fields) ... ok
+test_dispatcher_copy_call_targets (tests.test_action_wire_compiler_windows_115.CompilerWindows.test_dispatcher_copy_call_targets) ... ok
+test_reject_prediction_as_compiler_bytes (tests.test_action_wire_compiler_windows_115.CompilerWindows.test_reject_prediction_as_compiler_bytes) ... ok
+test_reuse_failures_remain_excluded (tests.test_action_wire_compiler_windows_115.CompilerWindows.test_reuse_failures_remain_excluded) ... ok
+test_trial_is_compiler_output (tests.test_action_wire_compiler_windows_115.CompilerWindows.test_trial_is_compiler_output) ... ok
+test_unplaced_only (tests.test_action_wire_compiler_windows_115.CompilerWindows.test_unplaced_only) ... ok
+test_callee_audit_leaves_out_copies (tests.test_action_wire_i3912_alt_serializers_layouts_115.AltSerializersLayouts.test_callee_audit_leaves_out_copies) ... ok
+test_changed_body_is_rejected (tests.test_action_wire_i3912_alt_serializers_layouts_115.AltSerializersLayouts.test_changed_body_is_rejected) ... ok
+test_changed_literal_is_rejected (tests.test_action_wire_i3912_alt_serializers_layouts_115.AltSerializersLayouts.test_changed_literal_is_rejected) ... ok
+test_every_record_replays (tests.test_action_wire_i3912_alt_serializers_layouts_115.AltSerializersLayouts.test_every_record_replays) ... ok
+test_manifest (tests.test_action_wire_i3912_alt_serializers_layouts_115.AltSerializersLayouts.test_manifest) ... ok
+test_offline_log (tests.test_action_wire_i3912_alt_serializers_layouts_115.AltSerializersLayouts.test_offline_log) ... ok
+test_registered_set (tests.test_action_wire_i3912_alt_serializers_layouts_115.AltSerializersLayouts.test_registered_set) ... ok
+test_windows_registered (tests.test_action_wire_i3912_alt_serializers_layouts_115.AltSerializersLayouts.test_windows_registered) ... ok
+
+----------------------------------------------------------------------
+Ran 14 tests in 5.564s
+
+OK
