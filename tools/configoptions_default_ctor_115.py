@@ -226,6 +226,7 @@ class ConfigOptions:
         self.env = Env.Default()
         # ObjectRegistry::NewInstance() returns by value into +0x40.
         self.registry = ObjectRegistry.NewInstance()
+        self._destroyed = False
 
     @classmethod
     def default(cls):
@@ -270,6 +271,13 @@ class ConfigOptions:
         """ConfigOptions::~ConfigOptions() 0x5e33fb0: release the registry
         shared_ptr (+0x48 control block), then dispose the delimiter
         string (+0x08). The raw env pointer is not released."""
+        # One ConfigOptions owns one registry reference: a second
+        # destroy would release it again, disposing the registry
+        # while a copy still holds it (or wrapping the counts and
+        # re-disposing a dead block when there is no copy).
+        if getattr(self, "_destroyed", False):
+            raise ValueError("ConfigOptions already destroyed")
+        self._destroyed = True
         trace = [] if trace is None else trace
         self.registry.release(trace)
         if len(self.delimiter) > 15:
@@ -283,6 +291,8 @@ class ConfigOptions:
         (0x60d2820..0x60d290f): flags dword + flag byte, delimiter via the
         string copy helper, u32/u8/qword scalars, env pointer, registry
         shared_ptr with the use-count bump."""
+        if getattr(self, "_destroyed", False):
+            raise ValueError("cannot copy a destroyed ConfigOptions")
         trace = [] if trace is None else trace
         # Validate every copied field before the use-count bump.
         flags = self.flags()
@@ -310,6 +320,7 @@ class ConfigOptions:
         other.scalar30 = scalar30
         other.env = self.env
         other.registry = SharedPtr(self.registry.ptr, self.registry.cb)
+        other._destroyed = False
         self.registry.cb.use_count = (use_count + 1) & 0xFFFFFFFF
         trace.append("copy registry: use-count bump")
         return other
