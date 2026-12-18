@@ -1,0 +1,59 @@
+Traceback (most recent call last):
+  File "/home/user/jobs/3/research/work-items/RE-001-i11362-w15n17-shift-dispatch/replay.py", line 52, in <module>
+    ins=list(md.disasm(raw,row['va']));check(sum(i.size for i in ins)==len(raw),'complete decoding')
+                                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/user/jobs/3/research/work-items/RE-001-i11362-w15n17-shift-dispatch/replay.py", line 13, in check
+    if not ok: raise ValueError(why)
+               ^^^^^^^^^^^^^^^^^^^^^
+ValueError: complete decoding
+Traceback (most recent call last):
+  File "/home/user/jobs/3/research/work-items/RE-001-i11362-w15n17-shift-dispatch/replay.py", line 123, in <module>
+    actual=output(tmp/'mutant');different=sum(a!=b for a,b in zip(actual,expected));check(different>0,'mutant not detected')
+           ^^^^^^^^^^^^^^^^^^^^
+  File "/home/user/jobs/3/research/work-items/RE-001-i11362-w15n17-shift-dispatch/replay.py", line 103, in output
+    check(p.returncode==0,'Rust driver execution: '+p.stderr)
+  File "/home/user/jobs/3/research/work-items/RE-001-i11362-w15n17-shift-dispatch/replay.py", line 13, in check
+    if not ok: raise ValueError(why)
+               ^^^^^^^^^^^^^^^^^^^^^
+ValueError: Rust driver execution:
+isolated replay first
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "cases": 10880,
+  "revision_four_null_cases": 4,
+  "static_equation_cases": 8384,
+  "byte_corruptions": 802,
+  "table_corruptions": 6,
+  "semantic_mutants": [
+    {
+      "name": "revision-boundary",
+      "distinguished_cases": 8
+    },
+    {
+      "name": "shift-boundary",
+      "distinguished_cases": 22
+    },
+    {
+      "name": "count-update",
+      "distinguished_cases": 9836
+    },
+    {
+      "name": "direction",
+      "distinguished_cases": 4090
+    }
+  ],
+  "compiler": "rustc 1.95.0 (59807616e 2026-04-14)",
+  "flags": [
+    "--edition=2021",
+    "-O",
+    "-C",
+    "panic=abort"
+  ]
+}
+shift_left extent-mismatch 256 309
+shift_right extent-mismatch 283 302
+Traceback (most recent call last):
+  File "/home/user/jobs/3/research/work-items/RE-001-i11362-w15n17-shift-dispatch/path-check.py", line 21, in <module>
+    for p in files:assert (packet/p.name).read_bytes()==p.read_bytes()
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError

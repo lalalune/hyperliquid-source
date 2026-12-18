@@ -13,13 +13,13 @@
 | | Functions | FDE bytes | Exception tables | Table bytes |
 | --- | ---: | ---: | ---: | ---: |
 | All FDEs of the node | 135,313 | 7,803,680 | 52,682 | 2,667,338 |
-| Registered as compared, one complete FDE | 114,557 | 6,221,292 | 39,634 | 1,703,815 |
-| Code rebuilt here and bound | 95,894 | 4,983,776 | 29,433 | 1,239,164 |
-| **Unwind record equal** | 95,735 | 4,972,784 | 29,310 | 1,235,287 |
-| Equal except for end-of-object padding | 149 | 10,264 | | 3,631 |
-| Any other difference | 10 | 728 | | 246 |
-| Equal, and the code is raw-equal in the registry | 63,516 | 2,890,064 | 11,672 | 333,970 |
-| Equal, with fewer than 8 code bytes outside relocation fields | 1,214 | 24,652 | 3 | 12 |
+| Registered as compared, one complete FDE | 120,961 | 6,684,904 | 43,420 | 1,923,310 |
+| Code rebuilt here and bound | 106,143 | 5,640,216 | 34,732 | 1,444,196 |
+| **Unwind record equal** | 105,828 | 5,623,692 | 34,586 | 1,438,404 |
+| Equal except for end-of-object padding | 302 | 15,588 | | 5,467 |
+| Any other difference | 13 | 936 | | 325 |
+| Equal, and the code is raw-equal in the registry | 67,076 | 3,120,180 | 13,334 | 386,764 |
+| Equal, with fewer than 8 code bytes outside relocation fields | 1,351 | 27,400 | 3 | 12 |
 
 `.eh_frame_hdr`: 1,082,516 of 1,082,516 bytes equal.
 
@@ -28,7 +28,7 @@ program, the CIE, the personality or the type entries. Every other difference is
 
 ### Where the exception table differs
 
-10 windows have no compiled candidate with the record of the node.
+13 windows have no compiled candidate with the record of the node.
 In each one the code outside relocation fields and the set of landing pads are equal, but the call sites are cut
 differently. In the case examined so far, one side gives a landing pad to a call that the other side lists as unable
 to unwind. LLVM infers that from the callee: a call to a function that cannot unwind needs no landing pad. So the
@@ -41,6 +41,11 @@ table tells apart callees that the caller's code does not.
 For this code another harness gives the record of the node, so the function in the first harness is another instance
 with the same code. Windows with the result `call-site-ranges` in results.tsv have only such a candidate so far.
 The function compiled here is then not the one in the node, or it calls another instance. They are leads.
+
+[RE-005-node115-bincode-fork-container-unwind-records](../RE-005-node115-bincode-fork-container-unwind-records/README.md)
+compares three of these windows one by one (`0x232be90`, `0x232c5f0`, `0x232d270`). Its first build had the same
+difference, a missing leading call-site row. It got the node's tables from a build that puts the element decoder in
+another codegen unit, so LLVM can no longer see that the calls cannot unwind. That agrees with the explanation above.
 
 ### C and C++
 
@@ -135,7 +140,7 @@ ledger was added with `--merge`. All other crates use their own profile.
 ## Other unwind packets
 
 [prior.tsv](prior.tsv) lists the windows that other packets compared one by one. They are not added to the totals
-above. 577 windows from 16 packets. 325 of them were also rebuilt here, with the result 323 equal, 2 padding. The compiled bytes those packets committed (465 call frame programs, 173 exception tables) agree with the node records read by this tool, apart from trailing zeros; 0 disagree.
+above. 577 windows from 16 packets. 397 of them were also rebuilt here, with the result 389 equal, 5 padding, 3 call-site-ranges. The compiled bytes those packets committed (465 call frame programs, 173 exception tables) agree with the node records read by this tool, apart from trailing zeros; 0 disagree.
 
 ## Controls
 
@@ -152,10 +157,10 @@ record sizes.
 
 | Reason | Windows | FDE bytes | Table bytes |
 | --- | ---: | ---: | ---: |
-| `build-failed` | 1,099 | 68,308 | 26,066 |
-| `native` | 4 | 120 | 4 |
-| `not-built` | 14,105 | 961,284 | 347,082 |
-| `other-build` | 3,455 | 207,804 | 91,499 |
+| `build-failed` | 686 | 43,120 | 21,844 |
+| `native` | 7 | 188 | 4 |
+| `not-built` | 10,825 | 779,492 | 329,704 |
+| `other-build` | 3,300 | 221,888 | 127,562 |
 
 - `native`: C, C++ or assembly that the Linux builds of the native census probes did not produce.
 - `other-build`: a crate of the packet was compiled, but this function did not appear. Those packets combine several

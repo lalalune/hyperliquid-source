@@ -315,9 +315,8 @@ fn snapshot(dir: &Dir, flags: &[&str], out: &str) -> (Option<i32>, String, Optio
     let out = dir.0.join(out);
     let _ = fs::remove_file(&out);
     let run = Command::new(env!("CARGO_BIN_EXE_hl-node"))
-        .args(["--chain", "Testnet", "compute-l4-snapshots", "--abci-state-fln"])
+        .args(["--chain", "Testnet", "compute-l4-snapshots"])
         .arg(&dir.0)
-        .arg("--out-fln")
         .arg(&out)
         .args(flags)
         .output()

@@ -1,0 +1,28 @@
+running 4 tests
+test annex_gate_and_restart_disable ... ok
+test length_capacity_controls ... ok
+test matrix ... ok
+test explicit_previous_and_boundaries ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+running 4 tests
+test annex_gate_and_restart_disable ... ok
+test explicit_previous_and_boundaries ... ok
+test length_capacity_controls ... ok
+test matrix ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+{
+  "rustc": "rustc 1.95.0 (59807616e 2026-04-14)",
+  "target_extent": 743,
+  "source_extent": 1730,
+  "source_body_sha256": "c80b0f6b2c605d6d1e1d76c388d647323dc9bfb369f7def82733b81dc7b9393c",
+  "raw_equal": false,
+  "masks": [],
+  "two_build_bodies_and_relocations_equal": true,
+  "tests_per_mode": 4,
+  "matrix_cases_per_mode": 1125,
+  "compiled_mutants_rejected": 9,
+  "target_byte_corruptions_rejected": 743
+}
+target FDE, caller boundaries, CFG, PLT bindings, dependency and nine compiled negative controls passed (manifest checked on normal replay)

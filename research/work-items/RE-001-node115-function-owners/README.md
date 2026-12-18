@@ -2,17 +2,17 @@
 
 - Component ID: all 23 components, the vendored crates and the Rust sysroot (issue #11362)
 - Target: Linux x86-64 hl-node #115, SHA-256 `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`
-- Registry commit the tables were built from: `32a3473a5724ae6dc0d66b5fc99a981a54ed81dc`
+- Registry commit the tables were built from: `e78dd1f76b794a41b3b77e5f25d9bcb765a0904c`
 - Claim status: ownership inference with measured accuracy. "Proved" names the rule class below. It is not a proof of source identity.
 - Scope: all 135,313 `.text` frame records (82,661,417 bytes). The tables register, move and withdraw nothing; the reviewed moves are under *Moves made after review*. No gate is requested.
 
 | Class | Functions | Bytes | Functions no window compares | Bytes of those |
 | --- | ---: | ---: | ---: | ---: |
-| proved | 105,069 | 56,300,933 | 1,451 | 4,680,773 |
-| lead | 27,374 | 24,644,358 | 14,583 | 17,275,837 |
-| unknown | 2,870 | 1,716,126 | 2,506 | 1,658,310 |
+| proved | 109,032 | 59,516,388 | 1,041 | 4,173,343 |
+| lead | 23,924 | 21,629,102 | 11,064 | 13,934,615 |
+| unknown | 2,357 | 1,515,927 | 1,984 | 1,460,424 |
 
-Most proved functions (92,989) are registered windows whose label already carries a symbol. That rule trusts the
+Most proved functions (95,822) are registered windows whose label already carries a symbol. That rule trusts the
 registry: it was not checked again here and has no hold-out score. The classes answer "whose code is this", not "does it match".
 
 ## Reproduce
@@ -22,9 +22,10 @@ The binary is read as data and never run.
 
 ```sh
 cd research/work-items/RE-001-node115-function-owners
-python3 type_table.py 32a3473a57   # type-owners.tsv
+python3 type_table.py e78dd1f76b   # type-owners.tsv
 python3 owners.py --check          # rebuilds every table below and the hold-out, and compares them
 python3 suspects.py --check        # suspects, tracker-serializers, largest, gaps
+python3 label_review.py --check    # label-review.tsv
 ```
 
 The first run decodes all functions (about two minutes) into the ignored `work/` folder. `owners.py --commit <commit>` rebuilds the tables for a newer registry.
@@ -37,6 +38,9 @@ The first run decodes all functions (about two minutes) into the ignored `work/`
 | `dex-registry-inventory.tsv` | the missing inventory, with class and rule per row |
 | `double-claims.tsv` | functions that two or more inventories list |
 | `proposed-moves.tsv` | windows whose registered owner is contradicted |
+| `payload-evidence.tsv` | the action payload types, the type-naming callers of their decoders, and the direct callers of those decoders |
+| `label-review.tsv` | for each `label and component disagree` window, whether its own code names the label's type |
+| `move-review.tsv`, `move-review-2.tsv`, `moved-windows.tsv` | the reviewed moves and every window moved |
 | `suspects.tsv`, `tracker-serializers.tsv`, `largest.tsv`, `gaps.tsv` | the functions named in the issue, and the largest uncompared ones |
 | `summary.json`, `offline.log` | totals with hold-out scores, and the raw run |
 
@@ -51,7 +55,7 @@ The first rule that answers decides.
 - `crate-location`: library Locations of one crate, only from files that named the registered owner in 95% of five or more windows; never serde files.
 - `drop-slot`: first slot of a vtable: compiler-made drop glue, filed under `sysroot:core`.
 - `copy`: same masked bytes and same destinations as a proved function.
-- `type-unsettled`: names a type whose owner is a guess (bases `split`, `pattern` and `layer`).
+- `type-unsettled`: names a type whose owner is a guess (bases `split`, `pattern`, `layer` and `payload-part`).
 - `registered-claim`: registered window whose label names nothing that can be checked.
 - `masked-twin`: same masked bytes as an owned function, other destinations.
 - `symbol-order`: both nearest named neighbours in address order share an owner.
@@ -71,6 +75,40 @@ travelling. Only functions whose first-party Locations all come from files that 
 symbol is a serde, rmp-serde or serde_json generic with T's visitor inlined. Library generics that name no first-party type stay with the library. Drop glue is
 `sysroot:core`, as in most registered drop windows. `L1Map` and lock generics are foundation. The registry does not follow these conventions everywhere.
 
+### Action payload types
+
+`type_table.py` settles an action type by where its decoders sit in the binary, not by its name. For every decoder of the type (over 64 bytes) it walks up the
+callers, through functions that name no type, to the nearest callers that name one. 13 functions call the decoders of 74 payload types
+(`payload-evidence.tsv`, column `direct_callers_of_decoders`): they are the variant dispatch of the wire `enum Action`. They name no type themselves; one of them,
+`0x2bd6140`, is registered as "Deserialize for Action", and two others, `0x2b817d0` and `0x2b84370`, as the serde `Box<T>` generic, with `Action` inlined.
+Their nearest type-naming callers are always the decoders of both `DelayedAction` and `MultiSigPayload`, the two types that hold an `Action`.
+
+- `payload`: every decoder of the type that has a type-naming caller is reached that way, and only that way. 79 types; owner action-wire.
+  It overrides `pattern`, `split` and `reviewed`, never `file` or `path`. The check against source files: `UserOutcomeAction` and `VaultTransferAction`,
+  whose own files are in `l1/src/action/`, pass the same test; `VoteGlobalAction`, also in `l1/src/action/`, is reached this way and also from `UniqueKeyState`.
+  No observed action source file is outside `l1/src/action/`.
+- `payload-part`: decoded only inside an action payload, an action-wire file type, or another part. 7 types; owner action-wire, as a lead, because a part
+  can be defined in the component that uses it.
+
+Of the 58 types the earlier tables kept as `pattern` (named like actions), 46 are `payload`, 6 are `payload-part` (`CValidatorAction`, `FinalizeEvmContractInput`,
+`Hip3StarOperation`, `Hip3StarProxyOperation`, `LiquidateRequest`, `VoteEthDepositAction`), and 6 stay `pattern`: `ClaimRewardsAction` and
+`TestnetReassessFeesAction` have no decoder with a type-naming caller, `OrderTypeWire` is decoded under `OrderWireSerde`, and `SetGossipPriority`,
+`SetUsdcEvmContract` and `SetUsdcRouting` are reached from functions that name no type or from `UniqueKeyState` (which `VoteGlobalAction` shows can
+also reach a real action). `DelayedActionId` is decoded inside `DelayedAction`
+only; it is not an `Action` variant, so it stays `split`.
+
+### Dependency tag on derived code
+
+Decision for this packet: derived code with a first-party visitor inlined is first-party code and belongs to the owner of the type, without a dependency tag.
+The binary shows why. Such a function holds the type's own derive string ("struct T with N elements") and the type's field or variant name table, and it calls the
+type's own field decoders. The library generic around it (`rmp_serde`, `serde_json`, `serde_core` `Box<T>`) is monomorphized for that one type, so no other crate
+could have produced the body. The library's own code is what stays generic: the reader, the number parsing and the error paths, which name no first-party type.
+Packets that judged single cases reach the same answer (the Exchange visitor in RE-001-i11362-w01 and w05, the
+`ApiSecrets` visitor in RE-001-i11362-w10), RE-001-node115-vendored-crates-owner-evidence asked for this rule and found both labellings in the registry,
+and a search of the packet READMEs found none that argues the other way. `own-type` already applies this rule, and its hold-out agrees with first-party labels in 1,278 / 1,278.
+`proposed-moves.tsv` lists the 1,442 registered windows (5,086,107 bytes) that still carry a tag on such code: 1,441 `vendored-crates` and 1,
+`rust-alloc`. 889 of them go to action-wire. They are not moved yet; see Next.
+
 ## Accuracy
 
 Ten passes each hide a tenth of the registry and compare every rule with the hidden owner. The serde crates count as one owner. The last column only
@@ -78,72 +116,72 @@ looks at windows whose registered owner is a component; there the answer must be
 
 | Class | Rule | Functions | Bytes | Uncompared bytes | Hold-out: same owner | Hold-out: windows labelled first-party |
 | --- | --- | ---: | ---: | ---: | ---: | ---: |
-| proved | own-type | 4,152 | 11,618,742 | 3,404,290 | 697 / 1,531 (46%) | 688 / 695 |
-| proved | registered-symbol | 92,989 | 39,114,868 | 0 | - | - |
-| proved | registered-component | 5,457 | 3,788,054 | 0 | - | - |
-| proved | own-location | 455 | 1,035,904 | 804,530 | 366 / 366 (100%) | 366 / 366 |
-| proved | crate-location | 354 | 338,714 | 281,015 | 1,985 / 2,010 (99%) | 0 / 7 |
-| proved | drop-slot | 342 | 96,496 | 68,178 | 685 / 783 (87%) | 0 / 94 |
-| proved | copy | 1,320 | 308,155 | 122,760 | 18,270 / 18,622 (98%) | 924 / 1,240 |
-| lead | type-unsettled | 804 | 1,877,738 | 737,929 | 52 / 687 (8%) | 52 / 230 |
-| lead | registered-claim | 10,179 | 5,058,309 | 0 | - | - |
-| lead | masked-twin | 338 | 113,737 | 34,215 | 49,202 / 49,596 (99%) | 3,378 / 3,743 |
-| lead | symbol-order | 262 | 256,733 | 241,902 | 3,157 / 3,200 (99%) | 0 / 33 |
-| lead | inlined-location | 801 | 2,446,609 | 2,446,609 | 696 / 815 (85%) | 696 / 811 |
-| lead | inventory | 3,234 | 3,358,125 | 2,884,971 | 1,453 / 2,088 (70%) | 1,453 / 1,873 |
-| lead | library-location | 4,717 | 7,038,858 | 6,695,465 | 10,314 / 14,388 (72%) | 0 / 2,088 |
-| lead | vtable-sibling | 50 | 1,581 | 1,153 | 363 / 454 (80%) | 0 / 4 |
-| lead | callers-first-party | 3,199 | 2,090,682 | 1,954,704 | 2,018 / 3,462 (58%) | 2,018 / 2,919 |
-| lead | callers-dependency | 3,790 | 2,401,986 | 2,278,889 | 1,014 / 3,647 (28%) | 0 / 1,718 |
+| proved | own-type | 4,519 | 12,886,780 | 3,089,012 | 1,287 / 2,385 (54%) | 1,278 / 1,278 |
+| proved | registered-symbol | 95,822 | 40,324,252 | 0 | - | - |
+| proved | registered-component | 6,630 | 4,722,495 | 0 | - | - |
+| proved | own-location | 452 | 1,031,576 | 791,413 | 370 / 370 (100%) | 370 / 370 |
+| proved | crate-location | 219 | 221,281 | 164,989 | 1,872 / 1,898 (99%) | 0 / 5 |
+| proved | drop-slot | 290 | 82,255 | 54,087 | 730 / 836 (87%) | 0 / 101 |
+| proved | copy | 1,100 | 247,749 | 73,842 | 19,104 / 19,448 (98%) | 1,019 / 1,329 |
+| lead | type-unsettled | 692 | 1,713,442 | 456,689 | 59 / 484 (12%) | 59 / 288 |
+| lead | registered-claim | 10,283 | 5,256,815 | 0 | - | - |
+| lead | masked-twin | 363 | 144,381 | 61,849 | 50,980 / 51,378 (99%) | 4,152 / 4,518 |
+| lead | symbol-order | 242 | 258,562 | 243,537 | 3,299 / 3,370 (98%) | 0 / 59 |
+| lead | inlined-location | 792 | 2,440,339 | 2,440,339 | 700 / 823 (85%) | 700 / 819 |
+| lead | inventory | 2,666 | 2,788,007 | 2,315,472 | 1,953 / 2,663 (73%) | 1,953 / 2,421 |
+| lead | library-location | 3,684 | 5,493,607 | 5,151,297 | 10,834 / 15,404 (70%) | 0 / 2,354 |
+| lead | vtable-sibling | 49 | 1,139 | 571 | 375 / 459 (82%) | 1 / 7 |
+| lead | callers-first-party | 2,578 | 1,772,557 | 1,643,900 | 1,908 / 3,623 (53%) | 1,908 / 3,007 |
+| lead | callers-dependency | 2,575 | 1,760,253 | 1,620,961 | 1,113 / 3,813 (29%) | 0 / 1,708 |
 
-Over hidden windows, what ended as proved agreed in 23,361 of 24,681 cases (95%), and what ended as a lead in 56,593 of 63,756 (89%).
+Over hidden windows, what ended as proved agreed in 24,837 of 26,422 cases (94%), and what ended as a lead in 58,641 of 65,870 (89%).
 
 How far these numbers go:
 
 - The scores are not blind. The order of the leads, the serde exclusion in `crate-location` and the two rejections below were chosen after looking at
   hold-out results on the same registry. Treat the scores as an upper bound for new functions.
-- `copy` agrees less often on windows labelled first-party (924 / 1,240). The most common misses are destructors that the registry files under a component.
-- `own-type` disagrees with the registry mostly by convention: the registry files the window under the serde generic. Against first-party labels it agrees in 688 / 695.
+- `copy` agrees less often on windows labelled first-party (1,019 / 1,329). The most common misses are destructors that the registry files under a component.
+- `own-type` disagrees with the registry mostly by convention: the registry files the window under the serde generic. Against first-party labels it agrees in 1,278 / 1,278.
 - `copy` and `masked-twin` are inflated. Many registry labels were themselves copied from one twin to the other.
-- `own-type` is partly circular: 351 type owners come from registered 25-byte `expecting` functions. Only functions above 64 bytes are scored.
+- `own-type` is partly circular: 315 type owners come from registered 25-byte `expecting` functions. Only functions above 64 bytes are scored.
 - The reliable file list of `crate-location` is learned outside the hidden tenth.
-- Registered windows are not a random sample. They average 506 bytes and the functions no window touches 1,274, so accuracy there may differ.
-- **The inlined case, measured:** the most frequent Location named the right component in 696 / 811 (85%), against 100% for own Locations. It is a lead.
+- Registered windows are not a random sample. They are smaller and more generic than the uncompared rest, so accuracy there may differ.
+- **The inlined case, measured:** the most frequent Location named the right component in 700 / 819 (85%), against 100% for own Locations. It is a lead.
 - `callers` is the weakest lead. Use it to choose where to look, not to fill an inventory.
 
-Two rules were tried and rejected. A static field-name table used by one type gave the exact component in 70 / 182, probably because
-the linker merges equal tables. A function with only serde Locations that is called only by decoders of one owner gave it in 50 / 182.
+Two rules were tried and rejected. A static field-name table used by one type gave the exact component in 107 / 317, probably because
+the linker merges equal tables. A function with only serde Locations that is called only by decoders of one owner gave it in 52 / 199.
 
 ## Components
 
 | Component | Proved functions | Proved bytes | Compared share of proved bytes | Lead functions | Lead bytes |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| foundation | 4,199 | 3,093,764 | 95.0% | 2,769 | 2,423,457 |
-| serialization | 40 | 25,430 | 73.5% | 235 | 110,384 |
-| storage | 28 | 50,765 | 67.5% | 183 | 88,371 |
-| transport | 77 | 92,902 | 85.7% | 196 | 133,590 |
-| consensus | 77 | 179,691 | 20.6% | 766 | 342,076 |
-| node-runtime | 126 | 308,678 | 23.5% | 823 | 738,123 |
-| abci | 126 | 282,906 | 55.4% | 2,429 | 1,033,245 |
-| action-wire | 1,803 | 3,943,460 | 88.3% | 3,481 | 3,099,896 |
-| action-dispatch | 0 | 0 | - | 735 | 812,672 |
-| exchange | 401 | 1,241,586 | 52.3% | 741 | 853,831 |
-| orderbook | 640 | 1,368,488 | 68.4% | 623 | 550,731 |
-| risk | 335 | 718,746 | 37.1% | 783 | 650,139 |
-| assets | 377 | 652,162 | 60.3% | 831 | 1,064,605 |
-| fees | 204 | 470,834 | 63.0% | 210 | 133,634 |
-| vaults | 160 | 294,496 | 68.0% | 105 | 76,316 |
-| bridge | 145 | 331,672 | 78.0% | 278 | 201,225 |
-| evm | 261 | 772,902 | 68.2% | 368 | 335,245 |
-| staking | 359 | 855,554 | 75.5% | 352 | 212,161 |
-| dex-registry | 195 | 438,705 | 82.1% | 794 | 1,184,782 |
-| l1-shared | 246 | 716,477 | 65.2% | 386 | 247,860 |
-| info-api | 314 | 209,749 | 100.0% | 350 | 289,325 |
-| evm-rpc | 91 | 223,723 | 34.8% | 120 | 41,442 |
-| constants | 5 | 564 | 100.0% | 46 | 36,833 |
-| **all components** | 10,209 | 16,273,254 | 74.4% | 17,604 | 14,659,943 |
-| **vendored crates** | 51,664 | 19,342,977 | 98.9% | 7,459 | 7,897,354 |
-| **Rust sysroot** | 30,858 | 13,612,485 | 97.8% | 2,311 | 2,087,061 |
+| foundation | 4,583 | 3,287,531 | 99.1% | 2,430 | 2,316,983 |
+| serialization | 32 | 18,696 | 100.0% | 197 | 77,443 |
+| storage | 28 | 50,765 | 67.5% | 108 | 52,937 |
+| transport | 78 | 93,010 | 87.9% | 198 | 136,805 |
+| consensus | 76 | 177,773 | 19.8% | 732 | 325,715 |
+| node-runtime | 127 | 308,983 | 25.0% | 794 | 739,020 |
+| abci | 115 | 216,955 | 59.6% | 2,406 | 1,058,418 |
+| action-wire | 2,733 | 5,815,030 | 90.5% | 2,853 | 2,370,203 |
+| action-dispatch | 0 | 0 | - | 736 | 804,657 |
+| exchange | 441 | 1,299,426 | 55.2% | 683 | 840,858 |
+| orderbook | 686 | 1,400,588 | 79.9% | 624 | 575,372 |
+| risk | 360 | 738,543 | 39.3% | 759 | 627,900 |
+| assets | 392 | 658,286 | 60.8% | 840 | 1,068,181 |
+| fees | 207 | 473,147 | 63.2% | 221 | 136,583 |
+| vaults | 173 | 307,263 | 69.6% | 98 | 75,265 |
+| bridge | 147 | 333,860 | 78.2% | 270 | 197,409 |
+| evm | 314 | 820,926 | 71.0% | 373 | 334,337 |
+| staking | 383 | 870,068 | 81.2% | 376 | 227,131 |
+| dex-registry | 201 | 441,003 | 85.6% | 802 | 1,195,794 |
+| l1-shared | 258 | 723,196 | 65.5% | 409 | 276,655 |
+| info-api | 314 | 209,749 | 100.0% | 320 | 279,369 |
+| evm-rpc | 93 | 226,380 | 41.0% | 147 | 61,892 |
+| constants | 6 | 608 | 100.0% | 39 | 35,529 |
+| **all components** | 11,747 | 18,471,786 | 79.2% | 16,415 | 13,814,456 |
+| **vendored crates** | 52,656 | 19,669,154 | 99.1% | 5,745 | 6,156,176 |
+| **Rust sysroot** | 32,291 | 14,303,231 | 98.9% | 1,764 | 1,658,470 |
 | **native libraries** | 12,338 | 7,072,217 | 100.0% | 0 | 0 |
 
 `per-owner.tsv` has every crate. action-dispatch has nothing proved, and no rule here can prove it. Its patterns in
@@ -154,38 +192,39 @@ source files that do occur (`impl_user.rs`, `impl_trading.rs` and others) belong
 
 | Reason | Functions | Bytes |
 | --- | ---: | ---: |
-| no evidence of its own; its callers have different owners | 1,607 | 888,648 |
-| only Locations of several libraries | 146 | 365,468 |
-| no evidence of its own and no direct caller found | 479 | 205,014 |
-| no evidence of its own; its callers have no owner | 229 | 109,960 |
-| no evidence of its own; only reached through a table | 356 | 46,431 |
-| listed by several inventories | 39 | 45,339 |
+| no evidence of its own; its callers have different owners | 1,218 | 755,987 |
+| only Locations of several libraries | 109 | 329,022 |
+| no evidence of its own and no direct caller found | 460 | 198,604 |
+| no evidence of its own; its callers have no owner | 160 | 86,848 |
+| no evidence of its own; only reached through a table | 360 | 45,538 |
+| listed by several inventories | 36 | 44,662 |
 | equally many first-party Locations of several components | 12 | 42,850 |
 | names type T, whose component is not settled | 2 | 12,416 |
 
 ## Double claims
 
-639 functions are listed by two or more inventories (the issue counted 595 earlier). 158 are settled for one claimant, 3 are proved to belong to
-none of them, 236 have only a lead towards one claimant, and 242 stay open. `double-claims.tsv` gives the evidence for each.
+639 functions are listed by two or more inventories (the issue counted 595 earlier). 161 are settled for one claimant, 3 are proved to belong to
+none of them, 241 have only a lead towards one claimant, and 234 stay open. `double-claims.tsv` gives the evidence for each.
 
 ## Windows under a questionable owner
 
-The tables move nothing; `proposed-moves.tsv` lists each window with its evidence. The review under *Moves made after review* acted on the first two kinds.
+The tables move nothing; `proposed-moves.tsv` lists each window with its evidence. The two reviews under *Moves made after review* moved every
+`other component` window that held up; the 3 left are the kept `GossipPriorityGasAuctionChange` decoders.
 
 | Kind | Windows |
 | --- | ---: |
-| dependency tag on derived code of a first-party type | 1,437 |
-| drop glue counted as a component | 99 |
-| label and component disagree | 253 |
-| other component, source file | 39 |
-| other component, type table | 30 |
-| unsettled type | 428 |
-| window has no real owner yet | 443 |
+| dependency tag on derived code of a first-party type | 1,442 |
+| drop glue counted as a component | 102 |
+| label and component disagree | 274 |
+| other component, type table | 3 |
+| unsettled type | 328 |
 
-- `dependency tag on derived code of a first-party type` is one policy question, not that many errors: does a decoder with T's visitor inlined belong to T's owner?
-- `window has no real owner yet` are foundation placeholders such as "MessagePack struct reader".
-- `label and component disagree` trusts only the label text. It needs a look at each window.
-- `unsettled type` waits for the two type decisions under Next.
+- `dependency tag on derived code of a first-party type` is one policy question, answered above under *Dependency tag on derived code*.
+- `label and component disagree` trusts only the label text. `label_review.py` checks each window against its own code (`label-review.tsv`): 268 of the 274
+  name no type in their code, so only the label speaks for a move, and none was moved. 6 use the field-name table of the label's type, all
+  `GossipPriorityGasAuctionChange`, whose owner rests on reviews only; they were kept as well. None of the 274 is in the RE-002 `debug-names.tsv` or
+  `contradictions.tsv` lists, which another worker is fixing.
+- `unsettled type` are windows whose type has a `split`, `pattern`, `layer` or `payload-part` basis.
 
 ### Functions named in the issue
 
@@ -197,7 +236,8 @@ The tables move nothing; `proposed-moves.tsv` lists each window with its evidenc
   write the fields `name`, `hsc`, `i`. The three field readers for those names (0x18b42c0, 0x3038d70, 0x48810e0) have 30 direct callers, and
   all 30 name `RawSignatureTracker`, whose source file is `l1/src/raw_signature_tracker.rs`. The functions are generic: bridge state calls these eight.
   [RE-001-node115-raw-signature-tracker-owner](../RE-001-node115-raw-signature-tracker-owner/README.md) tied 42 of the 60 writers to a tracker field by
-  struct offset and moved the 25 abci and bridge windows. The 60 are now registered as l1-shared 57, not registered 3.
+  struct offset and moved the 25 abci and bridge windows. Commit `763273e6d3` moved the last six, which RE-008 had registered under consensus.
+  All 60 are now registered as l1-shared.
 
 `largest.tsv` covers the 20 largest uncompared functions. Five of the largest six hold only serde Locations and are called only by a function that names `Exchange`. They read
 parts of the exchange state, but by the rejected rule above that is not enough to give them to exchange.
@@ -232,23 +272,48 @@ reviewed one by one. `move-review.tsv` gives the verdict and the reason for each
   (camelCase keys such as `logsBloom`) go to foundation with the `vendored-crates` tag. Ids, extents, sources and evidence are unchanged;
   the labels gain the field or caller in front of the old text.
 
+The tables rebuilt after those moves, with the `payload` basis, proposed 195 more `other component` moves. `move-review-2.tsv` gives each verdict.
+Commit `e78dd1f76b` moved 189 windows; their ids, extents, sources and evidence are unchanged, and labels that began with the old component name now
+begin with the new one.
+
+- 123 `expecting` windows of 41 `payload` types go to action-wire, from staking 30, vaults 24, evm 15, bridge 12, risk 12 and others.
+- 40 decoders whose own derive string names a type with a source file elsewhere: 30 `RawSignatureTracker` decoders from foundation to l1-shared,
+  `Hyperliquidity` to l1-shared, `PerpDex` to dex-registry, `Level` to orderbook and `GossipConfigInner` to node-runtime.
+- 26 decoders whose type has `expecting` windows under one other component only (`ValidatorState`, `CValidatorProfile`, `Proposal`, `Trigger`, `OpenOrderTracker`,
+  `HardforkHashTracker`, `ExtraAgent`, `UserAndNonce`, `EvmEscrowLimits`, `OutcomeSpec`).
+- 6 kept: three `DelayedActionId` decoders (not an `Action` variant, see above) and three `GossipPriorityGasAuctionChange` decoders, whose owner rests on
+  reviews only and which sits inside a gossip-priority action.
+
+- transport-lead review (issue #3911, 2026-12-17) moved 3 windows.
+  The three `ClientBlocksError` impls `0x2e464f0` (bincode decode; it loads the enum name), `0x5a2d540` (Debug; variant names `PeerOnlyRequest`,
+  `InvalidRange`, `RangeTooLarge`, ...) and `0x5aaa0c0` (Display; "rate limited", "no client blocks to serve") go from transport to node-runtime:
+  the binary spells the type `node::nv_stream::ClientBlocksError` (in the `Result<Vec<Unverified<ClientBlock>>, ...>` type name), and
+  `net_utils` has no gossip source file. Their labels drop the `transport transport gossip` prefix; the RE-012 wave3 count test uses `restore()`.
+  `GossipRpcRequest`/`GossipRpcResponse` code (`0x5aac6a0`, `0x5a2e730`) is likely node code too (node/src/gossip_rpc.rs) but no string proves it; it stays.
+  The other transport rows of `proposed-moves.tsv` stay: `0x4770c90` (tokio Location only) is the net_utils lock-profile counter rebuilt in
+  RE-012-node115-lock-profiles and reached through slot `0x64eb1a8`; the gossip-priority rows wait for the type decisions.
+
 `moved-windows.tsv` lists every window this packet moved with its old component, dependency tag and label. Packets built before a move select their
 inputs by component. `moved.py` `restore()` gives them the registry as they saw it, so their replays still reproduce. These scripts and tests call it:
 `RE-001-i3925-vaults-relocations`, `RE-004-node115-assets-mapped-inventory`, `RE-006-i3915-orderbook-relocations-wave1`, `RE-007-i3916-risk-relocations`,
 `RE-007-node115-dex-registry-cgu-unwind-identity`, `RE-001-i3928-staking-relocations`, `RE-009-i3910-storage-relocations-wave4`,
-`RE-009-i3923-abci-relocations-wave2-115`, `RE-009-i3928-staking-relocations-wave2-115`, and the tests of the alt state decoders, the exact-copy registration and
-the order-book FDE rebuild. The staking identity batch 17 test now expects exchange for its one moved window.
+`RE-009-i3923-abci-relocations-wave2-115`, `RE-009-i3928-staking-relocations-wave2-115`, `RE-001-i3917-bridge-relocations-raw-equal`, `RE-006-i3915-orderbook-relocations-raw-equal`, `RE-007-node115-dex-registry-owned-inventory`,
+`RE-012-node115-node-runtime-expecting-placements`, and the tests of the alt state decoders, the exact-copy registration, the order-book FDE rebuild,
+the abci visitor placement and the node-runtime expecting placements. The staking identity batch 17 test now expects exchange for its one moved window.
 
 ## What this does not show
 
-- No inventory is closed. 24,644,358 bytes rest on leads and 1,716,126 bytes have no owner.
+- No inventory is closed. 21,629,102 bytes rest on leads and 1,515,927 bytes have no owner.
 - `registered-symbol` and `registered-component` repeat what the registry says. A wrong label stays wrong here unless a type or Location contradicts it.
 - The registry owner of a type can itself be a nearest-neighbour choice. 47 types have reviewers under different components.
 
 ## Next
 
-1. Decide the owner of action payload types. Every observed action source file is in `l1/src/action/`, which points to action-wire for 58 types now kept as leads.
-2. Decide whether decoders with an inlined first-party visitor leave the dependency tag.
-3. Define action-dispatch by something the binary shows, or fold it into exchange.
-4. Review the `label and component disagree` and `unsettled type` windows; the source-file and type-path moves are done.
-5. Compare the uncompared proved functions, 4,680,773 bytes, which now have an owner.
+1. The owner of action payload types is settled by `payload` above; 79 types are action-wire.
+2. The dependency-tag question is settled above.
+3. Apply the dependency-tag rule: 1,442 windows (5,086,107 bytes) in `proposed-moves.tsv` keep a tag on derived code of a first-party type.
+   The packets that select those windows by component must replay through `moved.py` first.
+4. Settle the 7 `payload-part` and the 6 remaining `pattern` types, and the 328 `unsettled type` windows that wait on them and on the 47 `split` types.
+5. The 274 `label and component disagree` windows: 268 have no type in their own code (see `label-review.tsv`); they need another kind of evidence.
+6. Define action-dispatch by something the binary shows, or fold it into exchange.
+7. Compare the uncompared proved functions, 4,173,343 bytes, which now have an owner.

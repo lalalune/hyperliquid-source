@@ -1,15 +1,16 @@
 command: python3 -B research/work-items/RE-008-node115-consensus-owned-inventory/inventory.py --self-test
 base-instance 15 15552
-caller-only 335 211817
-lead 216 115860
-lead-library 57 47213
-library-instance 107 132040
+caller-only 261 155846
+generic-instance 23 32452
+lead 211 112643
+lead-library 44 43941
+library-instance 89 111770
 mixed-source 2 32736
 other-source 15 93327
-registered 618 220965
+registered 633 229172
 source-path 32 166559
 type-strings 5 35301
-functions 1402 inventory matches
+functions 1330 inventory matches
 registered since the snapshot: consensus 0 elsewhere 0
 consensus windows no longer registered to consensus: 0
 variant names ConsensusError 0x25fbb90 46/46 type-strings callers 0x25ed1c0,0x25eeb10,0x2e21840
@@ -23,7 +24,12 @@ variant names ConsensusError 0x5a72eb0 46/46 type-strings callers 0x59f6ce0
 variant names ConsensusError fields 0x5a72eb0 15/19 type-strings callers 0x59f6ce0
 variant names ConsensusError 0x5a758f0 13/46 type-strings callers 0x5106050
 variant names ConsensusError fields 0x5a758f0 19/19 type-strings callers 0x5106050
+generic 0x14c37f0 callers 96 undecided rows 23 registered elsewhere 1 registered consensus 0
 control dropped window rejected
 control window registered elsewhere rejected
 control caller outside consensus rejected
+control generic helper withheld rejected
 control variant names withheld rejected
+command (live registry, 2026-12-17): python3 -B research/work-items/RE-008-node115-consensus-owned-inventory/generic_owners.py
+helper 0x14c37f0 registered as foundation
+callers 96 {'transport': 4, 'unregistered': 56, 'foundation': 36}

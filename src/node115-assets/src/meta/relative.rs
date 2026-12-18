@@ -14,17 +14,7 @@ fn adjust(
     advance: bool,
     divisor: impl FnOnce(Px) -> Result<u64, MetaError>,
 ) -> Result<Px, MetaError> {
-    let factor = if advance { 1.0 - diff } else { 1.0 + diff };
-    let shifted = (price.raw() as f64 * factor).round();
-    // The target discards infinities before the saturating float cast.
-    let raw = if shifted.is_finite() {
-        (shifted as u64).max(1)
-    } else {
-        1
-    };
-    let step = divisor(Px(raw))?;
-    let ticks = (raw / step).saturating_add(u64::from(advance));
-    Ok(Px(ticks.saturating_mul(step).max(1)))
+    super::native_ticks::adjust_by_tick(price.raw(), diff, advance, |raw| divisor(Px(raw))).map(Px)
 }
 
 impl PerpMeta {

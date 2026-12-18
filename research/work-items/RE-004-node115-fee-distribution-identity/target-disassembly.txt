@@ -1,0 +1,300 @@
+
+<target>:     file format elf64-x86-64
+
+
+Disassembly of section .text:
+
+0000000003c1ae50 <std::ctype<char>::do_widen(char) const@@Base-0x212d5e0>:
+ 3c1ae50:	push   %rbp
+ 3c1ae51:	push   %r15
+ 3c1ae53:	push   %r14
+ 3c1ae55:	push   %r13
+ 3c1ae57:	push   %r12
+ 3c1ae59:	push   %rbx
+ 3c1ae5a:	sub    $0xa8,%rsp
+ 3c1ae61:	mov    %rcx,%r15
+ 3c1ae64:	mov    %rdx,%rbx
+ 3c1ae67:	mov    %rsi,%r12
+ 3c1ae6a:	mov    %rdi,%r14
+ 3c1ae6d:	lea    0xb0(%rdi),%rbp
+ 3c1ae74:	mov    0xe8(%rdi),%rdi
+ 3c1ae7b:	mov    0xf0(%r14),%rsi
+ 3c1ae82:	mov    %r12,%rdx
+ 3c1ae85:	call   4717440 <std::ctype<char>::do_widen(char) const@@Base-0x1630ff0>
+ 3c1ae8a:	mov    %rax,%r13
+ 3c1ae8d:	mov    0x10(%r12),%eax
+ 3c1ae92:	mov    %eax,0x20(%rsp)
+ 3c1ae96:	movups (%r12),%xmm0
+ 3c1ae9b:	movaps %xmm0,0x10(%rsp)
+ 3c1aea0:	movupd 0xb8(%r14),%xmm0
+ 3c1aea9:	lea    0x10(%rsp),%rax
+ 3c1aeae:	mov    %rax,0x78(%rsp)
+ 3c1aeb3:	movupd %xmm0,0x80(%rsp)
+ 3c1aebc:	lea    0xc8(%r14),%r12
+ 3c1aec3:	lea    0x78(%rsp),%rdx
+ 3c1aec8:	mov    %r12,%rdi
+ 3c1aecb:	mov    %r13,%rsi
+ 3c1aece:	call   3ee6280 <std::ctype<char>::do_widen(char) const@@Base-0x1e621b0>
+ 3c1aed3:	lea    0x60(%rsp),%rcx
+ 3c1aed8:	test   %rax,%rax
+ 3c1aedb:	je     3c1aeeb <std::ctype<char>::do_widen(char) const@@Base-0x212d545>
+ 3c1aedd:	mov    %r12,0x60(%rsp)
+ 3c1aee2:	mov    %r13,0x68(%rsp)
+ 3c1aee7:	xor    %ecx,%ecx
+ 3c1aee9:	jmp    3c1af02 <std::ctype<char>::do_widen(char) const@@Base-0x212d52e>
+ 3c1aeeb:	mov    0x20(%rsp),%eax
+ 3c1aeef:	mov    %eax,0x10(%rcx)
+ 3c1aef2:	movapd 0x10(%rsp),%xmm0
+ 3c1aef8:	movupd %xmm0,(%rcx)
+ 3c1aefc:	mov    %r12,%rcx
+ 3c1aeff:	mov    %r13,%rax
+ 3c1af02:	mov    %rcx,0x48(%rsp)
+ 3c1af07:	mov    %rbp,0x50(%rsp)
+ 3c1af0c:	mov    %rax,0x58(%rsp)
+ 3c1af11:	lea    0x48(%rsp),%rdi
+ 3c1af16:	call   4717c50 <std::ctype<char>::do_widen(char) const@@Base-0x16307e0>
+ 3c1af1b:	lea    0xa0(%rax),%rsi
+ 3c1af22:	lea    0x48(%rsp),%r13
+ 3c1af27:	mov    %r13,%rdi
+ 3c1af2a:	mov    %rbx,0x8(%rsp)
+ 3c1af2f:	mov    %rbx,%rdx
+ 3c1af32:	call   3cd7aa0 <std::ctype<char>::do_widen(char) const@@Base-0x2070990>
+ 3c1af37:	mov    %r13,%rdi
+ 3c1af3a:	call   3f14bc0 <std::ctype<char>::do_widen(char) const@@Base-0x1e33870>
+ 3c1af3f:	mov    %rax,%r13
+ 3c1af42:	mov    0x70(%r15),%rbp
+ 3c1af46:	mov    0x28(%rax),%rbx
+ 3c1af4a:	mov    %rbx,%rax
+ 3c1af4d:	add    %rbp,%rax
+ 3c1af50:	jb     3c1af6d <std::ctype<char>::do_widen(char) const@@Base-0x212d4c3>
+ 3c1af52:	mov    %rax,0x28(%r13)
+ 3c1af56:	cmpl   $0x1,(%r15)
+ 3c1af5a:	je     3c1af94 <std::ctype<char>::do_widen(char) const@@Base-0x212d49c>
+ 3c1af5c:	xor    %eax,%eax
+ 3c1af5e:	cmp    0x28(%r15),%rax
+ 3c1af62:	jno    3c1b12d <std::ctype<char>::do_widen(char) const@@Base-0x212d303>
+ 3c1af68:	jmp    3c1b31a <std::ctype<char>::do_widen(char) const@@Base-0x212d116>
+ 3c1af6d:	lea    0x286c4ec(%rip),%rsi        # 6487460 <__register_atfork@plt+0x958d0>
+ 3c1af74:	xor    %edi,%edi
+ 3c1af76:	call   *0x28c9f2c(%rip)        # 64e4ea8 <__register_atfork@plt+0xf3318>
+ 3c1af7c:	add    %rbp,%rbx
+ 3c1af7f:	mov    $0xffffffffffffffff,%rax
+ 3c1af86:	cmovae %rbx,%rax
+ 3c1af8a:	mov    %rax,0x28(%r13)
+ 3c1af8e:	cmpl   $0x1,(%r15)
+ 3c1af92:	jne    3c1af5c <std::ctype<char>::do_widen(char) const@@Base-0x212d4d4>
+ 3c1af94:	mov    0x8(%r15),%rax
+ 3c1af98:	mov    %rax,0x30(%rsp)
+ 3c1af9d:	mov    0x60(%r15),%rbx
+ 3c1afa1:	sub    0x68(%r15),%rbx
+ 3c1afa5:	jb     3c1b04b <std::ctype<char>::do_widen(char) const@@Base-0x212d3e5>
+ 3c1afab:	sub    %rbp,%rbx
+ 3c1afae:	jb     3c1b065 <std::ctype<char>::do_widen(char) const@@Base-0x212d3cb>
+ 3c1afb4:	mov    0x20(%r13),%rbp
+ 3c1afb8:	mov    %rbp,%rax
+ 3c1afbb:	add    %rbx,%rax
+ 3c1afbe:	jb     3c1b086 <std::ctype<char>::do_widen(char) const@@Base-0x212d3aa>
+ 3c1afc4:	lea    0x10(%r15),%rbp
+ 3c1afc8:	mov    %rax,0x20(%r13)
+ 3c1afcc:	mov    0x18(%r13),%rbx
+ 3c1afd0:	mov    %rbx,%rax
+ 3c1afd3:	add    0x30(%rsp),%rax
+ 3c1afd8:	jb     3c1b32c <std::ctype<char>::do_widen(char) const@@Base-0x212d104>
+ 3c1afde:	mov    %rax,0x18(%r13)
+ 3c1afe2:	mov    0x10(%rbp),%eax
+ 3c1afe5:	mov    %eax,0x20(%rsp)
+ 3c1afe9:	movups 0x0(%rbp),%xmm0
+ 3c1afed:	movaps %xmm0,0x10(%rsp)
+ 3c1aff2:	mov    0xe8(%r14),%rdi
+ 3c1aff9:	mov    0xf0(%r14),%rsi
+ 3c1b000:	mov    %rbp,%rdx
+ 3c1b003:	call   4717440 <std::ctype<char>::do_widen(char) const@@Base-0x1630ff0>
+ 3c1b008:	mov    %rax,%r13
+ 3c1b00b:	movupd 0xb8(%r14),%xmm0
+ 3c1b014:	lea    0x10(%rsp),%rax
+ 3c1b019:	mov    %rax,0x78(%rsp)
+ 3c1b01e:	movupd %xmm0,0x80(%rsp)
+ 3c1b027:	lea    0x78(%rsp),%rdx
+ 3c1b02c:	mov    %r12,%rdi
+ 3c1b02f:	mov    %r13,%rsi
+ 3c1b032:	call   3ee6280 <std::ctype<char>::do_widen(char) const@@Base-0x1e621b0>
+ 3c1b037:	test   %rax,%rax
+ 3c1b03a:	je     3c1b0a8 <std::ctype<char>::do_widen(char) const@@Base-0x212d388>
+ 3c1b03c:	mov    %r12,0x60(%rsp)
+ 3c1b041:	mov    %r13,0x68(%rsp)
+ 3c1b046:	xor    %r12d,%r12d
+ 3c1b049:	jmp    3c1b0c1 <std::ctype<char>::do_widen(char) const@@Base-0x212d36f>
+ 3c1b04b:	lea    0x286c426(%rip),%rsi        # 6487478 <__register_atfork@plt+0x958e8>
+ 3c1b052:	xor    %ebx,%ebx
+ 3c1b054:	xor    %edi,%edi
+ 3c1b056:	call   *0x28c9e4c(%rip)        # 64e4ea8 <__register_atfork@plt+0xf3318>
+ 3c1b05c:	sub    %rbp,%rbx
+ 3c1b05f:	jae    3c1afb4 <std::ctype<char>::do_widen(char) const@@Base-0x212d47c>
+ 3c1b065:	lea    0x286c40c(%rip),%rsi        # 6487478 <__register_atfork@plt+0x958e8>
+ 3c1b06c:	xor    %ebx,%ebx
+ 3c1b06e:	xor    %edi,%edi
+ 3c1b070:	call   *0x28c9e32(%rip)        # 64e4ea8 <__register_atfork@plt+0xf3318>
+ 3c1b076:	mov    0x20(%r13),%rbp
+ 3c1b07a:	mov    %rbp,%rax
+ 3c1b07d:	add    %rbx,%rax
+ 3c1b080:	jae    3c1afc4 <std::ctype<char>::do_widen(char) const@@Base-0x212d46c>
+ 3c1b086:	lea    0x286c3d3(%rip),%rsi        # 6487460 <__register_atfork@plt+0x958d0>
+ 3c1b08d:	xor    %edi,%edi
+ 3c1b08f:	call   *0x28c9e13(%rip)        # 64e4ea8 <__register_atfork@plt+0xf3318>
+ 3c1b095:	add    %rbx,%rbp
+ 3c1b098:	mov    $0xffffffffffffffff,%rax
+ 3c1b09f:	cmovae %rbp,%rax
+ 3c1b0a3:	jmp    3c1afc4 <std::ctype<char>::do_widen(char) const@@Base-0x212d46c>
+ 3c1b0a8:	mov    0x20(%rsp),%eax
+ 3c1b0ac:	lea    0x60(%rsp),%rcx
+ 3c1b0b1:	mov    %eax,0x10(%rcx)
+ 3c1b0b4:	movapd 0x10(%rsp),%xmm0
+ 3c1b0ba:	movupd %xmm0,(%rcx)
+ 3c1b0be:	mov    %r13,%rax
+ 3c1b0c1:	mov    0x8(%rsp),%rbx
+ 3c1b0c6:	mov    %r12,0x48(%rsp)
+ 3c1b0cb:	lea    0xb0(%r14),%rcx
+ 3c1b0d2:	mov    %rcx,0x50(%rsp)
+ 3c1b0d7:	mov    %rax,0x58(%rsp)
+ 3c1b0dc:	lea    0x48(%rsp),%rdi
+ 3c1b0e1:	mov    %rbp,%rsi
+ 3c1b0e4:	call   4718060 <std::ctype<char>::do_widen(char) const@@Base-0x16303d0>
+ 3c1b0e9:	lea    0xa0(%rax),%rsi
+ 3c1b0f0:	lea    0x48(%rsp),%r12
+ 3c1b0f5:	mov    %r12,%rdi
+ 3c1b0f8:	mov    %rbx,%rdx
+ 3c1b0fb:	call   3cd7aa0 <std::ctype<char>::do_widen(char) const@@Base-0x2070990>
+ 3c1b100:	mov    %r12,%rdi
+ 3c1b103:	call   3f14bc0 <std::ctype<char>::do_widen(char) const@@Base-0x1e33870>
+ 3c1b108:	mov    0x8(%rax),%rbx
+ 3c1b10c:	mov    %rbx,%rcx
+ 3c1b10f:	mov    0x30(%rsp),%r13
+ 3c1b114:	add    %r13,%rcx
+ 3c1b117:	jb     3c1b350 <std::ctype<char>::do_widen(char) const@@Base-0x212d0e0>
+ 3c1b11d:	mov    %rcx,0x8(%rax)
+ 3c1b121:	xor    %eax,%eax
+ 3c1b123:	cmp    0x28(%r15),%rax
+ 3c1b127:	jo     3c1b31a <std::ctype<char>::do_widen(char) const@@Base-0x212d116>
+ 3c1b12d:	mov    0x40(%r15),%rcx
+ 3c1b131:	test   %rcx,%rcx
+ 3c1b134:	je     3c1b31a <std::ctype<char>::do_widen(char) const@@Base-0x212d116>
+ 3c1b13a:	lea    0x48(%r15),%r8
+ 3c1b13e:	mov    0x30(%r15),%rdx
+ 3c1b142:	mov    0x38(%r15),%rbx
+ 3c1b146:	shl    $0x5,%rbx
+ 3c1b14a:	movq   %rcx,%xmm0
+ 3c1b14f:	punpckldq -0x37c9f47(%rip),%xmm0        # 451210 <std::ctype<char>::do_widen(char) const@@Base-0x58f7220>
+ 3c1b157:	subpd  -0x37cafef(%rip),%xmm0        # 450170 <std::ctype<char>::do_widen(char) const@@Base-0x58f82c0>
+ 3c1b15f:	add    %rdx,%rbx
+ 3c1b162:	movapd %xmm0,%xmm3
+ 3c1b166:	unpckhpd %xmm0,%xmm3
+ 3c1b16a:	addsd  %xmm0,%xmm3
+ 3c1b16e:	movsd  -0x37c9f66(%rip),%xmm4        # 451210 <std::ctype<char>::do_widen(char) const@@Base-0x58f7220>
+ 3c1b176:	movapd -0x37cb00e(%rip),%xmm5        # 450170 <std::ctype<char>::do_widen(char) const@@Base-0x58f82c0>
+ 3c1b17e:	movsd  -0x37c1c76(%rip),%xmm6        # 459510 <std::ctype<char>::do_widen(char) const@@Base-0x58eef20>
+ 3c1b186:	movsd  -0x37c20d6(%rip),%xmm7        # 4590b8 <std::ctype<char>::do_widen(char) const@@Base-0x58ef378>
+ 3c1b18e:	movsd  -0x37c2187(%rip),%xmm8        # 459010 <std::ctype<char>::do_widen(char) const@@Base-0x58ef420>
+ 3c1b197:	movsd  -0x37c1e40(%rip),%xmm9        # 459360 <std::ctype<char>::do_widen(char) const@@Base-0x58ef0d0>
+ 3c1b1a0:	xor    %edi,%edi
+ 3c1b1a2:	xorpd  %xmm10,%xmm10
+ 3c1b1a7:	movsd  -0x37c2458(%rip),%xmm11        # 458d58 <std::ctype<char>::do_widen(char) const@@Base-0x58ef6d8>
+ 3c1b1b0:	mov    $0xffffffffffffffff,%rbp
+ 3c1b1b7:	movsd  -0x37c2130(%rip),%xmm12        # 459090 <std::ctype<char>::do_widen(char) const@@Base-0x58ef3a0>
+ 3c1b1c0:	lea    0x90(%rsp),%rsi
+ 3c1b1c8:	nopl   0x0(%rax,%rax,1)
+ 3c1b1d0:	cmp    %rbx,%rdx
+ 3c1b1d3:	je     3c1b30a <std::ctype<char>::do_widen(char) const@@Base-0x212d126>
+ 3c1b1d9:	mov    %rdx,%r15
+ 3c1b1dc:	mov    0x18(%rdx),%eax
+ 3c1b1df:	mov    %eax,0xa0(%rsp)
+ 3c1b1e6:	movups 0x8(%rdx),%xmm0
+ 3c1b1ea:	movaps %xmm0,0x90(%rsp)
+ 3c1b1f2:	movsd  (%rdx),%xmm1
+ 3c1b1f6:	unpcklps %xmm4,%xmm1
+ 3c1b1f9:	subpd  %xmm5,%xmm1
+ 3c1b1fd:	movapd %xmm1,%xmm0
+ 3c1b201:	unpckhpd %xmm1,%xmm0
+ 3c1b205:	addsd  %xmm1,%xmm0
+ 3c1b209:	divsd  %xmm6,%xmm0
+ 3c1b20d:	ucomisd %xmm0,%xmm7
+ 3c1b211:	jb     3c1b266 <std::ctype<char>::do_widen(char) const@@Base-0x212d1ca>
+ 3c1b213:	movapd %xmm0,%xmm1
+ 3c1b217:	mulsd  %xmm3,%xmm1
+ 3c1b21b:	ucomisd %xmm8,%xmm1
+ 3c1b220:	je     3c1b230 <std::ctype<char>::do_widen(char) const@@Base-0x212d200>
+ 3c1b222:	ucomisd %xmm12,%xmm1
+ 3c1b227:	jbe    3c1b234 <std::ctype<char>::do_widen(char) const@@Base-0x212d1fc>
+ 3c1b229:	movapd %xmm12,%xmm1
+ 3c1b22e:	jmp    3c1b234 <std::ctype<char>::do_widen(char) const@@Base-0x212d1fc>
+ 3c1b230:	xorpd  %xmm1,%xmm1
+ 3c1b234:	cvttsd2si %xmm1,%rdx
+ 3c1b239:	mov    %rdx,%r9
+ 3c1b23c:	sar    $0x3f,%r9
+ 3c1b240:	movapd %xmm1,%xmm2
+ 3c1b244:	subsd  %xmm9,%xmm2
+ 3c1b249:	cvttsd2si %xmm2,%rax
+ 3c1b24e:	and    %r9,%rax
+ 3c1b251:	or     %rdx,%rax
+ 3c1b254:	ucomisd %xmm10,%xmm1
+ 3c1b259:	cmovb  %rdi,%rax
+ 3c1b25d:	ucomisd %xmm11,%xmm1
+ 3c1b262:	cmova  %rbp,%rax
+ 3c1b266:	lea    0x20(%r15),%rdx
+ 3c1b26a:	ucomisd %xmm0,%xmm7
+ 3c1b26e:	jb     3c1b1d0 <std::ctype<char>::do_widen(char) const@@Base-0x212d260>
+ 3c1b274:	mov    %rcx,%r12
+ 3c1b277:	sub    %rax,%r12
+ 3c1b27a:	jb     3c1b1d0 <std::ctype<char>::do_widen(char) const@@Base-0x212d260>
+ 3c1b280:	add    $0x20,%r15
+ 3c1b284:	mov    %r14,%rdi
+ 3c1b287:	mov    0x8(%rsp),%rdx
+ 3c1b28c:	mov    %rax,%rcx
+ 3c1b28f:	mov    %r14,%r13
+ 3c1b292:	mov    %r8,%r14
+ 3c1b295:	movapd %xmm3,0x30(%rsp)
+ 3c1b29b:	call   3c1a250 <std::ctype<char>::do_widen(char) const@@Base-0x212e1e0>
+ 3c1b2a0:	lea    0x90(%rsp),%rsi
+ 3c1b2a8:	movsd  -0x37c2221(%rip),%xmm12        # 459090 <std::ctype<char>::do_widen(char) const@@Base-0x58ef3a0>
+ 3c1b2b1:	movsd  -0x37c2562(%rip),%xmm11        # 458d58 <std::ctype<char>::do_widen(char) const@@Base-0x58ef6d8>
+ 3c1b2ba:	xorpd  %xmm10,%xmm10
+ 3c1b2bf:	xor    %edi,%edi
+ 3c1b2c1:	movsd  -0x37c1f6a(%rip),%xmm9        # 459360 <std::ctype<char>::do_widen(char) const@@Base-0x58ef0d0>
+ 3c1b2ca:	movsd  -0x37c22c3(%rip),%xmm8        # 459010 <std::ctype<char>::do_widen(char) const@@Base-0x58ef420>
+ 3c1b2d3:	movsd  -0x37c2223(%rip),%xmm7        # 4590b8 <std::ctype<char>::do_widen(char) const@@Base-0x58ef378>
+ 3c1b2db:	movsd  -0x37c1dd3(%rip),%xmm6        # 459510 <std::ctype<char>::do_widen(char) const@@Base-0x58eef20>
+ 3c1b2e3:	movapd -0x37cb17b(%rip),%xmm5        # 450170 <std::ctype<char>::do_widen(char) const@@Base-0x58f82c0>
+ 3c1b2eb:	movsd  -0x37ca0e3(%rip),%xmm4        # 451210 <std::ctype<char>::do_widen(char) const@@Base-0x58f7220>
+ 3c1b2f3:	movapd 0x30(%rsp),%xmm3
+ 3c1b2f9:	mov    %r14,%r8
+ 3c1b2fc:	mov    %r13,%r14
+ 3c1b2ff:	mov    %r12,%rcx
+ 3c1b302:	mov    %r15,%rdx
+ 3c1b305:	jmp    3c1b1d0 <std::ctype<char>::do_widen(char) const@@Base-0x212d260>
+ 3c1b30a:	mov    %r14,%rdi
+ 3c1b30d:	mov    %r8,%rsi
+ 3c1b310:	mov    0x8(%rsp),%rdx
+ 3c1b315:	call   3c1a250 <std::ctype<char>::do_widen(char) const@@Base-0x212e1e0>
+ 3c1b31a:	add    $0xa8,%rsp
+ 3c1b321:	pop    %rbx
+ 3c1b322:	pop    %r12
+ 3c1b324:	pop    %r13
+ 3c1b326:	pop    %r14
+ 3c1b328:	pop    %r15
+ 3c1b32a:	pop    %rbp
+ 3c1b32b:	ret
+ 3c1b32c:	lea    0x286c12d(%rip),%rsi        # 6487460 <__register_atfork@plt+0x958d0>
+ 3c1b333:	xor    %edi,%edi
+ 3c1b335:	call   *0x28c9b6d(%rip)        # 64e4ea8 <__register_atfork@plt+0xf3318>
+ 3c1b33b:	add    0x30(%rsp),%rbx
+ 3c1b340:	mov    $0xffffffffffffffff,%rax
+ 3c1b347:	cmovae %rbx,%rax
+ 3c1b34b:	jmp    3c1afde <std::ctype<char>::do_widen(char) const@@Base-0x212d452>
+ 3c1b350:	lea    0x286c109(%rip),%rsi        # 6487460 <__register_atfork@plt+0x958d0>
+ 3c1b357:	xor    %edi,%edi
+ 3c1b359:	mov    %rax,%r12
+ 3c1b35c:	call   *0x28c9b46(%rip)        # 64e4ea8 <__register_atfork@plt+0xf3318>
+ 3c1b362:	mov    %r12,%rax
+ 3c1b365:	add    %r13,%rbx
+ 3c1b368:	mov    $0xffffffffffffffff,%rcx
+ 3c1b36f:	cmovae %rbx,%rcx
+ 3c1b373:	jmp    3c1b11d <std::ctype<char>::do_widen(char) const@@Base-0x212d313>

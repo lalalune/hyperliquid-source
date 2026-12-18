@@ -86,19 +86,28 @@ def destroy_chain(head):
     """
     events = []
     seen = set()
-
-    def destroy(node):
-        while node is not None:
-            if id(node) in seen:
-                raise ValueError("cyclic tree: node %r revisited" % node.name)
-            seen.add(id(node))
-            nxt = node.next  # loaded before any delete, as in binary
-            destroy(node.child)
+    # Explicit stack instead of Python recursion: the binary unrolls
+    # six child levels and recurses on its native stack past that, so
+    # arbitrarily deep child chains are in-domain; a recursive model
+    # would die with RecursionError on them. Frame order preserves
+    # the exact post-order (child chain, then string/node, then the
+    # successor loaded before any delete).
+    stack = [("chain", head)]
+    while stack:
+        kind, node = stack.pop()
+        if kind == "emit":
             events.append(("string", node.name, node.string.dispose_size()))
             events.append(("node", node.name, _DELETED_SIZE))
-            node = nxt
-
-    destroy(head)
+            continue
+        if node is None:
+            continue
+        if id(node) in seen:
+            raise ValueError("cyclic tree: node %r revisited" % node.name)
+        seen.add(id(node))
+        nxt = node.next  # loaded before any delete, as in binary
+        stack.append(("chain", nxt))
+        stack.append(("emit", node))
+        stack.append(("chain", node.child))
     return events
 
 

@@ -1,0 +1,8 @@
+Initial linker script retained .text and .got but discarded all other sections.
+Command: ld --no-relax --gc-sections -e <compiler credit_fee_extra symbol> -T place.ld bound.o -o bound.elf
+Exit code: 1
+ld: discarded output section: `.got.plt'
+ld: final link failed
+
+Resolution: retain ld's generated .got.plt in a separate output section.
+No instruction or relocation records changed. Final replay uses that script.

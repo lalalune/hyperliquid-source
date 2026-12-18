@@ -22,3 +22,20 @@ rejected other file - not a risk source file
 rejected instruction only - 0x17db8ec does not refer to 0x430400
 reported unknown window
 rejected demoted caller - 0x17fbf60 has another caller
+
+$ python3 research/work-items/RE-007-node115-risk-function-inventory/calltargets.py   (registry at 6df1874449)
+risk windows 877, 518358 B; referenced functions outside them 1134
+not covered by any node115 window: 99 functions, 76951 B
+  crate:serde_json: 27 functions, 26326 B
+  unknown: 17 functions, 5436 B
+  component:risk: 15 functions, 15380 B
+  crate:rmp_serde: 12 functions, 6970 B
+  sysroot:alloc: 7 functions, 6141 B
+  component:exchange: 5 functions, 2096 B
+  component:assets: 4 functions, 5353 B
+  crate:hashbrown: 3 functions, 2583 B
+  sysroot:core: 3 functions, 1448 B
+  component:action-wire: 2 functions, 1044 B
+  component:dex-registry: 2 functions, 2774 B
+  crate:indexmap: 2 functions, 1400 B
+$ cross-check: every start_va of calltargets.tsv appears in a swarm part list (/home/user/parts/*.tsv, outside the repo): 99 of 99

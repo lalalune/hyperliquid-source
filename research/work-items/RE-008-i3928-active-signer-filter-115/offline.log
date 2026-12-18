@@ -1,0 +1,22 @@
+python3 research/work-items/RE-008-i3928-active-signer-filter-115/verify.py --rebuild
+RE-008-i3928-active-signer-filter-115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+0x4224130 -> 0x3daca10 -> 0x42302d0, subsequent loop agrees on resolver, drop and ring
+resolver OK 418, missing 149 -> 0x423228a
+rustc 1.95.0 (59807616e 2026-04-14)
+two fresh objects agree
+rejected wrong_key 297 extent
+rejected wrong_resolver 312 symbol
+rejected opcode flip and all four displacement and symbol changes
+0x42302d0 0x4230408 {'bytes': 312, 'raw_equal_bytes': 299, 'relocation_bytes': 16, 'non_relocation_bytes': 296, 'equal_non_relocation_bytes': 296, 'raw_equal': False, 'relocation_qualified': True, 'raw_difference_offsets': [57, 58, 59, 60, 128, 129, 130, 131, 263, 264, 280, 281, 282], 'non_relocation_difference_offsets': []}
+existing ring helper 0x4553fd0 {'bytes': 459, 'raw_equal_bytes': 439, 'relocation_bytes': 20, 'non_relocation_bytes': 439, 'equal_non_relocation_bytes': 439, 'raw_equal': False, 'relocation_qualified': True, 'raw_difference_offsets': [68, 69, 70, 71, 180, 181, 182, 183, 264, 265, 266, 267, 369, 370, 371, 372, 412, 413, 414, 415], 'non_relocation_difference_offsets': []}
+python3 -m pytest -q -s research/work-items/RE-008-i3928-active-signer-filter-115/test_filter.py
+
+running 3 tests
+test map::tests::lazy_insert_reads_the_input_only_on_a_miss ... ok
+test map::tests::small_and_large_entry_operations_match ... ok
+test tests::membership_uses_resolved_address_not_stake_or_owner ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+.
+1 passed in 4.61s

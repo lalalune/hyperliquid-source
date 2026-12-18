@@ -1,0 +1,53 @@
+{
+  "target": {
+    "path": "artifacts/node/115/hl-node",
+    "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
+  },
+  "start": 49373440,
+  "end": 49373538,
+  "source_sha256": "c7b2aa4073a16acaafbfb60cc1cd5cfb550ced300e3b5d7e225bb008935863f5",
+  "body_sha256": "13fd1b3417b2fbbdccbd05d864672b611a4547b61946ff9ee0484495b1c12ee5",
+  "target_body_sha256": "c322ce6f354eaae0c588494565496235072620fff36def6e239eaba4b1c9affb",
+  "relocations": [
+    {
+      "offset": 58,
+      "kind": 2,
+      "addend": -4,
+      "width": 4,
+      "symbol": ".rodata._ZN18market_constructor6market4HEAD17h36d368fbfd51afacE",
+      "referenced_bytes": "190000000000000000e057eb481b00001400000000000000005039278c0400000a0000000000000000204aa9d1010000"
+    },
+    {
+      "offset": 70,
+      "kind": 2,
+      "addend": 44,
+      "width": 4,
+      "symbol": ".rodata._ZN18market_constructor6market4HEAD17h36d368fbfd51afacE",
+      "referenced_bytes": "190000000000000000e057eb481b00001400000000000000005039278c0400000a0000000000000000204aa9d1010000"
+    },
+    {
+      "offset": 85,
+      "kind": 4,
+      "addend": -4,
+      "width": 4,
+      "symbol": ".text._ZN18market_constructor7collect17hcffd07d7ec394a64E",
+      "referenced_bytes": "554157415641554154534883ec3848897c243048c704240000000048c7442408080000004c8b6e284889742418488b6e3048c7442410000000004939ed0f848c000000b8080000004531e44531ffeb2246883438660f28442420f2420f1144380849ffc44c896424104983c7104839eb7460470fb6743d004b8d1c2f4883c310f2430f10443d080f140500000000488b4c241848895928660f5c0500000000660f28c8660f15c8f20f58c8f20f5e0d00000000660f294c24204c3b242475914889e7ff1500000000488b442408eb814531e4488b4c2418488339007475488b4108483b4110736b48ffc0488941080fb65918f20f104120660f294424204c3b242475094889e7ff1500000000660f284c24200f140d00000000660f5c0d00000000660f28c1660f15c1f20f58c1f20f5e0500000000488b4424084c89e148c1e104881c08f20f1144080849ffc44c89642410488b442410488b4c2430488941100f1004240f11014883c4385b415c415d415e415f5dc3eb004889c3488b34244885f67414488b7c240848c1e604ba08000000ff15000000004889dfe800000000"
+    }
+  ],
+  "comparison": {
+    "bytes": 98,
+    "raw_equal_bytes": 86,
+    "relocation_bytes": 12,
+    "non_relocation_differences": 0,
+    "bindings": {
+      ".rodata._ZN18market_constructor6market4HEAD17h36d368fbfd51afacE": 6571048,
+      ".text._ZN18market_constructor7collect17hcffd07d7ec394a64E": 49177696
+    }
+  },
+  "collector_identity": false,
+  "registered_fdes": 0,
+  "registered_bytes": 0,
+  "claim": "constructor-only candidate; collector equivalence unresolved",
+  "collector_source_bytes": 416,
+  "collector_target_bytes": 820
+}

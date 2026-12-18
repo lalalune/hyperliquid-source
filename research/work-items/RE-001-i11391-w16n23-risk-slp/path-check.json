@@ -1,0 +1,28 @@
+[
+  {
+    "prefix": ".isolated-a-",
+    "exit": 0,
+    "packet_files": [
+      "calibration.rs",
+      "observations.json",
+      "probe.rs",
+      "replay.py",
+      "tests.rs"
+    ],
+    "comparison": "Python exact equality of all raw function bytes and relocation records with saved observations; no crate-hash-only check",
+    "artifact": "hardlink of authenticated target; static read only"
+  },
+  {
+    "prefix": ".isolated-longer-absolute-path-b-",
+    "exit": 0,
+    "packet_files": [
+      "calibration.rs",
+      "observations.json",
+      "probe.rs",
+      "replay.py",
+      "tests.rs"
+    ],
+    "comparison": "Python exact equality of all raw function bytes and relocation records with saved observations; no crate-hash-only check",
+    "artifact": "hardlink of authenticated target; static read only"
+  }
+]

@@ -1,0 +1,11 @@
+$ python3 names.py verify
+functions that reference a socket2 panic location: 0x2e6ba40, 0x2e7db50
+  0x2e6ba40 ['/home/ubuntu/hl/code_Mainnet/z_vendor/socket2-0.5.7/src/sockref.rs:89']
+  0x2e7db50 ['/home/ubuntu/hl/code_Mainnet/z_vendor/socket2-0.4.10/src/socket.rs:105', 'z_forks/hyper-fork/src/client/connect/http.rs:648', 'z_forks/hyper-fork/src/client/connect/http.rs:681', 'z_forks/hyper-fork/src/client/connect/http.rs:687', 'z_forks/hyper-fork/src/client/connect/http.rs:693']
+0x5c68520 release 0.5.7 call sites ['0x2e6bff2'] callers ['0x2e6ba40']
+0x5c68610 release 0.4.10 call sites ['0x2e7dc70'] callers ['0x2e7db50']
+
+$ python3 tests/test_node115_socket2_version_callers.py
+Ran 2 tests in 2.048s
+
+OK

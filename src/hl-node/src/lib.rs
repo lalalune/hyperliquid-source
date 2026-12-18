@@ -24,6 +24,7 @@ mod ledgers;
 mod isolated_margin;
 pub mod leverage;
 pub mod loopback_sync;
+pub mod multi_sig_users;
 mod modify;
 #[cfg(unix)]
 pub mod offline;

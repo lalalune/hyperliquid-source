@@ -6,11 +6,11 @@ compiled functions with complete functions of hl-node #115 (SHA-256 `a6e2897c...
 
 | Result | Count |
 |---|---|
-| Complete functions equal outside relocation fields | 178 (138,690 bytes) |
-| Bytes also equal without masking | 128,633 |
-| Distinct compiled bodies | 91 |
-| Functions where several K, V pairs compile to the same code | 40 |
-| Callees whose own compiled body was compared / is equal | 1,036 / 800 |
+| Complete functions equal outside relocation fields | 187 (145,516 bytes) |
+| Bytes also equal without masking | 134,901 |
+| Distinct compiled bodies | 95 |
+| Functions where several K, V pairs compile to the same code | 46 |
+| Callees whose own compiled body was compared / is equal | 1,091 / 840 |
 
 Each function has the length of a complete `.eh_frame` function, the same bytes outside its relocation fields, and
 operands that name the right kind of object: constants, strings and jump tables are compared by content, calls must land
@@ -28,6 +28,9 @@ saved bodies and checks that one flipped byte per function is rejected; the oper
 - `callee_bodies` says how many called functions were also compiled here and how many of those are equal to the function
   the target calls. A callee that is not equal means that the value reader is not finished. It is not credited here, and the
   value type named in the symbol is then provisional.
+- `OrderCore.sz` is `Option<Sz>` as in `RE-008-fam-a-order-decoders`, whose `TriggerOrder` reader is equal to the one
+  these map readers call.
+- The `Hint` value enum has the variants of `KeywordHint`; the target reads it under the serde name `Hint`.
 - `Hip3SubDeployerActionVariant` in the harness has placeholder variant names.
 - The final link ignores unresolved jemalloc symbols. The linked program is not used, only the post-ThinLTO objects.
 

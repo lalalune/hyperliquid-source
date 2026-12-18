@@ -1,0 +1,73 @@
+Full make test started, then stopped during its 3443-file suite. No full-suite pass claimed.
+Initial catalogue attempts rejected missing evidence pins; both record and source pins were added before successful regeneration.
+
+$ make verify
+python3 tools/artifacts.py verify
+SHA-256 OK: artifacts/keys/pub_key.asc
+SHA-256 OK: artifacts/node/115/hl-node
+SHA-256 OK: artifacts/node/115/hl-node.asc
+SHA-256 OK: artifacts/node/115/node_metadata.json
+SHA-256 OK: artifacts/visor/captured/hl-visor
+SHA-256 OK: artifacts/visor/captured/hl-visor.asc
+Valid signature: artifacts/node/115/hl-node
+Valid signature: artifacts/visor/captured/hl-visor
+Pinned upstream binary, signature and public key match.
+python3 tools/verify_imports.py
+Verified 39 imported files and all pinned source repositories.
+python3 tools/verify_packets.py
+Verified 11244 evidence-packet manifests and 83868 entries (2 grandfathered rows reference no committed file).
+
+$ targeted tests and prior receipt selection replay
+
+[1/2] test_byte_progress_snapshot.py
+test_changed_source_is_reauthenticated_on_next_invocation (test_byte_progress_snapshot.EvidenceSnapshotTests.test_changed_source_is_reauthenticated_on_next_invocation) ... ok
+test_duplicate_artifact_manifest_path_is_rejected (test_byte_progress_snapshot.EvidenceSnapshotTests.test_duplicate_artifact_manifest_path_is_rejected) ... ok
+test_duplicate_component_id_is_rejected (test_byte_progress_snapshot.EvidenceSnapshotTests.test_duplicate_component_id_is_rejected) ... ok
+test_repeated_source_is_authenticated_once_in_one_invocation (test_byte_progress_snapshot.EvidenceSnapshotTests.test_repeated_source_is_authenticated_once_in_one_invocation) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 16.206s
+
+OK
+
+[2/2] test_byte_window_overlaps.py
+test_empty_window_is_not_a_clean_report (test_byte_window_overlaps.ByteWindowOverlapsTests.test_empty_window_is_not_a_clean_report) ... ok
+test_inverted_window_is_not_a_clean_report (test_byte_window_overlaps.ByteWindowOverlapsTests.test_inverted_window_is_not_a_clean_report) ... ok
+test_listed_shard_is_counted (test_byte_window_overlaps.ByteWindowOverlapsTests.test_listed_shard_is_counted) ... ok
+test_missing_worktree_registry_is_not_a_clean_report (test_byte_window_overlaps.ByteWindowOverlapsTests.test_missing_worktree_registry_is_not_a_clean_report) ... ok
+test_unknown_revision_is_not_a_clean_report (test_byte_window_overlaps.ByteWindowOverlapsTests.test_unknown_revision_is_not_a_clean_report) ... ok
+test_unlisted_shard_file_is_not_counted (test_byte_window_overlaps.ByteWindowOverlapsTests.test_unlisted_shard_file_is_not_counted) ... ok
+test_valid_revision_and_worktree_still_report_clean (test_byte_window_overlaps.ByteWindowOverlapsTests.test_valid_revision_and_worktree_still_report_clean) ... ok
+
+----------------------------------------------------------------------
+Ran 7 tests in 0.320s
+
+OK
+
+Isolated unittest discovery: 2 files attempted; 0 failed.
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  node #115
+Verified 12 selected unwind extents, 5 relocations, 38 code windows, 8 data windows and 3 comparator corruption controls.
+
+$ make reproduce
+python3 tools/reproduce.py
+SHA-256 OK: artifacts/keys/pub_key.asc
+SHA-256 OK: artifacts/node/115/hl-node
+SHA-256 OK: artifacts/node/115/hl-node.asc
+SHA-256 OK: artifacts/node/115/node_metadata.json
+SHA-256 OK: artifacts/visor/captured/hl-visor
+SHA-256 OK: artifacts/visor/captured/hl-visor.asc
+Valid signature: artifacts/node/115/hl-node
+Valid signature: artifacts/visor/captured/hl-visor
+Pinned upstream binary, signature and public key match.
+Reproduced hl-node-115 inventory.
+Reproduced hl-visor inventory.
+
+$ python3 tools/byte_window_overlaps.py
+
+$ make catalogue
+python3 tools/catalogue.py
+Catalogue and progress tables regenerated.
+
+$ make catalogue-check
+python3 tools/catalogue.py --check
+Catalogue and progress tables match pinned inputs.

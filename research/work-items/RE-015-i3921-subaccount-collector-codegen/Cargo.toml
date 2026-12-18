@@ -1,0 +1,14 @@
+[package]
+name = "node115-subaccount-collector-probe"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+publish = false
+
+[lib]
+path = "candidate.rs"
+
+[workspace]
+
+[lints.rust]
+unexpected_cfgs = { level = "warn", check-cfg = ['cfg(slice_input)', 'cfg(borrow_capture)'] }

@@ -1,0 +1,10 @@
+Initial replay: O0/O3 each passed 3780 numeric/layout cases plus 2 invalid-helper-result controls.
+The required mutant rejection assertion failed for: let mut sum = -0.0; -> let mut sum = 0.0;
+This survives and is retained explicitly on every final replay. No sensitivity claim is made.
+Second replay: O0/O3 each passed 5040 numeric/layout cases plus 2 invalid-helper-result controls.
+The required mutant rejection assertion failed for: physical.wrapping_sub(capacity) -> 0.
+Cause: initial ring head 5/capacity 7 only wrapped to zero, and entries had identical sample payloads.
+Correction: head 6/capacity 7 covers two wrapped positions, with nonselected entries empty.
+Additional test coverage: multi-key leaves and explicit empty tree/deque containers.
+Third record run stopped on an unjustified assertion that an incoming direct E8 call must exist. Exhaustive .text E8 candidate scan found none. Replay now preserves that negative finding and records address relocations separately; no incoming call is claimed.
+Final-record attempt still rejected the ring-wrap control: inspection found the intended nonselected-empty change had applied to tree fixtures but missed a rustfmt-wrapped deque assignment. Added the missing deque fixture selection explicitly; replay remains required.

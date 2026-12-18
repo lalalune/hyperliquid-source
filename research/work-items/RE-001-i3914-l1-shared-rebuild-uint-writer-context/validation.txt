@@ -1,0 +1,35 @@
+Linux x86-64; rustc 1.95.0 (59807616e1fa2540724bfbac14d7976d7e4a3860), LLVM 22.1.2.
+Python 3.12.3; Capstone 5.0.7; pyelftools 0.33; GNU binutils 2.42.
+Target SHA-256 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301.
+
+make doctor verify >work/w40/doctor-verify.log 2>&1
+PASS: native inspection availability; authenticated artifacts and signatures;
+39 imported files/source pins; 10893 packet manifests / 80019 entries.
+
+make reproduce >work/w40/reproduce.log 2>&1
+PASS: reproduced hl-node-115 and hl-visor inventories; no inventory edits.
+
+python3 research/work-items/RE-001-i3914-l1-shared-rebuild-uint-writer-context/replay.py
+PASS: fresh locked offline build and four tests each in debug/release.
+Expected comparison result remains EXTENT MISMATCH (598 source / 626 target).
+Seven record controls, three structural controls and four compiled mutants reject.
+Mutants compile successfully and fail the expected boundary test (Cargo exit 101).
+No captured code executed or emulated; no new byte identity or gate credit.
+
+Isolated roots (relative to assigned repository):
+work/w40/isolate-a
+work/w40/isolate-longer-absolute-root-b
+Each contains only this packet, five required vendor packages, two parsers,
+and a copy of the authenticated target. From EACH root, no arguments:
+python3 research/work-items/RE-001-i3914-l1-shared-rebuild-uint-writer-context/replay.py
+Both exited 0. Their exact final output:
+PASS: target 626 bytes, compiler 598 bytes; EXTENT MISMATCH, zero masks/credit
+PASS: debug/release four tests each; 7 record-corruption controls; full target digest/FDE/CFG/xrefs
+PASS: three structural corruptions rejected; four compiled semantic mutants failed boundary tests
+OPEN: native helper ABI and allocation refusal in concrete candidate; no node execution or identity claim
+
+Final make verify >work/w40/final-verify.log 2>&1: PASS.
+Verified 10894 manifests / 80034 entries; 39 imported files and source pins.
+sha256sum -c packet/MANIFEST.sha256: PASS (15 entries).
+git diff --cached --check: PASS.
+Full make test and catalogue remain coordinator-owned; no gate changes.

@@ -1,0 +1,26 @@
+Reference HEAD: 75ac873a2a21732445f18a81b10253ae1b1e398e
+make doctor verify > work/w15n10/doctor-verify.log 2>&1
+  doctor passed; verify failed, existing l1_map.rs packet mismatch (see authoring.txt).
+make reproduce > work/w15n10/reproduce.log 2>&1
+  passed.
+python3 research/work-items/RE-008-i3926-consensus-rebuild-key-fill/replay.py
+  PASS (offline.log): full 144-byte resolved equality, 148 comparison controls,
+  three Rust tests at opt-level 0 and 3, three rejected compiled Rust mutants.
+python3 -O research/work-items/RE-008-i3926-consensus-rebuild-key-fill/replay.py
+  PASS, same retained observations.
+Isolated path validation (fresh directories, no shared source crate):
+  Python shutil.copy2 each packet file into
+    work/w15n10/isolated-a/research/work-items/RE-008-i3926-consensus-rebuild-key-fill/
+    work/w15n10/different-absolute-path-b/research/work-items/RE-008-i3926-consensus-rebuild-key-fill/
+  os.link authenticated artifacts/node/115/hl-node into each root at the same
+  relative artifact path. Python compared every copied packet file SHA-256.
+  From each isolated root, execute python3 <absolute-packet-path>/replay.py.
+  Both PASS with identical retained report and fresh object hashes. No shared
+  source, Git history, registry, or machine-specific Cargo paths are needed.
+make doctor verify > work/w15n10/final-doctor-verify.log 2>&1
+  doctor passed; verify failed at same pre-existing l1_map.rs packet mismatch.
+(cd research/work-items/RE-008-i3926-consensus-rebuild-key-fill && sha256sum -c MANIFEST.sha256)
+  PASS.
+git diff --check
+  PASS.
+Coordinator owns full-suite and catalogue checks; neither was run here.

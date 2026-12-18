@@ -10,6 +10,8 @@ Relocation fields of `placed.bin` hold destinations decoded from #115 operands (
 | Key | Starts | Bytes each | Owner | Compiled function |
 | --- | --- | ---: | --- | --- |
 | `g94` | `0x2c8eb50`, `0x562a3a0` | 94 | foundation / rust-core | `drop_in_place::<core::array::Guard<Vec<[u64; 2]>>>` |
+| `a280` | `0x2ca1b80` | 280 | node-runtime | `drop_in_place` of an async fn state machine (layout stand-in) |
+| `b280` | `0x2ac6e40` | 280 | node-runtime | `drop_in_place` of an async block future holding a stream (layout stand-in) |
 
 ## g94: array clone unwind guard
 - Observation: `0x2c8eb50` is called once, from the landing pad of `0x2ceb900`, which clones three `Vec`s of 16-byte
@@ -22,3 +24,42 @@ Relocation fields of `placed.bin` hold destinations decoded from #115 operands (
 - Unknown: the real element type (any 16-byte, 8-aligned type without drop glue gives this code) and the owner of the
   callers (`0x2ceb900` is on the assets part lists, `0x5644710` on vendored-crates). The glue is core code, so it is
   registered as `foundation` / `rust-core`. The clone `0x2ceb900` itself is not matched here (compiled 466 bytes vs 470).
+
+## a280: async fn state machine drop glue
+- Observation: `0x2ca1b80` (280 bytes, one FDE) is called four times, all from `0x2cde430` (10,657 bytes; owners.tsv
+  marks both node-runtime, and the caller holds `node/src/hl_node.rs` panic locations). It switches on the state byte
+  at `+0x71`: state 0 frees an `Option<String>` at `+0`; state 3 calls the glue `0x2c901a0` on `+0x78`; state 4
+  runs the inlined glue of a nested future at `+0x78` (its state byte at `+0xd0`: 0 frees an `Option<String>` at
+  `+0x90`, 3 calls `0x2ca1ca0` and 4 calls `0x2ca3ab0` on `+0xd8`) and clears the drop flag at `+0x74`. States 3 and
+  4 then free the `Option<String>` at `+0x48` when its drop flag at `+0x73` is set.
+- Compiled: `probes::a280::outer`, an async fn whose layout reproduces those offsets: upvars `Option<String>`,
+  `[u64; 6]` and `bool` (the bool sits before the state byte because its niche is larger), a saved
+  `Option<String>` that may be moved before the first await, and a nested async fn whose first upvar is a
+  24-byte value with a larger niche than `Option<String>` (so the string lands at `+0x18`). The drop flags at
+  `+0x73` and `+0x74` come out in that order only when the saved string has a maybe-moved `Drop` before the nested
+  future argument does (a conditional reassignment after the first await). Every byte outside the relocation
+  fields equals node 115.
+- Inference: these types are stand-ins chosen to reproduce the layout and drop flags; the real node types and
+  the futures behind `0x2c901a0`, `0x2ca1ca0` and `0x2ca3ab0` are unknown. Their compiled stand-in bodies are
+  not node 115 code, so `verify.py` does not compare direct callees for this row (`STANDIN_CALLEES`).
+- Unknown: which `hl_node.rs` async fn this is.
+
+## b280: async block future holding a stream
+- Observation: `0x2ac6e40` (280 bytes, one FDE) is called from `0x2ad7140` and `0x2ac4d80` (owners.tsv: node-runtime) and
+  from `0x2a94e10` (owner unknown); owners.tsv itself has no owner for it. The callers hold `node/src/gossip_config.rs` and
+  `net_utils` panic locations. State byte `+0x8db`: state 0 drops a value at `+0x98` (a `String` whose capacity word also
+  carries the niche of the whole value: negative means no payload) followed by an enum at `+0xb0` (three variants:
+  two `Vec`s of 72-byte elements at `+0xb8`/`+0xd0`, a dataful variant dropped by `0x2ac9060`, a 0x1830-byte box), then
+  tail-calls the `net_utils` stream glue `0x2ab9750` on `+0`. State 3 calls `0x2a962a0` on the future at `+0x1e0` and
+  clears the drop flag at `+0x8dc`.
+- Compiled: `probes::b280::outer` returns an `async move` block that captures an enum `C { A(String, E), N1, N2 }`,
+  a 152-byte stream stand-in and three bools, rebinds the stream as a local, keeps 248 Copy bytes across the await
+  and awaits `inner(stream, string, e)` when `c` is `C::A`. Layout facts that the bytes required: the bools sit
+  between the awaitee and the state byte; `E` takes its niche from a 56-byte dataful variant whose first word is a
+  `Vec` capacity that already carries one niche value (so the other variants start at `0x8000000000000001`); an
+  `async fn` (instead of a block) saves a second copy of the matched value; a plain `Option` gives the
+  `neg/jo` test instead of `test/js`; capturing `c` before the stream fixes the drop order. Every byte outside the
+  relocation fields equals node 115.
+- Inference: stand-in types only; the node types, the awaited future (`0x2a962a0`) and the stream are unknown here.
+  The callees are stand-ins, so `verify.py` does not compare them (`STANDIN_CALLEES`). Owner: attributed to
+  node-runtime from the two node-runtime callers and their `gossip_config.rs` locations; not proved.

@@ -28,11 +28,19 @@ import byte_progress  # noqa: E402
 TARGET = ROOT / "artifacts/node/115/hl-node"
 TARGET_SHA256 = "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
 CORE = ("foundation", "rust-core")
+# Probes whose direct callees are opaque stand-ins (their bodies are not #115 code).
+STANDIN_CALLEES = {"a280", "b280"}
 # (key, mangled-name regex, size, (component, dependency), label, addresses)
 SPEC = [
     ("g94", r"^_ZN4core3ptr\d+drop_in_place\$LT\$core\.\.array\.\.Guard\$LT\$alloc\.\.vec\.\.Vec\$LT\$\$u5b\$u64", 94, CORE,
      "core drop_in_place::<core::array::Guard<Vec<T>>> (array clone unwind guard; T a 16-byte Copy stand-in)",
      (0x2c8eb50, 0x562a3a0)),
+    ("a280", r"^_ZN4core3ptr\d+drop_in_place\$LT\$probes\.\.a280\.\.outer\.\.\$u7b\$\$u7b\$closure", 280,
+     ("node-runtime", None), "drop_in_place of an async fn state machine (nested async fn inlined; layout stand-in)",
+     (0x2ca1b80,)),
+    ("b280", r"^_ZN4core3ptr\d+drop_in_place\$LT\$probes\.\.b280\.\.outer\.\.\$u7b\$\$u7b\$closure", 280,
+     ("node-runtime", None), "drop_in_place of an async block future holding a stream (layout stand-in)",
+     (0x2ac6e40,)),
 ]
 
 
@@ -170,6 +178,9 @@ def callees(elf, records, tgt):
     syms = dict((n, (v, z)) for n, k, shn, v, z in elf.symbols() if k == 2 and z)
     out = []
     for r in records:
+        if r['key'] in STANDIN_CALLEES:
+            out.append('%x: direct callees are opaque stand-ins, not compared' % r['start'])
+            continue
         for x, d in zip(r['relocations'], r['destinations']):
             if x['kind'] in (9, 41, 42):
                 continue

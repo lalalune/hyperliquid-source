@@ -318,8 +318,8 @@
     },
     {
       "id": "node115-fp-w4-2745310",
-      "label": "AccountOverride::FieldVisitor::visit_str (JSON)",
-      "component": "evm-rpc",
+      "label": "alloy_rpc_types_eth AccountOverride::FieldVisitor::visit_str (JSON)",
+      "component": "foundation",
       "target": "node115",
       "start": 41177872,
       "end": 41178226,
@@ -359,7 +359,9 @@
             "relocations"
           ]
         }
-      }
+      },
+      "dependency": "vendored-crates",
+      "dependency_identity": "vendored-crates:alloy_rpc_types_eth"
     },
     {
       "id": "node115-fp-w4-29aee50",
@@ -6476,6 +6478,167 @@
           2,
           "compiler",
           "fields"
+        ]
+      }
+    },
+    {
+      "id": "node115-fp-i3922-slicec-cleanup-29e6c60",
+      "label": "evm-rpc nested archive-read cleanup: cleanup_block_by_hash",
+      "component": "evm-rpc",
+      "target": "node115",
+      "start": 43936864,
+      "end": 43936901,
+      "target_body_sha256": "c3e839db1133d0e4d1724b23fa671b67650a0a8e9f21cc7da61c1303613903b5",
+      "source": {
+        "path": "research/work-items/RE-011-i3922-slicec-nested-read-cleanup/bodies.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "length": 37,
+        "body_sha256": "94a204a54b81bb6d8a4a293a6b25fe536efa46aec5d18fe7c010e67bea7d80b9"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Complete node #115 .eh_frame FDE and complete rustc 1.95.0 object symbol; external archive-point cleanup binding verified without placing operands",
+      "evidence": "research/work-items/RE-011-i3922-slicec-nested-read-cleanup/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-011-i3922-slicec-nested-read-cleanup/records.json",
+        "pointer": [
+          "records",
+          0,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-fp-i3922-slicec-cleanup-29e6db0",
+      "label": "evm-rpc nested archive-read cleanup: cleanup_transaction_by_hash",
+      "component": "evm-rpc",
+      "target": "node115",
+      "start": 43937200,
+      "end": 43937237,
+      "target_body_sha256": "219b2afb98be3bb99f396f1ea6d8bc759f681543fced41b72f213df4d5c7f74f",
+      "source": {
+        "path": "research/work-items/RE-011-i3922-slicec-nested-read-cleanup/bodies.bin",
+        "encoding": "binary",
+        "offset": 37,
+        "length": 37,
+        "body_sha256": "68cdc0a7fbebd6fbb8ce8338f0dbe30754b6a23d8aed3081098c3b54a4051b28"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Complete node #115 .eh_frame FDE and complete rustc 1.95.0 object symbol; external archive-point cleanup binding verified without placing operands",
+      "evidence": "research/work-items/RE-011-i3922-slicec-nested-read-cleanup/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-011-i3922-slicec-nested-read-cleanup/records.json",
+        "pointer": [
+          "records",
+          1,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-fp-i3922-slicec-cleanup-29e7470",
+      "label": "evm-rpc nested archive-read cleanup: cleanup_count_by_hash",
+      "component": "evm-rpc",
+      "target": "node115",
+      "start": 43938928,
+      "end": 43938965,
+      "target_body_sha256": "46e2200b4106eaf2aea2dc29f3f254a593a8eb90433cf9353a3cfd4c806b20e5",
+      "source": {
+        "path": "research/work-items/RE-011-i3922-slicec-nested-read-cleanup/bodies.bin",
+        "encoding": "binary",
+        "offset": 74,
+        "length": 37,
+        "body_sha256": "610d5008388f6744dcf7d018036268300fc9252a5a59bb149a700ee946131223"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Complete node #115 .eh_frame FDE and complete rustc 1.95.0 object symbol; external archive-point cleanup binding verified without placing operands",
+      "evidence": "research/work-items/RE-011-i3922-slicec-nested-read-cleanup/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-011-i3922-slicec-nested-read-cleanup/records.json",
+        "pointer": [
+          "records",
+          2,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-fp-i3922-slicec-cleanup-29e7640",
+      "label": "evm-rpc nested archive-read cleanup: cleanup_indexed_by_hash",
+      "component": "evm-rpc",
+      "target": "node115",
+      "start": 43939392,
+      "end": 43939429,
+      "target_body_sha256": "e853dd61108d6efe54291afdffee7afe8ad4497489cb0dfb68da4c316510dbc2",
+      "source": {
+        "path": "research/work-items/RE-011-i3922-slicec-nested-read-cleanup/bodies.bin",
+        "encoding": "binary",
+        "offset": 111,
+        "length": 37,
+        "body_sha256": "5a44b27156edda162547d7cca05950a09d471fe79d8252304aa1a43dbb3818d9"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Complete node #115 .eh_frame FDE and complete rustc 1.95.0 object symbol; external archive-point cleanup binding verified without placing operands",
+      "evidence": "research/work-items/RE-011-i3922-slicec-nested-read-cleanup/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-011-i3922-slicec-nested-read-cleanup/records.json",
+        "pointer": [
+          "records",
+          3,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-fp-i3922-read-2a47710",
+      "label": "evm-rpc transactionCount read callback (0x2a47710)",
+      "component": "evm-rpc",
+      "target": "node115",
+      "start": 44332816,
+      "end": 44334499,
+      "target_body_sha256": "3e67416a746f1d37bd1f7eb7f3f2c29955f7bdd45231331d60683490725ff12d",
+      "source": {
+        "path": "research/work-items/RE-011-i3922-transaction-count-read/bodies.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "length": 1683,
+        "body_sha256": "d17d58500339d4fc2df311422d75815e8f844841fa9121d01c5920af126719b4"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Node #115 .eh_frame FDE 0x2a47710..0x2a47da3, direct lock handler calls, rustc 1.95.0 ThinLTO, five constants, two Once Locations and 60 LSDA bytes",
+      "evidence": "research/work-items/RE-011-i3922-transaction-count-read/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-011-i3922-transaction-count-read/records.json",
+        "pointer": [
+          "windows",
+          0,
+          "compiler",
+          "fields"
+        ]
+      }
+    },
+    {
+      "id": "node115-fp-i3922-slicec-optional-receipt-2316480",
+      "label": "evm-rpc optional receipt clone adapter (0x2316480)",
+      "component": "evm-rpc",
+      "target": "node115",
+      "start": 36791424,
+      "end": 36791530,
+      "target_body_sha256": "fb0216c3fe5b82b6d4997d850b0a0d46e0e6372fd6df96e49662cac808bc9859",
+      "source": {
+        "path": "research/work-items/RE-011-i3922-slicec-optional-receipt/body.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "length": 106,
+        "body_sha256": "f5fcfbbea6922c9849a1968b27d85af5a5282dbb5da42745e70886c6b6c59023"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Complete Node #115 .eh_frame FDE, receipt caller, full rustc 1.95.0 symbol and one-to-one external clone binding",
+      "evidence": "research/work-items/RE-011-i3922-slicec-optional-receipt/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-011-i3922-slicec-optional-receipt/records.json",
+        "pointer": [
+          "relocations"
         ]
       }
     }

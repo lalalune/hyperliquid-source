@@ -1,0 +1,30 @@
+Initial replay inspection failure (no check bypassed):
+Traceback (most recent call last):
+  File "/home/user/jobs/6/research/work-items/RE-010-i3917-bridge-rebuild-native-tail-sequence/replay.py", line 197, in <module>
+    if __name__=='__main__':main()
+                            ^^^^^^
+  File "/home/user/jobs/6/research/work-items/RE-010-i3917-bridge-rebuild-native-tail-sequence/replay.py", line 178, in main
+    obj=object_record(W/'a/bridge_tail_dispatch.o',target)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/user/jobs/6/research/work-items/RE-010-i3917-bridge-rebuild-native-tail-sequence/replay.py", line 84, in object_record
+    else:raise AssertionError(name)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError
+
+Corrected unnamed ELF section-symbol resolution; successful record:
+{"comparison": "conditional-relocation-placement", "comparison_controls": 362, "fixtures": 2259, "integrity_controls": 391, "mutant_rejections": {"little-endian-count": 675, "missing-array-word": 840, "skip-raw-tail": 1122, "static-tail-recursion": 840, "wrapping-tail-offset": 27}, "overflow_cases": 75, "raw_equal": false, "relocations": 15, "source_length": 370, "target_length": 370, "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301", "two_builds_identical": true}
+
+Baseline make doctor verify: make doctor passed; verify failed at
+verify_packets: Packet file digest mismatch: ../../../src/node115-base/src/l1_map.rs
+make reproduce: passed hl-node-115 and hl-visor inventory reproduction.
+
+Final mutable-helper reborrow candidate, same complete comparison and controls:
+{"comparison": "conditional-relocation-placement", "comparison_controls": 362, "fixtures": 2259, "integrity_controls": 391, "mutant_rejections": {"little-endian-count": 675, "missing-array-word": 840, "skip-raw-tail": 1122, "static-tail-recursion": 840, "wrapping-tail-offset": 27}, "overflow_cases": 75, "raw_equal": false, "relocations": 15, "source_length": 370, "target_length": 370, "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301", "two_builds_identical": true}
+
+No-argument final-source replay at /home/user/jobs/6: PASS
+No-argument isolated replay at /home/user/jobs/6/work/bridge32-next-isolated-final:
+{"comparison": "conditional-relocation-placement", "comparison_controls": 362, "fixtures": 2259, "integrity_controls": 391, "mutant_rejections": {"little-endian-count": 675, "missing-array-word": 840, "skip-raw-tail": 1122, "static-tail-recursion": 840, "wrapping-tail-offset": 27}, "overflow_cases": 75, "raw_equal": false, "relocations": 15, "source_length": 370, "target_length": 370, "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301", "two_builds_identical": true}
+
+Independent Python per-file path-drift checks and cross-root object hashes: PASS
+Source-corruption manifest rejection before artifact access: PASS
+Final make doctor verify: same existing l1_map.rs manifest failure; no bypass.

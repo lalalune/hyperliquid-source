@@ -72,7 +72,7 @@ def type_users(g, types):
     return {s: name for (s, name), hit in coverage(g, types).items() if hit >= COVER * len(types[name])}
 
 
-def classify(g, registered, frontier, leads, types=None):
+def classify(g, registered, frontier, leads, types=None, generics=None):
     """registered: consensus windows. frontier: other registered starts. leads: extra rows to place."""
     users = sorted({s for t in g.data_users if t in g.rel for s in g.data_users[t]})
     source = {s for s in users if any(p.startswith(OWN) for p in paths(g, s)[0])}
@@ -101,6 +101,9 @@ def classify(g, registered, frontier, leads, types=None):
         first, _ = paths(g, s)
         if rows.get(s, "caller-only") in UNDECIDED and all(p.startswith((OWN,) + SHARED) for p in first):
             rows[s] = "type-strings"
+    helpers = generics if generics is not None else column("generics.tsv")
+    for s in [s for s, c in rows.items() if c in ("caller-only", "lead") and g.calls.get(s, set()) & helpers]:
+        rows[s] = "generic-instance"
     return rows
 
 
@@ -134,6 +137,7 @@ def controls(g, registered, frontier, leads, rows):
     other = copy(g)
     other.callers_of = {**g.callers_of, inner: g.callers_of[inner] | {outside}}
     yield "caller outside consensus", classify(other, registered, frontier, leads).get(inner) != rows[inner]
+    yield "generic helper withheld", classify(g, registered, frontier, leads, generics=set()) != rows
     yield "variant names withheld", classify(g, registered, frontier, leads, {"none": ["\0"]}) != rows
 
 
@@ -202,6 +206,10 @@ def main():
             if hit >= 5:
                 print("variant names", name, hex(s), f"{hit}/{len(types[name])}", rows.get(s, "-"),
                       "callers", ",".join(sorted(hex(c) for c in g.callers_of.get(s, ()))))
+        for helper in sorted(column("generics.tsv")):
+            users = g.callers_of.get(helper, set())
+            print("generic", hex(helper), "callers", len(users), "undecided rows", sum(rows.get(u) == "generic-instance" for u in users),
+                  "registered elsewhere", len(users & frontier), "registered consensus", len(users & registered))
         for name, rejected in controls(g, registered, frontier, leads, rows):
             print("control", name, "rejected" if rejected else "ACCEPTED")
             same &= rejected

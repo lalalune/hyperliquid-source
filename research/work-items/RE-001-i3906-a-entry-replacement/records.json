@@ -1,0 +1,245 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "component": "foundation",
+  "total_function_windows": null,
+  "identity": false,
+  "credited_windows": 0,
+  "records": [
+    {
+      "start": 37883920,
+      "end": 37884427,
+      "comparison_mode": "extent-mismatch",
+      "source_va": 183904,
+      "source_length": 475,
+      "source_sha256": "6396da43f2551627e29de1690516b81cb20cec049dd8c9661bd131a6a5c7c62c",
+      "source_fields": [
+        [
+          102,
+          4
+        ],
+        [
+          288,
+          4
+        ],
+        [
+          392,
+          4
+        ],
+        [
+          432,
+          2
+        ],
+        [
+          439,
+          2
+        ],
+        [
+          450,
+          9
+        ],
+        [
+          463,
+          4
+        ],
+        [
+          471,
+          4
+        ]
+      ],
+      "source_destinations": [
+        183424,
+        184384,
+        181648,
+        117256,
+        730840,
+        757416,
+        184384,
+        722512
+      ],
+      "source_symbols": [
+        "alloc::collections::btree::map::entry::VacantEntry<K,V,A>::insert_entry",
+        "core::ptr::drop_in_place<(alloc::string::String,alloc::string::String,core::option::Option<alloc::string::String>,alloc::vec::Vec<alloc::string::String>,u64,u64)>",
+        "alloc::collections::vec_deque::VecDeque<T,A>::insert_mut",
+        "",
+        "",
+        "",
+        "core::ptr::drop_in_place<(alloc::string::String,alloc::string::String,core::option::Option<alloc::string::String>,alloc::vec::Vec<alloc::string::String>,u64,u64)>",
+        ""
+      ],
+      "source_unwind": {
+        "fde": "500000008c0100007c520100db01000004bf910000410e10420e18420e20420e28420e30410e38440eb00183078c068d058e048f0386020394010e38410e30420e28420e20420e18420e10410e08410eb0010000",
+        "cie": "1c00000000000000017a504c5200017810079b612c0a001b1b0c070890010000",
+        "lsda": "ffff011000ad030000ad0319c80300c603150000"
+      },
+      "helper_observations": [
+        {
+          "target_va": 40757664,
+          "source_va": 183424,
+          "source_symbol": "alloc::collections::btree::map::entry::VacantEntry<K,V,A>::insert_entry",
+          "target_length": 473,
+          "source_length": 473,
+          "source_sha256": "e88d11d836aa6bbc68746d0152aec3a565857b903ba058d1c409b4c9c2233d9d",
+          "fields": [
+            [
+              73,
+              4
+            ],
+            [
+              110,
+              9
+            ],
+            [
+              394,
+              9
+            ],
+            [
+              403,
+              2
+            ],
+            [
+              410,
+              2
+            ],
+            [
+              421,
+              9
+            ],
+            [
+              436,
+              4
+            ],
+            [
+              444,
+              4
+            ],
+            [
+              450,
+              9
+            ],
+            [
+              461,
+              4
+            ],
+            [
+              469,
+              4
+            ]
+          ],
+          "shape_agrees": true
+        },
+        {
+          "target_va": 37975680,
+          "source_va": 184384,
+          "source_symbol": "core::ptr::drop_in_place<(alloc::string::String,alloc::string::String,core::option::Option<alloc::string::String>,alloc::vec::Vec<alloc::string::String>,u64,u64)>",
+          "target_length": 189,
+          "source_length": 189,
+          "source_sha256": "3e77ef7a53fe0f4c3921631b763c6f3e5dc77859aa73101f5e9c893b729138ed",
+          "fields": [
+            [
+              28,
+              9
+            ],
+            [
+              49,
+              9
+            ],
+            [
+              75,
+              9
+            ],
+            [
+              99,
+              9
+            ],
+            [
+              175,
+              9
+            ]
+          ],
+          "shape_agrees": true
+        },
+        {
+          "target_va": 38523824,
+          "source_va": 181648,
+          "source_symbol": "alloc::collections::vec_deque::VecDeque<T,A>::insert_mut",
+          "target_length": 322,
+          "source_length": 321,
+          "source_sha256": "2cb2f5f1b3f7c5cc42bbf76a10e9c31f95e4e42551f3fcdba453993ce352f961",
+          "fields": [
+            [
+              42,
+              4
+            ],
+            [
+              113,
+              4
+            ],
+            [
+              166,
+              4
+            ],
+            [
+              278,
+              2
+            ],
+            [
+              285,
+              2
+            ],
+            [
+              296,
+              9
+            ],
+            [
+              309,
+              4
+            ],
+            [
+              317,
+              4
+            ]
+          ],
+          "shape_agrees": false
+        }
+      ],
+      "caller": {
+        "start": 46429792,
+        "end": 46453481,
+        "call": 46446600,
+        "argument_setup_sha256": "dda8494911a0c6956fb09a95fe694a8f688c55e452021a85bf081c116a855f13"
+      },
+      "target_body_sha256": "5fc75849f3a0ae4010ff933a31dcfb1215c65894df8b042b7ed2734c1c5accac",
+      "target_destinations": [
+        40757664,
+        37975680,
+        38523824,
+        6218079,
+        105052912,
+        105772912,
+        37975680,
+        104794704
+      ],
+      "target_unwind": {
+        "fde": "5000000024b80c00e4813101fb01000004330f11ff410e10420e18420e20420e28420e30410e38470ed00183078c068d058e048f03860203b1010e38410e30420e28420e20420e18420e10410e08410ed0010000",
+        "cie": "1c00000000000000017a504c5200017810079b11244b051b1b0c070890010000",
+        "lsda": "ffff011000cd030000cd0319e80300e603150000"
+      },
+      "callee_sha256": {
+        "0x26de9a0": "4eba57b2f9b77a9c4efc0fa26bfc0c900189588628e1e4f1c72c88f4c73a0c1e",
+        "0x2437680": "60e93b72a57cc973f499f7948919d9e46cad77489d819aed8b8d969f66af0b7b",
+        "0x24bd3b0": "1abb4301f397a3947c1d3bf32d647c8a6fe395f9bac947cfda3b9d52470f9d20",
+        "0x1680bd0": "6dc901ad3d8318c0ad4ea63c6cbcfbc96ed76f5d1a86ff705ecf54d6cf04c7b2"
+      },
+      "target_data": {
+        "message": "Out of bounds access",
+        "location": [
+          "base/src/l1_map/entry.rs",
+          64,
+          17
+        ],
+        "expect_failed": 23595984,
+        "sdallocx": 104193584
+      }
+    }
+  ]
+}

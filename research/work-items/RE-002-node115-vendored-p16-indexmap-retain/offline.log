@@ -1,0 +1,118 @@
+$ python3 research/work-items/RE-002-node115-vendored-p16-indexmap-retain/verify.py
+RE-002-node115-vendored-p16-indexmap-retain a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 rustc 1.95.0 (59807616e 2026-04-14) Python 3.12.3 pyelftools 0.33
+clean RUSTFLAGS='-Csymbol-mangling-version=v0 -Clink-arg=-Wl,--emit-relocs' cargo +1.95.0 build --release --offline --locked --quiet
+clean RUSTFLAGS='-Csymbol-mangling-version=v0 -Clink-arg=-Wl,--emit-relocs' cargo +1.95.0 build --release --offline --locked --quiet
+rejected opcode +0 - difference outside relocation fields at [0]
+rejected target +100 - difference outside relocation fields at [100]
+rejected target +3 - difference outside relocation fields at [3]
+rejected short - extent
+rejected 0x3ed2e10 body against 0x3ed3100 - difference outside relocation fields at [194, 195, 196, 197]
+rejected missing relocations - difference outside relocation fields at [33, 34, 35, 95]
+rejected wrong addend - relocation kind at +22
+0x3ed2e10 745 B: 667 raw equal, 665/665 outside 20 relocation fields equal
+   +33 type 4 <alloc::vec::Vec<indexmap::Bucket<hl_l1s_agerase_l1::User, alloc::collections::btree::set::BTreeSet<(hl_l1s_agerase_l1:: -> 0x3d96e50
+   +95 type 9 memset -> GOT 0x64df750 -> import memset
+   +183 type 9 <hashbrown::raw::RawTable<usize>>::reserve_rehash::<indexmap::map::core::insert_bulk_no_grow<hl_l1s_agerase_l1::User, hl -> GOT 0x64ea660 -> 0x3edbd80
+   +617 type 2 .data.rel.ro+1808 -> 0x647aa78 (.data.rel.ro)
+   +623 type 9 core::panicking::panic_const::panic_const_add_overflow -> GOT 0x64df520 -> 0x1681da0
+   +645 type 2 anon.17b95e10f885a651090b56096baf38c9.23.llvm.2403721578492917825 -> 0x647a958 (.data.rel.ro)
+   +651 type 9 core::panicking::panic_const::panic_const_add_overflow -> GOT 0x64df520 -> 0x1681da0
+   +658 type 2 anon.17b95e10f885a651090b56096baf38c9.22.llvm.2403721578492917825 -> 0x647a940 (.data.rel.ro)
+   +664 type 9 core::panicking::panic_const::panic_const_add_overflow -> GOT 0x64df520 -> 0x1681da0
+   +671 type 2 .rodata+19084 -> 0x7be6a4 (.rodata)
+   +678 type 2 .data.rel.ro+1424 -> 0x647a898 (.data.rel.ro)
+   +689 type 9 core::panicking::panic -> GOT 0x64df730 -> 0x1680e60
+   +696 type 2 .data.rel.ro+1832 -> 0x647aa90 (.data.rel.ro)
+   +702 type 9 core::panicking::panic_const::panic_const_add_overflow -> GOT 0x64df520 -> 0x1681da0
+   +709 type 2 .data.rel.ro+1784 -> 0x647aa60 (.data.rel.ro)
+   +715 type 9 core::panicking::panic_const::panic_const_sub_overflow -> GOT 0x64df848 -> 0x1681e40
+   +722 type 2 .data.rel.ro+1520 -> 0x647aa00 (.data.rel.ro)
+   +728 type 9 core::panicking::panic_const::panic_const_add_overflow -> GOT 0x64df520 -> 0x1681da0
+   +735 type 2 .data.rel.ro+1352 -> 0x647a9b8 (.data.rel.ro)
+   +741 type 9 core::panicking::panic_const::panic_const_add_overflow -> GOT 0x64df520 -> 0x1681da0
+0x3ed3100 745 B: 672 raw equal, 665/665 outside 20 relocation fields equal
+   +33 type 4 <alloc::vec::Vec<indexmap::Bucket<hl_l1s_agerase_l1::User, alloc::vec::Vec<hl_l1s_agerase_l1::agent_tracker::Agent>>>>:: -> 0x3d97260
+   +95 type 9 memset -> GOT 0x64df750 -> import memset
+   +183 type 9 <hashbrown::raw::RawTable<usize>>::reserve_rehash::<indexmap::map::core::insert_bulk_no_grow<hl_l1s_agerase_l1::User, hl -> GOT 0x64ea660 -> 0x3edbd80
+   +617 type 2 .data.rel.ro+1808 -> 0x647aa78 (.data.rel.ro)
+   +623 type 9 core::panicking::panic_const::panic_const_add_overflow -> GOT 0x64df520 -> 0x1681da0
+   +645 type 2 anon.17b95e10f885a651090b56096baf38c9.23.llvm.2403721578492917825 -> 0x647a958 (.data.rel.ro)
+   +651 type 9 core::panicking::panic_const::panic_const_add_overflow -> GOT 0x64df520 -> 0x1681da0
+   +658 type 2 anon.17b95e10f885a651090b56096baf38c9.22.llvm.2403721578492917825 -> 0x647a940 (.data.rel.ro)
+   +664 type 9 core::panicking::panic_const::panic_const_add_overflow -> GOT 0x64df520 -> 0x1681da0
+   +671 type 2 .rodata+19084 -> 0x7be6a4 (.rodata)
+   +678 type 2 .data.rel.ro+1424 -> 0x647a898 (.data.rel.ro)
+   +689 type 9 core::panicking::panic -> GOT 0x64df730 -> 0x1680e60
+   +696 type 2 .data.rel.ro+1832 -> 0x647aa90 (.data.rel.ro)
+   +702 type 9 core::panicking::panic_const::panic_const_add_overflow -> GOT 0x64df520 -> 0x1681da0
+   +709 type 2 .data.rel.ro+1784 -> 0x647aa60 (.data.rel.ro)
+   +715 type 9 core::panicking::panic_const::panic_const_sub_overflow -> GOT 0x64df848 -> 0x1681e40
+   +722 type 2 .data.rel.ro+1520 -> 0x647aa00 (.data.rel.ro)
+   +728 type 9 core::panicking::panic_const::panic_const_add_overflow -> GOT 0x64df520 -> 0x1681da0
+   +735 type 2 .data.rel.ro+1352 -> 0x647a9b8 (.data.rel.ro)
+   +741 type 9 core::panicking::panic_const::panic_const_add_overflow -> GOT 0x64df520 -> 0x1681da0
+0x3ed33f0 729 B: 651 raw equal, 649/649 outside 20 relocation fields equal
+   +22 type 4 <alloc::vec::Vec<indexmap::Bucket<hl_l1s_agerase_l1::User, hl_l1s_agerase_l1::agent_tracker::NonceSet>>>::retain_mut::<< -> 0x3d97890
+   +84 type 9 memset -> GOT 0x64df750 -> import memset
+   +172 type 9 <hashbrown::raw::RawTable<usize>>::reserve_rehash::<indexmap::map::core::insert_bulk_no_grow<hl_l1s_agerase_l1::User, hl -> GOT 0x64ea660 -> 0x3edbd80
+   +601 type 2 .data.rel.ro+1808 -> 0x647aa78 (.data.rel.ro)
+   +607 type 9 core::panicking::panic_const::panic_const_add_overflow -> GOT 0x64df520 -> 0x1681da0
+   +629 type 2 anon.17b95e10f885a651090b56096baf38c9.23.llvm.2403721578492917825 -> 0x647a958 (.data.rel.ro)
+   +635 type 9 core::panicking::panic_const::panic_const_add_overflow -> GOT 0x64df520 -> 0x1681da0
+   +642 type 2 anon.17b95e10f885a651090b56096baf38c9.22.llvm.2403721578492917825 -> 0x647a940 (.data.rel.ro)
+   +648 type 9 core::panicking::panic_const::panic_const_add_overflow -> GOT 0x64df520 -> 0x1681da0
+   +655 type 2 .rodata+19084 -> 0x7be6a4 (.rodata)
+   +662 type 2 .data.rel.ro+1424 -> 0x647a898 (.data.rel.ro)
+   +673 type 9 core::panicking::panic -> GOT 0x64df730 -> 0x1680e60
+   +680 type 2 .data.rel.ro+1832 -> 0x647aa90 (.data.rel.ro)
+   +686 type 9 core::panicking::panic_const::panic_const_add_overflow -> GOT 0x64df520 -> 0x1681da0
+   +693 type 2 .data.rel.ro+1784 -> 0x647aa60 (.data.rel.ro)
+   +699 type 9 core::panicking::panic_const::panic_const_sub_overflow -> GOT 0x64df848 -> 0x1681e40
+   +706 type 2 .data.rel.ro+1520 -> 0x647aa00 (.data.rel.ro)
+   +712 type 9 core::panicking::panic_const::panic_const_add_overflow -> GOT 0x64df520 -> 0x1681da0
+   +719 type 2 .data.rel.ro+1352 -> 0x647a9b8 (.data.rel.ro)
+   +725 type 9 core::panicking::panic_const::panic_const_add_overflow -> GOT 0x64df520 -> 0x1681da0
+0x3ed36d0 745 B: 667 raw equal, 665/665 outside 20 relocation fields equal
+   +33 type 4 <alloc::vec::Vec<indexmap::Bucket<hl_l1s_agerase_l1::User, hl_l1s_agerase_l1::agent_tracker::Grant>>>::retain_mut::<<ind -> 0x3d97a90
+   +95 type 9 memset -> GOT 0x64df750 -> import memset
+   +183 type 9 <hashbrown::raw::RawTable<usize>>::reserve_rehash::<indexmap::map::core::insert_bulk_no_grow<hl_l1s_agerase_l1::User, hl -> GOT 0x64ea660 -> 0x3edbd80
+   +617 type 2 .data.rel.ro+1808 -> 0x647aa78 (.data.rel.ro)
+   +623 type 9 core::panicking::panic_const::panic_const_add_overflow -> GOT 0x64df520 -> 0x1681da0
+   +645 type 2 anon.17b95e10f885a651090b56096baf38c9.23.llvm.2403721578492917825 -> 0x647a958 (.data.rel.ro)
+   +651 type 9 core::panicking::panic_const::panic_const_add_overflow -> GOT 0x64df520 -> 0x1681da0
+   +658 type 2 anon.17b95e10f885a651090b56096baf38c9.22.llvm.2403721578492917825 -> 0x647a940 (.data.rel.ro)
+   +664 type 9 core::panicking::panic_const::panic_const_add_overflow -> GOT 0x64df520 -> 0x1681da0
+   +671 type 2 .rodata+19084 -> 0x7be6a4 (.rodata)
+   +678 type 2 .data.rel.ro+1424 -> 0x647a898 (.data.rel.ro)
+   +689 type 9 core::panicking::panic -> GOT 0x64df730 -> 0x1680e60
+   +696 type 2 .data.rel.ro+1832 -> 0x647aa90 (.data.rel.ro)
+   +702 type 9 core::panicking::panic_const::panic_const_add_overflow -> GOT 0x64df520 -> 0x1681da0
+   +709 type 2 .data.rel.ro+1784 -> 0x647aa60 (.data.rel.ro)
+   +715 type 9 core::panicking::panic_const::panic_const_sub_overflow -> GOT 0x64df848 -> 0x1681e40
+   +722 type 2 .data.rel.ro+1520 -> 0x647aa00 (.data.rel.ro)
+   +728 type 9 core::panicking::panic_const::panic_const_add_overflow -> GOT 0x64df520 -> 0x1681da0
+   +735 type 2 .data.rel.ro+1352 -> 0x647a9b8 (.data.rel.ro)
+   +741 type 9 core::panicking::panic_const::panic_const_add_overflow -> GOT 0x64df520 -> 0x1681da0
+0x3ed39c0 745 B: 666 raw equal, 665/665 outside 20 relocation fields equal
+   +33 type 4 <alloc::vec::Vec<indexmap::Bucket<hl_l1s_agerase_l1::User, hl_l1s_agerase_l1::User>>>::retain_mut::<<indexmap::map::core -> 0x3d973d0
+   +95 type 9 memset -> GOT 0x64df750 -> import memset
+   +187 type 9 <hashbrown::raw::RawTable<usize>>::reserve_rehash::<indexmap::map::core::insert_bulk_no_grow<hl_l1s_agerase_l1::User, hl -> GOT 0x64ea660 -> 0x3edbd80
+   +617 type 2 .data.rel.ro+1808 -> 0x647aa78 (.data.rel.ro)
+   +623 type 9 core::panicking::panic_const::panic_const_add_overflow -> GOT 0x64df520 -> 0x1681da0
+   +645 type 2 anon.17b95e10f885a651090b56096baf38c9.23.llvm.2403721578492917825 -> 0x647a958 (.data.rel.ro)
+   +651 type 9 core::panicking::panic_const::panic_const_add_overflow -> GOT 0x64df520 -> 0x1681da0
+   +658 type 2 anon.17b95e10f885a651090b56096baf38c9.22.llvm.2403721578492917825 -> 0x647a940 (.data.rel.ro)
+   +664 type 9 core::panicking::panic_const::panic_const_add_overflow -> GOT 0x64df520 -> 0x1681da0
+   +671 type 2 .rodata+19084 -> 0x7be6a4 (.rodata)
+   +678 type 2 .data.rel.ro+1424 -> 0x647a898 (.data.rel.ro)
+   +689 type 9 core::panicking::panic -> GOT 0x64df730 -> 0x1680e60
+   +696 type 2 .data.rel.ro+1832 -> 0x647aa90 (.data.rel.ro)
+   +702 type 9 core::panicking::panic_const::panic_const_add_overflow -> GOT 0x64df520 -> 0x1681da0
+   +709 type 2 .data.rel.ro+1784 -> 0x647aa60 (.data.rel.ro)
+   +715 type 9 core::panicking::panic_const::panic_const_sub_overflow -> GOT 0x64df848 -> 0x1681e40
+   +722 type 2 .data.rel.ro+1520 -> 0x647aa00 (.data.rel.ro)
+   +728 type 9 core::panicking::panic_const::panic_const_add_overflow -> GOT 0x64df520 -> 0x1681da0
+   +735 type 2 .data.rel.ro+1352 -> 0x647a9b8 (.data.rel.ro)
+   +741 type 9 core::panicking::panic_const::panic_const_add_overflow -> GOT 0x64df520 -> 0x1681da0
+ok 5 windows 3709 bytes
+exit 0

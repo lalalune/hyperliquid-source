@@ -60,3 +60,5 @@ python3 tools/byte_window_overlaps.py
 The tests reject all 768 single-bit mutations of the target, a truncated
 extent, a placed operand, wrong name, wrong helper and the other wrapper.
 Next, trace the schedule validator's remaining fee-map reads.
+
+Registry note (2026-12-17): the shard this packet wrote (research/byte-windows/fees-a-rate-map.json) was lost when commit 7088f72260 consolidated worker packets. The extent 0x36a5440..0x36a54a0 is registered by RE-002-node115-harness-rematch-01 with the same body digest (6808d8c6...). verify.py now finds the window by extent in any shard.

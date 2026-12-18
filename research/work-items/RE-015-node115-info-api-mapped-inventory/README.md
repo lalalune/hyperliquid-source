@@ -12,7 +12,7 @@ The December 11 review rated `info-api` `mapped` only `partially_supported` beca
 This packet unifies all binary-backed `info-api` inventories directly against raw `artifacts/node/115/hl-node` (zero dependency on `work/index/`) and cleanly separates sibling-owned FDEs into `registered_elsewhere` with zero ownership inflation:
 
 1. **Legacy panic-`Location` closure (`RE-015-node115-info-api-closure`):** 7/7 `info_server/src/*.rs` files, 43/43 `.data.rel.ro` `Location` structs verified via `.rela.dyn`, 131 Location-referencing FDEs, 55/55 `InfoRequest` wire variants at `0x643a9e0`, 14 `.rodata` literals, and 4 instruction anchors.
-2. **All live registered `info-api` byte-windows:** 480/480 windows (`201,636 B`, 0 extent mismatches against `.eh_frame`).
+2. **All live registered `info-api` byte-windows:** 481/481 windows (`202,104 B`, 0 extent mismatches against `.eh_frame`).
 3. **Request dispatcher future (`RE-015-node115-info-api-dispatcher-map`):** 79 FDEs covering `0x29738e0` (55-arm poll, 15,481 B), `0x29ebca0` (56-state drop, 227 B), all 53 vtable poll/drop pairs, and jump tables `0x5fff80`/`0x600060`/`0x600a70`.
 4. **Per-variant ABCI query chain (`RE-015-node115-info-api-query-map`):** 184 outer/inner boxed poll, locked wrapper, and timed closure FDEs plus 21 state-pointer reader FDEs across the 55 request arms.
 5. **Master `InfoResponse::serialize` dispatch & response serializers:** `0x2f00c30` (`3,209 B`), its 55-entry jump table at `0x642598`, all 53 distinct `serde_json` wrapper FDEs (`0x2ef*`), and 53 inner struct/enum serializer FDEs (`0x2ea*`..`0x2f1*`).
@@ -23,22 +23,22 @@ This packet unifies all binary-backed `info-api` inventories directly against ra
 | Metric | Count |
 | --- | ---: |
 | Legacy closure Location FDEs (`RE-015-node115-info-api-closure`) | 131 |
-| Live registered `info-api` byte-windows (`0` extent mismatches) | 480 (`201,636 B`) |
+| Live registered `info-api` byte-windows (`0` extent mismatches) | 481 (`202,104 B`) |
 | Dispatcher-map FDEs (`0x29738e0`, `0x29ebca0`, 53 vtables) | 79 |
 | Query-chain FDEs (outer/inner polls, locked wrappers, timed closures) | 184 |
 | State-pointer reader FDEs | 21 |
 | `InfoResponse::serialize` wrapper / inner serializer FDEs (`0x2f00c30`, 55 jt entries) | 53 / 53 |
 | `src/`-cited FDEs across 7 crate paths | 80 |
 | Strictly `info-api`-bracketed residual `.eh_frame` FDEs | 40 |
-| **Unified `info-api`-owned `.eh_frame` FDEs** | **620 (`495,683 B`)** |
-| Owned non-panicking FDEs (outside 131 panic-Location FDEs) | 489 |
+| **Unified `info-api`-owned `.eh_frame` FDEs** | **621 (`496,151 B`)** |
+| Owned non-panicking FDEs (outside 131 panic-Location FDEs) | 490 |
 | Sibling-owned FDEs cleanly excluded (`registered_elsewhere`) | 89 (`124,565 B`) |
-| Total inventory rows (`inventory.tsv`) | 709 |
+| Total inventory rows (`inventory.tsv`) | 710 |
 | Verified `.data.rel.ro` Locations / `InfoRequest` variants | 43/43 / 55/55 |
 | Verified `.rodata` literals / `.text` instruction anchors | 14/14 / 4/4 |
 | Verified `.rodata` jump tables (`0x5f45d0`, `0x5fff80`, `0x600060`, `0x600a70`, `0x642598`) | 5/5 (277 entries) |
 | Static `E8` call edges internal to owned set | 254 |
-| Distinct uncompared outbound `E8` callees | 173 |
+| Distinct uncompared outbound `E8` callees | 167 |
 
 `registered_elsewhere` partition (`89` FDEs, excluded from `info-api` ownership): `foundation: 68`, `dex-registry: 9`, `exchange: 4`, `fees: 3`, `risk: 3`, `assets: 1`, `staking: 1`.
 
@@ -55,6 +55,10 @@ windows registered after the snapshot. `verify.py --generate` rebuilt `inventory
 with the same verifier: 457 registered windows, 604 owned FDEs, 88 registered elsewhere (one more under dex-registry), 692 rows.
 The seven corruption checks are still rejected. The check fails closed by design, so every new `info-api` registration needs
 this rerun; that is the cause of the failure, not a change in #115.
+
+A later rerun at `5cb229b14d` failed the same way on one window, `0x2f162c0` (468 B), registered by `e6d52396a7`
+(info reply selector). `--generate` now gives 481 registered windows (`202,104 B`), 621 owned FDEs (`496,151 B`,
+490 non-panicking), 89 registered elsewhere and 710 rows; `--self-test` still rejects all seven corruption checks.
 
 ## Reproduce & Verify
 

@@ -1,0 +1,198 @@
+Target digest, four FDE extents and five pinned call/branch witnesses PASS
+$ cargo +1.95.0 rustc --offline --locked --release --manifest-path /workspace/workers/vaults-3925-a/research/work-items/RE-001-i3925-vaults-conversion-branches/Cargo.toml -- --emit=obj -C codegen-units=1
+   Compiling node115-vault-weight-update v0.1.0 (/workspace/workers/vaults-3925-a/src/node115-vault-weight-update)
+   Compiling vault-extra-conversion v0.1.0 (/workspace/workers/vaults-3925-a/research/work-items/RE-001-i3925-vaults-conversion-branches)
+    Finished `release` profile [optimized] target(s) in 0.39s
+$ cargo +1.95.0 test --offline --locked --release --manifest-path /workspace/workers/vaults-3925-a/research/work-items/RE-001-i3925-vaults-conversion-branches/Cargo.toml
+   Compiling vault-extra-conversion v0.1.0 (/workspace/workers/vaults-3925-a/research/work-items/RE-001-i3925-vaults-conversion-branches)
+    Finished `release` profile [optimized] target(s) in 0.64s
+     Running unittests amount.rs (work/vaults-conversion/tmphs6nba56/0/release/deps/vault_extra_conversion-d8e55f67da315cce)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/vectors.rs (work/vaults-conversion/tmphs6nba56/0/release/deps/vectors-a08ddd332159b1ff)
+
+running 1 test
+test interpreted_conversion_for_each_pair_of_store_layouts ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+   Doc-tests vault_extra_conversion
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+$ cargo +1.95.0 rustc --offline --locked --release --manifest-path /workspace/workers/vaults-3925-a/research/work-items/RE-001-i3925-vaults-conversion-branches/Cargo.toml -- --emit=obj -C codegen-units=1
+   Compiling node115-vault-weight-update v0.1.0 (/workspace/workers/vaults-3925-a/src/node115-vault-weight-update)
+   Compiling vault-extra-conversion v0.1.0 (/workspace/workers/vaults-3925-a/research/work-items/RE-001-i3925-vaults-conversion-branches)
+    Finished `release` profile [optimized] target(s) in 0.72s
+$ cargo +1.95.0 test --offline --locked --release --manifest-path /workspace/workers/vaults-3925-a/research/work-items/RE-001-i3925-vaults-conversion-branches/Cargo.toml
+   Compiling vault-extra-conversion v0.1.0 (/workspace/workers/vaults-3925-a/research/work-items/RE-001-i3925-vaults-conversion-branches)
+    Finished `release` profile [optimized] target(s) in 1.09s
+     Running unittests amount.rs (work/vaults-conversion/tmphs6nba56/1/release/deps/vault_extra_conversion-d8e55f67da315cce)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/vectors.rs (work/vaults-conversion/tmphs6nba56/1/release/deps/vectors-a08ddd332159b1ff)
+
+running 1 test
+test interpreted_conversion_for_each_pair_of_store_layouts ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+   Doc-tests vault_extra_conversion
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+$ cargo +1.95.0 test --offline --locked --manifest-path /workspace/workers/vaults-3925-a/work/vaults-conversion/tmphs6nba56/control/Cargo.toml --no-run
+   Compiling node115-vault-weight-update v0.1.0 (/workspace/workers/vaults-3925-a/src/node115-vault-weight-update)
+   Compiling vault-extra-conversion v0.1.0 (/workspace/workers/vaults-3925-a/work/vaults-conversion/tmphs6nba56/control)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.94s
+  Executable unittests amount.rs (work/vaults-conversion/tmphs6nba56/mutants/scale/debug/deps/vault_extra_conversion-e2d90f6b72c23606)
+  Executable tests/vectors.rs (work/vaults-conversion/tmphs6nba56/mutants/scale/debug/deps/vectors-6b7e0b05cb77e150)
+$ cargo +1.95.0 test --offline --locked --manifest-path /workspace/workers/vaults-3925-a/work/vaults-conversion/tmphs6nba56/control/Cargo.toml --test vectors
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.01s
+     Running tests/vectors.rs (work/vaults-conversion/tmphs6nba56/mutants/scale/debug/deps/vectors-6b7e0b05cb77e150)
+
+running 1 test
+test interpreted_conversion_for_each_pair_of_store_layouts ... FAILED
+
+failures:
+
+---- interpreted_conversion_for_each_pair_of_store_layouts stdout ----
+
+thread 'interpreted_conversion_for_each_pair_of_store_layouts' (2093303) panicked at tests/vectors.rs:63:17:
+assertion `left == right` failed: exact_u64_max rings 0/0
+  left: Err(Overflow)
+ right: Ok(18446744073709551615)
+stack backtrace:
+   0: __rustc::rust_begin_unwind
+             at /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/std/src/panicking.rs:689:5
+   1: core::panicking::panic_fmt
+             at /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/core/src/panicking.rs:80:14
+   2: core::panicking::assert_failed_inner
+             at /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/core/src/panicking.rs:434:23
+   3: core::panicking::assert_failed
+             at /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/core/src/panicking.rs:394:5
+   4: vectors::interpreted_conversion_for_each_pair_of_store_layouts
+             at ./tests/vectors.rs:63:17
+   5: vectors::interpreted_conversion_for_each_pair_of_store_layouts::{{closure}}
+             at ./tests/vectors.rs:40:59
+   6: core::ops::function::FnOnce::call_once
+             at /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/core/src/ops/function.rs:250:5
+   7: <fn() -> core::result::Result<(), alloc::string::String> as core::ops::function::FnOnce<()>>::call_once
+             at /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/core/src/ops/function.rs:250:5
+note: Some details are omitted, run with `RUST_BACKTRACE=full` for a verbose backtrace.
+
+
+failures:
+    interpreted_conversion_for_each_pair_of_store_layouts
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+error: test failed, to rerun pass `--test vectors`
+Negative control rejected: scale
+$ cargo +1.95.0 test --offline --locked --manifest-path /workspace/workers/vaults-3925-a/work/vaults-conversion/tmphs6nba56/control/Cargo.toml --no-run
+   Compiling node115-vault-weight-update v0.1.0 (/workspace/workers/vaults-3925-a/src/node115-vault-weight-update)
+   Compiling vault-extra-conversion v0.1.0 (/workspace/workers/vaults-3925-a/work/vaults-conversion/tmphs6nba56/control)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.52s
+  Executable unittests amount.rs (work/vaults-conversion/tmphs6nba56/mutants/rounding/debug/deps/vault_extra_conversion-e2d90f6b72c23606)
+  Executable tests/vectors.rs (work/vaults-conversion/tmphs6nba56/mutants/rounding/debug/deps/vectors-6b7e0b05cb77e150)
+$ cargo +1.95.0 test --offline --locked --manifest-path /workspace/workers/vaults-3925-a/work/vaults-conversion/tmphs6nba56/control/Cargo.toml --test vectors
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.01s
+     Running tests/vectors.rs (work/vaults-conversion/tmphs6nba56/mutants/rounding/debug/deps/vectors-6b7e0b05cb77e150)
+
+running 1 test
+test interpreted_conversion_for_each_pair_of_store_layouts ... FAILED
+
+failures:
+
+---- interpreted_conversion_for_each_pair_of_store_layouts stdout ----
+
+thread 'interpreted_conversion_for_each_pair_of_store_layouts' (2094445) panicked at tests/vectors.rs:63:17:
+assertion `left == right` failed: tiny_up rings 0/0
+  left: Ok(0)
+ right: Ok(1)
+stack backtrace:
+   0: __rustc::rust_begin_unwind
+             at /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/std/src/panicking.rs:689:5
+   1: core::panicking::panic_fmt
+             at /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/core/src/panicking.rs:80:14
+   2: core::panicking::assert_failed_inner
+             at /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/core/src/panicking.rs:434:23
+   3: core::panicking::assert_failed
+             at /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/core/src/panicking.rs:394:5
+   4: vectors::interpreted_conversion_for_each_pair_of_store_layouts
+             at ./tests/vectors.rs:63:17
+   5: vectors::interpreted_conversion_for_each_pair_of_store_layouts::{{closure}}
+             at ./tests/vectors.rs:40:59
+   6: core::ops::function::FnOnce::call_once
+             at /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/core/src/ops/function.rs:250:5
+   7: <fn() -> core::result::Result<(), alloc::string::String> as core::ops::function::FnOnce<()>>::call_once
+             at /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/core/src/ops/function.rs:250:5
+note: Some details are omitted, run with `RUST_BACKTRACE=full` for a verbose backtrace.
+
+
+failures:
+    interpreted_conversion_for_each_pair_of_store_layouts
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+error: test failed, to rerun pass `--test vectors`
+Negative control rejected: rounding
+$ cargo +1.95.0 test --offline --locked --manifest-path /workspace/workers/vaults-3925-a/work/vaults-conversion/tmphs6nba56/control/Cargo.toml --no-run
+   Compiling node115-vault-weight-update v0.1.0 (/workspace/workers/vaults-3925-a/src/node115-vault-weight-update)
+   Compiling vault-extra-conversion v0.1.0 (/workspace/workers/vaults-3925-a/work/vaults-conversion/tmphs6nba56/control)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.38s
+  Executable unittests amount.rs (work/vaults-conversion/tmphs6nba56/mutants/lane/debug/deps/vault_extra_conversion-e2d90f6b72c23606)
+  Executable tests/vectors.rs (work/vaults-conversion/tmphs6nba56/mutants/lane/debug/deps/vectors-6b7e0b05cb77e150)
+$ cargo +1.95.0 test --offline --locked --manifest-path /workspace/workers/vaults-3925-a/work/vaults-conversion/tmphs6nba56/control/Cargo.toml --test vectors
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.01s
+     Running tests/vectors.rs (work/vaults-conversion/tmphs6nba56/mutants/lane/debug/deps/vectors-6b7e0b05cb77e150)
+
+running 1 test
+test interpreted_conversion_for_each_pair_of_store_layouts ... FAILED
+
+failures:
+
+---- interpreted_conversion_for_each_pair_of_store_layouts stdout ----
+
+thread 'interpreted_conversion_for_each_pair_of_store_layouts' (2095153) panicked at tests/vectors.rs:63:17:
+assertion `left == right` failed: r8 rings 0/0
+  left: Ok(7791955054788)
+ right: Ok(1)
+stack backtrace:
+   0: __rustc::rust_begin_unwind
+             at /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/std/src/panicking.rs:689:5
+   1: core::panicking::panic_fmt
+             at /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/core/src/panicking.rs:80:14
+   2: core::panicking::assert_failed_inner
+             at /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/core/src/panicking.rs:434:23
+   3: core::panicking::assert_failed
+             at /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/core/src/panicking.rs:394:5
+   4: vectors::interpreted_conversion_for_each_pair_of_store_layouts
+             at ./tests/vectors.rs:63:17
+   5: vectors::interpreted_conversion_for_each_pair_of_store_layouts::{{closure}}
+             at ./tests/vectors.rs:40:59
+   6: core::ops::function::FnOnce::call_once
+             at /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/core/src/ops/function.rs:250:5
+   7: <fn() -> core::result::Result<(), alloc::string::String> as core::ops::function::FnOnce<()>>::call_once
+             at /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/core/src/ops/function.rs:250:5
+note: Some details are omitted, run with `RUST_BACKTRACE=full` for a verbose backtrace.
+
+
+failures:
+    interpreted_conversion_for_each_pair_of_store_layouts
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+error: test failed, to rerun pass `--test vectors`
+Negative control rejected: lane
+PASS: two clean deterministic builds; 6849 cases each; 3 compiled negative controls rejected; 617/649 extent mismatch preserved; no registered window

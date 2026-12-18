@@ -7,12 +7,45 @@ start_va	window_id	old_component	old_dependency	new_component	new_dependency	old
 0x17dbc30	node115-alt-decode7-17dbc30	foundation		l1-shared		
 0x17e1440	node115-alt-decode3-17e1440	foundation		l1-shared		
 0x17f1820	node115-alt-decode3-17f1820	foundation		l1-shared		
+0x1807ff0	node115-harness-rematch-01-1807ff0	foundation		staking		
+0x180df90	node115-harness-rematch-03-180df90	foundation		l1-shared		
+0x1826cd0	serde-family-b-1826cd0	exchange		l1-shared		
+0x18350f0	node115-harness-rematch-01-18350f0	foundation		orderbook		
+0x1835280	node115-harness-rematch-01-1835280	foundation		orderbook		
+0x1835520	node115-harness-rematch-03-1835520	exchange		dex-registry		
+0x1863120	node115-harness-rematch-01-1863120	foundation		staking		
+0x186b200	node115-harness-rematch-01-186b200	foundation		abci		
+0x186b340	node115-harness-rematch-01-186b340	foundation		abci		
+0x1877b70	node115-harness-rematch-01-1877b70	foundation		l1-shared		
+0x1877de0	node115-harness-rematch-01-1877de0	foundation		l1-shared		
+0x1878050	node115-harness-rematch-01-1878050	foundation		l1-shared		
+0x18782c0	node115-harness-rematch-01-18782c0	foundation		l1-shared		
+0x1878550	node115-harness-rematch-01-1878550	foundation		l1-shared		
+0x18787e0	node115-harness-rematch-01-18787e0	foundation		l1-shared		
+0x1878a50	node115-harness-rematch-01-1878a50	foundation		l1-shared		
+0x1878cc0	node115-harness-rematch-01-1878cc0	foundation		l1-shared		
+0x1878f50	node115-harness-rematch-01-1878f50	foundation		l1-shared		
+0x18791e0	node115-harness-rematch-01-18791e0	foundation		l1-shared		
 0x19fd1b0	node115-alt-decode11a-19fd1b0	exchange		dex-registry		
 0x1aa4410	node115-alt-decode3-1aa4410	foundation		l1-shared		
 0x1af8db0	node115-alt-decode13-1af8db0	evm		foundation	vendored-crates	<rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>>>::any_inner::<<alt_state_decode::spot_evm::LogData as serde_core::de::Deserialize>::deserialize::__Visitor> (0x1af8db0)
+0x1ee7330	node115-state-json-readers-1ee7330	exchange		dex-registry		
 0x1f14120	node115-i3908-assets-json-w2a-1f14120	assets		risk		assets MarginTableSerde serde_json StrRead first decoder (0x1f14120)
+0x2420060	node115-fp-w4-2420060	staking		action-wire		staking ForceIncreaseEpochAction expecting (0x2420060)
+0x2420140	node115-fp-dbg-w1-fees-2420140	fees		action-wire		fees Visitor::expecting(struct StartFeeTrialAction) (0x2420140)
+0x2420510	node115-fp-w4-2420510	staking		action-wire		staking TokenDelegateAction expecting (0x2420510)
+0x2420650	node115-fp-w4-2420650	staking		action-wire		staking GovProposeAction expecting (0x2420650)
+0x2420740	node115-fp-w4-2420740	staking		action-wire		staking CDepositAction expecting (0x2420740)
+0x24207c0	node115-fp-w3-exp-111-struct-sendtoevmwithdataaction-24207c0	evm		action-wire		
+0x24207e0	node115-fp-w4-24207e0	staking		action-wire		staking GovVoteAction expecting (0x24207e0)
+0x2420940	node115-fp-w4-2420940	staking		action-wire		staking CWithdrawAction expecting (0x2420940)
+0x24209e0	node115-fp-w3-exp-125-struct-subaccounttransferaction-24209e0	vaults		action-wire		
+0x25eb3f0	node115-fp-dbg-w1-risk-25eb3f0	risk		action-wire		risk Visitor::expecting(struct UpdateUserLeverageAction) (0x25eb3f0)
 0x25eb5b0	node115-fp-w3-exp-172-struct-variant-evmdbserde-noevmdb-25eb5b0	storage		evm		
+0x25eb7a0	node115-fp-dbg-w1-risk-25eb7a0	risk		action-wire		risk Visitor::expecting(struct LiquidateAction) (0x25eb7a0)
 0x25eb7c0	node115-fp-w3-exp-003-enum-evmdbserde-25eb7c0	storage		evm		
+0x2773650	node115-fp-w3-exp-082-struct-netchildvaultpositionsaction-2773650	vaults		action-wire		
+0x27739d0	node115-fp-dbg-w1-risk-27739d0	risk		action-wire		risk Visitor::expecting(struct ValidatorL1UpdateReferenceOracleAction) (0x27739d0)
 0x2773c70	node115-fp-dbg-w1-risk-2773c70	risk		dex-registry		risk Visitor::expecting(tuple struct Clearinghouses) (0x2773c70)
 0x28a6990	node115-fp-i3923-abci-struct-prim-w3-28a6990	abci		l1-shared		abci tracker 3-field serializer (name, hsc=[], i: L1Map stride 0x30, copy 1)
 0x28a6bf0	node115-re008-vote-tracker-rmp-28a6bf0	consensus		l1-shared		VoteTracker{name, hsc: HardQuorumPolicy{q, i}, i: L1Map}::serialize (BufWriter) (0x28a6bf0)
@@ -25,15 +58,43 @@ start_va	window_id	old_component	old_dependency	new_component	new_dependency	old
 0x28a8ea0	node115-fp-i3923-abci-struct-prim-w3-28a8ea0	abci		l1-shared		abci tracker 3-field serializer (name, hsc=[], i: L1Map stride 0x68, copy 2)
 0x28a90f0	node115-fp-i3923-abci-struct-prim-w3-28a90f0	abci		l1-shared		abci tracker 3-field serializer (name, hsc=ref, i: L1Map stride 0x50, copy 2)
 0x28a9370	node115-fp-i3923-abci-struct-w4-28a9370	abci		l1-shared		abci tracker 3-field serializer (name, hsc=ref, i: L1Map stride 0x88, copy 1)
+0x292c890	node115-fp-w3-exp-053-struct-gossipprioritybidaction-292c890	transport		action-wire		
+0x292c8f0	node115-fp-w3-exp-039-struct-createvaultaction-292c8f0	vaults		action-wire		
+0x292ca30	node115-fp-w3-exp-123-struct-subaccountspottransferaction-292ca30	vaults		action-wire		
+0x292ca70	node115-fp-w3-exp-045-struct-evmusermodifyaction-292ca70	evm		action-wire		
 0x292cb10	node115-fp-w4-292cb10	staking		action-wire		staking VoteGlobalAction::DisableCValidator expecting (0x292cb10)
+0x292cb50	node115-fp-w3-exp-158-struct-validatorl1streamaction-292cb50	node-runtime		action-wire		
+0x292cb90	node115-fp-dbg-w1-bridge-292cb90	bridge		action-wire		bridge Visitor::expecting(struct L1ValidatorVoteBridgeDepositAction) (0x292cb90)
 0x292cc50	node115-fp-w4-292cc50	staking		action-wire		staking VoteGlobalAction::DisableNodeIp expecting (0x292cc50)
 0x292cdf0	node115-fp-w4-292cdf0	staking		action-wire		staking VoteGlobalAction::ModifyCStakingPeriods expecting (0x292cdf0)
 0x292ce30	node115-fp-w4-292ce30	staking		action-wire		staking VoteGlobalAction expecting (0x292ce30)
+0x292d090	node115-fp-w3-exp-162-struct-vaultmodifyaction-292d090	vaults		action-wire		
+0x292d150	node115-fp-dbg-w1-vaults-292d150	vaults		action-wire		vaults Visitor::expecting(struct SubAccountModifyAction) (0x292d150)
+0x292d2f0	node115-fp-dbg-w1-orderbook-292d2f0	orderbook		action-wire		orderbook Visitor::expecting(struct TrailingStopOrderAction) (0x292d2f0)
+0x292d630	node115-fp-dbg-w1-evm-292d630	evm		action-wire		evm Visitor::expecting(struct FinalizeEvmContractAction) (0x292d630)
+0x292d650	node115-fp-dbg-w1-fees-292d650	fees		action-wire		fees Visitor::expecting(struct RegisterReferrerAction) (0x292d650)
+0x292d6f0	node115-fp-dbg-w1-evm-292d6f0	evm		action-wire		evm Visitor::expecting(struct DeployerSendToEvmForFrozenUserAction) (0x292d6f0)
 0x292d790	node115-fp-w4-292d790	staking		action-wire		staking VoteGlobalAction::CValidator expecting (0x292d790)
 0x292d910	node115-fp-w3-exp-163-struct-vaulttransferaction-292d910	vaults		action-wire		
+0x292d9b0	node115-fp-dbg-w1-bridge-292d9b0	bridge		action-wire		bridge Visitor::expecting(struct ValidatorSignWithdrawalAction) (0x292d9b0)
+0x292d9f0	node115-fp-w3-exp-168-struct-voteethfinalizedwithdrawalaction-292d9f0	bridge		action-wire		
 0x292db10	node115-fp-w4-292db10	staking		action-wire		staking VoteGlobalAction::ModifyCStakingChangeSignerDelays expecting (0x292db10)
+0x292db90	node115-fp-w3-exp-038-struct-createsubaccountaction-292db90	vaults		action-wire		
+0x292dbd0	node115-fp-dbg-w1-dex-registry-292dbd0	dex-registry		action-wire		dex-registry Visitor::expecting(struct Hip3LiquidatorTransferAction) (0x292dbd0)
 0x292dc70	node115-fp-w4-292dc70	staking		action-wire		staking VoteGlobalAction::UnjailSigner expecting (0x292dc70)
+0x292dd70	node115-fp-w3-exp-169-struct-votel1hashaction-292dd70	abci		action-wire		
+0x292dd90	node115-fp-w3-exp-161-struct-vaultdistributeaction-292dd90	vaults		action-wire		
+0x292de10	node115-fp-dbg-w1-risk-292de10	risk		action-wire		risk Visitor::expecting(struct TopUpStrictIsolatedMarginAction) (0x292de10)
+0x29b03b0	node115-fp-w3-exp-165-struct-voteabcidigestaction-29b03b0	abci		action-wire		
+0x29b0610	node115-fp-dbg-w1-evm-29b0610	evm		action-wire		evm Visitor::expecting(struct EvmRawTxAction) (0x29b0610)
+0x29b06b0	node115-fp-dbg-w1-consensus-29b06b0	consensus		action-wire		consensus Visitor::expecting(struct SignValidatorSetUpdateAction) (0x29b06b0)
+0x29b06d0	node115-fp-w4-29b06d0	staking		action-wire		staking CDepositAction2 expecting (0x29b06d0)
+0x29b06f0	node115-fp-w3-exp-167-struct-voteethfinalizedvalidatorsetupdateaction-29b06f0	bridge		action-wire		
 0x2c58c70	node115-staking-category-count-2c58c70	staking		exchange		staking category_count complete function (0x2c58c70)
+0x2c7d470	node115-fp-w4-2c7d470	consensus		action-wire		consensus ValidatorL1StatusAction expecting (0x2c7d470)
+0x2d4a180	node115-fp-w4-2d4a180	staking		action-wire		staking StakingLinkDisableTradingUserAction expecting (0x2d4a180)
+0x2d4a730	node115-fp-w4-2d4a730	staking		action-wire		staking RegisterValidatorAction expecting (0x2d4a730)
+0x2d4a870	node115-fp-w4-2d4a870	staking		action-wire		staking LinkStakingUserAction expecting (0x2d4a870)
 0x2f46800	node115-alt-decode3-2f46800	abci		l1-shared		
 0x2f4b550	node115-alt-decode3-2f4b550	abci		l1-shared		
 0x2f51000	node115-alt-decode3-2f51000	foundation		l1-shared		
@@ -42,8 +103,29 @@ start_va	window_id	old_component	old_dependency	new_component	new_dependency	old
 0x2f5c2b0	node115-alt-decode3-2f5c2b0	foundation		l1-shared		
 0x2f5df90	node115-alt-decode3-2f5df90	foundation		l1-shared		
 0x2f633a0	node115-alt-decode3-2f633a0	foundation		l1-shared		
+0x2f8c880	node115-harness-rematch-01-2f8c880	foundation		staking		
+0x2f92f70	node115-harness-rematch-03-2f92f70	foundation		l1-shared		
+0x2fab5b0	serde-family-b-2fab5b0	exchange		l1-shared		
+0x2fbb320	node115-harness-rematch-01-2fbb320	foundation		orderbook		
+0x2fbb4b0	node115-harness-rematch-01-2fbb4b0	foundation		orderbook		
+0x2fbb750	node115-harness-rematch-03-2fbb750	exchange		dex-registry		
+0x2fea4a0	node115-harness-rematch-01-2fea4a0	foundation		staking		
+0x2ff2a70	node115-harness-rematch-01-2ff2a70	foundation		abci		
+0x2ff2bb0	node115-harness-rematch-01-2ff2bb0	foundation		abci		
+0x2fff3a0	node115-harness-rematch-01-2fff3a0	foundation		l1-shared		
+0x2fff630	node115-harness-rematch-01-2fff630	foundation		l1-shared		
+0x2fff8a0	node115-harness-rematch-01-2fff8a0	foundation		l1-shared		
+0x2fffb30	node115-harness-rematch-01-2fffb30	foundation		l1-shared		
+0x2fffda0	node115-harness-rematch-01-2fffda0	foundation		l1-shared		
+0x3000010	node115-harness-rematch-01-3000010	foundation		l1-shared		
+0x3000280	node115-harness-rematch-01-3000280	foundation		l1-shared		
+0x30004f0	node115-harness-rematch-01-30004f0	foundation		l1-shared		
+0x3000760	node115-harness-rematch-01-3000760	foundation		l1-shared		
+0x30009f0	node115-harness-rematch-01-30009f0	foundation		l1-shared		
 0x3072f70	node115-alt-decode11a-3072f70	exchange		dex-registry		
 0x31c5780	node115-alt-decode3-31c5780	foundation		l1-shared		
+0x3668d50	node115-fp-dbg-w1-fees-3668d50	fees		action-wire		fees Visitor::expecting(struct StartFeeTrialAction) (0x3668d50)
+0x366a020	node115-fp-w3-exp-158-struct-validatorl1streamaction-366a020	node-runtime		action-wire		
 0x3683980	node115-i3917-bridge-vote-tracker-ser-3683980	bridge		l1-shared		Bridge2 VoteTrackerInner MessagePack serialize (name, hsc, i), 104-byte L1Map rows, 0x3683980
 0x3683bd0	node115-i3917-bridge-vote-tracker-ser-3683bd0	bridge		l1-shared		Bridge2 VoteTrackerInner MessagePack serialize (name, hsc, i), 104-byte L1Map rows, 0x3683bd0
 0x3684050	node115-re008-vote-tracker-rmp-3684050	consensus		l1-shared		VoteTracker{name, hsc: HardQuorumPolicy{q, i}, i: L1Map}::serialize (BufWriter) (0x3684050)
@@ -57,14 +139,26 @@ start_va	window_id	old_component	old_dependency	new_component	new_dependency	old
 0x38db780	node115-fp-w3-exp-003-enum-evmdbserde-38db780	storage		evm		
 0x38dbb60	node115-fp-w3-exp-172-struct-variant-evmdbserde-noevmdb-38dbb60	storage		evm		
 0x3915d30	node115-fp-storage-exact-3915d30	storage		evm		
+0x3bdd8d0	node115-fp-w4-3bdd8d0	consensus		action-wire		consensus ValidatorL1StatusAction expecting (0x3bdd8d0)
+0x3bdd8f0	node115-fp-dbg-w1-risk-3bdd8f0	risk		action-wire		risk Visitor::expecting(struct UpdateUserLeverageAction) (0x3bdd8f0)
+0x3bdfa90	node115-fp-dbg-w1-risk-3bdfa90	risk		action-wire		risk Visitor::expecting(struct TopUpStrictIsolatedMarginAction) (0x3bdfa90)
+0x3be0dc0	node115-fp-dbg-w1-risk-3be0dc0	risk		action-wire		risk Visitor::expecting(struct ValidatorL1UpdateReferenceOracleAction) (0x3be0dc0)
 0x3bfa910	node115-re004-apply-delta-assets-3bfa910	assets		risk		
 0x3c43150	node115-risk-margin-resolver-3c43150	risk		assets		
 0x3d987f0	node115-re006-obfde-3d987f0	orderbook		risk		
+0x3fd6200	node115-p16-json-struct-reader-3fd6200	foundation		orderbook		
+0x3fda730	node115-p16-json-struct-reader-3fda730	foundation		orderbook		
+0x4009ad0	node115-p16-json-struct-reader-4009ad0	foundation		staking		
 0x401bb80	node115-p16-json-struct-reader-401bb80	foundation		evm		
 0x4038740	node115-p16-json-struct-reader-4038740	foundation		evm		
 0x4065df0	node115-p16-json-struct-reader-4065df0	foundation		evm		
+0x406a210	node115-p16-json-struct-reader-406a210	foundation		evm		
 0x4070c00	node115-p16-json-struct-reader-4070c00	foundation		evm		
+0x40c1080	node115-p16-json-struct-reader-40c1080	foundation		orderbook		
 0x40c7460	node115-p16-json-struct-reader-40c7460	foundation		evm		
+0x40e67b0	node115-p16-json-struct-reader-40e67b0	foundation		exchange		
+0x41feb90	node115-fp-w4-41feb90	staking		action-wire		staking ForceIncreaseEpochAction expecting (0x41feb90)
+0x41ffcb0	node115-fp-dbg-w1-bridge-41ffcb0	bridge		action-wire		bridge Visitor::expecting(struct L1ValidatorVoteBridgeDepositAction) (0x41ffcb0)
 0x4210800	node115-dcopy-4210800	abci		evm		same compiled body as node115-fp-i3923-abci-struct-w4-275d6d0 (0x275d6d0), but 4 of 8 callee/data referents differ: +0x8c 0x25e8750->0x41c6110, +0x174 0x225beb0->0x412ad90, +0x19e 0x25e8750->0x41c6110, +0x1b4 0x25e9c70->0x3d517e0. Concrete type not established
 0x43cb480	node115-dcopy-43cb480	abci		evm		same compiled body as node115-fp-i3923-abci-w8-2a1d600 (0x2a1d600), but 2 of 5 callee/data referents differ: +0x3c 0x25e8750->0x41c6110, +0x58 0x25e9c70->0x3d517e0. Concrete type not established
 0x43cb780	node115-dcopy-43cb780	abci		foundation	vendored-crates	same compiled body as node115-abci-i3923-w1-serfield-2ce8fe0 (0x2ce8fe0), but 3 of 3 callee/data referents differ: +0x14 0x60cf60->0x7ca659, +0x24 0x25e8750->0x41c6110, +0x3d 0x29a67c0->0x3d40b30. Concrete type not established
@@ -74,9 +168,42 @@ start_va	window_id	old_component	old_dependency	new_component	new_dependency	old
 0x43cc390	node115-dcopy-43cc390	abci		evm		same compiled body as node115-abci-i3923-w1-serfield-5673800 (0x5673800), but 3 of 4 callee/data referents differ: +0x6 0x52edfd0->0x4178960, +0x2b 0x57cf860->0x41c6110, +0x46 0x52edfd0->0x4178960. Concrete type not established
 0x43cc910	node115-dcopy-43cc910	abci		evm		same compiled body as node115-abci-i3923-w1-serfield-2a1d240 (0x2a1d240), but 4 of 4 callee/data referents differ: +0x6 0x2264c90->0x4185b60, +0x12 0x601c8d->0x7caa39, +0x2b 0x25e8750->0x41c6110, +0x46 0x2264c90->0x4185b60. Concrete type not established
 0x43cc970	node115-dcopy-43cc970	abci		foundation	vendored-crates	same compiled body as node115-abci-i3923-w1-serfield-2ce8ce0 (0x2ce8ce0), but 2 of 2 callee/data referents differ: +0x1e 0x25e8750->0x41c6110, +0x37 0x2c7dd90->0x3d3fa20. Concrete type not established
+0x4450d40	node115-fp-w4-4450d40	staking		action-wire		staking GovVoteAction expecting (0x4450d40)
+0x4451af0	node115-fp-w4-4451af0	staking		action-wire		staking CDepositAction expecting (0x4451af0)
+0x4451b50	node115-fp-dbg-w1-evm-4451b50	evm		action-wire		evm Visitor::expecting(struct EvmRawTxAction) (0x4451b50)
+0x4452930	node115-fp-w4-4452930	staking		action-wire		staking CWithdrawAction expecting (0x4452930)
+0x4453d30	node115-fp-w4-4453d30	staking		action-wire		staking GovProposeAction expecting (0x4453d30)
+0x4454ba0	node115-fp-w3-exp-169-struct-votel1hashaction-4454ba0	abci		action-wire		
+0x4454be0	node115-fp-w3-exp-162-struct-vaultmodifyaction-4454be0	vaults		action-wire		
+0x4456350	node115-fp-w4-4456350	staking		action-wire		staking TokenDelegateAction expecting (0x4456350)
 0x4456370	node115-fp-w3-exp-163-struct-vaulttransferaction-4456370	vaults		action-wire		
+0x4459fd0	node115-fp-w3-exp-165-struct-voteabcidigestaction-4459fd0	abci		action-wire		
+0x4459ff0	node115-fp-w3-exp-161-struct-vaultdistributeaction-4459ff0	vaults		action-wire		
+0x445a010	node115-fp-w4-445a010	staking		action-wire		staking LinkStakingUserAction expecting (0x445a010)
+0x445ce80	node115-fp-dbg-w1-vaults-445ce80	vaults		action-wire		vaults Visitor::expecting(struct SubAccountModifyAction) (0x445ce80)
+0x445e4a0	node115-fp-w4-445e4a0	staking		action-wire		staking RegisterValidatorAction expecting (0x445e4a0)
+0x445f520	node115-fp-w3-exp-053-struct-gossipprioritybidaction-445f520	transport		action-wire		
+0x4461370	node115-fp-w3-exp-111-struct-sendtoevmwithdataaction-4461370	evm		action-wire		
+0x4464ab0	node115-fp-dbg-w1-consensus-4464ab0	consensus		action-wire		consensus Visitor::expecting(struct SignValidatorSetUpdateAction) (0x4464ab0)
+0x4464d10	node115-fp-dbg-w1-bridge-4464d10	bridge		action-wire		bridge Visitor::expecting(struct ValidatorSignWithdrawalAction) (0x4464d10)
+0x44662d0	node115-fp-w3-exp-168-struct-voteethfinalizedwithdrawalaction-44662d0	bridge		action-wire		
+0x4466890	node115-fp-w4-4466890	staking		action-wire		staking StakingLinkDisableTradingUserAction expecting (0x4466890)
+0x44670c0	node115-fp-dbg-w1-evm-44670c0	evm		action-wire		evm Visitor::expecting(struct DeployerSendToEvmForFrozenUserAction) (0x44670c0)
+0x4468000	node115-fp-w3-exp-167-struct-voteethfinalizedvalidatorsetupdateaction-4468000	bridge		action-wire		
 0x446bf60	node115-fp-dexreg-register-asset-446bf60	dex-registry		risk		l1/dex_registry Clearinghouse::register_asset: inner register call, HIP-3 assets_at_oi_cap BTreeSet::insert, Oracles::push_checked (asset % 10000 with DEFAULT_TIME), optional HIP-3 star asset_map insert (0x446bf60)
 0x44dc210	node115-fp-dbg-w1-risk-44dc210	risk		dex-registry		risk Visitor::expecting(tuple struct Clearinghouses) (0x44dc210)
+0x4682760	node115-fp-dbg-w1-risk-4682760	risk		action-wire		risk Visitor::expecting(struct LiquidateAction) (0x4682760)
+0x4683b90	node115-fp-w4-4683b90	staking		action-wire		staking CDepositAction2 expecting (0x4683b90)
+0x468cdf0	node115-fp-w3-exp-039-struct-createvaultaction-468cdf0	vaults		action-wire		
+0x46929d0	node115-fp-w3-exp-045-struct-evmusermodifyaction-46929d0	evm		action-wire		
+0x4694650	node115-fp-dbg-w1-fees-4694650	fees		action-wire		fees Visitor::expecting(struct RegisterReferrerAction) (0x4694650)
+0x46955f0	node115-fp-w3-exp-038-struct-createsubaccountaction-46955f0	vaults		action-wire		
+0x4695ba0	node115-fp-dbg-w1-orderbook-4695ba0	orderbook		action-wire		orderbook Visitor::expecting(struct TrailingStopOrderAction) (0x4695ba0)
+0x4695d40	node115-fp-w3-exp-125-struct-subaccounttransferaction-4695d40	vaults		action-wire		
+0x46969d0	node115-fp-dbg-w1-evm-46969d0	evm		action-wire		evm Visitor::expecting(struct FinalizeEvmContractAction) (0x46969d0)
+0x46976d0	node115-fp-dbg-w1-dex-registry-46976d0	dex-registry		action-wire		dex-registry Visitor::expecting(struct Hip3LiquidatorTransferAction) (0x46976d0)
+0x46976f0	node115-fp-w3-exp-082-struct-netchildvaultpositionsaction-46976f0	vaults		action-wire		
+0x4697710	node115-fp-w3-exp-123-struct-subaccountspottransferaction-4697710	vaults		action-wire		
 0x46dd990	node115-fp-w4-46dd990	staking		action-wire		staking VoteGlobalAction::CValidator expecting (0x46dd990)
 0x46ddb10	node115-fp-w4-46ddb10	staking		action-wire		staking VoteGlobalAction::ModifyCStakingChangeSignerDelays expecting (0x46ddb10)
 0x46ddb30	node115-fp-w4-46ddb30	staking		action-wire		staking VoteGlobalAction expecting (0x46ddb30)
@@ -92,10 +219,40 @@ start_va	window_id	old_component	old_dependency	new_component	new_dependency	old
 0x47b54b0	node115-alt-decode3-47b54b0	foundation		l1-shared		
 0x47bc1d0	node115-alt-decode3-47bc1d0	abci		l1-shared		
 0x47c72d0	node115-alt-decode7-47c72d0	foundation		l1-shared		
+0x47daad0	node115-harness-rematch-03-47daad0	foundation		l1-shared		
+0x47df5c0	node115-harness-rematch-01-47df5c0	foundation		staking		
+0x47e58b0	node115-harness-rematch-03-47e58b0	foundation		l1-shared		
+0x47fea80	serde-family-b-47fea80	exchange		l1-shared		
+0x4803f00	alt-state-type-4803f00	transport		node-runtime		
+0x480d4f0	node115-harness-rematch-01-480d4f0	foundation		orderbook		
+0x480d680	node115-harness-rematch-01-480d680	foundation		orderbook		
+0x480d920	node115-harness-rematch-03-480d920	exchange		dex-registry		
+0x48372a0	node115-harness-rematch-01-48372a0	foundation		staking		
+0x483fb10	node115-harness-rematch-01-483fb10	foundation		abci		
+0x483fc50	node115-harness-rematch-01-483fc50	foundation		abci		
+0x484c7c0	node115-harness-rematch-01-484c7c0	foundation		l1-shared		
+0x484ca30	node115-harness-rematch-01-484ca30	foundation		l1-shared		
+0x484ccc0	node115-harness-rematch-01-484ccc0	foundation		l1-shared		
+0x484cf50	node115-harness-rematch-01-484cf50	foundation		l1-shared		
+0x484d1c0	node115-harness-rematch-01-484d1c0	foundation		l1-shared		
+0x484d450	node115-harness-rematch-01-484d450	foundation		l1-shared		
+0x484d6c0	node115-harness-rematch-01-484d6c0	foundation		l1-shared		
+0x484d930	node115-harness-rematch-01-484d930	foundation		l1-shared		
+0x484dbc0	node115-harness-rematch-01-484dbc0	foundation		l1-shared		
+0x484de30	node115-harness-rematch-01-484de30	foundation		l1-shared		
 0x4b0cef0	node115-alt-decode11a-4b0cef0	exchange		dex-registry		
 0x4bc7760	node115-alt-decode3-4bc7760	foundation		l1-shared		
+0x4d9c920	node115-fp-dbg-w1-vaults-4d9c920	vaults		action-wire		vaults Visitor::expecting(struct SubAccountModifyAction) (0x4d9c920)
+0x4f0df90	node115-fp-dbg-w1-evm-4f0df90	evm		action-wire		evm Visitor::expecting(struct EvmRawTxAction) (0x4f0df90)
 0x50d93e0	node115-fp-w3-exp-003-enum-evmdbserde-50d93e0	storage		evm		
 0x50d95e0	node115-fp-w3-exp-172-struct-variant-evmdbserde-noevmdb-50d95e0	storage		evm		
+0x50d9660	node115-fp-dbg-w1-evm-50d9660	evm		action-wire		evm Visitor::expecting(struct FinalizeEvmContractAction) (0x50d9660)
+0x51ad470	node115-fp-dbg-w1-risk-51ad470	risk		action-wire		risk Visitor::expecting(struct TopUpStrictIsolatedMarginAction) (0x51ad470)
+0x51ad4d0	node115-fp-dbg-w1-fees-51ad4d0	fees		action-wire		fees Visitor::expecting(struct StartFeeTrialAction) (0x51ad4d0)
+0x51ad510	node115-fp-dbg-w1-risk-51ad510	risk		action-wire		risk Visitor::expecting(struct UpdateUserLeverageAction) (0x51ad510)
+0x51ad5c0	node115-fp-dbg-w1-orderbook-51ad5c0	orderbook		action-wire		orderbook Visitor::expecting(struct TrailingStopOrderAction) (0x51ad5c0)
+0x51ad820	node115-fp-w3-exp-158-struct-validatorl1streamaction-51ad820	node-runtime		action-wire		
+0x51ad9e0	node115-fp-dbg-w1-risk-51ad9e0	risk		action-wire		risk Visitor::expecting(struct LiquidateAction) (0x51ad9e0)
 0x5370490	node115-fp-i3923-abci-struct-prim-w3-5370490	abci		l1-shared		abci tracker 3-field serializer (name, hsc=[], i: L1Map stride 0x68, copy 3)
 0x53706e0	node115-re008-vote-tracker-rmp-53706e0	consensus		l1-shared		VoteTracker{name, hsc: HardQuorumPolicy{q, i}, i: L1Map}::serialize (BufWriter) (0x53706e0)
 0x5370950	node115-fp-i3923-abci-struct-prim-w3-5370950	abci		l1-shared		abci tracker 3-field serializer (name, hsc=[], i: L1Map stride 0x68, copy 4)
@@ -108,13 +265,53 @@ start_va	window_id	old_component	old_dependency	new_component	new_dependency	old
 0x53730f0	node115-fp-i3923-abci-struct-w4-53730f0	abci		l1-shared		abci tracker 3-field serializer (name, hsc=ref, i: L1Map stride 0x88, copy 2)
 0x53735b0	node115-fp-i3923-abci-struct-prim-w3-53735b0	abci		l1-shared		abci tracker 3-field serializer (name, hsc=[], i: L1Map stride 0x30, copy 4)
 0x53d58d0	node115-fp-w4-53d58d0	staking		action-wire		staking VoteGlobalAction::DisableNodeIp expecting (0x53d58d0)
+0x53d59b0	node115-fp-w3-exp-125-struct-subaccounttransferaction-53d59b0	vaults		action-wire		
+0x53d5b30	node115-fp-dbg-w1-evm-53d5b30	evm		action-wire		evm Visitor::expecting(struct DeployerSendToEvmForFrozenUserAction) (0x53d5b30)
 0x53d5bf0	node115-fp-w4-53d5bf0	staking		action-wire		staking VoteGlobalAction::ModifyCStakingChangeSignerDelays expecting (0x53d5bf0)
 0x53d5dd0	node115-fp-w4-53d5dd0	staking		action-wire		staking VoteGlobalAction::DisableCValidator expecting (0x53d5dd0)
+0x53d5e30	node115-fp-w3-exp-123-struct-subaccountspottransferaction-53d5e30	vaults		action-wire		
 0x53d5e50	node115-fp-w4-53d5e50	staking		action-wire		staking VoteGlobalAction::UnjailSigner expecting (0x53d5e50)
+0x53d5ef0	node115-fp-dbg-w1-dex-registry-53d5ef0	dex-registry		action-wire		dex-registry Visitor::expecting(struct Hip3LiquidatorTransferAction) (0x53d5ef0)
+0x53d5f90	node115-fp-w3-exp-161-struct-vaultdistributeaction-53d5f90	vaults		action-wire		
+0x53d6030	node115-fp-dbg-w1-risk-53d6030	risk		action-wire		risk Visitor::expecting(struct ValidatorL1UpdateReferenceOracleAction) (0x53d6030)
+0x53d6090	node115-fp-w4-53d6090	staking		action-wire		staking CWithdrawAction expecting (0x53d6090)
+0x53d60d0	node115-fp-w4-53d60d0	staking		action-wire		staking CDepositAction2 expecting (0x53d60d0)
 0x53d60f0	node115-fp-w4-53d60f0	staking		action-wire		staking VoteGlobalAction::ModifyCStakingPeriods expecting (0x53d60f0)
+0x53d61d0	node115-fp-w3-exp-162-struct-vaultmodifyaction-53d61d0	vaults		action-wire		
+0x53d6210	node115-fp-dbg-w1-fees-53d6210	fees		action-wire		fees Visitor::expecting(struct RegisterReferrerAction) (0x53d6210)
 0x53d6370	node115-fp-w4-53d6370	staking		action-wire		staking VoteGlobalAction expecting (0x53d6370)
+0x53d6530	node115-fp-w3-exp-168-struct-voteethfinalizedwithdrawalaction-53d6530	bridge		action-wire		
+0x53d6550	node115-fp-w3-exp-045-struct-evmusermodifyaction-53d6550	evm		action-wire		
+0x53d6650	node115-fp-w4-53d6650	staking		action-wire		staking ForceIncreaseEpochAction expecting (0x53d6650)
 0x53d66b0	node115-fp-w3-exp-163-struct-vaulttransferaction-53d66b0	vaults		action-wire		
+0x53d6770	node115-fp-w3-exp-039-struct-createvaultaction-53d6770	vaults		action-wire		
+0x53d67f0	node115-fp-w3-exp-038-struct-createsubaccountaction-53d67f0	vaults		action-wire		
+0x53d6850	node115-fp-w4-53d6850	staking		action-wire		staking TokenDelegateAction expecting (0x53d6850)
 0x53d6870	node115-fp-w4-53d6870	staking		action-wire		staking VoteGlobalAction::CValidator expecting (0x53d6870)
+0x53d6930	node115-fp-w3-exp-082-struct-netchildvaultpositionsaction-53d6930	vaults		action-wire		
+0x53d6970	node115-fp-w3-exp-053-struct-gossipprioritybidaction-53d6970	transport		action-wire		
 0x560fa10	node115-fp-action-dispatch-timed-cvalidator-560fa10	action-dispatch		exchange		Action dispatch timed cvalidator handler [17] at 0x560fa10
 0x560ff80	node115-fp-action-dispatch-recording-cvalidator-560ff80	action-dispatch		exchange		Action dispatch recording cvalidator handler [17] at 0x560ff80
+0x5941cd0	node115-fp-w4-5941cd0	staking		action-wire		staking StakingLinkDisableTradingUserAction expecting (0x5941cd0)
+0x5941e70	node115-fp-w3-exp-165-struct-voteabcidigestaction-5941e70	abci		action-wire		
+0x5942030	node115-fp-dbg-w1-bridge-5942030	bridge		action-wire		bridge Visitor::expecting(struct ValidatorSignWithdrawalAction) (0x5942030)
+0x5942170	node115-fp-dbg-w1-consensus-5942170	consensus		action-wire		consensus Visitor::expecting(struct SignValidatorSetUpdateAction) (0x5942170)
+0x59421d0	node115-fp-w3-exp-111-struct-sendtoevmwithdataaction-59421d0	evm		action-wire		
+0x5942250	node115-fp-dbg-w1-bridge-5942250	bridge		action-wire		bridge Visitor::expecting(struct L1ValidatorVoteBridgeDepositAction) (0x5942250)
+0x5942270	node115-fp-w4-5942270	staking		action-wire		staking RegisterValidatorAction expecting (0x5942270)
+0x5942370	node115-fp-w4-5942370	consensus		action-wire		consensus ValidatorL1StatusAction expecting (0x5942370)
+0x59423d0	node115-fp-w4-59423d0	staking		action-wire		staking GovProposeAction expecting (0x59423d0)
+0x59423f0	node115-fp-w4-59423f0	staking		action-wire		staking CDepositAction expecting (0x59423f0)
+0x5942530	node115-fp-w4-5942530	staking		action-wire		staking LinkStakingUserAction expecting (0x5942530)
+0x5942750	node115-fp-w3-exp-167-struct-voteethfinalizedvalidatorsetupdateaction-5942750	bridge		action-wire		
+0x5942830	node115-fp-w3-exp-169-struct-votel1hashaction-5942830	abci		action-wire		
+0x5942850	node115-fp-w4-5942850	staking		action-wire		staking GovVoteAction expecting (0x5942850)
 0x5b09390	node115-risk-logdata-expecting-5b09390	risk		foundation	vendored-crates	LogData Expected::expecting (writes "struct LogData") (0x5b09390)
+0x14ca350	node115-i3925-b7-vaults-14ca350	vaults		foundation		vaults checked ratio helper (RE-007 i3925-b7 reconstruction; called from l1/src/vault/mod.rs:382:34)
+0x369a210	node115-i3925-vaults-amount-lookup-369a210	vaults		risk		Vault amount third address lookup with eager LazyLock fallback (0x369a210)
+0x3714110	node115-i3925-vaults-third-default-3714110	vaults		risk		Vault amount third-store fallback ThirdValue::default (0x3714110)
+0x1768aa0	node115-evm-signed-list-1768aa0	evm		foundation	rust-alloc	Reth115 converted prefix and source buffer cleanup (0x1768aa0)
+0x1768fe0	node115-evm-signed-list-1768fe0	evm		foundation	rust-alloc	Reth115 block in-place signed transaction list conversion (0x1768fe0)
+0x2e464f0	node115-fp-w7-transport-2e464f0	transport		node-runtime		transport transport gossip <ClientBlocksError as bincode_fork::Decode>::decode::<DecoderImpl<SliceReader, Configuration>> (0x2e464f0) (RE-005-node115-transport-runtime-logic-byte-matches)
+0x5a2d540	node115-fp-w7-transport-5a2d540	transport		node-runtime		transport transport gossip <&ClientBlocksError as core::fmt::Debug>::fmt (inlined first-party Debug body, 0x5a2d540) (RE-005-node115-transport-runtime-logic-byte-matches)
+0x5aaa0c0	node115-fp-w7-transport-5aaa0c0	transport		node-runtime		transport transport gossip <ClientBlocksError as core::fmt::Display>::fmt (7-variant wire error Display, 0x5aaa0c0) (RE-005-node115-transport-runtime-logic-byte-matches)

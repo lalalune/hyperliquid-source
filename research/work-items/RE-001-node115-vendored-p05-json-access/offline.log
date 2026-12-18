@@ -1,11 +1,13 @@
 target a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
 rustc 1.95.0 (59807616e 2026-04-14)
-$ census.py --write DIR/release/deps (selection against origin/main 5b162ccf9b)
-('foundation', 'vendored-crates') 75 48739
-windows 75 bytes 48739 {'already registered': 12053}
+$ census.py --write DIR/release/deps (selection against origin/main 9b586d10f9)
+('foundation', 'vendored-crates') 81 50883
+windows 81 bytes 50883 {'already registered': 12066}
 $ census.py --verify --rebuild DIR/release/deps
-verified 75 windows 48739 bytes 44264 raw-equal
+verified 81 windows 50883 bytes 46199 raw-equal
 $ matched functions: start bytes raw-equal operands
+0x1d6d330 330 295 {'constant': 4, 'function': 1, 'got-function': 2, 'jump-table': 1, 'relocated-data': 1}
+0x1d6dab0 307 284 {'function': 1, 'got-function': 2, 'jump-table': 2, 'relocated-data': 1}
 0x1d6ddf0 115 105 {'function': 2, 'got-external': 1}
 0x1d6de70 122 116 {'function': 2}
 0x1d6e140 151 145 {'function': 2}
@@ -31,6 +33,7 @@ $ matched functions: start bytes raw-equal operands
 0x1d72b80 117 111 {'function': 2}
 0x1d72ec0 117 111 {'function': 2}
 0x1d72fd0 123 113 {'function': 2, 'got-external': 1}
+0x1d777b0 435 388 {'function': 5, 'got-function': 3, 'plt-or-data': 2, 'relocated-data': 2}
 0x1dc23a0 1199 1077 {'function': 15, 'got-function': 8, 'plt-or-data': 3, 'relocated-data': 6}
 0x1dc5ef0 969 845 {'function': 15, 'got-external': 3, 'got-function': 6, 'plt-or-data': 2, 'relocated-data': 6}
 0x1dcac60 938 816 {'function': 15, 'got-external': 3, 'got-function': 6, 'plt-or-data': 2, 'relocated-data': 6}
@@ -56,6 +59,8 @@ $ matched functions: start bytes raw-equal operands
 0x1f47e20 2625 2386 {'constant': 2, 'function': 31, 'got-function': 15, 'plt-or-data': 6, 'relocated-data': 9}
 0x1f7ae10 5534 5154 {'constant': 5, 'function': 56, 'got-function': 23, 'jump-table': 1, 'plt-or-data': 6, 'relocated-data': 11}
 0x1f9daa0 728 615 {'function': 13, 'got-function': 6, 'plt-or-data': 2, 'relocated-data': 8}
+0x3eebef0 307 284 {'function': 1, 'got-function': 2, 'jump-table': 2, 'relocated-data': 1}
+0x3eec280 330 295 {'constant': 4, 'function': 1, 'got-function': 2, 'jump-table': 1, 'relocated-data': 1}
 0x3eecc60 139 133 {'function': 2}
 0x3eeccf0 151 145 {'function': 2}
 0x3eecff0 141 131 {'function': 2, 'got-external': 1}
@@ -81,5 +86,6 @@ $ matched functions: start bytes raw-equal operands
 0x3ef0ec0 115 105 {'function': 2, 'got-external': 1}
 0x3ef1320 117 111 {'function': 2}
 0x3ef14c0 142 136 {'function': 2}
+0x3ef2f50 435 389 {'function': 5, 'got-function': 3, 'plt-or-data': 2, 'relocated-data': 2}
 $ overlaps.py
 no overlap with these windows

@@ -170,6 +170,60 @@
    "dependency": "vendored-crates"
   },
   {
+   "id": "node115-i3924-payload-clone-5133470",
+   "label": "Action payload derived Clone: map, one word and 0x48 copied bytes, 0x68 bytes; enum clone 0x51f5970 calls it for tag 0x8e; BTreeMap clone via clone_subtree 0x523bda0, key/value types are stand-ins (0x5133470)",
+   "component": "action-wire",
+   "target": "node115",
+   "start": 85144688,
+   "end": 85144845,
+   "target_body_sha256": "90ed2bfd5e925d2221b373328ed851379ca3c94c991e34b403ff9f7ccf9a0c58",
+   "source": {
+    "path": "research/work-items/RE-010-i3924-action-payload-map-clones/rebuilt.hex",
+    "encoding": "hex",
+    "offset": 113,
+    "length": 157,
+    "body_sha256": "d6b29d6bb17fae99e4dcd4e7a8860d7122ae01ab4f8f6783d1ed1c60280d997b"
+   },
+   "source_kind": "first-party clean-room rebuild",
+   "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function section",
+   "evidence": "research/work-items/RE-010-i3924-action-payload-map-clones/records.json",
+   "relocations": {
+    "path": "research/work-items/RE-010-i3924-action-payload-map-clones/records.json",
+    "pointer": [
+     "records",
+     1,
+     "relocations"
+    ]
+   }
+  },
+  {
+   "id": "node115-i3924-payload-clone-5153680",
+   "label": "Action payload derived Clone: map plus one word, 0x20 bytes; enum clone 0x51f5970 calls it for tag 0xba; BTreeMap clone via clone_subtree 0x523bda0, key/value types are stand-ins (0x5153680)",
+   "component": "action-wire",
+   "target": "node115",
+   "start": 85276288,
+   "end": 85276401,
+   "target_body_sha256": "9231bff0eb65c2803493f2c73e391458b269c2793bf7695c070fa438792c2313",
+   "source": {
+    "path": "research/work-items/RE-010-i3924-action-payload-map-clones/rebuilt.hex",
+    "encoding": "hex",
+    "offset": 0,
+    "length": 113,
+    "body_sha256": "7d8882ce2dacf07cd9d3336aa06757c0f82149ddaec1d308f4baff7784515fdb"
+   },
+   "source_kind": "first-party clean-room rebuild",
+   "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function section",
+   "evidence": "research/work-items/RE-010-i3924-action-payload-map-clones/records.json",
+   "relocations": {
+    "path": "research/work-items/RE-010-i3924-action-payload-map-clones/records.json",
+    "pointer": [
+     "records",
+     0,
+     "relocations"
+    ]
+   }
+  },
+  {
    "id": "node115-fp-action-dispatch-timed-wrapper-62-54f3d20",
    "label": "Action dispatch timed wrapper [62:cdeposit] at 0x54f3d20",
    "component": "action-dispatch",
@@ -1785,6 +1839,85 @@
     "pointer": [
      "records",
      3,
+     "relocations"
+    ]
+   }
+  },
+  {
+   "id": "node115-i3924-user-info-55e8cb0",
+   "label": "Exchange user-info lookup: user map at exchange+0x14d8 (IndexMap::get 0x4ef4480, not inlined), miss returns a LazyLock default row; out-of-line copy (0x55e8cb0)",
+   "component": "action-dispatch",
+   "target": "node115",
+   "start": 90082480,
+   "end": 90082597,
+   "target_body_sha256": "3f4ca955d3600118e9dedc41f4079bc806ac8b527ed6fead5eaa6c534a146b66",
+   "source": {
+    "path": "research/work-items/RE-010-i3924-exchange-user-info/rebuilt.hex",
+    "encoding": "hex",
+    "offset": 0,
+    "length": 117,
+    "body_sha256": "2ed91387aa7eb1a006c5df0dc1e6750718fae19ad997f7b3e78ddfda6c31bd82"
+   },
+   "source_kind": "first-party clean-room rebuild",
+   "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function section",
+   "evidence": "research/work-items/RE-010-i3924-exchange-user-info/records.json",
+   "relocations": {
+    "path": "research/work-items/RE-010-i3924-exchange-user-info/records.json",
+    "pointer": [
+     "records",
+     0,
+     "relocations"
+    ]
+   }
+  },
+  {
+   "id": "node115-i3924-user-info-55feb10",
+   "label": "Exchange user-info lookup: user map at exchange+0x14d8 (IndexMap::get 0x4ef4480, not inlined), miss returns a LazyLock default row; out-of-line copy (0x55feb10)",
+   "component": "action-dispatch",
+   "target": "node115",
+   "start": 90172176,
+   "end": 90172293,
+   "target_body_sha256": "0cfb128b00413de2f7faba7e8f85f52c4ac95d3f26f53015d83e873dadd2963a",
+   "source": {
+    "path": "research/work-items/RE-010-i3924-exchange-user-info/rebuilt.hex",
+    "encoding": "hex",
+    "offset": 0,
+    "length": 117,
+    "body_sha256": "2ed91387aa7eb1a006c5df0dc1e6750718fae19ad997f7b3e78ddfda6c31bd82"
+   },
+   "source_kind": "first-party clean-room rebuild",
+   "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function section",
+   "evidence": "research/work-items/RE-010-i3924-exchange-user-info/records.json",
+   "relocations": {
+    "path": "research/work-items/RE-010-i3924-exchange-user-info/records.json",
+    "pointer": [
+     "records",
+     1,
+     "relocations"
+    ]
+   }
+  },
+  {
+   "id": "node115-i3924-recording-spot-keys-59d9bb0",
+   "label": "SpotSend admission key selector, recording router (arm 29 at 0x4e0fd10)",
+   "component": "action-dispatch",
+   "target": "node115",
+   "start": 94215088,
+   "end": 94215334,
+   "target_body_sha256": "9133d547471db60ee2f103ae49f95dc31cee776cc6356664dd1934a8c4978cff",
+   "source": {
+    "path": "research/work-items/RE-010-i3924-recording-spot-keys/rebuilt.hex",
+    "encoding": "hex",
+    "offset": 0,
+    "length": 246,
+    "body_sha256": "9286531dab7522e1628453ef9762b089821ce24bde50b583bf7518045ebe0682"
+   },
+   "source_kind": "first-party rebuild",
+   "boundary_basis": "Complete node #115 .eh_frame FDE, arm 29 direct call and complete linked rustc 1.95.0 function symbol",
+   "evidence": "research/work-items/RE-010-i3924-recording-spot-keys/records.json",
+   "relocations": {
+    "path": "research/work-items/RE-010-i3924-recording-spot-keys/records.json",
+    "pointer": [
      "relocations"
     ]
    }

@@ -1,0 +1,10 @@
+REJECT: caller discriminant table
+REJECT: overflow sentinel
+REJECT: colon-space output
+REJECT: late payload dereference
+REJECT: indent loop edge
+REJECT: FDE truncation
+REJECT: new conflicting ownership
+REJECT: target truncation
+PASS: #115 helper ABI/CFG: 993 bytes, 248 instructions, 30 branch edges; 339-byte four-variant caller recovered; 8 negative controls; zero registry overlap
+Census regression remains unresolved; no compiled equivalence or full-scope gate claimed.

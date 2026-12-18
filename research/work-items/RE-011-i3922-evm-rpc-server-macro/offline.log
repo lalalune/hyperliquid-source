@@ -1,0 +1,17 @@
+functions 110 of 110 bytes 72271
+relocations 1803 {'differs': 225, 'equal': 1324, 'open': 254} | functions without any 1
+functions with every reference equal 10 bytes 3057
+functions with more than one equal instance 22
+control: panic line number changed by one -> functions lost 14
+control: one character of a source path changed -> functions lost 14
+control: one code byte changed -> functions lost 2
+control: two data references swapped -> functions lost 2
+ok
+
+two clean builds, different directories:
+6beec00568817ec4e9b6ad0d251b75f3314711a375dc44dfd5796092747857f8  objects.bin
+2ace13aa2b9784ca788da1ecf28f7872bf7860df3e6eb64e4d5113a6ca7e6f96  objects.json
+6beec00568817ec4e9b6ad0d251b75f3314711a375dc44dfd5796092747857f8  objects.bin
+2ace13aa2b9784ca788da1ecf28f7872bf7860df3e6eb64e4d5113a6ca7e6f96  objects.json
+serde_json 1.0.154 build: 79 of 113 candidates with no wrong reference; 31 have a wrong serde_json/src/read.rs line; 3 not matched
+serde_json 1.0.152 build: 110 of 113; 3 not matched

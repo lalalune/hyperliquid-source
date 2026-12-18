@@ -1,0 +1,24 @@
+Checkout baseline: 1f0f5564caf627047973d7736eff1c40ec380767
+Target: node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+
+make doctor verify >work/w24/doctor-verify.log 2>&1
+  doctor succeeds; verify fails (make exit 2) on pre-existing packet digest:
+  ../../../src/node115-base/src/l1_map.rs
+make doctor verify >work/w24/final-doctor-verify.log 2>&1
+  same failure; artifact signatures and 39 imported files pass.
+make reproduce >work/w24/reproduce.log 2>&1
+  PASS: both retained artifact inventories reproduced.
+python3 -B research/work-items/RE-007-i3916-risk-rebuild-tier-compaction/replay.py
+  PASS: complete 249-byte function, 238 raw equal, 66-instruction CFG bijection,
+  69 static corruption controls; four Rust tests; three rejected semantic mutants.
+  Three build configurations, each built twice; sequential compiler invocations.
+Same replay in two temporary, distinct absolute roots:
+  PASS (both exit 0). Copied only packet files and artifacts/node/115/hl-node.
+  No shared Rust sources, tools, registries or historical Git objects available.
+(cd research/work-items/RE-007-i3916-risk-rebuild-tier-compaction && sha256sum -c MANIFEST.sha256)
+  Required before commit; manifest lists every packet file except itself.
+git diff --check; git diff --cached --check
+  Required before commit. Only this new packet is staged.
+
+Full suite/catalogue delegated to coordinator by user; not run here.
+No target execution, emulation, network, push, shared-source edits or gate edits.

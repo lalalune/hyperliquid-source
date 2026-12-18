@@ -1,0 +1,25 @@
+$ rustc +1.95.0 -vV
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+exit 0
+$ sh research/work-items/RE-002-i11389-revm-lazy-opcodes/build.sh $TMPDIR/b1
+    Finished `release` profile [optimized] target(s) in 1m 54s
+$ sh research/work-items/RE-002-i11389-revm-lazy-opcodes/build.sh $TMPDIR/b2
+    Finished `release` profile [optimized] target(s) in 1m 40s
+$ python3 -B research/work-items/RE-002-i11389-revm-lazy-opcodes/census.py --generate $TMPDIR/b1/x86_64-unknown-linux-gnu/release/deps $TMPDIR/b2/x86_64-unknown-linux-gnu/release/deps
+22 windows, 9840 bytes, 9181 raw-equal, 13 compiled bodies, 66 same-name same-length bodies of other contexts rejected
+exit 0
+$ python3 -B research/work-items/RE-002-i11389-revm-lazy-opcodes/census.py --rebuild $TMPDIR/b2/x86_64-unknown-linux-gnu/release/deps
+fresh build contains all 13 bodies
+22 windows, 9840 bytes, 9181 raw-equal, 13 compiled bodies, 66 same-name same-length bodies of other contexts rejected
+exit 0
+$ python3 -B research/work-items/RE-002-i11389-revm-lazy-opcodes/census.py
+22 windows, 9840 bytes, 9181 raw-equal, 13 compiled bodies, 66 same-name same-length bodies of other contexts rejected
+exit 0
+$ overlaps.py (node115 window overlap check, prints nothing when clean)
+exit 0
