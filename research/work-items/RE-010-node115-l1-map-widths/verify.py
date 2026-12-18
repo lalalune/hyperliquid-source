@@ -3,6 +3,7 @@ every relocation destination, including the bytes of each direct callee. Never r
 import argparse
 import bisect
 import json
+import re
 from pathlib import Path
 import struct
 import subprocess
@@ -26,6 +27,14 @@ PINNED = {"je_malloc": 0x64df480, "je_sdallocx": 0x64df4a0, "handle_alloc_error"
           "panic_in_cleanup": 0x64df4c0, "unwrap_failed": 0x64df830}
 
 
+ARCHIVE_BODY = "2b59666e5ec1bbb7fe51029b584ce0dd4f80a60a1c1dcb1f908694f340ad4ec4"
+ARCHIVE_REPORT = "e2e1b8a0e21fcf83ecfae180412aa87662bf53dfb877ba8db1c669bcb40b91d6"
+# Only these two direct references move between checkout roots.
+DROPS = {35: "_ZN94_$LT$alloc..collections..vec_deque..VecDeque$LT$T$C$A$GT$",
+         84: "_ZN99_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$C$A$GT$"}
+DROP_SUFFIX = "$u20$as$u20$core..ops..drop..Drop$GT$4drop"
+
+
 class Elf:
     def __init__(self, data, symbols=False):
         self.data, self.secs = data, sections(data)
@@ -45,6 +54,8 @@ class Elf:
                 if info & 0xf == 2 and size:
                     self.size[va] = size
                     self.names.setdefault(va, []).append(names[n:names.index(0, n)].decode())
+            self.link_symbols = {va: info >> 32 for va, info, add in struct.iter_unpack("<QQq", self.table(".rela.text"))
+                                 if info & 0xffffffff == 4 and add == -4}
             self.rela = sorted((va, info & 0xffffffff, add) for va, info, add in
                                struct.iter_unpack("<QQq", self.table(".rela.text")) if info & 0xffffffff)
         else:
@@ -117,6 +128,46 @@ def match(target, t, probe, p):
     return rows
 
 
+def direct_links(probe, va):
+    """Resolve both PLT32 references independently of the byte comparison in match()."""
+    body, names, table = probe.body(va), probe.table(".strtab"), probe.table(".symtab")
+    links = []
+    for off, stem in DROPS.items():
+        index = probe.link_symbols.get(va + off)
+        require(index is not None, "missing PLT32 -4 relocation")
+        n, info, _, section, dest, size = struct.unpack_from("<IBBHQQ", table, 24 * index)
+        name = names[n:names.index(0, n)].decode()
+        require(section and info & 15 == 2 and probe.names.get(dest) == [name] and probe.size[dest] == size,
+                "wrong drop symbol")
+        require(re.fullmatch(re.escape(stem + DROP_SUFFIX) + r"17h[0-9a-f]{16}E", name), "wrong drop role")
+        require(va + off + 4 + struct.unpack_from("<i", body, off)[0] == dest, "wrong drop destination")
+        links.append((name, dest))
+    return links
+
+
+def check_archive(body, report, want, frozen, recorded):
+    require(digest(frozen) == ARCHIVE_BODY and digest(recorded) == ARCHIVE_REPORT, "archive digest")
+    key = "0x3cfe630"
+    require(list(report["functions"]) == [key], "target set drift")
+    live = report["functions"][key]
+    old = json.loads(recorded)["functions"][key]
+    suffix = r"17h[0-9a-f]{16}E\.llvm\.(0|[1-9][0-9]{0,19})"
+    stem = old["probe_symbol"].rsplit("17h", 1)[0]
+    for symbol in [old["probe_symbol"], live["probe_symbol"]]:
+        m = re.fullmatch(re.escape(stem) + suffix, symbol)
+        require(m and int(m[1]) < 2**64, "wrong drop glue symbol")
+    require(body[:35] == frozen[:35] and body[39:84] == frozen[39:84] and body[88:] == frozen[88:],
+            "caller drift outside direct links")
+    rows = live["relocations"]
+    require(rows == old["relocations"], "relocation drift")
+    require(live["source_body_sha256"] == digest(body) and live["comparison"] == compare(body, want, rows),
+            "live comparison drift")
+    archived = dict(live, probe_symbol=old["probe_symbol"], source_body_sha256=digest(frozen),
+                    comparison=compare(frozen, want, rows))
+    expected = dict(report, functions={key: archived})
+    require((json.dumps(expected, indent=1) + "\n").encode() == recorded, "drift in records.json")
+
+
 def build(path):
     subprocess.run(CARGO + ["--manifest-path", str(HERE / "probe/Cargo.toml"), "--target-dir", str(path)] + LINK,
                    check=True, capture_output=True)
@@ -141,6 +192,9 @@ def main():
         hits = ((p, match(target, t, probe, p)) for p in sorted(probe.size) if probe.size[p] == target.size[t])
         p, rows = next(((p, r) for p, r in hits if r is not None), (None, None))
         require(p is not None, "no equal probe function for 0x%x" % t)
+        require(probe.names[p] == second.names[p] and len(probe.names[p]) == 1, "probe symbol drift")
+        require(rows == match(target, t, second, p), "second comparison drift")
+        require(direct_links(probe, p) == direct_links(second, p), "direct link drift")
         body, want = probe.body(p), target.body(t)
         masked = {r["offset"] + i for r in rows for i in range(4)}
         for off in [o for o in range(0, len(want), 61) if o not in masked]:
@@ -154,11 +208,14 @@ def main():
         blob += body
     report = dict(target_sha256=SHA, cargo=CARGO + LINK, builds=2, rejected_mutations=rejected, functions=functions,
                   rustc=subprocess.check_output(["rustc", "+1.95.0", "--version"], text=True).strip())
-    for name, value in [("records.json", (json.dumps(report, indent=1) + "\n").encode()), ("body.bin", blob)]:
-        path = HERE / name
-        if args.write:
-            path.write_bytes(value)
-        require(path.read_bytes() == value, "drift in " + name)
+    check_archive(blob, report, target.body(0x3cfe630), (HERE / "body.bin").read_bytes(),
+                  (HERE / "records.json").read_bytes())
+    if args.write:
+        output = ROOT / "work" / HERE.name
+        output.mkdir(exist_ok=True)
+        (output / "body.bin").write_bytes(blob)
+        (output / "records.json").write_text(json.dumps(report, indent=1) + "\n")
+    print("live body", digest(blob), "rejected mutations", rejected)
     total = [f["comparison"] for f in functions.values()]
     print(json.dumps([len(total)] + [sum(c[k] for c in total) for k in
                                      ("bytes", "equal_non_relocation_bytes", "non_relocation_bytes")]))

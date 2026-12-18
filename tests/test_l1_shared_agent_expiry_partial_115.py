@@ -1,4 +1,5 @@
 """RE-010 #3914: node #115 agent expiry sweep 0x3be8660 rebuild is PARTIAL: same size, equal up to an rbp/r13 swap."""
+import importlib.util
 import json
 from pathlib import Path
 from shutil import which
@@ -11,7 +12,52 @@ PACKET = ROOT / "research/work-items/RE-010-node115-agent-expiry-partial"
 EXPECTED = dict(identical=152, instructions=160, other=0, rebuild_bytes=804, register_swap_only=8, target_bytes=804)
 
 
+def verifier():
+    spec = importlib.util.spec_from_file_location("verifier", PACKET / "verify.py")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
 class AgentExpiryPartial115Tests(unittest.TestCase):
+    def test_expiry_archive_preserves_every_other_operand(self):
+        v = verifier()
+        body = (PACKET / "body.bin").read_bytes()
+        recorded = (PACKET / "records.json").read_bytes()
+        report = json.loads(recorded)
+        v.check_archive(body, report, body, recorded)
+        for offset in range(len(body)):
+            if 0x1b7 <= offset < 0x1bb:
+                continue
+            bad = bytearray(body)
+            bad[offset] ^= 1
+            with self.assertRaisesRegex(ValueError, "caller drift"):
+                v.check_archive(bad, dict(report, source_body_sha256=v.digest(bad)), body, recorded)
+        with self.assertRaisesRegex(ValueError, "archive digest"):
+            v.check_archive(body, report, body, recorded + b" ")
+        with self.assertRaisesRegex(ValueError, "archive digest"):
+            v.check_archive(body, report, body[:0x1b7] + bytes(4) + body[0x1bb:], recorded)
+        with self.assertRaisesRegex(ValueError, "records.json"):
+            v.check_archive(body, dict(report, register_swap_indexes=[]), body, recorded)
+
+    def test_swap_remove_specialization(self):
+        v = verifier()
+        # The alternate link placed the 734-byte version after the other two.
+        body = bytearray((PACKET / "body.bin").read_bytes())
+        body[0x1b7:0x1bb] = bytes.fromhex("b56c0000")
+        name = v.REMOVE_NAME + "17h0123456789abcdefE"
+        symbols = {0x399e0: (name, 734)}
+        self.assertEqual(v.remove_destination(body, 0x32b70, symbols), 0x399e0)
+        for bad in [{0x399e0: (name, 831)}, {0x399e0: (name, 1012)}, {0x399e0: (name[:-2] + "zE", 734)},
+                    {0x399e0: ("other" + name, 734)}, {**symbols, 0x392a0: (name, 734)}]:
+            with self.assertRaisesRegex(ValueError, "specialization"):
+                v.remove_destination(body, 0x32b70, bad)
+        body[0x1b7:0x1bb] = bytes.fromhex("75650000")
+        with self.assertRaisesRegex(ValueError, "specialization"):
+            v.remove_destination(body, 0x32b70, symbols)
+        with self.assertRaisesRegex(ValueError, "target swap_remove_full"):
+            v.remove_destination(body, v.START, None)
+
     def test_packet_replays(self):
         if which("cargo") is None or not (ROOT / "artifacts/node/115/hl-node").exists():
             self.skipTest("cargo or the node #115 artifact is unavailable")
