@@ -197,15 +197,65 @@ def main():
     check("hex exhibit equals binary slice (independent re-check)",
           len(hexb) == 704 and hexb == sl, str(len(hexb)))
 
-    # 12. Worktree git status shows only the expected untracked paths.
-    r = subprocess.run(["git", "status", "--porcelain"], cwd=ROOT,
-                       capture_output=True, text=True, timeout=60)
-    paths = sorted(l[3:] for l in r.stdout.splitlines())
-    check("git status is clean or only the packet + tools + tests paths",
-          not paths or paths == ["research/work-items/" + SLUG + "/",
-                    "tests/test_node115_lockwait_caller_1site_resolver_fixed_f8.py",
-                    "tools/node115_lockwait_caller_1site_resolver_fixed_f8.py"],
-          str(paths))
+    # 12. Only this packet must be free of tracked and untracked drift.
+    def packet_git_status(root):
+        return subprocess.run(
+            ["git", "status", "--porcelain", "--untracked-files=all", "--",
+             os.path.join("research", "work-items", SLUG)],
+            cwd=root, capture_output=True, text=True, timeout=60)
+
+    r = packet_git_status(ROOT)
+    check("packet git status has no tracked or untracked drift",
+          r.returncode == 0 and not r.stdout,
+          r.stdout + r.stderr)
+
+    # 13. Unrelated worktree drift is ignored; packet drift is not.
+    with _prior_tempfile.TemporaryDirectory(
+            prefix="hl343-packet-status-") as status_root:
+        status_packet = os.path.join(
+            status_root, "research", "work-items", SLUG)
+        unrelated_packet = os.path.join(
+            status_root, "research", "work-items",
+            "RE-001-node115-lu-wait-helper")
+        os.makedirs(status_packet)
+        os.makedirs(unrelated_packet)
+        status_record = os.path.join(status_packet, "records.json")
+        unrelated_record = os.path.join(unrelated_packet, "wt_entry.hex")
+        with open(status_record, "w") as f:
+            f.write("original packet bytes\n")
+        with open(unrelated_record, "w") as f:
+            f.write("original unrelated bytes\n")
+        subprocess.run(["git", "init", "-q", status_root], check=True,
+                       capture_output=True)
+        subprocess.run(["git", "-C", status_root, "config", "user.email",
+                        "test@example.invalid"], check=True)
+        subprocess.run(["git", "-C", status_root, "config", "user.name",
+                        "Packet hygiene test"], check=True)
+        subprocess.run(["git", "-C", status_root, "add", "."], check=True)
+        subprocess.run(["git", "-C", status_root, "commit", "-qm", "baseline"],
+                       check=True, capture_output=True)
+
+        with open(unrelated_record, "a") as f:
+            f.write("unrelated drift\n")
+        unrelated_status = packet_git_status(status_root)
+        with open(status_record, "a") as f:
+            f.write("corrupted packet bytes\n")
+        modified_status = packet_git_status(status_root)
+        unlisted = os.path.join(status_packet, "unlisted.tmp")
+        with open(unlisted, "w") as f:
+            f.write("unlisted packet bytes\n")
+        unlisted_status = packet_git_status(status_root)
+
+        check("packet hygiene ignores unrelated dirt and detects packet drift",
+              unrelated_status.returncode == 0 and not unrelated_status.stdout
+              and modified_status.returncode == 0
+              and "records.json" in modified_status.stdout
+              and unlisted_status.returncode == 0
+              and "unlisted.tmp" in unlisted_status.stdout,
+              "unrelated=%r modified=%r unlisted=%r" % (
+                  unrelated_status.stdout + unrelated_status.stderr,
+                  modified_status.stdout + modified_status.stderr,
+                  unlisted_status.stdout + unlisted_status.stderr))
 
     # Cleanup temp copies.
     for name in ("clean", "hexflip", "strict", "callsite", "overlap"):
