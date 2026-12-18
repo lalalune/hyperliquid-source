@@ -1,0 +1,195 @@
+{
+  "component": "risk",
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "records": [
+    {
+      "start": 68785232,
+      "end": 68785718,
+      "body_length": 486,
+      "source_offset": 0,
+      "symbol": "_ZN102_$LT$$RF$mut$u20$rmp_serde..encode..Serializer$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..Serializer$GT$13serialize_f6417hc92b5987f7910faeE",
+      "source_body_sha256": "60ff719d545bb2b65b333aa5e4f2a3711f32fe7b9af83be9a1ad520937f8441e",
+      "target_body_sha256": "54c0599e34d8622bccab939879e42c0b6434e1538bba6e6b8d2d6070c0246c04",
+      "label": "rmp-serde borrowed serialize_f64 for direct outcome records",
+      "id": "node115-risk-borrowed-f64-4199450",
+      "raw": {
+        "bytes": 486,
+        "raw_equal_bytes": 474,
+        "relocation_bytes": 16,
+        "non_relocation_bytes": 470,
+        "equal_non_relocation_bytes": 470,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          184,
+          185,
+          186,
+          269,
+          270,
+          271,
+          353,
+          354,
+          355,
+          476,
+          477,
+          478
+        ],
+        "non_relocation_difference_offsets": []
+      },
+      "cfi": [
+        [
+          "LOC",
+          "CFA",
+          "rbx",
+          "r12",
+          "r14",
+          "r15",
+          "ra"
+        ],
+        [
+          0,
+          "rsp+8",
+          "u",
+          "u",
+          "u",
+          "u",
+          "c-8"
+        ],
+        [
+          2,
+          "rsp+16",
+          "u",
+          "u",
+          "u",
+          "u",
+          "c-8"
+        ],
+        [
+          4,
+          "rsp+24",
+          "u",
+          "u",
+          "u",
+          "u",
+          "c-8"
+        ],
+        [
+          6,
+          "rsp+32",
+          "u",
+          "u",
+          "u",
+          "u",
+          "c-8"
+        ],
+        [
+          7,
+          "rsp+40",
+          "u",
+          "u",
+          "u",
+          "u",
+          "c-8"
+        ],
+        [
+          11,
+          "rsp+80",
+          "c-40",
+          "c-32",
+          "c-24",
+          "c-16",
+          "c-8"
+        ],
+        [
+          448,
+          "rsp+40",
+          "c-40",
+          "c-32",
+          "c-24",
+          "c-16",
+          "c-8"
+        ],
+        [
+          449,
+          "rsp+32",
+          "c-40",
+          "c-32",
+          "c-24",
+          "c-16",
+          "c-8"
+        ],
+        [
+          451,
+          "rsp+24",
+          "c-40",
+          "c-32",
+          "c-24",
+          "c-16",
+          "c-8"
+        ],
+        [
+          453,
+          "rsp+16",
+          "c-40",
+          "c-32",
+          "c-24",
+          "c-16",
+          "c-8"
+        ],
+        [
+          455,
+          "rsp+8",
+          "c-40",
+          "c-32",
+          "c-24",
+          "c-16",
+          "c-8"
+        ],
+        [
+          456,
+          "rsp+80",
+          "c-40",
+          "c-32",
+          "c-24",
+          "c-16",
+          "c-8"
+        ]
+      ],
+      "relocations": [
+        {
+          "offset": 184,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$11finish_grow17ha040ce7536642192E.llvm.16120845417726353166",
+          "resolved": "0x43bd550"
+        },
+        {
+          "offset": 269,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17he695f033592d9d81E",
+          "resolved": "0x43bd910"
+        },
+        {
+          "offset": 353,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$11finish_grow17ha040ce7536642192E.llvm.16120845417726353166",
+          "resolved": "0x43bd550"
+        },
+        {
+          "offset": 476,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17he695f033592d9d81E",
+          "resolved": "0x43bd910"
+        }
+      ],
+      "placed_sha256": "54c0599e34d8622bccab939879e42c0b6434e1538bba6e6b8d2d6070c0246c04"
+    }
+  ]
+}
