@@ -1,0 +1,57 @@
+RE-005 #3912 Linux x86-64 node #115
+Python 3.12.3
+GNU nm (GNU Binutils for Ubuntu) 2.42
+pyelftools 0.33
+bash work/lane28/boolean/build.sh work/lane28/ba
+rustc 1.95.0 (59807616e 2026-04-14)
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+f17b5f422a7f375a1df4103ab8d36f2288fc09847639c4483c27530ae64caa4a  research/work-items/RE-010-i3912-action-serializers-rmp0814/harness/Cargo.lock
+20eaba98dd57c87dd66310ba099fa69e08dc81edf29bfa4621673fbc4c8412a6  work/lane28/boolean/driver.rs
+1
+0000000000434464 0000000000000935 t <serde::private::ser::content::SerializeTupleVariantAsMapValue<M> as serde_core::ser::SerializeTupleVariant>::serialize_field
+0000000000435408 0000000000000212 t <serde::private::ser::content::SerializeTupleVariantAsMapValue<M> as serde_core::ser::SerializeTupleVariant>::serialize_field
+0000000000435632 0000000000000130 t <serde::private::ser::content::SerializeTupleVariantAsMapValue<M> as serde_core::ser::SerializeTupleVariant>::serialize_field
+0000000000435776 0000000000000212 t <serde::private::ser::content::SerializeTupleVariantAsMapValue<M> as serde_core::ser::SerializeTupleVariant>::serialize_field
+0000000000436000 0000000000000212 t <serde::private::ser::content::SerializeTupleVariantAsMapValue<M> as serde_core::ser::SerializeTupleVariant>::serialize_field
+2
+0000000000446880 0000000000000235 t <serde::private::ser::content::SerializeTupleVariantAsMapValue<M> as serde_core::ser::SerializeTupleVariant>::serialize_field
+0000000000447120 0000000000000379 t <serde::private::ser::content::SerializeTupleVariantAsMapValue<M> as serde_core::ser::SerializeTupleVariant>::serialize_field
+0000000000447504 0000000000000134 t <serde::private::ser::content::SerializeTupleVariantAsMapValue<M> as serde_core::ser::SerializeTupleVariant>::serialize_field
+0000000000447648 0000000000000379 t <serde::private::ser::content::SerializeTupleVariantAsMapValue<M> as serde_core::ser::SerializeTupleVariant>::serialize_field
+0000000000448032 0000000000000379 t <serde::private::ser::content::SerializeTupleVariantAsMapValue<M> as serde_core::ser::SerializeTupleVariant>::serialize_field
+bash work/lane28/boolean/build.sh work/lane28/bb2
+rustc 1.95.0 (59807616e 2026-04-14)
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+f17b5f422a7f375a1df4103ab8d36f2288fc09847639c4483c27530ae64caa4a  research/work-items/RE-010-i3912-action-serializers-rmp0814/harness/Cargo.lock
+20eaba98dd57c87dd66310ba099fa69e08dc81edf29bfa4621673fbc4c8412a6  work/lane28/boolean/driver.rs
+1
+0000000000434464 0000000000000935 t <serde::private::ser::content::SerializeTupleVariantAsMapValue<M> as serde_core::ser::SerializeTupleVariant>::serialize_field
+0000000000435408 0000000000000212 t <serde::private::ser::content::SerializeTupleVariantAsMapValue<M> as serde_core::ser::SerializeTupleVariant>::serialize_field
+0000000000435632 0000000000000130 t <serde::private::ser::content::SerializeTupleVariantAsMapValue<M> as serde_core::ser::SerializeTupleVariant>::serialize_field
+0000000000435776 0000000000000212 t <serde::private::ser::content::SerializeTupleVariantAsMapValue<M> as serde_core::ser::SerializeTupleVariant>::serialize_field
+0000000000436000 0000000000000212 t <serde::private::ser::content::SerializeTupleVariantAsMapValue<M> as serde_core::ser::SerializeTupleVariant>::serialize_field
+2
+0000000000446880 0000000000000235 t <serde::private::ser::content::SerializeTupleVariantAsMapValue<M> as serde_core::ser::SerializeTupleVariant>::serialize_field
+0000000000447120 0000000000000379 t <serde::private::ser::content::SerializeTupleVariantAsMapValue<M> as serde_core::ser::SerializeTupleVariant>::serialize_field
+0000000000447504 0000000000000134 t <serde::private::ser::content::SerializeTupleVariantAsMapValue<M> as serde_core::ser::SerializeTupleVariant>::serialize_field
+0000000000447648 0000000000000379 t <serde::private::ser::content::SerializeTupleVariantAsMapValue<M> as serde_core::ser::SerializeTupleVariant>::serialize_field
+0000000000448032 0000000000000379 t <serde::private::ser::content::SerializeTupleVariantAsMapValue<M> as serde_core::ser::SerializeTupleVariant>::serialize_field
+python3 -B work/lane28/boolean/census.py --builds work/lane28/ba work/lane28/bb2
+RE-005 #3912 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Two builds identical 130 4f49a7c35d966468066db2bc365866a9af582508e9db285f87f6a937cd247cbc
+Two-unit control {'length': 134, 'sha256': 'c970722ae97391c7ba0e2a12da21bed4f11037b8af4e0c51bf0140d9f974d8d4'}
+0x46758a0 115 of 130 raw, 114 of 114 outside RELA, CFI and 21 LSDA bytes equal
+Calls ['0x46bef69', '0x46bef9d', '0x46befc9', '0x46befdb', '0x46bf029', '0x46bf079']
+0x43bbb80 target 100 compiled 88 differences extent mismatch
+0x46ecd10 target 1005 compiled 1005 differences [117, 118, 135, 136, 179, 180, 239, 240, 303, 304, 383, 384, 431, 432, 479, 480, 613, 614, 719, 720, 767, 768, 831, 832, 879, 880, 911, 912, 959, 960]
+0x1680cab target 20 compiled 20 differences []
+One bit per byte tested. Masked mutations change resolved operands. Both length controls rejected.
+python3 -B work/lane28/boolean/census.py
+RE-005 #3912 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Two-unit control {'length': 134, 'sha256': 'c970722ae97391c7ba0e2a12da21bed4f11037b8af4e0c51bf0140d9f974d8d4'}
+0x46758a0 115 of 130 raw, 114 of 114 outside RELA, CFI and 21 LSDA bytes equal
+Calls ['0x46bef69', '0x46bef9d', '0x46befc9', '0x46befdb', '0x46bf029', '0x46bf079']
+0x43bbb80 target 100 compiled 88 differences extent mismatch
+0x46ecd10 target 1005 compiled 1005 differences [117, 118, 135, 136, 179, 180, 239, 240, 303, 304, 383, 384, 431, 432, 479, 480, 613, 614, 719, 720, 767, 768, 831, 832, 879, 880, 911, 912, 959, 960]
+0x1680cab target 20 compiled 20 differences []
+One bit per byte tested. Masked mutations change resolved operands. Both length controls rejected.
