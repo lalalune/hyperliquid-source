@@ -1,0 +1,18 @@
+RE-009 #3923 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Synthetic compact_record boundary fixture passed
+rustc +1.95.0 --edition=2024 -O -Csave-temps -Coverflow-checks=yes -Clto=thin -Ccodegen-units=16 layout.rs
+rustc +1.95.0 --edition=2024 -O -Csave-temps -Coverflow-checks=yes --crate-type=rlib --cfg=stock -Crelocation-model=pie -Cllvm-args=-inlinehint-threshold=300 -Ccodegen-units=1 layout.rs
+Decimal wrapper 292 of 294 non-RELA. Checking stock separately.
+0x25b0bb0 473 B 436 raw 433 outside 10 RELA, placed equal
+0x25b0bb0 same size 37 same shape 2 same bindings ['0x25b0bb0']
+0x2579da0 1179 B 1103 raw 1099 outside 20 RELA, placed equal
+0x2579da0 same size 16 same shape 2 same bindings ['0x2579da0']
+0x28b5780 323 B 287 raw 287 outside 9 RELA, placed equal
+0x25a0120 492 B 450 raw 448 outside 11 RELA, placed equal
+0x2599420 430 B 396 raw 394 outside 9 RELA, placed equal
+0x25bf330 552 B 512 raw 512 outside 10 RELA, placed equal
+0x26310e0 260 B 232 raw 232 outside 7 RELA, placed equal
+0x25fba40 322 B 294 raw 294 outside 7 RELA, placed equal
+0x231e050 142 B 130 raw 130 outside 3 RELA, placed equal
+96 rejections including changed key with identical instructions
+Two builds per mode, matching CFI payloads. Total 4173 bytes. 1652 bytes selected for registration.

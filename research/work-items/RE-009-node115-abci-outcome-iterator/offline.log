@@ -1,0 +1,9 @@
+RE-009 #3923 Linux node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+rustc +1.95.0 --edition=2024 -Awarnings -O -Clto=thin -Coverflow-checks=yes --emit=obj -Ccodegen-units=4 --crate-name=collect17 collect17.rs
+0x2308440 236/263 raw, 231/231 outside RELA, 8 placed, FDE 0x10f3ad8, 16 B LSDA
+0x2308440 same size 189 same shape 2 same bindings ['0x2308440']
+56-byte outcome control rejected {'length': 263, 'sha256': '6afa4c8155c00ce78b4cbd04ba64c15d922f20d1f3414cf9e185777a3a282316', 'comparison': {'bytes': 263, 'raw_equal_bytes': 230, 'relocation_bytes': 32, 'non_relocation_bytes': 231, 'equal_non_relocation_bytes': 225, 'raw_equal': False, 'relocation_qualified': False, 'raw_difference_offsets': [30, 31, 32, 72, 73, 74, 75, 83, 84, 85, 119, 120, 121, 164, 165, 171, 182, 189, 200, 201, 202, 207, 208, 209, 210, 251, 252, 253, 254, 259, 260, 261, 262], 'non_relocation_difference_offsets': [171, 182, 189, 200, 201, 202]}}
+0x24feb30 337 B 321 raw 321 outside RELA, placed equal
+0x244c950 938 B 906 raw 906 outside RELA, placed equal
+Collector probe [('_ZN9collect177consume17h32516b0cbf66b39fE', 2552)] vs 2483 B. No collector credit.
+Repeat builds agree. Opcode and eight displacement mutations rejected.
