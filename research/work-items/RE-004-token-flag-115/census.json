@@ -1,0 +1,90 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "records": [
+    {
+      "start": 63219904,
+      "end": 63220142,
+      "source_offset": 0,
+      "file_offset": 63215808,
+      "symbol": "_ZN4flag8is_clear17h0aebb114da452066E",
+      "frames": {
+        "0x3c4a8c0": {
+          "extent": {
+            "fde": 15025112,
+            "cie": 13266648,
+            "start": 63219904,
+            "end": 63220142,
+            "lsda": null,
+            "index": 66909,
+            "next_index_upper_bound": 63220144,
+            "section": ".text"
+          },
+          "cie": "1400000000000000017a5200017810011b0c070890010000",
+          "target": "3000000004d51a00e064df02ee00000000420e10410e18410e2083038e0202dc0e18410e10420e08410e20460e18410e10420e08",
+          "source": "340000001c00000000000000ee00000000420e10410e18410e2083038e0202dc0e18410e10420e08410e20460e18410e10420e0800000000"
+        },
+        "0x4556d70": {
+          "extent": {
+            "fde": 15533796,
+            "cie": 13266648,
+            "start": 72707440,
+            "end": 72707729,
+            "lsda": null,
+            "index": 83549,
+            "next_index_upper_bound": 72707744,
+            "section": ".text"
+          },
+          "cie": "1400000000000000017a5200017810011b0c070890010000",
+          "target": "1000000010982200846668032101000000000000",
+          "source": "140000001c00000000000000210100000000000000000000"
+        }
+      },
+      "source_body_sha256": "19c56112481dfd761773fe8c4cbfc2e64beba4536a3b217d1b1bdb4664a5616d",
+      "target_body_sha256": "7694ebfcf72ad9f0ce9610d4454f70da8ade28fa30ba24902c21a0e7adc65055",
+      "target_hex": "415653504889fb488934244c8bb7e80200004c89f048f7d87176488b83f00200004885c00f84ba000000488b8bf8020000440fb74062488d50634589c141c1e10348c7c7ffffffff0f1f8400000000004d85c9742b483b74f810410f97c24180da0048ffc248ffc74983c1f84180fa0174de450fb6c24585c0745ceb060f1f004c89c74883e901725b488b44f870eba1488dbbe80200004889e6e811c490004889c131c0f6c1017533483b9300030000732a480393f802000031c04c39f2490f43c64829c2488b83f002000048c1e2044801c24883c2080fb60234014883c4085b415ec331c04883c4085b415ec3",
+      "placed_sha256": "7694ebfcf72ad9f0ce9610d4454f70da8ade28fa30ba24902c21a0e7adc65055",
+      "relocations": [
+        {
+          "offset": 155,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_ZN5alloc11collections9vec_deque21VecDeque$LT$T$C$A$GT$16binary_search_by17h217646e8adec67d9E"
+        }
+      ],
+      "helper_hex": "488b47184885c00f8497000000488b17488b4f104531c04839d14c0f43c24c29c14829ca4989c14929d1767e4c8b47084d8b10488b3e4939fa0f97c01c000fb6c084c00f84c30000003dff0000000f85b900000031c94983f90174330f1f40004889c84c89ce48d1ee4801f14989ca49c1e2044b393c10480f47c84929f14983f90177dc4889c848c1e0044d8b14004939fa74044883d10031c04939fa0f95c04801cac331d231c9eb064801c84889c24829ca48c1e10448034f08b8010000004885d27459488b3631ff4883fa0174244989f84989d149d1e94c01cf4989fa49c1e2044a393411490f47f84c29ca4883fa0177dc4889fa48c1e20448393411750431c0eb044883d7004889fac348c1e1044c01c1b8010000004885d275a731d2c3",
+      "helper_sha256": "efd8647ce29441653c58a451d7fa514e7242a05e47f8c18e3c8b451d6c96a541",
+      "masked_matches": [
+        63219904
+      ],
+      "caller": {
+        "fde": {
+          "fde": 18381280,
+          "cie": 17028612,
+          "start": 45822880,
+          "end": 45823934,
+          "lsda": 2534380,
+          "index": 37673,
+          "next_index_upper_bound": 45823936,
+          "section": ".text"
+        },
+        "slot": 105805848,
+        "setup": "4c8db990000000",
+        "call": "4c89ff4c89e6ff154e43930384c07443"
+      },
+      "bytes": 238,
+      "raw_equal_bytes": 235,
+      "relocation_bytes": 4,
+      "non_relocation_bytes": 234,
+      "equal_non_relocation_bytes": 234,
+      "raw_equal": false,
+      "relocation_qualified": true,
+      "raw_difference_offsets": [
+        155,
+        156,
+        157
+      ],
+      "non_relocation_difference_offsets": []
+    }
+  ]
+}

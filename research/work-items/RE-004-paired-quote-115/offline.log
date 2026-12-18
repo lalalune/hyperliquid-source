@@ -1,0 +1,44 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+3.12.3 0.33 5.0.7
+a0ddd3d6f9b5d058e22ac6e8f9344419018a6ee806c1063e2f0e4e533eef84ad  research/work-items/RE-004-paired-quote-115/paired.rs
+560f2851736a6f53e0fe60aa25e3599c895cc89f4a2b511d53683454186e29b4  src/node115-risk-spot-hold-reserve/Cargo.lock
+078e5d6b1a638c2642d48f4c360d5cdb114a634bb6e99f8783a0caa649743fdf  src/node115-base/src/l1_map.rs
+    Finished `release` profile [optimized] target(s) in 0.01s
+RE-004 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+0x3c4a9b0 STT_FUNC 613 FDE 613
+0x3c4a9b0 543 raw, 12 references, 28 residual bytes
+CFI and 15 corruption controls passed
+0x469f430 STT_FUNC 927 FDE 991
+0x3c06980 STT_FUNC 454 FDE 454
+0x3c06980 418 raw, 10 references, 0 residual bytes
+CFI and 13 corruption controls passed
+map support [('0x47172c0', 367), ('0x3ed2180', 212), ('0x47172c0', 367), ('0x3ed2280', 212)]
+census.json c7d5672a8c8a67124faa26122e2de38420e8b0a124b534b88a55661a31a3fdb5
+RE-004 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+0x3c4a9b0 STT_FUNC 613 FDE 613
+0x3c4a9b0 543 raw, 12 references, 28 residual bytes
+CFI and 15 corruption controls passed
+0x469f430 STT_FUNC 927 FDE 991
+0x3c06980 STT_FUNC 454 FDE 454
+0x3c06980 418 raw, 10 references, 0 residual bytes
+CFI and 13 corruption controls passed
+map support [('0x47172c0', 367), ('0x3ed2180', 212), ('0x47172c0', 367), ('0x3ed2280', 212)]
+census.json c7d5672a8c8a67124faa26122e2de38420e8b0a124b534b88a55661a31a3fdb5
+
+running 8 tests
+test map::tests::insert_transfers_vector_ownership_across_promotion ... ok
+test map::tests::lazy_insert_reads_the_input_only_on_a_miss ... ok
+test map::tests::small_and_large_entry_operations_match ... ok
+test tests::abi ... ok
+test tests::both_orientations ... ok
+test tests::eager_second_read - should panic ... ok
+test tests::failures ... ok
+test tests::peer_bounds ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s

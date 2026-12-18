@@ -1,0 +1,32 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+3.12.3 5.0.7 0.33
+b8a8302179903285ed3d07617a5a877caf6348f8700c9321ddbdda63ed4b58f6  research/work-items/RE-004-spot-product-115/product.rs
+bdeda6a4fc042e623012ee1f64e21b2b321b3b76d585f8b1e0811dea6c30d5c3  research/work-items/RE-004-spot-record-115/record.rs
+0a041fb0cefbb64cf0e4c48692b77cfe80beea1e3de9abda7b71cfe0c2be6a21  research/work-items/RE-004-i3908-b19-wire-asset-and-scaled-product/harness/Cargo.lock
+
+running 4 tests
+test drop_cases ... ok
+test tests::boundaries ... ok
+test tests::layout ... ok
+test tests::precedence ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+RE-004 #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+0x46ded6f 6 0x64e4ed8 0x3c4b1a0 cleanup 0x46df12b
+0x46deddf 6 0x64e4ed8 0x3c4b1a0 cleanup 0x46df11c
+0x46df08f 15 0x64e4ea8 0x4524e40 cleanup 0x46df12b
+0x46df0b1 15 0x64e4ea8 0x4524e40 cleanup 0x46df11c
+0x46df0d3 15 0x64e4ea8 0x4524e40 cleanup 0x46df12b
+0x46df0f5 15 0x64e4ea8 0x4524e40 cleanup 0x46df11c
+0x46e9fc0 raw 87 placed 95, CFI exact, no LSDA, rejected 95 mutations + shifted base
+0x3cf0a00 raw 87 placed 95, CFI exact, no LSDA, rejected 95 mutations + shifted base
+0x50eed70 raw 87 placed 95, CFI exact, no LSDA, rejected 95 mutations + shifted base
+bodies.bin e4686e71fd04397604c48872def0838c046463bdc67fdfc48c4c363132d125e0
+records.json 610f6fe9bce936c183346db4b38d2f8b97622385f2bc5b7de111774f30f5a67c
