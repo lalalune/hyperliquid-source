@@ -1,0 +1,158 @@
+RE-006 #3915 node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 capstone 5.0.7 pyelftools 0.33
+rustc 1.95.0 (59807616e 2026-04-14) --edition=2021 -O -Coverflow-checks=yes -Cembed-bitcode=yes -Cllvm-args=-inline-threshold=225
+step.rs 5d612a291b6d97236b904e4392560b57627a61ad80a955696a1b5f371230cc71 book.rs 8ba29b68533fb6b81a972f081c855d632eb8b4c1c0e91e29f3a93604091ebea8
+memcpy GLOB_DAT 0x64df508, _Unwind_Resume PLT 0x63f0a50
+_rjem_malloc 0x64df480 -> 0x6355830
+_rjem_sdallocx 0x64df4a0 -> 0x635de30
+13unwrap_failed 0x64df830 -> 0x1680c10
+12handle_error 0x64df498 -> 0x141e264
+0x22eea60 units 1/2 [1316, 1312] control 1cedcfc800c01b022c166e9b76694269febb988c6d21a832069f15c57897132e
+rejected: extent
+0x22eef90 units 1/2 [1316, 1312] control 1cedcfc800c01b022c166e9b76694269febb988c6d21a832069f15c57897132e
+rejected: extent
+0x2312360 units 1/2 [60, 65] control c52d165edfa8180ba103567ce770e589992d2a3b719e32054ed91e45c0004fb3
+rejected: extent
+0x22eea60..0x22eef84 .text._ZN4book6topord26ob_first_opposite_t22eea6017h3aa8898d796a4d46E
+  +0x145 type 4 _ZN4step4walk17hdba4d7a73a0cfd9fE S=0x2389af0 A=-4
+  +0x23c type 9 _rjem_malloc S=0x64df480 A=-4
+  +0x259 type 9 memcpy S=0x64df508 A=-4
+  +0x31c type 9 _rjem_malloc S=0x64df480 A=-4
+  +0x339 type 9 memcpy S=0x64df508 A=-4
+  0x642d3c8 -> 0x438bcf l1/src/book/book/mod.rs 1149 64
+  +0x4c0 type 2 .data.rel.ro..Lanon.cf2c07f87f0e497449079c6ee6f2016d.3 S=0x642d3c8 A=-4
+  +0x4c6 type 9 _RNvNtCsgEmfK2I1SDS_4core6option13unwrap_failed S=0x64df830 A=-4
+  0x642d398 -> 0x438bcf l1/src/book/book/mod.rs 1148 79
+  +0x4cd type 2 .data.rel.ro..Lanon.cf2c07f87f0e497449079c6ee6f2016d.1 S=0x642d398 A=-4
+  +0x4d3 type 9 _RNvNtCsgEmfK2I1SDS_4core6option13unwrap_failed S=0x64df830 A=-4
+  0x642d3b0 -> 0x438bcf l1/src/book/book/mod.rs 1149 54
+  +0x4da type 2 .data.rel.ro..Lanon.cf2c07f87f0e497449079c6ee6f2016d.2 S=0x642d3b0 A=-4
+  +0x4e0 type 9 _RNvNtCsgEmfK2I1SDS_4core6option13unwrap_failed S=0x64df830 A=-4
+  +0x4ee type 9 _RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error S=0x64df498 A=-4
+  +0x4fc type 9 _RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error S=0x64df498 A=-4
+  +0x518 type 9 _rjem_sdallocx S=0x64df4a0 A=-4
+  +0x520 type 4 _Unwind_Resume S=0x63f0a50 A=-4
+  raw d864499abf918df0102f17e600f29e5f34d1bcd2552ab8ce5cd57617d550a219 placed 929b7cae1e6c0952379d9b432a75c712f44f0c0499aae784773c21b3e947e5f5 different offsets [325, 326, 327, 572, 573, 574, 575, 601, 602, 603, 604, 797, 798, 799, 825, 826, 827, 828, 1216, 1217, 1218, 1219, 1222, 1223, 1224, 1225, 1229, 1230, 1231, 1232, 1235, 1236, 1237, 1238, 1242, 1243, 1244, 1245, 1248, 1249, 1250, 1251, 1262, 1263, 1264, 1265, 1276, 1277, 1278, 1279, 1304, 1305, 1306, 1307, 1312, 1313, 1314, 1315]
+  CIE 0x103d604 FDE 0x10ef9bc 50000000bc230b009cf01f0124050000040fc811ff410e10420e18420e20420e28420e30410e38470ee00283078c068d058e048f038602039a040e38410e30420e28420e20420e18420e10410e08410ee0020000 extra padding 0 LSDA 0x20c1dc ffff011000f2090000f2090e820a00800a240000
+rejected: text
+rejected: text
+rejected: text
+rejected: text
+rejected: text
+rejected: text
+rejected: text
+rejected: text
+rejected: text
+rejected: text
+rejected: text
+rejected: text
+rejected: text
+rejected: text
+rejected: text
+rejected: text
+rejected: extent
+rejected: CFI
+rejected: LSDA
+0x22eef90..0x22ef4b4 .text._ZN4book6topord26ob_first_opposite_t22eef9017h52ea2b9663c5d088E
+  +0x145 type 4 _ZN4step4walk17hdba4d7a73a0cfd9fE S=0x2389af0 A=-4
+  +0x23c type 9 _rjem_malloc S=0x64df480 A=-4
+  +0x259 type 9 memcpy S=0x64df508 A=-4
+  +0x31c type 9 _rjem_malloc S=0x64df480 A=-4
+  +0x339 type 9 memcpy S=0x64df508 A=-4
+  0x642d3c8 -> 0x438bcf l1/src/book/book/mod.rs 1149 64
+  +0x4c0 type 2 .data.rel.ro..Lanon.cf2c07f87f0e497449079c6ee6f2016d.3 S=0x642d3c8 A=-4
+  +0x4c6 type 9 _RNvNtCsgEmfK2I1SDS_4core6option13unwrap_failed S=0x64df830 A=-4
+  0x642d398 -> 0x438bcf l1/src/book/book/mod.rs 1148 79
+  +0x4cd type 2 .data.rel.ro..Lanon.cf2c07f87f0e497449079c6ee6f2016d.1 S=0x642d398 A=-4
+  +0x4d3 type 9 _RNvNtCsgEmfK2I1SDS_4core6option13unwrap_failed S=0x64df830 A=-4
+  0x642d3b0 -> 0x438bcf l1/src/book/book/mod.rs 1149 54
+  +0x4da type 2 .data.rel.ro..Lanon.cf2c07f87f0e497449079c6ee6f2016d.2 S=0x642d3b0 A=-4
+  +0x4e0 type 9 _RNvNtCsgEmfK2I1SDS_4core6option13unwrap_failed S=0x64df830 A=-4
+  +0x4ee type 9 _RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error S=0x64df498 A=-4
+  +0x4fc type 9 _RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error S=0x64df498 A=-4
+  +0x518 type 9 _rjem_sdallocx S=0x64df4a0 A=-4
+  +0x520 type 4 _Unwind_Resume S=0x63f0a50 A=-4
+  raw d864499abf918df0102f17e600f29e5f34d1bcd2552ab8ce5cd57617d550a219 placed 607353ec61df9c612e37895208a9cb89cda8788a8f0bb55fd18b7a55e8998117 different offsets [325, 326, 327, 572, 573, 574, 575, 601, 602, 603, 604, 796, 797, 798, 799, 825, 826, 827, 828, 1216, 1217, 1218, 1219, 1222, 1223, 1224, 1225, 1229, 1230, 1231, 1232, 1235, 1236, 1237, 1238, 1242, 1243, 1244, 1245, 1248, 1249, 1250, 1251, 1262, 1264, 1265, 1276, 1278, 1279, 1304, 1305, 1306, 1307, 1312, 1313, 1314, 1315]
+  CIE 0x103d604 FDE 0x10efa10 5400000010240b0078f51f012405000004cfc711ff410e10420e18420e20420e28420e30410e38470ee00283078c068d058e048f038602039a040e38410e30420e28420e20420e18420e10410e08410ee002000000000000 extra padding 4 LSDA 0x20c1f0 ffff011000f2090000f2090e820a00800a240000
+rejected: text
+rejected: text
+rejected: text
+rejected: text
+rejected: text
+rejected: text
+rejected: text
+rejected: text
+rejected: text
+rejected: text
+rejected: text
+rejected: text
+rejected: text
+rejected: text
+rejected: text
+rejected: text
+rejected: extent
+rejected: CFI
+rejected: LSDA
+0x22f5f50..0x22f5fe7 .text._ZN4book6topord22ob_top_orders_t22f5f5017hc16beb0afca8e436E
+  +0x18 type 4 _ZN4book6topord26ob_first_opposite_t22eea6017h3aa8898d796a4d46E S=0x22eea60 A=-4
+  +0x2d type 4 _ZN4book6topord26ob_first_opposite_t22eea6017h3aa8898d796a4d46E S=0x22eea60 A=-4
+  +0x3f type 9 memcpy S=0x64df508 A=-4
+  +0x8b type 4 _ZN4core3ptr67drop_in_place$LT$book..topord..BookOrder$LT$book..topord..A$GT$$GT$17hc2f48e994d10107aE S=0x2312360 A=-4
+  +0x93 type 4 _Unwind_Resume S=0x63f0a50 A=-4
+  raw dbd38b8144f3e276e879b042497cd33c0d852f44b37414f9384cb05ce737393b placed 1c6f31c8af9e505a4ec326191cfd55f358828cf8f873b6581fbb52ef3f1652cf different offsets [24, 25, 26, 27, 45, 46, 47, 48, 63, 64, 65, 66, 139, 140, 141, 147, 148, 149, 150]
+  CIE 0x103d604 FDE 0x10efc58 3800000058260b00f0622001970000000467c811ff420e10420e18410e20470ee00883048e038f0202720e20410e18420e10420e08410ee008000000 extra padding 0 LSDA 0x20c4d0 ffff010d001c00001c1584010031660000000000
+rejected: text
+rejected: text
+rejected: text
+rejected: text
+rejected: text
+rejected: text
+rejected: extent
+rejected: CFI
+rejected: LSDA
+rejected: text
+0x22f5ff0..0x22f6087 .text._ZN4book6topord22ob_top_orders_t22f5ff017hb5f9665463982228E
+  +0x18 type 4 _ZN4book6topord26ob_first_opposite_t22eef9017h52ea2b9663c5d088E S=0x22eef90 A=-4
+  +0x2d type 4 _ZN4book6topord26ob_first_opposite_t22eef9017h52ea2b9663c5d088E S=0x22eef90 A=-4
+  +0x3f type 9 memcpy S=0x64df508 A=-4
+  +0x8b type 4 _ZN4core3ptr67drop_in_place$LT$book..topord..BookOrder$LT$book..topord..A$GT$$GT$17hc2f48e994d10107aE S=0x2312360 A=-4
+  +0x93 type 4 _Unwind_Resume S=0x63f0a50 A=-4
+  raw dbd38b8144f3e276e879b042497cd33c0d852f44b37414f9384cb05ce737393b placed b003490634b7b14ef79b0008a0ae36b39dccbd7805f7a8d0a5509128db280835 different offsets [24, 25, 26, 27, 45, 46, 47, 48, 63, 64, 65, 66, 139, 140, 141, 147, 148, 149, 150]
+  CIE 0x103d604 FDE 0x10efc94 3800000094260b005463200197000000048bc811ff420e10420e18410e20470ee00883048e038f0202720e20410e18420e10420e08410ee008000000 extra padding 0 LSDA 0x20c530 ffff010d001c00001c1584010031660000000000
+rejected: text
+rejected: text
+rejected: text
+rejected: text
+rejected: text
+rejected: text
+rejected: extent
+rejected: CFI
+rejected: LSDA
+rejected: text
+0x2312360..0x23123a1 .text._ZN4core3ptr67drop_in_place$LT$book..topord..BookOrder$LT$book..topord..A$GT$$GT$17hc2f48e994d10107aE
+  +0x19 type 9 _rjem_sdallocx S=0x64df4a0 A=-4
+  +0x3b type 9 _rjem_sdallocx S=0x64df4a0 A=-4
+  raw dc1ede29e60a9368538f8d4049bb21332684652120eea7a38984c2134ef61d88 placed 8763d65e41e6789458afe73b9528bd9a294fbba34542030ddf58846b88596686 different offsets [25, 26, 27, 28, 59, 60, 61, 62]
+  CIE 0xca6ed8 FDE 0xcfeb40 1c0000006c7c0500183861014100000000410e108302780e08460e10410e0800 extra padding 0 LSDA 0x0 0
+rejected: text
+rejected: text
+rejected: text
+rejected: extent
+rejected: CFI
+0x2389af0..0x2389d14 .text._ZN4step4walk17hdba4d7a73a0cfd9fE
+  0x642fbc0 -> 0x43a956 /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/navigate.rs 534 47
+  +0x209 type 2 .data.rel.ro..Lanon.d04bb563ba25d08f5cfa3abdbed7d0e6.2 S=0x642fbc0 A=-4
+  +0x20f type 9 _RNvNtCsgEmfK2I1SDS_4core6option13unwrap_failed S=0x64df830 A=-4
+  0x642e318 -> 0x43a956 /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/navigate.rs 161 36
+  +0x218 type 2 .data.rel.ro..Lanon.d04bb563ba25d08f5cfa3abdbed7d0e6.1 S=0x642e318 A=-4
+  +0x21e type 9 _RNvNtCsgEmfK2I1SDS_4core6option13unwrap_failed S=0x64df830 A=-4
+  raw bb82c5fbb1706985312320f43d41d610de6e39c116220f32595cc6883eaeedff placed 91340ab9c6503bdcf551285857dd6739f58141d42067e0d730244d6381ef1dfb different offsets [521, 522, 523, 524, 527, 528, 529, 530, 536, 537, 538, 539, 542, 543, 544, 545]
+  CIE 0x103d604 FDE 0x1100190 24000000902b0c005899280124020000044b4b11ff410e1002450e08410e1003ac010e08410e1000 extra padding 0 LSDA 0x214cec ffff010b86040da20400930411000000
+rejected: text
+rejected: text
+rejected: text
+rejected: text
+rejected: text
+rejected: extent
+rejected: CFI
+rejected: LSDA
+four first-party FDEs 2934 bytes, two helper confirmations only
