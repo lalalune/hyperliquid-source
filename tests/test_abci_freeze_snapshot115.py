@@ -452,5 +452,23 @@ class SyntheticModelTests(unittest.TestCase):
                         operation()
 
 
+class ExactPeriodicConstantsTest(unittest.TestCase):
+    def test_is_periodic_requires_exact_int_constants(self):
+        class FakeMagic(int):
+            def __rmul__(self, other):
+                return 0
+        base = dict(magic=1, rotated_bits=0, threshold_exclusive=10)
+        with self.assertRaises(ValueError):
+            packet.is_periodic(50, dict(base, magic=FakeMagic(1)))
+        with self.assertRaises(ValueError):
+            packet.is_periodic(5, dict(base, magic=1.0))
+        with self.assertRaises(ValueError):
+            packet.is_periodic(5, dict(base, rotated_bits=True))
+        with self.assertRaises(ValueError):
+            packet.is_periodic(5, dict(base, threshold_exclusive=10.0))
+        self.assertTrue(packet.is_periodic(5, base))
+        self.assertFalse(packet.is_periodic(50, base))
+
+
 if __name__ == '__main__':
     unittest.main()
