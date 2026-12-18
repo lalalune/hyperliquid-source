@@ -57,19 +57,39 @@ class AssetsI3908B5PricesAtPrecisionTest(unittest.TestCase):
 
     def test_no_overlap_with_registry_or_self(self):
         reg = byte_progress.load_registry(ROOT, 'research/byte-windows.json')['windows']
-        occ = sorted(
-            (w['start'], w['end'])
-            for w in reg
-            if w.get('target') == 'node115' and not w['id'].startswith(PREFIX)
-        )
         prev = -1
-        for w in self.doc['windows']:
+        for idx, w in enumerate(self.doc['windows']):
+            canonical_id = self.census.validate_canonical_window(w, self.doc['relocations'][idx])
+            occ = sorted(
+                (x['start'], x['end'])
+                for x in reg
+                if x.get('target') == 'node115' and not x['id'].startswith(PREFIX)
+                and x['id'] != canonical_id
+            )
             s, e = w['start'], w['end']
             self.assertGreaterEqual(s, prev)
             prev = e
             i = bisect.bisect_right(occ, (s, float('inf')))
             self.assertFalse(i > 0 and occ[i - 1][1] > s, w['id'])
             self.assertFalse(i < len(occ) and occ[i][0] < e, w['id'])
+
+    def test_canonical_window_alias_controls(self):
+        for index, start in ((2, 0x5a00b00), (3, 0x5a00cc0)):
+            self.assertEqual(
+                self.doc['windows'][index]['canonical_window'],
+                self.census.CANONICAL_WINDOWS[start],
+            )
+            for mutation in ('missing', 'wrong-id', 'wrong-pointer'):
+                doc = json.loads(json.dumps(self.doc))
+                alias = doc['windows'][index]['canonical_window']
+                if mutation == 'missing':
+                    del doc['windows'][index]['canonical_window']
+                elif mutation == 'wrong-id':
+                    alias['id'] = 'node115-dcopy-not-the-canonical-window'
+                else:
+                    alias['pointer'][1] += 1
+                with self.subTest(start=hex(start), mutation=mutation), self.assertRaises(ValueError):
+                    self.census.verify(doc=doc, bodies=self.bodies, quiet=True)
 
     def test_manifest_hashes_match(self):
         manifest = (PACKET / 'MANIFEST.sha256').read_text(encoding='utf-8').splitlines()
@@ -110,10 +130,14 @@ class AssetsI3908B5PricesAtPrecisionTest(unittest.TestCase):
         for name in ('README.md', 'bodies.bin', 'windows.json'):
             ev[f'{rel}/{name}'] = hashlib.sha256((PACKET / name).read_bytes()).hexdigest()
         existing_ids = {w['id'] for w in base['windows']}
+        base_by_id = {w['id']: w for w in base['windows']}
         wins = list(base['windows'])
         for w in self.doc['windows']:
-            if w['id'] not in existing_ids:
-                wins.append(w)
+            canonical_id = w.get('canonical_window', {}).get('id')
+            staged_window = base_by_id[canonical_id] if canonical_id else w
+            if staged_window['id'] not in existing_ids:
+                wins.append(staged_window)
+                existing_ids.add(staged_window['id'])
         staged = dict(base)
         staged['evidence_sha256'] = ev
         staged['windows'] = wins
@@ -123,9 +147,17 @@ class AssetsI3908B5PricesAtPrecisionTest(unittest.TestCase):
             cov = byte_progress.load_coverage(ROOT, reg_path.relative_to(ROOT).as_posix(), components)
         by_id = {w['id']: w for w in cov['windows']}
         for w in self.doc['windows']:
-            row = by_id[w['id']]
+            row_id = w.get('canonical_window', {}).get('id', w['id'])
+            row = by_id[row_id]
             self.assertTrue(row['relocation_qualified'])
             self.assertEqual(row['non_relocation_difference_offsets'], [])
+            extent_rows = [
+                x for x in cov['windows']
+                if x['target'] == 'node115' and x['start'] == w['start'] and x['end'] == w['end']
+            ]
+            self.assertEqual([x['id'] for x in extent_rows], [row_id])
+            if row_id != w['id']:
+                self.assertNotIn(w['id'], by_id)
 
 
 if __name__ == '__main__':
