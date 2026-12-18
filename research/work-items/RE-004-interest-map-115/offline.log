@@ -1,0 +1,44 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+3.12.3 5.0.7 0.33
+ce244d819a20d67fd5d4a02ec93391ee8b46885c266eaf33bb54a42dbdd894c3  src/node115-risk-spot-keyed-refresh/Cargo.lock
+3313ea1dbf7f923644a6153f352d8e6174d3425d9bb01f364fc6945829020db4  research/work-items/RE-004-i3908-qtys-finite-clamp-scale/harness/hl_num.rs
+6a80ff952eb17e29baec2698ad393aa8b29a9b0f49b6f24a8e8dffe970a5cc68  research/work-items/RE-004-interest-limit-115/gate.rs
+c234e714383e1a29c70bb59646080f37b748791b4925bd60caf19f85dfbc2d1e  sort.rs
+7d38e4f81cef3ee31d8c234210dec0bff36c11e38bca3235d05a114fc3877f78  view.rs
+7a28323b5996dd473e8efc5925127904449be9b854f3707bc1131473f23a17db  gate.rs
+
+running 9 tests
+test tests::absent_total_skips_cap_conversion ... ok
+test tests::invalid_cap - should panic ... ok
+test tests::layout_and_order ... ok
+test tests::rounded_product ... ok
+test tests::strict_after_scaling ... ok
+test tests::unique_threshold ... ok
+test view_tests::cutovers_and_stability ... ok
+test view_tests::only_asset_selects_winner ... ok
+test view_tests::owned_copy ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+RE-004 #3908 node #115 Linux x86-64 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+0x3dc86b0 276 / 292 raw, 4 placed, CFI checked, LSDA bytes 0 masked matches 1 mutations rejected 296
+0x387c5a0 374 vs 375 unmatched
+0x36f0b40 295 vs 268 unmatched
+0x3cc57c0 418 / 440 raw, 6 placed, CFI checked, LSDA bytes 28 masked matches 1 mutations rejected 446
+0x436ca00 118 / 118 raw, 0 placed, CFI checked, LSDA bytes 0 masked matches 9 mutations rejected 118
+0x4563240 302 / 334 raw, 8 placed, CFI checked, LSDA bytes 20 masked matches 14 mutations rejected 342
+records.json 19b9f6830626bdf2c0a77ffe3f59e102bf44adce62ef7242077526d81a77309f
+RE-004 #3908 node #115 Linux x86-64 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+0x3dc86b0 276 / 292 raw, 4 placed, CFI checked, LSDA bytes 0 masked matches 1 mutations rejected 296
+0x387c5a0 374 vs 375 unmatched
+0x36f0b40 295 vs 268 unmatched
+0x3cc57c0 418 / 440 raw, 6 placed, CFI checked, LSDA bytes 28 masked matches 1 mutations rejected 446
+0x436ca00 118 / 118 raw, 0 placed, CFI checked, LSDA bytes 0 masked matches 9 mutations rejected 118
+0x4563240 302 / 334 raw, 8 placed, CFI checked, LSDA bytes 20 masked matches 14 mutations rejected 342
+records.json 19b9f6830626bdf2c0a77ffe3f59e102bf44adce62ef7242077526d81a77309f
