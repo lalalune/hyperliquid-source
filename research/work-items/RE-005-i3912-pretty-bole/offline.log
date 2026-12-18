@@ -1,0 +1,49 @@
+Linux x86-64 node #115 RE-005 #3912
+Python 3.12.3
+pyelftools 0.33
+GNU nm (GNU Binutils for Ubuntu) 2.42
+CARGO_TARGET_DIR=$PWD/work/final18a/deps bash work/new18/RE-005-i3912-pretty-bole/build.sh work/bol18a
+rustc 1.95.0 (59807616e 2026-04-14)
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+f17b5f422a7f375a1df4103ab8d36f2288fc09847639c4483c27530ae64caa4a  research/work-items/RE-010-i3912-action-serializers-rmp0814/harness/Cargo.lock
+43de429935b1b09167bd7a857668ffe6804fa8d773cf39bf0b03afb39e01bf7a  work/new18/RE-005-i3912-pretty-bole/driver.rs
+e4193e7b42e5cdd8a07d78db2e0e83d2cbb49f9d041ce836ef84b8e6f9fae782  work/new18/RE-005-i3912-pretty-bole/profile.py
+c97fead6e8c5f934fdafc4d03b55c35c265d51d372133b26c1a2a71493b2b4f9  work/bol18a/ordinary/src/ser.rs
+12205e3a6cdf4f935eb2153e01661d119b5dc1b1a767483c87787f98b767e29d  work/bol18a/ordinary/src/error.rs
+token ordinary
+0000000000422480 0000000000000821 t <tagged_arm_rmp::SystemBoleAction as serde_core::ser::Serialize>::serialize
+c97fead6e8c5f934fdafc4d03b55c35c265d51d372133b26c1a2a71493b2b4f9  work/bol18a/direct/src/ser.rs
+12205e3a6cdf4f935eb2153e01661d119b5dc1b1a767483c87787f98b767e29d  work/bol18a/direct/src/error.rs
+token direct
+0000000000422448 0000000000000821 t <tagged_arm_rmp::SystemBoleAction as serde_core::ser::Serialize>::serialize
+CARGO_TARGET_DIR=$PWD/work/final18b/deps bash work/new18/RE-005-i3912-pretty-bole/build.sh work/bol18b
+rustc 1.95.0 (59807616e 2026-04-14)
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+f17b5f422a7f375a1df4103ab8d36f2288fc09847639c4483c27530ae64caa4a  research/work-items/RE-010-i3912-action-serializers-rmp0814/harness/Cargo.lock
+43de429935b1b09167bd7a857668ffe6804fa8d773cf39bf0b03afb39e01bf7a  work/new18/RE-005-i3912-pretty-bole/driver.rs
+e4193e7b42e5cdd8a07d78db2e0e83d2cbb49f9d041ce836ef84b8e6f9fae782  work/new18/RE-005-i3912-pretty-bole/profile.py
+c97fead6e8c5f934fdafc4d03b55c35c265d51d372133b26c1a2a71493b2b4f9  work/bol18b/ordinary/src/ser.rs
+12205e3a6cdf4f935eb2153e01661d119b5dc1b1a767483c87787f98b767e29d  work/bol18b/ordinary/src/error.rs
+token ordinary
+0000000000422480 0000000000000821 t <tagged_arm_rmp::SystemBoleAction as serde_core::ser::Serialize>::serialize
+c97fead6e8c5f934fdafc4d03b55c35c265d51d372133b26c1a2a71493b2b4f9  work/bol18b/direct/src/ser.rs
+12205e3a6cdf4f935eb2153e01661d119b5dc1b1a767483c87787f98b767e29d  work/bol18b/direct/src/error.rs
+token direct
+0000000000422448 0000000000000821 t <tagged_arm_rmp::SystemBoleAction as serde_core::ser::Serialize>::serialize
+python3 -B work/new18/RE-005-i3912-pretty-bole/census.py --builds work/bol18a work/bol18b
+RE-005 #3912 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Two builds identical 821 3f0fc016d39e0c4af80a8ca27141cd3044063a84f81a09d2fd22ff94683c5114
+0x471ba50 build and node sizes 784 784 unmasked differences [94, 95, 96, 97, 98, 99, 100, 101, 102, 103, 104, 105, 106, 107, 108] CFI equal
+0x4713ba0 build and node sizes 522 520 unmasked differences unequal lengths CFI different
+0x3d4ee80 build and node sizes 452 394 unmasked differences unequal lengths CFI different
+0x4301950 build and node sizes 322 322 unmasked differences [277, 278] CFI equal
+0x4653d90 build and node sizes 503 354 unmasked differences unequal lengths CFI open
+0x3d984d0 build and node sizes 108 106 unmasked differences unequal lengths CFI different
+0x43bd910 build and node sizes 127 142 unmasked differences unequal lengths CFI different
+0x5c54800 build and node sizes 121 121 unmasked differences [] CFI open
+0x1680e60 build and node sizes 18 18 unmasked differences [] CFI equal
+0x1681e40 build and node sizes 25 25 unmasked differences [] CFI equal
+0x46abb80 SystemBole 724 / 821 raw, 721 / 721 outside relocations, CFI equal. One bit flipped per byte. Truncation rejected.
+Direct token control {'token': 'direct', 'offsets': [280, 282, 283, 284, 286, 287], 'sequence': '488b7b104d8b7500', 'length': 821, 'sha256': '1d3d67120e9d2b1ba0fa087dcf2caa9048a946742f694b9bfadb209c2f22b41e'}
+3f0fc016d39e0c4af80a8ca27141cd3044063a84f81a09d2fd22ff94683c5114  work/new18/RE-005-i3912-pretty-bole/bodies.bin
+c3e787777866a10660457c290e47fce32bbf402ab15c0d4fd30c32c74bc07728  work/new18/RE-005-i3912-pretty-bole/census.json

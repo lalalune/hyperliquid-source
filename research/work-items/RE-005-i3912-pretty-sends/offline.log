@@ -1,0 +1,122 @@
+RE-005 #3912 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+set -eu
+p=research/work-items/RE-005-i3912-pretty-sends
+for t in c d; do bash "$p/build.sh" "work/sends12$t"; done
+for t in c d; do bash "$p/amount-control.sh" "work/sends12$t"; done
+python3 -B "$p/census.py" --builds work/sends12c work/sends12d
+python3 -B "$p/census.py"
+rustc 1.95.0 (59807616e 2026-04-14)
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+f17b5f422a7f375a1df4103ab8d36f2288fc09847639c4483c27530ae64caa4a  research/work-items/RE-010-i3912-action-serializers-rmp0814/harness/Cargo.lock
+2137dd524c04fe488559343f958f31d80e82012b606ed1194f6461e000d6c66f  research/work-items/RE-005-i3912-pretty-sends/driver.rs
+Threshold 125
+0000000000413712 0000000000000595 t tagged_arm_rmp::arms::_::<impl serde_core::ser::Serialize for tagged_arm_rmp::arms::SendToEvmWithDataAction>::serialize
+0000000000414624 0000000000000393 t tagged_arm_rmp::arms::_::<impl serde_core::ser::Serialize for tagged_arm_rmp::arms::SpotSendAction>::serialize
+0000000000415024 0000000000000540 t tagged_arm_rmp::arms::_::<impl serde_core::ser::Serialize for tagged_arm_rmp::arms::SendAssetAction>::serialize
+Threshold 175
+0000000000414432 0000000000000694 t tagged_arm_rmp::arms::_::<impl serde_core::ser::Serialize for tagged_arm_rmp::arms::SendToEvmWithDataAction>::serialize
+0000000000415536 0000000000000492 t tagged_arm_rmp::arms::_::<impl serde_core::ser::Serialize for tagged_arm_rmp::arms::SpotSendAction>::serialize
+0000000000416032 0000000000000639 t tagged_arm_rmp::arms::_::<impl serde_core::ser::Serialize for tagged_arm_rmp::arms::SendAssetAction>::serialize
+rustc 1.95.0 (59807616e 2026-04-14)
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+f17b5f422a7f375a1df4103ab8d36f2288fc09847639c4483c27530ae64caa4a  research/work-items/RE-010-i3912-action-serializers-rmp0814/harness/Cargo.lock
+2137dd524c04fe488559343f958f31d80e82012b606ed1194f6461e000d6c66f  research/work-items/RE-005-i3912-pretty-sends/driver.rs
+Threshold 125
+0000000000413712 0000000000000595 t tagged_arm_rmp::arms::_::<impl serde_core::ser::Serialize for tagged_arm_rmp::arms::SendToEvmWithDataAction>::serialize
+0000000000414624 0000000000000393 t tagged_arm_rmp::arms::_::<impl serde_core::ser::Serialize for tagged_arm_rmp::arms::SpotSendAction>::serialize
+0000000000415024 0000000000000540 t tagged_arm_rmp::arms::_::<impl serde_core::ser::Serialize for tagged_arm_rmp::arms::SendAssetAction>::serialize
+Threshold 175
+0000000000414432 0000000000000694 t tagged_arm_rmp::arms::_::<impl serde_core::ser::Serialize for tagged_arm_rmp::arms::SendToEvmWithDataAction>::serialize
+0000000000415536 0000000000000492 t tagged_arm_rmp::arms::_::<impl serde_core::ser::Serialize for tagged_arm_rmp::arms::SpotSendAction>::serialize
+0000000000416032 0000000000000639 t tagged_arm_rmp::arms::_::<impl serde_core::ser::Serialize for tagged_arm_rmp::arms::SendAssetAction>::serialize
+0000000000413744 0000000000000595 t tagged_arm_rmp::arms::_::<impl serde_core::ser::Serialize for tagged_arm_rmp::arms::SendToEvmWithDataAction>::serialize
+0000000000414656 0000000000000370 t tagged_arm_rmp::arms::_::<impl serde_core::ser::Serialize for tagged_arm_rmp::arms::SpotSendAction>::serialize
+0000000000415040 0000000000000517 t tagged_arm_rmp::arms::_::<impl serde_core::ser::Serialize for tagged_arm_rmp::arms::SendAssetAction>::serialize
+0000000000413744 0000000000000595 t tagged_arm_rmp::arms::_::<impl serde_core::ser::Serialize for tagged_arm_rmp::arms::SendToEvmWithDataAction>::serialize
+0000000000414656 0000000000000370 t tagged_arm_rmp::arms::_::<impl serde_core::ser::Serialize for tagged_arm_rmp::arms::SpotSendAction>::serialize
+0000000000415040 0000000000000517 t tagged_arm_rmp::arms::_::<impl serde_core::ser::Serialize for tagged_arm_rmp::arms::SendAssetAction>::serialize
+RE-005 #3912 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Two builds identical 1528 e29e32c80fc2f880edb7ef007e2d1c5c215111a4cca52eb95ee6834aad37fc5d
+0x44d1b30 SpotSend 338 / 393 raw, 329 / 329 outside relocations, CFI equal. One bit flipped per byte. Truncation rejected.
+Threshold 175: {'threshold': 175, 'length': 492, 'sha256': '226dca95db589cf264c25c39ebaa102458f38ad9912e217739407a1dd2263a76'}
+0x471ba50 serialize_struct 513 784
+0x466ce30 serialize_entry 598 253
+0x4643540 serialize_entry 484 334
+0x4647370 serialize_entry 491 307
+0x4647370 serialize_entry 491 307
+0x4647370 serialize_entry 491 307
+0x4649af0 serialize_entry 470 142
+0x44f4f10 end 330 330
+0x64e0b08 syntax 121 121
+0x44b19c0 SendAsset 463 / 540 raw, 452 / 452 outside relocations, CFI equal. One bit flipped per byte. Truncation rejected.
+Threshold 175: {'threshold': 175, 'length': 639, 'sha256': '86d01e333cad68e0e2e8ace2e5d5c02f91cdb212082387a2a82ab664322418a5'}
+0x471ba50 serialize_struct 513 784
+0x466ce30 serialize_entry 598 253
+0x4643540 serialize_entry 484 334
+0x4647370 serialize_entry 491 307
+0x4647370 serialize_entry 491 307
+0x4647370 serialize_entry 491 307
+0x4647370 serialize_entry 491 307
+0x4647370 serialize_entry 491 307
+0x4647370 serialize_entry 491 307
+0x4649af0 serialize_entry 470 142
+0x44f4f10 end 330 330
+0x64e0b08 syntax 121 121
+0x44cb110 SendToEvmWithData 512 / 595 raw, 499 / 499 outside relocations, CFI equal. One bit flipped per byte. Truncation rejected.
+Threshold 175: {'threshold': 175, 'length': 694, 'sha256': '54792cebb1e3f163aea0bcfeadde13556a3ef43b4ded39e91a3c523218a4f35a'}
+0x471ba50 serialize_struct 513 784
+0x466ce30 serialize_entry 598 253
+0x4643540 serialize_entry 484 334
+0x4647370 serialize_entry 491 307
+0x4647370 serialize_entry 491 307
+0x4647370 serialize_entry 491 307
+0x4647370 serialize_entry 491 307
+0x44f4cb0 serialize_field 55 201
+0x466e100 serialize_entry 484 151
+0x4648c20 serialize_entry 470 258
+0x44f3ee0 serialize_field 55 201
+0x4649af0 serialize_entry 470 142
+0x44f4f10 end 330 330
+0x64e0b08 syntax 121 121
+RE-005 #3912 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+0x44d1b30 SpotSend 338 / 393 raw, 329 / 329 outside relocations, CFI equal. One bit flipped per byte. Truncation rejected.
+Threshold 175: {'threshold': 175, 'length': 492, 'sha256': '226dca95db589cf264c25c39ebaa102458f38ad9912e217739407a1dd2263a76'}
+0x471ba50 serialize_struct 513 784
+0x466ce30 serialize_entry 598 253
+0x4643540 serialize_entry 484 334
+0x4647370 serialize_entry 491 307
+0x4647370 serialize_entry 491 307
+0x4647370 serialize_entry 491 307
+0x4649af0 serialize_entry 470 142
+0x44f4f10 end 330 330
+0x64e0b08 syntax 121 121
+0x44b19c0 SendAsset 463 / 540 raw, 452 / 452 outside relocations, CFI equal. One bit flipped per byte. Truncation rejected.
+Threshold 175: {'threshold': 175, 'length': 639, 'sha256': '86d01e333cad68e0e2e8ace2e5d5c02f91cdb212082387a2a82ab664322418a5'}
+0x471ba50 serialize_struct 513 784
+0x466ce30 serialize_entry 598 253
+0x4643540 serialize_entry 484 334
+0x4647370 serialize_entry 491 307
+0x4647370 serialize_entry 491 307
+0x4647370 serialize_entry 491 307
+0x4647370 serialize_entry 491 307
+0x4647370 serialize_entry 491 307
+0x4647370 serialize_entry 491 307
+0x4649af0 serialize_entry 470 142
+0x44f4f10 end 330 330
+0x64e0b08 syntax 121 121
+0x44cb110 SendToEvmWithData 512 / 595 raw, 499 / 499 outside relocations, CFI equal. One bit flipped per byte. Truncation rejected.
+Threshold 175: {'threshold': 175, 'length': 694, 'sha256': '54792cebb1e3f163aea0bcfeadde13556a3ef43b4ded39e91a3c523218a4f35a'}
+0x471ba50 serialize_struct 513 784
+0x466ce30 serialize_entry 598 253
+0x4643540 serialize_entry 484 334
+0x4647370 serialize_entry 491 307
+0x4647370 serialize_entry 491 307
+0x4647370 serialize_entry 491 307
+0x4647370 serialize_entry 491 307
+0x44f4cb0 serialize_field 55 201
+0x466e100 serialize_entry 484 151
+0x4648c20 serialize_entry 470 258
+0x44f3ee0 serialize_field 55 201
+0x4649af0 serialize_entry 470 142
+0x44f4f10 end 330 330
+0x64e0b08 syntax 121 121
