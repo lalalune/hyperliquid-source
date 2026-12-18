@@ -25856,6 +25856,33 @@
           "relocations"
         ]
       }
+    },
+    {
+      "id": "node115-staking-validator-stakes-bytes-2fd5ee0",
+      "target": "node115",
+      "component": "staking",
+      "label": "CValidatorStakes MessagePack byte-sequence visitor (0x2fd5ee0)",
+      "start": 50159328,
+      "end": 50160029,
+      "target_body_sha256": "49e10e0749d51ff1a9390a9c2f0e5e3ca0dbc3908928926c6720097c5e807376",
+      "source": {
+        "path": "research/work-items/RE-008-staking-validator-stakes-bytes/bodies.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "length": 701,
+        "body_sha256": "a1da4ce5c71c028c83b8e8c2249d80e6f334541be092e4f4bd4520cc61ffcdd8"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "evidence": "research/work-items/RE-008-staking-validator-stakes-bytes/census.json",
+      "boundary_basis": "Complete #115 FDE, CValidatorStakes diagnostic, caller edge, ThinLTO STT_FUNC, CFI and LSDA",
+      "relocations": {
+        "path": "research/work-items/RE-008-staking-validator-stakes-bytes/census.json",
+        "pointer": [
+          "records",
+          0,
+          "relocations"
+        ]
+      }
     }
   ]
 }
