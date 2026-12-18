@@ -77,19 +77,6 @@ def encode_block_handle(offset, size):
     return bytes(out)
 
 
-def _encode_handle_pair(handle, name):
-    """Encode one (offset, size) handle pair.
-
-    The pair must be an exact list/tuple of two: splatting alone
-    would silently accept a bytes handle as its two byte values
-    or a dict as its two keys, and crash TypeError on a
-    non-iterable, none of which is the documented pair shape.
-    """
-    if type(handle) not in (list, tuple) or len(handle) != 2:
-        raise ValueError("%s must be an exact (offset, size) pair" % name)
-    return encode_block_handle(handle[0], handle[1])
-
-
 def build_footer(format_version, checksum_type, table_magic,
                  metaindex_handle, index_handle):
     """Assemble one footer exactly as Build does.
@@ -103,8 +90,8 @@ def build_footer(format_version, checksum_type, table_magic,
     format_version = _exact(format_version, "format_version") & MASK32
     checksum_type = _exact(checksum_type, "checksum_type") & 0xFF
     table_magic = _exact(table_magic, "table_magic") & MASK64
-    handles = (_encode_handle_pair(metaindex_handle, "metaindex_handle")
-               + _encode_handle_pair(index_handle, "index_handle"))
+    handles = (encode_block_handle(*metaindex_handle)
+               + encode_block_handle(*index_handle))
     if format_version == 0:
         magic = SUBSTITUTIONS.get(table_magic, table_magic)
         if len(handles) > 40:
