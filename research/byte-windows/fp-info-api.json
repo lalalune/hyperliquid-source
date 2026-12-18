@@ -13344,6 +13344,32 @@
           "relocations"
         ]
       }
+    },
+    {
+      "id": "node115-info-market-universe-2ee5820",
+      "component": "info-api",
+      "label": "Collect market rows for the meta universe",
+      "target": "node115",
+      "start": 49174560,
+      "end": 49174813,
+      "target_body_sha256": "f74b3117a17767945216993d68b77e08547fb0d748721ea8042ab3efd1c5b05b",
+      "evidence": "research/work-items/RE-012-info-market-universe-115/census.json",
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Full #115 FDE, meta market collection call path, rustc 1.95.0 symbol, CFI and LSDA",
+      "source": {
+        "path": "research/work-items/RE-012-info-market-universe-115/bodies.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "body_sha256": "1fbd2dfa68dfc66f524dfa2cc95f232749a104c7cae7949920013226891d671d"
+      },
+      "relocations": {
+        "path": "research/work-items/RE-012-info-market-universe-115/census.json",
+        "pointer": [
+          "records",
+          0,
+          "relocations"
+        ]
+      }
     }
   ]
 }
