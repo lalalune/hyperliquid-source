@@ -49,7 +49,7 @@ Byte figures include open-source dependency windows; see the generated tables be
 | Measure | Done | Share |
 | --- | ---: | ---: |
 | Milestones with complete evidence | 31 of 102 | **30%** |
-| Node code matched | 18.5 of 24.3 MB | **76%** |
+| Node code matched | 18.6 of 24.3 MB | **76%** |
 | All code matched, including libraries | 66.3 of 83.7 MB | 79% |
 | Modules that build | 23 of 23 | 100% |
 | Modules finished | 1 of 23 | 4% |
@@ -65,7 +65,7 @@ masking linked addresses. Another 11.6 MB is not yet assigned to a module or a m
 | --- | ---: | ---: | ---: |
 | [Global configuration](docs/COMPONENTS.md#constants) | **100%** | 45 of 45 | 37 KB |
 | [Serialization fork](docs/COMPONENTS.md#serialization) | **99%** | 192 of 193 | 102 KB |
-| [Action wire and signing](docs/COMPONENTS.md#action-wire) | **84%** | 3,991 of 4,341 | 4,527 KB |
+| [Action wire and signing](docs/COMPONENTS.md#action-wire) | **85%** | 3,994 of 4,341 | 4,527 KB |
 | [Staking and validator lifecycle](docs/COMPONENTS.md#staking) | **83%** | 731 of 765 | 1,120 KB |
 | [Assets and fixed-point quantities](docs/COMPONENTS.md#assets) | **83%** | 727 of 784 | 763 KB |
 | [Fees and volume](docs/COMPONENTS.md#fees) | **82%** | 381 of 410 | 440 KB |
