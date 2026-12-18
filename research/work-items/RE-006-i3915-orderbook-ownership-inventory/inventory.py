@@ -63,7 +63,7 @@ def load():
     return extent, files, callers, callees, pointed, reviewed
 
 
-def classify(files, calls_core):
+def classify(files, calls_core, dispatch_only=False):
     """Owner named by a source file that reviewed windows show is not inlined elsewhere."""
     if any(f.startswith(CORE) for f in files):
         return "core-file", "orderbook"
@@ -72,6 +72,8 @@ def classify(files, calls_core):
     others = sorted({ownership.component(f, COMPONENTS) for f in files if not f.startswith(ACCESSOR)})
     if others:
         return "other-file", "/".join(others)
+    if dispatch_only:
+        return "dispatch-callee", "elsewhere"
     if calls_core:
         return "calls-core", "orderbook"
     return ("accessor-file" if files else "no-file"), "unresolved"
@@ -89,13 +91,19 @@ def build(work, recorded=()):
     universe = set(recorded).union(*sources.values())
     if not universe <= set(extent):
         raise ValueError("address is not an FDE start")
+    dispatch = {s for s, r in reviewed.items() if r == ("first-party", "action-dispatch")}
+
+    def only_dispatch(s):
+        near = callers[s] - {s}
+        return bool(near) and near <= dispatch
+
     table = []
     for s in sorted(universe):
         if s in reviewed:
             kind, name = reviewed[s]
             kind = "reviewed-" + kind
         else:
-            kind, name = classify(files.get(s, []), bool(callees[s] & core))
+            kind, name = classify(files.get(s, []), bool(callees[s] & core), only_dispatch(s))
         table.append([hex(s), hex(extent[s]), str(size[s]), kind, name, ",".join(files.get(s, [])) or "-",
                       str(len(callers[s])), ",".join(k for k, v in sources.items() if s in v)])
 
@@ -126,6 +134,10 @@ def build(work, recorded=()):
         if others and not any(x.startswith(CORE) for x in f):
             label = "library" if kind == "library" else name
             named["orderbook" if label == "orderbook" else "file component" if label in others else "other"] += 1
+    callee = collections.Counter()
+    for s, (kind, name) in reviewed.items():
+        if s not in dispatch and only_dispatch(s):
+            callee["library" if kind == "library" else name] += 1
     stale = [[hex(s), *reviewed[s]] for s in sorted(old) if s in reviewed and reviewed[s] != ("first-party", "orderbook")]
     records = {
         "target_sha256": ownership.SHA, "issue": 3915,
@@ -135,6 +147,7 @@ def build(work, recorded=()):
         "all_callers_orderbook_rule": dict(sorted(rule.items())),
         "calls_core_file_rule": dict(sorted(direct.items())),
         "other_component_file_rule": dict(sorted(named.items())),
+        "dispatch_callee_rule": dict(sorted(callee.items())),
         "old_inventory": {"functions": len(old), "now_reviewed_elsewhere_or_library": stale,
                           "owned_windows_it_lacks": len(mine - old)},
         "total_function_windows": None,
@@ -157,7 +170,8 @@ def check(table, live):
                 raise ValueError("target data differs at " + row[0])
         if row[3:5] == cur[3:5]:
             continue
-        if not row[3].startswith("reviewed") and not cur[3].startswith("reviewed"):
+        late = {row[3], cur[3]} & {"dispatch-callee"}  # follows the review state of the callers
+        if not late and not row[3].startswith("reviewed") and not cur[3].startswith("reviewed"):
             raise ValueError("classification differs at " + row[0])
         moved += 1
     return moved, len(live) - len(table)
@@ -217,6 +231,7 @@ def main():
     print("all callers orderbook, reviewed owner:", records["all_callers_orderbook_rule"])
     print("calls a core-file function, reviewed owner:", records["calls_core_file_rule"])
     print("names a non-accessor file outside l1/src/book, reviewed owner:", records["other_component_file_rule"])
+    print("all callers reviewed action-dispatch, reviewed owner:", records["dispatch_callee_rule"])
     print("old inventory:", records["old_inventory"]["functions"], "functions,",
           len(records["old_inventory"]["now_reviewed_elsewhere_or_library"]), "now reviewed as another owner or library,",
           records["old_inventory"]["owned_windows_it_lacks"], "owned windows missing from it")
