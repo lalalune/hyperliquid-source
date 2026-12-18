@@ -129,6 +129,26 @@ def test_native_width_exactness():
     assert leaf_value((1 << 64) + 38) == 100
     assert sums([{"f10": 38, "e50": (1 << 64) + 25}]) == (100, 25)
 
+def test_report_accepts_one_shot_entry_iterator():
+    # report() used to let sums() consume a generator and then
+    # crash on len(entries); the count and sums must agree.
+    entries = [{"f10": 38, "e50": 25}, {"f10": 0, "e50": 10}]
+    assert report(iter(entries)) == report(entries)
+    assert "Number of blob files: 2\n" in report(iter(entries))
+    assert sums(iter(entries)) == sums(entries)
+
+
+def test_entries_must_be_entry_dicts():
+    for bad in (None, "x", {"f10": 1}, [["f10", "e50"]], [None]):
+        for fn in (lambda: sums(bad), lambda: report(bad)):
+            try:
+                fn()
+            except ValueError:
+                pass
+            else:
+                raise AssertionError(f"bad entries accepted: {bad!r}")
+
+
 if __name__ == "__main__":
     tests = [(k, v) for k, v in sorted(globals().items()) if k.startswith("test_")]
     for name, fn in tests:
