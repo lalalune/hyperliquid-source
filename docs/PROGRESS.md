@@ -34,7 +34,7 @@ Full-scope acceptance reviewed on **2026-12-17**.
 
 Accepted full-scope gates: **70/92**.
 
-**381 active Rust implementation areas · 380 top-level Cargo manifests · 11863 #115 research work items.**
+**381 active Rust implementation areas · 380 top-level Cargo manifests · 11864 #115 research work items.**
 
 These inventory counts describe available work, not completed components.
 
@@ -49,17 +49,17 @@ These inventory counts describe available work, not completed components.
 | Components with full behavioral validation | 23/23 | 100.00% |
 | Components with full code/data identity | 1/23 | 4.35% |
 | Target .text bytes compared | 67,001,050/83,719,936 | 80.02998% |
-| Target .text bytes raw-equal | 64,241,948/83,719,936 | 76.73435% |
+| Target .text bytes raw-equal | 64,243,456/83,719,936 | 76.73615% |
 | Target .text bytes relocation-qualified | 66,918,752/83,719,936 | 79.93168% |
 | Non-.text file-backed bytes compared | 6,441,669/22,176,096 | 29.04780% |
 | Non-.text file-backed bytes raw-equal | 6,441,669/22,176,096 | 29.04780% |
 | Whole-ELF bytes compared | 73,442,719/105,896,032 | 69.35361% |
-| Whole-ELF bytes raw-equal | 70,683,617/105,896,032 | 66.74813% |
+| Whole-ELF bytes raw-equal | 70,685,125/105,896,032 | 66.74955% |
 | First-party .text bytes compared | 18,797,358/83,719,936 | 22.45267% |
 | Indexed unwind starts with a comparison window at the same address | 125,434/135,313 | 92.69915% |
 | Component work areas with registered Rust paths | 23/23 | 100.00% |
 | Active `src/` Rust areas registered in `components.json` | 378/381 | 99.21% |
-| Research work items with top-level `MANIFEST.sha256`/`manifest.sha256` | 11,734/11,863 | 98.91% |
+| Research work items with top-level `MANIFEST.sha256`/`manifest.sha256` | 11,735/11,864 | 98.91% |
 | Tracked research questions with reviewed evidence | 4/5 | 80.00% |
 
 Gate percentages require acceptance of the full component scope.
@@ -149,7 +149,7 @@ Both complete source and target extents are authenticated. These candidates have
 
 ## Full target coverage
 
-Compared .text: 67,001,050/83,719,936 bytes (80.02998%). Raw-equal positions: 64,241,948/83,719,936 (76.73435%). Whole ELF reproduced: no.
+Compared .text: 67,001,050/83,719,936 bytes (80.02998%). Raw-equal positions: 64,243,456/83,719,936 (76.73615%). Whole ELF reproduced: no.
 
 Compared non-.text file-backed data: 6,441,669/22,176,096 bytes (29.04780%). Raw-equal positions: 6,441,669/22,176,096 (29.04780%).
 
@@ -105862,14 +105862,14 @@ Of 135,313 node #115 unwind-index entries, 125,434 start at the address of a com
 | [<rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>>>::any_inner::<<alt_state_decode::oracle_hip3::SettledOutcomeHistory as serde_core::de::Deserialize>::deseri (0x4a11320)](../research/work-items/RE-010-i3919-exchange-decoder-links/comparison.json) | `0x4a11320..0x4a140b2` | first-party clean-room rebuild | 11,421/11,666 (97.90%) |
 | [SetBole reset-index vote wrapper (0x5490540)](../research/work-items/RE-010-i3919-exchange-reset-votes/bindings.json) | `0x5490540..0x54905ce` | first-party clean-room rebuild | 130/142 (91.55%) |
 | [SetBole reset-index vote wrapper (0x54905d0)](../research/work-items/RE-010-i3919-exchange-reset-votes/bindings.json) | `0x54905d0..0x549065e` | first-party clean-room rebuild | 130/142 (91.55%) |
-| [<<exchange_fields::Exchange as serde_core::de::Deserialize>::deserialize::__FieldVisitor as serde_core::de::Visitor>::visit_bytes::<rmp_serde::decode::Error> (0x2ba84b0)](../research/work-items/RE-010-node115-exchange-field-visitors/census.json) | `0x2ba84b0..0x2baae94` | first-party clean-room rebuild | 10,708/10,724 (99.85%) |
-| [<<exchange_fields::Exchange as serde_core::de::Deserialize>::deserialize::__FieldVisitor as serde_core::de::Visitor>::visit_str::<rmp_serde::decode::Error> (0x2baaea0)](../research/work-items/RE-010-node115-exchange-field-visitors/census.json) | `0x2baaea0..0x2baba07` | first-party clean-room rebuild | 2,627/2,919 (90.00%) |
-| [<<exchange_fields::Exchange as serde_core::de::Deserialize>::deserialize::__FieldVisitor as serde_core::de::Visitor>::visit_str::<serde_json::error::Error> (0x2baba10)](../research/work-items/RE-010-node115-exchange-field-visitors/census.json) | `0x2baba10..0x2bac577` | first-party clean-room rebuild | 2,627/2,919 (90.00%) |
-| [<<exchange_fields::Exchange as serde_core::de::Deserialize>::deserialize::__FieldVisitor as serde_core::de::Visitor>::visit_bytes::<rmp_serde::decode::Error> (0x3bd7d50)](../research/work-items/RE-010-node115-exchange-field-visitors/census.json) | `0x3bd7d50..0x3bda734` | first-party clean-room rebuild | 10,708/10,724 (99.85%) |
-| [<<exchange_fields::Exchange as serde_core::de::Deserialize>::deserialize::__FieldVisitor as serde_core::de::Visitor>::visit_str::<serde_json::error::Error> (0x3bda740)](../research/work-items/RE-010-node115-exchange-field-visitors/census.json) | `0x3bda740..0x3bdb2a7` | first-party clean-room rebuild | 2,627/2,919 (90.00%) |
-| [<<exchange_fields::Exchange as serde_core::de::Deserialize>::deserialize::__FieldVisitor as serde_core::de::Visitor>::visit_str::<rmp_serde::decode::Error> (0x3bdb2b0)](../research/work-items/RE-010-node115-exchange-field-visitors/census.json) | `0x3bdb2b0..0x3bdbe17` | first-party clean-room rebuild | 2,627/2,919 (90.00%) |
-| [<<exchange_fields::Exchange as serde_core::de::Deserialize>::deserialize::__FieldVisitor as serde_core::de::Visitor>::visit_bytes::<rmp_serde::decode::Error> (0x5474e00)](../research/work-items/RE-010-node115-exchange-field-visitors/census.json) | `0x5474e00..0x54777e4` | first-party clean-room rebuild | 10,708/10,724 (99.85%) |
-| [<<exchange_fields::Exchange as serde_core::de::Deserialize>::deserialize::__FieldVisitor as serde_core::de::Visitor>::visit_str::<rmp_serde::decode::Error> (0x54777f0)](../research/work-items/RE-010-node115-exchange-field-visitors/census.json) | `0x54777f0..0x5478357` | first-party clean-room rebuild | 2,627/2,919 (90.00%) |
+| [<<exchange_fields::Exchange as serde_core::de::Deserialize>::deserialize::__FieldVisitor as serde_core::de::Visitor>::visit_bytes::<rmp_serde::decode::Error> (0x2ba84b0)](../research/work-items/RE-010-i3919-exchange-field-links/comparison.json) | `0x2ba84b0..0x2baae94` | first-party clean-room rebuild | 10,724/10,724 (100.00%) |
+| [<<exchange_fields::Exchange as serde_core::de::Deserialize>::deserialize::__FieldVisitor as serde_core::de::Visitor>::visit_str::<rmp_serde::decode::Error> (0x2baaea0)](../research/work-items/RE-010-i3919-exchange-field-links/comparison.json) | `0x2baaea0..0x2baba07` | first-party clean-room rebuild | 2,919/2,919 (100.00%) |
+| [<<exchange_fields::Exchange as serde_core::de::Deserialize>::deserialize::__FieldVisitor as serde_core::de::Visitor>::visit_str::<serde_json::error::Error> (0x2baba10)](../research/work-items/RE-010-i3919-exchange-field-links/comparison.json) | `0x2baba10..0x2bac577` | first-party clean-room rebuild | 2,919/2,919 (100.00%) |
+| [<<exchange_fields::Exchange as serde_core::de::Deserialize>::deserialize::__FieldVisitor as serde_core::de::Visitor>::visit_bytes::<rmp_serde::decode::Error> (0x3bd7d50)](../research/work-items/RE-010-i3919-exchange-field-links/comparison.json) | `0x3bd7d50..0x3bda734` | first-party clean-room rebuild | 10,724/10,724 (100.00%) |
+| [<<exchange_fields::Exchange as serde_core::de::Deserialize>::deserialize::__FieldVisitor as serde_core::de::Visitor>::visit_str::<serde_json::error::Error> (0x3bda740)](../research/work-items/RE-010-i3919-exchange-field-links/comparison.json) | `0x3bda740..0x3bdb2a7` | first-party clean-room rebuild | 2,919/2,919 (100.00%) |
+| [<<exchange_fields::Exchange as serde_core::de::Deserialize>::deserialize::__FieldVisitor as serde_core::de::Visitor>::visit_str::<rmp_serde::decode::Error> (0x3bdb2b0)](../research/work-items/RE-010-i3919-exchange-field-links/comparison.json) | `0x3bdb2b0..0x3bdbe17` | first-party clean-room rebuild | 2,919/2,919 (100.00%) |
+| [<<exchange_fields::Exchange as serde_core::de::Deserialize>::deserialize::__FieldVisitor as serde_core::de::Visitor>::visit_bytes::<rmp_serde::decode::Error> (0x5474e00)](../research/work-items/RE-010-i3919-exchange-field-links/comparison.json) | `0x5474e00..0x54777e4` | first-party clean-room rebuild | 10,724/10,724 (100.00%) |
+| [<<exchange_fields::Exchange as serde_core::de::Deserialize>::deserialize::__FieldVisitor as serde_core::de::Visitor>::visit_str::<rmp_serde::decode::Error> (0x54777f0)](../research/work-items/RE-010-i3919-exchange-field-links/comparison.json) | `0x54777f0..0x5478357` | first-party clean-room rebuild | 2,919/2,919 (100.00%) |
 | [Perpetual resting side pair by account and asset (0x4483860)](../research/work-items/RE-010-i3919-exchange-resting-side/bindings.json) | `0x4483860..0x448391d` | first-party clean-room rebuild | 171/189 (90.48%) |
 | [drop_in_place::<Result<418-variant value, heap error>> (0x2c87360)](../research/work-items/RE-012-node115-node-runtime-drop-glue-p01/records.json) | `0x2c87360..0x2c87381` | clean-room-rust-1.95.0 | 33/33 (100.00%) |
 | [drop_in_place::<Result<418-variant value, heap error>> (0x5624550)](../research/work-items/RE-012-node115-node-runtime-drop-glue-p01/records.json) | `0x5624550..0x5624571` | clean-room-rust-1.95.0 | 33/33 (100.00%) |
