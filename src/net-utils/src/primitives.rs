@@ -185,14 +185,27 @@ impl<E: core::fmt::Display> core::fmt::Display for RetryExhausted<E> {
 impl<E: std::error::Error + 'static> std::error::Error for RetryExhausted<E> {}
 
 /// Run `op` with bounded retries and exponential backoff (zero-sleep capable for tests).
-pub fn sleep_retry<T, E, F>(policy: RetryPolicy, mut op: F) -> Result<(T, usize), RetryExhausted<E>>
+pub fn sleep_retry<T, E, F>(policy: RetryPolicy, op: F) -> Result<(T, usize), RetryExhausted<E>>
 where
     F: FnMut(usize) -> Result<T, E>,
 {
-    // The cap bounds every sleep, including the first: an initial backoff
-    // above `max_backoff` (or any initial backoff with a zero cap) otherwise
-    // slept uncapped once before the doubling step applied `min(max_backoff)`.
-    let mut backoff = policy.initial_backoff.min(policy.max_backoff);
+    sleep_retry_with(policy, op, std::thread::sleep)
+}
+
+fn sleep_retry_with<T, E, F, S>(
+    policy: RetryPolicy,
+    mut op: F,
+    mut sleep: S,
+) -> Result<(T, usize), RetryExhausted<E>>
+where
+    F: FnMut(usize) -> Result<T, E>,
+    S: FnMut(Duration),
+{
+    // In node #115 FDE 0x2a64130..0x2a64bd7, the observed retry instantiation
+    // stores 2.0 seconds in its inline state. Sleep construction at
+    // 0x2a64968..0x2a64971 loads and stores that value unchanged, without a
+    // maximum. Only the doubled subsequent backoff is capped here.
+    let mut backoff = policy.initial_backoff;
     let total_attempts = policy.max_retries.saturating_add(1);
     let mut last_err = None;
     for attempt in 0..total_attempts {
@@ -201,7 +214,7 @@ where
             Err(e) => {
                 last_err = Some(e);
                 if attempt + 1 < total_attempts && !backoff.is_zero() {
-                    std::thread::sleep(backoff);
+                    sleep(backoff);
                     backoff = backoff.saturating_mul(2).min(policy.max_backoff);
                 }
             }
@@ -216,32 +229,136 @@ where
 #[cfg(test)]
 mod tests {
     use super::*;
-    use std::time::Instant;
+
+    fn failed_sleeps(policy: RetryPolicy) -> Vec<Duration> {
+        let total_attempts = policy.max_retries.saturating_add(1);
+        let mut attempts = Vec::new();
+        let mut sleeps = Vec::new();
+        let result = sleep_retry_with(
+            policy,
+            |attempt| {
+                attempts.push(attempt);
+                Err::<(), _>("busy")
+            },
+            |duration| sleeps.push(duration),
+        );
+        assert_eq!(
+            result,
+            Err(RetryExhausted {
+                attempts: total_attempts,
+                last_error: "busy",
+            })
+        );
+        assert_eq!(attempts, (0..total_attempts).collect::<Vec<_>>());
+        sleeps
+    }
 
     #[test]
-    fn first_sleep_is_capped_by_max_backoff() {
-        for max_backoff in [Duration::from_millis(20), Duration::ZERO] {
-            let policy = RetryPolicy {
-                max_retries: 1,
-                initial_backoff: Duration::from_secs(10),
-                max_backoff,
-            };
-            let started = Instant::now();
-            let mut calls = 0;
-            let result = sleep_retry(policy, |_| {
-                calls += 1;
-                if calls == 1 {
-                    Err("busy")
-                } else {
-                    Ok(calls)
-                }
-            });
-            assert_eq!(result, Ok((2, 1)));
-            assert!(
-                started.elapsed() < Duration::from_secs(2),
-                "first sleep exceeded max_backoff {max_backoff:?}: {:?}",
-                started.elapsed()
-            );
+    fn target_first_sleep_precedes_the_backoff_cap() {
+        let two_seconds = Duration::from_secs(2);
+        assert_eq!(
+            failed_sleeps(RetryPolicy {
+                max_retries: 2,
+                initial_backoff: two_seconds,
+                max_backoff: Duration::from_millis(20),
+            }),
+            vec![two_seconds, Duration::from_millis(20)]
+        );
+        assert_eq!(
+            failed_sleeps(RetryPolicy {
+                max_retries: 2,
+                initial_backoff: two_seconds,
+                max_backoff: Duration::ZERO,
+            }),
+            vec![two_seconds]
+        );
+    }
+
+    #[test]
+    fn deterministic_backoff_sequences_cover_boundaries() {
+        let ms = Duration::from_millis;
+        let near_max = Duration::MAX - Duration::from_nanos(1);
+        let cases = vec![
+            (
+                RetryPolicy {
+                    max_retries: 4,
+                    initial_backoff: ms(2),
+                    max_backoff: ms(9),
+                },
+                vec![ms(2), ms(4), ms(8), ms(9)],
+            ),
+            (
+                RetryPolicy {
+                    max_retries: 3,
+                    initial_backoff: ms(5),
+                    max_backoff: ms(5),
+                },
+                vec![ms(5), ms(5), ms(5)],
+            ),
+            (
+                RetryPolicy {
+                    max_retries: 3,
+                    initial_backoff: ms(10),
+                    max_backoff: ms(3),
+                },
+                vec![ms(10), ms(3), ms(3)],
+            ),
+            (
+                RetryPolicy {
+                    max_retries: 3,
+                    initial_backoff: Duration::ZERO,
+                    max_backoff: ms(5),
+                },
+                vec![],
+            ),
+            (
+                RetryPolicy {
+                    max_retries: 0,
+                    initial_backoff: ms(1),
+                    max_backoff: ms(1),
+                },
+                vec![],
+            ),
+            (
+                RetryPolicy {
+                    max_retries: 2,
+                    initial_backoff: Duration::MAX,
+                    max_backoff: Duration::MAX,
+                },
+                vec![Duration::MAX, Duration::MAX],
+            ),
+            (
+                RetryPolicy {
+                    max_retries: 2,
+                    initial_backoff: near_max,
+                    max_backoff: Duration::MAX,
+                },
+                vec![near_max, Duration::MAX],
+            ),
+        ];
+        for (policy, expected) in cases {
+            assert_eq!(failed_sleeps(policy), expected, "policy: {policy:?}");
         }
+    }
+
+    #[test]
+    fn immediate_success_does_not_sleep() {
+        let mut attempts = Vec::new();
+        let mut sleeps = Vec::new();
+        let result = sleep_retry_with(
+            RetryPolicy {
+                max_retries: 3,
+                initial_backoff: Duration::MAX,
+                max_backoff: Duration::MAX,
+            },
+            |attempt| {
+                attempts.push(attempt);
+                Ok::<_, &str>(7)
+            },
+            |duration| sleeps.push(duration),
+        );
+        assert_eq!(result, Ok((7, 0)));
+        assert_eq!(attempts, vec![0]);
+        assert!(sleeps.is_empty());
     }
 }
