@@ -1,0 +1,619 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "windows_total": 2,
+  "bytes_total": 1655,
+  "raw_equal_bytes": 1499,
+  "windows": [
+    {
+      "start": 44877920,
+      "end": 44878731,
+      "offset": 0,
+      "component": "node-runtime",
+      "dependency": null,
+      "symbol": "Gossip priority configuration (model) <tracker_harness::IpOverrides as serde_core::ser::Serialize>::serialize::<&mut serde_json::ser::Serializer<&mut alloc::vec::Vec<u8>, serde_json::ser::PrettyFormatter>>",
+      "body_sha256": "76ed3ef3959f23247bd25ca767e732f2b347089c419a34732c9388128651e117",
+      "target_body_sha256": "018d40679879f567632500588a29100de11d57da827c062596c1993b5131057a",
+      "relocations": [
+        {
+          "offset": 56,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 192,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 207,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 255,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 280,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 298,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 437,
+          "type": 9,
+          "addend": -4
+        },
+        {
+          "offset": 509,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 593,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 623,
+          "type": 9,
+          "addend": -4
+        },
+        {
+          "offset": 652,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 688,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 724,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 740,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 746,
+          "type": 9,
+          "addend": -4
+        },
+        {
+          "offset": 753,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 759,
+          "type": 9,
+          "addend": -4
+        },
+        {
+          "offset": 772,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 780,
+          "type": 9,
+          "addend": -4
+        },
+        {
+          "offset": 793,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 801,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 807,
+          "type": 9,
+          "addend": -4
+        }
+      ],
+      "destinations": [
+        "0x2e3a710",
+        "0x605648",
+        "0x25a2440",
+        "0x2e3a710",
+        "0x60564f",
+        "0x2591c30",
+        "0x64df508",
+        "0x231e050",
+        "0x231e050",
+        "0x64e0b08",
+        "0x231e050",
+        "0x231e050",
+        "0x231e050",
+        "0x644a978",
+        "0x64df520",
+        "0x644a960",
+        "0x64df848",
+        "0x26b5ce0",
+        "0x64df4c0",
+        "0x26b5ce0",
+        "0x63f0a50",
+        "0x64df4c0"
+      ],
+      "names": [
+        "<base::l1_map::L1Map<core::net::ip_addr::Ipv4Addr, usize> as core::cmp::PartialEq>::eq",
+        "enabled",
+        "<serde_json::ser::Compound<&mut alloc::vec::Vec<u8>, serde_json::ser::PrettyFormatter> as serde_core::ser::SerializeMap>::serialize_entry::<str, bool>",
+        "<base::l1_map::L1Map<core::net::ip_addr::Ipv4Addr, usize> as core::cmp::PartialEq>::eq",
+        "ip_to_override_index",
+        "<serde_json::ser::Compound<&mut alloc::vec::Vec<u8>, serde_json::ser::PrettyFormatter> as serde_core::ser::SerializeMap>::serialize_entry::<str, base::l1_map::L1Map<core::net::ip_addr::Ipv4Addr, usize>>",
+        "memcpy",
+        "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>",
+        "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>",
+        "<serde_json::error::Error>::syntax",
+        "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>",
+        "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>",
+        "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>",
+        "src/ser.rs 2022 9",
+        "core::panicking::panic_const::panic_const_add_overflow",
+        "src/ser.rs 2032 9",
+        "core::panicking::panic_const::panic_const_sub_overflow",
+        "core::ptr::drop_in_place::<base::l1_map::L1Map<core::net::ip_addr::Ipv4Addr, usize>>",
+        "core::panicking::panic_in_cleanup",
+        "core::ptr::drop_in_place::<base::l1_map::L1Map<core::net::ip_addr::Ipv4Addr, usize>>",
+        "_Unwind_Resume",
+        "core::panicking::panic_in_cleanup"
+      ],
+      "codegen_units": 16,
+      "got": {
+        "0x64e0b08": "0x5c54800",
+        "0x64df520": "0x1681da0",
+        "0x64df848": "0x1681e40",
+        "0x64df4c0": "0x1680cab"
+      },
+      "helpers": {
+        "0x2e3a710": {
+          "compiled": 775,
+          "target": 399,
+          "body_sha256": "616c4883e8d783e14fa7ef2ca0cbdd3d64a84c323312063f86b7aab8929d4e58",
+          "target_sha256": "5fa081f60186bbb329fa09ce9fec16c54579068f51ee670b3d6ae6dd82ac4990"
+        },
+        "0x25a2440": {
+          "compiled": 640,
+          "target": 291,
+          "body_sha256": "29d44d58d339a64633ad9f9b03a2742464d8c25e7f5e44ff5e1f92902b15c177",
+          "target_sha256": "5ccf4e75a01a4ec158954671a89d40469f2fcac4e8f13703b16f34d3860b1995"
+        },
+        "0x2591c30": {
+          "compiled": 678,
+          "target": 344,
+          "body_sha256": "8d3786c4a58bbba2d05eca19243f5f3fb7c95e489755af811db3be3836e7238b",
+          "target_sha256": "b621cf80685b739d5ec41b0be0d3fdb41c944afc07482134deee8afd810dd86d"
+        },
+        "0x231e050": {
+          "compiled": 142,
+          "target": 142,
+          "body_sha256": "c10ebdaa5d0aeb47f00439a82a0e64fa4b7852702a972e58507af4dcde793ea8",
+          "target_sha256": "7b5b854d582267ec58848028410466269d55ee53fc950f2551acf0a9dffbb484",
+          "qualified": true,
+          "raw": 130
+        },
+        "0x26b5ce0": {
+          "compiled": 39,
+          "target": 39,
+          "body_sha256": "55e038478f41ba375a2d2ff0c1fd1fc744ddbb9bf104887e9057487a378ea18d",
+          "target_sha256": "5b545942bb1b98093850183e60b30d79ddc5efdab9bf970da610495c6c17866a",
+          "qualified": true,
+          "raw": 31
+        }
+      },
+      "fde": 18333288,
+      "cie": 17028612,
+      "lsda": 2478096,
+      "exception_table": "ff9b2d0127320a9006003cba010000f6010dfb05008302fb030000fe050a8a060193060aa506019d060e00007f00000000000000",
+      "bytes": 811,
+      "raw_equal_bytes": 725,
+      "relocation_bytes": 88,
+      "non_relocation_bytes": 723,
+      "equal_non_relocation_bytes": 723,
+      "raw_equal": false,
+      "relocation_qualified": true,
+      "raw_difference_offsets": [
+        56,
+        57,
+        58,
+        192,
+        193,
+        194,
+        195,
+        207,
+        208,
+        209,
+        210,
+        255,
+        256,
+        257,
+        280,
+        281,
+        282,
+        283,
+        298,
+        299,
+        300,
+        301,
+        437,
+        438,
+        439,
+        440,
+        509,
+        510,
+        511,
+        512,
+        593,
+        594,
+        595,
+        596,
+        623,
+        624,
+        625,
+        626,
+        652,
+        653,
+        654,
+        655,
+        688,
+        689,
+        690,
+        691,
+        724,
+        725,
+        726,
+        727,
+        740,
+        741,
+        742,
+        743,
+        746,
+        747,
+        748,
+        749,
+        753,
+        754,
+        755,
+        756,
+        759,
+        760,
+        761,
+        762,
+        772,
+        773,
+        774,
+        775,
+        780,
+        781,
+        782,
+        783,
+        793,
+        794,
+        795,
+        796,
+        801,
+        802,
+        803,
+        804,
+        807,
+        808,
+        809,
+        810
+      ],
+      "non_relocation_difference_offsets": []
+    },
+    {
+      "start": 44878736,
+      "end": 44879580,
+      "offset": 811,
+      "component": "node-runtime",
+      "dependency": null,
+      "symbol": "Gossip priority configuration (model) <tracker_harness::IpOverrides as serde_core::ser::Serialize>::serialize::<&mut rmp_serde::encode::Serializer<&mut rmp_serde::encode::FallibleWriter>>",
+      "body_sha256": "da54b8e819450e05886965b9d517760bbf9e842f5d620fdc1773fcca97185a7d",
+      "target_body_sha256": "2f3550656bce0a5663d9c3556cd8cca27a95a79d25b4f2e110a3752bf05dd4a5",
+      "relocations": [
+        {
+          "offset": 62,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 89,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 144,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 173,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 186,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 227,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 288,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 320,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 333,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 551,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 655,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 742,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 780,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 805,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 813,
+          "type": 9,
+          "addend": -4
+        },
+        {
+          "offset": 826,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 834,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 840,
+          "type": 9,
+          "addend": -4
+        }
+      ],
+      "destinations": [
+        "0x2e3a710",
+        "0x25e7670",
+        "0x25e7940",
+        "0x605648",
+        "0x25e8750",
+        "0x25eab50",
+        "0x2e3a710",
+        "0x60564f",
+        "0x25e8750",
+        "0x2244970",
+        "0x231dc90",
+        "0x25eab50",
+        "0x231e050",
+        "0x26b5ce0",
+        "0x64df4c0",
+        "0x26b5ce0",
+        "0x63f0a50",
+        "0x64df4c0"
+      ],
+      "names": [
+        "<base::l1_map::L1Map<core::net::ip_addr::Ipv4Addr, usize> as core::cmp::PartialEq>::eq",
+        "rmp::encode::write_map_len::<&mut rmp_serde::encode::FallibleWriter>",
+        "rmp::encode::write_array_len::<&mut rmp_serde::encode::FallibleWriter>",
+        "enabled",
+        "rmp::encode::str::write_str::<&mut rmp_serde::encode::FallibleWriter>",
+        "<rmp::marker::Marker>::to_u8",
+        "<base::l1_map::L1Map<core::net::ip_addr::Ipv4Addr, usize> as core::cmp::PartialEq>::eq",
+        "ip_to_override_index",
+        "rmp::encode::str::write_str::<&mut rmp_serde::encode::FallibleWriter>",
+        "<&mut rmp_serde::encode::Serializer<&mut rmp_serde::encode::FallibleWriter> as serde_core::ser::Serializer>::collect_seq::<base::l1_map::Iter<core::net::ip_addr::Ipv4Addr, usize>>",
+        "<alloc::raw_vec::RawVecInner>::finish_grow",
+        "<rmp::marker::Marker>::to_u8",
+        "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>",
+        "core::ptr::drop_in_place::<base::l1_map::L1Map<core::net::ip_addr::Ipv4Addr, usize>>",
+        "core::panicking::panic_in_cleanup",
+        "core::ptr::drop_in_place::<base::l1_map::L1Map<core::net::ip_addr::Ipv4Addr, usize>>",
+        "_Unwind_Resume",
+        "core::panicking::panic_in_cleanup"
+      ],
+      "codegen_units": 12,
+      "got": {
+        "0x64df4c0": "0x1680cab"
+      },
+      "helpers": {
+        "0x2e3a710": {
+          "compiled": 775,
+          "target": 399,
+          "body_sha256": "616c4883e8d783e14fa7ef2ca0cbdd3d64a84c323312063f86b7aab8929d4e58",
+          "target_sha256": "5fa081f60186bbb329fa09ce9fec16c54579068f51ee670b3d6ae6dd82ac4990"
+        },
+        "0x25e7670": {
+          "compiled": 713,
+          "target": 713,
+          "body_sha256": "0b4d0189ac72ae11c3bd73ca39e08019d17a1f0aaef00e83a6ca146217b4ff95",
+          "target_sha256": "339a46b34d1fd379ca93712e038850a219adf140b66a4a5aae62f74322e82cba",
+          "qualified": true,
+          "raw": 687
+        },
+        "0x25e7940": {
+          "compiled": 713,
+          "target": 713,
+          "body_sha256": "87853c1e129c2cbc51cd302d6003ec225b67d5264f5b5118aa6e12dd76c82063",
+          "target_sha256": "cba93ec329b71b6015a19ec996b830c9a750f4d29d53fc10ba3b858236cc1fb1",
+          "qualified": true,
+          "raw": 687
+        },
+        "0x25e8750": {
+          "compiled": 1270,
+          "target": 1184,
+          "body_sha256": "bad1b32d89ac3bfcd358085e356da79186e2720c7c98823b1ddd45fffafc5357",
+          "target_sha256": "f7436ab6c341658b59954ecee869dcf5a25c514c348d40b116a4bea2838740f2"
+        },
+        "0x25eab50": {
+          "compiled": 78,
+          "target": 78,
+          "body_sha256": "97a69885f4ce8f473e5c0139e173b3c35bbee945b4519ffa9ad5d7e5bdbe1aaa",
+          "target_sha256": "97a69885f4ce8f473e5c0139e173b3c35bbee945b4519ffa9ad5d7e5bdbe1aaa",
+          "qualified": true,
+          "raw": 78
+        },
+        "0x2244970": {
+          "compiled": 1059,
+          "target": 1937,
+          "body_sha256": "c0121a179cc1b6d5acfded77cf06aeff289fa2ab027fc0fce1f2f987d451a5e4",
+          "target_sha256": "2b3eeff9d3bb3d34cc975e348baa6e63fd24b1be1ea2c1be509eb71cc749e02e"
+        },
+        "0x231dc90": {
+          "compiled": 233,
+          "target": 233,
+          "body_sha256": "2a1792761f9d4084463a4e1493fd2adac08d397bf6b18c1bc946738c13b2e778",
+          "target_sha256": "0f2a47db215d48ed81fac04f08e22546bfb8d33b1e80a6e642d495c292cf7966",
+          "qualified": true,
+          "raw": 217
+        },
+        "0x231e050": {
+          "compiled": 142,
+          "target": 142,
+          "body_sha256": "c10ebdaa5d0aeb47f00439a82a0e64fa4b7852702a972e58507af4dcde793ea8",
+          "target_sha256": "7b5b854d582267ec58848028410466269d55ee53fc950f2551acf0a9dffbb484",
+          "qualified": true,
+          "raw": 130
+        },
+        "0x26b5ce0": {
+          "compiled": 39,
+          "target": 39,
+          "body_sha256": "55e038478f41ba375a2d2ff0c1fd1fc744ddbb9bf104887e9057487a378ea18d",
+          "target_sha256": "5b545942bb1b98093850183e60b30d79ddc5efdab9bf970da610495c6c17866a",
+          "qualified": true,
+          "raw": 31
+        }
+      },
+      "fde": 18333368,
+      "cie": 17028612,
+      "lsda": 2478148,
+      "exception_table": "ff9b2d0127350db1060042d501000097020d9c0600a402fb0300009f060aab0601b4060ac60601be060e00007f00000000000000",
+      "bytes": 844,
+      "raw_equal_bytes": 774,
+      "relocation_bytes": 72,
+      "non_relocation_bytes": 772,
+      "equal_non_relocation_bytes": 772,
+      "raw_equal": false,
+      "relocation_qualified": true,
+      "raw_difference_offsets": [
+        62,
+        63,
+        64,
+        89,
+        90,
+        91,
+        92,
+        144,
+        145,
+        146,
+        147,
+        173,
+        174,
+        175,
+        176,
+        186,
+        187,
+        188,
+        189,
+        227,
+        228,
+        229,
+        230,
+        288,
+        289,
+        290,
+        320,
+        321,
+        322,
+        323,
+        333,
+        334,
+        335,
+        336,
+        551,
+        552,
+        553,
+        554,
+        655,
+        656,
+        657,
+        658,
+        742,
+        743,
+        744,
+        745,
+        780,
+        781,
+        782,
+        783,
+        805,
+        806,
+        807,
+        808,
+        813,
+        814,
+        815,
+        816,
+        826,
+        827,
+        828,
+        829,
+        834,
+        835,
+        836,
+        837,
+        840,
+        841,
+        842,
+        843
+      ],
+      "non_relocation_difference_offsets": []
+    }
+  ]
+}
