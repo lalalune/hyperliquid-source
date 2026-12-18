@@ -1,0 +1,24 @@
+Linux x86-64 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+0x518b5e0 0x518b7d9 ValidatorSet 0x518b677 -> 0x52871c0
+0x518b900 0x518ba40 ValidatorSet 0x518b9a1 -> 0x52e4550
+0x528731b e800425400 -> 0x57cb520
+0x528734b e8d0415400 -> 0x57cb520
+0x52e46ab e8d0704e00 -> 0x57cb780
+0x52e46db e8406e4e00 -> 0x57cb520
+Rejected 667-byte fixed match with profile sizes [217, 250]
+Rejected 667-byte fixed match with profile sizes [279, 279]
+0x52871c0 0x528745b raw 624 fixed 619 operands 12
++159->0x57cee80 +202->0x64df480 +348->0x57cb520 +366->0x513d260 +396->0x57cb520 +507->0x64df4a0 +557->0x5306d60 +603->0x64a46c8 +609->0x64df520 +627->0x64df498 +655->0x64df4a0 +663->0x63f0a50
+0x52871c0 16 equal CFI rows
+LSDA at 0x39df90: 5 call sites equal; whole LSDA 32 bytes raw-equal (ffff011c00d5020000d5023bf904009003c8010000d8040df70400e504360000)
+0x57cb520 0x57cb616 raw 222 fixed 214 operands 8
++68->0x64e61c0 +90->0x64e61c8 +123->0x447160 +139->0x64df6e8 +160->0x57cf5d0 +194->0x64df4a0 +234->0x64df4a0 +242->0x63f0a50
+0x57cb520 10 equal CFI rows
+LSDA at 0x3cdf84: 3 call sites equal; whole LSDA 20 bytes raw-equal (ffff0110009901000099010bd60100a401520000)
+0x57cb780 0x57cb897 raw 255 fixed 247 operands 8
++68->0x64e61c0 +90->0x64e61c8 +123->0x447160 +139->0x64df6e8 +160->0x57cf860 +227->0x64df4a0 +267->0x64df4a0 +275->0x63f0a50
+0x57cb780 10 equal CFI rows
+LSDA at 0x3cdfb0: 3 call sites equal; whole LSDA 20 bytes raw-equal (ffff0110009901000099010bf70100a401730000)
+Two builds agree. Rejected +/-1 extents and 1192 single-byte XOR-1 changes.
+bodies.bin 1b151bb8aa675dc12b90b04a2532c493005a785f9b93c7385a5aacc396c22289
+census.json 93ff8ae3efc97934210600ea361a8974d4c6609a5f22bb92bd2f7d00265c0611
