@@ -1,0 +1,645 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "records": [
+    {
+      "start": 96788672,
+      "end": 96788984,
+      "version": "0.31.1",
+      "vtable": 105651496,
+      "shim": 96788992,
+      "context": 105905992,
+      "lsda": 4185072,
+      "exception_table": "ffff01100082020000820225a90200a702110000",
+      "source_offset": 0,
+      "target_body_sha256": "1b35dbce6371342ef6ed6044188928605ac4029aad906220d7db27bd390a895c",
+      "source_body_sha256": "1a1b31b678e78c99b54301fa5f2760ddcbc8f4f9374e3d4c5906692eb39c1dcf",
+      "symbol": "_ZN3std4sync4once4Once9call_once28_$u7b$$u7b$closure$u7d$$u7d$17h5801a59fb5dad6b9E.llvm.1638545097792887987",
+      "comparison": {
+        "bytes": 312,
+        "raw_equal_bytes": 238,
+        "relocation_bytes": 96,
+        "non_relocation_bytes": 216,
+        "equal_non_relocation_bytes": 216,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          44,
+          45,
+          46,
+          71,
+          72,
+          73,
+          84,
+          85,
+          86,
+          103,
+          104,
+          105,
+          113,
+          114,
+          115,
+          124,
+          125,
+          126,
+          134,
+          135,
+          136,
+          140,
+          141,
+          142,
+          152,
+          153,
+          154,
+          173,
+          174,
+          175,
+          180,
+          181,
+          182,
+          197,
+          198,
+          199,
+          203,
+          204,
+          205,
+          217,
+          218,
+          219,
+          224,
+          225,
+          226,
+          227,
+          231,
+          232,
+          233,
+          238,
+          239,
+          240,
+          254,
+          255,
+          256,
+          261,
+          262,
+          263,
+          264,
+          268,
+          269,
+          270,
+          275,
+          276,
+          277,
+          291,
+          292,
+          293,
+          300,
+          301,
+          302,
+          308,
+          309,
+          310
+        ],
+        "non_relocation_difference_offsets": []
+      },
+      "relocations": [
+        {
+          "offset": 44,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "callee": 104044992,
+          "symbol": "rustsecp256k1_v0_11_context_preallocated_size",
+          "destination": 105825464
+        },
+        {
+          "offset": 71,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "callee": 104159280,
+          "symbol": "_rjem_malloc",
+          "destination": 105772160
+        },
+        {
+          "offset": 84,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "callee": 104167408,
+          "symbol": "_rjem_mallocx",
+          "destination": 105772432
+        },
+        {
+          "offset": 103,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "callee": 104045136,
+          "symbol": "rustsecp256k1_v0_11_context_preallocated_create",
+          "destination": 105825472
+        },
+        {
+          "offset": 113,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "symbol": "_ZN85_$LT$secp256k1..context..global..GlobalContext$u20$as$u20$core..ops..deref..Deref$GT$5deref7CONTEXT17h734b92fcf75012dcE.llvm.1638545097792887987",
+          "destination": 105905992
+        },
+        {
+          "offset": 124,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "callee": 104045072,
+          "symbol": "rustsecp256k1_v0_11_context_preallocated_clone_size",
+          "destination": 105825480
+        },
+        {
+          "offset": 134,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "symbol": "_ZN85_$LT$secp256k1..context..global..GlobalContext$u20$as$u20$core..ops..deref..Deref$GT$5deref7CONTEXT17h734b92fcf75012dcE.llvm.1638545097792887987",
+          "destination": 105905992
+        },
+        {
+          "offset": 140,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "callee": 104045264,
+          "symbol": "rustsecp256k1_v0_11_context_preallocated_destroy",
+          "destination": 105825488
+        },
+        {
+          "offset": 152,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "symbol": "_ZN85_$LT$secp256k1..context..global..GlobalContext$u20$as$u20$core..ops..deref..Deref$GT$5deref7CONTEXT17h734b92fcf75012dcE.llvm.1638545097792887987",
+          "destination": 105905992
+        },
+        {
+          "offset": 173,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "callee": 104193584,
+          "symbol": "_rjem_sdallocx",
+          "destination": 105772192
+        },
+        {
+          "offset": 180,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "symbol": "_ZN85_$LT$secp256k1..context..global..GlobalContext$u20$as$u20$core..ops..deref..Deref$GT$5deref7CONTEXT17h734b92fcf75012dcE.llvm.1638545097792887987",
+          "destination": 105905992
+        },
+        {
+          "offset": 197,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "location": [
+            "/library/std/src/sync/once.rs",
+            159,
+            50
+          ],
+          "symbol": ".data.rel.ro..Lanon.ce4e8bbd5200fb017300ff21f8d77ece.4",
+          "destination": 105651536
+        },
+        {
+          "offset": 203,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "callee": 23596048,
+          "symbol": "_RNvNtCsgEmfK2I1SDS_4core6option13unwrap_failed",
+          "destination": 105773104
+        },
+        {
+          "offset": 217,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "callee": 21094993,
+          "symbol": "_RNvNtCslNYArtu3iFV_5alloc5alloc18handle_alloc_error",
+          "destination": 105772176
+        },
+        {
+          "offset": 224,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "symbol": ".rodata..Lanon.ce4e8bbd5200fb017300ff21f8d77ece.6",
+          "destination": 9719798
+        },
+        {
+          "offset": 231,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "symbol": ".data.rel.ro..Lanon.ce4e8bbd5200fb017300ff21f8d77ece.5",
+          "destination": 105651560
+        },
+        {
+          "offset": 238,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "location": [
+            "/z_vendor/secp256k1/src/context.rs",
+            201,
+            73
+          ],
+          "symbol": ".data.rel.ro..Lanon.ce4e8bbd5200fb017300ff21f8d77ece.39",
+          "destination": 105651664
+        },
+        {
+          "offset": 254,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "callee": 23596080,
+          "symbol": "_RNvNtCsgEmfK2I1SDS_4core6result13unwrap_failed",
+          "destination": 105772704
+        },
+        {
+          "offset": 261,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "symbol": ".rodata..Lanon.ce4e8bbd5200fb017300ff21f8d77ece.6",
+          "destination": 9719798
+        },
+        {
+          "offset": 268,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "symbol": ".data.rel.ro..Lanon.ce4e8bbd5200fb017300ff21f8d77ece.5",
+          "destination": 105651560
+        },
+        {
+          "offset": 275,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "location": [
+            "/z_vendor/secp256k1/src/context.rs",
+            168,
+            73
+          ],
+          "symbol": ".data.rel.ro..Lanon.ce4e8bbd5200fb017300ff21f8d77ece.26",
+          "destination": 105651592
+        },
+        {
+          "offset": 291,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "callee": 23596080,
+          "symbol": "_RNvNtCsgEmfK2I1SDS_4core6result13unwrap_failed",
+          "destination": 105772704
+        },
+        {
+          "offset": 300,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "symbol": "_ZN85_$LT$secp256k1..context..global..GlobalContext$u20$as$u20$core..ops..deref..Deref$GT$5deref7CONTEXT17h734b92fcf75012dcE.llvm.1638545097792887987",
+          "destination": 105905992
+        },
+        {
+          "offset": 308,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_Unwind_Resume",
+          "destination": 104794704
+        }
+      ]
+    },
+    {
+      "start": 96789056,
+      "end": 96789368,
+      "version": "0.30.0",
+      "vtable": 105651688,
+      "shim": 96789376,
+      "context": 105906000,
+      "lsda": 4185092,
+      "exception_table": "ffff01100082020000820225a90200a702110000",
+      "source_offset": 312,
+      "target_body_sha256": "dca06153ba75a2627df37b3c950fc9288861de9c932c3d6f66f540188fa3db01",
+      "source_body_sha256": "1a1b31b678e78c99b54301fa5f2760ddcbc8f4f9374e3d4c5906692eb39c1dcf",
+      "symbol": "_ZN3std4sync4once4Once9call_once28_$u7b$$u7b$closure$u7d$$u7d$17h5a187fe007490fd6E.llvm.9458773256600097147",
+      "comparison": {
+        "bytes": 312,
+        "raw_equal_bytes": 238,
+        "relocation_bytes": 96,
+        "non_relocation_bytes": 216,
+        "equal_non_relocation_bytes": 216,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          44,
+          45,
+          46,
+          71,
+          72,
+          73,
+          84,
+          85,
+          86,
+          103,
+          104,
+          105,
+          113,
+          114,
+          115,
+          124,
+          125,
+          126,
+          134,
+          135,
+          136,
+          140,
+          141,
+          142,
+          152,
+          153,
+          154,
+          173,
+          174,
+          175,
+          180,
+          181,
+          182,
+          197,
+          198,
+          199,
+          203,
+          204,
+          205,
+          217,
+          218,
+          219,
+          224,
+          225,
+          226,
+          227,
+          231,
+          232,
+          233,
+          238,
+          239,
+          240,
+          254,
+          255,
+          256,
+          261,
+          262,
+          263,
+          264,
+          268,
+          269,
+          270,
+          275,
+          276,
+          277,
+          291,
+          292,
+          293,
+          300,
+          301,
+          302,
+          308,
+          309,
+          310
+        ],
+        "non_relocation_difference_offsets": []
+      },
+      "relocations": [
+        {
+          "offset": 44,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "callee": 103985904,
+          "symbol": "rustsecp256k1_v0_10_0_context_preallocated_size",
+          "destination": 105825448
+        },
+        {
+          "offset": 71,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "callee": 104159280,
+          "symbol": "_rjem_malloc",
+          "destination": 105772160
+        },
+        {
+          "offset": 84,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "callee": 104167408,
+          "symbol": "_rjem_mallocx",
+          "destination": 105772432
+        },
+        {
+          "offset": 103,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "callee": 103986048,
+          "symbol": "rustsecp256k1_v0_10_0_context_preallocated_create",
+          "destination": 105825456
+        },
+        {
+          "offset": 113,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "symbol": "_ZN85_$LT$secp256k1..context..global..GlobalContext$u20$as$u20$core..ops..deref..Deref$GT$5deref7CONTEXT17h921dd4d4441803c9E.llvm.9458773256600097147",
+          "destination": 105906000
+        },
+        {
+          "offset": 124,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "callee": 103985984,
+          "symbol": "rustsecp256k1_v0_10_0_context_preallocated_clone_size",
+          "destination": 105825496
+        },
+        {
+          "offset": 134,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "symbol": "_ZN85_$LT$secp256k1..context..global..GlobalContext$u20$as$u20$core..ops..deref..Deref$GT$5deref7CONTEXT17h921dd4d4441803c9E.llvm.9458773256600097147",
+          "destination": 105906000
+        },
+        {
+          "offset": 140,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "callee": 103986176,
+          "symbol": "rustsecp256k1_v0_10_0_context_preallocated_destroy",
+          "destination": 105825504
+        },
+        {
+          "offset": 152,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "symbol": "_ZN85_$LT$secp256k1..context..global..GlobalContext$u20$as$u20$core..ops..deref..Deref$GT$5deref7CONTEXT17h921dd4d4441803c9E.llvm.9458773256600097147",
+          "destination": 105906000
+        },
+        {
+          "offset": 173,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "callee": 104193584,
+          "symbol": "_rjem_sdallocx",
+          "destination": 105772192
+        },
+        {
+          "offset": 180,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "symbol": "_ZN85_$LT$secp256k1..context..global..GlobalContext$u20$as$u20$core..ops..deref..Deref$GT$5deref7CONTEXT17h921dd4d4441803c9E.llvm.9458773256600097147",
+          "destination": 105906000
+        },
+        {
+          "offset": 197,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "location": [
+            "/library/std/src/sync/once.rs",
+            159,
+            50
+          ],
+          "symbol": ".data.rel.ro..Lanon.5d3201435caa237015ffb06c41cb415b.6",
+          "destination": 105651728
+        },
+        {
+          "offset": 203,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "callee": 23596048,
+          "symbol": "_RNvNtCsgEmfK2I1SDS_4core6option13unwrap_failed",
+          "destination": 105773104
+        },
+        {
+          "offset": 217,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "callee": 21094993,
+          "symbol": "_RNvNtCslNYArtu3iFV_5alloc5alloc18handle_alloc_error",
+          "destination": 105772176
+        },
+        {
+          "offset": 224,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "symbol": ".rodata..Lanon.5d3201435caa237015ffb06c41cb415b.8",
+          "destination": 9719852
+        },
+        {
+          "offset": 231,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "symbol": ".data.rel.ro..Lanon.5d3201435caa237015ffb06c41cb415b.7",
+          "destination": 105651752
+        },
+        {
+          "offset": 238,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "location": [
+            "/z_vendor/secp256k1-0.30.0/src/context.rs",
+            211,
+            73
+          ],
+          "symbol": ".data.rel.ro..Lanon.5d3201435caa237015ffb06c41cb415b.39",
+          "destination": 105651856
+        },
+        {
+          "offset": 254,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "callee": 23596080,
+          "symbol": "_RNvNtCsgEmfK2I1SDS_4core6result13unwrap_failed",
+          "destination": 105772704
+        },
+        {
+          "offset": 261,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "symbol": ".rodata..Lanon.5d3201435caa237015ffb06c41cb415b.8",
+          "destination": 9719852
+        },
+        {
+          "offset": 268,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "symbol": ".data.rel.ro..Lanon.5d3201435caa237015ffb06c41cb415b.7",
+          "destination": 105651752
+        },
+        {
+          "offset": 275,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "location": [
+            "/z_vendor/secp256k1-0.30.0/src/context.rs",
+            178,
+            73
+          ],
+          "symbol": ".data.rel.ro..Lanon.5d3201435caa237015ffb06c41cb415b.28",
+          "destination": 105651784
+        },
+        {
+          "offset": 291,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "callee": 23596080,
+          "symbol": "_RNvNtCsgEmfK2I1SDS_4core6result13unwrap_failed",
+          "destination": 105772704
+        },
+        {
+          "offset": 300,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "symbol": "_ZN85_$LT$secp256k1..context..global..GlobalContext$u20$as$u20$core..ops..deref..Deref$GT$5deref7CONTEXT17h921dd4d4441803c9E.llvm.9458773256600097147",
+          "destination": 105906000
+        },
+        {
+          "offset": 308,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_Unwind_Resume",
+          "destination": 104794704
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+[package]
+name = "nybbles_debug"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+[dependencies]
+nybbles = {path="../../../src/node115-db/vendor/nybbles-0.4.9", default-features=false}
+ruint = { version="=1.20.0", default-features=false }
+[patch.crates-io]
+serde_core = {path="../../../src/node-runtime/vendor/serde_core-1.0.229"}
+serde_derive = {path="../../../src/node-runtime/vendor/serde_derive-1.0.229"}
+ruint-macro = {path="../../../src/node115-l1-block-number-precompile/vendor/ruint-macro-1.2.1"}
+cfg-if = {path="../../../src/net-utils/vendor/cfg-if-1.0.5"}
+smallvec = {path="../../../src/net-utils/vendor/smallvec-1.16.6"}
+[profile.release]
+overflow-checks=true
+lto = "thin"

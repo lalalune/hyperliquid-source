@@ -1,0 +1,13 @@
+[package]
+name = "revert-primitives"
+version = "0.1.0"
+edition = "2021"
+publish = false
+[workspace]
+[dependencies]
+alloy-primitives = { version = "=1.6.1", default-features = false }
+const-hex = "=1.14.0"
+bytes = { version = "=1.11.1", default-features = false }
+[profile.release]
+overflow-checks = true
+lto = "thin"
