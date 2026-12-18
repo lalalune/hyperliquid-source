@@ -1,0 +1,42 @@
+RE-009 #3923 Linux x86-64 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+five-CGU control 0x3d5eba0 extent mismatch 368 / 365
+0x3c27d10 0x3c27f22 0x29a60 raw 499 / 530 outside RELA 494 / 494 placed LSDA 44
+0x3d4a1f0 0x3d4a639 0x28e60 raw 990 / 1097 outside RELA 977 / 977 placed LSDA 72
+0x3d4c440 0x3d4c699 0x2bb10 raw 541 / 601 outside RELA 533 / 533 placed LSDA 56
+0x3cfb490 0x3cfb4ee 0x283c0 raw 79 / 94 outside RELA 78 / 78 placed LSDA 12
+0x3d48180 0x3d48321 0x28b20 raw 362 / 417 outside RELA 357 / 357 placed LSDA 44
+0x3d57b50 0x3d57b80 0x30930 raw 44 / 48 outside RELA 44 / 44 placed LSDA 0
+0x3d55df0 0x3d55e57 0x281d0 raw 87 / 103 outside RELA 87 / 87 placed LSDA 0
+0x3d55e60 0x3d55ebe 0x283c0 raw 79 / 94 outside RELA 78 / 78 placed LSDA 12
+0x3d47d20 0x3d47ebb 0x2c080 raw 358 / 411 outside RELA 355 / 355 placed LSDA 28
+0x3d9e820 0x3d9e9b6 0x2a790 raw 371 / 406 outside RELA 370 / 370 placed LSDA 24
+0x3d56240 0x3d56360 0x2b510 raw 266 / 288 outside RELA 264 / 264 placed LSDA 28
+0x3d5eba0 0x3d5ed0d 0x2c6d0 raw 293 / 365 outside RELA 293 / 293 placed LSDA 28
+0x3d54580 0x3d545b0 0x2b6c0 raw 40 / 48 outside RELA 40 / 40 placed LSDA 0
+0x3da4c20 0x3da4cc4 0x2a9b0 raw 148 / 164 outside RELA 148 / 148 placed LSDA 32
+key_parts 0x3d545b0 0x2b690 raw 40 / 48 outside RELA 40 / 40 placed LSDA 0
+iterator_error 0x3d57b80 0x292b0 raw 44 / 48 outside RELA 44 / 44 placed LSDA 0
+0x3d87230 0x3d87268 0x2a750 raw 52 / 56 outside RELA 52 / 52 placed LSDA 0
+0x3c27d33 -> 0x3d4a1f0 probe 0x29a83 -> 0x28e60
+0x3c27ee9 -> 0x3d4c440 probe 0x29c39 -> 0x2bb10
+0x3c27f0f -> 0x3cfb490 probe 0x29c5f -> 0x283c0
+0x3d4a436 -> 0x3d48180 probe 0x290a6 -> 0x28b20
+0x3d4a5b6 -> 0x3d57b50 probe 0x29226 -> 0x30930
+0x3d4a5ce -> 0x3d55df0 probe 0x2923e -> 0x281d0
+0x3d4a5dd -> 0x3d55e60 probe 0x2924d -> 0x283c0
+0x3d4a5ea -> 0x3d55df0 probe 0x2925a -> 0x281d0
+0x3d4a603 -> 0x3d55e60 probe 0x29273 -> 0x283c0
+0x3d4c563 -> 0x3d47d20 probe 0x2bc33 -> 0x2c080
+0x3d4c590 -> 0x3d9e820 probe 0x2bc60 -> 0x2a790
+0x3d4c5f3 -> 0x3d56240 probe 0x2bcc3 -> 0x2b510
+0x3d4c613 -> 0x3d5eba0 probe 0x2bce3 -> 0x2c6d0
+0x3d4c665 -> 0x3d54580 probe 0x2bd35 -> 0x2b6c0
+0x3d4c67d -> 0x3d56240 probe 0x2bd4d -> 0x2b510
+0x3cfb497 -> 0x3da4c20 probe 0x283c7 -> 0x2a9b0
+0x3d55e67 -> 0x3da4c20 probe 0x283c7 -> 0x2a9b0
+0x3d47e20 -> 0x3d9e820 probe 0x2c180 -> 0x2a790
+0x3d47e82 -> 0x3d54580 probe 0x2c1e2 -> 0x2b690
+0x3d56353 -> 0x3d57b50 probe 0x2b623 -> 0x292b0
+0x3da4cac -> 0x3d87230 probe 0x2aa3c -> 0x2a750
+15 distinct qualifying native extents, two probe copies each for 0x3d57b50 and 0x3d54580
+PASS two builds, CFI, LSDA, cleanup placement, shift, truncation and byte controls e832ecc4804004cd7d2361998d0ddea6d2d4b2e81442c52f48f9c579c2467d93
