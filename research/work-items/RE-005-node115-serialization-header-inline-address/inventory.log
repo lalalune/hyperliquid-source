@@ -1,0 +1,176 @@
+Linux x86-64 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+prior 0x16087a0 87 2037 2381
+prior 0x1609100 16 453 513
+prior 0x1609930 2 39 47
+prior 0x1609a40 2 36 44
+prior 0x1609a70 3 46 58
+prior 0x232b4e0 4 873 885
+prior 0x232bc10 2 321 327
+prior 0x232bd60 5 276 295
+prior 0x232cfe0 1 638 642
+prior 0x232d750 1 343 347
+prior 0x2702610 5 258 278
+prior 0x2788050 4 139 151
+prior 0x27880f0 2 35 43
+prior 0x2788120 1 116 120
+prior 0x2ac2f30 3 87 95
+prior 0x2cd7960 0 89 89
+prior 0x2cd79c0 5 223 243
+prior 0x2cd7ac0 4 213 229
+prior 0x2cd7bb0 4 213 229
+prior 0x2cd7ca0 0 115 115
+prior 0x2cd7d20 0 102 102
+prior 0x2cd7d90 8 508 540
+prior 0x2cd9710 3 296 308
+prior 0x2e37230 7 268 296
+prior 0x2e37360 5 352 372
+prior 0x2e374e0 4 176 192
+prior 0x4e09dd0 12 490 528
+prior 0x4ece880 7 554 579
+prior 0x4fb5fb0 5 369 384
+prior 0x4fb64c0 1 285 289
+prior 0x4fb65f0 4 304 317
+prior 0x5821150 5 227 243
+prior 0x5821250 4 216 229
+prior 0x5821340 4 216 229
+prior 0x5821430 0 115 115
+prior 0x58214b0 1 138 141
+prior 0x5821540 8 451 479
+prior 0x5821720 3 521 531
+prior 0x5821f30 5 407 422
+prior 0x58220e0 2 113 119
+prior 0x5822160 2 113 119
+prior 0x58221e0 1 115 118
+prior 0x5822260 1 117 120
+prior 0x58222e0 4 132 140
+prior 0x5822370 2 37 43
+prior 0x58223a0 2 37 43
+prior 0x58223d0 4 135 143
+prior 0x5822460 2 39 45
+prior 0x5822490 4 280 293
+prior 0x58225c0 3 306 316
+prior 0x5822700 0 14 14
+prior 0x5822710 3 306 316
+prior 0x5822850 2 174 180
+prior 0x5822910 7 619 640
+prior 0x5822b90 2 174 180
+prior 0x5822c50 12 755 793
+prior 0x5822f70 2 321 327
+prior 0x5823480 2 319 327
+prior 0x5823750 2 314 322
+prior 0x58239f0 1 453 456
+prior 0x58241f0 2 321 327
+external FDE gap 0x5824570 675 0x57dbf80 304
+prior 0x58251a0 1 575 578
+prior 0x5826110 1 684 687
+prior 0x58290f0 5 260 277
+prior 0x582bf00 4 167 182
+prior 0x5ab7ae0 5 164 184
+prior 0x5ab7ba0 5 168 188
+prior 0x5b3e300 8 332 362
+prior 0x5b56950 0 89 89
+prior 0x5b56bf0 5 269 289
+prior 0x5b57090 1 344 347
+prior 0x5b571f0 7 611 638
+incoming [('0x282daa0', '0x282db3f'), ('0x2831880', '0x283192b'), ('0x2b6aea0', '0x2b6b16a')]
+extents 192 distinct source digests 178
+metrics {'bytes': 101429, 'raw_equal_bytes': 97981, 'non_relocation_bytes': 97517, 'raw_equal': 103}
+fields 978 [((2, 'rip'), 180), ((4, 'branch'), 603), ((9, 'rip'), 195)]
+destinations [('_Unwind_Resume', 43), ('external FDE', 255), ('other rip', 351), ('owned', 329)]
+prior comparisons {'windows': 72, 'controls': 144, 'fields': 341, 'raw': 21402, 'fixed': 21265, 'size': 22629}
+external operands [(('fixed', 'branch'), 120), (('fixed', 'rip'), 198), (('masked', 'branch'), 603), (('masked', 'rip'), 375), (('prior', 'branch'), 141), (('prior', 'rip'), 200)]
+distinct patterns 151 shared 27
+pattern 0x22faa70 0x2a95010 0x57d7100
+pattern 0x232b1b0 0x2cd7960 0x4e04fc0 0x5b56950
+pattern 0x232bc10 0x5822f70 0x58230c0 0x5823480 0x58241f0
+ differing 60 branch 0x2e374e0 0x5aaac40 0x542cfc0 0x4fb5ae0 0x5aaa740
+ differing 187 branch 0x2e37360 0x5aaa810 0x542cc40 0x4fb5ce0 0x5aaab70
+pattern 0x232be90 0x232c5f0 0x232d270 0x5825bb0 0x5825e60 0x5826110
+ differing 35 branch 0x2cd7ac0 0x2cd7ac0 0x2cd7ac0 0x5821250 0x5821250 0x5821250
+ differing 469 rip 0x64e4fd8 0x64e4ff0 0x64e5010 0x64e4ff0 0x64e5010 0x64e4fd8
+ differing 617 rip 0x642e2a0 0x642e2a0 0x642e2a0 0x64b0ff0 0x64b0ff0 0x64b0ff0
+pattern 0x232c3c0 0x5824340
+ differing 29 branch 0x2cd7ac0 0x5821250
+ differing 490 rip 0x642e2a0 0x64b0ff0
+pattern 0x232c8a0 0x58258f0
+ differing 35 branch 0x2cd7ac0 0x5821250
+ differing 627 rip 0x642e2a0 0x64b0ff0
+pattern 0x232cb60 0x232d520
+ differing 352 rip 0x64e5000 0x64e5018
+pattern 0x232cd90 0x58251a0
+ differing 29 branch 0x2cd7ac0 0x5821250
+ differing 509 rip 0x642e2a0 0x64b0ff0
+pattern 0x2455370 0x24e80f0 0x29357b0
+pattern 0x26e2c30 0x4ece880
+ differing 67 branch 0x2935ae0 0x5659e00
+ differing 98 branch 0x2cd79c0 0x5821150
+pattern 0x26e5710 0x5aaa460
+ differing 22 branch 0x2cd79c0 0x5821150
+ differing 52 rip 0x5f430e 0x93a9f1
+ differing 304 branch 0x2cd7bb0 0x5821340
+pattern 0x2787fd0 0x58221e0
+ differing 99 branch 0x231e050 0x5963a10
+pattern 0x27880f0 0x5822370
+ differing 33 rip 0x643b688 0x64b0ef0
+pattern 0x2788120 0x5822260
+ differing 101 branch 0x231e050 0x5963a10
+pattern 0x2941350 0x2e4c0d0 0x4e182e0 0x5434b30
+ differing 14 branch 0x2cd7ca0 0x2cd7ca0 0x5821430 0x5821430
+pattern 0x2aa0ec0 0x4f2f630
+pattern 0x2ac2f30 0x4f353a0
+ differing 37 branch 0x2ab8e20 0x4f34080
+ differing 59 branch 0x2ac6430 0x4f35d10
+ differing 77 branch 0x2ac6430 0x4f35d10
+pattern 0x2cd79c0 0x5821150
+ differing 92 rip 0x60be7c 0x935bcc
+pattern 0x2cd7ac0 0x5821250
+ differing 89 rip 0x60be8c 0x935bdc
+ differing 196 rip 0x64e6c40 0x64e7f78
+ differing 220 rip 0x64e6c40 0x64e7f78
+pattern 0x2cd7bb0 0x5821340
+ differing 89 rip 0x60be9c 0x935bec
+ differing 196 rip 0x64e7f88 0x64e7f78
+ differing 220 rip 0x64e7f88 0x64e7f78
+pattern 0x2cd7ca0 0x5821430
+pattern 0x2ce1730 0x5aabd20
+ differing 26 branch 0x2cd7ac0 0x5821250
+ differing 57 branch 0x2cd7ac0 0x5821250
+ differing 89 branch 0x2cd7ac0 0x5821250
+ differing 121 branch 0x2cd7ac0 0x5821250
+ differing 276 branch 0x2cd7ac0 0x5821250
+ differing 505 rip 0x5eb093 0x9173df
+pattern 0x2dd25f0 0x4de6040 0x4de6470
+ differing 16 rip 0x2455370 0x542bfd0 0x5820e50
+ differing 26 branch 0x232be90 0x5826110 0x5825e60
+ differing 107 branch 0x2318520 0x5b2d7c0 0x5b2d7c0
+ differing 174 branch 0x23b6cc0 0x51599d0 0x515d480
+ differing 275 branch 0x24d0960 0x5801ca0 0x5801ca0
+ differing 365 branch 0x26c75f0 0x53e6aa0 0x53e6aa0
+ differing 384 rip 0x64e8668 0x64e8668 0x64e88d8
+pattern 0x2dd2980 0x4de6210
+ differing 17 rip 0x26e5710 0x5aaa460
+ differing 27 branch 0x232cd90 0x58251a0
+ differing 107 branch 0x24d6e80 0x580bbf0
+ differing 247 branch 0x26ca410 0x53ef680
+ differing 490 branch 0x23a3800 0x515d170
+pattern 0x2e3c0f0 0x542efe0
+ differing 25 branch 0x2cd7d90 0x5821540
+ differing 93 branch 0x2cd7d90 0x5821540
+pattern 0x5822850 0x5822b90
+pattern 0x5b56ac0 0x5b56bf0
+ differing 41 branch 0x5822b90 0x5822910
+ differing 91 branch 0x5822b90 0x5822910
+ differing 124 branch 0x5200190 0x51ff790
+ differing 155 branch 0x5826b20 0x5826dc0
+ differing 179 branch 0x542d860 0x542d2c0
+shared 0x22faa70 0x2a95010 target digests 2 distinct field lists 2
+shared 0x232b1b0 0x2cd7960 0x4e04fc0 0x5b56950 target digests 1 distinct field lists 1
+shared 0x26e2c30 0x4ece880 target digests 2 distinct field lists 2
+shared 0x26e5710 0x5aaa460 target digests 2 distinct field lists 2
+shared 0x2aa0ec0 0x4f2f630 target digests 2 distinct field lists 2
+shared 0x2ac2f30 0x4f353a0 target digests 2 distinct field lists 2
+shared 0x2cd7ca0 0x5821430 target digests 1 distinct field lists 1
+shared 0x2ce1730 0x5aabd20 target digests 2 distinct field lists 2
+shared 0x2dd25f0 0x4de6040 0x4de6470 target digests 3 distinct field lists 3
+shared 0x2dd2980 0x4de6210 target digests 2 distinct field lists 2
+shared 0x2e3c0f0 0x542efe0 target digests 2 distinct field lists 2
