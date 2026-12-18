@@ -100,6 +100,13 @@ def replay():
     cases = prior.generate(im, tables)
     require(cases == (PREVIOUS / "cases.tsv").read_text(), "target replay")
     prior.code_bindings(im, BATCH, OFFSETS, LINKS)
+    # Verify the destinations beyond the RIP fields. The two panic slots
+    # are relative relocations, distinct from the unwind PLT import.
+    for got, dest in ((0x64df6b8, 0x1680e80), (0x64df4c0, 0x1680cab)):
+        require(im.relative().get(got) == dest, "panic slot")
+    for start, length in ((CHECK, 3913), (CLEAN, 128), (RELEASE, 842),
+                          (0x1680e80, 44), (0x1680cab, 20)):
+        require(im.exact_fde(start) == (start, start + length), "collector callee extent")
     slot = prior.verify_resume(im)
     lo, end = im.exact_fde(BATCH)
     at = im.offset(lo)
@@ -114,6 +121,36 @@ def replay():
     require(native == lsda, "LSDA")
     bind(body, target, rel)
     check = compare(body, target, rel)
+    withdrawal = HERE.with_name("RE-005-node115-wire-low-wave1-withdrawal")
+    withdrawn = json.loads((withdrawal / "records.json").read_bytes())
+    require(withdrawn["target_sha256"] == prior.TARGET, "withdrawal target")
+    row, = [r for r in withdrawn["records"] if r["start"] == lo]
+    require(row["end"] == end and row["target_body_sha256"] == sha(target), "withdrawal extent")
+    src = row["source"]
+    at_source = src["offset"]
+    old = (ROOT / src["path"]).read_bytes()[at_source:at_source+src["length"]]
+    require(len(old) == len(body) and sha(old) == src["body_sha256"], "placed body")
+    # The withdrawn body inherited three already filled fields. Check both
+    # historical steps independently, keeping the compiler comparison above.
+    remaining = HERE.with_name("RE-010-i3912-action-wire-remaining-relocations")
+    report = json.loads((remaining / "comparison.json").read_bytes())
+    require(report["target_sha256"] == prior.TARGET, "earlier target")
+    step, = [r for r in report["records"] if r["start"] == lo]
+    pos = step["source_offset"]
+    middle = (remaining / "placed.bin").read_bytes()[pos:pos+len(body)]
+    require(sha(body) == step["prior_source_body_sha256"] and sha(middle) == step["source_body_sha256"]
+            and sha(target) == step["target_body_sha256"], "intermediate placement")
+    for a, b, stage, offsets in ((body, middle, step, [489, 537, 543]),
+                                 (middle, old, row, [180, 464, 481, 517, 529])):
+        masks = stage["placed_fields"]
+        require([f["offset"] for f in masks] == offsets, "historical placement fields")
+        for f in masks:
+            off = f["offset"]
+            require(f["kind"] == rel[OFFSETS.index(off)]["kind"] and f["addend"] == -4 and
+                    a[off:off+4] == bytes(4) and b[off:off+4] == target[off:off+4], "placed operand")
+        require(compare(a, b, masks)["relocation_qualified"], "non-field change")
+    require(check["raw_equal_bytes"] == 507 and check["relocation_bytes"] == 40, "unplaced totals")
+    print("Three earlier fields and five wave-1 fields excluded. All ten fresh object fields are zero.")
     require(check["relocation_qualified"] and check["non_relocation_bytes"] == 507, "mask")
     for i in range(len(target)):
         changed = bytearray(target)

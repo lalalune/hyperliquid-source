@@ -67,3 +67,46 @@ claimed for either helper, the previously matched prefix cleanup, the
 error payload layout or the linked panic location. That location names
 Rayon's consumer.rs at 126:9 in #115 and collector.rs in the rebuild.
 This closes one extent mismatch. Component identity remains open.
+
+## Unlinked registration after the Wave 1 withdrawal
+
+RE-005 and RE-010, #3912. Linux x86-64 node #115 as identified above,
+base `348714e4adc80a03aceacb0f676d9aa733e36415`. The
+[withdrawal](../RE-005-node115-wire-low-wave1-withdrawal/README.md)
+removed a placed comparison. This follow-up restores only the untouched
+547-byte `batch` from the two clean Rust builds. The 529-byte mismatch is
+retained as a prior candidate. The withdrawal and its negative controls
+remain intact. No other withdrawn window is restored here.
+
+The first audit found only five fields in the Wave 1 placement list. The
+other three had already been set by the
+[earlier experiment](../RE-010-i3912-action-wire-remaining-relocations/README.md).
+Comparing the three full bodies in sequence accounts for every change.
+
+| Stage | Newly filled field offsets, decimal | Raw agreement |
+| --- | --- | ---: |
+| Rust object | None | 507/547 |
+| Earlier placement | 489, 537, 543 | 519/547 |
+| Wave 1 | 180, 464, 481, 517, 529 | 539/547 |
+
+Only the first row is registered. The ten four-byte RELA operands are
+zero there. The replay separately checks the two panic slots against
+relative relocations to 0x1680e80 and 0x1680cab and verifies the callee
+extents. The [typed model](typed-expiry/README.md) agrees on all 507
+fixed bytes and 40 exception-table bytes with its folding option. Its
+ordinary optimization control still differs at eleven fixed positions.
+All placement calculations remain diagnostic. This result gives no
+credit for the callbacks, original source types or whole-module identity.
+
+The [census check](../../../tests/test_first_party_byte_census_115.py)
+previously expected the withdrawn 539-byte result. After correcting it,
+the same test stopped at its blanket check for first-party matches. Two
+existing RE-007 negative comparisons were absent from its expected
+differences. It now verifies their source and target hashes, raw totals
+and the exact 13 and 93 residual positions from the respective records.
+Both remain unmatched. No risk records, masks or source bytes changed.
+
+Test results and runtime logs are in [the recheck](unlinked.log).
+Run both comparison scripts as documented above, then run
+`python3 -B -m unittest -v tests/test_first_party_byte_census_115.py`.
+Only independent Rust harnesses and static analysis ran.
