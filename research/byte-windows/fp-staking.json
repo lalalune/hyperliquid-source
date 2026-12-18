@@ -25991,6 +25991,60 @@
       "source_kind": "first-party clean-room Rust rebuild",
       "boundary_basis": "Full #115 FDE and rustc 1.95.0 section with two PLT32 placements",
       "evidence": "research/work-items/RE-008-staking-vote-expiry-4230410/census.json"
+    },
+    {
+      "id": "node115-staking-cstaking-bytes-1830030",
+      "target": "node115",
+      "component": "staking",
+      "label": "CStaking MessagePack byte-sequence visitor (0x1830030)",
+      "start": 25362480,
+      "end": 25368680,
+      "target_body_sha256": "5607ef84a8da57ad7a3cbe075602dc543b2388ba9283b106d1d6b4b01fff3c4b",
+      "source": {
+        "path": "research/work-items/RE-008-staking-cstaking-bytes/bodies.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "length": 6200,
+        "body_sha256": "889daa3a3ac6c618fd5057e93e708dd75cfe274f4b8e57b15d8e2eea5716573e"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "evidence": "research/work-items/RE-008-staking-cstaking-bytes/census.json",
+      "boundary_basis": "Complete #115 FDE, CStaking diagnostic, caller edge, ThinLTO STT_FUNC, CFI and LSDA",
+      "relocations": {
+        "path": "research/work-items/RE-008-staking-cstaking-bytes/census.json",
+        "pointer": [
+          "records",
+          0,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-staking-cstaking-drop-18a2700",
+      "target": "node115",
+      "component": "staking",
+      "label": "CStaking destructor (0x18a2700)",
+      "start": 25831168,
+      "end": 25832404,
+      "target_body_sha256": "99a694a0dd9db59a3d67581412555c04142b224ef8e7dbfc75e4d7d0e6f81a48",
+      "source": {
+        "path": "research/work-items/RE-008-staking-cstaking-drop/bodies.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "length": 1236,
+        "body_sha256": "a778f9673f62f62a139efd93e9e90d37ef0b3384f68f528ed8f2626925a86ae7"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "evidence": "research/work-items/RE-008-staking-cstaking-drop/census.json",
+      "boundary_basis": "Complete #115 FDE, CStaking reader cleanup, caller edge, ThinLTO STT_FUNC, CFI and LSDA",
+      "relocations": {
+        "path": "research/work-items/RE-008-staking-cstaking-drop/census.json",
+        "pointer": [
+          "records",
+          0,
+          "relocations"
+        ]
+      }
     }
   ]
 }
