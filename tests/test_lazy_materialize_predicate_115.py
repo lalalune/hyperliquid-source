@@ -219,6 +219,49 @@ class PredicateTests(unittest.TestCase):
         with self.assertRaisesRegex(AssertionError, "flag_write"):
             check(compare + store + branch, "flag set before the status byte is read")
 
+    def test_oracle_return_and_field_shapes_refused(self):
+        # A list oracle return aliases the (status, result) pair
+        # and would copy/return 1; bytes/dict returns unpack to
+        # byte values/keys and crash. All refuse, with the
+        # attempt flag set, since the oracle already ran.
+        for raw in ([0, result()], b"\x00\x00", {0: 0, 1: result()},
+                    (True, result()), ("0", result())):
+            e = elt()
+            with self.assertRaises(ValueError):
+                subject.lazy_materialize_predicate(
+                    {}, e, lambda o, x, raw=raw: raw)
+            self.assertEqual(e["flag"], 1)
+        # Bool fields do not alias byte/qword values, and the
+        # oracle is never reached on those arms.
+        calls = []
+        for bad in (elt(flag=True), elt(p78=True), elt(flag="0")):
+            with self.assertRaises(ValueError):
+                subject.lazy_materialize_predicate(
+                    {}, bad, lambda o, x: calls.append(1) or (0, result()))
+        self.assertEqual(calls, [])
+        # A bool copy source refuses before any field is written.
+        e = elt(f80=101)
+        with self.assertRaises(ValueError):
+            subject.lazy_materialize_predicate(
+                {}, e, lambda o, x: (0, result(f58=True)))
+        self.assertEqual(e["f80"], 101)
+        self.assertEqual(e["flag"], 1)
+        # Error-arm shapes refuse instead of crashing append/get.
+        for obj, errors in (({}, ()), ([], [])):
+            e = elt()
+            with self.assertRaises(ValueError):
+                subject.lazy_materialize_predicate(
+                    obj, e, lambda o, x: (9, None), error_calls=errors)
+            self.assertEqual(e["flag"], 1)
+        # Unread arms stay unread: a cached element never touches
+        # the oracle or error_calls shapes.
+        self.assertEqual(
+            subject.lazy_materialize_predicate(
+                [], elt(flag=1), None, error_calls=()), 0)
+        self.assertEqual(
+            subject.lazy_materialize_predicate(
+                [], elt(p78=7), None, error_calls=()), 0)
+
     def test_packet_records(self):
         records = json.loads((PACKET / "records.json").read_text())
         self.assertEqual(records["task"], "RE-001")

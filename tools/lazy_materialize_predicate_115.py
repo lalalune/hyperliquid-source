@@ -74,9 +74,24 @@ COPY_FIELDS = (("f58", "f80"), ("f68", "f88"), ("f48", "f98"),
 
 
 def _need(mapping, field):
+    # Element/result are field dicts: a list/str/int container
+    # otherwise crashes the membership test or the lookup with
+    # TypeError instead of refusing as a malformed model object.
+    if not isinstance(mapping, dict):
+        raise ValueError("field container must be a dict: %s" % field)
     if field not in mapping:
         raise ValueError("missing field: %s" % field)
     return mapping[field]
+
+
+def _int_field(name, value):
+    # Raw byte/qword fields: bool must not alias 1/0 and a
+    # float/str/None must refuse, not crash in the mask. Int
+    # subclasses keep their face value; callers mask through
+    # int.__and__ so an overridden __and__ cannot respell it.
+    if isinstance(value, bool) or not isinstance(value, int):
+        raise ValueError("%s must be an integer field" % name)
+    return value
 
 
 def lazy_materialize_predicate(obj, elt, oracle, error_calls=None):
@@ -92,24 +107,50 @@ def lazy_materialize_predicate(obj, elt, oracle, error_calls=None):
     error_calls: optional list; each error-path report appends a
         dict with code, target, masked_p08 and status.
     """
-    flag = _need(elt, FLAG_FIELD)
-    if flag & 0xFF != 0:
+    flag = _int_field(FLAG_FIELD, _need(elt, FLAG_FIELD))
+    if int.__and__(flag, 0xFF) != 0:
         return 0
     # cmpq $0x0,0x78(%rsi) at 0x5f771c0: p78 is a qword, so only
     # its low 64 bits decide whether the attempt arm runs.
-    p78 = _need(elt, P78_FIELD) & MASK64
+    p78 = int.__and__(_int_field(P78_FIELD, _need(elt, P78_FIELD)),
+                      MASK64)
     if p78 != 0:
         return 0
-    status, result = oracle(obj, elt)
+    if not callable(oracle):
+        raise ValueError("oracle is not callable")
+    raw = oracle(obj, elt)
+    # The oracle writes a status byte plus a result pointer: only
+    # an exact (status, result) tuple models that pair. A list
+    # aliases it, a two-byte bytes unpacks to byte values and a
+    # two-key dict to its keys. The attempt already happened, so
+    # the element is marked attempted before refusing, exactly as
+    # on the error/null arms below.
+    if type(raw) is not tuple or len(raw) != 2:
+        elt[FLAG_FIELD] = 1
+        raise ValueError("oracle must return a (status, result) tuple")
+    status, result = raw
+    if isinstance(status, bool) or not isinstance(status, int):
+        elt[FLAG_FIELD] = 1
+        raise ValueError("status must be an integer byte")
     status &= 0xFF  # status is a byte
     failed = status != 0  # 0x5f77214
     elt[FLAG_FIELD] = 1   # 0x5f77219 preserves the comparison flags
     if failed:            # 0x5f77220
         if error_calls is not None:
+            # Only this arm reads obj/error_calls, so only here are
+            # their shapes refused: a tuple error_calls otherwise
+            # crashes append and a non-dict obj crashes get, after
+            # the attempt flag is already set.
+            if type(error_calls) is not list:
+                raise ValueError("error_calls must be an exact list")
+            if not isinstance(obj, dict):
+                raise ValueError("obj must be a dict")
             error_calls.append({
                 "code": ERROR_CODE,
                 "target": obj.get("error_target"),
-                "masked_p08": _need(elt, P08_FIELD) & MASK_P08,
+                "masked_p08": int.__and__(
+                    _int_field(P08_FIELD, _need(elt, P08_FIELD)),
+                    MASK_P08),
                 "status": status,
             })
         return 0
@@ -123,7 +164,8 @@ def lazy_materialize_predicate(obj, elt, oracle, error_calls=None):
     # stuck and no retry could repair them. Each copy is a qword
     # mov (0x5f7722b..0x5f77260), so the stored value is the
     # source's low 64 bits.
-    copies = [(_need(result, src) & MASK64, dst)
+    copies = [(int.__and__(_int_field(src, _need(result, src)),
+                           MASK64), dst)
               for src, dst in COPY_FIELDS]
     for value, dst in copies:
         elt[dst] = value
