@@ -340,21 +340,39 @@ def test_live_bytes_and_landing_pads():
                           "double panic before poison store")
 
 
-def test_exact_int_fields():
-    # Exact ints only: an int subclass __and__ must not invent the
-    # f64 bit pattern or the tag/flag byte the step reads.
+def test_int_fields_use_base_integer_values():
+    # An int subclass __and__ must not invent the f64 bit pattern or
+    # tag/flag byte, but transparent subclasses remain valid spellings.
     class _Bits(int):
         def __and__(self, other):
             return 0x3FF0000000000000
-    expect_raises(TypeError, lambda: convert_f64_seconds(_Bits(0)),
-                  "int-subclass f64 bits rejected")
+    check(convert_f64_seconds(_Bits(0)) == (0, 0),
+          "f64 bits use the subclass's stored integer value")
+    class _Transparent(int):
+        pass
+    check(convert_f64_seconds(_Transparent(bits_of(1.5) + (1 << 64)))
+          == (1, 500000000), "transparent wide f64 bits read as a qword")
     class _Byte(int):
         def __and__(self, other):
             return 3
-    expect_raises(ValueError, lambda: StepObject(_Byte(0)),
-                  "int-subclass tag byte rejected")
-    expect_raises(ValueError, lambda: StepObject(3, value_flag=_Byte(0)),
-                  "int-subclass value flag rejected")
+    obj = StepObject(_Byte(0), f64_bits=_Bits(bits_of(1.5)),
+                     value_flag=_Byte(0))
+    check((obj.tag, obj.f64_bits, obj.value_flag)
+          == (0, bits_of(1.5), 0), "object fields use base integer values")
+    check(all(type(value) is int
+              for value in (obj.tag, obj.f64_bits, obj.value_flag)),
+          "native fields normalize to exact integers")
+    obj = StepObject(_Transparent(3), value_flag=_Transparent(256))
+    check((obj.tag, obj.value_flag) == (3, 0),
+          "transparent tag and flag subclasses accepted")
+    _, effects = step(StepObject(0), False, counter_reaches_zero=True,
+                      constructed_flag=_Byte(0))
+    check(("destroy", 0x5CE86D0) in effects,
+          "constructed flag bypasses subclass __and__")
+    expect_raises(ValueError, lambda: StepObject(True),
+                  "bool tag remains rejected")
+    expect_raises(ValueError, lambda: StepObject(3, value_flag=True),
+                  "bool value flag remains rejected")
 
 
 def main():
@@ -369,7 +387,7 @@ def main():
     test_step_value_flag_any_nonzero_byte()
     test_unwind_poisons_tag()
     test_live_bytes_and_landing_pads()
-    test_exact_int_fields()
+    test_int_fields_use_base_integer_values()
     print("%d checks pass" % CHECKS[0])
 
 
