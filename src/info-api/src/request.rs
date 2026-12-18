@@ -390,6 +390,32 @@ fn skip_ws(input: &[u8], cursor: &mut usize) {
     }
 }
 
+
+/// Scan a string body (the cursor is past the opening quote at
+/// `start`) and require the decoded bytes to be valid UTF-8. The byte
+/// scanner deliberately does not assert that unescaped input is valid
+/// UTF-8, but a JSON text is Unicode: the serde enum this mirrors
+/// rejects a body whose keys or skipped string values carry invalid
+/// UTF-8, so dispatching on the `type` tag of such a body would
+/// accept a request the node refuses.
+fn scan_string_utf8(
+    input: &[u8],
+    cursor: &mut usize,
+    scratch: &mut Vec<u8>,
+    start: usize,
+) -> Result<Vec<u8>, RequestParseError> {
+    scratch.clear();
+    let bytes = match scan_json_string(input, cursor, scratch)
+        .map_err(|e| syntax_err(input, *cursor, Some(e.code)))?
+    {
+        ScanOutput::Borrowed(b) | ScanOutput::Scratch(b) => b.to_vec(),
+    };
+    if std::str::from_utf8(&bytes).is_err() {
+        return Err(syntax_err(input, start, None));
+    }
+    Ok(bytes)
+}
+
 /// Deepest container nesting a skipped field may use. The skipper is
 /// recursive, one stack frame per level, and the body is caller
 /// supplied: without a bound, a field nested hundreds of thousands of
@@ -409,10 +435,10 @@ fn skip_json_value(
     };
     match b {
         b'"' => {
+            let start = *cursor;
             *cursor += 1;
             let mut scratch = Vec::new();
-            scan_json_string(input, cursor, &mut scratch)
-                .map_err(|e| syntax_err(input, *cursor, Some(e.code)))?;
+            scan_string_utf8(input, cursor, &mut scratch, start)?;
             Ok(())
         }
         b'{' => {
@@ -430,10 +456,10 @@ fn skip_json_value(
                 if input.get(*cursor) != Some(&b'"') {
                     return Err(syntax_err(input, *cursor, None));
                 }
+                let key_start = *cursor;
                 *cursor += 1;
                 let mut scratch = Vec::new();
-                scan_json_string(input, cursor, &mut scratch)
-                    .map_err(|e| syntax_err(input, *cursor, Some(e.code)))?;
+                scan_string_utf8(input, cursor, &mut scratch, key_start)?;
                 skip_ws(input, cursor);
                 if input.get(*cursor) != Some(&b':') {
                     return Err(syntax_err(input, *cursor, None));
@@ -570,12 +596,7 @@ pub fn parse_info_request_kind(json_body: &[u8]) -> Result<InfoRequestKind, Requ
         }
         let key_pos = cursor;
         cursor += 1;
-        scratch.clear();
-        let key_bytes = match scan_json_string(json_body, &mut cursor, &mut scratch)
-            .map_err(|e| syntax_err(json_body, cursor, Some(e.code)))?
-        {
-            ScanOutput::Borrowed(b) | ScanOutput::Scratch(b) => b.to_vec(),
-        };
+        let key_bytes = scan_string_utf8(json_body, &mut cursor, &mut scratch, key_pos)?;
         skip_ws(json_body, &mut cursor);
         if json_body.get(cursor) != Some(&b':') {
             return Err(syntax_err(json_body, cursor, None));
@@ -787,6 +808,40 @@ mod tests {
             &br#"{"type":"meta","dex":null,"user":"0x1","user":"0x2"}"#[..],
             br#"{"type":"meta","x":1,"x":2}"#,
             br#"{"dex":null,"type":"meta"}"#,
+        ] {
+            assert_eq!(
+                parse_info_request_kind(good),
+                Ok(InfoRequestKind::Meta),
+                "{good:?}"
+            );
+        }
+    }
+
+    #[test]
+    fn invalid_utf8_in_keys_and_skipped_strings_is_a_syntax_error() {
+        // The byte scanner does not assert unescaped input is valid
+        // UTF-8 and only the `type` value was checked, so invalid
+        // UTF-8 in a key, a payload value, or a skipped string was
+        // dispatched on even though the serde enum rejects the body.
+        for bad in [
+            &br#"{"type":"meta","x":"\xff"}"#[..],
+            br#"{"type":"meta","dex":"\xc3\x28"}"#,
+            br#"{"\xff":"meta","type":"meta"}"#,
+            br#"{"type":"meta","x":{"\xfe":1}}"#,
+            br#"{"type":"meta","x":["\xc0\xaf"]}"#,
+        ] {
+            assert!(
+                matches!(
+                    parse_info_request_kind(bad),
+                    Err(RequestParseError::Syntax { .. })
+                ),
+                "{bad:?}"
+            );
+        }
+        // Valid multibyte UTF-8 in keys and skipped strings still parses.
+        for good in [
+            &br#"{"type":"meta","x":"caf\xc3\xa9"}"#[..],
+            br#"{"caf\xc3\xa9":1,"type":"meta"}"#,
         ] {
             assert_eq!(
                 parse_info_request_kind(good),
