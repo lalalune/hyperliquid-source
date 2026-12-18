@@ -355,6 +355,21 @@ fn canonical_rate_limit_ip(ip: IpAddr) -> IpAddr {
                 return IpAddr::V4(v4);
             }
             let segments = v6.segments();
+            // The well-known NAT64 prefix (`64:ff9b::/96`) and the
+            // IPv4-translated prefix (`::ffff:0:0/96`) embed the
+            // same IPv4 client in the last 32 bits, so a client
+            // reaching the limiter through a NAT64/SIIT translator
+            // and directly would otherwise hold two buckets.
+            if segments[..6] == [0x64, 0xff9b, 0, 0, 0, 0]
+                || segments[..6] == [0, 0, 0, 0, 0xffff, 0]
+            {
+                return IpAddr::V4(Ipv4Addr::new(
+                    (segments[6] >> 8) as u8,
+                    segments[6] as u8,
+                    (segments[7] >> 8) as u8,
+                    segments[7] as u8,
+                ));
+            }
             if segments[..6] == [0; 6] && !(segments[6] == 0 && segments[7] <= 1) {
                 return IpAddr::V4(Ipv4Addr::new(
                     (segments[6] >> 8) as u8,
@@ -708,5 +723,30 @@ mod tests {
         );
         assert_eq!(resolved.ip(), "203.0.113.8".parse::<IpAddr>().unwrap());
         assert_eq!(UserIp::from_headers(peer, []).ip(), peer);
+    }
+
+    #[test]
+    fn nat64_and_translated_spellings_share_the_plain_ipv4_bucket() {
+        let plain: IpAddr = "203.0.113.7".parse().unwrap();
+        for spelling in ["64:ff9b::203.0.113.7", "::ffff:0:203.0.113.7"] {
+            let embedded: IpAddr = spelling.parse().unwrap();
+            assert_eq!(canonical_rate_limit_ip(embedded), plain, "{spelling}");
+            let mut limiter = InfoRequestRateLimiter::new(20, 60_000);
+            limiter
+                .check_and_record(UserIp(embedded), InfoRequestKind::Meta, 1_000, 0.0)
+                .unwrap();
+            // The plain spelling sees the embedded-spelling charge:
+            // one bucket, so a second Meta is over the 20 budget
+            // instead of opening a second bucket.
+            assert_eq!(limiter.used_weight(plain, 1_000), 20, "{spelling}");
+            assert_eq!(limiter.entries.len(), 1, "{spelling}");
+            assert!(limiter
+                .check_and_record(UserIp(plain), InfoRequestKind::Meta, 1_000, 0.0)
+                .is_err());
+        }
+        // A neighbouring prefix that merely resembles NAT64 keeps
+        // its own IPv6 bucket.
+        let other: IpAddr = "64:ff9c::203.0.113.7".parse().unwrap();
+        assert_eq!(canonical_rate_limit_ip(other), other);
     }
 }
