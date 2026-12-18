@@ -1,0 +1,10 @@
+Clean builds agree in compiler records, helper bodies and frame programs.
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 one equality symbol, two distinct FDEs
+Same build reproduces the three ordering bodies and unwind programs, 2659 bytes.
+0x4e0a200 0x4e0a645 raw 993 placed 1093 fields 27 CIE/CFI equal, no LSDA
+0x4ef64c0 0x4ef6905 raw 993 placed 1093 fields 27 CIE/CFI equal, no LSDA
+Stable 00/ff per instance. Rejected sibling placements, field and endpoint flips and +/-1 lengths.
+ 4e09177:	e9 84 10 00 00       	jmp    4e0a200 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0xf3e230>
+ 4e0b7a6:	e9 55 ea ff ff       	jmp    4e0a200 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0xf3e230>
+ 4e425b9:	e8 02 3f 0b 00       	call   4ef64c0 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0xe51f70>
+ 4e43cb4:	e8 07 28 0b 00       	call   4ef64c0 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0xe51f70>

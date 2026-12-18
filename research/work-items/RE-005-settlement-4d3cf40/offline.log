@@ -1,0 +1,28 @@
+RE-005 #3912 static comparison, Linux x86-64
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+Python 3.12.3
+GNU nm (GNU Binutils for Ubuntu) 2.42
+bash research/work-items/RE-005-settlement-4d3cf40/build.sh work/deploy5-a
+    Finished `release` profile [optimized] target(s) in 3.15s
+bash research/work-items/RE-005-settlement-4d3cf40/build.sh work/deploy5-b
+    Finished `release` profile [optimized] target(s) in 2.88s
+python3 -B research/work-items/RE-005-settlement-4d3cf40/census.py --builds work/deploy5-a work/deploy5-b --write --register
+Clean builds agree in compiler records, helper bodies and frame programs.
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 eq negative 1192 vs 1093, iterator negative 1850 vs 1914
+0x4d3cb30 0x4d3ccad raw 357 placed 381 relocations 6 CIE/CFI equal, LSDA absent
+0x4d3cf40 0x4d3d5f8 raw 1638 placed 1720 relocations 22 CIE/CFI equal, LSDA absent
+0x4d3d990 0x4d3dbbe raw 518 placed 558 relocations 10 CIE/CFI equal, LSDA absent
+Stable 00/ff. Rejected field and endpoint flips and +/-1 lengths.
+registered 2 windows from research/work-items/RE-005-settlement-4d3cf40
+python3 -B research/work-items/RE-005-settlement-4d3cf40/census.py
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 eq negative 1192 vs 1093, iterator negative 1850 vs 1914
+0x4d3cb30 0x4d3ccad raw 357 placed 381 relocations 6 CIE/CFI equal, LSDA absent
+0x4d3cf40 0x4d3d5f8 raw 1638 placed 1720 relocations 22 CIE/CFI equal, LSDA absent
+0x4d3d990 0x4d3dbbe raw 518 placed 558 relocations 10 CIE/CFI equal, LSDA absent
+Stable 00/ff. Rejected field and endpoint flips and +/-1 lengths.

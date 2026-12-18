@@ -1,0 +1,43 @@
+--- a/src/action.rs
++++ b/src/action.rs
+@@ -85,0 +86,3 @@
++pub struct NamePair(Text, Text);
++
++#[derive(Clone, PartialEq, Eq, PartialOrd, Ord)]
+@@ -90 +93 @@
+-    pub name_and_description: (Text, Text),
++    pub name_and_description: NamePair,
+@@ -119,0 +123,6 @@
++#[derive(Clone, Eq, PartialOrd)]
++pub struct TemplateInstance<T = Text> {
++    pub id: T,
++    pub keyword_to_value: UnvalidatedCollection<L1Map<Text, Text>>,
++}
++
+@@ -121 +130 @@
+-pub struct TemplateInstance {
++pub struct NamedTemplateInstance {
+@@ -193 +202 @@
+-        named_outcome_template_instances: UnvalidatedCollection<Vec<TemplateInstance>>,
++        named_outcome_template_instances: UnvalidatedCollection<Vec<NamedTemplateInstance>>,
+@@ -692,0 +702,14 @@
++}
++
++impl<T: PartialEq> PartialEq for TemplateInstance<T> {
++    #[inline(never)]
++    fn eq(&self, rhs: &Self) -> bool {
++        self.id == rhs.id && self.keyword_to_value == rhs.keyword_to_value
++    }
++}
++
++impl<T: Ord> Ord for TemplateInstance<T> {
++    #[inline(never)]
++    fn cmp(&self, rhs: &Self) -> std::cmp::Ordering {
++        self.id.cmp(&rhs.id).then_with(|| self.keyword_to_value.cmp(&rhs.keyword_to_value))
++    }
+--- a/src/lib.rs
++++ b/src/lib.rs
+@@ -10,0 +11,3 @@
++    black_box(<action::NamePair as PartialEq>::eq as *const ());
++    black_box(<action::TemplateInstance as PartialEq>::eq as *const ());
++    black_box(<action::OutcomeSettlement as Ord>::cmp as *const ());

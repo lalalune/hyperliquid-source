@@ -1,0 +1,26 @@
+RE-005 #3912 static vote comparison, Linux x86-64
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+Python 3.12.3
+GNU nm (GNU Binutils for Ubuntu) 2.42
+export CARGO_NET_OFFLINE=true CARGO_BUILD_JOBS=5
+python3 -B research/work-items/RE-001-node115-alt-vote-ordering/rebuild.py --build work/vote5-a
+    Finished `release` profile [optimized] target(s) in 3.19s
+{"functions": 39, "windows": 266, "bytes": 144418, "relocation_fields": 1486, "chaining_impl": {"windows": 13, "bytes": 2353}, "cmp": {"windows": 108, "bytes": 94049}, "eq": {"windows": 60, "bytes": 22118}, "equal_same_length": {"windows": 6, "bytes": 1179}, "map_iter": {"windows": 2, "bytes": 382}, "partial_cmp": {"windows": 73, "bytes": 23869}, "partial_compare": {"windows": 4, "bytes": 468}}
+python3 -B research/work-items/RE-001-node115-alt-vote-ordering/rebuild.py --build work/vote5-b
+    Finished `release` profile [optimized] target(s) in 2.86s
+{"functions": 39, "windows": 266, "bytes": 144418, "relocation_fields": 1486, "chaining_impl": {"windows": 13, "bytes": 2353}, "cmp": {"windows": 108, "bytes": 94049}, "eq": {"windows": 60, "bytes": 22118}, "equal_same_length": {"windows": 6, "bytes": 1179}, "map_iter": {"windows": 2, "bytes": 382}, "partial_cmp": {"windows": 73, "bytes": 23869}, "partial_compare": {"windows": 4, "bytes": 468}}
+python3 -B research/work-items/RE-005-vote-compare-4d3ae00/link.py --builds work/vote5-a work/vote5-b --write --register
+Both clean builds agree in code, relocation descriptions and frame programs.
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 40 FDEs 19 compiler symbols 18624 raw before 19191 raw placed {'9': 132, '2': 4, '4': 8}
+Alternative helper/import destinations rejected 145
+00/ff stable. All frame programs equal, no LSDA. Rejected every field mutation, changed final switch arms, flipped endpoints and +/-1 lengths.
+python3 -B research/work-items/RE-005-vote-compare-4d3ae00/link.py
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 40 FDEs 19 compiler symbols 18624 raw before 19191 raw placed {'9': 132, '2': 4, '4': 8}
+Alternative helper/import destinations rejected 145
+00/ff stable. All frame programs equal, no LSDA. Rejected every field mutation, changed final switch arms, flipped endpoints and +/-1 lengths.
