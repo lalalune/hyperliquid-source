@@ -160,6 +160,17 @@ def _exact(value, name, mask=(1 << 64) - 1):
     return value & mask
 
 
+MASK64 = (1 << 64) - 1
+
+
+def _is_null_pointer(value):
+    # A pointer slot is a qword: None or an exact integer wrapping
+    # to zero at 64 bits is the null pointer; opaque tokens and
+    # nonzero values stay live.
+    return value is None or (type(value) is int
+                             and value & MASK64 == 0)
+
+
 def _text(value, name):
     if type(value) is not str:
         raise ValueError("%s must be exact text" % name)
@@ -287,7 +298,7 @@ class SharedPtrSlot:
     def release_old(self):
         """0x5D350C0 on the old control when non-null (no-op here:
         the model tracks only that the release was invoked)."""
-        if self.control is None:
+        if _is_null_pointer(self.control):
             return False
         self.control = None
         return True
