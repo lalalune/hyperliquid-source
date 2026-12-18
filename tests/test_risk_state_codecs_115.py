@@ -1,4 +1,5 @@
 """Node #115 state codecs: committed bodies compare, and rebuild when possible."""
+import importlib.util
 import json
 import shutil
 import subprocess
@@ -39,6 +40,21 @@ class RiskStateCodecs115Test(unittest.TestCase):
         proc = run("--rebuild")
         self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
         self.assertIn("rebuild identical", proc.stdout)
+
+    def test_oracle_selector_backreference_control(self):
+        spec = importlib.util.spec_from_file_location("risk_state_codecs_verify", PACKET / "verify.py")
+        verify = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(verify)
+        config = json.loads((PACKET / "packet.json").read_text())
+        item = config["windows"][0]
+        rebuilt_symbol = item["symbol"].replace("NtB2Q_8OraclePxEEEB2S_", "NtB2R_8OraclePxEEEB2T_")
+        self.assertNotEqual(rebuilt_symbol, item["symbol"])
+        body = (PACKET / "bodies.bin").read_bytes()[:922]
+        selected = (body, [])
+        self.assertEqual(verify.pick({rebuilt_symbol: selected}, item), selected)
+        corrupted = bytes([body[0] ^ 1]) + body[1:]
+        with self.assertRaisesRegex(ValueError, "found 2"):
+            verify.pick({rebuilt_symbol: selected, rebuilt_symbol + ".llvm.42": (corrupted, [])}, item)
 
     def test_shard_windows_are_records(self):
         rows = {r["id"]: (r["start"], r["end"], r["component"]) for r in self.doc["records"]}
