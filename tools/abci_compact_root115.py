@@ -605,6 +605,13 @@ def check_write_projection(copies, result_stack, callback_input_stack):
 
 
 def check_write_capture(fields):
+    keys = ('constructor_write_capture_stack', 'constructor_copy_source_stack',
+            'constructor_copy_length', 'constructor_write_arg_save',
+            'constructor_write_arg_load', 'callback_write_body_stack',
+            'callback_write_input_stack', 'callback_write_owner_slot',
+            'write_owner_body_input')
+    if any(type(fields[k]) is not int for k in keys):
+        raise ValueError('write capture fields must be exact int')
     closure_offset = map_copy(fields['constructor_write_capture_stack'],
                               fields['constructor_copy_source_stack'], 0,
                               fields['constructor_copy_length'], 8)

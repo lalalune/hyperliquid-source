@@ -516,6 +516,24 @@ class CompactRootEvidenceTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 subject.check_write_projection(copies, result_stack, callback_stack)
 
+    def test_check_write_capture_requires_exact_int_fields(self):
+        class FakeInt(int):
+            pass
+        fields = {'constructor_write_capture_stack': 0xa8,
+                  'constructor_copy_source_stack': 0,
+                  'constructor_copy_length': 0xb0,
+                  'constructor_write_arg_save': 0x48,
+                  'constructor_write_arg_load': 0x48,
+                  'callback_write_body_stack': 0x68,
+                  'callback_write_input_stack': 0x40,
+                  'callback_write_owner_slot': 0xa8,
+                  'write_owner_body_input': 0x28}
+        self.assertEqual(subject.check_write_capture(fields), (0xa8, 0x28))
+        for key in fields:
+            for bad in (FakeInt(fields[key]), float(fields[key])):
+                with self.assertRaises(ValueError):
+                    subject.check_write_capture(dict(fields, **{key: bad}))
+
     def test_apply_result_to_second_owner_slot_and_corruption(self):
         copies = subject.selected_copies(self.read)
         rows = subject.check_write_projection(copies, 0xc0, 0x40)
