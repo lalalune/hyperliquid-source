@@ -292,6 +292,11 @@ def main():
     product["slots"][0x40] = lambda k: True
     check(model.dispatch_commit(product, None, b"k") ==
           ("ok", 0x40), "commit slot 0x40 true")
+    product["slots"][0x40] = lambda k: True
+    for null_context in (0, 1 << 64):
+        check(model.dispatch_commit(product, null_context, b"k") ==
+              ("ok", 0x40),
+              "commit null-qword context -> slot 0x40 arm")
     product["slots"][0x40] = "canonical"
     product["slots"][0x20] = lambda k, v: True
     check(model.dispatch_map(product, b"k", [None]) ==
@@ -426,6 +431,33 @@ def main():
           "type 0xf flag 0 does not lock")
     check(owner["big_use"] == 2, "type 0xf flag 0 still installs")
 
+    # All four boolean failure edges reach the Status builder at
+    # 0x5f0f30d. Reusing an out buffer must not leave an earlier status.
+    for slot, phase in ((0x10, "direct"), (0x20, "map"),
+                        (0x30, "commit"), (0x40, "commit")):
+        owner = model.fresh_owner()
+        product = canonical_product()
+        product["slots"][slot] = lambda *args: False
+        owner["products"][0xA50] = product
+        owner["products"][0xA58] = canonical_product()
+        if slot == 0x20:
+            owner["filter78_obj"] = {
+                "slot_a0": lambda pair: True,
+                "slot_98": lambda pair: pair,
+            }
+        args = insert_args(flag=int(phase == "commit"),
+                           context=object() if slot == 0x30 else None)
+        out = bytearray(range(0xA0, 0xB0))
+        result, message, events = model.record_insert(owner, out, **args)
+        check((result, message) == ("try_again", b"key+seq exists"),
+              "duplicate status and message at slot %#x" % slot)
+        check(events[-1] == "%s:%#x" % (phase, slot),
+              "return immediately after failed slot %#x" % slot)
+        check(out == bytes([13, 0, 0, 0, 0, 0, 0xA6, 0xA7]) + bytes(8),
+              "TryAgain stores status and preserves padding at slot %#x" % slot)
+        check(owner["a70"] == 0 and args["counters"]["count"] == 0,
+              "no increment after failed slot %#x" % slot)
+
     # End to end, flag 1 with a failing slot -> TryAgain,
     # and nothing after the commit runs.
     owner = model.fresh_owner()
@@ -524,6 +556,36 @@ def main():
     check(status == "ok", "non-canonical slot 0 still inserts")
     check(seen["size"] == model.key_total(b"key", b"val", 8),
           "slot 0 asked for the key total")
+
+    # A malformed out status is refused before any phase
+    # mutates the owner: a short bytearray would silently
+    # grow under the tail slice stores (2 bytes -> 14, still
+    # short of the 16-byte struct), a list would take the
+    # zero bytes as ints, and an immutable out would only
+    # fault after the counters/bloom/min-install ran.
+    for bad_out in (bytearray(b"\xaa\xaa"), bytearray(15),
+                    bytearray(17), [0] * 16, bytes(16), None):
+        owner = model.fresh_owner()
+        owner["products"][0xA50] = canonical_product()
+        owner["products"][0xA58] = canonical_product()
+        snapshot = None if bad_out is None else bytes(bad_out) \
+            if isinstance(bad_out, (bytes, bytearray)) \
+            else list(bad_out)
+        try:
+            model.record_insert(owner, bad_out, **insert_args())
+        except ValueError:
+            pass
+        else:
+            raise AssertionError(
+                "malformed out accepted: %r" % (bad_out,))
+        check(owner["a70"] == 0 and owner["a68"] == 0,
+              "malformed out refused before owner counters")
+        if snapshot is not None:
+            after = bytes(bad_out) \
+                if isinstance(bad_out, (bytes, bytearray)) \
+                else list(bad_out)
+            check(after == snapshot,
+                  "malformed out left untouched")
 
     print("ALL %d CHECKS PASSED" % CHECKS[0])
 
