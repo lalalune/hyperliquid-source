@@ -8,6 +8,9 @@ import sys
 import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "tools"))
+import byte_progress  # noqa: E402
+
 PACKET = ROOT / "research/work-items/RE-004-i3913-b-bucket"
 V = runpy.run_path(str(PACKET / "verify.py"))
 
@@ -30,11 +33,19 @@ class BucketTests(unittest.TestCase):
 
     def test_replay_and_single_registration(self):
         subprocess.run([sys.executable, "-B", PACKET / "verify.py"], cwd=ROOT, check=True)
-        shard = "research/byte-windows/fees-b-bucket.json"
-        self.assertIn(shard, json.loads((ROOT / "research/byte-windows.json").read_text())["shards"])
-        w, = json.loads((ROOT / shard).read_text())["windows"]
-        self.assertEqual((w["start"], w["end"]), (0x549A720, 0x549AC06))
+        index = byte_progress.load_registry(ROOT)
+        # The owned-RMP packet already canonically covers this interval; a second row would overlap it.
+        w, = [w for w in index["windows"] if w.get("target") == "node115"
+              and w["start"] <= 0x549A720 and 0x549AC06 <= w["end"]]
+        self.assertEqual((w["id"], w["start"], w["end"], w["component"]),
+                         ("node115-fees-user-fee-bucket-owned-rmp-549a720", 0x549A720, 0x549AC06, "fees"))
+        self.assertEqual(w["source"]["path"], "research/work-items/RE-004-node115-fee-bucket-owned-rmp/rebuilt.bin")
         self.assertEqual(w["source"]["body_sha256"], self.rows[0]["source_body_sha256"])
+        self.assertEqual(w["target_body_sha256"],
+                         "d329e18bdff909f1ba11a63e029d6d64075c929b26f910403e5c7bd2ee40dbfb")
+        self.assertEqual(w["evidence"], "research/work-items/RE-004-node115-fee-bucket-owned-rmp/records.json")
+        for path in (w["source"]["path"], w["evidence"]):
+            self.assertEqual(index["evidence_sha256"][path], byte_progress.digest((ROOT / path).read_bytes()))
         self.assertEqual([r["comparison"]["raw_equal_bytes"] for r in self.rows], [1194, 611])
 
     def test_wrong_helper_copy(self):
