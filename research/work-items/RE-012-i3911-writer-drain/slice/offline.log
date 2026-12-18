@@ -1,0 +1,41 @@
+0x1533e80 346 301 raw, 12 fields, 7 LSDA rows, 346 flips rejected
+0x1538380 209 189 raw, 5 fields, 2 LSDA rows, 209 flips rejected
+0x14c4d00 209 190 raw, 5 fields, 2 LSDA rows, 209 flips rejected
+0x1533e80 346 301 raw, 12 fields, 7 LSDA rows, 346 flips rejected
+0x1538380 209 189 raw, 5 fields, 2 LSDA rows, 209 flips rejected
+0x14c4d00 209 190 raw, 5 fields, 2 LSDA rows, 209 flips rejected
+0x1533e80 346 301 raw, 12 fields, 7 LSDA rows, 346 flips rejected
+0x1538380 209 189 raw, 5 fields, 2 LSDA rows, 209 flips rejected
+0x14c4d00 209 190 raw, 5 fields, 2 LSDA rows, 209 flips rejected
+report env-a {'bytes': 20931, 'raw_equal_bytes': 19257, 'equal_non_relocation_bytes': 19055, 'raw_equal': 4, 'fields': 469, 'bodies': 61} two CFI padding differences, reachable from drain
+merged targets [['0x14c4d00', '0x1538380', '0x15be1a0'], ['0x14cac50', '0x4787e90']]
+Distinct normalized implementations {'bodies': 59, 'raw_bodies': 4, 'bytes': 20670, 'raw': 19028, 'fields': 461, 'outside': 18826}
+Constructor +272 and accessor +204 share 0x14c48d0. Four redirects rejected.
+Unmatched ensure_dirs 210/210, env extent 489/489. Split literal {'target': 4606410, 'copies': [169610, 171811]}
+0x1533e80 346 301 raw, 12 fields, 7 LSDA rows, 346 flips rejected
+0x1538380 209 189 raw, 5 fields, 2 LSDA rows, 209 flips rejected
+0x14c4d00 209 190 raw, 5 fields, 2 LSDA rows, 209 flips rejected
+0x1533e80 346 301 raw, 12 fields, 7 LSDA rows, 346 flips rejected
+0x1538380 209 189 raw, 5 fields, 2 LSDA rows, 209 flips rejected
+0x14c4d00 209 190 raw, 5 fields, 2 LSDA rows, 209 flips rejected
+0x1533e80 346 301 raw, 12 fields, 7 LSDA rows, 346 flips rejected
+0x1538380 209 189 raw, 5 fields, 2 LSDA rows, 209 flips rejected
+0x14c4d00 209 190 raw, 5 fields, 2 LSDA rows, 209 flips rejected
+report env-b {'bytes': 20931, 'raw_equal_bytes': 19257, 'equal_non_relocation_bytes': 19055, 'raw_equal': 4, 'fields': 469, 'bodies': 61} two CFI padding differences, reachable from drain
+merged targets [['0x14c4d00', '0x1538380', '0x15be1a0'], ['0x14cac50', '0x4787e90']]
+Distinct normalized implementations {'bodies': 59, 'raw_bodies': 4, 'bytes': 20670, 'raw': 19028, 'fields': 461, 'outside': 18826}
+Constructor +272 and accessor +204 share 0x14c48d0. Four redirects rejected.
+Unmatched ensure_dirs 210/210, env extent 489/489. Split literal {'target': 4606410, 'copies': [169610, 171811]}
+RE-012 #3911 node #115 Linux x86-64 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+0x16806d0 0x3ec80 1184 1086 1072 28
+0x16817e0 0x3fbf0 200 164 164 9
+0x1689420 0x42ef0 266 258 258 2
+0x16891d0 0x42dd0 74 66 62 3
+0x1688ef0 0x42c30 406 386 386 5
+0x1689b70 0x43590 153 151 149 1
+6 bodies 48 fields
+bytes 2283
+raw_equal_bytes 2111
+equal_non_relocation_bytes 2091
+raw_equal 0
+19 guard cases, rejected both branch mutations per image

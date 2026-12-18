@@ -123,7 +123,15 @@ def operands(code):
     for i in decode(code).values():
         for op in i.operands:
             if op.type == cs.x86.X86_OP_MEM and op.mem.base == cs.x86.X86_REG_RIP:
-                require(i.disp_size == 4, 'RIP width')
+                # Capstone 5.0.7 reports a two-byte displacement for 66 0f 6f
+                # with RIP addressing. Verify the full signed field in that form.
+                if i.disp_size == 2:
+                    require(i.size == 8 and i.bytes[:3] == bytes.fromhex('660f6f')
+                            and i.bytes[3] & 0xc7 == 5 and i.disp_offset == 4
+                            and struct.unpack('<i', i.bytes[4:])[0] == op.mem.disp,
+                            'movdqa RIP encoding')
+                else:
+                    require(i.disp_size == 4, 'RIP width')
                 result[i.address+i.disp_offset] = (i.address+i.size, op.mem.disp)
             if (op.type == cs.x86.X86_OP_IMM and i.mnemonic in ('call', 'jmp')
                     and not 0 <= op.imm < len(code)):
@@ -355,7 +363,10 @@ def compare(node, suffix, initializer_edges=None):
                     and dest(altered, t, o)+f['bias']-4 != edges[o], 'redirect')
         rows.append(row)
     twins = [sorted(g) for g in groups.values() if len(g) > 1]
-    require(twins == [[0x155fd80, 0x1568980]], 'twins')
+    expected_twins = [[0x155fd80, 0x1568980]]
+    if 0x1687590 in BODIES:
+        expected_twins.append([0x15ebba0, 0x1687590])
+    require(sorted(twins) == sorted(expected_twins), 'twins')
     overlap = []
     for previous in parent['summary']:
         va, size = previous['source'], previous['bytes']
