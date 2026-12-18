@@ -1,0 +1,113 @@
+node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+caller 0x2af0660 0x2af45e1
+0x2af1d6e 4c8d05f3649503 lea r8, [rip + 0x39564f3] 0x6448268
+('node/src/consensus/server.rs', 83, 40)
+0x2af28dd ff15cd4b9f03 call qword ptr [rip + 0x39f4bcd] 0x64e74b0
+caller 0x4faf560 0x4faf9c0
+0x4faf5c2 488d156f044f01 lea rdx, [rip + 0x14f046f] 0x649fa38
+('node/src/consensus/rpc.rs', 101, 37)
+0x4faf736 e8857bb000 call 0x5ab72c0 0x5ab72c0
+0x455280 b'forwarded in msg'
+caller 0x5a79040 0x5a79378
+0x5a791a9 488d0dd0c09dfa lea rcx, [rip - 0x5623f30] 0x455280
+0x5a7905f bf20080000 mov edi, 0x820 0x820
+0x5a79064 ff151664a600 call qword ptr [rip + 0xa66416] 0x64df480
+0x5a792ca ff15c061a600 call qword ptr [rip + 0xa661c0] 0x64df490
+LSDA (640, 16, 767, 0) 0x5a7933f
+0x5a7934a e861affcff call 0x5a442b0 0x5a442b0
+caller 0x5ab72c0 0x5ab74c5
+0x5ab72e4 bf20060000 mov edi, 0x620 0x620
+0x5ab72e9 ff159181a200 call qword ptr [rip + 0xa28191] 0x64df480
+0x5ab746b ff151f80a200 call qword ptr [rip + 0xa2801f] 0x64df490
+LSDA (417, 16, 487, 0) 0x5ab74a7
+0x5ab74b2 e829d0f8ff call 0x5a444e0 0x5a444e0
+resume 0x63f0a50 0x64ee178 _Unwind_Resume
+RELATIVE 0x64b8df8 0x5a5ba50
+RELATIVE 0x64b8e10 0x5a35480
+RELATIVE 0x64e6eb0 0x5a8c0f0
+RELATIVE 0x64df4c0 0x1680cab
+RELATIVE 0x64e74b0 0x5a79040
+RELATIVE 0x64e1750 0x15d63c0
+RELATIVE 0x64df490 0x141e251
+RELATIVE 0x64df480 0x6355830
+0x5a79247 ff15 0x64df480
+0x5a7926f 488d3d 0x455570
+0x5a79276 488d0d 0x64b8df8
+0x5a79285 ff15 0x64e1750
+0x5a79306 e8 0x5a5ba50
+0x5a35dbe e8 0x5a5ba50
+0x5a35f1c e8 0x5a5ba50
+in_msg forwarder 0000000000000000980000000000000008000000000000000000000000000000 box LSDA (676, 16, 699, 0)
+caller 0x2af0660 0x2af45e1
+0x2af1d6e 4c8d05f3649503 lea r8, [rip + 0x39564f3] 0x6448268
+('node/src/consensus/server.rs', 83, 40)
+0x2af28dd ff15cd4b9f03 call qword ptr [rip + 0x39f4bcd] 0x64e74b0
+caller 0x4faf560 0x4faf9c0
+0x4faf5c2 488d156f044f01 lea rdx, [rip + 0x14f046f] 0x649fa38
+('node/src/consensus/rpc.rs', 101, 37)
+0x4faf736 e8857bb000 call 0x5ab72c0 0x5ab72c0
+0x455280 b'forwarded in msg'
+caller 0x5a79040 0x5a79378
+0x5a791a9 488d0dd0c09dfa lea rcx, [rip - 0x5623f30] 0x455280
+0x5a7905f bf20080000 mov edi, 0x820 0x820
+0x5a79064 ff151664a600 call qword ptr [rip + 0xa66416] 0x64df480
+0x5a792ca ff15c061a600 call qword ptr [rip + 0xa661c0] 0x64df490
+LSDA (640, 16, 767, 0) 0x5a7933f
+0x5a7934a e861affcff call 0x5a442b0 0x5a442b0
+caller 0x5ab72c0 0x5ab74c5
+0x5ab72e4 bf20060000 mov edi, 0x620 0x620
+0x5ab72e9 ff159181a200 call qword ptr [rip + 0xa28191] 0x64df480
+0x5ab746b ff151f80a200 call qword ptr [rip + 0xa2801f] 0x64df490
+LSDA (417, 16, 487, 0) 0x5ab74a7
+0x5ab74b2 e829d0f8ff call 0x5a444e0 0x5a444e0
+[('0x4faf71d', 'lea', 'rsi, [rip - 0x4695d9a]'), ('0x4faf724', 'lea', 'rdi, [rsp + 0xa0]'), ('0x4faf72c', 'mov', 'edx, 0xa'), ('0x4faf731', 'mov', 'ecx, 0x1388')]
+0x91998a b'rpc update' 5000
+resume 0x63f0a50 0x64ee178 _Unwind_Resume
+RELATIVE 0x64df480 0x6355830
+RELATIVE 0x64df590 0x63577f0
+RELATIVE 0x64df490 0x141e251
+RELATIVE 0x64e72e8 0x5a8d490
+RELATIVE 0x64df4c0 0x1680cab
+RELATIVE 0x64e74b0 0x5a79040
+GLOB_DAT 0x64df508 memcpy
+compiled table 0000000000000000980000000000000008000000000000000000000000000000 _ZN4core3ptr64drop_in_place$LT$server..launch..$u7b$$u7b$closure$u7d$$u7d$$GT$17hca6e7ec7d612b015E _ZN4core3ops8function6FnOnce40call_once$u7b$$u7b$vtable.shim$u7d$$u7d$17h287f2283383c78b5E
+0x5a79040 0x26 9 0x64df480 _rjem_malloc
+0x5a79040 0xec 9 0x64df590 _rjem_mallocx
+0x5a79040 0x10e 9 0x64df508 memcpy
+0x5a79040 0x131 9 0x64df480 _rjem_malloc
+0x5a79040 0x16c 2 0x455280 .rodata.cst16+0
+0x5a79040 0x209 9 0x64df480 _rjem_malloc
+0x5a79040 0x22b 9 0x64df508 memcpy
+0x5a79040 0x232 2 0x455570 .rodata.cst16+16
+0x5a79040 0x239 2 0x64b8df8 .data.rel.ro..Lanon.5941c9ae0cfca7c1c155a673a91fec7c.1+0
+0x5a79040 0x247 9 0x64e1750 spawn
+0x5a79040 0x27a 9 0x64df490 _RNvNtCslNYArtu3iFV_5alloc5alloc18handle_alloc_error
+0x5a79040 0x28c 9 0x64df490 _RNvNtCslNYArtu3iFV_5alloc5alloc18handle_alloc_error
+0x5a79040 0x29e 9 0x64df490 _RNvNtCslNYArtu3iFV_5alloc5alloc18handle_alloc_error
+0x5a79040 0x2b0 9 0x64df490 _RNvNtCslNYArtu3iFV_5alloc5alloc18handle_alloc_error
+0x5a79040 0x2c7 4 0x5a5ba50 _ZN4core3ptr64drop_in_place$LT$server..launch..$u7b$$u7b$closure$u7d$$u7d$$GT$17hca6e7ec7d612b015E
+0x5a79040 0x2d1 4 0x5a56dc0 _ZN4core3ptr34drop_in_place$LT$server..Input$GT$17h1a79aa9d63808831E
+0x5a79040 0x2d9 9 0x64df4c0 _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup
+0x5a79040 0x2e9 4 0x5a3b0b0 _ZN4core3ptr90drop_in_place$LT$tokio..sync..mpsc..unbounded..UnboundedReceiver$LT$messages..Task$GT$$GT$17hcb0ec4717c1ed64eE
+0x5a79040 0x2f3 4 0x5a3a4a0 _ZN4core3ptr88drop_in_place$LT$tokio..sync..mpsc..unbounded..UnboundedSender$LT$messages..Task$GT$$GT$17hcb6cea00a4f64816E
+0x5a79040 0x2fb 9 0x64df4c0 _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup
+0x5a79040 0x30b 4 0x5a442b0 _ZN4core3ptr143drop_in_place$LT$alloc..sync..ArcInner$LT$tokio..sync..mpsc..chan..Chan$LT$messages..Task$C$tokio..sync..mpsc..unbounded..Semaphore$GT$$GT$$GT$17he9973dbcf5d0df42E.llvm.17501435604460759939
+0x5a79040 0x313 9 0x64df4c0 _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup
+0x5a79040 0x31e 4 0x5a3aaf0 _ZN4core3ptr34drop_in_place$LT$server..Links$GT$17hba8cfb3eeeb8091aE
+0x5a79040 0x326 4 0x5a56dc0 _ZN4core3ptr34drop_in_place$LT$server..Input$GT$17h1a79aa9d63808831E
+0x5a79040 0x32e 4 0x63f0a50 _Unwind_Resume
+0x5a79040 0x334 9 0x64df4c0 _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup
+0x5a79040 97f399dadfecaf01babb50bf1773897ff3a087ed4396053b5bae3dde6b34779e 0b1578bde97f6e5dca64c591cf847d76b556e7217e27d25a952a4585cb565341 {'bytes': 824, 'raw_equal_bytes': 737, 'relocation_bytes': 104, 'non_relocation_bytes': 720, 'equal_non_relocation_bytes': 720, 'raw_equal': False, 'relocation_qualified': True, 'raw_difference_offsets': [38, 39, 40, 236, 237, 238, 270, 271, 272, 305, 306, 307, 364, 365, 366, 367, 521, 522, 523, 555, 556, 557, 562, 563, 564, 565, 569, 570, 571, 583, 584, 585, 634, 635, 636, 652, 653, 654, 670, 671, 672, 688, 689, 690, 711, 712, 713, 714, 721, 722, 723, 724, 729, 730, 731, 745, 746, 747, 748, 755, 756, 757, 758, 763, 764, 765, 779, 780, 781, 782, 787, 788, 789, 798, 799, 800, 801, 806, 807, 808, 809, 814, 815, 816, 820, 821, 822], 'non_relocation_difference_offsets': []}
+object and linked unwind d258158eb8fce2e228b9958035dd5142c4dfa5c3118ded902145f7365362181d 0400000000410e108602430d065283068c058e048f030357020c0708410c0610 ff9b4d014600af040000af041cb60500ee0410970600800510ff0500920510dd0500a40510bb0500be050dd70501cb050ab20601e00517f9050182060d9106019a0610b20601aa060e00007f0000000000 [(0, 559, 0, 0), (559, 28, 694, 0), (622, 16, 791, 0), (640, 16, 767, 0), (658, 16, 733, 0), (676, 16, 699, 0), (702, 13, 727, 1), (715, 10, 818, 1), (736, 23, 761, 1), (770, 13, 785, 1), (794, 16, 818, 1), (810, 14, 0, 0)]
+rejected 824 bit flips and both extent mutations
+boundary _ZN4core3ops8function6FnOnce40call_once$u7b$$u7b$vtable.shim$u7d$$u7d$17h287f2283383c78b5E 39 3e33a7572643e009484be1f52249e94578b0d4d4949b05ce8fb07a29db5c351d 0x5a35480 2760 9626e8600b060bd1efd3896c00171936bb74f4017f7ed69b1f40e3bf2581b96d
+boundary _ZN4core3ptr64drop_in_place$LT$server..launch..$u7b$$u7b$closure$u7d$$u7d$$GT$17hca6e7ec7d612b015E 290 ee45bd3904c13f59f5973c57a3d5253839a9f37e51b52840a3b1f38cdb433340 0x5a5ba50 123 1d084d6bfaa708aedb4251530b33dc4b91afcbe4621ba942336566e79ef3fe3c
+boundary _ZN4core3ptr34drop_in_place$LT$server..Input$GT$17h1a79aa9d63808831E 137 e92928a33abec87ea9b7607a562d92309054acd1d9305a8e95256b4fc6fe6836 0x5a56dc0 84 ee58cdcb89476d360d37bc68ab3341cdb248cccd8283631bad847c5921e70a80
+boundary _ZN4core3ptr90drop_in_place$LT$tokio..sync..mpsc..unbounded..UnboundedReceiver$LT$messages..Task$GT$$GT$17hcb0ec4717c1ed64eE 80 73bbf45a560ac7be5befcfdcdf2f95824b2e2c9c06e81a87cb7fba7f0de09238 0x5a3b0b0 482 ac66eaf7c94d708581e03c1c5ef5d3219153353362240c4558dad6d23dd38e1c
+boundary _ZN4core3ptr88drop_in_place$LT$tokio..sync..mpsc..unbounded..UnboundedSender$LT$messages..Task$GT$$GT$17hcb6cea00a4f64816E 80 73bbf45a560ac7be5befcfdcdf2f95824b2e2c9c06e81a87cb7fba7f0de09238 0x5a3a4a0 171 ab51cb24a8fbc792c016a13a9c4266887cec62b3c882680dd82ec14d49bb9346
+boundary _ZN4core3ptr143drop_in_place$LT$alloc..sync..ArcInner$LT$tokio..sync..mpsc..chan..Chan$LT$messages..Task$C$tokio..sync..mpsc..unbounded..Semaphore$GT$$GT$$GT$17he9973dbcf5d0df42E.llvm.17501435604460759939 197 672c6073973e0b9d9069af9d3f281c6dd5ded0ce0adf605cab9ab941ba206a9c 0x5a442b0 209 ad4768d5b231cf6acaed7158e9bf2b834c011bb8fd9b9a2447c558f07253b627
+boundary _ZN4core3ptr34drop_in_place$LT$server..Links$GT$17hba8cfb3eeeb8091aE 267 deb8ee742a4fefac1ed18575a10b448c024f8cab0bc189555f650854a6804b05 0x5a3aaf0 240 d4f076004b56afea7526b4e900dcb620da6ec59c131125728f20e304cb6e7cd6
+parameter 824 531263915378eb4e464b3d3f0fa0e9a1e4985898ec8c365e03889d934d52552e [510] [] 0400000000410e108602430d065283068c058e048f030357020c0708410c0610
+four 824 97f399dadfecaf01babb50bf1773897ff3a087ed4396053b5bae3dde6b34779e [] ['cfa'] 0400000000410e108602430d065283068c058e048f030357020c0708410c061000000000
+bodies.bin 97f399dadfecaf01babb50bf1773897ff3a087ed4396053b5bae3dde6b34779e
+census.json ae3608cc105ce8fe12f3496ead715ba92a23587d98d0d8ab1d84cb30640fbb88

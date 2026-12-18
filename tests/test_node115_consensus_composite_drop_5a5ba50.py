@@ -75,11 +75,29 @@ class CompositeDrop5A5BA50(unittest.TestCase):
     def test_no_registry_overlap_or_gate_claim(self):
         paths = [ROOT / "research/byte-windows.json"]
         paths += sorted((ROOT / "research/byte-windows").glob("*.json"))
+        captures = []
         for path in paths:
             registry = json.loads(path.read_text())
             for window in registry["windows"]:
+                if window["id"] == "node115-fp-transport-forward-capture-5a5ba50":
+                    # The later transport registration must match the independent consensus closure.
+                    captures.append(path)
+                    self.assertEqual((window["start"], window["end"]), (START, END))
+                    proof = "research/work-items/RE-012-i3911-forward-capture/"
+                    self.assertEqual(window["evidence"], proof + "records.json")
+                    source = window["source"]
+                    self.assertEqual(source["path"], proof + "rebuilt.bin")
+                    at = source["offset"]
+                    body = (ROOT / source["path"]).read_bytes()[at:at + END - START]
+                    self.assertEqual(len(body), END - START)
+                    self.assertEqual(hashlib.sha256(body).hexdigest(), source["body_sha256"])
+                    independent = PACKET.parent / "RE-008-i3926-in-msg-drop-5a5ba50"
+                    self.assertEqual(body, (independent / "bodies.bin").read_bytes())
+                    continue
                 self.assertFalse(window["start"] < END and window["end"] > START, (path, window["id"]))
                 self.assertNotEqual(window.get("evidence"), str(PACKET.relative_to(ROOT)) + "/records.json")
+
+        self.assertEqual(captures, [ROOT / "research/byte-windows/fp-transport.json"])
 
     def test_manifest(self):
         lines = (PACKET / "MANIFEST.sha256").read_text().splitlines()
