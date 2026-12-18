@@ -1,0 +1,23 @@
+RE-011 #3922 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 rustc +1.95.0 --edition=2021 --crate-type=bin --crate-name=model -O -C overflow-checks=yes -C codegen-units=4 -C symbol-mangling-version=v0 -C llvm-args=-inline-threshold=225 -C llvm-args=-inline-cold-callsite-threshold=15 -Clto=thin --emit=obj app.rs
+0x2d087e0 call 0x29ea680 0x2d098a9
+0x2d087e0 call 0x1d74100 0x2d08962
+0x2a2a0e0 call 0x29f1450 0x2a2a9a8 0x2a2b699
+0x2a2a0e0 call 0x29eba30 0x2a2a5fd 0x2a2b686
+0x2a2a0e0 call 0x29e9670 0x2a2b5d0 0x2a2b807 0x2a2b851
+0x29f1450 call 0x29eba30 0x29f14ef 0x29f155c
+0x29f5440 call 0x29eba30 0x29f549d 0x29f550b
+0x29eadd0 call 0x29e9670 0x29eaf0d
+0x29f1450 tail 0x29eba30 0x29f14b8
+start end bytes raw non-reloc fields LSDA-rows source-sha256
+0x29ea680 0x29ea8d5 597 551 545 13 8 e63c5e63053299384ae126f18c4e32de6242cae30c6d03dc485bc48ef0288b21
+0x29eba30 0x29ebc2a 506 466 462 11 5 621fe0da0847ee0dcdc046e6f14301cb36b3561bbecb3a1c81bc4253b1c4ef70
+0x29e9670 0x29e9750 224 218 216 2 0 53be366044d5f305df03f8de457aa266b5ceebb9c6336c02fe1ca7d4da09886c
+0x29e20e0 0x29e21b7 215 199 199 4 2 ea62ed448bffc0380056c0c32730e3792002821db0ad00a4fd533e8587530d9b
+0x2444fa0 0x244534a 938 906 906 8 3 b3d3da77e2d006b8eeae04589a6aea55672f29756b3a96a0d20bfa83a0a9986b
+placement agrees for 5 functions {'plt': 104794704, 'bytes': 'ff2522d70f00', 'slot': 105832824, 'symbol': '_Unwind_Resume'}
+iterator CFA has four additional zero bytes
+handler vtable 0x6445868 size 2224 align 16 unmatched poll 0x2a2a0e0 1118 6050
+smaller 597 [185, 186, 218, 229, 256, 260, 261, 262, 263, 264, 265, 266, 267, 268, 269, 270, 271, 272, 273, 274, 275, 276, 277, 278, 279, 280, 281, 282, 283, 284, 285]
+wide 597 [322, 336, 348, 355, 468, 574]
+borrowed 581 []
+two builds equal, corruption controls rejected

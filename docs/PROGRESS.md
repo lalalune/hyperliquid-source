@@ -29,12 +29,12 @@ Full-scope acceptance reviewed on **2026-12-17**.
 | [DEX registry](COMPONENTS.md#dex-registry) | 3/4 | 75% | 651,381 | 605 |
 | [Remaining L1 state helpers](COMPONENTS.md#l1-shared) | 3/4 | 75% | 626,961 | 556 |
 | [Info API](COMPONENTS.md#info-api) | 3/4 | 75% | 217,670 | 520 |
-| [EVM JSON-RPC](COMPONENTS.md#evm-rpc) | 3/4 | 75% | 162,841 | 145 |
+| [EVM JSON-RPC](COMPONENTS.md#evm-rpc) | 3/4 | 75% | 163,438 | 146 |
 | [Global configuration](COMPONENTS.md#constants) | 4/4 | 100% | 36,755 | 45 |
 
 Accepted full-scope gates: **70/92**.
 
-**381 active Rust implementation areas · 380 top-level Cargo manifests · 10941 #115 research work items.**
+**381 active Rust implementation areas · 380 top-level Cargo manifests · 10942 #115 research work items.**
 
 These inventory counts describe available work, not completed components.
 
@@ -48,18 +48,18 @@ These inventory counts describe available work, not completed components.
 | Components fully built | 23/23 | 100.00% |
 | Components with full behavioral validation | 23/23 | 100.00% |
 | Components with full code/data identity | 1/23 | 4.35% |
-| Target .text bytes compared | 65,420,557/83,719,936 | 78.14215% |
-| Target .text bytes raw-equal | 62,722,891/83,719,936 | 74.91990% |
-| Target .text bytes relocation-qualified | 65,328,729/83,719,936 | 78.03246% |
+| Target .text bytes compared | 65,421,884/83,719,936 | 78.14373% |
+| Target .text bytes raw-equal | 62,724,126/83,719,936 | 74.92137% |
+| Target .text bytes relocation-qualified | 65,330,056/83,719,936 | 78.03405% |
 | Non-.text file-backed bytes compared | 1,896/22,176,096 | 0.00855% |
 | Non-.text file-backed bytes raw-equal | 1,896/22,176,096 | 0.00855% |
-| Whole-ELF bytes compared | 65,422,453/105,896,032 | 61.77989% |
-| Whole-ELF bytes raw-equal | 62,724,787/105,896,032 | 59.23242% |
-| First-party .text bytes compared | 18,051,290/83,719,936 | 21.56152% |
-| Indexed unwind starts with a comparison window at the same address | 123,722/135,313 | 91.43393% |
+| Whole-ELF bytes compared | 65,423,780/105,896,032 | 61.78114% |
+| Whole-ELF bytes raw-equal | 62,726,022/105,896,032 | 59.23359% |
+| First-party .text bytes compared | 18,051,887/83,719,936 | 21.56223% |
+| Indexed unwind starts with a comparison window at the same address | 123,725/135,313 | 91.43615% |
 | Component work areas with registered Rust paths | 23/23 | 100.00% |
 | Active `src/` Rust areas registered in `components.json` | 378/381 | 99.21% |
-| Research work items with top-level `MANIFEST.sha256`/`manifest.sha256` | 10,812/10,941 | 98.82% |
+| Research work items with top-level `MANIFEST.sha256`/`manifest.sha256` | 10,813/10,942 | 98.82% |
 | Tracked research questions with reviewed evidence | 4/5 | 80.00% |
 
 Gate percentages require acceptance of the full component scope.
@@ -85,7 +85,7 @@ reconstruction. Published artifacts and bitcode alone do not prove a source buil
 | node115 | rust-core | 6,839,226/7,028,164 (97.31%) | 9,814/19,368 (50.67%) | 19,357/19,368 (99.94%) |
 | node115 | rust-std | 504,812/524,692 (96.21%) | 610/1,273 (47.92%) | 1,270/1,273 (99.76%) |
 | node115 | socket2 | 454/454 (100.00%) | 2/2 (100.00%) | 2/2 (100.00%) |
-| node115 | vendored-crates | 24,917,561/26,209,486 (95.07%) | 36,546/59,036 (61.90%) | 58,897/59,036 (99.76%) |
+| node115 | vendored-crates | 24,918,245/26,210,216 (95.07%) | 36,546/59,038 (61.90%) | 58,899/59,038 (99.76%) |
 | node115 | zstandard | 2,418/2,418 (100.00%) | 2/2 (100.00%) | 2/2 (100.00%) |
 
 ### Unmatched candidates with different extents
@@ -129,11 +129,11 @@ Both complete source and target extents are authenticated. These candidates have
 
 ## Full target coverage
 
-Compared .text: 65,420,557/83,719,936 bytes (78.14215%). Raw-equal positions: 62,722,891/83,719,936 (74.91990%). Whole ELF reproduced: no.
+Compared .text: 65,421,884/83,719,936 bytes (78.14373%). Raw-equal positions: 62,724,126/83,719,936 (74.92137%). Whole ELF reproduced: no.
 
 Compared non-.text file-backed data: 1,896/22,176,096 bytes (0.00855%). Raw-equal positions: 1,896/22,176,096 (0.00855%).
 
-Of 135,313 node #115 unwind-index entries, 123,722 start at the address of a compared code window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 19 compared code windows that start elsewhere; their 63,607 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
+Of 135,313 node #115 unwind-index entries, 123,725 start at the address of a compared code window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 19 compared code windows that start elsewhere; their 63,607 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
 | Whole ELF bytes | .text bytes | Other executable bytes | Allocated data/metadata bytes | Zero-fill bytes |
 | ---: | ---: | ---: | ---: | ---: |
@@ -104118,6 +104118,9 @@ Of 135,313 node #115 unwind-index entries, 123,722 start at the address of a com
 | [eth_call task stage consumption (0x2a9aaa0)](../research/work-items/RE-011-i3922-task-consumption/records.json) | `0x2a9aaa0..0x2a9aba5` | Rust task context model, unplaced ThinLTO object | 210/261 (80.46%) |
 | [eth_estimateGas task stage consumption (0x2a965b0)](../research/work-items/RE-011-i3922-task-consumption/records.json) | `0x2a965b0..0x2a966b5` | Rust task context model, unplaced ThinLTO object | 212/261 (81.23%) |
 | [eth_call Result drop (0x2aa7cc0)](../research/work-items/RE-011-i3922-call-result/records.json) | `0x2aa7cc0..0x2aa80cc` | Rust result ownership model, unplaced compiler object | 946/1,036 (91.31%) |
+| [eth_call handler future drop (0x29ea680)](../research/work-items/RE-011-i3922-call-cancellation/records.json) | `0x29ea680..0x29ea8d5` | Rust ThinLTO drop glue, unplaced compiler object | 551/597 (92.29%) |
+| [eth_call saved inputs drop (0x29eba30)](../research/work-items/RE-011-i3922-call-cancellation/records.json) | `0x29eba30..0x29ebc2a` | Rust ThinLTO drop glue, unplaced compiler object | 466/506 (92.09%) |
+| [Optional state override map drop (0x29e9670)](../research/work-items/RE-011-i3922-call-cancellation/records.json) | `0x29e9670..0x29e9750` | Rust ThinLTO drop glue, unplaced compiler object | 218/224 (97.32%) |
 | [l1/evm EvmTxType RMP visit_str (0x22dc290)](../research/work-items/RE-008-alt-selector-tables/records.json) | `0x22dc290..0x22dc345` | first-party clean-room rebuild | 181/181 (100.00%) |
 | [l1/evm EvmTxType RMP visit_str (0x44458a0)](../research/work-items/RE-008-alt-selector-tables/records.json) | `0x44458a0..0x4445955` | first-party clean-room rebuild | 181/181 (100.00%) |
 | [l1/evm EvmTxType RMP visit_str (0x5ae3fc0)](../research/work-items/RE-008-alt-selector-tables/records.json) | `0x5ae3fc0..0x5ae4075` | first-party clean-room rebuild | 181/181 (100.00%) |
