@@ -30,6 +30,7 @@ start	end	size	ownership_class	sources	registered_window_id	internal_callees	out
 0x2311400	0x23114bd	189	info_api_owned	registered	node115-info-response-vectors-2311400	0	0
 0x2314660	0x231495c	764	info_api_owned	registered	node115-info-subaccount-cleanup-2314660	0	2
 0x2315400	0x2315465	101	info_api_owned	registered	node115-xcopy-2315400	1	0
+0x231da00	0x231dc81	641	info_api_owned	registered	node115-info-compact-orders-231da00	0	4
 0x2329000	0x2329147	327	info_api_owned	registered	node115-info-subaccount-cleanup-2329000	2	0
 0x234e4a0	0x234e5ed	333	info_api_owned	src_cited		1	1
 0x23703e0	0x2370870	1168	info_api_owned	src_cited		0	3
@@ -288,7 +289,7 @@ start	end	size	ownership_class	sources	registered_window_id	internal_callees	out
 0x297ab00	0x297abb1	177	info_api_owned	closure,registered,query_chain	node115-fp-w6-info-api-297ab00	0	1
 0x297abc0	0x297acb9	249	info_api_owned	closure,registered,query_chain	node115-fp-w6-info-api-297abc0	0	1
 0x297acc0	0x297ae87	455	info_api_owned	state_reader,src_cited		1	1
-0x297ae90	0x297affd	365	info_api_owned	state_reader		1	1
+0x297ae90	0x297affd	365	info_api_owned	state_reader		2	0
 0x297b000	0x297b758	1880	info_api_owned	state_reader		0	6
 0x297b760	0x297b8b5	341	info_api_owned	registered,state_reader	node115-info-meta-by-name-297b760	0	0
 0x297b8c0	0x297bb4d	653	info_api_owned	bracketed_residual		0	1
@@ -733,6 +734,7 @@ start	end	size	ownership_class	sources	registered_window_id	internal_callees	out
 0x2f13b90	0x2f13cac	284	registered_elsewhere:risk	response_serializer		0	0
 0x2f13e00	0x2f13fab	427	info_api_owned	registered,response_serializer,src_cited	node115-fp-ser3-info-api-2f13e00	0	7
 0x2f13fb0	0x2f14148	408	registered_elsewhere:risk	response_serializer		0	0
+0x2f142a0	0x2f143a5	261	info_api_owned	registered	node115-info-compact-orders-2f142a0	0	1
 0x2f143b0	0x2f145b1	513	info_api_owned	registered	node115-i3921-json-frontend-open-order-2f143b0	0	9
 0x2f15410	0x2f1555c	332	registered_elsewhere:dex-registry	response_serializer		0	0
 0x2f15560	0x2f15636	214	info_api_owned	registered,response_serializer,src_cited	node115-i3921-json-total-net-deposit-2f15560	0	2
