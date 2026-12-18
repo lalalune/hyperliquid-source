@@ -1,0 +1,174 @@
+{
+  "schema_version": 1,
+  "work_item": "RE-010-node115-decimal-w2-schedules-identity",
+  "issue": 3914,
+  "component": "l1-shared",
+  "claim": "two complete selected-function schedule matches; concrete errors/drop glue unresolved",
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "rustc": "rustc 1.95.0 (59807616e 2026-04-14)",
+  "cargo": "cargo +1.95.0 build --offline --locked --release",
+  "profile": {
+    "opt_level": 3,
+    "lto": false,
+    "codegen_units": 16,
+    "overflow_checks": true
+  },
+  "builds": 2,
+  "target_scaler": {
+    "got_slot": "0x64e6468",
+    "relative_addend": "0x421e9d0"
+  },
+  "target_windows": [
+    {
+      "name": "w2a",
+      "start": "0x274b760",
+      "end": "0x274b889",
+      "size": 297,
+      "fde": {
+        "fde": 13966776,
+        "cie": 13266648,
+        "start": 41203552,
+        "end": 41203849,
+        "lsda": null
+      },
+      "body_sha256": "7fdd5cb9ef901c9af226c413f204031b2210960485691ccd0a4db65024dfc0d9",
+      "fields": [
+        {
+          "offset": 23,
+          "width": 4,
+          "kind": 41,
+          "addend": -4,
+          "target_va": "0x64e6468"
+        },
+        {
+          "offset": 71,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "target_va": "0x277e390"
+        },
+        {
+          "offset": 180,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "target_va": "0x277e390"
+        }
+      ],
+      "comparison": {
+        "extent_match": true,
+        "relocation_qualified": true,
+        "raw_equal_bytes": 289,
+        "raw_compared_bytes": 297,
+        "non_relocation_equal_bytes": 285,
+        "non_relocation_compared_bytes": 285,
+        "masked_disp32_offsets": [
+          23,
+          71,
+          180
+        ]
+      }
+    },
+    {
+      "name": "w2b",
+      "start": "0x57c70c0",
+      "end": "0x57c71e9",
+      "size": 297,
+      "fde": {
+        "fde": 16328080,
+        "cie": 13266648,
+        "start": 92041408,
+        "end": 92041705,
+        "lsda": null
+      },
+      "body_sha256": "26f679d9972ec7a46142b227b77264718966c1859f06fc28f7d29191820ae425",
+      "fields": [
+        {
+          "offset": 23,
+          "width": 4,
+          "kind": 41,
+          "addend": -4,
+          "target_va": "0x64e6468"
+        },
+        {
+          "offset": 71,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "target_va": "0x57e1600"
+        },
+        {
+          "offset": 180,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "target_va": "0x57e1600"
+        }
+      ],
+      "comparison": {
+        "extent_match": true,
+        "relocation_qualified": true,
+        "raw_equal_bytes": 288,
+        "raw_compared_bytes": 297,
+        "non_relocation_equal_bytes": 285,
+        "non_relocation_compared_bytes": 285,
+        "masked_disp32_offsets": [
+          23,
+          71,
+          180
+        ]
+      }
+    }
+  ],
+  "target_twin_non_relocation_equal_bytes": 285,
+  "candidate": {
+    "size": 297,
+    "symbol": "_ZN24l1_shared_decimal_w2_lib17decimal_scaler_w217h94b304f6694cc20cE",
+    "fde": {
+      "fde": 59324,
+      "cie": 59080,
+      "start": 85312,
+      "end": 85609,
+      "lsda": null
+    },
+    "fields": [
+      {
+        "offset": 23,
+        "width": 4,
+        "kind": 41,
+        "addend": -4,
+        "role": "scale_core",
+        "target_va": "0x55618"
+      },
+      {
+        "offset": 71,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "role": "drop",
+        "target_va": "0x14e70"
+      },
+      {
+        "offset": 180,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "role": "drop",
+        "target_va": "0x14e70"
+      }
+    ],
+    "drop_glue_va": "0x14e70",
+    "body_sha256": "e3cace744163f7c35b573e20294b7859b00e9fea99de1783f64da7052bd1a835"
+  },
+  "negative_controls": {
+    "target_twin_rejected": 288,
+    "candidate_twin_comparisons_rejected": 576,
+    "total_rejected": 864
+  },
+  "limitations": {
+    "concrete_error_variants": "unresolved; Err112 is an ABI stand-in",
+    "drop_glue_bodies": "unresolved; only call destinations are validated",
+    "caller_ownership": "unresolved",
+    "whole_component_gate": false
+  }
+}
