@@ -1,0 +1,37 @@
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+9d4b62b83e767648143eb5c3fa7b55f66d6a3796c18fe7c6101afd6a2ee9373d  research/work-items/RE-004-node115-spot-slot-collection/probe.rs
+7df13eb08528708ab8fd0e42bf85e0d6ebdfce46acf958f70f95c363cb989c03  research/work-items/RE-004-node115-spot-slot-collection/sort.rs
+9bcfa7339e2ba137e47f7be9172dc14fd22a135e5352e9647961a9e97b346a0f  tools/x86_115.py
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+3.12.3 5.0.7 0.33
+5f72037591f4566ab888fd56954b385b074b924bf135a48240ab83c8f69eb8d4
+coverage {'0x24c6ea0': {'total': 137, 'missed_offsets': ['0x14b']}, '0x23e0c90': {'total': 139, 'missed_offsets': []}} {'0x24c6ea0': {'total': 137, 'missed_offsets': ['0x14b']}, '0x7000000': {'total': 1, 'missed_offsets': []}, '0x23e0c90': {'total': 136, 'missed_offsets': []}}
+cases 2058 {'ring_miss': 993, 'ring_hit': 769, 'leaf_miss': 25, 'leaf_hit': 17, 'branch_miss': 129, 'branch_hit': 124, 'null_miss': 1}
+inactive height and sret [{'inactive_heights': [57005, 57005], 'returns_sret': True}, {'inactive_heights': [0, 0], 'returns_sret': False}]
+rejected 11
+old.json f47a5706bb8a0a02770621ce14119eb8f4f6a89182c5794d36ef11c741e41e04
+coverage {'0x24c6ea0': {'total': 137, 'missed_offsets': ['0x14b']}, '0x23e0c90': {'total': 139, 'missed_offsets': []}} {'0x24c6ea0': {'total': 137, 'missed_offsets': ['0x14b']}, '0x23e0c90': {'total': 135, 'missed_offsets': ['0xcf']}}
+cases 2058 {'ring_miss': 993, 'ring_hit': 769, 'leaf_miss': 25, 'leaf_hit': 17, 'branch_miss': 129, 'branch_hit': 124, 'null_miss': 1}
+inactive height and sret [{'inactive_heights': [57005, 57005], 'returns_sret': True}, {'inactive_heights': [57005, 57005], 'returns_sret': True}]
+rejected 11
+comparison.json 54c6c09f08522356913f9d8bd5ac7655c5f482e3acaf1e6fd7a70f24b98b5145
+coverage {'0x24c6ea0': {'total': 137, 'missed_offsets': ['0x14b']}, '0x23e0c90': {'total': 139, 'missed_offsets': []}} {'0x24c6ea0': {'total': 137, 'missed_offsets': ['0x14b']}, '0x23e0c90': {'total': 135, 'missed_offsets': ['0xcf']}}
+cases 2058 {'ring_miss': 993, 'ring_hit': 769, 'leaf_miss': 25, 'leaf_hit': 17, 'branch_miss': 129, 'branch_hit': 124, 'null_miss': 1}
+inactive height and sret [{'inactive_heights': [57005, 57005], 'returns_sret': True}, {'inactive_heights': [57005, 57005], 'returns_sret': True}]
+rejected 11
+comparison.json 54c6c09f08522356913f9d8bd5ac7655c5f482e3acaf1e6fd7a70f24b98b5145
+identical probe.probe.16840bf11b9b0e7e-cgu.0.rcgu.o 80235060a371812c699e0f1079bc3f667a772a55f89717358664fabed105df12
+identical probe.probe.16840bf11b9b0e7e-cgu.1.rcgu.o 17f60a245ec0afd3fed112a6a4d7fa682b75ba357960e41f9a2eef0af59954c1
+identical probe.probe.16840bf11b9b0e7e-cgu.2.rcgu.o 65179c557b0ed115b3d90979dc00a438856a34127317cde8dafe4f98439a8161
+
+running 2 tests
+test tests::boundary_snapshots ... ok
+test tests::order_snapshot ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
