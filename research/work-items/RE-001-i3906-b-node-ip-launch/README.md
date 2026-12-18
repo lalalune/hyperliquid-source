@@ -57,3 +57,15 @@ make verify test catalogue-check
 task text, allocation layout, capture offset, direct call target and artifact
 digest. Rebuilt node execution, networking and chain actions were not performed.
 No imported evidence or source implementation was modified.
+
+## Synchronization result
+
+The first push attempt rejected an overlap between the earlier local key-search
+window `node115-foundation-b-key-search-57fa110` and incoming main's
+`node115-btree-search-keys-57fa110` in `dep-rust-alloc-02.json`. Only the local
+duplicate registration was removed. Its independently compiled evidence remains;
+the local key-search shard now registers the other three functions. No foreign
+shard was edited. This correction removes duplicate coverage, not a byte mismatch.
+
+The full `make test` run was stopped during synchronization because the checkout
+was changing; no full-suite pass is claimed. Targeted checks are rerun after merge.
