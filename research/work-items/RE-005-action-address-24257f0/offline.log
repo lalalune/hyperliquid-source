@@ -1,0 +1,74 @@
+RE-005 #3912 Linux x86-64 static analysis
+rustc 1.95.0 (59807616e 2026-04-14)
+Python 3.12.3
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+6a02a95bb067b7a40d9a6fd41e25c902212053e44b26dce378e8d98176befc3a  research/work-items/RE-005-action-address-24257f0/address.py
+python3 -B research/work-items/RE-005-action-address-24257f0/address.py --objects work/dec13/24
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 c54b988d1f585da517d8d727f1d859da6786e77f36886b6248d0e6b902790eb7
+fixed 85 decoded 85 unique 0x24257f0 0x642e618 0x2420880 0x4658cd b'tuple struct Address'
+control 0x241e100 b'tuple struct CValidator'
+control 0x24a5980 b'tuple struct User'
+peer destinations [('0x180f630', 134, '0x24257f0'), ('0x181b020', 97, '0x24a5980'), ('0x181ed50', 76, '0x241e100'), ('0x1841ce0', 196, '0x24a5980'), ('0x186b850', 85, '0x24a5980'), ('0x186fda0', 80, '0x24257f0'), ('0x18725f0', 79, '0x24257f0'), ('0x1875fb0', 533, '0x24257f0'), ('0x1875fb0', 692, '0x24257f0')]
+0x2420880 0x2420899 21 25 []
+0x24257f0 0x2425862 96 99 [57, 79, 91, 101]
+0x180f630 0x180fcf4 1720 1723 [351, 465, 871]
+0x18725f0 0x18726d9 230 233 []
+comparison.json 8ca2fc9d37113cb706990be1c849eb7f83e62f511e88ae5c98a8ebd81091d681
+python3 -B research/work-items/RE-005-action-address-24257f0/address.py --objects work/check14/24
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 c54b988d1f585da517d8d727f1d859da6786e77f36886b6248d0e6b902790eb7
+fixed 85 decoded 85 unique 0x24257f0 0x642e618 0x2420880 0x4658cd b'tuple struct Address'
+control 0x241e100 b'tuple struct CValidator'
+control 0x24a5980 b'tuple struct User'
+peer destinations [('0x180f630', 134, '0x24257f0'), ('0x181b020', 97, '0x24a5980'), ('0x181ed50', 76, '0x241e100'), ('0x1841ce0', 196, '0x24a5980'), ('0x186b850', 85, '0x24a5980'), ('0x186fda0', 80, '0x24257f0'), ('0x18725f0', 79, '0x24257f0'), ('0x1875fb0', 533, '0x24257f0'), ('0x1875fb0', 692, '0x24257f0')]
+0x2420880 0x2420899 21 25 []
+0x24257f0 0x2425862 96 99 [57, 79, 91, 101]
+0x180f630 0x180fcf4 1720 1723 [351, 465, 871]
+0x18725f0 0x18726d9 230 233 []
+comparison.json 8ca2fc9d37113cb706990be1c849eb7f83e62f511e88ae5c98a8ebd81091d681
+objdump -d --start-address=0x24257f0 --stop-address=0x2425862 artifacts/node/115/hl-node
+
+artifacts/node/115/hl-node:     file format elf64-x86-64
+
+
+Disassembly of section .text:
+
+00000000024257f0 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x3922c40>:
+ 24257f0:	53                   	push   %rbx
+ 24257f1:	48 83 ec 50          	sub    $0x50,%rsp
+ 24257f5:	48 89 fb             	mov    %rdi,%rbx
+ 24257f8:	40 0f b6 c6          	movzbl %sil,%eax
+ 24257fc:	48 89 44 24 40       	mov    %rax,0x40(%rsp)
+ 2425801:	c6 44 24 38 01       	movb   $0x1,0x38(%rsp)
+ 2425806:	48 8d 44 24 07       	lea    0x7(%rsp),%rax
+ 242580b:	48 89 44 24 08       	mov    %rax,0x8(%rsp)
+ 2425810:	48 8d 05 01 8e 00 04 	lea    0x4008e01(%rip),%rax        # 642e618 <__register_atfork@plt+0x3ca88>
+ 2425817:	48 89 44 24 10       	mov    %rax,0x10(%rsp)
+ 242581c:	48 8d 44 24 38       	lea    0x38(%rsp),%rax
+ 2425821:	48 89 44 24 18       	mov    %rax,0x18(%rsp)
+ 2425826:	48 8b 05 a3 a6 0b 04 	mov    0x40ba6a3(%rip),%rax        # 64dfed0 <__register_atfork@plt+0xee340>
+ 242582d:	48 89 44 24 20       	mov    %rax,0x20(%rsp)
+ 2425832:	48 8d 44 24 08       	lea    0x8(%rsp),%rax
+ 2425837:	48 89 44 24 28       	mov    %rax,0x28(%rsp)
+ 242583c:	48 8d 05 6d 47 92 00 	lea    0x92476d(%rip),%rax        # 2d49fb0 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x2ffe480>
+ 2425843:	48 89 44 24 30       	mov    %rax,0x30(%rsp)
+ 2425848:	48 8d 35 2b 98 02 fe 	lea    -0x1fd67d5(%rip),%rsi        # 44f07a <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x58f93b6>
+ 242584f:	48 8d 54 24 18       	lea    0x18(%rsp),%rdx
+ 2425854:	e8 c7 88 49 ff       	call   18be120 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x448a310>
+ 2425859:	48 89 d8             	mov    %rbx,%rax
+ 242585c:	48 83 c4 50          	add    $0x50,%rsp
+ 2425860:	5b                   	pop    %rbx
+ 2425861:	c3                   	ret
+objdump -d --start-address=0x2420880 --stop-address=0x2420899 artifacts/node/115/hl-node
+
+artifacts/node/115/hl-node:     file format elf64-x86-64
+
+
+Disassembly of section .text:
+
+0000000002420880 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x3927bb0>:
+ 2420880:	48 8b 3e             	mov    (%rsi),%rdi
+ 2420883:	48 8b 46 08          	mov    0x8(%rsi),%rax
+ 2420887:	48 8b 40 18          	mov    0x18(%rax),%rax
+ 242088b:	48 8d 35 3b 50 04 fe 	lea    -0x1fbafc5(%rip),%rsi        # 4658cd <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x58e2b63>
+ 2420892:	ba 14 00 00 00       	mov    $0x14,%edx
+ 2420897:	ff e0                	jmp    *%rax

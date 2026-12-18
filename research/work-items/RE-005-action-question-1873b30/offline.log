@@ -1,0 +1,194 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+Python 3.12.3
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+5c59dff0e8be7e32989527238ab0991ffe0c513cda42a68e2e9a5e38c22274a5  src/node115-alt-trading-action-deserialize/src/user.rs
+95531ce139e13afe7e13e405cd773527f3fbbb9c87e896f90f487e48b90c25f7  src/node115-alt-trading-action-deserialize/src/outcome.rs
+42829afefca6e01242672e8dd436cce03b53d25c5a00ca7a6b8a2f673025ac1e  src/node115-alt-trading-action-deserialize/src/unvalidated.rs
+f9a1bc644d84934a88f5525dfab519d6ab5a1072745a780bbb8b9804c8f06655  research/work-items/RE-010-alt-action-deserializers/harness/Cargo.lock
+bash research/work-items/RE-005-action-question-1873b30/build.sh ../q18a
+    Finished `release` profile [optimized] target(s) in 41.03s
+bd624864e969eccfd9a60d3f92e85cf9577bd08c92c5871b4f9950a17a048287  ../q18a/src/node115-alt-trading-action-deserialize/src/outcome.rs
+0x183f9a0 1400 105 h05d4880ec22d5ee2E struct SettleOutcomeArgs with 5 elements
+0x18400c0 607 85 hb3dd4c65e3d606c6E struct SettleQuestionArgs with 3 elements
+0x184dd60 738 87 hcb3ce5b0f6a79e73E struct RegisterTokensAndOutcomeArgs with 3 elements
+0x184e680 1129 86 hcb3ce5b0f6a79e73E struct RegisterTokensAndQuestionArgs with 4 elements
+source 2254e85545502083934876ffc0b6a008a724d432d05e4c36536623a1aea1f385 _ZN314_$LT$$LT$node115_alt_trading_action_deserialize..outcome.._..$LT$impl$u20$serde_core..de..Deserialize$u20$for$u20$node115_alt_trading_action_deserialize..outcome..OutcomeDeployOperation$GT$..deserialize..__Visitor$u20$as$u20$serde_core..de..Visitor$GT$..visit_enum..__Visitor$u20$as$u20$serde_core..de..Visitor$GT$9visit_seq17h104bdf455425f4a6E
+0x1873b30 382 87 hb3dd4c65e3d606c6E struct variant OutcomeDeployOperation::RegisterAndAssociateNamedOutcomeFromTemplate with 2 elements
+source 2254e85545502083934876ffc0b6a008a724d432d05e4c36536623a1aea1f385 _ZN314_$LT$$LT$node115_alt_trading_action_deserialize..outcome.._..$LT$impl$u20$serde_core..de..Deserialize$u20$for$u20$node115_alt_trading_action_deserialize..outcome..OutcomeDeployOperation$GT$..deserialize..__Visitor$u20$as$u20$serde_core..de..Visitor$GT$..visit_enum..__Visitor$u20$as$u20$serde_core..de..Visitor$GT$9visit_seq17h4a9c696fa502aa48E
+0x1873f70 421 87 hb3dd4c65e3d606c6E struct variant OutcomeDeployOperation::RegisterAndAssociateNamedOutcome with 2 elements
+source 2254e85545502083934876ffc0b6a008a724d432d05e4c36536623a1aea1f385 _ZN314_$LT$$LT$node115_alt_trading_action_deserialize..outcome.._..$LT$impl$u20$serde_core..de..Deserialize$u20$for$u20$node115_alt_trading_action_deserialize..outcome..OutcomeDeployOperation$GT$..deserialize..__Visitor$u20$as$u20$serde_core..de..Visitor$GT$..visit_enum..__Visitor$u20$as$u20$serde_core..de..Visitor$GT$9visit_seq17h87e26d4c5626001eE
+0x1873cb0 344 80 hb3dd4c65e3d606c6E struct variant OutcomeDeployOperation::ChangeQuestionDescription with 2 elements
+source 2254e85545502083934876ffc0b6a008a724d432d05e4c36536623a1aea1f385 _ZN314_$LT$$LT$node115_alt_trading_action_deserialize..outcome.._..$LT$impl$u20$serde_core..de..Deserialize$u20$for$u20$node115_alt_trading_action_deserialize..outcome..OutcomeDeployOperation$GT$..deserialize..__Visitor$u20$as$u20$serde_core..de..Visitor$GT$..visit_enum..__Visitor$u20$as$u20$serde_core..de..Visitor$GT$9visit_seq17hc73a591a8e92e3eeE
+0x1873e10 344 80 h05d4880ec22d5ee2E struct variant OutcomeDeployOperation::ChangeOutcomeDescription with 2 elements
+source 2254e85545502083934876ffc0b6a008a724d432d05e4c36536623a1aea1f385 _ZN316_$LT$$LT$node115_alt_trading_action_deserialize..vote_global.._..$LT$impl$u20$serde_core..de..Deserialize$u20$for$u20$node115_alt_trading_action_deserialize..vote_global..VoteGlobalAction$GT$..deserialize..__Visitor$u20$as$u20$serde_core..de..Visitor$GT$..visit_enum..__Visitor$u20$as$u20$serde_core..de..Visitor$GT$9visit_seq17h1ddffb053873b7bbE
+0x1871340 283 82 hcb3ce5b0f6a79e73E struct variant VoteGlobalAction::EnableQuoteToken with 2 elements
+0x183f9a0 1400 105 h6f60a2674481792dE struct SettleOutcomeArgs with 5 elements
+0x18400c0 607 85 he1dc1eebc6adb5a7E struct SettleQuestionArgs with 3 elements
+0x184dd60 738 87 hbc7bf8d5c728e843E struct RegisterTokensAndOutcomeArgs with 3 elements
+0x184e680 1129 86 hbc7bf8d5c728e843E struct RegisterTokensAndQuestionArgs with 4 elements
+source 834cee63dee51cb5669b3c2a57a159ec0396a6337a08403f2e5273adf1b5c7a9 _ZN314_$LT$$LT$node115_alt_trading_action_deserialize..outcome.._..$LT$impl$u20$serde_core..de..Deserialize$u20$for$u20$node115_alt_trading_action_deserialize..outcome..OutcomeDeployOperation$GT$..deserialize..__Visitor$u20$as$u20$serde_core..de..Visitor$GT$..visit_enum..__Visitor$u20$as$u20$serde_core..de..Visitor$GT$9visit_seq17h37a438ca375bcc9eE
+0x1873f70 421 87 he1dc1eebc6adb5a7E struct variant OutcomeDeployOperation::RegisterAndAssociateNamedOutcome with 2 elements
+source 834cee63dee51cb5669b3c2a57a159ec0396a6337a08403f2e5273adf1b5c7a9 _ZN314_$LT$$LT$node115_alt_trading_action_deserialize..outcome.._..$LT$impl$u20$serde_core..de..Deserialize$u20$for$u20$node115_alt_trading_action_deserialize..outcome..OutcomeDeployOperation$GT$..deserialize..__Visitor$u20$as$u20$serde_core..de..Visitor$GT$..visit_enum..__Visitor$u20$as$u20$serde_core..de..Visitor$GT$9visit_seq17h3b72e6f8d4f707a0E
+0x1873b30 382 87 he1dc1eebc6adb5a7E struct variant OutcomeDeployOperation::RegisterAndAssociateNamedOutcomeFromTemplate with 2 elements
+source 834cee63dee51cb5669b3c2a57a159ec0396a6337a08403f2e5273adf1b5c7a9 _ZN314_$LT$$LT$node115_alt_trading_action_deserialize..outcome.._..$LT$impl$u20$serde_core..de..Deserialize$u20$for$u20$node115_alt_trading_action_deserialize..outcome..OutcomeDeployOperation$GT$..deserialize..__Visitor$u20$as$u20$serde_core..de..Visitor$GT$..visit_enum..__Visitor$u20$as$u20$serde_core..de..Visitor$GT$9visit_seq17h9d152e8a20abe5bbE
+0x1873e10 344 80 h6f60a2674481792dE struct variant OutcomeDeployOperation::ChangeOutcomeDescription with 2 elements
+source 834cee63dee51cb5669b3c2a57a159ec0396a6337a08403f2e5273adf1b5c7a9 _ZN314_$LT$$LT$node115_alt_trading_action_deserialize..outcome.._..$LT$impl$u20$serde_core..de..Deserialize$u20$for$u20$node115_alt_trading_action_deserialize..outcome..OutcomeDeployOperation$GT$..deserialize..__Visitor$u20$as$u20$serde_core..de..Visitor$GT$..visit_enum..__Visitor$u20$as$u20$serde_core..de..Visitor$GT$9visit_seq17hca7d7e8c01c1ac25E
+0x1873cb0 344 80 he1dc1eebc6adb5a7E struct variant OutcomeDeployOperation::ChangeQuestionDescription with 2 elements
+source 834cee63dee51cb5669b3c2a57a159ec0396a6337a08403f2e5273adf1b5c7a9 _ZN316_$LT$$LT$node115_alt_trading_action_deserialize..vote_global.._..$LT$impl$u20$serde_core..de..Deserialize$u20$for$u20$node115_alt_trading_action_deserialize..vote_global..VoteGlobalAction$GT$..deserialize..__Visitor$u20$as$u20$serde_core..de..Visitor$GT$..visit_enum..__Visitor$u20$as$u20$serde_core..de..Visitor$GT$9visit_seq17h97c77b8808c5764cE
+0x1871340 283 82 hbc7bf8d5c728e843E struct variant VoteGlobalAction::EnableQuoteToken with 2 elements
+source 509381a170508a90d7462e8c87946013f1053f1fe065f53b6f712b43c1ce33e9 _ZN38node115_alt_trading_action_deserialize11unvalidated1_131_$LT$impl$u20$serde_core..de..Deserialize$u20$for$u20$node115_alt_trading_action_deserialize..unvalidated..Unvalidated$LT$T$GT$$GT$11deserialize17hb3dd4c65e3d606c6E
+source 509381a170508a90d7462e8c87946013f1053f1fe065f53b6f712b43c1ce33e9 _ZN38node115_alt_trading_action_deserialize11unvalidated1_131_$LT$impl$u20$serde_core..de..Deserialize$u20$for$u20$node115_alt_trading_action_deserialize..unvalidated..Unvalidated$LT$T$GT$$GT$11deserialize17h05d4880ec22d5ee2E
+source 509381a170508a90d7462e8c87946013f1053f1fe065f53b6f712b43c1ce33e9 _ZN38node115_alt_trading_action_deserialize11unvalidated1_131_$LT$impl$u20$serde_core..de..Deserialize$u20$for$u20$node115_alt_trading_action_deserialize..unvalidated..Unvalidated$LT$T$GT$$GT$11deserialize17hcb3ce5b0f6a79e73E
+source 509381a170508a90d7462e8c87946013f1053f1fe065f53b6f712b43c1ce33e9 _ZN46_$LT$T$u20$as$u20$serde_core..de..Expected$GT$3fmt17h182cebb17442f61cE.llvm.8800716688279259416
+source bc173753378d31dd035ba3aecd03009310b4fe169c94e259c3b474bec163a65b _ZN38node115_alt_trading_action_deserialize11unvalidated1_131_$LT$impl$u20$serde_core..de..Deserialize$u20$for$u20$node115_alt_trading_action_deserialize..unvalidated..Unvalidated$LT$T$GT$$GT$11deserialize17he1dc1eebc6adb5a7E
+source bc173753378d31dd035ba3aecd03009310b4fe169c94e259c3b474bec163a65b _ZN38node115_alt_trading_action_deserialize11unvalidated1_131_$LT$impl$u20$serde_core..de..Deserialize$u20$for$u20$node115_alt_trading_action_deserialize..unvalidated..Unvalidated$LT$T$GT$$GT$11deserialize17h6f60a2674481792dE
+source bc173753378d31dd035ba3aecd03009310b4fe169c94e259c3b474bec163a65b _ZN38node115_alt_trading_action_deserialize11unvalidated1_131_$LT$impl$u20$serde_core..de..Deserialize$u20$for$u20$node115_alt_trading_action_deserialize..unvalidated..Unvalidated$LT$T$GT$$GT$11deserialize17hbc7bf8d5c728e843E
+source bc173753378d31dd035ba3aecd03009310b4fe169c94e259c3b474bec163a65b _ZN46_$LT$T$u20$as$u20$serde_core..de..Expected$GT$3fmt17h4a85e58e890eab39E.llvm.4165140044762159415
+anchor 0x18400c0 85 0x25d5180 struct SettleQuestionArgs with 3 elements 607 578
+anchor 0x183f9a0 88 0x25d5480 struct SettleOutcomeArgs with 5 elements 1400 847
+anchor 0x184dd60 85 0x25d53e0 struct RegisterTokensAndOutcomeArgs with 3 elements 738 341
+anchor 0x184e680 85 0x25d53e0 struct RegisterTokensAndQuestionArgs with 4 elements 1129 341
+0x1873b30 0x1873cae 343 342 346
+first 87 0x25d5180 struct variant OutcomeDeployOperation::RegisterAndAssociateNamedOutcomeFromTemplate with 2 elements
+0x1873cb0 0x1873e08 310 308 313
+first 80 0x25d5180 struct variant OutcomeDeployOperation::ChangeQuestionDescription with 2 elements
+0x1873e10 0x1873f68 310 308 313
+first 80 0x25d5480 struct variant OutcomeDeployOperation::ChangeOutcomeDescription with 2 elements
+0x1873f70 0x1874115 382 381 385
+first 87 0x25d5180 struct variant OutcomeDeployOperation::RegisterAndAssociateNamedOutcome with 2 elements
+0x1871340 0x187145b 249 247 252
+first 82 0x25d53e0 struct variant VoteGlobalAction::EnableQuoteToken with 2 elements
+0x25d5180 0x25d51f2 95 94 95
+0x25d5480 0x25d54f2 95 94 95
+0x25d53e0 0x25d5452 95 94 95
+0x25eb470 0x25eb489 22 21 22
+extents 9 distinct sources 7 size 2141
+anchor 0x18400c0 85 0x25d5180 struct SettleQuestionArgs with 3 elements 607 578
+anchor 0x183f9a0 88 0x25d5480 struct SettleOutcomeArgs with 5 elements 1400 847
+anchor 0x184dd60 85 0x25d53e0 struct RegisterTokensAndOutcomeArgs with 3 elements 738 341
+anchor 0x184e680 85 0x25d53e0 struct RegisterTokensAndQuestionArgs with 4 elements 1129 341
+0x1873b30 0x1873cae 343 342 346
+first 87 0x25d5180 struct variant OutcomeDeployOperation::RegisterAndAssociateNamedOutcomeFromTemplate with 2 elements
+0x1873cb0 0x1873e08 310 308 313
+first 80 0x25d5180 struct variant OutcomeDeployOperation::ChangeQuestionDescription with 2 elements
+0x1873e10 0x1873f68 310 308 313
+first 80 0x25d5480 struct variant OutcomeDeployOperation::ChangeOutcomeDescription with 2 elements
+0x1873f70 0x1874115 382 381 385
+first 87 0x25d5180 struct variant OutcomeDeployOperation::RegisterAndAssociateNamedOutcome with 2 elements
+0x1871340 0x187145b 249 247 252
+first 82 0x25d53e0 struct variant VoteGlobalAction::EnableQuoteToken with 2 elements
+0x25d5180 0x25d51f2 95 94 95
+0x25d5480 0x25d54f2 95 94 95
+0x25d53e0 0x25d5452 95 94 95
+0x25eb470 0x25eb489 22 21 22
+extents 9 distinct sources 7 size 2141
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 e9b11b9e972e212fc6527447c25b3f44f426318e4fcf7d2aecf657cb28186234 6ad24ceb6f99556a0f3aa22fcac840bf6c19e4b9e4ed3137798bfe76842eab73
+bash research/work-items/RE-005-action-question-1873b30/build.sh ../q18b
+    Finished `release` profile [optimized] target(s) in 38.53s
+bd624864e969eccfd9a60d3f92e85cf9577bd08c92c5871b4f9950a17a048287  ../q18b/src/node115-alt-trading-action-deserialize/src/outcome.rs
+0x183f9a0 1400 105 hcc15f44365ac5573E struct SettleOutcomeArgs with 5 elements
+0x18400c0 607 85 hd6d2ebc71a91535fE struct SettleQuestionArgs with 3 elements
+0x184dd60 738 87 h85e8ebfc198d907bE struct RegisterTokensAndOutcomeArgs with 3 elements
+0x184e680 1129 86 h85e8ebfc198d907bE struct RegisterTokensAndQuestionArgs with 4 elements
+source 1759c045c2124e2681092165b36cc1dcf88effa463370ee464682f010cd69b18 _ZN314_$LT$$LT$node115_alt_trading_action_deserialize..outcome.._..$LT$impl$u20$serde_core..de..Deserialize$u20$for$u20$node115_alt_trading_action_deserialize..outcome..OutcomeDeployOperation$GT$..deserialize..__Visitor$u20$as$u20$serde_core..de..Visitor$GT$..visit_enum..__Visitor$u20$as$u20$serde_core..de..Visitor$GT$9visit_seq17h2aa89f0fe5f7808aE
+0x1873b30 382 87 hd6d2ebc71a91535fE struct variant OutcomeDeployOperation::RegisterAndAssociateNamedOutcomeFromTemplate with 2 elements
+source 1759c045c2124e2681092165b36cc1dcf88effa463370ee464682f010cd69b18 _ZN314_$LT$$LT$node115_alt_trading_action_deserialize..outcome.._..$LT$impl$u20$serde_core..de..Deserialize$u20$for$u20$node115_alt_trading_action_deserialize..outcome..OutcomeDeployOperation$GT$..deserialize..__Visitor$u20$as$u20$serde_core..de..Visitor$GT$..visit_enum..__Visitor$u20$as$u20$serde_core..de..Visitor$GT$9visit_seq17h2bce63f22928647fE
+0x1873e10 344 80 hcc15f44365ac5573E struct variant OutcomeDeployOperation::ChangeOutcomeDescription with 2 elements
+source 1759c045c2124e2681092165b36cc1dcf88effa463370ee464682f010cd69b18 _ZN314_$LT$$LT$node115_alt_trading_action_deserialize..outcome.._..$LT$impl$u20$serde_core..de..Deserialize$u20$for$u20$node115_alt_trading_action_deserialize..outcome..OutcomeDeployOperation$GT$..deserialize..__Visitor$u20$as$u20$serde_core..de..Visitor$GT$..visit_enum..__Visitor$u20$as$u20$serde_core..de..Visitor$GT$9visit_seq17h4f23a714d03f5078E
+0x1873f70 421 87 hd6d2ebc71a91535fE struct variant OutcomeDeployOperation::RegisterAndAssociateNamedOutcome with 2 elements
+source 1759c045c2124e2681092165b36cc1dcf88effa463370ee464682f010cd69b18 _ZN314_$LT$$LT$node115_alt_trading_action_deserialize..outcome.._..$LT$impl$u20$serde_core..de..Deserialize$u20$for$u20$node115_alt_trading_action_deserialize..outcome..OutcomeDeployOperation$GT$..deserialize..__Visitor$u20$as$u20$serde_core..de..Visitor$GT$..visit_enum..__Visitor$u20$as$u20$serde_core..de..Visitor$GT$9visit_seq17h9230bc7f49b2fff0E
+0x1873cb0 344 80 hd6d2ebc71a91535fE struct variant OutcomeDeployOperation::ChangeQuestionDescription with 2 elements
+source 1759c045c2124e2681092165b36cc1dcf88effa463370ee464682f010cd69b18 _ZN316_$LT$$LT$node115_alt_trading_action_deserialize..vote_global.._..$LT$impl$u20$serde_core..de..Deserialize$u20$for$u20$node115_alt_trading_action_deserialize..vote_global..VoteGlobalAction$GT$..deserialize..__Visitor$u20$as$u20$serde_core..de..Visitor$GT$..visit_enum..__Visitor$u20$as$u20$serde_core..de..Visitor$GT$9visit_seq17h4eb16f261ace8b2bE
+0x1871340 283 82 h85e8ebfc198d907bE struct variant VoteGlobalAction::EnableQuoteToken with 2 elements
+0x183f9a0 1400 105 hfff26579ef068000E struct SettleOutcomeArgs with 5 elements
+0x18400c0 607 85 hb2f7cef55d9d1fcaE struct SettleQuestionArgs with 3 elements
+0x184dd60 738 87 h4410a738cc02ef0bE struct RegisterTokensAndOutcomeArgs with 3 elements
+0x184e680 1129 86 h4410a738cc02ef0bE struct RegisterTokensAndQuestionArgs with 4 elements
+source d6c0f4fd1b43122026d596d21ecd5e778f63dcc8e514344f8eea6252af3eb453 _ZN314_$LT$$LT$node115_alt_trading_action_deserialize..outcome.._..$LT$impl$u20$serde_core..de..Deserialize$u20$for$u20$node115_alt_trading_action_deserialize..outcome..OutcomeDeployOperation$GT$..deserialize..__Visitor$u20$as$u20$serde_core..de..Visitor$GT$..visit_enum..__Visitor$u20$as$u20$serde_core..de..Visitor$GT$9visit_seq17h68cac79186fab13eE
+0x1873cb0 344 80 hb2f7cef55d9d1fcaE struct variant OutcomeDeployOperation::ChangeQuestionDescription with 2 elements
+source d6c0f4fd1b43122026d596d21ecd5e778f63dcc8e514344f8eea6252af3eb453 _ZN314_$LT$$LT$node115_alt_trading_action_deserialize..outcome.._..$LT$impl$u20$serde_core..de..Deserialize$u20$for$u20$node115_alt_trading_action_deserialize..outcome..OutcomeDeployOperation$GT$..deserialize..__Visitor$u20$as$u20$serde_core..de..Visitor$GT$..visit_enum..__Visitor$u20$as$u20$serde_core..de..Visitor$GT$9visit_seq17ha47b0b6e617c5db9E
+0x1873b30 382 87 hb2f7cef55d9d1fcaE struct variant OutcomeDeployOperation::RegisterAndAssociateNamedOutcomeFromTemplate with 2 elements
+source d6c0f4fd1b43122026d596d21ecd5e778f63dcc8e514344f8eea6252af3eb453 _ZN314_$LT$$LT$node115_alt_trading_action_deserialize..outcome.._..$LT$impl$u20$serde_core..de..Deserialize$u20$for$u20$node115_alt_trading_action_deserialize..outcome..OutcomeDeployOperation$GT$..deserialize..__Visitor$u20$as$u20$serde_core..de..Visitor$GT$..visit_enum..__Visitor$u20$as$u20$serde_core..de..Visitor$GT$9visit_seq17hcc8669fa884909d7E
+0x1873f70 421 87 hb2f7cef55d9d1fcaE struct variant OutcomeDeployOperation::RegisterAndAssociateNamedOutcome with 2 elements
+source d6c0f4fd1b43122026d596d21ecd5e778f63dcc8e514344f8eea6252af3eb453 _ZN314_$LT$$LT$node115_alt_trading_action_deserialize..outcome.._..$LT$impl$u20$serde_core..de..Deserialize$u20$for$u20$node115_alt_trading_action_deserialize..outcome..OutcomeDeployOperation$GT$..deserialize..__Visitor$u20$as$u20$serde_core..de..Visitor$GT$..visit_enum..__Visitor$u20$as$u20$serde_core..de..Visitor$GT$9visit_seq17hee2dd854f8c932dcE
+0x1873e10 344 80 hfff26579ef068000E struct variant OutcomeDeployOperation::ChangeOutcomeDescription with 2 elements
+source d6c0f4fd1b43122026d596d21ecd5e778f63dcc8e514344f8eea6252af3eb453 _ZN316_$LT$$LT$node115_alt_trading_action_deserialize..vote_global.._..$LT$impl$u20$serde_core..de..Deserialize$u20$for$u20$node115_alt_trading_action_deserialize..vote_global..VoteGlobalAction$GT$..deserialize..__Visitor$u20$as$u20$serde_core..de..Visitor$GT$..visit_enum..__Visitor$u20$as$u20$serde_core..de..Visitor$GT$9visit_seq17h615754f94c931fc6E
+0x1871340 283 82 h4410a738cc02ef0bE struct variant VoteGlobalAction::EnableQuoteToken with 2 elements
+source 817cc48d8d5abf5d6d1f243891507cd44c976f484eb4c27a853146d440ababdc _ZN38node115_alt_trading_action_deserialize11unvalidated1_131_$LT$impl$u20$serde_core..de..Deserialize$u20$for$u20$node115_alt_trading_action_deserialize..unvalidated..Unvalidated$LT$T$GT$$GT$11deserialize17hd6d2ebc71a91535fE
+source 817cc48d8d5abf5d6d1f243891507cd44c976f484eb4c27a853146d440ababdc _ZN38node115_alt_trading_action_deserialize11unvalidated1_131_$LT$impl$u20$serde_core..de..Deserialize$u20$for$u20$node115_alt_trading_action_deserialize..unvalidated..Unvalidated$LT$T$GT$$GT$11deserialize17hcc15f44365ac5573E
+source 817cc48d8d5abf5d6d1f243891507cd44c976f484eb4c27a853146d440ababdc _ZN38node115_alt_trading_action_deserialize11unvalidated1_131_$LT$impl$u20$serde_core..de..Deserialize$u20$for$u20$node115_alt_trading_action_deserialize..unvalidated..Unvalidated$LT$T$GT$$GT$11deserialize17h85e8ebfc198d907bE
+source 817cc48d8d5abf5d6d1f243891507cd44c976f484eb4c27a853146d440ababdc _ZN46_$LT$T$u20$as$u20$serde_core..de..Expected$GT$3fmt17h1ee602b347c5df24E.llvm.6355686500353401666
+source 1e1f0f274de2a73e952d0c9fd1c14d29403b52fac32975c3fc2edf10dca5631b _ZN38node115_alt_trading_action_deserialize11unvalidated1_131_$LT$impl$u20$serde_core..de..Deserialize$u20$for$u20$node115_alt_trading_action_deserialize..unvalidated..Unvalidated$LT$T$GT$$GT$11deserialize17hb2f7cef55d9d1fcaE
+source 1e1f0f274de2a73e952d0c9fd1c14d29403b52fac32975c3fc2edf10dca5631b _ZN38node115_alt_trading_action_deserialize11unvalidated1_131_$LT$impl$u20$serde_core..de..Deserialize$u20$for$u20$node115_alt_trading_action_deserialize..unvalidated..Unvalidated$LT$T$GT$$GT$11deserialize17hfff26579ef068000E
+source 1e1f0f274de2a73e952d0c9fd1c14d29403b52fac32975c3fc2edf10dca5631b _ZN38node115_alt_trading_action_deserialize11unvalidated1_131_$LT$impl$u20$serde_core..de..Deserialize$u20$for$u20$node115_alt_trading_action_deserialize..unvalidated..Unvalidated$LT$T$GT$$GT$11deserialize17h4410a738cc02ef0bE
+source 1e1f0f274de2a73e952d0c9fd1c14d29403b52fac32975c3fc2edf10dca5631b _ZN46_$LT$T$u20$as$u20$serde_core..de..Expected$GT$3fmt17h1daa8cb11829f807E.llvm.16722010617610529039
+anchor 0x18400c0 85 0x25d5180 struct SettleQuestionArgs with 3 elements 607 578
+anchor 0x183f9a0 88 0x25d5480 struct SettleOutcomeArgs with 5 elements 1400 847
+anchor 0x184dd60 85 0x25d53e0 struct RegisterTokensAndOutcomeArgs with 3 elements 738 341
+anchor 0x184e680 85 0x25d53e0 struct RegisterTokensAndQuestionArgs with 4 elements 1129 341
+0x1873b30 0x1873cae 343 342 346
+first 87 0x25d5180 struct variant OutcomeDeployOperation::RegisterAndAssociateNamedOutcomeFromTemplate with 2 elements
+0x1873cb0 0x1873e08 310 308 313
+first 80 0x25d5180 struct variant OutcomeDeployOperation::ChangeQuestionDescription with 2 elements
+0x1873e10 0x1873f68 310 308 313
+first 80 0x25d5480 struct variant OutcomeDeployOperation::ChangeOutcomeDescription with 2 elements
+0x1873f70 0x1874115 382 381 385
+first 87 0x25d5180 struct variant OutcomeDeployOperation::RegisterAndAssociateNamedOutcome with 2 elements
+0x1871340 0x187145b 249 247 252
+first 82 0x25d53e0 struct variant VoteGlobalAction::EnableQuoteToken with 2 elements
+0x25d5180 0x25d51f2 95 94 95
+0x25d5480 0x25d54f2 95 94 95
+0x25d53e0 0x25d5452 95 94 95
+0x25eb470 0x25eb489 22 21 22
+extents 9 distinct sources 7 size 2141
+anchor 0x18400c0 85 0x25d5180 struct SettleQuestionArgs with 3 elements 607 578
+anchor 0x183f9a0 88 0x25d5480 struct SettleOutcomeArgs with 5 elements 1400 847
+anchor 0x184dd60 85 0x25d53e0 struct RegisterTokensAndOutcomeArgs with 3 elements 738 341
+anchor 0x184e680 85 0x25d53e0 struct RegisterTokensAndQuestionArgs with 4 elements 1129 341
+0x1873b30 0x1873cae 343 342 346
+first 87 0x25d5180 struct variant OutcomeDeployOperation::RegisterAndAssociateNamedOutcomeFromTemplate with 2 elements
+0x1873cb0 0x1873e08 310 308 313
+first 80 0x25d5180 struct variant OutcomeDeployOperation::ChangeQuestionDescription with 2 elements
+0x1873e10 0x1873f68 310 308 313
+first 80 0x25d5480 struct variant OutcomeDeployOperation::ChangeOutcomeDescription with 2 elements
+0x1873f70 0x1874115 382 381 385
+first 87 0x25d5180 struct variant OutcomeDeployOperation::RegisterAndAssociateNamedOutcome with 2 elements
+0x1871340 0x187145b 249 247 252
+first 82 0x25d53e0 struct variant VoteGlobalAction::EnableQuoteToken with 2 elements
+0x25d5180 0x25d51f2 95 94 95
+0x25d5480 0x25d54f2 95 94 95
+0x25d53e0 0x25d5452 95 94 95
+0x25eb470 0x25eb489 22 21 22
+extents 9 distinct sources 7 size 2141
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 e9b11b9e972e212fc6527447c25b3f44f426318e4fcf7d2aecf657cb28186234 6ad24ceb6f99556a0f3aa22fcac840bf6c19e4b9e4ed3137798bfe76842eab73
+anchor 0x18400c0 85 0x25d5180 struct SettleQuestionArgs with 3 elements 607 578
+anchor 0x183f9a0 88 0x25d5480 struct SettleOutcomeArgs with 5 elements 1400 847
+anchor 0x184dd60 85 0x25d53e0 struct RegisterTokensAndOutcomeArgs with 3 elements 738 341
+anchor 0x184e680 85 0x25d53e0 struct RegisterTokensAndQuestionArgs with 4 elements 1129 341
+0x1873b30 0x1873cae 343 342 346
+first 87 0x25d5180 struct variant OutcomeDeployOperation::RegisterAndAssociateNamedOutcomeFromTemplate with 2 elements
+0x1873cb0 0x1873e08 310 308 313
+first 80 0x25d5180 struct variant OutcomeDeployOperation::ChangeQuestionDescription with 2 elements
+0x1873e10 0x1873f68 310 308 313
+first 80 0x25d5480 struct variant OutcomeDeployOperation::ChangeOutcomeDescription with 2 elements
+0x1873f70 0x1874115 382 381 385
+first 87 0x25d5180 struct variant OutcomeDeployOperation::RegisterAndAssociateNamedOutcome with 2 elements
+0x1871340 0x187145b 249 247 252
+first 82 0x25d53e0 struct variant VoteGlobalAction::EnableQuoteToken with 2 elements
+0x25d5180 0x25d51f2 95 94 95
+0x25d5480 0x25d54f2 95 94 95
+0x25d53e0 0x25d5452 95 94 95
+0x25eb470 0x25eb489 22 21 22
+extents 9 distinct sources 7 size 2141
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 e9b11b9e972e212fc6527447c25b3f44f426318e4fcf7d2aecf657cb28186234 6ad24ceb6f99556a0f3aa22fcac840bf6c19e4b9e4ed3137798bfe76842eab73
+...........
+----------------------------------------------------------------------
+Ran 11 tests in 13.363s
+
+OK

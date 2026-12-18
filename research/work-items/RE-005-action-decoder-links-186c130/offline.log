@@ -1,0 +1,103 @@
+RE-005 #3912. Offline. Linux x86-64 node #115
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+Python 3.12.3
+capstone 5.0.7
+GNU objdump (GNU Binutils for Ubuntu) 2.42
+7a063108cfc63b4962f4704cc6217242996f8ebc4316618a3c9a94fdb11ee71b  research/work-items/RE-010-alt-action-deserializers/comparison.json
+45d7961dd26e7dd5d5f903325fbcba7eef78b9f0b167e3e4ff1c96620847d5b7  research/work-items/RE-010-alt-action-deserializers/bodies.bin
+f9a1bc644d84934a88f5525dfab519d6ab5a1072745a780bbb8b9804c8f06655  research/work-items/RE-010-alt-action-deserializers/harness/Cargo.lock
+First locked builds. CARGO_BUILD_JOBS=4 python3 -B "$d/extract.py" --build work/dec13/{24,16,5,4,3} (rust.build, extraction replayed separately)
+    Finished `release` profile [optimized] target(s) in 2m 46s
+    Finished `release` profile [optimized] target(s) in 1m 23s
+    Finished `release` profile [optimized] target(s) in 2m 15s
+    Finished `release` profile [optimized] target(s) in 1m 48s
+    Finished `release` profile [optimized] target(s) in 1m 02s
+cgu24.json 6eb4ee73fa83a6832913802571cdd661535122acefdfe06f12c1bd728eaccc50 108
+cgu16.json 2b3a3eb95db9b1c8fa8cb89937e651a70067dcd7c64ae49524f2d7abd7478f9a 112
+definitions16.json 742e9779f3d8659c6a4e6c01b9fde2ba748eea213284bf0094087e454e4cfe1d 62
+cgu5.json d8f39ea9008aa97c8470b963c2c9d6f6a8fd4d620bd879f454b31fce60f5e9f1 112
+definitions5.json 322ff7af9d13e5e2a9a88bbf49f23efe8aea5e5e8c1702d100b99e886c964be6 73
+cgu4.json 3a7896278dd347128b51b463d0d4f3d9ee07b2f5a4674cd9abc5eb1dacb140b5 168
+cgu3.json ce372a7783c0dbb2428a4a7b185dbb621fc21f8c2cfb2ab7d8ab9f9dbb5d7ad6 97
+python3 -B "$d/bodies.py" work/dec13/{24,16,5,4,3}
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 complete body and relocation matches 271 c6f66516777281eab8f0e46360465246a86eab393e479546b6416799865d95af
+Second locked builds, each in a fresh target dir. CARGO_BUILD_JOBS=4 python3 -B "$d/extract.py" --build work/repeat13/{24,16,5,4,3}
+    Finished `release` profile [optimized] target(s) in 1m 01s
+cgu24.json 6eb4ee73fa83a6832913802571cdd661535122acefdfe06f12c1bd728eaccc50 108
+    Finished `release` profile [optimized] target(s) in 58.71s
+cgu16.json 2b3a3eb95db9b1c8fa8cb89937e651a70067dcd7c64ae49524f2d7abd7478f9a 112
+definitions16.json 742e9779f3d8659c6a4e6c01b9fde2ba748eea213284bf0094087e454e4cfe1d 62
+    Finished `release` profile [optimized] target(s) in 58.59s
+cgu5.json d8f39ea9008aa97c8470b963c2c9d6f6a8fd4d620bd879f454b31fce60f5e9f1 112
+definitions5.json 322ff7af9d13e5e2a9a88bbf49f23efe8aea5e5e8c1702d100b99e886c964be6 73
+    Finished `release` profile [optimized] target(s) in 59.97s
+cgu4.json 3a7896278dd347128b51b463d0d4f3d9ee07b2f5a4674cd9abc5eb1dacb140b5 168
+    Finished `release` profile [optimized] target(s) in 59.29s
+cgu3.json ce372a7783c0dbb2428a4a7b185dbb621fc21f8c2cfb2ab7d8ab9f9dbb5d7ad6 97
+python3 -B "$d/drops.py" work/dec13/{16,5}
+drops.json fb3b6b569ba89bfef3f4c3dd136cf13154785b831b47a616e756e4eb2d431393
+python3 -B "$d/place.py" --register
+helper comparisons 318 qualified 158 distinct sites
+local drops 3 complete pages, rejected ['0x1c5f5f0', '0x1c5ebc0', '0x1c5eff5'] overridden 0x21db7e0
+predictions Counter({'direct': 253, 'got': 191, 'table': 49, 'bytes': 16, 'callee': 6, 'local_drop': 4})
+miss 0x180f630 351 direct 0x2651fa0 0x264a850
+miss 0x180f630 465 direct 0x2651fa0 0x264daa0
+miss 0x18a3bd0 299 direct 0x21db5b0 0x18a61c0
+miss 0x18a3bd0 421 direct 0x21d7520 0x18a51f0
+miss 0x21d2100 69 callee 0x15711c0 0x26f99a0
+miss 0x21d2100 225 callee 0x15711c0 0x26f99a0
+miss 0x21d2280 69 callee 0x1571050 0x26f9830
+miss 0x21d2280 185 callee 0x1571050 0x26f9830
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 {'count': 92, 'raw': 9, 'placed': Counter({'direct': 249, 'got': 191, 'table': 49, 'bytes': 16, 'local_drop': 4, 'callee': 2}), 'text': 42383, 'equal': [38132, 40097], 'remaining': 609, 'misses': 8}
+raw ['0x1844870', '0x184ae90', '0x18a66f0', '0x21d3750', '0x21d3810', '0x21d9f60', '0x21da430', '0x21da500', '0x21dbae0']
+comparison.json 4e93df59a104bb052b7bc65e02c06b37c9d624ce88fb0616c77e2fc3b49a2aef
+placed.bin e5811d8320566ce6b9ad45f5bdee7d5226e99c8f71fbb15cdb7d0a4298b4e931
+python3 -B "$d/place.py"
+helper comparisons 318 qualified 158 distinct sites
+local drops 3 complete pages, rejected ['0x1c5f5f0', '0x1c5ebc0', '0x1c5eff5'] overridden 0x21db7e0
+predictions Counter({'direct': 253, 'got': 191, 'table': 49, 'bytes': 16, 'callee': 6, 'local_drop': 4})
+miss 0x180f630 351 direct 0x2651fa0 0x264a850
+miss 0x180f630 465 direct 0x2651fa0 0x264daa0
+miss 0x18a3bd0 299 direct 0x21db5b0 0x18a61c0
+miss 0x18a3bd0 421 direct 0x21d7520 0x18a51f0
+miss 0x21d2100 69 callee 0x15711c0 0x26f99a0
+miss 0x21d2100 225 callee 0x15711c0 0x26f99a0
+miss 0x21d2280 69 callee 0x1571050 0x26f9830
+miss 0x21d2280 185 callee 0x1571050 0x26f9830
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 {'count': 92, 'raw': 9, 'placed': Counter({'direct': 249, 'got': 191, 'table': 49, 'bytes': 16, 'local_drop': 4, 'callee': 2}), 'text': 42383, 'equal': [38132, 40097], 'remaining': 609, 'misses': 8}
+raw ['0x1844870', '0x184ae90', '0x18a66f0', '0x21d3750', '0x21d3810', '0x21d9f60', '0x21da430', '0x21da500', '0x21dbae0']
+comparison.json 4e93df59a104bb052b7bc65e02c06b37c9d624ce88fb0616c77e2fc3b49a2aef
+placed.bin e5811d8320566ce6b9ad45f5bdee7d5226e99c8f71fbb15cdb7d0a4298b4e931
+objdump -d -Mintel --start-address=0x2416260 --stop-address=0x241652e artifacts/node/115/hl-node | grep -E "5ec8c8|5ec8e0|jmp +rax"
+ 24162e8:	48 8d 0d d9 65 1d fe 	lea    rcx,[rip+0xfffffffffe1d65d9]        # 5ec8c8 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x575bb68>
+ 24162f6:	ff e0                	jmp    rax
+ 241634b:	48 8d 0d 8e 65 1d fe 	lea    rcx,[rip+0xfffffffffe1d658e]        # 5ec8e0 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x575bb50>
+ 2416359:	ff e0                	jmp    rax
+objdump -d -Mintel --start-address=0x21da430 --stop-address=0x21da4bd artifacts/node/115/hl-node | grep -E "call|jmp"
+ 21da45a:	e9 71 7b 29 00       	jmp    2471fd0 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x38d6460>
+ 21da464:	e9 a7 02 00 00       	jmp    21da710 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x3b6dd20>
+ 21da470:	e8 fb 01 32 00       	call   24fa670 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x384ddc0>
+ 21da48d:	ff 25 0d 50 30 04    	jmp    QWORD PTR [rip+0x430500d]        # 64df4a0 <__register_atfork@plt+0xed910>
+ 21da4af:	ff 15 eb 4f 30 04    	call   QWORD PTR [rip+0x4304feb]        # 64df4a0 <__register_atfork@plt+0xed910>
+ 21da4b8:	e8 93 65 21 04       	call   63f0a50 <_Unwind_Resume@plt>
+readelf -Wr artifacts/node/115/hl-node | grep -E "000000000(64df508|64df4a0|64df4c0|64e0900|64dfed0|64df520) "
+00000000064df4a0  0000000000000008 R_X86_64_RELATIVE                         635de30
+00000000064df4c0  0000000000000008 R_X86_64_RELATIVE                         1680cab
+00000000064df520  0000000000000008 R_X86_64_RELATIVE                         1681da0
+00000000064dfed0  0000000000000008 R_X86_64_RELATIVE                         5c4f380
+00000000064e0900  0000000000000008 R_X86_64_RELATIVE                         5c54bd0
+00000000064df508  0000000700000006 R_X86_64_GLOB_DAT      0000000000000000 memcpy@GLIBC_2.14 + 0
+python3 -B -m unittest tests/test_alt_action_deserializers_115.py
+...........
+----------------------------------------------------------------------
+Ran 11 tests in 11.662s
+
+OK

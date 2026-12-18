@@ -1,0 +1,44 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+3.12.3 (main, Jun 19 2026, 12:46:00) [GCC 13.3.0] 5.0.7
+Linux x86_64
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+a842ce7a6b9fa291c4de7d02dd05104d56457fb34e2af6159b090bcd96f97f8c  tools/unwind_compare_115.py
+d0e245719151e784a0eba1c7dfe3e424362610797ce3b3c71516fc517da47bb2  tools/fde_extents.py
+0d7cae3c179fe300a9e8628a8792584e0bad3e82c95c95e2aaaa950c2c17e7e7  research/work-items/RE-010-alt-action-deserializers/rebuild.py
+f9a1bc644d84934a88f5525dfab519d6ab5a1072745a780bbb8b9804c8f06655  research/work-items/RE-010-alt-action-deserializers/harness/Cargo.lock
+7a063108cfc63b4962f4704cc6217242996f8ebc4316618a3c9a94fdb11ee71b  research/work-items/RE-010-alt-action-deserializers/comparison.json
+45d7961dd26e7dd5d5f903325fbcba7eef78b9f0b167e3e4ff1c96620847d5b7  research/work-items/RE-010-alt-action-deserializers/bodies.bin
+b507a8a7f89fa0e019c8708e2054792aaf539e6657588bd6da2f7712ddc37aab  research/work-items/RE-005-action-decoder-unwind-18a3bd0/unwind.py
+First object set, RE-005-action-decoder-links-186c130 work/dec13
+{"action": 23, "cleanup": 165, "distinct_target_bodies": 104, "distinct_unlinked_bodies": 100, "equal": 794, "fde_bytes": 6660, "lsda_bytes": 1668, "lsdas": 47, "negative_controls": 661, "outside_table": 11, "padding": 2, "sites": 251, "target_fdes": 104, "text_bytes": 44654, "zero_pad": 306}
+[('0x18a6ff0', ['equal', 'padding'])]
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 69d8ae0d53f5f397901dfa49eccba2b14237078dbe3db0306d638d8b7b107a9f
+Cached replay
+{"action": 23, "cleanup": 165, "distinct_target_bodies": 104, "distinct_unlinked_bodies": 100, "equal": 794, "fde_bytes": 6660, "lsda_bytes": 1668, "lsdas": 47, "negative_controls": 661, "outside_table": 11, "padding": 2, "sites": 251, "target_fdes": 104, "text_bytes": 44654, "zero_pad": 306}
+[('0x18a6ff0', ['equal', 'padding'])]
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 69d8ae0d53f5f397901dfa49eccba2b14237078dbe3db0306d638d8b7b107a9f
+Second object set, fresh target directories, work/check14
+    Finished `release` profile [optimized] target(s) in 58.51s
+cgu24.json 6eb4ee73fa83a6832913802571cdd661535122acefdfe06f12c1bd728eaccc50 108
+    Finished `release` profile [optimized] target(s) in 1m 10s
+cgu16.json 2b3a3eb95db9b1c8fa8cb89937e651a70067dcd7c64ae49524f2d7abd7478f9a 112
+definitions16.json 742e9779f3d8659c6a4e6c01b9fde2ba748eea213284bf0094087e454e4cfe1d 62
+    Finished `release` profile [optimized] target(s) in 1m 05s
+cgu5.json d8f39ea9008aa97c8470b963c2c9d6f6a8fd4d620bd879f454b31fce60f5e9f1 112
+definitions5.json 322ff7af9d13e5e2a9a88bbf49f23efe8aea5e5e8c1702d100b99e886c964be6 73
+    Finished `release` profile [optimized] target(s) in 1m 03s
+cgu4.json 3a7896278dd347128b51b463d0d4f3d9ee07b2f5a4674cd9abc5eb1dacb140b5 168
+    Finished `release` profile [optimized] target(s) in 1m 02s
+cgu3.json ce372a7783c0dbb2428a4a7b185dbb621fc21f8c2cfb2ab7d8ab9f9dbb5d7ad6 97
+{"action": 23, "cleanup": 165, "distinct_target_bodies": 104, "distinct_unlinked_bodies": 100, "equal": 794, "fde_bytes": 6660, "lsda_bytes": 1668, "lsdas": 47, "negative_controls": 661, "outside_table": 11, "padding": 2, "sites": 251, "target_fdes": 104, "text_bytes": 44654, "zero_pad": 306}
+[('0x18a6ff0', ['equal', 'padding'])]
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 69d8ae0d53f5f397901dfa49eccba2b14237078dbe3db0306d638d8b7b107a9f
+abe2af84675c91f4e8004aada24afb6d2d18fa9168ded590cebd866117a05f6f  research/work-items/RE-005-action-decoder-unwind-18a3bd0/objects.json
+69d8ae0d53f5f397901dfa49eccba2b14237078dbe3db0306d638d8b7b107a9f  research/work-items/RE-005-action-decoder-unwind-18a3bd0/comparison.json
+...........
+----------------------------------------------------------------------
+Ran 11 tests in 13.169s
+
+OK
+COMPLETE
