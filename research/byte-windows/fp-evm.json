@@ -15260,6 +15260,98 @@
           "relocations"
         ]
       }
+    },
+    {
+      "id": "node115-evm-block-json-22eb590",
+      "component": "evm",
+      "target": "node115",
+      "label": "StrRead JSON EvmBlock (0x22eb590)",
+      "start": 36615568,
+      "end": 36616600,
+      "target_body_sha256": "bf50dcce7a662d9e80bac9ad425147e357343ad90ff9d291a211903de4ed23a5",
+      "source": {
+        "path": "research/work-items/RE-011-evm-block-json-22eb590/bodies.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "length": 1032,
+        "body_sha256": "5b561cbd6c0fa568a50240a2e0a811751b9f1d482421dfc6e737f8f6d5ef4591"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Full #115 FDE, field call xrefs, rustc 1.95.0 STT_FUNC, CFI and literals",
+      "evidence": "research/work-items/RE-011-evm-block-json-22eb590/census.json",
+      "relocations": {
+        "path": "research/work-items/RE-011-evm-block-json-22eb590/census.json",
+        "pointer": [
+          "records",
+          0,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-evm-block-json-1f64de0",
+      "component": "evm",
+      "target": "node115",
+      "label": "StrRead JSON L1ToEvmNativeTokenTransfer (0x1f64de0)",
+      "start": 32919008,
+      "end": 32921430,
+      "target_body_sha256": "25ed0486f1d1fea04fddcd09e019a77fa3d04eba9e990bfa536ceb985742ad7a",
+      "source": {
+        "path": "research/work-items/RE-011-evm-block-json-22eb590/bodies.bin",
+        "encoding": "binary",
+        "offset": 1032,
+        "length": 2422,
+        "body_sha256": "73d739b63a7f88f4f420f602db87030def98b65b29141dc558d798fa1615ef4a"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Full #115 FDE, field call xrefs, rustc 1.95.0 STT_FUNC, CFI and literals",
+      "evidence": "research/work-items/RE-011-evm-block-json-22eb590/census.json",
+      "relocations": {
+        "path": "research/work-items/RE-011-evm-block-json-22eb590/census.json",
+        "pointer": [
+          "records",
+          1,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-evm-block-json-434b950",
+      "component": "evm",
+      "target": "node115",
+      "label": "BuildBlockContext::big (0x434b950)",
+      "start": 70564176,
+      "end": 70564252,
+      "target_body_sha256": "4afd8ee82a50e5c4bedf96cdaa9d4a93909e1986618d2bf546a3ed1fa1ca9599",
+      "source": {
+        "path": "research/work-items/RE-011-evm-block-json-22eb590/bodies.bin",
+        "encoding": "binary",
+        "offset": 3454,
+        "length": 76,
+        "body_sha256": "4afd8ee82a50e5c4bedf96cdaa9d4a93909e1986618d2bf546a3ed1fa1ca9599"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Full #115 FDE, field call xrefs, rustc 1.95.0 STT_FUNC, CFI and literals",
+      "evidence": "research/work-items/RE-011-evm-block-json-22eb590/census.json"
+    },
+    {
+      "id": "node115-evm-block-json-434b9a0",
+      "component": "evm",
+      "target": "node115",
+      "label": "BuildBlockContext::small (0x434b9a0)",
+      "start": 70564256,
+      "end": 70564332,
+      "target_body_sha256": "4157a7753d923d119a94fcf820539843c4f79011fea142c8274a81c5724164c7",
+      "source": {
+        "path": "research/work-items/RE-011-evm-block-json-22eb590/bodies.bin",
+        "encoding": "binary",
+        "offset": 3530,
+        "length": 76,
+        "body_sha256": "4157a7753d923d119a94fcf820539843c4f79011fea142c8274a81c5724164c7"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Full #115 FDE, field call xrefs, rustc 1.95.0 STT_FUNC, CFI and literals",
+      "evidence": "research/work-items/RE-011-evm-block-json-22eb590/census.json"
     }
   ]
 }
