@@ -27,10 +27,12 @@ Observed
 Inferred
 --------
 
-- The success payload is Option of an enum with a VecDeque of 32-byte rows owning a String and a
-  BTreeSet of String, with None for Main. A flat three-variant enum gives a different niche test
-  (548 B; offline.log).
-- Names, the second row field and the exact error type are stand-ins. The error model is the
+- The success payload is Option<L1Map<String, u64>> with None for Main. L1Map is the
+  ring-or-tree map of src/node115-info-margin-table-view (Ring(VecDeque<(K, V)>) or
+  Tree(BTreeMap<K, V>)). A flat three-variant enum gives a different niche test (548 B;
+  offline.log). A BTreeSet<String> in place of the tree compiles to the same bytes, so the value
+  type of the tree is not determined here beyond having no destructor.
+- Key and value types and the exact error type are stand-ins with the observed layout. The error model is the
   repository myinner ActionError (RE-015 batch 11), whose destructor binds to 0x29ec3c0 in this
   comparison. The five result types of
   [RE-012-info-result-unwind-115](../RE-012-info-result-unwind-115/README.md) stay in the harness as
