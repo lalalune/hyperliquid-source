@@ -283,6 +283,45 @@ def test_score_infinity_and_adjacent_threshold():
         assert predicate(obj(flag=1, scores=[score])) == want
 
 
+def test_needs_and_scores_shapes_refused():
+    # A three-byte bytes need element unpacks to (16, 0, 0), whose
+    # sum is 1; list/dict elements alias/spell the same triple.
+    for bad in (b"\x10\x00\x00", [16, 0, 0], {16: 0, 1: 0, 2: 0}):
+        try:
+            predicate(obj(needs=[bad] + [(0, 0, 0)] * 4))
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("need element shape accepted: %r" % (bad,))
+    for bad_needs in ({i: (0, 0, 0) for i in range(5)}, b"12345", "12345"):
+        try:
+            predicate({"needs": bad_needs, "flag": 0, "count": 0,
+                       "scores": []})
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("needs shape accepted: %r" % (bad_needs,))
+    # Bytes/dict scores would be scanned as byte values / by key:
+    # both spell a first score of 1, meeting the threshold.
+    for bad_scores in (b"\x01", {0: 1.0}, "1"):
+        try:
+            predicate({"needs": ZERO_NEEDS, "flag": 1, "count": 0, "scores": bad_scores})
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("scores shape accepted: %r" % (bad_scores,))
+    # Unread stays unread: a nonzero need returns before scores,
+    # a negative bound admits no index, and need ranges after an
+    # early nonzero return are never shape-checked.
+    assert predicate({"needs": [(16, 0, 0)] + [(0, 0, 0)] * 4,
+                      "scores": b"\x01"}) == 1
+    assert predicate({"needs": ZERO_NEEDS, "flag": 0, "count": 1,
+                      "scores": b"\x01"}) == 0
+    assert predicate(obj(needs=[(16, 0, 0), b"\x10\x00\x00"]
+                         + [(0, 0, 0)] * 3)) == 1
+    assert predicate({"needs": ZERO_NEEDS, "flag": 1, "count": 0, "scores": (1.0,)}) == 1
+
+
 def test_packet_files_present():
     for name in ("README.md", "records.json", "MANIFEST.sha256",
                  "verify.py", "export_excerpts.py", "census.py",
