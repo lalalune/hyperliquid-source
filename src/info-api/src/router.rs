@@ -372,6 +372,20 @@ fn canonical_rate_limit_ip(ip: IpAddr) -> IpAddr {
                     segments[7] as u8,
                 ));
             }
+            // A 6to4 address (`2002::/16`, RFC 3056) embeds the
+            // site's IPv4 address in bits 16..48, so a client
+            // reaching the limiter through its 6to4 relay and
+            // directly over IPv4 would otherwise hold two buckets
+            // and twice the budget by alternating spellings, the
+            // same split the NAT64/translated arms above close.
+            if segments[0] == 0x2002 {
+                return IpAddr::V4(Ipv4Addr::new(
+                    (segments[1] >> 8) as u8,
+                    segments[1] as u8,
+                    (segments[2] >> 8) as u8,
+                    segments[2] as u8,
+                ));
+            }
             // A Teredo address (`2001:0000::/32`, RFC 4380) carries
             // the client's external IPv4 address in the last 32
             // bits, XORed with all ones, so a client reaching the
@@ -822,6 +836,30 @@ mod tests {
             0.0,
         );
         assert_eq!(limited.status, HTTP_STATUS_TOO_MANY_REQUESTS);
+    }
+
+    #[test]
+    fn six_to_four_spelling_shares_the_plain_ipv4_bucket() {
+        // 2002:cb00:7107::/48 is the 6to4 prefix of 203.0.113.7.
+        let embedded: IpAddr = "2002:cb00:7107::1".parse().unwrap();
+        let plain: IpAddr = "203.0.113.7".parse().unwrap();
+        assert_eq!(canonical_rate_limit_ip(embedded), plain);
+        let mut limiter = InfoRequestRateLimiter::new(20, 60_000);
+        limiter
+            .check_and_record(UserIp(embedded), InfoRequestKind::Meta, 1_000, 0.0)
+            .unwrap();
+        // The plain spelling sees the 6to4 charge: one bucket, so a
+        // second Meta is over the 20 budget instead of opening a
+        // second bucket.
+        assert_eq!(limiter.used_weight(plain, 1_000), 20);
+        assert_eq!(limiter.entries.len(), 1);
+        assert!(limiter
+            .check_and_record(UserIp(plain), InfoRequestKind::Meta, 1_000, 0.0)
+            .is_err());
+        // A neighbouring prefix that merely resembles 6to4 keeps
+        // its own IPv6 bucket.
+        let other: IpAddr = "2003:cb00:7107::1".parse().unwrap();
+        assert_eq!(canonical_rate_limit_ip(other), other);
     }
 
     #[test]
