@@ -135,6 +135,10 @@ def call_target(data, va):
 
 # Derived encoder: built only from the bound rules above.
 def enc_array_len(n):
+    # The native length is a usize read into the u32 array32 marker; a bool
+    # or int subclass is not that word and must not be encoded as one.
+    if type(n) is not int or not 0 <= n < 1 << 32:
+        raise ValueError('invalid array length')
     if n < 0x10:
         return bytes([0x90 | n])
     if n < 0x10000:
@@ -143,6 +147,10 @@ def enc_array_len(n):
 
 
 def enc_uint(v):
+    # The element index is a native u64; reject bool/subclass/float and
+    # out-of-range values instead of inventing a marker or overflowing.
+    if type(v) is not int or not 0 <= v < 1 << 64:
+        raise ValueError('invalid uint value')
     if v < 0x80:
         return bytes([v])
     if v < 0x100:
