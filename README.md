@@ -70,21 +70,21 @@ masking linked addresses. Another 11.9 MB is not yet assigned to a module or a m
 | [Fees and volume](docs/COMPONENTS.md#fees) | **82%** | 380 of 409 | 439 KB |
 | [Assets and fixed-point quantities](docs/COMPONENTS.md#assets) | **82%** | 709 of 770 | 759 KB |
 | [Vaults and subaccounts](docs/COMPONENTS.md#vaults) | **81%** | 259 of 289 | 373 KB |
-| [Action dispatch and handlers](docs/COMPONENTS.md#action-dispatch) | **81%** | 630 of 690 | 798 KB |
+| [Action dispatch and handlers](docs/COMPONENTS.md#action-dispatch) | **81%** | 637 of 697 | 800 KB |
 | [HyperEVM execution](docs/COMPONENTS.md#evm) | **80%** | 506 of 564 | 1,103 KB |
 | [Remaining L1 state helpers](docs/COMPONENTS.md#l1-shared) | **79%** | 558 of 605 | 811 KB |
 | [Storage and snapshots](docs/COMPONENTS.md#storage) | **78%** | 113 of 139 | 105 KB |
 | [Bridge and withdrawals](docs/COMPONENTS.md#bridge) | **78%** | 336 of 374 | 374 KB |
 | [Network transport](docs/COMPONENTS.md#transport) | **76%** | 224 of 244 | 162 KB |
-| [Foundation utilities](docs/COMPONENTS.md#foundation) | **73%** | 5,826 of 6,503 | 5,983 KB |
+| [Foundation utilities](docs/COMPONENTS.md#foundation) | **73%** | 5,827 of 6,503 | 5,983 KB |
 | [DEX registry](docs/COMPONENTS.md#dex-registry) | **70%** | 609 of 730 | 939 KB |
-| [Block execution and state](docs/COMPONENTS.md#abci) | **68%** | 2,120 of 2,341 | 1,136 KB |
+| [Block execution and state](docs/COMPONENTS.md#abci) | **68%** | 2,120 of 2,339 | 1,134 KB |
 | [Clearinghouses and risk](docs/COMPONENTS.md#risk) | **68%** | 860 of 978 | 699 KB |
 | [Order books and matching](docs/COMPONENTS.md#orderbook) | **67%** | 1,142 of 1,307 | 1,857 KB |
 | [EVM JSON-RPC](docs/COMPONENTS.md#evm-rpc) | **63%** | 147 of 167 | 261 KB |
 | [Info API](docs/COMPONENTS.md#info-api) | **44%** | 532 of 655 | 508 KB |
-| [Consensus](docs/COMPONENTS.md#consensus) | **43%** | 667 of 777 | 626 KB |
-| [Exchange orchestration](docs/COMPONENTS.md#exchange) | **41%** | 713 of 1,050 | 2,300 KB |
+| [Consensus](docs/COMPONENTS.md#consensus) | **43%** | 667 of 776 | 626 KB |
+| [Exchange orchestration](docs/COMPONENTS.md#exchange) | **41%** | 713 of 1,047 | 2,299 KB |
 | [Node runtime and gossip](docs/COMPONENTS.md#node-runtime) | **32%** | 736 of 1,006 | 1,325 KB |
 
 These percentages measure matching code, not tested behavior. Totals can change as functions are assigned.
