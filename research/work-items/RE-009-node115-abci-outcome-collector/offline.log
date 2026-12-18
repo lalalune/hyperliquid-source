@@ -1,0 +1,27 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+3.12.3 5.0.7
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+rustc +1.95.0 --edition=2024 -Awarnings -O -Clto=thin -Coverflow-checks=yes --emit=obj -Ccodegen-units=3 --crate-name=collect17 -Cllvm-args=-threads=2 collect17.rs
+ownership and order passed at opt-level 0
+ownership and order passed at opt-level 3
+same-size FDEs 1 hits ['0x236eaa0']
+0x236eaa0 2483 raw 2302 qualified 2283 placed 2483 edges 50 unwind ['cfa', 'personality']
+0x244c950 938 raw 906 qualified 906 placed 938 edges 8 unwind ['personality']
+0x24feb30 337 raw 321 qualified 321 placed 337 edges 4 unwind []
+0x2303a90 183 raw 173 qualified 171 placed 183 edges 3 unwind []
+0x2302b90 96 raw 90 qualified 88 placed 96 edges 2 unwind []
+0x2300ff0 96 raw 90 qualified 88 placed 96 edges 2 unwind []
+0x2308440 263 raw 236 qualified 231 placed 263 edges 8 unwind ['personality']
+0x231e050 142 raw 130 qualified 130 placed 142 edges 3 unwind []
+0x231dc90 233 raw 217 qualified 217 placed 233 edges 4 unwind []
+rejected no capture 2467 afb816e63c532369b54ba85f82edccc1e7de67452a9a08d88efdec38af18cd62
+rejected default drop 2451 ccf0c1124e50b87078aad41d3ec6b4aaf2b9efa0828f617c4dc7c502190d8ae6
+rejected 56-byte item 2483 d4c1c3a1af7a293d682045cfe068ac99e744dec719e04de105b6da4dd4b6dc3b
+bodies.bin 093b3a5775bf1df8fcaf02ae0da5539e068da1ca229d3958ae061faf8f6ec5b5
+census.json 7771bea3e1aba770281dd4d34e303fd26d84d38412952c6a7877baa1524925e6
