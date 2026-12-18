@@ -7,8 +7,8 @@ We're rebuilding Hyperliquid's Linux x86-64 node, release #115, as open-source R
 
 Updated hourly from `research/progress.json` and `research/catalogue/byte-coverage.json` at 2026-12-18 23:16 UTC on [`46381636e5`](https://github.com/lalalune/hyperliquid-source/commit/46381636e50ceee19f5fe5f5b00cd6793df2e06d). History: [tracker packet](research/work-items/RE-001-node115-swarm-progress-tracker/history.tsv).
 
-- **Acceptance gates: 70/92 (76.09%).** The open gate of every component is `identity`. 0/23 components are complete.
-- **Byte identity of #115 `.text`: 64,523,416/83,719,936 bytes raw-equal (77.071%)**, +163,730 bytes since the previous update. Compared bytes: 67,299,616 (80.387%).
+- **Acceptance gates: 70/92 (76.09%).** 1/23 components are complete. Open gates: `identity` in 22.
+- **Raw-equal bytes of #115 `.text` in registered windows: 64,523,416/83,719,936 bytes (77.071%)**, +163,730 bytes since the previous update. Compared bytes: 67,299,616 (80.387%).
 - Unwind starts with a comparison window: 125,694/135,313 (92.89%). Commits on `main` in the last hour: 134.
 
 Byte figures include open-source dependency windows; see the generated tables below for the first-party split. A raw-equal percentage over registered windows is not a full-component denominator.
@@ -93,9 +93,46 @@ See the [detailed progress tables](docs/PROGRESS.md) for gates, libraries and by
 
 ## What works today
 
-- **Works offline:** [the node](src/hl-node/README.md) builds from source, restores its own checkpoints, replays local blocks and serves local API requests.
-- **Not working yet:** it can't join the live network, sync with a real node or sign. Its state root can't be compared with the original's.
-- **Partly tested:** behavior tests cover selected functions, not whole modules.
+Reviewed module by module against `main` on 2026-12-18.
+
+- **Runs offline:** [the node](src/hl-node/README.md) builds from source against a fully vendored Cargo lockfile. It restores its own checkpoints, which are LZ4 and bincode files plus a native RocksDB EVM store. It replays locally built blocks of signed #115 actions after signer recovery and nonce and expiry checks. Separate node processes can sync over loopback using #115's GossipRpc and AbciStream framing. It serves `/health`, about 20 `/info` request types and current-height `/evm` reads.
+- **Not working yet:** it can't join the live network, sync with a real node, sign, or read #115 checkpoints. 9 of its 14 #115 subcommands only validate their arguments. Its state root is local, so it can't be compared with the original's.
+- **Delivery requirements: 3 of 9 met.** These are source and license closure, the integrated executable and Docker delivery. All three were approved on 2026-12-17, before native RocksDB joined the build, and haven't been re-run since. CI checks the node's lockfile but doesn't build or test it.
+- **Matched isn't identical:** the "code matched" figures above mean equal to #115 once linked addresses are masked. Only about a fifth of first-party function windows are byte-for-byte equal (4,792 of 22,508 on 2026-12-18). Every module except global configuration still has known functions with no comparison.
+- **Partly tested:** behavior tests emulate a sample of each module's #115 functions, typically 12 to 16 functions per module, not whole modules.
+
+<details>
+<summary><strong>Module review</strong></summary>
+
+Every module except global configuration has passed three of its four gates. The open gate is `identity`, and deciding it needs a full function count, which only serialization and global configuration declare so far. That's why the tracker above reports 70/92 gates while the generated estimate counts 31 of 102 milestones.
+
+| Module | Matched code | In the running node |
+| --- | --- | --- |
+| Foundation utilities | 5,937 functions after masking, 254 byte-equal; about 540 known functions not compared | `node115-base` time, guards, short strings and addresses |
+| Serialization fork | All 192 functions in its declared scope, 103 byte-equal | `bincode-fork` for the node's own record formats, not #115's |
+| Storage and snapshots | 126 functions, 39 byte-equal | Data-directory and RocksDB handling; writes its own checkpoint format |
+| Network transport | 240 functions; 5 core async TCP polls not yet aligned | LZ4 checkpoints and loopback sync only |
+| Consensus | 45% of known code; 474 candidate functions have no owner | Signer recovery only; no consensus protocol runs |
+| Node runtime and gossip | 32% of known code, the lowest | CLI, offline startup, gossip overrides, checkpoints, loopback sync |
+| Block execution and state | 2,156 functions, 513 byte-equal; 635 residual extents not compared | Apply guards, LtHash and a local reduction-tree root |
+| Action wire and signing | 4,028 functions; 874 have no owner | Signed-batch decoding, signer recovery, nonce and expiry checks |
+| Action dispatch and handlers | 658 functions, 29 byte-equal; router emulation passes 1,520 of 1,520 vectors | Its own planner, not #115's 92-arm router |
+| Exchange orchestration | 42% of known code, mostly serializers | Perp trading and funding; no liquidation, borrow-lend, spot or oracle paths |
+| Order books and matching | 1,185 functions, mostly serializers; core matching has no comparison window | Local order books for replay |
+| Clearinghouses and risk | 873 functions | Spot and margin checks; liquidation only in tests |
+| Assets and fixed-point quantities | 747 functions, 120 byte-equal | Asset and quantity handling |
+| Fees and volume | 392 functions; 8 size mismatches open | Fee tiers, fill volume, builder fees |
+| Vaults and subaccounts | 259 functions, mostly serializers; core vault routines only emulated | Vault and sub-account actions, with refusals for positioned vaults |
+| Bridge and withdrawals | 336 of 373 known functions | Deposit and withdrawal votes, `withdraw3` |
+| HyperEVM execution | 529 functions | A separate clean-room EVM that only tests drive; replay runs no EVM transactions |
+| Staking and validator lifecycle | 736 functions, mostly serializers and drop code | Deposits, delegation, validator changes, epochs; no rewards or governance |
+| DEX registry | 622 functions; 117 known functions not compared | Main DEX only; HIP-3 actions don't run |
+| Remaining L1 state helpers | 562 functions, 49 byte-equal | Chain, decimal, nonce and agent helpers |
+| Info API | 50% of known code | About 20 `/info` request types from local state |
+| EVM JSON-RPC | 154 functions; the core handler bodies aren't compared | Current-height code, storage, nonce and digest reads |
+| Global configuration | All 45 functions, 38 byte-equal; all four gates passed | Constants and data tables |
+
+</details>
 
 See the [delivery requirements](docs/SCOPE.md#source-built-network-node) and the [task queue](docs/TASKS.md) for what's left.
 

@@ -103,6 +103,17 @@ def main():
                       make_record([False] * 10, ["x"] * 10)),
                   "non-integer heap capacity rejected")
 
+    # Inline is an exact bool: truthy "false" leaked every heap
+    # buffer, falsy [] freed an inline SSO buffer.
+    for bad in ("false", 1, [], None):
+        expect_raises(
+            ValueError,
+            lambda bad=bad: dispose_record_strings(
+                make_record([bad] * 10)),
+            "non-bool inline flag rejected")
+    check(dispose_record_strings(make_record([True] * 10)) == [],
+          "genuine inline still frees nothing")
+
     print("%d checks pass" % CHECKS[0])
 
 

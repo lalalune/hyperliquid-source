@@ -352,5 +352,21 @@ class ExactTypeContextResultTest(unittest.TestCase):
         self.assertEqual(evidence.buffer_route(100, 90, 10), 'fallback')
 
 
+class ExactBucketConstantsTest(unittest.TestCase):
+    def test_roll_bucket_requires_exact_int_constants(self):
+        class FakeMultiplier(int):
+            def __rmul__(self, other):
+                return 1 << 200
+        with self.assertRaises(ValueError):
+            evidence.roll_bucket(20001, 1 << 64, 0, 10000.0)
+        with self.assertRaises(ValueError):
+            evidence.roll_bucket(20001, FakeMultiplier(1), 0, 10000)
+        with self.assertRaises(ValueError):
+            evidence.roll_bucket(20001, 1 << 64, True, 10000)
+        self.assertEqual(evidence.roll_bucket(20001, 1 << 64, 0, 10000), 200000000)
+        self.assertEqual(evidence.sink_admission(0, 20001, 0, 1 << 64, 0, 10000),
+                         ('roll', 200000000))
+
+
 if __name__ == '__main__':
     unittest.main()

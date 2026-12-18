@@ -63,8 +63,18 @@ def _signed32(value, name="field1440"):
     return value - (1 << 32) if value >= (1 << 31) else value
 
 
+def _check_out(out):
+    # `out` is the one-element list modelling the store pointer:
+    # validate it before invoking any callee, so a tuple/dict/
+    # wrong-length sink cannot run the slot/target/refresh side
+    # effect and only then crash (or silently alias) on the store.
+    if type(out) is not list or len(out) != 1:
+        raise ValueError("out must be a one-element list")
+
+
 def virtual_getter(out, obj):
     """Getter 0x5eeb220: *out = low_byte(virtual_slot_0x478(obj))."""
+    _check_out(out)
     slot = obj["vptr"]["slot478"]
     out[0] = _exact_int(slot(obj), "slot478 result") & 0xFF
     return 1
@@ -72,6 +82,7 @@ def virtual_getter(out, obj):
 
 def delegating_getter(outer, out, target):
     """Getter 0x5eeb3a0 via stub 0x5d8c9c0: *out = target([member + 0x28])."""
+    _check_out(out)
     member = outer["field788"]
     out[0] = _u64(target(member["field28"]))
     return 1
@@ -79,6 +90,12 @@ def delegating_getter(outer, out, target):
 
 def refresh_field_getter(out, obj, refresh):
     """Getter 0x5eeb3c0: refresh(obj + 0x700); *out = sign_extend32([obj + 0x1440])."""
-    refresh(obj["field700"])
+    _check_out(out)
+    # Both fields must exist before refresh runs; the +0x1440
+    # value itself is still read (and validated) after refresh,
+    # preserving the native refresh-then-read order.
+    refresh_arg = obj["field700"]
+    obj["field1440"]
+    refresh(refresh_arg)
     out[0] = _signed32(obj["field1440"])
     return 1

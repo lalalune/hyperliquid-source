@@ -14,13 +14,27 @@ def read(path):
         return r.stdout if r.returncode == 0 else None
     try: return open(path).read()
     except OSError: return None
+def malformed(path, what):
+    print(f'byte_window_overlaps: {path} {what}', file=sys.stderr)
+    sys.exit(2)
 def files(index):
     # The index's "shards" list is the registry: every other tool
     # (byte_windows_io, vaults_registry_i3925, registry_loss) reads
     # exactly those files. Globbing the shard directory instead
     # counts stale shard files the index no longer lists (false
     # overlaps) and misses a listed shard outside that directory.
-    shards = index.get('shards', []) if isinstance(index, dict) else []
+    # A registry whose shape is not the documented one (a dict
+    # index, a list of shard paths, lists of window records) is
+    # malformed, never a clean report: reading a dict "windows"
+    # value as its keys, or a string "shards" value as single
+    # characters, silently dropped every window it held.
+    if not isinstance(index, dict):
+        malformed('research/byte-windows.json', 'index is not an object')
+    shards = index.get('shards', [])
+    if not isinstance(shards, list) or not all(
+            isinstance(shard, str) for shard in shards):
+        malformed('research/byte-windows.json',
+                  '"shards" is not a list of paths')
     seen = {'research/byte-windows.json'}
     out = ['research/byte-windows.json']
     for shard in shards:
@@ -54,16 +68,27 @@ for p in paths:
         print(f'byte_window_overlaps: {p} listed but not readable', file=sys.stderr)
         sys.exit(2)
     d = json.loads(t)
-    records = list(d.get('windows', [])) if isinstance(d, dict) else []
-    if isinstance(d, dict):
-        for x in d.get('data_windows', []):
-            if isinstance(x, dict):
-                x = {**x, 'start': x.get('address'),
-                     'end': x.get('address', 0) + x.get('size', 0)
-                     if type(x.get('address')) is int and type(x.get('size')) is int else None}
-            records.append(x)
+    if not isinstance(d, dict):
+        malformed(p, 'registry is not an object')
+    records = d.get('windows', [])
+    if not isinstance(records, list):
+        malformed(p, '"windows" is not a list of records')
+    records = list(records)
+    data_windows = d.get('data_windows', [])
+    if not isinstance(data_windows, list):
+        malformed(p, '"data_windows" is not a list of records')
+    for x in data_windows:
+        if isinstance(x, dict):
+            x = {**x, 'start': x.get('address'),
+                 'end': x.get('address', 0) + x.get('size', 0)
+                 if type(x.get('address')) is int and type(x.get('size')) is int else None}
+        records.append(x)
     for x in records:
-        if not isinstance(x, dict) or x.get('target') != 'node115': continue
+        if not isinstance(x, dict):
+            malformed(p, 'window record is not an object')
+        if x.get('target') != 'node115': continue
+        if 'id' not in x:
+            malformed(p, 'node115 window record has no id')
         start, end = x.get('start'), x.get('end')
         # An inverted or empty window (end <= start) can never
         # overlap anything in the sweep below, so it read as a

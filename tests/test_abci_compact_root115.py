@@ -40,8 +40,10 @@ class CompactRootEvidenceTests(unittest.TestCase):
         subject.verify_digest(self.data)
         altered = bytearray(self.data)
         altered[128] ^= 1
+        # Exact bytes, so the hash comparison (not the type guard)
+        # is what rejects the one-bit mutation.
         with self.assertRaises(ValueError):
-            subject.verify_digest(altered)
+            subject.verify_digest(bytes(altered))
 
     def test_verify_digest_requires_exact_data_and_expected(self):
         class FakeBytes(bytes):
@@ -112,6 +114,21 @@ class CompactRootEvidenceTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             subject.ensure_no_fde_overlap(chosen, [chosen, {'start': 9, 'end': 11}])
 
+    def test_ensure_no_fde_overlap_requires_exact_int_range(self):
+        class FakeInt(int):
+            pass
+        chosen = {'start': 10, 'end': 20}
+        subject.ensure_no_fde_overlap(chosen, [chosen, {'start': 20, 'end': 25}])
+        for bad_chosen, others in [
+                ({'start': FakeInt(10), 'end': 20}, [{'start': 20, 'end': 25}]),
+                ({'start': 10, 'end': 20.0}, [{'start': 20, 'end': 25}]),
+                (chosen, [{'start': 20.0, 'end': 25}]),
+                (chosen, [{'start': 20, 'end': FakeInt(25)}]),
+                (chosen, [{'start': float('nan'), 'end': 25}]),
+                (chosen, [{'start': 20, 'end': True}])]:
+            with self.assertRaises(ValueError):
+                subject.ensure_no_fde_overlap(bad_chosen, [bad_chosen] + others)
+
     def test_selected_direct_transfers_and_each_bad_displacement(self):
         for name, site, opcode, target in subject.TRANSFERS:
             with self.subTest(name=name):
@@ -119,6 +136,30 @@ class CompactRootEvidenceTests(unittest.TestCase):
                 broken = self.patched(site + len(raw) - 1, bytes([raw[-1] ^ 1]))
                 with self.assertRaises(ValueError):
                     subject.checked_transfer(broken, site, opcode, target)
+
+    def test_transfer_requires_exact_addr_and_expectations(self):
+        class FakeInt(int):
+            pass
+        class FakeStr(str):
+            pass
+        raw = b'\xe8\x00\x00\x00\x00'
+        read = lambda addr, length: raw[:length]
+        self.assertEqual(subject.direct_transfer(read, 0x100),
+                         ('call', 0x105, raw))
+        self.assertEqual(subject.checked_transfer(read, 0x100, 'call', 0x105),
+                         ('call', 0x105, raw))
+        for bad in (FakeInt(0x100), True, 256.0):
+            with self.subTest(addr=type(bad).__name__):
+                with self.assertRaises(ValueError):
+                    subject.direct_transfer(read, bad)
+        for site, op, target in ((FakeInt(0x100), 'call', 0x105),
+                                 (0x100, FakeStr('call'), 0x105),
+                                 (0x100, 'call', FakeInt(0x105)),
+                                 (0x100, 'call', True)):
+            with self.assertRaises(ValueError):
+                subject.checked_transfer(read, site, op, target)
+        with self.assertRaises(ValueError):
+            subject.checked_transfer(read, 0x100, 'jmp', 0x105)
 
     def test_bad_transfer_opcode_rejected(self):
         with self.assertRaises(ValueError):
@@ -135,6 +176,26 @@ class CompactRootEvidenceTests(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     subject.require_bytes(changed, site, raw)
 
+    def test_require_bytes_requires_exact_expected(self):
+        class FakeBytes(bytes):
+            pass
+        read = lambda addr, length: b'abc'[:length]
+        self.assertEqual(subject.require_bytes(read, 0x100, b'abc'), b'abc')
+        for bad in (FakeBytes(b'abc'), bytearray(b'abc'), 'abc'):
+            with self.subTest(expected=type(bad).__name__):
+                with self.assertRaises(ValueError):
+                    subject.require_bytes(read, 0x100, bad)
+        class FakeEq(bytes):
+            def __eq__(self, other):
+                return True
+        for bad_actual in (FakeEq(b'xyz'), bytearray(b'abc')):
+            with self.assertRaises(ValueError):
+                subject.require_bytes(lambda a, n, v=bad_actual: v, 0x100, b'abc')
+        with self.assertRaises(ValueError):
+            subject.require_bytes(read, 0x100, b'abd')
+        with self.assertRaises(ValueError):
+            subject.require_bytes(read, 0x100, b'')
+
     def test_rip_reference_and_opcode_corruption(self):
         target, raw = subject.rip_target(self.read, 0x5a6ce58, b'\x48\x8d\x0d')
         self.assertEqual(target, 0x64b8a00)
@@ -149,12 +210,66 @@ class CompactRootEvidenceTests(unittest.TestCase):
                'offset': 0, 'size': len(data)}
         return data, [sec]
 
+    def test_rip_target_and_immediate_require_exact_opcode(self):
+        class FakeBytes(bytes):
+            pass
+        class FakeInt(int):
+            pass
+        class FakeStr(str):
+            pass
+        raw = b'\x48\x8d\x0d\x00\x00\x00\x00'
+        read = lambda addr, length: raw[:length]
+        self.assertEqual(subject.rip_target(read, 0x100, b'\x48\x8d\x0d'),
+                         (0x107, raw))
+        self.assertEqual(subject.immediate(read, 0x100, b'\x48\x8d\x0d', '<i'),
+                         (0, raw))
+        for bad in (FakeBytes(b'\x48\x8d\x0d'), bytearray(b'\x48\x8d\x0d')):
+            with self.subTest(opcode=type(bad).__name__):
+                with self.assertRaises(ValueError):
+                    subject.rip_target(read, 0x100, bad)
+                with self.assertRaises(ValueError):
+                    subject.immediate(read, 0x100, bad, '<i')
+        with self.assertRaises(ValueError):
+            subject.rip_target(read, FakeInt(0x100), b'\x48\x8d\x0d')
+        with self.assertRaises(ValueError):
+            subject.immediate(read, 0x100, b'\x48\x8d\x0d', FakeStr('<i'))
+        with self.assertRaises(ValueError):
+            subject.rip_target(read, 0x100, b'\x48\x8d\x05')
+
+    def test_rip_target_and_immediate_reject_empty_opcode(self):
+        raw = b'\x48\x8d\x0d\x00\x00\x00\x00'
+        read = lambda addr, length: raw[:length]
+        self.assertEqual(subject.rip_target(read, 0x100, b'\x48\x8d\x0d'), (0x107, raw))
+        with self.assertRaises(ValueError):
+            subject.rip_target(read, 0x100, b'')
+        with self.assertRaises(ValueError):
+            subject.immediate(read, 0x100, b'', '<i')
+        with self.assertRaises(ValueError):
+            subject.immediate(read, 0x100, b'\x48\x8d\x0d', 'x')
+
     def test_relocation_positive_and_bad_type(self):
         data, secs = self.relocation_fixture((0x1234, 8, 0x5678))
         self.assertEqual(subject.relative_relocations(data, secs, [0x1234])[0x1234][0], 0x5678)
         data, secs = self.relocation_fixture((0x1234, 1, 0x5678))
         with self.assertRaises(ValueError):
             subject.relative_relocations(data, secs, [0x1234])
+
+    def test_relocations_and_lsda_require_exact_bytes_data(self):
+        class FakeBytes(bytes):
+            pass
+        data, secs = self.relocation_fixture((0x1234, 8, 0x5678))
+        self.assertEqual(subject.relative_relocations(data, secs, [0x1234])[0x1234][0],
+                         0x5678)
+        ldata, lsecs, fde = self.lsda_fixture(b'\xff\xff\x01\x04\x02\x05\x10\x00')
+        self.assertEqual(subject.parse_lsda(ldata, lsecs, fde)[0][1], 0x102)
+        for bad in (FakeBytes(data), bytearray(data)):
+            with self.subTest(data=type(bad).__name__):
+                with self.assertRaises(ValueError):
+                    subject.relative_relocations(bad, secs, [0x1234])
+        for bad in (FakeBytes(ldata), bytearray(ldata)):
+            with self.subTest(data=type(bad).__name__):
+                with self.assertRaises(ValueError):
+                    subject.parse_lsda(bad, lsecs, fde)
 
     def test_relocation_duplicate_missing_and_truncated(self):
         data, secs = self.relocation_fixture((0x1234, 8, 1), (0x1234, 8, 2))
@@ -176,17 +291,46 @@ class CompactRootEvidenceTests(unittest.TestCase):
         self.assertEqual((rows[-1][2], rows[-1][3]), (0x370, 0x3908))
 
     def test_capture_opcode_truncation_and_slot_corruption(self):
-        raw = bytearray(self.read(0x4e34d06, 0x4e35155 - 0x4e34d06))
+        # parse_captures requires exact bytes, so each corrupted copy is
+        # converted back to bytes and pinned to the check it targets
+        # rather than the type guard.
+        raw = bytes(self.read(0x4e34d06, 0x4e35155 - 0x4e34d06))
+        self.assertEqual(len(subject.parse_captures(raw)), 74)
         broken = bytearray(raw)
         broken[23] ^= 1
-        with self.assertRaises(ValueError):
-            subject.parse_captures(broken)
+        with self.assertRaisesRegex(ValueError, 'unsupported capture instruction'):
+            subject.parse_captures(bytes(broken))
         broken = bytearray(raw)
         broken[23 + 11] ^= 8
-        with self.assertRaises(ValueError):
-            subject.parse_captures(broken)
-        with self.assertRaises(ValueError):
+        with self.assertRaisesRegex(ValueError, 'capture stack slots not contiguous'):
+            subject.parse_captures(bytes(broken))
+        with self.assertRaisesRegex(ValueError, 'invalid first capture'):
             subject.parse_captures(raw[:-1])
+
+    def test_captures_require_exact_raw_and_start(self):
+        class FakeBytes(bytes):
+            pass
+        class FakeInt(int):
+            pass
+        base = 0x128
+        raw = bytearray(b'\x49\x8d\x87' + struct.pack('<I', 0)
+                        + b'\x4c\x89\xbc\x24' + struct.pack('<I', base)
+                        + b'\x48\x89\x84\x24' + struct.pack('<I', base + 8))
+        for index in range(2, 74):
+            raw += (b'\x49\x8d\x87' + struct.pack('<I', index)
+                    + b'\x48\x89\x84\x24' + struct.pack('<I', base + index * 8))
+        raw = bytes(raw)
+        start = 0x4e35155 - len(raw)
+        rows = subject.parse_captures(raw, start)
+        self.assertEqual((len(rows), rows[0][2], rows[-1][2]), (74, base, base + 73 * 8))
+        for bad in (FakeBytes(raw), bytearray(raw)):
+            with self.subTest(raw=type(bad).__name__):
+                with self.assertRaises(ValueError):
+                    subject.parse_captures(bad, start)
+        for bad in (FakeInt(start), float(start)):
+            with self.subTest(start=type(bad).__name__):
+                with self.assertRaises(ValueError):
+                    subject.parse_captures(raw, bad)
 
     def test_descriptor_count_stride_and_corruption(self):
         raw = bytearray(self.read(0x4e35173, 0x4e352fd - 0x4e35173))
@@ -198,6 +342,17 @@ class CompactRootEvidenceTests(unittest.TestCase):
             subject.parse_descriptor_stores(broken)
         with self.assertRaises(ValueError):
             subject.parse_descriptor_stores(raw[:-1])
+
+    def test_parse_descriptor_stores_requires_exact_int_start(self):
+        class FakeInt(int):
+            pass
+        raw = b''.join(b'\x4c\x89\xa0' + (i * 24).to_bytes(4, 'little', signed=True) for i in range(59))
+        self.assertEqual(subject.parse_descriptor_stores(bytearray(raw), 0x1000)[0],
+                         (0, 0x1000, 0))
+        self.assertEqual(len(subject.parse_descriptor_stores(raw)), 59)
+        for bad in (FakeInt(0x1000), 4096.0, True):
+            with self.assertRaises(ValueError):
+                subject.parse_descriptor_stores(raw, bad)
 
     def test_pointer_copy_boundaries(self):
         self.assertEqual(subject.map_copy(0xf8, 0x80, 0, 0xb8, 8), 0x78)
@@ -218,6 +373,41 @@ class CompactRootEvidenceTests(unittest.TestCase):
             subject.project_parent_owner(dict(fields, parent_copy_size_3=0x10))
         with self.assertRaises(ValueError):
             subject.project_parent_owner(dict(fields, parent_return_load_stack=0x40))
+
+    def test_track_projection_requires_exact_geometry(self):
+        class FakeInt(int):
+            pass
+        class FakeStr(str):
+            pass
+        copies = {'gate_mix_first': (0x110, 0x40, 16), 'gate_out_mix_first': (0x40, 0x40, 16),
+                  'wrapper_out_mix_first': (0x108, 0x40, 16),
+                  'callback_mix_first': (0x2f8, 0x40, 16), 'record_mix_first': (0x40, 0x2b8, 16)}
+        args = (copies, 0xd0, 0xc8, 0x2b8, 0x40, 16, 'mix_first')
+        self.assertEqual(subject.track_projection(*args), 0)
+        for i, bad in [(1, FakeInt(0xd0)), (2, FakeInt(0xc8)), (3, FakeInt(0x2b8)),
+                       (4, FakeInt(0x40)), (5, True), (5, 16.0), (6, FakeStr('mix_first'))]:
+            changed = list(args); changed[i] = bad
+            with self.assertRaises(ValueError):
+                subject.track_projection(*changed)
+
+    def test_project_parent_owner_requires_exact_int_fields(self):
+        class FakeInt(int):
+            pass
+        fields = {'parent_return_saved_stack': 0x48,
+                  'parent_return_load_stack': 0x48,
+                  'parent_pointer_stage_stack': 0x100,
+                  'parent_owner_slot': 0x500}
+        for i, (source, destination) in enumerate(
+                [(0x100, 0x200), (0x200, 0x300), (0x300, 0x400), (0x400, 0x500)], 1):
+            fields['parent_copy_source_' + str(i)] = source
+            fields['parent_copy_destination_' + str(i)] = destination
+            fields['parent_copy_size_' + str(i)] = 0x10
+        self.assertEqual([row[-1] for row in subject.project_parent_owner(fields)],
+                         [0x200, 0x300, 0x400, 0x500])
+        for key in fields:
+            for bad in (FakeInt(fields[key]), float(fields[key])):
+                with self.assertRaises(ValueError):
+                    subject.project_parent_owner(dict(fields, **{key: bad}))
 
     def test_result_record_projection(self):
         copies = subject.selected_copies(self.read)
@@ -242,6 +432,22 @@ class CompactRootEvidenceTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             subject.track_projection(subject.selected_copies(self.read), 0xd0, 0xc8, 0x2b8,
                                      0x3f, 16, 'mix_first')
+
+    def test_queue_geometries_require_exact_int(self):
+        class FakeInt(int):
+            pass
+        read = lambda addr, n: (bytes([0x48, 0x8d, 0x04, 0x9b]) if addr == 0x581a680
+                                else bytes([0x48, 0x89, 0x4c, 0xc2, 0]))
+        self.assertEqual(subject.queue_geometry(read, 0x1f, 0x500), (32, 40))
+        for mask, offset in [(True, 80), (31.0, 0x500), (FakeInt(0x1f), 0x500),
+                             (0x1f, 1280.0), (0x1f, FakeInt(0x500))]:
+            with self.assertRaises(ValueError):
+                subject.queue_geometry(read, mask, offset)
+        self.assertEqual(subject.work_queue_geometry(0x1f, 0x58, 0xb00), (32, 88))
+        for args in [(True, 40, 80), (31.0, 88, 2816), (0x1f, 88.0, 0xb00),
+                     (0x1f, 0x58, 2816.0), (FakeInt(0x1f), 0x58, 0xb00)]:
+            with self.assertRaises(ValueError):
+                subject.work_queue_geometry(*args)
 
     def test_queue_geometry_and_negative_controls(self):
         self.assertEqual(subject.queue_geometry(self.read, 0x1f, 0x500), (32, 40))
@@ -280,6 +486,27 @@ class CompactRootEvidenceTests(unittest.TestCase):
             subject.immediate(self.patched(0x5a34e8f, b'\x90'), 0x5a34e8f,
                               bytes.fromhex('48898424'), '<I')
 
+    def test_check_apply_projection_requires_exact_int_fields(self):
+        class FakeInt(int):
+            pass
+        fields = {'apply_callback_body_stack': 0xb8, 'apply_callback_input_stack': 0x60,
+                  'apply_wrapper_owner_stack': 0xb8, 'apply_dispatch_input_stack': 0x60,
+                  'apply_callback_owner_pointer': 0x70, 'callback_owner_slot': 0x70,
+                  'apply_callback_body_adjustment': 0x10, 'callback_owner_body': 0x10,
+                  'apply_wrapper_owner_input': 0x58, 'gate_compact_pointer_slot': 0xb00}
+        context = {'existing_owner_context': 0x6a8,
+                   'existing_context_state_slot': 0x458, 'existing_owner_input': 0x58}
+        self.assertEqual(subject.check_apply_projection(fields, context),
+                         (0x58, 0x58, 0xb00))
+        for key in fields:
+            for bad in (FakeInt(fields[key]), float(fields[key])):
+                with self.assertRaises(ValueError):
+                    subject.check_apply_projection(dict(fields, **{key: bad}), context)
+        for key in context:
+            for bad in (FakeInt(context[key]), float(context[key])):
+                with self.assertRaises(ValueError):
+                    subject.check_apply_projection(fields, dict(context, **{key: bad}))
+
     def test_same_owner_mode_controls_direct_root_and_apply_arms(self):
         fields = {row['label']: int(row['value'], 16)
                   for row in self.rows(self.outputs['immediates.tsv'])}
@@ -303,6 +530,39 @@ class CompactRootEvidenceTests(unittest.TestCase):
             subject.check_write_capture(dict(fields, callback_write_body_stack=0x70))
         with self.assertRaises(ValueError):
             subject.check_write_capture(dict(fields, callback_write_owner_slot=0xa0))
+
+    def test_check_write_projection_requires_exact_stacks(self):
+        class FakeInt(int):
+            pass
+        copies = {}
+        for name, offset, width in [('first', 0, 16), ('second', 16, 16), ('last', 32, 8)]:
+            copies['write_callback_' + name] = (0xc0 + offset, 0xc0 + offset, width)
+            copies['write_stage_' + name] = (0x80 + offset, offset, width)
+            copies['write_store_' + name] = (offset, offset, width)
+        rows = subject.check_write_projection(copies, 0xc0, 0x40)
+        self.assertEqual([(r[1], r[2], r[3]) for r in rows], [(0, 16, 0), (16, 16, 16), (32, 8, 32)])
+        for result_stack, callback_stack in [(FakeInt(0xc0), 0x40), (0xc0, FakeInt(0x40)),
+                                             (192.0, 0x40), (0xc0, 64.0)]:
+            with self.assertRaises(ValueError):
+                subject.check_write_projection(copies, result_stack, callback_stack)
+
+    def test_check_write_capture_requires_exact_int_fields(self):
+        class FakeInt(int):
+            pass
+        fields = {'constructor_write_capture_stack': 0xa8,
+                  'constructor_copy_source_stack': 0,
+                  'constructor_copy_length': 0xb0,
+                  'constructor_write_arg_save': 0x48,
+                  'constructor_write_arg_load': 0x48,
+                  'callback_write_body_stack': 0x68,
+                  'callback_write_input_stack': 0x40,
+                  'callback_write_owner_slot': 0xa8,
+                  'write_owner_body_input': 0x28}
+        self.assertEqual(subject.check_write_capture(fields), (0xa8, 0x28))
+        for key in fields:
+            for bad in (FakeInt(fields[key]), float(fields[key])):
+                with self.assertRaises(ValueError):
+                    subject.check_write_capture(dict(fields, **{key: bad}))
 
     def test_apply_result_to_second_owner_slot_and_corruption(self):
         copies = subject.selected_copies(self.read)
@@ -346,10 +606,34 @@ class CompactRootEvidenceTests(unittest.TestCase):
         self.assertEqual(len(actual), 33)
         self.assertTrue(all(row['status'] == 'covered' for row in actual))
 
+    def test_callsite_witness_requires_exact_site_and_length(self):
+        class FakeInt(int):
+            pass
+        rows = [(0, 0x100, 0x110, None, 0, b'')]
+        self.assertEqual(subject.callsite_witness(rows, 0x102, 5), rows[0])
+        self.assertIsNone(subject.callsite_witness(rows, 0x110, 1))
+        for site, length in ((FakeInt(0x102), 5), (0x102, FakeInt(5)),
+                             (0x102, True), (256.0, 5), (0x102, 5.0), (-1, 1), (-256, 512)):
+            with self.assertRaises(ValueError):
+                subject.callsite_witness(rows, site, length)
+
     def test_lsda_rejects_truncation_and_outside_extent(self):
         data, secs, fde = self.lsda_fixture(b'\xff\xff\x01\x04\x1f\x04\x00\x00')
         with self.assertRaises(ValueError):
             subject.parse_lsda(data, secs, fde)
+
+    def test_read_va_requires_exact_bytes_data(self):
+        class FakeBytes(bytes):
+            pass
+        sec = {'name': '.text', 'type': 1, 'flags': 6, 'address': 0x100,
+               'offset': 0, 'size': 6}
+        self.assertEqual(subject.read_va(b'abcdef', [sec], 0x100, 3), b'abc')
+        for bad in (FakeBytes(b'abcdef'), bytearray(b'abcdef'), 'abcdef'):
+            with self.subTest(data=type(bad).__name__):
+                with self.assertRaises(ValueError):
+                    subject.read_va(bad, [sec], 0x100, 3)
+        with self.assertRaises(ValueError):
+            subject.read_va(b'abcdef', [sec], 0x106, 1)
 
     def test_lsda_pointer_must_belong_to_exception_section(self):
         data, secs, fde = self.lsda_fixture(b'\xff\xff\x01\x04\x02\x05\x10\x00')

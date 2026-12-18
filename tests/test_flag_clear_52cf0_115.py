@@ -230,6 +230,27 @@ def main():
         except ValueError:
             check("non-exact walk field raises", True)
 
+    # 11. A malformed later chunk must not leave earlier flags
+    # cleared: the walk is planned before any flag is written,
+    # so a refused walk clears nothing and emits no events.
+    c0 = chunk(0x1000, [5] * 16)
+    own = owner(0x1000, 0x1200, 0x1400, [0x1000, 0x1200],
+                {0x1000: c0})  # second chunk missing
+    events = []
+    try:
+        flag_clear(own, 100, events)
+        check("missing later chunk raises", False)
+    except ValueError:
+        check("missing later chunk raises", True)
+    check("refused walk clears nothing",
+          all(e.flag == 1 for e in c0.entries))
+    check("refused walk emits no events", events == [])
+    try:
+        flag_clear(own, 100, ())
+        check("tuple event sink raises", False)
+    except ValueError:
+        check("tuple event sink raises", True)
+
     print("%d checks pass" % len(CHECKS))
 
 

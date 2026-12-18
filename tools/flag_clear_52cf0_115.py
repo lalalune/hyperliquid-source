@@ -110,7 +110,8 @@ def flag_clear(owner, threshold, events):
     if owner is None:
         raise ValueError("null owner pointer")
     threshold = _exact("threshold", threshold, MASK64)
-    events.append("acquire stub called (0x60d5390, owner +0x9c8, no-op)")
+    if type(events) is not list:
+        raise ValueError("events must be an exact list")
     cursor = _exact("cursor", owner["cursor"], MASK64)
     chunk_end = _exact("chunk_end", owner["chunk_end"], MASK64)
     end = _exact("end", owner["end"], MASK64)
@@ -118,6 +119,13 @@ def flag_clear(owner, threshold, events):
     chunks = owner["chunks"]
     if not slots:
         raise ValueError("empty map slot list")
+    # Plan the whole walk before clearing anything: a malformed
+    # later chunk/slot/key used to raise after earlier flags were
+    # already cleared and with no broadcast, leaving a partial
+    # clear behind a refused walk. The plan records the entries
+    # to clear and the stop event, in walk order.
+    plan = []
+    stop_event = None
     slot_index = 0
     while True:
         if cursor == end:
@@ -129,12 +137,10 @@ def flag_clear(owner, threshold, events):
         entry = chunk.entry_at(cursor)
         key = _exact("key", entry.key, MASK64)
         if key > threshold:
-            events.append("stop: key %#x above threshold %#x"
+            stop_event = ("stop: key %#x above threshold %#x"
                           % (key, threshold))
             break
-        entry.flag = 0
-        events.append("cleared flag at %#x (key %#x)"
-                      % (cursor, key))
+        plan.append((entry, cursor))
         cursor = (cursor + ENTRY_SIZE) & MASK64
         if cursor != chunk_end:
             continue
@@ -145,5 +151,12 @@ def flag_clear(owner, threshold, events):
         chunk_end = (cursor + CHUNK_SIZE) & MASK64
         if cursor == end:
             break
+    events.append("acquire stub called (0x60d5390, owner +0x9c8, no-op)")
+    for entry, at in plan:
+        entry.flag = 0
+        events.append("cleared flag at %#x (key %#x)"
+                      % (at, _exact("key", entry.key, MASK64)))
+    if stop_event is not None:
+        events.append(stop_event)
     events.append("broadcast called (0x60d57c0, owner +0xb70)")
     return "returned"
