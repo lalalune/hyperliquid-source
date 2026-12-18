@@ -1,0 +1,24 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+bash work/second17/build.sh work/status17c work/dfresh14c/deps
+bash work/second17/build.sh work/status17d work/dfresh14d/deps
+python3 work/second17/check.py --objects work/status17c
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+0x2bcbbf0 arm 23 0x2bcddad -> 0x2bc9200 control 480
+0x2bce570 arm 23 0x2bd072d -> 0x2bc93e0 control 519
+0x2bc9200 477 raw 445 fixed 445 CFI padding delta 0 LSDA bytes 0
+0x2bc93e0 516 raw 477 fixed 476 CFI padding delta 0 LSDA bytes 0
+0x25e7670 713 raw 687 fixed 685 CFI padding delta 0 LSDA bytes 0
+0x25e7940 713 raw 687 fixed 685 CFI padding delta 0 LSDA bytes 0
+0x231dc90 233 raw 217 fixed 217 CFI padding delta 0 LSDA bytes 0
+Caller literals, boundaries, truncation and corruption controls passed.
+python3 work/second17/check.py --objects work/status17d
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+0x2bcbbf0 arm 23 0x2bcddad -> 0x2bc9200 control 480
+0x2bce570 arm 23 0x2bd072d -> 0x2bc93e0 control 519
+0x2bc9200 477 raw 445 fixed 445 CFI padding delta 0 LSDA bytes 0
+0x2bc93e0 516 raw 477 fixed 476 CFI padding delta 0 LSDA bytes 0
+0x25e7670 713 raw 687 fixed 685 CFI padding delta 0 LSDA bytes 0
+0x25e7940 713 raw 687 fixed 685 CFI padding delta 0 LSDA bytes 0
+0x231dc90 233 raw 217 fixed 217 CFI padding delta 0 LSDA bytes 0
+Caller literals, boundaries, truncation and corruption controls passed.
