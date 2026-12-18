@@ -1,0 +1,332 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "coordinate": "ELF virtual address",
+  "helper": 92410928,
+  "direct_calls": [
+    {
+      "site": 81809063,
+      "fde": {
+        "fde": 19925084,
+        "cie": 17028612,
+        "start": 81809040,
+        "end": 81809336,
+        "lsda": 3652632
+      },
+      "call": {
+        "va": 81809063,
+        "file_offset": 81804967,
+        "bytes": "e884c5a100"
+      },
+      "tag_test": {
+        "va": 81809068,
+        "file_offset": 81804972,
+        "bytes": "803c24017520"
+      },
+      "local_output_rsp_offset": 0,
+      "non_error_branch": 81809106,
+      "error_copy": {
+        "source": [
+          8,
+          40
+        ],
+        "destination": [
+          0,
+          32
+        ],
+        "discriminator": "zero qword at +32"
+      },
+      "success_copy_source": [
+        1,
+        33
+      ],
+      "error_jump": {
+        "va": 81809101,
+        "file_offset": 81805005,
+        "bytes": "e99e000000",
+        "target": 81809264
+      },
+      "continuation": {
+        "va": 81809140,
+        "file_offset": 81805044,
+        "bytes": "e867fca100",
+        "target": 92425056
+      },
+      "windows": [
+        {
+          "va": 81809060,
+          "file_offset": 81804964,
+          "bytes": "4889e7"
+        },
+        {
+          "va": 81809074,
+          "file_offset": 81804978,
+          "bytes": "0f104424080f104c24180f114424070f114c24170f114b100f1103e99e000000"
+        },
+        {
+          "va": 81809106,
+          "file_offset": 81805010,
+          "bytes": "0f104424010f104c24110f2904240f294c2410488d15641ad500488d7c24304c89f6"
+        },
+        {
+          "va": 81809264,
+          "file_offset": 81805168,
+          "bytes": "31c0488943204889d84881c4880000005b415c415e415fc3"
+        }
+      ]
+    },
+    {
+      "site": 81887981,
+      "fde": {
+        "fde": 15896036,
+        "cie": 13266648,
+        "start": 81887968,
+        "end": 81888083,
+        "lsda": null
+      },
+      "call": {
+        "va": 81887981,
+        "file_offset": 81883885,
+        "bytes": "e83e91a000"
+      },
+      "tag_test": {
+        "va": 81887986,
+        "file_offset": 81883890,
+        "bytes": "807c2428017522"
+      },
+      "local_output_rsp_offset": 40,
+      "non_error_branch": 81888027,
+      "error_copy": {
+        "source": [
+          8,
+          40
+        ],
+        "destination": [
+          8,
+          40
+        ],
+        "discriminator": "byte 1 at +0"
+      },
+      "success_copy_source": [
+        1,
+        33
+      ],
+      "error_jump": null,
+      "continuation": null,
+      "windows": [
+        {
+          "va": 81887968,
+          "file_offset": 81883872,
+          "bytes": "534883ec504889fb488d7c2428"
+        },
+        {
+          "va": 81887986,
+          "file_offset": 81883890,
+          "bytes": "807c2428017522488d4424070f104424300f104c24400f114c24170f11442407b101ba08000000eb1d0f104424290f104c24390f294c24100f2904244889e0ba0100000031c90f10000f1048100f114c13100f110413880b4889d84883c4505bc3"
+        }
+      ]
+    },
+    {
+      "site": 88296253,
+      "fde": {
+        "fde": 16244636,
+        "cie": 13266648,
+        "start": 88296240,
+        "end": 88296355,
+        "lsda": null
+      },
+      "call": {
+        "va": 88296253,
+        "file_offset": 88292157,
+        "bytes": "e8eec83e00"
+      },
+      "tag_test": {
+        "va": 88296258,
+        "file_offset": 88292162,
+        "bytes": "807c2428017522"
+      },
+      "local_output_rsp_offset": 40,
+      "non_error_branch": 88296299,
+      "error_copy": {
+        "source": [
+          8,
+          40
+        ],
+        "destination": [
+          8,
+          40
+        ],
+        "discriminator": "byte 1 at +0"
+      },
+      "success_copy_source": [
+        1,
+        33
+      ],
+      "error_jump": null,
+      "continuation": null,
+      "windows": [
+        {
+          "va": 88296240,
+          "file_offset": 88292144,
+          "bytes": "534883ec504889fb488d7c2428"
+        },
+        {
+          "va": 88296258,
+          "file_offset": 88292162,
+          "bytes": "807c2428017522488d4424070f104424300f104c24400f114c24170f11442407b101ba08000000eb1d0f104424290f104c24390f294c24100f2904244889e0ba0100000031c90f10000f1048100f114c13100f110413880b4889d84883c4505bc3"
+        }
+      ]
+    },
+    {
+      "site": 93752792,
+      "fde": {
+        "fde": 16497760,
+        "cie": 13266648,
+        "start": 93752608,
+        "end": 93753102,
+        "lsda": null
+      },
+      "call": {
+        "va": 93752792,
+        "file_offset": 93748696,
+        "bytes": "e85386ebff"
+      },
+      "tag_test": {
+        "va": 93752797,
+        "file_offset": 93748701,
+        "bytes": "807c2408010f8593000000"
+      },
+      "local_output_rsp_offset": 8,
+      "non_error_branch": 93752955,
+      "error_copy": {
+        "source": [
+          8,
+          40
+        ],
+        "destination": [
+          8,
+          40
+        ],
+        "discriminator": "qword 0x8000000000000001 at +0"
+      },
+      "success_copy_source": [
+        1,
+        33
+      ],
+      "error_jump": {
+        "va": 93752828,
+        "file_offset": 93748732,
+        "bytes": "e9c2000000",
+        "target": 93753027
+      },
+      "continuation": {
+        "va": 93752983,
+        "file_offset": 93748887,
+        "bytes": "e8d4d547ff",
+        "target": 81683568
+      },
+      "windows": [
+        {
+          "va": 93752784,
+          "file_offset": 93748688,
+          "bytes": "488d7c24084c89f6"
+        },
+        {
+          "va": 93752808,
+          "file_offset": 93748712,
+          "bytes": "0f104424100f104c24200f114424670f114c2477e9c2000000"
+        },
+        {
+          "va": 93752955,
+          "file_offset": 93748859,
+          "bytes": "0f104424090f104c24190f294424600f294c2470488d7c24084c89f6"
+        },
+        {
+          "va": 93753027,
+          "file_offset": 93748931,
+          "bytes": "0f114b180f114308eb8c"
+        },
+        {
+          "va": 93752921,
+          "file_offset": 93748825,
+          "bytes": "48b801000000000000804889034889d84881c4b80000005b415c415d415e415f5dc3"
+        }
+      ]
+    },
+    {
+      "site": 95226556,
+      "fde": {
+        "fde": 20639824,
+        "cie": 17028612,
+        "start": 95226528,
+        "end": 95227268,
+        "lsda": 4125404
+      },
+      "call": {
+        "va": 95226556,
+        "file_offset": 95222460,
+        "bytes": "e86f09d5ff"
+      },
+      "tag_test": {
+        "va": 95226561,
+        "file_offset": 95222465,
+        "bytes": "807c242801751f"
+      },
+      "local_output_rsp_offset": 40,
+      "non_error_branch": 95226599,
+      "error_copy": {
+        "source": [
+          8,
+          40
+        ],
+        "destination": [
+          8,
+          40
+        ],
+        "discriminator": "qword 0x8000000000000001 at +0"
+      },
+      "success_copy_source": [
+        1,
+        33
+      ],
+      "error_jump": {
+        "va": 95226594,
+        "file_offset": 95222498,
+        "bytes": "e979010000",
+        "target": 95226976
+      },
+      "continuation": {
+        "va": 95226640,
+        "file_offset": 95222544,
+        "bytes": "e89b50d5ff",
+        "target": 92429232
+      },
+      "windows": [
+        {
+          "va": 95226551,
+          "file_offset": 95222455,
+          "bytes": "488d7c2428"
+        },
+        {
+          "va": 95226568,
+          "file_offset": 95222472,
+          "bytes": "0f104424300f104c24400f118424c70000000f118c24d7000000e979010000"
+        },
+        {
+          "va": 95226599,
+          "file_offset": 95222503,
+          "bytes": "0f104424290f104c24390f298424c00000000f298c24d0000000488d15c8b495ff488d7c24704c89f6"
+        },
+        {
+          "va": 95226976,
+          "file_offset": 95222880,
+          "bytes": "0f114b180f11430848b801000000000000804889034889d84881c4780100005b415c415d415e415f5dc3"
+        }
+      ]
+    }
+  ],
+  "limitations": [
+    "Direct rel32 census only; no indirect-call completeness claim.",
+    "Error windows include bytes not initialized by the leaf.",
+    "Non-wrapper success paths stop at the next call; no callee semantics claimed."
+  ]
+}

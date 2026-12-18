@@ -1,0 +1,19 @@
+python3 tools/artifacts.py verify
+SHA-256 OK: artifacts/keys/pub_key.asc
+SHA-256 OK: artifacts/node/115/hl-node
+SHA-256 OK: artifacts/node/115/hl-node.asc
+SHA-256 OK: artifacts/node/115/node_metadata.json
+SHA-256 OK: artifacts/visor/captured/hl-visor
+SHA-256 OK: artifacts/visor/captured/hl-visor.asc
+Traceback (most recent call last):
+  File "<checkout>/tools/artifacts.py", line 237, in <module>
+    main()
+  File "<checkout>/tools/artifacts.py", line 230, in main
+    verify_signatures(ROOT, manifest)
+  File "<checkout>/tools/artifacts.py", line 182, in verify_signatures
+    subprocess.run(base + ['--import', gpg_path(root / KEY)],
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/subprocess.py", line 571, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '['gpg', '--batch', '--no-options', '--no-autostart', '--homedir', '<temporary-gnupg-home>', '--import', '<checkout>/artifacts/keys/pub_key.asc']' returned non-zero exit status 2.
+make: *** [Makefile:12: verify] Error 1
+make verify exit=2

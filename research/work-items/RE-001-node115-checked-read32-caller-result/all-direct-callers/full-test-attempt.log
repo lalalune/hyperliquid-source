@@ -1,0 +1,33 @@
+python3 tools/run_tests.py
+
+[1/3587] test_abci_alt_decode_elem_slice_drop_115.py
+test_body_bindings_census_controls_and_registry (test_abci_alt_decode_elem_slice_drop_115.AbciAltDecodeElemSliceDrop115.test_body_bindings_census_controls_and_registry) ... ERROR
+
+======================================================================
+ERROR: test_body_bindings_census_controls_and_registry (test_abci_alt_decode_elem_slice_drop_115.AbciAltDecodeElemSliceDrop115.test_body_bindings_census_controls_and_registry)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<checkout>/tests/test_abci_alt_decode_elem_slice_drop_115.py", line 22, in test_body_bindings_census_controls_and_registry
+    data = json.loads((PACKET / "compiled.json").read_text())
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/pathlib.py", line 1027, in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/pathlib.py", line 1013, in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+
+... omitted unrelated output ...
+  File "<frozen importlib._bootstrap_external>", line 1132, in get_code
+  File "<frozen importlib._bootstrap_external>", line 1190, in get_data
+FileNotFoundError: [Errno 2] No such file or directory: '<checkout>/research/work-items/RE-009-node115-abci-closure/compact-values/verify.py'
+
+
+----------------------------------------------------------------------
+Ran 1 test in 0.000s
+
+FAILED (errors=1)
+Unittest child exited with status 1
+
+[18/3587] test_abci_compact_root115.py
+make: *** [Makefile:16: test] Terminated
+timeout 20 make test exit=124
