@@ -1,0 +1,14 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+Python 3.14.10 pyelftools 0.33 Capstone 5.0.7
+GNU readelf (GNU Binutils) 2.47
+Two clean builds C and D produced identical ThinLTO objects, combined objects and inputs.json
+Source text agrees across 0.1.5 through 0.1.8 for state.rs, macros.rs, lib.rs
+Checked the #11387 descriptor and both 1613-byte native comparisons
+Five 256-entry tables, 64 anchor bodies, four source positions each
+0x29982d0 boxed 790 of 850 raw, 790 literals, 15 fields unresolved. Control length 599
+0x43346f0 borrowed 783 of 842 raw, 782 literals, 15 fields unresolved. Control length 598
+0x4f061f0 pinned 783 of 842 raw, 782 literals, 15 fields unresolved. Control length 598
+Rejected 2354 literal mutations, 45 field omissions, three shifts and 1275 wrong table roles
+bodies.bin c00cc35b9591cce3abe708462372dd22261db09ac61c113add5f162731650dad
+records.json bd373099415387cb4b8de3d68bd8ed28b9b76e8e3ea58808df72071210fa574b
+local.json e6e858f5b49d56545abc4e3b6ad8305bef6b73e18152e6777e43c2566732fbf5

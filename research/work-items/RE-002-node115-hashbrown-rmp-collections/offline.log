@@ -1,0 +1,73 @@
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+f99c7e31922587e43c2fc25aa51bb07aeeac97886ab7c462febe1bb6d6ef8baf  research/work-items/RE-002-node115-hashbrown-rmp-collections/rebuild.py
+528cc49eb38fedcc78360e8eae88add49c932a0bb1dd8053324c9d9999324959  research/work-items/RE-002-node115-hashbrown-rmp-collections/probe.rs
+python3 -B research/work-items/RE-002-node115-hashbrown-rmp-collections/rebuild.py thinlto-surge work/ark/serde-json/build-1 --prior work/map45/research/work-items --output-dir work/map45/tjproof1
+compiled 24 profiles 3511 functions
+node115-i3929-hse3-187be30 71 direct 54 57 old misses [0, 2, 3]
+node115-i3929-hse-3001b10 82 direct 65 67 old misses [38, 39]
+node115-i3929-hse-3002620 82 direct 65 67 old misses [38, 39]
+node115-i3929-hse-3002d50 87 direct 65 72 old misses [0, 2, 3, 32, 33, 43, 52]
+node115-i3929-hse2-3003020 84 direct 71 73 old misses [32, 33]
+node115-i3929-hse3-3003950 71 direct 52 57 old misses [0, 2, 3, 32, 33]
+node115-i3929-hse3-30052c0 152 direct 131 137 old misses [36, 37, 64, 78, 99, 113]
+node115-i3929-hse3-3006040 78 direct 62 64 old misses [35, 36]
+node115-i3929-hse-3007090 82 direct 65 67 old misses [38, 39]
+node115-i3929-hse-3007770 264 direct 227 229 old misses [58, 59]
+node115-i3929-hse3-3009690 121 direct 100 102 old misses [39, 40]
+node115-i3929-hse-300ad60 264 direct 227 229 old misses [58, 59]
+node115-i3929-hse-300bdf0 264 direct 227 229 old misses [58, 59]
+node115-i3929-hse-300daa0 262 direct 225 227 old misses [58, 59]
+node115-i3929-hse-300fb00 262 direct 225 227 old misses [58, 59]
+node115-i3929-hse-30113a0 264 direct 228 230 old misses [58, 59]
+node115-i3929-hse-30120d0 264 direct 225 229 old misses [58, 59, 159, 243]
+node115-i3929-hse3-30143f0 71 direct 54 57 old misses [32, 33, 43]
+node115-i3929-hse-3015870 262 direct 225 227 old misses [58, 59]
+node115-i3929-hse-3016f30 264 direct 228 230 old misses [58, 59]
+node115-i3929-hse3-3017260 118 direct 98 100 old misses [40, 41]
+node115-i3929-hse-30196c0 264 direct 228 230 old misses [58, 59]
+node115-i3929-hse3-301a540 71 direct 56 58 old misses [32, 33]
+node115-i3929-hse3-301a9d0 71 direct 55 58 old misses [32, 33, 43]
+node115-i3929-hse3-301afc0 71 direct 55 58 old misses [32, 33, 43]
+node115-i3929-hse3-3021740 71 direct 57 59 old misses [32, 33]
+node115-i3929-hse3-30227a0 146 direct 130 132 old misses [42, 43]
+windows, bytes, prior, direct, corrected, outside, fields, distinct, pooled (27, 4163, 3500, 3572, 72, 3527, 159, 19, 2996)
+negative controls 4163 compiler bytes 756 switch bytes 159 redirects
+4075f837c51204ee8ffc06dce5721f94f3454198ddeef64500b3bff84dd3ef9e bodies.bin
+64cd48cce2909961273b47ddd24405d27599985ea1401b9b71f70e8b2e7b08a5 records.json
+27540dc2ef1d643489432a47f7e720a47336dbdde1fb951ecab2e31bc792862f trials.tsv
+python3 -B research/work-items/RE-002-node115-hashbrown-rmp-collections/rebuild.py clean59 work/ark/serde-json/build-2 --prior work/map45/research/work-items --output-dir work/map45/tjproof2
+compiled 24 profiles 3511 functions
+node115-i3929-hse3-187be30 71 direct 54 57 old misses [0, 2, 3]
+node115-i3929-hse-3001b10 82 direct 65 67 old misses [38, 39]
+node115-i3929-hse-3002620 82 direct 65 67 old misses [38, 39]
+node115-i3929-hse-3002d50 87 direct 65 72 old misses [0, 2, 3, 32, 33, 43, 52]
+node115-i3929-hse2-3003020 84 direct 71 73 old misses [32, 33]
+node115-i3929-hse3-3003950 71 direct 52 57 old misses [0, 2, 3, 32, 33]
+node115-i3929-hse3-30052c0 152 direct 131 137 old misses [36, 37, 64, 78, 99, 113]
+node115-i3929-hse3-3006040 78 direct 62 64 old misses [35, 36]
+node115-i3929-hse-3007090 82 direct 65 67 old misses [38, 39]
+node115-i3929-hse-3007770 264 direct 227 229 old misses [58, 59]
+node115-i3929-hse3-3009690 121 direct 100 102 old misses [39, 40]
+node115-i3929-hse-300ad60 264 direct 227 229 old misses [58, 59]
+node115-i3929-hse-300bdf0 264 direct 227 229 old misses [58, 59]
+node115-i3929-hse-300daa0 262 direct 225 227 old misses [58, 59]
+node115-i3929-hse-300fb00 262 direct 225 227 old misses [58, 59]
+node115-i3929-hse-30113a0 264 direct 228 230 old misses [58, 59]
+node115-i3929-hse-30120d0 264 direct 225 229 old misses [58, 59, 159, 243]
+node115-i3929-hse3-30143f0 71 direct 54 57 old misses [32, 33, 43]
+node115-i3929-hse-3015870 262 direct 225 227 old misses [58, 59]
+node115-i3929-hse-3016f30 264 direct 228 230 old misses [58, 59]
+node115-i3929-hse3-3017260 118 direct 98 100 old misses [40, 41]
+node115-i3929-hse-30196c0 264 direct 228 230 old misses [58, 59]
+node115-i3929-hse3-301a540 71 direct 56 58 old misses [32, 33]
+node115-i3929-hse3-301a9d0 71 direct 55 58 old misses [32, 33, 43]
+node115-i3929-hse3-301afc0 71 direct 55 58 old misses [32, 33, 43]
+node115-i3929-hse3-3021740 71 direct 57 59 old misses [32, 33]
+node115-i3929-hse3-30227a0 146 direct 130 132 old misses [42, 43]
+windows, bytes, prior, direct, corrected, outside, fields, distinct, pooled (27, 4163, 3500, 3572, 72, 3527, 159, 19, 2996)
+negative controls 4163 compiler bytes 756 switch bytes 159 redirects
+4075f837c51204ee8ffc06dce5721f94f3454198ddeef64500b3bff84dd3ef9e bodies.bin
+64cd48cce2909961273b47ddd24405d27599985ea1401b9b71f70e8b2e7b08a5 records.json
+27540dc2ef1d643489432a47f7e720a47336dbdde1fb951ecab2e31bc792862f trials.tsv
+cmp work/map45/tjproof{1,2}/records.json && cmp work/map45/tjproof{1,2}/bodies.bin && cmp work/map45/tjproof{1,2}/trials.tsv
+exit 0
