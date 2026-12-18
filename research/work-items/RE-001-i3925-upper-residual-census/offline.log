@@ -1,0 +1,519 @@
+Node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Candidate FDEs 107 counts {'exact-registration': {'functions': 93, 'bytes': 108785}, 'unregistered': {'functions': 14, 'bytes': 55671}} negative controls 160
+Unregistered upper candidates:
+0x3feb630 13315 decoder unregistered derive:struct Vault with 13 elements
+0x4443c50 2816 derive unregistered calls:0x4447ba0;calls:0x4447c70;key:VaultRelationship
+0x44a7170 755 derive unregistered calls:0x44a6f30;caller:0x4610af0
+0x44a97b0 5520 body unregistered loc:l1/src/vault/mod.rs:517
+0x44ab4a0 2831 body unregistered loc:l1/src/vault/mod.rs:618
+0x44ad030 2468 body unregistered calls:0x369a210;caller:0x2bef4a0
+0x44ad9e0 2367 body unregistered caller:0x44ae810;caller:0x44af2f0;calls:0x44a9430
+0x44ae810 2769 body unregistered loc:l1/src/vault/mod.rs:382
+0x44af2f0 4550 body unregistered loc:l1/src/vault/mod.rs:745
+0x4515ea0 242 derive unregistered key:VaultSpotMode;caller:0x305e730
+0x47e8c70 903 decoder unregistered derive:struct SubAccountTracker with 2 elements
+0x498ca00 15730 decoder unregistered derive:struct Vault with 13 elements
+0x4d62e90 650 derive unregistered key:VaultRelationship;key:NormalChild
+0x4d7f660 755 derive unregistered calls:0x4d7f170;caller:0x5061db0
+Live registry status changes since snapshot: []
+Clean offline Rust 1.95.0 build/test 1
+   Compiling node115-vault-address-permutation-adapter v0.1.0 (/workspace/workers/vaults-3925-b/src/node115-vault-address/permutation-adapter)
+   Compiling node115-event-context-permutation v0.1.0 (/workspace/workers/vaults-3925-b/src/node115-event-context-id/permutation-adapter)
+   Compiling node115-vault-weight-update v0.1.0 (/workspace/workers/vaults-3925-b/src/node115-vault-weight-update)
+   Compiling node115-vault-redistribution v0.1.0 (/workspace/workers/vaults-3925-b/src/node115-vault-redistribution)
+   Compiling node115-event-context-id v0.1.0 (/workspace/workers/vaults-3925-b/src/node115-event-context-id)
+   Compiling node115-vault-address v0.1.0 (/workspace/workers/vaults-3925-b/src/node115-vault-address)
+   Compiling node115-vault-create-context v0.1.0 (/workspace/workers/vaults-3925-b/src/node115-vault-create-context)
+   Compiling node115-vault-identity-guards v0.1.0 (/workspace/workers/vaults-3925-b/src/node115-vault-identity-guards)
+   Compiling vaults v0.1.0 (/workspace/workers/vaults-3925-b/src/vaults)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 3.65s
+     Running unittests src/lib.rs (/tmp/vaults-upper-census-dxt_e7kg/debug/deps/vaults-c923d530d8b41508)
+
+running 7 tests
+test amount::index::tests::candidates_after_empty_and_deleted_controls ... ok
+test amount::tests::conversion_reads_dword_tags_and_divisors_and_byte_caps ... ok
+test amount::index::tests::hashes_at_the_two_probe_entries ... ok
+test amount::tests::selected_cell_converts_tagged_rows_before_adding_held_amount ... ok
+test amount::tests::missing_zero_does_not_retry_the_default_store ... ok
+test lifecycle::tests::signed_share_product_is_checked_after_multiplication ... ok
+test split::split_reweights_both_rows_before_settling_the_depositor ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/adversarial_115.rs (/tmp/vaults-upper-census-dxt_e7kg/debug/deps/adversarial_115-9e0998deea429d40)
+
+running 6 tests
+test aggregate_vault_equity_tag_2_only_and_leader_reserve_cap ... ok
+test checked_ratio_exact_node115_epsilon_and_nonfinite_boundaries ... ok
+test modify_sub_account_rejects_its_own_label ... ok
+test validate_new_vault_exact_error_tags_and_mainnet_lockup ... ok
+test sub_account_cap_case_insensitive_dedup_and_modify ... ok
+test vault_amount_extra_flag_and_dual_overflow_recording ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/checked_ratio_115.rs (/tmp/vaults-upper-census-dxt_e7kg/debug/deps/checked_ratio_115-b8324ff288c8d296)
+
+running 1 test
+test checked_ratio_matches_interpreted_binary_rows ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/creation_admission_115.rs (/tmp/vaults-upper-census-dxt_e7kg/debug/deps/creation_admission_115-e21c0b7e75bd651a)
+
+running 1 test
+test creation_checks_global_child_before_label ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+
+     Running tests/creation_append_115.rs (/tmp/vaults-upper-census-dxt_e7kg/debug/deps/creation_append_115-63788244a731b972)
+
+running 1 test
+test creation_returns_the_input_and_appends_an_independent_copy ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/deposit_lock_115.rs (/tmp/vaults-upper-census-dxt_e7kg/debug/deps/deposit_lock_115-fc040f186aa3e5d6)
+
+running 2 tests
+test lock_duration_rounding_and_both_saturation_steps ... ok
+test accepted_top_up_relocks_the_whole_position_but_a_rejection_does_not ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/deposit_move_core_115.rs (/tmp/vaults-upper-census-dxt_e7kg/debug/deps/deposit_move_core_115-147e5c975709b8b7)
+
+running 1 test
+test deposit_move_core_replays_node115_tsv_bit_for_bit ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/distribute_115.rs (/tmp/vaults-upper-census-dxt_e7kg/debug/deps/distribute_115-d7572c3d39805a8e)
+
+running 1 test
+test distribute_matches_interpreted_binary_rows ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/equity_walk_115.rs (/tmp/vaults-upper-census-dxt_e7kg/debug/deps/equity_walk_115-f44baf6e00d6305d)
+
+running 1 test
+test equity_looks_up_the_vault_then_every_stored_key ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/follower_equity_projection_115.rs (/tmp/vaults-upper-census-dxt_e7kg/debug/deps/follower_equity_projection_115-e57558e3f59cdfaa)
+
+running 1 test
+test follower_equity_projection_matches_interpreted_binary_rows ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/follower_state_summary_115.rs (/tmp/vaults-upper-census-dxt_e7kg/debug/deps/follower_state_summary_115-158c809ebc19bcdc)
+
+running 1 test
+test follower_state_summary_matches_interpreted_binary_rows ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/indexed_amount_vectors_115.rs (/tmp/vaults-upper-census-dxt_e7kg/debug/deps/indexed_amount_vectors_115-943adb721eb083fd)
+
+running 2 tests
+test vault_amount_with_third_matches_node115_0x44a9430_after_address_selection ... ok
+test packed_amount_matches_node115_0x44a9430_end_to_end ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+
+     Running tests/integration.rs (/tmp/vaults-upper-census-dxt_e7kg/debug/deps/integration-0bb0ace38328c7ec)
+
+running 17 tests
+test base_conversion_modes_bounds_and_saturation ... ok
+test checked_ratio_matches_0x14ca350_boundaries ... ok
+test distribution_basis_rounding_at_binary64_integer_boundary ... ok
+test protected_vault_sets_match_node115_binary_constants ... ok
+test share_split_cast_sends_nonfinite_products_to_zero_like_0x44af2f0 ... ok
+test end_to_end_vault_creation_handoff_and_reweight_pipeline ... ok
+test share_split_computes_leader_profit_commission_and_updates_state ... ok
+test share_split_infinite_commission_rate_pays_no_leader_commission ... ok
+test sub_account_admission_and_label_guard_match_0x366a620_and_0x366b350 ... ok
+test sub_account_modify_0x366b0d0_enforces_label_guard_and_membership ... ok
+test vault_aggregation_visits_every_stored_key ... ok
+test vault_amount_helper_handles_floor_div_100_and_overflows ... ok
+test vault_distribute_0x44a97b0_enforces_gates_profit_share_and_residual ... ok
+test vault_lifecycle_0x44ae320_0x44aad40_0x44abfb0_match_node115_constants ... ok
+test vault_move_core_enforces_identity_protected_sets_and_leader_5_percent ... ok
+test withdraw_gate_enforces_lockup_dust_leader_slack_and_kind_floor ... ok
+test distribution_stops_at_high_bit_basis_before_row_writes ... ok
+
+test result: ok. 17 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/ledger_events_115.rs (/tmp/vaults-upper-census-dxt_e7kg/debug/deps/ledger_events_115-f58e2bae8cca74dc)
+
+running 13 tests
+test deposit_records_one_vault_deposit_for_depositor_and_vault ... ok
+test delta_offsets_are_the_serializers ... ok
+test context_hash_mode_and_gate_follow_the_real_bytes ... ok
+test context_hash_is_0x421dc00_of_word_28_then_word_08 ... ok
+test deposit_err_records_nothing ... ok
+test empty_or_failed_split_records_nothing ... ok
+test recorder_dispatch_index ... ok
+test withdrawal_records_the_leader_commission_before_the_withdrawal ... ok
+test vault_create_fields_are_at_the_serializer_offsets ... ok
+test sink_appends_rows_in_vector_mode_and_discards_without_a_recorder ... ok
+test vault_creation_records_vault_create_not_the_move_core_deposit ... ok
+test vault_create_flag_domain_is_zero_on_every_entry ... ok
+test vault_create_images_match_both_fee_tails_of_all_three_bodies ... ok
+
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+
+     Running tests/lifecycle_limits_115.rs (/tmp/vaults-upper-census-dxt_e7kg/debug/deps/lifecycle_limits_115-26650e504c26035e)
+
+running 2 tests
+test deposit_bounds_precede_invalid_name_and_description ... ok
+test leader_reserve_increases_on_the_first_truncated_unit_above_the_floor ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/max_withdrawable_115.rs (/tmp/vaults-upper-census-dxt_e7kg/debug/deps/max_withdrawable_115-b814080c235530f1)
+
+running 1 test
+test max_withdrawable_matches_interpreted_binary_rows ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/membership_115.rs (/tmp/vaults-upper-census-dxt_e7kg/debug/deps/membership_115-d01ff5a5c27db392)
+
+running 2 tests
+test every_address_byte_matters_and_a_later_hit_skips_label_validation ... ok
+test missing_master_and_exhausted_rows_have_identical_ordered_payloads ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/protected_vault_sets_115.rs (/tmp/vaults-upper-census-dxt_e7kg/debug/deps/protected_vault_sets_115-88669516e4ac5256)
+
+running 2 tests
+test protected_vault_set_b_matches_interpreted_binary_rows ... ok
+test protected_vault_set_a_matches_interpreted_binary_rows ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/relationship_equity_helper_115.rs (/tmp/vaults-upper-census-dxt_e7kg/debug/deps/relationship_equity_helper_115-e1974c0c0cb0729b)
+
+running 1 test
+test relationship_equity_helper_matches_interpreted_binary_rows ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/rename_115.rs (/tmp/vaults-upper-census-dxt_e7kg/debug/deps/rename_115-850ef5e7b4cf64ac)
+
+running 1 test
+test action_31_moves_the_label_only_on_success ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/share_split_115.rs (/tmp/vaults-upper-census-dxt_e7kg/debug/deps/share_split_115-144831deae9c1e3c)
+
+running 1 test
+test share_split_matches_interpreted_binary_rows ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/sub_account_derive_address_115.rs (/tmp/vaults-upper-census-dxt_e7kg/debug/deps/sub_account_derive_address_115-a7f54e3b82a0ac09)
+
+running 1 test
+test derive_sub_account_address_matches_interpreted_binary_rows ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/sub_account_is_sub_account_115.rs (/tmp/vaults-upper-census-dxt_e7kg/debug/deps/sub_account_is_sub_account_115-7b82b8c20499abc2)
+
+running 1 test
+test is_sub_account_matches_interpreted_binary_rows ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/sub_account_master_lookup_115.rs (/tmp/vaults-upper-census-dxt_e7kg/debug/deps/sub_account_master_lookup_115-ddf5d8ca1571ccae)
+
+running 1 test
+test master_lookup_matches_interpreted_binary_rows ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/vault_modify_115.rs (/tmp/vaults-upper-census-dxt_e7kg/debug/deps/vault_modify_115-0484f7079c2297ac)
+
+running 1 test
+test vault_modify_replays_node115_tsv_bit_for_bit ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/vault_new_115.rs (/tmp/vaults-upper-census-dxt_e7kg/debug/deps/vault_new_115-cbd744875597ded6)
+
+running 1 test
+test vault_new_matches_interpreted_binary_rows ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/withdraw_gate_115.rs (/tmp/vaults-upper-census-dxt_e7kg/debug/deps/withdraw_gate_115-92e917f2edd90fcb)
+
+running 1 test
+test withdraw_gate_replays_node115_tsv_bit_for_bit ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests vaults
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+Clean offline Rust 1.95.0 build/test 2
+   Compiling node115-event-context-permutation v0.1.0 (/workspace/workers/vaults-3925-b/src/node115-event-context-id/permutation-adapter)
+   Compiling node115-vault-address-permutation-adapter v0.1.0 (/workspace/workers/vaults-3925-b/src/node115-vault-address/permutation-adapter)
+   Compiling node115-vault-create-context v0.1.0 (/workspace/workers/vaults-3925-b/src/node115-vault-create-context)
+   Compiling node115-vault-identity-guards v0.1.0 (/workspace/workers/vaults-3925-b/src/node115-vault-identity-guards)
+   Compiling node115-vault-address v0.1.0 (/workspace/workers/vaults-3925-b/src/node115-vault-address)
+   Compiling node115-event-context-id v0.1.0 (/workspace/workers/vaults-3925-b/src/node115-event-context-id)
+   Compiling node115-vault-weight-update v0.1.0 (/workspace/workers/vaults-3925-b/src/node115-vault-weight-update)
+   Compiling node115-vault-redistribution v0.1.0 (/workspace/workers/vaults-3925-b/src/node115-vault-redistribution)
+   Compiling vaults v0.1.0 (/workspace/workers/vaults-3925-b/src/vaults)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 5.04s
+     Running unittests src/lib.rs (/tmp/vaults-upper-census-ibelmr3d/debug/deps/vaults-c923d530d8b41508)
+
+running 7 tests
+test amount::index::tests::candidates_after_empty_and_deleted_controls ... ok
+test amount::tests::conversion_reads_dword_tags_and_divisors_and_byte_caps ... ok
+test amount::index::tests::hashes_at_the_two_probe_entries ... ok
+test amount::tests::missing_zero_does_not_retry_the_default_store ... ok
+test amount::tests::selected_cell_converts_tagged_rows_before_adding_held_amount ... ok
+test lifecycle::tests::signed_share_product_is_checked_after_multiplication ... ok
+test split::split_reweights_both_rows_before_settling_the_depositor ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/adversarial_115.rs (/tmp/vaults-upper-census-ibelmr3d/debug/deps/adversarial_115-9e0998deea429d40)
+
+running 6 tests
+test aggregate_vault_equity_tag_2_only_and_leader_reserve_cap ... ok
+test checked_ratio_exact_node115_epsilon_and_nonfinite_boundaries ... ok
+test sub_account_cap_case_insensitive_dedup_and_modify ... ok
+test modify_sub_account_rejects_its_own_label ... ok
+test vault_amount_extra_flag_and_dual_overflow_recording ... ok
+test validate_new_vault_exact_error_tags_and_mainnet_lockup ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/checked_ratio_115.rs (/tmp/vaults-upper-census-ibelmr3d/debug/deps/checked_ratio_115-b8324ff288c8d296)
+
+running 1 test
+test checked_ratio_matches_interpreted_binary_rows ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/creation_admission_115.rs (/tmp/vaults-upper-census-ibelmr3d/debug/deps/creation_admission_115-e21c0b7e75bd651a)
+
+running 1 test
+test creation_checks_global_child_before_label ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+     Running tests/creation_append_115.rs (/tmp/vaults-upper-census-ibelmr3d/debug/deps/creation_append_115-63788244a731b972)
+
+running 1 test
+test creation_returns_the_input_and_appends_an_independent_copy ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/deposit_lock_115.rs (/tmp/vaults-upper-census-ibelmr3d/debug/deps/deposit_lock_115-fc040f186aa3e5d6)
+
+running 2 tests
+test lock_duration_rounding_and_both_saturation_steps ... ok
+test accepted_top_up_relocks_the_whole_position_but_a_rejection_does_not ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/deposit_move_core_115.rs (/tmp/vaults-upper-census-ibelmr3d/debug/deps/deposit_move_core_115-147e5c975709b8b7)
+
+running 1 test
+test deposit_move_core_replays_node115_tsv_bit_for_bit ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/distribute_115.rs (/tmp/vaults-upper-census-ibelmr3d/debug/deps/distribute_115-d7572c3d39805a8e)
+
+running 1 test
+test distribute_matches_interpreted_binary_rows ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/equity_walk_115.rs (/tmp/vaults-upper-census-ibelmr3d/debug/deps/equity_walk_115-f44baf6e00d6305d)
+
+running 1 test
+test equity_looks_up_the_vault_then_every_stored_key ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/follower_equity_projection_115.rs (/tmp/vaults-upper-census-ibelmr3d/debug/deps/follower_equity_projection_115-e57558e3f59cdfaa)
+
+running 1 test
+test follower_equity_projection_matches_interpreted_binary_rows ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/follower_state_summary_115.rs (/tmp/vaults-upper-census-ibelmr3d/debug/deps/follower_state_summary_115-158c809ebc19bcdc)
+
+running 1 test
+test follower_state_summary_matches_interpreted_binary_rows ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/indexed_amount_vectors_115.rs (/tmp/vaults-upper-census-ibelmr3d/debug/deps/indexed_amount_vectors_115-943adb721eb083fd)
+
+running 2 tests
+test packed_amount_matches_node115_0x44a9430_end_to_end ... ok
+test vault_amount_with_third_matches_node115_0x44a9430_after_address_selection ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s
+
+     Running tests/integration.rs (/tmp/vaults-upper-census-ibelmr3d/debug/deps/integration-0bb0ace38328c7ec)
+
+running 17 tests
+test base_conversion_modes_bounds_and_saturation ... ok
+test checked_ratio_matches_0x14ca350_boundaries ... ok
+test distribution_basis_rounding_at_binary64_integer_boundary ... ok
+test end_to_end_vault_creation_handoff_and_reweight_pipeline ... ok
+test share_split_computes_leader_profit_commission_and_updates_state ... ok
+test share_split_cast_sends_nonfinite_products_to_zero_like_0x44af2f0 ... ok
+test protected_vault_sets_match_node115_binary_constants ... ok
+test share_split_infinite_commission_rate_pays_no_leader_commission ... ok
+test sub_account_admission_and_label_guard_match_0x366a620_and_0x366b350 ... ok
+test sub_account_modify_0x366b0d0_enforces_label_guard_and_membership ... ok
+test vault_aggregation_visits_every_stored_key ... ok
+test vault_amount_helper_handles_floor_div_100_and_overflows ... ok
+test vault_distribute_0x44a97b0_enforces_gates_profit_share_and_residual ... ok
+test vault_lifecycle_0x44ae320_0x44aad40_0x44abfb0_match_node115_constants ... ok
+test vault_move_core_enforces_identity_protected_sets_and_leader_5_percent ... ok
+test withdraw_gate_enforces_lockup_dust_leader_slack_and_kind_floor ... ok
+test distribution_stops_at_high_bit_basis_before_row_writes ... ok
+
+test result: ok. 17 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/ledger_events_115.rs (/tmp/vaults-upper-census-ibelmr3d/debug/deps/ledger_events_115-f58e2bae8cca74dc)
+
+running 13 tests
+test recorder_dispatch_index ... ok
+test delta_offsets_are_the_serializers ... ok
+test deposit_err_records_nothing ... ok
+test empty_or_failed_split_records_nothing ... ok
+test context_hash_mode_and_gate_follow_the_real_bytes ... ok
+test withdrawal_records_the_leader_commission_before_the_withdrawal ... ok
+test vault_create_fields_are_at_the_serializer_offsets ... ok
+test sink_appends_rows_in_vector_mode_and_discards_without_a_recorder ... ok
+test context_hash_is_0x421dc00_of_word_28_then_word_08 ... ok
+test deposit_records_one_vault_deposit_for_depositor_and_vault ... ok
+test vault_creation_records_vault_create_not_the_move_core_deposit ... ok
+test vault_create_flag_domain_is_zero_on_every_entry ... ok
+test vault_create_images_match_both_fee_tails_of_all_three_bodies ... ok
+
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+     Running tests/lifecycle_limits_115.rs (/tmp/vaults-upper-census-ibelmr3d/debug/deps/lifecycle_limits_115-26650e504c26035e)
+
+running 2 tests
+test deposit_bounds_precede_invalid_name_and_description ... ok
+test leader_reserve_increases_on_the_first_truncated_unit_above_the_floor ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/max_withdrawable_115.rs (/tmp/vaults-upper-census-ibelmr3d/debug/deps/max_withdrawable_115-b814080c235530f1)
+
+running 1 test
+test max_withdrawable_matches_interpreted_binary_rows ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/membership_115.rs (/tmp/vaults-upper-census-ibelmr3d/debug/deps/membership_115-d01ff5a5c27db392)
+
+running 2 tests
+test every_address_byte_matters_and_a_later_hit_skips_label_validation ... ok
+test missing_master_and_exhausted_rows_have_identical_ordered_payloads ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/protected_vault_sets_115.rs (/tmp/vaults-upper-census-ibelmr3d/debug/deps/protected_vault_sets_115-88669516e4ac5256)
+
+running 2 tests
+test protected_vault_set_a_matches_interpreted_binary_rows ... ok
+test protected_vault_set_b_matches_interpreted_binary_rows ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/relationship_equity_helper_115.rs (/tmp/vaults-upper-census-ibelmr3d/debug/deps/relationship_equity_helper_115-e1974c0c0cb0729b)
+
+running 1 test
+test relationship_equity_helper_matches_interpreted_binary_rows ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/rename_115.rs (/tmp/vaults-upper-census-ibelmr3d/debug/deps/rename_115-850ef5e7b4cf64ac)
+
+running 1 test
+test action_31_moves_the_label_only_on_success ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/share_split_115.rs (/tmp/vaults-upper-census-ibelmr3d/debug/deps/share_split_115-144831deae9c1e3c)
+
+running 1 test
+test share_split_matches_interpreted_binary_rows ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/sub_account_derive_address_115.rs (/tmp/vaults-upper-census-ibelmr3d/debug/deps/sub_account_derive_address_115-a7f54e3b82a0ac09)
+
+running 1 test
+test derive_sub_account_address_matches_interpreted_binary_rows ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/sub_account_is_sub_account_115.rs (/tmp/vaults-upper-census-ibelmr3d/debug/deps/sub_account_is_sub_account_115-7b82b8c20499abc2)
+
+running 1 test
+test is_sub_account_matches_interpreted_binary_rows ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/sub_account_master_lookup_115.rs (/tmp/vaults-upper-census-ibelmr3d/debug/deps/sub_account_master_lookup_115-ddf5d8ca1571ccae)
+
+running 1 test
+test master_lookup_matches_interpreted_binary_rows ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/vault_modify_115.rs (/tmp/vaults-upper-census-ibelmr3d/debug/deps/vault_modify_115-0484f7079c2297ac)
+
+running 1 test
+test vault_modify_replays_node115_tsv_bit_for_bit ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/vault_new_115.rs (/tmp/vaults-upper-census-ibelmr3d/debug/deps/vault_new_115-cbd744875597ded6)
+
+running 1 test
+test vault_new_matches_interpreted_binary_rows ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/withdraw_gate_115.rs (/tmp/vaults-upper-census-ibelmr3d/debug/deps/withdraw_gate_115-92e917f2edd90fcb)
+
+running 1 test
+test withdraw_gate_replays_node115_tsv_bit_for_bit ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests vaults
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+PASS: snapshot re-derived; registry unchanged; no new compiled-byte credit or gate change

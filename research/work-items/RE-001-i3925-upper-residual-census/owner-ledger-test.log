@@ -1,0 +1,24 @@
+test_cited_facts (test_vaults_i3925_owner_ledger_115.VaultsOwnerLedgerTest.test_cited_facts) ... /workspace/workers/vaults-3925-b/research/work-items/RE-001-i3925-vaults-owner-ledger/verify.py:111: ResourceWarning: unclosed file <_io.TextIOWrapper name='/workspace/workers/vaults-3925-b/research/work-items/RE-001-i3925-vaults-owner-ledger/ledger.tsv' mode='r' encoding='UTF-8'>
+  rows = list(csv.DictReader((HERE / "ledger.tsv").open(), delimiter="\t"))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/workspace/workers/vaults-3925-b/tests/test_vaults_i3925_owner_ledger_115.py:20: ResourceWarning: unclosed file <_io.TextIOWrapper name='/workspace/workers/vaults-3925-b/research/work-items/RE-001-i3925-vaults-owner-ledger/ledger.tsv' mode='r' encoding='UTF-8'>
+  rows = {r["start"]: r for r in csv.DictReader((PACKET / "ledger.tsv").open(), delimiter="\t")}
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_manifest (test_vaults_i3925_owner_ledger_115.VaultsOwnerLedgerTest.test_manifest) ... ok
+
+----------------------------------------------------------------------
+Ran 2 tests in 1.145s
+
+OK
+node 115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+rows 426 extents equal .eh_frame, cited facts re-derived 293
+action-type      compared  86   35962 B   uncompared  11   68300 B
+body             compared  11    9699 B   uncompared   8   22794 B
+decoder          compared  62  154173 B   uncompared  10   76973 B
+derive           compared  83   41779 B   uncompared  23   27824 B
+derive-unplaced  compared  10    3764 B   uncompared   0       0 B
+drop             compared   6    2198 B   uncompared   6    3463 B
+generic          compared  10   20685 B   uncompared  23   37082 B
+other            compared   8    3396 B   uncompared  69   98315 B
+controls: all 426 extended extents and all 293 altered facts rejected

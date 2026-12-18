@@ -1,0 +1,1382 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "ledger_sha256": "27398ce94b9b3fbff5281bd7aaecaf28071f26f09d19efcc566088a6ed53bdd5",
+  "scope": "upper-half body/derive/decoder rows of historical owner ledger; incomplete candidate set",
+  "counts": {
+    "exact-registration": {
+      "functions": 93,
+      "bytes": 108785
+    },
+    "unregistered": {
+      "functions": 14,
+      "bytes": 55671
+    }
+  },
+  "negative_controls": 160,
+  "records": [
+    {
+      "start": 60131008,
+      "end": 60134193,
+      "bytes": 3185,
+      "kind": "decoder",
+      "evidence": "registry:node115-alt-decode12-39586c0",
+      "body_sha256": "693ecc4f848538542e25001fa87cb42fc39191eed37c0b128e58ad3e0ceb2857",
+      "status": "exact-registration",
+      "registrations": [
+        "node115-alt-decode12-39586c0"
+      ],
+      "historical_compared": "yes"
+    },
+    {
+      "start": 62316144,
+      "end": 62316497,
+      "bytes": 353,
+      "kind": "decoder",
+      "evidence": "registry:node115-alt-decode13-3b6de70",
+      "body_sha256": "1bfb4ed5f2f68c470dc7a6ec09a1ee89ea6c487235f45eddc42bb21d9f25499e",
+      "status": "exact-registration",
+      "registrations": [
+        "node115-alt-decode13-3b6de70"
+      ],
+      "historical_compared": "yes"
+    },
+    {
+      "start": 67024432,
+      "end": 67037747,
+      "bytes": 13315,
+      "kind": "decoder",
+      "evidence": "derive:struct Vault with 13 elements",
+      "body_sha256": "50d58e5a48be7643da9ee7009f917693505462b2b954b9949fd71fcf1bd4b75b",
+      "status": "unregistered",
+      "registrations": [],
+      "historical_compared": "no"
+    },
+    {
+      "start": 67054784,
+      "end": 67056774,
+      "bytes": 1990,
+      "kind": "decoder",
+      "evidence": "derive:struct ParentVaultState with 2 elements",
+      "body_sha256": "3e680f0c9d4ed4216851bc9753f5d18d56f1c3815a5621a33079785e87c3f8e1",
+      "status": "exact-registration",
+      "registrations": [
+        "node115-fp-elf-json-struct-reader-3ff2cc0"
+      ],
+      "historical_compared": "yes"
+    },
+    {
+      "start": 67225456,
+      "end": 67231182,
+      "bytes": 5726,
+      "kind": "decoder",
+      "evidence": "derive:struct SubAccountTracker with 2 elements",
+      "body_sha256": "7521315d85210d0929a43a5d764de771c50190593d5b8e63ac1cdbf19e60313c",
+      "status": "exact-registration",
+      "registrations": [
+        "alt-trading-json-401c770"
+      ],
+      "historical_compared": "yes"
+    },
+    {
+      "start": 67291472,
+      "end": 67293580,
+      "bytes": 2108,
+      "kind": "decoder",
+      "evidence": "derive:struct Ownership with 2 elements",
+      "body_sha256": "3a453bec0d5731ea591018d53dac0e32b6001a2302fb211df479722130b7c830",
+      "status": "exact-registration",
+      "registrations": [
+        "node115-fp-elf-json-struct-reader-402c950"
+      ],
+      "historical_compared": "yes"
+    },
+    {
+      "start": 67677120,
+      "end": 67681089,
+      "bytes": 3969,
+      "kind": "decoder",
+      "evidence": "derive:struct SubAccount with 3 elements",
+      "body_sha256": "3220b04414ba181adb6b31df46efbf5acd25ed3176d4016def4300ea9295d9e0",
+      "status": "exact-registration",
+      "registrations": [
+        "alt-trading-json-408abc0"
+      ],
+      "historical_compared": "yes"
+    },
+    {
+      "start": 71556544,
+      "end": 71558143,
+      "bytes": 1599,
+      "kind": "derive",
+      "evidence": "registry:node115-vaults-fv-vault-visit-bytes-rmp-443ddc0",
+      "body_sha256": "0d3aed7eab8c42751864338da7e74f36f7d023b74d88e70ad165e20f022bc5af",
+      "status": "exact-registration",
+      "registrations": [
+        "node115-vaults-fv-vault-visit-bytes-rmp-443ddc0"
+      ],
+      "historical_compared": "yes"
+    },
+    {
+      "start": 71558176,
+      "end": 71558785,
+      "bytes": 609,
+      "kind": "derive",
+      "evidence": "registry:node115-vaults-fv-vault-visit-str-rmp-443e420",
+      "body_sha256": "d506e3b9b3190eb65c8455c42009e208c3c56b14b660d11b6a85ebc1f13ab985",
+      "status": "exact-registration",
+      "registrations": [
+        "node115-vaults-fv-vault-visit-str-rmp-443e420"
+      ],
+      "historical_compared": "yes"
+    },
+    {
+      "start": 71558800,
+      "end": 71559409,
+      "bytes": 609,
+      "kind": "derive",
+      "evidence": "registry:node115-vaults-fv-vault-visit-str-json-443e690",
+      "body_sha256": "c3669dd801d67eefacf3db6b83baf3cfbd4270d35ae5a5b51584a70638a5e59c",
+      "status": "exact-registration",
+      "registrations": [
+        "node115-vaults-fv-vault-visit-str-json-443e690"
+      ],
+      "historical_compared": "yes"
+    },
+    {
+      "start": 71580752,
+      "end": 71583568,
+      "bytes": 2816,
+      "kind": "derive",
+      "evidence": "calls:0x4447ba0;calls:0x4447c70;key:VaultRelationship",
+      "body_sha256": "65c865ecd2d8a0ddff345850c8a6450753e3f78baa05dd01cf14302d52b035f4",
+      "status": "unregistered",
+      "registrations": [],
+      "historical_compared": "no"
+    },
+    {
+      "start": 71583568,
+      "end": 71586354,
+      "bytes": 2786,
+      "kind": "derive",
+      "evidence": "registry:node115-alt-decode12-4444750",
+      "body_sha256": "f29cf59a0501125146ace1cb778d94371f17a596317baa3447f751b8b36bef28",
+      "status": "exact-registration",
+      "registrations": [
+        "node115-alt-decode12-4444750"
+      ],
+      "historical_compared": "yes"
+    },
+    {
+      "start": 71586368,
+      "end": 71586766,
+      "bytes": 398,
+      "kind": "derive",
+      "evidence": "registry:node115-alt-decode12-4445240",
+      "body_sha256": "58d06bd2c2570306da1d200422b6fa39f47b822d5da7a0a780a043065bb01641",
+      "status": "exact-registration",
+      "registrations": [
+        "node115-alt-decode12-4445240"
+      ],
+      "historical_compared": "yes"
+    },
+    {
+      "start": 71586768,
+      "end": 71587324,
+      "bytes": 556,
+      "kind": "derive",
+      "evidence": "registry:node115-alt-decode12-44453d0",
+      "body_sha256": "05917dc01a1bf2c5bb0ade7b4872df9613a77d74ef4d0e659d527d08c70189f7",
+      "status": "exact-registration",
+      "registrations": [
+        "node115-alt-decode12-44453d0"
+      ],
+      "historical_compared": "yes"
+    },
+    {
+      "start": 71587328,
+      "end": 71587554,
+      "bytes": 226,
+      "kind": "derive",
+      "evidence": "calls:0x4447c70",
+      "body_sha256": "d471d99bac2cbfea5af8d70417ce7212be48e11f64ca9d61f6aebd2aa9243f96",
+      "status": "exact-registration",
+      "registrations": [
+        "node115-harness-rematch-01-4445600"
+      ],
+      "historical_compared": "yes"
+    },
+    {
+      "start": 71596512,
+      "end": 71596819,
+      "bytes": 307,
+      "kind": "derive",
+      "evidence": "registry:node115-fp-serde-44479e0",
+      "body_sha256": "b3fa60fe45835ac998a492c7f7cc7e4f37bba6487bd81f6968effbc8fe159d02",
+      "status": "exact-registration",
+      "registrations": [
+        "node115-fp-serde-44479e0"
+      ],
+      "historical_compared": "yes"
+    },
+    {
+      "start": 71596832,
+      "end": 71596958,
+      "bytes": 126,
+      "kind": "derive",
+      "evidence": "registry:node115-fp-w3-enum-vault-relationship-rmp-4447b20",
+      "body_sha256": "ce3654318f4bf9718fbd00b7ffb460273f76e31f7dc0b8dbf376bf9469bceffa",
+      "status": "exact-registration",
+      "registrations": [
+        "node115-fp-w3-enum-vault-relationship-rmp-4447b20"
+      ],
+      "historical_compared": "yes"
+    },
+    {
+      "start": 71596960,
+      "end": 71597159,
+      "bytes": 199,
+      "kind": "derive",
+      "evidence": "caller:0x4443c50;key:NormalChild",
+      "body_sha256": "607dfb44182851b24484e1b611c4234f413d459057f4fd32a18ed7d0aeac21f4",
+      "status": "exact-registration",
+      "registrations": [
+        "serde-family-b-4447ba0"
+      ],
+      "historical_compared": "no"
+    },
+    {
+      "start": 71597168,
+      "end": 71600559,
+      "bytes": 3391,
+      "kind": "derive",
+      "evidence": "caller:0x4443c50;key:childAddresses",
+      "body_sha256": "85ee611ab4ef92e1b7d8081aa5cade0f4ca5fbaf2edce023d10c615fefb94bd7",
+      "status": "exact-registration",
+      "registrations": [
+        "node115-i3925-p01-4447c70"
+      ],
+      "historical_compared": "no"
+    },
+    {
+      "start": 71615664,
+      "end": 71616271,
+      "bytes": 607,
+      "kind": "derive",
+      "evidence": "caller:0x44a8150;key:childAddresses",
+      "body_sha256": "ad1afe7d6dfc592eb7ac6afc86ae28642649060823ff2f59cef503460a517e96",
+      "status": "exact-registration",
+      "registrations": [
+        "node115-i3925-p01-444c4b0"
+      ],
+      "historical_compared": "no"
+    },
+    {
+      "start": 71983904,
+      "end": 71984880,
+      "bytes": 976,
+      "kind": "derive",
+      "evidence": "registry:node115-i3925-b8-vaults-44a6320",
+      "body_sha256": "0223f7ec21195444a2504b0bd99f4c2402820c0f6a744bfad50174931da7988a",
+      "status": "exact-registration",
+      "registrations": [
+        "node115-i3925-b8-vaults-44a6320"
+      ],
+      "historical_compared": "yes"
+    },
+    {
+      "start": 71984880,
+      "end": 71985696,
+      "bytes": 816,
+      "kind": "derive",
+      "evidence": "registry:node115-i3925-vaults-vault-rmp-serialize-44a66f0",
+      "body_sha256": "006c383357f1f0273dd327d6a16ffb3deebe0dc699a57ddbbfb62730134f030b",
+      "status": "exact-registration",
+      "registrations": [
+        "node115-i3925-vaults-vault-rmp-serialize-44a66f0"
+      ],
+      "historical_compared": "yes"
+    },
+    {
+      "start": 71985696,
+      "end": 71986861,
+      "bytes": 1165,
+      "kind": "derive",
+      "evidence": "registry:node115-i3925-vaults-vault-rmp-serialize-44a6a20",
+      "body_sha256": "563830669f4ce9e3e5a1343639648638be15c8b7047ade6ec304f5f10b184dd3",
+      "status": "exact-registration",
+      "registrations": [
+        "node115-i3925-vaults-vault-rmp-serialize-44a6a20"
+      ],
+      "historical_compared": "yes"
+    },
+    {
+      "start": 71986992,
+      "end": 71987565,
+      "bytes": 573,
+      "kind": "derive",
+      "evidence": "registry:node115-i3925-b8-vaults-44a6f30",
+      "body_sha256": "8eaf98ec221875a4f80e2d4e66871ae8753e82da34b2bf5a934d1efc68037bd6",
+      "status": "exact-registration",
+      "registrations": [
+        "node115-i3925-b8-vaults-44a6f30"
+      ],
+      "historical_compared": "yes"
+    },
+    {
+      "start": 71987568,
+      "end": 71988323,
+      "bytes": 755,
+      "kind": "derive",
+      "evidence": "calls:0x44a6f30;caller:0x4610af0",
+      "body_sha256": "acc5eabcc1fca85b6a27fb0143c8e37f11b5af6560d57d59094cca7dfdf33949",
+      "status": "unregistered",
+      "registrations": [],
+      "historical_compared": "no"
+    },
+    {
+      "start": 71988336,
+      "end": 71989043,
+      "bytes": 707,
+      "kind": "derive",
+      "evidence": "registry:node115-fp-i3913-fees-rmp-w1-44a7470",
+      "body_sha256": "600e73ee90c2d779187d017ef368906188178bf8ee6b7cd401928cb02e8847ee",
+      "status": "exact-registration",
+      "registrations": [
+        "node115-fp-i3913-fees-rmp-w1-44a7470"
+      ],
+      "historical_compared": "yes"
+    },
+    {
+      "start": 71989056,
+      "end": 71990151,
+      "bytes": 1095,
+      "kind": "derive",
+      "evidence": "caller:0x41bd090",
+      "body_sha256": "e5dc96cd88317c7a77c8dd3d52993f099f81e0d0eb9381916efd5d0b8c052224",
+      "status": "exact-registration",
+      "registrations": [
+        "node115-i3925-vaults-record-44a7740"
+      ],
+      "historical_compared": "no"
+    },
+    {
+      "start": 71991632,
+      "end": 71993152,
+      "bytes": 1520,
+      "kind": "derive",
+      "evidence": "caller:0x44f4760;calls:0x444c4b0",
+      "body_sha256": "ef8d41f907467608ad2faf8e7dac9a111df55a1e6df15b8f4ec5282441b3a57d",
+      "status": "exact-registration",
+      "registrations": [
+        "node115-p12-state-encode-44a8150"
+      ],
+      "historical_compared": "no"
+    },
+    {
+      "start": 71996464,
+      "end": 71997359,
+      "bytes": 895,
+      "kind": "body",
+      "evidence": "registry:node115-i3925-b3-vaults-44a9430",
+      "body_sha256": "8493cdb73b53f8f5358ea7359a0ac90b864002c0c6b406b3229f7dfe021d2945",
+      "status": "exact-registration",
+      "registrations": [
+        "node115-i3925-b3-vaults-44a9430"
+      ],
+      "historical_compared": "yes"
+    },
+    {
+      "start": 71997360,
+      "end": 72002880,
+      "bytes": 5520,
+      "kind": "body",
+      "evidence": "loc:l1/src/vault/mod.rs:517",
+      "body_sha256": "def6248eddbdf7c3b0e03ce904ed4d2fd5bffd431a4493b8530639a1200cacdd",
+      "status": "unregistered",
+      "registrations": [],
+      "historical_compared": "no"
+    },
+    {
+      "start": 72002880,
+      "end": 72003607,
+      "bytes": 727,
+      "kind": "body",
+      "evidence": "registry:node115-i3925-b1-vaults-44aad40",
+      "body_sha256": "d23980e507beb0b7c4409379f7cda789e08f9fdfed738b1db7c98d6f53fec327",
+      "status": "exact-registration",
+      "registrations": [
+        "node115-i3925-b1-vaults-44aad40"
+      ],
+      "historical_compared": "yes"
+    },
+    {
+      "start": 72003616,
+      "end": 72004763,
+      "bytes": 1147,
+      "kind": "body",
+      "evidence": "registry:node115-i3925-b4-vaults-44ab020",
+      "body_sha256": "1ecadc8aad02c83dc95bb0add31e8362b8a89e3fbb5c12c9315d94c3375682a4",
+      "status": "exact-registration",
+      "registrations": [
+        "node115-i3925-b4-vaults-44ab020"
+      ],
+      "historical_compared": "yes"
+    },
+    {
+      "start": 72004768,
+      "end": 72007599,
+      "bytes": 2831,
+      "kind": "body",
+      "evidence": "loc:l1/src/vault/mod.rs:618",
+      "body_sha256": "beacb1b1052d75aa0a50b901f3abd56654dac0cc4407b399cfe1eb0577549b18",
+      "status": "unregistered",
+      "registrations": [],
+      "historical_compared": "no"
+    },
+    {
+      "start": 72007600,
+      "end": 72009230,
+      "bytes": 1630,
+      "kind": "body",
+      "evidence": "registry:node115-i3925-b5-vaults-44abfb0",
+      "body_sha256": "0642c1c1cc8f643cbe09c5dcd78de73e9b2bc3e226e13d7dce388a9baadd7a0e",
+      "status": "exact-registration",
+      "registrations": [
+        "node115-i3925-b5-vaults-44abfb0"
+      ],
+      "historical_compared": "yes"
+    },
+    {
+      "start": 72009232,
+      "end": 72011192,
+      "bytes": 1960,
+      "kind": "body",
+      "evidence": "registry:node115-i3925-b6-vaults-44ac610",
+      "body_sha256": "e060f5ad3e286e7e5dd59835194d8737ffa688e511005658f908089f3340befd",
+      "status": "exact-registration",
+      "registrations": [
+        "node115-i3925-b6-vaults-44ac610"
+      ],
+      "historical_compared": "yes"
+    },
+    {
+      "start": 72011200,
+      "end": 72011820,
+      "bytes": 620,
+      "kind": "body",
+      "evidence": "registry:node115-i3925-b1-vaults-44acdc0",
+      "body_sha256": "0b297b78a74a2a59791ffa5eb79e2df09f1adc5eac265146fa10b3edc011a0fc",
+      "status": "exact-registration",
+      "registrations": [
+        "node115-i3925-b1-vaults-44acdc0"
+      ],
+      "historical_compared": "yes"
+    },
+    {
+      "start": 72011824,
+      "end": 72014292,
+      "bytes": 2468,
+      "kind": "body",
+      "evidence": "calls:0x369a210;caller:0x2bef4a0",
+      "body_sha256": "1226c311b26a350d773497a74148fc00dc961f226b39c106617b30477fe86cb3",
+      "status": "unregistered",
+      "registrations": [],
+      "historical_compared": "no"
+    },
+    {
+      "start": 72014304,
+      "end": 72016671,
+      "bytes": 2367,
+      "kind": "body",
+      "evidence": "caller:0x44ae810;caller:0x44af2f0;calls:0x44a9430",
+      "body_sha256": "9f0a86b1faa630a216dd9eb8e301bf2799c88ae7d62e7a501de44a51f9da38ab",
+      "status": "unregistered",
+      "registrations": [],
+      "historical_compared": "no"
+    },
+    {
+      "start": 72016672,
+      "end": 72017925,
+      "bytes": 1253,
+      "kind": "body",
+      "evidence": "registry:node115-i3925-b2-vaults-44ae320",
+      "body_sha256": "40db19f53ac0c06c21b681c6971a9991f4b1c2ec44501431fc2f6a75391d60de",
+      "status": "exact-registration",
+      "registrations": [
+        "node115-i3925-b2-vaults-44ae320"
+      ],
+      "historical_compared": "yes"
+    },
+    {
+      "start": 72017936,
+      "end": 72020705,
+      "bytes": 2769,
+      "kind": "body",
+      "evidence": "loc:l1/src/vault/mod.rs:382",
+      "body_sha256": "825d129dd2bcec8e4845ed24ee3c4564d1ca8d38b2e012100f34da6c4b1fa11f",
+      "status": "unregistered",
+      "registrations": [],
+      "historical_compared": "no"
+    },
+    {
+      "start": 72020720,
+      "end": 72025270,
+      "bytes": 4550,
+      "kind": "body",
+      "evidence": "loc:l1/src/vault/mod.rs:745",
+      "body_sha256": "e20b85ddd5fdaea3361f1d3381819a3cdfd88bfec3dde068b1a8937b2a4f270e",
+      "status": "unregistered",
+      "registrations": [],
+      "historical_compared": "no"
+    },
+    {
+      "start": 72202928,
+      "end": 72203093,
+      "bytes": 165,
+      "kind": "derive",
+      "evidence": "registry:node115-fp-w5-vaults-44dbab0",
+      "body_sha256": "92f728c1ee74d08fabe793b4d60126c0a2936e7d90fa1fda41904e3e9883cb23",
+      "status": "exact-registration",
+      "registrations": [
+        "node115-fp-w5-vaults-44dbab0"
+      ],
+      "historical_compared": "yes"
+    },
+    {
+      "start": 72206384,
+      "end": 72206409,
+      "bytes": 25,
+      "kind": "derive",
+      "evidence": "registry:node115-fp-w3-exp-160-struct-vault-44dc830",
+      "body_sha256": "2976fcf1f00c303bd4d25288c39fa8f452864725fa218cac9a2d85e91435cecc",
+      "status": "exact-registration",
+      "registrations": [
+        "node115-fp-w3-exp-160-struct-vault-44dc830"
+      ],
+      "historical_compared": "yes"
+    },
+    {
+      "start": 72206896,
+      "end": 72206921,
+      "bytes": 25,
+      "kind": "derive",
+      "evidence": "registry:node115-fp-dbg-w1-vaults-44dca30",
+      "body_sha256": "73d81544d999d8b61fc4ef891883b734fa77899be552a841cf1982652248d346",
+      "status": "exact-registration",
+      "registrations": [
+        "node115-fp-dbg-w1-vaults-44dca30"
+      ],
+      "historical_compared": "yes"
+    },
+    {
+      "start": 72206992,
+      "end": 72207017,
+      "bytes": 25,
+      "kind": "derive",
+      "evidence": "registry:node115-fp-w3-exp-103-struct-relationships-44dca90",
+      "body_sha256": "ad6aaa5e1e34e83aa69a249ecc0b09da9d7f845d40c3350257133329d3ea6692",
+      "status": "exact-registration",
+      "registrations": [
+        "node115-fp-w3-exp-103-struct-relationships-44dca90"
+      ],
+      "historical_compared": "yes"
+    },
+    {
+      "start": 72207216,
+      "end": 72207241,
+      "bytes": 25,
+      "kind": "derive",
+      "evidence": "registry:node115-fp-w3-exp-018-enum-vaultspotmode-44dcb70",
+      "body_sha256": "042c8dff462eb3368792a96d271bf2392e268565d05da5696e09247f6d8fdeb1",
+      "status": "exact-registration",
+      "registrations": [
+        "node115-fp-w3-exp-018-enum-vaultspotmode-44dcb70"
+      ],
+      "historical_compared": "yes"
+    },
+    {
+      "start": 72207376,
+      "end": 72207401,
+      "bytes": 25,
+      "kind": "derive",
+      "evidence": "registry:node115-fp-dbg-w1-vaults-44dcc10",
+      "body_sha256": "1cb5d904879d0f7c871e5060d1f0ccccfc493bd51bdcc20c0054b0665343472d",
+      "status": "exact-registration",
+      "registrations": [
+        "node115-fp-dbg-w1-vaults-44dcc10"
+      ],
+      "historical_compared": "yes"
+    },
+    {
+      "start": 72244320,
+      "end": 72244541,
+      "bytes": 221,
+      "kind": "derive",
+      "evidence": "registry:node115-fp-w5-vaults-44e5c60",
+      "body_sha256": "f1a85d3f376432b6696b01493e905b0ef56849caf952fc5d50a9a8075abaec8e",
+      "status": "exact-registration",
+      "registrations": [
+        "node115-fp-w5-vaults-44e5c60"
+      ],
+      "historical_compared": "yes"
+    },
+    {
+      "start": 72310704,
+      "end": 72312586,
+      "bytes": 1882,
+      "kind": "decoder",
+      "evidence": "registry:node115-i3925-vaults-vault-field-relationship-vec-44f5fb0",
+      "body_sha256": "09f4e6bf033d32ad10cbd232ac3c6f235892f606ee720c53672aef560edaef85",
+      "status": "exact-registration",
+      "registrations": [
+        "node115-i3925-vaults-vault-field-relationship-vec-44f5fb0"
+      ],
+      "historical_compared": "yes"
+    },
+    {
+      "start": 72313536,
+      "end": 72313825,
+      "bytes": 289,
+      "kind": "decoder",
+      "evidence": "registry:node115-fp-i3913-fees-rmp-w1-44f6ac0",
+      "body_sha256": "1aafe1226f3dd9a066c2e072b227368f75c5da385a2e7126f1d77f74140f0584",
+      "status": "exact-registration",
+      "registrations": [
+        "node115-fp-i3913-fees-rmp-w1-44f6ac0"
+      ],
+      "historical_compared": "yes"
+    },
+    {
+      "start": 72319072,
+      "end": 72319870,
+      "bytes": 798,
+      "kind": "decoder",
+      "evidence": "registry:node115-i3925-vaults-vault-field-relationship-direct-44f8060",
+      "body_sha256": "51cd54db1d0d4defe0f5763df54e7523a9768e34be67b12484baa081f765bd7c",
+      "status": "exact-registration",
+      "registrations": [
+        "node115-i3925-vaults-vault-field-relationship-direct-44f8060"
+      ],
+      "historical_compared": "yes"
+    },
+    {
+      "start": 72326800,
+      "end": 72327191,
+      "bytes": 391,
+      "kind": "decoder",
+      "evidence": "registry:node115-i3925-vaults-vault-field-f64-vec-immediate-key-44f9e90",
+      "body_sha256": "7167c99f48165d351ed035c2628f3e5ad850083796b8067e73a587bfbb50c7c6",
+      "status": "exact-registration",
+      "registrations": [
+        "node115-i3925-vaults-vault-field-f64-vec-immediate-key-44f9e90"
+      ],
+      "historical_compared": "yes"
+    },
+    {
+      "start": 72328128,
+      "end": 72328628,
+      "bytes": 500,
+      "kind": "decoder",
+      "evidence": "registry:node115-i3925-vaults-vault-field-s-vec-immediate-key-44fa3c0",
+      "body_sha256": "d1be1ba24067cb02c9235d02310238848cb2bdad89c62ff0284c7d458b88e3af",
+      "status": "exact-registration",
+      "registrations": [
+        "node115-i3925-vaults-vault-field-s-vec-immediate-key-44fa3c0"
+      ],
+      "historical_compared": "yes"
+    },
+    {
+      "start": 72331056,
+      "end": 72331456,
+      "bytes": 400,
+      "kind": "decoder",
+      "evidence": "registry:node115-i3925-vaults-vault-field-leader_commission-vec-44faf30",
+      "body_sha256": "4564d659e01590fc9bb18348b6813ad50f991b0051fe63eed77bdd89c9cb8565",
+      "status": "exact-registration",
+      "registrations": [
+        "node115-i3925-vaults-vault-field-leader_commission-vec-44faf30"
+      ],
+      "historical_compared": "yes"
+    },
+    {
+      "start": 72335536,
+      "end": 72335675,
+      "bytes": 139,
+      "kind": "decoder",
+      "evidence": "registry:node115-i3925-vaults-vault-field-s-direct-44fc0b0",
+      "body_sha256": "c85d50e7bc16cfa66693a2439c180c08a96e89fc162a49ca3b3519f67d9fd744",
+      "status": "exact-registration",
+      "registrations": [
+        "node115-i3925-vaults-vault-field-s-direct-44fc0b0"
+      ],
+      "historical_compared": "yes"
+    },
+    {
+      "start": 72441504,
+      "end": 72441746,
+      "bytes": 242,
+      "kind": "derive",
+      "evidence": "key:VaultSpotMode;caller:0x305e730",
+      "body_sha256": "b093730b33be1c4d28b5d8f2708bfa01e372a91835cec9793842a1696d81e78e",
+      "status": "unregistered",
+      "registrations": [],
+      "historical_compared": "no"
+    },
+    {
+      "start": 75314080,
+      "end": 75316664,
+      "bytes": 2584,
+      "kind": "decoder",
+      "evidence": "derive:struct Vault with 13 elements",
+      "body_sha256": "c62c0e57f366a263c4dea4ead3c741e4b36524ad8507ebdf9e84adde256dbc75",
+      "status": "exact-registration",
+      "registrations": [
+        "serde-family-b-47d33a0"
+      ],
+      "historical_compared": "yes"
+    },
+    {
+      "start": 75320304,
+      "end": 75320523,
+      "bytes": 219,
+      "kind": "decoder",
+      "evidence": "derive:struct Ownership with 2 elements",
+      "body_sha256": "c442683d98ce3da5fd54b0e39799d4bd94555aee13d0841c6804d2603b362b78",
+      "status": "exact-registration",
+      "registrations": [
+        "node115-w20-serde-core-47d4bf0"
+      ],
+      "historical_compared": "yes"
+    },
+    {
+      "start": 75378896,
+      "end": 75379638,
+      "bytes": 742,
+      "kind": "decoder",
+      "evidence": "derive:struct SubAccount with 3 elements",
+      "body_sha256": "a0f2f470f6ab319d17fe9dfa04fd044ebba48efa1fea8146ce5e2654a247d510",
+      "status": "exact-registration",
+      "registrations": [
+        "elf-rmp-action-readers-47e30d0"
+      ],
+      "historical_compared": "yes"
+    },
+    {
+      "start": 75402352,
+      "end": 75403255,
+      "bytes": 903,
+      "kind": "decoder",
+      "evidence": "derive:struct SubAccountTracker with 2 elements",
+      "body_sha256": "9d0cb2c3f0d986ec4910ef8c7944a19540c7cef33915201fb7a28bf69622a7b0",
+      "status": "unregistered",
+      "registrations": [],
+      "historical_compared": "no"
+    },
+    {
+      "start": 75502864,
+      "end": 75503227,
+      "bytes": 363,
+      "kind": "derive",
+      "evidence": "registry:node115-vaults-fv-sub-account-tracker-local-bytes-rmp-4801510",
+      "body_sha256": "c3d12a6fa4676d0606dcb5447898c70ee6de82f548f2816ac45dfe4d2dccd530",
+      "status": "exact-registration",
+      "registrations": [
+        "node115-vaults-fv-sub-account-tracker-local-bytes-rmp-4801510"
+      ],
+      "historical_compared": "yes"
+    },
+    {
+      "start": 75651008,
+      "end": 75651256,
+      "bytes": 248,
+      "kind": "decoder",
+      "evidence": "derive:struct ParentVaultState with 2 elements",
+      "body_sha256": "a2529cc33739782e1824f1287ec9e577ffdfe197e0abee472f524ed260f17ca0",
+      "status": "exact-registration",
+      "registrations": [
+        "node115-w20-serde-core-48257c0"
+      ],
+      "historical_compared": "yes"
+    },
+    {
+      "start": 76558624,
+      "end": 76563331,
+      "bytes": 4707,
+      "kind": "decoder",
+      "evidence": "derive:struct ParentVaultState with 2 elements",
+      "body_sha256": "3df96c2bb1ac667dc768a0553c0e71735b506b8fb266a63e1d64106fb3c09972",
+      "status": "exact-registration",
+      "registrations": [
+        "elf-rmp-message-readers-4903120"
+      ],
+      "historical_compared": "yes"
+    },
+    {
+      "start": 77122048,
+      "end": 77137778,
+      "bytes": 15730,
+      "kind": "decoder",
+      "evidence": "derive:struct Vault with 13 elements",
+      "body_sha256": "3a233a212cb02020d02a810144389e453d82cdd4e7936f8dd2a28fd13672693c",
+      "status": "unregistered",
+      "registrations": [],
+      "historical_compared": "no"
+    },
+    {
+      "start": 78637744,
+      "end": 78642716,
+      "bytes": 4972,
+      "kind": "decoder",
+      "evidence": "registry:node115-alt-decode12-4afeab0",
+      "body_sha256": "cb94f5016f2fd16122f407a6b6697c9dd11da215942290d6f84dd313484792b9",
+      "status": "exact-registration",
+      "registrations": [
+        "node115-alt-decode12-4afeab0"
+      ],
+      "historical_compared": "yes"
+    },
+    {
+      "start": 79446544,
+      "end": 79451996,
+      "bytes": 5452,
+      "kind": "decoder",
+      "evidence": "derive:struct Ownership with 2 elements",
+      "body_sha256": "afdd4381fea6e8eb4fcc8493e291ddf8ca2535ffcbba7889c576764fcdc8c431",
+      "status": "exact-registration",
+      "registrations": [
+        "elf-rmp-message-readers-4bc4210"
+      ],
+      "historical_compared": "yes"
+    },
+    {
+      "start": 79719792,
+      "end": 79727707,
+      "bytes": 7915,
+      "kind": "decoder",
+      "evidence": "derive:struct SubAccount with 3 elements",
+      "body_sha256": "ae2ea7628eb2b7b1f79bb5dd123aa3e7403df141a2b2362787bc33889e06de59",
+      "status": "exact-registration",
+      "registrations": [
+        "elf-rmp-action-readers-4c06d70"
+      ],
+      "historical_compared": "yes"
+    },
+    {
+      "start": 79737840,
+      "end": 79746301,
+      "bytes": 8461,
+      "kind": "decoder",
+      "evidence": "derive:struct SubAccountTracker with 2 elements",
+      "body_sha256": "360fd69d7d31135e999d08410863b29908d23d064187fe24bcf2073b323f6a8f",
+      "status": "exact-registration",
+      "registrations": [
+        "node115-alt-decode8-4c0b3f0"
+      ],
+      "historical_compared": "yes"
+    },
+    {
+      "start": 81135184,
+      "end": 81136783,
+      "bytes": 1599,
+      "kind": "derive",
+      "evidence": "registry:node115-vaults-fv-vault-visit-bytes-rmp-4d60650",
+      "body_sha256": "79b440805855a634469ca3b14045bbd635488b3b911fc50cc6d79337e53f5315",
+      "status": "exact-registration",
+      "registrations": [
+        "node115-vaults-fv-vault-visit-bytes-rmp-4d60650"
+      ],
+      "historical_compared": "yes"
+    },
+    {
+      "start": 81136784,
+      "end": 81137393,
+      "bytes": 609,
+      "kind": "derive",
+      "evidence": "registry:node115-vaults-fv-vault-visit-str-rmp-4d60c90",
+      "body_sha256": "5e3a2b831063b0ca5f27743135f8a0bf51d6411632a35cc16259d05f13b963c1",
+      "status": "exact-registration",
+      "registrations": [
+        "node115-vaults-fv-vault-visit-str-rmp-4d60c90"
+      ],
+      "historical_compared": "yes"
+    },
+    {
+      "start": 81142688,
+      "end": 81145474,
+      "bytes": 2786,
+      "kind": "derive",
+      "evidence": "registry:node115-alt-decode12-4d623a0",
+      "body_sha256": "247ae0b22c5cdf4cb4df972b6ff65077812b62b2bc439baae0851355fa16a8ce",
+      "status": "exact-registration",
+      "registrations": [
+        "node115-alt-decode12-4d623a0"
+      ],
+      "historical_compared": "yes"
+    },
+    {
+      "start": 81145488,
+      "end": 81146138,
+      "bytes": 650,
+      "kind": "derive",
+      "evidence": "key:VaultRelationship;key:NormalChild",
+      "body_sha256": "b452d9a0bce51854cde3d50a877fdd70c85e4cb869690eeb4b8db276b777d2bc",
+      "status": "unregistered",
+      "registrations": [],
+      "historical_compared": "no"
+    },
+    {
+      "start": 81146144,
+      "end": 81146700,
+      "bytes": 556,
+      "kind": "derive",
+      "evidence": "registry:node115-alt-decode12-4d63120",
+      "body_sha256": "750307a59e6ba04a4f984f301abd1876e4d8826406bb331b6b7501aee0fb63d8",
+      "status": "exact-registration",
+      "registrations": [
+        "node115-alt-decode12-4d63120"
+      ],
+      "historical_compared": "yes"
+    },
+    {
+      "start": 81146960,
+      "end": 81147267,
+      "bytes": 307,
+      "kind": "derive",
+      "evidence": "registry:node115-fp-serde-4d63450",
+      "body_sha256": "d50f3d09125ab2f36eaa62cbc296c92fc1c54a5fc127c5e7c5af5f6c097599bc",
+      "status": "exact-registration",
+      "registrations": [
+        "node115-fp-serde-4d63450"
+      ],
+      "historical_compared": "yes"
+    },
+    {
+      "start": 81147280,
+      "end": 81147406,
+      "bytes": 126,
+      "kind": "derive",
+      "evidence": "registry:node115-fp-w3-enum-vault-relationship-rmp-4d63590",
+      "body_sha256": "4f5ed1582899db0949d4a11afe4ae4749904d80d18a3ce05b1fb1dd4612f147c",
+      "status": "exact-registration",
+      "registrations": [
+        "node115-fp-w3-enum-vault-relationship-rmp-4d63590"
+      ],
+      "historical_compared": "yes"
+    },
+    {
+      "start": 81147408,
+      "end": 81148015,
+      "bytes": 607,
+      "kind": "derive",
+      "evidence": "caller:0x4d800c0;key:childAddresses",
+      "body_sha256": "afd7dd96a9ffded4561ed658a77b2006a973042003af2095de82c64cb275c45e",
+      "status": "exact-registration",
+      "registrations": [
+        "node115-i3925-p01-4d63610"
+      ],
+      "historical_compared": "no"
+    },
+    {
+      "start": 81190736,
+      "end": 81191148,
+      "bytes": 412,
+      "kind": "derive",
+      "evidence": "registry:node115-fp-i3925-vaults-ser-4d6df50",
+      "body_sha256": "56e78a2697db4670aab645f1f4729e69987f3d1a91feb8d1819c1cf56a047177",
+      "status": "exact-registration",
+      "registrations": [
+        "node115-fp-i3925-vaults-ser-4d6df50"
+      ],
+      "historical_compared": "yes"
+    },
+    {
+      "start": 81191152,
+      "end": 81191988,
+      "bytes": 836,
+      "kind": "derive",
+      "evidence": "registry:node115-i3925-b8-vaults-4d6e0f0",
+      "body_sha256": "ff2a556702d158ed606db9ba6b2dd2cbc0dc7e4aaf9a3f4a04fd65ba28833370",
+      "status": "exact-registration",
+      "registrations": [
+        "node115-i3925-b8-vaults-4d6e0f0"
+      ],
+      "historical_compared": "yes"
+    },
+    {
+      "start": 81192000,
+      "end": 81192726,
+      "bytes": 726,
+      "kind": "derive",
+      "evidence": "registry:node115-fp-i3925-vaults-ser-4d6e440",
+      "body_sha256": "7f67ad98a7f0515268a3b25f02bf1a8215ee4784b34b4a4a37e1a959d607f1d8",
+      "status": "exact-registration",
+      "registrations": [
+        "node115-fp-i3925-vaults-ser-4d6e440"
+      ],
+      "historical_compared": "yes"
+    },
+    {
+      "start": 81192736,
+      "end": 81193037,
+      "bytes": 301,
+      "kind": "derive",
+      "evidence": "registry:node115-fp-ser5-vaults-4d6e720",
+      "body_sha256": "44fe9f1bca8042c763a63ed2f1205d4b83e973d407e6d9f57ca804cbfd9047b5",
+      "status": "exact-registration",
+      "registrations": [
+        "node115-fp-ser5-vaults-4d6e720"
+      ],
+      "historical_compared": "yes"
+    },
+    {
+      "start": 81193040,
+      "end": 81193788,
+      "bytes": 748,
+      "kind": "derive",
+      "evidence": "registry:node115-fp-ser3-vaults-4d6e850",
+      "body_sha256": "f4afe4419a278f75b93798c49e223464d8bf30205d44693bb709b51f5b599ae3",
+      "status": "exact-registration",
+      "registrations": [
+        "node115-fp-ser3-vaults-4d6e850"
+      ],
+      "historical_compared": "yes"
+    },
+    {
+      "start": 81257936,
+      "end": 81259101,
+      "bytes": 1165,
+      "kind": "derive",
+      "evidence": "registry:node115-i3925-vaults-vault-rmp-serialize-4d7e5d0",
+      "body_sha256": "4f9d591c33632b769ebc1ba05fb29ff22849e6d993b7db714dc13d69fbcf437a",
+      "status": "exact-registration",
+      "registrations": [
+        "node115-i3925-vaults-vault-rmp-serialize-4d7e5d0"
+      ],
+      "historical_compared": "yes"
+    },
+    {
+      "start": 81259104,
+      "end": 81260080,
+      "bytes": 976,
+      "kind": "derive",
+      "evidence": "registry:node115-i3925-b8-vaults-4d7ea60",
+      "body_sha256": "15dd024f302e77e8684a2cb44ce885910f7d94b7137c9a3fddaa126947858cb2",
+      "status": "exact-registration",
+      "registrations": [
+        "node115-i3925-b8-vaults-4d7ea60"
+      ],
+      "historical_compared": "yes"
+    },
+    {
+      "start": 81260080,
+      "end": 81260908,
+      "bytes": 828,
+      "kind": "derive",
+      "evidence": "registry:node115-fp-i3913-fees-rmp-w1-4d7ee30",
+      "body_sha256": "0a1ced585b574b2167b36c392a0621e75b4b18f8f90288dc8adb6457e1351e07",
+      "status": "exact-registration",
+      "registrations": [
+        "node115-fp-i3913-fees-rmp-w1-4d7ee30"
+      ],
+      "historical_compared": "yes"
+    },
+    {
+      "start": 81260912,
+      "end": 81261485,
+      "bytes": 573,
+      "kind": "derive",
+      "evidence": "registry:node115-i3925-b8-vaults-4d7f170",
+      "body_sha256": "234a5e60c0b99b37eeb422f9fcde0abeee5c0d5e1ba82b8b103f7560d333e022",
+      "status": "exact-registration",
+      "registrations": [
+        "node115-i3925-b8-vaults-4d7f170"
+      ],
+      "historical_compared": "yes"
+    },
+    {
+      "start": 81261488,
+      "end": 81262167,
+      "bytes": 679,
+      "kind": "derive",
+      "evidence": "registry:node115-fp-i3913-fees-rmp-w1-4d7f3b0",
+      "body_sha256": "bae9d0a62bb7639463e3f9ae110810cbd2056691786829636e8dc5b1a0e76965",
+      "status": "exact-registration",
+      "registrations": [
+        "node115-fp-i3913-fees-rmp-w1-4d7f3b0"
+      ],
+      "historical_compared": "yes"
+    },
+    {
+      "start": 81262176,
+      "end": 81262931,
+      "bytes": 755,
+      "kind": "derive",
+      "evidence": "calls:0x4d7f170;caller:0x5061db0",
+      "body_sha256": "1d72af24713d440bd83372721a43eedb6aea13bc0b9634b1218098acfc0d54bd",
+      "status": "unregistered",
+      "registrations": [],
+      "historical_compared": "no"
+    },
+    {
+      "start": 81262944,
+      "end": 81264039,
+      "bytes": 1095,
+      "kind": "derive",
+      "evidence": "caller:0x5316e80",
+      "body_sha256": "a75de9eb990181436ccc36ffdaaa15aa8d3f424b662b5d59975bfb3949dd16d4",
+      "status": "exact-registration",
+      "registrations": [
+        "node115-i3925-vaults-record-4d7f960"
+      ],
+      "historical_compared": "no"
+    },
+    {
+      "start": 81264832,
+      "end": 81266352,
+      "bytes": 1520,
+      "kind": "derive",
+      "evidence": "caller:0x4e0afa0;calls:0x4d63610",
+      "body_sha256": "7bed670a0fbf0c8fa3055f517b7100e70ff8ab608fb85300d43337a39b174676",
+      "status": "exact-registration",
+      "registrations": [
+        "node115-p12-state-encode-4d800c0"
+      ],
+      "historical_compared": "no"
+    },
+    {
+      "start": 81379168,
+      "end": 81379193,
+      "bytes": 25,
+      "kind": "derive",
+      "evidence": "registry:node115-fp-w3-exp-122-struct-subaccount-4d9bf60",
+      "body_sha256": "8796b3302fe6e42f3c19005b7391e080a012dfb54fdf96c82b9e22608b8d8820",
+      "status": "exact-registration",
+      "registrations": [
+        "node115-fp-w3-exp-122-struct-subaccount-4d9bf60"
+      ],
+      "historical_compared": "yes"
+    },
+    {
+      "start": 81379696,
+      "end": 81379721,
+      "bytes": 25,
+      "kind": "derive",
+      "evidence": "registry:node115-fp-dbg-w1-vaults-4d9c170",
+      "body_sha256": "656cf5556cccd8974f3f4c2d5b82ee66a95be49f1d520e59388bab431d15a703",
+      "status": "exact-registration",
+      "registrations": [
+        "node115-fp-dbg-w1-vaults-4d9c170"
+      ],
+      "historical_compared": "yes"
+    },
+    {
+      "start": 81380304,
+      "end": 81380329,
+      "bytes": 25,
+      "kind": "derive",
+      "evidence": "registry:node115-fp-dbg-w1-vaults-4d9c3d0",
+      "body_sha256": "e096fd9fedd7868bf7baeb2dbf8bea8685a3f946c96079f4369d2b9ffa1c164c",
+      "status": "exact-registration",
+      "registrations": [
+        "node115-fp-dbg-w1-vaults-4d9c3d0"
+      ],
+      "historical_compared": "yes"
+    },
+    {
+      "start": 81380592,
+      "end": 81380617,
+      "bytes": 25,
+      "kind": "derive",
+      "evidence": "registry:node115-fp-w3-exp-018-enum-vaultspotmode-4d9c4f0",
+      "body_sha256": "62b60b3262611df6a03c236f525d699e0710cb2147c72ec5911546408de80e88",
+      "status": "exact-registration",
+      "registrations": [
+        "node115-fp-w3-exp-018-enum-vaultspotmode-4d9c4f0"
+      ],
+      "historical_compared": "yes"
+    },
+    {
+      "start": 81380752,
+      "end": 81380777,
+      "bytes": 25,
+      "kind": "derive",
+      "evidence": "registry:node115-fp-w3-exp-124-struct-subaccounttracker-4d9c590",
+      "body_sha256": "024ab6f672510f9ab773f5068dfbfaab2bc7339a6a8fbed4c6044bc95e68ca2d",
+      "status": "exact-registration",
+      "registrations": [
+        "node115-fp-w3-exp-124-struct-subaccounttracker-4d9c590"
+      ],
+      "historical_compared": "yes"
+    },
+    {
+      "start": 81380976,
+      "end": 81381001,
+      "bytes": 25,
+      "kind": "derive",
+      "evidence": "registry:node115-fp-w3-exp-160-struct-vault-4d9c670",
+      "body_sha256": "5873d2bd4309c3830e73c023c7c784fe6c982dc7a7de898f7ffa3172801c6240",
+      "status": "exact-registration",
+      "registrations": [
+        "node115-fp-w3-exp-160-struct-vault-4d9c670"
+      ],
+      "historical_compared": "yes"
+    },
+    {
+      "start": 81836464,
+      "end": 81836855,
+      "bytes": 391,
+      "kind": "decoder",
+      "evidence": "registry:node115-i3925-vaults-vault-field-f64-vec-immediate-key-4e0b9b0",
+      "body_sha256": "bc0b1a04720a3180cf89a9c2666533d960bde1523fcf41ee6483a0b67b15b9de",
+      "status": "exact-registration",
+      "registrations": [
+        "node115-i3925-vaults-vault-field-f64-vec-immediate-key-4e0b9b0"
+      ],
+      "historical_compared": "yes"
+    },
+    {
+      "start": 81839104,
+      "end": 81839504,
+      "bytes": 400,
+      "kind": "decoder",
+      "evidence": "registry:node115-i3925-vaults-vault-field-leader_commission-vec-4e0c400",
+      "body_sha256": "1261f181b1c8d7dc849be8118e1ab5a0d55815d3064ecbd1e4ca30ea1e1a55fd",
+      "status": "exact-registration",
+      "registrations": [
+        "node115-i3925-vaults-vault-field-leader_commission-vec-4e0c400"
+      ],
+      "historical_compared": "yes"
+    },
+    {
+      "start": 81841136,
+      "end": 81841934,
+      "bytes": 798,
+      "kind": "decoder",
+      "evidence": "registry:node115-i3925-vaults-vault-field-relationship-direct-4e0cbf0",
+      "body_sha256": "61dd1d07b7b101b0b584fe63ff0241dced305decb02d1dbabe29f7392de5c705",
+      "status": "exact-registration",
+      "registrations": [
+        "node115-i3925-vaults-vault-field-relationship-direct-4e0cbf0"
+      ],
+      "historical_compared": "yes"
+    },
+    {
+      "start": 81843808,
+      "end": 81843947,
+      "bytes": 139,
+      "kind": "decoder",
+      "evidence": "registry:node115-i3925-vaults-vault-field-s-direct-4e0d660",
+      "body_sha256": "c03bd643962d833d67610ed2888bfca349b7b11db0d99ca59c8acc2ec3b0a24d",
+      "status": "exact-registration",
+      "registrations": [
+        "node115-i3925-vaults-vault-field-s-direct-4e0d660"
+      ],
+      "historical_compared": "yes"
+    },
+    {
+      "start": 81844912,
+      "end": 81845038,
+      "bytes": 126,
+      "kind": "decoder",
+      "evidence": "registry:node115-i3925-vaults-vault-field-lockup_duration-direct-4e0dab0",
+      "body_sha256": "a9ed2aecef92e4938db404196477c9af2f90e094c6614d6694c86b0da7ef024b",
+      "status": "exact-registration",
+      "registrations": [
+        "node115-i3925-vaults-vault-field-lockup_duration-direct-4e0dab0"
+      ],
+      "historical_compared": "yes"
+    },
+    {
+      "start": 81845808,
+      "end": 81846097,
+      "bytes": 289,
+      "kind": "decoder",
+      "evidence": "registry:node115-fp-i3913-fees-rmp-w1-4e0de30",
+      "body_sha256": "19a08cd1d6e7f9dae5bf5d1924689e8800597f4abe71fc96e233b0089f632c1d",
+      "status": "exact-registration",
+      "registrations": [
+        "node115-fp-i3913-fees-rmp-w1-4e0de30"
+      ],
+      "historical_compared": "yes"
+    },
+    {
+      "start": 81847184,
+      "end": 81847684,
+      "bytes": 500,
+      "kind": "decoder",
+      "evidence": "registry:node115-i3925-vaults-vault-field-s-vec-immediate-key-4e0e390",
+      "body_sha256": "0b703f135de5433358bd575efb0fc3fa6fcd53fa1274c3493395e703a97b7e16",
+      "status": "exact-registration",
+      "registrations": [
+        "node115-i3925-vaults-vault-field-s-vec-immediate-key-4e0e390"
+      ],
+      "historical_compared": "yes"
+    },
+    {
+      "start": 81847696,
+      "end": 81849578,
+      "bytes": 1882,
+      "kind": "decoder",
+      "evidence": "registry:node115-i3925-vaults-vault-field-relationship-vec-4e0e590",
+      "body_sha256": "35dfc6c2e12c17f484b94a3fb62022cd2e45ab80ab16e1341988d717dc9727de",
+      "status": "exact-registration",
+      "registrations": [
+        "node115-i3925-vaults-vault-field-relationship-vec-4e0e590"
+      ],
+      "historical_compared": "yes"
+    },
+    {
+      "start": 82024512,
+      "end": 82024537,
+      "bytes": 25,
+      "kind": "derive",
+      "evidence": "registry:node115-fp-dbg-w1-vaults-4e39840",
+      "body_sha256": "dafbd6eaccf505dcaf861e925d7198ecfca687a282d928b9f8ffd8a4c0b03683",
+      "status": "exact-registration",
+      "registrations": [
+        "node115-fp-dbg-w1-vaults-4e39840"
+      ],
+      "historical_compared": "yes"
+    },
+    {
+      "start": 85646224,
+      "end": 85646249,
+      "bytes": 25,
+      "kind": "derive",
+      "evidence": "registry:node115-fp-w3-exp-103-struct-relationships-51adb90",
+      "body_sha256": "3f9854263f878f94644125c766c740c2f8d069acc433ae588bb2bae951940727",
+      "status": "exact-registration",
+      "registrations": [
+        "node115-fp-w3-exp-103-struct-relationships-51adb90"
+      ],
+      "historical_compared": "yes"
+    },
+    {
+      "start": 90757840,
+      "end": 90761025,
+      "bytes": 3185,
+      "kind": "decoder",
+      "evidence": "registry:node115-alt-decode12-568dad0",
+      "body_sha256": "d093268bd20c96c9050a1eb34a97bafaaec561311b06fdbcdd3ed8f7281d4e55",
+      "status": "exact-registration",
+      "registrations": [
+        "node115-alt-decode12-568dad0"
+      ],
+      "historical_compared": "yes"
+    },
+    {
+      "start": 95457168,
+      "end": 95457193,
+      "bytes": 25,
+      "kind": "derive",
+      "evidence": "registry:node115-fp-w3-exp-093-struct-parentvaultstate-5b08f90",
+      "body_sha256": "dceee7a7e79f66d79021b1ff9c497026714edd370016f08d0795d551d710acd8",
+      "status": "exact-registration",
+      "registrations": [
+        "node115-fp-w3-exp-093-struct-parentvaultstate-5b08f90"
+      ],
+      "historical_compared": "yes"
+    }
+  ],
+  "new_byte_credit": 0
+}
