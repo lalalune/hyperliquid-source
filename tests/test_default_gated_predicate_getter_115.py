@@ -130,6 +130,32 @@ def test_default_slot_compared_by_value_not_identity():
     assert out[0] == 0
 
 
+def test_str_subclass_slot_is_not_the_default_slot():
+    # A str subclass compares through its own __eq__, so a
+    # callable override slot whose __eq__ always answers True
+    # must not alias the default address: it is called, and
+    # its low byte is stored.
+    calls = []
+
+    class EvilSlot(str):
+        def __new__(cls):
+            return super().__new__(cls, "override-impl")
+
+        def __eq__(self, other):
+            return True
+
+        def __call__(self, obj, arg):
+            calls.append(arg)
+            return 0x1AB
+
+    out = [None]
+    outer = {"field788": {"field950": {"slot": EvilSlot()},
+                          "field30": 0}}
+    assert predicate_getter(outer, out) == 1
+    assert calls == [0x40]
+    assert out[0] == 0xAB
+
+
 def test_field30_and_return_are_exact_integers():
     # field30 is the qword at member+0x30 and the override return
     # is masked by movzbl: bool must not alias 1/0 and
@@ -160,6 +186,31 @@ def test_malformed_field30_unread_on_default_arm():
                           "field30": "bad"}}
     assert predicate_getter(outer, out) == 1
     assert out[0] == 0
+
+
+def test_out_must_be_one_element_list():
+    # ``out`` mirrors the rsi pointer as a one-element list: a
+    # dict silently took the store at key 0, an empty list crashed
+    # with IndexError after the override had already been called,
+    # and a longer list was accepted.
+    calls = []
+
+    def override(obj, arg):
+        calls.append(arg)
+        return 1
+
+    for bad_out in ({}, [], [None, None], "x"):
+        for slot in (DEFAULT_SLOT, override):
+            try:
+                predicate_getter({"field788": member(slot)}, bad_out)
+            except ValueError:
+                pass
+            else:
+                raise AssertionError("out=%r not refused" % (bad_out,))
+    assert calls == []  # refused before the override ever ran
+    out = [None]
+    assert predicate_getter({"field788": member(override, field30=0)}, out) == 1
+    assert out[0] == 1 and calls == [0x40]
 
 
 def test_packet_records():
