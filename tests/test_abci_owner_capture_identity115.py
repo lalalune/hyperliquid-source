@@ -58,5 +58,19 @@ class OwnerCaptureIdentityTests(unittest.TestCase):
                 subject.analyze(self.data)
 
 
+class ExactFileBytesTest(unittest.TestCase):
+    def test_file_bytes_requires_exact_inputs(self):
+        class FakeInt(int):
+            pass
+        secs = [{'type': 1, 'address': 0, 'size': 8, 'offset': 0}]
+        data = bytes(range(16))
+        for args in [(secs, bytearray(data), 1, 3), (secs, data, 1.0, 3),
+                     (secs, data, True, 3), (secs, data, FakeInt(1), 3),
+                     (secs, data, 1, 3.0), (secs, data, 1, FakeInt(3))]:
+            with self.assertRaises(ValueError):
+                subject.file_bytes(*args)
+        self.assertEqual(subject.file_bytes(secs, data, 1, 3), (1, bytes([1, 2, 3])))
+
+
 if __name__ == '__main__':
     unittest.main()
