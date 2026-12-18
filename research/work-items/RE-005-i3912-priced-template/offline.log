@@ -1,0 +1,35 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+Python 3.12.3
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+bash work/derived14/build.sh work/dfresh14c
+    Finished `release` profile [optimized] target(s) in 1m 06s
+python3 work/derived14/check.py --objects work/dfresh14c
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 {'recorded_operands': 18, 'checked_operands': 6, 'by_literals': 2, 'functions': 2, 'bytes': 1083, 'raw_equal': 987}
+direct helper 0x226b570 raw 298 fixed 298/298 collect_seq 0x22402e0 1018 vs 831
+plain control 871 0x2901ee9 -> 0x2907e80 raw 650 fixed 650 / 650 diff [] caller raw 3195 helpers 8 / 10
+direct helper 0x2270cf0 raw 298 fixed 298/298 collect_seq 0x2223290 1032 vs 1073
+plain control 566 0x2902c87 -> 0x2908140 raw 337 fixed 337 / 337 diff [] caller raw 1833 helpers 3 / 8
+CIE and CFI agree, no LSDA. Literal, extent, opcode and boundary controls passed.
+bash work/derived14/build.sh work/dfresh14d
+    Finished `release` profile [optimized] target(s) in 43.57s
+python3 work/derived14/check.py --objects work/dfresh14d
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 {'recorded_operands': 18, 'checked_operands': 6, 'by_literals': 2, 'functions': 2, 'bytes': 1083, 'raw_equal': 987}
+direct helper 0x226b570 raw 298 fixed 298/298 collect_seq 0x22402e0 1018 vs 831
+plain control 871 0x2901ee9 -> 0x2907e80 raw 650 fixed 650 / 650 diff [] caller raw 3195 helpers 8 / 10
+direct helper 0x2270cf0 raw 298 fixed 298/298 collect_seq 0x2223290 1032 vs 1073
+plain control 566 0x2902c87 -> 0x2908140 raw 337 fixed 337 / 337 diff [] caller raw 1833 helpers 3 / 8
+CIE and CFI agree, no LSDA. Literal, extent, opcode and boundary controls passed.
+python3 work/derived14/check.py
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 {'recorded_operands': 18, 'checked_operands': 6, 'by_literals': 2, 'functions': 2, 'bytes': 1083, 'raw_equal': 987}
+direct helper 0x226b570 raw 298 fixed 298/298 collect_seq 0x22402e0 1018 vs 831
+plain control 871 0x2901ee9 -> 0x2907e80 raw 650 fixed 650 / 650 diff [] caller raw 3195 helpers 8 / 10
+direct helper 0x2270cf0 raw 298 fixed 298/298 collect_seq 0x2223290 1032 vs 1073
+plain control 566 0x2902c87 -> 0x2908140 raw 337 fixed 337 / 337 diff [] caller raw 1833 helpers 3 / 8
+CIE and CFI agree, no LSDA. Literal, extent, opcode and boundary controls passed.

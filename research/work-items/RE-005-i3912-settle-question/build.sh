@@ -14,7 +14,7 @@ for lib in serde serde_json chrono const_hex;do
  f=("$d"/lib"$lib"-*.rlib)
  cfg+=(--extern "$lib=${f[0]}")
 done
-cp -r src/node115-alt-trading-action-serialize/src "$out/"
+git archive dce6a79d39c7fea7c437df44c23e268ec8213fce:src/node115-alt-trading-action-serialize src | tar -x -C "$out"
 if [ "$mode" = value ]; then
 sed -i '/pub struct SettleQuestion2 {/,/^}/s/name_and_description: (Text, Text)/name_and_description: UnvalidatedOutcomeNameAndDescription/' "$out/src/outcome.rs"
 cat >> "$out/src/outcome.rs" <<'EOF'

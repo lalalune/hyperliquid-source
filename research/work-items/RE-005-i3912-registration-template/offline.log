@@ -1,0 +1,29 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+Python 3.12.3
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+bash work/tpack13/build.sh work/tfresh13c
+    Finished `release` profile [optimized] target(s) in 54.09s
+python3 work/tpack13/check.py --objects work/tfresh13c
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 {'recorded_operands': 29, 'checked_operands': 7, 'by_literals': 1, 'functions': 1, 'bytes': 1738, 'raw_equal': 1594}
+tuple control 1726 0x2902057 -> 0x2901520 raw 1594 fixed 1594 / 1594 diff [] caller raw 3195 helpers 21 / 29
+tuple control 1011 0x2902d89 -> 0x2900d90 raw 881 fixed 881 / 883 diff [289, 290] caller raw 1833 helpers 10 / 24
+CIE and CFI agree, no LSDA. Literal, extent, opcode and boundary controls passed.
+bash work/tpack13/build.sh work/tfresh13d
+    Finished `release` profile [optimized] target(s) in 1m 04s
+python3 work/tpack13/check.py --objects work/tfresh13d
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 {'recorded_operands': 29, 'checked_operands': 7, 'by_literals': 1, 'functions': 1, 'bytes': 1738, 'raw_equal': 1594}
+tuple control 1726 0x2902057 -> 0x2901520 raw 1594 fixed 1594 / 1594 diff [] caller raw 3195 helpers 21 / 29
+tuple control 1011 0x2902d89 -> 0x2900d90 raw 881 fixed 881 / 883 diff [289, 290] caller raw 1833 helpers 10 / 24
+CIE and CFI agree, no LSDA. Literal, extent, opcode and boundary controls passed.
+python3 work/tpack13/check.py
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 {'recorded_operands': 29, 'checked_operands': 7, 'by_literals': 1, 'functions': 1, 'bytes': 1738, 'raw_equal': 1594}
+tuple control 1726 0x2902057 -> 0x2901520 raw 1594 fixed 1594 / 1594 diff [] caller raw 3195 helpers 21 / 29
+tuple control 1011 0x2902d89 -> 0x2900d90 raw 881 fixed 881 / 883 diff [289, 290] caller raw 1833 helpers 10 / 24
+CIE and CFI agree, no LSDA. Literal, extent, opcode and boundary controls passed.
