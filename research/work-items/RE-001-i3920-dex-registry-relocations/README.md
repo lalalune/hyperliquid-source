@@ -48,3 +48,10 @@ All destination predictions are frozen in Phase 2 **before reading any target `d
   - `PYTHONDONTWRITEBYTECODE=1 python3 research/work-items/RE-001-i3920-dex-registry-relocations/rebuild.py --check`
   - `PYTHONDONTWRITEBYTECODE=1 python3 -m unittest -v tests/test_dex_registry_i3920_relocations_115.py`
   - `(cd research/work-items/RE-001-i3920-dex-registry-relocations && sha256sum -c MANIFEST.sha256)`
+
+### Canonical Input Selection Repair
+
+- Base: `f62b66a1daa20ef7f8ccf9348310fead150a3c91`; code-validation head: `f75e04a7b970c2b990d0acd7ea8a8c93ef003fe6`.
+- Baseline `--check` failed with `placed.bin differs from deterministic rebuild`: the old filter mixed the outer row's current `component` with the unwrapped original census evidence. Three canonical rows reclassified as `action-wire` were dropped, selecting `208` instead of `209` inputs.
+- The repair keys the six digest-pinned census documents by `(start, end)` and selects their original registry lineages in registry order. It verifies the #115 target, evidence/source paths, source offset, target/source body hashes, and relocation contents, and rejects missing, duplicate, or mismatched lineages.
+- Linux x86-64 validation with Capstone `5.0.7`: `--check` passed with `197/209` upgraded, `180` full raw-equal, `1,066/1,066` placements, and every existing control passing; all `4` focused unit tests passed, including reclassification and corruption controls. `comparison.json`, `placed.bin`, and `rejected.bin` remain byte-identical.

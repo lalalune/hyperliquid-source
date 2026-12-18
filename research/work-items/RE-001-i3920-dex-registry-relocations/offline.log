@@ -1,2 +1,19 @@
 PASS: 197/209 dex-registry windows upgraded (87339 B; 180 newly 100% raw-equal / 84615 B; 1066/1066 relocs placed, 0 mismatches, +4111 raw-equal B -> 87275/87339 B; controls: 1066/1066 +8B shifts, 78/78 +4B JT shifts, 197/197 1-bit flips, 197/197 reversals)
 Rules: {'dr_slice_table': 106, 'elf_glob_dat_bcmp': 27, 'elf_got_option_unwrap_failed': 3, 'elf_got_panic_bounds_check': 8, 'elf_got_panic_in_cleanup': 31, 'elf_got_result_unwrap_failed': 31, 'nv_from_utf8_lossy': 58, 'nv_got_sdallocx': 116, 'nv_plt_unwind_resume': 89, 'nv_serde_err': 106, 'rodata_cst16_arm': 176, 'rodata_expecting': 60, 'rodata_jtable': 78, 'tab_str_ptr_arm': 25, 'wave5_books_loc14_reg': 8, 'wave5_books_loc19_reg': 3, 'wave5_dr_location_uniq': 17, 'wave5_l1err_vtable': 31, 'wave5_unwrap_msg': 31, 'wave5_vtable_drop': 62}
+
+Canonical input selection repair (2026-12-17)
+Base: f62b66a1daa20ef7f8ccf9348310fead150a3c91
+Code-validation head: f75e04a7b970c2b990d0acd7ea8a8c93ef003fe6
+Target: a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Baseline: rebuild.py --check -> CHECK FAIL: placed.bin differs from deterministic rebuild
+Root cause: the selector combined the outer row's current component with the unwrapped original census evidence; three canonical rows reclassified as action-wire were dropped (208 selected, 209 required).
+Repair: select the six pinned censuses' canonical (start,end) rows through original registry lineage, preserving registry order and validating target/source hashes, paths, offsets, and relocation contents. Missing, duplicate, and mismatched lineages raise ValueError.
+Environment: Linux x86-64, Python 3.12, Capstone 5.0.7, PYTHONDONTWRITEBYTECODE=1
+Command: ~/hl115-main/.venv/bin/python research/work-items/RE-001-i3920-dex-registry-relocations/rebuild.py --check
+PASS: 197/209 dex-registry windows upgraded (87339 B; 180 newly 100% raw-equal / 84615 B; 1066/1066 relocs placed, 0 mismatches, +4111 raw-equal B -> 87275/87339 B; controls: 1066/1066 +8B shifts, 78/78 +4B JT shifts, 197/197 1-bit flips, 197/197 reversals)
+Rules: {'dr_slice_table': 106, 'elf_glob_dat_bcmp': 27, 'elf_got_option_unwrap_failed': 3, 'elf_got_panic_bounds_check': 8, 'elf_got_panic_in_cleanup': 31, 'elf_got_result_unwrap_failed': 31, 'nv_from_utf8_lossy': 58, 'nv_got_sdallocx': 116, 'nv_plt_unwind_resume': 89, 'nv_serde_err': 106, 'rodata_cst16_arm': 176, 'rodata_expecting': 60, 'rodata_jtable': 78, 'tab_str_ptr_arm': 25, 'wave5_books_loc14_reg': 8, 'wave5_books_loc19_reg': 3, 'wave5_dr_location_uniq': 17, 'wave5_l1err_vtable': 31, 'wave5_unwrap_msg': 31, 'wave5_vtable_drop': 62}
+Command: ~/hl115-main/.venv/bin/python -m unittest -v tests/test_dex_registry_i3920_relocations_115.py
+PASS: 4 tests in 67.791s (canonical selection/reclassification/missing/duplicate/hash/pointer controls, deterministic rebuild/negative controls, manifest integrity, staged coverage/overlaps)
+Unchanged artifact SHA-256: comparison.json 7180ea5f9334b7d634b59b0428e13a8b6df8c294d60f7ee22b8f488cdc75dcdd
+Unchanged artifact SHA-256: placed.bin 23ee760e3b1fa4a169e599c29f9fc8fdca81f4413c93c35dd0a28a8496cde19b
+Unchanged artifact SHA-256: rejected.bin d506d4cdf6a06edcc64d026797f0360bfcf3ee46a66078cdca934cf54d60dfd6
