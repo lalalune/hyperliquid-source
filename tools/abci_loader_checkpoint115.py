@@ -346,6 +346,8 @@ def startup_model(mode, format_nonzero, config_sentinel, router_nonzero, followu
 
 
 def compare_mask(left, right):
+    if type(left) not in (bytes, bytearray) or type(right) not in (bytes, bytearray):
+        raise ValueError('comparison operands must be exact bytes')
     if len(left) != 32 or len(right) != 32:
         raise ValueError('comparison operands must each have 32 bytes')
     return sum((left[i] == right[i] and left[i + 16] == right[i + 16]) << i
