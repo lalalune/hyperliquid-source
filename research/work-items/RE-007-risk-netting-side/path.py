@@ -32,7 +32,7 @@ def inputs():
             yield store,side,mode,3,acc,size,balance,value,margin,qty,px,mark
 
 
-def expected(args, sites, mutant=""):
+def expected(args, sites, mutant="", trace=None):
     store,side,mode,d,acc,size,base,value,margin,qty,px,mark = args
     keys = [bytes([k])*20 for k in (1,2)]
     key = keys[int(side != 0)]
@@ -44,7 +44,7 @@ def expected(args, sites, mutant=""):
     mutation = frozenset([mutant]) if mutant else frozenset()
     result = family.spec_test(case, sites, mutation)
     calls = [e for e in result[-1] if e[0] == "next"]
-    alerts = 0
+    events = ()
     if calls:
         (_, _, _, delta, _, floor, _), = calls
         lev = d if store >= 2 or mutant == "uncapped" else min(d,20)
@@ -54,14 +54,19 @@ def expected(args, sites, mutant=""):
                       size=size, px=px, delta=family.signed(delta), base=base,
                       floor=family.signed(floor), cap=mark)
         status, cash, row, events, _ = update.spec_run(c)
-        alerts = len(events)
         if status == "ok":
             case.step = row[0], row[2], row[3], cash
             result = family.spec_test(case, sites, mutation)
         else:
             need(status == "err", status)
+    if trace is not None:
+        for event in result[-1]:
+            if event[0] == "sat":
+                trace.append(event[2])
+            elif event[0] == "next":
+                trace.extend(events)
     return (result[1] if result[0]=="ret" else 3,
-            alerts + sum(e[0]=="sat" for e in result[-1]))
+            len(events) + sum(e[0]=="sat" for e in result[-1]))
 
 
 def main(source=source):

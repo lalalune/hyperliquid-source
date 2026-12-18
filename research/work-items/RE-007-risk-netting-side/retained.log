@@ -1,0 +1,36 @@
+RE-007 #3916 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+0x469b990 1864973a882a32ad43c72e5eddfbce116bf4dd6f9f15db19cef2519941667481
+0x448bc30 27f592f1886fce8741b2aa4efdab6a57116ed3682a1681ba215907fee9e1409e
+0x4524e40 757524c681b8370fb31aede37a22db604ac1ba162ca15b9160a58647d4707b14
+positive True order -1 object cap target cap
+positive True order 0 object price target cap
+positive True order 1 object price target price
+positive False order -1 object price target price
+positive False order 0 object cap target cap
+positive False order 1 object cap target cap
+price 0x445 0x448c062 63 raw 54 4d85f60f883b0200004c0faff10f80310200004989d74c89f048f7d8490f48c6448b56044889c248c1ea200f840001000031d249f7f24885c00f8800010000 4d85f60f88de0100004c0faff10f80d40100004989d44c89f048f7d8490f48c6448b56044889c248c1ea200f84b100000031d249f7f24885c00f88b1000000
+price 0x576 0x448c144 14 raw 13 31d241f7f24885c00f8900ffffff 31d241f7f24885c00f894fffffff
+price 0x4a7 0x448c0c4 19 raw 17 4885d20f88d9010000480fafd10f80cf010000 4885d20f887c010000480fafd10f8072010000
+12 branch inversions rejected
+cargo +1.95.0 build -j 4 --locked --offline --release --manifest-path research/work-items/RE-001-i3925-vaults-error-drop/Cargo.toml --target-dir work/netting-side-error
+cargo +1.95.0 build -j 4 --locked --offline --release --manifest-path src/node115-risk-leverage-update/Cargo.toml --target-dir work/netting-side-indexmap -p leverage_update_l1
+RUSTFLAGS=-Cembed-bitcode=yes cargo +1.95.0 build -j 4 --release --offline --locked --manifest-path src/node115-overflow-event/Cargo.toml --target-dir work/netting-side-event
+rustc +1.95.0 -Awarnings -O --edition=2021 -Coverflow-checks=yes <tmp>/side.rs <locked dependencies> -o <tmp>/probe-bin
+composed 15913 streams 8cbc312cd634a062cd7929eef20db051ae0e114b2137f1da98670aef7fc3852f e7f131094b6b0fa454df8373c704612d1c42c0dfb928cd64833694002847ccd7
+side (2, 0, 0, 1, 0, 9223372036854775807, 0, -9223372036854775808, 1, 2, 0, 0) 0 ['0x64935f8', '0x648ba08', '0x648b9d8'] retained line 64
+side (2, 0, 0, 1, 0, 9223372036854775807, 0, -9223372036854775808, 1, 2, -1, 0) 2 ['0x64935f8', '0x648ba08', '0x648b9d8'] retained line 64
+side (2, 0, 1, 1, 9223372036854775807, 1, 0, -9223372036854775808, 1, 0, 0, 1) 0 ['0x64935f8', '0x648ba50'] retained line 72
+side (2, 0, 1, 1, 9223372036854775807, 1, 0, 0, 0, 1, 1, 1) 1 ['0x648b9c0'] retained line 60
+side (2, 0, 1, 1, 9223372036854775807, 1, 0, 0, 0, 1, -1, 1) 2 ['0x648b9c0'] retained line 60
+gap, notional, count [((False, False, 0), 15858), ((False, False, 1), 8), ((False, True, 1), 14), ((False, True, 2), 1), ((False, True, 3), 2), ((True, False, 1), 12), ((True, False, 3), 12), ((True, True, 2), 6)]
+wrong size site ['err|[68, 68]|68', 'ok 0 1 10000 0 0 4369 8738 13107 17476 21845|[]|68']
+cases 43644 streams 3d2cc95c2df256029194cff1cbf8ed598d39ec4e38324cb01485638dec63a309 4d1ea21ac6b4cf05302fc654993b0764a4286417dc0befc69b4a0bf164bee88a
+no site ok 0 1 10000 0 0 4369 8738 13107 17476 21845 trace [] retained 0x0
+plain overflow before price rejection err trace ['0x648ba08', '0x648b9d8'] retained 0x648b9d8
+no report after rejection ok 0 1 10000 0 0 4369 8738 13107 17476 21845 trace [] retained 0x648b9d8
+isolated overflow then fee ok 0 1 1 9223372036854775805 9223372036854775807 4369 8738 0 17476 21845 trace ['0x648ba08', '0x648b9c0', '0x648b9d8'] retained 0x648b9d8
+bad payment after fee err trace ['0x648b9c0'] retained 0x648b9c0
+quotient panic after fee rejection panic trace [] retained 0x648b9c0
+typed outcomes with report flag [(('err', False), 12726), (('err', True), 1090), (('ok', False), 28501), (('ok', True), 1325), (('panic', False), 2)]
+reports [('0x648b9c0', 480), ('0x648b9d8', 409), ('0x648ba08', 1289), ('0x648ba50', 1522)]
+distinguished [('clear on entry', 41228), ('discard failed reports', 604), ('first wins', 589), ('merge size sites', 1289)]
