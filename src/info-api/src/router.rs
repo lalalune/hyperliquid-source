@@ -126,7 +126,7 @@ pub fn sanitize_elapsed_secs(elapsed_secs: f64) -> f64 {
 /// Client IP extractor modeling `info_server/src/user_ip.rs`.
 ///
 /// Inspects `cf-connecting-ip`, then the first hop of `x-forwarded-for`, then
-/// `x-real-ip`, then `fastly-client-ip`, then `fly-client-ip`, then `cloudfront-viewer-address`, then `x-nf-client-connection-ip`, then `x-azure-clientip`, then `x-appengine-user-ip`, falling back to the TCP socket peer address if none of those
+/// `x-real-ip`, then `fastly-client-ip`, then `fly-client-ip`, then `cloudfront-viewer-address`, then `x-nf-client-connection-ip`, then `x-azure-clientip`, then `x-appengine-user-ip`, then `ali-cdn-real-ip`, falling back to the TCP socket peer address if none of those
 /// headers carries a valid IP address.
 #[derive(Clone, Copy, Debug, Eq, PartialEq, Ord, PartialOrd, Hash)]
 pub struct UserIp(pub IpAddr);
@@ -147,6 +147,7 @@ impl UserIp {
         let mut netlify_ip: Option<IpAddr> = None;
         let mut azure_ip: Option<IpAddr> = None;
         let mut appengine_ip: Option<IpAddr> = None;
+        let mut ali_cdn_ip: Option<IpAddr> = None;
         for (name, value) in headers {
             // First valid value wins for each header, as with a
             // header map lookup: a later duplicate must not replace
@@ -242,6 +243,17 @@ impl UserIp {
                 if let Some(ip) = parse_cf_connecting_ip(value.trim()) {
                     appengine_ip = Some(ip);
                 }
+            } else if name.eq_ignore_ascii_case("ali-cdn-real-ip")
+                && ali_cdn_ip.is_none()
+            {
+                // Alibaba Cloud CDN sets `ali-cdn-real-ip` to the client IP it accepted the connection from. It carries a single client IP, so it reuses
+                // the cf-connecting-ip spelling parser (quotes/zone).
+                // It ranks below the headers above, which name the
+                // client more specifically, and above the socket peer
+                // (the proxy edge) for every client behind it.
+                if let Some(ip) = parse_cf_connecting_ip(value.trim()) {
+                    ali_cdn_ip = Some(ip);
+                }
             }
         }
         Self(
@@ -254,6 +266,7 @@ impl UserIp {
                 .or(netlify_ip)
                 .or(azure_ip)
                 .or(appengine_ip)
+                .or(ali_cdn_ip)
                 .unwrap_or(peer_ip),
         )
     }
@@ -1066,6 +1079,46 @@ mod tests {
         // No valid value still falls back to the socket peer.
         assert_eq!(
             UserIp::from_headers(peer, [("x-appengine-user-ip", "unknown")]).ip(),
+            peer
+        );
+    }
+
+
+    #[test]
+    fn ali_names_the_client_when_earlier_headers_are_absent() {
+        let peer: IpAddr = "192.0.2.1".parse().unwrap();
+        // First valid value wins.
+        assert_eq!(
+            UserIp::from_headers(
+                peer,
+                [
+                    ("ali-cdn-real-ip", "not-an-ip"),
+                    ("ali-cdn-real-ip", "203.0.113.8"),
+                ],
+            )
+            .ip(),
+            "203.0.113.8".parse::<IpAddr>().unwrap()
+        );
+        // IPv6 client.
+        assert_eq!(
+            UserIp::from_headers(peer, [("ali-cdn-real-ip", "2001:db8::8")]).ip(),
+            "2001:db8::8".parse::<IpAddr>().unwrap()
+        );
+        // x-appengine-user-ip still outranks it.
+        assert_eq!(
+            UserIp::from_headers(
+                peer,
+                [
+                    ("ali-cdn-real-ip", "203.0.113.8"),
+                    ("x-appengine-user-ip", "198.51.100.9"),
+                ],
+            )
+            .ip(),
+            "198.51.100.9".parse::<IpAddr>().unwrap()
+        );
+        // No valid value still falls back to the socket peer.
+        assert_eq!(
+            UserIp::from_headers(peer, [("ali-cdn-real-ip", "unknown")]).ip(),
             peer
         );
     }
