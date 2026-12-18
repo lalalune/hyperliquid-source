@@ -9,6 +9,23 @@ import unittest
 from tools import abci_state_read115 as m
 
 
+class ExactTypeDepthStepTest(unittest.TestCase):
+    """bypass is a native flag and depth a native byte: exact types only."""
+
+    def test_exact_types_rejected_for_aliases_and_subclasses(self):
+        class Invented(int):
+            pass
+
+        for bypass, depth in ((0, 1), (1, 1), (0.0, 1), (False, True),
+                              (False, Invented(2)), (False, 1.5)):
+            with self.assertRaises(ValueError):
+                m.depth_step(bypass, depth)
+        self.assertEqual(m.depth_step(True, 7), ('bypass', 7))
+        self.assertEqual(m.depth_step(False, 0), ('guard', 0))
+        self.assertEqual(m.depth_step(False, 1), ('error', 0))
+        self.assertEqual(m.depth_step(False, 2), ('enter', 1))
+
+
 class StateReadEvidence(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
@@ -361,23 +378,6 @@ class ExactIntCursorTest(unittest.TestCase):
                 m.suffix_step(b'!\r', bad, mask)
         self.assertEqual(m.suffix_step(b'!\r', 1, mask), ('accept', 2))
         self.assertEqual(m.suffix_step(b'', 0, mask), ('accept', 0))
-
-
-class ExactTypeDepthStepTest(unittest.TestCase):
-    """bypass is a native flag and depth a native byte: exact types only."""
-
-    def test_exact_types_rejected_for_aliases_and_subclasses(self):
-        class Invented(int):
-            pass
-
-        for bypass, depth in ((0, 1), (1, 1), (0.0, 1), (False, True),
-                              (False, Invented(2)), (False, 1.5)):
-            with self.assertRaises(ValueError):
-                m.depth_step(bypass, depth)
-        self.assertEqual(m.depth_step(True, 7), ('bypass', 7))
-        self.assertEqual(m.depth_step(False, 0), ('guard', 0))
-        self.assertEqual(m.depth_step(False, 1), ('error', 0))
-        self.assertEqual(m.depth_step(False, 2), ('enter', 1))
 
 
 if __name__ == '__main__':
