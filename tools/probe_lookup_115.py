@@ -36,9 +36,9 @@ research/work-items/RE-014-probe-gated-lookup-115/):
 The hash 0x61c34a0 is byte-identical to node #94's 0x5422e70, so
 its transcription here is the #115 function itself, not a borrow:
 eax = length * 0xc6a4a793 XOR seed; per 4-byte word: add the word,
-multiply by 0xc6a4a793, xor with (value >> 16); tail bytes added
-with shifts 0/8/16, final multiply by 0xc6a4a793, xor with
-(value >> 24). Empty input returns the seed.
+multiply by 0xc6a4a793, xor with (value >> 16); tail bytes are
+sign-extended (movsbl) and added with shifts 0/8/16, final multiply
+by 0xc6a4a793, xor with (value >> 24). Empty input returns the seed.
 
 Contract callees (the transform, the probe virtuals, the driver)
 are injected as callables, so the tests exercise the pinned
@@ -61,6 +61,14 @@ def _exact(value, name, mask=MASK64):
     if type(value) is not int:
         raise ValueError("%s must be an exact integer" % name)
     return value & mask
+
+
+def _is_null_pointer(value):
+    # A pointer slot is a qword: None or an exact integer wrapping
+    # to zero at 64 bits is the null pointer; opaque tokens and
+    # nonzero values stay live.
+    return value is None or (type(value) is int
+                             and value & MASK64 == 0)
 
 
 def _bytes_like(value, name):
@@ -92,12 +100,17 @@ def hash115(data, seed):
         eax = (eax * HASH_MULT) & MASK32
         eax ^= eax >> 16
     tail = data[nwords * 4:]
+    # The body loads tail bytes with movsbl: each contributes its
+    # signed value (a 0xff tail byte adds -1, not 255), as pinned
+    # by the dedicated model tools/hash_entry_61c34a0_115.py.
+    def s8(byte):
+        return byte - 0x100 if byte >= 0x80 else byte
     if len(tail) >= 3:
-        eax = (eax + (tail[2] << 16)) & MASK32
+        eax = (eax + (s8(tail[2]) << 16)) & MASK32
     if len(tail) >= 2:
-        eax = (eax + (tail[1] << 8)) & MASK32
+        eax = (eax + (s8(tail[1]) << 8)) & MASK32
     if len(tail) >= 1:
-        edx = (eax + tail[0]) & MASK32
+        edx = (eax + s8(tail[0])) & MASK32
         edx = (edx * HASH_MULT) & MASK32
         eax = edx ^ (edx >> 24)
     return eax
@@ -219,11 +232,11 @@ def scan(host_c18, member, range_start, range_end, holder_adj,
     # raw-mode byte only where this path reads it (a probe table
     # is present), so a refused spelling leaves outputs untouched.
     r9_first_byte = _exact(r9_first_byte, "r9 first byte", 0xFF)
-    if probe_table is not None:
+    if not _is_null_pointer(probe_table):
         raw_mode = _exact(raw_mode, "raw-mode byte", 0xFF)
     out82 = 0
     out81 = 0
-    member_resolved = member is not None
+    member_resolved = not _is_null_pointer(member)
     if member_resolved:
         if transform_result is not None and transform_result > out_max[0]:
             out_max[0] = transform_result
@@ -237,7 +250,7 @@ def scan(host_c18, member, range_start, range_end, holder_adj,
     probe_len = probe_length(range_start, range_end, holder_adj)
     hit = None
     driver_called = False
-    if probe_table is None:
+    if _is_null_pointer(probe_table):
         driver_called = True
     elif raw_mode:
         hash32 = hash_fn(range_start, probe_len, SEED)
