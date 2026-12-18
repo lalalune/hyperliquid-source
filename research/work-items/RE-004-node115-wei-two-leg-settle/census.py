@@ -52,8 +52,16 @@ TARGET_SPECS = [
     (0x55debb0, 'settle', 'two-leg Wei settle: quote callee (0x55e16d0) with Req{leg: tag 2 (amount)}; rem = amount; rem -= quote.filled(b, c) (GOT 0x64e7e60; Wei SubAssign alert impl_wei.rs:6:1); if rem == 0 return 0; second quote with tag 1 (rem); rem -= filled; return rem (RE-004 reconstruction; field meanings inferred)', 'l1/src/qtys/impl_wei.rs'),
 ]
 
+CANONICAL_WINDOWS = {
+    0x55debb0: {
+        'id': 'node115-dcopy-55debb0',
+        'path': 'research/work-items/RE-001-node115-exact-copy-registration/differing.json',
+        'pointer': ['records', 362],
+    },
+}
+
 sys.path.insert(0, str(ROOT / 'tools'))
-from byte_progress import compare  # noqa: E402
+from byte_progress import compare, load_registry  # noqa: E402
 from elf_index import sections  # noqa: E402
 from fde_extents import fde_extents  # noqa: E402
 
@@ -77,13 +85,13 @@ def tbytes(data, text, s, e):
     return data[off:off + (e - s)]
 
 
-def occupied_intervals():
-    from byte_progress import load_registry
+def occupied_intervals(exclude_ids=()):
     reg = load_registry(ROOT)
     iv = sorted(
         (w['start'], w['end'])
         for w in reg['windows']
         if w.get('target') == 'node115' and not w['id'].startswith(PREFIX)
+        and w['id'] not in exclude_ids
     )
     merged = []
     for s, e in iv:
@@ -101,6 +109,42 @@ def overlaps(occ, s, e):
     if i < len(occ) and occ[i][0] < e:
         return True
     return False
+
+
+def validate_canonical_window(w, relocations):
+    alias = w.get('canonical_window')
+    if alias != CANONICAL_WINDOWS.get(w['start']):
+        raise ValueError(f'Canonical window alias mismatch in {w["id"]}')
+    if alias is None:
+        return None
+    reg = load_registry(ROOT, 'research/byte-windows.json')
+    matches = [row for row in reg['windows'] if row['id'] == alias['id']]
+    if len(matches) != 1:
+        raise ValueError(f'Canonical window {alias["id"]} is not registered exactly once')
+    canonical = matches[0]
+    for key in ('component', 'target', 'start', 'end', 'target_body_sha256'):
+        if canonical.get(key) != w.get(key):
+            raise ValueError(f'Canonical window {key} mismatch in {w["id"]}')
+    reference = {'path': alias['path'], 'pointer': alias['pointer'] + ['relocations']}
+    if canonical.get('relocations') != reference:
+        raise ValueError(f'Canonical relocation pointer mismatch in {w["id"]}')
+    for key in ('path', 'encoding', 'offset', 'body_sha256'):
+        if canonical['source'].get(key) != w['source'].get(key):
+            raise ValueError(f'Canonical source {key} mismatch in {w["id"]}')
+    size = w['end'] - w['start']
+    if canonical['source'].get('length', size) != size:
+        raise ValueError(f'Canonical source extent mismatch in {w["id"]}')
+    record = json.loads((ROOT / alias['path']).read_text(encoding='utf-8'))
+    for key in alias['pointer']:
+        record = record[key]
+    for key in ('start', 'end', 'target_body_sha256'):
+        if record.get(key) != w.get(key):
+            raise ValueError(f'Canonical record {key} mismatch in {w["id"]}')
+    if record.get('source') != canonical['source']:
+        raise ValueError(f'Canonical record source mismatch in {w["id"]}')
+    if record.get('relocations') != relocations:
+        raise ValueError(f'Canonical relocation equivalence mismatch in {w["id"]}')
+    return alias['id']
 
 
 def parse_obj_funcs(obj_path: Path):
@@ -180,7 +224,7 @@ def load_compiled_funcs(deps_dir: Path):
 
 def generate(deps_dir: Path):
     data, text, fde_end = load_target()
-    occ = occupied_intervals()
+    occ = occupied_intervals({a['id'] for a in CANONICAL_WINDOWS.values()})
     funcs = load_compiled_funcs(deps_dir)
 
     bodies_buf = bytearray()
@@ -247,6 +291,9 @@ def generate(deps_dir: Path):
                 'pointer': ['relocations', idx],
             },
         }
+        if start in CANONICAL_WINDOWS:
+            win['canonical_window'] = CANONICAL_WINDOWS[start]
+        validate_canonical_window(win, fn['relocations'])
         windows.append(win)
         relocations.append(fn['relocations'])
         comparisons.append({
@@ -357,7 +404,7 @@ def verify(doc=None, bodies=None, rebuild=False, quiet=False):
         raise ValueError('bodies.bin SHA-256 mismatch')
 
     data, text, fde_end = load_target()
-    occ = occupied_intervals()
+    occ = occupied_intervals({a['id'] for a in CANONICAL_WINDOWS.values()})
     seen_starts = set()
     prev_end = -1
     total_bytes = 0
@@ -391,6 +438,7 @@ def verify(doc=None, bodies=None, rebuild=False, quiet=False):
         res = compare(sb, tb, rels)
         if not res['relocation_qualified']:
             raise ValueError(f'Non-relocation mismatch in {w["id"]}: {res["non_relocation_difference_offsets"][:8]}')
+        validate_canonical_window(w, rels)
         if res['non_relocation_bytes'] < MIN_UNMASKED:
             raise ValueError(f'Too few non-relocation bytes in {w["id"]}')
         total_bytes += res['bytes']
