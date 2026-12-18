@@ -452,3 +452,77 @@ taskset -c "$cpus" python3 -B "$p/link.py" > work/netting-link.log
 diff -u "$p/link.log" work/netting-link.log
 (cd "$p" && sha256sum -c MANIFEST.sha256)
 ```
+
+## Which conversion implements the isolated close share?
+
+RE-007 #3916 follow-up to 9180c7c51e. Same authenticated Linux x86-64
+#115 target. The call at 0x469bab2 reaches the 0x448bc30 transition
+(FDE [0x448bc30, 0x448c925)). This separate reader.py build replaces
+only the allocation function in the temporary transition source. The
+old 3,491-byte reader and the connected formatter experiment remain
+reproducible. **The new full transition is unmatched** at 3,494 versus
+3,317 bytes. share.log contains both complete byte strings.
+
+### Observed control flow
+
+Within the positive-equity close path, DIVSD at 0x448bd57 precedes
+MULSD at 0x448bd5b. The dividend and multiplier convert as signed
+64-bit values. PUNPCKLDQ and SUBPD with the two vectors at 0x451210
+and 0x450170 construct the unsigned denominator from its two halves.
+The ratio uses binary64 and rounds before multiplication.
+
+The magnitude-bit comparison against 0x7fefffffffffffff sends
+nonfinite values to 0x448be60 with a zero input. Both strict JA
+branches at 0x448bd94 and 0x448bda2 reach the MAXSD/MINSD pair
+starting at 0x448be50. The endpoints are -2^63 and +2^63. The
+positive endpoint reuses the very same constant at 0x459360 in
+both the test and the clamp. CVTTSD2SI truncates toward zero.
+The comparison against the binary64 predecessor of +2^63 at
+0x458e50 selects i64::MAX above that predecessor. Equality with
++2^63 therefore bypasses the clamp and still saturates. The final
+ordered test selects zero for unordered input.
+
+### Comparison and controls
+
+share.rs uses a borrowed out-of-range value and distinguishes
+nonfinite input. This source choice reproduces the two strict
+branches and shared successor. The previous reader built an ANDPD
+and a single unsigned comparison. The type of the original checked
+result remains unknown. The table is diagnostic only.
+
+| ELF VA span | Object offsets | Raw equal | Length |
+| --- | --- | ---: | ---: |
+| [0x448bd29, 0x448bdb1) | [0xff, 0x187) | 112 | 136 |
+| [0x448be50, 0x448be7b) | [0x208, 0x233) | 34 | 43 |
+
+Six four-byte PC32 operands with addend -4 account for 24 differing
+bytes. Four internal branches differ by one byte each because the
+two spans are 30 bytes farther apart in the ELF. The remaining five
+bytes select different registers for the part, accumulator and signed
+limit. share.py checks the actual successors, constants and register
+operands separately. No shared mask, matched window, registration
+or gate credit. Two builds agree on the transition body, references
+and frame. A one-bit edit at each of the 179 positions fails.
+
+The standalone Rust probe uses the same allocation function. The
+reference rounds the integer operands, quotient and product separately
+to binary64 under round-to-nearest ties-to-even, using exact rational
+arithmetic between roundings. Across 1,482 inputs with positive part
+at most whole, multiplying before division differs 22 times. Exact
+integer-ratio truncation differs 599 times. Nearest and floor instead
+of truncation differ 204 and 209 times. For example -3 times one half
+produces -1. The 12 additional zero-denominator and oversized-part
+controls probe the helper in isolation. They are outside the observed
+close domain. These are arithmetic checks, without captured execution
+or a claim that every input arises in a reachable account state.
+
+```sh
+p=research/work-items/RE-007-risk-netting-side
+taskset -c 0-3 python3 -B "$p/share.py" > work/netting-share.log
+diff -u "$p/share.log" work/netting-share.log
+(cd "$p" && sha256sum -c MANIFEST.sha256)
+```
+
+The surrounding transition still needs register allocation, layout,
+report sites, panic data and unwind comparison. Next resolve why the
+target's zero-delta copy sits between these spans at 0x448bdb1.
