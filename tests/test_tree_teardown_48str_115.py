@@ -95,6 +95,20 @@ def main():
     check(node_order(head) == ["n%d" % i for i in range(9, -1, -1)],
           "ten-level chain order")
 
+    # Deep child chain past Python's recursion limit: the binary
+    # recurses on its native stack past its six unrolled levels, so
+    # the model must destroy deep chains without RecursionError,
+    # innermost first.
+    depth = 5000
+    head = Node("d0")
+    cursor = head
+    for i in range(1, depth):
+        child = Node("d%d" % i)
+        cursor.child = child
+        cursor = child
+    check(node_order(head) == ["d%d" % i for i in range(depth - 1, -1, -1)],
+          "5000-deep child chain destroys innermost first")
+
     # A shared subtree under two parents is not a well-formed tree;
     # the model must refuse the second visit, not double-delete.
     inner = Node("x", child=Node("y"))
