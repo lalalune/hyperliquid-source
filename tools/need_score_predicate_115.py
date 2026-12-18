@@ -70,7 +70,9 @@ def _s32(value):
 def _exact(name, value):
     # Raw qword/dword/byte fields: bool must not alias 1/0, and
     # float/string/None must be refused, not crash in the mask.
-    if isinstance(value, bool) or not isinstance(value, int):
+    # Exact int only: an int subclass computes through its own
+    # __sub__/__and__, so its face value is not the raw field.
+    if type(value) is not int:
         raise ValueError("%s must be an exact integer" % name)
     return value
 
@@ -126,7 +128,9 @@ def predicate(obj):
         if index >= len(scores):
             raise ValueError("score scan ran past the scores list")
         score = scores[index]
-        if isinstance(score, bool) or not isinstance(score, (int, float)):
+        # Exact int/float only: a subclass compares through its
+        # own __ge__, so a 0.0 score could alias >= 1.0.
+        if type(score) not in (int, float):
             raise ValueError("score must be a number")
         index += 1
         if score >= SCORE_THRESHOLD:
