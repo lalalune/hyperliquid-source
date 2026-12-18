@@ -1,0 +1,26 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+3.12.3 (main, Jun 19 2026, 12:46:00) [GCC 13.3.0] 0.33
+note: <unknown file>:0:0 inline (success): '_RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeINtNtCsh4nrSDhcWgD_10rayon_core3job9JobResultNtCsXXId2UFtzW_5probe8SnapshotEEB1r_' inlined into '_RNvXs2_NtCsh4nrSDhcWgD_10rayon_core3jobINtB5_8StackJobINtNtB7_5latch8LatchRefNtBT_9LockLatchENCNCINvMs4_NtB7_8registryNtB1E_8Registry14in_worker_coldNCINvMNtB7_11thread_poolNtB2t_10ThreadPool7installNCNvCsXXId2UFtzW_5probe5build0NtB3f_8SnapshotE0B3F_E00B3F_ENtB5_3Job7executeB3f_' with (cost=480, threshold=481)
+note: <unknown file>:0:0 inline (success): '_RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeINtNtCsh4nrSDhcWgD_10rayon_core3job9JobResultNtCsXXId2UFtzW_5probe8SnapshotEEB1r_' inlined into '_RNvXs2_NtCsh4nrSDhcWgD_10rayon_core3jobINtB5_8StackJobNtNtB7_5latch9SpinLatchNCINvMs4_NtB7_8registryNtB1m_8Registry15in_worker_crossNCINvMNtB7_11thread_poolNtB2c_10ThreadPool7installNCNvCsXXId2UFtzW_5probe5build0NtB2Y_8SnapshotE0B3o_E0B3o_ENtB5_3Job7executeB2Y_' with (cost=-14520, threshold=481)
+note: <unknown file>:0:0 inline (success): '_RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeINtNtCsh4nrSDhcWgD_10rayon_core3job9JobResultNtCsXXId2UFtzW_5probe8SnapshotEEB1r_' inlined into '_RNvXs2_NtCsh4nrSDhcWgD_10rayon_core3jobINtB5_8StackJobINtNtB7_5latch8LatchRefNtBT_9LockLatchENCNCINvMs4_NtB7_8registryNtB1E_8Registry14in_worker_coldNCINvMNtB7_11thread_poolNtB2t_10ThreadPool7installNCNvCsXXId2UFtzW_5probe5build0NtB3f_8SnapshotE0B3F_E00B3F_ENtB5_3Job7executeB3f_' with (cost=480, threshold=481)
+note: <unknown file>:0:0 inline (success): '_RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeINtNtCsh4nrSDhcWgD_10rayon_core3job9JobResultNtCsXXId2UFtzW_5probe8SnapshotEEB1r_' inlined into '_RNvXs2_NtCsh4nrSDhcWgD_10rayon_core3jobINtB5_8StackJobNtNtB7_5latch9SpinLatchNCINvMs4_NtB7_8registryNtB1m_8Registry15in_worker_crossNCINvMNtB7_11thread_poolNtB2c_10ThreadPool7installNCNvCsXXId2UFtzW_5probe5build0NtB2Y_8SnapshotE0B3o_E0B3o_ENtB5_3Job7executeB2Y_' with (cost=-14520, threshold=481)
+note: <unknown file>:0:0 inline (missed): '_RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeINtNtCsh4nrSDhcWgD_10rayon_core3job9JobResultNtCsXXId2UFtzW_5probe8SnapshotEEB1r_' not inlined into '_RNvXs2_NtCsh4nrSDhcWgD_10rayon_core3jobINtB5_8StackJobINtNtB7_5latch8LatchRefNtBT_9LockLatchENCNCINvMs4_NtB7_8registryNtB1E_8Registry14in_worker_coldNCINvMNtB7_11thread_poolNtB2t_10ThreadPool7installNCNvCsXXId2UFtzW_5probe5build0NtB3f_8SnapshotE0B3F_E00B3F_ENtB5_3Job7executeB3f_' because too costly to inline (cost=480, threshold=480)
+note: <unknown file>:0:0 inline (missed): '_RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeINtNtCsh4nrSDhcWgD_10rayon_core3job9JobResultNtCsXXId2UFtzW_5probe8SnapshotEEB1r_' not inlined into '_RNvXs2_NtCsh4nrSDhcWgD_10rayon_core3jobINtB5_8StackJobNtNtB7_5latch9SpinLatchNCINvMs4_NtB7_8registryNtB1m_8Registry15in_worker_crossNCINvMNtB7_11thread_poolNtB2c_10ThreadPool7installNCNvCsXXId2UFtzW_5probe5build0NtB2Y_8SnapshotE0B3o_E0B3o_ENtB5_3Job7executeB2Y_' because too costly to inline (cost=480, threshold=480)
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Two independent callback exports agree
+0x5669160 568 / 635 raw, 20 fields, 552 unmasked, 72 LSDA, rejected 635 flips + 2 lengths
+480 rejected 408 22c3e994c85d177bb04b97e2408b5caf3a94ba672a54bd2b64e044df1a75994e
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+0x5669160 568 / 635 raw, 20 fields, 552 unmasked, 72 LSDA, rejected 635 flips + 2 lengths
+480 rejected 408 22c3e994c85d177bb04b97e2408b5caf3a94ba672a54bd2b64e044df1a75994e
+............................................................
+----------------------------------------------------------------------
+Ran 60 tests in 3.343s
+
+OK

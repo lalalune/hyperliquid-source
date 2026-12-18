@@ -1,0 +1,10 @@
+RE-011 #3922 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 rustc +1.95.0 --edition=2021 --crate-type=rlib --crate-name=model -O -C overflow-checks=yes -C codegen-units=1 -C symbol-mangling-version=v0 -C llvm-args=-inline-threshold=500 --emit=obj probe.rs
+variant 228 868d13e444a14062b1442635bfced5f1671efcdf3537f5e1af4ffede53eeb997
+source variant rejected extent mismatch
+short rejected extent mismatch
+opcode rejected differences [0]
+missing rejected missing callee
+crossed rejected wrong callee
+0x2abdb30 0x2abdbb1 129 105 105 6 5 5afb7f793b431c2b98434fcf016c6a28d8770655429998509f9d54b1732f589b
+0x2a93550 0x2a93628 216 175 172 11 9 8f9859d55d8dfd745201fa4405c10ab75186fcb6024e44712bcff3a5c76e8f39
+two builds equal, slot and raw exception checks passed

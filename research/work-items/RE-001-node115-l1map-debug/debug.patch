@@ -1,0 +1,39 @@
+diff --git a/src/node115-base/src/l1_map.rs b/src/node115-base/src/l1_map.rs
+index b9fe0f32ee..ca3568aa49 100644
+--- a/src/node115-base/src/l1_map.rs
++++ b/src/node115-base/src/l1_map.rs
+@@ -16 +16 @@ const MIN_TREE_LEN: usize = 32;
+-#[derive(Debug, Clone, PartialEq, Eq)]
++#[derive(Clone, PartialEq, Eq)]
+@@ -21,0 +22,15 @@ pub enum L1Map<K, V> {
++// Node #115 0x4e03940 and 0x4d99d80 format both representations as a map.
++impl<K: std::fmt::Debug, V: std::fmt::Debug> std::fmt::Debug for L1Map<K, V> {
++    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
++        let mut map = f.debug_map();
++        let rows = match self {
++            Self::Small(rows) => Iter::Small(rows.iter()),
++            Self::Large(rows) => Iter::Large(rows.iter()),
++        };
++        for (key, value) in rows {
++            map.entry(&key, &value);
++        }
++        map.finish()
++    }
++}
++
+@@ -326,0 +342,15 @@ mod tests {
++    #[test]
++    fn debug_shows_entries_in_logical_order_across_both_storage_forms() {
++        let mut ring = VecDeque::with_capacity(3);
++        ring.extend([(0, "zero"), (1, "one"), (2, "two")]);
++        ring.pop_front();
++        ring.push_back((3, "three"));
++        assert!(!ring.as_slices().1.is_empty());
++        let tree = L1Map::Large(ring.iter().copied().collect());
++        let small = L1Map::Small(ring);
++        assert_eq!(format!("{small:?}"), r#"{1: "one", 2: "two", 3: "three"}"#);
++        assert_eq!(format!("{small:#?}"), format!("{tree:#?}"));
++        assert_eq!(format!("{:?}", L1Map::<u8, u8>::new()), "{}");
++        assert_eq!(format!("{:?}", L1Map::<u8, u8>::Large(BTreeMap::new())), "{}");
++    }
++

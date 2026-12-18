@@ -1,0 +1,115 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "command": "rustc +1.95.0 --edition=2021 -O -Coverflow-checks=yes -Ccodegen-units=16 -Clto=thin -Clinker=true -Csave-temps probe.rs",
+  "compiler": "rustc 1.95.0 (59807616e 2026-04-14)\nbinary: rustc\ncommit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860\ncommit-date: 2026-04-14\nhost: x86_64-unknown-linux-gnu\nrelease: 1.95.0\nLLVM version: 22.1.2\n",
+  "builds": 2,
+  "source_sha256": "a12924c0be3d5f495857b6a1f5fc6a599b37000eed054e175992e51f25e19ea8",
+  "control_size": 447,
+  "records": [
+    {
+      "fde": 13603988,
+      "cie": 13266648,
+      "start": 36388608,
+      "end": 36389048,
+      "lsda": null,
+      "name": "_ZN114_$LT$core..iter..adapters..flatten..FlatMap$LT$I$C$U$C$F$GT$$u20$as$u20$core..iter..traits..iterator..Iterator$GT$4next17hfe55c094fa743732E",
+      "callers": [
+        {
+          "site": 36424194,
+          "caller": 36424096,
+          "call_hex": "e8f974ffff"
+        },
+        {
+          "site": 36424693,
+          "caller": 36424096,
+          "call_hex": "e80673ffff"
+        }
+      ],
+      "masked_fde_matches": [
+        {
+          "start": 36388608,
+          "slots": [
+            37288352,
+            37288352
+          ]
+        }
+      ],
+      "target_frame": "38000000c025050064aa5b01b801000000420e10420e18420e20410e28440e5083058c048e038f0203a5010e28410e20420e18420e10420e08000000",
+      "object_frame": "380000001c00000000000000b801000000420e10420e18420e20410e28440e5083058c048e038f0203a5010e28410e20420e18420e10420e08000000",
+      "source_offset": 0,
+      "source_body_sha256": "78825805329228e70a0048dece3a87edea5611191608990e772427d263d71beb",
+      "target_body_sha256": "bd155702f97eac947aefaab7610cf40d7d96bac3645a355cdc6fadb37a3e1128",
+      "relocations": [
+        {
+          "offset": 102,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 265,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ],
+      "edges": [
+        {
+          "operand": 36388710,
+          "symbol": "_ZN108_$LT$alloc..collections..btree..map..Iter$LT$K$C$V$GT$$u20$as$u20$core..iter..traits..iterator..Iterator$GT$4next17hd5a9eb2dbc21914dE",
+          "target": 37288352,
+          "raw_call": "e836ba0d00"
+        },
+        {
+          "operand": 36388873,
+          "symbol": "_ZN108_$LT$alloc..collections..btree..map..Iter$LT$K$C$V$GT$$u20$as$u20$core..iter..traits..iterator..Iterator$GT$4next17hd5a9eb2dbc21914dE",
+          "target": 37288352,
+          "raw_call": "e893b90d00"
+        }
+      ],
+      "redirected_operand": 102,
+      "bytes": 440,
+      "raw_equal_bytes": 434,
+      "relocation_bytes": 8,
+      "non_relocation_bytes": 432,
+      "equal_non_relocation_bytes": 432,
+      "raw_equal": false,
+      "relocation_qualified": true,
+      "raw_difference_offsets": [
+        102,
+        103,
+        104,
+        265,
+        266,
+        267
+      ],
+      "non_relocation_difference_offsets": [],
+      "collector_parents": [
+        {
+          "site": 48333641,
+          "caller": 48322496,
+          "call_hex": "e852464aff"
+        },
+        {
+          "site": 48370206,
+          "caller": 48369904,
+          "call_hex": "e87db749ff"
+        }
+      ],
+      "object_sha256": "79e9716742a57bb9a6ab62b522eb0abf696acb8ecc4ae29a38ce3e293b427335",
+      "tree": {
+        "target": {
+          "fde": 17827992,
+          "cie": 17028612,
+          "start": 37288352,
+          "end": 37288907,
+          "lsda": 2183100
+        },
+        "object_bytes": 523,
+        "object_sha256": "4918ee8cdded96c1a968126b54d50af19028b78e8ad19ec8dcaf8040dd39e172",
+        "target_sha256": "748785e2b50cfbabdb8bccfc4ca4b8028cb4a5583e63977c0e2517e0d00ffbbe",
+        "strides_hex": "4869d07801000048c1e005"
+      }
+    }
+  ]
+}

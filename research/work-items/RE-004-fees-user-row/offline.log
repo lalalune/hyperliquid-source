@@ -1,0 +1,83 @@
+node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+_Unwind_Resume PLT 0x63f0a50 slot 0x64ee178 cleanup GOT 0x64df4c0 -> 0x1680cab
+0x56795d0 user_states calls 0x528ece0 at 0x56799dd
+0x5498990 Vec parent sites ['0x528f14e']
+0x4f PartialEq/32 0x4e07520
+0x89 PartialEq/56 0x4e086d0
+0xb9 write_map_len 0x57cdfd0
+0xf4 write_array_len 0x57cee80
+0x163 data Address 0x935ee7
+0x175 serialize_newtype_struct 0x52f15d0
+0x1d9 DayParent 0x5499a20
+0x20b PartialEq/32 0x4e07520
+0x32b collect_seq/32 0x52da4c0
+0x3a3 collect_str 0x53073f0
+0x3dc PartialEq/56 0x4e086d0
+0x518 collect_seq/56 0x52c82b0
+0x560 do_reserve_and_handle 0x5963a10
+0x58b do_reserve_and_handle 0x5963a10
+0x5b4 do_reserve_and_handle 0x5963a10
+0x5df do_reserve_and_handle 0x5963a10
+0x608 do_reserve_and_handle 0x5963a10
+0x633 do_reserve_and_handle 0x5963a10
+0x65c do_reserve_and_handle 0x5963a10
+0x687 do_reserve_and_handle 0x5963a10
+0x6b0 do_reserve_and_handle 0x5963a10
+0x6db do_reserve_and_handle 0x5963a10
+0x6f9 drop_in_place/56 0x4e4dee0
+0x701 panic_in_cleanup 0x64df4c0
+0x70e drop_in_place/32 0x4e522a0
+0x716 panic_in_cleanup 0x64df4c0
+0x723 drop_in_place/56 0x4e4dee0
+0x72b panic_in_cleanup 0x64df4c0
+0x738 drop_in_place/32 0x4e522a0
+0x740 _Unwind_Resume 0x63f0a50
+0x746 panic_in_cleanup 0x64df4c0
+wrong f rejected at immediate 0x1c4
+1757 / 1866 raw, 31 fields, placement equal, 14928 bit flips rejected, CFI equal, LSDA 0x3ab4ec 84
+excluded copy 0x28b6790 1872 bytes, 26 direct calls
+excluded copy 0x3c1c2d0 1872 bytes, 26 direct calls
+0x54990e0 borrowed Vec parent sites ['0x528f27b']
+0x50 PartialEq/32 0x4e07520
+0x87 PartialEq/56 0x4e086d0
+0xbc write_map_len 0x57ce100
+0xf0 write_array_len 0x57ceba0
+0x117 data r 0x928f85
+0x124 write_str 0x57cf860
+0x13c data Address 0x935ee7
+0x14c serialize_newtype_struct 0x52f7bf0
+0x170 data F 0x929bf5
+0x17d write_str 0x57cf860
+0x196 DayParent 0x549a430
+0x1cb PartialEq/32 0x4e07520
+0x1e1 data m 0x928f14
+0x1ee write_str 0x57cf860
+0x2cf collect_seq/32 0x52bfd30
+0x2f1 data l 0x929bf6
+0x2fe write_str 0x57cf860
+0x32e collect_str 0x53072d0
+0x365 PartialEq/56 0x4e086d0
+0x37b data T 0x929bf7
+0x388 write_str 0x57cf860
+0x4a8 collect_seq/56 0x5280260
+0x4f4 drop_in_place/56 0x4e4dee0
+0x4fc panic_in_cleanup 0x64df4c0
+0x507 drop_in_place/32 0x4e522a0
+0x50f panic_in_cleanup 0x64df4c0
+0x51a drop_in_place/56 0x4e4dee0
+0x522 panic_in_cleanup 0x64df4c0
+0x52d drop_in_place/32 0x4e522a0
+0x535 _Unwind_Resume 0x63f0a50
+0x53b panic_in_cleanup 0x64df4c0
+wrong f, identical code rejected by key reference
+1229 / 1343 raw, 31 fields, placement equal, 10744 bit flips rejected, CFI equal, LSDA 0x3ab540 84
+excluded copy 0x28b6ee0 1381 bytes, 21 direct calls
+excluded copy 0x3c1bd60 1381 bytes, 21 direct calls
+pretty JSON 0x54984e0 1193 rejected, differences outside fields 174
+helper 0x4e4dee0 39 bytes equal outside 2 relocations, no credit
+helper 0x4e522a0 39 bytes equal outside 2 relocations, no credit
+helper 0x53072d0 286 bytes equal outside 10 relocations, no credit
+helper 0x53073f0 286 bytes equal outside 10 relocations, no credit
+helper 0x57cdfd0 291 bytes equal outside 4 relocations, no credit
+helper 0x57cee80 291 bytes equal outside 4 relocations, no credit
+helper 0x5963a10 142 bytes equal outside 3 relocations, no credit

@@ -1,0 +1,527 @@
+{
+  "memcpy": "00000000064df508 0000000700000006 R_X86_64_GLOB_DAT 0000000000000000 memcpy@GLIBC_2.14 + 0",
+  "negative": {
+    "bytes": 261,
+    "equal_non_relocation_bytes": 209,
+    "non_relocation_bytes": 210,
+    "non_relocation_difference_offsets": [
+      30
+    ],
+    "raw_difference_offsets": [
+      30,
+      31,
+      32,
+      33,
+      34,
+      35,
+      36,
+      37,
+      74,
+      75,
+      76,
+      77,
+      83,
+      84,
+      85,
+      86,
+      116,
+      117,
+      118,
+      119,
+      135,
+      136,
+      137,
+      138,
+      158,
+      159,
+      160,
+      161,
+      167,
+      168,
+      169,
+      170,
+      208,
+      209,
+      210,
+      211,
+      232,
+      233,
+      234,
+      235,
+      243,
+      244,
+      245,
+      246,
+      251,
+      252,
+      253,
+      254,
+      257,
+      258,
+      259,
+      260
+    ],
+    "raw_equal": false,
+    "raw_equal_bytes": 209,
+    "relocation_bytes": 51,
+    "relocation_qualified": false
+  },
+  "neighbor_sha256": "46daf1274dab15f2ab22a22d241e028c2e6d0b777d90b05f119d2cd8b563ac83",
+  "records": [
+    {
+      "bytes": 261,
+      "caller": 45225424,
+      "calls": [
+        45227947
+      ],
+      "cie": 17028612,
+      "drops": [
+        44673811,
+        44673903
+      ],
+      "end": 44673957,
+      "equal_non_relocation_bytes": 210,
+      "fde": 18291088,
+      "filters": {
+        "1": [
+          -1
+        ]
+      },
+      "lsda": 2453380,
+      "lsda_hex": "ff9b2901244710c701007008d6010078520000ca010aff0101d401180000ec010bff0101f7010e00007f000000000000",
+      "non_relocation_bytes": 210,
+      "non_relocation_difference_offsets": [],
+      "raw_difference_offsets": [
+        31,
+        32,
+        33,
+        34,
+        35,
+        36,
+        37,
+        74,
+        75,
+        76,
+        77,
+        83,
+        84,
+        85,
+        86,
+        116,
+        117,
+        118,
+        119,
+        135,
+        136,
+        137,
+        138,
+        158,
+        159,
+        160,
+        161,
+        167,
+        168,
+        169,
+        170,
+        208,
+        209,
+        210,
+        211,
+        232,
+        233,
+        234,
+        235,
+        243,
+        244,
+        245,
+        246,
+        251,
+        252,
+        253,
+        254,
+        257,
+        258,
+        259,
+        260
+      ],
+      "raw_equal": false,
+      "raw_equal_bytes": 210,
+      "relocation_bytes": 51,
+      "relocation_qualified": true,
+      "relocations": [
+        {
+          "addend": -4,
+          "kind": 22,
+          "offset": 34,
+          "reference": -4400,
+          "relaxation": "gottpoff-ie-le",
+          "symbol": "ctx::LOCAL::{{constant}}::{{closure}}::__RUST_STD_INTERNAL_VAL"
+        },
+        {
+          "addend": -4,
+          "compiled_child_bytes": 15,
+          "kind": 2,
+          "offset": 74,
+          "reference": 97383440,
+          "symbol": "std::sys::thread_local::native::eager::destroy::<ctx::Context>",
+          "target_child_bytes": 71
+        },
+        {
+          "addend": -4,
+          "destination": 97127712,
+          "kind": 9,
+          "offset": 83,
+          "reference": 105776400,
+          "symbol": "std::sys::thread_local::destructors::linux_like::register"
+        },
+        {
+          "addend": -4,
+          "compiled_child_bytes": 359,
+          "kind": 4,
+          "offset": 116,
+          "reference": 44660544,
+          "symbol": "core::ptr::drop_in_place::<model::Stage>",
+          "target_child_bytes": 216
+        },
+        {
+          "addend": -4,
+          "kind": 9,
+          "offset": 135,
+          "reference": 105772296,
+          "symbol": "memcpy"
+        },
+        {
+          "addend": -4,
+          "kind": 2,
+          "offset": 158,
+          "reference": 97383440,
+          "symbol": "std::sys::thread_local::native::eager::destroy"
+        },
+        {
+          "addend": -4,
+          "destination": 97127712,
+          "kind": 9,
+          "offset": 167,
+          "reference": 105776400,
+          "symbol": "std::sys::thread_local::destructors::linux_like::register"
+        },
+        {
+          "addend": -4,
+          "compiled_child_bytes": 359,
+          "kind": 4,
+          "offset": 208,
+          "reference": 44660544,
+          "symbol": "core::ptr::drop_in_place::<model::Stage>",
+          "target_child_bytes": 216
+        },
+        {
+          "addend": -4,
+          "kind": 9,
+          "offset": 232,
+          "reference": 105772296,
+          "symbol": "memcpy"
+        },
+        {
+          "addend": -4,
+          "destination": 97480224,
+          "kind": 9,
+          "offset": 243,
+          "reference": 105781472,
+          "symbol": "<ctx::Guard as core::ops::drop::Drop>::drop"
+        },
+        {
+          "addend": -4,
+          "kind": 4,
+          "offset": 251,
+          "reference": 104794704,
+          "symbol": "_Unwind_Resume"
+        },
+        {
+          "addend": -4,
+          "destination": 23596203,
+          "kind": 9,
+          "offset": 257,
+          "reference": 105772224,
+          "symbol": "core::panicking::panic_in_cleanup"
+        }
+      ],
+      "sites": [
+        [
+          71,
+          16,
+          199,
+          0
+        ],
+        [
+          112,
+          8,
+          214,
+          0
+        ],
+        [
+          120,
+          82,
+          0,
+          0
+        ],
+        [
+          202,
+          10,
+          255,
+          1
+        ],
+        [
+          212,
+          24,
+          0,
+          0
+        ],
+        [
+          236,
+          11,
+          255,
+          1
+        ],
+        [
+          247,
+          14,
+          0,
+          0
+        ]
+      ],
+      "source_body_sha256": "c046efe760428a0921f14f7da45964df517d8bbc5e3236c8485d2158faf6f790",
+      "source_offset": 0,
+      "stage": 44660544,
+      "start": 44673696,
+      "symbol": "model::consume",
+      "target_body_sha256": "9979da6c71de921e5c0c7336460ac56323b1b29b42fceaac549c0c59c3c49e62"
+    },
+    {
+      "bytes": 261,
+      "caller": 45260672,
+      "calls": [
+        45263110
+      ],
+      "cie": 17028612,
+      "drops": [
+        44656163,
+        44656255
+      ],
+      "end": 44656309,
+      "equal_non_relocation_bytes": 210,
+      "fde": 18287688,
+      "filters": {
+        "1": [
+          -1
+        ]
+      },
+      "lsda": 2451192,
+      "lsda_hex": "ff9b2901244710c701007008d6010078520000ca010aff0101d401180000ec010bff0101f7010e00007f000000000000",
+      "non_relocation_bytes": 210,
+      "non_relocation_difference_offsets": [],
+      "raw_difference_offsets": [
+        31,
+        32,
+        33,
+        34,
+        35,
+        36,
+        37,
+        74,
+        75,
+        76,
+        77,
+        83,
+        84,
+        85,
+        86,
+        116,
+        117,
+        118,
+        135,
+        136,
+        137,
+        138,
+        158,
+        159,
+        160,
+        161,
+        167,
+        168,
+        169,
+        170,
+        208,
+        209,
+        210,
+        232,
+        233,
+        234,
+        235,
+        243,
+        244,
+        245,
+        246,
+        251,
+        252,
+        253,
+        254,
+        257,
+        258,
+        259,
+        260
+      ],
+      "raw_equal": false,
+      "raw_equal_bytes": 212,
+      "relocation_bytes": 51,
+      "relocation_qualified": true,
+      "relocations": [
+        {
+          "addend": -4,
+          "kind": 22,
+          "offset": 34,
+          "reference": -4400,
+          "relaxation": "gottpoff-ie-le",
+          "symbol": "ctx::LOCAL::{{constant}}::{{closure}}::__RUST_STD_INTERNAL_VAL"
+        },
+        {
+          "addend": -4,
+          "compiled_child_bytes": 15,
+          "kind": 2,
+          "offset": 74,
+          "reference": 97383440,
+          "symbol": "std::sys::thread_local::native::eager::destroy::<ctx::Context>",
+          "target_child_bytes": 71
+        },
+        {
+          "addend": -4,
+          "destination": 97127712,
+          "kind": 9,
+          "offset": 83,
+          "reference": 105776400,
+          "symbol": "std::sys::thread_local::destructors::linux_like::register"
+        },
+        {
+          "addend": -4,
+          "compiled_child_bytes": 361,
+          "kind": 4,
+          "offset": 116,
+          "reference": 44864384,
+          "symbol": "core::ptr::drop_in_place::<model::Stage>",
+          "target_child_bytes": 214
+        },
+        {
+          "addend": -4,
+          "kind": 9,
+          "offset": 135,
+          "reference": 105772296,
+          "symbol": "memcpy"
+        },
+        {
+          "addend": -4,
+          "kind": 2,
+          "offset": 158,
+          "reference": 97383440,
+          "symbol": "std::sys::thread_local::native::eager::destroy"
+        },
+        {
+          "addend": -4,
+          "destination": 97127712,
+          "kind": 9,
+          "offset": 167,
+          "reference": 105776400,
+          "symbol": "std::sys::thread_local::destructors::linux_like::register"
+        },
+        {
+          "addend": -4,
+          "compiled_child_bytes": 361,
+          "kind": 4,
+          "offset": 208,
+          "reference": 44864384,
+          "symbol": "core::ptr::drop_in_place::<model::Stage>",
+          "target_child_bytes": 214
+        },
+        {
+          "addend": -4,
+          "kind": 9,
+          "offset": 232,
+          "reference": 105772296,
+          "symbol": "memcpy"
+        },
+        {
+          "addend": -4,
+          "destination": 97480224,
+          "kind": 9,
+          "offset": 243,
+          "reference": 105781472,
+          "symbol": "<ctx::Guard as core::ops::drop::Drop>::drop"
+        },
+        {
+          "addend": -4,
+          "kind": 4,
+          "offset": 251,
+          "reference": 104794704,
+          "symbol": "_Unwind_Resume"
+        },
+        {
+          "addend": -4,
+          "destination": 23596203,
+          "kind": 9,
+          "offset": 257,
+          "reference": 105772224,
+          "symbol": "core::panicking::panic_in_cleanup"
+        }
+      ],
+      "sites": [
+        [
+          71,
+          16,
+          199,
+          0
+        ],
+        [
+          112,
+          8,
+          214,
+          0
+        ],
+        [
+          120,
+          82,
+          0,
+          0
+        ],
+        [
+          202,
+          10,
+          255,
+          1
+        ],
+        [
+          212,
+          24,
+          0,
+          0
+        ],
+        [
+          236,
+          11,
+          255,
+          1
+        ],
+        [
+          247,
+          14,
+          0,
+          0
+        ]
+      ],
+      "source_body_sha256": "c046efe760428a0921f14f7da45964df517d8bbc5e3236c8485d2158faf6f790",
+      "source_offset": 0,
+      "stage": 44864384,
+      "start": 44656048,
+      "symbol": "model::consume",
+      "target_body_sha256": "83befb30291925b32a846fe1f94ac8891be156eada2144033217d09498645abf"
+    }
+  ],
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
+}

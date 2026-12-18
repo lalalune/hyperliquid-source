@@ -1,0 +1,44 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+3.12.3 (main, Jun 19 2026, 12:46:00) [GCC 13.3.0] 0.33
+(cost=723, threshold=735)
+(cost=755, threshold=735)
+(cost=755, threshold=735)
+(cost=-14277, threshold=735)
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Two independent exports agree
+0x565cfe0 518 / 577 raw, 17 fields, 506 unmasked, 52 LSDA, rejected 577 flips + 2 lengths
+0x5662cb0 637 / 704 raw, 20 fields, 621 unmasked, 64 LSDA, rejected 704 flips + 2 lengths
+0x4f2ea60 204 / 224 raw, 5 fields, 204 unmasked, 16 LSDA, rejected 224 flips + 2 lengths
+0x5a40a00 209 / 224 raw, 5 fields, 204 unmasked, 16 LSDA, rejected 224 flips + 2 lengths
+0x565cfe0 default cold threshold rejected 562 vs 577
+0x5662cb0 default cold threshold rejected 679 vs 704
+0x4f2ea60 default cold threshold rejected 193 vs 224
+0x5a40a00 default cold threshold rejected 193 vs 224
+0x4f2ea60 swapped drop rejected [8, 53, 74, 83, 100, 104]
+0x5a40a00 swapped drop rejected [8, 53, 74, 83, 100, 104]
+0x5444cb0 single job unmatched 646 / 746 raw, [27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 86, 104, 415, 432]
+0x59ed8f0 single job unmatched 748 / 854 raw, [70, 71, 72, 73, 74, 75, 76, 77, 78, 79, 80, 81, 132, 150, 452, 471]
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+0x565cfe0 518 / 577 raw, 17 fields, 506 unmasked, 52 LSDA, rejected 577 flips + 2 lengths
+0x5662cb0 637 / 704 raw, 20 fields, 621 unmasked, 64 LSDA, rejected 704 flips + 2 lengths
+0x4f2ea60 204 / 224 raw, 5 fields, 204 unmasked, 16 LSDA, rejected 224 flips + 2 lengths
+0x5a40a00 209 / 224 raw, 5 fields, 204 unmasked, 16 LSDA, rejected 224 flips + 2 lengths
+0x565cfe0 default cold threshold rejected 562 vs 577
+0x5662cb0 default cold threshold rejected 679 vs 704
+0x4f2ea60 default cold threshold rejected 193 vs 224
+0x5a40a00 default cold threshold rejected 193 vs 224
+0x4f2ea60 swapped drop rejected [8, 53, 74, 83, 100, 104]
+0x5a40a00 swapped drop rejected [8, 53, 74, 83, 100, 104]
+0x5444cb0 single job unmatched 646 / 746 raw, [27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 86, 104, 415, 432]
+0x59ed8f0 single job unmatched 748 / 854 raw, [70, 71, 72, 73, 74, 75, 76, 77, 78, 79, 80, 81, 132, 150, 452, 471]
+.....................
+----------------------------------------------------------------------
+Ran 21 tests in 14.224s
+
+OK

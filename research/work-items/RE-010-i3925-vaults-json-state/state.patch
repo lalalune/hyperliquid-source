@@ -1,0 +1,26 @@
+--- a/src/main.rs
++++ b/src/main.rs
+@@ -33,7 +33,7 @@
+     };
+     let own = FollowerOwnership { f: 1.5, b: n as u64 };
+     let mut dq = VecDeque::new();
+-    dq.push_back((User([3u8; 20]), UserState { a: 1, b: 2 }));
++    dq.push_back((User([3u8; 20]), UserState { o: FollowerOwnership { f: 0.5, b: n as u64 }, n: -(n as i64), v: Time([1, 2, 3]), l: Time([4, 5, 6]) }));
+     let mut cs = BTreeSet::new();
+     cs.insert(User([4u8; 20]));
+     let v = Vault {
+--- a/src/sub.rs
++++ b/src/sub.rs
+@@ -85,8 +85,10 @@
+ 
+ #[derive(Serialize)]
+ pub struct UserState {
+-    pub a: u64,
+-    pub b: u64,
++    pub o: FollowerOwnership,
++    pub n: i64,
++    pub v: Time,
++    pub l: Time,
+ }
+ 
+ #[allow(dead_code)]

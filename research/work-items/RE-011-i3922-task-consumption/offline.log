@@ -1,0 +1,6 @@
+RE-011 #3922 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+rustc +1.95.0 --edition=2021 -O --crate-type=rlib ctx.rs
+rustc +1.95.0 --edition=2021 --crate-type=bin --crate-name=model -O -C overflow-checks=yes -C codegen-units=1 -C symbol-mangling-version=v0 -C llvm-args=-inline-threshold=225 -C llvm-args=-inline-cold-callsite-threshold=15 --extern ctx=libctx.rlib -Clto=thin -Csave-temps full.rs
+0x2a9aaa0 0x2a9aba5 210 7 0x2b21fab 0x2a9ab13 0x2a9ab6f c046efe760428a0921f14f7da45964df517d8bbc5e3236c8485d2158faf6f790
+0x2a965b0 0x2a966b5 212 7 0x2b2a906 0x2a96623 0x2a9667f c046efe760428a0921f14f7da45964df517d8bbc5e3236c8485d2158faf6f790
+neighbor offsets [30]

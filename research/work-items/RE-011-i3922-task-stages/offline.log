@@ -1,0 +1,27 @@
+RE-011 #3922 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 rustc +1.95.0 --edition=2021 --crate-type=rlib --crate-name=model -O -C overflow-checks=yes -C codegen-units=1 -C symbol-mangling-version=v0 -C llvm-args=-inline-threshold=300 -C llvm-args=-inline-cold-callsite-threshold=100 --emit=obj stage.rs
+0x2b215d0 -> 0x2a98dc0 0x2b219f6
+0x2b215d0 -> 0x2a97740 0x2b21b0d 0x2b21d42 0x2b21dbe
+0x2b215d0 -> 0x2aa7cc0 0x2b21de6 0x2b21f03
+0x2b14fd0 -> 0x2a97740 0x2b15144
+0x2b14fd0 -> 0x2aa7cc0 0x2b150a2
+0x2b1a8a0 -> 0x2a97740 0x2b1a968 0x2b1aa43
+0x2b1a8a0 -> 0x2a98dc0 0x2b1aa0c
+0x2a98dc0 -> 0x2a97740 0x2a98de4 0x2a98e37
+0x2a98dc0 -> 0x2ab8fe0 0x2a98e7e
+0x2b29f80 -> 0x2a940a0 0x2b2a533
+0x2b29f80 -> 0x2ac9380 0x2b2a3dc 0x2b2a6a7 0x2b2a729
+0x2b29f80 -> 0x2ab9db0 0x2b2a760 0x2b2a87d
+0x2b15a80 -> 0x2ac9380 0x2b15c54
+0x2b15a80 -> 0x2ab9db0 0x2b15b72
+0x2b1ad20 -> 0x2ac9380 0x2b1ade8 0x2b1aec3
+0x2b1ad20 -> 0x2a940a0 0x2b1ae8c
+0x2a940a0 -> 0x2ac9380 0x2a940c4 0x2a94117
+0x2a940a0 -> 0x2ab8fe0 0x2a9415e
+start end size raw non-reloc fields LSDA-rows source-sha256 extra-offsets
+0x2a97740 0x2a97818 216 193 192 6 2 cd466fc56670008e39affa5de6446938d1990177f64dfc8eb1bf9eaacc7b22c6 [18]
+0x2a98dc0 0x2a98e91 209 170 169 10 8 6f199696dd87e6972bb014c29de0defe6457c6e85fc3c506f727f9f0bfa8b4ed [44, 56, 66, 84, 138, 156]
+0x2ac9380 0x2ac9456 214 190 190 6 2 174fe3944514dea22c0fb90516772b42ec91fca8f62d261a6fb504cdc129ce8b [22, 27]
+0x2a940a0 0x2a94171 209 173 169 10 8 6f199696dd87e6972bb014c29de0defe6457c6e85fc3c506f727f9f0bfa8b4ed [44, 56, 66, 84, 138, 156]
+0x2ab8fe0 0x2ab904f 111 95 95 4 4 e05f6e153c3e65e2e64d68b40395a6a8563e5a4bd1737243afde9d95a77526c1 [10, 19, 26, 41, 72, 87]
+0x2a93550 0x2a93628 216 175 172 11 9 8f9859d55d8dfd745201fa4405c10ab75186fcb6024e44712bcff3a5c76e8f39 None
+two builds equal, unmatched helpers [{'start': 44727488, 'end': 44728524, 'compiled_length': 340, 'source_sha256': 'fabebcd5926a50c5ad316177784b4ba6140f2878a752e61a1f7fe5027f3b7110', 'target_sha256': '297c51cd1ce156287d24aac62e07bdc35e2a7eaeb4c2cff66a1f7888e4fdc07f'}, {'start': 44801456, 'end': 44801844, 'compiled_length': 316, 'source_sha256': '807c4de645498223a02383f3404a7f2e33e1cd1506a3ff37aa9dfe655900e57c', 'target_sha256': 'a309f141dfb3a0311b1f5d395d772a0fdd257e2e1ba94f31018f96e36b4df68c'}, {'start': 44850288, 'end': 44850768, 'compiled_length': 216, 'source_sha256': '8f9859d55d8dfd745201fa4405c10ab75186fcb6024e44712bcff3a5c76e8f39', 'target_sha256': '9023d53fbf3ef9ce52aff3554c47e06d09968169b7260a64d47550f1ac95b018'}, {'start': 44850288, 'end': 44850768, 'compiled_length': 489, 'source_sha256': 'a129a93469be9c7d30b0e52bc5d10bafe581324b484a68af6e56bfba9462a9b7', 'target_sha256': '9023d53fbf3ef9ce52aff3554c47e06d09968169b7260a64d47550f1ac95b018'}]

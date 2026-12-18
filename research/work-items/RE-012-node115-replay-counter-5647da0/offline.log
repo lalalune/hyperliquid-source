@@ -1,0 +1,31 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+3.12.3 (main, Jun 19 2026, 12:46:00) [GCC 13.3.0] 0.33
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Two builds agree
+Rejected inline body 1645 vs 1630 6401e54d23936b613ab82d48f2dd6e10072f2d2d9bcc2141f9193b4f3889f42f
+Rejected no-unwind LSDA with identical object code ff9b39013570f502820c00860509870c008f05b0030000bf0839870c00d60a1eea0b00830b4d820c00d00b640000b40c0fd80c01c50c0bd20c017f0000000000
+0x5647da0 1494 / 1630 raw, 42 bound, 1462 unmasked, LSDA 68 rejected 1630 flips + 2 lengths
+0x5648400 1448 / 1574 raw, 39 bound, 1418 unmasked, LSDA 68 rejected 1574 flips + 2 lengths
+0x5649df0 1423 / 1565 raw, 44 bound, 1389 unmasked, LSDA 68 rejected 1565 flips + 2 lengths
+0x562a660 42 / 48 raw, 2 bound, 40 unmasked, LSDA 0 rejected 48 flips + 2 lengths
+0x51eaff0 370 / 411 raw, 11 bound, 367 unmasked, LSDA 24 rejected 411 flips + 2 lengths
+0x56202f0 66 / 75 raw, 3 bound, 63 unmasked, LSDA 0 rejected 75 flips + 2 lengths
+0x56139b0 66 / 75 raw, 3 bound, 63 unmasked, LSDA 0 rejected 75 flips + 2 lengths
+0x5648a30 1578 vs 1572 extent mismatch, no credit
+0x5649060 1566 vs 1560 extent mismatch, no credit
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+0x5647da0 1494 / 1630 raw, 42 bound, 1462 unmasked, LSDA 68 rejected 1630 flips + 2 lengths
+0x5648400 1448 / 1574 raw, 39 bound, 1418 unmasked, LSDA 68 rejected 1574 flips + 2 lengths
+0x5649df0 1423 / 1565 raw, 44 bound, 1389 unmasked, LSDA 68 rejected 1565 flips + 2 lengths
+0x562a660 42 / 48 raw, 2 bound, 40 unmasked, LSDA 0 rejected 48 flips + 2 lengths
+0x51eaff0 370 / 411 raw, 11 bound, 367 unmasked, LSDA 24 rejected 411 flips + 2 lengths
+0x56202f0 66 / 75 raw, 3 bound, 63 unmasked, LSDA 0 rejected 75 flips + 2 lengths
+0x56139b0 66 / 75 raw, 3 bound, 63 unmasked, LSDA 0 rejected 75 flips + 2 lengths
+0x5648a30 1578 vs 1572 extent mismatch, no credit
+0x5649060 1566 vs 1560 extent mismatch, no credit
