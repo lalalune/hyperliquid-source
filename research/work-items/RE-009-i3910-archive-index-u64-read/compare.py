@@ -63,6 +63,77 @@ def norm(lines):
     return out
 
 
+FILL_TEXT = b"failed to fill whole buffer"
+FILL_OBJECT = struct.pack("<QQQ", 0, len(FILL_TEXT), 0x25)
+
+
+def target_fill_error(data):
+    # #115 text VA = offset + 0x1000, .data.rel.ro VA = offset + 0x2000.
+    site = 0x2698D18
+    offset = site - 0x1000
+    descriptor = site + 7 + struct.unpack_from("<i", data, offset + 3)[0]
+    if data[offset:offset + 3] != b"\x48\x8d\x05" or descriptor != 0x641CCB0:
+        raise ValueError("read_u64 error descriptor reference")
+    if data[descriptor - 0x2000:descriptor - 0x2000 + 24] != FILL_OBJECT:
+        raise ValueError("read_u64 error descriptor contents")
+    # Pinned .rela.dyn. The first qword is populated by R_X86_64_RELATIVE.
+    slots = [(typ, addend) for dst, typ, addend in
+             struct.iter_unpack("<QQq", data[27624:27624 + 1457352])
+             if descriptor <= dst < descriptor + 24]
+    if slots != [(8, 0x5C8728)] or data[0x5C8728:0x5C8728 + len(FILL_TEXT)] != FILL_TEXT:
+        raise ValueError("read_u64 error descriptor text")
+
+
+def fill_symbol(relocations):
+    rows = [r for r in relocations if r["offset"] == 505]
+    if len(rows) != 1 or rows[0]["type"] != 2 or rows[0]["addend"] != -4:
+        raise ValueError("missing or ambiguous read_u64 PC32 error reference")
+    name = rows[0]["symbol"]
+    if not re.fullmatch(r"anon\.[a-f0-9]{32}\.4\.llvm\.[0-9]+", name):
+        raise ValueError("wrong error descriptor symbol")
+    return name
+
+
+def fill_definitions(deps, name):
+    from elftools.elf.elffile import ELFFile
+    from elftools.elf.relocation import RelocationSection
+
+    # ThinLTO can define this object in a different unit from the caller.
+    for path in sorted(glob.glob(os.path.join(deps, "*.rcgu.o*"))):
+        with open(path, "rb") as stream:
+            if stream.read(4) != b"\x7fELF" or name.encode() + b"\0" not in stream.read():
+                continue
+            stream.seek(0)
+            elf = ELFFile(stream)
+            symbols = elf.get_section_by_name(".symtab")
+            for sym in symbols.get_symbol_by_name(name) or []:
+                index = sym["st_shndx"]
+                if index == "SHN_UNDEF":
+                    continue
+                section = elf.get_section(index)
+                if (sym["st_value"], sym["st_size"], section.name) != (0, 24, ".data.rel.ro." + name):
+                    raise ValueError("wrong error descriptor extent")
+                links = []
+                for rels in elf.iter_sections():
+                    if not isinstance(rels, RelocationSection) or rels["sh_info"] != index:
+                        continue
+                    for rel in rels.iter_relocations():
+                        target = symbols.get_symbol(rel["r_info_sym"])
+                        if (rel["r_offset"], rel["r_info_type"], rel["r_addend"]) != (0, 1, 0):
+                            raise ValueError("wrong error text relocation")
+                        if target.name != name.replace(".4.llvm.", ".3.llvm."):
+                            raise ValueError("wrong error text symbol")
+                        start = target["st_value"]
+                        literal = elf.get_section(target["st_shndx"]).data()
+                        links.append(literal[start:start + target["st_size"]])
+                yield section.data(), links
+
+
+def verify_fill(definitions):
+    if list(definitions) != [(FILL_OBJECT, [FILL_TEXT])]:
+        raise ValueError("missing, ambiguous or changed error descriptor")
+
+
 def normalized_symbol(symbol):
     symbol = re.sub(r"17h[0-9a-f]{16}E", "17hE", symbol)
     symbol = re.sub(r"\.llvm\.\d+", ".llvm.N", symbol)
@@ -183,6 +254,8 @@ def run(args):
     if sha(data) != TARGET_SHA256:
         raise ValueError("wrong #115 target digest")
     target, target_norm = target_body_and_norm(data)
+    target_fill_error(data)
+    archived_fill = fill_symbol(load_json(RELS))
     if args.static:
         with open(BIN, "rb") as stream:
             body = stream.read()
@@ -220,6 +293,12 @@ def run(args):
         committed_body = open(BIN, "rb").read()
         if body != committed_body:
             raise ValueError("fresh u64 object differs from u64-rebuilt.bin")
+        fresh_fill = fill_symbol(relocations)
+        verify_fill(fill_definitions(args.deps, fresh_fill))
+        # Preserve the raw ledger. Only compare this one verified endpoint
+        # using its archived spelling, including its ordinal and relocation.
+        relocations = [dict(row, symbol=archived_fill) if row["offset"] == 505 else row
+                       for row in relocations]
         committed_relocations = [normalized_relocation(row) for row in load_json(RELS)]
         if [normalized_relocation(row) for row in relocations] != committed_relocations:
             raise ValueError("fresh u64 relocations differ beyond compiler metadata hashes")

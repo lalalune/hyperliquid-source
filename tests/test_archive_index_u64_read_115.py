@@ -17,6 +17,41 @@ SPEC.loader.exec_module(compare)
 
 
 class ArchiveIndexU64EvidenceTests(unittest.TestCase):
+    def test_fill_error_target_and_object_are_both_bound(self):
+        image = bytearray(pathlib.Path(compare.TARGET).read_bytes())
+        compare.target_fill_error(image)
+        for off in (0x2698D18 - 0x1000, 0x2698D1B - 0x1000, 0x641CCB0 - 0x2000 + 8,
+                    0x641CCB0 - 0x2000 + 16, 0x5C8728):
+            image[off] ^= 1
+            with self.assertRaises(ValueError):
+                compare.target_fill_error(image)
+            image[off] ^= 1
+        item = (compare.FILL_OBJECT, [compare.FILL_TEXT])
+        compare.verify_fill([item])
+        for broken in ([], [item, item], [(compare.FILL_OBJECT, [])],
+                       [(compare.FILL_OBJECT, [compare.FILL_TEXT + b"!"])]):
+            with self.assertRaises(ValueError):
+                compare.verify_fill(broken)
+        for i in range(24):
+            body = bytearray(compare.FILL_OBJECT)
+            body[i] ^= 1
+            with self.assertRaises(ValueError):
+                compare.verify_fill([(body, [compare.FILL_TEXT])])
+        for i in range(len(compare.FILL_TEXT)):
+            text = bytearray(compare.FILL_TEXT)
+            text[i] ^= 1
+            with self.assertRaises(ValueError):
+                compare.verify_fill([(compare.FILL_OBJECT, [text])])
+
+    def test_fill_error_reference_is_unique_and_pc_relative(self):
+        ledger = compare.load_json(compare.RELS)
+        ref, = (r for r in ledger if r["offset"] == 505)
+        self.assertEqual(compare.fill_symbol(ledger), ref["symbol"])
+        for rows in ([], [ref, ref], [dict(ref, offset=506)], [dict(ref, type=4)],
+                     [dict(ref, addend=0)], [dict(ref, symbol=ref["symbol"].replace(".4.", ".5."))]):
+            with self.assertRaises(ValueError):
+                compare.fill_symbol(rows)
+
     def test_static_evidence_reproduces_unmatched_comparison(self):
         with contextlib.redirect_stdout(io.StringIO()) as output:
             self.assertEqual(compare.main(["--static"]), 0)

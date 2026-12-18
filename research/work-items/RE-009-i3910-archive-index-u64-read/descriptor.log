@@ -1,0 +1,34 @@
+RE-009 #3910 base bc2c5939fd65519c7c9d004434d0c01b1e65ec95
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+rustc 1.95.0 (59807616e 2026-04-14)
+Earlier fresh-object failure
+ERROR: fresh u64 relocations differ beyond compiler metadata hashes
+After following the actual descriptor
+u64 reader: UNMATCHED, no registry credit
+target 0x2698b20..0x2698f31: 1041 B, 261 instructions
+rebuilt: 1032 B, 257 instructions; matching 255; normalized diff lines 16
+rebuilt sha256 abde4f43e3e6be925a6678b5890b5a34fa3848374f0d9be4afde5d149b24345b
+EvmTxLookup sibling: 950 B, unmasked equal, 34/35 relocations bound; unbound 0x1a17fb0
+u64 reader: UNMATCHED, no registry credit
+target 0x2698b20..0x2698f31: 1041 B, 261 instructions
+rebuilt: 1032 B, 257 instructions; matching 255; normalized diff lines 16
+rebuilt sha256 abde4f43e3e6be925a6678b5890b5a34fa3848374f0d9be4afde5d149b24345b
+EvmTxLookup sibling: 950 B, unmasked equal, 34/35 relocations bound; unbound 0x1a17fb0
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.11s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test_fill_error_reference_is_unique_and_pc_relative (tests.test_archive_index_u64_read_115.ArchiveIndexU64EvidenceTests.test_fill_error_reference_is_unique_and_pc_relative) ... ok
+test_fill_error_target_and_object_are_both_bound (tests.test_archive_index_u64_read_115.ArchiveIndexU64EvidenceTests.test_fill_error_target_and_object_are_both_bound) ... ok
+test_one_byte_rebuild_corruption_is_rejected (tests.test_archive_index_u64_read_115.ArchiveIndexU64EvidenceTests.test_one_byte_rebuild_corruption_is_rejected) ... ok
+test_only_compiler_metadata_hashes_are_normalized (tests.test_archive_index_u64_read_115.ArchiveIndexU64EvidenceTests.test_only_compiler_metadata_hashes_are_normalized) ... ok
+test_record_cannot_claim_equality_or_registry_credit (tests.test_archive_index_u64_read_115.ArchiveIndexU64EvidenceTests.test_record_cannot_claim_equality_or_registry_credit) ... ok
+test_static_evidence_reproduces_unmatched_comparison (tests.test_archive_index_u64_read_115.ArchiveIndexU64EvidenceTests.test_static_evidence_reproduces_unmatched_comparison) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 2.672s
+
+OK
