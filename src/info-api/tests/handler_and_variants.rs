@@ -329,3 +329,25 @@ fn approved_builders_requires_a_top_level_address_before_lookup() {
         assert_eq!(result.status, 422);
     }
 }
+
+#[test]
+fn top_level_u64_field_rejects_non_integer_numbers() {
+    use info_api::handler::extract_top_level_u64_field;
+    assert_eq!(
+        extract_top_level_u64_field(br#"{"type":"tokenDetails","token":12}"#, "token"),
+        Some(12)
+    );
+    assert_eq!(
+        extract_top_level_u64_field(br#"{"token":0}"#, "token"),
+        Some(0)
+    );
+    for bad in [
+        &br#"{"token":1.5}"#[..],
+        br#"{"token":1e3}"#,
+        br#"{"token":12abc}"#,
+        br#"{"token":012}"#,
+        br#"{"token":-1}"#,
+    ] {
+        assert_eq!(extract_top_level_u64_field(bad, "token"), None, "{bad:?}");
+    }
+}
