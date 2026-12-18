@@ -14319,6 +14319,32 @@
           "relocations"
         ]
       }
+    },
+    {
+      "id": "node115-info-delegations-reader-2b7c2b0",
+      "component": "info-api",
+      "label": "delegations native token guard, user ring and tree lookup, validator iterator setup",
+      "target": "node115",
+      "start": 45597360,
+      "end": 45597867,
+      "target_body_sha256": "a70ab47271bab23d434690701b4ae603cdd6d0bac27039fefa945d05ce4a76e1",
+      "evidence": "research/work-items/RE-012-info-delegations-reader-115/census.json",
+      "source_kind": "Rust delegations projection using Chrono 0.4.38",
+      "boundary_basis": "Full #115 FDE, delegations calls, rustc 1.95.0 symbol, CFI",
+      "source": {
+        "path": "research/work-items/RE-012-info-delegations-reader-115/bodies.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "body_sha256": "2e35856bf5d7411bb36baac39f3adb509b34ce8eb0604309ff36b7a1cfd824c1"
+      },
+      "relocations": {
+        "path": "research/work-items/RE-012-info-delegations-reader-115/census.json",
+        "pointer": [
+          "records",
+          0,
+          "relocations"
+        ]
+      }
     }
   ]
 }
