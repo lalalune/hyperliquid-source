@@ -519,6 +519,8 @@ def evidence_scope(va, length):
 def marker_kind(marker, map_min, array_min, other_min, mask):
     if type(marker) is not int or not 0 <= marker <= 255:
         raise ValueError('marker must be a byte')
+    if any(type(v) is not int for v in (map_min, array_min, other_min, mask)):
+        raise ValueError('marker thresholds and mask must be exact int')
     if map_min <= marker < array_min:
         return 'fixed-map', marker & mask
     if array_min <= marker < other_min:

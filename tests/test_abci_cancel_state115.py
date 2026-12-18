@@ -14,6 +14,22 @@ sys.path.insert(0, str(ROOT / 'tools'))
 import abci_cancel_state115 as study
 
 
+class ExactMarkerKindTest(unittest.TestCase):
+    def test_marker_kind_requires_exact_thresholds_and_mask(self):
+        class FakeInt(int):
+            def __rand__(self, other):
+                return 999
+        base = [0x85, 0x80, 0x90, 0xa0, 15]
+        for i, bad in [(1, 128.0), (1, True), (2, 144.0), (3, FakeInt(0xa0)),
+                       (4, 15.0), (4, True), (4, FakeInt(15))]:
+            args = list(base); args[i] = bad
+            with self.assertRaises(ValueError):
+                study.marker_kind(*args)
+        self.assertEqual(study.marker_kind(*base), ('fixed-map', 5))
+        self.assertEqual(study.marker_kind(0x95, 0x80, 0x90, 0xa0, 15),
+                         ('fixed-array', 5))
+
+
 class ScheduledCancelStudy(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
