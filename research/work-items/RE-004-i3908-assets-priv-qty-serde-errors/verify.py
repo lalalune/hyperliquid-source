@@ -71,6 +71,11 @@ TARGETS: list[tuple[int, int, str, str, str, int]] = [
     (0x41FD040, 0x41FD07E, "err_json_ntli_u64", "NtliPriv visiting u64 json error formatter (CGU2, 62 B)", "invalid value {} for NtliPriv when visiting u64", 25),
     (0x41FD690, 0x41FD6CE, "err_json_big_ntl_i64", "BigNtlPriv visiting i64 json error formatter (CGU2, 62 B)", "invalid value {} for BigNtlPriv when visiting i64", 25),
     (0x4D612C0, 0x4D612FE, "err_json_ntl_i64", "NtlPriv visiting i64 json error formatter (CGU3, 62 B)", "invalid value {} for NtlPriv when visiting i64", 25),
+    # 4 x 70 B (Err(serde_json::Error::custom) as Result<u64, Error>)
+    (0x23BCBA0, 0x23BCBE6, "res_json_px_i64_inter", "PxPriv intermediate u64 visiting i64 json Err result (CGU1, 70 B)", "invalid value {} for PxPriv converting to intermediate u64 when visiting i64", 25),
+    (0x23BCBF0, 0x23BCC36, "res_json_px_i64", "PxPriv visiting i64 json Err result (CGU1, 70 B)", "invalid value {} for PxPriv when visiting i64", 25),
+    (0x3BD0080, 0x3BD00C6, "res_json_px_i64_inter", "PxPriv intermediate u64 visiting i64 json Err result (CGU2, 70 B)", "invalid value {} for PxPriv converting to intermediate u64 when visiting i64", 25),
+    (0x3BD00D0, 0x3BD0116, "res_json_px_i64", "PxPriv visiting i64 json Err result (CGU2, 70 B)", "invalid value {} for PxPriv when visiting i64", 25),
 ]
 
 
