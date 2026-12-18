@@ -139,6 +139,7 @@ def main():
             and w['start'] < END and START < w['end']]
     require(not wins, 'target acquired comparison; review scope before repeating')
     outputs = {}
+    (ROOT / 'work').mkdir(exist_ok=True)
     with tempfile.TemporaryDirectory(dir=ROOT / 'work') as temporary:
         tmp = Path(temporary)
         for outlined, name in [(False, 'original'), (True, 'outlined')]:

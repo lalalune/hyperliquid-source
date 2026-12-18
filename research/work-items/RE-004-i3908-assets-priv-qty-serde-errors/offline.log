@@ -1,1 +1,21 @@
-PASS: 26 assets Priv-qty serde error FDEs (1,689 B, 1,273 B raw-equal = 75.37%, 0 non-reloc diffs, 16 compiled shapes, controls=5/5 rejected)
+toolchain: rustc 1.95.0 (59807616e 2026-04-14)
+$ python3 research/work-items/RE-004-i3908-assets-priv-qty-serde-errors/verify.py --self-test
+PASS: 30 assets Priv-qty serde error FDEs (1,969 B, 1,489 B raw-equal = 75.62%, 0 non-reloc diffs, 18 compiled shapes, controls=5/5 rejected)
+$ control: same source with the two res_json_* functions private (pub removed); rustc flags as verify.py; nm -S sizes
+_ZN19assets_priv_qty_err15res_json_px_i6417h9017b30f07687632E size 62
+_ZN19assets_priv_qty_err21res_json_px_i64_inter17hc9ca44b1f39f6378E size 62
+$ node #115: call targets of the 70 B targets and of the matched 62 B json formatters in the same units
+0x23bcba0 70 B, direct call -> 0x2e324f0
+0x23bcbf0 70 B, direct call -> 0x2e324f0
+0x23bd330 62 B, direct call -> 0x2e324f0
+0x3bd0080 70 B, direct call -> 0x46f3350
+0x3bd00d0 70 B, direct call -> 0x46f3350
+0x3bd0860 62 B, direct call -> 0x46f3350
+$ python3 -B -m unittest -v tests/test_assets_i3908_priv_qty_serde_errors_115.py   (run after MANIFEST written)
+test_manifest_sha256 (tests.test_assets_i3908_priv_qty_serde_errors_115.AssetsPrivQtySerdeErrors115Test.test_manifest_sha256) ... ok
+test_verify_rebuild_and_controls (tests.test_assets_i3908_priv_qty_serde_errors_115.AssetsPrivQtySerdeErrors115Test.test_verify_rebuild_and_controls) ... ok
+
+----------------------------------------------------------------------
+Ran 2 tests in (time)
+
+OK
