@@ -55,4 +55,37 @@ leaf!(X4, n115_5635ef0, l, (Cap, U<19>));
 rows!(X4 S5627440 R4);
 leaf!(X5, n115_5a4d200, l, (Cap, U<19>));
 rows!(X5 S5a41e20 R5);
+#[repr(u64)] enum T38 { W0, W1, W2, W3, W4, W5, W6, W7, W8, W9, W10, W11, W12, W13, W14, W15, W16, W17, W18, W19, W20, W21, W22, W23, W24, W25, W26, W27, W28, W29, W30, W31, W32, W33, W34, W35, W36, W37 }
+#[repr(C)] struct XP(T38, U<3>);
+leaf!(X2abe8e0, n115_2abe8e0, l, XP);
+enum Y3 { A0, A1, A2, A3, A4, A5, A6, A7, A8, A9, A10, X(X2abe8e0), A12, D(Box<dyn Tr>) }
+trait Tr { fn f(&self) -> u8; }
+enum E2b { A(U<2>), B(Box<str>) }
+type E34 = Option<E2b>;
+struct S34 { os: Option<String>, e: E34 }
+enum G2ab9db0 { V0([u8; 0x40]), V1, V2, V3(u64, Y3), V4, V5, V6, V7, V8, V9, V10, V11, V12, V13, V14, V15(u64, X2abe8e0), V16, V17, V18, V19, V20, V21(String), V22, V23, V24, V25, V26, V27(String), V28, V29(String), V30(String), V31(u64, String), V32, V33, V34(U<2>, S34), V35, V36(Box<dyn Tr>) }
+keep!(KG G2ab9db0);
+macro_rules! leafv { ($n:ident, $f:ident, $p:ty) => { struct $n($p); impl Drop for $n { #[inline] fn drop(&mut self) { unsafe { $f(&mut self.0) } } } #[no_mangle] #[inline(never)] unsafe fn $f(p: &mut $p) { let n = p.len() as u32; sink(line!() + n, p.as_mut_slices().0.as_mut_ptr() as P) } }; }
+leafv!(Q1, n115_24fa3b0, VecDeque<MaybeUninit<U<7>>>);
+leaf!(M1, n115_247bf30, l, U<3>);
+leaf!(M2, n115_2470ac0, l, U<3>);
+leaf!(M3, n115_247c450, l, U<3>);
+leafv!(Q4, n115_2501180, VecDeque<MaybeUninit<U<25>>>);
+leaf!(M4, n115_2470560, l, U<3>);
+enum F1 { S(Q1), L(M1) }
+enum F2 { S(VecDeque<U<6>>), L(M2) }
+enum F3 { S(VecDeque<U<16>>), L(M3) }
+enum F4 { S(Q4), L(M4) }
+struct Vt { f: unsafe fn(*mut Obj) }
+struct Obj { vt: &'static Vt }
+struct TaskRef(Option<std::ptr::NonNull<Obj>>);
+impl Drop for TaskRef { #[inline] fn drop(&mut self) { if let Some(p) = self.0 { unsafe { ((*p.as_ptr()).vt.f)(p.as_ptr()) } } } }
+#[repr(C)] struct R2a9dea0(String, U<5>, TaskRef, U<2>);
+
+leaf!(X7, n115_2df9c40, l, (Cap, U<19>));
+mod tb { use super::*;
+  macro_rules! tt { ($t:ident $x:ident $k:ident) => { pub struct $t { pub f1: F1, pub f2: F2, pub f3: F3, pub f4: F4, pub x: $x, pub r: R2a9dea0 } keep!($k $t); }; }
+  tt!(T2abdc20 X1 KT1); tt!(T2ca1990 X2 KT2); tt!(T2dff5c0 X7 KT3);
+}
+#[no_mangle] fn use_f4(x: F4, y: F1) { drop(x); drop(y) }
 fn main() {}

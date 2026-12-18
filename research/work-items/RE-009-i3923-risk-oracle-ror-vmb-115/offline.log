@@ -1,0 +1,60 @@
++ p=research/work-items/RE-009-i3923-risk-oracle-ror-vmb-115
++ for d in work/build-a work/build-b
++ bash research/work-items/RE-009-i3923-risk-oracle-ror-vmb-115/build.sh work/build-a
+   Compiling proc-macro2 v1.0.107
+   Compiling quote v1.0.47
+   Compiling unicode-ident v1.0.27
+   Compiling serde_core v1.0.228
+   Compiling shlex v2.0.1
+   Compiling find-msvc-tools v0.1.18
+   Compiling autocfg v1.5.1
+   Compiling cc v1.14.0
+   Compiling num-traits v0.2.19
+   Compiling syn v2.0.119
+   Compiling serde v1.0.228
+   Compiling libc v0.2.191
+   Compiling tikv-jemalloc-sys v0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7
+   Compiling serde_derive v1.0.228
+   Compiling rmp v0.8.15
+   Compiling byteorder v1.5.0
+   Compiling base_l1map v0.1.0 (/home/user/w/abci-p02/research/work-items/RE-009-i3923-risk-oracle-ror-vmb-115/probe/base_l1map)
+   Compiling rmp-serde v1.3.0
+   Compiling tikv-jemallocator v0.6.0
+   Compiling abci_vmb v0.1.0 (/home/user/w/abci-p02/research/work-items/RE-009-i3923-risk-oracle-ror-vmb-115/probe)
+    Finished `release` profile [optimized] target(s) in 1m 01s
++ for d in work/build-a work/build-b
++ bash research/work-items/RE-009-i3923-risk-oracle-ror-vmb-115/build.sh work/build-b
+   Compiling proc-macro2 v1.0.107
+   Compiling unicode-ident v1.0.27
+   Compiling quote v1.0.47
+   Compiling find-msvc-tools v0.1.18
+   Compiling serde_core v1.0.228
+   Compiling shlex v2.0.1
+   Compiling autocfg v1.5.1
+   Compiling cc v1.14.0
+   Compiling syn v2.0.119
+   Compiling num-traits v0.2.19
+   Compiling libc v0.2.191
+   Compiling serde v1.0.228
+   Compiling tikv-jemalloc-sys v0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7
+   Compiling serde_derive v1.0.228
+   Compiling rmp v0.8.15
+   Compiling byteorder v1.5.0
+   Compiling base_l1map v0.1.0 (/home/user/w/abci-p02/research/work-items/RE-009-i3923-risk-oracle-ror-vmb-115/probe/base_l1map)
+   Compiling rmp-serde v1.3.0
+   Compiling tikv-jemallocator v0.6.0
+   Compiling abci_vmb v0.1.0 (/home/user/w/abci-p02/research/work-items/RE-009-i3923-risk-oracle-ror-vmb-115/probe)
+    Finished `release` profile [optimized] target(s) in 50.64s
++ python3 -B research/work-items/RE-009-i3923-risk-oracle-ror-vmb-115/replay.py work/build-a work/build-b
+RE-009-i3923-risk-oracle-ror-vmb-115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 builds 2
+models 1 matches 1 bytes 789 relocation 52 raw equal 737
+0x2d21190 789 raw_equal 737 write_map_len=0x25e7670 write_array_len=0x25e7940 text=v write_str=0x25e8750 collect_map=0x22604e0 text=m write_str=0x25e8750 write_uint=0x25e9c70 text=b write_str=0x25e8750 bucket_guard=0x2c7dd90 finish_grow=0x231dc90 do_reserve=0x231e050
++ python3 -B -m unittest -v tests/test_i3923_risk_oracle_ror_vmb_115.py
+test_population (tests.test_i3923_risk_oracle_ror_vmb_115.RiskOracleRorVmbTests.test_population) ... ok
+test_reject_changed_bytes (tests.test_i3923_risk_oracle_ror_vmb_115.RiskOracleRorVmbTests.test_reject_changed_bytes) ... ok
+test_reject_wrong_key (tests.test_i3923_risk_oracle_ror_vmb_115.RiskOracleRorVmbTests.test_reject_wrong_key) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 2.142s
+
+OK
