@@ -1,0 +1,46 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+2ba87bf31a6b14071701562608300f0471912afc51f9748b80fee90f43b63182  research/work-items/RE-004-node115-pair-indices/harness/Cargo.toml
+ba3ea9ab374457843b42e4e44ef39ee4d5ee95bea6266977c486235113c45aa0  research/work-items/RE-004-node115-pair-indices/harness/Cargo.lock
+6e91226723e681b50f22974c042a1374a9067c6844e38b1e600cc188e0902d2c  research/work-items/RE-004-node115-pair-indices/harness/bin/Cargo.toml
+069303ee4b0496553c7f9d60c8fe1fcf930877a82198e2432460a46267235195  research/work-items/RE-004-node115-spot-iterator-compiled/probe.rs
+9a84515be254388bde11249b938cfe5d0e84226dab7a1d93f39471ec4b9b9624  batch.rs
+5a8ff390267760c5a2b17dfd1267e65022ffdde449de3eba0d506e85c9a603d8  orders.rs
+
+running 5 tests
+test result_and_capacity ... ok
+test tests::bounds_consumes_one_descriptor ... ok
+test tests::drain_before_advancing ... ok
+test tests::layout ... ok
+test tests::order_filter ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 6 tests
+test batch_tests::full_then_grow ... ok
+test batch_tests::release_before_and_after_allocation ... ok
+test tests::bounds_consumes_one_descriptor ... ok
+test tests::drain_before_advancing ... ok
+test tests::layout ... ok
+test tests::order_filter ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+RE-004 #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 two builds agree 9eafa9641f7cfb9153dc49023e3bd8c46cf009ab26b2b27bbf70c8a1df4f97f9
+0x2359710 509 / 601 raw, 23 placements, CFI, LSDA, unique, zero tags rejected
+Prior 0x2359710 NOT qualified, 597 vs 601, placed prefix 461, LSDA routing differs
+0x22fe930 84 / 105 raw, 6 placements, CFI and LSDA call sites agree
+0x22b3d40 412 / 447 raw, 10 placements, CFI and LSDA call sites agree
+0x2315e80 1464 / 1536 raw, 21 placements, CFI and LSDA call sites agree
+0x2313440 203 / 230 raw, 8 placements, CFI and LSDA call sites agree
+0x2444c50 802 / 834 raw, 8 placements, CFI and LSDA call sites agree
+0x231e050 130 / 142 raw, 3 placements, CFI and LSDA call sites agree
+0x231dc90 217 / 233 raw, 4 placements, CFI and LSDA call sites agree
+Outer drop masked hits ['0x22fe930']
+Controls rejected shifts, bit changes and redirected references on seven complete bodies
