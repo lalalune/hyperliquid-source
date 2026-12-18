@@ -39,6 +39,15 @@ class HyperForkNear(unittest.TestCase):
         windows = {w["id"]: w for p in registry for w in json.loads(p.read_text()).get("windows", [])}
         for r in self.doc["records"]:
             w = windows[r["id"]]
+            if r["start"] == 0x15CD520:
+                # Check the replacement, then replay the original census assertions below.
+                self.assertEqual(w["evidence"], "research/work-items/RE-002-h2-client-eos/records.json")
+                self.assertIn("relocation-qualified match", w["label"])
+                self.assertEqual(w["source"]["body_sha256"],
+                                 "892352833edb0966e9502df3b31311d3ad01459c36656001b5773f9834ca827c")
+                self.assertEqual((w["start"], w["end"], w["dependency"]), (r["start"], r["end"], r["dependency"]))
+                w = w["prior_candidate"]
+                self.assertEqual(w["id"], r["id"])
             self.assertEqual((w["start"], w["end"], w["dependency"]), (r["start"], r["end"], r["dependency"]))
             self.assertEqual(w["source"]["body_sha256"], r["source_body_sha256"])
             self.assertEqual("relocation-qualified match" in w["label"], r["relocation_qualified"])
