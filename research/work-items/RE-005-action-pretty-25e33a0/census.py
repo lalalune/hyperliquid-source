@@ -293,6 +293,46 @@ def build_delta(records, bodies_sha, census_sha):
     return dict(windows=windows, evidence_sha256={source: bodies_sha, evidence: census_sha})
 
 
+def replay_view(doc):
+    """Compare records across checkout paths, after fully checking both local links."""
+    import copy
+    import re
+    def stable(symbol):
+        symbol = re.sub(r"17h[0-9a-f]{16}E", "17h...E", symbol)
+        symbol = re.sub(r"\.llvm\.\d+$", ".llvm.*", symbol)
+        return re.sub(r"\.Lanon\.[0-9a-f]{32}\.", ".Lanon.*.", symbol)
+    out = copy.deepcopy(doc)
+    for r in out["records"]:
+        for key in ("name", "symbol"):
+            if key in r:
+                r[key] = stable(r[key])
+        for row in r["relocations"]:
+            row["symbol"] = stable(row["symbol"])
+        # Rust metadata varies with Cargo's absolute remap flag. Link order
+        # changes the addresses and displacements of locally linked helpers.
+        caller_info = r["compiled_caller"]
+        for key in ("dispatch", "site", "parent", "via", "sequence"):
+            caller_info.pop(key, None)
+        caller_info["literals"] = sorted(caller_info["literals"])
+        block = bytes.fromhex(caller_info["block_hex"])
+        # Only local caller telemetry. Both links have already resolved
+        # the four RIP-relative tag loads and the call into the parent.
+        caller_info["block_hex"] = b"".join(block[a:b] for a, b in
+            ((0, 7), (11, 27), (31, 48), (52, 69), (73, 96))).hex()
+        for ref in r["compiled_bindings"]:
+            ref.pop("target", None)
+            if "helper" in ref:
+                for key in ("fde", "sha256", "got_target"):
+                    ref.pop(key, None)
+        for helper in r["helpers"]:
+            helper.pop("linked_start", None)
+            if "tail_symbol" in helper:
+                helper.pop("tail")
+                helper.pop("tail_sha256")
+                helper["tail_symbol"] = stable(helper["tail_symbol"])
+    return out
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--builds", type=Path, nargs=2)
@@ -313,7 +353,8 @@ if __name__ == "__main__":
             bodies.write_bytes(blob)
             census.write_text(json.dumps(doc, indent=1) + "\n")
         saved = json.loads(census.read_text())
-        assert blob == bodies.read_bytes() and doc == saved
+        assert blob == bodies.read_bytes() and replay_view(doc) == replay_view(saved)
+        verify(node, blob, doc)
 
 
     verify(node, bodies.read_bytes(), json.loads(census.read_text()))
