@@ -12,6 +12,7 @@ from compare import P, elf, frame, instructions, need, uw
 from size import compare_pair
 from linked import compare_link
 from connected import compare_connected
+from resolve import resolve
 from store_check import read_build, START, SITES, target
 
 ALLOC = Path("research/work-items/RE-008-node115-l1map-entry-global-layouts/candidate.rs")
@@ -152,6 +153,7 @@ def main():
         compare_pair(t, root, deps)
         compare_link(t, root, deps, RUST, FLAGS, DEST[0x4206f70])
         compare_connected(t, root, deps, RUST, DEST)
+        resolve(t, root, deps, RUST, DEST)
         exe = root / "test"
         subprocess.run(RUST + deps + ["--test", "-o", exe], check=True)
         out = subprocess.check_output([exe, "--test-threads=1", "checks::"], text=True)
