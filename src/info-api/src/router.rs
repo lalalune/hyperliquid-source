@@ -11,7 +11,9 @@
 use std::collections::{BTreeMap, VecDeque};
 use std::net::{IpAddr, Ipv4Addr};
 
-use crate::handler::{InfoApiServer, InfoHttpResponse, RateLimiterMetricSample};
+use crate::handler::{
+    validate_request_fields, InfoApiServer, InfoHttpResponse, RateLimiterMetricSample,
+};
 use crate::request::{parse_info_request_kind, InfoRequestKind};
 
 /// HTTP POST route path observed at `.rodata` `0x605aec`.
@@ -434,6 +436,17 @@ impl InfoHttpRouter {
                 return self.server.handle_post(user_ip.ip(), body, elapsed_secs);
             }
         };
+        // Deserialization precedes the handler in the node, and the
+        // rate limiter sits inside the handler: a body whose declared
+        // fields are missing or mistyped is a 422 that never reaches
+        // the limiter, exactly like the syntax/unknown-`type` errors
+        // delegated above. Charging it first would spend the client's
+        // budget (60 for `fileSnapshot`) on a request the node
+        // refuses before the handler runs. Delegate to `handle_post`
+        // so the 422 body and request counting stay as they are.
+        if validate_request_fields(kind, body).is_err() {
+            return self.server.handle_post(user_ip.ip(), body, elapsed_secs);
+        }
         if let Err(rej) = self
             .rate_limiter
             .check_and_record(user_ip, kind, now_ms, elapsed_secs)
@@ -748,5 +761,51 @@ mod tests {
         // its own IPv6 bucket.
         let other: IpAddr = "64:ff9c::203.0.113.7".parse().unwrap();
         assert_eq!(canonical_rate_limit_ip(other), other);
+    }
+
+    #[test]
+    fn a_deserialize_failure_is_not_charged_to_the_rate_limiter() {
+        use crate::handler::{InfoApiServer, InfoStateSnapshot};
+        use global_constants::ChainName;
+
+        let peer: IpAddr = "192.0.2.1".parse().unwrap();
+        let mut router = InfoHttpRouter::new(
+            InfoApiServer::new(InfoStateSnapshot::new(ChainName::Mainnet, 0, 0)),
+            InfoRequestRateLimiter::new(20, 60_000),
+        );
+        // `meta` weighs 20, the whole budget: if the mistyped-`dex`
+        // 422 were charged, the well-formed retry would be a 429.
+        let rejected = router.route(
+            "POST",
+            INFO_HTTP_PATH,
+            peer,
+            [],
+            br#"{"type":"meta","dex":123}"#,
+            1_000,
+            0.0,
+        );
+        assert_eq!(rejected.status, 422);
+        assert_eq!(router.rate_limiter.used_weight(peer, 1_000), 0);
+        let admitted = router.route(
+            "POST",
+            INFO_HTTP_PATH,
+            peer,
+            [],
+            br#"{"type":"meta"}"#,
+            1_000,
+            0.0,
+        );
+        assert_eq!(admitted.status, HTTP_STATUS_OK);
+        // The admitted request is charged exactly once.
+        let limited = router.route(
+            "POST",
+            INFO_HTTP_PATH,
+            peer,
+            [],
+            br#"{"type":"meta"}"#,
+            1_000,
+            0.0,
+        );
+        assert_eq!(limited.status, HTTP_STATUS_TOO_MANY_REQUESTS);
     }
 }
