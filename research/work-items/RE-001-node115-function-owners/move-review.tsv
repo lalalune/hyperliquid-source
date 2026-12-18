@@ -13,8 +13,11 @@ start_va	size	window_id	from	owner	verdict	reason
 0x1af8db0	7075	node115-alt-decode13-1af8db0	evm	crate:alloy_primitives	moved	alloy_primitives LogData: the two other LogData functions are registered to that crate; no first-party Location
 0x1bd6460	7150	node115-alt-decode4-1bd6460	evm	component:evm	kept	kept: every decoder of this Mempool is called from BuildBlockContext, a field of HyperEvm. An l1 type cannot be node/src/consensus/mempool.rs; the type table was wrong
 0x1f14120	3654	node115-i3908-assets-json-w2a-1f14120	assets	component:risk	moved	decodes only MarginTableSerde, l1/src/clearinghouse/margin_table.rs
+0x23c1930	643	node115-alt-action-deserialize-23c1930	action-wire	component:action-wire	kept	specialized variant_seed reaches a visitor whose relocated target strings are accelerated, constitutional, ecosystem, electoral (GovCategory), not Chain; label corrected
 0x25eb5b0	25	node115-fp-w3-exp-172-struct-variant-evmdbserde-noevmdb-25eb5b0	storage	component:evm	moved	names only EvmDbSerde, l1/src/evm/evm_db.rs
 0x25eb7c0	25	node115-fp-w3-exp-003-enum-evmdbserde-25eb7c0	storage	component:evm	moved	names only EvmDbSerde, l1/src/evm/evm_db.rs
+0x268fe60	643	node115-alt-action-deserialize-268fe60	action-wire	component:constants	moved	specialized variant_seed reaches a visitor whose relocated target strings are Local, Sandbox, Testnet, Mainnet (Chain); type owner is constants
+0x2690710	643	node115-alt-action-deserialize-2690710	action-wire	component:exchange	moved	specialized variant_seed reaches a visitor whose relocated target strings are borrow, supply, repay, withdraw (BoleOperation), not Chain; type owner is exchange
 0x2773c50	25	node115-fp-w4-2773c50	consensus	component:l1-shared	moved	the binary spells the path l1::hard_quorum_policy::NoVoter
 0x2773c70	25	node115-fp-dbg-w1-risk-2773c70	risk	component:dex-registry	moved	names only Clearinghouses, l1/src/dex_registry/clearinghouses.rs
 0x292c870	25	node115-fp-dbg-w1-consensus-292c870	consensus	component:l1-shared	moved	decodes or names only RawSignatureTracker; its methods are in l1/src/raw_signature_tracker.rs
