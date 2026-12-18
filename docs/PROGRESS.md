@@ -8,15 +8,15 @@ Full-scope acceptance reviewed on **2026-12-17**.
 
 | Required node component | Accepted gates | Milestones | Compared implementation bytes | Registered implementation windows |
 | --- | ---: | ---: | ---: | ---: |
-| [Foundation utilities](COMPONENTS.md#foundation) | 3/4 | 75% | 4,437,664 | 5,910 |
+| [Foundation utilities](COMPONENTS.md#foundation) | 3/4 | 75% | 4,440,228 | 5,913 |
 | [Serialization fork](COMPONENTS.md#serialization) | 3/4 | 75% | 101,429 | 192 |
 | [Storage and snapshots](COMPONENTS.md#storage) | 3/4 | 75% | 91,372 | 123 |
 | [Network transport](COMPONENTS.md#transport) | 3/4 | 75% | 129,639 | 238 |
-| [Consensus](COMPONENTS.md#consensus) | 3/4 | 75% | 280,176 | 682 |
+| [Consensus](COMPONENTS.md#consensus) | 3/4 | 75% | 282,413 | 687 |
 | [Node runtime and gossip](COMPONENTS.md#node-runtime) | 3/4 | 75% | 424,913 | 738 |
-| [Block execution and state](COMPONENTS.md#abci) | 3/4 | 75% | 787,956 | 2,143 |
-| [Action wire and signing](COMPONENTS.md#action-wire) | 3/4 | 75% | 3,880,880 | 4,013 |
-| [Action dispatch and handlers](COMPONENTS.md#action-dispatch) | 3/4 | 75% | 653,051 | 646 |
+| [Block execution and state](COMPONENTS.md#abci) | 3/4 | 75% | 788,521 | 2,144 |
+| [Action wire and signing](COMPONENTS.md#action-wire) | 3/4 | 75% | 3,882,949 | 4,017 |
+| [Action dispatch and handlers](COMPONENTS.md#action-dispatch) | 3/4 | 75% | 654,701 | 649 |
 | [Exchange orchestration](COMPONENTS.md#exchange) | 3/4 | 75% | 962,672 | 741 |
 | [Order books and matching](COMPONENTS.md#orderbook) | 3/4 | 75% | 1,284,690 | 1,178 |
 | [Clearinghouses and risk](COMPONENTS.md#risk) | 3/4 | 75% | 503,428 | 870 |
@@ -26,7 +26,7 @@ Full-scope acceptance reviewed on **2026-12-17**.
 | [Bridge and withdrawals](COMPONENTS.md#bridge) | 3/4 | 75% | 291,297 | 336 |
 | [HyperEVM execution](COMPONENTS.md#evm) | 3/4 | 75% | 897,751 | 525 |
 | [Staking and validator lifecycle](COMPONENTS.md#staking) | 3/4 | 75% | 934,726 | 735 |
-| [DEX registry](COMPONENTS.md#dex-registry) | 3/4 | 75% | 680,098 | 618 |
+| [DEX registry](COMPONENTS.md#dex-registry) | 3/4 | 75% | 682,285 | 621 |
 | [Remaining L1 state helpers](COMPONENTS.md#l1-shared) | 3/4 | 75% | 649,548 | 561 |
 | [Info API](COMPONENTS.md#info-api) | 3/4 | 75% | 227,202 | 535 |
 | [EVM JSON-RPC](COMPONENTS.md#evm-rpc) | 3/4 | 75% | 174,694 | 152 |
@@ -34,7 +34,7 @@ Full-scope acceptance reviewed on **2026-12-17**.
 
 Accepted full-scope gates: **70/92**.
 
-**381 active Rust implementation areas · 380 top-level Cargo manifests · 11757 #115 research work items.**
+**381 active Rust implementation areas · 380 top-level Cargo manifests · 11783 #115 research work items.**
 
 These inventory counts describe available work, not completed components.
 
@@ -48,18 +48,18 @@ These inventory counts describe available work, not completed components.
 | Components fully built | 23/23 | 100.00% |
 | Components with full behavioral validation | 23/23 | 100.00% |
 | Components with full code/data identity | 1/23 | 4.35% |
-| Target .text bytes compared | 66,855,635/83,719,936 | 79.85629% |
-| Target .text bytes raw-equal | 64,094,888/83,719,936 | 76.55869% |
-| Target .text bytes relocation-qualified | 66,769,245/83,719,936 | 79.75310% |
-| Non-.text file-backed bytes compared | 6,093,879/22,176,096 | 27.47949% |
-| Non-.text file-backed bytes raw-equal | 6,093,879/22,176,096 | 27.47949% |
-| Whole-ELF bytes compared | 72,949,514/105,896,032 | 68.88786% |
-| Whole-ELF bytes raw-equal | 70,188,767/105,896,032 | 66.28083% |
-| First-party .text bytes compared | 18,742,448/83,719,936 | 22.38708% |
-| Indexed unwind starts with a comparison window at the same address | 125,214/135,313 | 92.53656% |
+| Target .text bytes compared | 66,891,465/83,719,936 | 79.89909% |
+| Target .text bytes raw-equal | 64,129,465/83,719,936 | 76.59999% |
+| Target .text bytes relocation-qualified | 66,805,075/83,719,936 | 79.79590% |
+| Non-.text file-backed bytes compared | 6,193,359/22,176,096 | 27.92809% |
+| Non-.text file-backed bytes raw-equal | 6,193,359/22,176,096 | 27.92809% |
+| Whole-ELF bytes compared | 73,084,824/105,896,032 | 69.01564% |
+| Whole-ELF bytes raw-equal | 70,322,824/105,896,032 | 66.40742% |
+| First-party .text bytes compared | 18,753,720/83,719,936 | 22.40054% |
+| Indexed unwind starts with a comparison window at the same address | 125,274/135,313 | 92.58091% |
 | Component work areas with registered Rust paths | 23/23 | 100.00% |
 | Active `src/` Rust areas registered in `components.json` | 378/381 | 99.21% |
-| Research work items with top-level `MANIFEST.sha256`/`manifest.sha256` | 11,628/11,757 | 98.90% |
+| Research work items with top-level `MANIFEST.sha256`/`manifest.sha256` | 11,654/11,783 | 98.91% |
 | Tracked research questions with reviewed evidence | 4/5 | 80.00% |
 
 Gate percentages require acceptance of the full component scope.
@@ -81,11 +81,11 @@ reconstruction. Published artifacts and bitcode alone do not prove a source buil
 | --- | --- | ---: | ---: | ---: |
 | node115 | compiler-builtins | 3,003/3,003 (100.00%) | 18/18 (100.00%) | 18/18 (100.00%) |
 | node115 | native-libraries | 7,132,888/7,132,888 (100.00%) | 12,353/12,353 (100.00%) | 12,353/12,353 (100.00%) |
-| node115 | rust-alloc | 6,415,586/6,554,980 (97.87%) | 5,583/10,143 (55.04%) | 10,137/10,143 (99.94%) |
-| node115 | rust-core | 6,921,417/7,118,142 (97.24%) | 9,820/19,621 (50.05%) | 19,609/19,621 (99.94%) |
-| node115 | rust-std | 505,121/525,050 (96.20%) | 610/1,276 (47.81%) | 1,273/1,276 (99.76%) |
+| node115 | rust-alloc | 6,418,935/6,558,844 (97.87%) | 5,583/10,171 (54.89%) | 10,165/10,171 (99.94%) |
+| node115 | rust-core | 6,923,629/7,120,652 (97.23%) | 9,820/19,627 (50.03%) | 19,615/19,627 (99.94%) |
+| node115 | rust-std | 507,901/527,910 (96.21%) | 610/1,278 (47.73%) | 1,275/1,278 (99.77%) |
 | node115 | socket2 | 454/454 (100.00%) | 2/2 (100.00%) | 2/2 (100.00%) |
-| node115 | vendored-crates | 25,443,522/26,776,252 (95.02%) | 36,548/59,454 (61.47%) | 59,328/59,454 (99.79%) |
+| node115 | vendored-crates | 25,457,988/26,791,576 (95.02%) | 36,548/59,459 (61.47%) | 59,333/59,459 (99.79%) |
 | node115 | zstandard | 2,418/2,418 (100.00%) | 2/2 (100.00%) | 2/2 (100.00%) |
 
 ### Unmatched candidates with different extents
@@ -149,11 +149,11 @@ Both complete source and target extents are authenticated. These candidates have
 
 ## Full target coverage
 
-Compared .text: 66,855,635/83,719,936 bytes (79.85629%). Raw-equal positions: 64,094,888/83,719,936 (76.55869%). Whole ELF reproduced: no.
+Compared .text: 66,891,465/83,719,936 bytes (79.89909%). Raw-equal positions: 64,129,465/83,719,936 (76.59999%). Whole ELF reproduced: no.
 
-Compared non-.text file-backed data: 6,093,879/22,176,096 bytes (27.47949%). Raw-equal positions: 6,093,879/22,176,096 (27.47949%).
+Compared non-.text file-backed data: 6,193,359/22,176,096 bytes (27.92809%). Raw-equal positions: 6,193,359/22,176,096 (27.92809%).
 
-Of 135,313 node #115 unwind-index entries, 125,214 start at the address of a compared code window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 19 compared code windows that start elsewhere; their 63,607 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
+Of 135,313 node #115 unwind-index entries, 125,274 start at the address of a compared code window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 19 compared code windows that start elsewhere; their 63,607 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
 | Whole ELF bytes | .text bytes | Other executable bytes | Allocated data/metadata bytes | Zero-fill bytes |
 | ---: | ---: | ---: | ---: | ---: |
@@ -36468,16 +36468,21 @@ Of 135,313 node #115 unwind-index entries, 125,214 start at the address of a com
 | [evm drop_in_place<TransactionSigned> (0x3d85960)](../research/work-items/RE-011-evm-context-seq-2fae280/census.json) | `0x3d85960..0x3d85c4c` | Rust 1.95.0 ThinLTO reconstruction | 628/748 (83.96%) |
 | [core::ptr::drop_in_place::<alloc::collections::btree::map::BTreeMap<alloc::string::String, state::Family>> (representative layout, 0x38f8cd0)](../research/work-items/RE-001-family-tree-38f8cd0/census.json) | `0x38f8cd0..0x38f9095` | Rust 1.95.0 core drop glue, String and opaque RocksDB column family handle | 929/965 (96.27%) |
 | [core::ptr::drop_in_place::<<alloc::collections::btree::node::Handle<alloc::collections::btree::node::NodeRef<alloc::collections::btree::node::marker::Dying, _, _, _>, alloc::collections::btree::node::marker::KV>>::drop_key_val::Dropper<state::Value>> (representative layout, 0x38f51f0)](../research/work-items/RE-001-value-dropper-38f51f0/census.json) | `0x38f51f0..0x38f5381` | Rust 1.95.0 core drop glue, representative indexmap 2.7.1 layout | 352/401 (87.78%) |
-| [core insertion_sort_shift_left for EVM pool u64 ascending and u128 descending](../research/work-items/RE-001-node115-evm-pool-filters/records.json) | `0x436c390..0x436c69c` | Rust 1.95.0 ThinLTO, layout probe | 748/780 (95.90%) |
 | [drop_in_place MainOrHip3](../research/work-items/RE-010-dex-hip3-drops/census.json) | `0x44e0e10..0x44e115d` | sysroot and published-crate rebuild | 736/845 (87.10%) |
 | [drop_in_place Option<Hip3StarState>](../research/work-items/RE-010-dex-hip3-drops/census.json) | `0x44e3970..0x44e3afa` | sysroot and published-crate rebuild | 366/394 (92.89%) |
+| [Asset map ring for 48-byte rows 0x3cfd330](../research/work-items/RE-001-node115-l1map-asset-rows/census.json) | `0x3cfd330..0x3cfd459` | Rust 1.95.0 layout monomorphization | 285/297 (95.96%) |
+| [drop_in_place Option<Hip3StarState>, 22- and 16-byte rows](../research/work-items/RE-010-dex-hip3-option/census.json) | `0x4e51e10..0x4e51eb5` | sysroot and published-crate rebuild | 139/165 (84.24%) |
+| [core insertion_sort_shift_left for EVM pool u64 ascending and u128 descending](../research/work-items/RE-001-node115-evm-pool-filters/records.json) | `0x436c390..0x436c69c` | Rust 1.95.0 ThinLTO, layout probe | 748/780 (95.90%) |
+| [core::ptr::drop_in_place Result with L1Map at +0, 184-byte rows and boxed error (layout representatives)](../research/work-items/RE-001-node115-json-map-result-drops/census.json) | `0x1d93090..0x1d93186` | Rust 1.95.0 ThinLTO core drop glue | 228/246 (92.68%) |
+| [core::ptr::drop_in_place Result with L1Map at +0, 40-byte rows and boxed error (layout representatives)](../research/work-items/RE-001-node115-json-map-result-drops/census.json) | `0x1d947f0..0x1d948e6` | Rust 1.95.0 ThinLTO core drop glue | 228/246 (92.68%) |
+| [core::ptr::drop_in_place Result with L1Map at +24, 40-byte rows and boxed error (layout representatives)](../research/work-items/RE-001-node115-json-map-result-drops/census.json) | `0x1d9bf00..0x1d9bff6` | Rust 1.95.0 ThinLTO core drop glue | 228/246 (92.68%) |
+| [core::ptr::drop_in_place Result with L1Map at +24, 112-byte rows and boxed error (layout representatives)](../research/work-items/RE-001-node115-json-map-result-drops/census.json) | `0x1da98f0..0x1da99d6` | Rust 1.95.0 ThinLTO core drop glue | 213/230 (92.61%) |
+| [drop_in_place MainOrHip3 at 0x2c96420](../research/work-items/RE-010-dex-hip3-dispatch-drop/census.json) | `0x2c96420..0x2c9675e` | sysroot and published-crate rebuild | 720/830 (86.75%) |
 | [core stable quicksort for EVM pool items](../research/work-items/RE-001-node115-evm-pool-insert/records.json) | `0x424eb60..0x424f3b8` | Rust 1.95.0 rlib, layout probe | 2,007/2,136 (93.96%) |
 | [core median3_rec for EVM pool items](../research/work-items/RE-001-node115-evm-pool-insert/records.json) | `0x435ee10..0x435ef7b` | Rust 1.95.0 rlib, layout probe | 343/363 (94.49%) |
 | [core drop_in_place for the signed transaction in EVM pool insertion](../research/work-items/RE-001-node115-evm-pool-insert/records.json) | `0x4233530..0x4233820` | Rust 1.95.0 ThinLTO, layout probe | 634/752 (84.31%) |
 | [evm drop_in_place<HyperEvm> (0x3030f20)](../research/work-items/RE-011-evm-hyper-drop-3030f20/census.json) | `0x3030f20..0x303127b` | Rust 1.95.0 ThinLTO reconstruction | 755/859 (87.89%) |
 | [evm drop_in_place<BuildBlockContext> (0x302b550)](../research/work-items/RE-011-evm-hyper-drop-3030f20/census.json) | `0x302b550..0x302b68c` | Rust 1.95.0 ThinLTO reconstruction | 279/316 (88.29%) |
-| [Asset map ring for 48-byte rows 0x3cfd330](../research/work-items/RE-001-node115-l1map-asset-rows/census.json) | `0x3cfd330..0x3cfd459` | Rust 1.95.0 layout monomorphization | 285/297 (95.96%) |
-| [drop_in_place Option<Hip3StarState>, 22- and 16-byte rows](../research/work-items/RE-010-dex-hip3-option/census.json) | `0x4e51e10..0x4e51eb5` | sysroot and published-crate rebuild | 139/165 (84.24%) |
 | [std::sys::backtrace::__rust_end_short_backtrace for rust_oom](../research/work-items/RE-001-node115-reserve-growth/comparison.json) | `0x5c78370..0x5c78379` | Placed Rust allocation failure dispatch | 9/9 (100.00%) |
 | [std::__rust_alloc_error_handler](../research/work-items/RE-001-node115-reserve-growth/comparison.json) | `0x5c827a0..0x5c827b3` | Placed Rust allocation failure dispatch | 19/19 (100.00%) |
 | [std::process::abort](../research/work-items/RE-001-node115-reserve-growth/comparison.json) | `0x5c9b050..0x5c9b059` | Placed Rust allocation failure dispatch | 9/9 (100.00%) |
@@ -37507,6 +37512,8 @@ Of 135,313 node #115 unwind-index entries, 125,214 start at the address of a com
 | [std::sync::Once::call_once_force closure for revm-precompile 41.0.0 crypto (0x5bee2a0)](../research/work-items/RE-001-node115-revm-default-initializers/records.json) | `0x5bee2a0..0x5bee2d3` | rustc 1.95.0 ThinLTO REVM public default initialization probes | 42/51 (82.35%) |
 | [LocalKey::with for Rayon LockLatch snapshot job](../research/work-items/RE-012-node115-greeting-pool-59ea8a0/census.json) | `0x4f0d500..0x4f0d6a8` | rustc 1.95.0 ThinLTO dependency rebuild | 367/424 (86.56%) |
 | [std BufWriter<blake3::Hasher> drop for recursive root leaves](../research/work-items/RE-001-node115-blake3-buffer-drop/census.json) | `0x141b0e0..0x141b1df` | sysroot-crate rebuild | 219/255 (85.88%) |
+| [sysroot hashbrown reserve_rehash, foldhash, 64-byte buckets (0x4efb820)](../research/work-items/RE-001-node115-foldhash-growth/census.json) | `0x4efb820..0x4efbdb6` | Rust 1.95.0 ThinLTO std HashMap model, shared body | 1,390/1,430 (97.20%) |
+| [sysroot hashbrown reserve_rehash, foldhash, 64-byte buckets (0x4efd680)](../research/work-items/RE-001-node115-foldhash-growth/census.json) | `0x4efd680..0x4efdc16` | Rust 1.95.0 ThinLTO std HashMap model, shared body | 1,390/1,430 (97.20%) |
 | [alloc 1.95.0 _ZN70_$LT$alloc..vec..Vec$LT$T$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17h760961e17a58eb90E](../research/work-items/RE-002-node115-sysroot-btree-sort-wave1/census.json) | `0x23287c0..0x2328847` | rustc 1.95.0 zero-external-dep ThinLTO sysroot rebuild | 115/135 (85.19%) |
 | [alloc 1.95.0 _ZN99_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17h0b981906bd67f23fE](../research/work-items/RE-002-node115-sysroot-btree-sort-wave1/census.json) | `0x246ea90..0x246eb5d` | rustc 1.95.0 zero-external-dep ThinLTO sysroot rebuild | 181/205 (88.29%) |
 | [alloc 1.95.0 _ZN99_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17ha3d0f6b67be64603E](../research/work-items/RE-002-node115-sysroot-btree-sort-wave1/census.json) | `0x246f1d0..0x246f29b` | rustc 1.95.0 zero-external-dep ThinLTO sysroot rebuild | 179/203 (88.18%) |
@@ -77179,6 +77186,8 @@ Of 135,313 node #115 unwind-index entries, 125,214 start at the address of a com
 | [rmp-serde 1.3.0 any_inner over FeeTracker (0x4a95b10)](../research/work-items/RE-001-node115-l1-fee-tracker/census.json) | `0x4a95b10..0x4a992c3` | rustc 1.95.0 vendored-crates monomorphization | 13,349/14,259 (93.62%) |
 | [rmp-serde 1.3.0 any_inner over UserFeeState (0x4a06570)](../research/work-items/RE-001-node115-l1-fee-tracker/census.json) | `0x4a06570..0x4a0818f` | rustc 1.95.0 vendored-crates monomorphization | 6,907/7,199 (95.94%) |
 | [rmp-serde 1.3.0 any_inner over FeeTrial (0x48c18d0)](../research/work-items/RE-001-node115-l1-fee-tracker/census.json) | `0x48c18d0..0x48c2d2c` | rustc 1.95.0 vendored-crates monomorphization | 4,908/5,212 (94.17%) |
+| [rmp-serde 1.3.0 any_inner over UserFeeState with address-based error cleanup (0x30673b0)](../research/work-items/RE-001-node115-l1-trial-cleanup/census.json) | `0x30673b0..0x3068fcf` | rustc 1.95.0 vendored-crates monomorphization | 6,902/7,199 (95.87%) |
+| [rmp-serde 1.3.0 any_inner over FeeTrial with address-based error cleanup (0x31d8560)](../research/work-items/RE-001-node115-l1-trial-cleanup/census.json) | `0x31d8560..0x31d99bc` | rustc 1.95.0 vendored-crates monomorphization | 4,906/5,212 (94.13%) |
 | [serde_core (1.0.229) _ZN10serde_core3ser5impls72_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$$LP$T0$C$T1$RP$$GT$9serialize17h3e7a7d412b1e9020E](../research/work-items/RE-002-node115-deps-wave-serde/comparison.json) | `0x41bfb40..0x41bfd83` | Rust Serde and sysroot peer references | 575/579 (99.31%) |
 | [serde_core (1.0.229) _ZN10serde_core3ser5impls72_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$$LP$T0$C$T1$RP$$GT$9serialize17hd577a1b6c3b87f40E](../research/work-items/RE-002-node115-deps-wave-serde/comparison.json) | `0x41bfd90..0x41bff4e` | Rust Serde and sysroot peer references | 441/446 (98.88%) |
 | [serde_core (1.0.229) _ZN10serde_core3ser5impls72_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$$LP$T0$C$T1$RP$$GT$9serialize17hbf100a3ff0157f1aE](../research/work-items/RE-002-node115-deps-wave-serde/comparison.json) | `0x41bff50..0x41c0088` | Rust Serde and sysroot peer references | 308/312 (98.72%) |
@@ -96726,6 +96735,7 @@ Of 135,313 node #115 unwind-index entries, 125,214 start at the address of a com
 | [ABCI oracle snapshot pxs2 MessagePack writer (0x2d181b0)](../research/work-items/RE-001-node115-residual-oracle-snapshot/comparison.json) | `0x2d181b0..0x2d182f8` | Rust 1.95.0 ThinLTO, serde derive and rmp-serde 1.3.0 | 312/328 (95.12%) |
 | [ABCI oracle snapshot pxs2 MessagePack writer (0x38b8760)](../research/work-items/RE-001-node115-residual-oracle-snapshot/comparison.json) | `0x38b8760..0x38b88a8` | Rust 1.95.0 ThinLTO, serde derive and rmp-serde 1.3.0 | 316/328 (96.34%) |
 | [ABCI spot_infos tokens and deploy_time pretty JSON writer (0x2925b40)](../research/work-items/RE-001-node115-residual-spot-json/comparison.json) | `0x2925b40..0x2925e3c` | Rust 1.95.0 ThinLTO, serde derive and serde_json 1.0.154 with token layout stand-ins | 684/764 (89.53%) |
+| [ABCI state account check over quote rows (0x55ffa50)](../research/work-items/RE-009-abci-account-scan/census.json) | `0x55ffa50..0x55ffc85` | Rust 1.95.0 dual-form account scan using VecDeque and BTreeMap | 561/565 (99.29%) |
 | [l1/action Action (92-variant) RMP visit_str (0x2ba1af0)](../research/work-items/RE-007-alt-serde-visitor-links/comparison.json) | `0x2ba1af0..0x2ba2bde` | first-party clean-room rebuild | 4,306/4,334 (99.35%) |
 | [l1/action Action (92-variant) RMP visit_str (0x3662730)](../research/work-items/RE-010-i3924-action-dispatch-peer-relocations/comparison.json) | `0x3662730..0x366381e` | first-party clean-room rebuild | 4,318/4,334 (99.63%) |
 | [l1/action Action (92-variant) RMP visit_str (0x4d67530)](../research/work-items/RE-010-i3924-action-dispatch-peer-relocations/comparison.json) | `0x4d67530..0x4d6861e` | first-party clean-room rebuild | 4,318/4,334 (99.63%) |
@@ -97372,6 +97382,9 @@ Of 135,313 node #115 unwind-index entries, 125,214 start at the address of a com
 | [LinkStakingUser pending relationship request 0x469fa60](../research/work-items/RE-010-node115-link-request/census.json) | `0x469fa60..0x469fe8d` | first-party clean-room rebuild | 998/1,069 (93.36%) |
 | [SpotDeploy optional admission and limit 0x2c4e2c0](../research/work-items/RE-010-node115-deploy-admission/census.json) | `0x2c4e2c0..0x2c4e548` | first-party clean-room rebuild | 636/648 (98.15%) |
 | [SpotDeploy optional admission and limit 0x55ba3c0](../research/work-items/RE-010-node115-deploy-admission/census.json) | `0x55ba3c0..0x55ba64c` | first-party clean-room rebuild | 643/652 (98.62%) |
+| [HIP-3 liquidator transfer central processor 0x2c675a0](../research/work-items/RE-010-node115-hip3-transfer-processors/census.json) | `0x2c675a0..0x2c677c6` | first-party clean-room rebuild | 526/550 (95.64%) |
+| [HIP-3 liquidator transfer recording processor 0x55e7850](../research/work-items/RE-010-node115-hip3-transfer-processors/census.json) | `0x55e7850..0x55e7a76` | first-party clean-room rebuild | 531/550 (96.55%) |
+| [HIP-3 liquidator transfer timed processor 0x55e7a80](../research/work-items/RE-010-node115-hip3-transfer-processors/census.json) | `0x55e7a80..0x55e7ca6` | first-party clean-room rebuild | 532/550 (96.73%) |
 | [action-wire compact signature recovery (0x1536a90)](../research/work-items/RE-010-i3912-action-wire-remaining-relocations/comparison.json) | `0x1536a90..0x1536f6f` | first-party clean-room rebuild | 1,191/1,247 (95.51%) |
 | [serde/rmp-serde/serde_json direct generic instance (_ZN96_$LT$chrono..naive..datetime..serde..NaiveDateTimeVisitor$u20$as$u20$serde_core..de..Visitor$GT$9expecting17h974dcc1acecf8f07E)](../research/work-items/RE-010-i3912-direct-action-decoders/comparison.json) | `0x1560950..0x1560969` | published-crate rebuild | 21/25 (84.00%) |
 | [serde/rmp-serde/serde_json generic instance, caller not established (_ZN98_$LT$$RF$mut$u20$serde_json..de..Deserializer$LT$R$GT$$u20$as$u20$serde_core..de..Deserializer$GT$15deserialize_str)](../research/work-items/RE-010-alt-action-deserializers/comparison.json) | `0x1596330..0x159646b` | published-crate rebuild | 283/315 (89.84%) |
@@ -102478,24 +102491,20 @@ Of 135,313 node #115 unwind-index entries, 125,214 start at the address of a com
 | [Decoder of CValidatorAction (<serde_json::de::VariantAccess<serde_json::read::StrRead> as serde_core::de::VariantAccess>::struct_variant::<<<family_b::CValidatorAction as serde_core::de::Deserialize>::deserialize::__Visitor as serde_core::de::Visitor>::visit_enum::__Visitor>)](../research/work-items/RE-005-action-register-1e0a620/comparison.json) | `0x1e0a620..0x1e0b56c` | published-crate rebuild | 3,565/3,916 (91.04%) |
 | [Deserialize for Action](../research/work-items/RE-005-i3912-json-action-readers/comparison.json) | `0x2bd34f0..0x2bd6066` | first-party clean-room rebuild | 9,857/11,126 (88.59%) |
 | [Deserialize for Action](../research/work-items/RE-005-i3912-json-action-readers/comparison.json) | `0x36bf4f0..0x36c2030` | first-party clean-room rebuild | 9,918/11,072 (89.58%) |
-| [VoteGlobalAction Serialize, rmp-serde BufWriter](../research/work-items/RE-001-node115-vote-global-rmp-pair/census.json) | `0x28e7450..0x28e9911` | Rust 1.95.0 ThinLTO action serializer | 7,772/9,409 (82.60%) |
-| [VoteGlobalAction Serialize, rmp-serde Vec](../research/work-items/RE-001-node115-vote-global-rmp-pair/census.json) | `0x28e9920..0x28ebde1` | Rust 1.95.0 ThinLTO action serializer | 7,769/9,409 (82.57%) |
-| [Decoder of OrderAction (<serde::private::de::content::ContentDeserializer<serde_json::error::Error> as serde_core::de::Deserializer>::deserialize_struct::<<deps_content::payloads::OrderAction as serde_core::de::Deserialize>::deserialize::__Visitor>)](../research/work-items/RE-005-action-order-2026bb0/comparison.json) | `0x2026bb0..0x2027bd8` | published-crate rebuild | 3,813/4,136 (92.19%) |
-| [Decoder of OrderAction (<serde::private::de::content::ContentDeserializer<rmp_serde::decode::Error> as serde_core::de::Deserializer>::deserialize_struct::<<deps_content::payloads::OrderAction as serde_core::de::Deserialize>::deserialize::__Visitor>)](../research/work-items/RE-005-action-order-2026bb0/comparison.json) | `0x20c8420..0x20c9906` | published-crate rebuild | 4,995/5,350 (93.36%) |
+| [Deserialize for SpotDeployAction](../research/work-items/RE-005-i3912-spot-variant-bytes/comparison.json) | `0x3b50bc0..0x3b516c0` | first-party clean-room rebuild | 2,789/2,816 (99.04%) |
+| [Deserialize for SpotDeployAction](../research/work-items/RE-005-i3912-spot-variant-bytes/comparison.json) | `0x3b516c0..0x3b521d1` | first-party clean-room rebuild | 2,805/2,833 (99.01%) |
 | [ValidatorL1Vote MessagePack, TaggedSerializer::serialize_tuple_variant](../research/work-items/RE-005-i3912-validator-vote-tuples/census.json) | `0x471c8e0..0x471cb0a` | vendored serde 1.0.229 rebuild, rustc 1.95.0 ThinLTO | 510/554 (92.06%) |
 | [ValidatorL1Vote MessagePack, TaggedSerializer::serialize_tuple_variant](../research/work-items/RE-005-i3912-validator-vote-tuples/census.json) | `0x471cd40..0x471cf7a` | vendored serde 1.0.229 rebuild, rustc 1.95.0 ThinLTO | 526/570 (92.28%) |
 | [TemplateInstance JSON serializer](../research/work-items/RE-005-json-payloads-50cb540/census.json) | `0x50cb540..0x50cb96d` | Rust RE-010 serializer harness with Project iterator, rustc 1.95.0 ThinLTO | 991/1,069 (92.70%) |
 | [AuthorizeAqav2RoleAction JSON serializer](../research/work-items/RE-005-json-payloads-50cb540/census.json) | `0x50d54a0..0x50d5758` | Rust RE-010 serializer harness with Project iterator, rustc 1.95.0 ThinLTO | 636/696 (91.38%) |
-| [VoteGlobalAction Serialize, serde_json PrettyFormatter](../research/work-items/RE-001-node115-vote-global-json/census.json) | `0x28f20d0..0x28f3eae` | Rust 1.95.0 ThinLTO action serializer | 6,540/7,646 (85.53%) |
-| [GasAuctionChangeParams Content writer reached from 0x53afd90](../research/work-items/RE-005-i3912-gas-params/census.json) | `0x53a8470..0x53a87a2` | independent Rust reconstruction | 721/818 (88.14%) |
-| [Deserialize for SpotDeployAction](../research/work-items/RE-005-i3912-spot-variant-bytes/comparison.json) | `0x3b50bc0..0x3b516c0` | first-party clean-room rebuild | 2,789/2,816 (99.04%) |
-| [Deserialize for SpotDeployAction](../research/work-items/RE-005-i3912-spot-variant-bytes/comparison.json) | `0x3b516c0..0x3b521d1` | first-party clean-room rebuild | 2,805/2,833 (99.01%) |
 | [Action::deserialize MessagePack with separate UserOutcomeAction reader (25-26 same-build call gaps)](../research/work-items/RE-005-action-reader-4d8bd80/census.json) | `0x4d8bd80..0x4d8e09d` | Rust RE-010 deserialization harness with outlined UserOutcomeAction, rustc 1.95.0 | 7,955/8,989 (88.50%) |
 | [VoteGlobalAction S, serde buffered CSigner field](../research/work-items/RE-005-i3912-vote-global-s/census.json) | `0x46770d0..0x4677272` | vendored serde 1.0.229 rebuild, rustc 1.95.0 ThinLTO | 372/418 (89.00%) |
 | [VoteGlobalAction S, serde buffered CSigner field](../research/work-items/RE-005-i3912-vote-global-s/census.json) | `0x4677d30..0x4677ef8` | vendored serde 1.0.229 rebuild, rustc 1.95.0 ThinLTO | 410/456 (89.91%) |
 | [VoteGlobalAction pretty JSON, serde buffered tuple boolean](../research/work-items/RE-005-i3912-vote-global-tuple-bool/census.json) | `0x46758a0..0x4675922` | vendored serde 1.0.229 rebuild, rustc 1.95.0 ThinLTO | 115/130 (88.46%) |
-| [Serialize for MultiSigAction](../research/work-items/RE-005-recursive-multisig-4d920b0/comparison.json) | `0x4d920b0..0x4d9255f` | first-party clean-room rebuild | 1,121/1,199 (93.49%) |
-| [Action envelope bytes for the optional ABCI observer (0x38d91b0)](../research/work-items/RE-009-node115-abci-action-envelope/census.json) | `0x38d91b0..0x38d96b8` | Independent Rust 1.95.0 envelope with external action payload | 1,216/1,288 (94.41%) |
+| [VoteGlobalAction Serialize, rmp-serde BufWriter](../research/work-items/RE-001-node115-vote-global-rmp-pair/census.json) | `0x28e7450..0x28e9911` | Rust 1.95.0 ThinLTO action serializer | 7,772/9,409 (82.60%) |
+| [VoteGlobalAction Serialize, rmp-serde Vec](../research/work-items/RE-001-node115-vote-global-rmp-pair/census.json) | `0x28e9920..0x28ebde1` | Rust 1.95.0 ThinLTO action serializer | 7,769/9,409 (82.57%) |
+| [Decoder of OrderAction (<serde::private::de::content::ContentDeserializer<serde_json::error::Error> as serde_core::de::Deserializer>::deserialize_struct::<<deps_content::payloads::OrderAction as serde_core::de::Deserialize>::deserialize::__Visitor>)](../research/work-items/RE-005-action-order-2026bb0/comparison.json) | `0x2026bb0..0x2027bd8` | published-crate rebuild | 3,813/4,136 (92.19%) |
+| [Decoder of OrderAction (<serde::private::de::content::ContentDeserializer<rmp_serde::decode::Error> as serde_core::de::Deserializer>::deserialize_struct::<<deps_content::payloads::OrderAction as serde_core::de::Deserialize>::deserialize::__Visitor>)](../research/work-items/RE-005-action-order-2026bb0/comparison.json) | `0x20c8420..0x20c9906` | published-crate rebuild | 4,995/5,350 (93.36%) |
 | [Tagged pretty JSON LiquidateAction::serialize (0x25e63d0)](../research/work-items/RE-005-action-liquidate-25e63d0/census.json) | `0x25e63d0..0x25e68ab` | first-party clean-room rebuild, rustc 1.95.0 ThinLTO | 1,084/1,243 (87.21%) |
 | [OutcomeDeployOperation clone from exchange global vote tag 104 (0x2ce2ce0)](../research/work-items/RE-010-i3919-exchange-vote-outcomes/census.json) | `0x2ce2ce0..0x2ce3c70` | Rust 1.95.0 derived Clone, MIT probe | 3,557/3,984 (89.28%) |
 | [Deserialize for Action](../research/work-items/RE-005-i3912-rmp-action-input/comparison.json) | `0x36b6980..0x36b8c84` | first-party clean-room rebuild | 7,937/8,964 (88.54%) |
@@ -102507,19 +102516,30 @@ Of 135,313 node #115 unwind-index entries, 125,214 start at the address of a com
 | [Decoder generic reached from an Action payload (_ZN106_$LT$serde..private..de..content..ContentDeserializer$LT$E$GT$$u20$as$u20$serde_core..de..Deserializer$GT$15deserialize_any)](../research/work-items/RE-005-i3912-vote-map-content/comparison.json) | `0x395e460..0x395e9dd` | published-crate rebuild | 1,239/1,405 (88.19%) |
 | [VoteGlobalAction N, serde buffered s and j fields](../research/work-items/RE-005-i3912-vote-global-n/census.json) | `0x4679970..0x4679a5a` | vendored serde 1.0.229 rebuild, rustc 1.95.0 ThinLTO | 215/234 (91.88%) |
 | [VoteGlobalAction N, serde buffered s and j fields](../research/work-items/RE-005-i3912-vote-global-n/census.json) | `0x467a9a0..0x467aaaa` | vendored serde 1.0.229 rebuild, rustc 1.95.0 ThinLTO | 247/266 (92.86%) |
-| [Serialize for FinalizeEvmContractAction](../research/work-items/RE-005-compact-finalize-50d61a0/comparison.json) | `0x50d61a0..0x50d66b5` | first-party clean-room rebuild | 1,189/1,301 (91.39%) |
+| [VoteGlobalAction Serialize, serde_json PrettyFormatter](../research/work-items/RE-001-node115-vote-global-json/census.json) | `0x28f20d0..0x28f3eae` | Rust 1.95.0 ThinLTO action serializer | 6,540/7,646 (85.53%) |
+| [GasAuctionChangeParams Content writer reached from 0x53afd90](../research/work-items/RE-005-i3912-gas-params/census.json) | `0x53a8470..0x53a87a2` | independent Rust reconstruction | 721/818 (88.14%) |
 | [ValidatorL1VoteAction clone with inlined outcome operation (0x2337c00)](../research/work-items/RE-010-i3919-exchange-validator-outcomes/census.json) | `0x2337c00..0x2338756` | Rust 1.95.0 derived Clone, MIT vote probe | 2,672/2,902 (92.07%) |
 | [Template clone in validator vote (0x2331270)](../research/work-items/RE-010-i3919-exchange-validator-outcomes/census.json) | `0x2331270..0x23316ba` | Rust 1.95.0 derived Clone, MIT vote probe | 989/1,098 (90.07%) |
 | [OutcomeArgs clone in validator vote (0x233be70)](../research/work-items/RE-010-i3919-exchange-validator-outcomes/census.json) | `0x233be70..0x233c071` | Rust 1.95.0 derived Clone, MIT vote probe | 437/513 (85.19%) |
 | [Deserialize for UserOutcomeAction](../research/work-items/RE-005-i3912-user-outcome-json/comparison.json) | `0x3b4d880..0x3b50a35` | first-party clean-room rebuild | 11,818/12,725 (92.87%) |
 | [Tagged compact JSON LiquidateAction::serialize (0x25e68b0)](../research/work-items/RE-005-action-compact-25e68b0/census.json) | `0x25e68b0..0x25e6f8b` | first-party clean-room rebuild, rustc 1.95.0 ThinLTO | 1,577/1,755 (89.86%) |
+| [Serialize for MultiSigAction](../research/work-items/RE-005-recursive-multisig-4d920b0/comparison.json) | `0x4d920b0..0x4d9255f` | first-party clean-room rebuild | 1,121/1,199 (93.49%) |
+| [Action envelope bytes for the optional ABCI observer (0x38d91b0)](../research/work-items/RE-009-node115-abci-action-envelope/census.json) | `0x38d91b0..0x38d96b8` | Independent Rust 1.95.0 envelope with external action payload | 1,216/1,288 (94.41%) |
+| [Tagged compact JSON UpdateUserLeverageAction::serialize (0x25e3850)](../research/work-items/RE-005-action-margin-25e3850/census.json) | `0x25e3850..0x25e3af7` | first-party clean-room rebuild, rustc 1.95.0 ThinLTO | 616/679 (90.72%) |
+| [Tagged compact JSON UpdateIsolatedMarginAction::serialize (0x25e4fe0)](../research/work-items/RE-005-action-margin-25e3850/census.json) | `0x25e4fe0..0x25e5289` | first-party clean-room rebuild, rustc 1.95.0 ThinLTO | 618/681 (90.75%) |
+| [Tagged compact JSON CancelAction::serialize (0x25e56a0)](../research/work-items/RE-005-action-cancel-25e56a0/census.json) | `0x25e56a0..0x25e58d5` | first-party clean-room rebuild, rustc 1.95.0 ThinLTO | 517/565 (91.50%) |
+| [Serialize for FinalizeEvmContractAction](../research/work-items/RE-005-compact-finalize-50d61a0/comparison.json) | `0x50d61a0..0x50d66b5` | first-party clean-room rebuild | 1,189/1,301 (91.39%) |
+| [Hip3Deploy pretty JSON funding, TaggedSerializer::serialize_newtype_variant](../research/work-items/RE-005-i3912-hip3-pretty-newtypes/census.json) | `0x471daf0..0x471df1f` | vendored serde 1.0.229 rebuild, rustc 1.95.0 ThinLTO | 991/1,071 (92.53%) |
+| [Hip3Deploy pretty JSON disableDex, TaggedSerializer::serialize_newtype_variant](../research/work-items/RE-005-i3912-hip3-pretty-newtypes/census.json) | `0x471ec30..0x471f02c` | vendored serde 1.0.229 rebuild, rustc 1.95.0 ThinLTO | 932/1,020 (91.37%) |
+| [VoteGlobal nnn pretty JSON, specialized TaggedSerializer::serialize_newtype_variant](../research/work-items/RE-005-i3912-pretty-vote-nnn/census.json) | `0x471f170..0x471f4a6` | vendored serde 1.0.229 specialization, rustc 1.95.0 without LTO | 735/822 (89.42%) |
+| [Tagged compact JSON SendAssetAction::serialize (0x2407020)](../research/work-items/RE-005-action-send-2407020/census.json) | `0x2407020..0x2407267` | first-party clean-room rebuild, rustc 1.95.0 ThinLTO | 501/583 (85.93%) |
+| [Tagged compact JSON AgentSendAssetAction::serialize (0x240a260)](../research/work-items/RE-005-action-send-2407020/census.json) | `0x240a260..0x240a445` | first-party clean-room rebuild, rustc 1.95.0 ThinLTO | 417/485 (85.98%) |
+| [Tagged compact JSON SpotSendAction::serialize (0x24139e0)](../research/work-items/RE-005-action-send-2407020/census.json) | `0x24139e0..0x2413b94` | first-party clean-room rebuild, rustc 1.95.0 ThinLTO | 375/436 (86.01%) |
+| [Tagged compact JSON CancelByCloidAction::serialize (0x25e1f40)](../research/work-items/RE-005-action-cloid-25e1f40/census.json) | `0x25e1f40..0x25e2175` | first-party clean-room rebuild, rustc 1.95.0 ThinLTO | 516/565 (91.33%) |
 | [Deserialize for Visitor](../research/work-items/RE-005-i3912-spot-fields-array/comparison.json) | `0x3b2d160..0x3b2d41b` | first-party clean-room rebuild | 648/699 (92.70%) |
 | [Deserialize for SpotDeployAction](../research/work-items/RE-005-i3912-spot-fields-array/comparison.json) | `0x3b558b0..0x3b559b7` | first-party clean-room rebuild | 263/263 (100.00%) |
 | [Deserialize for SpotDeployAction](../research/work-items/RE-005-i3912-spot-fields-array/comparison.json) | `0x3b55ad0..0x3b55b63` | first-party clean-room rebuild | 147/147 (100.00%) |
 | [Deserialize for SpotDeployAction](../research/work-items/RE-005-i3912-spot-fields-array/comparison.json) | `0x3b55b70..0x3b55c81` | first-party clean-room rebuild | 273/273 (100.00%) |
-| [Tagged compact JSON UpdateUserLeverageAction::serialize (0x25e3850)](../research/work-items/RE-005-action-margin-25e3850/census.json) | `0x25e3850..0x25e3af7` | first-party clean-room rebuild, rustc 1.95.0 ThinLTO | 616/679 (90.72%) |
-| [Tagged compact JSON UpdateIsolatedMarginAction::serialize (0x25e4fe0)](../research/work-items/RE-005-action-margin-25e3850/census.json) | `0x25e4fe0..0x25e5289` | first-party clean-room rebuild, rustc 1.95.0 ThinLTO | 618/681 (90.75%) |
-| [Tagged compact JSON CancelAction::serialize (0x25e56a0)](../research/work-items/RE-005-action-cancel-25e56a0/census.json) | `0x25e56a0..0x25e58d5` | first-party clean-room rebuild, rustc 1.95.0 ThinLTO | 517/565 (91.50%) |
 | [l1/qtys 256-bit unsigned subtraction with borrow (0x2ccdd80)](../research/work-items/RE-001-node115-first-party-byte-census/census.json) | `0x2ccdd80..0x2ccddb1` | first-party clean-room rebuild | 49/49 (100.00%) |
 | [l1/qtys 256-bit unsigned subtraction with borrow (0x43be060)](../research/work-items/RE-001-node115-first-party-byte-census/census.json) | `0x43be060..0x43be091` | first-party clean-room rebuild | 49/49 (100.00%) |
 | [l1/qtys 256-bit unsigned subtraction with borrow (0x564c830)](../research/work-items/RE-001-node115-first-party-byte-census/census.json) | `0x564c830..0x564c861` | first-party clean-room rebuild | 49/49 (100.00%) |
@@ -103864,6 +103884,11 @@ Of 135,313 node #115 unwind-index entries, 125,214 start at the address of a com
 | [Consensus RPC request future drop (0x5958ef0)](../research/work-items/RE-008-i3926-rpc-request-5958ef0/census.json) | `0x5958ef0..0x59593a6` | Rust 1.95.0 | 1,088/1,206 (90.22%) |
 | [Consensus boxed RPC queue producer (0x5b311b0)](../research/work-items/RE-008-i3926-rpc-producer-5b311b0/census.json) | `0x5b311b0..0x5b315ae` | Rust 1.95.0 | 942/1,022 (92.17%) |
 | [Consensus RPC lookup and selection future cancellation (0x5a59800)](../research/work-items/RE-008-i3926-rpc-race-5a59800/census.json) | `0x5a59800..0x5a59a36` | Rust 1.95.0 | 527/566 (93.11%) |
+| [Consensus channel initialization ArcInner cleanup (Task)](../research/work-items/RE-008-i3926-channel-init-5a442b0/census.json) | `0x5a442b0..0x5a44381` | Rust 1.95.0 | 194/209 (92.82%) |
+| [Consensus channel initialization ArcInner cleanup (Stored)](../research/work-items/RE-008-i3926-channel-init-5a442b0/census.json) | `0x5a444e0..0x5a445ad` | Rust 1.95.0 | 190/205 (92.68%) |
+| [Consensus RPC update channel constructor (0x5ab72c0)](../research/work-items/RE-008-i3926-rpc-update-5ab72c0/census.json) | `0x5ab72c0..0x5ab74c5` | Rust 1.95.0 | 475/517 (91.88%) |
+| [Consensus Task receiver shutdown (0x5a3b0b0)](../research/work-items/RE-008-i3926-task-receiver-5a3b0b0/census.json) | `0x5a3b0b0..0x5a3b292` | Rust 1.95.0 | 442/482 (91.70%) |
+| [Consensus in_msg forwarder construction (0x5a79040)](../research/work-items/RE-008-i3926-in-msg-launch-5a79040/census.json) | `0x5a79040..0x5a79378` | Rust 1.95.0 | 737/824 (89.44%) |
 | [global_constants ChainName RMP visit_str (0x14be010)](../research/work-items/RE-015-i3909-cross-cgu-codec-placements/linked-comparison.json) | `0x14be010..0x14be0a6` | first-party clean-room rebuild (relocations placed) | 150/150 (100.00%) |
 | [global_constants ChainName RMP visit_str (0x2690cd0)](../research/work-items/RE-015-i3909-cross-cgu-codec-placements/linked-comparison.json) | `0x2690cd0..0x2690d66` | first-party clean-room rebuild (relocations placed) | 150/150 (100.00%) |
 | [global_constants ChainName RMP visit_str (0x4682610)](../research/work-items/RE-015-i3909-cross-cgu-codec-placements/linked-comparison.json) | `0x4682610..0x46826a6` | first-party clean-room rebuild (relocations placed) | 150/150 (100.00%) |
@@ -104704,6 +104729,9 @@ Of 135,313 node #115 unwind-index entries, 125,214 start at the address of a com
 | [Hip3BackstopLiquidatorState borrowed MessagePack Serialize (0x5360a20)](../research/work-items/RE-001-node115-hip3-backstop-writers/records.json) | `0x5360a20..0x5360afe` | rustc 1.95.0 ThinLTO dex-registry serializer probe | 205/222 (92.34%) |
 | [Hip3BackstopLiquidatorState owned MessagePack Serialize (0x5360d60)](../research/work-items/RE-001-node115-hip3-backstop-writers/records.json) | `0x5360d60..0x5360ebe` | rustc 1.95.0 ThinLTO dex-registry serializer probe | 337/350 (96.29%) |
 | [Hip3Schema JSON struct reader](../research/work-items/RE-010-dex-hip3-schema/census.json) | `0x3ffbbf0..0x3ffddd4` | first-party clean-room rebuild | 8,087/8,676 (93.21%) |
+| [MainOrHip3 JSON dispatcher, by-reference error cleanup](../research/work-items/RE-010-dex-hip3-dispatch/census.json) | `0x2bc2ec0..0x2bc31f6` | first-party clean-room rebuild | 714/822 (86.86%) |
+| [SubDeployerAllow owned MessagePack Serialize (0x53629d0)](../research/work-items/RE-001-node115-outcome-subdeployer-writers/records.json) | `0x53629d0..0x5362ce3` | rustc 1.95.0 ThinLTO dex-registry serializer probe | 749/787 (95.17%) |
+| [SubDeployerAllow fallible MessagePack Serialize (0x5363610)](../research/work-items/RE-001-node115-outcome-subdeployer-writers/records.json) | `0x5363610..0x5363852` | rustc 1.95.0 ThinLTO dex-registry serializer probe | 531/578 (91.87%) |
 | [serde Visitor::expecting (struct EvmRpcConfig) (0x17577c0)](../research/work-items/RE-011-i3922-evm-rpc-expecting-and-visitors-raw-equal/comparison.json) | `0x17577c0..0x17577d9` | first-party clean-room rebuild | 25/25 (100.00%) |
 | [serde Visitor::expecting (struct JsonRpcError) (0x174c710)](../research/work-items/RE-011-i3922-evm-rpc-expecting-and-visitors-raw-equal/comparison.json) | `0x174c710..0x174c729` | first-party clean-room rebuild | 25/25 (100.00%) |
 | [serde Visitor::expecting (struct JsonRpcResponse) (0x174c770)](../research/work-items/RE-011-i3922-evm-rpc-expecting-and-visitors-raw-equal/comparison.json) | `0x174c770..0x174c789` | first-party clean-room rebuild | 25/25 (100.00%) |
@@ -109705,8 +109733,8 @@ Of 135,313 node #115 unwind-index entries, 125,214 start at the address of a com
 | [foundation L1Map<[20-byte key ordered bytewise], [104-byte value: 16 plain bytes, Vec of 24-byte plain elements at +0x10, 64 plain bytes]>::entry, global (non-internalized) instance [src/node115-base/src/l1_map.rs verbatim; layout-equivalent K/V, built as [u8; 20] and repr(C) V104 with a user in another module; original node types unknown] (0x3cd5240)](../research/work-items/RE-008-node115-l1map-entry-layouts/records.json) | `0x3cd5240..0x3cd5832` | first-party clean-room rebuild | 1,464/1,522 (96.19%) |
 | [MessagePack action reader family (0x17b3720)](../research/work-items/RE-002-node115-elf-rmp-action-readers/records.json) | `0x17b3720..0x17b393d` | Independent Rust 1.95.0 layout model | 505/541 (93.35%) |
 | [MessagePack action reader family (0x17ded20)](../research/work-items/RE-002-node115-elf-rmp-action-readers/records.json) | `0x17ded20..0x17defe6` | Independent Rust 1.95.0 layout model | 687/710 (96.76%) |
-| [MessagePack action reader of SubAccount family (0x180b900)](../research/work-items/RE-002-node115-elf-rmp-action-readers/records.json) | `0x180b900..0x180bbe6` | Independent Rust 1.95.0 layout model | 671/742 (90.43%) |
-| [MessagePack field visitor of SubAccount (0x180f510)](../research/work-items/RE-002-node115-elf-rmp-action-readers/records.json) | `0x180f510..0x180f621` | Independent Rust 1.95.0 layout model | 269/273 (98.53%) |
+| [MessagePack action reader of SubAccount family (0x180b900)](../research/work-items/RE-002-node115-elf-rmp-action-readers/records.json) | `0x180b900..0x180bbe6` | Independent Rust 1.95.0 layout model | 742/742 (100.00%) |
+| [MessagePack field visitor of SubAccount (0x180f510)](../research/work-items/RE-002-node115-elf-rmp-action-readers/records.json) | `0x180f510..0x180f621` | Independent Rust 1.95.0 layout model | 273/273 (100.00%) |
 | [MessagePack action reader of OrderBuilderInfo family (0x1826a20)](../research/work-items/RE-002-node115-elf-rmp-action-readers/records.json) | `0x1826a20..0x1826c1c` | Independent Rust 1.95.0 layout model | 470/508 (92.52%) |
 | [MessagePack action reader of RegisterAssetRequest2 family (0x183d9b0)](../research/work-items/RE-002-node115-elf-rmp-action-readers/records.json) | `0x183d9b0..0x183ddcd` | Independent Rust 1.95.0 layout model | 936/1,053 (88.89%) |
 | [MessagePack action reader of MarginTableSerde family (0x184c6d0)](../research/work-items/RE-002-node115-elf-rmp-action-readers/records.json) | `0x184c6d0..0x184c9af` | Independent Rust 1.95.0 layout model | 658/735 (89.52%) |
@@ -109761,7 +109789,7 @@ Of 135,313 node #115 unwind-index entries, 125,214 start at the address of a com
 | [MessagePack action reader of SetBole family (0x1ab2bc0)](../research/work-items/RE-002-node115-elf-rmp-action-readers/records.json) | `0x1ab2bc0..0x1ab4781` | Independent Rust 1.95.0 layout model | 6,670/7,105 (93.88%) |
 | [MessagePack action reader of VoteGlobalAction family (0x1ae7580)](../research/work-items/RE-002-node115-elf-rmp-action-readers/records.json) | `0x1ae7580..0x1ae89fc` | Independent Rust 1.95.0 layout model | 4,967/5,244 (94.72%) |
 | [MessagePack action reader family (0x1afb620)](../research/work-items/RE-002-node115-elf-rmp-action-readers/records.json) | `0x1afb620..0x1afddee` | Independent Rust 1.95.0 layout model | 9,786/10,190 (96.04%) |
-| [MessagePack action reader of SubAccount family (0x1afe870)](../research/work-items/RE-002-node115-elf-rmp-action-readers/records.json) | `0x1afe870..0x1b0075b` | Independent Rust 1.95.0 layout model | 7,509/7,915 (94.87%) |
+| [MessagePack action reader of SubAccount family (0x1afe870)](../research/work-items/RE-002-node115-elf-rmp-action-readers/records.json) | `0x1afe870..0x1b0075b` | Independent Rust 1.95.0 layout model | 7,915/7,915 (100.00%) |
 | [MessagePack action reader of OrderBuilderInfo family (0x1b158c0)](../research/work-items/RE-002-node115-elf-rmp-action-readers/records.json) | `0x1b158c0..0x1b17411` | Independent Rust 1.95.0 layout model | 6,624/6,993 (94.72%) |
 | [MessagePack action reader of SubBuilder family (0x1b409c0)](../research/work-items/RE-002-node115-elf-rmp-action-readers/records.json) | `0x1b409c0..0x1b4247a` | Independent Rust 1.95.0 layout model | 6,552/6,842 (95.76%) |
 | [MessagePack action reader of VoteGlobalAction family (0x1b6fc50)](../research/work-items/RE-002-node115-elf-rmp-action-readers/records.json) | `0x1b6fc50..0x1b7107b` | Independent Rust 1.95.0 layout model | 4,886/5,163 (94.63%) |
@@ -109792,8 +109820,8 @@ Of 135,313 node #115 unwind-index entries, 125,214 start at the address of a com
 | [MessagePack action reader family (0x2bdd2d0)](../research/work-items/RE-002-node115-elf-rmp-action-readers/records.json) | `0x2bdd2d0..0x2bdd2e1` | Independent Rust 1.95.0 layout model | 9/17 (52.94%) |
 | [MessagePack action reader family (0x2bdd2f0)](../research/work-items/RE-002-node115-elf-rmp-action-readers/records.json) | `0x2bdd2f0..0x2bdd301` | Independent Rust 1.95.0 layout model | 9/17 (52.94%) |
 | [MessagePack action reader family (0x2f532f0)](../research/work-items/RE-002-node115-elf-rmp-action-readers/records.json) | `0x2f532f0..0x2f535b6` | Independent Rust 1.95.0 layout model | 687/710 (96.76%) |
-| [MessagePack action reader of SubAccount family (0x2f906b0)](../research/work-items/RE-002-node115-elf-rmp-action-readers/records.json) | `0x2f906b0..0x2f90996` | Independent Rust 1.95.0 layout model | 668/742 (90.03%) |
-| [MessagePack field visitor of SubAccount (0x2f94620)](../research/work-items/RE-002-node115-elf-rmp-action-readers/records.json) | `0x2f94620..0x2f94731` | Independent Rust 1.95.0 layout model | 269/273 (98.53%) |
+| [MessagePack action reader of SubAccount family (0x2f906b0)](../research/work-items/RE-002-node115-elf-rmp-action-readers/records.json) | `0x2f906b0..0x2f90996` | Independent Rust 1.95.0 layout model | 742/742 (100.00%) |
+| [MessagePack field visitor of SubAccount (0x2f94620)](../research/work-items/RE-002-node115-elf-rmp-action-readers/records.json) | `0x2f94620..0x2f94731` | Independent Rust 1.95.0 layout model | 273/273 (100.00%) |
 | [MessagePack action reader of OrderBuilderInfo family (0x2fab300)](../research/work-items/RE-002-node115-elf-rmp-action-readers/records.json) | `0x2fab300..0x2fab4fc` | Independent Rust 1.95.0 layout model | 469/508 (92.32%) |
 | [MessagePack action reader of RegisterAssetRequest2 family (0x2fc4710)](../research/work-items/RE-002-node115-elf-rmp-action-readers/records.json) | `0x2fc4710..0x2fc4b2d` | Independent Rust 1.95.0 layout model | 935/1,053 (88.79%) |
 | [MessagePack action reader of MarginTableSerde family (0x2fd2f00)](../research/work-items/RE-002-node115-elf-rmp-action-readers/records.json) | `0x2fd2f00..0x2fd31df` | Independent Rust 1.95.0 layout model | 657/735 (89.39%) |
@@ -109821,7 +109849,7 @@ Of 135,313 node #115 unwind-index entries, 125,214 start at the address of a com
 | [MessagePack action reader family (0x30412d0)](../research/work-items/RE-002-node115-elf-rmp-action-readers/records.json) | `0x30412d0..0x30413de` | Independent Rust 1.95.0 layout model | 262/270 (97.04%) |
 | [MessagePack action reader of SetBole family (0x3051bb0)](../research/work-items/RE-002-node115-elf-rmp-action-readers/records.json) | `0x3051bb0..0x3053094` | Independent Rust 1.95.0 layout model | 5,026/5,348 (93.98%) |
 | [MessagePack action reader of EpochState family (0x3056840)](../research/work-items/RE-002-node115-elf-rmp-action-readers/records.json) | `0x3056840..0x3057fb4` | Independent Rust 1.95.0 layout model | 5,646/6,004 (94.04%) |
-| [MessagePack action reader of SubAccount family (0x307c910)](../research/work-items/RE-002-node115-elf-rmp-action-readers/records.json) | `0x307c910..0x307e7fb` | Independent Rust 1.95.0 layout model | 7,506/7,915 (94.83%) |
+| [MessagePack action reader of SubAccount family (0x307c910)](../research/work-items/RE-002-node115-elf-rmp-action-readers/records.json) | `0x307c910..0x307e7fb` | Independent Rust 1.95.0 layout model | 7,915/7,915 (100.00%) |
 | [MessagePack action reader of SetBole family (0x3099b00)](../research/work-items/RE-002-node115-elf-rmp-action-readers/records.json) | `0x3099b00..0x309aee9` | Independent Rust 1.95.0 layout model | 4,775/5,097 (93.68%) |
 | [MessagePack action reader family (0x3110060)](../research/work-items/RE-002-node115-elf-rmp-action-readers/records.json) | `0x3110060..0x311282e` | Independent Rust 1.95.0 layout model | 9,769/10,190 (95.87%) |
 | [MessagePack action reader of UserAndNonce family (0x311a850)](../research/work-items/RE-002-node115-elf-rmp-action-readers/records.json) | `0x311a850..0x311c3a9` | Independent Rust 1.95.0 layout model | 6,722/7,001 (96.01%) |
@@ -109867,8 +109895,8 @@ Of 135,313 node #115 unwind-index entries, 125,214 start at the address of a com
 | [MessagePack action reader family (0x469ae40)](../research/work-items/RE-002-node115-elf-rmp-action-readers/records.json) | `0x469ae40..0x469ae51` | Independent Rust 1.95.0 layout model | 9/17 (52.94%) |
 | [MessagePack action reader family (0x469aee0)](../research/work-items/RE-002-node115-elf-rmp-action-readers/records.json) | `0x469aee0..0x469aef1` | Independent Rust 1.95.0 layout model | 9/17 (52.94%) |
 | [MessagePack action reader family (0x47a9900)](../research/work-items/RE-002-node115-elf-rmp-action-readers/records.json) | `0x47a9900..0x47a9bc6` | Independent Rust 1.95.0 layout model | 686/710 (96.62%) |
-| [MessagePack action reader of SubAccount family (0x47e30d0)](../research/work-items/RE-002-node115-elf-rmp-action-readers/records.json) | `0x47e30d0..0x47e33b6` | Independent Rust 1.95.0 layout model | 668/742 (90.03%) |
-| [MessagePack field visitor of SubAccount (0x47e6e30)](../research/work-items/RE-002-node115-elf-rmp-action-readers/records.json) | `0x47e6e30..0x47e6f41` | Independent Rust 1.95.0 layout model | 270/273 (98.90%) |
+| [MessagePack action reader of SubAccount family (0x47e30d0)](../research/work-items/RE-002-node115-elf-rmp-action-readers/records.json) | `0x47e30d0..0x47e33b6` | Independent Rust 1.95.0 layout model | 742/742 (100.00%) |
+| [MessagePack field visitor of SubAccount (0x47e6e30)](../research/work-items/RE-002-node115-elf-rmp-action-readers/records.json) | `0x47e6e30..0x47e6f41` | Independent Rust 1.95.0 layout model | 273/273 (100.00%) |
 | [MessagePack action reader of OrderBuilderInfo family (0x47fe7d0)](../research/work-items/RE-002-node115-elf-rmp-action-readers/records.json) | `0x47fe7d0..0x47fe9cc` | Independent Rust 1.95.0 layout model | 470/508 (92.52%) |
 | [MessagePack action reader of RegisterAssetRequest2 family (0x4815a90)](../research/work-items/RE-002-node115-elf-rmp-action-readers/records.json) | `0x4815a90..0x4815ead` | Independent Rust 1.95.0 layout model | 936/1,053 (88.89%) |
 | [MessagePack field visitor of MarginTableSerde (0x4827560)](../research/work-items/RE-002-node115-elf-rmp-action-readers/records.json) | `0x4827560..0x48276bf` | Independent Rust 1.95.0 layout model | 351/351 (100.00%) |
@@ -109934,7 +109962,7 @@ Of 135,313 node #115 unwind-index entries, 125,214 start at the address of a com
 | [MessagePack action reader of OutcomeDeployOperation family (0x4ba5330)](../research/work-items/RE-002-node115-elf-rmp-action-readers/records.json) | `0x4ba5330..0x4ba6a3f` | Independent Rust 1.95.0 layout model | 5,571/5,903 (94.38%) |
 | [MessagePack action reader of RegisterAssetRequest2 family (0x4ba9a10)](../research/work-items/RE-002-node115-elf-rmp-action-readers/records.json) | `0x4ba9a10..0x4baba66` | Independent Rust 1.95.0 layout model | 7,745/8,278 (93.56%) |
 | [MessagePack action reader of OutcomeSideSpec family (0x4bb6490)](../research/work-items/RE-010-i3919-exchange-reader-links/comparison.json) | `0x4bb6490..0x4bb7abc` | Independent Rust 1.95.0 layout model | 5,591/5,676 (98.50%) |
-| [MessagePack action reader of SubAccount family (0x4c06d70)](../research/work-items/RE-002-node115-elf-rmp-action-readers/records.json) | `0x4c06d70..0x4c08c5b` | Independent Rust 1.95.0 layout model | 7,507/7,915 (94.85%) |
+| [MessagePack action reader of SubAccount family (0x4c06d70)](../research/work-items/RE-002-node115-elf-rmp-action-readers/records.json) | `0x4c06d70..0x4c08c5b` | Independent Rust 1.95.0 layout model | 7,915/7,915 (100.00%) |
 | [MessagePack action reader of VoteGlobalAction family (0x4c10f10)](../research/work-items/RE-002-node115-elf-rmp-action-readers/records.json) | `0x4c10f10..0x4c1238c` | Independent Rust 1.95.0 layout model | 4,966/5,244 (94.70%) |
 | [MessagePack action reader family (0x4d44cc0)](../research/work-items/RE-002-node115-elf-rmp-action-readers/records.json) | `0x4d44cc0..0x4d44da2` | Independent Rust 1.95.0 layout model | 214/226 (94.69%) |
 | [MessagePack action reader family (0x4d7aa00)](../research/work-items/RE-002-node115-elf-rmp-action-readers/records.json) | `0x4d7aa00..0x4d7aa11` | Independent Rust 1.95.0 layout model | 9/17 (52.94%) |
@@ -110974,12 +111002,15 @@ Of 135,313 node #115 unwind-index entries, 125,214 start at the address of a com
 | [SmallMap user layout small_map::build::build::<alloc::string::String, map_rows::User> (0x2da0720)](../research/work-items/RE-001-node115-user-builders-2da0720/census.json) | `0x2da0720..0x2da08cd` | first-party clean-room rebuild | 387/429 (90.21%) |
 | [SmallMap user layout small_map::build::build::<map_rows::TokenName, map_rows::User> (0x2dae7c0)](../research/work-items/RE-001-node115-user-builders-2da0720/census.json) | `0x2dae7c0..0x2dae96d` | first-party clean-room rebuild | 387/429 (90.21%) |
 | [JSON L1Map proposal object (model) <row_reads::Rows<row_reads::L1TxHash, alt_state_decode::Proposal> as serde_core::de::Visitor>::visit_map::<serde_json::de::MapAccess<serde_json:: (0x372d060)](../research/work-items/RE-001-foundation-proposal-object-372d060/census.json) | `0x372d060..0x372d3ee` | first-party clean-room rebuild | 841/910 (92.42%) |
-| [Shell wait (model) foundation_spawn_wrapper::poll::<foundation_spawn_wrapper::wait::{closure#0}> (0x2c7fa40)](../research/work-items/RE-001-foundation-shell-wait-2c7fa40/census.json) | `0x2c7fa40..0x2c7fd80` | first-party clean-room rebuild | 711/832 (85.46%) |
-| [SmallMap order rows small_map::build::build::<alt_state_decode::Oid, alt_state_decode::book::UntriggeredOrder<alt_state_decode::book::PerpMarket>> (0x2d9de90)](../research/work-items/RE-001-node115-order-builders-2d9de90/census.json) | `0x2d9de90..0x2d9e0bd` | first-party clean-room rebuild | 515/557 (92.46%) |
-| [SmallMap order rows small_map::build::build::<alt_state_decode::Oid, alt_state_decode::book::UntriggeredOrder<alt_state_decode::book::SpotMarket>> (0x2d9e0c0)](../research/work-items/RE-001-node115-order-builders-2d9de90/census.json) | `0x2d9e0c0..0x2d9e2ed` | first-party clean-room rebuild | 515/557 (92.46%) |
 | [Asset map upper for 48-byte rows 0x3cc5ab0](../research/work-items/RE-001-node115-l1map-asset-rows/census.json) | `0x3cc5ab0..0x3cc5bc3` | first-party clean-room rebuild | 244/275 (88.73%) |
 | [SmallMap::visit_map, Perp Oid to UntriggeredOrder MessagePack (0x27b3360)](../research/work-items/RE-001-foundation-perp-untriggered-object/census.json) | `0x27b3360..0x27b37a6` | Rust SmallMap with order tuple decoder, rustc 1.95.0 ThinLTO | 1,017/1,094 (92.96%) |
 | [SmallMap::visit_map, Perp Oid to UntriggeredOrder JSON (0x27a1370)](../research/work-items/RE-001-foundation-perp-untriggered-object/census.json) | `0x27a1370..0x27a16db` | Rust SmallMap with order tuple decoder, rustc 1.95.0 ThinLTO | 801/875 (91.54%) |
+| [SmallMap::visit_map for ReferenceOracle ktm, JSON StrRead (0x27c4560)](../research/work-items/RE-001-foundation-ktm-object/census.json) | `0x27c4560..0x27c485e` | Rust SmallMap and transparent MedianStreamTracker wrapper, rustc 1.95.0 ThinLTO | 692/766 (90.34%) |
+| [SmallMap::visit_map, Time to Vec<DelayedAction> MessagePack (0x27ba880)](../research/work-items/RE-001-foundation-delayed-actions-object/census.json) | `0x27ba880..0x27babeb` | Rust SmallMap with fam_a_decode, rustc 1.95.0 ThinLTO | 796/875 (90.97%) |
+| [SmallMap::visit_map, Time to Vec<DelayedAction> JSON (0x2789770)](../research/work-items/RE-001-foundation-delayed-actions-object/census.json) | `0x2789770..0x2789b0b` | Rust SmallMap with fam_a_decode, rustc 1.95.0 ThinLTO | 838/923 (90.79%) |
+| [Shell wait (model) foundation_spawn_wrapper::poll::<foundation_spawn_wrapper::wait::{closure#0}> (0x2c7fa40)](../research/work-items/RE-001-foundation-shell-wait-2c7fa40/census.json) | `0x2c7fa40..0x2c7fd80` | first-party clean-room rebuild | 711/832 (85.46%) |
+| [SmallMap order rows small_map::build::build::<alt_state_decode::Oid, alt_state_decode::book::UntriggeredOrder<alt_state_decode::book::PerpMarket>> (0x2d9de90)](../research/work-items/RE-001-node115-order-builders-2d9de90/census.json) | `0x2d9de90..0x2d9e0bd` | first-party clean-room rebuild | 515/557 (92.46%) |
+| [SmallMap order rows small_map::build::build::<alt_state_decode::Oid, alt_state_decode::book::UntriggeredOrder<alt_state_decode::book::SpotMarket>> (0x2d9e0c0)](../research/work-items/RE-001-node115-order-builders-2d9de90/census.json) | `0x2d9e0c0..0x2d9e2ed` | first-party clean-room rebuild | 515/557 (92.46%) |
 | [info_server InfoRequest (55-variant) JSON visit_str (0x2744200)](../research/work-items/RE-015-alt-info-selector/linked-comparison.json) | `0x2744200..0x2744bfa` | first-party clean-room rebuild | 2,554/2,554 (100.00%) |
 | [serde Visitor::expecting (struct variant NodeInfoRequest::ActiveAssetData) (0x27737f0)](../research/work-items/RE-012-i3921-info-api-reference-placements/linked-comparison.json) | `0x27737f0..0x2773809` | first-party clean-room rebuild | 25/25 (100.00%) |
 | [serde Visitor::expecting (struct variant NodeInfoRequest::ApprovedBuilders) (0x2773a30)](../research/work-items/RE-012-i3921-info-api-reference-placements/linked-comparison.json) | `0x2773a30..0x2773a49` | first-party clean-room rebuild | 25/25 (100.00%) |
@@ -113740,6 +113771,7 @@ Of 135,313 node #115 unwind-index entries, 125,214 start at the address of a com
 | [rmp-serde 1.3.0 any_inner Oracle visitor (0x31d2240)](../research/work-items/RE-007-risk-oracle-dispatch/records.json) | `0x31d2240..0x31d54df` | rmp-serde 1.3.0 any_inner Oracle visitor | 12,284/12,959 (94.79%) |
 | [core drop_in_place SpotClearinghouse (0x18a7e30)](../research/work-items/RE-007-risk-spot-clearinghouse-drop/records.json) | `0x18a7e30..0x18a84f2` | core drop_in_place SpotClearinghouse | 1,554/1,730 (89.83%) |
 | [core drop_in_place SpotUserState in indexmap bucket (0x22fa010)](../research/work-items/RE-007-risk-spot-clearinghouse-drop/records.json) | `0x22fa010..0x22fa11a` | core drop_in_place SpotUserState in indexmap bucket | 241/266 (90.60%) |
+| [core drop_in_place SettledOutcomeHistory (0x18796c0)](../research/work-items/RE-007-risk-settled-outcome-drop/records.json) | `0x18796c0..0x1879988` | core drop_in_place SettledOutcomeHistory | 595/712 (83.57%) |
 | [bincode_fork CGU <&DecodeError as Debug>::fmt (all 18 variants incl. fork InvalidBytesLength)](../research/work-items/RE-005-node115-bincode-fork-cgu-reloc-placements/linked-comparison.json) | `0x16087a0..0x16090ed` | first-party clean-room rebuild | 2,381/2,381 (100.00%) |
 | [bincode_fork CGU <&AllowedEnumVariants as Debug>::fmt (vtable 0x6403260)](../research/work-items/RE-005-node115-bincode-fork-cgu-reloc-placements/linked-comparison.json) | `0x1609100..0x1609301` | first-party clean-room rebuild | 513/513 (100.00%) |
 | [&bincode_fork::error::IntegerType Debug::fmt](../research/work-items/RE-005-node115-bincode-fork-cgu-reloc-placements/linked-comparison.json) | `0x1609930..0x160995f` | first-party clean-room rebuild | 47/47 (100.00%) |
@@ -120325,6 +120357,34 @@ Of 135,313 node #115 unwind-index entries, 125,214 start at the address of a com
 | [MessagePack vector cleanup cleanup model, original type unknown (first)](../research/work-items/RE-001-i3906-rmp-vector-unwind/records.json) | `0x485f070..0x485f183` | rustc 1.95.0 ThinLTO unplaced compiler section | 244/275 (88.73%) |
 | [MessagePack vector cleanup cleanup model, original type unknown (first)](../research/work-items/RE-001-i3906-rmp-vector-unwind/records.json) | `0x4860e30..0x4860f43` | rustc 1.95.0 ThinLTO unplaced compiler section | 245/275 (89.09%) |
 | [MessagePack vector cleanup cleanup model, original type unknown (first)](../research/work-items/RE-001-i3906-rmp-vector-unwind/records.json) | `0x4869f70..0x486a083` | rustc 1.95.0 ThinLTO unplaced compiler section | 245/275 (89.09%) |
+| [MessagePack payload offset cleanup model, original type unknown (first)](../research/work-items/RE-001-i3906-rmp-payload-offset/records.json) | `0x188f600..0x188f6eb` | rustc 1.95.0 ThinLTO unplaced compiler section | 218/235 (92.77%) |
+| [MessagePack payload offset cleanup model, original type unknown (first)](../research/work-items/RE-001-i3906-rmp-payload-offset/records.json) | `0x4863e10..0x4863efb` | rustc 1.95.0 ThinLTO unplaced compiler section | 218/235 (92.77%) |
+| [MessagePack deque or tree cleanup model, original type unknown (first)](../research/work-items/RE-001-i3906-rmp-deque-tree/records.json) | `0x189ab00..0x189ac1a` | rustc 1.95.0 ThinLTO unplaced compiler section | 258/282 (91.49%) |
+| [MessagePack deque or tree cleanup model, original type unknown (first)](../research/work-items/RE-001-i3906-rmp-deque-tree/records.json) | `0x189bbd0..0x189bcea` | rustc 1.95.0 ThinLTO unplaced compiler section | 258/282 (91.49%) |
+| [MessagePack deque or tree cleanup model, original type unknown (first)](../research/work-items/RE-001-i3906-rmp-deque-tree/records.json) | `0x486eed0..0x486efea` | rustc 1.95.0 ThinLTO unplaced compiler section | 258/282 (91.49%) |
+| [MessagePack deque or tree cleanup model, original type unknown (first)](../research/work-items/RE-001-i3906-rmp-deque-tree/records.json) | `0x486fe20..0x486ff3a` | rustc 1.95.0 ThinLTO unplaced compiler section | 258/282 (91.49%) |
+| [MessagePack map width cleanup model, original type unknown (first)](../research/work-items/RE-001-i3906-rmp-map-widths/records.json) | `0x300c5b0..0x300c615` | rustc 1.95.0 ThinLTO unplaced compiler section | 83/101 (82.18%) |
+| [MessagePack map width cleanup model, original type unknown (first)](../research/work-items/RE-001-i3906-rmp-map-widths/records.json) | `0x300cb30..0x300cb95` | rustc 1.95.0 ThinLTO unplaced compiler section | 83/101 (82.18%) |
+| [MessagePack map width cleanup model, original type unknown (first)](../research/work-items/RE-001-i3906-rmp-map-widths/records.json) | `0x30109b0..0x3010a15` | rustc 1.95.0 ThinLTO unplaced compiler section | 83/101 (82.18%) |
+| [MessagePack map width cleanup model, original type unknown (first)](../research/work-items/RE-001-i3906-rmp-map-widths/records.json) | `0x30112a0..0x3011309` | rustc 1.95.0 ThinLTO unplaced compiler section | 87/105 (82.86%) |
+| [MessagePack map width cleanup model, original type unknown (first)](../research/work-items/RE-001-i3906-rmp-map-widths/records.json) | `0x30118d0..0x3011939` | rustc 1.95.0 ThinLTO unplaced compiler section | 87/105 (82.86%) |
+| [MessagePack map width cleanup model, original type unknown (first)](../research/work-items/RE-001-i3906-rmp-map-widths/records.json) | `0x3011b20..0x3011b89` | rustc 1.95.0 ThinLTO unplaced compiler section | 87/105 (82.86%) |
+| [MessagePack map width cleanup model, original type unknown (first)](../research/work-items/RE-001-i3906-rmp-map-widths/records.json) | `0x3011b90..0x3011bf5` | rustc 1.95.0 ThinLTO unplaced compiler section | 83/101 (82.18%) |
+| [MessagePack map width cleanup model, original type unknown (first)](../research/work-items/RE-001-i3906-rmp-map-widths/records.json) | `0x3014250..0x30142b5` | rustc 1.95.0 ThinLTO unplaced compiler section | 83/101 (82.18%) |
+| [MessagePack map width cleanup model, original type unknown (first)](../research/work-items/RE-001-i3906-rmp-map-widths/records.json) | `0x3014bb0..0x3014c19` | rustc 1.95.0 ThinLTO unplaced compiler section | 87/105 (82.86%) |
+| [MessagePack map width cleanup model, original type unknown (first)](../research/work-items/RE-001-i3906-rmp-map-widths/records.json) | `0x3015160..0x30151c9` | rustc 1.95.0 ThinLTO unplaced compiler section | 87/105 (82.86%) |
+| [MessagePack map width cleanup model, original type unknown (first)](../research/work-items/RE-001-i3906-rmp-map-widths/records.json) | `0x3015800..0x3015869` | rustc 1.95.0 ThinLTO unplaced compiler section | 87/105 (82.86%) |
+| [MessagePack map width cleanup model, original type unknown (first)](../research/work-items/RE-001-i3906-rmp-map-widths/records.json) | `0x3017120..0x3017189` | rustc 1.95.0 ThinLTO unplaced compiler section | 88/105 (83.81%) |
+| [MessagePack map width cleanup model, original type unknown (first)](../research/work-items/RE-001-i3906-rmp-map-widths/records.json) | `0x30174c0..0x3017529` | rustc 1.95.0 ThinLTO unplaced compiler section | 88/105 (83.81%) |
+| [MessagePack map width cleanup model, original type unknown (first)](../research/work-items/RE-001-i3906-rmp-map-widths/records.json) | `0x301a160..0x301a1c5` | rustc 1.95.0 ThinLTO unplaced compiler section | 84/101 (83.17%) |
+| [MessagePack map width cleanup model, original type unknown (first)](../research/work-items/RE-001-i3906-rmp-map-widths/records.json) | `0x301d020..0x301d085` | rustc 1.95.0 ThinLTO unplaced compiler section | 84/101 (83.17%) |
+| [MessagePack map width cleanup model, original type unknown (first)](../research/work-items/RE-001-i3906-rmp-map-widths/records.json) | `0x301f470..0x301f4d5` | rustc 1.95.0 ThinLTO unplaced compiler section | 84/101 (83.17%) |
+| [MessagePack map width cleanup model, original type unknown (first)](../research/work-items/RE-001-i3906-rmp-map-widths/records.json) | `0x3020d30..0x3020d95` | rustc 1.95.0 ThinLTO unplaced compiler section | 84/101 (83.17%) |
+| [MessagePack map width cleanup model, original type unknown (first)](../research/work-items/RE-001-i3906-rmp-map-widths/records.json) | `0x3021010..0x3021079` | rustc 1.95.0 ThinLTO unplaced compiler section | 88/105 (83.81%) |
+| [MessagePack map width cleanup model, original type unknown (first)](../research/work-items/RE-001-i3906-rmp-map-widths/records.json) | `0x3022010..0x3022075` | rustc 1.95.0 ThinLTO unplaced compiler section | 84/101 (83.17%) |
+| [MessagePack map width cleanup model, original type unknown (first)](../research/work-items/RE-001-i3906-rmp-map-widths/records.json) | `0x3022380..0x30223e9` | rustc 1.95.0 ThinLTO unplaced compiler section | 88/105 (83.81%) |
+| [MessagePack map width cleanup model, original type unknown (first)](../research/work-items/RE-001-i3906-rmp-map-widths/records.json) | `0x3022ec0..0x3022f25` | rustc 1.95.0 ThinLTO unplaced compiler section | 84/101 (83.17%) |
+| [MessagePack map width cleanup model, original type unknown (first)](../research/work-items/RE-001-i3906-rmp-map-widths/records.json) | `0x3023290..0x30232f9` | rustc 1.95.0 ThinLTO unplaced compiler section | 88/105 (83.81%) |
 | [l1/utils rmp_blake3 (l1/src/utils.rs:28:43)](../research/work-items/RE-010-node115-l1-shared-hash-byte-matches/records.json) | `0x38d2920..0x38d2af8` | first-party clean-room rebuild | 410/472 (86.86%) |
 | [l1/utils rmp_blake3 (l1/src/utils.rs:28:43)](../research/work-items/RE-010-i3914-l1-shared-relocations-wave1/comparison.json) | `0x38d2b00..0x38d2cd8` | first-party clean-room rebuild | 461/472 (97.67%) |
 | [l1/utils rmp_keccak256 (l1/src/utils.rs:19:42)](../research/work-items/RE-010-node115-l1-shared-hash-byte-matches/records.json) | `0x38d2ce0..0x38d2ee5` | first-party clean-room rebuild | 463/517 (89.56%) |
@@ -140111,6 +140171,249 @@ Of 135,313 node #115 unwind-index entries, 125,214 start at the address of a com
 | [Rust switch for 0x3bd1110](../research/work-items/RE-001-node115-rust-vendor-switch-rodata/records.json) | `.rodata` | `0x7b23f4..0x7b246c` | rustc 1.95.0 PC32 cells at #115 VAs | 120/120 (100.00%) | 0 |
 | [Rust switch for 0x5171440](../research/work-items/RE-001-node115-rust-vendor-switch-rodata/records.json) | `.rodata` | `0x91c6a4..0x91c71c` | rustc 1.95.0 PC32 cells at #115 VAs | 120/120 (100.00%) | 0 |
 | [Rust switch for 0x5171cc0](../research/work-items/RE-001-node115-rust-vendor-switch-rodata/records.json) | `.rodata` | `0x91c774..0x91c7ec` | rustc 1.95.0 PC32 cells at #115 VAs | 120/120 (100.00%) | 0 |
+| [Rust switch for 0x187d2a0](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x4ad0ec..0x4ad108` | rustc 1.95.0 PC32 cells at #115 VAs | 28/28 (100.00%) | 0 |
+| [Rust switch for 0x187e4d0](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x4ad290..0x4ad2ac` | rustc 1.95.0 PC32 cells at #115 VAs | 28/28 (100.00%) | 0 |
+| [Rust switch for 0x1880050](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x4ad5bc..0x4ad5d8` | rustc 1.95.0 PC32 cells at #115 VAs | 28/28 (100.00%) | 0 |
+| [Rust switch for 0x1882e50](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x4ad8e8..0x4ad904` | rustc 1.95.0 PC32 cells at #115 VAs | 28/28 (100.00%) | 0 |
+| [Rust switch for 0x18837f0](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x4ada00..0x4ada1c` | rustc 1.95.0 PC32 cells at #115 VAs | 28/28 (100.00%) | 0 |
+| [Rust switch for 0x1884620](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x4adb34..0x4adb50` | rustc 1.95.0 PC32 cells at #115 VAs | 28/28 (100.00%) | 0 |
+| [Rust switch for 0x18865d0](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x4ade60..0x4ade7c` | rustc 1.95.0 PC32 cells at #115 VAs | 28/28 (100.00%) | 0 |
+| [Rust switch for 0x18866e0](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x4ade7c..0x4ade98` | rustc 1.95.0 PC32 cells at #115 VAs | 28/28 (100.00%) | 0 |
+| [Rust switch for 0x18874a0](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x4adf78..0x4adf94` | rustc 1.95.0 PC32 cells at #115 VAs | 28/28 (100.00%) | 0 |
+| [Rust switch for 0x1888390](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x4ae090..0x4ae0ac` | rustc 1.95.0 PC32 cells at #115 VAs | 28/28 (100.00%) | 0 |
+| [Rust switch for 0x1889ab0](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x4ae330..0x4ae34c` | rustc 1.95.0 PC32 cells at #115 VAs | 28/28 (100.00%) | 0 |
+| [Rust switch for 0x188b640](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x4ae5b4..0x4ae5d0` | rustc 1.95.0 PC32 cells at #115 VAs | 28/28 (100.00%) | 0 |
+| [Rust switch for 0x188bc90](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x4ae6b0..0x4ae6cc` | rustc 1.95.0 PC32 cells at #115 VAs | 28/28 (100.00%) | 0 |
+| [Rust switch for 0x188be30](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x4ae6cc..0x4ae6e8` | rustc 1.95.0 PC32 cells at #115 VAs | 28/28 (100.00%) | 0 |
+| [Rust switch for 0x188dcc0](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x4aeabc..0x4aead8` | rustc 1.95.0 PC32 cells at #115 VAs | 28/28 (100.00%) | 0 |
+| [Rust switch for 0x188f210](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x4aecd0..0x4aecec` | rustc 1.95.0 PC32 cells at #115 VAs | 28/28 (100.00%) | 0 |
+| [Rust switch for 0x1890970](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x4aef8c..0x4aefa8` | rustc 1.95.0 PC32 cells at #115 VAs | 28/28 (100.00%) | 0 |
+| [Rust switch for 0x1891600](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x4af0a4..0x4af0c0` | rustc 1.95.0 PC32 cells at #115 VAs | 28/28 (100.00%) | 0 |
+| [Rust switch for 0x18955a0](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x4af638..0x4af654` | rustc 1.95.0 PC32 cells at #115 VAs | 28/28 (100.00%) | 0 |
+| [Rust switch for 0x18960f0](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x4af6e0..0x4af6fc` | rustc 1.95.0 PC32 cells at #115 VAs | 28/28 (100.00%) | 0 |
+| [Rust switch for 0x1898640](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x4afa0c..0x4afa28` | rustc 1.95.0 PC32 cells at #115 VAs | 28/28 (100.00%) | 0 |
+| [Rust switch for 0x1c5ebc0](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x5cd348..0x5cd378` | rustc 1.95.0 PC32 cells at #115 VAs | 48/48 (100.00%) | 0 |
+| [Rust switch for 0x34adb60](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x797ba0..0x797bd0` | rustc 1.95.0 PC32 cells at #115 VAs | 48/48 (100.00%) | 0 |
+| [Rust switch for 0x36df470](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x79c160..0x79c190` | rustc 1.95.0 PC32 cells at #115 VAs | 48/48 (100.00%) | 0 |
+| [Rust switch for 0x4851ff0](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x7f2fa0..0x7f2fbc` | rustc 1.95.0 PC32 cells at #115 VAs | 28/28 (100.00%) | 0 |
+| [Rust switch for 0x4853170](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x7f3144..0x7f3160` | rustc 1.95.0 PC32 cells at #115 VAs | 28/28 (100.00%) | 0 |
+| [Rust switch for 0x4854b10](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x7f341c..0x7f3438` | rustc 1.95.0 PC32 cells at #115 VAs | 28/28 (100.00%) | 0 |
+| [Rust switch for 0x48578a0](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x7f3764..0x7f3780` | rustc 1.95.0 PC32 cells at #115 VAs | 28/28 (100.00%) | 0 |
+| [Rust switch for 0x4859020](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x7f39b0..0x7f39cc` | rustc 1.95.0 PC32 cells at #115 VAs | 28/28 (100.00%) | 0 |
+| [Rust switch for 0x485b040](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x7f3cdc..0x7f3cf8` | rustc 1.95.0 PC32 cells at #115 VAs | 28/28 (100.00%) | 0 |
+| [Rust switch for 0x485bcd0](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x7f3dd8..0x7f3df4` | rustc 1.95.0 PC32 cells at #115 VAs | 28/28 (100.00%) | 0 |
+| [Rust switch for 0x485cbc0](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x7f3ef0..0x7f3f0c` | rustc 1.95.0 PC32 cells at #115 VAs | 28/28 (100.00%) | 0 |
+| [Rust switch for 0x485e3b0](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x7f41ac..0x7f41c8` | rustc 1.95.0 PC32 cells at #115 VAs | 28/28 (100.00%) | 0 |
+| [Rust switch for 0x485ff70](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x7f4430..0x7f444c` | rustc 1.95.0 PC32 cells at #115 VAs | 28/28 (100.00%) | 0 |
+| [Rust switch for 0x48605c0](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x7f452c..0x7f4548` | rustc 1.95.0 PC32 cells at #115 VAs | 28/28 (100.00%) | 0 |
+| [Rust switch for 0x4860760](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x7f4548..0x7f4564` | rustc 1.95.0 PC32 cells at #115 VAs | 28/28 (100.00%) | 0 |
+| [Rust switch for 0x4863a20](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x7f4b14..0x7f4b30` | rustc 1.95.0 PC32 cells at #115 VAs | 28/28 (100.00%) | 0 |
+| [Rust switch for 0x48651b0](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x7f4dd0..0x7f4dec` | rustc 1.95.0 PC32 cells at #115 VAs | 28/28 (100.00%) | 0 |
+| [Rust switch for 0x48696f0](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x7f540c..0x7f5428` | rustc 1.95.0 PC32 cells at #115 VAs | 28/28 (100.00%) | 0 |
+| [Rust switch for 0x4869c00](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x7f5460..0x7f547c` | rustc 1.95.0 PC32 cells at #115 VAs | 28/28 (100.00%) | 0 |
+| [Rust switch for 0x486a750](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x7f5508..0x7f5524` | rustc 1.95.0 PC32 cells at #115 VAs | 28/28 (100.00%) | 0 |
+| [Rust switch for 0x486c650](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x7f57e0..0x7f57fc` | rustc 1.95.0 PC32 cells at #115 VAs | 28/28 (100.00%) | 0 |
+| [Rust switch for 0x486cb90](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x7f5834..0x7f5850` | rustc 1.95.0 PC32 cells at #115 VAs | 28/28 (100.00%) | 0 |
+| [Rust switch for 0x4c340e0](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x912f68..0x912f98` | rustc 1.95.0 PC32 cells at #115 VAs | 48/48 (100.00%) | 0 |
+| [Rust switch for 0x150c670](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x465714..0x465730` | rustc 1.95.0 PC32 cells at #115 VAs | 28/28 (100.00%) | 0 |
+| [Rust switch for 0x17410c0](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x47f510..0x47f52c` | rustc 1.95.0 PC32 cells at #115 VAs | 28/28 (100.00%) | 0 |
+| [Rust switch for 0x17e3120](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x4a5118..0x4a552c` | rustc 1.95.0 PC32 cells at #115 VAs | 1,044/1,044 (100.00%) | 0 |
+| [Rust switch for 0x187fee0](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x4ad584..0x4ad5a0` | rustc 1.95.0 PC32 cells at #115 VAs | 28/28 (100.00%) | 0 |
+| [Rust switch for 0x18884a0](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x4ae0ac..0x4ae0c8` | rustc 1.95.0 PC32 cells at #115 VAs | 28/28 (100.00%) | 0 |
+| [Rust switch for 0x18caef0](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x4bba58..0x4bbe24` | rustc 1.95.0 PC32 cells at #115 VAs | 972/972 (100.00%) | 0 |
+| [Rust switch for 0x18e7db0](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x4c3aec..0x4c3eb8` | rustc 1.95.0 PC32 cells at #115 VAs | 972/972 (100.00%) | 0 |
+| [Rust switch for 0x195b020](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x4e5ffc..0x4e63c8` | rustc 1.95.0 PC32 cells at #115 VAs | 972/972 (100.00%) | 0 |
+| [Rust switch for 0x19e2110](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x50cb78..0x50cf44` | rustc 1.95.0 PC32 cells at #115 VAs | 972/972 (100.00%) | 0 |
+| [Rust switch for 0x1a9b600](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x548884..0x54901c` | rustc 1.95.0 PC32 cells at #115 VAs | 1,944/1,944 (100.00%) | 0 |
+| [Rust switch for 0x1ab02f0](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x54eb50..0x54ef1c` | rustc 1.95.0 PC32 cells at #115 VAs | 972/972 (100.00%) | 0 |
+| [Rust switch for 0x1bd5ae0](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x5a6b1c..0x5a6ee8` | rustc 1.95.0 PC32 cells at #115 VAs | 972/972 (100.00%) | 0 |
+| [Rust switch for 0x1c09020](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x5b5000..0x5b53cc` | rustc 1.95.0 PC32 cells at #115 VAs | 972/972 (100.00%) | 0 |
+| [Rust switch for 0x1df0d80](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x5cf968..0x5cf9ec` | rustc 1.95.0 PC32 cells at #115 VAs | 132/132 (100.00%) | 0 |
+| [Rust switch for 0x1e79950](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x5d049c..0x5d051c` | rustc 1.95.0 PC32 cells at #115 VAs | 128/128 (100.00%) | 0 |
+| [Rust switch for 0x1e8fbd0](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x5d0664..0x5d0678` | rustc 1.95.0 PC32 cells at #115 VAs | 20/20 (100.00%) | 0 |
+| [Rust switch for 0x1f022a0](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x5d13b8..0x5d1430` | rustc 1.95.0 PC32 cells at #115 VAs | 120/120 (100.00%) | 0 |
+| [Rust switch for 0x1fc1ae0](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x5d9890..0x5d98e8` | rustc 1.95.0 PC32 cells at #115 VAs | 88/88 (100.00%) | 0 |
+| [Rust switch for 0x1fe6bc0](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x5db6f8..0x5db78c` | rustc 1.95.0 PC32 cells at #115 VAs | 148/148 (100.00%) | 0 |
+| [Rust switch for 0x211c6e0](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x5e1030..0x5e106c` | rustc 1.95.0 PC32 cells at #115 VAs | 60/60 (100.00%) | 0 |
+| [Rust switch for 0x2741f50](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x5f4a74..0x5f4ab8` | rustc 1.95.0 PC32 cells at #115 VAs | 68/68 (100.00%) | 0 |
+| [Rust switch for 0x27432d0](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x5f4bd8..0x5f4c34` | rustc 1.95.0 PC32 cells at #115 VAs | 92/92 (100.00%) | 0 |
+| [Rust switch for 0x2867270](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x5f8374..0x5f83d0` | rustc 1.95.0 PC32 cells at #115 VAs | 92/92 (100.00%) | 0 |
+| [Rust switch for 0x286a1b0](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x5f86e4..0x5f873c` | rustc 1.95.0 PC32 cells at #115 VAs | 88/88 (100.00%) | 0 |
+| [Rust switch for 0x2942e20](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x5fe0f8..0x5fe17c` | rustc 1.95.0 PC32 cells at #115 VAs | 132/132 (100.00%) | 0 |
+| [Rust switch for 0x29ecca0](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x600e44..0x600e60` | rustc 1.95.0 PC32 cells at #115 VAs | 28/28 (100.00%) | 0 |
+| [Rust switch for 0x2f68710](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x64e328..0x64e73c` | rustc 1.95.0 PC32 cells at #115 VAs | 1,044/1,044 (100.00%) | 0 |
+| [Rust switch for 0x30273d0](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x659474..0x659490` | rustc 1.95.0 PC32 cells at #115 VAs | 28/28 (100.00%) | 0 |
+| [Rust switch for 0x30f2310](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x693c90..0x69405c` | rustc 1.95.0 PC32 cells at #115 VAs | 972/972 (100.00%) | 0 |
+| [Rust switch for 0x312a930](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x6a4488..0x6a4c20` | rustc 1.95.0 PC32 cells at #115 VAs | 1,944/1,944 (100.00%) | 0 |
+| [Rust switch for 0x314c3c0](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x6afad4..0x6afea0` | rustc 1.95.0 PC32 cells at #115 VAs | 972/972 (100.00%) | 0 |
+| [Rust switch for 0x3176450](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x6bab10..0x6baedc` | rustc 1.95.0 PC32 cells at #115 VAs | 972/972 (100.00%) | 0 |
+| [Rust switch for 0x31bd510](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x6cfe0c..0x6d01d8` | rustc 1.95.0 PC32 cells at #115 VAs | 972/972 (100.00%) | 0 |
+| [Rust switch for 0x31dfa30](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x6d9b98..0x6d9f64` | rustc 1.95.0 PC32 cells at #115 VAs | 972/972 (100.00%) | 0 |
+| [Rust switch for 0x31f91f0](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x6e1430..0x6e17fc` | rustc 1.95.0 PC32 cells at #115 VAs | 972/972 (100.00%) | 0 |
+| [Rust switch for 0x3224a30](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x6ef6fc..0x6efac8` | rustc 1.95.0 PC32 cells at #115 VAs | 972/972 (100.00%) | 0 |
+| [Rust switch for 0x32bcba0](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x71c418..0x71c7e4` | rustc 1.95.0 PC32 cells at #115 VAs | 972/972 (100.00%) | 0 |
+| [Rust switch for 0x342c8a0](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x77d2a0..0x77d324` | rustc 1.95.0 PC32 cells at #115 VAs | 132/132 (100.00%) | 0 |
+| [Rust switch for 0x349b3f0](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x7918d0..0x791954` | rustc 1.95.0 PC32 cells at #115 VAs | 132/132 (100.00%) | 0 |
+| [Rust switch for 0x3659590](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x7985d8..0x798634` | rustc 1.95.0 PC32 cells at #115 VAs | 92/92 (100.00%) | 0 |
+| [Rust switch for 0x3965b80](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x7a4990..0x7a4a24` | rustc 1.95.0 PC32 cells at #115 VAs | 148/148 (100.00%) | 0 |
+| [Rust switch for 0x3bcf290](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x7b212c..0x7b2188` | rustc 1.95.0 PC32 cells at #115 VAs | 92/92 (100.00%) | 0 |
+| [Rust switch for 0x3bd1b10](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x7b24c4..0x7b251c` | rustc 1.95.0 PC32 cells at #115 VAs | 88/88 (100.00%) | 0 |
+| [Rust switch for 0x3d580a0](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x7bcdf4..0x7bce10` | rustc 1.95.0 PC32 cells at #115 VAs | 28/28 (100.00%) | 0 |
+| [Rust switch for 0x3f8cf60](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x7bf620..0x7bf6b4` | rustc 1.95.0 PC32 cells at #115 VAs | 148/148 (100.00%) | 0 |
+| [Rust switch for 0x3f916f0](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x7bf6b4..0x7bf6d8` | rustc 1.95.0 PC32 cells at #115 VAs | 36/36 (100.00%) | 0 |
+| [Rust switch for 0x3f95a00](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x7bf6d8..0x7bf6f4` | rustc 1.95.0 PC32 cells at #115 VAs | 28/28 (100.00%) | 0 |
+| [Rust switch for 0x3f973f0](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x7bf6f4..0x7bf718` | rustc 1.95.0 PC32 cells at #115 VAs | 36/36 (100.00%) | 0 |
+| [Rust switch for 0x3f98e30](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x7bf718..0x7bf72c` | rustc 1.95.0 PC32 cells at #115 VAs | 20/20 (100.00%) | 0 |
+| [Rust switch for 0x3fa4bf0](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x7bf72c..0x7bf744` | rustc 1.95.0 PC32 cells at #115 VAs | 24/24 (100.00%) | 0 |
+| [Rust switch for 0x3fa6940](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x7bf744..0x7bf7a4` | rustc 1.95.0 PC32 cells at #115 VAs | 96/96 (100.00%) | 0 |
+| [Rust switch for 0x3fe5fa0](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x7bfd78..0x7bfd8c` | rustc 1.95.0 PC32 cells at #115 VAs | 20/20 (100.00%) | 0 |
+| [Rust switch for 0x4010050](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x7bff28..0x7bff3c` | rustc 1.95.0 PC32 cells at #115 VAs | 20/20 (100.00%) | 0 |
+| [Rust switch for 0x4016510](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x7bff3c..0x7bff50` | rustc 1.95.0 PC32 cells at #115 VAs | 20/20 (100.00%) | 0 |
+| [Rust switch for 0x4023a40](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x7c00c0..0x7c00d4` | rustc 1.95.0 PC32 cells at #115 VAs | 20/20 (100.00%) | 0 |
+| [Rust switch for 0x4024250](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x7c00d4..0x7c00e8` | rustc 1.95.0 PC32 cells at #115 VAs | 20/20 (100.00%) | 0 |
+| [Rust switch for 0x402bf20](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x7c0168..0x7c017c` | rustc 1.95.0 PC32 cells at #115 VAs | 20/20 (100.00%) | 0 |
+| [Rust switch for 0x402e7c0](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x7c01c0..0x7c01d8` | rustc 1.95.0 PC32 cells at #115 VAs | 24/24 (100.00%) | 0 |
+| [Rust switch for 0x404ffb0](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x7c0380..0x7c03c0` | rustc 1.95.0 PC32 cells at #115 VAs | 64/64 (100.00%) | 0 |
+| [Rust switch for 0x4055440](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x7c0478..0x7c048c` | rustc 1.95.0 PC32 cells at #115 VAs | 20/20 (100.00%) | 0 |
+| [Rust switch for 0x4071c00](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x7c085c..0x7c08dc` | rustc 1.95.0 PC32 cells at #115 VAs | 128/128 (100.00%) | 0 |
+| [Rust switch for 0x4075090](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x7c090c..0x7c0920` | rustc 1.95.0 PC32 cells at #115 VAs | 20/20 (100.00%) | 0 |
+| [Rust switch for 0x409c990](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x7c0d50..0x7c0d88` | rustc 1.95.0 PC32 cells at #115 VAs | 56/56 (100.00%) | 0 |
+| [Rust switch for 0x40c4210](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x7c0ff8..0x7c100c` | rustc 1.95.0 PC32 cells at #115 VAs | 20/20 (100.00%) | 0 |
+| [Rust switch for 0x40cf020](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x7c1134..0x7c1148` | rustc 1.95.0 PC32 cells at #115 VAs | 20/20 (100.00%) | 0 |
+| [Rust switch for 0x40dc9d0](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x7c11c0..0x7c11d4` | rustc 1.95.0 PC32 cells at #115 VAs | 20/20 (100.00%) | 0 |
+| [Rust switch for 0x40e8150](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x7c1470..0x7c14e8` | rustc 1.95.0 PC32 cells at #115 VAs | 120/120 (100.00%) | 0 |
+| [Rust switch for 0x41004d0](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x7c1634..0x7c164c` | rustc 1.95.0 PC32 cells at #115 VAs | 24/24 (100.00%) | 0 |
+| [Rust switch for 0x4106b30](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x7c164c..0x7c1674` | rustc 1.95.0 PC32 cells at #115 VAs | 40/40 (100.00%) | 0 |
+| [Rust switch for 0x4232720](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x7c7bac..0x7c7bc8` | rustc 1.95.0 PC32 cells at #115 VAs | 28/28 (100.00%) | 0 |
+| [Rust switch for 0x44492a0](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x7ccc8c..0x7cccd0` | rustc 1.95.0 PC32 cells at #115 VAs | 68/68 (100.00%) | 0 |
+| [Rust switch for 0x4775140](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x7e1488..0x7e14a4` | rustc 1.95.0 PC32 cells at #115 VAs | 28/28 (100.00%) | 0 |
+| [Rust switch for 0x47b2390](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x7e90e4..0x7e94f8` | rustc 1.95.0 PC32 cells at #115 VAs | 1,044/1,044 (100.00%) | 0 |
+| [Rust switch for 0x48549a0](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x7f33e4..0x7f3400` | rustc 1.95.0 PC32 cells at #115 VAs | 28/28 (100.00%) | 0 |
+| [Rust switch for 0x4858240](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x7f387c..0x7f3898` | rustc 1.95.0 PC32 cells at #115 VAs | 28/28 (100.00%) | 0 |
+| [Rust switch for 0x485af30](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x7f3cc0..0x7f3cdc` | rustc 1.95.0 PC32 cells at #115 VAs | 28/28 (100.00%) | 0 |
+| [Rust switch for 0x485ccd0](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x7f3f0c..0x7f3f28` | rustc 1.95.0 PC32 cells at #115 VAs | 28/28 (100.00%) | 0 |
+| [Rust switch for 0x4862570](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x7f491c..0x7f4938` | rustc 1.95.0 PC32 cells at #115 VAs | 28/28 (100.00%) | 0 |
+| [Rust switch for 0x4865e40](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x7f4ee8..0x7f4f04` | rustc 1.95.0 PC32 cells at #115 VAs | 28/28 (100.00%) | 0 |
+| [Rust switch for 0x48ca7f0](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x80e318..0x80e6e4` | rustc 1.95.0 PC32 cells at #115 VAs | 972/972 (100.00%) | 0 |
+| [Rust switch for 0x48cdcf0](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x80f9e0..0x80fdac` | rustc 1.95.0 PC32 cells at #115 VAs | 972/972 (100.00%) | 0 |
+| [Rust switch for 0x49cf0f0](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x85d0bc..0x85d488` | rustc 1.95.0 PC32 cells at #115 VAs | 972/972 (100.00%) | 0 |
+| [Rust switch for 0x49edd20](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x865164..0x865530` | rustc 1.95.0 PC32 cells at #115 VAs | 972/972 (100.00%) | 0 |
+| [Rust switch for 0x4a576b0](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x883554..0x883920` | rustc 1.95.0 PC32 cells at #115 VAs | 972/972 (100.00%) | 0 |
+| [Rust switch for 0x4ac6740](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x8a452c..0x8a48f8` | rustc 1.95.0 PC32 cells at #115 VAs | 972/972 (100.00%) | 0 |
+| [Rust switch for 0x4b93fc0](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x8e1be0..0x8e1fac` | rustc 1.95.0 PC32 cells at #115 VAs | 972/972 (100.00%) | 0 |
+| [Rust switch for 0x4b9ad80](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x8e4514..0x8e4cac` | rustc 1.95.0 PC32 cells at #115 VAs | 1,944/1,944 (100.00%) | 0 |
+| [Rust switch for 0x4bf3dc0](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x901084..0x901450` | rustc 1.95.0 PC32 cells at #115 VAs | 972/972 (100.00%) | 0 |
+| [Rust switch for 0x4e4dcb0](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x918040..0x91805c` | rustc 1.95.0 PC32 cells at #115 VAs | 28/28 (100.00%) | 0 |
+| [Rust switch for 0x568ed50](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x92ccc8..0x92cd20` | rustc 1.95.0 PC32 cells at #115 VAs | 88/88 (100.00%) | 0 |
+| [Rust switch for 0x1bdd100](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x5a9180..0x5a9970` | rustc 1.95.0 PC32 cells at #115 VAs | 2,032/2,032 (100.00%) | 0 |
+| [Rust switch for 0x32ab7a0](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x716ca8..0x717498` | rustc 1.95.0 PC32 cells at #115 VAs | 2,032/2,032 (100.00%) | 0 |
+| [Rust switch for 0x4ac1940](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x8a2e0c..0x8a35fc` | rustc 1.95.0 PC32 cells at #115 VAs | 2,032/2,032 (100.00%) | 0 |
+| [Rust switch for 0x1828aa0](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x4ab6d4..0x4ab704` | rustc 1.95.0 PC32 cells at #115 VAs | 48/48 (100.00%) | 0 |
+| [Rust switch for 0x190be40](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x4ce320..0x4cea80` | rustc 1.95.0 PC32 cells at #115 VAs | 1,888/1,888 (100.00%) | 0 |
+| [Rust switch for 0x1963dd0](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x4e9518..0x4e9d40` | rustc 1.95.0 PC32 cells at #115 VAs | 2,088/2,088 (100.00%) | 0 |
+| [Rust switch for 0x1981140](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x4f1df0..0x4f2564` | rustc 1.95.0 PC32 cells at #115 VAs | 1,908/1,908 (100.00%) | 0 |
+| [Rust switch for 0x1e82f80](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x5d05ec..0x5d0610` | rustc 1.95.0 PC32 cells at #115 VAs | 36/36 (100.00%) | 0 |
+| [Rust switch for 0x1ea7ad0](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x5d0884..0x5d0904` | rustc 1.95.0 PC32 cells at #115 VAs | 128/128 (100.00%) | 0 |
+| [Rust switch for 0x1ef6530](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x5d1100..0x5d1140` | rustc 1.95.0 PC32 cells at #115 VAs | 64/64 (100.00%) | 0 |
+| [Rust switch for 0x2097210](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x5de3c0..0x5de468` | rustc 1.95.0 PC32 cells at #115 VAs | 168/168 (100.00%) | 0 |
+| [Rust switch for 0x20affa0](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x5deaac..0x5deb98` | rustc 1.95.0 PC32 cells at #115 VAs | 236/236 (100.00%) | 0 |
+| [Rust switch for 0x20f4fe0](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x5e00a0..0x5e018c` | rustc 1.95.0 PC32 cells at #115 VAs | 236/236 (100.00%) | 0 |
+| [Rust switch for 0x2115190](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x5e0cc4..0x5e0d6c` | rustc 1.95.0 PC32 cells at #115 VAs | 168/168 (100.00%) | 0 |
+| [Rust switch for 0x2fae990](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x6547b0..0x6547e0` | rustc 1.95.0 PC32 cells at #115 VAs | 48/48 (100.00%) | 0 |
+| [Rust switch for 0x3268db0](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x7017ac..0x701f0c` | rustc 1.95.0 PC32 cells at #115 VAs | 1,888/1,888 (100.00%) | 0 |
+| [Rust switch for 0x3334230](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x73e58c..0x73ed00` | rustc 1.95.0 PC32 cells at #115 VAs | 1,908/1,908 (100.00%) | 0 |
+| [Rust switch for 0x333d850](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x74167c..0x741ea4` | rustc 1.95.0 PC32 cells at #115 VAs | 2,088/2,088 (100.00%) | 0 |
+| [Rust switch for 0x39aef60](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x7a58f8..0x7a59e4` | rustc 1.95.0 PC32 cells at #115 VAs | 236/236 (100.00%) | 0 |
+| [Rust switch for 0x3a200c0](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x7a7cf4..0x7a7de0` | rustc 1.95.0 PC32 cells at #115 VAs | 236/236 (100.00%) | 0 |
+| [Rust switch for 0x3a2a3c0](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x7a808c..0x7a8134` | rustc 1.95.0 PC32 cells at #115 VAs | 168/168 (100.00%) | 0 |
+| [Rust switch for 0x3a4a5a0](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x7a8998..0x7a8a40` | rustc 1.95.0 PC32 cells at #115 VAs | 168/168 (100.00%) | 0 |
+| [Rust switch for 0x3fd9320](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x7bfa58..0x7bfa98` | rustc 1.95.0 PC32 cells at #115 VAs | 64/64 (100.00%) | 0 |
+| [Rust switch for 0x3fe8df0](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x7bfd8c..0x7bfdb0` | rustc 1.95.0 PC32 cells at #115 VAs | 36/36 (100.00%) | 0 |
+| [Rust switch for 0x40c6990](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x7c102c..0x7c10ac` | rustc 1.95.0 PC32 cells at #115 VAs | 128/128 (100.00%) | 0 |
+| [Rust switch for 0x44fefb0](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x7d0300..0x7d0384` | rustc 1.95.0 PC32 cells at #115 VAs | 132/132 (100.00%) | 0 |
+| [Rust switch for 0x4801eb0](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x7f1594..0x7f15c4` | rustc 1.95.0 PC32 cells at #115 VAs | 48/48 (100.00%) | 0 |
+| [Rust switch for 0x48beb10](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x80a6a4..0x80ae18` | rustc 1.95.0 PC32 cells at #115 VAs | 1,908/1,908 (100.00%) | 0 |
+| [Rust switch for 0x48f5720](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x81d7f8..0x81df58` | rustc 1.95.0 PC32 cells at #115 VAs | 1,888/1,888 (100.00%) | 0 |
+| [Rust switch for 0x4a27130](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x873bd0..0x8743f8` | rustc 1.95.0 PC32 cells at #115 VAs | 2,088/2,088 (100.00%) | 0 |
+| [Rust switch for 0x56df2e0](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x92dfcc..0x92e0b8` | rustc 1.95.0 PC32 cells at #115 VAs | 236/236 (100.00%) | 0 |
+| [Rust switch for 0x570e760](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x92eca8..0x92ed50` | rustc 1.95.0 PC32 cells at #115 VAs | 168/168 (100.00%) | 0 |
+| [Rust switch for 0x2866720](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x5f8234..0x5f82bc` | rustc 1.95.0 PC32 cells at #115 VAs | 136/136 (100.00%) | 0 |
+| [Rust switch for 0x323d8d0](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x6f5ab0..0x6f623c` | rustc 1.95.0 PC32 cells at #115 VAs | 1,932/1,932 (100.00%) | 0 |
+| [Rust switch for 0x3bce460](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x7b1f64..0x7b1fec` | rustc 1.95.0 PC32 cells at #115 VAs | 136/136 (100.00%) | 0 |
+| [Rust switch for 0x18149a0](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x4ab5c0..0x4ab600` | rustc 1.95.0 PC32 cells at #115 VAs | 64/64 (100.00%) | 0 |
+| [Rust switch for 0x1bbe3f0](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x59e2a8..0x59ea4c` | rustc 1.95.0 PC32 cells at #115 VAs | 1,956/1,956 (100.00%) | 0 |
+| [Rust switch for 0x1f2a190](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x5d1744..0x5d1784` | rustc 1.95.0 PC32 cells at #115 VAs | 64/64 (100.00%) | 0 |
+| [Rust switch for 0x2f99960](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x65469c..0x6546dc` | rustc 1.95.0 PC32 cells at #115 VAs | 64/64 (100.00%) | 0 |
+| [Rust switch for 0x30b6530](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x682cc8..0x68346c` | rustc 1.95.0 PC32 cells at #115 VAs | 1,956/1,956 (100.00%) | 0 |
+| [Rust switch for 0x404d1a0](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x7c0340..0x7c0380` | rustc 1.95.0 PC32 cells at #115 VAs | 64/64 (100.00%) | 0 |
+| [Rust switch for 0x47ec1b0](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x7f1480..0x7f14c0` | rustc 1.95.0 PC32 cells at #115 VAs | 64/64 (100.00%) | 0 |
+| [Rust switch for 0x489a2f0](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x7ff238..0x7ff9dc` | rustc 1.95.0 PC32 cells at #115 VAs | 1,956/1,956 (100.00%) | 0 |
+| [Rust switch for 0x1828750](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x4ab67c..0x4ab6d4` | rustc 1.95.0 PC32 cells at #115 VAs | 88/88 (100.00%) | 0 |
+| [Rust switch for 0x190d4f0](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x4cea80..0x4cf228` | rustc 1.95.0 PC32 cells at #115 VAs | 1,960/1,960 (100.00%) | 0 |
+| [Rust switch for 0x19271c0](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x4d642c..0x4d6bdc` | rustc 1.95.0 PC32 cells at #115 VAs | 1,968/1,968 (100.00%) | 0 |
+| [Rust switch for 0x1e806a0](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x5d05c0..0x5d05ec` | rustc 1.95.0 PC32 cells at #115 VAs | 44/44 (100.00%) | 0 |
+| [Rust switch for 0x1f018a0](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x5d1320..0x5d13b8` | rustc 1.95.0 PC32 cells at #115 VAs | 152/152 (100.00%) | 0 |
+| [Rust switch for 0x27478b0](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x5f5474..0x5f5484` | rustc 1.95.0 PC32 cells at #115 VAs | 16/16 (100.00%) | 0 |
+| [Rust switch for 0x2fae640](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x654758..0x6547b0` | rustc 1.95.0 PC32 cells at #115 VAs | 88/88 (100.00%) | 0 |
+| [Rust switch for 0x309de10](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x67c1e4..0x67c98c` | rustc 1.95.0 PC32 cells at #115 VAs | 1,960/1,960 (100.00%) | 0 |
+| [Rust switch for 0x3171450](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x6ba368..0x6bab10` | rustc 1.95.0 PC32 cells at #115 VAs | 1,960/1,960 (100.00%) | 0 |
+| [Rust switch for 0x32e15c0](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x725424..0x725bd4` | rustc 1.95.0 PC32 cells at #115 VAs | 1,968/1,968 (100.00%) | 0 |
+| [Rust switch for 0x4064170](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x7c0748..0x7c07e0` | rustc 1.95.0 PC32 cells at #115 VAs | 152/152 (100.00%) | 0 |
+| [Rust switch for 0x40ca950](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x7c10d0..0x7c10fc` | rustc 1.95.0 PC32 cells at #115 VAs | 44/44 (100.00%) | 0 |
+| [Rust switch for 0x40e67b0](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x7c12f0..0x7c1470` | rustc 1.95.0 PC32 cells at #115 VAs | 384/384 (100.00%) | 0 |
+| [Rust switch for 0x410e000](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x7c16ec..0x7c1724` | rustc 1.95.0 PC32 cells at #115 VAs | 56/56 (100.00%) | 0 |
+| [Rust switch for 0x4801b00](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x7f153c..0x7f1594` | rustc 1.95.0 PC32 cells at #115 VAs | 88/88 (100.00%) | 0 |
+| [Rust switch for 0x4959f00](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x83c824..0x83cfcc` | rustc 1.95.0 PC32 cells at #115 VAs | 1,960/1,960 (100.00%) | 0 |
+| [Rust switch for 0x4a16c70](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x870e80..0x871628` | rustc 1.95.0 PC32 cells at #115 VAs | 1,960/1,960 (100.00%) | 0 |
+| [Rust switch for 0x4b76720](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x8d8734..0x8d8ee4` | rustc 1.95.0 PC32 cells at #115 VAs | 1,968/1,968 (100.00%) | 0 |
+| [Rust switch for 0x2743610](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x5f4c90..0x5f4ce4` | rustc 1.95.0 PC32 cells at #115 VAs | 84/84 (100.00%) | 0 |
+| [Rust switch for 0x3393070](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x75bf54..0x75c6d0` | rustc 1.95.0 PC32 cells at #115 VAs | 1,916/1,916 (100.00%) | 0 |
+| [Rust switch for 0x546fda0](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x925c40..0x925c94` | rustc 1.95.0 PC32 cells at #115 VAs | 84/84 (100.00%) | 0 |
+| [Rust switch for 0x1a13720](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x51d5d8..0x51d9a4` | rustc 1.95.0 PC32 cells at #115 VAs | 972/972 (100.00%) | 0 |
+| [Rust switch for 0x25dfb60](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x5f027c..0x5f0300` | rustc 1.95.0 PC32 cells at #115 VAs | 132/132 (100.00%) | 0 |
+| [Rust switch for 0x3fe1dc0](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x7bfca4..0x7bfd3c` | rustc 1.95.0 PC32 cells at #115 VAs | 152/152 (100.00%) | 0 |
+| [Rust switch for 0x405b0e0](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x7c04ec..0x7c066c` | rustc 1.95.0 PC32 cells at #115 VAs | 384/384 (100.00%) | 0 |
+| [Rust switch for 0x4072e60](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x7c08dc..0x7c090c` | rustc 1.95.0 PC32 cells at #115 VAs | 48/48 (100.00%) | 0 |
+| [Rust switch for 0x187c200](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x4ad044..0x4ad060` | rustc 1.95.0 PC32 cells at #115 VAs | 28/28 (100.00%) | 0 |
+| [Rust switch for 0x4850f00](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x7f2edc..0x7f2ef8` | rustc 1.95.0 PC32 cells at #115 VAs | 28/28 (100.00%) | 0 |
+| [Rust switch for 0x1702c60](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x47e12c..0x47e1b0` | rustc 1.95.0 PC32 cells at #115 VAs | 132/132 (100.00%) | 0 |
+| [Rust switch for 0x40fb430](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x7c1550..0x7c1618` | rustc 1.95.0 PC32 cells at #115 VAs | 200/200 (100.00%) | 0 |
+| [Rust switch for 0x17db620](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x4a3b58..0x4a3ba0` | rustc 1.95.0 PC32 cells at #115 VAs | 72/72 (100.00%) | 0 |
+| [Rust switch for 0x184c520](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x4ac32c..0x4ac360` | rustc 1.95.0 PC32 cells at #115 VAs | 52/52 (100.00%) | 0 |
+| [Rust switch for 0x22e2ab0](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x5e9ba8..0x5e9c28` | rustc 1.95.0 PC32 cells at #115 VAs | 128/128 (100.00%) | 0 |
+| [Rust switch for 0x2745480](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x5f5068..0x5f50e8` | rustc 1.95.0 PC32 cells at #115 VAs | 128/128 (100.00%) | 0 |
+| [Rust switch for 0x27458f0](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x5f50e8..0x5f5168` | rustc 1.95.0 PC32 cells at #115 VAs | 128/128 (100.00%) | 0 |
+| [Rust switch for 0x2745a50](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x5f5168..0x5f51e8` | rustc 1.95.0 PC32 cells at #115 VAs | 128/128 (100.00%) | 0 |
+| [Rust switch for 0x2746040](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x5f51e8..0x5f5284` | rustc 1.95.0 PC32 cells at #115 VAs | 156/156 (100.00%) | 0 |
+| [Rust switch for 0x2746cf0](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x5f5284..0x5f5320` | rustc 1.95.0 PC32 cells at #115 VAs | 156/156 (100.00%) | 0 |
+| [Rust switch for 0x2747080](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x5f5320..0x5f53bc` | rustc 1.95.0 PC32 cells at #115 VAs | 156/156 (100.00%) | 0 |
+| [Rust switch for 0x2d142b0](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x610084..0x6100b8` | rustc 1.95.0 PC32 cells at #115 VAs | 52/52 (100.00%) | 0 |
+| [Rust switch for 0x2d143d0](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x6100b8..0x6100ec` | rustc 1.95.0 PC32 cells at #115 VAs | 52/52 (100.00%) | 0 |
+| [Rust switch for 0x2f464c0](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x6473c8..0x647410` | rustc 1.95.0 PC32 cells at #115 VAs | 72/72 (100.00%) | 0 |
+| [Rust switch for 0x2fd2d50](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x6553d4..0x655408` | rustc 1.95.0 PC32 cells at #115 VAs | 52/52 (100.00%) | 0 |
+| [Rust switch for 0x32daf90](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x7235f0..0x723d5c` | rustc 1.95.0 PC32 cells at #115 VAs | 1,900/1,900 (100.00%) | 0 |
+| [Rust switch for 0x38b35f0](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x79e2d8..0x79e30c` | rustc 1.95.0 PC32 cells at #115 VAs | 52/52 (100.00%) | 0 |
+| [Rust switch for 0x38b3710](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x79e30c..0x79e340` | rustc 1.95.0 PC32 cells at #115 VAs | 52/52 (100.00%) | 0 |
+| [Rust switch for 0x3bde300](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x7b3288..0x7b3298` | rustc 1.95.0 PC32 cells at #115 VAs | 16/16 (100.00%) | 0 |
+| [Rust switch for 0x3bdede0](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x7b3318..0x7b3398` | rustc 1.95.0 PC32 cells at #115 VAs | 128/128 (100.00%) | 0 |
+| [Rust switch for 0x4458570](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x7ce2c0..0x7ce340` | rustc 1.95.0 PC32 cells at #115 VAs | 128/128 (100.00%) | 0 |
+| [Rust switch for 0x44589e0](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x7ce340..0x7ce3c0` | rustc 1.95.0 PC32 cells at #115 VAs | 128/128 (100.00%) | 0 |
+| [Rust switch for 0x4458b40](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x7ce3c0..0x7ce440` | rustc 1.95.0 PC32 cells at #115 VAs | 128/128 (100.00%) | 0 |
+| [Rust switch for 0x445d0d0](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x7ce814..0x7ce8b0` | rustc 1.95.0 PC32 cells at #115 VAs | 156/156 (100.00%) | 0 |
+| [Rust switch for 0x445dd80](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x7ce8b0..0x7ce94c` | rustc 1.95.0 PC32 cells at #115 VAs | 156/156 (100.00%) | 0 |
+| [Rust switch for 0x445e110](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x7ce94c..0x7ce9e8` | rustc 1.95.0 PC32 cells at #115 VAs | 156/156 (100.00%) | 0 |
+| [Rust switch for 0x47cfb20](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x7f0bc4..0x7f0c0c` | rustc 1.95.0 PC32 cells at #115 VAs | 72/72 (100.00%) | 0 |
+| [Rust switch for 0x4823ab0](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x7f2184..0x7f21b8` | rustc 1.95.0 PC32 cells at #115 VAs | 52/52 (100.00%) | 0 |
+| [Rust switch for 0x5176260](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x91d088..0x91d0bc` | rustc 1.95.0 PC32 cells at #115 VAs | 52/52 (100.00%) | 0 |
+| [Rust switch for 0x5ae8ae0](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x93ced4..0x93cf54` | rustc 1.95.0 PC32 cells at #115 VAs | 128/128 (100.00%) | 0 |
+| [Rust switch for 0x5ae8f50](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x93cf54..0x93cfd4` | rustc 1.95.0 PC32 cells at #115 VAs | 128/128 (100.00%) | 0 |
+| [Rust switch for 0x5ae90b0](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x93cfd4..0x93d070` | rustc 1.95.0 PC32 cells at #115 VAs | 156/156 (100.00%) | 0 |
+| [Rust switch for 0x5ae9d60](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x93d070..0x93d10c` | rustc 1.95.0 PC32 cells at #115 VAs | 156/156 (100.00%) | 0 |
+| [Rust switch for 0x2860430](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x5f7ab4..0x5f7b14` | rustc 1.95.0 PC32 cells at #115 VAs | 96/96 (100.00%) | 0 |
+| [Rust switch for 0x2867730](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x5f83d0..0x5f8454` | rustc 1.95.0 PC32 cells at #115 VAs | 132/132 (100.00%) | 0 |
+| [Rust switch for 0x3112830](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x69d6d4..0x69de5c` | rustc 1.95.0 PC32 cells at #115 VAs | 1,928/1,928 (100.00%) | 0 |
+| [Rust switch for 0x443e690](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x7cbfb4..0x7cc014` | rustc 1.95.0 PC32 cells at #115 VAs | 96/96 (100.00%) | 0 |
+| [Rust switch for 0x4447c70](../research/work-items/RE-001-node115-decoder-switch-rodata/records.json) | `.rodata` | `0x7ccb80..0x7ccc04` | rustc 1.95.0 PC32 cells at #115 VAs | 132/132 (100.00%) | 0 |
 | [scheduled-factor f64 table (79 entries)](../research/work-items/RE-015-node115-constants-table-data-identity/records.json) | `.rodata` | `0x4671d0..0x467448` | Rust 1.95.0 offline release harness | 632/632 (100.00%) | 0 |
 | [AwsName serde VARIANTS table (79 string slices)](../research/work-items/RE-015-node115-constants-table-data-identity/records.json) | `.data.rel.ro` | `0x63f8788..0x63f8c78` | Rust 1.95.0 offline release harness | 1,264/1,264 (100.00%) | 632 |
 
