@@ -1,0 +1,17 @@
+$ python3 research/work-items/RE-002-i3929-p12-trading-state-rematch/rebuild.py --build $TMPDIR/tsr --write
+{"by_code": 9, "by_literals": 72, "bytes": 46808, "checked_operands": 195, "distinct_bodies": 28, "first-party bytes": 41057, "first-party functions": 57, "functions": 81, "raw_equal": 42869, "recorded_operands": 852, "vendored-crates bytes": 5751, "vendored-crates functions": 24}
+rejected controls: {"changed code byte": true, "shorter extent": true, "other literal": true}
+registered functions, bytes: 81 46808
+$ python3 research/work-items/RE-002-i3929-p12-trading-state-rematch/rebuild.py --build $TMPDIR/tsr2
+build equals the stored result
+{"by_code": 9, "by_literals": 72, "bytes": 46808, "checked_operands": 195, "distinct_bodies": 28, "first-party bytes": 41057, "first-party functions": 57, "functions": 81, "raw_equal": 42869, "recorded_operands": 852, "vendored-crates bytes": 5751, "vendored-crates functions": 24}
+rejected controls: {"changed code byte": true, "shorter extent": true, "other literal": true}
+(rebased onto main, which had meanwhile registered 10 of the 81; the stored result is rebuilt against the new registry)
+$ python3 research/work-items/RE-002-i3929-p12-trading-state-rematch/rebuild.py --build $TMPDIR/tsr3 --write
+{"by_code": 9, "by_literals": 62, "bytes": 42684, "checked_operands": 178, "distinct_bodies": 25, "first-party bytes": 37860, "first-party functions": 50, "functions": 71, "raw_equal": 39053, "recorded_operands": 787, "vendored-crates bytes": 4824, "vendored-crates functions": 21}
+rejected controls: {"changed code byte": true, "shorter extent": true, "other literal": true}
+registered functions, bytes: 71 42684
+$ python3 research/work-items/RE-002-i3929-p12-trading-state-rematch/rebuild.py --build $TMPDIR/tsr4
+build equals the stored result
+{"by_code": 9, "by_literals": 62, "bytes": 42684, "checked_operands": 178, "distinct_bodies": 25, "first-party bytes": 37860, "first-party functions": 50, "functions": 71, "raw_equal": 39053, "recorded_operands": 787, "vendored-crates bytes": 4824, "vendored-crates functions": 21}
+rejected controls: {"changed code byte": true, "shorter extent": true, "other literal": true}

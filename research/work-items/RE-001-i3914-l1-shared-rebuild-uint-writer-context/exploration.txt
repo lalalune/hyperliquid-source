@@ -1,0 +1,14 @@
+Exploratory results retained without coverage or identity credit:
+- Direct public rmp write_uint wrapper on ordinary Vec: 710 bytes; function-pointer form 719 (O2 715). Neither has the native writer context.
+- Rebuilt existing token-pair harness with save-temps: its write_uint is 1909 bytes. Existing matched element/tuple results do not close this callee.
+- Minimal triple serializer build succeeded; it did not recover this parent.
+- Independent byte/width probe: 680 bytes with push, 775 with extend_from_slice; both rejected as codegen candidates.
+- Explicit ordinary-Vec parent with outlined width helpers: 299 bytes; fallible reserve paths absent. Rejected as the native failure-contract reconstruction.
+- Borrowed fallible Writer experiment: 642 bytes; owned Writer/reference experiment: 600 bytes; external-writer ThinLTO with address-taken public width functions: 1285 bytes.
+- Outlined width-wrapper parent with borrowed Writer: 645 bytes. External owned writer: 598 bytes. Extra Vec<u64> codegen-context probe: 650 bytes. The final minimal candidate is the retained, replayable 598-byte build.
+These temporary candidates are diagnostic leads, not replayable evidence inputs. Only the final candidate, raw body and focused checks are retained as permanent comparison proof. Original exploratory outputs remain in ignored work/w40/; no earlier packet was changed.
+Actual failures corrected before final checks:
+- Initial read assumed src/node115-event-context-id/src/lib.rs; actual path is lib.rs.
+- One address-taken generic function declaration failed E0308 on nested mutable-reference lifetimes; a static lifetime declaration fixed that exploratory build.
+- One generated exploratory source had an extra '=' before pub type; compilation failed and was corrected.
+- Initial replay's all-direct-call assertion rejected RIP-indirect allocator calls in enclosing serializers. Parent calls remain direct; the decoder now records caller RIP slots separately while extracting only the requested direct xrefs. No decoder error is treated as success.

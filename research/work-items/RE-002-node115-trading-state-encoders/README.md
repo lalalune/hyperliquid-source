@@ -7,16 +7,16 @@ addresses. The captured node was only read, never executed.
 ## Result
 
 `harness/l` is a Rust type library of the trading state with `Serialize` implementations. Compiled with rustc 1.95.0
-it gives bodies equal to 136 whole `.text` functions (68,287 bytes) outside their relocation fields. All are in
+it gives bodies equal to 160 whole `.text` functions (95,144 bytes) outside their relocation fields. All are in
 `scope.txt`, the 709 functions (444,524 bytes) assigned to this packet, and
 no other packet holds them. Functions of `scope.txt` that another packet registered first are left out, also where this source matches them.
 
 | Source of the body | Functions | Bytes |
 | --- | ---: | ---: |
-| `Serialize` of a type written in `harness/l` | 24 | 23,432 |
-| generic of serde, serde_json 1.0.154 or rmp-serde 1.3.0 | 112 | 44,855 |
+| `Serialize` of a type written in `harness/l` | 35 | 32,584 |
+| generic of serde, serde_json 1.0.154 or rmp-serde 1.3.0 | 125 | 62,560 |
 
-Raw equality is 64,014 of 68,287 bytes; the rest are relocation fields. The functions use 33 distinct compiled
+Raw equality is 89,006 of 95,144 bytes; the rest are relocation fields. The functions use 39 distinct compiled
 bodies. A body used for more than one address is marked as reused in `source_kind`.
 
 ## Origin of the source
@@ -28,12 +28,12 @@ Type names, field order and keys therefore come from the target, through that pa
 ## What counts as a match
 
 - Every byte outside the relocation fields is equal and the extent is a complete FDE.
-- Every string literal and jump table at a relocation equals the compiled one (139 operands checked).
-- The function is identified by its literals (24), by an accepted caller (1), or, for a library generic only, by
-  64 or more bytes of code (111). Such a generic makes no claim about its type arguments: its label says so,
+- Every string literal and jump table at a relocation equals the compiled one (183 operands checked).
+- The function is identified by its literals (34), by an accepted caller (2), or, for a library generic only, by
+  64 or more bytes of code (124). Such a generic makes no claim about its type arguments: its label says so,
   and it is registered under `foundation` with its dependency.
 
-The other 1,084 operands (calls, panic locations, vtables) are recorded and not checked. Several types can have the
+The other 1,554 operands (calls, panic locations, vtables) are recorded and not checked. Several types can have the
 same encoder; the label then names each of them. The component of a first-party type comes from `components.json`,
 which follows the neighbouring types of the same module where no earlier packet assigns one.
 
@@ -47,8 +47,21 @@ follows the encoders.
 
 ## Build configurations
 
-The bodies depend on how rustc divides the crate. `rebuild.py` uses 16, 10 and 24 codegen units, and 16 units with the
-`inline-maps` feature. Some functions match in only one of them, which says nothing about the layout of the original build.
+The bodies depend on how rustc divides the crate. `rebuild.py` builds the library with 16, 10 and 24 codegen units and 16 units with the
+`inline-maps` or the `probes` feature (below), and the same source as a binary crate (`l/src/one.rs`) with 16, 8 and 24 units. Some functions
+match in only one of them, which says nothing about the layout of the original build.
+
+The binary build matters for the encoders of `Level`, `PositionMap` and the pairs that hold them. They call
+`L1Map::eq`, which is in another codegen unit. In the target that call is direct (`e8`). rustc emits a direct call
+across codegen units only in an executable; in a library it calls through the GOT (`ff 15`), even with 2 units.
+This suggests that these types are compiled in the node binary crate, not in a library.
+
+The build with the `probes` feature adds `l/src/wrapped.rs`: newtypes whose names the target passes to
+`serialize_newtype_struct` at run time (`NonceSet`, `UnvalidatedCollection`, `SideMap`) and an enum with the seven
+names that one target writer stores. Their own encoders match nothing. With the module present rustc divides the crate
+differently, and one `collect_seq` instance of the JSON `TwapTracker` writer (`user_to_id_to_waiting`) then equals
+six target functions of 2,126 bytes. Without the module, with 10, 12, 16, 20 or 24 units, it does not. These six
+are matched by their code alone, as a library generic.
 
 ## Reproduce
 

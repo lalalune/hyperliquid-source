@@ -22,7 +22,7 @@ import struct
 import sys
 
 from equiv import DEPTH, HERE, ROOT, SHA, Compare, Image
-from owners import REVIEWED, Owners  # noqa: E402
+from owners import NAMED as OWN_NAMED, REVIEWED, Owners  # noqa: E402
 from byte_progress import compare, load_registry
 
 REL = HERE.relative_to(ROOT).as_posix()
@@ -212,6 +212,15 @@ def describe(im, hits, w, s, c, rows):
             'referents': [[o, k, x, y] for (o, k, x, _), (_, _, y, _) in zip(im.refs(w['start'])[1], im.refs(s)[1])]}
 
 
+def typed(r):
+    if r['owner_rule'] != 'own-name' or r['owner_evidence']['kind'] == 'twin-dependency':
+        return 'Concrete type not established'
+    e = r['owner_evidence']
+    if e['kind'] == 'newtype':
+        return f"Loads the newtype name {e['name']!r}"
+    return f"Debug of a fieldless enum whose first variant name is {e['name']!r}"
+
+
 def label(r, group):
     own = '' if r['owner_rule'] in ('inherited', 'dependency') else f". Owner from this copy's own {r['owner_rule']}"
     origin = '' if r['origin'] == r['twin'] else f", compiled body from {r['origin']}"
@@ -225,7 +234,7 @@ def label(r, group):
         return (f"{NAMED[r['start']]}. Same compiled body as {r['twin']} ({r['twin_start']:#x}){origin}, but {len(diff)} of "
                 f"{len(r['referents'])} callee/data referents differ: {named}{more}{own}")
     return (f"same compiled body as {r['twin']} ({r['twin_start']:#x}){origin}, but {len(diff)} of "
-            f"{len(r['referents'])} callee/data referents differ: {named}{more}{own}. Concrete type not established")
+            f"{len(r['referents'])} callee/data referents differ: {named}{more}{own}. {typed(r)}")
 
 
 def register(group):
@@ -280,7 +289,7 @@ def register(group):
     print(group, out['summary'], 'replaced mismatch windows', sorted(gone))
 
 
-def place(group, rules=('enum-names', 'owner-audit')):
+def place(group, rules=('enum-names', 'owner-audit', 'own-name')):
     """Place the registered copies again after a change to owners.py; matches and byte counts stay as they are.
 
     Only records that one of rules places, or placed before, change. The others keep the owner of the last
@@ -387,6 +396,18 @@ def check(group):
             assert all(k.encode() in loads for k in keys), at
             for callee, caller in zip((s, *chain), chain):
                 assert any(callee in (x, im.rel.get(x)) for _, _, x, _ in im.refs(caller)[1]), at
+        if r['owner_rule'] == 'own-name':
+            component, dependency, kind, name = OWN_NAMED[s]
+            assert r['owner_evidence'] == {'kind': kind, 'name': name} and r['component'] == component, at
+            assert r.get('dependency') == dependency, at
+            data = [x for _, k, x, _ in im.refs(s)[1] if k == 'd']
+            if kind == 'newtype':
+                assert any(im.read(x, len(name)) == name.encode() for x in data), at
+            elif kind == 'variants':
+                assert any(im.rel.get(x) and im.read(im.rel[x], len(name)) == name.encode() for x in data), at
+            else:
+                twin = next(w for w in load_registry(ROOT)['windows'] if w['id'] == r['twin'])
+                assert twin.get('dependency') == name, at
         if r['owner_rule'] == 'callers':
             for f, _ in (e for e in r['owner_evidence'] if isinstance(e, list)):
                 assert any(s in (x, im.rel.get(x)) for _, _, x, _ in im.refs(f)[1]), at

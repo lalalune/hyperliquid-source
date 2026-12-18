@@ -1,0 +1,26 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+$ python3 research/work-items/RE-009-node115-orderbook-user-order-filter/check.py --out SCRATCH
+node 115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+1113 B   3 relocations _ZN114_$LT$core..iter..adapters..flatten..FlatMap$LT$I$C$U$C$F$GT$$u20$as$u20$core..iter..traits..iterator..Iterator$GT$4next17h5a7a5d62ff3aa6b0E
+       census ['0x22b4eb0', '0x22b5530', '0x5acec10', '0x5acf070']
+       0x22b4eb0 next of the filtered (user, key) iterator: 1101 of 1101 bytes outside relocation fields equal, 1104 raw-equal of 1113
+       0x22b5530 next of the filtered (user, key) iterator: 1101 of 1101 bytes outside relocation fields equal, 1104 raw-equal of 1113
+       0x5acec10 next of the filtered (user, key) iterator: 1101 of 1101 bytes outside relocation fields equal, 1101 raw-equal of 1113
+       0x5acf070 next of the filtered (user, key) iterator: 1101 of 1101 bytes outside relocation fields equal, 1101 raw-equal of 1113
+ 369 B   8 relocations _ZN111_$LT$alloc..vec..Vec$LT$T$GT$$u20$as$u20$alloc..vec..spec_from_iter_nested..SpecFromIterNested$LT$T$C$I$GT$$GT$9from_iter17he236975f4ba7afb0E
+       census ['0x236d7f0', '0x2370b00', '0x5b90730', '0x5b918f0']
+       0x236d7f0 collect of the filtered (user, key) iterator: 337 of 337 bytes outside relocation fields equal, 337 raw-equal of 369
+       0x2370b00 collect of the filtered (user, key) iterator: 337 of 337 bytes outside relocation fields equal, 337 raw-equal of 369
+       0x5b90730 collect of the filtered (user, key) iterator: 337 of 337 bytes outside relocation fields equal, 342 raw-equal of 369
+       0x5b918f0 collect of the filtered (user, key) iterator: 337 of 337 bytes outside relocation fields equal, 342 raw-equal of 369
+bodies.bin aaf9168a9a75d1628764471d4f76ec407626d877d71709a53d0cc82bec323661
+records.json dc5fd78c7ad983d560463e86236558da186e9c54111b9286f6b71f05d1e49871
+exit 0
+$ python3 research/work-items/RE-009-node115-orderbook-user-order-filter/variants.py --out SCRATCH
+committed probe
+  next 1113 B census ['0x22b4eb0', '0x22b5530', '0x5acec10', '0x5acf070']; 0x22b4eb0: 1101 of 1101 bytes outside relocation fields equal
+outer closure borrows t (no move)
+  next 1129 B census []
+filter reads word 1 instead of word 2
+  next 1113 B census []; 0x22b4eb0: 1097 of 1101 bytes outside relocation fields equal
+exit 0

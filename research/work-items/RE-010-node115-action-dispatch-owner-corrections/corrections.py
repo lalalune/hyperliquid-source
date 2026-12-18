@@ -34,12 +34,21 @@ SETTERS = {a: 'action-wire' for a in (
     0x28d9220, 0x28d9480, 0x28d96e0, 0x28d9940,
     0x53a2eb0, 0x53a3110, 0x53a3580, 0x53a37e0, 0x53a3a40, 0x53a3ca0, 0x53a3f00, 0x53a4160)}
 
+# Third kind: std generics registered as first-party code. Value: (component, dependency).
+STD_GENERICS = {a: ('foundation', 'rust-alloc') for a in (
+    0x5345600, 0x5346320, 0x5346940, 0x5346ee0, 0x5347370, 0x5347860, 0x5347ce0, 0x53482d0)}
+STD_GENERICS[0x53e8770] = ('foundation', 'rust-core')
+
+
+deps = {}
+
 
 def registry():
     rows = {}
     for path in ['research/byte-windows.json'] + sorted(str(q.relative_to(ROOT)) for q in ROOT.glob('research/byte-windows/*.json')):
         for w in json.loads((ROOT / path).read_text()).get('windows', []):
             if w.get('target') == 'node115':
+                deps[w['start']] = (w['component'], w.get('dependency'))
                 rows[w['start']] = (w['end'], w.get('dependency') and 'dep:' + w['dependency'] or w['component'], w['id'], path, w.get('label', ''))
     return rows
 
@@ -97,6 +106,18 @@ def references(image, fdes, target):
                 out.append(start)
                 break
     return out
+
+
+def direct_callees(image, fdes, start):
+    """Unwind-range starts reached by E8 calls or E9 jumps of the function."""
+    cs = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_64)
+    out = set()
+    for a, size, mnemonic, ops in cs.disasm_lite(image.data[image.offset(start):image.offset(fdes[start])], start):
+        if mnemonic in ('call', 'jmp') and ops.startswith('0x'):
+            t = int(ops, 16)
+            if t in fdes and t != start:
+                out.add(t)
+    return sorted(out)
 
 
 def direct_callers(image, fdes, target):
@@ -179,7 +200,37 @@ def derive():
                          'registered': reg[c][1] if c in reg and reg[c][0] == fdes[c] else None} for c in callers],
             'neighbours': neighbours(fdes, reg, start, set(SETTERS)),
             'owner': owner, 'registered': current})
+    out['std_generics'] = []
+    for start, (component, dependency) in STD_GENERICS.items():
+        end, current, wid, path, label = reg[start]
+        if fdes.get(start) != end:
+            raise ValueError(f'{start:#x}: window extent differs from its unwind range')
+        out['std_generics'].append({
+            'start': hex(start), 'end': hex(end), 'bytes': end - start, 'window': wid, 'label': label,
+            'first_party_locations': first_party_locations(image, fdes, start, locations),
+            'callees': [{'start': hex(c), 'registered': current_of(reg, fdes, c)} for c in direct_callees(image, fdes, start)],
+            'owner': [component, dependency], 'registered': list(deps[start])})
     return out
+
+
+def current_of(reg, fdes, start):
+    if start in reg and reg[start][0] == fdes[start]:
+        return reg[start][1]
+    return None
+
+
+def check_std(found, records):
+    a = {c['start']: c for c in found['std_generics']}
+    b = {c['start']: c for c in records['std_generics']}
+    if set(a) != set(b):
+        raise ValueError('std generic list differs')
+    for k in a:
+        if a[k]['registered'] != a[k]['owner']:
+            raise ValueError(f'{k}: registered as {a[k]["registered"]}, not {a[k]["owner"]}')
+        if a[k]['first_party_locations']:
+            raise ValueError(f'{k}: addresses first-party Locations')
+        if [c['start'] for c in a[k]['callees']] != [c['start'] for c in b[k]['callees']]:
+            raise ValueError(f'{k}: callees differ from the target')
 
 
 def check(found, records):
@@ -231,6 +282,9 @@ def main():
         near = ' | '.join(f"{n['start']} {n['registered']} {n['label'][:50]}" for n in c['neighbours'])
         print(f"{c['start']} {c['bytes']} B callers: {callers}")
         print(f"  neighbours: {near}")
+    for c in found['std_generics']:
+        callees = ', '.join(f"{x['start']} ({x['registered']})" for x in c['callees'])
+        print(f"{c['start']} {c['bytes']} B {c['label'][:60]}; first-party Locations: {len(c['first_party_locations'])}; callees: {callees}")
     path = PACKET / 'records.json'
     if args.write:
         path.write_text(json.dumps(found, indent=1) + '\n')
@@ -238,6 +292,7 @@ def main():
     else:
         check(found, json.loads(path.read_text()))
         check_setters(found, json.loads(path.read_text()))
+        check_std(found, json.loads(path.read_text()))
         print('records.json matches the target')
 
 

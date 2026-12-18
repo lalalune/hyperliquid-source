@@ -1,0 +1,47 @@
+$ make verify
+python3 tools/artifacts.py verify
+SHA-256 OK: artifacts/keys/pub_key.asc
+SHA-256 OK: artifacts/node/115/hl-node
+SHA-256 OK: artifacts/node/115/hl-node.asc
+SHA-256 OK: artifacts/node/115/node_metadata.json
+SHA-256 OK: artifacts/visor/captured/hl-visor
+SHA-256 OK: artifacts/visor/captured/hl-visor.asc
+Valid signature: artifacts/node/115/hl-node
+Valid signature: artifacts/visor/captured/hl-visor
+Pinned upstream binary, signature and public key match.
+python3 tools/verify_imports.py
+Verified 39 imported files and all pinned source repositories.
+python3 tools/verify_packets.py
+Verified 10803 evidence-packet manifests and 79075 entries (1 grandfathered rows reference no committed file).
+EXIT 0
+
+$ make catalogue-check
+python3 tools/catalogue.py --check
+Stale catalogue: research/catalogue/byte-coverage.json; run make catalogue
+make: *** [Makefile:32: catalogue-check] Error 1
+EXIT 2
+
+$ git diff --cached --check
+research/work-items/RE-001-i11358-w14n11-node-artifact-sequence/rust-tests.log:10: new blank line at EOF.
+EXIT 2
+
+$ sha256sum -c MANIFEST.sha256
+.gitignore: OK
+README.md: OK
+comparison.tsv.gz: OK
+doctor-verify.log: OK
+evidence.json: OK
+isolated-replay.log: OK
+metadata-route.log: OK
+mutations.log: OK
+native.txt.gz: OK
+replay-record.log: OK
+replay.log: OK
+replay.py: OK
+reproduce.log: OK
+results.json: OK
+rust-tests.log: OK
+selection.json: OK
+sequence.rs: OK
+startup-route.log: OK
+EXIT 0

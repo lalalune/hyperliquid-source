@@ -7,13 +7,15 @@
 
 ## Result
 
-177 windows (112,125 bytes) registered under `consensus` move to the component that owns the type. Their bytes,
-sources and relocation records are unchanged. 173 go to `l1-shared`, 4 to `abci`.
+180 windows (115,188 bytes) registered under `consensus` move to the component that owns the type. Their bytes,
+sources and relocation records are unchanged. 176 go to `l1-shared`, 4 to `abci`. The last three (`0x28a01e0`, `0x3682aa0`, `0x536b400`,
+`UniqueKeyState<VoteGlobalAction, ...>::serialize`, registered later by the vote-tracker packet) were added on
+2026-12-17; their only callers are l1-shared windows.
 
 | Family | Windows | New component | Evidence |
 | --- | ---: | --- | --- |
 | `ValueState` {vks, hvs} | 58 | l1-shared | both field keys in every body; caller chain from an `l1/src/abci/state.rs` function |
-| `UniqueKeyState` {qst, vts} | 59 | l1-shared | same |
+| `UniqueKeyState` {qst, vts} | 62 | l1-shared | same |
 | `VoteTrackerInner` {name, hsc, i} | 32 | l1-shared | keys `name` and `hsc`; same kind of chain |
 | vote tracker item {q, i} | 3 | l1-shared | same |
 | `NoVoter` visitor | 3 | l1-shared | type path `l1::hard_quorum_policy::NoVoter` in `.rodata` |

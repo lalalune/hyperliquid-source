@@ -1,0 +1,1898 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "fde": {
+    "fde": 19926996,
+    "cie": 17028612,
+    "start": 81938912,
+    "end": 81939924,
+    "lsda": 3653496,
+    "index": 95686,
+    "next_index_upper_bound": 81939936,
+    "section": ".text"
+  },
+  "lsda": {
+    "va": "0x37bf78",
+    "hex": "ff9b5d01565a15d907006f5c0000cb0112d90700be0213c10700f0020dd90700a80512c10700c506169d0700e6060ad90700f50616ac07008b070dc10700a0070aee0701af070abb0701c4070dd30701dc070aee0701e6070e00007f00000000",
+    "sites": [
+      [
+        90,
+        21,
+        985,
+        0
+      ],
+      [
+        111,
+        92,
+        0,
+        0
+      ],
+      [
+        203,
+        18,
+        985,
+        0
+      ],
+      [
+        318,
+        19,
+        961,
+        0
+      ],
+      [
+        368,
+        13,
+        985,
+        0
+      ],
+      [
+        680,
+        18,
+        961,
+        0
+      ],
+      [
+        837,
+        22,
+        925,
+        0
+      ],
+      [
+        870,
+        10,
+        985,
+        0
+      ],
+      [
+        885,
+        22,
+        940,
+        0
+      ],
+      [
+        907,
+        13,
+        961,
+        0
+      ],
+      [
+        928,
+        10,
+        1006,
+        1
+      ],
+      [
+        943,
+        10,
+        955,
+        1
+      ],
+      [
+        964,
+        13,
+        979,
+        1
+      ],
+      [
+        988,
+        10,
+        1006,
+        1
+      ],
+      [
+        998,
+        14,
+        0,
+        0
+      ]
+    ]
+  },
+  "windows": [
+    {
+      "start": "0x4e249e0",
+      "end": "0x4e24dd4",
+      "sha256": "7bb926001e5d8013344ab678d4986c0bb72f59fcd5642c1acda484bb9ad0108f",
+      "instructions": [
+        [
+          "0x4e249e0",
+          "4157",
+          "push r15"
+        ],
+        [
+          "0x4e249e2",
+          "4156",
+          "push r14"
+        ],
+        [
+          "0x4e249e4",
+          "4154",
+          "push r12"
+        ],
+        [
+          "0x4e249e6",
+          "53",
+          "push rbx"
+        ],
+        [
+          "0x4e249e7",
+          "4881ecd8000000",
+          "sub rsp, 0xd8"
+        ],
+        [
+          "0x4e249ee",
+          "4889fb",
+          "mov rbx, rdi"
+        ],
+        [
+          "0x4e249f1",
+          "4c8b7610",
+          "mov r14, qword ptr [rsi + 0x10]"
+        ],
+        [
+          "0x4e249f5",
+          "488b06",
+          "mov rax, qword ptr [rsi]"
+        ],
+        [
+          "0x4e249f8",
+          "4c8b6608",
+          "mov r12, qword ptr [rsi + 8]"
+        ],
+        [
+          "0x4e249fc",
+          "4b8d0cf6",
+          "lea rcx, [r14 + r14*8]"
+        ],
+        [
+          "0x4e24a00",
+          "498d0ccc",
+          "lea rcx, [r12 + rcx*8]"
+        ],
+        [
+          "0x4e24a04",
+          "4c89642460",
+          "mov qword ptr [rsp + 0x60], r12"
+        ],
+        [
+          "0x4e24a09",
+          "4c89642468",
+          "mov qword ptr [rsp + 0x68], r12"
+        ],
+        [
+          "0x4e24a0e",
+          "4889442470",
+          "mov qword ptr [rsp + 0x70], rax"
+        ],
+        [
+          "0x4e24a13",
+          "48894c2478",
+          "mov qword ptr [rsp + 0x78], rcx"
+        ],
+        [
+          "0x4e24a18",
+          "4d85f6",
+          "test r14, r14"
+        ],
+        [
+          "0x4e24a1b",
+          "741d",
+          "je 0x4e24a3a"
+        ],
+        [
+          "0x4e24a1d",
+          "49bf0500000000000080",
+          "movabs r15, 0x8000000000000005"
+        ],
+        [
+          "0x4e24a27",
+          "498d442448",
+          "lea rax, [r12 + 0x48]"
+        ],
+        [
+          "0x4e24a2c",
+          "4889442468",
+          "mov qword ptr [rsp + 0x68], rax"
+        ],
+        [
+          "0x4e24a31",
+          "498b0424",
+          "mov rax, qword ptr [r12]"
+        ],
+        [
+          "0x4e24a35",
+          "4c39f8",
+          "cmp rax, r15"
+        ],
+        [
+          "0x4e24a38",
+          "753c",
+          "jne 0x4e24a76"
+        ],
+        [
+          "0x4e24a3a",
+          "488d35d78e6701",
+          "lea rsi, [rip + 0x1678ed7]"
+        ],
+        [
+          "0x4e24a41",
+          "488d15888b6701",
+          "lea rdx, [rip + 0x1678b88]"
+        ],
+        [
+          "0x4e24a48",
+          "31ff",
+          "xor edi, edi"
+        ],
+        [
+          "0x4e24a4a",
+          "e891af0d00",
+          "call 0x4eff9e0"
+        ],
+        [
+          "0x4e24a4f",
+          "48894308",
+          "mov qword ptr [rbx + 8], rax"
+        ],
+        [
+          "0x4e24a53",
+          "48c70302000000",
+          "mov qword ptr [rbx], 2"
+        ],
+        [
+          "0x4e24a5a",
+          "488d7c2460",
+          "lea rdi, [rsp + 0x60]"
+        ],
+        [
+          "0x4e24a5f",
+          "e8ecd1ba00",
+          "call 0x59d1c50"
+        ],
+        [
+          "0x4e24a64",
+          "4889d8",
+          "mov rax, rbx"
+        ],
+        [
+          "0x4e24a67",
+          "4881c4d8000000",
+          "add rsp, 0xd8"
+        ],
+        [
+          "0x4e24a6e",
+          "5b",
+          "pop rbx"
+        ],
+        [
+          "0x4e24a6f",
+          "415c",
+          "pop r12"
+        ],
+        [
+          "0x4e24a71",
+          "415e",
+          "pop r14"
+        ],
+        [
+          "0x4e24a73",
+          "415f",
+          "pop r15"
+        ],
+        [
+          "0x4e24a75",
+          "c3",
+          "ret "
+        ],
+        [
+          "0x4e24a76",
+          "4889442410",
+          "mov qword ptr [rsp + 0x10], rax"
+        ],
+        [
+          "0x4e24a7b",
+          "66410f10442408",
+          "movupd xmm0, xmmword ptr [r12 + 8]"
+        ],
+        [
+          "0x4e24a82",
+          "f3410f6f4c2418",
+          "movdqu xmm1, xmmword ptr [r12 + 0x18]"
+        ],
+        [
+          "0x4e24a89",
+          "410f10542428",
+          "movups xmm2, xmmword ptr [r12 + 0x28]"
+        ],
+        [
+          "0x4e24a8f",
+          "410f105c2438",
+          "movups xmm3, xmmword ptr [r12 + 0x38]"
+        ],
+        [
+          "0x4e24a95",
+          "660f11442418",
+          "movupd xmmword ptr [rsp + 0x18], xmm0"
+        ],
+        [
+          "0x4e24a9b",
+          "f30f7f4c2428",
+          "movdqu xmmword ptr [rsp + 0x28], xmm1"
+        ],
+        [
+          "0x4e24aa1",
+          "0f11542438",
+          "movups xmmword ptr [rsp + 0x38], xmm2"
+        ],
+        [
+          "0x4e24aa6",
+          "0f115c2448",
+          "movups xmmword ptr [rsp + 0x48], xmm3"
+        ],
+        [
+          "0x4e24aab",
+          "488dbc24a0000000",
+          "lea rdi, [rsp + 0xa0]"
+        ],
+        [
+          "0x4e24ab3",
+          "488d742410",
+          "lea rsi, [rsp + 0x10]"
+        ],
+        [
+          "0x4e24ab8",
+          "e8436cf8ff",
+          "call 0x4dab700"
+        ],
+        [
+          "0x4e24abd",
+          "488b8c24a0000000",
+          "mov rcx, qword ptr [rsp + 0xa0]"
+        ],
+        [
+          "0x4e24ac5",
+          "488b8424a8000000",
+          "mov rax, qword ptr [rsp + 0xa8]"
+        ],
+        [
+          "0x4e24acd",
+          "498d57fc",
+          "lea rdx, [r15 - 4]"
+        ],
+        [
+          "0x4e24ad1",
+          "4839d1",
+          "cmp rcx, rdx"
+        ],
+        [
+          "0x4e24ad4",
+          "0f8475ffffff",
+          "je 0x4e24a4f"
+        ],
+        [
+          "0x4e24ada",
+          "660f108424b0000000",
+          "movupd xmm0, xmmword ptr [rsp + 0xb0]"
+        ],
+        [
+          "0x4e24ae3",
+          "660f11842490000000",
+          "movupd xmmword ptr [rsp + 0x90], xmm0"
+        ],
+        [
+          "0x4e24aec",
+          "48898c2480000000",
+          "mov qword ptr [rsp + 0x80], rcx"
+        ],
+        [
+          "0x4e24af4",
+          "4889842488000000",
+          "mov qword ptr [rsp + 0x88], rax"
+        ],
+        [
+          "0x4e24afc",
+          "4983fe01",
+          "cmp r14, 1"
+        ],
+        [
+          "0x4e24b00",
+          "7417",
+          "je 0x4e24b19"
+        ],
+        [
+          "0x4e24b02",
+          "498d842490000000",
+          "lea rax, [r12 + 0x90]"
+        ],
+        [
+          "0x4e24b0a",
+          "4889442468",
+          "mov qword ptr [rsp + 0x68], rax"
+        ],
+        [
+          "0x4e24b0f",
+          "498b442448",
+          "mov rax, qword ptr [r12 + 0x48]"
+        ],
+        [
+          "0x4e24b14",
+          "4c39f8",
+          "cmp rax, r15"
+        ],
+        [
+          "0x4e24b17",
+          "756f",
+          "jne 0x4e24b88"
+        ],
+        [
+          "0x4e24b19",
+          "bf01000000",
+          "mov edi, 1"
+        ],
+        [
+          "0x4e24b1e",
+          "488d35f38d6701",
+          "lea rsi, [rip + 0x1678df3]"
+        ],
+        [
+          "0x4e24b25",
+          "488d15a48a6701",
+          "lea rdx, [rip + 0x1678aa4]"
+        ],
+        [
+          "0x4e24b2c",
+          "e8afae0d00",
+          "call 0x4eff9e0"
+        ],
+        [
+          "0x4e24b31",
+          "4989c6",
+          "mov r14, rax"
+        ],
+        [
+          "0x4e24b34",
+          "4c897308",
+          "mov qword ptr [rbx + 8], r14"
+        ],
+        [
+          "0x4e24b38",
+          "48c70302000000",
+          "mov qword ptr [rbx], 2"
+        ],
+        [
+          "0x4e24b3f",
+          "488b842480000000",
+          "mov rax, qword ptr [rsp + 0x80]"
+        ],
+        [
+          "0x4e24b47",
+          "4983c7fb",
+          "add r15, -5"
+        ],
+        [
+          "0x4e24b4b",
+          "4c39f8",
+          "cmp rax, r15"
+        ],
+        [
+          "0x4e24b4e",
+          "7512",
+          "jne 0x4e24b62"
+        ],
+        [
+          "0x4e24b50",
+          "488dbc2488000000",
+          "lea rdi, [rsp + 0x88]"
+        ],
+        [
+          "0x4e24b58",
+          "e803094200",
+          "call 0x5245460"
+        ],
+        [
+          "0x4e24b5d",
+          "e9f8feffff",
+          "jmp 0x4e24a5a"
+        ],
+        [
+          "0x4e24b62",
+          "4885c0",
+          "test rax, rax"
+        ],
+        [
+          "0x4e24b65",
+          "0f84effeffff",
+          "je 0x4e24a5a"
+        ],
+        [
+          "0x4e24b6b",
+          "488bbc2488000000",
+          "mov rdi, qword ptr [rsp + 0x88]"
+        ],
+        [
+          "0x4e24b73",
+          "48c1e003",
+          "shl rax, 3"
+        ],
+        [
+          "0x4e24b77",
+          "488d3480",
+          "lea rsi, [rax + rax*4]"
+        ],
+        [
+          "0x4e24b7b",
+          "31d2",
+          "xor edx, edx"
+        ],
+        [
+          "0x4e24b7d",
+          "ff151da96b01",
+          "call qword ptr [rip + 0x16ba91d]"
+        ],
+        [
+          "0x4e24b83",
+          "e9d2feffff",
+          "jmp 0x4e24a5a"
+        ],
+        [
+          "0x4e24b88",
+          "4889442410",
+          "mov qword ptr [rsp + 0x10], rax"
+        ],
+        [
+          "0x4e24b8d",
+          "66410f10442450",
+          "movupd xmm0, xmmword ptr [r12 + 0x50]"
+        ],
+        [
+          "0x4e24b94",
+          "f3410f6f4c2460",
+          "movdqu xmm1, xmmword ptr [r12 + 0x60]"
+        ],
+        [
+          "0x4e24b9b",
+          "410f10542470",
+          "movups xmm2, xmmword ptr [r12 + 0x70]"
+        ],
+        [
+          "0x4e24ba1",
+          "410f109c2480000000",
+          "movups xmm3, xmmword ptr [r12 + 0x80]"
+        ],
+        [
+          "0x4e24baa",
+          "660f11442418",
+          "movupd xmmword ptr [rsp + 0x18], xmm0"
+        ],
+        [
+          "0x4e24bb0",
+          "f30f7f4c2428",
+          "movdqu xmmword ptr [rsp + 0x28], xmm1"
+        ],
+        [
+          "0x4e24bb6",
+          "0f11542438",
+          "movups xmmword ptr [rsp + 0x38], xmm2"
+        ],
+        [
+          "0x4e24bbb",
+          "0f115c2448",
+          "movups xmmword ptr [rsp + 0x48], xmm3"
+        ],
+        [
+          "0x4e24bc0",
+          "498d4ffd",
+          "lea rcx, [r15 - 3]"
+        ],
+        [
+          "0x4e24bc4",
+          "4839c8",
+          "cmp rax, rcx"
+        ],
+        [
+          "0x4e24bc7",
+          "0f8588010000",
+          "jne 0x4e24d55"
+        ],
+        [
+          "0x4e24bcd",
+          "488b4c2418",
+          "mov rcx, qword ptr [rsp + 0x18]"
+        ],
+        [
+          "0x4e24bd2",
+          "488b442420",
+          "mov rax, qword ptr [rsp + 0x20]"
+        ],
+        [
+          "0x4e24bd7",
+          "4885c9",
+          "test rcx, rcx"
+        ],
+        [
+          "0x4e24bda",
+          "7410",
+          "je 0x4e24bec"
+        ],
+        [
+          "0x4e24bdc",
+          "4883f901",
+          "cmp rcx, 1"
+        ],
+        [
+          "0x4e24be0",
+          "752d",
+          "jne 0x4e24c0f"
+        ],
+        [
+          "0x4e24be2",
+          "0f57c9",
+          "xorps xmm1, xmm1"
+        ],
+        [
+          "0x4e24be5",
+          "f2480f2ac8",
+          "cvtsi2sd xmm1, rax"
+        ],
+        [
+          "0x4e24bea",
+          "eb28",
+          "jmp 0x4e24c14"
+        ],
+        [
+          "0x4e24bec",
+          "66480f6ec0",
+          "movq xmm0, rax"
+        ],
+        [
+          "0x4e24bf1",
+          "660f620517c662fb",
+          "punpckldq xmm0, xmmword ptr [rip - 0x49d39e9]"
+        ],
+        [
+          "0x4e24bf9",
+          "660f5c056fb562fb",
+          "subpd xmm0, xmmword ptr [rip - 0x49d4a91]"
+        ],
+        [
+          "0x4e24c01",
+          "660f28c8",
+          "movapd xmm1, xmm0"
+        ],
+        [
+          "0x4e24c05",
+          "660f15c8",
+          "unpckhpd xmm1, xmm0"
+        ],
+        [
+          "0x4e24c09",
+          "f20f58c8",
+          "addsd xmm1, xmm0"
+        ],
+        [
+          "0x4e24c0d",
+          "eb05",
+          "jmp 0x4e24c14"
+        ],
+        [
+          "0x4e24c0f",
+          "66480f6ec8",
+          "movq xmm1, rax"
+        ],
+        [
+          "0x4e24c14",
+          "4983fe02",
+          "cmp r14, 2"
+        ],
+        [
+          "0x4e24c18",
+          "741a",
+          "je 0x4e24c34"
+        ],
+        [
+          "0x4e24c1a",
+          "498d8424d8000000",
+          "lea rax, [r12 + 0xd8]"
+        ],
+        [
+          "0x4e24c22",
+          "4889442468",
+          "mov qword ptr [rsp + 0x68], rax"
+        ],
+        [
+          "0x4e24c27",
+          "498b842490000000",
+          "mov rax, qword ptr [r12 + 0x90]"
+        ],
+        [
+          "0x4e24c2f",
+          "4c39f8",
+          "cmp rax, r15"
+        ],
+        [
+          "0x4e24c32",
+          "750a",
+          "jne 0x4e24c3e"
+        ],
+        [
+          "0x4e24c34",
+          "bf02000000",
+          "mov edi, 2"
+        ],
+        [
+          "0x4e24c39",
+          "e9e0feffff",
+          "jmp 0x4e24b1e"
+        ],
+        [
+          "0x4e24c3e",
+          "660f7f8c24c0000000",
+          "movdqa xmmword ptr [rsp + 0xc0], xmm1"
+        ],
+        [
+          "0x4e24c47",
+          "4889442410",
+          "mov qword ptr [rsp + 0x10], rax"
+        ],
+        [
+          "0x4e24c4c",
+          "66410f10842498000000",
+          "movupd xmm0, xmmword ptr [r12 + 0x98]"
+        ],
+        [
+          "0x4e24c56",
+          "f3410f6f8c24a8000000",
+          "movdqu xmm1, xmmword ptr [r12 + 0xa8]"
+        ],
+        [
+          "0x4e24c60",
+          "410f109424b8000000",
+          "movups xmm2, xmmword ptr [r12 + 0xb8]"
+        ],
+        [
+          "0x4e24c69",
+          "410f109c24c8000000",
+          "movups xmm3, xmmword ptr [r12 + 0xc8]"
+        ],
+        [
+          "0x4e24c72",
+          "660f11442418",
+          "movupd xmmword ptr [rsp + 0x18], xmm0"
+        ],
+        [
+          "0x4e24c78",
+          "f30f7f4c2428",
+          "movdqu xmmword ptr [rsp + 0x28], xmm1"
+        ],
+        [
+          "0x4e24c7e",
+          "0f11542438",
+          "movups xmmword ptr [rsp + 0x38], xmm2"
+        ],
+        [
+          "0x4e24c83",
+          "0f115c2448",
+          "movups xmmword ptr [rsp + 0x48], xmm3"
+        ],
+        [
+          "0x4e24c88",
+          "488dbc24a0000000",
+          "lea rdi, [rsp + 0xa0]"
+        ],
+        [
+          "0x4e24c90",
+          "488d742410",
+          "lea rsi, [rsp + 0x10]"
+        ],
+        [
+          "0x4e24c95",
+          "e826f8f1ff",
+          "call 0x4d444c0"
+        ],
+        [
+          "0x4e24c9a",
+          "488b8424a0000000",
+          "mov rax, qword ptr [rsp + 0xa0]"
+        ],
+        [
+          "0x4e24ca2",
+          "4883f802",
+          "cmp rax, 2"
+        ],
+        [
+          "0x4e24ca6",
+          "750d",
+          "jne 0x4e24cb5"
+        ],
+        [
+          "0x4e24ca8",
+          "4c8bb424a8000000",
+          "mov r14, qword ptr [rsp + 0xa8]"
+        ],
+        [
+          "0x4e24cb0",
+          "e97ffeffff",
+          "jmp 0x4e24b34"
+        ],
+        [
+          "0x4e24cb5",
+          "f20f108424a8000000",
+          "movsd xmm0, qword ptr [rsp + 0xa8]"
+        ],
+        [
+          "0x4e24cbe",
+          "0f108c2480000000",
+          "movups xmm1, xmmword ptr [rsp + 0x80]"
+        ],
+        [
+          "0x4e24cc6",
+          "0f10942490000000",
+          "movups xmm2, xmmword ptr [rsp + 0x90]"
+        ],
+        [
+          "0x4e24cce",
+          "0f115320",
+          "movups xmmword ptr [rbx + 0x20], xmm2"
+        ],
+        [
+          "0x4e24cd2",
+          "0f114b10",
+          "movups xmmword ptr [rbx + 0x10], xmm1"
+        ],
+        [
+          "0x4e24cd6",
+          "488903",
+          "mov qword ptr [rbx], rax"
+        ],
+        [
+          "0x4e24cd9",
+          "f20f114308",
+          "movsd qword ptr [rbx + 8], xmm0"
+        ],
+        [
+          "0x4e24cde",
+          "0f288424c0000000",
+          "movaps xmm0, xmmword ptr [rsp + 0xc0]"
+        ],
+        [
+          "0x4e24ce6",
+          "f20f114330",
+          "movsd qword ptr [rbx + 0x30], xmm0"
+        ],
+        [
+          "0x4e24ceb",
+          "488b03",
+          "mov rax, qword ptr [rbx]"
+        ],
+        [
+          "0x4e24cee",
+          "488b4b08",
+          "mov rcx, qword ptr [rbx + 8]"
+        ],
+        [
+          "0x4e24cf2",
+          "660f104310",
+          "movupd xmm0, xmmword ptr [rbx + 0x10]"
+        ],
+        [
+          "0x4e24cf7",
+          "f30f6f4b20",
+          "movdqu xmm1, xmmword ptr [rbx + 0x20]"
+        ],
+        [
+          "0x4e24cfc",
+          "4889442410",
+          "mov qword ptr [rsp + 0x10], rax"
+        ],
+        [
+          "0x4e24d01",
+          "48894c2418",
+          "mov qword ptr [rsp + 0x18], rcx"
+        ],
+        [
+          "0x4e24d06",
+          "660f29442420",
+          "movapd xmmword ptr [rsp + 0x20], xmm0"
+        ],
+        [
+          "0x4e24d0c",
+          "660f7f4c2430",
+          "movdqa xmmword ptr [rsp + 0x30], xmm1"
+        ],
+        [
+          "0x4e24d12",
+          "488b4330",
+          "mov rax, qword ptr [rbx + 0x30]"
+        ],
+        [
+          "0x4e24d16",
+          "4889442440",
+          "mov qword ptr [rsp + 0x40], rax"
+        ],
+        [
+          "0x4e24d1b",
+          "4983fe03",
+          "cmp r14, 3"
+        ],
+        [
+          "0x4e24d1f",
+          "0f8435fdffff",
+          "je 0x4e24a5a"
+        ],
+        [
+          "0x4e24d25",
+          "488d3594886701",
+          "lea rsi, [rip + 0x1678894]"
+        ],
+        [
+          "0x4e24d2c",
+          "488d159d886701",
+          "lea rdx, [rip + 0x167889d]"
+        ],
+        [
+          "0x4e24d33",
+          "4c89f7",
+          "mov rdi, r14"
+        ],
+        [
+          "0x4e24d36",
+          "e8a5ac0d00",
+          "call 0x4eff9e0"
+        ],
+        [
+          "0x4e24d3b",
+          "48894308",
+          "mov qword ptr [rbx + 8], rax"
+        ],
+        [
+          "0x4e24d3f",
+          "48c70302000000",
+          "mov qword ptr [rbx], 2"
+        ],
+        [
+          "0x4e24d46",
+          "488d7c2410",
+          "lea rdi, [rsp + 0x10]"
+        ],
+        [
+          "0x4e24d4b",
+          "e8c0d50200",
+          "call 0x4e52310"
+        ],
+        [
+          "0x4e24d50",
+          "e905fdffff",
+          "jmp 0x4e24a5a"
+        ],
+        [
+          "0x4e24d55",
+          "488d15fc6a6701",
+          "lea rdx, [rip + 0x1676afc]"
+        ],
+        [
+          "0x4e24d5c",
+          "488d7c2410",
+          "lea rdi, [rsp + 0x10]"
+        ],
+        [
+          "0x4e24d61",
+          "488d74240f",
+          "lea rsi, [rsp + 0xf]"
+        ],
+        [
+          "0x4e24d66",
+          "e875c9f2ff",
+          "call 0x4d516e0"
+        ],
+        [
+          "0x4e24d6b",
+          "4989c6",
+          "mov r14, rax"
+        ],
+        [
+          "0x4e24d6e",
+          "488d7c2410",
+          "lea rdi, [rsp + 0x10]"
+        ],
+        [
+          "0x4e24d73",
+          "e828fffcff",
+          "call 0x4df4ca0"
+        ],
+        [
+          "0x4e24d78",
+          "e9b7fdffff",
+          "jmp 0x4e24b34"
+        ],
+        [
+          "0x4e24d7d",
+          "4889c3",
+          "mov rbx, rax"
+        ],
+        [
+          "0x4e24d80",
+          "488d7c2410",
+          "lea rdi, [rsp + 0x10]"
+        ],
+        [
+          "0x4e24d85",
+          "e886d50200",
+          "call 0x4e52310"
+        ],
+        [
+          "0x4e24d8a",
+          "eb30",
+          "jmp 0x4e24dbc"
+        ],
+        [
+          "0x4e24d8c",
+          "4889c3",
+          "mov rbx, rax"
+        ],
+        [
+          "0x4e24d8f",
+          "488d7c2410",
+          "lea rdi, [rsp + 0x10]"
+        ],
+        [
+          "0x4e24d94",
+          "e807fffcff",
+          "call 0x4df4ca0"
+        ],
+        [
+          "0x4e24d99",
+          "eb09",
+          "jmp 0x4e24da4"
+        ],
+        [
+          "0x4e24d9b",
+          "ff151fa76b01",
+          "call qword ptr [rip + 0x16ba71f]"
+        ],
+        [
+          "0x4e24da1",
+          "4889c3",
+          "mov rbx, rax"
+        ],
+        [
+          "0x4e24da4",
+          "488dbc2480000000",
+          "lea rdi, [rsp + 0x80]"
+        ],
+        [
+          "0x4e24dac",
+          "e89f8d0200",
+          "call 0x4e4db50"
+        ],
+        [
+          "0x4e24db1",
+          "eb09",
+          "jmp 0x4e24dbc"
+        ],
+        [
+          "0x4e24db3",
+          "ff1507a76b01",
+          "call qword ptr [rip + 0x16ba707]"
+        ],
+        [
+          "0x4e24db9",
+          "4889c3",
+          "mov rbx, rax"
+        ],
+        [
+          "0x4e24dbc",
+          "488d7c2460",
+          "lea rdi, [rsp + 0x60]"
+        ],
+        [
+          "0x4e24dc1",
+          "e88aceba00",
+          "call 0x59d1c50"
+        ],
+        [
+          "0x4e24dc6",
+          "4889df",
+          "mov rdi, rbx"
+        ],
+        [
+          "0x4e24dc9",
+          "e882bc5c01",
+          "call 0x63f0a50"
+        ],
+        [
+          "0x4e24dce",
+          "ff15eca66b01",
+          "call qword ptr [rip + 0x16ba6ec]"
+        ]
+      ]
+    },
+    {
+      "start": "0x4e4db50",
+      "end": "0x4e4db7b",
+      "sha256": "aa59fdf9eee2e829146d36267d7ea4cec7783d33119079f522af80cb35dcecbd",
+      "instructions": [
+        [
+          "0x4e4db50",
+          "488b07",
+          "mov rax, qword ptr [rdi]"
+        ],
+        [
+          "0x4e4db53",
+          "4889c1",
+          "mov rcx, rax"
+        ],
+        [
+          "0x4e4db56",
+          "48f7d9",
+          "neg rcx"
+        ],
+        [
+          "0x4e4db59",
+          "7109",
+          "jno 0x4e4db64"
+        ],
+        [
+          "0x4e4db5b",
+          "4883c708",
+          "add rdi, 8"
+        ],
+        [
+          "0x4e4db5f",
+          "e9fc783f00",
+          "jmp 0x5245460"
+        ],
+        [
+          "0x4e4db64",
+          "7314",
+          "jae 0x4e4db7a"
+        ],
+        [
+          "0x4e4db66",
+          "488b7f08",
+          "mov rdi, qword ptr [rdi + 8]"
+        ],
+        [
+          "0x4e4db6a",
+          "48c1e003",
+          "shl rax, 3"
+        ],
+        [
+          "0x4e4db6e",
+          "488d3480",
+          "lea rsi, [rax + rax*4]"
+        ],
+        [
+          "0x4e4db72",
+          "31d2",
+          "xor edx, edx"
+        ],
+        [
+          "0x4e4db74",
+          "ff2526196901",
+          "jmp qword ptr [rip + 0x1691926]"
+        ],
+        [
+          "0x4e4db7a",
+          "c3",
+          "ret "
+        ]
+      ]
+    },
+    {
+      "start": "0x4e52310",
+      "end": "0x4e5233c",
+      "sha256": "21619ebbcd98b1ac43f01f508d90f8fd9647783318b44e1df78d0a36d4904e4d",
+      "instructions": [
+        [
+          "0x4e52310",
+          "488b4710",
+          "mov rax, qword ptr [rdi + 0x10]"
+        ],
+        [
+          "0x4e52314",
+          "4889c1",
+          "mov rcx, rax"
+        ],
+        [
+          "0x4e52317",
+          "48f7d9",
+          "neg rcx"
+        ],
+        [
+          "0x4e5231a",
+          "7109",
+          "jno 0x4e52325"
+        ],
+        [
+          "0x4e5231c",
+          "4883c718",
+          "add rdi, 0x18"
+        ],
+        [
+          "0x4e52320",
+          "e93b313f00",
+          "jmp 0x5245460"
+        ],
+        [
+          "0x4e52325",
+          "7314",
+          "jae 0x4e5233b"
+        ],
+        [
+          "0x4e52327",
+          "488b7f18",
+          "mov rdi, qword ptr [rdi + 0x18]"
+        ],
+        [
+          "0x4e5232b",
+          "48c1e003",
+          "shl rax, 3"
+        ],
+        [
+          "0x4e5232f",
+          "488d3480",
+          "lea rsi, [rax + rax*4]"
+        ],
+        [
+          "0x4e52333",
+          "31d2",
+          "xor edx, edx"
+        ],
+        [
+          "0x4e52335",
+          "ff2565d16801",
+          "jmp qword ptr [rip + 0x168d165]"
+        ],
+        [
+          "0x4e5233b",
+          "c3",
+          "ret "
+        ]
+      ]
+    },
+    {
+      "start": "0x4d518c0",
+      "end": "0x4d519b5",
+      "sha256": "c61c9bb3913535505760487e47953a57babeec927e04524f0404b68eba70b4e8",
+      "instructions": [
+        [
+          "0x4d518c0",
+          "4157",
+          "push r15"
+        ],
+        [
+          "0x4d518c2",
+          "4156",
+          "push r14"
+        ],
+        [
+          "0x4d518c4",
+          "4154",
+          "push r12"
+        ],
+        [
+          "0x4d518c6",
+          "53",
+          "push rbx"
+        ],
+        [
+          "0x4d518c7",
+          "4883ec58",
+          "sub rsp, 0x58"
+        ],
+        [
+          "0x4d518cb",
+          "4889f3",
+          "mov rbx, rsi"
+        ],
+        [
+          "0x4d518ce",
+          "4989fe",
+          "mov r14, rdi"
+        ],
+        [
+          "0x4d518d1",
+          "49bf0400000000000080",
+          "movabs r15, 0x8000000000000004"
+        ],
+        [
+          "0x4d518db",
+          "4c8b26",
+          "mov r12, qword ptr [rsi]"
+        ],
+        [
+          "0x4d518de",
+          "498d4ffc",
+          "lea rcx, [r15 - 4]"
+        ],
+        [
+          "0x4d518e2",
+          "4c31e1",
+          "xor rcx, r12"
+        ],
+        [
+          "0x4d518e5",
+          "4d85e4",
+          "test r12, r12"
+        ],
+        [
+          "0x4d518e8",
+          "b805000000",
+          "mov eax, 5"
+        ],
+        [
+          "0x4d518ed",
+          "480f48c1",
+          "cmovs rax, rcx"
+        ],
+        [
+          "0x4d518f1",
+          "4883f804",
+          "cmp rax, 4"
+        ],
+        [
+          "0x4d518f5",
+          "7441",
+          "je 0x4d51938"
+        ],
+        [
+          "0x4d518f7",
+          "4883f805",
+          "cmp rax, 5"
+        ],
+        [
+          "0x4d518fb",
+          "756e",
+          "jne 0x4d5196b"
+        ],
+        [
+          "0x4d518fd",
+          "488b4340",
+          "mov rax, qword ptr [rbx + 0x40]"
+        ],
+        [
+          "0x4d51901",
+          "4889442450",
+          "mov qword ptr [rsp + 0x50], rax"
+        ],
+        [
+          "0x4d51906",
+          "0f1003",
+          "movups xmm0, xmmword ptr [rbx]"
+        ],
+        [
+          "0x4d51909",
+          "0f104b10",
+          "movups xmm1, xmmword ptr [rbx + 0x10]"
+        ],
+        [
+          "0x4d5190d",
+          "0f105320",
+          "movups xmm2, xmmword ptr [rbx + 0x20]"
+        ],
+        [
+          "0x4d51911",
+          "0f105b30",
+          "movups xmm3, xmmword ptr [rbx + 0x30]"
+        ],
+        [
+          "0x4d51915",
+          "0f295c2440",
+          "movaps xmmword ptr [rsp + 0x40], xmm3"
+        ],
+        [
+          "0x4d5191a",
+          "0f29542430",
+          "movaps xmmword ptr [rsp + 0x30], xmm2"
+        ],
+        [
+          "0x4d5191f",
+          "0f294c2420",
+          "movaps xmmword ptr [rsp + 0x20], xmm1"
+        ],
+        [
+          "0x4d51924",
+          "0f29442410",
+          "movaps xmmword ptr [rsp + 0x10], xmm0"
+        ],
+        [
+          "0x4d51929",
+          "488d742410",
+          "lea rsi, [rsp + 0x10]"
+        ],
+        [
+          "0x4d5192e",
+          "4c89f7",
+          "mov rdi, r14"
+        ],
+        [
+          "0x4d51931",
+          "e8aa720d00",
+          "call 0x4e28be0"
+        ],
+        [
+          "0x4d51936",
+          "eb0c",
+          "jmp 0x4d51944"
+        ],
+        [
+          "0x4d51938",
+          "488d7308",
+          "lea rsi, [rbx + 8]"
+        ],
+        [
+          "0x4d5193c",
+          "4c89f7",
+          "mov rdi, r14"
+        ],
+        [
+          "0x4d5193f",
+          "e89c300d00",
+          "call 0x4e249e0"
+        ],
+        [
+          "0x4d51944",
+          "4d85e4",
+          "test r12, r12"
+        ],
+        [
+          "0x4d51947",
+          "0f99c0",
+          "setns al"
+        ],
+        [
+          "0x4d5194a",
+          "4d39fc",
+          "cmp r12, r15"
+        ],
+        [
+          "0x4d5194d",
+          "0f94c1",
+          "sete cl"
+        ],
+        [
+          "0x4d51950",
+          "08c1",
+          "or cl, al"
+        ],
+        [
+          "0x4d51952",
+          "7508",
+          "jne 0x4d5195c"
+        ],
+        [
+          "0x4d51954",
+          "4889df",
+          "mov rdi, rbx"
+        ],
+        [
+          "0x4d51957",
+          "e844330a00",
+          "call 0x4df4ca0"
+        ],
+        [
+          "0x4d5195c",
+          "4c89f0",
+          "mov rax, r14"
+        ],
+        [
+          "0x4d5195f",
+          "4883c458",
+          "add rsp, 0x58"
+        ],
+        [
+          "0x4d51963",
+          "5b",
+          "pop rbx"
+        ],
+        [
+          "0x4d51964",
+          "415c",
+          "pop r12"
+        ],
+        [
+          "0x4d51966",
+          "415e",
+          "pop r14"
+        ],
+        [
+          "0x4d51968",
+          "415f",
+          "pop r15"
+        ],
+        [
+          "0x4d5196a",
+          "c3",
+          "ret "
+        ],
+        [
+          "0x4d5196b",
+          "488d15869f7401",
+          "lea rdx, [rip + 0x1749f86]"
+        ],
+        [
+          "0x4d51972",
+          "488d74240f",
+          "lea rsi, [rsp + 0xf]"
+        ],
+        [
+          "0x4d51977",
+          "4889df",
+          "mov rdi, rbx"
+        ],
+        [
+          "0x4d5197a",
+          "e861fdffff",
+          "call 0x4d516e0"
+        ],
+        [
+          "0x4d5197f",
+          "49894608",
+          "mov qword ptr [r14 + 8], rax"
+        ],
+        [
+          "0x4d51983",
+          "49c70602000000",
+          "mov qword ptr [r14], 2"
+        ],
+        [
+          "0x4d5198a",
+          "ebb8",
+          "jmp 0x4d51944"
+        ],
+        [
+          "0x4d5198c",
+          "4989c6",
+          "mov r14, rax"
+        ],
+        [
+          "0x4d5198f",
+          "4d85e4",
+          "test r12, r12"
+        ],
+        [
+          "0x4d51992",
+          "0f99c0",
+          "setns al"
+        ],
+        [
+          "0x4d51995",
+          "4d39fc",
+          "cmp r12, r15"
+        ],
+        [
+          "0x4d51998",
+          "0f94c1",
+          "sete cl"
+        ],
+        [
+          "0x4d5199b",
+          "08c1",
+          "or cl, al"
+        ],
+        [
+          "0x4d5199d",
+          "7508",
+          "jne 0x4d519a7"
+        ],
+        [
+          "0x4d5199f",
+          "4889df",
+          "mov rdi, rbx"
+        ],
+        [
+          "0x4d519a2",
+          "e8f9320a00",
+          "call 0x4df4ca0"
+        ],
+        [
+          "0x4d519a7",
+          "4c89f7",
+          "mov rdi, r14"
+        ],
+        [
+          "0x4d519aa",
+          "e8a1f06901",
+          "call 0x63f0a50"
+        ],
+        [
+          "0x4d519af",
+          "ff150bdb7801",
+          "call qword ptr [rip + 0x178db0b]"
+        ]
+      ]
+    },
+    {
+      "start": "0x57c3fbb",
+      "end": "0x57c3fe1",
+      "sha256": "5569171df9f9099bb31052fa5eeac787408de482f4e33eec305c4b2b0f12bfda",
+      "instructions": [
+        [
+          "0x57c3fbb",
+          "488d153f4d16fb",
+          "lea rdx, [rip - 0x4e9b2c1]"
+        ],
+        [
+          "0x57c3fc2",
+          "4c8d05af68ce00",
+          "lea r8, [rip + 0xce68af]"
+        ],
+        [
+          "0x57c3fc9",
+          "4889e7",
+          "mov rdi, rsp"
+        ],
+        [
+          "0x57c3fcc",
+          "488d742460",
+          "lea rsi, [rsp + 0x60]"
+        ],
+        [
+          "0x57c3fd1",
+          "b90c000000",
+          "mov ecx, 0xc"
+        ],
+        [
+          "0x57c3fd6",
+          "41b903000000",
+          "mov r9d, 3"
+        ],
+        [
+          "0x57c3fdc",
+          "e8dfd858ff",
+          "call 0x4d518c0"
+        ]
+      ]
+    },
+    {
+      "start": "0x2af07aa",
+      "end": "0x2af07da",
+      "sha256": "f93bcf04dfe0879dc022692956fb6fe5a8e71324d803381e2d269567fa42c994",
+      "instructions": [
+        [
+          "0x2af07aa",
+          "4c8bb424d8240000",
+          "mov r14, qword ptr [rsp + 0x24d8]"
+        ],
+        [
+          "0x2af07b2",
+          "498b7618",
+          "mov rsi, qword ptr [r14 + 0x18]"
+        ],
+        [
+          "0x2af07b6",
+          "0fb67b22",
+          "movzx edi, byte ptr [rbx + 0x22]"
+        ],
+        [
+          "0x2af07ba",
+          "ff15a86c9f03",
+          "call qword ptr [rip + 0x39f6ca8]"
+        ],
+        [
+          "0x2af07c0",
+          "4885c0",
+          "test rax, rax"
+        ],
+        [
+          "0x2af07c3",
+          "488b3c24",
+          "mov rdi, qword ptr [rsp]"
+        ],
+        [
+          "0x2af07c7",
+          "0f8548300000",
+          "jne 0x2af3815"
+        ],
+        [
+          "0x2af07cd",
+          "488db42458210000",
+          "lea rsi, [rsp + 0x2158]"
+        ],
+        [
+          "0x2af07d5",
+          "bab8030000",
+          "mov edx, 0x3b8"
+        ]
+      ]
+    },
+    {
+      "start": "0x57c39a5",
+      "end": "0x57c39ab",
+      "sha256": "6852f79e79347e8c182c12e6e587863bb10d489f1063bf47c92c7e400baeb97f",
+      "instructions": [
+        [
+          "0x57c39a5",
+          "4983fe02",
+          "cmp r14, 2"
+        ],
+        [
+          "0x57c39a9",
+          "7529",
+          "jne 0x57c39d4"
+        ]
+      ]
+    }
+  ],
+  "edges": [
+    {
+      "site": "0x595b0e7",
+      "target": "0x50d9c50",
+      "hex": "e864eb77ff"
+    },
+    {
+      "site": "0x50d9f55",
+      "target": "0x57c3920",
+      "hex": "e8c6996e00"
+    },
+    {
+      "site": "0x57c3950",
+      "target": "0x4d51ec0",
+      "hex": "e86be558ff"
+    },
+    {
+      "site": "0x4d51f3f",
+      "target": "0x4e253d0",
+      "hex": "e88c340d00"
+    },
+    {
+      "site": "0x4e25521",
+      "target": "0x57d3a40",
+      "hex": "e81ae59a00"
+    },
+    {
+      "site": "0x57d3a93",
+      "target": "0x4e2a0f0",
+      "hex": "e8586665ff"
+    },
+    {
+      "site": "0x4e2a252",
+      "target": "0x57c3d80",
+      "hex": "e8299b9900"
+    },
+    {
+      "site": "0x57c3fdc",
+      "target": "0x4d518c0",
+      "hex": "e8dfd858ff"
+    },
+    {
+      "site": "0x4d5193f",
+      "target": "0x4e249e0",
+      "hex": "e89c300d00"
+    }
+  ],
+  "fields": [
+    {
+      "slot": "0x64aa878",
+      "pointer": "0x92a6f8",
+      "length": 3,
+      "text": "vts"
+    },
+    {
+      "slot": "0x64aa888",
+      "pointer": "0x92a6fb",
+      "length": 2,
+      "text": "hf"
+    },
+    {
+      "slot": "0x64aa898",
+      "pointer": "0x92a6fd",
+      "length": 3,
+      "text": "oqf"
+    }
+  ],
+  "conversion_constants": [
+    {
+      "va": "0x451210",
+      "hex": "00003043000030450000000000000000"
+    },
+    {
+      "va": "0x450170",
+      "hex": "00000000000030430000000000003045"
+    }
+  ],
+  "native_calls": [
+    {
+      "site": "0x4e24a4a",
+      "target": "0x4eff9e0"
+    },
+    {
+      "site": "0x4e24a5f",
+      "target": "0x59d1c50"
+    },
+    {
+      "site": "0x4e24ab8",
+      "target": "0x4dab700"
+    },
+    {
+      "site": "0x4e24b2c",
+      "target": "0x4eff9e0"
+    },
+    {
+      "site": "0x4e24b58",
+      "target": "0x5245460"
+    },
+    {
+      "site": "0x4e24b7d",
+      "slot": "0x64df4a0",
+      "target": "0x635de30"
+    },
+    {
+      "site": "0x4e24c95",
+      "target": "0x4d444c0"
+    },
+    {
+      "site": "0x4e24d36",
+      "target": "0x4eff9e0"
+    },
+    {
+      "site": "0x4e24d4b",
+      "target": "0x4e52310"
+    },
+    {
+      "site": "0x4e24d66",
+      "target": "0x4d516e0"
+    },
+    {
+      "site": "0x4e24d73",
+      "target": "0x4df4ca0"
+    },
+    {
+      "site": "0x4e24d85",
+      "target": "0x4e52310"
+    },
+    {
+      "site": "0x4e24d94",
+      "target": "0x4df4ca0"
+    },
+    {
+      "site": "0x4e24d9b",
+      "slot": "0x64df4c0",
+      "target": "0x1680cab"
+    },
+    {
+      "site": "0x4e24dac",
+      "target": "0x4e4db50"
+    },
+    {
+      "site": "0x4e24db3",
+      "slot": "0x64df4c0",
+      "target": "0x1680cab"
+    },
+    {
+      "site": "0x4e24dc1",
+      "target": "0x59d1c50"
+    },
+    {
+      "site": "0x4e24dc9",
+      "target": "0x63f0a50"
+    },
+    {
+      "site": "0x4e24dce",
+      "slot": "0x64df4c0",
+      "target": "0x1680cab"
+    }
+  ],
+  "inputs": {
+    "tools/fde_extents.py": "d0e245719151e784a0eba1c7dfe3e424362610797ce3b3c71516fc517da47bb2",
+    "tools/elf_index.py": "3d780f5cc46ff30bd643ca117c6185855b3367f718b4329a8e30adf8d13fea03"
+  }
+}

@@ -1,0 +1,20 @@
+Environment: Linux x86-64; Python 3.12.3; Capstone 5.0.7; pyelftools 0.33
+rustc 1.95.0 (59807616e 2026-04-14)
+GNU objdump (GNU Binutils for Ubuntu) 2.42
+make doctor verify >work/w38/doctor-verify.log 2>&1: PASS
+  Verified 39 imported files and all pinned source repositories.
+  Verified 10841 evidence-packet manifests and 79510 entries
+  (1 grandfathered rows reference no committed file).
+make reproduce >work/w38/reproduce.log 2>&1: PASS
+  Reproduced hl-node-115 inventory; reproduced hl-visor inventory.
+python3 -B research/work-items/RE-010-i3920-dex-registry-rebuild-short-name/replay.py: PASS
+  See offline.log for exact counts and comparison.
+No captured artifact executed or emulated. Only authored Rust test programs run.
+Full suite/catalogue not run: coordinator owns those checks.
+Isolated root replays, same no-argument replay command: PASS
+  work/w38/short-name-isolated-a
+  work/w38/short-name-isolated-longer-b
+  Only packet + artifact copied; stdout identical (cmp passed).
+  Both replays assert identical full compiler-object hashes and all controls.
+git diff --check: PASS
+Initial staged diff check rejected two trailing spaces in disassembly ret rows. Removed trailing spaces; repeated staged diff check passed.

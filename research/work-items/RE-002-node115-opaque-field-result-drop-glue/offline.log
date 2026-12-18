@@ -1,0 +1,33 @@
++ rustc +1.95.0 -vV
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
++ python3 research/work-items/RE-002-node115-opaque-field-result-drop-glue/match.py --build
+69 4
+    Finished `release` profile [optimized] target(s) in 1m 24s
++ python3 research/work-items/RE-002-node115-opaque-field-result-drop-glue/match.py --match
+{
+ "windows": 9,
+ "bytes": 734,
+ "raw_equal_bytes": 608,
+ "distinct_bodies": 3,
+ "destinations": {
+  "allocator window": 9,
+  "callee not registered": 1,
+  "callee registered under another label": 8,
+  "jump table equal": 9,
+  "registered callee of the same family": 9
+ },
+ "refused_contradicted_reference": 0,
+ "refused_bytes": 0
+}
+bodies.bin 59241002297f003a745f2ce3e59c195d02e091d5c0ed2d6a50b44879de0eedc8
++ python3 research/work-items/RE-002-node115-opaque-field-result-drop-glue/match.py --register
+registered 9
++ python3 research/work-items/RE-002-node115-opaque-field-result-drop-glue/match.py --check
+rechecked 9 windows 734 bytes
++ overlaps.py (overlapping node115 windows, none expected)

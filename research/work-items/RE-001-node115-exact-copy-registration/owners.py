@@ -53,6 +53,34 @@ REVIEWED = {
 }
 
 
+NEWTYPE = {
+    'Oid': 'orderbook', 'BridgeEpoch': 'bridge', 'TokenName': 'assets', 'ScaledVlm': 'fees', 'RawVlm': 'fees',
+    'FpDecimal': 'l1-shared', 'Pdi': 'assets', 'Round': 'consensus', 'NRounds': 'consensus', 'CSigner': 'staking',
+    'MaxLeverage': 'risk', 'RawLeverage': 'risk'}
+H2 = ('foundation', 'vendored-crates')
+NAMED_DOC = '''start: (component, dependency or None, kind, name). newtype: the copy loads the type name it passes to
+deserialize_newtype_struct. variants: the copy indexes a .data.rel.ro table whose first entry is this variant name.
+twin-dependency: the source window now carries this dependency tag.'''
+NAMED = {
+    **{s: (NEWTYPE[n], None, 'newtype', n) for s, n in (
+        (0x23f6e00, 'Oid'), (0x38ccc40, 'Oid'), (0x25d5db0, 'BridgeEpoch'), (0x4469d40, 'BridgeEpoch'),
+        (0x5a02000, 'MaxLeverage'), (0x5aee600, 'RawLeverage'), (0x25e1f20, 'TokenName'), (0x421b240, 'TokenName'),
+        (0x4d7e5b0, 'TokenName'), (0x28957b0, 'ScaledVlm'), (0x469a340, 'ScaledVlm'), (0x5479ac0, 'ScaledVlm'),
+        (0x57cdde0, 'RawVlm'), (0x2bbbb20, 'FpDecimal'), (0x4215150, 'FpDecimal'), (0x2bc8ef0, 'Pdi'),
+        (0x4527380, 'Pdi'), (0x4d7e420, 'Pdi'), (0x2d15bc0, 'Round'), (0x4524ae0, 'Round'),
+        (0x535eac0, 'NRounds'), (0x53d4ab0, 'CSigner'))},
+    0x15a0230: (*H2, 'variants', 'InactiveStreamId'), 0x16f0f60: (*H2, 'variants', 'InactiveStreamId'),
+    0x16c67c0: (*H2, 'variants', 'User'), 0x24a7840: (*H2, 'variants', 'User'),
+    0x17aab70: (*H2, 'variants', 'Data'), 0x177dc70: (*H2, 'variants', 'UnexpectedEndOfStream'),
+    0x15ea2a0: ('foundation', 'rust-std', 'variants', 'NotFound'),
+    0x16c6e70: ('foundation', 'rust-std', 'variants', 'NotFound'),
+    0x24a63b0: ('foundation', 'rust-std', 'variants', 'NotFound'),
+    0x51ad190: ('action-wire', None, 'variants', 'Alo'), 0x25eacf0: ('action-wire', None, 'variants', 'Alo'),
+    **{s: ('foundation', 'rust-core', 'twin-dependency', 'rust-core') for s in (
+        0x15ea8c0, 0x162a720, 0x1629a30, 0x16a0de0, 0x2c7bfa0)},
+}
+
+
 class Owners:
     def __init__(self, im, windows, starts):
         """windows: registered node115 windows without this packet's own; starts: the copies to place."""
@@ -157,6 +185,9 @@ class Owners:
     def place(self, r):
         """(component, dependency or None, rule, evidence) for record r."""
         s, inherited = r['start'], r['component']
+        if s in NAMED:
+            component, dependency, kind, name = NAMED[s]
+            return component, dependency, 'own-name', {'kind': kind, 'name': name}
         if s in REVIEWED:
             component, keys, chain = REVIEWED[s]
             return component, None, 'reviewed', {'keys': keys, 'chain': list(chain)}

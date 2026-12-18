@@ -1,0 +1,66 @@
+{
+  "source_base": "1f0f5564caf627047973d7736eff1c40ec380767",
+  "component": {
+    "id": "storage",
+    "name": "Storage and snapshots",
+    "patterns": [
+      "db/*"
+    ],
+    "depends_on": [
+      "foundation",
+      "serialization"
+    ],
+    "scope": "RocksDB wrappers, block readers and database lifecycle",
+    "first_task": "Recover key/value schemas and snapshot versioning before replay.",
+    "artifact": "node115",
+    "implementation_paths": [
+      "src/node115-snapshot-selectors",
+      "src/node115-db-hub-byte-key",
+      "src/node115-owned-db-open",
+      "src/node115-block-handle-codec",
+      "src/node115-indexed-artifact-variant",
+      "src/node115-checkpoint-discovery",
+      "src/node115-replica-end-height",
+      "src/node115-db"
+    ]
+  },
+  "seed_catalogue_focused_record": {
+    "binary_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+    "status": "No inferred reference-address seeds. Use node115 work-item records and its authenticated FDE index.",
+    "items": []
+  },
+  "reused_estimator": {
+    "path": "research/work-items/RE-009-i3910-storage-rebuild-size-estimate/recovered.rs",
+    "sha256": "633b9b21dd5fd874a86ac9a5d2d0ff145825b5b84ac23b97154344bb3d737e43",
+    "local_copy": "estimator.rs",
+    "license": "MIT",
+    "credit": "Prior recovery; no new estimator claim"
+  },
+  "prior_native_match": {
+    "id": "node115-vendor-613ba90",
+    "start": 101956240,
+    "end": 101956413,
+    "offset": 3616241,
+    "fde": 16877240,
+    "sha256": "3344ccfa9bf37f69f40d4e1a24d74e48286abab9af46af926e3050ce804a7657",
+    "unlinked_sha256": "7c42dc1be93dbe047281b2cae8277859a2691f7fdc1e992a140874d3785550f5",
+    "before_raw_equal_bytes": 169,
+    "builds": [
+      {
+        "unit": "76f427614eeda70f-flush_block_policy.o",
+        "symbol": "_ZN7rocksdb22FlushBlockBySizePolicy6UpdateERKNS_5SliceES3_",
+        "section_index": 124,
+        "fields": [
+          [
+            109,
+            4,
+            "_ZNK7rocksdb12BlockBuilder19EstimateSizeAfterKVERKNS_5SliceES3_",
+            101882640,
+            -4
+          ]
+        ],
+        "wrong_destination_sha256": "0b9a686b5d4798dc1283bba862056f5cf4ae99c7143ecfeccf0892abe456d5e5"
+      }
+    ]
+  }
+}

@@ -1,0 +1,65 @@
+
+[1/1] test_evm_i3918_remaining_relocations_115.py
+test_ancestry_identity_mutations (test_evm_i3918_remaining_relocations_115.TestEvmRemainingRelocations115.test_ancestry_identity_mutations) ... ok
+test_current_ownership_bytes_and_compact_ancestry (test_evm_i3918_remaining_relocations_115.TestEvmRemainingRelocations115.test_current_ownership_bytes_and_compact_ancestry) ... ERROR
+test_deterministic_rebuild_and_negative_controls (test_evm_i3918_remaining_relocations_115.TestEvmRemainingRelocations115.test_deterministic_rebuild_and_negative_controls) ... ERROR
+test_focus_rejects_registry_mutations (test_evm_i3918_remaining_relocations_115.TestEvmRemainingRelocations115.test_focus_rejects_registry_mutations) ... ok
+test_manifest_integrity (test_evm_i3918_remaining_relocations_115.TestEvmRemainingRelocations115.test_manifest_integrity) ... ok
+test_staged_byte_progress_and_post_merge_idempotency (test_evm_i3918_remaining_relocations_115.TestEvmRemainingRelocations115.test_staged_byte_progress_and_post_merge_idempotency) ... ERROR
+
+======================================================================
+ERROR: test_current_ownership_bytes_and_compact_ancestry (test_evm_i3918_remaining_relocations_115.TestEvmRemainingRelocations115.test_current_ownership_bytes_and_compact_ancestry)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/user/jobs/6/tests/test_evm_i3918_remaining_relocations_115.py", line 42, in test_current_ownership_bytes_and_compact_ancestry
+    result = proof.check_focus()
+             ^^^^^^^^^^^^^^^^^^^
+  File "/home/user/jobs/6/research/work-items/RE-001-i3929-w14n34-evm-ancestry/replay.py", line 123, in check_focus
+    captured = validate_body(historical)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/user/jobs/6/research/work-items/RE-001-i3929-w14n34-evm-ancestry/replay.py", line 101, in validate_body
+    require(record['start'] == start and record['end'] == end
+  File "/home/user/jobs/6/research/work-items/RE-001-i3929-w14n34-evm-ancestry/replay.py", line 21, in require
+    raise ValueError(message)
+ValueError: Relocation owner changed
+
+======================================================================
+ERROR: test_deterministic_rebuild_and_negative_controls (test_evm_i3918_remaining_relocations_115.TestEvmRemainingRelocations115.test_deterministic_rebuild_and_negative_controls)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/user/jobs/6/tests/test_evm_i3918_remaining_relocations_115.py", line 96, in test_deterministic_rebuild_and_negative_controls
+    placed_bin, comparison, previous_doc, delta = rebuild.run_placement(
+                                                  ^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/user/jobs/6/research/work-items/RE-011-i3918-evm-remaining-relocations/rebuild.py", line 362, in run_placement
+    orig = unwrap_original_census_window(w)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/user/jobs/6/research/work-items/RE-001-i3929-w14n34-evm-ancestry/replay.py", line 34, in unwrap_original_census_window
+    require(isinstance(prior, dict) and 'source' in prior,
+  File "/home/user/jobs/6/research/work-items/RE-001-i3929-w14n34-evm-ancestry/replay.py", line 21, in require
+    raise ValueError(message)
+ValueError: Unsupported or incomplete inline ancestry
+
+======================================================================
+ERROR: test_staged_byte_progress_and_post_merge_idempotency (test_evm_i3918_remaining_relocations_115.TestEvmRemainingRelocations115.test_staged_byte_progress_and_post_merge_idempotency)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/user/jobs/6/tests/test_evm_i3918_remaining_relocations_115.py", line 123, in test_staged_byte_progress_and_post_merge_idempotency
+    _placed_bin, _comparison, _previous_doc, delta = rebuild.run_placement(
+                                                     ^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/user/jobs/6/research/work-items/RE-011-i3918-evm-remaining-relocations/rebuild.py", line 362, in run_placement
+    orig = unwrap_original_census_window(w)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/user/jobs/6/research/work-items/RE-001-i3929-w14n34-evm-ancestry/replay.py", line 34, in unwrap_original_census_window
+    require(isinstance(prior, dict) and 'source' in prior,
+  File "/home/user/jobs/6/research/work-items/RE-001-i3929-w14n34-evm-ancestry/replay.py", line 21, in require
+    raise ValueError(message)
+ValueError: Unsupported or incomplete inline ancestry
+
+----------------------------------------------------------------------
+Ran 6 tests in 32.448s
+
+FAILED (errors=3)
+Unittest child exited with status 1
+
+Isolated unittest discovery: 1 files attempted; 1 failed.
+FAILED FILE: test_evm_i3918_remaining_relocations_115.py

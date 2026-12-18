@@ -1,0 +1,96 @@
+Command: python3 research/work-items/RE-008-i3928-token-delegate-low-abi/verify.py --rebuild --write
+running 1 test
+test checks::all_raw_kinds_against_interpreted_target ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+rejected source control: unchecked_payload
+rejected source control: delegate_tag
+rejected source control: chain_offset
+target a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301; candidate 713 vs 720 bytes; no matched FDEs or credited bytes
+two builds agree; 256 target-derived cases pass; 3 source controls rejected; 2 variants retained
+   Compiling node115-validator-snapshot-publication v0.1.0 (/workspace/agent-2/src/node115-validator-snapshot-publication)
+   Compiling node115-staking-weight-comparison v0.1.0 (/workspace/agent-2/src/node115-staking-weight-comparison)
+   Compiling node115-validator-unregister v0.1.0 (/workspace/agent-2/src/node115-validator-unregister)
+   Compiling node115-vote-choice-weight v0.1.0 (/workspace/agent-2/src/node115-vote-choice-weight)
+   Compiling node115-staking-error-text v0.1.0 (/workspace/agent-2/src/node115-staking-error-text)
+   Compiling node115-link-staking-state v0.1.0 (/workspace/agent-2/src/node115-link-staking-state)
+   Compiling node115-governance-codec v0.1.0 (/workspace/agent-2/src/node115-governance-codec)
+   Compiling node115-governance-vote-state v0.1.0 (/workspace/agent-2/src/node115-governance-vote-state)
+   Compiling node115-staking-projection v0.1.0 (/workspace/agent-2/src/node115-staking-projection)
+   Compiling node115-validator-epoch-ring v0.1.0 (/workspace/agent-2/src/node115-validator-epoch-ring)
+   Compiling node115-staking v0.1.0 (/workspace/agent-2/src/node115-staking)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 4.25s
+     Running tests/token_delegate_deadline.rs (src/node115-staking/target/debug/deps/token_delegate_deadline-233c400876c67b51)
+
+running 2 tests
+test leap_second_registration_uses_the_shared_deadline ... ok
+test every_interpreted_row_selects_the_same_mode_and_floor ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+Recheck after naming ELF section-symbol relocations:
+running 1 test
+test checks::all_raw_kinds_against_interpreted_target ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+rejected source control: unchecked_payload
+rejected source control: delegate_tag
+rejected source control: chain_offset
+target a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301; candidate 713 vs 720 bytes; no matched FDEs or credited bytes
+two builds agree; 256 target-derived cases pass; 3 source controls rejected; 2 variants retained
+
+Cargo command: cargo +1.95.0 test --offline --locked --manifest-path src/node115-staking/Cargo.toml --test token_delegate_deadline
+
+Command: python3 tools/run_tests.py --only test_node115_staking_delegation.py
+
+[1/1] test_node115_staking_delegation.py
+test_live_binary_verification_and_negative_controls (test_node115_staking_delegation.TestNode115StakingDelegation.test_live_binary_verification_and_negative_controls) ... ok
+test_manifest_covers_all_packet_files (test_node115_staking_delegation.TestNode115StakingDelegation.test_manifest_covers_all_packet_files) ... ok
+test_no_pycache_in_packet_dir (test_node115_staking_delegation.TestNode115StakingDelegation.test_no_pycache_in_packet_dir) ... ok
+test_rust_constants_match_verified_records (test_node115_staking_delegation.TestNode115StakingDelegation.test_rust_constants_match_verified_records) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.348s
+
+OK
+
+Isolated unittest discovery: 1 files attempted; 0 failed.
+
+Command: make verify
+python3 tools/artifacts.py verify
+SHA-256 OK: artifacts/keys/pub_key.asc
+SHA-256 OK: artifacts/node/115/hl-node
+SHA-256 OK: artifacts/node/115/hl-node.asc
+SHA-256 OK: artifacts/node/115/node_metadata.json
+SHA-256 OK: artifacts/visor/captured/hl-visor
+SHA-256 OK: artifacts/visor/captured/hl-visor.asc
+Valid signature: artifacts/node/115/hl-node
+Valid signature: artifacts/visor/captured/hl-visor
+Pinned upstream binary, signature and public key match.
+python3 tools/verify_imports.py
+Verified 39 imported files and all pinned source repositories.
+python3 tools/verify_packets.py
+Verified 10306 evidence-packet manifests and 74215 entries (0 grandfathered rows reference no committed file).
+
+Command: make catalogue-check
+python3 tools/catalogue.py --check
+Catalogue and progress tables match pinned inputs.
+
+Command: make reproduce
+python3 tools/reproduce.py
+SHA-256 OK: artifacts/keys/pub_key.asc
+SHA-256 OK: artifacts/node/115/hl-node
+SHA-256 OK: artifacts/node/115/hl-node.asc
+SHA-256 OK: artifacts/node/115/node_metadata.json
+SHA-256 OK: artifacts/visor/captured/hl-visor
+SHA-256 OK: artifacts/visor/captured/hl-visor.asc
+Valid signature: artifacts/node/115/hl-node
+Valid signature: artifacts/visor/captured/hl-visor
+Pinned upstream binary, signature and public key match.
+Reproduced hl-node-115 inventory.
+Reproduced hl-visor inventory.
+
+python3 tools/byte_window_overlaps.py: exited 0, no output.
+make catalogue: exited 0.
+make test: interrupted during early unrelated modules of 3092; full-suite result INCOMPLETE (exit 2). No full-suite pass claimed.

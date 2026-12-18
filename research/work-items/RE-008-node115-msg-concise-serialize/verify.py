@@ -181,8 +181,10 @@ def record_without_link_addresses(doc):
 
     destinations() has already decoded the live call operands, resolved their
     function symbols and checked the seven distinct target FDEs. Only the host
-    VAs in those seven notes are incidental; retain every target operand and
-    all other record fields, including relocation addends and byte hashes.
+    VAs in those seven notes are incidental, and so is whether a later packet
+    has registered the callee FDE: that is live registry state, not evidence
+    of this packet. Retain every target operand and all other record fields,
+    including relocation addends and byte hashes.
     """
     doc = copy.deepcopy(doc)
     for record in doc["records"]:
@@ -190,11 +192,11 @@ def record_without_link_addresses(doc):
         notes = record["destinations"]
         for i, note in enumerate(notes):
             match = re.fullmatch(
-                r"(\+\d+ call 0x[0-9a-f]+: complete FDE \([^;\n]*\); "
-                r"harness calls serialize_newtype_variant at )0x([0-9a-f]+)", note)
+                r"(\+\d+ call 0x[0-9a-f]+: complete FDE \()(not registered|registered as node115-[0-9a-z-]+)"
+                r"(\); harness calls serialize_newtype_variant at )0x([0-9a-f]+)", note)
             if match:
-                hosts.append(int(match[2], 16))
-                notes[i] = match[1] + "<link-address>"
+                hosts.append(int(match[4], 16))
+                notes[i] = match[1] + "<registry status>" + match[3] + "<link-address>"
         check(len(hosts) == CASES and len(set(hosts)) == CASES and all(hosts),
               ("seven distinct harness link addresses", hosts))
     return doc

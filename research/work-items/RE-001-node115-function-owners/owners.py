@@ -121,7 +121,7 @@ class Rules:
             return 'component:' + paths.pop(), 'the label cites a source file'
         m = SUBJECT.search(label)
         row = self.types.get(m[1]) if m else None
-        if row and row['basis'] in ('file', 'path', 'reviewed'):
+        if row and row['basis'] in ('file', 'path', 'reviewed', 'payload'):
             return row['owner'], f"the label is about {m[1]} ({row['basis']})"
         return None
 
@@ -137,7 +137,7 @@ class Rules:
             return out | {'component:foundation'}
         for word in WORD.findall(label):
             t = self.types.get(word)
-            if t and t['owner'] and t['basis'] in ('file', 'path', 'reviewed'):
+            if t and t['owner'] and t['basis'] in ('file', 'path', 'reviewed', 'payload'):
                 out.add(t['owner'])
         return out
 
@@ -145,7 +145,7 @@ class Rules:
     def own_type(self, a):
         for t in sorted(self.x.types[a]):
             row = self.types[t]
-            if row['owner'] and row['basis'] in ('file', 'path', 'reviewed', 'dependency'):
+            if row['owner'] and row['basis'] in ('file', 'path', 'reviewed', 'payload', 'dependency'):
                 return row['owner'], f"{t} ({row['basis']})"
 
     def type_table(self, a):
@@ -154,7 +154,7 @@ class Rules:
         if len(owned) == 1 and not self.x.types[a]:
             t = owned.pop()
             row = self.types[t]
-            if row['owner'] and row['basis'] in ('file', 'path', 'reviewed', 'dependency'):
+            if row['owner'] and row['basis'] in ('file', 'path', 'reviewed', 'payload', 'dependency'):
                 return row['owner'], f"name table of {t} ({row['basis']})"
 
     def registered_symbol(self, a):
@@ -498,7 +498,8 @@ def tables(rules, out, score, miss):
             elif name == 'label':
                 kind = 'label and component disagree'
             else:
-                kind = 'other component, source file' if name == 'own-location' or '(reviewed)' not in r[1] else 'other component, type table'
+                kind = ('other component, action payload' if '(payload)' in r[1] else
+                        'other component, source file' if name == 'own-location' or '(reviewed)' not in r[1] else 'other component, type table')
             moves.append((f'{a:#x}', x.size[a], w['id'], w['component'], tag or '', r[0], kind, r[1], w['label'][:100].replace('\t', ' ')))
             break
     files['proposed-moves.tsv'] = tsv(('start_va', 'size', 'window_id', 'component', 'dependency', 'proposed_owner', 'kind', 'evidence', 'label'), moves)
