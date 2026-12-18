@@ -1,0 +1,59 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+RE-008 #3926 Linux x86-64 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+0x2e132ab 488d7c2460488db424f0000000e88312f401 0x2e12d53 488d0d16ee6303 node/src/consensus/state.rs 495:13
+0x6451b70 RELATIVE 0x43e0ae
+0x64df480 RELATIVE 0x6355830
+0x64df490 RELATIVE 0x141e251
+0x64df498 RELATIVE 0x141e264
+0x64df4a0 RELATIVE 0x635de30
+0x64df588 RELATIVE 0x635a7a0
+0x64eb258 RELATIVE 0x4f3e5f0
+0x64ebad8 RELATIVE 0x4f3f800
+0x64df508 memcpy
+0x64df568 memmove
+0x64dfb50 memcmp
+0x64ee178 _Unwind_Resume
+shared insertion sort section _ZN4core5slice4sort6shared9smallsort25insertion_sort_shift_left17h0b88765bdab01ed4E _ZN4core5slice4sort6shared9smallsort25insertion_sort_shift_left17h03f9c10f8706c08bE
+unwind {'cfi_hex': '420e10410e18440e900183038e0202fc0e18410e10420e08410e9001000000', 'lsda_hex': 'ffff011600df010000df010cc60200a4020eb70200b2024100000000', 'extra_source_nops': 4}
+lower 0x4d54540 {'source_sha256': '05b2b0603c1cfdc0c0ba51e3cf3a928b66680dc443b56871668ec2f55c8caf68', 'comparison': {'bytes': 371, 'raw_equal_bytes': 343, 'relocation_bytes': 32, 'non_relocation_bytes': 339, 'equal_non_relocation_bytes': 338, 'raw_equal': False, 'relocation_qualified': False, 'raw_difference_offsets': [74, 75, 76, 114, 115, 116, 136, 180, 181, 182, 231, 232, 233, 283, 284, 285, 302, 303, 304, 305, 359, 360, 361, 362, 367, 368, 369, 370], 'non_relocation_difference_offsets': [136]}}
+flat 0x5164160 {'source_sha256': 'b368738bbbc924f6e5d30be1947230367fb9d2637f64c89d7a6dd592373893ba', 'comparison': {'bytes': 402, 'raw_equal_bytes': 341, 'relocation_bytes': 36, 'non_relocation_bytes': 366, 'equal_non_relocation_bytes': 339, 'raw_equal': False, 'relocation_qualified': False, 'raw_difference_offsets': [10, 21, 23, 24, 25, 31, 45, 50, 55, 70, 78, 79, 80, 81, 111, 120, 125, 145, 146, 154, 162, 170, 178, 186, 191, 196, 198, 199, 200, 201, 206, 211, 240, 250, 263, 264, 265, 266, 273, 295, 308, 309, 310, 329, 330, 331, 332, 339, 348, 349, 350, 351, 364, 390, 391, 392, 393, 398, 399, 400, 401], 'non_relocation_difference_offsets': [10, 21, 31, 45, 50, 55, 70, 111, 120, 125, 145, 146, 154, 162, 170, 178, 186, 191, 196, 206, 211, 240, 250, 273, 295, 339, 364]}}
+keep_first 0x5b2cb80 {'length': 256, 'source_sha256': 'fd306a86a0a31931f37f290c5fb47207afb429205c22f5742fe3ec3208ee7cf7', 'builder_length': 608}
+unmatched 0x5b9fda0 1621 711459d6a71c3f35f1b219f3c1f6f5fb60f98c65830f22a0aae18d1cc397a4b9 2298 bb192769b5fd02456357e028e1ae33ec9b1bab4c6436e10ef330105d40c9d159
+0x4d5458a 4 _ZN98_$LT$alloc..vec..Vec$LT$T$GT$$u20$as$u20$alloc..vec..spec_from_iter..SpecFromIter$LT$T$C$I$GT$$GT$9from_iter17hc5ff451cde84cf86E 0x5b9fda0
+0x4d545b2 4 _ZN5alloc3vec16Vec$LT$T$C$A$GT$8dedup_by17he6e9dc6db5c1c3a2E 0x5b2cb80
+0x4d545f4 4 _ZN136_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$GT$$u20$as$u20$core..iter..traits..collect..FromIterator$LT$$LP$K$C$V$RP$$GT$$GT$9from_iter17h3ccdd243a2a11d18E 0x5164160
+0x4d54627 4 _ZN5alloc11collections9vec_deque21VecDeque$LT$T$C$A$GT$9shrink_to17hc73799c7863be49dE 0x58091e0
+0x4d5465b 4 _ZN4core5slice4sort6shared9smallsort25insertion_sort_shift_left17h03f9c10f8706c08bE 0x53efc20
+0x4d5466e 9 _ZN4core5slice4sort6stable14driftsort_main17h98e7b94a2308bf7aE 0x64eb258
+0x4d546a7 9 _rjem_sdallocx 0x64df4a0
+0x4d546af 4 _Unwind_Resume 0x63f0a50
+0x4d54540 0x4d546b3 _ZN5query4sort9normalize17hfb020f3d7a43691fE 4e87b000b9d4671d35277005fedbba401077ee48380322f38ae57842b323c1e4 55d4903732c7e571314b91e952ecba04a4d97d1f6c6e8601e7785d61c932e1e6 {'bytes': 371, 'raw_equal_bytes': 344, 'relocation_bytes': 32, 'non_relocation_bytes': 339, 'equal_non_relocation_bytes': 339, 'raw_equal': False, 'relocation_qualified': True, 'raw_difference_offsets': [74, 75, 76, 114, 115, 116, 180, 181, 182, 231, 232, 233, 283, 284, 285, 302, 303, 304, 305, 359, 360, 361, 362, 367, 368, 369, 370], 'non_relocation_difference_offsets': []}
+0x5b2cb80 0x5b2cd34 _ZN5alloc3vec16Vec$LT$T$C$A$GT$8dedup_by17he6e9dc6db5c1c3a2E 552f25c4f7a38ec71392be7ce1e29a231e042b662f097a3a7b44c4de94f6fdb4 552f25c4f7a38ec71392be7ce1e29a231e042b662f097a3a7b44c4de94f6fdb4 {'bytes': 436, 'raw_equal_bytes': 436, 'relocation_bytes': 0, 'non_relocation_bytes': 436, 'equal_non_relocation_bytes': 436, 'raw_equal': True, 'relocation_qualified': True, 'raw_difference_offsets': [], 'non_relocation_difference_offsets': []}
+0x5164177 4 _ZN137_$LT$alloc..vec..Vec$LT$T$GT$$u20$as$u20$alloc..vec..spec_from_iter..SpecFromIter$LT$T$C$alloc..vec..into_iter..IntoIter$LT$T$GT$$GT$$GT$9from_iter17h2651a7a75dfb236eE 0x5adb860
+0x51641ae 9 _rjem_malloc 0x64df480
+0x5164226 4 _ZN5alloc11collections5btree6append178_$LT$impl$u20$alloc..collections..btree..node..NodeRef$LT$alloc..collections..btree..node..marker..Owned$C$K$C$V$C$alloc..collections..btree..node..marker..LeafOrInternal$GT$$GT$9bulk_push17h9f2cdb6e5f737ec8E 0x4ce78e0
+0x5164267 9 _rjem_sdallocx 0x64df4a0
+0x5164294 4 _ZN4core5slice4sort6shared9smallsort25insertion_sort_shift_left17h0b88765bdab01ed4E 0x53efc20
+0x51642a9 9 _RNvNtCslNYArtu3iFV_5alloc5alloc18handle_alloc_error 0x64df490
+0x51642bc 9 _ZN4core5slice4sort6stable14driftsort_main17h3ba24970de365a42E 0x64ebad8
+0x51642e6 9 _rjem_sdallocx 0x64df4a0
+0x51642ee 4 _Unwind_Resume 0x63f0a50
+0x5164160 0x51642f2 _ZN136_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$GT$$u20$as$u20$core..iter..traits..collect..FromIterator$LT$$LP$K$C$V$RP$$GT$$GT$9from_iter17h3ccdd243a2a11d18E 0f08671dc6e2def4e5de18b83b6ed64d43146f0c3282f404c167535cb4906c19 1c7e789160b1857f946a04e9369a141c675d02add08999ff3b80aa1baad8d09f {'bytes': 402, 'raw_equal_bytes': 368, 'relocation_bytes': 36, 'non_relocation_bytes': 366, 'equal_non_relocation_bytes': 366, 'raw_equal': False, 'relocation_qualified': True, 'raw_difference_offsets': [23, 24, 25, 78, 79, 80, 81, 198, 199, 200, 201, 263, 264, 265, 266, 308, 309, 310, 329, 330, 331, 332, 348, 349, 350, 351, 390, 391, 392, 393, 398, 399, 400, 401], 'non_relocation_difference_offsets': []}
+0x580924c 9 memcpy 0x64df508
+0x5809285 9 memcpy 0x64df508
+0x58092d0 9 memmove 0x64df568
+0x5809300 9 _rjem_realloc 0x64df588
+0x5809313 9 _RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error 0x64df498
+0x5809325 9 _rjem_sdallocx 0x64df4a0
+0x580934c 4 _ZN125_$LT$alloc..collections..vec_deque..VecDeque$LT$T$C$A$GT$..shrink_to..Guard$LT$T$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17h2ab1bf6b19e9024bE.llvm.14980113949495284781 0x57bf9a0
+0x5809354 4 _Unwind_Resume 0x63f0a50
+0x58091e0 0x5809358 _ZN5alloc11collections9vec_deque21VecDeque$LT$T$C$A$GT$9shrink_to17hc73799c7863be49dE 15a8dafd6f5caa6027c0326d573a972bac6ab7164ea0bb79f5ce5e6ab0b82cde bf1d08e880877f8b78c441a2bac3f837a322096ce39aaa5a408aa54912a5a442 {'bytes': 376, 'raw_equal_bytes': 351, 'relocation_bytes': 32, 'non_relocation_bytes': 344, 'equal_non_relocation_bytes': 344, 'raw_equal': False, 'relocation_qualified': True, 'raw_difference_offsets': [108, 109, 110, 165, 166, 167, 240, 241, 242, 288, 289, 290, 307, 308, 309, 325, 326, 327, 364, 365, 366, 367, 372, 373, 374], 'non_relocation_difference_offsets': []}
+0x53efc61 9 memcmp 0x64dfb50
+0x53efc20 0x53efd9b _ZN4core5slice4sort6shared9smallsort25insertion_sort_shift_left17h03f9c10f8706c08bE 3d6fe21f9be939fc02e09e789223d4aaa1a96fa7a2733931802c80b594ea14ce a9bd8c0206edad0dcee72d094355d045393703986c6e2d084a0eab49b08a1341 {'bytes': 379, 'raw_equal_bytes': 375, 'relocation_bytes': 4, 'non_relocation_bytes': 375, 'equal_non_relocation_bytes': 375, 'raw_equal': False, 'relocation_qualified': True, 'raw_difference_offsets': [65, 66, 67, 68], 'non_relocation_difference_offsets': []}
+PASS state row builder and four helper comparisons, 1964 low-bit mutations

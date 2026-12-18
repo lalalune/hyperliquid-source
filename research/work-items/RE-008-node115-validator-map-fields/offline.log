@@ -1,0 +1,60 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+RE-008 #3926 Linux x86-64 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+0x64df480 RELATIVE 0x6355830
+0x64df498 RELATIVE 0x141e264
+0x64df4a0 RELATIVE 0x635de30
+0x64e0b08 RELATIVE 0x5c54800
+0x64df508 GLOB_DAT memcpy
+0x455fd0 b'rivate::RawValue'
+0x4536b0 b'$serde_json::pri'
+stake 0x4d525b1 488d35784dbcfb4889e7ba120000004c89f1e828fb3b00 0x917330 b'validator_to_stake' 0x51120f0
+0x2a 9 _RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error 0x64df498
+0x3e 9 _rjem_malloc 0x64df480
+0x59 9 memcpy 0x64df508
+0x98 9 _rjem_sdallocx 0x64df4a0
+0x17a 4 _ZN10serde_core3ser10Serializer11collect_seq17he24cade0fe55b4f5E 0x4ffdd80
+0x1a6 9 _rjem_sdallocx 0x64df4a0
+0x210 4 _ZN8indexmap3map25IndexMap$LT$K$C$V$C$S$GT$11insert_full17h8e78723d9fb98d78E 0x4ef0f40
+0x26c 4 _ZN4core3ptr45drop_in_place$LT$serde_json..value..Value$GT$17h7defe72229f690bdE.llvm.12261398060405044872 0x50f0750
+0x287 2 .LCPI13_0 0x455fd0
+0x28f 2 .LCPI13_1 0x4536b0
+0x2b4 9 _ZN10serde_json5error5Error6syntax17h3f498e9e7c0fa543E 0x64e0b08
+0x2d3 9 _RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error 0x64df498
+0x2eb 9 _rjem_sdallocx 0x64df4a0
+0x2f3 4 _Unwind_Resume 0x63f0a50
+0x51120f0 0x51123e7 7947f1b7f423927474d6d5fe99e8cd57e8e350722508cc9207a704e43b001a1f 6a57516d8052b0f971c97356390d5d6024f8c9911849fa2c0c944f32e3a3be82 {'bytes': 759, 'raw_equal_bytes': 703, 'relocation_bytes': 56, 'non_relocation_bytes': 703, 'equal_non_relocation_bytes': 703, 'raw_equal': False, 'relocation_qualified': True, 'raw_difference_offsets': [42, 43, 44, 45, 62, 63, 64, 65, 89, 90, 91, 92, 152, 153, 154, 155, 378, 379, 380, 381, 422, 423, 424, 425, 528, 529, 530, 531, 620, 621, 622, 623, 647, 648, 649, 650, 655, 656, 657, 658, 692, 693, 694, 695, 723, 724, 725, 726, 747, 748, 749, 750, 755, 756, 757, 758], 'non_relocation_difference_offsets': []}
+helper 0x4ffdd80 _ZN10serde_core3ser10Serializer11collect_seq17he24cade0fe55b4f5E 451 58691248dd3981e38e475e6fc47f0438160c08ceea7061025fbc7679ff0c299b 763 3943bba9956518ace25d1ac9036e149604cb11fd84274d15b7b0d32f98fd27bd
+helper 0x4ef0f40 _ZN8indexmap3map25IndexMap$LT$K$C$V$C$S$GT$11insert_full17h8e78723d9fb98d78E 475 3c4aa11f89169015cb5e2b342a9a4616db38375735ba10086fd4d195d2da0c7c 1957 22772f21d960d20d8b46356b4fb2eb39979b5d41aa5d548f92079212dabd1171
+helper 0x50f0750 _ZN4core3ptr45drop_in_place$LT$serde_json..value..Value$GT$17h7defe72229f690bdE 417 891cbe0ceac823cb7a51dfd468e15597940ce967d3f721d3a63c4a6db3c1f179 417 360516d68867d5d8679803d422c1faa048ab8881c2dd0a0d83c5b9a88fecaf2e
+helper equal outside RELA 365 ['0x72', '0xd1', '0xd9', '0x11a', '0x121', '0x12a', '0x130', '0x14f', '0x157', '0x16e', '0x18f', '0x197', '0x19d']
+CFI 420e10420e18420e20420e28410e30470e800383068c058d048e038f0203af020e30410e28420e20420e18420e10420e08410e8003000000000000 LSDA ffff011100ef020000ef020fd70500fe02f9020000000000
+direct iterator 780 c23907345630a2f4ab96891f5056321ac7d1b6c8fa9c673abddeeb17c15e9c29 swapped collector rejected 0x502a5f0
+round 0x4ec88cd 488d35bc00a5fb4889e7ba1b0000004c89f1e80c9b2400 0x918990 b'validator_to_attested_round' 0x51123f0
+0x2a 9 _RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error 0x64df498
+0x3e 9 _rjem_malloc 0x64df480
+0x59 9 memcpy 0x64df508
+0x98 9 _rjem_sdallocx 0x64df4a0
+0x17a 4 _ZN10serde_core3ser10Serializer11collect_seq17h006008d5504bcc97E 0x502a5f0
+0x1a6 9 _rjem_sdallocx 0x64df4a0
+0x210 4 _ZN8indexmap3map25IndexMap$LT$K$C$V$C$S$GT$11insert_full17h8e78723d9fb98d78E 0x4ef0f40
+0x26c 4 _ZN4core3ptr45drop_in_place$LT$serde_json..value..Value$GT$17h7defe72229f690bdE.llvm.4483839690898793224 0x50f0750
+0x287 2 .LCPI13_0 0x455fd0
+0x28f 2 .LCPI13_1 0x4536b0
+0x2b4 9 _ZN10serde_json5error5Error6syntax17h3f498e9e7c0fa543E 0x64e0b08
+0x2d3 9 _RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error 0x64df498
+0x2eb 9 _rjem_sdallocx 0x64df4a0
+0x2f3 4 _Unwind_Resume 0x63f0a50
+0x51123f0 0x51126e7 7947f1b7f423927474d6d5fe99e8cd57e8e350722508cc9207a704e43b001a1f 83542f5d86135de10bd8674fe533e668a91b9b9da6d39cc8aaf54b18d0962d03 {'bytes': 759, 'raw_equal_bytes': 703, 'relocation_bytes': 56, 'non_relocation_bytes': 703, 'equal_non_relocation_bytes': 703, 'raw_equal': False, 'relocation_qualified': True, 'raw_difference_offsets': [42, 43, 44, 45, 62, 63, 64, 65, 89, 90, 91, 92, 152, 153, 154, 155, 378, 379, 380, 381, 422, 423, 424, 425, 528, 529, 530, 531, 620, 621, 622, 623, 647, 648, 649, 650, 655, 656, 657, 658, 692, 693, 694, 695, 723, 724, 725, 726, 747, 748, 749, 750, 755, 756, 757, 758], 'non_relocation_difference_offsets': []}
+helper 0x502a5f0 _ZN10serde_core3ser10Serializer11collect_seq17h006008d5504bcc97E 451 58691248dd3981e38e475e6fc47f0438160c08ceea7061025fbc7679ff0c299b 763 b0d5817499a272b75dfd004c58726302cedc954aaccfd106cf2dc15756d969ee
+helper 0x4ef0f40 _ZN8indexmap3map25IndexMap$LT$K$C$V$C$S$GT$11insert_full17h8e78723d9fb98d78E 475 3c4aa11f89169015cb5e2b342a9a4616db38375735ba10086fd4d195d2da0c7c 1957 22772f21d960d20d8b46356b4fb2eb39979b5d41aa5d548f92079212dabd1171
+helper 0x50f0750 _ZN4core3ptr45drop_in_place$LT$serde_json..value..Value$GT$17h7defe72229f690bdE 417 891cbe0ceac823cb7a51dfd468e15597940ce967d3f721d3a63c4a6db3c1f179 417 360516d68867d5d8679803d422c1faa048ab8881c2dd0a0d83c5b9a88fecaf2e
+helper equal outside RELA 365 ['0x72', '0xd1', '0xd9', '0x11a', '0x121', '0x12a', '0x130', '0x14f', '0x157', '0x16e', '0x18f', '0x197', '0x19d']
+CFI 420e10420e18420e20420e28410e30470e800383068c058d048e038f0203af020e30410e28420e20420e18420e10420e08410e80030000 LSDA ffff011100ef020000ef020fd70500fe02f9020000000000
+direct iterator 780 c23907345630a2f4ab96891f5056321ac7d1b6c8fa9c673abddeeb17c15e9c29 swapped collector rejected 0x4ffdd80
+PASS two map fields, 1518 mutations
