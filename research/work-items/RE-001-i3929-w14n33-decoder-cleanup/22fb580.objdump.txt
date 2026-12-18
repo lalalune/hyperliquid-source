@@ -1,0 +1,39 @@
+
+artifacts/node/115/hl-node:     file format elf64-x86-64
+
+
+Disassembly of section .text:
+
+00000000022fb580 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x3a4ceb0>:
+ 22fb580:	41 56                	push   %r14
+ 22fb582:	53                   	push   %rbx
+ 22fb583:	50                   	push   %rax
+ 22fb584:	48 89 fb             	mov    %rdi,%rbx
+ 22fb587:	48 8b 07             	mov    (%rdi),%rax
+ 22fb58a:	f0 48 ff 08          	lock decq (%rax)
+ 22fb58e:	75 09                	jne    22fb599 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x3a4ce97>
+ 22fb590:	48 89 df             	mov    %rbx,%rdi
+ 22fb593:	ff 15 ff 99 1e 04    	call   *0x41e99ff(%rip)        # 64e4f98 <__register_atfork@plt+0xf3408>
+ 22fb599:	48 8b 43 08          	mov    0x8(%rbx),%rax
+ 22fb59d:	f0 48 ff 08          	lock decq (%rax)
+ 22fb5a1:	75 14                	jne    22fb5b7 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x3a4ce79>
+ 22fb5a3:	48 83 c3 08          	add    $0x8,%rbx
+ 22fb5a7:	48 89 df             	mov    %rbx,%rdi
+ 22fb5aa:	48 83 c4 08          	add    $0x8,%rsp
+ 22fb5ae:	5b                   	pop    %rbx
+ 22fb5af:	41 5e                	pop    %r14
+ 22fb5b1:	ff 25 e9 99 1e 04    	jmp    *0x41e99e9(%rip)        # 64e4fa0 <__register_atfork@plt+0xf3410>
+ 22fb5b7:	48 83 c4 08          	add    $0x8,%rsp
+ 22fb5bb:	5b                   	pop    %rbx
+ 22fb5bc:	41 5e                	pop    %r14
+ 22fb5be:	c3                   	ret
+ 22fb5bf:	49 89 c6             	mov    %rax,%r14
+ 22fb5c2:	48 8b 43 08          	mov    0x8(%rbx),%rax
+ 22fb5c6:	f0 48 ff 08          	lock decq (%rax)
+ 22fb5ca:	75 0d                	jne    22fb5d9 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x3a4ce57>
+ 22fb5cc:	48 83 c3 08          	add    $0x8,%rbx
+ 22fb5d0:	48 89 df             	mov    %rbx,%rdi
+ 22fb5d3:	ff 15 c7 99 1e 04    	call   *0x41e99c7(%rip)        # 64e4fa0 <__register_atfork@plt+0xf3410>
+ 22fb5d9:	4c 89 f7             	mov    %r14,%rdi
+ 22fb5dc:	e8 6f 54 0f 04       	call   63f0a50 <_Unwind_Resume@plt>
+ 22fb5e1:	ff 15 d9 3e 1e 04    	call   *0x41e3ed9(%rip)        # 64df4c0 <__register_atfork@plt+0xed930>

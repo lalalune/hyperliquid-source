@@ -1,0 +1,25 @@
+
+[1/1] test_audit_i8595_source_license_bom_115.py
+test_live_sbom_invariants_and_monotonic_baseline (test_audit_i8595_source_license_bom_115.TestAuditI8595SourceLicenseBom115.test_live_sbom_invariants_and_monotonic_baseline) ... ERROR
+test_negative_corruption_controls_fail_closed (test_audit_i8595_source_license_bom_115.TestAuditI8595SourceLicenseBom115.test_negative_corruption_controls_fail_closed) ... ok
+test_only_gated_modules_count_as_tests (test_audit_i8595_source_license_bom_115.TestAuditI8595SourceLicenseBom115.test_only_gated_modules_count_as_tests) ... ok
+test_packet_manifest_matches_committed_files (test_audit_i8595_source_license_bom_115.TestAuditI8595SourceLicenseBom115.test_packet_manifest_matches_committed_files) ... ok
+
+======================================================================
+ERROR: test_live_sbom_invariants_and_monotonic_baseline (test_audit_i8595_source_license_bom_115.TestAuditI8595SourceLicenseBom115.test_live_sbom_invariants_and_monotonic_baseline)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/user/jobs/5/tests/test_audit_i8595_source_license_bom_115.py", line 41, in test_live_sbom_invariants_and_monotonic_baseline
+    audit.assert_bom_invariants(live)
+  File "/home/user/jobs/5/research/work-items/RE-002-i3929-release-source-license-bom/audit.py", line 486, in assert_bom_invariants
+    raise ValueError(f"Unlisted src/ dirs remain: {own['unlisted_src_dirs']}")
+ValueError: Unlisted src/ dirs remain: ['src/node115-risk-question-sets', 'src/node115-risk-spot-price-route', 'src/node115-risk-spot-prune']
+
+----------------------------------------------------------------------
+Ran 4 tests in 3.103s
+
+FAILED (errors=1)
+Unittest child exited with status 1
+
+Isolated unittest discovery: 1 files attempted; 1 failed.
+FAILED FILE: test_audit_i8595_source_license_bom_115.py

@@ -1,0 +1,190 @@
+
+artifacts/node/115/hl-node:     file format elf64-x86-64
+
+
+Disassembly of section .text:
+
+0000000002ae1360 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x32670d0>:
+ 2ae1360:	41 57                	push   %r15
+ 2ae1362:	41 56                	push   %r14
+ 2ae1364:	41 54                	push   %r12
+ 2ae1366:	53                   	push   %rbx
+ 2ae1367:	48 81 ec c8 05 00 00 	sub    $0x5c8,%rsp
+ 2ae136e:	48 89 fb             	mov    %rdi,%rbx
+ 2ae1371:	0f b6 87 78 02 00 00 	movzbl 0x278(%rdi),%eax
+ 2ae1378:	48 8d 0d 0d 2d b2 fd 	lea    -0x24dd2f3(%rip),%rcx        # 60408c <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x57443a4>
+ 2ae137f:	48 63 04 81          	movslq (%rcx,%rax,4),%rax
+ 2ae1383:	48 01 c8             	add    %rcx,%rax
+ 2ae1386:	ff e0                	jmp    *%rax
+ 2ae1388:	49 89 f7             	mov    %rsi,%r15
+ 2ae138b:	c6 83 79 02 00 00 01 	movb   $0x1,0x279(%rbx)
+ 2ae1392:	48 8d b3 a0 00 00 00 	lea    0xa0(%rbx),%rsi
+ 2ae1399:	48 89 b4 24 b8 01 00 	mov    %rsi,0x1b8(%rsp)
+ 2ae13a0:	00 
+ 2ae13a1:	48 89 e7             	mov    %rsp,%rdi
+ 2ae13a4:	e8 d7 f9 38 00       	call   2e70d80 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x2ed76b0>
+ 2ae13a9:	83 3c 24 01          	cmpl   $0x1,(%rsp)
+ 2ae13ad:	0f 84 47 02 00 00    	je     2ae15fa <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x3266e36>
+ 2ae13b3:	8b 74 24 04          	mov    0x4(%rsp),%esi
+ 2ae13b7:	48 89 e7             	mov    %rsp,%rdi
+ 2ae13ba:	e8 f1 a4 38 00       	call   2e6b8b0 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x2edcb80>
+ 2ae13bf:	48 83 3c 24 02       	cmpq   $0x2,(%rsp)
+ 2ae13c4:	0f 84 3f 02 00 00    	je     2ae1609 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x3266e27>
+ 2ae13ca:	48 8b 44 24 70       	mov    0x70(%rsp),%rax
+ 2ae13cf:	48 89 84 24 10 01 00 	mov    %rax,0x110(%rsp)
+ 2ae13d6:	00 
+ 2ae13d7:	0f 10 44 24 60       	movups 0x60(%rsp),%xmm0
+ 2ae13dc:	0f 29 84 24 00 01 00 	movaps %xmm0,0x100(%rsp)
+ 2ae13e3:	00 
+ 2ae13e4:	0f 10 44 24 50       	movups 0x50(%rsp),%xmm0
+ 2ae13e9:	0f 29 84 24 f0 00 00 	movaps %xmm0,0xf0(%rsp)
+ 2ae13f0:	00 
+ 2ae13f1:	0f 10 44 24 40       	movups 0x40(%rsp),%xmm0
+ 2ae13f6:	0f 29 84 24 e0 00 00 	movaps %xmm0,0xe0(%rsp)
+ 2ae13fd:	00 
+ 2ae13fe:	0f 10 04 24          	movups (%rsp),%xmm0
+ 2ae1402:	0f 10 4c 24 10       	movups 0x10(%rsp),%xmm1
+ 2ae1407:	0f 10 54 24 20       	movups 0x20(%rsp),%xmm2
+ 2ae140c:	0f 10 5c 24 30       	movups 0x30(%rsp),%xmm3
+ 2ae1411:	0f 29 9c 24 d0 00 00 	movaps %xmm3,0xd0(%rsp)
+ 2ae1418:	00 
+ 2ae1419:	0f 29 94 24 c0 00 00 	movaps %xmm2,0xc0(%rsp)
+ 2ae1420:	00 
+ 2ae1421:	0f 29 8c 24 b0 00 00 	movaps %xmm1,0xb0(%rsp)
+ 2ae1428:	00 
+ 2ae1429:	0f 29 84 24 a0 00 00 	movaps %xmm0,0xa0(%rsp)
+ 2ae1430:	00 
+ 2ae1431:	48 c7 84 24 18 01 00 	movq   $0x0,0x118(%rsp)
+ 2ae1438:	00 00 00 00 00 
+ 2ae143d:	48 c7 84 24 28 01 00 	movq   $0x1,0x128(%rsp)
+ 2ae1444:	00 01 00 00 00 
+ 2ae1449:	48 c7 84 24 30 01 00 	movq   $0x400,0x130(%rsp)
+ 2ae1450:	00 00 04 00 00 
+ 2ae1455:	c7 84 24 38 01 00 00 	movl   $0x0,0x138(%rsp)
+ 2ae145c:	00 00 00 00 
+ 2ae1460:	48 c7 84 24 40 01 00 	movq   $0x14,0x140(%rsp)
+ 2ae1467:	00 14 00 00 00 
+ 2ae146c:	c7 84 24 48 01 00 00 	movl   $0x0,0x148(%rsp)
+ 2ae1473:	00 00 00 00 
+ 2ae1477:	c7 84 24 58 01 00 00 	movl   $0x3b9aca00,0x158(%rsp)
+ 2ae147e:	00 ca 9a 3b 
+ 2ae1482:	48 c7 84 24 60 01 00 	movq   $0x64000,0x160(%rsp)
+ 2ae1489:	00 00 40 06 00 
+ 2ae148e:	0f 28 05 cb f7 96 fd 	movaps -0x2690835(%rip),%xmm0        # 450c60 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x58f77d0>
+ 2ae1495:	0f 11 84 24 68 01 00 	movups %xmm0,0x168(%rsp)
+ 2ae149c:	00 
+ 2ae149d:	66 c7 84 24 78 01 00 	movw   $0x0,0x178(%rsp)
+ 2ae14a4:	00 00 00 
+ 2ae14a7:	48 c7 84 24 80 01 00 	movq   $0x0,0x180(%rsp)
+ 2ae14ae:	00 00 00 00 00 
+ 2ae14b3:	c7 84 24 98 01 00 00 	movl   $0x3b9aca00,0x198(%rsp)
+ 2ae14ba:	00 ca 9a 3b 
+ 2ae14be:	48 c7 84 24 a0 01 00 	movq   $0x0,0x1a0(%rsp)
+ 2ae14c5:	00 00 00 00 00 
+ 2ae14ca:	c7 84 24 b0 01 00 00 	movl   $0x100,0x1b0(%rsp)
+ 2ae14d1:	00 01 00 00 
+ 2ae14d5:	66 c7 84 24 b4 01 00 	movw   $0x200,0x1b4(%rsp)
+ 2ae14dc:	00 00 02 
+ 2ae14df:	c6 84 24 b6 01 00 00 	movb   $0x2,0x1b6(%rsp)
+ 2ae14e6:	02 
+ 2ae14e7:	c6 83 79 02 00 00 00 	movb   $0x0,0x279(%rbx)
+ 2ae14ee:	49 89 e6             	mov    %rsp,%r14
+ 2ae14f1:	ba a0 00 00 00       	mov    $0xa0,%edx
+ 2ae14f6:	4c 89 f7             	mov    %r14,%rdi
+ 2ae14f9:	48 89 de             	mov    %rbx,%rsi
+ 2ae14fc:	ff 15 06 e0 9f 03    	call   *0x39fe006(%rip)        # 64df508 <__register_atfork@plt+0xed978>
+ 2ae1502:	48 8d bc 24 b8 01 00 	lea    0x1b8(%rsp),%rdi
+ 2ae1509:	00 
+ 2ae150a:	4c 89 f6             	mov    %r14,%rsi
+ 2ae150d:	e8 be b1 26 00       	call   2d4c6d0 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x2ffbd60>
+ 2ae1512:	48 8d bc 24 58 02 00 	lea    0x258(%rsp),%rdi
+ 2ae1519:	00 
+ 2ae151a:	48 8d b4 24 a0 00 00 	lea    0xa0(%rsp),%rsi
+ 2ae1521:	00 
+ 2ae1522:	48 8d 94 24 b8 01 00 	lea    0x1b8(%rsp),%rdx
+ 2ae1529:	00 
+ 2ae152a:	e8 51 72 f1 ff       	call   29f8780 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x334fcb0>
+ 2ae152f:	4c 8d b4 24 10 04 00 	lea    0x410(%rsp),%r14
+ 2ae1536:	00 
+ 2ae1537:	48 8d b4 24 58 02 00 	lea    0x258(%rsp),%rsi
+ 2ae153e:	00 
+ 2ae153f:	4c 8b 25 c2 df 9f 03 	mov    0x39fdfc2(%rip),%r12        # 64df508 <__register_atfork@plt+0xed978>
+ 2ae1546:	ba b8 01 00 00       	mov    $0x1b8,%edx
+ 2ae154b:	4c 89 f7             	mov    %r14,%rdi
+ 2ae154e:	41 ff d4             	call   *%r12
+ 2ae1551:	48 8d bb c0 00 00 00 	lea    0xc0(%rbx),%rdi
+ 2ae1558:	ba b8 01 00 00       	mov    $0x1b8,%edx
+ 2ae155d:	4c 89 f6             	mov    %r14,%rsi
+ 2ae1560:	41 ff d4             	call   *%r12
+ 2ae1563:	4c 89 fe             	mov    %r15,%rsi
+ 2ae1566:	4c 8d a3 c0 00 00 00 	lea    0xc0(%rbx),%r12
+ 2ae156d:	4c 89 e7             	mov    %r12,%rdi
+ 2ae1570:	e8 db c3 f3 ff       	call   2a1d950 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x332aae0>
+ 2ae1575:	49 89 c6             	mov    %rax,%r14
+ 2ae1578:	b0 03                	mov    $0x3,%al
+ 2ae157a:	49 83 fe 01          	cmp    $0x1,%r14
+ 2ae157e:	74 12                	je     2ae1592 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x3266e9e>
+ 2ae1580:	49 89 d7             	mov    %rdx,%r15
+ 2ae1583:	4c 89 e7             	mov    %r12,%rdi
+ 2ae1586:	e8 45 87 fc ff       	call   2aa9cd0 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x329e760>
+ 2ae158b:	b0 01                	mov    $0x1,%al
+ 2ae158d:	4d 85 ff             	test   %r15,%r15
+ 2ae1590:	75 1c                	jne    2ae15ae <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x3266e82>
+ 2ae1592:	88 83 78 02 00 00    	mov    %al,0x278(%rbx)
+ 2ae1598:	41 80 e6 01          	and    $0x1,%r14b
+ 2ae159c:	44 89 f0             	mov    %r14d,%eax
+ 2ae159f:	48 81 c4 c8 05 00 00 	add    $0x5c8,%rsp
+ 2ae15a6:	5b                   	pop    %rbx
+ 2ae15a7:	41 5c                	pop    %r12
+ 2ae15a9:	41 5e                	pop    %r14
+ 2ae15ab:	41 5f                	pop    %r15
+ 2ae15ad:	c3                   	ret
+ 2ae15ae:	4c 89 bc 24 58 02 00 	mov    %r15,0x258(%rsp)
+ 2ae15b5:	00 
+ 2ae15b6:	48 8d 3d 85 3f b2 fd 	lea    -0x24dc07b(%rip),%rdi        # 605542 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x5742eee>
+ 2ae15bd:	48 8d 0d 64 5e 96 03 	lea    0x3965e64(%rip),%rcx        # 6447428 <__register_atfork@plt+0x55898>
+ 2ae15c4:	4c 8d 05 4d 65 96 03 	lea    0x396654d(%rip),%r8        # 6447b18 <__register_atfork@plt+0x55f88>
+ 2ae15cb:	48 8d 94 24 58 02 00 	lea    0x258(%rsp),%rdx
+ 2ae15d2:	00 
+ 2ae15d3:	be 2b 00 00 00       	mov    $0x2b,%esi
+ 2ae15d8:	ff 15 c2 e0 9f 03    	call   *0x39fe0c2(%rip)        # 64df6a0 <__register_atfork@plt+0xedb10>
+ 2ae15de:	eb 3b                	jmp    2ae161b <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x3266e15>
+ 2ae15e0:	48 8d 3d 19 65 96 03 	lea    0x3966519(%rip),%rdi        # 6447b00 <__register_atfork@plt+0x55f70>
+ 2ae15e7:	ff 15 73 fd 9f 03    	call   *0x39ffd73(%rip)        # 64e1360 <__register_atfork@plt+0xef7d0>
+ 2ae15ed:	48 8d 3d 0c 65 96 03 	lea    0x396650c(%rip),%rdi        # 6447b00 <__register_atfork@plt+0x55f70>
+ 2ae15f4:	ff 15 6e fd 9f 03    	call   *0x39ffd6e(%rip)        # 64e1368 <__register_atfork@plt+0xef7d8>
+ 2ae15fa:	48 8b 7c 24 08       	mov    0x8(%rsp),%rdi
+ 2ae15ff:	e8 ac 22 39 00       	call   2e738b0 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x2ed4b80>
+ 2ae1604:	48 89 c6             	mov    %rax,%rsi
+ 2ae1607:	eb 05                	jmp    2ae160e <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x3266e22>
+ 2ae1609:	48 8b 74 24 08       	mov    0x8(%rsp),%rsi
+ 2ae160e:	48 8d bc 24 b8 01 00 	lea    0x1b8(%rsp),%rdi
+ 2ae1615:	00 
+ 2ae1616:	e8 f5 45 39 00       	call   2e75c10 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x2ed2820>
+ 2ae161b:	0f 0b                	ud2
+ 2ae161d:	eb 21                	jmp    2ae1640 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x3266df0>
+ 2ae161f:	eb 1f                	jmp    2ae1640 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x3266df0>
+ 2ae1621:	49 89 c6             	mov    %rax,%r14
+ 2ae1624:	48 8d bc 24 a0 00 00 	lea    0xa0(%rsp),%rdi
+ 2ae162b:	00 
+ 2ae162c:	e8 7f 50 fe ff       	call   2ac66b0 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x3281d80>
+ 2ae1631:	eb 22                	jmp    2ae1655 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x3266ddb>
+ 2ae1633:	49 89 c6             	mov    %rax,%r14
+ 2ae1636:	4c 89 e7             	mov    %r12,%rdi
+ 2ae1639:	e8 92 86 fc ff       	call   2aa9cd0 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x329e760>
+ 2ae163e:	eb 15                	jmp    2ae1655 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x3266ddb>
+ 2ae1640:	49 89 c6             	mov    %rax,%r14
+ 2ae1643:	eb 10                	jmp    2ae1655 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x3266ddb>
+ 2ae1645:	49 89 c6             	mov    %rax,%r14
+ 2ae1648:	48 8d bc 24 58 02 00 	lea    0x258(%rsp),%rdi
+ 2ae164f:	00 
+ 2ae1650:	e8 1b e3 fc ff       	call   2aaf970 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x3298ac0>
+ 2ae1655:	80 bb 79 02 00 00 00 	cmpb   $0x0,0x279(%rbx)
+ 2ae165c:	74 08                	je     2ae1666 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x3266dca>
+ 2ae165e:	48 89 df             	mov    %rbx,%rdi
+ 2ae1661:	e8 5a ee fc ff       	call   2ab04c0 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x3297f70>
+ 2ae1666:	c6 83 78 02 00 00 02 	movb   $0x2,0x278(%rbx)
+ 2ae166d:	4c 89 f7             	mov    %r14,%rdi
+ 2ae1670:	e8 db f3 90 03       	call   63f0a50 <_Unwind_Resume@plt>
+ 2ae1675:	ff 15 45 de 9f 03    	call   *0x39fde45(%rip)        # 64df4c0 <__register_atfork@plt+0xed930>
+ 2ae167b:	ff 15 3f de 9f 03    	call   *0x39fde3f(%rip)        # 64df4c0 <__register_atfork@plt+0xed930>

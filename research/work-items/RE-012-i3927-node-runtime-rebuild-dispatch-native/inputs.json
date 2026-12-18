@@ -1,0 +1,46 @@
+{
+  "artifact_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "source_base": "c631c4a869529abfea2c8e8e3e4a02f509b33455",
+  "component_record": {
+    "id": "node-runtime",
+    "name": "Node runtime and gossip",
+    "patterns": [
+      "node/*"
+    ],
+    "depends_on": [
+      "transport",
+      "storage",
+      "abci"
+    ],
+    "scope": "CLI, startup, gossip, stream services and process orchestration",
+    "first_task": "Trace CLI dispatch to service entrypoints and enumerate read/write side effects.",
+    "artifact": "node115",
+    "implementation_paths": [
+      "src/hl-node",
+      "src/node-runtime",
+      "src/node115-bootstrap-range",
+      "src/node115-bulk-path-tree",
+      "src/node115-cli-validators",
+      "src/node115-gossip-reload",
+      "src/node115-peer-queue",
+      "src/node115-peers-response-set",
+      "src/node115-replica-response-json",
+      "src/node115-restart-delay",
+      "src/node115-restart-threshold",
+      "src/node115-startup-admission",
+      "src/node115-startup-output",
+      "src/node115-startup-path-join",
+      "src/node115-startup-sorted-admission"
+    ]
+  },
+  "seed_record": {
+    "binary_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+    "status": "No inferred reference-address seeds. Use node115 work-item records and its authenticated FDE index.",
+    "items": []
+  },
+  "source_inputs": {
+    "tools/re010_tagged_content_visitor_115.py": "1f02317b5f81056ba8cb43b0498420a1a201986286e19b38097c348a31489c63",
+    "tools/elf_index.py": "3d780f5cc46ff30bd643ca117c6185855b3367f718b4329a8e30adf8d13fea03",
+    "tools/fde_extents.py": "d0e245719151e784a0eba1c7dfe3e424362610797ce3b3c71516fc517da47bb2"
+  }
+}

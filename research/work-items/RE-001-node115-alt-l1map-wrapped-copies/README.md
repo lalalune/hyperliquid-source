@@ -3,13 +3,13 @@
 Issue #11390. Node #115 only, SHA-256 `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`.
 Static only: the probes are compiled, never run, and the node is read as bytes.
 
-**Result.** Ten small probe programs emit 27 functions that equal 58 complete `.eh_frame` FDEs (52,568 bytes). None
-had a registered window at discovery. Every byte outside a relocation field and every exception table is equal; the 895 operand
+**Result.** Twelve small probe programs emit 29 functions that equal 61 complete `.eh_frame` FDEs (56,169 bytes). None
+had a registered window at discovery. Every byte outside a relocation field and every exception table is equal; the 941 operand
 fields are resolved by the checks of the [rows packet](../RE-001-node115-alt-l1map-rows/README.md), not placed.
 
 | Family | Windows | Bytes |
 | --- | ---: | ---: |
-| `VecDeque::clone` | 20 | 23,104 |
+| `VecDeque::clone` | 23 | 26,705 |
 | `BTreeMap::clone::clone_subtree` | 13 | 18,131 |
 | `try_fold` of the cloned ring iterator and of the ring iterator | 12 | 7,216 |
 | `map_fold` closure that writes one copied row | 6 | 1,638 |
@@ -34,6 +34,14 @@ fields are resolved by the checks of the [rows packet](../RE-001-node115-alt-l1m
 - `copies_e0` covers rows without an inner map: `clone_subtree` of a 20-byte key and a `(u64, [u32; 3])` value is
   `0x5212910` (1,145 bytes, two units). With three units the cloned-iterator `try_fold` and `fold` of the `Vec` and
   `BTreeMap` rows are `0x4fd1bc0`, `0x4fe37e0`, `0x4fd4010` and `0x4fda440`.
+
+- `copies_ring_s1` and `copies_ring_act` reuse the row types of the
+  [row-clones packet](../RE-010-i3919-exchange-l1map-row-clones/README.md) (`types.rs`, included unchanged) and the calls of
+  its crate `ua`, with one more row first: `(String, S1)` or `(Act, P2)`. At three units the copy keeps the slice walk that
+  packet matched (`0x50f2a30`, `0x50f8430`) as its own function, called twice, and calls the row closure from four loops.
+  That gives `0x58420c0` (1,195 bytes) and `0x583df00` (1,203 bytes). `0x5830420` has the same bytes but calls the
+  unmatched walk `0x50f6480`, so it copies rows of another type with the same layout. The crates of that packet give
+  982 and 925 bytes for these rows. A program with only the `(String, S1)` row (two to five units), or with both rows, matches neither.
 
 ## Inferences and unknowns
 

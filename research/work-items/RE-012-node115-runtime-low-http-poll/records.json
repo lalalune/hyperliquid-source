@@ -1,0 +1,83 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "observation": {
+    "start": 44962656,
+    "end": 44963457,
+    "body_sha256": "af2994733a57a92baa9cb8b85330f78ea960099445cdf81d666fdd0da9acec2e",
+    "dispatch_bytes": "fcd24d0261d54d0254d54d02dad44d02",
+    "state_targets": [
+      44962696,
+      44963309,
+      44963296,
+      44963174
+    ],
+    "locations": [
+      [
+        "node/src/node.rs",
+        236,
+        65
+      ],
+      [
+        "node/src/node.rs",
+        239,
+        112
+      ]
+    ],
+    "checked_instructions": {
+      "44962673": "0fb68778020000488d0d0d2db2fd486304814801c8ffe0",
+      "44962699": "c6837902000001",
+      "44963047": "c6837902000000",
+      "44963174": "4c8da3c00000004c89e7",
+      "44963189": "4989c6b0034983fe0174124989d74c89e7",
+      "44963211": "b0014d85ff751c8883780200004180e6014489f0",
+      "44963413": "80bb790200000074084889df",
+      "44963430": "c68378020000024c89f7"
+    },
+    "direct_calls": {
+      "44962724": 48696704,
+      "44962746": 48674992,
+      "44963085": 47498960,
+      "44963114": 44009344,
+      "44963184": 44161360,
+      "44963206": 44735696,
+      "44963385": 44735696,
+      "44963425": 44762304,
+      "44963440": 104794704
+    },
+    "got_calls": {
+      "44963288": [
+        105772704,
+        23596080
+      ],
+      "44963303": [
+        105780064,
+        23600768
+      ],
+      "44963316": [
+        105780072,
+        23600736
+      ]
+    }
+  },
+  "rejected_mutations": 256,
+  "projection": {
+    "command": [
+      "rustc",
+      "+1.95.0",
+      "--edition=2021",
+      "--test",
+      "-Copt-level=3",
+      "-Clto=thin",
+      "-Coverflow-checks=true",
+      "-Clink-arg=-Wl,--emit-relocs",
+      "state.rs",
+      "-o",
+      "state"
+    ],
+    "compiler": "rustc 1.95.0 (59807616e 2026-04-14)",
+    "elf_sha256": "038e0776cac2c5b152f2633d1ed1851d26e33fa19eb755f44b048ffafc84f4ed",
+    "identical_builds": 2,
+    "tests": "running 4 tests\ntest completion_drops_child_before_unwrap ... ok\ntest dispatch ... ok\ntest pending_payload_is_not_read ... ok\ntest unwind_retains_capture_cleanup_condition ... ok\n\ntest result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out;"
+  },
+  "registered_windows": 0
+}

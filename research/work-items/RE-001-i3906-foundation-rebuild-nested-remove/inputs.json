@@ -1,0 +1,296 @@
+{
+  "base_commit": "2e068446739e6ef1ffb577b2d4774b5cbfa41ed2",
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "source_inputs": {
+    "research/work-items/RE-002-node115-sysroot-residual-census/harnesses/rsc6_nearhit_rv1/Cargo.toml": "3a95b0ef1bb2fed09333b56b1416b6b7cc6c675126d59369c36e2731a22cfba6",
+    "research/work-items/RE-002-node115-sysroot-residual-census/harnesses/rsc6_nearhit_rv1/Cargo.lock": "dc7cd725c2765f449cd9fb89d0813f57c1e3d5f19f9f43608cd4e57d68410f00",
+    "research/work-items/RE-002-node115-sysroot-residual-census/harnesses/rsc6_nearhit_rv1/hl_nr1_bin/Cargo.toml": "e07d7f422deb512685498a0caeaa9d3261d97e121d0cdafa2a6a03b3e472a4f8",
+    "research/work-items/RE-002-node115-sysroot-residual-census/harnesses/rsc6_nearhit_rv1/hl_nr1_d/Cargo.toml": "33f31e37c909ab2b1313ffd06786249ad709c25c2ab789dc9a16a0aea69fde33",
+    "research/work-items/RE-002-node115-sysroot-residual-census/harnesses/rsc6_nearhit_rv1/hl_nr1_a/Cargo.toml": "e6eb21885fb7bf04c767d4b4402b06307ec4671f6a60cea5449438c1213ac7be",
+    "research/work-items/RE-002-node115-sysroot-residual-census/harnesses/rsc6_nearhit_rv1/hl_nr1_b/Cargo.toml": "a50d611f4f106eae23f960f21d98a01706ff427902e7fc3b19f26b313a7b3c6f",
+    "research/work-items/RE-002-node115-sysroot-residual-census/harnesses/rsc6_nearhit_rv1/hl_nr1_c/Cargo.toml": "b67f3b775b3e515f3ef0771580321c72a35766e25f92babf38f39bf0bba8423b",
+    "research/work-items/RE-002-node115-sysroot-residual-census/harnesses/rsc6_nearhit_rv1/hl_nr1_bin/src/main.rs": "0384282de688b4b79807c6bee6a3e819612014eb6e21931c42170d664da46171",
+    "research/work-items/RE-002-node115-sysroot-residual-census/harnesses/rsc6_nearhit_rv1/hl_nr1_d/src/lib.rs": "5ddaab6d20f4bbef9926485175e811a14f99ad099beccf2806a4a03ecdf76b43",
+    "research/work-items/RE-002-node115-sysroot-residual-census/harnesses/rsc6_nearhit_rv1/hl_nr1_a/src/lib.rs": "a6d0079351662784e90379ab65b9ef62d27a62b5169e1bd4b04caa05817bc341",
+    "research/work-items/RE-002-node115-sysroot-residual-census/harnesses/rsc6_nearhit_rv1/hl_nr1_b/src/lib.rs": "315aaf9457cfbf023b5a2c350c953271a215aea2ce3f17dce83bc6d60c31b01a",
+    "research/work-items/RE-002-node115-sysroot-residual-census/harnesses/rsc6_nearhit_rv1/hl_nr1_c/src/lib.rs": "7e9a9f3df21397a33dc7fb8f174f885d1f4ef3537cb73dc760cf18811a766778",
+    "tools/elf_index.py": "3d780f5cc46ff30bd643ca117c6185855b3367f718b4329a8e30adf8d13fea03",
+    "tools/fde_extents.py": "d0e245719151e784a0eba1c7dfe3e424362610797ce3b3c71516fc517da47bb2"
+  },
+  "focused_registry_records": [
+    {
+      "id": "node115-coll-w12-4d37400",
+      "label": "alloc (rustc-1.95.0-sysroot) _ZN5alloc11collections5btree6remove269_$LT$impl$u20$alloc..collections..btree..node..Handle$LT$alloc..collections..btree..node..NodeRef$LT$alloc..collections..btree..node..marker..Mut$C$K$C$V$C$alloc..collections..btree..node..marker..LeafOrInternal$GT$$C$alloc..collections..btree..node..marker..KV$GT$$GT$18remove_kv_tracking17h491253e9035b501aE",
+      "component": "foundation",
+      "dependency": "rust-alloc",
+      "target": "node115",
+      "start": 80966656,
+      "end": 80967439,
+      "target_body_sha256": "76968d48cca1c9e16c648f510dfc96e3feb628c3398e6fc3274ddc1cf52618b2",
+      "source": {
+        "path": "research/work-items/RE-002-node115-hashbrown-collections-edit-link/linked-code.bin",
+        "encoding": "binary",
+        "offset": 39558,
+        "length": 783,
+        "body_sha256": "76968d48cca1c9e16c648f510dfc96e3feb628c3398e6fc3274ddc1cf52618b2"
+      },
+      "source_kind": "Rust B-tree mutation calls",
+      "boundary_basis": "Complete source function and authenticated ELF FDE. Entry, insert, tracking and removal candidates constrain the reference assignments.",
+      "evidence": "research/work-items/RE-002-node115-hashbrown-collections-edit-link/linked-comparison.json",
+      "relocations": null,
+      "prior_candidate": {
+        "id": "node115-coll-w12-4d37400",
+        "label": "alloc (rustc-1.95.0-sysroot) _ZN5alloc11collections5btree6remove269_$LT$impl$u20$alloc..collections..btree..node..Handle$LT$alloc..collections..btree..node..NodeRef$LT$alloc..collections..btree..node..marker..Mut$C$K$C$V$C$alloc..collections..btree..node..marker..LeafOrInternal$GT$$C$alloc..collections..btree..node..marker..KV$GT$$GT$18remove_kv_tracking17h491253e9035b501aE",
+        "component": "foundation",
+        "dependency": "rust-alloc",
+        "target": "node115",
+        "start": 80966656,
+        "end": 80967439,
+        "target_body_sha256": "76968d48cca1c9e16c648f510dfc96e3feb628c3398e6fc3274ddc1cf52618b2",
+        "source": {
+          "path": "research/work-items/RE-002-node115-collections-monomorph-census/bodies.bin",
+          "encoding": "binary",
+          "offset": 62135,
+          "body_sha256": "3e1d0cd14c24c930bebeb05b978c5abc919fa9ed97a7d0beaba9b83d67349ef2"
+        },
+        "source_kind": "sysroot-crate rebuild",
+        "boundary_basis": "Complete .eh_frame .text FDE matched to rustc 1.95.0 workspace ThinLTO sysroot collections/sort monomorphization with .data.rel.ro Location gate",
+        "evidence": "research/work-items/RE-002-node115-collections-monomorph-census/census.json",
+        "relocations": {
+          "path": "research/work-items/RE-002-node115-collections-monomorph-census/census.json",
+          "pointer": [
+            "windows",
+            2539,
+            "relocations"
+          ]
+        }
+      }
+    },
+    {
+      "id": "node115-rsc-51f4fe0",
+      "label": "alloc (rustc-1.95.0-sysroot, std-only monomorphization; type arguments are a layout-equivalent representative) <alloc::collections::btree::map::entry::OccupiedEntry<..>>::remove_entry _RNvMs7_NtNtNtNtCslNYArtu3iFV_5alloc11collections5btree3map5entryINtB5_13OccupiedEntryAhj14_INtNtCsgEmfK2I1SDS_4core6result6ResultINtNtBb_9vec_deque8VecDequeTTTB1l_EEAyj9_EEINtB7_8BTreeMapB2v_B2D_EEE12remove_entryCsjb0Mzb5OTOR_8hl_nr1_a",
+      "component": "foundation",
+      "dependency": "rust-alloc",
+      "target": "node115",
+      "start": 85938144,
+      "end": 85938411,
+      "target_body_sha256": "ea496c3528b2eeb13faa95e2e7ceb71624c225a635c43989a6827bceb231149e",
+      "source": {
+        "path": "research/work-items/RE-002-node115-sysroot-imports-link/linked-code.bin",
+        "encoding": "binary",
+        "offset": 1060148,
+        "length": 267,
+        "body_sha256": "797eedb600ce7f2b621af9c3a03be4e4fb1061f29da03d370cc9e79974e81a9f"
+      },
+      "source_kind": "Rust sysroot external bindings",
+      "boundary_basis": "Authenticated FDE and complete compiler section. External symbols use separate allocator, unwind, GOT and standard library evidence.",
+      "evidence": "research/work-items/RE-002-node115-sysroot-imports-link/linked-comparison.json",
+      "relocations": {
+        "path": "research/work-items/RE-002-node115-sysroot-imports-link/linked-comparison.json",
+        "pointer": [
+          "records",
+          976,
+          "relocations"
+        ]
+      },
+      "prior_candidate": {
+        "path": "research/work-items/RE-002-node115-sysroot-imports-link/previous.json",
+        "pointer": [
+          976
+        ]
+      }
+    },
+    {
+      "id": "node115-rsc-51f50f0",
+      "label": "alloc (rustc-1.95.0-sysroot, std-only monomorphization; type arguments are a layout-equivalent representative) <alloc::collections::btree::map::entry::OccupiedEntry<..>>::remove_entry _RNvMs7_NtNtNtNtCslNYArtu3iFV_5alloc11collections5btree3map5entryINtB5_13OccupiedEntryAhj14_INtNtCsgEmfK2I1SDS_4core6result6ResultINtNtBb_9vec_deque8VecDequeTTTB1l_EEAyj9_EEINtB7_8BTreeMapB2v_B2D_EEE12remove_entryCsjb0Mzb5OTOR_8hl_nr1_a",
+      "component": "foundation",
+      "dependency": "rust-alloc",
+      "target": "node115",
+      "start": 85938416,
+      "end": 85938683,
+      "target_body_sha256": "4831a0a4578a3363c328125d40f2a802ef0c343a06c8648a4357c550d82605a2",
+      "source": {
+        "path": "research/work-items/RE-002-node115-sysroot-peer-relocations/placed.bin",
+        "encoding": "binary",
+        "offset": 1217440,
+        "length": 267,
+        "body_sha256": "db516dd270b5d5e303704d9cd9100355addb266e37164e7c3a9ed503ed156b22"
+      },
+      "source_kind": "Rust 1.95.0 sysroot peer placement",
+      "boundary_basis": "Complete .text FDE. Existing compiler template with corroborated peer relocations.",
+      "evidence": "research/work-items/RE-002-node115-sysroot-peer-relocations/comparison.json",
+      "relocations": {
+        "path": "research/work-items/RE-002-node115-sysroot-peer-relocations/comparison.json",
+        "pointer": [
+          "records",
+          1584,
+          "relocations"
+        ]
+      },
+      "prior_candidate": {
+        "path": "research/work-items/RE-002-node115-sysroot-peer-relocations/previous.json",
+        "pointer": [
+          1568
+        ]
+      }
+    },
+    {
+      "id": "node115-w20-unattributed-b-51ba0c0",
+      "label": "core (rustc-1.95.0-sysroot) _ZN4core3ptr210drop_in_place$LT$hl_w20_unb_probe..DequeOrMap$LT$hl_w20_unb_probe..gen..N$LT$12_usize$C$1584_usize$GT$$C$hl_w20_unb_probe..gen..U$LT$1584_usize$G [layout-equivalent type parameters; original node types unknown; profile release]",
+      "component": "foundation",
+      "dependency": "rust-core",
+      "target": "node115",
+      "start": 85696704,
+      "end": 85696875,
+      "target_body_sha256": "10cacf9e3601c162b1837fb94dfe6d3f7277a197eb97e962a33e3a05fe96ef26",
+      "source": {
+        "path": "research/work-items/RE-002-node115-l1map-nested-drops/placed.bin",
+        "encoding": "binary",
+        "offset": 83050,
+        "length": 171,
+        "body_sha256": "10cacf9e3601c162b1837fb94dfe6d3f7277a197eb97e962a33e3a05fe96ef26"
+      },
+      "source_kind": "Rust 1.95.0 nested map drop glue",
+      "boundary_basis": "Complete source function and authenticated ELF FDE. Tree iterator calls use separate whole-function matches. Layout attribution only.",
+      "evidence": "research/work-items/RE-002-node115-l1map-nested-drops/comparison.json",
+      "relocations": null,
+      "prior_candidate": {
+        "source": {
+          "path": "research/work-items/RE-001-node115-wave20-unattributed-b-census/bodies.bin",
+          "encoding": "binary",
+          "offset": 43143,
+          "body_sha256": "89ca783afcbffc7791a6ac45a71bab9230f8e1cf1640ab1b8ff696c80d09c53f"
+        },
+        "relocations": {
+          "path": "research/work-items/RE-001-node115-wave20-unattributed-b-census/windows.json",
+          "pointer": [
+            "records",
+            1786,
+            "relocations"
+          ]
+        },
+        "evidence": "research/work-items/RE-001-node115-wave20-unattributed-b-census/windows.json",
+        "source_kind": "sysroot-crate rebuild",
+        "boundary_basis": "Complete .eh_frame .text FDE matched to an unmodified rustc 1.95.0 sysroot generic instantiation compiled in the Wave-20 unattributed-b workspace ThinLTO harness (profile release) with PIE .data.rel.ro Location gate"
+      }
+    },
+    {
+      "id": "node115-coll-w12-4d32190",
+      "label": "alloc (rustc-1.95.0-sysroot) _ZN5alloc11collections5btree6remove269_$LT$impl$u20$alloc..collections..btree..node..Handle$LT$alloc..collections..btree..node..NodeRef$LT$alloc..collections..btree..node..marker..Mut$C$K$C$V$C$alloc..collections..btree..node..marker..LeafOrInternal$GT$$C$alloc..collections..btree..node..marker..KV$GT$$GT$18remove_kv_tracking17h491253e9035b501aE",
+      "component": "foundation",
+      "dependency": "rust-alloc",
+      "target": "node115",
+      "start": 80945552,
+      "end": 80946335,
+      "target_body_sha256": "749fc0966738c0e43800f97ba3cd1794736af695b3bdbd26b51f5b4d3252a5c7",
+      "source": {
+        "path": "research/work-items/RE-002-node115-hashbrown-collections-edit-link/linked-code.bin",
+        "encoding": "binary",
+        "offset": 33476,
+        "length": 783,
+        "body_sha256": "749fc0966738c0e43800f97ba3cd1794736af695b3bdbd26b51f5b4d3252a5c7"
+      },
+      "source_kind": "Rust B-tree mutation calls",
+      "boundary_basis": "Complete source function and authenticated ELF FDE. Entry, insert, tracking and removal candidates constrain the reference assignments.",
+      "evidence": "research/work-items/RE-002-node115-hashbrown-collections-edit-link/linked-comparison.json",
+      "relocations": null,
+      "prior_candidate": {
+        "id": "node115-coll-w12-4d32190",
+        "label": "alloc (rustc-1.95.0-sysroot) _ZN5alloc11collections5btree6remove269_$LT$impl$u20$alloc..collections..btree..node..Handle$LT$alloc..collections..btree..node..NodeRef$LT$alloc..collections..btree..node..marker..Mut$C$K$C$V$C$alloc..collections..btree..node..marker..LeafOrInternal$GT$$C$alloc..collections..btree..node..marker..KV$GT$$GT$18remove_kv_tracking17h491253e9035b501aE",
+        "component": "foundation",
+        "dependency": "rust-alloc",
+        "target": "node115",
+        "start": 80945552,
+        "end": 80946335,
+        "target_body_sha256": "749fc0966738c0e43800f97ba3cd1794736af695b3bdbd26b51f5b4d3252a5c7",
+        "source": {
+          "path": "research/work-items/RE-002-node115-collections-monomorph-census/bodies.bin",
+          "encoding": "binary",
+          "offset": 62135,
+          "body_sha256": "3e1d0cd14c24c930bebeb05b978c5abc919fa9ed97a7d0beaba9b83d67349ef2"
+        },
+        "source_kind": "sysroot-crate rebuild",
+        "boundary_basis": "Complete .eh_frame .text FDE matched to rustc 1.95.0 workspace ThinLTO sysroot collections/sort monomorphization with .data.rel.ro Location gate",
+        "evidence": "research/work-items/RE-002-node115-collections-monomorph-census/census.json",
+        "relocations": {
+          "path": "research/work-items/RE-002-node115-collections-monomorph-census/census.json",
+          "pointer": [
+            "windows",
+            2530,
+            "relocations"
+          ]
+        }
+      }
+    }
+  ],
+  "seed_record": {
+    "binary_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+    "status": "No inferred reference-address seeds. Use node115 work-item records and its authenticated FDE index.",
+    "items": []
+  },
+  "ownership_record": {
+    "id": "foundation",
+    "name": "Foundation utilities",
+    "patterns": [
+      "base/*"
+    ],
+    "depends_on": [],
+    "scope": "Time, logging, wallets, collections and shared runtime utilities",
+    "first_task": "Map time/quantity conversion helpers; distinguish standard-library code from private helpers.",
+    "artifact": "node115",
+    "implementation_paths": [
+      "src/node115-latency-pair",
+      "src/node115-nonce-ring",
+      "src/node115-nonce-text",
+      "src/node115-u128-binary64",
+      "src/node115-tagged-count",
+      "src/node115-liquidity-bucket",
+      "src/node115-host-ip-gates",
+      "src/node115-packed-millis",
+      "src/node115-utf8-admission",
+      "src/node115-reverse-path-components",
+      "src/node115-rng-buffer-selection",
+      "src/node115-entropy-provider",
+      "src/node115-time-producer",
+      "src/node115-date-time-display",
+      "src/node115-checkpoint-clock-text",
+      "src/node115-owned-cstring",
+      "src/node115-iso-week-date",
+      "src/node115-timespec-difference",
+      "src/node115-command-construction",
+      "src/node115-elf-build-id",
+      "src/node115-u64-key-hash",
+      "src/node115-limb-add-family",
+      "src/node115-wrapped-u64-search",
+      "src/node115-sponge-permutation",
+      "src/node115-stable-record-insertion",
+      "src/node115-bounded-offset",
+      "src/node115-two-span-projection",
+      "src/node115-file-write-lifecycle",
+      "src/node115-recursive-directory-create",
+      "src/node115-billion-remainder",
+      "src/node115-buffer-hash32",
+      "src/node115-byte-prefix-step-projection",
+      "src/node115-cpu-quota",
+      "src/node115-daycount-date",
+      "src/node115-f64-powi-leaf",
+      "src/node115-gated-byte-consume",
+      "src/node115-json-error-position",
+      "src/node115-json-string-scanner",
+      "src/node115-latency-ema-projection",
+      "src/node115-newline-requests",
+      "src/node115-numeric-selector",
+      "src/node115-ready-identity",
+      "src/node115-reverse-word256",
+      "src/node115-rng-refill",
+      "src/node115-scalar-reduction",
+      "src/node115-shortstring-intern",
+      "src/node115-three-digit-decimal",
+      "src/node115-wide-byte-select",
+      "src/node115-base",
+      "src/node115-first-party-byte-census",
+      "src/node115-packed-date-difference",
+      "src/node115-overflow-event"
+    ]
+  }
+}
