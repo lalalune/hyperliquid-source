@@ -1,8 +1,8 @@
-"""Compare drop_in_place::<UserStates> rebuilt by build.py with its five #115 copies.
+"""Compare drop_in_place::<UserStates> and drop_in_place::<Oracle> rebuilt by build.py with their #115 copies.
 
 census.py --write OBJDIR      compare, write bodies.bin and census.json
 census.py --verify [OBJDIR]   recheck the saved packet against #115 (and against fresh objects when given)
-census.py --probe OBJDIR      report the compiled UserStates drop sizes and matches without writing anything
+census.py --probe OBJDIR      report the compiled drop sizes and matches without writing anything
 census.py --register          write this packet's byte-window shard and pin the evidence digests
 
 The object reader, the target reader, the equal-length candidate search and the operand check come from
@@ -18,8 +18,16 @@ c = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(c)
 bp = c.byte_progress
 SHARD = 'research/byte-windows/dep-rust-core-p06-userstates-drop.json'
-SYMBOL = 'core::ptr::drop_in_place::<alt_state_decode::trackers::UserStates>'
-TARGETS = (0x302cd20, 0x38fac80, 0x3d92660, 0x3f3f930, 0x44e28e0)
+US = 'core::ptr::drop_in_place::<alt_state_decode::trackers::UserStates>'
+OR = 'core::ptr::drop_in_place::<alt_state_decode::oracle_hip3::Oracle>'
+TYPES = dict()
+TYPES[US] = ('UserStates', 'clearinghouse user_to_state, users_with_positions, asset_to_oi_szi, open_order_tracker, ar')
+TYPES[OR] = ('Oracle', 'oracle pxs2, err_dur_guard, ror, msoe, lmpe, psro, pmpo, pmep, mpcg')
+TARGETS = dict()
+for _a in (0x302cd20, 0x38fac80, 0x3d92660, 0x3f3f930, 0x44e28e0):
+    TARGETS[_a] = US
+for _a in (0x302c6a0, 0x38fa700, 0x3f3f360):
+    TARGETS[_a] = OR
 
 
 def sha(b):
@@ -35,22 +43,24 @@ def found(t, objdir):
     for a, rows in c.candidates(t, objdir, dict.fromkeys(TARGETS)).items():
         for obj, fn, r in rows:
             counts, bad, _ = c.operands(t, obj, fn, a)
-            if c.base.demangle([fn[0]])[0] == SYMBOL and not bad:
+            if c.base.demangle([fn[0]])[0] == TARGETS[a] and not bad:
                 out.setdefault(a, (fn, r, counts))
     return out
 
 
 def probe(objdir):
     t = c.base.Target()
-    sizes = sorted({len(fn[1]) for p in c.objects(objdir) for fn in c.base.Obj(p).funcs if c.base.demangle([fn[0]])[0] == SYMBOL})
     hits = found(t, objdir)
-    print('compiled sizes', sizes, 'target size', t.fde[TARGETS[0]] - TARGETS[0], 'matched', len(hits), 'of', len(TARGETS))
+    for sym, (name, _) in TYPES.items():
+        sizes = sorted(set(len(fn[1]) for p in c.objects(objdir) for fn in c.base.Obj(p).funcs if c.base.demangle([fn[0]])[0] == sym))
+        want = [a for a in TARGETS if TARGETS[a] == sym]
+        print(name, 'compiled sizes', sizes, 'target size', t.fde[want[0]] - want[0], 'matched', len([a for a in want if a in hits]), 'of', len(want))
 
 
 def write(objdir):
     t = c.base.Target()
     hits, pool, recs = found(t, objdir), bytearray(), []
-    for a in TARGETS:
+    for a in sorted(TARGETS):
         if a not in hits:
             print('no match', hex(a))
             continue
@@ -60,7 +70,7 @@ def write(objdir):
         if off < 0:
             off = len(pool)
             pool += body
-        recs.append({'id': f'node115-p06-userstates-drop-{a:x}', 'start': a, 'end': t.fde[a], 'symbol': SYMBOL,
+        recs.append({'id': f'node115-p06-' + TYPES[TARGETS[a]][0].lower() + f'-drop-{a:x}', 'start': a, 'end': t.fde[a], 'symbol': TARGETS[a],
                      'source_offset': off, 'source_body_sha256': sha(body), 'target_body_sha256': sha(t.read(a, len(body))),
                      'raw_equal_bytes': r['raw_equal_bytes'], 'operands': dict(sorted(counts.items())), 'relocations': c.rows_for(fn)})
     doc = {'target_sha256': c.base.SHA, 'windows_total': len(recs), 'bytes_total': sum(x['end'] - x['start'] for x in recs),
@@ -105,7 +115,8 @@ def register():
     rel = HERE.relative_to(ROOT).as_posix()
     rows = []
     for i, w in enumerate(doc['records']):
-        rows.append({'id': w['id'], 'label': f"core::ptr::drop_in_place::<UserStates> (clearinghouse user_to_state, users_with_positions, asset_to_oi_szi, open_order_tracker, ar) (0x{w['start']:x})",
+        name, fields = TYPES[w['symbol']]
+        rows.append({'id': w['id'], 'label': f"core::ptr::drop_in_place::<{name}> ({fields}) (0x{w['start']:x})",
                      'component': 'foundation', 'dependency': 'rust-core', 'target': 'node115', 'start': w['start'], 'end': w['end'],
                      'target_body_sha256': w['target_body_sha256'],
                      'source': {'path': rel + '/bodies.bin', 'encoding': 'binary', 'offset': w['source_offset'], 'length': w['end'] - w['start'], 'body_sha256': w['source_body_sha256']},
