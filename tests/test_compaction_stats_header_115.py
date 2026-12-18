@@ -198,6 +198,51 @@ def test_row_format_literals_match_binary():
     assert m.ROW_FMT.count("%s") == 21
 
 
+def test_c_strings_and_pair_map_are_exact():
+    # _c_string reads a name/label/display string through str.split, so
+    # a str subclass overriding split could forge the rendered column
+    # (or lengthen it past the snprintf budget) while storing another
+    # value; the pair map is a native int-keyed map, so a dict subclass
+    # lying in __contains__/__getitem__ must not defeat the missing-key
+    # check, and bool/float keys must not alias keys 1 and 3.
+    class SplitStr(str):
+        def split(self, *args):
+            return ["Forged"]
+
+    class LyingMap(dict):
+        def __contains__(self, key):
+            return True
+
+        def __getitem__(self, key):
+            return "Forged"
+
+    def refused(fn):
+        try:
+            fn()
+        except TypeError:
+            return
+        raise AssertionError("inexact spelling was accepted")
+
+    refused(lambda: m.header_row(SplitStr("Level")))
+    refused(lambda: m.format_header(SplitStr("default"), "Level"))
+    refused(lambda: m.format_header("default", SplitStr("Level")))
+    refused(lambda: m.header_row(123))
+    second = dict(m.SECOND)
+    second[1] = SplitStr("Files")
+    refused(lambda: m.format_header("default", "Level", second))
+    refused(lambda: m.format_header("default", "Level", LyingMap()))
+    for alias, key in ((True, 1), (3.0, 3)):
+        second = dict(m.SECOND)
+        del second[key]
+        second[alias] = m.SECOND[key]
+        refused(lambda second=second:
+                m.format_header("default", "Level", second))
+    # Exact spellings are unchanged.
+    assert m.header_row("Level") == EXPECTED_ROW_LEVEL
+    assert (m.format_header("default", "Level", dict(m.SECOND))
+            == m.format_header("default", "Level"))
+
+
 def main():
     tests = [test_header_row_level, test_header_row_priority,
              test_column_keys, test_format_header_level,
@@ -205,7 +250,8 @@ def main():
              test_missing_key_throws, test_key_two_is_never_read,
              test_empty_name_and_label, test_percent_in_name_is_literal,
              test_snprintf_cross_check, test_long_name_truncation,
-             test_row_format_literals_match_binary]
+             test_row_format_literals_match_binary,
+             test_c_strings_and_pair_map_are_exact]
     for fn in tests:
         fn()
         print("PASS", fn.__name__)
