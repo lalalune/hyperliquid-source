@@ -7228,6 +7228,411 @@
           "relocations"
         ]
       }
+    },
+    {
+      "id": "node115-i3922-spawn-2b3c190",
+      "component": "evm-rpc",
+      "dependency": "vendored-crates",
+      "target": "node115",
+      "start": 45334928,
+      "end": 45335660,
+      "label": "Tokio spawn_blocking for eth_call",
+      "target_body_sha256": "1cb345ff0390109743c3402ba09ed4a20876a3afa2a9344663c1c79027e5a61c",
+      "source": {
+        "path": "research/work-items/RE-011-i3922-simulation-spawn/spawn.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "body_sha256": "1b73a35e0ab7bd8960c580d33151afc44393b0d5dc420cfe80598ce2a6a57a30"
+      },
+      "source_kind": "Tokio 1.53.1 ThinLTO unplaced compiler object",
+      "boundary_basis": "Whole #115 FDE, CFA, LSDA, handler call and task table in spawn.py",
+      "evidence": "research/work-items/RE-011-i3922-simulation-spawn/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-011-i3922-simulation-spawn/records.json",
+        "pointer": [
+          "records",
+          0,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-i3922-spawn-2b3a8c0",
+      "component": "evm-rpc",
+      "dependency": "vendored-crates",
+      "target": "node115",
+      "start": 45328576,
+      "end": 45329308,
+      "label": "Tokio spawn_blocking for eth_estimateGas",
+      "target_body_sha256": "ac89a78b202baec8ca95aeb2de595bab562f375b1efdf26dd4a9e3d44cd3c5c8",
+      "source": {
+        "path": "research/work-items/RE-011-i3922-simulation-spawn/spawn.bin",
+        "encoding": "binary",
+        "offset": 732,
+        "body_sha256": "1b73a35e0ab7bd8960c580d33151afc44393b0d5dc420cfe80598ce2a6a57a30"
+      },
+      "source_kind": "Tokio 1.53.1 ThinLTO unplaced compiler object",
+      "boundary_basis": "Whole #115 FDE, CFA, LSDA, handler call and task table in spawn.py",
+      "evidence": "research/work-items/RE-011-i3922-simulation-spawn/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-011-i3922-simulation-spawn/records.json",
+        "pointer": [
+          "records",
+          1,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-i3922-spawn-2b3daa0",
+      "component": "evm-rpc",
+      "dependency": "vendored-crates",
+      "target": "node115",
+      "start": 45341344,
+      "end": 45342115,
+      "label": "Tokio spawn_blocking for archive range",
+      "target_body_sha256": "0fa94c11b627d246b87730a9c6ad2b82194c3298f6b9e05ceaff79fa20255692",
+      "source": {
+        "path": "research/work-items/RE-011-i3922-simulation-spawn/spawn.bin",
+        "encoding": "binary",
+        "offset": 1464,
+        "body_sha256": "530f269c511016416d96a9c9ba24f57162702d30c58ec5e7323d0e63b44bb126"
+      },
+      "source_kind": "Tokio 1.53.1 ThinLTO unplaced compiler object",
+      "boundary_basis": "Whole #115 FDE, CFA, LSDA, handler call and task table in spawn.py",
+      "evidence": "research/work-items/RE-011-i3922-simulation-spawn/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-011-i3922-simulation-spawn/records.json",
+        "pointer": [
+          "records",
+          2,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-i3922-release-2b1a8a0",
+      "component": "evm-rpc",
+      "dependency": "vendored-crates",
+      "target": "node115",
+      "start": 45197472,
+      "end": 45198146,
+      "label": "Tokio drop_join_handle_slow for eth_call",
+      "target_body_sha256": "903943047f631c1f0250af788bfd1d33a519198845dff5160e9e8e2fd4211732",
+      "source": {
+        "path": "research/work-items/RE-011-i3922-task-release/release.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "body_sha256": "d6ce41b74b88ea8c6c6e30cfce64fe6b20629ef589253efbce086c3e46539fc5"
+      },
+      "source_kind": "Tokio 1.53.1 ThinLTO unplaced compiler object",
+      "boundary_basis": "Whole #115 FDE, CFA, LSDA, task table and TLS in release.py",
+      "evidence": "research/work-items/RE-011-i3922-task-release/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-011-i3922-task-release/records.json",
+        "pointer": [
+          "records",
+          0,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-i3922-release-2b387e0",
+      "component": "evm-rpc",
+      "dependency": "vendored-crates",
+      "target": "node115",
+      "start": 45320160,
+      "end": 45321064,
+      "label": "Tokio complete for eth_call",
+      "target_body_sha256": "cd94de02a62c63e1a8d7c648e9b5676a1ff86eed8309479bd4cec78b0c5a510a",
+      "source": {
+        "path": "research/work-items/RE-011-i3922-task-release/release.bin",
+        "encoding": "binary",
+        "offset": 674,
+        "body_sha256": "70dcf2f167b9e7cee4a42e311c7c399b7feb522d2191fc6b5665e5639e928b35"
+      },
+      "source_kind": "Tokio 1.53.1 ThinLTO unplaced compiler object",
+      "boundary_basis": "Whole #115 FDE, CFA, LSDA, task table and TLS in release.py",
+      "evidence": "research/work-items/RE-011-i3922-task-release/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-011-i3922-task-release/records.json",
+        "pointer": [
+          "records",
+          1,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-i3922-release-2b32450",
+      "component": "evm-rpc",
+      "dependency": "vendored-crates",
+      "target": "node115",
+      "start": 45294672,
+      "end": 45295225,
+      "label": "Tokio cancel_task for eth_call",
+      "target_body_sha256": "2b83a7ed36af19a32b749a2c57432af8b5f6d13d333466a0f6023fd4ac52c0d4",
+      "source": {
+        "path": "research/work-items/RE-011-i3922-task-release/release.bin",
+        "encoding": "binary",
+        "offset": 1578,
+        "body_sha256": "a7c00803f62a2100cc5d1784c1afef19ace85898b8019f86a50e73a2397a4f90"
+      },
+      "source_kind": "Tokio 1.53.1 ThinLTO unplaced compiler object",
+      "boundary_basis": "Whole #115 FDE, CFA, LSDA, task table and TLS in release.py",
+      "evidence": "research/work-items/RE-011-i3922-task-release/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-011-i3922-task-release/records.json",
+        "pointer": [
+          "records",
+          2,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-i3922-release-2b14fd0",
+      "component": "evm-rpc",
+      "dependency": "vendored-crates",
+      "target": "node115",
+      "start": 45174736,
+      "end": 45175127,
+      "label": "Tokio try_read_output for eth_call",
+      "target_body_sha256": "d37b9ce324d7f8dabd1aa0872d6e1227772b89a0c65e28ac75f8702c772d4325",
+      "source": {
+        "path": "research/work-items/RE-011-i3922-task-release/release.bin",
+        "encoding": "binary",
+        "offset": 2131,
+        "body_sha256": "e2a22eee7dfaa8f67fee56939baff1e60144da6e99f07b930d985c0c775e6d35"
+      },
+      "source_kind": "Tokio 1.53.1 ThinLTO unplaced compiler object",
+      "boundary_basis": "Whole #115 FDE, CFA, LSDA, task table and TLS in release.py",
+      "evidence": "research/work-items/RE-011-i3922-task-release/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-011-i3922-task-release/records.json",
+        "pointer": [
+          "records",
+          3,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-i3922-release-2b1ad20",
+      "component": "evm-rpc",
+      "dependency": "vendored-crates",
+      "target": "node115",
+      "start": 45198624,
+      "end": 45199298,
+      "label": "Tokio drop_join_handle_slow for eth_estimateGas",
+      "target_body_sha256": "895ab1e9a67a287f55b0340f203475231be54c4faaabd1709f840a280bcb85d5",
+      "source": {
+        "path": "research/work-items/RE-011-i3922-task-release/release.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "body_sha256": "d6ce41b74b88ea8c6c6e30cfce64fe6b20629ef589253efbce086c3e46539fc5"
+      },
+      "source_kind": "Tokio 1.53.1 ThinLTO unplaced compiler object",
+      "boundary_basis": "Whole #115 FDE, CFA, LSDA, task table and TLS in release.py",
+      "evidence": "research/work-items/RE-011-i3922-task-release/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-011-i3922-task-release/records.json",
+        "pointer": [
+          "records",
+          4,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-i3922-release-2b33200",
+      "component": "evm-rpc",
+      "dependency": "vendored-crates",
+      "target": "node115",
+      "start": 45298176,
+      "end": 45299080,
+      "label": "Tokio complete for eth_estimateGas",
+      "target_body_sha256": "ee8b7afb9ba3234502f209fa936c9d6099dcb7d505258e572d2a3a17e342fa2a",
+      "source": {
+        "path": "research/work-items/RE-011-i3922-task-release/release.bin",
+        "encoding": "binary",
+        "offset": 674,
+        "body_sha256": "70dcf2f167b9e7cee4a42e311c7c399b7feb522d2191fc6b5665e5639e928b35"
+      },
+      "source_kind": "Tokio 1.53.1 ThinLTO unplaced compiler object",
+      "boundary_basis": "Whole #115 FDE, CFA, LSDA, task table and TLS in release.py",
+      "evidence": "research/work-items/RE-011-i3922-task-release/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-011-i3922-task-release/records.json",
+        "pointer": [
+          "records",
+          5,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-i3922-release-2b31bc0",
+      "component": "evm-rpc",
+      "dependency": "vendored-crates",
+      "target": "node115",
+      "start": 45292480,
+      "end": 45293023,
+      "label": "Tokio cancel_task for eth_estimateGas",
+      "target_body_sha256": "fe84c5541e4946f3a5cc956f39ade5e9a1db99939bf89858ff717e33815293ce",
+      "source": {
+        "path": "research/work-items/RE-011-i3922-task-release/release.bin",
+        "encoding": "binary",
+        "offset": 2522,
+        "body_sha256": "b909697d2b1c9d567ffaa14ea7f7c344b8d42bbc18c6b76cbdecf8730220228e"
+      },
+      "source_kind": "Tokio 1.53.1 ThinLTO unplaced compiler object",
+      "boundary_basis": "Whole #115 FDE, CFA, LSDA, task table and TLS in release.py",
+      "evidence": "research/work-items/RE-011-i3922-task-release/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-011-i3922-task-release/records.json",
+        "pointer": [
+          "records",
+          6,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-i3922-release-2b15a80",
+      "component": "evm-rpc",
+      "dependency": "vendored-crates",
+      "target": "node115",
+      "start": 45177472,
+      "end": 45177959,
+      "label": "Tokio try_read_output for eth_estimateGas",
+      "target_body_sha256": "5d5b6935b3886286527fbea1bfd548e5774a744b162699ae58414d4aac85b1ca",
+      "source": {
+        "path": "research/work-items/RE-011-i3922-task-release/release.bin",
+        "encoding": "binary",
+        "offset": 3065,
+        "body_sha256": "4df2d3f8afb6aab770d74e5dd2b26cdffd61bb089a975b91d9982c3daed63fba"
+      },
+      "source_kind": "Tokio 1.53.1 ThinLTO unplaced compiler object",
+      "boundary_basis": "Whole #115 FDE, CFA, LSDA, task table and TLS in release.py",
+      "evidence": "research/work-items/RE-011-i3922-task-release/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-011-i3922-task-release/records.json",
+        "pointer": [
+          "records",
+          7,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-i3922-simulation-unwind-29e7280",
+      "component": "evm-rpc",
+      "target": "node115",
+      "start": 43938432,
+      "end": 43938461,
+      "dependency": "rust-core",
+      "label": "simulation result cleanup (0x29e7280)",
+      "target_body_sha256": "64573dc0d070c4868ae2daca8507ee2a0a80291d3f8ef8dc1d1dab7072ccfc6e",
+      "source": {
+        "path": "research/work-items/RE-011-i3922-simulation-unwind/cleanup.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "body_sha256": "c1fcd985b109ba0d330b009f9fc76b589d809876102a246d21426b1539472de5"
+      },
+      "source_kind": "Unplaced Rust compiler drop glue, simulation ownership models",
+      "boundary_basis": "Whole #115 FDE, unwind and direct references in cleanup.py",
+      "evidence": "research/work-items/RE-011-i3922-simulation-unwind/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-011-i3922-simulation-unwind/records.json",
+        "pointer": [
+          "records",
+          0,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-i3922-simulation-unwind-29e9de0",
+      "component": "evm-rpc",
+      "target": "node115",
+      "start": 43949536,
+      "end": 43949565,
+      "dependency": "rust-core",
+      "label": "simulation result cleanup (0x29e9de0)",
+      "target_body_sha256": "30508efb74bbd3932651a1e1bd561ed003a4de339c96177f238886e83492e7eb",
+      "source": {
+        "path": "research/work-items/RE-011-i3922-simulation-unwind/cleanup.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "body_sha256": "c1fcd985b109ba0d330b009f9fc76b589d809876102a246d21426b1539472de5"
+      },
+      "source_kind": "Unplaced Rust compiler drop glue, simulation ownership models",
+      "boundary_basis": "Whole #115 FDE, unwind and direct references in cleanup.py",
+      "evidence": "research/work-items/RE-011-i3922-simulation-unwind/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-011-i3922-simulation-unwind/records.json",
+        "pointer": [
+          "records",
+          1,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-i3922-simulation-unwind-29ec000",
+      "component": "evm-rpc",
+      "target": "node115",
+      "start": 43958272,
+      "end": 43958301,
+      "dependency": "rust-core",
+      "label": "simulation result cleanup (0x29ec000)",
+      "target_body_sha256": "cd0bdf0ac8013b18ef522f180f3f469870bd503dc0f9b10ce468a8b3ff3577dd",
+      "source": {
+        "path": "research/work-items/RE-011-i3922-simulation-unwind/cleanup.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "body_sha256": "c1fcd985b109ba0d330b009f9fc76b589d809876102a246d21426b1539472de5"
+      },
+      "source_kind": "Unplaced Rust compiler drop glue, simulation ownership models",
+      "boundary_basis": "Whole #115 FDE, unwind and direct references in cleanup.py",
+      "evidence": "research/work-items/RE-011-i3922-simulation-unwind/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-011-i3922-simulation-unwind/records.json",
+        "pointer": [
+          "records",
+          2,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-i3922-simulation-unwind-29ebee0",
+      "component": "evm-rpc",
+      "target": "node115",
+      "start": 43957984,
+      "end": 43958272,
+      "dependency": "vendored-crates",
+      "label": "estimate input cleanup (0x29ebee0)",
+      "target_body_sha256": "30432d31aff8b22957b84281113883eefe798558d67e45d33a44fc23956149f9",
+      "source": {
+        "path": "research/work-items/RE-011-i3922-simulation-unwind/cleanup.bin",
+        "encoding": "binary",
+        "offset": 29,
+        "body_sha256": "6dd70d1c8cc59968095dcd38d6d38e82b6e7b7a33a3c2da9f3d079e8eb713f6b"
+      },
+      "source_kind": "Unplaced Rust compiler drop glue, simulation ownership models",
+      "boundary_basis": "Whole #115 FDE, unwind and direct references in cleanup.py",
+      "evidence": "research/work-items/RE-011-i3922-simulation-unwind/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-011-i3922-simulation-unwind/records.json",
+        "pointer": [
+          "records",
+          3,
+          "relocations"
+        ]
+      }
     }
   ]
 }
