@@ -135,6 +135,13 @@ def aggregate_total(host, entry_fields, query_a50, query_a58,
     ``query_a58`` are the +0x78 virtual results (callables taking no
     arguments). Returns a dict with the outcome and intermediates.
     """
+    # The stack triple is an exact (pointer, stored, end) sequence:
+    # unpacking alone reads a dict as its three keys, and the
+    # cleanup unpack below runs only after both queries, so a
+    # malformed triple must refuse before any query fires.
+    if type(triple) not in (list, tuple) or len(triple) != 3:
+        raise ValueError("triple must be an exact (pointer, stored, end)")
+    triple = tuple(u64(v) for v in triple)
     capacity = 1 << ((_exact(host["f0_shift"], "shift byte") & 0xFF) & 0x3F)
     if len(entry_fields) < capacity:
         raise ValueError("table holds fewer entries than capacity")
@@ -163,7 +170,7 @@ def aggregate_total(host, entry_fields, query_a50, query_a58,
             return {"result": -1, "stored_cd0": None, "value0": value0,
                     "q_a50": q1, "q_a58": q2, "bufsize": bufsize,
                     "cleanup": None, "cleanup_skipped": True}
-    ptr, stored, end = (u64(v) for v in triple)
+    ptr, stored, end = triple
     cleanup = None
     if ptr != stored:
         stored = ptr
