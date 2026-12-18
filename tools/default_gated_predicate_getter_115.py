@@ -54,6 +54,16 @@ def _exact_int(value, name):
     return value
 
 
+def _check_out(out):
+    # ``out`` is the documented one-element list mirroring the rsi
+    # pointer: a dict would silently take the store at key 0, an
+    # empty list crashed with IndexError (on the override arm only
+    # after the slot had already been called), and a longer list
+    # was accepted. Refuse anything else before any call or store.
+    if type(out) is not list or len(out) != 1:
+        raise ValueError("out must be a one-element list")
+
+
 def default_predicate(obj, arg):
     """Default implementation 0x5d89610: returns 0, ignores args."""
     return 0
@@ -75,9 +85,16 @@ def predicate_getter(outer, out):
     # the caller (joined, decoded, deserialized) is the same
     # default slot; an identity check sent it down the override
     # arm, which then tried to call the string.
-    if isinstance(slot, str) and slot == DEFAULT_SLOT:
+    # Exact str only: a str subclass compares through its own
+    # __eq__, so a callable override slot could alias the
+    # default address and never be called.
+    if type(slot) is str and slot == DEFAULT_SLOT:
+        _check_out(out)
         out[0] = 0
         return 1
+    # Refuse a malformed out before the override is called, so a
+    # refused store never leaves a call already made behind it.
+    _check_out(out)
     arg = (_exact_int(member["field30"], "field30") + 0x40) & MASK64
     out[0] = _exact_int(slot(obj, arg), "override return") & 0xFF
     return 1
