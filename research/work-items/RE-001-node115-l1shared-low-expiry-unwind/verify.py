@@ -102,13 +102,54 @@ def build(directory):
     print('offline build complete; --emit-relocs', flush=True)
     return directory / 'release' / p.BIN
 
-def check_replay(r):
+def link_witness(path):
+    """Reconstruct this fresh link from the pinned caller and named ELF relocations."""
+    frozen = (PRIOR / 'body.bin').read_bytes()
+    require(digest(frozen) == p.ARCHIVE_BODY, 'expiry caller archive')
+    data = path.read_bytes()
+    secs = p.sections(data)
+    syms = p.symbols(data, secs)
+    va, = [v for v, (name, size) in syms.items() if p.SYMBOL in name and size == SIZE]
+    caller = p.linked_caller(frozen, data)
+    require(p.read(data, secs, va, SIZE) == caller, 'expiry link operands')
+    remove = p.remove_destination(caller, va, syms)
+    p.check_remove(p.read(data, secs, remove, p.REMOVE_SIZE))
+
+    # Five actual R_X86_64_PLT32 / R_X86_64_GOTPCREL fields, all with addend -4.
+    panic = '_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup'
+    expected = {0x1b7: (4, -4, syms[remove][0]), 0x296: (9, -4, '_rjem_sdallocx'),
+                0x2e9: (9, -4, panic), 0x31a: (4, -4, '_Unwind_Resume'), 0x320: (9, -4, panic)}
+    with path.open('rb') as f:
+        elf = u.ELFFile(f)
+        text = elf.get_section_by_name('.text')
+        rel = elf.get_section_by_name('.rela.text')
+        require(rel and rel['sh_info'] == elf.get_section_index('.text'), 'expiry .rela.text')
+        symbols = elf.get_section(rel['sh_link'])
+        for row in rel.iter_relocations():
+            off = row['r_offset'] - va
+            if off in (0x1b7, 0x296, 0x2e9, 0x31a, 0x320):
+                name = symbols.get_symbol(row['r_info_sym']).name
+                require(expected.pop(off, None) == (row['r_info_type'], row['r_addend'], name),
+                        'expiry relocation target')
+        require(not expected, 'missing expiry relocation')
+        return va, caller.hex(), digest(text.data())
+
+
+def check_replay(r, *, links=None):
     # Both layouts must reproduce the same exception records.
     # Keep the first link verbatim.
     raw = (HERE / 'records.json').read_bytes()
     require(digest(raw) == 'f092bae2d5947f050e7ab553cfa3b7cc2a7e57e65e18cf1cb489d7c7a7fe6b5b',
             'archived unwind report')
     original = json.loads(raw)
+    if links is not None:
+        first, second = links
+        require(first == second, 'expiry link drift')
+        va, body, text = first
+        original['comparison'].update(compiled_start=va, compiled_hex=body, text_sha256=text)
+        require(r == original, 'fresh expiry unwind report drift')
+        print('live expiry', hex(va), 'body', digest(bytes.fromhex(body)), 'text', text)
+        return
     if r == original:
         return
     # The second body is the original RE-010 expiry probe body. Only its
@@ -137,6 +178,8 @@ def main():
         paths = ([args.builds / n / 'release' / p.BIN for n in ('first','second')]
                  if args.builds else [build(Path(tmp) / n) for n in ('first','second')])
         a, b = [inspect(target, path) for path in paths]
+        # Prebuilt probes still require a complete known historical profile.
+        links = None if args.builds else [link_witness(path) for path in paths]
     require(a == b, 'two-build drift')
     r = dict(target_sha256=SHA, start=START, size=SIZE, builds=2,
              compiler=subprocess.check_output(['rustc','+1.95.0','-V'],text=True).strip(),
@@ -147,7 +190,7 @@ def main():
     if args.write:
         (HERE / 'records.json').write_text(json.dumps(r,indent=2)+'\n')
     else:
-        check_replay(r)
+        check_replay(r, links=links)
     print(SHA, '804 bytes; 152/160 instructions equal; 8 register swaps')
     print('CIE and CFA equal; LSDA differs at 3 fields across 2 of 6 call-site rows')
     print('mutations rejected:',r['mutations_rejected'],'; no registration')

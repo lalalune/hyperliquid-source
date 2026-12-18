@@ -1,0 +1,110 @@
+# RE-001 #3914 on f4f914116a, rustc 1.95.0 locked offline --emit-relocs
+
+Prior check_replay on the new primary pair
+Traceback (most recent call last):
+  File "research/work-items/RE-001-node115-l1shared-low-expiry-unwind/verify.py", line 156, in <module>
+    main()
+  File "research/work-items/RE-001-node115-l1shared-low-expiry-unwind/verify.py", line 150, in main
+    check_replay(r)
+  File "research/work-items/RE-001-node115-l1shared-low-expiry-unwind/verify.py", line 118, in check_replay
+    require(digest(body) == '15d2ede6ca9a81c04f380d69f1f2882098d2f3a779c9b8f0d114e348a714c4d3',
+  File "research/work-items/RE-001-node115-l1shared-low-expiry-unwind/verify.py", line 33, in require
+    raise ValueError(message)
+ValueError: unknown expiry body
+
+isolate independent offline builds
+offline build complete; --emit-relocs
+work/unwind/first/release/hl_l1s_agerase_bin ca385774a0bd86df4adaa9e32235b6174052f6a2bc606c26e40308d3ee4891a3
+offline build complete; --emit-relocs
+work/unwind/second/release/hl_l1s_agerase_bin ca385774a0bd86df4adaa9e32235b6174052f6a2bc606c26e40308d3ee4891a3
+
+isolate two readers with two probes
+old reader 29934357fc5081eb3768ee964545e63ae6626fd1830ef80d4db89f3a09b91860
+new reader 6e5d845b895cab5027cf31afc23dc3500d3a325a79ebc4014b1fa4f2b47e970e
+target a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+work/unwind/first/release/hl_l1s_agerase_bin
+both readers agree, controls 170 changed fields ['compiled_hex', 'compiled_start', 'text_sha256']
+compiled_start 0x32b20 text_sha256 5eb1fc47338a8c184ad10285b468a2962709cdb154a66671ee0e940fd22bc8b2
+compiled_hex digest 7bb8d170660c5a327adbae03ce6273189d7fb38cf1620f832af4d226107f980c
+delta to RE-010 [440, 662, 663, 745, 746, 794, 795, 800, 801]
+delta to RE-001 [439, 440]
+both exact helper and caller checks passed
+work/unwind/second/release/hl_l1s_agerase_bin
+both readers agree, controls 170 changed fields ['compiled_hex', 'compiled_start', 'text_sha256']
+compiled_start 0x32b20 text_sha256 5eb1fc47338a8c184ad10285b468a2962709cdb154a66671ee0e940fd22bc8b2
+compiled_hex digest 7bb8d170660c5a327adbae03ce6273189d7fb38cf1620f832af4d226107f980c
+delta to RE-010 [440, 662, 663, 745, 746, 794, 795, 800, 801]
+delta to RE-001 [439, 440]
+both exact helper and caller checks passed
+
+isolate fresh link check and negative controls
+live expiry 0x32b20 body 7bb8d170660c5a327adbae03ce6273189d7fb38cf1620f832af4d226107f980c text 5eb1fc47338a8c184ad10285b468a2962709cdb154a66671ee0e940fd22bc8b2
+rejected new layout without build proofs - unknown expiry body
+rejected compiled_hex - fresh expiry unwind report drift
+rejected compiled_start - fresh expiry unwind report drift
+rejected text_sha256 - fresh expiry unwind report drift
+rejected compiled_lsda_hex - fresh expiry unwind report drift
+rejected compiled - fresh expiry unwind report drift
+rejected register_swap_indexes - fresh expiry unwind report drift
+rejected code 0x1b7 - expiry link operands
+rejected RELA kind 0x1b7 - expiry relocation target
+rejected RELA symbol 0x1b7 - expiry relocation target
+rejected RELA addend 0x1b7 - expiry relocation target
+rejected code 0x296 - expiry link operands
+rejected RELA kind 0x296 - expiry relocation target
+rejected RELA symbol 0x296 - expiry relocation target
+rejected RELA addend 0x296 - expiry relocation target
+rejected code 0x2e9 - expiry link operands
+rejected RELA kind 0x2e9 - expiry relocation target
+rejected RELA symbol 0x2e9 - expiry relocation target
+rejected RELA addend 0x2e9 - expiry relocation target
+rejected code 0x31a - expiry link operands
+rejected RELA kind 0x31a - expiry relocation target
+rejected RELA symbol 0x31a - expiry relocation target
+rejected RELA addend 0x31a - expiry relocation target
+rejected code 0x320 - expiry link operands
+rejected RELA kind 0x320 - expiry relocation target
+rejected RELA symbol 0x320 - expiry relocation target
+rejected RELA addend 0x320 - expiry relocation target
+rejected different full text - expiry link drift
+PASS
+
+alt independent offline builds
+offline build complete; --emit-relocs
+work/unwind/first/release/hl_l1s_agerase_bin 428107bde0ba28bd55892bbd0c3134e92e39aaad6a40a16ddb778e2541e09942
+offline build complete; --emit-relocs
+work/unwind/second/release/hl_l1s_agerase_bin 428107bde0ba28bd55892bbd0c3134e92e39aaad6a40a16ddb778e2541e09942
+
+alt two readers with two probes
+old reader 29934357fc5081eb3768ee964545e63ae6626fd1830ef80d4db89f3a09b91860
+new reader 6e5d845b895cab5027cf31afc23dc3500d3a325a79ebc4014b1fa4f2b47e970e
+target a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+work/unwind/first/release/hl_l1s_agerase_bin
+both readers agree, controls 170 changed fields ['compiled_hex', 'compiled_start', 'text_sha256']
+compiled_start 0x32ae0 text_sha256 647a4326dc2f9cbdfe9760a8abd1e5e13a4adae27fbf55d36eb44daa9653e1c4
+compiled_hex digest cefcce7a6c89e4ce6707d278852211104ca71c8ad0698f87a8ab403f5cc2f214
+delta to RE-010 [439, 440, 662, 663, 745, 746, 794, 795, 800, 801]
+delta to RE-001 [440]
+both exact helper and caller checks passed
+work/unwind/second/release/hl_l1s_agerase_bin
+both readers agree, controls 170 changed fields ['compiled_hex', 'compiled_start', 'text_sha256']
+compiled_start 0x32ae0 text_sha256 647a4326dc2f9cbdfe9760a8abd1e5e13a4adae27fbf55d36eb44daa9653e1c4
+compiled_hex digest cefcce7a6c89e4ce6707d278852211104ca71c8ad0698f87a8ab403f5cc2f214
+delta to RE-010 [439, 440, 662, 663, 745, 746, 794, 795, 800, 801]
+delta to RE-001 [440]
+both exact helper and caller checks passed
+
+alt fresh link check and negative controls
+live expiry 0x32ae0 body cefcce7a6c89e4ce6707d278852211104ca71c8ad0698f87a8ab403f5cc2f214 text 647a4326dc2f9cbdfe9760a8abd1e5e13a4adae27fbf55d36eb44daa9653e1c4
+PASS
+
+Original archived-profile and mutation tests
+test_binary_lsda_corruption (test_l1shared_low_expiry_unwind_115.ExpiryUnwindTests.test_binary_lsda_corruption) ... ok
+test_controls (test_l1shared_low_expiry_unwind_115.ExpiryUnwindTests.test_controls) ... ok
+test_relinked_probe (test_l1shared_low_expiry_unwind_115.ExpiryUnwindTests.test_relinked_probe) ... ok
+test_target_and_source_pins (test_l1shared_low_expiry_unwind_115.ExpiryUnwindTests.test_target_and_source_pins) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.601s
+
+OK

@@ -139,16 +139,21 @@ REMOVE_NAME = "_ZN8indexmap3map4core25" + CALLEES[REMOVE]
 REMOVE_FIELDS = (59, 524, 530, 640, 647, 653, 660, 666, 673, 679, 686, 693, 704, 711, 717, 724, 730)
 
 
+def remove_address(syms):
+    matches = [a for a, (name, size) in syms.items() if size == REMOVE_SIZE
+               and re.fullmatch(re.escape(REMOVE_NAME) + r"17h[0-9a-f]{16}E", name)]
+    require(len(matches) == 1, "wrong swap_remove_full specialization")
+    return matches[0]
+
+
 def remove_destination(body, va, syms):
-    """The only movable caller field is the E8 at +0x1b6, with its operand at +0x1b7."""
+    """The swap_remove_full call uses E8 at +0x1b6, with its operand at +0x1b7."""
     require(len(body) == END - START and body[0x1b6] == 0xe8, "expiry call shape")
     dest = va + 0x1bb + struct.unpack_from("<i", body, 0x1b7)[0]
     if syms is None:
         require(dest == REMOVE, "target swap_remove_full")
     else:
-        matches = [a for a, (name, size) in syms.items() if size == REMOVE_SIZE
-                   and re.fullmatch(re.escape(REMOVE_NAME) + r"17h[0-9a-f]{16}E", name)]
-        require(matches == [dest], "wrong swap_remove_full specialization")
+        require(remove_address(syms) == dest, "wrong swap_remove_full specialization")
     return dest
 
 
@@ -169,9 +174,65 @@ def check_remove(code):
             "swap_remove_full code")
 
 
-def check_archive(body, report, frozen, recorded):
+def unwind_resume(data, secs):
+    """Resolve the unique _Unwind_Resume import via its actual x86-64 lazy PLT stub."""
+    dyn = table(data, secs, ".dynstr")
+    imports = []
+    for i, (off, info, other, shndx, value, size) in enumerate(
+            struct.iter_unpack("<IBBHQQ", table(data, secs, ".dynsym"))):
+        if dyn[off:dyn.index(0, off)] == b"_Unwind_Resume":
+            require((info, other, shndx, value, size) == (0x12, 0, 0, 0, 0), "unwind import")
+            imports.append(i)
+    require(len(imports) == 1, "unwind symbol")
+    slots = [(i, slot) for i, (slot, info, add) in enumerate(
+        struct.iter_unpack("<QQq", table(data, secs, ".rela.plt")))
+        if info == (imports[0] << 32 | 7) and add == 0]  # R_X86_64_JUMP_SLOT
+    require(len(slots) == 1, "unwind slot")
+    index, slot = slots[0]
+    got, = [s for s in secs if s["name"] == ".got.plt"]
+    require(slot == got["address"] + 8 * (index + 3) and slot + 8 <= got["address"] + got["size"], "PLT slot")
+    plt, = [s for s in secs if s["name"] == ".plt"]
+    va = plt["address"] + 16 * (index + 1)
+    stub = struct.pack("<2siBiBi", b"\xff\x25", slot - va - 6, 0x68, index, 0xe9, plt["address"] - va - 16)
+    require(va + 16 <= plt["address"] + plt["size"] and read(data, secs, va, 16) == stub, "unwind PLT")
+    return va
+
+
+def linked_caller(frozen, data):
+    """Predict five call operands from link metadata, independently of the live caller bytes."""
+    secs = sections(data)
+    syms = symbols(data, secs)
+    va, = [v for v, (name, size) in syms.items() if SYMBOL in name and size == END - START]
+    got, = [s for s in secs if s["name"] == ".got"]
+    relas = list(struct.iter_unpack("<QQq", table(data, secs, ".rela.dyn")))
+
+    def slot(name, size):
+        matches = [v for v, entry in syms.items() if entry == (name, size)]
+        require(len(matches) == 1, "GOT specialization")
+        slots = [s for s, info, add in relas if info == 8 and add == matches[0]
+                 and got["address"] <= s <= got["address"] + got["size"] - 8 and s % 8 == 0]
+        require(len(slots) == 1 and sum(s == slots[0] for s, _, _ in relas) == 1, "GOT binding")
+        return slots[0]
+
+    free = slot("_rjem_sdallocx", 152)
+    panic = slot("_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup", 20)
+    resume = unwind_resume(data, secs)
+    expected = bytearray(frozen)
+    for field, dest in ((0x1b7, remove_address(syms)), (0x296, free), (0x2e9, panic), (0x31a, resume), (0x320, panic)):
+        struct.pack_into("<i", expected, field, dest - va - field - 4)
+    return expected
+
+
+def check_archive(body, report, frozen, recorded, *, images=None):
     require(digest(frozen) == ARCHIVE_BODY and digest(recorded) == ARCHIVE_REPORT, "archive digest")
-    require(body[:0x1b7] == frozen[:0x1b7] and body[0x1bb:] == frozen[0x1bb:], "caller drift")
+    if images is None:
+        # Keep the original four-argument archive check for callers without ELF witnesses.
+        require(body[:0x1b7] == frozen[:0x1b7] and body[0x1bb:] == frozen[0x1bb:], "caller drift")
+    else:
+        first, second = images
+        expected = linked_caller(frozen, first)
+        require(expected == linked_caller(frozen, second), "link placement drift")
+        require(body == expected, "caller drift")
     require(report["source_body_sha256"] == digest(body), "live body digest")
     archived = dict(report, source_body_sha256=digest(frozen))
     require((json.dumps(archived, indent=2) + "\n").encode() == recorded, "drift in records.json")
@@ -186,6 +247,9 @@ def target():
     remove, = [r for r in rows if r["start"] == REMOVE]
     require(remove["end"] == REMOVE + REMOVE_SIZE, "swap_remove_full FDE")
     require(fde["end"] == END, "FDE changed")
+    require(unwind_resume(data, secs) == 0x63f0a50, "target unwind PLT")
+    rel = relative(data, secs)
+    require((rel[0x64df4a0], rel[0x64df4c0]) == (0x635de30, 0x1680cab), "target cleanup slots")
     body = read(data, secs, START, END - START)
     dest = remove_destination(body, START, None)
     check_remove(read(data, secs, dest, REMOVE_SIZE))
@@ -202,7 +266,7 @@ def build(path):
     body = read(data, secs, va, size)
     dest = remove_destination(body, va, syms)
     check_remove(read(data, secs, dest, REMOVE_SIZE))
-    return body, stream(body, va, data, secs, syms)
+    return body, stream(body, va, data, secs, syms), data
 
 
 def main():
@@ -210,8 +274,8 @@ def main():
     captured, fde, (tins, tpads) = target()
     (ROOT / "work").mkdir(exist_ok=True)
     with tempfile.TemporaryDirectory(dir=ROOT / "work") as tmp:
-        body, (pins, ppads) = build(Path(tmp) / "first")
-        second, analysis = build(Path(tmp) / "second")
+        body, (pins, ppads), first_image = build(Path(tmp) / "first")
+        second, analysis, second_image = build(Path(tmp) / "second")
         require(body == second and analysis == (pins, ppads), "build drift")
     require(len(tins) == len(pins), "instruction count %d vs %d" % (len(tins), len(pins)))
     same, swap, other = [], [], []
@@ -234,7 +298,8 @@ def main():
                   target_padding_insns=tpads, rebuild_padding_insns=ppads,
                   register_swap=["rbp", "r13"], register_swap_indexes=swap,
                   target_body_sha256=digest(captured), source_body_sha256=digest(body), comparison=result)
-    check_archive(body, report, (HERE / "body.bin").read_bytes(), (HERE / "records.json").read_bytes())
+    check_archive(body, report, (HERE / "body.bin").read_bytes(), (HERE / "records.json").read_bytes(),
+                  images=(first_image, second_image))
     if write:
         output = ROOT / "work" / HERE.name
         output.mkdir(exist_ok=True)
