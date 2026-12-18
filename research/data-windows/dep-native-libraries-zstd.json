@@ -1,0 +1,28 @@
+{
+  "schema_version": 1,
+  "windows": [],
+  "data_windows": [
+    {
+      "id": "node115-zstd-rodata-980c84",
+      "target": "node115",
+      "component": "foundation",
+      "dependency": "native-libraries",
+      "label": "Zstandard static tables and switch offsets",
+      "section": ".rodata",
+      "address": 9964676,
+      "size": 21980,
+      "target_body_sha256": "c9086201d25c869cd804bcd588d47746cb47e2246a17797f59289b6b4f9f2c1d",
+      "source": {
+        "path": "research/work-items/RE-002-node115-zstd-source-link/linked-rodata.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "length": 21980,
+        "body_sha256": "c9086201d25c869cd804bcd588d47746cb47e2246a17797f59289b6b4f9f2c1d"
+      },
+      "source_kind": "GCC 13.3 zstd-sys 2.0.13, PC32 linked at #115 VAs",
+      "boundary_basis": "162 consecutive compiler sections with internal alignment fill",
+      "evidence": "research/work-items/RE-001-node115-zstd-rodata/records.json",
+      "relocations": null
+    }
+  ]
+}

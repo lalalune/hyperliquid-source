@@ -35,11 +35,23 @@ class DataWindowTests(unittest.TestCase):
         self.assertTrue(names['raw_equal'] and names['relocation_qualified'])
         self.assertEqual(names['raw_difference_offsets'], [])
         self.assertEqual(names['non_relocation_difference_offsets'], [])
-        self.assertEqual(self.coverage['data_totals']['node115']['bytes'], 1896)
-        self.assertEqual(self.coverage['data_totals']['node115']['raw_equal_bytes'], 1896)
-        self.assertEqual(self.coverage['data_totals']['node115']['relocation_bytes'], 632)
-        self.assertEqual(self.coverage['data_sections']['node115']['.rodata']['bytes'], 632)
-        self.assertEqual(self.coverage['data_sections']['node115']['.data.rel.ro']['bytes'], 1264)
+        secp = [r for key, r in self.data.items() if key.startswith('node115-native-secp-rodata-')]
+        self.assertEqual(len(secp), 46)
+        self.assertTrue(all(r['section'] == '.rodata' and r['raw_equal']
+                            and r['dependency'] == 'native-libraries' and not r['relocation_bytes']
+                            for r in secp))
+        self.assertEqual(sum(r['bytes'] for r in secp), 2187332)
+        self.assertEqual(self.data['node115-native-secp-rodata-9880e0']['end'], 0xb9dd00)
+        zstd = self.data['node115-zstd-rodata-980c84']
+        self.assertEqual((zstd['section'], zstd['start'], zstd['end'], zstd['raw_equal_bytes'],
+                          zstd['relocation_bytes'], zstd['dependency']),
+                         ('.rodata', 0x980c84, 0x986260, 21980, 0, 'native-libraries'))
+        totals = self.coverage['data_totals']['node115']
+        for metric in ('bytes', 'raw_equal_bytes', 'relocation_bytes'):
+            self.assertEqual(totals[metric], sum(r[metric] for r in self.data.values()))
+        for section in ('.rodata', '.data.rel.ro'):
+            self.assertEqual(self.coverage['data_sections']['node115'][section]['bytes'],
+                             sum(r['bytes'] for r in self.data.values() if r['section'] == section))
         self.assertFalse(set(self.data) & {row['id'] for row in self.coverage['windows']})
         code_registry = byte_progress.load_registry(ROOT, 'research/byte-windows.json')
         self.assertNotIn('data_windows', code_registry)
@@ -54,7 +66,7 @@ class DataWindowTests(unittest.TestCase):
             stream.flush()
             coverage = byte_progress.load_coverage(
                 ROOT, str(Path(stream.name).relative_to(ROOT)), self.components)
-        self.assertEqual(coverage['data_totals']['node115']['bytes'], 1896)
+        self.assertEqual(coverage['data_totals']['node115'], totals)
 
     def test_relative_relocations_fail_closed(self):
         target = bytes(8) + bytes(range(16))
