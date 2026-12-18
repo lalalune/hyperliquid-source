@@ -1,0 +1,25 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+0000000000000000 000000000000004b T <user::Referrer as serde_core::ser::Serialize>::serialize::<rmp_serde::bytes::OnlyBytes>
+0000000000000000 00000000000005bc T <user::Referrer as serde_core::ser::Serialize>::serialize::<&mut rmp_serde::encode::Serializer<alloc::vec::Vec<u8>>>
+0000000000000000 00000000000003c8 T <user::Referrer as serde_core::ser::Serialize>::serialize::<&mut rmp_serde::encode::Serializer<&mut alloc::vec::Vec<u8>>>
+0000000000000000 0000000000000421 T <user::Referrer as serde_core::ser::Serialize>::serialize::<&mut serde_json::ser::Serializer<&mut alloc::vec::Vec<u8>, serde_json::ser::PrettyFormatter>>
+0000000000000000 000000000000004b T <user::Referrer as serde_core::ser::Serialize>::serialize::<rmp_serde::bytes::OnlyBytes>
+0000000000000000 00000000000005bc T <user::Referrer as serde_core::ser::Serialize>::serialize::<&mut rmp_serde::encode::Serializer<alloc::vec::Vec<u8>>>
+0000000000000000 00000000000003c8 T <user::Referrer as serde_core::ser::Serialize>::serialize::<&mut rmp_serde::encode::Serializer<&mut alloc::vec::Vec<u8>>>
+0000000000000000 0000000000000421 T <user::Referrer as serde_core::ser::Serialize>::serialize::<&mut serde_json::ser::Serializer<&mut alloc::vec::Vec<u8>, serde_json::ser::PrettyFormatter>>
+0000000000000000 000000000000004b T <user::Referrer as serde_core::ser::Serialize>::serialize::<rmp_serde::bytes::OnlyBytes>
+0000000000000000 00000000000005bc T <user::Referrer as serde_core::ser::Serialize>::serialize::<&mut rmp_serde::encode::Serializer<alloc::vec::Vec<u8>>>
+0000000000000000 00000000000003c8 T <user::Referrer as serde_core::ser::Serialize>::serialize::<&mut rmp_serde::encode::Serializer<&mut alloc::vec::Vec<u8>>>
+0000000000000000 0000000000000421 T <user::Referrer as serde_core::ser::Serialize>::serialize::<&mut serde_json::ser::Serializer<&mut alloc::vec::Vec<u8>, serde_json::ser::PrettyFormatter>>
+running 4 tests
+test maps::tests::l1map_and_entry_strides_match_node115_layouts ... ok
+test maps::tests::small_and_large_representations_compare_identically ... ok
+test tests::offsets ... ok
+test tests::subsets_and_width_boundaries ... ok
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
