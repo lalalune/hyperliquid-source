@@ -27,3 +27,18 @@ fn late_addition_overflow() {
     let rem = u64::MAX % 10000;
     PdiCollectMeta::new(u64::MAX / 10000).collect(rem, rem + 2);
 }
+
+// Target 0x22b318a checks n >> 61; 0x22b319b also rejects sizes
+// above isize::MAX rounded down to an eight-byte boundary. Both paths
+// precede malloc and the load/multiply of the metadata PDI.
+#[test]
+#[should_panic(expected = "capacity overflow")]
+fn signed_allocation_limit_precedes_arithmetic() {
+    PdiCollectMeta::new(u64::MAX).collect(0, 1 << 60);
+}
+
+#[test]
+#[should_panic(expected = "capacity overflow")]
+fn wrapped_byte_count_precedes_arithmetic() {
+    PdiCollectMeta::new(u64::MAX).collect(0, 1 << 61);
+}

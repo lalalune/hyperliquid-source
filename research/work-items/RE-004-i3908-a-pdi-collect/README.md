@@ -78,3 +78,37 @@ See offline.log for actual outcomes, including baseline repository failures.
 Next: explain the allocator call's register lifetime and reproduce the target
 spill-free sequence before considering registration. Full assets identity
 remains false.
+
+## Iteration 8: allocation boundaries and codegen control
+
+After rebasing onto `1aa8b0412f`, two additional source tests check the
+allocation guards observed at 0x22b318a and 0x22b319b. Ranges of length
+2^60 (beyond the signed allocation-size limit) and 2^61 (wrapped byte count)
+both panic with capacity overflow before evaluating an overflowing PDI.
+They do not request a large allocation: Vec rejects the capacity first.
+This validates the reconstructed guard precedence, not target execution.
+
+The register-allocation residual survives library codegen-unit settings
+4, 8, 16, 32, 64, 128 and 512 with the otherwise unchanged verified profile.
+All seven produce exactly the retained unmodified 312-byte object body,
+including its 43 non-relocation differences. `codegen-results.json` retains
+source relocation symbols and body hashes for each build. The script checks
+the target digest, compiler identity, complete body and existing negative
+status. Reproduce with:
+
+```sh
+python3 research/work-items/RE-004-i3908-a-pdi-collect/codegen_sweep.py \
+  --target-dir work/assets-a-pdi-codegen
+```
+
+A separate exploratory two-unit build did not expose the standalone collector
+symbol expected by the extractor; it is not a comparison result. The sweep
+narrows a build-setting hypothesis but does not establish the target's CGU
+count. No source operand, data address, byte window or acceptance gate changed.
+The original negative results above remain intact.
+
+Actual iteration-8 command output is in [iteration8.log](iteration8.log).
+The fresh rebuild, seven-unit sweep, crate tests, assets-a tests and overlap
+check pass. Catalogue checking reports an existing stale progress SVG; no
+catalogue inputs changed here. The full 3,444-file suite was started and
+remained in progress at packet capture; no full-suite success is claimed.
