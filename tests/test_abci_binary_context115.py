@@ -193,6 +193,22 @@ class BinaryContextTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'call slot differs'):
             subject.numeric_key_rows(changed, self.secs, table)
 
+    def test_selector_requires_exact_bytes_value(self):
+        class FakeBytes(bytes):
+            pass
+        image = bytearray(0x100)
+        struct.pack_into('<i', image, 12, 0x10)
+        image[0x10:0x19] = b'\xb1\x02\x88\x48\x01\xc6\x00\x09\xc3'
+        secs = [{'name': '.text', 'type': 1, 'flags': 6,
+                 'address': 0x1000, 'offset': 0, 'size': 0x100}]
+        args = (bytes(image), secs, 0x1000, 0x1100, 0x1000, 3, 14, 13)
+        self.assertEqual(subject.selector(*args, b'height'), 2)
+        for bad in (FakeBytes(b'height'), bytearray(b'height'), 'height'):
+            with self.subTest(value=type(bad).__name__):
+                with self.assertRaises(ValueError):
+                    subject.selector(*args, bad)
+        self.assertEqual(subject.selector(*args, b'he'), 13)
+
     def test_selector_rejects_corrupt_opcode(self):
         changed = self.patched(0x41fc115, b'\xff')
         with self.assertRaisesRegex(ValueError, 'unsupported selector'):
