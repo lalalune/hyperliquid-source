@@ -64,7 +64,7 @@ def expected(args, sites, mutant=""):
             alerts + sum(e[0]=="sat" for e in result[-1]))
 
 
-def main():
+def main(source=source):
     target = elf.Target()
     need(family.SHA256 == update.SHA256 == elf.TARGET_SHA256, "digest")
     sites = family.Sites(family.Image(target.blob))

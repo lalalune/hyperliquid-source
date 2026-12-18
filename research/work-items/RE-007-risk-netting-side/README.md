@@ -526,3 +526,75 @@ diff -u "$p/share.log" work/netting-share.log
 The surrounding transition still needs register allocation, layout,
 report sites, panic data and unwind comparison. Next resolve why the
 target's zero-delta copy sits between these spans at 0x448bdb1.
+
+## Zero delta in the full 0x448bc30 transition
+
+RE-007 #3916, base 7bb31d2acb, same Linux x86-64 node #115 and digest.
+The new close.rs variant uses the share.rs allocation, borrows the
+leverage divisor until the opening calculation, returns immediately
+on zero delta, and joins the two nonzero arms at the final return.
+It compares direction before selecting the capped price. For positive
+delta it selects cap when cap is smaller. For negative delta it selects
+cap when cap is at least price. The equality choice has no effect on
+the numeric result. Original source structure is unknown.
+
+The new object has a complete 3,333-byte symbol and FDE with 58 fields.
+The previous share.rs experiment had 3,494 bytes. The #115 FDE still
+has 3,317. The caller remains 776 versus 783. This is a separate
+reader build, without the two-unit conversion experiment.
+
+### Static path and unwind
+
+The taken JE at 0x448bc41 follows TEST RCX,RCX. At 0x448bdb1 four
+vector loads precede four stores of the complete 64-byte input record.
+The store at 0x448bdd5 copies R8 to output +64. No report, price check,
+funding reset or floor adjustment intervenes. The JMP at 0x448bdd9
+reaches the shared epilogue at 0x448c573, which returns RDI in RAX.
+
+| ELF VA start | Object offset | Bytes | Raw equal |
+| --- | ---: | ---: | ---: |
+| 0x448bc30 | 0 | 23 | 23 |
+| 0x448bdb1 | 0x181 | 45 | 43 |
+| 0x448c573 | 0x68f | 18 | 18 |
+
+Only two bytes of the internal JMP distance differ. flat.py checks
+the actual successors, without treating the JMP as a relocation.
+One-bit corruption at each of the 86 path positions is rejected.
+The CIE matches and both FDEs lack an LSDA. The same six pushes and
+72-byte stack allocation give a CFA offset of 128. The two
+DW_CFA_advance_loc2 operands reach +0x696 and +0x94a respectively,
+just after ADD RSP,0x48. Restore programs agree, followed by six and
+two DW_CFA_nop bytes. The FDE ranges and encoded programs differ.
+
+The first 430 bytes of the function have 390 raw equal positions.
+flat.log retains both whole bodies, four PC32 constants and every
+branch in that prefix. A MOV and JO exchange order near +0x2d.
+Other differences in that prefix are the four unresolved constant
+displacements and internal branch distances. Later branches have
+different layout and their destinations are checked for instruction
+boundaries only. Agreement on the zero path cannot establish the
+nonzero continuations. These diagnostics overlap share.log and give
+no additional window or gate credit.
+
+### Controls
+
+A source-only probe checks both leverage variants, two nonzero
+divisors, signed size and balance extremes and distinct record fields.
+With zero delta all 90 rows preserve the typed fields and balance
+even at maximum price, cap and floor. It does not inspect Rust padding.
+Positive delta at that price returns None, and negative delta at zero
+price changes the size. The existing 15,883-case composed-rule check
+also reproduces path.log including its five negative controls. It
+still supplies the cross summary and excludes zero divisors.
+Two archive builds agree on code, fields and frame. Run from the root.
+
+```sh
+p=research/work-items/RE-007-risk-netting-side
+taskset -c 0-3 python3 -B "$p/flat.py" > work/netting-flat.log
+diff -u "$p/flat.log" work/netting-flat.log
+(cd "$p" && sha256sum -c MANIFEST.sha256)
+```
+
+Next compare the zero initial size edge at +0x69. The object branches
+to +0x21d whereas #115 branches to +0x8c7. The resulting opening
+calculation and its error exits are still unresolved.
