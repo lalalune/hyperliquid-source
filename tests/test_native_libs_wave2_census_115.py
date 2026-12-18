@@ -99,6 +99,55 @@ class NativeLibsWave2Census115Tests(unittest.TestCase):
             self.assertTrue(all(r.get('dependency') == 'native-libraries' for r in rows))
             self.assertTrue(all(r['component'] == 'foundation' for r in rows))
 
+    def test_linked_wave2_ownership_preserves_prior_candidates_without_self_overlap(self):
+        records = {r['id']: r for r in self.census['records']}
+        registry = byte_progress.load_registry(ROOT)
+        owners = {w['id']: w for w in registry['windows']}
+        linked = (ROOT / 'research/work-items/RE-002-node115-jemalloc-source-link/linked-code.bin').read_bytes()
+        merged = self.mod.load_covered_intervals(include_siblings=True)
+        starts = [a for a, _ in merged]
+
+        expected = (
+            ('node115-native-w2-1105', 1104, 0x6352FC0, 0x6353608),
+            ('node115-native-w2-1106', 1105, 0x6353610, 0x63537EF),
+        )
+        for rid, index, start, end in expected:
+            rec = records[rid]
+            self.assertEqual((rec['start'], rec['end']), (start, end))
+            owner = owners[rid]
+            self.assertEqual((owner['start'], owner['end']), (start, end))
+            self.assertEqual(
+                owner['evidence'],
+                'research/work-items/RE-002-node115-jemalloc-source-link/linked-comparison.json',
+            )
+            source = owner['source']
+            self.assertEqual(
+                source['path'],
+                'research/work-items/RE-002-node115-jemalloc-source-link/linked-code.bin',
+            )
+            linked_body = linked[source['offset']:source['offset'] + source['length']]
+            self.assertEqual(hashlib.sha256(linked_body).hexdigest(), rec['target_body_sha256'])
+
+            prior = owner['prior_candidate']
+            self.assertEqual(
+                prior['evidence'],
+                'research/work-items/RE-002-node115-native-libs-wave2-census/census.json',
+            )
+            self.assertEqual(prior['relocations']['pointer'], ['records', index, 'relocations'])
+            self.assertEqual(prior['source']['body_sha256'], rec['source_body_sha256'])
+            self.assertEqual(prior['source']['offset'], rec['source_offset'])
+            self.assertFalse(
+                self.mod.overlaps_any(merged, starts, start, end),
+                f'{rid} must not overlap its own linked/name metadata',
+            )
+
+        names = json.loads(
+            (ROOT / 'research/work-items/RE-002-node115-jemalloc-ctl-names/records.json').read_text()
+        )['records']
+        name1106 = next(r for r in names if r['id'] == 'node115-native-w2-1106')
+        self.assertEqual((name1106['start'], name1106['end']), (0x6353610, 0x63537EF))
+        self.assertNotIn('target_body_sha256', name1106)
+
     def test_negative_controls_reject_mutation_relaxation_tls_and_overlap(self):
         # 1. Unmasked byte flip breaks qualification.
         rec0 = self.census['records'][0]
