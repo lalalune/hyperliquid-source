@@ -58,6 +58,15 @@ DISPATCH_COUNT = 2
 MASK64 = 0xFFFFFFFFFFFFFFFF
 MASK32 = 0xFFFFFFFF
 
+
+def _is_null_pointer(value):
+    # A pointer slot is a qword: None or an exact integer wrapping
+    # to zero at 64 bits is the null pointer; opaque objects and
+    # nonzero values stay live.
+    return value is None or (type(value) is int
+                             and value & MASK64 == 0)
+
+
 def _exact(value, name):
     if type(value) is not int:
         raise ValueError("%s must be an exact integer" % name)
@@ -96,7 +105,7 @@ def chain_dispatch(owner, events):
     steps to, in order. Returns ("dispatched", handler, node,
     (node, RSI_TARGET, owner, 2, 0, 0)) on every normal path.
     """
-    if owner is None:
+    if _is_null_pointer(owner):
         raise ValueError("null owner pointer")
     counter = _exact(owner.counter, "counter") & MASK32
     previous = _exact(owner.previous, "previous handler") & MASK64
@@ -105,7 +114,7 @@ def chain_dispatch(owner, events):
     events.append("counter at owner +0x1444 incremented to %d"
                   % owner.counter)
     node = owner.head_node
-    if node is None:
+    if _is_null_pointer(node):
         raise ValueError("null head node at owner +0x318")
     for step in range(5):
         handler = _exact(node.handler(), "handler") & MASK64
@@ -124,7 +133,7 @@ def chain_dispatch(owner, events):
                 % (step, handler, previous))
             previous = handler
             node = node.link
-            if node is None:
+            if _is_null_pointer(node):
                 raise ValueError(
                     "chain ends at step %d before a dispatch" % step)
         else:
