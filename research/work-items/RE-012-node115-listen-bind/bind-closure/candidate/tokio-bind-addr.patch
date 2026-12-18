@@ -1,0 +1,10 @@
+--- a/src/net/tcp/listener.rs
++++ b/src/net/tcp/listener.rs
+@@ -119,6 +119,7 @@
+             }))
+         }
+ 
++        #[inline]
+         fn bind_addr(addr: SocketAddr) -> io::Result<TcpListener> {
+             let listener = mio::net::TcpListener::bind(addr)?;
+             TcpListener::new(listener)
