@@ -15379,6 +15379,58 @@
           "relocations"
         ]
       }
+    },
+    {
+      "id": "node115-residual-evm-empty-38c3aa0",
+      "component": "evm",
+      "target": "node115",
+      "start": 59521696,
+      "end": 59522670,
+      "label": "NoEvmDb empty struct variant, pretty JSON (0x38c3aa0)",
+      "target_body_sha256": "a5ea373c952894fe76aab6c9ccf93a0dae23958a4a6d9ec714e39b6c67ad5505",
+      "source": {
+        "path": "research/work-items/RE-001-node115-residual-evm-empty/bodies.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "body_sha256": "456fcd38652171934c915053cff445dbddaba7670810ab14010a3f23d8363cc4"
+      },
+      "source_kind": "Independent Rust 1.95.0 ThinLTO, pretty JSON empty EVM marker",
+      "boundary_basis": "Complete node #115 FDE and equal-length STT_FUNC with matching CFI",
+      "evidence": "research/work-items/RE-001-node115-residual-evm-empty/comparison.json",
+      "relocations": {
+        "path": "research/work-items/RE-001-node115-residual-evm-empty/comparison.json",
+        "pointer": [
+          "records",
+          0,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-residual-evm-account-38c3e70",
+      "component": "evm",
+      "target": "node115",
+      "start": 59522672,
+      "end": 59523303,
+      "label": "Compact EVM account b n c, skip defaults (0x38c3e70)",
+      "target_body_sha256": "1ffd9e5c97b816202cd6febd4da446f90e1123258a11f725904e21b1035bac44",
+      "source": {
+        "path": "research/work-items/RE-001-node115-residual-evm-account/bodies.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "body_sha256": "fa2ac4c7324388d7e26c5150fbaa881f992047119b8478ee9b88559c7745207a"
+      },
+      "source_kind": "Independent Rust 1.95.0 ThinLTO, MessagePack account writer",
+      "boundary_basis": "Complete node #115 FDE and equal-length STT_FUNC with matching CFI",
+      "evidence": "research/work-items/RE-001-node115-residual-evm-account/comparison.json",
+      "relocations": {
+        "path": "research/work-items/RE-001-node115-residual-evm-account/comparison.json",
+        "pointer": [
+          "records",
+          0,
+          "relocations"
+        ]
+      }
     }
   ]
 }
