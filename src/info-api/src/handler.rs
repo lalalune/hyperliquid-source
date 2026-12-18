@@ -1257,6 +1257,112 @@ where
     }
 }
 
+/// Validate every declared payload field of `kind` the way
+/// deserialization would, without answering the request. Dispatch
+/// re-checks the same fields arm by arm; this is the pre-handler
+/// pass the router needs so a body the node refuses at
+/// deserialization is not charged to the rate limiter first (the
+/// limiter sits inside the handler, which a deserialize failure
+/// never reaches -- the same reason a syntax error or an unknown
+/// `type` is not charged). Keep the arms in dispatch order so the
+/// first failure is the one dispatch would report.
+pub(crate) fn validate_request_fields(
+    kind: InfoRequestKind,
+    body: &[u8],
+) -> Result<(), InfoHttpResponse> {
+    use InfoRequestKind::*;
+    match kind {
+        FileSnapshot => validate_file_snapshot_fields(body),
+        WebData2
+        | WebData3
+        | ExtraAgents
+        | LeadingVaults
+        | DelegatorSummary
+        | UserAbstraction
+        | UserDexAbstraction
+        | UserRole
+        | UserVaultEquities
+        | SubAccounts2
+        | UserFees
+        | UserRateLimit
+        | SpotDeployState
+        | Votes
+        | Delegations
+        | UserToMultiSigSigners
+        | ApprovedBuilders
+        | BorrowLendUserState
+        | UserStarState => extract_required_user_address(body).map(|_| ()),
+        Meta | PerpsAtOpenInterestCap | PerpDexLimits | PerpDexStatus => {
+            extract_optional_string_field(body, "dex").map(|_| ())
+        }
+        SpotMeta => extract_optional_bool_field(body, "includeDebugDetails").map(|_| ()),
+        VaultSummaries => match top_level_value(body, "leader") {
+            None => Ok(()),
+            Some(value) if value.starts_with(b"null") => Ok(()),
+            Some(_) => extract_required_address_field(body, "leader").map(|_| ()),
+        },
+        ClearinghouseState | OpenOrders | FrontendOpenOrders | SubAccounts => {
+            extract_required_user_address(body)?;
+            extract_optional_string_field(body, "dex").map(|_| ())
+        }
+        SpotClearinghouseState => {
+            extract_required_user_address(body)?;
+            extract_optional_bool_field(body, "ignorePortfolioMargin").map(|_| ())
+        }
+        MaxBuilderFee => {
+            extract_required_user_address(body)?;
+            extract_required_address_field(body, "builder").map(|_| ())
+        }
+        OutcomeDeployerLimits => extract_required_string_field(body, "venue").map(|_| ()),
+        ActiveAssetData => {
+            extract_required_user_address(body)?;
+            extract_required_string_field(body, "coin").map(|_| ())
+        }
+        MarginTable => {
+            extract_optional_string_field(body, "dex")?;
+            match extract_top_level_u64_field(body, "id")
+                .and_then(|value| u32::try_from(value).ok())
+            {
+                Some(_) => Ok(()),
+                None => Err(invalid_deserialize_request()),
+            }
+        }
+        BorrowLendReserveState | TokenAnnotation | Aqav2InterestHistory => {
+            match extract_top_level_u64_field(body, "token") {
+                Some(_) => Ok(()),
+                None => Err(invalid_deserialize_request()),
+            }
+        }
+        PerpAnnotation => extract_required_string_field(body, "coin").map(|_| ()),
+        SettledOutcome => {
+            if extract_top_level_u64_field(body, "outcome").is_none() {
+                return Err(invalid_deserialize_request());
+            }
+            extract_optional_bool_field(body, "only_use_db").map(|_| ())
+        }
+        SettledQuestion => {
+            if extract_top_level_u64_field(body, "question").is_none() {
+                return Err(invalid_deserialize_request());
+            }
+            extract_optional_bool_field(body, "only_use_db").map(|_| ())
+        }
+        MaxMarketOrderNtls
+        | AllPerpMetas
+        | ExchangeStatus
+        | PerpDexs
+        | OutcomeMeta
+        | SpotPairDeployAuctionStatus
+        | PerpDeployAuctionStatus
+        | ValidatorL1Votes
+        | AllBorrowLendReserveStates
+        | PerpCategories
+        | PerpConciseAnnotations
+        | TokenConciseAnnotations
+        | GossipPriorityAuctionStatus
+        | OutcomeTemplates => Ok(()),
+    }
+}
+
 /// Validate the declared `fileSnapshot` fields (`request`, `outPath`,
 /// `includeHeightInOutput`) the way deserialization would: `request`
 /// is the nested `FileSnapshotRequest` enum (`referrerStates`, or
