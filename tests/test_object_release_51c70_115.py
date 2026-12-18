@@ -130,6 +130,28 @@ def main():
           [("delete_buffer", "buf", 0xFFFFFFFFFFFFFFF8)],
           "negative capacity wraps at qword width")
 
+    # A string/dict/generator is not a vector of slots: a string
+    # would release its characters, a dict its keys, and a
+    # generator was consumed by validation and dropped silently.
+    expect_raises(lambda: ReleaseObject(
+        "g", elements="ab", buffer="buf", capacity_slots=2),
+        "string elements raise")
+    expect_raises(lambda: ReleaseObject(
+        "g", elements={"a": 1, "b": 2}, buffer="buf", capacity_slots=2),
+        "dict elements raise")
+    expect_raises(lambda: ReleaseObject(
+        "g", elements=(x for x in ["a", "b"]), buffer="buf",
+        capacity_slots=2), "generator elements raise")
+    mutated = ReleaseObject("m", elements=["a"], buffer="buf",
+                            capacity_slots=2)
+    mutated.elements = "ab"
+    expect_raises(lambda: release_object(mutated),
+                  "string elements assigned after construction raise")
+    check(release_object(ReleaseObject(
+        "t", elements=("a", None), buffer="buf", capacity_slots=2)) ==
+        [("release", 0x08, "a"), ("delete_buffer", "buf", 16)],
+        "tuple elements still release in order")
+
     print("%d checks pass" % CHECKS[0])
 
 
