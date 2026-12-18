@@ -543,14 +543,14 @@ def parse_lsda(blob, start, fde_start, fde_end):
 
 
 def sat_inc(value):
-    if not 0 <= value <= U64_MAX:
+    if type(value) is not int or not 0 <= value <= U64_MAX:
         raise ValueError('expected u64')
     return min(value + 1, U64_MAX)
 
 
 def sequential_mode2_check(counter, height):
     """Model only the no-concurrent-write, stable-pointer case."""
-    if not all(0 <= value <= U64_MAX for value in (counter, height)):
+    if not all(type(value) is int and 0 <= value <= U64_MAX for value in (counter, height)):
         raise ValueError('expected u64 counter and height')
     updated = (counter + 1) & U64_MAX
     return updated, updated == height
@@ -558,7 +558,7 @@ def sequential_mode2_check(counter, height):
 
 def item_state_advance(tag_word, count):
     """Synthetic item completion projection; later helper effects excluded."""
-    if not all(0 <= value <= U64_MAX for value in (tag_word, count)):
+    if not all(type(value) is int and 0 <= value <= U64_MAX for value in (tag_word, count)):
         raise ValueError('expected u64 state words')
     if tag_word & 0xffffffff == 1:
         return tag_word, sat_inc(count)
@@ -572,7 +572,7 @@ def same20(left, right):
 
 
 def later_change(old_tag, new_tag, old_value, new_value):
-    if not all(0 <= x <= U64_MAX for x in (old_tag, new_tag, old_value, new_value)):
+    if not all(type(x) is int and 0 <= x <= U64_MAX for x in (old_tag, new_tag, old_value, new_value)):
         raise ValueError('expected u64 fields')
     old_low, new_low = old_tag & 0xffffffff, new_tag & 0xffffffff
     if old_low & new_low:
@@ -581,7 +581,7 @@ def later_change(old_tag, new_tag, old_value, new_value):
 
 
 def signed32(value):
-    if not 0 <= value < (1 << 32):
+    if type(value) is not int or not 0 <= value < (1 << 32):
         raise ValueError('expected u32')
     return value if value < (1 << 31) else value - (1 << 32)
 
@@ -589,7 +589,7 @@ def signed32(value):
 def clock_is_later(new, old):
     if len(new) != 3 or len(old) != 3:
         raise ValueError('expected three clock words')
-    if any(not 0 <= word < (1 << 32) for word in (*new, *old)):
+    if any(type(word) is not int or not 0 <= word < (1 << 32) for word in (*new, *old)):
         raise ValueError('expected u32 clock words')
     return (signed32(new[0]), new[1], new[2]) > (signed32(old[0]), old[1], old[2])
 

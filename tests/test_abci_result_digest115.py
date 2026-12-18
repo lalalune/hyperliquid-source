@@ -346,5 +346,36 @@ class StaticEvidenceTests(unittest.TestCase):
         self.assertEqual(self.artifacts['location.json'], m.encode_json(json.loads(self.artifacts['location.json'])))
 
 
+class ExactTypeResultDigestTest(unittest.TestCase):
+    SCHEMA = {'array_small_limit_exclusive': 16, 'array_small_base': 0x90,
+              'array16_limit_exclusive': 65536, 'array16_marker': 0xdc,
+              'array32_marker': 0xdd}
+    MULTIPLIER = pow(11, -1, 1 << 64)
+    LIMIT = ((1 << 64) - 1) // 11
+    def test_exact_types_rejected_for_aliases_and_subclasses(self):
+        class Invented(int):
+            pass
+        mult, limit = self.MULTIPLIER, self.LIMIT
+        cases = [
+            lambda: m.is_periodic(True, mult, limit),
+            lambda: m.is_periodic(Invented(11), mult, limit),
+            lambda: m.is_periodic(11.0, mult, limit),
+            lambda: m.is_periodic(11, float(mult), limit),
+            lambda: m.is_periodic(11, True, limit),
+            lambda: m.is_periodic(11, mult, float(limit)),
+            lambda: m.is_periodic(11, mult, Invented(limit)),
+            lambda: m.header_bytes(True, self.SCHEMA),
+            lambda: m.header_bytes(Invented(16), self.SCHEMA),
+            lambda: m.header_bytes(16.0, self.SCHEMA),
+        ]
+        for i, fn in enumerate(cases):
+            with self.subTest(case=i), self.assertRaises(ValueError):
+                fn()
+        self.assertTrue(m.is_periodic(11, mult, limit))
+        self.assertFalse(m.is_periodic(12, mult, limit))
+        self.assertEqual(m.header_bytes(16, self.SCHEMA).hex(), 'dc0010')
+        self.assertEqual(m.header_bytes(0, self.SCHEMA).hex(), '90')
+
+
 if __name__ == '__main__':
     unittest.main()
