@@ -1,0 +1,21 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+GNU c++filt (GNU Binutils for Ubuntu) 2.42
+3.12.3 0.33
+078e5d6b1a638c2642d48f4c360d5cdb114a634bb6e99f8783a0caa649743fdf  src/node115-base/src/l1_map.rs
+6fb976a2ad2daf0c8ae5d74f4ee4c9d7c6da5dff2d17f674e2d26ce7757d772b  research/work-items/RE-001-node115-l1map-sampler/jem.rs
+640624f710bf85d9bdb50e155d6ea7bd21973c9e94e07fde3a81559eee3d77f8  research/work-items/RE-002-node115-sysroot-residual-census/harnesses/rsc4_mapdrop_e/lib/src/lib.rs
+No standalone map contexts ce3212cb8fcf6aff008849d0a3e725c257d893844ef4f2121ee15f18b2266d88 14 unmasked differences
+0x83 source b8000000004c89f7 target 4c89f7b800000000
+0x233 source b8000000004c89f7 target 4c89f7b800000000
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 two builds b968650606dddcfcbe112b4e312265ff2f0a6f8cb104d3f8a2dea767a210ff8f
+0x38f92a0 0x38f96ab raw 975 / 1035 outside fields equal 971 LSDA ff9b31012d00e2060000e20605d10700ee0605c90700fa0605c10700ff06330000b2070d890800de071d830801fb071000007f0000000000
+0x38eaae0 helper extent 897 / 897
+0x38f9130 helper extent 253 / 360
+0x38f9e50 helper extent 188 / 188
+PASS contexts, operands, CFI, LSDA, every byte flipped, shift and both length controls
