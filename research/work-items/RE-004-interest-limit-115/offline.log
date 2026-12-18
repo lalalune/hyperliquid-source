@@ -1,0 +1,40 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+3.12.3 5.0.7 0.33
+6a80ff952eb17e29baec2698ad393aa8b29a9b0f49b6f24a8e8dffe970a5cc68  gate.rs
+ce244d819a20d67fd5d4a02ec93391ee8b46885c266eaf33bb54a42dbdd894c3  src/node115-risk-spot-keyed-refresh/Cargo.lock
+3313ea1dbf7f923644a6153f352d8e6174d3425d9bb01f364fc6945829020db4  research/work-items/RE-004-i3908-qtys-finite-clamp-scale/harness/hl_num.rs
+
+running 6 tests
+test tests::absent_total_skips_cap_conversion ... ok
+test tests::invalid_cap - should panic ... ok
+test tests::layout_and_order ... ok
+test tests::rounded_product ... ok
+test tests::strict_after_scaling ... ok
+test tests::unique_threshold ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+RE-004 #3908 Linux x86-64 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+0x447ab80 527 / 621 raw, 24 placed, CFI checked, LSDA bytes 28 masked matches 1 mutations rejected 645
+0x44e4950 169 / 189 raw, 5 placed, CFI checked, LSDA bytes 0 masked matches 10 mutations rejected 194
+0x366ce20 6 vs 990 unmatched
+0x3dc86b0 289 vs 292 unmatched
+0x3cc57c0 439 vs 440 unmatched
+0x366cc80 6 vs 412 unmatched
+records.json 40b07cdc83dd808b6cd4ee8d3e6b09f7ccb1b2ddbc202cf1137820861005e72b
+bodies.bin e649ce14cdc6ce9103b4094ea21f61fc2e43a9edc99563d4f63aab3cbde64680
+RE-004 #3908 Linux x86-64 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+0x447ab80 527 / 621 raw, 24 placed, CFI checked, LSDA bytes 28 masked matches 1 mutations rejected 645
+0x44e4950 169 / 189 raw, 5 placed, CFI checked, LSDA bytes 0 masked matches 10 mutations rejected 194
+0x366ce20 6 vs 990 unmatched
+0x3dc86b0 289 vs 292 unmatched
+0x3cc57c0 439 vs 440 unmatched
+0x366cc80 6 vs 412 unmatched
+records.json 40b07cdc83dd808b6cd4ee8d3e6b09f7ccb1b2ddbc202cf1137820861005e72b
+bodies.bin e649ce14cdc6ce9103b4094ea21f61fc2e43a9edc99563d4f63aab3cbde64680
