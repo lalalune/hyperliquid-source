@@ -2271,7 +2271,8 @@
   "dependency": "rust-core",
   "crate": "core",
   "reason": "literal of TryFromSliceError",
-  "label": "<core::array::TryFromSliceError as core::fmt::Display>::fmt (0x41d5000) [body shared with BorrowError Display]"
+  "label": "<core::array::TryFromSliceError as core::fmt::Display>::fmt; its own differing referent 0x457780 is the string \"could not convert slice to array\" (the twin prints \"RefCell already mutably borrowed\"). Same compiled body as node115-held-identity-168a550 (0x168a550), but 1 of 2 callee/data referents differ: +0x6 0x457fe0->0x457780",
+  "previous_label": "<core::array::TryFromSliceError as core::fmt::Display>::fmt (0x41d5000) [body shared with BorrowError Display]"
  },
  {
   "id": "node115-fde-twin-1465190",
@@ -2323,5 +2324,86 @@
   "crate": "first-party",
   "reason": "entry 3 of a serde expecting vtable, derive output for a first-party enum",
   "label": "VaultRelationship Visitor::expecting, adjacently tagged (0x4d9c2d0) [body shared with another one-literal formatter]"
+ },
+ {
+  "id": "alt-state-extra-15d1d90",
+  "start": 22879632,
+  "end": 22879906,
+  "old_dependency": "rust-core",
+  "dependency": "vendored-crates",
+  "crate": "serde_core",
+  "reason": "impl of a serde_core trait for a std type"
+ },
+ {
+  "id": "alt-state-extra-1705900",
+  "start": 24140032,
+  "end": 24140244,
+  "old_dependency": "rust-core",
+  "dependency": "vendored-crates",
+  "crate": "serde_core",
+  "reason": "impl of a serde_core trait for a std type"
+ },
+ {
+  "id": "node115-alt-pairctx-1845520",
+  "start": 25449760,
+  "end": 25450540,
+  "old_dependency": "rust-alloc",
+  "dependency": "vendored-crates",
+  "crate": "serde_core",
+  "reason": "impl of a serde_core trait for a std type"
+ },
+ {
+  "id": "node115-alt-pairctx-1848a10",
+  "start": 25463312,
+  "end": 25463649,
+  "old_dependency": "rust-alloc",
+  "dependency": "vendored-crates",
+  "crate": "serde_core",
+  "reason": "impl of a serde_core trait for a std type"
+ },
+ {
+  "id": "node115-alt-pairctx-2fcc710",
+  "start": 50120464,
+  "end": 50121244,
+  "old_dependency": "rust-alloc",
+  "dependency": "vendored-crates",
+  "crate": "serde_core",
+  "reason": "impl of a serde_core trait for a std type"
+ },
+ {
+  "id": "node115-alt-pairctx-2fcf170",
+  "start": 50131312,
+  "end": 50131649,
+  "old_dependency": "rust-alloc",
+  "dependency": "vendored-crates",
+  "crate": "serde_core",
+  "reason": "impl of a serde_core trait for a std type"
+ },
+ {
+  "id": "node115-alt-pairctx-2fd04c0",
+  "start": 50136256,
+  "end": 50136779,
+  "old_dependency": "rust-alloc",
+  "dependency": "vendored-crates",
+  "crate": "serde_core",
+  "reason": "impl of a serde_core trait for a std type"
+ },
+ {
+  "id": "node115-alt-pairctx-481e050",
+  "start": 75620432,
+  "end": 75621212,
+  "old_dependency": "rust-alloc",
+  "dependency": "vendored-crates",
+  "crate": "serde_core",
+  "reason": "impl of a serde_core trait for a std type"
+ },
+ {
+  "id": "node115-alt-pairctx-481fc70",
+  "start": 75627632,
+  "end": 75627969,
+  "old_dependency": "rust-alloc",
+  "dependency": "vendored-crates",
+  "crate": "serde_core",
+  "reason": "impl of a serde_core trait for a std type"
  }
 ]

@@ -14,13 +14,13 @@ class LibraryOwnerCorrections115(unittest.TestCase):
         return proc.stdout
 
     def test_rule_and_literals_derive_the_listed_windows(self):
-        self.assertIn("DERIVED 246 trait-impl windows and 9 literals", self.run_script("owners.py", "--derive"))
+        self.assertIn("DERIVED 255 trait-impl windows and 9 literals", self.run_script("owners.py", "--derive"))
 
     def test_corrected_owners_are_registered(self):
-        self.assertIn("CHECKED 255 windows", self.run_script("owners.py", "--check"))
+        self.assertIn("CHECKED 264 windows", self.run_script("owners.py", "--check"))
 
     def test_location_count(self):
-        self.assertIn("LOCATIONS 246 trait-impl windows, 80 reference a Location", self.run_script("locations.py"))
+        self.assertIn("LOCATIONS 255 trait-impl windows, 87 reference a Location", self.run_script("locations.py"))
 
 
 if __name__ == "__main__":

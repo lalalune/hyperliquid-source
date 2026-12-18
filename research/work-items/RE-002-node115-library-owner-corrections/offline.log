@@ -8,3 +8,14 @@ exit 0
 $ python3 -B research/work-items/RE-002-node115-library-owner-corrections/locations.py
 LOCATIONS 246 trait-impl windows, 80 reference a Location in the trait crate: [('bytes', 31), ('serde_core', 49)]
 exit 0
+
+RE-008 owner replay over bb8ab844fc8f173842478e8776f897028c0d3e35 and c6aea93ba7c9daa7181f60b3b2fa874d5e3b010b
+$ python3 -B research/work-items/RE-002-node115-library-owner-corrections/owners.py --derive
+DERIVED 255 trait-impl windows and 9 literals
+exit 0
+$ python3 -B research/work-items/RE-002-node115-library-owner-corrections/owners.py --check
+CHECKED 264 windows
+exit 0
+$ python3 -B research/work-items/RE-002-node115-library-owner-corrections/locations.py
+LOCATIONS 255 trait-impl windows, 87 reference a Location in the trait crate: [('bytes', 31), ('serde_core', 56)]
+exit 0
