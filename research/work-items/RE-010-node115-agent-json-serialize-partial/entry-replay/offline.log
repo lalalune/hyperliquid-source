@@ -1,0 +1,196 @@
+# Toolchain and original inputs
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+Python 3.12.3
+capstone 5.0.7 pyelftools 0.33
+0b732ebe943541606fa3d7c183aa1aa9f97b3cc3c87af2aef63d2a935548e86d  body.bin
+1518cccbbd11ca08394d76d8d95828d26d6978c24506bb9df6069632aba6d1c2  records.json
+db37848dd5472ee1fc2d663223bff4ad4e0afe82eb18a8741296abbc8a2c8676  harness/Cargo.lock
+# First failing probe rebuild in the original verifier
+Traceback (most recent call last):
+  File "<stdin>", line 3, in <module>
+  File "research/work-items/RE-010-node115-agent-json-serialize-partial/verify.py", line 166, in build
+    out[name] = (body, stream(body, va, data, secs, syms))
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "research/work-items/RE-010-node115-agent-json-serialize-partial/verify.py", line 124, in stream
+    ops = unique(syms[d][0], CALLEES.values())
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "research/work-items/RE-010-node115-agent-json-serialize-partial/verify.py", line 95, in unique
+    require(len(hit) == 1, "unmapped probe reference %s" % name)
+  File "tools/byte_progress.py", line 11, in require
+    raise ValueError(message)
+ValueError: unmapped probe reference _ZN10serde_core3ser12SerializeMap15serialize_entry17h40f90d8e049d8d4dE
+# Saved image comparisons under three ordinary links and one --emit-relocs link
+node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+FDE 0xeeec68 0x46576f0 0x46577ee 254 237caae9f9d14b02a35141e057c1d9f46226de59d0489083ab292105d4b7994a
+FDE 0xeeff60 0x4663600 0x4663742 322 7296a735262a3bae4dc698843852b2441854fce52ca99c58a0c5e4b31deb3658
+image plain d695dce73f24b6bafe5928d6216e8a4977f81f40d07837b381cc8c028bc986f6
+FDE 0x17898 0x2d3a0 0x2d49e 254 70dd5f1ba164ba44803a08db7ed8ad257974eda5e888f0eac8639fd9b6487778
+_ZN10serde_core3ser12SerializeMap15serialize_entry17h40f90d8e049d8d4dE
+raw differences [16, 17, 18, 102, 103, 169, 170, 171, 172, 176, 177, 178, 179, 187, 188, 189, 190, 211, 212, 213, 214, 244, 245, 246, 247]
+FDE 0x178cc 0x2d4a0 0x2d5e2 322 3fd3f361c1ba10b99b3ed06753d484c83b7ad68462e3b4dd48f3ec83c9966f70
+_ZN10serde_core3ser12SerializeMap15serialize_entry17h9d1868ae1fb1a7caE
+raw differences [15, 17, 117, 118, 171, 172, 173, 174, 178, 179, 180, 181, 189, 190, 191, 192, 222, 223, 224, 225, 270, 271, 272, 273, 309, 310, 311, 312]
+FDE 0x179f8 0x2dc00 0x2dec5 709 b3d49af97427d1de45d13e1c87bdb7cb453eb24601cad836b81b2f62240a609e
+MainAgent full strict and branch-label-masked diffs retained
+FDE 0x17a48 0x2ded0 0x2e1d5 773 c058834458571df413c31066336f309abf2a92f516f92485bd16cb21de885dc1
+ExtraAgent full strict and branch-label-masked diffs retained
+MainAgent rebuilt b3d49af97427d1de45d13e1c87bdb7cb453eb24601cad836b81b2f62240a609e raw differences from body.bin [110, 111]
+ExtraAgent rebuilt c058834458571df413c31066336f309abf2a92f516f92485bd16cb21de885dc1 raw differences from body.bin [117, 173, 174]
+raw reconstructed body.bin f3c3499e9e99bb2700219e68c2bef2d98b38a40bf2354572c707ca00c52e831c equals original False
+image short 32f3c6aa92a9da8e5371571971167a7bac9973dbf61d3587353aa4582a0d6df4
+FDE 0x178d4 0x2d4f0 0x2d5ee 254 01083076a5178a615b7c4501d9ed733a8bbd2ee626bd1a4ff74479485ea08af3
+_ZN10serde_core3ser12SerializeMap15serialize_entry17h242e5e78e2fb4311E
+raw differences [16, 17, 18, 101, 102, 103, 169, 170, 171, 172, 176, 177, 178, 179, 187, 188, 189, 190, 211, 212, 213, 214, 244, 245, 246, 247]
+FDE 0x17898 0x2d3a0 0x2d4e2 322 32c2d7fb1ba0dfa680f1039ab5cca4abe96dc49b5d3554dce3a9db72f164e431
+_ZN10serde_core3ser12SerializeMap15serialize_entry17h1006a9350044a689E
+raw differences [15, 16, 17, 117, 118, 171, 172, 173, 174, 178, 179, 180, 181, 189, 190, 191, 192, 222, 223, 224, 225, 270, 271, 272, 273, 309, 310, 311, 312]
+FDE 0x179f8 0x2dc00 0x2dec5 709 9bb6509a853e4013121373a8b5998c29ccf9549967479e7550fa0fa056c7cf47
+MainAgent full strict and branch-label-masked diffs retained
+FDE 0x17a48 0x2ded0 0x2e1d5 773 6a5a7e96653ed114168730f381c7f235d60951d5f3efa4dc0a57dc49865c083e
+ExtraAgent full strict and branch-label-masked diffs retained
+MainAgent rebuilt 9bb6509a853e4013121373a8b5998c29ccf9549967479e7550fa0fa056c7cf47 raw differences from body.bin []
+ExtraAgent rebuilt 6a5a7e96653ed114168730f381c7f235d60951d5f3efa4dc0a57dc49865c083e raw differences from body.bin []
+raw reconstructed body.bin 0b732ebe943541606fa3d7c183aa1aa9f97b3cc3c87af2aef63d2a935548e86d equals original True
+image alt bdc41431ffd310c517a3bcbf095477a3a3e91c76ad3822740f6ee936e43883c0
+FDE 0x178b8 0x2d3c0 0x2d4be 254 4b120e2e6b10781f549b7bfcd5de51cb12538e7daa9b072dd8820567137705a8
+_ZN10serde_core3ser12SerializeMap15serialize_entry17h51f9eea230b07638E
+raw differences [16, 17, 18, 102, 103, 169, 170, 171, 172, 176, 177, 178, 179, 187, 188, 189, 190, 211, 212, 213, 214, 244, 245, 246, 247]
+FDE 0x178ec 0x2d4c0 0x2d602 322 eda8fb7055a27369b734ad6f61ce550392146666fb40f2131143762f4ec872b0
+_ZN10serde_core3ser12SerializeMap15serialize_entry17h6d32e4eb2c019833E
+raw differences [15, 17, 117, 118, 171, 172, 173, 174, 178, 179, 180, 181, 189, 190, 191, 192, 222, 223, 224, 225, 270, 271, 272, 273, 309, 310, 311, 312]
+FDE 0x17a18 0x2dc20 0x2dee5 709 f9ebb0f38ac6a4b5923ea615b0f1e14b98c75643e7fb852b1bbe2360e4390cc0
+MainAgent full strict and branch-label-masked diffs retained
+FDE 0x17a68 0x2def0 0x2e1f5 773 06ad4841b43f7007897a73e83c28252a8f9b2c69a224de454a59416ae3ce944b
+ExtraAgent full strict and branch-label-masked diffs retained
+MainAgent rebuilt f9ebb0f38ac6a4b5923ea615b0f1e14b98c75643e7fb852b1bbe2360e4390cc0 raw differences from body.bin [94, 110, 111, 136, 137, 556]
+ExtraAgent rebuilt 06ad4841b43f7007897a73e83c28252a8f9b2c69a224de454a59416ae3ce944b raw differences from body.bin [100, 117, 160, 173, 174, 201, 620]
+raw reconstructed body.bin 5530c0f480c57dc18bdf666f7892922d8ae68e5fcaa6d6a060e98b28a68d60a7 equals original False
+image first 9e55007004c9815234a9c1222be64f34d331932df97be580c80b0105917d49b1
+FDE 0xbbe8 0x2d3a0 0x2d49e 254 86d997a3af8fae7ad6f6db8945012bd7c196c65eac002cc7d10f4321adcdc168
+_ZN10serde_core3ser12SerializeMap15serialize_entry17h40f90d8e049d8d4dE
+raw differences [16, 17, 18, 102, 103, 169, 170, 171, 172, 176, 177, 178, 179, 187, 188, 189, 190, 211, 212, 213, 214, 244, 245, 246, 247]
+FDE 0xbc1c 0x2d4a0 0x2d5e2 322 0cce25d4c550661d7b0dc5dd2ee05ef6d4550e0ebe4bb8ea636f9d9ff27f6b84
+_ZN10serde_core3ser12SerializeMap15serialize_entry17h9d1868ae1fb1a7caE
+raw differences [15, 17, 117, 118, 171, 172, 173, 174, 178, 179, 180, 181, 189, 190, 191, 192, 222, 223, 224, 225, 270, 271, 272, 273, 309, 310, 311, 312]
+FDE 0xbd48 0x2dc00 0x2dec5 709 ce81275a0c3c41fea3dd7c71392171017e9c11a8540d6e7b3352d0f4962a8810
+MainAgent full strict and branch-label-masked diffs retained
+FDE 0xbd98 0x2ded0 0x2e1d5 773 2d99da5fd60e641ef9c293486311d7586ffa2683947c6b2b78d9f1fe2603c0d4
+ExtraAgent full strict and branch-label-masked diffs retained
+MainAgent rebuilt ce81275a0c3c41fea3dd7c71392171017e9c11a8540d6e7b3352d0f4962a8810 raw differences from body.bin [94, 95, 110, 111, 136, 137, 556, 557]
+ExtraAgent rebuilt 2d99da5fd60e641ef9c293486311d7586ffa2683947c6b2b78d9f1fe2603c0d4 raw differences from body.bin [100, 101, 117, 160, 161, 173, 174, 201, 202, 620, 621]
+raw reconstructed body.bin 26e1a1f8105fa8c182e9c0a28e7fbc012b5947bf37996b7cfffa371aec9df82a equals original False
+# Plain entry destinations and FDE sizes
+hl-node
+0x46576f0
+16 89fbe8 0x4713ba0 0x4713da8 520 None
+101 89dfe8 0x4592eb0 0x4592ff3 323 None
+169 488d3d 0x7db8e6 b'internal error: entered unreachable code'
+176 488d15 0x6493ad0 b'/src/ser.rs' 664 42
+187 00ff15 0x1680e60 0x1680e72 18 None
+211 89ffe8 0x43bd910 0x43bd99e 142 None
+244 89f7e8 0x43bd910 0x43bd99e 142 None
+0x4663600
+15 89fee8 0x4713ba0 0x4713da8 520 None
+117 89dfe8 0x46708b0 0x4670ad8 552 None
+171 488d3d 0x7db8e6 b'internal error: entered unreachable code'
+178 488d15 0x6493ad0 b'/src/ser.rs' 664 42
+189 00ff15 0x1680e60 0x1680e72 18 None
+222 89c6e8 0x43bd910 0x43bd99e 142 None
+270 89c6e8 0x43bd910 0x43bd99e 142 None
+309 89dfe8 0x43bd910 0x43bd99e 142 None
+hl_l1s_maser_bin
+0x2d3a0
+16 89fbe8 0x2d9f0 0x2dbf8 520 ('_ZN88_$LT$serde_json..ser..Compound$LT$W$C$F$GT$$u20$as$u20$serde_core..ser..SerializeMap$GT$13serialize_key17h44fbf557579ad066E.llvm.435808476351557945', 520)
+101 89dfe8 0x2d260 0x2d392 306 ('_ZN100_$LT$$RF$mut$u20$serde_json..ser..Serializer$LT$W$C$F$GT$$u20$as$u20$serde_core..ser..Serializer$GT$11collect_str17h24d472742cdd4c1dE', 306)
+169 488d3d 0xeb5d b'internal error: entered unreachable code'
+176 488d15 0xb3410 b'/src/ser.rs' 664 42
+187 00ff15 0x293c0 0x293d2 18 ('_RNvNtCsgEmfK2I1SDS_4core9panicking5panic', 18)
+211 89ffe8 0x2e2d0 0x2e35e 142 ('_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h028bae075c9e78a3E', 142)
+244 89f7e8 0x2e2d0 0x2e35e 142 ('_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h028bae075c9e78a3E', 142)
+0x2d4a0
+15 89fee8 0x2d9f0 0x2dbf8 520 ('_ZN88_$LT$serde_json..ser..Compound$LT$W$C$F$GT$$u20$as$u20$serde_core..ser..SerializeMap$GT$13serialize_key17h44fbf557579ad066E.llvm.435808476351557945', 520)
+117 89dfe8 0x2d5f0 0x2d818 552 ('_ZN10serde_json3ser27format_escaped_str_contents17heb1f71a37f10069dE.llvm.435808476351557945', 552)
+171 488d3d 0xeb5d b'internal error: entered unreachable code'
+178 488d15 0xb3410 b'/src/ser.rs' 664 42
+189 00ff15 0x293c0 0x293d2 18 ('_RNvNtCsgEmfK2I1SDS_4core9panicking5panic', 18)
+222 89c6e8 0x2e2d0 0x2e35e 142 ('_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h028bae075c9e78a3E', 142)
+270 89c6e8 0x2e2d0 0x2e35e 142 ('_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h028bae075c9e78a3E', 142)
+309 89dfe8 0x2e2d0 0x2e35e 142 ('_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h028bae075c9e78a3E', 142)
+# Emitted field offsets, kinds, addends, decoded endpoints, symbol names
+Linked probe with --emit-relocs 9e55007004c9815234a9c1222be64f34d331932df97be580c80b0105917d49b1
+serialize_entry0x46576f0 0x2d3a0 254 selected 7 all fields 7
+  16 4 -4 0x2d9f0 _ZN88_$LT$serde_json..ser..Compound$LT$W$C$F$GT$$u20$as$u20$serde_core..ser..SerializeMap$GT$13serialize_key17h44fbf557579ad066E.llvm.435808476351557945
+  101 4 -4 0x2d260 _ZN100_$LT$$RF$mut$u20$serde_json..ser..Serializer$LT$W$C$F$GT$$u20$as$u20$serde_core..ser..Serializer$GT$11collect_str17h24d472742cdd4c1dE
+  169 2 -4 0x1d23d anon.5a4506fbdf3da43528c3da27aa71e1ba.7.llvm.435808476351557945
+  176 2 -4 0xb3410 anon.5a4506fbdf3da43528c3da27aa71e1ba.12.llvm.435808476351557945
+  187 9 -4 0xb9bf0 _RNvNtCsgEmfK2I1SDS_4core9panicking5panic
+  211 4 -4 0x2e2d0 _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h028bae075c9e78a3E
+  244 4 -4 0x2e2d0 _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h028bae075c9e78a3E
+serialize_entry0x4663600 0x2d4a0 322 selected 8 all fields 8
+  15 4 -4 0x2d9f0 _ZN88_$LT$serde_json..ser..Compound$LT$W$C$F$GT$$u20$as$u20$serde_core..ser..SerializeMap$GT$13serialize_key17h44fbf557579ad066E.llvm.435808476351557945
+  117 4 -4 0x2d5f0 _ZN10serde_json3ser27format_escaped_str_contents17heb1f71a37f10069dE.llvm.435808476351557945
+  171 2 -4 0x1d23d anon.5a4506fbdf3da43528c3da27aa71e1ba.7.llvm.435808476351557945
+  178 2 -4 0xb3410 anon.5a4506fbdf3da43528c3da27aa71e1ba.12.llvm.435808476351557945
+  189 9 -4 0xb9bf0 _RNvNtCsgEmfK2I1SDS_4core9panicking5panic
+  222 4 -4 0x2e2d0 _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h028bae075c9e78a3E
+  270 4 -4 0x2e2d0 _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h028bae075c9e78a3E
+  309 4 -4 0x2e2d0 _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h028bae075c9e78a3E
+MainAgent 0x2dc00 709 selected 4 all fields 19
+  94 2 -4 0x1d265 anon.4d78562a60b2547d2a5226b932b39e65.0.llvm.2247130335292112353
+  110 4 -4 0x2d3a0 _ZN10serde_core3ser12SerializeMap15serialize_entry17h40f90d8e049d8d4dE
+  136 2 -4 0x1d266 anon.4d78562a60b2547d2a5226b932b39e65.1.llvm.2247130335292112353
+  556 2 -4 0x1d23d anon.5a4506fbdf3da43528c3da27aa71e1ba.7.llvm.435808476351557945
+ExtraAgent 0x2ded0 773 selected 6 all fields 21
+  100 2 -4 0x1d267 anon.4d78562a60b2547d2a5226b932b39e65.2.llvm.2247130335292112353
+  116 4 -4 0x2d4a0 _ZN10serde_core3ser12SerializeMap15serialize_entry17h9d1868ae1fb1a7caE
+  160 2 -4 0x1d265 anon.4d78562a60b2547d2a5226b932b39e65.0.llvm.2247130335292112353
+  173 4 -4 0x2d3a0 _ZN10serde_core3ser12SerializeMap15serialize_entry17h40f90d8e049d8d4dE
+  201 2 -4 0x1d266 anon.4d78562a60b2547d2a5226b932b39e65.1.llvm.2247130335292112353
+  620 2 -4 0x1d23d anon.5a4506fbdf3da43528c3da27aa71e1ba.7.llvm.435808476351557945
+# In-memory controls
+plain probe d695dce73f24b6bafe5928d6216e8a4977f81f40d07837b381cc8c028bc986f6
+0x2dc00 709 XOR 1 mutations accepted: []
+0x2ded0 773 XOR 1 mutations accepted: []
+0x2d3a0 254 XOR 1 mutations accepted: []
+0x2d4a0 322 XOR 1 mutations accepted: []
+four shortened FDEs rejected
+both unrelated symbols carrying old suffixes rejected, both wrong sizes rejected, suffix-only changes with full evidence accepted
+all three complete call swaps rejected, restored image accepted
+short probe 32f3c6aa92a9da8e5371571971167a7bac9973dbf61d3587353aa4582a0d6df4
+0x2dc00 709 XOR 1 mutations accepted: []
+0x2ded0 773 XOR 1 mutations accepted: []
+0x2d4f0 254 XOR 1 mutations accepted: []
+0x2d3a0 322 XOR 1 mutations accepted: []
+four shortened FDEs rejected
+both unrelated symbols carrying old suffixes rejected, both wrong sizes rejected, suffix-only changes with full evidence accepted
+all three complete call swaps rejected, restored image accepted
+alt probe bdc41431ffd310c517a3bcbf095477a3a3e91c76ad3822740f6ee936e43883c0
+0x2dc20 709 XOR 1 mutations accepted: []
+0x2def0 773 XOR 1 mutations accepted: []
+0x2d3c0 254 XOR 1 mutations accepted: []
+0x2d4c0 322 XOR 1 mutations accepted: []
+four shortened FDEs rejected
+both unrelated symbols carrying old suffixes rejected, both wrong sizes rejected, suffix-only changes with full evidence accepted
+all three complete call swaps rejected, restored image accepted
+# Fresh direct replay
+MainAgent rebuilt b3d49af97427d1de45d13e1c87bdb7cb453eb24601cad836b81b2f62240a609e raw differences from body.bin [110, 111]
+ExtraAgent rebuilt c058834458571df413c31066336f309abf2a92f516f92485bd16cb21de885dc1 raw differences from body.bin [117, 173, 174]
+{"ExtraAgent": {"diff_lines": 20, "diff_lines_branch_labels_masked": 16, "rebuild_bytes": 773, "rebuild_insns": 192, "target_bytes": 773, "target_insns": 192}, "MainAgent": {"diff_lines": 57, "diff_lines_branch_labels_masked": 11, "rebuild_bytes": 709, "rebuild_insns": 174, "target_bytes": 709, "target_insns": 173}}
+# Focused tests
+test_entry_anchors_and_corruptions (test_l1_shared_agent_json_serialize_partial_115.AgentJsonSerializePartial115Tests.test_entry_anchors_and_corruptions) ... ok
+test_manifest_binds_packet (test_l1_shared_agent_json_serialize_partial_115.AgentJsonSerializePartial115Tests.test_manifest_binds_packet) ... ok
+test_only_rebuilt_probe_registered (test_l1_shared_agent_json_serialize_partial_115.AgentJsonSerializePartial115Tests.test_only_rebuilt_probe_registered) ... ok
+test_packet_replays (test_l1_shared_agent_json_serialize_partial_115.AgentJsonSerializePartial115Tests.test_packet_replays) ... ok
+test_records_are_partial (test_l1_shared_agent_json_serialize_partial_115.AgentJsonSerializePartial115Tests.test_records_are_partial) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 103.320s
+
+OK

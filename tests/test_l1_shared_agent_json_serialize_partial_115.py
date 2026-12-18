@@ -31,6 +31,43 @@ class AgentJsonSerializePartial115Tests(unittest.TestCase):
         spans = tuple((f["fde"]["start"], f["fde"]["end"]) for f in records["functions"].values())
         self.assertEqual(spans, SPANS)
 
+    def test_entry_anchors_and_corruptions(self):
+        from importlib.util import module_from_spec, spec_from_file_location
+
+        node = ROOT / "artifacts/node/115/hl-node"
+        if not node.exists():
+            self.skipTest("node #115 artifact is unavailable")
+        spec = spec_from_file_location("agent_json_replay", PACKET / "verify.py")
+        replay = module_from_spec(spec)
+        spec.loader.exec_module(replay)
+        image = bytearray(node.read_bytes())
+        self.assertEqual(replay.digest(image), replay.SHA)
+        secs = replay.sections(image)
+        fdes = replay.eh_frame_records(image, secs)[1]
+        callers = {"MainAgent": 0x3be9170, "ExtraAgent": 0x3be99b0}
+        _, bodies = replay.check_image(image, secs, fdes, callers)
+        self.assertEqual({a: (len(b), replay.digest(b)) for a, b in bodies.items()}, {
+            0x46576f0: (254, "237caae9f9d14b02a35141e057c1d9f46226de59d0489083ab292105d4b7994a"),
+            0x4663600: (322, "7296a735262a3bae4dc698843852b2441854fce52ca99c58a0c5e4b31deb3658"),
+        })
+        # Change each caller's entry destination and the two distinct value writers.
+        text, = [s for s in secs if s["name"] == ".text"]
+        for va in (0x3be91dc, 0x3be9a20, 0x3be9a5f, 0x4657755, 0x4663675):
+            with self.subTest(va=hex(va)):
+                off = va - text["address"] + text["offset"]
+                image[off] ^= 1
+                try:
+                    with self.assertRaisesRegex(ValueError, "destination"):
+                        replay.check_image(image, secs, fdes, callers)
+                finally:
+                    image[off] ^= 1
+        for va, body in bodies.items():
+            fields = replay.ENTRIES[va][1]
+            with self.assertRaisesRegex(ValueError, "non-operand drift"):
+                replay.check_fields(body, bytes([body[0] ^ 1]) + body[1:], fields)
+            with self.assertRaisesRegex(ValueError, "size drift"):
+                replay.check_fields(body, body[:-1], fields)
+
     def test_manifest_binds_packet(self):
         import hashlib
         for line in (PACKET / "MANIFEST.sha256").read_text().splitlines():
