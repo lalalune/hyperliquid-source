@@ -131,10 +131,10 @@ def test_bool_count_half_is_rejected():
         raise AssertionError("bool count half was accepted")
 
 
-def test_count_halves_must_be_exact_integers():
-    # An int subclass overriding __and__ must not spell the packed
-    # sentinel (or a zero count) the stored halves do not hold: the
-    # halves are read at native dword width, exact integers only.
+def test_count_halves_use_base_integer_values():
+    # An int subclass __and__ must not spell the packed sentinel or a
+    # zero count its stored halves do not hold; transparent subclasses
+    # remain valid and every half is read at native dword width.
     class Masked(int):
         def __new__(cls, value, masked):
             return int.__new__(cls, value)
@@ -143,8 +143,29 @@ def test_count_halves_must_be_exact_integers():
         def __and__(self, other):
             return self.masked
 
-    for low, high in ((Masked(7, 1), 1), (1, Masked(7, 1)),
-                      (Masked(7, 0), Masked(9, 0)), (True, 1), (1, False)):
+    cases = (
+        (Masked(7, 1), 1, (6, 1), []),
+        (1, Masked(7, 1), (0, 6), [("destructor", "m")]),
+        (Masked(7, 0), Masked(9, 0), (6, 9), []),
+    )
+    for low, high, halves, expected in cases:
+        ref = RefCounted("m", low, high)
+        events = []
+        release(ref, events)
+        assert (ref.low, ref.high) == halves
+        assert type(ref.low) is int and type(ref.high) is int
+        assert events == expected
+
+    class Transparent(int):
+        pass
+
+    ref = RefCounted("t", Transparent(2**32 + 1), Transparent(2**32 + 1))
+    events = []
+    release(ref, events)
+    assert events == [("destructor", "t"), ("deleter", "t")]
+    assert (ref.low, ref.high) == (0, 0)
+
+    for low, high in ((True, 1), (1, False)):
         ref = RefCounted("m", low, high)
         events = []
         try:

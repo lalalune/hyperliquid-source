@@ -1,0 +1,74 @@
+target 0x4fc1660..0x4fc1c58: exact FDE, caller, Arc drop and timing observations verified
+negative candidate: 1570 bytes, 48 relocation fields, 47 residual hunks; no match
+same-offset raw equality: 206 bytes; this is diagnostic and earns no window credit
+
+== fresh rebuild and replay ==
+target 0x4fc1660..0x4fc1c58: exact FDE, caller, Arc drop and timing observations verified
+negative candidate: 1570 bytes, 48 relocation fields, 47 residual hunks; no match
+same-offset raw equality: 206 bytes; this is diagnostic and earns no window credit
+
+== committed-record replay ==
+target 0x4fc1660..0x4fc1c58: exact FDE, caller, Arc drop and timing observations verified
+negative candidate: 1570 bytes, 48 relocation fields, 47 residual hunks; no match
+same-offset raw equality: 206 bytes; this is diagnostic and earns no window credit
+
+== first fresh packet build ==
+target 0x4fc1660..0x4fc1c58: exact FDE, caller, Arc drop and timing observations verified
+negative candidate: 1570 bytes, 48 relocation fields, 47 residual hunks; no match
+same-offset raw equality: 206 bytes; this is diagnostic and earns no window credit
+
+== second fresh packet build ==
+target 0x4fc1660..0x4fc1c58: exact FDE, caller, Arc drop and timing observations verified
+negative candidate: 1570 bytes, 48 relocation fields, 47 residual hunks; no match
+same-offset raw equality: 206 bytes; this is diagnostic and earns no window credit
+
+== final committed replay ==
+target 0x4fc1660..0x4fc1c58: exact FDE, caller, Arc drop and timing observations verified
+negative candidate: 1570 bytes, 48 relocation fields, 47 residual hunks; no match
+same-offset raw equality: 206 bytes; this is diagnostic and earns no window credit
+
+== focused tests ==
+test_committed_record_replay (tests.test_foundation_profiled_read_arc_115.Packet.test_committed_record_replay) ... ok
+test_length_controls (tests.test_foundation_profiled_read_arc_115.Packet.test_length_controls) ... ok
+test_manifest (tests.test_foundation_profiled_read_arc_115.Packet.test_manifest) ... ok
+test_mutated_candidate_digest_is_rejected (tests.test_foundation_profiled_read_arc_115.Packet.test_mutated_candidate_digest_is_rejected) ... ok
+test_rebuild (tests.test_foundation_profiled_read_arc_115.Packet.test_rebuild) ... skipped 'set HL_REBUILD=1 to rebuild the crate with cargo'
+test_relocation_mask_synthetic_controls (tests.test_foundation_profiled_read_arc_115.Packet.test_relocation_mask_synthetic_controls) ... ok
+test_residual_recomputation (tests.test_foundation_profiled_read_arc_115.Packet.test_residual_recomputation) ... ok
+test_unmasked_residual_is_rejected (tests.test_foundation_profiled_read_arc_115.Packet.test_unmasked_residual_is_rejected) ... ok
+
+----------------------------------------------------------------------
+Ran 8 tests in 1.392s
+
+OK (skipped=1)
+target 0x4fc1660..0x4fc1c58: exact FDE, caller, Arc drop and timing observations verified
+negative candidate: 1570 bytes, 48 relocation fields, 47 residual hunks; no match
+same-offset raw equality: 206 bytes; this is diagnostic and earns no window credit
+
+== final CIE-bound record generation from fresh build output ==
+target 0x4fc1660..0x4fc1c58: exact FDE, caller, Arc drop and timing observations verified
+negative candidate: 1570 bytes, 48 relocation fields, 47 residual hunks; no match
+same-offset raw equality: 206 bytes; this is diagnostic and earns no window credit
+
+== final CIE-bound committed replay ==
+target 0x4fc1660..0x4fc1c58: exact FDE, caller, Arc drop and timing observations verified
+negative candidate: 1570 bytes, 48 relocation fields, 47 residual hunks; no match
+same-offset raw equality: 206 bytes; this is diagnostic and earns no window credit
+
+== final focused tests ==
+test_committed_record_replay (tests.test_foundation_profiled_read_arc_115.Packet.test_committed_record_replay) ... ok
+test_length_controls (tests.test_foundation_profiled_read_arc_115.Packet.test_length_controls) ... ok
+test_manifest (tests.test_foundation_profiled_read_arc_115.Packet.test_manifest) ... ok
+test_mutated_candidate_digest_is_rejected (tests.test_foundation_profiled_read_arc_115.Packet.test_mutated_candidate_digest_is_rejected) ... ok
+test_rebuild (tests.test_foundation_profiled_read_arc_115.Packet.test_rebuild) ... skipped 'set HL_REBUILD=1 to rebuild the crate with cargo'
+test_relocation_mask_synthetic_controls (tests.test_foundation_profiled_read_arc_115.Packet.test_relocation_mask_synthetic_controls) ... ok
+test_residual_recomputation (tests.test_foundation_profiled_read_arc_115.Packet.test_residual_recomputation) ... ok
+test_unmasked_residual_is_rejected (tests.test_foundation_profiled_read_arc_115.Packet.test_unmasked_residual_is_rejected) ... ok
+
+----------------------------------------------------------------------
+Ran 8 tests in 1.293s
+
+OK (skipped=1)
+target 0x4fc1660..0x4fc1c58: exact FDE, caller, Arc drop and timing observations verified
+negative candidate: 1570 bytes, 48 relocation fields, 47 residual hunks; no match
+same-offset raw equality: 206 bytes; this is diagnostic and earns no window credit

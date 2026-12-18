@@ -93,13 +93,12 @@ class GuardPanic(Exception):
 
 
 def _check_bits(bits):
-    # Exact int only: a subclass __and__ could invent the bit
-    # pattern the conversion reads.
-    if type(bits) is not int:
+    if isinstance(bits, bool) or not isinstance(bits, int):
         raise TypeError("bits must be an int")
     # The f64 at +0x00 is one qword: read its bit pattern at
-    # native 64-bit width.
-    return bits & _MASK64
+    # native 64-bit width. Base-type masking bypasses a subclass's
+    # __and__ while retaining its stored integer value.
+    return int.__and__(bits, _MASK64)
 
 
 def convert_f64_seconds(bits):
@@ -174,11 +173,11 @@ def convert_f64_seconds(bits):
 
 
 def _byte(value, field):
-    # Exact int only: a subclass __and__ could invent the tag or
-    # flag byte the step branches on.
-    if type(value) is not int:
+    if isinstance(value, bool) or not isinstance(value, int):
         raise ValueError(f"{field} must be an integer byte")
-    return value & 0xFF
+    # Read the stored integer's low byte without dispatching to a
+    # subclass's __and__.
+    return int.__and__(value, 0xFF)
 
 
 def _tag(value):

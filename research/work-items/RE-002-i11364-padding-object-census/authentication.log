@@ -1,0 +1,40 @@
+Base current-main authentication reproduction
+Command: python3 work/goal-audit/reproduce_padding_census_auth.py
+Target: a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Baseline reproduced rows: 55
+corrupted key: rejected by current main: 15472b0: selected symbol and record
+nonexistent object path: ACCEPTED
+recorded object hash, initial bytes: ACCEPTED
+wrong bytes under recorded hash: ACCEPTED
+wrong recorded object hash: ACCEPTED
+prior fresh row moved to missing: ACCEPTED by check_census and check_prior
+moved-row summary: {'reproduced_rows': 54, 'missing_rows': 95, 'prior_reproduced_rows': 5}
+
+Recorded-path availability check (exact paths; renamed copies not excluded)
+registered_worktrees 236 recorded_paths 45 existing 0
+
+$ python3 -B binding_controls.py -v
+test_archive (__main__.ObjectBindingTests.test_archive) ... ok
+test_prior_count_is_checked_and_summary_is_derived (__main__.ObjectBindingTests.test_prior_count_is_checked_and_summary_is_derived) ... ok
+test_reject_changed_prior_fresh_position (__main__.ObjectBindingTests.test_reject_changed_prior_fresh_position) ... ok
+test_reject_foreign_record_or_invalid_position (__main__.ObjectBindingTests.test_reject_foreign_record_or_invalid_position) ... ok
+test_reject_lost_prior_missing_observation (__main__.ObjectBindingTests.test_reject_lost_prior_missing_observation) ... ok
+test_reject_moved_prior_fresh_row (__main__.ObjectBindingTests.test_reject_moved_prior_fresh_row) ... ok
+test_reject_object_marker_and_path_corruption (__main__.ObjectBindingTests.test_reject_object_marker_and_path_corruption) ... ok
+test_reject_unauthenticated_prior_object_claim (__main__.ObjectBindingTests.test_reject_unauthenticated_prior_object_claim) ... ok
+test_reject_wrong_build_membership (__main__.ObjectBindingTests.test_reject_wrong_build_membership) ... ok
+test_retained_object_authentication_controls (__main__.ObjectBindingTests.test_retained_object_authentication_controls) ... ok
+test_unretained_missing_path_is_only_an_observation (__main__.ObjectBindingTests.test_unretained_missing_path_is_only_an_observation) ... ok
+
+----------------------------------------------------------------------
+Ran 11 tests in 1.388s
+
+OK
+
+$ python3 -B object_census.py --check
+{
+  "padding_rows": 149,
+  "reproduced_rows": 55,
+  "missing_rows": 94,
+  "attempted_groups": 36
+}
