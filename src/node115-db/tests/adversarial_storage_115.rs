@@ -256,6 +256,30 @@ fn db_home_skips_incomplete_and_non_numeric_checkpoints_and_picks_highest_comple
 }
 
 #[test]
+fn latest_checkpoint_does_not_skip_newest_complete_row_for_missing_payload() {
+    let root = fresh_temp_dir("dbhome-latest-payload-gate");
+    let home = DbHome::new(&root).unwrap();
+    let older = home.checkpoint_dir_for_height(100);
+    let newest = home.checkpoint_dir_for_height(200);
+    for path in [&older, &newest] {
+        fs::create_dir_all(path).unwrap();
+        fs::write(path.join("CHECKPOINT_COMPLETE"), b"").unwrap();
+    }
+    fs::write(older.join("checkpoint.bin"), b"older payload").unwrap();
+
+    let selected = home.load_latest_checkpoint_with_payload_file("checkpoint.bin");
+    assert!(
+        matches!(
+            selected,
+            Err(LoadLatestCheckpointError::UnableToLoadAnyCurrentCheckpoint { .. })
+        ),
+        "the newest marker-complete row must reach payload validation: {selected:?}",
+    );
+
+    fs::remove_dir_all(root).unwrap();
+}
+
+#[test]
 fn offline_and_indexed_block_reader_bounds_and_single_run_guard() {
     let backing = b"0123456789abcdef";
     let reader = OfflineBlockReader::new(backing);

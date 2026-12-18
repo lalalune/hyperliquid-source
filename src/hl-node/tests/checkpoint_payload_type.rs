@@ -5,7 +5,7 @@ use global_constants::ChainName;
 use hl_node::engine::NodeEngine;
 
 #[test]
-fn latest_local_restore_skips_directory_named_like_checkpoint_payload() {
+fn latest_local_restore_rejects_directory_named_like_checkpoint_payload() {
     let nanos = SystemTime::now()
         .duration_since(UNIX_EPOCH)
         .unwrap()
@@ -15,7 +15,6 @@ fn latest_local_restore_skips_directory_named_like_checkpoint_payload() {
         std::process::id(),
     ));
     let engine = NodeEngine::open_or_restore(ChainName::Local, &data_dir).unwrap();
-    let root = engine.abci_state_root();
     engine.persist_checkpoint().unwrap();
     let newer_path = engine.db_home().checkpoint_dir_for_height(1);
     fs::create_dir_all(newer_path.join("checkpoint.bin")).unwrap();
@@ -35,9 +34,11 @@ fn latest_local_restore_skips_directory_named_like_checkpoint_payload() {
     drop(result);
     fs::remove_dir_all(&data_dir).unwrap();
 
-    assert_eq!(
-        observed,
-        Ok((Some(0), root)),
-        "a directory is not a local checkpoint payload file",
+    let Err(error) = observed else {
+        panic!("a payload-shaped directory must not select an older checkpoint");
+    };
+    assert!(
+        error.contains("unable to load any current checkpoint"),
+        "unexpected restore error: {error}",
     );
 }
