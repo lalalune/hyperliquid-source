@@ -1,0 +1,773 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "records": [
+    {
+      "swapped_offsets": [
+        28,
+        91
+      ],
+      "start": 60013312,
+      "end": 60013707,
+      "symbol": "core::ptr::drop_in_place::<alloc::collections::btree::map::IntoIter<[u64; 2: usize], alloc::vec::Vec<state::Pair<9: usize>>>>",
+      "source_offset": 0,
+      "source_body_sha256": "d883b25bb0a534de2b306ff0d7e3cedfc37f69423d0719cff4b38bdcbe568662",
+      "target_body_sha256": "a9ee871a47d0043c98cd39d44937c1ea27987d235f5bf9021a9f16d2f2e1dc73",
+      "raw_equal": 383,
+      "outside": 383,
+      "raw_target": "554157415641554154534883ec284889fe488d7c24104889742408e890fafcff4c8b6c24104d85ed0f844e01000049bf00000000000000804c8b256139ba02eb2c6666666666662e0f1f840000000000488d7c2410488b742408e851fafcff4c8b6c24104d85ed0f840f010000488b442420488d2c404d8bb4edc80000004d85f60f84c9000000498b9cedc00000004881c3e0010000eb180f1f8400000000004881c38802000049ffce0f84a0000000488bb3d8feffff4c39fe74154885f67410488bbbe0feffff48c1e60531d241ffd483bb50feffff027426488bb378feffff4c39fe741a4885f67415488bbb80feffff48c1e60531d241ffd40f1f440000488b73f84c39fe74114885f6740c488b3b48c1e60531d241ffd483bb70ffffff020f8479ffffff488b73984c39fe0f846cffffff4885f60f8463ffffff488b7ba048c1e60531d241ffd4e951ffffff90488d04edb80000004c01e8488b084885c90f84e9feffff488b78084869f18802000031d241ffd4e9d4feffff4883c4285b415c415d415e415f5dc3",
+      "context": {
+        "site": "0x39326c6",
+        "owner": "0x3932670",
+        "end": "0x39326d0",
+        "raw": "4889e7e835940000"
+      },
+      "unwind": {
+        "fde": 14916876,
+        "cie": 13266648,
+        "start": 60013312,
+        "end": 60013707,
+        "lsda": null,
+        "object_fde": "480000006c000000000000008b01000000410e10420e18420e20420e28420e30410e38440e6083078c068d058e048f0386020372010e38410e30420e28420e20420e18420e10410e08000000",
+        "target_fde": "48000000382e1900ec1db0028b01000000410e10420e18420e20420e28420e30410e38440e6083078c068d058e048f0386020372010e38410e30420e28420e20420e18420e10410e08000000",
+        "extra_object_nops": 0
+      },
+      "relocations": [
+        {
+          "offset": 28,
+          "type": 4,
+          "addend": -4,
+          "symbol": "<alloc::collections::btree::map::IntoIter<[u64; 2: usize], alloc::vec::Vec<state::Pair<9: usize>>>>::dying_next",
+          "destination": "0x390b5b0"
+        },
+        {
+          "offset": 59,
+          "type": 9,
+          "addend": -4,
+          "symbol": "_rjem_sdallocx",
+          "destination": "0x64df4a0",
+          "via_got": "0x635de30"
+        },
+        {
+          "offset": 91,
+          "type": 4,
+          "addend": -4,
+          "symbol": "<alloc::collections::btree::map::IntoIter<[u64; 2: usize], alloc::vec::Vec<state::Pair<9: usize>>>>::dying_next",
+          "destination": "0x390b5b0"
+        }
+      ],
+      "helpers": {
+        "0x390b5b0": {
+          "start": 59815344,
+          "symbol": "<alloc::collections::btree::map::IntoIter<[u64; 2: usize], alloc::vec::Vec<state::Pair<9: usize>>>>::dying_next",
+          "source_length": 938,
+          "target_length": 938,
+          "source_sha256": "7033be4c55673b64a5041abc21d7f882a12883bda3b98e5168611994fe33193b",
+          "target_sha256": "9fc9350af150c7d70cb986d301e66191606cf5b518f374a4f968cfc5924a8322",
+          "fields": [
+            {
+              "offset": 233,
+              "kind": 9,
+              "destination": "0x64df4a0",
+              "symbol": "_rjem_sdallocx"
+            },
+            {
+              "offset": 302,
+              "kind": 9,
+              "destination": "0x64df4a0",
+              "symbol": "_rjem_sdallocx"
+            },
+            {
+              "offset": 499,
+              "kind": 9,
+              "destination": "0x64df4a0",
+              "symbol": "_rjem_sdallocx"
+            },
+            {
+              "offset": 904,
+              "kind": 9,
+              "destination": "0x64df4a0",
+              "symbol": "_rjem_sdallocx"
+            },
+            {
+              "offset": 911,
+              "kind": 2,
+              "destination": "0x646ebc0",
+              "location": {
+                "path": "/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/navigate.rs",
+                "line": 600,
+                "column": 48
+              },
+              "symbol": "Location"
+            },
+            {
+              "offset": 917,
+              "kind": 9,
+              "destination": "0x64df830",
+              "symbol": "core::option::unwrap_failed"
+            },
+            {
+              "offset": 926,
+              "kind": 2,
+              "destination": "0x646ec38",
+              "location": {
+                "path": "/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/navigate.rs",
+                "line": 198,
+                "column": 39
+              },
+              "symbol": "Location"
+            },
+            {
+              "offset": 932,
+              "kind": 9,
+              "destination": "0x64df830",
+              "symbol": "core::option::unwrap_failed"
+            }
+          ],
+          "raw_equal": 906,
+          "outside": 906
+        }
+      }
+    },
+    {
+      "swapped_offsets": [
+        28,
+        91
+      ],
+      "start": 60013968,
+      "end": 60014363,
+      "symbol": "core::ptr::drop_in_place::<alloc::collections::btree::map::IntoIter<u64, alloc::vec::Vec<state::Pair<7: usize>>>>",
+      "source_offset": 395,
+      "source_body_sha256": "a0eeda118d37d82a6b2d6ccb2b2088445850aa3c08b7e17d323677b0fc8697fb",
+      "target_body_sha256": "e539a4e2771a31a3a485257923820c6a054b5286bbc633a6be3c56d3b0b9837f",
+      "raw_equal": 383,
+      "outside": 383,
+      "raw_target": "554157415641554154534883ec284889fe488d7c24104889742408e8909cfcff4c8b6c24104d85ed0f844e01000049bf00000000000000804c8b25d136ba02eb2c6666666666662e0f1f840000000000488d7c2410488b742408e8519cfcff4c8b6c24104d85ed0f840f010000488b442420488d2c404d8b74ed704d85f60f84cc000000498b5ced684881c3e0010000eb1e66666666662e0f1f8400000000004881c37802000049ffce0f84a0000000488bb3d8feffff4c39fe74154885f67410488bbbe0feffff48c1e60531d241ffd483bb50feffff027426488bb378feffff4c39fe741a4885f67415488bbb80feffff48c1e60531d241ffd40f1f440000488b73f84c39fe74114885f6740c488b3b48c1e60531d241ffd483bb70ffffff020f8479ffffff488b73984c39fe0f846cffffff4885f60f8463ffffff488b7ba048c1e60531d241ffd4e951ffffff90488d04ed600000004c01e8488b084885c90f84e9feffff488b78084869f17802000031d241ffd4e9d4feffff4883c4285b415c415d415e415f5dc3",
+      "context": {
+        "site": "0x44e00d6",
+        "owner": "0x44e0040",
+        "end": "0x44e0108",
+        "raw": "488d7c2408e8b5bc45ff"
+      },
+      "unwind": {
+        "fde": 14916952,
+        "cie": 13266648,
+        "start": 60013968,
+        "end": 60014363,
+        "lsda": null,
+        "object_fde": "48000000b8000000000000008b01000000410e10420e18420e20420e28420e30410e38440e6083078c068d058e048f0386020372010e38410e30420e28420e20420e18420e10410e08000000",
+        "target_fde": "48000000842e19003020b0028b01000000410e10420e18420e20420e28420e30410e38440e6083078c068d058e048f0386020372010e38410e30420e28420e20420e18420e10410e08000000",
+        "extra_object_nops": 0
+      },
+      "relocations": [
+        {
+          "offset": 28,
+          "type": 4,
+          "addend": -4,
+          "symbol": "<alloc::collections::btree::map::IntoIter<u64, alloc::vec::Vec<state::Pair<7: usize>>>>::dying_next",
+          "destination": "0x3905a40"
+        },
+        {
+          "offset": 59,
+          "type": 9,
+          "addend": -4,
+          "symbol": "_rjem_sdallocx",
+          "destination": "0x64df4a0",
+          "via_got": "0x635de30"
+        },
+        {
+          "offset": 91,
+          "type": 4,
+          "addend": -4,
+          "symbol": "<alloc::collections::btree::map::IntoIter<u64, alloc::vec::Vec<state::Pair<7: usize>>>>::dying_next",
+          "destination": "0x3905a40"
+        }
+      ],
+      "helpers": {
+        "0x3905a40": {
+          "start": 59791936,
+          "symbol": "<alloc::collections::btree::map::IntoIter<u64, alloc::vec::Vec<state::Pair<7: usize>>>>::dying_next",
+          "source_length": 938,
+          "target_length": 938,
+          "source_sha256": "54a7281d198cb683ebce2478dc15c9b1bb01251d69bf432fff6c8de557b1ba59",
+          "target_sha256": "45239b649aa11ad7f920c15fef9af8a2d93dc11df0f5529b425b41659272c2ec",
+          "fields": [
+            {
+              "offset": 229,
+              "kind": 9,
+              "destination": "0x64df4a0",
+              "symbol": "_rjem_sdallocx"
+            },
+            {
+              "offset": 298,
+              "kind": 9,
+              "destination": "0x64df4a0",
+              "symbol": "_rjem_sdallocx"
+            },
+            {
+              "offset": 499,
+              "kind": 9,
+              "destination": "0x64df4a0",
+              "symbol": "_rjem_sdallocx"
+            },
+            {
+              "offset": 904,
+              "kind": 9,
+              "destination": "0x64df4a0",
+              "symbol": "_rjem_sdallocx"
+            },
+            {
+              "offset": 911,
+              "kind": 2,
+              "destination": "0x646ebc0",
+              "location": {
+                "path": "/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/navigate.rs",
+                "line": 600,
+                "column": 48
+              },
+              "symbol": "Location"
+            },
+            {
+              "offset": 917,
+              "kind": 9,
+              "destination": "0x64df830",
+              "symbol": "core::option::unwrap_failed"
+            },
+            {
+              "offset": 926,
+              "kind": 2,
+              "destination": "0x646ec38",
+              "location": {
+                "path": "/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/navigate.rs",
+                "line": 198,
+                "column": 39
+              },
+              "symbol": "Location"
+            },
+            {
+              "offset": 932,
+              "kind": 9,
+              "destination": "0x64df830",
+              "symbol": "core::option::unwrap_failed"
+            }
+          ],
+          "raw_equal": 906,
+          "outside": 906
+        }
+      }
+    },
+    {
+      "swapped_offsets": [
+        24,
+        71,
+        145,
+        224,
+        266
+      ],
+      "start": 60021792,
+      "end": 60022082,
+      "symbol": "core::ptr::drop_in_place::<alloc::collections::btree::map::IntoIter<[u8; 12: usize], alloc::vec::Vec<state::Row<39: usize>>>>",
+      "source_offset": 790,
+      "source_body_sha256": "dba5b3ee71580961ecc632aab1591973e4b859da86a782e950d415e3e458f021",
+      "target_body_sha256": "e81d2b4b6ed31079daf154c710d470c1c429c05267b29df222e8c8db398eb667",
+      "raw_equal": 252,
+      "outside": 250,
+      "raw_target": "554157415641554154534883ec184889fb4889e74889dee814d2fcff488b04244885c00f84930000004989e64c8b2d4d18ba02eb1f66662e0f1f8400000000004c89f74889dee8e5d1fcff488b04244885c07468488b4c2410488d0c494c8d24c84983c408488b7cc810488b6cc8184883c71048ffc5662e0f1f8400000000004883fd01741a4c8dbf4801000048ffcde85b0c45004c89ffebe6660f1f440000498b04244885c07497498b7c24084869f04801000031d241ffd5eb844883c4185b415c415d415e415f5dc34989c6669048ffcd74144d8daf480100004c89ffe80c0c45004d89efebe7498b04244885c07414498b7c24084869f04801000031d2ff157a17ba024889dfe82260fbff4c89f7e81a2dab02ff158417ba02ff157e17ba02",
+      "context": {
+        "site": "0x392f776",
+        "owner": "0x392f720",
+        "end": "0x392f780",
+        "raw": "4889e7e8a5e40000"
+      },
+      "unwind": {
+        "fde": 19040136,
+        "cie": 17028612,
+        "start": 60021792,
+        "end": 60022082,
+        "lsda": 2971444,
+        "object_fde": "4c0000007400000000000000220100000400000000410e10420e18420e20420e28420e30410e38440e5083078c068d058e048f03860202b20e38410e30420e28420e20420e18420e10410e08410e5000",
+        "target_fde": "4c00000088b11e009054710222010000049bcf0aff410e10420e18420e20420e28420e30410e38440e5083078c068d058e048f03860202b20e38410e30420e28420e20420e18420e10410e08410e5000",
+        "extra_object_nops": 0,
+        "lsda_bytes": "ff9b2501210090010000900105cb01009501400000d5010f9c02018602089602018e021400007f0000000000"
+      },
+      "relocations": [
+        {
+          "offset": 24,
+          "type": 4,
+          "addend": -4,
+          "symbol": "<alloc::collections::btree::map::IntoIter<[u8; 12: usize], alloc::vec::Vec<state::Row<39: usize>>>>::dying_next",
+          "destination": "0x390ae50"
+        },
+        {
+          "offset": 47,
+          "type": 9,
+          "addend": -4,
+          "symbol": "_rjem_sdallocx",
+          "destination": "0x64df4a0",
+          "via_got": "0x635de30"
+        },
+        {
+          "offset": 71,
+          "type": 4,
+          "addend": -4,
+          "symbol": "<alloc::collections::btree::map::IntoIter<[u8; 12: usize], alloc::vec::Vec<state::Row<39: usize>>>>::dying_next",
+          "destination": "0x390ae50"
+        },
+        {
+          "offset": 145,
+          "type": 4,
+          "addend": -4,
+          "symbol": "<state::Payload<39: usize> as core::ops::drop::Drop>::drop",
+          "destination": "0x3d8e910"
+        },
+        {
+          "offset": 224,
+          "type": 4,
+          "addend": -4,
+          "symbol": "<state::Payload<39: usize> as core::ops::drop::Drop>::drop",
+          "destination": "0x3d8e910"
+        },
+        {
+          "offset": 258,
+          "type": 9,
+          "addend": -4,
+          "symbol": "_rjem_sdallocx",
+          "destination": "0x64df4a0",
+          "via_got": "0x635de30"
+        },
+        {
+          "offset": 266,
+          "type": 4,
+          "addend": -4,
+          "symbol": "core::ptr::drop_in_place::<<alloc::collections::btree::map::IntoIter<_, _, _> as core::ops::drop::Drop>::drop::DropGuard<[u8; 12: usize], alloc::vec::Vec<state::Row<39: usize>>, alloc::alloc::Global>>",
+          "destination": "0x38f3d50"
+        },
+        {
+          "offset": 274,
+          "type": 4,
+          "addend": -4,
+          "symbol": "_Unwind_Resume",
+          "destination": "0x63f0a50"
+        },
+        {
+          "offset": 280,
+          "type": 9,
+          "addend": -4,
+          "symbol": "core::panicking::panic_in_cleanup",
+          "destination": "0x64df4c0",
+          "via_got": "0x1680cab"
+        },
+        {
+          "offset": 286,
+          "type": 9,
+          "addend": -4,
+          "symbol": "core::panicking::panic_in_cleanup",
+          "destination": "0x64df4c0",
+          "via_got": "0x1680cab"
+        }
+      ],
+      "helpers": {
+        "0x390ae50": {
+          "start": 59813456,
+          "symbol": "<alloc::collections::btree::map::IntoIter<[u8; 12: usize], alloc::vec::Vec<state::Row<39: usize>>>>::dying_next",
+          "source_length": 938,
+          "target_length": 938,
+          "source_sha256": "aa546d86b6fbfd92cf71893ec582ff3d078cccfb01381a2b6edb27bb034b3a40",
+          "target_sha256": "2585b77266dca1499e7f701988b85f60057f33d83b883fa86c6ecafbe8d10570",
+          "fields": [
+            {
+              "offset": 229,
+              "kind": 9,
+              "destination": "0x64df4a0",
+              "symbol": "_rjem_sdallocx"
+            },
+            {
+              "offset": 298,
+              "kind": 9,
+              "destination": "0x64df4a0",
+              "symbol": "_rjem_sdallocx"
+            },
+            {
+              "offset": 499,
+              "kind": 9,
+              "destination": "0x64df4a0",
+              "symbol": "_rjem_sdallocx"
+            },
+            {
+              "offset": 904,
+              "kind": 9,
+              "destination": "0x64df4a0",
+              "symbol": "_rjem_sdallocx"
+            },
+            {
+              "offset": 911,
+              "kind": 2,
+              "destination": "0x646ebc0",
+              "location": {
+                "path": "/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/navigate.rs",
+                "line": 600,
+                "column": 48
+              },
+              "symbol": "Location"
+            },
+            {
+              "offset": 917,
+              "kind": 9,
+              "destination": "0x64df830",
+              "symbol": "core::option::unwrap_failed"
+            },
+            {
+              "offset": 926,
+              "kind": 2,
+              "destination": "0x646ec38",
+              "location": {
+                "path": "/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/navigate.rs",
+                "line": 198,
+                "column": 39
+              },
+              "symbol": "Location"
+            },
+            {
+              "offset": 932,
+              "kind": 9,
+              "destination": "0x64df830",
+              "symbol": "core::option::unwrap_failed"
+            }
+          ],
+          "raw_equal": 906,
+          "outside": 906
+        },
+        "0x3d8e910": {
+          "symbol": "<state::Payload<39: usize> as core::ops::drop::Drop>::drop",
+          "status": "opaque",
+          "start": 64547088,
+          "source_length": 6,
+          "target_length": 4365,
+          "source_sha256": "365ca74968b71c0e8eebac7dcaa4c31f2f2d100d636910526a14dcf73ecfe2eb",
+          "target_sha256": "000316416fe0690ce8273bc5aea54ed21b5d7e48caa3594f448685420e0360db"
+        },
+        "0x38f3d50": {
+          "start": 59718992,
+          "symbol": "core::ptr::drop_in_place::<<alloc::collections::btree::map::IntoIter<_, _, _> as core::ops::drop::Drop>::drop::DropGuard<[u8; 12: usize], alloc::vec::Vec<state::Row<39: usize>>, alloc::alloc::Global>>",
+          "source_length": 276,
+          "target_length": 276,
+          "source_sha256": "f0a86813ab3adc06638a57d33e6cfcb739e52c46e76068d24254acf671455f00",
+          "target_sha256": "878b9981aa629a1000351f6bba7acb69893c92563411747d06e82958d8d69a57",
+          "fields": [
+            {
+              "offset": 24,
+              "kind": 4,
+              "destination": "0x390ae50",
+              "symbol": "<alloc::collections::btree::map::IntoIter<[u8; 12: usize], alloc::vec::Vec<state::Row<39: usize>>>>::dying_next"
+            },
+            {
+              "offset": 47,
+              "kind": 9,
+              "destination": "0x64df4a0",
+              "symbol": "_rjem_sdallocx"
+            },
+            {
+              "offset": 71,
+              "kind": 4,
+              "destination": "0x390ae50",
+              "symbol": "<alloc::collections::btree::map::IntoIter<[u8; 12: usize], alloc::vec::Vec<state::Row<39: usize>>>>::dying_next"
+            },
+            {
+              "offset": 145,
+              "kind": 4,
+              "destination": "0x3d8e910",
+              "symbol": "<state::Payload<39: usize> as core::ops::drop::Drop>::drop"
+            },
+            {
+              "offset": 224,
+              "kind": 4,
+              "destination": "0x3d8e910",
+              "symbol": "<state::Payload<39: usize> as core::ops::drop::Drop>::drop"
+            },
+            {
+              "offset": 258,
+              "kind": 9,
+              "destination": "0x64df4a0",
+              "symbol": "_rjem_sdallocx"
+            },
+            {
+              "offset": 266,
+              "kind": 4,
+              "destination": "0x63f0a50",
+              "symbol": "_Unwind_Resume"
+            },
+            {
+              "offset": 272,
+              "kind": 9,
+              "destination": "0x64df4c0",
+              "symbol": "core::panicking::panic_in_cleanup"
+            }
+          ],
+          "raw_equal": 248,
+          "outside": 244
+        }
+      }
+    },
+    {
+      "swapped_offsets": [
+        24,
+        71,
+        145,
+        224,
+        266
+      ],
+      "start": 60028736,
+      "end": 60029026,
+      "symbol": "core::ptr::drop_in_place::<alloc::collections::btree::map::IntoIter<[u8; 20: usize], alloc::vec::Vec<state::Row<42: usize>>>>",
+      "source_offset": 1080,
+      "source_body_sha256": "1d310d4d4f06708cbdb9bb089a5d0637a5b2be7a953ef0bf4e4d234860e4a31e",
+      "target_body_sha256": "8d2ba8d1885de737df1be2a4040e9a6ed586ac5ca47761babe7017ac8d047ada",
+      "raw_equal": 252,
+      "outside": 250,
+      "raw_target": "554157415641554154534883ec184889fb4889e74889dee82454fcff488b04244885c00f84930000004989e64c8b2d2dfdb902eb1f66662e0f1f8400000000004c89f74889dee8f553fcff488b04244885c07468488b4c2410488d0c494c8d24c84983c408488b7cc810488b6cc8184883c71048ffc5662e0f1f8400000000004883fd01741a4c8dbf6001000048ffcde88b6144004c89ffebe6660f1f440000498b04244885c07497498b7c24084869f06001000031d241ffd5eb844883c4185b415c415d415e415f5dc34989c6669048ffcd74144d8daf600100004c89ffe83c6144004d89efebe7498b04244885c07414498b7c24084869f06001000031d2ff155afcb9024889dfe8b25bfbff4c89f7e8fa11ab02ff1564fcb902ff155efcb902",
+      "context": {
+        "site": "0x3932b56",
+        "owner": "0x3932b00",
+        "end": "0x3932b60",
+        "raw": "4889e7e8e5cb0000"
+      },
+      "unwind": {
+        "fde": 19040976,
+        "cie": 17028612,
+        "start": 60028736,
+        "end": 60029026,
+        "lsda": 2971840,
+        "object_fde": "4c0000002400000000000000220100000400000000410e10420e18420e20420e28420e30410e38440e5083078c068d058e048f03860202b20e38410e30420e28420e20420e18420e10410e08410e5000",
+        "target_fde": "4c000000d0b41e00686c71022201000004dfcd0aff410e10420e18420e20420e28420e30410e38440e5083078c068d058e048f03860202b20e38410e30420e28420e20420e18420e10410e08410e5000",
+        "extra_object_nops": 0,
+        "lsda_bytes": "ff9b2501210090010000900105cb01009501400000d5010f9c02018602089602018e021400007f0000000000"
+      },
+      "relocations": [
+        {
+          "offset": 24,
+          "type": 4,
+          "addend": -4,
+          "symbol": "<alloc::collections::btree::map::IntoIter<[u8; 20: usize], alloc::vec::Vec<state::Row<42: usize>>>>::dying_next",
+          "destination": "0x3904b80"
+        },
+        {
+          "offset": 47,
+          "type": 9,
+          "addend": -4,
+          "symbol": "_rjem_sdallocx",
+          "destination": "0x64df4a0",
+          "via_got": "0x635de30"
+        },
+        {
+          "offset": 71,
+          "type": 4,
+          "addend": -4,
+          "symbol": "<alloc::collections::btree::map::IntoIter<[u8; 20: usize], alloc::vec::Vec<state::Row<42: usize>>>>::dying_next",
+          "destination": "0x3904b80"
+        },
+        {
+          "offset": 145,
+          "type": 4,
+          "addend": -4,
+          "symbol": "<state::Payload<42: usize> as core::ops::drop::Drop>::drop",
+          "destination": "0x3d85960"
+        },
+        {
+          "offset": 224,
+          "type": 4,
+          "addend": -4,
+          "symbol": "<state::Payload<42: usize> as core::ops::drop::Drop>::drop",
+          "destination": "0x3d85960"
+        },
+        {
+          "offset": 258,
+          "type": 9,
+          "addend": -4,
+          "symbol": "_rjem_sdallocx",
+          "destination": "0x64df4a0",
+          "via_got": "0x635de30"
+        },
+        {
+          "offset": 266,
+          "type": 4,
+          "addend": -4,
+          "symbol": "core::ptr::drop_in_place::<<alloc::collections::btree::map::IntoIter<_, _, _> as core::ops::drop::Drop>::drop::DropGuard<[u8; 20: usize], alloc::vec::Vec<state::Row<42: usize>>, alloc::alloc::Global>>",
+          "destination": "0x38f5400"
+        },
+        {
+          "offset": 274,
+          "type": 4,
+          "addend": -4,
+          "symbol": "_Unwind_Resume",
+          "destination": "0x63f0a50"
+        },
+        {
+          "offset": 280,
+          "type": 9,
+          "addend": -4,
+          "symbol": "core::panicking::panic_in_cleanup",
+          "destination": "0x64df4c0",
+          "via_got": "0x1680cab"
+        },
+        {
+          "offset": 286,
+          "type": 9,
+          "addend": -4,
+          "symbol": "core::panicking::panic_in_cleanup",
+          "destination": "0x64df4c0",
+          "via_got": "0x1680cab"
+        }
+      ],
+      "helpers": {
+        "0x3904b80": {
+          "start": 59788160,
+          "symbol": "<alloc::collections::btree::map::IntoIter<[u8; 20: usize], alloc::vec::Vec<state::Row<42: usize>>>>::dying_next",
+          "source_length": 938,
+          "target_length": 938,
+          "source_sha256": "1999439e50ab2590d6b79b411377a2d490e6101aab918af292267f73d4d3be08",
+          "target_sha256": "8aaaee2241c23faa778ad79cad9289f853562ae860cdd3f9f70555462ffd8ba1",
+          "fields": [
+            {
+              "offset": 229,
+              "kind": 9,
+              "destination": "0x64df4a0",
+              "symbol": "_rjem_sdallocx"
+            },
+            {
+              "offset": 298,
+              "kind": 9,
+              "destination": "0x64df4a0",
+              "symbol": "_rjem_sdallocx"
+            },
+            {
+              "offset": 499,
+              "kind": 9,
+              "destination": "0x64df4a0",
+              "symbol": "_rjem_sdallocx"
+            },
+            {
+              "offset": 904,
+              "kind": 9,
+              "destination": "0x64df4a0",
+              "symbol": "_rjem_sdallocx"
+            },
+            {
+              "offset": 911,
+              "kind": 2,
+              "destination": "0x646ebc0",
+              "location": {
+                "path": "/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/navigate.rs",
+                "line": 600,
+                "column": 48
+              },
+              "symbol": "Location"
+            },
+            {
+              "offset": 917,
+              "kind": 9,
+              "destination": "0x64df830",
+              "symbol": "core::option::unwrap_failed"
+            },
+            {
+              "offset": 926,
+              "kind": 2,
+              "destination": "0x646ec38",
+              "location": {
+                "path": "/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/navigate.rs",
+                "line": 198,
+                "column": 39
+              },
+              "symbol": "Location"
+            },
+            {
+              "offset": 932,
+              "kind": 9,
+              "destination": "0x64df830",
+              "symbol": "core::option::unwrap_failed"
+            }
+          ],
+          "raw_equal": 906,
+          "outside": 906
+        },
+        "0x3d85960": {
+          "symbol": "<state::Payload<42: usize> as core::ops::drop::Drop>::drop",
+          "status": "opaque",
+          "start": 64510304,
+          "source_length": 6,
+          "target_length": 748,
+          "source_sha256": "365ca74968b71c0e8eebac7dcaa4c31f2f2d100d636910526a14dcf73ecfe2eb",
+          "target_sha256": "de01cc1f3d27940c8a8bab633ebac1b761a79e55f82d1a936627fd1bfb85eab6"
+        },
+        "0x38f5400": {
+          "start": 59724800,
+          "symbol": "core::ptr::drop_in_place::<<alloc::collections::btree::map::IntoIter<_, _, _> as core::ops::drop::Drop>::drop::DropGuard<[u8; 20: usize], alloc::vec::Vec<state::Row<42: usize>>, alloc::alloc::Global>>",
+          "source_length": 276,
+          "target_length": 276,
+          "source_sha256": "ff1b3e32404ce3b1619416dde3d3fb5bcf074c1dbb36ce8588e91b8e9d2dcb29",
+          "target_sha256": "8b978b3eb251a850a9920b60be8c1049976254da4b2d92025d44b08ead9c4604",
+          "fields": [
+            {
+              "offset": 24,
+              "kind": 4,
+              "destination": "0x3904b80",
+              "symbol": "<alloc::collections::btree::map::IntoIter<[u8; 20: usize], alloc::vec::Vec<state::Row<42: usize>>>>::dying_next"
+            },
+            {
+              "offset": 47,
+              "kind": 9,
+              "destination": "0x64df4a0",
+              "symbol": "_rjem_sdallocx"
+            },
+            {
+              "offset": 71,
+              "kind": 4,
+              "destination": "0x3904b80",
+              "symbol": "<alloc::collections::btree::map::IntoIter<[u8; 20: usize], alloc::vec::Vec<state::Row<42: usize>>>>::dying_next"
+            },
+            {
+              "offset": 145,
+              "kind": 4,
+              "destination": "0x3d85960",
+              "symbol": "<state::Payload<42: usize> as core::ops::drop::Drop>::drop"
+            },
+            {
+              "offset": 224,
+              "kind": 4,
+              "destination": "0x3d85960",
+              "symbol": "<state::Payload<42: usize> as core::ops::drop::Drop>::drop"
+            },
+            {
+              "offset": 258,
+              "kind": 9,
+              "destination": "0x64df4a0",
+              "symbol": "_rjem_sdallocx"
+            },
+            {
+              "offset": 266,
+              "kind": 4,
+              "destination": "0x63f0a50",
+              "symbol": "_Unwind_Resume"
+            },
+            {
+              "offset": 272,
+              "kind": 9,
+              "destination": "0x64df4c0",
+              "symbol": "core::panicking::panic_in_cleanup"
+            }
+          ],
+          "raw_equal": 250,
+          "outside": 244
+        }
+      }
+    }
+  ],
+  "control": {
+    "0x393dc20": {
+      "length": 305,
+      "sha256": "374e6538065b911a1338021c880240ea148922a0c5f3f0d1154afeb63904c54c"
+    },
+    "0x393f740": {
+      "length": 305,
+      "sha256": "54dc6c2e870905e670374d0220942b72eb82bdf55d9b41fd8cf9864c6df7e257"
+    }
+  }
+}
