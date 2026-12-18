@@ -1864,3 +1864,100 @@ $ python3 variants.py perpreq_variants.json (rdrop1 rdrop2 rdrop4 lines; scratch
 variant=rdrop1: built 976 B, 86 changed lines
 variant=rdrop2: built 976 B, 86 changed lines
 variant=rdrop4: built 976 B, 86 changed lines
+
+
+== run 2026-12-17 i3915-bookrefs: bounded 0x2360700 follow-up (origin/main @ c3e44f4add) ==
+Target SHA-256 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301. Static/offline only.
+$ readelf -p .comment artifacts/node/115/hl-node
+rustc version 1.95.0 (59807616e 2026-04-14); Linker: LLD 22.1.2 (plus GCC/clang identification rows)
+$ objdump -d -M intel --start-address=0x2360700 --stop-address=0x2360833 artifacts/node/115/hl-node > bookrefs-target.asm
+Complete target FDE 0x2360700..0x2360833, 307 B; raw output retained.
+$ targeted registered-equivalent scan (same normalized bytes/field positions, complete 307-B FDEs, search.py Image.refs/fields/qualifies and Compare.same)
+{"selected":"0x2360700","hits":[]}
+$ codegen-unit matrix on rustc 1.95.0 (cgu=1,2,4,16,256; baseline source)
+cgu=1: 315 B / 45 changed normalized lines
+cgu=2: 315 B / 45
+cgu=4: 315 B / 45
+cgu=16: 315 B / 45
+cgu=256: 315 B / 45
+$ crate-local ThinLTO matrix (rlib -C lto=thin; cgu=1,16,256; final ThinLTO unchanged)
+all: 315 B / 45 changed normalized lines
+$ target-feature matrix (valid unsafe wrapper required by rustc; sse,sse2,sse3,sse4.2,avx; concrete and generic iterator)
+all: 302 B / 67 changed normalized lines; no exact match; safe baseline remains 315 B / 45
+$ rustc 1.94.1 negative control (not target provenance)
+303 B / 30 changed normalized lines; target .comment proves 1.95.0, so this candidate is excluded.
+$ PYTHONDONTWRITEBYTECODE=1 python3 variants.py bookrefs_variants.json manual_exact_capacity
+variant=baseline: built 315 B, 45 changed lines
+variant=generic_iterator: built 302 B, 67 changed lines
+variant=generic_into_iterator: built 302 B, 67 changed lines
+variant=manual_exact_capacity: built 307 B, 39 changed lines
+0x2360700 target 307 B, built _ZN6ob_jem8bookrefs21ob_book_refs_t236070017h2316e5207df56a52E 307 B, 39 changed lines
+--- target
++++ built
+@@ -25,4 +25,4 @@
+ je 0x65
+-mov rbp, rsi
+-mov r14, rdi
++mov r14, rsi
++mov rbp, rdi
+ cmp rax, 7
+@@ -30,8 +30,10 @@
+ mov rdi, rax
+-jbe 0x6e
++jbe 0x74
+ call REL
+-jmp 0x79
++jmp 0x7f
+ mov ebx, 8
+-xor eax, eax
+-jmp 0x8a
++xor r14d, r14d
++cmp r12, r13
++jne 0x95
++jmp 0xd3
+ mov esi, 3
+@@ -39,13 +41,11 @@
+ mov rbx, rax
+-mov rax, r15
+-test rbx, rbx
+-mov rdi, r14
+-mov rsi, rbp
++test rax, rax
+ je 0x102
++mov rdi, rbp
++mov rsi, r14
++mov r14, r15
+ cmp r12, r13
+-je 0xd0
+-mov r14, rax
++je 0xd3
+ mov rcx, qword ptr [rsi + 0x10]
+ xor edx, edx
+-mov r8, r15
+ nop dword ptr [rax + rax]
+@@ -60,9 +60,8 @@
+ mov qword ptr [rbx + rdx*2 + 8], rsi
++lea rax, [r12 + rdx]
++add rax, 8
+ add rdx, 8
+-dec r8
++cmp rax, r13
+ jne 0xa0
+-mov rax, r14
+-jmp 0xd3
+-xor r15d, r15d
+-mov qword ptr [rdi], rax
++mov qword ptr [rdi], r14
+ mov qword ptr [rdi + 8], rbx
+@@ -88,5 +87,5 @@
+ je 0x12b
++shl r14, 4
++mov rdi, rbx
+ mov rsi, r14
+-shl rsi, 4
+-mov rdi, rbx
+ xor edx, edx
+
+variant=boxed_into_vec: built 280 B, 53 changed lines
+variant=by_ref_mut: built 310 B, 99 changed lines
+variant=take_collect: built 287 B, 84 changed lines

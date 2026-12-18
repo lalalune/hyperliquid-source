@@ -1,0 +1,67 @@
+{
+ "addr": "0x2360700",
+ "variants": [
+  [
+   "baseline",
+   []
+  ],
+  [
+   "generic_iterator",
+   [
+    [
+     "    pub fn ob_book_refs_t2360700<'a, F>(it: core::iter::Map<core::slice::Iter<'a, usize>, F>) -> Vec<(usize, &'a Book)>\n    where\n        F: FnMut(&'a usize) -> (usize, &'a Book),\n",
+     "    pub fn ob_book_refs_t2360700<'a, I>(it: I) -> Vec<(usize, &'a Book)>\n    where\n        I: Iterator<Item = (usize, &'a Book)>,\n"
+    ]
+   ]
+  ],
+  [
+   "generic_into_iterator",
+   [
+    [
+     "    pub fn ob_book_refs_t2360700<'a, F>(it: core::iter::Map<core::slice::Iter<'a, usize>, F>) -> Vec<(usize, &'a Book)>\n    where\n        F: FnMut(&'a usize) -> (usize, &'a Book),\n",
+     "    pub fn ob_book_refs_t2360700<'a, I>(it: I) -> Vec<(usize, &'a Book)>\n    where\n        I: IntoIterator<Item = (usize, &'a Book)>,\n"
+    ],
+    [
+     "        it.collect()\n    }\n\n    pub fn book_refs",
+     "        Vec::from_iter(it)\n    }\n\n    pub fn book_refs"
+    ]
+   ]
+  ],
+  [
+   "manual_exact_capacity",
+   [
+    [
+     "        it.collect()\n    }\n\n    pub fn book_refs",
+     "        let n = it.len();\n        let mut out: Vec<(usize, &'a Book)> = Vec::with_capacity(n);\n        let mut dst = out.as_mut_ptr();\n        for item in it {\n            unsafe { dst.write(item) };\n            dst = unsafe { dst.add(1) };\n        }\n        unsafe { out.set_len(n) };\n        out\n    }\n\n    pub fn book_refs"
+    ]
+   ]
+  ],
+  [
+   "boxed_into_vec",
+   [
+    [
+     "        it.collect()\n    }\n\n    pub fn book_refs",
+     "        it.collect::<Vec<_>>().into_boxed_slice().into_vec()\n    }\n\n    pub fn book_refs"
+    ]
+   ]
+  ],
+  [
+   "by_ref_mut",
+   [
+    [
+     "        it.collect()\n    }\n\n    pub fn book_refs",
+     "        let mut it = it;\n        it.by_ref().collect()\n    }\n\n    pub fn book_refs"
+    ]
+   ]
+  ],
+  [
+   "take_collect",
+   [
+    [
+     "        it.collect()\n    }\n\n    pub fn book_refs",
+     "        let n = it.len();\n        it.take(n).collect()\n    }\n\n    pub fn book_refs"
+    ]
+   ]
+  ]
+ ]
+}

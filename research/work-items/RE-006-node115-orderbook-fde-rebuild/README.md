@@ -376,7 +376,16 @@ by its `_t<address>` suffix.
   &Vec<Book>}` passed by reference, exact-size allocation through the jem shim). The `bookrefs`
   module builds 315 B with 45 changed normalized lines (`census.py --diff 0x2360700`): register
   assignment and block placement of the empty-capacity path only; the loop body, allocation calls
-  and unwind cleanup agree. No window is claimed; spellings and flags tried are in `offline.log`.
+  and unwind cleanup agree. Follow-up at `c3e44f4add` confirmed the target `.comment` is rustc
+  1.95.0 and found no relocation-qualified registered 307-byte source window. A manual exact-capacity
+  collector reaches 307 B but still has 39 changed normalized lines: its loop compares the advanced
+  iterator pointer with the end instead of the target's trusted-length countdown, and its empty path
+  differs. Generic iterator boundaries produce 302 B / 67 changed lines; boxing, `by_ref` and `take`
+  produce 280 B / 53, 310 B / 99 and 287 B / 84. Codegen units 1, 2, 4, 16 and 256, crate-local
+  ThinLTO, and the tested target-feature spellings do not close the baseline. No window is claimed.
+  `bookrefs-target.asm`, `bookrefs_variants.json` and `offline.log` retain the raw target and negative
+  results. Next: recover the distinct out-of-line `FromIterator` instantiation context, not another
+  collection spelling.
 - Unmatched, localized only: `0x2415580` (635 B; same shape in `0x5938ac0` ExL and
   `0x5938d40` ExM, which call one shared callee pair) is an order-entry step: out pointer passed
   through (no sret), by-value argument record {Option<u64>, &order, &exchange, 16 B, u64, f64,
