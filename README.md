@@ -68,7 +68,7 @@ masking linked addresses. Another 12.0 MB is not yet assigned to a module or a m
 | [Staking and validator lifecycle](docs/COMPONENTS.md#staking) | **83%** | 728 of 765 | 1,119 KB |
 | [Fees and volume](docs/COMPONENTS.md#fees) | **82%** | 378 of 407 | 436 KB |
 | [Action wire and signing](docs/COMPONENTS.md#action-wire) | **82%** | 3,958 of 4,337 | 4,509 KB |
-| [Assets and fixed-point quantities](docs/COMPONENTS.md#assets) | **82%** | 704 of 768 | 758 KB |
+| [Assets and fixed-point quantities](docs/COMPONENTS.md#assets) | **82%** | 706 of 770 | 759 KB |
 | [Vaults and subaccounts](docs/COMPONENTS.md#vaults) | **81%** | 259 of 289 | 373 KB |
 | [Action dispatch and handlers](docs/COMPONENTS.md#action-dispatch) | **80%** | 628 of 690 | 798 KB |
 | [HyperEVM execution](docs/COMPONENTS.md#evm) | **80%** | 505 of 563 | 1,103 KB |
@@ -84,7 +84,7 @@ masking linked addresses. Another 12.0 MB is not yet assigned to a module or a m
 | [EVM JSON-RPC](docs/COMPONENTS.md#evm-rpc) | **63%** | 146 of 166 | 261 KB |
 | [Info API](docs/COMPONENTS.md#info-api) | **44%** | 529 of 656 | 510 KB |
 | [Consensus](docs/COMPONENTS.md#consensus) | **42%** | 664 of 776 | 626 KB |
-| [Exchange orchestration](docs/COMPONENTS.md#exchange) | **41%** | 710 of 1,048 | 2,299 KB |
+| [Exchange orchestration](docs/COMPONENTS.md#exchange) | **41%** | 713 of 1,051 | 2,301 KB |
 | [Node runtime and gossip](docs/COMPONENTS.md#node-runtime) | **32%** | 735 of 1,008 | 1,328 KB |
 
 These percentages measure matching code, not tested behavior. Totals can change as functions are assigned.

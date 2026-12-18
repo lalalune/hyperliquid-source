@@ -1,0 +1,30 @@
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 b3cb0dcbab751c3ec8fcfe678eb7c0809c62bdc7 84488c6980058a12a1a0d1c013658dd754a9cc69fb5709e0a0a4387b334b9dff 135313 excluded 19
+collector 0x3d71740 [('0x141e264', 'rust-alloc'), ('0x37c3570', 'rust-alloc'), ('0x43bd910', 'rust-alloc'), ('0x6355830', 'native-libraries'), ('0x635de30', 'native-libraries')] outside [('0x63f0a50', 'B')]
+0x2bdf8f0 0x2beafa1 ('0x2be4d19', 'e822ca1801') held None
+parent ('assets', 'reloc', False) [('0x3bf61d0', 'B'), ('0x3c49220', 'A')]
+0x2bec9d0 0x2becfc8 ('0x2becb69', 'e8d24b1801') assets [('0x2bedec4', 'e807ebffff')]
+parent None [('0x3bf4fa0', 'B'), ('0x3c49360', 'B'), ('0x4217e60', 'B'), ('0x446bdd0', 'B')]
+0x2bfc4e0 0x2bfcecd ('0x2bfc74b', 'e8f04f1701') assets [('0x2bfdea2', 'e839e6ffff'), ('0x2bfff48', 'e893c5ffff')]
+0x4469de0 0x446a859 ('0x446a1c4', 'e8777590ff') held None
+0x54a9c70 0x54b66a2 ('0x54af458', 'e8e3228cfe') held None
+0x54b66b0 0x54c2ae8 ('0x54bbca2', 'e8995a8bfe') held None
+parent ('assets', 'reloc', False) [('0x3bf61d0', 'B'), ('0x3c49220', 'A')]
+0x54c5f30 0x54c6497 ('0x54c6037', 'e804b78afe') assets [('0x54c8b94', 'e897d3ffff')]
+parent ('assets', 'reloc', False) [('0x3bf61d0', 'B'), ('0x3c49220', 'A')]
+0x54c64a0 0x54c6a07 ('0x54c65a7', 'e894b18afe') assets [('0x54c8924', 'e877dbffff')]
+parent None [('0x3bf4fa0', 'B'), ('0x3c49360', 'B'), ('0x4217e60', 'B'), ('0x446bdd0', 'B')]
+0x54e46c0 0x54e50ad ('0x54e492b', 'e810ce88fe') assets [('0x54ea152', 'e869a5ffff'), ('0x54ec1f5', 'e8c684ffff')]
+parent None [('0x3bf4fa0', 'B'), ('0x3c49360', 'B'), ('0x4217e60', 'B'), ('0x446bdd0', 'B')]
+0x54e50b0 0x54e5a9d ('0x54e531b', 'e820c488fe') assets [('0x54e7052', 'e859e0ffff'), ('0x54e90f5', 'e8b6bfffff')]
+fee operands [[1667, 'mov', 'rax, qword ptr [rax + 0x7d0]', 'rax, qword ptr [rax + 0x1340]'], [1698, 'mov', 'r15, qword ptr [rcx + 0x7c8]', 'r15, qword ptr [rcx + 0x1338]']]
+callers.json 7ea8591e554f41e78c2128744e0e6d6751ee3b39305258400f21171e50afbac2
+action-wire 3970 [('open', 12), ('raw', 716), ('reloc', 3242)] reachable 708 715 715 includes collector False
+action-dispatch 690 [('different', 3), ('open', 59), ('raw', 29), ('reloc', 599)] reachable 1666 1716 1716 includes collector True
+exchange 722 [('extent', 1), ('open', 8), ('raw', 247), ('reloc', 466)] reachable 918 960 960 includes collector False
+orderbook 1121 [('open', 3), ('raw', 314), ('reloc', 804)] reachable 669 696 696 includes collector False
+risk 885 [('different', 4), ('extent', 18), ('open', 6), ('raw', 365), ('reloc', 492)] reachable 418 425 425 includes collector False
+assets 715 [('extent', 1), ('open', 8), ('raw', 120), ('reloc', 586)] reachable 160 161 161 includes collector True
+fees 386 [('extent', 8), ('raw', 76), ('reloc', 302)] reachable 136 139 139 includes collector False
+vaults 260 [('open', 1), ('raw', 189), ('reloc', 70)] reachable 30 32 32 includes collector False
+all 8749 [('different', 7), ('extent', 28), ('open', 97), ('raw', 2056), ('reloc', 6561)] 3146
+delta.tsv f25bd4a8d74220a921aa2cf373474bdf232171d609db3c57e606a242df65d6d5
