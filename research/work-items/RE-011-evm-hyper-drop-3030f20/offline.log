@@ -1,0 +1,49 @@
+RE-011 #3918 HyperEvm destruction and EvmBlock reader
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+3.12.3 (main, Jun 19 2026, 12:46:00) [GCC 13.3.0] 0.33
+bash work/iter25/dual/build.sh work/iter25/dual1
+    Finished `release` profile [optimized] target(s) in 35.13s
+python3 -B work/iter25/dual/census.py work/iter25/dual1/target/release/deps
+0x3b6b4e0..0x3b6b675 SeqAccess::next_element_seed<EvmBlock> raw=378/405 fields=7 unmasked=377 diff=0 CFI=43 helpers=3
+0x3030f20..0x303127b drop_in_place<HyperEvm> raw=755/859 fields=28 unmasked=747 diff=0 CFI=67 helpers=10
+0x302b550..0x302b68c drop_in_place<BuildBlockContext> raw=279/316 fields=10 unmasked=276 diff=0 CFI=51 helpers=4
+0x3016d70..0x3016f2e drop_in_place<BlockBody> raw=397/446 fields=13 unmasked=394 diff=0 CFI=83 helpers=2
+bodies.bin a88f85b7634b2e4d4ebaedbf7930325eabf5b49f7d63d79d29e81033cc88fe3b
+census.json 0d39bb43bef2a0fc13981a683b9a973ba9c1caa0adbd1a425903b049b359deef
+PASS truncation, opcode flip, shifted start and every mask omission rejected
+python3 -B work/iter25/dual/negative.py work/iter25/dual1/target/release/deps
+0x3b6b4e0..0x3b6b675 SeqAccess::next_element_seed<EvmBlock> raw=378/405 fields=7 unmasked=377 diff=0 CFI=43 helpers=3
+0x3b6b4e0 14 target mutations rejected
+0x3030f20..0x303127b drop_in_place<HyperEvm> raw=755/859 fields=28 unmasked=747 diff=0 CFI=67 helpers=10
+0x3030f20 43 target mutations rejected
+0x302b550..0x302b68c drop_in_place<BuildBlockContext> raw=279/316 fields=10 unmasked=276 diff=0 CFI=51 helpers=4
+0x302b550 28 target mutations rejected
+0x3016d70..0x3016f2e drop_in_place<BlockBody> raw=397/446 fields=13 unmasked=394 diff=0 CFI=83 helpers=2
+0x3016d70 24 target mutations rejected
+bash work/iter25/dual/build.sh work/iter25/dual2
+    Finished `release` profile [optimized] target(s) in 38.87s
+python3 -B work/iter25/dual/census.py work/iter25/dual2/target/release/deps
+0x3b6b4e0..0x3b6b675 SeqAccess::next_element_seed<EvmBlock> raw=378/405 fields=7 unmasked=377 diff=0 CFI=43 helpers=3
+0x3030f20..0x303127b drop_in_place<HyperEvm> raw=755/859 fields=28 unmasked=747 diff=0 CFI=67 helpers=10
+0x302b550..0x302b68c drop_in_place<BuildBlockContext> raw=279/316 fields=10 unmasked=276 diff=0 CFI=51 helpers=4
+0x3016d70..0x3016f2e drop_in_place<BlockBody> raw=397/446 fields=13 unmasked=394 diff=0 CFI=83 helpers=2
+bodies.bin a88f85b7634b2e4d4ebaedbf7930325eabf5b49f7d63d79d29e81033cc88fe3b
+census.json 0d39bb43bef2a0fc13981a683b9a973ba9c1caa0adbd1a425903b049b359deef
+PASS truncation, opcode flip, shifted start and every mask omission rejected
+python3 -B work/iter25/dual/negative.py work/iter25/dual2/target/release/deps
+0x3b6b4e0..0x3b6b675 SeqAccess::next_element_seed<EvmBlock> raw=378/405 fields=7 unmasked=377 diff=0 CFI=43 helpers=3
+0x3b6b4e0 14 target mutations rejected
+0x3030f20..0x303127b drop_in_place<HyperEvm> raw=755/859 fields=28 unmasked=747 diff=0 CFI=67 helpers=10
+0x3030f20 43 target mutations rejected
+0x302b550..0x302b68c drop_in_place<BuildBlockContext> raw=279/316 fields=10 unmasked=276 diff=0 CFI=51 helpers=4
+0x302b550 28 target mutations rejected
+0x3016d70..0x3016f2e drop_in_place<BlockBody> raw=397/446 fields=13 unmasked=394 diff=0 CFI=83 helpers=2
+0x3016d70 24 target mutations rejected
