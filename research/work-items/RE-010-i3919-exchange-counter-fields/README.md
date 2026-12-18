@@ -134,3 +134,54 @@ are target observations. Link layout, shared data identity and the
 transitive helper graph remain open. Next test whether separating
 the group and time types into distinct crates retains all four matches
 in a single compilation. No gate requested.
+
+## Follow-up | All six internal calls in one object
+
+The separate probes above leave open whether a single compilation
+can match the parent, both field helpers and Stamp. With Stamp in
+a separate crate, use Count for n and the four scalar counters, and
+a distinct u64 newtype Value for all five members of the repeated
+group. The final field stays out of line via nested. The two newtypes
+use identical derives. This is one sufficient source arrangement.
+The original crate split and type names remain unknown.
+
+Two independent builds each put all four functions in borrow's
+post-ThinLTO unit 0. Each unlinked body is byte-for-byte equal to
+the corresponding earlier compiled body. The relocation masks are
+unchanged. Against the same #115 ELF, 2,141/2,320 bytes agree raw
+and 2,108/2,108 agree outside the 53 four-byte operands. All four
+unwind comparisons return equal. The six internal branches are
+resolved by symbol, section and offset in that very object.
+
+| Caller | Branch sites | Definition in the same object |
+| --- | --- | --- |
+| 0x2418800 | 0x2418b1c, 0x2418b53, 0x2418b8d | 0x2458c30 group field |
+| 0x2418800 | 0x2418be3 | 0x27568f0 Stamp |
+| 0x2418800 | 0x2418c1b | 0x24595d0 nested field |
+| 0x24595d0 | 0x245960b tail jump | 0x27568f0 Stamp |
+
+joined.py checks the actual object relocation referents, all key
+bytes, the four hashes against census.json, target frame and branch
+extents, shifted operands and single-byte corruption throughout the
+four placed bodies. The earlier independent comparisons remain the
+source of target addresses. No new windows or additional byte credit.
+The five other direct helpers still differ in length, as shown in
+joined.log. In particular the two header writers are 439 vs 713
+bytes each. Next isolate their reserve and error paths without
+losing the same-object matches.
+
+From the repository root with the same toolchain and compile-only
+restrictions as above, use a fresh directory.
+
+```sh
+s=research/work-items/RE-010-i3919-exchange-locus-sinks
+p=research/work-items/RE-010-i3919-exchange-counter-fields
+d=$(mktemp -d work/ctr-joined.XXXXXX)
+for i in a b; do
+    bash "$s/build.sh" "$d/$i"
+    bash "$p/joined.sh" "$d/$i"
+done
+python3 -B "$p/joined.py" "$d/a" "$d/b" > "$d/observed"
+cmp "$p/joined.log" "$d/observed"
+(cd "$p" && sha256sum -c MANIFEST.sha256)
+```
