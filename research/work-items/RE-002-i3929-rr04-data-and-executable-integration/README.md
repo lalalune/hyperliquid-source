@@ -9,8 +9,10 @@ Unified binary-grounded `RR-04` (*Data and executable integration*, `docs/SCOPE.
 
 | Section | Entries | Accounted | Breakdown |
 | --- | ---: | ---: | --- |
-| `.init_array` (`0x63f36c8`, `1,344 B`) | `168` | **`168/168 (100.0%)`** | `166` byte-matched `native-libraries` C++ static ctors + `1` byte-matched `rust-std` (`ARGV_INIT_ARRAY`) + `1` GCC CRT `frame_dummy` (`0x14193e0`: `endbr64; jmp register_tm_clones`) |
+| `.init_array` (`0x63f36c8`, `1,344 B`) | `168` | **`168/168 (100.0%)`** | `167` byte-matched `native-libraries` static ctors, including GCC CRT `frame_dummy`, + `1` byte-matched `rust-std` (`ARGV_INIT_ARRAY`) |
 | `.fini_array` (`0x63f36c0`, `8 B`) | `1` | **`1/1 (100.0%)`** | GCC CRT `__do_global_dtors_aux` (`0x14193a0`) |
+
+Current-main attribution note: registered window `node115-crt-14193e0` now owns the exact 9-byte `frame_dummy` body at `0x14193e0` under `native-libraries` (`RE-002-node115-crt-object-windows/records.json`). The live audit therefore counts it in `native-libraries` and leaves `init_array_crt_entries` empty. This is an ownership-attribution refresh, not a target or source code mismatch; all `168/168` initializers remain accounted for.
 
 ## 2. 99.87% Semantic `.data.rel.ro` Dynamic Relocation Closure (`52,198 / 52,267`)
 
