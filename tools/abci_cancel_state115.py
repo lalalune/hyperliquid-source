@@ -394,6 +394,8 @@ def unique_section(secs, name):
 
 
 def relative_relocations(data, secs):
+    if type(data) is not bytes:
+        raise ValueError('relocation data must be exact bytes')
     sec = unique_section(secs, '.rela.dyn')
     start, size = sec['offset'], sec['size']
     if size % 24 or start + size > len(data):
