@@ -1,0 +1,15 @@
+[package]
+name = "context-pair"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[dependencies]
+v30 = { package = "secp256k1", version = "=0.30.0", features = ["global-context"] }
+v31 = { package = "secp256k1", version = "=0.31.1", features = ["global-context"] }
+tikv-jemallocator = "=0.6.0"
+
+[profile.release]
+overflow-checks = true
+lto = "thin"
+[workspace]
