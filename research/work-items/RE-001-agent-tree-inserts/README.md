@@ -113,3 +113,54 @@ layout and cleanup, both 938-byte iterator steps differ in block order
 and the vacant map insertion is one byte short. Next isolate whether
 additional vector instantiations restore the 100-byte grow helper
 while retaining all three insertion paths in this same link.
+
+## Follow-up · Restore vector growth in the same ELF
+
+The preceding mismatch is specific to the first configuration. Starting
+with the same Rust probe at 53767573c2, [growth.sh](growth.sh) adds
+one separately referenced library function [reserve.rs](reserve.rs).
+It calls Vec<Address>::reserve with a variable count. The maintenance
+code, predicate and build flags are unchanged. This is a code generation
+experiment. It does not establish that the original crate contained
+this extra caller.
+
+```sh
+D=research/work-items/RE-001-agent-tree-inserts
+out=$(bash "$D/growth.sh")
+python3 -B "$D/verify.py" "$out" --growth >"$out/replay"
+cmp "$D/growth.log" "$out/replay"
+(cd "$D" && sha256sum -c MANIFEST.sha256)
+objdump -d -Mintel --start-address=0x43bc600 --stop-address=0x43bc664 artifacts/node/115/hl-node
+objdump -d -Mintel --start-address=0x43bd550 --stop-address=0x43bd639 artifacts/node/115/hl-node
+```
+
+Two clean builds retain all thirteen comparisons and add three more
+within each linked image. Both calls at 0x3da7d60+0xd3 and +0x1bc
+use slot 0x64e9588. The linked counterpart now reaches a 100-byte
+grow_one. A third build changes only reserve to reserve_exact. Both
+calls still share a slot but its target shrinks to 48 bytes. The
+control's FDE and unmodified body are in [growth-records.json](growth-records.json).
+The 48-byte body receives no aligned comparison.
+
+* 0x43bc600..0x43bc664 doubles capacity with a minimum of four, sets
+  alignment one and stride 20, and calls 0x43bd550 at 0x43bc635.
+  On success it writes the pointer at +8 and capacity at +0.
+* 0x43bd550..0x43bd639 checks multiplication overflow and compares
+  the byte count against 2^63 minus alignment. For this caller the
+  alignment is one and capacity after growth is nonzero. With zero
+  previous capacity it reaches malloc through 0x64df480. With existing
+  storage it reaches realloc through 0x64df588. The general aligned
+  paths also resolve rallocx and mallocx at 0x64df580 and 0x64df590.
+* The failure call at 0x43bc65e uses 0x64df498 and reaches
+  0x141e264..0x141e279. The two error calls in 0x3da7d60 use the
+  same destination. The 21-byte handler resolves capacity overflow and
+  allocation failure independently.
+
+[growth.log](growth.log) records 11,112/11,824 raw and 11,100/11,100
+outside 181 fields with 12,069 rejected mutations per build.
+[growth-bodies.bin](growth-bodies.bin) retains full source extents.
+These totals include the thirteen repeated comparisons. The three
+additional bodies have plain CIEs and matching frame instructions.
+No additional registration or gate is requested. Allocator bodies and
+error callees remain open. Next compare the 1,029-byte vacant insertion
+in this configuration with the 1,030-byte FDE at 0x3ec7f10.

@@ -46,9 +46,19 @@ EDGES = [
     (0x3710f00, 0x5f, 0x34d4d40),
 ]
 ALLOCATIONS = {0x34bd400: (232, 328), 0x34bdda0: (368, 464), 0x34d4d40: (456, 552)}
+GROWTH = {
+    0x43bc600: (100, 0, "8grow_one17"),
+    0x43bd550: (233, 0, "11finish_grow17"),
+    0x141e264: (21, 0, "12handle_error"),
+}
+GROW_SITES = {0x43bc600: [(54, 0x43bd550), (96, 0x64df498)],
+              0x43bd550: [(111, 0x64df580), (125, 0x64df588), (168, 0x64df590), (179, 0x64df480)],
+              0x141e264: [(11, 0x64df6b0), (17, 0x64df490)]}
 IMPORTS = {**filt.IMPORTS, 0x64df508: "memcpy"}
 GOT = {**filt.SLOTS, 0x64df570: 0x16817e0, 0x64df830: 0x1680c10}
 TAGS = {**filt.NAMES, 0x64df570: "16slice_index_fail", 0x64df830: "13unwrap_failed"}
+GOT.update({0x64df580: 0x635a790, 0x64df588: 0x635a7a0, 0x64df590: 0x63577f0})
+TAGS.update({0x64df580: "_rjem_rallocx", 0x64df588: "_rjem_realloc", 0x64df590: "_rjem_mallocx"})
 MESSAGES = {
     0x4585c0: b"assertion failed: idx < CAPACITY",
     0x797df5: b"assertion failed: src.len() == dst.len()",
@@ -109,10 +119,11 @@ def controls(a, b, x, y, rows):
     return len(b) + len(rows) + 4
 
 
-def analyse(node, path):
+def analyse(node, path, growth=False):
     parent, _ = m.analyse(node, path)
-    require(parent["text_sha256"] == json.loads((BASE / "records.json").read_text())["text_sha256"],
-            "maintenance build drift")
+    if not growth:
+        require(parent["text_sha256"] == json.loads((BASE / "records.json").read_text())["text_sha256"],
+                "maintenance build drift")
     img = m.Image(path)
     symbols = img.elf.get_section_by_name(".symtab")
     personality, = [s["st_value"] for s in symbols.iter_symbols() if s.name == "rust_eh_personality"]
@@ -123,7 +134,20 @@ def analyse(node, path):
             off = min(m.family.layout(wrapper)[2])
             linked[loop] = m.dest(img.read(linked[wrapper], off + 4), linked[wrapper], off)
     trace = []
-    for x, off, child in EDGES:
+    edges = list(EDGES)
+    selection = dict(BODIES)
+    if growth:
+        edges.append((0x43bc600, 54, 0x43bd550))
+        selection.update(GROWTH)
+    for x, off, child in edges:
+        if x == 0x43bc600:
+            # Trace the predicate's two grow and two error calls via the actual slots.
+            base = linked[filt.FILTER]
+            body = img.read(base, BODIES[filt.FILTER][0])
+            for offset in (0xd3, 0x1bc, 0x25f, 0x378):
+                target = GOT[filt.SITES[filt.FILTER][offset]]
+                helper = img.relative[m.dest(body, base, offset)]
+                require(linked.setdefault(target, helper) == helper, "growth helper alias")
         y = linked[x]
         t, s = node.read(x, off + 4), img.read(y, off + 4)
         z = m.dest(s, y, off)
@@ -132,7 +156,7 @@ def analyse(node, path):
         trace.append([x, off, child, y, z])
     records, bodies = [], bytearray()
     targets = dict(linked)
-    for x, (n, length, tag) in BODIES.items():
+    for x, (n, length, tag) in selection.items():
         y = linked[x]
         fn, = [s for s in symbols.iter_symbols() if s["st_value"] == y and tag in s.name]
         require(fn["st_info"]["type"] == "STT_FUNC" and fn["st_size"] == n, "symbol extent")
@@ -173,6 +197,8 @@ def analyse(node, path):
                 else:
                     require(node.relative[u] == GOT[u] and img.relative[w] == sym["st_value"]
                             and TAGS[u] in sym.name, "GOT helper")
+                    if GOT[u] in selection:
+                        require(linked[GOT[u]] == img.relative[w], "GOT identity")
                     row.update(node_helper=GOT[u], probe_helper=img.relative[w])
             else:
                 require(kind == 4 and add == -4 and op == "call", "PLT32")
@@ -181,11 +207,13 @@ def analyse(node, path):
                     row.update(node_slot=m.primary.resume(node, u), probe_slot=m.primary.resume(img, w))
                 else:
                     require(sym["st_value"] == w, "direct call")
-                    expected = TAGS[u] if u == filt.WRITE else BODIES[u][2]
-                    require((x, i, u) in EDGES and expected in sym.name, "direct edge")
+                    expected = TAGS[u] if u == filt.WRITE else selection[u][2]
+                    require((x, i, u) in edges and expected in sym.name, "direct edge")
             fields.append(row)
         require(sorted(k-y for k in rels if y <= k < y+n) == [r["offset"] for r in fields],
                 "relocation coverage")
+        if x in GROW_SITES:
+            require([(r["offset"], r["target"]) for r in fields] == GROW_SITES[x], "growth fields")
         if x in ALLOCATIONS:
             leaf, inner = ALLOCATIONS[x]
             sizes = [ins.operands[1].imm for ins in m.MD.disasm(a, x)
@@ -201,18 +229,36 @@ def analyse(node, path):
                 functions=records), bytes(bodies)
 
 
+def exact_control(path):
+    img = m.Image(path)
+    syms = img.elf.get_section_by_name(".symtab")
+    fn, = [s for s in syms.iter_symbols() if BODIES[filt.FILTER][2] in s.name and s["st_size"] == 984]
+    addr = fn["st_value"]
+    body = img.read(addr, 984)
+    slot, = {m.dest(body, addr, off) for off in (0xd3, 0x1bc)}
+    helper = img.relative[slot]
+    grow, = [s for s in syms.iter_symbols() if s["st_value"] == helper and "8grow_one17" in s.name]
+    require(grow["st_size"] == 48, "reassess control")
+    return dict(predicate=addr, slot=slot, frame=filt.plain_frame(img, helper, 48),
+                symbol=grow.name, body=img.read(helper, 48).hex())
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("directory", type=Path)
     parser.add_argument("--write", action="store_true")
+    parser.add_argument("--growth", action="store_true")
     args = parser.parse_args()
     node = m.Image(m.ROOT / "artifacts/node/115/hl-node")
     require(digest(node.data) == SHA, "target")
-    first, second = [analyse(node, args.directory / name / "release/pending_prune")
+    first, second = [analyse(node, args.directory / name / "release/pending_prune", args.growth)
                      for name in ("first", "second")]
     require(first == second, "build drift")
     doc, bodies = first
     print("node #115", SHA)
+    if args.growth:
+        doc["reserve_exact"] = exact_control(args.directory / "exact/release/pending_prune")
+        print("reserve_exact control, linked grow_one 48 / 100 bytes, extent mismatch")
     print("two maintenance builds, .text", doc["text_sha256"])
     print("target VA / linked VA / bytes / raw equal / equal outside fields / fields / rejected")
     totals = [0] * 5
@@ -227,6 +273,8 @@ def main():
     for va, sizes in ALLOCATIONS.items():
         print(hex(va), *sizes)
     for name, data in (("bodies.bin", bodies), ("records.json", (json.dumps(doc, indent=2)+"\n").encode())):
+        if args.growth:
+            name = "growth-" + name
         if args.write:
             (HERE / name).write_bytes(data)
         require((HERE / name).read_bytes() == data, name + " drift")
