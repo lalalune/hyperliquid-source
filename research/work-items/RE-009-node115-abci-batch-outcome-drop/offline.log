@@ -1,0 +1,21 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+3.12.3 5.0.7
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+rustc +1.95.0 --edition=2024 -Awarnings -O -Coverflow-checks=y -Ccodegen-units=2 -Cllvm-args=-threads=2 -Clto=thin --emit=obj drop.rs 0dd37dd5eae87549f5ca3218bd708ff2f2f2231577effbf17e7cc30e8bf29544
+same-size FDEs 73 hits ['0x2781f30', '0x2c9f490']
+0x2781f30 359 raw 339 qualified 339 placed 359 table 16
+0x230f410 381 raw 362 qualified 361 placed 381 table 13
+0x28235c0 104 raw 96 qualified 96 placed 104 table 0
+0x2775050 99 raw 91 qualified 91 placed 99 table 0
+0x2c9f490 359 raw 339 qualified 339 placed 359 table 16
+rejected swap vector tags 383 text False table False
+rejected move string vector 359 text True table False
+rejected word stride 359 text False table True
+bodies.bin ae105279e5fc00edf9e5b47e0b51611790efc1d8dbd29a0171ebcd83fae29713
+census.json 25f3b0f1c8a1438a33740987594d9152b24dae7943d29e706a9ed0687482139d

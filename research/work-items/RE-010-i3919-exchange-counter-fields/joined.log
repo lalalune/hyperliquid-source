@@ -1,0 +1,17 @@
+Linux x86-64 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+0x2418800 1215 raw 1133 fields 25 frame equal 957bb0cad8606e13837887401364ac9c7a4a5f4df70a9cdfee8c98dbcd4b2f50 _ZN5locus5write17h83d78f9ea355178dE
+0x2458c30 622 raw 563 fields 18 frame equal d29304094f2d774886676352766103e7077d31937ce3d4ab0e52c38f28e0fceb _ZN93_$LT$rmp_serde..encode..Compound$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..SerializeStruct$GT$15serialize_field17hd762aa1c0c45c774E
+0x24595d0 91 raw 85 fields 2 frame equal d49a530d997297aaf32fbdae3001f82fa50aef6e93b1ea01e5958c4da05b7fed _ZN5locus6nested17hdfa2d461a67cbff8E
+0x27568f0 392 raw 360 fields 8 frame equal 03304dfdb735959e9ab67e97548f70e7232249e145081e299b61f62a7a94f5ef _ZN5clock1_69_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$clock..Stamp$GT$9serialize17h9c942e7200b256deE
+0x2418b1c -> 0x2458c30 _ZN93_$LT$rmp_serde..encode..Compound$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..SerializeStruct$GT$15serialize_field17hd762aa1c0c45c774E
+0x2418b53 -> 0x2458c30 _ZN93_$LT$rmp_serde..encode..Compound$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..SerializeStruct$GT$15serialize_field17hd762aa1c0c45c774E
+0x2418b8d -> 0x2458c30 _ZN93_$LT$rmp_serde..encode..Compound$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..SerializeStruct$GT$15serialize_field17hd762aa1c0c45c774E
+0x2418be3 -> 0x27568f0 _ZN5clock1_69_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$clock..Stamp$GT$9serialize17h9c942e7200b256deE
+0x2418c1b -> 0x24595d0 _ZN5locus6nested17hdfa2d461a67cbff8E
+0x245960b -> 0x27568f0 _ZN5clock1_69_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$clock..Stamp$GT$9serialize17h9c942e7200b256deE
+collect_str 0x227e960 source 325 target 337 9c5c7089bb70ec483729fd61828d747ae3259fcc175b903a54f8a693fb994fbe _ZN10serde_core3ser10Serializer11collect_str17ha3325a3410488d89E
+write_array_len 0x25e7940 source 439 target 713 4517975d04697a6e3173e1de7a225c56d850c7e169ec2eaf808b88173baf90d2 _ZN3rmp6encode15write_array_len17ha2a050196a592fc7E
+write_map_len 0x25e7670 source 439 target 713 743883b9dbe871a6d8ebbe82cff362e2748cfe7d8daf2713a14ebf1a0f35d234 _ZN3rmp6encode13write_map_len17hfaca90466531c778E
+write_str 0x25e8750 source 641 target 1184 05554b0d3bff5e9198fbc2f5521220b4f79583076e10d750b7e343cca571a191 _ZN3rmp6encode3str9write_str17h5c6c61ca71833950E
+write_uint 0x25e9c70 source 809 target 658 e76b2e27ed1eb8fb71783797c63fc278d47ac4a3e504ae9cabd8ca928665873b _ZN3rmp6encode4uint10write_uint17h97af193aa33ba984E
+two builds agree, one object each, 2320 bytes, six internal edges, zero new windows

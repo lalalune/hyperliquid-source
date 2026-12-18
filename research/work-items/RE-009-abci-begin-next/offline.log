@@ -1,0 +1,29 @@
+RE-009 #3923 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+0x5a04fe9 calls 0x5483850
+0x5483a78 calls 0x54b66b0
+0x54bb75f calls 0x5b8ec40
+0x5a067ad calls 0x5483f50
+0x5484194 calls 0x54a9c70
+0x54aeeef calls 0x5b95470
+0x5b8ec5f calls 0x5acf840
+0x5b8ef0d calls 0x5acf840
+0x5b9548f calls 0x5ace710
+0x5b9573d calls 0x5ace710
+0x5acf975 calls 0x5a16040
+0x5acf999 calls 0x593a7a0
+0x5ace845 calls 0x5a15290
+0x5ace869 calls 0x593b2f0
+0x5ace710 raw 1179 / 1267 outside 1163 fields 26 unwind equal mutations 1267 swaps [[310, '0x5a16040'], [346, '0x593a7a0'], [890, '0x5a16040'], [924, '0x593a7a0']] hits ['0x22b40c0', '0x5ace710', '0x5acf840']
+0x5acf840 raw 1179 / 1267 outside 1163 fields 26 unwind equal mutations 1267 swaps [[310, '0x5a15290'], [346, '0x593b2f0'], [890, '0x5a15290'], [924, '0x593b2f0']] hits ['0x22b40c0', '0x5ace710', '0x5acf840']
+binding {'message': 'called `Result::unwrap()` on an `Err` value', 'vtable': '0000000000000000700000000000000010000000000000000000000000000000', 'children': [{'offset': 0, 'symbol': '_ZN4core3ptr31drop_in_place$LT$run..Error$GT$', 'va': '0x42320d0', 'source_size': 252, 'target_size': 842}, {'offset': 24, 'symbol': '_ZN47_$LT$run..Error$u20$as$u20$core..fmt..Debug$GT$3fmt', 'va': '0x46ef6d0', 'source_size': 257, 'target_size': 58}], 'source_location': ['run.rs', 57, 44], 'target_location': ['l1/src/dex_registry/perp_dex.rs', 34, 33]}
+rejected {'before': '0x156', 'after': '0x155', 'size': 1267, 'sha256': '9a8d340cfe3712c7946f0438fea28ae8de3d70cc3040d41922cf4823e9542241'}
+rejected {'before': 'let _ = &mut *ctx;', 'after': '', 'size': 1267, 'sha256': 'af0abac73c63b8b8c40827915158ec28c7a362daa850733700d656a5f3960e73'}
+bodies.bin 770eb9d7dccd552ddd0aecaf1d04dc74e7b0aac8bd3a5c1d2461ab830b3f2fa0
+census.json 4757f0a8bef2a3cc21be6a43ed2321cf07eb6e8539e96d09cc85055124d0d91f
