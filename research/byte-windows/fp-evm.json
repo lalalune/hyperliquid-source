@@ -15809,6 +15809,33 @@
           "relocations"
         ]
       }
+    },
+    {
+      "id": "node115-evm-pool-filter-42106a0",
+      "label": "EVM pool strict one-day expiry predicate",
+      "target": "node115",
+      "component": "evm",
+      "start": 69273248,
+      "end": 69273593,
+      "target_body_sha256": "6063e84d35e8ccbaa8bd573d6d58e7ff01042e7721ef9c7c11be20788bb97439",
+      "source_kind": "Rust 1.95.0 ThinLTO, layout probe",
+      "boundary_basis": "Complete FDE, STT_FUNC, incoming calls, CFI and operand checks",
+      "evidence": "research/work-items/RE-001-node115-evm-pool-filters/records.json",
+      "source": {
+        "path": "research/work-items/RE-001-node115-evm-pool-filters/bodies.bin",
+        "encoding": "binary",
+        "offset": 780,
+        "length": 345,
+        "body_sha256": "e2f26006c19bea2ae3dbf812e7411ec5effe09a1a73c490a5855cc8a37102085"
+      },
+      "relocations": {
+        "path": "research/work-items/RE-001-node115-evm-pool-filters/records.json",
+        "pointer": [
+          "records",
+          1,
+          "relocations"
+        ]
+      }
     }
   ]
 }
