@@ -120,6 +120,11 @@ check("hash holder +0x20 carries parsed", hh2.field_0x20 == 7)
 slot = SharedPtrSlot()
 check("slot starts empty", slot.object is None and slot.control is None)
 check("release on empty is False", slot.release_old() is False)
+for _null_control in (0, 1 << 64):
+    slot.control = _null_control
+    check("release on null-qword control is False",
+          slot.release_old() is False
+          and slot.control == _null_control)
 slot.install_separate(h)
 check("separate install object", slot.object is h)
 check("separate control vtable", slot.control[0] == SEPARATE_CONTROL_VTABLE == 0x64D3780)
