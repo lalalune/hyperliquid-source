@@ -316,5 +316,19 @@ class CheckpointEvidenceTests(unittest.TestCase):
                     self.assertNotIn(term, content)
 
 
+class ExactMapCopyTest(unittest.TestCase):
+    def test_map_copy_requires_exact_int_geometry(self):
+        class FakePosition(int):
+            def __radd__(self, other):
+                return 999999
+        with self.assertRaises(ValueError):
+            probe.map_copy(12.0, 10, 30, 5, 3)
+        with self.assertRaises(ValueError):
+            probe.map_copy(FakePosition(12), 10, 30, 5, 3)
+        with self.assertRaises(ValueError):
+            probe.map_copy(12, 10, 30, 5, True)
+        self.assertEqual(probe.map_copy(12, 10, 30, 5, 3), 32)
+
+
 if __name__ == '__main__':
     unittest.main()
