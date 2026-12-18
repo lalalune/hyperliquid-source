@@ -1,0 +1,29 @@
+RE-008 #3926 Linux x86-64 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+_ZN5probe6render17ha3df560d6c1f6f27E 5695ee83dcdec64a451bf0f19dd83c5cdbab339824f9d3d5a5a92c4b14b338e5 CFI 7800000000420e10420e18410e2083048e038f02530e18420e10420e08460e2002430e18420e10420e08410e20000000
+template 0x43b857 c000 negative 0178c000 negative text equal True
+0x64df6e8 RELATIVE 0x141e3a0
+0x64df480 RELATIVE 0x6355830
+0x64df498 RELATIVE 0x141e264
+0x64482c8 RELATIVE 0x432bae
+0x644e4d0 RELATIVE 0x432bae
+0x64dfc28 RELATIVE 0x1457050
+0x64df508 GLOB_DAT memcpy
+0x2af3815 4889842490000000488d8424900000004889842450010000488b05f4c39e034889842458010000488d05798494fd48898424c0200000488d84245001000048898424c8200000 template 0x43bcbc b'failed to validate hardfork version: '
+0x2af0660 0x2af45e1 0x2af22b9 server.rs:217:45 0x2af388d 488d8424c02000004889842410250000488d059ecdb0ff4889842418250000488dbc24f00500004c8db424102500004c89f6e89ea3f6ff
+0x2a5dc40 2 .Lanon.8b437738554b8d031643f7c528b85be0.0 0x43b857
+0x2a5dc4e 9 _RNvNvNtCslNYArtu3iFV_5alloc3fmt6format12format_inner 0x64df6e8
+0x2a5dc5f 9 _rjem_malloc 0x64df480
+0x2a5dc6e 2 .Lanon.8b437738554b8d031643f7c528b85be0.0 0x43b857
+0x2a5dc7a 9 memcpy 0x64df508
+0x2a5dca4 9 _RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error 0x64df498
+0x2a5dc30 0x2a5dca8 d9b63feed81dcaf4d037b390b2c07be5c7270693a0d98ca67aba1ac22231c51a {'bytes': 120, 'raw_equal_bytes': 96, 'relocation_bytes': 24, 'non_relocation_bytes': 96, 'equal_non_relocation_bytes': 96, 'raw_equal': False, 'relocation_qualified': True, 'raw_difference_offsets': [16, 17, 18, 19, 30, 31, 32, 33, 47, 48, 49, 50, 62, 63, 64, 65, 74, 75, 76, 77, 116, 117, 118, 119], 'non_relocation_difference_offsets': []} placed d9b63feed81dcaf4d037b390b2c07be5c7270693a0d98ca67aba1ac22231c51a
+0x2cbee73 48898424a0000000488d8424a00000004889842440010000488b05960d82034889842448010000488d051bce77fd4889842408060000488d8424400100004889842410060000 template 0x43bcbc b'failed to validate hardfork version: '
+0x2cbbbe0 0x2cbfc3f 0x2cbd98c server.rs:217:45 0x2cbeeeb 488d8424080600004889842470210000488d05401794ff4889842478210000488dbc24a00600004c8db424702100004c89f6e8b0c8ebff
+0x2b7b7b0 2 .Lanon.8b437738554b8d031643f7c528b85be0.0 0x43b857
+0x2b7b7be 9 _RNvNvNtCslNYArtu3iFV_5alloc3fmt6format12format_inner 0x64df6e8
+0x2b7b7cf 9 _rjem_malloc 0x64df480
+0x2b7b7de 2 .Lanon.8b437738554b8d031643f7c528b85be0.0 0x43b857
+0x2b7b7ea 9 memcpy 0x64df508
+0x2b7b814 9 _RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error 0x64df498
+0x2b7b7a0 0x2b7b818 a5555c8e4b8be33156cdbef30d3eb4674dc743fa94524c508d2bb03728dce3ce {'bytes': 120, 'raw_equal_bytes': 98, 'relocation_bytes': 24, 'non_relocation_bytes': 96, 'equal_non_relocation_bytes': 96, 'raw_equal': False, 'relocation_qualified': True, 'raw_difference_offsets': [16, 18, 19, 30, 31, 32, 33, 47, 48, 49, 50, 62, 64, 65, 74, 75, 76, 77, 116, 117, 118, 119], 'non_relocation_difference_offsets': []} placed a5555c8e4b8be33156cdbef30d3eb4674dc743fa94524c508d2bb03728dce3ce
+PASS two builds, one specialization, two full FDEs, 240 bit flips and template control
