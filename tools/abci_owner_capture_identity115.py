@@ -30,6 +30,8 @@ def require(ok, message):
 
 
 def file_bytes(secs, data, va, size):
+    require(type(data) is bytes and type(va) is int and type(size) is int,
+            'file_bytes inputs must be exact bytes and int va/size')
     rows = [s for s in secs if s['type'] != 8 and s['address'] <= va
             and va + size <= s['address'] + s['size']]
     require(len(rows) == 1, f'ambiguous or absent file-backed VA {va:#x}')
