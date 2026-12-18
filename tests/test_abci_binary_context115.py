@@ -22,7 +22,10 @@ class BinaryContextTests(unittest.TestCase):
         _, off = subject.read_va(cls.image, cls.secs, va, len(replacement))
         image = bytearray(cls.image)
         image[off:off + len(replacement)] = replacement
-        return image
+        # read_va/authenticate require exact bytes: returning the
+        # bytearray made every corruption control fail on the type
+        # guard instead of the patched instruction/record check.
+        return bytes(image)
 
     def test_real_digest_and_wrong_digest(self):
         self.assertEqual(subject.authenticate(self.image), subject.DIGEST)
