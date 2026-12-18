@@ -1,0 +1,35 @@
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+f80f600c4c5d1d64cc7555de5ca43a21b5b881ae7755610d91fc885a7e8f85b4  research/work-items/RE-002-node115-hashbrown-anyhow-borrowed-drop/rebuild.py
+53fb0bd79c1d328f51fb2a044dbf299537477e712470cec4fa84654f6beca27a  research/work-items/RE-002-node115-hashbrown-anyhow-borrowed-drop/probe.rs
+python3 -B research/work-items/RE-002-node115-hashbrown-anyhow-borrowed-drop/rebuild.py thinlto-surge --prior work/map45/research/work-items --output-dir work/map45/swproof1
+two 101-byte compiler bodies 2e304dc0f11e539bb30d7b0122132882768991ececd47ae12a733f119c47e98f
+60 compiler profiles df78ae6062c5185a9d9a323c7aea7bf99a67b52fb49b035939d8937a1f9ffdb5
+0x2a01a40 object_drop String 124 183 rejected length
+0x2a01ee0 object_drop_front String 109 141 rejected length
+0x29e1900 drop_in_place String 128 159 rejected length
+0x2a01850 object_drop &str 109 141 rejected length
+0x2a01dc0 object_drop_front &str 109 141 rejected length
+0x29f4e40 24-byte CIE and 36-byte FDE agree apart from two address fields
+0x2325e00 vector helper 245/246 length rejected, release 246/246 outside fields checked
+0x29f4e40 drop_in_place &str 101 5 81
+body bytes, fields, direct, outside (101, 5, 81, 81) byte mutations 101
+2e304dc0f11e539bb30d7b0122132882768991ececd47ae12a733f119c47e98f bodies.bin
+01de1d54dc43387f6a89f5e59885deac181f77ee897d30b2fc3ddf669af5c90d records.json
+df78ae6062c5185a9d9a323c7aea7bf99a67b52fb49b035939d8937a1f9ffdb5 profiles.tsv
+python3 -B research/work-items/RE-002-node115-hashbrown-anyhow-borrowed-drop/rebuild.py clean59 --prior work/map45/research/work-items --output-dir work/map45/swproof2
+two 101-byte compiler bodies 2e304dc0f11e539bb30d7b0122132882768991ececd47ae12a733f119c47e98f
+60 compiler profiles df78ae6062c5185a9d9a323c7aea7bf99a67b52fb49b035939d8937a1f9ffdb5
+0x2a01a40 object_drop String 124 183 rejected length
+0x2a01ee0 object_drop_front String 109 141 rejected length
+0x29e1900 drop_in_place String 128 159 rejected length
+0x2a01850 object_drop &str 109 141 rejected length
+0x2a01dc0 object_drop_front &str 109 141 rejected length
+0x29f4e40 24-byte CIE and 36-byte FDE agree apart from two address fields
+0x2325e00 vector helper 245/246 length rejected, release 246/246 outside fields checked
+0x29f4e40 drop_in_place &str 101 5 81
+body bytes, fields, direct, outside (101, 5, 81, 81) byte mutations 101
+2e304dc0f11e539bb30d7b0122132882768991ececd47ae12a733f119c47e98f bodies.bin
+01de1d54dc43387f6a89f5e59885deac181f77ee897d30b2fc3ddf669af5c90d records.json
+df78ae6062c5185a9d9a323c7aea7bf99a67b52fb49b035939d8937a1f9ffdb5 profiles.tsv
+cmp work/map45/swproof{1,2}/records.json && cmp work/map45/swproof{1,2}/bodies.bin && cmp work/map45/swproof{1,2}/profiles.tsv
+exit 0
