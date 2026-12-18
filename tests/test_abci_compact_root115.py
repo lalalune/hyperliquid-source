@@ -201,6 +201,25 @@ class CompactRootEvidenceTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             subject.project_parent_owner(dict(fields, parent_return_load_stack=0x40))
 
+    def test_project_parent_owner_requires_exact_int_fields(self):
+        class FakeInt(int):
+            pass
+        fields = {'parent_return_saved_stack': 0x48,
+                  'parent_return_load_stack': 0x48,
+                  'parent_pointer_stage_stack': 0x100,
+                  'parent_owner_slot': 0x500}
+        for i, (source, destination) in enumerate(
+                [(0x100, 0x200), (0x200, 0x300), (0x300, 0x400), (0x400, 0x500)], 1):
+            fields['parent_copy_source_' + str(i)] = source
+            fields['parent_copy_destination_' + str(i)] = destination
+            fields['parent_copy_size_' + str(i)] = 0x10
+        self.assertEqual([row[-1] for row in subject.project_parent_owner(fields)],
+                         [0x200, 0x300, 0x400, 0x500])
+        for key in fields:
+            for bad in (FakeInt(fields[key]), float(fields[key])):
+                with self.assertRaises(ValueError):
+                    subject.project_parent_owner(dict(fields, **{key: bad}))
+
     def test_result_record_projection(self):
         copies = subject.selected_copies(self.read)
         self.assertEqual(subject.track_projection(copies, 0xd0, 0xc8, 0x2b8,
