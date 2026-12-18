@@ -635,7 +635,7 @@ def saturated_increment(value):
 
 
 def selected_suffix(key):
-    if not isinstance(key, bytes):
+    if type(key) is not bytes:
         raise ValueError('cache key must be bytes')
     return 'rmp' if key == b'abci_state' else 'json'
 
