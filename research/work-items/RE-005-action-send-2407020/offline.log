@@ -1,0 +1,69 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+f17b5f422a7f375a1df4103ab8d36f2288fc09847639c4483c27530ae64caa4a  research/work-items/RE-010-i3912-action-serializers-rmp0814/harness/Cargo.lock
+a4a1676e35416185bc5a03114f8fa9f60dd73d3476ca90c071495e08eeab45e9  research/work-items/RE-005-action-send-2407020/driver.rs
+598783fae8c69270b28626d0ba74471f85685db68371272c7d80c46526a84529  research/work-items/RE-005-action-send-2407020/../RE-005-action-compact-25e68b0/profile.py
+45eb4b358938b261835bb2ca0c5e67d0b3299a5f855e3e49356131454fbb86a2  research/work-items/RE-005-action-send-2407020/../RE-005-action-compact-25e68b0/fields.rs
+d2aaefd09474d2c17bd9901a599705653b5d20942d933b5e6cf163a5c72e7338  work/senda/ordinary/src/ser.rs
+a13add05a63adf53d89e37effa03221d897a60486cfe360a5a958c0dd2a7e90d  work/senda/ordinary/src/error.rs
+work/senda/ordinary
+0000000000413872 0000000000000436 t tagged_arm_rmp::arms::SpotSendAction::serialize
+0000000000414320 0000000000000583 t tagged_arm_rmp::arms::SendAssetAction::serialize
+0000000000414912 0000000000000485 t tagged_arm_rmp::arms::AgentSendAssetAction::serialize
+795fa3417ae766d0565cd4c95280659e172cbd501a85371df1859b001dd56db4  work/senda/map/src/ser.rs
+a13add05a63adf53d89e37effa03221d897a60486cfe360a5a958c0dd2a7e90d  work/senda/map/src/error.rs
+work/senda/map
+0000000000409808 0000000000000386 t tagged_arm_rmp::arms::SpotSendAction::serialize
+0000000000410208 0000000000000506 t tagged_arm_rmp::arms::SendAssetAction::serialize
+0000000000410720 0000000000000426 t tagged_arm_rmp::arms::AgentSendAssetAction::serialize
+rustc 1.95.0 (59807616e 2026-04-14)
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+f17b5f422a7f375a1df4103ab8d36f2288fc09847639c4483c27530ae64caa4a  research/work-items/RE-010-i3912-action-serializers-rmp0814/harness/Cargo.lock
+a4a1676e35416185bc5a03114f8fa9f60dd73d3476ca90c071495e08eeab45e9  research/work-items/RE-005-action-send-2407020/driver.rs
+598783fae8c69270b28626d0ba74471f85685db68371272c7d80c46526a84529  research/work-items/RE-005-action-send-2407020/../RE-005-action-compact-25e68b0/profile.py
+45eb4b358938b261835bb2ca0c5e67d0b3299a5f855e3e49356131454fbb86a2  research/work-items/RE-005-action-send-2407020/../RE-005-action-compact-25e68b0/fields.rs
+d2aaefd09474d2c17bd9901a599705653b5d20942d933b5e6cf163a5c72e7338  work/sendb/ordinary/src/ser.rs
+a13add05a63adf53d89e37effa03221d897a60486cfe360a5a958c0dd2a7e90d  work/sendb/ordinary/src/error.rs
+work/sendb/ordinary
+0000000000413872 0000000000000436 t tagged_arm_rmp::arms::SpotSendAction::serialize
+0000000000414320 0000000000000583 t tagged_arm_rmp::arms::SendAssetAction::serialize
+0000000000414912 0000000000000485 t tagged_arm_rmp::arms::AgentSendAssetAction::serialize
+795fa3417ae766d0565cd4c95280659e172cbd501a85371df1859b001dd56db4  work/sendb/map/src/ser.rs
+a13add05a63adf53d89e37effa03221d897a60486cfe360a5a958c0dd2a7e90d  work/sendb/map/src/error.rs
+work/sendb/map
+0000000000409808 0000000000000386 t tagged_arm_rmp::arms::SpotSendAction::serialize
+0000000000410208 0000000000000506 t tagged_arm_rmp::arms::SendAssetAction::serialize
+0000000000410720 0000000000000426 t tagged_arm_rmp::arms::AgentSendAssetAction::serialize
+RE-005 #3912 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Two builds identical 1504 9f81fe138259ff4b55cf6bba2fafc33155d48815b417f8e7fb791912b27b8593
+0x26101a0 build and node sizes 850 467 unmasked differences unequal lengths CFI different
+0x2591d90 build and node sizes 2519 479 unmasked differences unequal lengths CFI different
+0x25ba940 build and node sizes 821 384 unmasked differences unequal lengths CFI different
+0x2594450 build and node sizes 598 532 unmasked differences unequal lengths CFI different
+0x2590e90 build and node sizes 870 486 unmasked differences unequal lengths CFI different
+0x2317660 build and node sizes 108 106 unmasked differences unequal lengths CFI different
+0x5c54800 build and node sizes 121 121 unmasked differences [] CFI open
+0x2407020 SendAsset 501 / 583 raw, 491 / 491 outside relocations, CFI equal. One bit flipped per byte. Truncation rejected.
+Map entry control {'length': 506, 'sha256': '5df7ff0d5cfa96f32e3f0e0e2d8ddbe80ea70f980b17b853b2a54bad2e55a688', 'linked_sha256': 'e3f0a05e0d93a04f1773ef2f098b9ac5360b7e74e6de1299f15dcefac8c8193f', 'first_result': '807c240801'}
+0x26101a0 build and node sizes 850 467 unmasked differences unequal lengths CFI different
+0x2594450 build and node sizes 598 532 unmasked differences unequal lengths CFI different
+0x2590e90 build and node sizes 870 486 unmasked differences unequal lengths CFI different
+0x2317660 build and node sizes 108 106 unmasked differences unequal lengths CFI different
+0x5c54800 build and node sizes 121 121 unmasked differences [] CFI open
+0x240a260 AgentSendAsset 417 / 485 raw, 409 / 409 outside relocations, CFI equal. One bit flipped per byte. Truncation rejected.
+Map entry control {'length': 426, 'sha256': '7cab725359c257490399030f2003c466a2fb1c73e0089ea131df43770aa9c9cc', 'linked_sha256': 'faf8675369fa33a9cce6b7a3e064e490aeccde7549b135acea3560707cebcfa0', 'first_result': '807c240801'}
+0x26101a0 build and node sizes 850 467 unmasked differences unequal lengths CFI different
+0x2591d90 build and node sizes 2519 479 unmasked differences unequal lengths CFI different
+0x25ba940 build and node sizes 821 384 unmasked differences unequal lengths CFI different
+0x2594450 build and node sizes 598 532 unmasked differences unequal lengths CFI different
+0x2590e90 build and node sizes 870 486 unmasked differences unequal lengths CFI different
+0x2317660 build and node sizes 108 106 unmasked differences unequal lengths CFI different
+0x5c54800 build and node sizes 121 121 unmasked differences [] CFI open
+0x24139e0 SpotSend 375 / 436 raw, 368 / 368 outside relocations, CFI equal. One bit flipped per byte. Truncation rejected.
+Map entry control {'length': 386, 'sha256': 'cbd3a00b536ee4f999f5e8633d49e29a399bdc08eedb76000e4eba6aad248955', 'linked_sha256': '0d95f7c57ef1a90e67d2ab9c9710f003f41a4eb2318181265a45c5abffb9ce97', 'first_result': '807c240801'}
+Shared entry destinations {'0x2591d90': '0x644a0', '0x25ba940': '0x63b90', '0x2594450': '0x63ed0', '0x2590e90': '0x64130'}
+..........
+----------------------------------------------------------------------
+Ran 10 tests in 7.188s
+
+OK
