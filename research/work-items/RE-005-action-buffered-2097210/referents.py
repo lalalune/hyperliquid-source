@@ -12,11 +12,12 @@ def readers():
     return {r['start']:r for m in ROOTS for r in data[m][:2]}
 
 
-def extract(root,mode,*,helpers=None,helpers_by_va=None,units=16,location=b'src/private/de.rs'):
+def extract(root,mode,*,helpers=None,helpers_by_va=None,units=16,location=b'src/private/de.rs',
+            pattern='family_b_bin-*.family_b-*.rcgu.o.rcgu.o'):
     objects = []
     defs = defaultdict(list)
     roots = {}
-    for p in sorted((root/mode/rust.TRIPLE/'release/deps').glob('family_b_bin-*.family_b-*.rcgu.o.rcgu.o')):
+    for p in sorted((root/mode/rust.TRIPLE/'release/deps').glob(pattern)):
         ob = uw.Object(p.read_bytes())
         objects.append(ob)
         first = next(s[7] for s in ob.sh if s[1]==2)
