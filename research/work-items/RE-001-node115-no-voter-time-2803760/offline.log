@@ -1,0 +1,71 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+3.12.3 pyelftools 0.33
+Build 1
+node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+0x2803760 0x280395d <map_rows::de::MapVisitor<alt_state_decode::NoVoter, alt_state_decode::Time> as serde_core::de::Visitor>::visit_seq::<serde_json::de::SeqAccess<serde_json::read::StrRead>>
+source dd7c74634fd59f7c7614311fbe4e20c2bd0f2cf65c662c8b319c7edf44ec2857 target a693c554831fc151c305294c3040b4dae78f0446d5835d78e1c4894efd42df4d
+raw 474 non-reloc 473
+fields 61:9:0x64e69a8 119:4:0x1de5ef0 223:9:0x64df4a0 299:4:0x24d26f0 392:2:0x5f7454 402:4:0x2e322d0 425:9:0x64e69b0 497:9:0x64df4a0 505:4:0x63f0a50
+CFI 410e10420e18420e20420e28420e30410e38440eb00183078c068d058e048f038602036c010e38410e30420e28420e20420e18420e10410e08410eb0010000 LSDA ffff011b7033d00300a3020cbc0300af026d00009c0311b20300ad0350000000
+0x1de5ef0 0x1de6109 <serde_json::de::SeqAccess<serde_json::read::StrRead> as serde_core::de::SeqAccess>::next_element_seed::<core::marker::PhantomData<(alt_state_decode::NoVoter, alt_state_decode::Time)>>
+source 0d7543d24b7c1c89846c482f004a9268e39b3b18316b6f855691a496a8fdee9c target 3c4fcb10bfdf1b5a0b8350a4c8f99428a80f544c0cc8a1c6d03d73bf09307311
+raw 444 non-reloc 441
+fields 23:4:0x1dbe700 171:4:0x1d75420 255:4:0x1dbe700 286:4:0x2831760 295:2:0x6421978 307:4:0x2cf1300 340:4:0x1d77cf0 356:4:0x1daeb80 372:9:0x64df4a0 383:4:0x2cf8390 395:2:0x6421978 408:4:0x1d76fd0 434:2:0x64229e8 440:9:0x64df520 447:2:0x6422b68 453:9:0x64df848 460:2:0x6422b68 466:9:0x64df520 487:9:0x64df4a0 495:4:0x63f0a50 506:4:0x1dacb60 519:4:0x1dacb60 527:4:0x63f0a50 533:9:0x64df4c0
+CFI 420e10420e18420e20410e28440e6083058c048e038f027d0e28410e20420e18420e10420e08410e600000 LSDA ff9b31012c00d0020000d00208800400e00208d80300e802610000c9030df30300d603200000f603159304018b040e00007f000000000000
+0x24d26f0 0x24d285a <alloc::collections::vec_deque::VecDeque<(alt_state_decode::NoVoter, alt_state_decode::Time)>>::shrink_to
+source 280b3d774c621f6e58548a185164461563105bea7e1cd66ff2b70a86e305292d target b367606003b9fd77ed6667df7f5816b9141a12c1d9d9c02e6f38c752260a6802
+raw 336 non-reloc 330
+fields 105:9:0x64df508 156:9:0x64df508 225:9:0x64df568 274:9:0x64df588 293:9:0x64df498 311:9:0x64df4a0 350:4:0x2487660 358:4:0x63f0a50
+CFI 420e10420e18420e20420e28410e30440e5083068c058d048e038f02033e010e30410e28420e20420e18420e10420e08410e50 LSDA ffff0110009b0200009b020ed50200a902410000
+0x2831760 0x283187d <&mut serde_json::de::Deserializer<serde_json::read::StrRead> as serde_core::de::Deserializer>::deserialize_enum::<<alt_state_decode::NoVoter as serde_core::de::Deserialize>::deserialize::__Visitor>
+source 7c61905d7b192f166e4e6b96f1c7890573f7a8beae07b5b5a72e2bed5148bdb7 target 4f86ba3ab04575ae5d7deff0a8d95d2ffca6f3824e15782d6abd1ccbe844a005
+raw 237 non-reloc 237
+fields 90:4:0x1d75420 106:4:0x1e1f930 155:4:0x1deb410 222:2:0x643b5f0 228:9:0x64df520 235:2:0x643baa0 241:9:0x64df848 248:2:0x643baa0 254:9:0x64df520 267:4:0x277e850 275:4:0x63f0a50 281:9:0x64df4c0
+CFI 420e10410e18440e3083038e0202b90e18410e10420e08410e3000 LSDA ff9b1d011600f5010000f5010d8402008702089702018f020e00007f0000000000000000
+0x1e1f930 0x1e1fa58 <serde_json::de::UnitVariantAccess<serde_json::read::StrRead> as serde_core::de::EnumAccess>::variant_seed::<core::marker::PhantomData<<alt_state_decode::NoVoter as serde_core::de::Deserialize>::deserialize::__Field>>
+source db8cbac1281990023fa0dfd62447387d2b7d4cfa732796023ccac217096a9986 target b1f5da96d2182bfa4fce760741e0c8cefedab3fce4e8be5b902c3e4dc2d7be18
+raw 258 non-reloc 256
+fields 105:4:0x1d75420 155:9:0x64e08f8 210:2:0x24a7c50 222:2:0x43fdff 232:4:0x2e31fb0 243:4:0x2cf8390 264:2:0x6424160 277:4:0x1d76fd0 286:2:0x64229e8 292:9:0x64df520
+CFI 410e10440e50830202af0e10410e08410e50024d0e10410e08410e50000000 LSDA absent
+0x1deb410 0x1deb532 <serde_json::de::VariantAccess<serde_json::read::StrRead> as serde_core::de::EnumAccess>::variant_seed::<core::marker::PhantomData<<alt_state_decode::NoVoter as serde_core::de::Deserialize>::deserialize::__Field>>
+source 580f81cf4d6aba3911e29243a54434681f042a619ed89f42f849a70483816f24 target d2117483d627626ee39a658cd79642b7cf4372c13afd9d25debd6150dc3ca7e0
+raw 260 non-reloc 258
+fields 105:4:0x1d75420 148:9:0x64e08f8 192:2:0x24a7c50 204:2:0x43fdff 214:4:0x2e31fb0 225:4:0x2cf8390 280:2:0x64229e8 286:9:0x64df520
+CFI 410e10440e50830202ec0e10410e08410e5000 LSDA absent
+five byte mutations and nine redirections rejected
+verified 1 windows 509 bytes 474 raw-equal
+Build 2
+node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+0x2803760 0x280395d <map_rows::de::MapVisitor<alt_state_decode::NoVoter, alt_state_decode::Time> as serde_core::de::Visitor>::visit_seq::<serde_json::de::SeqAccess<serde_json::read::StrRead>>
+source dd7c74634fd59f7c7614311fbe4e20c2bd0f2cf65c662c8b319c7edf44ec2857 target a693c554831fc151c305294c3040b4dae78f0446d5835d78e1c4894efd42df4d
+raw 474 non-reloc 473
+fields 61:9:0x64e69a8 119:4:0x1de5ef0 223:9:0x64df4a0 299:4:0x24d26f0 392:2:0x5f7454 402:4:0x2e322d0 425:9:0x64e69b0 497:9:0x64df4a0 505:4:0x63f0a50
+CFI 410e10420e18420e20420e28420e30410e38440eb00183078c068d058e048f038602036c010e38410e30420e28420e20420e18420e10410e08410eb0010000 LSDA ffff011b7033d00300a3020cbc0300af026d00009c0311b20300ad0350000000
+0x1de5ef0 0x1de6109 <serde_json::de::SeqAccess<serde_json::read::StrRead> as serde_core::de::SeqAccess>::next_element_seed::<core::marker::PhantomData<(alt_state_decode::NoVoter, alt_state_decode::Time)>>
+source 0d7543d24b7c1c89846c482f004a9268e39b3b18316b6f855691a496a8fdee9c target 3c4fcb10bfdf1b5a0b8350a4c8f99428a80f544c0cc8a1c6d03d73bf09307311
+raw 444 non-reloc 441
+fields 23:4:0x1dbe700 171:4:0x1d75420 255:4:0x1dbe700 286:4:0x2831760 295:2:0x6421978 307:4:0x2cf1300 340:4:0x1d77cf0 356:4:0x1daeb80 372:9:0x64df4a0 383:4:0x2cf8390 395:2:0x6421978 408:4:0x1d76fd0 434:2:0x64229e8 440:9:0x64df520 447:2:0x6422b68 453:9:0x64df848 460:2:0x6422b68 466:9:0x64df520 487:9:0x64df4a0 495:4:0x63f0a50 506:4:0x1dacb60 519:4:0x1dacb60 527:4:0x63f0a50 533:9:0x64df4c0
+CFI 420e10420e18420e20410e28440e6083058c048e038f027d0e28410e20420e18420e10420e08410e600000 LSDA ff9b31012c00d0020000d00208800400e00208d80300e802610000c9030df30300d603200000f603159304018b040e00007f000000000000
+0x24d26f0 0x24d285a <alloc::collections::vec_deque::VecDeque<(alt_state_decode::NoVoter, alt_state_decode::Time)>>::shrink_to
+source 280b3d774c621f6e58548a185164461563105bea7e1cd66ff2b70a86e305292d target b367606003b9fd77ed6667df7f5816b9141a12c1d9d9c02e6f38c752260a6802
+raw 336 non-reloc 330
+fields 105:9:0x64df508 156:9:0x64df508 225:9:0x64df568 274:9:0x64df588 293:9:0x64df498 311:9:0x64df4a0 350:4:0x2487660 358:4:0x63f0a50
+CFI 420e10420e18420e20420e28410e30440e5083068c058d048e038f02033e010e30410e28420e20420e18420e10420e08410e50 LSDA ffff0110009b0200009b020ed50200a902410000
+0x2831760 0x283187d <&mut serde_json::de::Deserializer<serde_json::read::StrRead> as serde_core::de::Deserializer>::deserialize_enum::<<alt_state_decode::NoVoter as serde_core::de::Deserialize>::deserialize::__Visitor>
+source 7c61905d7b192f166e4e6b96f1c7890573f7a8beae07b5b5a72e2bed5148bdb7 target 4f86ba3ab04575ae5d7deff0a8d95d2ffca6f3824e15782d6abd1ccbe844a005
+raw 237 non-reloc 237
+fields 90:4:0x1d75420 106:4:0x1e1f930 155:4:0x1deb410 222:2:0x643b5f0 228:9:0x64df520 235:2:0x643baa0 241:9:0x64df848 248:2:0x643baa0 254:9:0x64df520 267:4:0x277e850 275:4:0x63f0a50 281:9:0x64df4c0
+CFI 420e10410e18440e3083038e0202b90e18410e10420e08410e3000 LSDA ff9b1d011600f5010000f5010d8402008702089702018f020e00007f0000000000000000
+0x1e1f930 0x1e1fa58 <serde_json::de::UnitVariantAccess<serde_json::read::StrRead> as serde_core::de::EnumAccess>::variant_seed::<core::marker::PhantomData<<alt_state_decode::NoVoter as serde_core::de::Deserialize>::deserialize::__Field>>
+source db8cbac1281990023fa0dfd62447387d2b7d4cfa732796023ccac217096a9986 target b1f5da96d2182bfa4fce760741e0c8cefedab3fce4e8be5b902c3e4dc2d7be18
+raw 258 non-reloc 256
+fields 105:4:0x1d75420 155:9:0x64e08f8 210:2:0x24a7c50 222:2:0x43fdff 232:4:0x2e31fb0 243:4:0x2cf8390 264:2:0x6424160 277:4:0x1d76fd0 286:2:0x64229e8 292:9:0x64df520
+CFI 410e10440e50830202af0e10410e08410e50024d0e10410e08410e50000000 LSDA absent
+0x1deb410 0x1deb532 <serde_json::de::VariantAccess<serde_json::read::StrRead> as serde_core::de::EnumAccess>::variant_seed::<core::marker::PhantomData<<alt_state_decode::NoVoter as serde_core::de::Deserialize>::deserialize::__Field>>
+source 580f81cf4d6aba3911e29243a54434681f042a619ed89f42f849a70483816f24 target d2117483d627626ee39a658cd79642b7cf4372c13afd9d25debd6150dc3ca7e0
+raw 260 non-reloc 258
+fields 105:4:0x1d75420 148:9:0x64e08f8 192:2:0x24a7c50 204:2:0x43fdff 214:4:0x2e31fb0 225:4:0x2cf8390 280:2:0x64229e8 286:9:0x64df520
+CFI 410e10440e50830202ec0e10410e08410e5000 LSDA absent
+five byte mutations and nine redirections rejected
+verified 1 windows 509 bytes 474 raw-equal

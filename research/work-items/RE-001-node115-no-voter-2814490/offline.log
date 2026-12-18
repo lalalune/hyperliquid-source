@@ -1,0 +1,41 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+3.12.3 pyelftools 0.33
+Build 1
+node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+0x2814490 0x2814511 <small_map::de::MapVisitor<alt_state_decode::NoVoter, ()> as serde_core::de::Visitor>::visit_seq::<serde_core::de::value::SeqDeserializer<core::iter::adapters::copied::Copied<core::slice::iter::Iter<u8>>, rmp_serde::decode::Error>>
+source 0b29bf0b937b14bec9fc82cfb6f979a3410bd22d09669351b74f8585a3d4c264 target 9738b118076f98f450a9c0dce531c83dc38a2a58a79f4989ea73929d609d1cd6
+raw 117 non-reloc 117
+fields 73:4:0x264b000 119:2:0x642e2b8 125:9:0x64df520
+FDE 0xd58204 CFI 410e10440e308302710e10410e08410e300000
+0x264b000 0x264b072 <<(_, _) as serde_core::de::Deserialize>::deserialize::TupleVisitor<alt_state_decode::NoVoter, ()> as serde_core::de::Visitor>::visit_u8::<rmp_serde::decode::Error>
+source 005d93e8e0a7c7f4bb0c83eefa7cd6a32ddd9758d0e849aba53dd5f0a3924f13 target 4c1977d1f6e01c2e1f376249cdfc716d0a26e26b6751de62d9109bf73d95700f
+raw 95 non-reloc 94
+fields 35:2:0x6435290 57:9:0x64dfed0 79:2:0x2d49fb0 91:2:0x44f07a 101:4:0x18be120
+rejection CFI 410e10440e608302026b0e10410e08
+0x26a13d0 0x26a13e9 <<(_, _) as serde_core::de::Deserialize>::deserialize::TupleVisitor<alt_state_decode::NoVoter, ()> as serde_core::de::Expected>::fmt
+source 0c11cbf00fc5df71ac349fd0a8d2c0193fdfc0448ab149c4fb50915ec8a3fd06 target 655ee5378b2cdcef25237f814f9e081a0745803ac49e0aed4e182ac4dbc253c2
+raw 21 non-reloc 21
+fields 14:2:0x5f3f54
+tuple vtable 0x6435290 slot 24 literal 0x5f3f54 a tuple of size 2
+six byte mutations and three redirections rejected
+verified 1 windows 129 bytes 117 raw-equal
+Build 2
+node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+0x2814490 0x2814511 <small_map::de::MapVisitor<alt_state_decode::NoVoter, ()> as serde_core::de::Visitor>::visit_seq::<serde_core::de::value::SeqDeserializer<core::iter::adapters::copied::Copied<core::slice::iter::Iter<u8>>, rmp_serde::decode::Error>>
+source 0b29bf0b937b14bec9fc82cfb6f979a3410bd22d09669351b74f8585a3d4c264 target 9738b118076f98f450a9c0dce531c83dc38a2a58a79f4989ea73929d609d1cd6
+raw 117 non-reloc 117
+fields 73:4:0x264b000 119:2:0x642e2b8 125:9:0x64df520
+FDE 0xd58204 CFI 410e10440e308302710e10410e08410e300000
+0x264b000 0x264b072 <<(_, _) as serde_core::de::Deserialize>::deserialize::TupleVisitor<alt_state_decode::NoVoter, ()> as serde_core::de::Visitor>::visit_u8::<rmp_serde::decode::Error>
+source 005d93e8e0a7c7f4bb0c83eefa7cd6a32ddd9758d0e849aba53dd5f0a3924f13 target 4c1977d1f6e01c2e1f376249cdfc716d0a26e26b6751de62d9109bf73d95700f
+raw 95 non-reloc 94
+fields 35:2:0x6435290 57:9:0x64dfed0 79:2:0x2d49fb0 91:2:0x44f07a 101:4:0x18be120
+rejection CFI 410e10440e608302026b0e10410e08
+0x26a13d0 0x26a13e9 <<(_, _) as serde_core::de::Deserialize>::deserialize::TupleVisitor<alt_state_decode::NoVoter, ()> as serde_core::de::Expected>::fmt
+source 0c11cbf00fc5df71ac349fd0a8d2c0193fdfc0448ab149c4fb50915ec8a3fd06 target 655ee5378b2cdcef25237f814f9e081a0745803ac49e0aed4e182ac4dbc253c2
+raw 21 non-reloc 21
+fields 14:2:0x5f3f54
+tuple vtable 0x6435290 slot 24 literal 0x5f3f54 a tuple of size 2
+six byte mutations and three redirections rejected
+verified 1 windows 129 bytes 117 raw-equal
