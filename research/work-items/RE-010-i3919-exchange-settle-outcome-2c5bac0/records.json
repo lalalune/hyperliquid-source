@@ -1,0 +1,165 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "rustc": "1.95.0",
+  "result": "negative; no byte window",
+  "target": {
+    "start": 46512832,
+    "end": 46513806,
+    "bytes": 974,
+    "stack_reservation": 296,
+    "settlement_calls": [
+      "0x2c5bbaa",
+      "0x2c5bbe8"
+    ],
+    "vacant_insert_entry_call": "0x2c5be53",
+    "vacant_insert_entry": "0x26dc590",
+    "ordered_set_search": "inlined; indirect memcmp through GOT 0x64dfb50",
+    "matched_706_byte_copy_insertion": "outlined call to 0x51d3200"
+  },
+  "target_hex": "554157415641554154534881ec280100004d89c74989f44889fb66480f7ec048beffffffffffffff7f4821c6488d7eff49b8ffffffffffff0f004c39c7400f92c74885c00f98c04020c749b8000000000000f07f4c39c6410f9fc0410f94c14508c14108f948bf000000000000f0ff4801f748c1ef3581ffff030000400f92c64020c64408ce0f85c5000000660f2e055cd77ffd0f87b70000004889d5498db424d8000000488d7c24404989cd4889caf20f11442408ff156cc288030fb74424403da20100000f85ab000000448b7424484c89e74c8b64245048897c24304c89eef20f104424084c89fae8e14efcff4183fe0175383c250f850901000048c74424400000000048c74424480100000048c744245000000000488d5424400f57c0488b7c24304c89e6e8a34efcff8b4d10894c2420f30f6f4500660f7f4424103c250f85d100000066c703a201e94c02000066c7039101488d05872b9bfd48894308b91800000048894b10498b374885f67577e9260200000fb74c244666894b068b4c2442894b02488b542448488b4c2450488bb424a8000000488973680f108424980000000f1143580f108424880000000f1143480f104424780f1143380f104424680f114328660f10442458660f1143186689034889530848894b10498b374885f60f84b4010000498b7f0831d24881c4280100005b415c415d415e415f5dff25da3788038b451089442420f30f6f4500660f7f4424104c8b74243041c686a802000001488d35ac1a7f03bf04000000ff15b1918803660f6f442410660f7f8424d00000008b442420898424e0000000660fefc966480f6ed0660f74c1660f74d1660fdbd0660fd7c23dffff00000f84230100008b442420898424c0000000660f6f442410660f7f8424b00000004d8ba6780b00004d85e40f84a1000000498b86800b00004889442408488b2dde3d8803410fb78424e600000048894424388d0485000000004c8d348049f7de49c7c5ffffffff41bf080000000f1f4400004b8d043e4883f80874344b8d343cba14000000488dbc24b0000000ffd548984885c00f98c10f9fc028c849ffc54983c7143c0174cb0fb6c085c0747ceb054c8b6c2438488b4424084883e801721548894424084f8ba4ece8000000e972ffffff4531e4488b5424304881c2780b0000488b8424b0000000488b4c241848894c24688b4c2420894c247048895424404c8964244848c7442450000000004c896c24584889442460488dbc24f0000000488d742440e83807a8ff66c70355014881c4280100005b415c415d415e415f5dc34889c3498b374885f6740c498b7f0831d2ff151a3688034889dfe8c24b7903",
+  "probes": [
+    {
+      "variant": "direct",
+      "bytes": 969,
+      "sha256": "1ca1ec45c97f5c3d48ef7515e1dce587b6deb0f5d20e23a2bdb9409f2435714f",
+      "insertion_offset": 858,
+      "insertion_symbol": ".text._ZN5alloc11collections5btree3map5entry28VacantEntry$LT$K$C$V$C$A$GT$12insert_entry17h892e9f5933127abdE",
+      "operand_symbols": [
+        {
+          "offset": 144,
+          "kind": 2,
+          "symbol": ".LCPI10_0"
+        },
+        {
+          "offset": 183,
+          "kind": 9,
+          "symbol": "_ZN7support9Questions8fallback17h069d964df32d73f1E"
+        },
+        {
+          "offset": 234,
+          "kind": 4,
+          "symbol": ".text._ZN14settle_outcome8Exchange14settle_books_a17h25f608542a045d03E"
+        },
+        {
+          "offset": 296,
+          "kind": 4,
+          "symbol": ".text._ZN14settle_outcome8Exchange14settle_books_a17h25f608542a045d03E"
+        },
+        {
+          "offset": 343,
+          "kind": 2,
+          "symbol": ".rodata..Lanon.ffc690de675c8f56e10cac8c3e457730.5"
+        },
+        {
+          "offset": 509,
+          "kind": 9,
+          "symbol": "_rjem_sdallocx"
+        },
+        {
+          "offset": 541,
+          "kind": 2,
+          "symbol": ".data.rel.ro..Lanon.ffc690de675c8f56e10cac8c3e457730.2"
+        },
+        {
+          "offset": 552,
+          "kind": 9,
+          "symbol": "_ZN7support10diagnostic17hdf7f0c93e892e7a6E"
+        },
+        {
+          "offset": 663,
+          "kind": 9,
+          "symbol": "memcmp"
+        },
+        {
+          "offset": 858,
+          "kind": 4,
+          "symbol": ".text._ZN5alloc11collections5btree3map5entry28VacantEntry$LT$K$C$V$C$A$GT$12insert_entry17h892e9f5933127abdE"
+        },
+        {
+          "offset": 957,
+          "kind": 9,
+          "symbol": "_rjem_sdallocx"
+        },
+        {
+          "offset": 965,
+          "kind": 4,
+          "symbol": "_Unwind_Resume"
+        }
+      ]
+    },
+    {
+      "variant": "helper",
+      "bytes": 1003,
+      "sha256": "834e0d08ca365231337d0c777face29a777907d90dc2f50f627c6211ff0f33c9",
+      "insertion_offset": 894,
+      "insertion_symbol": ".text._ZN5alloc11collections5btree3map5entry22Entry$LT$K$C$V$C$A$GT$9or_insert17h9e2f057290308942E",
+      "operand_symbols": [
+        {
+          "offset": 144,
+          "kind": 2,
+          "symbol": ".LCPI9_0"
+        },
+        {
+          "offset": 183,
+          "kind": 9,
+          "symbol": "_ZN7support9Questions8fallback17h069d964df32d73f1E"
+        },
+        {
+          "offset": 234,
+          "kind": 4,
+          "symbol": ".text._ZN14settle_outcome8Exchange14settle_books_a17h1a75b8a9a66cfb19E"
+        },
+        {
+          "offset": 296,
+          "kind": 4,
+          "symbol": ".text._ZN14settle_outcome8Exchange14settle_books_a17h1a75b8a9a66cfb19E"
+        },
+        {
+          "offset": 344,
+          "kind": 2,
+          "symbol": ".rodata..Lanon.2211e3c7c29891647da477187b2c7dce.5"
+        },
+        {
+          "offset": 513,
+          "kind": 9,
+          "symbol": "_rjem_sdallocx"
+        },
+        {
+          "offset": 546,
+          "kind": 2,
+          "symbol": ".data.rel.ro..Lanon.2211e3c7c29891647da477187b2c7dce.2"
+        },
+        {
+          "offset": 557,
+          "kind": 9,
+          "symbol": "_ZN7support10diagnostic17hdf7f0c93e892e7a6E"
+        },
+        {
+          "offset": 666,
+          "kind": 9,
+          "symbol": "memcmp"
+        },
+        {
+          "offset": 894,
+          "kind": 4,
+          "symbol": ".text._ZN5alloc11collections5btree3map5entry22Entry$LT$K$C$V$C$A$GT$9or_insert17h9e2f057290308942E"
+        },
+        {
+          "offset": 991,
+          "kind": 9,
+          "symbol": "_rjem_sdallocx"
+        },
+        {
+          "offset": 999,
+          "kind": 4,
+          "symbol": "_Unwind_Resume"
+        }
+      ]
+    }
+  ],
+  "limitations": [
+    "969-byte direct probe is five bytes shorter than target",
+    "1,003-byte helper probe outlines Entry::or_insert instead",
+    "neither probe is a relocation-qualified match"
+  ]
+}
