@@ -1,0 +1,46 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+f17b5f422a7f375a1df4103ab8d36f2288fc09847639c4483c27530ae64caa4a  research/work-items/RE-010-i3912-action-serializers-rmp0814/harness/Cargo.lock
+4cd450a7cc4d33f0f61e5bd929f56e7221b40da8b72a4cbb829030864a766f7a  research/work-items/RE-005-action-cloid-25e1f40/driver.rs
+598783fae8c69270b28626d0ba74471f85685db68371272c7d80c46526a84529  research/work-items/RE-005-action-cloid-25e1f40/../RE-005-action-compact-25e68b0/profile.py
+45eb4b358938b261835bb2ca0c5e67d0b3299a5f855e3e49356131454fbb86a2  research/work-items/RE-005-action-cloid-25e1f40/../RE-005-action-compact-25e68b0/fields.rs
+687cbeb9db088771a4347a292b75c585046551d94fbf1a05729543376fd41a2b  work/cloida/ordinary/src/ser.rs
+a13add05a63adf53d89e37effa03221d897a60486cfe360a5a958c0dd2a7e90d  work/cloida/ordinary/src/error.rs
+work/cloida/ordinary
+0000000000406464 0000000000000565 t tagged_arm_rmp::arms::CancelByCloidAction::serialize
+687cbeb9db088771a4347a292b75c585046551d94fbf1a05729543376fd41a2b  work/cloida/direct/src/ser.rs
+a13add05a63adf53d89e37effa03221d897a60486cfe360a5a958c0dd2a7e90d  work/cloida/direct/src/error.rs
+work/cloida/direct
+0000000000407488 0000000000000843 t tagged_arm_rmp::arms::CancelByCloidAction::serialize
+rustc 1.95.0 (59807616e 2026-04-14)
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+f17b5f422a7f375a1df4103ab8d36f2288fc09847639c4483c27530ae64caa4a  research/work-items/RE-010-i3912-action-serializers-rmp0814/harness/Cargo.lock
+4cd450a7cc4d33f0f61e5bd929f56e7221b40da8b72a4cbb829030864a766f7a  research/work-items/RE-005-action-cloid-25e1f40/driver.rs
+598783fae8c69270b28626d0ba74471f85685db68371272c7d80c46526a84529  research/work-items/RE-005-action-cloid-25e1f40/../RE-005-action-compact-25e68b0/profile.py
+45eb4b358938b261835bb2ca0c5e67d0b3299a5f855e3e49356131454fbb86a2  research/work-items/RE-005-action-cloid-25e1f40/../RE-005-action-compact-25e68b0/fields.rs
+687cbeb9db088771a4347a292b75c585046551d94fbf1a05729543376fd41a2b  work/cloidb/ordinary/src/ser.rs
+a13add05a63adf53d89e37effa03221d897a60486cfe360a5a958c0dd2a7e90d  work/cloidb/ordinary/src/error.rs
+work/cloidb/ordinary
+0000000000406464 0000000000000565 t tagged_arm_rmp::arms::CancelByCloidAction::serialize
+687cbeb9db088771a4347a292b75c585046551d94fbf1a05729543376fd41a2b  work/cloidb/direct/src/ser.rs
+a13add05a63adf53d89e37effa03221d897a60486cfe360a5a958c0dd2a7e90d  work/cloidb/direct/src/error.rs
+work/cloidb/direct
+0000000000407488 0000000000000843 t tagged_arm_rmp::arms::CancelByCloidAction::serialize
+RE-005 #3912 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Two builds identical 565 65d0b99a5b2ff2b9f1f9d51b2994b90ca2b08b02b814ca6f6c909310ea6572d4
+0x26101a0 build and node sizes 850 467 unmasked differences unequal lengths CFI different
+0x25bf330 build and node sizes 552 552 unmasked differences [] CFI equal
+0x2544380 build and node sizes 1173 1458 unmasked differences unequal lengths CFI open
+0x259ef80 build and node sizes 531 535 unmasked differences unequal lengths CFI different
+0x5c54800 build and node sizes 121 121 unmasked differences [] CFI open
+0x231e050 build and node sizes 127 142 unmasked differences unequal lengths CFI different
+0x25e1f40 CancelByCloid 516 / 565 raw, 513 / 513 outside relocations, CFI equal. One bit flipped per byte. Truncation rejected.
+Item names 0x2544380 [(107, b'asset'), (228, b'cloid'), (602, b'asset'), (719, b'cloid')]
+Item names 0x2525200 [(108, b'a'), (226, b'o'), (615, b'a'), (733, b'o')]
+Cancel rejected at +44, strides 20 and 16
+Direct vector control {'length': 843, 'sha256': '6840adef2cf7768f886b50815e1859a02a9950d6fe1457dc2a95411ef75eb2d5', 'vector_loads': '4c8b7b084c8b6b10', 'linked_sha256': '3b05a90317290be10aec14a1a32323fe02527b943f7a77e63a85de7b9556061b', 'open_array': 'c604305b'}
+..........
+----------------------------------------------------------------------
+Ran 10 tests in 6.973s
+
+OK
