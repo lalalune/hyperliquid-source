@@ -189,7 +189,10 @@ pub fn sleep_retry<T, E, F>(policy: RetryPolicy, mut op: F) -> Result<(T, usize)
 where
     F: FnMut(usize) -> Result<T, E>,
 {
-    let mut backoff = policy.initial_backoff;
+    // The cap bounds every sleep, including the first: an initial backoff
+    // above `max_backoff` (or any initial backoff with a zero cap) otherwise
+    // slept uncapped once before the doubling step applied `min(max_backoff)`.
+    let mut backoff = policy.initial_backoff.min(policy.max_backoff);
     let total_attempts = policy.max_retries.saturating_add(1);
     let mut last_err = None;
     for attempt in 0..total_attempts {
@@ -208,4 +211,37 @@ where
         attempts: total_attempts,
         last_error: last_err.expect("total_attempts >= 1"),
     })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::time::Instant;
+
+    #[test]
+    fn first_sleep_is_capped_by_max_backoff() {
+        for max_backoff in [Duration::from_millis(20), Duration::ZERO] {
+            let policy = RetryPolicy {
+                max_retries: 1,
+                initial_backoff: Duration::from_secs(10),
+                max_backoff,
+            };
+            let started = Instant::now();
+            let mut calls = 0;
+            let result = sleep_retry(policy, |_| {
+                calls += 1;
+                if calls == 1 {
+                    Err("busy")
+                } else {
+                    Ok(calls)
+                }
+            });
+            assert_eq!(result, Ok((2, 1)));
+            assert!(
+                started.elapsed() < Duration::from_secs(2),
+                "first sleep exceeded max_backoff {max_backoff:?}: {:?}",
+                started.elapsed()
+            );
+        }
+    }
 }
