@@ -1,0 +1,21 @@
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 two equal builds 75a500072eba8d3b9b6c14f6edf1802539d1acdb6021f2821d28275bd6c5002e
+367 masked occurrences 0x30253c0 0x34aa630 0x3d09140 0x3f37f80 0x44e0b60
+363 masked occurrences 0x2c97170 0x44e1250 0x51c1890 0x5631820 0x5b1c630
+All six bodies blanked, unchanged predictions {'follower': '0x3913600', 'free': '0x64df4a0', 'resume': '0x63f0a50', 'panic': '0x64df4c0', 'child': '0x39094e0', 'drop': '0x3935f50', 'table': '0x7d0004', 'personality_slot': '0x64efa28', 'free_function': '0x635de30', 'panic_function': '0x1680cab', 'personality_slot_function': '0x5cad7b0'}
+24 labels [353, 353, 353, 353, 353, 353, 353, 353, 84, 84, 127, 62, 353, 353, 353, 228, 62, 62, 62, 62, 62, 264, 62, 84] wrong final label rejected
+child 0x39094e0 938 registered raw equal node115-w20-sysroot-mono-39094e0
+follower 0x3913600 938 registered raw equal node115-w20-sysroot-mono-3913600
+drop 0x3935f50 139 registered raw equal node115-coll-w12-3935f50
+free_function 0x635de30 165 registered raw equal node115-native-w3-tls-0320
+panic_function 0x1680cab 20 registered raw equal node115-std-1680cab
+personality_slot_function 0x5cad7b0 1439 registered raw equal node115-std-5cad7b0
+Same-build child drop equal after moving call. Local iterator sizes {'follower': 958, 'child': 938}
+Local child walk mismatches outside own relocation fields 766 first offsets [23, 24, 51, 52, 53, 57, 60, 62]
+Vault::new 0x44ae320 1253 B normalized, direct calls and unwind checked
+0x30253c0 0x302552f raw 338 -> 367 8 fields FDE 0x11cd49c LSDA 33 B
+0x34aa630 0x34aa79f raw 338 -> 367 8 fields FDE 0x11e1b00 LSDA 33 B
+0x3d09140 0x3d092af raw 335 -> 367 8 fields FDE 0x12576d4 LSDA 33 B
+0x3f37f80 0x3f380ef raw 335 -> 367 8 fields FDE 0x127b380 LSDA 33 B
+0x44e0b60 0x44e0ccf raw 335 -> 367 8 fields FDE 0x12a7c58 LSDA 33 B
+0x44e1250 0x44e13bb raw 327 -> 363 9 fields FDE 0xec3d78 LSDA 0 B
+49 fields, 2198 byte flips, wrong roles, shifts and truncations checked
