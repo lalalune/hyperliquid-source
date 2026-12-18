@@ -13,6 +13,20 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'tools'))
 import abci_cancel_state115 as study
 
+class ExactMapPlanTest(unittest.TestCase):
+    def test_map_plan_requires_exact_limits(self):
+        class FakeInt(int):
+            pass
+        for args in [(5, False, 21.0, 64), (5, False, True, 64),
+                     (5, False, FakeInt(21), 64), (5, False, 21, 64.0),
+                     (5, False, 21, True), (5, False, 21, FakeInt(64))]:
+            with self.assertRaises(ValueError):
+                study.map_plan(*args)
+        self.assertEqual(study.map_plan(5, False, 21, 64),
+                         ('direct-helper', 'compact'))
+        self.assertEqual(study.map_plan(65, False, 21, 64),
+                         ('indirect-helper', 'large-helper'))
+
 
 class ExactMarkerKindTest(unittest.TestCase):
     def test_marker_kind_requires_exact_thresholds_and_mask(self):
