@@ -6023,6 +6023,32 @@
           "relocations"
         ]
       }
+    },
+    {
+      "id": "node115-fp-transport-forward-capture-5a5ba50",
+      "label": "Drop the 152-byte blocking forwarding capture (0x5a5ba50)",
+      "component": "transport",
+      "target": "node115",
+      "start": 94747216,
+      "end": 94747339,
+      "target_body_sha256": "1d084d6bfaa708aedb4251530b33dc4b91afcbe4621ba942336566e79ef3fe3c",
+      "source": {
+        "path": "research/work-items/RE-012-i3911-forward-capture/rebuilt.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "body_sha256": "7a0a54989580962e7cf761f7db513e4f4514d662dd742fd55940540b2b5eb2b8"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Complete FDE equal to the compiler function outside its relocation fields",
+      "evidence": "research/work-items/RE-012-i3911-forward-capture/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-012-i3911-forward-capture/records.json",
+        "pointer": [
+          "records",
+          0,
+          "relocations"
+        ]
+      }
     }
   ]
 }
