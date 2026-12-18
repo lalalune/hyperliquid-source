@@ -65,6 +65,25 @@ mod table {
             }
         }
 
+        #[inline]
+        fn lookup_u64<P: std::ops::Deref<Target = [u8]>>(found: Option<P>) -> Option<u64> {
+            let pin = found?;
+            let _error = {
+                let pin = pin;
+                let input = &pin[..];
+                let decoded = {
+                    let mut de = rmp_serde::Deserializer::from_read_ref(input);
+                    de.set_max_depth(32);
+                    u64::deserialize(&mut de)
+                };
+                match decoded {
+                    Ok(value) => return Some(value),
+                    Err(err) => format!("{err}: {}", encoded_input(input)),
+                }
+            };
+            None
+        }
+
         /// 0x2698760 (EvmTxLookup). Storage errors return None directly; the two
         /// key concatenations share one stack slot because prefix ends inside
         /// the first array element.
@@ -91,6 +110,29 @@ mod table {
                 Ok(value) => value,
                 Err(_) => None,
             }
+        }
+
+        /// u64 counterpart of read, kept separate so the EvmTxLookup instantiation is unchanged.
+        #[inline(never)]
+        #[track_caller]
+        pub(crate) fn read_u64(&self, hash: &[u8; 32]) -> Option<u64> {
+            let db = self.db.as_ref();
+            let found = db
+                .get_pinned({
+                    [
+                        {
+                            let length = self.prefix.len();
+                            debug_assert!(length <= isize::MAX as usize);
+                            let prefix = [self.prefix.clone(), hash.to_vec()].concat();
+                            prefix
+                        },
+                        Vec::new(),
+                    ]
+                    .concat()
+                })
+                .ok()
+                .flatten();
+            Self::lookup_u64(found)
         }
     }
 }
@@ -128,6 +170,6 @@ impl ArchiveIndex {
 
     /// 0x2698b20. The key uses the digest in the order supplied.
     pub fn block_number(&self, hash: &[u8; 32]) -> Option<u64> {
-        self.numbers.read(hash)
+        self.numbers.read_u64(hash)
     }
 }
