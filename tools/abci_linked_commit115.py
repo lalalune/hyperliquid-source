@@ -662,7 +662,7 @@ def map_header(count, c):
 
 
 def short_string(value, c):
-    if not isinstance(value, bytes) or len(value) >= c['string_small_limit']:
+    if type(value) is not bytes or len(value) >= c['string_small_limit']:
         raise ValueError('expected a short byte string')
     return bytes((c['string_small_base'] | len(value),)) + value
 
@@ -742,7 +742,7 @@ def checked_selector(data, sec_rows, relocations):
 
 
 def select_suffix(key, selector):
-    if not isinstance(key, bytes):
+    if type(key) is not bytes:
         raise ValueError('key must be bytes')
     if len(key) != selector['key_length']:
         return selector['other_suffix']
