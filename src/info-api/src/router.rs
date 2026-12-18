@@ -386,6 +386,21 @@ fn canonical_rate_limit_ip(ip: IpAddr) -> IpAddr {
                     segments[2] as u8,
                 ));
             }
+            // A Teredo address (`2001:0000::/32`, RFC 4380) carries
+            // the client's external IPv4 address in the last 32
+            // bits, XORed with all ones, so a client reaching the
+            // limiter through a Teredo tunnel and directly over
+            // IPv4 would otherwise hold two buckets and twice the
+            // budget by alternating spellings, the same split the
+            // NAT64/translated arms above close.
+            if segments[0] == 0x2001 && segments[1] == 0 {
+                return IpAddr::V4(Ipv4Addr::new(
+                    !(segments[6] >> 8) as u8,
+                    !segments[6] as u8,
+                    !(segments[7] >> 8) as u8,
+                    !segments[7] as u8,
+                ));
+            }
             if segments[..6] == [0; 6] && !(segments[6] == 0 && segments[7] <= 1) {
                 return IpAddr::V4(Ipv4Addr::new(
                     (segments[6] >> 8) as u8,
@@ -844,6 +859,30 @@ mod tests {
         // A neighbouring prefix that merely resembles 6to4 keeps
         // its own IPv6 bucket.
         let other: IpAddr = "2003:cb00:7107::1".parse().unwrap();
+        assert_eq!(canonical_rate_limit_ip(other), other);
+    }
+
+    #[test]
+    fn teredo_spelling_shares_the_plain_ipv4_bucket() {
+        // The last 32 bits are 203.0.113.7 XOR ffffffff (34ff:8ef8).
+        let embedded: IpAddr = "2001:0:4136:e378:8000:63bf:34ff:8ef8".parse().unwrap();
+        let plain: IpAddr = "203.0.113.7".parse().unwrap();
+        assert_eq!(canonical_rate_limit_ip(embedded), plain);
+        let mut limiter = InfoRequestRateLimiter::new(20, 60_000);
+        limiter
+            .check_and_record(UserIp(embedded), InfoRequestKind::Meta, 1_000, 0.0)
+            .unwrap();
+        // The plain spelling sees the Teredo charge: one bucket, so
+        // a second Meta is over the 20 budget instead of opening a
+        // second bucket.
+        assert_eq!(limiter.used_weight(plain, 1_000), 20);
+        assert_eq!(limiter.entries.len(), 1);
+        assert!(limiter
+            .check_and_record(UserIp(plain), InfoRequestKind::Meta, 1_000, 0.0)
+            .is_err());
+        // A neighbouring 2001::/32 that is not Teredo (here the
+        // benchmarking prefix 2001:0002::/48) keeps its own bucket.
+        let other: IpAddr = "2001:2::34ff:8ef8".parse().unwrap();
         assert_eq!(canonical_rate_limit_ip(other), other);
     }
 }
