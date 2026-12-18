@@ -1,0 +1,391 @@
+{
+ "windows": [
+  {
+   "id": "node115-fp-w3-exp-106-struct-schedulecancelaction-4458150",
+   "label": "serde Visitor::expecting (struct ScheduleCancelAction) (0x4458150)",
+   "component": "action-wire",
+   "target": "node115",
+   "start": 71663952,
+   "end": 71663977,
+   "target_body_sha256": "29cd887d2cf818d58af3bb07bfa664cae4fa7cc2b103ce321dacba6465ae6758",
+   "source": {
+    "path": "research/work-items/RE-010-i3912-action-wire-remaining-relocations/placed.bin",
+    "encoding": "binary",
+    "offset": 80345,
+    "length": 25,
+    "body_sha256": "29cd887d2cf818d58af3bb07bfa664cae4fa7cc2b103ce321dacba6465ae6758"
+   },
+   "source_kind": "first-party clean-room rebuild",
+   "boundary_basis": "Exact node #115 .text FDE matched by rustc 1.95.0 -C opt-level=3 -C overflow-checks=yes first-party rebuild",
+   "evidence": "research/work-items/RE-010-i3912-action-wire-remaining-relocations/comparison.json",
+   "prior_candidate": {
+    "evidence": "research/work-items/RE-001-node115-first-party-byte-census/census.json",
+    "source": {
+     "path": "research/work-items/RE-001-node115-first-party-byte-census/bodies.bin",
+     "encoding": "binary",
+     "offset": 128924,
+     "body_sha256": "7b4792d819befb87a3c021d353664af8ca06bf852c27fcbf0d4c82cc4da490bb"
+    },
+    "relocations": {
+     "path": "research/work-items/RE-001-node115-first-party-byte-census/census.json",
+     "pointer": [
+      "records",
+      627,
+      "relocations"
+     ]
+    }
+   }
+  },
+  {
+   "id": "node115-fp-w3-exp-151-struct-usdclasstransferaction-445cea0",
+   "label": "serde Visitor::expecting (struct UsdClassTransferAction) (0x445cea0)",
+   "component": "action-wire",
+   "target": "node115",
+   "start": 71683744,
+   "end": 71683769,
+   "target_body_sha256": "5c908d0d000466714ac6a7444d40fc22772926b50ba7dc7c0257ecfca7b4e998",
+   "source_kind": "first-party clean-room rebuild",
+   "boundary_basis": "Exact node #115 .text FDE matched by rustc 1.95.0 -C opt-level=3 -C overflow-checks=yes first-party rebuild; operand linked from an outside witness",
+   "source": {
+    "path": "research/work-items/RE-007-alt-visitor-description-witness/placed.bin",
+    "encoding": "binary",
+    "offset": 1975,
+    "body_sha256": "5c908d0d000466714ac6a7444d40fc22772926b50ba7dc7c0257ecfca7b4e998"
+   },
+   "evidence": "research/work-items/RE-007-alt-visitor-description-witness/comparison.json",
+   "relocations": null,
+   "prior_candidate": {
+    "id": "node115-fp-w3-exp-151-struct-usdclasstransferaction-445cea0",
+    "label": "serde Visitor::expecting (struct UsdClassTransferAction) (0x445cea0)",
+    "component": "action-wire",
+    "target": "node115",
+    "start": 71683744,
+    "end": 71683769,
+    "target_body_sha256": "5c908d0d000466714ac6a7444d40fc22772926b50ba7dc7c0257ecfca7b4e998",
+    "source": {
+     "path": "research/work-items/RE-001-node115-first-party-byte-census/bodies.bin",
+     "encoding": "binary",
+     "offset": 132249,
+     "body_sha256": "616bf99fdad7727e36bd7e18a31260a33660a73ce717bb8506a0abe9f2f78671"
+    },
+    "source_kind": "first-party clean-room rebuild",
+    "boundary_basis": "Exact node #115 .text FDE matched by rustc 1.95.0 -C opt-level=3 -C overflow-checks=yes first-party rebuild",
+    "evidence": "research/work-items/RE-001-node115-first-party-byte-census/census.json",
+    "relocations": {
+     "path": "research/work-items/RE-001-node115-first-party-byte-census/census.json",
+     "pointer": [
+      "records",
+      760,
+      "relocations"
+     ]
+    }
+   }
+  },
+  {
+   "id": "node115-fp-dbg-w1-action-wire-4464ad0",
+   "label": "action-wire Visitor::expecting(struct SystemUsdClassTransferAction) (0x4464ad0)",
+   "component": "action-wire",
+   "target": "node115",
+   "start": 71715536,
+   "end": 71715561,
+   "target_body_sha256": "7189e8647cd88d811b786fea3ebaf09f8edddc725e768452e38201140bc4600c",
+   "source_kind": "first-party clean-room rebuild",
+   "boundary_basis": "Exact node #115 .text FDE matched by pure-std rustc 1.95.0 Debug::fmt / Visitor::expecting Wave-1 clean-room rebuild (rodata anchored); operand linked from an outside witness",
+   "source": {
+    "path": "research/work-items/RE-007-alt-visitor-description-witness/placed.bin",
+    "encoding": "binary",
+    "offset": 5300,
+    "body_sha256": "7189e8647cd88d811b786fea3ebaf09f8edddc725e768452e38201140bc4600c"
+   },
+   "evidence": "research/work-items/RE-007-alt-visitor-description-witness/comparison.json",
+   "relocations": null,
+   "prior_candidate": {
+    "id": "node115-fp-dbg-w1-action-wire-4464ad0",
+    "label": "action-wire Visitor::expecting(struct SystemUsdClassTransferAction) (0x4464ad0)",
+    "component": "action-wire",
+    "target": "node115",
+    "start": 71715536,
+    "end": 71715561,
+    "target_body_sha256": "7189e8647cd88d811b786fea3ebaf09f8edddc725e768452e38201140bc4600c",
+    "source": {
+     "path": "research/work-items/RE-001-node115-first-party-debug-wave1-census/bodies.bin",
+     "encoding": "binary",
+     "offset": 845,
+     "body_sha256": "44b0f496ebb80ba3d2a0a33eca3eb2cb66d9638d7ec78a6775b15af051804008"
+    },
+    "source_kind": "first-party clean-room rebuild",
+    "boundary_basis": "Exact node #115 .text FDE matched by pure-std rustc 1.95.0 Debug::fmt / Visitor::expecting Wave-1 clean-room rebuild (rodata anchored)",
+    "evidence": "research/work-items/RE-001-node115-first-party-debug-wave1-census/windows.json",
+    "relocations": {
+     "path": "research/work-items/RE-001-node115-first-party-debug-wave1-census/windows.json",
+     "pointer": [
+      "windows",
+      395,
+      "relocations"
+     ]
+    }
+   }
+  },
+  {
+   "id": "node115-fp-w3-exp-134-struct-twapcancelaction-4684830",
+   "label": "serde Visitor::expecting (struct TwapCancelAction) (0x4684830)",
+   "component": "action-wire",
+   "target": "node115",
+   "start": 73943088,
+   "end": 73943113,
+   "target_body_sha256": "9c29936c027e6a92ae8f125a945dcb187693505ee8d767d53ee040454b7df70c",
+   "source_kind": "first-party clean-room rebuild",
+   "boundary_basis": "Exact node #115 .text FDE matched by rustc 1.95.0 -C opt-level=3 -C overflow-checks=yes first-party rebuild; operand linked from an outside witness",
+   "source": {
+    "path": "research/work-items/RE-007-alt-visitor-description-witness/placed.bin",
+    "encoding": "binary",
+    "offset": 1425,
+    "body_sha256": "9c29936c027e6a92ae8f125a945dcb187693505ee8d767d53ee040454b7df70c"
+   },
+   "evidence": "research/work-items/RE-007-alt-visitor-description-witness/comparison.json",
+   "relocations": null,
+   "prior_candidate": {
+    "id": "node115-fp-w3-exp-134-struct-twapcancelaction-4684830",
+    "label": "serde Visitor::expecting (struct TwapCancelAction) (0x4684830)",
+    "component": "action-wire",
+    "target": "node115",
+    "start": 73943088,
+    "end": 73943113,
+    "target_body_sha256": "9c29936c027e6a92ae8f125a945dcb187693505ee8d767d53ee040454b7df70c",
+    "source": {
+     "path": "research/work-items/RE-001-node115-first-party-byte-census/bodies.bin",
+     "encoding": "binary",
+     "offset": 130974,
+     "body_sha256": "4b553b88355adc3787862fa2404327409ef799fd8bb2f1109f3cbe54c84210d5"
+    },
+    "source_kind": "first-party clean-room rebuild",
+    "boundary_basis": "Exact node #115 .text FDE matched by rustc 1.95.0 -C opt-level=3 -C overflow-checks=yes first-party rebuild",
+    "evidence": "research/work-items/RE-001-node115-first-party-byte-census/census.json",
+    "relocations": {
+     "path": "research/work-items/RE-001-node115-first-party-byte-census/census.json",
+     "pointer": [
+      "records",
+      709,
+      "relocations"
+     ]
+    }
+   }
+  },
+  {
+   "id": "node115-fp-w3-exp-106-struct-schedulecancelaction-53d5bd0",
+   "label": "serde Visitor::expecting (struct ScheduleCancelAction) (0x53d5bd0)",
+   "component": "action-wire",
+   "target": "node115",
+   "start": 87907280,
+   "end": 87907305,
+   "target_body_sha256": "8ac1de21edec616434c2f11415561ddd355255ed065f29258af2ebf0599a2676",
+   "source": {
+    "path": "research/work-items/RE-010-i3912-action-wire-remaining-relocations/placed.bin",
+    "encoding": "binary",
+    "offset": 101464,
+    "length": 25,
+    "body_sha256": "8ac1de21edec616434c2f11415561ddd355255ed065f29258af2ebf0599a2676"
+   },
+   "source_kind": "first-party clean-room rebuild",
+   "boundary_basis": "Exact node #115 .text FDE matched by rustc 1.95.0 -C opt-level=3 -C overflow-checks=yes first-party rebuild",
+   "evidence": "research/work-items/RE-010-i3912-action-wire-remaining-relocations/comparison.json",
+   "prior_candidate": {
+    "evidence": "research/work-items/RE-001-node115-first-party-byte-census/census.json",
+    "source": {
+     "path": "research/work-items/RE-001-node115-first-party-byte-census/bodies.bin",
+     "encoding": "binary",
+     "offset": 128949,
+     "body_sha256": "7b4792d819befb87a3c021d353664af8ca06bf852c27fcbf0d4c82cc4da490bb"
+    },
+    "relocations": {
+     "path": "research/work-items/RE-001-node115-first-party-byte-census/census.json",
+     "pointer": [
+      "records",
+      628,
+      "relocations"
+     ]
+    }
+   }
+  },
+  {
+   "id": "node115-fp-w3-exp-134-struct-twapcancelaction-53d5c70",
+   "label": "serde Visitor::expecting (struct TwapCancelAction) (0x53d5c70)",
+   "component": "action-wire",
+   "target": "node115",
+   "start": 87907440,
+   "end": 87907465,
+   "target_body_sha256": "8e385742743fc5ce00e43ba72da99e901847d347396ff31cf5358d0e1b3f44a0",
+   "source_kind": "first-party clean-room rebuild",
+   "boundary_basis": "Exact node #115 .text FDE matched by rustc 1.95.0 -C opt-level=3 -C overflow-checks=yes first-party rebuild; operand linked from an outside witness",
+   "source": {
+    "path": "research/work-items/RE-007-alt-visitor-description-witness/placed.bin",
+    "encoding": "binary",
+    "offset": 1450,
+    "body_sha256": "8e385742743fc5ce00e43ba72da99e901847d347396ff31cf5358d0e1b3f44a0"
+   },
+   "evidence": "research/work-items/RE-007-alt-visitor-description-witness/comparison.json",
+   "relocations": null,
+   "prior_candidate": {
+    "id": "node115-fp-w3-exp-134-struct-twapcancelaction-53d5c70",
+    "label": "serde Visitor::expecting (struct TwapCancelAction) (0x53d5c70)",
+    "component": "action-wire",
+    "target": "node115",
+    "start": 87907440,
+    "end": 87907465,
+    "target_body_sha256": "8e385742743fc5ce00e43ba72da99e901847d347396ff31cf5358d0e1b3f44a0",
+    "source": {
+     "path": "research/work-items/RE-001-node115-first-party-byte-census/bodies.bin",
+     "encoding": "binary",
+     "offset": 130999,
+     "body_sha256": "4b553b88355adc3787862fa2404327409ef799fd8bb2f1109f3cbe54c84210d5"
+    },
+    "source_kind": "first-party clean-room rebuild",
+    "boundary_basis": "Exact node #115 .text FDE matched by rustc 1.95.0 -C opt-level=3 -C overflow-checks=yes first-party rebuild",
+    "evidence": "research/work-items/RE-001-node115-first-party-byte-census/census.json",
+    "relocations": {
+     "path": "research/work-items/RE-001-node115-first-party-byte-census/census.json",
+     "pointer": [
+      "records",
+      710,
+      "relocations"
+     ]
+    }
+   }
+  },
+  {
+   "id": "node115-fp-dbg-w1-action-wire-53d5d10",
+   "label": "action-wire Visitor::expecting(struct SystemUsdClassTransferAction) (0x53d5d10)",
+   "component": "action-wire",
+   "target": "node115",
+   "start": 87907600,
+   "end": 87907625,
+   "target_body_sha256": "92403e7d52570eb7a6b4fbde6255295084687ef7c8728afd3529e246aac1352f",
+   "source_kind": "first-party clean-room rebuild",
+   "boundary_basis": "Exact node #115 .text FDE matched by pure-std rustc 1.95.0 Debug::fmt / Visitor::expecting Wave-1 clean-room rebuild (rodata anchored); operand linked from an outside witness",
+   "source": {
+    "path": "research/work-items/RE-007-alt-visitor-description-witness/placed.bin",
+    "encoding": "binary",
+    "offset": 7325,
+    "body_sha256": "92403e7d52570eb7a6b4fbde6255295084687ef7c8728afd3529e246aac1352f"
+   },
+   "evidence": "research/work-items/RE-007-alt-visitor-description-witness/comparison.json",
+   "relocations": null,
+   "prior_candidate": {
+    "id": "node115-fp-dbg-w1-action-wire-53d5d10",
+    "label": "action-wire Visitor::expecting(struct SystemUsdClassTransferAction) (0x53d5d10)",
+    "component": "action-wire",
+    "target": "node115",
+    "start": 87907600,
+    "end": 87907625,
+    "target_body_sha256": "92403e7d52570eb7a6b4fbde6255295084687ef7c8728afd3529e246aac1352f",
+    "source": {
+     "path": "research/work-items/RE-001-node115-first-party-debug-wave1-census/bodies.bin",
+     "encoding": "binary",
+     "offset": 845,
+     "body_sha256": "44b0f496ebb80ba3d2a0a33eca3eb2cb66d9638d7ec78a6775b15af051804008"
+    },
+    "source_kind": "first-party clean-room rebuild",
+    "boundary_basis": "Exact node #115 .text FDE matched by pure-std rustc 1.95.0 Debug::fmt / Visitor::expecting Wave-1 clean-room rebuild (rodata anchored)",
+    "evidence": "research/work-items/RE-001-node115-first-party-debug-wave1-census/windows.json",
+    "relocations": {
+     "path": "research/work-items/RE-001-node115-first-party-debug-wave1-census/windows.json",
+     "pointer": [
+      "windows",
+      664,
+      "relocations"
+     ]
+    }
+   }
+  },
+  {
+   "id": "node115-fp-w3-exp-137-struct-twaporderaction-53d6470",
+   "label": "serde Visitor::expecting (struct TwapOrderAction) (0x53d6470)",
+   "component": "action-wire",
+   "target": "node115",
+   "start": 87909488,
+   "end": 87909513,
+   "target_body_sha256": "e8ae29b13fd59f029c73937ed6d2a7583def61d43056e8372313f30449d655ef",
+   "source_kind": "first-party clean-room rebuild",
+   "boundary_basis": "Exact node #115 .text FDE matched by rustc 1.95.0 -C opt-level=3 -C overflow-checks=yes first-party rebuild; operand linked from an outside witness",
+   "source": {
+    "path": "research/work-items/RE-007-alt-visitor-description-witness/placed.bin",
+    "encoding": "binary",
+    "offset": 1650,
+    "body_sha256": "e8ae29b13fd59f029c73937ed6d2a7583def61d43056e8372313f30449d655ef"
+   },
+   "evidence": "research/work-items/RE-007-alt-visitor-description-witness/comparison.json",
+   "relocations": null,
+   "prior_candidate": {
+    "id": "node115-fp-w3-exp-137-struct-twaporderaction-53d6470",
+    "label": "serde Visitor::expecting (struct TwapOrderAction) (0x53d6470)",
+    "component": "action-wire",
+    "target": "node115",
+    "start": 87909488,
+    "end": 87909513,
+    "target_body_sha256": "e8ae29b13fd59f029c73937ed6d2a7583def61d43056e8372313f30449d655ef",
+    "source": {
+     "path": "research/work-items/RE-001-node115-first-party-byte-census/bodies.bin",
+     "encoding": "binary",
+     "offset": 131224,
+     "body_sha256": "63e579e683694440701ce2bf57a5926a84fba589c5e8bff5164e08c42cfaa384"
+    },
+    "source_kind": "first-party clean-room rebuild",
+    "boundary_basis": "Exact node #115 .text FDE matched by rustc 1.95.0 -C opt-level=3 -C overflow-checks=yes first-party rebuild",
+    "evidence": "research/work-items/RE-001-node115-first-party-byte-census/census.json",
+    "relocations": {
+     "path": "research/work-items/RE-001-node115-first-party-byte-census/census.json",
+     "pointer": [
+      "records",
+      719,
+      "relocations"
+     ]
+    }
+   }
+  },
+  {
+   "id": "node115-fp-w3-exp-151-struct-usdclasstransferaction-5941f90",
+   "label": "serde Visitor::expecting (struct UsdClassTransferAction) (0x5941f90)",
+   "component": "action-wire",
+   "target": "node115",
+   "start": 93593488,
+   "end": 93593513,
+   "target_body_sha256": "daa4f146a1a586d0d5187ca531ef545729f0e27ad4327ed4f7cf1838f7750549",
+   "source_kind": "first-party clean-room rebuild",
+   "boundary_basis": "Exact node #115 .text FDE matched by rustc 1.95.0 -C opt-level=3 -C overflow-checks=yes first-party rebuild; operand linked from an outside witness",
+   "source": {
+    "path": "research/work-items/RE-007-alt-visitor-description-witness/placed.bin",
+    "encoding": "binary",
+    "offset": 2000,
+    "body_sha256": "daa4f146a1a586d0d5187ca531ef545729f0e27ad4327ed4f7cf1838f7750549"
+   },
+   "evidence": "research/work-items/RE-007-alt-visitor-description-witness/comparison.json",
+   "relocations": null,
+   "prior_candidate": {
+    "id": "node115-fp-w3-exp-151-struct-usdclasstransferaction-5941f90",
+    "label": "serde Visitor::expecting (struct UsdClassTransferAction) (0x5941f90)",
+    "component": "action-wire",
+    "target": "node115",
+    "start": 93593488,
+    "end": 93593513,
+    "target_body_sha256": "daa4f146a1a586d0d5187ca531ef545729f0e27ad4327ed4f7cf1838f7750549",
+    "source": {
+     "path": "research/work-items/RE-001-node115-first-party-byte-census/bodies.bin",
+     "encoding": "binary",
+     "offset": 132274,
+     "body_sha256": "616bf99fdad7727e36bd7e18a31260a33660a73ce717bb8506a0abe9f2f78671"
+    },
+    "source_kind": "first-party clean-room rebuild",
+    "boundary_basis": "Exact node #115 .text FDE matched by rustc 1.95.0 -C opt-level=3 -C overflow-checks=yes first-party rebuild",
+    "evidence": "research/work-items/RE-001-node115-first-party-byte-census/census.json",
+    "relocations": {
+     "path": "research/work-items/RE-001-node115-first-party-byte-census/census.json",
+     "pointer": [
+      "records",
+      761,
+      "relocations"
+     ]
+    }
+   }
+  }
+ ]
+}

@@ -49,10 +49,10 @@ These inventory counts describe available work, not completed components.
 | Components with full behavioral validation | 23/23 | 100.00% |
 | Components with full code/data identity | 1/23 | 4.35% |
 | Target .text bytes compared | 63,217,623/83,719,936 | 75.51084% |
-| Target .text bytes raw-equal | 60,691,521/83,719,936 | 72.49351% |
+| Target .text bytes raw-equal | 60,691,486/83,719,936 | 72.49347% |
 | Target .text bytes relocation-qualified | 63,081,128/83,719,936 | 75.34780% |
 | Whole-ELF bytes compared | 63,217,623/105,896,032 | 59.69782% |
-| Whole-ELF bytes raw-equal | 60,691,521/105,896,032 | 57.31237% |
+| Whole-ELF bytes raw-equal | 60,691,486/105,896,032 | 57.31233% |
 | First-party .text bytes compared | 17,000,550/83,719,936 | 20.30645% |
 | Indexed unwind starts with a comparison window at the same address | 121,350/135,313 | 89.68096% |
 | Component work areas with registered Rust paths | 23/23 | 100.00% |
@@ -107,7 +107,7 @@ Both complete source and target extents are authenticated. These candidates have
 
 ## Full target coverage
 
-Compared .text: 63,217,623/83,719,936 bytes (75.51084%). Raw-equal positions: 60,691,521/83,719,936 (72.49351%). Whole ELF reproduced: no.
+Compared .text: 63,217,623/83,719,936 bytes (75.51084%). Raw-equal positions: 60,691,486/83,719,936 (72.49347%). Whole ELF reproduced: no.
 
 Of 135,313 node #115 unwind-index entries, 121,350 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 18 compared windows that start elsewhere; their 63,187 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
@@ -97550,7 +97550,7 @@ Of 135,313 node #115 unwind-index entries, 121,350 start at the address of a com
 | [action-wire Visitor::expecting(struct CUserModifyAction) (0x4454c00)](../research/work-items/RE-007-alt-visitor-description-witness/comparison.json) | `0x4454c00..0x4454c19` | first-party clean-room rebuild | 25/25 (100.00%) |
 | [action-wire Visitor::expecting(struct ApproveAgentAction3) (0x4456310)](../research/work-items/RE-007-alt-visitor-description-witness/comparison.json) | `0x4456310..0x4456329` | first-party clean-room rebuild | 25/25 (100.00%) |
 | [action-wire Visitor::expecting(struct OutcomeDeployAction) (0x4456330)](../research/work-items/RE-007-alt-visitor-description-witness/comparison.json) | `0x4456330..0x4456349` | first-party clean-room rebuild | 25/25 (100.00%) |
-| [serde Visitor::expecting (struct ScheduleCancelAction) (0x4458150)](../research/work-items/RE-010-i3912-action-wire-remaining-relocations/comparison.json) | `0x4458150..0x4458169` | first-party clean-room rebuild | 25/25 (100.00%) |
+| [action-wire derived Expected::fmt (struct ScheduleCancelAction) (0x4458150)](../research/work-items/RE-005-node115-wire-high-payload-expecting/records.json) | `0x4458150..0x4458169` | first-party clean-room rebuild | 21/25 (84.00%) |
 | [action-wire action-wire struct visit_bytes [signatureChainId, hyperliquidChain, agentAddress, ... (5 total)] (0x4458ca0)](../research/work-items/RE-007-alt-serde-visitor-links/comparison.json) | `0x4458ca0..0x4458f81` | first-party clean-room rebuild | 733/737 (99.46%) |
 | [action-wire struct visit_bytes [signatureChainId, hyperliquidChain, agentAddress, ... (5 total)] (0x4458f90)](../research/work-items/RE-007-alt-serde-visitor-links/comparison.json) | `0x4458f90..0x445927f` | first-party clean-room rebuild | 747/751 (99.47%) |
 | [l1/action ApproveAgentAction fields (5f) RMP visit_str (0x4459280)](../research/work-items/RE-007-alt-serde-visitor-links/comparison.json) | `0x4459280..0x4459360` | first-party clean-room rebuild | 220/224 (98.21%) |
@@ -97559,7 +97559,7 @@ Of 135,313 node #115 unwind-index entries, 121,350 start at the address of a com
 | [ScheduleCancelAction::visit_bytes (JSON, time) (.text._ZN19fp_debug_w2_harness4m_1810bytes_json17hbbb7aeb4b11d33b8E)](../research/work-items/RE-007-alt-serde-visitor-links/comparison.json) | `0x445c310..0x445c3ac` | first-party rebuild | 153/156 (98.08%) |
 | [ScheduleCancelAction::visit_str (RMP, time) (.text._ZN19fp_debug_w2_harness4m_187str_rmp17hee4144ce672b3011E)](../research/work-items/RE-007-alt-serde-visitor-links/comparison.json) | `0x445c3b0..0x445c3e0` | first-party rebuild | 48/48 (100.00%) |
 | [action-wire Visitor::expecting(struct SystemSendAssetAction) (0x445c410)](../research/work-items/RE-007-alt-visitor-description-witness/comparison.json) | `0x445c410..0x445c429` | first-party clean-room rebuild | 25/25 (100.00%) |
-| [serde Visitor::expecting (struct UsdClassTransferAction) (0x445cea0)](../research/work-items/RE-007-alt-visitor-description-witness/comparison.json) | `0x445cea0..0x445ceb9` | first-party clean-room rebuild | 25/25 (100.00%) |
+| [action-wire derived Expected::fmt (struct UsdClassTransferAction) (0x445cea0)](../research/work-items/RE-005-node115-wire-high-payload-expecting/records.json) | `0x445cea0..0x445ceb9` | first-party clean-room rebuild | 21/25 (84.00%) |
 | [action-wire struct visit_bytes [destination, fromSubAccount, sourceDexOrSpot, ... (6 total)] (0x445ebd0)](../research/work-items/RE-007-alt-serde-visitor-links/comparison.json) | `0x445ebd0..0x445ef28` | first-party clean-room rebuild | 856/856 (100.00%) |
 | [action-wire action-wire struct visit_bytes [destination, fromSubAccount, sourceDexOrSpot, ... (6 total)] (0x445ef30)](../research/work-items/RE-007-alt-serde-visitor-links/comparison.json) | `0x445ef30..0x445f27a` | first-party clean-room rebuild | 842/842 (100.00%) |
 | [l1/action SendAssetInternalAction fields (6f) RMP visit_str (0x445f280)](../research/work-items/RE-007-alt-serde-visitor-links/comparison.json) | `0x445f280..0x445f3a9` | first-party clean-room rebuild | 297/297 (100.00%) |
@@ -97587,7 +97587,7 @@ Of 135,313 node #115 unwind-index entries, 121,350 start at the address of a com
 | [l1/action SendAssetCrossChainAction fields (11f) RMP visit_str (0x4463e30)](../research/work-items/RE-007-alt-serde-visitor-links/comparison.json) | `0x4463e30..0x4463ff3` | first-party clean-room rebuild | 447/451 (99.11%) |
 | [l1/action SendAssetCrossChainAction fields (11f) JSON visit_str (0x4464000)](../research/work-items/RE-007-alt-serde-visitor-links/comparison.json) | `0x4464000..0x44641dd` | first-party clean-room rebuild | 473/477 (99.16%) |
 | [serde Visitor::expecting (struct ConvertToMultiSigUserAction) (0x4464a90)](../research/work-items/RE-007-alt-visitor-description-witness/comparison.json) | `0x4464a90..0x4464aa9` | first-party clean-room rebuild | 25/25 (100.00%) |
-| [action-wire Visitor::expecting(struct SystemUsdClassTransferAction) (0x4464ad0)](../research/work-items/RE-007-alt-visitor-description-witness/comparison.json) | `0x4464ad0..0x4464ae9` | first-party clean-room rebuild | 25/25 (100.00%) |
+| [action-wire derived Expected::fmt (struct SystemUsdClassTransferAction) (0x4464ad0)](../research/work-items/RE-005-node115-wire-high-payload-expecting/records.json) | `0x4464ad0..0x4464ae9` | first-party clean-room rebuild | 21/25 (84.00%) |
 | [action-wire Visitor::expecting(struct SystemApproveBuilderFeeAction) (0x4464e10)](../research/work-items/RE-007-alt-visitor-description-witness/comparison.json) | `0x4464e10..0x4464e29` | first-party clean-room rebuild | 25/25 (100.00%) |
 | [action-wire action-wire enum visit_bytes [activate, deactivate] (0x44658b0)](../research/work-items/RE-007-alt-serde-visitor-links/comparison.json) | `0x44658b0..0x44659c8` | first-party clean-room rebuild | 276/280 (98.57%) |
 | [action-wire action-wire enum visit_bytes [activate, deactivate] (0x44659d0)](../research/work-items/RE-007-alt-serde-visitor-links/comparison.json) | `0x44659d0..0x4465af6` | first-party clean-room rebuild | 290/294 (98.64%) |
@@ -97967,7 +97967,7 @@ Of 135,313 node #115 unwind-index entries, 121,350 start at the address of a com
 | [Serializer generic instantiated for an Action payload (_ZN131_$LT$serde..private..ser..content..SerializeStructVariantAsMapValue$LT$M$GT$$u20$as$u20$serde_core..ser..SerializeStructVariant$GT$3end)](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x467e840..0x467ea78` | published-crate rebuild (reused for an additional target copy of the same compiled body) | 508/568 (89.44%) |
 | [Serializer generic instantiated for an Action payload (_ZN131_$LT$serde..private..ser..content..SerializeStructVariantAsMapValue$LT$M$GT$$u20$as$u20$serde_core..ser..SerializeStructVariant$GT$3end)](../research/work-items/RE-010-alt-action-serializers/comparison.json) | `0x467ea80..0x467ebf7` | published-crate rebuild (reused for an additional target copy of the same compiled body) | 333/375 (88.80%) |
 | [action-wire Visitor::expecting(struct SystemBoleAction) (0x4684810)](../research/work-items/RE-007-alt-visitor-description-witness/comparison.json) | `0x4684810..0x4684829` | first-party clean-room rebuild | 25/25 (100.00%) |
-| [serde Visitor::expecting (struct TwapCancelAction) (0x4684830)](../research/work-items/RE-007-alt-visitor-description-witness/comparison.json) | `0x4684830..0x4684849` | first-party clean-room rebuild | 25/25 (100.00%) |
+| [action-wire derived Expected::fmt (struct TwapCancelAction) (0x4684830)](../research/work-items/RE-005-node115-wire-high-payload-expecting/records.json) | `0x4684830..0x4684849` | first-party clean-room rebuild | 22/25 (88.00%) |
 | [Direct Deserialize for VoteGlobalAction](../research/work-items/RE-010-i3912-direct-action-decoders/comparison.json) | `0x4684ce0..0x4686dec` | first-party clean-room rebuild | 7,880/8,460 (93.14%) |
 | [Direct Deserialize for VoteGlobalAction](../research/work-items/RE-010-i3912-direct-action-decoders/comparison.json) | `0x4689590..0x468b55f` | first-party clean-room rebuild | 7,563/8,143 (92.88%) |
 | [action-wire action-wire struct visit_bytes [e, n, t, m] (0x468ba00) visit_bytes (0x468ba00)](../research/work-items/RE-007-alt-serde-visitor-links/comparison.json) | `0x468ba00..0x468bad5` | first-party clean-room rebuild | 213/213 (100.00%) |
@@ -99231,13 +99231,13 @@ Of 135,313 node #115 unwind-index entries, 121,350 start at the address of a com
 | [serde Visitor::expecting (struct SetReferrerAction) (0x53d5a30)](../research/work-items/RE-007-alt-visitor-description-witness/comparison.json) | `0x53d5a30..0x53d5a49` | first-party clean-room rebuild | 25/25 (100.00%) |
 | [action-wire Visitor::expecting(struct variant VoteGlobalAction::SetPerpDexDailyPxRange) (0x53d5b50)](../research/work-items/RE-005-i3912-action-wire-peer-relocations/comparison.json) | `0x53d5b50..0x53d5b69` | first-party clean-room rebuild | 25/25 (100.00%) |
 | [action-wire Visitor::expecting(struct variant SetBole::TestnetAction) (0x53d5b90)](../research/work-items/RE-005-i3912-action-wire-peer-relocations/comparison.json) | `0x53d5b90..0x53d5ba9` | first-party clean-room rebuild | 25/25 (100.00%) |
-| [serde Visitor::expecting (struct ScheduleCancelAction) (0x53d5bd0)](../research/work-items/RE-010-i3912-action-wire-remaining-relocations/comparison.json) | `0x53d5bd0..0x53d5be9` | first-party clean-room rebuild | 25/25 (100.00%) |
+| [action-wire derived Expected::fmt (struct ScheduleCancelAction) (0x53d5bd0)](../research/work-items/RE-005-node115-wire-high-payload-expecting/records.json) | `0x53d5bd0..0x53d5be9` | first-party clean-room rebuild | 21/25 (84.00%) |
 | [action-wire Visitor::expecting(struct variant VoteGlobalAction::SetOutcomeConstants) (0x53d5c30)](../research/work-items/RE-010-i3912-action-wire-remaining-relocations/comparison.json) | `0x53d5c30..0x53d5c49` | first-party clean-room rebuild | 25/25 (100.00%) |
-| [serde Visitor::expecting (struct TwapCancelAction) (0x53d5c70)](../research/work-items/RE-007-alt-visitor-description-witness/comparison.json) | `0x53d5c70..0x53d5c89` | first-party clean-room rebuild | 25/25 (100.00%) |
+| [action-wire derived Expected::fmt (struct TwapCancelAction) (0x53d5c70)](../research/work-items/RE-005-node115-wire-high-payload-expecting/records.json) | `0x53d5c70..0x53d5c89` | first-party clean-room rebuild | 21/25 (84.00%) |
 | [action-wire Visitor::expecting(struct variant VoteGlobalAction::SetHip3BackstopLiquidatorParams) (0x53d5cb0)](../research/work-items/RE-010-i3912-action-wire-remaining-relocations/comparison.json) | `0x53d5cb0..0x53d5cc9` | first-party clean-room rebuild | 25/25 (100.00%) |
 | [action-wire Visitor::expecting(struct variant SetBole::RateLimit) (0x53d5cd0)](../research/work-items/RE-010-i3912-action-wire-remaining-relocations/comparison.json) | `0x53d5cd0..0x53d5ce9` | first-party clean-room rebuild | 25/25 (100.00%) |
 | [action-wire Visitor::expecting(struct variant VoteGlobalAction::SetReserveAccumulator) (0x53d5cf0)](../research/work-items/RE-010-i3912-action-wire-remaining-relocations/comparison.json) | `0x53d5cf0..0x53d5d09` | first-party clean-room rebuild | 25/25 (100.00%) |
-| [action-wire Visitor::expecting(struct SystemUsdClassTransferAction) (0x53d5d10)](../research/work-items/RE-007-alt-visitor-description-witness/comparison.json) | `0x53d5d10..0x53d5d29` | first-party clean-room rebuild | 25/25 (100.00%) |
+| [action-wire derived Expected::fmt (struct SystemUsdClassTransferAction) (0x53d5d10)](../research/work-items/RE-005-node115-wire-high-payload-expecting/records.json) | `0x53d5d10..0x53d5d29` | first-party clean-room rebuild | 21/25 (84.00%) |
 | [action-wire Visitor::expecting(struct variant SetBole::BackstopLiquidatorTokenParams) (0x53d5d30)](../research/work-items/RE-005-i3912-action-wire-peer-relocations/comparison.json) | `0x53d5d30..0x53d5d49` | first-party clean-room rebuild | 25/25 (100.00%) |
 | [action-wire Visitor::expecting(struct SystemApproveBuilderFeeAction) (0x53d5d50)](../research/work-items/RE-007-alt-visitor-description-witness/comparison.json) | `0x53d5d50..0x53d5d69` | first-party clean-room rebuild | 25/25 (100.00%) |
 | [action-wire Visitor::expecting(struct SetGlobalAction) (0x53d5db0)](../research/work-items/RE-007-alt-visitor-description-witness/comparison.json) | `0x53d5db0..0x53d5dc9` | first-party clean-room rebuild | 25/25 (100.00%) |
@@ -99259,7 +99259,7 @@ Of 135,313 node #115 unwind-index entries, 121,350 start at the address of a com
 | [action-wire Visitor::expecting(struct GasAuctionChangeParams) (0x53d63f0)](../research/work-items/RE-007-alt-visitor-description-witness/comparison.json) | `0x53d63f0..0x53d6409` | first-party clean-room rebuild | 25/25 (100.00%) |
 | [action-wire Visitor::expecting(struct variant VoteGlobalAction::EnableQuoteToken) (0x53d6410)](../research/work-items/RE-010-i3912-action-wire-remaining-relocations/comparison.json) | `0x53d6410..0x53d6429` | first-party clean-room rebuild | 25/25 (100.00%) |
 | [action-wire Visitor::expecting(tuple variant VoteGlobalAction::DeployGasAuctionChange) (0x53d6450)](../research/work-items/RE-010-i3912-action-wire-remaining-relocations/comparison.json) | `0x53d6450..0x53d6469` | first-party clean-room rebuild | 25/25 (100.00%) |
-| [serde Visitor::expecting (struct TwapOrderAction) (0x53d6470)](../research/work-items/RE-007-alt-visitor-description-witness/comparison.json) | `0x53d6470..0x53d6489` | first-party clean-room rebuild | 25/25 (100.00%) |
+| [action-wire derived Expected::fmt (struct TwapOrderAction) (0x53d6470)](../research/work-items/RE-005-node115-wire-high-payload-expecting/records.json) | `0x53d6470..0x53d6489` | first-party clean-room rebuild | 21/25 (84.00%) |
 | [action-wire Visitor::expecting(struct variant VoteGlobalAction::SetCoreWriterActionEnabled) (0x53d6490)](../research/work-items/RE-010-i3912-action-wire-remaining-relocations/comparison.json) | `0x53d6490..0x53d64a9` | first-party clean-room rebuild | 25/25 (100.00%) |
 | [action-wire Visitor::expecting(struct variant VoteGlobalAction::ModifyNonCirculatingSupply) (0x53d64f0)](../research/work-items/RE-010-i3912-action-wire-remaining-relocations/comparison.json) | `0x53d64f0..0x53d6509` | first-party clean-room rebuild | 25/25 (100.00%) |
 | [action-wire Visitor::expecting(struct variant VoteGlobalAction::SetEvmPrecompileEnabled) (0x53d6510)](../research/work-items/RE-010-i3912-action-wire-remaining-relocations/comparison.json) | `0x53d6510..0x53d6529` | first-party clean-room rebuild | 25/25 (100.00%) |
@@ -99519,7 +99519,7 @@ Of 135,313 node #115 unwind-index entries, 121,350 start at the address of a com
 | [serde Visitor::expecting (struct OrderAction) (0x5941e10)](../research/work-items/RE-007-alt-visitor-description-witness/comparison.json) | `0x5941e10..0x5941e29` | first-party clean-room rebuild | 25/25 (100.00%) |
 | [serde Visitor::expecting (struct ApproveBuilderFeeAction) (0x5941e50)](../research/work-items/RE-007-alt-visitor-description-witness/comparison.json) | `0x5941e50..0x5941e69` | first-party clean-room rebuild | 25/25 (100.00%) |
 | [action-wire Visitor::expecting(struct CUserModifyAction) (0x5941f30)](../research/work-items/RE-007-alt-visitor-description-witness/comparison.json) | `0x5941f30..0x5941f49` | first-party clean-room rebuild | 25/25 (100.00%) |
-| [serde Visitor::expecting (struct UsdClassTransferAction) (0x5941f90)](../research/work-items/RE-007-alt-visitor-description-witness/comparison.json) | `0x5941f90..0x5941fa9` | first-party clean-room rebuild | 25/25 (100.00%) |
+| [action-wire derived Expected::fmt (struct UsdClassTransferAction) (0x5941f90)](../research/work-items/RE-005-node115-wire-high-payload-expecting/records.json) | `0x5941f90..0x5941fa9` | first-party clean-room rebuild | 21/25 (84.00%) |
 | [serde/rmp-serde/serde_json direct generic instance (_ZN46_$LT$T$u20$as$u20$serde_core..de..Expected$GT$3fmt17h6a5fb6863e14b67fE)](../research/work-items/RE-010-i3912-direct-action-decoders/comparison.json) | `0x5942090..0x59420a9` | published-crate rebuild (reused for an additional target copy of the same compiled body) | 22/25 (88.00%) |
 | [serde Visitor::expecting (struct SendAssetAction) (0x59420f0)](../research/work-items/RE-007-alt-visitor-description-witness/comparison.json) | `0x59420f0..0x5942109` | first-party clean-room rebuild | 25/25 (100.00%) |
 | [action-wire Visitor::expecting(struct UserDexAbstractionAction) (0x5942290)](../research/work-items/RE-007-alt-visitor-description-witness/comparison.json) | `0x5942290..0x59422a9` | first-party clean-room rebuild | 25/25 (100.00%) |
