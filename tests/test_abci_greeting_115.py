@@ -291,5 +291,26 @@ class GreetingEvidenceTests(unittest.TestCase):
         self.assertEqual((loc['file_name'], loc['line'], loc['column']), ('l1/src/abci/state.rs', 123, 37))
 
 
+class ExactIntModelTest(unittest.TestCase):
+    """Native value/bucket fields hold exact ints, not int subclasses or bool."""
+
+    def test_exact_int_inputs_rejected_for_subclasses(self):
+        class Invented(int):
+            pass
+
+        maximum = (1 << 64) - 1
+        for bad in (Invented(64), True):
+            with self.assertRaises(ValueError):
+                m.unsigned_model(bad, 251, 65536, 32, [251, 252, 253])
+            with self.assertRaises(ValueError):
+                m.bucket_model(bad, 0, 11, maximum)
+            with self.assertRaises(ValueError):
+                m.bucket_model(12, bad, 11, maximum)
+            with self.assertRaises(ValueError):
+                m.bucket_model(12, 0, bad, maximum)
+        self.assertEqual(m.unsigned_model(250, 251, 65536, 32, [251, 252, 253]).hex(), 'fa')
+        self.assertEqual(m.bucket_model(12, 0, 11, maximum), (12, 1))
+
+
 if __name__ == '__main__':
     unittest.main()
