@@ -156,5 +156,22 @@ class LoopTests(unittest.TestCase):
         self.assertIn("pc=0000000005f6b520..0000000005f6b581", frames)
 
 
+class IndexedCallCountShape(unittest.TestCase):
+    def test_count_deleted_mid_loop_refuses(self):
+        calls = []
+
+        def callee(obj, a, b, c, flag, index):
+            calls.append(index)
+            del obj["count"]
+
+        with self.assertRaises(ValueError):
+            subject.indexed_call_loop(
+                {"count": 3}, "a", "b", "c", 0, callee)
+        self.assertEqual(calls, [0])
+        with self.assertRaises(ValueError):
+            subject.indexed_call_loop(
+                ["count"], "a", "b", "c", 0, recorder([]))
+
+
 if __name__ == "__main__":
     unittest.main()

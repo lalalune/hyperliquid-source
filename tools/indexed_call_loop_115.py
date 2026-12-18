@@ -58,18 +58,29 @@ def _signed32(value):
     return value - (1 << 32) if value >= (1 << 31) else value
 
 
+def _count(obj):
+    # The +0x54 field is re-read after every call, so the shape
+    # check must hold on every read: a callee that deletes the
+    # field (or swaps in a non-dict spelling) refuses with the
+    # same ValueError as a missing count at entry, not a KeyError
+    # or TypeError after calls have already been made.
+    if type(obj) is not dict or "count" not in obj:
+        raise ValueError("obj must carry 'count' (field at +0x54)")
+    return _signed32(obj["count"])
+
+
 def indexed_call_loop(obj, a, b, c, flag, callee):
     """Run the driver. Returns None; the callee records the calls."""
-    if "count" not in obj:
+    if type(obj) is not dict or "count" not in obj:
         raise ValueError("obj must carry 'count' (field at +0x54)")
     # movzbl %r8b at entry: the flag byte is read before the count
     # check, so a malformed flag refuses even on the no-call arm.
     flag = _exact_int(flag, "flag") & 0xFF
-    if _signed32(obj["count"]) <= 0:
+    if _count(obj) <= 0:
         return None
     index = 0
     while True:
         callee(obj, a, b, c, flag, index)
         index += 1
-        if not (_signed32(obj["count"]) > index):
+        if not (_count(obj) > index):
             return None
