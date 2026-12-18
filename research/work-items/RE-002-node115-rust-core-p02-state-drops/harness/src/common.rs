@@ -100,3 +100,7 @@ pub fn vdrop<T>() { keep::<Vec<T>>(); keep::<Option<Vec<T>>>(); keep::<S2<u64, V
 pub fn pk<T>() { keep::<Pk<T>>(); keep::<IntoIter<T>>(); keep::<T>(); keep::<OO<T>>(); black_box(<IntoIter<T> as Iterator>::next as *const ()); }
 pub fn json(s: &str) { black_box(serde_json::from_str::<serde_json::Value>(s).is_ok()); black_box(serde_json::from_str::<Vec<String>>(s).is_ok()); }
 
+/// Seven-way record enum; the two-vector variant carries the niche (first word).
+pub enum Ac2 { A, B, C, D(Vec<W<2>>), E(Option<Vec<u32>>), F(Vec<W<7>>, Option<Vec<H>>), G(Str) }
+/// The seven-way enum or a string map, tagged with the next free niche value.
+pub enum Ac { A(Ac2), B(L1<Str, Str>) }

@@ -113,6 +113,7 @@ def match(paths):
             for va in by[len(body)]:
                 rows, why = lk.fields(body, rels, va)
                 if rows is None: continue
+                lk.ctx = {(id(ob), ob.sym[k][2]): va - ob.sym[k][3]}
                 res = []
                 for r, s, t, slot in rows:
                     oc, dt = lk.resolve(ob, s, t, slot, 0, r["addend"])

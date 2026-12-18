@@ -1,5 +1,5 @@
 RE-002 node 115 state-record drop glue: raw log (the captured binary is read, never executed)
-2026-12-17T23:31:08Z
+2026-12-18T00:19:04Z
 
 $ rustc +1.95.0 -vV
 rustc 1.95.0 (59807616e 2026-04-14)
@@ -15,20 +15,20 @@ a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node
 
 $ python3 research/work-items/RE-002-node115-rust-core-p02-state-drops/packet.py --build --match --verify
    Compiling p02_state_drops v0.0.0 (./research/work-items/RE-002-node115-rust-core-p02-state-drops/harness)
-    Finished `release` profile [optimized] target(s) in 42.78s
+    Finished `release` profile [optimized] target(s) in 22.58s
    Compiling p02_state_drops v0.0.0 (./research/work-items/RE-002-node115-rust-core-p02-state-drops/harness)
-    Finished `cgu1` profile [optimized] target(s) in 30.92s
+    Finished `cgu1` profile [optimized] target(s) in 26.98s
    Compiling p02_state_drops v0.0.0 (./research/work-items/RE-002-node115-rust-core-p02-state-drops/harness)
-    Finished `cgu8` profile [optimized] target(s) in 35.16s
+    Finished `cgu8` profile [optimized] target(s) in 38.66s
    Compiling p02_state_drops v0.0.0 (./research/work-items/RE-002-node115-rust-core-p02-state-drops/harness)
-    Finished `cgu64` profile [optimized] target(s) in 41.08s
+    Finished `cgu64` profile [optimized] target(s) in 42.71s
 {
- "windows": 171,
- "bytes": 40488,
- "raw_equal_bytes": 36370,
+ "windows": 161,
+ "bytes": 33380,
+ "raw_equal_bytes": 29616,
  "every_reference_equal": {
-  "windows": 90,
-  "bytes": 21634
+  "windows": 80,
+  "bytes": 14526
  },
  "some_callee_not_reproduced": {
   "windows": 81,
@@ -36,10 +36,10 @@ $ python3 research/work-items/RE-002-node115-rust-core-p02-state-drops/packet.py
  },
  "rejected_addresses": {
   "every_candidate_contradicted": 0,
-  "callee_not_reproduced_outside_allocation": 67
+  "callee_not_reproduced_outside_allocation": 42
  }
 }
-windows 171 bytes 40488 raw-equal 36370 corrupted copies rejected 171
+windows 161 bytes 33380 raw-equal 29616 corrupted copies rejected 161
 
 $ python3 research/work-items/RE-002-node115-rust-core-p02-state-drops/packet.py --list
 0x1881140 75 64 equal peek core::ptr::drop_in_place<(u64,S3<alloc::vec::Vec<u8>,L1<[u64; 4],u64>,u64>)>
@@ -48,7 +48,7 @@ $ python3 research/work-items/RE-002-node115-rust-core-p02-state-drops/packet.py
 0x18a3a20 276 250 open records core::ptr::drop_in_place<S2<L1<Q<u64>,[u64; 3]>,L1<u64,[u32; 3]>>> 
     0x2441210 callee alloc::collections::btree::map::IntoIter<K,V,A>::dying_next: 769 bytes differ 
     0x2470e10 callee <alloc::collections::btree::map::BTreeMap<K,V,A> as core::ops::drop::Drop>::drop: length 849 vs 845
-0x18a4c60 488 458 equal peeked core::ptr::drop_in_place<S3<L1<Q<[u8; 20]>,u64>,L1<Q<u64>,u64>,alloc::collections::btree::set::BTreeSet<Q<[u8; 20]>>>>
+0x18a43f0 290 264 equal enums core::ptr::drop_in_place<Ac>
 0x18a60e0 216 195 equal peeked core::ptr::drop_in_place<S3<core::option::Option<u64>,L1<[u8; 20],[u64; 2]>,alloc::collections::btree::set::BTreeSet<Q<[u8; 20]>>>>
 0x18a92f0 316 257 open records core::ptr::drop_in_place<F2> 
     0x2474750 callee <alloc::collections::btree::map::BTreeMap<K,V,A> as core::ops::drop::Drop>::drop: length 273 vs 257 
@@ -96,7 +96,6 @@ $ python3 research/work-items/RE-002-node115-rust-core-p02-state-drops/packet.py
     0x2825bf0 callee <alloc::vec::into_iter::IntoIter<T,A> as core::ops::drop::Drop>::drop: length 417 vs 1030
 0x1c5dbf0 240 207 open peeked core::ptr::drop_in_place<core::iter::adapters::peekable::Peekable<alloc::vec::into_iter::IntoIter<(u64,S3<core::option::Option<u64>,[u64; 5],L1<[u64; 6],S2<L1<Q 
     0x24822a0 callee <alloc::collections::btree::map::IntoIter<K,V,A> as core::ops::drop::Drop>::drop: length 1871 vs 1829
-0x1c5e4d0 488 458 equal peeked core::ptr::drop_in_place<S3<L1<Q<[u8; 20]>,u64>,L1<Q<u64>,u64>,alloc::collections::btree::set::BTreeSet<Q<[u8; 20]>>>>
 0x1c5f0d0 216 195 equal peeked core::ptr::drop_in_place<S3<core::option::Option<u64>,L1<[u8; 20],[u64; 2]>,alloc::collections::btree::set::BTreeSet<Q<[u8; 20]>>>>
 0x1c5faf0 207 166 open plain core::ptr::drop_in_place<F<X<27_usize,1_u32>>> 
     0x2474750 callee <alloc::collections::btree::map::BTreeMap<K,V,A> as core::ops::drop::Drop>::drop: length 273 vs 206 
@@ -124,7 +123,7 @@ $ python3 research/work-items/RE-002-node115-rust-core-p02-state-drops/packet.py
 0x1db19d0 276 250 open records core::ptr::drop_in_place<S2<L1<Q<u64>,[u64; 3]>,L1<u64,[u32; 3]>>> 
     0x2441210 callee alloc::collections::btree::map::IntoIter<K,V,A>::dying_next: 769 bytes differ 
     0x2470e10 callee <alloc::collections::btree::map::BTreeMap<K,V,A> as core::ops::drop::Drop>::drop: length 849 vs 845
-0x1db2a80 488 458 equal peeked core::ptr::drop_in_place<S3<L1<Q<[u8; 20]>,u64>,L1<Q<u64>,u64>,alloc::collections::btree::set::BTreeSet<Q<[u8; 20]>>>>
+0x1db2410 290 264 equal enums core::ptr::drop_in_place<Ac>
 0x1db3b50 216 195 equal peeked core::ptr::drop_in_place<S3<core::option::Option<u64>,L1<[u8; 20],[u64; 2]>,alloc::collections::btree::set::BTreeSet<Q<[u8; 20]>>>>
 0x1db6b20 316 257 open records core::ptr::drop_in_place<F2> 
     0x2474750 callee <alloc::collections::btree::map::BTreeMap<K,V,A> as core::ops::drop::Drop>::drop: length 273 vs 257 
@@ -154,12 +153,10 @@ $ python3 research/work-items/RE-002-node115-rust-core-p02-state-drops/packet.py
     0x2311360 callee <N<_,_> as core::ops::drop::Drop>::drop: length 157 vs 24
 0x242cf00 131 119 open records core::ptr::drop_in_place<alloc::vec::Vec<S2<alloc::vec::Vec<u8>,S3<alloc::vec::Vec<u8>,alloc::vec::Vec<alloc::vec::Vec<u8>>,core::option::Option<alloc::vec::Vec 
     0x2311360 callee core::ptr::drop_in_place<S3<alloc::vec::Vec<u8>,alloc::vec::Vec<alloc::ve: length 157 vs 167
-0x2438ba0 488 460 equal peeked core::ptr::drop_in_place<S3<L1<Q<[u8; 20]>,u64>,L1<Q<u64>,u64>,alloc::collections::btree::set::BTreeSet<Q<[u8; 20]>>>>
 0x24aba90 75 63 equal peek core::ptr::drop_in_place<(u64,S3<alloc::vec::Vec<u8>,L1<[u64; 4],u64>,u64>)>
 0x24b0330 362 334 equal peeked core::ptr::drop_in_place<([u64; 6],S2<L1<Q<[u8; 20]>,[u64; 9]>,L1<Q<[u8; 20]>,[u64; 9]>>)>
 0x24b26a0 196 177 open peeked core::ptr::drop_in_place<(u64,S3<core::option::Option<u64>,[u64; 5],L1<[u64; 6],S2<L1<Q<[u8; 20]>,[u64; 9]>,L1<Q<[u8; 20]>,[u64; 9]>>>>)> 
     0x24822a0 callee <alloc::collections::btree::map::IntoIter<K,V,A> as core::ops::drop::Drop>::drop: length 1871 vs 1829
-0x24b67c0 488 454 equal peeked core::ptr::drop_in_place<(u64,S3<L1<Q<[u8; 20]>,u64>,L1<Q<u64>,u64>,alloc::collections::btree::set::BTreeSet<Q<[u8; 20]>>>)>
 0x26ad110 196 176 open records core::ptr::drop_in_place<S2<[u64; 7],L1<[u64; 6],S2<L1<Q<[u8; 20]>,[u64; 9]>,L1<Q<[u8; 20]>,[u64; 9]>>>>> 
     0x24822a0 callee <alloc::collections::btree::map::IntoIter<K,V,A> as core::ops::drop::Drop>::drop: length 1871 vs 1829
 0x26b1f80 279 245 open records core::ptr::drop_in_place<S2<X<28_usize,20_u32>,core::option::Option<alloc::vec::Vec<Log>>>> 
@@ -167,24 +164,26 @@ $ python3 research/work-items/RE-002-node115-rust-core-p02-state-drops/packet.py
 0x26b20a0 276 248 open records core::ptr::drop_in_place<S2<L1<Q<u64>,[u64; 3]>,L1<u64,[u32; 3]>>> 
     0x2441210 callee alloc::collections::btree::map::IntoIter<K,V,A>::dying_next: 769 bytes differ 
     0x2470e10 callee <alloc::collections::btree::map::BTreeMap<K,V,A> as core::ops::drop::Drop>::drop: length 849 vs 845
+0x26b2ba0 290 262 equal enums core::ptr::drop_in_place<Ac>
 0x26b4730 216 192 equal peeked core::ptr::drop_in_place<S3<core::option::Option<u64>,L1<[u8; 20],[u64; 2]>,alloc::collections::btree::set::BTreeSet<Q<[u8; 20]>>>>
-0x26b6690 488 454 equal peeked core::ptr::drop_in_place<(u64,S3<L1<Q<[u8; 20]>,u64>,L1<Q<u64>,u64>,alloc::collections::btree::set::BTreeSet<Q<[u8; 20]>>>)>
 0x27773e0 75 63 equal peek core::ptr::drop_in_place<(u64,S3<alloc::vec::Vec<u8>,L1<[u64; 4],u64>,u64>)>
 0x277c8e0 362 334 equal peeked core::ptr::drop_in_place<([u64; 6],S2<L1<Q<[u8; 20]>,[u64; 9]>,L1<Q<[u8; 20]>,[u64; 9]>>)>
 0x277dd00 196 176 open peeked core::ptr::drop_in_place<(u64,S3<core::option::Option<u64>,[u64; 5],L1<[u64; 6],S2<L1<Q<[u8; 20]>,[u64; 9]>,L1<Q<[u8; 20]>,[u64; 9]>>>>)> 
     0x24822a0 callee <alloc::collections::btree::map::IntoIter<K,V,A> as core::ops::drop::Drop>::drop: length 1871 vs 1829
-0x2783e50 488 454 equal peeked core::ptr::drop_in_place<(u64,S3<L1<Q<[u8; 20]>,u64>,L1<Q<u64>,u64>,alloc::collections::btree::set::BTreeSet<Q<[u8; 20]>>>)>
+0x27814c0 290 262 equal enums core::ptr::drop_in_place<Ac>
 0x28253c0 156 148 equal plain <alloc::vec::into_iter::IntoIter<T,A> as core::ops::drop::Drop>::drop
 0x2829aa0 256 228 equal peek <alloc::vec::into_iter::IntoIter<T,A> as core::ops::drop::Drop>::drop
 0x2930a60 196 176 open records core::ptr::drop_in_place<S2<[u64; 7],L1<[u64; 6],S2<L1<Q<[u8; 20]>,[u64; 9]>,L1<Q<[u8; 20]>,[u64; 9]>>>>> 
     0x24822a0 callee <alloc::collections::btree::map::IntoIter<K,V,A> as core::ops::drop::Drop>::drop: length 1871 vs 1829
+0x2abb030 290 262 equal enums core::ptr::drop_in_place<Ac>
 0x2abd970 216 192 equal peeked core::ptr::drop_in_place<S3<core::option::Option<u64>,L1<[u8; 20],[u64; 2]>,alloc::collections::btree::set::BTreeSet<Q<[u8; 20]>>>>
 0x2ca1810 216 192 equal peeked core::ptr::drop_in_place<S3<core::option::Option<u64>,L1<[u8; 20],[u64; 2]>,alloc::collections::btree::set::BTreeSet<Q<[u8; 20]>>>>
 0x2ddd210 99 91 open plain core::ptr::drop_in_place<alloc::vec::Vec<S2<u64,N<9_usize,8_u32>>>> 
     0x2311360 callee <N<_,_> as core::ops::drop::Drop>::drop: length 157 vs 24
 0x2ddf240 131 119 open records core::ptr::drop_in_place<alloc::vec::Vec<S2<alloc::vec::Vec<u8>,S3<alloc::vec::Vec<u8>,alloc::vec::Vec<alloc::vec::Vec<u8>>,core::option::Option<alloc::vec::Vec 
     0x2311360 callee core::ptr::drop_in_place<S3<alloc::vec::Vec<u8>,alloc::vec::Vec<alloc::ve: length 157 vs 167
-0x302d1f0 488 458 equal peeked core::ptr::drop_in_place<S3<L1<Q<[u8; 20]>,u64>,L1<Q<u64>,u64>,alloc::collections::btree::set::BTreeSet<Q<[u8; 20]>>>>
+0x2dfdb10 290 262 equal enums core::ptr::drop_in_place<Ac>
+0x302cb40 290 263 equal enums core::ptr::drop_in_place<Ac>
 0x3031920 316 255 open records core::ptr::drop_in_place<F2> 
     0x39337c0 callee <alloc::collections::btree::map::BTreeMap<K,V,A> as core::ops::drop::Drop>::drop: length 273 vs 257 
     0x458bc60 callee <alloc::collections::vec_deque::VecDeque<T,A> as core::ops::drop::Drop>::drop: length 333 vs 307
@@ -210,24 +209,21 @@ $ python3 research/work-items/RE-002-node115-rust-core-p02-state-drops/packet.py
 0x34ab3e0 358 312 open peeked core::ptr::drop_in_place<core::iter::adapters::peekable::Peekable<alloc::vec::into_iter::IntoIter<([u64; 3],L1<S2<Bytes,u64>,Cb>)>>> 
     0x3938810 callee <alloc::collections::btree::map::IntoIter<K,V,A> as core::ops::drop::Drop>::drop: 4 bytes differ 
     0x452d3a0 callee core::ptr::drop_in_place<[(S2<Bytes,u64>,C: 4 bytes differ
-0x34ad340 488 458 equal peeked core::ptr::drop_in_place<S3<L1<Q<[u8; 20]>,u64>,L1<Q<u64>,u64>,alloc::collections::btree::set::BTreeSet<Q<[u8; 20]>>>>
 0x34ae9b0 207 165 open plain core::ptr::drop_in_place<F<X<27_usize,1_u32>>> 
     0x39337c0 callee <alloc::collections::btree::map::BTreeMap<K,V,A> as core::ops::drop::Drop>::drop: length 273 vs 206 
     0x458bc60 callee <alloc::collections::vec_deque::VecDeque<T,A> as core::ops::drop::Drop>::drop: length 333 vs 313
 0x34aea80 207 165 open plain core::ptr::drop_in_place<F<X<27_usize,1_u32>>> 
     0x39337c0 callee <alloc::collections::btree::map::BTreeMap<K,V,A> as core::ops::drop::Drop>::drop: length 273 vs 206 
     0x458bc60 callee <alloc::collections::vec_deque::VecDeque<T,A> as core::ops::drop::Drop>::drop: length 333 vs 313
-0x36de6d0 488 458 equal peeked core::ptr::drop_in_place<S3<L1<Q<[u8; 20]>,u64>,L1<Q<u64>,u64>,alloc::collections::btree::set::BTreeSet<Q<[u8; 20]>>>>
-0x38fb190 488 462 equal peeked core::ptr::drop_in_place<S3<L1<Q<[u8; 20]>,u64>,L1<Q<u64>,u64>,alloc::collections::btree::set::BTreeSet<Q<[u8; 20]>>>>
-0x3d0fa90 488 454 equal peeked core::ptr::drop_in_place<S3<L1<Q<[u8; 20]>,u64>,L1<Q<u64>,u64>,alloc::collections::btree::set::BTreeSet<Q<[u8; 20]>>>>
-0x3d5bc20 488 454 equal peeked core::ptr::drop_in_place<(u64,S3<L1<Q<[u8; 20]>,u64>,L1<Q<u64>,u64>,alloc::collections::btree::set::BTreeSet<Q<[u8; 20]>>>)>
+0x3d0f7d0 290 263 equal enums core::ptr::drop_in_place<Ac>
+0x3d59fe0 290 263 equal enums core::ptr::drop_in_place<Ac>
 0x3d647d0 156 148 equal plain <alloc::vec::into_iter::IntoIter<T,A> as core::ops::drop::Drop>::drop
 0x3d83940 76 68 equal plain core::ptr::drop_in_place<core::option::Option<E1<8_usize,2_usize>>>
 0x3d916f0 279 245 open records core::ptr::drop_in_place<S2<X<28_usize,20_u32>,core::option::Option<alloc::vec::Vec<Log>>>> 
     0x3d8e650 callee <X<_,_> as core::ops::drop::Drop>::drop: length 637 vs 25
-0x3d95e10 488 454 equal peeked core::ptr::drop_in_place<(u64,S3<L1<Q<[u8; 20]>,u64>,L1<Q<u64>,u64>,alloc::collections::btree::set::BTreeSet<Q<[u8; 20]>>>)>
+0x3d92530 290 263 equal enums core::ptr::drop_in_place<Ac>
 0x3da5540 107 103 equal outcomes <alloc::vec::Vec<T,A> as core::ops::drop::Drop>::drop
-0x3f3fe00 488 454 equal peeked core::ptr::drop_in_place<S3<L1<Q<[u8; 20]>,u64>,L1<Q<u64>,u64>,alloc::collections::btree::set::BTreeSet<Q<[u8; 20]>>>>
+0x3f3f800 290 263 equal enums core::ptr::drop_in_place<Ac>
 0x3f441d0 316 254 open records core::ptr::drop_in_place<F2> 
     0x39337c0 callee <alloc::collections::btree::map::BTreeMap<K,V,A> as core::ops::drop::Drop>::drop: length 273 vs 257 
     0x458bc60 callee <alloc::collections::vec_deque::VecDeque<T,A> as core::ops::drop::Drop>::drop: length 333 vs 307
@@ -236,12 +232,11 @@ $ python3 research/work-items/RE-002-node115-rust-core-p02-state-drops/packet.py
     0x458bc60 callee <alloc::collections::vec_deque::VecDeque<T,A> as core::ops::drop::Drop>::drop: length 333 vs 307
 0x4230ff0 76 68 equal plain core::ptr::drop_in_place<core::option::Option<E1<8_usize,2_usize>>>
 0x4234100 65 57 equal outcomes core::ptr::drop_in_place<S2<E1<8_usize,2_usize>,[u64; 16]>>
-0x45365f0 488 454 equal peeked core::ptr::drop_in_place<(u64,S3<L1<Q<[u8; 20]>,u64>,L1<Q<u64>,u64>,alloc::collections::btree::set::BTreeSet<Q<[u8; 20]>>>)>
 0x4855c50 75 64 equal peek core::ptr::drop_in_place<(u64,S3<alloc::vec::Vec<u8>,L1<[u64; 4],u64>,u64>)>
 0x4877de0 276 250 open records core::ptr::drop_in_place<S2<L1<Q<u64>,[u64; 3]>,L1<u64,[u32; 3]>>> 
     0x51df460 callee alloc::collections::btree::map::IntoIter<K,V,A>::dying_next: 768 bytes differ 
     0x5244c40 callee <alloc::collections::btree::map::BTreeMap<K,V,A> as core::ops::drop::Drop>::drop: length 849 vs 845
-0x4878d60 488 458 equal peeked core::ptr::drop_in_place<S3<L1<Q<[u8; 20]>,u64>,L1<Q<u64>,u64>,alloc::collections::btree::set::BTreeSet<Q<[u8; 20]>>>>
+0x48787b0 290 264 equal enums core::ptr::drop_in_place<Ac>
 0x487a0c0 216 195 equal peeked core::ptr::drop_in_place<S3<core::option::Option<u64>,L1<[u8; 20],[u64; 2]>,alloc::collections::btree::set::BTreeSet<Q<[u8; 20]>>>>
 0x487d2a0 316 257 open records core::ptr::drop_in_place<F2> 
     0x52490a0 callee <alloc::collections::btree::map::BTreeMap<K,V,A> as core::ops::drop::Drop>::drop: length 273 vs 257 
@@ -280,7 +275,6 @@ $ python3 research/work-items/RE-002-node115-rust-core-p02-state-drops/packet.py
     0x59d3ab0 callee <alloc::vec::into_iter::IntoIter<T,A> as core::ops::drop::Drop>::drop: length 433 vs 1030
 0x4c32880 228 206 open peeked core::ptr::drop_in_place<core::iter::adapters::peekable::Peekable<alloc::vec::into_iter::IntoIter<([u64; 3],L1<Q<u64>,[u64; 11]>)>>> 
     0x59d48f0 callee <alloc::vec::into_iter::IntoIter<T,A> as core::ops::drop::Drop>::drop: length 433 vs 1030
-0x4c33930 488 458 equal peeked core::ptr::drop_in_place<S3<L1<Q<[u8; 20]>,u64>,L1<Q<u64>,u64>,alloc::collections::btree::set::BTreeSet<Q<[u8; 20]>>>>
 0x4c34730 216 195 equal peeked core::ptr::drop_in_place<S3<core::option::Option<u64>,L1<[u8; 20],[u64; 2]>,alloc::collections::btree::set::BTreeSet<Q<[u8; 20]>>>>
 0x4c34e50 207 166 open plain core::ptr::drop_in_place<F<X<27_usize,1_u32>>> 
     0x52490a0 callee <alloc::collections::btree::map::BTreeMap<K,V,A> as core::ops::drop::Drop>::drop: length 273 vs 206 
@@ -288,18 +282,15 @@ $ python3 research/work-items/RE-002-node115-rust-core-p02-state-drops/packet.py
 0x4c34f20 207 166 open plain core::ptr::drop_in_place<F<X<27_usize,1_u32>>> 
     0x52490a0 callee <alloc::collections::btree::map::BTreeMap<K,V,A> as core::ops::drop::Drop>::drop: length 273 vs 206 
     0x585df00 callee <alloc::collections::vec_deque::VecDeque<T,A> as core::ops::drop::Drop>::drop: length 333 vs 313
+0x4df9420 290 264 equal enums core::ptr::drop_in_place<Ac>
 0x4dfa670 216 195 equal peeked core::ptr::drop_in_place<S3<core::option::Option<u64>,L1<[u8; 20],[u64; 2]>,alloc::collections::btree::set::BTreeSet<Q<[u8; 20]>>>>
-0x4dfd370 488 458 equal peeked core::ptr::drop_in_place<(u64,S3<L1<Q<[u8; 20]>,u64>,L1<Q<u64>,u64>,alloc::collections::btree::set::BTreeSet<Q<[u8; 20]>>>)>
 0x4e51660 276 250 open records core::ptr::drop_in_place<S2<L1<Q<u64>,[u64; 3]>,L1<u64,[u32; 3]>>> 
     0x51df460 callee alloc::collections::btree::map::IntoIter<K,V,A>::dying_next: 768 bytes differ 
     0x5244c40 callee <alloc::collections::btree::map::BTreeMap<K,V,A> as core::ops::drop::Drop>::drop: length 849 vs 845
-0x51c5150 488 457 equal peeked core::ptr::drop_in_place<S3<L1<Q<[u8; 20]>,u64>,L1<Q<u64>,u64>,alloc::collections::btree::set::BTreeSet<Q<[u8; 20]>>>>
 0x51c6ae0 216 194 equal peeked core::ptr::drop_in_place<S3<core::option::Option<u64>,L1<[u8; 20],[u64; 2]>,alloc::collections::btree::set::BTreeSet<Q<[u8; 20]>>>>
 0x563c9d0 216 195 equal peeked core::ptr::drop_in_place<S3<core::option::Option<u64>,L1<[u8; 20],[u64; 2]>,alloc::collections::btree::set::BTreeSet<Q<[u8; 20]>>>>
-0x57d75a0 216 195 equal peeked core::ptr::drop_in_place<(u64,S3<core::option::Option<u64>,L1<[u8; 20],[u64; 2]>,alloc::collections::btree::set::BTreeSet<Q<[u8; 20]>>>)>
 0x57d8980 75 65 equal peek core::ptr::drop_in_place<(u64,S3<alloc::vec::Vec<u8>,L1<[u64; 4],u64>,u64>)>
 0x57dd900 362 340 equal peeked core::ptr::drop_in_place<([u64; 6],S2<L1<Q<[u8; 20]>,[u64; 9]>,L1<Q<[u8; 20]>,[u64; 9]>>)>
-0x57e5680 488 458 equal peeked core::ptr::drop_in_place<(u64,S3<L1<Q<[u8; 20]>,u64>,L1<Q<u64>,u64>,alloc::collections::btree::set::BTreeSet<Q<[u8; 20]>>>)>
 0x5947130 171 164 equal shared_next core::ptr::drop_in_place<L1<Q<[u8; 32]>,u8>>
 0x5947420 171 164 equal peeked core::ptr::drop_in_place<([u64; 3],L1<Q<[u64; 4]>,u64>,[u64; 3])>
 0x5947e50 171 164 equal shared_next core::ptr::drop_in_place<L1<Q<[u8; 20]>,u8>>
@@ -313,7 +304,6 @@ $ python3 research/work-items/RE-002-node115-rust-core-p02-state-drops/packet.py
     0x585df00 callee <alloc::collections::vec_deque::VecDeque<T,A> as core::ops::drop::Drop>::drop: length 333 vs 307
 0x59ceea0 256 233 equal peek <alloc::vec::into_iter::IntoIter<T,A> as core::ops::drop::Drop>::drop
 0x5a52920 216 195 equal peeked core::ptr::drop_in_place<S3<core::option::Option<u64>,L1<[u8; 20],[u64; 2]>,alloc::collections::btree::set::BTreeSet<Q<[u8; 20]>>>>
-0x5b0bda0 216 195 equal peeked core::ptr::drop_in_place<(u64,S3<core::option::Option<u64>,L1<[u8; 20],[u64; 2]>,alloc::collections::btree::set::BTreeSet<Q<[u8; 20]>>>)>
 0x5b0c570 76 70 equal plain core::ptr::drop_in_place<core::option::Option<E1<8_usize,2_usize>>>
 0x5b0e900 75 65 equal peek core::ptr::drop_in_place<(u64,S3<alloc::vec::Vec<u8>,L1<[u64; 4],u64>,u64>)>
 0x5b18020 362 338 equal peeked core::ptr::drop_in_place<([u64; 6],S2<L1<Q<[u8; 20]>,[u64; 9]>,L1<Q<[u8; 20]>,[u64; 9]>>)>
@@ -324,41 +314,26 @@ $ python3 research/work-items/RE-002-node115-rust-core-p02-state-drops/packet.py
 0x5b21090 276 252 open records core::ptr::drop_in_place<S2<L1<Q<u64>,[u64; 3]>,L1<u64,[u32; 3]>>> 
     0x51df460 callee alloc::collections::btree::map::IntoIter<K,V,A>::dying_next: 768 bytes differ 
     0x5244c40 callee <alloc::collections::btree::map::BTreeMap<K,V,A> as core::ops::drop::Drop>::drop: length 849 vs 845
-0x5b275a0 488 458 equal peeked core::ptr::drop_in_place<(u64,S3<L1<Q<[u8; 20]>,u64>,L1<Q<u64>,u64>,alloc::collections::btree::set::BTreeSet<Q<[u8; 20]>>>)>
+0x5b21b20 290 266 equal enums core::ptr::drop_in_place<Ac>
 0x5b4afe0 107 104 equal outcomes <alloc::vec::Vec<T,A> as core::ops::drop::Drop>::drop
 
 $ python3 research/work-items/RE-002-node115-rust-core-p02-state-drops/packet.py --trim
-covered by another packet: 0x18a4c60
-covered by another packet: 0x1c5e4d0
-covered by another packet: 0x1db2a80
-covered by another packet: 0x2438ba0
-covered by another packet: 0x24b67c0
-covered by another packet: 0x26b6690
-covered by another packet: 0x2783e50
-covered by another packet: 0x302d1f0
-covered by another packet: 0x34ad340
-covered by another packet: 0x36de6d0
-covered by another packet: 0x38fb190
-covered by another packet: 0x3d0fa90
-covered by another packet: 0x3d5bc20
-covered by another packet: 0x3d95e10
-covered by another packet: 0x3f3fe00
-covered by another packet: 0x45365f0
-covered by another packet: 0x4878d60
-covered by another packet: 0x4c33930
-covered by another packet: 0x4dfd370
-covered by another packet: 0x51c5150
-covered by another packet: 0x57d75a0
-covered by another packet: 0x57e5680
-covered by another packet: 0x5b0bda0
-covered by another packet: 0x5b275a0
+covered by another packet: 0x26b2ba0
+covered by another packet: 0x27814c0
+covered by another packet: 0x2abb030
+covered by another packet: 0x2dfdb10
+covered by another packet: 0x302cb40
+covered by another packet: 0x3d0f7d0
+covered by another packet: 0x3d59fe0
+covered by another packet: 0x3d92530
+covered by another packet: 0x3f3f800
 {
- "windows": 147,
- "bytes": 29320,
- "raw_equal_bytes": 25931,
+ "windows": 152,
+ "bytes": 30770,
+ "raw_equal_bytes": 27253,
  "every_reference_equal": {
-  "windows": 66,
-  "bytes": 10466
+  "windows": 71,
+  "bytes": 11916
  },
  "some_callee_not_reproduced": {
   "windows": 81,
@@ -366,12 +341,12 @@ covered by another packet: 0x5b275a0
  },
  "rejected_addresses": {
   "every_candidate_contradicted": 0,
-  "callee_not_reproduced_outside_allocation": 67
+  "callee_not_reproduced_outside_allocation": 42
  }
 }
 
 $ python3 research/work-items/RE-002-node115-rust-core-p02-state-drops/packet.py --verify
-windows 147 bytes 29320 raw-equal 25931 corrupted copies rejected 147
+windows 152 bytes 30770 raw-equal 27253 corrupted copies rejected 152
 
 $ python3 research/work-items/RE-002-node115-rust-core-p02-state-drops/packet.py --list
 0x1881140 75 64 equal peek core::ptr::drop_in_place<(u64,S3<alloc::vec::Vec<u8>,L1<[u64; 4],u64>,u64>)>
@@ -380,6 +355,7 @@ $ python3 research/work-items/RE-002-node115-rust-core-p02-state-drops/packet.py
 0x18a3a20 276 250 open records core::ptr::drop_in_place<S2<L1<Q<u64>,[u64; 3]>,L1<u64,[u32; 3]>>> 
     0x2441210 callee alloc::collections::btree::map::IntoIter<K,V,A>::dying_next: 769 bytes differ 
     0x2470e10 callee <alloc::collections::btree::map::BTreeMap<K,V,A> as core::ops::drop::Drop>::drop: length 849 vs 845
+0x18a43f0 290 264 equal enums core::ptr::drop_in_place<Ac>
 0x18a60e0 216 195 equal peeked core::ptr::drop_in_place<S3<core::option::Option<u64>,L1<[u8; 20],[u64; 2]>,alloc::collections::btree::set::BTreeSet<Q<[u8; 20]>>>>
 0x18a92f0 316 257 open records core::ptr::drop_in_place<F2> 
     0x2474750 callee <alloc::collections::btree::map::BTreeMap<K,V,A> as core::ops::drop::Drop>::drop: length 273 vs 257 
@@ -454,6 +430,7 @@ $ python3 research/work-items/RE-002-node115-rust-core-p02-state-drops/packet.py
 0x1db19d0 276 250 open records core::ptr::drop_in_place<S2<L1<Q<u64>,[u64; 3]>,L1<u64,[u32; 3]>>> 
     0x2441210 callee alloc::collections::btree::map::IntoIter<K,V,A>::dying_next: 769 bytes differ 
     0x2470e10 callee <alloc::collections::btree::map::BTreeMap<K,V,A> as core::ops::drop::Drop>::drop: length 849 vs 845
+0x1db2410 290 264 equal enums core::ptr::drop_in_place<Ac>
 0x1db3b50 216 195 equal peeked core::ptr::drop_in_place<S3<core::option::Option<u64>,L1<[u8; 20],[u64; 2]>,alloc::collections::btree::set::BTreeSet<Q<[u8; 20]>>>>
 0x1db6b20 316 257 open records core::ptr::drop_in_place<F2> 
     0x2474750 callee <alloc::collections::btree::map::BTreeMap<K,V,A> as core::ops::drop::Drop>::drop: length 273 vs 257 
@@ -557,6 +534,7 @@ $ python3 research/work-items/RE-002-node115-rust-core-p02-state-drops/packet.py
 0x4877de0 276 250 open records core::ptr::drop_in_place<S2<L1<Q<u64>,[u64; 3]>,L1<u64,[u32; 3]>>> 
     0x51df460 callee alloc::collections::btree::map::IntoIter<K,V,A>::dying_next: 768 bytes differ 
     0x5244c40 callee <alloc::collections::btree::map::BTreeMap<K,V,A> as core::ops::drop::Drop>::drop: length 849 vs 845
+0x48787b0 290 264 equal enums core::ptr::drop_in_place<Ac>
 0x487a0c0 216 195 equal peeked core::ptr::drop_in_place<S3<core::option::Option<u64>,L1<[u8; 20],[u64; 2]>,alloc::collections::btree::set::BTreeSet<Q<[u8; 20]>>>>
 0x487d2a0 316 257 open records core::ptr::drop_in_place<F2> 
     0x52490a0 callee <alloc::collections::btree::map::BTreeMap<K,V,A> as core::ops::drop::Drop>::drop: length 273 vs 257 
@@ -602,6 +580,7 @@ $ python3 research/work-items/RE-002-node115-rust-core-p02-state-drops/packet.py
 0x4c34f20 207 166 open plain core::ptr::drop_in_place<F<X<27_usize,1_u32>>> 
     0x52490a0 callee <alloc::collections::btree::map::BTreeMap<K,V,A> as core::ops::drop::Drop>::drop: length 273 vs 206 
     0x585df00 callee <alloc::collections::vec_deque::VecDeque<T,A> as core::ops::drop::Drop>::drop: length 333 vs 313
+0x4df9420 290 264 equal enums core::ptr::drop_in_place<Ac>
 0x4dfa670 216 195 equal peeked core::ptr::drop_in_place<S3<core::option::Option<u64>,L1<[u8; 20],[u64; 2]>,alloc::collections::btree::set::BTreeSet<Q<[u8; 20]>>>>
 0x4e51660 276 250 open records core::ptr::drop_in_place<S2<L1<Q<u64>,[u64; 3]>,L1<u64,[u32; 3]>>> 
     0x51df460 callee alloc::collections::btree::map::IntoIter<K,V,A>::dying_next: 768 bytes differ 
@@ -633,5 +612,6 @@ $ python3 research/work-items/RE-002-node115-rust-core-p02-state-drops/packet.py
 0x5b21090 276 252 open records core::ptr::drop_in_place<S2<L1<Q<u64>,[u64; 3]>,L1<u64,[u32; 3]>>> 
     0x51df460 callee alloc::collections::btree::map::IntoIter<K,V,A>::dying_next: 768 bytes differ 
     0x5244c40 callee <alloc::collections::btree::map::BTreeMap<K,V,A> as core::ops::drop::Drop>::drop: length 849 vs 845
+0x5b21b20 290 266 equal enums core::ptr::drop_in_place<Ac>
 0x5b4afe0 107 104 equal outcomes <alloc::vec::Vec<T,A> as core::ops::drop::Drop>::drop
 

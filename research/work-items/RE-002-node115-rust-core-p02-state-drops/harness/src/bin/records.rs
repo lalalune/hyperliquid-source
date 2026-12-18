@@ -9,6 +9,7 @@ fn main() {
     next::<Q<u64>, S2<Option<Vec<W<3>>>, u64>>();
     into::<W<6>, Pair>(); into::<W<4>, Pair>(); into::<S2<Bytes, u64>, Cb>();
     snext::<Q<U>>(); snext::<Q<u32>>();
+    keep::<Ac2>();
     keep::<Tri>();
     keep::<Two>();
     keep::<L1<Q<u64>, u8>>();
