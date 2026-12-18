@@ -318,5 +318,39 @@ class ContextResultEvidenceTests(unittest.TestCase):
                          (ord('{'), ord('}')))
 
 
+class ExactTypeContextResultTest(unittest.TestCase):
+    def test_exact_types_rejected_for_aliases_and_subclasses(self):
+        class Invented(int):
+            pass
+        bad_calls = [
+            lambda: evidence.take_pending(True),
+            lambda: evidence.take_pending(Invented(1)),
+            lambda: evidence.take_pending(1.0),
+            lambda: evidence.roll_bucket(True, 1, 0, 1),
+            lambda: evidence.roll_bucket(Invented(10001), 1, 0, 1),
+            lambda: evidence.roll_bucket(10001.0, 1, 0, 1),
+            lambda: evidence.sink_admission(True, 10001, 0, 1, 0, 1),
+            lambda: evidence.sink_admission(0.0, 10001, 0, 1, 0, 1),
+            lambda: evidence.sink_admission(0, True, 0, 1, 0, 1),
+            lambda: evidence.sink_admission(0, 10001, True, 1, 0, 1),
+            lambda: evidence.sink_admission(0, 10001, 0.0, 1, 0, 1),
+            lambda: evidence.buffer_route(True, 0, 0),
+            lambda: evidence.buffer_route(100, True, 9),
+            lambda: evidence.buffer_route(100, 90, True),
+            lambda: evidence.buffer_route(100.0, 90, 9),
+            lambda: evidence.buffer_route(Invented(100), 90, 9),
+        ]
+        for call in bad_calls:
+            with self.assertRaises(ValueError):
+                call()
+        self.assertEqual(evidence.take_pending(0), (1 << 63, True))
+        self.assertEqual(evidence.take_pending(1 << 63), (1 << 63, False))
+        self.assertEqual(evidence.roll_bucket(0, 1, 0, 1), 0)
+        self.assertEqual(evidence.sink_admission(1 << 63, 10001, 0, 1, 0, 1),
+                         ('disabled', None))
+        self.assertEqual(evidence.buffer_route(100, 90, 9), 'copy')
+        self.assertEqual(evidence.buffer_route(100, 90, 10), 'fallback')
+
+
 if __name__ == '__main__':
     unittest.main()
