@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import copy
 import hashlib
+import importlib.util
 import json
 import sys
 import tempfile
@@ -28,11 +29,66 @@ sys.path.insert(0, str(REPO_ROOT / "tools"))
 sys.path.insert(0, str(PACKET_DIR))
 
 import byte_progress as bp  # noqa: E402
-import rebuild  # noqa: E402
+PROOF_DIR = REPO_ROOT / "research/work-items/RE-001-i3929-w14n34-evm-ancestry"
+_spec = importlib.util.spec_from_file_location("i3918_ancestry_proof", PROOF_DIR / "replay.py")
+proof = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(proof)
+rebuild = proof.load_rebuild()
 import verify_packets  # noqa: E402
 
 
 class TestEvmRemainingRelocations115(unittest.TestCase):
+    def test_current_ownership_bytes_and_compact_ancestry(self) -> None:
+        result = proof.check_focus()
+        self.assertEqual(result["windows_checked"], 64)
+        self.assertEqual(result["compact_ancestry_windows"], 6)
+
+    def test_ancestry_identity_mutations(self) -> None:
+        window = json.loads((PROOF_DIR / "focus.json").read_text())["windows"][0]
+        compact = {k: copy.deepcopy(window[k]) for k in ("source", "evidence", "relocations")}
+        promoted = dict(window, prior_candidate=compact)
+        self.assertEqual(proof.unwrap_original_census_window(promoted), window)
+        self.assertEqual(proof.unwrap_original_census_window(
+            dict(promoted, prior_candidate=copy.deepcopy(promoted))), window)
+        for field in ("target", "start", "end", "target_body_sha256"):
+            bad = copy.deepcopy(promoted)
+            value = window[field]
+            bad["prior_candidate"][field] = value + 1 if isinstance(value, int) else value + "bad"
+            with self.subTest(field=field), self.assertRaisesRegex(ValueError, "physical target identity"):
+                proof.unwrap_original_census_window(bad)
+
+    def test_focus_rejects_registry_mutations(self) -> None:
+        registry = _load_sharded_registry(REPO_ROOT)
+        wid = json.loads((PROOF_DIR / "focus.json").read_text())["windows"][0]["id"]
+        index = next(i for i, w in enumerate(registry["windows"]) if w["id"] == wid)
+        for mutation in ("missing", "overlap", "owner", "target", "source", "relocations"):
+            bad = dict(registry, windows=list(registry["windows"]))
+            window = copy.deepcopy(bad["windows"][index])
+            bad["windows"][index] = window
+            if mutation == "missing":
+                del bad["windows"][index]
+            elif mutation == "overlap":
+                bad["windows"].append(dict(window, id="mutant-overlap"))
+            elif mutation == "owner":
+                window["component"] = "storage"
+            elif mutation == "target":
+                window["target_body_sha256"] = "0" * 64
+            elif mutation == "source":
+                window["source"]["body_sha256"] = "0" * 64
+            else:
+                window["prior_candidate"]["relocations"]["pointer"][1] += 1
+            reason = {"missing": "Missing current owner", "overlap": "Overlapping current owner",
+                      "owner": "Current ownership/identity", "target": "Current ownership/identity",
+                      "source": "Source body changed", "relocations": "Historical census record"}[mutation]
+            with self.subTest(mutation=mutation), self.assertRaisesRegex(ValueError, reason):
+                proof.check_focus(bad)
+        with self.assertRaisesRegex(ValueError, "Target node #115 identity"):
+            proof.check_focus(registry, b"invalid target")
+        altered = bytearray((REPO_ROOT / rebuild.TARGET_REL).read_bytes())
+        altered[len(altered) // 2] ^= 1
+        with self.assertRaisesRegex(ValueError, "Target node #115 identity"):
+            proof.check_focus(registry, bytes(altered))
+
     def test_manifest_integrity(self) -> None:
         entries = verify_packets.parse_manifest(PACKET_DIR / "MANIFEST.sha256")
         self.assertGreaterEqual(len(entries), 6)

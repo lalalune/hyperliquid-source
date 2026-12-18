@@ -1,0 +1,308 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "base": "70906a0a6480a642c9dc01cc86bcdb5a0934211f",
+  "coordinator": "75ac873a2a21732445f18a81b10253ae1b1e398e",
+  "fde": [
+    {
+      "va": 15012684,
+      "hex": "5c00000078a41a00fc8edc029b010000004a0e10420e18420e20420e28420e30410e38440eb00183078c068d058e048f038602032c010e38410e30420e28420e20420e18420e10410e08c3cccdcecfc6410eb001830786028c068d058e048f03"
+    },
+    {
+      "va": 13266648,
+      "hex": "1400000000000000017a5200017810011b0c070890010000"
+    }
+  ],
+  "chunks": [
+    {
+      "va": 63021648,
+      "hex": "4885c90f8444010000554157415641554154534883ec784889cb4989d64989f74989fc488bbfe8000000498bb424f00000004c89fae8b6d1af004989c5418b471089442410410f10070f290424410f108424b80000004889e048894424600f11442468498dac24c8000000488d5424604889ef4c89eee8b5bf2c004885c0740e48896c24384c896c244031edeb16488d4424388b4c24108948100f2804240f11004c89e848896c2420498d8c24b000000048894c24284889442430488d7c2420e83bd9af00488db0a00000004c8d6c24204c89ef4c89f2e874d70b004c89efe88ca82f004c8b68084c89e94801d9725e488948084981c4380100004c8d6c24204c89ef4c89e64c89fae8e2b40b004c89efe86ace2f004c8d7c24204c89ff4889c64c89f2e8276a0b004c89ffe89fab2f004c8b304c89f14801d9723a4889084883c4785b415c415d415e415f5dc3488d35bbd0860231ff4889c5ff15f8aa8c024889e84901dd48c7c1ffffffff490f43cde97affffff488d3593d0860231ff4989c7ff15d0aa8c024c89f84901de48c7c1ffffffff490f43ceeba1"
+    },
+    {
+      "va": 105411680,
+      "hex": "000000000000000012000000000000004303000001000000"
+    },
+    {
+      "va": 4413712,
+      "hex": "6c312f7372632f717479732f6d6f642e7273"
+    },
+    {
+      "va": 105795240,
+      "hex": "0000000000000000"
+    },
+    {
+      "va": 63025819,
+      "hex": "e8b0efffff"
+    },
+    {
+      "va": 63025941,
+      "hex": "e836efffff"
+    }
+  ],
+  "dynamic_relocations": [
+    {
+      "va": 105411680,
+      "info": 8,
+      "addend": 4413712
+    },
+    {
+      "va": 105795240,
+      "info": 8,
+      "addend": 72502848
+    }
+  ],
+  "location": {
+    "path": "l1/src/qtys/mod.rs",
+    "line": 835,
+    "column": 1
+  },
+  "callers": [
+    {
+      "va": 63025819,
+      "hex": "e8b0efffff"
+    },
+    {
+      "va": 63025941,
+      "hex": "e836efffff"
+    }
+  ],
+  "prior_comparison": {
+    "id": "node115-fp-i3913-fees-credit-fee-secondary-3c1a250",
+    "label": "fees FeeTracker::credit_fee_secondary (0x3c1a250)",
+    "role": "FeeTracker_credit_fee_secondary",
+    "section": ".text._ZN11fees_credit10FeeTracker20credit_fee_secondary17hab43d98b44097fe8E",
+    "start": 63021648,
+    "end": 63022059,
+    "start_hex": "0x3c1a250",
+    "end_hex": "0x3c1a3eb",
+    "size": 411,
+    "source_offset": 0,
+    "source_body_sha256": "498667789ae4f84b9b21c3e1ae78c62ca20e146f4085f631960964bf20a7b1b2",
+    "target_body_sha256": "e97595f8962805c456b22e47be682ab367ffa4c0074d086eb04d3b0963b53f89",
+    "raw_equal_bytes": 368,
+    "relocation_bytes": 52,
+    "non_relocation_bytes": 359,
+    "equal_non_relocation_bytes": 359,
+    "relocation_count": 13,
+    "relocation_qualified": true,
+    "relocations": [
+      {
+        "offset": 54,
+        "size": 4,
+        "kind": 4,
+        "addend": -4
+      },
+      {
+        "offset": 119,
+        "size": 4,
+        "kind": 4,
+        "addend": -4
+      },
+      {
+        "offset": 193,
+        "size": 4,
+        "kind": 4,
+        "addend": -4
+      },
+      {
+        "offset": 216,
+        "size": 4,
+        "kind": 4,
+        "addend": -4
+      },
+      {
+        "offset": 224,
+        "size": 4,
+        "kind": 4,
+        "addend": -4
+      },
+      {
+        "offset": 266,
+        "size": 4,
+        "kind": 4,
+        "addend": -4
+      },
+      {
+        "offset": 274,
+        "size": 4,
+        "kind": 4,
+        "addend": -4
+      },
+      {
+        "offset": 293,
+        "size": 4,
+        "kind": 4,
+        "addend": -4
+      },
+      {
+        "offset": 301,
+        "size": 4,
+        "kind": 4,
+        "addend": -4
+      },
+      {
+        "offset": 337,
+        "size": 4,
+        "kind": 2,
+        "addend": -4
+      },
+      {
+        "offset": 348,
+        "size": 4,
+        "kind": 9,
+        "addend": -4
+      },
+      {
+        "offset": 377,
+        "size": 4,
+        "kind": 2,
+        "addend": -4
+      },
+      {
+        "offset": 388,
+        "size": 4,
+        "kind": 9,
+        "addend": -4
+      }
+    ]
+  },
+  "seed_record": {
+    "binary_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+    "status": "No inferred reference-address seeds. Use node115 work-item records and its authenticated FDE index.",
+    "items": []
+  },
+  "component": {
+    "id": "fees",
+    "name": "Fees and volume",
+    "patterns": [
+      "l1/fees/*",
+      "l1/raw_vlm.rs",
+      "l1/scaled_vlm.rs"
+    ],
+    "depends_on": [
+      "assets"
+    ],
+    "scope": "Fee tiers, volume accounting and rebates",
+    "first_task": "Recover maker/taker fee formulas and time-window rollover.",
+    "artifact": "node115",
+    "implementation_paths": [
+      "src/node115-fee-point-classifier",
+      "src/node115-raw-threshold",
+      "src/node115-fee-window-scan",
+      "src/node115-fee-active-scaling",
+      "src/node115-fee-failure-selection",
+      "src/node115-fee-map-iteration",
+      "src/node115-fee-schedule-compose",
+      "src/node115-fee-trial",
+      "src/node115-fees"
+    ]
+  },
+  "coordinator_prior_comparison": {
+    "record": {
+      "id": "node115-fees-credit-secondary-3c1a250",
+      "component": "fees",
+      "start": 63021648,
+      "end": 63022059,
+      "start_hex": "0x3c1a250",
+      "end_hex": "0x3c1a3eb",
+      "size": 411,
+      "source_offset": 655,
+      "source_body_sha256": "5268229751a61bccd84de0d604c748fbf77cc8ac4999c6942fbd67e8f3a4b1fd",
+      "target_body_sha256": "e97595f8962805c456b22e47be682ab367ffa4c0074d086eb04d3b0963b53f89",
+      "raw_equal_before": 368,
+      "raw_equal_after": 377,
+      "raw_equal_gain": 9,
+      "fully_raw_equal": false,
+      "placed_relocations": [
+        {
+          "offset": 54,
+          "width": 4,
+          "type": 4,
+          "addend": -4,
+          "target_va": "0x4717440",
+          "rule": "held_out_text_witness:node115-dep-action-dispatch-hash-address-4717440"
+        },
+        {
+          "offset": 119,
+          "width": 4,
+          "type": 4,
+          "addend": -4,
+          "target_va": "0x3ee6280",
+          "rule": "held_out_text_witness:node115-w20-vendored-deps-3ee6280"
+        },
+        {
+          "offset": 193,
+          "width": 4,
+          "type": 4,
+          "addend": -4,
+          "target_va": "0x4717c50",
+          "rule": "held_out_text_witness:node115-w21-ihb-4717c50"
+        }
+      ],
+      "relocations": [
+        {
+          "offset": 216,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 224,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 266,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 274,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 293,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 301,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 337,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 348,
+          "width": 4,
+          "type": 9,
+          "addend": -4
+        },
+        {
+          "offset": 377,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 388,
+          "width": 4,
+          "type": 9,
+          "addend": -4
+        }
+      ]
+    },
+    "body_hex": "4885c90f8444010000554157415641554154534883ec784889cb4989d64989f74989fc488bbfe8000000498bb424f00000004c89fae8b6d1af004989c5418b471089442410410f10070f290424410f108424b80000004889e048894424600f11442468498dac24c8000000488d5424604889ef4c89eee8b5bf2c004885c0740e48896c24384c896c244031edeb16488d4424388b4c24108948100f2804240f11004c89e848896c2420498d8c24b000000048894c24284889442430488d7c2420e83bd9af00488db0a00000004c8d6c24204c89ef4c89f2e8000000004c89efe8000000004c8b68084c89e94801d9725e488948084981c4380100004c8d6c24204c89ef4c89e64c89fae8000000004c89efe8000000004c8d7c24204c89ff4889c64c89f2e8000000004c89ffe8000000004c8b304c89f14801d9723a4889084883c4785b415c415d415e415f5dc3488d350000000031ff4889c5ff15000000004889e84901dd48c7c1ffffffff490f43cde97affffff488d350000000031ff4989c7ff15000000004c89f84901de48c7c1ffffffff490f43ceeba1",
+    "path": "research/work-items/RE-001-i3913-fees-relocations-wave2/",
+    "reference": "75ac873a2a21732445f18a81b10253ae1b1e398e"
+  }
+}

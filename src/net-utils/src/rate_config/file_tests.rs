@@ -203,3 +203,54 @@ fn missing_file_error_obeys_the_byte_limit_before_it_is_stored() {
     let err = read_config(&format!("{path}é")).unwrap_err();
     assert_eq!(err.to_string(), format!("{prefix}{path}[...]"));
 }
+
+#[test]
+fn savep_selects_a_named_map_only_for_the_final_extension() {
+    let f = Fixture::new();
+    let cfg = AlertConfig {
+        bucket_limit_mult_threshold: 100,
+    };
+    for name in [
+        "limit.RmP",
+        "limit.rmp",
+        "limit.rmp.json",
+        ".rmp",
+        "limit.rmp.",
+    ] {
+        let path = format!("{}/new/{name}", f.home);
+        let mut staged = false;
+        let err = savep(&cfg, &path, |bytes, dest| {
+            assert_eq!(dest, path);
+            assert!(Path::new(dest).parent().unwrap().is_dir());
+            if matches!(name, "limit.RmP" | "limit.rmp") {
+                // fixmap(1), fixstr(27), field name, positive fixint(100).
+                assert_eq!(bytes, b"\x81\xbbbucket_limit_mult_threshold\x64");
+            } else {
+                assert_eq!(bytes, DEFAULT_JSON.as_bytes());
+            }
+            staged = true;
+            Err(anyhow!("stage failure"))
+        })
+        .expect_err("staging error must propagate");
+        assert_eq!(err.to_string(), "stage failure");
+        assert!(staged);
+    }
+}
+
+#[test]
+fn savep_skips_null_and_reports_both_codec_failures_before_preparation() {
+    struct Invalid;
+    impl Serialize for Invalid {
+        fn serialize<S: serde::Serializer>(&self, _: S) -> Result<S::Ok, S::Error> {
+            Err(serde::ser::Error::custom("bad config"))
+        }
+    }
+    savep(&Invalid, "/dev/null", |_, _| panic!("staged")).unwrap();
+    let f = Fixture::new();
+    for suffix in ["json", "rmp"] {
+        let path = format!("{}/missing/limit.{suffix}", f.home);
+        let err = savep(&Invalid, &path, |_, _| panic!("staged")).unwrap_err();
+        assert_eq!(err.to_string(), format!("savep {path}: bad config"));
+        assert!(!Path::new(&path).parent().unwrap().exists());
+    }
+}

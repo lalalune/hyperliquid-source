@@ -1,0 +1,124 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "component": "foundation",
+  "identity": false,
+  "total_function_windows": null,
+  "records": [
+    {
+      "start": 37887392,
+      "end": 37887807,
+      "source_offset": 0,
+      "source_va": 179872,
+      "source_body_sha256": "ab1ad59864d95f4b66e1f676963f71f30634538c1a384cef9d8585fef04d8148",
+      "source_destinations": [
+        780000,
+        205904,
+        780000,
+        201216,
+        119944,
+        753416,
+        780296
+      ],
+      "source_got_pointee": 168320,
+      "target_destinations": [
+        105772296,
+        38511824,
+        105772296,
+        40735648,
+        6218079,
+        105052912,
+        105772912
+      ],
+      "target_body_sha256": "e153d74a00517529b4e2cfe0bc225867fd52be677142b2816201e23c5fea369d",
+      "cfi_sha256": "ecbe604d8ebeff0c2ae5e47c7393f5a1ce9619889608e3204628de136afe1500",
+      "callee_sha256": {
+        "0x24ba4d0": "3a6ac3a4d7268984fc094d1e5a1d063733a9334fee9068724eb626ba1ef1dd05",
+        "0x26d93a0": "21943a31b87caa25ea38d894fd9434dc64a80cc41efbfe3f46bf1065d94a6fd5",
+        "0x1680bd0": "6dc901ad3d8318c0ad4ea63c6cbcfbc96ed76f5d1a86ff705ecf54d6cf04c7b2"
+      },
+      "relocations": [
+        {
+          "offset": 143,
+          "kind": 9,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 208,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 241,
+          "kind": 9,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 257,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 393,
+          "kind": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 400,
+          "kind": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 411,
+          "kind": 9,
+          "width": 4,
+          "addend": -4
+        }
+      ],
+      "comparison": {
+        "bytes": 415,
+        "raw_equal_bytes": 389,
+        "relocation_bytes": 28,
+        "non_relocation_bytes": 387,
+        "equal_non_relocation_bytes": 387,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          143,
+          144,
+          145,
+          146,
+          208,
+          209,
+          210,
+          241,
+          242,
+          243,
+          244,
+          257,
+          258,
+          259,
+          393,
+          394,
+          395,
+          396,
+          400,
+          401,
+          402,
+          403,
+          411,
+          412,
+          413,
+          414
+        ],
+        "non_relocation_difference_offsets": []
+      },
+      "import": "memcpy@GLIBC_2.14"
+    }
+  ]
+}

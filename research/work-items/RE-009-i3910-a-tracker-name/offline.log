@@ -1,0 +1,54 @@
+research/work-items/RE-009-i3910-a-tracker-name
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+rustc 1.95.0 (59807616e 2026-04-14)
+Python 3.12.3
+cargo +1.95.0 test --offline --locked --manifest-path src/node115-db/Cargo.toml -- --test-threads=1
+test tracker_name::tests::exact_capacity_reaches_writer_and_errors_do_not_short_circuit ... ok
+test tracker_name::tests::separate_children_and_utf8_byte_count ... ok
+44 suites 160 passed 0 failed
+cargo +1.95.0 test --offline --locked --manifest-path research/work-items/RE-009-i3910-a-tracker-name/Cargo.toml -- --test-threads=1
+test fields::tests::exact_capacity_reaches_writer_and_errors_do_not_short_circuit ... ok
+test fields::tests::separate_children_and_utf8_byte_count ... ok
+3 suites 5 passed 0 failed
+cargo +1.95.0 test --offline --locked --manifest-path research/work-items/RE-009-i3910-a-root-scalars/Cargo.toml -- --test-threads=1
+3 suites 5 passed 0 failed
+python3 -B research/work-items/RE-009-i3910-a-tracker-name/rebuild.py
+archived and live linked excerpts identical True
+RE-009-i3910-a-tracker-name a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+0x141b610 credited True {'bytes': 35, 'raw_equal_bytes': 32, 'relocation_bytes': 4, 'non_relocation_bytes': 31, 'equal_non_relocation_bytes': 31, 'raw_equal': False, 'relocation_qualified': True, 'raw_difference_offsets': [25, 26, 27], 'non_relocation_difference_offsets': []}
+0x141a8c0 credited True {'bytes': 311, 'raw_equal_bytes': 261, 'relocation_bytes': 64, 'non_relocation_bytes': 247, 'equal_non_relocation_bytes': 247, 'raw_equal': False, 'relocation_qualified': True, 'raw_difference_offsets': [79, 80, 81, 82, 121, 122, 123, 124, 148, 149, 150, 151, 160, 161, 162, 171, 172, 173, 174, 181, 200, 201, 202, 203, 224, 225, 226, 227, 236, 237, 238, 247, 248, 249, 250, 257, 274, 281, 282, 283, 284, 294, 301, 302, 303, 304, 307, 308, 309, 310], 'non_relocation_difference_offsets': []}
+0x14ceaa0 credited True {'bytes': 27, 'raw_equal_bytes': 27, 'relocation_bytes': 0, 'non_relocation_bytes': 27, 'equal_non_relocation_bytes': 27, 'raw_equal': True, 'relocation_qualified': True, 'raw_difference_offsets': [], 'non_relocation_difference_offsets': []}
+0x14ceac0 credited True {'bytes': 19, 'raw_equal_bytes': 19, 'relocation_bytes': 0, 'non_relocation_bytes': 19, 'equal_non_relocation_bytes': 19, 'raw_equal': True, 'relocation_qualified': True, 'raw_difference_offsets': [], 'non_relocation_difference_offsets': []}
+0x141ab00 credited False {'bytes': 206, 'raw_equal_bytes': 186, 'relocation_bytes': 20, 'non_relocation_bytes': 186, 'equal_non_relocation_bytes': 186, 'raw_equal': False, 'relocation_qualified': True, 'raw_difference_offsets': [104, 105, 106, 107, 131, 132, 133, 134, 178, 179, 180, 181, 194, 195, 196, 197, 202, 203, 204, 205], 'non_relocation_difference_offsets': []}
+0x141adb0 credited False {'bytes': 432, 'raw_equal_bytes': 375, 'relocation_bytes': 60, 'non_relocation_bytes': 372, 'equal_non_relocation_bytes': 372, 'raw_equal': False, 'relocation_qualified': True, 'raw_difference_offsets': [69, 70, 71, 203, 204, 205, 206, 214, 215, 216, 217, 235, 236, 237, 238, 273, 274, 275, 276, 302, 303, 304, 334, 335, 336, 337, 349, 350, 351, 352, 358, 359, 360, 361, 369, 370, 371, 372, 376, 377, 378, 379, 390, 391, 392, 393, 415, 416, 417, 422, 423, 424, 425, 428, 429, 430, 431], 'non_relocation_difference_offsets': []}
+0x2932150 credited False {'bytes': 21, 'raw_equal_bytes': 17, 'relocation_bytes': 4, 'non_relocation_bytes': 17, 'equal_non_relocation_bytes': 17, 'raw_equal': False, 'relocation_qualified': True, 'raw_difference_offsets': [16, 17, 18, 19], 'non_relocation_difference_offsets': []}
+uncredited name constructor {'source_size': 376, 'target_thunk_size': 6, 'target_body_size': 552}
+python3 -B -m unittest discover -s tests -p 'test_storage_a_*115.py' -v
+test_swapped_methods_and_range_trailer (test_storage_a_point_versions_115.PointVersions.test_swapped_methods_and_range_trailer) ... ok
+test_table_and_all_locations (test_storage_a_point_versions_115.PointVersions.test_table_and_all_locations) ... ok
+test_wrong_column_and_missing_edge (test_storage_a_point_versions_115.PointVersions.test_wrong_column_and_missing_edge) ... ok
+test_all_descriptors (test_storage_a_root_dispatch_115.RootDispatch.test_all_descriptors) ... ok
+test_exact_fde_and_shard (test_storage_a_root_dispatch_115.RootDispatch.test_exact_fde_and_shard) ... ok
+test_wrong_count_pointer_or_slice_length (test_storage_a_root_dispatch_115.RootDispatch.test_wrong_count_pointer_or_slice_length) ... ok
+test_wrong_method_and_wrong_callee (test_storage_a_root_dispatch_115.RootDispatch.test_wrong_method_and_wrong_callee) ... ok
+test_both_extents_and_all_displacements (test_storage_a_root_release_115.RootRelease.test_both_extents_and_all_displacements) ... ok
+test_reject_wrong_helper_even_on_unwind_path (test_storage_a_root_release_115.RootRelease.test_reject_wrong_helper_even_on_unwind_path) ... ok
+test_update_layout_anchors (test_storage_a_root_release_115.RootRelease.test_update_layout_anchors) ... ok
+test_writer_references_including_diagnostics (test_storage_a_root_release_115.RootRelease.test_writer_references_including_diagnostics) ... ok
+test_corrupt_each_operand_and_instruction (test_storage_a_root_scalars_115.ScalarVisitors.test_corrupt_each_operand_and_instruction) ... ok
+test_scoped_bindings (test_storage_a_root_scalars_115.ScalarVisitors.test_scoped_bindings) ... ok
+test_wrong_got_pointee_and_literal (test_storage_a_root_scalars_115.ScalarVisitors.test_wrong_got_pointee_and_literal) ... ok
+test_census (test_storage_a_snapshot_vectors_115.SnapshotVectors.test_census) ... ok
+test_corrupt_each_byte_including_calls_and_got (test_storage_a_snapshot_vectors_115.SnapshotVectors.test_corrupt_each_byte_including_calls_and_got) ... ok
+test_wrong_got_pointee_and_lsda (test_storage_a_snapshot_vectors_115.SnapshotVectors.test_wrong_got_pointee_and_lsda) ... ok
+test_inventory_and_archive (test_storage_a_tracker_name_115.TrackerName.test_inventory_and_archive) ... ok
+test_one_bit_in_every_instruction_and_displacement (test_storage_a_tracker_name_115.TrackerName.test_one_bit_in_every_instruction_and_displacement) ... ok
+test_wrong_diagnostic_or_cleanup (test_storage_a_tracker_name_115.TrackerName.test_wrong_diagnostic_or_cleanup) ... ok
+test_wrong_table_or_pointee (test_storage_a_tracker_name_115.TrackerName.test_wrong_table_or_pointee) ... ok
+
+----------------------------------------------------------------------
+Ran 21 tests
+
+OK
+python3 tools/byte_window_overlaps.py
+exit 0

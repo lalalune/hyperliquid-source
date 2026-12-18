@@ -1,0 +1,440 @@
+target a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 complete FDE 0x4f0d500 424 helper FDE identities 10
+LSDA offset/length/landing/action: [[0, 70, 0, 0], [70, 145, 397, 0], [215, 126, 0, 0], [341, 11, 397, 0], [352, 30, 0, 0], [382, 13, 397, 0], [400, 10, 418, 1], [410, 14, 0, 0]]
+controls: 3392 single-bit corruptions, two extent changes, 10 call operand changes and seven GOT changes rejected
+Python 3.12.3 Capstone 5.0.7 pyelftools 0.33
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+GNU objdump (GNU Binutils for Ubuntu) 2.42
+TARGET DISASSEMBLY
+4f0d500 4157                     push r15
+4f0d502 4156                     push r14
+4f0d504 4155                     push r13
+4f0d506 4154                     push r12
+4f0d508 53                       push rbx
+4f0d509 4883ec40                 sub rsp, 0x40
+4f0d50d 4989ce                   mov r14, rcx
+4f0d510 4989d7                   mov r15, rdx
+4f0d513 4889fb                   mov rbx, rdi
+4f0d516 31ff                     xor edi, edi
+4f0d518 ff16                     call qword ptr [rsi]
+4f0d51a 4885c0                   test rax, rax
+4f0d51d 0f8425010000             je 0x4f0d648
+4f0d523 49bc0100000000000080     movabs r12, 0x8000000000000001
+4f0d52d 4889442408               mov qword ptr [rsp + 8], rax
+4f0d532 4c897c2410               mov qword ptr [rsp + 0x10], r15
+4f0d537 4c89642420               mov qword ptr [rsp + 0x20], r12
+4f0d53c 4d8b2e                   mov r13, qword ptr [r14]
+4f0d53f 4d8bbe80000000           mov r15, qword ptr [r14 + 0x80]
+4f0d546 488d35a3407500           lea rsi, [rip + 0x7540a3]
+4f0d54d 488d542408               lea rdx, [rsp + 8]
+4f0d552 4c89f7                   mov rdi, r14
+4f0d555 e8c628cb00               call 0x5bbfe20
+4f0d55a 4d31ef                   xor r15, r13
+4f0d55d 48ba0000000001000000     movabs rdx, 0x100000000
+4f0d567 498dbe58010000           lea rdi, [r14 + 0x158]
+4f0d56e f0834c24c000             lock or dword ptr [rsp - 0x40], 0
+4f0d574 6666662e0f1f840000000000 nop word ptr cs:[rax + rax]
+4f0d580 498b8670010000           mov rax, qword ptr [r14 + 0x170]
+4f0d587 4885d0                   test rax, rdx
+4f0d58a 7513                     jne 0x4f0d59f
+4f0d58c 4889c1                   mov rcx, rax
+4f0d58f 4809d1                   or rcx, rdx
+4f0d592 f0490fb18e70010000       lock cmpxchg qword ptr [r14 + 0x170], rcx
+4f0d59b 75e3                     jne 0x4f0d580
+4f0d59d eb03                     jmp 0x4f0d5a2
+4f0d59f 4889c1                   mov rcx, rax
+4f0d5a2 89c8                     mov eax, ecx
+4f0d5a4 c1e810                   shr eax, 0x10
+4f0d5a7 0fb7c9                   movzx ecx, cx
+4f0d5aa 4839c8                   cmp rax, rcx
+4f0d5ad 0f82cb000000             jb 0x4f0d67e
+4f0d5b3 4983ff02                 cmp r15, 2
+4f0d5b7 0f92c2                   setb dl
+4f0d5ba 39c8                     cmp eax, ecx
+4f0d5bc 0f95c0                   setne al
+4f0d5bf 4885c9                   test rcx, rcx
+4f0d5c2 7408                     je 0x4f0d5cc
+4f0d5c4 20c2                     and dl, al
+4f0d5c6 0f8489000000             je 0x4f0d655
+4f0d5cc 488b7c2408               mov rdi, qword ptr [rsp + 8]
+4f0d5d1 ff15e9965d01             call qword ptr [rip + 0x15d96e9]
+4f0d5d7 488b442420               mov rax, qword ptr [rsp + 0x20]
+4f0d5dc f30f6f442428             movdqu xmm0, xmmword ptr [rsp + 0x28]
+4f0d5e2 498d1404                 lea rdx, [r12 + rax]
+4f0d5e6 4883c2fe                 add rdx, -2
+4f0d5ea 498d4c24ff               lea rcx, [r12 - 1]
+4f0d5ef 4839c8                   cmp rax, rcx
+4f0d5f2 b901000000               mov ecx, 1
+4f0d5f7 480f47ca                 cmova rcx, rdx
+4f0d5fb 4883f901                 cmp rcx, 1
+4f0d5ff 741b                     je 0x4f0d61c
+4f0d601 4883f902                 cmp rcx, 2
+4f0d605 755e                     jne 0x4f0d665
+4f0d607 66480f7ec7               movq rdi, xmm0
+4f0d60c 660f70c0ee               pshufd xmm0, xmm0, 0xee
+4f0d611 66480f7ec6               movq rsi, xmm0
+4f0d616 ff1584965d01             call qword ptr [rip + 0x15d9684]
+4f0d61c 4c39e0                   cmp rax, r12
+4f0d61f 7427                     je 0x4f0d648
+4f0d621 0f104c2418               movups xmm1, xmmword ptr [rsp + 0x18]
+4f0d626 488b442438               mov rax, qword ptr [rsp + 0x38]
+4f0d62b 0f110b                   movups xmmword ptr [rbx], xmm1
+4f0d62e f30f7f4310               movdqu xmmword ptr [rbx + 0x10], xmm0
+4f0d633 48894320                 mov qword ptr [rbx + 0x20], rax
+4f0d637 4889d8                   mov rax, rbx
+4f0d63a 4883c440                 add rsp, 0x40
+4f0d63e 5b                       pop rbx
+4f0d63f 415c                     pop r12
+4f0d641 415d                     pop r13
+4f0d643 415e                     pop r14
+4f0d645 415f                     pop r15
+4f0d647 c3                       ret
+4f0d648 488d3d09225901           lea rdi, [rip + 0x1592209]
+4f0d64f ff1553335d01             call qword ptr [rip + 0x15d3353]
+4f0d655 be01000000               mov esi, 1
+4f0d65a ff1548965d01             call qword ptr [rip + 0x15d9648]
+4f0d660 e967ffffff               jmp 0x4f0d5cc
+4f0d665 488d3d20b6a1fb           lea rdi, [rip - 0x45e49e0]
+4f0d66c 488d15f5b15901           lea rdx, [rip + 0x159b1f5]
+4f0d673 be28000000               mov esi, 0x28
+4f0d678 ff15b2205d01             call qword ptr [rip + 0x15d20b2]
+4f0d67e 488d3ddb015b01           lea rdi, [rip + 0x15b01db]
+4f0d685 ff15bd215d01             call qword ptr [rip + 0x15d21bd]
+4f0d68b 0f0b                     ud2
+4f0d68d 4889c3                   mov rbx, rax
+4f0d690 488d7c2408               lea rdi, [rsp + 8]
+4f0d695 e8861e0200               call 0x4f2f520
+4f0d69a 4889df                   mov rdi, rbx
+4f0d69d e8ae334e01               call 0x63f0a50
+4f0d6a2 ff15181e5d01             call qword ptr [rip + 0x15d1e18]
+CALL IDENTITIES [{"instruction": "call qword ptr [rsi]", "site": "0x4f0d518"}, {"instruction": "call 0x5bbfe20", "site": "0x4f0d555", "target": 96206368}, {"instruction": "call qword ptr [rip + 0x15d96e9]", "site": "0x4f0d5d1", "slot": 105802944, "target": 96209728}, {"instruction": "call qword ptr [rip + 0x15d9684]", "site": "0x4f0d616", "slot": 105802912, "target": 96201664}, {"instruction": "call qword ptr [rip + 0x15d3353]", "site": "0x4f0d64f", "slot": 105777576, "target": 97112512}, {"instruction": "call qword ptr [rip + 0x15d9648]", "site": "0x4f0d65a", "slot": 105802920, "target": 96210320}, {"instruction": "call qword ptr [rip + 0x15d20b2]", "site": "0x4f0d678", "slot": 105772848, "target": 23596640}, {"instruction": "call qword ptr [rip + 0x15d21bd]", "site": "0x4f0d685", "slot": 105773128, "target": 23600704}, {"instruction": "call 0x4f2f520", "site": "0x4f0d695", "target": 83031328}, {"instruction": "call 0x63f0a50", "site": "0x4f0d69d", "target": 104794704}, {"instruction": "call qword ptr [rip + 0x15d1e18]", "site": "0x4f0d6a2", "slot": 105772224, "target": 23596203}]
+COMPARISON {"candidate_hex": "554157415641554154534883ec384989ce4989d74889fb31ffff164885c00f846101000049bc0100000000000080488904244c897c240848c7442410000000004c896424180f57c00f1144242048c744243000000000498b2e4d8bae80000000488b35000000004889e24c89f7ff15000000004c8d7c24104931ed48ba0000000001000000f0834c24c0000f1f440000498b86700100004885d075134889c14809d1f0490fb18e7001000075e3eb034889c10fb7c1c1e9104839c10f82900000004885c0741f4983fd01770439c175154981c658010000be010000004c89f7ff1500000000488b3c24ff1500000000488b4424184c39e0722e48b902000000000000804839c8741f48b903000000000000804839c87555488b7c2420488b742428ff1500000000498b472048894320410f1007410f104f100f114b100f11034889d84883c4385b415c415d415e415f5dc3488d3d00000000488d1500000000be43000000ff15000000000f0b488d3d00000000488d1500000000be51000000ff1500000000ff15000000004889c34889e7ff15000000004889dfe800000000ff1500000000", "candidate_length": 421, "candidate_sha256": "968210be6641e82267fce2a8d715d6fa8f33e512e07cac80c657fe85d55cdc17", "equal": false, "mode": "full-extent-raw", "normalization_masks": [], "object_sha256": "dcd68a9a889077b1935472d4df05e8e27e373214d9fd69b9de4fabbb5a47ffcd", "target_length": 424, "target_sha256": "25fa1f4554b8b8e202f78c7b32edaea8fb14f03b9a24e122d9aaeea1850e6d5f"}
+CANDIDATE DISASSEMBLY AND RELOCATIONS
+
+/home/user/jobs/7/research/work-items/RE-001-i11390-w13n39-localkey-atomic/.replay-o5z2wigz/a/candidate.o:     file format elf64-x86-64
+
+
+Disassembly of section .text._ZN58_$LT$candidate..Guard$u20$as$u20$core..ops..drop..Drop$GT$4drop17hd1fbf185fdb63b91E:
+
+0000000000000000 <_ZN58_$LT$candidate..Guard$u20$as$u20$core..ops..drop..Drop$GT$4drop17hd1fbf185fdb63b91E>:
+   0:	48 8b 3f             	mov    (%rdi),%rdi
+   3:	ff 25 00 00 00 00    	jmp    *0x0(%rip)        # 9 <_ZN58_$LT$candidate..Guard$u20$as$u20$core..ops..drop..Drop$GT$4drop17hd1fbf185fdb63b91E+0x9>
+			5: R_X86_64_GOTPCREL	cleanup-0x4
+
+Disassembly of section .text.recovered:
+
+0000000000000000 <recovered>:
+   0:	55                   	push   %rbp
+   1:	41 57                	push   %r15
+   3:	41 56                	push   %r14
+   5:	41 55                	push   %r13
+   7:	41 54                	push   %r12
+   9:	53                   	push   %rbx
+   a:	48 83 ec 38          	sub    $0x38,%rsp
+   e:	49 89 ce             	mov    %rcx,%r14
+  11:	49 89 d7             	mov    %rdx,%r15
+  14:	48 89 fb             	mov    %rdi,%rbx
+  17:	31 ff                	xor    %edi,%edi
+  19:	ff 16                	call   *(%rsi)
+  1b:	48 85 c0             	test   %rax,%rax
+  1e:	0f 84 61 01 00 00    	je     185 <recovered+0x185>
+  24:	49 bc 01 00 00 00 00 	movabs $0x8000000000000001,%r12
+  2b:	00 00 80
+  2e:	48 89 04 24          	mov    %rax,(%rsp)
+  32:	4c 89 7c 24 08       	mov    %r15,0x8(%rsp)
+  37:	48 c7 44 24 10 00 00 	movq   $0x0,0x10(%rsp)
+  3e:	00 00
+  40:	4c 89 64 24 18       	mov    %r12,0x18(%rsp)
+  45:	0f 57 c0             	xorps  %xmm0,%xmm0
+  48:	0f 11 44 24 20       	movups %xmm0,0x20(%rsp)
+  4d:	48 c7 44 24 30 00 00 	movq   $0x0,0x30(%rsp)
+  54:	00 00
+  56:	49 8b 2e             	mov    (%r14),%rbp
+  59:	4d 8b ae 80 00 00 00 	mov    0x80(%r14),%r13
+  60:	48 8b 35 00 00 00 00 	mov    0x0(%rip),%rsi        # 67 <recovered+0x67>
+			63: R_X86_64_GOTPCREL	execute-0x4
+  67:	48 89 e2             	mov    %rsp,%rdx
+  6a:	4c 89 f7             	mov    %r14,%rdi
+  6d:	ff 15 00 00 00 00    	call   *0x0(%rip)        # 73 <recovered+0x73>
+			6f: R_X86_64_GOTPCREL	push-0x4
+  73:	4c 8d 7c 24 10       	lea    0x10(%rsp),%r15
+  78:	49 31 ed             	xor    %rbp,%r13
+  7b:	48 ba 00 00 00 00 01 	movabs $0x100000000,%rdx
+  82:	00 00 00
+  85:	f0 83 4c 24 c0 00    	lock orl $0x0,-0x40(%rsp)
+  8b:	0f 1f 44 00 00       	nopl   0x0(%rax,%rax,1)
+  90:	49 8b 86 70 01 00 00 	mov    0x170(%r14),%rax
+  97:	48 85 d0             	test   %rdx,%rax
+  9a:	75 13                	jne    af <recovered+0xaf>
+  9c:	48 89 c1             	mov    %rax,%rcx
+  9f:	48 09 d1             	or     %rdx,%rcx
+  a2:	f0 49 0f b1 8e 70 01 	lock cmpxchg %rcx,0x170(%r14)
+  a9:	00 00
+  ab:	75 e3                	jne    90 <recovered+0x90>
+  ad:	eb 03                	jmp    b2 <recovered+0xb2>
+  af:	48 89 c1             	mov    %rax,%rcx
+  b2:	0f b7 c1             	movzwl %cx,%eax
+  b5:	c1 e9 10             	shr    $0x10,%ecx
+  b8:	48 39 c1             	cmp    %rax,%rcx
+  bb:	0f 82 90 00 00 00    	jb     151 <recovered+0x151>
+  c1:	48 85 c0             	test   %rax,%rax
+  c4:	74 1f                	je     e5 <recovered+0xe5>
+  c6:	49 83 fd 01          	cmp    $0x1,%r13
+  ca:	77 04                	ja     d0 <recovered+0xd0>
+  cc:	39 c1                	cmp    %eax,%ecx
+  ce:	75 15                	jne    e5 <recovered+0xe5>
+  d0:	49 81 c6 58 01 00 00 	add    $0x158,%r14
+  d7:	be 01 00 00 00       	mov    $0x1,%esi
+  dc:	4c 89 f7             	mov    %r14,%rdi
+  df:	ff 15 00 00 00 00    	call   *0x0(%rip)        # e5 <recovered+0xe5>
+			e1: R_X86_64_GOTPCREL	wake-0x4
+  e5:	48 8b 3c 24          	mov    (%rsp),%rdi
+  e9:	ff 15 00 00 00 00    	call   *0x0(%rip)        # ef <recovered+0xef>
+			eb: R_X86_64_GOTPCREL	wait-0x4
+  ef:	48 8b 44 24 18       	mov    0x18(%rsp),%rax
+  f4:	4c 39 e0             	cmp    %r12,%rax
+  f7:	72 2e                	jb     127 <recovered+0x127>
+  f9:	48 b9 02 00 00 00 00 	movabs $0x8000000000000002,%rcx
+ 100:	00 00 80
+ 103:	48 39 c8             	cmp    %rcx,%rax
+ 106:	74 1f                	je     127 <recovered+0x127>
+ 108:	48 b9 03 00 00 00 00 	movabs $0x8000000000000003,%rcx
+ 10f:	00 00 80
+ 112:	48 39 c8             	cmp    %rcx,%rax
+ 115:	75 55                	jne    16c <recovered+0x16c>
+ 117:	48 8b 7c 24 20       	mov    0x20(%rsp),%rdi
+ 11c:	48 8b 74 24 28       	mov    0x28(%rsp),%rsi
+ 121:	ff 15 00 00 00 00    	call   *0x0(%rip)        # 127 <recovered+0x127>
+			123: R_X86_64_GOTPCREL	resume-0x4
+ 127:	49 8b 47 20          	mov    0x20(%r15),%rax
+ 12b:	48 89 43 20          	mov    %rax,0x20(%rbx)
+ 12f:	41 0f 10 07          	movups (%r15),%xmm0
+ 133:	41 0f 10 4f 10       	movups 0x10(%r15),%xmm1
+ 138:	0f 11 4b 10          	movups %xmm1,0x10(%rbx)
+ 13c:	0f 11 03             	movups %xmm0,(%rbx)
+ 13f:	48 89 d8             	mov    %rbx,%rax
+ 142:	48 83 c4 38          	add    $0x38,%rsp
+ 146:	5b                   	pop    %rbx
+ 147:	41 5c                	pop    %r12
+ 149:	41 5d                	pop    %r13
+ 14b:	41 5e                	pop    %r14
+ 14d:	41 5f                	pop    %r15
+ 14f:	5d                   	pop    %rbp
+ 150:	c3                   	ret
+ 151:	48 8d 3d 00 00 00 00 	lea    0x0(%rip),%rdi        # 158 <recovered+0x158>
+			154: R_X86_64_PC32	.rodata..Lanon.8131f4b72b1a14343858b7e5241b25de.0-0x4
+ 158:	48 8d 15 00 00 00 00 	lea    0x0(%rip),%rdx        # 15f <recovered+0x15f>
+			15b: R_X86_64_PC32	.data.rel.ro..Lanon.8131f4b72b1a14343858b7e5241b25de.2-0x4
+ 15f:	be 43 00 00 00       	mov    $0x43,%esi
+ 164:	ff 15 00 00 00 00    	call   *0x0(%rip)        # 16a <recovered+0x16a>
+			166: R_X86_64_GOTPCREL	_RNvNtCsgEmfK2I1SDS_4core9panicking9panic_fmt-0x4
+ 16a:	0f 0b                	ud2
+ 16c:	48 8d 3d 00 00 00 00 	lea    0x0(%rip),%rdi        # 173 <recovered+0x173>
+			16f: R_X86_64_PC32	.rodata..Lanon.8131f4b72b1a14343858b7e5241b25de.3-0x4
+ 173:	48 8d 15 00 00 00 00 	lea    0x0(%rip),%rdx        # 17a <recovered+0x17a>
+			176: R_X86_64_PC32	.data.rel.ro..Lanon.8131f4b72b1a14343858b7e5241b25de.4-0x4
+ 17a:	be 51 00 00 00       	mov    $0x51,%esi
+ 17f:	ff 15 00 00 00 00    	call   *0x0(%rip)        # 185 <recovered+0x185>
+			181: R_X86_64_GOTPCREL	_RNvNtCsgEmfK2I1SDS_4core9panicking9panic_fmt-0x4
+ 185:	ff 15 00 00 00 00    	call   *0x0(%rip)        # 18b <recovered+0x18b>
+			187: R_X86_64_GOTPCREL	access_error-0x4
+ 18b:	48 89 c3             	mov    %rax,%rbx
+ 18e:	48 89 e7             	mov    %rsp,%rdi
+ 191:	ff 15 00 00 00 00    	call   *0x0(%rip)        # 197 <recovered+0x197>
+			193: R_X86_64_GOTPCREL	cleanup-0x4
+ 197:	48 89 df             	mov    %rbx,%rdi
+ 19a:	e8 00 00 00 00       	call   19f <recovered+0x19f>
+			19b: R_X86_64_PLT32	_Unwind_Resume-0x4
+ 19f:	ff 15 00 00 00 00    	call   *0x0(%rip)        # 1a5 <recovered+0x1a5>
+			1a1: R_X86_64_GOTPCREL	_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup-0x4
+
+
+running 9 tests
+test tests::access_failure ... ok
+test tests::cleanup_on_boundary_unwind ... ok
+test tests::corrupt_counter_unwind ... ok
+test tests::layout ... ok
+test tests::publication_bits ... ok
+test tests::result_failures ... ok
+test tests::tags_and_payload ... ok
+test tests::wake_boundaries ... ok
+test tests::wake_then_wait ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+MUTANT wake-threshold exit 101
+
+running 9 tests
+test tests::access_failure ... ok
+test tests::cleanup_on_boundary_unwind ... ok
+test tests::corrupt_counter_unwind ... ok
+test tests::layout ... ok
+test tests::publication_bits ... ok
+test tests::result_failures ... ok
+test tests::tags_and_payload ... ok
+test tests::wake_boundaries ... FAILED
+test tests::wake_then_wait ... ok
+
+failures:
+
+---- tests::wake_boundaries stdout ----
+
+thread 'tests::wake_boundaries' (913795) panicked at model.rs:42:5:
+attempt to subtract with overflow
+
+thread 'tests::wake_boundaries' (913795) panicked at model.rs:42:5:
+attempt to subtract with overflow
+
+thread 'tests::wake_boundaries' (913795) panicked at model.rs:42:5:
+attempt to subtract with overflow
+
+thread 'tests::wake_boundaries' (913795) panicked at model.rs:42:5:
+attempt to subtract with overflow
+
+thread 'tests::wake_boundaries' (913795) panicked at model.rs:42:5:
+attempt to subtract with overflow
+
+thread 'tests::wake_boundaries' (913795) panicked at model.rs:99:233:
+assertion `left == right` failed
+  left: true
+ right: false
+
+
+failures:
+    tests::wake_boundaries
+
+test result: FAILED. 8 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+MUTANT wrong-publication-bit exit 101
+
+running 9 tests
+test tests::access_failure ... ok
+test tests::cleanup_on_boundary_unwind ... FAILED
+test tests::corrupt_counter_unwind ... FAILED
+test tests::layout ... ok
+test tests::publication_bits ... FAILED
+test tests::result_failures ... ok
+test tests::tags_and_payload ... ok
+test tests::wake_boundaries ... ok
+test tests::wake_then_wait ... FAILED
+
+failures:
+
+---- tests::cleanup_on_boundary_unwind stdout ----
+
+thread 'tests::cleanup_on_boundary_unwind' (913997) panicked at model.rs:78:107:
+fixture failure push
+
+thread 'tests::cleanup_on_boundary_unwind' (913997) panicked at model.rs:104:96:
+assertion failed: catch_unwind(AssertUnwindSafe(||
+                call(&pool(0x0001_0001, 0, 0), present))).is_err()
+
+---- tests::corrupt_counter_unwind stdout ----
+
+thread 'tests::corrupt_counter_unwind' (913998) panicked at model.rs:105:54:
+assertion failed: catch_unwind(|| call(&pool(1, 0, 0), present)).is_err()
+
+---- tests::publication_bits stdout ----
+
+thread 'tests::publication_bits' (914001) panicked at model.rs:98:129:
+assertion `left == right` failed
+  left: 2147483648
+ right: 4294967296
+
+---- tests::wake_then_wait stdout ----
+
+thread 'tests::wake_then_wait' (914005) panicked at model.rs:102:83:
+assertion `left == right` failed
+  left: ["push", "wait"]
+ right: ["push", "wake", "wait"]
+
+
+failures:
+    tests::cleanup_on_boundary_unwind
+    tests::corrupt_counter_unwind
+    tests::publication_bits
+    tests::wake_then_wait
+
+test result: FAILED. 5 passed; 4 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+MUTANT lost-payload exit 101
+
+running 9 tests
+test tests::access_failure ... ok
+test tests::cleanup_on_boundary_unwind ... ok
+test tests::corrupt_counter_unwind ... ok
+test tests::layout ... ok
+test tests::publication_bits ... ok
+test tests::result_failures ... ok
+test tests::tags_and_payload ... FAILED
+test tests::wake_boundaries ... ok
+test tests::wake_then_wait ... ok
+
+failures:
+
+---- tests::tags_and_payload stdout ----
+
+thread 'tests::tags_and_payload' (914169) panicked at model.rs:100:95:
+assertion `left == right` failed
+  left: [0, 0, 0, 0, 0]
+ right: [11, 0, 33, 44, 55]
+
+
+failures:
+    tests::tags_and_payload
+
+test result: FAILED. 8 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+MUTANT missing-cleanup exit 101
+
+running 9 tests
+test tests::access_failure ... ok
+test tests::cleanup_on_boundary_unwind ... FAILED
+test tests::corrupt_counter_unwind ... FAILED
+test tests::layout ... ok
+test tests::publication_bits ... ok
+test tests::result_failures ... ok
+test tests::tags_and_payload ... ok
+test tests::wake_boundaries ... ok
+test tests::wake_then_wait ... ok
+
+failures:
+
+---- tests::cleanup_on_boundary_unwind stdout ----
+
+thread 'tests::cleanup_on_boundary_unwind' (914265) panicked at model.rs:78:107:
+fixture failure push
+
+thread 'tests::cleanup_on_boundary_unwind' (914265) panicked at model.rs:104:201:
+assertion `left == right` failed
+  left: Some("push")
+ right: Some("cleanup")
+
+---- tests::corrupt_counter_unwind stdout ----
+
+thread 'tests::corrupt_counter_unwind' (914266) panicked at model.rs:42:5:
+attempt to subtract with overflow
+
+thread 'tests::corrupt_counter_unwind' (914266) panicked at model.rs:105:115:
+assertion `left == right` failed
+  left: ["push"]
+ right: ["push", "cleanup"]
+
+
+failures:
+    tests::cleanup_on_boundary_unwind
+    tests::corrupt_counter_unwind
+
+test result: FAILED. 7 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+PASS: static evidence, offline tests, negative controls; no equivalence or coverage credit

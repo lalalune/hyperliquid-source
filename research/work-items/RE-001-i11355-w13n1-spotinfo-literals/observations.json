@@ -1,0 +1,209 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "roots": [
+    {
+      "start": "0x3c43780",
+      "end": "0x3c438c5",
+      "sha256": "2683c546174f5428f293ab1a2eea32996704758eee76c23508ed77ca0690eecc"
+    },
+    {
+      "start": "0x2925e40",
+      "end": "0x2925f85",
+      "sha256": "10060b18a968855e0ebc277c4cfe0459d2927d1160abc8fea9edc5e2ee7fcd2a"
+    }
+  ],
+  "root_masks": [
+    "0x34",
+    "0x66",
+    "0x7f",
+    "0x8c",
+    "0x99",
+    "0xae",
+    "0xc8",
+    "0xd5",
+    "0xe6",
+    "0xfb"
+  ],
+  "local_branches": [
+    [
+      36,
+      88
+    ],
+    [
+      65,
+      117
+    ],
+    [
+      83,
+      308
+    ],
+    [
+      115,
+      67
+    ],
+    [
+      122,
+      150
+    ],
+    [
+      148,
+      267
+    ],
+    [
+      188,
+      282
+    ],
+    [
+      195,
+      223
+    ],
+    [
+      221,
+      267
+    ],
+    [
+      260,
+      282
+    ],
+    [
+      265,
+      308
+    ]
+  ],
+  "destinations": [
+    {
+      "field": "0x34",
+      "kind": "code",
+      "target": "0x3d4f6d0",
+      "reference": "0x25e7670",
+      "target_end": "0x3d4f999",
+      "reference_end": "0x25e7939",
+      "target_size": 713,
+      "reference_size": 713,
+      "target_sha256": "c91d8474029221bb365f3c8eac4ff8d8137d66208a4c6104bbaea9eb5c56bda3",
+      "reference_sha256": "339a46b34d1fd379ca93712e038850a219adf140b66a4a5aae62f74322e82cba",
+      "raw_equal": false,
+      "verdict": "unresolved-distinct-callee"
+    },
+    {
+      "field": "0x66",
+      "kind": "code",
+      "target": "0x3d50270",
+      "reference": "0x25e7940",
+      "target_end": "0x3d50539",
+      "reference_end": "0x25e7c09",
+      "target_size": 713,
+      "reference_size": 713,
+      "target_sha256": "34e7871d6bc388afc28966de90fd524ca35cde67347519f6ecd230a4a5978ccb",
+      "reference_sha256": "cba93ec329b71b6015a19ec996b830c9a750f4d29d53fc10ba3b858236cc1fb1",
+      "raw_equal": false,
+      "verdict": "unresolved-distinct-callee"
+    },
+    {
+      "field": "0x7f",
+      "kind": "data",
+      "target": "0x7bbf77",
+      "reference": "0x5feda3",
+      "length": 6,
+      "text": "tokens",
+      "equal": true,
+      "raw64_target": "746f6b656e73546f6b656e496e666f546f6b656e53706563737a446563696d616c73776569446563696d616c73546f6b656e496e666f7345766d436f6e747261",
+      "raw64_reference": "746f6b656e73737461727450786f72646572537a6e4f72646572736e5365656465644c6576656c736164647265737365766d4578747261576569446563696d61",
+      "first_64_difference": 6
+    },
+    {
+      "field": "0x8c",
+      "kind": "code",
+      "target": "0x41c6110",
+      "reference": "0x25e8750",
+      "target_end": "0x41c6606",
+      "reference_end": "0x25e8bf0",
+      "target_size": 1270,
+      "reference_size": 1184,
+      "target_sha256": "3f79f254c5b2d59af4407762eb70a62216bc1c0f8e157e54113b67c5591e0109",
+      "reference_sha256": "f7436ab6c341658b59954ecee869dcf5a25c514c348d40b116a4bea2838740f2",
+      "raw_equal": false,
+      "verdict": "reject-unequal-extents"
+    },
+    {
+      "field": "0x99",
+      "kind": "data",
+      "target": "0x7db945",
+      "reference": "0x5ea8db",
+      "length": 7,
+      "text": "SideMap",
+      "equal": true,
+      "raw64_target": "536964654d617063616c6c65642060526573756c743a3a756e77726170282960206f6e20616e2060457272602076616c75655661756c74206e616d6520697320",
+      "raw64_reference": "536964654d6170626f6f6b5f6f7264657273756e7472696767657265645f6f7264657273756e65787065637465642074782074797065556e76616c6964617465",
+      "first_64_difference": 7
+    },
+    {
+      "field": "0xae",
+      "kind": "code",
+      "target": "0x41a5600",
+      "reference": "0x2271760",
+      "target_end": "0x41a5764",
+      "reference_end": "0x22718c4",
+      "target_size": 356,
+      "reference_size": 356,
+      "target_sha256": "c8844badb66fe61f8a41c6e41d39390f4791e720182d495f20ffaf68386d3ee4",
+      "reference_sha256": "63a15cb3a22befa1c089e1368e850d5b4cc419b2370e4f74707194184995bbd0",
+      "raw_equal": false,
+      "verdict": "unresolved-distinct-callee"
+    },
+    {
+      "field": "0xc8",
+      "kind": "data",
+      "target": "0x7b99a2",
+      "reference": "0x5fea65",
+      "length": 11,
+      "text": "deploy_time",
+      "equal": true,
+      "raw64_target": "6465706c6f795f74696d656465706c6f795f6761735f77656965766d5f636f6e747261637466756c6c5f6e616d657365656465645f757364636e6f6e5f636972",
+      "raw64_reference": "6465706c6f795f74696d656465706c6f795f6761735f77656965766d5f636f6e747261637466756c6c5f6e616d657365656465645f757364636e6f6e5f636972",
+      "first_64_difference": null
+    },
+    {
+      "field": "0xd5",
+      "kind": "code",
+      "target": "0x41c6110",
+      "reference": "0x25e8750",
+      "target_end": "0x41c6606",
+      "reference_end": "0x25e8bf0",
+      "target_size": 1270,
+      "reference_size": 1184,
+      "target_sha256": "3f79f254c5b2d59af4407762eb70a62216bc1c0f8e157e54113b67c5591e0109",
+      "reference_sha256": "f7436ab6c341658b59954ecee869dcf5a25c514c348d40b116a4bea2838740f2",
+      "raw_equal": false,
+      "verdict": "reject-unequal-extents"
+    },
+    {
+      "field": "0xe6",
+      "kind": "data",
+      "target": "0x459f78",
+      "reference": "0x459f78",
+      "length": 4,
+      "text": "Time",
+      "equal": true,
+      "raw64_target": "54696d6564617465647670647a6e666e66756c6c726561645c3031315c30313273656e646261736568747470757365727374617250617468536f6d6555313238",
+      "raw64_reference": "54696d6564617465647670647a6e666e66756c6c726561645c3031315c30313273656e646261736568747470757365727374617250617468536f6d6555313238",
+      "first_64_difference": null
+    },
+    {
+      "field": "0xfb",
+      "kind": "code",
+      "target": "0x41a0380",
+      "reference": "0x226f130",
+      "target_end": "0x41a042c",
+      "reference_end": "0x226f1dc",
+      "target_size": 172,
+      "reference_size": 172,
+      "target_sha256": "57f30d3432883bfc221ba8c802e2df9eed7c347a4eeb5e684f1590108dd2c256",
+      "reference_sha256": "c25ab2a535369c1a8898f87c8bbff774f1c391ab6c99a27ae79a7c7e77839612",
+      "raw_equal": false,
+      "verdict": "unresolved-distinct-callee"
+    }
+  ],
+  "verdict": "exact copy rejected; literal objections corrected; no promotion",
+  "controls": "PASS: all literal bytes, adjacent bytes, first/final body bytes, incomplete decode, invalid and cross-section reads"
+}

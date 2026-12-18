@@ -44,14 +44,23 @@ is none. `owner_rule` and `owner_evidence` in each record say which applied.
    and their callers lead to the book serializers 0x23f93d0, 0x23f91c0, 0x38ce3e0, 0x38ce1d0, 0x5914780 and
    0x5914090 (orderbook). Three load e and t and lead to the staking serializers 0x276fba0, 0x4226880 and
    0x593e940 (CValidatorStakes). They had inherited vaults or l1-shared.
+0. `own-name`: `NAMED` in `owners.py`, applied with `--place` and checked by `search.py --check` against the
+   copy's own loads. 38 copies had inherited serialization from bincode-fork or newtype-forwarder source windows
+   but are not codecs. 22 are `deserialize_newtype_struct` forwarders that load another type name (Oid,
+   BridgeEpoch, TokenName, ScaledVlm, RawVlm, FpDecimal, Pdi, Round, NRounds, CSigner, MaxLeverage, RawLeverage);
+   each goes to the component the registry already uses for that type. 11 are the 47-byte `<&Enum as Debug>`
+   body, placed by the first entry of the variant-name pointer table they index: h2 `UserError`, `Initiator`,
+   frame `Kind` and hpack `NeedMore` (vendored-crates), `std::io::ErrorKind` (rust-std), and the order `Tif`
+   (action-wire). 5 are exact copies of `<&&str as Debug>` and `<&Utf8Error as Debug>` whose source windows now
+   carry rust-core. No byte credit changes.
 1. `own-type`, `own-location`, `crate-location`: a proved row of
    [RE-001-node115-function-owners](../RE-001-node115-function-owners/README.md) that rests on the copy's own
    type string or panic Locations.
-2. `vtable`: the first-party methods of every vtable that holds the copy belong to one component.
-3. `callers`: every function that references the copy and has a known first-party owner has the same one.
+4. `vtable`: the first-party methods of every vtable that holds the copy belong to one component.
+5. `callers`: every function that references the copy and has a known first-party owner has the same one.
    Copies of foundation, serialization, l1-shared and constants code skip this rule: their callers show who
    uses a container or codec, not who owns it.
-4. `inherited`: nothing of the above.
+6. `inherited`: nothing of the above.
 
 Windows of this packet are not evidence for each other. Copies of dependency code keep the dependency tag
 (`dependency`); their component is only the research allocation. Callers are weak evidence: in that packet's
@@ -64,36 +73,36 @@ hold-out, shared callers named the right component in 1,880 of 2,657 first-party
 
 Shard `research/byte-windows/exact-copies.json`, ids `node115-xcopy-*`.
 
-41 of the windows have another owner than their source window. Rules: inherited 371, dependency 377, crate-location 1, callers 68, vtable 6.
+57 of the windows have another owner than their source window. Rules: inherited 355, dependency 377, crate-location 1, callers 68, vtable 6, own-name 13, owner-audit 3.
 
 | Owner (component/dependency) | Windows | Bytes |
 |---|---:|---:|
 | node-runtime | 92 | 33,366 |
-| foundation/rust-core | 115 | 25,410 |
+| foundation/rust-core | 120 | 26,111 |
 | foundation/vendored-crates | 120 | 24,718 |
 | action-wire | 72 | 17,940 |
-| foundation | 44 | 11,433 |
-| storage | 19 | 11,159 |
+| foundation | 47 | 11,988 |
+| storage | 16 | 10,604 |
 | storage/rust-core | 29 | 9,904 |
-| bridge | 14 | 8,926 |
+| bridge | 16 | 8,960 |
 | risk | 22 | 8,163 |
 | fees | 12 | 7,942 |
 | exchange | 26 | 7,380 |
-| l1-shared | 20 | 7,229 |
+| l1-shared | 22 | 7,263 |
 | abci | 31 | 6,837 |
-| consensus | 31 | 6,130 |
+| consensus | 33 | 6,164 |
 | foundation/rust-alloc | 17 | 5,419 |
 | dex-registry/vendored-crates | 4 | 3,496 |
 | transport | 15 | 2,944 |
 | evm-rpc/vendored-crates | 16 | 2,853 |
-| orderbook | 8 | 2,718 |
+| orderbook | 10 | 2,752 |
 | foundation/rust-std | 15 | 2,582 |
 | action-dispatch | 8 | 2,490 |
 | exchange/rust-alloc | 6 | 1,959 |
-| serialization | 17 | 1,815 |
 | bridge/rust-alloc | 3 | 1,460 |
 | staking | 4 | 1,293 |
 | assets | 3 | 994 |
+| serialization | 4 | 978 |
 | node-runtime/rust-core | 5 | 902 |
 | node-runtime/vendored-crates | 1 | 796 |
 | dex-registry | 1 | 777 |
@@ -133,50 +142,50 @@ drop glue (0x29ecd50 here). Both windows now count as vendored-crates, rayon-cor
 
 Shard `research/byte-windows/exact-copies-differing-callees.json`, ids `node115-dcopy-*`.
 
-75 of the windows have another owner than their source window. Rules: dependency 454, inherited 592, callers 108, vtable 3, reviewed 9, own-type 3.
+124 of the windows have another owner than their source window. Rules: dependency 454, inherited 543, callers 108, vtable 3, reviewed 9, own-name 25, enum-names 24, own-type 3.
 
 | Owner (component/dependency) | Windows | Bytes |
 |---|---:|---:|
-| foundation/vendored-crates | 260 | 59,651 |
-| action-wire | 75 | 43,548 |
+| foundation/vendored-crates | 288 | 60,901 |
+| action-wire | 77 | 43,642 |
 | action-wire/vendored-crates | 11 | 38,676 |
-| foundation | 106 | 31,564 |
+| foundation | 107 | 31,608 |
 | bridge | 49 | 29,307 |
 | abci | 92 | 22,596 |
-| fees | 34 | 17,941 |
-| assets | 53 | 16,591 |
-| risk | 30 | 14,134 |
+| fees | 38 | 18,009 |
+| assets | 59 | 16,693 |
+| risk | 32 | 14,168 |
 | node-runtime | 34 | 10,882 |
 | l1-shared | 20 | 10,496 |
 | exchange | 38 | 10,022 |
 | dex-registry | 21 | 9,477 |
-| consensus | 49 | 8,342 |
+| consensus | 50 | 8,359 |
 | orderbook | 20 | 7,713 |
 | foundation/rust-core | 59 | 7,657 |
 | storage/rust-core | 22 | 7,513 |
 | evm-rpc/vendored-crates | 21 | 6,662 |
 | abci/rust-std | 4 | 6,226 |
 | dex-registry/vendored-crates | 11 | 6,075 |
-| staking | 9 | 4,217 |
-| storage | 29 | 3,654 |
+| staking | 10 | 4,234 |
 | abci/rust-core | 7 | 2,978 |
+| storage | 5 | 2,598 |
 | exchange/vendored-crates | 8 | 2,375 |
 | action-wire/rust-core | 17 | 2,263 |
 | foundation/rust-alloc | 7 | 1,878 |
 | transport | 6 | 1,614 |
 | exchange/rust-alloc | 4 | 1,608 |
-| serialization | 26 | 1,354 |
 | info-api | 4 | 907 |
 | abci/vendored-crates | 2 | 760 |
 | action-dispatch | 12 | 674 |
 | risk/rust-alloc | 2 | 618 |
+| serialization | 1 | 599 |
 | abci/rust-alloc | 2 | 590 |
 | orderbook/rust-alloc | 1 | 531 |
 | storage/rust-alloc | 1 | 370 |
 | transport/vendored-crates | 11 | 354 |
 | evm | 3 | 331 |
+| foundation/rust-std | 6 | 329 |
 | exchange/rust-core | 1 | 250 |
-| foundation/rust-std | 2 | 144 |
 | evm-rpc | 1 | 124 |
 | vaults | 1 | 120 |
 | orderbook/vendored-crates | 4 | 52 |

@@ -1,0 +1,89 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "baseline": "2e068446739e6ef1ffb577b2d4774b5cbfa41ed2",
+  "retired_record": {
+    "id": "node115-fp-i3908-assets-rmp-w3-3c43780",
+    "start": 63190912,
+    "end": 63191237,
+    "bytes": 325,
+    "reference": "node115-fp-i3908-assets-rmp-w3-2925e40",
+    "registry_file": "research/byte-windows/fp-assets.json",
+    "sites": {
+      "code-copy": 2,
+      "equal-local": 1,
+      "data-different": 2,
+      "code-different": 4,
+      "data-equal64": 1,
+      "equal": 1
+    },
+    "examples": [
+      "+0x7c .rodata 0x7bbf77 word0 0x6f54736e656b6f74 vs .rodata 0x5feda3 word0 0x7473736e656b6f74",
+      "+0x8b call/jmp 0x41c6110 (1270 B) vs 0x25e8750 (1184 B)",
+      "+0x96 .rodata 0x7db945 word0 0x6370614d65646953 vs .rodata 0x5ea8db word0 0x6270614d65646953"
+    ],
+    "record": {
+      "id": "node115-fp-i3908-assets-rmp-w3-3c43780",
+      "label": "l1::spot_meta::SpotInfo rmp_serde Serialize (CGU 2)",
+      "component": "assets",
+      "target": "node115",
+      "start": 63190912,
+      "end": 63191237,
+      "size": 325,
+      "family": "SpotInfo",
+      "symbol": "ser_spot_info_325",
+      "target_body_sha256": "2683c546174f5428f293ab1a2eea32996704758eee76c23508ed77ca0690eecc",
+      "source_offset": 2797,
+      "source_body_sha256": "3988953f70411b179e925f72387e77b214d46dbd840d3bce81f641288edff73d",
+      "source": {
+        "path": "research/work-items/RE-004-i3908-assets-rmp-serializers-wave3/bodies.bin",
+        "encoding": "binary",
+        "offset": 2797,
+        "length": 325,
+        "body_sha256": "3988953f70411b179e925f72387e77b214d46dbd840d3bce81f641288edff73d"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Exact node #115 .text FDE matched by rustc 1.95.0 -C opt-level=3 -C overflow-checks=true clean-room rebuild (#![forbid(unsafe_code)], zero external deps)",
+      "evidence": "research/work-items/RE-004-i3908-assets-rmp-serializers-wave3/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-004-i3908-assets-rmp-serializers-wave3/records.json",
+        "pointer": [
+          "records",
+          9,
+          "relocations"
+        ]
+      },
+      "relocation_count": 10,
+      "masked_bytes": 40,
+      "raw_equal_bytes": 292,
+      "non_reloc_diffs": 0,
+      "relocation_qualified": true
+    }
+  },
+  "old_verdict": {
+    "id": "node115-fp-i3908-assets-rmp-w3-3c43780",
+    "start": 63190912,
+    "end": 63191237,
+    "bytes": 325,
+    "reference": "node115-fp-i3908-assets-rmp-w3-2925e40",
+    "split_verdict": "different",
+    "masked_body_equal": true,
+    "sites": {
+      "code-copy": 2,
+      "equal-local": 1,
+      "data-different": 2,
+      "code-different": 4,
+      "data-equal64": 1,
+      "equal": 1
+    },
+    "different": true,
+    "examples": [
+      "+0x7c .rodata 0x7bbf77 word0 0x6f54736e656b6f74 vs .rodata 0x5feda3 word0 0x7473736e656b6f74",
+      "+0x8b call/jmp 0x41c6110 (1270 B) vs 0x25e8750 (1184 B)",
+      "+0x96 .rodata 0x7db945 word0 0x6370614d65646953 vs .rodata 0x5ea8db word0 0x6270614d65646953"
+    ]
+  },
+  "tools": {
+    "tools/fde_extents.py": "d0e245719151e784a0eba1c7dfe3e424362610797ce3b3c71516fc517da47bb2",
+    "tools/elf_index.py": "3d780f5cc46ff30bd643ca117c6185855b3367f718b4329a8e30adf8d13fea03"
+  }
+}

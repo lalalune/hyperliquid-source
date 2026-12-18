@@ -1,0 +1,45 @@
+{
+  "artifact_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "target": [
+    "0x44d8590",
+    "0x44d8a0f"
+  ],
+  "catalogue_matches_for_owner": [],
+  "seed_status": "No inferred reference-address seeds. Use node115 work-item records and its authenticated FDE index.",
+  "exchange": {
+    "id": "exchange",
+    "name": "Exchange orchestration",
+    "patterns": [
+      "l1/exchange/*"
+    ],
+    "depends_on": [
+      "orderbook",
+      "risk",
+      "assets",
+      "fees"
+    ],
+    "scope": "Trading orchestration, block hooks, deployment and ledger updates",
+    "first_task": "Trace order placement through risk checks, matching, fees and ledger writes.",
+    "artifact": "node115",
+    "implementation_paths": [
+      "src/exchange",
+      "src/node115-abstraction-kind-decoder",
+      "src/node115-bole-entry-prefix",
+      "src/node115-bole-record-bound",
+      "src/node115-exchange-freeze-prelude",
+      "src/node115-funding-premium",
+      "src/node115-funding-rate",
+      "src/node115-funding-read-reset",
+      "src/node115-funding-settlement-user",
+      "src/node115-modify-window-admission",
+      "src/node115-outcome-account-projection",
+      "src/node115-outcome-fraction-scale",
+      "src/node115-stake-cursor",
+      "src/node115-symbol-prefix",
+      "src/node115-user-admission-prefix",
+      "src/node115-exchange-outcome-deploy-limit",
+      "src/node115-risk-question-outcome",
+      "src/node115-risk-question-settle"
+    ]
+  }
+}

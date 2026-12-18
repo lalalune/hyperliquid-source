@@ -160,6 +160,17 @@ def build():
                ('writers by elimination only', sum(r[6] == 'elimination' for r in rows)),
                (f'functions with a Location in {SOURCE}', len(cited)), ('of these, methods linked to an instance by instructions', len(INSTANCES) + 2)]
     summary += [(f'{f} readers of RawSignatureTracker inside {t}', n) for (f, t), n in sorted(holders.items())]
+    # One level further up for the ActionTracker field, which the writers reach only by elimination.
+    for inner in ('ActionTracker', 'ValidatorL1VoteTracker'):
+        up = collections.Counter()
+        for a in (a for a in x.by if x.types[a] == {inner} and x.size[a] > 64):
+            seen, front, named = {a}, [a], set()
+            while front and not named:
+                front = [c for f in front for c in x.callers.get(f, ()) if c not in seen]
+                seen.update(front)
+                named = {t for c in front for t in x.types[c]}
+            up['/'.join(sorted(named)) or 'no named caller'] += 1
+        summary += [(f'decoders of {inner} called from a decoder of {t}', n) for t, n in sorted(up.items())]
     tsv = 'start_va\tsize\tformat\tcopy\theld_by\tfield_offset\tbasis\n' + ''.join(
         '\t'.join((f'{r[0]:#x}', str(r[1]), r[2], str(r[3]), r[4], f'{r[5]:#x}' if r[5] != '' else '', r[6])) + '\n' for r in rows)
     return tsv, summary

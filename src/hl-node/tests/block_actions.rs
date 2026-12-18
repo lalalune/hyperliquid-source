@@ -303,6 +303,73 @@ fn blocks_that_cannot_be_executed_in_full_change_nothing() {
 }
 
 #[test]
+fn a_multi_sig_action_is_rejected() {
+    use action_wire::user::{MultiSigEnvelope, MultiSigPayload};
+    let dir = Dir::new("multi-sig");
+    let mut engine = dir.open();
+    let payload = MultiSigPayload { payload_multi_sig_user: [2; 20], outer_signer: [3; 20] };
+    let envelope =
+        MultiSigEnvelope { signature_chain_id_le: [0; 32], signatures: &[], payload, msgpack_action: NOOP };
+    let action = envelope.encode().unwrap();
+    let one = signed(&action, NOW);
+    assert_ne!(signer(&one), [3; 20]);
+    open_accounts(&mut engine, &[one]);
+    // The key is not the outer signer that the action names. The rejection
+    // leaves the nonce, so the same action is rejected again in the same way.
+    assert_eq!(run(&mut engine, NOW, &[one, one]), [const { ActionResult::Rejected(0x12b) }; 2]);
+    // The noop after it runs.
+    let noop = signed(NOOP, NOW);
+    open_accounts(&mut engine, &[noop]);
+    assert_eq!(run(&mut engine, NOW, &[one, noop]), [ActionResult::Rejected(0x12b), ActionResult::Noop]);
+}
+
+fn convert(signers: &str, nonce: u64) -> Vec<u8> {
+    let action = UserAction::ConvertToMultiSigUser { signers, nonce };
+    let mut signature_chain_id_le = [0; 32];
+    signature_chain_id_le[..3].copy_from_slice(&[0xee, 0x6e, 0x06]);
+    let chain = ChainSelector::Testnet;
+    UserSignedAction { signature_chain_id_le, chain, action }.encode(ContainerMode::Map, DataMode::Binary).unwrap()
+}
+
+#[test]
+fn a_multi_sig_user_no_longer_signs_with_its_own_key() {
+    let dir = Dir::new("convert-multi-sig");
+    let mut engine = dir.open();
+    let member = [0x44; 20];
+    let text = |members: &[Address], threshold: u64| {
+        let members: Vec<String> = members.iter().map(|m| format!("\"{}\"", format_hex_20(m))).collect();
+        format!(r#"{{"authorizedUsers":[{}],"threshold":{threshold}}}"#, members.join(","))
+    };
+    let rows: Vec<Vec<u8>> = vec![
+        convert("null", NOW),
+        convert(&text(&[member, [0x45; 20]], 1), NOW + 1),
+        convert(&text(&[member], 2), NOW + 2),
+        convert(&text(&[member], 1), NOW + 3),
+    ];
+    let actions: Vec<_> = rows.iter().enumerate().map(|(i, row)| signed(row, NOW + i as u64)).collect();
+    // One key signs all four, so each signature recovers to its own address. Give
+    // each of them an account, and the member one.
+    open_accounts(&mut engine, &actions);
+    engine.credit_spot_user_balance(member, 0, 0).unwrap();
+    let results = run(&mut engine, NOW, &actions);
+    // Not a multi-sig user, an unknown member, a threshold above the members.
+    assert_eq!(
+        results,
+        [
+            ActionResult::Rejected(0x127),
+            ActionResult::Rejected(0x128),
+            ActionResult::Rejected(0x122),
+            ActionResult::Applied,
+        ]
+    );
+    // From the next block on, its own key cannot sign for it. The same action
+    // again is rejected for that, and not for its nonce, which it leaves.
+    assert_eq!(run(&mut engine, NOW + 1, &actions[3..]), [ActionResult::Rejected(0x124)]);
+    // Another key still signs: its action is refused for the nonce that it used.
+    assert_eq!(run(&mut engine, NOW + 1, &actions[..1]), [ActionResult::Rejected(0xcd)]);
+}
+
+#[test]
 fn exchange_status_has_the_clock_of_the_blocks() {
     let dir = Dir::new("status");
     let status = || {

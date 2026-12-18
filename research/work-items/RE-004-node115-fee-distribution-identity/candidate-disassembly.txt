@@ -1,0 +1,297 @@
+
+<candidate-object>:     file format elf64-x86-64
+
+
+Disassembly of section .text._ZN14fee_credit_11510FeeTracker14distribute_fee17hf478dde11772c0a6E:
+
+0000000000000000 <fee_credit_115::FeeTracker::distribute_fee>:
+   0:	push   %rbp
+   1:	push   %r15
+   3:	push   %r14
+   5:	push   %r13
+   7:	push   %r12
+   9:	push   %rbx
+   a:	sub    $0xa8,%rsp
+  11:	mov    %rcx,%r14
+  14:	mov    %rdx,0x8(%rsp)
+  19:	mov    %rsi,%r12
+  1c:	mov    %rdi,%r15
+  1f:	lea    0xb0(%rdi),%rbx
+  26:	mov    0xe8(%rdi),%rdi
+  2d:	mov    0xf0(%r15),%rsi
+  34:	mov    %r12,%rdx
+  37:	call   3c <fee_credit_115::FeeTracker::distribute_fee+0x3c>	38: R_X86_64_PLT32	.text._ZN8indexmap3map25IndexMap$LT$K$C$V$C$S$GT$4hash17he605a518fd7d77baE-0x4
+  3c:	mov    %rax,%r13
+  3f:	mov    0x10(%r12),%eax
+  44:	mov    %eax,0x20(%rsp)
+  48:	movups (%r12),%xmm0
+  4d:	movaps %xmm0,0x10(%rsp)
+  52:	movupd 0xb8(%r15),%xmm0
+  5b:	lea    0x10(%rsp),%rax
+  60:	mov    %rax,0x78(%rsp)
+  65:	movupd %xmm0,0x80(%rsp)
+  6e:	lea    0xc8(%r15),%r12
+  75:	lea    0x78(%rsp),%rdx
+  7a:	mov    %r12,%rdi
+  7d:	mov    %r13,%rsi
+  80:	call   85 <fee_credit_115::FeeTracker::distribute_fee+0x85>	81: R_X86_64_PLT32	.text._ZN9hashbrown3raw21RawTable$LT$T$C$A$GT$4find17hebb028f4c08ce9c3E-0x4
+  85:	lea    0x48(%rsp),%rcx
+  8a:	test   %rax,%rax
+  8d:	je     9d <fee_credit_115::FeeTracker::distribute_fee+0x9d>
+  8f:	mov    %r12,0x48(%rsp)
+  94:	mov    %r13,0x50(%rsp)
+  99:	xor    %ecx,%ecx
+  9b:	jmp    b4 <fee_credit_115::FeeTracker::distribute_fee+0xb4>
+  9d:	mov    0x20(%rsp),%eax
+  a1:	mov    %eax,0x10(%rcx)
+  a4:	movapd 0x10(%rsp),%xmm0
+  aa:	movupd %xmm0,(%rcx)
+  ae:	mov    %r12,%rcx
+  b1:	mov    %r13,%rax
+  b4:	mov    %rcx,0x30(%rsp)
+  b9:	mov    %rbx,0x38(%rsp)
+  be:	mov    %rax,0x40(%rsp)
+  c3:	lea    0x30(%rsp),%rdi
+  c8:	call   cd <fee_credit_115::FeeTracker::distribute_fee+0xcd>	c9: R_X86_64_PLT32	.text._ZN14fee_credit_11521user_or_default_plain17hc2600415e75613bcE-0x4
+  cd:	lea    0xa0(%rax),%rsi
+  d4:	lea    0x30(%rsp),%r13
+  d9:	mov    %r13,%rdi
+  dc:	mov    0x8(%rsp),%rdx
+  e1:	call   e6 <fee_credit_115::FeeTracker::distribute_fee+0xe6>	e2: R_X86_64_PLT32	.text._ZN14fee_credit_11521SmallMap$LT$K$C$V$GT$5entry17hfad66aa980e0dd64E-0x4
+  e6:	mov    %r13,%rdi
+  e9:	call   ee <fee_credit_115::FeeTracker::distribute_fee+0xee>	ea: R_X86_64_PLT32	.text._ZN14fee_credit_11523SmallEntry$LT$K$C$V$GT$10or_default17h6ba6e637ca67d495E-0x4
+  ee:	mov    %rax,%r13
+  f1:	mov    0x70(%r14),%rbp
+  f5:	mov    0x28(%rax),%rbx
+  f9:	mov    %rbx,%rax
+  fc:	add    %rbp,%rax
+  ff:	jb     11c <fee_credit_115::FeeTracker::distribute_fee+0x11c>
+ 101:	mov    %rax,0x28(%r13)
+ 105:	cmpl   $0x1,(%r14)
+ 109:	je     143 <fee_credit_115::FeeTracker::distribute_fee+0x143>
+ 10b:	xor    %eax,%eax
+ 10d:	cmp    0x28(%r14),%rax
+ 111:	jno    2d0 <fee_credit_115::FeeTracker::distribute_fee+0x2d0>
+ 117:	jmp    4af <fee_credit_115::FeeTracker::distribute_fee+0x4af>
+ 11c:	lea    0x0(%rip),%rsi        # 123 <fee_credit_115::FeeTracker::distribute_fee+0x123>	11f: R_X86_64_PC32	.data.rel.ro..Lanon.9f287396761b4a60361cfb638fadd155.5-0x4
+ 123:	xor    %edi,%edi
+ 125:	call   *0x0(%rip)        # 12b <fee_credit_115::FeeTracker::distribute_fee+0x12b>	127: R_X86_64_GOTPCREL	report_115::report-0x4
+ 12b:	add    %rbp,%rbx
+ 12e:	mov    $0xffffffffffffffff,%rax
+ 135:	cmovae %rbx,%rax
+ 139:	mov    %rax,0x28(%r13)
+ 13d:	cmpl   $0x1,(%r14)
+ 141:	jne    10b <fee_credit_115::FeeTracker::distribute_fee+0x10b>
+ 143:	mov    0x8(%r14),%rax
+ 147:	mov    %rax,0x60(%rsp)
+ 14c:	mov    0x60(%r14),%rbx
+ 150:	sub    0x68(%r14),%rbx
+ 154:	jb     1f9 <fee_credit_115::FeeTracker::distribute_fee+0x1f9>
+ 15a:	sub    %rbp,%rbx
+ 15d:	jb     213 <fee_credit_115::FeeTracker::distribute_fee+0x213>
+ 163:	mov    0x20(%r13),%rbp
+ 167:	mov    %rbp,%rax
+ 16a:	add    %rbx,%rax
+ 16d:	jb     234 <fee_credit_115::FeeTracker::distribute_fee+0x234>
+ 173:	lea    0x10(%r14),%rdx
+ 177:	mov    %rax,0x20(%r13)
+ 17b:	mov    0x18(%r13),%rbx
+ 17f:	mov    %rbx,%rax
+ 182:	mov    0x60(%rsp),%rbp
+ 187:	add    %rbp,%rax
+ 18a:	jb     4c1 <fee_credit_115::FeeTracker::distribute_fee+0x4c1>
+ 190:	mov    %rax,0x18(%r13)
+ 194:	mov    0x10(%rdx),%eax
+ 197:	mov    %eax,0x20(%rsp)
+ 19b:	movups (%rdx),%xmm0
+ 19e:	movaps %xmm0,0x10(%rsp)
+ 1a3:	mov    0xe8(%r15),%rdi
+ 1aa:	mov    0xf0(%r15),%rsi
+ 1b1:	call   1b6 <fee_credit_115::FeeTracker::distribute_fee+0x1b6>	1b2: R_X86_64_PLT32	.text._ZN8indexmap3map25IndexMap$LT$K$C$V$C$S$GT$4hash17he605a518fd7d77baE-0x4
+ 1b6:	mov    %rax,%r13
+ 1b9:	movupd 0xb8(%r15),%xmm0
+ 1c2:	lea    0x10(%rsp),%rax
+ 1c7:	mov    %rax,0x78(%rsp)
+ 1cc:	movupd %xmm0,0x80(%rsp)
+ 1d5:	lea    0x78(%rsp),%rdx
+ 1da:	mov    %r12,%rdi
+ 1dd:	mov    %r13,%rsi
+ 1e0:	call   1e5 <fee_credit_115::FeeTracker::distribute_fee+0x1e5>	1e1: R_X86_64_PLT32	.text._ZN9hashbrown3raw21RawTable$LT$T$C$A$GT$4find17hebb028f4c08ce9c3E-0x4
+ 1e5:	test   %rax,%rax
+ 1e8:	je     256 <fee_credit_115::FeeTracker::distribute_fee+0x256>
+ 1ea:	mov    %r12,0x48(%rsp)
+ 1ef:	mov    %r13,0x50(%rsp)
+ 1f4:	xor    %r12d,%r12d
+ 1f7:	jmp    26f <fee_credit_115::FeeTracker::distribute_fee+0x26f>
+ 1f9:	lea    0x0(%rip),%rsi        # 200 <fee_credit_115::FeeTracker::distribute_fee+0x200>	1fc: R_X86_64_PC32	.data.rel.ro..Lanon.9f287396761b4a60361cfb638fadd155.1-0x4
+ 200:	xor    %ebx,%ebx
+ 202:	xor    %edi,%edi
+ 204:	call   *0x0(%rip)        # 20a <fee_credit_115::FeeTracker::distribute_fee+0x20a>	206: R_X86_64_GOTPCREL	report_115::report-0x4
+ 20a:	sub    %rbp,%rbx
+ 20d:	jae    163 <fee_credit_115::FeeTracker::distribute_fee+0x163>
+ 213:	lea    0x0(%rip),%rsi        # 21a <fee_credit_115::FeeTracker::distribute_fee+0x21a>	216: R_X86_64_PC32	.data.rel.ro..Lanon.9f287396761b4a60361cfb638fadd155.2-0x4
+ 21a:	xor    %ebx,%ebx
+ 21c:	xor    %edi,%edi
+ 21e:	call   *0x0(%rip)        # 224 <fee_credit_115::FeeTracker::distribute_fee+0x224>	220: R_X86_64_GOTPCREL	report_115::report-0x4
+ 224:	mov    0x20(%r13),%rbp
+ 228:	mov    %rbp,%rax
+ 22b:	add    %rbx,%rax
+ 22e:	jae    173 <fee_credit_115::FeeTracker::distribute_fee+0x173>
+ 234:	lea    0x0(%rip),%rsi        # 23b <fee_credit_115::FeeTracker::distribute_fee+0x23b>	237: R_X86_64_PC32	.data.rel.ro..Lanon.9f287396761b4a60361cfb638fadd155.5-0x4
+ 23b:	xor    %edi,%edi
+ 23d:	call   *0x0(%rip)        # 243 <fee_credit_115::FeeTracker::distribute_fee+0x243>	23f: R_X86_64_GOTPCREL	report_115::report-0x4
+ 243:	add    %rbx,%rbp
+ 246:	mov    $0xffffffffffffffff,%rax
+ 24d:	cmovae %rbp,%rax
+ 251:	jmp    173 <fee_credit_115::FeeTracker::distribute_fee+0x173>
+ 256:	mov    0x20(%rsp),%eax
+ 25a:	lea    0x48(%rsp),%rcx
+ 25f:	mov    %eax,0x10(%rcx)
+ 262:	movapd 0x10(%rsp),%xmm0
+ 268:	movupd %xmm0,(%rcx)
+ 26c:	mov    %r13,%rax
+ 26f:	lea    0xb0(%r15),%rcx
+ 276:	mov    %r12,0x30(%rsp)
+ 27b:	mov    %rcx,0x38(%rsp)
+ 280:	mov    %rax,0x40(%rsp)
+ 285:	lea    0x30(%rsp),%rdi
+ 28a:	call   28f <fee_credit_115::FeeTracker::distribute_fee+0x28f>	28b: R_X86_64_PLT32	.text._ZN14fee_credit_11515user_or_default17h15cc7217813480d6E-0x4
+ 28f:	lea    0xa0(%rax),%rsi
+ 296:	lea    0x30(%rsp),%r12
+ 29b:	mov    %r12,%rdi
+ 29e:	mov    0x8(%rsp),%rdx
+ 2a3:	call   2a8 <fee_credit_115::FeeTracker::distribute_fee+0x2a8>	2a4: R_X86_64_PLT32	.text._ZN14fee_credit_11521SmallMap$LT$K$C$V$GT$5entry17hfad66aa980e0dd64E-0x4
+ 2a8:	mov    %r12,%rdi
+ 2ab:	call   2b0 <fee_credit_115::FeeTracker::distribute_fee+0x2b0>	2ac: R_X86_64_PLT32	.text._ZN14fee_credit_11523SmallEntry$LT$K$C$V$GT$10or_default17h6ba6e637ca67d495E-0x4
+ 2b0:	mov    0x8(%rax),%rbx
+ 2b4:	mov    %rbx,%rcx
+ 2b7:	add    %rbp,%rcx
+ 2ba:	jb     4ee <fee_credit_115::FeeTracker::distribute_fee+0x4ee>
+ 2c0:	mov    %rcx,0x8(%rax)
+ 2c4:	xor    %eax,%eax
+ 2c6:	cmp    0x28(%r14),%rax
+ 2ca:	jo     4af <fee_credit_115::FeeTracker::distribute_fee+0x4af>
+ 2d0:	mov    0x40(%r14),%rcx
+ 2d4:	test   %rcx,%rcx
+ 2d7:	je     4af <fee_credit_115::FeeTracker::distribute_fee+0x4af>
+ 2dd:	mov    0x38(%r14),%r13
+ 2e1:	test   %r13,%r13
+ 2e4:	je     49b <fee_credit_115::FeeTracker::distribute_fee+0x49b>
+ 2ea:	mov    0x30(%r14),%rbp
+ 2ee:	shl    $0x5,%r13
+ 2f2:	movq   %rcx,%xmm0
+ 2f7:	punpckldq 0x0(%rip),%xmm0        # 2ff <fee_credit_115::FeeTracker::distribute_fee+0x2ff>	2fb: R_X86_64_PC32	.LCPI1_0-0x4
+ 2ff:	add    %rbp,%r13
+ 302:	subpd  0x0(%rip),%xmm0        # 30a <fee_credit_115::FeeTracker::distribute_fee+0x30a>	306: R_X86_64_PC32	.LCPI1_1-0x4
+ 30a:	movapd %xmm0,%xmm2
+ 30e:	unpckhpd %xmm0,%xmm2
+ 312:	addsd  %xmm0,%xmm2
+ 316:	movsd  0x0(%rip),%xmm3        # 31e <fee_credit_115::FeeTracker::distribute_fee+0x31e>	31a: R_X86_64_PC32	.LCPI1_0-0x4
+ 31e:	movapd 0x0(%rip),%xmm4        # 326 <fee_credit_115::FeeTracker::distribute_fee+0x326>	322: R_X86_64_PC32	.LCPI1_1-0x4
+ 326:	movsd  0x0(%rip),%xmm5        # 32e <fee_credit_115::FeeTracker::distribute_fee+0x32e>	32a: R_X86_64_PC32	.LCPI1_2-0x4
+ 32e:	movsd  0x0(%rip),%xmm6        # 336 <fee_credit_115::FeeTracker::distribute_fee+0x336>	332: R_X86_64_PC32	.LCPI1_3-0x4
+ 336:	movsd  0x0(%rip),%xmm7        # 33e <fee_credit_115::FeeTracker::distribute_fee+0x33e>	33a: R_X86_64_PC32	.LCPI1_4-0x4
+ 33e:	movsd  0x0(%rip),%xmm8        # 347 <fee_credit_115::FeeTracker::distribute_fee+0x347>	343: R_X86_64_PC32	.LCPI1_6-0x4
+ 347:	xorpd  %xmm9,%xmm9
+ 34c:	movsd  0x0(%rip),%xmm10        # 355 <fee_credit_115::FeeTracker::distribute_fee+0x355>	351: R_X86_64_PC32	.LCPI1_7-0x4
+ 355:	lea    0x90(%rsp),%r12
+ 35d:	movapd %xmm2,0x60(%rsp)
+ 363:	jmp    37d <fee_credit_115::FeeTracker::distribute_fee+0x37d>
+ 365:	data16 cs nopw 0x0(%rax,%rax,1)
+ 370:	add    $0x20,%rbp
+ 374:	cmp    %r13,%rbp
+ 377:	je     49b <fee_credit_115::FeeTracker::distribute_fee+0x49b>
+ 37d:	mov    0x18(%rbp),%eax
+ 380:	movsd  0x0(%rbp),%xmm1
+ 385:	unpcklps %xmm3,%xmm1
+ 388:	mov    %eax,0xa0(%rsp)
+ 38f:	movups 0x8(%rbp),%xmm0
+ 393:	movaps %xmm0,0x90(%rsp)
+ 39b:	subpd  %xmm4,%xmm1
+ 39f:	movapd %xmm1,%xmm0
+ 3a3:	unpckhpd %xmm1,%xmm0
+ 3a7:	addsd  %xmm1,%xmm0
+ 3ab:	divsd  %xmm5,%xmm0
+ 3af:	ucomisd %xmm0,%xmm6
+ 3b3:	jb     370 <fee_credit_115::FeeTracker::distribute_fee+0x370>
+ 3b5:	mulsd  %xmm2,%xmm0
+ 3b9:	ucomisd %xmm7,%xmm0
+ 3bd:	je     408 <fee_credit_115::FeeTracker::distribute_fee+0x408>
+ 3bf:	ucomisd 0x0(%rip),%xmm0        # 3c7 <fee_credit_115::FeeTracker::distribute_fee+0x3c7>	3c3: R_X86_64_PC32	.LCPI1_5-0x4
+ 3c7:	jbe    3d1 <fee_credit_115::FeeTracker::distribute_fee+0x3d1>
+ 3c9:	movsd  0x0(%rip),%xmm0        # 3d1 <fee_credit_115::FeeTracker::distribute_fee+0x3d1>	3cd: R_X86_64_PC32	.LCPI1_5-0x4
+ 3d1:	movapd %xmm0,%xmm1
+ 3d5:	subsd  %xmm8,%xmm1
+ 3da:	ucomisd %xmm9,%xmm0
+ 3df:	jb     41c <fee_credit_115::FeeTracker::distribute_fee+0x41c>
+ 3e1:	cvttsd2si %xmm0,%rax
+ 3e6:	mov    %rax,%rsi
+ 3e9:	sar    $0x3f,%rsi
+ 3ed:	cvttsd2si %xmm1,%rdx
+ 3f2:	and    %rsi,%rdx
+ 3f5:	or     %rax,%rdx
+ 3f8:	ucomisd %xmm10,%xmm0
+ 3fd:	mov    $0xffffffffffffffff,%rax
+ 404:	jbe    42c <fee_credit_115::FeeTracker::distribute_fee+0x42c>
+ 406:	jmp    42f <fee_credit_115::FeeTracker::distribute_fee+0x42f>
+ 408:	xorpd  %xmm0,%xmm0
+ 40c:	movapd %xmm0,%xmm1
+ 410:	subsd  %xmm8,%xmm1
+ 415:	ucomisd %xmm9,%xmm0
+ 41a:	jae    3e1 <fee_credit_115::FeeTracker::distribute_fee+0x3e1>
+ 41c:	xor    %edx,%edx
+ 41e:	ucomisd %xmm10,%xmm0
+ 423:	mov    $0xffffffffffffffff,%rax
+ 42a:	ja     42f <fee_credit_115::FeeTracker::distribute_fee+0x42f>
+ 42c:	mov    %rdx,%rax
+ 42f:	mov    %rcx,%rbx
+ 432:	sub    %rax,%rbx
+ 435:	jb     370 <fee_credit_115::FeeTracker::distribute_fee+0x370>
+ 43b:	mov    %r15,%rdi
+ 43e:	mov    %r12,%rsi
+ 441:	mov    0x8(%rsp),%rdx
+ 446:	mov    %rax,%rcx
+ 449:	call   44e <fee_credit_115::FeeTracker::distribute_fee+0x44e>	44a: R_X86_64_PLT32	.text._ZN14fee_credit_11510FeeTracker20credit_fee_secondary17h6980fa78ecfd6872E-0x4
+ 44e:	movsd  0x0(%rip),%xmm10        # 457 <fee_credit_115::FeeTracker::distribute_fee+0x457>	453: R_X86_64_PC32	.LCPI1_7-0x4
+ 457:	xorpd  %xmm9,%xmm9
+ 45c:	movsd  0x0(%rip),%xmm8        # 465 <fee_credit_115::FeeTracker::distribute_fee+0x465>	461: R_X86_64_PC32	.LCPI1_6-0x4
+ 465:	movsd  0x0(%rip),%xmm7        # 46d <fee_credit_115::FeeTracker::distribute_fee+0x46d>	469: R_X86_64_PC32	.LCPI1_4-0x4
+ 46d:	movsd  0x0(%rip),%xmm6        # 475 <fee_credit_115::FeeTracker::distribute_fee+0x475>	471: R_X86_64_PC32	.LCPI1_3-0x4
+ 475:	movsd  0x0(%rip),%xmm5        # 47d <fee_credit_115::FeeTracker::distribute_fee+0x47d>	479: R_X86_64_PC32	.LCPI1_2-0x4
+ 47d:	movapd 0x0(%rip),%xmm4        # 485 <fee_credit_115::FeeTracker::distribute_fee+0x485>	481: R_X86_64_PC32	.LCPI1_1-0x4
+ 485:	movsd  0x0(%rip),%xmm3        # 48d <fee_credit_115::FeeTracker::distribute_fee+0x48d>	489: R_X86_64_PC32	.LCPI1_0-0x4
+ 48d:	movapd 0x60(%rsp),%xmm2
+ 493:	mov    %rbx,%rcx
+ 496:	jmp    370 <fee_credit_115::FeeTracker::distribute_fee+0x370>
+ 49b:	add    $0x48,%r14
+ 49f:	mov    %r15,%rdi
+ 4a2:	mov    %r14,%rsi
+ 4a5:	mov    0x8(%rsp),%rdx
+ 4aa:	call   4af <fee_credit_115::FeeTracker::distribute_fee+0x4af>	4ab: R_X86_64_PLT32	.text._ZN14fee_credit_11510FeeTracker20credit_fee_secondary17h6980fa78ecfd6872E-0x4
+ 4af:	add    $0xa8,%rsp
+ 4b6:	pop    %rbx
+ 4b7:	pop    %r12
+ 4b9:	pop    %r13
+ 4bb:	pop    %r14
+ 4bd:	pop    %r15
+ 4bf:	pop    %rbp
+ 4c0:	ret
+ 4c1:	lea    0x0(%rip),%rsi        # 4c8 <fee_credit_115::FeeTracker::distribute_fee+0x4c8>	4c4: R_X86_64_PC32	.data.rel.ro..Lanon.9f287396761b4a60361cfb638fadd155.5-0x4
+ 4c8:	xor    %edi,%edi
+ 4ca:	mov    %rdx,%rbp
+ 4cd:	call   *0x0(%rip)        # 4d3 <fee_credit_115::FeeTracker::distribute_fee+0x4d3>	4cf: R_X86_64_GOTPCREL	report_115::report-0x4
+ 4d3:	mov    %rbp,%rdx
+ 4d6:	mov    0x60(%rsp),%rbp
+ 4db:	add    %rbp,%rbx
+ 4de:	mov    $0xffffffffffffffff,%rax
+ 4e5:	cmovae %rbx,%rax
+ 4e9:	jmp    190 <fee_credit_115::FeeTracker::distribute_fee+0x190>
+ 4ee:	lea    0x0(%rip),%rsi        # 4f5 <fee_credit_115::FeeTracker::distribute_fee+0x4f5>	4f1: R_X86_64_PC32	.data.rel.ro..Lanon.9f287396761b4a60361cfb638fadd155.5-0x4
+ 4f5:	xor    %edi,%edi
+ 4f7:	mov    %rax,%r12
+ 4fa:	call   *0x0(%rip)        # 500 <fee_credit_115::FeeTracker::distribute_fee+0x500>	4fc: R_X86_64_GOTPCREL	report_115::report-0x4
+ 500:	mov    %r12,%rax
+ 503:	add    %rbp,%rbx
+ 506:	mov    $0xffffffffffffffff,%rcx
+ 50d:	cmovae %rbx,%rcx
+ 511:	jmp    2c0 <fee_credit_115::FeeTracker::distribute_fee+0x2c0>

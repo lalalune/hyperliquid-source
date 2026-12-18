@@ -22,7 +22,9 @@ SHA = "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
 OWN = "node/src/consensus/"
 SHARED = ("base/src/", "net_utils/src/", "global_constants/src/", "bincode_fork/src/", "db/src/")
 FIRST = re.compile(r"(?:^|/)((?:l1|node|base|net_utils|info_server|evm_rpc|db|bincode_fork|global_constants)/src/.+\.rs)$")
-BACKED = ("registered", "source-path")  # inventory.tsv; tools/catalogue.py counts it as module scope
+BACKED = ("registered", "source-path", "type-strings")  # inventory.tsv; tools/catalogue.py counts it as module scope
+UNDECIDED = ("caller-only", "lead", "library-instance", "lead-library")
+COVER = 0.9  # share of a consensus type's variant names, or of its field names, a function must reference
 COLUMNS = ["start", "end", "size", "class", "sources", "consensus_callers", "other_callers"]
 
 
@@ -45,7 +47,32 @@ def paths(g, start, cache={}):
     return cache[start]
 
 
-def classify(g, registered, frontier, leads):
+def type_names():
+    with (HERE / "types.tsv").open() as handle:
+        rows = list(csv.DictReader(handle, delimiter="\t"))
+    names = {r["type"]: r["names"].split(",") for r in rows}
+    return {**names, **{r["type"] + " fields": r["fields"].split(",") for r in rows}}
+
+
+def coverage(g, types):
+    """(function, type) -> how many of the type's variant (or field) names its .rodata operands start with."""
+    ro, off, size = g.sec[".rodata"]
+    hits = {}
+    for s, targets in g.ro_users.items():
+        text = [g.raw[off + t - ro:off + t - ro + 48] for t in targets]
+        for name, names in types.items():
+            hit = sum(any(x.startswith(n.encode()) for x in text) for n in names)
+            if hit:
+                hits[s, name] = hit
+    return hits
+
+
+def type_users(g, types):
+    """Functions whose .rodata operands start with at least COVER of one type's variant names."""
+    return {s: name for (s, name), hit in coverage(g, types).items() if hit >= COVER * len(types[name])}
+
+
+def classify(g, registered, frontier, leads, types=None, generics=None):
     """registered: consensus windows. frontier: other registered starts. leads: extra rows to place."""
     users = sorted({s for t in g.data_users if t in g.rel for s in g.data_users[t]})
     source = {s for s in users if any(p.startswith(OWN) for p in paths(g, s)[0])}
@@ -70,6 +97,13 @@ def classify(g, registered, frontier, leads):
         first, library = paths(g, s)
         other = [p for p in first if not p.startswith((OWN,) + SHARED)]
         rows[s] = "other-source" if other else "lead-library" if library else "lead"
+    for s in set(type_users(g, types or type_names())) - frontier:
+        first, _ = paths(g, s)
+        if rows.get(s, "caller-only") in UNDECIDED and all(p.startswith((OWN,) + SHARED) for p in first):
+            rows[s] = "type-strings"
+    helpers = generics if generics is not None else column("generics.tsv")
+    for s in [s for s, c in rows.items() if c in ("caller-only", "lead") and g.calls.get(s, set()) & helpers]:
+        rows[s] = "generic-instance"
     return rows
 
 
@@ -103,6 +137,8 @@ def controls(g, registered, frontier, leads, rows):
     other = copy(g)
     other.callers_of = {**g.callers_of, inner: g.callers_of[inner] | {outside}}
     yield "caller outside consensus", classify(other, registered, frontier, leads).get(inner) != rows[inner]
+    yield "generic helper withheld", classify(g, registered, frontier, leads, generics=set()) != rows
+    yield "variant names withheld", classify(g, registered, frontier, leads, {"none": ["\0"]}) != rows
 
 
 def column(name):
@@ -165,6 +201,15 @@ def main():
     print("registered since the snapshot: consensus", len(open_rows & own), "elsewhere", len(open_rows & other))
     print("consensus windows no longer registered to consensus:", len(registered - own))
     if args.self_test:
+        types = type_names()
+        for (s, name), hit in sorted(coverage(g, types).items()):
+            if hit >= 5:
+                print("variant names", name, hex(s), f"{hit}/{len(types[name])}", rows.get(s, "-"),
+                      "callers", ",".join(sorted(hex(c) for c in g.callers_of.get(s, ()))))
+        for helper in sorted(column("generics.tsv")):
+            users = g.callers_of.get(helper, set())
+            print("generic", hex(helper), "callers", len(users), "undecided rows", sum(rows.get(u) == "generic-instance" for u in users),
+                  "registered elsewhere", len(users & frontier), "registered consensus", len(users & registered))
         for name, rejected in controls(g, registered, frontier, leads, rows):
             print("control", name, "rejected" if rejected else "ACCEPTED")
             same &= rejected

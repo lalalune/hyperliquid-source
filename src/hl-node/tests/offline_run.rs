@@ -124,7 +124,7 @@ fn killed_node_serves_the_same_checkpoint_after_restart() {
         assert_eq!(reply.body, r#"{"jsonrpc":"2.0","id":1,"result":"0x3"}"#);
 
         // Inspection reads the checkpoint of a running node.
-        let seen = command(&dir.0, &["check-reachability", "--abci-state-fln", "data"]).output().unwrap();
+        let seen = command(&dir.0, &["check-reachability", "data"]).output().unwrap();
         assert!(seen.status.success() && String::from_utf8_lossy(&seen.stdout).contains(&root));
 
         // The data directory admits one node at a time.

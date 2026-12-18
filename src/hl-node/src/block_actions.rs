@@ -20,7 +20,10 @@ use action_wire::replay::{
 };
 use action_wire::user::orders::{OrderAction, OrderId};
 use action_wire::user::nested::NestedAction;
-use action_wire::user::{ContainerMode, L1Action, NamedAction, SignedAction, SignedActionError, UserAction};
+use action_wire::user::{
+    ContainerMode, DecodedMultiSig, L1Action, MultiSigAccount, MultiSigState, NamedAction, SignedAction,
+    SignedActionError, UserAction,
+};
 use action_wire::{ActionContext, Address};
 use exchange::action_dispatch::order_batch::Batch;
 use exchange::trading::OrderError;
@@ -53,6 +56,8 @@ use crate::engine::chain_to_staking_chain;
 use crate::l1_validators::{self, L1Validators};
 use crate::ledgers::{AccountSettings, Ledgers, put, take};
 use crate::isolated_margin;
+use crate::multi_sig_users::{self, MultiSigUsers};
+use action_dispatch::multisig_signers::MultiSigSigners;
 use crate::leverage;
 use crate::vault_address;
 use crate::modify;
@@ -144,6 +149,8 @@ enum Step {
     WithdrawalVote(withdrawal_votes::Request),
     SubAccount(sub_accounts::Request),
     Vault(user_vaults::Request),
+    /// The signers, or the tag of a text that does not give them.
+    ConvertMultiSig(Result<Option<MultiSigSigners>, u16>),
 }
 
 #[derive(Debug)]
@@ -190,6 +197,39 @@ fn selector(chain: ChainName) -> ChainSelector {
     }
 }
 
+/// `0x5921e20` gives a `multiSig` to `0x4d90ee0` in place of `0x4d907c0`. After
+/// three checks, that looks the account up in `multi_sig_tracker`, and gives
+/// `0x123` if it is not there. This runs those checks without the tracker, so
+/// `0x123` only means that they passed.
+fn multi_sig(
+    body: &NamedAction<'_>,
+    context: &ActionContext,
+    curve: &RecoveryContext,
+    outer: Address,
+) -> Result<u16, &'static str> {
+    struct NoUsers;
+    impl MultiSigState for NoUsers {
+        fn account(&self, _: Address) -> Option<MultiSigAccount<'_>> {
+            None
+        }
+        fn is_l1_user(&self, _: Address) -> bool {
+            unreachable!("asked only for an account")
+        }
+        fn resolve_known_user(&self, _: Address) -> Option<Address> {
+            unreachable!("asked only for an account")
+        }
+    }
+    match body.check_multi_sig_payload(context, curve, outer, &NoUsers) {
+        Err(error) => error.tag().ok_or("malformed"),
+        Ok(_) => Err("a multi-sig user is not implemented"),
+    }
+}
+
+const TAG_NO_MULTI_SIG_USER: u16 = 0x123;
+/// The account of the key is a multi-sig user, and the key is not an agent
+/// (`0x59221c2`).
+const TAG_MULTI_SIG_KEY: u16 = 0x124;
+
 /// The low four bits of the date are calendar flags in #115. Nothing here reads
 /// them, and they are zero.
 fn clock(time_ms: u64) -> Option<BlockClock> {
@@ -223,6 +263,8 @@ pub(crate) fn plan(
         let name = body.variant().wire_name;
         let step = match (name, OrderAction::decode(record.action)) {
             ("noop", _) => Step::Noop,
+            // Never runs: see `multi_sig`.
+            ("multiSig", _) => Step::Noop,
             ("approveBuilderFee", _) => approval(&body).ok_or_else(|| refuse("malformed"))?,
             // Its payout needs the begin-block work.
             ("cWithdraw", _) if ledgers.begin_block.bucket_millis != 0 => {
@@ -337,6 +379,12 @@ pub(crate) fn plan(
                 _ => return Err(refuse("malformed")),
             },
             ("spotUser", _) => dusting(record.action).ok_or_else(|| refuse("malformed"))?,
+            ("convertToMultiSigUser", _) => match body.user_signed().map(|signed| signed.action) {
+                Some(UserAction::ConvertToMultiSigUser { signers, .. }) => {
+                    Step::ConvertMultiSig(multi_sig_users::parse(signers))
+                }
+                _ => return Err(refuse("malformed")),
+            },
             // Removing an agent needs the begin-block work.
             ("approveAgent", _) if ledgers.begin_block.bucket_millis != 0 => {
                 match body.user_signed().map(|signed| signed.action) {
@@ -447,6 +495,18 @@ pub(crate) fn plan(
             Err(SignedActionError::Signing(error)) => Err(error.tag()),
             Err(SignedActionError::UnsupportedBody) => return Err(refuse("malformed")),
         };
+        let signer = match signer {
+            Ok(outer) if name == "multiSig" => {
+                let tag = multi_sig(&body, &record.context(selector(chain)), &CURVE, outer).map_err(refuse)?;
+                // The checks after `0x123` need the account in the tracker.
+                let named = DecodedMultiSig::decode(record.action).ok_or_else(|| refuse("malformed"))?;
+                if tag == TAG_NO_MULTI_SIG_USER && ledgers.multi_sig.contains(&named.payload.payload_multi_sig_user) {
+                    return Err(refuse("a multiSig for a multi-sig user is not implemented"));
+                }
+                Err(tag)
+            }
+            signer => signer,
+        };
         actions.push(Planned {
             context: record.context(selector(chain)),
             signer,
@@ -511,6 +571,11 @@ impl Plan {
             .into_iter()
             .map(|action| {
                 let who = action.signer.and_then(|signer| account(ledgers, signer, action.known_user));
+                // `0x592215f`, after `0x4d907c0`.
+                let who = who.and_then(|who| {
+                    let agent = ledgers.agents.owner(&who.signer).is_some();
+                    if ledgers.multi_sig.contains(&who.account) && !agent { Err(TAG_MULTI_SIG_KEY) } else { Ok(who) }
+                });
                 let who = match (who, action.named) {
                     (Ok(who), Some((named, index))) => {
                         let leader = |address: &Address| ledgers.vaults.get(address).map(|vault| vault.leader);
@@ -526,7 +591,7 @@ impl Plan {
             })
             .collect::<Result<Vec<_>, String>>()?;
         let native_token = native_token(&ledgers.spot);
-        let Ledgers { books, perps, replay, builder_approvals, withdrawals, spot, usd_sends, token_ids, settings, agents, delegations, validators, epochs, triggers, scheduled_cancels, bridge, l1_validators, sub_accounts, vaults, .. } = ledgers;
+        let Ledgers { books, perps, replay, builder_approvals, withdrawals, spot, usd_sends, token_ids, settings, agents, delegations, validators, epochs, triggers, scheduled_cancels, bridge, l1_validators, sub_accounts, vaults, multi_sig, .. } = ledgers;
         perps.with_exchange(books, |venue, perps, books| {
             let time_ms = replay.time_ms;
             if let Some(funding) = perps.trading.as_ref().and_then(|trading| trading.funding.as_ref()) {
@@ -552,6 +617,7 @@ impl Plan {
                 l1_validators,
                 sub_accounts,
                 vaults,
+                multi_sig,
                 chain: self.chain,
                 staking: Staking {
                     chain: chain_to_staking_chain(self.chain),
@@ -640,6 +706,7 @@ struct State<'a> {
     l1_validators: &'a mut L1Validators,
     sub_accounts: &'a mut SubAccounts,
     vaults: &'a mut Vaults,
+    multi_sig: &'a mut MultiSigUsers,
     chain: ChainName,
     staking: Staking<'a>,
 }
@@ -844,6 +911,7 @@ impl Planned {
             | Step::DepositVote(_)
             | Step::SubAccount(_)
             | Step::Vault(_)
+            | Step::ConvertMultiSig(_)
             | Step::WithdrawalVote(_) => ActionWeight::ONE,
             Step::Cancel(rows) => ActionWeight::from_count(rows.len() as u64),
             Step::Order(batch) => ActionWeight::from_count(batch.rows.len() as u64),
@@ -910,6 +978,22 @@ impl Planned {
                     Err(tag) => ActionResult::Rejected(tag),
                     Ok(None) => ActionResult::Applied,
                     Ok(Some(address)) => ActionResult::SubAccountCreated(address),
+                }
+            }
+            Step::ConvertMultiSig(Err(tag)) => ActionResult::Rejected(tag),
+            Step::ConvertMultiSig(Ok(request)) => {
+                // As for the fee of a new account, `0x2bfad60`.
+                let dex = state.venue.dex_registry.get(Pdi(0)).ok();
+                let spot = &*state.staking.spot;
+                let known = |user: &Address| {
+                    dex.is_some_and(|dex| dex.clearinghouse.funding.accounts.contains_key(user))
+                        || spot.user_states.contains_key(user)
+                };
+                let (vaults, sub_accounts) = (&*state.vaults, &*state.sub_accounts);
+                let excluded = |user: &Address| vaults.get(user).is_some() || sub_accounts.owner(user).is_some();
+                match state.multi_sig.convert(signer, request, known, excluded) {
+                    Ok(()) => ActionResult::Applied,
+                    Err(tag) => ActionResult::Rejected(tag),
                 }
             }
             Step::Vault(request) => {
@@ -1150,6 +1234,39 @@ mod tests {
 
     const USER: Address = [7; 20];
 
+    #[test]
+    fn a_multi_sig_action_is_rejected_before_its_account() {
+        use action_wire::user::{MultiSigEnvelope, MultiSigPayload};
+        let named = include_str!("../../../research/work-items/RE-005-node115-action-named-wire/named.tsv");
+        let inner = |index: &str| -> Vec<u8> {
+            let row = named.lines().find(|row| row.starts_with(&format!("{index}\t"))).unwrap();
+            let hex = row.split('\t').nth(4).unwrap();
+            (0..hex.len()).step_by(2).map(|i| u8::from_str_radix(&hex[i..i + 2], 16).unwrap()).collect()
+        };
+        let curve = &verification_primitives().curve;
+        let context = ActionContext { chain: ChainSelector::Testnet, nonce: 1, vault_address: None, expires_after: None };
+        let check = |action: &[u8], outer_signer, signer| {
+            let payload = MultiSigPayload { payload_multi_sig_user: [2; 20], outer_signer };
+            let envelope = MultiSigEnvelope {
+                signature_chain_id_le: [0; 32],
+                signatures: &[],
+                payload,
+                msgpack_action: action,
+            };
+            let wire = envelope.encode().unwrap();
+            multi_sig(&NamedAction::parse(&wire).unwrap(), &context, curve, signer)
+        };
+        let (noop, vote, nested) = (inner("0"), inner("20"), inner("52"));
+        // No account is in the tracker.
+        assert_eq!(check(&noop, USER, USER), Ok(0x123));
+        // The signer has to be the one that the action names.
+        assert_eq!(check(&noop, [8; 20], USER), Ok(0x12b));
+        // Only classes 2 and 3 (`0x4d90fa2`), and no multiSig in a multiSig.
+        assert_eq!(check(&vote, USER, USER), Ok(0x121));
+        assert_eq!(check(&nested, [8; 20], USER), Ok(0x121));
+        assert_eq!(check(&vote, [8; 20], USER), Ok(0x12b));
+    }
+
     /// Run these steps in one block, each for the given signer.
     fn steps(ledgers: &mut Ledgers, rows: Vec<(Address, Step)>) -> Vec<ActionResult> {
         let time_ms = ledgers.replay.time_ms.max(1_735_689_600_000) + 1_000;
@@ -1386,6 +1503,25 @@ mod tests {
         // `OWNER` has traded for more than 100,000 USD, and `AGENT` for one cent less.
         assert_eq!(allowed(OWNER, 20), (23, ActionResult::Rejected(0x5a)));
         assert_eq!(allowed(AGENT, 80), (3, ActionResult::Rejected(0x5a)));
+    }
+
+    #[test]
+    fn a_multi_sig_user_has_no_vault_or_sub_account_among_its_members() {
+        let mut ledgers = Ledgers::new(ChainName::Testnet);
+        let (vault, sub_account, member) = ([155; 20], [151; 20], [0x60; 20]);
+        for user in [USER, vault, sub_account, member] {
+            ledgers.spot.user_states.entry(user).or_default();
+        }
+        ledgers.vaults = Vaults::sample();
+        ledgers.sub_accounts = SubAccounts::sample();
+        let convert = |members: &[Address]| {
+            let authorized_users = members.iter().copied().collect();
+            (USER, Step::ConvertMultiSig(Ok(Some(MultiSigSigners { authorized_users, threshold: 1 }))))
+        };
+        let rows = vec![convert(&[vault]), convert(&[sub_account]), convert(&[member])];
+        let rejected = ActionResult::Rejected;
+        assert_eq!(steps(&mut ledgers, rows), [rejected(0x129), rejected(0x129), APPLIED]);
+        assert_eq!(ledgers.multi_sig.get(&USER).map(|s| s.members.clone()), Some([member].into()));
     }
 
     #[test]

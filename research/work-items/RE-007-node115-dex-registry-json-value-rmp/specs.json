@@ -1,0 +1,20 @@
+{
+ "patches": [],
+ "windows": [
+  {
+   "id": "node115-fp-json-value-rmp-serialize-531c260",
+   "start": "0x531c260",
+   "end": "0x531c749",
+   "probe": "probe",
+   "symbol": "serde_json..value..Value$GT$9serialize"
+  },
+  {
+   "id": "node115-fp-json-value-rmp-collect-seq-528d090",
+   "start": "0x528d090",
+   "end": "0x528d3c0",
+   "probe": "probe",
+   "symbol": "collect_seq"
+  }
+ ],
+ "negatives": []
+}

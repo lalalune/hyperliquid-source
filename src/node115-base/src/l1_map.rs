@@ -96,7 +96,7 @@ impl<K: Ord, V> L1Map<K, V> {
 
     pub fn insert(&mut self, key: K, value: V) -> Option<V> {
         match self.entry(key) {
-            Entry::Occupied(entry) => Some(std::mem::replace(entry.into_mut(), value)),
+            Entry::Occupied(mut entry) => Some(entry.insert(value)),
             Entry::Vacant(entry) => {
                 entry.insert(value);
                 None
@@ -323,6 +323,26 @@ impl<K: Ord, V> L1Map<K, V> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    // 0x3ce37d0 returns the displaced vector intact. Empty is distinct from absent.
+    #[test]
+    fn insert_transfers_vector_ownership_across_promotion() {
+        let mut map = L1Map::<[u8; 20], Vec<[u64; 44]>>::new();
+        for key in 0..64 {
+            assert_eq!(map.insert([key; 20], Vec::new()), None);
+        }
+        for key in [0, 64] {
+            let value = vec![[u64::from(key); 44]; 2];
+            let allocation = value.as_ptr();
+            let old = map.insert([key; 20], value);
+            assert_eq!(old, (key == 0).then(Vec::new));
+            assert_eq!(map.is_large(), key == 64);
+            let displaced = map.insert([key; 20], Vec::new()).unwrap();
+            assert_eq!(displaced.as_ptr(), allocation);
+            assert_eq!(displaced, [[u64::from(key); 44]; 2]);
+            assert!(map.get(&[key; 20]).unwrap().is_empty());
+        }
+    }
 
     #[test]
     fn lazy_insert_reads_the_input_only_on_a_miss() {

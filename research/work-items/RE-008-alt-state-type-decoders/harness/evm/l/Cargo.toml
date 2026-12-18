@@ -13,6 +13,7 @@ once_cell = "=1.21.4"
 serde_json = { version = "=1.0.154", features = ["raw_value", "unbounded_depth"], optional = true }
 
 [features]
+inline-defaults = []
 nested = []
 json = ["dep:serde_json"]
 io-drop-value = ["json"]

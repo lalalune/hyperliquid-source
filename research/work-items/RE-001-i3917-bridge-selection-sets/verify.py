@@ -1,4 +1,4 @@
-"""Compare the rebuilt BTreeSet<Key>::from_iter and its insertion sort with complete #115 functions.
+"""Compare the rebuilt BTreeSet collects and the Key insertion sort with complete #115 functions.
 
 Default: check the committed compiler output against #115. --build: compile the probe twice and require the
 committed output. --write: store new output. Equal instructions do not prove type or function names.
@@ -15,34 +15,41 @@ import tempfile
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from objects import HERE, ROOT, Image, functions_in  # noqa: E402
 from byte_progress import compare, digest, require  # noqa: E402
-from functions import CALLS, FUNCTIONS, SHA, SLOTS  # noqa: E402
+from functions import DEPENDENCIES, FUNCTIONS, SHA  # noqa: E402
 
 PC32, PLT, GOT = 2, 4, 9
 
 
 def build():
-    """Pick the set collect through the calls of sets::key_a, and the sort through the collect."""
+    """Compile both probe programs; pick each collect through its probe function and the sort through the collect."""
+    every = {}
     with tempfile.TemporaryDirectory(dir=os.environ.get("TMPDIR")) as out:
         env = {**os.environ, "RUSTC_BOOTSTRAP": "1", "RUSTC_WRAPPER": str(HERE / "share-generics.sh"),
                "RUSTFLAGS": "-C link-arg=-Wl,--unresolved-symbols=ignore-all"}
-        subprocess.run(["cargo", "+1.95.0", "rustc", "--quiet", "--release", "--offline", "--locked",
-                        "--manifest-path", HERE / "probe/Cargo.toml", "-p", "sets", "--bin", "sets",
-                        "--target-dir", out, "--", "-Csave-temps", "-Ccodegen-units=5"],
-                       check=True, cwd=ROOT, stderr=subprocess.DEVNULL, env=env)
-        every = {}
-        for path in sorted(Path(out, "release/deps").glob("sets-*.sets.*.rcgu.o")):
-            for name, body, rows in functions_in(path.read_bytes(), {}):
-                every.setdefault(name, (body, rows))
-    probe = [n for n in every if n.endswith("4sets5key_a")]
-    require(len(probe) == 1, "probe function")
+        for crate, extra in (("sets", ["-Ccodegen-units=5"]), ("addrs", [])):
+            subprocess.run(["cargo", "+1.95.0", "rustc", "--quiet", "--release", "--offline", "--locked",
+                            "--manifest-path", HERE / "probe/Cargo.toml", "-p", crate, "--bin", crate,
+                            "--target-dir", out, "--", "-Csave-temps", *extra],
+                           check=True, cwd=ROOT, stderr=subprocess.DEVNULL, env=env)
+            every[crate] = {}
+            for path in sorted(Path(out, "release/deps").glob(f"{crate}-*.{crate}.*.rcgu.o")):
+                for name, body, rows in functions_in(path.read_bytes(), {}):
+                    every[crate].setdefault(name, (body, rows))
 
-    def callee(name, mark):
-        found = {r["symbol"] for r in every[name][1] if mark in r["symbol"] and r["kind"] == PLT}
+    def callee(crate, name, mark):
+        found = {r["symbol"] for r in every[crate][name][1] if mark in r["symbol"] and r["kind"] == PLT}
         require(len(found) == 1, "one callee " + mark)
         return found.pop()
 
-    collect = callee(probe[0], "8BTreeSet")
-    return [every[collect], every[callee(collect, "25insertion_sort_shift_left")]]
+    def probe(crate, suffix):
+        found = [n for n in every[crate] if n.endswith(suffix)]
+        require(len(found) == 1, "probe function " + suffix)
+        return found[0]
+
+    collect = callee("sets", probe("sets", "4sets5key_a"), "8BTreeSet")
+    address = every["addrs"][callee("addrs", probe("addrs", "4sets7addr_80"), "8BTreeSet")]
+    return [every["sets"][collect], every["sets"][callee("sets", collect, "25insertion_sort_shift_left")],
+            address, address]
 
 
 def clean(row):
@@ -72,14 +79,14 @@ def one(table, name):
     return hits[0]
 
 
-def check_operand(image, start, row, dest):
+def check_operand(image, start, row, dest, slots, calls):
     """Describe the destination of a bound operand, or fail."""
     name, kind = row["symbol"], row["kind"]
     if kind == GOT:
-        require(image.dynamic.get(dest) == one(SLOTS, name), "slot value")
+        require(image.dynamic.get(dest) == one(slots, name), "slot value")
         return hex(image.dynamic[dest])
     if kind == PLT:
-        require(dest in one(CALLS, name), "callee")
+        require(dest in one(calls, name), "callee")
         return hex(dest)
     require(kind == PC32 and "table" in row, "operand kind")
     base = dest - (row["addend"] + 4)
@@ -92,13 +99,13 @@ def check_operand(image, start, row, dest):
     return f"jump table at {base:#x}"
 
 
-def bind(image, start, body, operands, code):
+def bind(image, start, body, operands, code, slots, calls):
     require(image.ends.get(start) == start + len(body) == start + len(code), "complete FDE")
     masks = [dict(offset=r["offset"], kind=r["kind"], addend=r["addend"], width=4) for r in operands]
     result = compare(body, code, masks)
     require(result["relocation_qualified"], "instructions")
     where = [start + r["offset"] + 4 + struct.unpack_from("<i", code, r["offset"])[0] for r in operands]
-    bound = [check_operand(image, start, r, d) for r, d in zip(operands, where, strict=True)]
+    bound = [check_operand(image, start, r, d, slots, calls) for r, d in zip(operands, where, strict=True)]
     return result, [m | dict(destination=hex(d), role=b) for m, d, b in zip(masks, where, bound, strict=True)]
 
 
@@ -112,22 +119,25 @@ def rejects(*args):
 
 def report(image, bodies, listed):
     records, flips, dropped = [], 0, 0
-    for (name, component, label, starts), item in zip(FUNCTIONS, listed, strict=True):
+    for (name, _, component, label, starts, slots, calls), item in zip(FUNCTIONS, listed, strict=True):
         require(item["name"] == name, "order")
         body, operands = bodies[item["offset"]:item["offset"] + item["length"]], item["operands"]
         require(digest(body) == item["body_sha256"], "stored body")
         for start in starts:
             code = image.read(start, len(body))
-            result, rows = bind(image, start, body, operands, code)
+            result, rows = bind(image, start, body, operands, code, slots, calls)
             for i in range(len(code)):
                 bad = bytearray(code)
                 bad[i] ^= 1
-                require(rejects(image, start, body, operands, bytes(bad)), f"accepted flip at {start + i:#x}")
+                require(rejects(image, start, body, operands, bytes(bad), slots, calls),
+                        f"accepted flip at {start + i:#x}")
                 flips += 1
             for i in range(len(operands)):
-                require(rejects(image, start, body, operands[:i] + operands[i + 1:], code), "accepted omission")
+                require(rejects(image, start, body, operands[:i] + operands[i + 1:], code, slots, calls),
+                        "accepted omission")
                 dropped += 1
-            records.append(dict(start=start, end=start + len(body), component=component, name=name, label=label,
+            tag = {"dependency": DEPENDENCIES[name]} if name in DEPENDENCIES else {}
+            records.append(dict(start=start, end=start + len(body), component=component, **tag, name=name, label=label,
                                 source_offset=item["offset"], source_body_sha256=item["body_sha256"],
                                 target_body_sha256=digest(code), bytes=len(body),
                                 equal_outside_operands=result["equal_non_relocation_bytes"], relocations=rows))
@@ -139,7 +149,8 @@ def rows_for_registry(document):
     here, out = HERE.relative_to(ROOT).as_posix(), []
     for i, r in enumerate(document["records"]):
         out.append(dict(
-            id=f"node115-i3917-bridge-selection-set-{r['start']:x}", component=r["component"], target="node115",
+            id=f"node115-i3917-bridge-selection-set-{r['start']:x}", component=r["component"],
+            **({"dependency": r["dependency"]} if "dependency" in r else {}), target="node115",
             start=r["start"], end=r["end"], label=f"{r['label']} ({r['start']:#x})",
             source_kind="first-party clean-room rebuild", target_body_sha256=r["target_body_sha256"],
             boundary_basis="Complete #115 .eh_frame FDE; std generic compiled for a first-party key layout, "

@@ -1,0 +1,118 @@
+{
+  "packet": "RE-011-i3922-fee-cancellation",
+  "component": "evm-rpc",
+  "issue": 3922,
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "compiler": "rustc 1.95.0 (59807616e 2026-04-14)",
+  "inputs": {
+    "research/work-items/RE-011-i3922-fee-cancellation/harness.rs": "7fe29a8e1af1c1c4d088ced15c56396f61e4fca233ca3f74dac94e5ba8d4be5d",
+    "research/work-items/RE-011-i3922-static-replies/verify.py": "f1d298d8f7196a92d186affc04f66d2ec0781a9c431f660fe9460d5829159ba3",
+    "research/work-items/RE-011-i3922-receipt-cancellation/verify.py": "7dc2afc26e50fe021bc11d9630cccc58c6ce3352dead8fddef7173443d6c4406",
+    "research/work-items/RE-011-node115-evm-rpc-identity-batch-4/records.json": "5c4c6eedc1be24cfb7b9b018c5d79a295418e470c3703c84526224183b80d291",
+    "research/work-items/RE-011-node115-evm-rpc-identity-batch-7/verify.py": "03d27b1071c6340a0cc53e6dcb555c43f09c3fd6a83b210f77d3d08ed17d62b4",
+    "research/work-items/RE-011-node115-evm-rpc-identity-batch-6/verify.py": "a028db2ccb0e8e5d63879aad274e684c7c3d8ff46a1a00d14c82b9c3753c3ab2",
+    "research/work-items/RE-011-node115-evm-rpc-identity-batch-4/support.rs": "5e67a006b8d378afeedf4ad821c94291425b3e4e40d2b315714022c633bc4e8b",
+    "research/work-items/RE-011-node115-evm-rpc-identity-batch-4/Cargo.toml": "5dd489d7d1d6aead857b768520dfefc37a52969f26c3cdc3354bbcf09fa83843",
+    "research/work-items/RE-011-node115-evm-rpc-identity-batch-4/Cargo.lock": "53553ee583dfbffb9b75f1660030886d6cd28046aa1a0a220b6da3e52039e935",
+    "research/work-items/RE-011-i3922-chain-id/verify.py": "c908be08c777fc6609ae0dc28698417f710bcc6afa102e3c16e47054d29f59eb",
+    "research/work-items/RE-011-i3922-fee-cancellation/verify.py": "f62339a59ee295894576270b78eaef3e7b4d33034019cece93fb297a0c0023c0"
+  },
+  "totals": {
+    "bytes": 86,
+    "raw_equal_bytes": 76,
+    "relocation_bytes": 12,
+    "non_relocation_bytes": 74,
+    "equal_non_relocation_bytes": 74,
+    "windows": 1,
+    "raw_equal_windows": 0,
+    "relocation_qualified_windows": 1
+  },
+  "records": [
+    {
+      "start": 43953408,
+      "end": 43953494,
+      "fde": {
+        "fde": 18241276,
+        "cie": 17028612,
+        "start": 43953408,
+        "end": 43953494,
+        "lsda": 2410824
+      },
+      "relocations": [
+        {
+          "offset": 25,
+          "width": 4,
+          "type": 4,
+          "addend": -4,
+          "symbol": "_ZN4core3ptr46drop_in_place$LT$model..History$LT$f64$GT$$GT$17h7e6b8c0ae0d4f691E.llvm.2587734460690261269",
+          "target": "0x29eaf30"
+        },
+        {
+          "offset": 65,
+          "width": 4,
+          "type": 9,
+          "addend": -4,
+          "symbol": "_rjem_sdallocx",
+          "target": "0x64df4a0"
+        },
+        {
+          "offset": 82,
+          "width": 4,
+          "type": 4,
+          "addend": -4,
+          "symbol": "_Unwind_Resume",
+          "target": "0x63f0a50"
+        }
+      ],
+      "comparison": {
+        "bytes": 86,
+        "raw_equal_bytes": 76,
+        "relocation_bytes": 12,
+        "non_relocation_bytes": 74,
+        "equal_non_relocation_bytes": 74,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          25,
+          26,
+          65,
+          66,
+          67,
+          68,
+          82,
+          83,
+          84,
+          85
+        ],
+        "non_relocation_difference_offsets": []
+      },
+      "source_body_sha256": "d96281388996fff37fad8a7d2bf50e69f14f50ce038de1d2c8e962d8f10e4b57",
+      "target_body_sha256": "ee85544a6f0e84323ad8bab86298f533bd4d6f27441beca37298b171b8267d2b",
+      "lsda_hex": "ffff0108180547001d390000",
+      "call_sites": [
+        [
+          24,
+          5,
+          71
+        ],
+        [
+          29,
+          57,
+          0
+        ]
+      ],
+      "method": "eth_feeHistory",
+      "symbol": "_ZN4core3ptr69drop_in_place$LT$model..Server..fees..$u7b$$u7b$closure$u7d$$u7d$$GT$17ha6cf6f620de22a19E.llvm.2587734460690261269",
+      "source_offset": 0,
+      "route": {
+        "poll": 47234784,
+        "lea": 47237067,
+        "table": 105141648,
+        "size": 760,
+        "align": 8,
+        "drop": 43953408,
+        "handler": 44170528
+      }
+    }
+  ]
+}

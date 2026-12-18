@@ -1,0 +1,9 @@
+Initial replay stopped after two minutes while scanning code: its VA reader
+copied entire sections per candidate. Replaced with bounded stream reads;
+no comparison or control was removed. Probe ThinLTO disassembly already
+showed the full 25-byte method. Probe executable removed, never executed.
+First complete replay rejected a mistaken fresh-table assumption (nonzero
+method address on disk). Direct fresh ELF inspection showed zero on disk
+and R_X86_64_RELATIVE addend 0x4e020, exactly the target encoding style.
+Corrected the assertion to require zero. No mask or relaxed control added.
+Python 3.12.3; capstone 5.0.7; pyelftools 0.33.

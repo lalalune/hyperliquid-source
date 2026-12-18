@@ -253,6 +253,31 @@ impl<T: Serialize, const N: usize> Serialize for Fw<T, N> {
         self.0.serialize(s)
     }
 }
+/// Vector of rows with a leading word that is not written; its iterator is a type of its own.
+pub struct Rows3<K, V>(pub Vec<(u64, K, V)>);
+pub struct Rows3Iter<'a, K, V>(std::slice::Iter<'a, (u64, K, V)>);
+impl<'a, K, V> Iterator for Rows3Iter<'a, K, V> {
+    type Item = (&'a K, &'a V);
+    #[inline]
+    fn next(&mut self) -> Option<Self::Item> {
+        self.0.next().map(|r| (&r.1, &r.2))
+    }
+    fn size_hint(&self) -> (usize, Option<usize>) {
+        self.0.size_hint()
+    }
+}
+impl<'a, K, V> IntoIterator for &'a Rows3<K, V> {
+    type Item = (&'a K, &'a V);
+    type IntoIter = Rows3Iter<'a, K, V>;
+    fn into_iter(self) -> Self::IntoIter {
+        Rows3Iter(self.0.iter())
+    }
+}
+impl<K: Serialize, V: Serialize> Serialize for Rows3<K, V> {
+    fn serialize<S: Serializer>(&self, s: S) -> Result<S::Ok, S::Error> {
+        s.collect_seq(self)
+    }
+}
 /// Like W, with a tag that makes every use a type of its own.
 pub struct G<const N: usize, const T: usize>(pub [u64; N]);
 impl<const N: usize, const T: usize> Serialize for G<N, T> {
@@ -320,6 +345,8 @@ fn wrapped() {
     emit(L1Map::<Date, Vec<G<41, 2>>>::Tree(BTreeMap::new()));
     emit(VecMap::<H160, Q<u64>>(Vec::new()));
     emit(VecMap::<H160, Fw<VecMap<H160, P<4>>, 2>>(Vec::new()));
+    emit(Rows3::<u64, X2>(Vec::new()));
+    emit(VecMap::<u64, P<4>>(Vec::new()));
 }
 fn main() {
     wrapped();

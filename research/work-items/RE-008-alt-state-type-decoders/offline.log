@@ -117,3 +117,20 @@ rebuilt vt 3 windows
 verified 62 windows 266744 bytes 249828 raw-equal
 $ census.py --verify
 verified 62 windows 266744 bytes 249828 raw-equal
+
+# Unit 4: HyperEvm and L1ToEvmErc20Transfer sequence readers (evm feature inline-defaults, 32 codegen units). The evm
+# build is repeated because node.rs gained the feature-gated attribute.
+$ build.sh evm work/b/evm-32 --features inline-defaults (CARGO_PROFILE_RELEASE_CODEGEN_UNITS=32)
+    Finished `release` profile [optimized] target(s) in 50.25s
+$ census.py --add evm-32=... ; census.py --verify evm-32=...
+windows 66 bytes 279448 raw-equal 261889 bodies 45 {'already registered': 3}
+rebuilt evm-32 4 windows
+verified 66 windows 279448 bytes 261889 raw-equal
+$ build.sh evm work/b/evm --features  (CARGO_PROFILE_RELEASE_CODEGEN_UNITS=16)
+    Finished `release` profile [optimized] target(s) in 58.20s
+$ census.py --add evm=... ; census.py --verify evm=...
+windows 66 bytes 279448 raw-equal 261889 bodies 45 {'already registered': 3}
+rebuilt evm 6 windows
+verified 66 windows 279448 bytes 261889 raw-equal
+$ census.py --verify
+verified 66 windows 279448 bytes 261889 raw-equal

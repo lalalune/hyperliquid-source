@@ -1,0 +1,83 @@
+[
+  {
+    "id": "node115-alt-vote-ordering-2937a80",
+    "label": "derived VoteGlobalAction::eq (vote and outcome actions) (0x2937a80)",
+    "component": "action-wire",
+    "target": "node115",
+    "start": 43219584,
+    "end": 43222275,
+    "target_body_sha256": "c0a7def14968c9d08030109893695422d5a48805a44018e126a85f60c074bc3c",
+    "source": {
+      "path": "research/work-items/RE-001-node115-alt-vote-ordering/bodies.bin",
+      "encoding": "binary",
+      "offset": 16320,
+      "length": 2691,
+      "body_sha256": "e0d317b1da42a9c95af9e6555b277c0ef879f74cab34f5fd639b1cb28d200d91"
+    },
+    "source_kind": "first-party clean-room rebuild",
+    "boundary_basis": "Complete #115 .eh_frame FDE equals the Rust 1.95.0 ThinLTO function outside its relocation fields; exception tables and switch tables are equal and every operand resolves consistently",
+    "evidence": "research/work-items/RE-001-node115-alt-vote-ordering/records.json",
+    "relocations": {
+      "path": "research/work-items/RE-001-node115-alt-vote-ordering/records.json",
+      "pointer": [
+        "records",
+        62,
+        "relocations"
+      ]
+    }
+  },
+  {
+    "id": "node115-alt-vote-ordering-293c160",
+    "label": "derived ValidatorL1VoteAction::eq (vote and outcome actions) (0x293c160)",
+    "component": "action-wire",
+    "target": "node115",
+    "start": 43237728,
+    "end": 43238177,
+    "target_body_sha256": "2f5f4bbb77c6289d506f2d30bfb244db5539d84746f9d7695489ee51828a775c",
+    "source": {
+      "path": "research/work-items/RE-001-node115-alt-vote-ordering/bodies.bin",
+      "encoding": "binary",
+      "offset": 12894,
+      "length": 449,
+      "body_sha256": "c885f2d2b932308e8ec643619e75cc9076d46c597560638a85fd4f4ce0d9d0d2"
+    },
+    "source_kind": "first-party clean-room rebuild",
+    "boundary_basis": "Complete #115 .eh_frame FDE equals the Rust 1.95.0 ThinLTO function outside its relocation fields; exception tables and switch tables are equal and every operand resolves consistently",
+    "evidence": "research/work-items/RE-001-node115-alt-vote-ordering/records.json",
+    "relocations": {
+      "path": "research/work-items/RE-001-node115-alt-vote-ordering/records.json",
+      "pointer": [
+        "records",
+        69,
+        "relocations"
+      ]
+    }
+  },
+  {
+    "id": "node115-i3914-l1map-eq-2e3b250",
+    "component": "foundation",
+    "target": "node115",
+    "start": 48476752,
+    "end": 48477177,
+    "label": "foundation L1Map<48B entry> PartialEq::eq at 0x2e3b250",
+    "source_kind": "first-party clean-room rebuild",
+    "target_body_sha256": "568a53b30284f042298a77a6052c99c86347f68df5ff6a062be2e26196e287b1",
+    "boundary_basis": "Complete node #115 .eh_frame .text FDE matched by rustc 1.95.0 clean-room rebuild (RE-001-i3914-l1-map-eq-and-cmp-wave2)",
+    "evidence": "research/work-items/RE-001-i3914-l1-map-eq-and-cmp-wave2/records.json",
+    "source": {
+      "path": "research/work-items/RE-001-i3914-l1-map-eq-and-cmp-wave2/bodies.bin",
+      "encoding": "binary",
+      "offset": 14091,
+      "length": 425,
+      "body_sha256": "12b7f78fe55cecffde90e6d4ff3a3730b2519f7b0c5adf120a23ec3602247d9e"
+    },
+    "relocations": {
+      "path": "research/work-items/RE-001-i3914-l1-map-eq-and-cmp-wave2/records.json",
+      "pointer": [
+        "records",
+        34,
+        "relocations"
+      ]
+    }
+  }
+]

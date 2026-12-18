@@ -1,0 +1,46 @@
+{
+  "checks": {
+    "make doctor verify": "passed",
+    "make reproduce": "passed",
+    "replay.py": "passed",
+    "isolated_replays": [
+      {
+        "path": "work/w22-next14/isolated-short",
+        "command": "python3 <isolated-packet>/replay.py",
+        "code": 0,
+        "stdout": "{\"candidate_bytes\": 831, \"compiled_mutants\": 5, \"instruction_controls\": 29, \"native_bytes\": 1077, \"target_executed\": false, \"target_sha256\": \"a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301\", \"test_profiles\": [0, 3], \"tests_per_profile\": 5}\n",
+        "stderr": ""
+      },
+      {
+        "path": "work/w22-next14/isolated-long-different-absolute-location",
+        "command": "python3 <isolated-packet>/replay.py",
+        "code": 0,
+        "stdout": "{\"candidate_bytes\": 831, \"compiled_mutants\": 5, \"instruction_controls\": 29, \"native_bytes\": 1077, \"target_executed\": false, \"target_sha256\": \"a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301\", \"test_profiles\": [0, 3], \"tests_per_profile\": 5}\n",
+        "stderr": ""
+      }
+    ],
+    "rustfmt --check": "passed",
+    "make verify (final)": {
+      "status": "passed",
+      "last_line": "Verified 10894 evidence-packet manifests and 80033 entries (1 grandfathered rows reference no committed file)."
+    },
+    "git diff --check": "passed",
+    "sha256sum -c MANIFEST.sha256": "passed",
+    "isolated_replays_with_manifest": "both passed again after manifest creation"
+  },
+  "tools": {
+    "rustc +1.95.0 --version": "rustc 1.95.0 (59807616e 2026-04-14)",
+    "objdump --version": "GNU objdump (GNU Binutils for Ubuntu) 2.42",
+    "python3 --version": "Python 3.12.3",
+    "capstone": "5.0.7",
+    "pyelftools": "0.33"
+  },
+  "target_execution": false,
+  "jobs": 2,
+  "commands": [
+    "make doctor verify > work/w22-next14/doctor-verify.log 2>&1",
+    "make reproduce > work/w22-next14/reproduce.log 2>&1",
+    "python3 research/work-items/RE-006-i3915-orderbook-rebuild-slice-collector/replay.py",
+    "make verify > work/w22-next14/final-verify.log 2>&1"
+  ]
+}

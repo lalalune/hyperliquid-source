@@ -1,0 +1,50 @@
+$ make verify
+python3 tools/artifacts.py verify
+SHA-256 OK: artifacts/keys/pub_key.asc
+SHA-256 OK: artifacts/node/115/hl-node
+SHA-256 OK: artifacts/node/115/hl-node.asc
+SHA-256 OK: artifacts/node/115/node_metadata.json
+SHA-256 OK: artifacts/visor/captured/hl-visor
+SHA-256 OK: artifacts/visor/captured/hl-visor.asc
+Valid signature: artifacts/node/115/hl-node
+Valid signature: artifacts/visor/captured/hl-visor
+Pinned upstream binary, signature and public key match.
+python3 tools/verify_imports.py
+Verified 39 imported files and all pinned source repositories.
+python3 tools/verify_packets.py
+verify_packets: Packet file digest mismatch: ../../../src/net-utils/src/channel.rs
+make: *** [Makefile:14: verify] Error 1
+
+$ make reproduce
+python3 tools/reproduce.py
+SHA-256 OK: artifacts/keys/pub_key.asc
+SHA-256 OK: artifacts/node/115/hl-node
+SHA-256 OK: artifacts/node/115/hl-node.asc
+SHA-256 OK: artifacts/node/115/node_metadata.json
+SHA-256 OK: artifacts/visor/captured/hl-visor
+SHA-256 OK: artifacts/visor/captured/hl-visor.asc
+Valid signature: artifacts/node/115/hl-node
+Valid signature: artifacts/visor/captured/hl-visor
+Pinned upstream binary, signature and public key match.
+Reproduced hl-node-115 inventory.
+Reproduced hl-visor inventory.
+
+$ make catalogue-check
+python3 tools/catalogue.py --check
+Traceback (most recent call last):
+  File "/home/user/jobs/3/tools/catalogue.py", line 492, in <module>
+    main()
+  File "/home/user/jobs/3/tools/catalogue.py", line 232, in main
+    for relative, content in generate().items():
+                             ^^^^^^^^^^
+  File "/home/user/jobs/3/tools/catalogue.py", line 447, in generate
+    coverage = load_coverage(root, 'research/byte-windows.json', components)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/user/jobs/3/tools/byte_progress.py", line 284, in load_coverage
+    require(item['evidence'] in pinned, 'Comparison evidence must be hash-pinned')
+  File "/home/user/jobs/3/tools/byte_progress.py", line 11, in require
+    raise ValueError(message)
+ValueError: Comparison evidence must be hash-pinned
+make: *** [Makefile:32: catalogue-check] Error 1
+
+Tools: Python 3.12.3; capstone 5.0.7; pyelftools 0.33; GNU objdump 2.42; rustc 1.95.0 (59807616e 2026-04-14).

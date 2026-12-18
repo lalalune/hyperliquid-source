@@ -1,0 +1,32 @@
+{
+  "registry": "research/byte-windows.json",
+  "records": [
+    {
+      "id": "node115-risk-available-margin-3beb700",
+      "component": "risk",
+      "target": "node115",
+      "start": 62830336,
+      "end": 62830962,
+      "label": "Value above the margin requirement, available",
+      "source_kind": "first-party clean-room rebuild",
+      "target_body_sha256": "fea574e8264076e7e4fd7a71576f5c6444a209a270ff148aec8528713e8fe983",
+      "boundary_basis": "Complete node #115 .eh_frame FDE; whole source function after ThinLTO",
+      "evidence": "research/work-items/RE-007-node115-margin-folds/records.json",
+      "source": {
+        "path": "research/work-items/RE-007-node115-margin-folds/source.hex",
+        "encoding": "hex",
+        "offset": 880,
+        "length": 626,
+        "body_sha256": "4e6841c798724e727e38a421fd65405b6a0667dbae0222e3478cb973a3d1c627"
+      },
+      "relocations": {
+        "path": "research/work-items/RE-007-node115-margin-folds/records.json",
+        "pointer": [
+          "records",
+          1,
+          "relocations"
+        ]
+      }
+    }
+  ]
+}

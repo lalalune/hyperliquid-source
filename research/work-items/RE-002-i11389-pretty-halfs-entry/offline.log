@@ -1,0 +1,19 @@
+$ rustc +1.95.0 -vV
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+$ CARGO_TARGET_DIR=<target> RUSTFLAGS="-C save-temps" cargo +1.95.0 build --release --offline --locked --target x86_64-unknown-linux-gnu --manifest-path harness/Cargo.toml
+    Finished `release` profile [optimized] target(s) in 0.05s
+$ census.py --generate <target>/x86_64-unknown-linux-gnu/release/deps
+{'window_count': 7, 'total_bytes': 6296, 'raw_equal_bytes': 5776, 'unique_bodies': 2, 'callee_rows': {'different length': 3, 'equal outside relocations': 18}}
+$ census.py --verify --rebuild
+warning: struct `MarkerWriteError` is never constructed
+173 | struct MarkerWriteError<E: RmpReadErr>(E);
+    Finished `release` profile [optimized] target(s) in 0.03s
+VERIFIED: 7 FDEs, 6,296 B (5,776 raw-equal), every body rebuilt
+$ sha256sum of the harness objects that hold the serialize_entry bodies
+6bc9254c3a74e5fec8e4a68994e7fba5463b0ddffd950234e1af9da93c974ed5  orderbook_serde_types-<hash>.orderbook_serde_types.e0e648144576c984-cgu.01.rcgu.o

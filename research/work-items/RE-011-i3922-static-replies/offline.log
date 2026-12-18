@@ -1,0 +1,41 @@
+python3 -B research/work-items/RE-011-i3922-static-replies/verify.py --rebuild
+RE-011-i3922-static-replies a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 rustc 1.95.0 (59807616e 2026-04-14)
+Downstream boolean selection and zero quantity hex path verified (no window credit).
+eth_syncing 0x2d00f80 268 raw 234 LSDA 40 consuming slot 0x2dd6410 encoder 0x22d4840
+changed reply length 268 a7178efcf34fc08f03ef37fb212d3d50714e6a61cd2598db1a89da5f91c83c7c
+changed reply rejected differences [88]
+short rejected extent mismatch
+opcode rejected differences [0]
+missing rejected missing callee
+wrong encoder rejected wrong callee
+eth_maxPriorityFeePerGas 0x2d01090 286 raw 252 LSDA 40 consuming slot 0x2dd5ae0 encoder 0x22d02d0
+changed reply length 299 f34f908a8654d59f5d765957ad9577b185e0fdcbc8911162de972b44047c76dc
+changed reply rejected extent mismatch
+short rejected extent mismatch
+opcode rejected differences [0]
+missing rejected missing callee
+wrong encoder rejected wrong callee
+{'bytes': 554, 'raw_equal_bytes': 486, 'relocation_bytes': 72, 'non_relocation_bytes': 482, 'equal_non_relocation_bytes': 482, 'windows': 2, 'raw_equal_windows': 0, 'relocation_qualified_windows': 2}
+cargo +1.95.0 test --offline --locked --manifest-path src/evm-rpc/Cargo.toml
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.19s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 19 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s

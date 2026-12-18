@@ -1,0 +1,96 @@
+{
+  "target_length": 341,
+  "target_sha256": "a67650d5f66c3372cfbf9afec2c20ef50c31e1cf5c1acb7745d272ce6b1af188",
+  "candidate": {
+    "length": 338,
+    "sha256": "e78e5f030c4f25a255c94a506ec531c300b26f5f23d34b025b45387ec2ff49a1",
+    "relocations": [
+      {
+        "offset": 229,
+        "type": 9,
+        "symbol": "collect",
+        "addend": -4
+      },
+      {
+        "offset": 267,
+        "type": 9,
+        "symbol": "small_sort",
+        "addend": -4
+      },
+      {
+        "offset": 280,
+        "type": 9,
+        "symbol": "large_sort",
+        "addend": -4
+      },
+      {
+        "offset": 320,
+        "type": 9,
+        "symbol": "release",
+        "addend": -4
+      },
+      {
+        "offset": 328,
+        "type": 4,
+        "symbol": "_Unwind_Resume",
+        "addend": -4
+      },
+      {
+        "offset": 334,
+        "type": 9,
+        "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+        "addend": -4
+      }
+    ],
+    "hex": "534883ec704889fb488b8ec84b00004889c848f7d8712a488b8ed04b000031ff4889c84885c9400f95c77407488b86e04b0000488b96d84b000031f64989f8eb67488b96e04b00004885d2742b488bbed84b000031c04839cf480f43c14829c74989c84929f84889d04c29c077104801fa31c04889d1eb0631ff31c031c9488b96d04b00004869f7300100004801d64869c9300100004801d14c69c0300100004901d0bf0200000048897c2428488974243048894c243848895424404c8944244848c74424500000000048894c245848895424604889442468488d7c2408488d742428ff1500000000488d4424074889442420488b7424184883fe02721e488b7c24104883fe157308ff1500000000eb0b488d542420ff1500000000488b442418488943100f104424080f11034889d84883c4705bc34889c3488d7c2408ff15000000004889dfe800000000ff1500000000"
+  },
+  "mode": "extent-mismatch",
+  "target_cfg_edges": [
+    [
+      40267765,
+      40267812
+    ],
+    [
+      40267786,
+      40267795
+    ],
+    [
+      40267810,
+      40267916
+    ],
+    [
+      40267822,
+      40267867
+    ],
+    [
+      40267855,
+      40267873
+    ],
+    [
+      40267865,
+      40267873
+    ],
+    [
+      40268004,
+      40268032
+    ],
+    [
+      40268036,
+      40268045
+    ],
+    [
+      40268043,
+      40268006
+    ],
+    [
+      40268056,
+      40268006
+    ]
+  ],
+  "target_semantic_mutations_rejected": 10,
+  "boundary_controls_rejected": 4,
+  "rust_mutants_rejected": 10,
+  "tests_per_build": 3,
+  "two_builds_equal": true,
+  "compiler": "rustc 1.95.0 (59807616e 2026-04-14)"
+}

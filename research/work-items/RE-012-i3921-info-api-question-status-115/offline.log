@@ -1,0 +1,39 @@
+research/work-items/RE-012-i3921-info-api-question-status-115
+Linux x86_64
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+3.12.3 pyelftools 0.33
+CARGO_TARGET_DIR=work/c3921/tests cargo +1.95.0 test --offline --locked --manifest-path research/work-items/RE-012-i3921-info-api-question-status-115/Cargo.toml
+   Compiling serde_core v1.0.228
+   Compiling zmij v1.0.23
+   Compiling serde v1.0.228
+   Compiling serde_json v1.0.154
+   Compiling memchr v2.8.4
+   Compiling itoa v1.0.19
+   Compiling info_question v0.1.0 (research/work-items/RE-012-i3921-info-api-question-status-115)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 4.82s
+     Running unittests src/lib.rs (work/c3921/tests/debug/deps/info_question-6f11d94ac2cf8756)
+
+running 3 tests
+test tests::contents_omit_quotes ... ok
+test tests::inline_layout ... ok
+test tests::both_tags_and_growth ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests info_question
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+python3 research/work-items/RE-012-i3921-info-api-question-status-115/verify.py --rebuild
+cargo +1.95.0 rustc --release --offline --locked --lib -- --emit=obj
+RE-012-i3921-info-api-question-status-115 artifacts/node/115/hl-node a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+0x2f162c0 468 bytes, 44 raw differences, 11 relocations, 0 other differences
+5 caller edges, 5 unique bindings, 5 controls rejected

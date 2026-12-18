@@ -1,0 +1,131 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "reference_revision": "2e068446739e6ef1ffb577b2d4774b5cbfa41ed2",
+  "windows": [
+    {
+      "id": "node115-foundation-map-search-4551810",
+      "label": "alloc collection VecDeque::binary_search_by emitted for L1 map (0x4551810)",
+      "component": "foundation",
+      "target": "node115",
+      "start": 72685584,
+      "end": 72685867,
+      "target_body_sha256": "aa8a369d5696b55ad505513bedea408be36ff3115ae4a044755e38bca0148c13",
+      "source": {
+        "path": "research/work-items/RE-001-node115-foundation-map-search/rebuilt.hex",
+        "encoding": "hex",
+        "offset": 17967,
+        "body_sha256": "aa8a369d5696b55ad505513bedea408be36ff3115ae4a044755e38bca0148c13"
+      },
+      "source_kind": "sysroot-crate rebuild",
+      "dependency": "rust-alloc",
+      "boundary_basis": "Complete node #115 ELF FDE, rustc 1.95.0 post-ThinLTO FUNC extent",
+      "evidence": "research/work-items/RE-001-node115-foundation-map-search/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-001-node115-foundation-map-search/records.json",
+        "pointer": [
+          "records",
+          48,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-w20-sysroot-mono-37c5530",
+      "label": "rustc 1.95.0 <alloc::collections::btree::map::Iter<K,V> as core::iter::traits::iterator::Iterator>::next",
+      "component": "foundation",
+      "dependency": "rust-alloc",
+      "target": "node115",
+      "start": 58479920,
+      "end": 58480473,
+      "target_body_sha256": "060b338976681fc4ea6d178cb445f3afabc47b06ea1fab6143bcb600188e4d43",
+      "source": {
+        "path": "research/work-items/RE-002-node115-wave20-mono-link/linked-code.bin",
+        "encoding": "binary",
+        "offset": 153565,
+        "length": 553,
+        "body_sha256": "060b338976681fc4ea6d178cb445f3afabc47b06ea1fab6143bcb600188e4d43"
+      },
+      "source_kind": "Rust sysroot monomorphizations",
+      "boundary_basis": "Complete source function and authenticated ELF FDE. Named symbols or matching independent witnesses resolve the source locations.",
+      "evidence": "research/work-items/RE-002-node115-wave20-mono-link/linked-comparison.json",
+      "relocations": null,
+      "prior_candidate": {
+        "source": {
+          "path": "research/work-items/RE-002-node115-wave20-sysroot-mono-census/bodies.bin",
+          "encoding": "binary",
+          "offset": 25236,
+          "body_sha256": "52287013c8368628670c8e04d17bc30646edf1c4b63c0c08a69f245bdae271b8"
+        },
+        "relocations": {
+          "path": "research/work-items/RE-002-node115-wave20-sysroot-mono-census/windows.json",
+          "pointer": [
+            "records",
+            405,
+            "relocations"
+          ]
+        },
+        "evidence": "research/work-items/RE-002-node115-wave20-sysroot-mono-census/windows.json",
+        "source_kind": "sysroot-crate rebuild",
+        "boundary_basis": "Complete .eh_frame .text FDE matched to an unmodified rustc 1.95.0 sysroot generic instantiated by the Wave-20 layout-derived harness (workspace ThinLTO, jemalloc) with PIE .data.rel.ro Location gate"
+      }
+    },
+    {
+      "id": "node115-staking-is-active-validator-36c8430",
+      "label": "staking is_active_validator complete function (0x36c8430)",
+      "component": "staking",
+      "target": "node115",
+      "start": 57443376,
+      "end": 57444214,
+      "target_body_sha256": "94c999eea6c18067795cd0a3955b563c9e6f2852a552b4f2befad5fcfb30c9ed",
+      "source": {
+        "path": "research/work-items/RE-009-i3928-staking-relocations-wave2-115/placed.bin",
+        "encoding": "binary",
+        "offset": 314327,
+        "length": 838,
+        "body_sha256": "979eff23afd9739f70ae06bc36238e5ae7fe03dc314d72c524d85ab0a3893e7f"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Complete .eh_frame FDE matched by a rustc 1.95.0 rebuild of probe.rs; relocation fields masked and each target destination checked",
+      "evidence": "research/work-items/RE-009-i3928-staking-relocations-wave2-115/comparison.json",
+      "relocations": {
+        "path": "research/work-items/RE-009-i3928-staking-relocations-wave2-115/comparison.json",
+        "pointer": [
+          "records",
+          48,
+          "relocations"
+        ]
+      },
+      "prior_candidate": {
+        "id": "node115-staking-is-active-validator-36c8430",
+        "label": "staking is_active_validator complete function (0x36c8430)",
+        "component": "staking",
+        "target": "node115",
+        "start": 57443376,
+        "end": 57444214,
+        "target_body_sha256": "94c999eea6c18067795cd0a3955b563c9e6f2852a552b4f2befad5fcfb30c9ed",
+        "source": {
+          "path": "research/work-items/RE-008-node115-staking-identity-batch-3/bodies.bin",
+          "encoding": "binary",
+          "offset": 0,
+          "body_sha256": "573eac7a6e2fb58f35ee474796aa01ef3a1720070b97baa45bf5e05917811d55"
+        },
+        "source_kind": "first-party clean-room rebuild",
+        "boundary_basis": "Complete .eh_frame FDE matched by a rustc 1.95.0 rebuild of probe.rs; relocation fields masked and each target destination checked",
+        "evidence": "research/work-items/RE-008-node115-staking-identity-batch-3/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-008-node115-staking-identity-batch-3/records.json",
+          "pointer": [
+            "records",
+            0,
+            "relocations"
+          ]
+        }
+      }
+    }
+  ],
+  "seed_candidates": {
+    "binary_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+    "status": "No inferred reference-address seeds. Use node115 work-item records and its authenticated FDE index.",
+    "items": []
+  }
+}

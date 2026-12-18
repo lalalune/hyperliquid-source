@@ -49,6 +49,7 @@ use crate::trades::Trading;
 use crate::spot_send::TokenIds;
 use crate::sub_accounts::SubAccounts;
 use crate::user_vaults::Vaults;
+use crate::multi_sig_users::MultiSigUsers;
 use crate::validators;
 
 type Address = [u8; 20];
@@ -67,6 +68,10 @@ type OrderRow = (
 type BookSettings = (bool, (Option<u64>, (Option<u64>, u64)));
 /// Asset, settings, then the orders in queue order.
 type BookRow = (u32, BookSettings, Vec<OrderRow>);
+/// Client-ID tracker entries that differ from those the rows imply (the last
+/// row with an owner and client ID). #115 keeps repeated client IDs, and a
+/// removal can leave an older order without an entry.
+type CloidRow = (u32, Vec<(Address, ([u8; 16], Option<u64>))>);
 /// Identity, progress, then due time, duration bits and price tick.
 type TwapRow = ((Address, (u64, u8)), (u64, (u64, u64)), (Time, (u64, u64)));
 
@@ -119,6 +124,8 @@ pub(crate) struct Ledgers {
     pub withdraw_fee: Option<u64>,
     pub sub_accounts: SubAccounts,
     pub vaults: Vaults,
+    /// `multi_sig_tracker`.
+    pub multi_sig: MultiSigUsers,
 }
 
 pub(crate) fn put<T: Encode>(out: &mut Vec<u8>, value: T) {
@@ -238,6 +245,29 @@ fn book_row((asset, book): (&u32, &Book)) -> BookRow {
         (book.kind() == BookKind::Spot, (book.last_trade_px().map(|px| px.0), interest)),
         book.open_orders().into_iter().map(order_row).collect(),
     )
+}
+
+fn cloid_rows(books: &Books<u32>) -> Vec<CloidRow> {
+    let mut out = Vec::new();
+    for (&asset, book) in books.iter() {
+        let mut implied = BTreeMap::new();
+        for order in book.open_orders() {
+            if let Some(cloid) = order.cloid {
+                implied.insert((order.user, cloid), order.oid);
+            }
+        }
+        let actual = book.cloid_entries();
+        let keys: BTreeSet<_> = implied.keys().chain(actual.keys()).copied().collect();
+        let rows: Vec<_> = keys
+            .into_iter()
+            .filter(|key| implied.get(key) != actual.get(key))
+            .map(|(user, cloid)| (user, (cloid, actual.get(&(user, cloid)).copied())))
+            .collect();
+        if !rows.is_empty() {
+            out.push((asset, rows));
+        }
+    }
+    out
 }
 
 fn book(settings: BookSettings, orders: Vec<OrderRow>) -> Result<Book, String> {
@@ -378,6 +408,7 @@ impl Ledgers {
             withdraw_fee: None,
             sub_accounts: SubAccounts::default(),
             vaults: Vaults::default(),
+            multi_sig: MultiSigUsers::default(),
         }
     }
 
@@ -470,6 +501,8 @@ impl Ledgers {
         put(&mut settings, self.settings.names.iter().map(|(u, n)| (*u, n.clone())).collect::<Vec<_>>());
         let mut withdraw_fee = Vec::new();
         put(&mut withdraw_fee, self.withdraw_fee);
+        let mut cloids = Vec::new();
+        put(&mut cloids, cloid_rows(&self.books));
         let mut sections = vec![
             out,
             markets,
@@ -494,6 +527,8 @@ impl Ledgers {
             FeeTiers::encode(self.perps.trading.as_ref().and_then(|trading| trading.fee_tiers.as_ref())),
             self.sub_accounts.encode(),
             self.vaults.encode(),
+            cloids,
+            self.multi_sig.encode(),
         ];
         while sections.last().is_some_and(|bytes| bytes.iter().all(|&byte| byte == 0)) {
             sections.pop();
@@ -644,6 +679,19 @@ impl Ledgers {
         if !input.is_empty() {
             out.vaults = Vaults::decode(input)?;
         }
+        if !input.is_empty() {
+            for (asset, rows) in take::<Vec<CloidRow>>(input)? {
+                let book = out.books.get_mut(&asset).ok_or("client IDs without a book")?;
+                for (user, (cloid, oid)) in rows {
+                    if !book.set_cloid_entry(user, cloid, oid) {
+                        return Err("client ID entry names no such order".into());
+                    }
+                }
+            }
+        }
+        if !input.is_empty() {
+            out.multi_sig = MultiSigUsers::decode(input)?;
+        }
         // Trailing bytes, repeated keys and unsorted rows all fail here.
         if out.encode() != bytes {
             return Err("ledger encoding is not canonical".into());
@@ -786,6 +834,7 @@ mod tests {
         l.withdraw_fee = Some(1_000_000);
         l.sub_accounts = SubAccounts::sample();
         l.vaults = Vaults::sample();
+        l.multi_sig = MultiSigUsers::sample();
         l
     }
 
@@ -896,7 +945,12 @@ mod tests {
 
     /// The state before vaults were stored.
     fn without_vaults() -> Ledgers {
-        Ledgers { vaults: Vaults::default(), ..full() }
+        Ledgers { vaults: Vaults::default(), ..without_multi_sig() }
+    }
+
+    /// The state before multi-sig users were stored.
+    fn without_multi_sig() -> Ledgers {
+        Ledgers { multi_sig: MultiSigUsers::default(), ..full() }
     }
 
     /// The state before the leverage of accounts was stored.
@@ -957,6 +1011,70 @@ mod tests {
     }
 
     #[test]
+    fn repeated_client_ids_and_their_tracker_survive_a_round_trip() {
+        // research/work-items/RE-006-node115-cloid-tracker-restore: in #115,
+        // owner A bids 100 at 49000 and 101 at 49001 with one client ID; the
+        // tracker names 101. Cancelling 101 leaves 100 resting with no entry.
+        let user = [0xa; 20];
+        let order = |oid, px| OrderRecord {
+            oid,
+            user,
+            side: Side::Bid,
+            limit_px: Px(px),
+            sz: Sz(500),
+            orig_sz: Sz(500),
+            reduce_only: false,
+            timestamp: 25000,
+            tif: Some(Tif::Gtc),
+            cloid: Some([7; 16]),
+            prev: None,
+            next: None,
+            peer_oid: None,
+            parent_oid: None,
+            child_oids: vec![],
+            builder: None,
+        };
+        let placed = || {
+            let rows = [order(100, 49000), order(101, 49001)];
+            Book::from_open_orders(BookKind::Perp, None, rows, &mut NoopOverflowSink).unwrap()
+        };
+        let entry = |l: &Ledgers| l.books.get(&0).unwrap().get_order_by_cloid(&user, [7; 16]).map(|o| o.oid);
+        let mut l = Ledgers::new(CHAIN);
+        *l.books.entry_or_default(0) = placed();
+        assert_eq!(entry(&l), Some(101));
+        // Rows are stored best bid first (101, 100), so they alone imply 100.
+        let rows = l.books.get(&0).unwrap().open_orders().iter().map(|o| o.oid).collect::<Vec<_>>();
+        assert_eq!(rows, vec![101, 100]);
+        let bytes = l.encode();
+        assert_eq!(entry(&decode(&bytes).unwrap()), Some(101));
+        l.books.get_mut(&0).unwrap().cancel_order(&user, 101, &mut NoopOverflowSink).unwrap();
+        assert_eq!(entry(&l), None);
+        let cancelled = l.encode();
+        let back = decode(&cancelled).unwrap();
+        assert_eq!(back.books.get(&0).unwrap().open_orders().iter().map(|o| o.oid).collect::<Vec<_>>(), vec![100]);
+        assert_eq!(entry(&back), None);
+        // From the rows alone (the format before this section) both states
+        // come back with entry 100.
+        let rows_only = |bytes: &[u8]| {
+            let book = decode(bytes).unwrap().books.get(&0).unwrap().clone();
+            let rows = book.open_orders().into_iter().cloned().collect::<Vec<_>>();
+            let rebuilt = Book::from_open_orders(BookKind::Perp, None, rows, &mut NoopOverflowSink).unwrap();
+            rebuilt.get_order_by_cloid(&user, [7; 16]).map(|o| o.oid)
+        };
+        assert_eq!((rows_only(&bytes), rows_only(&cancelled)), (Some(100), Some(100)));
+        // The section is the last one and ends with the entry's order ID.
+        let mut forged = bytes.clone();
+        assert_eq!(forged.pop(), Some(101));
+        forged.push(102);
+        assert_eq!(decode(&forged).err().as_deref(), Some("client ID entry names no such order"));
+        // A restored entry must name a resting order of that owner and ID.
+        let mut book = back.books.get(&0).unwrap().clone();
+        assert!(!book.set_cloid_entry(user, [7; 16], Some(101)));
+        assert!(!book.set_cloid_entry([0xb; 20], [7; 16], Some(100)));
+        assert!(book.set_cloid_entry(user, [7; 16], Some(100)));
+    }
+
+    #[test]
     fn every_ledger_field_survives_a_round_trip() {
         let (before, bytes) = (full(), full().encode());
         let after = decode(&bytes).unwrap();
@@ -997,6 +1115,7 @@ mod tests {
         assert_eq!(after.withdraw_fee, before.withdraw_fee);
         assert_eq!(after.sub_accounts, before.sub_accounts);
         assert_eq!(after.vaults, before.vaults);
+        assert_eq!(after.multi_sig, before.multi_sig);
         assert_eq!(after.usd_sends, before.usd_sends);
         assert_eq!(after.token_ids, before.token_ids);
         assert_eq!(after.settings, before.settings);
@@ -1043,6 +1162,7 @@ mod tests {
             without_fee_tiers(),
             without_sub_accounts(),
             without_vaults(),
+            without_multi_sig(),
         ]
         .map(|ledgers| ledgers.encode());
         assert!(earlier.iter().chain([&bytes]).is_sorted_by(|a, b| a.len() < b.len()));

@@ -1,0 +1,332 @@
+{
+  "schema_version": 1,
+  "packet": "RE-011-i3922-slicec-nested-read-cleanup",
+  "component": "evm-rpc",
+  "target": "node115",
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "source_revision": "1afde9430f5f86cc4e9a65e4037c18782afec13d",
+  "compiler": "rustc 1.95.0 (59807616e 2026-04-14)\nbinary: rustc\ncommit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860\ncommit-date: 2026-04-14\nhost: x86_64-unknown-linux-gnu\nrelease: 1.95.0\nLLVM version: 22.1.2",
+  "flags": [
+    "--edition=2021",
+    "--crate-type=lib",
+    "--crate-name=nested_read_cleanup",
+    "--emit=obj",
+    "-Copt-level=3",
+    "-Coverflow-checks=yes",
+    "-Crelocation-model=static",
+    "-Ccodegen-units=1"
+  ],
+  "capstone": "5.0.7",
+  "pyelftools": "0.33",
+  "helper_boundary": {
+    "symbol": "drop_archive_point",
+    "start": 43936912,
+    "end": 43937147,
+    "fde": {
+      "fde": 18237872,
+      "cie": 17028612,
+      "start": 43936912,
+      "end": 43937147,
+      "lsda": 2409480,
+      "index": 34506,
+      "next_index_upper_bound": 43937152,
+      "section": ".text"
+    },
+    "target_body_sha256": "8013a2f5701edfb61f061e75ce42f3c0a684dcc270514d19495b015cac7e9b94",
+    "status": "Unresolved external Rust ABI declaration; helper implementation and unwind identity excluded"
+  },
+  "summary": {
+    "windows": 4,
+    "total_bytes": 148,
+    "raw_equal_bytes": 135,
+    "relocation_fields": 4,
+    "non_relocation_differences": 0,
+    "corruption_controls_rejected": 148
+  },
+  "records": [
+    {
+      "symbol": "cleanup_block_by_hash",
+      "start": 43936864,
+      "end": 43936901,
+      "fde": {
+        "fde": 14116436,
+        "cie": 13266648,
+        "start": 43936864,
+        "end": 43936901,
+        "lsda": null,
+        "index": 34505,
+        "next_index_upper_bound": 43936912,
+        "section": ".text"
+      },
+      "state_offsets": [
+        352,
+        330,
+        305
+      ],
+      "child_offset": 96,
+      "source_offset": 0,
+      "size": 37,
+      "source_body_sha256": "94a204a54b81bb6d8a4a293a6b25fe536efa46aec5d18fe7c010e67bea7d80b9",
+      "target_body_sha256": "c3e839db1133d0e4d1724b23fa671b67650a0a8e9f21cc7da61c1303613903b5",
+      "raw_difference_offsets": [
+        32
+      ],
+      "raw_equal_bytes": 36,
+      "non_relocation_difference_offsets": [],
+      "relocation_qualified": true,
+      "relocations": [
+        {
+          "offset": 32,
+          "width": 4,
+          "type": 4,
+          "addend": -4,
+          "symbol": "drop_archive_point"
+        }
+      ],
+      "relocation_map": [
+        {
+          "symbol": "drop_archive_point",
+          "offset": 32,
+          "target_destination": 43936912
+        }
+      ],
+      "callers": [
+        {
+          "parent_fde": {
+            "fde": 18266452,
+            "cie": 17028612,
+            "start": 44184400,
+            "end": 44185818,
+            "lsda": 2427372,
+            "index": 35165,
+            "next_index_upper_bound": 44185824,
+            "section": ".text"
+          },
+          "callsite": 44185783,
+          "bytes": "e8a433fcff",
+          "method_inferred_from_prior_join": "eth_getBlockByHash"
+        }
+      ],
+      "data_references": []
+    },
+    {
+      "symbol": "cleanup_transaction_by_hash",
+      "start": 43937200,
+      "end": 43937237,
+      "fde": {
+        "fde": 14116476,
+        "cie": 13266648,
+        "start": 43937200,
+        "end": 43937237,
+        "lsda": null,
+        "index": 34508,
+        "next_index_upper_bound": 43937248,
+        "section": ".text"
+      },
+      "state_offsets": [
+        368,
+        313,
+        289
+      ],
+      "child_offset": 80,
+      "source_offset": 37,
+      "size": 37,
+      "source_body_sha256": "68cdc0a7fbebd6fbb8ce8338f0dbe30754b6a23d8aed3081098c3b54a4051b28",
+      "target_body_sha256": "219b2afb98be3bb99f396f1ea6d8bc759f681543fced41b72f213df4d5c7f74f",
+      "raw_difference_offsets": [
+        32,
+        33,
+        34,
+        35
+      ],
+      "raw_equal_bytes": 33,
+      "non_relocation_difference_offsets": [],
+      "relocation_qualified": true,
+      "relocations": [
+        {
+          "offset": 32,
+          "width": 4,
+          "type": 4,
+          "addend": -4,
+          "symbol": "drop_archive_point"
+        }
+      ],
+      "relocation_map": [
+        {
+          "symbol": "drop_archive_point",
+          "offset": 32,
+          "target_destination": 43936912
+        }
+      ],
+      "callers": [
+        {
+          "parent_fde": {
+            "fde": 18266960,
+            "cie": 17028612,
+            "start": 44197792,
+            "end": 44199228,
+            "lsda": 2428324,
+            "index": 35171,
+            "next_index_upper_bound": 44199232,
+            "section": ".text"
+          },
+          "callsite": 44199188,
+          "bytes": "e89700fcff",
+          "method_inferred_from_prior_join": "eth_getTransactionByHash"
+        }
+      ],
+      "data_references": []
+    },
+    {
+      "symbol": "cleanup_count_by_hash",
+      "start": 43938928,
+      "end": 43938965,
+      "fde": {
+        "fde": 14116960,
+        "cie": 13266648,
+        "start": 43938928,
+        "end": 43938965,
+        "lsda": null,
+        "index": 34518,
+        "next_index_upper_bound": 43938976,
+        "section": ".text"
+      },
+      "state_offsets": [
+        352,
+        329,
+        305
+      ],
+      "child_offset": 96,
+      "source_offset": 74,
+      "size": 37,
+      "source_body_sha256": "610d5008388f6744dcf7d018036268300fc9252a5a59bb149a700ee946131223",
+      "target_body_sha256": "46e2200b4106eaf2aea2dc29f3f254a593a8eb90433cf9353a3cfd4c806b20e5",
+      "raw_difference_offsets": [
+        32,
+        33,
+        34,
+        35
+      ],
+      "raw_equal_bytes": 33,
+      "non_relocation_difference_offsets": [],
+      "relocation_qualified": true,
+      "relocations": [
+        {
+          "offset": 32,
+          "width": 4,
+          "type": 4,
+          "addend": -4,
+          "symbol": "drop_archive_point"
+        }
+      ],
+      "relocation_map": [
+        {
+          "symbol": "drop_archive_point",
+          "offset": 32,
+          "target_destination": 43936912
+        }
+      ],
+      "callers": [
+        {
+          "parent_fde": {
+            "fde": 18267292,
+            "cie": 17028612,
+            "start": 44207232,
+            "end": 44208912,
+            "lsda": 2429092,
+            "index": 35175,
+            "next_index_upper_bound": 44208912,
+            "section": ".text"
+          },
+          "callsite": 44208872,
+          "bytes": "e883e1fbff",
+          "method_inferred_from_prior_join": "eth_getBlockTransactionCountByHash"
+        }
+      ],
+      "data_references": []
+    },
+    {
+      "symbol": "cleanup_indexed_by_hash",
+      "start": 43939392,
+      "end": 43939429,
+      "fde": {
+        "fde": 14117000,
+        "cie": 13266648,
+        "start": 43939392,
+        "end": 43939429,
+        "lsda": null,
+        "index": 34521,
+        "next_index_upper_bound": 43939440,
+        "section": ".text"
+      },
+      "state_offsets": [
+        376,
+        313,
+        289
+      ],
+      "child_offset": 80,
+      "source_offset": 111,
+      "size": 37,
+      "source_body_sha256": "5a44b27156edda162547d7cca05950a09d471fe79d8252304aa1a43dbb3818d9",
+      "target_body_sha256": "e853dd61108d6efe54291afdffee7afe8ad4497489cb0dfb68da4c316510dbc2",
+      "raw_difference_offsets": [
+        32,
+        33,
+        34,
+        35
+      ],
+      "raw_equal_bytes": 33,
+      "non_relocation_difference_offsets": [],
+      "relocation_qualified": true,
+      "relocations": [
+        {
+          "offset": 32,
+          "width": 4,
+          "type": 4,
+          "addend": -4,
+          "symbol": "drop_archive_point"
+        }
+      ],
+      "relocation_map": [
+        {
+          "symbol": "drop_archive_point",
+          "offset": 32,
+          "target_destination": 43936912
+        }
+      ],
+      "callers": [
+        {
+          "parent_fde": {
+            "fde": 18267132,
+            "cie": 17028612,
+            "start": 44204800,
+            "end": 44206301,
+            "lsda": 2428852,
+            "index": 35173,
+            "next_index_upper_bound": 44206304,
+            "section": ".text"
+          },
+          "callsite": 44206261,
+          "bytes": "e886edfbff",
+          "method_inferred_from_prior_join": "eth_getSystemTxsByBlockHash"
+        },
+        {
+          "parent_fde": {
+            "fde": 18267460,
+            "cie": 17028612,
+            "start": 44210016,
+            "end": 44211490,
+            "lsda": 2429332,
+            "index": 35177,
+            "next_index_upper_bound": 44211504,
+            "section": ".text"
+          },
+          "callsite": 44211450,
+          "bytes": "e841d9fbff",
+          "method_inferred_from_prior_join": "eth_getTransactionByBlockHashAndIndex"
+        }
+      ],
+      "data_references": []
+    }
+  ]
+}

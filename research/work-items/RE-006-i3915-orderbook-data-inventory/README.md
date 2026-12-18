@@ -7,24 +7,46 @@
 
 ## Question
 
-Which data must be reproduced along with the 711 functions that the
+Which data must be reproduced along with the 998 functions that the
 [ownership inventory](../RE-006-i3915-orderbook-ownership-inventory/README.md) names as orderbook?
 
 ## Result
 
-The functions refer to 1,111 distinct data addresses. [data.tsv](data.tsv) has one row for each, with the number of
-functions that use it.
+The functions refer to 1,741 distinct data addresses. [data.tsv](data.tsv) has one row for each, with the number of
+functions that use it. The input is the 978 reviewed orderbook windows and 20 core-file functions of the ownership
+inventory, so this packet is regenerated (`data.py --write`) whenever that inventory is.
 
 | Section | Kind | Addresses |
 | --- | --- | ---: |
-| `.rodata` | constant or text | 728 |
-| `.data.rel.ro` | vtable | 183 |
-| `.data.rel.ro` | panic `Location` | 115 |
-| `.data.rel.ro` | pointer table, for example format pieces | 81 |
+| `.rodata` | constant or text | 1,204 |
+| `.data.rel.ro` | vtable | 244 |
+| `.data.rel.ro` | panic `Location` | 138 |
+| `.data.rel.ro` | pointer table, for example format pieces | 151 |
 | `.data` | other | 4 |
 
-The vtables point to 154 distinct methods and 35 distinct drop functions. Only 39 of the methods are among the 711
-named functions, so most vtable targets still need an owner or belong to library code.
+The vtables point to 187 distinct methods and 35 distinct drop functions. 63 of the methods are among the 998 input
+functions.
+
+## Who owns the slot targets
+
+[slots.tsv](slots.tsv) has one row per vtable slot (288 slots, 222 distinct targets) with the registry owner of its
+target when the table was written (`slots.py --write`). The replay checks the slot and target columns against
+`data.tsv`; the owner column is a snapshot and later registry changes are only counted on stderr.
+Output: [slots.log](slots.log).
+
+| Owner of the slot target (snapshot) | Distinct targets |
+| --- | ---: |
+| registered library code (`dependency`, component foundation) | 112 |
+| registered orderbook | 63 |
+| registered other first-party (action-wire 3, foundation 2, l1-shared 2, risk 2, bridge 1, consensus 1) | 11 |
+| no registered window | 36 |
+
+189 of the 244 vtables have every slot on a registered window. That compares the code the slots point to, not the
+vtable words themselves; no vtable is compared with a rebuilt one here. Of the 36 open targets, six are in the orderbook
+work list (0x2d48000, 0x2d494a0, 0x2d496c0, 0x2d49b80, 0x4d99d80, 0x4d9a080, all without a source file); of the other 30,
+24 sit in other workers’ lists (rust-core 10, vendored-crates 6, action-wire 5, foundation 2, abci 1) and 6 in
+none (0x22f4740, 0x23206f0, 0x23209b0, 0x2453a40,
+0x25fe560, 0x2e30500).
 
 ## How a vtable is recognised
 
@@ -43,6 +65,7 @@ data reached through other data are missing. The size of each `.rodata` item is 
 
 ```sh
 python3 research/work-items/RE-006-i3915-orderbook-data-inventory/data.py
+python3 research/work-items/RE-006-i3915-orderbook-data-inventory/slots.py
 python3 tools/run_tests.py --only test_orderbook_i3915_data_inventory_115.py
 ```
 
@@ -51,5 +74,5 @@ Output: [offline.log](offline.log).
 
 ## Next
 
-Compare the 183 vtables with the ones emitted by the packets that already match their users, starting with the 39
-methods that are named here.
+Match the six open orderbook slot targets above, then compare vtable words (size, align, drop and method order)
+with the ones emitted by the packets that match their users.

@@ -29,9 +29,10 @@ from byte_progress import compare, digest, load_registry, require
 CRATE = 'trading_state_encoders'
 SHARD = 'research/byte-windows/trading-state-encoders.json'
 FIXED = Path('/tmp/node115-re002-trading-state-encoders')
-BUILDS = (('', 16), ('', 10), ('', 24), ('inline-maps', 16))
+BUILDS = (('', 16), ('', 10), ('', 24), ('inline-maps', 16), ('probes', 16), ('bin', 16), ('bin', 8), ('bin', 24))
 CODE_BYTES = 64
 SLUG = 'trading-state-encode'
+LABEL = 'trading state'
 STYLE = dict(separators=(',', ':'))
 SCOPE = {int(start, 16): int(end, 16) for start, end in map(str.split, (HERE / 'scope.txt').read_text().splitlines())}
 COMPONENTS = json.loads((HERE / 'components.json').read_text())
@@ -49,7 +50,8 @@ def build(target, features, units):
                        CARGO_PROFILE_RELEASE_CODEGEN_UNITS=str(units))
     subprocess.run(['cargo', '+1.95.0', 'build', '--release', '--offline', '--locked', '--target', base.TRIPLE,
                     '--manifest-path', str(FIXED / REL / 'harness/Cargo.toml'),
-                    '--features', features and f'{CRATE}_bin/{features}'], check=True, env=environment)
+                    *(['-p', CRATE, '--bin', CRATE + '_one'] if features == 'bin' else ['--features', features and f'{CRATE}_bin/{features}'])],
+                   check=True, env=environment)
     functions, shared = {}, {}
     for path in sorted(target.glob(base.TRIPLE + '/release/deps/*.o')):
         if path.read_bytes()[:4] == b'\x7fELF':
@@ -89,7 +91,7 @@ def free(taken, start, end):
 
 
 def owners(symbol):
-    found = re.findall(CRATE + r'\.\.(?:\w+\.\.)*(\w+)', symbol)
+    found = re.findall(CRATE + r'(?:_one)?\.\.(?:\w+\.\.)*(\w+)', symbol)
     return found[-1:]
 
 
@@ -152,7 +154,7 @@ def describe(record):
     types = record['types'] or ['an unnamed type']
     parts = {COMPONENTS.get(t, 'foundation') for t in types}
     what = 'is_default' if 'is_default' in record['symbol'] else 'Serialize'
-    return (parts.pop() if len(parts) == 1 else 'foundation'), None, f'{what} for {" or ".join(types)} (trading state)'
+    return (parts.pop() if len(parts) == 1 else 'foundation'), None, f'{what} for {" or ".join(types)} ({LABEL})'
 
 
 def measure(image, stored, data):
@@ -240,12 +242,14 @@ def register(image, stored):
     rows = windows(image, stored)
     (ROOT / SHARD).write_text(json.dumps(dict(schema_version=1, windows=rows), separators=(',', ':')) + '\n')
     path = ROOT / 'research/byte-windows.json'
-    index = json.loads(path.read_text())
+    text = path.read_text()
+    index = json.loads(text)
+    style = dict(indent=2) if text.startswith("{\n") else STYLE  # keep the format the index has
     if SHARD not in index['shards']:
         index['shards'].append(SHARD)
     for name in ('bodies.bin', 'comparison.json'):
         index['evidence_sha256'][f'{REL}/{name}'] = digest((HERE / name).read_bytes())
-    path.write_text(json.dumps(index, **STYLE) + '\n')
+    path.write_text(json.dumps(index, **style) + '\n')
     return len(rows), sum(w['end'] - w['start'] for w in rows)
 
 

@@ -1,0 +1,28 @@
+
+running 3 tests
+test tests::lifetime_is_borrowed_index_only ... ok
+test tests::absent_preserves_payload ... ok
+test tests::range_is_unsigned ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+Artifact, focused bytes, FDEs, relative relocations and ownership calls PASS
+Evidence corruption rejected: digest
+Evidence corruption rejected: body
+Evidence corruption rejected: extent
+Evidence corruption rejected: relocation
+PASS 5914 exact modeled output/drop-count comparisons including bounds failures
+Rust convert extent 347 sha256 3aeafcdda8df850e7a6dd303f157933c7f348c7e9bcdfa507170004824828d73 target extent 734 sha256 681682c9b8456a941beb669e874911d398c0db7b089562ac5baf9e15777e01c1 raw_equal False
+Rust semantic mutant rejected: limit
+Rust semantic mutant rejected: stride
+Rust semantic mutant rejected: tag
+Rust semantic mutant rejected: index
+Rust semantic mutant rejected: error
+Instruction semantic mutant rejected (integrity bypass only for this negative control): primary stride
+Instruction semantic mutant rejected (integrity bypass only for this negative control): range branch
+Instruction semantic mutant rejected (integrity bypass only for this negative control): absent tag
+Instruction semantic mutant rejected (integrity bypass only for this negative control): result tag
+Visited instructions 157 of 169 unvisited 0x469b35d,0x469b362,0x469b367,0x469b472,0x469b48a,0x469b48d,0x469b494,0x469b496,0x469b49b,0x469b4a0,0x469b4a3,0x469b4a8
+Visited helper sites 0x469b25a,0x469b26a,0x469b29d,0x469b2ad,0x469b308,0x469b387,0x469b397,0x469b3ae,0x469b3f3,0x469b403,0x469b46c,0x469b484
+rustc 1.95.0 (59807616e 2026-04-14)
+Replay PASS; no captured code executed; map helpers/drop are fixtures; unwind excluded

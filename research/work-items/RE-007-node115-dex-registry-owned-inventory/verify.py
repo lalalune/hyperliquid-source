@@ -47,6 +47,9 @@ import byte_progress  # noqa: E402
 import elf_index  # noqa: E402
 from catalogue import owner  # noqa: E402
 from fde_extents import fde_extents  # noqa: E402
+import sys as _sys
+_sys.path.append(str(__import__("pathlib").Path(__file__).resolve().parents[3] / "research/work-items/RE-001-node115-function-owners"))
+from moved import restore as _restore  # owners as when this packet was built; later moves are in moved-windows.tsv
 
 TARGET = ROOT / "artifacts/node/115/hl-node"
 SHA = "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
@@ -130,6 +133,7 @@ def location_refs(data, S, locs, fdes):
 
 def registry_windows(registry=None):
     registry = registry or byte_progress.load_registry(ROOT)
+    registry = {**registry, "windows": _restore(registry["windows"])}
     return [w for w in registry["windows"] if w.get("target") == "node115"]
 
 

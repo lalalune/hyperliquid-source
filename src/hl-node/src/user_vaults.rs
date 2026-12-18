@@ -32,6 +32,8 @@ use crate::sub_accounts::moment;
 use crate::trades::{Venue, main_dex};
 use crate::usd;
 
+mod equities;
+
 /// The tag words of router arms 7, 42, 43 and 44.
 const CREATE: u64 = 0x86 + 7;
 const DISTRIBUTE: u64 = 0x86 + 42;

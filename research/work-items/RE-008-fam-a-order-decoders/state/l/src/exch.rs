@@ -114,8 +114,10 @@ fn table_20() -> votes::MarginTableId { votes::MarginTableId(std::num::NonZeroU3
 }
 #[derive(De)] pub struct BackstopLiquidator { #[serde(rename = "e", alias = "eh", default)] pub eh: Option<Duration>, #[serde(default)] pub er: SeqMap<BoleToken, BackstopLiquidatorTokenParams> }
 #[derive(De)] pub struct TokenGenesis { pub user_balances: L1Map<User, Wei>, pub existing_token_balances: L1Map<Token, Wei>, #[serde(default)] pub blacklist_users: BTreeSet<User> }
-#[derive(De, Default)] pub struct LocusMisc { #[serde(default = "apw")] pub apw: Duration, #[serde(default)] pub ape: bool, #[serde(default)] pub tse: bool, #[serde(default)] pub mts: u64, #[serde(default)] pub nts: u64, #[serde(default)] pub uts: L1Map<User, u64>, #[serde(default)] pub scri: bool }
-fn apw() -> Duration { Duration::new(0.4).unwrap() }
+#[derive(De, Default)] pub struct LocusMisc { #[serde(default)] pub apw: Apw, #[serde(default)] pub ape: bool, #[serde(default)] pub tse: bool, #[serde(default)] pub mts: u64, #[serde(default)] pub nts: u64, #[serde(default)] pub uts: L1Map<User, u64>, #[serde(default)] pub scri: bool }
+/// `apw`: a duration that defaults to 0.4 s, also when the whole `msc` is missing (RE-008-locus-msc-fields-115).
+#[derive(De, Clone, Copy)] #[serde(transparent)] pub struct Apw(pub Duration);
+impl Default for Apw { fn default() -> Self { Apw(Duration::new(0.4).unwrap()) } }
 #[derive(De)] pub struct FeeTrial { #[serde(default)] pub b: Option<FeeRateMap>, #[serde(default)] pub n: Option<FeeRateMap>, pub e: Date }
 #[derive(De)] pub struct UserFeeState { #[serde(default)] pub r: Option<FeeRateMap>, #[serde(default)] pub b: Boms, #[serde(default)] pub t: Option<FeeTrial>, #[serde(default)] pub s: f64 }
 fn both<'a, T: Deserialize<'a>>(b: &'a [u8]) { use_it::<T>(b); use_it::<Option<T>>(b); }

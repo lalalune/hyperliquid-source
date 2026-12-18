@@ -23,7 +23,7 @@ has written.
 exchange offsets as `0x23ea310`/`0x23ebea0`, from which `Exchange::execute_perp_limit`
 was reconstructed. The packet drives this copy. The second copy
 (`0x5900070`/`0x5909b30`, fields from `0x7c0` up shifted by 0xb70) prints
-the same 8,982 lines ([engine copy](../RE-006-node115-engine-copy/)). The
+the same 10,447 lines ([engine copy](../RE-006-node115-engine-copy/)). The
 copy at `0x23ebea0` and spot `0x5905cf0`/`0x590da50` are not run.
 
 `replay.py` lays out an empty exchange (`+0x38` next ID 100, clock at
@@ -58,7 +58,7 @@ writable.
 ## What is compared
 
 After every operation both sides print the same lines
-(`src/exchange/tests/data/whole_call_115.tsv`, 8,982 lines):
+(`src/exchange/tests/data/whole_call_115.tsv`, 10,447 lines):
 
 * `reply`: success with order ID and resting flag, rejection reason (and
   its payload for ALO crosses and minimum notional), or the cancellation code.
@@ -71,6 +71,8 @@ After every operation both sides print the same lines
   symbol, description, ID, milliseconds, packed time, three binary64
   values by bits, side, unspecified size, reduce-only, client ID, TIF and
   code. For `order` the code is `1` or `0` and the rejection status.
+* `event`: the records the producer `0x5b02270` and `0x58fc770` push after
+  the engine's, in their order. See [Event records](#event-records).
 * State: next ID, last trade price, book total; each level in price order
   with its FIFO (ID, owner, size, original size, reduce-only and cap, TIF,
   unspecified flag, time, client ID, priority bid); client-ID tracker
@@ -104,10 +106,42 @@ Replies: 398 accepted orders, 94 cancellations (code 2 or 0) and 249
 rejections: reason 8 (IOC without a fill) 100, 5 (reduce-only) 80, 1
 (minimum notional) 35, 6 (ALO cross) 30, 19 (price band) 2, 3 (margin) 1
 and 25 (priority bid) 1. Event tags: 600 level changes, 887 type 3, 140
-fills (tag 6) with 280 tag 8 records. Not compared: the 280 tag 8
-records (two per fill), one tag 10 record per accepted order (398) and the
-type 3 end marker (`+8` = `LIMIT+2`) after each placement (647). The
-replay checks only that tags 6 and 8 number one and two per fill.
+fills (tag 6) with 280 tag 8 records, 647 end markers and 398 tag 10
+records, all compared since the event-record decode below.
+
+### Event records
+
+Each placement ends with, per fill, one tag 6 and two tag 8 records, then
+the incoming order's record (tag 3), the end marker (tag 3 with `+8` =
+`LIMIT+2`) and, if accepted, one tag 10 record. Observations, from the
+decoder's checks on all 790 operations (each check is a `require`):
+
+* Tag 6 and tag 8 payloads (record `+8`) hold the fill with `+0x240` and
+  `+0x248` swapped (as [RE-004 fill side events](../RE-004-node115-fill-side-events-115/)
+  found for `0x5b02270`). Their owners, IDs, positions, fees, price, lots,
+  notional, time and taker side print the same `fill` line as the reply's
+  fill vector, and their asset word equals the fill's.
+* Tag 8: payload `+0x282` is the side (0, then 1); `+0x278` is the oracle
+  mark of the asset (the fill's `+0x260` is 0 here); the `r9d` bytes at
+  `+0x280`/`+0x281` are 0 and the 33 caller bytes at `+0x283` are `01`
+  then zeros in every vector. Tag 6: payload `+0x278` is 1 and `+0x29a` is
+  1, the bytes between and after are zero up to `+0x2a4`.
+* Tag 10 (record `+8`): a vector with length 0 and capacity 0 or 1, a word
+  at `+0x18` that is 0 or 1, the word 3 at `+0x28`, then from `+0x38` the
+  same 0xf0 bytes as the order record.
+* Not compared: bytes after payload `+0x2a4`, the vector's capacity and
+  pointer, and fill bytes outside the `fill` line. Two runs with stack and
+  heap filled with `0xa5` and `0x5a` (a one-off check, not in `verify.py`)
+  differ in tag 8 records only at record `+0x5c`, `+0x80`, `+0x17c`, `+0x1a0`
+  and `+0x27e` (side and fill padding), and in tag 10 records at `+0xae` and
+  from `+0x12a`. The tag 10 to order-record equality is within one run.
+
+Lines: `event fill j`, `event side j k mark`, `event end`, `event open f`.
+The Rust test prints them after the sweep's removals and before `order`
+(`end` and `open` after it), the mark from `oracle_prices`, and `f` = 1
+when a closed status has code 9 (self-trade). That rule is an inference:
+it holds for all 398 records (32 with `f` = 1), but which field sets the
+word is not established, and inverting `0x5911f37` breaks the correlation.
 
 ## Result
 
@@ -156,19 +190,21 @@ Differences resolved in the test glue, not in the engine:
 
   | Function | Jumps | Lines change | Replay stops | No change |
   |---|---:|---:|---:|---:|
-  | `0x58fc770` | 22 | 6 | 7 | 9 |
-  | `0x5901dd0` | 144 | 58 | 65 | 21 |
-  | `0x5911dd0` | 14 | 9 | 5 | 0 |
+  | `0x58fc770` | 22 | 5 | 9 | 8 |
+  | `0x5901dd0` | 144 | 57 | 67 | 20 |
+  | `0x5911dd0` | 14 | 6 | 8 | 0 |
   | `0x58e0280` | 14 | 4 | 4 | 6 |
 
-  The 36 unchanged addresses are listed in `records.json`; they are not
+  With the event checks two more jumps are detected than before (158), and
+  some inversions now stop at an event check instead of changing lines.
+  The 34 unchanged addresses are listed in `records.json`; they are not
   shown to be equivalent, only unobserved by these probes. Three named
   inversions must change the lines: the owner comparison at `0x5911ea4`,
   the protected-address test at `0x5911ec7` and the maker reduce-only test
   at `0x5911f37`.
-* `edited_vectors_are_detected` changes nine committed lines (fill lots,
+* `edited_vectors_are_detected` changes eleven committed lines (fill lots,
   maker fee, FIFO size, removal code, record kind, queue, tracker, cancel
-  reply, swapped fills) and requires exactly the edited operation to fail.
+  reply, a side record's mark, a tag 10 flag, swapped fills) and requires exactly the edited operation to fail.
 * `tests/test_whole_match_call_115.py` replays four sequences against the
   committed lines, inverts `0x5911ea4`, and edits one line.
 

@@ -327,11 +327,8 @@ impl Book {
             if book.oid_to_slot.contains_key(&order.oid) {
                 return Err(InsertError::DuplicateOid(order.oid));
             }
-            if let Some(cloid) = order.cloid
-                && book.cloid_tracker.contains_key(&(order.user, cloid))
-            {
-                return Err(InsertError::DuplicateCloid(cloid));
-            }
+            // #115 keeps orders that repeat an owner's client ID; the later
+            // row takes the tracker entry. `set_cloid_entry` restores others.
             book.rest(order, sink).map_err(InsertError::Slab)?;
         }
         Ok(book)
@@ -478,6 +475,27 @@ impl Book {
     pub fn get_order(&self, oid: u64) -> Option<&OrderRecord> {
         let slot = self.oid_to_slot.get(&oid)?.index;
         self.slab.get(slot)
+    }
+
+    /// Every client-ID tracker entry, sorted. An order that repeats an owner's
+    /// client ID can rest without an entry (RE-006-node115-whole-match-call).
+    pub fn cloid_entries(&self) -> BTreeMap<(UserAddress, [u8; 16]), u64> {
+        self.cloid_tracker.iter().map(|(&key, &oid)| (key, oid)).collect()
+    }
+
+    /// Point `(user, cloid)` at a resting order of that owner with that client
+    /// ID, or remove the entry. Used to restore a stored tracker. Returns
+    /// false, changing nothing, if `oid` names no such order.
+    pub fn set_cloid_entry(&mut self, user: UserAddress, cloid: [u8; 16], oid: Option<u64>) -> bool {
+        let Some(oid) = oid else {
+            self.cloid_tracker.remove(&(user, cloid));
+            return true;
+        };
+        let fits = self.get_order(oid).is_some_and(|o| o.user == user && o.cloid == Some(cloid));
+        if fits {
+            self.cloid_tracker.insert((user, cloid), oid);
+        }
+        fits
     }
 
     /// Lookup resting order by `(user, cloid)` via `cloid_tracker`.

@@ -1,0 +1,21 @@
+Reference HEAD: e1809c5c0c0feef690aaab3cecda7ae7914f8964
+Platform: Linux-7.0.0-44-generic-x86_64-with-glibc2.39
+Python: 3.12.3
+Capstone: 5.0.7
+pyelftools: 0.33
+Baseline make doctor verify: passed (work/w36/doctor-verify.log; 10893 manifests, 80019 entries).
+No-argument replay in assigned checkout:
+PASS: four complete functions, 1850 bytes / 1770 nonrelocation bytes; 20 relocation fields; 1830 static controls; 58969; wrapped=43464; removed string allocations freed once=73352
+Isolated root: /home/user/jobs/6/work/w36/isolated-a
+Command: python3 -B research/work-items/RE-008-i3928-staking-rebuild-remove-ownership/replay.py
+PASS: four complete functions, 1850 bytes / 1770 nonrelocation bytes; 20 relocation fields; 1830 static controls; 58969; wrapped=43464; removed string allocations freed once=73352
+Isolated root: /home/user/jobs/6/work/w36/isolated-b-longer-path
+Command: python3 -B research/work-items/RE-008-i3928-staking-rebuild-remove-ownership/replay.py
+PASS: four complete functions, 1850 bytes / 1770 nonrelocation bytes; 20 relocation fields; 1830 static controls; 58969; wrapped=43464; removed string allocations freed once=73352
+git diff --check: passed before staging.
+make reproduce: not applicable (no inventory/literal interpretation).
+Full suite and catalogue: coordinator responsibility; not run here.
+No captured target execution; no network; at most two build jobs (all builds sequential).
+
+Final make doctor verify: PASS; 10894 manifests / 80029 entries (one grandfathered row).
+Initial staged diff --check caught one trailing blank line and raw test-output trailing spaces. Candidate EOF normalized; original output preserved losslessly as JSON strings. Final packet replay rerun in checkout and both isolated roots: PASS.

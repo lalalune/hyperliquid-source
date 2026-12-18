@@ -1,0 +1,23 @@
+$ python3 -B research/work-items/RE-002-node115-jsonrpsee-feehistory-drop/rebuild.py --check
+OK 0x22fb1b0 317 B, 289/289 non-relocation bytes equal, 289 raw-equal, 7 relocations
+    offset=51 destination=0x64df4a0 got=0x635de30 registered=node115-native-w3-tls-0320
+    offset=126 destination=0x64df4a0 got=0x635de30 registered=node115-native-w3-tls-0320
+    offset=151 destination=0x64df4a0 got=0x635de30 registered=node115-native-w3-tls-0320
+    offset=176 destination=0x64df4a0 got=0x635de30 registered=node115-native-w3-tls-0320
+    offset=201 destination=0x64df4a0 got=0x635de30 registered=node115-native-w3-tls-0320
+    offset=234 destination=0x64df4a0 got=0x635de30 registered=node115-native-w3-tls-0320
+    offset=303 destination=0x64df4a0 got=0x635de30 registered=node115-native-w3-tls-0320
+CHECK OK: {"windows": 1, "bytes": 317, "relocations": 7}
+$ python3 -B research/work-items/RE-002-node115-jsonrpsee-feehistory-drop/rebuild.py --rebuild
+OK 0x22fb1b0 317 B, 289/289 non-relocation bytes equal, 289 raw-equal, 7 relocations
+    offset=51 destination=0x64df4a0 got=0x635de30 registered=node115-native-w3-tls-0320
+    offset=126 destination=0x64df4a0 got=0x635de30 registered=node115-native-w3-tls-0320
+    offset=151 destination=0x64df4a0 got=0x635de30 registered=node115-native-w3-tls-0320
+    offset=176 destination=0x64df4a0 got=0x635de30 registered=node115-native-w3-tls-0320
+    offset=201 destination=0x64df4a0 got=0x635de30 registered=node115-native-w3-tls-0320
+    offset=234 destination=0x64df4a0 got=0x635de30 registered=node115-native-w3-tls-0320
+    offset=303 destination=0x64df4a0 got=0x635de30 registered=node115-native-w3-tls-0320
+REBUILD OK: {"windows": 1, "bytes": 317, "relocations": 7}
+$ python3 -B research/work-items/RE-002-node115-jsonrpsee-feehistory-drop/rebuild.py --negatives
+NEGATIVE the drop glue against the second ResponsePayload drop caller 0x22f9780 vs 0x22f9780: 317 B (target 152 B)
+NEGATIVE corrupted body rejected: FAIL: 0x22fb1b0: non-relocation differences at [0]

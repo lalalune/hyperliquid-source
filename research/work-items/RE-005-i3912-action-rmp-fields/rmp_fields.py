@@ -32,7 +32,7 @@ def schemas(symbols):
     pattern = (r'#\[derive\(Serialize\)\]\s*(#\[serde\(rename_all = "camelCase"\)\]\s*)?'
                r'pub struct (\w+) \{([^}]*)\}')
     for module in ('payloads', 'user', 'deploy', 'validator', 'vote_global'):
-        source = (SRC/(module+'.rs')).read_text()
+        source = enum_calls.schema_source(module)
         for camel, name, body in re.findall(pattern, source):
             if name not in names:
                 continue

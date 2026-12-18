@@ -138,8 +138,29 @@ macro_rules! hash { ($($n:ident)*) => { $(
     }
 )* } }
 hash!(Ha Hb Hc Hd He Hf);
-#[derive(Serialize)]
-pub struct SideMap(pub W4x);
+macro_rules! hash64 { ($($n:ident)*) => { $(
+    #[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
+    pub struct $n(pub [u8; 64]);
+    impl Serialize for $n {
+        fn serialize<S: Serializer>(&self, s: S) -> Result<S::Ok, S::Error> {
+            let mut b = [0u8; 130];
+            s.serialize_str(p19_to_hex_raw(&mut b, &self.0, false))
+        }
+    }
+)* } }
+hash64!(Sa Sb);
+
+fn bs_zero(x: &u64) -> bool { *x == 0 }
+#[derive(Clone, Copy, Debug, Default, serde::Serialize)]
+pub struct Bs {
+    #[serde(rename = "b", skip_serializing_if = "bs_zero")]
+    pub buy: u64,
+    #[serde(rename = "s", skip_serializing_if = "bs_zero")]
+    pub sell: u64,
+}
+#[derive(Clone, Copy, Debug, Default, serde::Serialize)]
+pub struct SideMap(pub [Bs; 2]);
+rec!(W7a 7, W7b 7, W10a 10, W10b 10, W14a 14, W14b 14, W15a 15, W15b 15, W17a 17, W17b 17, W18a 18, W18b 18, W19a 19, W19b 19);
 rec!(W4x 4, W26x 26, W33x 33);
 qrec!(X26 u64, 26; X33 u64, 33; T48r u64, 6);
 txt!(T48 [u64; 6], T48B [u64; 6]);

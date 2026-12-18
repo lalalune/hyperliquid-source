@@ -1,9 +1,11 @@
 """Node 115 UserState::available_margin 0x3beb700 (offset-aligned partial) and folds 0x3beb980, 0x3beb390, 0x3bebd70 (extent mismatches)."""
 import hashlib
 import json
+import runpy
 import shutil
 import subprocess
 import sys
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -96,6 +98,29 @@ class AvailableMargin115Test(unittest.TestCase):
         self.assertTrue(superseded(ours[0], "RE-007-i3916-risk-initial-shortfall"))
         self.assertIn("0x3bebd70..0x3bec0f2: extent mismatch, target FDE 898 B, built initial_shortfall 1447 B",
                       run().stdout)
+
+    def test_archived_and_current_source_pins(self):
+        verify = runpy.run_path(str(PACKET / "verify.py"))
+        recover = verify["packet_sources"]
+        pins = json.loads((PACKET / "records.json").read_bytes())["sources"]
+        self.assertEqual({p: hashlib.sha256(b).hexdigest() for p, b in recover().items()}, pins)
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            for name in [*pins, verify["OWNED"]]:
+                (root / name).parent.mkdir(parents=True, exist_ok=True)
+                (root / name).write_bytes((ROOT / name).read_bytes())
+            for name in [*pins, verify["OWNED"]]:
+                # Mutate inserted lines too. They must be checked before removal.
+                data = (root / name).read_bytes()
+                spans = verify["INSERTIONS"].get(name, (None, [(1, 1)]))[1]
+                for start, _ in spans:
+                    with self.subTest(name=name, start=start):
+                        lines = data.splitlines(keepends=True)
+                        lines[start - 1] = b" " + lines[start - 1]
+                        (root / name).write_bytes(b"".join(lines))
+                        with self.assertRaisesRegex(ValueError, "source digest " + name):
+                            recover(root)
+                        (root / name).write_bytes(data)
 
     def test_corrupted_body_is_rejected(self):
         bodies = PACKET / "bodies.bin"

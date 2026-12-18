@@ -1,0 +1,10 @@
+make doctor verify: PASS (work/w16-doctor-verify.log)
+make reproduce: PASS (work/w16-category/reproduce.log)
+python3 research/work-items/RE-005-i3912-action-wire-rebuild-category-native/replay.py: PASS
+Two isolated absolute-path replays: PASS
+Only independently authored Rust probes executed. No target execution.
+Default compiler comparison: NEGATIVE, retained; 724 vs 936 bytes.
+Final make verify: PASS (work/w16-category/final-verify.log)
+Manifest verification: PASS
+git diff --check: PASS
+Full suite/catalogue checks: coordinator-owned; not run by worker.

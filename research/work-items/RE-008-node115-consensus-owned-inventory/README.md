@@ -3,39 +3,57 @@
 - **Component:** consensus (issue #3926). **Target:** node #115, SHA-256
   `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`, read as data.
 - **Claim status:** extents, source paths and references are observations. Ownership is an inference, stated per
-  class. No gate changes. `total_function_windows` stays null, because 601 rows have no decided owner.
+  class. No gate changes. `total_function_windows` stays null, because 474 rows have no decided owner.
 
 ## Result
 
-The set has 1,481 functions. [inventory.tsv](inventory.tsv) holds the 679 in the first two classes, which
-`tools/catalogue.py` counts as consensus scope. [candidates.tsv](candidates.tsv) holds the other 802. The set starts from the consensus byte windows, the functions that
-name a `node/src/consensus/*.rs` panic location, and two lists of leads ([leads.tsv](leads.tsv)). It then adds every
-function whose callers are all in the set, until nothing changes.
+The set has 1,330 functions (snapshot of the live registry, 2026-12-17). [inventory.tsv](inventory.tsv) holds the 670 in
+the first three classes, which `tools/catalogue.py` counts as consensus scope. [candidates.tsv](candidates.tsv) holds the
+other 660. The set starts from the consensus byte windows, the functions that name a `node/src/consensus/*.rs` panic
+location, and two lists of leads ([leads.tsv](leads.tsv)). It then adds every function whose callers are all in the set,
+until nothing changes. Last, it checks every function in the image against the variant and field names of the consensus
+types in [types.tsv](types.tsv), and every undecided row against the generic helpers in [generics.tsv](generics.tsv).
 
 | Class | Functions | Bytes | What the evidence shows |
 | --- | ---: | ---: | --- |
-| `registered` | 647 | 202,682 | compared window credited to consensus when the snapshot was written |
+| `registered` | 633 | 229,172 | compared window credited to consensus when the snapshot was written |
 | `source-path` | 32 | 166,559 | names a consensus source file and no file of another l1, node or API module |
+| `type-strings` | 5 | 35,301 | its `.rodata` operands start with at least 90% of the variant names, or of the field names, of a consensus type in [types.tsv](types.tsv) |
 | `mixed-source` | 2 | 32,736 | `0x2af0660` and `0x2cbbbe0` name `consensus/server.rs` and `node/src/startup.rs` |
-| `caller-only` | 373 | 251,464 | every caller is in the set; no source path |
-| `library-instance` | 111 | 152,458 | as above, but names a library or vendored source file |
-| `base-instance` | 16 | 16,057 | as above, but names a `base/src` file |
-| `lead` | 226 | 123,051 | listed by address only; other callers or none |
-| `lead-library` | 58 | 47,393 | same, names a library source file |
-| `other-source` | 16 | 94,303 | names a source file of another component |
+| `caller-only` | 261 | 155,846 | every caller is in the set; no source path |
+| `generic-instance` | 23 | 32,452 | as `caller-only` or `lead`, but calls a generic helper of another component listed in [generics.tsv](generics.tsv) |
+| `library-instance` | 89 | 111,770 | as above, but names a library or vendored source file |
+| `base-instance` | 15 | 15,552 | as above, but names a `base/src` file |
+| `lead` | 211 | 112,643 | listed by address only; other callers or none |
+| `lead-library` | 44 | 43,941 | same, names a library source file |
+| `other-source` | 15 | 93,327 | names a source file of another component |
 
 - **Likely consensus:** `source-path`, 32 functions. An inlined helper also leaves its path in the caller, so one
   path is strong but not complete proof.
+- **Consensus by type:** `type-strings`, 5 functions. [types.tsv](types.tsv) has one type so far, the consensus error
+  enum with 46 variants and 19 field names (`QcNoQuorum`, `TcNoQuorum`, `VerifyTcSignature`, `Equivocation`, `BadHeartbeatAckDestination`,
+  ...), as recovered by [RE-012 gossip error ownership](../RE-012-node115-gossip-error-ownership/README.md), which found it
+  nested as the `Consensus` arm of the gossip error. Observation ([offline.log](offline.log)): `0x25fbb90`, `0x2e30d40`,
+  `0x5a2c270` and `0x5a72eb0` each reference all 46 variant names. `0x5a758f0` references 13 variant names and
+  all 19 field names (it serializes the struct variants). No other function references more than 5 of the 19
+  field names or 4 of the variant names. `0x2e30d40` is reached through a vtable from `0x2e1b6b0`, which names
+  `node/src/consensus/state.rs`. Inference: the five are Debug, serialize and decode bodies of that
+  enum, and the enum is defined in the consensus module because its variants are consensus checks. This is not
+  proof of the defining file. `0x5a2c270` is called only from node-runtime windows (the gossip error Debug), but
+  its body is the consensus enum Debug, so it is counted as consensus code.
+- **Not consensus, by generic helper:** `generic-instance`, 23 functions. Each calls `0x14c37f0`, the JSON line
+  append with a timed flush, which is registered to foundation. [generic_owners.py](generic_owners.py) counts its
+  96 callers in the registry: 36 foundation ("JSON line writer, one per record type"), 4 transport, 56 unregistered
+  ([offline.log](offline.log), live registry on 2026-12-17). Inference: these 23 are the same writer compiled for a
+  consensus record type, so they follow the 36 foundation siblings, as for `library-instance`.
 - **Not consensus:** `other-source` belongs to the named file. `library-instance` and `base-instance` are generic
   code compiled for a consensus type; they belong to the defining crate.
   `lead-library` is probably library code too, with weaker evidence.
-- **Undecided:** `caller-only`, `lead` and `mixed-source`, 601 functions, 407,251 bytes. [Component ownership](../RE-001-node115-fde-component-ownership/README.md)
+- **Undecided:** `caller-only`, `lead` and `mixed-source`, 474 functions, 301,225 bytes. [Component ownership](../RE-001-node115-fde-component-ownership/README.md)
   found one calling component right in only 168 of 1,677 cases, so `caller-only` is a work list, not a count.
 - `registered` is credit, not proof of owner. [Owner corrections](../RE-008-node115-consensus-owner-corrections/README.md)
-  moved 177 such windows out on the same day.
-
-433 closure functions are missing from the earlier part list. The largest are `0x5a72eb0` (10,812 bytes) and
-`0x25fbb90` (10,646), which both reference the `Msg` field names, and `0x2e07a00` (3,397).
+  moved 177 such windows out on the same day. Between the first snapshot (1,481 functions) and this one, the registry moved windows in and out of
+  consensus and registered many set members elsewhere, which removes them from the set.
 
 ## Limits
 
@@ -50,13 +68,15 @@ function whose callers are all in the set, until nothing changes.
 ```sh
 python3 -B research/work-items/RE-008-node115-consensus-owned-inventory/inventory.py --self-test
 python3 -B research/work-items/RE-008-node115-consensus-owned-inventory/inventory.py --write   # new snapshot
+python3 -B research/work-items/RE-008-node115-consensus-owned-inventory/generic_owners.py   # live registry owners
 python3 -B tools/run_tests.py --only test_consensus_owned_inventory_115.py
 ```
 
-Needs numpy. Three altered inputs change the result: a dropped window, a window registered elsewhere and an
-added outside caller. Output: [offline.log](offline.log).
+Needs numpy. Five altered inputs change the result: a dropped window, a window registered elsewhere, an
+added outside caller, a withheld generic helper and a withheld variant-name list. Output: [offline.log](offline.log).
 
 ## Next
 
-Decide the 601 undecided rows from type evidence (field names, layouts, matched bodies). When none is left, the
+Decide the 474 undecided rows from type evidence (field names, layouts, matched bodies). Add each recovered
+consensus type to [types.tsv](types.tsv) with its definition file. When none is left, the
 decided rows give `total_function_windows`.

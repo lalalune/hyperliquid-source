@@ -1,0 +1,9 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+$ bash research/work-items/RE-002-node115-rust-core-vset-sort/build.sh OUT
+    Finished release build
+$ python3 -B research/work-items/RE-002-node115-rust-core-vset-sort/tools/packet.py research/work-items/RE-002-node115-rust-core-vset-sort --rebuild --objects OUT/objects
+rebuild: all 4 distinct compiled bodies reproduced
+$ python3 -B research/work-items/RE-002-node115-rust-core-vset-sort/tools/packet.py research/work-items/RE-002-node115-rust-core-vset-sort --check
+    4 functions   8910 bytes  32 bytes: set-membership of [u8; 20] at 0 (BTreeSet), then u64 at 0x18 descending, then the address
+check: 4 functions, 8910 bytes, 8754 raw-equal, 0 differences outside 39 relocation fields
+operands: {'equal': 39} ; controls: 516 one-bit changes and 4 one-byte shifts rejected

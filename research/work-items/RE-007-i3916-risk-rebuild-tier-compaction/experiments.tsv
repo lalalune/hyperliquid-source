@@ -1,0 +1,20 @@
+source	opt-level	LLVM flags	length	raw_equal_bytes_if_equal_extent
+payload-swap	2	default	237	NA
+payload-swap	2	-vectorize-slp=false	237	NA
+payload-swap	2	-simplifycfg-sink-common=false	237	NA
+payload-swap	2	-vectorize-slp=false -simplifycfg-sink-common=false	237	NA
+payload-swap	3	default	221	NA
+payload-swap	3	-vectorize-slp=false	249	130
+payload-swap	3	-simplifycfg-sink-common=false	221	NA
+payload-swap	3	-vectorize-slp=false -simplifycfg-sink-common=false	249	130
+payload-swap	3	-vectorize-slp=false -disable-block-placement	244	NA
+payload-swap	3	-vectorize-slp=false -enable-ext-tsp-block-placement	249	238
+payload-swap	3	-vectorize-slp=false -block-placement-exit-block-bias=0	249	130
+payload-swap	3	-vectorize-slp=false -block-placement-exit-block-bias=100	249	130
+payload-swap	3	-vectorize-slp=false -enable-ext-tsp-block-placement -enable-tail-merge=false	249	238
+payload-swap	3	-vectorize-slp=false -enable-ext-tsp-block-placement -disable-tail-duplicate	249	238
+payload-swap	3	-vectorize-slp=false -enable-ext-tsp-block-placement -tail-dup-placement=false	237	NA
+payload-swap	3	-vectorize-slp=false -enable-ext-tsp-block-placement -tail-merge-size=1	249	238
+cold_path-before-payload-swap	2	default and same simplifycfg/SLP variants above	236	NA
+cold_path-before-payload-swap	3	default / simplifycfg-sink-common=false	215	NA
+cold_path-before-payload-swap	3	-vectorize-slp=false with/without simplifycfg-sink-common=false	251	NA

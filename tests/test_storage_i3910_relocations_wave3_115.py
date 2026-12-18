@@ -88,9 +88,9 @@ class StorageRelocationsWave3Test(unittest.TestCase):
         st_bw = {k: v for k, v in bw.items() if k != "shards"}
         upgraded_wins = []
         for w in bw["windows"]:
-            if w.get("component") != "storage":
-                continue
             item = rec_by_id.get(w["id"])
+            if w.get("component") != "storage" and item is None:
+                continue
             if item is not None and w.get("evidence") != REL_COMPARISON:
                 idx, rec = item
                 nw = dict(w)
@@ -133,7 +133,8 @@ class StorageRelocationsWave3Test(unittest.TestCase):
         raw_eq_verified = 0
         for rec in doc["records"]:
             row = by_id[rec["id"]]
-            self.assertEqual(row["component"], "storage")
+            # Rows re-owned by RE-009-i3910-storage-owner-audit keep this evidence; the owner is the registry one.
+            self.assertEqual(row["component"], next(w for w in bw["windows"] if w["id"] == rec["id"])["component"])
             self.assertTrue(row["relocation_qualified"])
             self.assertEqual(row["non_relocation_difference_offsets"], [])
             self.assertEqual(row["bytes"], rec["length"])

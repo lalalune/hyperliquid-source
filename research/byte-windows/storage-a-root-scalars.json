@@ -1,0 +1,33 @@
+{
+  "schema_version": 1,
+  "windows": [
+    {
+      "id": "node115-storage-a-root-scalars-141adb0",
+      "component": "storage",
+      "target": "node115",
+      "start": 21081520,
+      "end": 21081952,
+      "label": "Storage snapshot root BufWriter::write_all_cold (0x141adb0)",
+      "source_kind": "Independent Rust storage root visitor with std BufWriter",
+      "boundary_basis": "Complete #115 FDE, Rust 1.95 STT_FUNC/FDE, CFI and LSDA. All link fields resolved including error data and cleanup.",
+      "evidence": "research/work-items/RE-009-i3910-a-root-scalars/records.json",
+      "target_body_sha256": "1b9cee791588e83669d099b52ddf12e27db8f387e21267086496023e83047bc6",
+      "source": {
+        "path": "research/work-items/RE-009-i3910-a-root-scalars/rebuilt.hex",
+        "encoding": "hex",
+        "offset": 512,
+        "length": 432,
+        "body_sha256": "5e466003743fb2011a0577b30a19dfcce3b69883713d7eb926494a10743d14f9"
+      },
+      "relocations": {
+        "path": "research/work-items/RE-009-i3910-a-root-scalars/records.json",
+        "pointer": [
+          "records",
+          3,
+          "relocations"
+        ]
+      },
+      "dependency": "rust-std"
+    }
+  ]
+}

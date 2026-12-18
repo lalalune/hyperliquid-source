@@ -1,0 +1,14 @@
+[workspace]
+[package]
+name = "vote-ordering-probe"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+publish = false
+[lib]
+name = "vote_ordering"
+[dependencies]
+base-types = { path = "base-types" }
+[profile.release]
+lto = "thin"
+overflow-checks = true

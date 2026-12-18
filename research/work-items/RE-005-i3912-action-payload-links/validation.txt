@@ -1,0 +1,992 @@
+RE-005 #3912 Linux x86-64 node #115, static evidence
+Tested on 8fffdce39e334fd1113da16358e686ac06fca9fc with this payload-link change applied
+$ sha256sum artifacts/node/115/hl-node
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+$ python3 --version
+Python 3.14.10
+$ rustc +1.95.0 -Vv
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+$ make doctor
+python3 tools/doctor.py
+{
+  "analysis_ready": true,
+  "exact_rebuild_ready": false,
+  "missing_rebuild_evidence": [
+    "Recovered Cargo manifests and dependency locks",
+    "Target Linux build flags and exact LLVM/fork provenance",
+    "Accepted reconstructed implementation and comparison harness"
+  ],
+  "required_tools": [
+    {
+      "name": "python",
+      "available": true,
+      "version": "Python 3.14.10",
+      "executable": "/usr/bin/python3"
+    },
+    {
+      "name": "git",
+      "available": true,
+      "version": "git version 2.56.1",
+      "executable": "/usr/bin/git"
+    },
+    {
+      "name": "gpg",
+      "available": true,
+      "version": "gpg (GnuPG) 2.4.9",
+      "executable": "/usr/bin/gpg"
+    },
+    {
+      "name": "rg",
+      "available": true,
+      "version": "ripgrep 16.0.0",
+      "executable": "/usr/bin/rg"
+    },
+    {
+      "name": "git-lfs",
+      "available": true,
+      "version": "git-lfs/3.8.1 (GitHub; linux amd64; go 1.27.3; git a662a6db)",
+      "executable": "~/.local/bin/git-lfs"
+    },
+    {
+      "name": "objdump",
+      "available": true,
+      "version": "GNU objdump (GNU Binutils) 2.47",
+      "executable": "/usr/bin/objdump"
+    },
+    {
+      "name": "readelf",
+      "available": true,
+      "version": "GNU readelf (GNU Binutils) 2.47",
+      "executable": "/usr/bin/readelf"
+    }
+  ],
+  "optional_tools": [
+    {
+      "name": "llvm-objdump",
+      "available": true,
+      "version": "LLVM (http://llvm.org/):",
+      "executable": "/usr/bin/llvm-objdump"
+    },
+    {
+      "name": "java",
+      "available": true,
+      "version": "openjdk version \"21.0.13.1\" 2026-11-17",
+      "executable": "/usr/bin/java"
+    },
+    {
+      "name": "rust-1.94.1",
+      "available": true,
+      "version": "rustc 1.94.1 (e408947bf 2026-03-25)",
+      "executable": "~/.local/bin/rustup"
+    },
+    {
+      "name": "rust-1.95.0",
+      "available": true,
+      "version": "rustc 1.95.0 (59807616e 2026-04-14)",
+      "executable": "~/.local/bin/rustup"
+    }
+  ],
+  "ghidra": {
+    "available": false,
+    "home": null,
+    "version": null,
+    "started": false
+  },
+  "captured_binaries_executed": false
+}
+$ make -j2 verify reproduce
+python3 tools/artifacts.py verify
+python3 tools/reproduce.py
+SHA-256 OK: artifacts/keys/pub_key.asc
+SHA-256 OK: artifacts/node/115/hl-node
+SHA-256 OK: artifacts/node/115/hl-node.asc
+SHA-256 OK: artifacts/node/115/node_metadata.json
+SHA-256 OK: artifacts/visor/captured/hl-visor
+SHA-256 OK: artifacts/visor/captured/hl-visor.asc
+Valid signature: artifacts/node/115/hl-node
+Valid signature: artifacts/visor/captured/hl-visor
+Pinned upstream binary, signature and public key match.
+python3 tools/verify_imports.py
+SHA-256 OK: artifacts/keys/pub_key.asc
+SHA-256 OK: artifacts/node/115/hl-node
+SHA-256 OK: artifacts/node/115/hl-node.asc
+SHA-256 OK: artifacts/node/115/node_metadata.json
+SHA-256 OK: artifacts/visor/captured/hl-visor
+SHA-256 OK: artifacts/visor/captured/hl-visor.asc
+Valid signature: artifacts/node/115/hl-node
+Valid signature: artifacts/visor/captured/hl-visor
+Pinned upstream binary, signature and public key match.
+Verified 39 imported files and all pinned source repositories.
+python3 tools/verify_packets.py
+Reproduced hl-node-115 inventory.
+Reproduced hl-visor inventory.
+Verified 10748 evidence-packet manifests and 78412 entries (1 grandfathered rows reference no committed file).
+$ export PYTHONDONTWRITEBYTECODE=1 CARGO_NET_OFFLINE=true
+$ d=$(uv run --offline --with pyelftools==0.33 python -B -c 'import elftools,pathlib;print(pathlib.Path(elftools.__file__).parents[1])')
+$ export PYTHONPATH="$PWD/tools:$d"
+$ python3 -B research/work-items/RE-010-alt-action-serializers/rebuild.py
+{"recorded_operands": 41327, "by_code": 2257, "functions": 4114, "bytes": 2199174, "raw_equal": 1990913, "checked_operands": 14609, "by_literals": 1746, "by_caller": 111}
+On the previous base 013f5e3de9, before the new serializer archive
+Initial checker expected only indirect branches. The compiler also loads the memcpy slot into RBP at 56 selected sites.
+$ python3 -B research/work-items/RE-005-i3912-action-payload-links/payload_links.py --write
+Traceback (most recent call last):
+  File "research/work-items/RE-005-i3912-action-payload-links/payload_links.py", line 265, in <module>
+    report, archive, log = analyze(data.model.load_image(data.NODE, data.SHA))
+                           ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "research/work-items/RE-005-i3912-action-payload-links/payload_links.py", line 202, in analyze
+    starts, pool, rust, raw = inputs(image)
+                              ~~~~~~^^^^^^^
+  File "research/work-items/RE-005-i3912-action-payload-links/payload_links.py", line 105, in inputs
+    check_fields(row, body)
+    ~~~~~~~~~~~~^^^^^^^^^^^
+  File "research/work-items/RE-005-i3912-action-payload-links/payload_links.py", line 78, in check_fields
+    need(body[off-2:off] in (b'\xff\x15', b'\xff\x25'), 'indirect edge')
+    ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "research/work-items/RE-005-i3912-action-dispatch-data/dispatch_data.py", line 39, in need
+    raise ValueError(why)
+ValueError: indirect edge
+After adding the specific 48 8b 2d load and checking the dynamic name, this was the first unregistered attempt
+$ python3 -B research/work-items/RE-005-i3912-action-payload-links/payload_links.py --write
+target_sha256 "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
+minimum 4
+trials {"2": {"correct": 3973, "incorrect": 4}, "3": {"correct": 3806, "incorrect": 1}, "4": {"correct": 3716}, "5": {"correct": 3648}}
+registered {"absent": 273, "conflict": 940, "direct": 2228, "external": 58, "relative": 421, "sparse": 301}
+controls {"absent": 30, "conflict": 388, "direct": 686, "external": 52, "relative": 271, "sparse": 75}
+before {"bytes": 224463, "equal_non_relocation_bytes": 197435, "non_relocation_bytes": 197435, "raw_equal_bytes": 198902, "raw_equal_windows": 0, "relocation_bytes": 27028, "relocation_qualified_windows": 329, "windows": 329}
+after {"bytes": 224463, "equal_non_relocation_bytes": 208263, "non_relocation_bytes": 208263, "raw_equal_bytes": 208895, "raw_equal_windows": 0, "relocation_bytes": 16200, "relocation_qualified_windows": 329, "windows": 329}
+remaining fields [(2, 2536), (4, 1497), (9, 17)]
+After moving to the updated archive on 8fffdce39e
+$ python3 -B research/work-items/RE-005-i3912-action-payload-links/payload_links.py --write
+target_sha256 "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
+minimum 4
+trials {"2": {"correct": 3959, "incorrect": 4}, "3": {"correct": 3792, "incorrect": 1}, "4": {"correct": 3702}, "5": {"correct": 3634}}
+registered {"absent": 273, "conflict": 940, "direct": 2214, "external": 58, "relative": 421, "sparse": 301}
+controls {"absent": 30, "conflict": 388, "direct": 686, "external": 52, "relative": 271, "sparse": 75}
+before {"bytes": 223649, "equal_non_relocation_bytes": 196685, "non_relocation_bytes": 196685, "raw_equal_bytes": 198138, "raw_equal_windows": 0, "relocation_bytes": 26964, "relocation_qualified_windows": 328, "windows": 328}
+after {"bytes": 223649, "equal_non_relocation_bytes": 207457, "non_relocation_bytes": 207457, "raw_equal_bytes": 208089, "raw_equal_windows": 0, "relocation_bytes": 16192, "relocation_qualified_windows": 328, "windows": 328}
+remaining fields [(2, 2534), (4, 1497), (9, 17)]
+$ python3 -B research/work-items/RE-005-i3912-action-payload-links/payload_links.py
+target_sha256 "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
+minimum 4
+trials {"2": {"correct": 3959, "incorrect": 4}, "3": {"correct": 3792, "incorrect": 1}, "4": {"correct": 3702}, "5": {"correct": 3634}}
+registered {"absent": 273, "conflict": 940, "direct": 2214, "external": 58, "relative": 421, "sparse": 301}
+controls {"absent": 30, "conflict": 388, "direct": 686, "external": 52, "relative": 271, "sparse": 75}
+before {"bytes": 223649, "equal_non_relocation_bytes": 196685, "non_relocation_bytes": 196685, "raw_equal_bytes": 198138, "raw_equal_windows": 0, "relocation_bytes": 26964, "relocation_qualified_windows": 328, "windows": 328}
+after {"bytes": 223649, "equal_non_relocation_bytes": 207457, "non_relocation_bytes": 207457, "raw_equal_bytes": 208089, "raw_equal_windows": 0, "relocation_bytes": 16192, "relocation_qualified_windows": 328, "windows": 328}
+remaining fields [(2, 2534), (4, 1497), (9, 17)]
+$ make catalogue
+python3 tools/catalogue.py
+Catalogue and progress tables regenerated.
+$ python3 tools/byte_window_overlaps.py
+exit 0
+Initial registry test included historical alternate inputs behind Wave 1. Scope now checks this evidence path and its exact preceding record.
+$ python3 -B -m unittest -v tests/test_action_wire_payload_links_115.py
+test_conflict_and_count_boundaries (tests.test_action_wire_payload_links_115.PayloadLinks.test_conflict_and_count_boundaries) ... ok
+test_dynamic_bindings_and_direct_boundaries (tests.test_action_wire_payload_links_115.PayloadLinks.test_dynamic_bindings_and_direct_boundaries) ... ok
+test_every_shift_is_rejected_and_original_bytes_recovered (tests.test_action_wire_payload_links_115.PayloadLinks.test_every_shift_is_rejected_and_original_bytes_recovered) ... ok
+test_one_wrong_peer_blocks_even_a_large_majority (tests.test_action_wire_payload_links_115.PayloadLinks.test_one_wrong_peer_blocks_even_a_large_majority) ... ok
+test_poison_all_same_symbol_and_same_body_copies (tests.test_action_wire_payload_links_115.PayloadLinks.test_poison_all_same_symbol_and_same_body_copies) ... ok
+test_prior_registry_record_and_reuse_label (tests.test_action_wire_payload_links_115.PayloadLinks.test_prior_registry_record_and_reuse_label) ... FAIL
+test_replay_and_extents (tests.test_action_wire_payload_links_115.PayloadLinks.test_replay_and_extents) ... ok
+
+======================================================================
+FAIL: test_prior_registry_record_and_reuse_label (tests.test_action_wire_payload_links_115.PayloadLinks.test_prior_registry_record_and_reuse_label)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "tests/test_action_wire_payload_links_115.py", line 158, in test_prior_registry_record_and_reuse_label
+    self.assertEqual(selected, set(self.starts))
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Items in the first set but not the second:
+57323520
+81270784
+87570432
+87836672
+93456896
+85586944
+93553664
+87889408
+87856144
+93494304
+72104992
+72107040
+87866400
+72108592
+87890480
+93505600
+72119360
+87868480
+87842368
+87853648
+87850064
+87881824
+87872096
+85601376
+87565920
+87558256
+87869552
+85598832
+87880304
+63048816
+87836272
+87848560
+87842944
+93508224
+85591168
+72146560
+85608592
+43074192
+63074960
+87858320
+93549712
+91901584
+81337504
+69317792
+87871136
+93474464
+93454512
+63056560
+87878832
+94525104
+87556800
+87870144
+87882432
+87557312
+93512896
+87838400
+87852736
+93544128
+87851216
+87839440
+93459152
+87876320
+93518560
+84678368
+93478624
+72032496
+94524144
+93495024
+87859456
+87851776
+93496064
+93502208
+43074816
+87856384
+72142592
+87856896
+57325840
+87877904
+93546768
+87844112
+93515024
+93454096
+87873824
+87835424
+87837472
+62244640
+74281264
+93554992
+93549360
+85585200
+93453616
+93456176
+72061760
+84757312
+72044880
+72045392
+93496656
+87877456
+93507936
+85599072
+93488992
+93554528
+93516656
+87857520
+87864176
+72126320
+93503872
+81271680
+93546368
+63052176
+87855504
+93544848
+69323664
+87838096
+85612432
+93497760
+93504416
+87559584
+93492640
+93502880
+93517216
+85591968
+87566240
+93545904
+93493696
+87852480
+93473744
+93500368
+93512656
+93511632
+87564768
+93486560
+93480928
+93550560
+87847920
+93506032
+93518320
+87854576
+93491184
+93503472
+
+----------------------------------------------------------------------
+Ran 7 tests in 3.064s
+
+FAILED (failures=1)
+The new serializer archive changed the earlier replay on 8fffdce39e
+$ python3 -B -m unittest -v tests/test_action_wire_rmp_fields_115.py tests/test_action_wire_rmp_calls_115.py tests/test_action_wire_enum_calls_115.py tests/test_action_wire_dispatch_calls_115.py tests/test_action_wire_dispatch_data_115.py tests/test_alt_action_serializers_115.py tests/test_action_wire_reuse_callee_audit_115.py
+test_cancel_items_and_wrong_writer (tests.test_action_wire_rmp_fields_115.RmpFields.test_cancel_items_and_wrong_writer) ... ok
+test_complete_disjoint_runs_and_permuted_children (tests.test_action_wire_rmp_fields_115.RmpFields.test_complete_disjoint_runs_and_permuted_children) ... ok
+test_disjoint_field_order_and_map_counts (tests.test_action_wire_rmp_fields_115.RmpFields.test_disjoint_field_order_and_map_counts) ... ok
+test_inline_bytes_and_conflicting_overlaps (tests.test_action_wire_rmp_fields_115.RmpFields.test_inline_bytes_and_conflicting_overlaps) ... ok
+test_registered_bytes_prior_aliases_and_shifts (tests.test_action_wire_rmp_fields_115.RmpFields.test_registered_bytes_prior_aliases_and_shifts) ... ok
+test_replay (tests.test_action_wire_rmp_fields_115.RmpFields.test_replay) ... FAIL
+test_whole_dispatchers_without_normalization (tests.test_action_wire_rmp_fields_115.RmpFields.test_whole_dispatchers_without_normalization) ... ok
+setUpClass (tests.test_action_wire_rmp_calls_115.RmpCalls) ... ERROR
+test_every_table_entry_and_variant_setup (tests.test_action_wire_enum_calls_115.EnumCalls.test_every_table_entry_and_variant_setup) ... ok
+test_regenerate_and_compare (tests.test_action_wire_enum_calls_115.EnumCalls.test_regenerate_and_compare) ... FAIL
+test_registration_and_each_shift (tests.test_action_wire_enum_calls_115.EnumCalls.test_registration_and_each_shift) ... FAIL
+test_unit_body_and_name_controls (tests.test_action_wire_enum_calls_115.EnumCalls.test_unit_body_and_name_controls) ... ok
+test_individual_wrong_destinations_and_ambiguous_sites (tests.test_action_wire_dispatch_calls_115.DispatcherCalls.test_individual_wrong_destinations_and_ambiguous_sites) ... FAIL
+test_live_window_and_exact_restore (tests.test_action_wire_dispatch_calls_115.DispatcherCalls.test_live_window_and_exact_restore) ... FAIL
+test_recursive_witnesses_and_redaction (tests.test_action_wire_dispatch_calls_115.DispatcherCalls.test_recursive_witnesses_and_redaction) ... ok
+test_reject_wrong_child_and_missing_literal (tests.test_action_wire_dispatch_calls_115.DispatcherCalls.test_reject_wrong_child_and_missing_literal) ... ok
+test_reproduce_and_account (tests.test_action_wire_dispatch_calls_115.DispatcherCalls.test_reproduce_and_account) ... FAIL
+test_shared_inner_enum_does_not_identify_the_outer_writer (tests.test_action_wire_dispatch_calls_115.DispatcherCalls.test_shared_inner_enum_does_not_identify_the_outer_writer) ... ok
+test_wrong_opcode_bounds_and_duplicate (tests.test_action_wire_dispatch_calls_115.DispatcherCalls.test_wrong_opcode_bounds_and_duplicate) ... ok
+test_bad_placements_and_non_field_corruption (tests.test_action_wire_dispatch_data_115.ActionDispatcherData.test_bad_placements_and_non_field_corruption) ... ok
+test_each_jump_table_must_reach_the_right_arm (tests.test_action_wire_dispatch_data_115.ActionDispatcherData.test_each_jump_table_must_reach_the_right_arm) ... ok
+test_missing_and_ambiguous_strings (tests.test_action_wire_dispatch_data_115.ActionDispatcherData.test_missing_and_ambiguous_strings) ... ok
+test_only_call_masks_survive (tests.test_action_wire_dispatch_data_115.ActionDispatcherData.test_only_call_masks_survive) ... ok
+test_regenerate_from_unlinked_sections (tests.test_action_wire_dispatch_data_115.ActionDispatcherData.test_regenerate_from_unlinked_sections) ... ok
+test_changed_code_and_bounds_are_rejected (tests.test_alt_action_serializers_115.ActionSerializers.test_changed_code_and_bounds_are_rejected) ... ok
+test_enum_order_is_the_targets (tests.test_alt_action_serializers_115.ActionSerializers.test_enum_order_is_the_targets) ... ok
+test_every_record_replays (tests.test_alt_action_serializers_115.ActionSerializers.test_every_record_replays) ... ok
+test_impl_serde_writers_are_never_registered_here (tests.test_alt_action_serializers_115.ActionSerializers.test_impl_serde_writers_are_never_registered_here) ... ok
+test_library_generic_needs_enough_code (tests.test_alt_action_serializers_115.ActionSerializers.test_library_generic_needs_enough_code) ... ok
+test_library_generics_without_action_caller_are_neutral (tests.test_alt_action_serializers_115.ActionSerializers.test_library_generics_without_action_caller_are_neutral) ... ok
+test_other_literal_or_jump_table_is_rejected (tests.test_alt_action_serializers_115.ActionSerializers.test_other_literal_or_jump_table_is_rejected) ... ok
+test_registered_windows_come_from_records (tests.test_alt_action_serializers_115.ActionSerializers.test_registered_windows_come_from_records) ... ok
+test_same_code_with_other_keys_is_not_matched (tests.test_alt_action_serializers_115.ActionSerializers.test_same_code_with_other_keys_is_not_matched) ... ok
+test_manifest (tests.test_action_wire_reuse_callee_audit_115.ReuseCalleeAudit.test_manifest) ... ok
+test_no_failing_copy_registered_from_re010_bodies (tests.test_action_wire_reuse_callee_audit_115.ReuseCalleeAudit.test_no_failing_copy_registered_from_re010_bodies) ... ok
+test_reuse_label_follows_compiled_function (tests.test_action_wire_reuse_callee_audit_115.ReuseCalleeAudit.test_reuse_label_follows_compiled_function) ... ok
+test_table_recomputes_from_target (tests.test_action_wire_reuse_callee_audit_115.ReuseCalleeAudit.test_table_recomputes_from_target) ... ok
+test_verdict_is_worst_site (tests.test_action_wire_reuse_callee_audit_115.ReuseCalleeAudit.test_verdict_is_worst_site) ... ok
+
+======================================================================
+ERROR: setUpClass (tests.test_action_wire_rmp_calls_115.RmpCalls)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "tests/test_action_wire_rmp_calls_115.py", line 20, in setUpClass
+    cls.report, cls.archive, cls.log = rmp.analyze(cls.image)
+                                       ~~~~~~~~~~~^^^^^^^^^^^
+  File "research/work-items/RE-005-i3912-action-rmp-calls/rmp_calls.py", line 144, in analyze
+    need(proof['object_id'] in proof['new_templates'], 'missing new object')
+    ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "research/work-items/RE-005-i3912-action-dispatch-data/dispatch_data.py", line 39, in need
+    raise ValueError(why)
+ValueError: missing new object
+
+======================================================================
+FAIL: test_replay (tests.test_action_wire_rmp_fields_115.RmpFields.test_replay)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "tests/test_action_wire_rmp_fields_115.py", line 34, in test_replay
+    self.assertEqual((HERE/name).read_bytes(), text.encode(), name)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: b'{"t[18983 chars]56":"dba0b3ca78eef0aff819c275aeb36cea54dfd76b8[70693 chars]]}\n' != b'{"t[18983 chars]56":"28e268fbdc270b88fa49e00a055c978a1d910548e[70693 chars]]}\n' : comparison.json
+
+======================================================================
+FAIL: test_regenerate_and_compare (tests.test_action_wire_enum_calls_115.EnumCalls.test_regenerate_and_compare)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "tests/test_action_wire_enum_calls_115.py", line 26, in test_regenerate_and_compare
+    self.assertEqual(data.sha((HERE/path).read_bytes()), data.sha(text.encode()), path)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: '9b342a46134cf42808a3ef7e86d470422f7282d7dd3238e07c0b4a99456c7af0' != '62f0bd6e78b466b266e14484906ab5aa054d80889dbddb89c93002ea21d66010'
+- 9b342a46134cf42808a3ef7e86d470422f7282d7dd3238e07c0b4a99456c7af0
++ 62f0bd6e78b466b266e14484906ab5aa054d80889dbddb89c93002ea21d66010
+ : comparison.json
+
+======================================================================
+FAIL: test_registration_and_each_shift (tests.test_action_wire_enum_calls_115.EnumCalls.test_registration_and_each_shift)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "tests/test_action_wire_enum_calls_115.py", line 65, in test_registration_and_each_shift
+    self.assertEqual(data.sha(body), win['source']['body_sha256'])
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: '67a6379c2ae6a1d51d2cc699d4f85d20a2eaafdd5eea1acf8f9db65602582874' != 'b7e5cf8e2a885c960345afb17d933caaecedd9ad20e214d8493eb8dfef8accfa'
+- 67a6379c2ae6a1d51d2cc699d4f85d20a2eaafdd5eea1acf8f9db65602582874
++ b7e5cf8e2a885c960345afb17d933caaecedd9ad20e214d8493eb8dfef8accfa
+
+
+======================================================================
+FAIL: test_individual_wrong_destinations_and_ambiguous_sites (tests.test_action_wire_dispatch_calls_115.DispatcherCalls.test_individual_wrong_destinations_and_ambiguous_sites)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "tests/test_action_wire_dispatch_calls_115.py", line 94, in test_individual_wrong_destinations_and_ambiguous_sites
+    self.assertEqual(shifted, 678)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^
+AssertionError: 689 != 678
+
+======================================================================
+FAIL: test_live_window_and_exact_restore (tests.test_action_wire_dispatch_calls_115.DispatcherCalls.test_live_window_and_exact_restore)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "tests/test_action_wire_dispatch_calls_115.py", line 53, in test_live_window_and_exact_restore
+    self.assertEqual(current['source']['body_sha256'], row['source_body_sha256'])
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: '58f0926cc90a9dd9ec7a8271e11824f31cd1c97b6d698d2313056a5577a69f1f' != 'a62514c15cb9e12fff17fd59d1da5876d6dc5cd0eff7e6d23833c642795adebe'
+- 58f0926cc90a9dd9ec7a8271e11824f31cd1c97b6d698d2313056a5577a69f1f
++ a62514c15cb9e12fff17fd59d1da5876d6dc5cd0eff7e6d23833c642795adebe
+
+
+======================================================================
+FAIL: test_reproduce_and_account (tests.test_action_wire_dispatch_calls_115.DispatcherCalls.test_reproduce_and_account)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "tests/test_action_wire_dispatch_calls_115.py", line 28, in test_reproduce_and_account
+    self.assertEqual(data.sha((HERE/path).read_bytes()), data.sha(text.encode()), path)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: '3002ad4f7078ca7d27ad09ab821de6b7faff6642b8287cb7c0f1028c697e92f3' != '30743aaf3047bd7d7087f2272de048f284d6087eceaef042d92541028e6c1bea'
+- 3002ad4f7078ca7d27ad09ab821de6b7faff6642b8287cb7c0f1028c697e92f3
++ 30743aaf3047bd7d7087f2272de048f284d6087eceaef042d92541028e6c1bea
+ : comparison.json
+
+----------------------------------------------------------------------
+Ran 37 tests in 47.637s
+
+FAILED (failures=6, errors=1)
+After restoring the 4,057 archived input records
+$ python3 -B -m unittest -v tests/test_action_wire_payload_links_115.py tests/test_action_wire_rmp_fields_115.py tests/test_action_wire_rmp_calls_115.py tests/test_action_wire_enum_calls_115.py tests/test_action_wire_dispatch_calls_115.py tests/test_action_wire_dispatch_data_115.py tests/test_action_wire_action_serialize_dispatch_115.py tests/test_action_wire_i3912_relocations_wave1_115.py tests/test_action_wire_i3912_serializer_2bcbbf0_115.py tests/test_alt_action_serializers_115.py tests/test_action_wire_reuse_callee_audit_115.py tests/test_action_wire_multisig_rmp_link_115.py tests/test_action_wire_multisig_outer_writers_115.py tests/test_action_wire_i3912_traits_clone_debug_115.py
+test_conflict_and_count_boundaries (tests.test_action_wire_payload_links_115.PayloadLinks.test_conflict_and_count_boundaries) ... ok
+test_dynamic_bindings_and_direct_boundaries (tests.test_action_wire_payload_links_115.PayloadLinks.test_dynamic_bindings_and_direct_boundaries) ... ok
+test_every_shift_is_rejected_and_original_bytes_recovered (tests.test_action_wire_payload_links_115.PayloadLinks.test_every_shift_is_rejected_and_original_bytes_recovered) ... ok
+test_one_wrong_peer_blocks_even_a_large_majority (tests.test_action_wire_payload_links_115.PayloadLinks.test_one_wrong_peer_blocks_even_a_large_majority) ... ok
+test_poison_all_same_symbol_and_same_body_copies (tests.test_action_wire_payload_links_115.PayloadLinks.test_poison_all_same_symbol_and_same_body_copies) ... ok
+test_prior_registry_record_and_reuse_label (tests.test_action_wire_payload_links_115.PayloadLinks.test_prior_registry_record_and_reuse_label) ... ok
+test_replay_and_extents (tests.test_action_wire_payload_links_115.PayloadLinks.test_replay_and_extents) ... ok
+test_cancel_items_and_wrong_writer (tests.test_action_wire_rmp_fields_115.RmpFields.test_cancel_items_and_wrong_writer) ... ok
+test_complete_disjoint_runs_and_permuted_children (tests.test_action_wire_rmp_fields_115.RmpFields.test_complete_disjoint_runs_and_permuted_children) ... ok
+test_disjoint_field_order_and_map_counts (tests.test_action_wire_rmp_fields_115.RmpFields.test_disjoint_field_order_and_map_counts) ... ok
+test_inline_bytes_and_conflicting_overlaps (tests.test_action_wire_rmp_fields_115.RmpFields.test_inline_bytes_and_conflicting_overlaps) ... ok
+test_registered_bytes_prior_aliases_and_shifts (tests.test_action_wire_rmp_fields_115.RmpFields.test_registered_bytes_prior_aliases_and_shifts) ... ok
+test_replay (tests.test_action_wire_rmp_fields_115.RmpFields.test_replay) ... FAIL
+test_whole_dispatchers_without_normalization (tests.test_action_wire_rmp_fields_115.RmpFields.test_whole_dispatchers_without_normalization) ... ok
+test_disjoint_matches_and_families (tests.test_action_wire_rmp_calls_115.RmpCalls.test_disjoint_matches_and_families) ... ok
+test_reproduction (tests.test_action_wire_rmp_calls_115.RmpCalls.test_reproduction) ... ok
+test_reverse_placements_and_shift_each (tests.test_action_wire_rmp_calls_115.RmpCalls.test_reverse_placements_and_shift_each) ... ok
+test_same_code_different_references (tests.test_action_wire_rmp_calls_115.RmpCalls.test_same_code_different_references) ... ok
+test_every_table_entry_and_variant_setup (tests.test_action_wire_enum_calls_115.EnumCalls.test_every_table_entry_and_variant_setup) ... ok
+test_regenerate_and_compare (tests.test_action_wire_enum_calls_115.EnumCalls.test_regenerate_and_compare) ... FAIL
+test_registration_and_each_shift (tests.test_action_wire_enum_calls_115.EnumCalls.test_registration_and_each_shift) ... ok
+test_unit_body_and_name_controls (tests.test_action_wire_enum_calls_115.EnumCalls.test_unit_body_and_name_controls) ... ok
+test_individual_wrong_destinations_and_ambiguous_sites (tests.test_action_wire_dispatch_calls_115.DispatcherCalls.test_individual_wrong_destinations_and_ambiguous_sites) ... ok
+test_live_window_and_exact_restore (tests.test_action_wire_dispatch_calls_115.DispatcherCalls.test_live_window_and_exact_restore) ... ok
+test_recursive_witnesses_and_redaction (tests.test_action_wire_dispatch_calls_115.DispatcherCalls.test_recursive_witnesses_and_redaction) ... ok
+test_reject_wrong_child_and_missing_literal (tests.test_action_wire_dispatch_calls_115.DispatcherCalls.test_reject_wrong_child_and_missing_literal) ... ok
+test_reproduce_and_account (tests.test_action_wire_dispatch_calls_115.DispatcherCalls.test_reproduce_and_account) ... ok
+test_shared_inner_enum_does_not_identify_the_outer_writer (tests.test_action_wire_dispatch_calls_115.DispatcherCalls.test_shared_inner_enum_does_not_identify_the_outer_writer) ... ok
+test_wrong_opcode_bounds_and_duplicate (tests.test_action_wire_dispatch_calls_115.DispatcherCalls.test_wrong_opcode_bounds_and_duplicate) ... ok
+test_bad_placements_and_non_field_corruption (tests.test_action_wire_dispatch_data_115.ActionDispatcherData.test_bad_placements_and_non_field_corruption) ... ok
+test_each_jump_table_must_reach_the_right_arm (tests.test_action_wire_dispatch_data_115.ActionDispatcherData.test_each_jump_table_must_reach_the_right_arm) ... ok
+test_missing_and_ambiguous_strings (tests.test_action_wire_dispatch_data_115.ActionDispatcherData.test_missing_and_ambiguous_strings) ... ok
+test_only_call_masks_survive (tests.test_action_wire_dispatch_data_115.ActionDispatcherData.test_only_call_masks_survive) ... ok
+test_regenerate_from_unlinked_sections (tests.test_action_wire_dispatch_data_115.ActionDispatcherData.test_regenerate_from_unlinked_sections) ... ok
+test_arm_table_agrees_with_every_action_tag_table_on_main (tests.test_action_wire_action_serialize_dispatch_115.ActionSerializeDispatch115Tests.test_arm_table_agrees_with_every_action_tag_table_on_main) ... ok
+test_manifest_covers_every_packet_file (tests.test_action_wire_action_serialize_dispatch_115.ActionSerializeDispatch115Tests.test_manifest_covers_every_packet_file) ... ok
+test_records_bind_the_four_fdes (tests.test_action_wire_action_serialize_dispatch_115.ActionSerializeDispatch115Tests.test_records_bind_the_four_fdes) ... ok
+test_verifier_rederives_the_packet_from_node115 (tests.test_action_wire_action_serialize_dispatch_115.ActionSerializeDispatch115Tests.test_verifier_rederives_the_packet_from_node115) ... ok
+test_live_double_build_against_target_binary_if_present (tests.test_action_wire_i3912_relocations_wave1_115.TestActionWireI3912RelocationsWave1.test_live_double_build_against_target_binary_if_present) ... ok
+test_manifest_and_hygiene (tests.test_action_wire_i3912_relocations_wave1_115.TestActionWireI3912RelocationsWave1.test_manifest_and_hygiene) ... ok
+test_post_promotion_safe_staged_byte_progress_coverage (tests.test_action_wire_i3912_relocations_wave1_115.TestActionWireI3912RelocationsWave1.test_post_promotion_safe_staged_byte_progress_coverage) ... ok
+test_schema_zero_peeking_and_negative_controls (tests.test_action_wire_i3912_relocations_wave1_115.TestActionWireI3912RelocationsWave1.test_schema_zero_peeking_and_negative_controls) ... ok
+test_manifest_sha256 (tests.test_action_wire_i3912_serializer_2bcbbf0_115.ActionWireSerializer2bcbbf0Test.test_manifest_sha256) ... ok
+test_verify_and_registered (tests.test_action_wire_i3912_serializer_2bcbbf0_115.ActionWireSerializer2bcbbf0Test.test_verify_and_registered) ... ok
+test_changed_code_and_bounds_are_rejected (tests.test_alt_action_serializers_115.ActionSerializers.test_changed_code_and_bounds_are_rejected) ... ok
+test_enum_order_is_the_targets (tests.test_alt_action_serializers_115.ActionSerializers.test_enum_order_is_the_targets) ... ok
+test_every_record_replays (tests.test_alt_action_serializers_115.ActionSerializers.test_every_record_replays) ... ok
+test_impl_serde_writers_are_never_registered_here (tests.test_alt_action_serializers_115.ActionSerializers.test_impl_serde_writers_are_never_registered_here) ... ok
+test_library_generic_needs_enough_code (tests.test_alt_action_serializers_115.ActionSerializers.test_library_generic_needs_enough_code) ... ok
+test_library_generics_without_action_caller_are_neutral (tests.test_alt_action_serializers_115.ActionSerializers.test_library_generics_without_action_caller_are_neutral) ... ok
+test_other_literal_or_jump_table_is_rejected (tests.test_alt_action_serializers_115.ActionSerializers.test_other_literal_or_jump_table_is_rejected) ... ok
+test_registered_windows_come_from_records (tests.test_alt_action_serializers_115.ActionSerializers.test_registered_windows_come_from_records) ... ok
+test_same_code_with_other_keys_is_not_matched (tests.test_alt_action_serializers_115.ActionSerializers.test_same_code_with_other_keys_is_not_matched) ... ok
+test_manifest (tests.test_action_wire_reuse_callee_audit_115.ReuseCalleeAudit.test_manifest) ... ok
+test_no_failing_copy_registered_from_re010_bodies (tests.test_action_wire_reuse_callee_audit_115.ReuseCalleeAudit.test_no_failing_copy_registered_from_re010_bodies) ... ok
+test_reuse_label_follows_compiled_function (tests.test_action_wire_reuse_callee_audit_115.ReuseCalleeAudit.test_reuse_label_follows_compiled_function) ... ok
+test_table_recomputes_from_target (tests.test_action_wire_reuse_callee_audit_115.ReuseCalleeAudit.test_table_recomputes_from_target) ... ok
+test_verdict_is_worst_site (tests.test_action_wire_reuse_callee_audit_115.ReuseCalleeAudit.test_verdict_is_worst_site) ... ok
+test_original_signature_against_both_other_writers (tests.test_action_wire_multisig_rmp_link_115.MultiSigWriters.test_original_signature_against_both_other_writers) ... ok
+test_parent_binding_and_conflicting_string_writers (tests.test_action_wire_multisig_rmp_link_115.MultiSigWriters.test_parent_binding_and_conflicting_string_writers) ... ok
+test_placements (tests.test_action_wire_multisig_rmp_link_115.MultiSigWriters.test_placements) ... ok
+test_three_tagged_routes_and_bare_signing_path (tests.test_action_wire_multisig_rmp_link_115.MultiSigWriters.test_three_tagged_routes_and_bare_signing_path) ... ok
+test_complete_extents_and_relocations (tests.test_action_wire_multisig_outer_writers_115.OuterWriters.test_complete_extents_and_relocations) ... ok
+test_invalid_source_and_caller (tests.test_action_wire_multisig_outer_writers_115.OuterWriters.test_invalid_source_and_caller) ... ok
+test_wrong_address_helpers (tests.test_action_wire_multisig_outer_writers_115.OuterWriters.test_wrong_address_helpers) ... ok
+test_manifest_and_zero_registry_lock (tests.test_action_wire_i3912_traits_clone_debug_115.TestActionWireI3912Wave7Traits.test_manifest_and_zero_registry_lock) ... ok
+test_rebuild_self_test_and_shard (tests.test_action_wire_i3912_traits_clone_debug_115.TestActionWireI3912Wave7Traits.test_rebuild_self_test_and_shard) ... ok
+
+======================================================================
+FAIL: test_replay (tests.test_action_wire_rmp_fields_115.RmpFields.test_replay)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "tests/test_action_wire_rmp_fields_115.py", line 34, in test_replay
+    self.assertEqual((HERE/name).read_bytes(), text.encode(), name)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: b'{"t[18983 chars]56":"dba0b3ca78eef0aff819c275aeb36cea54dfd76b8[70693 chars]]}\n' != b'{"t[18983 chars]56":"28e268fbdc270b88fa49e00a055c978a1d910548e[70693 chars]]}\n' : comparison.json
+
+======================================================================
+FAIL: test_regenerate_and_compare (tests.test_action_wire_enum_calls_115.EnumCalls.test_regenerate_and_compare)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "tests/test_action_wire_enum_calls_115.py", line 26, in test_regenerate_and_compare
+    self.assertEqual(data.sha((HERE/path).read_bytes()), data.sha(text.encode()), path)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: '9b342a46134cf42808a3ef7e86d470422f7282d7dd3238e07c0b4a99456c7af0' != 'eb03aaaa07e7ddf6b41ee9529459e1b68913fa3811a20682288a07ba0d93ab65'
+- 9b342a46134cf42808a3ef7e86d470422f7282d7dd3238e07c0b4a99456c7af0
++ eb03aaaa07e7ddf6b41ee9529459e1b68913fa3811a20682288a07ba0d93ab65
+ : comparison.json
+
+----------------------------------------------------------------------
+Ran 67 tests in 84.891s
+
+FAILED (failures=2)
+After checking both deploy module digests and schema projections
+$ python3 -B -m unittest -v tests/test_action_wire_payload_links_115.py tests/test_action_wire_rmp_fields_115.py tests/test_action_wire_rmp_calls_115.py tests/test_action_wire_enum_calls_115.py tests/test_action_wire_dispatch_calls_115.py tests/test_action_wire_dispatch_data_115.py tests/test_action_wire_action_serialize_dispatch_115.py tests/test_action_wire_i3912_relocations_wave1_115.py tests/test_action_wire_i3912_serializer_2bcbbf0_115.py tests/test_alt_action_serializers_115.py tests/test_action_wire_reuse_callee_audit_115.py tests/test_action_wire_multisig_rmp_link_115.py tests/test_action_wire_multisig_outer_writers_115.py tests/test_action_wire_i3912_traits_clone_debug_115.py
+test_conflict_and_count_boundaries (tests.test_action_wire_payload_links_115.PayloadLinks.test_conflict_and_count_boundaries) ... ok
+test_dynamic_bindings_and_direct_boundaries (tests.test_action_wire_payload_links_115.PayloadLinks.test_dynamic_bindings_and_direct_boundaries) ... ok
+test_every_shift_is_rejected_and_original_bytes_recovered (tests.test_action_wire_payload_links_115.PayloadLinks.test_every_shift_is_rejected_and_original_bytes_recovered) ... ok
+test_historical_inputs_and_current_schema_agree (tests.test_action_wire_payload_links_115.PayloadLinks.test_historical_inputs_and_current_schema_agree) ... ok
+test_one_wrong_peer_blocks_even_a_large_majority (tests.test_action_wire_payload_links_115.PayloadLinks.test_one_wrong_peer_blocks_even_a_large_majority) ... ok
+test_poison_all_same_symbol_and_same_body_copies (tests.test_action_wire_payload_links_115.PayloadLinks.test_poison_all_same_symbol_and_same_body_copies) ... ok
+test_prior_registry_record_and_reuse_label (tests.test_action_wire_payload_links_115.PayloadLinks.test_prior_registry_record_and_reuse_label) ... ok
+test_replay_and_extents (tests.test_action_wire_payload_links_115.PayloadLinks.test_replay_and_extents) ... ok
+test_cancel_items_and_wrong_writer (tests.test_action_wire_rmp_fields_115.RmpFields.test_cancel_items_and_wrong_writer) ... ok
+test_complete_disjoint_runs_and_permuted_children (tests.test_action_wire_rmp_fields_115.RmpFields.test_complete_disjoint_runs_and_permuted_children) ... ok
+test_disjoint_field_order_and_map_counts (tests.test_action_wire_rmp_fields_115.RmpFields.test_disjoint_field_order_and_map_counts) ... ok
+test_inline_bytes_and_conflicting_overlaps (tests.test_action_wire_rmp_fields_115.RmpFields.test_inline_bytes_and_conflicting_overlaps) ... ok
+test_registered_bytes_prior_aliases_and_shifts (tests.test_action_wire_rmp_fields_115.RmpFields.test_registered_bytes_prior_aliases_and_shifts) ... ok
+test_replay (tests.test_action_wire_rmp_fields_115.RmpFields.test_replay) ... ok
+test_whole_dispatchers_without_normalization (tests.test_action_wire_rmp_fields_115.RmpFields.test_whole_dispatchers_without_normalization) ... ok
+test_disjoint_matches_and_families (tests.test_action_wire_rmp_calls_115.RmpCalls.test_disjoint_matches_and_families) ... ok
+test_reproduction (tests.test_action_wire_rmp_calls_115.RmpCalls.test_reproduction) ... ok
+test_reverse_placements_and_shift_each (tests.test_action_wire_rmp_calls_115.RmpCalls.test_reverse_placements_and_shift_each) ... ok
+test_same_code_different_references (tests.test_action_wire_rmp_calls_115.RmpCalls.test_same_code_different_references) ... ok
+test_every_table_entry_and_variant_setup (tests.test_action_wire_enum_calls_115.EnumCalls.test_every_table_entry_and_variant_setup) ... ok
+test_regenerate_and_compare (tests.test_action_wire_enum_calls_115.EnumCalls.test_regenerate_and_compare) ... ok
+test_registration_and_each_shift (tests.test_action_wire_enum_calls_115.EnumCalls.test_registration_and_each_shift) ... ok
+test_unit_body_and_name_controls (tests.test_action_wire_enum_calls_115.EnumCalls.test_unit_body_and_name_controls) ... ok
+test_individual_wrong_destinations_and_ambiguous_sites (tests.test_action_wire_dispatch_calls_115.DispatcherCalls.test_individual_wrong_destinations_and_ambiguous_sites) ... ok
+test_live_window_and_exact_restore (tests.test_action_wire_dispatch_calls_115.DispatcherCalls.test_live_window_and_exact_restore) ... ok
+test_recursive_witnesses_and_redaction (tests.test_action_wire_dispatch_calls_115.DispatcherCalls.test_recursive_witnesses_and_redaction) ... ok
+test_reject_wrong_child_and_missing_literal (tests.test_action_wire_dispatch_calls_115.DispatcherCalls.test_reject_wrong_child_and_missing_literal) ... ok
+test_reproduce_and_account (tests.test_action_wire_dispatch_calls_115.DispatcherCalls.test_reproduce_and_account) ... ok
+test_shared_inner_enum_does_not_identify_the_outer_writer (tests.test_action_wire_dispatch_calls_115.DispatcherCalls.test_shared_inner_enum_does_not_identify_the_outer_writer) ... ok
+test_wrong_opcode_bounds_and_duplicate (tests.test_action_wire_dispatch_calls_115.DispatcherCalls.test_wrong_opcode_bounds_and_duplicate) ... ok
+test_bad_placements_and_non_field_corruption (tests.test_action_wire_dispatch_data_115.ActionDispatcherData.test_bad_placements_and_non_field_corruption) ... ok
+test_each_jump_table_must_reach_the_right_arm (tests.test_action_wire_dispatch_data_115.ActionDispatcherData.test_each_jump_table_must_reach_the_right_arm) ... ok
+test_missing_and_ambiguous_strings (tests.test_action_wire_dispatch_data_115.ActionDispatcherData.test_missing_and_ambiguous_strings) ... ok
+test_only_call_masks_survive (tests.test_action_wire_dispatch_data_115.ActionDispatcherData.test_only_call_masks_survive) ... ok
+test_regenerate_from_unlinked_sections (tests.test_action_wire_dispatch_data_115.ActionDispatcherData.test_regenerate_from_unlinked_sections) ... ok
+test_arm_table_agrees_with_every_action_tag_table_on_main (tests.test_action_wire_action_serialize_dispatch_115.ActionSerializeDispatch115Tests.test_arm_table_agrees_with_every_action_tag_table_on_main) ... ok
+test_manifest_covers_every_packet_file (tests.test_action_wire_action_serialize_dispatch_115.ActionSerializeDispatch115Tests.test_manifest_covers_every_packet_file) ... ok
+test_records_bind_the_four_fdes (tests.test_action_wire_action_serialize_dispatch_115.ActionSerializeDispatch115Tests.test_records_bind_the_four_fdes) ... ok
+test_verifier_rederives_the_packet_from_node115 (tests.test_action_wire_action_serialize_dispatch_115.ActionSerializeDispatch115Tests.test_verifier_rederives_the_packet_from_node115) ... ok
+test_live_double_build_against_target_binary_if_present (tests.test_action_wire_i3912_relocations_wave1_115.TestActionWireI3912RelocationsWave1.test_live_double_build_against_target_binary_if_present) ... ok
+test_manifest_and_hygiene (tests.test_action_wire_i3912_relocations_wave1_115.TestActionWireI3912RelocationsWave1.test_manifest_and_hygiene) ... ok
+test_post_promotion_safe_staged_byte_progress_coverage (tests.test_action_wire_i3912_relocations_wave1_115.TestActionWireI3912RelocationsWave1.test_post_promotion_safe_staged_byte_progress_coverage) ... ok
+test_schema_zero_peeking_and_negative_controls (tests.test_action_wire_i3912_relocations_wave1_115.TestActionWireI3912RelocationsWave1.test_schema_zero_peeking_and_negative_controls) ... ok
+test_manifest_sha256 (tests.test_action_wire_i3912_serializer_2bcbbf0_115.ActionWireSerializer2bcbbf0Test.test_manifest_sha256) ... ok
+test_verify_and_registered (tests.test_action_wire_i3912_serializer_2bcbbf0_115.ActionWireSerializer2bcbbf0Test.test_verify_and_registered) ... ok
+test_changed_code_and_bounds_are_rejected (tests.test_alt_action_serializers_115.ActionSerializers.test_changed_code_and_bounds_are_rejected) ... ok
+test_enum_order_is_the_targets (tests.test_alt_action_serializers_115.ActionSerializers.test_enum_order_is_the_targets) ... ok
+test_every_record_replays (tests.test_alt_action_serializers_115.ActionSerializers.test_every_record_replays) ... ok
+test_impl_serde_writers_are_never_registered_here (tests.test_alt_action_serializers_115.ActionSerializers.test_impl_serde_writers_are_never_registered_here) ... ok
+test_library_generic_needs_enough_code (tests.test_alt_action_serializers_115.ActionSerializers.test_library_generic_needs_enough_code) ... ok
+test_library_generics_without_action_caller_are_neutral (tests.test_alt_action_serializers_115.ActionSerializers.test_library_generics_without_action_caller_are_neutral) ... ok
+test_other_literal_or_jump_table_is_rejected (tests.test_alt_action_serializers_115.ActionSerializers.test_other_literal_or_jump_table_is_rejected) ... ok
+test_registered_windows_come_from_records (tests.test_alt_action_serializers_115.ActionSerializers.test_registered_windows_come_from_records) ... ok
+test_same_code_with_other_keys_is_not_matched (tests.test_alt_action_serializers_115.ActionSerializers.test_same_code_with_other_keys_is_not_matched) ... ok
+test_manifest (tests.test_action_wire_reuse_callee_audit_115.ReuseCalleeAudit.test_manifest) ... ok
+test_no_failing_copy_registered_from_re010_bodies (tests.test_action_wire_reuse_callee_audit_115.ReuseCalleeAudit.test_no_failing_copy_registered_from_re010_bodies) ... ok
+test_reuse_label_follows_compiled_function (tests.test_action_wire_reuse_callee_audit_115.ReuseCalleeAudit.test_reuse_label_follows_compiled_function) ... ok
+test_table_recomputes_from_target (tests.test_action_wire_reuse_callee_audit_115.ReuseCalleeAudit.test_table_recomputes_from_target) ... ok
+test_verdict_is_worst_site (tests.test_action_wire_reuse_callee_audit_115.ReuseCalleeAudit.test_verdict_is_worst_site) ... ok
+test_original_signature_against_both_other_writers (tests.test_action_wire_multisig_rmp_link_115.MultiSigWriters.test_original_signature_against_both_other_writers) ... ok
+test_parent_binding_and_conflicting_string_writers (tests.test_action_wire_multisig_rmp_link_115.MultiSigWriters.test_parent_binding_and_conflicting_string_writers) ... ok
+test_placements (tests.test_action_wire_multisig_rmp_link_115.MultiSigWriters.test_placements) ... ok
+test_three_tagged_routes_and_bare_signing_path (tests.test_action_wire_multisig_rmp_link_115.MultiSigWriters.test_three_tagged_routes_and_bare_signing_path) ... ok
+test_complete_extents_and_relocations (tests.test_action_wire_multisig_outer_writers_115.OuterWriters.test_complete_extents_and_relocations) ... ok
+test_invalid_source_and_caller (tests.test_action_wire_multisig_outer_writers_115.OuterWriters.test_invalid_source_and_caller) ... ok
+test_wrong_address_helpers (tests.test_action_wire_multisig_outer_writers_115.OuterWriters.test_wrong_address_helpers) ... ok
+test_manifest_and_zero_registry_lock (tests.test_action_wire_i3912_traits_clone_debug_115.TestActionWireI3912Wave7Traits.test_manifest_and_zero_registry_lock) ... ok
+test_rebuild_self_test_and_shard (tests.test_action_wire_i3912_traits_clone_debug_115.TestActionWireI3912Wave7Traits.test_rebuild_self_test_and_shard) ... ok
+
+----------------------------------------------------------------------
+Ran 68 tests in 104.217s
+
+OK
+$ cargo +1.95.0 test --offline --locked --manifest-path src/action-wire/Cargo.toml
+   Compiling action-wire v0.1.0 (src/action-wire)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 27.29s
+     Running unittests src/lib.rs (src/action-wire/target/debug/deps/action_wire-ab49a3850a35db1b)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/behavior_emulation_115.rs (src/action-wire/target/debug/deps/behavior_emulation_115-915ee891797ceb00)
+
+running 1 test
+test replays_all_772_emulated_node115_action_wire_vectors ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/borrowed_delayed.rs (src/action-wire/target/debug/deps/borrowed_delayed-7dd641bffc2ea31d)
+
+running 1 test
+test borrowed_calls_and_prefixes ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/broadcaster_errors.rs (src/action-wire/target/debug/deps/broadcaster_errors-b0be5a3c568d53fe)
+
+running 1 test
+test nested_first_error_reaches_delayed_caller ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/broadcaster_growth.rs (src/action-wire/target/debug/deps/broadcaster_growth-5a952ed08b8a1e8b)
+
+running 1 test
+test borrowed_growth_failure_keeps_only_completed_chunks ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/delay.rs (src/action-wire/target/debug/deps/delay-05b9a027f9d10ee0)
+
+running 6 tests
+test all_delay_tables_match_their_linked_destinations ... ok
+test order_stride_and_iterator_advance ... ok
+test caller_floors_success_only_then_scales_both_paths ... ok
+test timing_rejects_wrong_payloads_and_preserves_inner_errors ... ok
+test only_the_batch_modify_arm_has_the_ten_thousand_limit ... ok
+test delay_seconds_from_native_dispatch_and_priority_helpers ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/delayed_governance.rs (src/action-wire/target/debug/deps/delayed_governance-7bc2a9d27e5dd6ad)
+
+running 1 test
+test native_governance_inside_delayed_writer ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/delayed_wire.rs (src/action-wire/target/debug/deps/delayed_wire-4fdc514fdf397299)
+
+running 2 tests
+test malformed_action_id_and_broadcaster_are_rejected ... ok
+test both_writers_match_record_and_nested_action ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.23s
+
+     Running tests/deployment_wire.rs (src/action-wire/target/debug/deps/deployment_wire-b579673ae5002f94)
+
+running 4 tests
+test invalid_perp_modes_permissions_and_nested_count_fail ... ok
+test rejects_wrong_hints_roles_permissions_and_container_keys ... ok
+test perp_deploy_matches_all_selectors_and_star_operations ... ok
+test outcome_operations_match_deploy_and_vote_signing_paths ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.98s
+
+     Running tests/digest_vectors.rs (src/action-wire/target/debug/deps/digest_vectors-6e0dccf317acb67f)
+
+running 1 test
+test replay_all_retained_wrapper_digests ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.87s
+
+     Running tests/domain.rs (src/action-wire/target/debug/deps/domain-c6718d5db01e9fd3)
+
+running 1 test
+test domain_presence_and_separator_match_node115 ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+     Running tests/error_scalar_display.rs (src/action-wire/target/debug/deps/error_scalar_display-08203b8ad1a2b0dc)
+
+running 1 test
+test borrowed_values_match_record_slots_at_exact_width ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/errors.rs (src/action-wire/target/debug/deps/errors-3e1b838b93dae887)
+
+running 8 tests
+test ethereum_invalid_nested_data_is_bounded ... ok
+test indirect_fields_and_invalid_nested_discriminants_are_bounded ... ok
+test scalar_and_unresolved_records ... ok
+test typed_display_argument_sources_follow_the_native_writer ... ok
+test ethereum_reverts_use_bounded_abi_words_and_utf8_fallback ... ok
+test all_arms_and_template_bytes ... ok
+test ethereum_message_selectors_match_the_native_writer ... ok
+test default_display_through_both_writer_callbacks ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/global_votes.rs (src/action-wire/target/debug/deps/global_votes-7f8bc8c09bcb7191)
+
+running 2 tests
+test invalid_vote_payloads_and_mixed_modes_fail ... ok
+test global_votes_match_both_modes_and_signing_paths ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 6.82s
+
+     Running tests/gov_propose.rs (src/action-wire/target/debug/deps/gov_propose-da87bb7abd30e108)
+
+running 1 test
+test proposal_matches_node_115_field_order_and_width_boundaries ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/gov_vote.rs (src/action-wire/target/debug/deps/gov_vote-6d468ed482b15ad5)
+
+running 2 tests
+test multisig_admission_and_error_writes ... ok
+test exact_reply_test_and_signer_offsets ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/governance.rs (src/action-wire/target/debug/deps/governance-db485af48f58617f)
+
+running 3 tests
+test vote_inner_failures ... ok
+test proposal_inner_failures ... ok
+test parent_dispatch_to_scalar_writers ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/inline_delayed.rs (src/action-wire/target/debug/deps/inline_delayed-665c263963be5c4f)
+
+running 1 test
+test inline_delayed_first_error ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/integration.rs (src/action-wire/target/debug/deps/integration-81ccb50408e9f7a2)
+
+running 8 tests
+test all_92_action_variants_and_vote_global_niche_rule_match_crosswalk ... ok
+test error_display_template_decoder_handles_short_long_and_arg_opcodes ... ok
+test micro_crate_codecs_compose_cleanly ... ok
+test vault_transfer_withdraw3_fold_and_delayer_match_node115 ... ok
+test user_outcome_rejects_vault_keys_after_feature_checks ... ok
+test rmp_signable_connection_id_matches_node115_layout_rules ... ok
+test action_serializer_names_and_unit_handoffs ... ok
+test eip712_domain_and_usd_send_digest_are_deterministic_and_sensitive ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/l1_bodies.rs (src/action-wire/target/debug/deps/l1_bodies-1a2730fab21275fa)
+
+running 4 tests
+test optional_omission_nil_and_signed_boundaries_are_distinct ... ok
+test an_absent_vault_flag_is_nil ... ok
+test every_changed_native_field_changes_the_typed_record ... ok
+test l1_scalar_fields_maps_arrays_and_both_recovery_routes ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.47s
+
+     Running tests/multi_sig.rs (src/action-wire/target/debug/deps/multi_sig-5e454fe27c335348)
+
+running 3 tests
+test outer_then_payload_and_late_failures ... ok
+test named_envelope_is_the_native_tagged_map ... ok
+test precheck_matches_both_caller_copies ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.27s
+
+     Running tests/multisig_encoders.rs (src/action-wire/target/debug/deps/multisig_encoders-b4ea9603b59bcd8a)
+
+running 1 test
+test wrapper_and_signing_field_boundaries ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/multisig_wire.rs (src/action-wire/target/debug/deps/multisig_wire-af9156587a4bf856)
+
+running 3 tests
+test multisig_counts_modes_and_child_representation ... ok
+test paired_agent_and_outer_connection_ids ... ok
+test multisig_all_children_payload_and_outer_calls ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.39s
+
+     Running tests/order_signing.rs (src/action-wire/target/debug/deps/order_signing-1e84b43c7f21776a)
+
+running 12 tests
+test limit_px_is_only_the_price_key ... ok
+test order_aliases_asset_stays_in_nested_order ... ok
+test nested_order_tail_aliases_are_exact_and_local ... ok
+test nested_limit_px_in_modify_batch_and_placement ... ok
+test order_aliases_is_buy ... ok
+test order_aliases_sz ... ok
+test order_aliases_require_exact_keys_and_values ... ok
+test order_aliases_asset ... ok
+test order_aliases_together ... ok
+test orders_require_exact_decimal_fields_enums_and_collection_sizes ... ok
+test nested_order_tail_aliases ... ok
+test order_variants_match_serializers_and_both_recovery_callers ... ok
+
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.31s
+
+     Running tests/outcome_fields.rs (src/action-wire/target/debug/deps/outcome_fields-117c58553039103e)
+
+running 1 test
+test three_native_handlers_agree_on_amount_and_key_order ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/payload_recovery.rs (src/action-wire/target/debug/deps/payload_recovery-8e559d8b3fb0026b)
+
+running 3 tests
+test absent_forwards_context_and_result ... ok
+test present_even_if_zero ... ok
+test payload_routes_follow_the_multisig_column ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/raw_tx_growth.rs (src/action-wire/target/debug/deps/raw_tx_growth-0d8b2d7b91dc8113)
+
+running 1 test
+test raw_tx_preserves_prefix_across_length_transitions ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+     Running tests/replay.rs (src/action-wire/target/debug/deps/replay-cdb4224a17d30aad)
+
+running 2 tests
+test expiry_follows_nonce_admission_in_both_callers ... ok
+test all_weight_arms_and_overflow_paths ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/signature_writers.rs (src/action-wire/target/debug/deps/signature_writers-0e59970abb8ea173)
+
+running 1 test
+test every_recovery_byte_in_array_and_named_signature_fields ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/signed_envelopes.rs (src/action-wire/target/debug/deps/signed_envelopes-57f99c32ffb00fe0)
+
+running 5 tests
+test evm_human_form_cannot_enter_named_recovery_even_in_a_multisig ... ok
+test malformed_envelopes_reject_ambiguous_and_noncanonical_fields ... ok
+test arrays_preserve_order_and_recovery_continues_after_errors ... ok
+test both_serializers_cover_every_index_and_the_recovery_loop ... ok
+test evm_raw_transaction_signs_a_binary_map_for_every_wire_representation ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.61s
+
+     Running tests/signing.rs (src/action-wire/target/debug/deps/signing-0bf1ba7a520c7849)
+
+running 14 tests
+test all_type_strings_match_the_sponge_inputs ... ok
+test typed_readers_check_scratch_capacity_digits_and_minimal_widths ... ok
+test bounded_named_actions_reject_corrupt_fields_and_pass_context_guards ... ok
+test both_signing_tables_and_the_agent_nonce_exception ... ok
+test signed_and_unsigned_representations_are_distinct ... ok
+test complete_multisig_hash_inputs_and_recovery ... ok
+test send_multi_sig_and_agent_domains ... ok
+test evm_data_length_boundaries ... ok
+test all_user_actions_match_wire_and_both_wrapper_outputs ... ok
+test vote_global_primary_and_nested_selectors_match_signing_bodies ... ok
+test dispatch_guard_precedence_and_recovery_arguments ... ok
+test replay_full_width_chain_ids_from_wire_to_recovery ... ok
+test typed_readers_cover_both_containers_and_data_encodings ... ok
+test named_maps_cover_all_recovery_routes ... ok
+
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.18s
+
+     Running tests/spot_deploy.rs (src/action-wire/target/debug/deps/spot_deploy-85cf37cf97b9cc48)
+
+running 2 tests
+test rejects_out_of_range_decimals_and_noncanonical_fields ... ok
+test spot_deploy_records_match_both_signing_paths ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.35s
+
+     Running tests/validator_wire.rs (src/action-wire/target/debug/deps/validator_wire-1f8b04f567192b7a)
+
+running 5 tests
+test profiles_registration_arrays_and_compact_child_tags_are_checked ... ok
+test tagged_requests_ip_and_price_tuples_are_strict ... ok
+test merge_amount_distinguishes_nil_empty_and_present_in_both_signing_paths ... ok
+test liquidation_profile_and_price_updates_match_both_signing_paths ... ok
+test nested_validator_and_bridge_records_match_both_signing_paths ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.44s
+
+   Doc-tests action_wire
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+$ cargo +1.95.0 test --offline --locked --manifest-path src/node115-alt-trading-action-serialize/Cargo.toml
+warning: unexpected `cfg` condition value: `bench`
+   --> src/node115-base/vendor/chrono-0.4.38/src/lib.rs:504:13
+    |
+504 | #![cfg_attr(feature = "bench", feature(test))] // lib stability features as per RFC #507
+    |             ^^^^^^^^^^^^^^^^^
+    |
+    = note: expected values for `feature` are: `__internal_bench`, `alloc`, `android-tzdata`, `arbitrary`, `clock`, `default`, `iana-time-zone`, `js-sys`, `libc`, `now`, `oldtime`, `pure-rust-locales`, `rkyv`, `rkyv-16`, `rkyv-32`, `rkyv-64`, `rkyv-validation`, `serde`, `std`, `unstable-locales`, `wasm-bindgen`, `wasmbind`, `winapi`, and `windows-targets`
+    = help: consider adding `bench` as a feature in `Cargo.toml`
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+    = note: `#[warn(unexpected_cfgs)]` on by default
+
+warning: `chrono` (lib) generated 1 warning
+   Compiling node115-alt-trading-action-serialize v0.1.0 (src/node115-alt-trading-action-serialize)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 4.57s
+     Running unittests src/lib.rs (src/node115-alt-trading-action-serialize/target/debug/deps/node115_alt_trading_action_serialize-1e02d2da4d7a6fab)
+
+running 8 tests
+test tests::false_flags_are_omitted ... ok
+test tests::decimals_above_the_signed_range_panic - should panic ... ok
+test tests::deployer_actions_nest_their_wrappers_transparently ... ok
+test tests::orders_use_short_keys_and_decimal_strings ... ok
+test tests::jail_votes_carry_an_iso_time_and_unit_payloads_only_their_type ... ok
+test tests::numbers_drop_leading_zeros_and_byte_strings_keep_them ... ok
+test tests::votes_are_tagged_by_type_and_short_name ... ok
+test tests::maps_are_lists_of_pairs_in_both_representations ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests node115_alt_trading_action_serialize
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+$ cargo +1.95.0 clippy --offline --locked --manifest-path src/action-wire/Cargo.toml --all-targets -- -D warnings
+    Checking action-wire v0.1.0 (src/action-wire)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 4.26s

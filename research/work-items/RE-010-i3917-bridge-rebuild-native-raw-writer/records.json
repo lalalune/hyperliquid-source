@@ -1,0 +1,305 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "start": "0x169df80",
+  "end": "0x169e1c4",
+  "file_offset": "0x169cf80",
+  "body_sha256": "2acb49b0d64014571ced9d3198dfba61a4acf3f965cb8c08970e4b5c4b0c313e",
+  "fdes": [
+    {
+      "fde": 13390936,
+      "cie": 13266648,
+      "start": 23709840,
+      "end": 23709940,
+      "lsda": null
+    },
+    {
+      "fde": 13391264,
+      "cie": 13266648,
+      "start": 23712976,
+      "end": 23714441,
+      "lsda": null
+    },
+    {
+      "fde": 13391512,
+      "cie": 13266648,
+      "start": 23715424,
+      "end": 23715703,
+      "lsda": null
+    },
+    {
+      "fde": 13391588,
+      "cie": 13266648,
+      "start": 23715712,
+      "end": 23716292,
+      "lsda": null
+    },
+    {
+      "fde": 13391692,
+      "cie": 13266648,
+      "start": 23716304,
+      "end": 23716674,
+      "lsda": null
+    },
+    {
+      "fde": 13391768,
+      "cie": 13266648,
+      "start": 23717280,
+      "end": 23717449,
+      "lsda": null
+    }
+  ],
+  "dependency_bodies": {
+    "0x169c890": "018140f6ecd5e7ef8436c81ba8b01eb9c70b99c37700a250ed47538cb3a72cb2",
+    "0x169d4d0": "62d80a79c3f271414e09cb18adfa5358c3d29be5449be8bd9b4f558b4573bd5b",
+    "0x169de60": "183bcbb575c638d3101dad812ea73b34591f579a27eefb710659484e7b31c175",
+    "0x169df80": "2acb49b0d64014571ced9d3198dfba61a4acf3f965cb8c08970e4b5c4b0c313e",
+    "0x169e1d0": "635aec4280187d5946c35732d6b09ca9cd1dfe10da55648f599cbf4025d0fb22",
+    "0x169e5a0": "ba7129adf669b7ab83e3606f2fa326eeccdc0ec318fb53ce5f5ea1ff07aa076f"
+  },
+  "table_hex": "d82822012e2922015f2822018028220180282201e52922015f282201",
+  "dispatch": [
+    "0x169e02c",
+    "0x169e082",
+    "0x169dfb3",
+    "0x169dfd4",
+    "0x169dfd4",
+    "0x169e139",
+    "0x169dfb3"
+  ],
+  "edges": [
+    {
+      "at": "0x169df9a",
+      "hex": "0f87f5010000",
+      "op": "ja",
+      "args": "0x169e195"
+    },
+    {
+      "at": "0x169dfb1",
+      "hex": "ffe0",
+      "op": "jmp",
+      "args": "rax"
+    },
+    {
+      "at": "0x169dfcf",
+      "hex": "e98cfeffff",
+      "op": "jmp",
+      "args": "0x169de60"
+    },
+    {
+      "at": "0x169dff7",
+      "hex": "7509",
+      "op": "jne",
+      "args": "0x169e002"
+    },
+    {
+      "at": "0x169dffc",
+      "hex": "ff155e41e404",
+      "op": "call",
+      "args": "qword ptr [rip + 0x4e4415e]"
+    },
+    {
+      "at": "0x169e027",
+      "hex": "e946010000",
+      "op": "jmp",
+      "args": "0x169e172"
+    },
+    {
+      "at": "0x169e054",
+      "hex": "7509",
+      "op": "jne",
+      "args": "0x169e05f"
+    },
+    {
+      "at": "0x169e059",
+      "hex": "ff150141e404",
+      "op": "call",
+      "args": "qword ptr [rip + 0x4e44101]"
+    },
+    {
+      "at": "0x169e07d",
+      "hex": "e9e9000000",
+      "op": "jmp",
+      "args": "0x169e16b"
+    },
+    {
+      "at": "0x169e092",
+      "hex": "0f84da000000",
+      "op": "je",
+      "args": "0x169e172"
+    },
+    {
+      "at": "0x169e0b0",
+      "hex": "eb40",
+      "op": "jmp",
+      "args": "0x169e0f2"
+    },
+    {
+      "at": "0x169e0ec",
+      "hex": "0f8480000000",
+      "op": "je",
+      "args": "0x169e172"
+    },
+    {
+      "at": "0x169e114",
+      "hex": "776b",
+      "op": "ja",
+      "args": "0x169e181"
+    },
+    {
+      "at": "0x169e11f",
+      "hex": "ff15e313e404",
+      "op": "call",
+      "args": "qword ptr [rip + 0x4e413e3]"
+    },
+    {
+      "at": "0x169e12c",
+      "hex": "7592",
+      "op": "jne",
+      "args": "0x169e0c0"
+    },
+    {
+      "at": "0x169e131",
+      "hex": "ff152940e404",
+      "op": "call",
+      "args": "qword ptr [rip + 0x4e44029]"
+    },
+    {
+      "at": "0x169e137",
+      "hex": "eb87",
+      "op": "jmp",
+      "args": "0x169e0c0"
+    },
+    {
+      "at": "0x169e144",
+      "hex": "7509",
+      "op": "jne",
+      "args": "0x169e14f"
+    },
+    {
+      "at": "0x169e149",
+      "hex": "ff151140e404",
+      "op": "call",
+      "args": "qword ptr [rip + 0x4e44011]"
+    },
+    {
+      "at": "0x169e18f",
+      "hex": "ff15db13e404",
+      "op": "call",
+      "args": "qword ptr [rip + 0x4e413db]"
+    },
+    {
+      "at": "0x169e1be",
+      "hex": "ff15f414e404",
+      "op": "call",
+      "args": "qword ptr [rip + 0x4e414f4]"
+    }
+  ],
+  "references": [
+    {
+      "site": "0x169dfa3",
+      "va": "0x47b754",
+      "relocation": null
+    },
+    {
+      "site": "0x169dffc",
+      "va": "0x64e2160",
+      "relocation": {
+        "type": 8,
+        "addend": 23709840,
+        "symbol": ""
+      }
+    },
+    {
+      "site": "0x169e059",
+      "va": "0x64e2160",
+      "relocation": {
+        "type": 8,
+        "addend": 23709840,
+        "symbol": ""
+      }
+    },
+    {
+      "site": "0x169e11f",
+      "va": "0x64df508",
+      "relocation": {
+        "type": 6,
+        "addend": 0,
+        "symbol": "memcpy"
+      }
+    },
+    {
+      "site": "0x169e131",
+      "va": "0x64e2160",
+      "relocation": {
+        "type": 8,
+        "addend": 23709840,
+        "symbol": ""
+      }
+    },
+    {
+      "site": "0x169e149",
+      "va": "0x64e2160",
+      "relocation": {
+        "type": 8,
+        "addend": 23709840,
+        "symbol": ""
+      }
+    },
+    {
+      "site": "0x169e181",
+      "va": "0x6408e00",
+      "relocation": {
+        "type": 8,
+        "addend": 4460869,
+        "symbol": ""
+      }
+    },
+    {
+      "site": "0x169e18f",
+      "va": "0x64df570",
+      "relocation": {
+        "type": 8,
+        "addend": 23599072,
+        "symbol": ""
+      }
+    },
+    {
+      "site": "0x169e19f",
+      "va": "0x169d4d0",
+      "relocation": null
+    },
+    {
+      "site": "0x169e1ab",
+      "va": "0x445ac1",
+      "relocation": null
+    },
+    {
+      "site": "0x169e1b2",
+      "va": "0x6408e18",
+      "relocation": {
+        "type": 8,
+        "addend": 4460869,
+        "symbol": ""
+      }
+    },
+    {
+      "site": "0x169e1be",
+      "va": "0x64df6b8",
+      "relocation": {
+        "type": 8,
+        "addend": 23596672,
+        "symbol": ""
+      }
+    }
+  ],
+  "callers": [
+    {
+      "at": "0x169e2b3",
+      "hex": "e8c8fcffff"
+    },
+    {
+      "at": "0x169e60e",
+      "hex": "e96df9ffff"
+    }
+  ]
+}

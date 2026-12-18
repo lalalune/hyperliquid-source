@@ -1,0 +1,39 @@
+research/work-items/RE-011-i3922-permit-selection
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+rustc 1.95.0 (59807616e 2026-04-14)
+Python 3.12.3
+GNU objdump (GNU Binutils for Ubuntu) 2.42
+$ CARGO_TARGET_DIR=work/sliceb/qualify cargo +1.95.0 test --offline --locked --manifest-path research/work-items/RE-011-i3922-permit-selection/harness/Cargo.toml
+   Compiling libc v0.2.191
+   Compiling parking_lot_core v0.9.12
+   Compiling scopeguard v1.2.0
+   Compiling smallvec v1.16.6
+   Compiling cfg-if v1.0.5
+   Compiling lock_api v0.4.14
+   Compiling sampler v0.1.0 (research/work-items/RE-011-i3922-permit-selection/harness/sampler)
+   Compiling parking_lot v0.12.3
+   Compiling permit v0.1.0 (research/work-items/RE-011-i3922-permit-selection/harness)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 3.15s
+     Running unittests src/main.rs (work/sliceb/qualify/debug/deps/permit-81ae0769197d46fd)
+
+running 3 tests
+test tests::layout ... ok
+test tests::sample_gate_and_divisor ... ok
+test tests::each_pool_and_timeout_survive_unlock ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+$ python3 -B research/work-items/RE-011-i3922-permit-selection/verify.py
+0x2a353d0..0x2a35637 615 B, 515 raw equal, 25 relocation fields, 13 bindings, 0 non-relocation diffs
+All four constants, six GOT resolutions and 72 LSDA bytes equal
+PASS committed evidence a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+$ python3 -B research/work-items/RE-011-i3922-permit-selection/verify.py --rebuild
+0x2a353d0..0x2a35637 615 B, 515 raw equal, 25 relocation fields, 13 bindings, 0 non-relocation diffs
+All four constants, six GOT resolutions and 72 LSDA bytes equal
+PASS offline rebuild a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+$ python3 -B research/work-items/RE-011-i3922-permit-selection/variants.py
+Rejected: constant
+Rejected: LSDA
+Rejected: bijection
+Divisor 51, changed offsets [424]
+Rejected: difference outside relocations

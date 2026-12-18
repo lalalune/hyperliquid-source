@@ -1,0 +1,74 @@
+[
+  {
+    "path_label": "isolated-a",
+    "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+    "builds": {
+      "no": {
+        "empty_words": {
+          "hex": "4889f80f57c00f110748c74710080000000f114718c3",
+          "size": 22,
+          "sha256": "010dce1ef1bcf5283bf456e9af65a0195e59c1310a908357a71a5be504592ef3",
+          "raw_equal": true
+        },
+        "tagged_payload": {
+          "hex": "4889f848b9130000000000008048890f0f10060f104e100f1147080f114f18c3",
+          "size": 32,
+          "sha256": "23780e7955cf078a18d503238e8bdde9c99698bc039173ae50af4933dfe924c4",
+          "raw_equal": false
+        }
+      },
+      "yes": {
+        "empty_words": {
+          "hex": "554889e54889f80f57c00f110748c74710080000000f1147185dc3",
+          "size": 27,
+          "sha256": "71466ca3e9eef032835ce92b52255de41a3e1bf223e7abb1e50b1596d6746a75",
+          "raw_equal": false
+        },
+        "tagged_payload": {
+          "hex": "554889e54889f848b9130000000000008048890f0f10060f104e100f1147080f114f185dc3",
+          "size": 37,
+          "sha256": "2633d652c6dfd15148f1c6db6f4d5bd890e6b21d3fe358e03ef5693e49d4bf91",
+          "raw_equal": false
+        }
+      }
+    },
+    "semantic_constant_mutation_rejected_hex": "4889f80f57c00f110748c74710090000000f114718c3",
+    "passed": true
+  },
+  {
+    "path_label": "isolated-b-longer-path",
+    "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+    "builds": {
+      "no": {
+        "empty_words": {
+          "hex": "4889f80f57c00f110748c74710080000000f114718c3",
+          "size": 22,
+          "sha256": "010dce1ef1bcf5283bf456e9af65a0195e59c1310a908357a71a5be504592ef3",
+          "raw_equal": true
+        },
+        "tagged_payload": {
+          "hex": "4889f848b9130000000000008048890f0f10060f104e100f1147080f114f18c3",
+          "size": 32,
+          "sha256": "23780e7955cf078a18d503238e8bdde9c99698bc039173ae50af4933dfe924c4",
+          "raw_equal": false
+        }
+      },
+      "yes": {
+        "empty_words": {
+          "hex": "554889e54889f80f57c00f110748c74710080000000f1147185dc3",
+          "size": 27,
+          "sha256": "71466ca3e9eef032835ce92b52255de41a3e1bf223e7abb1e50b1596d6746a75",
+          "raw_equal": false
+        },
+        "tagged_payload": {
+          "hex": "554889e54889f848b9130000000000008048890f0f10060f104e100f1147080f114f185dc3",
+          "size": 37,
+          "sha256": "2633d652c6dfd15148f1c6db6f4d5bd890e6b21d3fe358e03ef5693e49d4bf91",
+          "raw_equal": false
+        }
+      }
+    },
+    "semantic_constant_mutation_rejected_hex": "4889f80f57c00f110748c74710090000000f114718c3",
+    "passed": true
+  }
+]

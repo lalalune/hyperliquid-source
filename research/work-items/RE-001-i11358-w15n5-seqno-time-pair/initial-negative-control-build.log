@@ -1,0 +1,57 @@
+error: expected one of `(`, `.`, `::`, `=>`, `?`, `if`, `|`, or an operator, found `=`
+  --> /home/user/jobs/1/research/work-items/RE-001-i11358-w15n5-seqno-time-pair/.scratch/replay-o1kvhu8e/no_first_field_commit.rs:40:27
+   |
+40 |             pair.sequence = sequence;
+   |                           ^
+   |                           |
+   |                           expected one of 8 possible tokens
+   |                           help: use a fat arrow to start a match arm: `=>`
+
+error: `match` arm body without braces
+  --> /home/user/jobs/1/research/work-items/RE-001-i11358-w15n5-seqno-time-pair/.scratch/replay-o1kvhu8e/no_first_field_commit.rs:40:29
+   |
+40 |             pair.sequence = sequence;
+   |                           - ^^^^^^^^ this statement is not surrounded by a body
+   |                           |
+   |                           while parsing the `match` arm starting here
+   |
+help: replace `;` with `,` to end a `match` arm expression
+   |
+40 -             pair.sequence = sequence;
+40 +             pair.sequence = sequence,
+   |
+
+error: expected a pattern, found an expression
+  --> /home/user/jobs/1/research/work-items/RE-001-i11358-w15n5-seqno-time-pair/.scratch/replay-o1kvhu8e/no_first_field_commit.rs:40:13
+   |
+40 |             pair.sequence = sequence;
+   |             ^^^^^^^^^^^^^ not a pattern
+   |
+   = note: arbitrary expressions are not allowed in patterns: <https://doc.rust-lang.org/book/ch19-00-patterns.html>
+
+error: aborting due to 3 previous errors
+
+Target SHA-256: a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Static bodies, literals, direct calls and target-byte corruption control: PASS
+Add(string) call site: 0x5f3a3d8
+rustc 1.95.0 (59807616e 2026-04-14)
+g++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+GNU objdump (GNU Binutils for Ubuntu) 2.42
+Offline cases: 71667 output sha256: 5ff7c3c64ed00ce5ba075e685294e638d9bbb1697db8bb849888002bf3174e87
+Golden outcomes: [[1, 0, 1234605616436508552, 9833440827789222417], [1, 0, 1234605616436508552, 9833440827789222417], [2, 1, 0, 9833440827789222417], [0, 2, 0, 0], [2, 2, 300, 9833440827789222417], [0, 4, 0, 0], [1, 0, 1234605616436508552, 9833440827789222417], [2, 1, 0, 9833440827789222417], [0, 11, 0, 0], [0, 11, 18446744073709551615, 1], [0, 20, 9223372036854775808, 18446744073709551615]]
+Rejected compiled mutant: strict_tenth_byte differing cases: 258
+Traceback (most recent call last):
+  File "/home/user/jobs/1/research/work-items/RE-001-i11358-w15n5-seqno-time-pair/replay.py", line 120, in <module>
+    if __name__=='__main__': main()
+                             ^^^^^^
+  File "/home/user/jobs/1/research/work-items/RE-001-i11358-w15n5-seqno-time-pair/replay.py", line 109, in main
+    run([*rust,path,'-o',d/name])
+  File "/home/user/jobs/1/research/work-items/RE-001-i11358-w15n5-seqno-time-pair/replay.py", line 17, in run
+    return subprocess.check_output(list(map(str,args)), **kw)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/subprocess.py", line 466, in check_output
+    return run(*popenargs, stdout=PIPE, timeout=timeout, check=True,
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/subprocess.py", line 571, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '['rustc', '+1.95.0', '--edition=2021', '-C', 'opt-level=3', '-C', 'panic=abort', '-A', 'dead_code', '/home/user/jobs/1/research/work-items/RE-001-i11358-w15n5-seqno-time-pair/.scratch/replay-o1kvhu8e/no_first_field_commit.rs', '-o', '/home/user/jobs/1/research/work-items/RE-001-i11358-w15n5-seqno-time-pair/.scratch/replay-o1kvhu8e/no_first_field_commit']' returned non-zero exit status 1.

@@ -1,0 +1,17 @@
+$ names.py verify
+linked records: 1125 objects: 59 section-order violations: 0
+0x63c2d50 0x63c2da1 section 232 _rjem_je_peak_alloc_event_handler between _rjem_je_peak_alloc_postponed_event_wait and _rjem_je_peak_dalloc_new_event_wait
+0x63c2dd0 0x63c2e21 section 235 _rjem_je_peak_dalloc_event_handler between _rjem_je_peak_dalloc_postponed_event_wait and None
+
+$ names.py rebuild $(mktemp -d)   (cargo build --release --locked of RE-002-node115-vendor-census/gcc-jemalloc061, GCC 13.3.0)
+    Finished `release` profile [optimized] target(s) in 28.95s
+define JEMALLOC_VERSION "5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7"
+sections.tsv reproduced: True
+
+$ gcc --version | head -1
+gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+
+$ python3 tests/test_node115_jemalloc_peak_handler_names.py
+linked records: 1125 objects: 59 section-order violations: 0
+0x63c2d50 0x63c2da1 section 232 _rjem_je_peak_alloc_event_handler between _rjem_je_peak_alloc_postponed_event_wait and _rjem_je_peak_dalloc_new_event_wait
+0x63c2dd0 0x63c2e21 section 235 _rjem_je_peak_dalloc_event_handler between _rjem_je_peak_dalloc_postponed_event_wait and None

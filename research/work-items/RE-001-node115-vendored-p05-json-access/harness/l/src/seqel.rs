@@ -73,5 +73,54 @@ struct Holder {
     x38: Option<Vec<u32>>,
     x39: String,
 }
+/// A second record: the element readers that LLVM inlined as the first fields of `Holder` come after other fields here.
+#[derive(De)]
+struct Holder2 {
+    y0: Vec<String>,
+    y1: BTreeMap<String, u64>,
+    y2: Option<String>,
+    y3: Vec<(String, f64)>,
+    y4: BTreeMap<u64, Vec<String>>,
+    y5: VecDeque<u64>,
+    y6: Option<Vec<u32>>,
+    y7: String,
+    y8: Vec<String>,
+    y9: BTreeMap<String, u64>,
+    y10: Option<String>,
+    y11: Vec<(String, f64)>,
+    y12: BTreeMap<u64, Vec<String>>,
+    y13: VecDeque<u64>,
+    y14: Option<Vec<u32>>,
+    y15: String,
+    y16: Vec<String>,
+    y17: BTreeMap<String, u64>,
+    y18: Option<String>,
+    y19: Vec<(String, f64)>,
+    y20: BTreeMap<u64, Vec<String>>,
+    y21: VecDeque<u64>,
+    y22: Option<Vec<u32>>,
+    y23: String,
+    y24: Vec<String>,
+    y25: BTreeMap<String, u64>,
+    y26: Option<String>,
+    y27: Vec<(String, f64)>,
+    y28: BTreeMap<u64, Vec<String>>,
+    y29: VecDeque<u64>,
+    y30: Option<Vec<u32>>,
+    y31: String,
+    y32: Vec<String>,
+    y33: BTreeMap<String, u64>,
+    y34: Option<String>,
+    y35: Vec<(String, f64)>,
+    y36: BTreeMap<u64, Vec<String>>,
+    y37: VecDeque<u64>,
+    y38: Option<Vec<u32>>,
+    y39: String,
+    a: Cap3, b: Cap6, c: Cap12, d: Cap35, e: Wide6, f: Wide9,
+}
 #[inline(never)]
-pub fn run(b: &[u8]) { use_it::<Holder>(b); let _ = std::hint::black_box(serde_json::from_slice::<Holder>(b).map(std::mem::forget)); }
+pub fn run(b: &[u8]) {
+    use_it::<Holder>(b); let _ = std::hint::black_box(serde_json::from_slice::<Holder>(b).map(std::mem::forget));
+    use_it::<Vec<std::num::NonZeroI64>>(b); use_it::<BTreeMap<std::num::NonZeroI64, u64>>(b); use_it::<(std::num::NonZeroI64, u64)>(b);
+    use_it::<Holder2>(b); let _ = std::hint::black_box(serde_json::from_slice::<Holder2>(b).map(std::mem::forget));
+}

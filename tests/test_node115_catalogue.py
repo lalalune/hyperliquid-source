@@ -236,7 +236,8 @@ class CatalogueTests(unittest.TestCase):
         home, = [r for r in rows if r['start'] == 0x5c9abb0]
         self.assertEqual((home['dependency'], home['bytes'], home['raw_equal_bytes']),
                          ('rust-std', 490, 447))
-        self.assertEqual(len(rows), 306)
+        # Later sysroot links add node115-std- windows (325 at 5cb229b14d); none may be lost.
+        self.assertGreaterEqual(len(rows), 306)
         # The old ParseIntError candidate shares the opcodes but selects gossip strings.
         reject, = [r for r in coverage['windows'] if r['start'] == 0x5aabaf0]
         self.assertEqual((reject['id'], reject['end'], reject['component']),
