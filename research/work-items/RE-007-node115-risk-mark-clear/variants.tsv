@@ -1,0 +1,5 @@
+variant	allocator	kind	source mapping	built_bytes	result
+v1	system	promoted static	copied Source; range match	411	rejected: allocator flags, register allocation and branches differ
+v2	jemalloc 0.6.0	promoted static	copied Source; range match	402	rejected: target materializes kind on stack; register allocation and branches differ
+v3	jemalloc 0.6.0	loop local	borrowed owner.source; range match	404	rejected: target copies source at entry; register allocation and branches differ
+v4	jemalloc 0.6.0	loop local	copied Source; nested greater-than mapping	405	committed extent-mismatch candidate; target 412 B, no aligned-byte claim
