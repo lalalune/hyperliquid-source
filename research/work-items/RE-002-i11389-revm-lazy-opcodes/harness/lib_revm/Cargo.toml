@@ -1,0 +1,15 @@
+[package]
+name = "hl_node115_revm_w18_lib"
+version = "0.0.0"
+edition = "2021"
+
+[dependencies]
+alloy-consensus = { version = "=1.7.3", features = ["std", "k256", "serde"] }
+alloy-primitives = { version = "=1.5.2", features = ["std", "rlp", "serde", "asm-keccak"] }
+alloy-rlp = { version = "=0.3.17", features = ["derive"] }
+alloy-trie = { version = "=0.9.5", features = ["std", "ethereum", "serde"] }
+keccak-asm = "=0.1.6"
+nybbles = "=0.4.8"
+revm = { version = "=41.0.0", features = ["std", "c-kzg", "blst", "secp256k1", "asm-keccak", "serde"] }
+ruint = { version = "=1.18.0", features = ["std", "serde", "rlp"] }
+serde_json = { version = "=1.0.154", features = ["raw_value"] }
