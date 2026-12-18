@@ -1,0 +1,54 @@
+$ python3 research/work-items/RE-002-node115-alloc-owner-corrections-3/symbols.py
+0x3ccc690 find or place a signature entry 1173/1173 outside RELA, 1178/1229 raw, 14 omissions and 30 flips rejected
+0x3cd0480 find or place a vote entry 1173/1173 outside RELA, 1178/1229 raw, 14 omissions and 30 flips rejected
+0x4532de0 release a slice of signature rows 280/280 outside RELA, 281/308 raw, 7 omissions and 29 flips rejected
+0x4531b70 release a slice of vote rows 264/264 outside RELA, 265/292 raw, 7 omissions and 29 flips rejected
+0x3da77d0 release a vector of signature rows 264/264 outside RELA, 265/292 raw, 7 omissions and 27 flips rejected
+0x3da3970 release a vector of vote rows 280/280 outside RELA, 282/308 raw, 7 omissions and 30 flips rejected
+0x4532890 release a signature row, slice copy 184/184 outside RELA, 185/204 raw, 5 omissions and 29 flips rejected
+0x4530f10 release a vote row, slice copy 184/184 outside RELA, 185/204 raw, 5 omissions and 29 flips rejected
+0x3d8bc80 release a signature row, vector copy 184/184 outside RELA, 185/204 raw, 5 omissions and 29 flips rejected
+0x3d8a730 release a vote row, vector copy 184/184 outside RELA, 185/204 raw, 5 omissions and 29 flips rejected
+0x387ee10 build a tree from signature rows 409/409 outside RELA, 414/469 raw, 15 omissions and 25 flips rejected
+0x388d4b0 build a tree from vote rows 415/415 outside RELA, 420/475 raw, 15 omissions and 28 flips rejected
+0x451e6e0 collect ordinary voters with signatures 387/387 outside RELA, 387/423 raw, 9 omissions and 28 flips rejected
+0x451d640 collect ordinary voters 387/387 outside RELA, 387/423 raw, 9 omissions and 28 flips rejected
+total 124 relocations, 400 flips, 6264 bytes
+0x4557cc0 find a vote row by key 719/719 outside RELA, 719/739 raw, 5 omissions and 30 flips rejected
+0x37127f0 remove a signature row from the tree 310/310 outside RELA, 310/350 raw, 10 omissions and 28 flips rejected
+0x3712690 remove a vote row from the tree 310/310 outside RELA, 310/350 raw, 10 omissions and 28 flips rejected
+0x35ad220 remove a signature row from a leaf 3229/3229 outside RELA, 3229/3353 raw, 31 omissions and 30 flips rejected
+0x35adf40 remove a vote row from a leaf 3229/3229 outside RELA, 3229/3353 raw, 31 omissions and 30 flips rejected
+0x3dbbcd0 collect signature rows 601/601 outside RELA, 603/653 raw, 13 omissions and 29 flips rejected
+0x3db4bb0 collect vote rows 601/601 outside RELA, 602/653 raw, 13 omissions and 29 flips rejected
+0x393b810 release remaining signature rows 303/303 outside RELA, 306/339 raw, 9 omissions and 30 flips rejected
+0x393ed40 release remaining vote rows 306/306 outside RELA, 307/342 raw, 9 omissions and 30 flips rejected
+0x38f61e0 unwind guard of 0x393b810 292/292 outside RELA, 296/320 raw, 7 omissions and 30 flips rejected
+0x38f5cc0 unwind guard of 0x393ed40 295/295 outside RELA, 299/323 raw, 7 omissions and 28 flips rejected
+0x36d85a0 release a signature row 184/184 outside RELA, 186/204 raw, 5 omissions and 29 flips rejected
+0x36d6610 release a vote row 184/184 outside RELA, 186/204 raw, 5 omissions and 29 flips rejected
+0x34a76d0 release a signature row, second copy 184/184 outside RELA, 185/204 raw, 5 omissions and 29 flips rejected
+0x34a6ad0 release a vote row, second copy 184/184 outside RELA, 185/204 raw, 5 omissions and 29 flips rejected
+total 165 relocations, 438 flips, 11591 bytes
+PAIRED 0x3da3970 _ZN70_$LT$alloc..vec..Vec$LT$T$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop
+PAIRED 0x3da77d0 _ZN70_$LT$alloc..vec..Vec$LT$T$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop
+PAIRED 0x4557cc0 _ZN5alloc11collections9vec_deque21VecDeque$LT$T$C$A$GT$16binary_search_by
+exit 0
+$ python3 research/work-items/RE-002-node115-alloc-owner-corrections-3/correct.py
+Traceback (most recent call last):
+  File "/home/user/w/rust-alloc-lead/research/work-items/RE-002-node115-alloc-owner-corrections-3/correct.py", line 69, in <module>
+    main(sys.argv[1:])
+  File "/home/user/w/rust-alloc-lead/research/work-items/RE-002-node115-alloc-owner-corrections-3/correct.py", line 45, in main
+    raise ValueError(row['start'] + ': registered owner is ' + str(window.get('dependency')))
+ValueError: 0x4557cc0: registered owner is None
+exit 1
+$ python3 research/work-items/RE-002-node115-alloc-owner-corrections-3/correct.py --apply
+target a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+rust-alloc 4 windows 1764 bytes
+total 4 windows 1764 bytes; 4 changed in this run; every quote found in its packet
+exit 0
+$ python3 research/work-items/RE-002-node115-alloc-owner-corrections-3/correct.py
+target a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+rust-alloc 4 windows 1764 bytes
+total 4 windows 1764 bytes; 0 changed in this run; every quote found in its packet
+exit 0
