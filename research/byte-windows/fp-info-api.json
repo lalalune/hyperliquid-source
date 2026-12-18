@@ -13890,6 +13890,32 @@
           "relocations"
         ]
       }
+    },
+    {
+      "id": "node115-info-outcome-projection-2ee44b0",
+      "component": "info-api",
+      "label": "outcomeTemplates iterator step, clone id and convert stored role into flat response row",
+      "target": "node115",
+      "start": 49169584,
+      "end": 49170842,
+      "target_body_sha256": "4a30ffe203bd25da93414a5c531e8aba3101a5249d86771de18e37e7535b0aef",
+      "evidence": "research/work-items/RE-012-info-outcome-projection-115/census.json",
+      "source_kind": "Rust outcomeTemplates role conversion and row projection",
+      "boundary_basis": "Full #115 FDE, outcomeTemplates collector calls, rustc 1.95.0 symbol, CFI and LSDA",
+      "source": {
+        "path": "research/work-items/RE-012-info-outcome-projection-115/bodies.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "body_sha256": "e4fff393141fb83526dd2dadc5618c1f9fcc8380d63fbba61aa7264174222754"
+      },
+      "relocations": {
+        "path": "research/work-items/RE-012-info-outcome-projection-115/census.json",
+        "pointer": [
+          "records",
+          0,
+          "relocations"
+        ]
+      }
     }
   ]
 }
