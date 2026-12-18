@@ -252,21 +252,6 @@ class BinaryContextTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             subject.named_section([dict(row, type=8)], '.x')
 
-    def test_bytes_at_requires_exact_expected(self):
-        class FakeBytes(bytes):
-            pass
-        class FakeStr(str):
-            pass
-        row = {'type': 1, 'flags': 2, 'address': 0x100, 'offset': 0, 'size': 6}
-        self.assertEqual(subject.bytes_at(b'abcdef', [row], 0x100, b'abc'), 0)
-        self.assertEqual(subject.bytes_at(b'abcdef', [row], 0x100, '616263'), 0)
-        for bad in (FakeBytes(b'abc'), bytearray(b'abc'), FakeStr('616263')):
-            with self.subTest(expected=type(bad).__name__):
-                with self.assertRaises(ValueError):
-                    subject.bytes_at(b'abcdef', [row], 0x100, bad)
-        with self.assertRaises(ValueError):
-            subject.bytes_at(b'abcdef', [row], 0x100, b'abd')
-
     def test_layout_identity_and_negative_controls(self):
         rows, values = subject.operand_rows(self.image, self.secs)
         self.assertEqual(len(rows), 62)
@@ -289,6 +274,21 @@ class BinaryContextTests(unittest.TestCase):
         altered['sequence_height_output'] += 1
         with self.assertRaises(ValueError):
             subject.verify_sequence_flow(altered)
+
+    def test_bytes_at_requires_exact_expected(self):
+        class FakeBytes(bytes):
+            pass
+        class FakeStr(str):
+            pass
+        row = {'type': 1, 'flags': 2, 'address': 0x100, 'offset': 0, 'size': 6}
+        self.assertEqual(subject.bytes_at(b'abcdef', [row], 0x100, b'abc'), 0)
+        self.assertEqual(subject.bytes_at(b'abcdef', [row], 0x100, '616263'), 0)
+        for bad in (FakeBytes(b'abc'), bytearray(b'abc'), FakeStr('616263')):
+            with self.subTest(expected=type(bad).__name__):
+                with self.assertRaises(ValueError):
+                    subject.bytes_at(b'abcdef', [row], 0x100, bad)
+        with self.assertRaises(ValueError):
+            subject.bytes_at(b'abcdef', [row], 0x100, b'abd')
 
     def test_scalar_boundaries_and_sign(self):
         examples = [(0x00, b'', ('tag9', 0, 0)),
