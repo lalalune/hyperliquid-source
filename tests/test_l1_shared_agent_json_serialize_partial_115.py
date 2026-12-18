@@ -68,6 +68,80 @@ class AgentJsonSerializePartial115Tests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "size drift"):
                 replay.check_fields(body, body[:-1], fields)
 
+    def test_link_fields_and_snapshot_corruption(self):
+        from contextlib import redirect_stderr
+        from importlib.util import module_from_spec, spec_from_file_location
+        from io import StringIO
+        import struct
+
+        node = ROOT / "artifacts/node/115/hl-node"
+        if not node.exists():
+            self.skipTest("node #115 artifact is unavailable")
+        spec = spec_from_file_location("agent_json_link", PACKET / "verify.py")
+        replay = module_from_spec(spec)
+        spec.loader.exec_module(replay)
+        data = bytearray(node.read_bytes())
+        self.assertEqual(replay.digest(data), replay.SHA)
+        secs = replay.sections(data)
+        fdes = replay.eh_frame_records(data, secs)[1]
+        callers = {k: start for k, start, *_ in replay.TARGETS}
+        bodies = {k: replay.read(data, secs, start, end - start) for k, start, end, _ in replay.TARGETS}
+
+        def check():
+            replay.check_link_fields(data, secs, fdes, bodies, callers)
+
+        check()
+        for name, body in bodies.items():
+            for off in replay.got_fields(name, False) + replay.LOCATION_FIELDS[name]:
+                with self.subTest(name=name, offset=off):
+                    body[off] ^= 1
+                    try:
+                        with self.assertRaisesRegex(ValueError, "wrong shared destination"):
+                            check()
+                    finally:
+                        body[off] ^= 1
+        section, = [s for s in secs if s["name"] == ".data.rel.ro"]
+        for addr, _, _ in replay.LOCATIONS:
+            for field in (16, 20):
+                off = addr - section["address"] + section["offset"] + field
+                data[off] ^= 1
+                try:
+                    with self.assertRaisesRegex(ValueError, "wrong caller panic location"):
+                        check()
+                finally:
+                    data[off] ^= 1
+        dyn, = [s for s in secs if s["name"] == ".rela.dyn"]
+        for idx, (addr, _, _) in enumerate(struct.iter_unpack("<QQq", replay.table(data, secs, ".rela.dyn"))):
+            if addr == 0x64df508:
+                off = dyn["offset"] + idx * 24 + 16
+                data[off] ^= 1
+                try:
+                    with self.assertRaisesRegex(ValueError, "wrong memcpy import"):
+                        check()
+                finally:
+                    data[off] ^= 1
+                break
+        else:
+            self.fail("missing memcpy GLOB_DAT")
+
+        saved = (PACKET / "body.bin").read_bytes()
+        current = bytearray(saved)
+        pos = 0
+        with redirect_stderr(StringIO()):
+            for name, start, end, _ in replay.TARGETS:
+                for kind, fields in (("got", replay.got_fields(name, True)),
+                                     ("location", replay.LOCATION_FIELDS[name])):
+                    for off in fields:
+                        current[pos + off] ^= 1
+                        with self.assertRaisesRegex(ValueError, "inconsistent %s layout" % kind):
+                            replay.compare_snapshot(saved, current)
+                        current[pos + off] ^= 1
+                current[pos] ^= 1
+                with self.assertRaisesRegex(ValueError, "non-operand drift"):
+                    replay.compare_snapshot(saved, current)
+                current[pos] ^= 1
+                pos += end - start
+
     def test_manifest_binds_packet(self):
         import hashlib
         for line in (PACKET / "MANIFEST.sha256").read_text().splitlines():

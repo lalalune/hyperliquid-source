@@ -1,0 +1,144 @@
+# RE-010 #3914 expiry placement replay on da57a06d23
+rustc 1.95.0, locked offline release, Capstone 5.0.7
+
+Before repair, python3 -B research/work-items/RE-010-node115-agent-expiry-partial/verify.py
+Traceback (most recent call last):
+  File "research/work-items/RE-010-node115-agent-expiry-partial/verify.py", line 248, in <module>
+    main()
+  File "research/work-items/RE-010-node115-agent-expiry-partial/verify.py", line 237, in main
+    check_archive(body, report, (HERE / "body.bin").read_bytes(), (HERE / "records.json").read_bytes())
+  File "research/work-items/RE-010-node115-agent-expiry-partial/verify.py", line 174, in check_archive
+    require(body[:0x1b7] == frozen[:0x1b7] and body[0x1bb:] == frozen[0x1bb:], "caller drift")
+  File "tools/byte_progress.py", line 11, in require
+    raise ValueError(message)
+ValueError: caller drift
+
+Static target and archived operands, archive VA 0x32cb0 derived from the original offline.log calls
+target a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+body 0x3be8660 [804] c9579cce2952397a8c903b241b51094bcbdf7abfdc28bac7434a1427ee1e38b5
+archived body 15d2ede6ca9a81c04f380d69f1f2882098d2f3a779c9b8f0d114e348a714c4d3
+target field +48 -> 0x3ed2e10 [745] archive +48 -> 0x390f0
+target field +e7 -> 0x39094e0 [938] archive +e7 -> 0x366f0
+target field +17b -> 0x3ec5d20 [371] archive +17b -> 0x380c0
+target field +1a2 -> 0x4717440 [363] archive +1a2 -> 0x37120
+target field +1b7 -> 0x3ed4360 [734] archive +1b7 -> 0x39720
+target field +1fe -> 0x4717440 [363] archive +1fe -> 0x37120
+target field +20e -> 0x3ed26e0 [290] archive +20e -> 0x38fc0
+target field +266 -> 0x4715f30 [310] archive +268 -> 0x36e90
+target field +294 -> 0x64df4a0 [] archive +296 -> 0xc6848
+target field +2b7 -> 0x39094e0 [938] archive +2b7 -> 0x366f0
+target field +2e1 -> 0x3935f50 [139] archive +2e1 -> 0x36660
+target field +2e9 -> 0x64df4c0 [] archive +2e9 -> 0xc69a8
+target field +307 -> 0x39094e0 [938] archive +307 -> 0x366f0
+target field +31a -> 0x63f0a50 [] archive +31a -> 0xbdb50
+target field +320 -> 0x64df4c0 [] archive +320 -> 0xc69a8
+0x64df4a0 8 0x635de30 [165]
+0x64df4c0 8 0x1680cab [20]
+0x64e7900 8 0x3be8660 [804]
+
+Primary after repair, python3 -B research/work-items/RE-010-node115-agent-expiry-partial/verify.py --write
+live body 70930a7d3f047e8e002785a7f334b8b5b70d4c74c5c7470009a617be09001359 swap_remove_full 0x3ed4360 666/666 non-relocation bytes
+{"identical": 152, "instructions": 160, "other": 0, "rebuild_bytes": 804, "register_swap_only": 8, "target_bytes": 804}
+
+Primary caller and auxiliary link differences
+archived 804 15d2ede6ca9a81c04f380d69f1f2882098d2f3a779c9b8f0d114e348a714c4d3
+primary 0x32b30 804 70930a7d3f047e8e002785a7f334b8b5b70d4c74c5c7470009a617be09001359
+emitted 0x32b20 804 7bb8d170660c5a327adbae03ce6273189d7fb38cf1620f832af4d226107f980c
+changed offsets [('0x1b8', '0x68', '0x6c'), ('0x297', '0x38', '0x3a'), ('0x2ea', '0x3a', '0x3c'), ('0x31a', '0x82', '0x72'), ('0x31b', '0xab', '0xad'), ('0x321', '0x39', '0x3b')]
+emit changed [('0x296', '0xfe', '0xee'), ('0x2e9', '0xb', '0xfb'), ('0x2ea', '0x3c', '0x3b'), ('0x320', '0xd4', '0xc4')]
++1b7 4 -4 _ZN8indexmap3map4core25IndexMapCore$LT$K$C$V$GT$16swap_remove_full17he011c4c22c7c1d25E
++296 9 -4 _rjem_sdallocx
++2e9 9 -4 _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup
++31a 4 -4 _Unwind_Resume
++320 9 -4 _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup
+
+Primary ordinary and auxiliary images, independent ELF walk
+probe plain 0x32b30 70930a7d3f047e8e002785a7f334b8b5b70d4c74c5c7470009a617be09001359
+equal outside operands 784 of 784
+resolved 0x1b7 0x399a0 _ZN8indexmap3map4core25IndexMapCore$LT$K$C$V$GT$16swap_remove_full17he011c4c22c7c1d25E 734
+resolved 0x296 0xc68c8 _rjem_sdallocx 152
+resolved 0x2e9 0xc6a28 _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup 20
+resolved 0x31a 0xbdbc0 _Unwind_Resume 0
+resolved 0x320 0xc6a28 _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup 20
+saved live report exact except source digest
+rejected all 160 single operand bit mutations
+probe relocs 0x32b20 7bb8d170660c5a327adbae03ce6273189d7fb38cf1620f832af4d226107f980c
+equal outside operands 784 of 784
+resolved 0x1b7 0x39990 _ZN8indexmap3map4core25IndexMapCore$LT$K$C$V$GT$16swap_remove_full17he011c4c22c7c1d25E 734
+resolved 0x296 0xc68a8 _rjem_sdallocx 152
+resolved 0x2e9 0xc6a08 _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup 20
+resolved 0x31a 0xbdbb0 _Unwind_Resume 0
+resolved 0x320 0xc6a08 _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup 20
+rejected mixed ELF placements link placement drift
+rejected all 160 single operand bit mutations
+PASS
+
+Second root after repair, python3 -B research/work-items/RE-010-node115-agent-expiry-partial/verify.py --write
+live body 8d44be3fc9c8726872a7ad2ee0b408d6b300ca12daef017bdd1d3b33bc6e117f swap_remove_full 0x3ed4360 666/666 non-relocation bytes
+{"identical": 152, "instructions": 160, "other": 0, "rebuild_bytes": 804, "register_swap_only": 8, "target_bytes": 804}
+
+Second root caller and auxiliary link differences
+archived 804 15d2ede6ca9a81c04f380d69f1f2882098d2f3a779c9b8f0d114e348a714c4d3
+primary 0x32ad0 804 8d44be3fc9c8726872a7ad2ee0b408d6b300ca12daef017bdd1d3b33bc6e117f
+emitted 0x32ae0 804 cefcce7a6c89e4ce6707d278852211104ca71c8ad0698f87a8ab403f5cc2f214
+changed offsets [('0x1b7', '0xb5', '0x75'), ('0x1b8', '0x68', '0x69'), ('0x297', '0x38', '0x3a'), ('0x2ea', '0x3a', '0x3c'), ('0x31a', '0x82', '0x72'), ('0x31b', '0xab', '0xad'), ('0x321', '0x39', '0x3b')]
+emit changed [('0x296', '0xfe', '0xee'), ('0x2e9', '0xb', '0xfb'), ('0x2ea', '0x3c', '0x3b'), ('0x320', '0xd4', '0xc4')]
++1b7 4 -4 _ZN8indexmap3map4core25IndexMapCore$LT$K$C$V$GT$16swap_remove_full17hc5e77414fb0ad1ddE
++296 9 -4 _rjem_sdallocx
++2e9 9 -4 _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup
++31a 4 -4 _Unwind_Resume
++320 9 -4 _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup
+
+Second root ordinary and auxiliary images, independent ELF walk
+probe plain 0x32ad0 8d44be3fc9c8726872a7ad2ee0b408d6b300ca12daef017bdd1d3b33bc6e117f
+equal outside operands 784 of 784
+resolved 0x1b7 0x39600 _ZN8indexmap3map4core25IndexMapCore$LT$K$C$V$GT$16swap_remove_full17hc5e77414fb0ad1ddE 734
+resolved 0x296 0xc6868 _rjem_sdallocx 152
+resolved 0x2e9 0xc69c8 _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup 20
+resolved 0x31a 0xbdb60 _Unwind_Resume 0
+resolved 0x320 0xc69c8 _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup 20
+saved live report exact except source digest
+rejected all 160 single operand bit mutations
+probe relocs 0x32ae0 cefcce7a6c89e4ce6707d278852211104ca71c8ad0698f87a8ab403f5cc2f214
+equal outside operands 784 of 784
+resolved 0x1b7 0x39610 _ZN8indexmap3map4core25IndexMapCore$LT$K$C$V$GT$16swap_remove_full17hc5e77414fb0ad1ddE 734
+resolved 0x296 0xc6868 _rjem_sdallocx 152
+resolved 0x2e9 0xc69c8 _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup 20
+resolved 0x31a 0xbdb70 _Unwind_Resume 0
+resolved 0x320 0xc69c8 _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup 20
+rejected mixed ELF placements link placement drift
+rejected all 160 single operand bit mutations
+PASS
+
+Primary ordinary image, python3 -B research/work-items/RE-010-node115-agent-expiry-partial/link_controls.py work/plain
+caller 0x32b30 70930a7d3f047e8e002785a7f334b8b5b70d4c74c5c7470009a617be09001359
+field 0x1b7 -> 0x399a0
+rejected 0x1b7 - caller drift
+rejected 0x1b8 - caller drift
+rejected 0x1b9 - caller drift
+rejected 0x1ba - caller drift
+field 0x296 -> 0xc68c8
+rejected 0x296 - caller drift
+rejected 0x297 - caller drift
+rejected 0x298 - caller drift
+rejected 0x299 - caller drift
+field 0x2e9 -> 0xc6a28
+rejected 0x2e9 - caller drift
+rejected 0x2ea - caller drift
+rejected 0x2eb - caller drift
+rejected 0x2ec - caller drift
+field 0x31a -> 0xbdbc0
+rejected 0x31a - caller drift
+rejected 0x31b - caller drift
+rejected 0x31c - caller drift
+rejected 0x31d - caller drift
+field 0x320 -> 0xc6a28
+rejected 0x320 - caller drift
+rejected 0x321 - caller drift
+rejected 0x322 - caller drift
+rejected 0x323 - caller drift
+rejected PLT displacement - unwind PLT
+rejected _Unwind_Resume - unwind symbol
+rejected _rjem_sdallocx - GOT specialization
+rejected _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup - GOT specialization
+rejected RELATIVE addend - GOT binding

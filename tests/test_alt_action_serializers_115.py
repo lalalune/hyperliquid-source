@@ -63,6 +63,48 @@ class ActionSerializers(unittest.TestCase):
         spec.loader.exec_module(links)
         links.native(self.image)
 
+    def test_corrected_build_and_historical_archive_are_independently_bound(self):
+        archive = (PACKET / 'comparison.json').read_bytes()
+        delta = (PACKET / 'order-wire/delta.json.gz').read_bytes()
+        inputs = (archive, self.data, delta)
+        text, data = packet.build_projection(*inputs)
+        rows = json.loads(text)['records']
+        self.assertEqual(packet.measure(self.image, rows, data)['functions'], 4169)
+        self.assertTrue(data.startswith(self.data))
+        self.assertTrue({0x45a5a50, 0x45a76f0, 0x4fef040, 0x4ff0e80} <= {r['start'] for r in rows})
+        for i, original in enumerate(inputs):
+            bad = list(inputs)
+            bad[i] = original[:-1] + bytes([original[-1] ^ 1])
+            with self.subTest(input=i), self.assertRaisesRegex(ValueError, 'evidence differs'):
+                packet.build_projection(*bad)
+        for changed in ((archive.decode(), self.data), (text + ' ', data), (text, data[:-1])):
+            with self.assertRaisesRegex(ValueError, 'corrected evidence differs'):
+                packet.require_corrected(*changed)
+
+    def test_cancel_symbol_ties_use_dispatch_name_and_collection_stride(self):
+        # The selected source spelling can flip even when the 480-byte body is identical.
+        for site, writer, size, call, collection, stride in (
+            (0x2bcf541, 0x25e2390, 480, 135, 0x2276da0, 20),
+            (0x2bcfa2e, 0x25e58e0, 480, 135, 0x2273f30, 16),
+            (0x36b25d1, 0x46c9b70, 480, 135, 0x419bf60, 20),
+            (0x36b4f51, 0x46c9950, 533, 175, 0x419faa0, 20),
+            (0x36b543e, 0x3c25890, 548, 190, 0x41a4110, 16),
+        ):
+            with self.subTest(writer=hex(writer)):
+                name = b'cancelByCloid' if stride == 20 else b'cancel'
+                lea = site - 34
+                self.assertEqual(self.image.at(lea, 3), bytes.fromhex('488d05'))
+                self.assertEqual(self.image.at(self.image.operand(lea, 3), len(name)), name)
+                self.assertEqual(self.image.at(lea + 12, 9),
+                                 bytes.fromhex('48c7442440') + len(name).to_bytes(4, 'little'))
+                self.assertEqual(self.image.ends[writer], writer + size)
+                self.assertEqual(self.image.ends[collection], collection + 935)
+                for src, dst in ((site, writer), (writer + call, collection)):
+                    self.assertEqual(self.image.at(src, 1), b'\xe8')
+                    self.assertEqual(self.image.operand(src, 1), dst)
+                self.assertEqual(self.image.at(collection + 316, 4), bytes.fromhex('4983c4') + bytes([stride]))
+                self.assertEqual(self.image.at(collection + 643, 4), bytes.fromhex('4983c6') + bytes([stride]))
+
     def test_changed_code_and_bounds_are_rejected(self):
         for record in self.records[::25]:
             at = record['source_offset']

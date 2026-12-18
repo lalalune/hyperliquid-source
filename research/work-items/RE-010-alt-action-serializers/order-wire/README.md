@@ -121,3 +121,65 @@ python3 -B "$Q/check.py" "$d/separate"
 python3 -B tests/test_alt_action_serializers_115.py -v
 cargo +1.95.0 test --offline --locked --manifest-path "$C/Cargo.toml"
 ```
+
+## Complete 13-layout check
+
+The source correction blocks the previous `--build` comparison. The
+archived [report](../comparison.json) and [bodies](../bodies.bin)
+remain the exact 4,127-row result from #11502. Building the corrected
+code in all 13 recorded configurations produced 4,169 rows. Relative
+to the archive there are 59 additional candidates, 17 missing
+candidates and 45 changed rows. The independent source body
+archive grows by 19,473 bytes. These differences confer no coverage
+or registration. The 45 retained changes are 40 reference lists and five symbol selections. None changes a retained body. The current 2,210,274 compared bytes (2,001,894 raw-equal) are 4,166 fewer than the historical count. The absent rows include CDepositAction2 at 0x46ab040 and TwapCancelAction at 0x46ac260. They remain historical evidence.
+
+[delta.json.gz](delta.json.gz) records every difference by original VA.
+A null entry removes one row from the **new comparison only**. An
+object supplies a complete new row or just the replacement fields of a
+retained row. The hex suffix stores only newly compiled Rust bytes. Read with gzip -dc.
+The projection verifies the two original SHA-256 values, the delta
+digest and both resulting SHA-256 values. `--build` requires exact
+equality of the freshly emitted ordered JSON and all body bytes with
+that projection. The default replay still checks the historical files.
+The focused tests measure both and reject mutations of each input,
+a stale build, a changed report and truncated code.
+
+[Recorded output](layouts.log) contains the 13 compiler settings and
+input hashes, comparison digests, all per-address changes and negative
+controls. The builds used the same fixed symlink, Cargo flags, harness
+and toolchain as above with fresh target directories. They ran
+sequentially. The saved ET_REL files were read using the unchanged
+post-Cargo object reader in `BUILDS` order. The same `search`, `records`
+and `measure` routines produced the report. To repeat the full check
+use `python3 -B "$P/rebuild.py" --build "$d/all"` in the environment
+above. The 13 builds need roughly 21 GiB of disposable space.
+
+### Reading the differences
+
+The deterministic symbol selected by a local body match can change
+with codegen. In addition to the 533-byte example, three 480-byte
+payloads share a parent body. The focused test checks their tag bytes
+and lengths, both direct call edges, and both stride instructions
+at collection offsets +316 and +643. The [tag arms](../../RE-010-action-serialize-tag-dispatch-115/arms.tsv)
+and [earlier replay](../../RE-005-i3912-tagged-order-arms/README.md)
+give independent labels.
+
+| Caller site | Payload | Collection | Wire tag | Stride |
+| --- | --- | --- | --- | ---: |
+| 0x2bcf541 | 0x25e2390 | 0x2276da0 | cancelByCloid | 20 |
+| 0x2bcfa2e | 0x25e58e0 | 0x2273f30 | cancel | 16 |
+| 0x36b25d1 | 0x46c9b70 | 0x419bf60 | cancelByCloid | 20 |
+
+The full corrected search selects CancelByCloidAction at 0x46c9950,
+in agreement with the node. Both reports select CancelByCloidAction
+for all three 480-byte bodies. Reject this name at 0x25e58e0. The
+six-byte tag and two 16-byte steps agree on CancelAction there.
+The archived report and registry are unchanged.
+
+
+The 321- and 294-byte helpers at 0x50ada00 and 0x50ae5f0 likewise
+match the new short Order field bodies. The actual callers are
+`VoteGlobalAction` at 0x53b881e, 0x53bb98e, 0x53b0ede and 0x53c076e.
+The records alone cannot identify their Rust generic arguments.
+Other incidental symbol and call changes have no inferred semantic
+or ownership effect in this packet.

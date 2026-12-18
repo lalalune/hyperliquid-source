@@ -362,6 +362,15 @@ def make_observations():
                                         EXPECTED_RELOCATION_OFFSETS[0])[0] + 4)
     mutated_slot = rip_referents(mutated_relocation, START)[EXPECTED_RELOCATION_OFFSETS[0]]["slot"]
     assert mutated_slot != original_slot
+    first_relocation = current_relocations[0]
+    try:
+        ops.insert.resolve(ops.insert.Target(), START, bytes(mutated_relocation),
+                           (first_relocation["offset"], first_relocation["kind"],
+                            first_relocation["addend"], first_relocation["symbol"]))
+    except (ValueError, KeyError) as error:
+        relocation_rejection = f"rejected: {type(error).__name__}: {error}"
+    else:
+        raise AssertionError("invalid relocation referent was accepted")
 
     window = registry_record()
     return {
@@ -444,7 +453,8 @@ def make_observations():
             "relocation_referent_mutation": {
                 "original_slot": hex(original_slot),
                 "mutated_slot": hex(mutated_slot),
-                "result": "rejected: changed first RIP displacement resolves away from allocator GOT",
+                "resolver": "ops.insert.resolve on the mutated target body",
+                "result": relocation_rejection,
             },
         },
         "layout_probe": {

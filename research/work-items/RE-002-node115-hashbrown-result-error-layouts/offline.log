@@ -1,0 +1,42 @@
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+493f4f0a0db515f3b708d9f7d0d2c1e7dd330372bf5ee0c90c1cdb84f2b52d8e  research/work-items/RE-002-node115-hashbrown-result-error-layouts/rebuild.py
+985e4554b2f6ba3e2a302453e1409c8dc7dc1f2eb74749650f44b3f8fdd5e0c0  research/work-items/RE-002-node115-hashbrown-result-error-layouts/mixed/probe.rs
+28ac0b73dfc7542cef173ec53fb095a6994bf99c1384c6c789757baad9b37bc2  research/work-items/RE-002-node115-hashbrown-result-error-layouts/tags/probe.rs
+python3 -B research/work-items/RE-002-node115-hashbrown-result-error-layouts/rebuild.py thinlto-surge --prior work/map45/research/work-items --output-dir work/map45/uhproof1
+compiled 22 profiles 1513 functions
+node115-i3929-hse3-14a9480 184 direct 150 168 old misses [11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 53, 71, 75, 147, 156]
+node115-i3929-hse3-187da50 86 direct 53 71 old misses [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 40, 51, 55, 67, 76]
+node115-i3929-hse2-1d94fc0 87 direct 68 69 old misses [47]
+node115-i3929-hse2-1d9b1a0 87 direct 60 69 old misses [5, 6, 7, 8, 9, 10, 11, 12, 47]
+node115-i3929-hse2-1d9dfa0 101 direct 61 79 old misses [7, 8, 9, 10, 11, 16, 17, 18, 19, 20, 21, 23, 25, 26, 27, 28, 29, 30]
+node115-i3929-hse2-1da2940 87 direct 61 70 old misses [5, 6, 7, 8, 9, 10, 11, 12, 47]
+node115-i3929-hse2-1da4a00 198 direct 179 181 old misses [9, 10]
+node115-i3929-hse2-1da4e30 87 direct 60 69 old misses [5, 6, 7, 8, 9, 10, 11, 12, 47]
+node115-i3929-hse-1da7fa0 83 direct 66 67 old misses [6]
+node115-i3929-hse2-22fb120 140 direct 121 122 old misses [82]
+node115-i3929-hse3-2c93c10 125 direct 104 105 old misses [67]
+windows, bytes, prior, direct, corrected, outside, fields, distinct, pooled (11, 1265, 983, 1070, 87, 1045, 55, 10, 1178)
+negative controls 1265 compiler bytes 56 switch bytes 55 redirects
+c6199017d14495e18e03f6fa9a65f909639685a8fb04c17eeda4ede359608190 bodies.bin
+d08b4fa7385aca555013636207e2ef931850707fcff78e9c989b1d45540f8c0f records.json
+f4d259743f3c15a1c4eb24b9525e07b70f759e57ea4398f0cf1439d66527c2b2 trials.tsv
+python3 -B research/work-items/RE-002-node115-hashbrown-result-error-layouts/rebuild.py clean59 --prior work/map45/research/work-items --output-dir work/map45/uhproof2
+compiled 22 profiles 1513 functions
+node115-i3929-hse3-14a9480 184 direct 150 168 old misses [11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 53, 71, 75, 147, 156]
+node115-i3929-hse3-187da50 86 direct 53 71 old misses [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 40, 51, 55, 67, 76]
+node115-i3929-hse2-1d94fc0 87 direct 68 69 old misses [47]
+node115-i3929-hse2-1d9b1a0 87 direct 60 69 old misses [5, 6, 7, 8, 9, 10, 11, 12, 47]
+node115-i3929-hse2-1d9dfa0 101 direct 61 79 old misses [7, 8, 9, 10, 11, 16, 17, 18, 19, 20, 21, 23, 25, 26, 27, 28, 29, 30]
+node115-i3929-hse2-1da2940 87 direct 61 70 old misses [5, 6, 7, 8, 9, 10, 11, 12, 47]
+node115-i3929-hse2-1da4a00 198 direct 179 181 old misses [9, 10]
+node115-i3929-hse2-1da4e30 87 direct 60 69 old misses [5, 6, 7, 8, 9, 10, 11, 12, 47]
+node115-i3929-hse-1da7fa0 83 direct 66 67 old misses [6]
+node115-i3929-hse2-22fb120 140 direct 121 122 old misses [82]
+node115-i3929-hse3-2c93c10 125 direct 104 105 old misses [67]
+windows, bytes, prior, direct, corrected, outside, fields, distinct, pooled (11, 1265, 983, 1070, 87, 1045, 55, 10, 1178)
+negative controls 1265 compiler bytes 56 switch bytes 55 redirects
+c6199017d14495e18e03f6fa9a65f909639685a8fb04c17eeda4ede359608190 bodies.bin
+d08b4fa7385aca555013636207e2ef931850707fcff78e9c989b1d45540f8c0f records.json
+f4d259743f3c15a1c4eb24b9525e07b70f759e57ea4398f0cf1439d66527c2b2 trials.tsv
+cmp work/map45/uhproof{1,2}/records.json && cmp work/map45/uhproof{1,2}/bodies.bin && cmp work/map45/uhproof{1,2}/trials.tsv
+exit 0

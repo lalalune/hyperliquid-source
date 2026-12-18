@@ -1,0 +1,47 @@
+d683f70021730c49f0e7d36a35607805d9c864c4
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+0b732ebe943541606fa3d7c183aa1aa9f97b3cc3c87af2aef63d2a935548e86d  research/work-items/RE-010-node115-agent-json-serialize-partial/body.bin
+1518cccbbd11ca08394d76d8d95828d26d6978c24506bb9df6069632aba6d1c2  research/work-items/RE-010-node115-agent-json-serialize-partial/records.json
+rustc 1.95.0 (59807616e 2026-04-14)
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+6184035bdcdc57fe6d1c91b0d32a594dd558de2764de57d1f0710351cdb79eb0  baseline
+6184035bdcdc57fe6d1c91b0d32a594dd558de2764de57d1f0710351cdb79eb0  build/release/hl_l1s_maser_bin
+.rela.text._ZN15hl_l1s_maser_l113agent_tracker1_98_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$hl_l1s_maser_l1..agent_tracker..MainAgent$GT$9serialize17h683a916e11504654E
+MainAgent 355 9 -4 memcpy
+MainAgent 505 9 -4 _ZN10serde_json5error5Error6syntax17h3379fbf92bb68964E
+MainAgent 563 2 -4 anon.f4812a751325f527b26d2d2080c4cc63.12.llvm.2648684320724488093
+MainAgent 574 9 -4 _RNvNtCsgEmfK2I1SDS_4core9panicking5panic
+MainAgent 686 2 -4 anon.96080014879390acda9975772edc8f76.7.llvm.1708060670959000501
+MainAgent 692 9 -4 _RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow
+MainAgent 699 2 -4 anon.96080014879390acda9975772edc8f76.4.llvm.1708060670959000501
+MainAgent 705 9 -4 _RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_sub_overflow
+.rela.text._ZN15hl_l1s_maser_l113agent_tracker1_99_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$hl_l1s_maser_l1..agent_tracker..ExtraAgent$GT$9serialize17h3cc8048c0a3c51c8E
+ExtraAgent 424 9 -4 memcpy
+ExtraAgent 523 9 -4 _ZN10serde_json5error5Error6syntax17h3379fbf92bb68964E
+ExtraAgent 627 2 -4 anon.f4812a751325f527b26d2d2080c4cc63.12.llvm.2648684320724488093
+ExtraAgent 638 9 -4 _RNvNtCsgEmfK2I1SDS_4core9panicking5panic
+ExtraAgent 750 2 -4 anon.96080014879390acda9975772edc8f76.7.llvm.1708060670959000501
+ExtraAgent 756 9 -4 _RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow
+ExtraAgent 763 2 -4 anon.96080014879390acda9975772edc8f76.4.llvm.1708060670959000501
+ExtraAgent 769 9 -4 _RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_sub_overflow
+MainAgent rebuilt 1f3b5743b020bbf2e1bd5bc7c4675daed33281726575e7406b5c7ba0f75f300a raw differences from body.bin [94, 136, 356, 506, 556, 564, 575, 687, 693, 700, 706]
+ExtraAgent rebuilt 5298e9ef2953ef105e2c103543322bbe15b5ae6b0cfaac59aa5207cbadb9575f raw differences from body.bin [100, 160, 161, 201, 425, 524, 620, 621, 628, 639, 751, 757, 764, 770]
+literal displacement change -32
+got displacement change 512
+location displacement change 512
+{"ExtraAgent": {"diff_lines": 20, "diff_lines_branch_labels_masked": 16, "rebuild_bytes": 773, "rebuild_insns": 192, "target_bytes": 773, "target_insns": 192}, "MainAgent": {"diff_lines": 57, "diff_lines_branch_labels_masked": 11, "rebuild_bytes": 709, "rebuild_insns": 174, "target_bytes": 709, "target_insns": 173}}
+
+[1/1] test_l1_shared_agent_json_serialize_partial_115.py
+test_entry_anchors_and_corruptions (test_l1_shared_agent_json_serialize_partial_115.AgentJsonSerializePartial115Tests.test_entry_anchors_and_corruptions) ... ok
+test_link_fields_and_snapshot_corruption (test_l1_shared_agent_json_serialize_partial_115.AgentJsonSerializePartial115Tests.test_link_fields_and_snapshot_corruption) ... ok
+test_manifest_binds_packet (test_l1_shared_agent_json_serialize_partial_115.AgentJsonSerializePartial115Tests.test_manifest_binds_packet) ... ok
+test_only_rebuilt_probe_registered (test_l1_shared_agent_json_serialize_partial_115.AgentJsonSerializePartial115Tests.test_only_rebuilt_probe_registered) ... ok
+test_packet_replays (test_l1_shared_agent_json_serialize_partial_115.AgentJsonSerializePartial115Tests.test_packet_replays) ... ok
+test_records_are_partial (test_l1_shared_agent_json_serialize_partial_115.AgentJsonSerializePartial115Tests.test_records_are_partial) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 129.916s
+
+OK
+
+Isolated unittest discovery: 1 files attempted; 0 failed.

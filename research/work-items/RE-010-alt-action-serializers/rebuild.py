@@ -7,6 +7,7 @@ Without arguments: replay bodies.bin and comparison.json against the target.
 import argparse
 import collections
 from concurrent.futures import ThreadPoolExecutor
+import gzip
 import importlib.util
 import json
 import os
@@ -381,6 +382,33 @@ def register(image, stored):
     return len(added), sum(w['end'] - w['start'] for w in added)
 
 
+def require_corrected(text, data):
+    require(digest(text.encode()) == 'efed573b0fb7129884cfe07157bd27ebbb30188e46eaed99373c636ac7949878' and
+            digest(data) == '7b2b153fcbc756a1bf71ca872f33c118173cc6d488160174304f2709303ef249', 'corrected evidence differs')
+
+
+def build_projection(archive, bodies, delta):
+    """Replay the exact post-#11502 serializer correction without replacing the recorded witnesses."""
+    require(digest(archive) == '250123f56244dd94c00a882bb4135c7c326d79540308b78932913c22567f2208' and
+            digest(bodies) == '835593cf48c2a8498ffbd85660a1592aa1d29e88d677c557b1f3be810a4f48e3',
+            'historical evidence differs')
+    require(digest(delta) == '339ca6f0b94a98fecbe9153a669f718308c01657cd27cd7c2ec8217df05c37b5', 'order wire evidence differs')
+    document = json.loads(archive)
+    edits = json.loads(gzip.decompress(delta))
+    by_start = {r['start']: r for r in document['records']}
+    for address, fields in edits['records'].items():
+        start = int(address, 16)
+        if fields is None:
+            del by_start[start]
+        else:
+            by_start.setdefault(start, {}).update(fields)
+    document['records'] = [by_start[a] for a in sorted(by_start)]
+    text = json.dumps(document, separators=(',', ':')) + '\n'
+    data = bodies + bytes.fromhex(edits['append'])
+    require_corrected(text, data)
+    return text, data
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--build', type=Path, metavar='DIR')
@@ -396,7 +424,10 @@ def main():
             document.write_text(text)
             bodies.write_bytes(data)
         else:
-            require(document.read_text() == text and bodies.read_bytes() == data, 'build differs from stored result')
+            delta = (HERE / 'order-wire/delta.json.gz').read_bytes()
+            expected = build_projection(document.read_bytes(), bodies.read_bytes(), delta)
+            require((text, data) == expected, 'build differs from corrected result')
+            print('corrected', json.dumps(measure(image, found, data)))
     stored = json.loads(document.read_text())['records']
     print(json.dumps(measure(image, stored, bodies.read_bytes())))
     if args.write:

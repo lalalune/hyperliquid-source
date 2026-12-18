@@ -1,0 +1,29 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+Python 3.14.10 pyelftools 0.33 Capstone 5.0.7
+GNU readelf (GNU Binutils) 2.47
+Two clean builds C and D produced identical ThinLTO objects, combined objects and inputs.json
+bytes 1.11.1 multi 9 hashes of length 1253
+put_i8 length 74
+bytes 1.11.1 single 9 hashes of length 1245
+bytes 1.12.1 multi 9 hashes of length 1253
+put_i8 length 74
+bytes 1.12.1 single 9 hashes of length 1245
+bytes 1.12.2 multi 9 hashes of length 1213
+put_i8 length 47
+bytes 1.12.2 single 9 hashes of length 1228
+Confirmed 16 helper comparisons at 13 sites
+EIP-4844 stays excluded. Compiler length 1253 versus 1232 1254 1386 1386
+0x16d8c50 ACCESS_ONE 1130 of 1253 raw, 34 unresolved fields
+0x174bed0 DYNAMIC_TWO 1125 of 1253 raw, 34 unresolved fields
+0x1768190 AUTHORIZED_THREE 1129 of 1253 raw, 34 unresolved fields
+0x1769d00 DYNAMIC_FOUR 1129 of 1253 raw, 34 unresolved fields
+0x29886c0 ACCESS_FIVE 1121 of 1253 raw, 34 unresolved fields
+0x2988bb0 DYNAMIC_FIVE 1121 of 1253 raw, 34 unresolved fields
+0x4e2c7a0 ACCESS_SIX 1123 of 1253 raw, 34 unresolved fields
+0x59fb820 DYNAMIC_SEVEN 1147 of 1253 raw, 34 unresolved fields
+Raw agreement 9025 of 10024
+Compared 45 slots on each of seven BufMut tables. Same-size FDEs 18
+Rejected 8936 literal mutations, 272 field omissions, eight shifts and 24 wrong transaction types
+bodies.bin cfc166830597e02dd1850b70bbc645968699e9d8af2658117786a38bdc95a593
+records.json 76f337f3d02039bdc01e0c653be869c65741a18d4bc40af7ddee5597b9f52455
+local.json 3952321130d2912875f3d5566c1b3f88da5a7d0eae9d91deee13df90b8a96d4d

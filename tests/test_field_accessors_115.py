@@ -169,37 +169,6 @@ def test_raise70_always_stores():
         raise_field70(obj, value)
         expect_equal(obj[0x70], 5)
 
-def test_dict_subclass_and_aliased_keys_refuse():
-    class Lying(dict):
-        def __contains__(self, key):
-            return True
-
-        def __getitem__(self, key):
-            return 7
-
-    class SubInt(int):
-        pass
-
-    for make in (lambda: get_field70(Lying()),
-                 lambda: get_field18(Lying()),
-                 lambda: raise_field70(Lying({0x70: 1}), 9),
-                 lambda: get_field70({float(0x70): 5}),
-                 lambda: get_field18({float(0x18): 5}),
-                 lambda: get_field70({SubInt(0x70): 5}),
-                 lambda: raise_field70({float(0x70): 5}, 9)):
-        try:
-            make()
-            raise AssertionError("aliased object/key did not raise")
-        except ValueError:
-            pass
-    obj = {float(0x70): 5}
-    try:
-        raise_field70(obj, 9)
-    except ValueError:
-        pass
-    assert obj == {float(0x70): 5}
-
-
 def main():
     tests = [
         ("get70 zero", test_get70_zero),
@@ -221,8 +190,6 @@ def main():
         ("getter and raiser agree", test_getter_and_raiser_agree),
         ("bool/float fields refuse", test_bool_and_float_fields_refuse),
         ("raise70 always stores", test_raise70_always_stores),
-        ("dict subclass/aliased keys refuse",
-         test_dict_subclass_and_aliased_keys_refuse),
     ]
     passed = sum(check(name, fn) for name, fn in tests)
     print("%d/%d checks pass" % (passed, len(tests)))

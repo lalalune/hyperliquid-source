@@ -359,6 +359,25 @@ class AddressSetModels(unittest.TestCase):
         with self.assertRaises(ValueError):
             packet.probe_insert([129] + [255] * 15, [None] * 16, key, 0, 1)
 
+    def test_exact_int_inputs_rejected_for_subclasses(self):
+        class _Invented(int):
+            def __new__(cls, real, invented):
+                obj = int.__new__(cls, real); obj.invented = invented; return obj
+            def __and__(self, mask):
+                return self.invented
+        # A subclass whose __and__ invents the rehash bit / bucket mask
+        # must not be read as a native byte/mask/count.
+        with self.assertRaises(ValueError):
+            packet.mark_rehash_control(_Invented(0, 0x80))
+        with self.assertRaises(ValueError):
+            packet.capacity(_Invented(7, 0))
+        with self.assertRaises(ValueError):
+            packet.reserve_choice(7, _Invented(0, 0), 1)
+        with self.assertRaises(ValueError):
+            packet.new_bucket_count(_Invented(4, 0))
+        with self.assertRaises(ValueError):
+            packet.mark_rehash_control(True)
+
 
 if __name__ == "__main__":
     unittest.main()
