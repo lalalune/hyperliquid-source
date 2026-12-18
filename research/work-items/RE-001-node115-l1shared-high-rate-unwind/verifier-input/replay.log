@@ -1,0 +1,44 @@
+c873099191276a8f6e2d33414dc2fb8c9ccd18a6
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+0980f6442245508e9947c8c77a94be496e44f1f13cc28ca5e9d0401b12332775  tools/byte_progress.py
+RE-001-node115-l1shared-high-rate-unwind
+50ac39c81f59aac0e80ab1de83bad3276f384bb679b0a1aa18900d0940fce2e8  records.old
+Node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Two isolated builds: identical complete ELF and comparison records
+0x50d8a20..0x50d8b48: code qualified; CIE exact; CFI exact; FDE exact outside two bound address fields; header bound
+0x51f5840..0x51f5965: code qualified; CIE exact; CFI exact; FDE exact outside two bound address fields; header bound
+0x53d4ce0..0x53d4e08: code qualified; CIE exact; CFI exact; FDE exact outside two bound address fields; header bound
+0x5960b20..0x5960c45: code qualified; CIE exact; CFI exact; FDE exact outside two bound address fields; header bound
+Rejected 32 mutations; no captured or rebuilt executable run
+ac4af46fd461b9e7c4e2bd9b423377c4aa193b331f259f3d29f5fe2f731c3a83  research/work-items/RE-001-node115-l1shared-high-rate-unwind/records.json
+RE-001-node115-l1shared-high-float-unwind
+88b733f025f6a9f8d3f914cd9b4af59faae474cb2dea52ffb7faa5ee6bfeeb2e  records.old
+Node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Two identical complete ELFs and records; immediate code references revalidated
+0x44db400..0x44db528: CIE and CFI exact; FDE exact outside bound address fields; header bound
+0x46dc810..0x46dc88f: CIE and CFI exact; FDE exact outside bound address fields; header bound
+Rejected 16 unwind mutations and 28 code/reference mutations
+No captured or rebuilt executable run; no new window or gate credit
+95d14009fc727fec42546d9cc5fb9466d51179a9c066030b25b933f32e942e63  research/work-items/RE-001-node115-l1shared-high-float-unwind/records.json
+
+[1/2] test_l1_shared_high_float_unwind_115.py
+test_every_unmasked_fde_byte_and_cie_byte (test_l1_shared_high_float_unwind_115.FloatUnwind.test_every_unmasked_fde_byte_and_cie_byte) ... ok
+test_target_and_saved_rebuild (test_l1_shared_high_float_unwind_115.FloatUnwind.test_target_and_saved_rebuild) ... ok
+test_wrong_header_binding_and_start (test_l1_shared_high_float_unwind_115.FloatUnwind.test_wrong_header_binding_and_start) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.845s
+
+OK
+
+[2/2] test_l1_shared_high_rate_unwind_115.py
+test_every_unmasked_fde_byte_and_cie_byte (test_l1_shared_high_rate_unwind_115.RateUnwind.test_every_unmasked_fde_byte_and_cie_byte) ... ok
+test_target_and_saved_rebuild (test_l1_shared_high_rate_unwind_115.RateUnwind.test_target_and_saved_rebuild) ... ok
+test_wrong_header_binding_and_start (test_l1_shared_high_rate_unwind_115.RateUnwind.test_wrong_header_binding_and_start) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 1.515s
+
+OK
+
+Isolated unittest discovery: 2 files attempted; 0 failed.
