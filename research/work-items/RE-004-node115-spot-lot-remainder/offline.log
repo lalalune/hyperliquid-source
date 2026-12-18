@@ -1,0 +1,42 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+3.12.3 5.0.7 0.33
+647443fec543fde7d6e4403762e3615885872432b33f436203c9e83c043b098b  src/node115-risk-spot-hold-reserve/Cargo.toml
+560f2851736a6f53e0fe60aa25e3599c895cc89f4a2b511d53683454186e29b4  src/node115-risk-spot-hold-reserve/Cargo.lock
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+0c9f4b0910de5450fe502c2578a17eb2083891c37ee43b1b4a08df9a8fa2d4c7  research/work-items/RE-010-node115-system-full-balance-identity/harness/Cargo.toml
+4930944e94f9c65278e1105dd499a20b97d5c4f0f96d2b31d492aac4733274f8  research/work-items/RE-010-node115-system-full-balance-identity/harness/Cargo.lock
+5934a08abda655804b7f46948a241e7ca68c65710fd2da21084892cf57b13388  research/work-items/RE-010-node115-system-full-balance-identity/harness/bin/Cargo.toml
+04dd9d89a11559a5ad4da58b3e3a764b5df5e8d10f59101ce8118173f90c59ff  research/work-items/RE-010-node115-system-full-balance-identity/harness/l1/Cargo.toml
+902b605dc883f87b0866475bc5303591651990d98146a865673b060a11b7ca4f  research/work-items/RE-010-node115-system-full-balance-identity/harness/l1/src/lib.rs
+ec6bd97438585c9b137993a022887dabb9d0556bac1214d8682588b6448c5187  research/work-items/RE-004-node115-perp-twap-trigger/census.py
+8b2de96fd3dbe4d610e640e3e0152b8b5013b18afe04211c39252eed4219fc0e  probe.rs
+
+running 3 tests
+test tests::exact_and_partial_units ... ok
+test tests::missing_account_and_token ... ok
+test tests::pair_before_zero_unit - should panic ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+bodies.bin 167c65d0e77476659ff8ce818b902b7b7d2f75dedaf5d2dca4f210206dea63fd
+census.json 532dc605779b0299d8c48b747173e4cd0f9acfa43899f1cffb51a43466d74247
+RE-004 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 0x38bdbe0..0x38bddee two builds agree
+bytes 526
+raw_equal_bytes 480
+relocation_bytes 48
+non_relocation_difference_offsets []
+instructions 149
+callers [{'site': 47307570, 'start': 47306880, 'end': 47311450, 'raw': 'ff1578a57c03'}, {'site': 85481917, 'start': 85481216, 'end': 85485208, 'raw': 'ff15ed263601'}, {'site': 85485917, 'start': 85485216, 'end': 85489208, 'raw': 'ff154d173601'}]
+linked 0x4716cc0 191 / 205 raw equal
+linked 0x45584b0 289 / 289 raw equal
+linked 0x3d25c00 50 / 50 raw equal
+linked 0x3ced300 90 / 102 raw equal
+linked 0x3c4c590 90 / 102 raw equal
+Rejected 526 bit flips and 12 shifted destinations
+CIE and CFI agree, no LSDA. FE key rejected, length 542
