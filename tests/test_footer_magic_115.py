@@ -162,3 +162,23 @@ def test_native_width_exactness():
         except ValueError:
             continue
         raise AssertionError("no ValueError for %r" % (pair,))
+
+
+def test_build_footer_handles_must_be_exact_pairs():
+    # Splatting alone would accept a bytes handle as its two byte
+    # values (b"\x10\x20" -> offset 16, size 32) or a dict as its
+    # two keys, silently inventing handle fields; a non-iterable
+    # crashed TypeError instead of the ValueError used elsewhere.
+    for handle in (b"\x10\x20", bytearray([16, 32]), {16: "x", 32: "y"},
+                   5, (0, 0, 0), (0,), "ab"):
+        for args in ((0, 0, BLOCK_CURRENT, handle, (0, 0)),
+                     (0, 0, BLOCK_CURRENT, (0, 0), handle),
+                     (3, 2, BLOCK_CURRENT, handle, (0, 0))):
+            try:
+                build_footer(*args)
+            except ValueError:
+                continue
+            raise AssertionError("no ValueError for %r" % (args,))
+    # Exact list pairs still build the same footer as tuples.
+    assert (build_footer(0, 0, BLOCK_CURRENT, [0x10, 0x20], [0, 0])
+            == build_footer(0, 0, BLOCK_CURRENT, (0x10, 0x20), (0, 0)))
