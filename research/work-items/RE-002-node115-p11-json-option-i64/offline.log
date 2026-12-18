@@ -1,0 +1,23 @@
+$ rustc +1.95.0 -V; cargo +1.95.0 -V
+rustc 1.95.0 (59807616e 2026-04-14)
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+$ sha256sum artifacts/node/115/hl-node
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+$ python3 research/work-items/RE-002-node115-p11-json-option-i64/rebuild.py --build $TMPDIR/pb --write   (clean build)
+compiled functions 334 matched FDEs 8
+{"functions": 8, "bytes": 3438, "raw_equal": 3140, "checked_literals": 8, "callee_extent_equal": 45, "callee_extent_differs": 1, "negative_controls_failed_as_expected": 16, "distinct_bodies": 2}
+registered functions, bytes: 8 3438
+$ python3 research/work-items/RE-002-node115-p11-json-option-i64/rebuild.py --build $TMPDIR/pb2   (second clean build, must reproduce the stored result)
+compiled functions 334 matched FDEs 8
+build reproduces the stored result
+{"functions": 8, "bytes": 3438, "raw_equal": 3140, "checked_literals": 8, "callee_extent_equal": 45, "callee_extent_differs": 1, "negative_controls_failed_as_expected": 16, "distinct_bodies": 2}
+(the replay adds two negative controls per window: one flipped byte outside relocations, and the target start shifted by one; both must fail)
+$ python3 research/work-items/RE-002-node115-p11-json-option-i64/rebuild.py   (replay from committed files)
+{"functions": 8, "bytes": 3438, "raw_equal": 3140, "checked_literals": 8, "callee_extent_equal": 45, "callee_extent_differs": 1, "negative_controls_failed_as_expected": 16, "distinct_bodies": 2}
+$ negative result: normalized diff line counts of probe bodies against 0x25a1400 (2 = identical, header only); scratch probe build of the same harness/a/src/lib.rs, not rerun by rebuild.py
+Option<U> 2
+Option<UA> (derived Serialize) 44
+Option<u64> differs (354 bytes, quadword tag compare)
+Option<usize> 90
+$ python3 tools/byte_window_overlaps.py
+(no output)

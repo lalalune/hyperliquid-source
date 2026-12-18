@@ -1,0 +1,62 @@
+{
+ "schema_version": 1,
+ "issue": 11390,
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "rule": "A window belongs to the crate that defines the function item its rebuilt body instantiates, as the packet records it (mangled symbol or function name). Closures and callee types inlined into a library generic do not change the owner. Same rule as the 38 registered rust-alloc windows with inlined crate closures.",
+ "corrections": [
+  {
+   "start": "0x3da3970",
+   "end": "0x3da3aa4",
+   "id": "node115-i3917-bridge-map-entry-3da3970",
+   "allocation": "bridge",
+   "dependency": "rust-alloc",
+   "function": "<Vec<T, A> as Drop>::drop",
+   "proof": {
+    "file": "research/work-items/RE-002-node115-alloc-owner-corrections-3/symbols.txt",
+    "quote": "_ZN70_$LT$alloc..vec..Vec$LT$T$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop"
+   }
+  },
+  {
+   "start": "0x3da77d0",
+   "end": "0x3da78f4",
+   "id": "node115-i3917-bridge-map-entry-3da77d0",
+   "allocation": "bridge",
+   "dependency": "rust-alloc",
+   "function": "<Vec<T, A> as Drop>::drop",
+   "proof": {
+    "file": "research/work-items/RE-002-node115-alloc-owner-corrections-3/symbols.txt",
+    "quote": "_ZN70_$LT$alloc..vec..Vec$LT$T$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop"
+   }
+  },
+  {
+   "start": "0x451db50",
+   "end": "0x451dcf9",
+   "id": "node115-i3914-l1-shared-votes-451db50",
+   "allocation": "l1-shared",
+   "dependency": "rust-alloc",
+   "function": "BTreeSet::from_iter",
+   "proof": {
+    "file": "research/work-items/RE-010-node115-signature-votes-identity/verify.py",
+    "quote": "\"address_set\": (0x451db50, 0x451dcf9, [\"BTreeSet\", \"9from_iter\"]"
+   }
+  },
+  {
+   "start": "0x4557cc0",
+   "end": "0x4557fa3",
+   "id": "node115-i3917-bridge-map-removal-4557cc0",
+   "allocation": "bridge",
+   "dependency": "rust-alloc",
+   "function": "VecDeque::binary_search_by",
+   "proof": {
+    "file": "research/work-items/RE-002-node115-alloc-owner-corrections-3/symbols.txt",
+    "quote": "_ZN5alloc11collections9vec_deque21VecDeque$LT$T$C$A$GT$16binary_search_by"
+   }
+  }
+ ],
+ "held": [
+  {
+   "start": "0x2706500",
+   "why": "vec IntoIter::try_fold is recorded, but the abci batch-fold packet (tests/test_abci_batch_fold_115.py) asserts this window first-party; owner disputed, left to the abci lane"
+  }
+ ]
+}

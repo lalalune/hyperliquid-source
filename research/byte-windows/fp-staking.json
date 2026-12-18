@@ -24813,33 +24813,6 @@
       }
     },
     {
-      "id": "node115-state-json-readers-1eb6b60",
-      "label": "<&mut serde_json::de::Deserializer<serde_json::read::StrRead> as serde_core::de::Deserializer>::deserialize_struct::<<alt_state_decode::EpochTracker<_> as serde_core::de::Deseriali (0x1eb6b60)",
-      "component": "staking",
-      "target": "node115",
-      "start": 32205664,
-      "end": 32212160,
-      "target_body_sha256": "bc0bd726e21cc061718596353f043e23a7d4efacacd27e8eb9700109508f4614",
-      "source": {
-        "path": "research/work-items/RE-001-node115-state-json-readers/bodies.bin",
-        "encoding": "binary",
-        "offset": 6726,
-        "length": 6496,
-        "body_sha256": "1e9c2f41ffca73190d27b1067f7c527c157d1a138a2d55d6436451735e44fd30"
-      },
-      "source_kind": "first-party clean-room rebuild",
-      "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
-      "evidence": "research/work-items/RE-001-node115-state-json-readers/census.json",
-      "relocations": {
-        "path": "research/work-items/RE-001-node115-state-json-readers/census.json",
-        "pointer": [
-          "windows",
-          5,
-          "relocations"
-        ]
-      }
-    },
-    {
       "id": "node115-staking-is-foundation-signer-3c3a3f0",
       "label": "staking is_foundation_signer (0x3c3a3f0)",
       "component": "staking",
@@ -25269,6 +25242,60 @@
         "pointer": [
           "records",
           0,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-state-json-readers-1eb6b60",
+      "label": "<&mut serde_json::de::Deserializer<serde_json::read::StrRead> as serde_core::de::Deserializer>::deserialize_struct::<<alt_state_decode::EpochTracker<_> as serde_core::de::Deseriali (0x1eb6b60)",
+      "component": "staking",
+      "target": "node115",
+      "start": 32205664,
+      "end": 32212160,
+      "target_body_sha256": "bc0bd726e21cc061718596353f043e23a7d4efacacd27e8eb9700109508f4614",
+      "source": {
+        "path": "research/work-items/RE-001-node115-state-json-readers/bodies.bin",
+        "encoding": "binary",
+        "offset": 6981,
+        "length": 6496,
+        "body_sha256": "1e9c2f41ffca73190d27b1067f7c527c157d1a138a2d55d6436451735e44fd30"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
+      "evidence": "research/work-items/RE-001-node115-state-json-readers/census.json",
+      "relocations": {
+        "path": "research/work-items/RE-001-node115-state-json-readers/census.json",
+        "pointer": [
+          "windows",
+          8,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-state-json-readers-1f97ac0",
+      "label": "<&mut serde_json::de::Deserializer<serde_json::read::StrRead> as serde_core::de::Deserializer>::deserialize_struct::<<alt_state_decode::CValidatorStakes as serde_core::de::Deserial (0x1f97ac0)",
+      "component": "staking",
+      "target": "node115",
+      "start": 33127104,
+      "end": 33131829,
+      "target_body_sha256": "83419cbe7ea3175059699e022233cfdb0dc41e7518127c314598001df4455901",
+      "source": {
+        "path": "research/work-items/RE-001-node115-state-json-readers/bodies.bin",
+        "encoding": "binary",
+        "offset": 39657,
+        "length": 4725,
+        "body_sha256": "fb3f6115d580b809dde66f11fde2e60d71bbc4c9db8e5f9f9fd78cfffab414b8"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
+      "evidence": "research/work-items/RE-001-node115-state-json-readers/census.json",
+      "relocations": {
+        "path": "research/work-items/RE-001-node115-state-json-readers/census.json",
+        "pointer": [
+          "windows",
+          14,
           "relocations"
         ]
       }
