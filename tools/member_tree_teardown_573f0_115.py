@@ -15,8 +15,13 @@ depth d uses the idiom of frame level d mod 9.
 
 Nodes are dicts: {"next": id or None, "child": id or None,
 "string": (text, heap_capacity or None)} where heap_capacity None means
-the string is in short form. teardown returns the operation list; the
-binary keeps no visited set, so a cyclic graph raises instead of
+the string is in short form. The root and the +0x10/+0x18 links are
+pointer qwords, read as in the recursive-teardown sibling model
+(0x5f53f50): an exact-integer spelling is masked to 64 bits (a wide
+zero is the null link), an exact-string token passes through, and
+anything else (bool, float, int subclass) is refused rather than
+aliasing the address it equals. Node-map keys are read the same way.
+teardown returns the operation list; the binary keeps no visited set, so a cyclic graph raises instead of
 looping (the binary would not terminate either).
 """
 
@@ -32,6 +37,34 @@ def _qword(name, value):
     if type(value) is not int:
         raise ValueError("%s is not a qword: %r" % (name, value))
     return value & MASK64
+
+
+def _ptr(value, name="pointer"):
+    # Pointer slots are qwords: an exact-integer spelling reads masked
+    # (a wide zero is null); an exact-string token passes through
+    # unchanged. Anything else is refused rather than read blind: a
+    # bool/float spelling would alias the integer address it equals,
+    # and an int subclass would be masked through its own __and__ (a
+    # dangling pointer could report qword zero and be skipped as
+    # null). Same reading as recursive_teardown_115 (0x5f53f50).
+    if value is None or type(value) is str:
+        return value
+    if type(value) is int:
+        masked = value & MASK64
+        return masked if masked else None
+    raise ValueError("%s is not a pointer value: %r" % (name, value))
+
+
+def _masked_map(mapping):
+    if type(mapping) is not dict:
+        raise ValueError("nodes is not a map: %r" % (mapping,))
+    out = {}
+    for key, value in mapping.items():
+        masked = _ptr(key, "node address")
+        if masked in out:
+            raise ValueError("nodes keys collide at %r" % (masked,))
+        out[masked] = value
+    return out
 
 
 def _idiom(depth):
@@ -59,15 +92,11 @@ def _destroy_node(node_id, node, depth, ops):
 
 def _destroy_chain(head_id, nodes, depth, ops, seen):
     """Destroy a +0x10 sibling chain at absolute depth `depth`."""
-    cur = head_id
+    cur = _ptr(head_id, "chain head")
     while cur is not None:
-        try:
-            known = cur in nodes
-        except TypeError:
-            raise ValueError("node id is not hashable: %r" % (cur,))
         if cur in seen:
             raise ValueError(f"cyclic or shared graph at node {cur!r}")
-        if not known:
+        if cur not in nodes:
             raise ValueError("missing node %r" % (cur,))
         node = nodes[cur]
         if type(node) is not dict or set(node) != {"next", "child",
@@ -75,18 +104,18 @@ def _destroy_chain(head_id, nodes, depth, ops, seen):
                 type(key) is not str for key in node):
             raise ValueError("node is not an exact map: %r" % (node,))
         seen.add(cur)
-        if node["child"] is not None:
-            _destroy_chain(node["child"], nodes, depth + 1, ops, seen)
+        child = _ptr(node["child"], "child pointer")
+        if child is not None:
+            _destroy_chain(child, nodes, depth + 1, ops, seen)
         _destroy_node(cur, node, depth, ops)
-        cur = node["next"]
+        cur = _ptr(node["next"], "next pointer")
 
 
 def teardown(root_id, nodes):
     """Destroy the tree rooted at `root_id`; return the operation list."""
     ops = []
-    if type(nodes) is not dict:
-        raise ValueError("nodes is not a map: %r" % (nodes,))
-    if root_id is None:
+    nodes = _masked_map(nodes)
+    if _ptr(root_id, "chain head") is None:
         return ops
     _destroy_chain(root_id, nodes, 0, ops, set())
     return ops
