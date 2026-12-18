@@ -48,13 +48,13 @@ These inventory counts describe available work, not completed components.
 | Components fully built | 23/23 | 100.00% |
 | Components with full behavioral validation | 23/23 | 100.00% |
 | Components with full code/data identity | 1/23 | 4.35% |
-| Target .text bytes compared | 63,178,943/83,719,936 | 75.46463% |
-| Target .text bytes raw-equal | 60,655,647/83,719,936 | 72.45066% |
-| Target .text bytes relocation-qualified | 63,041,476/83,719,936 | 75.30044% |
-| Whole-ELF bytes compared | 63,178,943/105,896,032 | 59.66129% |
-| Whole-ELF bytes raw-equal | 60,655,647/105,896,032 | 57.27849% |
+| Target .text bytes compared | 63,177,434/83,719,936 | 75.46283% |
+| Target .text bytes raw-equal | 60,654,366/83,719,936 | 72.44913% |
+| Target .text bytes relocation-qualified | 63,039,967/83,719,936 | 75.29863% |
+| Whole-ELF bytes compared | 63,177,434/105,896,032 | 59.65987% |
+| Whole-ELF bytes raw-equal | 60,654,366/105,896,032 | 57.27728% |
 | First-party .text bytes compared | 16,969,980/83,719,936 | 20.26994% |
-| Indexed unwind starts with a comparison window at the same address | 121,255/135,313 | 89.61075% |
+| Indexed unwind starts with a comparison window at the same address | 121,246/135,313 | 89.60410% |
 | Component work areas with registered Rust paths | 23/23 | 100.00% |
 | Active `src/` Rust areas registered in `components.json` | 372/372 | 100.00% |
 | Research work items with top-level `MANIFEST.sha256`/`manifest.sha256` | 9,936/10,064 | 98.73% |
@@ -83,7 +83,7 @@ reconstruction. Published artifacts and bitcode alone do not prove a source buil
 | node115 | rust-core | 6,703,239/6,881,029 (97.42%) | 9,806/18,943 (51.77%) | 18,796/18,943 (99.22%) |
 | node115 | rust-std | 503,654/523,522 (96.20%) | 609/1,273 (47.84%) | 1,264/1,273 (99.29%) |
 | node115 | socket2 | 454/454 (100.00%) | 2/2 (100.00%) | 2/2 (100.00%) |
-| node115 | vendored-crates | 24,140,423/25,379,533 (95.12%) | 36,510/58,327 (62.60%) | 58,126/58,327 (99.66%) |
+| node115 | vendored-crates | 24,139,142/25,378,024 (95.12%) | 36,510/58,318 (62.61%) | 58,117/58,318 (99.66%) |
 | node115 | zstandard | 2,418/2,418 (100.00%) | 2/2 (100.00%) | 2/2 (100.00%) |
 
 ### Unmatched candidates with different extents
@@ -107,9 +107,9 @@ Both complete source and target extents are authenticated. These candidates have
 
 ## Full target coverage
 
-Compared .text: 63,178,943/83,719,936 bytes (75.46463%). Raw-equal positions: 60,655,647/83,719,936 (72.45066%). Whole ELF reproduced: no.
+Compared .text: 63,177,434/83,719,936 bytes (75.46283%). Raw-equal positions: 60,654,366/83,719,936 (72.44913%). Whole ELF reproduced: no.
 
-Of 135,313 node #115 unwind-index entries, 121,255 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 18 compared windows that start elsewhere; their 63,187 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
+Of 135,313 node #115 unwind-index entries, 121,246 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 18 compared windows that start elsewhere; their 63,187 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
 | Whole ELF bytes | .text bytes | Other executable bytes | Allocated data/metadata bytes | Zero-fill bytes |
 | ---: | ---: | ---: | ---: | ---: |
@@ -116370,9 +116370,6 @@ Of 135,313 node #115 unwind-index entries, 121,255 start at the address of a com
 | [serde_core Option<HashMap<_, _>>::deserialize [one of 2 equal instances] (0x22a54d0)](../research/work-items/RE-011-i3922-evm-rpc-server-macro/records.json) | `0x22a54d0..0x22a564a` | published-crate rebuild | 362/378 (95.77%) |
 | [serde_core Option<HashMap<_, _>>::deserialize [one of 2 equal instances] (0x22a9ef0)](../research/work-items/RE-011-i3922-evm-rpc-server-macro/records.json) | `0x22a9ef0..0x22aa06a` | published-crate rebuild | 362/378 (95.77%) |
 | [drop <Log> (0x230bfa0)](../research/work-items/RE-011-i3922-evm-rpc-server-macro/records.json) | `0x230bfa0..0x230bfda` | published-crate rebuild | 54/58 (93.10%) |
-| [<&mut Serializer<&mut BoundedWriter> as Serializer>::collect_seq::<&Vec<AccessListItem>> [one of 2 equal instances] (0x2546170)](../research/work-items/RE-011-i3922-evm-rpc-server-macro/records.json) | `0x2546170..0x254623f` | published-crate rebuild | 171/207 (82.61%) |
-| [<&mut Serializer<&mut BoundedWriter> as Serializer>::collect_seq::<&Vec<Transaction>> (0x255bc60)](../research/work-items/RE-011-i3922-evm-rpc-server-macro/records.json) | `0x255bc60..0x255bd35` | published-crate rebuild | 177/213 (83.10%) |
-| [<&mut Serializer<&mut BoundedWriter> as Serializer>::collect_seq::<&Vec<AccessListItem>> [one of 2 equal instances] (0x25777e0)](../research/work-items/RE-011-i3922-evm-rpc-server-macro/records.json) | `0x25777e0..0x25778af` | published-crate rebuild | 171/207 (82.61%) |
 | [<Compound<&mut BoundedWriter, CompactFormatter> as SerializeMap>::serialize_entry::<str, Cow<FixedBytes<32>>> (0x2595d80)](../research/work-items/RE-011-i3922-evm-rpc-server-macro/records.json) | `0x2595d80..0x2595e3f` | published-crate rebuild | 153/191 (80.10%) |
 | [<Compound<&mut BoundedWriter, CompactFormatter> as SerializeMap>::serialize_entry::<str, BlockTransactions<Transaction>> (0x25a4460)](../research/work-items/RE-011-i3922-evm-rpc-server-macro/records.json) | `0x25a4460..0x25a4563` | published-crate rebuild | 208/259 (80.31%) |
 | [serde_json serialize_entry<str, FeeHistory serialize_with field> (0x25b8400)](../research/work-items/RE-011-i3922-evm-rpc-server-macro/records.json) | `0x25b8400..0x25b84b9` | published-crate rebuild | 148/185 (80.00%) |
@@ -116382,12 +116379,6 @@ Of 135,313 node #115 unwind-index entries, 121,255 start at the address of a com
 | [<Block as Serialize>::serialize::<&mut Serializer<&mut BoundedWriter>> (0x299e250)](../research/work-items/RE-011-i3922-evm-rpc-server-macro/records.json) | `0x299e250..0x299e40b` | published-crate rebuild | 355/443 (80.14%) |
 | [drop <TransactionRequest> (0x2ac0c20)](../research/work-items/RE-011-i3922-evm-rpc-server-macro/records.json) | `0x2ac0c20..0x2ac0dfa` | published-crate rebuild | 430/474 (90.72%) |
 | [<Box<BlockOverrides> as Deserialize>::deserialize::<&mut Deserializer<StrRead>> (0x2b86ec0)](../research/work-items/RE-011-i3922-evm-rpc-server-macro/records.json) | `0x2b86ec0..0x2b86f8b` | published-crate rebuild | 163/203 (80.30%) |
-| [jsonrpsee_core register_method closure FnOnce::call_once [one of 5 equal instances] (0x2dd50d0)](../research/work-items/RE-011-i3922-evm-rpc-server-macro/records.json) | `0x2dd50d0..0x2dd5163` | published-crate rebuild | 127/147 (86.39%) |
-| [jsonrpsee_core register_method closure FnOnce::call_once [one of 5 equal instances] (0x2dd5170)](../research/work-items/RE-011-i3922-evm-rpc-server-macro/records.json) | `0x2dd5170..0x2dd5203` | published-crate rebuild | 127/147 (86.39%) |
-| [jsonrpsee_core register_method closure FnOnce::call_once [one of 5 equal instances] (0x2dd5210)](../research/work-items/RE-011-i3922-evm-rpc-server-macro/records.json) | `0x2dd5210..0x2dd52a3` | published-crate rebuild | 127/147 (86.39%) |
-| [jsonrpsee_core register_method closure FnOnce::call_once [one of 5 equal instances] (0x2dd5760)](../research/work-items/RE-011-i3922-evm-rpc-server-macro/records.json) | `0x2dd5760..0x2dd57f3` | published-crate rebuild | 127/147 (86.39%) |
-| [jsonrpsee_core register_method closure FnOnce::call_once [one of 5 equal instances] (0x2dd5800)](../research/work-items/RE-011-i3922-evm-rpc-server-macro/records.json) | `0x2dd5800..0x2dd5893` | published-crate rebuild | 127/147 (86.39%) |
-| [jsonrpsee_core register_method closure FnOnce::call_once [one of 5 equal instances] (0x2dd5c60)](../research/work-items/RE-011-i3922-evm-rpc-server-macro/records.json) | `0x2dd5c60..0x2dd5cf3` | published-crate rebuild | 127/147 (86.39%) |
 | [drop <TransactionRequest> (0x2e00d50)](../research/work-items/RE-011-i3922-evm-rpc-server-macro/records.json) | `0x2e00d50..0x2e00f2a` | published-crate rebuild | 430/474 (90.72%) |
 | [<ErrorCode as Debug>::fmt (0x2f1ec20)](../research/work-items/RE-011-i3922-evm-rpc-server-macro/records.json) | `0x2f1ec20..0x2f1ee12` | published-crate rebuild | 438/498 (87.95%) |
 | [core Map<IntoIter<B256>>::fold into a hashbrown set [one of 2 equal instances] (0x3d3a190)](../research/work-items/RE-011-i3922-evm-rpc-server-macro/records.json) | `0x3d3a190..0x3d3a231` | published-crate rebuild | 145/161 (90.06%) |
