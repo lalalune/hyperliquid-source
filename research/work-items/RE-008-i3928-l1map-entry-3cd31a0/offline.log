@@ -1,0 +1,37 @@
+Offline validation for RE-008-i3928-l1map-entry-3cd31a0
+Target is parsed as data only; only the independent Rust test binary runs.
+Linux box-node-e542f47461710021 7.0.0-44-generic #44~24.04.1-Ubuntu SMP PREEMPT_DYNAMIC Tue Nov 10 20:33:11 UTC 2 x86_64 x86_64 x86_64 GNU/Linux
+rustc 1.95.0 (59807616e 2026-04-14)
+Python 3.12.3
+GNU objdump (GNU Binutils for Ubuntu) 2.42
+GNU readelf (GNU Binutils for Ubuntu) 2.42
+capstone 5.0.7
+{
+  "target_bytes": 940,
+  "candidate_bytes": 1004,
+  "extent_delta_bytes": 64,
+  "raw_equal_overlap_bytes": 79,
+  "raw_equal_prefix_bytes": 13,
+  "nonrelocation_differences": 820,
+  "candidate_relocations": 14,
+  "lsda_equal": false,
+  "deterministic_builds": 2,
+  "wrong_layout_bytes": 905,
+  "behavior_tests": "11 passed (8 packet + 3 existing L1Map)",
+  "registered": false
+}
+
+running 11 tests
+test demotion_boundary_is_32 ... ok
+test duplicate_occupied_entry_does_not_promote_or_grow ... ok
+test empty_and_single_row_boundaries ... ok
+test insertion_preserves_sorted_unique_keys ... ok
+test l1map::tests::insert_transfers_vector_ownership_across_promotion ... ok
+test l1map::tests::lazy_insert_reads_the_input_only_on_a_miss ... ok
+test l1map::tests::small_and_large_entry_operations_match ... ok
+test observed_layout_strides ... ok
+test occupied_miss_and_hit_have_distinct_results ... ok
+test vacant_entry_promotes_only_at_64 ... ok
+test wrapped_small_ring_uses_logical_order ... ok
+
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
