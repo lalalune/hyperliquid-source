@@ -539,10 +539,15 @@ impl InfoApiServer {
                     body: String::from_utf8(json).expect("vault JSON is UTF-8"),
                 }
             }
-            InfoRequestKind::SpotMeta => InfoHttpResponse {
-                status: HTTP_STATUS_OK,
-                body: self.snapshot.spot_meta_json.clone(),
-            },
+            InfoRequestKind::SpotMeta => {
+                if let Err(resp) = extract_optional_bool_field(body, "includeDebugDetails") {
+                    return resp;
+                }
+                InfoHttpResponse {
+                    status: HTTP_STATUS_OK,
+                    body: self.snapshot.spot_meta_json.clone(),
+                }
+            }
             InfoRequestKind::ExchangeStatus => InfoHttpResponse {
                 status: HTTP_STATUS_OK,
                 body: format!(
@@ -582,6 +587,9 @@ impl InfoApiServer {
                     Ok(u) => u,
                     Err(resp) => return resp,
                 };
+                if let Err(resp) = extract_optional_bool_field(body, "ignorePortfolioMargin") {
+                    return resp;
+                }
                 let mut arr = String::from("[");
                 if let Some(bals) = self.snapshot.spot_balances.get(&user) {
                     for (i, b) in bals.iter().enumerate() {
@@ -917,7 +925,10 @@ impl InfoApiServer {
                 }
             }
             InfoRequestKind::PerpDexLimits => {
-                let dex = extract_top_level_string_field(body, "dex").unwrap_or_default();
+                let dex = match extract_optional_string_field(body, "dex") {
+                    Ok(dex) => dex.unwrap_or_default(),
+                    Err(resp) => return resp,
+                };
                 InfoHttpResponse {
                     status: HTTP_STATUS_OK,
                     body: perp_dex_limits_json(self.snapshot.perp_dex_limits.get(&dex)),
@@ -928,7 +939,10 @@ impl InfoApiServer {
                 body: validator_l1_votes_json(&self.snapshot.validator_l1_votes),
             },
             InfoRequestKind::MarginTable => {
-                let dex = extract_top_level_string_field(body, "dex").unwrap_or_default();
+                let dex = match extract_optional_string_field(body, "dex") {
+                    Ok(dex) => dex.unwrap_or_default(),
+                    Err(resp) => return resp,
+                };
                 let Some(id) = extract_top_level_u64_field(body, "id")
                     .and_then(|value| u32::try_from(value).ok())
                 else {
@@ -946,7 +960,10 @@ impl InfoApiServer {
                 }
             }
             InfoRequestKind::PerpDexStatus => {
-                let dex = extract_top_level_string_field(body, "dex").unwrap_or_default();
+                let dex = match extract_optional_string_field(body, "dex") {
+                    Ok(dex) => dex.unwrap_or_default(),
+                    Err(resp) => return resp,
+                };
                 let st = self
                     .snapshot
                     .perp_dex_statuses
@@ -1044,6 +1061,9 @@ impl InfoApiServer {
                 let Some(outcome) = extract_top_level_u64_field(body, "outcome") else {
                     return invalid_deserialize_request();
                 };
+                if let Err(resp) = extract_optional_bool_field(body, "only_use_db") {
+                    return resp;
+                }
                 InfoHttpResponse {
                     status: HTTP_STATUS_OK,
                     body: settled_outcome_json(lookup_numeric(&self.snapshot.settled_outcomes, outcome)),
@@ -1053,6 +1073,9 @@ impl InfoApiServer {
                 let Some(question) = extract_top_level_u64_field(body, "question") else {
                     return invalid_deserialize_request();
                 };
+                if let Err(resp) = extract_optional_bool_field(body, "only_use_db") {
+                    return resp;
+                }
                 InfoHttpResponse {
                     status: HTTP_STATUS_OK,
                     body: settled_question_json(lookup_numeric(&self.snapshot.settled_questions, question)),
@@ -1211,10 +1234,62 @@ fn extract_required_address_field(body: &[u8], field: &str) -> Result<[u8; 20], 
 /// These variants declare the field as a plain string, so a missing or
 /// non-string value is a deserialize failure like a missing `user` or
 /// `token`; defaulting to `""` would silently answer a query for the
-/// empty coin/venue with a 200 instead. Optional string fields (`dex`)
-/// keep using `extract_top_level_string_field` with a default.
+/// empty coin/venue with a 200 instead. Optional fields (`dex`, the
+/// boolean flags) go through the `extract_optional_*` helpers below.
 fn extract_required_string_field(body: &[u8], field: &str) -> Result<String, InfoHttpResponse> {
     extract_top_level_string_field(body, field).ok_or_else(invalid_deserialize_request)
+}
+
+/// Whether `value` is exactly the JSON token `token`, not a longer bare
+/// word that merely starts with it (`nullx`, `trueish`).
+fn is_exact_json_token(value: &[u8], token: &[u8]) -> bool {
+    value.starts_with(token)
+        && matches!(
+            value.get(token.len()),
+            None | Some(b',' | b'}' | b']' | b' ' | b'\t' | b'\n' | b'\r')
+        )
+}
+
+/// Extract an optional top-level JSON string field (`dex`). Absent and
+/// `null` both mean the default, exactly as an `Option<String>` field
+/// deserializes; any other non-string value (`123`, `true`, `{...}`) is
+/// a deserialize failure. Defaulting those to `""` as well would
+/// silently answer a query for the empty dex with a 200 for a body the
+/// node refuses, the same defect the required `coin`/`venue` fields
+/// were fixed for.
+fn extract_optional_string_field(
+    body: &[u8],
+    field: &str,
+) -> Result<Option<String>, InfoHttpResponse> {
+    let Some(value) = top_level_value(body, field) else {
+        return Ok(None);
+    };
+    if is_exact_json_token(value, b"null") {
+        return Ok(None);
+    }
+    extract_top_level_string_field(body, field)
+        .map(Some)
+        .ok_or_else(invalid_deserialize_request)
+}
+
+/// Validate an optional top-level JSON boolean field
+/// (`includeDebugDetails`, `ignorePortfolioMargin`, `only_use_db`).
+/// Absent and `null` keep the default; a present value that is not
+/// `true`/`false` (`"true"`, `1`, `{...}`) is a deserialize failure,
+/// not a flag to silently ignore while answering 200.
+fn extract_optional_bool_field(body: &[u8], field: &str) -> Result<Option<bool>, InfoHttpResponse> {
+    let Some(value) = top_level_value(body, field) else {
+        return Ok(None);
+    };
+    if is_exact_json_token(value, b"null") {
+        Ok(None)
+    } else if is_exact_json_token(value, b"true") {
+        Ok(Some(true))
+    } else if is_exact_json_token(value, b"false") {
+        Ok(Some(false))
+    } else {
+        Err(invalid_deserialize_request())
+    }
 }
 
 /// Extract a top-level JSON string field using node #115's strict `node115-json-string-scanner`.
@@ -1442,6 +1517,95 @@ mod format_parse_error_tests {
         assert_eq!(
             format_parse_error(&err),
             "invalid JSON syntax at line 1 column 9 (scanner_code=None)"
+        );
+    }
+}
+
+#[cfg(test)]
+mod optional_field_tests {
+    use super::*;
+
+    #[test]
+    fn mistyped_optional_dex_is_a_deserialize_error_not_the_empty_dex() {
+        for body in [
+            &br#"{"type":"perpDexLimits","dex":123}"#[..],
+            &br#"{"type":"perpDexStatus","dex":true}"#[..],
+            &br#"{"type":"marginTable","dex":{},"id":1}"#[..],
+            &br#"{"type":"perpDexLimits","dex":["perp"]}"#[..],
+        ] {
+            let err = extract_optional_string_field(body, "dex").unwrap_err();
+            assert_eq!(err.status, 422, "{}", String::from_utf8_lossy(body));
+            assert_eq!(
+                err.body,
+                "Failed to deserialize the JSON body into the target type"
+            );
+        }
+        // Absent and null keep the default; a string is read as before.
+        assert_eq!(
+            extract_optional_string_field(br#"{"type":"perpDexLimits"}"#, "dex").unwrap(),
+            None
+        );
+        assert_eq!(
+            extract_optional_string_field(br#"{"type":"perpDexLimits","dex":null}"#, "dex")
+                .unwrap(),
+            None
+        );
+        assert_eq!(
+            extract_optional_string_field(br#"{"type":"perpDexLimits","dex":"perp"}"#, "dex")
+                .unwrap(),
+            Some("perp".to_string())
+        );
+    }
+
+    #[test]
+    fn mistyped_optional_bool_is_a_deserialize_error_not_an_ignored_flag() {
+        for (body, field) in [
+            (&br#"{"type":"spotMeta","includeDebugDetails":"true"}"#[..], "includeDebugDetails"),
+            (&br#"{"type":"spotMeta","includeDebugDetails":1}"#[..], "includeDebugDetails"),
+            (
+                &br#"{"type":"settledOutcome","outcome":1,"only_use_db":"false"}"#[..],
+                "only_use_db",
+            ),
+            (
+                &br#"{"type":"spotClearinghouseState","ignorePortfolioMargin":{}}"#[..],
+                "ignorePortfolioMargin",
+            ),
+        ] {
+            let err = extract_optional_bool_field(body, field).unwrap_err();
+            assert_eq!(err.status, 422, "{field} in {}", String::from_utf8_lossy(body));
+            assert_eq!(
+                err.body,
+                "Failed to deserialize the JSON body into the target type"
+            );
+        }
+        assert_eq!(
+            extract_optional_bool_field(br#"{"type":"spotMeta"}"#, "includeDebugDetails")
+                .unwrap(),
+            None
+        );
+        assert_eq!(
+            extract_optional_bool_field(
+                br#"{"type":"spotMeta","includeDebugDetails":null}"#,
+                "includeDebugDetails"
+            )
+            .unwrap(),
+            None
+        );
+        assert_eq!(
+            extract_optional_bool_field(
+                br#"{"type":"spotMeta","includeDebugDetails":true}"#,
+                "includeDebugDetails"
+            )
+            .unwrap(),
+            Some(true)
+        );
+        assert_eq!(
+            extract_optional_bool_field(
+                br#"{"type":"settledQuestion","question":1,"only_use_db":false}"#,
+                "only_use_db"
+            )
+            .unwrap(),
+            Some(false)
         );
     }
 }
