@@ -186,3 +186,41 @@ class Evidence(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+
+
+class ExactShapes(unittest.TestCase):
+    def test_negative_digits_are_refused(self):
+        with self.assertRaises(aw.Error):
+            aw.scaler_model(1 << 16, 15, 0, 0, 2, -1)
+        with self.assertRaises(aw.Error):
+            aw.half_up(1 << 16, 15, 0, 0, -2)
+
+    def test_bool_and_float_words_are_refused(self):
+        for bad in (True, 1.0, '15', None):
+            with self.assertRaises(aw.Error):
+                aw.scaler_model(0, bad, 0, 0, 2, 6)
+        with self.assertRaises(aw.Error):
+            aw.scaler_model(1.0, 15, 0, 0, 2, 6)
+        with self.assertRaises(aw.Error):
+            aw.scaler_model(0, 15, 0, 0, True, 6)
+        with self.assertRaises(aw.Error):
+            aw.scaler_model(0, 15, 0, 0, 2, True)
+
+    def test_negative_mantissa_words_are_refused(self):
+        with self.assertRaises(aw.Error):
+            aw.scaler_model(0, -1, 0, 0, 2, 6)
+
+    def test_wrap_model_requires_exact_result(self):
+        with self.assertRaises(aw.Error):
+            aw.wrap_model(['ok', 5], False)
+        with self.assertRaises(aw.Error):
+            aw.wrap_model(('ok', True), False)
+        with self.assertRaises(aw.Error):
+            aw.wrap_model(('ok', 5), 1)
+        self.assertEqual(aw.wrap_model(('ok', 5), False), (aw.OK, 5))
+        self.assertEqual(aw.wrap_model(('err',), True), (aw.WRAP_ERR, None))
+
+    def test_genuine_words_still_scale(self):
+        self.assertEqual(aw.scaler_model(3 << 16, 1234567, 0, 0, 2, 6), ('ok', 1234567000))
+        self.assertEqual(aw.scaler_model(0, 1, 0, 0, 2, 20), ('err',))
+        self.assertEqual(aw.half_up(1 << 16, 15, 0, 0, 0), ('ok', 2))

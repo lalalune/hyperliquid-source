@@ -68,8 +68,33 @@ def zero(m, addr, size):
 
 # ---- models -------------------------------------------------------------------------
 
+def _exact_word(value, name):
+    """Refuse inexact spellings of a model word.
+
+    The binary words are unsigned integers. A bool aliases 0/1, a
+    float leaks float arithmetic into the scaled result, and a
+    negative mantissa word yields a negative "u64" the binary
+    cannot produce, so only an exact non-negative int is a word.
+    """
+    if type(value) is not int or value < 0:
+        raise Error("%s must be an exact non-negative integer" % name)
+    return value
+
+
+def _exact_digits(value):
+    if type(value) is not int or value < 0:
+        raise Error("digits must be an exact non-negative integer")
+    return value
+
 def scaler_model(flags, lo, mid, hi, mode, digits):
     """Decimal (flags, 96-bit mantissa) * 10**digits rounded by mode 2 -> ('ok', n) or ('err',)."""
+    flags = _exact_word(flags, 'flags')
+    lo = _exact_word(lo, 'lo')
+    mid = _exact_word(mid, 'mid')
+    hi = _exact_word(hi, 'hi')
+    if type(mode) is not int:
+        raise Error('mode must be an exact integer')
+    digits = _exact_digits(digits)
     if flags & 0x7f00ffff or not 0 <= (flags >> 16 & 0xff) <= 28:
         raise Error('decimal outside the canonical domain')
     mant = lo | (mid << 32) | (hi << 64)
@@ -91,6 +116,12 @@ def scaler_model(flags, lo, mid, hi, mode, digits):
 
 
 def wrap_model(result, collapse_zero):
+    if type(result) is not tuple or result[:1] not in [('ok',), ('err',)]:
+        raise Error('result must be an exact scaler result tuple')
+    if type(collapse_zero) is not bool:
+        raise Error('collapse_zero must be an exact bool')
+    if result[0] == 'ok' and (len(result) != 2 or type(result[1]) is not int or result[1] < 0):
+        raise Error('ok result must carry an exact non-negative integer value')
     if result[0] == 'err':
         return (WRAP_ERR, None) if collapse_zero else (SCALE_ERR, None)
     if collapse_zero and result[1] == 0:
@@ -107,9 +138,9 @@ def model(kind, case, mut=None):
     if kind == 'const6':
         digits = 6 if mut != 'digits7' else 7
     elif kind == 'digits':
-        digits = case['digits'] & 0xff
+        digits = _exact_word(case['digits'], 'digits') & 0xff
     elif kind == 'pair':
-        idx = case['index']
+        idx = _exact_word(case['index'], 'index')
         if idx >= ARRAY_LEN:
             return 'panic'
         a, b = case['pairs'][idx]
@@ -123,7 +154,7 @@ def model(kind, case, mut=None):
         if mut == 'swap_pair':
             digits = case['table'][a][1] - case['table'][b][0] & 0xff
     else:
-        ident = case['asset']
+        ident = _exact_word(case['asset'], 'asset')
         hi_part, lo_part = divmod(ident, 10000)
         if mut == 'div_1000':
             hi_part, lo_part = divmod(ident, 1000)
@@ -151,6 +182,11 @@ def model(kind, case, mut=None):
 
 
 def half_up(flags, lo, mid, hi, digits):
+    flags = _exact_word(flags, 'flags')
+    lo = _exact_word(lo, 'lo')
+    mid = _exact_word(mid, 'mid')
+    hi = _exact_word(hi, 'hi')
+    digits = _exact_digits(digits)
     mant = lo | (mid << 32) | (hi << 64)
     if digits > 19:
         return ('err',)
