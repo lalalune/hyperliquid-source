@@ -360,6 +360,26 @@ def main():
     check(raised and h.alloc_count == 0,
           "bool first endpoint refused before any allocation")
 
+    # A source chain that cycles before reaching the end node:
+    # the walk is documented as guarded, so it refuses on the
+    # repeat instead of allocating a fresh copy per lap forever,
+    # raw-deleting the temp copies and leaving dest untouched.
+    h = Harness()
+    dest, dhead, _ = h.make_list([0xD0])
+    src, shead, snodes = h.make_list([0xA, 0xB])
+    store_qword(h.mem, snodes[1] + 0x00, snodes[0])  # B -> A cycle
+    raised = False
+    try:
+        h.run(dest, dhead, snodes[0], shead)
+    except Exception:
+        raised = True
+    check(raised, "cyclic source chain refused")
+    check(len(h.frees) == 2,
+          "cyclic source chain: temp copies raw-deleted")
+    check(h.transfers == [], "cyclic source chain: no transfer ran")
+    check(qword(h.mem, dest + 0x10) == 1,
+          "cyclic source chain: destination size untouched")
+
     print("%d checks pass" % CHECKS[0])
 
 
