@@ -18,7 +18,6 @@ use std::fmt::Write as _;
 use std::net::IpAddr;
 
 use global_constants::ChainName;
-use node115_json_error_position::position as json_error_position;
 use node115_json_string_scanner::{scan as scan_json_string, Output as ScanOutput};
 use node115_replica_response_json::entry::write_quoted_text;
 
@@ -408,7 +407,7 @@ impl InfoApiServer {
         let kind = match parse_info_request_kind(body) {
             Ok(k) => k,
             Err(err) => {
-                let msg = format_parse_error(body, &err);
+                let msg = format_parse_error(&err);
                 return InfoHttpResponse {
                     status: 422,
                     body: format!(r#"{{"error":{}}}"#, json_quote(&msg)),
@@ -1124,7 +1123,7 @@ pub fn perp_meta_json(universe: &[PerpMetaEntry], collateral_token: u64) -> Stri
     out
 }
 
-fn format_parse_error(body: &[u8], err: &RequestParseError) -> String {
+fn format_parse_error(err: &RequestParseError) -> String {
     match err {
         RequestParseError::NotObject { line, column } => {
             format!("expected JSON object at line {line} column {column}")
@@ -1139,9 +1138,14 @@ fn format_parse_error(body: &[u8], err: &RequestParseError) -> String {
             column,
             scanner_code,
         } => {
-            let (l, c) = json_error_position(body, body.len()).unwrap_or((*line, *column));
+            // Report where the parser actually failed: `line`/`column`
+            // were located at the error cursor when the error was
+            // built, so recomputing the position at the end of the
+            // body points at the last line even for a syntax error on
+            // the first one, unlike the NotObject/InvalidUtf8 arms
+            // above which report their stored position.
             format!(
-                "invalid JSON syntax at line {l} column {c} (scanner_code={scanner_code:?})"
+                "invalid JSON syntax at line {line} column {column} (scanner_code={scanner_code:?})"
             )
         }
     }
@@ -1367,4 +1371,22 @@ fn json_quote(s: &str) -> String {
     }
     out.push('"');
     out
+}
+
+#[cfg(test)]
+mod format_parse_error_tests {
+    use super::*;
+
+    #[test]
+    fn syntax_error_reports_the_parser_position_not_the_end_of_the_body() {
+        let err = RequestParseError::Syntax {
+            line: 1,
+            column: 9,
+            scanner_code: None,
+        };
+        assert_eq!(
+            format_parse_error(&err),
+            "invalid JSON syntax at line 1 column 9 (scanner_code=None)"
+        );
+    }
 }
