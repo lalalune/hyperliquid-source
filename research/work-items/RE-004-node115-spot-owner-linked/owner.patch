@@ -1,0 +1,200 @@
+--- a/source.rs
++++ b/source.rs
+@@ -1 +1 @@
+-use std::collections::{BTreeMap, BTreeSet};
++use std::collections::{BTreeMap, BTreeSet, VecDeque};
+@@ -7,4 +7,12 @@
+-#[repr(C)]
+-struct User {
+-    unknown: [u64; 8],
+-    ids: BTreeSet<u64>,
++pub enum Map {
++    Small(VecDeque<(u64, Row)>),
++    Tree(BTreeMap<u64, Row>),
++}
++// Only the 224-byte pair stride and key position are relevant here.
++// The shape of the rest of a secondary entry is a hypothesis.
++pub struct Row(pub BTreeMap<u64, Vec<u64>>, pub [u64; 24]);
++pub struct State(pub BTreeSet<usize>, pub VecDeque<u64>, pub Map);
++
++pub enum Owners {
++    Small(VecDeque<(Address, State)>),
++    Tree(BTreeMap<Address, State>),
+@@ -12,2 +19,0 @@
+-
+-// Tree arm only. The converter also has a circular-buffer arm in #115.
+@@ -19 +25 @@
+-    by_owner: BTreeMap<Address, User>,
++    by_owner: Owners,
+@@ -45 +51 @@
+-struct Order {
++pub struct Order {
+@@ -47 +53,3 @@
+-    rest: [u8; 206],
++    rest: [u8; 188],
++    skip: u8,
++    gap: [u8; 17],
+@@ -65,8 +73,83 @@
+-fn convert(book: &Book, owner: Address) -> Option<impl Iterator<Item = &Order>> {
+-    let user = book.by_owner.get(black_box(&owner))?;
+-    Some(
+-        user.ids
+-            .clone()
+-            .into_iter()
+-            .filter_map(move |id| lookup(book, owner, id)),
+-    )
++#[no_mangle]
++pub fn convert(book: &Book, owner: Address) -> Option<impl Iterator<Item = &Order>> {
++    owners::get(book, &owner).map(|s| {
++        let ids = selected::select(s, &book.slab, false);
++        ids.into_iter()
++            .filter_map(move |id| lookup(book, owner, id))
++    })
++}
++mod owners {
++    use super::*;
++    pub fn get<'a>(b: &'a Book, user: &Address) -> Option<&'a State> {
++        match &b.by_owner {
++            Owners::Tree(t) => t.get(user),
++            Owners::Small(d) => d
++                .binary_search_by(|(k, _)| k.cmp(user))
++                .ok()
++                .and_then(|i| d.get(i))
++                .map(|(_, v)| v),
++        }
++    }
++}
++
++mod selected {
++    use super::*;
++    use std::collections::{btree_map, vec_deque, BTreeSet};
++    enum Secondary<'a> {
++        Tree(btree_map::Iter<'a, u64, Row>),
++        Small(vec_deque::Iter<'a, (u64, Row)>),
++    }
++    impl<'a> Iterator for Secondary<'a> {
++        type Item = &'a u64;
++        fn next(&mut self) -> Option<&'a u64> {
++            match self {
++                Self::Tree(i) => i.next().map(|(k, _)| k),
++                Self::Small(i) => i.next().map(|(k, _)| k),
++            }
++        }
++    }
++
++    // With this declaration order rustc 1.95.0 initializes the secondary
++    // iterator first, but places the primary iterator at offset zero.
++    struct Both<A, B> {
++        second: Option<B>,
++        first: Option<A>,
++    }
++    impl<T, A: Iterator<Item = T>, B: Iterator<Item = T>> Iterator for Both<A, B> {
++        type Item = T;
++        fn next(&mut self) -> Option<T> {
++            if let Some(a) = &mut self.first {
++                if let Some(v) = a.next() {
++                    return Some(v);
++                }
++                self.first = None;
++            }
++            self.second.as_mut()?.next()
++        }
++    }
++    #[inline]
++    pub fn select(s: &State, slab: &Vec<Order>, all: bool) -> BTreeSet<u64> {
++        if all {
++            let a =
++                s.0.iter()
++                    .filter_map(|&i| slab.get(i).filter(|r| r.state != 2).map(|r| r.id));
++            Both {
++                second: Some(
++                    match &s.2 {
++                        Map::Tree(t) => Secondary::Tree(t.iter()),
++                        Map::Small(d) => Secondary::Small(d.iter()),
++                    }
++                    .copied(),
++                ),
++                first: Some(a),
++            }
++            .collect()
++        } else {
++            s.0.iter()
++                .filter_map(move |&i| {
++                    let r = slab.get(i)?;
++                    (r.state != 2 && r.skip != 1).then_some(r.id)
++                })
++                .collect()
++        }
++    }
+@@ -115,4 +198,5 @@
+-        let user = User {
+-            unknown: [0; 8],
+-            ids: ids.iter().copied().collect(),
+-        };
++        let user = State(
++            (0..ids.len()).collect(),
++            VecDeque::new(),
++            Map::Small(VecDeque::new()),
++        );
+@@ -124 +208,3 @@
+-                rest: [0; 206],
++                rest: [0; 188],
++                skip: 0,
++                gap: [0; 17],
+@@ -138 +224 @@
+-            by_owner: BTreeMap::from([(OWNER, user)]),
++            by_owner: Owners::Tree(BTreeMap::from([(OWNER, user)])),
+@@ -147,2 +233,2 @@
+-        assert_eq!(offset_of!(User, ids), 0x40);
+-        assert_eq!(size_of::<User>(), 88);
++        assert_eq!(offset_of!(State, 0), 0x40);
++        assert_eq!(size_of::<State>(), 88);
+@@ -192,0 +279 @@
++                b.orders.entries.insert(77, 0);
+@@ -208,0 +296,46 @@
++    }
++}
++
++#[test]
++fn ring_and_tree_snapshots() {
++    use std::mem::{offset_of, size_of};
++    assert_eq!(offset_of!(Order, skip), 192);
++    assert_eq!(size_of::<(Address, State)>(), 112);
++    assert_eq!(offset_of!((Address, State), 1), 24);
++    let key = [11; 20];
++    for ring in [false, true] {
++        for n in [0, 1, 11, 12, 20, 21, 129] {
++            let mut ids: Vec<u64> = (0..n).rev().collect();
++            ids.extend([u64::MAX, 1 << 63, 1 << 63, 501, 502, 503]);
++            let mut b = tests::book(&ids);
++            let state = |indices| State(indices, VecDeque::new(), Map::Small(VecDeque::new()));
++            let row = state((0..=ids.len()).chain([usize::MAX]).collect());
++            let mut rows = VecDeque::with_capacity(4);
++            rows.push_front(([10; 20], state(BTreeSet::new())));
++            rows.push_back((key, row));
++            rows.push_back(([12; 20], state(BTreeSet::new())));
++            assert_eq!(rows.as_slices().1.len(), 2);
++            b.by_owner = if ring {
++                Owners::Small(rows)
++            } else {
++                Owners::Tree(rows.into_iter().collect())
++            };
++            let end = ids.len();
++            b.slab[end - 3].state = 2;
++            b.slab[end - 2].skip = 1;
++            b.slab[end - 1].skip = 2;
++            assert!(convert(&b, [9; 20]).is_none());
++            assert_eq!(convert(&b, [10; 20]).unwrap().count(), 0);
++            let expected: Vec<_> = (0..n).chain([503, 1 << 63, u64::MAX]).collect();
++            assert_eq!(
++                convert(&b, key).unwrap().map(|o| o.id).collect::<Vec<_>>(),
++                expected
++            );
++            b.slab[end - 1].owner[19] ^= 1;
++            let meta = vec![[0, 1, 0, 0]];
++            let want: Vec<_> = (0..n)
++                .chain([1 << 63, u64::MAX])
++                .map(|id| (0, id))
++                .collect();
++            assert_eq!(batch(vec![(0, &b)], &meta, &key, &1), want);
++        }

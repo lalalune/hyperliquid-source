@@ -1,0 +1,16 @@
+--- a/linked.rs
++++ b/linked.rs
+@@ -48,0 +49,8 @@
++#[inline(never)]
++fn reserve(v: &mut Vec<u64>, len: usize) {
++    v.reserve(len)
++}
++#[inline(never)]
++fn grow(v: &mut Vec<u8>, len: usize) {
++    v.reserve(len)
++}
+@@ -49,0 +58,4 @@
++    black_box(sort::sort as fn(_));
++    black_box(reserve as fn(_, _));
++    black_box(grow as fn(_, _));
++
