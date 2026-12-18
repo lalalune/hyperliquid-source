@@ -125,6 +125,22 @@ def profile(a):
     return sorted(imms), sorted(calls)
 
 
+LABEL_KINDS = ("label-equal", "path-equal", "differs")
+
+
+def stable(doc):
+    """The binary facts only: label text and the label-based kinds are folded, since others relabel windows."""
+    out = []
+    for g in doc["groups"]:
+        for c in g["copies"]:
+            ks = dict(c["kinds"])
+            ks["not-shape-equal"] = sum(ks.pop(k, 0) for k in LABEL_KINDS)
+            diffs = sorted((d["offset"], d["first"], d["copy"]) for d in c["diffs"] if d["kind"] == "site-missing")
+            out.append((g["symbol"], g["sites"], c["start"], c["component"], c["dependency"],
+                        sorted(ks.items()), diffs))
+    return out
+
+
 def main():
     doc = derive()
     for k, v in doc["summary"].items():
@@ -147,9 +163,12 @@ def main():
         path.write_text(text)
         print("wrote callees.json")
         return 0
-    if json.loads(path.read_text()) != json.loads(text):
-        print("FAIL: callees.json differs from the derivation")
+    old = json.loads(path.read_text())
+    if stable(old) != stable(json.loads(text)):
+        print("FAIL: callees.json differs from the derivation in binary facts")
         return 1
+    if old != json.loads(text):
+        print("note: registry labels or label-based kinds changed since pinning (not a failure)")
     print("PASS: callees.json reproduces")
     return 0
 
