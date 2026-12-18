@@ -1,4 +1,4 @@
-"""Ten Vec<T> drop functions rebuilt from layout stand-ins match node #115 (Refs 11389)."""
+"""Twenty Vec<T> drop functions rebuilt from layout stand-ins match node #115 (Refs 11389)."""
 import json
 import subprocess
 import sys
@@ -13,7 +13,7 @@ class DropGlueStandIns115Test(unittest.TestCase):
     def test_verify_and_registry(self):
         done = subprocess.run([sys.executable, str(PACKET / "census.py")], capture_output=True, text=True, cwd=ROOT)
         self.assertEqual(done.returncode, 0, done.stderr)
-        self.assertIn("10 windows, 1294 bytes, all relocation-qualified", done.stdout)
+        self.assertIn("20 windows, 2734 bytes, all relocation-qualified", done.stdout)
         doc = json.loads((PACKET / "census.json").read_text())
         reg = json.loads((ROOT / "research/byte-windows.json").read_text())["windows"]
         mine = {w["start"]: w for w in reg if w["id"].startswith("node115-dgs-")}
