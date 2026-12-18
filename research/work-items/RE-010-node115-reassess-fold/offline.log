@@ -1,0 +1,8 @@
+RE-010-node115-reassess-fold a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+rustc 1.95.0 (59807616e 2026-04-14) capstone 5.0.7 pyelftools 0.33
+0x24e61b0 520 raw 489 outside 488 / 488 frame equal [(176, 19, 501, 0), (279, 11, 455, 0), (290, 230, 0, 0)]
+0x2301d70 131 raw 123 outside 123 / 123 frame padding None
+0x24accf0 131 raw 123 outside 123 / 123 frame equal None
+Rejected 782 byte flips, 12 symbol changes and two wrong cleanup destinations
+Rust ABI control 520 [493, 494, 495, 496] [(176, 19, 501, 0), (279, 11, 455, 0), (483, 10, 495, 1), (493, 27, 0, 0)]
+Rayon Folder::consume_iter reproduces the Rust ABI control and extra landing pad
