@@ -1,0 +1,84 @@
+RE-009 #3923 abci a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 link 55018ac225e18fe3754cf394e638362344241e8663cfee3ca89ee9d4c721220c
+VA  linked  bytes  raw  outside RELA  LSDA
+0x3c28d80 0x22980 773 751 745 0
+0x3d48970 0x24eb0 370 330 326 32
+0x3d48020 0x26900 347 291 287 28
+0x3c29090 0x22440 384 346 344 28
+0x3c28a90 0x22c90 745 691 685 48
+0x3d48830 0x26d60 313 273 269 32
+0x3d47ec0 0x26a60 345 288 285 28
+0x3c29210 0x22050 351 297 295 32
+0x3c287d0 0x22f80 689 668 661 0
+0x3d48700 0x26ea0 301 261 257 32
+0x3d47d20 0x26bc0 411 358 355 28
+0x3c29370 0x221b0 312 276 272 20
+0x3d9e820 0x28fd0 406 371 370 24
+0x3d54580 0x248a0 48 40 40 0
+0x3d102b0 0x218a0 48 40 40 0
+0x36c6100 0x226c0 398 354 354 32
+61 named imports
+unmatched VA linked native probe
+0x3d49a60 0x261e0 1925 1821
+0x3d48af0 0x25330 1916 1790
+0x3d49270 0x25a30 2021 1896
+0x3d5eba0 0x27210 365 368
+0x3d5e960 0x26fd0 569 576
+0x38c3e70 0x25030 631 735
+0x3916360 0x21510 441 569
+0x43c43a0 0x21cc0 283 472
+42 direct call pairs
+0x3d49a60 target LSDA 87 sites 14
+0x3d49c0d state 0x3d4a1ad 1 paths
+0x3d49cfc concat 0x3d4a16c 1 paths
+0x3d49d5d concat 0x3d4a162 1 paths
+0x3d49d90 prepare 0x3d4a18b 2 paths
+0x3d49dbb record 0x3d4a18b 2 paths
+0x3d49e4c serialize 0x3d4a124 4 paths
+0x3d49f71 serialize 0x3d4a122 4 paths
+0x3d49ee1 error 0x3d4a11d 2 paths
+0x3d49a60 linked LSDA 87 sites 14
+0x26378 state 0x268c5 1 paths
+0x26468 concat 0x2687f 1 paths
+0x264dc concat 0x2687d 1 paths
+0x2651c prepare 0x2689e 2 paths
+0x26545 record 0x2689e 2 paths
+0x265ae serialize 0x26861 4 paths
+0x267d1 serialize 0x2685f 4 paths
+0x26624 error 0x2689e 2 paths
+0x3d48af0 target LSDA 87 sites 14
+0x3d48c8e state 0x3d49234 1 paths
+0x3d48d85 concat 0x3d491f3 1 paths
+0x3d48ddd concat 0x3d491e9 1 paths
+0x3d48e10 prepare 0x3d49212 2 paths
+0x3d48e40 record 0x3d49212 2 paths
+0x3d48ece serialize 0x3d491ab 4 paths
+0x3d48fed serialize 0x3d491a9 4 paths
+0x3d48f60 error 0x3d491a4 2 paths
+0x3d48af0 linked LSDA 87 sites 14
+0x254aa state 0x259f6 1 paths
+0x25597 concat 0x259b1 1 paths
+0x2560b concat 0x259af 1 paths
+0x25648 prepare 0x259d0 2 paths
+0x2567a record 0x259d0 2 paths
+0x256e3 serialize 0x25993 4 paths
+0x25902 serialize 0x25991 4 paths
+0x25759 error 0x259d0 2 paths
+0x3d49270 target LSDA 88 sites 14
+0x3d49419 state 0x3d49a1d 1 paths
+0x3d49587 concat 0x3d499cd 1 paths
+0x3d495e7 concat 0x3d499be 1 paths
+0x3d49616 prepare 0x3d499f1 2 paths
+0x3d49660 record 0x3d499f1 2 paths
+0x3d496e9 serialize 0x3d49992 4 paths
+0x3d49809 serialize 0x3d49990 4 paths
+0x3d49773 error 0x3d4998b 2 paths
+0x3d49270 linked LSDA 88 sites 14
+0x25bbc state 0x26160 1 paths
+0x25d27 concat 0x2610c 1 paths
+0x25d9e concat 0x2610a 1 paths
+0x25dde prepare 0x26135 2 paths
+0x25e19 record 0x26135 2 paths
+0x25e86 serialize 0x260eb 4 paths
+0x26077 serialize 0x260e9 4 paths
+0x25eff error 0x26135 2 paths
+PASS two links, entry mutations, rel32 edits, exchanged pads, short/header/action LSDA controls
