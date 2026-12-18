@@ -1,0 +1,37 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+3.12.3 5.0.7
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Order 1021 raw 953 outside RELA 946 / 957 unmatched. Same-size FDEs 10
+16 operands, four table entries and their mutations checked. Unwind gap: personality
+0x3d98140 same size 26 qualified 1
+0x3d89bd0 same size 218 qualified 1
+0x3d98140 qualified 861
+0x3d89bd0 qualified 50
+0x43bd910 qualified 130
+0x43bd550 qualified 217
+previous extend 887 vs 901
+default GVN 1021 1ead1c373295766939311de54dfac56fb2d20bc131434bafa17463bd164c9cdb
+n < 100_000_000 1021 9496e1e99850c27b3b5f1453abcbbbe866df27f248e13194cffc678d00a43d9c
+b.fee.to_le_bytes 1021 5c640f2efce0f0d843208a8a7a0040e30f241e0b30402c0d5f892a4b59347654
+TooMany = 318 1021 489248fd869a5582d7fdf36787f17ef2c34ea60fbb3c895526f9c393cc2eb1bb
+checked_add(4) 1021 36799cf3788088bdae9e6260f6ffb044f801af13e94a15b53ce76f3a72f59f9b
+bodies.bin 246a8748ccfb2ca4f427f9e6241be922c5a541e55e1fb742cc73557f4e93c2b8
+comparison.json 5e27adc09f1cd1da3d94f7e0181abf9d55a9faa271fa02c50b8763e2fdef7a0d
+Joined source 1f592a43a5836e4f819e2f558e548ed55692fda9d1bfa00a97f205bf5f9bb5da same caller 76d1376eb0bb8ffa85b7ebce57dadf8ae5fa9e3b9fa28c9e8ed0f0608bfb50dd drop at +0xb2
+0x42320d0 842 180b7ec72734d89f7c2fa999d366a9604235cf7778900f24db8c067d2481fd7d 788 778 ['0x7c7828', '0x7c7a98', '0x64df4a0', '0x64df4a0', '0x4232440', '0x64df4a0', '0x7c7b90', '0x4232440', '0x7c7b00', '0x4232440', '0x4233f10', '0x64df4a0', '0x64df4a0', '0x4233f10', '0x64df4a0', '0x63f0a50']
+0x4232440 209 d500d4a327a1bceb16cc0cf736eb065fcb2ac0e6e4c424391e2f0892b06b228e 189 189 ['0x64df4a0', '0x64df4a0', '0x64df4a0', '0x64df4a0', '0x63f0a50']
+0x4233f10 226 023979615a3aac6ec6dc55b43a3791b05f5efcf67378925f7d8a2f6fbb993a19 210 210 ['0x64df4a0', '0x64df4a0', '0x64df4a0', '0x63f0a50']
+
+running 2 tests
+..
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in <time>
+
+running 2 tests
+..
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in <time>
