@@ -17,6 +17,9 @@ members = [".", "px"]
 # Five LinkedList users: they enlarge the alloc::collections::linked_list unit so that
 # LinkedList::drop is not merged into the unit of the join closure.
 company = []
+# Six rayon::vec users (par_drain, never bridged). At 5 units they keep rayon::vec, and so
+# DrainProducer::drop, out of the join closure's unit (../cgusim.py, checked against rustc).
+vecpad = []
 
 [dependencies]
 px = { path = "px" }
