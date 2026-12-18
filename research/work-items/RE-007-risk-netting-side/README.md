@@ -154,3 +154,65 @@ taskset -c "$cpus" python3 -B "$p/drop.py" > work/netting-side-drop.log
 diff -u "$p/drop.log" work/netting-side-drop.log
 (cd "$p" && sha256sum -c MANIFEST.sha256)
 ```
+
+## All three direct calls in one build
+
+joined.rs combines the error experiment with the [typed position
+transition](../RE-007-risk-netting-update/transition.rs) and a real
+IndexMap lookup. The account map starts at +0x60 in the model. Twenty
+opaque words separate it from the oracle at +0x148. Keys write their
+20 bytes directly to the hasher. At 0x4716bf8 the one-row case checks
+the two fragments at bucket offsets +128 and +144. The indexed path
+uses a 152-byte stride at 0x4716c89. This fits the 120-byte account
+layout plus the hash, key and padding. The extra raw lookup, entry
+and integer-key callers are codegen probes only.
+
+The build repeats with 16 codegen units and ThinLTO. The verifier
+follows the three PLT32 edges from the compiled caller. It resolves
+section symbols in their own unit and requires a unique definition
+of each reference across units. Fields are offsets within the bodies.
+
+| Role | Object field | Target field | Target VA |
+| --- | ---: | ---: | ---: |
+| Account lookup | 71 | 71 | 0x4716be0 |
+| Position transition | 291 | 291 | 0x448bc30 |
+| Cleanup | 649 | 650 | 0x46ec470 |
+
+Together with the three cleanup functions above the following four
+dependencies place in this archive. The 2,641 bytes have 38 relocation
+fields and equal normalized frames. Each one-byte edit, both shifts
+and substituting the notification lookup's search at 0x3ee6af0 fail.
+These are existing controls. There is no additional coverage credit.
+
+| Entry | Role | Raw equal | Fields |
+| --- | --- | ---: | ---: |
+| 0x4716be0 | get | 200/214 | 4 |
+| 0x4717440 | hash | 359/363 | 1 |
+| 0x3ee6740 | find | 284/316 | 8 |
+| 0x45927a0 | hasher write | 471/471 | 0 |
+
+The comparison uses two existing locked dependency sets. All nine
+symbols have identical unplaced code, field layouts and unwind records
+in both. Panic Location data distinguishes the builds. At 0x6493b30
+IndexMap 2.10.0 agrees with line 762, while 2.7.1 gives 716. At
+0x647a958, 0x647a970 and 0x647a940 hashbrown 0.15.2 agrees with lines
+89, 1886 and 88, while 0.15.4 gives 91, 1919 and 90. The core Location
+at 0x647a850 agrees at line 59 in both. All five columns agree and
+every file path differs. Neither dependency set explains all five
+records. This does not establish an original lockfile.
+
+The caller has the target's 181 instructions, 26 fields and 456-byte
+allocation but still differs at 776/783 bytes. The transition has 58
+fields and 3,491/3,317 bytes. Both comparisons are unmasked and
+uncredited. The nonzero divisor restriction still applies. Mark bits
+are passed as the unsigned cap and signed for the two products.
+Summary, position construction, reporting, vtables, source data and
+final linkage remain open. The replay only inspects compiled objects.
+
+```sh
+p=research/work-items/RE-007-risk-netting-side
+cpus=$(python3 -c 'import os; print(",".join(map(str,sorted(os.sched_getaffinity(0))[:4])))')
+taskset -c "$cpus" python3 -B "$p/joined.py" > work/netting-side-joined.log
+diff -u "$p/joined.log" work/netting-side-joined.log
+(cd "$p" && sha256sum -c MANIFEST.sha256)
+```
