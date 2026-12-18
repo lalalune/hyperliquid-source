@@ -94,3 +94,63 @@ sed -E 's/finished in [0-9.]+s/finished/' work/netting-side.log | diff -u "$p/of
 
 Use `bash "$p/run.sh" --write` to reproduce the payloads and
 `python3 -B "$p/register.py"` followed by `make catalogue` for registration.
+
+## Release dependency at 0x469bc19
+
+The follow-up in drop.py replaces the opaque discard in a temporary
+copy of the caller with checked arithmetic returning the MIT
+[112-byte error model](../RE-001-i3925-vaults-error-drop/README.md).
+It uses the same vendored dependencies and exports an address-taking
+I/O cleanup in the caller's codegen unit. Both rustc builds select
+the three destructors through actual relocations in that unit.
+The caller's PLT32 field +661 selects its local Error drop. The node's
+call at +649 reaches 0x46ec470. The table shows full FDE comparisons.
+
+| Entry | Role | Raw equal | Equal outside RELA | Fields |
+| --- | --- | ---: | ---: | ---: |
+| 0x46ec470 | Error | 788/842 | 778/778 | 16 |
+| 0x46ec7e0 | I/O error | 189/209 | 189/189 | 5 |
+| 0x46ee730 | nested enum | 210/226 | 210/210 | 4 |
+
+All 1,277 bytes place together. The verifier checks PC32 table bases,
+PLT32 callees, GOTPCREL slots, all 225 table labels and the normalized
+CIE, CFI and LSDA. It checks sdallocx's RELATIVE slot and the unwind
+PLT binding. All byte edits and both one-byte shifts of each body fail.
+Removing only the local I/O address export leaves the caller bytes
+unchanged and breaks the called destructor at five non-relocation bytes
+(+300, +301, +381, +382, +449). A separately emitted copy can still
+match in another unit. Selecting by the call matters here.
+
+The two subtraction overflow branches both write 196. The two addition
+branches write 195. Each passes the address of that tag to the shared
+release and then returns byte 2. The release indexes 0x7d860c by the
+16-bit tag minus 61 for this range. Cells 0x7d8824 and 0x7d8828 both
+reach 0x46ec62a, which pops three registers and returns without touching
+a payload. The adjacent tag 194 reaches 0x46ec5a9 instead. This resolves
+the local cleanup effect on these four rejection paths. It cannot
+identify the payload layouts of unrelated errors.
+
+The new caller remains unmatched at 788/783 bytes and 179/181
+instructions. scoped.rs narrows the summary and temporary position
+lifetimes and uses named Results for the additions. Both callers now
+reserve 456 bytes, share the subtraction slot at +0x30 and separate
+the additions. The Rust addition tags land at +0xe8 and +0x158 versus
++0xa0 and +0x150. Rust passes the position at +0x30 and the output at
++0xa0 versus +0x110 and +0x30. The epilogue location still differs in
+the CFA. The source uses JO for the first product where the target
+uses JNO. Its 26 operand associations receive no byte credit. Lookup,
+summary, position construction, transition and reporting are still
+external declarations here. The three controls are existing windows
+including the 0x42320d0 twin. No new registration or acceptance change.
+
+Replay from the repository root on the same Linux host with Rust
+1.95.0, GNU ar, taskset and the Python dependencies above. The three
+builds compile Rust only. drop.log retains code and relocation results.
+
+```sh
+p=research/work-items/RE-007-risk-netting-side
+cpus=$(python3 -c 'import os; print(",".join(map(str,sorted(os.sched_getaffinity(0))[:4])))')
+taskset -c "$cpus" python3 -B "$p/drop.py" > work/netting-side-drop.log
+diff -u "$p/drop.log" work/netting-side-drop.log
+(cd "$p" && sha256sum -c MANIFEST.sha256)
+```
