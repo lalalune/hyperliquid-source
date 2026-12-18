@@ -136,6 +136,33 @@ def test_packet_checks():
         assert "ret" in text
 
 
+def test_out_must_be_one_element_list():
+    # A dict out used to take the store at key 0 silently while the
+    # getter still returned 1; empty/multi-element lists and
+    # non-dict shapes must refuse without storing anything.
+    for bad_out in ({}, [], [None, None], (None,), "x"):
+        for getter in (getter_a, getter_b):
+            try:
+                getter(outer_for(7, 9), bad_out)
+            except ValueError:
+                pass
+            else:
+                raise AssertionError(f"bad out accepted: {bad_out!r}")
+    out = {}
+    try:
+        getter_a(outer_for(7, 9), out)
+    except ValueError:
+        pass
+    assert out == {}
+    for bad_outer in ([], {"field788": []}):
+        try:
+            getter_a(bad_outer, [None])
+        except ValueError:
+            pass
+        else:
+            raise AssertionError(f"bad outer accepted: {bad_outer!r}")
+
+
 TESTS = [
     test_leaf_a_reads_field10_only,
     test_leaf_b_reads_field28_only,
@@ -147,6 +174,7 @@ TESTS = [
     test_fields_read_at_dword_width,
     test_fields_read_as_exact_integers,
     test_packet_checks,
+    test_out_must_be_one_element_list,
 ]
 
 

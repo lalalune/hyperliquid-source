@@ -33,6 +33,21 @@ and bits above the dword never participate.
 MASK64 = (1 << 64) - 1
 
 
+def _exact_shape(value, kind, name):
+    """Reject containers aliasing a documented plain shape.
+
+    The state shapes above are plain dicts and ``out`` is a
+    one-element list. Without this gate a dict ``out`` silently
+    takes the store at key 0 and the getter still returns 1, an
+    empty or multi-element list stores into the wrong slot (or
+    crashes), and a list outer/member/inner crashes with TypeError
+    instead of refusing cleanly.
+    """
+    if type(value) is not kind:
+        raise ValueError("%s must be an exact %s" % (name, kind.__name__))
+    return value
+
+
 def _signed32(value, name):
     # The leaf loads one dword and the getter cltq-sign-extends
     # it: a raw 0xffffffff is -1, bits above the dword are absent.
@@ -46,25 +61,43 @@ def _signed32(value, name):
 
 def leaf_a(arg):
     """Leaf 0x5f12a10: return signed32([inner + 0x10])."""
-    inner = arg["field8"]
+    _exact_shape(arg, dict, "arg")
+    inner = _exact_shape(arg["field8"], dict, "inner")
     return _signed32(inner["field10"], "field10")
 
 
 def leaf_b(arg):
     """Leaf 0x5f12a20: return signed32([inner + 0x28])."""
-    inner = arg["field8"]
+    _exact_shape(arg, dict, "arg")
+    inner = _exact_shape(arg["field8"], dict, "inner")
     return _signed32(inner["field28"], "field28")
 
 
 def getter_a(outer, out):
     """Getter 0x5eeb400: *out = sign_extend(leaf_a(member + 0x8f0))."""
-    member = outer["field788"]
-    out[0] = leaf_a(member["field8f0"])
+    _exact_shape(outer, dict, "outer")
+    member = _exact_shape(outer["field788"], dict, "member")
+    result = leaf_a(member["field8f0"])
+    # Validate the store target before mutating it: ``out`` is the
+    # documented one-element list, not any object accepting [0] = x
+    # (a dict would silently take the store at key 0).
+    _exact_shape(out, list, "out")
+    if len(out) != 1:
+        raise ValueError("out must be a one-element list")
+    out[0] = result
     return 1
 
 
 def getter_b(outer, out):
     """Getter 0x5eeb430: *out = sign_extend(leaf_b(member + 0x8f0))."""
-    member = outer["field788"]
-    out[0] = leaf_b(member["field8f0"])
+    _exact_shape(outer, dict, "outer")
+    member = _exact_shape(outer["field788"], dict, "member")
+    result = leaf_b(member["field8f0"])
+    # Validate the store target before mutating it: ``out`` is the
+    # documented one-element list, not any object accepting [0] = x
+    # (a dict would silently take the store at key 0).
+    _exact_shape(out, list, "out")
+    if len(out) != 1:
+        raise ValueError("out must be a one-element list")
+    out[0] = result
     return 1
