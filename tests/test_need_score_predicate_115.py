@@ -196,6 +196,43 @@ def test_fields_must_be_exact_integers():
     assert need_sum((1 << 64) + 16, 0, 0) == 1
     assert level_gate({"flag": 0x101}) == 0
     assert predicate(obj(flag=1, scores=[1])) == 1
+    # Int/float subclasses are not exact fields either: they
+    # compute/compare through their own dunders, so a face-0
+    # need field or score could alias a nonzero sum / >= 1.0.
+    class EvilInt(int):
+        def __sub__(self, other):
+            return 16
+
+        def __and__(self, other):
+            return 0
+
+    class EvilFloat(float):
+        def __ge__(self, other):
+            return True
+
+    for args in ((EvilInt(0), 0, 0), (0, EvilInt(0), 0),
+                 (0, 0, EvilInt(0))):
+        try:
+            need_sum(*args)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("int-subclass need field accepted")
+    for gate_obj in ({"flag": EvilInt(0), "count": 5},
+                     {"flag": 0, "count": EvilInt(5)}):
+        try:
+            level_gate(gate_obj)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("int-subclass gate field accepted")
+    for bad_score in (EvilInt(0), EvilFloat(0.0)):
+        try:
+            predicate(obj(flag=1, scores=[bad_score]))
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("subclass score accepted")
 
 
 def test_packet_files_present():
