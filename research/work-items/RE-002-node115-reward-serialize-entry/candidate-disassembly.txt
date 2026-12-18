@@ -1,0 +1,255 @@
+
+work/reward-154-bin:     file format elf64-x86-64
+
+
+Disassembly of section .text:
+
+000000000001bc20 <serde_core::ser::SerializeMap::serialize_entry>:
+   1bc20:	41 57                	push   %r15
+   1bc22:	41 56                	push   %r14
+   1bc24:	41 55                	push   %r13
+   1bc26:	41 54                	push   %r12
+   1bc28:	53                   	push   %rbx
+   1bc29:	80 3f 01             	cmpb   $0x1,(%rdi)
+   1bc2c:	0f 84 86 00 00 00    	je     1bcb8 <serde_core::ser::SerializeMap::serialize_entry+0x98>
+   1bc32:	48 89 cb             	mov    %rcx,%rbx
+   1bc35:	49 89 d7             	mov    %rdx,%r15
+   1bc38:	49 89 f4             	mov    %rsi,%r12
+   1bc3b:	49 89 fd             	mov    %rdi,%r13
+   1bc3e:	4c 8b 77 08          	mov    0x8(%rdi),%r14
+   1bc42:	80 7f 01 01          	cmpb   $0x1,0x1(%rdi)
+   1bc46:	74 19                	je     1bc61 <serde_core::ser::SerializeMap::serialize_entry+0x41>
+   1bc48:	48 8d 35 f8 b5 fe ff 	lea    -0x14a08(%rip),%rsi        # 7247 <anon.dc0e614083147463909910ea679ac375.4.llvm.258973825245286347>
+   1bc4f:	ba 01 00 00 00       	mov    $0x1,%edx
+   1bc54:	4c 89 f7             	mov    %r14,%rdi
+   1bc57:	e8 24 0a 00 00       	call   1c680 <std::io::Write::write_all>
+   1bc5c:	48 85 c0             	test   %rax,%rax
+   1bc5f:	75 45                	jne    1bca6 <serde_core::ser::SerializeMap::serialize_entry+0x86>
+   1bc61:	41 c6 45 01 02       	movb   $0x2,0x1(%r13)
+   1bc66:	4c 89 f7             	mov    %r14,%rdi
+   1bc69:	4c 89 e2             	mov    %r12,%rdx
+   1bc6c:	4c 89 f9             	mov    %r15,%rcx
+   1bc6f:	e8 bc 03 00 00       	call   1c030 <serde_json::ser::format_escaped_str>
+   1bc74:	48 85 c0             	test   %rax,%rax
+   1bc77:	75 2d                	jne    1bca6 <serde_core::ser::SerializeMap::serialize_entry+0x86>
+   1bc79:	48 8d 35 c8 b5 fe ff 	lea    -0x14a38(%rip),%rsi        # 7248 <anon.dc0e614083147463909910ea679ac375.5.llvm.258973825245286347>
+   1bc80:	ba 01 00 00 00       	mov    $0x1,%edx
+   1bc85:	4c 89 f7             	mov    %r14,%rdi
+   1bc88:	e8 f3 09 00 00       	call   1c680 <std::io::Write::write_all>
+   1bc8d:	48 85 c0             	test   %rax,%rax
+   1bc90:	75 14                	jne    1bca6 <serde_core::ser::SerializeMap::serialize_entry+0x86>
+   1bc92:	48 89 df             	mov    %rbx,%rdi
+   1bc95:	4c 89 f6             	mov    %r14,%rsi
+   1bc98:	5b                   	pop    %rbx
+   1bc99:	41 5c                	pop    %r12
+   1bc9b:	41 5d                	pop    %r13
+   1bc9d:	41 5e                	pop    %r14
+   1bc9f:	41 5f                	pop    %r15
+   1bca1:	e9 fa 00 00 00       	jmp    1bda0 <serde_core::ser::impls::<impl serde_core::ser::Serialize for core::option::Option<T>>::serialize>
+   1bca6:	48 89 c7             	mov    %rax,%rdi
+   1bca9:	5b                   	pop    %rbx
+   1bcaa:	41 5c                	pop    %r12
+   1bcac:	41 5d                	pop    %r13
+   1bcae:	41 5e                	pop    %r14
+   1bcb0:	41 5f                	pop    %r15
+   1bcb2:	ff 25 78 99 03 00    	jmp    *0x39978(%rip)        # 55630 <_DYNAMIC+0x518>
+   1bcb8:	48 8d 3d 8b b5 fe ff 	lea    -0x14a75(%rip),%rdi        # 724a <anon.dc0e614083147463909910ea679ac375.7.llvm.258973825245286347>
+   1bcbf:	48 8d 15 6a 7e 03 00 	lea    0x37e6a(%rip),%rdx        # 53b30 <anon.dc0e614083147463909910ea679ac375.8.llvm.258973825245286347>
+   1bcc6:	be 28 00 00 00       	mov    $0x28,%esi
+   1bccb:	ff 15 a7 97 03 00    	call   *0x397a7(%rip)        # 55478 <_DYNAMIC+0x360>
+   1bcd1:	cc                   	int3
+   1bcd2:	cc                   	int3
+   1bcd3:	cc                   	int3
+   1bcd4:	cc                   	int3
+   1bcd5:	cc                   	int3
+   1bcd6:	cc                   	int3
+   1bcd7:	cc                   	int3
+   1bcd8:	cc                   	int3
+   1bcd9:	cc                   	int3
+   1bcda:	cc                   	int3
+   1bcdb:	cc                   	int3
+   1bcdc:	cc                   	int3
+   1bcdd:	cc                   	int3
+   1bcde:	cc                   	int3
+   1bcdf:	cc                   	int3
+
+000000000001bce0 <serde_core::ser::SerializeMap::serialize_entry>:
+   1bce0:	41 57                	push   %r15
+   1bce2:	41 56                	push   %r14
+   1bce4:	41 55                	push   %r13
+   1bce6:	41 54                	push   %r12
+   1bce8:	53                   	push   %rbx
+   1bce9:	80 3f 01             	cmpb   $0x1,(%rdi)
+   1bcec:	0f 84 89 00 00 00    	je     1bd7b <serde_core::ser::SerializeMap::serialize_entry+0x9b>
+   1bcf2:	49 89 ce             	mov    %rcx,%r14
+   1bcf5:	49 89 d7             	mov    %rdx,%r15
+   1bcf8:	49 89 f4             	mov    %rsi,%r12
+   1bcfb:	49 89 fd             	mov    %rdi,%r13
+   1bcfe:	48 8b 5f 08          	mov    0x8(%rdi),%rbx
+   1bd02:	80 7f 01 01          	cmpb   $0x1,0x1(%rdi)
+   1bd06:	74 19                	je     1bd21 <serde_core::ser::SerializeMap::serialize_entry+0x41>
+   1bd08:	48 8d 35 38 b5 fe ff 	lea    -0x14ac8(%rip),%rsi        # 7247 <anon.dc0e614083147463909910ea679ac375.4.llvm.258973825245286347>
+   1bd0f:	ba 01 00 00 00       	mov    $0x1,%edx
+   1bd14:	48 89 df             	mov    %rbx,%rdi
+   1bd17:	e8 64 09 00 00       	call   1c680 <std::io::Write::write_all>
+   1bd1c:	48 85 c0             	test   %rax,%rax
+   1bd1f:	75 48                	jne    1bd69 <serde_core::ser::SerializeMap::serialize_entry+0x89>
+   1bd21:	41 c6 45 01 02       	movb   $0x2,0x1(%r13)
+   1bd26:	48 89 df             	mov    %rbx,%rdi
+   1bd29:	4c 89 e2             	mov    %r12,%rdx
+   1bd2c:	4c 89 f9             	mov    %r15,%rcx
+   1bd2f:	e8 fc 02 00 00       	call   1c030 <serde_json::ser::format_escaped_str>
+   1bd34:	48 85 c0             	test   %rax,%rax
+   1bd37:	75 30                	jne    1bd69 <serde_core::ser::SerializeMap::serialize_entry+0x89>
+   1bd39:	4d 8b 36             	mov    (%r14),%r14
+   1bd3c:	48 8d 35 05 b5 fe ff 	lea    -0x14afb(%rip),%rsi        # 7248 <anon.dc0e614083147463909910ea679ac375.5.llvm.258973825245286347>
+   1bd43:	ba 01 00 00 00       	mov    $0x1,%edx
+   1bd48:	48 89 df             	mov    %rbx,%rdi
+   1bd4b:	e8 30 09 00 00       	call   1c680 <std::io::Write::write_all>
+   1bd50:	48 85 c0             	test   %rax,%rax
+   1bd53:	75 14                	jne    1bd69 <serde_core::ser::SerializeMap::serialize_entry+0x89>
+   1bd55:	4c 89 f7             	mov    %r14,%rdi
+   1bd58:	48 89 de             	mov    %rbx,%rsi
+   1bd5b:	5b                   	pop    %rbx
+   1bd5c:	41 5c                	pop    %r12
+   1bd5e:	41 5d                	pop    %r13
+   1bd60:	41 5e                	pop    %r14
+   1bd62:	41 5f                	pop    %r15
+   1bd64:	e9 37 00 00 00       	jmp    1bda0 <serde_core::ser::impls::<impl serde_core::ser::Serialize for core::option::Option<T>>::serialize>
+   1bd69:	48 89 c7             	mov    %rax,%rdi
+   1bd6c:	5b                   	pop    %rbx
+   1bd6d:	41 5c                	pop    %r12
+   1bd6f:	41 5d                	pop    %r13
+   1bd71:	41 5e                	pop    %r14
+   1bd73:	41 5f                	pop    %r15
+   1bd75:	ff 25 b5 98 03 00    	jmp    *0x398b5(%rip)        # 55630 <_DYNAMIC+0x518>
+   1bd7b:	48 8d 3d c8 b4 fe ff 	lea    -0x14b38(%rip),%rdi        # 724a <anon.dc0e614083147463909910ea679ac375.7.llvm.258973825245286347>
+   1bd82:	48 8d 15 a7 7d 03 00 	lea    0x37da7(%rip),%rdx        # 53b30 <anon.dc0e614083147463909910ea679ac375.8.llvm.258973825245286347>
+   1bd89:	be 28 00 00 00       	mov    $0x28,%esi
+   1bd8e:	ff 15 e4 96 03 00    	call   *0x396e4(%rip)        # 55478 <_DYNAMIC+0x360>
+
+work/reward-target-157/release/node115-reward-entry:     file format elf64-x86-64
+
+
+Disassembly of section .text:
+
+000000000001bc60 <serde_core::ser::SerializeMap::serialize_entry>:
+   1bc60:	41 57                	push   %r15
+   1bc62:	41 56                	push   %r14
+   1bc64:	41 55                	push   %r13
+   1bc66:	41 54                	push   %r12
+   1bc68:	53                   	push   %rbx
+   1bc69:	80 3f 01             	cmpb   $0x1,(%rdi)
+   1bc6c:	0f 84 89 00 00 00    	je     1bcfb <serde_core::ser::SerializeMap::serialize_entry+0x9b>
+   1bc72:	49 89 ce             	mov    %rcx,%r14
+   1bc75:	49 89 d7             	mov    %rdx,%r15
+   1bc78:	49 89 f4             	mov    %rsi,%r12
+   1bc7b:	49 89 fd             	mov    %rdi,%r13
+   1bc7e:	48 8b 5f 08          	mov    0x8(%rdi),%rbx
+   1bc82:	80 7f 01 01          	cmpb   $0x1,0x1(%rdi)
+   1bc86:	74 19                	je     1bca1 <serde_core::ser::SerializeMap::serialize_entry+0x41>
+   1bc88:	48 8d 35 b8 b5 fe ff 	lea    -0x14a48(%rip),%rsi        # 7247 <anon.079c2be047a72e4346ef5c88a9e32c59.4.llvm.8111707121849041014>
+   1bc8f:	ba 01 00 00 00       	mov    $0x1,%edx
+   1bc94:	48 89 df             	mov    %rbx,%rdi
+   1bc97:	e8 24 0a 00 00       	call   1c6c0 <std::io::Write::write_all>
+   1bc9c:	48 85 c0             	test   %rax,%rax
+   1bc9f:	75 48                	jne    1bce9 <serde_core::ser::SerializeMap::serialize_entry+0x89>
+   1bca1:	41 c6 45 01 02       	movb   $0x2,0x1(%r13)
+   1bca6:	48 89 df             	mov    %rbx,%rdi
+   1bca9:	4c 89 e2             	mov    %r12,%rdx
+   1bcac:	4c 89 f9             	mov    %r15,%rcx
+   1bcaf:	e8 bc 03 00 00       	call   1c070 <serde_json::ser::format_escaped_str>
+   1bcb4:	48 85 c0             	test   %rax,%rax
+   1bcb7:	75 30                	jne    1bce9 <serde_core::ser::SerializeMap::serialize_entry+0x89>
+   1bcb9:	4d 8b 36             	mov    (%r14),%r14
+   1bcbc:	48 8d 35 85 b5 fe ff 	lea    -0x14a7b(%rip),%rsi        # 7248 <anon.079c2be047a72e4346ef5c88a9e32c59.5.llvm.8111707121849041014>
+   1bcc3:	ba 01 00 00 00       	mov    $0x1,%edx
+   1bcc8:	48 89 df             	mov    %rbx,%rdi
+   1bccb:	e8 f0 09 00 00       	call   1c6c0 <std::io::Write::write_all>
+   1bcd0:	48 85 c0             	test   %rax,%rax
+   1bcd3:	75 14                	jne    1bce9 <serde_core::ser::SerializeMap::serialize_entry+0x89>
+   1bcd5:	4c 89 f7             	mov    %r14,%rdi
+   1bcd8:	48 89 de             	mov    %rbx,%rsi
+   1bcdb:	5b                   	pop    %rbx
+   1bcdc:	41 5c                	pop    %r12
+   1bcde:	41 5d                	pop    %r13
+   1bce0:	41 5e                	pop    %r14
+   1bce2:	41 5f                	pop    %r15
+   1bce4:	e9 f7 00 00 00       	jmp    1bde0 <serde_core::ser::impls::<impl serde_core::ser::Serialize for core::option::Option<T>>::serialize>
+   1bce9:	48 89 c7             	mov    %rax,%rdi
+   1bcec:	5b                   	pop    %rbx
+   1bced:	41 5c                	pop    %r12
+   1bcef:	41 5d                	pop    %r13
+   1bcf1:	41 5e                	pop    %r14
+   1bcf3:	41 5f                	pop    %r15
+   1bcf5:	ff 25 a5 99 03 00    	jmp    *0x399a5(%rip)        # 556a0 <_DYNAMIC+0x518>
+   1bcfb:	48 8d 3d 48 b5 fe ff 	lea    -0x14ab8(%rip),%rdi        # 724a <anon.079c2be047a72e4346ef5c88a9e32c59.7.llvm.8111707121849041014>
+   1bd02:	48 8d 15 97 7e 03 00 	lea    0x37e97(%rip),%rdx        # 53ba0 <anon.079c2be047a72e4346ef5c88a9e32c59.8.llvm.8111707121849041014>
+   1bd09:	be 28 00 00 00       	mov    $0x28,%esi
+   1bd0e:	ff 15 d4 97 03 00    	call   *0x397d4(%rip)        # 554e8 <_DYNAMIC+0x360>
+   1bd14:	cc                   	int3
+   1bd15:	cc                   	int3
+   1bd16:	cc                   	int3
+   1bd17:	cc                   	int3
+   1bd18:	cc                   	int3
+   1bd19:	cc                   	int3
+   1bd1a:	cc                   	int3
+   1bd1b:	cc                   	int3
+   1bd1c:	cc                   	int3
+   1bd1d:	cc                   	int3
+   1bd1e:	cc                   	int3
+   1bd1f:	cc                   	int3
+
+000000000001bd20 <serde_core::ser::SerializeMap::serialize_entry>:
+   1bd20:	41 57                	push   %r15
+   1bd22:	41 56                	push   %r14
+   1bd24:	41 55                	push   %r13
+   1bd26:	41 54                	push   %r12
+   1bd28:	53                   	push   %rbx
+   1bd29:	80 3f 01             	cmpb   $0x1,(%rdi)
+   1bd2c:	0f 84 86 00 00 00    	je     1bdb8 <serde_core::ser::SerializeMap::serialize_entry+0x98>
+   1bd32:	48 89 cb             	mov    %rcx,%rbx
+   1bd35:	49 89 d7             	mov    %rdx,%r15
+   1bd38:	49 89 f4             	mov    %rsi,%r12
+   1bd3b:	49 89 fd             	mov    %rdi,%r13
+   1bd3e:	4c 8b 77 08          	mov    0x8(%rdi),%r14
+   1bd42:	80 7f 01 01          	cmpb   $0x1,0x1(%rdi)
+   1bd46:	74 19                	je     1bd61 <serde_core::ser::SerializeMap::serialize_entry+0x41>
+   1bd48:	48 8d 35 f8 b4 fe ff 	lea    -0x14b08(%rip),%rsi        # 7247 <anon.079c2be047a72e4346ef5c88a9e32c59.4.llvm.8111707121849041014>
+   1bd4f:	ba 01 00 00 00       	mov    $0x1,%edx
+   1bd54:	4c 89 f7             	mov    %r14,%rdi
+   1bd57:	e8 64 09 00 00       	call   1c6c0 <std::io::Write::write_all>
+   1bd5c:	48 85 c0             	test   %rax,%rax
+   1bd5f:	75 45                	jne    1bda6 <serde_core::ser::SerializeMap::serialize_entry+0x86>
+   1bd61:	41 c6 45 01 02       	movb   $0x2,0x1(%r13)
+   1bd66:	4c 89 f7             	mov    %r14,%rdi
+   1bd69:	4c 89 e2             	mov    %r12,%rdx
+   1bd6c:	4c 89 f9             	mov    %r15,%rcx
+   1bd6f:	e8 fc 02 00 00       	call   1c070 <serde_json::ser::format_escaped_str>
+   1bd74:	48 85 c0             	test   %rax,%rax
+   1bd77:	75 2d                	jne    1bda6 <serde_core::ser::SerializeMap::serialize_entry+0x86>
+   1bd79:	48 8d 35 c8 b4 fe ff 	lea    -0x14b38(%rip),%rsi        # 7248 <anon.079c2be047a72e4346ef5c88a9e32c59.5.llvm.8111707121849041014>
+   1bd80:	ba 01 00 00 00       	mov    $0x1,%edx
+   1bd85:	4c 89 f7             	mov    %r14,%rdi
+   1bd88:	e8 33 09 00 00       	call   1c6c0 <std::io::Write::write_all>
+   1bd8d:	48 85 c0             	test   %rax,%rax
+   1bd90:	75 14                	jne    1bda6 <serde_core::ser::SerializeMap::serialize_entry+0x86>
+   1bd92:	48 89 df             	mov    %rbx,%rdi
+   1bd95:	4c 89 f6             	mov    %r14,%rsi
+   1bd98:	5b                   	pop    %rbx
+   1bd99:	41 5c                	pop    %r12
+   1bd9b:	41 5d                	pop    %r13
+   1bd9d:	41 5e                	pop    %r14
+   1bd9f:	41 5f                	pop    %r15
+   1bda1:	e9 3a 00 00 00       	jmp    1bde0 <serde_core::ser::impls::<impl serde_core::ser::Serialize for core::option::Option<T>>::serialize>
+   1bda6:	48 89 c7             	mov    %rax,%rdi
+   1bda9:	5b                   	pop    %rbx
+   1bdaa:	41 5c                	pop    %r12
+   1bdac:	41 5d                	pop    %r13
+   1bdae:	41 5e                	pop    %r14
+   1bdb0:	41 5f                	pop    %r15
+   1bdb2:	ff 25 e8 98 03 00    	jmp    *0x398e8(%rip)        # 556a0 <_DYNAMIC+0x518>
+   1bdb8:	48 8d 3d 8b b4 fe ff 	lea    -0x14b75(%rip),%rdi        # 724a <anon.079c2be047a72e4346ef5c88a9e32c59.7.llvm.8111707121849041014>
+   1bdbf:	48 8d 15 da 7d 03 00 	lea    0x37dda(%rip),%rdx        # 53ba0 <anon.079c2be047a72e4346ef5c88a9e32c59.8.llvm.8111707121849041014>
+   1bdc6:	be 28 00 00 00       	mov    $0x28,%esi
+   1bdcb:	ff 15 17 97 03 00    	call   *0x39717(%rip)        # 554e8 <_DYNAMIC+0x360>
