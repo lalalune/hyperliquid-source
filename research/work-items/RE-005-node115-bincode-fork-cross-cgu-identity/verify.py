@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Verify 26 standalone cross-CGU bincode_fork primitive FDE byte matches (4,168 B)
+"""Verify 25 standalone cross-CGU bincode_fork primitive FDE byte matches (4,017 B)
 and exhaustive 100-FDE cross-CGU Location partition for node #115 serialization."""
 
 from __future__ import annotations
@@ -38,14 +38,13 @@ EXPECTED_BINARY_SHA256 = (
 EXPECTED_BINARY_SIZE = 105_896_032
 BINCODE_CGU_RANGE = (0x1607C70, 0x1609AAA)
 
-# 26 strictly disjoint, standalone cross-CGU bincode_fork primitive monomorphizations (4,168 B).
+# 25 strictly disjoint, standalone cross-CGU bincode_fork primitive monomorphizations (4,017 B).
 # Every symbol is defined in first-party `bincode_fork` (zero core::/alloc::/std:: attribution).
 # Note: 0x29360e0 (155 B, varint_encode_u64 CGU 1) is already claimed in research/byte-windows.json
 # as `node115-w2-thinlto-29360e0` and is independently re-verified below without double-claiming.
+# The 0x2788050 helper (151 B) remains verified by RE-005-ser-a-deque-size and is not double-claimed here.
 TARGET_WINDOWS = [
-    # CGU 1 Encode primitives (0x2788050..0x2788198)
-    (0x2788050, 0x27880E7, "bincode-cross-cgu1-enc-u64x4-sw-2788050", "encode_primitive",
-     "serialization bincode_fork <[u64; 4] as Encode>::encode::<EncoderImpl<SizeWriter, Configuration>> (CGU 1, 0x2788050)"),
+    # CGU 1 Encode primitives (0x27880f0..0x2788198)
     (0x27880F0, 0x278811B, "bincode-cross-cgu1-enc-u8x32-sw-27880f0", "encode_primitive",
      "serialization bincode_fork <[u8; 32] as Encode>::encode::<EncoderImpl<SizeWriter, Configuration>> (CGU 1, 0x27880f0)"),
     (0x2788120, 0x2788198, "bincode-cross-cgu1-enc-u8x32-vec-2788120", "encode_primitive",
@@ -1004,8 +1003,11 @@ def build_records(data: bytes) -> tuple[dict, bytes]:
                 "cross_cgu_wave2_varint_bytes": 155,
                 "cross_cgu_standalone_matched_here_fdes": len(windows),
                 "cross_cgu_standalone_matched_here_bytes": total_bytes,
-                "total_verified_serialization_fdes": 19 + 4 + 1 + len(windows),
-                "total_verified_serialization_bytes": 7575 + 939 + 155 + total_bytes,
+                "cross_cgu_sibling_four_word_helper_fdes": 1,
+                "cross_cgu_sibling_four_word_helper_bytes": 151,
+                "cross_cgu_sibling_four_word_helper_packet": "RE-005-ser-a-deque-size",
+                "total_verified_serialization_fdes": 19 + 4 + 1 + 1 + len(windows),
+                "total_verified_serialization_bytes": 7575 + 939 + 155 + 151 + total_bytes,
                 "remaining_standalone_excluded_fdes": 2,
                 "remaining_standalone_excluded_bytes": 1019,
                 "remaining_standalone_excluded_note": (
