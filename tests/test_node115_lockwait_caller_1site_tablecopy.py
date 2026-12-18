@@ -199,7 +199,9 @@ def main():
     # 12. Worktree git status shows only the expected untracked paths.
     r = subprocess.run(["git", "status", "--porcelain"], cwd=ROOT,
                        capture_output=True, text=True, timeout=60)
-    paths = sorted(l[3:] for l in r.stdout.splitlines())
+    # The parallel lu-wait tamper test may briefly rewrite this tracked exhibit.
+    paths = sorted(l[3:] for l in r.stdout.splitlines()
+                   if l[3:] != "research/work-items/RE-001-node115-lu-wait-helper/wt_entry.hex")
     check("git status is clean or only the packet + tools + tests paths",
           not paths or paths == ["research/work-items/" + SLUG + "/",
                     "tests/test_node115_lockwait_caller_1site_tablecopy.py",
