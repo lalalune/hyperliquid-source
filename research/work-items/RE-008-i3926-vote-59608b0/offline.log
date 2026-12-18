@@ -1,0 +1,80 @@
+node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+RELATIVE 0x64e86e0 0x59608b0
+RELATIVE 0x64e64b0 0x595e5c0
+0x2e083d5 488dbc2440040000 lea rdi, [rsp + 0x440]
+0x2e083dd 488db42480000000 lea rsi, [rsp + 0x80]
+0x2e083e5 488d942480020000 lea rdx, [rsp + 0x280]
+0x2e083ed ff15ed026e03 call qword ptr [rip + 0x36e02ed]
+0x2e083f3 488b942480040000 mov rdx, qword ptr [rsp + 0x480]
+0x2e083fb 4c8dbb88070000 lea r15, [rbx + 0x788]
+0x2e08402 488dbc24f8030000 lea rdi, [rsp + 0x3f8]
+0x2e0840a 4c89fe mov rsi, r15
+0x2e0840d ff159de06d03 call qword ptr [rip + 0x36de09d]
+0x2e08413 80bc24f80300002e cmp byte ptr [rsp + 0x3f8], 0x2e
+0x59608b0 4157 push r15
+0x59608b2 4156 push r14
+0x59608b4 4155 push r13
+0x59608b6 4154 push r12
+0x59608b8 53 push rbx
+0x59608b9 4883ec20 sub rsp, 0x20
+0x59608bd 4889f3 mov rbx, rsi
+0x59608c0 488d4218 lea rax, [rdx + 0x18]
+0x59608c4 48b90100000000000080 movabs rcx, 0x8000000000000001
+0x59608ce 48398aa8000000 cmp qword ptr [rdx + 0xa8], rcx
+0x59608d5 488db2a8000000 lea rsi, [rdx + 0xa8]
+0x59608dc 480f44f0 cmove rsi, rax
+0x59608e0 488d4220 lea rax, [rdx + 0x20]
+0x59608e4 4c8d82a0000000 lea r8, [rdx + 0xa0]
+0x59608eb 4c8d4a50 lea r9, [rdx + 0x50]
+0x59608ef 48394a18 cmp qword ptr [rdx + 0x18], rcx
+0x59608f3 480f45c6 cmovne rax, rsi
+0x59608f7 4d0f45c8 cmovne r9, r8
+0x59608fb 4989fe mov r14, rdi
+0x59608fe 4d8b39 mov r15, qword ptr [r9]
+0x5960901 49ffc7 inc r15
+0x5960904 48c7c1ffffffff mov rcx, 0xffffffffffffffff
+0x596090b 4c0f44f9 cmove r15, rcx
+0x596090f 488d7038 lea rsi, [rax + 0x38]
+0x5960913 4c8b6030 mov r12, qword ptr [rax + 0x30]
+0x5960917 488b7838 mov rdi, qword ptr [rax + 0x38]
+0x596091b 48ffc7 inc rdi
+0x596091e 480f44f9 cmove rdi, rcx
+0x5960922 488d4840 lea rcx, [rax + 0x40]
+0x5960926 4c39e7 cmp rdi, r12
+0x5960929 480f44ce cmove rcx, rsi
+0x596092d 4c8b29 mov r13, qword ptr [rcx]
+0x5960930 4889542408 mov qword ptr [rsp + 8], rdx
+0x5960935 48c7042400000000 mov qword ptr [rsp], 0
+0x596093d 0f104020 movups xmm0, xmmword ptr [rax + 0x20]
+0x5960941 0f29442410 movaps xmmword ptr [rsp + 0x10], xmm0
+0x5960946 4889e6 mov rsi, rsp
+0x5960949 4c89f7 mov rdi, r14
+0x596094c e8ef83e8ff call 0x57e8d40
+0x5960951 8b4310 mov eax, dword ptr [rbx + 0x10]
+0x5960954 41894658 mov dword ptr [r14 + 0x58], eax
+0x5960958 0f1003 movups xmm0, xmmword ptr [rbx]
+0x596095b 410f114648 movups xmmword ptr [r14 + 0x48], xmm0
+0x5960960 0f28442410 movaps xmm0, xmmword ptr [rsp + 0x10]
+0x5960965 410f114620 movups xmmword ptr [r14 + 0x20], xmm0
+0x596096a 4d897e30 mov qword ptr [r14 + 0x30], r15
+0x596096e 4d896638 mov qword ptr [r14 + 0x38], r12
+0x5960972 4d896e40 mov qword ptr [r14 + 0x40], r13
+0x5960976 4c89f0 mov rax, r14
+0x5960979 4883c420 add rsp, 0x20
+0x596097d 5b pop rbx
+0x596097e 415c pop r12
+0x5960980 415d pop r13
+0x5960982 415e pop r14
+0x5960984 415f pop r15
+0x5960986 c3 ret
+0x59608b0 0x9d 4 0x57e8d40 _ZN4node6digest6digest17h8ac8610eda49f487E
+0x59608b0 de01f77f67722d5b43c249a46a82e81b4806e3d4a919bda5f31b050902178a34 bf072adfed6cd8a45798579ad284422db103dcfcc4565fc7fc1c9eb7074cb95b {'bytes': 215, 'raw_equal_bytes': 211, 'relocation_bytes': 4, 'non_relocation_bytes': 211, 'equal_non_relocation_bytes': 211, 'raw_equal': False, 'relocation_qualified': True, 'raw_difference_offsets': [157, 158, 159, 160], 'non_relocation_difference_offsets': []}
+object and linked unwind 78b6da08ece7423d48f0be866ea3d8c0b62f6b7053852a71a7672b490842354f 00420e10420e18420e20420e28410e30440e5083068c058d048e038f0202c00e30410e28420e20420e18420e10420e08 None None
+rejected 215 bit flips and both extent mutations
+digest {'start': 92179776, 'end': 92180607, 'role': 'hash a signed payload', 'symbol': '_ZN4node6digest6digest', 'source_body_sha256': 'a405718883a001d378e4a04f66748cfc4ab9280919993d90b5c77ccfef5f1ba9', 'target_body_sha256': 'dc795b279b88225d7ec6ef6bc9c181ad41c723c59a4b6491c4d86bbba06f509e', 'prediction_sha256': 'dc795b279b88225d7ec6ef6bc9c181ad41c723c59a4b6491c4d86bbba06f509e', 'comparison': {'bytes': 831, 'raw_equal_bytes': 741, 'relocation_bytes': 112, 'non_relocation_bytes': 719, 'equal_non_relocation_bytes': 719, 'raw_equal': False, 'relocation_qualified': True, 'raw_difference_offsets': [32, 33, 34, 51, 52, 53, 54, 62, 63, 64, 65, 75, 76, 77, 100, 101, 102, 113, 114, 115, 148, 149, 150, 185, 186, 187, 188, 234, 235, 236, 247, 248, 249, 250, 321, 322, 323, 480, 481, 482, 507, 508, 509, 525, 526, 570, 571, 572, 611, 612, 613, 630, 631, 632, 667, 668, 669, 680, 681, 682, 683, 688, 689, 690, 712, 713, 714, 722, 723, 724, 725, 730, 731, 732, 777, 778, 779, 797, 798, 799, 800, 813, 814, 815, 821, 822, 823, 827, 828, 829], 'non_relocation_difference_offsets': []}, 'relocations': [{'offset': 32, 'type': 9, 'addend': -4, 'width': 4}, {'offset': 51, 'type': 2, 'addend': 9, 'width': 4}, {'offset': 62, 'type': 2, 'addend': -4, 'width': 4}, {'offset': 75, 'type': 4, 'addend': -4, 'width': 4}, {'offset': 100, 'type': 4, 'addend': -4, 'width': 4}, {'offset': 113, 'type': 4, 'addend': -4, 'width': 4}, {'offset': 148, 'type': 4, 'addend': -4, 'width': 4}, {'offset': 185, 'type': 2, 'addend': -4, 'width': 4}, {'offset': 234, 'type': 9, 'addend': -4, 'width': 4}, {'offset': 247, 'type': 4, 'addend': -4, 'width': 4}, {'offset': 321, 'type': 4, 'addend': -4, 'width': 4}, {'offset': 480, 'type': 9, 'addend': -4, 'width': 4}, {'offset': 507, 'type': 9, 'addend': -4, 'width': 4}, {'offset': 524, 'type': 9, 'addend': -4, 'width': 4}, {'offset': 570, 'type': 9, 'addend': -4, 'width': 4}, {'offset': 611, 'type': 9, 'addend': -4, 'width': 4}, {'offset': 630, 'type': 9, 'addend': -4, 'width': 4}, {'offset': 667, 'type': 9, 'addend': -4, 'width': 4}, {'offset': 680, 'type': 4, 'addend': -4, 'width': 4}, {'offset': 688, 'type': 4, 'addend': -4, 'width': 4}, {'offset': 712, 'type': 9, 'addend': -4, 'width': 4}, {'offset': 722, 'type': 4, 'addend': -4, 'width': 4}, {'offset': 730, 'type': 4, 'addend': -4, 'width': 4}, {'offset': 777, 'type': 9, 'addend': -4, 'width': 4}, {'offset': 797, 'type': 4, 'addend': -4, 'width': 4}, {'offset': 813, 'type': 9, 'addend': -4, 'width': 4}, {'offset': 821, 'type': 4, 'addend': -4, 'width': 4}, {'offset': 827, 'type': 9, 'addend': -4, 'width': 4}], 'sites': [{'role': '_rjem_malloc', 'destination': 105772160}, {'role': 'anon.', 'destination': 9659155}, {'role': 'anon.', 'destination': 9659155}, {'role': 'Timespec3now', 'destination': 97010400}, {'role': '4node5codec6encode', 'destination': 92421552}, {'role': 'Timespec3now', 'destination': 97010400}, {'role': 'Timespec12sub_timespec', 'destination': 97010192}, {'role': '.rodata._ZN4node6digest6digest', 'destination': 9656944}, {'role': '_rjem_sdallocx', 'destination': 105772192}, {'role': 'drop_in_place$LT$std..io..error..Error$GT$', 'destination': 92150128}, {'role': 'alloc..slice..Concat$LT$T$GT$$GT$6concat', 'destination': 95674128}, {'role': '5rules6Keccak6update', 'destination': 105775432}, {'role': 'memcpy', 'destination': 105772296}, {'role': '5rules6Keccak8finalize', 'destination': 105775440}, {'role': '_rjem_sdallocx', 'destination': 105772192}, {'role': '_rjem_sdallocx', 'destination': 105772192}, {'role': '_rjem_sdallocx', 'destination': 105772192}, {'role': '7raw_vec12handle_error', 'destination': 105772184}, {'role': 'drop_in_place$LT$$u5b$alloc..vec..Vec$LT$u8$GT$$u3b$$u20$2$u5d$$GT$', 'destination': 92112768}, {'role': '_Unwind_Resume', 'destination': 104794704}, {'role': '_rjem_sdallocx', 'destination': 105772192}, {'role': 'drop_in_place$LT$$u5b$alloc..vec..Vec$LT$u8$GT$$u3b$$u20$2$u5d$$GT$', 'destination': 92112768}, {'role': '_Unwind_Resume', 'destination': 104794704}, {'role': '_rjem_sdallocx', 'destination': 105772192}, {'role': 'drop_in_place$LT$node..codec..EncodeError$GT$', 'destination': 92151408}, {'role': '_rjem_sdallocx', 'destination': 105772192}, {'role': '_Unwind_Resume', 'destination': 104794704}, {'role': 'panic_in_cleanup', 'destination': 105772224}]}
+digest unwind padding 0400000000410e10420e18420e20420e28420e30410e38470ef00483078c068d058e048f0386020373020e38410e30420e28420e20420e18420e10410e08410ef004000000000000 0400000000410e10420e18420e20420e28420e30410e38470ef00483078c068d058e048f0386020373020e38410e30420e28420e20420e18420e10410e08410ef0040000 [(69, 35, 734, 0), (107, 144, 739, 0), (305, 20, 671, 0), (470, 14, 692, 0), (484, 27, 0, 0), (511, 17, 692, 0), (528, 260, 0, 0), (788, 13, 825, 1), (801, 30, 0, 0)]
+digest unwind padding 0400000000410e10420e18420e20420e28420e30410e38470ef00483078c068d058e048f0386020373020e38410e30420e28420e20420e18420e10410e08410ef004000000000000 0400000000410e10420e18420e20420e28420e30410e38470ef00483078c068d058e048f0386020373020e38410e30420e28420e20420e18420e10410e08410ef0040000 [(69, 35, 734, 0), (107, 144, 739, 0), (305, 20, 671, 0), (470, 14, 692, 0), (484, 27, 0, 0), (511, 17, 692, 0), (528, 260, 0, 0), (788, 13, 825, 1), (801, 30, 0, 0)]
+wrap 210 8a0c2b10cb36b81b4c512ab5dbc690b8ccf455044174ae6230b64a521767982e [153]
+default 209 479c3be555779c982fe901014f1364029e3c1d309b3e1fa03cb606a2c50afbb4 [152]
+bodies.bin de01f77f67722d5b43c249a46a82e81b4806e3d4a919bda5f31b050902178a34
+census.json 722f71dc3593fd2cc2da2bfadc688ef3f3c00c70e83203d39c4c1237e19a75d8
