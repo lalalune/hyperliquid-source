@@ -26312,6 +26312,33 @@
           "relocations"
         ]
       }
+    },
+    {
+      "id": "node115-staking-unit-expiry-37c0a80",
+      "component": "staking",
+      "target": "node115",
+      "start": 58460800,
+      "end": 58461158,
+      "label": "Pending vote expiry scan over unit keys (0x37c0a80)",
+      "evidence": "research/work-items/RE-008-staking-unit-expiry-37c0a80/census.json",
+      "target_body_sha256": "4006c92a7cb6605c16b00354036a3dcfecb671ff54c1f8f03b19567568a82176",
+      "source_kind": "first-party clean-room Rust rebuild",
+      "boundary_basis": "Complete #115 FDE, post-ThinLTO STT_FUNC, CFI and direct tree edge",
+      "source": {
+        "path": "research/work-items/RE-008-staking-unit-expiry-37c0a80/bodies.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "length": 358,
+        "body_sha256": "10902842ffc00a38f6334311b016339417a2e92a2983e86838731978b820d5c8"
+      },
+      "relocations": {
+        "path": "research/work-items/RE-008-staking-unit-expiry-37c0a80/census.json",
+        "pointer": [
+          "records",
+          0,
+          "relocations"
+        ]
+      }
     }
   ]
 }
