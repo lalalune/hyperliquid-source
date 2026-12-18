@@ -57,11 +57,11 @@ pub fn decode_bytes<D: Decoder>(d: &mut D, _element: fn(&mut D) -> Result<u8, De
 """ + fork[fork.index('impl Decode for u8 {'):]
 
 
-def build(control=None):
+def build(control=None, *, source=None, fork=None):
     with tempfile.TemporaryDirectory(dir=ROOT/'work') as tmp:
         out = Path(tmp)
-        (out/'bincode_fork.rs').write_text(library())
-        src = (HERE/'msg.rs').read_text()
+        (out/'bincode_fork.rs').write_text(library() if fork is None else fork)
+        src = (HERE/'msg.rs').read_text() if source is None else source
         if control == 'range':
             src = src.replace('max: 6', 'max: 5')
         elif control == 'signature':
@@ -86,9 +86,9 @@ def build(control=None):
         return funcs, o, i, name
 
 
-def validate(b, target, rels):
+def validate(b, target, rels, edges=EDGES):
     check(len(b) == len(target) == 3145, 'extent')
-    for r, (kind, key, dest) in zip(rels, EDGES, strict=True):
+    for r, (kind, key, dest) in zip(rels, edges, strict=True):
         off = r['offset']
         check((r['type'], r['addend']) == (kind, -4) and key in r['symbol'], 'role')
         check(b[off:off+4] == bytes(4), 'nonzero relocation')
@@ -122,7 +122,7 @@ def signed_payload(md, funcs, symbol, dest, target_ins):
                 source_paths=signed['paths'](code, seq), target_paths=signed['paths'](target_ins, seq))
 
 
-def measure(t, built):
+def measure(t, built, edges=EDGES):
     funcs, obj, idx, name = built
     b = obj.section(idx)
     f = t.fdes[VA]
@@ -142,9 +142,9 @@ def measure(t, built):
             or any(op.type == capstone.CS_OP_MEM and op.mem.base == capstone.x86.X86_REG_RIP
                    for op in i.operands)]
     rels = list(bundle['relocations'](obj, idx))
-    metrics = validate(b, target, rels)
+    metrics = validate(b, target, rels, edges)
     helpers = {}
-    for r, i, (kind, key, dest) in zip(rels, refs, EDGES, strict=True):
+    for r, i, (kind, key, dest) in zip(rels, refs, edges, strict=True):
         check(i.address+i.size == VA+r['offset']+4, 'operand location')
         r['destination'] = hex(dest)
         if dest in DATA or dest == TABLE:
@@ -176,6 +176,9 @@ def measure(t, built):
             if 'relocations' in h:
                 expected = {0x2cd7d20: [], 0x232b1b0: [], 0x2cd7830: [0x2cd7d90]*2,
                             0x2cd79c0: [0x60be7c, 0x64e7f70] + [0x64e7f78]*3}
+                if dest in signed['PARENTS']:
+                    roles = signed['PARENTS'][dest][1]
+                    expected[dest] = [signed['ROLES'][role] for role in roles]
                 check([int(x['destination'], 16) for x in h['relocations']] == expected[dest],
                       'nested edge')
             check(helpers.setdefault(hex(dest), h) == h, 'inconsistent signature')
