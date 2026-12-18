@@ -1,0 +1,89 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+Python 3.12.3
+GNU readelf (GNU Binutils for Ubuntu) 2.42
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+4bcc754a839034ddd665f940ac4e2a7910a9d759
+Before the update, using the unchanged Vec packet
+RE-010-node115-main-agent-serialize-identity probe c64205e1c1177a35207e853d21e105c85867a6c7600fe1610a5a5f6ded105bb7
+Traceback (most recent call last):
+  File "<stdin>", line 5, in <module>
+  File "research/work-items/RE-010-node115-agent-serialize-borrowed-identity/linked-replay/controls.py", line 52, in controls
+    replay(bodies)
+  File "research/work-items/RE-010-node115-agent-serialize-borrowed-identity/linked-replay/controls.py", line 50, in replay
+    mod["replay"](packet, report, b"".join(sources), targets, calls)
+  File "$ROOT/research/work-items/RE-010-node115-agent-serialize-borrowed-identity/agent_serialize_links.py", line 77, in replay
+    require(delta["relocation_qualified"], "difference outside direct calls")
+  File "$ROOT/tools/byte_progress.py", line 11, in require
+    raise ValueError(message)
+ValueError: difference outside direct calls
+Static caller and callee FDEs
+node a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 capstone 5.0.7
+0x3be8dd0 0xe4eca0 0x3be8dd0 0x3be8ff0 544 143 89d06d53fcf2f3f44c0814e54cdf5ee3a56ae492fb7b80dd8e7fcf69d5a09b58 push rbp
+0x4149ab8 0x128cf1c 0x41496a0 0x4149e43 1955 391 607cf9e12bda58989ca66a58c40075eb14756a3a745dfd82fe798f2bb9e231b9 call 0x3be8dd0
+0x3d4f9a0 0xe5e378 0x3d4f9a0 0x3d4fac3 291 83 b2706646ed47c8d3683da6ce5dd56158fa980e4cc00816eea6a75b6538fae1ae push rbp
+0x3d50540 0xe5e490 0x3d50540 0x3d50663 291 83 bcd351b7daae75aeb38a0fb2f07249164eca15754d88f8d5afd8756ac4422528 push rbp
+0x419a5c0 0xe7a32c 0x419a5c0 0x419a66c 172 43 90db55f9351d893253ae63aff4f66c1cb1a4229721e8dc1724bbe488a8636a2f push r14
+0x41c6610 0xe7d35c 0x41c6610 0x41c6824 532 141 12a2f7238376a185f77e1dff69f6ca4baaf4df4b5accdb48a69dd596d97fc2bd push rbp
+0x43bd910 0xea5250 0x43bd910 0x43bd99e 142 41 4340441d13ff0af9c5b2e030543065f4df5b4dedb16f44eb462d264ec3658503 push r14
+GOT ('0x64e4d08', '0x8', '0x2eabb50')
+0x7b9b11 b'n'
+0x7ba88c b'v'
+0x459f78 b'Time'
+0x7b9b35 b'a'
+Post-LTO readelf -Wr
+Relocation section '.rela.text._ZN15hl_l1s_maser_l113agent_tracker1_98_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$hl_l1s_maser_l1..agent_tracker..MainAgent$GT$9serialize17h4206d6f6c4c2030aE' at offset 0x3120 contains 10 entries:
+    Offset             Info             Type               Symbol's Value  Symbol's Name + Addend
+000000000000003a  0000004600000004 R_X86_64_PLT32         0000000000000000 _ZN3rmp6encode13write_map_len17h21f539f1325457cbE - 4
+0000000000000064  0000004700000004 R_X86_64_PLT32         0000000000000000 _ZN3rmp6encode15write_array_len17h04f1c28c9dd78104E - 4
+00000000000000b3  0000004800000002 R_X86_64_PC32          0000000000000000 anon.66182686ab8b8348b0b6c3f2571a1fad.1.llvm.2160849133917678080 - 4
+00000000000000c6  0000003700000004 R_X86_64_PLT32         0000000000000000 _ZN102_$LT$$RF$mut$u20$rmp_serde..encode..Serializer$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..Serializer$GT$24serialize_newtype_struct17h5d4efe49a0ebcf30E - 4
+000000000000013d  0000004900000009 R_X86_64_GOTPCREL      0000000000000000 _ZN17hl_l1s_maser_util10to_hex_raw17h26d596fc14c91028E - 4
+0000000000000148  0000003600000004 R_X86_64_PLT32         0000000000000000 _ZN3rmp6encode3str9write_str17h19b7b01f2e3a9b6fE - 4
+000000000000019c  0000002e00000004 R_X86_64_PLT32         0000000000000000 _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h67c61765ad3a0bbdE - 4
+00000000000001c3  0000002e00000004 R_X86_64_PLT32         0000000000000000 _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h67c61765ad3a0bbdE - 4
+00000000000001e8  0000002e00000004 R_X86_64_PLT32         0000000000000000 _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h67c61765ad3a0bbdE - 4
+000000000000020f  0000002e00000004 R_X86_64_PLT32         0000000000000000 _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h67c61765ad3a0bbdE - 4
+
+Probe replay with 16-unit control
+{"direct_callers": ["0x4149ab8"], "got_targets": ["0x2eabb50"], "newtype_callee_size": 172}
+{"probe_main_agent_serialize_sizes": [544]}
+{"control": "l1 codegen-units = 16", "main_agent_serialize_instances": [{"size": 374, "calls_outlined_newtype": false}, {"size": 549, "calls_outlined_newtype": false}, {"size": 580, "calls_outlined_newtype": false}], "target_size": 544}
+{"fresh_replay": [{"start": "0x3be8dd0", "source_body_sha256": "79c946c00c341512a51daef014f39a19f6d6e0aafb6978359610411e01e95dcd", "comparison": {"bytes": 544, "raw_equal_bytes": 511, "relocation_bytes": 40, "non_relocation_bytes": 504, "equal_non_relocation_bytes": 504, "raw_equal": false, "relocation_qualified": true, "raw_difference_offsets": [58, 59, 60, 100, 101, 102, 179, 180, 181, 182, 198, 199, 200, 201, 317, 318, 319, 320, 328, 329, 330, 412, 413, 414, 451, 452, 453, 488, 489, 490, 527, 528, 529], "non_relocation_difference_offsets": []}, "changed_source_bytes": [100, 101, 179, 318, 328, 329], "linked": {"start": 187360, "calls": {"58": {"address": 192720, "symbol": "_ZN3rmp6encode13write_map_len17h21f539f1325457cbE", "size": 291}, "100": {"address": 193696, "symbol": "_ZN3rmp6encode15write_array_len17h04f1c28c9dd78104E", "size": 291}, "198": {"address": 185664, "symbol": "_ZN102_$LT$$RF$mut$u20$rmp_serde..encode..Serializer$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..Serializer$GT$24serialize_newtype_struct17h5d4efe49a0ebcf30E", "size": 448}, "328": {"address": 194656, "symbol": "_ZN3rmp6encode3str9write_str17h19b7b01f2e3a9b6fE", "size": 650}, "412": {"address": 198416, "symbol": "_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h67c61765ad3a0bbdE", "size": 142}, "451": {"address": 198416, "symbol": "_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h67c61765ad3a0bbdE", "size": 142}, "488": {"address": 198416, "symbol": "_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h67c61765ad3a0bbdE", "size": 142}, "527": {"address": 198416, "symbol": "_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h67c61765ad3a0bbdE", "size": 142}}, "data": {"317": {"address": 769296, "symbol": "_ZN17hl_l1s_maser_util10to_hex_raw17h26d596fc14c91028E", "value": 199216, "size": 503}, "179": {"address": 59752, "literal": "Time"}}, "object": {"symbol": "_ZN15hl_l1s_maser_l113agent_tracker1_98_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$hl_l1s_maser_l1..agent_tracker..MainAgent$GT$9serialize17h4206d6f6c4c2030aE", "sha256": "1c59909ea3796404741db60d80ba0d143df5b1ce55b7176679c77e667e4e5deb", "fields": [{"offset": 58, "kind": 4, "addend": -4, "width": 4}, {"offset": 100, "kind": 4, "addend": -4, "width": 4}, {"offset": 179, "kind": 2, "addend": -4, "width": 4}, {"offset": 198, "kind": 4, "addend": -4, "width": 4}, {"offset": 317, "kind": 9, "addend": -4, "width": 4}, {"offset": 328, "kind": 4, "addend": -4, "width": 4}, {"offset": 412, "kind": 4, "addend": -4, "width": 4}, {"offset": 451, "kind": 4, "addend": -4, "width": 4}, {"offset": 488, "kind": 4, "addend": -4, "width": 4}, {"offset": 527, "kind": 4, "addend": -4, "width": 4}], "comparison": {"bytes": 544, "raw_equal_bytes": 519, "relocation_bytes": 40, "non_relocation_bytes": 504, "equal_non_relocation_bytes": 504, "raw_equal": false, "relocation_qualified": true, "raw_difference_offsets": [58, 59, 100, 101, 179, 180, 181, 182, 198, 199, 200, 201, 317, 318, 319, 328, 329, 412, 413, 451, 452, 488, 489, 527, 528], "non_relocation_difference_offsets": []}}}}]}
+[544, 504, 504]
+Negative controls
+linked c64205e1c1177a35207e853d21e105c85867a6c7600fe1610a5a5f6ded105bb7 _ZN15hl_l1s_maser_l113agent_tracker1_98_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$hl_l1s_maser_l1..agent_tracker..MainAgent$GT$9serialize17h4206d6f6c4c2030aE 0x2dbe0
+member 1c59909ea3796404741db60d80ba0d143df5b1ce55b7176679c77e667e4e5deb fields [{'offset': 58, 'kind': 4, 'addend': -4, 'width': 4}, {'offset': 100, 'kind': 4, 'addend': -4, 'width': 4}, {'offset': 179, 'kind': 2, 'addend': -4, 'width': 4}, {'offset': 198, 'kind': 4, 'addend': -4, 'width': 4}, {'offset': 317, 'kind': 9, 'addend': -4, 'width': 4}, {'offset': 328, 'kind': 4, 'addend': -4, 'width': 4}, {'offset': 412, 'kind': 4, 'addend': -4, 'width': 4}, {'offset': 451, 'kind': 4, 'addend': -4, 'width': 4}, {'offset': 488, 'kind': 4, 'addend': -4, 'width': 4}, {'offset': 527, 'kind': 4, 'addend': -4, 'width': 4}]
+rejected borrowed RELA field
+rejected borrowed RELA field
+rejected borrowed RELA field
+rejected borrowed RELA field
+rejected borrowed RELA field
+rejected borrowed RELA field
+rejected borrowed RELA field
+rejected borrowed RELA field
+rejected borrowed RELA field
+rejected borrowed RELA field
+linked aliases 0x2d540 ['_ZN102_$LT$$RF$mut$u20$rmp_serde..encode..Serializer$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..Serializer$GT$24serialize_newtype_struct17h5d4efe49a0ebcf30E', '_ZN102_$LT$$RF$mut$u20$rmp_serde..encode..Serializer$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..Serializer$GT$24serialize_newtype_struct17hbdb1568a3ee0705eE']
+rejected object callee symbol
+external literal anon.66182686ab8b8348b0b6c3f2571a1fad.1.llvm.2160849133917678080 293adb17baa6f28bfefd9f529300b55866ba4e0eaea7a896d4ab5a9f840b62de .rodata.cst4 4
+rejected nonunique literal definition
+rejected object literal
+rejected nonunique literal definition
+rejected probe GOT relocation
+passed RE-010-node115-agent-serialize-borrowed-identity
+passed RE-010-node115-main-agent-serialize-identity
+Original rejections in shared controls 59
+test_packet_replays (__main__.MainAgentSerialize115Tests.test_packet_replays) ... ok
+test_registry_row (__main__.MainAgentSerialize115Tests.test_registry_row) ... ok
+
+----------------------------------------------------------------------
+Ran 2 tests in 140.092s
+
+OK

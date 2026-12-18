@@ -17,6 +17,7 @@ sys.path.insert(0, str(ROOT / "tools"))
 sys.path.insert(0, str(HERE.with_name("RE-010-node115-agent-serialize-borrowed-identity")))
 from byte_progress import compare, digest, require
 from agent_serialize_links import named_call, replay
+from borrowed_object import check_object, save_objects
 from elf_index import sections
 from fde_extents import eh_frame_records
 
@@ -78,22 +79,34 @@ def check(body, start, data, secs, syms=None):
             calls[off] = named_call(syms, d, part)
         seen.setdefault(va, d)
         require(seen[va] == d, "one callee per target callee")
-    got = []
+    got, refs = [], {}
     for off, slot, part in GOT:
         require(body[off - 2:off] == b"\xff\x15", "GOT call opcode")
         d = dest(body, start, off)
         if syms is None:
-            require(d == slot and d in rel, "target GOT slot")
+            require(d == slot and rel.get(d) == 0x2eabb50, "target GOT slot")
         else:
-            require(part in syms[rel[d]][0], "probe GOT target")
+            section, = [s for s in secs if s["name"] == ".got"]
+            require(section["address"] <= d <= section["address"] + section["size"] - 8, "probe GOT section")
+            rows = [r for r in struct.iter_unpack("<QQq", table(data, secs, ".rela.dyn")) if r[0] == d]
+            require(d in rel and rows == [(d, 8, rel[d])] and rel[d] in syms, "probe GOT relocation")
+            name, size = syms[rel[d]]
+            require(re.fullmatch(r"_ZN17hl_l1s_maser_util10to_hex_raw17h[0-9a-f]{16}E", name)
+                    and size == 503, "probe GOT target")
+            refs[off] = dict(address=d, symbol=name, value=rel[d], size=size)
         got.append(hex(rel[d]))
     for off, va, text in STRINGS:
         require(body[off - 3:off - 1] == b"\x48\x8d", "lea opcode")
         d = dest(body, start, off)
         if syms is None:
             require(d == va, "target string address")
+        else:
+            section, = [s for s in secs if s["name"] == ".rodata"]
+            require(section["address"] <= d <= section["address"] + section["size"] - len(text),
+                    "probe literal section")
+            refs[off] = dict(address=d, literal=text.decode())
         require(read(data, secs, d, len(text)) == text, "newtype name literal")
-    return got if syms is None else dict(start=start, calls=calls)
+    return got if syms is None else dict(start=start, calls=calls, data=refs)
 
 
 def target():
@@ -116,6 +129,36 @@ def target():
     return body, fde, check(body, START, data, secs), nt["end"] - nt["start"]
 
 
+def rows_of():
+    rows = [dict(offset=o, width=4, type=4, addend=-4, target_va=hex(v)) for o, v, _ in CALLS]
+    rows += [dict(offset=o, width=4, type=41, addend=-4, target_va=hex(s)) for o, s, _ in GOT]
+    rows += [dict(offset=o, width=4, type=2, addend=-4, target_va=hex(v)) for o, v, _ in STRINGS]
+    rows.sort(key=lambda r: r["offset"])
+    return rows
+
+
+def call_symbols(obj, name, body, start, data, secs, syms):
+    # Several names can share a linked address and size. Require the exact
+    # original PLT32 referent at that address instead of relying on symbol order.
+    object_sections = sections(obj)
+    strings = table(obj, object_sections, ".strtab")
+    symbols = list(struct.iter_unpack("<IBBHQQ", table(obj, object_sections, ".symtab")))
+    linked_names = table(data, secs, ".strtab")
+    linked = {(linked_names[i:linked_names.index(0, i)].decode(), va, size)
+              for i, kind, _, _, va, size in struct.iter_unpack("<IBBHQQ", table(data, secs, ".symtab"))
+              if kind & 15 == 2}
+    selected = syms.copy()
+    for off, info, _ in struct.iter_unpack("<QQq", table(obj, object_sections, ".rela.text." + name)):
+        if info & 0xffffffff != 4:
+            continue
+        va = dest(body, start, off)
+        i = symbols[info >> 32][0]
+        symbol = strings[i:strings.index(0, i)].decode()
+        require(va in syms and (symbol, va, syms[va][1]) in linked, "linked PLT32 symbol")
+        selected[va] = symbol, syms[va][1]
+    return selected
+
+
 def build(path, probe=HERE / "harness", exact=True):
     subprocess.run(CARGO + ["--manifest-path", str(probe / "Cargo.toml"), "--target-dir", str(path)],
                    check=True, capture_output=True)
@@ -136,7 +179,16 @@ def build(path, probe=HERE / "harness", exact=True):
     require(len(hits) == 1, "one 544-byte MainAgent::serialize instance, found %r" % [x[1] for _, x in found])
     (va, (name, size)), = hits
     body = read(data, secs, va, size)
-    return body, check(body, va, data, secs, syms), sorted(x[1] for _, x in found)
+    obj = save_objects(probe, path, data)[name]
+    bound = call_symbols(obj, name, body, va, data, secs, syms)
+    link = check(body, va, data, secs, bound)
+    link["object"] = check_object(obj, name, body, link, data, rows_of(), path)
+    frames = eh_frame_records(data, secs)[1]
+    for address in {va, *(c["address"] for c in link["calls"].values()),
+                    *(c["value"] for c in link["data"].values() if "value" in c)}:
+        frame, = [r for r in frames if r["start"] == address]
+        require(frame["end"] == address + bound[address][1], "linked probe FDE")
+    return body, link, sorted(x[1] for _, x in found)
 
 
 def control(captured, tmp):
@@ -169,10 +221,7 @@ def main():
         print(json.dumps(dict(probe_main_agent_serialize_sizes=psizes)))
         if args.controls:
             print(json.dumps(control(captured, tmp)))
-    rows = [dict(offset=o, width=4, type=4, addend=-4, target_va=hex(v)) for o, v, _ in CALLS]
-    rows += [dict(offset=o, width=4, type=41, addend=-4, target_va=hex(s)) for o, s, _ in GOT]
-    rows += [dict(offset=o, width=4, type=2, addend=-4, target_va=hex(v)) for o, v, _ in STRINGS]
-    rows.sort(key=lambda r: r["offset"])
+    rows = rows_of()
     result = compare(body, captured, rows)
     require(result["relocation_qualified"], "non-relocation difference")
     rejected = 0
