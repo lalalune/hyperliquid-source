@@ -5997,6 +5997,32 @@
           "relocations"
         ]
       }
+    },
+    {
+      "id": "node115-fp-transport-owned-lock-4e47900",
+      "label": "Owned rw_lock blocking dispatch, 34 placed fields (0x4e47900)",
+      "component": "transport",
+      "target": "node115",
+      "start": 82082048,
+      "end": 82082975,
+      "target_body_sha256": "b6d9b8e703d8afa9d7e772cbfbe733473f58b52f28af97c37bb72efbc21d2461",
+      "source": {
+        "path": "research/work-items/RE-012-i3911-owned-lock/rebuilt.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "body_sha256": "b6d9b8e703d8afa9d7e772cbfbe733473f58b52f28af97c37bb72efbc21d2461"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Complete FDE equal to the compiler function outside its relocation fields",
+      "evidence": "research/work-items/RE-012-i3911-owned-lock/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-012-i3911-owned-lock/records.json",
+        "pointer": [
+          "records",
+          0,
+          "relocations"
+        ]
+      }
     }
   ]
 }
