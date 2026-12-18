@@ -1,0 +1,90 @@
+bash research/work-items/RE-005-i3912-create-vault-content/build.sh work/vproof26d work/vdeps26d
+rustc 1.95.0 (59807616e 2026-04-14)
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+f9a1bc644d84934a88f5525dfab519d6ab5a1072745a780bbb8b9804c8f06655  research/work-items/RE-010-alt-action-deserializers/harness/Cargo.lock
+19c5881351e3c432161036bc8d03cdc9d7cd12ce0f3051775b8349b5ab8ecba7  research/work-items/RE-010-alt-action-deserializers/harness/src/main.rs
+    Finished `release` profile [optimized] target(s) in 43.71s
+python3 -B research/work-items/RE-005-i3912-create-vault-content/check.py --build work/vinit26 work/deps26b
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 {'checked_operands': 59, 'recorded_operands': 200, 'by_literals': 2, 'functions': 2, 'bytes': 12127, 'raw_equal': 11181}
+baseline [6764, '3af92c447d500dbdeba24bfb00ff066845a79e8133116af4966bfa0986b9d47e']
+caller 0x36b6980 call 0x36b7b1a
+caller 0x36bd1f0 call 0x36be385
+0x3a08700 0x3a0a1b2 raw 6337 fixed 6298
+table 0x7a74ec 15 [884, 2268, 2268, 985, 2268, 2268, 2268, 2268, 2268, 2268, 2268, 1020, 916, 946, 931]
+table 0x7a753c 5 [1011, 1105, 1087, 1096, 1078]
+table 0x7a7528 5 [1011, 1105, 1087, 1096, 1078]
+table 0x7a7550 5 [1167, 1757, 1459, 1608, 1330]
+fixed gaps []
+symbol sites {'fixed equal': 67, 'uncompared': 21, 'size gap': 4}
+size gaps [('0x396fb20', 610, 595)]
+targets {'0x2f7fe90': 5, '0x3d63760': 3, '0x3a9bfb0': 4, '0x635de30': 19, '0x4691290': 2, '0x4691040': 2, '0x3b62630': 7, '0x398b460': 2, '0x396fb20': 4, '0x3b67750': 2, '0x5c4f380': 2, '0x452a050': 2, '0x3046740': 11, '0x46dd7f0': 9, '0x3d62070': 1, '0x3b67620': 1, '0x3aa6ca0': 1, '0x3aa1a40': 1, '0x1680bd0': 1, '0x3b63ca0': 3, '0x1681da0': 1, '0x63f0a50': 2, '0x1680cab': 6, '0x3b65110': 1}
+caller, unwind, locations, tables, methods, twin and corruption controls passed
+baseline [5358, '2fc55d29fedc0cf7b814db26597e2dc94423bb1eed6efd609ecfcc77c0198b4b']
+caller 0x36bf4f0 call 0x36c0d0a
+0x3a88d40 0x3a8a1ed raw 4844 fixed 4793
+table 0x7a9d08 15 [559, 1657, 1657, 660, 1657, 1657, 1657, 1657, 1657, 1657, 1657, 693, 591, 621, 606]
+table 0x7a9d58 5 [686, 782, 768, 775, 761]
+table 0x7a9d44 5 [686, 782, 768, 775, 761]
+table 0x7a9d6c 5 [851, 1402, 1116, 1259, 1014]
+initialUsd 0x469a930 Unvalidated
+fixed gaps []
+symbol sites {'fixed equal': 66, 'uncompared': 21}
+size gaps []
+targets {'0x45a8f80': 4, '0x3d63760': 3, '0x4691380': 2, '0x4690e00': 2, '0x635de30': 19, '0x3b62630': 7, '0x3a9f2e0': 4, '0x39891d0': 2, '0x396ef80': 4, '0x3b676e0': 2, '0x5c54c30': 2, '0x46dd7f0': 9, '0x46f32c0': 9, '0x3b67580': 1, '0x3d62070': 1, '0x469a930': 1, '0x4469c00': 1, '0x1680bd0': 1, '0x3b63ca0': 3, '0x1681da0': 1, '0x63f0a50': 2, '0x1680cab': 6, '0x3b65110': 1}
+caller, unwind, locations, tables, methods, twin and corruption controls passed
+python3 -B research/work-items/RE-005-i3912-create-vault-content/check.py --build work/vproof26d work/vdeps26d
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 {'checked_operands': 59, 'recorded_operands': 200, 'by_literals': 2, 'functions': 2, 'bytes': 12127, 'raw_equal': 11181}
+baseline [6764, '3af92c447d500dbdeba24bfb00ff066845a79e8133116af4966bfa0986b9d47e']
+caller 0x36b6980 call 0x36b7b1a
+caller 0x36bd1f0 call 0x36be385
+0x3a08700 0x3a0a1b2 raw 6337 fixed 6298
+table 0x7a74ec 15 [884, 2268, 2268, 985, 2268, 2268, 2268, 2268, 2268, 2268, 2268, 1020, 916, 946, 931]
+table 0x7a753c 5 [1011, 1105, 1087, 1096, 1078]
+table 0x7a7528 5 [1011, 1105, 1087, 1096, 1078]
+table 0x7a7550 5 [1167, 1757, 1459, 1608, 1330]
+fixed gaps []
+symbol sites {'fixed equal': 67, 'uncompared': 21, 'size gap': 4}
+size gaps [('0x396fb20', 610, 595)]
+targets {'0x2f7fe90': 5, '0x3d63760': 3, '0x3a9bfb0': 4, '0x635de30': 19, '0x4691290': 2, '0x4691040': 2, '0x3b62630': 7, '0x398b460': 2, '0x396fb20': 4, '0x3b67750': 2, '0x5c4f380': 2, '0x452a050': 2, '0x3046740': 11, '0x46dd7f0': 9, '0x3d62070': 1, '0x3b67620': 1, '0x3aa6ca0': 1, '0x3aa1a40': 1, '0x1680bd0': 1, '0x3b63ca0': 3, '0x1681da0': 1, '0x63f0a50': 2, '0x1680cab': 6, '0x3b65110': 1}
+caller, unwind, locations, tables, methods, twin and corruption controls passed
+baseline [5358, '2fc55d29fedc0cf7b814db26597e2dc94423bb1eed6efd609ecfcc77c0198b4b']
+caller 0x36bf4f0 call 0x36c0d0a
+0x3a88d40 0x3a8a1ed raw 4844 fixed 4793
+table 0x7a9d08 15 [559, 1657, 1657, 660, 1657, 1657, 1657, 1657, 1657, 1657, 1657, 693, 591, 621, 606]
+table 0x7a9d58 5 [686, 782, 768, 775, 761]
+table 0x7a9d44 5 [686, 782, 768, 775, 761]
+table 0x7a9d6c 5 [851, 1402, 1116, 1259, 1014]
+initialUsd 0x469a930 Unvalidated
+fixed gaps []
+symbol sites {'fixed equal': 66, 'uncompared': 21}
+size gaps []
+targets {'0x45a8f80': 4, '0x3d63760': 3, '0x4691380': 2, '0x4690e00': 2, '0x635de30': 19, '0x3b62630': 7, '0x3a9f2e0': 4, '0x39891d0': 2, '0x396ef80': 4, '0x3b676e0': 2, '0x5c54c30': 2, '0x46dd7f0': 9, '0x46f32c0': 9, '0x3b67580': 1, '0x3d62070': 1, '0x469a930': 1, '0x4469c00': 1, '0x1680bd0': 1, '0x3b63ca0': 3, '0x1681da0': 1, '0x63f0a50': 2, '0x1680cab': 6, '0x3b65110': 1}
+caller, unwind, locations, tables, methods, twin and corruption controls passed
+python3 -B research/work-items/RE-005-i3912-create-vault-content/check.py
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 {'checked_operands': 59, 'recorded_operands': 200, 'by_literals': 2, 'functions': 2, 'bytes': 12127, 'raw_equal': 11181}
+baseline [6764, '3af92c447d500dbdeba24bfb00ff066845a79e8133116af4966bfa0986b9d47e']
+caller 0x36b6980 call 0x36b7b1a
+caller 0x36bd1f0 call 0x36be385
+0x3a08700 0x3a0a1b2 raw 6337 fixed 6298
+table 0x7a74ec 15 [884, 2268, 2268, 985, 2268, 2268, 2268, 2268, 2268, 2268, 2268, 1020, 916, 946, 931]
+table 0x7a753c 5 [1011, 1105, 1087, 1096, 1078]
+table 0x7a7528 5 [1011, 1105, 1087, 1096, 1078]
+table 0x7a7550 5 [1167, 1757, 1459, 1608, 1330]
+fixed gaps []
+symbol sites {'fixed equal': 67, 'uncompared': 21, 'size gap': 4}
+size gaps [('0x396fb20', 610, 595)]
+targets {'0x2f7fe90': 5, '0x3d63760': 3, '0x3a9bfb0': 4, '0x635de30': 19, '0x4691290': 2, '0x4691040': 2, '0x3b62630': 7, '0x398b460': 2, '0x396fb20': 4, '0x3b67750': 2, '0x5c4f380': 2, '0x452a050': 2, '0x3046740': 11, '0x46dd7f0': 9, '0x3d62070': 1, '0x3b67620': 1, '0x3aa6ca0': 1, '0x3aa1a40': 1, '0x1680bd0': 1, '0x3b63ca0': 3, '0x1681da0': 1, '0x63f0a50': 2, '0x1680cab': 6, '0x3b65110': 1}
+caller, unwind, locations, tables, methods, twin and corruption controls passed
+baseline [5358, '2fc55d29fedc0cf7b814db26597e2dc94423bb1eed6efd609ecfcc77c0198b4b']
+caller 0x36bf4f0 call 0x36c0d0a
+0x3a88d40 0x3a8a1ed raw 4844 fixed 4793
+table 0x7a9d08 15 [559, 1657, 1657, 660, 1657, 1657, 1657, 1657, 1657, 1657, 1657, 693, 591, 621, 606]
+table 0x7a9d58 5 [686, 782, 768, 775, 761]
+table 0x7a9d44 5 [686, 782, 768, 775, 761]
+table 0x7a9d6c 5 [851, 1402, 1116, 1259, 1014]
+initialUsd 0x469a930 Unvalidated
+fixed gaps []
+symbol sites {'fixed equal': 66, 'uncompared': 21}
+size gaps []
+targets {'0x45a8f80': 4, '0x3d63760': 3, '0x4691380': 2, '0x4690e00': 2, '0x635de30': 19, '0x3b62630': 7, '0x3a9f2e0': 4, '0x39891d0': 2, '0x396ef80': 4, '0x3b676e0': 2, '0x5c54c30': 2, '0x46dd7f0': 9, '0x46f32c0': 9, '0x3b67580': 1, '0x3d62070': 1, '0x469a930': 1, '0x4469c00': 1, '0x1680bd0': 1, '0x3b63ca0': 3, '0x1681da0': 1, '0x63f0a50': 2, '0x1680cab': 6, '0x3b65110': 1}
+caller, unwind, locations, tables, methods, twin and corruption controls passed
