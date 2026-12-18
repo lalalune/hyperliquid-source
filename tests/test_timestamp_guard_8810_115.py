@@ -208,8 +208,50 @@ def main():
     check("status bytes masked",
           Status(0x104, 0x100, None) == Status(4, 0, None))
 
+    test_view_and_slot_shapes_refused()
     print("%d checks pass" % len(CHECKS))
 
 
 if __name__ == "__main__":
     main()
+
+def test_view_and_slot_shapes_refused():
+    # Builder views are exact strings: None/falsy non-strings do
+    # not alias the empty view or the OK no-message spelling.
+    for view1, view2 in ((None, ""), ("first", 0), ("first", []),
+                         ("first", b"second"), (b"first", "")):
+        try:
+            build_status(view1, view2)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError(
+                "expected ValueError for views %r %r" % (view1, view2))
+    assert build_status("first", "") == Status(
+        CODE_INVALID_ARGUMENT, 0, "first")
+    # A non-string family name refuses instead of TypeError.
+    try:
+        run(None, "obj", obj_with("m", []), name_fn(b"db", []))
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("expected ValueError for bytes name")
+    # A non-callable, non-default slot refuses; describe/events
+    # shapes refuse before any event is appended.
+    events = []
+    try:
+        timestamp_guard({"slot_0x3e8": 0x1234, "field_0x740": "o"},
+                        None, obj_with(None, []), name_fn("x", []), events)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("expected ValueError for stray slot")
+    assert events == []
+    events = []
+    try:
+        timestamp_guard(None, "obj", "not-callable", name_fn("x", []), events)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("expected ValueError for describe")
+    assert events == []
