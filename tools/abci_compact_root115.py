@@ -212,7 +212,11 @@ def mapping(secs, address, length, executable=False):
 
 
 def ensure_no_fde_overlap(fde, all_fdes):
+    if type(fde['start']) is not int or type(fde['end']) is not int:
+        raise ValueError('FDE range must be exact int')
     for other in all_fdes:
+        if type(other['start']) is not int or type(other['end']) is not int:
+            raise ValueError('FDE range must be exact int')
         if other is not fde and fde['start'] < other['end'] and other['start'] < fde['end']:
             raise ValueError('selected unwind range overlaps another FDE')
 
