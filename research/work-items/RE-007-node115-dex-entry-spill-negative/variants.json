@@ -1,0 +1,408 @@
+{
+  "candidate_count": 36,
+  "candidates": [
+    {
+      "name": "aligned-flag",
+      "bytes": 435,
+      "sha256": "e8848331348fca16aa6136fd75fc5bab503c3256bac43f90fb822b9ac5a9d762",
+      "body": "variants/aligned-flag.bin",
+      "disassembly": "variants/aligned-flag.disasm",
+      "raw_objdump": "variants/aligned-flag.objdump",
+      "source": "variants/src/aligned-flag.rs",
+      "result": "Optimized to the predecessor 435-B baseline; r8d-to-ebp copy and late spill remain.",
+      "target_equal": false
+    },
+    {
+      "name": "aligned-flag-original",
+      "bytes": 435,
+      "sha256": "e8848331348fca16aa6136fd75fc5bab503c3256bac43f90fb822b9ac5a9d762",
+      "body": "variants/aligned-flag-original.bin",
+      "disassembly": "variants/aligned-flag-original.disasm",
+      "raw_objdump": "variants/aligned-flag-original.objdump",
+      "source": "variants/src/aligned-flag-original.rs",
+      "result": "Optimized to the predecessor 435-B baseline; r8d-to-ebp copy and late spill remain.",
+      "target_equal": false
+    },
+    {
+      "name": "cell-u32",
+      "bytes": 435,
+      "sha256": "e8848331348fca16aa6136fd75fc5bab503c3256bac43f90fb822b9ac5a9d762",
+      "body": "variants/cell-u32.bin",
+      "disassembly": "variants/cell-u32.disasm",
+      "raw_objdump": "variants/cell-u32.objdump",
+      "source": "variants/src/cell-u32.rs",
+      "result": "Optimized to the predecessor 435-B baseline; r8d-to-ebp copy and late spill remain.",
+      "target_equal": false
+    },
+    {
+      "name": "cpu-native",
+      "bytes": 427,
+      "sha256": "7b44c86d34888be14a763dda58b448287798aa77713d90243a8e0b635f366879",
+      "body": "variants/cpu-native.bin",
+      "disassembly": "variants/cpu-native.disasm",
+      "raw_objdump": "variants/cpu-native.objdump",
+      "source": "baseline.rs",
+      "result": "427-B native scheduling model changed instruction scheduling and address formation; late spill remains.",
+      "target_equal": false
+    },
+    {
+      "name": "cpu-v2",
+      "bytes": 435,
+      "sha256": "e8848331348fca16aa6136fd75fc5bab503c3256bac43f90fb822b9ac5a9d762",
+      "body": "variants/cpu-v2.bin",
+      "disassembly": "variants/cpu-v2.disasm",
+      "raw_objdump": "variants/cpu-v2.objdump",
+      "source": "baseline.rs",
+      "result": "Optimized to the predecessor 435-B baseline; r8d-to-ebp copy and late spill remain.",
+      "target_equal": false
+    },
+    {
+      "name": "cpu-v3",
+      "bytes": 435,
+      "sha256": "e8848331348fca16aa6136fd75fc5bab503c3256bac43f90fb822b9ac5a9d762",
+      "body": "variants/cpu-v3.bin",
+      "disassembly": "variants/cpu-v3.disasm",
+      "raw_objdump": "variants/cpu-v3.objdump",
+      "source": "baseline.rs",
+      "result": "Optimized to the predecessor 435-B baseline; r8d-to-ebp copy and late spill remain.",
+      "target_equal": false
+    },
+    {
+      "name": "cpu-v4",
+      "bytes": 435,
+      "sha256": "e8848331348fca16aa6136fd75fc5bab503c3256bac43f90fb822b9ac5a9d762",
+      "body": "variants/cpu-v4.bin",
+      "disassembly": "variants/cpu-v4.disasm",
+      "raw_objdump": "variants/cpu-v4.objdump",
+      "source": "baseline.rs",
+      "result": "Optimized to the predecessor 435-B baseline; r8d-to-ebp copy and late spill remain.",
+      "target_equal": false
+    },
+    {
+      "name": "generic-hold-1",
+      "bytes": 423,
+      "sha256": "1efb46ec3241fcdcf882dd9a48621c322605347d2ff1706b73a60c5aab269c54",
+      "body": "variants/generic-hold-1.bin",
+      "disassembly": "variants/generic-hold-1.disasm",
+      "raw_objdump": "variants/generic-hold-1.objdump",
+      "source": "variants/src/generic-hold-1.rs",
+      "result": "Zero-code generic pressure produced the closest body byte-for-byte; no additional match credit.",
+      "target_equal": false
+    },
+    {
+      "name": "generic-hold-2",
+      "bytes": 423,
+      "sha256": "1efb46ec3241fcdcf882dd9a48621c322605347d2ff1706b73a60c5aab269c54",
+      "body": "variants/generic-hold-2.bin",
+      "disassembly": "variants/generic-hold-2.disasm",
+      "raw_objdump": "variants/generic-hold-2.objdump",
+      "source": "variants/src/generic-hold-2.rs",
+      "result": "Zero-code generic pressure produced the closest body byte-for-byte; no additional match credit.",
+      "target_equal": false
+    },
+    {
+      "name": "maybeuninit-u32",
+      "bytes": 435,
+      "sha256": "e8848331348fca16aa6136fd75fc5bab503c3256bac43f90fb822b9ac5a9d762",
+      "body": "variants/maybeuninit-u32.bin",
+      "disassembly": "variants/maybeuninit-u32.disasm",
+      "raw_objdump": "variants/maybeuninit-u32.objdump",
+      "source": "variants/src/maybeuninit-u32.rs",
+      "result": "Optimized to the predecessor 435-B baseline; r8d-to-ebp copy and late spill remain.",
+      "target_equal": false
+    },
+    {
+      "name": "param-i32",
+      "bytes": 435,
+      "sha256": "e8848331348fca16aa6136fd75fc5bab503c3256bac43f90fb822b9ac5a9d762",
+      "body": "variants/param-i32.bin",
+      "disassembly": "variants/param-i32.disasm",
+      "raw_objdump": "variants/param-i32.objdump",
+      "source": "variants/src/param-i32.rs",
+      "result": "Optimized to the predecessor 435-B baseline; r8d-to-ebp copy and late spill remain.",
+      "target_equal": false
+    },
+    {
+      "name": "param-u32",
+      "bytes": 435,
+      "sha256": "e8848331348fca16aa6136fd75fc5bab503c3256bac43f90fb822b9ac5a9d762",
+      "body": "variants/param-u32.bin",
+      "disassembly": "variants/param-u32.disasm",
+      "raw_objdump": "variants/param-u32.objdump",
+      "source": "variants/src/param-u32.rs",
+      "result": "Optimized to the predecessor 435-B baseline; r8d-to-ebp copy and late spill remain.",
+      "target_equal": false
+    },
+    {
+      "name": "param-u8",
+      "bytes": 435,
+      "sha256": "e8848331348fca16aa6136fd75fc5bab503c3256bac43f90fb822b9ac5a9d762",
+      "body": "variants/param-u8.bin",
+      "disassembly": "variants/param-u8.disasm",
+      "raw_objdump": "variants/param-u8.objdump",
+      "source": "variants/src/param-u8.rs",
+      "result": "Optimized to the predecessor 435-B baseline; r8d-to-ebp copy and late spill remain.",
+      "target_equal": false
+    },
+    {
+      "name": "r8",
+      "bytes": 441,
+      "sha256": "27ea6c2eb7c5522b9b38838aad4c12000778c50ebd5a9a864b7294769ede4279",
+      "body": "variants/r8.bin",
+      "disassembly": "variants/r8.disasm",
+      "raw_objdump": "variants/r8.objdump",
+      "source": null,
+      "result": "441-B empty-asm r8 pin kept reducing in bpl and changed later register allocation/CFG.",
+      "target_equal": false
+    },
+    {
+      "name": "r8-comment",
+      "bytes": 441,
+      "sha256": "27ea6c2eb7c5522b9b38838aad4c12000778c50ebd5a9a864b7294769ede4279",
+      "body": "variants/r8-comment.bin",
+      "disassembly": "variants/r8-comment.disasm",
+      "raw_objdump": "variants/r8-comment.objdump",
+      "source": null,
+      "result": "441-B empty-asm r8 pin kept reducing in bpl and changed later register allocation/CFG.",
+      "target_equal": false
+    },
+    {
+      "name": "r8-in-lateout",
+      "bytes": 441,
+      "sha256": "f3f21039ac5c4b08aadc25c35ad6fc95a9f104adfb16dc6918fb5f7225797276",
+      "body": "variants/r8-in-lateout.bin",
+      "disassembly": "variants/r8-in-lateout.disasm",
+      "raw_objdump": "variants/r8-in-lateout.objdump",
+      "source": "variants/src/r8-in-lateout.rs",
+      "result": "441-B r8 input/clobber kept reducing in bpl and introduced later spills.",
+      "target_equal": false
+    },
+    {
+      "name": "r8-lateout",
+      "bytes": 435,
+      "sha256": "0e587dd4e2b903a5bf8e33ecaf2d38ad22644271299c90cff0ba61342f808a41",
+      "body": "variants/r8-lateout.bin",
+      "disassembly": "variants/r8-lateout.disasm",
+      "raw_objdump": "variants/r8-lateout.objdump",
+      "source": "variants/src/r8-lateout.rs",
+      "result": "435-B r8 clobber moved the ebp copy before the bounds check but retained the late spill.",
+      "target_equal": false
+    },
+    {
+      "name": "rawbool-reversed",
+      "bytes": 423,
+      "sha256": "7de0bc5aa2456234ed59e7d3fffe008a8f5e16361d2266b213d6bd9300afa808",
+      "body": "variants/rawbool-reversed.bin",
+      "disassembly": "variants/rawbool-reversed.disasm",
+      "raw_objdump": "variants/rawbool-reversed.objdump",
+      "source": "variants/src/rawbool-reversed.rs",
+      "result": "423-B exact entry store and reducing-first order, but test byte,1 replaces target cmp byte,0; bp tags remain.",
+      "target_equal": false
+    },
+    {
+      "name": "ref-u32",
+      "bytes": 435,
+      "sha256": "e8848331348fca16aa6136fd75fc5bab503c3256bac43f90fb822b9ac5a9d762",
+      "body": "variants/ref-u32.bin",
+      "disassembly": "variants/ref-u32.disasm",
+      "raw_objdump": "variants/ref-u32.objdump",
+      "source": "variants/src/ref-u32.rs",
+      "result": "Optimized to the predecessor 435-B baseline; r8d-to-ebp copy and late spill remain.",
+      "target_equal": false
+    },
+    {
+      "name": "u32",
+      "bytes": 435,
+      "sha256": "e8848331348fca16aa6136fd75fc5bab503c3256bac43f90fb822b9ac5a9d762",
+      "body": "variants/u32.bin",
+      "disassembly": "variants/u32.disasm",
+      "raw_objdump": "variants/u32.objdump",
+      "source": "baseline.rs",
+      "result": "Optimized to the predecessor 435-B baseline; r8d-to-ebp copy and late spill remain.",
+      "target_equal": false
+    },
+    {
+      "name": "u8-reversed",
+      "bytes": 423,
+      "sha256": "1efb46ec3241fcdcf882dd9a48621c322605347d2ff1706b73a60c5aab269c54",
+      "body": "variants/u8-reversed.bin",
+      "disassembly": "variants/u8-reversed.disasm",
+      "raw_objdump": "variants/u8-reversed.objdump",
+      "source": "main.rs",
+      "result": "Closest: exact entry store and reducing-first late byte comparison; r14/rbp house-kind versus bp/r14w error-tag allocation residual.",
+      "target_equal": false
+    },
+    {
+      "name": "u8-reversed-blackbox-kind",
+      "bytes": 438,
+      "sha256": "5a76ae642764948cea3c6b43df7fcedd3edf33683798c022f9ffd4631858212c",
+      "body": "variants/u8-reversed-blackbox-kind.bin",
+      "disassembly": "variants/u8-reversed-blackbox-kind.disasm",
+      "raw_objdump": "variants/u8-reversed-blackbox-kind.objdump",
+      "source": "variants/src/u8-reversed-blackbox-kind.rs",
+      "result": "438-B opaque kind introduced spill/reload instructions and non-target allocation.",
+      "target_equal": false
+    },
+    {
+      "name": "u8-reversed-r14-both-specific",
+      "bytes": 420,
+      "sha256": "4dd0b7346026e981c99a1f5772e7c12ef7e0c0128d91ff8187743ed5740dbd76",
+      "body": "variants/u8-reversed-r14-both-specific.bin",
+      "disassembly": "variants/u8-reversed-r14-both-specific.disasm",
+      "raw_objdump": "variants/u8-reversed-r14-both-specific.objdump",
+      "source": "variants/src/u8-reversed-r14-both-specific.rs",
+      "result": "420-B error constraints changed return merging and duplicated tag materialization.",
+      "target_equal": false
+    },
+    {
+      "name": "u8-reversed-r14-errors",
+      "bytes": 420,
+      "sha256": "4dd0b7346026e981c99a1f5772e7c12ef7e0c0128d91ff8187743ed5740dbd76",
+      "body": "variants/u8-reversed-r14-errors.bin",
+      "disassembly": "variants/u8-reversed-r14-errors.disasm",
+      "raw_objdump": "variants/u8-reversed-r14-errors.objdump",
+      "source": "variants/src/u8-reversed-r14-errors.rs",
+      "result": "420-B error constraints changed return merging and duplicated tag materialization.",
+      "target_equal": false
+    },
+    {
+      "name": "u8-reversed-r14-hold",
+      "bytes": 423,
+      "sha256": "1020ef1c44158ac0746d41671135dd836e49075c5b6f9b26f312fc92a1d4263f",
+      "body": "variants/u8-reversed-r14-hold.bin",
+      "disassembly": "variants/u8-reversed-r14-hold.disasm",
+      "raw_objdump": "variants/u8-reversed-r14-hold.objdump",
+      "source": "variants/src/u8-reversed-r14-hold.rs",
+      "result": "423-B fixed-r14 pressure moved the index offset to r12 and retained non-target house/error allocation.",
+      "target_equal": false
+    },
+    {
+      "name": "u8-reversed-r14-rejected-generic",
+      "bytes": 429,
+      "sha256": "140deb044495cf2c7863c128b3a7aeb08cb8960e7c19be0c47f2ed2352a865a6",
+      "body": "variants/u8-reversed-r14-rejected-generic.bin",
+      "disassembly": "variants/u8-reversed-r14-rejected-generic.disasm",
+      "raw_objdump": "variants/u8-reversed-r14-rejected-generic.objdump",
+      "source": "variants/src/u8-reversed-r14-rejected-generic.rs",
+      "result": "429-B rejected-error constraint changed return CFG.",
+      "target_equal": false
+    },
+    {
+      "name": "u8-reversed-r14-rejected-specific",
+      "bytes": 429,
+      "sha256": "140deb044495cf2c7863c128b3a7aeb08cb8960e7c19be0c47f2ed2352a865a6",
+      "body": "variants/u8-reversed-r14-rejected-specific.bin",
+      "disassembly": "variants/u8-reversed-r14-rejected-specific.disasm",
+      "raw_objdump": "variants/u8-reversed-r14-rejected-specific.objdump",
+      "source": "variants/src/u8-reversed-r14-rejected-specific.rs",
+      "result": "429-B rejected-error constraint changed return CFG.",
+      "target_equal": false
+    },
+    {
+      "name": "u8-reversed-r14-required-generic",
+      "bytes": 415,
+      "sha256": "802de3d6ff2697eb418be66f72607db76a1bf4883f2b878e4fc16a81d0a4f124",
+      "body": "variants/u8-reversed-r14-required-generic.bin",
+      "disassembly": "variants/u8-reversed-r14-required-generic.disasm",
+      "raw_objdump": "variants/u8-reversed-r14-required-generic.objdump",
+      "source": "variants/src/u8-reversed-r14-required-generic.rs",
+      "result": "415-B required-error constraint merged and shortened return CFG.",
+      "target_equal": false
+    },
+    {
+      "name": "u8-reversed-r14-required-specific",
+      "bytes": 415,
+      "sha256": "802de3d6ff2697eb418be66f72607db76a1bf4883f2b878e4fc16a81d0a4f124",
+      "body": "variants/u8-reversed-r14-required-specific.bin",
+      "disassembly": "variants/u8-reversed-r14-required-specific.disasm",
+      "raw_objdump": "variants/u8-reversed-r14-required-specific.objdump",
+      "source": "variants/src/u8-reversed-r14-required-specific.rs",
+      "result": "415-B required-error constraint merged and shortened return CFG.",
+      "target_equal": false
+    },
+    {
+      "name": "union",
+      "bytes": 423,
+      "sha256": "246f713e5665f2d0926a344bd4250f5fdeb2d48e62686834a9038a6d21cef16f",
+      "body": "variants/union.bin",
+      "disassembly": "variants/union.disasm",
+      "raw_objdump": "variants/union.objdump",
+      "source": "variants/src/union.rs",
+      "result": "423-B exact entry store; later cmp al,1 and byte-bit test with bp error tags.",
+      "target_equal": false
+    },
+    {
+      "name": "union-normal",
+      "bytes": 435,
+      "sha256": "e8848331348fca16aa6136fd75fc5bab503c3256bac43f90fb822b9ac5a9d762",
+      "body": "variants/union-normal.bin",
+      "disassembly": "variants/union-normal.disasm",
+      "raw_objdump": "variants/union-normal.objdump",
+      "source": "variants/src/union-normal.rs",
+      "result": "Optimized to the predecessor 435-B baseline; r8d-to-ebp copy and late spill remain.",
+      "target_equal": false
+    },
+    {
+      "name": "unsafecell-u32",
+      "bytes": 435,
+      "sha256": "e8848331348fca16aa6136fd75fc5bab503c3256bac43f90fb822b9ac5a9d762",
+      "body": "variants/unsafecell-u32.bin",
+      "disassembly": "variants/unsafecell-u32.disasm",
+      "raw_objdump": "variants/unsafecell-u32.objdump",
+      "source": "variants/src/unsafecell-u32.rs",
+      "result": "Optimized to the predecessor 435-B baseline; r8d-to-ebp copy and late spill remain.",
+      "target_equal": false
+    },
+    {
+      "name": "volatile-write",
+      "bytes": 423,
+      "sha256": "e8cf47833eea134782add502add48ba9b65eb1a0f220378771632aff05cfd471",
+      "body": "variants/volatile-write.bin",
+      "disassembly": "variants/volatile-write.disasm",
+      "raw_objdump": "variants/volatile-write.objdump",
+      "source": null,
+      "result": "423-B exact entry store; later cmp al,1 and DWORD reducing comparison with bp error tags.",
+      "target_equal": false
+    },
+    {
+      "name": "volatile-write-bool",
+      "bytes": 449,
+      "sha256": "4772f56f85670a80a1a7fd53abf68997909242ca25b90bc2201523c1fb60cf18",
+      "body": "variants/volatile-write-bool.bin",
+      "disassembly": "variants/volatile-write-bool.disasm",
+      "raw_objdump": "variants/volatile-write-bool.objdump",
+      "source": null,
+      "result": "449-B Boolean narrowing changed stack size, live ranges, and CFG.",
+      "target_equal": false
+    },
+    {
+      "name": "volatile-write-rawbool",
+      "bytes": 423,
+      "sha256": "246f713e5665f2d0926a344bd4250f5fdeb2d48e62686834a9038a6d21cef16f",
+      "body": "variants/volatile-write-rawbool.bin",
+      "disassembly": "variants/volatile-write-rawbool.disasm",
+      "raw_objdump": "variants/volatile-write-rawbool.objdump",
+      "source": null,
+      "result": "423-B exact entry store; later cmp al,1 and byte-bit test with bp error tags.",
+      "target_equal": false
+    },
+    {
+      "name": "volatile-write-u8",
+      "bytes": 425,
+      "sha256": "d576bf97063f82c6fce10ec02917628a55030016028a7bd323e7b21518ccb91b",
+      "body": "variants/volatile-write-u8.bin",
+      "disassembly": "variants/volatile-write-u8.disasm",
+      "raw_objdump": "variants/volatile-write-u8.objdump",
+      "source": null,
+      "result": "425-B exact entry store; restricted-first branch plus movzx/test rather than target memory comparison.",
+      "target_equal": false
+    }
+  ],
+  "compile_rejected": [
+    {
+      "name": "u8-reversed-rbp-kind",
+      "source": "variants/src/u8-reversed-rbp-kind.rs",
+      "error": "invalid register `rbp`: the frame pointer cannot be used as an operand for inline asm"
+    }
+  ]
+}
