@@ -1,0 +1,34 @@
+$ python3 -B research/work-items/RE-009-i3923-abci-root-leaf-drop/leaf.py
+RE-009 #3923 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+rustc +1.95.0 --target x86_64-unknown-linux-gnu --crate-type=bin -O -Csymbol-mangling-version=v0 -Clto=thin --edition=2024 -Ccodegen-units=2 -Coverflow-checks=true -Cllvm-args=-threads=4 -Csave-temps -Clink-arg=-Wl,--unresolved-symbols=ignore-all -Adead_code leaf.rs
+root slot calls [['0x41c70d0', '0x41c710c'], ['0x3d95590', '0x3d955cc']]
+CFI equal, LSDA equal {'lsda_hex': 'ff9b2501205a05b602005f98010000f70116c002008d02360000c3020bd60201ce020e00007f000000000000', 'personality_slot': '0x64efa28', 'target_personality': '0x5cad7b0'}
+0x41d4490 size 348 raw equal 292 non-relocation equal 292 / 292
+rejected truncation, two opcode mutations and 14 operand mutations
+0x41d44c4 0x64df510 0x160b3a0 update
+0x41d4524 0x64df568  memmove
+0x41d4553 0x64df568  memmove
+0x41d455d 0x64820e0  ['failed to write the buffered data', 23, 0]
+0x41d456e 0x41c6ff0  .text._RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeNtNtNtCsjrHSEGnQ3l9_3std2io5error5ErrorECs1JwAkfEgdFK_4leaf
+0x41d4587 0x64c34d0  ['/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/std/src/io/buffered/bufwriter.rs', 211, 29]
+0x41d4597 0x64df570 0x16817e0 _RNvNtNtCsgEmfK2I1SDS_4core5slice5index16slice_index_fail
+0x41d459f 0x64c3960  ['/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/core/src/slice/index.rs', 1020, 51]
+0x41d45ab 0x64df570 0x16817e0 _RNvNtNtCsgEmfK2I1SDS_4core5slice5index16slice_index_fail
+0x41d45b1 0x64c3960  ['/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/core/src/slice/index.rs', 1020, 51]
+0x41d45c0 0x64df570 0x16817e0 _RNvNtNtCsgEmfK2I1SDS_4core5slice5index16slice_index_fail
+0x41d45d8 0x64df578 0x5caa040 _RNvXs_NvMs_NtNtNtCsjrHSEGnQ3l9_3std2io8buffered9bufwriterINtB9_9BufWriterpE9flush_bufNtB4_8BufGuardNtNtNtCsgEmfK2I1SDS_4core3ops4drop4Drop4drop
+0x41d45e1 0x63f0a50  _Unwind_Resume
+0x41d45e6 0x64df4c0 0x1680cab _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup
+CFI equal, LSDA equal {'lsda_hex': 'ffff010a3e058a0100438e0100000000', 'personality_slot': '0x64efa28', 'target_personality': '0x5cad7b0'}
+0x41c6ff0 size 209 raw equal 189 non-relocation equal 189 / 189
+rejected truncation, two opcode mutations and 5 operand mutations
+0x41c7059 0x64df4a0 0x635de30 sdallocx
+0x41c7074 0x64df4a0 0x635de30 sdallocx
+0x41c70a3 0x64df4a0 0x635de30 sdallocx
+0x41c70b3 0x64df4a0 0x635de30 sdallocx
+0x41c70bc 0x63f0a50  _Unwind_Resume
+direct drop pointer control 350 bytes 1a36334b246927f538deadcd44ec3f53add6f6ed29170f864e22591f3c534089
+compiled.json d1366d8c597214e2023aa113853dfc78ba631bd5606c4f920341101f8b9ec64d
+bodies.bin ee8719d15821296c79c69c965c36606041afbeda447343f03ed1ff810848da23
+PASS, only 0x41d4490 credited
+exit 0
