@@ -1,0 +1,463 @@
+{
+  "target": {
+    "path": "artifacts/node/115/hl-node",
+    "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
+  },
+  "windows": [
+    {
+      "id": "node115-insert-count-5919540",
+      "target": "node115",
+      "component": "orderbook",
+      "label": "Book insertion path per-user saturating counters (0x5919540)",
+      "start": 93427008,
+      "end": 93427296,
+      "target_body_sha256": "1e3a264b8a6062f94ecda43aba297affe0e6eb4ef72339ce0c9c70bfe498301d",
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Complete #115 .text FDE, four direct callers and Rust 1.95.0 STT_FUNC with five PLT32 calls placed via two outside siblings",
+      "source": {
+        "path": "research/work-items/RE-006-i3915-insert-counters/bodies.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "body_sha256": "1e3a264b8a6062f94ecda43aba297affe0e6eb4ef72339ce0c9c70bfe498301d"
+      },
+      "evidence": "research/work-items/RE-006-i3915-insert-counters/README.md",
+      "relocations": null
+    },
+    {
+      "id": "node115-insert-count-5919660",
+      "target": "node115",
+      "component": "orderbook",
+      "label": "Book insertion path per-user saturating counters (0x5919660)",
+      "start": 93427296,
+      "end": 93427584,
+      "target_body_sha256": "abdbac77da285a536d6a9e4bf6abcb647a73ac2e0e839c5a44e57e6570e2016c",
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Complete #115 .text FDE, four direct callers and Rust 1.95.0 STT_FUNC with five PLT32 calls placed via two outside siblings",
+      "source": {
+        "path": "research/work-items/RE-006-i3915-insert-counters/bodies.bin",
+        "encoding": "binary",
+        "offset": 288,
+        "body_sha256": "abdbac77da285a536d6a9e4bf6abcb647a73ac2e0e839c5a44e57e6570e2016c"
+      },
+      "evidence": "research/work-items/RE-006-i3915-insert-counters/README.md",
+      "relocations": null
+    }
+  ],
+  "comparisons": [
+    {
+      "symbol": "high",
+      "entry": {
+        "fde": 16470488,
+        "cie": 13266648,
+        "start": 93427008,
+        "end": 93427296,
+        "lsda": null
+      },
+      "linked_frame": "4800000004e33000604396042001000000410e10420e18420e20420e28420e30410e38440eb00183078c068d058e048f0386020307010e38410e30420e28420e20420e18420e10410e080000",
+      "cie": "1400000000000000017a5200017810011b0c070890010000",
+      "frame": "480000001c030000000000002001000000410e10420e18420e20420e28420e30410e38440eb00183078c068d058e048f0386020307010e38410e30420e28420e20420e18420e10410e080000",
+      "callers": [
+        [
+          93301712,
+          93306674
+        ],
+        [
+          93323376,
+          93328556
+        ],
+        [
+          93362992,
+          93371939
+        ],
+        [
+          93379152,
+          93388937
+        ]
+      ],
+      "raw": {
+        "bytes": 288,
+        "raw_equal_bytes": 268,
+        "relocation_bytes": 20,
+        "non_relocation_bytes": 268,
+        "equal_non_relocation_bytes": 268,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          48,
+          49,
+          50,
+          51,
+          109,
+          110,
+          111,
+          112,
+          176,
+          177,
+          178,
+          179,
+          248,
+          249,
+          250,
+          251,
+          256,
+          257,
+          258,
+          259
+        ],
+        "non_relocation_difference_offsets": []
+      },
+      "relocations": [
+        {
+          "offset": 48,
+          "width": 4,
+          "addend": -4,
+          "kind": 4,
+          "symbol": ".text._ZN8indexmap3map25IndexMap$LT$K$C$V$C$S$GT$4hash17h9db1c4eb5e795ac3E"
+        },
+        {
+          "offset": 109,
+          "width": 4,
+          "addend": -4,
+          "kind": 4,
+          "symbol": "_ZN9hashbrown3raw21RawTable$LT$T$C$A$GT$4find17hf1635f212330d1a4E"
+        },
+        {
+          "offset": 176,
+          "width": 4,
+          "addend": -4,
+          "kind": 4,
+          "symbol": "_ZN8indexmap3map4core5entry18Entry$LT$K$C$V$GT$10or_default17h594bd38b49621d3bE"
+        },
+        {
+          "offset": 248,
+          "width": 4,
+          "addend": -4,
+          "kind": 4,
+          "symbol": "_ZN13book_counters6l1_map18L1Map$LT$K$C$V$GT$5entry17h21e9b1335c5f554cE"
+        },
+        {
+          "offset": 256,
+          "width": 4,
+          "addend": -4,
+          "kind": 4,
+          "symbol": "_ZN13book_counters6l1_map18Entry$LT$K$C$V$GT$10or_default17hbe7b4891daf627b1E"
+        }
+      ],
+      "unplaced_offset": 0,
+      "unplaced_sha256": "e2b83fd6a379c5506dc624c0a8af5c791e7b3d9358c0bfc1a3f4e3d9a310e3f2",
+      "differences": [
+        [
+          48,
+          0,
+          236
+        ],
+        [
+          49,
+          0,
+          175
+        ],
+        [
+          50,
+          0,
+          93
+        ],
+        [
+          51,
+          0,
+          255
+        ],
+        [
+          109,
+          0,
+          79
+        ],
+        [
+          110,
+          0,
+          90
+        ],
+        [
+          111,
+          0,
+          94
+        ],
+        [
+          112,
+          0,
+          255
+        ],
+        [
+          176,
+          0,
+          92
+        ],
+        [
+          177,
+          0,
+          44
+        ],
+        [
+          178,
+          0,
+          241
+        ],
+        [
+          179,
+          0,
+          255
+        ],
+        [
+          248,
+          0,
+          132
+        ],
+        [
+          249,
+          0,
+          239
+        ],
+        [
+          250,
+          0,
+          74
+        ],
+        [
+          251,
+          0,
+          255
+        ],
+        [
+          256,
+          0,
+          108
+        ],
+        [
+          257,
+          0,
+          185
+        ],
+        [
+          258,
+          0,
+          72
+        ],
+        [
+          259,
+          0,
+          255
+        ]
+      ]
+    },
+    {
+      "symbol": "low",
+      "entry": {
+        "fde": 16470564,
+        "cie": 13266648,
+        "start": 93427296,
+        "end": 93427584,
+        "lsda": null
+      },
+      "linked_frame": "4800000050e33000344496042001000000410e10420e18420e20420e28420e30410e38440eb00183078c068d058e048f0386020307010e38410e30420e28420e20420e18420e10410e080000",
+      "cie": "1400000000000000017a5200017810011b0c070890010000",
+      "frame": "4800000068030000000000002001000000410e10420e18420e20420e28420e30410e38440eb00183078c068d058e048f0386020307010e38410e30420e28420e20420e18420e10410e080000",
+      "callers": [
+        [
+          93308784,
+          93313964
+        ],
+        [
+          93316304,
+          93321266
+        ],
+        [
+          93330896,
+          93339843
+        ],
+        [
+          93347056,
+          93356841
+        ]
+      ],
+      "raw": {
+        "bytes": 288,
+        "raw_equal_bytes": 268,
+        "relocation_bytes": 20,
+        "non_relocation_bytes": 268,
+        "equal_non_relocation_bytes": 268,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          48,
+          49,
+          50,
+          51,
+          109,
+          110,
+          111,
+          112,
+          176,
+          177,
+          178,
+          179,
+          248,
+          249,
+          250,
+          251,
+          256,
+          257,
+          258,
+          259
+        ],
+        "non_relocation_difference_offsets": []
+      },
+      "relocations": [
+        {
+          "offset": 48,
+          "width": 4,
+          "addend": -4,
+          "kind": 4,
+          "symbol": ".text._ZN8indexmap3map25IndexMap$LT$K$C$V$C$S$GT$4hash17h9db1c4eb5e795ac3E"
+        },
+        {
+          "offset": 109,
+          "width": 4,
+          "addend": -4,
+          "kind": 4,
+          "symbol": "_ZN9hashbrown3raw21RawTable$LT$T$C$A$GT$4find17hf1635f212330d1a4E"
+        },
+        {
+          "offset": 176,
+          "width": 4,
+          "addend": -4,
+          "kind": 4,
+          "symbol": "_ZN8indexmap3map4core5entry18Entry$LT$K$C$V$GT$10or_default17h594bd38b49621d3bE"
+        },
+        {
+          "offset": 248,
+          "width": 4,
+          "addend": -4,
+          "kind": 4,
+          "symbol": "_ZN13book_counters6l1_map18L1Map$LT$K$C$V$GT$5entry17h21e9b1335c5f554cE"
+        },
+        {
+          "offset": 256,
+          "width": 4,
+          "addend": -4,
+          "kind": 4,
+          "symbol": "_ZN13book_counters6l1_map18Entry$LT$K$C$V$GT$10or_default17hbe7b4891daf627b1E"
+        }
+      ],
+      "unplaced_offset": 288,
+      "unplaced_sha256": "5e11310bd061edbde016f277e7aa44bf0d8ac72dc6465f49fb9717f8e41a572b",
+      "differences": [
+        [
+          48,
+          0,
+          204
+        ],
+        [
+          49,
+          0,
+          174
+        ],
+        [
+          50,
+          0,
+          93
+        ],
+        [
+          51,
+          0,
+          255
+        ],
+        [
+          109,
+          0,
+          47
+        ],
+        [
+          110,
+          0,
+          89
+        ],
+        [
+          111,
+          0,
+          94
+        ],
+        [
+          112,
+          0,
+          255
+        ],
+        [
+          176,
+          0,
+          60
+        ],
+        [
+          177,
+          0,
+          43
+        ],
+        [
+          178,
+          0,
+          241
+        ],
+        [
+          179,
+          0,
+          255
+        ],
+        [
+          248,
+          0,
+          100
+        ],
+        [
+          249,
+          0,
+          238
+        ],
+        [
+          250,
+          0,
+          74
+        ],
+        [
+          251,
+          0,
+          255
+        ],
+        [
+          256,
+          0,
+          76
+        ],
+        [
+          257,
+          0,
+          184
+        ],
+        [
+          258,
+          0,
+          72
+        ],
+        [
+          259,
+          0,
+          255
+        ]
+      ]
+    }
+  ],
+  "destinations": [
+    82789728,
+    82833408,
+    92455504,
+    81561024,
+    81416112
+  ]
+}
