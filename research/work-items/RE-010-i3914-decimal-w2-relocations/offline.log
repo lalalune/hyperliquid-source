@@ -1,0 +1,56 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+Python 3.12.3
+GNU ar (GNU Binutils for Ubuntu) 2.42
+ffa249aa1b1ea2e51af4a8673b7fef334df4f54ec9f26f928bea3dcfbf434d26  research/work-items/RE-010-node115-decimal-w2-partial/MANIFEST.sha256
+4143ed8cf83a34851da6549f3daf12f7c6152d0d74536026de3f88115b3e95ee  research/work-items/RE-010-i3914-decimal-w2-relocations/wrapper.rs
+
+Review input 9df0875cd75923033d983b3a48370c1091e4199b
+01d9be807e1ba12530e349aaa8806e51d3c5af5f5338de2dfde1890ad982f8b7  research/work-items/RE-010-node115-decimal-w2-schedules-identity/MANIFEST.sha256
+51c600f24b042bad9379adb58ff9f157b7fcbcf731389e0a68f7ee6d71fce5bb  research/work-items/RE-010-node115-decimal-w2-schedules-identity/records.json
+e3cace744163f7c35b573e20294b7859b00e9fea99de1783f64da7052bd1a835  research/work-items/RE-010-node115-decimal-w2-schedules-identity/body.bin
+Offline release build of the review input. GNU readelf -Wr on the compiler archive.
+File: deps/libl1_shared_decimal_w2_lib-3c562a41de0d57d3.rlib(l1_shared_decimal_w2_lib-3c562a41de0d57d3.l1_shared_decimal_w2_lib.898582d933504ec1-cgu.0.rcgu.o)
+
+Relocation section '.rela.text._ZN24l1_shared_decimal_w2_lib17decimal_scaler_w217h94b304f6694cc20cE' at offset 0x948 contains 3 entries:
+    Offset             Info             Type               Symbol's Value  Symbol's Name + Addend
+0000000000000017  0000000900000009 R_X86_64_GOTPCREL      0000000000000000 _ZN24l1_shared_decimal_w2_dep10scale_core17h286829f6dcaae356E - 4
+0000000000000047  0000000400000004 R_X86_64_PLT32         0000000000000000 .text._ZN4core3ptr53drop_in_place$LT$l1_shared_decimal_w2_dep..Err112$GT$17h5b4d0e073b7424a8E - 4
+00000000000000b4  0000000400000004 R_X86_64_PLT32         0000000000000000 .text._ZN4core3ptr53drop_in_place$LT$l1_shared_decimal_w2_dep..Err112$GT$17h5b4d0e073b7424a8E - 4
+Review input records.json fields
+candidate [(23, 41, -4), (71, 4, -4), (180, 4, -4)]
+w2a [(23, 41, -4), (71, 4, -4), (180, 4, -4)]
+w2b [(23, 41, -4), (71, 4, -4), (180, 4, -4)]
+Two clean builds on the review input (member SHA-256)
+rebuild l1_shared_decimal_w2_lib-3c562a41de0d57d3.l1_shared_decimal_w2_lib.898582d933504ec1-cgu.0.rcgu.o 177cd873646b0c4c9db12a5430ee6bc0301c754e5b0c2744bc0b410166a89628  -
+second l1_shared_decimal_w2_lib-3c562a41de0d57d3.l1_shared_decimal_w2_lib.898582d933504ec1-cgu.0.rcgu.o 177cd873646b0c4c9db12a5430ee6bc0301c754e5b0c2744bc0b410166a89628  -
+
+node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+source 4143ed8cf83a34851da6549f3daf12f7c6152d0d74536026de3f88115b3e95ee
+FDE 0xe7bc 0x14db0 0x14ed5 293 c66e8417b5b87819d289368e87c5065cad6b9ce8c591ba95946a2de5fc376d0e
+prior 293 != 297, extent mismatch
+two fresh builds: matching executable e412722d5ab5da0f76f442bb6fbeb6c09616fc1480dbc4739478d98889fa5141
+ET_REL 177cd873646b0c4c9db12a5430ee6bc0301c754e5b0c2744bc0b410166a89628 _ZN24l1_shared_decimal_w2_lib17decimal_scaler_w217h94b304f6694cc20cE section 6a0a79b52f4eb1ca2b7562c1f74b7cd3b2499d51ffa444c05c5f9323545e49c0
+fields [{'offset': 23, 'kind': 9, 'addend': -4, 'width': 4}, {'offset': 71, 'kind': 4, 'addend': -4, 'width': 4}, {'offset': 180, 'kind': 4, 'addend': -4, 'width': 4}] symbols _ZN24l1_shared_decimal_w2_dep10scale_core17h286829f6dcaae356E _ZN4core3ptr53drop_in_place$LT$l1_shared_decimal_w2_dep..Err112$GT$17h5b4d0e073b7424a8E _ZN4core3ptr53drop_in_place$LT$l1_shared_decimal_w2_dep..Err112$GT$17h5b4d0e073b7424a8E
+rejected kind 41 RELA fields [(23, 41, -4), (71, 4, -4), (180, 4, -4)]
+FDE 0xe7bc 0x14d50 0x14e79 297 e3cace744163f7c35b573e20294b7859b00e9fea99de1783f64da7052bd1a835
+ET_REL to linked wrapper differences [23, 24, 25, 71, 180]
+calls 0x14d50 ['0x55628', '0x14e80', '0x14e80'] scaler 0x150e0 error tag 0x14e53 then qword +8 0x14e58
+FDE 0x1205c 0x14e80 0x150d9 601 2150771b911e588f1f47c6078a77f9a391b130ebbdd00e1edbb3fe019f082f46
+FDE 0xd51db8 0x274b760 0x274b889 297 7fdd5cb9ef901c9af226c413f204031b2210960485691ccd0a4db65024dfc0d9
+FDE 0xf92590 0x57c70c0 0x57c71e9 297 26f679d9972ec7a46142b227b77264718966c1859f06fc28f7d29191820ae425
+calls 0x274b760 ['0x64e6468', '0x277e390', '0x277e390'] scaler 0x421e9d0 error tag 0x274b863 then qword +8 0x274b868
+calls 0x57c70c0 ['0x64e6468', '0x57e1600', '0x57e1600'] scaler 0x421e9d0 error tag 0x57c71c3 then qword +8 0x57c71c8
+FDE 0xe8b5d8 0x421e9d0 0x421ecb4 740 3982b2915d6184f86433f359c537f1347c617488580be1e6c9997b3b859e8377
+FDE 0x113a5a8 0x277e390 0x277e683 755 7a79b3a94a74c18a851ef2279808d4bca8455e13b0f7e67a731d58d5af8c8034
+FDE 0x137a3e4 0x57e1600 0x57e194a 842 736c5a09b486fb456fcfe85e3aba00c953a781f7e02e527c2ffd5c2dfd999720
+raw 289 differences [23, 24, 25, 26, 72, 73, 181, 182] outside fields 285 / 285
+raw 288 differences [23, 24, 25, 71, 72, 73, 180, 181, 182] outside fields 285 / 285
+raw 287 differences [23, 24, 25, 26, 71, 72, 73, 180, 181, 182] outside fields 285 / 285
+rejected 855 outside-field mutations, 9 field removals, 36 displacement mutations
