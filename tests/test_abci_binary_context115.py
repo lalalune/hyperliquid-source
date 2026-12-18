@@ -31,6 +31,23 @@ class BinaryContextTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'SHA-256'):
             subject.build(b'not the target')
 
+    def test_authenticate_requires_exact_data_and_expected(self):
+        class FakeBytes(bytes):
+            pass
+        class FakeStr(str):
+            def __eq__(self, other):
+                return True
+        digest = hashlib.sha256(b'abc').hexdigest()
+        self.assertEqual(subject.authenticate(b'abc', digest), digest)
+        for bad in (bytearray(b'abc'), FakeBytes(b'abc'), memoryview(b'abc')):
+            with self.subTest(data=type(bad).__name__):
+                with self.assertRaises(ValueError):
+                    subject.authenticate(bad, digest)
+        with self.assertRaises(ValueError):
+            subject.authenticate(b'not the target', FakeStr('0' * 64))
+        with self.assertRaises(ValueError):
+            subject.authenticate(b'abc', '0' * 64)
+
     def test_digest_failure_creates_no_output(self):
         with tempfile.TemporaryDirectory() as parent:
             target = Path(parent) / 'bad'
