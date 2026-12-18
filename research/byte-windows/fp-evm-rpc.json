@@ -8195,6 +8195,58 @@
           "relocations"
         ]
       }
+    },
+    {
+      "id": "node115-i3922-fee-range-drop-29eaf30",
+      "component": "evm-rpc",
+      "target": "node115",
+      "start": 43953968,
+      "end": 43954753,
+      "label": "Fee history calculation future drop (0x29eaf30)",
+      "target_body_sha256": "046e22dddfda5472b1991528e8898414ed5ce5c42898aacd1a201f057e84a263",
+      "source": {
+        "path": "research/work-items/RE-011-i3922-fee-range-drop/rows.bin",
+        "encoding": "binary",
+        "offset": 86,
+        "body_sha256": "880363034904b674b804146b5b7319f3d52abcf58d76eca096b91a23573eadb4"
+      },
+      "source_kind": "First-party Rust fee-history cancellation over the locked archive reader probe",
+      "boundary_basis": "Full FDE, fee history and vtable xrefs, call bindings and LSDA in rebuild.py",
+      "evidence": "research/work-items/RE-011-i3922-fee-range-drop/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-011-i3922-fee-range-drop/records.json",
+        "pointer": [
+          "records",
+          1,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-i3922-fee-range-drop-29e99b0",
+      "component": "evm-rpc",
+      "target": "node115",
+      "start": 43948464,
+      "end": 43948557,
+      "label": "Fee history archive range future drop (0x29e99b0)",
+      "target_body_sha256": "b00c264340870675514016471fa9628933639560e804450b8b0b26129231fe5e",
+      "source": {
+        "path": "research/work-items/RE-011-i3922-fee-range-drop/rows.bin",
+        "encoding": "binary",
+        "offset": 999,
+        "body_sha256": "6e0c276fb6d85217ebcd3f74bf0b1ed5acc6b5df2ac32a669c0230a7a3b09527"
+      },
+      "source_kind": "First-party Rust fee-history cancellation over the locked archive reader probe",
+      "boundary_basis": "Full FDE, fee history and vtable xrefs, call bindings and LSDA in rebuild.py",
+      "evidence": "research/work-items/RE-011-i3922-fee-range-drop/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-011-i3922-fee-range-drop/records.json",
+        "pointer": [
+          "records",
+          3,
+          "relocations"
+        ]
+      }
     }
   ]
 }
