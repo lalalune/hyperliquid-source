@@ -1,0 +1,15 @@
+--- a/src/client/connect/http.rs
++++ b/src/client/connect/http.rs
+@@ -533,10 +533,10 @@
+ }
+ 
+ struct ConnectingTcpRemote {
+-    dst_url: String,
+-    override_addr: Option<SocketAddr>,
+     addrs: dns::SocketAddrs,
+     connect_timeout: Option<Duration>,
++    dst_url: String,
++    override_addr: Option<SocketAddr>,
+ }
+ 
+ 

@@ -109,10 +109,21 @@ pub struct Exchange {
 fn no_votes() -> VoteTracker<NoopHardQuorumPolicy, u64, u64, User, NoVoter, ()> { VoteTracker::new("vtg", NoopHardQuorumPolicy) }
 fn no_reserves() -> ReserveAccumulators { ReserveAccumulators(L1Map::default()) }
 fn guard() -> BucketGuard { BucketGuard::now(60_000) }
-fn no_stream() -> oracle_hip3::ValidatorL1StreamTracker { unimplemented!() }
-fn no_hil() -> exch::Hip3BackstopLiquidatorParams { unimplemented!() }
-fn no_pt() -> PriorityTracker { unimplemented!() }
-fn no_advt() -> HashSignatureTracker<AbciDigest> { unimplemented!() }
+// The defaults below are not read from the target; they only let a build exercise the readers.
+fn no_stream() -> oracle_hip3::ValidatorL1StreamTracker {
+    oracle_hip3::ValidatorL1StreamTracker { risk_free_rate: oracle_hip3::MedianStreamTracker { v: L1Map::default(), b: BucketGuard::now(60_000), m: None } }
+}
+fn no_hil() -> exch::Hip3BackstopLiquidatorParams { exch::Hip3BackstopLiquidatorParams { mode: None, half_life: None, max_slippage: 0.0, max_n_depositors: 0 } }
+fn no_pt() -> PriorityTracker {
+    PriorityTracker { gpa: None, gpc: GossipPriorityParams::default(), pgp: exch::SeqMap(Default::default()), prp: PriorityRateDelayParams::default(), mdb: Wei::default() }
+}
+fn no_advt() -> HashSignatureTracker<AbciDigest> {
+    HashSignatureTracker {
+        tracker: SignatureTracker(VoteTrackerInner { name: "advt".to_string(), hsc: HardQuorum { q: 2.0 / 3.0, i: 0.0 }, i: L1Map::default() }),
+        qrs: Vec::new(), highest_quorum_height: 0, htm: L1Map::default(), adu: Duration(10.0), h: HardforkHashTracker::default(),
+    }
+}
+#[cfg(feature = "exchange")] pub fn run(b: &[u8]) { use_it::<Exchange>(b); }
 
 #[cfg(feature = "sizes")]
 mod sizes {

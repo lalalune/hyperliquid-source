@@ -1,0 +1,39 @@
+[package]
+name = "storage-writer-native"
+version = "0.1.0"
+edition = "2021"
+publish = false
+license = "MIT"
+
+[[bin]]
+name = "storage-writer-native"
+path = "probe.rs"
+
+[dependencies]
+tikv-jemallocator = "=0.6.0"
+blake3 = "=1.8.5"
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+overflow-checks = true
+codegen-units = 16
+
+[workspace]
+
+[patch.crates-io]
+blake3 = { path = "vendor/blake3-1.8.5" }
+arrayref = { path = "vendor/arrayref-0.3.9" }
+constant_time_eq = { path = "vendor/constant_time_eq-0.4.2" }
+arrayvec = { path = "../../../src/hl-node/vendor/arrayvec-0.7.9" }
+cfg-if = { path = "../../../src/net-utils/vendor/cfg-if-1.0.5" }
+cpufeatures = { path = "../../../src/node115-l1-block-number-precompile/vendor/cpufeatures-0.3.2" }
+cc = { path = "../../../src/node115-risk-spot-keyed-refresh/vendor/cc-1.14.0" }
+find-msvc-tools = { path = "../../../src/node115-risk-spot-keyed-refresh/vendor/find-msvc-tools-0.1.18" }
+libc = { path = "../../../src/net-utils/vendor/libc-0.2.191" }
+shlex = { path = "../../../src/node115-consensus/vendor/shlex-2.0.1" }
+tikv-jemalloc-sys = { path = "../../../src/node115-risk-spot-keyed-refresh/vendor/tikv-jemalloc-sys-0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7" }
+tikv-jemallocator = { path = "../../../src/node115-risk-spot-keyed-refresh/vendor/tikv-jemallocator-0.6.0" }
+
+[features]
+pure = ["blake3/pure"]

@@ -1,6 +1,9 @@
 """Offline replay of the node #115 TCP write poll packet (RE-012-node115-tcp-write-polls)."""
+import gzip
 import hashlib
+import importlib.util
 import json
+import re
 import struct
 import unittest
 from pathlib import Path
@@ -123,6 +126,77 @@ class TcpWritePolls(unittest.TestCase):
             rec, _, placed = self.load(key)
             off = text[4] + int(rec["start"], 16) - text[3]
             self.assertEqual(data[off:off + rec["size"]], placed)
+
+
+def cgusim():
+    spec = importlib.util.spec_from_file_location("cgusim", PACKET / "cgusim.py")
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+class CodegenUnitSimulation(unittest.TestCase):
+    """cgusim.py's merge rule replayed offline on the recorded rustc 1.95 partitions."""
+    FIXTURES = ("body-2", "timed-4", "recon-4-company", "recon-5-vecpad")
+
+    @classmethod
+    def setUpClass(cls):
+        blobs = {n: (PACKET / "cgusim" / (n + ".json.gz")).read_bytes() for n in cls.FIXTURES}
+        if any(b.startswith(b"version https://git-lfs") for b in blobs.values()):
+            raise unittest.SkipTest("cgusim fixtures are Git LFS pointers; run git lfs pull")
+        cls.sim = cgusim()
+        cls.runs = {n: json.loads(gzip.decompress(b)) for n, b in blobs.items()}
+
+    def predict(self, run, size=None):
+        initial = {k: set(v) for k, v in run["initial"].items()}
+        return self.sim.simulate(initial, size or run["size"], run["units"])
+
+    def test_sizes_match_rustc_and_partitions_match_exactly(self):
+        for name, run in self.runs.items():
+            totals = [0] * len(run["rustc_initial"])
+            for item, units in run["initial"].items():
+                for u in units:
+                    totals[u] += run["size"][item]
+            self.assertEqual(totals, run["rustc_initial"], name)
+            pred, units = self.predict(run)
+            self.assertEqual([t for _, t, _ in units], run["rustc_final"], name)
+            self.assertEqual({k: sorted(v) for k, v in pred.items()}, run["real"], name)
+
+    def test_size_errors_change_the_partition(self):
+        body = self.runs["body-2"]
+        size = dict(body["size"])
+        # The Copy-only SpecExtend impl (11) applied to the non-Copy company types (5).
+        for item in size:
+            if "SpecExtend<&company::Z<" in item:
+                size[item] = 11
+        pred, _ = self.predict(body, size)
+        self.assertNotEqual({k: sorted(v) for k, v in pred.items()}, body["real"])
+        recon = self.runs["recon-5-vecpad"]
+        size = dict(recon["size"])
+        solved = [m for m in recon["missing"] if "DedupSortedIter" in m or "btree::node::Handle" in m]
+        self.assertEqual(sorted(size[m] for m in solved), [2, 3])
+        for item in solved:
+            size[item] = 4  # the shape guess before solving from rustc's unit totals
+        pred, _ = self.predict(recon, size)
+        self.assertNotEqual({k: sorted(v) for k, v in pred.items()}, recon["real"])
+
+    def test_vecpad_moves_only_drain_producer_drop(self):
+        def unit(run, pattern):
+            item, = [k for k in run["real"] if re.search(pattern, k)]
+            return run["real"][item]
+        drop = r"^fn <rayon::vec::DrainProducer<'_, u64> as std::ops::Drop>::drop$"
+        job = r"StackJob::<rayon_core::latch::SpinLatch.*LinkedList.*run_inline"
+        lists = r"^fn <std::collections::LinkedList<std::vec::Vec<\(u64, px::Mark\)>> as std::ops::Drop>::drop$"
+        four, five = self.runs["recon-4-company"], self.runs["recon-5-vecpad"]
+        self.assertEqual(unit(four, drop), unit(four, job))
+        self.assertNotEqual(unit(five, drop), unit(five, job))
+        for run in (four, five):
+            self.assertNotEqual(unit(run, lists), unit(run, job))
+        log = (PACKET / "cleanup-tail/probe.log").read_text()
+        rows = {m.group(1): m.group(2) for m in re.finditer(r"^(cgu\S+): \S+ (size .*)$", log, re.M)}
+        self.assertEqual(rows["cgu5-company"], rows["cgu5-vecpad"])
+        self.assertIn("size 1618/1618", rows["cgu4-company"])
+        self.assertIn("size 1586/1618", rows["cgu5-vecpad"])
 
 
 if __name__ == "__main__":

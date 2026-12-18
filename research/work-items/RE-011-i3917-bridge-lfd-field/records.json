@@ -1,0 +1,97 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "cargo": [
+    "cargo",
+    "+1.95.0",
+    "build",
+    "--offline",
+    "--locked",
+    "--release"
+  ],
+  "builds": 2,
+  "rejected_mutations": 24,
+  "rustc": "rustc 1.95.0 (59807616e 2026-04-14)",
+  "profile": "[profile.release]\nopt-level = 3\noverflow-checks = true\nlto = \"thin\"",
+  "functions": {
+    "0x44f9a70": {
+      "fde": {
+        "fde": 15493596,
+        "cie": 13266648,
+        "start": 72325744,
+        "end": 72326082,
+        "lsda": null
+      },
+      "probe_symbol": "_ZN93_$LT$rmp_serde..encode..Compound$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..SerializeStruct$GT$15serialize_field",
+      "body_offset": 0,
+      "relocations": [
+        {
+          "offset": 23,
+          "width": 4,
+          "type": 2,
+          "addend": -4,
+          "target_va": 8194576
+        },
+        {
+          "offset": 45,
+          "width": 4,
+          "type": 4,
+          "addend": -4,
+          "target_va": 68968720
+        },
+        {
+          "offset": 87,
+          "width": 4,
+          "type": 4,
+          "addend": -4,
+          "target_va": 68881024
+        },
+        {
+          "offset": 227,
+          "width": 4,
+          "type": 4,
+          "addend": -4,
+          "target_va": 71030096
+        },
+        {
+          "offset": 322,
+          "width": 4,
+          "type": 4,
+          "addend": -4,
+          "target_va": 71031056
+        }
+      ],
+      "target_body_sha256": "e278760347332b3c6f560f6055777da51ede69c9deeebc24ceb1ba17110c4edc",
+      "source_body_sha256": "c9b2c56d258f4cc42665558ea68ceddc65404ac303ca22ce3ff70706d1577c06",
+      "comparison": {
+        "bytes": 338,
+        "raw_equal_bytes": 320,
+        "relocation_bytes": 20,
+        "non_relocation_bytes": 318,
+        "equal_non_relocation_bytes": 318,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          23,
+          24,
+          25,
+          26,
+          45,
+          46,
+          47,
+          87,
+          88,
+          89,
+          227,
+          228,
+          229,
+          230,
+          322,
+          323,
+          324,
+          325
+        ],
+        "non_relocation_difference_offsets": []
+      }
+    }
+  }
+}

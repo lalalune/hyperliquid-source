@@ -12,8 +12,10 @@ Base `9878560a2cbe8d5243df253037a08aae046fe9cd`. Static offline evidence.
 All 92 instructions including cold and cleanup paths compare without masks.
 The same build reproduces the previously compared u32 vector writer
 0x5821f30..0x58220d6, 422/422 after five relocations. Count only the wrapper
-as new. The catalogue and seed search found no literal 58235d0 entry.
-No registry or gate changes.
+as new. The pre-change catalogue and seed search found no literal 58235d0 entry.
+This branch registers only that wrapper as a raw-equal first-party serialization
+window. `placed.bin` and `records.json` are emitted by the validated compiler
+replay, not extracted from the target. No acceptance gate changes.
 
 ## Observations
 
@@ -69,31 +71,45 @@ CFI too. The separately compiled reserve body remains 141 vs 142 bytes.
 Allocator, growth and unwind implementations, global link layout and
 whole-module identity remain outside this equality claim.
 
-MIT adaptations use wire.rs, verify.py, rebuild.sh and the unchanged
-deps.lock from RE-005-node115-whole-serialization-proof, plus writer traits
-from RE-005-i3929-serialization-encode-to-vec-and-u8x20/bincode_fork.rs.
+MIT adaptations use wire.rs and verify.py from
+RE-005-node115-whole-serialization-proof, plus writer traits from
+RE-005-i3929-serialization-encode-to-vec-and-u8x20/bincode_fork.rs.
 RE-005-i3929-serialization-rebuild-octet-flag-frame supplies prior semantics.
 
 ## Evidence
 
 Change types: non-ui
 
-Test results: make doctor and make verify passed on the checkout. Doctor
-reported exact_rebuild_ready false. The focused build uses installed rustc
-1.95.0, ThinLTO, checked overflow, cached locked jemallocator, Python,
-Capstone and pyelftools. Run from the repository root with the #115 FDE index.
+The focused build uses installed rustc 1.95.0, ThinLTO, checked overflow,
+Python, Capstone and pyelftools. The fresh sandbox had no offline `cc 1.12.0`
+crate cache, so build.sh compiles the established zero-dependency jemalloc ABI
+shim with the observed `_rjem_malloc` call shape. A libc malloc stub is linked
+only into the independent Rust test executable. The compared object and target
+still match exactly; allocator implementations remain outside the claim.
+Run from the repository root with the authenticated #115 artifact and decoded
+FDE index (`python3 tools/fde_extents.py --release 115`). The Linux replay used
+Capstone 5.0.7 and pyelftools 0.33; the retained offline.log used pyelftools
+0.32. The diff commands normalize only that version token and preserve all raw
+comparison lines.
 
 ```sh
 p=research/work-items/RE-005-node115-resolve-serialization-58235d0-proof
 bash "$p/build.sh" >work/frame-replay.log
-diff -u "$p/offline.log" work/frame-replay.log
+diff -u <(sed 's/pyelftools 0\.33/pyelftools 0.32/' work/frame-replay.log) "$p/offline.log"
+bash "$p/build.sh" --write >work/frame-registration.log
+diff -u <(sed 's/pyelftools 0\.33/pyelftools 0.32/' work/frame-registration.log) "$p/offline.log"
+python3 -m unittest -v tests.test_serialization_i3907_selector_frame_115
+python3 tools/byte_window_overlaps.py
+make catalogue
+make doctor verify test catalogue-check
 (cd "$p" && sha256sum -c MANIFEST.sha256)
 rustfmt +1.95.0 --check "$p/wire.rs"
 git diff --cached --check
 ```
 
 Proof of change: zero placed differences across the entire wrapper and helper,
-four corruptions rejected and all 512 valid input pairs tested.
-
-Runtime logs: offline.log contains the static comparison and independent Rust
-test output. No captured execution. Full integration suite deferred to reviewer.
+four binary corruptions rejected, all 512 valid input pairs tested, and focused
+registry corruption controls. Runtime logs: offline.log contains the static
+comparison and independent Rust test output. No captured execution, public
+network, signing or keys. Component identity and the other issue #3907 gaps
+remain open.

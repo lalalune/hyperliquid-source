@@ -41,7 +41,7 @@ carrying one string field. A null head returns immediately and
 destroys nothing. Otherwise, for each node in the +0x10 chain in
 order:
 
-1. Destroy the node's whole +0x18 child chain first. The first six
+1. Destroy the node's whole +0x18 child chain first. The first eight
    child-chain levels are unrolled inline; deeper levels go through
    the self-recursion at 0x5d4d934, which takes the deep node's +0x18
    child-chain head and destroys the chain starting there. The
@@ -92,4 +92,33 @@ teardown (open PR #2386) — different node size and layout.
 `tests/test_tree_teardown_48str_115.py` checks it (null head,
 inline/heap dispose sizes including capacity + 1, sibling order,
 child-before-parent, a worked mixed tree, a 10-level child chain
-past the six unrolled levels, and cycle/shared-subtree guards).
+past the eight inline child levels, and cycle/shared-subtree guards).
+
+### RE-001 #3906 successor read at 0x5d4d93d
+
+The straight child path visits the root and eight children in one frame.
+The +0x18 loads at 0x5d4d8b1, 0x5d4d8c8, 0x5d4d8d5, 0x5d4d8e2,
+0x5d4d8ef, 0x5d4d8fc, 0x5d4d909 and 0x5d4d917 reach those eight children.
+The next +0x18 load at 0x5d4d92c feeds the recursive call at 0x5d4d934.
+This corrects the previous count of six. The 0x5d4d93d load of +0x10
+follows that call and precedes the 0x5d4d963 and 0x5d4d972 deletes.
+The root likewise reads +0x10 at 0x5d4dbb7 after the child chain ends.
+
+Two synthetic mutations distinguish three possible read times. If child
+disposal redirects the parent link, traversal must follow the new link.
+If the parent's own disposal redirects it, traversal must use the saved
+link. These are ordering controls. There is no evidence of an actual
+redirect in the three observed callers.
+
+Offline replay against Linux x86-64 node #115, SHA-256
+`a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`.
+
+```text
+$ python3 tests/test_tree_teardown_48str_115.py
+# model bcb565c023 with the child redirect probe
+AssertionError: successor observed after child disposal
+# corrected model and both probes
+24 checks pass
+$ python3 research/work-items/RE-001-tree-teardown-48str-115/verify.py
+ALL CHECKS PASSED
+```

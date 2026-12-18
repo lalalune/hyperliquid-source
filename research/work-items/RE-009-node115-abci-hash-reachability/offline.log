@@ -1,0 +1,119 @@
+$ git rev-parse HEAD
+ed2bfce7868aaaf3193e11f0ea0d2368cb45553c
+$ sha256sum artifacts/node/115/hl-node
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+$ python3 -B research/work-items/RE-009-node115-abci-hash-reachability/reach.py
+{
+ "entries": {
+  "0x269a1b0": "Exchange<NoopAux>::abci_hash (CGU 1)",
+  "0x4e34320": "Exchange<LiveAux>::abci_hash",
+  "0x4e34ce0": "Exchange<NoopAux>::abci_hash (CGU 2)"
+ },
+ "edges": {
+  "code edge": 624652,
+  "table edge": 53023,
+  "table address stored in data": 776
+ },
+ "reached_below_entries": {
+  "functions": 5542,
+  "bytes": 2111316
+ },
+ "reached_only_through_entries": {
+  "functions": 1992,
+  "bytes": 557862
+ },
+ "strict_only_through_entries": {
+  "functions": 1988,
+  "bytes": 556503
+ },
+ "root_labelled_windows": {
+  "functions": 1352,
+  "bytes": 433091,
+  "strict": 1352
+ },
+ "strict_by_status": {
+  "registered abci": {
+   "functions": 1412,
+   "bytes": 445197
+  },
+  "registered foundation (dependency)": {
+   "functions": 285,
+   "bytes": 42762
+  },
+  "uncompared, owners.tsv component:abci": {
+   "functions": 95,
+   "bytes": 33308
+  },
+  "uncompared, owners.tsv unknown": {
+   "functions": 89,
+   "bytes": 10935
+  },
+  "uncompared, owners.tsv crate:rayon_core": {
+   "functions": 11,
+   "bytes": 7135
+  },
+  "uncompared, owners.tsv component:info-api": {
+   "functions": 1,
+   "bytes": 4668
+  },
+  "uncompared, owners.tsv sysroot:core": {
+   "functions": 56,
+   "bytes": 4597
+  },
+  "registered storage (dependency)": {
+   "functions": 9,
+   "bytes": 2637
+  },
+  "uncompared, owners.tsv component:action-wire": {
+   "functions": 9,
+   "bytes": 1310
+  },
+  "uncompared, owners.tsv crate:rayon": {
+   "functions": 1,
+   "bytes": 1248
+  },
+  "uncompared, owners.tsv sysroot:std": {
+   "functions": 3,
+   "bytes": 732
+  },
+  "registered consensus": {
+   "functions": 3,
+   "bytes": 564
+  },
+  "registered foundation": {
+   "functions": 7,
+   "bytes": 388
+  },
+  "registered vaults": {
+   "functions": 1,
+   "bytes": 367
+  },
+  "registered node-runtime": {
+   "functions": 2,
+   "bytes": 306
+  },
+  "registered storage": {
+   "functions": 3,
+   "bytes": 255
+  },
+  "uncompared, owners.tsv sysroot:alloc": {
+   "functions": 1,
+   "bytes": 94
+  }
+ }
+}
+
+$ python3 -B research/work-items/RE-009-node115-abci-hash-reachability/reach.py --check
+check ok
+$ python3 -B research/work-items/RE-009-node115-abci-hash-reachability/reach.py --controls
+control: root-labelled windows reached with code edges only: 0 of 1352
+control: shared 0x635de30 has 43205 referrers, 40836 outside the entries, strict=False registered=foundation
+control: shared 0x1680cab has 28492 referrers, 27584 outside the entries, strict=False registered=foundation
+control: shared 0x1681da0 has 16277 referrers, 16149 outside the entries, strict=False registered=foundation
+control: shared 0x6355830 has 13415 referrers, 12591 outside the entries, strict=False registered=foundation
+control: shared 0x141e264 has 10069 referrers, 9242 outside the entries, strict=False registered=foundation
+control: unknown-referrer functions in the whole image: 6459 in the exclusive set: 2
+$ wc -l research/work-items/RE-009-node115-abci-hash-reachability/reach.tsv research/work-items/RE-009-node115-abci-hash-reachability/owner-leads.tsv
+  5543 research/work-items/RE-009-node115-abci-hash-reachability/reach.tsv
+    17 research/work-items/RE-009-node115-abci-hash-reachability/owner-leads.tsv
+  5560 total

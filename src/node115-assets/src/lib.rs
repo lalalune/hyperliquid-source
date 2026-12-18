@@ -8,6 +8,7 @@
 #![forbid(unsafe_code)]
 
 pub mod meta;
+pub mod name_amount;
 pub mod pdi;
 pub mod perp_amounts;
 pub mod perp_admission;
@@ -48,3 +49,6 @@ pub use qtys::{
     OverflowSink, POW10_F64, Px, RecordingOverflowSink, Sz, Szi, Usdc, UsdcSigned, Wei,
     scale_nonneg_i64_by_f64_clamped,
 };
+
+/// Experimental native-layout PDI collector; code identity remains unverified.
+pub mod pdi_collect;

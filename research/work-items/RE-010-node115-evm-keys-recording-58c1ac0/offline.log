@@ -1,0 +1,17 @@
+$ python3 -B research/work-items/RE-010-node115-evm-keys-recording-58c1ac0/verify.py --rebuild
+Two fresh offline builds agree on the function, fields and callee hashes.
+RE-010-node115-evm-keys-recording-58c1ac0 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+raw equal 419 / 438 non-relocation equal 414 / 414
+differs from 0x23992e0 only at [[40, '0x42ac', '0x4e1c'], [189, '0x7c0', '0x1330']]
+differs from 0x58c1900 only at [[40, '0x42ac', '0x4e1c'], [189, '0x7c0', '0x1330']]
+Rejected mutations: 14
+$ python3 -B research/work-items/RE-010-node115-evm-keys-recording-58c1ac0/verify.py
+RE-010-node115-evm-keys-recording-58c1ac0 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+raw equal 419 / 438 non-relocation equal 414 / 414
+differs from 0x23992e0 only at [[40, '0x42ac', '0x4e1c'], [189, '0x7c0', '0x1330']]
+differs from 0x58c1900 only at [[40, '0x42ac', '0x4e1c'], [189, '0x7c0', '0x1330']]
+Rejected mutations: 14
+$ python3 -m unittest tests.test_evm_keys_recording_58c1ac0_115
+Ran 3 tests in 1.910s
+
+OK

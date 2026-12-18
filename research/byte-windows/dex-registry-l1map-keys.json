@@ -1,0 +1,59 @@
+{
+ "schema_version": 1,
+ "windows": [
+  {
+   "id": "node115-dexreg-l1map-keys-22b2450",
+   "component": "dex-registry",
+   "target": "node115",
+   "start": 36381776,
+   "end": 36382533,
+   "label": "Vec<u64> collected from the keys of an L1Map<u64, 176-byte value> (rows 184 bytes): VecDeque slices inline, BTreeMap Iter::next out of line (0x22b2450)",
+   "source_kind": "first-party clean-room rebuild",
+   "target_body_sha256": "24e79d4b3a9e37af439652a66207b45eb132fdc184a3014e436ba500928b40b5",
+   "boundary_basis": "Complete node #115 .eh_frame FDE extent; whole rustc 1.95.0 STT_FUNC body of <Vec<u64> as SpecFromIterNested<u64, Map<Rows<Either<Map<vec_deque::Iter<(u64, Value176)>, L1Map::iter::{closure}>, btree_map::Iter<u64, Value176>>>, keys::{closure}>>>::from_iter",
+   "evidence": "research/work-items/RE-007-i3916-dex-registry-l1map-keys/records.json",
+   "source": {
+    "path": "research/work-items/RE-007-i3916-dex-registry-l1map-keys/bodies.bin",
+    "encoding": "binary",
+    "offset": 0,
+    "length": 757,
+    "body_sha256": "ad18e4200f46a09a4d91ab379ccc30907c376b6c227ef01981735af74f431700"
+   },
+   "relocations": {
+    "path": "research/work-items/RE-007-i3916-dex-registry-l1map-keys/records.json",
+    "pointer": [
+     "records",
+     0,
+     "relocations"
+    ]
+   }
+  },
+  {
+   "id": "node115-dexreg-l1map-keys-5ac9df0",
+   "component": "dex-registry",
+   "target": "node115",
+   "start": 95198704,
+   "end": 95199461,
+   "label": "Vec<u64> collected from the keys of an L1Map<u64, 176-byte value> (rows 184 bytes): VecDeque slices inline, BTreeMap Iter::next out of line (copy) (0x5ac9df0)",
+   "source_kind": "first-party clean-room rebuild",
+   "target_body_sha256": "cde857e4fa2de966e54f246f07edaa3677021955ea6dfc8139f05a3a64fd9894",
+   "boundary_basis": "Complete node #115 .eh_frame FDE extent; whole rustc 1.95.0 STT_FUNC body of <Vec<u64> as SpecFromIterNested<u64, Map<Rows<Either<Map<vec_deque::Iter<(u64, Value176)>, L1Map::iter::{closure}>, btree_map::Iter<u64, Value176>>>, keys::{closure}>>>::from_iter",
+   "evidence": "research/work-items/RE-007-i3916-dex-registry-l1map-keys/records.json",
+   "source": {
+    "path": "research/work-items/RE-007-i3916-dex-registry-l1map-keys/bodies.bin",
+    "encoding": "binary",
+    "offset": 757,
+    "length": 757,
+    "body_sha256": "ad18e4200f46a09a4d91ab379ccc30907c376b6c227ef01981735af74f431700"
+   },
+   "relocations": {
+    "path": "research/work-items/RE-007-i3916-dex-registry-l1map-keys/records.json",
+    "pointer": [
+     "records",
+     1,
+     "relocations"
+    ]
+   }
+  }
+ ]
+}

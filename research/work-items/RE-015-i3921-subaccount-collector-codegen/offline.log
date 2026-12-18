@@ -1,0 +1,103 @@
+REJECT native operand 0x234e565
+REJECT native operand 0x234e569
+REJECT native operand 0x234e57e
+REJECT native operand 0x234e54c
+target a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 FDE 0x234e4a0 333
+slice 0 running 3 tests
+test tests::layout ... ok
+test tests::ordered_owned_results ... ok
+test tests::partial_construction_unwinds ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+slice 1 running 3 tests
+test tests::layout ... ok
+test tests::ordered_owned_results ... ok
+test tests::partial_construction_unwinds ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+slice UNMATCHED 297 versus 333 two-build equality PASS
+borrow 0 running 3 tests
+test tests::layout ... ok
+test tests::ordered_owned_results ... ok
+test tests::partial_construction_unwinds ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+borrow 1 running 3 tests
+test tests::layout ... ok
+test tests::ordered_owned_results ... ok
+test tests::partial_construction_unwinds ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+borrow UNMATCHED 319 versus 333 two-build equality PASS
+move 0 running 3 tests
+test tests::layout ... ok
+test tests::ordered_owned_results ... ok
+test tests::partial_construction_unwinds ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+move 1 running 3 tests
+test tests::layout ... ok
+test tests::ordered_owned_results ... ok
+test tests::partial_construction_unwinds ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+move UNMATCHED 315 versus 333 two-build equality PASS
+REJECT Rust mutant construct(r,state,context) -> construct(r,context,state)
+REJECT Rust mutant rows.iter().map -> rows.iter().skip(1).map
+REJECT Rust mutant release(self) -> { let _ = self; }
+PASS: 18 positive test executions, 3 rejected Rust mutants, 4 rejected native mutations; 0 byte credit
+   Compiling node115-subaccount-collector-probe v0.1.0 (/workspace/agent-3/research/work-items/RE-015-i3921-subaccount-collector-codegen)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.38s
+     Running unittests candidate.rs (work/agent3-collector/target/debug/deps/node115_subaccount_collector_probe-41b0ad1740d27327)
+
+running 3 tests
+test tests::ordered_owned_results ... ok
+test tests::layout ... ok
+test tests::partial_construction_unwinds ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests node115_subaccount_collector_probe
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+verify-repo.log
+python3 tools/artifacts.py verify
+SHA-256 OK: artifacts/keys/pub_key.asc
+SHA-256 OK: artifacts/node/115/hl-node
+SHA-256 OK: artifacts/node/115/hl-node.asc
+SHA-256 OK: artifacts/node/115/node_metadata.json
+SHA-256 OK: artifacts/visor/captured/hl-visor
+SHA-256 OK: artifacts/visor/captured/hl-visor.asc
+Valid signature: artifacts/node/115/hl-node
+Valid signature: artifacts/visor/captured/hl-visor
+Pinned upstream binary, signature and public key match.
+python3 tools/verify_imports.py
+Verified 39 imported files and all pinned source repositories.
+python3 tools/verify_packets.py
+Verified 11244 evidence-packet manifests and 83866 entries (2 grandfathered rows reference no committed file).
+
+reproduce.log
+python3 tools/reproduce.py
+SHA-256 OK: artifacts/keys/pub_key.asc
+SHA-256 OK: artifacts/node/115/hl-node
+SHA-256 OK: artifacts/node/115/hl-node.asc
+SHA-256 OK: artifacts/node/115/node_metadata.json
+SHA-256 OK: artifacts/visor/captured/hl-visor
+SHA-256 OK: artifacts/visor/captured/hl-visor.asc
+Valid signature: artifacts/node/115/hl-node
+Valid signature: artifacts/visor/captured/hl-visor
+Pinned upstream binary, signature and public key match.
+Reproduced hl-node-115 inventory.
+Reproduced hl-visor inventory.
+
+catalogue.log
+python3 tools/catalogue.py
+Catalogue and progress tables regenerated.
+
+byte_window_overlaps.py: exit 0, no output
+make doctor: exit 0
+make test: stopped during module 8/3443; seven modules passed; incomplete

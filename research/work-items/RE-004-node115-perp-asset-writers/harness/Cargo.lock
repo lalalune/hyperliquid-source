@@ -7,6 +7,13 @@ name = "autocfg"
 version = "1.5.1"
 
 [[package]]
+name = "base_l1map"
+version = "0.1.0"
+dependencies = [
+ "serde",
+]
+
+[[package]]
 name = "byteorder"
 version = "1.5.0"
 
@@ -61,6 +68,7 @@ version = "1.0.15"
 name = "perp_asset"
 version = "0.0.0"
 dependencies = [
+ "base_l1map",
  "chrono",
  "hex_text",
  "rmp",

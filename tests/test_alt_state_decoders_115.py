@@ -164,6 +164,10 @@ class OracleHip3Template(Packet, unittest.TestCase):
 
 
 
+class StateRmpReaders(Packet, unittest.TestCase):
+    packet = ROOT / 'research/work-items/RE-001-node115-state-rmp-readers'
+
+
 class StateJsonReaders(Packet, unittest.TestCase):
     packet = ROOT / 'research/work-items/RE-001-node115-state-json-readers'
 
@@ -205,6 +209,11 @@ class OrderTupleDecoders(Packet, unittest.TestCase):
         self.assertEqual(set(named), {w['start'] for w in self.doc['windows']})
         for w in self.doc['windows']:
             self.assertIn('TupleVisitor<alt_state_decode::Oid, alt_state_decode::book::' + named[w['start']], w['symbol'])
+
+
+class PairContexts(Packet, unittest.TestCase):
+    packet = ROOT / 'research/work-items/RE-008-alt-pair-contexts'
+    unsafe_crates = {'b'}  # the _rjem_* GlobalAlloc shim of RE-008-alt-spot-evm-outcome
 
 
 if __name__ == '__main__':

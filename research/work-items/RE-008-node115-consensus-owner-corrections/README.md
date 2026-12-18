@@ -7,15 +7,18 @@
 
 ## Result
 
-177 windows (112,125 bytes) registered under `consensus` move to the component that owns the type. Their bytes,
-sources and relocation records are unchanged. 173 go to `l1-shared`, 4 to `abci`.
+183 windows (117,450 bytes) registered under `consensus` move to the component that owns the type. Their bytes,
+sources and relocation records are unchanged. 179 go to `l1-shared`, 4 to `abci`. The last three (`0x28a01e0`, `0x3682aa0`, `0x536b400`,
+`UniqueKeyState<VoteGlobalAction, ...>::serialize`, registered later by the vote-tracker packet) were added on
+2026-12-17; their only callers are l1-shared windows.
 
 | Family | Windows | New component | Evidence |
 | --- | ---: | --- | --- |
 | `ValueState` {vks, hvs} | 58 | l1-shared | both field keys in every body; caller chain from an `l1/src/abci/state.rs` function |
-| `UniqueKeyState` {qst, vts} | 59 | l1-shared | same |
+| `UniqueKeyState` {qst, vts} | 62 | l1-shared | same |
 | `VoteTrackerInner` {name, hsc, i} | 32 | l1-shared | keys `name` and `hsc`; same kind of chain |
 | vote tracker item {q, i} | 3 | l1-shared | same |
+| `HardQuorumPolicy` {q, i} serialize, 3 copies | 3 | l1-shared | no key strings (written as a tuple); the only caller of each is a `RawSignatureTracker` serializer registered to l1-shared, which [verify.py](verify.py) checks in the image and the live registry |
 | `NoVoter` visitor | 3 | l1-shared | type path `l1::hard_quorum_policy::NoVoter` in `.rodata` |
 | `RawSignatureTracker` visitor | 3 | l1-shared | type name; source path `l1/src/raw_signature_tracker.rs` |
 | `Round` Debug and visitor | 10 | l1-shared | type path `l1::node_types::round::Round` |

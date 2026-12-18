@@ -7,8 +7,7 @@ Expectations are target-grounded: the per-node sequence (string
 dispose, then node delete 0x48, successor loaded before the deletes)
 and the post-order (children before parent, siblings in chain order)
 are read from the whole-function excerpt in the packet; the 10-level
-case exercises the recursion the binary uses past its six unrolled
-levels.
+case exercises the recursion the binary uses past the root and eight inline child levels.
 """
 
 import sys
@@ -96,7 +95,7 @@ def main():
           "ten-level chain order")
 
     # Deep child chain past Python's recursion limit: the binary
-    # recurses on its native stack past its six unrolled levels, so
+    # recurses on its native stack past the unrolled levels, so
     # the model must destroy deep chains without RecursionError,
     # innermost first.
     depth = 5000
@@ -108,6 +107,24 @@ def main():
         cursor = child
     check(node_order(head) == ["d%d" % i for i in range(depth - 1, -1, -1)],
           "5000-deep child chain destroys innermost first")
+
+    # At 0x5d4d93d the successor is read after returning from
+    # child teardown. A child disposal can therefore change it.
+    root = Node("root", next_=Node("old"))
+
+    class Redirect(StringField):
+        def dispose_size(self):
+            root.next = Node("new")
+            return super().dispose_size()
+
+    root.child = Node("child", string=Redirect())
+    check(node_order(root) == ["child", "root", "new"],
+          "successor observed after child disposal")
+
+    # Changing +0x10 during the current disposal is too late.
+    root = Node("root", string=Redirect(), next_=Node("saved"))
+    check(node_order(root) == ["root", "saved"],
+          "successor saved before current node disposal")
 
     # A shared subtree under two parents is not a well-formed tree;
     # the model must refuse the second visit, not double-delete.

@@ -1,0 +1,69 @@
+Offline replay of research/work-items/RE-001-node115-foundation-lock-sender-scope (no network access, nothing captured is executed).
+Build directory: /home/user/tmp/foundation-p08/pk2 (fresh). Date: 2026-12-18T00:04Z
+$ rustc +1.95.0 -V
+rustc 1.95.0 (59807616e 2026-04-14)
+[exit 0]
+$ bash research/work-items/RE-001-node115-foundation-lock-sender-scope/build.sh /home/user/tmp/foundation-p08/pk2
+[exit 0]
+$ sizes and tracking-flag compare of every LockId::track instance in the linked probe
+1
+1
+4
+8
+8
+8
+8
+8
+10
+19
+19
+25
+43
+52
+80
+82
+112
+172
+178
+178
+179
+259
+268
+290
+357
+435
+467
+541
+887
+1184
+1600
+1740
+1856
+2164
+2343 cmpb   $0x0,0x20(%rdi)
+2353 cmpb   $0x0,0x20(%rdi)
+2357 cmpb   $0x0,0x20(%rdi)
+2357 cmpb   $0x0,0x20(%rdi)
+2359 cmpb   $0x0,0x20(%rdi)
+2402 cmpb   $0x0,0x20(%rsi)
+2407 cmpb   $0x0,0x20(%rdi)
+2420 cmpb   $0x0,0x20(%rdi)
+2424 cmpb   $0x0,0x20(%rdi)
+2426 cmpb   $0x0,0x20(%rdi)
+2456 cmpb   $0x0,0x20(%rsi)
+2554 cmpb   $0x0,0x20(%rsi)
+2561 cmpb   $0x0,0x20(%rdi)
+2879
+$ python3 -B research/work-items/RE-001-node115-foundation-lock-sender-scope/rebuild.py --build /home/user/tmp/foundation-p08/pk2 --no-compile
+{"windows": 1, "bytes": 2561, "raw_equal_bytes": 2241, "relocation_fields": 80, "non_relocation_bytes": 2217, "equal_non_relocation_bytes": 2217}
+[exit 0]
+$ python3 -B research/work-items/RE-001-node115-foundation-lock-sender-scope/rebuild.py
+{"windows": 1, "bytes": 2561, "raw_equal_bytes": 2241, "relocation_fields": 80, "non_relocation_bytes": 2217, "equal_non_relocation_bytes": 2217}
+[exit 0]
+$ python3 -B -m unittest tests.test_node115_foundation_lock_sender_scope
+.....
+----------------------------------------------------------------------
+Ran 5 tests in 3.055s
+
+OK
+[exit 0]
