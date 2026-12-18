@@ -47,6 +47,21 @@ class Fragment:
         self.end_key = end_key
         self.seqnums = list(seqnums)  # descending
         self.key_entries = list(key_entries)  # one Slice per seqnum
+        self._validate()
+
+    def _validate(self):
+        # The seek returns the first seqnum at or below the read
+        # seq, which is the max covering seqnum only while the
+        # array stays descending, and the positioned index reads
+        # the parallel key array: an unsorted or short parallel
+        # array would report a non-max seqnum or index past the
+        # key entries instead of refusing.
+        if len(self.key_entries) != len(self.seqnums):
+            raise ValueError(
+                "fragment key entries must parallel its seqnums")
+        seqs = [_qword(seq, "seqnum") for seq in self.seqnums]
+        if any(seqs[i] < seqs[i + 1] for i in range(len(seqs) - 1)):
+            raise ValueError("fragment seqnums must be descending")
 
     def __repr__(self):
         return "Fragment(%r, %r, %r)" % (
@@ -79,6 +94,8 @@ class FragmentedTombstoneIterator:
                 break
         if self.fragment is None:
             return (0, None, None)
+        # Fields may have been mutated since construction.
+        self.fragment._validate()
         if self.fragment.start_key > user_key:
             return (0, None, None)
         read_seq = _qword(self.read_seq, "read_seq")
