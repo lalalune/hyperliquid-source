@@ -79,3 +79,10 @@ python3 -B $p/verify.py --rebuild $CARGO_TARGET_DIR/release/deps
   (`0x1c27300`), and the list visitors `0x2b52250` and `0x2b55a50`. Their
   defaults in the harness are therefore unproven.
 - The JSON readers of these records are open. The `identity` gate stays false.
+- Registry shard (review finding dex9-6): all 192 rows, including the dependency and foundation rows, are stored
+  in `research/byte-windows/fp-dex-registry.json`. The shard file is storage only: `tools/byte_progress.py`
+  concatenates every listed shard and sums each component by the row `component` field, leaving out rows with
+  a `dependency` tag. The rows were not moved because several pinned audit files name this shard.
+- Follow-up records: [callee correspondence](../RE-007-node115-dex-registry-batch9-callees/README.md) (dex9-4),
+  [second-host rebuild](../RE-007-node115-dex-registry-batch9-rebuild/README.md) (dex9-7),
+  [placeholder bytes](../RE-007-node115-dex-registry-batch9-placeholder-bytes/README.md) (dex9-5).

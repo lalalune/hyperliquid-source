@@ -59,11 +59,20 @@ class Packet(unittest.TestCase):
         rows = {w['start']: w for w in json.loads((ROOT / 'research/byte-windows/fp-dex-registry.json').read_text())['windows']
                 if w['id'].startswith(f'node115-dex-decode{self.batch}-')}
         self.assertTrue(rows)
+        moved = set()
+        if self.batch == 9:
+            att = ROOT / 'research/work-items/RE-007-node115-dex-registry-decode9-attribution/attribution.json'
+            moved = {r['start'] for r in json.loads(att.read_text())['owned']}
         for w in self.doc['windows']:
             if w['start'] in rows:
                 row = rows[w['start']]
-                self.assertEqual((row['end'], row['source']['body_sha256'], row.get('dependency'), row['component']),
-                                 (w['end'], w['body_sha256'], w['dependency'], w['component']))
+                self.assertEqual((row['end'], row['source']['body_sha256']), (w['end'], w['body_sha256']))
+                if w['start'] in moved:
+                    self.assertEqual((row['component'], row.get('dependency')), ('dex-registry', None), hex(w['start']))
+                elif w['dependency']:
+                    self.assertTrue(row.get('dependency'), hex(w['start']))
+                else:
+                    self.assertEqual((row['component'], row.get('dependency')), (w['component'], None), hex(w['start']))
 
 
 class MessagePackReaders(Packet):

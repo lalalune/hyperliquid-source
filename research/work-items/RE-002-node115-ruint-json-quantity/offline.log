@@ -1,0 +1,31 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+Python 3.14.10
+GNU c++filt (GNU Binutils) 2.47
+c8f856c7d34c2660c6228739cc7b34fdf400527ce7d738fbba08700dc8bd5e66  f.rs
+346a69e2b594e00f95ceef8d7208188512026ebccd50507014092aa1097070dd  f/thinlto_w3_matrix.thinlto_w3_matrix.b2cde774baa3d555-cgu.15.rcgu.o
+346a69e2b594e00f95ceef8d7208188512026ebccd50507014092aa1097070dd  g/thinlto_w3_matrix.thinlto_w3_matrix.b2cde774baa3d555-cgu.15.rcgu.o
+b5c2ae22689c2748e74377d4cd17ad9cac93a15832aa4157070af206ac6af9e3  h/thinlto_w3_matrix.thinlto_w3_matrix.b2cde774baa3d555-cgu.15.rcgu.o
+f plus control h
+node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 6 full FDEs, 2 literal matches, both 1317/1460 raw
+Register only 0x29ffb40. 1316/1316 literals with all 36 compiler operands unresolved.
+0x43c4dd0 comparison only. All five different cleanup edges retained.
+1.0.154 read.rs:597:9, 1.0.152 and both native callers read.rs:570:9. Same unlinked body.
+6 call sites, 2 expected tables, 66 branch labels, 10 source positions.
+Rejected 2632 bytes, 72 omitted fields, 72 changed destinations, 66 branches and 4 shifts.
+9195db1f51e6cc4a6f58983ae45eadde293f9978f6132d97f493eaf2ab83ba2f comparison.json
+5f180d26a46b9aff9717846478f9f88bfe08155bf42b28a20b5409b2e19b4df3 bodies.bin
+g plus control h
+node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 6 full FDEs, 2 literal matches, both 1317/1460 raw
+Register only 0x29ffb40. 1316/1316 literals with all 36 compiler operands unresolved.
+0x43c4dd0 comparison only. All five different cleanup edges retained.
+1.0.154 read.rs:597:9, 1.0.152 and both native callers read.rs:570:9. Same unlinked body.
+6 call sites, 2 expected tables, 66 branch labels, 10 source positions.
+Rejected 2632 bytes, 72 omitted fields, 72 changed destinations, 66 branches and 4 shifts.
+9195db1f51e6cc4a6f58983ae45eadde293f9978f6132d97f493eaf2ab83ba2f comparison.json
+5f180d26a46b9aff9717846478f9f88bfe08155bf42b28a20b5409b2e19b4df3 bodies.bin

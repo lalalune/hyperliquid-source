@@ -1,0 +1,1 @@
+fn main() { let v: &staking_proposal_owned::Proposal = std::hint::black_box(None).unwrap(); let mut s = rmp_serde::Serializer::new(Vec::new()); std::hint::black_box(staking_proposal_owned::proposal(v, &mut s)).unwrap(); }

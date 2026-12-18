@@ -1,0 +1,75 @@
+python3 research/work-items/RE-008-i3928-stake-writers-115/verify.py --rebuild
+RE-008-i3928-stake-writers-115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+rustc 1.95.0 (59807616e 2026-04-14)
+epoch rejected equal-code variant s.field("m" -> s.field("n" key binding
+stake rejected equal-code variant s.field("t" -> s.field("x" key binding
+timed rejected equal-code variant s.field("w" -> s.field("y" key binding
+timed rejected equal-code variant newtype(self, "Time" -> newtype(self, "Tick" key binding
+delegations rejected equal-code variant "validator_to_state" -> "validator_to_stake" key binding
+state rejected equal-code variant "total_delegated" -> "total_delegator" key binding
+validator_stakes rejected equal-code variant "max_n_validators" -> "max_n_validatorX" key binding
+validator_stakes rejected equal-code variant "validator_to_stake" -> "validator_to_stakX" key binding
+validator_stakes rejected equal-code variant "hv" -> "hx" key binding
+vote_stakes rejected equal-code variant "qsf" -> "qfx" key binding
+owned_timed rejected "Time" -> "Tick" key binding
+owned_timed rejected s.field("w" -> s.field("v" instruction mismatch
+owned_state rejected "total_delegated" -> "total_delegator" instruction mismatch
+owned_state rejected "delegator_to_epoch_delegation" -> "delegator_to_epoch_delegatioX" key binding
+owned_epoch rejected s.field("c" -> s.field("d" instruction mismatch
+owned rejected s.field("t" -> s.field("z" instruction mismatch
+owned_vote rejected "qsf" -> "qsz" instruction mismatch
+owned_parent rejected "hv" -> "hx" instruction mismatch
+owned_parent rejected "max_n_validators" -> "max_n_validatorX" key binding
+owned_parent rejected "validator_to_stake" -> "Xalidator_to_stake" key binding
+owned_parent rejected "validator_to_stake" -> "validator_to_stakX" instruction mismatch
+stake rejected four-field header
+timed rejected four-field header
+delegations rejected four-field header
+state rejected four-field header
+vote_stakes rejected four-field header
+validator_stakes rejected four-field header
+owned rejected four-field header
+owned_parent rejected four-field header
+owned_vote rejected four-field header
+epoch rejected four-field header
+owned_epoch rejected four-field header
+owned_timed rejected four-field header
+owned_state rejected four-field header
+stake 0x4226090 0x42261a4 rejected opcode flip, swapped call symbols and 8 changed displacements
+{"bytes": 276, "raw_equal_bytes": 244, "relocation_bytes": 32, "non_relocation_bytes": 244, "equal_non_relocation_bytes": 244, "raw_equal": false, "relocation_qualified": true, "raw_difference_offsets": [50, 51, 52, 53, 100, 101, 102, 103, 125, 126, 127, 128, 138, 139, 140, 141, 160, 161, 162, 163, 185, 186, 187, 188, 198, 199, 200, 201, 221, 222, 223, 224], "non_relocation_difference_offsets": []}
+timed 0x4223340 0x422348c rejected opcode flip, swapped call symbols and 9 changed displacements
+{"bytes": 332, "raw_equal_bytes": 296, "relocation_bytes": 36, "non_relocation_bytes": 296, "equal_non_relocation_bytes": 296, "raw_equal": false, "relocation_qualified": true, "raw_difference_offsets": [52, 53, 54, 55, 102, 103, 104, 105, 127, 128, 129, 130, 140, 141, 142, 143, 157, 158, 159, 160, 175, 176, 177, 178, 201, 202, 203, 204, 214, 215, 216, 217, 236, 237, 238, 239], "non_relocation_difference_offsets": []}
+delegations 0x4223490 0x4223727 rejected opcode flip, swapped call symbols and 8 changed displacements
+{"bytes": 663, "raw_equal_bytes": 631, "relocation_bytes": 32, "non_relocation_bytes": 631, "equal_non_relocation_bytes": 631, "raw_equal": false, "relocation_qualified": true, "raw_difference_offsets": [52, 53, 54, 55, 102, 103, 104, 105, 127, 128, 129, 130, 140, 141, 142, 143, 345, 346, 347, 348, 374, 375, 376, 377, 387, 388, 389, 390, 606, 607, 608, 609], "non_relocation_difference_offsets": []}
+state 0x4223a00 0x4223c07 rejected opcode flip, swapped call symbols and 8 changed displacements
+{"bytes": 519, "raw_equal_bytes": 487, "relocation_bytes": 32, "non_relocation_bytes": 487, "equal_non_relocation_bytes": 487, "raw_equal": false, "relocation_qualified": true, "raw_difference_offsets": [50, 51, 52, 53, 100, 101, 102, 103, 125, 126, 127, 128, 138, 139, 140, 141, 161, 162, 163, 164, 186, 187, 188, 189, 199, 200, 201, 202, 458, 459, 460, 461], "non_relocation_difference_offsets": []}
+vote_stakes 0x42242b0 0x42244c7 rejected opcode flip, swapped call symbols and 8 changed displacements
+{"bytes": 535, "raw_equal_bytes": 503, "relocation_bytes": 32, "non_relocation_bytes": 503, "equal_non_relocation_bytes": 503, "raw_equal": false, "relocation_qualified": true, "raw_difference_offsets": [52, 53, 54, 55, 102, 103, 104, 105, 127, 128, 129, 130, 140, 141, 142, 143, 361, 362, 363, 364, 393, 394, 395, 396, 412, 413, 414, 415, 437, 438, 439, 440], "non_relocation_difference_offsets": []}
+validator_stakes 0x42261b0 0x42264d0 rejected opcode flip, swapped call symbols and 13 changed displacements
+{"bytes": 800, "raw_equal_bytes": 750, "relocation_bytes": 52, "non_relocation_bytes": 748, "equal_non_relocation_bytes": 748, "raw_equal": false, "relocation_qualified": true, "raw_difference_offsets": [53, 54, 55, 56, 103, 104, 105, 106, 128, 129, 130, 131, 141, 142, 143, 144, 170, 171, 172, 173, 260, 261, 262, 263, 273, 274, 275, 276, 500, 501, 502, 503, 525, 526, 527, 528, 538, 539, 540, 541, 564, 565, 566, 567, 707, 708, 709, 786, 787, 788], "non_relocation_difference_offsets": []}
+owned 0x4225ec0 0x422608e rejected opcode flip, swapped call symbols and 7 changed displacements
+{"bytes": 462, "raw_equal_bytes": 439, "relocation_bytes": 28, "non_relocation_bytes": 434, "equal_non_relocation_bytes": 434, "raw_equal": false, "relocation_qualified": true, "raw_difference_offsets": [135, 136, 137, 138, 218, 219, 220, 221, 293, 294, 295, 326, 327, 328, 369, 370, 371, 406, 407, 408, 445, 446, 447], "non_relocation_difference_offsets": []}
+owned_parent 0x42264d0 0x4226877 rejected opcode flip, swapped call symbols and 13 changed displacements
+{"bytes": 935, "raw_equal_bytes": 891, "relocation_bytes": 52, "non_relocation_bytes": 883, "equal_non_relocation_bytes": 883, "raw_equal": false, "relocation_qualified": true, "raw_difference_offsets": [115, 116, 117, 118, 158, 159, 160, 161, 275, 276, 277, 278, 497, 498, 499, 500, 587, 588, 589, 590, 670, 671, 672, 703, 704, 705, 739, 740, 741, 776, 777, 778, 809, 810, 811, 845, 846, 847, 882, 883, 884, 918, 919, 920], "non_relocation_difference_offsets": []}
+owned_vote 0x42244d0 0x42247d1 rejected opcode flip, swapped call symbols and 8 changed displacements
+{"bytes": 769, "raw_equal_bytes": 744, "relocation_bytes": 32, "non_relocation_bytes": 737, "equal_non_relocation_bytes": 737, "raw_equal": false, "relocation_qualified": true, "raw_difference_offsets": [331, 332, 333, 334, 533, 534, 535, 566, 567, 568, 606, 607, 608, 643, 644, 645, 679, 680, 681, 716, 717, 718, 752, 753, 754], "non_relocation_difference_offsets": []}
+epoch 0x42227f0 0x4222949 rejected opcode flip, swapped call symbols and 11 changed displacements
+{"bytes": 345, "raw_equal_bytes": 301, "relocation_bytes": 44, "non_relocation_bytes": 301, "equal_non_relocation_bytes": 301, "raw_equal": false, "relocation_qualified": true, "raw_difference_offsets": [50, 51, 52, 53, 100, 101, 102, 103, 125, 126, 127, 128, 138, 139, 140, 141, 164, 165, 166, 167, 193, 194, 195, 196, 206, 207, 208, 209, 229, 230, 231, 232, 254, 255, 256, 257, 267, 268, 269, 270, 290, 291, 292, 293], "non_relocation_difference_offsets": []}
+owned_epoch 0x4222c00 0x4222e71 rejected opcode flip, swapped call symbols and 10 changed displacements
+{"bytes": 625, "raw_equal_bytes": 592, "relocation_bytes": 40, "non_relocation_bytes": 585, "equal_non_relocation_bytes": 585, "raw_equal": false, "relocation_qualified": true, "raw_difference_offsets": [135, 136, 137, 138, 222, 223, 224, 225, 305, 306, 307, 308, 380, 381, 382, 413, 414, 415, 456, 457, 458, 493, 494, 495, 532, 533, 534, 569, 570, 571, 608, 609, 610], "non_relocation_difference_offsets": []}
+owned_timed 0x4222e80 0x422307b rejected opcode flip, swapped call symbols and 8 changed displacements
+{"bytes": 507, "raw_equal_bytes": 480, "relocation_bytes": 32, "non_relocation_bytes": 475, "equal_non_relocation_bytes": 475, "raw_equal": false, "relocation_qualified": true, "raw_difference_offsets": [132, 133, 134, 135, 150, 151, 152, 153, 231, 232, 233, 234, 326, 327, 328, 362, 363, 364, 411, 412, 413, 451, 452, 453, 490, 491, 492], "non_relocation_difference_offsets": []}
+owned_state rejected shifted literal addend
+owned_state 0x4223c10 0x4223ee1 rejected opcode flip, swapped call symbols and 9 changed displacements
+{"bytes": 721, "raw_equal_bytes": 690, "relocation_bytes": 36, "non_relocation_bytes": 685, "equal_non_relocation_bytes": 685, "raw_equal": false, "relocation_qualified": true, "raw_difference_offsets": [166, 167, 168, 169, 234, 235, 236, 237, 246, 247, 248, 249, 485, 486, 487, 488, 558, 559, 560, 591, 592, 593, 631, 632, 633, 668, 669, 670, 704, 705, 706], "non_relocation_difference_offsets": []}
+verified 35 distinct destinations
+cargo +1.95.0 --config 'source.crates-io.replace-with="vendored"' --config 'source.vendored.directory="src/node-runtime/vendor"' test --offline --locked --target-dir work/slice4/test --manifest-path research/work-items/RE-008-i3928-stake-writers-115/Cargo.toml --quiet
+
+running 7 tests
+.......
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s

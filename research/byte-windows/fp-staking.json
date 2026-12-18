@@ -24813,33 +24813,6 @@
       }
     },
     {
-      "id": "node115-state-json-readers-1eb6b60",
-      "label": "<&mut serde_json::de::Deserializer<serde_json::read::StrRead> as serde_core::de::Deserializer>::deserialize_struct::<<alt_state_decode::EpochTracker<_> as serde_core::de::Deseriali (0x1eb6b60)",
-      "component": "staking",
-      "target": "node115",
-      "start": 32205664,
-      "end": 32212160,
-      "target_body_sha256": "bc0bd726e21cc061718596353f043e23a7d4efacacd27e8eb9700109508f4614",
-      "source": {
-        "path": "research/work-items/RE-001-node115-state-json-readers/bodies.bin",
-        "encoding": "binary",
-        "offset": 6726,
-        "length": 6496,
-        "body_sha256": "1e9c2f41ffca73190d27b1067f7c527c157d1a138a2d55d6436451735e44fd30"
-      },
-      "source_kind": "first-party clean-room rebuild",
-      "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
-      "evidence": "research/work-items/RE-001-node115-state-json-readers/census.json",
-      "relocations": {
-        "path": "research/work-items/RE-001-node115-state-json-readers/census.json",
-        "pointer": [
-          "windows",
-          5,
-          "relocations"
-        ]
-      }
-    },
-    {
       "id": "node115-staking-is-foundation-signer-3c3a3f0",
       "label": "staking is_foundation_signer (0x3c3a3f0)",
       "component": "staking",
@@ -25269,6 +25242,212 @@
         "pointer": [
           "records",
           0,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-staking-delegation-writer-4223340",
+      "label": "UserDelegation time and wei MessagePack writer (0x4223340)",
+      "component": "staking",
+      "target": "node115",
+      "start": 69350208,
+      "end": 69350540,
+      "target_body_sha256": "005a4079a34433df3fc87f2d96e5dcc5f65fc89f268048f01a887fff66b4649b",
+      "source": {
+        "path": "research/work-items/RE-008-i3928-stake-writers-115/body.bin",
+        "encoding": "binary",
+        "offset": 276,
+        "body_sha256": "81c4a65982c073dcaed558993c5353be9f716a202380fd6fcaf54a409f39d3c8"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Complete #115 .eh_frame FDE, rustc 1.95.0 unlinked Rust object with every relocation destination checked",
+      "evidence": "research/work-items/RE-008-i3928-stake-writers-115/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-008-i3928-stake-writers-115/records.json",
+        "pointer": [
+          "records",
+          1,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-staking-delegations-writer-4223490",
+      "label": "Delegations borrowed MessagePack writer (0x4223490)",
+      "component": "staking",
+      "target": "node115",
+      "start": 69350544,
+      "end": 69351207,
+      "target_body_sha256": "198bf2e8fb2829de38ef57856656f828e2ff382f9b414f02f8e750fdb784c336",
+      "source": {
+        "path": "research/work-items/RE-008-i3928-stake-writers-115/body.bin",
+        "encoding": "binary",
+        "offset": 608,
+        "body_sha256": "cbe94b012833064c28e16b96472df2e8dfa8acde8b8235145930c88a257c87a9"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Complete #115 .eh_frame FDE, rustc 1.95.0 unlinked Rust object with every relocation destination checked",
+      "evidence": "research/work-items/RE-008-i3928-stake-writers-115/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-008-i3928-stake-writers-115/records.json",
+        "pointer": [
+          "records",
+          2,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-staking-l1votestakes-writer-42242b0",
+      "label": "L1VoteStakes borrowed MessagePack writer (0x42242b0)",
+      "component": "staking",
+      "target": "node115",
+      "start": 69354160,
+      "end": 69354695,
+      "target_body_sha256": "36a770220d02229626a4c9239b1c5d8722b118e48856652d0cdc4456389cc70c",
+      "source": {
+        "path": "research/work-items/RE-008-i3928-stake-writers-115/body.bin",
+        "encoding": "binary",
+        "offset": 1790,
+        "body_sha256": "d957feedb6a1113836054944ec7839bb6b80d3206304612d95ff8cd9e0156141"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Complete #115 .eh_frame FDE, rustc 1.95.0 unlinked Rust object with every relocation destination checked",
+      "evidence": "research/work-items/RE-008-i3928-stake-writers-115/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-008-i3928-stake-writers-115/records.json",
+        "pointer": [
+          "records",
+          4,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-staking-userdelegation-owned-buffer-writer-4222e80",
+      "label": "UserDelegation owned-buffer MessagePack writer (0x4222e80)",
+      "component": "staking",
+      "target": "node115",
+      "start": 69348992,
+      "end": 69349499,
+      "target_body_sha256": "d1a46973dc9d0c925f02b306ddd7d00782862f91506ff30c1cdc8dfed863beac",
+      "source": {
+        "path": "research/work-items/RE-008-i3928-stake-writers-115/body.bin",
+        "encoding": "binary",
+        "offset": 6261,
+        "body_sha256": "9ae90b491be38cedd951c2f97be16b9640d053f23f7c7eaa7005cd9f64ac3fce"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Complete #115 .eh_frame FDE, rustc 1.95.0 unlinked Rust object with every relocation destination checked",
+      "evidence": "research/work-items/RE-008-i3928-stake-writers-115/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-008-i3928-stake-writers-115/records.json",
+        "pointer": [
+          "records",
+          11,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-staking-active-signer-filter-42302d0",
+      "label": "Current stake filter by active signer (0x42302d0)",
+      "component": "staking",
+      "target": "node115",
+      "start": 69403344,
+      "end": 69403656,
+      "target_body_sha256": "c0ae2725b08cac93e379c627c6b76e73fd3e5dde6f953aea84514866504f62e8",
+      "source": {
+        "path": "research/work-items/RE-008-i3928-active-signer-filter-115/body.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "body_sha256": "3a955546d056b7da1ad3cbbc66b4a8d9b2f94086e7f87a53725fcae786df2f1c"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Complete #115 .eh_frame FDE, rustc 1.95.0 unlinked Rust object, all call and GOT bindings checked",
+      "evidence": "research/work-items/RE-008-i3928-active-signer-filter-115/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-008-i3928-active-signer-filter-115/records.json",
+        "pointer": [
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-staking-current-stakes-4224130",
+      "label": "Current stake by active owner (0x4224130)",
+      "component": "staking",
+      "target": "node115",
+      "start": 69353776,
+      "end": 69354160,
+      "target_body_sha256": "6b37dfd37749a57cb4bff357d59dd4078eddbdcd56c7391e127bab37760a546e",
+      "source": {
+        "path": "research/work-items/RE-008-i3928-current-stakes-115/body.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "body_sha256": "43f2403258742b27b1f527837178a1cf9f42ad9b295352318a24bb55c4e5aa06"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Complete #115 .eh_frame FDE, rustc 1.95.0 unlinked Rust object, all call and GOT bindings checked",
+      "evidence": "research/work-items/RE-008-i3928-current-stakes-115/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-008-i3928-current-stakes-115/records.json",
+        "pointer": [
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-state-json-readers-1eb6b60",
+      "label": "<&mut serde_json::de::Deserializer<serde_json::read::StrRead> as serde_core::de::Deserializer>::deserialize_struct::<<alt_state_decode::EpochTracker<_> as serde_core::de::Deseriali (0x1eb6b60)",
+      "component": "staking",
+      "target": "node115",
+      "start": 32205664,
+      "end": 32212160,
+      "target_body_sha256": "bc0bd726e21cc061718596353f043e23a7d4efacacd27e8eb9700109508f4614",
+      "source": {
+        "path": "research/work-items/RE-001-node115-state-json-readers/bodies.bin",
+        "encoding": "binary",
+        "offset": 7521,
+        "length": 6496,
+        "body_sha256": "1e9c2f41ffca73190d27b1067f7c527c157d1a138a2d55d6436451735e44fd30"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
+      "evidence": "research/work-items/RE-001-node115-state-json-readers/census.json",
+      "relocations": {
+        "path": "research/work-items/RE-001-node115-state-json-readers/census.json",
+        "pointer": [
+          "windows",
+          13,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-state-json-readers-1f97ac0",
+      "label": "<&mut serde_json::de::Deserializer<serde_json::read::StrRead> as serde_core::de::Deserializer>::deserialize_struct::<<alt_state_decode::CValidatorStakes as serde_core::de::Deserial (0x1f97ac0)",
+      "component": "staking",
+      "target": "node115",
+      "start": 33127104,
+      "end": 33131829,
+      "target_body_sha256": "83419cbe7ea3175059699e022233cfdb0dc41e7518127c314598001df4455901",
+      "source": {
+        "path": "research/work-items/RE-001-node115-state-json-readers/bodies.bin",
+        "encoding": "binary",
+        "offset": 48541,
+        "length": 4725,
+        "body_sha256": "fb3f6115d580b809dde66f11fde2e60d71bbc4c9db8e5f9f9fd78cfffab414b8"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
+      "evidence": "research/work-items/RE-001-node115-state-json-readers/census.json",
+      "relocations": {
+        "path": "research/work-items/RE-001-node115-state-json-readers/census.json",
+        "pointer": [
+          "windows",
+          21,
           "relocations"
         ]
       }

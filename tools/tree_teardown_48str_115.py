@@ -12,7 +12,7 @@ recorded as never read, not modelled):
 The routine never reads +0x00, +0x08, +0x20 or the string size slot
 (+0x30); the model therefore does not use them either.
 
-Net behaviour (the binary unrolls the first six child-chain levels
+Net behaviour (the binary unrolls several child-chain levels
 inline and recurses for deeper levels; the observable order is
 identical either way): a null head destroys nothing. Otherwise, for
 each node in the +0x10 chain in order: destroy that node's whole
@@ -86,16 +86,15 @@ def destroy_chain(head):
     """
     events = []
     seen = set()
-    # Explicit stack instead of Python recursion: the binary unrolls
-    # six child levels and recurses on its native stack past that, so
-    # arbitrarily deep child chains are in-domain; a recursive model
-    # would die with RecursionError on them. Frame order preserves
-    # the exact post-order (child chain, then string/node, then the
-    # successor loaded before any delete).
+    # Avoid Python's recursion limit while preserving the order of
+    # child release, successor read, string disposal and node delete.
     stack = [("chain", head)]
     while stack:
         kind, node = stack.pop()
         if kind == "emit":
+            # 0x5d4d934 calls the child, then 0x5d4d93d loads +0x10
+            # before either delete. The root reads +0x10 at 0x5d4dbb7.
+            stack.append(("chain", node.next))
             events.append(("string", node.name, node.string.dispose_size()))
             events.append(("node", node.name, _DELETED_SIZE))
             continue
@@ -104,8 +103,6 @@ def destroy_chain(head):
         if id(node) in seen:
             raise ValueError("cyclic tree: node %r revisited" % node.name)
         seen.add(id(node))
-        nxt = node.next  # loaded before any delete, as in binary
-        stack.append(("chain", nxt))
         stack.append(("emit", node))
         stack.append(("chain", node.child))
     return events

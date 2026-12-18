@@ -1,0 +1,32 @@
+$ rustc +1.95.0 --version; cargo +1.95.0 --version
+rustc 1.95.0 (59807616e 2026-04-14)
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+
+$ python3 research/work-items/RE-008-node115-consensus-time-debug/verify.py
+vtable 64078f8+24 -> 1686bd0, core (rustc-1.95.0-sysroot) _RNvXs0_NtNtCsgEmfK2I1SDS_4core3fmt8buildersNtB5_10PadAdapterNtB7_5Write9write_str
+vtable 64078f8+32 -> 1686b70, rustc 1.95.0 _RNvXs0_NtNtCsgEmfK2I1SDS_4core3fmt8buildersNtB5_10PadAdapterNtB7_5Write10write_char
+vtable 64078f8+40 -> 168aa10, PadAdapter::write_fmt for indented lock diagnostics
+time     5960990..5960b18  392 bytes, raw equal 357, relocation bytes 40, equal outside them 352
+GOT slot 64e1158 for _ZN67_$LT$chrono..naive..date..NaiveDate$u20$as$u20$core..fmt..Debug$GT$3fmt17h9a39ff01755aabd6E
+GOT slot 64e1160 for _ZN67_$LT$chrono..naive..time..NaiveTime$u20$as$u20$core..fmt..Debug$GT$3fmt17haad4119770110445E
+OK: 1 windows, 392 bytes
+
+$ bash sweep: harness copy, codegen-units N, cargo +1.95.0 build --release --offline --locked, size of <Time as Debug>::fmt and <NaiveTime as Debug>::fmt (hex)
+cgu 1 0000000000000188 0000000000000236
+cgu 2 0000000000000125 0000000000000236
+cgu 3 0000000000000125 0000000000000236
+cgu 4 0000000000000125 0000000000000236
+cgu 5 0000000000000125 0000000000000236
+cgu 8 0000000000000125 0000000000000236
+cgu 32 0000000000000125 0000000000000236
+cgu 256 0000000000000125 0000000000000236
+
+$ same harness, codegen-units = 16, default toolchain
+rustc 1.95.0 (59807616e 2026-04-14)
+codegen-units = 16
+0000000000027be0 0000000000000125 t _ZN63_$LT$consensus_time_debug..Time$u20$as$u20$core..fmt..Debug$GT$3fmt17hd8e962c91111f144E
+00000000000276e0 0000000000000236 T _ZN67_$LT$chrono..naive..time..NaiveTime$u20$as$u20$core..fmt..Debug$GT$3fmt17hd585755f783a49b4E
+
+$ same harness, codegen-units = 16, cargo +stable (not the recorded toolchain)
+rustc 1.97.1 (8bab26f4f 2026-07-14)
+0000000000027fb0 0000000000000125 t _RNvXCseQakSzwcR6c_20consensus_time_debugNtB2_4TimeNtNtCs4NRVxsYgnAr_4core3fmt5Debug3fmt

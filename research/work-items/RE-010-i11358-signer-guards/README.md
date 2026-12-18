@@ -23,19 +23,32 @@ checks for every action that is not `multiSig`. This packet names what they read
    is at `+0x80` of the state (`0x5480b4e`). The writer of `SpotMeta` emits that field at
    `0x3c43d03` with the key `ta2` (`0x3d2d838`, three bytes at `0x7b995d`).
 
-`check.py` checks 20 anchors for these points, and that each rejects a changed byte.
+5. `ta2` is a map keyed by a `u64`, with two forms like the tracker: rows of 0xa8 bytes in
+   a ring buffer, a key and 0xa0 bytes each (`0x55ffada`, `0x2c568ff`), or a B-tree. The
+   address of point 3 is at `+0x70` of the 0xa0 bytes.
+6. The key is a token: the arm of the vote-global handler `0x28cd7a0` that calls
+   `0x2c56810` (`0x28cdbb6`) first gives `0xfa` (`Invalid token`) for a key not below the
+   count at `+0xb8` (`0x28cdb9b`, `0x28d1115`). `0x2c56810` then gives `0x101` (`Invalid
+   quote token`) if no row has the key (`0x2c5683b`), else sets the byte at `+0x98` of the
+   0xa0 bytes (`0x2c5691a`) and succeeds (`0x2c56920`). So rows are for quote tokens, and
+   this vote changes a flag of a row; it does not add one.
+7. `0x2c57e90`, called by arm Y of `0x2913750` (`0x2c51b96`), reads `ta2` with an address
+   (`0x2c58021`) on a path that can give `0x166` (`0x2c58060`). Its other conditions were
+   not traced.
+
+`check.py` checks 31 anchors for these points, and that each rejects a changed byte.
 
 ## In `hl-node`
 
-Nothing changes. `hl-node` stores neither `multi_sig_tracker` nor `ta2`.
+Check 1 is in `hl-node` since
+[`RE-010-i11358-multi-sig-users`](../RE-010-i11358-multi-sig-users/README.md), which also
+stores the tracker. `hl-node` does not store `ta2`.
 
-- The tracker is empty in every state that `hl-node` can reach: `convertToMultiSigUser`
-  refuses the block, and states are only made by blocks. So check 1 never refuses here,
-  and leaving it out gives the result of #115. A reader of #115 state files will have to
-  add it.
-- Check 3 is not decided. What the rows of `ta2` are, and which actions add them, is not
-  known. If one of the actions that `hl-node` runs adds them, `hl-node` lets through
-  actions that #115 refuses with `0x81`.
+- Check 3 is not decided. No code that adds a row to `ta2` was found: a scan of the
+  sites that take `+0x398` with rows of 0xa8 bytes found the readers above, the flag
+  vote, the checkpoint code and drops. `hl-node` does not run vote-global actions. If an
+  action that `hl-node` runs adds rows, `hl-node` lets through actions that #115 refuses
+  with `0x81`.
 
 ## Evidence
 

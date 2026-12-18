@@ -1,0 +1,26 @@
+{
+  "target_decoder": {
+    "start": "0x38d3490",
+    "fde_end": "0x38d3877",
+    "fde_bytes": 999,
+    "aligned_slot_end": "0x38d3880",
+    "aligned_slot_bytes": 1008,
+    "padding": "9 int3 bytes after the FDE"
+  },
+  "toolchain": "Rust 1.95.0",
+  "dependency_limitations": {
+    "alloy-sol-types": "1.6.1 vendored",
+    "alloy-primitives": "1.7.3 vendored; exact 1.6.1 unavailable offline",
+    "default_features": false
+  },
+  "candidates": [
+    {"form": "abi_decode_sequence_validate", "bytes": 1563, "matched": false},
+    {"form": "abi_decode_params_validate", "bytes": 1563, "matched": false},
+    {"form": "abi_decode_validate", "bytes": 1789, "matched": false},
+    {"form": "explicitly outlined free abi::decode_sequence", "bytes": 842, "matched": false},
+    {"form": "explicitly outlined Decoder::decode_sequence", "bytes": 886, "matched": false}
+  ],
+  "unresolved": "The 886-byte candidate vectorizes address-padding checks; the target uses scalar checks. Dependency-version and code-generation ownership causes are not distinguished.",
+  "byte_match": false,
+  "matched_window_registered": false
+}

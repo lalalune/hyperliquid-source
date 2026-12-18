@@ -39,14 +39,14 @@ serialization until its record type is named.
 
 | Owner | Functions | Bytes |
 | --- | ---: | ---: |
-| **serialization** | **193** | **101,965** |
+| **serialization** | **192** | **101,429** |
 | consensus | 70 | 25,862 |
 | transport | 16 | 16,863 |
 | node-runtime | 13 | 5,233 |
 | Library code | 45 | 22,692 |
 
-Of the 193, 149 are compared (64,294 B: 101 raw-equal, 48 equal outside relocation fields) and 44 are not
-(37,671 B). [inventory.tsv](inventory.tsv) lists all 337 with the edge that admitted each one.
+Of the 192, 150 are compared (64,666 B: 102 raw-equal, 48 equal outside relocation fields) and 42 are not
+(36,763 B). [inventory.tsv](inventory.tsv) lists all 337 with the edge that admitted each one.
 
 ## Why the set can be trusted, and where it cannot
 
@@ -92,10 +92,8 @@ own evidence and otherwise keeps the owner of the source window. 38 of its windo
 windows above or from other non-codec bodies, and none is in this inventory; `closure.py` prints them. 13 are exact
 copies (five `core` bodies, eight forwarders). 25 are copies with other data: nine have the code of
 `<&IntegerType as Debug>` over other name tables, so they are `Debug` for other fieldless enums, and 16 are forwarders
-that load other type names. None of them is a serialization function. They are now placed in that packet by its
-`own-name` rule (`NAMED` in its `owners.py`): the type name a forwarder loads, the first variant name of the table a
-`Debug` copy indexes (h2, std `io::ErrorKind`, the order `Tif`), or the rust-core tag of the source window. Its
-`search.py --check` verifies each name against node 115.
+that load other type names. None of them is a serialization function. Their placement belongs to that packet and is
+left to it.
 
 ## Limits and next step
 
@@ -105,7 +103,7 @@ that load other type names. None of them is a serialization function. They are n
   probably leave the serialization count when they are matched.
 - The drop-glue labels use layout stand-ins, so their real types are not established.
 - Data tables, vtables and relocations outside the fork unit are not compared here.
-- Next: match the 44 uncompared functions, leaves first. Two copies of each decoder family exist
+- Next: match the 42 uncompared functions, leaves first. Two copies of each decoder family exist
   (`0x2cd....` and `0x582....`), so most types count twice.
 
 ## Reproduce
