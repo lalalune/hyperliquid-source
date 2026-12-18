@@ -50,7 +50,7 @@ Byte figures include open-source dependency windows; see the generated tables be
 | --- | ---: | ---: |
 | Milestones with complete evidence | 31 of 102 | **30%** |
 | Node code matched | 17.4 of 24.0 MB | **73%** |
-| All code matched, including libraries | 64.2 of 83.7 MB | 77% |
+| All code matched, including libraries | 64.3 of 83.7 MB | 77% |
 | Modules that build | 23 of 23 | 100% |
 | Modules finished | 1 of 23 | 4% |
 | Delivery requirements met | 3 of 9 | 33% |
@@ -66,7 +66,7 @@ masking linked addresses. Another 12.8 MB is not yet assigned to a module or a m
 | [Global configuration](docs/COMPONENTS.md#constants) | **100%** | 44 of 44 | 36 KB |
 | [Serialization fork](docs/COMPONENTS.md#serialization) | **91%** | 150 of 154 | 71 KB |
 | [Fees and volume](docs/COMPONENTS.md#fees) | **82%** | 366 of 396 | 427 KB |
-| [Staking and validator lifecycle](docs/COMPONENTS.md#staking) | **81%** | 681 of 726 | 1,076 KB |
+| [Staking and validator lifecycle](docs/COMPONENTS.md#staking) | **82%** | 683 of 727 | 1,076 KB |
 | [Action wire and signing](docs/COMPONENTS.md#action-wire) | **80%** | 3,859 of 4,342 | 4,512 KB |
 | [Assets and fixed-point quantities](docs/COMPONENTS.md#assets) | **80%** | 674 of 751 | 743 KB |
 | [Action dispatch and handlers](docs/COMPONENTS.md#action-dispatch) | **80%** | 608 of 673 | 790 KB |

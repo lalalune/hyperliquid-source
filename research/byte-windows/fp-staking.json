@@ -25469,6 +25469,42 @@
       "source_kind": "first-party clean-room Rust rebuild",
       "boundary_basis": "Complete #115 FDE and rustc 1.95.0 section, two fields placed from alloc peer and memcmp GOT",
       "evidence": "research/work-items/RE-008-staking-retired-37c1f00/census.json"
+    },
+    {
+      "id": "node115-staking-protected-3c377b0",
+      "component": "staking",
+      "target": "node115",
+      "label": "Protected signer change guard (0x3c377b0)",
+      "start": 63141808,
+      "end": 63142615,
+      "target_body_sha256": "0c89180ceaa126fbf57a4a94bf40f6a7f9069a4b11ee62a4cfbf8e21d164a631",
+      "source": {
+        "path": "research/work-items/RE-008-staking-guard-3c377b0/bodies.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "body_sha256": "0c89180ceaa126fbf57a4a94bf40f6a7f9069a4b11ee62a4cfbf8e21d164a631"
+      },
+      "source_kind": "first-party clean-room Rust rebuild",
+      "boundary_basis": "Complete #115 FDE, rustc 1.95.0 section and checked x86-64 placements",
+      "evidence": "research/work-items/RE-008-staking-guard-3c377b0/census.json"
+    },
+    {
+      "id": "node115-staking-protected-3d3b020",
+      "component": "staking",
+      "target": "node115",
+      "label": "Current protected signer conflict (0x3d3b020)",
+      "start": 64204832,
+      "end": 64205358,
+      "target_body_sha256": "9078bbb4da52d43a8928dee50cdfc0ed8654cae3521c1d79b7e71e162096e077",
+      "source": {
+        "path": "research/work-items/RE-008-staking-guard-3c377b0/bodies.bin",
+        "encoding": "binary",
+        "offset": 807,
+        "body_sha256": "9078bbb4da52d43a8928dee50cdfc0ed8654cae3521c1d79b7e71e162096e077"
+      },
+      "source_kind": "first-party clean-room Rust rebuild",
+      "boundary_basis": "Complete #115 FDE, rustc 1.95.0 section and checked x86-64 placements",
+      "evidence": "research/work-items/RE-008-staking-guard-3c377b0/census.json"
     }
   ]
 }

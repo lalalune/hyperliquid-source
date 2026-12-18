@@ -1,0 +1,18 @@
+
+running 1 test
+test tests::guard_paths ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+0x3c377b0 raw 765 / 807 placed 807 / 807
+0x3d3b020 raw 507 / 526 placed 526 / 526
+0x46e7e30 raw 66 / 78 placed 78 / 78
+0x46dc4d0 raw 66 / 78 placed 78 / 78
+0x37c5980 raw 518 / 534 placed 534 / 534
+0x37c3db0 raw 536 / 552 placed 552 / 552
+Unregistered same-build retirement differences [26, 27, 28, 29, 30, 31, 32, 36, 39, 41, 42, 43, 44, 49, 278, 327, 367, 385, 405]
+PASS a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 two builds, FDE/CFI, data, edges, boundary, byte and relocation controls
+REJECT 0x3c377b0 chain == 2 807 first unmasked difference [26] ce4065f9c0421b02c9bb0b0d3dce94166dcb1b432c7c07dc97a4180fc3b5b9e8
+REJECT 0x3c377b0 padding: [u64; 11] 807 first unmasked difference [274] c8ab237d3e48a2cc216943593eb77231b1b8260cce7d57fde1ff41edb492f53a
+REJECT 0x3d3b020 k == actor 526 first unmasked difference [434] cb93772746f946eccd4660b25b9806bce00fd4f423d2cf6d4201c375db0ad7cd
+REJECT 0x3d3b020 find(|k| 526 first unmasked difference [368] d3acfe813754829ca37dbe1ece2f0a5bbed5bc8ddc5c9bb3dff9af0d90e9ea34
