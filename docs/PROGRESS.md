@@ -116,6 +116,7 @@ Both complete source and target extents are authenticated. These candidates have
 | node115: Spot debit, two recipient credits and residual pool (0x5aefb10) | risk | 919 | 909 | Unmatched; no aligned-byte comparison |
 | node115: Spot clearinghouse signed key split (0x3ceb880) | risk | 1,572 | 1,631 | Unmatched; no aligned-byte comparison |
 | node115: Spot user signed key split (0x3cebeb0) | risk | 1,572 | 1,631 | Unmatched; no aligned-byte comparison |
+| node115: Oracle batch routing and checked mark scaling (0x38bb870) | risk | 1,276 | 1,113 | Unmatched; no aligned-byte comparison |
 | node115: TcpClient connect poll (0x5ab2680) | transport | 2,009 | 2,066 | Unmatched; no aligned-byte comparison |
 | node115: TcpClient write poll (0x5ab2e60) | transport | 3,053 | 2,968 | Unmatched; no aligned-byte comparison |
 | node115: TCP RPC frame poll (0x5ab4390) | transport | 6,077 | 5,130 | Unmatched; no aligned-byte comparison |
