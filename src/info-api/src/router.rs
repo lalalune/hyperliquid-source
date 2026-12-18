@@ -359,7 +359,19 @@ impl InfoRequestRateLimiter {
             // expired charge behind it for the rest of the window.
             q.retain(|&(ts, _)| ts > cutoff);
         }
-        let used = q.iter().map(|&(_, w)| w).fold(0u64, u64::saturating_add);
+        // A charge dated after `now_ms` (recorded before a clock
+        // step backwards) has not been spent in the window ending
+        // at `now_ms` yet: counting it blocks present requests for
+        // the whole step plus the window, the same future-dated
+        // reuse the role cache refuses. Keep the entry -- it counts
+        // again once time catches up, and the retain above still
+        // expires it from its own timestamp -- but do not sum it
+        // into the present window.
+        let used = q
+            .iter()
+            .filter(|&&(ts, _)| ts <= now_ms)
+            .map(|&(_, w)| w)
+            .fold(0u64, u64::saturating_add);
         if q.is_empty() {
             // Drop the per-IP entry once its window has drained (or it
             // never held a charge): retaining an empty queue for every
@@ -1170,6 +1182,29 @@ mod tests {
         // though the queue front (t=100_000) is not.
         assert_eq!(limiter.used_weight(ip, 100_001), 20);
         assert_eq!(limiter.entries[&ip].len(), 1);
+    }
+
+    #[test]
+    fn a_future_dated_charge_does_not_block_after_a_clock_step_back() {
+        let mut limiter = InfoRequestRateLimiter::new(20, 60_000);
+        let ip: IpAddr = "203.0.113.7".parse().unwrap();
+        limiter
+            .check_and_record(UserIp(ip), InfoRequestKind::Meta, 100_000, 0.0)
+            .unwrap();
+        // Clock steps back to 0: the t=100_000 charge is not spent
+        // in the present window, so it neither shows in the used
+        // weight nor blocks a present request over the 20 budget.
+        assert_eq!(limiter.used_weight(ip, 0), 0);
+        assert_eq!(limiter.entries.len(), 1);
+        limiter
+            .check_and_record(UserIp(ip), InfoRequestKind::Meta, 0, 0.0)
+            .unwrap();
+        // Once time catches up the future charge counts again (the
+        // t=0 charge has expired by then), and it expires from its
+        // own timestamp one window later.
+        assert_eq!(limiter.used_weight(ip, 100_001), 20);
+        assert_eq!(limiter.used_weight(ip, 160_001), 0);
+        assert!(limiter.entries.is_empty());
     }
 
     #[test]
