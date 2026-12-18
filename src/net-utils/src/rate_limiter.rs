@@ -247,6 +247,19 @@ fn canonical_rate_limit_ip(ip: IpAddr) -> IpAddr {
                 !segments[7] as u8,
             ));
         }
+
+        // An ISATAP interface identifier (`0000:5efe:a.b.c.d`, or
+        // `0200:5efe:a.b.c.d` for a public IPv4 address, RFC 5214) embeds
+        // the client's IPv4 address in the last 32 bits under any prefix.
+        // Checked after 6to4 and Teredo, as in the router.
+        if (segments[4] == 0 || segments[4] == 0x0200) && segments[5] == 0x5efe {
+            return IpAddr::V4(Ipv4Addr::new(
+                (segments[6] >> 8) as u8,
+                segments[6] as u8,
+                (segments[7] >> 8) as u8,
+                segments[7] as u8,
+            ));
+        }
     }
     ip
 }
