@@ -1,0 +1,70 @@
+RE-009 #3923 #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+update probe 1350 vs enclosing FDE 8099
+0x235c070 14 consistent placements
+0x24c7660 0 consistent placements
+0x23b34d0 9 consistent placements
+0x24bc480 6 consistent placements
+0x2444fa0 8 consistent placements
+0x231e050 3 consistent placements
+0x2347ba0 extent mismatch 450 711
+0x1cd5b10 19 consistent placements
+0x26d15a0 0 consistent placements
+0x24dee50 9 consistent placements
+0x231dc90 4 consistent placements
+0x1cbe250 16 consistent placements
+0x400 11 complete bodies
+0x237bed0 14 consistent placements
+0x24c7660 0 consistent placements
+0x23a9160 9 consistent placements
+0x24bcd50 6 consistent placements
+0x2444fa0 8 consistent placements
+0x231e050 3 consistent placements
+0x2347ba0 extent mismatch 450 711
+0x1cd5b10 19 consistent placements
+0x26d15a0 0 consistent placements
+0x24dee50 9 consistent placements
+0x231dc90 4 consistent placements
+0x1cbe250 16 consistent placements
+0x3e0 11 complete bodies
+0x235c070 673 622 617 14 64
+0x24c7660 284 284 284 0 0
+0x23b34d0 419 384 383 9 28
+0x24bc480 261 239 237 6 0
+0x2444fa0 938 906 906 8 20
+0x231e050 142 130 130 3 0
+0x1cd5b10 1770 1694 1694 19 52
+0x26d15a0 191 191 191 0 0
+0x24dee50 725 698 689 9 0
+0x231dc90 233 217 217 4 0
+0x1cbe250 827 763 763 16 0
+0x237bed0 673 622 617 14 64
+0x23a9160 419 384 383 9 28
+0x24bcd50 261 239 237 6 0
+update probe 1135 vs enclosing FDE 8099
+0x26d9cb0 6 consistent placements
+0x1c80650 43 consistent placements
+0x400 2 complete bodies
+0x26de2a0 6 consistent placements
+0x1c80650 43 consistent placements
+0x3e0 2 complete bodies
+0x26d9cb0 malloc control 221 vs 292
+0x1c80650 malloc control 2973 vs 3062
+0x26d9cb0 292 268 268 6 0
+0x1c80650 3062 2890 2890 43 60
+0x26de2a0 292 268 268 6 0
+0x2347ba0 5 consistent placements
+separate ring 711 691 691 5 16 LSDA, two-unit control 706
+resolved copy calls {'0x1c80868': ['0x1c80861', 'memcpy', 'r12', '41ffd4'], '0x1c8087f': ['0x1c80861', 'memcpy', 'r12', '41ffd4'], '0x1c80c4c': ['0x1c80c40', 'memmove', 'rax', 'ffd0'], '0x1c80f3f': ['0x1c80f34', 'memmove', 'rbp', 'ffd5'], '0x1c80f7a': ['0x1c80f34', 'memmove', 'rax', 'ffd0'], '0x1c80fb9': ['0x1c80f34', 'memmove', 'r15', '41ffd7']}
+0x2d2563e rejected operand change ('0x2d25712', 'r15', 'state+0x28', None)
+0x2d258e6 rejected operand change ('0x2d26391', 'r15', 'state+0x28', None)
+0x2d266b6 rejected operand change ('0x2d26803', (144, 8), 'state+0x28', None)
+0x2d25938 rejected operand change ['4883f941', 'cmp rcx, 0x41']
+0x2d2655b rejected operand change ['4883f821', 'cmp rax, 0x21']
+0x2d25a34 rejected operand change ('0x2d25a6e', (152, 16), ('0x2d25712', 0), None)
+0x2d267dd rejected operand change ('0x2d26803', (168, 16), ('0x2d26391', 16), None)
+0x2d25c25 rejected operand change ('0x2d25c2d', 'rdx', ('stack', 272), ('stack', 273))
+0x2d269b5 rejected operand change ('0x2d269bd', 'rdx', ('stack', 448), ('stack', 449))
+0x2d25bdc rejected operand change ('0x2d25bec', 'xmm0', ('0x2d25712', 0), None)
+0x2d26974 rejected operand change ('0x2d2697c', 'xmm1', ('0x2d26391', 16), None)
+0x2d26391 rejected operand change 0x2d26391
+0x2d269bd rejected operand change 0x2d269bd

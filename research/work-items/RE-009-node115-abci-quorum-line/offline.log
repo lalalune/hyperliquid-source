@@ -1,0 +1,5 @@
+RE-009 #3923 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+rustc +1.95.0 --edition=2024 -O -Clto=thin -Coverflow-checks=yes -Csave-temps -Ccodegen-units=16 quorum.rs
+0x28b5950 253 of 281 raw, 253 outside seven RELA. Two builds agree. Field lengths [361, 311] vs [492, 430]
+Rejected prior candidate 250 raw, opcode, 7 displacements and equal-code x key
+0x28b5950 same size 94 same shape 2 same bindings ['0x28b5950']

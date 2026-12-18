@@ -1,0 +1,14 @@
+RE-009 #3923 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+rustc +1.95.0 --crate-type=bin --edition=2021 --emit=obj -Copt-level=3 -Coverflow-checks=yes -Clto=thin --crate-name=probe -Awarnings -Ccodegen-units={5,16} main.rs
+0x231bf90 265/291 raw, 263/263 outside RELA, 7 placed, FDE 0x10f6880, 36 B LSDA
+0x28291e0 170/194 raw, 170/170 outside RELA, 6 placed, FDE 0x114ee60, 28 B LSDA
+0x27048a0 1387/1455 raw, 1379/1379 outside RELA, 19 placed, FDE 0x1133010, 64 B LSDA
+0x2312100 177/209 raw, 177/177 outside RELA, 8 placed, FDE 0x10f5470, 28 B LSDA
+0x2dfb1e0 177/209 raw, 177/177 outside RELA, 8 placed, FDE 0x11afed0, 28 B LSDA
+extent mismatch 5 0x27048a0 1439 vs 1455
+extent mismatch 16 0x231bf90 285 vs 291
+extent mismatch 5 0x2312100 194 vs 209
+extent mismatch 16 0x2312100 194 vs 209
+Collector census 127 same-size FDE starts, matches ['0x231bf90']
+Two builds per profile agree. Rejected opcode and every placement mutation, four caller changes.
+Capacity boundary PASS [[25620477880152155, 8403516744689906840, 9223372036854775800, False], [25620477880152156, 8403516744689907168, 9223372036854776160, True]]
