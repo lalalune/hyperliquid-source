@@ -2,13 +2,13 @@
 
 Issue #11390. Node #115 only, SHA-256 `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`.
 
-**Result.** 39 compiled Rust 1.95.0 `alloc` functions equal 73 complete `.eh_frame` FDEs (57,535 bytes) that had no
+**Result.** 42 compiled Rust 1.95.0 `alloc` functions equal 77 complete `.eh_frame` FDEs (58,011 bytes) that had no
 registered window: 35 copies of `Vec<row>::from_iter(vec_deque::IntoIter<row>)`, two
-`Vec<(K,V)>::from_iter(btree_map::IntoIter<K,V>)`, one `<btree_map::IntoIter<K,V> as Drop>::drop` and one
-`<vec::IntoIter<(K,V)> as Drop>::drop`. Every byte outside a relocation field and every exception table is equal.
-The 502 relocation fields are resolved in the node, not filled in, so the windows are relocation-qualified and not
+`Vec<(K,V)>::from_iter(btree_map::IntoIter<K,V>)`, one `<btree_map::IntoIter<K,V> as Drop>::drop`, one
+`<vec::IntoIter<(K,V)> as Drop>::drop` and three `<Vec<T> as Drop>::drop` element loops. Every byte outside a relocation field and every exception table is equal.
+The 518 relocation fields are resolved in the node, not filled in, so the windows are relocation-qualified and not
 raw-equal. The first 42 windows (30,089 bytes) landed in e3273dfc2a and 24 more (23,276 bytes) in dcccab2f81, 5 more
-(2,664 bytes) in 2381832e63; this update adds 2 windows (1,506 bytes). The code is tagged `rust-alloc`. It gives no first-party credit and closes no gate.
+(2,664 bytes) in 2381832e63, 2 more (1,506 bytes) in 678aeb737f; this update adds 4 element-loop windows (476 bytes). The code is tagged `rust-alloc`. It gives no first-party credit and closes no gate.
 
 ## Observations
 
@@ -21,6 +21,15 @@ raw-equal. The first 42 windows (30,089 bytes) landed in e3273dfc2a and 24 more 
   `0x3db2f90` two units give 1,057 bytes, three give 1,172 and four give 737; six give its 1,109 bytes.
 - [layouts.json](layouts.json) names one stand-in row type per function. Others of the same size also fit. For rows
   with a vector inside, the stand-in fixes the field offset and the element size, because both appear in the drop path.
+
+- `<Vec<T> as Drop>::drop` for an element with out-of-line drop glue is a 119-byte loop that keeps dropping after an
+  unwind. In #115 it is a function of its own (the same loop at `0x3da5370` is called from inside two large functions). The probe
+  [probe_vecdrop.rs](probe_vecdrop.rs) gives that form with three or more codegen units; with one or two the loop is
+  inlined into its caller (see the `loop` rows of the controls in [offline.log](offline.log)). Only the element size
+  and the offset of the dropped field appear in the code: 0x2b8 and 0x510 bytes at offset 0
+  (`0x5b4b300`, `0x3da7670`, `0x5b50470`) and 0x168 bytes at offset 0x10 (`0x5b4f2c0`). The same probe also equals
+  `0x3da5370`, `0x5b4ee10` (0x158 bytes) and `0x3da7120` (0x160 bytes at 0x10), but other packets registered those
+  first, so they are not listed here. The element-drop calls reach FDE starts whose types are not identified.
 
 ## Inferences and unknowns
 

@@ -1,0 +1,25 @@
+$ python3 research/work-items/RE-001-i3914-l1-shared-unwind-rebuilt/verify.py
+0x1543ce0  234 e2        l1-shared extent=True cie=True fde_instructions=True lsda=True sites=0
+0x1553730  106 e2        l1-shared extent=True cie=True fde_instructions=True lsda=True sites=0
+0x38bcb80  110 std_logic l1-shared extent=True cie=True fde_instructions=True lsda=True sites=0
+0x421a3c0  347 std_logic l1-shared extent=True cie=True fde_instructions=True lsda=True sites=0
+0x421a520  347 std_logic l1-shared extent=True cie=True fde_instructions=True lsda=True sites=0
+0x469a0e0  162 readers   l1-shared extent=True cie=True fde_instructions=True lsda=True sites=3
+0x469a190  188 readers   l1-shared extent=True cie=True fde_instructions=True lsda=True sites=3
+0x469a280   58 readers   l1-shared extent=True cie=True fde_instructions=True lsda=True sites=0
+0x46f3fc0  240 std_logic l1-shared extent=True cie=True fde_instructions=True lsda=True sites=0
+0x50ba870  188 readers   l1-shared extent=True cie=True fde_instructions=True lsda=True sites=3
+0x50ba930   58 readers   l1-shared extent=True cie=True fde_instructions=True lsda=True sites=0
+0x57c3c90  234 e2        l1-shared extent=True cie=True fde_instructions=True lsda=True sites=0
+0x57c3c90  234 readers   l1-shared extent=True cie=True fde_instructions=True lsda=True sites=0
+13/13 records equal in CIE, CFA instructions and exception table
+
+$ python3 -m unittest -v tests.test_l1_shared_unwind_rebuilt_115
+test_node_records_reproduce (tests.test_l1_shared_unwind_rebuilt_115.L1SharedUnwindRebuilt115.test_node_records_reproduce) ... ok
+test_rebuilt_records_are_equal (tests.test_l1_shared_unwind_rebuilt_115.L1SharedUnwindRebuilt115.test_rebuilt_records_are_equal) ... ok
+test_records_are_not_interchangeable (tests.test_l1_shared_unwind_rebuilt_115.L1SharedUnwindRebuilt115.test_records_are_not_interchangeable) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 75.322s
+
+OK

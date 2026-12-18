@@ -13,13 +13,13 @@
 | | Functions | FDE bytes | Exception tables | Table bytes |
 | --- | ---: | ---: | ---: | ---: |
 | All FDEs of the node | 135,313 | 7,803,680 | 52,682 | 2,667,338 |
-| Registered as compared, one complete FDE | 119,678 | 6,595,988 | 42,615 | 1,884,494 |
-| Code rebuilt here and bound | 104,065 | 5,494,712 | 33,630 | 1,399,581 |
-| **Unwind record equal** | 103,774 | 5,480,752 | 33,510 | 1,394,891 |
-| Equal except for end-of-object padding | 278 | 13,124 | | 4,367 |
-| Any other difference | 13 | 836 | | 323 |
-| Equal, and the code is raw-equal in the registry | 66,521 | 3,081,652 | 13,072 | 377,655 |
-| Equal, with fewer than 8 code bytes outside relocation fields | 1,349 | 27,352 | 3 | 12 |
+| Registered as compared, one complete FDE | 120,961 | 6,684,904 | 43,420 | 1,923,310 |
+| Code rebuilt here and bound | 106,143 | 5,640,216 | 34,732 | 1,444,196 |
+| **Unwind record equal** | 105,828 | 5,623,692 | 34,586 | 1,438,404 |
+| Equal except for end-of-object padding | 302 | 15,588 | | 5,467 |
+| Any other difference | 13 | 936 | | 325 |
+| Equal, and the code is raw-equal in the registry | 67,076 | 3,120,180 | 13,334 | 386,764 |
+| Equal, with fewer than 8 code bytes outside relocation fields | 1,351 | 27,400 | 3 | 12 |
 
 `.eh_frame_hdr`: 1,082,516 of 1,082,516 bytes equal.
 
@@ -140,7 +140,7 @@ ledger was added with `--merge`. All other crates use their own profile.
 ## Other unwind packets
 
 [prior.tsv](prior.tsv) lists the windows that other packets compared one by one. They are not added to the totals
-above. 577 windows from 16 packets. 371 of them were also rebuilt here, with the result 363 equal, 5 padding, 3 call-site-ranges. The compiled bytes those packets committed (465 call frame programs, 173 exception tables) agree with the node records read by this tool, apart from trailing zeros; 0 disagree.
+above. 577 windows from 16 packets. 397 of them were also rebuilt here, with the result 389 equal, 5 padding, 3 call-site-ranges. The compiled bytes those packets committed (465 call frame programs, 173 exception tables) agree with the node records read by this tool, apart from trailing zeros; 0 disagree.
 
 ## Controls
 
@@ -157,10 +157,10 @@ record sizes.
 
 | Reason | Windows | FDE bytes | Table bytes |
 | --- | ---: | ---: | ---: |
-| `build-failed` | 782 | 50,108 | 22,768 |
+| `build-failed` | 686 | 43,120 | 21,844 |
 | `native` | 7 | 188 | 4 |
-| `not-built` | 11,577 | 833,768 | 342,283 |
-| `other-build` | 3,247 | 217,212 | 119,858 |
+| `not-built` | 10,825 | 779,492 | 329,704 |
+| `other-build` | 3,300 | 221,888 | 127,562 |
 
 - `native`: C, C++ or assembly that the Linux builds of the native census probes did not produce.
 - `other-build`: a crate of the packet was compiled, but this function did not appear. Those packets combine several

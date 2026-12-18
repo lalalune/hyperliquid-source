@@ -1,0 +1,25 @@
+$ python3 -B verify.py --build BUILD_DIR --survey
+units  1 DIFFERS optional log record with a writer and a small-or-large map of grouped rows | target 306 | model sizes [620]
+units  1 DIFFERS client block cache with a small-or-large map | target 307 | model sizes [642]
+units  1 equal  unbounded channel state of numbered shared items | target 257 | model sizes [257]
+units  2 DIFFERS optional log record with a writer and a small-or-large map of grouped rows | target 306 | model sizes [620]
+units  2 DIFFERS client block cache with a small-or-large map | target 307 | model sizes [642]
+units  2 DIFFERS unbounded channel state of numbered shared items | target 257 | model sizes [244]
+units  3 DIFFERS optional log record with a writer and a small-or-large map of grouped rows | target 306 | model sizes [756]
+units  3 equal  client block cache with a small-or-large map | target 307 | model sizes [307]
+units  3 DIFFERS unbounded channel state of numbered shared items | target 257 | model sizes inlined
+units  4 DIFFERS optional log record with a writer and a small-or-large map of grouped rows | target 306 | model sizes [756]
+units  4 equal  client block cache with a small-or-large map | target 307 | model sizes [307]
+units  4 DIFFERS unbounded channel state of numbered shared items | target 257 | model sizes inlined
+units  5 equal  optional log record with a writer and a small-or-large map of grouped rows | target 306 | model sizes [306]
+units  5 equal  client block cache with a small-or-large map | target 307 | model sizes [307]
+units  5 DIFFERS unbounded channel state of numbered shared items | target 257 | model sizes inlined
+units  6 equal  optional log record with a writer and a small-or-large map of grouped rows | target 306 | model sizes [306]
+units  6 equal  client block cache with a small-or-large map | target 307 | model sizes [307]
+units  6 DIFFERS unbounded channel state of numbered shared items | target 257 | model sizes inlined
+units  8 equal  optional log record with a writer and a small-or-large map of grouped rows | target 306 | model sizes [306]
+units  8 equal  client block cache with a small-or-large map | target 307 | model sizes [307]
+units  8 DIFFERS unbounded channel state of numbered shared items | target 257 | model sizes inlined
+units 16 equal  optional log record with a writer and a small-or-large map of grouped rows | target 306 | model sizes [306]
+units 16 equal  client block cache with a small-or-large map | target 307 | model sizes [307]
+units 16 DIFFERS unbounded channel state of numbered shared items | target 257 | model sizes inlined

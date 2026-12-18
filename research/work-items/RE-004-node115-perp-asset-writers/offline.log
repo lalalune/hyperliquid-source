@@ -1,4 +1,74 @@
 toolchain: rustc 1.95.0 (59807616e 2026-04-14)
+== run 2: PerpMeta writers added (5 windows) ==
+$ cd harness && CARGO_TARGET_DIR=OBJ RUSTFLAGS="-C save-temps -C symbol-mangling-version=v0" CARGO_INCREMENTAL=0 cargo +1.95.0 build --release --offline   (fresh perp_asset objects)
+    Finished `release` profile [optimized] target(s)
+$ writers.py --write OBJDIR/release/deps
+('assets', '') 5 4533
+windows 5 bytes 4533 {'already registered': 764}
+$ writers.py --register
+registered {'research/byte-windows/fp-assets.json': 5}
+$ writers.py --verify --rebuild OBJDIR/release/deps
+verified 5 windows 4533 bytes 4246 raw-equal
+$ writers.py --links OBJDIR/release/deps
+<&mut rmp_serde::encode::Serializer<alloc::vec::Vec<u8>, rmp_serde::config::StructMapConfig<rmp_serde::config::DefaultConfig>> as serde_core::ser::Serializer>::collect_ma
+    0x2238170 831 B x1  rmp-serde (1.3.0) _ZN102_$LT$$RF$mut$u20$rmp_serde..encode..Serializer$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..Serializer$GT$11co
+    0x52a1a10 831 B x1  rmp-serde (1.3.0) _ZN102_$LT$$RF$mut$u20$rmp_serde..encode..Serializer$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..Serializer$GT$11co
+<&mut rmp_serde::encode::Serializer<alloc::vec::Vec<u8>, rmp_serde::config::StructMapConfig<rmp_serde::config::DefaultConfig>> as serde_core::ser::Serializer>::collect_se
+    0x225a180 844 B x1  rmp-serde (1.3.0) _ZN102_$LT$$RF$mut$u20$rmp_serde..encode..Serializer$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..Serializer$GT$11co
+    0x52df040 844 B x1  rmp-serde (1.3.0) _ZN102_$LT$$RF$mut$u20$rmp_serde..encode..Serializer$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..Serializer$GT$11co
+<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>
+    0x231e050 142 B x14  alloc (rustc-1.95.0-sysroot) _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h2a920b82417006b9E
+    0x43bd910 142 B x7  alloc (rustc-1.95.0-sysroot) _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h2a920b82417006b9E
+    0x5963a10 142 B x14  alloc (rustc-1.95.0-sysroot) _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h2a920b82417006b9E
+<perp_asset::votes::MarginMode as serde_core::ser::Serialize>::serialize::<&mut rmp_serde::encode::Serializer<alloc::vec::Vec<u8>, rmp_serde::config::StructMapConfig<rmp_
+    0x2924dc0 548 B x1  risk enum serialize Fam16 (0x2924dc0)
+    0x3c41210 548 B x1  risk enum serialize Fam16 (0x3c41210)
+    0x5a27570 548 B x1  risk enum serialize Fam16 (0x5a27570)
+rmp::encode::str::write_str::<alloc::vec::Vec<u8>>
+    0x25e8bf0 650 B x5  rmp (0.8.14) _ZN3rmp6encode3str9write_str17h3f249a222d9295f5E
+    0x41c6610 532 B x2  rmp (0.8.14) _ZN3rmp6encode3str9write_str17h21a3aa8f05e6cd09E
+    0x57cf5d0 650 B x5  rmp (0.8.14) _ZN3rmp6encode3str9write_str17h3f249a222d9295f5E
+rmp::encode::uint::write_uint::<alloc::vec::Vec<u8>>
+    0x25e9f10 901 B x4  rmp (0.8.14) _ZN3rmp6encode4uint10write_uint17heea0878d17249746E
+    0x3d51450 901 B x2  rmp (0.8.14) _ZN3rmp6encode4uint10write_uint17heea0878d17249746E
+    0x57cfd20 901 B x4  rmp (0.8.15) _ZN3rmp6encode4uint10write_uint17h27553f30274cedf5E
+$ negative control: map value MarginTableSerde (56 B) instead of MarginTable (64 B), otherwise same harness, OBJ2
+$ cmp: rebuilt PerpMeta struct-map writer vs 0x29243f0 (instruction diff, first lines)
+1042 vs 1047 <perp_asset::PerpMeta as serde_core::ser::Serialize>::serialize::<&mut rmp_serde::encode::Serializer<alloc::vec::Vec<u8>, rmp_serde::config::StructMapConfig<rmp_serde::config::DefaultConfig>>>
+--- replace
+  mine 179 mov rdi, rax  ; 
+  tgt  179 mov rsi, rax  ; 
+--- replace
+  mine 17f setne dl  ; 
+  tgt  17f setne dil  ; 
+--- replace
+  mine 184 mov rdi, qword ptr [r15 + 0x48]  ; 
+  mine 188 mov rsi, qword ptr [r15 + 0x40]  ; 
+  mine 18c mov cl, dl  ; 
+  mine 18e xor edx, edx  ; 
+$ near miss, not registered: rebuilt MarginTable struct-map writer vs 0x274e900 (instruction diff)
+1263 vs 1263 <perp_asset::MarginTable as serde_core::ser::Serialize>::serialize::<&mut rmp_serde::encode::Serializer<alloc::vec::Vec<u8>, rmp_serde::config::StructMapConfig<rmp_serde::config::DefaultConfig>>>
+--- delete
+  mine 317 jne @  ; 0x331
+  mine 319 jmp @  ; 0x33f
+  mine 31b mov rax, qword ptr [rsp + 0x10]  ; 
+  mine 320 mov qword ptr [r14 + 0x10], rax  ; 
+  mine 324 movups xmm0, xmmword ptr [rsp]  ; 
+  mine 328 movups xmmword ptr [r14], xmm0  ; 
+  mine 32c test rbx, rbx  ; 
+--- insert
+  tgt  35b mov rax, qword ptr [rsp + 0x10]  ; 
+  tgt  360 mov qword ptr [r14 + 0x10], rax  ; 
+  tgt  364 movups xmm0, xmmword ptr [rsp]  ; 
+  tgt  368 movups xmmword ptr [r14], xmm0  ; 
+  tgt  36c test rbx, rbx  ; 
+  tgt  36f jne @  ; 0x274ec19
+  tgt  371 jmp @  ; 0x274ec27
+$ rebuilt MarginTier struct-map writer vs 0x274f300 (already registered; no diff lines = equal instructions)
+690 vs 690 <perp_asset::MarginTier as serde_core::ser::Serialize>::serialize::<&mut rmp_serde::encode::Serializer<alloc::vec::Vec<u8>, rmp_serde::config::StructMapConfig<rmp_serde::config::DefaultConfig>>>
+
+== run 1 (3 PerpAssetInfo windows), log as committed then ==
+toolchain: rustc 1.95.0 (59807616e 2026-04-14)
 $ cd harness && CARGO_TARGET_DIR=OBJ RUSTFLAGS="-C save-temps -C symbol-mangling-version=v0" cargo +1.95.0 build --release --offline   (fresh perp_asset objects)
     Finished `release` profile [optimized] target(s)
 $ writers.py --write OBJDIR/release/deps
@@ -29,3 +99,14 @@ $ negative control: MarginMode and MarginTableId moved into the root module (no 
 rebuilt PerpAssetInfo struct-map writer vs 0x2d3b390: 855 vs 813 <perp_asset::PerpAssetInfo as serde_core::ser::Se
 $ writers.py --verify --rebuild OBJDIR/release/deps   (final source rebuilt)
 verified 3 windows 2439 bytes 2296 raw-equal
+$ python3 -B -m unittest -v tests/test_assets_perp_asset_writers_115.py
+test_each_window_is_credited_once (tests.test_assets_perp_asset_writers_115.PerpAssetWriters.test_each_window_is_credited_once) ... ok
+test_manifest (tests.test_assets_perp_asset_writers_115.PerpAssetWriters.test_manifest) ... ok
+test_margin_mode_writer_is_called (tests.test_assets_perp_asset_writers_115.PerpAssetWriters.test_margin_mode_writer_is_called) ... ok
+test_perp_meta_map_stride_is_72 (tests.test_assets_perp_asset_writers_115.PerpAssetWriters.test_perp_meta_map_stride_is_72) ... ok
+test_totals (tests.test_assets_perp_asset_writers_115.PerpAssetWriters.test_totals) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in (time)
+
+OK

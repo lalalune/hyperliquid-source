@@ -58,7 +58,6 @@ fn cli_parses_all_14_node115_subcommands_and_aliases() {
     let vp = parse_args([
         "--chain=Testnet",
         "change-validator-profile",
-        "--abci-state-fln",
         "/tmp/state.rmp",
         "--node-ip",
         "10.0.0.1",
@@ -82,7 +81,6 @@ fn cli_rejects_invalid_node115_validator_inputs() {
         parse_args([
             "--chain=Testnet",
             "change-validator-profile",
-            "--abci-state-fln",
             "/tmp/s",
             "--node-ip",
             "999.0.0.1",
@@ -90,18 +88,13 @@ fn cli_rejects_invalid_node115_validator_inputs() {
         Err(CliError::InvalidNodeIp("999.0.0.1".to_string()))
     );
     assert_eq!(
-        parse_args(["--chain=Testnet", "staking-deposit", "--wei", "-10"]),
-        Err(CliError::InvalidU64 {
-            option: "wei",
-            value: "-10".to_string(),
-            reason: "invalid digit found in string",
-        })
+        parse_args(["--chain=Testnet", "staking-deposit", "-10"]),
+        Err(CliError::UnknownOption("-10".to_string()))
     );
     assert_eq!(
         parse_args([
             "--chain=Testnet",
             "change-validator-profile",
-            "--abci-state-fln",
             "/tmp/s",
             "--disable-delegations",
             "True",
@@ -329,19 +322,26 @@ fn compiled_hl_node_binary_runs_offline_version_help_and_dry_run() {
 fn address_options_use_the_same_fixed_width_reader_as_the_runtime() {
     let digits = "AbfEDa0012".repeat(4);
     for (command, required, key) in [
-        ("delegate", "--wei=13", "validator"),
-        ("change-validator-profile", "--abci-state-fln=sample", "signer"),
+        ("delegate", "13", "validator"),
+        ("change-validator-profile", "sample", "signer"),
     ] {
+        let args_for = |flag: &str, text: &str| -> Vec<String> {
+            let mut args = vec!["--chain=Local".to_string(), command.to_string()];
+            if key == "validator" {
+                args.extend([text.to_string(), required.to_string()]);
+            } else {
+                args.extend([required.to_string(), flag.to_string()]);
+            }
+            args
+        };
         for text in [digits.clone(), format!("0x00{digits}"), format!("0{digits}")] {
-            let flag = format!("--{key}");
-            let args = ["--chain=Local", command, required, &flag, &text];
-            assert!(matches!(parse_args(args), Ok(CliAction::Command(_))));
+            let args = args_for(&format!("--{key}={text}"), &text);
+            assert!(matches!(parse_args(args.clone()), Ok(CliAction::Command(_))));
             assert!(node_runtime::parse_args(&args).is_ok());
         }
         for text in ["f".repeat(39), format!("0X{digits}"), format!("1{digits}"), "x".repeat(40)] {
-            let flag = format!("--{key}={text}");
-            let args = ["--chain=Local", command, required, &flag];
-            assert_eq!(parse_args(args), Err(CliError::InvalidAddress { option: key, value: text }));
+            let args = args_for(&format!("--{key}={text}"), &text);
+            assert_eq!(parse_args(args.clone()), Err(CliError::InvalidAddress { option: key, value: text }));
             assert!(node_runtime::parse_args(&args).is_err());
         }
     }
