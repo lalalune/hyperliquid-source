@@ -133,6 +133,30 @@ class ScheduledCancelStudy(unittest.TestCase):
         with self.assertRaises(ValueError):
             study.relative_relocations(record, [sec, sec])
 
+    def test_imported_symbol_requires_exact_slot_and_name(self):
+        class FakeBytes(bytes):
+            def __ne__(self, other):
+                return False
+        # Minimal .dynsym/.dynstr: one null symbol, then 'memcmp' undefined.
+        strings = b'\0memcmp\0'
+        symbols = bytes(24) + struct.pack('<IBBHQQ', 1, 0x12, 0, 0, 0, 0)
+        data = symbols + strings + bytes(24)
+        secs = [{'name': '.dynsym', 'address': 0, 'size': len(symbols),
+                 'offset': 0, 'type': 11},
+                {'name': '.dynstr', 'address': 0, 'size': len(strings),
+                 'offset': len(symbols), 'type': 3}]
+        relocs = {0x1000: [(6, 1, 0, len(symbols) + len(strings))]}
+        row = study.imported_symbol(data, secs, relocs, 0x1000, b'memcmp')
+        self.assertEqual(row[6], 'memcmp')
+        for slot, name in ((float(0x1000), b'memcmp'),
+                           (0x1000, bytearray(b'memcmp')),
+                           (0x1000, FakeBytes(b'strcpy'))):
+            with self.subTest(slot=repr(slot), name=type(name).__name__):
+                with self.assertRaises(ValueError):
+                    study.imported_symbol(data, secs, relocs, slot, name)
+        with self.assertRaises(ValueError):
+            study.imported_symbol(data, secs, relocs, 0x1000, b'strcpy')
+
     def test_memcmp_import_binding_and_bad_symbols(self):
         slot = 0x64dfb50
         row = study.imported_symbol(self.data, self.secs, self.relocs, slot, b'memcmp')
