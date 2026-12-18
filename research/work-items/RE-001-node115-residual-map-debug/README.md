@@ -96,3 +96,54 @@ do not prove equivalence of the stand-in Debug method bodies. The
 write_str dispatch, transitive helpers, CFI and final link remain open.
 No gate change. Next check the larger-stride 535-byte reference formatters
 against their book-specific layouts and methods.
+
+## Four order-book map reference formatters
+
+Reference checkout 52e95ee4ad. The same #115 digest, command sequence,
+compiler flags and controls above apply. These four no-file rows of
+RE-006-i3915-orderbook-ownership-inventory occur as open method slots in
+RE-006-i3915-orderbook-data-inventory/slots.tsv. Each incoming R_X86_64_RELATIVE
+at the fourth word follows an unrelocated (0, 8, 8) header. Each body
+loads the map through a reference. Compiling the Debug implementation
+for &M produces the four matching core blanket-impl symbols. These are
+rust-core dependencies under the foundation allocation. The two field
+methods per row, not the caller allocation, connect them to the book.
+
+| VA range | Incoming slot | Row stride | Key method | Value method | Iter::next |
+| --- | --- | ---: | --- | --- | --- |
+| 0x2d48000–0x2d48217 | 0x642d8f0 | 136 | 0x241e7a0 | 0x241f210 | 0x2389af0 |
+| 0x2d494a0–0x2d496b7 | 0x642d8d0 | 136 | 0x241e7a0 | 0x241fb10 | 0x2389af0 |
+| 0x2d496c0–0x2d498d7 | 0x642fe30 | 224 | 0x241ed40 | 0x241f7d0 | 0x2389d20 |
+| 0x2d49b80–0x2d49d97 | 0x642fe50 | 224 | 0x241ed40 | 0x241fd30 | 0x2389d20 |
+
+In the ring path each value begins eight bytes after its key. The
+registered LevelKey and Oid methods and the strides suggest an eight-byte
+key and 128- or 216-byte value. LevelA/B and OrderRowA/B are independent
+layout representatives. Market identities and exact types remain open.
+The two Oid value targets have unmatched candidates in the registry.
+The pairs share instruction bytes in the unlinked object. They have
+different symbols and value method relocations. A swapped value table
+must fail even with identical unlinked text.
+
+The four additional bodies contribute 1,997/2,140 raw-equal bytes and
+1,996/1,996 outside the 36 relocation fields. The expanded build changes
+some anonymous object symbol labels. All twelve earlier body hashes
+remain the same. The packet now measures 16/16 relocation-qualified FDEs
+(7,793/8,368 raw bytes equal, 7,792/7,792 outside relocations, zero whole
+raw matches). No gate change. Next resolve the 216-byte value methods
+at 0x241f7d0 and 0x241fd30 before claiming the full formatting path.
+
+### Iterator comparison
+
+The formatter build emits shorter Iter::next bodies (488 and 505 bytes
+against 548 and 537). As a separate control the checker compiles the
+same source with two codegen units and the default ThinLTO import limit.
+One representative symbol per layout survives in this build, LevelA
+and OrderRowA respectively. Both match the complete helper extents
+outside four relocation fields each. The two PC32 destinations are
+0x642fbc0 and 0x642e318. Their Location records match the compiler's
+95-byte alloc path ending in collections/btree/navigate.rs, line 534
+column 47 and line 161 column 36. Reversing the two fails. Both GOT
+references resolve to the unwrap_failed slot at 0x64df830. These helpers
+are already registered under rust-alloc. No helper credit here, and no
+claim that a single build reproduces the full chain.

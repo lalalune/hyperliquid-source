@@ -31,6 +31,10 @@ CASES = [
     (0x2e36960, 0x642fd70, 'Priority', 'Id', 0x2390e10, 0x6433140, 0x6433100),
     (0x2e36b70, 0x2a8d480, 'OrderId', 'OrderKey', 0x2388170, 0x64331e0, 0x64333c0),
     (0x2e36d80, 0x2a8d683, 'User', 'Tracker', 0x2388170, 0x6433260, 0x6433280),
+    (0x2d48000, 0x642d8f0, 'LevelKey', 'LevelA', 0x2389af0, 0x64332a0, 0x6433300),
+    (0x2d494a0, 0x642d8d0, 'LevelKey', 'LevelB', 0x2389af0, 0x64332a0, 0x64332c0),
+    (0x2d496c0, 0x642fe30, 'Oid', 'OrderRowA', 0x2389d20, 0x6433320, 0x6433340),
+    (0x2d49b80, 0x642fe50, 'Oid', 'OrderRowB', 0x2389d20, 0x6433320, 0x6433360),
 ]
 FLAGS = ['-Copt-level=3', '-Coverflow-checks=yes', '-Clto=thin', '-Ccodegen-units=16',
          '-Csymbol-mangling-version=v0', '-Csave-temps', '-Cllvm-args=-import-instr-limit=40']
@@ -55,9 +59,9 @@ def read(elf, address, size):
     return elf.stream.read(size)
 
 
-def location(elf, rel, va):
+def location(elf, rel, va, expected_size=80):
     _, length, line, column = struct.unpack('<QQII', read(elf, va, 24))
-    assert length == 80
+    assert length == expected_size
     return [read(elf, rel[va], length).decode(), line, column]
 
 
@@ -70,13 +74,13 @@ def build(out):
         obj = ELFFile(io.BytesIO(path.read_bytes()))
         syms = obj.get_section_by_name('.symtab')
         for sym in syms.iter_symbols():
-            if sym['st_info']['type'] != 'STT_FUNC' or sym['st_size'] != 519:
+            if sym['st_info']['type'] != 'STT_FUNC' or sym['st_size'] not in (519, 535):
                 continue
             name = demangle(sym.name)
             if not name.startswith(('<M<', '<&M<')):
                 continue
             sec = obj.get_section(sym['st_shndx'])
-            assert sym['st_value'] == 0 and sec.data_size == 519
+            assert sym['st_value'] == 0 and sec.data_size == sym['st_size']
             refs = []
             for r in obj.get_section_by_name('.rela' + sec.name).iter_relocations():
                 dest = syms.get_symbol(r['r_info_sym'])
@@ -116,6 +120,71 @@ def matches(start, source, target, refs, expected):
                  for r in refs] == expected)
 
 
+def iterator_probes(out):
+    # The 16-CGU formatter build emits shorter variants of both iterators.
+    aux = out/'iter'
+    aux.mkdir()
+    subprocess.run(['rustc', '+1.95.0', '-Copt-level=3', '-Coverflow-checks=yes',
+                    '-Clto=thin', '-Ccodegen-units=2', '-Csymbol-mangling-version=v0',
+                    '--emit=obj', '--out-dir', aux, P/'mapfmt.rs'], check=True)
+    found = {}
+    for path in aux.glob('mapfmt.mapfmt*.rcgu.o'):
+        obj = ELFFile(io.BytesIO(path.read_bytes()))
+        syms = obj.get_section_by_name('.symtab')
+        for sym in syms.iter_symbols():
+            if sym['st_info']['type'] != 'STT_FUNC' or sym['st_size'] not in (548, 537):
+                continue
+            name = demangle(sym.name)
+            if 'btree::map::Iter<' not in name or not name.endswith('>::next'):
+                continue
+            sec = obj.get_section(sym['st_shndx'])
+            assert sym['st_value'] == 0 and sym['st_size'] == sec.data_size
+            refs = []
+            for r in obj.get_section_by_name('.rela'+sec.name).iter_relocations():
+                dest = syms.get_symbol(r['r_info_sym'])
+                assert r['r_addend'] == -4
+                entry = dict(offset=r['r_offset'], type=r['r_info_type'], addend=-4)
+                if r['r_info_type'] == 9:
+                    assert dest.name == '_RNvNtCsgEmfK2I1SDS_4core6option13unwrap_failed'
+                    entry['symbol'] = dest.name
+                else:
+                    assert r['r_info_type'] == 2
+                    loc = obj.get_section(dest['st_shndx'])
+                    ptr, n, line, col = struct.unpack('<QQII', loc.data())
+                    assert (ptr, n) == (0, 95)
+                    link, = obj.get_section_by_name('.rela'+loc.name).iter_relocations()
+                    assert (link['r_offset'], link['r_info_type']) == (0, 1)
+                    string = syms.get_symbol(link['r_info_sym'])
+                    offset = string['st_value'] + link['r_addend']
+                    text = obj.get_section(string['st_shndx']).data()[offset:offset+n]
+                    entry.update(symbol=loc.name, location=[text.decode(), line, col])
+                refs.append(entry)
+            assert [r['type'] for r in refs] == [2, 9, 2, 9]
+            assert name not in found
+            found[name] = (sym.name, sec.data(), refs)
+    return found
+
+
+def compare_iters(probes, elf, rel, frames):
+    assert rel[0x64df830] == 0x1680c10
+    dest = [0x642fbc0, 0x64df830, 0x642e318, 0x64df830]
+    records = []
+    for va, pair in [(0x2389af0, 'LevelKey, LevelA'), (0x2389d20, 'Oid, OrderRowA')]:
+        (symbol, source, refs), = [v for k, v in probes.items() if f'Iter<{pair}>' in k]
+        target = read(elf, va, frames[va]['end']-va)
+        assert matches(va, source, target, refs, dest)
+        for i in (0, 2):
+            assert refs[i]['location'] == location(elf, rel, dest[i], 95)
+            assert refs[i]['location'][0].endswith('/collections/btree/navigate.rs')
+        for r, addr in zip(refs, dest):
+            r['destination'] = addr
+        assert not matches(va, source, target, refs, dest[2:]+dest[:2])
+        records.append(dict(frame=frames[va], symbol=symbol, source_body_sha256=sha(source),
+                            target_body_sha256=sha(target), relocations=refs,
+                            comparison=bp.compare(source, target, refs)))
+    return records
+
+
 def measure():
     data = Path('artifacts/node/115/hl-node').read_bytes()
     assert sha(data) == SHA
@@ -128,12 +197,19 @@ def measure():
         b.mkdir()
         built = build(a)
         assert built == build(b)
+        probes = iterator_probes(a)
+        assert probes == iterator_probes(b)
+        helpers = compare_iters(probes, elf, rel, frames)
     records, blob, tables = [], b'', {}
     assert rel[0x64e1ec0] == 0x167e3c0 and rel[0x64df6b8] == 0x1680e80
     for va, incoming, key, value, tree, kt, vt in CASES:
-        assert frames[va]['end'] == va + 519 and frames[va]['lsda'] is None
+        size = 535 if key in ('LevelKey', 'Oid') else 519
+        assert frames[va]['end'] == va + size and frames[va]['lsda'] is None
         if incoming in rel:
             assert rel[incoming] == va
+            if size == 535:
+                assert struct.unpack('<QQQ', read(elf, incoming-24, 24)) == (0, 8, 8)
+                assert all(incoming-i not in rel for i in (24, 16, 8))
             xref = 'R_X86_64_RELATIVE'
         else:
             ins = read(elf, incoming, 7)
@@ -144,11 +220,16 @@ def measure():
         prefix = '&' if va < 0x2e00000 else ''
         name = f'<{prefix}M<{key}, {value}> as core::fmt::Debug>::fmt'
         symbol, source, refs = built.pop(name)
-        target = read(elf, va, 519)
+        target = read(elf, va, size)
         expected = [0x46eadb, kt, vt, 0x64e1ec0, tree, 0x46e84c, 0x46e84f, 0x6407830, 0x64df6b8]
         assert [r['type'] for r in refs] == [2,2,2,9,4,2,2,2,9]
         assert matches(va, source, target, refs, expected)
         assert not matches(va, source, target[:-1], refs, expected)
+        if size == 535:
+            other, = [row[-1] for row in CASES if row[2] == key and row[3] != value]
+            swapped = expected.copy()
+            swapped[2] = other
+            assert not matches(va, source, target, refs, swapped)
         for i in [0] + [r['offset'] for r in refs]:
             bad = bytearray(target)
             bad[i] ^= 1
@@ -169,14 +250,14 @@ def measure():
             assert rel[addr+24] in frames
         for ref, dest in zip(refs, expected):
             ref['destination'] = dest
-        records.append(dict(start=va, end=va+519, frame=frames[va], xref_va=incoming, xref=xref,
+        records.append(dict(start=va, end=va+size, frame=frames[va], xref_va=incoming, xref=xref,
                             symbol=symbol, name=name, source_offset=len(blob),
                             source_body_sha256=sha(source), target_body_sha256=sha(target),
                             relocations=refs, comparison=bp.compare(source, target, refs)))
         blob += source
     assert len(set(tables.values())) == len(tables)
     return dict(target_sha256=SHA, rust_sha256=sha((P/'mapfmt.rs').read_bytes()),
-                flags=FLAGS, records=records,
+                flags=FLAGS, records=records, iterator_helpers=helpers,
                 totals=bp.summarize([r['comparison'] for r in records])), blob
 
 

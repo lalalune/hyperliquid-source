@@ -43,6 +43,8 @@ layout!(Account: [u8;20], StateA: [u64;11], StateB: [u64;11],
         Validator:[u8;20], Round:u64, Ip:u32, Status:[u64;6],
         Id:u64, OrderA:u64, OrderB:u64, Client:u64, OrderId:u64,
         Priority:[u64;2], OrderKey:u64, User:u64, Tracker:u64);
+layout!(LevelKey: u64, LevelA: [u64;16], LevelB: [u64;16],
+        Oid: u64, OrderRowA: [u64;27], OrderRowB: [u64;27]);
 type Rounds = M<Validator, Round>;
 macro_rules! retain {
     ($key:ty,$value:ty,$map:ty) => {
@@ -66,5 +68,9 @@ fn main() {
         retain!(Priority, Id, M<Priority, Id>),
         retain!(OrderId, OrderKey, M<OrderId, OrderKey>),
         retain!(User, Tracker, M<User, Tracker>),
+        retain!(LevelKey, LevelA, &M<LevelKey, LevelA>),
+        retain!(LevelKey, LevelB, &M<LevelKey, LevelB>),
+        retain!(Oid, OrderRowA, &M<Oid, OrderRowA>),
+        retain!(Oid, OrderRowB, &M<Oid, OrderRowB>),
     ));
 }
