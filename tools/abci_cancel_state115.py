@@ -416,11 +416,11 @@ def selected_relocation(relocs, slot, target=None):
 
 
 def imported_symbol(data, secs, relocs, slot, expected_name):
-    if type(data) is not bytes:
-        raise ValueError('import data must be exact bytes')
     rows = relocs.get(slot, [])
     if len(rows) != 1:
         raise ValueError('missing or duplicate import relocation')
+    if type(data) is not bytes:
+        raise ValueError('import data must be exact bytes')
     kind, sym, addend, off = rows[0]
     symbols = unique_section(secs, '.dynsym')
     strings = unique_section(secs, '.dynstr')
