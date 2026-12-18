@@ -1,0 +1,57 @@
+RE-005 #3912 node #115 TwapOrderAction, offline. Working tree base af2f3f58c4.
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+x86_64 3.12.3 0.33
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+f17b5f422a7f375a1df4103ab8d36f2288fc09847639c4483c27530ae64caa4a  research/work-items/RE-010-i3912-action-serializers-rmp0814/harness/Cargo.lock
+a429f54b5a7a16006fb30a0324aed531e77945e378b4929bc2d771b0e3ddcdda  research/work-items/RE-010-i3912-action-serializers-rmp0814/harness/src/main.rs
+bash work/tw23e/build.sh work/tw23ec work/dfresh14c/deps
+python3 work/tw23e/check.py --objects work/tw23ec
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Arm 36 0x2bcc49f call 0x2bcc504 106 bytes, 5 displacement fields
+0x28bd1a0 1499 raw 1377 fixed 1375 CFI delta 0 LSDA 36
+0x231e050 142 raw 130 fixed 130 CFI delta 0 LSDA 0
+0x25e9f10 901 raw 865 fixed 865 CFI delta 0 LSDA 0
+0x25eab50 78 raw 78 fixed 78 CFI delta 0 LSDA 0
+0x25e8bf0 650 raw 614 fixed 614 CFI delta 0 LSDA 0
+0x226a340 112 raw 106 fixed 104 CFI delta 0 LSDA 0
+0x29410e0 152 raw 140 fixed 140 CFI delta 0 LSDA 0
+0x292bc40 612 raw 578 fixed 576 CFI delta 0 LSDA 0
+0x231dc90 233 raw 217 fixed 217 CFI delta 0 LSDA 0
+0x292c3c0 508 raw 476 fixed 476 CFI delta 0 LSDA 0
+helper gap 0x26100c0 238 213
+helper gap 0x41c57f0 565 915
+0x28bd2e8 41807f1b00742f 41807f1b01752f
+0x28bd3ac 41807f1b007421 41807f1b017521
+0x28bd3ef 41807f1b007421 41807f1b017521
+0x28bd441 41807f1b00741d 41807f1b01751d
+Control raw 1369 fixed 1367 corruptions rejected
+bash work/tw23e/build.sh work/tw23ed work/dfresh14d/deps
+python3 work/tw23e/check.py --objects work/tw23ed
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Arm 36 0x2bcc49f call 0x2bcc504 106 bytes, 5 displacement fields
+0x28bd1a0 1499 raw 1377 fixed 1375 CFI delta 0 LSDA 36
+0x231e050 142 raw 130 fixed 130 CFI delta 0 LSDA 0
+0x25e9f10 901 raw 865 fixed 865 CFI delta 0 LSDA 0
+0x25eab50 78 raw 78 fixed 78 CFI delta 0 LSDA 0
+0x25e8bf0 650 raw 614 fixed 614 CFI delta 0 LSDA 0
+0x226a340 112 raw 106 fixed 104 CFI delta 0 LSDA 0
+0x29410e0 152 raw 140 fixed 140 CFI delta 0 LSDA 0
+0x292bc40 612 raw 578 fixed 576 CFI delta 0 LSDA 0
+0x231dc90 233 raw 217 fixed 217 CFI delta 0 LSDA 0
+0x292c3c0 508 raw 476 fixed 476 CFI delta 0 LSDA 0
+helper gap 0x26100c0 238 213
+helper gap 0x41c57f0 565 915
+0x28bd2e8 41807f1b00742f 41807f1b01752f
+0x28bd3ac 41807f1b007421 41807f1b017521
+0x28bd3ef 41807f1b007421 41807f1b017521
+0x28bd441 41807f1b00741d 41807f1b01751d
+Control raw 1369 fixed 1367 corruptions rejected
+8fc1c3ba97e095901f7011c9eef195ae7aefe1fcf3bab8df94979b2256a04651  work/tw23e/bodies.bin
+3ad0bbca6c5155163e4bd404c6c98c1e1d630e77e64e55eb68fe72d0eb1e6240  work/tw23e/comparison.json
