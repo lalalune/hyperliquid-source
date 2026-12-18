@@ -1,0 +1,76 @@
+RE-008 #3926 Linux x86-64 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 Capstone 5.0.7
+RELATIVE {'0x642fba8': '0x43a956', '0x642fc20': '0x43a956', '0x64df4a0': '0x635de30', '0x64df4c0': '0x1680cab', '0x64df830': '0x1680c10'}
+control 0x230ace0 0x230ade6 _ZN4core3ptr33drop_in_place$LT$messages..Tc$GT$17h813098dd569b688eE 213 adb0dd05ef81d1732d47ac4e656d0d56c8ec9660507143250f41babf14dfd77e node 262 616ac8c5fad5d3c756f02d7264646db5aede2184d8f01f275ba9769d3e5fac5b
+tree 0x2448aa0 0x2448e4a _ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$10dying_next17hcd321128381dee99E 922 6278f96f660fa341d7ddf4e93201bc48b10eb26050e0a2d8844dd3ca6d78fc39 node 938 14d3d25749bd9a1545ae8b02ceae06568036e479006b7172cff3cdf3418d41b8
+tree 0x2311670 0x231172b _ZN4core3ptr61drop_in_place$LT$core..option..Option$LT$messages..Qc$GT$$GT$17h3ebfd7e1ce7ea08aE 187 85754cd454edc49d14beec9217464911911c63268e60fc538a7746ab5acd6d92 node 187 9f040fab2ba013b417576e2c4a9c44649e5bedb4ec27dc05c6ac94aaae5087b9
+raw 155 non-RELA differences 25
+[4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 22, 23, 24, 25, 26, 27, 28, 29, 31]
+0x34 0x34 9 _rjem_sdallocx 0x64df4a0
+0xa7 0xa7 4 .text._ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$10dying_next17hcd321128381dee99E 0x2448aa0
+FDE 0xcfea2c CFI True 7a0e10410e18440e800183038e0202780e18410e10420e08c3ce00 7a0e10410e18440e800183038e0202780e18410e10420e08c3ce00 LSDA True  -
+extra prefix 488b0748b901000000000000804839c80f84a40000004889c148f7d9701a0f83 488b074889c148f7d9702d0f83a900000048b901000000000000804839c80f84
+tree 0x247e180 0x247e4d1 _ZN4core3ptr122drop_in_place$LT$alloc..collections..btree..map..BTreeMap$LT$$u5b$u8$u3b$$u20$20$u5d$$C$messages..TimeoutSignature$GT$$GT$17hfb3cbbc7f6291ee6E 849 e45b22ea63f9bd7adcd848e2278be181a557581346c5b973c864c2e629a28360 node 849 11b6ce58f4cbee057c0127d9387bff019f522d411fc8a847323787bc3a9a75c3
+raw 807 non-RELA differences 18
+[67, 68, 69, 70, 72, 73, 74, 270, 271, 272, 274, 500, 501, 502, 503, 505, 506, 507]
+0x33 0x33 9 _rjem_sdallocx 0x64df4a0
+0x2b6 0x2b6 9 _rjem_sdallocx 0x64df4a0
+0x311 0x311 9 _rjem_sdallocx 0x64df4a0
+0x33c 0x33c 9 _rjem_sdallocx 0x64df4a0
+/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/navigate.rs (600, 48)
+0x343 0x343 2 .data.rel.ro..Lanon.1134a27a8e871b6aa116aaef0529644f.1 0x642fba8
+0x349 0x349 9 _RNvNtCsgEmfK2I1SDS_4core6option13unwrap_failed 0x64df830
+FDE 0x1111954 CFI True 410e10420e18420e20420e28420e30410e38410e4083078c068d058e048f0386020314020e38410e30420e28420e20420e18420e10410e08410e4002db0e38410e30420e28420e20420e18420e10410e08460e40000000 410e10420e18420e20420e28420e30410e38410e4083078c068d058e048f0386020314020e38410e30420e28420e20420e18420e10410e08410e4002db0e38410e30420e28420e20420e18420e10410e08460e40000000 LSDA True ffff010b00c0060000c0060dcf060000 ffff010b00c0060000c0060dcf060000
+tree order 0x43 mov eax, 0 mov rdi, rbx
+tree order 0x10e xor r13d, r13d xor eax, eax
+tree order 0x1f4 mov eax, 0 mov rdi, rbx
+tree 0x2313280 0x231343b _ZN4core3ptr37drop_in_place$LT$messages..Header$GT$17hdb9b75da7d63f4eeE 443 3939ef0e44fbfe896883518c61c3f226838e7729ce02f6af532b9e18377d9fa0 node 443 53bc1daa543e85a996caf807a15e39721c03c32af788a6b4dacdbfa54de63f61
+raw 201 non-RELA differences 212
+0x1e 0x1e 9 _rjem_sdallocx 0x64df4a0
+0x4f 0x4f 4 .text._ZN4core3ptr33drop_in_place$LT$messages..Tc$GT$17h813098dd569b688eE 0x230ace0
+0x8b 0x8e 9 _rjem_sdallocx 0x64df4a0
+0x147 0x147 4 .text._ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$10dying_next17hcd321128381dee99E 0x2448aa0
+0x187 0x187 4 .text._ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$10dying_next17hcd321128381dee99E 0x2448aa0
+0x1a9 0x1a9 4 .text._ZN4core3ptr61drop_in_place$LT$core..option..Option$LT$messages..Qc$GT$$GT$17h3ebfd7e1ce7ea08aE 0x2311670
+0x1b1 0x1b1 4 _Unwind_Resume 0x63f0a50
+0x1b7 0x1b7 9 _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup 0x64df4c0
+FDE 0x10f59d8 CFI False 420e10410e18440e800183038e02027f0e18410e10420e08460e80010308010e18410e10420e08410e8001 420e10410e18440e800183038e0202820e18410e10420e08460e80010305010e18410e10420e08410e8001 LSDA True ff9b1901154a099b030053d2020000a50308b50301ad030e00007f0000000000 ff9b1901154a099b030053d2020000a50308b50301ad030e00007f0000000000
+branch 0x0 0x193 0x193
+branch 0x1 0x71 0x74
+branch 0x7fffffffffffffff 0x71 0x74
+branch 0x8000000000000000 0xcd 0xd0
+branch 0x8000000000000001 0x193 0x193
+branch 0x8000000000000002 0x71 0x74
+branch 0xffffffffffffffff 0x71 0x74
+Header predicate object 4c39f00f84300100004889c148f7d970620f8322010000 node 4889c148f7d9706e4c39f00f84280100004885c00f841f010000 other instruction pairs 95 diagnostic only
+tree 0x230ace0 0x230ade6 _ZN4core3ptr33drop_in_place$LT$messages..Tc$GT$17h813098dd569b688eE 262 035ba7159869a605fd58ec5301aee53738e888fc5bc83f2a4016b7337d5934df node 262 616ac8c5fad5d3c756f02d7264646db5aede2184d8f01f275ba9769d3e5fac5b
+raw 236 non-RELA differences 0
+0x2d 0x2d 9 _rjem_sdallocx 0x64df4a0
+0x97 0x97 4 .text._ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$10dying_next17hcd321128381dee99E 0x2448aa0
+0xcc 0xcc 4 .text._ZN4core3ptr122drop_in_place$LT$alloc..collections..btree..map..BTreeMap$LT$$u5b$u8$u3b$$u20$20$u5d$$C$messages..TimeoutSignature$GT$$GT$17hfb3cbbc7f6291ee6E 0x247e180
+0xe5 0xe5 9 _rjem_sdallocx 0x64df4a0
+0xf4 0xf4 4 .text._ZN4core3ptr97drop_in_place$LT$messages..L1Map$LT$$u5b$u8$u3b$$u20$20$u5d$$C$messages..TimeoutSignature$GT$$GT$17hac00490edbf78ee8E 0x2303810
+0xfc 0xfc 4 _Unwind_Resume 0x63f0a50
+0x102 0x102 9 _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup 0x64df4c0
+FDE 0x10f403c CFI True 420e10420e18410e20440e800183048e038f0202ac0e20410e18420e10420e08410e80014b0e20410e18420e10420e08450e80014e0e20410e18420e10420e08460e8001000000 420e10420e18410e20440e800183048e038f0202ac0e20410e18420e10420e08410e80014b0e20410e18420e10420e08450e80014e0e20410e18420e10420e08460e8001000000 LSDA True ff9b1d011690010be901009b01550000f00108800201f8010e00007f0000000000000000 ff9b1d011690010be901009b01550000f00108800201f8010e00007f0000000000000000
+placed 616ac8c5fad5d3c756f02d7264646db5aede2184d8f01f275ba9769d3e5fac5b mutations rejected 262
+tree 0x2303810 0x2303837 _ZN4core3ptr97drop_in_place$LT$messages..L1Map$LT$$u5b$u8$u3b$$u20$20$u5d$$C$messages..TimeoutSignature$GT$$GT$17hac00490edbf78ee8E 39 36c254ce0857520ce23d7df4cc6dfb44374d516f495b279e0dbe1b378ffad9be node 39 268d0224ab95feb29a02a8c9a585d0b7ce254febdb708db2964eb1cde7bdbdc3
+raw 32 non-RELA differences 0
+0x13 0x13 4 .text._ZN4core3ptr122drop_in_place$LT$alloc..collections..btree..map..BTreeMap$LT$$u5b$u8$u3b$$u20$20$u5d$$C$messages..TimeoutSignature$GT$$GT$17hfb3cbbc7f6291ee6E 0x247e180
+0x23 0x23 9 _rjem_sdallocx 0x64df4a0
+FDE 0xcfd794 CFI True 000000 000000 LSDA True  -
+placed 268d0224ab95feb29a02a8c9a585d0b7ce254febdb708db2964eb1cde7bdbdc3 mutations rejected 39
+step 0x2448aa0 0x2448e4a _ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$10dying_next17hf2268db818b37916E 938 2c68f3f0308f8df1f61333c999a236b7aab4a613758db85da4e393a7b6090bfb node 938 14d3d25749bd9a1545ae8b02ceae06568036e479006b7172cff3cdf3418d41b8
+raw 906 non-RELA differences 0
+0xe5 0xe5 9 _rjem_sdallocx 0x64df4a0
+0x12a 0x12a 9 _rjem_sdallocx 0x64df4a0
+0x1f3 0x1f3 9 _rjem_sdallocx 0x64df4a0
+0x388 0x388 9 _rjem_sdallocx 0x64df4a0
+/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/navigate.rs (600, 48)
+0x38f 0x38f 2 .data.rel.ro..Lanon.4f66a2099a465b19bf0d29075f7be372.1 0x642fba8
+0x395 0x395 9 _RNvNtCsgEmfK2I1SDS_4core6option13unwrap_failed 0x64df830
+/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/navigate.rs (198, 39)
+0x39e 0x39e 2 .data.rel.ro..Lanon.4f66a2099a465b19bf0d29075f7be372.2 0x642fc20
+0x3a4 0x3a4 9 _RNvNtCsgEmfK2I1SDS_4core6option13unwrap_failed 0x64df830
+FDE 0x110d4cc CFI True 410e10420e18420e20420e28420e30410e38410e4083078c068d058e048f03860203b6020e38410e30420e28420e20420e18420e10410e08410e40 410e10420e18420e20420e28420e30410e38410e4083078c068d058e048f03860203b6020e38410e30420e28420e20420e18420e10410e08410e40 LSDA True ffff0110008c0700008c070da807009907110000 ffff0110008c0700008c070da807009907110000
+placed 14d3d25749bd9a1545ae8b02ceae06568036e479006b7172cff3cdf3418d41b8 mutations rejected 938
+PASS two builds, 1239 bytes across three prior windows, no registration
