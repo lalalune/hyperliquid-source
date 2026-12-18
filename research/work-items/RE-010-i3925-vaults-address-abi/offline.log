@@ -1,0 +1,16 @@
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 two equal builds e20f3ab6203b3b95aceb6ad019ad6902102107af48ff5dd752097ff388757bab
+bindings {'get': '0x4716880', 'tag': '0x450960', 'encode': '0x44e8140', 'malloc': '0x64df480', 'sdallocx': '0x64df4a0', 'memcpy': '0x64df508', 'Resume': '0x63f0a50', 'token': '0x3d8fae0', 'vector': '0x44e3500', 'handle_alloc_error': '0x64df490', 'update': '0x64e0148', 'finalize': '0x64e0150', 'panic': '0x64df4c0', 'ethabi': '0x64e0140', 'handle_error': '0x64df498', 'table': '0x7bdfb4'}
+handle_error 0x141e264 13 21 fields 2 masked hits 1
+handle_alloc_error 0x141e251 15 19 fields 1 masked hits 2
+panic 0x1680cab 12 20 fields 2 masked hits 1
+ethabi 0x169e350 507 587 fields 21 masked hits 1
+probe 0x3ee6c20 268 300 fields 8 masked hits 4
+get 0x4716880 191 205 fields 4 masked hits 4
+hash 0x4717440 359 363 fields 1 masked hits 3
+encode 0x44e8140 0x44e82c5 345 -> 389 raw fields 11 LSDA 44 bytes, extra FDE nops 4
+vector 0x44e3500 0x44e35c0 169 -> 192 raw fields 6 LSDA 24 bytes, extra FDE nops 0
+seed 0x366aca0 0x366af57 648 -> 695 raw fields 12 LSDA 32 bytes, extra FDE nops 4
+token 0x3d8fae0 0x3d8fc71 349 -> 401 raw fields 13 LSDA 48 bytes, extra FDE nops 0
+update 0x5cda910 1020 1066 fields 15 masked hits 1
+finalize 0x5cdad40 672 765 fields 31 masked hits 1
+wrong bindings, alternative direct callees, shifts, truncation and single-bit changes rejected
