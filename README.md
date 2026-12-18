@@ -72,9 +72,9 @@ masking linked addresses. Another 12.4 MB is not yet assigned to a module or a m
 | [Action dispatch and handlers](docs/COMPONENTS.md#action-dispatch) | **80%** | 626 of 689 | 797 KB |
 | [Remaining L1 state helpers](docs/COMPONENTS.md#l1-shared) | **79%** | 555 of 603 | 794 KB |
 | [Vaults and subaccounts](docs/COMPONENTS.md#vaults) | **78%** | 248 of 278 | 320 KB |
+| [Storage and snapshots](docs/COMPONENTS.md#storage) | **78%** | 112 of 139 | 105 KB |
 | [HyperEVM execution](docs/COMPONENTS.md#evm) | **78%** | 484 of 542 | 990 KB |
 | [Bridge and withdrawals](docs/COMPONENTS.md#bridge) | **78%** | 336 of 375 | 374 KB |
-| [Storage and snapshots](docs/COMPONENTS.md#storage) | **77%** | 111 of 138 | 104 KB |
 | [Network transport](docs/COMPONENTS.md#transport) | **73%** | 224 of 249 | 169 KB |
 | [Foundation utilities](docs/COMPONENTS.md#foundation) | **70%** | 5,678 of 6,512 | 6,099 KB |
 | [DEX registry](docs/COMPONENTS.md#dex-registry) | **70%** | 605 of 726 | 935 KB |
