@@ -1,0 +1,79 @@
+f8e2b70e99e9e2b5bdc54a708a27101418e5b8e7179a2bc1f5db7c71d265cd81  research/work-items/RE-001-node115-foundation-smallmap-content-wave5/small_map/src/build.rs
+b8718636fefd42c1ac04b68e2f7f51b68c7a5a761b720f248b6467f94663deb4  research/work-items/RE-001-node115-foundation-smallmap-content-wave5/small_map/src/lib.rs
+72764307df9ba304aa1a733d8606e6a48e33aeb51d4c24f9d521c95f92705c81  research/work-items/RE-001-node115-spot-orders-27f5810/Cargo.lock
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+3.12.3 pyelftools 0.33
+node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+0x280cc80 0x280ce15 calls 0x2da38a0
+0x280cc80 0x280cd7f calls 0x2650600
+0x280cc80 0x280ce80 calls 0x2326710
+0x2814ea0 0x281501a calls 0x2da38a0
+0x2814ea0 0x2814f68 calls 0x1ba1e80
+0x2814ea0 0x2815072 calls 0x2326710
+0x27e9530 0x27e9696 calls 0x2da38a0
+0x27e9530 0x27e95cd calls 0x1ddc190
+0x27e9530 0x27e964b calls 0x2326710
+0x2795c50 0x2795db1 calls 0x2da38a0
+0x2795c50 0x2795cf1 calls 0x1db9bd0
+0x2795c50 0x2795d6f calls 0x2326710
+0x27b8530 0x27b86fa calls 0x2da38a0
+0x27b8530 0x27b8607 calls 0x1adafa0
+0x27b8530 0x27b878c calls 0x2326710
+0x1ddc190 0x1ddc2ac calls 0x1e3e7c0
+0x1ddc190 0x1ddc384 calls 0x1ec6e20
+0x2650600 0x2650668 calls 0x18be120
+0x1ba1e80 0x1ba204e calls 0x1adafa0
+0x1ba1e80 0x1ba2073 calls 0x1ac2c80
+0x27b8530 0x27b8621 calls 0x1ac2c80
+0x1ddc190 0x1ddc3e7 calls 0x247cd40
+0x1ddc190 0x1ddc428 calls 0x24fd080
+0x2326710 0x2326744 calls 0x247cd40
+0x2326710 0x232675a calls 0x24fd080
+0x2da38a0 0x2da39a8 small_map::build::build::<(), alt_state_decode::UniqueKeyState<(), alt_state_decode::CValidator, alt_state_decode::CValidator, ()>>
+b2d056e4b30edcf8c6c490e6786efe41b10cb8d75106a1bd492998c9892e283b d605b28e404720a91f5f702f992b6bfe4f4880b324363f1fbc5dfd9980b8d60d raw 222 outside 220
+FDE 0x11a1cec CFI 420e10420e18410e20440e5083048e038f02025d0e20410e18420e10420e08410e5000 LSDA ff9b2d0126420ced01007f08c70100a4010eb40100b70108c10101bf01310000f0010a820201fa010e00007f0000000000000000
+same source body foundation-unit-row-cleanup b2d056e4b30edcf8c6c490e6786efe41b10cb8d75106a1bd492998c9892e283b
+same source body l1map-unit-rows b2d056e4b30edcf8c6c490e6786efe41b10cb8d75106a1bd492998c9892e283b
+rejected twin 0x3cbfd70 [('0x4a', '0x456b4a0'), ('0x83', '0x3da63d0'), ('0xbb', '0x3d01b90'), ('0xf6', '0x3d034e0')]
+rejected twin 0x4dbd600 [('0x4a', '0x58076c0'), ('0x83', '0x5b4de30'), ('0xbb', '0x4df1640'), ('0xf6', '0x4df2600')]
+74 4 -4 -9253822 0x24d0530
+local 0x24d0530 {'source': '2ca4335402eac42e59b0580302a9a177dd29ecf8b1adbdf6c83eb8fe91e3cd86', 'target': '7e70d22ef59099622e5adb01ea467626b4c78229ced49670f6b4bd8fcfd5015a', 'compiled': 362, 'linked': 362, 'raw': 336, 'fields': 8, 'outside': 330, 'differences': [], 'operands': {'got-external': 3, 'got-function': 3, 'function': 1, 'plt-or-data': 1}, 'bad': [], 'status': 'qualified'}
+linked 0x24d0530 {'source': '2ca4335402eac42e59b0580302a9a177dd29ecf8b1adbdf6c83eb8fe91e3cd86', 'target': '7e70d22ef59099622e5adb01ea467626b4c78229ced49670f6b4bd8fcfd5015a', 'compiled': 362, 'linked': 362, 'raw': 336, 'fields': 8, 'outside': 330, 'differences': [], 'operands': {'got-external': 3, 'got-function': 3, 'function': 1, 'plt-or-data': 1}, 'bad': [], 'status': 'qualified', 'unwind': {'fde': 17925412, 'cie': 17028612, 'start': 38602032, 'end': 38602394, 'lsda': 2236748, 'lsda_hex': 'ffff0110009b0200009b020ed50200a902410000', 'cfi_hex': '420e10420e18420e20420e28410e30440e5083068c058d048e038f02033e010e30410e28420e20420e18420e10420e08410e50', 'extra_source_nops': 0}} 0x64df508 0x64df508 0x64df568 0x64df588 0x64df498 0x64df4a0 0x248a140 0x63f0a50
+nested 0x248a140 {'source': '93164b7b2f8d029edb0ac7d03d03dd57580f2aeae3c8a9992fe7c01bd13e7a7e', 'target': 'c7a354e98d8eacd5ada92decca8491a63713e3bb23ffc7c1c4d78c130771fd02', 'compiled': 139, 'linked': 139, 'raw': 131, 'fields': 2, 'outside': 131, 'differences': [], 'operands': {'got-external': 2}, 'bad': [], 'status': 'qualified'}
+131 4 -4 -10998295 0x2326710
+local 0x2326710 {'source': 'd9238e1df2bb76af03c66ae687fbc6e1d769bcdf30f71e6c11da279886d34e32', 'target': '8881c7682b41a91f5fea6ca30a7d5510804802a10293051f9f55694300379110', 'compiled': 196, 'linked': 196, 'raw': 170, 'fields': 7, 'outside': 168, 'differences': [], 'operands': {'got-function': 3, 'function': 3, 'plt-or-data': 1}, 'bad': [], 'status': 'qualified'}
+linked 0x2326710 {'source': 'd9238e1df2bb76af03c66ae687fbc6e1d769bcdf30f71e6c11da279886d34e32', 'target': '8881c7682b41a91f5fea6ca30a7d5510804802a10293051f9f55694300379110', 'compiled': 196, 'linked': 196, 'raw': 170, 'fields': 7, 'outside': 168, 'differences': [], 'operands': {'got-function': 3, 'function': 3, 'plt-or-data': 1}, 'bad': [], 'status': 'qualified', 'unwind': {'fde': 17793264, 'cie': 17028612, 'start': 36857616, 'end': 36857812, 'lsda': 2162192, 'lsda_hex': 'ff9b1d011834058f0100470872004f560000a5010cbe0101b1011300007f000000000000', 'cfi_hex': '420e10420e18420e20410e28410e3083058c048e038f0202620e28410e20420e18420e10420e08410e3000', 'extra_source_nops': 0}} 0x64df4a0 0x247cd40 0x24fd080 0x64df4a0 0x2304f60 0x63f0a50 0x64df4c0
+nested 0x2304f60 {'source': '52c69b94c2694e768497c19f7bd90d376631693849afad5550927fc3b5c516c0', 'target': 'c2c483c30a2d66dde093e26b3602a3ea85d6147001f1d53526dd87a771ced85a', 'compiled': 108, 'linked': 108, 'raw': 90, 'fields': 5, 'outside': 88, 'differences': [], 'operands': {'function': 2, 'got-function': 2, 'plt-or-data': 1}, 'bad': [], 'status': 'qualified'}
+158 9 -4 57916254 0x64df4a0
+174 9 -4 57952734 0x64e8330
+local 0x3702550 {'source': '00aa82d3457d2473c07bc8d535c43638864caaeb18d60364520a3abb0d81f4cd', 'target': '2c003c4c51f03719f2437f09af0e9cc9e27c9f9b152ab23e73e21b5a27f765db', 'compiled': 328, 'linked': 322, 'status': 'length'}
+linked 0x3702550 {'source': 'cf62e764439fc258419bc78eb755eb69eaed0c169556134128e184d1fa180846', 'target': '2c003c4c51f03719f2437f09af0e9cc9e27c9f9b152ab23e73e21b5a27f765db', 'compiled': 322, 'linked': 322, 'raw': 280, 'fields': 11, 'outside': 278, 'differences': [], 'operands': {'got-function': 6, 'function': 3, 'plt-or-data': 2}, 'bad': [], 'status': 'qualified', 'unwind': {'fde': 18867240, 'cie': 17028612, 'start': 57681232, 'end': 57681554, 'lsda': 2882956, 'lsda_hex': 'ff9b25012100b9010000b9010ba30200ca0108850200d2015a0000ac0208bc0201b4020e00007f0000000000', 'cfi_hex': '410e10420e18420e20420e28420e30410e38470eb8204c0ed02083078c068d058e048f03860202cf0e38410e30420e28420e20420e18420e10410e08410ed020000000', 'extra_source_nops': 0}} 0x64df498 0x64df480 0x3eb96f0 0x3da63d0 0x64df4a0 0x64df498 0x64df4a0 0x63f0a50 0x36d6e30 0x63f0a50 0x64df4c0
+nested 0x3eb96f0 {'source': '6c4e283527183ce1b023c11c9e54e94c784dfd65fc554b9942a4ad3321c926e7', 'target': '64c10dce972ce81c59764e378480e843dc5fa897a5738d582162db34cc36adcd', 'compiled': 1180, 'linked': 1180, 'raw': 1152, 'fields': 7, 'outside': 1152, 'differences': [], 'operands': {'got-function': 4, 'got-external': 3}, 'bad': [], 'status': 'qualified'}
+nested 0x3da63d0 {'source': 'd9238e1df2bb76af03c66ae687fbc6e1d769bcdf30f71e6c11da279886d34e32', 'target': 'cab7e0182c553d6fd4adb6333448a9c16da54597063ffc261f0b0c53cef80cd8', 'compiled': 196, 'linked': 276, 'status': 'length'}
+187 4 -4 302529 0x2ded720
+local 0x2ded720 {'source': '4edf517c5f40d2269bfea92ca85c28d435b0d54ea8cde945a25a828c922e766f', 'target': 'f1026f0bec76513eba239ad3a14ba24e8fc3b0ccee123e1bd3d75beddc24ab92', 'compiled': 94, 'linked': 94, 'raw': 78, 'fields': 4, 'outside': 78, 'differences': [], 'operands': {'function': 1, 'got-function': 2, 'plt-or-data': 1}, 'bad': [], 'status': 'qualified'}
+linked 0x2ded720 {'source': '4edf517c5f40d2269bfea92ca85c28d435b0d54ea8cde945a25a828c922e766f', 'target': 'f1026f0bec76513eba239ad3a14ba24e8fc3b0ccee123e1bd3d75beddc24ab92', 'compiled': 94, 'linked': 94, 'raw': 78, 'fields': 4, 'outside': 78, 'differences': [], 'operands': {'function': 1, 'got-function': 2, 'plt-or-data': 1}, 'bad': [], 'status': 'qualified', 'unwind': {'fde': 18532772, 'cie': 17028612, 'start': 48158496, 'end': 48158590, 'lsda': 2641456, 'lsda_hex': 'ffff0108070537000c520000', 'cfi_hex': '420e10410e18410e2083038e02620e18410e10420e08460e20440e18410e10420e08410e200000', 'extra_source_nops': 0}} 0x2326710 0x64df4a0 0x64df4a0 0x63f0a50
+195 9 -4 57916249 0x64df4c0
+225 9 -4 57916187 0x64df4a0
+233 4 -4 56938691 0x63f0a50
+246 4 -4 310454 0x2def650
+local 0x2def650 {'source': '2a2e54d7be45e2c8c3e858cb1bf9f3f7a6285639d7ef7a0721c3e6d1d322b366', 'target': 'b6025a53998aea5575ffa892dd2cd830d915bf42468199407e587d6f3607a826', 'compiled': 205, 'linked': 205, 'raw': 177, 'fields': 7, 'outside': 177, 'differences': [], 'operands': {'function': 3, 'got-function': 3, 'plt-or-data': 1}, 'bad': [], 'status': 'qualified'}
+linked 0x2def650 {'source': '2a2e54d7be45e2c8c3e858cb1bf9f3f7a6285639d7ef7a0721c3e6d1d322b366', 'target': 'b6025a53998aea5575ffa892dd2cd830d915bf42468199407e587d6f3607a826', 'compiled': 205, 'linked': 205, 'raw': 177, 'fields': 7, 'outside': 177, 'differences': [], 'operands': {'function': 3, 'got-function': 3, 'plt-or-data': 1}, 'bad': [], 'status': 'qualified', 'unwind': {'fde': 18535600, 'cie': 17028612, 'start': 48166480, 'end': 48166685, 'lsda': 2642264, 'lsda_hex': 'ff9b19011555059901005a0b9401009c010bc70101a7012600007f0000000000', 'cfi_hex': '420e10420e18420e20410e28410e3083058c048e038f0202730e28410e20420e18420e10420e08460e30440e28410e20420e18420e10420e08410e30000000', 'extra_source_nops': 4}} 0x24af0b0 0x24af0b0 0x64df4a0 0x24af0b0 0x64df4a0 0x63f0a50 0x64df4c0
+nested 0x24af0b0 {'source': 'd4d6ce74995dab0b5b68160b0e3138c4f1e06117c941c8b49c697ff98498b07e', 'target': '18a916aa4b5a66bc1c8eb24c2e214b02b827aca7efc7b08816707f8bba309e4f', 'compiled': 180, 'linked': 180, 'raw': 153, 'fields': 7, 'outside': 152, 'differences': [], 'operands': {'got-function': 3, 'function': 3, 'plt-or-data': 1}, 'bad': [], 'status': 'qualified'}
+nested 0x24af0b0 {'source': 'd4d6ce74995dab0b5b68160b0e3138c4f1e06117c941c8b49c697ff98498b07e', 'target': '18a916aa4b5a66bc1c8eb24c2e214b02b827aca7efc7b08816707f8bba309e4f', 'compiled': 180, 'linked': 180, 'raw': 153, 'fields': 7, 'outside': 152, 'differences': [], 'operands': {'got-function': 3, 'function': 3, 'plt-or-data': 1}, 'bad': [], 'status': 'qualified'}
+nested 0x24af0b0 {'source': 'd4d6ce74995dab0b5b68160b0e3138c4f1e06117c941c8b49c697ff98498b07e', 'target': '18a916aa4b5a66bc1c8eb24c2e214b02b827aca7efc7b08816707f8bba309e4f', 'compiled': 180, 'linked': 180, 'raw': 153, 'fields': 7, 'outside': 152, 'differences': [], 'operands': {'got-function': 3, 'function': 3, 'plt-or-data': 1}, 'bad': [], 'status': 'qualified'}
+254 4 -4 56938670 0x63f0a50
+260 9 -4 57916184 0x64df4c0
+qualified only at 0x2da38a0 among 1 264-byte FDEs in [0x2d90000,0x2dc0000)
+rejected two shifts and 264 flips with destination checks
+bodies.bin b2d056e4b30edcf8c6c490e6786efe41b10cb8d75106a1bd492998c9892e283b
+census.json 9863b5cc51b100fd8fbb8b015438b7c06928eaa8adb31fac6bb71672cc3db4f7
+Two builds agree.
+verified 1 windows 264 bytes 222 raw-equal
