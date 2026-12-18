@@ -1,6 +1,6 @@
-//! First-party `base` diagnostic, logging, and metadata types whose exact field
-//! layouts and `Debug` formatters are verified to 100.00% relocation-qualified
-//! compiled-byte identity against node #115.
+//! First-party `base` diagnostic, logging, and metadata types from node #115.
+//! The filename slots share the Option formatter at 0x1552510. The
+//! configuration builder checks each for absence before copying its bytes.
 
 /// Internal workspace crate enum (`0x1534270..0x153429f`, 47 B, 13 variants).
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
@@ -68,8 +68,8 @@ pub enum LogLevel {
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct LogSettings {
     pub level: LogLevel,
-    pub err_fln: String,
-    pub stdout_fln: String,
+    pub err_fln: Option<String>,
+    pub stdout_fln: Option<String>,
     pub throttle: bool,
     pub log_to_stdout: bool,
     pub n_overflow_files: u32,
