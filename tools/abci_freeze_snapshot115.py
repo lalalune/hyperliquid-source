@@ -500,6 +500,9 @@ def check_word(n):
 
 def is_periodic(n, c):
     check_word(n)
+    if (type(c['magic']) is not int or type(c['rotated_bits']) is not int
+            or type(c['threshold_exclusive']) is not int):
+        raise ValueError('periodic constants must be exact int')
     x = (n * c['magic']) & MASK64
     k = c['rotated_bits']
     rotated = ((x >> k) | ((x << (64 - k)) & MASK64)) & MASK64
