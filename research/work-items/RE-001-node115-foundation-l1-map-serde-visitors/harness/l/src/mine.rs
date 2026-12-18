@@ -6,10 +6,13 @@ use votes::{KeywordHint, MarginTableId, OutcomeSubDeployerActionVariant, Referen
 use trackers::PerpCoin;
 
 macro_rules! keys { ($($n:ident($t:ty);)*) => { $(#[derive(De, PartialEq, Eq, PartialOrd, Ord)] pub struct $n(pub $t);)* } }
-keys! { BridgeValidator(Hash32); OutcomeDeployer(User); L1TxHash(Hash32); ColdHardVoter(User); Hint(String); UnvalidatedKeyword(UnvalidatedString); Decibps(u64); }
+keys! { BridgeValidator(Hash32); OutcomeDeployer(User); L1TxHash(Hash32); ColdHardVoter(User); UnvalidatedKeyword(UnvalidatedString); Decibps(u64); }
 #[derive(De, PartialEq, Eq, PartialOrd, Ord)] #[serde(rename_all = "camelCase")] pub enum Hip3SubDeployerActionVariant { A, B, C, D, E, F, G, H }
-/// Range of values.
-#[derive(De)] pub struct Range { pub start: f64, pub end: f64 }
+/// Keyword hint of an outcome template, read under the serde name `Hint`.
+#[derive(De)] #[serde(rename_all = "camelCase")] pub enum Hint { DateTime, Date, String, ShortString, HlPerp, UInt, UDecimal }
+/// Hyperliquidity price range of a spot market (field names as in RE-002-node115-serde-family-b).
+#[derive(De)] pub struct Point { pub o: Option<Oid>, #[serde(rename = "p")] pub px: spot_qty::Px }
+#[derive(De)] pub struct Range { pub order_sz: spot_qty::Sz, pub points: Vec<Point> }
 #[derive(De)] pub struct FirewallEntry { pub name: String, pub allowed: bool }
 
 #[derive(De)] #[serde(untagged)] pub enum Either<T> { A(T), B(u64) }
@@ -95,7 +98,7 @@ pub fn run(b: &[u8]) {
     pair::<BridgeValidator, ()>(b);
     pair::<ColdHardVoter, ()>(b);
     pair::<exch::Perp, exch::Annotation>(b);
-    pair::<exch::Spot, Range>(b);
+    pair::<exch::Spot, Option<Range>>(b); content::<exch::Spot, Option<Range>>(b);
     pair::<exch::Spot, records::ReserveAccumulator>(b);
     pair::<OutcomeDeployer, exch::DeployerState>(b);
     pair::<L1TxHash, Proposal>(b);
@@ -118,8 +121,8 @@ pub fn run(b: &[u8]) {
     pair::<User, ValidatorState>(b);
     pair::<User, Decibps>(b);
     pair::<User, Unvalidated<u64>>(b);
-    pair::<Hint, KeywordHint>(b);
-    content::<Hint, KeywordHint>(b);
+    pair::<String, Hint>(b);
+    content::<String, Hint>(b);
     pair::<UnvalidatedKeyword, UnvalidatedString>(b);
     content::<UnvalidatedKeyword, UnvalidatedString>(b);
     pair::<Unvalidated<PerpCoin>, bool>(b);

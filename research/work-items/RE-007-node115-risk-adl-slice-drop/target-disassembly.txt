@@ -1,0 +1,38 @@
+
+artifacts/node/115/hl-node:     file format elf64-x86-64
+
+
+Disassembly of section .text:
+
+0000000003da3bd0 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x1fa4860>:
+ 3da3bd0:	41 56                	push   %r14
+ 3da3bd2:	53                   	push   %rbx
+ 3da3bd3:	50                   	push   %rax
+ 3da3bd4:	4c 8b 77 10          	mov    0x10(%rdi),%r14
+ 3da3bd8:	4d 85 f6             	test   %r14,%r14
+ 3da3bdb:	74 27                	je     3da3c04 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x1fa482c>
+ 3da3bdd:	48 8b 5f 08          	mov    0x8(%rdi),%rbx
+ 3da3be1:	66 66 66 66 66 66 2e 	data16 data16 data16 data16 data16 cs nopw 0x0(%rax,%rax,1)
+ 3da3be8:	0f 1f 84 00 00 00 00 
+ 3da3bef:	00 
+ 3da3bf0:	48 89 df             	mov    %rbx,%rdi
+ 3da3bf3:	e8 28 2e ff ff       	call   3d96a20 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x1fb1a10>
+ 3da3bf8:	48 81 c3 88 02 00 00 	add    $0x288,%rbx
+ 3da3bff:	49 ff ce             	dec    %r14
+ 3da3c02:	75 ec                	jne    3da3bf0 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x1fa4840>
+ 3da3c04:	48 83 c4 08          	add    $0x8,%rsp
+ 3da3c08:	5b                   	pop    %rbx
+ 3da3c09:	41 5e                	pop    %r14
+ 3da3c0b:	c3                   	ret
+
+artifacts/node/115/hl-node:     file format elf64-x86-64
+
+
+Disassembly of section .text:
+
+00000000044713a8 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x18d7088>:
+ 44713a8:	48 89 c3             	mov    %rax,%rbx
+ 44713ab:	48 8d 7c 24 70       	lea    0x70(%rsp),%rdi
+ 44713b0:	e8 1b 28 93 ff       	call   3da3bd0 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x1fa4860>
+ 44713b5:	48 8b 84 24 10 01 00 	mov    0x110(%rsp),%rax
+ 44713bc:	00 
