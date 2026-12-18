@@ -136,8 +136,38 @@ def load_image(data):
     return cpu.Image(data)
 
 
+
+def _exact_word(value, name):
+    """Refuse inexact spellings of a u32 decimal word.
+
+    The binary words are unsigned 32-bit integers. A bool aliases 0/1,
+    a float leaks float arithmetic into the scaled result (or raises a
+    raw TypeError from the shifts), and a negative word yields a
+    negative "u64" the binary cannot produce, so only an exact int in
+    u32 range is a word.
+    """
+    if type(value) is not int or not 0 <= value < 1 << 32:
+        raise cpu.ToolError("%s must be an exact u32 word" % name)
+    return value
+
+
+def _exact_count(value, name):
+    if type(value) is not int or value < 0:
+        raise cpu.ToolError("%s must be an exact non-negative integer" % name)
+    return value
+
+
+def _exact_scaler_args(flags, hi, lo, mid, mode, digits):
+    _exact_word(flags, "flags")
+    _exact_word(hi, "hi")
+    _exact_word(lo, "lo")
+    _exact_word(mid, "mid")
+    _exact_count(mode, "mode")
+    _exact_count(digits, "digits")
+
 def run_scaler(image, flags, hi, lo, mid, mode, digits, stats=None, first_bad=None):
     """Execute 0x421e9d0 once: returns (outcome, touches, steps, reached addresses)."""
+    _exact_scaler_args(flags, hi, lo, mid, mode, digits)
     m = Machine(image)
     m.pending, m.touches, m.first_bad = {}, 0, first_bad if first_bad is not None else {}
     m.stats = stats if stats is not None else {k: [0, 0] for k in KINDS}
@@ -164,6 +194,8 @@ def run_scaler(image, flags, hi, lo, mid, mode, digits, stats=None, first_bad=No
 # Decimal helpers and the models of the five helper bodies.
 # ---------------------------------------------------------------------------
 def parts(raw):
+    if type(raw) is not bytes or len(raw) != 16:
+        raise cpu.ToolError("decimal record must be exact 16 bytes")
     flags, hi, lo, mid = struct.unpack("<IIII", raw)
     return flags >> 31, flags >> 16 & 0xff, hi << 64 | mid << 32 | lo
 
@@ -174,10 +206,20 @@ def canon(raw):
 
 
 def pack(neg, scale, mag):
+    if type(neg) is not int or neg not in (0, 1):
+        raise cpu.ToolError("decimal sign must be an exact 0 or 1")
+    if type(scale) is not int or not 0 <= scale <= 0xff:
+        raise cpu.ToolError("decimal scale must be an exact byte")
+    if type(mag) is not int or not 0 <= mag < M96:
+        raise cpu.ToolError("decimal magnitude must be an exact u96")
     return struct.pack("<IIII", neg << 31 | scale << 16, mag >> 64, mag & 0xffffffff, mag >> 32 & 0xffffffff)
 
 
 def half_even(q, r, t):
+    _exact_count(q, "quotient")
+    _exact_count(r, "remainder")
+    if type(t) is not int or t < 1:
+        raise cpu.ToolError("divisor must be an exact positive integer")
     return q + (1 if 2 * r > t or (2 * r == t and q & 1) else 0)
 
 
@@ -239,6 +281,9 @@ def model_cmp(a, b):
 # ---------------------------------------------------------------------------
 def spec_scaler(flags, hi, lo, mid, mode, digits, mut=()):
     """Return (outcome, touches)."""
+    _exact_scaler_args(flags, hi, lo, mid, mode, digits)
+    if type(mut) is not tuple or any(type(item) is not str for item in mut):
+        raise cpu.ToolError("mutations must be an exact tuple of names")
     max_digits = 20 if "digits_20" in mut else 18 if "digits_18" in mut else 19
     if digits > max_digits:
         return ("err",), 0
@@ -510,12 +555,11 @@ def byte_detected(bad, bat):
 
 
 def check_args(flags, hi, lo, mid, mode, digits):
-    for word in (flags, hi, lo, mid):
-        if not 0 <= word < 1 << 32:
-            raise cpu.ToolError("decimal word outside u32")
-    for byte in (mode, digits):
-        if not 0 <= byte < 256:
-            raise cpu.ToolError("byte argument outside u8")
+    for name, word in (("flags", flags), ("hi", hi), ("lo", lo), ("mid", mid)):
+        _exact_word(word, name)
+    for name, byte in (("mode", mode), ("digits", digits)):
+        if type(byte) is not int or not 0 <= byte < 256:
+            raise cpu.ToolError("%s must be an exact byte" % name)
     if flags & 0x7f00ffff or flags >> 16 & 0xff > 28:
         raise cpu.ToolError("decimal flags outside the valid layout")
 
