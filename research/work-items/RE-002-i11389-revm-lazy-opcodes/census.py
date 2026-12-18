@@ -176,6 +176,9 @@ def generate(image, builds):
         out.append(dict(symbol=m["symbol"], offset=len(blob), length=len(m["body"]), body_sha256=digest(m["body"]),
                         relocations=plain(m["fields"])))
         blob += m["body"]
+    for record in records:
+        model = out[record["model"]]
+        record.update(source_offset=model["offset"], source_body_sha256=model["body_sha256"])
     return bytes(blob), dict(target_sha256=SHA, tables=["%x" % t for t in TABLES], models=out, records=records,
                              rejected_same_length_bodies=controls)
 
@@ -206,6 +209,8 @@ def check(image, blob, doc):
     seen = set()
     for r in doc["records"]:
         m, at = doc["models"][r["model"]], "%x" % r["start"]
+        require(r["source_offset"] == m["offset"] and r["source_body_sha256"] == m["body_sha256"],
+                "source binding " + at)
         body = blob[m["offset"]:m["offset"] + m["length"]]
         require(image.fdes.get(r["start"]) == r["end"] == r["start"] + len(body), "extent " + at)
         code = image.read(r["start"], r["end"])
