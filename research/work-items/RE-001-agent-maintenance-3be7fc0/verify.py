@@ -118,7 +118,7 @@ def local_writer(img, symbols, sym, kind, add, y):
     return writer
 
 
-def analyse(node, path):
+def analyse(node, path, *, exact_unwind=False):
     records, _, text = family.analyse(node, path)
     img = Image(path)
     symbols = img.elf.get_section_by_name(".symtab")
@@ -197,9 +197,13 @@ def analyse(node, path):
                   rejected=controls(a, START, fields, "target") +
                   controls(b, source[START], fields, "source"))
     t, p = result["target_fde"], result["source_fde"]
-    require(bytes.fromhex(t["fde_hex"])[21:] + bytes(4) == bytes.fromhex(p["fde_hex"])[21:],
-            "CFA program or trailing nops")
-    require(t["lsda_hex"] != p["lsda_hex"], "reassess exception table")
+    if exact_unwind:
+        require(t["fde_hex"][42:] == p["fde_hex"][42:] and t["lsda_hex"] == p["lsda_hex"],
+                "exact CFA and LSDA")
+    else:
+        require(bytes.fromhex(t["fde_hex"])[21:] + bytes(4) == bytes.fromhex(p["fde_hex"])[21:],
+                "CFA program or trailing nops")
+        require(t["lsda_hex"] != p["lsda_hex"], "reassess exception table")
     result["retains"] = [
         dict(start=r["start"], linked=r["source_fde"]["start"], comparison=r["comparison"],
              loop=r["nested"]["start"], loop_comparison=r["nested"]["comparison"])

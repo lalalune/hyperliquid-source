@@ -15,6 +15,7 @@ from byte_progress import compare, digest, require
 SHA = "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
 SCHEDULE = "531ccaf51d6dddc19ba87fa702017230b7b35427dbe6c6c5bb676c03ca908f8e"
 DEFER = "bd594471a0a17917a9b13c806285cd5c5964504a6797446eb7cc9fd4c7003d3f"
+IMPLICIT = "2501041f1fde7ee9c26a8d72960892412763735c3d670fdd273922928eadb342"
 filt = m.family.parent
 # Size, LSDA call-site table length (zero for no LSDA), Rust symbol fragment.
 BODIES = {
@@ -177,7 +178,7 @@ def analyse(node, path, growth=False, *, range_caller=None):
         t, left = unwind(node, x, n, length, 0x5cad7b0)
         p, right = unwind(img, y, n, length, personality)
         padding = (filt.FILTER, filt.FOLD) if range_caller is None else (filt.FILTER, 0x34bd400)
-        if range_caller is not None and parent["text_sha256"] in (SCHEDULE, DEFER):
+        if range_caller is not None and parent["text_sha256"] in (SCHEDULE, DEFER, IMPLICIT):
             padding = (filt.FILTER, filt.FOLD, 0x34bd400)
         if x in padding:
             # Four extra DW_CFA_nop bytes at the end of the source FDE.
