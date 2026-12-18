@@ -1,0 +1,385 @@
+RE-001 #3906 Linux x86-64 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 3.12.3 capstone 5.0.7 pyelftools 0.33
+rustc +1.95.0 -Vv
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+RELATIVE 0x64df4a0 0x635de30
+RELATIVE 0x64df4c0 0x1680cab
+RELATIVE 0x64e8328 0x36fab00
+RELATIVE 0x64df588 0x635a7a0
+RELATIVE 0x64df498 0x141e264
+RELATIVE 0x64efa28 0x5cad7b0
+RELATIVE 0x64df490 0x141e251
+RELATIVE 0x64df480 0x6355830
+RELATIVE 0x64e5240 0x36f9330
+rustc +1.95.0 --edition=2024 --target=x86_64-unknown-linux-gnu -Copt-level=3 -Coverflow-checks=on -Ccodegen-units=16 --out-dir work/tmpyis_y_mn/first -Csymbol-mangling-version=v0 --crate-type=lib -Clinker-plugin-lto research/work-items/RE-001-node115-l1map-paired-maps/rows.rs
+rustc +1.95.0 --edition=2024 --target=x86_64-unknown-linux-gnu -Copt-level=3 -Coverflow-checks=on -Ccodegen-units=16 --out-dir work/tmpyis_y_mn/first -Csymbol-mangling-version=v0 --crate-type=cdylib -Clto=thin -Csave-temps --extern rows=work/tmpyis_y_mn/first/librows.rlib research/work-items/RE-001-node115-l1map-composite-rows/driver.rs
+rustc +1.95.0 --edition=2024 --target=x86_64-unknown-linux-gnu -Copt-level=3 -Coverflow-checks=on -Ccodegen-units=16 --out-dir work/tmpyis_y_mn/first -Csymbol-mangling-version=v0 --test research/work-items/RE-001-node115-l1map-paired-maps/rows.rs
+work/tmpyis_y_mn/first/rows --test-threads=1
+
+running 4 tests
+test l1_map::tests::lazy_insert_reads_the_input_only_on_a_miss ... ok
+test l1_map::tests::small_and_large_entry_operations_match ... ok
+test tests::keys_and_cleanup ... ok
+test tests::two_niches ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+caller 0x59c9420 0x59c9724 e877073fff -> 0x4db9ea0
+caller 0x597b7d0 0x597bafe e89de343ff -> 0x4db9ea0
+caller 0x59c39e0 0x59c3cce e8cd613fff -> 0x4db9ea0
+0x4db9ea0 source/target 529 529 raw 480
+  0x4db9f30 e8fbbcd600 drop_in_placeTyT -> 0x5b25c30
+  0x4db9f6b e8e0443a00 from_iter -> 0x515e450
+  0x4db9f95 ff1505557201 _rjem_sdallocx -> 0x64df4a0
+  0x4db9fbc e8ef21a500 shrink_to -> 0x580c1b0
+  0x4dba017 e874096300 insertion_sort_shift_left -> 0x53ea990
+  0x4dba02c ff15f6e27201 driftsort_main -> 0x64e8328
+  0x4dba03d e88ec60200 3vec3Vec -> 0x4de66d0
+  0x4dba044 ff1576547201 panic_in_cleanup -> 0x64df4c0
+  0x4dba052 e829070300 8VecDeque -> 0x4dea780
+  0x4dba059 ff1561547201 panic_in_cleanup -> 0x64df4c0
+  0x4dba07f e8acbbd600 drop_in_placeTyT -> 0x5b25c30
+  0x4dba09d ff15fd537201 _rjem_sdallocx -> 0x64df4a0
+  0x4dba0a6 e8a5696301 _Unwind_Resume -> 0x63f0a50
+  0x4dba0ab ff150f547201 panic_in_cleanup -> 0x64df4c0
+CFI equal, FDE lengths 84 84 LSDA ff9b35012f900105bf030095018001000095020caa03008103119703009a0308a40301ad030ab90301d5030f8b0401e4032d00007f00000000000000
+  outside fields equal 473 rejected short, long and 529 bit flips
+0x5b25c30 source/target 362 362 raw 338
+  0x5b25c92 ff1508989b00 _rjem_sdallocx -> 0x64df4a0
+  0x5b25cc6 e865b16bff dying_next -> 0x51e0e30
+  0x5b25d40 ff255a979b00 _rjem_sdallocx -> 0x64df4a0
+  0x5b25d66 e8a5dc6bff dying_next -> 0x51e3a10
+  0x5b25d87 e8e46cfeff 5L1Map -> 0x5b0ca70
+  0x5b25d8f e8bcac8c00 _Unwind_Resume -> 0x63f0a50
+  0x5b25d94 ff1526979b00 panic_in_cleanup -> 0x64df4c0
+CFI equal, FDE lengths 76 76 LSDA ff9b1d011790010bcd02009b01b9010000d40208e40201dc020e00007f00000000000000
+  outside fields equal 334 rejected short, long and 362 bit flips
+0x51e0e30 source/target 938 938 raw 148
+0x51e3a10 source/target 958 938 raw None
+0x5b0ca70 source/target 171 171 raw 164
+  0x5b0cad0 ff25ca299d00 _rjem_sdallocx -> 0x64df4a0
+  0x5b0cb06 e8056f6dff dying_next -> 0x51e3a10
+CFI equal, FDE lengths 56 56 LSDA absent
+  outside fields equal 163 rejected short, long and 171 bit flips
+0x515e450 source/target 411 411 raw 367
+  0x515e466 e885e69700 spec_from_iter -> 0x5adcaf0
+  0x515e4a6 ff15d40f3801 _rjem_malloc -> 0x64df480
+  0x515e528 e8b3a5b9ff 6append -> 0x4cf8ae0
+  0x515e567 ff15330f3801 _rjem_sdallocx -> 0x64df4a0
+  0x515e58f e8fcc32800 insertion_sort_shift_left -> 0x53ea990
+CFI equal, FDE lengths 80 80 LSDA absent
+  0x515e5a3 ff15e70e3801 handle_alloc_error -> 0x64df490
+  0x515e5b0 ff158a6c3801 driftsort_main -> 0x64e5240
+  0x515e5c3 e8c8030500 3vec3Vec -> 0x51ae990
+  0x515e5ca ff15f00e3801 panic_in_cleanup -> 0x64df4c0
+  0x515e5d8 e8b3030500 3vec3Vec -> 0x51ae990
+  0x515e5e0 e86b242901 _Unwind_Resume -> 0x63f0a50
+  0x515e5e5 ff15d50e3801 panic_in_cleanup -> 0x64df4c0
+CFI equal, FDE lengths 68 68 LSDA ff9b29012200c9020000c90210800300db020beb0200ee020afa020183030a9503018d030e00007f0000000000000000
+  outside fields equal 363 rejected short, long and 411 bit flips
+0x5adcaf0 source/target 376 376 raw 346
+  0x5adcba2 e89975efff 8IntoIter -> 0x59d4140
+  0x5adcbdc ff158629a000 memmove -> 0x64df568
+  0x5adcc13 e8f86de8ff do_reserve -> 0x5963a10
+  0x5adcc2f ff15d328a000 memcpy -> 0x64df508
+  0x5adcc40 e8fb74efff 8IntoIter -> 0x59d4140
+  0x5adcc47 ff157328a000 panic_in_cleanup -> 0x64df4c0
+  0x5adcc55 e8d6d10200 3vec3Vec -> 0x5b09e30
+  0x5adcc5d e8ee3d9100 _Unwind_Resume -> 0x63f0a50
+  0x5adcc62 ff155828a000 panic_in_cleanup -> 0x64df4c0
+CFI equal, FDE lengths 72 72 LSDA ff9b2d0127ad010add0200b7015700008e021aca0200a802250000cd0208d70201e0020af20201ea020e00007f00000000000000
+  outside fields equal 340 rejected short, long and 376 bit flips
+0x59d4140 source/target 194 194 raw 174
+  0x59d4180 e80b36f8ff drop_in_placeTyT -> 0x5957790
+  0x59d41a8 ff25f2b2b000 _rjem_sdallocx -> 0x64df4a0
+  0x59d41cf e8bc35f8ff drop_in_placeTyT -> 0x5957790
+  0x59d41ee ff15acb2b000 _rjem_sdallocx -> 0x64df4a0
+  0x59d41f7 e854c8a100 _Unwind_Resume -> 0x63f0a50
+  0x59d41fc ff15beb2b000 panic_in_cleanup -> 0x64df4c0
+CFI equal, FDE lengths 88 84 LSDA ff9b15010f4005780085010fbc010194012e00007f00000000000000
+  outside fields equal 170 rejected short, long and 194 bit flips
+0x5957790 source/target 362 362 raw 99
+0x5963a10 source/target 142 142 raw 132
+  0x5963a21 ff1571bab700 handle_error -> 0x64df498
+  0x5963a6f e8dcfbffff finish_grow -> 0x5963650
+  0x5963a98 ff15fab9b700 handle_error -> 0x64df498
+CFI equal, FDE lengths 44 44 LSDA absent
+  outside fields equal 130 rejected short, long and 142 bit flips
+0x5963650 source/target 252 233 raw None
+0x5b09e30 source/target 194 194 raw 176
+  0x5b09e60 e8cbbd0100 drop_in_placeTyT -> 0x5b25c30
+  0x5b09e8c ff250e569d00 _rjem_sdallocx -> 0x64df4a0
+  0x5b09ec0 e86bbd0100 drop_in_placeTyT -> 0x5b25c30
+  0x5b09ede ff15bc559d00 _rjem_sdallocx -> 0x64df4a0
+  0x5b09ee7 e8646b8e00 _Unwind_Resume -> 0x63f0a50
+  0x5b09eec ff15ce559d00 panic_in_cleanup -> 0x64df4c0
+CFI equal, FDE lengths 104 104 LSDA ff9b15010f30057100850110bc010195012d00007f00000000000000
+  outside fields equal 170 rejected short, long and 194 bit flips
+0x4cf8ae0 source/target 4790 3024 raw None
+0x53ea990 source/target 256 256 raw 252
+  0x53ea9d4 488b2d2d4b0f01 memcpy -> 0x64df508
+CFI equal, FDE lengths 80 80 LSDA absent
+  outside fields equal 252 rejected short, long and 256 bit flips
+0x36f9330 source/target 238 258 raw None
+0x51ae990 source/target 194 194 raw 172
+  0x51ae9c0 e86b729700 drop_in_placeTyT -> 0x5b25c30
+  0x51ae9ec ff25ae0a3301 _rjem_sdallocx -> 0x64df4a0
+  0x51aea20 e80b729700 drop_in_placeTyT -> 0x5b25c30
+  0x51aea3e ff155c0a3301 _rjem_sdallocx -> 0x64df4a0
+  0x51aea47 e804202401 _Unwind_Resume -> 0x63f0a50
+  0x51aea4c ff156e0a3301 panic_in_cleanup -> 0x64df4c0
+CFI equal, FDE lengths 104 104 LSDA ff9b15010f30057100850110bc010195012d00007f00000000000000
+  outside fields equal 170 rejected short, long and 194 bit flips
+0x580c1b0 source/target 354 354 raw 329
+  0x580c218 ff15ea32cd00 memcpy -> 0x64df508
+  0x580c24c ff15b632cd00 memcpy -> 0x64df508
+  0x580c28d ff15d532cd00 memmove -> 0x64df568
+  0x580c2b9 ff15c932cd00 _rjem_realloc -> 0x64df588
+  0x580c2cc ff15c631cd00 handle_error -> 0x64df498
+  0x580c2dd ff15bd31cd00 _rjem_sdallocx -> 0x64df4a0
+  0x580c305 e8b63afbff 5Guard -> 0x57bfdc0
+  0x580c30d e83e47be00 _Unwind_Resume -> 0x63f0a50
+CFI equal, FDE lengths 72 72 LSDA ffff0110009402000094020ecd0200a202400000
+  outside fields equal 322 rejected short, long and 354 bit flips
+0x57bfdc0 source/target 143 143 raw 137
+  0x57bfe1f ff1543f7d100 memmove -> 0x64df568
+  0x57bfe49 ff25b9f6d100 memcpy -> 0x64df508
+CFI equal, FDE lengths 52 52 LSDA absent
+  outside fields equal 135 rejected short, long and 143 bit flips
+0x36fab00 source/target 238 258 raw None
+0x4de66d0 source/target 194 194 raw 172
+  0x4de6700 e82bf5d300 drop_in_placeTyT -> 0x5b25c30
+  0x4de672c ff256e8d6f01 _rjem_sdallocx -> 0x64df4a0
+  0x4de6760 e8cbf4d300 drop_in_placeTyT -> 0x5b25c30
+  0x4de677e ff151c8d6f01 _rjem_sdallocx -> 0x64df4a0
+  0x4de6787 e8c4a26001 _Unwind_Resume -> 0x63f0a50
+  0x4de678c ff152e8d6f01 panic_in_cleanup -> 0x64df4c0
+CFI equal, FDE lengths 104 104 LSDA ff9b15010f30057100850110bc010195012d00007f00000000000000
+  outside fields equal 170 rejected short, long and 194 bit flips
+0x4dea780 source/target 92 92 raw 77
+  0x4dea787 e89414a700 8VecDeque -> 0x585bc20
+  0x4dea7a8 ff25f24c6f01 _rjem_sdallocx -> 0x64df4a0
+  0x4dea7ce ff15cc4c6f01 _rjem_sdallocx -> 0x64df4a0
+  0x4dea7d7 e874626001 _Unwind_Resume -> 0x63f0a50
+CFI equal, FDE lengths 60 60 LSDA ffff0108070536000c500000
+  outside fields equal 76 rejected short, long and 92 bit flips
+0x585bc20 source/target 281 281 raw 249
+  0x585bc90 e86b90f8ff drop_in_placeTyT -> 0x57e4d00
+  0x585bcb0 e84b90f8ff drop_in_placeTyT -> 0x57e4d00
+  0x585bcdf e81c90f8ff drop_in_placeTyT -> 0x57e4d00
+  0x585bce9 ff15d137c800 panic_in_cleanup -> 0x64df4c0
+  0x585bd10 e8eb8ff8ff drop_in_placeTyT -> 0x57e4d00
+  0x585bd20 e8eb03f8ff drop_in_placeINtNv -> 0x57dc110
+  0x585bd28 e8234db900 _Unwind_Resume -> 0x63f0a50
+  0x585bd2d ff158d37c800 panic_in_cleanup -> 0x64df4c0
+  0x585bd33 ff158737c800 panic_in_cleanup -> 0x64df4c0
+CFI equal, FDE lengths 84 80 LSDA ff9b2901227005cf0100900105a90100b5010fc90101e50110930201fa010b8d020185021400007f0000000000000000
+  outside fields equal 245 rejected short, long and 281 bit flips
+0x57e4d00 source/target 362 362 raw 338
+  0x57e4d62 ff1538a7cf00 _rjem_sdallocx -> 0x64df4a0
+  0x57e4d96 e895c09fff dying_next -> 0x51e0e30
+  0x57e4e10 ff258aa6cf00 _rjem_sdallocx -> 0x64df4a0
+  0x57e4e36 e8d5eb9fff dying_next -> 0x51e3a10
+  0x57e4e57 e8142effff 5L1Map -> 0x57d7c70
+  0x57e4e5f e8ecbbc000 _Unwind_Resume -> 0x63f0a50
+  0x57e4e64 ff1556a6cf00 panic_in_cleanup -> 0x64df4c0
+CFI equal, FDE lengths 76 76 LSDA ff9b1d011790010bcd02009b01b9010000d40208e40201dc020e00007f00000000000000
+  outside fields equal 334 rejected short, long and 362 bit flips
+0x57d7c70 source/target 171 171 raw 164
+  0x57d7cd0 ff25ca77d000 _rjem_sdallocx -> 0x64df4a0
+  0x57d7d06 e805bda0ff dying_next -> 0x51e3a10
+CFI equal, FDE lengths 56 56 LSDA absent
+  outside fields equal 163 rejected short, long and 171 bit flips
+0x57dc110 source/target 103 103 raw 93
+  0x57dc130 e8cb8b0000 drop_in_placeTyT -> 0x57e4d00
+  0x57dc15f e89c8b0000 drop_in_placeTyT -> 0x57e4d00
+  0x57dc16c e8df48c100 _Unwind_Resume -> 0x63f0a50
+  0x57dc171 ff154933d000 panic_in_cleanup -> 0x64df4c0
+CFI equal, FDE lengths 64 64 LSDA ff9b11010c20053600450f6101541300007f000000000000
+  outside fields equal 87 rejected short, long and 103 bit flips
+rustc +1.95.0 --edition=2024 --target=x86_64-unknown-linux-gnu -Copt-level=3 -Coverflow-checks=on -Ccodegen-units=16 --out-dir work/tmpyis_y_mn/second -Csymbol-mangling-version=v0 --crate-type=lib -Clinker-plugin-lto research/work-items/RE-001-node115-l1map-paired-maps/rows.rs
+rustc +1.95.0 --edition=2024 --target=x86_64-unknown-linux-gnu -Copt-level=3 -Coverflow-checks=on -Ccodegen-units=16 --out-dir work/tmpyis_y_mn/second -Csymbol-mangling-version=v0 --crate-type=cdylib -Clto=thin -Csave-temps --extern rows=work/tmpyis_y_mn/second/librows.rlib research/work-items/RE-001-node115-l1map-composite-rows/driver.rs
+caller 0x59c9420 0x59c9724 e877073fff -> 0x4db9ea0
+caller 0x597b7d0 0x597bafe e89de343ff -> 0x4db9ea0
+caller 0x59c39e0 0x59c3cce e8cd613fff -> 0x4db9ea0
+0x4db9ea0 source/target 529 529 raw 480
+  0x4db9f30 e8fbbcd600 drop_in_placeTyT -> 0x5b25c30
+  0x4db9f6b e8e0443a00 from_iter -> 0x515e450
+  0x4db9f95 ff1505557201 _rjem_sdallocx -> 0x64df4a0
+  0x4db9fbc e8ef21a500 shrink_to -> 0x580c1b0
+  0x4dba017 e874096300 insertion_sort_shift_left -> 0x53ea990
+  0x4dba02c ff15f6e27201 driftsort_main -> 0x64e8328
+  0x4dba03d e88ec60200 3vec3Vec -> 0x4de66d0
+  0x4dba044 ff1576547201 panic_in_cleanup -> 0x64df4c0
+  0x4dba052 e829070300 8VecDeque -> 0x4dea780
+  0x4dba059 ff1561547201 panic_in_cleanup -> 0x64df4c0
+  0x4dba07f e8acbbd600 drop_in_placeTyT -> 0x5b25c30
+  0x4dba09d ff15fd537201 _rjem_sdallocx -> 0x64df4a0
+  0x4dba0a6 e8a5696301 _Unwind_Resume -> 0x63f0a50
+  0x4dba0ab ff150f547201 panic_in_cleanup -> 0x64df4c0
+CFI equal, FDE lengths 84 84 LSDA ff9b35012f900105bf030095018001000095020caa03008103119703009a0308a40301ad030ab90301d5030f8b0401e4032d00007f00000000000000
+  outside fields equal 473 rejected short, long and 529 bit flips
+0x5b25c30 source/target 362 362 raw 338
+  0x5b25c92 ff1508989b00 _rjem_sdallocx -> 0x64df4a0
+  0x5b25cc6 e865b16bff dying_next -> 0x51e0e30
+  0x5b25d40 ff255a979b00 _rjem_sdallocx -> 0x64df4a0
+  0x5b25d66 e8a5dc6bff dying_next -> 0x51e3a10
+  0x5b25d87 e8e46cfeff 5L1Map -> 0x5b0ca70
+  0x5b25d8f e8bcac8c00 _Unwind_Resume -> 0x63f0a50
+  0x5b25d94 ff1526979b00 panic_in_cleanup -> 0x64df4c0
+CFI equal, FDE lengths 76 76 LSDA ff9b1d011790010bcd02009b01b9010000d40208e40201dc020e00007f00000000000000
+  outside fields equal 334 rejected short, long and 362 bit flips
+0x51e0e30 source/target 938 938 raw 148
+0x51e3a10 source/target 958 938 raw None
+0x5b0ca70 source/target 171 171 raw 164
+  0x5b0cad0 ff25ca299d00 _rjem_sdallocx -> 0x64df4a0
+  0x5b0cb06 e8056f6dff dying_next -> 0x51e3a10
+CFI equal, FDE lengths 56 56 LSDA absent
+  outside fields equal 163 rejected short, long and 171 bit flips
+0x515e450 source/target 411 411 raw 367
+  0x515e466 e885e69700 spec_from_iter -> 0x5adcaf0
+  0x515e4a6 ff15d40f3801 _rjem_malloc -> 0x64df480
+  0x515e528 e8b3a5b9ff 6append -> 0x4cf8ae0
+  0x515e567 ff15330f3801 _rjem_sdallocx -> 0x64df4a0
+  0x515e58f e8fcc32800 insertion_sort_shift_left -> 0x53ea990
+CFI equal, FDE lengths 80 80 LSDA absent
+  0x515e5a3 ff15e70e3801 handle_alloc_error -> 0x64df490
+  0x515e5b0 ff158a6c3801 driftsort_main -> 0x64e5240
+  0x515e5c3 e8c8030500 3vec3Vec -> 0x51ae990
+  0x515e5ca ff15f00e3801 panic_in_cleanup -> 0x64df4c0
+  0x515e5d8 e8b3030500 3vec3Vec -> 0x51ae990
+  0x515e5e0 e86b242901 _Unwind_Resume -> 0x63f0a50
+  0x515e5e5 ff15d50e3801 panic_in_cleanup -> 0x64df4c0
+CFI equal, FDE lengths 68 68 LSDA ff9b29012200c9020000c90210800300db020beb0200ee020afa020183030a9503018d030e00007f0000000000000000
+  outside fields equal 363 rejected short, long and 411 bit flips
+0x5adcaf0 source/target 376 376 raw 346
+  0x5adcba2 e89975efff 8IntoIter -> 0x59d4140
+  0x5adcbdc ff158629a000 memmove -> 0x64df568
+  0x5adcc13 e8f86de8ff do_reserve -> 0x5963a10
+  0x5adcc2f ff15d328a000 memcpy -> 0x64df508
+  0x5adcc40 e8fb74efff 8IntoIter -> 0x59d4140
+  0x5adcc47 ff157328a000 panic_in_cleanup -> 0x64df4c0
+  0x5adcc55 e8d6d10200 3vec3Vec -> 0x5b09e30
+  0x5adcc5d e8ee3d9100 _Unwind_Resume -> 0x63f0a50
+  0x5adcc62 ff155828a000 panic_in_cleanup -> 0x64df4c0
+CFI equal, FDE lengths 72 72 LSDA ff9b2d0127ad010add0200b7015700008e021aca0200a802250000cd0208d70201e0020af20201ea020e00007f00000000000000
+  outside fields equal 340 rejected short, long and 376 bit flips
+0x59d4140 source/target 194 194 raw 174
+  0x59d4180 e80b36f8ff drop_in_placeTyT -> 0x5957790
+  0x59d41a8 ff25f2b2b000 _rjem_sdallocx -> 0x64df4a0
+  0x59d41cf e8bc35f8ff drop_in_placeTyT -> 0x5957790
+  0x59d41ee ff15acb2b000 _rjem_sdallocx -> 0x64df4a0
+  0x59d41f7 e854c8a100 _Unwind_Resume -> 0x63f0a50
+  0x59d41fc ff15beb2b000 panic_in_cleanup -> 0x64df4c0
+CFI equal, FDE lengths 88 84 LSDA ff9b15010f4005780085010fbc010194012e00007f00000000000000
+  outside fields equal 170 rejected short, long and 194 bit flips
+0x5957790 source/target 362 362 raw 99
+0x5963a10 source/target 142 142 raw 132
+  0x5963a21 ff1571bab700 handle_error -> 0x64df498
+  0x5963a6f e8dcfbffff finish_grow -> 0x5963650
+  0x5963a98 ff15fab9b700 handle_error -> 0x64df498
+CFI equal, FDE lengths 44 44 LSDA absent
+  outside fields equal 130 rejected short, long and 142 bit flips
+0x5963650 source/target 252 233 raw None
+0x5b09e30 source/target 194 194 raw 176
+  0x5b09e60 e8cbbd0100 drop_in_placeTyT -> 0x5b25c30
+  0x5b09e8c ff250e569d00 _rjem_sdallocx -> 0x64df4a0
+  0x5b09ec0 e86bbd0100 drop_in_placeTyT -> 0x5b25c30
+  0x5b09ede ff15bc559d00 _rjem_sdallocx -> 0x64df4a0
+  0x5b09ee7 e8646b8e00 _Unwind_Resume -> 0x63f0a50
+  0x5b09eec ff15ce559d00 panic_in_cleanup -> 0x64df4c0
+CFI equal, FDE lengths 104 104 LSDA ff9b15010f30057100850110bc010195012d00007f00000000000000
+  outside fields equal 170 rejected short, long and 194 bit flips
+0x4cf8ae0 source/target 4790 3024 raw None
+0x53ea990 source/target 256 256 raw 252
+  0x53ea9d4 488b2d2d4b0f01 memcpy -> 0x64df508
+CFI equal, FDE lengths 80 80 LSDA absent
+  outside fields equal 252 rejected short, long and 256 bit flips
+0x36f9330 source/target 238 258 raw None
+0x51ae990 source/target 194 194 raw 172
+  0x51ae9c0 e86b729700 drop_in_placeTyT -> 0x5b25c30
+  0x51ae9ec ff25ae0a3301 _rjem_sdallocx -> 0x64df4a0
+  0x51aea20 e80b729700 drop_in_placeTyT -> 0x5b25c30
+  0x51aea3e ff155c0a3301 _rjem_sdallocx -> 0x64df4a0
+  0x51aea47 e804202401 _Unwind_Resume -> 0x63f0a50
+  0x51aea4c ff156e0a3301 panic_in_cleanup -> 0x64df4c0
+CFI equal, FDE lengths 104 104 LSDA ff9b15010f30057100850110bc010195012d00007f00000000000000
+  outside fields equal 170 rejected short, long and 194 bit flips
+0x580c1b0 source/target 354 354 raw 329
+  0x580c218 ff15ea32cd00 memcpy -> 0x64df508
+  0x580c24c ff15b632cd00 memcpy -> 0x64df508
+  0x580c28d ff15d532cd00 memmove -> 0x64df568
+  0x580c2b9 ff15c932cd00 _rjem_realloc -> 0x64df588
+  0x580c2cc ff15c631cd00 handle_error -> 0x64df498
+  0x580c2dd ff15bd31cd00 _rjem_sdallocx -> 0x64df4a0
+  0x580c305 e8b63afbff 5Guard -> 0x57bfdc0
+  0x580c30d e83e47be00 _Unwind_Resume -> 0x63f0a50
+CFI equal, FDE lengths 72 72 LSDA ffff0110009402000094020ecd0200a202400000
+  outside fields equal 322 rejected short, long and 354 bit flips
+0x57bfdc0 source/target 143 143 raw 137
+  0x57bfe1f ff1543f7d100 memmove -> 0x64df568
+  0x57bfe49 ff25b9f6d100 memcpy -> 0x64df508
+CFI equal, FDE lengths 52 52 LSDA absent
+  outside fields equal 135 rejected short, long and 143 bit flips
+0x36fab00 source/target 238 258 raw None
+0x4de66d0 source/target 194 194 raw 172
+  0x4de6700 e82bf5d300 drop_in_placeTyT -> 0x5b25c30
+  0x4de672c ff256e8d6f01 _rjem_sdallocx -> 0x64df4a0
+  0x4de6760 e8cbf4d300 drop_in_placeTyT -> 0x5b25c30
+  0x4de677e ff151c8d6f01 _rjem_sdallocx -> 0x64df4a0
+  0x4de6787 e8c4a26001 _Unwind_Resume -> 0x63f0a50
+  0x4de678c ff152e8d6f01 panic_in_cleanup -> 0x64df4c0
+CFI equal, FDE lengths 104 104 LSDA ff9b15010f30057100850110bc010195012d00007f00000000000000
+  outside fields equal 170 rejected short, long and 194 bit flips
+0x4dea780 source/target 92 92 raw 77
+  0x4dea787 e89414a700 8VecDeque -> 0x585bc20
+  0x4dea7a8 ff25f24c6f01 _rjem_sdallocx -> 0x64df4a0
+  0x4dea7ce ff15cc4c6f01 _rjem_sdallocx -> 0x64df4a0
+  0x4dea7d7 e874626001 _Unwind_Resume -> 0x63f0a50
+CFI equal, FDE lengths 60 60 LSDA ffff0108070536000c500000
+  outside fields equal 76 rejected short, long and 92 bit flips
+0x585bc20 source/target 281 281 raw 249
+  0x585bc90 e86b90f8ff drop_in_placeTyT -> 0x57e4d00
+  0x585bcb0 e84b90f8ff drop_in_placeTyT -> 0x57e4d00
+  0x585bcdf e81c90f8ff drop_in_placeTyT -> 0x57e4d00
+  0x585bce9 ff15d137c800 panic_in_cleanup -> 0x64df4c0
+  0x585bd10 e8eb8ff8ff drop_in_placeTyT -> 0x57e4d00
+  0x585bd20 e8eb03f8ff drop_in_placeINtNv -> 0x57dc110
+  0x585bd28 e8234db900 _Unwind_Resume -> 0x63f0a50
+  0x585bd2d ff158d37c800 panic_in_cleanup -> 0x64df4c0
+  0x585bd33 ff158737c800 panic_in_cleanup -> 0x64df4c0
+CFI equal, FDE lengths 84 80 LSDA ff9b2901227005cf0100900105a90100b5010fc90101e50110930201fa010b8d020185021400007f0000000000000000
+  outside fields equal 245 rejected short, long and 281 bit flips
+0x57e4d00 source/target 362 362 raw 338
+  0x57e4d62 ff1538a7cf00 _rjem_sdallocx -> 0x64df4a0
+  0x57e4d96 e895c09fff dying_next -> 0x51e0e30
+  0x57e4e10 ff258aa6cf00 _rjem_sdallocx -> 0x64df4a0
+  0x57e4e36 e8d5eb9fff dying_next -> 0x51e3a10
+  0x57e4e57 e8142effff 5L1Map -> 0x57d7c70
+  0x57e4e5f e8ecbbc000 _Unwind_Resume -> 0x63f0a50
+  0x57e4e64 ff1556a6cf00 panic_in_cleanup -> 0x64df4c0
+CFI equal, FDE lengths 76 76 LSDA ff9b1d011790010bcd02009b01b9010000d40208e40201dc020e00007f00000000000000
+  outside fields equal 334 rejected short, long and 362 bit flips
+0x57d7c70 source/target 171 171 raw 164
+  0x57d7cd0 ff25ca77d000 _rjem_sdallocx -> 0x64df4a0
+  0x57d7d06 e805bda0ff dying_next -> 0x51e3a10
+CFI equal, FDE lengths 56 56 LSDA absent
+  outside fields equal 163 rejected short, long and 171 bit flips
+0x57dc110 source/target 103 103 raw 93
+  0x57dc130 e8cb8b0000 drop_in_placeTyT -> 0x57e4d00
+  0x57dc15f e89c8b0000 drop_in_placeTyT -> 0x57e4d00
+  0x57dc16c e8df48c100 _Unwind_Resume -> 0x63f0a50
+  0x57dc171 ff154933d000 panic_in_cleanup -> 0x64df4c0
+CFI equal, FDE lengths 64 64 LSDA ff9b11010c20053600450f6101541300007f000000000000
+  outside fields equal 87 rejected short, long and 103 bit flips
+rustc +1.95.0 --edition=2024 --target=x86_64-unknown-linux-gnu -Copt-level=3 -Coverflow-checks=on -Ccodegen-units=16 --out-dir work/tmpyis_y_mn/wrong_stride -Csymbol-mangling-version=v0 --cfg wrong_stride --crate-type=lib -Clinker-plugin-lto research/work-items/RE-001-node115-l1map-paired-maps/rows.rs
+rustc +1.95.0 --edition=2024 --target=x86_64-unknown-linux-gnu -Copt-level=3 -Coverflow-checks=on -Ccodegen-units=16 --out-dir work/tmpyis_y_mn/wrong_stride -Csymbol-mangling-version=v0 --cfg wrong_stride --crate-type=cdylib -Clto=thin -Csave-temps --extern rows=work/tmpyis_y_mn/wrong_stride/librows.rlib research/work-items/RE-001-node115-l1map-composite-rows/driver.rs
+32-byte inner rows, same constructor and drop size. Non-field differences [(164, 185, 184), (175, 67, 115), (179, 200, 198), (190, 87, 83), (243, 38, 34), (246, 192, 246), (255, 224, 230), (256, 3, 5), (257, 72, 49), (258, 141, 210), (259, 52, 72), (260, 128, 131), (261, 49, 196), (262, 210, 96), (263, 72, 91), (264, 131, 65), (265, 196, 94), (266, 96, 65), (267, 91, 95), (268, 65, 255), (269, 94, 37), (270, 65, 0), (271, 95, 0), (272, 255, 0), (273, 37, 0), (278, 49, 72), (279, 201, 137), (280, 49, 12), (281, 192, 36), (284, 12, 76), (286, 72, 32), (287, 137, 72), (288, 76, 137), (289, 36, 68), (290, 32, 36), (291, 72, 64), (292, 137, 72), (293, 68, 141), (294, 36, 92), (295, 64, 36), (297, 141, 73), (298, 92, 137), (299, 36, 230), (300, 72, 15), (301, 73, 31), (302, 137, 64), (303, 230, 0)]
+two builds agree, constructor 480 / 529 raw
+census.json a8839a62f84f6b10a1062a3bdf090387b84dc2ad19297b4ddea3b4bd966441d6
+bodies.bin 4fad9deb094d36e2cf09db51f0969da0c6208c08e948e94b21280617ff334e76
