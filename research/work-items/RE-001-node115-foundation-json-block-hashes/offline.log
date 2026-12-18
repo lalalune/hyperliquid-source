@@ -1,0 +1,42 @@
+node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+0x40ea0d0 0x40ea38c calls 0x3c897d0
+0x40ea0d0 0x40ea545 calls 0x3c897d0
+0x40ea0d0 0x40ea7ed calls 0x3c897d0
+0x3c897d0 0x3c89a16 calls 0x3752ce0
+0x43c46f0 0x43c4777 calls 0x43bfb80
+0x3752d48 shl rcx, 6
+0x3752da9 jne 0x3752f52
+0x3752dc9 je 0x3752f0d
+0x3752e34 jne 0x3752fbd
+0x3752e57 je 0x3752f08
+0x3752ed1 jne 0x3752d40
+0x3752f31 shl rsi, 6
+0x3752f84 je 0x3752f9f
+0x43bbbac mov r9d, 0x40
+0x40ea920 0x7c3320 b'block_hashes'
+0x40ea5da 0x647d280 b'struct EvmState with 2 elements'
+excluded u64 keys 675 d334aae10f269e5aa8ed3d997cac73df741747f1f5864d169320e5f9daf82565
+0x3752ce0 823 774 767 14 {'0x79dce8': 'duplicate key', '0x647dd08': 'Location serde_json/src/read.rs target 570:9 vs probe 597:9'}
+helper 0x3f479f0 355 355 True 343
+helper 0x43c46f0 148 265 None None
+helper 0x3d411c0 1556 1692 None None
+helper 0x43bbb80 88 100 None None
+helper 0x3ef1a90 207 102 None None
+helper 0x3cb2780 450 444 None None
+helper 0x46f3240 123 123 True 103
+rejected wrong destination 0x3d411c0 at 0x3752dbb
+rejected wrong destination 0x43c46f0 at 0x3752e4e
+excluded u64 keys 675 d334aae10f269e5aa8ed3d997cac73df741747f1f5864d169320e5f9daf82565
+0x3752ce0 823 774 767 14 {'0x79dce8': 'duplicate key', '0x647dd08': 'Location serde_json/src/read.rs target 570:9 vs probe 597:9'}
+helper 0x3f479f0 355 355 True 343
+helper 0x43c46f0 148 265 None None
+helper 0x3d411c0 1556 1692 None None
+helper 0x43bbb80 88 100 None None
+helper 0x3ef1a90 207 102 None None
+helper 0x3cb2780 450 444 None None
+helper 0x46f3240 123 123 True 103
+rejected wrong destination 0x3d411c0 at 0x3752dbb
+rejected wrong destination 0x43c46f0 at 0x3752e4e
+bodies.bin cac7abf62a7a6ed905df91cf9cfc0622a99fc46a67a58f0088839ed289d3f533
+census.json 90e484493469250d5b7717440ebd461c16788cf6777414a59e1b113780f0aa89
+verified two builds, fields, xrefs, growth, CFI, LSDA, shift, opcode and binding controls
