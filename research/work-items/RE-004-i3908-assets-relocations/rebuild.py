@@ -99,7 +99,39 @@ def region_idx(va: int) -> int:
 
 
 def _relocations_fit_window(rows: list[dict], size: int) -> bool:
-    return all(isinstance(r.get("offset"), int) and 0 <= r["offset"] and r["offset"] + 4 <= size for r in rows)
+    return all(type(r.get("offset")) is int and 0 <= r["offset"] <= size - 4 for r in rows)
+
+
+ALT_TABLE = "research/work-items/RE-010-alt-action-serializers/comparison.json"
+COPY_TABLES = {
+    f"research/work-items/RE-001-node115-exact-copy-registration/{name}.json"
+    for name in ("strict", "differing")
+}
+
+
+def _witness_matches(window: dict, candidate: dict, rows: list[dict], load_json_ev) -> bool:
+    """A prior copy may still point at a valid index now owned by another FDE."""
+    if not _relocations_fit_window(rows, window["end"] - window["start"]):
+        return False
+    ref = candidate["relocations"]
+    if ref["path"] not in COPY_TABLES and ref["path"] != ALT_TABLE:
+        return True
+    group, index, field = ref["pointer"]
+    if group != "records" or type(index) is not int or index < 0 or field != "relocations":
+        raise ValueError("Invalid positional witness pointer")
+    record = load_json_ev(ref["path"])["records"][index]
+    source = candidate["source"]
+    if (
+        record["start"] != window["start"]
+        or record["end"] != window["end"]
+        or record["relocations"] != rows
+        or record["source_body_sha256"] != source["body_sha256"]
+    ):
+        return False
+    if ref["path"] == ALT_TABLE:
+        # This table records an offset and hash rather than a source descriptor.
+        return record["source_offset"] == source.get("offset", 0)
+    return record["target_body_sha256"] == window["target_body_sha256"] and record["source"] == source
 
 
 def parse_target(root: Path) -> tuple[bytes, dict[str, dict], dict[int, int]]:
@@ -401,9 +433,7 @@ def run_placement(root: Path, registry_path: Path) -> tuple[bytes, bytes, dict, 
         if not rels:
             continue
         s, e = w["start"], w["end"]
-        # A stale positional evidence pointer is not a usable witness. Skip
-        # rows that cannot be four-byte fields of this exact target window.
-        if not _relocations_fit_window(rels, e - s):
+        if not _witness_matches(w, cur, rels, load_json_ev):
             continue
         sig = (
             cur["source"]["body_sha256"],
