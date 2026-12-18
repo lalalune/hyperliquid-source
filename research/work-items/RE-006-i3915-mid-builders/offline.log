@@ -1,0 +1,21 @@
+RE-006-i3915-mid-builders a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 3.12.3 5.0.7 0.33
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+[] ['test tests::clock_and_offsets ... ok', 'test tests::metadata_before_pair - should panic ... ok', 'test tests::target_limits_and_missing_pairs ... ok']
+[] ['test tests::clock_and_offsets ... ok', 'test tests::metadata_before_pair - should panic ... ok', 'test tests::target_limits_and_missing_pairs ... ok']
+0x58f4c70 0x58f505e raw 931 placed 1006 controls 1031 FDE 0x138a1ac CIE 0x103d604 LSDA 0x3d7274 1bd2d143d5755a4e88644a6ef093bc9bb293e3ae0641f7a0a4e72466d5915f6e
+['--cfg', 'second'] ['test tests::clock_and_offsets ... ok', 'test tests::metadata_before_pair - should panic ... ok', 'test tests::target_limits_and_missing_pairs ... ok']
+['--cfg', 'second'] ['test tests::clock_and_offsets ... ok', 'test tests::metadata_before_pair - should panic ... ok', 'test tests::target_limits_and_missing_pairs ... ok']
+0x58f5060 0x58f544e raw 930 placed 1006 controls 1031 FDE 0x138a200 CIE 0x103d604 LSDA 0x3d7298 58319f429b0b7106136483acd8192c3da6e92c84e52d51fe37b641b162450f73
+['--cfg', 'wide'] ['test tests::clock_and_offsets ... ok', 'test tests::metadata_before_pair - should panic ... ok', 'test tests::target_limits_and_missing_pairs ... ok']
+['--cfg', 'wide'] ['test tests::clock_and_offsets ... ok', 'test tests::metadata_before_pair - should panic ... ok', 'test tests::target_limits_and_missing_pairs ... ok']
+0x58f5450 0x58f583e raw 931 placed 1006 controls 1031 FDE 0x138a254 CIE 0x103d604 LSDA 0x3d72bc 75d748d7070382e136c7e4be0e6ee55df4b9b80bbbf33e88f5702bca7eb1ad7f
+['--cfg', 'second', '--cfg', 'wide'] ['test tests::clock_and_offsets ... ok', 'test tests::metadata_before_pair - should panic ... ok', 'test tests::target_limits_and_missing_pairs ... ok']
+['--cfg', 'second', '--cfg', 'wide'] ['test tests::clock_and_offsets ... ok', 'test tests::metadata_before_pair - should panic ... ok', 'test tests::target_limits_and_missing_pairs ... ok']
+0x58f5840 0x58f5c2e raw 930 placed 1006 controls 1031 FDE 0x138a2a8 CIE 0x103d604 LSDA 0x3d72e0 1fe4c458f37225d8771fe5f9666d9ae2721f139000332ac10fe8b29f7556e100
+register: 4 windows / 4024 B under node115-i3915-mid-builders-* in research/byte-windows/fp-orderbook.json
