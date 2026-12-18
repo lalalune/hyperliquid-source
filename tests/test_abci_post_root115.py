@@ -355,5 +355,19 @@ class AuthenticatedTargetTests(unittest.TestCase):
                 self.assertNotIn(str(ROOT).encode(), content)
 
 
+class ExactDigestModelTests(unittest.TestCase):
+    def test_equal_saved_digest_requires_exact_byte_values(self):
+        class FakeDigest(bytes):
+            def __len__(self):
+                return 32
+        with self.assertRaises(ValueError):
+            re115.equal_saved_digest(FakeDigest(b'\x00'), bytes(32))
+        with self.assertRaises(ValueError):
+            re115.equal_saved_digest(list(range(32)), bytes(range(32)))
+        self.assertTrue(re115.equal_saved_digest(bytes(range(32)), bytearray(range(32))))
+        changed = bytearray(range(32)); changed[31] ^= 1
+        self.assertFalse(re115.equal_saved_digest(bytes(range(32)), changed))
+
+
 if __name__ == '__main__':
     unittest.main()
