@@ -1,0 +1,53 @@
+RE-007 #3916 risk node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 5.0.7 0.33
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+GNU readelf (GNU Binutils for Ubuntu) 2.42
+-Csymbol-mangling-version=v0 -Csave-temps cargo +1.95.0 rustc --offline --locked --release --bin risk_margin_table_serde -- -Clinker=true
+variant 0x17b9270 0x17b937b e8f07e4700 0x1c31270
+0x1c31517 488d15a2dd7e04 0x641f2c0 0x5cb7f3 b'struct variant MainOrHip3::Hip3 with 6 elements'
+variant 0x17b9270 0x17b93bf e80cd52900 0x1a568d0
+0x1a56dca 488d15ff849c04 0x641f2d0 0x5cb822 b'struct variant MainOrHip3::Main with 4 elements'
+variant 0x2f3ccf0 0x2f3cf22 e899314500 0x33900c0
+0x3390371 488d1538450d03 0x64648b0 0x7960ee b'struct variant MainOrHip3::Hip3 with 6 elements'
+variant 0x2f3ccf0 0x2f3cf77 e804201c00 0x30fef80
+0x30ff483 488d1516543603 0x64648a0 0x7960bf b'struct variant MainOrHip3::Main with 4 elements'
+0x1becc08 488d15d1248304 0x641f0e0 0x5cad64 b'struct Clearinghouse with 19 elements'
+0x3276a92 488d1527dc1e03 0x64646c0 0x795630 b'struct Clearinghouse with 19 elements'
+0x19329f9 488d15e0c2ae04 0x641ece0 0x5c9c8a b'tuple struct UsdcNtlScaleSerde with 2 elements'
+0x3054ca9 488d1540f64003 0x64642f0 0x794602 b'tuple struct UsdcNtlScaleSerde with 2 elements'
+0x1beb080 0x1bef432 e889c7ccff 0x18bbbc0
+0x1beb080 0x1bebbe5 e82668d4ff 0x1932410
+missing 0x1bef44f 0f85d2080000 0x1befd27 be0e000000 0x17fbb40 {'index': 14, 'name': 'usdc_ntl_scale', 'name_va': '0x7d1ad6', 'offset': '0x4e0', 'offset_insn': '0x44824eb', 'matcher_store': '0x445df35'}
+{'fde': 13501436, 'cie': 13266648, 'start': 25934784, 'end': 25934912, 'lsda': None} file 0x18babc0 534883ec204889fb8b460885c07436ffc8894608488b364889e731d2e82f6807000fb604243c09752df20f1044240848c7430801000000f20f114310c603094883c4205bc348c7430800000000c603094883c4205bc38b4c24018b542404895304894b01f20f104424080f104c24100f114b108803f20f1143084883c4205bc3
+0x3274e70 0x32793e1 e8faafdcff 0x30443e0
+0x3274e70 0x3275540 e87bf1ddff 0x30546c0
+missing 0x32793fe 0f85d8080000 0x3279cdc be0e000000 0x2f7fe90 {'index': 14, 'name': 'usdc_ntl_scale', 'name_va': '0x7d1ad6', 'offset': '0x4e0', 'offset_insn': '0x44824eb', 'matcher_store': '0x445df35'}
+{'fde': 14376012, 'cie': 13266648, 'start': 50611168, 'end': 50611296, 'lsda': None} file 0x30433e0 534883ec204889fb8b460885c07436ffc8894608488b364889e731d2e8bf0201000fb604243c09752df20f1044240848c7430801000000f20f114310c603094883c4205bc348c7430800000000c603094883c4205bc38b4c24018b542404895304894b01f20f104424080f104c24100f114b108803f20f1143084883c4205bc3
+0x1beb080 0x1bef830 e8bb8fccff 0x18b87f0
+0x1beb080 0x1bec12a e841d1bcff 0x17b9270
+missing 0x1bef8ee 0f8458040000 0x1befd4c be11000000 0x17fbb40 {'index': 17, 'name': 'moh', 'name_va': '0x7d1b04', 'offset': '0x378', 'offset_insn': '0x4482557', 'matcher_store': '0x445ddbb'}
+{'fde': 13497872, 'cie': 13266648, 'start': 25921520, 'end': 25921677, 'lsda': None} file 0x18b77f0 41574156534881ec500100004889fb49be01000000000000808b460885c07443ffc8894608488b36488d7c2420e84e0af0ff4c8b7c24200f104424280f2904240f104424380f294424104d39f775190f2804240f284c24100f114b180f11430849ffc64c8933eb28488d742448488d7b28ba08010000ff159c6cc2040f2804240f284c24100f114b180f1143084c893b4881c4500100005b415e415fc3
+0x3274e70 0x32797e2 e8f97bdcff 0x30413e0
+0x3274e70 0x3275aa7 e84472ccff 0x2f3ccf0
+missing 0x32798a0 0f845b040000 0x3279d01 be11000000 0x2f7fe90 {'index': 17, 'name': 'moh', 'name_va': '0x7d1b04', 'offset': '0x378', 'offset_insn': '0x4482557', 'matcher_store': '0x445ddbb'}
+{'fde': 14372632, 'cie': 13266648, 'start': 50598880, 'end': 50599037, 'lsda': None} file 0x30403e0 41574156534881ec500100004889fb49be01000000000000808b460885c07443ffc8894608488b36488d7c2420e8deb8efff4c8b7c24200f104424280f2904240f104424380f294424104d39f775190f2804240f284c24100f114b180f11430849ffc64c8933eb28488d742448488d7b28ba08010000ff15ace049030f2804240f284c24100f114b180f1143084c893b4881c4500100005b415e415fc3
+Default build: neither standalone specialization emitted
+Two clean builds agree on both functions, RELAs, decoder sizes and CFI
+_RINvXsl_NtCs2dQBEL9hqPB_9rmp_serde6decodeINtB6_9SeqAccessINtB6_13ReadRefReaderShENtNtB8_6config13DefaultConfigENtNtCs2mA75sdqnB3_10serde_core2de9SeqAccess17next_element_seedINtNtCsgEmfK2I1SDS_4core6marker11PhantomDataNtCshlsPK4KckAl_23risk_margin_table_serde4RateEEB3v_ 534883ec204889fb8b460885c07436ffc8894608488b364889e731d2e8000000000fb604243c09752df20f1044240848c7430801000000f20f114310c603094883c4205bc348c7430800000000c603094883c4205bc38b4c24018b542404895304894b01f20f104424080f104c24100f114b108803f20f1143084883c4205bc3
+read-128.bin 49aadb5fc4ce339ea9d164ea1995e6b0d896111d218f38671ccda8444795cf11
+_RINvXsl_NtCs2dQBEL9hqPB_9rmp_serde6decodeINtB6_9SeqAccessINtB6_13ReadRefReaderShENtNtB8_6config13DefaultConfigENtNtCs2mA75sdqnB3_10serde_core2de9SeqAccess17next_element_seedINtNtCsgEmfK2I1SDS_4core6marker11PhantomDataNtCshlsPK4KckAl_23risk_margin_table_serde7PayloadEEB3v_ 41574156534881ec500100004889fb49be01000000000000808b460885c07443ffc8894608488b36488d7c2420e8000000004c8b7c24200f104424280f2904240f104424380f294424104d39f775190f2804240f284c24100f114b180f11430849ffc64c8933eb28488d742448488d7b28ba08010000ff15000000000f2804240f284c24100f114b180f1143084c893b4881c4500100005b415e415fc3
+read-157.bin 4a882df6541d8965793504bf28019e63e326a93f48e79982a50a477f0e23ce98
+0x18bbbc0 {'bytes': 128, 'raw_equal_bytes': 125, 'relocation_bytes': 4, 'non_relocation_bytes': 124, 'equal_non_relocation_bytes': 124, 'raw_equal': False, 'relocation_qualified': True, 'raw_difference_offsets': [29, 30, 31], 'non_relocation_difference_offsets': []} CFI rows 11 decoder bytes target/object 2378 2197
+Rejected all retargeted calls, truncation, missing field, wrong addend, wrong decoder and three byte changes
+0x30443e0 {'bytes': 128, 'raw_equal_bytes': 125, 'relocation_bytes': 4, 'non_relocation_bytes': 124, 'equal_non_relocation_bytes': 124, 'raw_equal': False, 'relocation_qualified': True, 'raw_difference_offsets': [29, 30, 31], 'non_relocation_difference_offsets': []} CFI rows 11 decoder bytes target/object 2378 2197
+Rejected all retargeted calls, truncation, missing field, wrong addend, wrong decoder and three byte changes
+0x18b87f0 {'bytes': 157, 'raw_equal_bytes': 149, 'relocation_bytes': 8, 'non_relocation_bytes': 149, 'equal_non_relocation_bytes': 149, 'raw_equal': False, 'relocation_qualified': True, 'raw_difference_offsets': [46, 47, 48, 49, 120, 121, 122, 123], 'non_relocation_difference_offsets': []} CFI rows 9 decoder bytes target/object 661 536
+Rejected all retargeted calls, truncation, missing field, wrong addend, wrong decoder and three byte changes
+0x30413e0 {'bytes': 157, 'raw_equal_bytes': 149, 'relocation_bytes': 8, 'non_relocation_bytes': 149, 'equal_non_relocation_bytes': 149, 'raw_equal': False, 'relocation_qualified': True, 'raw_difference_offsets': [46, 47, 48, 49, 120, 121, 122, 123], 'non_relocation_difference_offsets': []} CFI rows 9 decoder bytes target/object 686 536
+Rejected all retargeted calls, truncation, missing field, wrong addend, wrong decoder and three byte changes
+records.json 66ad215626d02cb4a4044716e472fc9d3d5b873165073973f019116b52841be2
