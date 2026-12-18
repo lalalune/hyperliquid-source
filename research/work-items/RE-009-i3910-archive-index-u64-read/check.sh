@@ -24,6 +24,7 @@ print(hits[0])
 PY
 )
 python3 "$here/compare.py" "$deps" "$object"
+python3 "$here/check_relocation_mutation.py" "$deps" "$object"
 python3 "$here/compare.py" --static
 (cd "$root" && python3 -m unittest tests/test_archive_index_u64_read_115.py)
 CARGO_TARGET_DIR="$out/archive-tests" cargo +1.95.0 test --offline --locked \
