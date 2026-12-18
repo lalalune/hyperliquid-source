@@ -25829,6 +25829,33 @@
           "relocations"
         ]
       }
+    },
+    {
+      "id": "node115-staking-delegations-bytes-2fbed60",
+      "target": "node115",
+      "component": "staking",
+      "label": "Delegations MessagePack byte-sequence visitor (0x2fbed60)",
+      "start": 50064736,
+      "end": 50065443,
+      "target_body_sha256": "4791741507db7e4b29226e992390397f1f55e94aec5c3604b1c303643fca91d7",
+      "source": {
+        "path": "research/work-items/RE-008-staking-delegations-bytes/bodies.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "length": 707,
+        "body_sha256": "8f4b7a03ba2d68daf17e158371862c2f61cd4a1e687ae6deebb3603e03efc6cf"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "evidence": "research/work-items/RE-008-staking-delegations-bytes/census.json",
+      "boundary_basis": "Complete #115 FDE, Delegations diagnostic, caller edge, ThinLTO STT_FUNC, CFI and LSDA",
+      "relocations": {
+        "path": "research/work-items/RE-008-staking-delegations-bytes/census.json",
+        "pointer": [
+          "records",
+          0,
+          "relocations"
+        ]
+      }
     }
   ]
 }
