@@ -1,0 +1,60 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+3.12.3 0.33 5.0.7
+078e5d6b1a638c2642d48f4c360d5cdb114a634bb6e99f8783a0caa649743fdf  src/node115-base/src/l1_map.rs
+d9dc7337b549db3ee7b51ace6eaca19b28f36cfbfed620951eacf2a860635a1d  map.rs
+101e9fe2d599bec40994cb942ac37c7382790c9772d24e7ef22cd2199160b66b  genesis.rs
+RE-004 #3908 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+0x3bfbef0 _ZN7genesis14write_existing17h83d908e6c31412daE 465 / 517 raw, 14 placed, CFI matches
+3 callers, unique masked FDE, 517 mutations and shifted Once state rejected
+0x4546250 _ZN5alloc11collections9vec_deque21VecDeque$LT$T$C$A$GT$10insert_mut17h3f1f407a9217795bE 249 / 271 raw, 6 placed, CFI matches
+0x3cccb60 778 / 756 unmatched
+0x3f18ca0 430 / 424 unmatched
+0x3cd0da0 995 / 995 unmatched
+0x370f210 213 / 263 unmatched
+records.json 6c92e3e5b6cae229bfa66c7e2a6b61c7dc7f2e16e21710e6c4f2538d93e585ce
+bodies.bin d5ddf4dcb96c01f3922f9f3b2f2d5ab75f3cd91e0eff0bf7b92a176e4a52d562
+RE-004 #3908 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+0x3bfbef0 _ZN7genesis14write_existing17h83d908e6c31412daE 465 / 517 raw, 14 placed, CFI matches
+3 callers, unique masked FDE, 517 mutations and shifted Once state rejected
+0x4546250 _ZN5alloc11collections9vec_deque21VecDeque$LT$T$C$A$GT$10insert_mut17h3f1f407a9217795bE 249 / 271 raw, 6 placed, CFI matches
+0x3cccb60 778 / 756 unmatched
+0x3f18ca0 430 / 424 unmatched
+0x3cd0da0 995 / 995 unmatched
+0x370f210 213 / 263 unmatched
+records.json 6c92e3e5b6cae229bfa66c7e2a6b61c7dc7f2e16e21710e6c4f2538d93e585ce
+bodies.bin d5ddf4dcb96c01f3922f9f3b2f2d5ab75f3cd91e0eff0bf7b92a176e4a52d562
+
+running 7 tests
+test map::tests::insert_transfers_vector_ownership_across_promotion ... ok
+test map::tests::lazy_insert_reads_the_input_only_on_a_miss ... ok
+test map::tests::small_and_large_entry_operations_match ... ok
+test tests::empty_and_overwrite_order ... ok
+test tests::layout ... ok
+test tests::ring_and_tree_updates ... ok
+test tests::separate_tokens_and_neighbours ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+0a041fb0cefbb64cf0e4c48692b77cfe80beea1e3de9abda7b71cfe0c2be6a21  research/work-items/RE-004-i3908-b19-wire-asset-and-scaled-product/harness/Cargo.lock
+fe2c31006996a4ac91641189fad617b83eb4e5453a888bb84710068a64840c5f  map.rs
+64a734e469b227da1ccbf4de86e45fa86fcb5ce31c6cf6f74f2ddbe1ff884cc4  genesis.rs
+ThinLTO 0x3bfbef0 465 / 517 raw, 14 placed
+ThinLTO 0x3cccb60 719 / 756 raw, 10 placed
+ThinLTO 0x3cd0da0 965 / 995 raw, 8 placed
+ThinLTO 0x370f210 239 / 263 raw, 6 placed
+ThinLTO 0x4546250 270 / 271 extent mismatch
+ThinLTO 0x3f18ca0 430 / 424 extent mismatch
+thin.json 9177468c0e8aebfef6037a6f827f0073fe6138ea9caa324a32dc894d4bc40dec
+ThinLTO 0x3bfbef0 465 / 517 raw, 14 placed
+ThinLTO 0x3cccb60 719 / 756 raw, 10 placed
+ThinLTO 0x3cd0da0 965 / 995 raw, 8 placed
+ThinLTO 0x370f210 239 / 263 raw, 6 placed
+ThinLTO 0x4546250 270 / 271 extent mismatch
+ThinLTO 0x3f18ca0 430 / 424 extent mismatch
+thin.json 9177468c0e8aebfef6037a6f827f0073fe6138ea9caa324a32dc894d4bc40dec

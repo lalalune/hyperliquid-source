@@ -1,0 +1,48 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+3.12.3 0.33 5.0.7
+8aaeab3bf41096545a597946694231301b9101439745f06e55949c57fb8c8b5a  research/work-items/RE-004-event-route-115/route.rs
+546299945aefef4262fbdfed0736a099814c806b55d923b012c83e7df2a0a657  research/work-items/RE-004-event-route-115/forward.rs
+2e225f79014447fad4979f1ae21f03d4b9542dbfffce1e7201bb6f099191ae64  research/work-items/RE-004-node115-schedule-request/Cargo.lock
+5159acf859e43fc4dc4486abcbb908002eca57492a0ede82368ee92279d3d841  src/node115-base/src/time.rs
+e27e2819b57e088c2f0ad6a60b244c7d67f7bc49fb7de0081b87cdab60f0b7d3  src/node115-base/src/cadence.rs
+
+running 5 tests
+test tests::abi ... ok
+test tests::cleanup_on_sink_unwind ... ok
+test tests::no_clock_on_move_or_drop ... ok
+test tests::timed_borrows_and_releases ... ok
+test tests::upper_edge ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 2 tests
+test tests::conditional_observation_and_cache ... ok
+test tests::layout ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+RE-004 #3908 Linux x86-64 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+0x51fc3e0 443/494 raw, 13 placements, unique masked FDE, CFI and 40 LSDA bytes agree
+494 mutations and shifted send rejected
+0x5b57860 366/406 raw, 11 placements, unique masked FDE, CFI and 48 LSDA bytes agree
+406 mutations and shifted send rejected
+callers, imported and relative slots, f64 and fallback checked
+records.json b84d2caec404d6a67e947dd33422da352fc58714eeb660bf6685b91463464b78
+bodies.bin 7a7ed9c8e4d6d1eaf880db24b1cdb92b9602d4b34023ececdd447d6739c00ada
+forward.json 61d13094f5637e8103716019d5b3cf99a0f47465da70e3c29b4c6560859487ea
+RE-004 #3908 Linux x86-64 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+0x51fc3e0 443/494 raw, 13 placements, unique masked FDE, CFI and 40 LSDA bytes agree
+494 mutations and shifted send rejected
+0x5b57860 366/406 raw, 11 placements, unique masked FDE, CFI and 48 LSDA bytes agree
+406 mutations and shifted send rejected
+callers, imported and relative slots, f64 and fallback checked
+records.json b84d2caec404d6a67e947dd33422da352fc58714eeb660bf6685b91463464b78
+bodies.bin 7a7ed9c8e4d6d1eaf880db24b1cdb92b9602d4b34023ececdd447d6739c00ada
+forward.json 61d13094f5637e8103716019d5b3cf99a0f47465da70e3c29b4c6560859487ea

@@ -1,0 +1,34 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+3.12.3 5.0.7 0.33
+f94a31c0a7771b08e3012aad0fdaeea93a01623dc8233958868e9922285c8e1e  research/work-items/RE-004-aggregate-update-115/update.rs
+2e225f79014447fad4979f1ae21f03d4b9542dbfffce1e7201bb6f099191ae64  research/work-items/RE-004-node115-schedule-request/Cargo.lock
+0000000000000000 000000000000039f T update
+
+running 6 tests
+test tests::add_before_subtraction ... ok
+test tests::full_width_guards ... ok
+test tests::minimum_signed_continuation ... ok
+test tests::misses_and_store ... ok
+test tests::offsets ... ok
+test tests::stores_before_unwind ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+RE-004 #3908 Linux x86-64 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+0x4483500 818 / 864 raw, 13 placed, CFI matches, 1 masked FDEs, 864 mutations and 13 shifts rejected
+0x47172c0 367 / 371 raw, 1 placed, CFI matches, 1 masked FDEs, 371 mutations and 1 shifts rejected
+0x45927a0 471 / 471 raw, 0 placed, CFI matches, 2 masked FDEs, 471 mutations and 0 shifts rejected
+records.json 7db9b4f1df9604930e5f738ccade2d8d8bc96874bef8eb66977df04a11b28253
+bodies.bin 7367bf05856c3c65128e8f5df8f50023e9c06287605b804bac92e1f49feddc13
+RE-004 #3908 Linux x86-64 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+0x4483500 818 / 864 raw, 13 placed, CFI matches, 1 masked FDEs, 864 mutations and 13 shifts rejected
+0x47172c0 367 / 371 raw, 1 placed, CFI matches, 1 masked FDEs, 371 mutations and 1 shifts rejected
+0x45927a0 471 / 471 raw, 0 placed, CFI matches, 2 masked FDEs, 471 mutations and 0 shifts rejected
+records.json 7db9b4f1df9604930e5f738ccade2d8d8bc96874bef8eb66977df04a11b28253
+bodies.bin 7367bf05856c3c65128e8f5df8f50023e9c06287605b804bac92e1f49feddc13
