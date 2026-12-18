@@ -1,0 +1,14 @@
+node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+0x36e0260 [['0x3738f60', '0x373921b'], ['0x373f550', '0x373fa38']] rsi, qword ptr [rdi]
+0x3d86960 [['0x3738f60', '0x373916d'], ['0x3738f60', '0x373923c'], ['0x373f550', '0x373f9dd'], ['0x373f550', '0x373fa5c']] rsi, qword ptr [rdi + 0x18]
+0x36e0260 222 200 198 core::ptr::drop_in_place::<row_cleanup::Named<u8, alloc::collections::btree::set::BTreeSet<[u8; 20: usize]>, 3: usize>>
+LSDA ffff01096a09bb0100736b0000000000
+0x3d86960 223 200 199 core::ptr::drop_in_place::<([u8; 20: usize], row_cleanup::Named<u8, alloc::collections::btree::set::BTreeSet<[u8; 20: usize]>, 3: usize>)>
+LSDA ffff01096b09bc0100746b0000000000
+0x36e0260 222 200 198 core::ptr::drop_in_place::<row_cleanup::Named<u8, alloc::collections::btree::set::BTreeSet<[u8; 20: usize]>, 3: usize>>
+LSDA ffff01096a09bb0100736b0000000000
+0x3d86960 223 200 199 core::ptr::drop_in_place::<([u8; 20: usize], row_cleanup::Named<u8, alloc::collections::btree::set::BTreeSet<[u8; 20: usize]>, 3: usize>)>
+LSDA ffff01096b09bc0100746b0000000000
+bodies.bin 290442ea7d479814b93a3bf6a8680cab843b69419b53a8eb4fae6d3619741168
+census.json 3bf34a27e9dc74a312a9afaabef6224421f79b84d988aea23b148b0814f2ddea
+verified both builds, CFI, LSDA, shift, bit flip and all displacement controls
