@@ -1,0 +1,60 @@
+node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+two clean caller builds agree
+0x2c5d0f0 958 raw 849 outside 848 / 922 placed residual 74
+copy offsets [0, 16, 32, 48, 64, 80, 96] [96, 80, 64, 48, 32, 16, 0] rejected 3 copies {'source': [], 'target': [46518512]}
+0x2c5d0f0 CIE 32 FDE 76 vs 76 LSDA ('ff9b29012200b1050000b1051f8b0700d005be0100008e070fb807019d070db20701aa071400007f0000000000000000', [[0, 689, 0, 0], [689, 31, 907, 0], [720, 190, 0, 0], [910, 15, 952, 1], [925, 13, 946, 1], [938, 20, 0, 0]])
+0x2c8a810 194 raw 170 outside 170 placed 194 copies 1
+vec copy 0x23022d0 ['0x22feb40', '0x64df4a0', '0x22feb40', '0x64df4a0', '0x63f0a50', '0x64df4c0']
+vec copy 0x242bb30 ['0x22feb40', '0x64df4a0', '0x22feb40', '0x64df4a0', '0x63f0a50', '0x64df4c0']
+vec copy 0x2c8a810 ['0x22feb40', '0x64df4a0', '0x22feb40', '0x64df4a0', '0x63f0a50', '0x64df4c0']
+vec copy 0x56265a0 ['0x5b0f5c0', '0x64df4a0', '0x5b0f5c0', '0x64df4a0', '0x63f0a50', '0x64df4c0']
+vec copy 0x5949320 ['0x5b0f5c0', '0x64df4a0', '0x5b0f5c0', '0x64df4a0', '0x63f0a50', '0x64df4c0']
+vec copy 0x5b0fa10 ['0x5b0f5c0', '0x64df4a0', '0x5b0f5c0', '0x64df4a0', '0x63f0a50', '0x64df4c0']
+0x2c8a810 CIE 32 FDE 104 vs 104 LSDA ('ff9b15010f30057100850110bc010195012d00007f00000000000000', [[48, 5, 113, 0], [133, 16, 188, 1], [149, 45, 0, 0]])
+0x239dc90 119 raw 105 outside 103 placed 119 copies 1
+0x239dc90 CIE 32 FDE 64 vs 64 LSDA ('ff9b11010c40054a00550f7101641300007f000000000000', [[64, 5, 74, 0], [85, 15, 113, 1], [100, 19, 0, 0]])
+0x24388c0 238 raw 197 outside 194 placed 238 copies 6
+distinct tree binding 0x51c4bc0 0x5242f10
+distinct tree binding 0x5a51250 0x5242f10
+0x24388c0 CIE 32 FDE 72 vs 72 LSDA ('ff9b1d0116b90105d10100be011a0000d80108e80101e0010e00007f0000000000000000', [[185, 5, 209, 0], [190, 26, 0, 0], [216, 8, 232, 1], [224, 14, 0, 0]])
+two clean 8-byte application builds agree
+key 8 0x3c07ba0 576 vs 576 outside differences 0
+key 8 0x3d37ae0 512 vs 512 outside differences 0
+key 8 0x39247e0 773 vs 773 outside differences 0
+subtree placed 773 fields 25
+key 8 0x38f0be0 139 vs 139 outside differences 0
+key 8 0x3924af0 773 vs 773 outside differences 0
+subtree placed 773 fields 25
+key 8 0x392f8e0 730 vs 730 outside differences 14
+0x39247e0 CIE 32 FDE 84 vs 84 LSDA ('ff9b45013f00ba010000ba010dba0500c50406e70500cd0419d50500e80410e70500fa040dd00500890510ce05009b050dbc0500a805350000dd051aff0501f7050e00007f00000000000000', [[0, 186, 0, 0], [186, 13, 698, 0], [581, 6, 743, 0], [589, 25, 725, 0], [616, 16, 743, 0], [634, 13, 720, 0], [649, 16, 718, 0], [667, 13, 700, 0], [680, 53, 0, 0], [733, 26, 767, 1], [759, 14, 0, 0]])
+0x39247e0 data 549 0x6465098 [4408568, '/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/node.rs', 694, 9]
+0x39247e0 data 556 0x797d67 assertion failed: edge.height == self.height - 1
+0x39247e0 data 570 0x4585c0 assertion failed: idx < CAPACITY
+0x39247e0 data 577 0x64650b0 [4408568, '/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/node.rs', 698, 9]
+0x39247e0 data 592 0x4585c0 assertion failed: idx < CAPACITY
+0x39247e0 data 599 0x6465080 [4408568, '/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/node.rs', 670, 9]
+0x39247e0 data 637 0x646f260 [4475369, '/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/map.rs', 269, 63]
+0x39247e0 data 670 0x64650c8 [4408568, '/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/node.rs', 240, 77]
+0x3924af0 CIE 32 FDE 84 vs 84 LSDA ('ff9b45013f00ba010000ba010dba0500c50406e70500cd0419d50500e80410e70500fa040dd00500890510ce05009b050dbc0500a805350000dd051aff0501f7050e00007f00000000000000', [[0, 186, 0, 0], [186, 13, 698, 0], [581, 6, 743, 0], [589, 25, 725, 0], [616, 16, 743, 0], [634, 13, 720, 0], [649, 16, 718, 0], [667, 13, 700, 0], [680, 53, 0, 0], [733, 26, 767, 1], [759, 14, 0, 0]])
+0x3924af0 data 549 0x6465098 [4408568, '/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/node.rs', 694, 9]
+0x3924af0 data 556 0x797d67 assertion failed: edge.height == self.height - 1
+0x3924af0 data 570 0x4585c0 assertion failed: idx < CAPACITY
+0x3924af0 data 577 0x64650b0 [4408568, '/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/node.rs', 698, 9]
+0x3924af0 data 592 0x4585c0 assertion failed: idx < CAPACITY
+0x3924af0 data 599 0x6465080 [4408568, '/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/node.rs', 670, 9]
+0x3924af0 data 637 0x646f260 [4475369, '/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/map.rs', 269, 63]
+0x3924af0 data 670 0x64650c8 [4408568, '/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/node.rs', 240, 77]
+key 4 0x3c07ba0 576 vs 576 outside differences 0
+key 4 0x3d37ae0 512 vs 512 outside differences 0
+key 4 0x39247e0 773 vs 773 outside differences 0
+subtree placed 773 fields 25
+key 4 0x38f0be0 139 vs 139 outside differences 0
+key 4 0x3924af0 772 vs 773 outside differences None
+key 4 0x392f8e0 730 vs 730 outside differences 55
+key 16 0x3c07ba0 576 vs 576 outside differences 0
+key 16 0x3d37ae0 512 vs 512 outside differences 0
+key 16 0x39247e0 773 vs 773 outside differences 0
+subtree placed 773 fields 25
+key 16 0x38f0be0 139 vs 139 outside differences 0
+key 16 0x3924af0 870 vs 773 outside differences None
+key 16 0x392f8e0 849 vs 730 outside differences None
