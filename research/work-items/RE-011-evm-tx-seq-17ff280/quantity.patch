@@ -1,0 +1,71 @@
+--- a/l/src/lib.rs
++++ b/l/src/lib.rs
+@@ -60,6 +60,6 @@
+     #[serde(default, with = "quantity::opt")] pub chain_id: Option<u64>,
+-    #[serde(with = "quantity")] pub nonce: u64,
++    pub nonce: Qty,
+     #[serde(with = "quantity")] pub gas_price: u128,
+-    #[serde(with = "quantity", rename = "gas", alias = "gasLimit")] pub gas_limit: u64,
+-    #[serde(default)] pub to: TxKind,
++    #[serde(rename = "gas", alias = "gasLimit")] pub gas_limit: Qty,
++    #[serde(default)] pub to: Option<Address>,
+     pub value: U256,
+@@ -69,7 +69,7 @@
+ pub struct TxEip2930Wire {
+-    #[serde(with = "quantity")] pub chain_id: u64,
+-    #[serde(with = "quantity")] pub nonce: u64,
++    pub chain_id: Qty,
++    pub nonce: Qty,
+     #[serde(with = "quantity")] pub gas_price: u128,
+-    #[serde(with = "quantity", rename = "gas", alias = "gasLimit")] pub gas_limit: u64,
+-    #[serde(default)] pub to: TxKind,
++    #[serde(rename = "gas", alias = "gasLimit")] pub gas_limit: Qty,
++    #[serde(default)] pub to: Option<Address>,
+     pub value: U256,
+@@ -80,8 +80,8 @@
+ pub struct TxEip1559Wire {
+-    #[serde(with = "quantity")] pub chain_id: u64,
+-    #[serde(with = "quantity")] pub nonce: u64,
+-    #[serde(with = "quantity", rename = "gas", alias = "gasLimit")] pub gas_limit: u64,
++    pub chain_id: Qty,
++    pub nonce: Qty,
++    #[serde(rename = "gas", alias = "gasLimit")] pub gas_limit: Qty,
+     #[serde(with = "quantity")] pub max_fee_per_gas: u128,
+     #[serde(with = "quantity")] pub max_priority_fee_per_gas: u128,
+-    #[serde(default)] pub to: TxKind,
++    #[serde(default)] pub to: Option<Address>,
+     pub value: U256,
+@@ -92,5 +92,5 @@
+ pub struct TxEip4844Wire {
+-    #[serde(with = "quantity")] pub chain_id: u64,
+-    #[serde(with = "quantity")] pub nonce: u64,
+-    #[serde(with = "quantity", rename = "gas", alias = "gasLimit")] pub gas_limit: u64,
++    pub chain_id: Qty,
++    pub nonce: Qty,
++    #[serde(rename = "gas", alias = "gasLimit")] pub gas_limit: Qty,
+     #[serde(with = "quantity")] pub max_fee_per_gas: u128,
+@@ -106,5 +106,5 @@
+ pub struct TxEip7702Wire {
+-    #[serde(with = "quantity")] pub chain_id: u64,
+-    #[serde(with = "quantity")] pub nonce: u64,
+-    #[serde(with = "quantity", rename = "gas", alias = "gasLimit")] pub gas_limit: u64,
++    pub chain_id: Qty,
++    pub nonce: Qty,
++    #[serde(rename = "gas", alias = "gasLimit")] pub gas_limit: Qty,
+     #[serde(with = "quantity")] pub max_fee_per_gas: u128,
+@@ -121,3 +121,3 @@
+     pub address: Address,
+-    #[serde(with = "quantity")] pub nonce: u64,
++    pub nonce: Qty,
+     pub y_parity: u8,
+@@ -183 +183,10 @@
+ }
++
++/// Decode the same fixed-width quantity through a shared u64 newtype.
++pub struct Qty(pub u64);
++impl<'de> Deserialize<'de> for Qty {
++    #[inline(always)]
++    fn deserialize<D: Deserializer<'de>>(d: D) -> Result<Self, D::Error> {
++        quantity::deserialize(d).map(Self)
++    }
++}
