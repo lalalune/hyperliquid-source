@@ -284,6 +284,15 @@ begin with the new one.
 - 6 kept: three `DelayedActionId` decoders (not an `Action` variant, see above) and three `GossipPriorityGasAuctionChange` decoders, whose owner rests on
   reviews only and which sits inside a gossip-priority action.
 
+- transport-lead review (issue #3911, 2026-12-17) moved 3 windows.
+  The three `ClientBlocksError` impls `0x2e464f0` (bincode decode; it loads the enum name), `0x5a2d540` (Debug; variant names `PeerOnlyRequest`,
+  `InvalidRange`, `RangeTooLarge`, ...) and `0x5aaa0c0` (Display; "rate limited", "no client blocks to serve") go from transport to node-runtime:
+  the binary spells the type `node::nv_stream::ClientBlocksError` (in the `Result<Vec<Unverified<ClientBlock>>, ...>` type name), and
+  `net_utils` has no gossip source file. Their labels drop the `transport transport gossip` prefix; the RE-012 wave3 count test uses `restore()`.
+  `GossipRpcRequest`/`GossipRpcResponse` code (`0x5aac6a0`, `0x5a2e730`) is likely node code too (node/src/gossip_rpc.rs) but no string proves it; it stays.
+  The other transport rows of `proposed-moves.tsv` stay: `0x4770c90` (tokio Location only) is the net_utils lock-profile counter rebuilt in
+  RE-012-node115-lock-profiles and reached through slot `0x64eb1a8`; the gossip-priority rows wait for the type decisions.
+
 `moved-windows.tsv` lists every window this packet moved with its old component, dependency tag and label. Packets built before a move select their
 inputs by component. `moved.py` `restore()` gives them the registry as they saw it, so their replays still reproduce. These scripts and tests call it:
 `RE-001-i3925-vaults-relocations`, `RE-004-node115-assets-mapped-inventory`, `RE-006-i3915-orderbook-relocations-wave1`, `RE-007-i3916-risk-relocations`,
