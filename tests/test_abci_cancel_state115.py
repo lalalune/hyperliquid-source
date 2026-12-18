@@ -102,6 +102,25 @@ class ScheduledCancelStudy(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, 'window mismatch'):
                 study.collect(damaged)
 
+    def test_selected_relocation_requires_exact_slot_and_target(self):
+        class FakeInt(int):
+            def __ne__(self, other):
+                return False
+        relocs = {0x1000: [(8, 0, 0x2000, 0x40)]}
+        self.assertEqual(study.selected_relocation(relocs, 0x1000, 0x2000),
+                         (8, 0, 0x2000, 0x40))
+        self.assertEqual(study.selected_relocation(relocs, 0x1000),
+                         (8, 0, 0x2000, 0x40))
+        for slot, target in ((float(0x1000), 0x2000), (0x1000, float(0x2000)),
+                             (True, 0x2000), (0x1000, FakeInt(0))):
+            with self.subTest(slot=repr(slot), target=repr(target)):
+                with self.assertRaises(ValueError):
+                    study.selected_relocation(
+                        {1: [(8, 0, 0x2000, 0x40)]} if slot is True else relocs,
+                        slot, target)
+        with self.assertRaises(ValueError):
+            study.selected_relocation(relocs, 0x1000, 0x2001)
+
     def test_corrupt_real_descriptor_relocation_with_digest_updated(self):
         record_offset = self.relocs[0x649c7d0][0][3]
         damaged = bytearray(self.data)
