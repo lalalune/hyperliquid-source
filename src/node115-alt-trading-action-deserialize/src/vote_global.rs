@@ -230,6 +230,7 @@ pub struct NewPriorityRateDelayParams {
 }
 
 #[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
 pub enum ValidatorL1VoteAction {
     D(Decimal),
     #[serde(rename = "Q")]
