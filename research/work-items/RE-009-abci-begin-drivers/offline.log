@@ -1,0 +1,32 @@
+RE-009 #3923 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+hits ['0x5b34420'] selected 0x5b34420
+raw 266 / 280 outside 264 fields 4 CFI equal, no LSDA
+0x15 0x5bbd780 False
+0x2b 0x64e4e70 False
+0xd0 0x59eef80 False
+0xf7 0x5943f40 False
+all one-bit changes and swaps rejected after placement {'0xd0': '0x59eeab0', '0xf7': '0x5942dc0'}
+hits ['0x5b35340', '0x5b3d500'] selected 0x5b35340
+raw 617 / 651 outside 611 fields 10 CFI equal, no LSDA
+0x43 0x5bbd780 False
+0xd6 0x59eeab0 False
+0x112 0x64e4e70 False
+0x167 0x5942dc0 False
+0x18e 0x5bbd780 False
+0x1b2 0x64e4e70 False
+0x25c 0x59ee600 False
+0x275 0x93ebae mid > len
+0x27c 0x64bcc08 rayon/src/slice/mod.rs:984:40
+0x287 0x64df6b8 True
+all one-bit changes and swaps rejected after placement {'0x25c': '0x59ef100', '0x167': '0x5943f40'}
+296-byte entries rejected, lengths [280, 651]
+520-byte groups rejected, length 661 flat still qualifies
+bodies.bin 87b117431ae2f3f02325de25a2fe3e2e61bb380ece7d0f987e12f1be86a2954c
+census.json 65c33fa08595596f84bb3488c9109e65fe5f2ee41c4929cc2531b11b5c61db40

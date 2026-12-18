@@ -1,0 +1,77 @@
+RE-009 #3923 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+0x5aabf80 raw 378 / 406 outside 375 fields 7 unwind equal
+mask survivors 28 substitutions 3 placement survivors 0, hits ['0x5aabf80', '0x5aac120']
+0x39 -1160 _ZN10rayon_core8registry19WORKER_THREAD_STATE29_$u7b$$u7b$constant$u7d$$u7d$28_$u7b$$u7b$closure$u7d$$u7d$23__RUST_STD_INTERNAL_VAL
+0x48 0x64e4e70 _ZN10rayon_core8registry15global_registry
+0x79 0x59dd7b0 False
+0xc4 0x64df4a0 _rjem_sdallocx
+0x16e 0x64b7070 anon..2
+0x17b 0x4f0b440 True
+0x18d 0x59ea2f0 True
+0x59dd7b0 raw 1089 / 1193 outside 1069 fields 31 unwind equal
+mask survivors 116 substitutions 19 placement survivors 0, hits ['0x3b8d020', '0x59dce30', '0x59dd7b0']
+0xab 0x4e2cdf0 False
+0xe0 0x565e5f0 False
+0x17e 0x5bbd780 False
+0x194 0x64e4e70 _ZN10rayon_core8registry15global_registry
+0x1d1 0x5b34860 False
+0x227 0x4e2cc90 True
+0x237 0x4e2d200 False
+0x265 0x565e5f0 False
+0x2df 0x64e6ca0 _ZN10rayon_core6unwind16resume_unwinding
+0x374 0x5447e40 True
+0x3be 0x64e6ca8 _ZN10rayon_core5sleep5Sleep16wake_any_threads
+0x3ca 0x928c8c internal error: entered unreachable code
+0x3d1 0x64a8868 rayon-core/src/job.rs:230:32
+0x3dc 0x64df730 _RNvNtCsgEmfK2I1SDS_4core9panicking5panic
+0x3ec 0x64e6cb0 _ZN10rayon_core8registry12WorkerThread15wait_until_cold
+0x3f8 0x649d830 anon..1
+0x3fe 0x64df848 _RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_sub_overflow
+0x407 0x64b7058 rayon-core/src/sleep/counters.rs:258:9
+0x40d 0x64df848 _RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_sub_overflow
+0x416 0x649d848 anon..2
+0x41c 0x64df870 _RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_mul_overflow
+0x42c 0x64dfe88 _RNvCsfLfy6EI15iL_7___rustc20___rust_panic_cleanup
+0x436 0x64dfe90 _RNvNtNtCsjrHSEGnQ3l9_3std9panicking11panic_count18GLOBAL_PANIC_COUNT
+0x443 -1120 _RNvNCNKNvNtNtCsjrHSEGnQ3l9_3std9panicking11panic_count17LOCAL_PANIC_COUNT0s_023___RUST_STD_INTERNAL_VAL
+0x44b -1112 _RNvNCNKNvNtNtCsjrHSEGnQ3l9_3std9panicking11panic_count17LOCAL_PANIC_COUNT0s_023___RUST_STD_INTERNAL_VAL
+0x45d 0x64e6cb8 _ZN10rayon_core4join23join_recover_from_panic
+0x476 0x567a550 True
+0x485 0x5a3f5d0 True
+0x497 0x567a550 True
+0x49f 0x63f0a50 _Unwind_Resume
+0x4a5 0x64df4c0 _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup
+0x5447e40 raw 377 / 420 outside 372 fields 12 unwind equal
+mask survivors 48 substitutions 1 placement survivors 0, hits ['0x54473b0', '0x5447e40']
+0x2c 0x5bbd780 False
+0x42 0x64e4e70 _ZN10rayon_core8registry15global_registry
+0x7b 0x5b34860 False
+0xa5 0x64df4a0 _rjem_sdallocx
+0x12d 0x64df4a0 _rjem_sdallocx
+0x146 0x64a8880 rayon-core/src/job.rs:102:32
+0x14c 0x64df830 _RNvNtCsgEmfK2I1SDS_4core6option13unwrap_failed
+0x17b 0x64df4a0 _rjem_sdallocx
+0x183 0x63f0a50 _Unwind_Resume
+0x192 0x562b0a0 True
+0x19a 0x63f0a50 _Unwind_Resume
+0x1a0 0x64df4c0 _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup
+0x5a3f5d0 raw 290 / 302 outside 286 fields 4 unwind equal
+mask survivors 16 substitutions 0 placement survivors 0, hits ['0x29e2930', '0x5624cd0', '0x5a3f5d0']
+0x39 0x64df4a0 _rjem_sdallocx
+0xeb 0x64df4a0 _rjem_sdallocx
+0x122 0x64df4a0 _rjem_sdallocx
+0x12a 0x63f0a50 _Unwind_Resume
+deque location mismatches 87:30 vs 64:33 and 427:29 vs 407:29
+changed predicate 0x59dd7b0 still qualifies True
+changed predicate 0x5447e40 still qualifies True
+changed predicate 0x5a3f5d0 still qualifies True
+vector output join, inline, drop [True, True, True]
+bodies.bin d8ea5e225389127c3246c383e49bd946f15b2118821dff3742d5f8bab17f07d6
+census.json 37d2b711f53c3f37dd1ab036110655a085fba449117bd418fbcdc01b572f088b
