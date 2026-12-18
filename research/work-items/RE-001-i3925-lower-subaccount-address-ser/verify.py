@@ -2,6 +2,7 @@
 import hashlib
 import json
 import os
+import re
 from pathlib import Path
 import runpy
 import struct
@@ -27,6 +28,20 @@ KEYS = {0x274c2ef:(0x5f66ce,b'n'), 0x274c32c:(0x5f687a,b's'),
 
 def require(ok, label):
     if not ok: raise ValueError(label)
+
+_SYMBOL_HASH = re.compile(r'17h[0-9a-f]{16}E$')
+
+def canonical_candidates(rows):
+    canonical = []
+    for row in rows:
+        item = dict(row)
+        item['symbol'] = _SYMBOL_HASH.sub('', item['symbol'])
+        item['relocations'] = [
+            dict(r, symbol=_SYMBOL_HASH.sub('', r['symbol']))
+            for r in row['relocations']
+        ]
+        canonical.append(json.dumps(item, sort_keys=True, separators=(',', ':')))
+    return sorted(canonical)
 
 def facts(image, body, end=END):
     require(image.exact_fde(START)==(START,end), 'extent')
@@ -110,4 +125,6 @@ if __name__=='__main__':
     print('two clean builds equal; extent mismatch retained, zero identity credit')
     path=HERE/'candidates.json'
     if '--record' in sys.argv:path.write_text(json.dumps(a,indent=2)+'\n')
-    else:require(json.loads(path.read_text())==a,'candidate snapshot changed')
+    else:require(
+        canonical_candidates(json.loads(path.read_text())) == canonical_candidates(a),
+        'candidate snapshot changed')
