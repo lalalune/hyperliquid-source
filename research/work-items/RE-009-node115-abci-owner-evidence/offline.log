@@ -37,3 +37,17 @@ Ran 4 tests in 8.119s
 OK
 
 Isolated unittest discovery: 1 files attempted; 0 failed.
+
++ python3 -B research/work-items/RE-009-node115-abci-owner-evidence/detail.py --users 0x5a07ec0 0x5a08720
+== 0x5a07ec0 2140
+ locations [('/home/ubuntu/hl/code_Mainnet/z_vendor/chrono/src/datetime/mod.rs', 579, 14), ('/home/ubuntu/hl/code_Mainnet/z_vendor/chrono/src/naive/date/mod.rs', 2061, 38), ('l1/src/abci/engine.rs', 316, 46), ('l1/src/exchange/exchange.rs', 607, 17)]
+ functions using each location [('/home/ubuntu/hl/code_Mainnet/z_vendor/chrono/src/datetime/mod.rs', 579, 14, 14), ('/home/ubuntu/hl/code_Mainnet/z_vendor/chrono/src/naive/date/mod.rs', 2061, 38, 17), ('l1/src/abci/engine.rs', 316, 46, 2), ('l1/src/exchange/exchange.rs', 607, 17, 11)]
+  caller 0x5a04e40 6072 None [('l1/src/abci/engine.rs', 168, 13), ('l1/src/abci/engine.rs', 169, 13), ('l1/src/abci/engine.rs', 170, 13), ('l1/src/abci/engine.rs', 171, 13)]
+  caller 0x5a08f80 322 None []
+  first-party callees [('0x5485a60', 'abci', 'state_save_and_link_slow_1 (0x5485a60)'), ('0x548dad0', 'abci', 'ABCI hash writer bridge (0x548dad0)'), ('0x5942b40', 'abci', 'ABCI replay visor state write (0x5942b40)')]
+== 0x5a08720 2140
+ locations [('/home/ubuntu/hl/code_Mainnet/z_vendor/chrono/src/datetime/mod.rs', 579, 14), ('/home/ubuntu/hl/code_Mainnet/z_vendor/chrono/src/naive/date/mod.rs', 2061, 38), ('l1/src/abci/engine.rs', 316, 46), ('l1/src/exchange/exchange.rs', 607, 17)]
+ functions using each location [('/home/ubuntu/hl/code_Mainnet/z_vendor/chrono/src/datetime/mod.rs', 579, 14, 14), ('/home/ubuntu/hl/code_Mainnet/z_vendor/chrono/src/naive/date/mod.rs', 2061, 38, 17), ('l1/src/abci/engine.rs', 316, 46, 2), ('l1/src/exchange/exchange.rs', 607, 17, 11)]
+  caller 0x5a06600 6326 None [('l1/src/abci/engine.rs', 168, 13), ('l1/src/abci/engine.rs', 169, 13), ('l1/src/abci/engine.rs', 170, 13), ('l1/src/abci/engine.rs', 171, 13)]
+  caller 0x5a6bfb0 2364 None [('node/src/node.rs', 608, 9), ('node/src/node.rs', 623, 40)]
+  first-party callees [('0x5485f80', 'abci', 'state_save_and_link_slow_2 (0x5485f80)'), ('0x548d8c0', 'abci', 'ABCI hash writer bridge (0x548d8c0)'), ('0x5942b40', 'abci', 'ABCI replay visor state write (0x5942b40)')]
