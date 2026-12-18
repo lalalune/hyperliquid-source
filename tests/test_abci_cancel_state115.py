@@ -150,6 +150,20 @@ class ScheduledCancelStudy(unittest.TestCase):
         with self.assertRaises(ValueError):
             study.imported_symbol(self.data, short_sym, self.relocs, slot, b'memcmp')
 
+    def test_validate_transfer_requires_exact_va_and_target(self):
+        class FakeInt(int):
+            def __ne__(self, other):
+                return False
+        raw = b'\xe8\x00\x00\x00\x00'
+        study.validate_transfer(0x1000, raw, raw, 0x1005)
+        for va, target in ((float(0x1000), 0x1005), (0x1000, float(0x1005)),
+                           (True, 6), (0x1000, FakeInt(0))):
+            with self.subTest(va=repr(va), target=repr(target)):
+                with self.assertRaises(ValueError):
+                    study.validate_transfer(va, raw, raw, target)
+        with self.assertRaises(ValueError):
+            study.validate_transfer(0x1000, raw, raw, 0x1006)
+
     def test_location_pointer_and_records(self):
         loc = study.read_location(self.data, self.secs, self.relocs, 0x64767a8)
         self.assertEqual((loc['line'], loc['column'], loc['source_length']), (123, 37, 20))
