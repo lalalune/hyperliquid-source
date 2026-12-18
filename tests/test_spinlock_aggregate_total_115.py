@@ -252,6 +252,28 @@ def test_native_width_exactness():
     assert lock.byte == 1
 
 
+def test_malformed_triple_refused_before_queries():
+    # The stack triple is an exact (pointer, stored, end)
+    # sequence: a dict would unpack as its three keys and drive
+    # a bogus sized delete, and the cleanup runs after both
+    # queries, so refusal must precede them.
+    calls = []
+    def query():
+        calls.append(1)
+        return 0
+    for bad in ({8: 1, 16: 2, 24: 3}, (0, 0), (0, 0, 0, 0), "abc",
+                (True, 0, 0)):
+        try:
+            aggregate_total(base_host(), [0], query, query, triple=bad)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("bad triple accepted: %r" % (bad,))
+    assert calls == []
+    out = aggregate_total(base_host(), [0], lambda: 0, lambda: 0,
+                          triple=(0, 0, 0))
+    assert out["cleanup"] is None
+
 def _run_all():
     fns = [(n, f) for n, f in sorted(globals().items())
            if n.startswith("test_") and callable(f)]
