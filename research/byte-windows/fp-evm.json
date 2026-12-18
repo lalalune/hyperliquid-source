@@ -14048,8 +14048,8 @@
     },
     {
       "id": "node115-evm-signed-list-1768aa0",
-      "label": "Reth115 converted prefix and source buffer cleanup (0x1768aa0)",
-      "component": "evm",
+      "label": "alloc InPlaceDstDataSrcBufDrop cleanup for the in-place collect of Reth115 signed wire transactions (0x1768aa0)",
+      "component": "foundation",
       "target": "node115",
       "start": 24545952,
       "end": 24546142,
@@ -14071,12 +14071,13 @@
           "guard",
           "relocations"
         ]
-      }
+      },
+      "dependency": "rust-alloc"
     },
     {
       "id": "node115-evm-signed-list-1768fe0",
-      "label": "Reth115 block in-place signed transaction list conversion (0x1768fe0)",
-      "component": "evm",
+      "label": "alloc in-place collect (Vec from_iter) of Reth115 signed wire transactions, conversion called through a pointer (0x1768fe0)",
+      "component": "foundation",
       "target": "node115",
       "start": 24547296,
       "end": 24547923,
@@ -14098,7 +14099,8 @@
           "collect",
           "relocations"
         ]
-      }
+      },
+      "dependency": "rust-alloc"
     },
     {
       "id": "node115-evm-signed-wire-176a1f0",
