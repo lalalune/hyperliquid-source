@@ -1,0 +1,2448 @@
+{
+ "rustc": [
+  "rustc 1.95.0 (59807616e 2026-04-14)",
+  "commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860",
+  "LLVM version: 22.1.2"
+ ],
+ "source_sha256": "70a7edf0c1a8ca4bb40202ce14995ab5ea48ac0f96f7c7b2e212bd7527332abe",
+ "cargo_lock_sha256": "596bea6bae08afb366dd60bb2cafa2139954aae04557a4b10d26fbe93cfc4b4f",
+ "bodies": [
+  {
+   "name": "<&mut serde_json::ser::Serializer<&mut alloc::vec::Vec<u8>, serde_json::ser::PrettyFormatter> as serde_core::ser::Serializer>::collect_seq::<l1map_pair_seq::l1_map::Iter<core::num::nonzero::NonZero<u64>, core::num::nonzero::NonZero<u64>>>",
+   "writer": true,
+   "offset": 0,
+   "length": 1968,
+   "sha256": "8e51a3c23c7d9790822648c86bb1a3acf80f8db81c57b522ebc53a6037ab9ee8",
+   "relocations": [
+    {
+     "offset": 326,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::collections::btree::map::Iter<core::num::nonzero::NonZero<u64>, core::num::nonzero::NonZero<u64>> as core::iter::traits::iterator::Iterator>::next"
+    },
+    {
+     "offset": 493,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>"
+    },
+    {
+     "offset": 527,
+     "kind": 9,
+     "width": 4,
+     "addend": -4,
+     "symbol": "memcpy"
+    },
+    {
+     "offset": 680,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>"
+    },
+    {
+     "offset": 703,
+     "kind": 9,
+     "width": 4,
+     "addend": -4,
+     "symbol": "memcpy"
+    },
+    {
+     "offset": 766,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<u64 as itoa::private::Sealed>::write"
+    },
+    {
+     "offset": 812,
+     "kind": 9,
+     "width": 4,
+     "addend": -4,
+     "symbol": "memcpy"
+    },
+    {
+     "offset": 900,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>"
+    },
+    {
+     "offset": 927,
+     "kind": 9,
+     "width": 4,
+     "addend": -4,
+     "symbol": "memcpy"
+    },
+    {
+     "offset": 990,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<u64 as itoa::private::Sealed>::write"
+    },
+    {
+     "offset": 1036,
+     "kind": 9,
+     "width": 4,
+     "addend": -4,
+     "symbol": "memcpy"
+    },
+    {
+     "offset": 1119,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>"
+    },
+    {
+     "offset": 1151,
+     "kind": 9,
+     "width": 4,
+     "addend": -4,
+     "symbol": "memcpy"
+    },
+    {
+     "offset": 1286,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>"
+    },
+    {
+     "offset": 1322,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>"
+    },
+    {
+     "offset": 1361,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>"
+    },
+    {
+     "offset": 1402,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>"
+    },
+    {
+     "offset": 1439,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>"
+    },
+    {
+     "offset": 1475,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>"
+    },
+    {
+     "offset": 1511,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>"
+    },
+    {
+     "offset": 1547,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>"
+    },
+    {
+     "offset": 1583,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>"
+    },
+    {
+     "offset": 1699,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>"
+    },
+    {
+     "offset": 1738,
+     "kind": 9,
+     "width": 4,
+     "addend": -4,
+     "symbol": "memcpy"
+    },
+    {
+     "offset": 1818,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>"
+    },
+    {
+     "offset": 1857,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>"
+    },
+    {
+     "offset": 1890,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>"
+    },
+    {
+     "offset": 1929,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>"
+    },
+    {
+     "offset": 1945,
+     "kind": 2,
+     "width": 4,
+     "addend": -4,
+     "symbol": "Location",
+     "location": [
+      "serde_json-1.0.154/src/ser.rs",
+      1979,
+      9
+     ]
+    },
+    {
+     "offset": 1951,
+     "kind": 9,
+     "width": 4,
+     "addend": -4,
+     "symbol": "core::panicking::panic_const::panic_const_add_overflow"
+    },
+    {
+     "offset": 1958,
+     "kind": 2,
+     "width": 4,
+     "addend": -4,
+     "symbol": "Location",
+     "location": [
+      "serde_json-1.0.154/src/ser.rs",
+      1989,
+      9
+     ]
+    },
+    {
+     "offset": 1964,
+     "kind": 9,
+     "width": 4,
+     "addend": -4,
+     "symbol": "core::panicking::panic_const::panic_const_sub_overflow"
+    }
+   ]
+  },
+  {
+   "name": "<&mut serde_json::ser::Serializer<&mut alloc::vec::Vec<u8>, serde_json::ser::PrettyFormatter> as serde_core::ser::Serializer>::collect_seq::<l1map_pair_seq::l1_map::Iter<l1map_pair_seq::A20, l1map_pair_seq::W<3>>>",
+   "writer": true,
+   "offset": 1968,
+   "length": 1886,
+   "sha256": "41781c07b5110163b9b005dec3944633ef998a965eea66a651d74e6a0c60b1be",
+   "relocations": [
+    {
+     "offset": 238,
+     "kind": 9,
+     "width": 4,
+     "addend": -4,
+     "symbol": "memcpy"
+    },
+    {
+     "offset": 342,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::collections::btree::map::Iter<l1map_pair_seq::A20, l1map_pair_seq::W<3>> as core::iter::traits::iterator::Iterator>::next"
+    },
+    {
+     "offset": 531,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>"
+    },
+    {
+     "offset": 710,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>"
+    },
+    {
+     "offset": 821,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "l1map_pair_seq::serialize_raw::<&mut serde_json::ser::Serializer<&mut alloc::vec::Vec<u8>, serde_json::ser::PrettyFormatter>>"
+    },
+    {
+     "offset": 929,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>"
+    },
+    {
+     "offset": 1006,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<l1map_pair_seq::W<3> as serde_core::ser::Serialize>::serialize::<&mut serde_json::ser::Serializer<&mut alloc::vec::Vec<u8>, serde_json::ser::PrettyFormatter>>"
+    },
+    {
+     "offset": 1120,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>"
+    },
+    {
+     "offset": 1265,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>"
+    },
+    {
+     "offset": 1301,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>"
+    },
+    {
+     "offset": 1337,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>"
+    },
+    {
+     "offset": 1373,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>"
+    },
+    {
+     "offset": 1409,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>"
+    },
+    {
+     "offset": 1445,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>"
+    },
+    {
+     "offset": 1481,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>"
+    },
+    {
+     "offset": 1661,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>"
+    },
+    {
+     "offset": 1748,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>"
+    },
+    {
+     "offset": 1778,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>"
+    },
+    {
+     "offset": 1811,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>"
+    },
+    {
+     "offset": 1847,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>"
+    },
+    {
+     "offset": 1863,
+     "kind": 2,
+     "width": 4,
+     "addend": -4,
+     "symbol": "Location",
+     "location": [
+      "serde_json-1.0.154/src/ser.rs",
+      1989,
+      9
+     ]
+    },
+    {
+     "offset": 1869,
+     "kind": 9,
+     "width": 4,
+     "addend": -4,
+     "symbol": "core::panicking::panic_const::panic_const_sub_overflow"
+    },
+    {
+     "offset": 1876,
+     "kind": 2,
+     "width": 4,
+     "addend": -4,
+     "symbol": "Location",
+     "location": [
+      "serde_json-1.0.154/src/ser.rs",
+      1979,
+      9
+     ]
+    },
+    {
+     "offset": 1882,
+     "kind": 9,
+     "width": 4,
+     "addend": -4,
+     "symbol": "core::panicking::panic_const::panic_const_add_overflow"
+    }
+   ]
+  },
+  {
+   "name": "<&mut serde_json::ser::Serializer<&mut alloc::vec::Vec<u8>, serde_json::ser::PrettyFormatter> as serde_core::ser::Serializer>::collect_seq::<l1map_pair_seq::l1_map::Iter<l1map_pair_seq::A20, l1map_pair_seq::l1_map::L1Map<core::num::nonzero::NonZero<u64>, core::num::nonzero::NonZero<u64>>>>",
+   "writer": true,
+   "offset": 3854,
+   "length": 2110,
+   "sha256": "c1fc52804ca17eb4b9e74d84dfb9d6f42ccd8b36de4ec6b96d38947bbbf26a0d",
+   "relocations": [
+    {
+     "offset": 238,
+     "kind": 9,
+     "width": 4,
+     "addend": -4,
+     "symbol": "memcpy"
+    },
+    {
+     "offset": 342,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::collections::btree::map::Iter<l1map_pair_seq::A20, l1map_pair_seq::l1_map::L1Map<core::num::nonzero::NonZero<u64>, core::num::nonzero::NonZero<u64>>> as core::iter::traits::iterator::Iterator>::next"
+    },
+    {
+     "offset": 531,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>"
+    },
+    {
+     "offset": 710,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>"
+    },
+    {
+     "offset": 821,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "l1map_pair_seq::serialize_raw::<&mut serde_json::ser::Serializer<&mut alloc::vec::Vec<u8>, serde_json::ser::PrettyFormatter>>"
+    },
+    {
+     "offset": 929,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>"
+    },
+    {
+     "offset": 1236,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<&mut serde_json::ser::Serializer<&mut alloc::vec::Vec<u8>, serde_json::ser::PrettyFormatter> as serde_core::ser::Serializer>::collect_seq::<l1map_pair_seq::l1_map::Iter<core::num::nonzero::NonZero<u64>, core::num::nonzero::NonZero<u64>>>"
+    },
+    {
+     "offset": 1350,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>"
+    },
+    {
+     "offset": 1489,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>"
+    },
+    {
+     "offset": 1525,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>"
+    },
+    {
+     "offset": 1561,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>"
+    },
+    {
+     "offset": 1597,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>"
+    },
+    {
+     "offset": 1633,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>"
+    },
+    {
+     "offset": 1669,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>"
+    },
+    {
+     "offset": 1705,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>"
+    },
+    {
+     "offset": 1885,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>"
+    },
+    {
+     "offset": 1972,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>"
+    },
+    {
+     "offset": 2002,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>"
+    },
+    {
+     "offset": 2035,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>"
+    },
+    {
+     "offset": 2071,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>"
+    },
+    {
+     "offset": 2087,
+     "kind": 2,
+     "width": 4,
+     "addend": -4,
+     "symbol": "Location",
+     "location": [
+      "serde_json-1.0.154/src/ser.rs",
+      1989,
+      9
+     ]
+    },
+    {
+     "offset": 2093,
+     "kind": 9,
+     "width": 4,
+     "addend": -4,
+     "symbol": "core::panicking::panic_const::panic_const_sub_overflow"
+    },
+    {
+     "offset": 2100,
+     "kind": 2,
+     "width": 4,
+     "addend": -4,
+     "symbol": "Location",
+     "location": [
+      "serde_json-1.0.154/src/ser.rs",
+      1979,
+      9
+     ]
+    },
+    {
+     "offset": 2106,
+     "kind": 9,
+     "width": 4,
+     "addend": -4,
+     "symbol": "core::panicking::panic_const::panic_const_add_overflow"
+    }
+   ]
+  },
+  {
+   "name": "<&mut serde_json::ser::Serializer<&mut alloc::vec::Vec<u8>, serde_json::ser::PrettyFormatter> as serde_core::ser::Serializer>::collect_seq::<l1map_pair_seq::l1_map::Iter<l1map_pair_seq::A20, l1map_pair_seq::l1_map::L1Map<l1map_pair_seq::A20, l1map_pair_seq::W<3>>>>",
+   "writer": true,
+   "offset": 5964,
+   "length": 2126,
+   "sha256": "3548edda1d04a80493cc3b0c9c89c3b6bf31852f732ea05cc90aa99219ab9122",
+   "relocations": [
+    {
+     "offset": 238,
+     "kind": 9,
+     "width": 4,
+     "addend": -4,
+     "symbol": "memcpy"
+    },
+    {
+     "offset": 342,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::collections::btree::map::Iter<l1map_pair_seq::A20, l1map_pair_seq::l1_map::L1Map<l1map_pair_seq::A20, l1map_pair_seq::W<3>>> as core::iter::traits::iterator::Iterator>::next"
+    },
+    {
+     "offset": 531,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>"
+    },
+    {
+     "offset": 710,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>"
+    },
+    {
+     "offset": 821,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "l1map_pair_seq::serialize_raw::<&mut serde_json::ser::Serializer<&mut alloc::vec::Vec<u8>, serde_json::ser::PrettyFormatter>>"
+    },
+    {
+     "offset": 929,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>"
+    },
+    {
+     "offset": 1248,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<&mut serde_json::ser::Serializer<&mut alloc::vec::Vec<u8>, serde_json::ser::PrettyFormatter> as serde_core::ser::Serializer>::collect_seq::<l1map_pair_seq::l1_map::Iter<l1map_pair_seq::A20, l1map_pair_seq::W<3>>>"
+    },
+    {
+     "offset": 1362,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>"
+    },
+    {
+     "offset": 1505,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>"
+    },
+    {
+     "offset": 1541,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>"
+    },
+    {
+     "offset": 1577,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>"
+    },
+    {
+     "offset": 1613,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>"
+    },
+    {
+     "offset": 1649,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>"
+    },
+    {
+     "offset": 1685,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>"
+    },
+    {
+     "offset": 1721,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>"
+    },
+    {
+     "offset": 1901,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>"
+    },
+    {
+     "offset": 1988,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>"
+    },
+    {
+     "offset": 2018,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>"
+    },
+    {
+     "offset": 2051,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>"
+    },
+    {
+     "offset": 2087,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>"
+    },
+    {
+     "offset": 2103,
+     "kind": 2,
+     "width": 4,
+     "addend": -4,
+     "symbol": "Location",
+     "location": [
+      "serde_json-1.0.154/src/ser.rs",
+      1989,
+      9
+     ]
+    },
+    {
+     "offset": 2109,
+     "kind": 9,
+     "width": 4,
+     "addend": -4,
+     "symbol": "core::panicking::panic_const::panic_const_sub_overflow"
+    },
+    {
+     "offset": 2116,
+     "kind": 2,
+     "width": 4,
+     "addend": -4,
+     "symbol": "Location",
+     "location": [
+      "serde_json-1.0.154/src/ser.rs",
+      1979,
+      9
+     ]
+    },
+    {
+     "offset": 2122,
+     "kind": 9,
+     "width": 4,
+     "addend": -4,
+     "symbol": "core::panicking::panic_const::panic_const_add_overflow"
+    }
+   ]
+  },
+  {
+   "name": "<&mut serde_json::ser::Serializer<&mut alloc::vec::Vec<u8>, serde_json::ser::PrettyFormatter> as serde_core::ser::Serializer>::collect_seq::<l1map_pair_seq::l1_map::Iter<l1map_pair_seq::A20, l1map_pair_seq::l1_map::L1Map<l1map_pair_seq::Key, l1map_pair_seq::W<13>>>>",
+   "writer": true,
+   "offset": 8090,
+   "length": 2110,
+   "sha256": "213a331c000fccd28100cb5d457313698dca51f437026cacf6746f202933e813",
+   "relocations": [
+    {
+     "offset": 238,
+     "kind": 9,
+     "width": 4,
+     "addend": -4,
+     "symbol": "memcpy"
+    },
+    {
+     "offset": 342,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::collections::btree::map::Iter<l1map_pair_seq::A20, l1map_pair_seq::l1_map::L1Map<l1map_pair_seq::Key, l1map_pair_seq::W<13>>> as core::iter::traits::iterator::Iterator>::next"
+    },
+    {
+     "offset": 531,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>"
+    },
+    {
+     "offset": 710,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>"
+    },
+    {
+     "offset": 821,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "l1map_pair_seq::serialize_raw::<&mut serde_json::ser::Serializer<&mut alloc::vec::Vec<u8>, serde_json::ser::PrettyFormatter>>"
+    },
+    {
+     "offset": 929,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>"
+    },
+    {
+     "offset": 1236,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<&mut serde_json::ser::Serializer<&mut alloc::vec::Vec<u8>, serde_json::ser::PrettyFormatter> as serde_core::ser::Serializer>::collect_seq::<l1map_pair_seq::l1_map::Iter<l1map_pair_seq::Key, l1map_pair_seq::W<13>>>"
+    },
+    {
+     "offset": 1350,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>"
+    },
+    {
+     "offset": 1489,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>"
+    },
+    {
+     "offset": 1525,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>"
+    },
+    {
+     "offset": 1561,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>"
+    },
+    {
+     "offset": 1597,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>"
+    },
+    {
+     "offset": 1633,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>"
+    },
+    {
+     "offset": 1669,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>"
+    },
+    {
+     "offset": 1705,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>"
+    },
+    {
+     "offset": 1885,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>"
+    },
+    {
+     "offset": 1972,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>"
+    },
+    {
+     "offset": 2002,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>"
+    },
+    {
+     "offset": 2035,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>"
+    },
+    {
+     "offset": 2071,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>"
+    },
+    {
+     "offset": 2087,
+     "kind": 2,
+     "width": 4,
+     "addend": -4,
+     "symbol": "Location",
+     "location": [
+      "serde_json-1.0.154/src/ser.rs",
+      1989,
+      9
+     ]
+    },
+    {
+     "offset": 2093,
+     "kind": 9,
+     "width": 4,
+     "addend": -4,
+     "symbol": "core::panicking::panic_const::panic_const_sub_overflow"
+    },
+    {
+     "offset": 2100,
+     "kind": 2,
+     "width": 4,
+     "addend": -4,
+     "symbol": "Location",
+     "location": [
+      "serde_json-1.0.154/src/ser.rs",
+      1979,
+      9
+     ]
+    },
+    {
+     "offset": 2106,
+     "kind": 9,
+     "width": 4,
+     "addend": -4,
+     "symbol": "core::panicking::panic_const::panic_const_add_overflow"
+    }
+   ]
+  },
+  {
+   "name": "<&mut serde_json::ser::Serializer<&mut alloc::vec::Vec<u8>, serde_json::ser::PrettyFormatter> as serde_core::ser::Serializer>::collect_seq::<l1map_pair_seq::l1_map::Iter<l1map_pair_seq::A20, l1map_pair_seq::l1_map::L1Map<l1map_pair_seq::N64, l1map_pair_seq::W<11>>>>",
+   "writer": true,
+   "offset": 10200,
+   "length": 2126,
+   "sha256": "314049e147c9780b9d5d8c7ef08e36ce25fef0fbae0d7b6473720ab03087b096",
+   "relocations": [
+    {
+     "offset": 238,
+     "kind": 9,
+     "width": 4,
+     "addend": -4,
+     "symbol": "memcpy"
+    },
+    {
+     "offset": 342,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::collections::btree::map::Iter<l1map_pair_seq::A20, l1map_pair_seq::l1_map::L1Map<l1map_pair_seq::N64, l1map_pair_seq::W<11>>> as core::iter::traits::iterator::Iterator>::next"
+    },
+    {
+     "offset": 531,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>"
+    },
+    {
+     "offset": 710,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>"
+    },
+    {
+     "offset": 821,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "l1map_pair_seq::serialize_raw::<&mut serde_json::ser::Serializer<&mut alloc::vec::Vec<u8>, serde_json::ser::PrettyFormatter>>"
+    },
+    {
+     "offset": 929,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>"
+    },
+    {
+     "offset": 1248,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<&mut serde_json::ser::Serializer<&mut alloc::vec::Vec<u8>, serde_json::ser::PrettyFormatter> as serde_core::ser::Serializer>::collect_seq::<l1map_pair_seq::l1_map::Iter<l1map_pair_seq::N64, l1map_pair_seq::W<11>>>"
+    },
+    {
+     "offset": 1362,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>"
+    },
+    {
+     "offset": 1505,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>"
+    },
+    {
+     "offset": 1541,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>"
+    },
+    {
+     "offset": 1577,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>"
+    },
+    {
+     "offset": 1613,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>"
+    },
+    {
+     "offset": 1649,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>"
+    },
+    {
+     "offset": 1685,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>"
+    },
+    {
+     "offset": 1721,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>"
+    },
+    {
+     "offset": 1901,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>"
+    },
+    {
+     "offset": 1988,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>"
+    },
+    {
+     "offset": 2018,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>"
+    },
+    {
+     "offset": 2051,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>"
+    },
+    {
+     "offset": 2087,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>"
+    },
+    {
+     "offset": 2103,
+     "kind": 2,
+     "width": 4,
+     "addend": -4,
+     "symbol": "Location",
+     "location": [
+      "serde_json-1.0.154/src/ser.rs",
+      1989,
+      9
+     ]
+    },
+    {
+     "offset": 2109,
+     "kind": 9,
+     "width": 4,
+     "addend": -4,
+     "symbol": "core::panicking::panic_const::panic_const_sub_overflow"
+    },
+    {
+     "offset": 2116,
+     "kind": 2,
+     "width": 4,
+     "addend": -4,
+     "symbol": "Location",
+     "location": [
+      "serde_json-1.0.154/src/ser.rs",
+      1979,
+      9
+     ]
+    },
+    {
+     "offset": 2122,
+     "kind": 9,
+     "width": 4,
+     "addend": -4,
+     "symbol": "core::panicking::panic_const::panic_const_add_overflow"
+    }
+   ]
+  },
+  {
+   "name": "<&mut serde_json::ser::Serializer<&mut alloc::vec::Vec<u8>, serde_json::ser::PrettyFormatter> as serde_core::ser::Serializer>::collect_seq::<l1map_pair_seq::l1_map::Iter<l1map_pair_seq::A32, l1map_pair_seq::W<9>>>",
+   "writer": true,
+   "offset": 12326,
+   "length": 1902,
+   "sha256": "8b1c67194ce74c3650d621e3c85607fe96f7dd4ebdaf4b8482349491db4a521a",
+   "relocations": [
+    {
+     "offset": 238,
+     "kind": 9,
+     "width": 4,
+     "addend": -4,
+     "symbol": "memcpy"
+    },
+    {
+     "offset": 342,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::collections::btree::map::Iter<l1map_pair_seq::A32, l1map_pair_seq::W<9>> as core::iter::traits::iterator::Iterator>::next"
+    },
+    {
+     "offset": 531,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>"
+    },
+    {
+     "offset": 710,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>"
+    },
+    {
+     "offset": 839,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "l1map_pair_seq::serialize_raw::<&mut serde_json::ser::Serializer<&mut alloc::vec::Vec<u8>, serde_json::ser::PrettyFormatter>>"
+    },
+    {
+     "offset": 947,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>"
+    },
+    {
+     "offset": 1022,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<l1map_pair_seq::W<9> as serde_core::ser::Serialize>::serialize::<&mut serde_json::ser::Serializer<&mut alloc::vec::Vec<u8>, serde_json::ser::PrettyFormatter>>"
+    },
+    {
+     "offset": 1136,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>"
+    },
+    {
+     "offset": 1281,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>"
+    },
+    {
+     "offset": 1317,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>"
+    },
+    {
+     "offset": 1353,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>"
+    },
+    {
+     "offset": 1389,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>"
+    },
+    {
+     "offset": 1425,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>"
+    },
+    {
+     "offset": 1461,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>"
+    },
+    {
+     "offset": 1497,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>"
+    },
+    {
+     "offset": 1677,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>"
+    },
+    {
+     "offset": 1764,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>"
+    },
+    {
+     "offset": 1794,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>"
+    },
+    {
+     "offset": 1827,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>"
+    },
+    {
+     "offset": 1863,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>"
+    },
+    {
+     "offset": 1879,
+     "kind": 2,
+     "width": 4,
+     "addend": -4,
+     "symbol": "Location",
+     "location": [
+      "serde_json-1.0.154/src/ser.rs",
+      1989,
+      9
+     ]
+    },
+    {
+     "offset": 1885,
+     "kind": 9,
+     "width": 4,
+     "addend": -4,
+     "symbol": "core::panicking::panic_const::panic_const_sub_overflow"
+    },
+    {
+     "offset": 1892,
+     "kind": 2,
+     "width": 4,
+     "addend": -4,
+     "symbol": "Location",
+     "location": [
+      "serde_json-1.0.154/src/ser.rs",
+      1979,
+      9
+     ]
+    },
+    {
+     "offset": 1898,
+     "kind": 9,
+     "width": 4,
+     "addend": -4,
+     "symbol": "core::panicking::panic_const::panic_const_add_overflow"
+    }
+   ]
+  },
+  {
+   "name": "<&mut serde_json::ser::Serializer<&mut alloc::vec::Vec<u8>, serde_json::ser::PrettyFormatter> as serde_core::ser::Serializer>::collect_seq::<l1map_pair_seq::l1_map::Iter<l1map_pair_seq::Key, l1map_pair_seq::W<13>>>",
+   "writer": true,
+   "offset": 14228,
+   "length": 1835,
+   "sha256": "31f3fc293420678c57a65a059dbbbbc5c6d02b0acf3a9d77ee4d6281410f2a1e",
+   "relocations": [
+    {
+     "offset": 231,
+     "kind": 9,
+     "width": 4,
+     "addend": -4,
+     "symbol": "memcpy"
+    },
+    {
+     "offset": 342,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::collections::btree::map::Iter<l1map_pair_seq::Key, l1map_pair_seq::W<13>> as core::iter::traits::iterator::Iterator>::next"
+    },
+    {
+     "offset": 529,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>"
+    },
+    {
+     "offset": 710,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>"
+    },
+    {
+     "offset": 786,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "l1map_pair_seq::write_key::<&mut serde_json::ser::Serializer<&mut alloc::vec::Vec<u8>, serde_json::ser::PrettyFormatter>>"
+    },
+    {
+     "offset": 885,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>"
+    },
+    {
+     "offset": 958,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<l1map_pair_seq::W<13> as serde_core::ser::Serialize>::serialize::<&mut serde_json::ser::Serializer<&mut alloc::vec::Vec<u8>, serde_json::ser::PrettyFormatter>>"
+    },
+    {
+     "offset": 1065,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>"
+    },
+    {
+     "offset": 1216,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>"
+    },
+    {
+     "offset": 1252,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>"
+    },
+    {
+     "offset": 1288,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>"
+    },
+    {
+     "offset": 1324,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>"
+    },
+    {
+     "offset": 1360,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>"
+    },
+    {
+     "offset": 1396,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>"
+    },
+    {
+     "offset": 1432,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>"
+    },
+    {
+     "offset": 1613,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>"
+    },
+    {
+     "offset": 1697,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>"
+    },
+    {
+     "offset": 1727,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>"
+    },
+    {
+     "offset": 1760,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>"
+    },
+    {
+     "offset": 1796,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>"
+    },
+    {
+     "offset": 1812,
+     "kind": 2,
+     "width": 4,
+     "addend": -4,
+     "symbol": "Location",
+     "location": [
+      "serde_json-1.0.154/src/ser.rs",
+      1989,
+      9
+     ]
+    },
+    {
+     "offset": 1818,
+     "kind": 9,
+     "width": 4,
+     "addend": -4,
+     "symbol": "core::panicking::panic_const::panic_const_sub_overflow"
+    },
+    {
+     "offset": 1825,
+     "kind": 2,
+     "width": 4,
+     "addend": -4,
+     "symbol": "Location",
+     "location": [
+      "serde_json-1.0.154/src/ser.rs",
+      1979,
+      9
+     ]
+    },
+    {
+     "offset": 1831,
+     "kind": 9,
+     "width": 4,
+     "addend": -4,
+     "symbol": "core::panicking::panic_const::panic_const_add_overflow"
+    }
+   ]
+  },
+  {
+   "name": "<&mut serde_json::ser::Serializer<&mut alloc::vec::Vec<u8>, serde_json::ser::PrettyFormatter> as serde_core::ser::Serializer>::collect_seq::<l1map_pair_seq::l1_map::Iter<l1map_pair_seq::N64, l1map_pair_seq::W<11>>>",
+   "writer": true,
+   "offset": 16063,
+   "length": 1934,
+   "sha256": "5618980cd63e88618cc25d223247774bfa0af13fbc2ab9e8cc955dee7cfe715d",
+   "relocations": [
+    {
+     "offset": 234,
+     "kind": 9,
+     "width": 4,
+     "addend": -4,
+     "symbol": "memcpy"
+    },
+    {
+     "offset": 342,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::collections::btree::map::Iter<l1map_pair_seq::N64, l1map_pair_seq::W<11>> as core::iter::traits::iterator::Iterator>::next"
+    },
+    {
+     "offset": 529,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>"
+    },
+    {
+     "offset": 710,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>"
+    },
+    {
+     "offset": 791,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<u64 as itoa::private::Sealed>::write"
+    },
+    {
+     "offset": 937,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>"
+    },
+    {
+     "offset": 1022,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<l1map_pair_seq::W<11> as serde_core::ser::Serialize>::serialize::<&mut serde_json::ser::Serializer<&mut alloc::vec::Vec<u8>, serde_json::ser::PrettyFormatter>>"
+    },
+    {
+     "offset": 1129,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>"
+    },
+    {
+     "offset": 1280,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>"
+    },
+    {
+     "offset": 1316,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>"
+    },
+    {
+     "offset": 1353,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>"
+    },
+    {
+     "offset": 1392,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>"
+    },
+    {
+     "offset": 1428,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>"
+    },
+    {
+     "offset": 1464,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>"
+    },
+    {
+     "offset": 1500,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>"
+    },
+    {
+     "offset": 1536,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>"
+    },
+    {
+     "offset": 1709,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>"
+    },
+    {
+     "offset": 1796,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>"
+    },
+    {
+     "offset": 1826,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>"
+    },
+    {
+     "offset": 1859,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>"
+    },
+    {
+     "offset": 1895,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>"
+    },
+    {
+     "offset": 1911,
+     "kind": 2,
+     "width": 4,
+     "addend": -4,
+     "symbol": "Location",
+     "location": [
+      "serde_json-1.0.154/src/ser.rs",
+      1989,
+      9
+     ]
+    },
+    {
+     "offset": 1917,
+     "kind": 9,
+     "width": 4,
+     "addend": -4,
+     "symbol": "core::panicking::panic_const::panic_const_sub_overflow"
+    },
+    {
+     "offset": 1924,
+     "kind": 2,
+     "width": 4,
+     "addend": -4,
+     "symbol": "Location",
+     "location": [
+      "serde_json-1.0.154/src/ser.rs",
+      1979,
+      9
+     ]
+    },
+    {
+     "offset": 1930,
+     "kind": 9,
+     "width": 4,
+     "addend": -4,
+     "symbol": "core::panicking::panic_const::panic_const_add_overflow"
+    }
+   ]
+  },
+  {
+   "name": "<alloc::collections::btree::map::Iter<core::num::nonzero::NonZero<u64>, core::num::nonzero::NonZero<u64>> as core::iter::traits::iterator::Iterator>::next",
+   "writer": false,
+   "offset": 17997,
+   "length": 496,
+   "sha256": "e0e809e94c3b8bf46f7bcc7a7f821bda455e8be869726cae9c4a3bf157767a41",
+   "relocations": [
+    {
+     "offset": 469,
+     "kind": 2,
+     "width": 4,
+     "addend": -4,
+     "symbol": "Location",
+     "location": [
+      "/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/navigate.rs",
+      534,
+      47
+     ]
+    },
+    {
+     "offset": 475,
+     "kind": 9,
+     "width": 4,
+     "addend": -4,
+     "symbol": "core::option::unwrap_failed"
+    },
+    {
+     "offset": 484,
+     "kind": 2,
+     "width": 4,
+     "addend": -4,
+     "symbol": "Location",
+     "location": [
+      "/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/navigate.rs",
+      161,
+      36
+     ]
+    },
+    {
+     "offset": 490,
+     "kind": 9,
+     "width": 4,
+     "addend": -4,
+     "symbol": "core::option::unwrap_failed"
+    }
+   ]
+  },
+  {
+   "name": "<alloc::collections::btree::map::Iter<l1map_pair_seq::A20, l1map_pair_seq::W<3>> as core::iter::traits::iterator::Iterator>::next",
+   "writer": false,
+   "offset": 18493,
+   "length": 506,
+   "sha256": "a64107596bd9281fa02d4a66ff8fd8474b463a628ca149bc6df119f49299cc62",
+   "relocations": [
+    {
+     "offset": 479,
+     "kind": 2,
+     "width": 4,
+     "addend": -4,
+     "symbol": "Location",
+     "location": [
+      "/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/navigate.rs",
+      534,
+      47
+     ]
+    },
+    {
+     "offset": 485,
+     "kind": 9,
+     "width": 4,
+     "addend": -4,
+     "symbol": "core::option::unwrap_failed"
+    },
+    {
+     "offset": 494,
+     "kind": 2,
+     "width": 4,
+     "addend": -4,
+     "symbol": "Location",
+     "location": [
+      "/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/navigate.rs",
+      161,
+      36
+     ]
+    },
+    {
+     "offset": 500,
+     "kind": 9,
+     "width": 4,
+     "addend": -4,
+     "symbol": "core::option::unwrap_failed"
+    }
+   ]
+  },
+  {
+   "name": "<alloc::collections::btree::map::Iter<l1map_pair_seq::A20, l1map_pair_seq::l1_map::L1Map<core::num::nonzero::NonZero<u64>, core::num::nonzero::NonZero<u64>>> as core::iter::traits::iterator::Iterator>::next",
+   "writer": false,
+   "offset": 18999,
+   "length": 520,
+   "sha256": "ea2bdd333aeb748bf6dcd2485ae8c601a82715fab3ce88970fb3df5a904e7403",
+   "relocations": [
+    {
+     "offset": 493,
+     "kind": 2,
+     "width": 4,
+     "addend": -4,
+     "symbol": "Location",
+     "location": [
+      "/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/navigate.rs",
+      534,
+      47
+     ]
+    },
+    {
+     "offset": 499,
+     "kind": 9,
+     "width": 4,
+     "addend": -4,
+     "symbol": "core::option::unwrap_failed"
+    },
+    {
+     "offset": 508,
+     "kind": 2,
+     "width": 4,
+     "addend": -4,
+     "symbol": "Location",
+     "location": [
+      "/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/navigate.rs",
+      161,
+      36
+     ]
+    },
+    {
+     "offset": 514,
+     "kind": 9,
+     "width": 4,
+     "addend": -4,
+     "symbol": "core::option::unwrap_failed"
+    }
+   ]
+  },
+  {
+   "name": "<alloc::collections::btree::map::Iter<l1map_pair_seq::A20, l1map_pair_seq::l1_map::L1Map<l1map_pair_seq::A20, l1map_pair_seq::W<3>>> as core::iter::traits::iterator::Iterator>::next",
+   "writer": false,
+   "offset": 19519,
+   "length": 520,
+   "sha256": "ea2bdd333aeb748bf6dcd2485ae8c601a82715fab3ce88970fb3df5a904e7403",
+   "relocations": [
+    {
+     "offset": 493,
+     "kind": 2,
+     "width": 4,
+     "addend": -4,
+     "symbol": "Location",
+     "location": [
+      "/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/navigate.rs",
+      534,
+      47
+     ]
+    },
+    {
+     "offset": 499,
+     "kind": 9,
+     "width": 4,
+     "addend": -4,
+     "symbol": "core::option::unwrap_failed"
+    },
+    {
+     "offset": 508,
+     "kind": 2,
+     "width": 4,
+     "addend": -4,
+     "symbol": "Location",
+     "location": [
+      "/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/navigate.rs",
+      161,
+      36
+     ]
+    },
+    {
+     "offset": 514,
+     "kind": 9,
+     "width": 4,
+     "addend": -4,
+     "symbol": "core::option::unwrap_failed"
+    }
+   ]
+  },
+  {
+   "name": "<alloc::collections::btree::map::Iter<l1map_pair_seq::A20, l1map_pair_seq::l1_map::L1Map<l1map_pair_seq::Key, l1map_pair_seq::W<13>>> as core::iter::traits::iterator::Iterator>::next",
+   "writer": false,
+   "offset": 20039,
+   "length": 520,
+   "sha256": "ea2bdd333aeb748bf6dcd2485ae8c601a82715fab3ce88970fb3df5a904e7403",
+   "relocations": [
+    {
+     "offset": 493,
+     "kind": 2,
+     "width": 4,
+     "addend": -4,
+     "symbol": "Location",
+     "location": [
+      "/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/navigate.rs",
+      534,
+      47
+     ]
+    },
+    {
+     "offset": 499,
+     "kind": 9,
+     "width": 4,
+     "addend": -4,
+     "symbol": "core::option::unwrap_failed"
+    },
+    {
+     "offset": 508,
+     "kind": 2,
+     "width": 4,
+     "addend": -4,
+     "symbol": "Location",
+     "location": [
+      "/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/navigate.rs",
+      161,
+      36
+     ]
+    },
+    {
+     "offset": 514,
+     "kind": 9,
+     "width": 4,
+     "addend": -4,
+     "symbol": "core::option::unwrap_failed"
+    }
+   ]
+  },
+  {
+   "name": "<alloc::collections::btree::map::Iter<l1map_pair_seq::A20, l1map_pair_seq::l1_map::L1Map<l1map_pair_seq::N64, l1map_pair_seq::W<11>>> as core::iter::traits::iterator::Iterator>::next",
+   "writer": false,
+   "offset": 20559,
+   "length": 520,
+   "sha256": "ea2bdd333aeb748bf6dcd2485ae8c601a82715fab3ce88970fb3df5a904e7403",
+   "relocations": [
+    {
+     "offset": 493,
+     "kind": 2,
+     "width": 4,
+     "addend": -4,
+     "symbol": "Location",
+     "location": [
+      "/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/navigate.rs",
+      534,
+      47
+     ]
+    },
+    {
+     "offset": 499,
+     "kind": 9,
+     "width": 4,
+     "addend": -4,
+     "symbol": "core::option::unwrap_failed"
+    },
+    {
+     "offset": 508,
+     "kind": 2,
+     "width": 4,
+     "addend": -4,
+     "symbol": "Location",
+     "location": [
+      "/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/navigate.rs",
+      161,
+      36
+     ]
+    },
+    {
+     "offset": 514,
+     "kind": 9,
+     "width": 4,
+     "addend": -4,
+     "symbol": "core::option::unwrap_failed"
+    }
+   ]
+  },
+  {
+   "name": "<alloc::collections::btree::map::Iter<l1map_pair_seq::A32, l1map_pair_seq::W<9>> as core::iter::traits::iterator::Iterator>::next",
+   "writer": false,
+   "offset": 21079,
+   "length": 521,
+   "sha256": "c1e216bb4bc2b8f8431e9debea10126545dba4e32c448889fa3f2621f503e9d4",
+   "relocations": [
+    {
+     "offset": 494,
+     "kind": 2,
+     "width": 4,
+     "addend": -4,
+     "symbol": "Location",
+     "location": [
+      "/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/navigate.rs",
+      534,
+      47
+     ]
+    },
+    {
+     "offset": 500,
+     "kind": 9,
+     "width": 4,
+     "addend": -4,
+     "symbol": "core::option::unwrap_failed"
+    },
+    {
+     "offset": 509,
+     "kind": 2,
+     "width": 4,
+     "addend": -4,
+     "symbol": "Location",
+     "location": [
+      "/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/navigate.rs",
+      161,
+      36
+     ]
+    },
+    {
+     "offset": 515,
+     "kind": 9,
+     "width": 4,
+     "addend": -4,
+     "symbol": "core::option::unwrap_failed"
+    }
+   ]
+  },
+  {
+   "name": "<alloc::collections::btree::map::Iter<l1map_pair_seq::Key, l1map_pair_seq::W<13>> as core::iter::traits::iterator::Iterator>::next",
+   "writer": false,
+   "offset": 21600,
+   "length": 502,
+   "sha256": "93ea81ca62bd6995c1a025043478f002c1e7bb3f679207afa87d469984f0be8b",
+   "relocations": [
+    {
+     "offset": 475,
+     "kind": 2,
+     "width": 4,
+     "addend": -4,
+     "symbol": "Location",
+     "location": [
+      "/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/navigate.rs",
+      534,
+      47
+     ]
+    },
+    {
+     "offset": 481,
+     "kind": 9,
+     "width": 4,
+     "addend": -4,
+     "symbol": "core::option::unwrap_failed"
+    },
+    {
+     "offset": 490,
+     "kind": 2,
+     "width": 4,
+     "addend": -4,
+     "symbol": "Location",
+     "location": [
+      "/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/navigate.rs",
+      161,
+      36
+     ]
+    },
+    {
+     "offset": 496,
+     "kind": 9,
+     "width": 4,
+     "addend": -4,
+     "symbol": "core::option::unwrap_failed"
+    }
+   ]
+  },
+  {
+   "name": "<alloc::collections::btree::map::Iter<l1map_pair_seq::N64, l1map_pair_seq::W<11>> as core::iter::traits::iterator::Iterator>::next",
+   "writer": false,
+   "offset": 22102,
+   "length": 502,
+   "sha256": "fdc3b7658c262915d8676759cb0cbf92821c2a8652786b8dce5cbdccdd427a6e",
+   "relocations": [
+    {
+     "offset": 475,
+     "kind": 2,
+     "width": 4,
+     "addend": -4,
+     "symbol": "Location",
+     "location": [
+      "/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/navigate.rs",
+      534,
+      47
+     ]
+    },
+    {
+     "offset": 481,
+     "kind": 9,
+     "width": 4,
+     "addend": -4,
+     "symbol": "core::option::unwrap_failed"
+    },
+    {
+     "offset": 490,
+     "kind": 2,
+     "width": 4,
+     "addend": -4,
+     "symbol": "Location",
+     "location": [
+      "/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/navigate.rs",
+      161,
+      36
+     ]
+    },
+    {
+     "offset": 496,
+     "kind": 9,
+     "width": 4,
+     "addend": -4,
+     "symbol": "core::option::unwrap_failed"
+    }
+   ]
+  },
+  {
+   "name": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>",
+   "writer": false,
+   "offset": 22604,
+   "length": 142,
+   "sha256": "c10ebdaa5d0aeb47f00439a82a0e64fa4b7852702a972e58507af4dcde793ea8",
+   "relocations": [
+    {
+     "offset": 19,
+     "kind": 9,
+     "width": 4,
+     "addend": -4,
+     "symbol": "alloc::raw_vec::handle_error"
+    },
+    {
+     "offset": 96,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::raw_vec::RawVecInner>::finish_grow"
+    },
+    {
+     "offset": 138,
+     "kind": 9,
+     "width": 4,
+     "addend": -4,
+     "symbol": "alloc::raw_vec::handle_error"
+    }
+   ]
+  },
+  {
+   "name": "<l1map_pair_seq::W<11> as serde_core::ser::Serialize>::serialize::<&mut serde_json::ser::Serializer<&mut alloc::vec::Vec<u8>, serde_json::ser::PrettyFormatter>>",
+   "writer": false,
+   "offset": 22746,
+   "length": 19,
+   "sha256": "940598655fe91c56d129653cc8b7496a3e0127d90a5987f9aea0c8a8cea420e0",
+   "relocations": [
+    {
+     "offset": 15,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<&mut serde_json::ser::Serializer<&mut alloc::vec::Vec<u8>, serde_json::ser::PrettyFormatter> as serde_core::ser::Serializer>::collect_seq::<&[u64]>"
+    }
+   ]
+  },
+  {
+   "name": "<l1map_pair_seq::W<13> as serde_core::ser::Serialize>::serialize::<&mut serde_json::ser::Serializer<&mut alloc::vec::Vec<u8>, serde_json::ser::PrettyFormatter>>",
+   "writer": false,
+   "offset": 22765,
+   "length": 19,
+   "sha256": "2d3eb1c79e343063331864f1576ac6b475380c56fb3e354f250e4df9d2f72325",
+   "relocations": [
+    {
+     "offset": 15,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<&mut serde_json::ser::Serializer<&mut alloc::vec::Vec<u8>, serde_json::ser::PrettyFormatter> as serde_core::ser::Serializer>::collect_seq::<&[u64]>"
+    }
+   ]
+  },
+  {
+   "name": "<l1map_pair_seq::W<3> as serde_core::ser::Serialize>::serialize::<&mut serde_json::ser::Serializer<&mut alloc::vec::Vec<u8>, serde_json::ser::PrettyFormatter>>",
+   "writer": false,
+   "offset": 22784,
+   "length": 19,
+   "sha256": "8579e772f2e76b0ecc4a1cc62f5308dc4cfda76529b44f317214307149665fe6",
+   "relocations": [
+    {
+     "offset": 15,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<&mut serde_json::ser::Serializer<&mut alloc::vec::Vec<u8>, serde_json::ser::PrettyFormatter> as serde_core::ser::Serializer>::collect_seq::<&[u64]>"
+    }
+   ]
+  },
+  {
+   "name": "<l1map_pair_seq::W<9> as serde_core::ser::Serialize>::serialize::<&mut serde_json::ser::Serializer<&mut alloc::vec::Vec<u8>, serde_json::ser::PrettyFormatter>>",
+   "writer": false,
+   "offset": 22803,
+   "length": 19,
+   "sha256": "0478a3bdf89f749b9f71d27d5e0473b1f00270ff22bc0f57991f6472d232cc2a",
+   "relocations": [
+    {
+     "offset": 15,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<&mut serde_json::ser::Serializer<&mut alloc::vec::Vec<u8>, serde_json::ser::PrettyFormatter> as serde_core::ser::Serializer>::collect_seq::<&[u64]>"
+    }
+   ]
+  },
+  {
+   "name": "<u64 as itoa::private::Sealed>::write",
+   "writer": false,
+   "offset": 22822,
+   "length": 322,
+   "sha256": "85ae055a696f313cf79bf7dacba7f7dd1a9620dc37733b51e1ef2a4f740ed553",
+   "relocations": [
+    {
+     "offset": 37,
+     "kind": 2,
+     "width": 4,
+     "addend": -4,
+     "symbol": "anonymous constant"
+    },
+    {
+     "offset": 232,
+     "kind": 2,
+     "width": 4,
+     "addend": -4,
+     "symbol": "anonymous constant"
+    },
+    {
+     "offset": 262,
+     "kind": 2,
+     "width": 4,
+     "addend": -4,
+     "symbol": "anonymous constant"
+    },
+    {
+     "offset": 299,
+     "kind": 2,
+     "width": 4,
+     "addend": -4,
+     "symbol": "Location",
+     "location": [
+      "/home/user/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/itoa-1.0.11/src/lib.rs",
+      224,
+      1
+     ]
+    },
+    {
+     "offset": 305,
+     "kind": 9,
+     "width": 4,
+     "addend": -4,
+     "symbol": "core::panicking::panic_const::panic_const_sub_overflow"
+    },
+    {
+     "offset": 312,
+     "kind": 2,
+     "width": 4,
+     "addend": -4,
+     "symbol": "Location",
+     "location": [
+      "/home/user/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/itoa-1.0.11/src/lib.rs",
+      224,
+      1
+     ]
+    },
+    {
+     "offset": 318,
+     "kind": 9,
+     "width": 4,
+     "addend": -4,
+     "symbol": "core::panicking::panic_const::panic_const_add_overflow"
+    }
+   ]
+  },
+  {
+   "name": "core::panicking::panic_const::panic_const_add_overflow",
+   "writer": false,
+   "offset": 23144,
+   "length": 25,
+   "sha256": "a57c2b7fd46fd0a8d7e41828c0bf199ca244b1c9b173adc45dabea3e8308be9d",
+   "relocations": [
+    {
+     "offset": 10,
+     "kind": 2,
+     "width": 4,
+     "addend": -4,
+     "symbol": "anonymous constant"
+    },
+    {
+     "offset": 21,
+     "kind": 9,
+     "width": 4,
+     "addend": -4,
+     "symbol": "core::panicking::panic_fmt"
+    }
+   ]
+  },
+  {
+   "name": "core::panicking::panic_const::panic_const_sub_overflow",
+   "writer": false,
+   "offset": 23169,
+   "length": 25,
+   "sha256": "856fab1c5b97132851478629e1af087b6a15100e64b7ec7b9994bad0ff1953a3",
+   "relocations": [
+    {
+     "offset": 10,
+     "kind": 2,
+     "width": 4,
+     "addend": -4,
+     "symbol": "anonymous constant"
+    },
+    {
+     "offset": 21,
+     "kind": 9,
+     "width": 4,
+     "addend": -4,
+     "symbol": "core::panicking::panic_fmt"
+    }
+   ]
+  },
+  {
+   "name": "l1map_pair_seq::serialize_raw::<&mut serde_json::ser::Serializer<&mut alloc::vec::Vec<u8>, serde_json::ser::PrettyFormatter>>",
+   "writer": false,
+   "offset": 23194,
+   "length": 46,
+   "sha256": "84c097ba3ccb1406b5295eb6bbb28094b0bcf9e6f577e4d0cfd31f21d37bce8c",
+   "relocations": [
+    {
+     "offset": 5,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "l1map_pair_seq::to_hex_raw"
+    },
+    {
+     "offset": 23,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "serde_json::ser::format_escaped_str::<&mut alloc::vec::Vec<u8>, serde_json::ser::PrettyFormatter>"
+    },
+    {
+     "offset": 42,
+     "kind": 9,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<serde_json::error::Error>::io"
+    }
+   ]
+  },
+  {
+   "name": "l1map_pair_seq::write_key::<&mut serde_json::ser::Serializer<&mut alloc::vec::Vec<u8>, serde_json::ser::PrettyFormatter>>",
+   "writer": false,
+   "offset": 23240,
+   "length": 124,
+   "sha256": "c156d35d6cbc816ca1446dbae6fc0d19c5b74ee0d96fdf49d0f1aa5b344621e5",
+   "relocations": [
+    {
+     "offset": 24,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<u64 as itoa::private::Sealed>::write"
+    },
+    {
+     "offset": 66,
+     "kind": 9,
+     "width": 4,
+     "addend": -4,
+     "symbol": "memcpy"
+    },
+    {
+     "offset": 111,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>"
+    }
+   ]
+  }
+ ]
+}

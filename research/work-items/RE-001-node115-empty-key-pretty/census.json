@@ -1,0 +1,674 @@
+{
+  "work_item": "RE-001",
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "records": [
+    {
+      "start": 73362864,
+      "end": 73363664,
+      "caller": "0x464bb50",
+      "site": "0x464bc5b",
+      "call_hex": "e850b1faff",
+      "body": "<&mut serde_json::ser::Serializer<&mut alloc::vec::Vec<u8>, serde_json::ser::PrettyFormatter> as serde_core::ser::Serializer>::collect_seq::<l1map_pair_seq::l1_map::Iter<l1map_pair_seq::Void, [u32; 3]>>",
+      "source_offset": 1645,
+      "source_body_sha256": "9f7d77d185b9a169c3afcf4088e1e53cd45130c1559e79f2a0b78b773a283bde",
+      "target_body_sha256": "d858cb47b99ef087bfd4e5854d01880e754d783d117e34a68fc300c3d72b6c1f",
+      "comparison": {
+        "bytes": 800,
+        "raw_equal_bytes": 737,
+        "relocation_bytes": 64,
+        "non_relocation_bytes": 736,
+        "equal_non_relocation_bytes": 736,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          368,
+          369,
+          370,
+          371,
+          415,
+          416,
+          417,
+          418,
+          465,
+          466,
+          467,
+          468,
+          498,
+          499,
+          500,
+          501,
+          528,
+          529,
+          530,
+          531,
+          553,
+          554,
+          555,
+          556,
+          566,
+          567,
+          568,
+          569,
+          584,
+          585,
+          586,
+          587,
+          597,
+          598,
+          599,
+          600,
+          639,
+          640,
+          641,
+          642,
+          645,
+          646,
+          647,
+          648,
+          689,
+          690,
+          691,
+          692,
+          737,
+          738,
+          739,
+          740,
+          763,
+          764,
+          765,
+          766,
+          776,
+          777,
+          778,
+          779,
+          794,
+          795,
+          796
+        ],
+        "non_relocation_difference_offsets": []
+      },
+      "relocations": [
+        {
+          "offset": 368,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 415,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 465,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 498,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 528,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 553,
+          "kind": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 566,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 584,
+          "kind": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 597,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 639,
+          "kind": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 645,
+          "kind": 9,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 689,
+          "kind": 9,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 737,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 763,
+          "kind": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 776,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 794,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        }
+      ],
+      "bindings": [
+        {
+          "offset": 368,
+          "symbol": "<alloc::collections::btree::map::Iter<l1map_pair_seq::Void, [u32; 3]> as core::iter::traits::iterator::Iterator>::next",
+          "va": "0x37cd3f0",
+          "bound": {
+            "node_offsets": [
+              140,
+              142
+            ],
+            "source_length": 178,
+            "target_length": 316,
+            "extent_match": false
+          }
+        },
+        {
+          "offset": 415,
+          "symbol": "<alloc::collections::btree::map::Iter<l1map_pair_seq::Void, [u32; 3]> as core::iter::traits::iterator::Iterator>::next",
+          "va": "0x37cd3f0",
+          "bound": {
+            "node_offsets": [
+              140,
+              142
+            ],
+            "source_length": 178,
+            "target_length": 316,
+            "extent_match": false
+          }
+        },
+        {
+          "offset": 465,
+          "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>",
+          "va": "0x43bd910",
+          "bound": "callee equals compiled callee"
+        },
+        {
+          "offset": 498,
+          "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>",
+          "va": "0x43bd910",
+          "bound": "callee equals compiled callee"
+        },
+        {
+          "offset": 528,
+          "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>",
+          "va": "0x43bd910",
+          "bound": "callee equals compiled callee"
+        },
+        {
+          "offset": 553,
+          "symbol": "anonymous constant",
+          "va": "0x7de6b3",
+          "bound": {
+            "literal_hex": "0a"
+          }
+        },
+        {
+          "offset": 566,
+          "symbol": "<alloc::vec::Vec<u8>>::extend_from_slice",
+          "va": "0x3d984d0",
+          "bound": "callee equals compiled callee"
+        },
+        {
+          "offset": 584,
+          "symbol": "anonymous constant",
+          "va": "0x7de6b4",
+          "bound": {
+            "literal_hex": "2c0a"
+          }
+        },
+        {
+          "offset": 597,
+          "symbol": "<alloc::vec::Vec<u8>>::extend_from_slice",
+          "va": "0x3d984d0",
+          "bound": "callee equals compiled callee"
+        },
+        {
+          "offset": 639,
+          "symbol": "Location",
+          "va": "0x6493860",
+          "bound": [
+            "/home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/ser.rs",
+            1979,
+            9
+          ]
+        },
+        {
+          "offset": 645,
+          "symbol": "core::panicking::panic_const::panic_const_add_overflow",
+          "va": "0x64df520",
+          "bound": "RELATIVE 0x1681da0"
+        },
+        {
+          "offset": 689,
+          "symbol": "memcpy",
+          "va": "0x64df508",
+          "bound": "GLOB_DAT memcpy"
+        },
+        {
+          "offset": 737,
+          "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>",
+          "va": "0x43bd910",
+          "bound": "callee equals compiled callee"
+        },
+        {
+          "offset": 763,
+          "symbol": "anonymous constant",
+          "va": "0x7d9e5d",
+          "bound": {
+            "literal_hex": "5b"
+          }
+        },
+        {
+          "offset": 776,
+          "symbol": "<alloc::vec::Vec<u8>>::extend_from_slice",
+          "va": "0x3d984d0",
+          "bound": "callee equals compiled callee"
+        },
+        {
+          "offset": 794,
+          "symbol": "<serde_json::ser::PrettyFormatter as serde_json::ser::Formatter>::begin_array_value::<&mut alloc::vec::Vec<u8>>",
+          "va": "0x46f4260",
+          "bound": "callee equals compiled callee"
+        }
+      ]
+    },
+    {
+      "start": 73492912,
+      "end": 73493665,
+      "caller": "0x4650460",
+      "site": "0x4650557",
+      "call_hex": "e85464fcff",
+      "body": "<&mut serde_json::ser::Serializer<&mut alloc::vec::Vec<u8>, serde_json::ser::PrettyFormatter> as serde_core::ser::Serializer>::collect_seq::<l1map_pair_seq::l1_map::Iter<l1map_pair_seq::Void, ()>>",
+      "source_offset": 892,
+      "source_body_sha256": "2ef9612ad4d84ef39eac00e612a05d3fa3a74d71d465ea3278485842573a853c",
+      "target_body_sha256": "1e26662d135ba7f89cac3a9019b6b21446bb22070bb5921b0c1a4827af450810",
+      "comparison": {
+        "bytes": 753,
+        "raw_equal_bytes": 690,
+        "relocation_bytes": 64,
+        "non_relocation_bytes": 689,
+        "equal_non_relocation_bytes": 689,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          316,
+          317,
+          318,
+          319,
+          363,
+          364,
+          365,
+          366,
+          413,
+          414,
+          415,
+          416,
+          446,
+          447,
+          448,
+          449,
+          476,
+          477,
+          478,
+          479,
+          501,
+          502,
+          503,
+          504,
+          514,
+          515,
+          516,
+          517,
+          532,
+          533,
+          534,
+          535,
+          545,
+          546,
+          547,
+          548,
+          587,
+          588,
+          589,
+          590,
+          593,
+          594,
+          595,
+          596,
+          641,
+          642,
+          643,
+          644,
+          689,
+          690,
+          691,
+          692,
+          716,
+          717,
+          718,
+          719,
+          729,
+          730,
+          731,
+          732,
+          747,
+          748,
+          749
+        ],
+        "non_relocation_difference_offsets": []
+      },
+      "relocations": [
+        {
+          "offset": 316,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 363,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 413,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 446,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 476,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 501,
+          "kind": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 514,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 532,
+          "kind": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 545,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 587,
+          "kind": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 593,
+          "kind": 9,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 641,
+          "kind": 9,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 689,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 716,
+          "kind": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 729,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 747,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        }
+      ],
+      "bindings": [
+        {
+          "offset": 316,
+          "symbol": "<alloc::collections::btree::map::Iter<l1map_pair_seq::Void, ()> as core::iter::traits::iterator::Iterator>::next",
+          "va": "0x37c9b00",
+          "bound": {
+            "node_offsets": [
+              8,
+              10
+            ],
+            "source_length": 156,
+            "target_length": 276,
+            "extent_match": false
+          }
+        },
+        {
+          "offset": 363,
+          "symbol": "<alloc::collections::btree::map::Iter<l1map_pair_seq::Void, ()> as core::iter::traits::iterator::Iterator>::next",
+          "va": "0x37c9b00",
+          "bound": {
+            "node_offsets": [
+              8,
+              10
+            ],
+            "source_length": 156,
+            "target_length": 276,
+            "extent_match": false
+          }
+        },
+        {
+          "offset": 413,
+          "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>",
+          "va": "0x43bd910",
+          "bound": "callee equals compiled callee"
+        },
+        {
+          "offset": 446,
+          "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>",
+          "va": "0x43bd910",
+          "bound": "callee equals compiled callee"
+        },
+        {
+          "offset": 476,
+          "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>",
+          "va": "0x43bd910",
+          "bound": "callee equals compiled callee"
+        },
+        {
+          "offset": 501,
+          "symbol": "anonymous constant",
+          "va": "0x7de6b3",
+          "bound": {
+            "literal_hex": "0a"
+          }
+        },
+        {
+          "offset": 514,
+          "symbol": "<alloc::vec::Vec<u8>>::extend_from_slice",
+          "va": "0x3d984d0",
+          "bound": "callee equals compiled callee"
+        },
+        {
+          "offset": 532,
+          "symbol": "anonymous constant",
+          "va": "0x7de6b4",
+          "bound": {
+            "literal_hex": "2c0a"
+          }
+        },
+        {
+          "offset": 545,
+          "symbol": "<alloc::vec::Vec<u8>>::extend_from_slice",
+          "va": "0x3d984d0",
+          "bound": "callee equals compiled callee"
+        },
+        {
+          "offset": 587,
+          "symbol": "Location",
+          "va": "0x6493860",
+          "bound": [
+            "/home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/ser.rs",
+            1979,
+            9
+          ]
+        },
+        {
+          "offset": 593,
+          "symbol": "core::panicking::panic_const::panic_const_add_overflow",
+          "va": "0x64df520",
+          "bound": "RELATIVE 0x1681da0"
+        },
+        {
+          "offset": 641,
+          "symbol": "memcpy",
+          "va": "0x64df508",
+          "bound": "GLOB_DAT memcpy"
+        },
+        {
+          "offset": 689,
+          "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>",
+          "va": "0x43bd910",
+          "bound": "callee equals compiled callee"
+        },
+        {
+          "offset": 716,
+          "symbol": "anonymous constant",
+          "va": "0x7d9e5d",
+          "bound": {
+            "literal_hex": "5b"
+          }
+        },
+        {
+          "offset": 729,
+          "symbol": "<alloc::vec::Vec<u8>>::extend_from_slice",
+          "va": "0x3d984d0",
+          "bound": "callee equals compiled callee"
+        },
+        {
+          "offset": 747,
+          "symbol": "<serde_json::ser::PrettyFormatter as serde_json::ser::Formatter>::begin_array_value::<&mut alloc::vec::Vec<u8>>",
+          "va": "0x46f4260",
+          "bound": "callee equals compiled callee"
+        }
+      ]
+    }
+  ],
+  "context": {
+    "paths": [
+      {
+        "writer": "0x45f6db0",
+        "outer": "0x367afe0",
+        "keys": [
+          {
+            "site": "0x367b034",
+            "lea": "488d35e22212fd",
+            "va": "0x79d31d",
+            "field": "vks"
+          },
+          {
+            "site": "0x367b062",
+            "lea": "488d35b72212fd",
+            "va": "0x79d320",
+            "field": "hvs"
+          }
+        ],
+        "entry_call": "e8d70afd00",
+        "tree": "0x37cd3f0",
+        "panic_site": "0x37cd516",
+        "panic_call": "e8c52aceff"
+      },
+      {
+        "writer": "0x46169b0",
+        "outer": "0x367a7b0",
+        "keys": [
+          {
+            "site": "0x367a804",
+            "lea": "488d35122b12fd",
+            "va": "0x79d31d",
+            "field": "vks"
+          },
+          {
+            "site": "0x367a832",
+            "lea": "488d35e72a12fd",
+            "va": "0x79d320",
+            "field": "hvs"
+          }
+        ],
+        "entry_call": "e8175cfd00",
+        "tree": "0x37c9b00",
+        "panic_site": "0x37c9bfe",
+        "panic_call": "e8dd63ceff"
+      }
+    ],
+    "panic_text": "attempted to instantiate uninhabited type `hard_quorum_policy::NoVoter`",
+    "panic_va": "0x797d20",
+    "panic_lea": "488d3d387d2efd"
+  },
+  "reversed_pair_length": 892
+}
