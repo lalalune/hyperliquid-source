@@ -1,15 +1,19 @@
 $ python3 research/work-items/RE-011-node115-evm-function-ownership/audit.py --registry
-rows 271 anchors 336 failed 0
+rows 271 anchors 343 failed 0
 dependency/inferred      14 functions    28445 bytes
 dependency/intrinsic      8 functions     9479 bytes
 evm/inferred             44 functions    88441 bytes
 evm/intrinsic           159 functions   540616 bytes
-open/unknown             16 functions    11600 bytes
-other/inferred            9 functions    12854 bytes
+open/unknown             13 functions     9257 bytes
+other/inferred           12 functions    15197 bytes
 other/intrinsic          21 functions    31720 bytes
 census: functions naming an evm type or source file 158 neither listed nor compared []
-registry: first-party evm windows 388 bytes 660851
-registry: rows already compared 96
+registry: first-party evm windows 441 bytes 722347
+registry: rows already compared 107
+   0x1768aa0 rust-alloc -> foundation rust-alloc
+   0x1768fe0 rust-alloc -> foundation rust-alloc
+   0x176a1f0 evm -> evm 
+   0x176b400 evm -> evm 
    0x17fe3e0 evm -> evm 
    0x1828400 evm -> evm 
    0x18350f0 orderbook -> foundation 
@@ -18,12 +22,15 @@ registry: rows already compared 96
    0x1835af0 - -> exchange 
    0x1839130 evm -> evm 
    0x183af40 evm -> evm 
+   0x183b090 evm -> evm 
    0x1841970 evm -> evm 
+   0x1844c50 evm -> evm 
    0x184d5c0 exchange -> exchange 
    0x184df80 evm -> evm 
    0x18726e0 evm -> evm 
    0x1968f20 evm -> storage 
    0x19abd80 evm -> evm 
+   0x1a24370 foundation -> foundation 
    0x1b8c5a0 evm -> evm 
    0x1be2370 evm -> evm 
    0x1bf9dc0 evm -> evm 
@@ -48,9 +55,11 @@ registry: rows already compared 96
    0x2fbbd20 - -> exchange 
    0x2fc0cd0 evm -> evm 
    0x2fc83f0 evm -> evm 
+   0x2fcb690 evm -> evm 
    0x2fd3df0 exchange -> exchange 
    0x2fd4940 evm -> evm 
    0x311c3b0 evm -> evm 
+   0x335d760 foundation -> foundation 
    0x366c3a0 risk -> abci 
    0x389a4c0 serde -> foundation vendored-crates
    0x38d3880 evm -> l1-shared 
@@ -91,8 +100,10 @@ registry: rows already compared 96
    0x480d920 dex-registry -> exchange 
    0x480def0 - -> exchange 
    0x4813180 evm -> evm 
+   0x48132d0 evm -> evm 
    0x481cbd0 evm -> evm 
    0x48255c0 evm -> evm 
+   0x4a038d0 foundation -> foundation 
    0x4a81810 evm -> evm 
    0x5af51a0 evm -> evm 
    0x5af52c0 evm -> evm 
@@ -106,6 +117,7 @@ registry: rows already compared 96
    0x5be29d0 revm-context-interface -> foundation rust-std
    0x5be2ce0 revm-context-interface -> foundation rust-std
    0x5be3ec0 rust-alloc -> foundation rust-alloc
+exit $?
 $ python3 -m unittest tests.test_evm_function_ownership_115 -v
 test_census_is_listed_or_compared (tests.test_evm_function_ownership_115.EvmFunctionOwnership115.test_census_is_listed_or_compared) ... ok
 test_control_a_shared_callee_is_not_sole (tests.test_evm_function_ownership_115.EvmFunctionOwnership115.test_control_a_shared_callee_is_not_sole) ... ok
@@ -115,6 +127,6 @@ test_counts (tests.test_evm_function_ownership_115.EvmFunctionOwnership115.test_
 test_every_anchor_holds (tests.test_evm_function_ownership_115.EvmFunctionOwnership115.test_every_anchor_holds) ... ok
 
 ----------------------------------------------------------------------
-Ran 6 tests in 22.221s
+Ran 6 tests in 22.641s
 
 OK

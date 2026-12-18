@@ -15,7 +15,7 @@ start	end	size	strict	unknown_pointer	root_label	registered	dependency	owners_cl
 0x141ab00	0x141abce	206	0	0	0	foundation	rust-core	proved	sysroot:core
 0x141abd0	0x141ad2e	350	1	0	0			lead	sysroot:core
 0x141ad30	0x141ada4	116	1	0	0			unknown	
-0x141adb0	0x141af60	432	0	0	0	storage	rust-std	unknown	
+0x141adb0	0x141af60	432	0	0	0	storage	rust-std	proved	sysroot:std
 0x141af60	0x141b049	233	1	0	0	foundation	rust-alloc	proved	sysroot:alloc
 0x141b050	0x141b0de	142	1	0	0	foundation	rust-alloc	proved	sysroot:alloc
 0x141b0e0	0x141b1df	255	1	0	0			lead	sysroot:core
@@ -95,11 +95,11 @@ start	end	size	strict	unknown_pointer	root_label	registered	dependency	owners_cl
 0x14277f0	0x142789e	174	0	0	0	evm	vendored-crates	proved	crate:bytes
 0x14278a0	0x142790a	106	0	0	0	evm	vendored-crates	proved	crate:bytes
 0x1427910	0x1427e74	1380	0	0	0	foundation	vendored-crates	proved	crate:alloy_consensus
-0x1428460	0x1428d04	2212	0	0	0			unknown	
+0x1428460	0x1428d04	2212	0	0	0			proved	crate:alloy_consensus
 0x1428d10	0x14290b3	931	0	0	0	foundation	vendored-crates	proved	crate:alloy_consensus
-0x142aee0	0x142b7fe	2334	0	0	0			unknown	
+0x142aee0	0x142b7fe	2334	0	0	0			proved	crate:alloy_consensus
 0x142b800	0x142bbdd	989	0	0	0	foundation	vendored-crates	proved	crate:alloy_consensus
-0x142d420	0x142dc14	2036	0	0	0			unknown	
+0x142d420	0x142dc14	2036	0	0	0			proved	crate:alloy_consensus
 0x142dc20	0x142df30	784	0	0	0	foundation	vendored-crates	proved	crate:alloy_consensus
 0x142faa0	0x14301e4	1860	0	0	0			unknown	
 0x14301f0	0x14304b0	704	0	0	0	foundation	vendored-crates	proved	crate:alloy_consensus
@@ -148,8 +148,8 @@ start	end	size	strict	unknown_pointer	root_label	registered	dependency	owners_cl
 0x14cd3b0	0x14cd3f9	73	0	0	0	foundation		lead	component:foundation
 0x14ce9e0	0x14ce9e6	6	1	0	0			unknown	
 0x14ce9f0	0x14ce9f6	6	1	0	0			unknown	
-0x14ceaa0	0x14ceabb	27	1	0	0	storage		unknown	
-0x14ceac0	0x14cead3	19	1	0	0	storage		unknown	
+0x14ceaa0	0x14ceabb	27	1	0	0	storage		lead	component:storage
+0x14ceac0	0x14cead3	19	1	0	0	storage		lead	component:storage
 0x1500960	0x1500977	23	0	0	0	foundation	rust-core	proved	sysroot:core
 0x150d540	0x150d546	6	1	0	0			unknown	
 0x150d550	0x150d556	6	1	0	0			unknown	
@@ -209,7 +209,7 @@ start	end	size	strict	unknown_pointer	root_label	registered	dependency	owners_cl
 0x1621e50	0x1621f2e	222	0	0	0	foundation	vendored-crates	proved	crate:chrono
 0x1621f30	0x16230f4	4548	0	0	0	foundation	vendored-crates	proved	crate:chrono
 0x1628f50	0x16290ca	378	0	0	0	foundation	vendored-crates	proved	crate:chrono
-0x1629420	0x1629545	293	0	0	0	foundation	rust-std	proved	crate:http
+0x1629420	0x1629545	293	0	0	0	foundation	rust-std	proved	sysroot:core
 0x1629690	0x1629795	261	0	0	0	foundation	vendored-crates	proved	crate:chrono
 0x1629a20	0x1629a29	9	0	0	0	foundation	rust-core	proved	sysroot:core
 0x162ab10	0x162ac38	296	0	0	0	foundation	vendored-crates	proved	crate:chrono
@@ -404,8 +404,8 @@ start	end	size	strict	unknown_pointer	root_label	registered	dependency	owners_cl
 0x22fc4b0	0x22fc5a8	248	0	0	0			proved	sysroot:core
 0x22fc6c0	0x22fc70c	76	1	0	0	foundation	rust-core	proved	sysroot:core
 0x22fc710	0x22fc740	48	0	0	0	foundation	rust-core	proved	sysroot:core
-0x22fc740	0x22fc7eb	171	0	0	0	foundation	rust-core	lead	component:action-wire
-0x22fd710	0x22fd7bb	171	0	0	0	foundation	rust-core	lead	component:action-wire
+0x22fc740	0x22fc7eb	171	0	0	0	foundation	rust-core	proved	sysroot:core
+0x22fd710	0x22fd7bb	171	0	0	0	foundation	rust-core	proved	sysroot:core
 0x22fdf30	0x22fdfdb	171	0	0	0	foundation	rust-core	proved	sysroot:core
 0x22fe740	0x22fe803	195	0	0	0	foundation	rust-core	proved	sysroot:core
 0x22ffb60	0x22ffc14	180	0	0	0	foundation	vendored-crates	proved	sysroot:core
@@ -460,7 +460,7 @@ start	end	size	strict	unknown_pointer	root_label	registered	dependency	owners_cl
 0x23264b0	0x2326524	116	0	0	0	foundation	rust-alloc	proved	sysroot:alloc
 0x23303f0	0x233043d	77	1	0	1	abci		lead	component:abci
 0x2330440	0x2330445	5	1	0	0			unknown	
-0x23378b0	0x2337a0c	348	1	0	0	storage	rust-std	lead	sysroot:core
+0x23378b0	0x2337a0c	348	1	0	0	storage	rust-std	proved	sysroot:std
 0x2337a10	0x2337bf2	482	0	0	0	foundation	rust-std	proved	sysroot:core
 0x2385b20	0x2385d48	552	0	0	0	foundation	rust-alloc	proved	sysroot:alloc
 0x2385d50	0x2385f66	534	0	0	0	foundation	rust-alloc	proved	sysroot:core
@@ -525,13 +525,13 @@ start	end	size	strict	unknown_pointer	root_label	registered	dependency	owners_cl
 0x2431bd0	0x2431cfe	302	0	0	0	foundation	rust-core	proved	sysroot:core
 0x2431f40	0x2432124	484	0	0	0	foundation	rust-core	proved	sysroot:core
 0x24323c0	0x24324fb	315	0	0	0	foundation	rust-core	proved	sysroot:core
-0x2432880	0x2432a1e	414	0	0	0	foundation	rust-core	lead	sysroot:core
+0x2432880	0x2432a1e	414	0	0	0	foundation	rust-core	proved	sysroot:core
 0x2432a20	0x2432b92	370	0	0	0	foundation	rust-core	proved	sysroot:core
 0x2432c00	0x2432c61	97	0	0	0	foundation	rust-core	proved	sysroot:core
 0x2432ef0	0x2432fae	190	0	0	0	foundation	rust-core	proved	sysroot:core
 0x2433070	0x2433138	200	0	0	0	foundation	rust-core	proved	sysroot:core
 0x2433260	0x24333bc	348	0	0	0	foundation	rust-core	proved	sysroot:core
-0x2433a10	0x2433b24	276	0	0	0			unknown	
+0x2433a10	0x2433b24	276	0	0	0	foundation	rust-core	unknown	
 0x2433c50	0x2433caf	95	0	0	0	foundation	rust-core	proved	sysroot:core
 0x2433cb0	0x2433d0f	95	0	0	0	foundation	rust-core	proved	sysroot:core
 0x24344c0	0x2434522	98	0	0	0	foundation	rust-core	proved	sysroot:core
@@ -540,7 +540,7 @@ start	end	size	strict	unknown_pointer	root_label	registered	dependency	owners_cl
 0x2434890	0x2434a74	484	0	0	0	foundation	rust-core	proved	sysroot:core
 0x2434d40	0x2434eb2	370	0	0	0	foundation	rust-core	proved	sysroot:core
 0x2434fc0	0x2435053	147	0	0	0	foundation	rust-core	proved	sysroot:core
-0x2435500	0x2435614	276	0	0	0			unknown	
+0x2435500	0x2435614	276	0	0	0	foundation	rust-core	unknown	
 0x2435620	0x24356b6	150	0	0	0	foundation	rust-core	proved	sysroot:core
 0x24356c0	0x243571d	93	0	0	0			proved	sysroot:core
 0x2435720	0x243577d	93	0	0	0			proved	sysroot:core
@@ -554,11 +554,11 @@ start	end	size	strict	unknown_pointer	root_label	registered	dependency	owners_cl
 0x2436330	0x243638d	93	0	0	0			proved	sysroot:core
 0x2436390	0x24363f2	98	0	0	0	foundation	rust-core	proved	sysroot:core
 0x2436400	0x2436465	101	0	0	0	foundation	rust-core	proved	sysroot:core
-0x2436470	0x24365ad	317	0	0	0	foundation	rust-core	unknown	
+0x2436470	0x24365ad	317	0	0	0	foundation	rust-core	proved	sysroot:core
 0x24365b0	0x243660d	93	0	0	0			proved	sysroot:core
 0x2436610	0x2436675	101	0	0	0			proved	sysroot:core
 0x2436680	0x24366e2	98	0	0	0	foundation	rust-core	proved	sysroot:core
-0x2436790	0x24368cd	317	0	0	0	foundation	rust-core	unknown	
+0x2436790	0x24368cd	317	0	0	0	foundation	rust-core	proved	sysroot:core
 0x24368d0	0x2436935	101	0	0	0	foundation	rust-core	proved	sysroot:core
 0x2436da0	0x2436f0a	362	0	0	0	foundation	rust-alloc	proved	sysroot:core
 0x2437110	0x243760d	1277	0	0	0	foundation	rust-core	proved	sysroot:core
@@ -576,12 +576,12 @@ start	end	size	strict	unknown_pointer	root_label	registered	dependency	owners_cl
 0x2438f30	0x24391b4	644	0	0	0	foundation	rust-core	proved	sysroot:core
 0x2439290	0x2439774	1252	0	0	0	foundation	rust-core	proved	sysroot:core
 0x2439810	0x24398d2	194	0	0	0	foundation	rust-core	proved	sysroot:core
-0x24398e0	0x24399b8	216	0	0	0	abci	rust-core	unknown	
+0x24398e0	0x24399b8	216	0	0	0	abci	rust-core	proved	sysroot:core
 0x24399c0	0x24399f4	52	0	0	0	foundation	rust-core	proved	sysroot:core
 0x2439e00	0x2439e52	82	0	0	0	action-wire	rust-core	proved	sysroot:core
 0x2439e60	0x2439fbc	348	0	0	0	foundation	rust-core	proved	sysroot:core
-0x243a250	0x243a2c0	112	0	0	0	foundation	rust-core	unknown	
-0x243a2c0	0x243a330	112	0	0	0	foundation	rust-core	unknown	
+0x243a250	0x243a2c0	112	0	0	0	foundation	rust-core	proved	sysroot:core
+0x243a2c0	0x243a330	112	0	0	0	foundation	rust-core	proved	sysroot:core
 0x243a4d0	0x243a4e9	25	0	0	0	foundation	rust-core	proved	sysroot:core
 0x2440700	0x2440aaa	938	0	0	0	foundation	rust-alloc	proved	sysroot:alloc
 0x2440e60	0x244120a	938	0	0	0	foundation	rust-alloc	proved	sysroot:alloc
@@ -709,8 +709,8 @@ start	end	size	strict	unknown_pointer	root_label	registered	dependency	owners_cl
 0x2481cc0	0x2481d66	166	0	0	0	foundation	rust-alloc	proved	sysroot:alloc
 0x24829f0	0x2483170	1920	0	0	0	foundation	rust-core	proved	sysroot:core
 0x2483b90	0x2483f19	905	0	0	0	foundation	rust-core	proved	sysroot:core
-0x2483f20	0x2484070	336	0	0	0	foundation	rust-alloc	unknown	
-0x2484180	0x24842d0	336	0	0	0	foundation	rust-alloc	unknown	
+0x2483f20	0x2484070	336	0	0	0	foundation	rust-alloc	proved	sysroot:core
+0x2484180	0x24842d0	336	0	0	0	foundation	rust-alloc	proved	sysroot:core
 0x24853b0	0x24853fd	77	1	0	1	abci		lead	component:abci
 0x2485400	0x2485696	662	1	0	1	abci		lead	component:abci
 0x24856a0	0x2485926	646	1	0	1	abci		lead	component:abci
@@ -728,7 +728,7 @@ start	end	size	strict	unknown_pointer	root_label	registered	dependency	owners_cl
 0x24aa710	0x24aa73b	43	0	0	0	foundation		proved	component:foundation
 0x24aa740	0x24aa7ee	174	0	0	0	foundation	rust-core	proved	sysroot:core
 0x24aa7f0	0x24aa89e	174	0	0	0	foundation	rust-core	proved	sysroot:core
-0x24aaaa0	0x24aab78	216	0	0	0	abci	rust-core	unknown	
+0x24aaaa0	0x24aab78	216	0	0	0	abci	rust-core	proved	sysroot:core
 0x24aab80	0x24aabac	44	0	0	0	foundation		proved	component:foundation
 0x24aacc0	0x24aad6b	171	0	0	0	foundation	rust-core	proved	sysroot:core
 0x24ab180	0x24ab1ab	43	0	0	0	foundation		proved	component:foundation
@@ -769,7 +769,7 @@ start	end	size	strict	unknown_pointer	root_label	registered	dependency	owners_cl
 0x24af660	0x24af6d1	113	0	0	0	foundation	rust-core	proved	sysroot:core
 0x24af8e0	0x24af953	115	0	0	0	foundation	rust-core	proved	sysroot:core
 0x24af960	0x24afa14	180	0	0	0	foundation	rust-core	proved	sysroot:core
-0x24afb70	0x24afc3c	204	0	0	0	foundation	rust-core	unknown	
+0x24afb70	0x24afc3c	204	0	0	0	foundation	rust-core	proved	sysroot:core
 0x24afc40	0x24afd5b	283	0	0	0	foundation	rust-core	proved	sysroot:core
 0x24afd60	0x24afe94	308	0	0	0	foundation	rust-core	proved	sysroot:core
 0x24afea0	0x24affb4	276	0	0	0			lead	sysroot:core
@@ -778,11 +778,11 @@ start	end	size	strict	unknown_pointer	root_label	registered	dependency	owners_cl
 0x24b0290	0x24b032b	155	0	0	0	foundation	rust-core	proved	sysroot:core
 0x24b06f0	0x24b0761	113	0	0	0	foundation	rust-core	proved	sysroot:core
 0x24b0770	0x24b0824	180	0	0	0	foundation	rust-core	proved	sysroot:core
-0x24b0830	0x24b087f	79	0	0	0	foundation	rust-core	unknown	
+0x24b0830	0x24b087f	79	0	0	0	foundation	rust-core	proved	sysroot:core
 0x24b0880	0x24b092b	171	0	0	0	foundation	rust-core	proved	sysroot:core
-0x24b0930	0x24b0a5a	298	0	0	0	foundation	rust-core	unknown	
+0x24b0930	0x24b0a5a	298	0	0	0	foundation	rust-core	proved	sysroot:core
 0x24b0a60	0x24b0b14	180	0	0	0	foundation	rust-core	proved	sysroot:core
-0x24b0c20	0x24b0d44	292	0	0	0	foundation	rust-core	unknown	
+0x24b0c20	0x24b0d44	292	0	0	0	foundation	rust-core	proved	sysroot:core
 0x24b0db0	0x24b0e14	100	0	0	0			proved	sysroot:core
 0x24b0e20	0x24b0e84	100	0	0	0			proved	sysroot:core
 0x24b0f10	0x24b0fd7	199	0	0	0	foundation	rust-core	proved	sysroot:core
@@ -792,9 +792,9 @@ start	end	size	strict	unknown_pointer	root_label	registered	dependency	owners_cl
 0x24b15e0	0x24b1694	180	0	0	0	foundation	rust-core	proved	sysroot:core
 0x24b16a0	0x24b17d4	308	0	0	0	foundation	rust-core	proved	sysroot:core
 0x24b17e0	0x24b182f	79	0	0	0	foundation	rust-core	proved	sysroot:core
-0x24b1830	0x24b18fc	204	0	0	0	foundation	rust-core	unknown	
+0x24b1830	0x24b18fc	204	0	0	0	foundation	rust-core	proved	sysroot:core
 0x24b1d30	0x24b1da3	115	0	0	0	foundation	rust-core	proved	sysroot:core
-0x24b2000	0x24b2124	292	0	0	0	foundation	rust-core	unknown	
+0x24b2000	0x24b2124	292	0	0	0	foundation	rust-core	proved	sysroot:core
 0x24b21e0	0x24b2277	151	0	0	0	foundation	rust-core	proved	sysroot:core
 0x24b2280	0x24b2394	276	0	0	0	foundation	rust-core	proved	sysroot:core
 0x24b23a0	0x24b2454	180	0	0	0	foundation	rust-core	proved	sysroot:core
@@ -803,14 +803,14 @@ start	end	size	strict	unknown_pointer	root_label	registered	dependency	owners_cl
 0x24b27c0	0x24b29a4	484	0	0	0	foundation	rust-core	proved	sysroot:core
 0x24b29e0	0x24b2af4	276	0	0	0	foundation	rust-core	proved	sysroot:core
 0x24b2ca0	0x24b2cef	79	0	0	0	foundation	rust-core	proved	sysroot:core
-0x24b3120	0x24b325a	314	0	0	0	foundation	rust-core	unknown	
+0x24b3120	0x24b325a	314	0	0	0	foundation	rust-core	proved	sysroot:core
 0x24b3260	0x24b32c4	100	0	0	0	foundation	rust-core	proved	sysroot:core
 0x24b32d0	0x24b3334	100	0	0	0	foundation	rust-core	proved	sysroot:core
 0x24b3340	0x24b33a4	100	0	0	0	foundation	rust-core	proved	sysroot:core
 0x24b33b0	0x24b3424	116	0	0	0	foundation	rust-core	proved	sysroot:core
 0x24b3430	0x24b3494	100	0	0	0	foundation	rust-core	proved	sysroot:core
 0x24b34a0	0x24b3504	100	0	0	0	foundation	rust-core	proved	sysroot:core
-0x24b3510	0x24b35a7	151	0	0	0	foundation	rust-core	unknown	
+0x24b3510	0x24b35a7	151	0	0	0	foundation	rust-core	proved	sysroot:core
 0x24b35b0	0x24b3624	116	0	0	0	foundation	rust-core	proved	sysroot:core
 0x24b3630	0x24b36a4	116	0	0	0	foundation	rust-core	proved	sysroot:core
 0x24b36b0	0x24b3717	103	0	0	0			proved	sysroot:core
@@ -844,7 +844,7 @@ start	end	size	strict	unknown_pointer	root_label	registered	dependency	owners_cl
 0x24fa0d0	0x24fa1f9	297	0	0	0	foundation	rust-alloc	proved	sysroot:alloc
 0x24fa670	0x24fa783	275	0	0	0	foundation	rust-alloc	proved	sysroot:core
 0x24fa8e0	0x24faa06	294	0	0	0	foundation	rust-alloc	proved	sysroot:alloc
-0x24fac90	0x24faf82	754	0	0	0	foundation	rust-alloc	unknown	
+0x24fac90	0x24faf82	754	0	0	0	foundation	rust-alloc	proved	sysroot:alloc
 0x24fb750	0x24fb856	262	0	0	0			proved	sysroot:alloc
 0x24fbda0	0x24fbea3	259	0	0	0	foundation	rust-alloc	proved	sysroot:alloc
 0x24fc1d0	0x24fc2f6	294	0	0	0	foundation	rust-alloc	proved	sysroot:alloc
@@ -855,17 +855,17 @@ start	end	size	strict	unknown_pointer	root_label	registered	dependency	owners_cl
 0x24fccd0	0x24fcdf8	296	0	0	0	foundation	rust-alloc	proved	sysroot:alloc
 0x24fce00	0x24fd078	632	0	0	0	foundation	rust-alloc	proved	sysroot:alloc
 0x24fd080	0x24fd186	262	0	0	0	foundation	rust-alloc	proved	sysroot:alloc
-0x24fd190	0x24fd326	406	0	0	0	foundation	rust-alloc	unknown	
+0x24fd190	0x24fd326	406	0	0	0	foundation	rust-alloc	proved	sysroot:alloc
 0x24fdae0	0x24fdc08	296	0	0	0	foundation	rust-alloc	proved	sysroot:alloc
 0x24fdc10	0x24fdcf5	229	0	0	0	foundation	rust-alloc	proved	sysroot:alloc
-0x24fe430	0x24fe541	273	0	0	0	foundation	rust-alloc	unknown	
+0x24fe430	0x24fe541	273	0	0	0	foundation	rust-alloc	proved	sysroot:core
 0x24fe5d0	0x24fe6d6	262	0	0	0	foundation	rust-alloc	proved	sysroot:alloc
 0x24fe800	0x24fea15	533	0	0	0			proved	sysroot:alloc
 0x24fed70	0x24fee76	262	0	0	0			proved	sysroot:core
 0x24ff2f0	0x24ff3f3	259	0	0	0	foundation	rust-alloc	proved	sysroot:alloc
 0x24ff660	0x24ff766	262	0	0	0	foundation	rust-alloc	proved	sysroot:alloc
 0x24ff770	0x24ff912	418	0	0	0	foundation	rust-alloc	proved	sysroot:core
-0x24ff920	0x24ffc02	738	0	0	0	foundation	rust-alloc	unknown	
+0x24ff920	0x24ffc02	738	0	0	0	foundation	rust-alloc	proved	sysroot:alloc
 0x24ffd40	0x24fffb8	632	0	0	0	foundation	rust-alloc	proved	sysroot:alloc
 0x25008b0	0x250098d	221	0	0	0	foundation	rust-alloc	proved	sysroot:core
 0x2500c80	0x2500d93	275	0	0	0	foundation	rust-alloc	proved	sysroot:core
@@ -957,7 +957,7 @@ start	end	size	strict	unknown_pointer	root_label	registered	dependency	owners_cl
 0x2951490	0x29514dd	77	1	0	1	abci		lead	component:abci
 0x29514e0	0x2951586	166	1	0	1	abci		lead	component:abci
 0x2957750	0x2957c48	1272	1	0	0			unknown	
-0x2959d30	0x2959edc	428	1	0	0	foundation	vendored-crates	lead	crate:rayon_core
+0x2959d30	0x2959edc	428	1	0	0	foundation	vendored-crates	proved	crate:rayon_core
 0x295d130	0x295d2db	427	1	0	0	foundation	vendored-crates	proved	crate:rayon_core
 0x29e1530	0x29e15d0	160	1	0	0			proved	sysroot:core
 0x29e1660	0x29e16b2	82	0	0	0	foundation	rust-core	proved	sysroot:core
@@ -1062,7 +1062,7 @@ start	end	size	strict	unknown_pointer	root_label	registered	dependency	owners_cl
 0x2c9f0c0	0x2c9f0eb	43	0	0	0	foundation		proved	component:foundation
 0x2c9f0f0	0x2c9f11b	43	0	0	0	foundation		proved	component:foundation
 0x2c9f2c0	0x2c9f3a4	228	0	0	0			unknown	
-0x2ca1810	0x2ca18e8	216	0	0	0			lead	sysroot:core
+0x2ca1810	0x2ca18e8	216	0	0	0	foundation	rust-core	proved	sysroot:core
 0x2ca2390	0x2ca2458	200	0	0	0	node-runtime		proved	sysroot:core
 0x2ca2730	0x2ca2994	612	0	0	0	node-runtime		proved	sysroot:core
 0x2ca2f40	0x2ca2fa0	96	0	0	0	foundation	rust-core	proved	sysroot:core
@@ -1325,7 +1325,7 @@ start	end	size	strict	unknown_pointer	root_label	registered	dependency	owners_cl
 0x36dd000	0x36dd015	21	1	0	0	foundation	rust-core	proved	sysroot:core
 0x36dd190	0x36dd21f	143	0	0	0	foundation	rust-core	proved	sysroot:core
 0x36dd220	0x36ddce1	2753	0	0	0			proved	sysroot:core
-0x36ddcf0	0x36ddf36	582	0	0	0	action-wire		proved	sysroot:core
+0x36ddcf0	0x36ddf36	582	0	0	0	action-wire		proved	component:action-wire
 0x36ddf40	0x36de254	788	0	0	0			proved	sysroot:core
 0x36de260	0x36de316	182	1	0	0	foundation	vendored-crates	proved	sysroot:core
 0x36de320	0x36de3ad	141	1	0	0	abci		proved	sysroot:core
@@ -1544,7 +1544,7 @@ start	end	size	strict	unknown_pointer	root_label	registered	dependency	owners_cl
 0x38f3580	0x38f35e6	102	1	0	0	foundation	rust-core	proved	sysroot:core
 0x38f38b0	0x38f3916	102	0	0	0	foundation	rust-core	proved	sysroot:core
 0x38f3ad0	0x38f3b4c	124	0	0	0	storage	rust-core	proved	sysroot:core
-0x38f3d50	0x38f3e64	276	0	0	0			unknown	
+0x38f3d50	0x38f3e64	276	0	0	0	foundation	rust-core	unknown	
 0x38f3fb0	0x38f400f	95	0	0	0	foundation	rust-core	proved	sysroot:core
 0x38f4150	0x38f41b2	98	0	0	0	foundation	rust-core	proved	sysroot:core
 0x38f42c0	0x38f4322	98	0	0	0	foundation	rust-core	proved	sysroot:core
@@ -1555,9 +1555,9 @@ start	end	size	strict	unknown_pointer	root_label	registered	dependency	owners_cl
 0x38f5110	0x38f5172	98	0	0	0	foundation	rust-core	proved	sysroot:core
 0x38f5180	0x38f51e2	98	0	0	0	foundation	rust-core	proved	sysroot:core
 0x38f5390	0x38f53f1	97	0	0	0	foundation	rust-core	proved	sysroot:core
-0x38f5400	0x38f5514	276	0	0	0			unknown	
+0x38f5400	0x38f5514	276	0	0	0	foundation	rust-core	unknown	
 0x38f5520	0x38f557d	93	0	0	0			proved	sysroot:core
-0x38f55f0	0x38f5725	309	0	0	0	foundation	rust-core	unknown	
+0x38f55f0	0x38f5725	309	0	0	0	foundation	rust-core	proved	sysroot:core
 0x38f5970	0x38f5aa5	309	0	0	0	bridge		lead	component:bridge
 0x38f5b10	0x38f5ba2	146	0	0	0	foundation	rust-core	proved	sysroot:core
 0x38f5bb0	0x38f5c46	150	0	0	0	foundation	rust-core	proved	sysroot:core
@@ -1588,7 +1588,7 @@ start	end	size	strict	unknown_pointer	root_label	registered	dependency	owners_cl
 0x38fd330	0x38fd40e	222	0	0	0			proved	sysroot:core
 0x38fd5a0	0x38fd64b	171	0	0	0	foundation	rust-core	proved	sysroot:core
 0x38fd650	0x38fdd71	1825	0	0	0			proved	sysroot:core
-0x38fde50	0x38fdec0	112	0	0	0	foundation	rust-core	lead	sysroot:core
+0x38fde50	0x38fdec0	112	0	0	0	foundation	rust-core	proved	sysroot:core
 0x38fdf30	0x38fdfbb	139	0	0	0	foundation	rust-alloc	proved	sysroot:core
 0x38fdfc0	0x38fdffe	62	0	0	0	foundation	rust-core	proved	sysroot:core
 0x38fe6f0	0x38fe709	25	1	0	0	foundation	rust-core	proved	sysroot:core
@@ -1759,7 +1759,7 @@ start	end	size	strict	unknown_pointer	root_label	registered	dependency	owners_cl
 0x393d320	0x393d473	339	0	0	0			unknown	
 0x393dc20	0x393dd42	290	0	0	0			unknown	
 0x393dd50	0x393e13d	1005	0	0	0	foundation	rust-core	proved	sysroot:core
-0x393e140	0x393e1fb	187	0	0	0	foundation	rust-alloc	unknown	
+0x393e140	0x393e1fb	187	0	0	0	foundation	rust-alloc	proved	sysroot:alloc
 0x393e830	0x393e8d6	166	0	0	0	foundation	rust-alloc	proved	sysroot:alloc
 0x393ed40	0x393ee96	342	0	0	0	bridge	rust-alloc	proved	sysroot:alloc
 0x393eea0	0x393f5ef	1871	0	0	0	foundation	rust-core	proved	sysroot:core
@@ -1767,7 +1767,7 @@ start	end	size	strict	unknown_pointer	root_label	registered	dependency	owners_cl
 0x393f740	0x393f862	290	0	0	0			unknown	
 0x393f900	0x393fa48	328	0	0	0	bridge	rust-alloc	proved	sysroot:alloc
 0x393fa50	0x393fdd9	905	0	0	0	foundation	rust-core	proved	sysroot:core
-0x3940590	0x39406d8	328	0	0	0	foundation	rust-alloc	unknown	
+0x3940590	0x39406d8	328	0	0	0	foundation	rust-alloc	proved	sysroot:core
 0x3b5f530	0x3b5f54a	26	1	0	0	foundation	rust-core	proved	sysroot:core
 0x3b5f690	0x3b5f6b2	34	1	0	0	foundation	rust-core	proved	sysroot:core
 0x3b5fca0	0x3b5fd1c	124	0	0	0	foundation	rust-core	proved	sysroot:core
@@ -2455,10 +2455,10 @@ start	end	size	strict	unknown_pointer	root_label	registered	dependency	owners_cl
 0x3ef3bd0	0x3ef3cbb	235	0	0	0			unknown	
 0x3f10ed0	0x3f10fad	221	0	0	0	foundation	rust-std	proved	sysroot:std
 0x3f11060	0x3f110ba	90	0	0	0	foundation	rust-std	proved	sysroot:std
-0x3f11110	0x3f11299	393	1	0	0	foundation	rust-std	lead	crate:rayon_core
+0x3f11110	0x3f11299	393	1	0	0	foundation	rust-std	proved	sysroot:std
 0x3f23050	0x3f2306a	26	1	0	0	foundation	rust-core	proved	sysroot:core
 0x3f25a60	0x3f25a79	25	1	0	0	foundation	rust-core	proved	sysroot:core
-0x3f339e0	0x3f33aa0	192	1	0	0			lead	crate:rayon_core
+0x3f339e0	0x3f33aa0	192	1	0	0			lead	sysroot:std
 0x3f38b00	0x3f38b15	21	1	0	0	foundation	rust-core	proved	sysroot:core
 0x3f38b20	0x3f38bee	206	0	0	0	foundation	rust-core	proved	sysroot:core
 0x3f42ab0	0x3f42ac5	21	1	0	0	foundation	rust-core	proved	sysroot:core
@@ -2496,7 +2496,7 @@ start	end	size	strict	unknown_pointer	root_label	registered	dependency	owners_cl
 0x41c9f60	0x41c9f66	6	1	0	0			unknown	
 0x41c9f70	0x41c9f76	6	1	0	0			unknown	
 0x41ca080	0x41ca176	246	0	0	0	foundation	rust-std	proved	sysroot:core
-0x41d4490	0x41d45ec	348	1	0	0			lead	sysroot:core
+0x41d4490	0x41d45ec	348	1	0	0			proved	sysroot:std
 0x41d45f0	0x41d45f6	6	1	0	0			unknown	
 0x41d4600	0x41d4606	6	1	0	0			unknown	
 0x41d58f0	0x41d5941	81	1	0	1	abci		lead	component:abci
@@ -2658,7 +2658,7 @@ start	end	size	strict	unknown_pointer	root_label	registered	dependency	owners_cl
 0x434fd20	0x434fd72	82	0	0	0			lead	sysroot:std
 0x434fd80	0x434fdd0	80	0	0	0	foundation	rust-std	proved	sysroot:std
 0x434fdd0	0x434fe22	82	0	0	0			lead	sysroot:std
-0x4350270	0x43502c2	82	0	0	0	foundation	vendored-crates	lead	sysroot:std
+0x4350270	0x43502c2	82	0	0	0	foundation	vendored-crates	proved	sysroot:std
 0x43503e6	0x435042f	73	0	0	0	foundation	rust-std	proved	sysroot:std
 0x435042f	0x4350478	73	0	0	0	foundation	rust-std	proved	sysroot:std
 0x43504c1	0x435050a	73	0	0	0	foundation	rust-std	proved	sysroot:std
@@ -2667,7 +2667,7 @@ start	end	size	strict	unknown_pointer	root_label	registered	dependency	owners_cl
 0x4354220	0x4354272	82	0	0	0			lead	sysroot:std
 0x4354310	0x4354360	80	0	0	0	foundation	rust-std	proved	sysroot:std
 0x4354360	0x435439e	62	0	0	0			lead	crate:once_cell
-0x43543c0	0x4354412	82	0	0	0	foundation	vendored-crates	lead	sysroot:std
+0x43543c0	0x4354412	82	0	0	0	foundation	vendored-crates	proved	sysroot:std
 0x4354420	0x4354472	82	0	0	0			lead	sysroot:std
 0x4354480	0x43544d2	82	0	0	0			lead	sysroot:std
 0x43548c0	0x435496c	172	1	0	0	foundation	vendored-crates	proved	sysroot:core
@@ -3141,7 +3141,7 @@ start	end	size	strict	unknown_pointer	root_label	registered	dependency	owners_cl
 0x452bf20	0x452bfcb	171	0	0	0			proved	sysroot:core
 0x452bfd0	0x452c07b	171	0	0	0	foundation	rust-core	proved	sysroot:core
 0x452c1b0	0x452c260	176	0	0	0			unknown	
-0x452c500	0x452c63a	314	0	0	0	foundation	rust-core	unknown	
+0x452c500	0x452c63a	314	0	0	0	foundation	rust-core	proved	sysroot:core
 0x452c640	0x452c6eb	171	0	0	0	foundation	rust-core	proved	sysroot:core
 0x452c940	0x452c96b	43	0	0	0	foundation	rust-core	proved	sysroot:core
 0x452c970	0x452c989	25	1	0	0	foundation	rust-core	proved	sysroot:core
@@ -3149,7 +3149,7 @@ start	end	size	strict	unknown_pointer	root_label	registered	dependency	owners_cl
 0x452cc40	0x452cd74	308	0	0	0			unknown	
 0x452cf20	0x452cfbb	155	0	0	0	foundation	rust-core	proved	sysroot:core
 0x452d1f0	0x452d220	48	0	0	0	foundation	rust-core	proved	sysroot:core
-0x452d280	0x452d34b	203	0	0	0	foundation	rust-core	unknown	
+0x452d280	0x452d34b	203	0	0	0	foundation	rust-core	proved	sysroot:core
 0x452d350	0x452d392	66	0	0	0	foundation	rust-core	proved	sysroot:core
 0x452d610	0x452d6d2	194	0	0	0	foundation	rust-core	proved	sysroot:core
 0x452d8d0	0x452da04	308	0	0	0	foundation	rust-core	proved	sysroot:core
@@ -3187,7 +3187,7 @@ start	end	size	strict	unknown_pointer	root_label	registered	dependency	owners_cl
 0x4531700	0x45317cf	207	0	0	0			unknown	
 0x4531830	0x45318fa	202	0	0	0	bridge		lead	component:bridge
 0x4531900	0x45319b4	180	0	0	0	foundation	rust-core	proved	sysroot:core
-0x4531a40	0x4531b6a	298	0	0	0	foundation	rust-core	unknown	
+0x4531a40	0x4531b6a	298	0	0	0	foundation	rust-core	proved	sysroot:core
 0x4531b70	0x4531c94	292	0	0	0	bridge		lead	component:bridge
 0x4531d90	0x4531e3b	171	0	0	0	foundation	rust-core	proved	sysroot:core
 0x4531e40	0x4531ea4	100	0	0	0	foundation	rust-core	proved	sysroot:core
@@ -3206,7 +3206,7 @@ start	end	size	strict	unknown_pointer	root_label	registered	dependency	owners_cl
 0x4533420	0x4533494	116	0	0	0	foundation	rust-core	proved	sysroot:core
 0x4533610	0x4533684	116	0	0	0	foundation	rust-core	proved	sysroot:core
 0x4533690	0x45336f4	100	0	0	0	foundation	rust-core	proved	sysroot:core
-0x4533780	0x45338ba	314	0	0	0	foundation	rust-core	unknown	
+0x4533780	0x45338ba	314	0	0	0	foundation	rust-core	proved	sysroot:core
 0x45338c0	0x4533924	100	0	0	0	foundation	rust-core	proved	sysroot:core
 0x4533930	0x4533994	100	0	0	0	foundation	rust-core	proved	sysroot:core
 0x4533a60	0x4533ac4	100	0	0	0	foundation	rust-core	proved	sysroot:core
@@ -3242,8 +3242,8 @@ start	end	size	strict	unknown_pointer	root_label	registered	dependency	owners_cl
 0x45360e0	0x453616b	139	1	0	0	foundation	rust-alloc	proved	sysroot:core
 0x4536170	0x4536251	225	0	0	0	foundation	rust-core	proved	sysroot:core
 0x45363d0	0x4536504	308	0	0	0			unknown	
-0x4536510	0x45365eb	219	0	0	0	foundation	rust-core	unknown	
-0x45365f0	0x45367d8	488	0	0	0	foundation	rust-core	unknown	
+0x4536510	0x45365eb	219	0	0	0	foundation	rust-core	proved	sysroot:core
+0x45365f0	0x45367d8	488	0	0	0	foundation	rust-core	proved	sysroot:core
 0x45367e0	0x453687b	155	0	0	0	foundation	rust-core	proved	sysroot:core
 0x4536920	0x4536a54	308	0	0	0	foundation	rust-core	proved	sysroot:core
 0x4536a60	0x4536aeb	139	0	0	0	foundation	rust-core	proved	sysroot:core
@@ -3264,7 +3264,7 @@ start	end	size	strict	unknown_pointer	root_label	registered	dependency	owners_cl
 0x458bff0	0x458c0f6	262	0	0	0	foundation	rust-alloc	proved	sysroot:alloc
 0x458c100	0x458c2a2	418	0	0	0	foundation	rust-alloc	proved	sysroot:alloc
 0x458c2b0	0x458c3b6	262	0	0	0	foundation	rust-alloc	proved	sysroot:alloc
-0x458c3c0	0x458c4d1	273	0	0	0	foundation	rust-alloc	unknown	
+0x458c3c0	0x458c4d1	273	0	0	0	foundation	rust-alloc	proved	sysroot:core
 0x458c4e0	0x458c5f6	278	0	0	0	foundation	rust-alloc	proved	sysroot:alloc
 0x458c600	0x458c6dd	221	0	0	0	foundation	rust-alloc	proved	sysroot:core
 0x458c6e0	0x458c7e6	262	0	0	0	foundation	rust-alloc	proved	sysroot:alloc
@@ -3275,7 +3275,7 @@ start	end	size	strict	unknown_pointer	root_label	registered	dependency	owners_cl
 0x458cd30	0x458ce56	294	0	0	0	foundation	rust-alloc	proved	sysroot:alloc
 0x458d620	0x458d748	296	0	0	0	foundation	rust-alloc	proved	sysroot:alloc
 0x458d960	0x458daf6	406	0	0	0	foundation	rust-alloc	proved	sysroot:alloc
-0x458dcb0	0x458df92	738	0	0	0	foundation	rust-alloc	unknown	
+0x458dcb0	0x458df92	738	0	0	0	foundation	rust-alloc	proved	sysroot:alloc
 0x458e100	0x458e206	262	0	0	0	foundation	rust-alloc	proved	sysroot:alloc
 0x458e210	0x458e358	328	0	0	0	foundation	rust-alloc	proved	sysroot:alloc
 0x458e360	0x458e466	262	0	0	0	foundation	rust-alloc	proved	sysroot:alloc
@@ -3283,7 +3283,7 @@ start	end	size	strict	unknown_pointer	root_label	registered	dependency	owners_cl
 0x458e950	0x458ea53	259	0	0	0	foundation	rust-alloc	proved	sysroot:alloc
 0x458ea60	0x458eda9	841	0	0	0			unknown	
 0x458eed0	0x458efe9	281	0	0	0	foundation	rust-alloc	proved	sysroot:alloc
-0x458eff0	0x458f2e2	754	0	0	0	foundation	rust-alloc	unknown	
+0x458eff0	0x458f2e2	754	0	0	0	foundation	rust-alloc	proved	sysroot:alloc
 0x458f2f0	0x458f3d5	229	0	0	0	foundation	rust-alloc	proved	sysroot:alloc
 0x458f990	0x458fa40	176	0	0	0	foundation	rust-alloc	proved	sysroot:core
 0x458fb60	0x458fc86	294	0	0	0	foundation	rust-alloc	proved	sysroot:alloc
@@ -3654,10 +3654,10 @@ start	end	size	strict	unknown_pointer	root_label	registered	dependency	owners_cl
 0x4ee55d0	0x4ee8f01	14641	0	0	0			proved	crate:chrono
 0x4eff3d0	0x4eff4de	270	0	0	0	storage	rust-alloc	proved	sysroot:alloc
 0x4eff4e0	0x4eff54c	108	0	0	0	foundation	vendored-crates	proved	crate:serde_json
-0x4f08fb0	0x4f09139	393	1	0	0	foundation	rust-std	lead	crate:rayon_core
+0x4f08fb0	0x4f09139	393	1	0	0	foundation	rust-std	proved	sysroot:std
 0x4f0df50	0x4f0df67	23	0	0	0			proved	sysroot:core
 0x4f2cdb0	0x4f2cdc3	19	0	0	0	storage	rust-core	proved	sysroot:core
-0x4f31380	0x4f31440	192	1	0	0			lead	crate:rayon_core
+0x4f31380	0x4f31440	192	1	0	0			lead	sysroot:std
 0x4f32a80	0x4f32a95	21	0	0	0	storage	rust-alloc	proved	sysroot:core
 0x4ff2800	0x4ff280c	12	1	0	0			lead	component:abci
 0x51069e0	0x5106a2d	77	1	0	1	abci		lead	component:abci
@@ -3716,13 +3716,13 @@ start	end	size	strict	unknown_pointer	root_label	registered	dependency	owners_cl
 0x51bad90	0x51baebe	302	0	0	0	foundation	rust-core	proved	sysroot:core
 0x51bb2b0	0x51bb494	484	0	0	0	foundation	rust-core	proved	sysroot:core
 0x51bb800	0x51bb93b	315	0	0	0	foundation	rust-core	proved	sysroot:core
-0x51bbef0	0x51bc08e	414	0	0	0	foundation	rust-core	lead	sysroot:core
+0x51bbef0	0x51bc08e	414	0	0	0	foundation	rust-core	proved	sysroot:core
 0x51bc090	0x51bc202	370	0	0	0	foundation	rust-core	proved	sysroot:core
 0x51bc340	0x51bc3a1	97	0	0	0	foundation	rust-core	proved	sysroot:core
 0x51bc890	0x51bc94e	190	0	0	0	foundation	rust-core	proved	sysroot:core
 0x51bca10	0x51bcad8	200	0	0	0	foundation	rust-core	proved	sysroot:core
 0x51bcba0	0x51bccfc	348	0	0	0	foundation	rust-core	proved	sysroot:core
-0x51bd5e0	0x51bd6f4	276	0	0	0			unknown	
+0x51bd5e0	0x51bd6f4	276	0	0	0	foundation	rust-core	unknown	
 0x51be1b0	0x51be20f	95	0	0	0	foundation	rust-core	proved	sysroot:core
 0x51be210	0x51be26f	95	0	0	0	foundation	rust-core	proved	sysroot:core
 0x51be7c0	0x51be822	98	0	0	0	foundation	rust-core	proved	sysroot:core
@@ -3731,7 +3731,7 @@ start	end	size	strict	unknown_pointer	root_label	registered	dependency	owners_cl
 0x51beb80	0x51bed64	484	0	0	0	foundation	rust-core	proved	sysroot:core
 0x51bf3f0	0x51bf562	370	0	0	0	foundation	rust-core	proved	sysroot:core
 0x51bf670	0x51bf703	147	0	0	0	foundation	rust-core	proved	sysroot:core
-0x51bfb90	0x51bfca4	276	0	0	0			unknown	
+0x51bfb90	0x51bfca4	276	0	0	0	foundation	rust-core	unknown	
 0x51bfcb0	0x51bfd46	150	0	0	0	foundation	rust-core	proved	sysroot:core
 0x51bfd50	0x51bfdad	93	0	0	0			proved	sysroot:core
 0x51bfdb0	0x51bfe0d	93	0	0	0			proved	sysroot:core
@@ -3745,11 +3745,11 @@ start	end	size	strict	unknown_pointer	root_label	registered	dependency	owners_cl
 0x51c09c0	0x51c0a1d	93	0	0	0			proved	sysroot:core
 0x51c0a20	0x51c0a82	98	0	0	0	foundation	rust-core	proved	sysroot:core
 0x51c0a90	0x51c0af5	101	0	0	0	foundation	rust-core	proved	sysroot:core
-0x51c0b00	0x51c0c3d	317	0	0	0	foundation	rust-core	unknown	
+0x51c0b00	0x51c0c3d	317	0	0	0	foundation	rust-core	proved	sysroot:core
 0x51c0c40	0x51c0c9d	93	0	0	0			proved	sysroot:core
 0x51c0ca0	0x51c0d05	101	0	0	0	foundation	rust-core	proved	sysroot:core
 0x51c0d10	0x51c0d72	98	0	0	0	foundation	rust-core	proved	sysroot:core
-0x51c0e20	0x51c0f5d	317	0	0	0	foundation	rust-core	unknown	
+0x51c0e20	0x51c0f5d	317	0	0	0	foundation	rust-core	proved	sysroot:core
 0x51c0f60	0x51c0fc5	101	0	0	0	foundation	rust-core	proved	sysroot:core
 0x51c1430	0x51c159a	362	0	0	0	foundation	rust-alloc	proved	sysroot:core
 0x51c1a00	0x51c1efd	1277	0	0	0	foundation	rust-core	proved	sysroot:core
@@ -3767,12 +3767,12 @@ start	end	size	strict	unknown_pointer	root_label	registered	dependency	owners_cl
 0x51c5bc0	0x51c5e44	644	0	0	0	foundation	rust-core	proved	sysroot:core
 0x51c6360	0x51c6844	1252	0	0	0	foundation	rust-core	proved	sysroot:core
 0x51c6a10	0x51c6ad2	194	0	0	0	foundation	rust-core	proved	sysroot:core
-0x51c6ae0	0x51c6bb8	216	0	0	0			unknown	
+0x51c6ae0	0x51c6bb8	216	0	0	0	foundation	rust-core	proved	sysroot:core
 0x51c6bc0	0x51c6bf4	52	0	0	0	l1-shared		proved	sysroot:core
 0x51c6e80	0x51c6ed2	82	0	0	0	action-wire	rust-core	proved	sysroot:core
 0x51c6ee0	0x51c703c	348	0	0	0	foundation	rust-core	proved	sysroot:core
-0x51c7930	0x51c79a0	112	0	0	0	foundation	rust-core	unknown	
-0x51c79a0	0x51c7a10	112	0	0	0	foundation	rust-core	unknown	
+0x51c7930	0x51c79a0	112	0	0	0	foundation	rust-core	proved	sysroot:core
+0x51c79a0	0x51c7a10	112	0	0	0	foundation	rust-core	proved	sysroot:core
 0x51c7af0	0x51c7b2e	62	0	0	0	foundation	rust-core	proved	sysroot:core
 0x51c7b90	0x51c7bae	30	0	0	0	foundation	rust-core	proved	sysroot:core
 0x51d9ff0	0x51da39a	938	0	0	0	foundation	rust-alloc	proved	sysroot:alloc
@@ -3893,10 +3893,10 @@ start	end	size	strict	unknown_pointer	root_label	registered	dependency	owners_cl
 0x52505f0	0x5250d70	1920	0	0	0	foundation	rust-core	proved	sysroot:core
 0x5251430	0x52514d6	166	0	0	0	foundation	rust-alloc	proved	sysroot:alloc
 0x5252730	0x5252ab9	905	0	0	0	foundation	rust-core	proved	sysroot:core
-0x5252bc0	0x5252d10	336	0	0	0	foundation	rust-alloc	unknown	
+0x5252bc0	0x5252d10	336	0	0	0	foundation	rust-alloc	proved	sysroot:core
 0x5252e30	0x5253236	1030	0	0	0			lead	sysroot:alloc
 0x5253790	0x5253f48	1976	0	0	0			lead	sysroot:alloc
-0x52546f0	0x5254840	336	0	0	0	foundation	rust-alloc	unknown	
+0x52546f0	0x5254840	336	0	0	0	foundation	rust-alloc	proved	sysroot:core
 0x532e3b0	0x532e4e1	305	1	0	0			lead	component:abci
 0x532e4f0	0x532e621	305	1	0	0			lead	component:abci
 0x532e630	0x532e761	305	1	0	0			lead	component:abci
@@ -3919,7 +3919,7 @@ start	end	size	strict	unknown_pointer	root_label	registered	dependency	owners_cl
 0x53da900	0x53da96c	108	1	0	0	foundation	rust-alloc	proved	sysroot:core
 0x53dae80	0x53dafb5	309	0	0	0	abci		proved	sysroot:core
 0x53db5e0	0x53db5f5	21	1	0	0	foundation	rust-core	proved	sysroot:core
-0x54423c0	0x54435c4	4612	1	0	0			lead	component:storage
+0x54423c0	0x54435c4	4612	1	0	0			lead	component:abci
 0x54477a0	0x54478ce	302	1	0	0			lead	crate:rayon_core
 0x544b8c0	0x544bc97	983	1	0	0			lead	crate:rayon_core
 0x5615db0	0x5615f55	421	0	0	0	foundation	rust-core	proved	sysroot:core
@@ -3937,7 +3937,7 @@ start	end	size	strict	unknown_pointer	root_label	registered	dependency	owners_cl
 0x5622490	0x56224f7	103	0	0	0			proved	sysroot:core
 0x5622570	0x5622597	39	0	0	0	foundation	rust-core	lead	sysroot:core
 0x5622960	0x5622a0b	171	0	0	0	foundation	rust-core	proved	sysroot:core
-0x5622ef0	0x5622f75	133	0	0	0	foundation	rust-core	lead	sysroot:core
+0x5622ef0	0x5622f75	133	0	0	0	foundation	rust-core	proved	sysroot:core
 0x5623880	0x56238ee	110	0	0	0	foundation	rust-alloc	proved	sysroot:core
 0x5623a20	0x5623a9c	124	0	0	0	foundation	rust-core	proved	sysroot:core
 0x5623b00	0x5623bab	171	0	0	0	foundation	rust-core	proved	sysroot:core
@@ -3998,7 +3998,7 @@ start	end	size	strict	unknown_pointer	root_label	registered	dependency	owners_cl
 0x563a600	0x563a62b	43	0	0	0			proved	sysroot:core
 0x563a630	0x563a65b	43	0	0	0			proved	sysroot:core
 0x563a7f0	0x563a8d4	228	0	0	0			lead	component:consensus
-0x563c9d0	0x563caa8	216	0	0	0			lead	sysroot:core
+0x563c9d0	0x563caa8	216	0	0	0	foundation	rust-core	proved	sysroot:core
 0x563cdf0	0x563ceb8	200	0	0	0	node-runtime		proved	sysroot:core
 0x563d0d0	0x563d334	612	0	0	0	node-runtime		proved	sysroot:core
 0x563d8c0	0x563d920	96	0	0	0	foundation	rust-core	proved	sysroot:core
@@ -4033,7 +4033,7 @@ start	end	size	strict	unknown_pointer	root_label	registered	dependency	owners_cl
 0x57c0dd0	0x57c0e21	81	1	0	1	abci		lead	component:abci
 0x57c0e30	0x57c0ebd	141	1	0	1	abci		lead	component:abci
 0x57c0ec0	0x57c0f4d	141	1	0	1	abci		lead	component:abci
-0x57c3b30	0x57c3bb9	137	1	0	0	storage	vendored-crates	lead	component:storage
+0x57c3b30	0x57c3bb9	137	1	0	0	storage	vendored-crates	proved	crate:rayon_core
 0x57d0b70	0x57d0bfe	142	0	0	0	foundation	vendored-crates	proved	crate:log4rs
 0x57d66c0	0x57d67bb	251	0	0	0	abci	rust-core	proved	sysroot:core
 0x57d67c0	0x57d6878	184	0	0	0	foundation	rust-core	proved	sysroot:core
@@ -4046,7 +4046,7 @@ start	end	size	strict	unknown_pointer	root_label	registered	dependency	owners_cl
 0x57d70d0	0x57d70fb	43	0	0	0	foundation		proved	component:foundation
 0x57d7130	0x57d71de	174	0	0	0	foundation	rust-core	proved	sysroot:core
 0x57d71e0	0x57d728e	174	0	0	0	foundation	rust-core	proved	sysroot:core
-0x57d75a0	0x57d7678	216	0	0	0	foundation	rust-core	unknown	
+0x57d75a0	0x57d7678	216	0	0	0	foundation	rust-core	proved	sysroot:core
 0x57d7680	0x57d76ac	44	0	0	0	foundation		proved	component:foundation
 0x57d77b0	0x57d785b	171	0	0	0	foundation	rust-core	proved	sysroot:core
 0x57d7e50	0x57d7e7b	43	0	0	0	foundation	rust-core	proved	component:foundation
@@ -4087,7 +4087,7 @@ start	end	size	strict	unknown_pointer	root_label	registered	dependency	owners_cl
 0x57dca10	0x57dca81	113	0	0	0	foundation	rust-core	proved	sysroot:core
 0x57dcd50	0x57dcdc3	115	0	0	0	foundation	rust-core	proved	sysroot:core
 0x57dcdd0	0x57dce84	180	0	0	0	foundation	rust-core	proved	sysroot:core
-0x57dd040	0x57dd10c	204	0	0	0	foundation	rust-core	unknown	
+0x57dd040	0x57dd10c	204	0	0	0	foundation	rust-core	proved	sysroot:core
 0x57dd110	0x57dd22b	283	0	0	0	foundation	rust-core	proved	sysroot:core
 0x57dd230	0x57dd364	308	0	0	0	foundation	rust-core	proved	sysroot:core
 0x57dd370	0x57dd484	276	0	0	0			lead	sysroot:core
@@ -4096,11 +4096,11 @@ start	end	size	strict	unknown_pointer	root_label	registered	dependency	owners_cl
 0x57dd860	0x57dd8fb	155	0	0	0	foundation	rust-core	proved	sysroot:core
 0x57ddad0	0x57ddb41	113	0	0	0	foundation	rust-core	proved	sysroot:core
 0x57ddb50	0x57ddc04	180	0	0	0	foundation	rust-core	proved	sysroot:core
-0x57ddc10	0x57ddc5f	79	0	0	0	foundation	rust-core	unknown	
+0x57ddc10	0x57ddc5f	79	0	0	0	foundation	rust-core	proved	sysroot:core
 0x57ddc60	0x57ddd0b	171	0	0	0	foundation	rust-core	proved	sysroot:core
-0x57ddd10	0x57dde3a	298	0	0	0	foundation	rust-core	unknown	
+0x57ddd10	0x57dde3a	298	0	0	0	foundation	rust-core	proved	sysroot:core
 0x57dde40	0x57ddef4	180	0	0	0	foundation	rust-core	proved	sysroot:core
-0x57ddf80	0x57de0a4	292	0	0	0	foundation	rust-core	unknown	
+0x57ddf80	0x57de0a4	292	0	0	0	foundation	rust-core	proved	sysroot:core
 0x57de170	0x57de1d4	100	0	0	0	foundation	rust-core	proved	sysroot:core
 0x57de1e0	0x57de244	100	0	0	0	foundation	rust-core	proved	sysroot:core
 0x57de3e0	0x57de4a7	199	0	0	0	foundation	rust-core	proved	sysroot:core
@@ -4110,9 +4110,9 @@ start	end	size	strict	unknown_pointer	root_label	registered	dependency	owners_cl
 0x57de950	0x57dea04	180	0	0	0	foundation	rust-core	proved	sysroot:core
 0x57dea10	0x57deb44	308	0	0	0	foundation	rust-core	proved	sysroot:core
 0x57debb0	0x57debff	79	0	0	0	foundation	rust-core	proved	sysroot:core
-0x57dec00	0x57deccc	204	0	0	0	foundation	rust-core	unknown	
+0x57dec00	0x57deccc	204	0	0	0	foundation	rust-core	proved	sysroot:core
 0x57df0e0	0x57df153	115	0	0	0	foundation	rust-core	proved	sysroot:core
-0x57df480	0x57df5a4	292	0	0	0	foundation	rust-core	unknown	
+0x57df480	0x57df5a4	292	0	0	0	foundation	rust-core	proved	sysroot:core
 0x57df660	0x57df6f7	151	0	0	0	foundation	rust-core	proved	sysroot:core
 0x57df700	0x57df814	276	0	0	0	foundation	rust-core	proved	sysroot:core
 0x57df820	0x57df8d4	180	0	0	0	foundation	rust-core	proved	sysroot:core
@@ -4121,17 +4121,17 @@ start	end	size	strict	unknown_pointer	root_label	registered	dependency	owners_cl
 0x57dfe50	0x57e0034	484	0	0	0	foundation	rust-core	proved	sysroot:core
 0x57e0210	0x57e0324	276	0	0	0	foundation	rust-core	proved	sysroot:core
 0x57e0450	0x57e049f	79	0	0	0	foundation	rust-core	proved	sysroot:core
-0x57e0d70	0x57e0eaa	314	0	0	0	foundation	rust-core	unknown	
+0x57e0d70	0x57e0eaa	314	0	0	0	foundation	rust-core	proved	sysroot:core
 0x57e0f90	0x57e0ff4	100	0	0	0	foundation	rust-core	proved	sysroot:core
 0x57e10d0	0x57e1134	100	0	0	0	foundation	rust-core	proved	sysroot:core
 0x57e1140	0x57e11a4	100	0	0	0	foundation	rust-core	proved	sysroot:core
 0x57e11b0	0x57e1224	116	0	0	0	foundation	rust-core	proved	sysroot:core
 0x57e1230	0x57e1294	100	0	0	0	foundation	rust-core	proved	sysroot:core
 0x57e12a0	0x57e1304	100	0	0	0	foundation	rust-core	proved	sysroot:core
-0x57e1370	0x57e1407	151	0	0	0	foundation	rust-core	unknown	
+0x57e1370	0x57e1407	151	0	0	0	foundation	rust-core	proved	sysroot:core
 0x57e1410	0x57e1484	116	0	0	0	foundation	rust-core	proved	sysroot:core
 0x57e1490	0x57e1504	116	0	0	0	foundation	rust-core	proved	sysroot:core
-0x57e1510	0x57e1577	103	0	0	0	foundation	rust-core	lead	sysroot:core
+0x57e1510	0x57e1577	103	0	0	0	foundation	rust-core	proved	sysroot:core
 0x57e1970	0x57e1a3e	206	0	0	0	foundation	rust-core	proved	sysroot:core
 0x57e20f0	0x57e229a	426	0	0	0	foundation	rust-core	proved	sysroot:core
 0x57e2b70	0x57e2bca	90	0	0	0	foundation	rust-core	proved	sysroot:core
@@ -4175,7 +4175,7 @@ start	end	size	strict	unknown_pointer	root_label	registered	dependency	owners_cl
 0x585af80	0x585b093	275	0	0	0	foundation	rust-alloc	proved	sysroot:core
 0x585b0a0	0x585b2b5	533	0	0	0	foundation	rust-alloc	proved	sysroot:alloc
 0x585b2c0	0x585b3c6	262	0	0	0	foundation	rust-alloc	proved	sysroot:alloc
-0x585b560	0x585b842	738	0	0	0	foundation	rust-alloc	unknown	
+0x585b560	0x585b842	738	0	0	0	foundation	rust-alloc	proved	sysroot:alloc
 0x585b850	0x585b92d	221	0	0	0	foundation	rust-alloc	proved	sysroot:core
 0x585c2e0	0x585c3f3	275	0	0	0	foundation	rust-alloc	proved	sysroot:core
 0x585c6e0	0x585c806	294	0	0	0	foundation	rust-alloc	proved	sysroot:alloc
@@ -4187,12 +4187,12 @@ start	end	size	strict	unknown_pointer	root_label	registered	dependency	owners_cl
 0x585d3d0	0x585d4e9	281	0	0	0	foundation	rust-alloc	proved	sysroot:alloc
 0x585d4f0	0x585d692	418	0	0	0	foundation	rust-alloc	proved	sysroot:core
 0x585d6a0	0x585d918	632	0	0	0	foundation	rust-alloc	proved	sysroot:alloc
-0x585dd60	0x585def6	406	0	0	0	foundation	rust-alloc	unknown	
+0x585dd60	0x585def6	406	0	0	0	foundation	rust-alloc	proved	sysroot:alloc
 0x585df00	0x585e04d	333	0	0	0	foundation	rust-alloc	proved	sysroot:alloc
-0x585e1b0	0x585e4a2	754	0	0	0	foundation	rust-alloc	unknown	
+0x585e1b0	0x585e4a2	754	0	0	0	foundation	rust-alloc	proved	sysroot:alloc
 0x585e540	0x585e61d	221	0	0	0	foundation	rust-alloc	proved	sysroot:core
 0x585e620	0x585e898	632	0	0	0	foundation	rust-alloc	proved	sysroot:alloc
-0x585ed10	0x585ee21	273	0	0	0	foundation	rust-alloc	unknown	
+0x585ed10	0x585ee21	273	0	0	0	foundation	rust-alloc	proved	sysroot:core
 0x585ee30	0x585eff4	452	0	0	0	foundation	rust-alloc	proved	sysroot:core
 0x585f000	0x585f106	262	0	0	0	foundation	rust-alloc	proved	sysroot:alloc
 0x585f2d0	0x585f3f8	296	0	0	0	foundation	rust-alloc	proved	sysroot:alloc

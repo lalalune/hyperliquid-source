@@ -1,0 +1,137 @@
+{
+  "source_sha256": {
+    "src/main.rs": "b0f6dbc12ddf5a84333458b7b7557e3ac6d6dd9aa78499b5a44096427e2098c7",
+    "Cargo.toml": "4a36a29b3e968f4757a4dc52da5c9c430535ae81ef42c4c252e27e995989763f",
+    "up/src/lib.rs": "985dd240dc4cddaebd7fd23883c70a83347bd13918e38e663a86ef36d4ffbc56",
+    "up/Cargo.toml": "d1d18a7e04ddb8440ca99ea5e6d8e4a734b412541479a85fb76d8a8838848f2f"
+  },
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "elf_sha256": "f97b1f20610fc6d5cfb16a8d6a20bef78544f4b1841efd3433b66413c9eda33f",
+  "body": "415653504889fbe834080000488b4308f048ff08750a488d7b08ff1500640500488d7b20e807fcffff4883c3704889df4883c4085b415ee9e4f2ffff4989c6eb1c4989c6eb204989c6488b4308f048ff08750a488d7b08ff15c3630500488d7b20e8cafbffff4883c3704889dfe8aef2ffff4c89f7e8d6d80400ff1588610500",
+  "relocations": [
+    {
+      "offset": 8,
+      "width": 4,
+      "type": 4,
+      "addend": 287820,
+      "symbol": "_ZN4core3ptr97drop_in_place$LT$tokio..sync..mpsc..unbounded..UnboundedReceiver$LT$messages..model..Task$GT$$GT$17h39f02fd98fc51ec5E"
+    },
+    {
+      "offset": 28,
+      "width": 4,
+      "type": 9,
+      "addend": -4,
+      "symbol": "_ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17h836a2d65789cddb1E"
+    },
+    {
+      "offset": 37,
+      "width": 4,
+      "type": 4,
+      "addend": 284732,
+      "symbol": "_ZN4core3ptr43drop_in_place$LT$messages..model..Links$GT$17hc222a1c313fdf8c0E"
+    },
+    {
+      "offset": 56,
+      "width": 4,
+      "type": 4,
+      "addend": 282412,
+      "symbol": "_ZN4core3ptr127drop_in_place$LT$messages..model..Counted$LT$tokio..sync..mpsc..unbounded..UnboundedSender$LT$messages..model..Task$GT$$GT$$GT$17h48f53df50d9968f2E"
+    },
+    {
+      "offset": 89,
+      "width": 4,
+      "type": 9,
+      "addend": -4,
+      "symbol": "_ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17h836a2d65789cddb1E"
+    },
+    {
+      "offset": 98,
+      "width": 4,
+      "type": 4,
+      "addend": 284732,
+      "symbol": "_ZN4core3ptr43drop_in_place$LT$messages..model..Links$GT$17hc222a1c313fdf8c0E"
+    },
+    {
+      "offset": 110,
+      "width": 4,
+      "type": 4,
+      "addend": 282412,
+      "symbol": "_ZN4core3ptr127drop_in_place$LT$messages..model..Counted$LT$tokio..sync..mpsc..unbounded..UnboundedSender$LT$messages..model..Task$GT$$GT$$GT$17h48f53df50d9968f2E"
+    },
+    {
+      "offset": 118,
+      "width": 4,
+      "type": 4,
+      "addend": -4,
+      "symbol": "_Unwind_Resume"
+    },
+    {
+      "offset": 124,
+      "width": 4,
+      "type": 9,
+      "addend": -4,
+      "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup"
+    }
+  ],
+  "frame": {
+    "start": 450272,
+    "range": 128,
+    "cfa": "0400000000420e10410e18410e2083038e02700e18410e10420e08450e200000",
+    "cie": "1c00000000000000017a504c5200017810079b000000001b1b0c070890010000",
+    "personality": "rust_eh_personality",
+    "lsda": "ff9b1d0118070546001a063c0024054100292e0000571b7a01720e00007f000000",
+    "types": [],
+    "sites": [
+      [
+        7,
+        5,
+        70,
+        0
+      ],
+      [
+        26,
+        6,
+        60,
+        0
+      ],
+      [
+        36,
+        5,
+        65,
+        0
+      ],
+      [
+        41,
+        46,
+        0,
+        0
+      ],
+      [
+        87,
+        27,
+        122,
+        1
+      ],
+      [
+        114,
+        14,
+        0,
+        0
+      ]
+    ],
+    "filters": {
+      "1": [
+        -1
+      ]
+    },
+    "fde": 109184,
+    "lsda_va": 148060,
+    "cie_va": 98868
+  },
+  "comparison": {
+    "source_length": 128,
+    "target_length": 123,
+    "extent_match": false,
+    "credit": false
+  }
+}

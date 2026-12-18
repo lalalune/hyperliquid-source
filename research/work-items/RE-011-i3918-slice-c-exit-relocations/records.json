@@ -1,0 +1,128 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "source_sha256": "5e3eb7e00dc3b39487150b5f1c4657c7c38d8d961991287eaa29b9d2013bab63",
+  "records": [
+    {
+      "start": 70474080,
+      "end": 70474097,
+      "symbol": "op_return",
+      "source_offset": 0,
+      "source_body_sha256": "c17e0a07806afd5e8de176a4cb2ab39dcabc88d18af5eb04a28cbe32dde7c362",
+      "target_sha256": "2a16cb877925973e8c649aec5be5c748cbd3a45023660dfb651f321d4d13dd55",
+      "relocations": [
+        {
+          "offset": 13,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "finish"
+        }
+      ],
+      "symbol_destinations": {
+        "finish": 70472896
+      },
+      "comparison": {
+        "bytes": 17,
+        "raw_equal_bytes": 13,
+        "relocation_bytes": 4,
+        "non_relocation_bytes": 13,
+        "equal_non_relocation_bytes": 13,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          13,
+          14,
+          15,
+          16
+        ],
+        "non_relocation_difference_offsets": []
+      }
+    },
+    {
+      "start": 70474448,
+      "end": 70474477,
+      "symbol": "op_revert",
+      "source_offset": 17,
+      "source_body_sha256": "282f42d7aee734992d69bdc1febc21d57c70349360ff0d0b72215bca72320455",
+      "target_sha256": "4542518b5c47936ca91b756fd6c0d2880fad1f717d5564caabb110a9e06bbb26",
+      "relocations": [
+        {
+          "offset": 22,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "finish"
+        }
+      ],
+      "symbol_destinations": {
+        "finish": 70472896
+      },
+      "comparison": {
+        "bytes": 29,
+        "raw_equal_bytes": 25,
+        "relocation_bytes": 4,
+        "non_relocation_bytes": 25,
+        "equal_non_relocation_bytes": 25,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          22,
+          23,
+          24,
+          25
+        ],
+        "non_relocation_difference_offsets": []
+      }
+    }
+  ],
+  "table_bindings": [
+    {
+      "table": 105406200,
+      "opcode": 243,
+      "slot": 105408144,
+      "destination": 70474080
+    },
+    {
+      "table": 105406200,
+      "opcode": 253,
+      "slot": 105408224,
+      "destination": 70474448
+    },
+    {
+      "table": 105409632,
+      "opcode": 243,
+      "slot": 105411576,
+      "destination": 70474080
+    },
+    {
+      "table": 105409632,
+      "opcode": 253,
+      "slot": 105411656,
+      "destination": 70474448
+    },
+    {
+      "table": 105508512,
+      "opcode": 243,
+      "slot": 105510456,
+      "destination": 88523184
+    },
+    {
+      "table": 105508512,
+      "opcode": 253,
+      "slot": 105510536,
+      "destination": 88523536
+    }
+  ],
+  "negative_controls": 9,
+  "new_first_party_fdes": 0,
+  "dependency_fdes": 2,
+  "bytes": 46,
+  "non_relocation_differences": 0,
+  "two_builds_equal": true,
+  "referenced_literals": [],
+  "limitations": [
+    "finish callees not reconstructed",
+    "no linked-byte or full-component identity",
+    "table bindings observed, not rebuilt data windows"
+  ]
+}

@@ -30,3 +30,15 @@ two complete records. The controls mutate every byte of the second body,
 each target address and its source digest. Independently, flipping the
 low bit in each displacement byte and checking the decoded destination
 against the linked symbol or import rejected all 16 changes per build.
+
+## Additional checkout at 553633f898
+
+Two fresh builds in this checkout have identical text and a third
+631-byte layout with SHA-256
+`ec67b1e998f96474984b4034b2204d95c9d31540b353537cb71dcaf00ab053d6`.
+The four displacements in offset order are 0x2ea8, 0x48411, 0x48361 and
+0x51fe. Both import references reach the same memcmp slot at 0x648a8.
+The [trace](alternate.log) records seven changed bytes against the archive,
+resolved destinations and 16 rejected field changes per build. The
+test mutates all 631 positions independently for both relinks. Unseen
+layouts still require comparison against the actual linked probe.

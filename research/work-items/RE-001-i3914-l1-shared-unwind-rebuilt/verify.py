@@ -1,7 +1,7 @@
 """Compare unwind and exception records of l1-shared windows with those of linked rebuilds.
 
 Static analysis only: node 115 and the probes are read as data and never run. The probes are built
-from the committed sources of three earlier packets.
+from the committed sources of twelve earlier packets.
 
   python3 research/work-items/RE-001-i3914-l1-shared-unwind-rebuilt/verify.py           check records.json
   python3 research/work-items/RE-001-i3914-l1-shared-unwind-rebuilt/verify.py --write   regenerate it
@@ -22,6 +22,40 @@ SHA = "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
 LOGIC = ROOT / "research/work-items/RE-010-node115-action-logic-byte-matches"
 E2 = ROOT / "research/work-items/RE-007-node115-stream-e2-logic-byte-matches/lib.rs"
 READERS = ROOT / "research/work-items/RE-001-node115-l1shared-high-readers"
+ITEMS = ROOT / "research/work-items"
+CARGO = {
+    "readers": (READERS / "probe", "nonce", {"RUSTFLAGS": "-C save-temps"}),
+    "tracker": (ITEMS / "RE-010-node115-signature-tracker-add/probe", "signature_tracker_probe", {}),
+    "quorum": (ITEMS / "RE-010-node115-l1-shared-quorum-and-get-twins/probe", "libl1_shared_quorum_probe.so", {}),
+    "nonces": (ITEMS / "RE-010-node115-l1-shared-nonce-set-byte-matches/harness", "l1_shared_nonces", {}),
+    "pair": (ITEMS / "RE-010-node115-signature-tracker-pair-add/probe", "signature_pair_probe", {}),
+    "erase": (ITEMS / "RE-010-node115-agent-erase-identity/probe", "agent_erase_probe", {}),
+    "chain_ext": (ITEMS / "RE-010-node115-chain-ext-address-sets/probe", "chain_ext_probe", {}),
+    "begin_block": (ITEMS / "RE-010-node115-begin-block-identity/probe", "begin_block_probe", {}),
+    "ladder": (ITEMS / "RE-010-node115-ladder-identity/probe", "ladder_probe", {}),
+    "wrappers": (ITEMS / "RE-010-node115-l1-shared-wrappers-identity/probe", "l1_shared_wrappers_probe", {}),
+}
+EXTRA = [
+    (0x368FA30, 2894, "tracker", "signature_tracker_probe3add"),
+    (0x5377DF0, 1060, "quorum", "get_quorum_537"),
+    (0x53779C0, 1060, "quorum", "get_quorum_537"),
+    (0x5373810, 670, "quorum", "6quorum"),
+    (0x3687710, 654, "quorum", "6quorum"),
+    (0x3686FC0, 766, "quorum", "6quorum"),
+    (0x2923C30, 353, "nonces", "NonceSet$GT$11deserialize"),
+    (0x5B07C50, 353, "nonces", "NonceSet$GT$11deserialize"),
+    (0x4227D30, 337, "nonces", "NonceSet$GT$11deserialize"),
+    (0x368EEB0, 2943, "pair", "signature_pair_probe3add"),
+    (0x3BE79A0, 1241, "erase", "7Tracker5erase"),
+    (0x46E7FF0, 968, "chain_ext", "chain_ext_probe4set1"),
+    (0x46E83C0, 968, "chain_ext", "chain_ext_probe4set2"),
+    (0x46E87C0, 968, "chain_ext", "chain_ext_probe4set3"),
+    (0x2BDF270, 1662, "begin_block", "5State11begin_block"),
+    (0x5483850, 1779, "begin_block", "10step_block"),
+    (0x38BDDF0, 569, "ladder", "15generate_ladder"),
+    (0x46E8B90, 1335, "wrappers", "11init_gated5"),
+    (0x46AA250, 136, "wrappers", "17decimal_scaler_w1"),
+]
 FLAGS = ["--edition=2021", "-C", "opt-level=3", "-C", "overflow-checks=yes"]
 E2_MANGLED = "_ZN36node115_stream_e2_logic_byte_matches"
 E2_SYMBOLS = {0x1543CE0: E2_MANGLED + "31l1_shared_node_role_4_visit_str", 0x57C3C90: E2_MANGLED + "31l1_shared_node_role_4_visit_str",
@@ -39,7 +73,7 @@ def pairs():
     for group in json.loads((READERS / "records.json").read_text())["groups"]:
         for rec in group["records"]:
             out.append((rec["start"], rec["end"] - rec["start"], "readers", group["symbol"]))
-    return sorted(out, key=lambda row: row[0])
+    return sorted(out + EXTRA, key=lambda row: row[0])
 
 
 class Image:
@@ -61,8 +95,9 @@ class Image:
                 return o + va - v
         raise ValueError(f"{va:#x} is not loaded")
 
-    def symbol(self, name):
-        hits = sorted({(v, z) for n, v, z in self.symbols if n == name or n.startswith(name + "17h")})
+    def symbol(self, name, size=None):
+        hits = sorted({(v, z) for n, v, z in self.symbols if (n == name or n.startswith(name + "17h")
+                       or (size and name in n)) and (size is None or z == size)})
         if len(hits) != 1:
             raise ValueError(f"{name}: {len(hits)} symbols")
         return hits[0]
@@ -147,19 +182,19 @@ def build(tmp):
                  "-o", str(tmp / "e2.o"), str(E2)], cwd=tmp)
     run(["cc", "-shared", "-Wl,--unresolved-symbols=ignore-all", "-o", str(tmp / "e2"),
          str(tmp / "e2.o")])
-    for name, src, binary in (("readers", READERS / "probe", "nonce"),):
-        env = dict(os.environ, RUSTFLAGS="-C save-temps", CARGO_TARGET_DIR=str(tmp / f"{name}-target"))
+    for name, (src, binary, extra) in CARGO.items():
+        env = dict(os.environ, CARGO_TARGET_DIR=str(tmp / f"{name}-target"), **extra)
         run(["cargo", "+1.95.0", "build", "--release", "--offline", "--locked", "--manifest-path",
              str(src / "Cargo.toml")], env=env)
         shutil.copy(tmp / f"{name}-target/release/{binary}", tmp / name)
-    return {name: Image(tmp / name) for name in ("std_logic", "e2", "readers")}
+    return {name: Image(tmp / name) for name in ("std_logic", "e2", *CARGO)}
 
 
 def compare(target, probes):
     registry = {w["start"]: w for w in load_registry(ROOT)["windows"] if w.get("target") == "node115"}
     rows = []
     for start, size, pool, name in pairs():
-        at, have = probes[pool].symbol(name)
+        at, have = probes[pool].symbol(name, size if pool in CARGO and pool != "readers" else None)
         size = size or have
         if have != size:
             raise ValueError(f"{name}: probe length {have}, window {size}")

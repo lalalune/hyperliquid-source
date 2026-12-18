@@ -1,4 +1,4 @@
-"""Check the B-tree and L1Map ring searches for several key types and the registry rows that use them."""
+"""Check the B-tree searches and removals and L1Map ring searches for several key types and the registry rows that use them."""
 import importlib.util
 import json
 from pathlib import Path
@@ -30,7 +30,7 @@ class BTreeSearchKeys(unittest.TestCase):
         report, code = packet.run()
         self.assertEqual(report, self.report)
         self.assertEqual(code, self.code)
-        self.assertEqual(report['totals'], dict(functions=9, windows=15, bytes=6828, relocation_fields=8))
+        self.assertEqual(report['totals'], dict(functions=11, windows=17, bytes=9907, relocation_fields=52))
 
     def test_one_changed_byte_or_table_is_rejected(self):
         for record in self.report['records']:

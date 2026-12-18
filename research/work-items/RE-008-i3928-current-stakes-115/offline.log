@@ -1,0 +1,24 @@
+python3 research/work-items/RE-008-i3928-current-stakes-115/verify.py --rebuild
+RE-008-i3928-current-stakes-115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+rustc 1.95.0 (59807616e 2026-04-14)
+two fresh builds agree
+minimum stake substitution rejected at try_fold +0x9d with identical project and RELA
+wrong builder rejected with identical project bytes
+call boundary filter 0x42302d0 312 bytes, zero non-relocation differences
+call boundary cleanup 0x42311a0 39 bytes, zero non-relocation differences
+call boundary construct 0x3cc5980 289 bytes, zero non-relocation differences
+17 distinct bindings including call boundaries
+rejected opcode flip and all eight displacement and symbol changes
+0x4224130 0x42242b0 {'bytes': 384, 'raw_equal_bytes': 354, 'relocation_bytes': 32, 'non_relocation_bytes': 352, 'equal_non_relocation_bytes': 352, 'raw_equal': False, 'relocation_qualified': True, 'raw_difference_offsets': [34, 35, 36, 37, 248, 249, 250, 251, 266, 267, 268, 269, 315, 316, 317, 318, 339, 340, 341, 342, 366, 367, 374, 375, 376, 377, 380, 381, 382, 383], 'non_relocation_difference_offsets': []}
+python3 -m pytest -q -s research/work-items/RE-008-i3928-current-stakes-115/test_projection.py
+
+running 4 tests
+test map::tests::lazy_insert_reads_the_input_only_on_a_miss ... ok
+test map::tests::small_and_large_entry_operations_match ... ok
+test tests::current_stake_of_eligible_owner_only ... ok
+test tests::stable_last_wins ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+.
+1 passed in 3.60s

@@ -29,8 +29,8 @@ import ownership
 from x86_115 import load_image
 
 HERE = Path(__file__).resolve().parent
-ENTRIES = {0x269a1b0: 'Exchange<NoopAux>::abci_hash', 0x4e34320: 'Exchange<LiveAux>::abci_hash',
-           0x4e34ce0: 'Exchange<LiveAux>::abci_hash (second copy)'}
+ENTRIES = {0x269a1b0: 'Exchange<NoopAux>::abci_hash (CGU 1)', 0x4e34320: 'Exchange<LiveAux>::abci_hash',
+           0x4e34ce0: 'Exchange<NoopAux>::abci_hash (CGU 2)'}
 OWNERS = 'research/work-items/RE-001-node115-function-owners/owners.tsv.gz'
 
 

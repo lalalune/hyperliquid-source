@@ -1,0 +1,44 @@
+Node #115 static comparisons and independently authored harness execution only.
+
+--- nonce-replay-current.log ---
+transaction_count 0x2a47710..0x2a47da3: 1683 B, 1500 raw equal, 46 fields, 22 bindings, 0 non-relocation diffs
+PASS offline rebuild a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+
+--- nonce-test-current.log ---
+   Compiling libc v0.2.191
+   Compiling shlex v2.0.1
+   Compiling find-msvc-tools v0.1.18
+   Compiling anyhow v1.0.99
+   Compiling cc v1.14.0
+   Compiling parking_lot_core v0.9.12
+   Compiling scopeguard v1.2.0
+   Compiling smallvec v1.16.6
+   Compiling cfg-if v1.0.5
+   Compiling lock_api v0.4.14
+   Compiling sampler v0.1.0 (/workspace/agent-1/research/work-items/RE-011-i3922-transaction-count-read/harness/sampler)
+   Compiling parking_lot v0.12.3
+   Compiling tikv-jemalloc-sys v0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7
+   Compiling tikv-jemallocator v0.6.0
+   Compiling rpc_read v0.1.0 (/workspace/agent-1/research/work-items/RE-011-i3922-transaction-count-read/harness)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 44.96s
+     Running unittests src/main.rs (work/agent1/nonce-tests/debug/deps/rpc_read-6954bd0e0f472e66)
+
+running 4 tests
+test tests::every_error_projects_to_zero ... ok
+test tests::nonce_boundaries_and_absence ... ok
+test tests::layout ... ok
+test tests::lookup_unwind_releases_guard ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+--- nonce-variants-current.log ---
+transaction_count 0x2a47710..0x2a47da3: 1683 B, 1500 raw equal, 46 fields, 22 bindings, 0 non-relocation diffs
+transaction_count wrong absent default 1701 vs 1683
+transaction_count rejected source variant FDE extent
+transaction_count rejected opcode difference outside relocations
+transaction_count rejected field difference outside relocations
+transaction_count rejected bijection bijection
+transaction_count rejected pool pool
+transaction_count rejected once.rs once.rs
+transaction_count rejected LSDA LSDA

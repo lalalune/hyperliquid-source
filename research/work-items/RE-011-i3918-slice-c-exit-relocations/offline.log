@@ -1,0 +1,18 @@
+Node #115 static comparison; captured executable never run.
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+$ python3 verify.py --rebuild
+{"bytes": 46, "dependency_fdes": 2, "negative_controls": 9, "non_relocation_differences": 0, "raw_equal_bytes": 38, "two_builds_equal": true}
+exit status: 0
+$ python3 -m pytest -q test_rebuild.py
+.                                                                        [100%]
+1 passed in 7.25s
+exit status: 0
+$ python3 tools/byte_window_overlaps.py
+exit status: 0
+Initial catalogue attempts rejected dependency attribution, missing hash pins, then relocation-record field names. Corrected to vendored-crates, registry evidence hashes, source_offset/source_body_sha256. No comparison metrics changed.

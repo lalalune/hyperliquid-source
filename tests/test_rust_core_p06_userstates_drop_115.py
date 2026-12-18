@@ -12,8 +12,8 @@ class UserStatesDropTest(unittest.TestCase):
     def test_bodies_against_target_and_corrupted_bodies(self):
         census = runpy.run_path(str(PACKET / 'census.py'))
         doc, blob = census['load']()
-        self.assertEqual(census['verify'](doc, blob), {'windows': 5, 'bytes': 5025, 'raw_equal': 4456})
-        self.assertEqual(census['self_test'](doc, blob), 5)
+        self.assertEqual(census['verify'](doc, blob), {'windows': 8, 'bytes': 8541, 'raw_equal': 7738})
+        self.assertEqual(census['self_test'](doc, blob), 8)
 
     def test_shard_follows_the_census(self):
         doc = json.loads((PACKET / 'census.json').read_text())

@@ -188,11 +188,11 @@ start	end	status	owner	claim	anchors	note
 0x43cc390	0x43cc3f0	evm	evm	intrinsic	str:l1_to_evm_	HyperEvm field writer
 0x43cc910	0x43cc970	evm	evm	intrinsic	str:disabled_core_writer	HyperEvm field writer
 0x4492f10	0x4493241	other	exchange	inferred	str:unused template keyword	outcome template check
-0x4493270	0x4493913	open	-	unknown	gotcallee:0x43099f0	decimal text helper
-0x44da740	0x44da780	open	-	unknown	got:0x64e7ad0@0x2c22790	packs (u64, u8, f64) for 0x3d97650; its users reference books.rs and spot_meta.rs
+0x4493270	0x4493913	other	dex-registry	inferred	got:0x64e6bf0@0x28cd7a0 | got:0x64e6bf0@0x538cd30 | got:0x64e6bf0@0x5397b50 | gotcallee:0x43099f0	decimal text helper; its only users are three dex-registry functions (spot_meta.rs, perp_dex.rs, qtys locations). May be a shared quantity formatter (#3908); not evm
+0x44da740	0x44da780	other	assets	inferred	got:0x64e7ad0@0x2c22790 | got:0x64e7ad0@0x55556a0 | got:0x64e7ad0@0x55581e0	closes over (&u64, &u8, &f64) and calls 0x3d97650; its only users are the three assets functions behind GOT slot 0x64e7ad0, which reference books.rs and spot_meta.rs
 0x44da780	0x44daac1	evm	evm	intrinsic	str:destination_recipientdestination_chain_id	SendToEvmData writer
 0x44daad0	0x44dad77	evm	evm	intrinsic	str:destination_recipientdestination_chain_id	SendToEvmData writer
-0x44daf80	0x44db1c4	open	-	unknown	got:0x64e7b68@0x2c33880	recipient text to 32 bytes (0x-hex or another encoding) for the send_to_evm_with_data handler
+0x44daf80	0x44db1c4	other	action-dispatch	inferred	got:0x64e7b68@0x2c33880 | got:0x64e7b68@0x55774c0 | got:0x64e7b68@0x5577ed0	recipient text to 32 bytes for the send_to_evm_with_data handler; its only users are that handler 0x2c33880 and its copies 0x55774c0 0x5577ed0, all action-dispatch
 0x451c070	0x451c225	evm	evm	intrinsic	str:SendToEvmData	SendToEvmData JSON reader entry
 0x469fa60	0x469fe8d	other	staking	intrinsic	str:Cannot link a staking user to itself	
 0x469fe90	0x46a02ea	other	staking	intrinsic	str:Staking user already has a link established	

@@ -1,0 +1,70 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "start": "0x43523d0",
+  "end": "0x435284e",
+  "size": 1150,
+  "target_body_sha256": "ac85ef5a99ed8c790ddf87c92c300dfcf61197cbcd2ce5752e6e6c30b3d86131",
+  "candidates": {
+    "original": {
+      "size": 2662,
+      "sha256": "0bddd1b620206bcfa174eb00162d78b5f0a897b0163672275cd43336ed6d928b",
+      "caller_site_offset": 1644,
+      "direct_calls": [
+        [
+          1604,
+          "_ZN5alloc11collections5btree6search142_$LT$impl$u20$alloc..collections..btree..node..NodeRef$LT$BorrowType$C$K$C$V$C$alloc..collections..btree..node..marker..LeafOrInternal$GT$$GT$11search_tree"
+        ],
+        [
+          1680,
+          "_ZN5alloc11collections9vec_deque21VecDeque$LT$T$C$A$GT$16binary_search_by"
+        ],
+        [
+          1759,
+          "_ZN5alloc11collections9vec_deque21VecDeque$LT$T$C$A$GT$16binary_search_by"
+        ],
+        [
+          2405,
+          "_ZN5alloc11collections5btree6search142_$LT$impl$u20$alloc..collections..btree..node..NodeRef$LT$BorrowType$C$K$C$V$C$alloc..collections..btree..node..marker..LeafOrInternal$GT$$GT$11search_tree"
+        ]
+      ]
+    },
+    "outlined": {
+      "size": 1098,
+      "sha256": "60885e42567d60f81b1773285a7971bd1161e6d1efa3bbbb658412ef1450de23",
+      "caller_site_offset": 1644,
+      "direct_calls": [
+        [
+          197,
+          "_ZN4base9tree_next"
+        ],
+        [
+          502,
+          "_ZN5alloc11collections9vec_deque21VecDeque$LT$T$C$A$GT$16binary_search_by"
+        ],
+        [
+          627,
+          "_ZN4base9tree_next"
+        ],
+        [
+          729,
+          "_ZN5alloc11collections5btree6search142_$LT$impl$u20$alloc..collections..btree..node..NodeRef$LT$BorrowType$C$K$C$V$C$alloc..collections..btree..node..marker..LeafOrInternal$GT$$GT$11search_tree"
+        ],
+        [
+          790,
+          "_ZN5alloc11collections9vec_deque21VecDeque$LT$T$C$A$GT$16binary_search_by"
+        ],
+        [
+          899,
+          "_ZN4base9tree_next"
+        ],
+        [
+          942,
+          "_ZN5alloc11collections5btree6search142_$LT$impl$u20$alloc..collections..btree..node..NodeRef$LT$BorrowType$C$K$C$V$C$alloc..collections..btree..node..marker..LeafOrInternal$GT$$GT$11search_tree"
+        ]
+      ]
+    }
+  },
+  "rejected_controls": 174,
+  "new_windows": 0,
+  "identity_gate": false
+}

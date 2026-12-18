@@ -1,0 +1,159 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "target": {
+    "start": 94747216,
+    "range": 123,
+    "cfa": "0400000000420e10410e18410e2083038e02700e18410e10420e08450e200000",
+    "cie": "1c00000000000000017a504c5200017810079b000000001b1b0c070890010000",
+    "personality": "0x5cad7b0",
+    "lsda": "ff9b1901140705410024053c00293300005c1175016d0e00007f000000",
+    "types": [],
+    "sites": [
+      [
+        7,
+        5,
+        65,
+        0
+      ],
+      [
+        36,
+        5,
+        60,
+        0
+      ],
+      [
+        41,
+        51,
+        0,
+        0
+      ],
+      [
+        92,
+        17,
+        117,
+        1
+      ],
+      [
+        109,
+        14,
+        0,
+        0
+      ]
+    ],
+    "filters": {
+      "1": [
+        -1
+      ]
+    },
+    "fde": 20616540,
+    "lsda_va": 4095968,
+    "cie_va": 17028612
+  },
+  "compiled": {
+    "start": 450080,
+    "range": 128,
+    "cfa": "0400000000420e10410e18410e2083038e02700e18410e10420e08450e200000",
+    "cie": "1c00000000000000017a504c5200017810079b000000001b1b0c070890010000",
+    "personality": "rust_eh_personality",
+    "lsda": "ff9b1d0118070546001a063c0024054100292e0000571b7a01720e00007f000000",
+    "types": [],
+    "sites": [
+      [
+        7,
+        5,
+        70,
+        0
+      ],
+      [
+        26,
+        6,
+        60,
+        0
+      ],
+      [
+        36,
+        5,
+        65,
+        0
+      ],
+      [
+        41,
+        46,
+        0,
+        0
+      ],
+      [
+        87,
+        27,
+        122,
+        1
+      ],
+      [
+        114,
+        14,
+        0,
+        0
+      ]
+    ],
+    "filters": {
+      "1": [
+        -1
+      ]
+    },
+    "fde": 109112,
+    "lsda_va": 147988,
+    "cie_va": 98796
+  },
+  "arc_call_offset": 26,
+  "arc_compiled_destination": {
+    "offset": 28,
+    "got_slot": 803344,
+    "slot_disk_value": 0,
+    "dynamic_relocations": [
+      {
+        "type": 8,
+        "addend": 208944
+      }
+    ]
+  },
+  "arc_target_destination": {
+    "offset": 28,
+    "got_slot": 105803440,
+    "slot_disk_value": 0,
+    "dynamic_relocations": [
+      {
+        "type": 8,
+        "addend": 94945520
+      }
+    ]
+  },
+  "arc_compiled_body": "488b3f4883ffff7414f048ff4f08750dbe1800000031d2ff25bb0e0900c3",
+  "arc_target_body": "488b3f4883ffff7414f048ff4f08750dbe1800000031d2ff259333a500c3",
+  "arc_compiled_deallocator": [
+    {
+      "offset": 25,
+      "got_slot": 802568,
+      "slot_disk_value": 0,
+      "dynamic_relocations": [
+        {
+          "type": 8,
+          "addend": 504144
+        }
+      ]
+    }
+  ],
+  "arc_target_deallocator": [
+    {
+      "offset": 25,
+      "got_slot": 105772192,
+      "slot_disk_value": 0,
+      "dynamic_relocations": [
+        {
+          "type": 8,
+          "addend": 104193584
+        }
+      ]
+    }
+  ],
+  "conclusion": "extra compiled cleanup entry covers the Arc slow-drop call; no byte credit"
+}

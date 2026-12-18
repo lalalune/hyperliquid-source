@@ -8,7 +8,7 @@ Issues: orderbook #3915, action-wire #3912, evm #3918, exchange #3919, abci #392
 
 ## Result
 
-149 complete functions, 646,739 bytes, 604,314 raw-equal, from 46 compiled bodies.
+150 complete functions, 648,181 bytes, 605,584 raw-equal, from 47 compiled bodies.
 
 | Component | Record | Functions | Bytes |
 |---|---|---:|---:|
@@ -16,6 +16,7 @@ Issues: orderbook #3915, action-wire #3912, evm #3918, exchange #3919, abci #392
 | action-wire | ModifyAction | 4 of 5 | 18,566 |
 | evm | ReadPrecompileInput | 2 of 2 | 6,594 |
 | evm | ReadPrecompileResult | 2 of 2 | 5,730 |
+| exchange | Exchange | 1 of 8 | 1,442 |
 | orderbook | BookOrder | 16 of 16 | 96,284 |
 | orderbook | OrderCore | 12 of 16 | 64,452 |
 | orderbook | Book | 6 of 16 | 61,700 |
@@ -233,8 +234,15 @@ Stand-ins and inferences:
   value, the reserve accumulator key, the vote tracker's type arguments, and
   the vote action key.
 
-These modules are compiled only with the `sizes` feature, so the registered
-builds do not change. No Exchange reader is built or compared yet. The
+These modules are compiled only with the `sizes` or `exchange` feature; the
+`state`, `second` and `wires` builds do not change. `build.sh exchange` is the
+state harness that also reads `Exchange` (defaults of the defaulted elements
+are ours, not read from the target). In it the short sequence reader
+0x4836ba0 (1,442 bytes, the copy in which the `Locus` element is read inline
+and fails on a byte) equals the target. The others do not yet: the long
+sequence readers 0x2fe66b0 and 0x185f330 (0x3c96) have no counterpart in this
+build, and the MessagePack map reader is 63,139 bytes against 60,709 and
+62,530, the JSON map reader 74,147 against 77,343 and 77,663. The
 sequence reader 0x2fe66b0 reads every element through a call and drops the
 partly built value through out-of-line drops (`drop_in_place::<trackers::PerpDex>`,
 `<staking::Staking>`, `<exch::SubAccountTracker>`,
@@ -245,8 +253,8 @@ to reproduce.
 
 ```sh
 p=research/work-items/RE-008-fam-a-order-decoders
-s=$("$p/build.sh" state); t=$("$p/build.sh" second); w=$("$p/build.sh" wires)
-python3 "$p/census.py" --verify --rebuild "$s" "$t" "$w"
+s=$("$p/build.sh" state); t=$("$p/build.sh" second); e=$("$p/build.sh" exchange); w=$("$p/build.sh" wires)
+python3 "$p/census.py" --verify --rebuild "$s" "$t" "$e" "$w"
 python3 "$p/state-fields/fields.py" | diff - "$p/state-fields/fields.tsv"
 (cd "$p/state" && cargo +1.95.0 check --offline --target x86_64-unknown-linux-gnu --features sizes)
 python3 -m unittest tests/test_fam_a_order_decoders_115.py -v
