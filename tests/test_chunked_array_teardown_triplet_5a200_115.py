@@ -108,3 +108,34 @@ def test_count_read_once_after_all_chunks():
     ops = chunked_array_teardown(holder, ROUTINES[0x5D5A270])
     assert ops == [("free_chunk", 0x1F8), ("free_inner", 24)]
     assert reads == ["slots", "end", "inner_count"]
+
+
+def test_slots_chunk_size_and_index_shapes_refused():
+    # Dict/bytes/str/set slots are not the ordered chunk-pointer
+    # range; chunk_size is a qword; slot indices are exact ints.
+    for slots in ({"a": 1, "b": 2}, b"ab", "ab", {"a", "b"}):
+        try:
+            chunked_array_teardown(
+                {"inner_count": 1, "slots": slots}, 0x200)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("slots shape not refused: %r" % (slots,))
+    for bad_size in (True, "512", 1.5):
+        try:
+            chunked_array_teardown(
+                {"inner_count": 1, "slots": ["a"]}, bad_size)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("chunk_size not refused: %r" % (bad_size,))
+    assert chunked_array_teardown(
+        {"inner_count": 1, "slots": ["a"]}, (1 << 64) + 0x200) == [
+        ("free_chunk", 0x200), ("free_inner", 8)]
+    for args in ((True, True), (0.5, 2.5)):
+        try:
+            visited_slot_count(*args)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("slot index not refused: %r" % (args,))
