@@ -1,0 +1,29 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+3.12.3 0.33
+a98df9a849fe5fb8260b92f8fb98d9e286ae3da74c54335236317a27f64efaf1  research/work-items/RE-004-deploy-pair-115/deploy.rs
+7d15b0599f960b4556f3f21c98761d3fa312dd68ae667639d48cd09ff74a8664  work/deploy-pair.kaCtJwTe/err.rs
+4e1aff7f456f9d9c64c3f42376c7fde2c1650078470072385a43688add801f7d  research/work-items/RE-004-spot-pair-115/projection.rs
+560f2851736a6f53e0fe60aa25e3599c895cc89f4a2b511d53683454186e29b4  src/node115-risk-spot-hold-reserve/Cargo.lock
+0a041fb0cefbb64cf0e4c48692b77cfe80beea1e3de9abda7b71cfe0c2be6a21  research/work-items/RE-004-i3908-b19-wire-asset-and-scaled-product/harness/Cargo.lock
+census.json 9562b832ab250ce2945985095e20a304726e68855a6831185fe2133525eaa461
+bodies.bin e85427bcd2ecaba829585ff399217bda79cdd88fc3be7a51f1bad94d18304910
+RE-004 #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 0x5b71b80 420/450 raw, 450 placed
+CFI, LSDA, one different-callee twin excluded, 16 mutations, two nine-way switches PASS
+0x55cd180 and 0x55cd510 extent mismatch 905/897
+census.json 9562b832ab250ce2945985095e20a304726e68855a6831185fe2133525eaa461
+bodies.bin e85427bcd2ecaba829585ff399217bda79cdd88fc3be7a51f1bad94d18304910
+RE-004 #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 0x5b71b80 420/450 raw, 450 placed
+CFI, LSDA, one different-callee twin excluded, 16 mutations, two nine-way switches PASS
+0x55cd180 and 0x55cd510 extent mismatch 905/897
+running 4 tests
+test tests::empty_state ... ok
+test tests::layout ... ok
+test tests::ordered_failure ... ok
+test tests::validation_precedes_classification ... ok
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s

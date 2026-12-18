@@ -25775,6 +25775,168 @@
           "relocations"
         ]
       }
+    },
+    {
+      "id": "node115-staking-restore-collect-3d6eee0",
+      "component": "staking",
+      "target": "node115",
+      "label": "Restore keys missing from active and retired signers (0x3d6eee0)",
+      "start": 64417504,
+      "end": 64418386,
+      "target_body_sha256": "2530e90e50fb0f7d729eb8eb8fd759a675e0b9887703085ce3b011c9be52906a",
+      "source": {
+        "path": "research/work-items/RE-008-staking-restore-collect-3d6eee0/bodies.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "body_sha256": "2530e90e50fb0f7d729eb8eb8fd759a675e0b9887703085ce3b011c9be52906a"
+      },
+      "source_kind": "first-party clean-room Rust rebuild",
+      "boundary_basis": "Full #115 FDE and rustc 1.95.0 section with thirteen PC-relative placements",
+      "evidence": "research/work-items/RE-008-staking-restore-collect-3d6eee0/census.json"
+    },
+    {
+      "id": "node115-staking-drain-collect-3d70460",
+      "component": "staking",
+      "target": "node115",
+      "label": "Withdrawal batch collection before balance debits (0x3d70460)",
+      "start": 64423008,
+      "end": 64423760,
+      "target_body_sha256": "ac84ecc96e1632b5abf10013f6af96ab7dfa4f1eb632834abfd214b4a71eff60",
+      "source": {
+        "path": "research/work-items/RE-008-staking-drain-collect-3d70460/bodies.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "body_sha256": "ac84ecc96e1632b5abf10013f6af96ab7dfa4f1eb632834abfd214b4a71eff60"
+      },
+      "source_kind": "first-party clean-room Rust rebuild",
+      "boundary_basis": "Full #115 FDE and rustc 1.95.0 section with fifteen PC-relative placements",
+      "evidence": "research/work-items/RE-008-staking-drain-collect-3d70460/census.json"
+    },
+    {
+      "id": "node115-staking-vote-expiry-4230410",
+      "component": "staking",
+      "target": "node115",
+      "label": "Pending vote expiry first-key predicate (0x4230410)",
+      "start": 69403664,
+      "end": 69404394,
+      "target_body_sha256": "be77b431e027e805b5925465a507373414ce078be34d1e549adb6ec4a6342b0a",
+      "source": {
+        "path": "research/work-items/RE-008-staking-vote-expiry-4230410/bodies.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "body_sha256": "be77b431e027e805b5925465a507373414ce078be34d1e549adb6ec4a6342b0a"
+      },
+      "source_kind": "first-party clean-room Rust rebuild",
+      "boundary_basis": "Full #115 FDE and rustc 1.95.0 section with two PLT32 placements",
+      "evidence": "research/work-items/RE-008-staking-vote-expiry-4230410/census.json"
+    },
+    {
+      "id": "node115-staking-node-ip-26a7330",
+      "component": "staking",
+      "target": "node115",
+      "label": "NodeIp pretty JSON item in CStaking disabled_node_ips (0x26a7330)",
+      "start": 40530736,
+      "end": 40531542,
+      "target_body_sha256": "c083365aeabe0bb62cabb051a39ee3543bd966d914d76ee906a2f2d570c47571",
+      "source": {
+        "path": "research/work-items/RE-008-staking-node-ip/bodies.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "length": 806,
+        "body_sha256": "ba93037b4fbbcc0e6522db65eb0903a12963dce21dffb303b362e5008da35a1a"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "evidence": "research/work-items/RE-008-staking-node-ip/census.json",
+      "boundary_basis": "Complete node 115 FDE, CStaking field path, ThinLTO STT_FUNC and CFI",
+      "relocations": {
+        "path": "research/work-items/RE-008-staking-node-ip/census.json",
+        "pointer": [
+          "records",
+          0,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-staking-epoch-bytes-1802e30",
+      "target": "node115",
+      "component": "staking",
+      "label": "EpochState MessagePack byte-sequence visitor (0x1802e30)",
+      "start": 25177648,
+      "end": 25178270,
+      "target_body_sha256": "4298567e75b9589817ffb2ab7d43b4f842fb35529d368a8acd4584978bfc5012",
+      "source": {
+        "path": "research/work-items/RE-008-staking-epoch-bytes/bodies.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "length": 622,
+        "body_sha256": "4c42075f8395553374feda9fdc5a654491119c6f40dfacfedb9ceb67c43b6060"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "evidence": "research/work-items/RE-008-staking-epoch-bytes/census.json",
+      "boundary_basis": "Complete #115 FDE, EpochState diagnostic, caller edge, ThinLTO STT_FUNC, CFI and LSDA",
+      "relocations": {
+        "path": "research/work-items/RE-008-staking-epoch-bytes/census.json",
+        "pointer": [
+          "records",
+          0,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-staking-delegations-bytes-2fbed60",
+      "target": "node115",
+      "component": "staking",
+      "label": "Delegations MessagePack byte-sequence visitor (0x2fbed60)",
+      "start": 50064736,
+      "end": 50065443,
+      "target_body_sha256": "4791741507db7e4b29226e992390397f1f55e94aec5c3604b1c303643fca91d7",
+      "source": {
+        "path": "research/work-items/RE-008-staking-delegations-bytes/bodies.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "length": 707,
+        "body_sha256": "8f4b7a03ba2d68daf17e158371862c2f61cd4a1e687ae6deebb3603e03efc6cf"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "evidence": "research/work-items/RE-008-staking-delegations-bytes/census.json",
+      "boundary_basis": "Complete #115 FDE, Delegations diagnostic, caller edge, ThinLTO STT_FUNC, CFI and LSDA",
+      "relocations": {
+        "path": "research/work-items/RE-008-staking-delegations-bytes/census.json",
+        "pointer": [
+          "records",
+          0,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-staking-validator-stakes-bytes-2fd5ee0",
+      "target": "node115",
+      "component": "staking",
+      "label": "CValidatorStakes MessagePack byte-sequence visitor (0x2fd5ee0)",
+      "start": 50159328,
+      "end": 50160029,
+      "target_body_sha256": "49e10e0749d51ff1a9390a9c2f0e5e3ca0dbc3908928926c6720097c5e807376",
+      "source": {
+        "path": "research/work-items/RE-008-staking-validator-stakes-bytes/bodies.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "length": 701,
+        "body_sha256": "a1da4ce5c71c028c83b8e8c2249d80e6f334541be092e4f4bd4520cc61ffcdd8"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "evidence": "research/work-items/RE-008-staking-validator-stakes-bytes/census.json",
+      "boundary_basis": "Complete #115 FDE, CValidatorStakes diagnostic, caller edge, ThinLTO STT_FUNC, CFI and LSDA",
+      "relocations": {
+        "path": "research/work-items/RE-008-staking-validator-stakes-bytes/census.json",
+        "pointer": [
+          "records",
+          0,
+          "relocations"
+        ]
+      }
     }
   ]
 }

@@ -1,0 +1,39 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+3.12.3 0.33
+74fc536a0b77159ff2c9a2669747d632bf425f6b63f0211fe1f1b728ce6e22fa  research/work-items/RE-004-spot-price-115/price.rs
+71ed3b70d4f34a949808a12b9c4c46c22e3aa0242286ea101413ab950407eab9  research/work-items/RE-004-spot-price-115/units.rs
+7b850269b5b3248ab7ffa10c8863d3df1493dc7bb5757c5b7c7383a18885d4b3  research/work-items/RE-004-i3913-a-trial-rates/Cargo.lock
+5622dba23e214306490b04166d2308fe88d28e31f5310b86f707f4bf3ffcef5c  src/hl-node/vendor/rust_decimal-1.36.0/src/decimal.rs
+   Compiling autocfg v1.5.2 (src/node115-l1-block-number-precompile/vendor/autocfg-1.5.2)
+   Compiling rust_decimal v1.36.0 (src/hl-node/vendor/rust_decimal-1.36.0)
+   Compiling arrayvec v0.7.9 (src/hl-node/vendor/arrayvec-0.7.9)
+   Compiling num-traits v0.2.19 (src/node-runtime/vendor/num-traits-0.2.19)
+   Compiling fee_decimal v0.1.0 (research/work-items/RE-004-i3913-a-trial-rates/decimal)
+    Finished `release` profile [optimized] target(s) in 1.09s
+census.json e0a20754a7d98591fdab1ac69867736bce23d131ed4940b02a3ff6bc137a0b24
+bodies.bin 199ae08bd7cf7bb9db2d8fc4232cde24600a593cbb7396cc8ead683436ba302c
+RE-004 #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 0x3c476a0 741/790 raw, 790 placed, 13 fields
+CFI, 3 callers, 2 drop tables, 23 mutations, unique match PASS
+support only 0x5c43c60 1435/1453 raw, 1453 placed
+census.json e0a20754a7d98591fdab1ac69867736bce23d131ed4940b02a3ff6bc137a0b24
+bodies.bin 199ae08bd7cf7bb9db2d8fc4232cde24600a593cbb7396cc8ead683436ba302c
+RE-004 #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 0x3c476a0 741/790 raw, 790 placed, 13 fields
+CFI, 3 callers, 2 drop tables, 23 mutations, unique match PASS
+support only 0x5c43c60 1435/1453 raw, 1453 placed
+
+running 7 tests
+test tests::bad_spot - should panic ... ok
+test tests::bad_token ... ok
+test tests::float_before_lookup ... ok
+test tests::layout ... ok
+test tests::negative_precision - should panic ... ok
+test tests::refused_units ... ok
+test tests::scaling_and_midpoints ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s

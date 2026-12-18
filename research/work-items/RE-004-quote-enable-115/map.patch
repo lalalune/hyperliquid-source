@@ -1,0 +1,16 @@
+--- map.rs
++++ map.rs
+@@ -96,0 +97,10 @@
++    // Flag writes discard the old byte, even on a hit.
++    pub fn set_flag(&mut self, key: K, value: V) {
++        match self.entry(key) {
++            Entry::Occupied(entry) => *entry.into_mut() = value,
++            Entry::Vacant(entry) => {
++                entry.insert(value);
++            }
++        }
++    }
++
+@@ -121 +131,2 @@
++    #[inline(always)]
+     pub fn entry(&mut self, key: K) -> Entry<'_, K, V> {

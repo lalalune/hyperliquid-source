@@ -1,0 +1,165 @@
+{
+  "node115_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "rustc": [
+    "rustc",
+    "+1.95.0",
+    "--target",
+    "x86_64-unknown-linux-gnu",
+    "--edition=2021",
+    "--crate-type=lib",
+    "-O",
+    "-Coverflow-checks=true",
+    "--emit=obj",
+    "probe.rs"
+  ],
+  "probe_sha256": "2e70ff075ca82220f925c6bdae2fae80e58935a6c2f5add3a21fc6679f3f0b80",
+  "object_sha256": "10249ca7742b2343a0e10c15a6d6443a6ef0e9804a070272e786659ab6919ddc",
+  "original_sha256": "ab986045daaf71f96e33b28af9ea20dc27ff47e0118cf3f394497d7f34be9496",
+  "record": {
+    "start": 63080400,
+    "end": 63081089,
+    "callers": [
+      [
+        59519552,
+        59521033
+      ],
+      [
+        70570688,
+        70571782
+      ],
+      [
+        70570688,
+        70571992
+      ],
+      [
+        70570688,
+        70572136
+      ]
+    ],
+    "source_sha256": "0ab12ef39b187ef0cf7342d366a18e63f59ff106ea531c36b736fa6f92d14dfd",
+    "target_sha256": "6366cbd926651147535dfba27476550cb99583ceb503ea63e73c4d5cd570cd21",
+    "relocations": [
+      {
+        "offset": 90,
+        "kind": 4,
+        "width": 4,
+        "addend": -4,
+        "symbol": ".text._ZN5probe9slot_read17ha6ead4e1ff858b08E",
+        "role": "slot_read",
+        "site": 63080489,
+        "destination": 64259840,
+        "resolved": 64259840
+      },
+      {
+        "offset": 161,
+        "kind": 9,
+        "width": 4,
+        "addend": -4,
+        "symbol": "sdallocx",
+        "role": "sdallocx",
+        "site": 63080559,
+        "destination": 105772192,
+        "resolved": 104193584
+      },
+      {
+        "offset": 237,
+        "kind": 4,
+        "width": 4,
+        "addend": -4,
+        "symbol": ".text._ZN5probe10slot_entry17h063fe6d4c7f23ccfE",
+        "role": "slot_entry",
+        "site": 63080636,
+        "destination": 63083376,
+        "resolved": 63083376
+      },
+      {
+        "offset": 298,
+        "kind": 4,
+        "width": 4,
+        "addend": -4,
+        "symbol": ".text._ZN5probe6expand17hff2435a482cab0b9E",
+        "role": "expand",
+        "site": 63080697,
+        "destination": 57434368,
+        "resolved": 57434368
+      },
+      {
+        "offset": 427,
+        "kind": 4,
+        "width": 4,
+        "addend": -4,
+        "symbol": ".text._ZN5probe10slot_entry17h063fe6d4c7f23ccfE",
+        "role": "slot_entry",
+        "site": 63080826,
+        "destination": 63083376,
+        "resolved": 63083376
+      },
+      {
+        "offset": 495,
+        "kind": 4,
+        "width": 4,
+        "addend": -4,
+        "symbol": ".text._ZN5probe6expand17hff2435a482cab0b9E",
+        "role": "expand",
+        "site": 63080894,
+        "destination": 57434368,
+        "resolved": 57434368
+      },
+      {
+        "offset": 668,
+        "kind": 4,
+        "width": 4,
+        "addend": -4,
+        "symbol": ".text._ZN5probe5store17h4b78a5838fc314d9E",
+        "role": "store",
+        "site": 63081067,
+        "destination": 64262768,
+        "resolved": 64262768
+      }
+    ],
+    "dynamic_cleanup": 63080810,
+    "comparison": {
+      "bytes": 689,
+      "raw_equal_bytes": 668,
+      "relocation_bytes": 28,
+      "non_relocation_bytes": 661,
+      "equal_non_relocation_bytes": 661,
+      "raw_equal": false,
+      "relocation_qualified": true,
+      "raw_difference_offsets": [
+        90,
+        91,
+        92,
+        161,
+        162,
+        163,
+        164,
+        237,
+        238,
+        298,
+        299,
+        300,
+        301,
+        427,
+        428,
+        495,
+        496,
+        497,
+        498,
+        669,
+        670
+      ],
+      "non_relocation_difference_offsets": []
+    },
+    "unwind": {
+      "cie_bytes": "1400000000000000017a5200017810011b0c070890010000",
+      "object_fde": "400000005402000000000000b102000000420e10420e18420e20420e28410e30470e901183068c058d048e038f020397020e30410e28420e20420e18420e10420e080000",
+      "target_fde": "4000000088b51a006c63dd02b102000000420e10420e18420e20420e28410e30470e901183068c058d048e038f020397020e30410e28420e20420e18420e10420e080000",
+      "fde": 15017052,
+      "cie": 13266648,
+      "start": 63080400,
+      "end": 63081089,
+      "lsda": null
+    }
+  }
+}

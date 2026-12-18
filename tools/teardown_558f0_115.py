@@ -37,14 +37,18 @@ def _signed32(value):
 
 
 def _ptr(value, name):
-    # Pointer fields are qwords: a wide-zero integer spelling is
-    # the null that skips the phase; opaque tokens pass through.
-    if isinstance(value, bool):
-        raise ValueError("%s is not a pointer value: %r" % (name, value))
+    # Pointer fields are qwords: an exact-integer spelling reads
+    # masked (a wide zero is null) and an exact-string token passes
+    # through unchanged, as in the sibling recursive-teardown model.
+    # Anything else is refused rather than read blind: an int
+    # subclass or float spelling of zero would otherwise pass as a
+    # non-null pointer and run a phase the null field skips.
+    if value is None or type(value) is str:
+        return value
     if type(value) is int:
         masked = value & MASK64
         return masked if masked else None
-    return value
+    raise ValueError("%s is not a pointer value: %r" % (name, value))
 
 
 def teardown(ref_c0, cell_first, cond_code, arr38, arr28, arr18):

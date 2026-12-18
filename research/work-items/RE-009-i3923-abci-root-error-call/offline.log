@@ -1,0 +1,24 @@
+RE-009 #3923 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 digest.rs 8f9a3236b9785d5168ae8cbdb736749fc91a7136605dd24ef795c2f3b99a502d
+cargo +1.95.0 rustc --release --locked --offline -j1 --target-dir target -- -Csave-temps -Clink-arg=-Wl,--unresolved-symbols=ignore-all -Cllvm-args=-inline-cold-callsite-threshold=60
+root {'bytes': 714, 'raw_equal_bytes': 666, 'relocation_bytes': 52, 'non_relocation_bytes': 662, 'equal_non_relocation_bytes': 662, 'raw_equal': False, 'relocation_qualified': True} local section 29 linked {'caller': '0x318e0', 'called': '0x326b0', 'definitions': [('0x326b0', 209), ('0x334a0', 209)]}
+0x41444a0 1023 638 None
+0x41c6110 1101 1270 None
+0x160bee0 136 136 {'bytes': 136, 'raw_equal_bytes': 116, 'relocation_bytes': 20, 'non_relocation_bytes': 116, 'equal_non_relocation_bytes': 116, 'raw_equal': False, 'relocation_qualified': True}
+0x160b3a0 2350 2350 {'bytes': 2350, 'raw_equal_bytes': 2143, 'relocation_bytes': 208, 'non_relocation_bytes': 2142, 'equal_non_relocation_bytes': 2142, 'raw_equal': False, 'relocation_qualified': True}
+0x160bcd0 208 208 {'bytes': 208, 'raw_equal_bytes': 184, 'relocation_bytes': 24, 'non_relocation_bytes': 184, 'equal_non_relocation_bytes': 184, 'raw_equal': False, 'relocation_qualified': True}
+called {'bytes': 209, 'raw_equal_bytes': 189, 'relocation_bytes': 20, 'non_relocation_bytes': 189, 'equal_non_relocation_bytes': 189, 'raw_equal': False, 'relocation_qualified': True} CFI and LSDA 28 + 16 OK
+rejected 18 field mutations, truncation and extension of each, three drop edits
+cargo +1.95.0 rustc --release --locked --offline -j1 --target-dir target -- -Csave-temps -Clink-arg=-Wl,--unresolved-symbols=ignore-all -Cllvm-args=-inline-cold-callsite-threshold=60
+root {'bytes': 714, 'raw_equal_bytes': 666, 'relocation_bytes': 52, 'non_relocation_bytes': 662, 'equal_non_relocation_bytes': 662, 'raw_equal': False, 'relocation_qualified': True} local section 29 linked {'caller': '0x318e0', 'called': '0x326b0', 'definitions': [('0x326b0', 209), ('0x334a0', 209)]}
+0x41444a0 1023 638 None
+0x41c6110 1101 1270 None
+0x160bee0 136 136 {'bytes': 136, 'raw_equal_bytes': 116, 'relocation_bytes': 20, 'non_relocation_bytes': 116, 'equal_non_relocation_bytes': 116, 'raw_equal': False, 'relocation_qualified': True}
+0x160b3a0 2350 2350 {'bytes': 2350, 'raw_equal_bytes': 2143, 'relocation_bytes': 208, 'non_relocation_bytes': 2142, 'equal_non_relocation_bytes': 2142, 'raw_equal': False, 'relocation_qualified': True}
+0x160bcd0 208 208 {'bytes': 208, 'raw_equal_bytes': 184, 'relocation_bytes': 24, 'non_relocation_bytes': 184, 'equal_non_relocation_bytes': 184, 'raw_equal': False, 'relocation_qualified': True}
+called {'bytes': 209, 'raw_equal_bytes': 189, 'relocation_bytes': 20, 'non_relocation_bytes': 189, 'equal_non_relocation_bytes': 189, 'raw_equal': False, 'relocation_qualified': True} CFI and LSDA 28 + 16 OK
+rejected 18 field mutations, truncation and extension of each, three drop edits
+cargo +1.95.0 rustc --release --locked --offline -j1 --target-dir target -- -Csave-temps -Clink-arg=-Wl,--unresolved-symbols=ignore-all
+root {'bytes': 714, 'raw_equal_bytes': 666, 'relocation_bytes': 52, 'non_relocation_bytes': 662, 'equal_non_relocation_bytes': 662, 'raw_equal': False, 'relocation_qualified': True} local section 29 linked {'caller': '0x31960', 'called': '0x32730', 'definitions': [('0x32730', 173), ('0x33520', 209)]}
+rejected called 173 uncalled 209
+records.json 563a24a721740da98ded550081a0a54026ff9edd085d7265057a8906aff1f23c
+drop.bin d500d4a327a1bceb16cc0cf736eb065fcb2ac0e6e4c424391e2f0892b06b228e

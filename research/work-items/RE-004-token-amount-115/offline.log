@@ -1,0 +1,33 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+3.12.3 0.33
+ae46b40ef5192cc8297c06d201d8dbd46784c257395fb1a68b9a758ae9f9d184  research/work-items/RE-004-token-amount-115/amount.rs
+0a041fb0cefbb64cf0e4c48692b77cfe80beea1e3de9abda7b71cfe0c2be6a21  research/work-items/RE-004-i3908-b19-wire-asset-and-scaled-product/harness/Cargo.lock
+560f2851736a6f53e0fe60aa25e3599c895cc89f4a2b511d53683454186e29b4  src/node115-risk-spot-hold-reserve/Cargo.lock
+same-sized masked matches ['0x2bfced0', '0x54e5da0']
+0x421b2e0 276 331 non-relocation differences unequal extents
+0x3c087b0 1350 338 non-relocation differences unequal extents
+census.json 8acd976ac525479d641864ab2ec968035e64c3e9b3ec0946be8fd6593a20f4ce
+bodies.bin 0ae71d9e2dcc24785a4c1cb943ff2b77d426902111cb20e0ac313c18d3f785c1
+RE-004 #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 0x54e5da0 460 /487 raw, 487 placed
+CFI, LSDA, 2 direct callers, twin destinations, 14 mutations PASS
+same-sized masked matches ['0x2bfced0', '0x54e5da0']
+0x421b2e0 276 331 non-relocation differences unequal extents
+0x3c087b0 1350 338 non-relocation differences unequal extents
+census.json 8acd976ac525479d641864ab2ec968035e64c3e9b3ec0946be8fd6593a20f4ce
+bodies.bin 0ae71d9e2dcc24785a4c1cb943ff2b77d426902111cb20e0ac313c18d3f785c1
+RE-004 #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 0x54e5da0 460 /487 raw, 487 placed
+CFI, LSDA, 2 direct callers, twin destinations, 14 mutations PASS
+
+running 4 tests
+test tests::bad_metadata - should panic ... ok
+test tests::layout_and_names ... ok
+test tests::priority_and_extra ... ok
+test tests::signed_zero_and_unordered ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s

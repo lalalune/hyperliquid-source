@@ -1,0 +1,24 @@
+RE-009 #3923 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+cargo +1.95.0 rustc -p app --release --locked --offline -j2 --target-dir target -- -Csave-temps -Clink-arg=-Wl,--unresolved-symbols=ignore-all
+two builds 0x41d4610..0x41d4864 {'bytes': 596, 'raw_equal_bytes': 552, 'relocation_bytes': 44, 'non_relocation_bytes': 552, 'equal_non_relocation_bytes': 552, 'raw_equal': False, 'relocation_qualified': True}
+indexed census 1, CFI and LSDA match, callers ['0x38d2956', '0x38d2b36']
+0x3d50270 713 713 {'bytes': 713, 'raw_equal_bytes': 693, 'relocation_bytes': 28, 'non_relocation_bytes': 685, 'equal_non_relocation_bytes': 685, 'raw_equal': False, 'relocation_qualified': True}
+0x41ce7d0 316 316 None
+0x3d517e0 1966 626 None
+0x41c6110 1270 1270 {'bytes': 1270, 'raw_equal_bytes': 1226, 'relocation_bytes': 56, 'non_relocation_bytes': 1214, 'equal_non_relocation_bytes': 1214, 'raw_equal': False, 'relocation_qualified': True}
+0x41d3f60 489 489 {'bytes': 489, 'raw_equal_bytes': 455, 'relocation_bytes': 36, 'non_relocation_bytes': 453, 'equal_non_relocation_bytes': 453, 'raw_equal': False, 'relocation_qualified': True}
+0x4c direct 0x3d50270 _ZN3rmp6encode15write_array_len17hdca1597807c0e756E
+0x91 direct 0x41ce7d0 .text._ZN89_$LT$rmp_serde..encode..Tuple$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..SerializeTuple$GT$17serialize_element17h56005514d40d8f04E
+0xca direct 0x3d50270 _ZN3rmp6encode15write_array_len17hdca1597807c0e756E
+0x100 direct 0x3d517e0 _ZN3rmp6encode4uint10write_uint17h9745658c9e9847f4E
+0x12a 0x64df4a0 0x635de30 _rjem_sdallocx
+0x176 0x64e4d08 0x2eabb50 hex
+0x182 direct 0x41c6110 _ZN3rmp6encode3str9write_str17hbdbeb281e28b78bdE
+0x195 direct 0x41d3f60 _ZN89_$LT$rmp_serde..encode..Tuple$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..SerializeTuple$GT$3end17h90ed92e4d06b6801E
+0x224 0x64df4a0 0x635de30 _rjem_sdallocx
+0x248 0x64df4a0 0x635de30 _rjem_sdallocx
+0x250 direct 0x63f0a50 _Unwind_Resume
+rejected truncation, extension, entry and all 11 field mutations
+source 3662b152f3a19fb7bc4c8d6ad2e4ead07635d4285b16580ac6bf2c65fe6c2937 object body e67ed1b04f78881f204a3198e10ae3188a37e0675e9844e9eca7fa964287faf4 target body d2e40e30ab2641f69677f3f25e405a7b5d4c3131181229f8233d2508134566d6
+rejected direct Hash 675 90935b2b65a0a4545e19e95527d9abda877ac328dfb02c357ef890e9c41de9b6 two hex references
+PASS {'research/work-items/RE-009-i3923-abci-vote-writer/records.json': '3c8d83475e2ccd3db083bbbd01b51e42ca5307b8b5db6dc20372246e30018a3f', 'research/work-items/RE-009-i3923-abci-vote-writer/body.bin': 'e67ed1b04f78881f204a3198e10ae3188a37e0675e9844e9eca7fa964287faf4'}

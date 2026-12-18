@@ -1,0 +1,45 @@
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+078e5d6b1a638c2642d48f4c360d5cdb114a634bb6e99f8783a0caa649743fdf  src/node115-base/src/l1_map.rs
+14e006cb8e4a2993129c379a9d6c23d36cc8fc4764d5c2d223fb01f421dac126  src/node115-spot-scalar-conversions/tests/first_store_vectors.rs
+ba58179dbce596ad0e91b2547ccfe1e3a093b90b34e8c6730bf094af454688c9  src/node115-spot-scalar-conversions/tests/first_store_vectors.tsv
+408140a52a5e952768e473c7c79f1c5ca19d573b6fd7ff0272ee5ed56a031a8f  research/work-items/RE-004-node115-spot-twap-compiled/compare.py
+cf037137ae7d9ec75aced7e42c21ca386db88ba4b0605bbf7bfa4a4fb99e1de1  research/work-items/RE-004-node115-spot-twap-placement/census.py
+2d3ca3fc322834864dfd44908df0e51b3dbf4d5a09a140f1649fd740d6f2d054  research/work-items/RE-004-node115-spot-signal/compare.py
+e2c6416698feb9b6a91f9da6ea70c207e0815d2812245c288597e4c5dfc46f7d  Cargo.toml
+43ccee0c1ea763c5878a31f210d3a70ba17b806a5e02714f427659ebdda4542b  Cargo.lock
+85258109c019fbfd326be9d2e5084883331fd6b213914b93d725acdde2cf5222  src/lib.rs
+53c77578b932c428f6fa273dad8047195db427e3fbc9695eee4b2fc10d201f99  src/l1_map.rs
+63960f382462efb85d7b86416d19893a49074a13b883528b8a21c3715e8c66dc  probe/main.rs
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+3.12.3 5.0.7 0.33
+Direct helpers outside relocation fields {'0x2db1cb0': False, '0x243fdb0': True, '0x24c6240': True, '0x24dfef0': True, '0x2346150': True, '0x2442070': False, '0x2424e80': True}
+0x2d2f510 1387 1326 raw equal, 16 fields, ['0x2d2efa0', '0x2d2f510']
+CFI and LSDA agree. {'rejected_byte_flips': 1387, 'rejected_binding_changes': 16, 'rejected_short': True}
+Direct helpers outside relocation fields {'0x2d2f510': True, '0x24c55a0': True, '0x243f3e0': True, '0x24cd630': True, '0x24da590': True, '0x237a500': True, '0x244ea80': False, '0x243f9d0': True, '0x24cddc0': True, '0x236de50': True, '0x2470130': False, '0x2471630': True, '0x2dee0a0': True}
+0x2d2d020 2361 2292 raw equal, 18 fields, ['0x2d2c6e0', '0x2d2d020']
+CFI and LSDA agree. {'rejected_byte_flips': 2361, 'rejected_binding_changes': 18, 'rejected_short': True}
+bodies.bin e508cf7e8a889b3a0205a795c7fa5a8e3f58236c1a0703f9ab154692f41f3ce9
+census.json 699d568a5e7d1572116707442db14d7832c2c24e82821f8a1d771c754e61dda4
+Direct helpers outside relocation fields {'0x2db1cb0': False, '0x243fdb0': True, '0x24c6240': True, '0x24dfef0': True, '0x2346150': True, '0x2442070': False, '0x2424e80': True}
+0x2d2f510 1387 1326 raw equal, 16 fields, ['0x2d2efa0', '0x2d2f510']
+CFI and LSDA agree. {'rejected_byte_flips': 1387, 'rejected_binding_changes': 16, 'rejected_short': True}
+Direct helpers outside relocation fields {'0x2d2f510': True, '0x24c55a0': True, '0x243f3e0': True, '0x24cd630': True, '0x24da590': True, '0x237a500': True, '0x244ea80': False, '0x243f9d0': True, '0x24cddc0': True, '0x236de50': True, '0x2470130': False, '0x2471630': True, '0x2dee0a0': True}
+0x2d2d020 2361 2292 raw equal, 18 fields, ['0x2d2c6e0', '0x2d2d020']
+CFI and LSDA agree. {'rejected_byte_flips': 2361, 'rejected_binding_changes': 18, 'rejected_short': True}
+bodies.bin e508cf7e8a889b3a0205a795c7fa5a8e3f58236c1a0703f9ab154692f41f3ce9
+census.json 699d568a5e7d1572116707442db14d7832c2c24e82821f8a1d771c754e61dda4
+Two identical twap_views object sets
+
+running 2 tests
+corruptions rejected 1080/1080
+.representable cases {"err": 427, "one": 232, "two": 421}
+.
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 3 filtered out; finished in 0.06s
+
+Completed both object checks and Rust tests

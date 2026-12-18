@@ -1,0 +1,22 @@
+RE-009 #3923 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+verified calls ['0x5151c16', '0x5152716', '0x57d435f', '0x57d497f', '0x5ad0b5f']
+0x4dc0330 297 raw 273 outside 269 fields 7 unwind equal
+0x5b2d7c0 499 raw 499 outside 499 fields 0 unwind equal
+0x5166d60 402 raw 368 outside 366 fields 9 unwind equal
+0x5801ca0 376 raw 351 outside 344 fields 8 unwind equal
+0x53e6aa0 407 raw 403 outside 403 fields 1 unwind equal
+0x4f3b0f0 247 raw 220 outside 219 fields 7 unwind padding
+297-byte hits ['0x2dafd30', '0x4dc0330'] different targets at [47, 109, 160, 211]
+269 non-field mutations and 28 changed destinations rejected
+no_upstream 296 rejected
+cutoff63 297 rejected
+first_wins 536 rejected
+bodies.bin c93ec1aa4293870f69010378424e9ae613f3099f97358bf4f6a49f7a87394b49
+census.json dee01988717615f599263a0c99c106b9e5e53594708d7d3961e4f64c609d496d

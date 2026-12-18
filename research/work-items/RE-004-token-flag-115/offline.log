@@ -1,0 +1,27 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+3.12.3 0.33
+c933815be8a3326c60afc6451c67f9a880a24d88a171448d53bed5d0cd25525c  research/work-items/RE-004-token-flag-115/flag.rs
+f6a1e0247a6cf68398d65987470d1199cce8be77116e4df62c8a7b35f5039a1e  src/node115-base/src/l1_map.rs
+census.json 58cb9c73bfe4fb55c5ab0903d3aef8de390700057b5351eda7b0ded65195e816
+bodies.bin 19c56112481dfd761773fe8c4cbfc2e64beba4536a3b217d1b1bdb4664a5616d
+RE-004 #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 0x3c4a8c0 235/238 raw, 238/238 placed
+0x4556d70 289/289 raw, no extra credit. CFI, GOT caller, unique FDE, 5 mutations PASS
+census.json 58cb9c73bfe4fb55c5ab0903d3aef8de390700057b5351eda7b0ded65195e816
+bodies.bin 19c56112481dfd761773fe8c4cbfc2e64beba4536a3b217d1b1bdb4664a5616d
+RE-004 #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 0x3c4a8c0 235/238 raw, 238/238 placed
+0x4556d70 289/289 raw, no extra credit. CFI, GOT caller, unique FDE, 5 mutations PASS
+
+running 5 tests
+test map::tests::lazy_insert_reads_the_input_only_on_a_miss ... ok
+test map::tests::small_and_large_entry_operations_match ... ok
+test tests::last_key ... ok
+test tests::ring ... ok
+test tests::tree ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s

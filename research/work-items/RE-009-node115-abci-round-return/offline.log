@@ -1,0 +1,12 @@
+RE-009 #3923 Linux x86-64 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+rustc +1.95.0 --edition=2024 -Awarnings -O -Coverflow-checks=yes --emit=obj -Ccodegen-units=1 -Clto=off outcomes.rs
+0x230c150 207/253 raw, 201/201 outside RELA, 13 placed, FDE 0x10f434c, 44 B LSDA
+0x230c350 48/60 raw, 44/44 outside RELA, 4 placed, FDE 0x10f43d8, 12 B LSDA
+0x22ffff0 148/172 raw, 148/148 outside RELA, 6 placed, FDE 0x10f1640, 28 B LSDA
+0x230c150 same size 154 same shape 1 same bindings ['0x230c150']
+0x230f410 362 raw 361 outside RELA, 13 jump entries placed
+Joint build 0x22fc4b0 411 vs 248 B, unmatched
+71 instruction anchors, 12 LSDA ranges, five landing paths
+executed360 parent unchanged False 0x230c150 253 B rejected 196
+side112 parent unchanged True 0x22ffff0 172 B rejected 144
+Repeat builds agree. Three opcode and 23 field mutations rejected.

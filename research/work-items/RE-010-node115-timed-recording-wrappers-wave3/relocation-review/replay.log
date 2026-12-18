@@ -1,0 +1,202 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+Original offline suite excerpts
+FAIL: test_manifest_and_fresh_rebuild (tests.test_action_dispatch_timed_recording_wrappers_wave3_115.TimedRecordingWrappersWave3Test.test_manifest_and_fresh_rebuild)
+AssertionError: {'sch[1643 chars]lvm.10626539269407320459', 'target_va': 745441[129134 chars]72}]} != {'sch[1643 chars]lvm.16127630586317816639', 'target_va': 745441[129134 chars]72}]}
+FAIL: test_manifest_and_fresh_rebuild (tests.test_action_dispatch_timed_recording_wrappers_wave4_115.TimedRecordingWrappersWave4Test.test_manifest_and_fresh_rebuild)
+AssertionError: {'sch[1592 chars]lvm.10626539269407320459', 'target_va': 745441[31184 chars]28}]} != {'sch[1592 chars]lvm.16127630586317816639', 'target_va': 745441[31184 chars]28}]}
+FAIL: test_manifest_and_fresh_rebuild (tests.test_action_dispatch_timed_recording_wrappers_wave5_115.TimedRecordingWrappersWave5Test.test_manifest_and_fresh_rebuild)
+AssertionError: {'sch[1460 chars]lvm.10626539269407320459', 'target_va': 745441[31478 chars]12}]} != {'sch[1460 chars]lvm.16127630586317816639', 'target_va': 745441[31478 chars]12}]}
+FAIL: test_manifest_and_fresh_rebuild (tests.test_action_dispatch_timed_recording_wrappers_wave6_115.TimedRecordingWrappersWave6Test.test_manifest_and_fresh_rebuild)
+AssertionError: {'sch[1978 chars]lvm.10626539269407320459', 'target_va': 745441[5659 chars]06}]} != {'sch[1978 chars]lvm.16127630586317816639', 'target_va': 745441[5659 chars]06}]}
+Ran 20 tests in 133.058s
+FAILED (failures=4)
+Authenticated FDE and field replay, account 1 then wrappers 3 through 6
+node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+RELA 0xc61c8 (32660, 8, 4496553) 00000000000000003900000000000000fa0200001a000000
+file 0x449ca9 b'z_vendor/indexmap/src/map.rs' 762 26
+IndexMap::hash helper 0xef9fc0 0x4717440 0x47175ab 3f621caba6f50fd5cacd184a1748efb0c12582e595915a58cc28bf793a074ec3
+Compiler symbol prefixes unchanged in every row
+_ZN8indexmap3map25IndexMap$LT$K$C$V$C$S$GT$4hash17h3dde10792ca25455E
+anon.11e70583dd96e5cf91571166a38dabc9.1
+module suffix 16127630586317816639 -> 10626539269407320459
+wave 1 report 702de10d4d8efa9ec92983e3c48fe4af4861ae2f7938a313e7371e0d4a257190 -> b92f3fa8391bad6542994b990ae1c060a87e48804a4edf6c4df77b54d2b1443f
+wave 1 blob 26b5ffb248e89d6b87dc9d1382117cd02c64567d0eb13a5ddb2d696e7b26b74e offline.log 538fcaa24b5c7035d8082deff6f797c8bf3185b734c80dee2931a26cb3f24c6c
+row 1 timed 5 0x5507b80 0x5508342 hash +1063 location +1937 residual []
+row 1 timed 64 0x5528ee0 0x5529667 hash +853 location +1878 residual []
+row 1 timed 72 0x5519050 0x5519832 hash +1063 location +1969 residual []
+row 1 timed 78 0x5535f80 0x5536762 hash +1063 location +1969 residual []
+row 1 timed 61 0x553c1d0 0x553c961 hash +837 location +1888 residual []
+row 1 timed 1 0x553a100 0x553a86a hash +837 location +1849 residual []
+row 1 timed 6 0x5504260 0x55049ca hash +837 location +1849 residual []
+row 1 timed 8 0x554fa40 0x55501aa hash +837 location +1849 residual []
+row 1 timed 21 0x5538080 0x55387ea hash +837 location +1849 residual []
+row 1 timed 25 0x55177f0 0x5517f5a hash +837 location +1849 residual []
+row 1 timed 27 0x550ee90 0x550f5fa hash +837 location +1849 residual []
+row 1 timed 45 0x5517080 0x55177ea hash +837 location +1849 residual []
+row 1 timed 55 0x54f4f50 0x54f56ba hash +837 location +1849 residual []
+row 1 timed 80 0x55499d0 0x554a13a hash +837 location +1849 residual []
+row 1 timed 84 0x5501b50 0x55022ba hash +837 location +1849 residual []
+row 1 timed 47 0x551f510 0x551fcea hash +837 location +1961 residual []
+row 1 timed 74 0x55093b0 0x5509b8a hash +837 location +1961 residual []
+row 1 timed 17 0x5549200 0x55499c8 hash +838 location +1943 residual []
+row 1 timed 7 0x5542ad0 0x55432de hash +837 location +1992 residual []
+row 1 timed 13 0x5529670 0x5529e7e hash +837 location +1992 residual []
+row 1 timed 42 0x5529e80 0x552a68e hash +837 location +1992 residual []
+row 1 timed 44 0x5501340 0x5501b4e hash +837 location +1992 residual []
+row 1 timed 48 0x5515600 0x5515e0e hash +837 location +1992 residual []
+row 1 timed 51 0x5510e20 0x551162e hash +837 location +1992 residual []
+row 1 timed 79 0x55225f0 0x5522dfe hash +837 location +1992 residual []
+row 1 timed 88 0x54f67f0 0x54f6ffe hash +837 location +1992 residual []
+row 1 recording 5 0x550ac60 0x550b422 hash +1063 location +1937 residual []
+row 1 recording 64 0x552f1f0 0x552f977 hash +853 location +1878 residual []
+row 1 recording 72 0x5540380 0x5540b62 hash +1063 location +1969 residual []
+row 1 recording 78 0x5537890 0x5538072 hash +1063 location +1969 residual []
+row 1 recording 61 0x5547b70 0x5548301 hash +837 location +1888 residual []
+row 1 recording 1 0x5548310 0x5548a7a hash +837 location +1849 residual []
+row 1 recording 6 0x551eda0 0x551f50a hash +837 location +1849 residual []
+row 1 recording 8 0x54fa100 0x54fa86a hash +837 location +1849 residual []
+row 1 recording 21 0x55309b0 0x553111a hash +837 location +1849 residual []
+row 1 recording 25 0x5542360 0x5542aca hash +837 location +1849 residual []
+row 1 recording 27 0x5545b30 0x554629a hash +837 location +1849 residual []
+row 1 recording 45 0x552ea80 0x552f1ea hash +837 location +1849 residual []
+row 1 recording 55 0x552da50 0x552e1ba hash +837 location +1849 residual []
+row 1 recording 80 0x5534900 0x553506a hash +837 location +1849 residual []
+row 1 recording 84 0x55267a0 0x5526f0a hash +837 location +1849 residual []
+row 1 recording 47 0x551c360 0x551cb3a hash +837 location +1961 residual []
+row 1 recording 74 0x55432e0 0x5543aba hash +837 location +1961 residual []
+row 1 recording 17 0x5503a90 0x5504258 hash +838 location +1943 residual []
+row 1 recording 7 0x5532170 0x553297e hash +837 location +1992 residual []
+row 1 recording 13 0x55501b0 0x55509be hash +837 location +1992 residual []
+row 1 recording 42 0x54f7890 0x54f809e hash +837 location +1992 residual []
+row 1 recording 44 0x5512e10 0x551361e hash +837 location +1992 residual []
+row 1 recording 48 0x5506ad0 0x55072de hash +837 location +1992 residual []
+row 1 recording 51 0x5527690 0x5527e9e hash +837 location +1992 residual []
+row 1 recording 79 0x5503280 0x5503a8e hash +837 location +1992 residual []
+row 1 recording 88 0x551a070 0x551a87e hash +837 location +1992 residual []
+verified 1 {'rows': 52, 'raw': 99857, 'extent': 102748, 'fixed': 99220, 'available': 99220, 'changed': 104}
+wave 3 report 68a364708c75c9f3eb297b260d7b821e1ee5f880a2eda77f3965006fa15f6b9b -> be95c780e35112a909b4b56cc0ad345440e053ebb184cd794caeef1282db6894
+wave 3 blob a0489df9e837f2724f43f47c38404bbbb6c40a7bc97152e7c4619d86b1c72f3e offline.log 429777ff8636c0463a603dcd6cbd6bb22a8a592985a0da7db130d7e9d7751c1f
+row 3 timed 0 0x554db50 0x554e261 hash +1091 location +1760 residual []
+row 3 timed 9 0x55462a0 0x5546a12 hash +1079 location +1857 residual []
+row 3 timed 28 0x553fc00 0x5540372 hash +1079 location +1857 residual []
+row 3 timed 49 0x55509c0 0x5551132 hash +1079 location +1857 residual []
+row 3 timed 83 0x5533a10 0x5534182 hash +1079 location +1857 residual []
+row 3 timed 85 0x55188d0 0x5519042 hash +1079 location +1857 residual []
+row 3 timed 86 0x550e710 0x550ee82 hash +1079 location +1857 residual []
+row 3 timed 87 0x5548a80 0x55491f2 hash +1079 location +1857 residual []
+row 3 timed 10 0x54f9050 0x54f9866 hash +1079 location +2000 residual []
+row 3 timed 32 0x5500300 0x5500b16 hash +1079 location +2000 residual []
+row 3 timed 59 0x55286c0 0x5528ed6 hash +1079 location +2000 residual []
+row 3 timed 2 0x5539790 0x553a0f9 hash +949 location +2360 residual []
+row 3 timed 18 0x55358b0 0x5535f79 hash +849 location +1688 residual []
+row 3 timed 65 0x5532980 0x5533136 hash +1063 location +1925 residual []
+row 3 timed 36 0x554c2d0 0x554cba9 hash +837 location +2216 residual []
+row 3 timed 37 0x553c970 0x553d201 hash +1079 location +2144 residual []
+row 3 timed 39 0x5506230 0x5506ac1 hash +1079 location +2144 residual []
+row 3 timed 73 0x54fd9b0 0x54fe232 hash +832 location +2129 residual []
+row 3 timed 76 0x553b940 0x553c1c3 hash +832 location +2130 residual []
+row 3 timed 77 0x55472f0 0x5547b6c hash +832 location +2123 residual []
+row 3 recording 0 0x5520580 0x5520c91 hash +1091 location +1760 residual []
+row 3 recording 9 0x554f2c0 0x554fa32 hash +1079 location +1857 residual []
+row 3 recording 28 0x55022c0 0x5502a32 hash +1079 location +1857 residual []
+row 3 recording 49 0x550d6a0 0x550de12 hash +1079 location +1857 residual []
+row 3 recording 83 0x54fc9f0 0x54fd162 hash +1079 location +1857 residual []
+row 3 recording 85 0x5526f10 0x5527682 hash +1079 location +1857 residual []
+row 3 recording 86 0x54f80a0 0x54f8812 hash +1079 location +1857 residual []
+row 3 recording 87 0x5524590 0x5524d02 hash +1079 location +1857 residual []
+row 3 recording 10 0x5508350 0x5508b66 hash +1079 location +2000 residual []
+row 3 recording 32 0x554cbb0 0x554d3c6 hash +1079 location +2000 residual []
+row 3 recording 59 0x55387f0 0x5539006 hash +1079 location +2000 residual []
+row 3 recording 2 0x54ff1a0 0x54ffb09 hash +949 location +2360 residual []
+row 3 recording 18 0x55052a0 0x5505969 hash +849 location +1688 residual []
+row 3 recording 65 0x5523dd0 0x5524586 hash +1063 location +1925 residual []
+row 3 recording 36 0x5521d10 0x55225e9 hash +837 location +2216 residual []
+row 3 recording 37 0x55072e0 0x5507b71 hash +1079 location +2144 residual []
+row 3 recording 39 0x552b730 0x552bfc1 hash +1079 location +2144 residual []
+row 3 recording 73 0x554a140 0x554a9c2 hash +832 location +2129 residual []
+row 3 recording 76 0x550ce10 0x550d693 hash +832 location +2130 residual []
+row 3 recording 77 0x5509b90 0x550a40c hash +832 location +2123 residual []
+verified 3 {'rows': 40, 'raw': 79121, 'extent': 81322, 'fixed': 78634, 'available': 78634, 'changed': 80}
+wave 4 report 7a654357823a1e2fed7a0a157988d0fb8000db62e552d6a81b3dd249efd0abe2 -> df0c0ea2da4c6bcade750d5462927724c9cade02c95fb2e1774cedf6d23817fa
+wave 4 blob c924e8c8076ddaf606533840d78f8bde118dd2e2a410aed49f76dae9a1d0d0bd offline.log 064e9135465fe20eb22dd494ca33a1e65e70fc89b86827952f014d5d14ddc665
+row 4 timed 34 0x5543ac0 0x5544289 hash +1079 location +1944 residual []
+row 4 timed 53 0x5535070 0x55358a7 hash +853 location +2054 residual []
+row 4 timed 54 0x5533140 0x5533a0a hash +837 location +2201 residual []
+row 4 timed 62 0x54f3d20 0x54f45d4 hash +1079 location +2179 residual []
+row 4 timed 91 0x54fb8d0 0x54fc184 hash +1079 location +2179 residual []
+row 4 recording 34 0x5513620 0x5513de9 hash +1079 location +1944 residual []
+row 4 recording 53 0x551e560 0x551ed97 hash +853 location +2054 residual []
+row 4 recording 54 0x55318a0 0x553216a hash +837 location +2201 residual []
+row 4 recording 62 0x5505970 0x5506224 hash +1079 location +2179 residual []
+row 4 recording 91 0x5514d40 0x55155f4 hash +1079 location +2179 residual []
+verified 4 {'rows': 10, 'raw': 21059, 'extent': 21604, 'fixed': 20932, 'available': 20932, 'changed': 20}
+wave 5 report 8b640ddd5edcbb4433c41701612dd0a4960fd137bdfe5a9e76e9226108f0b3dc -> c9012a97d5de0a2dea947295322c1c283aa2be85da2ab27f4a613d76267e9f0d
+wave 5 blob bc492534734e95430f781c2b99f117115d2fecd53b39dcc827a4cde85273a59c offline.log d285abf64a7ccc601f3fd16de4e1a27ce07025698d9be3cacd7b4218b9725fc8
+row 5 timed 3 0x5531120 0x553189b hash +863 location +1866 residual []
+row 5 timed 4 0x554d3d0 0x554db4b hash +863 location +1866 residual []
+row 5 timed 52 0x5536770 0x5537059 hash +872 location +2232 residual []
+row 5 timed 43 0x54fc190 0x54fc9e5 hash +1107 location +2063 residual []
+row 5 timed 66 0x550f600 0x550fd78 hash +1091 location +1863 residual []
+row 5 recording 3 0x5513df0 0x551456b hash +863 location +1866 residual []
+row 5 recording 4 0x5539010 0x553978b hash +863 location +1866 residual []
+row 5 recording 52 0x551cb40 0x551d429 hash +872 location +2232 residual []
+row 5 recording 43 0x554ba70 0x554c2c5 hash +1107 location +2063 residual []
+row 5 recording 66 0x5540b70 0x55412e8 hash +1091 location +1863 residual []
+verified 5 {'rows': 10, 'raw': 19764, 'extent': 20312, 'fixed': 19648, 'available': 19648, 'changed': 20}
+wave 6 report bfb4abbbd93040df2a6a0144af123ccec7842d5ace65f8e63c255ad834fbe392 -> d1fde5742a6eebc35122b946912fd40d49679e51775c45e58ba1388524ea7f17
+wave 6 blob 858377e928652133e5d5ca2a96c82d5ccf03afbae9990e90db2cc434955ee6ce offline.log 69a20de59c38b0bf20b850ef7bb5971969b75230321fc59cc89a5e0f30388df4
+row 6 timed 11 0x54f56c0 0x54f5f5e hash +1095 location +2157 residual [267, 268, 269, 270, 271, 273, 274, 765, 766, 768, 1029, 1030, 1031, 1032, 1033, 1035, 1036, 1037, 1038]
+row 6 recording 11 0x552bfd0 0x552c86e hash +1095 location +2157 residual [267, 268, 269, 270, 271, 273, 274, 765, 766, 768, 1029, 1030, 1031, 1032, 1033, 1035, 1036, 1037, 1038]
+verified 6 {'rows': 2, 'raw': 4265, 'extent': 4412, 'fixed': 4238, 'available': 4276, 'changed': 4}
+Fresh command-line verifiers in wave order 3 through 6
+    Finished `release` profile [optimized] target(s) in 0.04s
+Verified LLVM relocation suffix pairs {'16127630586317816639': '10626539269407320459'}
+40 FDEs 81322 bytes: 78634 bytes outside relocations all equal, 2688 relocation bytes bound to checked targets; 79121 bytes equal before linking
+    Finished `release` profile [optimized] target(s) in 0.02s
+Verified LLVM relocation suffix pairs {'16127630586317816639': '10626539269407320459'}
+10 FDEs 21604 bytes: 20932 bytes outside relocations all equal, 672 relocation bytes bound to checked targets; 21059 bytes equal before linking
+    Finished `release` profile [optimized] target(s) in 0.01s
+Verified LLVM relocation suffix pairs {'16127630586317816639': '10626539269407320459'}
+10 FDEs 20312 bytes: 19648 bytes outside relocations all equal, 664 relocation bytes bound to checked targets; 19764 bytes equal before linking
+    Finished `release` profile [optimized] target(s) in 0.02s
+Verified LLVM relocation suffix pairs {'16127630586317816639': '10626539269407320459'}
+2 partial FDEs, 4,412 B: 19 local-branch bytes differ per copy; no relocation-qualified or registered window; no gate change
+Focused tests
+test_manifest_and_fresh_rebuild_match (tests.test_action_dispatch_timed_recording_account_wrappers_wave1_115.TimedRecordingAccountWrappersWave1Test.test_manifest_and_fresh_rebuild_match) ...     Finished `release` profile [optimized] target(s) in 0.02s
+ok
+test_negative_corruption_controls_rejected (tests.test_action_dispatch_timed_recording_account_wrappers_wave1_115.TimedRecordingAccountWrappersWave1Test.test_negative_corruption_controls_rejected) ... ok
+test_relocation_suffix_mapping (tests.test_action_dispatch_timed_recording_account_wrappers_wave1_115.TimedRecordingAccountWrappersWave1Test.test_relocation_suffix_mapping) ... ok
+test_windows_registered_and_pinned (tests.test_action_dispatch_timed_recording_account_wrappers_wave1_115.TimedRecordingAccountWrappersWave1Test.test_windows_registered_and_pinned) ... ok
+test_corruption_is_rejected (tests.test_action_dispatch_timed_recording_wrappers_wave3_115.TimedRecordingWrappersWave3Test.test_corruption_is_rejected) ... ok
+test_handler_is_not_interchangeable (tests.test_action_dispatch_timed_recording_wrappers_wave3_115.TimedRecordingWrappersWave3Test.test_handler_is_not_interchangeable) ... ok
+test_manifest_and_fresh_rebuild (tests.test_action_dispatch_timed_recording_wrappers_wave3_115.TimedRecordingWrappersWave3Test.test_manifest_and_fresh_rebuild) ...     Finished `release` profile [optimized] target(s) in 0.02s
+ok
+test_registered (tests.test_action_dispatch_timed_recording_wrappers_wave3_115.TimedRecordingWrappersWave3Test.test_registered) ... ok
+test_report_checks_both_references_to_the_same_module (tests.test_action_dispatch_timed_recording_wrappers_wave3_115.TimedRecordingWrappersWave3Test.test_report_checks_both_references_to_the_same_module) ... ok
+test_corruption_is_rejected (tests.test_action_dispatch_timed_recording_wrappers_wave4_115.TimedRecordingWrappersWave4Test.test_corruption_is_rejected) ... ok
+test_handler_is_not_interchangeable (tests.test_action_dispatch_timed_recording_wrappers_wave4_115.TimedRecordingWrappersWave4Test.test_handler_is_not_interchangeable) ... ok
+test_manifest_and_fresh_rebuild (tests.test_action_dispatch_timed_recording_wrappers_wave4_115.TimedRecordingWrappersWave4Test.test_manifest_and_fresh_rebuild) ...     Finished `release` profile [optimized] target(s) in 7.77s
+ok
+test_registered (tests.test_action_dispatch_timed_recording_wrappers_wave4_115.TimedRecordingWrappersWave4Test.test_registered) ... ok
+test_corruption_is_rejected (tests.test_action_dispatch_timed_recording_wrappers_wave5_115.TimedRecordingWrappersWave5Test.test_corruption_is_rejected) ... ok
+test_handler_is_not_interchangeable (tests.test_action_dispatch_timed_recording_wrappers_wave5_115.TimedRecordingWrappersWave5Test.test_handler_is_not_interchangeable) ... ok
+test_manifest_and_fresh_rebuild (tests.test_action_dispatch_timed_recording_wrappers_wave5_115.TimedRecordingWrappersWave5Test.test_manifest_and_fresh_rebuild) ...     Finished `release` profile [optimized] target(s) in 0.02s
+ok
+test_registered (tests.test_action_dispatch_timed_recording_wrappers_wave5_115.TimedRecordingWrappersWave5Test.test_registered) ... ok
+test_link_callees_are_not_interchangeable (tests.test_action_dispatch_timed_recording_wrappers_wave6_115.TimedRecordingWrappersWave6Test.test_link_callees_are_not_interchangeable) ... ok
+test_manifest_and_fresh_rebuild (tests.test_action_dispatch_timed_recording_wrappers_wave6_115.TimedRecordingWrappersWave6Test.test_manifest_and_fresh_rebuild) ...     Finished `release` profile [optimized] target(s) in 0.02s
+ok
+test_not_registered (tests.test_action_dispatch_timed_recording_wrappers_wave6_115.TimedRecordingWrappersWave6Test.test_not_registered) ... ok
+test_partial_signature_and_corruption_controls (tests.test_action_dispatch_timed_recording_wrappers_wave6_115.TimedRecordingWrappersWave6Test.test_partial_signature_and_corruption_controls) ... ok
+
+----------------------------------------------------------------------
+Ran 21 tests in 62.218s
+
+OK

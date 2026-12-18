@@ -205,6 +205,9 @@ def build_all(img):
     return bytes(blob), doc, lines
 
 
+verify_report = W3.verify_report
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument('--write', action='store_true')
@@ -215,6 +218,10 @@ def main() -> None:
     for name, text in out.items():
         if args.write:
             (HERE / name).write_text(text)
+        elif name == 'records.json':
+            changed = verify_report((HERE / name).read_bytes(), doc)
+            if changed:
+                print('Verified LLVM relocation suffix pairs', changed)
         elif (HERE / name).read_text() != text:
             raise SystemExit(f'{name} differs from the fresh build')
     print(lines[-1])

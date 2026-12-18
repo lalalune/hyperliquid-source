@@ -86,12 +86,31 @@ class FirstPartyByteCensus115Tests(unittest.TestCase):
         rebuilt_ids.update(constants)
         collector, = [r for r in fp_rows if r['id'] == 'node115-fp-action-wire-recovery-3713300']
         self.assertEqual((collector['start'], collector['bytes'], collector['raw_equal_bytes'],
-                          collector['non_relocation_bytes']), (0x3713300, 547, 539, 539))
-        # The unplaced rebuild and, before it, the first extent-mismatched candidate.
-        unplaced = collector['prior_candidate']
-        self.assertEqual(unplaced['source']['length'], 547)
-        self.assertEqual(unplaced['prior_candidate']['source']['length'], 529)
-        self.assertEqual(unplaced['prior_candidate']['comparison_mode'], 'extent-mismatch')
+                          collector['non_relocation_bytes']), (0x3713300, 547, 507, 507))
+        # Wave 1 filled eight fields from target-derived anchors. Only the
+        # unplaced compiler body with all ten relocations is credited now.
+        home = ROOT / 'research/work-items/RE-010-i3912-recovery-collector-match'
+        self.assertEqual(ROOT / collector['source']['path'], home / 'rebuilt.hex')
+        self.assertEqual(collector['source']['offset'], 0)
+        self.assertEqual(ROOT / collector['evidence'], home / 'records.json')
+        body = bytes.fromhex((home / 'rebuilt.hex').read_text())
+        packed = json.loads((home / 'records.json').read_bytes())
+        typed, = json.loads((home / 'typed-expiry/records.json').read_bytes())['records']
+        self.assertEqual(byte_progress.digest(body), collector['source']['body_sha256'])
+        for record in (packed, typed):
+            self.assertEqual(record['source_body_sha256'], collector['source']['body_sha256'])
+            self.assertEqual(record['target_body_sha256'], collector['target_body_sha256'])
+            self.assertEqual(record['source_lsda_hex'], packed['target_lsda_hex'])
+        fields = packed['relocations']
+        self.assertEqual([f['destination'] for f in fields], typed['destinations'])
+        self.assertEqual(len(fields), 10)
+        for f, other in zip(fields, typed['relocations'], strict=True):
+            self.assertEqual(body[f['offset']:f['offset']+4], bytes(4))
+            for k in ('offset', 'kind', 'addend'):
+                self.assertEqual(f[k], other[k])
+        prior = collector['prior_candidate']
+        self.assertEqual(prior['source']['length'], 529)
+        self.assertEqual(prior['comparison_mode'], 'extent-mismatch')
         # Issue #3920, RE-007 identity batches 1–3. Pin the DEX IDs,
         # complete FDE lengths and raw agreement separately from dependency rows.
         dex = {
@@ -168,9 +187,30 @@ class FirstPartyByteCensus115Tests(unittest.TestCase):
             self.assertEqual((row['bytes'], row['raw_equal_bytes'], row['non_relocation_difference_offsets']),
                              (size, equal, residual))
             self.assertEqual(row['non_relocation_difference_offsets'], record['non_relocation_difference_offsets'])
+        # These two RE-007 packets store a single comparison, not a records array.
+        # Preserve every residual, including its exact offset, in the global census.
+        risk_candidates = {
+            0x3bf61d0: ('RE-007-risk-spot-price-route', 836, 754, 13,
+                        '07c4821e6dbe33f6eb04216aef54c8b5a8aaa60e511ad8c509a74f5236bd0913'),
+            0x38b60e0: ('RE-007-risk-margin-vec-writer', 1263, 1089, 93,
+                        '44ac70531f5a9130e2e11318a2f8f68260a4f51d29b97dcaa9d4cc244c138ef5'),
+        }
+        for address, (packet, size, equal, count, pin) in risk_candidates.items():
+            row, = [r for r in fp_rows if r['start'] == address]
+            self.assertEqual(row['component'], 'risk')
+            if row['relocation_qualified']:
+                continue
+            self.assertEqual(row['evidence'], f'research/work-items/{packet}/records.json')
+            record = json.loads((ROOT / row['evidence']).read_bytes())
+            self.assertEqual(row['source']['body_sha256'], record['source_body_sha256'])
+            self.assertEqual(row['target_body_sha256'], record['target_body_sha256'])
+            residual = row['non_relocation_difference_offsets']
+            self.assertEqual((row['bytes'], row['raw_equal_bytes'], len(residual)), (size, equal, count))
+            self.assertEqual(residual, record['comparison']['non_relocation_difference_offsets'])
+            self.assertEqual(byte_progress.digest(json.dumps(residual).encode()), pin)
         self.assertTrue(all(r['relocation_qualified'] for r in fp_rows
                             if r is not greeting and r['start'] not in ip_failures
-                            and r['start'] not in near_misses))
+                            and r['start'] not in near_misses and r['start'] not in risk_candidates))
         self.assertEqual((greeting['component'], greeting['end']), ('transport', 0x2ce172e))
         self.assertEqual(greeting['target_body_sha256'],
                          'a155458d93d8ec171c7d59ac155a452c50d29827c423acaf0233fd5c26c75bfb')

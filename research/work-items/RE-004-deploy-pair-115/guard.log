@@ -1,0 +1,26 @@
+bash research/work-items/RE-004-deploy-pair-115/guard.sh --generate
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+3.12.3 0.33 5.0.7
+5016bc1f44066d22fb75e9652cb343d66f7f180951d4c1ac829190fa927b0c78  research/work-items/RE-004-deploy-pair-115/guard.rs
+1fa3e7a3ed3b67d8444a3a49b759aceb10f2efae814daf0f2b27fe892333e9b0  work/guard.jP8s6zRO/err.rs
+4e1aff7f456f9d9c64c3f42376c7fde2c1650078470072385a43688add801f7d  research/work-items/RE-004-spot-pair-115/projection.rs
+560f2851736a6f53e0fe60aa25e3599c895cc89f4a2b511d53683454186e29b4  src/node115-risk-spot-hold-reserve/Cargo.lock
+0a041fb0cefbb64cf0e4c48692b77cfe80beea1e3de9abda7b71cfe0c2be6a21  research/work-items/RE-004-i3908-b19-wire-asset-and-scaled-product/harness/Cargo.lock
+0x55cd180 896 vs 897, 9 cases, 15 references, 10 groups with residuals, 20 corruptions rejected
+0x55cd510 896 vs 897, 9 cases, 15 references, 10 groups with residuals, 20 corruptions rejected
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 helper placements PASS, report ff0a32b2186aeb0016bfc1af0900a6ec7b3918b94ffeaa31cf61fc1ca43fbd7d
+0x55cd180 896 vs 897, 9 cases, 15 references, 10 groups with residuals, 20 corruptions rejected
+0x55cd510 896 vs 897, 9 cases, 15 references, 10 groups with residuals, 20 corruptions rejected
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 helper placements PASS, report ff0a32b2186aeb0016bfc1af0900a6ec7b3918b94ffeaa31cf61fc1ca43fbd7d
+running 4 tests
+test tests::direct_tags ... ok
+test tests::layout ... ok
+test tests::liquidity_limits ... ok
+test tests::pair_precedence ... ok
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s

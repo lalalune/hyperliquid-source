@@ -1,0 +1,15 @@
+RE-009 #3923 Linux node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+rustc +1.95.0 --edition=2024 -Awarnings -O -Coverflow-checks=yes --emit=obj -Clto=thin -Ccodegen-units=5 -Cllvm-args=-import-instr-limit=40 probe.rs
+Other extents {'0x2481490': 729, '0x2444c50': 615}
+0x2c8c7e0 93/113 raw, 93/93 outside RELA, 5 placed, FDE 0x1190720, 12 B LSDA
+0x2500da0 597/632 raw, 596/596 outside RELA, 9 placed, FDE 0x111cac8, 48 B LSDA
+0x24b10d0 260/276 raw, 260/260 outside RELA, 4 placed, FDE 0x11159a4, 28 B LSDA
+0x2476150 135 raw, 135 outside RELA, placed
+rustc +1.95.0 --edition=2024 -Awarnings -O -Coverflow-checks=yes --emit=obj -Clto=thin -Ccodegen-units=2 probe.rs
+Other extents {'0x2c8c7e0': 230}
+0x2481490 797/821 raw, 797/797 outside RELA, 6 placed, FDE 0x1111f38, 16 B LSDA
+0x24432e0 906/938 raw, 906/906 outside RELA, 8 placed, FDE 0x110cd4c, 20 B LSDA
+0x2444c50 802/834 raw, 802/802 outside RELA, 8 placed, FDE 0x110cf7c, 20 B LSDA
+0x2c8c7e0 same size 977 same shape 6 same bindings ['0x2c8c7e0']
+56-byte row rejected 105 bytes
+71 producer anchors. Two builds per profile. Six opcode and 40 field mutations rejected.

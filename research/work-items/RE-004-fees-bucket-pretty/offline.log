@@ -1,0 +1,29 @@
+node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+FDE 0xf84284 0x549ac10 0x549b05f caller 0x5055890 at 0x5055c8d
+0xe3 key V 0x929bf8
+0xf3 serialize_entry V 0x507a940
+0x162 key U 0x929bf9
+0x16f serialize_entry u64 0x507d0f0
+0x198 key C 0x929550
+0x1a5 serialize_entry u64 0x507d0f0
+0x1d2 key r 0x928f85
+0x1df serialize_entry u64 0x507d0f0
+0x20c key F 0x929bf5
+0x219 serialize_entry u64 0x507d0f0
+0x246 key T 0x929bf7
+0x256 serialize_entry u64 0x507d0f0
+0x2e0 memcpy 0x64df508
+0x321 reserve 0x5963a10
+0x33f Error6syntax 0x64e0b08
+0x38f reserve 0x5963a10
+0x3bf reserve 0x5963a10
+0x3fb reserve 0x5963a10
+0x428 reserve 0x5963a10
+0x438 Location ser.rs 2022:9 0x64ab600
+0x43e panic_const_add_overflow 0x64df520
+0x445 Location ser.rs 2032:9 0x64ab5d0
+0x44b panic_const_sub_overflow 0x64df848
+two builds agree, raw 1016 / 1103 placed 1103 CIE and CFI equal, low-bit flips rejected 1103
+same code with lowercase f rejected at key +0x20c
+0x28b9440 excluded, different call destinations 11
+0x3c1df50 excluded, different call destinations 11
