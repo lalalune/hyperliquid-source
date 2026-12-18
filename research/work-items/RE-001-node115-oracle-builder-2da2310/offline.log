@@ -1,0 +1,92 @@
+f8e2b70e99e9e2b5bdc54a708a27101418e5b8e7179a2bc1f5db7c71d265cd81  research/work-items/RE-001-node115-foundation-smallmap-content-wave5/small_map/src/build.rs
+b8718636fefd42c1ac04b68e2f7f51b68c7a5a761b720f248b6467f94663deb4  research/work-items/RE-001-node115-foundation-smallmap-content-wave5/small_map/src/lib.rs
+72764307df9ba304aa1a733d8606e6a48e33aeb51d4c24f9d521c95f92705c81  research/work-items/RE-001-node115-spot-orders-27f5810/Cargo.lock
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+3.12.3 pyelftools 0.33
+node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+0x1e11970 0x1e11dec calls 0x2d8eb70
+0x2d8eb70 0x2d8eda5 calls 0x27c7dd0
+0x2d8eb70 0x2d8ec61 calls 0x27d74b0
+0x27c7dd0 0x27c7ebe calls 0x1dbe040
+0x1dbe040 0x1dbe0d1 calls 0x1ecafc0
+0x27d74b0 0x27d7567 calls 0x1de0150
+0x1de0150 0x1de03a2 calls 0x1ecafc0
+0x213e700 0x213ebde calls 0x2125830
+0x2125830 0x2125880 calls 0x1fda8d0
+0x1fda8d0 0x1fda985 calls 0x27d1260
+0x27d1260 0x27d1364 calls 0x21f1440
+0x21f1440 0x21f1614 calls 0x2062270
+0x2181100 0x21815da calls 0x2124520
+0x2124520 0x2124563 calls 0x1fcc080
+0x1fcc080 0x1fcc106 calls 0x281e590
+0x281e590 0x281e691 calls 0x21ef360
+0x21ef360 0x21ef5c2 calls 0x2100f20
+0x27c7dd0 0x27c7f4e calls 0x2da2310
+0x27d1260 0x27d14a8 calls 0x2da2310
+0x27d74b0 0x27d76bb calls 0x2da2310
+0x281e590 0x281e7fb calls 0x2da2310
+additional caller 0x278e8f0 0x278e9f1 0x21e6c70 0x278eb5b 0x2da2310 0x278ebd8 0x277b800
+additional caller 0x2792d30 0x2792e6e 0x1983790 0x2792f7c 0x2da2310 0x2793100 0x277b800
+additional caller 0x2794d60 0x2794e64 0x21e2bb0 0x2794fa8 0x2da2310 0x279501d 0x277b800
+additional caller 0x27dadb0 0x27daeca 0x2648d20 0x27dafae 0x2da2310 0x27db0df 0x277b800
+additional caller 0x2818dd0 0x2818eb5 0x1b76050 0x2818fb9 0x2da2310 0x28190ea 0x277b800
+0x1e126d2 0x6422798 0x5d5e50 b'struct variant VoteGlobalAction::SetReferenceOracleConfig with 3 elements'
+0x213ece7 0x642bdd8 0x5e8395 b'struct variant VoteGlobalAction::SetReferenceOracleConfig with 3 elements'
+0x1ecb7e3 0x64222b8 0x5d479a b'struct UnvalidatedReferenceOracleConfigChange with 5 elements'
+0x206238a 0x642b818 0x5e6c37 b'struct UnvalidatedReferenceOracleConfigChange with 5 elements'
+0x2181716 0x642bdd8 0x5e8395 b'struct variant VoteGlobalAction::SetReferenceOracleConfig with 3 elements'
+0x210104c 0x642b818 0x5e6c37 b'struct UnvalidatedReferenceOracleConfigChange with 5 elements'
+0x2da2310 0x2da24c0 small_map::build::build::<alloc::string::String, alt_state_decode::votes::UnvalidatedReferenceOracleConfigChange>
+0e9ef4cf4378e402afff8503855b0f34741bb27c366f60d723ace2ab7d68b94b 0f1ee902a6e4c3b72e07c9e8ec78ec775406f3a7f052b76a6d3b6c2ab2f22831 raw 387 outside 384
+FDE 0x11a199c CFI 410e10420e18420e20420e28420e30410e38440e900183078c068d058e048f038602027a0e38410e30420e28420e20420e18420e10410e08410e9001000000 LSDA ff9b250120470c9503005399020000ec0211820300fd021b000098030aaa0301a2030e00007f000000000000
+79 4 -4 -9241843 0x24d1e70
+local 0x24d1e70 {'source': '82c09d760b6d46f1c9d7f091aaecf4f1e1d6ddb04b2595eeac34e4e937ee0700', 'target': '230e23c4b38a599cdd7895a87a08524b60dff070a027575a54e363036e0fb3d6', 'compiled': 362, 'linked': 362, 'raw': 336, 'fields': 8, 'outside': 330, 'differences': [], 'operands': {'got-external': 3, 'got-function': 3, 'function': 1, 'plt-or-data': 1}, 'bad': [], 'status': 'qualified'}
+auxiliary 0x24d1e70 1 {'source': '82c09d760b6d46f1c9d7f091aaecf4f1e1d6ddb04b2595eeac34e4e937ee0700', 'target': '230e23c4b38a599cdd7895a87a08524b60dff070a027575a54e363036e0fb3d6', 'compiled': 362, 'linked': 362, 'raw': 336, 'fields': 8, 'outside': 330, 'differences': [], 'operands': {'got-external': 3, 'got-function': 3, 'function': 1, 'plt-or-data': 1}, 'bad': [], 'status': 'qualified', 'unwind': {'fde': 17926708, 'cie': 17028612, 'start': 38608496, 'end': 38608858, 'lsda': 2237108, 'lsda_hex': 'ffff0110009b0200009b020ed50200a902410000', 'cfi_hex': '420e10420e18420e20420e28410e30440e5083068c058d048e038f02033e010e30410e28420e20420e18420e10420e08410e50', 'extra_source_nops': 0}}
+174 4 -4 -7140530 0x26d2f10
+local 0x26d2f10 {'source': 'cedee196bb6ed4ed5a1edef2f606a7e14cee2ea8226978bb278a5685f0246363', 'target': '77890ffbe1f93272ba6f7e20c0d629b67d6456260677b96148b2006f5c66bc5f', 'compiled': 376, 'linked': 376, 'raw': 368, 'fields': 2, 'outside': 368, 'differences': [], 'operands': {'got-external': 2}, 'bad': [], 'status': 'qualified'}
+auxiliary 0x26d2f10 1 {'source': 'cedee196bb6ed4ed5a1edef2f606a7e14cee2ea8226978bb278a5685f0246363', 'target': '77890ffbe1f93272ba6f7e20c0d629b67d6456260677b96148b2006f5c66bc5f', 'compiled': 376, 'linked': 376, 'raw': 368, 'fields': 2, 'outside': 368, 'differences': [], 'operands': {'got-external': 2}, 'bad': [], 'status': 'qualified'}
+220 9 -4 57923080 0x64df9f8
+248 4 -4 -11000508 0x2324950
+local 0x2324950 {'source': 'e64ab2a5b7f22facda12eaebfc73911ef9d385b35ba371c66568a9e6e6469f67', 'target': '34d914c739ccef98fe445e628d2a740a3dfc600174cb11279bc66c245631e75c', 'compiled': 89, 'linked': 84, 'status': 'length'}
+rejected JE replacing JLE at 0x2324992
+auxiliary 0x2324950 1 {'source': 'd5cf121196803a1561c596d5f5588e5bdbeec27e0020ccefc535c17b988400e7', 'target': '34d914c739ccef98fe445e628d2a740a3dfc600174cb11279bc66c245631e75c', 'compiled': 84, 'linked': 84, 'raw': 80, 'fields': 1, 'outside': 80, 'differences': [], 'operands': {'got-function': 1}, 'bad': [], 'status': 'qualified'}
+279 9 -4 57921653 0x64df4a0
+340 4 -4 -10387704 0x23ba370
+local 0x23ba370 {'source': '4b3a7190ec4fa3657187f65437124992bc655ecda6a4f2d34f4c2fde28c4088e', 'target': '24e70272dfc6458940a4f9eeffc077dddd9ace96eb8bd3bf10ab0b50dacf9cbb', 'compiled': 2779, 'linked': 379, 'status': 'length'}
+child 0x23ba370 23 0x22c3550 <alloc::vec::Vec<(alloc::string::String, alt_state_decode::votes::UnvalidatedReferenceOracleConfigChange)> as alloc::vec::spec_from_iter::SpecFromIter<(alloc::string::String, alt_state_decode::votes::UnvalidatedReferenceOracleConfigChange), alloc::vec::into_iter::IntoIter<(alloc::string::String, alt_state_decode::votes::UnvalidatedReferenceOracleConfigChange)>>>::from_iter {'source': '6e717ff8a16e219cfdabe0cccc20efa0aa305b0099b8ebf27254858c238b1139', 'target': 'bf45dc0816fcdd162ae672cf1342cab77dde0d2fde9f97abcebd5ea4fdf05841', 'compiled': 360, 'linked': 360, 'raw': 331, 'fields': 8, 'outside': 328, 'differences': [], 'operands': {'got-function': 2, 'got-external': 2, 'function': 3, 'plt-or-data': 1}, 'bad': [], 'status': 'qualified', 'unwind': {'fde': 17744880, 'cie': 17028612, 'start': 36451664, 'end': 36452024, 'lsda': 2137288, 'lsda_hex': 'ff9b21011b0085020000850218c702009d022d0000ca0208e20201d2021600007f00000000000000', 'cfi_hex': '410e10420e18420e20420e28420e30410e38440e5083078c068d058e048f03860202ec0e38410e30420e28420e20420e18420e10410e08410e5000', 'extra_source_nops': 0}}
+child 0x23ba370 209 0x1d209d0 <alloc::collections::btree::node::NodeRef<alloc::collections::btree::node::marker::Owned, alloc::string::String, alt_state_decode::votes::UnvalidatedReferenceOracleConfigChange, alloc::collections::btree::node::marker::LeafOrInternal>>::bulk_push::<alloc::collections::btree::dedup_sorted_iter::DedupSortedIter<alloc::string::String, alt_state_decode::votes::UnvalidatedReferenceOracleConfigChange, alloc::vec::into_iter::IntoIter<(alloc::string::String, alt_state_decode::votes::UnvalidatedReferenceOracleConfigChange)>>, alloc::alloc::Global> {'source': 'd9b99eee53dbe179444dd92700c1cdc404ed50fc37e60a511944ba195ec5c005', 'target': '62e17155606c509d28ab99e3859d94ee4ac2e8770514677d935b21db6ff33039', 'compiled': 2663, 'linked': 2663, 'raw': 2528, 'fields': 34, 'outside': 2527, 'differences': [], 'operands': {'got-function': 15, 'function': 4, 'got-external': 5, 'constant': 3, 'relocated-data': 4, 'plt-or-data': 3}, 'bad': [], 'status': 'qualified', 'unwind': {'fde': 17482804, 'cie': 17028612, 'start': 30542288, 'end': 30544951, 'lsda': 1856980, 'lsda_hex': 'ffff013ae20310cc1300f203c80e0000ba1210e51400ca121b0000e51210fa1300f71219f8130090131b0000ab1310f61300bd130de41300ca139d0100000000', 'cfi_hex': '410e10420e18420e20420e28420e30410e38470e800383078c068d058e048f038602030c090e38410e30420e28420e20420e18420e10410e08410e80030000', 'extra_source_nops': 0}}
+rejected builder sort substitution 0x36fa7d0 0x36fb850
+child 0x23ba370 347 0x36fb850 core::slice::sort::stable::driftsort_main::<(alloc::string::String, alt_state_decode::votes::UnvalidatedReferenceOracleConfigChange), <[(alloc::string::String, alt_state_decode::votes::UnvalidatedReferenceOracleConfigChange)]>::sort_by<<alloc::collections::btree::map::BTreeMap<alloc::string::String, alt_state_decode::votes::UnvalidatedReferenceOracleConfigChange> as core::iter::traits::collect::FromIterator<(alloc::string::String, alt_state_decode::votes::UnvalidatedReferenceOracleConfigChange)>>::from_iter<alloc::vec::into_iter::IntoIter<(alloc::string::String, alt_state_decode::votes::UnvalidatedReferenceOracleConfigChange)>>::{closure#0}>::{closure#0}, alloc::vec::Vec<(alloc::string::String, alt_state_decode::votes::UnvalidatedReferenceOracleConfigChange)>> {'source': '1c6eafa2097b932bf10eb11f0809119ac03e86a3e55004ce56637a53525cc748', 'target': 'a641f2bcd7668bb2e7ff37e4b00b74b406d57987ebf831c831ce7319f21951b2', 'compiled': 320, 'linked': 278, 'status': 'length'}
+child 0x23ba370 367 0x2431a80 core::ptr::drop_in_place::<alloc::vec::Vec<(alloc::string::String, alt_state_decode::votes::UnvalidatedReferenceOracleConfigChange)>> {'source': '19c271311969cdffb043fcc03f7ed810a8250afd698f8cb3cc37874e9743153d', 'target': '9058c13ad876597719079acd8d3dfa3b0156d6e313e79c754a65fe75c813c2ff', 'compiled': 149, 'linked': 144, 'status': 'length'}
+nested 0x22c3550 0x64df480 0x1d209d0 0x64df4a0 0x26d2f10 0x64df490 0x64e59e0 0x2431a80 0x63f0a50
+auxiliary 0x23ba370 1 {'source': '4666d0960e2f767a852ec5ccf118724eebdaeb7c439224e0c4ccddf9c56b1c39', 'target': '24e70272dfc6458940a4f9eeffc077dddd9ace96eb8bd3bf10ab0b50dacf9cbb', 'compiled': 379, 'linked': 379, 'raw': 345, 'fields': 9, 'outside': 343, 'differences': [], 'operands': {'function': 4, 'got-function': 4, 'plt-or-data': 1}, 'bad': [], 'status': 'qualified', 'unwind': {'fde': 17848708, 'cie': 17028612, 'start': 37462896, 'end': 37463275, 'lsda': 2194540, 'lsda_hex': 'ffff011600c2020000c20210e60200d4020be40200df021c00000000', 'cfi_hex': '420e10420e18420e20410e28470ed00183058c048e038f020312010e28410e20420e18420e10420e08410ed0010000', 'extra_source_nops': 0}}
+377 9 -4 57957955 0x64e82d0
+local 0x36fa7d0 {'source': 'd5c19b51051ac15519bb575f68a0b92e5188451ff5004d3231eaeb87cae72cb8', 'target': 'ebf43a651a5841aa1d96ffc7181d5ad19e26a6cc1f45197e717f3065e4f25189', 'compiled': 336, 'linked': 278, 'status': 'length'}
+child 0x36fa7d0 192 0x3e36af0 core::slice::sort::stable::drift::sort::<(alloc::string::String, alt_state_decode::votes::UnvalidatedReferenceOracleConfigChange), <[(alloc::string::String, alt_state_decode::votes::UnvalidatedReferenceOracleConfigChange)]>::sort_by<small_map::build::build<alloc::string::String, alt_state_decode::votes::UnvalidatedReferenceOracleConfigChange>::{closure#0}>::{closure#0}> {'source': '79e5f52da063a129e44745f0c6b92d9cdef0815406207a71095d2a564fd5a6ad', 'target': '53c8bad7080705dd114870ab10af86ceec6f8c8a43f5370a283b752f9d9b60f4', 'compiled': 2079, 'linked': 2079, 'raw': 2036, 'fields': 11, 'outside': 2035, 'differences': [], 'operands': {'got-function': 4, 'got-external': 7}, 'bad': [], 'status': 'qualified'}
+child 0x36fa7d0 266 0x36d5750 core::ptr::drop_in_place::<alloc::vec::Vec<(alloc::string::String, alt_state_decode::votes::UnvalidatedReferenceOracleConfigChange)>> {'source': '19c271311969cdffb043fcc03f7ed810a8250afd698f8cb3cc37874e9743153d', 'target': 'f8666e6a9c557a57997394783bb53383b947f1bf05f73de38423d3ce700be8a9', 'compiled': 149, 'linked': 149, 'raw': 141, 'fields': 2, 'outside': 141, 'differences': [], 'operands': {'got-function': 2}, 'bad': [], 'status': 'qualified'}
+nested 0x64df498 0x64df480 0x3e36af0 0x64df4a0 0x64df498 0x36d5750 0x63f0a50
+auxiliary 0x36fa7d0 1 {'source': 'f345a422fb412f33f1ea06ca967b57f24f4b4bfe64e5bb66cff76216b1007a4d', 'target': 'ebf43a651a5841aa1d96ffc7181d5ad19e26a6cc1f45197e717f3065e4f25189', 'compiled': 278, 'linked': 278, 'raw': 251, 'fields': 7, 'outside': 250, 'differences': [], 'operands': {'got-function': 4, 'function': 2, 'plt-or-data': 1}, 'bad': [], 'status': 'qualified', 'unwind': {'fde': 18858052, 'cie': 17028612, 'start': 57649104, 'end': 57649382, 'lsda': 2879788, 'lsda_hex': 'ffff011000b9010000b9010bfd0100c401520000', 'cfi_hex': '410e10420e18420e20420e28420e30410e38470eb8204c0ed02083078c068d058e048f03860202c70e38410e30420e28420e20420e18420e10410e08410ed020000000', 'extra_source_nops': 0}}
+393 4 -4 296611 0x2deab40
+local 0x2deab40 {'source': '19c271311969cdffb043fcc03f7ed810a8250afd698f8cb3cc37874e9743153d', 'target': '3c0cd0b1242e480a1222da98d73a18c5d2ffeb9d0be246b764ed9bf18b07ebba', 'compiled': 149, 'linked': 144, 'status': 'length'}
+auxiliary 0x2deab40 2 {'source': 'd659c6b3f86c10f7328371dd21f1d29ec4fb5dfa4cb5f6d9bf9e83b098346239', 'target': '3c0cd0b1242e480a1222da98d73a18c5d2ffeb9d0be246b764ed9bf18b07ebba', 'compiled': 144, 'linked': 144, 'raw': 136, 'fields': 2, 'outside': 136, 'differences': [], 'operands': {'got-function': 2}, 'bad': [], 'status': 'qualified'}
+401 4 -4 56944043 0x63f0a50
+414 4 -4 310542 0x2dee1c0
+local 0x2dee1c0 {'source': '649ea231c151871e55a86374e69972aee55a8ad754e7a0c943003e08af08fdfc', 'target': 'bde820a1f527701ff7405fbf40bfe7ab2efb165caa82afa95e4e830455f6eba0', 'compiled': 94, 'linked': 94, 'raw': 78, 'fields': 4, 'outside': 78, 'differences': [], 'operands': {'function': 1, 'got-function': 2, 'plt-or-data': 1}, 'bad': [], 'status': 'qualified'}
+child 0x2dee1c0 8 0x24fccd0 <alloc::collections::vec_deque::VecDeque<(alloc::string::String, alt_state_decode::votes::UnvalidatedReferenceOracleConfigChange)> as core::ops::drop::Drop>::drop {'source': '1868d689ed291333fcfbea465ecfb3fe8a9965a8cf68fea4b38d51b0ea432e18', 'target': '14c41016659989a655481baf62f5d6b87418f975915a9aaae3d8e205b84b5fad', 'compiled': 296, 'linked': 296, 'raw': 288, 'fields': 2, 'outside': 288, 'differences': [], 'operands': {'got-function': 2}, 'bad': [], 'status': 'qualified'}
+nested 0x24fccd0 0x64df4a0 0x64df4a0 0x63f0a50
+auxiliary 0x2dee1c0 1 {'source': '649ea231c151871e55a86374e69972aee55a8ad754e7a0c943003e08af08fdfc', 'target': 'bde820a1f527701ff7405fbf40bfe7ab2efb165caa82afa95e4e830455f6eba0', 'compiled': 94, 'linked': 94, 'raw': 78, 'fields': 4, 'outside': 78, 'differences': [], 'operands': {'function': 1, 'got-function': 2, 'plt-or-data': 1}, 'bad': [], 'status': 'qualified', 'unwind': {'fde': 18533632, 'cie': 17028612, 'start': 48161216, 'end': 48161310, 'lsda': 2641684, 'lsda_hex': 'ffff0108070537000c520000', 'cfi_hex': '420e10410e18410e2083038e02620e18410e10420e08460e20440e18410e10420e08410e200000', 'extra_source_nops': 0}}
+422 4 -4 56944022 0x63f0a50
+428 9 -4 57921536 0x64df4c0
+qualified only at 0x2da2310 among 2 432-byte FDEs in [0x2d90000,0x2dc0000)
+rejected two shifts and 432 flips with destination checks
+bodies.bin 0e9ef4cf4378e402afff8503855b0f34741bb27c366f60d723ace2ab7d68b94b
+census.json af3ecad266a6e982558af7dff9aa788cfcda6a1841127b84dae98944a0ee8129
+Two builds agree.
+verified 1 windows 432 bytes 387 raw-equal
