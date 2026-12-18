@@ -1,0 +1,99 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+3.12.3 pyelftools 0.33
+Build 1
+node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+edge 0x2c7e9d0 0x2c7ea96 0x26a3cb0
+edge 0x2c7f100 0x2c7f1e2 0x26a3cb0
+edge 0x26a3cb0 0x26a3f87 0x17bf280
+edge 0x17bf280 0x17bf47f 0x27e5f40
+edge 0x17bf280 0x17bf2b4 0x1b94970
+edge 0x1b94970 0x1b94aa5 0x279bc80
+edge 0x1b94970 0x1b94b53 0x27fcfe0
+edge 0x1b94970 0x1b94e68 0x27ce3c0
+edge 0x27e5f40 0x27e5fa4 0x2dab4d0
+edge 0x27e5f40 0x27e602b 0x26473f0
+edge 0x27e5f40 0x27e604a 0x263c100
+edge 0x27e5f40 0x27e6107 0x263c100
+edge 0x279bc80 0x279be98 0x2dab4d0
+edge 0x27fcfe0 0x27fd150 0x2dab4d0
+edge 0x27ce3c0 0x27ce559 0x2dab4d0
+edge 0x27aed00 0x27aee8b 0x2dab4d0
+edge 0x27f6420 0x27f657c 0x2dab4d0
+0x2dab4d0 0x2dab690 small_map::build::build::<core::net::ip_addr::Ipv4Addr, map_rows::FirewallEntry>
+source b97343532b0d3bfa28d07cb397f66b96bab3bc93a88556682e8298de22dbbec6 target 27e5f04337bcb0396ed52c41568ada9a2a0442d10073285a2197fdd65d336099
+raw 410 non-reloc 408
+offset:type:addend:linked_i32 112:9:-4:57884508 204:4:-4:-10470432 248:9:-4:57884372 286:4:-4:-9288322 377:4:-4:-7204205 399:9:-4:57921261 415:4:-4:228077 423:4:-4:56906709 436:4:-4:248472 444:4:-4:56906688
+CFI 410e10420e18420e20420e28420e30410e38440e900183078c068d058e048f0386020349010e38410e30420e28420e20420e18420e10410e08410e90010000 LSDA ffff0116009602000096020cab030082031198030093032d00000000
+three-unit helper 0x2dab4d0 b97343532b0d3bfa28d07cb397f66b96bab3bc93a88556682e8298de22dbbec6 410 408 ['0x64df4a0', '0x23af180', '0x64df4a0', '0x24cfb70', '0x26cc8e0', '0x64e8550', '0x2de3160', '0x63f0a50', '0x2de8120', '0x63f0a50']
+0x27e5f40 0x27e6283 <small_map::de::MapVisitor<core::net::ip_addr::Ipv4Addr, map_rows::FirewallEntry> as serde_core::de::Visitor>::visit_seq::<rmp_serde::decode::ExtDeserializer<rmp_serde::decode::ReadRefReader<[u8]>, rmp_serde::config::DefaultConfig>>
+source 6b1fb6f2a51f0cd21785e10a85d4889a9f9c8261a85bfe3b2b16c120bf0479b5 target db7489ad3d214a2a2694ea60a603f0d46afd481d378d8575cd758fdf4d3aaa13
+raw 772 non-reloc 771
+offset:type:addend:linked_i32 101:4:-4:6051111 236:4:-4:-1698880 267:4:-4:-1744719 351:9:-4:63964789 456:4:-4:-1744908 530:9:-4:63964610 583:2:-4:63138597 643:9:-4:63935193 711:9:-4:63935125 739:2:-4:-35581395 749:4:-4:-15894273 792:9:-4:63935044 802:4:-4:-443430 810:4:-4:62957538 823:4:-4:-443451 831:4:-4:62957517
+CFI 410e10420e18420e20420e28420e30410e38470ee00183078c068d058e048f03860203c4020e38410e30420e28420e20420e18420e10410e08410ee0010000 LSDA ffff012300e6010000e60129ae0600d8020b840600bf030d8206008b040bfb05009604ad02000000
+helper 0x2dab4d0 596 448 None None
+0x26a13d0 0x26a13e9 <<(_, _) as serde_core::de::Deserialize>::deserialize::TupleVisitor<core::net::ip_addr::Ipv4Addr, map_rows::FirewallEntry> as serde_core::de::Expected>::fmt
+source 0c11cbf00fc5df71ac349fd0a8d2c0193fdfc0448ab149c4fb50915ec8a3fd06 target 655ee5378b2cdcef25237f814f9e081a0745803ac49e0aed4e182ac4dbc253c2
+raw 21 non-reloc 21
+offset:type:addend:linked_i32 14:2:-4:-34264206
+CFI 000000 LSDA absent
+helper 0x26473f0 125 125 True 106
+0x26a13d0 0x26a13e9 <<(_, _) as serde_core::de::Deserialize>::deserialize::TupleVisitor<core::net::ip_addr::Ipv4Addr, map_rows::FirewallEntry> as serde_core::de::Expected>::fmt
+source 0c11cbf00fc5df71ac349fd0a8d2c0193fdfc0448ab149c4fb50915ec8a3fd06 target 655ee5378b2cdcef25237f814f9e081a0745803ac49e0aed4e182ac4dbc253c2
+raw 21 non-reloc 21
+offset:type:addend:linked_i32 14:2:-4:-34264206
+CFI 000000 LSDA absent
+helper 0x263c100 126 126 True 107
+helper 0x5962770 100 100 True 95
+short read 0x641ccb0 b'failed to fill whole buffer'
+helper 0x2779e40 124 124 True 116
+rejected shifts, four code flips, 16 displacements and both reader swaps
+verified 1 windows 835 bytes 772 raw-equal
+Build 2
+node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+edge 0x2c7e9d0 0x2c7ea96 0x26a3cb0
+edge 0x2c7f100 0x2c7f1e2 0x26a3cb0
+edge 0x26a3cb0 0x26a3f87 0x17bf280
+edge 0x17bf280 0x17bf47f 0x27e5f40
+edge 0x17bf280 0x17bf2b4 0x1b94970
+edge 0x1b94970 0x1b94aa5 0x279bc80
+edge 0x1b94970 0x1b94b53 0x27fcfe0
+edge 0x1b94970 0x1b94e68 0x27ce3c0
+edge 0x27e5f40 0x27e5fa4 0x2dab4d0
+edge 0x27e5f40 0x27e602b 0x26473f0
+edge 0x27e5f40 0x27e604a 0x263c100
+edge 0x27e5f40 0x27e6107 0x263c100
+edge 0x279bc80 0x279be98 0x2dab4d0
+edge 0x27fcfe0 0x27fd150 0x2dab4d0
+edge 0x27ce3c0 0x27ce559 0x2dab4d0
+edge 0x27aed00 0x27aee8b 0x2dab4d0
+edge 0x27f6420 0x27f657c 0x2dab4d0
+0x2dab4d0 0x2dab690 small_map::build::build::<core::net::ip_addr::Ipv4Addr, map_rows::FirewallEntry>
+source b97343532b0d3bfa28d07cb397f66b96bab3bc93a88556682e8298de22dbbec6 target 27e5f04337bcb0396ed52c41568ada9a2a0442d10073285a2197fdd65d336099
+raw 410 non-reloc 408
+offset:type:addend:linked_i32 112:9:-4:57884508 204:4:-4:-10470432 248:9:-4:57884372 286:4:-4:-9288322 377:4:-4:-7204205 399:9:-4:57921261 415:4:-4:228077 423:4:-4:56906709 436:4:-4:248472 444:4:-4:56906688
+CFI 410e10420e18420e20420e28420e30410e38440e900183078c068d058e048f0386020349010e38410e30420e28420e20420e18420e10410e08410e90010000 LSDA ffff0116009602000096020cab030082031198030093032d00000000
+three-unit helper 0x2dab4d0 b97343532b0d3bfa28d07cb397f66b96bab3bc93a88556682e8298de22dbbec6 410 408 ['0x64df4a0', '0x23af180', '0x64df4a0', '0x24cfb70', '0x26cc8e0', '0x64e8550', '0x2de3160', '0x63f0a50', '0x2de8120', '0x63f0a50']
+0x27e5f40 0x27e6283 <small_map::de::MapVisitor<core::net::ip_addr::Ipv4Addr, map_rows::FirewallEntry> as serde_core::de::Visitor>::visit_seq::<rmp_serde::decode::ExtDeserializer<rmp_serde::decode::ReadRefReader<[u8]>, rmp_serde::config::DefaultConfig>>
+source 6b1fb6f2a51f0cd21785e10a85d4889a9f9c8261a85bfe3b2b16c120bf0479b5 target db7489ad3d214a2a2694ea60a603f0d46afd481d378d8575cd758fdf4d3aaa13
+raw 772 non-reloc 771
+offset:type:addend:linked_i32 101:4:-4:6051111 236:4:-4:-1698880 267:4:-4:-1744719 351:9:-4:63964789 456:4:-4:-1744908 530:9:-4:63964610 583:2:-4:63138597 643:9:-4:63935193 711:9:-4:63935125 739:2:-4:-35581395 749:4:-4:-15894273 792:9:-4:63935044 802:4:-4:-443430 810:4:-4:62957538 823:4:-4:-443451 831:4:-4:62957517
+CFI 410e10420e18420e20420e28420e30410e38470ee00183078c068d058e048f03860203c4020e38410e30420e28420e20420e18420e10410e08410ee0010000 LSDA ffff012300e6010000e60129ae0600d8020b840600bf030d8206008b040bfb05009604ad02000000
+helper 0x2dab4d0 596 448 None None
+0x26a13d0 0x26a13e9 <<(_, _) as serde_core::de::Deserialize>::deserialize::TupleVisitor<core::net::ip_addr::Ipv4Addr, map_rows::FirewallEntry> as serde_core::de::Expected>::fmt
+source 0c11cbf00fc5df71ac349fd0a8d2c0193fdfc0448ab149c4fb50915ec8a3fd06 target 655ee5378b2cdcef25237f814f9e081a0745803ac49e0aed4e182ac4dbc253c2
+raw 21 non-reloc 21
+offset:type:addend:linked_i32 14:2:-4:-34264206
+CFI 000000 LSDA absent
+helper 0x26473f0 125 125 True 106
+0x26a13d0 0x26a13e9 <<(_, _) as serde_core::de::Deserialize>::deserialize::TupleVisitor<core::net::ip_addr::Ipv4Addr, map_rows::FirewallEntry> as serde_core::de::Expected>::fmt
+source 0c11cbf00fc5df71ac349fd0a8d2c0193fdfc0448ab149c4fb50915ec8a3fd06 target 655ee5378b2cdcef25237f814f9e081a0745803ac49e0aed4e182ac4dbc253c2
+raw 21 non-reloc 21
+offset:type:addend:linked_i32 14:2:-4:-34264206
+CFI 000000 LSDA absent
+helper 0x263c100 126 126 True 107
+helper 0x5962770 100 100 True 95
+short read 0x641ccb0 b'failed to fill whole buffer'
+helper 0x2779e40 124 124 True 116
+rejected shifts, four code flips, 16 displacements and both reader swaps
+verified 1 windows 835 bytes 772 raw-equal
