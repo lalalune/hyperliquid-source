@@ -1,0 +1,30 @@
+RE-002 #11364, Linux x86-64 node 115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Base 83107a56f1742b32e30729f5522b424c4bab6e9c
+Object position validation was blocked by mismatched keys, lengths, indices and build groups passing the original replay.
+Mutation results on the original and corrected checks
+control accepted	control accepted
+key accepted	key rejected 1435a90: selected symbol and record
+cfa accepted	cfa rejected 1435a90: padding length
+position accepted	position rejected 1435a90: FDE index
+offset rejected 1435a90: census offset	offset rejected 1435a90: unaligned rebuild FDE
+residue accepted	residue rejected 1435a90: node residue
+duplicate rejected duplicate census row: ('1435a90', 79)	duplicate rejected duplicate census row: ('1435a90', 79)
+direction rejected 1435a90: census direction	direction rejected 1435a90: census direction
+group accepted	group rejected research/work-items/RE-001-node115-alt-indexmap-dupkey-visitors/harness: build harnes
+
+python3 -B binding_controls.py -v
+test_archive (__main__.ObjectBindingTests.test_archive) ... ok
+test_reject_foreign_record_or_invalid_position (__main__.ObjectBindingTests.test_reject_foreign_record_or_invalid_position) ... ok
+test_reject_wrong_build_membership (__main__.ObjectBindingTests.test_reject_wrong_build_membership) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.021s
+
+OK
+python3 -B object_census.py --check
+{
+  "padding_rows": 149,
+  "reproduced_rows": 55,
+  "missing_rows": 94,
+  "attempted_groups": 36
+}
