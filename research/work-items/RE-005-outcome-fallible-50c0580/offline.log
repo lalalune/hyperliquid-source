@@ -1,0 +1,54 @@
+RE-005 #3912 Linux x86-64 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+0x50c0580 0x50c085e 665 raw 650 fixed 21 fields
+0x53007a0 0x53007f8 e883fddbff
+0x50c0580 16 equal CFI rows
+LSDA: none in target or candidate
+0x50c1ef0 0x50c2317 957 raw 939 fixed 31 fields
+0x50c91c0 0x50c925d e88e8cffff
+0x52fed10 0x52fed68 e88331dcff
+0x50c1ef0 22 equal CFI rows
+LSDA: none in target or candidate
+0x50c9870 0x50c9a86 491 raw 482 fixed 13 fields
+0x50c88f0 0x50c8dbb e8b00a0000
+0x52ffb70 0x52ffbc8 e8a39cdcff
+0x50c9870 16 equal CFI rows
+LSDA: none in target or candidate
+0x50cb080 0x50cb354 659 raw 644 fixed 20 fields
+0x52ff820 0x52ff878 e803b8dcff
+0x50cb080 16 equal CFI rows
+LSDA: none in target or candidate
+0x52f3ba0 0x52f3d6f 441 raw 435 fixed 7 fields
+0x52f3ba0 16 equal CFI rows
+LSDA: none in target or candidate
+0x52f9560 0x52f967f 279 raw 279 fixed 2 fields
+0x52f9560 8 equal CFI rows
+LSDA: none in target or candidate
+0x52f2810 0x52f2942 298 raw 298 fixed 2 fields
+0x52f2810 8 equal CFI rows
+LSDA: none in target or candidate
+helper destination, local and target lengths, qualified
+0x52f2810 1294 306 False
+0x52f3ba0 264 463 False
+0x52f46c0 1120 1023 False
+0x52f9560 1321 287 False
+0x52fe250 1160 368 False
+0x57ceba0 670 735 False
+0x57cf860 1112 1201 False
+0x57d00b0 1827 405 False
+0x5963650 233 233 True
+0x5963a10 142 142 True
+helper destination, local and target lengths, qualified
+0x52a13a0 1511 1641 False
+0x52b3650 1472 1397 False
+0x5324f50 504 489 False
+0x57ceba0 670 735 False
+0x57cf860 1112 1201 False
+0x5963650 233 233 True
+0x5963a10 142 142 True
+Two payload builds agree. All seven bodies reject +/-1 lengths and every single-byte mutation.
+tree [734, 1057, 534, 724]
+vec [625, 939, 431, 618]
+marker [734, 1063, 534, 724]
+0x50c9870 d68b6451586eb9fd4cc939b47a4953e8ecf050d94b06d7da60b1804ce8579ef7 fixed differences [84]
+bodies.bin 957fdd4376bc832bf24db19b4aaafca6b78d01d7ad2bffd8276ceb8c023fdab4
+census.json 32c2536dc092f41adaf468c3e0e4ebb3658eece971d5232b3fe852c1903924e8

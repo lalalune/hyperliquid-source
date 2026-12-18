@@ -1,0 +1,32 @@
+RE-005 #3912 Linux x86-64 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+0x50ca770 0x50ca9cd 556 raw 545 fixed 15 fields
+0x5300b00 0x5300b58 e8139cdcff
+0x50ca770 16 equal CFI rows
+LSDA: none in target or candidate
+0x50c0c20 0x50c0e72 545 raw 534 fixed 15 fields
+0x5305450 0x53054a8 e873b7dbff
+0x50c0c20 16 equal CFI rows
+LSDA: none in target or candidate
+0x50d8800 0x50d88eb 199 raw 195 fixed 10 fields
+0x5934090 0x5934159 e8a2467aff
+0x50d8800 10 equal CFI rows
+LSDA: none in target or candidate
+0x50d8490 0x50d87f2 832 raw 822 fixed 11 fields
+0x59343e0 0x59344f5 e8963f7aff
+0x50d8490 10 equal CFI rows
+LSDA: none in target or candidate
+helper destination, local and target lengths, qualified
+0x52f3ba0 264 463 False
+0x52fc050 1254 727 False
+0x53021f0 331 331 True
+0x57ceba0 672 735 False
+0x57cf860 1101 1201 False
+0x57cfd20 901 901 True
+0x57d00b0 1909 405 False
+0x5963650 233 233 True
+0x5963a10 142 142 True
+Two payload builds agree. All four bodies reject +/-1 lengths and every single-byte mutation.
+vec [493, 494, 364]
+copy [605, 594, 228]
+bodies.bin 9e38cd0438dbb63f4814a15da5b72902c0c4be1c0f9a2984c67a769b73947dde
+census.json f80109c95f2fdc4b7ec7f3a4d7aa85f36205d3f2c727ebd76ade351b431dff6c
