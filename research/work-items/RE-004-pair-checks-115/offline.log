@@ -1,0 +1,64 @@
+$ bash research/work-items/RE-004-pair-checks-115/replay.sh
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+3.12.3 5.0.7 0.33
+e5738d9d35caf10426cf780dfbe33f492775a12ad83c4dc6fff55633aadbcae0  pair.rs
+
+running 4 tests
+test tests::layout ... ok
+test tests::lookup_rejections ... ok
+test tests::only_zero_or_empty ... ok
+test tests::propagate ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 4 tests
+test tests::layout ... ok
+test tests::lookup_rejections ... ok
+test tests::only_zero_or_empty ... ok
+test tests::propagate ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+RE-004 #3908 Linux x86-64 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+0x55cd8a0 1124 / 1158 raw, 10 placed, CFI checked, LSDA bytes 40 masked matches 1 mutations rejected 1168
+0x57f8390 477 / 492 raw, 5 placed, CFI checked, LSDA bytes 0 masked matches 8 mutations rejected 497
+0x5242320 135 / 139 raw, 1 placed, CFI checked, LSDA bytes 0 masked matches 175 mutations rejected 140
+0x5347de0 6 vs 504 unmatched
+0x51d87e0 6 vs 273 unmatched
+0x55cfa30 6 vs 1115 unmatched
+0x51e1590 767 vs 834 unmatched
+0x55cdd30 1124 / 1158 raw, 10 placed, CFI checked, LSDA bytes 40 masked matches 2 mutations rejected 1168
+other masked candidate fails placement at 0x2c57e90
+0x57f8390 477 / 492 raw, 5 placed, CFI checked, LSDA bytes 0 masked matches 8 mutations rejected 497
+0x5242320 135 / 139 raw, 1 placed, CFI checked, LSDA bytes 0 masked matches 175 mutations rejected 140
+0x5347de0 6 vs 504 unmatched
+0x51d87e0 6 vs 273 unmatched
+0x55cf5d0 6 vs 1115 unmatched
+0x51e1590 767 vs 834 unmatched
+records.json dcf98cbc77f8379251ec52a3e8d25a9a9116b31d263761c4aa48eced08229fe4
+bodies.bin 23d7927f06d3d93d0bec9d7c4cb5fed505d05f580c8e1410ef4c92e9103f2459
+RE-004 #3908 Linux x86-64 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+0x55cd8a0 1124 / 1158 raw, 10 placed, CFI checked, LSDA bytes 40 masked matches 1 mutations rejected 1168
+0x57f8390 477 / 492 raw, 5 placed, CFI checked, LSDA bytes 0 masked matches 8 mutations rejected 497
+0x5242320 135 / 139 raw, 1 placed, CFI checked, LSDA bytes 0 masked matches 175 mutations rejected 140
+0x5347de0 6 vs 504 unmatched
+0x51d87e0 6 vs 273 unmatched
+0x55cfa30 6 vs 1115 unmatched
+0x51e1590 767 vs 834 unmatched
+0x55cdd30 1124 / 1158 raw, 10 placed, CFI checked, LSDA bytes 40 masked matches 2 mutations rejected 1168
+other masked candidate fails placement at 0x2c57e90
+0x57f8390 477 / 492 raw, 5 placed, CFI checked, LSDA bytes 0 masked matches 8 mutations rejected 497
+0x5242320 135 / 139 raw, 1 placed, CFI checked, LSDA bytes 0 masked matches 175 mutations rejected 140
+0x5347de0 6 vs 504 unmatched
+0x51d87e0 6 vs 273 unmatched
+0x55cf5d0 6 vs 1115 unmatched
+0x51e1590 767 vs 834 unmatched
+records.json dcf98cbc77f8379251ec52a3e8d25a9a9116b31d263761c4aa48eced08229fe4
+bodies.bin 23d7927f06d3d93d0bec9d7c4cb5fed505d05f580c8e1410ef4c92e9103f2459
