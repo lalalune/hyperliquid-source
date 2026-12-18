@@ -251,6 +251,35 @@ def main():
     check_raises("exact value bucket count bool",
                  lambda: value_lookup(base_map(value_flag=1, value_bucket_count=True, value_buckets=[None, {"next": vfirst}, None, None]), 21))
 
+    # Cyclic chains fail fast instead of looping forever: the
+    # small key chain, the small value chain, and both bucketed
+    # segments (successors staying in the same bucket).
+    cyc = key_node(b"pear", 20, 0)
+    cyc["next"] = cyc
+    check_raises("cyclic small key chain",
+                 lambda: lookup_id(base_map(small_head=cyc), b"fig", 0))
+    vcyc = value_node(20, 0x5000)
+    vcyc["next"] = vcyc
+    check_raises("cyclic small value chain",
+                 lambda: value_lookup(base_map(value_head=vcyc), 99))
+    # Hash 13 % 4 == bucket 1; the self-successor stays in bucket 1.
+    hcyc = key_node(b"pear", 20, 13)
+    hcyc["next"] = hcyc
+    check_raises("cyclic hash key chain",
+                 lambda: lookup_id(
+                     base_map(count=21,
+                              buckets=[None, {"next": hcyc}, None, None]),
+                     b"fig", 13))
+    # Id 21 % 4 == bucket 1; the self-successor stays in bucket 1.
+    bcyc = value_node(21, 0x5000)
+    bcyc["next"] = bcyc
+    check_raises("cyclic bucketed value chain",
+                 lambda: value_lookup(
+                     base_map(value_flag=1,
+                              value_buckets=[None, {"next": bcyc},
+                                             None, None]),
+                     25))
+
     print("%d checks pass" % len(CHECKS))
 
 
