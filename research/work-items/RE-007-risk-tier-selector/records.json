@@ -1,0 +1,519 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "source_sha256": "aa3426ac7e022b5c31e4fea0b49e950e3d01043d1fb5c7ae218b02884423f13e",
+  "callers": [
+    [
+      46660992,
+      46663270,
+      46662246,
+      "e8657e0501"
+    ],
+    [
+      58460304,
+      58460785,
+      58460513,
+      "e86a775100"
+    ],
+    [
+      58461168,
+      58461649,
+      58461373,
+      "e80e745100"
+    ],
+    [
+      58461664,
+      58462145,
+      58461869,
+      "e81e725100"
+    ],
+    [
+      58465120,
+      58465601,
+      58465329,
+      "e89a645100"
+    ],
+    [
+      59462400,
+      59462825,
+      59462445,
+      "e89e2d4200"
+    ],
+    [
+      59462832,
+      59463155,
+      59462877,
+      "e8ee2b4200"
+    ],
+    [
+      71813072,
+      71815628,
+      71813861,
+      "e8e6b585ff"
+    ],
+    [
+      85250176,
+      85252435,
+      85251493,
+      "e826abb8fe"
+    ]
+  ],
+  "records": [
+    {
+      "source_offset": 0,
+      "start": 63799504,
+      "end": 63799954,
+      "symbol": "_ZN5range15recovered_range17h724c346459570781E",
+      "command": [
+        "rustc",
+        "+1.95.0",
+        "--crate-type=lib",
+        "--edition=2021",
+        "-O",
+        "-Coverflow-checks=yes",
+        "-Ccodegen-units=16",
+        "-Cllvm-args=-simplifycfg-sink-common=false",
+        "--emit=obj",
+        "--cfg",
+        "hinted",
+        "research/work-items/RE-007-risk-tier-selector/range.rs"
+      ],
+      "source_body_sha256": "09a4272a302a1a095d35f450e439db9cb2bca299286dbf2fc6ed8aadfd707c76",
+      "target_body_sha256": "b8332f78b660b2e691168968bb52c36f87b136594b368ac2576a82d056332c6a",
+      "relocations": [
+        {
+          "offset": 151,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_ZN5alloc11collections5btree8navigate142_$LT$impl$u20$alloc..collections..btree..node..NodeRef$LT$BorrowType$C$K$C$V$C$alloc..collections..btree..node..marker..LeafOrInternal$GT$$GT$30find_leaf_edges_spanning_range17h2538fdcb30c0a382E",
+          "resolved": "0x35c14a0"
+        },
+        {
+          "offset": 181,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_ZN5alloc11collections9vec_deque21VecDeque$LT$T$C$A$GT$15partition_point17h0051b258c41ec850E",
+          "resolved": "0x4550ee0"
+        },
+        {
+          "offset": 235,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_ZN5alloc11collections9vec_deque21VecDeque$LT$T$C$A$GT$15partition_point17hcf8f5861f01d6674E",
+          "resolved": "0x45510d0"
+        },
+        {
+          "offset": 259,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_ZN5alloc11collections9vec_deque21VecDeque$LT$T$C$A$GT$15partition_point17h29a787cb59b3e61cE",
+          "resolved": "0x45510d0"
+        },
+        {
+          "offset": 281,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_ZN5alloc11collections9vec_deque21VecDeque$LT$T$C$A$GT$15partition_point17h9649fb467b4504a4E",
+          "resolved": "0x4550ee0"
+        },
+        {
+          "offset": 435,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "symbol": "anon.0e3cedd37f8805c60e6c1cdccb5c5d95.1.llvm.417540570133865187",
+          "location_hex": "00000000000000004f00000000000000fc03000033000000",
+          "resolved": "0x6484f70"
+        },
+        {
+          "offset": 446,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_RNvNtNtCsgEmfK2I1SDS_4core5slice5index16slice_index_fail",
+          "resolved": "0x64df570"
+        }
+      ],
+      "unwind": {
+        "cie": "1400000000000000017a5200017810011b0c070890010000",
+        "source_cfa": "00410e10420e18420e20420e28420e30410e38440e6083078c068d058e048f0386020397010e38410e30420e28420e20420e18420e10410e08410e6000000000",
+        "target_cfa": "00410e10420e18420e20420e28420e30410e38440e6083078c068d058e048f0386020397010e38410e30420e28420e20420e18420e10410e08410e60",
+        "fde": 15030000,
+        "lsda": null,
+        "personality": null
+      },
+      "helpers": {
+        "0x35c14a0": {
+          "bytes": 1429,
+          "raw_equal_bytes": 1357,
+          "relocation_bytes": 72,
+          "non_relocation_bytes": 1357,
+          "equal_non_relocation_bytes": 1357,
+          "raw_equal": false,
+          "relocation_qualified": true,
+          "raw_difference_offsets": [
+            97,
+            98,
+            99,
+            100,
+            113,
+            114,
+            115,
+            116,
+            120,
+            121,
+            122,
+            123,
+            131,
+            132,
+            133,
+            134,
+            138,
+            139,
+            140,
+            141,
+            145,
+            146,
+            147,
+            148,
+            156,
+            157,
+            158,
+            159,
+            247,
+            248,
+            249,
+            250,
+            270,
+            271,
+            272,
+            273,
+            397,
+            398,
+            399,
+            400,
+            431,
+            432,
+            433,
+            434,
+            451,
+            452,
+            453,
+            454,
+            778,
+            779,
+            780,
+            781,
+            956,
+            957,
+            958,
+            959,
+            990,
+            991,
+            992,
+            993,
+            1100,
+            1101,
+            1102,
+            1103,
+            1153,
+            1154,
+            1155,
+            1156,
+            1181,
+            1182,
+            1183,
+            1184
+          ],
+          "non_relocation_difference_offsets": [],
+          "source_sha256": "147f7c543063cd9de44cc13d9f0739d109b32ae7707fb0b81367d82e81cdb567",
+          "target_sha256": "76989994a4be118594f46315bb8bb1083e39be0eca75ce88dc41612af36a90dd",
+          "fields": [
+            {
+              "offset": 97,
+              "width": 4,
+              "kind": 2,
+              "addend": -4,
+              "symbol": ".rodata._ZN5alloc11collections5btree8navigate142_$LT$impl$u20$alloc..collections..btree..node..NodeRef$LT$BorrowType$C$K$C$V$C$alloc..collections..btree..node..marker..LeafOrInternal$GT$$GT$30find_leaf_edges_spanning_range17h2538fdcb30c0a382E"
+            },
+            {
+              "offset": 113,
+              "width": 4,
+              "kind": 2,
+              "addend": -4,
+              "symbol": ".rodata..Lanon.29240fb532e1b23a23b1a10c43003aa8.3"
+            },
+            {
+              "offset": 120,
+              "width": 4,
+              "kind": 2,
+              "addend": -4,
+              "symbol": ".data.rel.ro..Lanon.29240fb532e1b23a23b1a10c43003aa8.4"
+            },
+            {
+              "offset": 131,
+              "width": 4,
+              "kind": 9,
+              "addend": -4,
+              "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking9panic_fmt"
+            },
+            {
+              "offset": 138,
+              "width": 4,
+              "kind": 2,
+              "addend": -4,
+              "symbol": ".rodata..Lanon.29240fb532e1b23a23b1a10c43003aa8.0"
+            },
+            {
+              "offset": 145,
+              "width": 4,
+              "kind": 2,
+              "addend": -4,
+              "symbol": ".data.rel.ro..Lanon.29240fb532e1b23a23b1a10c43003aa8.2"
+            },
+            {
+              "offset": 156,
+              "width": 4,
+              "kind": 9,
+              "addend": -4,
+              "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking9panic_fmt"
+            },
+            {
+              "offset": 247,
+              "width": 4,
+              "kind": 2,
+              "addend": 12,
+              "symbol": ".rodata._ZN5alloc11collections5btree8navigate142_$LT$impl$u20$alloc..collections..btree..node..NodeRef$LT$BorrowType$C$K$C$V$C$alloc..collections..btree..node..marker..LeafOrInternal$GT$$GT$30find_leaf_edges_spanning_range17h2538fdcb30c0a382E"
+            },
+            {
+              "offset": 270,
+              "width": 4,
+              "kind": 2,
+              "addend": 12,
+              "symbol": ".rodata._ZN5alloc11collections5btree8navigate142_$LT$impl$u20$alloc..collections..btree..node..NodeRef$LT$BorrowType$C$K$C$V$C$alloc..collections..btree..node..marker..LeafOrInternal$GT$$GT$30find_leaf_edges_spanning_range17h2538fdcb30c0a382E"
+            },
+            {
+              "offset": 397,
+              "width": 4,
+              "kind": 2,
+              "addend": 12,
+              "symbol": ".rodata._ZN5alloc11collections5btree8navigate142_$LT$impl$u20$alloc..collections..btree..node..NodeRef$LT$BorrowType$C$K$C$V$C$alloc..collections..btree..node..marker..LeafOrInternal$GT$$GT$30find_leaf_edges_spanning_range17h2538fdcb30c0a382E"
+            },
+            {
+              "offset": 431,
+              "width": 4,
+              "kind": 2,
+              "addend": 12,
+              "symbol": ".rodata._ZN5alloc11collections5btree8navigate142_$LT$impl$u20$alloc..collections..btree..node..NodeRef$LT$BorrowType$C$K$C$V$C$alloc..collections..btree..node..marker..LeafOrInternal$GT$$GT$30find_leaf_edges_spanning_range17h2538fdcb30c0a382E"
+            },
+            {
+              "offset": 451,
+              "width": 4,
+              "kind": 2,
+              "addend": 12,
+              "symbol": ".rodata._ZN5alloc11collections5btree8navigate142_$LT$impl$u20$alloc..collections..btree..node..NodeRef$LT$BorrowType$C$K$C$V$C$alloc..collections..btree..node..marker..LeafOrInternal$GT$$GT$30find_leaf_edges_spanning_range17h2538fdcb30c0a382E"
+            },
+            {
+              "offset": 778,
+              "width": 4,
+              "kind": 2,
+              "addend": 28,
+              "symbol": ".rodata._ZN5alloc11collections5btree8navigate142_$LT$impl$u20$alloc..collections..btree..node..NodeRef$LT$BorrowType$C$K$C$V$C$alloc..collections..btree..node..marker..LeafOrInternal$GT$$GT$30find_leaf_edges_spanning_range17h2538fdcb30c0a382E"
+            },
+            {
+              "offset": 956,
+              "width": 4,
+              "kind": 2,
+              "addend": 44,
+              "symbol": ".rodata._ZN5alloc11collections5btree8navigate142_$LT$impl$u20$alloc..collections..btree..node..NodeRef$LT$BorrowType$C$K$C$V$C$alloc..collections..btree..node..marker..LeafOrInternal$GT$$GT$30find_leaf_edges_spanning_range17h2538fdcb30c0a382E"
+            },
+            {
+              "offset": 990,
+              "width": 4,
+              "kind": 2,
+              "addend": 44,
+              "symbol": ".rodata._ZN5alloc11collections5btree8navigate142_$LT$impl$u20$alloc..collections..btree..node..NodeRef$LT$BorrowType$C$K$C$V$C$alloc..collections..btree..node..marker..LeafOrInternal$GT$$GT$30find_leaf_edges_spanning_range17h2538fdcb30c0a382E"
+            },
+            {
+              "offset": 1100,
+              "width": 4,
+              "kind": 2,
+              "addend": 44,
+              "symbol": ".rodata._ZN5alloc11collections5btree8navigate142_$LT$impl$u20$alloc..collections..btree..node..NodeRef$LT$BorrowType$C$K$C$V$C$alloc..collections..btree..node..marker..LeafOrInternal$GT$$GT$30find_leaf_edges_spanning_range17h2538fdcb30c0a382E"
+            },
+            {
+              "offset": 1153,
+              "width": 4,
+              "kind": 2,
+              "addend": 44,
+              "symbol": ".rodata._ZN5alloc11collections5btree8navigate142_$LT$impl$u20$alloc..collections..btree..node..NodeRef$LT$BorrowType$C$K$C$V$C$alloc..collections..btree..node..marker..LeafOrInternal$GT$$GT$30find_leaf_edges_spanning_range17h2538fdcb30c0a382E"
+            },
+            {
+              "offset": 1181,
+              "width": 4,
+              "kind": 2,
+              "addend": 44,
+              "symbol": ".rodata._ZN5alloc11collections5btree8navigate142_$LT$impl$u20$alloc..collections..btree..node..NodeRef$LT$BorrowType$C$K$C$V$C$alloc..collections..btree..node..marker..LeafOrInternal$GT$$GT$30find_leaf_edges_spanning_range17h2538fdcb30c0a382E"
+            }
+          ]
+        },
+        "0x4550ee0": {
+          "bytes": 228,
+          "raw_equal_bytes": 228,
+          "relocation_bytes": 0,
+          "non_relocation_bytes": 228,
+          "equal_non_relocation_bytes": 228,
+          "raw_equal": true,
+          "relocation_qualified": true,
+          "raw_difference_offsets": [],
+          "non_relocation_difference_offsets": [],
+          "source_sha256": "abc9154757cda13d6ece0c8ab302775315a91c2d764ffcf666a8cedf0a628eb8",
+          "target_sha256": "abc9154757cda13d6ece0c8ab302775315a91c2d764ffcf666a8cedf0a628eb8",
+          "fields": []
+        },
+        "0x45510d0": {
+          "bytes": 226,
+          "raw_equal_bytes": 226,
+          "relocation_bytes": 0,
+          "non_relocation_bytes": 226,
+          "equal_non_relocation_bytes": 226,
+          "raw_equal": true,
+          "relocation_qualified": true,
+          "raw_difference_offsets": [],
+          "non_relocation_difference_offsets": [],
+          "source_sha256": "1c72125f3f61fa560d5bfff1366c23fe64bfd3adcc51401cb1f20e03c56605f1",
+          "target_sha256": "1c72125f3f61fa560d5bfff1366c23fe64bfd3adcc51401cb1f20e03c56605f1",
+          "fields": []
+        }
+      },
+      "bytes": 450,
+      "raw_equal_bytes": 426,
+      "relocation_bytes": 28,
+      "non_relocation_bytes": 422,
+      "equal_non_relocation_bytes": 422,
+      "raw_equal": false,
+      "relocation_qualified": true,
+      "raw_difference_offsets": [
+        151,
+        152,
+        153,
+        154,
+        181,
+        182,
+        183,
+        235,
+        236,
+        237,
+        259,
+        260,
+        261,
+        281,
+        282,
+        283,
+        435,
+        436,
+        437,
+        438,
+        446,
+        447,
+        448,
+        449
+      ],
+      "non_relocation_difference_offsets": []
+    }
+  ],
+  "checked_control": {
+    "command": [
+      "rustc",
+      "+1.95.0",
+      "--crate-type=lib",
+      "--edition=2021",
+      "-O",
+      "-Coverflow-checks=yes",
+      "-Ccodegen-units=16",
+      "-Cllvm-args=-simplifycfg-sink-common=false",
+      "--emit=obj",
+      "--cfg",
+      "checked",
+      "research/work-items/RE-007-risk-tier-selector/range.rs"
+    ],
+    "length": 492,
+    "sha256": "cbf9cd5e8ca10f53691ca9c4e3b9691df9b20ce6eb3ce70a3afcbdfd2f6768c2",
+    "fields": [
+      {
+        "offset": 147,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "symbol": "_ZN5alloc11collections5btree8navigate142_$LT$impl$u20$alloc..collections..btree..node..NodeRef$LT$BorrowType$C$K$C$V$C$alloc..collections..btree..node..marker..LeafOrInternal$GT$$GT$30find_leaf_edges_spanning_range17h2538fdcb30c0a382E"
+      },
+      {
+        "offset": 181,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "symbol": "_ZN5alloc11collections9vec_deque21VecDeque$LT$T$C$A$GT$15partition_point17h0051b258c41ec850E"
+      },
+      {
+        "offset": 205,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "symbol": "_ZN5alloc11collections9vec_deque21VecDeque$LT$T$C$A$GT$15partition_point17h29a787cb59b3e61cE"
+      },
+      {
+        "offset": 309,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "symbol": "_ZN5alloc11collections9vec_deque21VecDeque$LT$T$C$A$GT$15partition_point17hcf8f5861f01d6674E"
+      },
+      {
+        "offset": 324,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "symbol": "_ZN5alloc11collections9vec_deque21VecDeque$LT$T$C$A$GT$15partition_point17h9649fb467b4504a4E"
+      },
+      {
+        "offset": 452,
+        "width": 4,
+        "kind": 2,
+        "addend": -4,
+        "symbol": ".rodata..Lanon.9bd08b8a81f13cfe76f431b8f5859d33.0"
+      },
+      {
+        "offset": 459,
+        "width": 4,
+        "kind": 2,
+        "addend": -4,
+        "symbol": ".data.rel.ro..Lanon.9bd08b8a81f13cfe76f431b8f5859d33.2"
+      },
+      {
+        "offset": 470,
+        "width": 4,
+        "kind": 9,
+        "addend": -4,
+        "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking5panic"
+      },
+      {
+        "offset": 477,
+        "width": 4,
+        "kind": 2,
+        "addend": -4,
+        "symbol": "anon.0e3cedd37f8805c60e6c1cdccb5c5d95.1.llvm.417540570133865187"
+      },
+      {
+        "offset": 488,
+        "width": 4,
+        "kind": 9,
+        "addend": -4,
+        "symbol": "_RNvNtNtCsgEmfK2I1SDS_4core5slice5index16slice_index_fail"
+      }
+    ]
+  }
+}
