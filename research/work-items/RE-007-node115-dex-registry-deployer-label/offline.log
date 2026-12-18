@@ -1,0 +1,19 @@
+$ rustc +1.95.0 --version
+rustc 1.95.0 (59807616e 2026-04-14)
+
+$ cargo +1.95.0 --version
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+
+$ python3 rebuild.py --write --self-test --source-negatives
+neg_generic negative node115-fp-dexreg-set-deployer-label-st-55c8c60: compiled lengths [439] vs target 439, qualified=0
+neg_generic negative node115-fp-dexreg-set-deployer-label-st2-55c8e20: compiled lengths [439] vs target 439, qualified=0
+neg_value_match negative node115-fp-dexreg-set-deployer-label-st-55c8c60: compiled lengths [439] vs target 439, qualified=0
+neg_value_match negative node115-fp-dexreg-set-deployer-label-st2-55c8e20: compiled lengths [439] vs target 439, qualified=0
+neg_late_eng negative node115-fp-dexreg-set-deployer-label-st-55c8c60: compiled lengths [439] vs target 439, qualified=0
+neg_late_eng negative node115-fp-dexreg-set-deployer-label-st2-55c8e20: compiled lengths [439] vs target 439, qualified=0
+neg_no_uses negative node115-fp-dexreg-set-deployer-label-st-55c8c60: compiled lengths [347] vs target 439, qualified=0
+neg_no_uses negative node115-fp-dexreg-set-deployer-label-st2-55c8e20: compiled lengths [347] vs target 439, qualified=0
+PASS: 2/2 dex-registry deployer-label FDEs verified (878 B first-party; raw_equal=802/878 B, reloc=88 B, negative_controls=6/6)
+
+$ overlaps.py
+(no overlapping node115 windows printed above)

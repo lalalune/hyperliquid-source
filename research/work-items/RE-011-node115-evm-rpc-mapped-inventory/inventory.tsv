@@ -228,6 +228,7 @@ start_va	end_va	size	in_closure	in_registered	in_bracketed_residual	in_method_xr
 0x2a3eb60	0x2a3f072	1298	0	1	0	0	data_pointer	EVM RPC ProfiledRwLock compute_read closure reading a state word at +0x39d8 (0x2a3eb60)
 0x2a4bed0	0x2a4c477	1447	0	1	0	0	data_pointer	evm-rpc bigBlockGasPrice read callback (0x2a4bed0)
 0x2a53630	0x2a53bd7	1447	0	1	0	0	data_pointer	evm-rpc gasPrice read callback (0x2a53630)
+0x2a92a50	0x2a92b01	177	0	1	0	0	data_pointer	once_cell OnceCell<B256>::initialize closure shim for get_or_init(|| header.hash_slow()) (alloy-consensus 2.5.0 Header RLP into a Vec, keccak256); used by evm-rpc handlers 0x2a238e0 and 0x2a26d40 through once_cell initialize 0x2b7b530 _ZN4core3ops8function6FnOnce40call_once$u7b$$u7b$vtable.shim$u7d$$u7d$17hc7edbef24e148de7E
 0x2a9c300	0x2a9c35e	94	0	1	0	0	unreached	exact copy of node115-fp-i3922-forwarder-drop-174d2a0 (0x174d2a0); every callee and data referent is equivalent. Source window: evm-rpc forwarder drop of hyper::body::to_bytes future (0x174d2a0)
 0x2a9cb20	0x2a9cbe9	201	0	1	0	0	unreached	same compiled body as node115-fp-i3922-forwarder-drop-174d300 (0x174d300), but 1 of 6 callee/data referents differ: +0x7e 0x174f040->0x2abee70. Concrete type not established
 0x2aa0cf0	0x2aa0db9	201	0	1	0	0	unreached	same compiled body as node115-fp-i3922-forwarder-drop-174d300 (0x174d300), but 1 of 6 callee/data referents differ: +0x7e 0x174f040->0x2ac8fe0. Concrete type not established

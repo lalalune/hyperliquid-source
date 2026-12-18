@@ -500,6 +500,58 @@
      19
     ]
    }
+  },
+  {
+   "id": "node115-fp-dexreg-set-deployer-label-st-55c8c60",
+   "label": "l1/dex_registry set deployer label: Err 0x108 when the state flag at +0x42ac is set, duplicate deployer label when a GOT check (label, &state+0x7c0 clearinghouses, &state+0x90) is true, deployer label already set when the user is in the IndexMap<H160, String> at +0x2b0, else insert (0x55c8c60)",
+   "component": "dex-registry",
+   "target": "node115",
+   "start": 89951328,
+   "end": 89951767,
+   "target_body_sha256": "e3b3038e0e1d9431a0ef38e1020d7007a2bbba2a053bc150502891a9934ec5ed",
+   "source": {
+    "path": "research/work-items/RE-007-node115-dex-registry-deployer-label/bodies.bin",
+    "encoding": "binary",
+    "offset": 0,
+    "body_sha256": "8bd9be22075e4eefcd846512d1cc56a38e669c02131dbf2996df8b5eaf541743"
+   },
+   "source_kind": "first-party clean-room rebuild",
+   "boundary_basis": "Exact node #115 .text FDE matched by rustc 1.95.0 cargo release (opt-level=3, overflow-checks, 16 CGUs, ThinLTO, jemalloc global allocator) first-party rebuild (one method body written out for two state layouts)",
+   "evidence": "research/work-items/RE-007-node115-dex-registry-deployer-label/records.json",
+   "relocations": {
+    "path": "research/work-items/RE-007-node115-dex-registry-deployer-label/records.json",
+    "pointer": [
+     "records",
+     0,
+     "relocations"
+    ]
+   }
+  },
+  {
+   "id": "node115-fp-dexreg-set-deployer-label-st2-55c8e20",
+   "label": "l1/dex_registry set deployer label: Err 0x108 when the state flag at +0x4e1c is set, duplicate deployer label when a GOT check (label, &state+0x1330 clearinghouses, &state+0x90) is true, deployer label already set when the user is in the IndexMap<H160, String> at +0x2b0, else insert (0x55c8e20)",
+   "component": "dex-registry",
+   "target": "node115",
+   "start": 89951776,
+   "end": 89952215,
+   "target_body_sha256": "fffece3f5fa57435b3a8b0845b490aee4c67c3ce11b39f72c18d9557a50c2003",
+   "source": {
+    "path": "research/work-items/RE-007-node115-dex-registry-deployer-label/bodies.bin",
+    "encoding": "binary",
+    "offset": 439,
+    "body_sha256": "e0590fc21aeae7557f71a227823119557022a839f01834937a7467ed3ecb4255"
+   },
+   "source_kind": "first-party clean-room rebuild",
+   "boundary_basis": "Exact node #115 .text FDE matched by rustc 1.95.0 cargo release (opt-level=3, overflow-checks, 16 CGUs, ThinLTO, jemalloc global allocator) first-party rebuild (one method body written out for two state layouts)",
+   "evidence": "research/work-items/RE-007-node115-dex-registry-deployer-label/records.json",
+   "relocations": {
+    "path": "research/work-items/RE-007-node115-dex-registry-deployer-label/records.json",
+    "pointer": [
+     "records",
+     1,
+     "relocations"
+    ]
+   }
   }
  ]
 }

@@ -14,12 +14,12 @@
 | Metric | Count |
 | --- | ---: |
 | Closure FDEs (`RE-011-node115-evm-rpc-closure`) | 48 |
-| Registered `evm-rpc` byte-windows (all exact FDE extents) | 331 |
+| Registered `evm-rpc` byte-windows (all exact FDE extents) | 332 |
 | Bracketed residual FDEs (`RE-001-node115-fde-residual-ledger`, `first-party:evm-rpc`) | 5 |
 | FDEs that load the address of a JSON-RPC method-name literal | 11 |
-| **Unified distinct `#115` FDEs** | **351** |
-| **Unified `.text` span** | **299,876 B** |
-| Of which registered windows | 331 FDEs / 202,299 B |
+| **Unified distinct `#115` FDEs** | **352** |
+| **Unified `.text` span** | **300,053 B** |
+| Of which registered windows | 332 FDEs / 202,476 B |
 | Of which without a registered window (matching frontier) | 20 FDEs / 97,577 B |
 
 Residual status. Three of the five bracketed residuals (`0x2a24be0`, `0x2a25500`, `0x2a25e50`) are registered windows now. `0x2a238e0` and `0x2a26d40` are not, and both are in the closure list. The registry-derived readiness record was pinned earlier and still counts all five.

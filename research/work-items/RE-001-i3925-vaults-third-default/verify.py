@@ -166,7 +166,9 @@ def main():
           "committed evidence drift")
     check(not registry.overlaps(), "registry overlap")
     index = registry.load()
-    check(row in index["windows"], "registration drift")
+    sys.path.insert(0, str(ROOT / "research/work-items/RE-001-node115-function-owners"))
+    import moved  # the window moved to its owner after review; compare as registered by this packet
+    check(row in moved.restore(index["windows"]), "registration drift")
     for f in [BODY, RECORD]:
         check(index["evidence_sha256"][str(f.relative_to(ROOT))] == digest(f.read_bytes()), f)
     print("post-registration overlaps 0, verified registry and both pins")

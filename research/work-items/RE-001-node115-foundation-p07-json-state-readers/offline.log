@@ -1,0 +1,12 @@
+target a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+rustc 1.95.0 (59807616e 2026-04-14)
+registry+ entries in Cargo.lock: 0
+$ RUSTFLAGS="-Csave-temps -Csymbol-mangling-version=v0" cargo +1.95.0 build --release --offline --manifest-path harness/Cargo.toml --features second,lookups
+    Finished `release` profile [optimized] target(s)
+$ census.py --write (lookups build)
+('foundation', '') 1 754
+windows 1 bytes 754 {}
+$ census.py --register
+registered research/byte-windows/foundation-p07-json-visitors.json 1 windows
+$ census.py --verify --rebuild (lookups build)
+verified 1 windows 754 bytes 668 raw-equal
