@@ -107,6 +107,8 @@ pub enum CliAction {
 #[derive(Debug, PartialEq, Eq)]
 pub struct ParsedCommand {
     pub chain: ChainName,
+    /// Top-level `--key` for the wallet loader (node #115, 0x564a410).
+    pub key: Option<String>,
     pub subcommand: Subcommand,
     pub flags: BTreeSet<String>,
     pub values: BTreeMap<String, String>,
@@ -123,6 +125,10 @@ pub enum CliError {
     RepeatedOption(String),
     MissingOptionValue(String),
     MissingRequiredOption(&'static str),
+    /// A required subcommand argument is positional in node #115.
+    MissingArgument(&'static str),
+    /// A positional value after the last declared one.
+    UnexpectedArgument(String),
     InvalidChain(String),
     InvalidU64 { option: &'static str, value: String, reason: &'static str },
     InvalidBool { option: &'static str, value: String, reason: &'static str },
@@ -175,6 +181,10 @@ impl std::fmt::Display for CliError {
             ),
             CliError::MissingOptionValue(o) => write!(f, "missing value for option: --{o}"),
             CliError::MissingRequiredOption(o) => write!(f, "missing required option: --{o}"),
+            CliError::MissingArgument(a) => write!(f, "missing required argument: <{a}>"),
+            CliError::UnexpectedArgument(a) => {
+                write!(f, "Found argument '{a}' which wasn't expected, or isn't valid in this context")
+            }
             CliError::InvalidChain(c) => {
                 write!(f, "Matching variant not found for --chain: {c:?}")
             }
@@ -236,6 +246,9 @@ fn optional_values_for(sub: Subcommand) -> &'static [&'static str] {
     }
 }
 
+/// Required arguments in declaration order. Node #115 derives them without
+/// `#[structopt(long)]`, so clap 2 takes them as positional values
+/// (RE-012-node115-cli-structopt-derive). Only flags and optional values are `--long`.
 fn required_options_for(sub: Subcommand) -> &'static [&'static str] {
     match sub {
         Subcommand::TranslateAbciState => &["in-fln", "out-fln"],
@@ -281,6 +294,7 @@ where
 
     let mut idx = 0;
     let mut chains = Vec::new();
+    let mut key: Option<String> = None;
     let mut repeated_pending_chain = false;
     let mut subcommand: Option<Subcommand> = None;
     let mut flags = BTreeSet::new();
@@ -288,10 +302,11 @@ where
     let mut missing_value = None;
     let mut repeated_flag = None;
     let mut earlier_values = Vec::new();
+    let mut trailing = false;
 
     while idx < items.len() {
         let tok = &items[idx];
-        if let Some(action) = display_action(tok, subcommand) {
+        if let Some(action) = display_action(tok, subcommand).filter(|_| !trailing) {
             return Ok(action);
         }
         // The recursive command parser owns a separate option table (0x1633e56).
@@ -316,6 +331,23 @@ where
                 continue;
             }
             chains.push(raw.as_str());
+            idx += 1;
+            continue;
+        }
+        if subcommand.is_none() && (tok == "--key" || tok.starts_with("--key=")) {
+            let value = match tok.strip_prefix("--key=") {
+                Some(value) => value.to_string(),
+                None => {
+                    idx += 1;
+                    match items.get(idx) {
+                        Some(next) if !next.starts_with("--") => next.clone(),
+                        _ => return Err(CliError::MissingOptionValue("key".to_string())),
+                    }
+                }
+            };
+            if key.replace(value).is_some() {
+                return Err(CliError::RepeatedOption("key".to_string()));
+            }
             idx += 1;
             continue;
         }
@@ -351,6 +383,22 @@ where
         }
 
         let sub = subcommand.unwrap();
+        // clap 2 reads a lone "-" as a value, not as a short option, and
+        // everything after "--" as values.
+        if tok == "--" && !trailing {
+            trailing = true;
+            idx += 1;
+            continue;
+        }
+        if trailing || !tok.starts_with('-') || tok == "-" {
+            let next = required_options_for(sub).iter().find(|name| !values.contains_key(**name));
+            let Some(name) = next else {
+                return Err(CliError::UnexpectedArgument(tok.clone()));
+            };
+            values.insert((*name).to_string(), tok.clone());
+            idx += 1;
+            continue;
+        }
         let Some(rest) = tok.strip_prefix("--") else {
             return Err(CliError::UnknownOption(tok.clone()));
         };
@@ -374,9 +422,7 @@ where
                 repeated_flag.get_or_insert(name);
             }
             idx += 1;
-        } else if required_options_for(sub).contains(&name)
-            || optional_values_for(sub).contains(&name)
-        {
+        } else if optional_values_for(sub).contains(&name) {
             let val = match inline_val {
                 Some(v) => v,
                 None => {
@@ -417,7 +463,7 @@ where
 
     for req in required_options_for(sub) {
         if !values.contains_key(*req) {
-            return Err(CliError::MissingRequiredOption(req));
+            return Err(CliError::MissingArgument(req));
         }
     }
 
@@ -523,6 +569,7 @@ where
 
     Ok(CliAction::Command(ParsedCommand {
         chain,
+        key,
         subcommand: sub,
         flags,
         values,
@@ -570,21 +617,25 @@ pub fn command_help_text(sub: Subcommand) -> String {
 
     let name = sub.as_str();
     let mut out = format!("hl-node {name}\n\nUSAGE:\n    hl-node [GLOBAL OPTIONS] {name}");
+    out.push_str(" [OPTIONS]");
     for arg in required_options_for(sub) {
-        write!(out, " --{arg} <VALUE>").unwrap();
+        write!(out, " <{arg}>").unwrap();
     }
-    out.push_str(" [OPTIONS]\n\nOPTIONS:\n    -h, --help\n    -V, --version\n");
+    out.push_str("\n\nOPTIONS:\n    -h, --help\n    -V, --version\n");
     for flag in flags_for(sub) {
         writeln!(out, "    --{flag}").unwrap();
     }
     if sub.uses_common_run_options() {
         out.push_str("    --dry-run\n");
     }
-    for arg in required_options_for(sub) {
-        writeln!(out, "    --{arg} <VALUE> (required)").unwrap();
-    }
     for arg in optional_values_for(sub) {
         writeln!(out, "    --{arg} <VALUE>").unwrap();
+    }
+    if !required_options_for(sub).is_empty() {
+        out.push_str("\nARGS:\n");
+        for arg in required_options_for(sub) {
+            writeln!(out, "    <{arg}>").unwrap();
+        }
     }
     out
 }

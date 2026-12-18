@@ -1,0 +1,12 @@
+(cargo unexpected_cfgs warnings from the vendored tikv-jemallocator omitted)
+$ python3 research/work-items/RE-010-i3924-recording-spot-keys/verify.py --rebuild
+Two fresh offline builds agree on the function, fields and callee hashes.
+RE-010-i3924-recording-spot-keys a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+raw equal 230 / 246 non-relocation equal 226 / 226
+Rejected mutations: 11
+$ python3 research/work-items/RE-010-i3924-recording-spot-keys/verify.py
+RE-010-i3924-recording-spot-keys a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+raw equal 230 / 246 non-relocation equal 226 / 226
+Rejected mutations: 11
+$ python3 tools/run_tests.py --only test_recording_spot_keys_115.py
+Isolated unittest discovery: 1 files attempted; 0 failed.

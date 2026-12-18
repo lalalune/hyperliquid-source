@@ -1,7 +1,8 @@
-"""Build the cleanup-tail probe in three partitions and compare the join_context closure with #115 0x2951bf0.
+"""Build the cleanup-tail probe in four partitions and compare the join_context closure with #115 0x2951bf0.
 
 Usage (repository root): python3 -B research/work-items/RE-012-node115-tcp-write-polls/cleanup-tail/probe.py
 Writes cleanup-tail/probe.log. Builds go to work/ct-<config> and are removed afterwards.
+Ad hoc: probe.py NAME:UNITS[:FEATURES] ... builds only those and does not write the log.
 """
 import glob, importlib.util, os, re, shutil, subprocess, sys
 from pathlib import Path
@@ -20,7 +21,8 @@ DP_DROP = 'DrainProducer$LT$T$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop'
 SITES = (('helper', 'bridge_producer_consumer6helper'), ('unwrap_failed', 'unwrap_failed'),
          ('sub_overflow', 'panic_const_sub_overflow'))
 CONFIGS = [('cgu3', 3, []), ('cgu4-company', 4, ['--features', 'company']),
-           ('cgu5-company', 5, ['--features', 'company'])]
+           ('cgu5-company', 5, ['--features', 'company']),
+           ('cgu5-vecpad', 5, ['--features', 'company,vecpad'])]
 
 
 def build(name, units, extra):
@@ -112,6 +114,10 @@ def compare(image, tbody, trows, c):
 
 
 def main():
+    configs = CONFIGS
+    if sys.argv[1:]:  # ad hoc: NAME:UNITS[:FEATURES], log not written
+        configs = [(a.split(':')[0], int(a.split(':')[1]),
+                    ['--features', a.split(':')[2]] if a.count(':') > 1 else []) for a in sys.argv[1:]]
     image = rp.target_image()
     text = image['text']
     off = text[4] + START - text[3]
@@ -123,7 +129,7 @@ def main():
         rp.SHA, START, SIZE, len(trows))]
     out.append('target: flag tail %s; landing-pad trampolines at +0x562/+0x564 %s; jmp-rel8 landing pads %s' % (
         tbody[0x5af:0x5b2].hex(), tbody[0x562:0x566].hex(), ','.join(hex(p) for p in trampolines(tbody, trows))))
-    for name, units, extra in CONFIGS:
+    for name, units, extra in configs:
         target = build(name, units, extra)
         c = closure(target)
         diffs, covered, shifted = compare(image, tbody, trows, c)
@@ -137,7 +143,8 @@ def main():
                        site_pads(c)))
         shutil.rmtree(target, ignore_errors=True)
     out.append('rustc %s' % subprocess.run(['rustc', '+1.95.0', '-V'], capture_output=True, text=True).stdout.strip())
-    (HERE / 'probe.log').write_text('\n'.join(out) + '\n')
+    if configs is CONFIGS:
+        (HERE / 'probe.log').write_text('\n'.join(out) + '\n')
     print('\n'.join(out))
 
 

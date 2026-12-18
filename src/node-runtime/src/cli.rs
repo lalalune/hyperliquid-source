@@ -190,6 +190,9 @@ pub fn expect_generated_wallet<W, E: std::fmt::Debug>(result: Result<W, E>) -> W
 #[derive(Debug, PartialEq, Eq)]
 pub struct CliArgs {
     pub chain: Chain,
+    /// Top-level `--key`, an `Option<String>` that node #115 hands to its wallet
+    /// loader (0x564a410, hl_node.rs:493). Read by 0x564cce0 with `value_of("key")`.
+    pub key: Option<String>,
     pub command: Command,
 }
 
@@ -198,6 +201,7 @@ pub struct CliArgs {
 /// (`node115-startup-output`).
 pub fn parse_args<S: AsRef<str>>(args: &[S]) -> Result<CliArgs, NodeError> {
     let mut chains = Vec::new();
+    let mut key = None;
     let mut subcmd_idx = None;
     let mut i = 0;
     while i < args.len() {
@@ -208,6 +212,23 @@ pub fn parse_args<S: AsRef<str>>(args: &[S]) -> Result<CliArgs, NodeError> {
                 .ok_or_else(|| NodeError::Cli("missing value for --chain".into()))?;
             chains.push(val.as_ref());
             i += 2;
+        } else if tok == "--key" || tok.starts_with("--key=") {
+            let value = match tok.strip_prefix("--key=") {
+                Some(value) => value,
+                None => {
+                    i += 1;
+                    args.get(i)
+                        .map(AsRef::as_ref)
+                        .filter(|v| !v.starts_with("--"))
+                        .ok_or_else(|| NodeError::Cli("missing value for --key".into()))?
+                }
+            };
+            if key.replace(value.to_owned()).is_some() {
+                return Err(NodeError::Cli(
+                    "The argument '--key' was provided more than once, but cannot be used multiple times".into(),
+                ));
+            }
+            i += 1;
         } else if let Some(rest) = tok.strip_prefix("--chain=") {
             chains.push(rest);
             i += 1;
@@ -322,7 +343,7 @@ pub fn parse_args<S: AsRef<str>>(args: &[S]) -> Result<CliArgs, NodeError> {
         )));
     }
     let chain = validate_chains(&chains)?.into();
-    Ok(CliArgs { chain, command })
+    Ok(CliArgs { chain, key, command })
 }
 
 pub const RUN_SWITCHES: &[&str] = &[
@@ -359,20 +380,24 @@ type ParsedFlags<'a> = (BTreeSet<&'a str>, BTreeMap<&'a str, &'a str>);
 fn parse_flags<'a>(rest: &[&'a str], subcmd: &str) -> Result<ParsedFlags<'a>, NodeError> {
     // The recursive call at 0x1633e56 searches the selected child's records.
     let run = matches!(subcmd, "run-validator" | "run-non-validator");
-    let value_names: &[&str] = match subcmd {
-        "run-validator" | "run-non-validator" => {
-            &["replica-cmds-style", "write-user-clearinghouse-states"]
-        }
+    // Required values have no #[structopt(long)] in node #115, so clap 2 takes
+    // them positionally in this order (RE-012-node115-cli-structopt-derive).
+    let positional: &[&str] = match subcmd {
         "translate-abci-state" => &["in-fln", "out-fln"],
         "send-signed-action" => &["action"],
-        "check-reachability" => &["abci-state-fln"],
+        "check-reachability" | "change-validator-profile" => &["abci-state-fln"],
         "compute-referrer-states" | "compute-l4-snapshots" => &["abci-state-fln", "out-fln"],
         "delegate" => &["validator", "wei"],
         "staking-deposit" | "staking-withdrawal" => &["wei"],
         "send-slack-alert" => &["msg"],
+        _ => &[],
+    };
+    let value_names: &[&str] = match subcmd {
+        "run-validator" | "run-non-validator" => {
+            &["replica-cmds-style", "write-user-clearinghouse-states"]
+        }
         "change-validator-profile" => &[
-            "abci-state-fln", "node-ip", "name", "description",
-            "disable-delegations", "commission-bps", "signer",
+            "node-ip", "name", "description", "disable-delegations", "commission-bps", "signer",
         ],
         _ => &[],
     };
@@ -381,9 +406,27 @@ fn parse_flags<'a>(rest: &[&'a str], subcmd: &str) -> Result<ParsedFlags<'a>, No
     let mut values = BTreeMap::new();
     let mut repeated = None;
     let mut invalid_style = None;
+    let mut trailing = false;
     let mut i = 0;
     while i < rest.len() {
         let tok = rest[i];
+        // clap 2 reads a lone "-" as a value, not as a short option, and
+        // everything after "--" as values.
+        if tok == "--" && !trailing {
+            trailing = true;
+            i += 1;
+            continue;
+        }
+        if trailing || !tok.starts_with('-') || tok == "-" {
+            let Some(&name) = positional.iter().find(|name| !values.contains_key(*name)) else {
+                return Err(NodeError::Cli(format!(
+                    "Found argument '{tok}' which wasn't expected, or isn't valid in this context"
+                )));
+            };
+            values.insert(name, tok);
+            i += 1;
+            continue;
+        }
         let Some(key) = tok.strip_prefix("--") else {
             return Err(NodeError::Cli(format!("unexpected positional arg: {tok}")));
         };
@@ -452,13 +495,17 @@ fn parse_flags<'a>(rest: &[&'a str], subcmd: &str) -> Result<ParsedFlags<'a>, No
             "The argument '--{name}' was provided more than once, but cannot be used multiple times"
         )));
     }
+    // clap 2 checks required arguments before it runs any value validator.
+    if let Some(name) = positional.iter().find(|name| !values.contains_key(*name)) {
+        return Err(NodeError::Cli(format!("missing required argument <{name}>")));
+    }
     Ok((flags, values))
 }
 
 fn require_val<'a>(values: &mut BTreeMap<&str, &'a str>, name: &str) -> Result<&'a str, NodeError> {
     values
         .remove(name)
-        .ok_or_else(|| NodeError::Cli(format!("missing required option --{name}")))
+        .ok_or_else(|| NodeError::Cli(format!("missing required argument <{name}>")))
 }
 
 fn parse_address(value: &str, name: &str) -> Result<[u8; 20], NodeError> {
@@ -507,44 +554,36 @@ mod tests {
                 "--chain",
                 "Mainnet",
                 "translate-abci-state",
-                "--in-fln",
                 "/tmp/in",
-                "--out-fln",
                 "/tmp/out",
             ],
             &[
                 "--chain",
                 "Mainnet",
                 "send-signed-action",
-                "--action",
                 "noop",
             ],
             &[
                 "--chain",
                 "Mainnet",
                 "check-reachability",
-                "--abci-state-fln",
                 "/tmp/state",
             ],
             &[
                 "--chain",
                 "Mainnet",
                 "compute-referrer-states",
-                "--abci-state-fln",
                 "/tmp/state",
-                "--out-fln",
                 "/tmp/out",
             ],
             &[
                 "--chain",
                 "Mainnet",
                 "compute-l4-snapshots",
-                "--abci-state-fln",
                 "/tmp/state",
-                "--out-fln",
                 "/tmp/out",
             ],
-            &["--chain", "Mainnet", "change-validator-profile", "--abci-state-fln=state.rmp"],
+            &["--chain", "Mainnet", "change-validator-profile", "state.rmp"],
             &["--chain", "Mainnet", "approve-non-expiring-agent"],
         ];
         for args in cases {

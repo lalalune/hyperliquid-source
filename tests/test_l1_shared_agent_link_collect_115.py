@@ -35,26 +35,26 @@ class AgentLinkCollect115Tests(unittest.TestCase):
         row = report["functions"]["links"]
         original = (PACKET / "body.bin").read_bytes()
         replay(report, original)
-        body = bytearray(original)
-        # Observed PC-relative fields, in order, from the independent link.
-        for off, value in ((116, 0x2d38), (211, 0x48291), (387, 0x481e1), (590, 0x52ae)):
-            body[off:off + 4] = value.to_bytes(4, "little")
-        row["source_body_sha256"] = hashlib.sha256(body).hexdigest()
-        replay(report, bytes(body))
-        for i in range(len(body)):
-            body[i] ^= 1
-            with self.assertRaises(ValueError, msg=str(i)):
-                replay(report, bytes(body))
-            body[i] ^= 1
-        for field in row["relocations"]:
-            saved = field["target_va"]
-            field["target_va"] = "0x0"
+        for fields in ((0x2d38, 0x48291, 0x481e1, 0x52ae), (0x2ea8, 0x48411, 0x48361, 0x51fe)):
+            body = bytearray(original)
+            for off, value in zip((116, 211, 387, 590), fields):
+                body[off:off + 4] = value.to_bytes(4, "little")
+            row["source_body_sha256"] = hashlib.sha256(body).hexdigest()
+            replay(report, bytes(body))
+            for i in range(len(body)):
+                body[i] ^= 1
+                with self.assertRaises(ValueError, msg=str(i)):
+                    replay(report, bytes(body))
+                body[i] ^= 1
+            for field in row["relocations"]:
+                saved = field["target_va"]
+                field["target_va"] = "0x0"
+                with self.assertRaises(ValueError):
+                    replay(report, bytes(body))
+                field["target_va"] = saved
+            row["source_body_sha256"] = hashlib.sha256(original).hexdigest()
             with self.assertRaises(ValueError):
                 replay(report, bytes(body))
-            field["target_va"] = saved
-        row["source_body_sha256"] = hashlib.sha256(original).hexdigest()
-        with self.assertRaises(ValueError):
-            replay(report, bytes(body))
 
     def test_registered_once(self):
         hits = []

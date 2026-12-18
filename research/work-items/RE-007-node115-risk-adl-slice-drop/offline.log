@@ -1,0 +1,209 @@
+target a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+overlap check: []
+pinned caller 0x446c200 site 0x44713b0 callee 0x3d96a20
+command: cargo +1.95.0 rustc --offline --locked --release --lib --manifest-path /workspace/workers/risk-3916-b/src/node115-risk-adl-slice-drop/Cargo.toml --target-dir /tmp/risk-adl-build-qh3hx19z -- --emit=obj -C relocation-model=static
+   Compiling node115-risk-adl-slice-drop v0.0.0 (/workspace/workers/risk-3916-b/src/node115-risk-adl-slice-drop)
+    Finished `release` profile [optimized] target(s) in 0.05s
+command: cargo +1.95.0 rustc --offline --locked --release --lib --manifest-path /workspace/workers/risk-3916-b/src/node115-risk-adl-slice-drop/Cargo.toml --target-dir /tmp/risk-adl-build-bykfkud3 -- --emit=obj -C relocation-model=static
+   Compiling node115-risk-adl-slice-drop v0.0.0 (/workspace/workers/risk-3916-b/src/node115-risk-adl-slice-drop)
+    Finished `release` profile [optimized] target(s) in 0.05s
+rejected wrong callee : callee must be an exact FDE start
+rejected different FDE callee : exact call destination
+rejected opcode : non-relocation bytes
+rejected mask expansion : exact source RELA contract
+rejected truncated extent : whole source extent
+command: cargo +1.95.0 rustc --offline --locked --release --lib --manifest-path /tmp/risk-adl-negative-l2f6oapj/crate/Cargo.toml --target-dir /tmp/risk-adl-build-7u1it1nh -- --emit=obj -C relocation-model=static
+   Compiling node115-risk-adl-slice-drop v0.0.0 (/tmp/risk-adl-negative-l2f6oapj/crate)
+    Finished `release` profile [optimized] target(s) in 0.05s
+rejected source element stride: non-relocation bytes
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "compiler": "rustc 1.95.0 (59807616e 2026-04-14)",
+  "records": [
+    {
+      "id": "node115-risk-adl-slice-drop-3da3bd0",
+      "start": 64633808,
+      "end": 64633868,
+      "component": "risk",
+      "dependency": "rust-core",
+      "source_body_sha256": "998e2db50a791d30478e5ead2b2851515d9a0c6e707a1aefe53773cd03ba328a",
+      "target_body_sha256": "c50ae906069d384bd0c69f9cf7f8b1cb027d7ae055fb20926b9cc87739ebf130",
+      "relocations": [
+        {
+          "offset": 36,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "entry_drop",
+          "resolved": "0x3d96a20"
+        }
+      ],
+      "caller": {
+        "fde": "0x446c200",
+        "site": "0x44713b0"
+      },
+      "comparison": {
+        "bytes": 60,
+        "raw_equal_bytes": 56,
+        "relocation_bytes": 4,
+        "non_relocation_bytes": 56,
+        "equal_non_relocation_bytes": 56,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          36,
+          37,
+          38,
+          39
+        ],
+        "non_relocation_difference_offsets": []
+      }
+    }
+  ]
+}
+PASS: two clean builds; six negative controls; one exact-FDE-bound relocation; no first-party credit
+target a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+overlap check: ['node115-risk-adl-slice-drop-3da3bd0']
+pinned caller 0x446c200 site 0x44713b0 callee 0x3d96a20
+command: cargo +1.95.0 rustc --offline --locked --release --lib --manifest-path /workspace/workers/risk-3916-b/src/node115-risk-adl-slice-drop/Cargo.toml --target-dir /tmp/risk-adl-build-46vf499_ -- --emit=obj -C relocation-model=static
+   Compiling node115-risk-adl-slice-drop v0.0.0 (/workspace/workers/risk-3916-b/src/node115-risk-adl-slice-drop)
+    Finished `release` profile [optimized] target(s) in 0.06s
+command: cargo +1.95.0 rustc --offline --locked --release --lib --manifest-path /workspace/workers/risk-3916-b/src/node115-risk-adl-slice-drop/Cargo.toml --target-dir /tmp/risk-adl-build-bh2rqowz -- --emit=obj -C relocation-model=static
+   Compiling node115-risk-adl-slice-drop v0.0.0 (/workspace/workers/risk-3916-b/src/node115-risk-adl-slice-drop)
+    Finished `release` profile [optimized] target(s) in 0.05s
+rejected wrong callee : callee must be an exact FDE start
+rejected different FDE callee : exact call destination
+rejected opcode : non-relocation bytes
+rejected mask expansion : exact source RELA contract
+rejected truncated extent : whole source extent
+command: cargo +1.95.0 rustc --offline --locked --release --lib --manifest-path /tmp/risk-adl-negative-4qk6_epq/crate/Cargo.toml --target-dir /tmp/risk-adl-build-10tfr9pe -- --emit=obj -C relocation-model=static
+   Compiling node115-risk-adl-slice-drop v0.0.0 (/tmp/risk-adl-negative-4qk6_epq/crate)
+    Finished `release` profile [optimized] target(s) in 0.05s
+rejected source element stride: non-relocation bytes
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "compiler": "rustc 1.95.0 (59807616e 2026-04-14)",
+  "records": [
+    {
+      "id": "node115-risk-adl-slice-drop-3da3bd0",
+      "start": 64633808,
+      "end": 64633868,
+      "component": "risk",
+      "dependency": "rust-core",
+      "source_body_sha256": "998e2db50a791d30478e5ead2b2851515d9a0c6e707a1aefe53773cd03ba328a",
+      "target_body_sha256": "c50ae906069d384bd0c69f9cf7f8b1cb027d7ae055fb20926b9cc87739ebf130",
+      "relocations": [
+        {
+          "offset": 36,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "entry_drop",
+          "resolved": "0x3d96a20"
+        }
+      ],
+      "caller": {
+        "fde": "0x446c200",
+        "site": "0x44713b0"
+      },
+      "comparison": {
+        "bytes": 60,
+        "raw_equal_bytes": 56,
+        "relocation_bytes": 4,
+        "non_relocation_bytes": 56,
+        "equal_non_relocation_bytes": 56,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          36,
+          37,
+          38,
+          39
+        ],
+        "non_relocation_difference_offsets": []
+      }
+    }
+  ]
+}
+PASS: two clean builds; six negative controls; one exact-FDE-bound relocation; no first-party credit
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.00s
+     Running unittests src/lib.rs (src/node115-risk-adl-slice-drop/target/debug/deps/node115_risk_adl_slice_drop-71a691ee7690b4bd)
+
+running 1 test
+test tests::empty_and_three_elements_preserve_storage ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests node115_risk_adl_slice_drop
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+target a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+overlap check: ['node115-risk-adl-slice-drop-3da3bd0']
+pinned caller 0x446c200 site 0x44713b0 callee 0x3d96a20
+command: cargo +1.95.0 rustc --offline --locked --release --lib --manifest-path /workspace/workers/risk-3916-b/src/node115-risk-adl-slice-drop/Cargo.toml --target-dir /tmp/risk-adl-build-tug__msy -- --emit=obj -C relocation-model=static
+   Compiling node115-risk-adl-slice-drop v0.0.0 (/workspace/workers/risk-3916-b/src/node115-risk-adl-slice-drop)
+    Finished `release` profile [optimized] target(s) in 0.06s
+command: cargo +1.95.0 rustc --offline --locked --release --lib --manifest-path /workspace/workers/risk-3916-b/src/node115-risk-adl-slice-drop/Cargo.toml --target-dir /tmp/risk-adl-build-8300ymac -- --emit=obj -C relocation-model=static
+   Compiling node115-risk-adl-slice-drop v0.0.0 (/workspace/workers/risk-3916-b/src/node115-risk-adl-slice-drop)
+    Finished `release` profile [optimized] target(s) in 0.05s
+rejected wrong callee : callee must be an exact FDE start
+rejected different FDE callee : exact call destination
+rejected opcode : non-relocation bytes
+rejected mask expansion : exact source RELA contract
+rejected truncated extent : whole source extent
+command: cargo +1.95.0 rustc --offline --locked --release --lib --manifest-path /tmp/risk-adl-negative-uvqop00b/crate/Cargo.toml --target-dir /tmp/risk-adl-build-sezbizti -- --emit=obj -C relocation-model=static
+   Compiling node115-risk-adl-slice-drop v0.0.0 (/tmp/risk-adl-negative-uvqop00b/crate)
+    Finished `release` profile [optimized] target(s) in 0.05s
+rejected source element stride: non-relocation bytes
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "compiler": "rustc 1.95.0 (59807616e 2026-04-14)",
+  "records": [
+    {
+      "id": "node115-risk-adl-slice-drop-3da3bd0",
+      "start": 64633808,
+      "end": 64633868,
+      "component": "risk",
+      "dependency": "rust-core",
+      "source_offset": 0,
+      "source_body_sha256": "998e2db50a791d30478e5ead2b2851515d9a0c6e707a1aefe53773cd03ba328a",
+      "target_body_sha256": "c50ae906069d384bd0c69f9cf7f8b1cb027d7ae055fb20926b9cc87739ebf130",
+      "relocations": [
+        {
+          "offset": 36,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "entry_drop",
+          "resolved": "0x3d96a20"
+        }
+      ],
+      "caller": {
+        "fde": "0x446c200",
+        "site": "0x44713b0"
+      },
+      "comparison": {
+        "bytes": 60,
+        "raw_equal_bytes": 56,
+        "relocation_bytes": 4,
+        "non_relocation_bytes": 56,
+        "equal_non_relocation_bytes": 56,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          36,
+          37,
+          38,
+          39
+        ],
+        "non_relocation_difference_offsets": []
+      }
+    }
+  ]
+}
+PASS: two clean builds; six negative controls; one exact-FDE-bound relocation; no first-party credit
+overlap check: ['node115-risk-adl-slice-drop-3da3bd0']
+overlap check: ['node115-risk-adl-slice-drop-3da3bd0']

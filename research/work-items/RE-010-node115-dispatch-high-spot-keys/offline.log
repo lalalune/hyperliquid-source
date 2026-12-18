@@ -1,0 +1,236 @@
+Node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Static target inspection; only reconstructed Rust tests executed.
+
+$ python3 -B research/work-items/RE-010-node115-dispatch-high-spot-keys/verify.py --write
+   Compiling find-msvc-tools v0.1.18 (/workspace/workers/action-dispatch-high/src/node115-risk-spot-keyed-refresh/vendor/find-msvc-tools-0.1.18)
+   Compiling shlex v2.0.1 (/workspace/workers/action-dispatch-high/src/node115-consensus/vendor/shlex-2.0.1)
+   Compiling libc v0.2.191 (/workspace/workers/action-dispatch-high/src/net-utils/vendor/libc-0.2.191)
+   Compiling lookup v0.1.0 (/workspace/workers/action-dispatch-high/research/work-items/RE-010-node115-dispatch-low-spot-keys/lookup)
+   Compiling cc v1.14.0 (/workspace/workers/action-dispatch-high/src/node115-risk-spot-keyed-refresh/vendor/cc-1.14.0)
+   Compiling tikv-jemalloc-sys v0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7 (/workspace/workers/action-dispatch-high/src/node115-risk-spot-keyed-refresh/vendor/tikv-jemalloc-sys-0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7)
+   Compiling tikv-jemallocator v0.6.0 (/workspace/workers/action-dispatch-high/src/node115-risk-spot-keyed-refresh/vendor/tikv-jemallocator-0.6.0)
+warning: unexpected `cfg` condition value: `mipsel`
+  --> /workspace/workers/action-dispatch-high/src/node115-risk-spot-keyed-refresh/vendor/tikv-jemallocator-0.6.0/src/lib.rs:48:5
+   |
+48 |     target_arch = "mipsel",
+   |     ^^^^^^^^^^^^^^--------
+   |                   |
+   |                   help: there is a expected value with a similar name: `"mips64"`
+   |
+   = note: expected values for `target_arch` are: `aarch64`, `amdgpu`, `arm`, `arm64ec`, `avr`, `bpf`, `csky`, `hexagon`, `loongarch32`, `loongarch64`, `m68k`, `mips`, `mips32r6`, `mips64`, `mips64r6`, `msp430`, `nvptx64`, `powerpc`, `powerpc64`, `riscv32`, `riscv64`, `s390x`, `sparc`, `sparc64`, `wasm32`, `wasm64`, `x86`, `x86_64`, and `xtensa`
+   = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+   = note: `#[warn(unexpected_cfgs)]` on by default
+
+warning: unexpected `cfg` condition value: `powerpc64le`
+  --> /workspace/workers/action-dispatch-high/src/node115-risk-spot-keyed-refresh/vendor/tikv-jemallocator-0.6.0/src/lib.rs:57:5
+   |
+57 |     target_arch = "powerpc64le",
+   |     ^^^^^^^^^^^^^^-------------
+   |                   |
+   |                   help: there is a expected value with a similar name: `"powerpc64"`
+   |
+   = note: expected values for `target_arch` are: `aarch64`, `amdgpu`, `arm`, `arm64ec`, `avr`, `bpf`, `csky`, `hexagon`, `loongarch32`, `loongarch64`, `m68k`, `mips`, `mips32r6`, `mips64`, `mips64r6`, `msp430`, `nvptx64`, `powerpc`, `powerpc64`, `riscv32`, `riscv64`, `s390x`, `sparc`, `sparc64`, `wasm32`, `wasm64`, `x86`, `x86_64`, and `xtensa`
+   = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+warning: `tikv-jemallocator` (lib) generated 2 warnings
+   Compiling dispatch-high-spot-keys v0.1.0 (/workspace/workers/action-dispatch-high/research/work-items/RE-010-node115-dispatch-high-spot-keys)
+    Finished `release` profile [optimized] target(s) in 23.28s
+   Compiling find-msvc-tools v0.1.18 (/workspace/workers/action-dispatch-high/src/node115-risk-spot-keyed-refresh/vendor/find-msvc-tools-0.1.18)
+   Compiling shlex v2.0.1 (/workspace/workers/action-dispatch-high/src/node115-consensus/vendor/shlex-2.0.1)
+   Compiling libc v0.2.191 (/workspace/workers/action-dispatch-high/src/net-utils/vendor/libc-0.2.191)
+   Compiling lookup v0.1.0 (/workspace/workers/action-dispatch-high/research/work-items/RE-010-node115-dispatch-low-spot-keys/lookup)
+   Compiling cc v1.14.0 (/workspace/workers/action-dispatch-high/src/node115-risk-spot-keyed-refresh/vendor/cc-1.14.0)
+   Compiling tikv-jemalloc-sys v0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7 (/workspace/workers/action-dispatch-high/src/node115-risk-spot-keyed-refresh/vendor/tikv-jemalloc-sys-0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7)
+   Compiling tikv-jemallocator v0.6.0 (/workspace/workers/action-dispatch-high/src/node115-risk-spot-keyed-refresh/vendor/tikv-jemallocator-0.6.0)
+warning: unexpected `cfg` condition value: `mipsel`
+  --> /workspace/workers/action-dispatch-high/src/node115-risk-spot-keyed-refresh/vendor/tikv-jemallocator-0.6.0/src/lib.rs:48:5
+   |
+48 |     target_arch = "mipsel",
+   |     ^^^^^^^^^^^^^^--------
+   |                   |
+   |                   help: there is a expected value with a similar name: `"mips64"`
+   |
+   = note: expected values for `target_arch` are: `aarch64`, `amdgpu`, `arm`, `arm64ec`, `avr`, `bpf`, `csky`, `hexagon`, `loongarch32`, `loongarch64`, `m68k`, `mips`, `mips32r6`, `mips64`, `mips64r6`, `msp430`, `nvptx64`, `powerpc`, `powerpc64`, `riscv32`, `riscv64`, `s390x`, `sparc`, `sparc64`, `wasm32`, `wasm64`, `x86`, `x86_64`, and `xtensa`
+   = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+   = note: `#[warn(unexpected_cfgs)]` on by default
+
+warning: unexpected `cfg` condition value: `powerpc64le`
+  --> /workspace/workers/action-dispatch-high/src/node115-risk-spot-keyed-refresh/vendor/tikv-jemallocator-0.6.0/src/lib.rs:57:5
+   |
+57 |     target_arch = "powerpc64le",
+   |     ^^^^^^^^^^^^^^-------------
+   |                   |
+   |                   help: there is a expected value with a similar name: `"powerpc64"`
+   |
+   = note: expected values for `target_arch` are: `aarch64`, `amdgpu`, `arm`, `arm64ec`, `avr`, `bpf`, `csky`, `hexagon`, `loongarch32`, `loongarch64`, `m68k`, `mips`, `mips32r6`, `mips64`, `mips64r6`, `msp430`, `nvptx64`, `powerpc`, `powerpc64`, `riscv32`, `riscv64`, `s390x`, `sparc`, `sparc64`, `wasm32`, `wasm64`, `x86`, `x86_64`, and `xtensa`
+   = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+warning: `tikv-jemallocator` (lib) generated 2 warnings
+   Compiling dispatch-high-spot-keys v0.1.0 (/workspace/workers/action-dispatch-high/research/work-items/RE-010-node115-dispatch-high-spot-keys)
+    Finished `release` profile [optimized] target(s) in 31.02s
+Two fresh offline builds agree on the function, fields and callee hashes.
+RE-010-node115-dispatch-high-spot-keys a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+raw equal 230 / 246 non-relocation equal 226 / 226
+Rejected mutations: 504
+
+$ cargo +1.95.0 test --offline --locked --manifest-path research/work-items/RE-010-node115-dispatch-high-spot-keys/Cargo.toml (fresh empty CARGO_HOME and target directory)
+   Compiling find-msvc-tools v0.1.18 (/workspace/workers/action-dispatch-high/src/node115-risk-spot-keyed-refresh/vendor/find-msvc-tools-0.1.18)
+   Compiling shlex v2.0.1 (/workspace/workers/action-dispatch-high/src/node115-consensus/vendor/shlex-2.0.1)
+   Compiling libc v0.2.191 (/workspace/workers/action-dispatch-high/src/net-utils/vendor/libc-0.2.191)
+   Compiling lookup v0.1.0 (/workspace/workers/action-dispatch-high/research/work-items/RE-010-node115-dispatch-low-spot-keys/lookup)
+   Compiling cc v1.14.0 (/workspace/workers/action-dispatch-high/src/node115-risk-spot-keyed-refresh/vendor/cc-1.14.0)
+   Compiling tikv-jemalloc-sys v0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7 (/workspace/workers/action-dispatch-high/src/node115-risk-spot-keyed-refresh/vendor/tikv-jemalloc-sys-0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7)
+   Compiling tikv-jemallocator v0.6.0 (/workspace/workers/action-dispatch-high/src/node115-risk-spot-keyed-refresh/vendor/tikv-jemallocator-0.6.0)
+warning: unexpected `cfg` condition value: `mipsel`
+  --> /workspace/workers/action-dispatch-high/src/node115-risk-spot-keyed-refresh/vendor/tikv-jemallocator-0.6.0/src/lib.rs:48:5
+   |
+48 |     target_arch = "mipsel",
+   |     ^^^^^^^^^^^^^^--------
+   |                   |
+   |                   help: there is a expected value with a similar name: `"mips64"`
+   |
+   = note: expected values for `target_arch` are: `aarch64`, `amdgpu`, `arm`, `arm64ec`, `avr`, `bpf`, `csky`, `hexagon`, `loongarch32`, `loongarch64`, `m68k`, `mips`, `mips32r6`, `mips64`, `mips64r6`, `msp430`, `nvptx64`, `powerpc`, `powerpc64`, `riscv32`, `riscv64`, `s390x`, `sparc`, `sparc64`, `wasm32`, `wasm64`, `x86`, `x86_64`, and `xtensa`
+   = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+   = note: `#[warn(unexpected_cfgs)]` on by default
+
+warning: unexpected `cfg` condition value: `powerpc64le`
+  --> /workspace/workers/action-dispatch-high/src/node115-risk-spot-keyed-refresh/vendor/tikv-jemallocator-0.6.0/src/lib.rs:57:5
+   |
+57 |     target_arch = "powerpc64le",
+   |     ^^^^^^^^^^^^^^-------------
+   |                   |
+   |                   help: there is a expected value with a similar name: `"powerpc64"`
+   |
+   = note: expected values for `target_arch` are: `aarch64`, `amdgpu`, `arm`, `arm64ec`, `avr`, `bpf`, `csky`, `hexagon`, `loongarch32`, `loongarch64`, `m68k`, `mips`, `mips32r6`, `mips64`, `mips64r6`, `msp430`, `nvptx64`, `powerpc`, `powerpc64`, `riscv32`, `riscv64`, `s390x`, `sparc`, `sparc64`, `wasm32`, `wasm64`, `x86`, `x86_64`, and `xtensa`
+   = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+warning: `tikv-jemallocator` (lib) generated 2 warnings
+   Compiling dispatch-high-spot-keys v0.1.0 (/workspace/workers/action-dispatch-high/research/work-items/RE-010-node115-dispatch-high-spot-keys)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 30.51s
+     Running unittests main.rs (work/tmphvtps31z/target/debug/deps/spot_keys-1bd4e201b20d421d)
+
+running 3 tests
+test tests::layout_and_precedence ... ok
+test tests::owned_unknown_name ... ok
+test tests::token_only ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+$ python3 -B -m unittest -v tests.test_dispatch_high_spot_keys_115
+test_guards_and_tags (tests.test_dispatch_high_spot_keys_115.SpotKeys.test_guards_and_tags) ... ok
+test_partition_and_recording_layout (tests.test_dispatch_high_spot_keys_115.SpotKeys.test_partition_and_recording_layout) ... ok
+test_reject_substitutions (tests.test_dispatch_high_spot_keys_115.SpotKeys.test_reject_substitutions) ... ok
+test_replay (tests.test_dispatch_high_spot_keys_115.SpotKeys.test_replay) ... RE-010-node115-dispatch-high-spot-keys a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+raw equal 230 / 246 non-relocation equal 226 / 226
+Rejected mutations: 504
+ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 1.060s
+
+OK
+
+$ make reproduce
+python3 tools/reproduce.py
+SHA-256 OK: artifacts/keys/pub_key.asc
+SHA-256 OK: artifacts/node/115/hl-node
+SHA-256 OK: artifacts/node/115/hl-node.asc
+SHA-256 OK: artifacts/node/115/node_metadata.json
+SHA-256 OK: artifacts/visor/captured/hl-visor
+SHA-256 OK: artifacts/visor/captured/hl-visor.asc
+Valid signature: artifacts/node/115/hl-node
+Valid signature: artifacts/visor/captured/hl-visor
+Pinned upstream binary, signature and public key match.
+Reproduced hl-node-115 inventory.
+Reproduced hl-visor inventory.
+
+$ make verify
+python3 tools/artifacts.py verify
+SHA-256 OK: artifacts/keys/pub_key.asc
+SHA-256 OK: artifacts/node/115/hl-node
+SHA-256 OK: artifacts/node/115/hl-node.asc
+SHA-256 OK: artifacts/node/115/node_metadata.json
+SHA-256 OK: artifacts/visor/captured/hl-visor
+SHA-256 OK: artifacts/visor/captured/hl-visor.asc
+Valid signature: artifacts/node/115/hl-node
+Valid signature: artifacts/visor/captured/hl-visor
+Pinned upstream binary, signature and public key match.
+python3 tools/verify_imports.py
+Verified 39 imported files and all pinned source repositories.
+python3 tools/verify_packets.py
+Verified 11105 evidence-packet manifests and 82240 entries (2 grandfathered rows reference no committed file).
+
+$ make catalogue
+python3 tools/catalogue.py
+Catalogue and progress tables regenerated.
+
+$ make fde-index
+python3 tools/fde_extents.py --release 115
+{
+  "binary_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "cie_records": 3,
+  "cie_augmentations": {
+    "zPLR": 2,
+    "zR": 1
+  },
+  "fde_records": 135313,
+  "unwind_table_entries": 135313,
+  "fde_records_not_in_unwind_table": 0,
+  "unwind_start_differs_from_fde_start": 0,
+  "unique_fde_starts": 135313,
+  "duplicate_start": 0,
+  "zero_length": 0,
+  "starts_inside_earlier_extent": 0,
+  "extent_crosses_section_end": 0,
+  "end_equals_next_index_upper_bound": 8538,
+  "end_exceeds_next_index_upper_bound": 0,
+  "with_lsda": 52682,
+  "lsda_outside_gcc_except_table": 0,
+  "same_section_gaps": {
+    "int3_only_gaps": 126642,
+    "int3_only_bytes": 992570,
+    "other_bytes_gaps": 133,
+    "other_bytes_bytes": 65949
+  },
+  "executable_sections": {
+    ".text": {
+      "section_bytes": 83719936,
+      "fde_covered_bytes": 82661417,
+      "bytes_before_first_fde": 0,
+      "bytes_after_last_fde": 0
+    },
+    ".init": {
+      "section_bytes": 27,
+      "fde_covered_bytes": 0,
+      "bytes_before_first_fde": 27,
+      "bytes_after_last_fde": 0
+    },
+    ".fini": {
+      "section_bytes": 13,
+      "fde_covered_bytes": 0,
+      "bytes_before_first_fde": 13,
+      "bytes_after_last_fde": 0
+    },
+    ".plt": {
+      "section_bytes": 4464,
+      "fde_covered_bytes": 0,
+      "bytes_before_first_fde": 4464,
+      "bytes_after_last_fde": 0
+    }
+  },
+  "limitations": "An FDE extent is the unwind-described address range, not a validated function boundary. Split hot/cold parts get separate FDEs and code without unwind data has none. Gap classes are byte patterns only: other-byte gaps may hold NOP fill, data or code without FDEs. No component ownership or equivalence is established."
+}
+
+$ python3 -B -m unittest -v tests.test_abci_closure_115
+test_manifest_sha256 (tests.test_abci_closure_115.TestAbciClosure115.test_manifest_sha256) ... ok
+test_verify_self_test (tests.test_abci_closure_115.TestAbciClosure115.test_verify_self_test) ... ok
+
+----------------------------------------------------------------------
+Ran 2 tests in 0.424s
+
+OK
+
+$ python3 tools/byte_window_overlaps.py
+
+make test: full suite launched; first ABCI closure failure was a missing work/index/node-115-fde.tsv. make fde-index and its targeted rerun passed. Full 3397-file inventory still running at commit preparation; no full-suite pass claimed.

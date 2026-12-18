@@ -1,6 +1,6 @@
 command: python3 -B research/work-items/RE-008-node115-consensus-owner-corrections/verify.py --self-test
 ValueState 58 windows -> l1-shared
-UniqueKeyState 59 windows -> l1-shared
+UniqueKeyState 62 windows -> l1-shared
 VoteTrackerInner 32 windows -> l1-shared
 VoteTrackerItem 3 windows -> l1-shared
 NoVoter 3 windows -> l1-shared
@@ -9,11 +9,13 @@ Round 7 windows -> l1-shared
 RoundVisitor 3 windows -> l1-shared
 ConsensusTxHash 5 windows -> l1-shared
 HashSignatureTracker 4 windows -> abci
-windows 177 bytes 112125
+HardQuorumPolicy 3 windows -> l1-shared
+windows 183 bytes 117450
 type paths 8 caller chains 5
 errors [] registry mismatches []
 control type path rejected
 control chain edge rejected
 control chain source rejected
 control extent rejected
+control caller rejected
 control key rejected

@@ -60,3 +60,20 @@ python3 research/work-items/RE-007-node115-risk-function-inventory/verify.py   #
 
 Read the 87 functions called only by risk and file each as risk or as the library generic it is. Then compare the 89 confirmed functions
 that no window covers.
+
+## Call targets not yet covered (snapshot, registry at commit 6df1874449)
+
+[calltargets.py](calltargets.py) disassembles every registered risk window (877 windows, 518,358 B) and lists
+the functions they call (call/jmp rel32, call/jmp through a RELATIVE pointer slot) or whose address they take
+(lea rip-relative), when no registered node115 window covers that function. Result in
+[calltargets.tsv](calltargets.tsv) and [offline.log](offline.log):
+
+- 1,134 functions are referenced from risk windows; 99 of them (76,951 B) are not covered by any window.
+- By the owner table (context, not proof): serde_json 27 (26,326 B), unknown 17 (5,436 B), risk 15 (15,380 B),
+  rmp_serde 12 (6,970 B), alloc 7, exchange 5, assets 4, hashbrown 3, core 3, action-wire 2, dex-registry 2, indexmap 2.
+- The unknown ones are mostly drop glue (286 and 544 B) and 5 to 17 B thunks called from registered copies of risk decoders.
+- All 99 are already allocated to a swarm part list (3 to risk-lead, 3 to risk-p02, the rest to other lanes), so no target is orphaned.
+- The list is a snapshot and shrinks as other work registers windows; rerun the script for the current state.
+  The script checks one known edge (0x29f9d9f calls 0x24e5d00) and fails if the scan misses it.
+- Gate effect: none. The identity gate needs these targets closed or registered under their real owners;
+  this list says which ones are still open.

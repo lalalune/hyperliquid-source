@@ -1,0 +1,97 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "observation": {
+    "start": 81095952,
+    "end": 81097214,
+    "body_sha256": "c2192920b487e3baee7e03c19c5e66291aa21db784f336b605b682f5524bb925",
+    "checks": {
+      "81095982": "418b475085c07526",
+      "81095990": "410fb6474883f812776dbf060005000fa3c77363",
+      "81096099": "410fb6474883f8127693",
+      "81096836": "48837c241000750f4883bc2410010000060f86cf000000",
+      "81096884": "84c00f84ae000000"
+    },
+    "references": {
+      "81095975": [
+        "4c8b3d",
+        105777432,
+        105842368
+      ],
+      "81096085": [
+        "ff15",
+        105773552,
+        97025360
+      ],
+      "81096864": [
+        "ff15",
+        105777552,
+        23238288
+      ],
+      "81096878": [
+        "ff15",
+        105775112,
+        22335040
+      ],
+      "81097060": [
+        "ff15",
+        105777944,
+        22065936
+      ]
+    }
+  },
+  "rejected_mutations": 120,
+  "build": {
+    "command": [
+      "rustc",
+      "+1.95.0",
+      "--edition=2021",
+      "-Copt-level=3",
+      "-Clto=thin",
+      "-Coverflow-checks=true",
+      "-Clink-arg=-Wl,--emit-relocs",
+      "model.rs",
+      "-o",
+      "model"
+    ],
+    "compiler": "rustc 1.95.0 (59807616e 2026-04-14)",
+    "identical_builds": 2,
+    "elf_sha256": "6f35646392755475e2eacb53c9b850f771e1207c24b78b7283f629a9d5b0a879",
+    "vectors": 12800
+  },
+  "registered_windows": 0
+}
+
+test_all_byte_modes_and_unsigned_threshold (tests.test_node115_runtime_low_firewall_gates.FirewallGates.test_all_byte_modes_and_unsigned_threshold) ... ok
+test_boundary_and_branch_corruption (tests.test_node115_runtime_low_firewall_gates.FirewallGates.test_boundary_and_branch_corruption) ... ok
+test_native_boundaries_and_mutations (tests.test_node115_runtime_low_firewall_gates.FirewallGates.test_native_boundaries_and_mutations) ... ok
+test_redirected_callee (tests.test_node115_runtime_low_firewall_gates.FirewallGates.test_redirected_callee) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.326s
+
+OK
+
+Repository checks at 06873047c6 plus this packet:
+$ make verify catalogue-check
+python3 tools/artifacts.py verify
+SHA-256 OK: artifacts/keys/pub_key.asc
+SHA-256 OK: artifacts/node/115/hl-node
+SHA-256 OK: artifacts/node/115/hl-node.asc
+SHA-256 OK: artifacts/node/115/node_metadata.json
+SHA-256 OK: artifacts/visor/captured/hl-visor
+SHA-256 OK: artifacts/visor/captured/hl-visor.asc
+Valid signature: artifacts/node/115/hl-node
+Valid signature: artifacts/visor/captured/hl-visor
+Pinned upstream binary, signature and public key match.
+python3 tools/verify_imports.py
+Verified 39 imported files and all pinned source repositories.
+python3 tools/verify_packets.py
+Verified 11245 evidence-packet manifests and 83874 entries (2 grandfathered rows reference no committed file).
+python3 tools/catalogue.py --check
+Catalogue and progress tables match pinned inputs.
+
+$ python3 tools/byte_window_overlaps.py
+Exit 0; no output. No new windows or evidence-index entries.
+
+$ make verify test catalogue-check
+Verify passed. Test interrupted during file 19/3444, test_abci_context_result115.py; exit 2. Full suite incomplete. Catalogue check passed separately above.

@@ -1,0 +1,23 @@
+PASS two independent rustc 1.95.0 builds; unresolved helper, no placed operands
+REJECT compiled variant wrong_flags_width: 104 B
+REJECT compiled variant changed_cumulative: 109 B
+REJECT compiled variant discard_present: 17 B
+PASS full FDE 0x2316480..0x23164ea: 106 B, 104 raw equal, 0 non-relocation diffs
+PASS 106 corruptions rejected; one symbol -> one destination; no literals or jump tables
+No captured code executed; helper implementation and whole-component identity remain open
+   Compiling node115-optional-receipt v0.1.0 (/workspace/agent-2/research/work-items/RE-011-i3922-slicec-optional-receipt/harness)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.20s
+     Running unittests src/lib.rs (work/agent2-slicec/receipt-cargo/debug/deps/node115_optional_receipt-b8b506be557476b0)
+
+running 2 tests
+test tests::absent_does_not_clone ... ok
+test tests::populated_preserves_scalars_and_owns_logs ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests node115_optional_receipt
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+

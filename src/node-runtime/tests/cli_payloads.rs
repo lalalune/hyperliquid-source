@@ -99,12 +99,45 @@ fn fields(cmd: Command) -> Value {
     }
 }
 
+/// Required values in declaration order. The vectors name every value by its
+/// clap id (`--in-fln=from`); node #115 takes these positionally
+/// (RE-012-node115-cli-structopt-derive), so each one is passed as a bare value.
+fn positional(command: &str) -> &'static [&'static str] {
+    match command {
+        "translate-abci-state" => &["in-fln", "out-fln"],
+        "send-signed-action" => &["action"],
+        "check-reachability" | "change-validator-profile" => &["abci-state-fln"],
+        "compute-referrer-states" | "compute-l4-snapshots" => &["abci-state-fln", "out-fln"],
+        "delegate" => &["validator", "wei"],
+        "staking-deposit" | "staking-withdrawal" => &["wei"],
+        "send-slack-alert" => &["msg"],
+        _ => &[],
+    }
+}
+
 #[test]
 fn command_fields_and_first_failure_follow_the_extractor() {
     assert_eq!(VECTORS.lines().count(), 385);
     for line in VECTORS.lines() {
-        let (mut args, expected): (Vec<String>, Value) = serde_json::from_str(line).unwrap();
-        args.insert(0, "--chain=Local".into());
+        let (named, expected): (Vec<String>, Value) = serde_json::from_str(line).unwrap();
+        let required = positional(&named[0]);
+        let mut args = vec!["--chain=Local".to_string()];
+        let mut values = Vec::new();
+        for arg in &named {
+            let value = arg.strip_prefix("--").and_then(|a| a.split_once('='))
+                .filter(|(name, _)| required.contains(name));
+            match value {
+                Some((_, value)) => values.push(value.to_string()),
+                None => args.push(arg.clone()),
+            }
+        }
+        // A value such as "-1" can only follow the "--" terminator.
+        if values.iter().any(|v| v.starts_with('-') && v != "-") {
+            args.push("--".into());
+        }
+        args.extend(values);
+        // Positionals fill in order, so the first absent one is the next in line.
+        let given = named.iter().filter(|a| required.iter().any(|n| a.starts_with(&format!("--{n}=")))).count();
         let parsed = parse_args(&args);
         if let Some(kind) = expected[0].as_str() {
             let NodeError::Cli(message) = parsed.unwrap_err() else {
@@ -112,7 +145,10 @@ fn command_fields_and_first_failure_follow_the_extractor() {
             };
             let key = expected[1].as_str().unwrap();
             match kind {
-                "missing" => assert_eq!(message, format!("missing required option --{key}")),
+                "missing" => {
+                    assert!(required.contains(&key), "{line}");
+                    assert_eq!(message, format!("missing required argument <{}>", required[given]));
+                }
                 "invalid" => match key {
                     "node-ip" => assert_eq!(message, "NodeIpParseError"),
                     "replica-cmds-style" => assert!(message.starts_with("Matching variant not found for --replica-cmds-style:")),
@@ -129,23 +165,23 @@ fn command_fields_and_first_failure_follow_the_extractor() {
 #[test]
 fn foreign_options_cannot_change_a_command_payload() {
     for (command, option) in [
-        ("send-signed-action", "--wei=9"),
+        ("send-signed-action", "9"),
         ("send-signed-action", "--staking-withdrawal"),
         ("send-signed-action", "--undelegate"),
-        ("send-signed-action", "--msg=hello"),
+        ("send-signed-action", "hello"),
         ("approve-non-expiring-agent", "--max"),
         ("print-address", "--signer=bad"),
         ("run-validator", "--write-unknown=false"),
         ("run-non-validator", "--unjailed"),
         ("staking-withdrawal", "--undelegate"),
-        ("check-reachability", "--out-fln=other"),
+        ("check-reachability", "other"),
         ("change-validator-profile", "--name"),
     ] {
         let mut args = vec!["--chain=Local", command];
         match command {
-            "send-signed-action" => args.push("--action={}"),
-            "staking-withdrawal" => args.push("--wei=1"),
-            "check-reachability" | "change-validator-profile" => args.push("--abci-state-fln=a"),
+            "send-signed-action" => args.push("{}"),
+            "staking-withdrawal" => args.push("1"),
+            "check-reachability" | "change-validator-profile" => args.push("a"),
             _ => {}
         }
         assert!(parse_args(&args).is_ok());

@@ -1,0 +1,845 @@
+RE-001 #3914; target #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Static parsing and compilation only.
+
+$ python3 -B research/work-items/RE-001-node115-l1shared-low-expiry-unwind/verify.py
+offline build complete; --emit-relocs
+offline build complete; --emit-relocs
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 804 bytes; 152/160 instructions equal; 8 register swaps
+CIE and CFA equal; LSDA differs at 3 fields across 2 of 6 call-site rows
+mutations rejected: 170 ; no registration
+
+$ python3 -B -m unittest discover -s tests -p test_l1shared_low_expiry_unwind_115.py -v
+test_binary_lsda_corruption (test_l1shared_low_expiry_unwind_115.ExpiryUnwindTests.test_binary_lsda_corruption) ... ok
+test_controls (test_l1shared_low_expiry_unwind_115.ExpiryUnwindTests.test_controls) ... ok
+test_target_and_source_pins (test_l1shared_low_expiry_unwind_115.ExpiryUnwindTests.test_target_and_source_pins) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.379s
+
+OK
+
+$ python3 tools/byte_window_overlaps.py
+
+$ make verify (exit 0)
+python3 tools/artifacts.py verify
+SHA-256 OK: artifacts/keys/pub_key.asc
+SHA-256 OK: artifacts/node/115/hl-node
+SHA-256 OK: artifacts/node/115/hl-node.asc
+SHA-256 OK: artifacts/node/115/node_metadata.json
+SHA-256 OK: artifacts/visor/captured/hl-visor
+SHA-256 OK: artifacts/visor/captured/hl-visor.asc
+Valid signature: artifacts/node/115/hl-node
+Valid signature: artifacts/visor/captured/hl-visor
+Pinned upstream binary, signature and public key match.
+python3 tools/verify_imports.py
+Verified 39 imported files and all pinned source repositories.
+python3 tools/verify_packets.py
+Verified 11278 evidence-packet manifests and 84220 entries (2 grandfathered rows reference no committed file).
+
+$ timeout 120 make test (exit 124; incomplete at file 49/3469)
+python3 tools/run_tests.py
+
+[1/3469] test_abci_alt_decode_elem_slice_drop_115.py
+test_body_bindings_census_controls_and_registry (test_abci_alt_decode_elem_slice_drop_115.AbciAltDecodeElemSliceDrop115.test_body_bindings_census_controls_and_registry) ... ok
+
+----------------------------------------------------------------------
+Ran 1 test in 1.801s
+
+OK
+
+[2/3469] test_abci_apply_block_guards_115.py
+test_all_four_negative_controls_are_rejected (test_abci_apply_block_guards_115.AbciApplyBlockGuards115Tests.test_all_four_negative_controls_are_rejected) ... ok
+test_committed_records_verify_against_node115 (test_abci_apply_block_guards_115.AbciApplyBlockGuards115Tests.test_committed_records_verify_against_node115) ... ok
+test_records_match_deterministic_builder (test_abci_apply_block_guards_115.AbciApplyBlockGuards115Tests.test_records_match_deterministic_builder) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.435s
+
+OK
+
+[3/3469] test_abci_atomic_ptc_rmp_serialize_115.py
+test_bodies_bindings_census_controls_and_registry (test_abci_atomic_ptc_rmp_serialize_115.AbciAtomicPtcRmpSerialize115.test_bodies_bindings_census_controls_and_registry) ... ok
+
+----------------------------------------------------------------------
+Ran 1 test in 1.677s
+
+OK
+
+[4/3469] test_abci_batch_fold_115.py
+test_body_matches_target_and_rejects_corruption (test_abci_batch_fold_115.AbciBatchFold115.test_body_matches_target_and_rejects_corruption) ... ok
+test_called_once_by_the_compact_runner (test_abci_batch_fold_115.AbciBatchFold115.test_called_once_by_the_compact_runner) ... ok
+test_controls_are_rejected (test_abci_batch_fold_115.AbciBatchFold115.test_controls_are_rejected) ... ok
+test_every_relocation_destination (test_abci_batch_fold_115.AbciBatchFold115.test_every_relocation_destination) ... ok
+test_probe_sources_are_the_recorded_ones (test_abci_batch_fold_115.AbciBatchFold115.test_probe_sources_are_the_recorded_ones) ... ok
+test_window_is_disjoint_and_first_party (test_abci_batch_fold_115.AbciBatchFold115.test_window_is_disjoint_and_first_party) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 2.202s
+
+OK
+
+[5/3469] test_abci_batch_placement_115.py
+test_complete_replay_and_prior_compiler_objects (test_abci_batch_placement_115.BatchPlacement.test_complete_replay_and_prior_compiler_objects) ... ok
+test_reject_bad_extent_and_relocation_shapes (test_abci_batch_placement_115.BatchPlacement.test_reject_bad_extent_and_relocation_shapes) ... ok
+test_wrong_collector_and_all_masked_field_changes_fail_raw (test_abci_batch_placement_115.BatchPlacement.test_wrong_collector_and_all_masked_field_changes_fail_raw) ... ok
+test_zeroed_bodies_still_predict_all_fields (test_abci_batch_placement_115.BatchPlacement.test_zeroed_bodies_still_predict_all_fields) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 2.849s
+
+OK
+
+[6/3469] test_abci_batch_runner_115.py
+test_bodies_match_target_and_reject_corruption (test_abci_batch_runner_115.AbciBatchRunner115.test_bodies_match_target_and_reject_corruption) ... ok
+test_constants_are_read_and_equal_target (test_abci_batch_runner_115.AbciBatchRunner115.test_constants_are_read_and_equal_target) ... ok
+test_controls_are_rejected (test_abci_batch_runner_115.AbciBatchRunner115.test_controls_are_rejected) ... ok
+test_every_relocation_destination (test_abci_batch_runner_115.AbciBatchRunner115.test_every_relocation_destination) ... ok
+test_only_the_second_runner_calls_the_histogram (test_abci_batch_runner_115.AbciBatchRunner115.test_only_the_second_runner_calls_the_histogram) ... ok
+test_windows_are_disjoint_and_dependency_tagged (test_abci_batch_runner_115.AbciBatchRunner115.test_windows_are_disjoint_and_dependency_tagged) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 2.215s
+
+OK
+
+[7/3469] test_abci_batch_runner_parallel_115.py
+test_a_source_body_takes_credit_for_one_set_of_destinations (test_abci_batch_runner_parallel_115.AbciBatchRunnerParallel115.test_a_source_body_takes_credit_for_one_set_of_destinations) ... ok
+test_bodies_match_target_and_reject_corruption (test_abci_batch_runner_parallel_115.AbciBatchRunnerParallel115.test_bodies_match_target_and_reject_corruption) ... ok
+test_controls_are_rejected (test_abci_batch_runner_parallel_115.AbciBatchRunnerParallel115.test_controls_are_rejected) ... ok
+test_every_relocation_destination (test_abci_batch_runner_parallel_115.AbciBatchRunnerParallel115.test_every_relocation_destination) ... ok
+test_one_symbol_for_each_destination (test_abci_batch_runner_parallel_115.AbciBatchRunnerParallel115.test_one_symbol_for_each_destination) ... ok
+test_runner_is_called_once_and_calls_no_histogram (test_abci_batch_runner_parallel_115.AbciBatchRunnerParallel115.test_runner_is_called_once_and_calls_no_histogram) ... ok
+test_source_is_the_committed_probe_of_the_first_two_runners (test_abci_batch_runner_parallel_115.AbciBatchRunnerParallel115.test_source_is_the_committed_probe_of_the_first_two_runners) ... ok
+test_windows_are_disjoint_and_only_the_runner_is_first_party (test_abci_batch_runner_parallel_115.AbciBatchRunnerParallel115.test_windows_are_disjoint_and_only_the_runner_is_first_party) ... ok
+
+----------------------------------------------------------------------
+Ran 8 tests in 3.385s
+
+OK
+
+[8/3469] test_abci_behavior_emulation_115.py
+test_live_emulation_and_corruption_controls (test_abci_behavior_emulation_115.AbciBehaviorEmulation115Test.test_live_emulation_and_corruption_controls) ... ok
+test_manifest_sha256 (test_abci_behavior_emulation_115.AbciBehaviorEmulation115Test.test_manifest_sha256) ... ok
+test_offline_rust_differential_suite (test_abci_behavior_emulation_115.AbciBehaviorEmulation115Test.test_offline_rust_differential_suite) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 4.858s
+
+OK
+
+[9/3469] test_abci_binary_context115.py
+test_changed_branch_is_rejected (test_abci_binary_context115.BinaryContextTests.test_changed_branch_is_rejected) ... ok
+test_changed_fde_body_is_rejected_even_with_new_input_hash (test_abci_binary_context115.BinaryContextTests.test_changed_fde_body_is_rejected_even_with_new_input_hash) ... ok
+test_changed_operand_is_rejected (test_abci_binary_context115.BinaryContextTests.test_changed_operand_is_rejected) ... ok
+test_changed_window_is_rejected (test_abci_binary_context115.BinaryContextTests.test_changed_window_is_rejected) ... ok
+test_copy_symbol_name_is_checked (test_abci_binary_context115.BinaryContextTests.test_copy_symbol_name_is_checked) ... ok
+test_digest_failure_creates_no_output (test_abci_binary_context115.BinaryContextTests.test_digest_failure_creates_no_output) ... ok
+test_duplicate_and_wrong_relocations_are_rejected (test_abci_binary_context115.BinaryContextTests.test_duplicate_and_wrong_relocations_are_rejected) ... ok
+test_file_backed_range_controls (test_abci_binary_context115.BinaryContextTests.test_file_backed_range_controls) ... ok
+test_full_extraction_selected_metrics (test_abci_binary_context115.BinaryContextTests.test_full_extraction_selected_metrics) ... ok
+test_historical_digest_is_mandatory (test_abci_binary_context115.BinaryContextTests.test_historical_digest_is_mandatory) ... ok
+test_layout_identity_and_negative_controls (test_abci_binary_context115.BinaryContextTests.test_layout_identity_and_negative_controls) ... ok
+test_location_line_corruption_is_rejected (test_abci_binary_context115.BinaryContextTests.test_location_line_corruption_is_rejected) ... ok
+test_missing_field_routes_and_corruption_controls (test_abci_binary_context115.BinaryContextTests.test_missing_field_routes_and_corruption_controls) ... ok
+test_name_aliases_and_all_selected_fields (test_abci_binary_context115.BinaryContextTests.test_name_aliases_and_all_selected_fields) ... ok
+test_name_sections_are_unique_and_file_backed (test_abci_binary_context115.BinaryContextTests.test_name_sections_are_unique_and_file_backed) ... ok
+test_numeric_key_clamps_and_table_boundaries (test_abci_binary_context115.BinaryContextTests.test_numeric_key_clamps_and_table_boundaries) ... ok
+test_real_digest_and_wrong_digest (test_abci_binary_context115.BinaryContextTests.test_real_digest_and_wrong_digest) ... ok
+test_real_dispatch_targets (test_abci_binary_context115.BinaryContextTests.test_real_dispatch_targets) ... ok
+test_scalar_boundaries_and_sign (test_abci_binary_context115.BinaryContextTests.test_scalar_boundaries_and_sign) ... ok
+test_scalar_invalid_inputs_are_rejected (test_abci_binary_context115.BinaryContextTests.test_scalar_invalid_inputs_are_rejected) ... ok
+test_scalar_short_payload_at_every_width (test_abci_binary_context115.BinaryContextTests.test_scalar_short_payload_at_every_width) ... ok
+test_selected_locus_key_arm (test_abci_binary_context115.BinaryContextTests.test_selected_locus_key_arm) ... ok
+test_selector_changed_table_changes_classification (test_abci_binary_context115.BinaryContextTests.test_selector_changed_table_changes_classification) ... ok
+test_selector_rejects_corrupt_opcode (test_abci_binary_context115.BinaryContextTests.test_selector_rejects_corrupt_opcode) ... ok
+test_sequence_count_checks_and_corruption_controls (test_abci_binary_context115.BinaryContextTests.test_sequence_count_checks_and_corruption_controls) ... ok
+test_thirteen_field_guards_and_boundary_controls (test_abci_binary_context115.BinaryContextTests.test_thirteen_field_guards_and_boundary_controls) ... ok
+test_unknown_empty_and_truncated_names (test_abci_binary_context115.BinaryContextTests.test_unknown_empty_and_truncated_names) ... ok
+
+----------------------------------------------------------------------
+Ran 27 tests in 6.760s
+
+OK
+
+[10/3469] test_abci_blake3_root_115.py
+test_all_five_negative_controls_are_rejected (test_abci_blake3_root_115.AbciBlake3Root115Tests.test_all_five_negative_controls_are_rejected) ... ok
+test_committed_records_verify_against_node115 (test_abci_blake3_root_115.AbciBlake3Root115Tests.test_committed_records_verify_against_node115) ... ok
+test_records_match_deterministic_builder (test_abci_blake3_root_115.AbciBlake3Root115Tests.test_records_match_deterministic_builder) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.500s
+
+OK
+
+[11/3469] test_abci_block_root115.py
+test_begin_word_comparison_signedness_and_boundaries (test_abci_block_root115.StaticPathTest.test_begin_word_comparison_signedness_and_boundaries) ... ok
+test_capture_layout_and_group (test_abci_block_root115.StaticPathTest.test_capture_layout_and_group) ... ok
+test_capture_opcode_and_duplicate_slot_are_rejected (test_abci_block_root115.StaticPathTest.test_capture_opcode_and_duplicate_slot_are_rejected) ... ok
+test_constants_and_changed_instructions (test_abci_block_root115.StaticPathTest.test_constants_and_changed_instructions) ... ok
+test_corrupted_binary_hash_is_rejected (test_abci_block_root115.StaticPathTest.test_corrupted_binary_hash_is_rejected) ... ok
+test_descriptor_sources_and_vtable_entries (test_abci_block_root115.StaticPathTest.test_descriptor_sources_and_vtable_entries) ... ok
+test_digest_and_fde_index (test_abci_block_root115.StaticPathTest.test_digest_and_fde_index) ... ok
+test_each_pinned_window_rejects_a_changed_byte (test_abci_block_root115.StaticPathTest.test_each_pinned_window_rejects_a_changed_byte) ... ok
+test_entry_to_begin_to_selector_conditions (test_abci_block_root115.StaticPathTest.test_entry_to_begin_to_selector_conditions) ... ok
+test_invalid_and_non_file_backed_ranges (test_abci_block_root115.StaticPathTest.test_invalid_and_non_file_backed_ranges) ... ok
+test_invalid_descriptor_alignment_rejected (test_abci_block_root115.StaticPathTest.test_invalid_descriptor_alignment_rejected) ... ok
+test_invalid_descriptor_stream_and_wrong_capture_rejected (test_abci_block_root115.StaticPathTest.test_invalid_descriptor_stream_and_wrong_capture_rejected) ... ok
+test_item_state_counter_paths_and_corruption (test_abci_block_root115.StaticPathTest.test_item_state_counter_paths_and_corruption) ... ok
+test_leaf_preimage_exact_and_invalid_lengths (test_abci_block_root115.StaticPathTest.test_leaf_preimage_exact_and_invalid_lengths) ... ok
+test_missing_duplicate_and_non_relative_relocations_rejected (test_abci_block_root115.StaticPathTest.test_missing_duplicate_and_non_relative_relocations_rejected) ... ok
+test_missing_or_wrong_input_produces_no_output (test_abci_block_root115.StaticPathTest.test_missing_or_wrong_input_produces_no_output) ... ok
+test_overlapping_or_missing_fde_is_rejected (test_abci_block_root115.StaticPathTest.test_overlapping_or_missing_fde_is_rejected) ... ok
+test_periodic_test_matches_modulo_at_boundaries (test_abci_block_root115.StaticPathTest.test_periodic_test_matches_modulo_at_boundaries) ... ok
+test_result_flag_raw_bits_and_corruption (test_abci_block_root115.StaticPathTest.test_result_flag_raw_bits_and_corruption) ... ok
+test_selector_branch_order_and_division (test_abci_block_root115.StaticPathTest.test_selector_branch_order_and_division) ... ok
+test_selector_other_tags_and_leaf_extremes (test_abci_block_root115.StaticPathTest.test_selector_other_tags_and_leaf_extremes) ... ok
+test_source_locations_and_corruption (test_abci_block_root115.StaticPathTest.test_source_locations_and_corruption) ... ok
+test_transfer_targets_and_corrupt_opcode (test_abci_block_root115.StaticPathTest.test_transfer_targets_and_corrupt_opcode) ... ok
+test_upper_state_and_result_projection_and_corruption (test_abci_block_root115.StaticPathTest.test_upper_state_and_result_projection_and_corruption) ... ok
+
+----------------------------------------------------------------------
+Ran 24 tests in 0.871s
+
+OK
+
+[12/3469] test_abci_box_layouts_115.py
+test_box_size_rejected (test_abci_box_layouts_115.AbciBoxLayoutsTests.test_box_size_rejected) ... ok
+test_committed_packet_matches (test_abci_box_layouts_115.AbciBoxLayoutsTests.test_committed_packet_matches) ... ok
+test_dispatcher_exception_rejected (test_abci_box_layouts_115.AbciBoxLayoutsTests.test_dispatcher_exception_rejected) ... ok
+test_insert_length_rejected (test_abci_box_layouts_115.AbciBoxLayoutsTests.test_insert_length_rejected) ... ok
+test_insert_offset_rejected (test_abci_box_layouts_115.AbciBoxLayoutsTests.test_insert_offset_rejected) ... ok
+test_old_box_free_rejected (test_abci_box_layouts_115.AbciBoxLayoutsTests.test_old_box_free_rejected) ... ok
+test_pairs (test_abci_box_layouts_115.AbciBoxLayoutsTests.test_pairs) ... ok
+test_setter_call_rejected (test_abci_box_layouts_115.AbciBoxLayoutsTests.test_setter_call_rejected) ... ok
+test_sibling_setter_offset_rejected (test_abci_box_layouts_115.AbciBoxLayoutsTests.test_sibling_setter_offset_rejected) ... ok
+test_step_shift_rejected (test_abci_box_layouts_115.AbciBoxLayoutsTests.test_step_shift_rejected) ... ok
+
+----------------------------------------------------------------------
+Ran 10 tests in 4.480s
+
+OK
+shifted offsets 110, range ['0x7c0', '0x42af']
+
+[13/3469] test_abci_bucket_guard_rmp_serialize_115.py
+test_body_bindings_census_controls_and_registry (test_abci_bucket_guard_rmp_serialize_115.AbciBucketGuardRmpSerialize115.test_body_bindings_census_controls_and_registry) ... ok
+
+----------------------------------------------------------------------
+Ran 1 test in 1.691s
+
+OK
+
+[14/3469] test_abci_cancel_state115.py
+test_authenticated_target_and_bad_digest (test_abci_cancel_state115.ScheduledCancelStudy.test_authenticated_target_and_bad_digest) ... ok
+test_clone_allocation_and_node_boundaries (test_abci_cancel_state115.ScheduledCancelStudy.test_clone_allocation_and_node_boundaries) ... ok
+test_clone_representation_guards (test_abci_cancel_state115.ScheduledCancelStudy.test_clone_representation_guards) ... ok
+test_copy_projection_and_outside_controls (test_abci_cancel_state115.ScheduledCancelStudy.test_copy_projection_and_outside_controls) ... ok
+test_corrupt_instruction_rejected_even_with_digest_updated (test_abci_cancel_state115.ScheduledCancelStudy.test_corrupt_instruction_rejected_even_with_digest_updated) ... ok
+test_corrupt_real_descriptor_relocation_with_digest_updated (test_abci_cancel_state115.ScheduledCancelStudy.test_corrupt_real_descriptor_relocation_with_digest_updated) ... ok
+test_generated_evidence_and_layout (test_abci_cancel_state115.ScheduledCancelStudy.test_generated_evidence_and_layout) ... ok
+test_invalid_input_does_not_create_output (test_abci_cancel_state115.ScheduledCancelStudy.test_invalid_input_does_not_create_output) ... ok
+test_json_table_integrity_and_bounds (test_abci_cancel_state115.ScheduledCancelStudy.test_json_table_integrity_and_bounds) ... ok
+test_location_pointer_and_records (test_abci_cancel_state115.ScheduledCancelStudy.test_location_pointer_and_records) ... ok
+test_marker_dispatch_boundaries (test_abci_cancel_state115.ScheduledCancelStudy.test_marker_dispatch_boundaries) ... ok
+test_memcmp_import_binding_and_bad_symbols (test_abci_cancel_state115.ScheduledCancelStudy.test_memcmp_import_binding_and_bad_symbols) ... ok
+test_relative_relocation_validation (test_abci_cancel_state115.ScheduledCancelStudy.test_relative_relocation_validation) ... ok
+test_scope_marks_previously_owned_context (test_abci_cancel_state115.ScheduledCancelStudy.test_scope_marks_previously_owned_context) ... ok
+test_seen_flags_are_independent_of_default_values (test_abci_cancel_state115.ScheduledCancelStudy.test_seen_flags_are_independent_of_default_values) ... ok
+test_selected_fde_ranges_and_uniqueness (test_abci_cancel_state115.ScheduledCancelStudy.test_selected_fde_ranges_and_uniqueness) ... ok
+test_selected_file_mapping_rejects_nobits_overlap_and_range (test_abci_cancel_state115.ScheduledCancelStudy.test_selected_file_mapping_rejects_nobits_overlap_and_range) ... ok
+test_sort_and_duplicate_boundaries (test_abci_cancel_state115.ScheduledCancelStudy.test_sort_and_duplicate_boundaries) ... ok
+test_window_and_transfer_negative_controls (test_abci_cancel_state115.ScheduledCancelStudy.test_window_and_transfer_negative_controls) ... ok
+test_writer_predicates_and_omission (test_abci_cancel_state115.ScheduledCancelStudy.test_writer_predicates_and_omission) ... ok
+
+----------------------------------------------------------------------
+Ran 20 tests in 2.749s
+
+OK
+
+[15/3469] test_abci_closure_115.py
+test_manifest_sha256 (test_abci_closure_115.TestAbciClosure115.test_manifest_sha256) ... ok
+test_verify_self_test (test_abci_closure_115.TestAbciClosure115.test_verify_self_test) ... ok
+
+----------------------------------------------------------------------
+Ran 2 tests in 0.542s
+
+OK
+
+[16/3469] test_abci_compact_checkpoint_values_115.py
+test_flag_marker_and_input_register (test_abci_compact_checkpoint_values_115.CompactValues.test_flag_marker_and_input_register) ... ok
+test_swapped_chain_tags (test_abci_compact_checkpoint_values_115.CompactValues.test_swapped_chain_tags) ... ok
+test_verify (test_abci_compact_checkpoint_values_115.CompactValues.test_verify) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.549s
+
+OK
+
+[17/3469] test_abci_compact_root115.py
+test_apply_result_to_second_owner_slot_and_corruption (test_abci_compact_root115.CompactRootEvidenceTests.test_apply_result_to_second_owner_slot_and_corruption) ... ok
+test_bad_transfer_opcode_rejected (test_abci_compact_root115.CompactRootEvidenceTests.test_bad_transfer_opcode_rejected) ... ok
+test_capture_offsets_and_key_indices (test_abci_compact_root115.CompactRootEvidenceTests.test_capture_offsets_and_key_indices) ... ok
+test_capture_opcode_truncation_and_slot_corruption (test_abci_compact_root115.CompactRootEvidenceTests.test_capture_opcode_truncation_and_slot_corruption) ... ok
+test_context_parent_return_to_owner_slot (test_abci_compact_root115.CompactRootEvidenceTests.test_context_parent_return_to_owner_slot) ... ok
+test_descriptor_count_stride_and_corruption (test_abci_compact_root115.CompactRootEvidenceTests.test_descriptor_count_stride_and_corruption) ... ok
+test_distinct_work_queue_geometry_and_bad_control (test_abci_compact_root115.CompactRootEvidenceTests.test_distinct_work_queue_geometry_and_bad_control) ... ok
+test_each_selected_pattern_rejects_a_changed_opcode (test_abci_compact_root115.CompactRootEvidenceTests.test_each_selected_pattern_rejects_a_changed_opcode) ... ok
+test_fde_overlap_and_boundary (test_abci_compact_root115.CompactRootEvidenceTests.test_fde_overlap_and_boundary) ... ok
+test_file_mapping_rejects_unmapped_and_cross_section (test_abci_compact_root115.CompactRootEvidenceTests.test_file_mapping_rejects_unmapped_and_cross_section) ... ok
+test_generated_metrics_and_target_identity (test_abci_compact_root115.CompactRootEvidenceTests.test_generated_metrics_and_target_identity) ... ok
+test_historical_wrong_digest_fails_before_parse (test_abci_compact_root115.CompactRootEvidenceTests.test_historical_wrong_digest_fails_before_parse) ... ok
+test_loader_owner_to_block_boundary_projection (test_abci_compact_root115.CompactRootEvidenceTests.test_loader_owner_to_block_boundary_projection) ... ok
+test_lsda_bounds_and_unwind_link (test_abci_compact_root115.CompactRootEvidenceTests.test_lsda_bounds_and_unwind_link) ... ok
+test_lsda_pointer_must_belong_to_exception_section (test_abci_compact_root115.CompactRootEvidenceTests.test_lsda_pointer_must_belong_to_exception_section) ... ok
+test_lsda_rejects_truncation_and_outside_extent (test_abci_compact_root115.CompactRootEvidenceTests.test_lsda_rejects_truncation_and_outside_extent) ... ok
+test_mapping_excludes_nobits_and_ambiguity (test_abci_compact_root115.CompactRootEvidenceTests.test_mapping_excludes_nobits_and_ambiguity) ... ok
+test_pointer_copy_boundaries (test_abci_compact_root115.CompactRootEvidenceTests.test_pointer_copy_boundaries) ... ok
+test_projection_opcode_and_out_of_range_controls (test_abci_compact_root115.CompactRootEvidenceTests.test_projection_opcode_and_out_of_range_controls) ... ok
+test_queue_geometry_and_negative_controls (test_abci_compact_root115.CompactRootEvidenceTests.test_queue_geometry_and_negative_controls) ... ok
+test_real_location_and_literal_association (test_abci_compact_root115.CompactRootEvidenceTests.test_real_location_and_literal_association) ... ok
+test_relocation_duplicate_missing_and_truncated (test_abci_compact_root115.CompactRootEvidenceTests.test_relocation_duplicate_missing_and_truncated) ... ok
+test_relocation_positive_and_bad_type (test_abci_compact_root115.CompactRootEvidenceTests.test_relocation_positive_and_bad_type) ... ok
+test_result_record_projection (test_abci_compact_root115.CompactRootEvidenceTests.test_result_record_projection) ... ok
+test_rip_reference_and_opcode_corruption (test_abci_compact_root115.CompactRootEvidenceTests.test_rip_reference_and_opcode_corruption) ... ok
+test_same_owner_mode_controls_direct_root_and_apply_arms (test_abci_compact_root115.CompactRootEvidenceTests.test_same_owner_mode_controls_direct_root_and_apply_arms) ... ok
+test_selected_direct_transfers_and_each_bad_displacement (test_abci_compact_root115.CompactRootEvidenceTests.test_selected_direct_transfers_and_each_bad_displacement) ... ok
+test_sentinel_subtraction_overflow_boundaries (test_abci_compact_root115.CompactRootEvidenceTests.test_sentinel_subtraction_overflow_boundaries) ... ok
+test_target_digest_and_mutation (test_abci_compact_root115.CompactRootEvidenceTests.test_target_digest_and_mutation) ... ok
+test_write_owner_capture_slot_is_distinct_and_joined (test_abci_compact_root115.CompactRootEvidenceTests.test_write_owner_capture_slot_is_distinct_and_joined) ... ok
+
+----------------------------------------------------------------------
+Ran 30 tests in 1.205s
+
+OK
+
+[18/3469] test_abci_config_readers_115.py
+test_packets (test_abci_config_readers_115.AbciObjectPackets115.test_packets) ... ok
+
+----------------------------------------------------------------------
+Ran 1 test in 1.723s
+
+OK
+
+[19/3469] test_abci_context_result115.py
+test_actual_fde_range_mutation_is_rejected (test_abci_context_result115.ContextResultEvidenceTests.test_actual_fde_range_mutation_is_rejected) ... ok
+test_all_windows_reject_corrupted_target_bytes (test_abci_context_result115.ContextResultEvidenceTests.test_all_windows_reject_corrupted_target_bytes) ... ok
+test_bad_hash_or_truncated_input_fails_before_output (test_abci_context_result115.ContextResultEvidenceTests.test_bad_hash_or_truncated_input_fails_before_output) ... ok
+test_bad_or_duplicate_relocations_are_rejected (test_abci_context_result115.ContextResultEvidenceTests.test_bad_or_duplicate_relocations_are_rejected) ... ok
+test_bucket_division_and_saturating_subtraction (test_abci_context_result115.ContextResultEvidenceTests.test_bucket_division_and_saturating_subtraction) ... ok
+test_buffer_equality_takes_fallback (test_abci_context_result115.ContextResultEvidenceTests.test_buffer_equality_takes_fallback) ... ok
+test_callback_cleanup_and_height_read_edges (test_abci_context_result115.ContextResultEvidenceTests.test_callback_cleanup_and_height_read_edges) ... ok
+test_context_and_closure_offsets (test_abci_context_result115.ContextResultEvidenceTests.test_context_and_closure_offsets) ... ok
+test_copy_boundaries_keep_pointer_only_when_fully_included (test_abci_context_result115.ContextResultEvidenceTests.test_copy_boundaries_keep_pointer_only_when_fully_included) ... ok
+test_corrupted_location_is_rejected_after_private_hash_bypass (test_abci_context_result115.ContextResultEvidenceTests.test_corrupted_location_is_rejected_after_private_hash_bypass) ... ok
+test_corrupted_real_branch_is_rejected_after_private_hash_bypass (test_abci_context_result115.ContextResultEvidenceTests.test_corrupted_real_branch_is_rejected_after_private_hash_bypass) ... ok
+test_decoded_transfer_targets_and_out_of_range (test_abci_context_result115.ContextResultEvidenceTests.test_decoded_transfer_targets_and_out_of_range) ... ok
+test_disabled_sink_precedes_roll_and_boundary_comparison (test_abci_context_result115.ContextResultEvidenceTests.test_disabled_sink_precedes_roll_and_boundary_comparison) ... ok
+test_field_names_and_error_paths_are_bound (test_abci_context_result115.ContextResultEvidenceTests.test_field_names_and_error_paths_are_bound) ... ok
+test_lsda_call_site_bounds_and_encodings (test_abci_context_result115.ContextResultEvidenceTests.test_lsda_call_site_bounds_and_encodings) ... ok
+test_pending_take_sets_sentinel_and_second_take_is_empty (test_abci_context_result115.ContextResultEvidenceTests.test_pending_take_sets_sentinel_and_second_take_is_empty) ... ok
+test_real_failure_landings_cover_the_relevant_calls (test_abci_context_result115.ContextResultEvidenceTests.test_real_failure_landings_cover_the_relevant_calls) ... ok
+test_real_lsda_landing_mutation_is_rejected (test_abci_context_result115.ContextResultEvidenceTests.test_real_lsda_landing_mutation_is_rejected) ... ok
+test_real_state_read_and_sentinel_instruction_corruption_fail (test_abci_context_result115.ContextResultEvidenceTests.test_real_state_read_and_sentinel_instruction_corruption_fail) ... ok
+test_section_file_backing_and_boundaries (test_abci_context_result115.ContextResultEvidenceTests.test_section_file_backing_and_boundaries) ... ok
+test_select_fde_rejects_duplicate_overlap_and_header_mismatch (test_abci_context_result115.ContextResultEvidenceTests.test_select_fde_rejects_duplicate_overlap_and_header_mismatch) ... ok
+test_source_location_and_dynamic_copy_binding (test_abci_context_result115.ContextResultEvidenceTests.test_source_location_and_dynamic_copy_binding) ... ok
+test_target_and_selected_fdes (test_abci_context_result115.ContextResultEvidenceTests.test_target_and_selected_fdes) ... ok
+
+----------------------------------------------------------------------
+Ran 23 tests in 4.308s
+
+OK
+
+[20/3469] test_abci_crate_map_115.py
+test_all_six_negative_controls_are_rejected (test_abci_crate_map_115.AbciCrateMap115Tests.test_all_six_negative_controls_are_rejected) ... ok
+test_committed_records_verify_against_node115 (test_abci_crate_map_115.AbciCrateMap115Tests.test_committed_records_verify_against_node115) ... ok
+test_records_match_deterministic_builder (test_abci_crate_map_115.AbciCrateMap115Tests.test_records_match_deterministic_builder) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.585s
+
+OK
+
+[21/3469] test_abci_diagnostic_placement_115.py
+test_complete_replay (test_abci_diagnostic_placement_115.DiagnosticPlacement.test_complete_replay) ... ok
+test_displacements_and_opcodes (test_abci_diagnostic_placement_115.DiagnosticPlacement.test_displacements_and_opcodes) ... ok
+test_holdout (test_abci_diagnostic_placement_115.DiagnosticPlacement.test_holdout) ... ok
+test_wrong_literal_length_and_display_slot (test_abci_diagnostic_placement_115.DiagnosticPlacement.test_wrong_literal_length_and_display_slot) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.954s
+
+OK
+
+[22/3469] test_abci_digest_check_115.py
+test_censuses (test_abci_digest_check_115.AbciDigestCheckTests.test_censuses) ... ok
+test_committed_packet_matches (test_abci_digest_check_115.AbciDigestCheckTests.test_committed_packet_matches) ... ok
+test_divisor_offset_rejected (test_abci_digest_check_115.AbciDigestCheckTests.test_divisor_offset_rejected) ... ok
+test_entry_offset_rejected (test_abci_digest_check_115.AbciDigestCheckTests.test_entry_offset_rejected) ... ok
+test_entry_stride_rejected (test_abci_digest_check_115.AbciDigestCheckTests.test_entry_stride_rejected) ... ok
+test_full_match_mask_rejected (test_abci_digest_check_115.AbciDigestCheckTests.test_full_match_mask_rejected) ... ok
+test_map_offset_rejected (test_abci_digest_check_115.AbciDigestCheckTests.test_map_offset_rejected) ... ok
+test_panic_string_rejected (test_abci_digest_check_115.AbciDigestCheckTests.test_panic_string_rejected) ... ok
+test_third_panic_template_ref_rejected (test_abci_digest_check_115.AbciDigestCheckTests.test_third_panic_template_ref_rejected) ... ok
+test_trim_length_rejected (test_abci_digest_check_115.AbciDigestCheckTests.test_trim_length_rejected) ... ok
+test_wrapper_b_compare_rejected (test_abci_digest_check_115.AbciDigestCheckTests.test_wrapper_b_compare_rejected) ... ok
+
+----------------------------------------------------------------------
+Ran 11 tests in 4.372s
+
+OK
+compares=['0x5a05d07', '0x5a07527'] inserts=['0x5a07fe5', '0x5a08845']
+
+[23/3469] test_abci_digest_hash_115.py
+test_blake3 (test_abci_digest_hash_115.AbciDigestHashTests.test_blake3) ... ok
+test_blake3_path_rejected (test_abci_digest_hash_115.AbciDigestHashTests.test_blake3_path_rejected) ... ok
+test_builder (test_abci_digest_hash_115.AbciDigestHashTests.test_builder) ... ok
+test_committed_packet_matches (test_abci_digest_hash_115.AbciDigestHashTests.test_committed_packet_matches) ... ok
+test_height_offset_rejected (test_abci_digest_hash_115.AbciDigestHashTests.test_height_offset_rejected) ... ok
+test_iv_rejected (test_abci_digest_hash_115.AbciDigestHashTests.test_iv_rejected) ... ok
+test_location_line_rejected (test_abci_digest_hash_115.AbciDigestHashTests.test_location_line_rejected) ... ok
+test_parts_result_rejected (test_abci_digest_hash_115.AbciDigestHashTests.test_parts_result_rejected) ... ok
+test_platform_rejected (test_abci_digest_hash_115.AbciDigestHashTests.test_platform_rejected) ... ok
+test_slot_count_rejected (test_abci_digest_hash_115.AbciDigestHashTests.test_slot_count_rejected) ... ok
+test_update_slot_rejected (test_abci_digest_hash_115.AbciDigestHashTests.test_update_slot_rejected) ... ok
+
+----------------------------------------------------------------------
+Ran 11 tests in 3.811s
+
+OK
+blake3 update refs 13 slots 59
+
+[24/3469] test_abci_digest_quorum_log_115.py
+test_bindings (test_abci_digest_quorum_log_115.AbciDigestQuorumLogTests.test_bindings) ... ok
+test_committed_packet_matches (test_abci_digest_quorum_log_115.AbciDigestQuorumLogTests.test_committed_packet_matches) ... ok
+test_engine_offset_rejected (test_abci_digest_quorum_log_115.AbciDigestQuorumLogTests.test_engine_offset_rejected) ... ok
+test_field_name_rejected (test_abci_digest_quorum_log_115.AbciDigestQuorumLogTests.test_field_name_rejected) ... ok
+test_flush_store_rejected (test_abci_digest_quorum_log_115.AbciDigestQuorumLogTests.test_flush_store_rejected) ... ok
+test_hex_length_rejected (test_abci_digest_quorum_log_115.AbciDigestQuorumLogTests.test_hex_length_rejected) ... ok
+test_quorum_digest_offset_rejected (test_abci_digest_quorum_log_115.AbciDigestQuorumLogTests.test_quorum_digest_offset_rejected) ... ok
+test_record_height_slot_rejected (test_abci_digest_quorum_log_115.AbciDigestQuorumLogTests.test_record_height_slot_rejected) ... ok
+test_writer_name_rejected (test_abci_digest_quorum_log_115.AbciDigestQuorumLogTests.test_writer_name_rejected) ... ok
+test_writer_slot_rejected (test_abci_digest_quorum_log_115.AbciDigestQuorumLogTests.test_writer_slot_rejected) ... ok
+
+----------------------------------------------------------------------
+Ran 10 tests in 4.187s
+
+OK
+writer calls=0x5a05c5e,0x5a0748e
+
+[25/3469] test_abci_dual_step_flag_115.py
+test_b_engine_flag_rejected (test_abci_dual_step_flag_115.AbciDualStepFlagTests.test_b_engine_flag_rejected) ... ok
+test_body_flag_mask_rejected (test_abci_dual_step_flag_115.AbciDualStepFlagTests.test_body_flag_mask_rejected) ... ok
+test_body_skip_rejected (test_abci_dual_step_flag_115.AbciDualStepFlagTests.test_body_skip_rejected) ... ok
+test_bucket_divisor_rejected (test_abci_dual_step_flag_115.AbciDualStepFlagTests.test_bucket_divisor_rejected) ... ok
+test_committed_packet_matches (test_abci_dual_step_flag_115.AbciDualStepFlagTests.test_committed_packet_matches) ... ok
+test_flag_offset_rejected (test_abci_dual_step_flag_115.AbciDualStepFlagTests.test_flag_offset_rejected) ... ok
+test_flag_paths (test_abci_dual_step_flag_115.AbciDualStepFlagTests.test_flag_paths) ... ok
+test_poller_read_offset_rejected (test_abci_dual_step_flag_115.AbciDualStepFlagTests.test_poller_read_offset_rejected) ... ok
+test_setter_zero_rejected (test_abci_dual_step_flag_115.AbciDualStepFlagTests.test_setter_zero_rejected) ... ok
+test_tar_text_rejected (test_abci_dual_step_flag_115.AbciDualStepFlagTests.test_tar_text_rejected) ... ok
+
+----------------------------------------------------------------------
+Ran 10 tests in 5.546s
+
+OK
+flag source: setter argument byte +0x18 = constant 0 (#5892 tool)
+
+[26/3469] test_abci_entry_checkpoint115.py
+test_all_selected_transfer_targets (test_abci_entry_checkpoint115.EntryCheckpointEvidence.test_all_selected_transfer_targets) ... ok
+test_bad_input_does_not_create_output (test_abci_entry_checkpoint115.EntryCheckpointEvidence.test_bad_input_does_not_create_output) ... ok
+test_bucket_matches_independent_unsigned_division (test_abci_entry_checkpoint115.EntryCheckpointEvidence.test_bucket_matches_independent_unsigned_division) ... ok
+test_copy_boundary_and_out_of_range (test_abci_entry_checkpoint115.EntryCheckpointEvidence.test_copy_boundary_and_out_of_range) ... ok
+test_corrupted_dispatch_entry_rejected (test_abci_entry_checkpoint115.EntryCheckpointEvidence.test_corrupted_dispatch_entry_rejected) ... ok
+test_dispatch_rows_and_selected_cases (test_abci_entry_checkpoint115.EntryCheckpointEvidence.test_dispatch_rows_and_selected_cases) ... ok
+test_each_edge_rejects_changed_displacement (test_abci_entry_checkpoint115.EntryCheckpointEvidence.test_each_edge_rejects_changed_displacement) ... ok
+test_edge_rejects_wrong_opcode (test_abci_entry_checkpoint115.EntryCheckpointEvidence.test_edge_rejects_wrong_opcode) ... ok
+test_every_window_rejects_a_changed_byte (test_abci_entry_checkpoint115.EntryCheckpointEvidence.test_every_window_rejects_a_changed_byte) ... ok
+test_fde_overlap_and_header_mismatch_rejected (test_abci_entry_checkpoint115.EntryCheckpointEvidence.test_fde_overlap_and_header_mismatch_rejected) ... ok
+test_historical_wrong_digest_fails_before_elf_parse (test_abci_entry_checkpoint115.EntryCheckpointEvidence.test_historical_wrong_digest_fails_before_elf_parse) ... ok
+test_location_anchor_and_corruptions (test_abci_entry_checkpoint115.EntryCheckpointEvidence.test_location_anchor_and_corruptions) ... ok
+test_lsda_truncation_and_range_controls (test_abci_entry_checkpoint115.EntryCheckpointEvidence.test_lsda_truncation_and_range_controls) ... ok
+test_mapping_rejects_nobits_ambiguity_and_overrun (test_abci_entry_checkpoint115.EntryCheckpointEvidence.test_mapping_rejects_nobits_ambiguity_and_overrun) ... ok
+test_mode_and_bucket_order_counterexamples (test_abci_entry_checkpoint115.EntryCheckpointEvidence.test_mode_and_bucket_order_counterexamples) ... ok
+test_projection_links_both_fields (test_abci_entry_checkpoint115.EntryCheckpointEvidence.test_projection_links_both_fields) ... ok
+test_projection_rejects_broken_joins (test_abci_entry_checkpoint115.EntryCheckpointEvidence.test_projection_rejects_broken_joins) ... ok
+test_relocation_type_addend_and_duplicate_controls (test_abci_entry_checkpoint115.EntryCheckpointEvidence.test_relocation_type_addend_and_duplicate_controls) ... ok
+test_relocations_and_symbol (test_abci_entry_checkpoint115.EntryCheckpointEvidence.test_relocations_and_symbol) ... ok
+test_row_pipeline_count_and_stride_boundaries (test_abci_entry_checkpoint115.EntryCheckpointEvidence.test_row_pipeline_count_and_stride_boundaries) ... ok
+test_selected_function_extents_match_header (test_abci_entry_checkpoint115.EntryCheckpointEvidence.test_selected_function_extents_match_header) ... ok
+test_target_digest (test_abci_entry_checkpoint115.EntryCheckpointEvidence.test_target_digest) ... ok
+test_wrong_hash_and_changed_input_fail (test_abci_entry_checkpoint115.EntryCheckpointEvidence.test_wrong_hash_and_changed_input_fail) ... ok
+
+----------------------------------------------------------------------
+Ran 23 tests in 0.739s
+
+OK
+
+[27/3469] test_abci_executed_rows_115.py
+test_bodies_match_target_and_reject_corruption (test_abci_executed_rows_115.AbciExecutedRows115.test_bodies_match_target_and_reject_corruption) ... ok
+test_controls_are_rejected (test_abci_executed_rows_115.AbciExecutedRows115.test_controls_are_rejected) ... ok
+test_every_relocation_destination (test_abci_executed_rows_115.AbciExecutedRows115.test_every_relocation_destination) ... ok
+test_layout_evidence (test_abci_executed_rows_115.AbciExecutedRows115.test_layout_evidence) ... ok
+test_windows_are_disjoint_and_dependency_tagged (test_abci_executed_rows_115.AbciExecutedRows115.test_windows_are_disjoint_and_dependency_tagged) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 3.156s
+
+OK
+
+[28/3469] test_abci_expanded_result115.py
+test_bad_target_fails_before_output_creation (test_abci_expanded_result115.EvidenceTests.test_bad_target_fails_before_output_creation) ... ok
+test_changed_direct_join_fails (test_abci_expanded_result115.EvidenceTests.test_changed_direct_join_fails) ... ok
+test_context_slot_copy_preserves_the_selected_pointer (test_abci_expanded_result115.EvidenceTests.test_context_slot_copy_preserves_the_selected_pointer) ... ok
+test_contextual_worker_relocation_and_corruption (test_abci_expanded_result115.EvidenceTests.test_contextual_worker_relocation_and_corruption) ... ok
+test_corrupted_fde_body_is_rejected (test_abci_expanded_result115.EvidenceTests.test_corrupted_fde_body_is_rejected) ... ok
+test_corrupted_fde_range_is_rejected (test_abci_expanded_result115.EvidenceTests.test_corrupted_fde_range_is_rejected) ... ok
+test_corrupted_location_is_rejected (test_abci_expanded_result115.EvidenceTests.test_corrupted_location_is_rejected) ... ok
+test_corrupted_location_reference_is_rejected (test_abci_expanded_result115.EvidenceTests.test_corrupted_location_reference_is_rejected) ... ok
+test_corrupted_lsda_header_is_rejected (test_abci_expanded_result115.EvidenceTests.test_corrupted_lsda_header_is_rejected) ... ok
+test_direct_calls_and_layout_joins (test_abci_expanded_result115.EvidenceTests.test_direct_calls_and_layout_joins) ... ok
+test_every_window_detects_changed_byte (test_abci_expanded_result115.EvidenceTests.test_every_window_detects_changed_byte) ... ok
+test_generated_records_are_complete_and_stable_in_memory (test_abci_expanded_result115.EvidenceTests.test_generated_records_are_complete_and_stable_in_memory) ... ok
+test_invalid_stride_and_tag_joins_fail_closed (test_abci_expanded_result115.EvidenceTests.test_invalid_stride_and_tag_joins_fail_closed) ... ok
+test_item_tag_width_and_counter_saturation (test_abci_expanded_result115.EvidenceTests.test_item_tag_width_and_counter_saturation) ... ok
+test_lsda_call_links_and_uncovered_path (test_abci_expanded_result115.EvidenceTests.test_lsda_call_links_and_uncovered_path) ... ok
+test_lsda_rows_within_selected_ranges (test_abci_expanded_result115.EvidenceTests.test_lsda_rows_within_selected_ranges) ... ok
+test_parent_sort_thresholds (test_abci_expanded_result115.EvidenceTests.test_parent_sort_thresholds) ... ok
+test_projection_capacity_and_u64_wrap (test_abci_expanded_result115.EvidenceTests.test_projection_capacity_and_u64_wrap) ... ok
+test_projection_discards_only_each_row_tail (test_abci_expanded_result115.EvidenceTests.test_projection_discards_only_each_row_tail) ... ok
+test_push_sequence_rejects_non_push_and_truncation (test_abci_expanded_result115.EvidenceTests.test_push_sequence_rejects_non_push_and_truncation) ... ok
+test_real_locations_and_reference (test_abci_expanded_result115.EvidenceTests.test_real_locations_and_reference) ... ok
+test_saturating_arithmetic_boundaries (test_abci_expanded_result115.EvidenceTests.test_saturating_arithmetic_boundaries) ... ok
+test_section_duplicates_and_nobits (test_abci_expanded_result115.EvidenceTests.test_section_duplicates_and_nobits) ... ok
+test_selected_fdes_are_distinct_and_nonoverlapping (test_abci_expanded_result115.EvidenceTests.test_selected_fdes_are_distinct_and_nonoverlapping) ... ok
+test_selected_relative_relocation_validation (test_abci_expanded_result115.EvidenceTests.test_selected_relative_relocation_validation) ... ok
+test_singleton_key_and_all_single_byte_mutations (test_abci_expanded_result115.EvidenceTests.test_singleton_key_and_all_single_byte_mutations) ... ok
+test_target_digest (test_abci_expanded_result115.EvidenceTests.test_target_digest) ... ok
+test_transfer_encodings_and_corruption (test_abci_expanded_result115.EvidenceTests.test_transfer_encodings_and_corruption) ... ok
+test_two_selected_saturating_increments (test_abci_expanded_result115.EvidenceTests.test_two_selected_saturating_increments) ... ok
+test_valid_and_invalid_file_mappings (test_abci_expanded_result115.EvidenceTests.test_valid_and_invalid_file_mappings) ... ok
+test_worker_owner_handoff_preserves_selected_body_pointer (test_abci_expanded_result115.EvidenceTests.test_worker_owner_handoff_preserves_selected_body_pointer) ... ok
+test_worker_result_copy_and_sentinel_model (test_abci_expanded_result115.EvidenceTests.test_worker_result_copy_and_sentinel_model) ... ok
+test_wrong_historical_digest_is_rejected (test_abci_expanded_result115.EvidenceTests.test_wrong_historical_digest_is_rejected) ... ok
+
+----------------------------------------------------------------------
+Ran 33 tests in 2.140s
+
+OK
+
+[29/3469] test_abci_freeze_snapshot115.py
+test_change_byte_canonical_and_synthetic_noncanonical_inputs (test_abci_freeze_snapshot115.SyntheticModelTests.test_change_byte_canonical_and_synthetic_noncanonical_inputs) ... ok
+test_end_order_mode_snapshot_and_divisor (test_abci_freeze_snapshot115.SyntheticModelTests.test_end_order_mode_snapshot_and_divisor) ... ok
+test_entry_order_and_tag_width (test_abci_freeze_snapshot115.SyntheticModelTests.test_entry_order_and_tag_width) ... ok
+test_integer_wire_boundaries_and_noncanonical_tag (test_abci_freeze_snapshot115.SyntheticModelTests.test_integer_wire_boundaries_and_noncanonical_tag) ... ok
+test_out_of_range_model_inputs_are_rejected (test_abci_freeze_snapshot115.SyntheticModelTests.test_out_of_range_model_inputs_are_rejected) ... ok
+test_periodic_formula_matches_integer_modulus_and_wrap_boundaries (test_abci_freeze_snapshot115.SyntheticModelTests.test_periodic_formula_matches_integer_modulus_and_wrap_boundaries) ... ok
+test_bad_digest_creates_no_evidence_directory (test_abci_freeze_snapshot115.TargetEvidenceTests.test_bad_digest_creates_no_evidence_directory) ... ok
+test_capture_pair_decoder_rejects_damage_and_missing_slot (test_abci_freeze_snapshot115.TargetEvidenceTests.test_capture_pair_decoder_rejects_damage_and_missing_slot) ... ok
+test_collection_join_count_and_allocation_boundaries (test_abci_freeze_snapshot115.TargetEvidenceTests.test_collection_join_count_and_allocation_boundaries) ... ok
+test_collection_reserve_growth_and_failure_controls (test_abci_freeze_snapshot115.TargetEvidenceTests.test_collection_reserve_growth_and_failure_controls) ... ok
+test_collection_stride_and_size_witnesses (test_abci_freeze_snapshot115.TargetEvidenceTests.test_collection_stride_and_size_witnesses) ... ok
+test_context_write_guard_neighbors (test_abci_freeze_snapshot115.TargetEvidenceTests.test_context_write_guard_neighbors) ... ok
+test_context_writes_are_separate_guarded_paths (test_abci_freeze_snapshot115.TargetEvidenceTests.test_context_writes_are_separate_guarded_paths) ... ok
+test_digest_is_authenticated_and_bad_inputs_rejected (test_abci_freeze_snapshot115.TargetEvidenceTests.test_digest_is_authenticated_and_bad_inputs_rejected) ... ok
+test_every_checked_window_rejects_a_changed_byte (test_abci_freeze_snapshot115.TargetEvidenceTests.test_every_checked_window_rejects_a_changed_byte) ... ok
+test_file_backed_address_boundaries_and_nobits (test_abci_freeze_snapshot115.TargetEvidenceTests.test_file_backed_address_boundaries_and_nobits) ... ok
+test_locations_and_relocation_controls (test_abci_freeze_snapshot115.TargetEvidenceTests.test_locations_and_relocation_controls) ... ok
+test_repeat_generation_same_bytes (test_abci_freeze_snapshot115.TargetEvidenceTests.test_repeat_generation_same_bytes) ... ok
+test_root_capture_shape_and_descriptor_are_connected (test_abci_freeze_snapshot115.TargetEvidenceTests.test_root_capture_shape_and_descriptor_are_connected) ... ok
+test_root_descriptor_and_mutation_operands_reject_corruption (test_abci_freeze_snapshot115.TargetEvidenceTests.test_root_descriptor_and_mutation_operands_reject_corruption) ... ok
+test_root_descriptor_rejects_wrong_or_duplicate_relocation (test_abci_freeze_snapshot115.TargetEvidenceTests.test_root_descriptor_rejects_wrong_or_duplicate_relocation) ... ok
+test_selected_frame_ranges_reconcile_with_unwind_index (test_abci_freeze_snapshot115.TargetEvidenceTests.test_selected_frame_ranges_reconcile_with_unwind_index) ... ok
+test_selected_transfer_decoding_and_corruption (test_abci_freeze_snapshot115.TargetEvidenceTests.test_selected_transfer_decoding_and_corruption) ... ok
+test_slot_decoder_rejects_changed_offsets_opcodes_and_truncation (test_abci_freeze_snapshot115.TargetEvidenceTests.test_slot_decoder_rejects_changed_offsets_opcodes_and_truncation) ... ok
+test_task_construction_maps_input_to_dispatch_object (test_abci_freeze_snapshot115.TargetEvidenceTests.test_task_construction_maps_input_to_dispatch_object) ... ok
+test_task_construction_rejects_copy_and_dispatch_damage (test_abci_freeze_snapshot115.TargetEvidenceTests.test_task_construction_rejects_copy_and_dispatch_damage) ... ok
+test_upper_pointer_and_result_joins (test_abci_freeze_snapshot115.TargetEvidenceTests.test_upper_pointer_and_result_joins) ... ok
+test_upper_pointer_copy_and_symbol_controls (test_abci_freeze_snapshot115.TargetEvidenceTests.test_upper_pointer_copy_and_symbol_controls) ... ok
+
+----------------------------------------------------------------------
+Ran 28 tests in 0.805s
+
+OK
+
+[30/3469] test_abci_greeting_115.py
+test_bad_digest_creates_no_output (test_abci_greeting_115.GreetingEvidenceTests.test_bad_digest_creates_no_output) ... ok
+test_bad_digest_fails_before_elf_parsing (test_abci_greeting_115.GreetingEvidenceTests.test_bad_digest_fails_before_elf_parsing) ... ok
+test_bad_historical_digest (test_abci_greeting_115.GreetingEvidenceTests.test_bad_historical_digest) ... ok
+test_context_boundaries_are_not_selected_fdes (test_abci_greeting_115.GreetingEvidenceTests.test_context_boundaries_are_not_selected_fdes) ... ok
+test_copy_boundaries (test_abci_greeting_115.GreetingEvidenceTests.test_copy_boundaries) ... ok
+test_corrupted_discriminant_marker_fails (test_abci_greeting_115.GreetingEvidenceTests.test_corrupted_discriminant_marker_fails) ... ok
+test_corrupted_integer_threshold_fails (test_abci_greeting_115.GreetingEvidenceTests.test_corrupted_integer_threshold_fails) ... ok
+test_counter_saturation_and_bucket_advance (test_abci_greeting_115.GreetingEvidenceTests.test_counter_saturation_and_bucket_advance) ... ok
+test_duplicate_relocation_rejected (test_abci_greeting_115.GreetingEvidenceTests.test_duplicate_relocation_rejected) ... ok
+test_every_fixed_window_rejects_corruption (test_abci_greeting_115.GreetingEvidenceTests.test_every_fixed_window_rejects_corruption) ... ok
+test_every_transfer_displacement_is_checked (test_abci_greeting_115.GreetingEvidenceTests.test_every_transfer_displacement_is_checked) ... ok
+test_flow_contains_both_critical_joins (test_abci_greeting_115.GreetingEvidenceTests.test_flow_contains_both_critical_joins) ... ok
+test_flow_rejects_corrupted_copy_size (test_abci_greeting_115.GreetingEvidenceTests.test_flow_rejects_corrupted_copy_size) ... ok
+test_flow_rejects_corrupted_mode_slot (test_abci_greeting_115.GreetingEvidenceTests.test_flow_rejects_corrupted_mode_slot) ... ok
+test_flow_rejects_corrupted_prior_snapshot_offset (test_abci_greeting_115.GreetingEvidenceTests.test_flow_rejects_corrupted_prior_snapshot_offset) ... ok
+test_flow_rejects_corrupted_snapshot_slot (test_abci_greeting_115.GreetingEvidenceTests.test_flow_rejects_corrupted_snapshot_slot) ... ok
+test_generated_unwind_has_guarded_send_call (test_abci_greeting_115.GreetingEvidenceTests.test_generated_unwind_has_guarded_send_call) ... ok
+test_invalid_addresses_and_nonexecutable_section (test_abci_greeting_115.GreetingEvidenceTests.test_invalid_addresses_and_nonexecutable_section) ... ok
+test_location_reference_rejects_wrong_opcode (test_abci_greeting_115.GreetingEvidenceTests.test_location_reference_rejects_wrong_opcode) ... ok
+test_lsda_absence_and_outside_pointer (test_abci_greeting_115.GreetingEvidenceTests.test_lsda_absence_and_outside_pointer) ... ok
+test_lsda_must_cover_the_entire_call (test_abci_greeting_115.GreetingEvidenceTests.test_lsda_must_cover_the_entire_call) ... ok
+test_lsda_rejects_truncated_and_outside_rows (test_abci_greeting_115.GreetingEvidenceTests.test_lsda_rejects_truncated_and_outside_rows) ... ok
+test_lsda_selected_row (test_abci_greeting_115.GreetingEvidenceTests.test_lsda_selected_row) ... ok
+test_nobits_cannot_supply_file_bytes (test_abci_greeting_115.GreetingEvidenceTests.test_nobits_cannot_supply_file_bytes) ... ok
+test_overlapping_file_sections_rejected (test_abci_greeting_115.GreetingEvidenceTests.test_overlapping_file_sections_rejected) ... ok
+test_parent_pointer_is_not_in_the_copied_prefix (test_abci_greeting_115.GreetingEvidenceTests.test_parent_pointer_is_not_in_the_copied_prefix) ... ok
+test_preflight_witness_rejects_overlapping_output (test_abci_greeting_115.GreetingEvidenceTests.test_preflight_witness_rejects_overlapping_output) ... ok
+test_relative_table_rejects_bad_lengths (test_abci_greeting_115.GreetingEvidenceTests.test_relative_table_rejects_bad_lengths) ... ok
+test_relative_table_targets_and_bound (test_abci_greeting_115.GreetingEvidenceTests.test_relative_table_targets_and_bound) ... ok
+test_relocation_exact_and_corrupted (test_abci_greeting_115.GreetingEvidenceTests.test_relocation_exact_and_corrupted) ... ok
+test_selected_preflight_sentinel_returns_to_repack_copy (test_abci_greeting_115.GreetingEvidenceTests.test_selected_preflight_sentinel_returns_to_repack_copy) ... ok
+test_target_digest_and_wrong_digest (test_abci_greeting_115.GreetingEvidenceTests.test_target_digest_and_wrong_digest) ... ok
+test_target_location_and_artifact_identity_in_report (test_abci_greeting_115.GreetingEvidenceTests.test_target_location_and_artifact_identity_in_report) ... ok
+test_transfer_rejects_invalid_opcode (test_abci_greeting_115.GreetingEvidenceTests.test_transfer_rejects_invalid_opcode) ... ok
+test_truncated_relocation_section_is_rejected (test_abci_greeting_115.GreetingEvidenceTests.test_truncated_relocation_section_is_rejected) ... ok
+test_varuint_boundary_vectors (test_abci_greeting_115.GreetingEvidenceTests.test_varuint_boundary_vectors) ... ok
+test_varuint_rejects_invalid_inputs (test_abci_greeting_115.GreetingEvidenceTests.test_varuint_rejects_invalid_inputs) ... ok
+
+----------------------------------------------------------------------
+Ran 37 tests in 0.652s
+
+OK
+
+[31/3469] test_abci_group_placement_115.py
+test_complete_replay_keeps_failures (test_abci_group_placement_115.GroupPlacement.test_complete_replay_keeps_failures) ... ok
+test_every_shifted_destination_and_opcode_fails (test_abci_group_placement_115.GroupPlacement.test_every_shifted_destination_and_opcode_fails) ... ok
+test_own_bytes_do_not_reach_predictions (test_abci_group_placement_115.GroupPlacement.test_own_bytes_do_not_reach_predictions) ... ok
+test_registry_keeps_ownership_and_prior_candidate (test_abci_group_placement_115.GroupPlacement.test_registry_keeps_ownership_and_prior_candidate) ... ok
+test_reject_dirty_or_missing_fields (test_abci_group_placement_115.GroupPlacement.test_reject_dirty_or_missing_fields) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 7.214s
+
+OK
+
+[32/3469] test_abci_hard_quorum_rmp_serialize_115.py
+test_bodies_bindings_census_controls_and_registry (test_abci_hard_quorum_rmp_serialize_115.AbciHardQuorumRmpSerialize115.test_bodies_bindings_census_controls_and_registry) ... ok
+
+----------------------------------------------------------------------
+Ran 1 test in 1.804s
+
+OK
+
+[33/3469] test_abci_hash_slots_115.py
+test_builder_form_rejected (test_abci_hash_slots_115.AbciHashSlotsTests.test_builder_form_rejected) ... ok
+test_committed_packet_matches (test_abci_hash_slots_115.AbciHashSlotsTests.test_committed_packet_matches) ... ok
+test_entry_pointer_rejected (test_abci_hash_slots_115.AbciHashSlotsTests.test_entry_pointer_rejected) ... ok
+test_entry_vtable_rejected (test_abci_hash_slots_115.AbciHashSlotsTests.test_entry_vtable_rejected) ... ok
+test_group_field_rejected (test_abci_hash_slots_115.AbciHashSlotsTests.test_group_field_rejected) ... ok
+test_leaf_tag_rejected (test_abci_hash_slots_115.AbciHashSlotsTests.test_leaf_tag_rejected) ... ok
+test_skip_constant_rejected (test_abci_hash_slots_115.AbciHashSlotsTests.test_skip_constant_rejected) ... ok
+test_slot_count_rejected (test_abci_hash_slots_115.AbciHashSlotsTests.test_slot_count_rejected) ... ok
+test_slot_field_rejected (test_abci_hash_slots_115.AbciHashSlotsTests.test_slot_field_rejected) ... ok
+test_table (test_abci_hash_slots_115.AbciHashSlotsTests.test_table) ... ok
+
+----------------------------------------------------------------------
+Ran 10 tests in 1.047s
+
+OK
+slots=59 vtables=45
+
+[34/3469] test_abci_hash_tree_115.py
+test_censuses (test_abci_hash_tree_115.AbciHashTreeTests.test_censuses) ... ok
+test_committed_packet_matches (test_abci_hash_tree_115.AbciHashTreeTests.test_committed_packet_matches) ... ok
+test_element_size_rejected (test_abci_hash_tree_115.AbciHashTreeTests.test_element_size_rejected) ... ok
+test_hasher_size_rejected (test_abci_hash_tree_115.AbciHashTreeTests.test_hasher_size_rejected) ... ok
+test_hex_prefix_rejected (test_abci_hash_tree_115.AbciHashTreeTests.test_hex_prefix_rejected) ... ok
+test_hex_table_rejected (test_abci_hash_tree_115.AbciHashTreeTests.test_hex_table_rejected) ... ok
+test_leaf_tag_rejected (test_abci_hash_tree_115.AbciHashTreeTests.test_leaf_tag_rejected) ... ok
+test_node_tag_rejected (test_abci_hash_tree_115.AbciHashTreeTests.test_node_tag_rejected) ... ok
+test_root_config_rejected (test_abci_hash_tree_115.AbciHashTreeTests.test_root_config_rejected) ... ok
+test_skip_sentinel_rejected (test_abci_hash_tree_115.AbciHashTreeTests.test_skip_sentinel_rejected) ... ok
+
+----------------------------------------------------------------------
+Ran 10 tests in 3.772s
+
+OK
+self_calls=2 outside=3 root_calls=5
+
+[35/3469] test_abci_hash_tree_encoding_115.py
+test_censuses (test_abci_hash_tree_encoding_115.AbciHashTreeEncodingTests.test_censuses) ... ok
+test_committed_packet_matches (test_abci_hash_tree_encoding_115.AbciHashTreeEncodingTests.test_committed_packet_matches) ... ok
+test_config_dword_rejected (test_abci_hash_tree_encoding_115.AbciHashTreeEncodingTests.test_config_dword_rejected) ... ok
+test_derived_encoding (test_abci_hash_tree_encoding_115.AbciHashTreeEncodingTests.test_derived_encoding) ... ok
+test_element_stride_rejected (test_abci_hash_tree_encoding_115.AbciHashTreeEncodingTests.test_element_stride_rejected) ... ok
+test_fixarray_marker_rejected (test_abci_hash_tree_encoding_115.AbciHashTreeEncodingTests.test_fixarray_marker_rejected) ... ok
+test_hex_prefix_rejected (test_abci_hash_tree_encoding_115.AbciHashTreeEncodingTests.test_hex_prefix_rejected) ... ok
+test_hex_table_rejected (test_abci_hash_tree_encoding_115.AbciHashTreeEncodingTests.test_hex_table_rejected) ... ok
+test_pair_header_rejected (test_abci_hash_tree_encoding_115.AbciHashTreeEncodingTests.test_pair_header_rejected) ... ok
+test_str8_marker_rejected (test_abci_hash_tree_encoding_115.AbciHashTreeEncodingTests.test_str8_marker_rejected) ... ok
+test_uint8_marker_rejected (test_abci_hash_tree_encoding_115.AbciHashTreeEncodingTests.test_uint8_marker_rejected) ... ok
+
+----------------------------------------------------------------------
+Ran 11 tests in 3.140s
+
+OK
+node_calls=2 element_calls=2 example_len=141
+
+[36/3469] test_abci_hashes_log_115.py
+test_bindings (test_abci_hashes_log_115.AbciHashesLogTests.test_bindings) ... ok
+test_committed_packet_matches (test_abci_hashes_log_115.AbciHashesLogTests.test_committed_packet_matches) ... ok
+test_digest_value_offset_rejected (test_abci_hashes_log_115.AbciHashesLogTests.test_digest_value_offset_rejected) ... ok
+test_field_name_rejected (test_abci_hashes_log_115.AbciHashesLogTests.test_field_name_rejected) ... ok
+test_flush_gate_rejected (test_abci_hashes_log_115.AbciHashesLogTests.test_flush_gate_rejected) ... ok
+test_height_source_rejected (test_abci_hashes_log_115.AbciHashesLogTests.test_height_source_rejected) ... ok
+test_leaf_hex_length_rejected (test_abci_hashes_log_115.AbciHashesLogTests.test_leaf_hex_length_rejected) ... ok
+test_line_call_rejected (test_abci_hashes_log_115.AbciHashesLogTests.test_line_call_rejected) ... ok
+test_node_tag_rejected (test_abci_hashes_log_115.AbciHashesLogTests.test_node_tag_rejected) ... ok
+test_tree_slot_rejected (test_abci_hashes_log_115.AbciHashesLogTests.test_tree_slot_rejected) ... ok
+
+----------------------------------------------------------------------
+Ran 10 tests in 4.065s
+
+OK
+line calls=0x548d9e9,0x548dbf9
+
+[37/3469] test_abci_hashes_tree_json_115.py
+test_committed_packet_matches (test_abci_hashes_tree_json_115.AbciHashesTreeJsonTests.test_committed_packet_matches) ... ok
+test_element_open_rejected (test_abci_hashes_tree_json_115.AbciHashesTreeJsonTests.test_element_open_rejected) ... ok
+test_empty_literal_rejected (test_abci_hashes_tree_json_115.AbciHashesTreeJsonTests.test_empty_literal_rejected) ... ok
+test_field_colon_rejected (test_abci_hashes_tree_json_115.AbciHashesTreeJsonTests.test_field_colon_rejected) ... ok
+test_leaf_offset_rejected (test_abci_hashes_tree_json_115.AbciHashesTreeJsonTests.test_leaf_offset_rejected) ... ok
+test_recursion_rejected (test_abci_hashes_tree_json_115.AbciHashesTreeJsonTests.test_recursion_rejected) ... ok
+test_separator_rejected (test_abci_hashes_tree_json_115.AbciHashesTreeJsonTests.test_separator_rejected) ... ok
+test_shape (test_abci_hashes_tree_json_115.AbciHashesTreeJsonTests.test_shape) ... ok
+test_stride_rejected (test_abci_hashes_tree_json_115.AbciHashesTreeJsonTests.test_stride_rejected) ... ok
+test_trim_rejected (test_abci_hashes_tree_json_115.AbciHashesTreeJsonTests.test_trim_rejected) ... ok
+
+----------------------------------------------------------------------
+Ran 10 tests in 3.167s
+
+OK
+example_length=147 leaf_calls=40
+
+[38/3469] test_abci_high_exchange_abstraction_115.py
+test_corruption (test_abci_high_exchange_abstraction_115.ExchangeAbstraction.test_corruption) ... ok
+test_registered_functions (test_abci_high_exchange_abstraction_115.ExchangeAbstraction.test_registered_functions) ... ok
+test_tables_reject_changes (test_abci_high_exchange_abstraction_115.ExchangeAbstraction.test_tables_reject_changes) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.344s
+
+OK
+0x5675cd0: rejected 184 byte mutations and 6 masked swaps
+0x5673b90: rejected 334 byte mutations and 6 masked swaps
+0x4d93a20: rejected 254 byte mutations and 14 masked swaps
+0x4d93c70: rejected 1576 byte mutations and 22 masked swaps
+
+[39/3469] test_abci_high_exchange_maps_115.py
+test_mutations (test_abci_high_exchange_maps_115.ExchangeMaps.test_mutations) ... ok
+test_strict_bindings (test_abci_high_exchange_maps_115.ExchangeMaps.test_strict_bindings) ... ok
+
+----------------------------------------------------------------------
+Ran 2 tests in 0.344s
+
+OK
+0x5674390: rejected 560 byte mutations and 6 masked swaps
+0x5679bf0: rejected 560 byte mutations and 6 masked swaps
+0x5673cd0: rejected 596 byte mutations and 6 masked swaps
+0x4d935f0: rejected 702 byte mutations and 16 masked swaps
+0x4d933e0: rejected 1036 byte mutations and 16 masked swaps
+
+[40/3469] test_abci_high_exchange_versions_115.py
+test_corruption (test_abci_high_exchange_versions_115.ExchangeVersions.test_corruption) ... ok
+test_registered_functions (test_abci_high_exchange_versions_115.ExchangeVersions.test_registered_functions) ... ok
+
+----------------------------------------------------------------------
+Ran 2 tests in 0.578s
+
+OK
+0x56762d0: rejected 572 byte mutations and 6 masked swaps
+0x55e7ed0: rejected 1074 byte mutations and 24 masked swaps
+0x55e83b0: rejected 1206 byte mutations and 20 masked swaps
+
+[41/3469] test_abci_high_quorum_time_115.py
+test_registered_fdes (test_abci_high_quorum_time_115.QuorumTime.test_registered_fdes) ... ok
+test_same_size_wrong_time_helper (test_abci_high_quorum_time_115.QuorumTime.test_same_size_wrong_time_helper) ... ok
+test_wrong_kind_extent_or_missing_field (test_abci_high_quorum_time_115.QuorumTime.test_wrong_kind_extent_or_missing_field) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.279s
+
+OK
+
+[42/3469] test_abci_high_state_maps_115.py
+test_corrupt_relocation_records_and_short_body (test_abci_high_state_maps_115.StateMaps.test_corrupt_relocation_records_and_short_body) ... ok
+test_masked_redirects (test_abci_high_state_maps_115.StateMaps.test_masked_redirects) ... ok
+test_registered_fdes (test_abci_high_state_maps_115.StateMaps.test_registered_fdes) ... ok
+test_same_size_different_row_strides (test_abci_high_state_maps_115.StateMaps.test_same_size_different_row_strides) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.492s
+
+OK
+Rejected 6752 byte mutations and 94 masked swaps across both images
+
+[43/3469] test_abci_history_pop_first_115.py
+test_bodies_controls_and_registry (test_abci_history_pop_first_115.AbciHistoryPopFirst115.test_bodies_controls_and_registry) ... ok
+
+----------------------------------------------------------------------
+Ran 1 test in 1.660s
+
+OK
+
+[44/3469] test_abci_history_record_115.py
+test_body_compare_bindings_and_registry (test_abci_history_record_115.AbciHistoryRecord115.test_body_compare_bindings_and_registry) ... ok
+
+----------------------------------------------------------------------
+Ran 1 test in 1.585s
+
+OK
+
+[45/3469] test_abci_history_record_entry_115.py
+test_body_compare_bindings_and_registry (test_abci_history_record_entry_115.AbciHistoryRecordEntry115.test_body_compare_bindings_and_registry) ... ok
+
+----------------------------------------------------------------------
+Ran 1 test in 1.556s
+
+OK
+
+[46/3469] test_abci_history_record_entry_copy_115.py
+test_copy_compare_and_binding_summary (test_abci_history_record_entry_copy_115.AbciHistoryRecordEntryCopy115.test_copy_compare_and_binding_summary) ... ok
+
+----------------------------------------------------------------------
+Ran 1 test in 1.529s
+
+OK
+
+[47/3469] test_abci_history_split_off_115.py
+test_bodies_match_target_and_reject_corruption (test_abci_history_split_off_115.AbciHistorySplitOff115.test_bodies_match_target_and_reject_corruption) ... ok
+test_constants_are_read_and_equal_target (test_abci_history_split_off_115.AbciHistorySplitOff115.test_constants_are_read_and_equal_target) ... ok
+test_controls_are_rejected (test_abci_history_split_off_115.AbciHistorySplitOff115.test_controls_are_rejected) ... ok
+test_every_relocation_destination (test_abci_history_split_off_115.AbciHistorySplitOff115.test_every_relocation_destination) ... ok
+test_windows_are_disjoint_and_dependency_tagged (test_abci_history_split_off_115.AbciHistorySplitOff115.test_windows_are_disjoint_and_dependency_tagged) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 1.884s
+
+OK
+
+[48/3469] test_abci_i3923_exchange_locus_wave6_115.py
+test_manifest_and_forbid_unsafe (test_abci_i3923_exchange_locus_wave6_115.AbciExchangeLocusWave6Test.test_manifest_and_forbid_unsafe) ... ok
+test_staged_byte_progress_coverage_zero_overlaps (test_abci_i3923_exchange_locus_wave6_115.AbciExchangeLocusWave6Test.test_staged_byte_progress_coverage_zero_overlaps) ... ok
+test_verify_self_test_live_rebuild_and_negative_controls (test_abci_i3923_exchange_locus_wave6_115.AbciExchangeLocusWave6Test.test_verify_self_test_live_rebuild_and_negative_controls) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 2.443s
+
+OK
+
+[49/3469] test_abci_i3923_field_serializers_wave1_115.py
+test_manifest_and_forbid_unsafe (test_abci_i3923_field_serializers_wave1_115.AbciFieldSerializersWave1Test.test_manifest_and_forbid_unsafe) ... ok
+test_staged_byte_progress_coverage_zero_overlaps (test_abci_i3923_field_serializers_wave1_115.AbciFieldSerializersWave1Test.test_staged_byte_progress_coverage_zero_overlaps) ... make: *** [Makefile:16: test] Terminated
+
+$ make catalogue (exit 0)
+python3 tools/catalogue.py
+Catalogue and progress tables regenerated.
+
+$ make catalogue-check (exit 0 after regeneration)
+python3 tools/catalogue.py --check
+Catalogue and progress tables match pinned inputs.

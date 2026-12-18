@@ -36,6 +36,8 @@ pub fn marks(ids: Vec<u64>, skip: &BTreeSet<u64>, books: &Books, ctx: &Ctx, orac
 fn main() {
     #[cfg(feature = "company")]
     company::keep();
+    #[cfg(feature = "vecpad")]
+    vecpad::keep();
     black_box(px::push_mark as fn(_, _));
     let ids: Vec<u64> = (0..black_box(64u64)).collect();
     let skip: BTreeSet<u64> = (0..black_box(5u64)).collect();
@@ -55,4 +57,15 @@ use std::collections::LinkedList; use std::hint::black_box;
 #[inline(never)] pub fn ll3(n: usize) -> usize { let mut l: LinkedList<Vec<[u64; 4]>> = LinkedList::new(); for _ in 0..n { l.push_back(Vec::new()); } let mut m = LinkedList::new(); m.push_front(vec![[0; 4]; n]); l.append(&mut m); l.len() }
 #[inline(never)] pub fn ll4(n: usize) -> usize { let mut l: LinkedList<Vec<[u8; 5]>> = LinkedList::new(); for _ in 0..n { l.push_back(Vec::new()); } let mut m = LinkedList::new(); m.push_front(vec![[0; 5]; n]); l.append(&mut m); l.len() }
 pub fn keep() { black_box([ll0 as *const (), ll1 as *const (), ll2 as *const (), ll3 as *const (), ll4 as *const ()]); }
+}
+
+#[cfg(feature = "vecpad")]
+mod vecpad {
+use rayon::iter::{IndexedParallelIterator, ParallelDrainRange}; use std::hint::black_box;
+macro_rules! pads { ($($f:ident $n:literal),*) => {
+    $(#[inline(never)] pub fn $f(n: usize) -> usize {
+        let mut v: Vec<[u8; $n]> = Vec::with_capacity(n); let d = v.par_drain(..); d.len() })*
+    pub fn keep() { black_box([$($f as *const ()),*]); }
+} }
+pads!(v33 33, v34 34, v35 35, v36 36, v37 37, v38 38);
 }

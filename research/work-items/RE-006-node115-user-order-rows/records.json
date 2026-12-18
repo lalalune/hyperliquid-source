@@ -1,0 +1,53 @@
+{
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "bodies_sha256": "c66938a83b48291be132cea506024997fdf37cc29757575ea4960933fe1a4332",
+ "records": [
+  {
+   "id": "node115-re006-urows-233c1b0",
+   "label": "Vec<row 0x28>::extend_desugared over a user's orders (set walk, lookup closure, row map by_ref) (0x233c1b0)",
+   "component": "orderbook",
+   "dependency": null,
+   "start": 36946352,
+   "end": 36946633,
+   "symbol": "_ZN5alloc3vec16Vec$LT$T$C$A$GT$16extend_desugared17h028462c11df8c80cE",
+   "source_offset": 0,
+   "source_body_sha256": "c66938a83b48291be132cea506024997fdf37cc29757575ea4960933fe1a4332",
+   "raw_equal_bytes": 271,
+   "relocations": [
+    {
+     "offset": 55,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$10dying_next17hc44fa7794541ce80E.llvm.2888499739663300076",
+     "destination": 38030416,
+     "section": ".text",
+     "callee_bytes": 834,
+     "callee_equal": false
+    },
+    {
+     "offset": 87,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN4core3ops8function5impls79_$LT$impl$u20$core..ops..function..FnMut$LT$A$GT$$u20$for$u20$$RF$mut$u20$F$GT$8call_mut17ha0fe3909c2a911a4E",
+     "destination": 37909328,
+     "section": ".text",
+     "callee_bytes": 276,
+     "callee_equal": false
+    },
+    {
+     "offset": 240,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h296e6473ca60e129E",
+     "destination": 36823120,
+     "section": ".text",
+     "callee_bytes": 142,
+     "callee_equal": true
+    }
+   ]
+  }
+ ]
+}

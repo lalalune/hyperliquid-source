@@ -12,7 +12,7 @@ class OwnerCorrections(unittest.TestCase):
         run = subprocess.run([sys.executable, "-B", str(PACKET / "verify.py"), "--self-test"],
                              capture_output=True, text=True)
         self.assertEqual(run.returncode, 0, run.stdout + run.stderr)
-        self.assertEqual(run.stdout.count("rejected"), 5)
+        self.assertEqual(run.stdout.count("rejected"), 6)
 
 
 if __name__ == "__main__":
