@@ -1,0 +1,48 @@
+python3 -B research/work-items/RE-008-i3926-unwind-5b72830/check.py work/gvote1 work/payment1 work/beat7solo1 work/query9/clean1
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+0x53b2db0 9445 local 0x4df00 object equal linked equal calls in LSDA rows 0 controls 807
+0x53b52a0 9445 local 0x4ba10 object equal linked equal calls in LSDA rows 0 controls 807
+0x5afe850 335 local 0x280e0 object equal linked equal calls in LSDA rows 0 controls 79
+0x5afe9a0 548 local 0x27eb0 object equal linked equal calls in LSDA rows 0 controls 79
+0x5a53da0 851 local 0x29670 object equal linked equal calls in LSDA rows 18 controls 184
+0x57d7420 308 local 0x28da0 object equal linked equal calls in LSDA rows 4 controls 128
+0x5b72830 766 local 0x2ff30 object padding linked padding calls in LSDA rows 10 controls 129
+callee 0x5138730 502 534 False
+callee 0x5a30130 908 1194 False
+callee 0x5963a10 142 142 True
+ten redirected calls pass the masked check and fail placement
+0x5b72830 766 bytes 40 in fields, mutations and truncation rejected
+local link 0x2f7c0 + 0x24 -> 0x2fc70 502
+local link 0x2f7c0 + 0x4a -> 0x300a0 908
+local link 0x2f7c0 + 0x60 -> 0x2fc70 502
+local link 0x2f7c0 + 0x1e4 -> 0x2fc70 502
+local link 0x2f7c0 + 0x1f7 -> 0x300a0 908
+local link 0x2f7c0 + 0x281 -> 0x2fbb0 142
+reserve 19 handle_error 0x64df498
+reserve 96 finish_grow 0x5963650
+reserve 138 handle_error 0x64df498
+0x5b72830 766 local 0x2f7c0 object equal linked equal calls in LSDA rows 10 controls 129
+python3 -B research/work-items/RE-008-i3926-unwind-5b72830/check.py work/gvote2 work/payment2 work/beat7solo2 work/query9/clean2
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+0x53b2db0 9445 local 0x4ba10 object equal linked equal calls in LSDA rows 0 controls 807
+0x53b52a0 9445 local 0x4df00 object equal linked equal calls in LSDA rows 0 controls 807
+0x5afe850 335 local 0x280e0 object equal linked equal calls in LSDA rows 0 controls 79
+0x5afe9a0 548 local 0x27eb0 object equal linked equal calls in LSDA rows 0 controls 79
+0x5a53da0 851 local 0x29670 object equal linked equal calls in LSDA rows 18 controls 184
+0x57d7420 308 local 0x28da0 object equal linked equal calls in LSDA rows 4 controls 128
+0x5b72830 766 local 0x2ff30 object padding linked padding calls in LSDA rows 10 controls 129
+callee 0x5138730 502 534 False
+callee 0x5a30130 908 1194 False
+callee 0x5963a10 142 142 True
+ten redirected calls pass the masked check and fail placement
+0x5b72830 766 bytes 40 in fields, mutations and truncation rejected
+local link 0x2f7c0 + 0x24 -> 0x2fc70 502
+local link 0x2f7c0 + 0x4a -> 0x300a0 908
+local link 0x2f7c0 + 0x60 -> 0x2fc70 502
+local link 0x2f7c0 + 0x1e4 -> 0x2fc70 502
+local link 0x2f7c0 + 0x1f7 -> 0x300a0 908
+local link 0x2f7c0 + 0x281 -> 0x2fbb0 142
+reserve 19 handle_error 0x64df498
+reserve 96 finish_grow 0x5963650
+reserve 138 handle_error 0x64df498
+0x5b72830 766 local 0x2f7c0 object equal linked equal calls in LSDA rows 10 controls 129
