@@ -32,11 +32,11 @@ class AssetsPrivQtySerdeErrors115Test(unittest.TestCase):
             text=True,
             check=True,
         )
-        self.assertIn("PASS: 26 assets Priv-qty serde error FDEs (1,689 B", proc.stdout)
+        self.assertIn("PASS: 30 assets Priv-qty serde error FDEs (1,969 B", proc.stdout)
         self.assertIn("controls=5/5 rejected", proc.stdout)
         rec = json.loads((PKT / "records.json").read_text())
-        self.assertEqual(rec["window_count"], 26)
-        self.assertEqual(rec["total_bytes"], 1689)
+        self.assertEqual(rec["window_count"], 30)
+        self.assertEqual(rec["total_bytes"], 1969)
         self.assertEqual(rec["non_reloc_diffs"], 0)
         self.assertTrue(rec["double_build_deterministic"])
 
