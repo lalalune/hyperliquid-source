@@ -82,7 +82,7 @@ masking linked addresses. Another 11.7 MB is not yet assigned to a module or a m
 | [Block execution and state](docs/COMPONENTS.md#abci) | **69%** | 2,126 of 2,340 | 1,133 KB |
 | [Order books and matching](docs/COMPONENTS.md#orderbook) | **67%** | 1,152 of 1,315 | 1,862 KB |
 | [EVM JSON-RPC](docs/COMPONENTS.md#evm-rpc) | **63%** | 147 of 167 | 261 KB |
-| [Info API](docs/COMPONENTS.md#info-api) | **44%** | 533 of 656 | 510 KB |
+| [Info API](docs/COMPONENTS.md#info-api) | **45%** | 533 of 652 | 500 KB |
 | [Consensus](docs/COMPONENTS.md#consensus) | **44%** | 675 of 782 | 627 KB |
 | [Exchange orchestration](docs/COMPONENTS.md#exchange) | **41%** | 714 of 1,048 | 2,300 KB |
 | [Node runtime and gossip](docs/COMPONENTS.md#node-runtime) | **32%** | 736 of 1,005 | 1,324 KB |

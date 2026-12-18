@@ -13943,6 +13943,114 @@
           "relocations"
         ]
       }
+    },
+    {
+      "id": "node115-info-annotation-arrays-2eb5140",
+      "component": "info-api",
+      "label": "perpCategories JSON pairs, stride 48",
+      "target": "node115",
+      "start": 48976192,
+      "end": 48979190,
+      "target_body_sha256": "401a041d7c859d927f9de4f4e1038f650a9e0b42559e6b22b478dc2f4ced918e",
+      "evidence": "research/work-items/RE-012-info-annotation-arrays-115/census.json",
+      "dependency": "vendored-crates",
+      "source_kind": "serde_core collect_seq with serde_json",
+      "boundary_basis": "Full #115 FDE, JSON array call path, rustc 1.95.0 symbol, CFI and LSDA",
+      "source": {
+        "path": "research/work-items/RE-012-info-annotation-arrays-115/bodies.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "body_sha256": "d4b38385df9af2f3ded08023439b46f4ebd2f56b80e9ed3a476fa359b02d52fa"
+      },
+      "relocations": {
+        "path": "research/work-items/RE-012-info-annotation-arrays-115/census.json",
+        "pointer": [
+          "records",
+          0,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-info-annotation-arrays-2eb8340",
+      "component": "info-api",
+      "label": "tokenConciseAnnotations JSON pairs, stride 80",
+      "target": "node115",
+      "start": 48988992,
+      "end": 48991685,
+      "target_body_sha256": "e55d0719bf24521df32cb9db8ba6fd8c40f3ad088b403d9ce012ce58c3563c26",
+      "evidence": "research/work-items/RE-012-info-annotation-arrays-115/census.json",
+      "dependency": "vendored-crates",
+      "source_kind": "serde_core collect_seq with serde_json",
+      "boundary_basis": "Full #115 FDE, JSON array call path, rustc 1.95.0 symbol, CFI and LSDA",
+      "source": {
+        "path": "research/work-items/RE-012-info-annotation-arrays-115/bodies.bin",
+        "encoding": "binary",
+        "offset": 2998,
+        "body_sha256": "14abbca120425a8979a407dbbf459cc23148294454a8c0a86580f419e7d9b367"
+      },
+      "relocations": {
+        "path": "research/work-items/RE-012-info-annotation-arrays-115/census.json",
+        "pointer": [
+          "records",
+          1,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-info-annotation-arrays-2eb9be0",
+      "component": "info-api",
+      "label": "perpConciseAnnotations JSON pairs, stride 96",
+      "target": "node115",
+      "start": 48995296,
+      "end": 48998290,
+      "target_body_sha256": "f8814ba64b1015eab8c25448427a22f5215bfb4020a3b51494097cbd9815a90b",
+      "evidence": "research/work-items/RE-012-info-annotation-arrays-115/census.json",
+      "dependency": "vendored-crates",
+      "source_kind": "serde_core collect_seq with serde_json",
+      "boundary_basis": "Full #115 FDE, JSON array call path, rustc 1.95.0 symbol, CFI and LSDA",
+      "source": {
+        "path": "research/work-items/RE-012-info-annotation-arrays-115/bodies.bin",
+        "encoding": "binary",
+        "offset": 5691,
+        "body_sha256": "feca8acade8fe4965ef87b48245f30dcafe8d1980480e4702fa154601c61bf0a"
+      },
+      "relocations": {
+        "path": "research/work-items/RE-012-info-annotation-arrays-115/census.json",
+        "pointer": [
+          "records",
+          2,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-info-staking-discount-tiers-2ee5bc0",
+      "component": "info-api",
+      "label": "userFees stakingDiscountTiers collector for a prefix and mapped 16-byte rows",
+      "target": "node115",
+      "start": 49175488,
+      "end": 49176163,
+      "target_body_sha256": "89132c05baa2bf027414e0c925b0345c0aedeb312393f3ddfc9291056a905246",
+      "evidence": "research/work-items/RE-012-info-staking-discount-tiers-115/census.json",
+      "dependency": "rust-alloc",
+      "source_kind": "Rust Vec SpecFromIterNested for userFees",
+      "boundary_basis": "Full #115 FDE, fee schedule call path, rustc 1.95.0 symbol, CFI and LSDA",
+      "source": {
+        "path": "research/work-items/RE-012-info-staking-discount-tiers-115/bodies.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "body_sha256": "2d28b146467a34f1cf0f0d36784a54c9d761e539daeb6846c2f90d6f5315b8cb"
+      },
+      "relocations": {
+        "path": "research/work-items/RE-012-info-staking-discount-tiers-115/census.json",
+        "pointer": [
+          "records",
+          0,
+          "relocations"
+        ]
+      }
     }
   ]
 }
