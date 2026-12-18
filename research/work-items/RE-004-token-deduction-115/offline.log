@@ -1,0 +1,56 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+3.12.3 5.0.7 0.33
+fe0a9397ff8263223a21b27c31064d4d3488fa503e29fa01fece2daaeab29ecf  research/work-items/RE-004-token-deduction-115/gate.rs
+2e225f79014447fad4979f1ae21f03d4b9542dbfffce1e7201bb6f099191ae64  research/work-items/RE-004-node115-schedule-request/Cargo.lock
+427ca2fef87a0b3c441682a38a7d3ba3328495108d82c092a083b0e705a4f68f  src/action-dispatch/src/checks/keys.rs
+0d35f1890c29560c0d7054602622970067cfbaec5dab4cd48bae4dbd0280805c  src/action-dispatch/src/checks/special.rs
+
+running 7 tests
+test address_has_no_length_prefix ... ok
+test tests::empty_token_vector - should panic ... ok
+test tests::group_and_user_membership ... ok
+test tests::layout ... ok
+test tests::ranges_and_owner_precedence ... ok
+test tests::row_updates ... ok
+test tests::set_flag_bypasses_membership_and_token_but_not_first_filter ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+0000000000000000 0000000000000891 T _ZN4gate7compact17hd85c37d904fc2332E
+0000000000000000 0000000000000891 T _ZN4gate8extended17h961fc4c13b573170E
+RE-004 #3908 Linux x86-64 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+0x54e1300 extra source CFI nops 0
+0x54e1300 809 / 883 raw, 20 placed, CFI matches, unique, four direct calls, 883 mutations and 20 shifts rejected
+0x54e1680 extra source CFI nops 0
+0x54e1680 809 / 883 raw, 20 placed, CFI matches, unique, four direct calls, 883 mutations and 20 shifts rejected
+source differences ['0x6d', '0x6e', '0x12f', '0x130', '0x13f', '0x140']
+support 0x4e37170 155 / 164 raw, 3 placed, CFI matches, 2 masked matches, 164 mutations rejected
+support 0x4ef4480 202 / 213 raw, 4 placed, CFI matches, 4 masked matches, 213 mutations rejected
+support 0x4eff000 284 / 316 raw, 8 placed, CFI matches, 2 masked matches, 316 mutations rejected
+support 0x4ef4560 359 / 363 raw, 1 placed, CFI matches, 3 masked matches, 363 mutations rejected
+support 0x4ecead0 471 / 471 raw, 0 placed, CFI matches, 16 masked matches, 471 mutations rejected
+support 0x582c250 154 / 164 raw, 3 placed, four source CFI nops, 164 mutations rejected
+records.json 3f55f10f942f001200ec0366adfea6feb33dd928ccd5a2a7ae1430e1de6b9b84
+bodies.bin be5ce4345c1da870d69b4f837baa6db5b1f0208ee9e006d5d1d71dbb22973704
+0000000000000000 0000000000000891 T _ZN4gate7compact17hd85c37d904fc2332E
+0000000000000000 0000000000000891 T _ZN4gate8extended17h961fc4c13b573170E
+RE-004 #3908 Linux x86-64 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+0x54e1300 extra source CFI nops 0
+0x54e1300 809 / 883 raw, 20 placed, CFI matches, unique, four direct calls, 883 mutations and 20 shifts rejected
+0x54e1680 extra source CFI nops 0
+0x54e1680 809 / 883 raw, 20 placed, CFI matches, unique, four direct calls, 883 mutations and 20 shifts rejected
+source differences ['0x6d', '0x6e', '0x12f', '0x130', '0x13f', '0x140']
+support 0x4e37170 155 / 164 raw, 3 placed, CFI matches, 2 masked matches, 164 mutations rejected
+support 0x4ef4480 202 / 213 raw, 4 placed, CFI matches, 4 masked matches, 213 mutations rejected
+support 0x4eff000 284 / 316 raw, 8 placed, CFI matches, 2 masked matches, 316 mutations rejected
+support 0x4ef4560 359 / 363 raw, 1 placed, CFI matches, 3 masked matches, 363 mutations rejected
+support 0x4ecead0 471 / 471 raw, 0 placed, CFI matches, 16 masked matches, 471 mutations rejected
+support 0x582c250 154 / 164 raw, 3 placed, four source CFI nops, 164 mutations rejected
+records.json 3f55f10f942f001200ec0366adfea6feb33dd928ccd5a2a7ae1430e1de6b9b84
+bodies.bin be5ce4345c1da870d69b4f837baa6db5b1f0208ee9e006d5d1d71dbb22973704
