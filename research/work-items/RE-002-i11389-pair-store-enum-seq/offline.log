@@ -1,0 +1,19 @@
+$ rustc +1.95.0 -vV
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+$ CARGO_TARGET_DIR=<target> RUSTFLAGS="-C save-temps" cargo +1.95.0 build --release --offline --locked --target x86_64-unknown-linux-gnu --manifest-path harness/Cargo.toml
+    Finished `release` profile [optimized] target(s) in 0.08s
+$ census.py --generate <target>/x86_64-unknown-linux-gnu/release/deps
+{'window_count': 1, 'total_bytes': 2814, 'raw_equal_bytes': 2649, 'unique_bodies': 1, 'callee_rows': {'different length': 1, 'equal outside relocations': 3, 'not compared': 1}}
+$ census.py --verify --rebuild
+    Finished `release` profile [optimized] target(s) in 0.05s
+VERIFIED: 1 FDEs, 2,814 B (2,649 raw-equal), every body rebuilt
+$ census.py --names   (strings loaded by the enum writer 0x29ac350, 9 bytes each)
+[b'treasuryj', b'technical']
+$ sha256sum of the harness objects that hold the collect_seq body
+f83a34470b43a5b022d85db4c1056adc9d56271fab119a67dbdb9f8e421c02b0  hl_i3929_psj_c-<hash>.hl_i3929_psj_c.321b692d21f184cd-cgu.1.rcgu.o

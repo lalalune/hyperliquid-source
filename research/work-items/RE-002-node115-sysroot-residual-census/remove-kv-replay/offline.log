@@ -1,0 +1,167 @@
+# Base and compiler
+ba481743914ddaf3aec00bbb78c0a1d178cc4887
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+Python 3.12.3
+GNU readelf (GNU Binutils for Ubuntu) 2.42
+# Sealed comparisons and harness locks
+9fd00a10d71ca2d9bfe4a0589d8fe7b19645be98e2ba803675f660a895699ae8  research/work-items/RE-002-i3929-harness-same-extent-wave3/census.json
+49bde577b926c9d01e93618c215151f39ba18bcd38e27ac061eb4397ed72f2ed  research/work-items/RE-002-i3929-harness-same-extent-wave3/bodies.bin
+68168fc824f2bf4c86adbca1675d8ad036fd5777e1c73f981d22468f55694d79  research/work-items/RE-002-node115-harness-rematch-04/census.json
+c1f0acafec969b066ab9f797da4d3a6982baddad73ab6bef530ab0fa52459444  research/work-items/RE-002-node115-harness-rematch-04/bodies.bin
+637d36ae69df195c099b97e474aea8c6e7e8510df7fdfbc29cd3c96ea004c10f  research/work-items/RE-002-node115-btree-once-wave2-census/harness/Cargo.lock
+4e11ec2486228e62e56bb2d96fca9750dce0ad1125e213b30fdfc89738907f1f  research/work-items/RE-001-node115-alt-vote-maps/Cargo.lock
+# Before
+test_residual_verdicts_agree_with_census_and_registry (test_sysroot_residual_census_115.SysrootResidualCensus115Tests.test_residual_verdicts_agree_with_census_and_registry) ... FAIL
+
+======================================================================
+FAIL: test_residual_verdicts_agree_with_census_and_registry (test_sysroot_residual_census_115.SysrootResidualCensus115Tests.test_residual_verdicts_agree_with_census_and_registry)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "tests/test_sysroot_residual_census_115.py", line 510, in test_residual_verdicts_agree_with_census_and_registry
+    raw_equal += self.check_placement(w, unmatched.get(w['start'], ()))
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "tests/test_sysroot_residual_census_115.py", line 117, in check_placement
+    self.assertEqual(result['non_relocation_difference_offsets'], list(differences), w['id'])
+AssertionError: Lists differ: [] != [8, 9, 27, 28, 50, 51, 98, 99, 115, 116, 124, 125, 142, 143, 161, 162]
+
+Second list contains 16 additional elements.
+First extra element 0:
+8
+
+- []
++ [8, 9, 27, 28, 50, 51, 98, 99, 115, 116, 124, 125, 142, 143, 161, 162] : node115-i3929-hse3-26dfbe0
+
+----------------------------------------------------------------------
+Ran 1 test in 4.970s
+
+FAILED (failures=1)
+# Static comparisons
+node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 FDE 0x26dfbe0 0x26dfcd0 {'fde': 18027772, 'cie': 17028612, 'start': 40762336, 'end': 40762576, 'lsda': 2291700} target 0d85d541d9fc661a3121ec43757cc0715e4c1f52e01699bfafa8c9d557ba5106
+single registered owner node115-i3929-hse3-26dfbe0 foundation rust-alloc
+node115-i3929-hse3-26dfbe0 source 1c6ee9e1f77da63017f4908ae846463a418509e09bd9b2e3fbc96c19df66a3b5 offset 32354 raw 176 literal 176 of 192 qualified False
+raw differences [8, 9, 27, 28, 40, 41, 42, 43, 50, 51, 59, 60, 61, 62, 98, 99, 115, 116, 124, 125, 132, 133, 134, 135, 142, 143, 151, 152, 153, 154, 161, 162, 174, 175, 176, 177, 180, 181, 182, 183, 189, 190, 191, 192, 196, 197, 198, 199, 207, 208, 209, 210, 222, 223, 224, 225, 230, 231, 232, 233, 236, 237, 238, 239]
+outside relocations [8, 9, 27, 28, 50, 51, 98, 99, 115, 116, 124, 125, 142, 143, 161, 162]
+node115-harness-rematch-04-26dfbe0 source c8a46cb4de9dfbbab32d38fc22e1147daf442793422cd98015e7b197d99ed57e offset 517 raw 192 literal 192 of 192 qualified True
+raw differences [40, 41, 42, 43, 59, 60, 61, 62, 132, 133, 134, 135, 151, 152, 153, 154, 174, 175, 176, 177, 180, 181, 182, 183, 189, 190, 191, 192, 196, 197, 198, 199, 207, 208, 209, 210, 222, 223, 224, 225, 230, 231, 232, 233, 236, 237, 238, 239]
+outside relocations []
+source difference 0x26dfbe5 sub rsp, 0x130 to rsp, 0x280
+source difference 0x26dfbf7 lea r15, [rsp + 0x90] to r15, [rsp + 0x138]
+source difference 0x26dfc11 mov edx, 0x88 to edx, 0x130
+source difference 0x26dfc3f mov rdx, qword ptr [rdi + 0x5e8] to rdx, qword ptr [rdi + 0xd20]
+source difference 0x26dfc50 mov qword ptr [rdx + 0x4d0], 0 to qword ptr [rdx + 0xd10], 0
+source difference 0x26dfc5b mov esi, 0x648 to esi, 0xd80
+source difference 0x26dfc6d mov edx, 0x88 to edx, 0x130
+source difference 0x26dfc7e add rsp, 0x130 to rsp, 0x280
+GOT offset 59 slot 0x64df508 R_X86_64_GLOB_DAT symbol 7 memcpy
+GOT offset 151 slot 0x64df508 R_X86_64_GLOB_DAT symbol 7 memcpy
+ELF lookup 00000000064df508  0000000700000006 R_X86_64_GLOB_DAT      0000000000000000 memcpy@GLIBC_2.14 + 0
+No runtime addresses or operand predictions inferred
+# Probe builds with locked dependencies cached
+set -eu
+d=$(dirname "$0")
+triple=x86_64-unknown-linux-gnu
+case "$1" in
+prior)
+   crate=RE-002-node115-btree-once-wave2-census/harness/bin_bo
+   bin=hl_w12_bo_bin
+   export RUSTFLAGS="-C save-temps"
+   ;;
+current)
+   crate=RE-001-node115-alt-vote-maps
+   bin=vote_maps_probe
+   export RUSTFLAGS="-C save-temps --cap-lints allow" CARGO_PROFILE_RELEASE_LTO=thin CARGO_PROFILE_RELEASE_OPT_LEVEL=3 CARGO_PROFILE_RELEASE_OVERFLOW_CHECKS=true CARGO_PROFILE_RELEASE_DEBUG=0
+   ;;
+esac
+export CARGO_TARGET_DIR="$d/$1-build" CARGO_INCREMENTAL=0
+cargo +1.95.0 --config 'target.x86_64-unknown-linux-gnu.jemalloc.rustc-link-lib=[]' rustc --bin "$bin" --release --offline --locked --target "$triple" -j2 --manifest-path "research/work-items/$crate/Cargo.toml" -- -C linker=/usr/bin/true
+   Compiling libc v0.2.191
+   Compiling tikv-jemalloc-sys v0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7
+   Compiling hl_w12_bo_lib v0.0.0 (research/work-items/RE-002-node115-btree-once-wave2-census/harness/lib_bo)
+warning: unused macro definition: `def_tl`
+  --> lib_bo/src/once_tl.rs:28:14
+   |
+28 | macro_rules! def_tl {
+   |              ^^^^^^
+   |
+   = note: `#[warn(unused_macros)]` (part of `#[warn(unused)]`) on by default
+
+   Compiling tikv-jemallocator v0.6.0
+warning: `hl_w12_bo_lib` (lib) generated 1 warning
+   Compiling hl_w12_bo_bin v0.0.0 (research/work-items/RE-002-node115-btree-once-wave2-census/harness/bin_bo)
+    Finished `release` profile [optimized] target(s) in 3m 04s
+   Compiling libc v0.2.191 (src/net-utils/vendor/libc-0.2.191)
+   Compiling base-types v0.1.0 (research/work-items/RE-001-node115-alt-vote-ordering/base-types)
+   Compiling tikv-jemalloc-sys v0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7 (src/node115-risk-spot-keyed-refresh/vendor/tikv-jemalloc-sys-0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7)
+   Compiling tikv-jemallocator v0.6.0 (src/node115-risk-spot-keyed-refresh/vendor/tikv-jemallocator-0.6.0)
+   Compiling vote-maps-probe v0.1.0 (research/work-items/RE-001-node115-alt-vote-maps)
+    Finished `release` profile [optimized] target(s) in 13.37s
+# ET_REL and RELA comparisons
+prior wanted 1c6ee9e1f77da63017f4908ae846463a418509e09bd9b2e3fbc96c19df66a3b5 _ZN5alloc11collections5btree3map5entry30OccupiedEntry$LT$K$C$V$C$A$GT$9remove_kv17h4e6266f1e1ebe81cE
+candidate 1c6ee9e1f77da63017f4908ae846463a418509e09bd9b2e3fbc96c19df66a3b5 _ZN5alloc11collections5btree3map5entry30OccupiedEntry$LT$K$C$V$C$A$GT$9remove_kv17h4e6266f1e1ebe81cE
+R_X86_64_GOTPCREL 59 memcpy -4
+R_X86_64_GOTPCREL 151 memcpy -4
+verified hl_w12_bo_bin-e7dfc693b00fe83e.hl_w12_bo_lib-360070299caa9469.hl_w12_bo_lib.6c853f16327e14e1-cgu.11.rcgu.o.rcgu.o 40bb091405966b2577f6de6ca564bc20f6d345ca77cc84c2b8eb86433fa9b029 field offsets [40, 59, 132, 151, 174, 180, 189, 196, 207, 222, 230, 236]
+body and RELA exact prior 1
+current wanted c8a46cb4de9dfbbab32d38fc22e1147daf442793422cd98015e7b197d99ed57e _ZN5alloc11collections5btree3map5entry30OccupiedEntry$LT$K$C$V$C$A$GT$9remove_kv17hac724172d31d8fe1E
+candidate c8a46cb4de9dfbbab32d38fc22e1147daf442793422cd98015e7b197d99ed57e _ZN5alloc11collections5btree3map5entry30OccupiedEntry$LT$K$C$V$C$A$GT$9remove_kv17h77bd2ae555c9ae26E
+R_X86_64_GOTPCREL 59 memcpy -4
+R_X86_64_GOTPCREL 151 memcpy -4
+verified vote_maps_probe-311136b3786cbe60.vote_maps-a06655fa10ed96b0.vote_maps.46f99198f71867eb-cgu.15.rcgu.o.rcgu.o 3fc616b20f1ffb741650d08e59a2987a08ca4ec5965749852b00d93b23b92f3a field offsets [40, 59, 132, 151, 174, 180, 189, 196, 207, 222, 230, 236]
+candidate c8a46cb4de9dfbbab32d38fc22e1147daf442793422cd98015e7b197d99ed57e _ZN5alloc11collections5btree3map5entry30OccupiedEntry$LT$K$C$V$C$A$GT$9remove_kv17h9b863d81e2df46cfE
+R_X86_64_GOTPCREL 59 memcpy -4
+R_X86_64_GOTPCREL 151 memcpy -4
+verified vote_maps_probe-311136b3786cbe60.vote_maps-a06655fa10ed96b0.vote_maps.46f99198f71867eb-cgu.15.rcgu.o.rcgu.o 3fc616b20f1ffb741650d08e59a2987a08ca4ec5965749852b00d93b23b92f3a field offsets [40, 59, 132, 151, 174, 180, 189, 196, 207, 222, 230, 236]
+body and RELA exact current 2
+# Rematch batch 04 verifier
+skipped {"claimed by another task": 5, "fewer than 24 literal bytes": 25, "harness function without a settled reference": 3, "not generic and a reference names something else": 3, "owner of the harness function unknown": 3, "short concrete function with an open reference": 3}
+verified {"bytes": 2840, "bytes rust-alloc": 240, "bytes rust-core": 1880, "bytes vendored-crates": 720, "distinct bodies": 11, "raw_equal_bytes": 2537, "references equal": 66, "references open": 17, "references same function": 5, "replaced": 3, "windows": 21, "windows rust-alloc": 1, "windows rust-core": 16, "windows vendored-crates": 4}
+# Corruption controls
+valid rematch accepted
+all 16 single omissions from historical literal differences rejected
+empty history and both substitutions of one stage for the other rejected
+current 15 registry and source mutations rejected
+prior 15 registry and source mutations rejected
+8 post-pin record mutations rejected including a false replacement link
+source 240 one-bit mutations change their digest. 192 literal mutations break qualification, 48 operand mutations retain it
+target 240 one-bit mutations change their digest. 192 literal mutations break qualification, 48 operand mutations retain it
+all 12 single omitted masks expose four raw differences apiece
+both single-bit changes to memcpy operands retain masked comparison but break GOT resolution and fail the target digest
+# Focused suites
+test_external_symbols_are_registered_jemalloc (test_sysroot_residual_census_115.SysrootResidualCensus115Tests.test_external_symbols_are_registered_jemalloc) ... ok
+test_harness_descriptions (test_sysroot_residual_census_115.SysrootResidualCensus115Tests.test_harness_descriptions) ... ok
+test_manifest_covers_every_harness_file (test_sysroot_residual_census_115.SysrootResidualCensus115Tests.test_manifest_covers_every_harness_file) ... ok
+test_names_root_in_sysroot_crates (test_sysroot_residual_census_115.SysrootResidualCensus115Tests.test_names_root_in_sysroot_crates)
+The recorded (hash-stripped) names root every path in a sysroot crate or a harness stand-in. ... ok
+test_referenced_locations_are_sysroot (test_sysroot_residual_census_115.SysrootResidualCensus115Tests.test_referenced_locations_are_sysroot)
+Every panic Location a matched #115 function takes the address of is rustc library or std's vendored deps. ... ok
+test_residual_verdicts_agree_with_census_and_registry (test_sysroot_residual_census_115.SysrootResidualCensus115Tests.test_residual_verdicts_agree_with_census_and_registry) ... ok
+test_sysroot_peer_predictions (test_sysroot_residual_census_115.SysrootResidualCensus115Tests.test_sysroot_peer_predictions)
+Reconstruct the relative operands from separate FDEs and compare the complete output. ... ok
+test_tls_offsets_consistent_and_in_segment (test_sysroot_residual_census_115.SysrootResidualCensus115Tests.test_tls_offsets_consistent_and_in_segment) ... ok
+test_tpoff32_is_a_plain_field (test_sysroot_residual_census_115.SysrootResidualCensus115Tests.test_tpoff32_is_a_plain_field) ... ok
+test_windows_do_not_overlap (test_sysroot_residual_census_115.SysrootResidualCensus115Tests.test_windows_do_not_overlap) ... ok
+test_windows_registered_and_qualified (test_sysroot_residual_census_115.SysrootResidualCensus115Tests.test_windows_registered_and_qualified) ... ok
+test_external_fields (test_sysroot_import_placements_115.SysrootImportPlacements.test_external_fields) ... ok
+test_changed_records_are_rejected (test_harness_rematch_115.HarnessRematch.test_changed_records_are_rejected) ... ok
+test_drop_glue_names_a_type_only_when_every_reference_agrees (test_harness_rematch_115.HarnessRematch.test_drop_glue_names_a_type_only_when_every_reference_agrees) ... ok
+test_every_batch (test_harness_rematch_115.HarnessRematch.test_every_batch) ... ok
+test_owner_rules (test_harness_rematch_115.HarnessRematch.test_owner_rules) ... ok
+test_classifier_negative_controls (test_audit_i3929_harness_same_extent_wave3_115.HarnessSameExtentWave3115Tests.test_classifier_negative_controls) ... ok
+test_counts_match_log (test_audit_i3929_harness_same_extent_wave3_115.HarnessSameExtentWave3115Tests.test_counts_match_log) ... ok
+test_flipped_byte_breaks_qualified_window (test_audit_i3929_harness_same_extent_wave3_115.HarnessSameExtentWave3115Tests.test_flipped_byte_breaks_qualified_window) ... ok
+test_staged_load_coverage (test_audit_i3929_harness_same_extent_wave3_115.HarnessSameExtentWave3115Tests.test_staged_load_coverage) ... ok
+test_verify_and_manifest (test_audit_i3929_harness_same_extent_wave3_115.HarnessSameExtentWave3115Tests.test_verify_and_manifest) ... ok
+test_workspace_members_excluded (test_audit_i3929_harness_same_extent_wave3_115.HarnessSameExtentWave3115Tests.test_workspace_members_excluded) ... ok
+
+----------------------------------------------------------------------
+Ran 22 tests in 59.862s
+
+OK
+VERIFIED: 247 same-extent windows, 70,426 B, 43 relocation-qualified, 62,152 raw-equal B

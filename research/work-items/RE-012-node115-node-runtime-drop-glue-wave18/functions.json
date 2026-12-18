@@ -1,0 +1,16 @@
+[
+ {"role": "optional log record with a writer and a small-or-large map of grouped rows", "rust_type": "Option<Rec306x>", "codegen_units": 16,
+  "symbol": "drop_in_place\\$LT\\$core..option..Option\\$LT\\$m..e2..Rec306x\\$GT\\$\\$GT\\$", "bytes": 306,
+  "addresses": [
+   {"start": "0x51b2c50", "component": "node-runtime", "dependency": "rust-core", "owner_evidence": "only caller 0x51cf360, whose location is node/src/aux.rs:262"},
+   {"start": "0x56252b0", "component": "node-runtime", "dependency": "rust-core", "owner_evidence": "caller 0x56305d0 is dropped from 0x563e6b0, which 0x5a6bfb0 (node/src/node.rs:608) calls"},
+   {"start": "0x5a3fe20", "component": "node-runtime", "dependency": "rust-core", "owner_evidence": "caller 0x5a4ac60 is dropped from 0x5a52a00, which 0x5a6bfb0 (node/src/node.rs:608) calls"}]},
+ {"role": "client block cache with a small-or-large map", "rust_type": "ClientCache", "codegen_units": 16,
+  "symbol": "drop_in_place\\$LT\\$m..cm..ClientCache\\$GT\\$", "bytes": 307,
+  "addresses": [
+   {"start": "0x5a43040", "component": "node-runtime", "dependency": "rust-core", "owner_evidence": "only caller 0x5a62220, the child peers status task of node/src/gossip_rpc.rs (its own location is base/src/lu.rs:215); the map callees 0x57d76b0 and 0x5250480 are the client block cache drops of RE-012-node115-client-cache-map"}]},
+ {"role": "unbounded channel state of numbered shared items", "rust_type": "tokio::sync::mpsc::chan::Chan<Numb<Arc<_>>, unbounded::Semaphore>", "codegen_units": 1,
+  "symbol": "drop_in_place\\$LT\\$tokio..sync..mpsc..chan..Chan\\$LT\\$up..Numb", "bytes": 257,
+  "addresses": [
+   {"start": "0x5a439c0", "component": "node-runtime", "dependency": "vendored-crates", "owner_evidence": "callers 0x5a7c7d0 (base/src/lu.rs:215) and the Arc drop_slow 0x5a8ee10; the channel owner is not traced, so the component follows the part list"}]}
+]

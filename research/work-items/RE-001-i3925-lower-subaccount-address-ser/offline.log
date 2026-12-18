@@ -1,0 +1,12 @@
+target a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 0x274c270 0x274c3fb body sha256 3112068c002d5ca1ae1df37a953ef12ee9cd94ed91ee66f8c1318058207aab1a 106 instructions
+calls {"0x274c2a2": "0x25e7670", "0x274c2d1": "0x25e7940", "0x274c2fe": "0x25e8750", "0x274c316": "0x25e8750", "0x274c33b": "0x25e8750", "0x274c35c": "0x2277b70", "0x274c381": "0x25e8750", "0x274c3a5": "0x2277b70"}
+keys [('0x274c2ef', '0x5f66ce', 'n'), ('0x274c32c', '0x5f687a', 's'), ('0x274c372', '0x5f6d13', 'm'), ('0x274c34a', '0x5ed201', 'Address'), ('0x274c390', '0x5ed201', 'Address')]
+caller sites ['0x22490ff', '0x224940e', '0x22494a8']
+helper 0x2277b70 219 B; _ExtStruct test; ordinary path calls write_str
+negative controls rejected 15
+current overlaps (no registration performed) []
+fresh target: cargo +1.95.0 build --release --offline --locked; RUSTFLAGS=-C save-temps
+candidate complete function lengths [724, 799, 3, 799]
+fresh target: cargo +1.95.0 build --release --offline --locked; RUSTFLAGS=-C save-temps
+candidate complete function lengths [724, 799, 3, 799]
+two clean builds equal; extent mismatch retained, zero identity credit
