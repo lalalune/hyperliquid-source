@@ -1,0 +1,58 @@
+f8e2b70e99e9e2b5bdc54a708a27101418e5b8e7179a2bc1f5db7c71d265cd81  research/work-items/RE-001-node115-foundation-smallmap-content-wave5/small_map/src/build.rs
+b8718636fefd42c1ac04b68e2f7f51b68c7a5a761b720f248b6467f94663deb4  research/work-items/RE-001-node115-foundation-smallmap-content-wave5/small_map/src/lib.rs
+39a1fa8df0cbf959367607210aa910b79eab9ed5e7d4c4560477509e61ff0d9c  research/work-items/RE-001-node115-mempool-map-27cb670/Cargo.lock
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+3.12.3 pyelftools 0.33
+node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+0x2790480 0x27906ba e8b19f6100 0x2daa670
+0x27cb670 0x27cb8b6 e8b5ed5d00 0x2daa670
+0x27d8150 0x27d8318 e853235d00 0x2daa670
+0x2810790 0x281093f e82c9d5900 0x2daa670
+0x281c6f0 0x281c89b e8d0dd5800 0x2daa670
+0x2303430 0x2303460 e83bcdffff 0x23001a0
+0x2303430 0x23034c0 e8dbccffff 0x23001a0
+0x2daa696 4983fc02
+0x2daa7e0 4983fc15
+0x2daa71a 4983fc40
+0x2daa6d0 4883c130
+0x2303446 488d7b10
+0x2303456 4c8da760010000
+default {'source': '15cc31dc58b5eae2db86c71c5571a716b8053ae0b4f4a587ca7e75fe51736c33', 'target': '838827c39fd8666cabbe5df251a8ad9ba76f42d766103ea6a6ad274f2e172ebd', 'compiled': 481, 'linked': 543, 'status': 'length'}
+0x2daa670 0x2daa88f small_map::build::build::<alt_evm_primitives::Address, alloc::vec::Vec<(alt_evm_decode::state::Time, alt_evm_decode::node::TransactionSigned)>> 5a4c790f480f7db8ee54643d0adc3a8013274420f78eb6c4da4a13d3e66d5d5f 838827c39fd8666cabbe5df251a8ad9ba76f42d766103ea6a6ad274f2e172ebd
+FDE 0x11a2e18 CFI 410e10420e18420e20420e28420e30410e38440e900183078c068d058e048f0386020357010e38410e30420e28420e20420e18420e10410e08410e90010000 LSDA ff9b35012f9d0105ce0300a20182010000a4020cb90300900311a60300a90308b30301bc030ac80301e5030c990401f1032e00007f00000000000000
+raw 490 outside 487
+unique in band of 4 same-length FDEs, rejected shifts and 543 flips
+0x2303430 qualified 195 195 limited qualified
+158 4 -4 -11170530 0x2303430 core::ptr::drop_in_place::<(alt_evm_primitives::Address, alloc::vec::Vec<(alt_evm_decode::state::Time, alt_evm_decode::node::TransactionSigned)>)>
+0x23a64e0 qualified 397 397 limited qualified
+218 4 -4 -10502766 0x23a64e0 <alloc::collections::btree::map::BTreeMap<alt_evm_primitives::Address, alloc::vec::Vec<(alt_evm_decode::state::Time, alt_evm_decode::node::TransactionSigned)>> as core::iter::traits::collect::FromIterator<(alt_evm_primitives::Address, alloc::vec::Vec<(alt_evm_decode::state::Time, alt_evm_decode::node::TransactionSigned)>)>>::from_iter::<alloc::vec::into_iter::IntoIter<(alt_evm_primitives::Address, alloc::vec::Vec<(alt_evm_decode::state::Time, alt_evm_decode::node::TransactionSigned)>)>>
+262 9 -4 57888038 0x64df4a0 _rjem_sdallocx
+0x24d7fa0 qualified 376 376 limited qualified
+300 4 -4 -9250816 0x24d7fa0 <alloc::collections::vec_deque::VecDeque<(alt_evm_primitives::Address, alloc::vec::Vec<(alt_evm_decode::state::Time, alt_evm_decode::node::TransactionSigned)>)>>::shrink_to
+0x26c8ef0 qualified 304 304 limited qualified
+391 4 -4 -7215371 0x26c8ef0 core::slice::sort::shared::smallsort::insertion_sort_shift_left::<(alt_evm_primitives::Address, alloc::vec::Vec<(alt_evm_decode::state::Time, alt_evm_decode::node::TransactionSigned)>), <[(alt_evm_primitives::Address, alloc::vec::Vec<(alt_evm_decode::state::Time, alt_evm_decode::node::TransactionSigned)>)]>::sort_by<small_map::build::build<alt_evm_primitives::Address, alloc::vec::Vec<(alt_evm_decode::state::Time, alt_evm_decode::node::TransactionSigned)>>::{closure#0}>::{closure#0}>
+0x36f2410 length 283 321 default qualified
+413 9 -4 57924863 0x64e8510 core::slice::sort::stable::driftsort_main::<(alt_evm_primitives::Address, alloc::vec::Vec<(alt_evm_decode::state::Time, alt_evm_decode::node::TransactionSigned)>), <[(alt_evm_primitives::Address, alloc::vec::Vec<(alt_evm_decode::state::Time, alt_evm_decode::node::TransactionSigned)>)]>::sort_by<small_map::build::build<alt_evm_primitives::Address, alloc::vec::Vec<(alt_evm_decode::state::Time, alt_evm_decode::node::TransactionSigned)>>::{closure#0}>::{closure#0}, alloc::vec::Vec<(alt_evm_primitives::Address, alloc::vec::Vec<(alt_evm_decode::state::Time, alt_evm_decode::node::TransactionSigned)>)>>
+0x2de8910 qualified 192 192 limited qualified
+429 4 -4 254191 0x2de8910 core::ptr::drop_in_place::<alloc::vec::Vec<(alt_evm_primitives::Address, alloc::vec::Vec<(alt_evm_decode::state::Time, alt_evm_decode::node::TransactionSigned)>)>>
+437 9 -4 57887895 0x64df4c0 panic_in_cleanup
+0x2dec430 qualified 94 94 limited qualified
+450 4 -4 269306 0x2dec430 core::ptr::drop_in_place::<alloc::collections::vec_deque::VecDeque<(alt_evm_primitives::Address, alloc::vec::Vec<(alt_evm_decode::state::Time, alt_evm_decode::node::TransactionSigned)>)>>
+458 9 -4 57887874 0x64df4c0 panic_in_cleanup
+0x2303430 qualified 195 195 limited qualified
+493 4 -4 -11170865 0x2303430 core::ptr::drop_in_place::<(alt_evm_primitives::Address, alloc::vec::Vec<(alt_evm_decode::state::Time, alt_evm_decode::node::TransactionSigned)>)>
+525 9 -4 57887775 0x64df4a0 _rjem_sdallocx
+533 4 -4 56910279 0x63f0a50 _Unwind_Resume
+539 9 -4 57887793 0x64df4c0 panic_in_cleanup
+LSDA bytes 60
+bodies.bin 5a4c790f480f7db8ee54643d0adc3a8013274420f78eb6c4da4a13d3e66d5d5f
+census.json 05662e8cd5a3dcb3c413f47a8762ecb4629befa3dbee6471228f038e923b7577
+Two builds agree.
+verified 1 windows 543 bytes 490 raw-equal
