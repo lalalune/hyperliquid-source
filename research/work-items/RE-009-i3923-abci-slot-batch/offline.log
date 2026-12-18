@@ -1,0 +1,29 @@
+RE-009 #3923 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+census.json a94c3f54b250bcb02f7b35ff2f1b47be71a2168d72a951199a0eebea2f3b8f32
+bodies.bin 8939912d55bd20f522a8e74f7d96205f15be7c419c43305995d9a0d7645f4ceb
+0x3d4c440 0x3d4c699 {'bytes': 601, 'raw_equal_bytes': 541, 'relocation_bytes': 68, 'non_relocation_bytes': 533, 'equal_non_relocation_bytes': 533, 'raw_equal': False, 'relocation_qualified': True} LSDA 56
+0x3c27d10 0x3c27f22 {'bytes': 530, 'raw_equal_bytes': 499, 'relocation_bytes': 36, 'non_relocation_bytes': 494, 'equal_non_relocation_bytes': 494, 'raw_equal': False, 'relocation_qualified': True} LSDA 44
+0x3d4a1f0 0x3d4a639 {'bytes': 1097, 'raw_equal_bytes': 990, 'relocation_bytes': 120, 'non_relocation_bytes': 977, 'equal_non_relocation_bytes': 977, 'raw_equal': False, 'relocation_qualified': True} LSDA 72
+0x3d47d20 0x3d47ebb {'bytes': 411, 'raw_equal_bytes': 358, 'relocation_bytes': 56, 'non_relocation_bytes': 355, 'equal_non_relocation_bytes': 355, 'raw_equal': False, 'relocation_qualified': True} LSDA 28
+0x3d9e820 0x3d9e9b6 {'bytes': 406, 'raw_equal_bytes': 371, 'relocation_bytes': 36, 'non_relocation_bytes': 370, 'equal_non_relocation_bytes': 370, 'raw_equal': False, 'relocation_qualified': True} LSDA 24
+0x3d54580 0x3d545b0 {'bytes': 48, 'raw_equal_bytes': 40, 'relocation_bytes': 8, 'non_relocation_bytes': 40, 'equal_non_relocation_bytes': 40, 'raw_equal': False, 'relocation_qualified': True} LSDA 0
+unequal 0x3d56240 302 vs 288
+unequal 0x3d5eba0 368 vs 365
+0x19 0x64e7390 0x5d34a00 rocksdb_writebatch_create
+0x5a 0x64df4a0 0x635de30 sdallocx
+0x124 0x3d47d20 0x3d47d20 _ZN6linked8builders8slot_key17h3b0ddd3970369e9fE
+0x151 0x3d9e820 0x3d9e820 _ZN61_$LT$$u5b$V$u5d$$u20$as$u20$alloc..slice..Concat$LT$T$GT$$GT$6concat17h3c74e11ccf9c2df5E
+0x17f 0x64e96b0 0x5d34ac0 rocksdb_writebatch_delete
+0x1b4 0x3d56240 0x3d56240 .text._ZN4core3ptr259drop_in_place$LT$core..iter..adapters..map..Map$LT$alloc..vec..into_iter..IntoIter$LT$$LP$rows18..SlotKey$C$core..result..Result$LT$ruint..Uint$LT$256_usize$C$4_usize$GT$$C$rows18..Holder$GT$$RP$$GT$$C$linked..remove_batch..$u7b$$u7b$closure$u7d$$u7d$$GT$$GT$17hf7dbdd2dc2a945f0E
+0x1bd 0x64e96b8 0x5d34a40 rocksdb_writebatch_count
+0x1d4 0x3d5eba0 0x3d5eba0 .text._ZN7rocksdb2db54DBCommon$LT$T$C$rocksdb..db..DBWithThreadModeInner$GT$5write17h793f0754a3770be5E
+0x1ea 0x64df4a0 0x635de30 sdallocx
+0x1f5 0x64e6f80 0x5d3a910 rocksdb_writebatch_destroy
+0x213 0x64e6f80 0x5d3a910 rocksdb_writebatch_destroy
+0x21b 0x63f0a50 0x63f0a50 _Unwind_Resume
+0x226 0x3d54580 0x3d54580 _ZN65_$LT$linked..builders..Parts$u20$as$u20$core..ops..drop..Drop$GT$4drop17h62ab464a853882f8E
+0x23e 0x3d56240 0x3d56240 .text._ZN4core3ptr259drop_in_place$LT$core..iter..adapters..map..Map$LT$alloc..vec..into_iter..IntoIter$LT$$LP$rows18..SlotKey$C$core..result..Result$LT$ruint..Uint$LT$256_usize$C$4_usize$GT$$C$rows18..Holder$GT$$RP$$GT$$C$linked..remove_batch..$u7b$$u7b$closure$u7d$$u7d$$GT$$GT$17hf7dbdd2dc2a945f0E
+0x247 0x64e6f80 0x5d3a910 rocksdb_writebatch_destroy
+0x24f 0x63f0a50 0x63f0a50 _Unwind_Resume
+0x255 0x64df4c0 0x1680cab _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup
+PASS two builds, 601 placed bytes, 601 bit edits, 17 shifted destinations, shifted and short extents
