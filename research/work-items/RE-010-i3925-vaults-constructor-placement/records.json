@@ -1,0 +1,194 @@
+{
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "start": 72016672,
+ "end": 72017925,
+ "symbol": "_ZN14hl_i3925_b2_l19vault_new9new_vault17hbf393d13fc7542efE",
+ "source_sha256": "c16763950c332bb1a64f0b48e6578e4ed1c7527f71ec51c1f9101c00fd229c50",
+ "placed_sha256": "40db19f53ac0c06c21b681c6971a9991f4b1c2ec44501431fc2f6a75391d60de",
+ "before": 1200,
+ "after": 1253,
+ "fields": [
+  {
+   "offset": 112,
+   "kind": 9,
+   "width": 4,
+   "addend": -4,
+   "symbol": "_rjem_sdallocx",
+   "rodata_bytes": null,
+   "role": "free"
+  },
+  {
+   "offset": 131,
+   "kind": 9,
+   "width": 4,
+   "addend": -4,
+   "symbol": "_rjem_sdallocx",
+   "rodata_bytes": null,
+   "role": "free"
+  },
+  {
+   "offset": 187,
+   "kind": 9,
+   "width": 4,
+   "addend": -4,
+   "symbol": "_rjem_sdallocx",
+   "rodata_bytes": null,
+   "role": "free"
+  },
+  {
+   "offset": 283,
+   "kind": 9,
+   "width": 4,
+   "addend": -4,
+   "symbol": "_rjem_sdallocx",
+   "rodata_bytes": null,
+   "role": "free"
+  },
+  {
+   "offset": 342,
+   "kind": 9,
+   "width": 4,
+   "addend": -4,
+   "symbol": "_rjem_sdallocx",
+   "rodata_bytes": null,
+   "role": "free"
+  },
+  {
+   "offset": 404,
+   "kind": 2,
+   "width": 4,
+   "addend": -4,
+   "symbol": ".LCPI0_0",
+   "rodata_bytes": "0000000000003440000000000018f540",
+   "role": "lockup"
+  },
+  {
+   "offset": 476,
+   "kind": 2,
+   "width": 4,
+   "addend": -4,
+   "symbol": ".LCPI0_1",
+   "rodata_bytes": "9a9999999999b93f",
+   "role": "rate"
+  },
+  {
+   "offset": 655,
+   "kind": 9,
+   "width": 4,
+   "addend": -4,
+   "symbol": "_ZN16hl_i3925_b2_base5vault7deposit17h8225eca5812db00aE",
+   "rodata_bytes": null,
+   "role": "deposit"
+  },
+  {
+   "offset": 821,
+   "kind": 4,
+   "width": 4,
+   "addend": -4,
+   "symbol": ".text._ZN4core3ptr51drop_in_place$LT$hl_i3925_b2_base..vault..Vault$GT$17h198b74707705704dE",
+   "rodata_bytes": null,
+   "role": "vault"
+  },
+  {
+   "offset": 1184,
+   "kind": 4,
+   "width": 4,
+   "addend": -4,
+   "symbol": ".text._ZN4core3ptr59drop_in_place$LT$hl_i3925_b2_base..vault..DepositOutput$GT$17ha38b7dd3764c5b00E",
+   "rodata_bytes": null,
+   "role": "output"
+  },
+  {
+   "offset": 1207,
+   "kind": 9,
+   "width": 4,
+   "addend": -4,
+   "symbol": "memcpy",
+   "rodata_bytes": null,
+   "role": "memcpy"
+  },
+  {
+   "offset": 1235,
+   "kind": 4,
+   "width": 4,
+   "addend": -4,
+   "symbol": ".text._ZN4core3ptr51drop_in_place$LT$hl_i3925_b2_base..vault..Vault$GT$17h198b74707705704dE",
+   "rodata_bytes": null,
+   "role": "vault"
+  },
+  {
+   "offset": 1243,
+   "kind": 4,
+   "width": 4,
+   "addend": -4,
+   "symbol": "_Unwind_Resume",
+   "rodata_bytes": null,
+   "role": "resume"
+  },
+  {
+   "offset": 1249,
+   "kind": 9,
+   "width": 4,
+   "addend": -4,
+   "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+   "rodata_bytes": null,
+   "role": "panic"
+  }
+ ],
+ "choices": {
+  "vault": [
+   50484160,
+   55223856,
+   64000320,
+   66289536,
+   72223584
+  ],
+  "output": [
+   46756208,
+   72225360,
+   85727376,
+   90380320,
+   95536688
+  ],
+  "rate": [
+   4552296,
+   4552312,
+   4559840,
+   7984360
+  ]
+ },
+ "predictions": {
+  "follower": 59848192,
+  "free": 105772192,
+  "resume": 104794704,
+  "panic": 105772224,
+  "child": 59806944,
+  "drop": 59989840,
+  "table": 8192004,
+  "personality_slot": 105839144,
+  "free_function": 104193584,
+  "panic_function": 23596203,
+  "personality_slot_function": 97179568,
+  "memcpy": 105772296,
+  "deposit": 105806768,
+  "vault": 72223584,
+  "output": 72225360,
+  "lockup": 4538640,
+  "rate": 4559840
+ },
+ "frame": {
+  "fde": 19555528,
+  "cie": 17028612,
+  "start": 72016672,
+  "end": 72017925,
+  "lsda": 3390120,
+  "index": 81597,
+  "next_index_upper_bound": 72017936,
+  "section": ".text"
+ },
+ "unwind": {
+  "cie": "1c00000000000000017a504c5200017810079b11244b051b1b0c070890010000",
+  "fde": "50000000c88e2600507e2003e504000004cf5509ff410e10420e18420e20420e28420e30410e38470ea00683078c068d058e048f03860202800e38410e30420e28420e20420e18420e10410e08410ea006000000",
+  "lsda": "ff9b1d0117ea0429c709009305b7040000ca090ddf0901d7090e00007f00000000"
+ }
+}

@@ -1,0 +1,15 @@
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 two equal builds e7788fea1e0870888d4f4c3b6fe31787ca2467a64fd0cc6b787362f1013cb8b5
+Boolean candidates [('0x2f343d0', 1), ('0x37ce740', 108)]
+External slots [('memcpy', '0x64df508'), ('_Unwind_Resume', '0x64ee178')]
+0x17fc1c0 visitor candidates {3: 1, 5: 1, 6: 1, 8: 149} neighbours 15 helper gaps {}
+0x2f80510 visitor candidates {3: 1, 5: 1, 6: 1, 8: 157} neighbours 15 helper gaps {31: (43, 171)}
+Time E8 candidates [('0x4e36a50', 39), ('0x4e4c610', 1)]
+0x47d33a0 visitor candidates {3: 1, 5: 2, 6: 1, 8: 143} neighbours 14 helper gaps {35: (143, 237), 27: (136, 234)}
+helper gaps [(13, 509, 549), (27, 56, 56), (95, 43, 171), (109, 849, 139), (177, 269, 367), (214, 66, 66)]
+Joint replay [('0x17fc1c0', 'bbf7143f494ffab43c798549fcbab67665172e0ffb132bbc8c7e87ce1b733bcd'), ('0x2f80510', '6c5cec169e6aae7ea0a7eed2c77f5376b0767630f4d07a34bc31dc16c1b2a3ae'), ('0x47d33a0', 'c62c0e57f366a263c4dea4ead3c741e4b36524ad8507ebdf9e84adde256dbc75')]
+Parent and three children erased. Helper masked hits by first slot [(2, 3), (6, 3), (8, 4), (9, 6), (10, 1659), (11, 12), (12, 15), (13, 16), (15, 15), (19, 462), (20, 3), (21, 3), (22, 4), (23, 1495), (24, 1), (25, 3), (26, 3), (27, 7), (29, 1374), (30, 1), (34, 4), (36, 44), (38, 6), (40, 0), (46, 9), (50, 9), (81, 3), (89, 9), (95, 32), (104, 1), (107, 175), (109, 0), (117, 3), (118, 3), (119, 3), (176, 6), (177, 6), (182, 2), (214, 4), (217, 1)]
+No remaining E8 references {10: [71243136], 19: [53573984], 23: [71396864], 25: [71556544], 26: [71558176], 29: [71403840], 46: [71228000], 50: [71202992], 89: [71419984], 176: [50614016]}
+CIE personality slot 0x64efa28 RELATIVE 0x5cad7b0 node115-std-5cad7b0
+0x3112830 swapped User/Time rejected at offsets [1038, 1039, 1040, 1041, 1323, 1324, 1325, 1326, 1405, 1406, 1407, 1408, 5112, 5113, 5114, 5115, 8562, 8563, 8564, 8565, 10267, 10268, 10269, 10270]
+LSDA call sites 46 last end 15139
+0x3112830 0x3116353 14223 -> 15139 slots 235 tables 0x69d6d4 visit_seq 0x2f80510 drops 0x30253c0 0x3032450 CIE/FDE placed, LSDA span 296 equal, wrong length, short, shift, flip, bad destinations and labels rejected
