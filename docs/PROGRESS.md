@@ -8,7 +8,7 @@ Full-scope acceptance reviewed on **2026-12-17**.
 
 | Required node component | Accepted gates | Milestones | Compared implementation bytes | Registered implementation windows |
 | --- | ---: | ---: | ---: | ---: |
-| [Foundation utilities](COMPONENTS.md#foundation) | 3/4 | 75% | 4,269,450 | 5,697 |
+| [Foundation utilities](COMPONENTS.md#foundation) | 3/4 | 75% | 4,269,669 | 5,698 |
 | [Serialization fork](COMPONENTS.md#serialization) | 3/4 | 75% | 64,666 | 150 |
 | [Storage and snapshots](COMPONENTS.md#storage) | 3/4 | 75% | 80,371 | 111 |
 | [Network transport](COMPONENTS.md#transport) | 3/4 | 75% | 122,558 | 224 |
@@ -23,7 +23,7 @@ Full-scope acceptance reviewed on **2026-12-17**.
 | [Assets and fixed-point quantities](COMPONENTS.md#assets) | 3/4 | 75% | 617,370 | 699 |
 | [Fees and volume](COMPONENTS.md#fees) | 3/4 | 75% | 353,294 | 373 |
 | [Vaults and subaccounts](COMPONENTS.md#vaults) | 3/4 | 75% | 248,403 | 248 |
-| [Bridge and withdrawals](COMPONENTS.md#bridge) | 3/4 | 75% | 290,382 | 336 |
+| [Bridge and withdrawals](COMPONENTS.md#bridge) | 3/4 | 75% | 290,163 | 335 |
 | [HyperEVM execution](COMPONENTS.md#evm) | 3/4 | 75% | 768,453 | 484 |
 | [Staking and validator lifecycle](COMPONENTS.md#staking) | 3/4 | 75% | 906,387 | 720 |
 | [DEX registry](COMPONENTS.md#dex-registry) | 3/4 | 75% | 651,381 | 605 |
@@ -48,15 +48,15 @@ These inventory counts describe available work, not completed components.
 | Components fully built | 23/23 | 100.00% |
 | Components with full behavioral validation | 23/23 | 100.00% |
 | Components with full code/data identity | 1/23 | 4.35% |
-| Target .text bytes compared | 65,033,646/83,719,936 | 77.68000% |
-| Target .text bytes raw-equal | 62,362,535/83,719,936 | 74.48947% |
-| Target .text bytes relocation-qualified | 64,908,413/83,719,936 | 77.53041% |
+| Target .text bytes compared | 65,034,537/83,719,936 | 77.68106% |
+| Target .text bytes raw-equal | 62,363,338/83,719,936 | 74.49043% |
+| Target .text bytes relocation-qualified | 64,909,304/83,719,936 | 77.53148% |
 | Non-.text file-backed bytes compared | 1,896/22,176,096 | 0.00855% |
 | Non-.text file-backed bytes raw-equal | 1,896/22,176,096 | 0.00855% |
-| Whole-ELF bytes compared | 65,035,542/105,896,032 | 61.41452% |
-| Whole-ELF bytes raw-equal | 62,364,431/105,896,032 | 58.89213% |
+| Whole-ELF bytes compared | 65,036,433/105,896,032 | 61.41536% |
+| Whole-ELF bytes raw-equal | 62,365,234/105,896,032 | 58.89289% |
 | First-party .text bytes compared | 17,796,269/83,719,936 | 21.25691% |
-| Indexed unwind starts with a comparison window at the same address | 123,373/135,313 | 91.17601% |
+| Indexed unwind starts with a comparison window at the same address | 123,384/135,313 | 91.18414% |
 | Component work areas with registered Rust paths | 23/23 | 100.00% |
 | Active `src/` Rust areas registered in `components.json` | 378/381 | 99.21% |
 | Research work items with top-level `MANIFEST.sha256`/`manifest.sha256` | 10,626/10,755 | 98.80% |
@@ -81,7 +81,7 @@ reconstruction. Published artifacts and bitcode alone do not prove a source buil
 | --- | --- | ---: | ---: | ---: |
 | node115 | compiler-builtins | 3,003/3,003 (100.00%) | 18/18 (100.00%) | 18/18 (100.00%) |
 | node115 | native-libraries | 7,132,888/7,132,888 (100.00%) | 12,353/12,353 (100.00%) | 12,353/12,353 (100.00%) |
-| node115 | rust-alloc | 6,317,576/6,450,587 (97.94%) | 5,578/9,896 (56.37%) | 9,890/9,896 (99.94%) |
+| node115 | rust-alloc | 6,318,379/6,451,478 (97.94%) | 5,578/9,907 (56.30%) | 9,901/9,907 (99.94%) |
 | node115 | rust-core | 6,825,137/7,012,742 (97.32%) | 9,814/19,324 (50.79%) | 19,313/19,324 (99.94%) |
 | node115 | rust-std | 504,445/524,268 (96.22%) | 610/1,272 (47.96%) | 1,269/1,272 (99.76%) |
 | node115 | socket2 | 454/454 (100.00%) | 2/2 (100.00%) | 2/2 (100.00%) |
@@ -125,11 +125,11 @@ Both complete source and target extents are authenticated. These candidates have
 
 ## Full target coverage
 
-Compared .text: 65,033,646/83,719,936 bytes (77.68000%). Raw-equal positions: 62,362,535/83,719,936 (74.48947%). Whole ELF reproduced: no.
+Compared .text: 65,034,537/83,719,936 bytes (77.68106%). Raw-equal positions: 62,363,338/83,719,936 (74.49043%). Whole ELF reproduced: no.
 
 Compared non-.text file-backed data: 1,896/22,176,096 bytes (0.00855%). Raw-equal positions: 1,896/22,176,096 (0.00855%).
 
-Of 135,313 node #115 unwind-index entries, 123,373 start at the address of a compared code window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 19 compared code windows that start elsewhere; their 63,607 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
+Of 135,313 node #115 unwind-index entries, 123,384 start at the address of a compared code window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 19 compared code windows that start elsewhere; their 63,607 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
 | Whole ELF bytes | .text bytes | Other executable bytes | Allocated data/metadata bytes | Zero-fill bytes |
 | ---: | ---: | ---: | ---: | ---: |
@@ -87638,7 +87638,7 @@ Of 135,313 node #115 unwind-index entries, 123,373 start at the address of a com
 | [same compiled body as node115-i3912-direct-ser-2d57470 (0x2d57470), but 1 of 1 callee/data referents differ: +0xce 0x2262bd0->0x416b080. Concrete type not established](../research/work-items/RE-001-node115-exact-copy-registration/differing.json) | `0x3c6e980..0x3c6ea5b` | compiled body of the source window, reused for a copy whose callees or data differ | 216/219 (98.63%) |
 | [same compiled body as node115-i3912-direct-ser-2d57470 (0x2d57470), but 1 of 1 callee/data referents differ: +0xce 0x2262bd0->0x4151110. Concrete type not established](../research/work-items/RE-001-node115-exact-copy-registration/differing.json) | `0x3c6ec30..0x3c6ed0b` | compiled body of the source window, reused for a copy whose callees or data differ | 216/219 (98.63%) |
 | [same compiled body as node115-i3912-direct-ser-2d57470 (0x2d57470), but 1 of 1 callee/data referents differ: +0xce 0x2262bd0->0x4183080. Concrete type not established](../research/work-items/RE-001-node115-exact-copy-registration/differing.json) | `0x3c6ed10..0x3c6edeb` | compiled body of the source window, reused for a copy whose callees or data differ | 216/219 (98.63%) |
-| [Bridge2 L1Map 56-byte-entry collect_seq serializer (0x3c6f090); key/value semantics not established](../research/work-items/RE-001-i3917-bridge-dispatcher-helpers/records.json) | `0x3c6f090..0x3c6f16b` | Rust 1.95.0 first-party L1Map rebuild, unlinked compiler body; relocation-qualified only | 216/219 (98.63%) |
+| [same compiled body as node115-i3912-direct-ser-2d57470 (0x2d57470), but 1 of 1 callee/data referents differ: +0xce 0x2262bd0->0x4193a90. Concrete type not established](../research/work-items/RE-001-node115-exact-copy-registration/differing.json) | `0x3c6f090..0x3c6f16b` | compiled body of the source window, reused for a copy whose callees or data differ | 216/219 (98.63%) |
 | [same compiled body as node115-i3912-direct-ser-2d57470 (0x2d57470), but 1 of 1 callee/data referents differ: +0xce 0x2262bd0->0x415ae30. Concrete type not established](../research/work-items/RE-001-node115-exact-copy-registration/differing.json) | `0x3c6f170..0x3c6f24b` | compiled body of the source window, reused for a copy whose callees or data differ | 216/219 (98.63%) |
 | [same compiled body as node115-i3912-direct-ser-2d57470 (0x2d57470), but 1 of 1 callee/data referents differ: +0xce 0x2262bd0->0x4139800. Concrete type not established](../research/work-items/RE-001-node115-exact-copy-registration/differing.json) | `0x3c6f330..0x3c6f40b` | compiled body of the source window, reused for a copy whose callees or data differ | 216/219 (98.63%) |
 | [same compiled body as node115-i3912-direct-ser-2d57470 (0x2d57470), but 1 of 1 callee/data referents differ: +0xce 0x2262bd0->0x52afae0. Concrete type not established](../research/work-items/RE-001-node115-exact-copy-registration/differing.json) | `0x4da96b0..0x4da978b` | compiled body of the source window, reused for a copy whose callees or data differ | 216/219 (98.63%) |
@@ -118460,6 +118460,17 @@ Of 135,313 node #115 unwind-index entries, 123,373 start at the address of a com
 | [Rust Single optional buffer drop at 0x46eeae0 (layout representative)](../research/work-items/RE-001-node115-upper-l1map-drop-variants/tail-bindings/optional-capacity/records.json) | `0x46eeae0..0x46eeafb` | rustc 1.95.0 ThinLTO unplaced compiler section | 23/27 (85.19%) |
 | [Rust Three optional buffer drop at 0x51c44d0 (layout representative)](../research/work-items/RE-001-node115-upper-l1map-drop-variants/tail-bindings/optional-capacity/records.json) | `0x51c44d0..0x51c451b` | rustc 1.95.0 ThinLTO unplaced compiler section | 63/75 (84.00%) |
 | [Log handle registration with UTC date and optional throttle](../research/work-items/RE-001-node115-foundation-log-handle/records.json) | `0x15a6510..0x15a6674` | rustc 1.95.0 ThinLTO unplaced compiler section | 290/356 (81.46%) |
+| [Rust Prefix paired vector drop at 0x2c934a0 (layout representative)](../research/work-items/RE-001-node115-upper-l1map-drop-variants/tail-bindings/stride-scheduling/records.json) | `0x2c934a0..0x2c934e2` | rustc 1.95.0 ThinLTO unplaced compiler section | 58/66 (87.88%) |
+| [Rust Direct paired vector drop at 0x2dda040 (layout representative)](../research/work-items/RE-001-node115-upper-l1map-drop-variants/tail-bindings/stride-scheduling/records.json) | `0x2dda040..0x2dda081` | rustc 1.95.0 ThinLTO unplaced compiler section | 57/65 (87.69%) |
+| [Rust Both paired vector drop at 0x2ed8e80 (layout representative)](../research/work-items/RE-001-node115-upper-l1map-drop-variants/tail-bindings/stride-scheduling/records.json) | `0x2ed8e80..0x2ed8ebc` | rustc 1.95.0 ThinLTO unplaced compiler section | 53/60 (88.33%) |
+| [Rust Prefix paired vector drop at 0x562d2a0 (layout representative)](../research/work-items/RE-001-node115-upper-l1map-drop-variants/tail-bindings/stride-scheduling/records.json) | `0x562d2a0..0x562d2e2` | rustc 1.95.0 ThinLTO unplaced compiler section | 60/66 (90.91%) |
+| [Rust Direct3 paired vector drop at 0x5946910 (layout representative)](../research/work-items/RE-001-node115-upper-l1map-drop-variants/tail-bindings/stride-scheduling/records.json) | `0x5946910..0x594694c` | rustc 1.95.0 ThinLTO unplaced compiler section | 54/60 (90.00%) |
+| [Rust Checked6 tagged release at 0x22faca0 (layout representative)](../research/work-items/RE-001-node115-upper-l1map-drop-variants/tail-bindings/tagged-order/records.json) | `0x22faca0..0x22facf0` | rustc 1.95.0 ThinLTO unplaced compiler section | 72/80 (90.00%) |
+| [Rust Checked7 tagged release at 0x22fdac0 (layout representative)](../research/work-items/RE-001-node115-upper-l1map-drop-variants/tail-bindings/tagged-order/records.json) | `0x22fdac0..0x22fdb10` | rustc 1.95.0 ThinLTO unplaced compiler section | 72/80 (90.00%) |
+| [Rust Rows tagged release at 0x2ca86d0 (layout representative)](../research/work-items/RE-001-node115-upper-l1map-drop-variants/tail-bindings/tagged-order/records.json) | `0x2ca86d0..0x2ca8740` | rustc 1.95.0 ThinLTO unplaced compiler section | 100/112 (89.29%) |
+| [Rust Late6 tagged release at 0x46e94b0 (layout representative)](../research/work-items/RE-001-node115-upper-l1map-drop-variants/tail-bindings/tagged-order/records.json) | `0x46e94b0..0x46e950f` | rustc 1.95.0 ThinLTO unplaced compiler section | 87/95 (91.58%) |
+| [Rust Late6 tagged release at 0x50ee900 (layout representative)](../research/work-items/RE-001-node115-upper-l1map-drop-variants/tail-bindings/tagged-order/records.json) | `0x50ee900..0x50ee95f` | rustc 1.95.0 ThinLTO unplaced compiler section | 87/95 (91.58%) |
+| [Rust Rows tagged release at 0x5641a60 (layout representative)](../research/work-items/RE-001-node115-upper-l1map-drop-variants/tail-bindings/tagged-order/records.json) | `0x5641a60..0x5641ad0` | rustc 1.95.0 ThinLTO unplaced compiler section | 103/112 (91.96%) |
 | [l1/utils rmp_blake3 (l1/src/utils.rs:28:43)](../research/work-items/RE-010-node115-l1-shared-hash-byte-matches/records.json) | `0x38d2920..0x38d2af8` | first-party clean-room rebuild | 410/472 (86.86%) |
 | [l1/utils rmp_blake3 (l1/src/utils.rs:28:43)](../research/work-items/RE-010-i3914-l1-shared-relocations-wave1/comparison.json) | `0x38d2b00..0x38d2cd8` | first-party clean-room rebuild | 461/472 (97.67%) |
 | [l1/utils rmp_keccak256 (l1/src/utils.rs:19:42)](../research/work-items/RE-010-node115-l1-shared-hash-byte-matches/records.json) | `0x38d2ce0..0x38d2ee5` | first-party clean-room rebuild | 463/517 (89.56%) |

@@ -73,10 +73,10 @@ masking linked addresses. Another 12.4 MB is not yet assigned to a module or a m
 | [Remaining L1 state helpers](docs/COMPONENTS.md#l1-shared) | **79%** | 555 of 603 | 794 KB |
 | [Vaults and subaccounts](docs/COMPONENTS.md#vaults) | **78%** | 248 of 278 | 320 KB |
 | [HyperEVM execution](docs/COMPONENTS.md#evm) | **78%** | 484 of 542 | 990 KB |
-| [Bridge and withdrawals](docs/COMPONENTS.md#bridge) | **78%** | 336 of 375 | 374 KB |
+| [Bridge and withdrawals](docs/COMPONENTS.md#bridge) | **78%** | 335 of 374 | 374 KB |
 | [Storage and snapshots](docs/COMPONENTS.md#storage) | **77%** | 111 of 138 | 104 KB |
 | [Network transport](docs/COMPONENTS.md#transport) | **73%** | 224 of 249 | 169 KB |
-| [Foundation utilities](docs/COMPONENTS.md#foundation) | **70%** | 5,697 of 6,511 | 6,098 KB |
+| [Foundation utilities](docs/COMPONENTS.md#foundation) | **70%** | 5,698 of 6,512 | 6,098 KB |
 | [DEX registry](docs/COMPONENTS.md#dex-registry) | **70%** | 605 of 726 | 935 KB |
 | [Clearinghouses and risk](docs/COMPONENTS.md#risk) | **67%** | 848 of 972 | 695 KB |
 | [Block execution and state](docs/COMPONENTS.md#abci) | **67%** | 2,115 of 2,352 | 1,145 KB |
