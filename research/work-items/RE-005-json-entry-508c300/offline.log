@@ -1,0 +1,24 @@
+RE-005 #3912 Linux x86-64 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Original 3 units, u writer 766 vs 293, collector matches directly
+Two loads of 0x91b2fc 00 through 99 bedfbc17dfedc3a783c817da8b2eec13baff8e36c4e6a61c346332973895315a 256 decimal cases
+0x508c300 0x508c531 serde SerializeMap::serialize_entry (compact JSON u8) raw 519 fixed 513 fields 12
+Two loads of 0x91b2fc 00 through 99 bedfbc17dfedc3a783c817da8b2eec13baff8e36c4e6a61c346332973895315a 256 decimal cases
+0x509b450 0x509b5a8 serde SerializeMap::serialize_entry (pretty JSON u8) raw 311 fixed 308 fields 9
+Control entry matches 0x50871b0 but calls a 2968-byte collector, rejected
+jj builds 274 and 569 vs compact 293. Pretty jj inlines decimal formatting.
+Hip3 writer differs at 766 vs 293, both collector objects match 0x500c2d0
+u 0x53b1db1 -> 0x512fb60 -> 0x50871b0 -> 0x500c2d0, separate tag witness {'packet': 'RE-002-node115-thinlto-wave4-census', 'source_sha256': 'caecc83260d5c90be535c221458b167622a00adfa7e04ac8eb6900053c91ccae'}
+0x500c2d0 0x500c984 serde Serializer::collect_seq (compact JSON text pairs) raw 1641 fixed 1616 fields 25
+Two loads of 0x91b2fc 00 through 99 bedfbc17dfedc3a783c817da8b2eec13baff8e36c4e6a61c346332973895315a 256 decimal cases
+0x508c300 0x508c531 serde SerializeMap::serialize_entry (compact JSON u8) raw 519 fixed 513 fields 12
+Two loads of 0x91b2fc 00 through 99 bedfbc17dfedc3a783c817da8b2eec13baff8e36c4e6a61c346332973895315a 256 decimal cases
+0x509b450 0x509b5a8 serde SerializeMap::serialize_entry (pretty JSON u8) raw 311 fixed 308 fields 9
+Control entry matches 0x50871b0 but calls a 2968-byte collector, rejected
+jj builds 274 and 569 vs compact 293. Pretty jj inlines decimal formatting.
+Hip3 writer differs at 766 vs 293, both collector objects match 0x500c2d0
+u 0x53b1db1 -> 0x512fb60 -> 0x50871b0 -> 0x500c2d0, separate tag witness {'packet': 'RE-002-node115-thinlto-wave4-census', 'source_sha256': 'caecc83260d5c90be535c221458b167622a00adfa7e04ac8eb6900053c91ccae'}
+0x500c2d0 0x500c984 serde Serializer::collect_seq (compact JSON text pairs) raw 1641 fixed 1616 fields 25
+bytes 2621 raw 2471 fixed 2437
+Equal CIE/CFI, no LSDA. Rejected all single-byte XOR-1 mutations, omitted fields and +/-1 lengths.
+census.json f6cc338c2f9268a58a814e4d9b7c09456e305c905ab720c94bcd8d4ba9dba2a6
+bodies.bin 70b3fa57c2514a13406409030b2fd2697aea856064c6a50eee0ceb7e4934fc98
