@@ -57,7 +57,7 @@ Byte figures include open-source dependency windows; see the generated tables be
 
 The low end counts only milestones with evidence for their full scope. The high end is the share of
 known node code with a matching rebuild. Code counts as matched when it equals the original after
-masking linked addresses. Another 12.8 MB is not yet assigned to a module or a matched library.
+masking linked addresses. Another 12.7 MB is not yet assigned to a module or a matched library.
 
 ## Progress by module
 
@@ -72,7 +72,7 @@ masking linked addresses. Another 12.8 MB is not yet assigned to a module or a m
 | [Action dispatch and handlers](docs/COMPONENTS.md#action-dispatch) | **80%** | 608 of 673 | 790 KB |
 | [Remaining L1 state helpers](docs/COMPONENTS.md#l1-shared) | **79%** | 555 of 603 | 794 KB |
 | [Vaults and subaccounts](docs/COMPONENTS.md#vaults) | **78%** | 248 of 278 | 320 KB |
-| [HyperEVM execution](docs/COMPONENTS.md#evm) | **77%** | 459 of 517 | 976 KB |
+| [HyperEVM execution](docs/COMPONENTS.md#evm) | **78%** | 472 of 530 | 986 KB |
 | [Bridge and withdrawals](docs/COMPONENTS.md#bridge) | **77%** | 333 of 375 | 375 KB |
 | [Network transport](docs/COMPONENTS.md#transport) | **73%** | 225 of 250 | 169 KB |
 | [DEX registry](docs/COMPONENTS.md#dex-registry) | **69%** | 602 of 726 | 935 KB |

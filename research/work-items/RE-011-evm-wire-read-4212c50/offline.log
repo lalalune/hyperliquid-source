@@ -1,0 +1,12 @@
+RE-011 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+{'target': {'start': '0x4212c50', 'size': 266, 'sha256': 'ce8b41e2862510ea727a52f73edb0e4d2c556116ebf7abe5af1c64894d97b289'}, 'built_sha256': 'bc6e221450071b715189030efb6b5d299c000c2355fb0ea0d1f4307a978293f6', 'raw_equal_bytes': 242, 'masked_bytes': 24, 'unmasked_unequal_offsets': [], 'relocations': 6, 'data_literals_checked': 2, 'data_literals_unequal': 0, 'data_literals': [['0x7c8b2e', '45766d426c6f636b57697265'], ['0x6483f78', '00000000000000000700000000000000']], 'symbol_to_target': {'.data.rel.ro..Lanon.ce75c6e570687aca0dcfd73ebe50ba01.1': ['0x6483f78'], '.rodata..Lanon.ce75c6e570687aca0dcfd73ebe50ba01.2': ['0x7c8b2e'], '.text._ZN4read6decode17h2f7a4b826adfb914E': ['0x2f35020'], '.text.unlikely._ZN4read7message17h6c659c49996660a2E': ['0x30461f0'], 'admit': ['0x64e25a8'], 'memcpy': ['0x64df508']}, 'each_symbol_one_destination': True, 'distinct_symbols_distinct_destinations': True}
+{'extent': {'fde': 15246040, 'cie': 13266648, 'start': 69282896, 'end': 69283162, 'lsda': None}, 'object_hex': '3000000060000000000000000a01000000410e10470ef00e8302025c0e10410e08410ef00e770e10410e08410ef00e0000000000', 'target_hex': '2c00000004341e00708938030a01000000410e10470ef00e8302025c0e10410e08410ef00e770e10410e08410ef00e00'}
+reject Reth115 -> 'Reth116' variant name
+reject #[cold] -> '' text differs
+reject short: length differs at 4212c50
+reject long: length differs at 4212c50
+reject changed opcode: text differs
+reject missing relocation: text differs
+reject duplicate relocation: overlapping masks
+bodies.bin bc6e221450071b715189030efb6b5d299c000c2355fb0ea0d1f4307a978293f6
+census.json b6b1122159e5419f2b0ba6f984ae32da6de768e8ba5fd0f4718439fdc1951d97

@@ -1,0 +1,59 @@
+RE-011 #3918 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+test both_fee_words ... ok
+test tests::legacy_absent_and_present ... ok
+test tests::noncanonical_tag_with_zero_low_byte ... ok
+test tests::price_and_access_list ... ok
+test both_fee_words ... ok
+test tests::blobs ... ok
+test tests::delegation ... ok
+test tests::dynamic_fee ... ok
+test tests::fee_field ... ok
+test tests::list_field ... ok
+Two builds legacy 0x44ecc50 0x44ed0c6 1058 / 1142 raw equal, masked 88 unmasked differences [] FDE bytes 60 callers ['0x44f1d68']
+calls {'0x44ecc87': 'map', '0x44eccb5': 'array', '0x44ecd32': 'small', '0x44ecd9c': 'small', '0x44ece09': 'big', '0x44ece72': 'small', '0x44ece97': 'key', '0x44eceb0': 'kind', '0x44eced5': 'amount', '0x44ecef9': 'input', '0x44ecf94': 'reserve', '0x44ecfb8': 'reserve', '0x44ecfdd': 'reserve', '0x44ed001': 'reserve', '0x44ed026': 'reserve', '0x44ed04a': 'reserve', '0x44ed06f': 'reserve', '0x44ed090': 'reserve', '0x44ed0b4': 'reserve'} literals {'0x44ece88': ('0x7d0981', 'to'), '0x44ecec3': ('0x7d0983', 'value'), '0x44ecee4': ('0x7d0988', 'input')}
+Two builds tx2930 0x44edc30 0x44ee006 904 / 982 raw equal, masked 84 unmasked differences [] FDE bytes 68 callers ['0x44f1f40']
+calls {'0x44edcd7': 'small', '0x44edd44': 'small', '0x44eddb4': 'big', '0x44eddda': 'key', '0x44eddff': 'small', '0x44ede25': 'key', '0x44ede43': 'kind', '0x44ede6a': 'amount', '0x44ede82': 'access', '0x44edea9': 'input', '0x44edf1d': 'reserve', '0x44edf3e': 'reserve', '0x44edf62': 'reserve', '0x44edf87': 'reserve', '0x44edfab': 'reserve', '0x44edfd0': 'reserve', '0x44edff4': 'reserve'} literals {'0x44eddcb': ('0x7d097e', 'gas'), '0x44ede16': ('0x7d0981', 'to'), '0x44ede53': ('0x7d0983', 'value'), '0x44ede92': ('0x7d0988', 'input')}
+Two builds tx1559 0x44ed5b0 0x44ed9a6 937 / 1014 raw equal, masked 88 unmasked differences [] FDE bytes 68 callers ['0x44f1e58']
+calls {'0x44ed657': 'small', '0x44ed6c4': 'small', '0x44ed730': 'small', '0x44ed756': 'key', '0x44ed77c': 'big', '0x44ed7a2': 'key', '0x44ed7c8': 'big', '0x44ed7e7': 'recipient', '0x44ed80a': 'amount', '0x44ed822': 'access', '0x44ed849': 'input', '0x44ed8bd': 'reserve', '0x44ed8de': 'reserve', '0x44ed902': 'reserve', '0x44ed927': 'reserve', '0x44ed94b': 'reserve', '0x44ed970': 'reserve', '0x44ed994': 'reserve'} literals {'0x44ed747': ('0x7d098f', 'maxFeePerGas'), '0x44ed793': ('0x7d099b', 'maxPriorityFeePerGas'), '0x44ed7f3': ('0x7d0983', 'value'), '0x44ed832': ('0x7d0988', 'input')}
+Two builds tx4844 0x44ee010 0x44ee443 991 / 1075 raw equal, masked 96 unmasked differences [] FDE bytes 68 callers ['0x44f1ecc']
+calls {'0x44ee0b7': 'small', '0x44ee124': 'small', '0x44ee193': 'small', '0x44ee1b9': 'key', '0x44ee1df': 'big', '0x44ee205': 'key', '0x44ee22b': 'big', '0x44ee24a': 'destination', '0x44ee271': 'amount', '0x44ee28c': 'access', '0x44ee2a7': 'hashes', '0x44ee2bf': 'blob_fee', '0x44ee2e6': 'input', '0x44ee35a': 'reserve', '0x44ee37b': 'reserve', '0x44ee39f': 'reserve', '0x44ee3c4': 'reserve', '0x44ee3e8': 'reserve', '0x44ee40d': 'reserve', '0x44ee431': 'reserve'} literals {'0x44ee1aa': ('0x7d098f', 'maxFeePerGas'), '0x44ee1f6': ('0x7d099b', 'maxPriorityFeePerGas'), '0x44ee25a': ('0x7d0983', 'value'), '0x44ee2cf': ('0x7d0988', 'input')}
+Two builds tx7702 0x44ee730 0x44eeb45 963 / 1045 raw equal, masked 92 unmasked differences [] FDE bytes 68 callers ['0x44f1de0']
+calls {'0x44ee7d7': 'small', '0x44ee844': 'small', '0x44ee8b0': 'small', '0x44ee8d6': 'key', '0x44ee8fc': 'big', '0x44ee922': 'key', '0x44ee948': 'big', '0x44ee967': 'destination', '0x44ee98e': 'amount', '0x44ee9a6': 'access', '0x44ee9c1': 'authorizations', '0x44ee9e8': 'input', '0x44eea5c': 'reserve', '0x44eea7d': 'reserve', '0x44eeaa1': 'reserve', '0x44eeac6': 'reserve', '0x44eeaea': 'reserve', '0x44eeb0f': 'reserve', '0x44eeb33': 'reserve'} literals {'0x44ee8c7': ('0x7d098f', 'maxFeePerGas'), '0x44ee913': ('0x7d099b', 'maxPriorityFeePerGas'), '0x44ee977': ('0x7d0983', 'value'), '0x44ee9d1': ('0x7d0988', 'input')}
+Two builds access 0x44fc880 0x44fc94c 188 / 204 raw equal, masked 16 unmasked differences [] FDE bytes 48 callers ['0x44ed822', '0x44ede82', '0x44ee28c', '0x44ee9a6']
+calls {'0x44fc8e3': 'newtype', '0x44fc904': 'reserve', '0x44fc934': 'reserve'} literals {'0x44fc8cf': ('0x7ca600', 'AccessList')}
+reject short: length differs at 44ecc50
+reject long: length differs at 44ecc50
+reject changed opcode: text differs
+reject missing relocation: text differs
+reject duplicate relocation: overlapping masks
+reject short: length differs at 44edc30
+reject long: length differs at 44edc30
+reject changed opcode: text differs
+reject missing relocation: text differs
+reject duplicate relocation: overlapping masks
+reject short: length differs at 44ed5b0
+reject long: length differs at 44ed5b0
+reject changed opcode: text differs
+reject missing relocation: text differs
+reject duplicate relocation: overlapping masks
+reject short: length differs at 44ee010
+reject long: length differs at 44ee010
+reject changed opcode: text differs
+reject missing relocation: text differs
+reject duplicate relocation: overlapping masks
+reject short: length differs at 44ee730
+reject long: length differs at 44ee730
+reject changed opcode: text differs
+reject missing relocation: text differs
+reject duplicate relocation: overlapping masks
+reject short: length differs at 44fc880
+reject long: length differs at 44fc880
+reject changed opcode: text differs
+reject missing relocation: text differs
+reject duplicate relocation: overlapping masks
+reject header(s, 10)? text differs
+reject "MaxFeePerGas" unexpected data mismatch
+reject access(s, &t.hashes)? inconsistent symbol bindings
+reject authorizations(s, &t.hashes)? call binding
+bodies.bin 16ef29c18039e8cc27b222bc87ac1f3a3f327e8c81beb8fdef3190cbdf0f2748
+census.json 87c2bf00da648717c634b43133bc8bbcfc8b9ed3e24bbeacb67415be505206ee

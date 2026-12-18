@@ -1,0 +1,14 @@
+RE-011 #3918 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Two builds 0x44f1bd0 0x44f2232 1522 / 1634 raw equal, masked 112 unmasked differences []
+callers ['0x419360b', '0x41b96bc'] sites {'0x44f1c77': 'signature', '0x44f1d68': 'legacy', '0x44f1de0': 'tx7702', '0x44f1e58': 'tx1559', '0x44f1ecc': 'tx4844', '0x44f1f40': 'tx2930', '0x44f1f80': 'reserve', '0x44f1fa1': 'reserve', '0x44f1fc5': 'reserve', '0x44f1fea': 'reserve', '0x44f200e': 'reserve', '0x44f2033': 'reserve', '0x44f2054': 'reserve', '0x44f2078': 'reserve', '0x44f209d': 'reserve', '0x44f20be': 'reserve', '0x44f20e2': 'reserve', '0x44f2107': 'reserve', '0x44f2128': 'reserve', '0x44f214c': 'reserve', '0x44f2171': 'reserve', '0x44f2192': 'reserve', '0x44f21b6': 'reserve', '0x44f21db': 'reserve', '0x44f21fc': 'reserve', '0x44f2220': 'reserve'}
+table {'address': '0x7d0254', 'raw': 'b11ad203881cd203a01bd203141cd203281bd203', 'labels': [{'tag': 0, 'role': 'legacy', 'label': '0x44f1d05', 'site': '0x44f1d68', 'addend': 309}, {'tag': 1, 'role': 'tx2930', 'label': '0x44f1edc', 'site': '0x44f1f40', 'addend': 784}, {'tag': 2, 'role': 'tx1559', 'label': '0x44f1df4', 'site': '0x44f1e58', 'addend': 556}, {'tag': 3, 'role': 'tx4844', 'label': '0x44f1e68', 'site': '0x44f1ecc', 'addend': 676}, {'tag': 4, 'role': 'tx7702', 'label': '0x44f1d7c', 'site': '0x44f1de0', 'addend': 444}]}
+reject 'header(s, 3)' unmasked text
+reject '"Signature"' unmasked text
+reject 'variant(v, s, "Eip2930", tx1559),\n        Tx::Eip1559(v) => variant(v, s, "Eip1559", tx2930)' call binding
+uncredited payload trial 0x44ecc50 legacy built 1153 target 1142 source sha256 40286780891aab6dc8cc26b7144c52d01df8b6333cdcb8ed869337f5a690d2a2
+uncredited payload trial 0x44edc30 tx2930 built 993 target 982 source sha256 dd99eee385e6650b51586cd297e62e97b2956f16568f1544d0af3ecc8bbfab78
+uncredited payload trial 0x44ed5b0 tx1559 built 962 target 1014 source sha256 5272c475a1ce5f585da02971d25efd9c28ef3f287c875692fc592731a02e81f2
+uncredited payload trial 0x44ee010 tx4844 built 1017 target 1075 source sha256 5aae0cfa3ecdb9c2ca81c31d304ffe3fc34a7d31d599217f51af3f0949088977
+uncredited payload trial 0x44ee730 tx7702 built 986 target 1045 source sha256 29242435c7b4376af9e9227446f556e09a2d5c20a0f3b2b49fc2d10d9e7d4c99
+bodies.bin 2432e965c8e1a65549df661e63fe631238e3e90a181ea42fa75c8c56fd012619
+census.json d99a11476b0819cf40086a9d43393daa38c075b69424902ccbc80b8fbc490754

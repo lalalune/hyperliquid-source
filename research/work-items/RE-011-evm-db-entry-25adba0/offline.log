@@ -1,0 +1,21 @@
+RE-011 #3918 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+test marker_tests::empty_variant ... ok
+test marker_tests::entry_and_separator ... ok
+reject 0x25adba0 helper binding
+reject 0x25adba0 Location
+reject 0x50978d0 helper binding
+reject 0x50978d0 Location
+Two builds 0x25adba0 0x25adc87 via 0x275d9d6 raw equal 201 / 231 masked 32 unmasked differences [] literals [['0x5f14a6', '4e6f45766d4462'], ['0x5f2167', '696e7465726e616c206572726f723a20656e746572656420756e726561636861626c6520636f6465'], ['0x6433bb0', '00000000000000003b00000000000000980200002a000000']]
+reject short: length differs at 25adba0
+reject long: length differs at 25adba0
+reject changed opcode: text differs
+reject missing relocation: text differs
+reject duplicate relocation: overlapping masks
+Two builds 0x50978d0 0x50979b7 via 0x518d556 raw equal 202 / 231 masked 32 unmasked differences [] literals [['0x91b410', '4e6f45766d4462'], ['0x91c251', '696e7465726e616c206572726f723a20656e746572656420756e726561636861626c6520636f6465'], ['0x64a1eb8', '00000000000000003b00000000000000980200002a000000']]
+reject short: length differs at 50978d0
+reject long: length differs at 50978d0
+reject changed opcode: text differs
+reject missing relocation: text differs
+reject duplicate relocation: overlapping masks
+bodies.bin aaa751faa875e3eebc8109ea265357b9d0f34cc9a44db5ed5b98f3bf08f75408
+census.json 13afd556330b5df2b2fa9c0fa3210f21ee3a55dd5ccc537487dd25b3c3b132e4

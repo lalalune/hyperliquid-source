@@ -1,0 +1,157 @@
+"""RE-011 #3918. EvmState MessagePack dispatch and map iterator. MIT."""
+import argparse
+from io import BytesIO
+import json
+from pathlib import Path
+import runpy
+import subprocess
+import tempfile
+
+HERE = Path(__file__).resolve().parent
+ROOT = Path.cwd()
+ITEMS = ROOT / "research/work-items"
+tx = runpy.run_path(str(ITEMS / "RE-011-evm-tx-collect-1768fe0/census.py"))
+dispatch = runpy.run_path(str(ITEMS / "RE-011-i3918-evm-tx-write-2331bf0/verify.py"))
+check, v = tx["check"], tx["v"]
+WINDOW_PREFIX = "node115-evm-state-rmp-"
+SITES = {
+    0x275DBC0: (0x29A67C0, 0x29A6868, dict(map=0x25E7670, array=0x25E7940, key=0x25E8750,
+                                         variant=0x2278880, collect=0x2232A20)),
+    0x518D280: (0x5673FF0, 0x56740BD, dict(map=0x57CE100, array=0x57CEBA0, key=0x57CF860,
+                                         collect=0x52AD800)),
+}
+
+
+def build(source, outlined, test):
+    with tempfile.TemporaryDirectory(dir=ROOT / "work") as tmp:
+        Path(tmp, "tx.rs").write_text(source)
+        cmd = ["rustc", "+1.95.0", "--edition=2021", "tx.rs", "-O", "-Ccodegen-units=1"]
+        if outlined:
+            cmd += ["--cfg", "outlined"]
+        if test:
+            subprocess.run(cmd + ["--test"], cwd=tmp, check=True)
+            log = subprocess.check_output(["./tx", "--test-threads=1"], cwd=tmp).decode()
+            print("outlined", outlined, *[s for s in log.splitlines() if s.endswith(" ... ok")])
+        subprocess.run(cmd + ["--crate-type=bin", "--emit=obj"], cwd=tmp, check=True)
+        return tx["ELFFile"](BytesIO(Path(tmp, "tx.o").read_bytes()))
+
+
+def measure(image, start, source, test=False):
+    parent, site, helpers = SITES[start]
+    elf = build(source, "variant" in helpers, test)
+    body, rels = dispatch["extract"](elf, "state")
+    result = tx["compare"](image, start, dict(hex=body.hex(), relocations=rels))
+    sym, = [s.name for s in elf.get_section_by_name(".symtab").iter_symbols()
+            if s.name.startswith("_ZN2tx5state17h")]
+    calls, keys = {}, {}
+    for r in rels:
+        symbol, offset = r["object_symbol"], r["offset"]
+        dest, = result["symbol_to_target"][symbol]
+        check(body[offset:offset+4] == bytes(4) and r["width"] == 4 and r["addend"] == -4, "operand")
+        if "data" in r:
+            key = bytes.fromhex(r["data"])
+            check(r["kind"] == 2 and key and image.read(int(dest, 16), len(key)) == key, "key")
+            keys[dest] = key.decode()
+        else:
+            check(r["kind"] == 4 and body[offset-1] == 0xe8, "call opcode")
+            role, = [k for k in helpers if f"_ZN2tx{len(k)}{k}17h" in symbol]
+            check(dest == hex(helpers[role]), "binding")
+            calls[hex(start + offset - 1)] = role
+    check(set(calls.values()) == set(helpers) and
+          set(keys.values()) == {"evm_db", "block_hashes", "NoEvmDb"} |
+          ({"EvmDbSerde"} if "variant" in helpers else set()), "field set")
+    caller = image.extent(parent)
+    check(parent <= site < caller["end"] - 4 and image.read(site, 1) == b"\xe8" and
+          v.callers(image, start) == [hex(site)], "direct caller")
+    f = image.extent(start)
+    return dict(start=start, end=f["end"], length=len(body), symbol=sym,
+                source_body_sha256=tx["sha"](body), comparison=result,
+                caller=caller, site=hex(site), context=image.read(site-11, 20).hex(),
+                calls=calls, keys=keys, helpers={k: image.extent(a) for k, a in helpers.items()},
+                relocations=rels, unwind=tx["unwind"](elf, sym, image, f),
+                target_hex=image.read(start, len(body)).hex()), body
+def build_delta(records, bodies_sha, census_sha):
+    path = HERE.relative_to(ROOT).as_posix()
+    evidence = path + "/census.json"
+    source = path + "/bodies.bin"
+    windows = []
+    for i, r in enumerate(records):
+        window = dict(id=WINDOW_PREFIX + format(r["start"], "x"), component="evm", target="node115",
+                  label=f"MessagePack EvmState serializer ({hex(r['start'])})",
+                  start=r["start"], end=r["end"], target_body_sha256=r["comparison"]["target"]["sha256"],
+                  source=dict(path=source, encoding="binary", offset=r["source_offset"], length=r["length"],
+                              body_sha256=r["source_body_sha256"]),
+                  source_kind="first-party clean-room rebuild",
+                  boundary_basis="Full #115 FDE, direct caller xrefs, rustc 1.95.0 STT_FUNC, CFI and literals",
+                  evidence=evidence, relocations=dict(path=evidence, pointer=["records", i, "relocations"]))
+        windows.append(window)
+    return dict(windows=windows, evidence_sha256={evidence: census_sha, source: bodies_sha})
+
+
+def register():
+    import sys
+    sys.path.insert(0, str(ROOT / "tools"))
+    import register_census_delta
+    register_census_delta.register(HERE)
+    index = ROOT / "research/byte-windows.json"
+    shard = ROOT / "research/byte-windows/fp-evm.json"
+    doc, owner = [json.loads(p.read_bytes()) for p in (index, shard)]
+    rows = [w for w in doc["windows"] if w["id"].startswith(WINDOW_PREFIX)]
+    check(len(rows) == 2, "registered entries")
+    for row in rows:
+        doc["windows"].remove(row)
+        owner["windows"].append(row)
+    for p, data in [(index, doc), (shard, owner)]:
+        style = dict(indent=2) if p.read_bytes().startswith(b"{\n") else dict(separators=(",", ":"))
+        p.write_text(json.dumps(data, **style) + "\n")
+
+
+def census(image, source, test=False):
+    records, bodies = [], bytearray()
+    for start in SITES:
+        row, body = measure(image, start, source, test)
+        row["source_offset"] = len(bodies)
+        records.append(row)
+        bodies.extend(body)
+    return dict(target_sha256=v.TARGET_SHA, records=records), bytes(bodies)
+
+
+def controls(image, source):
+    for old, new in [('header(s, 2)?', 'header(s, 3)?'), ('"NoEvmDb"', '"NoEvmDB"'),
+                     ('[u64; 868]', '[u64; 869]'), ('u8::from(s.named) == 1', 's.named')]:
+        check(old in source, "control missing")
+        try:
+            measure(image, 0x518D280, source.replace(old, new))
+        except ValueError as exc:
+            check(str(exc) in ("text differs", "unexpected data mismatch") or
+                  str(exc).startswith("length differs"), str(exc))
+            print("reject", new, exc)
+        else:
+            raise ValueError("accepted " + new)
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--write", action="store_true")
+    parser.add_argument("--register", action="store_true")
+    args = parser.parse_args()
+    image = v.Image(v.TARGET.read_bytes())
+    print("RE-011 #3918 node #115", v.TARGET_SHA)
+    source = (HERE / "state.rs").read_text()
+    result, body = census(image, source, True)
+    controls(image, source)
+    check(census(image, source) == (result, body), "second build")
+    for row in result["records"]:
+        c = row["comparison"]
+        print("Two builds", hex(row["start"]), hex(row["end"]), "via", row["site"],
+              "raw equal", c["raw_equal_bytes"], "/", row["length"], "masked", c["masked_bytes"],
+              "unmasked differences", c["unmasked_unequal_offsets"], "literals", c["data_literals"])
+        i = row["source_offset"]
+        tx["controls"](image, row, body[i:i+row["length"]])
+    for name, data in [("bodies.bin", body), ("census.json", (json.dumps(result, indent=2) + "\n").encode())]:
+        if args.write:
+            (HERE / name).write_bytes(data)
+        check((HERE / name).read_bytes() == data, name + " drift")
+        print(name, tx["sha"](data))
+    if args.register:
+        register()

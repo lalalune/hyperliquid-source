@@ -1,0 +1,22 @@
+RE-011 #3918 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Two builds 0x44f7bb0 0x44f7c1b 91 / 107 raw equal, masked 16 unmasked differences []
+caller ['0x44ed521', '0x44edba5', '0x44ee67b', '0x44eed75'] calls {'0x44f7bd6': 'key', '0x44f7bfb': 'newtype'}
+literals [['0x7d09af', '6163636573734c697374'], ['0x7ca600', '4163636573734c697374']]
+reject short: length differs at 44f7bb0
+reject long: length differs at 44f7bb0
+reject changed opcode: text differs
+reject missing relocation: text differs
+reject duplicate relocation: overlapping masks
+Two builds 0x44f76c0 0x44f77ba 223 / 250 raw equal, masked 28 unmasked differences []
+caller ['0x44daf08', '0x44ecbf0', '0x44ed545', '0x44edbc9', '0x44ee6d0', '0x44eedb1'] calls {'0x44f76e1': 'key', '0x44f7700': 'hextext', '0x44f7715': 'key', '0x44f7754': 'binary', '0x44f778a': '_rjem_sdallocx', '0x44f77ac': '_rjem_sdallocx', '0x44f77b5': '_Unwind_Resume'}
+literals []
+reject short: length differs at 44f76c0
+reject long: length differs at 44f76c0
+reject changed opcode: text differs
+reject missing relocation: text differs
+reject duplicate relocation: overlapping masks
+slots {'0x64df4a0': '0x635de30', '0x64ee178': '_Unwind_Resume'}
+reject AccessLost despite identical nonrelocation text
+reject plain word despite equal extent, differing unmasked bytes 150
+bodies.bin 55865246009d93d7e05b086a86ba9809f11fd010231560ac784cc6422de0bfa5
+census.json 58b34043dc2a3073c4011506e082f736aea973eee2827a56cf54ba7dd6feee8d

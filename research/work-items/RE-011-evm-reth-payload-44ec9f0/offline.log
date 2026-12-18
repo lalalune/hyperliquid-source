@@ -1,0 +1,23 @@
+RE-011 #3918 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Two builds 0x44ec9f0 0x44ecc4c 524 / 604 raw equal, masked 84 unmasked differences []
+caller ['0x44f1a34'] calls {'0x44eca27': 'hdr_map', '0x44eca55': 'hdr_seq', '0x44eca80': 'str', '0x44eca98': 'opt_chain', '0x44ecabd': 'str', '0x44ecae0': 'u64', '0x44ecb05': 'str', '0x44ecb29': 'u128', '0x44ecb4e': 'str', '0x44ecb71': 'u64', '0x44ecb96': 'str', '0x44ecbab': 'tx_kind', '0x44ecbcc': 'kf_value', '0x44ecbf0': 'kf_bytes'}
+literals [['0x7d0977', '636861696e4964'], ['0x7d0578', '6e6f6e6365'], ['0x459ac8', '6761735072696365'], ['0x7d097e', '676173'], ['0x7d0981', '746f'], ['0x7d0983', '76616c7565'], ['0x7d0988', '696e707574']]
+reject short: length differs at 44ec9f0
+reject long: length differs at 44ec9f0
+reject changed opcode: text differs
+reject missing relocation: text differs
+reject duplicate relocation: overlapping masks
+reject gaz despite equal nonrelocation text
+Two builds 0x44ed300 0x44ed5a1 589 / 673 raw equal, masked 92 unmasked differences []
+caller ['0x44f1adc'] calls {'0x44ed32f': 'hdr_map', '0x44ed362': 'hdr_seq', '0x44ed387': 'str', '0x44ed3aa': 'u64', '0x44ed3cf': 'str', '0x44ed3f2': 'u64', '0x44ed417': 'str', '0x44ed43a': 'u64', '0x44ed45f': 'str', '0x44ed483': 'u128', '0x44ed4a8': 'str', '0x44ed4cc': 'u128', '0x44ed4e8': 'if_to_1559', '0x44ed50c': 'kf_value', '0x44ed521': 'if_access_list', '0x44ed545': 'kf_bytes'}
+literals [['0x7d0977', '636861696e4964'], ['0x7d0578', '6e6f6e6365'], ['0x7d097e', '676173'], ['0x7d098f', '6d6178466565506572476173'], ['0x7d099b', '6d61785072696f72697479466565506572476173'], ['0x7d0983', '76616c7565'], ['0x7d0988', '696e707574']]
+reject short: length differs at 44ed300
+reject long: length differs at 44ed300
+reject changed opcode: text differs
+reject missing relocation: text differs
+reject duplicate relocation: overlapping masks
+reject gaz despite equal nonrelocation text
+reject Option<u64> legacy extent 597 vs 604
+reject count 8 in place of 9 at offsets [43, 94]
+bodies.bin 8a91b53b0b1f9f0a8ab7998b7797761dfbe90cc86d7161b65c998dc98db5e5d4
+census.json 06699af724e109e2697efedd8f753e8afab5d435d88492ed809695090de92aba
