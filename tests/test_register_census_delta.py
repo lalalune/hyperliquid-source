@@ -23,11 +23,12 @@ class RegisterCensusDeltaTests(unittest.TestCase):
         register_census_delta.ROOT = self.root
         self.addCleanup(setattr, register_census_delta, 'ROOT', self.old_root)
 
-    def write_packet(self, windows):
+    def write_packet(self, windows, prefix='pkt-'):
         (self.packet / 'census.py').write_text(
-            'WINDOW_PREFIX = "pkt-"\n'
+            'WINDOW_PREFIX = %r\n'
             'def build_delta(records, bodies_sha, census_sha):\n'
-            '    return {"windows": %r, "evidence_sha256": {}}\n' % (windows,))
+            '    return {"windows": %r, "evidence_sha256": {}}\n'
+            % (prefix, windows))
 
     def write_registry(self, windows, shards=()):
         (self.root / 'research/byte-windows.json').write_text(json.dumps(
@@ -59,6 +60,24 @@ class RegisterCensusDeltaTests(unittest.TestCase):
         sharded = json.loads((self.root / shard).read_text())
         ids = [w['id'] for w in registry['windows'] + sharded['windows']]
         self.assertEqual(sorted(ids), ['other', 'pkt-a'])
+
+    def test_empty_prefix_refuses_instead_of_replacing_every_window(self):
+        shard = 'research/byte-windows/s1.json'
+        (self.root / shard).write_text(json.dumps({'windows': [
+            {'id': 'sharded-other', 'target': 'node115',
+             'start': 2000, 'end': 2100}]}))
+        self.write_registry([{'id': 'other', 'target': 'node115',
+                              'start': 1000, 'end': 1100}], [shard])
+        self.write_packet([
+            {'id': 'pkt-a', 'target': 'node115', 'start': 100, 'end': 200}],
+            prefix='')
+        with self.assertRaisesRegex(SystemExit, 'non-empty'):
+            register_census_delta.register(self.packet)
+        registry = json.loads(
+            (self.root / 'research/byte-windows.json').read_text())
+        sharded = json.loads((self.root / shard).read_text())
+        ids = [w['id'] for w in registry['windows'] + sharded['windows']]
+        self.assertEqual(sorted(ids), ['other', 'sharded-other'])
 
 
 if __name__ == '__main__':
