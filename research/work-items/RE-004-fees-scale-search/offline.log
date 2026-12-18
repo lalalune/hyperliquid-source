@@ -1,0 +1,14 @@
+node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+direct wrapper 180, find_first still 188. 16-unit splitter 849 vs 927.
+0x457cbf0 0x457ccac FDE 0xed59f0 184 of 188 raw, fields 1 one text hit, callers 0x36a58d0
+0x3ddba40 0x3ddbabe FDE 0xe637ec 115 of 126 raw, fields 3 one text hit, callers 0x457cbf0
+0x3ebec70 0x3ebf00f FDE 0xe6d0b4 880 of 927 raw, fields 12 one text hit, callers 0x35c4920 0x35c79b0 0x371f0f0 0x3b85a40 0x3ddba40
+0x41c8750 0x41c8ab0 FDE 0x12963e0 834 of 864 raw, fields 8 one text hit, callers 0x3ebec70
+0x41cac80 0x41cad7e FDE 0xe7db24 239 of 254 raw, fields 4 one text hit, callers 0x41c8750
+0x44ec410 0x44ec59f FDE 0xec511c 375 of 399 raw, fields 6 one text hit, callers 0x41cac80
+auxiliary 0x5bbd780 11 of 17 fields 1
+auxiliary 0x5bbc210 196 of 242 fields 16
+auxiliary 0x3b91f30 138 of 168 fields 7
+rejected 22064 single-bit mutations, 12 extent changes and 34 destination shifts
+default consume_iter 930 vs 864. Limit 40 splitter 949 vs 927. Limit 40 range 189 vs 254.
+limit 200 excludes 0x3ebfdb0 926 vs 1185 and 0x44ec410 386 vs 399
