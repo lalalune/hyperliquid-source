@@ -1,0 +1,114 @@
+{
+  "target": {
+    "path": "artifacts/node/115/hl-node",
+    "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
+  },
+  "windows": [
+    {
+      "id": "node115-re006-pretty-spec-2d2b7f0",
+      "component": "orderbook",
+      "target": "node115",
+      "start": 47364080,
+      "end": 47364693,
+      "label": "TwapSpec pretty JSON with lower asset writer (0x2d2b7f0)",
+      "target_body_sha256": "3cd7540af209b98e9ce546f9699796d92f827a6f3754ba9ffbe3940377455562",
+      "source_kind": "Independent Rust 1.95.0 rebuild",
+      "source": {
+        "path": "research/work-items/RE-006-twap-spec-2d2b7f0/bodies.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "body_sha256": "3cd7540af209b98e9ce546f9699796d92f827a6f3754ba9ffbe3940377455562"
+      },
+      "boundary_basis": "Complete #115 FDE, CFI and rustc 1.95.0 post-ThinLTO STT_FUNC with target-assisted placement",
+      "evidence": "research/work-items/RE-006-twap-spec-2d2b7f0/windows.json",
+      "relocations": null
+    },
+    {
+      "id": "node115-re006-pretty-spec-2d2ba60",
+      "component": "orderbook",
+      "target": "node115",
+      "start": 47364704,
+      "end": 47365317,
+      "label": "TwapSpec pretty JSON with lower asset writer (0x2d2ba60)",
+      "target_body_sha256": "26d41faea6c9c6d6fdf0caa4268e647b1e024d1d9ca57e78c38fd3fc32c649ca",
+      "source_kind": "Independent Rust 1.95.0 rebuild",
+      "source": {
+        "path": "research/work-items/RE-006-twap-spec-2d2b7f0/bodies.bin",
+        "encoding": "binary",
+        "offset": 613,
+        "body_sha256": "26d41faea6c9c6d6fdf0caa4268e647b1e024d1d9ca57e78c38fd3fc32c649ca"
+      },
+      "boundary_basis": "Complete #115 FDE, CFI and rustc 1.95.0 post-ThinLTO STT_FUNC with target-assisted placement",
+      "evidence": "research/work-items/RE-006-twap-spec-2d2b7f0/windows.json",
+      "relocations": null
+    },
+    {
+      "id": "node115-re006-pretty-spec-38ca280",
+      "component": "orderbook",
+      "target": "node115",
+      "start": 59548288,
+      "end": 59548984,
+      "label": "TwapSpec pretty JSON with middle asset writer (0x38ca280)",
+      "target_body_sha256": "e265d4cb2b40fe3fe7542b42d82a33ccc2c4b92397580313f195c7f293f7be32",
+      "source_kind": "Independent Rust 1.95.0 rebuild",
+      "source": {
+        "path": "research/work-items/RE-006-twap-spec-2d2b7f0/bodies.bin",
+        "encoding": "binary",
+        "offset": 1226,
+        "body_sha256": "e265d4cb2b40fe3fe7542b42d82a33ccc2c4b92397580313f195c7f293f7be32"
+      },
+      "boundary_basis": "Complete #115 FDE, CFI and rustc 1.95.0 post-ThinLTO STT_FUNC with target-assisted placement",
+      "evidence": "research/work-items/RE-006-twap-spec-2d2b7f0/windows.json",
+      "relocations": null
+    },
+    {
+      "id": "node115-re006-pretty-spec-38ca540",
+      "component": "orderbook",
+      "target": "node115",
+      "start": 59548992,
+      "end": 59549688,
+      "label": "TwapSpec pretty JSON with middle asset writer (0x38ca540)",
+      "target_body_sha256": "d0e19cd073e1edd9f654097a56348315f7657f4224d36309ed2dabc5aecd8973",
+      "source_kind": "Independent Rust 1.95.0 rebuild",
+      "source": {
+        "path": "research/work-items/RE-006-twap-spec-2d2b7f0/bodies.bin",
+        "encoding": "binary",
+        "offset": 1922,
+        "body_sha256": "d0e19cd073e1edd9f654097a56348315f7657f4224d36309ed2dabc5aecd8973"
+      },
+      "boundary_basis": "Complete #115 FDE, CFI and rustc 1.95.0 post-ThinLTO STT_FUNC with target-assisted placement",
+      "evidence": "research/work-items/RE-006-twap-spec-2d2b7f0/windows.json",
+      "relocations": null
+    }
+  ],
+  "comparisons": [
+    {
+      "start": 47364080,
+      "raw_sha256": "dffb61265704992ad4de21244c9255debf6d563f14d10f0676a9495eb4c29f50",
+      "raw_equal": 518,
+      "placed_equal": 613,
+      "fields": 24
+    },
+    {
+      "start": 47364704,
+      "raw_sha256": "dffb61265704992ad4de21244c9255debf6d563f14d10f0676a9495eb4c29f50",
+      "raw_equal": 518,
+      "placed_equal": 613,
+      "fields": 24
+    },
+    {
+      "start": 59548288,
+      "raw_sha256": "8b4da96772886d4ef9599873e6ce367b116afd60380a9958a37609623e9d6dfb",
+      "raw_equal": 604,
+      "placed_equal": 696,
+      "fields": 26
+    },
+    {
+      "start": 59548992,
+      "raw_sha256": "8b4da96772886d4ef9599873e6ce367b116afd60380a9958a37609623e9d6dfb",
+      "raw_equal": 605,
+      "placed_equal": 696,
+      "fields": 26
+    }
+  ]
+}

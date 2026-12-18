@@ -18,7 +18,7 @@ Full-scope acceptance reviewed on **2026-12-17**.
 | [Action wire and signing](COMPONENTS.md#action-wire) | 3/4 | 75% | 3,910,519 | 4,028 |
 | [Action dispatch and handlers](COMPONENTS.md#action-dispatch) | 3/4 | 75% | 661,007 | 661 |
 | [Exchange orchestration](COMPONENTS.md#exchange) | 3/4 | 75% | 966,660 | 747 |
-| [Order books and matching](COMPONENTS.md#orderbook) | 3/4 | 75% | 1,291,970 | 1,186 |
+| [Order books and matching](COMPONENTS.md#orderbook) | 3/4 | 75% | 1,297,705 | 1,194 |
 | [Clearinghouses and risk](COMPONENTS.md#risk) | 3/4 | 75% | 504,610 | 873 |
 | [Assets and fixed-point quantities](COMPONENTS.md#assets) | 3/4 | 75% | 646,657 | 748 |
 | [Fees and volume](COMPONENTS.md#fees) | 3/4 | 75% | 376,606 | 392 |
@@ -34,7 +34,7 @@ Full-scope acceptance reviewed on **2026-12-17**.
 
 Accepted full-scope gates: **70/92**.
 
-**381 active Rust implementation areas · 380 top-level Cargo manifests · 12017 #115 research work items.**
+**381 active Rust implementation areas · 380 top-level Cargo manifests · 12020 #115 research work items.**
 
 These inventory counts describe available work, not completed components.
 
@@ -48,18 +48,18 @@ These inventory counts describe available work, not completed components.
 | Components fully built | 23/23 | 100.00% |
 | Components with full behavioral validation | 23/23 | 100.00% |
 | Components with full code/data identity | 1/23 | 4.35% |
-| Target .text bytes compared | 67,261,412/83,719,936 | 80.34097% |
-| Target .text bytes raw-equal | 64,488,871/83,719,936 | 77.02929% |
-| Target .text bytes relocation-qualified | 67,187,786/83,719,936 | 80.25303% |
+| Target .text bytes compared | 67,267,147/83,719,936 | 80.34782% |
+| Target .text bytes raw-equal | 64,495,581/83,719,936 | 77.03730% |
+| Target .text bytes relocation-qualified | 67,193,521/83,719,936 | 80.25988% |
 | Non-.text file-backed bytes compared | 6,517,297/22,176,096 | 29.38884% |
 | Non-.text file-backed bytes raw-equal | 6,517,297/22,176,096 | 29.38884% |
-| Whole-ELF bytes compared | 73,778,709/105,896,032 | 69.67089% |
-| Whole-ELF bytes raw-equal | 71,006,168/105,896,032 | 67.05272% |
-| First-party .text bytes compared | 18,868,900/83,719,936 | 22.53812% |
-| Indexed unwind starts with a comparison window at the same address | 125,656/135,313 | 92.86321% |
+| Whole-ELF bytes compared | 73,784,444/105,896,032 | 69.67631% |
+| Whole-ELF bytes raw-equal | 71,012,878/105,896,032 | 67.05905% |
+| First-party .text bytes compared | 18,874,635/83,719,936 | 22.54497% |
+| Indexed unwind starts with a comparison window at the same address | 125,664/135,313 | 92.86913% |
 | Component work areas with registered Rust paths | 23/23 | 100.00% |
 | Active `src/` Rust areas registered in `components.json` | 378/381 | 99.21% |
-| Research work items with top-level `MANIFEST.sha256`/`manifest.sha256` | 11,888/12,017 | 98.93% |
+| Research work items with top-level `MANIFEST.sha256`/`manifest.sha256` | 11,891/12,020 | 98.93% |
 | Tracked research questions with reviewed evidence | 4/5 | 80.00% |
 
 Gate percentages require acceptance of the full component scope.
@@ -149,11 +149,11 @@ Both complete source and target extents are authenticated. These candidates have
 
 ## Full target coverage
 
-Compared .text: 67,261,412/83,719,936 bytes (80.34097%). Raw-equal positions: 64,488,871/83,719,936 (77.02929%). Whole ELF reproduced: no.
+Compared .text: 67,267,147/83,719,936 bytes (80.34782%). Raw-equal positions: 64,495,581/83,719,936 (77.03730%). Whole ELF reproduced: no.
 
 Compared non-.text file-backed data: 6,517,297/22,176,096 bytes (29.38884%). Raw-equal positions: 6,517,297/22,176,096 (29.38884%).
 
-Of 135,313 node #115 unwind-index entries, 125,656 start at the address of a compared code window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 19 compared code windows that start elsewhere; their 63,607 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
+Of 135,313 node #115 unwind-index entries, 125,664 start at the address of a compared code window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 19 compared code windows that start elsewhere; their 63,607 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
 | Whole ELF bytes | .text bytes | Other executable bytes | Allocated data/metadata bytes | Zero-fill bytes |
 | ---: | ---: | ---: | ---: | ---: |
@@ -113302,22 +113302,22 @@ Of 135,313 node #115 unwind-index entries, 125,656 start at the address of a com
 | [UntriggeredOrder<M> MessagePack visit_enum, s Trigger / t TrailingStop (0x38b2ed0)](../research/work-items/RE-001-node115-residual-untriggered/comparison.json) | `0x38b2ed0..0x38b2fd0` | Independent Rust 1.95.0 ThinLTO, derived order enum visitor | 236/256 (92.19%) |
 | [RetraceLimit<M> MessagePack visit_enum, Pct(Decibps) or Px (0x38b3270)](../research/work-items/RE-001-node115-residual-retrace/comparison.json) | `0x38b3270..0x38b3356` | Independent Rust 1.95.0 ThinLTO, derived order enum visitor | 210/230 (91.30%) |
 | [RetraceLimit<M> MessagePack visit_enum, Pct(Decibps) or Px (0x38b3500)](../research/work-items/RE-001-node115-residual-retrace/comparison.json) | `0x38b3500..0x38b35e6` | Independent Rust 1.95.0 ThinLTO, derived order enum visitor | 210/230 (91.30%) |
-| [TwapOrder<M> MessagePack Serialize, out-of-line Address (0x38c8f90)](../research/work-items/RE-001-node115-residual-twap-orders/comparison.json) | `0x38c8f90..0x38c933f` | Independent Rust 1.95.0 ThinLTO, derived TWAP order writer | 880/943 (93.32%) |
-| [TwapOrder<M> MessagePack Serialize, out-of-line Address (0x38c9340)](../research/work-items/RE-001-node115-residual-twap-orders/comparison.json) | `0x38c9340..0x38c96a1` | Independent Rust 1.95.0 ThinLTO, derived TWAP order writer | 794/865 (91.79%) |
-| [TwapOrder<M> MessagePack Serialize, out-of-line Address (0x38c96b0)](../research/work-items/RE-001-node115-residual-twap-orders/comparison.json) | `0x38c96b0..0x38c9a5f` | Independent Rust 1.95.0 ThinLTO, derived TWAP order writer | 880/943 (93.32%) |
-| [TwapOrder<M> MessagePack Serialize, out-of-line Address (0x38c9a60)](../research/work-items/RE-001-node115-residual-twap-orders/comparison.json) | `0x38c9a60..0x38c9dc1` | Independent Rust 1.95.0 ThinLTO, derived TWAP order writer | 793/865 (91.68%) |
+| [TwapOrder<M> MessagePack Serialize, out-of-line Address (0x38c8f90)](../research/work-items/RE-006-twap-state-2d28220/windows.json) | `0x38c8f90..0x38c933f` | Independent Rust 1.95.0 ThinLTO, derived TWAP order writer | 943/943 (100.00%) |
+| [TwapOrder<M> MessagePack Serialize, out-of-line Address (0x38c9340)](../research/work-items/RE-006-twap-state-2d28220/windows.json) | `0x38c9340..0x38c96a1` | Independent Rust 1.95.0 ThinLTO, derived TWAP order writer | 865/865 (100.00%) |
+| [TwapOrder<M> MessagePack Serialize, out-of-line Address (0x38c96b0)](../research/work-items/RE-006-twap-state-2d28220/windows.json) | `0x38c96b0..0x38c9a5f` | Independent Rust 1.95.0 ThinLTO, derived TWAP order writer | 943/943 (100.00%) |
+| [TwapOrder<M> MessagePack Serialize, out-of-line Address (0x38c9a60)](../research/work-items/RE-006-twap-state-2d28220/windows.json) | `0x38c9a60..0x38c9dc1` | Independent Rust 1.95.0 ThinLTO, derived TWAP order writer | 865/865 (100.00%) |
 | [Book user state to brUu wire representation, layout probe (0x38774d0)](../research/work-items/RE-001-node115-residual-book-user/comparison.json) | `0x38774d0..0x3877640` | Independent Rust 1.95.0 ThinLTO, book user conversion | 347/368 (94.29%) |
 | [Book user state to brUu wire representation, layout probe (0x3877640)](../research/work-items/RE-001-node115-residual-book-user/comparison.json) | `0x3877640..0x38777b0` | Independent Rust 1.95.0 ThinLTO, book user conversion | 347/368 (94.29%) |
-| [TwapInner<M> pretty JSON Serialize, optional a and required p (0x38c8840)](../research/work-items/RE-001-node115-residual-twap-json/comparison.json) | `0x38c8840..0x38c8a93` | Independent Rust 1.95.0 ThinLTO, TWAP trigger, order and state writers | 545/595 (91.60%) |
-| [TwapInner<M> pretty JSON Serialize, optional a and required p (0x38c8aa0)](../research/work-items/RE-001-node115-residual-twap-json/comparison.json) | `0x38c8aa0..0x38c8cf3` | Independent Rust 1.95.0 ThinLTO, TWAP trigger, order and state writers | 545/595 (91.60%) |
-| [TwapOrder<M> pretty JSON Serialize, out-of-line T field (0x38c9dd0)](../research/work-items/RE-001-node115-residual-twap-json/comparison.json) | `0x38c9dd0..0x38ca060` | Independent Rust 1.95.0 ThinLTO, TWAP trigger, order and state writers | 584/656 (89.02%) |
-| [TwapOrder<M> pretty JSON Serialize, out-of-line T field (0x38c8d00)](../research/work-items/RE-001-node115-residual-twap-json/comparison.json) | `0x38c8d00..0x38c8f90` | Independent Rust 1.95.0 ThinLTO, TWAP trigger, order and state writers | 584/656 (89.02%) |
-| [TwapInner<M> pretty JSON Serialize, optional a and required p (0x2d29d10)](../research/work-items/RE-001-node115-residual-twap-json/comparison.json) | `0x2d29d10..0x2d29f63` | Independent Rust 1.95.0 ThinLTO, TWAP trigger, order and state writers | 539/595 (90.59%) |
-| [TwapInner<M> pretty JSON Serialize, optional a and required p (0x2d29f70)](../research/work-items/RE-001-node115-residual-twap-json/comparison.json) | `0x2d29f70..0x2d2a1c3` | Independent Rust 1.95.0 ThinLTO, TWAP trigger, order and state writers | 539/595 (90.59%) |
-| [TwapOrder<M> pretty JSON Serialize, out-of-line T field (0x2d2b240)](../research/work-items/RE-001-node115-residual-twap-json/comparison.json) | `0x2d2b240..0x2d2b4d0` | Independent Rust 1.95.0 ThinLTO, TWAP trigger, order and state writers | 575/656 (87.65%) |
-| [TwapOrder<M> pretty JSON Serialize, out-of-line T field (0x2d2a970)](../research/work-items/RE-001-node115-residual-twap-json/comparison.json) | `0x2d2a970..0x2d2ac00` | Independent Rust 1.95.0 ThinLTO, TWAP trigger, order and state writers | 575/656 (87.65%) |
-| [TwapState<M> pretty JSON writer, u s t n e E S (0x38c6a20)](../research/work-items/RE-001-node115-residual-twap-json/comparison.json) | `0x38c6a20..0x38c6d55` | Independent Rust 1.95.0 ThinLTO, TWAP trigger, order and state writers | 729/821 (88.79%) |
-| [TwapState<M> pretty JSON writer, u s t n e E S (0x38c6fc0)](../research/work-items/RE-001-node115-residual-twap-json/comparison.json) | `0x38c6fc0..0x38c7308` | Independent Rust 1.95.0 ThinLTO, TWAP trigger, order and state writers | 744/840 (88.57%) |
+| [TwapInner<M> pretty JSON Serialize, optional a and required p (0x38c8840)](../research/work-items/RE-006-twap-json-2d27b80/windows.json) | `0x38c8840..0x38c8a93` | Independent Rust 1.95.0 ThinLTO, TWAP trigger, order and state writers | 595/595 (100.00%) |
+| [TwapInner<M> pretty JSON Serialize, optional a and required p (0x38c8aa0)](../research/work-items/RE-006-twap-json-2d27b80/windows.json) | `0x38c8aa0..0x38c8cf3` | Independent Rust 1.95.0 ThinLTO, TWAP trigger, order and state writers | 595/595 (100.00%) |
+| [TwapOrder<M> pretty JSON Serialize, out-of-line T field (0x38c9dd0)](../research/work-items/RE-006-twap-json-2d27b80/windows.json) | `0x38c9dd0..0x38ca060` | Independent Rust 1.95.0 ThinLTO, TWAP trigger, order and state writers | 656/656 (100.00%) |
+| [TwapOrder<M> pretty JSON Serialize, out-of-line T field (0x38c8d00)](../research/work-items/RE-006-twap-json-2d27b80/windows.json) | `0x38c8d00..0x38c8f90` | Independent Rust 1.95.0 ThinLTO, TWAP trigger, order and state writers | 656/656 (100.00%) |
+| [TwapInner<M> pretty JSON Serialize, optional a and required p (0x2d29d10)](../research/work-items/RE-006-twap-json-2d27b80/windows.json) | `0x2d29d10..0x2d29f63` | Independent Rust 1.95.0 ThinLTO, TWAP trigger, order and state writers | 595/595 (100.00%) |
+| [TwapInner<M> pretty JSON Serialize, optional a and required p (0x2d29f70)](../research/work-items/RE-006-twap-json-2d27b80/windows.json) | `0x2d29f70..0x2d2a1c3` | Independent Rust 1.95.0 ThinLTO, TWAP trigger, order and state writers | 595/595 (100.00%) |
+| [TwapOrder<M> pretty JSON Serialize, out-of-line T field (0x2d2b240)](../research/work-items/RE-006-twap-json-2d27b80/windows.json) | `0x2d2b240..0x2d2b4d0` | Independent Rust 1.95.0 ThinLTO, TWAP trigger, order and state writers | 656/656 (100.00%) |
+| [TwapOrder<M> pretty JSON Serialize, out-of-line T field (0x2d2a970)](../research/work-items/RE-006-twap-json-2d27b80/windows.json) | `0x2d2a970..0x2d2ac00` | Independent Rust 1.95.0 ThinLTO, TWAP trigger, order and state writers | 656/656 (100.00%) |
+| [TwapState<M> pretty JSON writer, u s t n e E S (0x38c6a20)](../research/work-items/RE-006-twap-json-2d27b80/windows.json) | `0x38c6a20..0x38c6d55` | Independent Rust 1.95.0 ThinLTO, TWAP trigger, order and state writers | 821/821 (100.00%) |
+| [TwapState<M> pretty JSON writer, u s t n e E S (0x38c6fc0)](../research/work-items/RE-006-twap-json-2d27b80/windows.json) | `0x38c6fc0..0x38c7308` | Independent Rust 1.95.0 ThinLTO, TWAP trigger, order and state writers | 840/840 (100.00%) |
 | [Perpetual slab order row and recursive children (0x58eb9d0)](../research/work-items/RE-006-i3915-perp-rows/README.md) | `0x58eb9d0..0x58ebe9e` | first-party clean-room rebuild | 1,230/1,230 (100.00%) |
 | [Perpetual trailing order row (0x58ec4f0)](../research/work-items/RE-006-i3915-perp-rows/README.md) | `0x58ec4f0..0x58ecabb` | first-party clean-room rebuild | 1,483/1,483 (100.00%) |
 | [Perpetual trigger order row and recursive children (0x58ed0f0)](../research/work-items/RE-006-i3915-perp-rows/README.md) | `0x58ed0f0..0x58ed65d` | first-party clean-room rebuild | 1,389/1,389 (100.00%) |
@@ -113376,6 +113376,14 @@ Of 135,313 node #115 unwind-index entries, 125,656 start at the address of a com
 | [TwapSpec borrowed MessagePack duration d (0x391ac90)](../research/work-items/RE-006-twap-duration-391ac90/windows.json) | `0x391ac90..0x391acf3` | Independent Rust 1.95.0 rebuild | 99/99 (100.00%) |
 | [spot per-user two-map cancellation to 0x2d32af0 (0x2d34a60)](../research/work-items/RE-001-node115-l1-cancel-routes/windows.json) | `0x2d34a60..0x2d34fba` | Independent Rust 1.95.0 orderbook cancellation probe | 1,330/1,370 (97.08%) |
 | [perp per-user two-map cancellation to 0x2d32de0 (0x2d34fc0)](../research/work-items/RE-001-node115-l1-cancel-routes/windows.json) | `0x2d34fc0..0x2d3551a` | Independent Rust 1.95.0 orderbook cancellation probe | 1,330/1,370 (97.08%) |
+| [TwapState MessagePack with explicit E key (0x2d28220)](../research/work-items/RE-006-twap-state-2d28220/windows.json) | `0x2d28220..0x2d28475` | Independent Rust 1.95.0 rebuild | 597/597 (100.00%) |
+| [TwapState MessagePack with explicit E key (0x2d28a20)](../research/work-items/RE-006-twap-state-2d28220/windows.json) | `0x2d28a20..0x2d28d68` | Independent Rust 1.95.0 rebuild | 840/840 (100.00%) |
+| [TwapState pretty JSON with explicit E key (0x2d27b80)](../research/work-items/RE-006-twap-json-2d27b80/windows.json) | `0x2d27b80..0x2d27ec8` | Independent Rust 1.95.0 rebuild | 840/840 (100.00%) |
+| [TwapState pretty JSON with explicit E key (0x2d27ed0)](../research/work-items/RE-006-twap-json-2d27b80/windows.json) | `0x2d27ed0..0x2d28218` | Independent Rust 1.95.0 rebuild | 840/840 (100.00%) |
+| [TwapSpec pretty JSON with lower asset writer (0x2d2b7f0)](../research/work-items/RE-006-twap-spec-2d2b7f0/windows.json) | `0x2d2b7f0..0x2d2ba55` | Independent Rust 1.95.0 rebuild | 613/613 (100.00%) |
+| [TwapSpec pretty JSON with lower asset writer (0x2d2ba60)](../research/work-items/RE-006-twap-spec-2d2b7f0/windows.json) | `0x2d2ba60..0x2d2bcc5` | Independent Rust 1.95.0 rebuild | 613/613 (100.00%) |
+| [TwapSpec pretty JSON with middle asset writer (0x38ca280)](../research/work-items/RE-006-twap-spec-2d2b7f0/windows.json) | `0x38ca280..0x38ca538` | Independent Rust 1.95.0 rebuild | 696/696 (100.00%) |
+| [TwapSpec pretty JSON with middle asset writer (0x38ca540)](../research/work-items/RE-006-twap-spec-2d2b7f0/windows.json) | `0x38ca540..0x38ca7f8` | Independent Rust 1.95.0 rebuild | 696/696 (100.00%) |
 | [l1/clearinghouse OutcomeKind RMP visit_str (0x25d3ca0)](../research/work-items/RE-007-alt-serde-visitor-links/comparison.json) | `0x25d3ca0..0x25d3d42` | first-party clean-room rebuild | 162/162 (100.00%) |
 | [l1/clearinghouse OutcomeKind RMP visit_str (0x44649e0)](../research/work-items/RE-007-alt-serde-visitor-links/comparison.json) | `0x44649e0..0x4464a82` | first-party clean-room rebuild | 162/162 (100.00%) |
 | [l1/clearinghouse OutcomeKind RMP visit_str (0x5479a10)](../research/work-items/RE-007-alt-serde-visitor-links/comparison.json) | `0x5479a10..0x5479ab2` | first-party clean-room rebuild | 162/162 (100.00%) |

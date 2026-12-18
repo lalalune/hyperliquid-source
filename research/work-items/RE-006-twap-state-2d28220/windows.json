@@ -1,0 +1,272 @@
+{
+  "target": {
+    "path": "artifacts/node/115/hl-node",
+    "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
+  },
+  "windows": [
+    {
+      "id": "node115-re006-twap-state-key-2d28220",
+      "component": "orderbook",
+      "target": "node115",
+      "start": 47350304,
+      "end": 47350901,
+      "label": "TwapState MessagePack with explicit E key (0x2d28220)",
+      "target_body_sha256": "6122bcd20c3399e60a3e682d20980d6dffa81901db3064ce7d69ae2c8bedfaf2",
+      "source_kind": "Independent Rust 1.95.0 rebuild",
+      "source": {
+        "path": "research/work-items/RE-006-twap-state-2d28220/bodies.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "body_sha256": "6122bcd20c3399e60a3e682d20980d6dffa81901db3064ce7d69ae2c8bedfaf2"
+      },
+      "boundary_basis": "Complete #115 FDE and post-ThinLTO rustc 1.95.0 STT_FUNC with target-assisted placement",
+      "evidence": "research/work-items/RE-006-twap-state-2d28220/windows.json",
+      "relocations": null
+    },
+    {
+      "id": "node115-re006-twap-state-key-2d28a20",
+      "component": "orderbook",
+      "target": "node115",
+      "start": 47352352,
+      "end": 47353192,
+      "label": "TwapState MessagePack with explicit E key (0x2d28a20)",
+      "target_body_sha256": "fed130588fd6cad463d83528fdd1eaf8e277300b645e051c68ce50483a33da2f",
+      "source_kind": "Independent Rust 1.95.0 rebuild",
+      "source": {
+        "path": "research/work-items/RE-006-twap-state-2d28220/bodies.bin",
+        "encoding": "binary",
+        "offset": 597,
+        "body_sha256": "fed130588fd6cad463d83528fdd1eaf8e277300b645e051c68ce50483a33da2f"
+      },
+      "boundary_basis": "Complete #115 FDE and post-ThinLTO rustc 1.95.0 STT_FUNC with target-assisted placement",
+      "evidence": "research/work-items/RE-006-twap-state-2d28220/windows.json",
+      "relocations": null
+    }
+  ],
+  "replacements": [
+    {
+      "id": "node115-residual-twap-order-38c8f90",
+      "component": "orderbook",
+      "target": "node115",
+      "start": 59543440,
+      "end": 59544383,
+      "label": "TwapOrder<M> MessagePack Serialize, out-of-line Address (0x38c8f90)",
+      "target_body_sha256": "d1b33716eed0826f2dcb8221cdd1cfa56514af461c93a29ac97428ef26447052",
+      "source": {
+        "path": "research/work-items/RE-006-twap-state-2d28220/bodies.bin",
+        "encoding": "binary",
+        "offset": 1437,
+        "body_sha256": "d1b33716eed0826f2dcb8221cdd1cfa56514af461c93a29ac97428ef26447052"
+      },
+      "source_kind": "Independent Rust 1.95.0 ThinLTO, derived TWAP order writer",
+      "boundary_basis": "Complete #115 FDE and post-ThinLTO rustc 1.95.0 STT_FUNC with target-assisted placement",
+      "evidence": "research/work-items/RE-006-twap-state-2d28220/windows.json",
+      "relocations": null,
+      "prior_candidate": {
+        "id": "node115-residual-twap-order-38c8f90",
+        "component": "orderbook",
+        "target": "node115",
+        "start": 59543440,
+        "end": 59544383,
+        "label": "TwapOrder<M> MessagePack Serialize, out-of-line Address (0x38c8f90)",
+        "target_body_sha256": "d1b33716eed0826f2dcb8221cdd1cfa56514af461c93a29ac97428ef26447052",
+        "source": {
+          "path": "research/work-items/RE-001-node115-residual-twap-orders/bodies.bin",
+          "encoding": "binary",
+          "offset": 0,
+          "body_sha256": "848fa83295a6e8adaad05e8f1b69d0d0eb1e5b8da078d3575130bcc2b4551719"
+        },
+        "source_kind": "Independent Rust 1.95.0 ThinLTO, derived TWAP order writer",
+        "boundary_basis": "Complete node #115 FDE and equal-length STT_FUNC with matching CFI",
+        "evidence": "research/work-items/RE-001-node115-residual-twap-orders/comparison.json",
+        "relocations": {
+          "path": "research/work-items/RE-001-node115-residual-twap-orders/comparison.json",
+          "pointer": [
+            "records",
+            0,
+            "relocations"
+          ]
+        }
+      }
+    },
+    {
+      "id": "node115-residual-twap-order-38c9340",
+      "component": "orderbook",
+      "target": "node115",
+      "start": 59544384,
+      "end": 59545249,
+      "label": "TwapOrder<M> MessagePack Serialize, out-of-line Address (0x38c9340)",
+      "target_body_sha256": "2ef1157b82391a527a7d550387007005d2ee1971b9664358e728b8d57f379355",
+      "source": {
+        "path": "research/work-items/RE-006-twap-state-2d28220/bodies.bin",
+        "encoding": "binary",
+        "offset": 2380,
+        "body_sha256": "2ef1157b82391a527a7d550387007005d2ee1971b9664358e728b8d57f379355"
+      },
+      "source_kind": "Independent Rust 1.95.0 ThinLTO, derived TWAP order writer",
+      "boundary_basis": "Complete #115 FDE and post-ThinLTO rustc 1.95.0 STT_FUNC with target-assisted placement",
+      "evidence": "research/work-items/RE-006-twap-state-2d28220/windows.json",
+      "relocations": null,
+      "prior_candidate": {
+        "id": "node115-residual-twap-order-38c9340",
+        "component": "orderbook",
+        "target": "node115",
+        "start": 59544384,
+        "end": 59545249,
+        "label": "TwapOrder<M> MessagePack Serialize, out-of-line Address (0x38c9340)",
+        "target_body_sha256": "2ef1157b82391a527a7d550387007005d2ee1971b9664358e728b8d57f379355",
+        "source": {
+          "path": "research/work-items/RE-001-node115-residual-twap-orders/bodies.bin",
+          "encoding": "binary",
+          "offset": 943,
+          "body_sha256": "88db66fb20a2a5a5d84f46cb2c402cf70c69ef130eb2739be85f342d50318fa9"
+        },
+        "source_kind": "Independent Rust 1.95.0 ThinLTO, derived TWAP order writer",
+        "boundary_basis": "Complete node #115 FDE and equal-length STT_FUNC with matching CFI",
+        "evidence": "research/work-items/RE-001-node115-residual-twap-orders/comparison.json",
+        "relocations": {
+          "path": "research/work-items/RE-001-node115-residual-twap-orders/comparison.json",
+          "pointer": [
+            "records",
+            1,
+            "relocations"
+          ]
+        }
+      }
+    },
+    {
+      "id": "node115-residual-twap-order-38c96b0",
+      "component": "orderbook",
+      "target": "node115",
+      "start": 59545264,
+      "end": 59546207,
+      "label": "TwapOrder<M> MessagePack Serialize, out-of-line Address (0x38c96b0)",
+      "target_body_sha256": "9ca6e32572caf178865a5d2a71cb76530da904cfe010aa8ddc118929987c33dd",
+      "source": {
+        "path": "research/work-items/RE-006-twap-state-2d28220/bodies.bin",
+        "encoding": "binary",
+        "offset": 3245,
+        "body_sha256": "9ca6e32572caf178865a5d2a71cb76530da904cfe010aa8ddc118929987c33dd"
+      },
+      "source_kind": "Independent Rust 1.95.0 ThinLTO, derived TWAP order writer",
+      "boundary_basis": "Complete #115 FDE and post-ThinLTO rustc 1.95.0 STT_FUNC with target-assisted placement",
+      "evidence": "research/work-items/RE-006-twap-state-2d28220/windows.json",
+      "relocations": null,
+      "prior_candidate": {
+        "id": "node115-residual-twap-order-38c96b0",
+        "component": "orderbook",
+        "target": "node115",
+        "start": 59545264,
+        "end": 59546207,
+        "label": "TwapOrder<M> MessagePack Serialize, out-of-line Address (0x38c96b0)",
+        "target_body_sha256": "9ca6e32572caf178865a5d2a71cb76530da904cfe010aa8ddc118929987c33dd",
+        "source": {
+          "path": "research/work-items/RE-001-node115-residual-twap-orders/bodies.bin",
+          "encoding": "binary",
+          "offset": 1808,
+          "body_sha256": "848fa83295a6e8adaad05e8f1b69d0d0eb1e5b8da078d3575130bcc2b4551719"
+        },
+        "source_kind": "Independent Rust 1.95.0 ThinLTO, derived TWAP order writer",
+        "boundary_basis": "Complete node #115 FDE and equal-length STT_FUNC with matching CFI",
+        "evidence": "research/work-items/RE-001-node115-residual-twap-orders/comparison.json",
+        "relocations": {
+          "path": "research/work-items/RE-001-node115-residual-twap-orders/comparison.json",
+          "pointer": [
+            "records",
+            2,
+            "relocations"
+          ]
+        }
+      }
+    },
+    {
+      "id": "node115-residual-twap-order-38c9a60",
+      "component": "orderbook",
+      "target": "node115",
+      "start": 59546208,
+      "end": 59547073,
+      "label": "TwapOrder<M> MessagePack Serialize, out-of-line Address (0x38c9a60)",
+      "target_body_sha256": "3d080964d07448e856e1d6260b512a2eda7a8db5df616a898350953de1566b3d",
+      "source": {
+        "path": "research/work-items/RE-006-twap-state-2d28220/bodies.bin",
+        "encoding": "binary",
+        "offset": 4188,
+        "body_sha256": "3d080964d07448e856e1d6260b512a2eda7a8db5df616a898350953de1566b3d"
+      },
+      "source_kind": "Independent Rust 1.95.0 ThinLTO, derived TWAP order writer",
+      "boundary_basis": "Complete #115 FDE and post-ThinLTO rustc 1.95.0 STT_FUNC with target-assisted placement",
+      "evidence": "research/work-items/RE-006-twap-state-2d28220/windows.json",
+      "relocations": null,
+      "prior_candidate": {
+        "id": "node115-residual-twap-order-38c9a60",
+        "component": "orderbook",
+        "target": "node115",
+        "start": 59546208,
+        "end": 59547073,
+        "label": "TwapOrder<M> MessagePack Serialize, out-of-line Address (0x38c9a60)",
+        "target_body_sha256": "3d080964d07448e856e1d6260b512a2eda7a8db5df616a898350953de1566b3d",
+        "source": {
+          "path": "research/work-items/RE-001-node115-residual-twap-orders/bodies.bin",
+          "encoding": "binary",
+          "offset": 2751,
+          "body_sha256": "88db66fb20a2a5a5d84f46cb2c402cf70c69ef130eb2739be85f342d50318fa9"
+        },
+        "source_kind": "Independent Rust 1.95.0 ThinLTO, derived TWAP order writer",
+        "boundary_basis": "Complete node #115 FDE and equal-length STT_FUNC with matching CFI",
+        "evidence": "research/work-items/RE-001-node115-residual-twap-orders/comparison.json",
+        "relocations": {
+          "path": "research/work-items/RE-001-node115-residual-twap-orders/comparison.json",
+          "pointer": [
+            "records",
+            3,
+            "relocations"
+          ]
+        }
+      }
+    }
+  ],
+  "comparisons": [
+    {
+      "start": 47350304,
+      "raw_sha256": "4615adab1f1061f6a0834941790e4f8ad741d32f55e18d5e066781c6767920a8",
+      "raw_equal": 524,
+      "placed_equal": 597,
+      "fields": 19
+    },
+    {
+      "start": 47352352,
+      "raw_sha256": "ae208a68ed98a1143fd41eb51ea2fe1c9eb504a3c3b507db279b93c86c850279",
+      "raw_equal": 774,
+      "placed_equal": 840,
+      "fields": 18
+    },
+    {
+      "start": 59543440,
+      "raw_sha256": "848fa83295a6e8adaad05e8f1b69d0d0eb1e5b8da078d3575130bcc2b4551719",
+      "raw_equal": 880,
+      "placed_equal": 943,
+      "fields": 20
+    },
+    {
+      "start": 59544384,
+      "raw_sha256": "88db66fb20a2a5a5d84f46cb2c402cf70c69ef130eb2739be85f342d50318fa9",
+      "raw_equal": 794,
+      "placed_equal": 865,
+      "fields": 22
+    },
+    {
+      "start": 59545264,
+      "raw_sha256": "848fa83295a6e8adaad05e8f1b69d0d0eb1e5b8da078d3575130bcc2b4551719",
+      "raw_equal": 880,
+      "placed_equal": 943,
+      "fields": 20
+    },
+    {
+      "start": 59546208,
+      "raw_sha256": "88db66fb20a2a5a5d84f46cb2c402cf70c69ef130eb2739be85f342d50318fa9",
+      "raw_equal": 793,
+      "placed_equal": 865,
+      "fields": 22
+    }
+  ]
+}
