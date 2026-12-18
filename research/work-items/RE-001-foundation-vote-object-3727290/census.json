@@ -1,0 +1,340 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "windows_total": 1,
+  "bytes_total": 806,
+  "raw_equal_bytes": 732,
+  "windows": [
+    {
+      "start": 57832080,
+      "end": 57832886,
+      "offset": 0,
+      "component": "foundation",
+      "dependency": null,
+      "symbol": "JSON L1Map validator action object (model) <row_reads::Rows<row_reads::ordered::ValidatorL1VoteAction, row_reads::ActionTracker> as serde_core::de::Visitor>::visit_map::<serde_json::de::MapAccess<serde_json::read::StrRead>>",
+      "object_sha256": "e4978615cb495515d515eb55de7af76e4afad7fd7d1fbcf91a51732a3d509c26",
+      "body_sha256": "05c4f22c5f9cf048ef1968e6effae443f9d636f925071121f98f4c42256378c7",
+      "target_body_sha256": "0044a0d9ae6b4384408cd8f0027783b4fd48e447ed891d126ee93f40c257fbc8",
+      "relocations": [
+        {
+          "offset": 97,
+          "type": 9,
+          "addend": -4
+        },
+        {
+          "offset": 157,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 192,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 263,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 458,
+          "type": 9,
+          "addend": -4
+        },
+        {
+          "offset": 514,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 572,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 603,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 633,
+          "type": 9,
+          "addend": -4
+        },
+        {
+          "offset": 661,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 671,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 719,
+          "type": 9,
+          "addend": -4
+        },
+        {
+          "offset": 727,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 743,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 751,
+          "type": 9,
+          "addend": -4
+        },
+        {
+          "offset": 767,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 775,
+          "type": 9,
+          "addend": -4
+        },
+        {
+          "offset": 788,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 796,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 802,
+          "type": 9,
+          "addend": -4
+        }
+      ],
+      "destinations": [
+        "0x64df508",
+        "0x3f479f0",
+        "0x4730180",
+        "0x3f49d00",
+        "0x64e6888",
+        "0x3cb9810",
+        "0x36dfda0",
+        "0x3da4490",
+        "0x64df4a0",
+        "0x79dce8",
+        "0x46f3240",
+        "0x64df4a0",
+        "0x63f0a50",
+        "0x36d05d0",
+        "0x64df4c0",
+        "0x36dfda0",
+        "0x64df4c0",
+        "0x36d25d0",
+        "0x63f0a50",
+        "0x64df4c0"
+      ],
+      "got": {
+        "0x64e6888": "0x43bd0f0",
+        "0x64df4a0": "0x635de30",
+        "0x64df4c0": "0x1680cab"
+      },
+      "names": [
+        "memcpy",
+        "<serde_json::de::MapAccess<_> as serde_core::de::MapAccess>::next_key_seed::has_next_key::<serde_json::read::StrRead>",
+        "<&mut serde_json::de::Deserializer<serde_json::read::StrRead> as serde_core::de::Deserializer>::deserialize_enum::<<row_reads::ordered::ValidatorL1VoteAction as serde_core::de::Deserialize>::deserialize::__Visitor>",
+        "<serde_json::de::MapAccess<serde_json::read::StrRead> as serde_core::de::MapAccess>::next_value_seed::<core::marker::PhantomData<row_reads::ActionTracker>>",
+        "<alloc::raw_vec::RawVec<(row_reads::ordered::ValidatorL1VoteAction, row_reads::ActionTracker)>>::grow_one",
+        "<alt_state_decode::L1Map<row_reads::ordered::ValidatorL1VoteAction, row_reads::ActionTracker>>::from_unique_rows",
+        "core::ptr::drop_in_place::<row_reads::ordered::ValidatorL1VoteAction>",
+        "<alloc::vec::Vec<(row_reads::ordered::ValidatorL1VoteAction, row_reads::ActionTracker)> as core::ops::drop::Drop>::drop",
+        "_rjem_sdallocx",
+        "duplicate key",
+        "<serde_json::error::Error as serde_core::de::Error>::custom::<&str>",
+        "_rjem_sdallocx",
+        "_Unwind_Resume",
+        "core::ptr::drop_in_place::<(row_reads::ordered::ValidatorL1VoteAction, row_reads::ActionTracker)>",
+        "core::panicking::panic_in_cleanup",
+        "core::ptr::drop_in_place::<row_reads::ordered::ValidatorL1VoteAction>",
+        "core::panicking::panic_in_cleanup",
+        "core::ptr::drop_in_place::<alloc::vec::Vec<(row_reads::ordered::ValidatorL1VoteAction, row_reads::ActionTracker)>>",
+        "_Unwind_Resume",
+        "core::panicking::panic_in_cleanup"
+      ],
+      "helper_checks": {
+        "0x3f479f0": {
+          "compiled": 355,
+          "target": 355,
+          "compiled_sha256": "33d8d4bc19c1c5e45ed686def3054508aaa22910d0f1495e1573baddd533f28d",
+          "target_sha256": "6eb1efec5234ad1bcd66c72ae007ea990963a935223c93f83529c53e790595fa",
+          "qualified": true,
+          "raw": 343
+        },
+        "0x4730180": {
+          "compiled": 1167,
+          "target": 1167,
+          "compiled_sha256": "f314e5494e394e7afcba8c3abee28fcc54d348e36f5a70aaf4dc966b5308619e",
+          "target_sha256": "3222fbee210b40e73958ceff2c9ca9b40c7ded61783625a6f9116888c957fb31",
+          "qualified": true,
+          "raw": 1019
+        },
+        "0x3f49d00": {
+          "compiled": 189,
+          "target": 189,
+          "compiled_sha256": "13ac3849b444b6ef45254fc1645527a84f604180256575976f37311ba8e8f5bb",
+          "target_sha256": "b3fae986a376555f32ff537b6b1934d0d21b3a9718dbc6f700a2ed6cd18b3bf7",
+          "qualified": true,
+          "raw": 174
+        },
+        "0x43bd0f0": {
+          "compiled": 100,
+          "target": 100,
+          "compiled_sha256": "606ccb872d6264a45f7eb640980923bc4a054a2ed44d36d5f4d629abd335d745",
+          "target_sha256": "a212cbc417296854d2149db20921faef538aa0eeb52278ce0ea5cc6c792b0b94",
+          "qualified": true,
+          "raw": 94
+        },
+        "0x3cb9810": {
+          "compiled": 464,
+          "target": 464,
+          "compiled_sha256": "bad1411439cc98b6934f184fa5e1e2dc397272aec362c834bdcbf37232931312",
+          "target_sha256": "1b9e735e2a23d597346d0852876c7c480eec7c236687f16c39517c08215a6f95",
+          "qualified": true,
+          "raw": 414
+        },
+        "0x36dfda0": {
+          "compiled": 82,
+          "target": 82,
+          "compiled_sha256": "9ab5b14b799d75605c2637d4e7498dab51553f71a79cf29ae64a8101a3ac2278",
+          "target_sha256": "d917591de39c1eb492dc63967057c7d37e40cc968c76135c304d3fec8e58bb95",
+          "qualified": true,
+          "raw": 70
+        },
+        "0x3da4490": {
+          "compiled": 247,
+          "target": 247,
+          "compiled_sha256": "d4e2c284d905889e4866ba5f0189c1f12c6bcf11428784822f018906ec5189b1",
+          "target_sha256": "2d57afa2d7a164cdecab119d2fd93255f6875d01ee576f0bfeb490bad5849dea",
+          "qualified": true,
+          "raw": 215
+        },
+        "0x46f3240": {
+          "compiled": 123,
+          "target": 123,
+          "compiled_sha256": "4da4a9268ac24ae5fb46a3826596979da5c6eab424306dffed5c25c3413e15c3",
+          "target_sha256": "d98d079856f5c152d8f999c5aa3c3d7f8c4da40156761efc889930cdd5505b88",
+          "qualified": true,
+          "raw": 103
+        },
+        "0x36d05d0": {
+          "compiled": 66,
+          "target": 66,
+          "compiled_sha256": "8574d7c863e47b61549b9b84aa030d7b0664c56d81ca46e399d1bc54f8acf436",
+          "target_sha256": "6eb97554ee1d71560288fcb4e1a56defa3c48352589f74b95beb73432c5e4358",
+          "qualified": true,
+          "raw": 52
+        },
+        "0x36d25d0": {
+          "compiled": 92,
+          "target": 92,
+          "compiled_sha256": "31d58f1a9448c51f6c0caebb4898cf22c0718dad75bc828ec1587b088a19ff63",
+          "target_sha256": "aa92e6ced26014941d9f2c306e2db6a05f0a7fa74ce61ff780c035dd0beca4c0",
+          "qualified": true,
+          "raw": 77
+        }
+      },
+      "exception_table": "ff9b55014f00940100009401308b0600c4013a0000fe010df305008b02b8010000c3030bdb0500ce03650000b3040db00500d5040ab20500df047f0000de050ded0501f6050d8506018e060aa0060198060e00007f00000000000000",
+      "cie": 17028612,
+      "fde": 18884244,
+      "lsda": 2894132,
+      "bytes": 806,
+      "raw_equal_bytes": 732,
+      "relocation_bytes": 80,
+      "non_relocation_bytes": 726,
+      "equal_non_relocation_bytes": 726,
+      "raw_equal": false,
+      "relocation_qualified": true,
+      "raw_difference_offsets": [
+        97,
+        98,
+        99,
+        100,
+        157,
+        158,
+        159,
+        192,
+        193,
+        195,
+        263,
+        264,
+        265,
+        458,
+        459,
+        460,
+        461,
+        514,
+        515,
+        516,
+        572,
+        573,
+        574,
+        575,
+        603,
+        604,
+        605,
+        633,
+        634,
+        635,
+        636,
+        661,
+        662,
+        663,
+        664,
+        671,
+        672,
+        673,
+        719,
+        720,
+        721,
+        722,
+        727,
+        728,
+        729,
+        730,
+        743,
+        744,
+        745,
+        746,
+        751,
+        752,
+        753,
+        754,
+        767,
+        768,
+        769,
+        770,
+        775,
+        776,
+        777,
+        778,
+        788,
+        789,
+        790,
+        791,
+        796,
+        797,
+        798,
+        799,
+        802,
+        803,
+        804,
+        805
+      ],
+      "non_relocation_difference_offsets": []
+    }
+  ]
+}
