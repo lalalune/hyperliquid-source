@@ -1,0 +1,22 @@
+node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+0x2bc44a0 710 raw 635 split 0 {'function differs': 3, 'function equal': 6, 'jump table N/N': 2, 'location /home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/read.rs:N:N': 1, 'got function equal': 4, 'location /home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/de.rs:N:N': 2, 'plt': 1}
+    0x65 _ZN10serde_json2de21Deserializer$LT$R$GT$10peek_error 0x1d75420 function differs (207 bytes here, 102 in target)
+    0x22c _ZN10serde_json2de21Deserializer$LT$R$GT$5error 0x1d77b20 function differs (207 bytes here, 71 in target)
+    0x2b4 _ZN4core3ptr45drop_in_place$LT$serde_json..error..Error$GT$ 0x2c97880 function differs (229 bytes here, 103 in target)
+windows 1 bytes 710 raw-equal 635
+verified 1 windows 710 bytes 635 raw-equal; 634 one-bit changes rejected
+rebuild gives the same 1 bodies
+0x2bc44a0 710 635 634 CFI and LSDA OK
+0x1e204c0 291 261 259 CFI and LSDA OK
+0x1df0260 385 363 361 CFI and LSDA OK
+0x1e3e7c0 298 271 270 CFI and LSDA OK
+0x6423fa0 0x2c7ccc0 0x7d08b6 variant identifier
+0x6424400 0x26a1760 0x459e48 unit
+0x2b954f0 199 180 179 CFI and LSDA OK
+0x644cbe8 0x60c45f Na
+0x644cbf8 0x60c461 UserDisabled
+0x644cc08 0x60c46d ValidatorDisabled
+0x644cc18 0x60c47e m
+parent 0x1e538b9 e8e20bd700
+parent 0x1e53add e8be09d700
+renamed m to x: decoder still qualifies, visitor rejected
