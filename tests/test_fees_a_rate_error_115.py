@@ -1,4 +1,6 @@
+from hashlib import sha256
 import json
+import struct
 from pathlib import Path
 import runpy
 import unittest
@@ -22,13 +24,29 @@ class RateErrorTests(unittest.TestCase):
                 cls.bodies[address] = f.read(150)
 
     def test_registered_primary_only(self):
-        shard = self.root / 'research/byte-windows/fp-exchange.json'
+        shard = self.root / 'research/byte-windows/fp-fees.json'
         window, = [w for w in json.loads(shard.read_text())['windows']
                    if w['start'] == self.api['START']]
-        self.assertEqual(window['component'], 'exchange')
+        self.assertEqual(window['component'], 'fees')
         for key in ['start', 'end', 'target_body_sha256']:
             self.assertEqual(window[key], self.rec[key])
-        self.assertEqual(window['source']['body_sha256'], self.rec['body_sha256'])
+        # The decoder-links pass placed the forwarding shim and custom error.
+        prior = window['prior_candidate']
+        self.assertEqual(prior['source']['body_sha256'], self.rec['body_sha256'])
+        source = window['source']
+        offset = source['offset']
+        placed = (self.root / source['path']).read_bytes()[offset:offset + source['length']]
+        self.assertEqual(sha256(placed).hexdigest(), source['body_sha256'])
+        start = window['start']
+        candidate = bytearray(self.items[0][0])
+        for off, _, dest in self.api['FIELDS']:
+            if off in (87, 109):
+                struct.pack_into('<i', candidate, off, dest - start - off - 4)
+        self.assertEqual(placed, candidate)
+        for off, _, dest in self.api['FIELDS']:
+            if off not in (87, 109):
+                struct.pack_into('<i', candidate, off, dest - start - off - 4)
+        self.assertEqual(candidate, self.bodies[start])
         self.assertEqual(self.rec['raw_equal_bytes'], 131)
         for address, body in self.bodies.items():
             if address != self.api['START']:
