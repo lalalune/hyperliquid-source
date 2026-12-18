@@ -1,0 +1,67 @@
+# Independent target builds, from repository root
+Z=$(mktemp -d)
+H1=research/work-items/RE-001-node115-upper-l1map-row-drops
+H2=research/work-items/RE-001-node115-wave20-unattributed-a-census/harness
+D=research/work-items/RE-002-node115-hashbrown-anyhow-message-drops
+set -eu
+target=x86_64-unknown-linux-gnu
+export CARGO_INCREMENTAL=0
+export RUSTFLAGS='-C save-temps --cap-lints allow -C linker=/usr/bin/true'
+export CARGO_PROFILE_RELEASE_LTO=thin CARGO_PROFILE_RELEASE_OVERFLOW_CHECKS=true CARGO_PROFILE_RELEASE_OPT_LEVEL=3 CARGO_PROFILE_RELEASE_DEBUG=0 CARGO_PROFILE_RELEASE_CODEGEN_UNITS=16
+compiler_build() {
+  cargo +1.95.0 --config 'target.x86_64-unknown-linux-gnu.jemalloc.rustc-link-lib=[]' build --locked --offline --release --target "$target" "$@"
+}
+echo '# Only public dependencies in the committed lockfiles'
+rustc +1.95.0 -vV; cargo +1.95.0 -V; python3 -B -c 'import elftools;print("pyelftools",elftools.__version__)'
+sha256sum "$H1"/Cargo.{toml,lock} "$H1/src/bin/l1map_operations_sweep60.rs" "$H1"/../RE-001-node115-alt-l1map-{insert/src/l1_map,ops/src/layouts}.rs "$H2"/thinlto_sv1/Cargo.{toml,lock} "$D/probe.rs"
+echo '# Batch 05 compiler'
+CARGO_TARGET_DIR="$Z/t1b" compiler_build --manifest-path "$H1/Cargo.toml" --bin l1map_operations_sweep60
+unset CARGO_PROFILE_RELEASE_CODEGEN_UNITS
+set -eu
+export CARGO_INCREMENTAL=0 CARGO_PROFILE_RELEASE_LTO=thin CARGO_PROFILE_RELEASE_OVERFLOW_CHECKS=true CARGO_PROFILE_RELEASE_OPT_LEVEL=3 CARGO_PROFILE_RELEASE_DEBUG=0
+export RUSTFLAGS='-C save-temps'
+export CARGO_TARGET_DIR="$Z/t2native"
+cargo +1.95.0 build --locked --offline --release --target x86_64-unknown-linux-gnu --manifest-path "$H2/thinlto_sv1/Cargo.toml" -p anyhow@1.0.86 -p tikv-jemallocator@0.6.0
+ls "$Z/t2native/x86_64-unknown-linux-gnu/release/deps"/lib{anyhow,tikv_jemallocator}-*.rlib
+set -eu
+target=x86_64-unknown-linux-gnu
+deps="$Z/t2native/$target/release/deps"
+ah=$(find "$deps" -maxdepth 1 -name 'libanyhow-*.rlib')
+tj=$(find "$deps" -maxdepth 1 -name 'libtikv_jemallocator-*.rlib')
+mkdir -p "$Z/message-native"
+(cd "$D"; rustc +1.95.0 --cfg msg --crate-name error_probe --edition 2021 --target "$target" -C overflow-checks=yes -C lto=thin --emit=obj -C codegen-units=4 -C opt-level=3 --cfg owned --cfg borrowed -C save-temps --out-dir "$Z/message-native" -L "dependency=$deps" -L "dependency=$Z/t2native/release/deps" --extern anyhow="$ah" --extern tikv_jemallocator="$tj" probe.rs)
+# Captured output from both selected builds
+# Only public dependencies in the committed lockfiles
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+pyelftools 0.33
+7a73e4fc3df5c97bf004305aeeb95310aaae9d2f2f664416acf2e1968b51b644  research/work-items/RE-001-node115-upper-l1map-row-drops/Cargo.toml
+a6926c0746f1fe64fc9f175f4fd4b226a1b2f2e986f15b9044b86f569db9968e  research/work-items/RE-001-node115-upper-l1map-row-drops/Cargo.lock
+c497e266d83b41d6fa0abd6bf881452f460a944f67c14c93ae4699c42c042292  research/work-items/RE-001-node115-upper-l1map-row-drops/src/bin/l1map_operations_sweep60.rs
+8087be9b423cbe06beaa27b59cb284ce3a44748ba2c06e923956386818ab8ab2  research/work-items/RE-001-node115-upper-l1map-row-drops/../RE-001-node115-alt-l1map-insert/src/l1_map.rs
+f8e1b197774d6164b6fe4630033b008c06c07712178c014d0e2d840835258aab  research/work-items/RE-001-node115-upper-l1map-row-drops/../RE-001-node115-alt-l1map-ops/src/layouts.rs
+da9414d3e40ed6533d009486d6507a9300a5ee1e5b4fea8776a9b83788eb7e27  research/work-items/RE-001-node115-wave20-unattributed-a-census/harness/thinlto_sv1/Cargo.toml
+96e816e7114a7b693aa570896fdd72edcf5f09924e0a4b8b16064d1b8ceb6557  research/work-items/RE-001-node115-wave20-unattributed-a-census/harness/thinlto_sv1/Cargo.lock
+53fb0bd79c1d328f51fb2a044dbf299537477e712470cec4fa84654f6beca27a  research/work-items/RE-002-node115-hashbrown-anyhow-message-drops/probe.rs
+# Batch 05 compiler
+   Compiling libc v0.2.191
+   Compiling tikv-jemalloc-sys v0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7
+   Compiling tikv-jemallocator v0.6.0
+   Compiling l1map-row-drops-probe v0.1.0 (research/work-items/RE-001-node115-upper-l1map-row-drops)
+    Finished `release` profile [optimized] target(s) in 7.56s
+   Compiling find-msvc-tools v0.1.16
+   Compiling shlex v2.0.1
+   Compiling cc v1.12.0
+   Compiling libc v0.2.191
+   Compiling anyhow v1.0.86
+   Compiling tikv-jemalloc-sys v0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7
+   Compiling tikv-jemallocator v0.6.0
+    Finished `release` profile [optimized] target(s) in 55.87s
+<scratch>/t2native/x86_64-unknown-linux-gnu/release/deps/libanyhow-7775a4a1ea2c7c94.rlib
+<scratch>/t2native/x86_64-unknown-linux-gnu/release/deps/libtikv_jemallocator-25c9d07a6f09e7d1.rlib

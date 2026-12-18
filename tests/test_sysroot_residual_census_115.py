@@ -436,16 +436,23 @@ class SysrootResidualCensus115Tests(unittest.TestCase):
         self.assertEqual((registered, exact, total_exact, fixed, gained), (1870, 880, 437858, 14008, 54516))
 
     def check_remove_kv_rematch(self, current, differences):
-        # The registry retains the wave-3 ID. Batch 04 has its own ID and
-        # names that original window in its replaces field.
+        # The registry retains the wave-3 ID. Each batch names the original
+        # candidate in its replaces field and uses a separate census ID.
+        start = current['start']
+        batches = {
+            0x26dfbe0: ('04', 123, 5, 240, 192),
+            0x26dfcd0: ('05', 124, 145, 350, 310),
+        }
+        self.assertIn(start, batches)
+        batch, prior_row, new_row, size, literal = batches[start]
         prior = current['prior_candidate']
-        self.assertEqual(current['id'], 'node115-i3929-hse3-26dfbe0')
+        self.assertEqual(current['id'], f'node115-i3929-hse3-{start:x}')
         for key in ('id', 'target', 'start', 'end', 'component', 'dependency', 'target_body_sha256'):
             self.assertEqual(prior[key], current[key], key)
         records = []
         for window, packet, index in (
-            (prior, 'RE-002-i3929-harness-same-extent-wave3', 123),
-            (current, 'RE-002-node115-harness-rematch-04', 5),
+            (prior, 'RE-002-i3929-harness-same-extent-wave3', prior_row),
+            (current, f'RE-002-node115-harness-rematch-{batch}', new_row),
         ):
             path = f'research/work-items/{packet}/census.json'
             self.assertEqual(window['evidence'], path)
@@ -455,19 +462,67 @@ class SysrootResidualCensus115Tests(unittest.TestCase):
                 self.assertEqual(record[key], window[key], key)
             self.assertEqual(window['source'], {
                 'path': f'research/work-items/{packet}/bodies.bin', 'encoding': 'binary',
-                'offset': record['source_offset'], 'length': 240, 'body_sha256': record['source_body_sha256'],
+                'offset': record['source_offset'], 'length': size, 'body_sha256': record['source_body_sha256'],
             })
             records.append(record)
         old, new = records
-        self.assertEqual(new['id'], 'node115-harness-rematch-04-26dfbe0')
+        self.assertEqual(new['id'], f'node115-harness-rematch-{batch}-{start:x}')
         self.assertEqual(new['replaces'], old['id'])
         self.assertEqual((new['source_path'], new['source_encoding']),
                          (current['source']['path'], current['source']['encoding']))
         self.assertEqual(new['relocations'], old['relocations'])
-        self.assertEqual((new['literal_bytes'], new['raw_equal_bytes']), (192, 192))
+        self.assertEqual((new['literal_bytes'], new['raw_equal_bytes']), (literal, literal))
+        if start == 0x26dfcd0:
+            # Batch 05 reproduces both the zeroed field and cleanup argument.
+            self.assertEqual(self.read(0x26dfd85, 11), bytes.fromhex('48 c7 82 60 01 00 00 00 00 00 00'))
+            self.assertEqual(self.read(0x26dfe16, 5), bytes.fromhex('48 8d 7c 24 30'))
         # Both raw comparisons fail. Only the earlier body has literal differences.
         self.assertFalse(self.check_placement(prior, differences))
         self.assertFalse(self.check_placement(current, raw_bytes=new['raw_equal_bytes']))
+
+    def check_anyhow_rematch(self, current, differences):
+        # The same registry ID now names the String object_drop_front body.
+        # Only this slot changed. The two nearby 141-byte candidates still fail.
+        prior = current['prior_candidate']
+        self.assertEqual(current['id'], 'node115-i3929-hse2-2a01ee0')
+        for key in ('id', 'target', 'start', 'end', 'component', 'dependency', 'target_body_sha256'):
+            self.assertEqual(prior[key], current[key], key)
+        old_path = 'research/work-items/RE-002-i3929-harness-same-extent-wave2/census.json'
+        new_path = 'research/work-items/RE-002-node115-hashbrown-anyhow-message-drops/records.json'
+        old = json.loads(self.pinned_bytes(old_path))['records'][343]
+        report = json.loads(self.pinned_bytes(new_path))
+        new = report['records'][2]
+        self.assertEqual(report['previous'], old)
+        for w, path, index, record in ((prior, old_path, 343, old), (current, new_path, 2, new)):
+            self.assertEqual(w['evidence'], path)
+            self.assertEqual(w['relocations'], {'path': path, 'pointer': ['records', index, 'relocations']})
+            for key in ('id', 'start', 'end', 'dependency', 'target_body_sha256'):
+                self.assertEqual(w[key], record[key], key)
+            self.assertEqual(w['source'], {
+                'path': str(Path(path).with_name('bodies.bin')), 'encoding': 'binary',
+                'offset': record['source_offset'], 'length': 141, 'body_sha256': record['source_body_sha256'],
+            })
+        self.assertEqual((new['receiver'], new['role']), ('String', 'object_drop_front'))
+        table = report['tables'][0]
+        self.assertEqual((table['receiver'], table['impl']), ('String', 0x6444bb8))
+        self.assertEqual(table['methods'][new['role']]['compiler']['sha256'], new['source_body_sha256'])
+        # Authenticate the selected method in the target's file-backed RELA table.
+        rela = next(s for s in self.secs if s['name'] == '.rela.dyn')
+        entries = struct.iter_unpack('<QQq', self.node[rela['offset']:rela['offset'] + rela['size']])
+        self.assertEqual([(info, dest) for slot, info, dest in entries if slot == table['impl'] + 32],
+                         [(8, current['start'])])  # R_X86_64_RELATIVE
+        self.assertEqual(old['relocations'], [{k: v for k, v in r.items() if k != 'symbol'}
+                                              for r in new['relocations']])
+        self.assertEqual(report['baseline']['non_relocation_difference_offsets'], list(differences))
+        self.assertFalse(self.check_placement(prior, differences, raw_bytes=107))
+        self.assertFalse(self.check_placement(current, raw_bytes=109))
+        # Both the normal and unwind paths release 80 bytes. The prior body
+        # instead passes 72 on each path. Neither immediate is a RELA field.
+        for w, size in ((prior, 72), (current, 80)):
+            blob = self.pinned_bytes(w['source']['path'])
+            for off in (64, 117):
+                pos = w['source']['offset'] + off
+                self.assertEqual(blob[pos:pos + 5], b'\xbe' + struct.pack('<I', size))
 
     def test_residual_verdicts_agree_with_census_and_registry(self):
         first = json.loads((PACKET / 'review-verdicts.json').read_text())
@@ -523,7 +578,7 @@ class SysrootResidualCensus115Tests(unittest.TestCase):
         self.assertEqual(original.keys() - current.keys(), {'0x4548960', '0x454c750'})
         self.assertEqual(len(current), 338)
         # Preserve all nine original same-extent comparisons. A later
-        # harness reproduces one of the wave-3 bodies outside the fields.
+        # build can reproduce a body outside the fields under the same ID.
         unmatched = {
             0x26dfaf0: (115, 116),
             0x26dfbe0: (8, 9, 27, 28, 50, 51, 98, 99, 115, 116, 124, 125, 142, 143, 161, 162),
@@ -543,8 +598,10 @@ class SysrootResidualCensus115Tests(unittest.TestCase):
             if r['active_id'] != '-':
                 w = by_start[int(r['start'], 16)]
                 self.assertEqual(w['end'], int(r['end'], 16))
-                if w['start'] == 0x26dfbe0:
+                if w['start'] in (0x26dfbe0, 0x26dfcd0):
                     self.check_remove_kv_rematch(w, unmatched[w['start']])
+                elif w['start'] == 0x2a01ee0:
+                    self.check_anyhow_rematch(w, unmatched[w['start']])
                 else:
                     raw_equal += self.check_placement(w, unmatched.get(w['start'], ()))
         for va in gained:
