@@ -1,0 +1,48 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+Python 3.14.10
+GNU c++filt (GNU Binutils) 2.47
+Paired CGUs 36
+eb4a706345d8a5ee822dea683fb9fe28faccc142e66084fd8a95fbaa38e4d52d  a/objects/discount_readers.typed_first.typed_first.421cb3dcf93c27d0-cgu.00.rcgu.o.rcgu.o
+850b0a36346795f72a7a80aec6a79c00412f78412da99b7366f421f49d9f930b  a/objects/discount_readers.typed_second.typed_second.df879259216afdbc-cgu.00.rcgu.o.rcgu.o
+bb70383c168c7df8df9c480447ad10b6271df145fb80768dc3897f261c1ef275  a/objects/discount_readers.typed_third.typed_third.c702aefc1c78fb81-cgu.00.rcgu.o.rcgu.o
+b57294813c371350193d8ca958b4dde976ad6c851c58a59998bd139a6709e0ec  a/objects/discount_readers.typed_first.typed_first.421cb3dcf93c27d0-cgu.01.rcgu.o.rcgu.o
+04c62b23b8ffd8ab3d2a8c16f00a582228106af4a9f33af80f9f7c5dc1e2883e  a/objects/discount_readers.typed_second.typed_second.df879259216afdbc-cgu.01.rcgu.o.rcgu.o
+e8dda08fc3664c7b23ea0492b5fea8e4e809d4c088c61d185d1df5b6a39ad293  a/objects/discount_readers.typed_third.typed_third.c702aefc1c78fb81-cgu.01.rcgu.o.rcgu.o
+79a9a01a7e401960c7e4194328c923f41ce56369fbfde1ec08799f4f458e86c0  a/objects/discount_readers.typed_first.typed_first.421cb3dcf93c27d0-cgu.04.rcgu.o.rcgu.o
+8c116e0ef1d9921aede3756bc1a55714b1924c7d20596acd0aa7e668e9c43df9  a/objects/discount_readers.typed_second.typed_second.df879259216afdbc-cgu.04.rcgu.o.rcgu.o
+5fbc9232fc14f8b7d935396377796559704df0e0d1c78d2fb27708d8762a0a10  a/objects/discount_readers.typed_third.typed_third.c702aefc1c78fb81-cgu.04.rcgu.o.rcgu.o
+eb4a706345d8a5ee822dea683fb9fe28faccc142e66084fd8a95fbaa38e4d52d  b/objects/discount_readers.typed_first.typed_first.421cb3dcf93c27d0-cgu.00.rcgu.o.rcgu.o
+850b0a36346795f72a7a80aec6a79c00412f78412da99b7366f421f49d9f930b  b/objects/discount_readers.typed_second.typed_second.df879259216afdbc-cgu.00.rcgu.o.rcgu.o
+bb70383c168c7df8df9c480447ad10b6271df145fb80768dc3897f261c1ef275  b/objects/discount_readers.typed_third.typed_third.c702aefc1c78fb81-cgu.00.rcgu.o.rcgu.o
+b57294813c371350193d8ca958b4dde976ad6c851c58a59998bd139a6709e0ec  b/objects/discount_readers.typed_first.typed_first.421cb3dcf93c27d0-cgu.01.rcgu.o.rcgu.o
+04c62b23b8ffd8ab3d2a8c16f00a582228106af4a9f33af80f9f7c5dc1e2883e  b/objects/discount_readers.typed_second.typed_second.df879259216afdbc-cgu.01.rcgu.o.rcgu.o
+e8dda08fc3664c7b23ea0492b5fea8e4e809d4c088c61d185d1df5b6a39ad293  b/objects/discount_readers.typed_third.typed_third.c702aefc1c78fb81-cgu.01.rcgu.o.rcgu.o
+79a9a01a7e401960c7e4194328c923f41ce56369fbfde1ec08799f4f458e86c0  b/objects/discount_readers.typed_first.typed_first.421cb3dcf93c27d0-cgu.04.rcgu.o.rcgu.o
+8c116e0ef1d9921aede3756bc1a55714b1924c7d20596acd0aa7e668e9c43df9  b/objects/discount_readers.typed_second.typed_second.df879259216afdbc-cgu.04.rcgu.o.rcgu.o
+5fbc9232fc14f8b7d935396377796559704df0e0d1c78d2fb27708d8762a0a10  b/objects/discount_readers.typed_third.typed_third.c702aefc1c78fb81-cgu.04.rcgu.o.rcgu.o
+a
+0x267b950 <<alloc::vec::Vec<_> as serde_core::de::Deserialize>::deserialize::VecVisitor<typed_first::StakeDiscount> as serde_core::de::Visitor>::visit_seq::<serde_json::de::SeqAccess<serde_json::read::StrRead>> 320 / 352 raw, 8 fields 3 literal matches from 107 FDEs
+0x38a4d10 <<alloc::vec::Vec<_> as serde_core::de::Deserialize>::deserialize::VecVisitor<typed_second::StakeDiscount> as serde_core::de::Visitor>::visit_seq::<serde_json::de::SeqAccess<serde_json::read::StrRead>> 322 / 352 raw, 8 fields 3 literal matches from 107 FDEs
+0x58cc2e0 <<alloc::vec::Vec<_> as serde_core::de::Deserialize>::deserialize::VecVisitor<typed_third::StakeDiscount> as serde_core::de::Visitor>::visit_seq::<serde_json::de::SeqAccess<serde_json::read::StrRead>> 325 / 352 raw, 8 fields 3 literal matches from 107 FDEs
+Unplaced fields 24. Literal mutations rejected 960. Omitted operands rejected 24.
+24 changed destinations detected. Rejected 6 shifted starts.
+Distinct compiler objects 3. Outside RELA, 12/12 support functions agree.
+Four cross-region controls reject both witnesses. Two remain symmetric. No helper credit.
+e1af9f6992a8272061f370eef55104082ba1eb5d0e3a53e47689f28defa55fbf comparison.json
+f5ad339c280c157b729dafcd1ae2855e851c15b3770c16198cd862ff75870f6c bodies.bin
+b
+0x267b950 <<alloc::vec::Vec<_> as serde_core::de::Deserialize>::deserialize::VecVisitor<typed_first::StakeDiscount> as serde_core::de::Visitor>::visit_seq::<serde_json::de::SeqAccess<serde_json::read::StrRead>> 320 / 352 raw, 8 fields 3 literal matches from 107 FDEs
+0x38a4d10 <<alloc::vec::Vec<_> as serde_core::de::Deserialize>::deserialize::VecVisitor<typed_second::StakeDiscount> as serde_core::de::Visitor>::visit_seq::<serde_json::de::SeqAccess<serde_json::read::StrRead>> 322 / 352 raw, 8 fields 3 literal matches from 107 FDEs
+0x58cc2e0 <<alloc::vec::Vec<_> as serde_core::de::Deserialize>::deserialize::VecVisitor<typed_third::StakeDiscount> as serde_core::de::Visitor>::visit_seq::<serde_json::de::SeqAccess<serde_json::read::StrRead>> 325 / 352 raw, 8 fields 3 literal matches from 107 FDEs
+Unplaced fields 24. Literal mutations rejected 960. Omitted operands rejected 24.
+24 changed destinations detected. Rejected 6 shifted starts.
+Distinct compiler objects 3. Outside RELA, 12/12 support functions agree.
+Four cross-region controls reject both witnesses. Two remain symmetric. No helper credit.
+e1af9f6992a8272061f370eef55104082ba1eb5d0e3a53e47689f28defa55fbf comparison.json
+f5ad339c280c157b729dafcd1ae2855e851c15b3770c16198cd862ff75870f6c bodies.bin

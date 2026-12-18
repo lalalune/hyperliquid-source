@@ -1,0 +1,22 @@
+[package]
+name = "node115_revm_table_probe"
+version = "0.0.0"
+edition = "2021"
+publish = false
+
+[workspace]
+
+[dependencies]
+revm-interpreter = "=41.0.0"
+ruint = "=1.20.0"
+
+[patch.crates-io]
+ruint = { path = "ruint-1.20.0" }
+
+[lib]
+path = "table.rs"
+
+[profile.release]
+opt-level = 3
+overflow-checks = true
+codegen-units = 1
