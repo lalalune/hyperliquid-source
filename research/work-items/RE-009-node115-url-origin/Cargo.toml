@@ -1,0 +1,19 @@
+[package]
+name = "url_origin"
+license = "MIT"
+publish = false
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+url = "=2.5.4"
+anyhow = "=1.0.86"
+tikv-jemallocator = "=0.6.0"
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+codegen-units = 256
+overflow-checks = true
+
+[workspace]
