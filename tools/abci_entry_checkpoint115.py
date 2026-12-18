@@ -502,7 +502,10 @@ def projection(values):
 
 
 def bucket_formula(n, multiplier, shift, period):
-    require(0 <= n < 1 << 64, 'value outside unsigned 64-bit range')
+    require(type(n) is int and 0 <= n < 1 << 64,
+            'value outside unsigned 64-bit range')
+    require(type(multiplier) is int and type(shift) is int
+            and type(period) is int, 'bucket constants must be exact int')
     prior = n - 1 if n else 0
     return ((prior * multiplier) >> (64 + shift)) * period
 
