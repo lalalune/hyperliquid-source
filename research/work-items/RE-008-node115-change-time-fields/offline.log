@@ -1,0 +1,313 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+RE-008 #3926 Linux x86-64 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+GOT [('0x64df480', '0x6355830'), ('0x64df4a0', '0x635de30'), ('0x64df498', '0x141e264'), ('0x64e0b08', '0x5c54800'), ('0x64e1158', '0x1628bc0'), ('0x64e1160', '0x162a760'), ('0x64df6a0', '0x1680c30'), ('0x64df6f0', '0x1680500'), ('0x64e6440', '0x5c558a0'), ('0x64e6448', '0x5c55a00'), ('0x64df4c0', '0x1680cab'), ('0x64a1558', '0x4313e9')] (6, 'memcpy') 0x64ee178 (7, '_Unwind_Resume')
+xref 0x4ec9b90 0x4ec9c66 e885762400 0x51112f0
+xref 0x4ec9310 0x4ec9408 e8a3972400 0x5112bb0
+xref 0x4ec8c00 0x4ec8d24 e8c7852400 0x51112f0
+first
+operand 0x4ec9bbd 9 7fc86101 0x64e6440 _ZN82_$LT$serde_json..value..ser..Serializer$u20$as$u20$serde_core..ser..Serializer$GT$13serialize_map17h119f6053e745f592E
+operand 0x4ec9c3d 2 b0eca4fb 0x9188f1 anon.9cd1acb06b2c4dae3b0477f4c90fe776.2.llvm.6020536892821676509
+operand 0x4ec9c4a 4 02942400 0x5113050 _ZN89_$LT$serde_json..value..ser..SerializeMap$u20$as$u20$serde_core..ser..SerializeStruct$GT$15serialize_field17hce131ac7f6890817E
+operand 0x4ec9c5a 2 2e0259fb 0x459e8c anon.9cd1acb06b2c4dae3b0477f4c90fe776.33.llvm.6020536892821676509
+operand 0x4ec9c67 4 85762400 0x51112f0 _ZN89_$LT$serde_json..value..ser..SerializeMap$u20$as$u20$serde_core..ser..SerializeStruct$GT$15serialize_field17hb375190d3c1530a7E
+operand 0x4ec9c73 2 e8eda4fb 0x918a5f anon.9cd1acb06b2c4dae3b0477f4c90fe776.61.llvm.6020536892821676509
+operand 0x4ec9c83 4 797d2400 0x5111a00 _ZN89_$LT$serde_json..value..ser..SerializeMap$u20$as$u20$serde_core..ser..SerializeStruct$GT$15serialize_field17h85e75b539aa1ae10E
+operand 0x4ec9c93 2 cbeda4fb 0x918a62 anon.9cd1acb06b2c4dae3b0477f4c90fe776.62.llvm.6020536892821676509
+operand 0x4ec9ca0 4 cc722400 0x5110f70 _ZN89_$LT$serde_json..value..ser..SerializeMap$u20$as$u20$serde_core..ser..SerializeStruct$GT$15serialize_field17h20ec75782569b456E
+operand 0x4ec9cb0 2 b7eda4fb 0x918a6b anon.9cd1acb06b2c4dae3b0477f4c90fe776.63.llvm.6020536892821676509
+operand 0x4ec9cc0 4 ac722400 0x5110f70 _ZN89_$LT$serde_json..value..ser..SerializeMap$u20$as$u20$serde_core..ser..SerializeStruct$GT$15serialize_field17h20ec75782569b456E
+operand 0x4ec9ceb 4 716ef8ff 0x4e50b60 _ZN4core3ptr45drop_in_place$LT$serde_json..value..Value$GT$17h2b25d8afee6fa9d3E.llvm.6020536892821676509
+operand 0x4ec9cf8 4 2443f8ff 0x4e4e020 _ZN4core3ptr97drop_in_place$LT$serde_json..map..Map$LT$alloc..string..String$C$serde_json..value..Value$GT$$GT$17h358a12bf61323067E.llvm.6020536892821676509
+operand 0x4ec9d1c 9 80576101 0x64df4a0 _rjem_sdallocx
+operand 0x4ec9d76 9 cec66101 0x64e6448 _ZN89_$LT$serde_json..value..ser..SerializeMap$u20$as$u20$serde_core..ser..SerializeStruct$GT$3end17hd927618b73ef8138E
+operand 0x4ec9d9a 9 02576101 0x64df4a0 _rjem_sdallocx
+operand 0x4ec9da2 4 aa6c5201 0x63f0a50 _Unwind_Resume
+operand 0x4ec9dad 4 4f72f8ff 0x4e51000 _ZN4core3ptr57drop_in_place$LT$serde_json..value..ser..SerializeMap$GT$17ha3e558883d091f4eE.llvm.6020536892821676509
+operand 0x4ec9db5 4 976c5201 0x63f0a50 _Unwind_Resume
+operand 0x4ec9dbb 9 01576101 0x64df4c0 _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup
+placed 0x4ec9b90 559 raw 484 fixed 479 20 8e1a2bfe49fe09a8a9a42f24c6e2fab76e388814fe62111d889531ab67befb4c 18eedf0194c414f8965b9a9a18679a37db50d2471eab776e58f5a0c499036443
+operand 0x511131a 9 7ae13c01 0x64df498 _RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error
+operand 0x511132e 9 4ee13c01 0x64df480 _rjem_malloc
+operand 0x5111349 9 bbe13c01 0x64df508 memcpy
+operand 0x5111388 9 14e13c01 0x64df4a0 _rjem_sdallocx
+operand 0x51113cc 4 202dffff 0x51040f0 _ZN82_$LT$serde_json..value..ser..Serializer$u20$as$u20$serde_core..ser..Serializer$GT$11collect_str17h4ce939592fe32cb4E
+operand 0x51113fe 9 9ee03c01 0x64df4a0 _rjem_sdallocx
+operand 0x511146a 4 d2faddff 0x4ef0f40 _ZN8indexmap3map25IndexMap$LT$K$C$V$C$S$GT$11insert_full17hf31840efdfa7f967E
+operand 0x51114c6 4 86f2fdff 0x50f0750 _ZN4core3ptr45drop_in_place$LT$serde_json..value..Value$GT$17h2b25d8afee6fa9d3E.llvm.7937917601463969033
+operand 0x51114e1 2 eb4a34fb 0x455fd0 .LCPI82_0
+operand 0x51114e9 2 c32134fb 0x4536b0 .LCPI82_1
+operand 0x511150e 9 f6f53c01 0x64e0b08 _ZN10serde_json5error5Error6syntax17h674467bf04d1fcf2E
+operand 0x511152d 9 67df3c01 0x64df498 _RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error
+operand 0x5111545 9 57df3c01 0x64df4a0 _rjem_sdallocx
+operand 0x511154d 4 fff42d01 0x63f0a50 _Unwind_Resume
+placed 0x51112f0 609 raw 553 fixed 553 14 407e60f57850dbc75b14b37cdf33162744bb83a2ec0d1b8a410f81ac4a6e8a26 07503dd264488207a9f213a9a7014c0823dc7a1fe4510d3f80306268580c5c7f
+FDE 0x131ebf8 CFI True 420e10420e18420e20420e28410e30470e800383068c058d048e038f020319020e30410e28420e20420e18420e10420e08410e80030000 420e10420e18420e20420e28410e30470e800383068c058d048e038f020319020e30410e28420e20420e18420e10420e08410e80030000 LSDA True ffff011100ce010000ce0112c10400e00181030000000000 ffff011100ce010000ce0112c10400e00181030000000000
+mutations rejected after placement 609 mask only misses 56
+operand 0x4ec933d 9 ffd06101 0x64e6440 _ZN82_$LT$serde_json..value..ser..Serializer$u20$as$u20$serde_core..ser..Serializer$GT$13serialize_map17h119f6053e745f592E
+operand 0x4ec93c0 2 48f6a4fb 0x918a0c anon.9cd1acb06b2c4dae3b0477f4c90fe776.20.llvm.6020536892821676509
+operand 0x4ec93cd 4 7f9c2400 0x5113050 _ZN89_$LT$serde_json..value..ser..SerializeMap$u20$as$u20$serde_core..ser..SerializeStruct$GT$15serialize_field17hce131ac7f6890817E
+operand 0x4ec93e0 2 0df5a4fb 0x9188f1 anon.9cd1acb06b2c4dae3b0477f4c90fe776.2.llvm.6020536892821676509
+operand 0x4ec93ed 4 5f9c2400 0x5113050 _ZN89_$LT$serde_json..value..ser..SerializeMap$u20$as$u20$serde_core..ser..SerializeStruct$GT$15serialize_field17hce131ac7f6890817E
+operand 0x4ec93f9 2 19f6a4fb 0x918a16 anon.9cd1acb06b2c4dae3b0477f4c90fe776.21.llvm.6020536892821676509
+operand 0x4ec9409 4 a3972400 0x5112bb0 _ZN89_$LT$serde_json..value..ser..SerializeMap$u20$as$u20$serde_core..ser..SerializeStruct$GT$15serialize_field17h47459cf811126c6eE
+operand 0x4ec9434 4 2877f8ff 0x4e50b60 _ZN4core3ptr45drop_in_place$LT$serde_json..value..Value$GT$17h2b25d8afee6fa9d3E.llvm.6020536892821676509
+operand 0x4ec9441 4 db4bf8ff 0x4e4e020 _ZN4core3ptr97drop_in_place$LT$serde_json..map..Map$LT$alloc..string..String$C$serde_json..value..Value$GT$$GT$17h358a12bf61323067E.llvm.6020536892821676509
+operand 0x4ec9465 9 37606101 0x64df4a0 _rjem_sdallocx
+operand 0x4ec94bf 9 85cf6101 0x64e6448 _ZN89_$LT$serde_json..value..ser..SerializeMap$u20$as$u20$serde_core..ser..SerializeStruct$GT$3end17hd927618b73ef8138E
+operand 0x4ec94e3 9 b95f6101 0x64df4a0 _rjem_sdallocx
+operand 0x4ec94eb 4 61755201 0x63f0a50 _Unwind_Resume
+operand 0x4ec94f6 4 067bf8ff 0x4e51000 _ZN4core3ptr57drop_in_place$LT$serde_json..value..ser..SerializeMap$GT$17ha3e558883d091f4eE.llvm.6020536892821676509
+operand 0x4ec94fe 4 4e755201 0x63f0a50 _Unwind_Resume
+operand 0x4ec9504 9 b85f6101 0x64df4c0 _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup
+placed 0x4ec9310 504 raw 443 fixed 440 16 ce60a06962d23108a89078528551244a7ffdfdd7bc10a1e615c8691a9c898e81 14825a834390e5819fec04e5c09db80b04bd26f128a3a2ad72e02fbeb88e8d79
+operand 0x5112bdd 9 b7c83c01 0x64df498 _RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error
+operand 0x5112bee 9 8ec83c01 0x64df480 _rjem_malloc
+operand 0x5112c09 9 fbc83c01 0x64df508 memcpy
+operand 0x5112c48 9 54c83c01 0x64df4a0 _rjem_sdallocx
+operand 0x5112c77 4 4571dbff 0x4ec9dc0 _ZN59_$LT$cons..Reason$u20$as$u20$serde_core..ser..Serialize$GT$9serialize17h01c287002f8f4e42E
+operand 0x5112ca3 9 f9c73c01 0x64df4a0 _rjem_sdallocx
+operand 0x5112d0d 4 2fe2ddff 0x4ef0f40 _ZN8indexmap3map25IndexMap$LT$K$C$V$C$S$GT$11insert_full17hf31840efdfa7f967E
+operand 0x5112d69 4 e3d9fdff 0x50f0750 _ZN4core3ptr45drop_in_place$LT$serde_json..value..Value$GT$17h2b25d8afee6fa9d3E.llvm.7937917601463969033
+operand 0x5112d84 2 483234fb 0x455fd0 .LCPI71_0
+operand 0x5112d8c 2 200934fb 0x4536b0 .LCPI71_1
+operand 0x5112db7 9 4ddd3c01 0x64e0b08 _ZN10serde_json5error5Error6syntax17h674467bf04d1fcf2E
+operand 0x5112dd6 9 bec63c01 0x64df498 _RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error
+operand 0x5112dee 9 aec63c01 0x64df4a0 _rjem_sdallocx
+operand 0x5112df6 4 56dc2d01 0x63f0a50 _Unwind_Resume
+placed 0x5112bb0 586 raw 530 fixed 530 14 a6859ff48234f9667e68f019ed13a9594b3d2c30bdba3087846d173d85a51f6b 85015c8eee554d9b302554f9daee1bd269bbc4eeccb2f8b269eb459602b66e8f
+FDE 0x131eef0 CFI True 420e10420e18420e20420e28410e30470e800383068c058d048e038f020302020e30410e28420e20420e18420e10420e08410e80030000 420e10420e18420e20420e28410e30470e800383068c058d048e038f020302020e30410e28420e20420e18420e10420e08410e80030000 LSDA True ffff011100be010000be010daa0400cb01ff020000000000 ffff011100be010000be010daa0400cb01ff020000000000
+mutations rejected after placement 586 mask only misses 56
+nested 0x51040f0 251 251 8eccf5a21baa1b69028a7470692770b5ea0e033790e1ca34d3703f1e2f345d2b
+nested 0x4ef0f40 1947 1957 d471d28f59e3535db339c17b92097dc322b12da490e4c50068b39bf79ed194ed
+nested 0x50f0750 273 417 5ce3476db88cc3e440ca4123aff1264d6bdd9ab1a0a86adf6b1d87e891c1e1ed
+nested 0x4ec9dc0 805 574 a25dc333be9e81e5a33178d8fe668398383a1d7de04f9b6f5811db4ba2dee95d
+operand 0x510412b 2 f9d33901 0x64a1528 anon.1a3fdf43a5e815e039f53777a9c96bc4.1.llvm.7937917601463969033
+operand 0x5104144 9 10d03d01 0x64e1158 _ZN67_$LT$chrono..naive..date..NaiveDate$u20$as$u20$core..fmt..Debug$GT$3fmt17h1cd79b0f6c018c92E
+operand 0x5104170 9 eccf3d01 0x64e1160 _ZN67_$LT$chrono..naive..time..NaiveTime$u20$as$u20$core..fmt..Debug$GT$3fmt17ha7292f32956355bbE
+operand 0x51041a5 2 d08081fb 0x91c279 anon.1a3fdf43a5e815e039f53777a9c96bc4.2.llvm.7937917601463969033
+operand 0x51041ac 2 00d83901 0x64a19b0 anon.1a3fdf43a5e815e039f53777a9c96bc4.5.llvm.7937917601463969033
+operand 0x51041b3 2 a1d33901 0x64a1558 anon.1a3fdf43a5e815e039f53777a9c96bc4.4.llvm.7937917601463969033
+operand 0x51041c3 9 d9b43d01 0x64df6a0 _RNvNtCsgEmfK2I1SDS_4core6result13unwrap_failed
+operand 0x51041df 9 bdb23d01 0x64df4a0 _rjem_sdallocx
+operand 0x51041e7 4 65c82e01 0x63f0a50 _Unwind_Resume
+placed 0x51040f0 251 raw 216 fixed 215 9 8eccf5a21baa1b69028a7470692770b5ea0e033790e1ca34d3703f1e2f345d2b 8ffeb9254066aecc81eb9d39d7b869428cf7683fa718b9b6296d14436d48ec64
+FDE 0x131e1d0 CFI True 420e10410e18440e5083038e0202a70e18410e10420e08410e5000 420e10410e18440e5083038e0202a70e18410e10420e08410e5000 LSDA True ffff010b4a8d01d90100d70124000000 ffff010b4a8d01d90100d70124000000
+location 00000000000000004b00000000000000640b00000e000000 00000000000000004b00000000000000640b00000e000000 b'/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/string.rs'
+vtable 0x64a19c8 0x4fcd370 _RNvXsK_NtCsgEmfK2I1SDS_4core3fmtNtB5_5ErrorNtB5_5Debug3fmt.llvm.7937917601463969033
+operand 0x4fcd37e 2 2cdf94fb 0x91b2ae .rodata..Lanon.1a3fdf43a5e815e039f53777a9c96bc4.0
+placed 0x4fcd370 25 raw 21 fixed 21 1 1ca8853ac9d2feb9473dab76ae648711b0a01a7a3e1090e1582166c545f6e326 0a74419c5ca880fa8bd56130c004f6db699acc5247f11498b5328051bf3e978d
+vtable 0x64a1528 0x50ee880 _ZN4core3ptr42drop_in_place$LT$alloc..string..String$GT$17h1376f1843ef6d0aeE.llvm.7937917601463969033
+operand 0x50ee890 9 0c0c3f01 0x64df4a0 _rjem_sdallocx
+placed 0x50ee880 21 raw 17 fixed 17 1 5685a34249220553231e8ccd8f7a991e97efd8ad8a7ec745b779c769090b58c2 7c3b90ed0b167093f091ddcdb20e4fb179f8dabf35e59095a9fe66a1762b3ae0
+vtable 0x64a1540 0x4fcd650 _RNvXsZ_NtCslNYArtu3iFV_5alloc6stringNtB5_6StringNtNtCsgEmfK2I1SDS_4core3fmt5Write9write_str.llvm.7937917601463969033
+operand 0x4fcd67e 9 861e5101 0x64df508 memcpy
+operand 0x4fcd6af 4 5d639900 0x5963a10 _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h534438e68e36f883E
+placed 0x4fcd650 108 raw 101 fixed 100 2 f28aa69d2b593e0ac12b45f3336f8f29df0387ef8e2b44016f194fbd61ddeb2d fdd1a496d684fdd3f13d47edc4203d1a9b688ce5af9781230c56b1649ad3aef2
+vtable 0x64a1548 0x4fcd540 _RNvXsZ_NtCslNYArtu3iFV_5alloc6stringNtB5_6StringNtNtCsgEmfK2I1SDS_4core3fmt5Write10write_char.llvm.7937917601463969033
+operand 0x4fcd5b1 4 5b649900 0x5963a10 _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h534438e68e36f883E
+placed 0x4fcd540 270 raw 267 fixed 266 1 227379037229a77d56ae762b5e81bc8d2a354291b25449be4db6a34d28146b69 7cc725d2b7941f3361132364df11fc256259323c00d7f1764e5f4fe76306aeda
+vtable 0x64a1550 0x4f2cdb0 _ZN4core3fmt5Write9write_fmt17hc73ea84085c9cdebE
+operand 0x4f2cdb9 2 b32a5701 0x649f870 .data.rel.ro..Lanon.cff5b147b11202006df0ab94732d1637.4
+operand 0x4f2cdbf 9 2d295b01 0x64df6f0 _RNvNtCsgEmfK2I1SDS_4core3fmt5write
+placed 0x4f2cdb0 19 raw 11 fixed 11 2 a517a2847d9b2d37c11f6af80ad29ca9608b3346c110e5c70a4c68c257f13a98 489d92eea123ca30b2a39a3219013a79e77285c408650af4effdc011b8e92553
+vtable 0x649f870 0x4f32a80 _ZN4core3ptr42drop_in_place$LT$alloc..string..String$GT$17h1376f1843ef6d0aeE
+operand 0x4f32a90 9 0cca5a01 0x64df4a0 _rjem_sdallocx
+placed 0x4f32a80 21 raw 17 fixed 17 1 5685a34249220553231e8ccd8f7a991e97efd8ad8a7ec745b779c769090b58c2 275058cdc880a333c21ff066cb8514f640d1b2b32b779e7f78cc63339a2ae543
+vtable 0x649f888 0x4eff4e0 _RNvXsZ_NtCslNYArtu3iFV_5alloc6stringNtB5_6StringNtNtCsgEmfK2I1SDS_4core3fmt5Write9write_str
+operand 0x4eff50e 9 f6ff5d01 0x64df508 memcpy
+operand 0x4eff53f 4 cd44a600 0x5963a10 _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h534438e68e36f883E
+placed 0x4eff4e0 108 raw 101 fixed 100 2 f28aa69d2b593e0ac12b45f3336f8f29df0387ef8e2b44016f194fbd61ddeb2d a7bb90bcec0fab4a2ccbe9def6d0a0be7cf1ae896ef22bbac1162806325111e6
+vtable 0x649f890 0x4eff3d0 _RNvXsZ_NtCslNYArtu3iFV_5alloc6stringNtB5_6StringNtNtCsgEmfK2I1SDS_4core3fmt5Write10write_char
+operand 0x4eff441 4 cb45a600 0x5963a10 _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h534438e68e36f883E
+placed 0x4eff3d0 270 raw 267 fixed 266 1 227379037229a77d56ae762b5e81bc8d2a354291b25449be4db6a34d28146b69 405fa376e5b84276acfde42993053e50617ac20745c3dabbabb5dbdb106a8634
+vtable 0x649f898 0x4f2cdb0 _ZN4core3fmt5Write9write_fmt17hc73ea84085c9cdebE
+second
+placed 0x4ec9b90 559 raw 484 fixed 479 20 8e1a2bfe49fe09a8a9a42f24c6e2fab76e388814fe62111d889531ab67befb4c 18eedf0194c414f8965b9a9a18679a37db50d2471eab776e58f5a0c499036443
+operand 0x511131a 9 7ae13c01 0x64df498 _RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error
+operand 0x511132e 9 4ee13c01 0x64df480 _rjem_malloc
+operand 0x5111349 9 bbe13c01 0x64df508 memcpy
+operand 0x5111388 9 14e13c01 0x64df4a0 _rjem_sdallocx
+operand 0x51113cc 4 202dffff 0x51040f0 _ZN82_$LT$serde_json..value..ser..Serializer$u20$as$u20$serde_core..ser..Serializer$GT$11collect_str17h4ce939592fe32cb4E
+operand 0x51113fe 9 9ee03c01 0x64df4a0 _rjem_sdallocx
+operand 0x511146a 4 d2faddff 0x4ef0f40 _ZN8indexmap3map25IndexMap$LT$K$C$V$C$S$GT$11insert_full17hf31840efdfa7f967E
+operand 0x51114c6 4 86f2fdff 0x50f0750 _ZN4core3ptr45drop_in_place$LT$serde_json..value..Value$GT$17h2b25d8afee6fa9d3E.llvm.7937917601463969033
+operand 0x51114e1 2 eb4a34fb 0x455fd0 .LCPI82_0
+operand 0x51114e9 2 c32134fb 0x4536b0 .LCPI82_1
+operand 0x511150e 9 f6f53c01 0x64e0b08 _ZN10serde_json5error5Error6syntax17h674467bf04d1fcf2E
+operand 0x511152d 9 67df3c01 0x64df498 _RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error
+operand 0x5111545 9 57df3c01 0x64df4a0 _rjem_sdallocx
+operand 0x511154d 4 fff42d01 0x63f0a50 _Unwind_Resume
+placed 0x51112f0 609 raw 553 fixed 553 14 407e60f57850dbc75b14b37cdf33162744bb83a2ec0d1b8a410f81ac4a6e8a26 07503dd264488207a9f213a9a7014c0823dc7a1fe4510d3f80306268580c5c7f
+FDE 0x131ebf8 CFI True 420e10420e18420e20420e28410e30470e800383068c058d048e038f020319020e30410e28420e20420e18420e10420e08410e80030000 420e10420e18420e20420e28410e30470e800383068c058d048e038f020319020e30410e28420e20420e18420e10420e08410e80030000 LSDA True ffff011100ce010000ce0112c10400e00181030000000000 ffff011100ce010000ce0112c10400e00181030000000000
+placed 0x4ec9310 504 raw 443 fixed 440 16 ce60a06962d23108a89078528551244a7ffdfdd7bc10a1e615c8691a9c898e81 14825a834390e5819fec04e5c09db80b04bd26f128a3a2ad72e02fbeb88e8d79
+operand 0x5112bdd 9 b7c83c01 0x64df498 _RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error
+operand 0x5112bee 9 8ec83c01 0x64df480 _rjem_malloc
+operand 0x5112c09 9 fbc83c01 0x64df508 memcpy
+operand 0x5112c48 9 54c83c01 0x64df4a0 _rjem_sdallocx
+operand 0x5112c77 4 4571dbff 0x4ec9dc0 _ZN59_$LT$cons..Reason$u20$as$u20$serde_core..ser..Serialize$GT$9serialize17h01c287002f8f4e42E
+operand 0x5112ca3 9 f9c73c01 0x64df4a0 _rjem_sdallocx
+operand 0x5112d0d 4 2fe2ddff 0x4ef0f40 _ZN8indexmap3map25IndexMap$LT$K$C$V$C$S$GT$11insert_full17hf31840efdfa7f967E
+operand 0x5112d69 4 e3d9fdff 0x50f0750 _ZN4core3ptr45drop_in_place$LT$serde_json..value..Value$GT$17h2b25d8afee6fa9d3E.llvm.7937917601463969033
+operand 0x5112d84 2 483234fb 0x455fd0 .LCPI71_0
+operand 0x5112d8c 2 200934fb 0x4536b0 .LCPI71_1
+operand 0x5112db7 9 4ddd3c01 0x64e0b08 _ZN10serde_json5error5Error6syntax17h674467bf04d1fcf2E
+operand 0x5112dd6 9 bec63c01 0x64df498 _RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error
+operand 0x5112dee 9 aec63c01 0x64df4a0 _rjem_sdallocx
+operand 0x5112df6 4 56dc2d01 0x63f0a50 _Unwind_Resume
+placed 0x5112bb0 586 raw 530 fixed 530 14 a6859ff48234f9667e68f019ed13a9594b3d2c30bdba3087846d173d85a51f6b 85015c8eee554d9b302554f9daee1bd269bbc4eeccb2f8b269eb459602b66e8f
+FDE 0x131eef0 CFI True 420e10420e18420e20420e28410e30470e800383068c058d048e038f020302020e30410e28420e20420e18420e10420e08410e80030000 420e10420e18420e20420e28410e30470e800383068c058d048e038f020302020e30410e28420e20420e18420e10420e08410e80030000 LSDA True ffff011100be010000be010daa0400cb01ff020000000000 ffff011100be010000be010daa0400cb01ff020000000000
+nested 0x51040f0 251 251 8eccf5a21baa1b69028a7470692770b5ea0e033790e1ca34d3703f1e2f345d2b
+nested 0x4ef0f40 1947 1957 d471d28f59e3535db339c17b92097dc322b12da490e4c50068b39bf79ed194ed
+nested 0x50f0750 273 417 5ce3476db88cc3e440ca4123aff1264d6bdd9ab1a0a86adf6b1d87e891c1e1ed
+nested 0x4ec9dc0 805 574 a25dc333be9e81e5a33178d8fe668398383a1d7de04f9b6f5811db4ba2dee95d
+operand 0x510412b 2 f9d33901 0x64a1528 anon.1a3fdf43a5e815e039f53777a9c96bc4.1.llvm.7937917601463969033
+operand 0x5104144 9 10d03d01 0x64e1158 _ZN67_$LT$chrono..naive..date..NaiveDate$u20$as$u20$core..fmt..Debug$GT$3fmt17h1cd79b0f6c018c92E
+operand 0x5104170 9 eccf3d01 0x64e1160 _ZN67_$LT$chrono..naive..time..NaiveTime$u20$as$u20$core..fmt..Debug$GT$3fmt17ha7292f32956355bbE
+operand 0x51041a5 2 d08081fb 0x91c279 anon.1a3fdf43a5e815e039f53777a9c96bc4.2.llvm.7937917601463969033
+operand 0x51041ac 2 00d83901 0x64a19b0 anon.1a3fdf43a5e815e039f53777a9c96bc4.5.llvm.7937917601463969033
+operand 0x51041b3 2 a1d33901 0x64a1558 anon.1a3fdf43a5e815e039f53777a9c96bc4.4.llvm.7937917601463969033
+operand 0x51041c3 9 d9b43d01 0x64df6a0 _RNvNtCsgEmfK2I1SDS_4core6result13unwrap_failed
+operand 0x51041df 9 bdb23d01 0x64df4a0 _rjem_sdallocx
+operand 0x51041e7 4 65c82e01 0x63f0a50 _Unwind_Resume
+placed 0x51040f0 251 raw 216 fixed 215 9 8eccf5a21baa1b69028a7470692770b5ea0e033790e1ca34d3703f1e2f345d2b 8ffeb9254066aecc81eb9d39d7b869428cf7683fa718b9b6296d14436d48ec64
+FDE 0x131e1d0 CFI True 420e10410e18440e5083038e0202a70e18410e10420e08410e5000 420e10410e18440e5083038e0202a70e18410e10420e08410e5000 LSDA True ffff010b4a8d01d90100d70124000000 ffff010b4a8d01d90100d70124000000
+helpers
+caller length 0x4ec9b90 441
+operand 0x511131a 9 7ae13c01 0x64df498 _RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error
+operand 0x511132e 9 4ee13c01 0x64df480 _rjem_malloc
+operand 0x5111349 9 bbe13c01 0x64df508 memcpy
+operand 0x5111388 9 14e13c01 0x64df4a0 _rjem_sdallocx
+operand 0x51113cc 4 202dffff 0x51040f0 _ZN82_$LT$serde_json..value..ser..Serializer$u20$as$u20$serde_core..ser..Serializer$GT$11collect_str17h4ce939592fe32cb4E
+operand 0x51113fe 9 9ee03c01 0x64df4a0 _rjem_sdallocx
+operand 0x511146a 4 d2faddff 0x4ef0f40 _ZN8indexmap3map25IndexMap$LT$K$C$V$C$S$GT$11insert_full17hf31840efdfa7f967E
+operand 0x51114c6 4 86f2fdff 0x50f0750 _ZN4core3ptr45drop_in_place$LT$serde_json..value..Value$GT$17h2b25d8afee6fa9d3E.llvm.177164159779092779
+operand 0x51114e1 2 eb4a34fb 0x455fd0 .LCPI81_0
+operand 0x51114e9 2 c32134fb 0x4536b0 .LCPI81_1
+operand 0x511150e 9 f6f53c01 0x64e0b08 _ZN10serde_json5error5Error6syntax17h674467bf04d1fcf2E
+operand 0x511152d 9 67df3c01 0x64df498 _RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error
+operand 0x5111545 9 57df3c01 0x64df4a0 _rjem_sdallocx
+operand 0x511154d 4 fff42d01 0x63f0a50 _Unwind_Resume
+placed 0x51112f0 609 raw 553 fixed 553 14 407e60f57850dbc75b14b37cdf33162744bb83a2ec0d1b8a410f81ac4a6e8a26 07503dd264488207a9f213a9a7014c0823dc7a1fe4510d3f80306268580c5c7f
+FDE 0x131ebf8 CFI True 420e10420e18420e20420e28410e30470e800383068c058d048e038f020319020e30410e28420e20420e18420e10420e08410e80030000 420e10420e18420e20420e28410e30470e800383068c058d048e038f020319020e30410e28420e20420e18420e10420e08410e80030000 LSDA True ffff011100ce010000ce0112c10400e00181030000000000 ffff011100ce010000ce0112c10400e00181030000000000
+caller length 0x4ec9310 386
+operand 0x5112bdd 9 b7c83c01 0x64df498 _RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error
+operand 0x5112bee 9 8ec83c01 0x64df480 _rjem_malloc
+operand 0x5112c09 9 fbc83c01 0x64df508 memcpy
+operand 0x5112c48 9 54c83c01 0x64df4a0 _rjem_sdallocx
+operand 0x5112c77 4 4571dbff 0x4ec9dc0 _ZN59_$LT$cons..Reason$u20$as$u20$serde_core..ser..Serialize$GT$9serialize17h01c287002f8f4e42E
+operand 0x5112ca3 9 f9c73c01 0x64df4a0 _rjem_sdallocx
+operand 0x5112d0d 4 2fe2ddff 0x4ef0f40 _ZN8indexmap3map25IndexMap$LT$K$C$V$C$S$GT$11insert_full17hf31840efdfa7f967E
+operand 0x5112d69 4 e3d9fdff 0x50f0750 _ZN4core3ptr45drop_in_place$LT$serde_json..value..Value$GT$17h2b25d8afee6fa9d3E.llvm.177164159779092779
+operand 0x5112d84 2 483234fb 0x455fd0 .LCPI70_0
+operand 0x5112d8c 2 200934fb 0x4536b0 .LCPI70_1
+operand 0x5112db7 9 4ddd3c01 0x64e0b08 _ZN10serde_json5error5Error6syntax17h674467bf04d1fcf2E
+operand 0x5112dd6 9 bec63c01 0x64df498 _RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error
+operand 0x5112dee 9 aec63c01 0x64df4a0 _rjem_sdallocx
+operand 0x5112df6 4 56dc2d01 0x63f0a50 _Unwind_Resume
+placed 0x5112bb0 586 raw 530 fixed 530 14 a6859ff48234f9667e68f019ed13a9594b3d2c30bdba3087846d173d85a51f6b 85015c8eee554d9b302554f9daee1bd269bbc4eeccb2f8b269eb459602b66e8f
+FDE 0x131eef0 CFI True 420e10420e18420e20420e28410e30470e800383068c058d048e038f020302020e30410e28420e20420e18420e10420e08410e80030000 420e10420e18420e20420e28410e30470e800383068c058d048e038f020302020e30410e28420e20420e18420e10420e08410e80030000 LSDA True ffff011100be010000be010daa0400cb01ff020000000000 ffff011100be010000be010daa0400cb01ff020000000000
+nested 0x51040f0 251 251 8eccf5a21baa1b69028a7470692770b5ea0e033790e1ca34d3703f1e2f345d2b
+nested 0x4ef0f40 1957 1957 dc78e575bc70725456a9675b10b6d61b977cb70596816ab948ca637455c68697
+nested 0x50f0750 417 417 891cbe0ceac823cb7a51dfd468e15597940ce967d3f721d3a63c4a6db3c1f179
+nested 0x4ec9dc0 776 574 b20642404c931516ab314e6a2c011cbf0e96f07738a873d0e27fc299c28dcadb
+operand 0x510412b 2 f9d33901 0x64a1528 anon.1a3fdf43a5e815e039f53777a9c96bc4.1.llvm.177164159779092779
+operand 0x5104144 9 10d03d01 0x64e1158 _ZN67_$LT$chrono..naive..date..NaiveDate$u20$as$u20$core..fmt..Debug$GT$3fmt17h1cd79b0f6c018c92E
+operand 0x5104170 9 eccf3d01 0x64e1160 _ZN67_$LT$chrono..naive..time..NaiveTime$u20$as$u20$core..fmt..Debug$GT$3fmt17ha7292f32956355bbE
+operand 0x51041a5 2 d08081fb 0x91c279 anon.1a3fdf43a5e815e039f53777a9c96bc4.2.llvm.177164159779092779
+operand 0x51041ac 2 00d83901 0x64a19b0 anon.1a3fdf43a5e815e039f53777a9c96bc4.5.llvm.177164159779092779
+operand 0x51041b3 2 a1d33901 0x64a1558 anon.1a3fdf43a5e815e039f53777a9c96bc4.4.llvm.177164159779092779
+operand 0x51041c3 9 d9b43d01 0x64df6a0 _RNvNtCsgEmfK2I1SDS_4core6result13unwrap_failed
+operand 0x51041df 9 bdb23d01 0x64df4a0 _rjem_sdallocx
+operand 0x51041e7 4 65c82e01 0x63f0a50 _Unwind_Resume
+placed 0x51040f0 251 raw 216 fixed 215 9 8eccf5a21baa1b69028a7470692770b5ea0e033790e1ca34d3703f1e2f345d2b 8ffeb9254066aecc81eb9d39d7b869428cf7683fa718b9b6296d14436d48ec64
+FDE 0x131e1d0 CFI True 420e10410e18440e5083038e0202a70e18410e10420e08410e5000 420e10410e18440e5083038e0202a70e18410e10420e08410e5000 LSDA True ffff010b4a8d01d90100d70124000000 ffff010b4a8d01d90100d70124000000
+location 00000000000000004b00000000000000640b00000e000000 00000000000000004b00000000000000640b00000e000000 b'/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/string.rs'
+vtable 0x64a19c8 0x4fcd370 _RNvXsK_NtCsgEmfK2I1SDS_4core3fmtNtB5_5ErrorNtB5_5Debug3fmt.llvm.177164159779092779
+operand 0x4fcd37e 2 2cdf94fb 0x91b2ae .rodata..Lanon.1a3fdf43a5e815e039f53777a9c96bc4.0
+placed 0x4fcd370 25 raw 21 fixed 21 1 1ca8853ac9d2feb9473dab76ae648711b0a01a7a3e1090e1582166c545f6e326 0a74419c5ca880fa8bd56130c004f6db699acc5247f11498b5328051bf3e978d
+vtable 0x64a1528 0x50ee880 _ZN4core3ptr42drop_in_place$LT$alloc..string..String$GT$17h1376f1843ef6d0aeE.llvm.177164159779092779
+operand 0x50ee890 9 0c0c3f01 0x64df4a0 _rjem_sdallocx
+placed 0x50ee880 21 raw 17 fixed 17 1 5685a34249220553231e8ccd8f7a991e97efd8ad8a7ec745b779c769090b58c2 7c3b90ed0b167093f091ddcdb20e4fb179f8dabf35e59095a9fe66a1762b3ae0
+vtable 0x64a1540 0x4fcd650 _RNvXsZ_NtCslNYArtu3iFV_5alloc6stringNtB5_6StringNtNtCsgEmfK2I1SDS_4core3fmt5Write9write_str.llvm.177164159779092779
+operand 0x4fcd67e 9 861e5101 0x64df508 memcpy
+operand 0x4fcd6af 4 5d639900 0x5963a10 _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h534438e68e36f883E
+placed 0x4fcd650 108 raw 101 fixed 100 2 f28aa69d2b593e0ac12b45f3336f8f29df0387ef8e2b44016f194fbd61ddeb2d fdd1a496d684fdd3f13d47edc4203d1a9b688ce5af9781230c56b1649ad3aef2
+vtable 0x64a1548 0x4fcd540 _RNvXsZ_NtCslNYArtu3iFV_5alloc6stringNtB5_6StringNtNtCsgEmfK2I1SDS_4core3fmt5Write10write_char.llvm.177164159779092779
+operand 0x4fcd5b1 4 5b649900 0x5963a10 _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h534438e68e36f883E
+placed 0x4fcd540 270 raw 267 fixed 266 1 227379037229a77d56ae762b5e81bc8d2a354291b25449be4db6a34d28146b69 7cc725d2b7941f3361132364df11fc256259323c00d7f1764e5f4fe76306aeda
+vtable 0x64a1550 0x4f2cdb0 _ZN4core3fmt5Write9write_fmt17hc73ea84085c9cdebE
+operand 0x4f2cdb9 2 b32a5701 0x649f870 .data.rel.ro..Lanon.cff5b147b11202006df0ab94732d1637.4
+operand 0x4f2cdbf 9 2d295b01 0x64df6f0 _RNvNtCsgEmfK2I1SDS_4core3fmt5write
+placed 0x4f2cdb0 19 raw 11 fixed 11 2 a517a2847d9b2d37c11f6af80ad29ca9608b3346c110e5c70a4c68c257f13a98 489d92eea123ca30b2a39a3219013a79e77285c408650af4effdc011b8e92553
+vtable 0x649f870 0x4f32a80 _ZN4core3ptr42drop_in_place$LT$alloc..string..String$GT$17h1376f1843ef6d0aeE
+operand 0x4f32a90 9 0cca5a01 0x64df4a0 _rjem_sdallocx
+placed 0x4f32a80 21 raw 17 fixed 17 1 5685a34249220553231e8ccd8f7a991e97efd8ad8a7ec745b779c769090b58c2 275058cdc880a333c21ff066cb8514f640d1b2b32b779e7f78cc63339a2ae543
+vtable 0x649f888 0x4eff4e0 _RNvXsZ_NtCslNYArtu3iFV_5alloc6stringNtB5_6StringNtNtCsgEmfK2I1SDS_4core3fmt5Write9write_str
+operand 0x4eff50e 9 f6ff5d01 0x64df508 memcpy
+operand 0x4eff53f 4 cd44a600 0x5963a10 _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h534438e68e36f883E
+placed 0x4eff4e0 108 raw 101 fixed 100 2 f28aa69d2b593e0ac12b45f3336f8f29df0387ef8e2b44016f194fbd61ddeb2d a7bb90bcec0fab4a2ccbe9def6d0a0be7cf1ae896ef22bbac1162806325111e6
+vtable 0x649f890 0x4eff3d0 _RNvXsZ_NtCslNYArtu3iFV_5alloc6stringNtB5_6StringNtNtCsgEmfK2I1SDS_4core3fmt5Write10write_char
+operand 0x4eff441 4 cb45a600 0x5963a10 _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h534438e68e36f883E
+placed 0x4eff3d0 270 raw 267 fixed 266 1 227379037229a77d56ae762b5e81bc8d2a354291b25449be4db6a34d28146b69 405fa376e5b84276acfde42993053e50617ac20745c3dabbabb5dbdb106a8634
+vtable 0x649f898 0x4f2cdb0 _ZN4core3fmt5Write9write_fmt17hc73ea84085c9cdebE
+operand 0x4ef0f7c 2 701356fb 0x4522f0 .LCPI71_0
+operand 0x4ef0f8f 2 2d0256fb 0x4511c0 .LCPI71_1
+operand 0x4ef0fd1 4 fbdafdff 0x4ecead0 .text._ZN71_$LT$core..hash..sip..Hasher$LT$S$GT$$u20$as$u20$core..hash..Hasher$GT$5write17h67bc4ab6d079e266E
+operand 0x4ef0fe8 4 e4dafdff 0x4ecead0 .text._ZN71_$LT$core..hash..sip..Hasher$LT$S$GT$$u20$as$u20$core..hash..Hasher$GT$5write17h67bc4ab6d079e266E
+operand 0x4ef114e 2 26dc5a01 0x649ed78 .data.rel.ro..Lanon.cff5b147b11202006df0ab94732d1637.17
+operand 0x4ef127a 9 7ae75e01 0x64df9f8 bcmp
+operand 0x4ef1331 9 6be15e01 0x64df4a0 _rjem_sdallocx
+operand 0x4ef1463 9 99fc5e01 0x64e1100 _ZN5alloc7raw_vec19RawVec$LT$T$C$A$GT$8grow_one17h780bb76edd223ac8E
+operand 0x4ef1538 4 1421a700 0x5963650 _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$11finish_grow17h1a8b1ce1b71bb086E.llvm.8690840652154513904
+operand 0x4ef157c 4 d020a700 0x5963650 _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$11finish_grow17h1a8b1ce1b71bb086E.llvm.8690840652154513904
+operand 0x4ef15bd 9 47fb5e01 0x64e1108 _ZN9hashbrown3raw21RawTable$LT$T$C$A$GT$14reserve_rehash17h8200da83313967f0E
+operand 0x4ef15e0 2 64d35a01 0x649e948 .data.rel.ro..Lanon.cff5b147b11202006df0ab94732d1637.6
+operand 0x4ef15ec 9 30e05e01 0x64df620 _RNvNtCsgEmfK2I1SDS_4core9panicking18panic_bounds_check
+operand 0x4ef15f8 2 0cd55a01 0x649eb08 .data.rel.ro..Lanon.cff5b147b11202006df0ab94732d1637.15
+operand 0x4ef1601 2 1bd55a01 0x649eb20 .data.rel.ro..Lanon.cff5b147b11202006df0ab94732d1637.16
+operand 0x4ef160a 2 3ad75a01 0x649ed48 .data.rel.ro..Lanon.cff5b147b11202006df0ab94732d1637.14
+operand 0x4ef161a 9 02df5e01 0x64df520 _RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow
+operand 0x4ef1623 2 69d35a01 0x649e990 .data.rel.ro..Lanon.cff5b147b11202006df0ab94732d1637.10
+operand 0x4ef162c 9 f0df5e01 0x64df620 _RNvNtCsgEmfK2I1SDS_4core9panicking18panic_bounds_check
+operand 0x4ef1635 2 dfd65a01 0x649ed18 .data.rel.ro..Lanon.cff5b147b11202006df0ab94732d1637.11
+operand 0x4ef163b 9 09e25e01 0x64df848 _RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_sub_overflow
+operand 0x4ef1644 2 f8d55a01 0x649ec40 .data.rel.ro..Lanon.cff5b147b11202006df0ab94732d1637.12
+operand 0x4ef164d 2 dfd65a01 0x649ed30 .data.rel.ro..Lanon.cff5b147b11202006df0ab94732d1637.13
+operand 0x4ef1656 2 8ed25a01 0x649e8e8 .data.rel.ro..Lanon.cff5b147b11202006df0ab94732d1637.9
+operand 0x4ef165c 9 c0de5e01 0x64df520 _RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow
+operand 0x4ef1665 2 0fd35a01 0x649e978 .data.rel.ro..Lanon.cff5b147b11202006df0ab94732d1637.7
+operand 0x4ef166b 9 d9e15e01 0x64df848 _RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_sub_overflow
+operand 0x4ef1680 9 14de5e01 0x64df498 _RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error
+operand 0x4ef168f 4 3d0cf6ff 0x4e522d0 .text._ZN4core3ptr93drop_in_place$LT$indexmap..Bucket$LT$alloc..string..String$C$serde_json..value..Value$GT$$GT$17h87e64fda6753fbc8E
+operand 0x4ef1697 9 25de5e01 0x64df4c0 _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup
+operand 0x4ef16a4 4 b8f4f5ff 0x4e50b60 .text._ZN4core3ptr45drop_in_place$LT$serde_json..value..Value$GT$17h2b25d8afee6fa9d3E
+operand 0x4ef16ac 9 10de5e01 0x64df4c0 _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup
+operand 0x4ef16b9 4 a3f4f5ff 0x4e50b60 .text._ZN4core3ptr45drop_in_place$LT$serde_json..value..Value$GT$17h2b25d8afee6fa9d3E
+operand 0x4ef16d3 9 c9dd5e01 0x64df4a0 _rjem_sdallocx
+operand 0x4ef16db 4 71f34f01 0x63f0a50 _Unwind_Resume
+operand 0x4ef16e1 9 dbdd5e01 0x64df4c0 _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup
+placed 0x4ef0f40 1957 raw 1815 fixed 1813 36 dc78e575bc70725456a9675b10b6d61b977cb70596816ab948ca637455c68697 22772f21d960d20d8b46356b4fb2eb39979b5d41aa5d548f92079212dabd1171
+operand 0x50f07c2 4 cac2a200 0x5b1ca90 _ZN4core3ptr45drop_in_place$LT$serde_json..value..Value$GT$17h2b25d8afee6fa9d3E.llvm.7477694441213193019
+operand 0x50f0821 9 7bec3e01 0x64df4a0 _rjem_sdallocx
+operand 0x50f0829 4 73eea500 0x5b4f6a0 _ZN70_$LT$alloc..vec..Vec$LT$T$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17h76b2facb97726dddE
+operand 0x50f086a 9 32ec3e01 0x64df4a0 _rjem_sdallocx
+operand 0x50f0871 2 43e03a01 0x649e8b8 anon.0025dad8b7cbebb0065d4549eec116c6.12.llvm.8690840652154513904
+operand 0x50f087a 2 e2e13a01 0x649ea60 anon.0025dad8b7cbebb0065d4549eec116c6.10.llvm.8690840652154513904
+operand 0x50f0880 9 9cec3e01 0x64df520 _RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow
+operand 0x50f089f 4 1de2ffff 0x50eeac0 _ZN4core3ptr116drop_in_place$LT$alloc..vec..Vec$LT$indexmap..Bucket$LT$alloc..string..String$C$serde_json..value..Value$GT$$GT$$GT$17h24e4d92b23b2da9bE.llvm.177164159779092779
+operand 0x50f08a7 9 15ec3e01 0x64df4c0 _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup
+operand 0x50f08be 4 cec1a200 0x5b1ca90 _ZN4core3ptr45drop_in_place$LT$serde_json..value..Value$GT$17h2b25d8afee6fa9d3E.llvm.7477694441213193019
+operand 0x50f08df 9 bdeb3e01 0x64df4a0 _rjem_sdallocx
+operand 0x50f08e7 4 65013001 0x63f0a50 _Unwind_Resume
+operand 0x50f08ed 9 cfeb3e01 0x64df4c0 _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup
+placed 0x50f0750 417 raw 368 fixed 365 13 891cbe0ceac823cb7a51dfd468e15597940ce967d3f721d3a63c4a6db3c1f179 360516d68867d5d8679803d422c1faa048ab8881c2dd0a0d83c5b9a88fecaf2e
+bare
+time 833 c19192ff92e26459f58c4e45b27f484904d134f7369a8e94829ee9b740b25d47
+reason 586 a6859ff48234f9667e68f019ed13a9594b3d2c30bdba3087846d173d85a51f6b
+PASS time and reason
