@@ -1,0 +1,17 @@
+- cancel
+P spawn,wait600,poll,pending,cancel,drop
+PP spawn,wait600,poll,pending,poll,pending,cancel,drop
+RP spawn,wait600,poll,drop,spawn,wait600,poll,pending,cancel,drop
+RRP spawn,wait600,poll,drop,spawn,wait600,poll,drop,spawn,wait600,poll,pending,cancel,drop
+PRP spawn,wait600,poll,pending,poll,drop,spawn,wait600,poll,pending,cancel,drop
+PPRRP spawn,wait600,poll,pending,poll,pending,poll,drop,spawn,wait600,poll,drop,spawn,wait600,poll,pending,cancel,drop
+RPRPP spawn,wait600,poll,drop,spawn,wait600,poll,pending,poll,drop,spawn,wait600,poll,pending,poll,pending,cancel,drop
+X spawn,wait600,poll,drop,panic,guard,cancel
+PX spawn,wait600,poll,pending,poll,drop,panic,guard,cancel
+C spawn,wait600,panic,guard,cancel
+RC spawn,wait600,poll,drop,spawn,wait600,panic,guard,cancel
+RX spawn,wait600,poll,drop,spawn,wait600,poll,drop,panic,guard,cancel
+PRX spawn,wait600,poll,pending,poll,drop,spawn,wait600,poll,drop,panic,guard,cancel
+D spawn,wait600,poll,drop,panic,guard,cancel
+PD spawn,wait600,poll,pending,poll,drop,panic,guard,cancel
+S spawn,panic,guard,cancel
