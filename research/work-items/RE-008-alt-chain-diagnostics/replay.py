@@ -15,7 +15,14 @@ CRATE = ROOT / "src/node115-alt-chain-visitors"
 REGISTRY = ROOT / "research/byte-windows.json"
 ELF = runpy.run_path(str(HERE.parent / "RE-008-node115-staking-state-field-visitors/verify.py"))
 compare = ELF["byte_progress"].compare
-OWNERS = runpy.run_path(str(HERE.parent / "RE-008-node115-consensus-owner-corrections/corrections.py"))["undo"]
+CONSENSUS_OWNERS = runpy.run_path(str(HERE.parent / "RE-008-node115-consensus-owner-corrections/corrections.py"))["undo"]
+MOVED = runpy.run_path(str(HERE.parent / "RE-001-node115-function-owners/moved.py"))["restore"]
+STAKING_OWNERS = runpy.run_path(str(HERE.parent / "RE-008-i3928-staking-owner-corrections-115/corrections.py"))["restore"]
+
+
+def OWNERS(registry):
+    """The registry as this packet was built: owner moves made since then are undone, newest first."""
+    return CONSENSUS_OWNERS(dict(registry, windows=MOVED(STAKING_OWNERS(registry["windows"]))))
 sha = ELF["sha256"]
 DIGEST = "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
 REPORT = str((HERE / "records.json").relative_to(ROOT))

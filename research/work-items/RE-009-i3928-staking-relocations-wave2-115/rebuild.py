@@ -46,6 +46,33 @@ import byte_progress  # noqa: E402
 from elf_index import sections  # noqa: E402
 sys.path.append(str(ROOT / 'research/work-items/RE-001-node115-function-owners'))
 from moved import restore  # noqa: E402  (windows moved to other components since this packet was built)
+import runpy  # noqa: E402
+staking_restore = runpy.run_path(str(ROOT / "research/work-items/RE-008-i3928-staking-owner-corrections-115/corrections.py"))["restore"]
+
+
+def relabel_restore(windows):
+    """Undo the owner and label corrections of RE-002-node115-data-objects (relabels.tsv), made after this packet."""
+    import csv
+    with (ROOT / "research/work-items/RE-002-node115-data-objects/relabels.tsv").open() as fh:
+        rows = dict((r["window"], r) for r in csv.DictReader(fh, delimiter="\t"))
+    out = []
+    for w in windows:
+        r = rows.get(w["id"])
+        if r and (w["component"], w.get("dependency", "")) == (r["component"], r["dependency"]):
+            w = dict((k, v) for k, v in w.items() if k != "dependency")
+            w.update(component=r["old_component"], label=r["old_label"])
+            if r["old_dependency"]:
+                w["dependency"] = r["old_dependency"]
+        out.append(w)
+    return out
+
+
+def type_reader_restore(windows):
+    """Put the derived readers that RE-001-node115-foundation-type-reader-owners gave to their types back under foundation."""
+    import csv
+    with (ROOT / "research/work-items/RE-001-node115-foundation-type-reader-owners/moved.tsv").open() as fh:
+        rows = dict((r["window_id"], r["component"]) for r in csv.DictReader(fh, delimiter="\t"))
+    return [dict(w, component="foundation") if rows.get(w["id"]) == w["component"] else w for w in windows]
 
 
 def _load_window_specs() -> dict[str, dict[int, tuple[str, str]]]:
@@ -258,7 +285,7 @@ def discover_prior_entries(
         if windows_override is not None
         else byte_progress.load_registry(ROOT, registry_path)["windows"]
     )
-    windows = restore(windows)
+    windows = restore(type_reader_restore(relabel_restore(staking_restore(windows))))
     ev_cache: dict[str, object] = {}
     foundation_by_id: dict[str, int] = {}
     prior_entries: list[dict] = []
