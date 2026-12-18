@@ -1,0 +1,3138 @@
+{
+  "target": {
+    "path": "artifacts/node/115/hl-node",
+    "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
+  },
+  "windows": [],
+  "replacements": [
+    {
+      "component": "orderbook",
+      "target": "node115",
+      "start": 25373488,
+      "end": 25375447,
+      "id": "fam-a-order-1832b30",
+      "label": "<<fam_a_decode::book::OrderCore<_> as serde_core::de::Deserialize>::deserialize::__Visitor<fam_a_decode::book::PerpMarket> as serde_core::de::Visitor>::visit_seq::<serde_core::de:: (0x1832b30)",
+      "prior_candidate": {
+        "id": "fam-a-order-1832b30",
+        "label": "<<fam_a_decode::book::OrderCore<_> as serde_core::de::Deserialize>::deserialize::__Visitor<fam_a_decode::book::PerpMarket> as serde_core::de::Visitor>::visit_seq::<serde_core::de:: (0x1832b30)",
+        "component": "orderbook",
+        "target": "node115",
+        "start": 25373488,
+        "end": 25375447,
+        "target_body_sha256": "e394d25d5b670c94606b8cf170d9a19da898b5f23349f2316ff21cfd54341276",
+        "source": {
+          "path": "research/work-items/RE-008-fam-a-order-decoders/bodies.bin",
+          "encoding": "binary",
+          "offset": 2348,
+          "length": 1959,
+          "body_sha256": "f36ee80ab619596b55cc82106567bf95bdf87c603ab44dc56af0e399598d035f"
+        },
+        "source_kind": "first-party clean-room rebuild",
+        "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
+        "evidence": "research/work-items/RE-008-fam-a-order-decoders/census.json",
+        "relocations": {
+          "path": "research/work-items/RE-008-fam-a-order-decoders/census.json",
+          "pointer": [
+            "windows",
+            4,
+            "relocations"
+          ]
+        }
+      },
+      "target_body_sha256": "e394d25d5b670c94606b8cf170d9a19da898b5f23349f2316ff21cfd54341276",
+      "source": {
+        "path": "research/work-items/RE-006-order-readers-19c5200/bodies.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "body_sha256": "e394d25d5b670c94606b8cf170d9a19da898b5f23349f2316ff21cfd54341276"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "evidence": "research/work-items/RE-006-order-readers-19c5200/windows.json",
+      "relocations": null,
+      "boundary_basis": "Complete #115 orderbook reader FDE, CFI, LSDA and rustc 1.95.0 post-ThinLTO STT_FUNC with target-assisted ELF placement"
+    },
+    {
+      "component": "orderbook",
+      "target": "node115",
+      "start": 25375456,
+      "end": 25377415,
+      "id": "fam-a-order-18332e0",
+      "label": "<<fam_a_decode::book::OrderCore<_> as serde_core::de::Deserialize>::deserialize::__Visitor<fam_a_decode::book::PerpMarket> as serde_core::de::Visitor>::visit_seq::<serde_core::de:: (0x18332e0)",
+      "prior_candidate": {
+        "id": "fam-a-order-18332e0",
+        "label": "<<fam_a_decode::book::OrderCore<_> as serde_core::de::Deserialize>::deserialize::__Visitor<fam_a_decode::book::PerpMarket> as serde_core::de::Visitor>::visit_seq::<serde_core::de:: (0x18332e0)",
+        "component": "orderbook",
+        "target": "node115",
+        "start": 25375456,
+        "end": 25377415,
+        "target_body_sha256": "8087f0a2f4da426a471abaac880bb90b0e721998d271330c531426720273c9bb",
+        "source": {
+          "path": "research/work-items/RE-008-fam-a-order-decoders/bodies.bin",
+          "encoding": "binary",
+          "offset": 2348,
+          "length": 1959,
+          "body_sha256": "f36ee80ab619596b55cc82106567bf95bdf87c603ab44dc56af0e399598d035f"
+        },
+        "source_kind": "first-party clean-room rebuild",
+        "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
+        "evidence": "research/work-items/RE-008-fam-a-order-decoders/census.json",
+        "relocations": {
+          "path": "research/work-items/RE-008-fam-a-order-decoders/census.json",
+          "pointer": [
+            "windows",
+            5,
+            "relocations"
+          ]
+        }
+      },
+      "target_body_sha256": "8087f0a2f4da426a471abaac880bb90b0e721998d271330c531426720273c9bb",
+      "source": {
+        "path": "research/work-items/RE-006-order-readers-19c5200/bodies.bin",
+        "encoding": "binary",
+        "offset": 1959,
+        "body_sha256": "8087f0a2f4da426a471abaac880bb90b0e721998d271330c531426720273c9bb"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "evidence": "research/work-items/RE-006-order-readers-19c5200/windows.json",
+      "relocations": null,
+      "boundary_basis": "Complete #115 orderbook reader FDE, CFI, LSDA and rustc 1.95.0 post-ThinLTO STT_FUNC with target-assisted ELF placement"
+    },
+    {
+      "component": "orderbook",
+      "target": "node115",
+      "start": 50040272,
+      "end": 50042231,
+      "id": "fam-a-order-2fb8dd0",
+      "label": "<<fam_a_decode::book::OrderCore<_> as serde_core::de::Deserialize>::deserialize::__Visitor<fam_a_decode::book::PerpMarket> as serde_core::de::Visitor>::visit_seq::<serde_core::de:: (0x2fb8dd0)",
+      "prior_candidate": {
+        "id": "fam-a-order-2fb8dd0",
+        "label": "<<fam_a_decode::book::OrderCore<_> as serde_core::de::Deserialize>::deserialize::__Visitor<fam_a_decode::book::PerpMarket> as serde_core::de::Visitor>::visit_seq::<serde_core::de:: (0x2fb8dd0)",
+        "component": "orderbook",
+        "target": "node115",
+        "start": 50040272,
+        "end": 50042231,
+        "target_body_sha256": "5cfba09481fe70604ebd95670a787992244357c993a819dd12d8b5bb34864709",
+        "source": {
+          "path": "research/work-items/RE-008-fam-a-order-decoders/bodies.bin",
+          "encoding": "binary",
+          "offset": 2348,
+          "length": 1959,
+          "body_sha256": "f36ee80ab619596b55cc82106567bf95bdf87c603ab44dc56af0e399598d035f"
+        },
+        "source_kind": "first-party clean-room rebuild",
+        "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
+        "evidence": "research/work-items/RE-008-fam-a-order-decoders/census.json",
+        "relocations": {
+          "path": "research/work-items/RE-008-fam-a-order-decoders/census.json",
+          "pointer": [
+            "windows",
+            60,
+            "relocations"
+          ]
+        }
+      },
+      "target_body_sha256": "5cfba09481fe70604ebd95670a787992244357c993a819dd12d8b5bb34864709",
+      "source": {
+        "path": "research/work-items/RE-006-order-readers-19c5200/bodies.bin",
+        "encoding": "binary",
+        "offset": 3918,
+        "body_sha256": "5cfba09481fe70604ebd95670a787992244357c993a819dd12d8b5bb34864709"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "evidence": "research/work-items/RE-006-order-readers-19c5200/windows.json",
+      "relocations": null,
+      "boundary_basis": "Complete #115 orderbook reader FDE, CFI, LSDA and rustc 1.95.0 post-ThinLTO STT_FUNC with target-assisted ELF placement"
+    },
+    {
+      "component": "orderbook",
+      "target": "node115",
+      "start": 50042240,
+      "end": 50044199,
+      "id": "fam-a-order-2fb9580",
+      "label": "<<fam_a_decode::book::OrderCore<_> as serde_core::de::Deserialize>::deserialize::__Visitor<fam_a_decode::book::PerpMarket> as serde_core::de::Visitor>::visit_seq::<serde_core::de:: (0x2fb9580)",
+      "prior_candidate": {
+        "id": "fam-a-order-2fb9580",
+        "label": "<<fam_a_decode::book::OrderCore<_> as serde_core::de::Deserialize>::deserialize::__Visitor<fam_a_decode::book::PerpMarket> as serde_core::de::Visitor>::visit_seq::<serde_core::de:: (0x2fb9580)",
+        "component": "orderbook",
+        "target": "node115",
+        "start": 50042240,
+        "end": 50044199,
+        "target_body_sha256": "a98b316db9bb78acb5b7b54fb4ba69d3b0fa80ef23c4ab9a4339290a0b1c96bd",
+        "source": {
+          "path": "research/work-items/RE-008-fam-a-order-decoders/bodies.bin",
+          "encoding": "binary",
+          "offset": 2348,
+          "length": 1959,
+          "body_sha256": "f36ee80ab619596b55cc82106567bf95bdf87c603ab44dc56af0e399598d035f"
+        },
+        "source_kind": "first-party clean-room rebuild",
+        "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
+        "evidence": "research/work-items/RE-008-fam-a-order-decoders/census.json",
+        "relocations": {
+          "path": "research/work-items/RE-008-fam-a-order-decoders/census.json",
+          "pointer": [
+            "windows",
+            61,
+            "relocations"
+          ]
+        }
+      },
+      "target_body_sha256": "a98b316db9bb78acb5b7b54fb4ba69d3b0fa80ef23c4ab9a4339290a0b1c96bd",
+      "source": {
+        "path": "research/work-items/RE-006-order-readers-19c5200/bodies.bin",
+        "encoding": "binary",
+        "offset": 5877,
+        "body_sha256": "a98b316db9bb78acb5b7b54fb4ba69d3b0fa80ef23c4ab9a4339290a0b1c96bd"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "evidence": "research/work-items/RE-006-order-readers-19c5200/windows.json",
+      "relocations": null,
+      "boundary_basis": "Complete #115 orderbook reader FDE, CFI, LSDA and rustc 1.95.0 post-ThinLTO STT_FUNC with target-assisted ELF placement"
+    },
+    {
+      "component": "orderbook",
+      "target": "node115",
+      "start": 75541856,
+      "end": 75543815,
+      "id": "fam-a-order-480ad60",
+      "label": "<<fam_a_decode::book::OrderCore<_> as serde_core::de::Deserialize>::deserialize::__Visitor<fam_a_decode::book::PerpMarket> as serde_core::de::Visitor>::visit_seq::<serde_core::de:: (0x480ad60)",
+      "prior_candidate": {
+        "id": "fam-a-order-480ad60",
+        "label": "<<fam_a_decode::book::OrderCore<_> as serde_core::de::Deserialize>::deserialize::__Visitor<fam_a_decode::book::PerpMarket> as serde_core::de::Visitor>::visit_seq::<serde_core::de:: (0x480ad60)",
+        "component": "orderbook",
+        "target": "node115",
+        "start": 75541856,
+        "end": 75543815,
+        "target_body_sha256": "99fa0937644f3764db4e7036d0fb5b5e51984bad66b45b72a295552262e651fa",
+        "source": {
+          "path": "research/work-items/RE-008-fam-a-order-decoders/bodies.bin",
+          "encoding": "binary",
+          "offset": 2348,
+          "length": 1959,
+          "body_sha256": "f36ee80ab619596b55cc82106567bf95bdf87c603ab44dc56af0e399598d035f"
+        },
+        "source_kind": "first-party clean-room rebuild",
+        "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
+        "evidence": "research/work-items/RE-008-fam-a-order-decoders/census.json",
+        "relocations": {
+          "path": "research/work-items/RE-008-fam-a-order-decoders/census.json",
+          "pointer": [
+            "windows",
+            117,
+            "relocations"
+          ]
+        }
+      },
+      "target_body_sha256": "99fa0937644f3764db4e7036d0fb5b5e51984bad66b45b72a295552262e651fa",
+      "source": {
+        "path": "research/work-items/RE-006-order-readers-19c5200/bodies.bin",
+        "encoding": "binary",
+        "offset": 7836,
+        "body_sha256": "99fa0937644f3764db4e7036d0fb5b5e51984bad66b45b72a295552262e651fa"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "evidence": "research/work-items/RE-006-order-readers-19c5200/windows.json",
+      "relocations": null,
+      "boundary_basis": "Complete #115 orderbook reader FDE, CFI, LSDA and rustc 1.95.0 post-ThinLTO STT_FUNC with target-assisted ELF placement"
+    },
+    {
+      "component": "orderbook",
+      "target": "node115",
+      "start": 75543824,
+      "end": 75545783,
+      "id": "fam-a-order-480b510",
+      "label": "<<fam_a_decode::book::OrderCore<_> as serde_core::de::Deserialize>::deserialize::__Visitor<fam_a_decode::book::PerpMarket> as serde_core::de::Visitor>::visit_seq::<serde_core::de:: (0x480b510)",
+      "prior_candidate": {
+        "id": "fam-a-order-480b510",
+        "label": "<<fam_a_decode::book::OrderCore<_> as serde_core::de::Deserialize>::deserialize::__Visitor<fam_a_decode::book::PerpMarket> as serde_core::de::Visitor>::visit_seq::<serde_core::de:: (0x480b510)",
+        "component": "orderbook",
+        "target": "node115",
+        "start": 75543824,
+        "end": 75545783,
+        "target_body_sha256": "b41eb7e7f5db2dfd06c36c6754a7a35b9fbef9518b2b055414ff0424d1f28bb6",
+        "source": {
+          "path": "research/work-items/RE-008-fam-a-order-decoders/bodies.bin",
+          "encoding": "binary",
+          "offset": 2348,
+          "length": 1959,
+          "body_sha256": "f36ee80ab619596b55cc82106567bf95bdf87c603ab44dc56af0e399598d035f"
+        },
+        "source_kind": "first-party clean-room rebuild",
+        "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
+        "evidence": "research/work-items/RE-008-fam-a-order-decoders/census.json",
+        "relocations": {
+          "path": "research/work-items/RE-008-fam-a-order-decoders/census.json",
+          "pointer": [
+            "windows",
+            118,
+            "relocations"
+          ]
+        }
+      },
+      "target_body_sha256": "b41eb7e7f5db2dfd06c36c6754a7a35b9fbef9518b2b055414ff0424d1f28bb6",
+      "source": {
+        "path": "research/work-items/RE-006-order-readers-19c5200/bodies.bin",
+        "encoding": "binary",
+        "offset": 9795,
+        "body_sha256": "b41eb7e7f5db2dfd06c36c6754a7a35b9fbef9518b2b055414ff0424d1f28bb6"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "evidence": "research/work-items/RE-006-order-readers-19c5200/windows.json",
+      "relocations": null,
+      "boundary_basis": "Complete #115 orderbook reader FDE, CFI, LSDA and rustc 1.95.0 post-ThinLTO STT_FUNC with target-assisted ELF placement"
+    },
+    {
+      "component": "orderbook",
+      "target": "node115",
+      "start": 25370160,
+      "end": 25371809,
+      "id": "fam-a-order-1831e30",
+      "label": "<<fam_a_decode::book::BookOrder<_> as serde_core::de::Deserialize>::deserialize::__Visitor<fam_a_decode::book::PerpMarket> as serde_core::de::Visitor>::visit_seq::<serde_core::de:: (0x1831e30)",
+      "prior_candidate": {
+        "id": "fam-a-order-1831e30",
+        "label": "<<fam_a_decode::book::BookOrder<_> as serde_core::de::Deserialize>::deserialize::__Visitor<fam_a_decode::book::PerpMarket> as serde_core::de::Visitor>::visit_seq::<serde_core::de:: (0x1831e30)",
+        "component": "orderbook",
+        "target": "node115",
+        "start": 25370160,
+        "end": 25371809,
+        "target_body_sha256": "ec02cd304f3008638dbe404e849ee74cb45a70aeb9c0ca31fd9916350920a000",
+        "source": {
+          "path": "research/work-items/RE-008-fam-a-order-decoders/bodies.bin",
+          "encoding": "binary",
+          "offset": 699,
+          "length": 1649,
+          "body_sha256": "20319bce09cd9c4497900db4c0e028c016454e7526bf4e0070aeb45ab00c7e0b"
+        },
+        "source_kind": "first-party clean-room rebuild",
+        "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
+        "evidence": "research/work-items/RE-008-fam-a-order-decoders/census.json",
+        "relocations": {
+          "path": "research/work-items/RE-008-fam-a-order-decoders/census.json",
+          "pointer": [
+            "windows",
+            2,
+            "relocations"
+          ]
+        }
+      },
+      "target_body_sha256": "ec02cd304f3008638dbe404e849ee74cb45a70aeb9c0ca31fd9916350920a000",
+      "source": {
+        "path": "research/work-items/RE-006-order-readers-19c5200/bodies.bin",
+        "encoding": "binary",
+        "offset": 11754,
+        "body_sha256": "ec02cd304f3008638dbe404e849ee74cb45a70aeb9c0ca31fd9916350920a000"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "evidence": "research/work-items/RE-006-order-readers-19c5200/windows.json",
+      "relocations": null,
+      "boundary_basis": "Complete #115 orderbook reader FDE, CFI, LSDA and rustc 1.95.0 post-ThinLTO STT_FUNC with target-assisted ELF placement"
+    },
+    {
+      "component": "orderbook",
+      "target": "node115",
+      "start": 25371824,
+      "end": 25373473,
+      "id": "fam-a-order-18324b0",
+      "label": "<<fam_a_decode::book::BookOrder<_> as serde_core::de::Deserialize>::deserialize::__Visitor<fam_a_decode::book::PerpMarket> as serde_core::de::Visitor>::visit_seq::<serde_core::de:: (0x18324b0)",
+      "prior_candidate": {
+        "id": "fam-a-order-18324b0",
+        "label": "<<fam_a_decode::book::BookOrder<_> as serde_core::de::Deserialize>::deserialize::__Visitor<fam_a_decode::book::PerpMarket> as serde_core::de::Visitor>::visit_seq::<serde_core::de:: (0x18324b0)",
+        "component": "orderbook",
+        "target": "node115",
+        "start": 25371824,
+        "end": 25373473,
+        "target_body_sha256": "e6d042c9a272ff65416679e14a0f743c20f22117a6bbe43eed537795e8e260d6",
+        "source": {
+          "path": "research/work-items/RE-008-fam-a-order-decoders/bodies.bin",
+          "encoding": "binary",
+          "offset": 699,
+          "length": 1649,
+          "body_sha256": "20319bce09cd9c4497900db4c0e028c016454e7526bf4e0070aeb45ab00c7e0b"
+        },
+        "source_kind": "first-party clean-room rebuild",
+        "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
+        "evidence": "research/work-items/RE-008-fam-a-order-decoders/census.json",
+        "relocations": {
+          "path": "research/work-items/RE-008-fam-a-order-decoders/census.json",
+          "pointer": [
+            "windows",
+            3,
+            "relocations"
+          ]
+        }
+      },
+      "target_body_sha256": "e6d042c9a272ff65416679e14a0f743c20f22117a6bbe43eed537795e8e260d6",
+      "source": {
+        "path": "research/work-items/RE-006-order-readers-19c5200/bodies.bin",
+        "encoding": "binary",
+        "offset": 13403,
+        "body_sha256": "e6d042c9a272ff65416679e14a0f743c20f22117a6bbe43eed537795e8e260d6"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "evidence": "research/work-items/RE-006-order-readers-19c5200/windows.json",
+      "relocations": null,
+      "boundary_basis": "Complete #115 orderbook reader FDE, CFI, LSDA and rustc 1.95.0 post-ThinLTO STT_FUNC with target-assisted ELF placement"
+    },
+    {
+      "component": "orderbook",
+      "target": "node115",
+      "start": 50036944,
+      "end": 50038593,
+      "id": "fam-a-order-2fb80d0",
+      "label": "<<fam_a_decode::book::BookOrder<_> as serde_core::de::Deserialize>::deserialize::__Visitor<fam_a_decode::book::PerpMarket> as serde_core::de::Visitor>::visit_seq::<serde_core::de:: (0x2fb80d0)",
+      "prior_candidate": {
+        "id": "fam-a-order-2fb80d0",
+        "label": "<<fam_a_decode::book::BookOrder<_> as serde_core::de::Deserialize>::deserialize::__Visitor<fam_a_decode::book::PerpMarket> as serde_core::de::Visitor>::visit_seq::<serde_core::de:: (0x2fb80d0)",
+        "component": "orderbook",
+        "target": "node115",
+        "start": 50036944,
+        "end": 50038593,
+        "target_body_sha256": "ad15cc158a3bdeab55dfc347d536535ba4d551fc3afe636d375b3833e24658ae",
+        "source": {
+          "path": "research/work-items/RE-008-fam-a-order-decoders/bodies.bin",
+          "encoding": "binary",
+          "offset": 699,
+          "length": 1649,
+          "body_sha256": "20319bce09cd9c4497900db4c0e028c016454e7526bf4e0070aeb45ab00c7e0b"
+        },
+        "source_kind": "first-party clean-room rebuild",
+        "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
+        "evidence": "research/work-items/RE-008-fam-a-order-decoders/census.json",
+        "relocations": {
+          "path": "research/work-items/RE-008-fam-a-order-decoders/census.json",
+          "pointer": [
+            "windows",
+            58,
+            "relocations"
+          ]
+        }
+      },
+      "target_body_sha256": "ad15cc158a3bdeab55dfc347d536535ba4d551fc3afe636d375b3833e24658ae",
+      "source": {
+        "path": "research/work-items/RE-006-order-readers-19c5200/bodies.bin",
+        "encoding": "binary",
+        "offset": 15052,
+        "body_sha256": "ad15cc158a3bdeab55dfc347d536535ba4d551fc3afe636d375b3833e24658ae"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "evidence": "research/work-items/RE-006-order-readers-19c5200/windows.json",
+      "relocations": null,
+      "boundary_basis": "Complete #115 orderbook reader FDE, CFI, LSDA and rustc 1.95.0 post-ThinLTO STT_FUNC with target-assisted ELF placement"
+    },
+    {
+      "component": "orderbook",
+      "target": "node115",
+      "start": 50038608,
+      "end": 50040257,
+      "id": "fam-a-order-2fb8750",
+      "label": "<<fam_a_decode::book::BookOrder<_> as serde_core::de::Deserialize>::deserialize::__Visitor<fam_a_decode::book::PerpMarket> as serde_core::de::Visitor>::visit_seq::<serde_core::de:: (0x2fb8750)",
+      "prior_candidate": {
+        "id": "fam-a-order-2fb8750",
+        "label": "<<fam_a_decode::book::BookOrder<_> as serde_core::de::Deserialize>::deserialize::__Visitor<fam_a_decode::book::PerpMarket> as serde_core::de::Visitor>::visit_seq::<serde_core::de:: (0x2fb8750)",
+        "component": "orderbook",
+        "target": "node115",
+        "start": 50038608,
+        "end": 50040257,
+        "target_body_sha256": "55e937f5585fa3d0360fe2797cf4ef824fcfcd545c93106c4249031dcd6909f1",
+        "source": {
+          "path": "research/work-items/RE-008-fam-a-order-decoders/bodies.bin",
+          "encoding": "binary",
+          "offset": 699,
+          "length": 1649,
+          "body_sha256": "20319bce09cd9c4497900db4c0e028c016454e7526bf4e0070aeb45ab00c7e0b"
+        },
+        "source_kind": "first-party clean-room rebuild",
+        "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
+        "evidence": "research/work-items/RE-008-fam-a-order-decoders/census.json",
+        "relocations": {
+          "path": "research/work-items/RE-008-fam-a-order-decoders/census.json",
+          "pointer": [
+            "windows",
+            59,
+            "relocations"
+          ]
+        }
+      },
+      "target_body_sha256": "55e937f5585fa3d0360fe2797cf4ef824fcfcd545c93106c4249031dcd6909f1",
+      "source": {
+        "path": "research/work-items/RE-006-order-readers-19c5200/bodies.bin",
+        "encoding": "binary",
+        "offset": 16701,
+        "body_sha256": "55e937f5585fa3d0360fe2797cf4ef824fcfcd545c93106c4249031dcd6909f1"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "evidence": "research/work-items/RE-006-order-readers-19c5200/windows.json",
+      "relocations": null,
+      "boundary_basis": "Complete #115 orderbook reader FDE, CFI, LSDA and rustc 1.95.0 post-ThinLTO STT_FUNC with target-assisted ELF placement"
+    },
+    {
+      "component": "orderbook",
+      "target": "node115",
+      "start": 75538528,
+      "end": 75540177,
+      "id": "fam-a-order-480a060",
+      "label": "<<fam_a_decode::book::BookOrder<_> as serde_core::de::Deserialize>::deserialize::__Visitor<fam_a_decode::book::PerpMarket> as serde_core::de::Visitor>::visit_seq::<serde_core::de:: (0x480a060)",
+      "prior_candidate": {
+        "id": "fam-a-order-480a060",
+        "label": "<<fam_a_decode::book::BookOrder<_> as serde_core::de::Deserialize>::deserialize::__Visitor<fam_a_decode::book::PerpMarket> as serde_core::de::Visitor>::visit_seq::<serde_core::de:: (0x480a060)",
+        "component": "orderbook",
+        "target": "node115",
+        "start": 75538528,
+        "end": 75540177,
+        "target_body_sha256": "a350442bcd40788d6fd433a30787c1aeb101dc20239bc628957cdee1c3b5aac5",
+        "source": {
+          "path": "research/work-items/RE-008-fam-a-order-decoders/bodies.bin",
+          "encoding": "binary",
+          "offset": 699,
+          "length": 1649,
+          "body_sha256": "20319bce09cd9c4497900db4c0e028c016454e7526bf4e0070aeb45ab00c7e0b"
+        },
+        "source_kind": "first-party clean-room rebuild",
+        "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
+        "evidence": "research/work-items/RE-008-fam-a-order-decoders/census.json",
+        "relocations": {
+          "path": "research/work-items/RE-008-fam-a-order-decoders/census.json",
+          "pointer": [
+            "windows",
+            115,
+            "relocations"
+          ]
+        }
+      },
+      "target_body_sha256": "a350442bcd40788d6fd433a30787c1aeb101dc20239bc628957cdee1c3b5aac5",
+      "source": {
+        "path": "research/work-items/RE-006-order-readers-19c5200/bodies.bin",
+        "encoding": "binary",
+        "offset": 18350,
+        "body_sha256": "a350442bcd40788d6fd433a30787c1aeb101dc20239bc628957cdee1c3b5aac5"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "evidence": "research/work-items/RE-006-order-readers-19c5200/windows.json",
+      "relocations": null,
+      "boundary_basis": "Complete #115 orderbook reader FDE, CFI, LSDA and rustc 1.95.0 post-ThinLTO STT_FUNC with target-assisted ELF placement"
+    },
+    {
+      "component": "orderbook",
+      "target": "node115",
+      "start": 75540192,
+      "end": 75541841,
+      "id": "fam-a-order-480a6e0",
+      "label": "<<fam_a_decode::book::BookOrder<_> as serde_core::de::Deserialize>::deserialize::__Visitor<fam_a_decode::book::PerpMarket> as serde_core::de::Visitor>::visit_seq::<serde_core::de:: (0x480a6e0)",
+      "prior_candidate": {
+        "id": "fam-a-order-480a6e0",
+        "label": "<<fam_a_decode::book::BookOrder<_> as serde_core::de::Deserialize>::deserialize::__Visitor<fam_a_decode::book::PerpMarket> as serde_core::de::Visitor>::visit_seq::<serde_core::de:: (0x480a6e0)",
+        "component": "orderbook",
+        "target": "node115",
+        "start": 75540192,
+        "end": 75541841,
+        "target_body_sha256": "08ae7939cbeeb3a6d7b39f3ff3fc46bf331d9a9a3c338e81eab30fa074b455cc",
+        "source": {
+          "path": "research/work-items/RE-008-fam-a-order-decoders/bodies.bin",
+          "encoding": "binary",
+          "offset": 699,
+          "length": 1649,
+          "body_sha256": "20319bce09cd9c4497900db4c0e028c016454e7526bf4e0070aeb45ab00c7e0b"
+        },
+        "source_kind": "first-party clean-room rebuild",
+        "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
+        "evidence": "research/work-items/RE-008-fam-a-order-decoders/census.json",
+        "relocations": {
+          "path": "research/work-items/RE-008-fam-a-order-decoders/census.json",
+          "pointer": [
+            "windows",
+            116,
+            "relocations"
+          ]
+        }
+      },
+      "target_body_sha256": "08ae7939cbeeb3a6d7b39f3ff3fc46bf331d9a9a3c338e81eab30fa074b455cc",
+      "source": {
+        "path": "research/work-items/RE-006-order-readers-19c5200/bodies.bin",
+        "encoding": "binary",
+        "offset": 19999,
+        "body_sha256": "08ae7939cbeeb3a6d7b39f3ff3fc46bf331d9a9a3c338e81eab30fa074b455cc"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "evidence": "research/work-items/RE-006-order-readers-19c5200/windows.json",
+      "relocations": null,
+      "boundary_basis": "Complete #115 orderbook reader FDE, CFI, LSDA and rustc 1.95.0 post-ThinLTO STT_FUNC with target-assisted ELF placement"
+    },
+    {
+      "component": "orderbook",
+      "target": "node115",
+      "start": 25457056,
+      "end": 25457832,
+      "id": "fam-a-order-18471a0",
+      "label": "<<fam_a_decode::book::WaitingTwap<_> as serde_core::de::Deserialize>::deserialize::__Visitor<fam_a_decode::book::PerpMarket> as serde_core::de::Visitor>::visit_seq::<serde_core::de (0x18471a0)",
+      "prior_candidate": {
+        "id": "fam-a-order-18471a0",
+        "label": "<<fam_a_decode::book::WaitingTwap<_> as serde_core::de::Deserialize>::deserialize::__Visitor<fam_a_decode::book::PerpMarket> as serde_core::de::Visitor>::visit_seq::<serde_core::de (0x18471a0)",
+        "component": "orderbook",
+        "target": "node115",
+        "start": 25457056,
+        "end": 25457832,
+        "target_body_sha256": "ca5a53590845b93673c4f5c79e9fbe05ff999ee7193ce5e8febd623507cccb18",
+        "source": {
+          "path": "research/work-items/RE-008-fam-a-order-decoders/bodies.bin",
+          "encoding": "binary",
+          "offset": 6708,
+          "length": 776,
+          "body_sha256": "e7fdf6edf7985d4f03f45f203afdcf354d16f4eff49ea7270ba6e87914ff0607"
+        },
+        "source_kind": "first-party clean-room rebuild",
+        "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
+        "evidence": "research/work-items/RE-008-fam-a-order-decoders/census.json",
+        "relocations": {
+          "path": "research/work-items/RE-008-fam-a-order-decoders/census.json",
+          "pointer": [
+            "windows",
+            11,
+            "relocations"
+          ]
+        }
+      },
+      "target_body_sha256": "ca5a53590845b93673c4f5c79e9fbe05ff999ee7193ce5e8febd623507cccb18",
+      "source": {
+        "path": "research/work-items/RE-006-order-readers-19c5200/bodies.bin",
+        "encoding": "binary",
+        "offset": 21648,
+        "body_sha256": "ca5a53590845b93673c4f5c79e9fbe05ff999ee7193ce5e8febd623507cccb18"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "evidence": "research/work-items/RE-006-order-readers-19c5200/windows.json",
+      "relocations": null,
+      "boundary_basis": "Complete #115 orderbook reader FDE, CFI, LSDA and rustc 1.95.0 post-ThinLTO STT_FUNC with target-assisted ELF placement"
+    },
+    {
+      "component": "orderbook",
+      "target": "node115",
+      "start": 25457840,
+      "end": 25458616,
+      "id": "fam-a-order-18474b0",
+      "label": "<<fam_a_decode::book::WaitingTwap<_> as serde_core::de::Deserialize>::deserialize::__Visitor<fam_a_decode::book::PerpMarket> as serde_core::de::Visitor>::visit_seq::<serde_core::de (0x18474b0)",
+      "prior_candidate": {
+        "id": "fam-a-order-18474b0",
+        "label": "<<fam_a_decode::book::WaitingTwap<_> as serde_core::de::Deserialize>::deserialize::__Visitor<fam_a_decode::book::PerpMarket> as serde_core::de::Visitor>::visit_seq::<serde_core::de (0x18474b0)",
+        "component": "orderbook",
+        "target": "node115",
+        "start": 25457840,
+        "end": 25458616,
+        "target_body_sha256": "0a3722199f967133386865bf646e008e029444fc5dbb07a25dbd8a3b8237d982",
+        "source": {
+          "path": "research/work-items/RE-008-fam-a-order-decoders/bodies.bin",
+          "encoding": "binary",
+          "offset": 6708,
+          "length": 776,
+          "body_sha256": "e7fdf6edf7985d4f03f45f203afdcf354d16f4eff49ea7270ba6e87914ff0607"
+        },
+        "source_kind": "first-party clean-room rebuild",
+        "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
+        "evidence": "research/work-items/RE-008-fam-a-order-decoders/census.json",
+        "relocations": {
+          "path": "research/work-items/RE-008-fam-a-order-decoders/census.json",
+          "pointer": [
+            "windows",
+            12,
+            "relocations"
+          ]
+        }
+      },
+      "target_body_sha256": "0a3722199f967133386865bf646e008e029444fc5dbb07a25dbd8a3b8237d982",
+      "source": {
+        "path": "research/work-items/RE-006-order-readers-19c5200/bodies.bin",
+        "encoding": "binary",
+        "offset": 22424,
+        "body_sha256": "0a3722199f967133386865bf646e008e029444fc5dbb07a25dbd8a3b8237d982"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "evidence": "research/work-items/RE-006-order-readers-19c5200/windows.json",
+      "relocations": null,
+      "boundary_basis": "Complete #115 orderbook reader FDE, CFI, LSDA and rustc 1.95.0 post-ThinLTO STT_FUNC with target-assisted ELF placement"
+    },
+    {
+      "component": "orderbook",
+      "target": "node115",
+      "start": 50125648,
+      "end": 50126424,
+      "id": "fam-a-order-2fcdb50",
+      "label": "<<fam_a_decode::book::WaitingTwap<_> as serde_core::de::Deserialize>::deserialize::__Visitor<fam_a_decode::book::PerpMarket> as serde_core::de::Visitor>::visit_seq::<serde_core::de (0x2fcdb50)",
+      "prior_candidate": {
+        "id": "fam-a-order-2fcdb50",
+        "label": "<<fam_a_decode::book::WaitingTwap<_> as serde_core::de::Deserialize>::deserialize::__Visitor<fam_a_decode::book::PerpMarket> as serde_core::de::Visitor>::visit_seq::<serde_core::de (0x2fcdb50)",
+        "component": "orderbook",
+        "target": "node115",
+        "start": 50125648,
+        "end": 50126424,
+        "target_body_sha256": "b4a98598d59851429b518d8fd8b0d88f3a49f509444411ba6d5ed391fb798d94",
+        "source": {
+          "path": "research/work-items/RE-008-fam-a-order-decoders/bodies.bin",
+          "encoding": "binary",
+          "offset": 6708,
+          "length": 776,
+          "body_sha256": "e7fdf6edf7985d4f03f45f203afdcf354d16f4eff49ea7270ba6e87914ff0607"
+        },
+        "source_kind": "first-party clean-room rebuild",
+        "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
+        "evidence": "research/work-items/RE-008-fam-a-order-decoders/census.json",
+        "relocations": {
+          "path": "research/work-items/RE-008-fam-a-order-decoders/census.json",
+          "pointer": [
+            "windows",
+            66,
+            "relocations"
+          ]
+        }
+      },
+      "target_body_sha256": "b4a98598d59851429b518d8fd8b0d88f3a49f509444411ba6d5ed391fb798d94",
+      "source": {
+        "path": "research/work-items/RE-006-order-readers-19c5200/bodies.bin",
+        "encoding": "binary",
+        "offset": 23200,
+        "body_sha256": "b4a98598d59851429b518d8fd8b0d88f3a49f509444411ba6d5ed391fb798d94"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "evidence": "research/work-items/RE-006-order-readers-19c5200/windows.json",
+      "relocations": null,
+      "boundary_basis": "Complete #115 orderbook reader FDE, CFI, LSDA and rustc 1.95.0 post-ThinLTO STT_FUNC with target-assisted ELF placement"
+    },
+    {
+      "component": "orderbook",
+      "target": "node115",
+      "start": 50126432,
+      "end": 50127208,
+      "id": "fam-a-order-2fcde60",
+      "label": "<<fam_a_decode::book::WaitingTwap<_> as serde_core::de::Deserialize>::deserialize::__Visitor<fam_a_decode::book::PerpMarket> as serde_core::de::Visitor>::visit_seq::<serde_core::de (0x2fcde60)",
+      "prior_candidate": {
+        "id": "fam-a-order-2fcde60",
+        "label": "<<fam_a_decode::book::WaitingTwap<_> as serde_core::de::Deserialize>::deserialize::__Visitor<fam_a_decode::book::PerpMarket> as serde_core::de::Visitor>::visit_seq::<serde_core::de (0x2fcde60)",
+        "component": "orderbook",
+        "target": "node115",
+        "start": 50126432,
+        "end": 50127208,
+        "target_body_sha256": "8271e9586560cf74370907d20788dcc3a3ae03ec3ca02edfd323484c6a420a52",
+        "source": {
+          "path": "research/work-items/RE-008-fam-a-order-decoders/bodies.bin",
+          "encoding": "binary",
+          "offset": 6708,
+          "length": 776,
+          "body_sha256": "e7fdf6edf7985d4f03f45f203afdcf354d16f4eff49ea7270ba6e87914ff0607"
+        },
+        "source_kind": "first-party clean-room rebuild",
+        "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
+        "evidence": "research/work-items/RE-008-fam-a-order-decoders/census.json",
+        "relocations": {
+          "path": "research/work-items/RE-008-fam-a-order-decoders/census.json",
+          "pointer": [
+            "windows",
+            67,
+            "relocations"
+          ]
+        }
+      },
+      "target_body_sha256": "8271e9586560cf74370907d20788dcc3a3ae03ec3ca02edfd323484c6a420a52",
+      "source": {
+        "path": "research/work-items/RE-006-order-readers-19c5200/bodies.bin",
+        "encoding": "binary",
+        "offset": 23976,
+        "body_sha256": "8271e9586560cf74370907d20788dcc3a3ae03ec3ca02edfd323484c6a420a52"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "evidence": "research/work-items/RE-006-order-readers-19c5200/windows.json",
+      "relocations": null,
+      "boundary_basis": "Complete #115 orderbook reader FDE, CFI, LSDA and rustc 1.95.0 post-ThinLTO STT_FUNC with target-assisted ELF placement"
+    },
+    {
+      "component": "orderbook",
+      "target": "node115",
+      "start": 75625328,
+      "end": 75626104,
+      "id": "fam-a-order-481f370",
+      "label": "<<fam_a_decode::book::WaitingTwap<_> as serde_core::de::Deserialize>::deserialize::__Visitor<fam_a_decode::book::PerpMarket> as serde_core::de::Visitor>::visit_seq::<serde_core::de (0x481f370)",
+      "prior_candidate": {
+        "id": "fam-a-order-481f370",
+        "label": "<<fam_a_decode::book::WaitingTwap<_> as serde_core::de::Deserialize>::deserialize::__Visitor<fam_a_decode::book::PerpMarket> as serde_core::de::Visitor>::visit_seq::<serde_core::de (0x481f370)",
+        "component": "orderbook",
+        "target": "node115",
+        "start": 75625328,
+        "end": 75626104,
+        "target_body_sha256": "13da832255e6ff7d9fb426a1c6ded8fbe1fbccf51b3f78f368522ce95cd47d52",
+        "source": {
+          "path": "research/work-items/RE-008-fam-a-order-decoders/bodies.bin",
+          "encoding": "binary",
+          "offset": 6708,
+          "length": 776,
+          "body_sha256": "e7fdf6edf7985d4f03f45f203afdcf354d16f4eff49ea7270ba6e87914ff0607"
+        },
+        "source_kind": "first-party clean-room rebuild",
+        "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
+        "evidence": "research/work-items/RE-008-fam-a-order-decoders/census.json",
+        "relocations": {
+          "path": "research/work-items/RE-008-fam-a-order-decoders/census.json",
+          "pointer": [
+            "windows",
+            123,
+            "relocations"
+          ]
+        }
+      },
+      "target_body_sha256": "13da832255e6ff7d9fb426a1c6ded8fbe1fbccf51b3f78f368522ce95cd47d52",
+      "source": {
+        "path": "research/work-items/RE-006-order-readers-19c5200/bodies.bin",
+        "encoding": "binary",
+        "offset": 24752,
+        "body_sha256": "13da832255e6ff7d9fb426a1c6ded8fbe1fbccf51b3f78f368522ce95cd47d52"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "evidence": "research/work-items/RE-006-order-readers-19c5200/windows.json",
+      "relocations": null,
+      "boundary_basis": "Complete #115 orderbook reader FDE, CFI, LSDA and rustc 1.95.0 post-ThinLTO STT_FUNC with target-assisted ELF placement"
+    },
+    {
+      "component": "orderbook",
+      "target": "node115",
+      "start": 75626112,
+      "end": 75626888,
+      "id": "fam-a-order-481f680",
+      "label": "<<fam_a_decode::book::WaitingTwap<_> as serde_core::de::Deserialize>::deserialize::__Visitor<fam_a_decode::book::PerpMarket> as serde_core::de::Visitor>::visit_seq::<serde_core::de (0x481f680)",
+      "prior_candidate": {
+        "id": "fam-a-order-481f680",
+        "label": "<<fam_a_decode::book::WaitingTwap<_> as serde_core::de::Deserialize>::deserialize::__Visitor<fam_a_decode::book::PerpMarket> as serde_core::de::Visitor>::visit_seq::<serde_core::de (0x481f680)",
+        "component": "orderbook",
+        "target": "node115",
+        "start": 75626112,
+        "end": 75626888,
+        "target_body_sha256": "c3841dc1e682303b00a6f77fb1bac2d6054d1e8c4b592c7bf21c5de298080c88",
+        "source": {
+          "path": "research/work-items/RE-008-fam-a-order-decoders/bodies.bin",
+          "encoding": "binary",
+          "offset": 6708,
+          "length": 776,
+          "body_sha256": "e7fdf6edf7985d4f03f45f203afdcf354d16f4eff49ea7270ba6e87914ff0607"
+        },
+        "source_kind": "first-party clean-room rebuild",
+        "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
+        "evidence": "research/work-items/RE-008-fam-a-order-decoders/census.json",
+        "relocations": {
+          "path": "research/work-items/RE-008-fam-a-order-decoders/census.json",
+          "pointer": [
+            "windows",
+            124,
+            "relocations"
+          ]
+        }
+      },
+      "target_body_sha256": "c3841dc1e682303b00a6f77fb1bac2d6054d1e8c4b592c7bf21c5de298080c88",
+      "source": {
+        "path": "research/work-items/RE-006-order-readers-19c5200/bodies.bin",
+        "encoding": "binary",
+        "offset": 25528,
+        "body_sha256": "c3841dc1e682303b00a6f77fb1bac2d6054d1e8c4b592c7bf21c5de298080c88"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "evidence": "research/work-items/RE-006-order-readers-19c5200/windows.json",
+      "relocations": null,
+      "boundary_basis": "Complete #115 orderbook reader FDE, CFI, LSDA and rustc 1.95.0 post-ThinLTO STT_FUNC with target-assisted ELF placement"
+    },
+    {
+      "component": "orderbook",
+      "target": "node115",
+      "start": 27415968,
+      "end": 27420873,
+      "id": "fam-a-order-1a255a0",
+      "label": "<rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>>>::any_inner::<<fam_a_decode::book::TwapSchedule<_> as serde_core::de::Deserialize>::deserialize::__Visitor< (0x1a255a0)",
+      "prior_candidate": {
+        "id": "fam-a-order-1a255a0",
+        "label": "<rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>>>::any_inner::<<fam_a_decode::book::TwapSchedule<_> as serde_core::de::Deserialize>::deserialize::__Visitor< (0x1a255a0)",
+        "component": "orderbook",
+        "target": "node115",
+        "start": 27415968,
+        "end": 27420873,
+        "target_body_sha256": "1e48c57759f69ef0080850987a24974c99cbbe8d90a45d62dcea3416fb0d5e3a",
+        "source": {
+          "path": "research/work-items/RE-008-fam-a-order-decoders/bodies.bin",
+          "encoding": "binary",
+          "offset": 47368,
+          "length": 4905,
+          "body_sha256": "485ecc024df1e3bc8945c8adb8278323b29538353f8f6e4ba048df3ed73bd58d"
+        },
+        "source_kind": "first-party clean-room rebuild",
+        "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
+        "evidence": "research/work-items/RE-008-fam-a-order-decoders/census.json",
+        "relocations": {
+          "path": "research/work-items/RE-008-fam-a-order-decoders/census.json",
+          "pointer": [
+            "windows",
+            25,
+            "relocations"
+          ]
+        }
+      },
+      "target_body_sha256": "1e48c57759f69ef0080850987a24974c99cbbe8d90a45d62dcea3416fb0d5e3a",
+      "source": {
+        "path": "research/work-items/RE-006-order-readers-19c5200/bodies.bin",
+        "encoding": "binary",
+        "offset": 26304,
+        "body_sha256": "1e48c57759f69ef0080850987a24974c99cbbe8d90a45d62dcea3416fb0d5e3a"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "evidence": "research/work-items/RE-006-order-readers-19c5200/windows.json",
+      "relocations": null,
+      "boundary_basis": "Complete #115 orderbook reader FDE, CFI, LSDA and rustc 1.95.0 post-ThinLTO STT_FUNC with target-assisted ELF placement"
+    },
+    {
+      "component": "orderbook",
+      "target": "node115",
+      "start": 28029680,
+      "end": 28034585,
+      "id": "fam-a-order-1abb2f0",
+      "label": "<rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>>>::any_inner::<<fam_a_decode::book::TwapSchedule<_> as serde_core::de::Deserialize>::deserialize::__Visitor< (0x1abb2f0)",
+      "prior_candidate": {
+        "id": "fam-a-order-1abb2f0",
+        "label": "<rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>>>::any_inner::<<fam_a_decode::book::TwapSchedule<_> as serde_core::de::Deserialize>::deserialize::__Visitor< (0x1abb2f0)",
+        "component": "orderbook",
+        "target": "node115",
+        "start": 28029680,
+        "end": 28034585,
+        "target_body_sha256": "2be999d2dda9f8968a64a292437cc8a02e0cd60020f942cf466109a1eacd1771",
+        "source": {
+          "path": "research/work-items/RE-008-fam-a-order-decoders/bodies.bin",
+          "encoding": "binary",
+          "offset": 47368,
+          "length": 4905,
+          "body_sha256": "485ecc024df1e3bc8945c8adb8278323b29538353f8f6e4ba048df3ed73bd58d"
+        },
+        "source_kind": "first-party clean-room rebuild",
+        "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
+        "evidence": "research/work-items/RE-008-fam-a-order-decoders/census.json",
+        "relocations": {
+          "path": "research/work-items/RE-008-fam-a-order-decoders/census.json",
+          "pointer": [
+            "windows",
+            26,
+            "relocations"
+          ]
+        }
+      },
+      "target_body_sha256": "2be999d2dda9f8968a64a292437cc8a02e0cd60020f942cf466109a1eacd1771",
+      "source": {
+        "path": "research/work-items/RE-006-order-readers-19c5200/bodies.bin",
+        "encoding": "binary",
+        "offset": 31209,
+        "body_sha256": "2be999d2dda9f8968a64a292437cc8a02e0cd60020f942cf466109a1eacd1771"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "evidence": "research/work-items/RE-006-order-readers-19c5200/windows.json",
+      "relocations": null,
+      "boundary_basis": "Complete #115 orderbook reader FDE, CFI, LSDA and rustc 1.95.0 post-ThinLTO STT_FUNC with target-assisted ELF placement"
+    },
+    {
+      "component": "orderbook",
+      "target": "node115",
+      "start": 53249120,
+      "end": 53254025,
+      "id": "fam-a-order-32c8460",
+      "label": "<rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>>>::any_inner::<<fam_a_decode::book::TwapSchedule<_> as serde_core::de::Deserialize>::deserialize::__Visitor< (0x32c8460)",
+      "prior_candidate": {
+        "id": "fam-a-order-32c8460",
+        "label": "<rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>>>::any_inner::<<fam_a_decode::book::TwapSchedule<_> as serde_core::de::Deserialize>::deserialize::__Visitor< (0x32c8460)",
+        "component": "orderbook",
+        "target": "node115",
+        "start": 53249120,
+        "end": 53254025,
+        "target_body_sha256": "c4190c6c9f42a4e7a621702ebcab5d07506aa061812a59e5d2f3ef1df2145165",
+        "source": {
+          "path": "research/work-items/RE-008-fam-a-order-decoders/bodies.bin",
+          "encoding": "binary",
+          "offset": 47368,
+          "length": 4905,
+          "body_sha256": "485ecc024df1e3bc8945c8adb8278323b29538353f8f6e4ba048df3ed73bd58d"
+        },
+        "source_kind": "first-party clean-room rebuild",
+        "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
+        "evidence": "research/work-items/RE-008-fam-a-order-decoders/census.json",
+        "relocations": {
+          "path": "research/work-items/RE-008-fam-a-order-decoders/census.json",
+          "pointer": [
+            "windows",
+            84,
+            "relocations"
+          ]
+        }
+      },
+      "target_body_sha256": "c4190c6c9f42a4e7a621702ebcab5d07506aa061812a59e5d2f3ef1df2145165",
+      "source": {
+        "path": "research/work-items/RE-006-order-readers-19c5200/bodies.bin",
+        "encoding": "binary",
+        "offset": 36114,
+        "body_sha256": "c4190c6c9f42a4e7a621702ebcab5d07506aa061812a59e5d2f3ef1df2145165"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "evidence": "research/work-items/RE-006-order-readers-19c5200/windows.json",
+      "relocations": null,
+      "boundary_basis": "Complete #115 orderbook reader FDE, CFI, LSDA and rustc 1.95.0 post-ThinLTO STT_FUNC with target-assisted ELF placement"
+    },
+    {
+      "component": "orderbook",
+      "target": "node115",
+      "start": 54098880,
+      "end": 54103785,
+      "id": "fam-a-order-3397bc0",
+      "label": "<rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>>>::any_inner::<<fam_a_decode::book::TwapSchedule<_> as serde_core::de::Deserialize>::deserialize::__Visitor< (0x3397bc0)",
+      "prior_candidate": {
+        "id": "fam-a-order-3397bc0",
+        "label": "<rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>>>::any_inner::<<fam_a_decode::book::TwapSchedule<_> as serde_core::de::Deserialize>::deserialize::__Visitor< (0x3397bc0)",
+        "component": "orderbook",
+        "target": "node115",
+        "start": 54098880,
+        "end": 54103785,
+        "target_body_sha256": "c439999682cc70ceb55090d47ae4c40f2eb0baefa8654bbd5a13e2fc6fbcc417",
+        "source": {
+          "path": "research/work-items/RE-008-fam-a-order-decoders/bodies.bin",
+          "encoding": "binary",
+          "offset": 47368,
+          "length": 4905,
+          "body_sha256": "485ecc024df1e3bc8945c8adb8278323b29538353f8f6e4ba048df3ed73bd58d"
+        },
+        "source_kind": "first-party clean-room rebuild",
+        "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
+        "evidence": "research/work-items/RE-008-fam-a-order-decoders/census.json",
+        "relocations": {
+          "path": "research/work-items/RE-008-fam-a-order-decoders/census.json",
+          "pointer": [
+            "windows",
+            86,
+            "relocations"
+          ]
+        }
+      },
+      "target_body_sha256": "c439999682cc70ceb55090d47ae4c40f2eb0baefa8654bbd5a13e2fc6fbcc417",
+      "source": {
+        "path": "research/work-items/RE-006-order-readers-19c5200/bodies.bin",
+        "encoding": "binary",
+        "offset": 41019,
+        "body_sha256": "c439999682cc70ceb55090d47ae4c40f2eb0baefa8654bbd5a13e2fc6fbcc417"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "evidence": "research/work-items/RE-006-order-readers-19c5200/windows.json",
+      "relocations": null,
+      "boundary_basis": "Complete #115 orderbook reader FDE, CFI, LSDA and rustc 1.95.0 post-ThinLTO STT_FUNC with target-assisted ELF placement"
+    },
+    {
+      "component": "orderbook",
+      "target": "node115",
+      "start": 76516784,
+      "end": 76521689,
+      "id": "fam-a-order-48f8db0",
+      "label": "<rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>>>::any_inner::<<fam_a_decode::book::TwapSchedule<_> as serde_core::de::Deserialize>::deserialize::__Visitor< (0x48f8db0)",
+      "prior_candidate": {
+        "id": "fam-a-order-48f8db0",
+        "label": "<rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>>>::any_inner::<<fam_a_decode::book::TwapSchedule<_> as serde_core::de::Deserialize>::deserialize::__Visitor< (0x48f8db0)",
+        "component": "orderbook",
+        "target": "node115",
+        "start": 76516784,
+        "end": 76521689,
+        "target_body_sha256": "657c42918d9fe51a13585b63c16e97b8a7aa85e0893bd82c9eed4b10dc189d43",
+        "source": {
+          "path": "research/work-items/RE-008-fam-a-order-decoders/bodies.bin",
+          "encoding": "binary",
+          "offset": 47368,
+          "length": 4905,
+          "body_sha256": "485ecc024df1e3bc8945c8adb8278323b29538353f8f6e4ba048df3ed73bd58d"
+        },
+        "source_kind": "first-party clean-room rebuild",
+        "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
+        "evidence": "research/work-items/RE-008-fam-a-order-decoders/census.json",
+        "relocations": {
+          "path": "research/work-items/RE-008-fam-a-order-decoders/census.json",
+          "pointer": [
+            "windows",
+            131,
+            "relocations"
+          ]
+        }
+      },
+      "target_body_sha256": "657c42918d9fe51a13585b63c16e97b8a7aa85e0893bd82c9eed4b10dc189d43",
+      "source": {
+        "path": "research/work-items/RE-006-order-readers-19c5200/bodies.bin",
+        "encoding": "binary",
+        "offset": 45924,
+        "body_sha256": "657c42918d9fe51a13585b63c16e97b8a7aa85e0893bd82c9eed4b10dc189d43"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "evidence": "research/work-items/RE-006-order-readers-19c5200/windows.json",
+      "relocations": null,
+      "boundary_basis": "Complete #115 orderbook reader FDE, CFI, LSDA and rustc 1.95.0 post-ThinLTO STT_FUNC with target-assisted ELF placement"
+    },
+    {
+      "component": "orderbook",
+      "target": "node115",
+      "start": 77650560,
+      "end": 77655465,
+      "id": "fam-a-order-4a0da80",
+      "label": "<rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>>>::any_inner::<<fam_a_decode::book::TwapSchedule<_> as serde_core::de::Deserialize>::deserialize::__Visitor< (0x4a0da80)",
+      "prior_candidate": {
+        "id": "fam-a-order-4a0da80",
+        "label": "<rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>>>::any_inner::<<fam_a_decode::book::TwapSchedule<_> as serde_core::de::Deserialize>::deserialize::__Visitor< (0x4a0da80)",
+        "component": "orderbook",
+        "target": "node115",
+        "start": 77650560,
+        "end": 77655465,
+        "target_body_sha256": "64f6026f1004cb511a5c0794e0c1892cd3ef4b612039a34beabb9203248799c5",
+        "source": {
+          "path": "research/work-items/RE-008-fam-a-order-decoders/bodies.bin",
+          "encoding": "binary",
+          "offset": 47368,
+          "length": 4905,
+          "body_sha256": "485ecc024df1e3bc8945c8adb8278323b29538353f8f6e4ba048df3ed73bd58d"
+        },
+        "source_kind": "first-party clean-room rebuild",
+        "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
+        "evidence": "research/work-items/RE-008-fam-a-order-decoders/census.json",
+        "relocations": {
+          "path": "research/work-items/RE-008-fam-a-order-decoders/census.json",
+          "pointer": [
+            "windows",
+            136,
+            "relocations"
+          ]
+        }
+      },
+      "target_body_sha256": "64f6026f1004cb511a5c0794e0c1892cd3ef4b612039a34beabb9203248799c5",
+      "source": {
+        "path": "research/work-items/RE-006-order-readers-19c5200/bodies.bin",
+        "encoding": "binary",
+        "offset": 50829,
+        "body_sha256": "64f6026f1004cb511a5c0794e0c1892cd3ef4b612039a34beabb9203248799c5"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "evidence": "research/work-items/RE-006-order-readers-19c5200/windows.json",
+      "relocations": null,
+      "boundary_basis": "Complete #115 orderbook reader FDE, CFI, LSDA and rustc 1.95.0 post-ThinLTO STT_FUNC with target-assisted ELF placement"
+    },
+    {
+      "component": "orderbook",
+      "target": "node115",
+      "start": 25469920,
+      "end": 25470985,
+      "id": "fam-a-order-184a3e0",
+      "label": "<<fam_a_decode::book::TwapSchedule<_> as serde_core::de::Deserialize>::deserialize::__Visitor<fam_a_decode::book::PerpMarket> as serde_core::de::Visitor>::visit_seq::<serde_core::d (0x184a3e0)",
+      "prior_candidate": {
+        "id": "fam-a-order-184a3e0",
+        "label": "<<fam_a_decode::book::TwapSchedule<_> as serde_core::de::Deserialize>::deserialize::__Visitor<fam_a_decode::book::PerpMarket> as serde_core::de::Visitor>::visit_seq::<serde_core::d (0x184a3e0)",
+        "component": "orderbook",
+        "target": "node115",
+        "start": 25469920,
+        "end": 25470985,
+        "target_body_sha256": "91588e68c910d1b4a5659ee3cdd5fef64b19d588ca8b3e5966c58b8224963331",
+        "source": {
+          "path": "research/work-items/RE-008-fam-a-order-decoders/bodies.bin",
+          "encoding": "binary",
+          "offset": 7484,
+          "length": 1065,
+          "body_sha256": "5cac6474befd59d4a8d6568f2b98e2739e412abc2e5e9fa2a14ecb992267481e"
+        },
+        "source_kind": "first-party clean-room rebuild",
+        "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
+        "evidence": "research/work-items/RE-008-fam-a-order-decoders/census.json",
+        "relocations": {
+          "path": "research/work-items/RE-008-fam-a-order-decoders/census.json",
+          "pointer": [
+            "windows",
+            13,
+            "relocations"
+          ]
+        }
+      },
+      "target_body_sha256": "91588e68c910d1b4a5659ee3cdd5fef64b19d588ca8b3e5966c58b8224963331",
+      "source": {
+        "path": "research/work-items/RE-006-order-readers-19c5200/bodies.bin",
+        "encoding": "binary",
+        "offset": 55734,
+        "body_sha256": "91588e68c910d1b4a5659ee3cdd5fef64b19d588ca8b3e5966c58b8224963331"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "evidence": "research/work-items/RE-006-order-readers-19c5200/windows.json",
+      "relocations": null,
+      "boundary_basis": "Complete #115 orderbook reader FDE, CFI, LSDA and rustc 1.95.0 post-ThinLTO STT_FUNC with target-assisted ELF placement"
+    },
+    {
+      "component": "orderbook",
+      "target": "node115",
+      "start": 25470992,
+      "end": 25472057,
+      "id": "fam-a-order-184a810",
+      "label": "<<fam_a_decode::book::TwapSchedule<_> as serde_core::de::Deserialize>::deserialize::__Visitor<fam_a_decode::book::PerpMarket> as serde_core::de::Visitor>::visit_seq::<serde_core::d (0x184a810)",
+      "prior_candidate": {
+        "id": "fam-a-order-184a810",
+        "label": "<<fam_a_decode::book::TwapSchedule<_> as serde_core::de::Deserialize>::deserialize::__Visitor<fam_a_decode::book::PerpMarket> as serde_core::de::Visitor>::visit_seq::<serde_core::d (0x184a810)",
+        "component": "orderbook",
+        "target": "node115",
+        "start": 25470992,
+        "end": 25472057,
+        "target_body_sha256": "cb244ec540d476e022adae1ea7d9597731055650664bc40b8fe9b6c97aa32000",
+        "source": {
+          "path": "research/work-items/RE-008-fam-a-order-decoders/bodies.bin",
+          "encoding": "binary",
+          "offset": 7484,
+          "length": 1065,
+          "body_sha256": "5cac6474befd59d4a8d6568f2b98e2739e412abc2e5e9fa2a14ecb992267481e"
+        },
+        "source_kind": "first-party clean-room rebuild",
+        "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
+        "evidence": "research/work-items/RE-008-fam-a-order-decoders/census.json",
+        "relocations": {
+          "path": "research/work-items/RE-008-fam-a-order-decoders/census.json",
+          "pointer": [
+            "windows",
+            14,
+            "relocations"
+          ]
+        }
+      },
+      "target_body_sha256": "cb244ec540d476e022adae1ea7d9597731055650664bc40b8fe9b6c97aa32000",
+      "source": {
+        "path": "research/work-items/RE-006-order-readers-19c5200/bodies.bin",
+        "encoding": "binary",
+        "offset": 56799,
+        "body_sha256": "cb244ec540d476e022adae1ea7d9597731055650664bc40b8fe9b6c97aa32000"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "evidence": "research/work-items/RE-006-order-readers-19c5200/windows.json",
+      "relocations": null,
+      "boundary_basis": "Complete #115 orderbook reader FDE, CFI, LSDA and rustc 1.95.0 post-ThinLTO STT_FUNC with target-assisted ELF placement"
+    },
+    {
+      "component": "orderbook",
+      "target": "node115",
+      "start": 50138128,
+      "end": 50139193,
+      "id": "fam-a-order-2fd0c10",
+      "label": "<<fam_a_decode::book::TwapSchedule<_> as serde_core::de::Deserialize>::deserialize::__Visitor<fam_a_decode::book::PerpMarket> as serde_core::de::Visitor>::visit_seq::<serde_core::d (0x2fd0c10)",
+      "prior_candidate": {
+        "id": "fam-a-order-2fd0c10",
+        "label": "<<fam_a_decode::book::TwapSchedule<_> as serde_core::de::Deserialize>::deserialize::__Visitor<fam_a_decode::book::PerpMarket> as serde_core::de::Visitor>::visit_seq::<serde_core::d (0x2fd0c10)",
+        "component": "orderbook",
+        "target": "node115",
+        "start": 50138128,
+        "end": 50139193,
+        "target_body_sha256": "44400c74d82ce5bb93581434c1d113dba61d74bf675f8d7c4420c4b1083bb12c",
+        "source": {
+          "path": "research/work-items/RE-008-fam-a-order-decoders/bodies.bin",
+          "encoding": "binary",
+          "offset": 7484,
+          "length": 1065,
+          "body_sha256": "5cac6474befd59d4a8d6568f2b98e2739e412abc2e5e9fa2a14ecb992267481e"
+        },
+        "source_kind": "first-party clean-room rebuild",
+        "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
+        "evidence": "research/work-items/RE-008-fam-a-order-decoders/census.json",
+        "relocations": {
+          "path": "research/work-items/RE-008-fam-a-order-decoders/census.json",
+          "pointer": [
+            "windows",
+            68,
+            "relocations"
+          ]
+        }
+      },
+      "target_body_sha256": "44400c74d82ce5bb93581434c1d113dba61d74bf675f8d7c4420c4b1083bb12c",
+      "source": {
+        "path": "research/work-items/RE-006-order-readers-19c5200/bodies.bin",
+        "encoding": "binary",
+        "offset": 57864,
+        "body_sha256": "44400c74d82ce5bb93581434c1d113dba61d74bf675f8d7c4420c4b1083bb12c"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "evidence": "research/work-items/RE-006-order-readers-19c5200/windows.json",
+      "relocations": null,
+      "boundary_basis": "Complete #115 orderbook reader FDE, CFI, LSDA and rustc 1.95.0 post-ThinLTO STT_FUNC with target-assisted ELF placement"
+    },
+    {
+      "component": "orderbook",
+      "target": "node115",
+      "start": 50139200,
+      "end": 50140265,
+      "id": "fam-a-order-2fd1040",
+      "label": "<<fam_a_decode::book::TwapSchedule<_> as serde_core::de::Deserialize>::deserialize::__Visitor<fam_a_decode::book::PerpMarket> as serde_core::de::Visitor>::visit_seq::<serde_core::d (0x2fd1040)",
+      "prior_candidate": {
+        "id": "fam-a-order-2fd1040",
+        "label": "<<fam_a_decode::book::TwapSchedule<_> as serde_core::de::Deserialize>::deserialize::__Visitor<fam_a_decode::book::PerpMarket> as serde_core::de::Visitor>::visit_seq::<serde_core::d (0x2fd1040)",
+        "component": "orderbook",
+        "target": "node115",
+        "start": 50139200,
+        "end": 50140265,
+        "target_body_sha256": "47d4b6c58b21dbbbd4bbb610e42fcc5686457e415593523ec7f04fb9d3fc0641",
+        "source": {
+          "path": "research/work-items/RE-008-fam-a-order-decoders/bodies.bin",
+          "encoding": "binary",
+          "offset": 7484,
+          "length": 1065,
+          "body_sha256": "5cac6474befd59d4a8d6568f2b98e2739e412abc2e5e9fa2a14ecb992267481e"
+        },
+        "source_kind": "first-party clean-room rebuild",
+        "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
+        "evidence": "research/work-items/RE-008-fam-a-order-decoders/census.json",
+        "relocations": {
+          "path": "research/work-items/RE-008-fam-a-order-decoders/census.json",
+          "pointer": [
+            "windows",
+            69,
+            "relocations"
+          ]
+        }
+      },
+      "target_body_sha256": "47d4b6c58b21dbbbd4bbb610e42fcc5686457e415593523ec7f04fb9d3fc0641",
+      "source": {
+        "path": "research/work-items/RE-006-order-readers-19c5200/bodies.bin",
+        "encoding": "binary",
+        "offset": 58929,
+        "body_sha256": "47d4b6c58b21dbbbd4bbb610e42fcc5686457e415593523ec7f04fb9d3fc0641"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "evidence": "research/work-items/RE-006-order-readers-19c5200/windows.json",
+      "relocations": null,
+      "boundary_basis": "Complete #115 orderbook reader FDE, CFI, LSDA and rustc 1.95.0 post-ThinLTO STT_FUNC with target-assisted ELF placement"
+    },
+    {
+      "component": "orderbook",
+      "target": "node115",
+      "start": 75636128,
+      "end": 75637193,
+      "id": "fam-a-order-4821da0",
+      "label": "<<fam_a_decode::book::TwapSchedule<_> as serde_core::de::Deserialize>::deserialize::__Visitor<fam_a_decode::book::PerpMarket> as serde_core::de::Visitor>::visit_seq::<serde_core::d (0x4821da0)",
+      "prior_candidate": {
+        "id": "fam-a-order-4821da0",
+        "label": "<<fam_a_decode::book::TwapSchedule<_> as serde_core::de::Deserialize>::deserialize::__Visitor<fam_a_decode::book::PerpMarket> as serde_core::de::Visitor>::visit_seq::<serde_core::d (0x4821da0)",
+        "component": "orderbook",
+        "target": "node115",
+        "start": 75636128,
+        "end": 75637193,
+        "target_body_sha256": "5786aa2870d4c24a9bed0657833107bafbc5d9b5bc55a00250cc7e9d4636b9d7",
+        "source": {
+          "path": "research/work-items/RE-008-fam-a-order-decoders/bodies.bin",
+          "encoding": "binary",
+          "offset": 7484,
+          "length": 1065,
+          "body_sha256": "5cac6474befd59d4a8d6568f2b98e2739e412abc2e5e9fa2a14ecb992267481e"
+        },
+        "source_kind": "first-party clean-room rebuild",
+        "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
+        "evidence": "research/work-items/RE-008-fam-a-order-decoders/census.json",
+        "relocations": {
+          "path": "research/work-items/RE-008-fam-a-order-decoders/census.json",
+          "pointer": [
+            "windows",
+            125,
+            "relocations"
+          ]
+        }
+      },
+      "target_body_sha256": "5786aa2870d4c24a9bed0657833107bafbc5d9b5bc55a00250cc7e9d4636b9d7",
+      "source": {
+        "path": "research/work-items/RE-006-order-readers-19c5200/bodies.bin",
+        "encoding": "binary",
+        "offset": 59994,
+        "body_sha256": "5786aa2870d4c24a9bed0657833107bafbc5d9b5bc55a00250cc7e9d4636b9d7"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "evidence": "research/work-items/RE-006-order-readers-19c5200/windows.json",
+      "relocations": null,
+      "boundary_basis": "Complete #115 orderbook reader FDE, CFI, LSDA and rustc 1.95.0 post-ThinLTO STT_FUNC with target-assisted ELF placement"
+    },
+    {
+      "component": "orderbook",
+      "target": "node115",
+      "start": 27021824,
+      "end": 27030607,
+      "id": "fam-a-order-19c5200",
+      "label": "<rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>>>::any_inner::<<fam_a_decode::book::OrderCore<_> as serde_core::de::Deserialize>::deserialize::__Visitor<fam (0x19c5200)",
+      "prior_candidate": {
+        "id": "fam-a-order-19c5200",
+        "label": "<rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>>>::any_inner::<<fam_a_decode::book::OrderCore<_> as serde_core::de::Deserialize>::deserialize::__Visitor<fam (0x19c5200)",
+        "component": "orderbook",
+        "target": "node115",
+        "start": 27021824,
+        "end": 27030607,
+        "target_body_sha256": "d79e102da64c46dbf64658efeb8e979cc78cedaea534fbe1d8390743097dba19",
+        "source": {
+          "path": "research/work-items/RE-008-fam-a-order-decoders/bodies.bin",
+          "encoding": "binary",
+          "offset": 38585,
+          "length": 8783,
+          "body_sha256": "6b03acbbf5c4952209c03bb81a52ccb44d890253678b98c515308740d5bba91a"
+        },
+        "source_kind": "first-party clean-room rebuild",
+        "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
+        "evidence": "research/work-items/RE-008-fam-a-order-decoders/census.json",
+        "relocations": {
+          "path": "research/work-items/RE-008-fam-a-order-decoders/census.json",
+          "pointer": [
+            "windows",
+            24,
+            "relocations"
+          ]
+        }
+      },
+      "target_body_sha256": "d79e102da64c46dbf64658efeb8e979cc78cedaea534fbe1d8390743097dba19",
+      "source": {
+        "path": "research/work-items/RE-006-order-readers-19c5200/bodies.bin",
+        "encoding": "binary",
+        "offset": 61059,
+        "body_sha256": "d79e102da64c46dbf64658efeb8e979cc78cedaea534fbe1d8390743097dba19"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "evidence": "research/work-items/RE-006-order-readers-19c5200/windows.json",
+      "relocations": null,
+      "boundary_basis": "Complete #115 orderbook reader FDE, CFI, LSDA and rustc 1.95.0 post-ThinLTO STT_FUNC with target-assisted ELF placement"
+    },
+    {
+      "component": "orderbook",
+      "target": "node115",
+      "start": 28038896,
+      "end": 28047679,
+      "id": "fam-a-order-1abd6f0",
+      "label": "<rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>>>::any_inner::<<fam_a_decode::book::OrderCore<_> as serde_core::de::Deserialize>::deserialize::__Visitor<fam (0x1abd6f0)",
+      "prior_candidate": {
+        "id": "fam-a-order-1abd6f0",
+        "label": "<rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>>>::any_inner::<<fam_a_decode::book::OrderCore<_> as serde_core::de::Deserialize>::deserialize::__Visitor<fam (0x1abd6f0)",
+        "component": "orderbook",
+        "target": "node115",
+        "start": 28038896,
+        "end": 28047679,
+        "target_body_sha256": "b3c1fd9f3307b80a86f70282cd113953505ad4d77699207a1cd49f608fc1e7e0",
+        "source": {
+          "path": "research/work-items/RE-008-fam-a-order-decoders/bodies.bin",
+          "encoding": "binary",
+          "offset": 38585,
+          "length": 8783,
+          "body_sha256": "6b03acbbf5c4952209c03bb81a52ccb44d890253678b98c515308740d5bba91a"
+        },
+        "source_kind": "first-party clean-room rebuild",
+        "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
+        "evidence": "research/work-items/RE-008-fam-a-order-decoders/census.json",
+        "relocations": {
+          "path": "research/work-items/RE-008-fam-a-order-decoders/census.json",
+          "pointer": [
+            "windows",
+            27,
+            "relocations"
+          ]
+        }
+      },
+      "target_body_sha256": "b3c1fd9f3307b80a86f70282cd113953505ad4d77699207a1cd49f608fc1e7e0",
+      "source": {
+        "path": "research/work-items/RE-006-order-readers-19c5200/bodies.bin",
+        "encoding": "binary",
+        "offset": 69842,
+        "body_sha256": "b3c1fd9f3307b80a86f70282cd113953505ad4d77699207a1cd49f608fc1e7e0"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "evidence": "research/work-items/RE-006-order-readers-19c5200/windows.json",
+      "relocations": null,
+      "boundary_basis": "Complete #115 orderbook reader FDE, CFI, LSDA and rustc 1.95.0 post-ThinLTO STT_FUNC with target-assisted ELF placement"
+    },
+    {
+      "component": "orderbook",
+      "target": "node115",
+      "start": 52839120,
+      "end": 52847903,
+      "id": "fam-a-order-32642d0",
+      "label": "<rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>>>::any_inner::<<fam_a_decode::book::OrderCore<_> as serde_core::de::Deserialize>::deserialize::__Visitor<fam (0x32642d0)",
+      "prior_candidate": {
+        "id": "fam-a-order-32642d0",
+        "label": "<rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>>>::any_inner::<<fam_a_decode::book::OrderCore<_> as serde_core::de::Deserialize>::deserialize::__Visitor<fam (0x32642d0)",
+        "component": "orderbook",
+        "target": "node115",
+        "start": 52839120,
+        "end": 52847903,
+        "target_body_sha256": "8232b9025fc6e4fcadd6d5a173c3dba90ce39faa0833ee3f71bb45bd037aaedd",
+        "source": {
+          "path": "research/work-items/RE-008-fam-a-order-decoders/bodies.bin",
+          "encoding": "binary",
+          "offset": 38585,
+          "length": 8783,
+          "body_sha256": "6b03acbbf5c4952209c03bb81a52ccb44d890253678b98c515308740d5bba91a"
+        },
+        "source_kind": "first-party clean-room rebuild",
+        "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
+        "evidence": "research/work-items/RE-008-fam-a-order-decoders/census.json",
+        "relocations": {
+          "path": "research/work-items/RE-008-fam-a-order-decoders/census.json",
+          "pointer": [
+            "windows",
+            81,
+            "relocations"
+          ]
+        }
+      },
+      "target_body_sha256": "8232b9025fc6e4fcadd6d5a173c3dba90ce39faa0833ee3f71bb45bd037aaedd",
+      "source": {
+        "path": "research/work-items/RE-006-order-readers-19c5200/bodies.bin",
+        "encoding": "binary",
+        "offset": 78625,
+        "body_sha256": "8232b9025fc6e4fcadd6d5a173c3dba90ce39faa0833ee3f71bb45bd037aaedd"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "evidence": "research/work-items/RE-006-order-readers-19c5200/windows.json",
+      "relocations": null,
+      "boundary_basis": "Complete #115 orderbook reader FDE, CFI, LSDA and rustc 1.95.0 post-ThinLTO STT_FUNC with target-assisted ELF placement"
+    },
+    {
+      "component": "orderbook",
+      "target": "node115",
+      "start": 53221744,
+      "end": 53230527,
+      "id": "fam-a-order-32c1970",
+      "label": "<rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>>>::any_inner::<<fam_a_decode::book::OrderCore<_> as serde_core::de::Deserialize>::deserialize::__Visitor<fam (0x32c1970)",
+      "prior_candidate": {
+        "id": "fam-a-order-32c1970",
+        "label": "<rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>>>::any_inner::<<fam_a_decode::book::OrderCore<_> as serde_core::de::Deserialize>::deserialize::__Visitor<fam (0x32c1970)",
+        "component": "orderbook",
+        "target": "node115",
+        "start": 53221744,
+        "end": 53230527,
+        "target_body_sha256": "d39ce961be8cf9dd78d3f89dd9e73976f76062418dab0c21dc67b3a25b1a610d",
+        "source": {
+          "path": "research/work-items/RE-008-fam-a-order-decoders/bodies.bin",
+          "encoding": "binary",
+          "offset": 38585,
+          "length": 8783,
+          "body_sha256": "6b03acbbf5c4952209c03bb81a52ccb44d890253678b98c515308740d5bba91a"
+        },
+        "source_kind": "first-party clean-room rebuild",
+        "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
+        "evidence": "research/work-items/RE-008-fam-a-order-decoders/census.json",
+        "relocations": {
+          "path": "research/work-items/RE-008-fam-a-order-decoders/census.json",
+          "pointer": [
+            "windows",
+            83,
+            "relocations"
+          ]
+        }
+      },
+      "target_body_sha256": "d39ce961be8cf9dd78d3f89dd9e73976f76062418dab0c21dc67b3a25b1a610d",
+      "source": {
+        "path": "research/work-items/RE-006-order-readers-19c5200/bodies.bin",
+        "encoding": "binary",
+        "offset": 87408,
+        "body_sha256": "d39ce961be8cf9dd78d3f89dd9e73976f76062418dab0c21dc67b3a25b1a610d"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "evidence": "research/work-items/RE-006-order-readers-19c5200/windows.json",
+      "relocations": null,
+      "boundary_basis": "Complete #115 orderbook reader FDE, CFI, LSDA and rustc 1.95.0 post-ThinLTO STT_FUNC with target-assisted ELF placement"
+    },
+    {
+      "component": "orderbook",
+      "target": "node115",
+      "start": 78069360,
+      "end": 78078143,
+      "id": "fam-a-order-4a73e70",
+      "label": "<rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>>>::any_inner::<<fam_a_decode::book::OrderCore<_> as serde_core::de::Deserialize>::deserialize::__Visitor<fam (0x4a73e70)",
+      "prior_candidate": {
+        "id": "fam-a-order-4a73e70",
+        "label": "<rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>>>::any_inner::<<fam_a_decode::book::OrderCore<_> as serde_core::de::Deserialize>::deserialize::__Visitor<fam (0x4a73e70)",
+        "component": "orderbook",
+        "target": "node115",
+        "start": 78069360,
+        "end": 78078143,
+        "target_body_sha256": "591cd43524ab5230bbdb6c2518feeaf00452babf506e54a4db1361d9d517f585",
+        "source": {
+          "path": "research/work-items/RE-008-fam-a-order-decoders/bodies.bin",
+          "encoding": "binary",
+          "offset": 38585,
+          "length": 8783,
+          "body_sha256": "6b03acbbf5c4952209c03bb81a52ccb44d890253678b98c515308740d5bba91a"
+        },
+        "source_kind": "first-party clean-room rebuild",
+        "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
+        "evidence": "research/work-items/RE-008-fam-a-order-decoders/census.json",
+        "relocations": {
+          "path": "research/work-items/RE-008-fam-a-order-decoders/census.json",
+          "pointer": [
+            "windows",
+            137,
+            "relocations"
+          ]
+        }
+      },
+      "target_body_sha256": "591cd43524ab5230bbdb6c2518feeaf00452babf506e54a4db1361d9d517f585",
+      "source": {
+        "path": "research/work-items/RE-006-order-readers-19c5200/bodies.bin",
+        "encoding": "binary",
+        "offset": 96191,
+        "body_sha256": "591cd43524ab5230bbdb6c2518feeaf00452babf506e54a4db1361d9d517f585"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "evidence": "research/work-items/RE-006-order-readers-19c5200/windows.json",
+      "relocations": null,
+      "boundary_basis": "Complete #115 orderbook reader FDE, CFI, LSDA and rustc 1.95.0 post-ThinLTO STT_FUNC with target-assisted ELF placement"
+    },
+    {
+      "component": "orderbook",
+      "target": "node115",
+      "start": 78964608,
+      "end": 78973391,
+      "id": "fam-a-order-4b4e780",
+      "label": "<rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>>>::any_inner::<<fam_a_decode::book::OrderCore<_> as serde_core::de::Deserialize>::deserialize::__Visitor<fam (0x4b4e780)",
+      "prior_candidate": {
+        "id": "fam-a-order-4b4e780",
+        "label": "<rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>>>::any_inner::<<fam_a_decode::book::OrderCore<_> as serde_core::de::Deserialize>::deserialize::__Visitor<fam (0x4b4e780)",
+        "component": "orderbook",
+        "target": "node115",
+        "start": 78964608,
+        "end": 78973391,
+        "target_body_sha256": "ae23745c6d1e4a146f465d0ac6ae3ff05165e445fa860eed45f467d05512358e",
+        "source": {
+          "path": "research/work-items/RE-008-fam-a-order-decoders/bodies.bin",
+          "encoding": "binary",
+          "offset": 38585,
+          "length": 8783,
+          "body_sha256": "6b03acbbf5c4952209c03bb81a52ccb44d890253678b98c515308740d5bba91a"
+        },
+        "source_kind": "first-party clean-room rebuild",
+        "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
+        "evidence": "research/work-items/RE-008-fam-a-order-decoders/census.json",
+        "relocations": {
+          "path": "research/work-items/RE-008-fam-a-order-decoders/census.json",
+          "pointer": [
+            "windows",
+            139,
+            "relocations"
+          ]
+        }
+      },
+      "target_body_sha256": "ae23745c6d1e4a146f465d0ac6ae3ff05165e445fa860eed45f467d05512358e",
+      "source": {
+        "path": "research/work-items/RE-006-order-readers-19c5200/bodies.bin",
+        "encoding": "binary",
+        "offset": 104974,
+        "body_sha256": "ae23745c6d1e4a146f465d0ac6ae3ff05165e445fa860eed45f467d05512358e"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "evidence": "research/work-items/RE-006-order-readers-19c5200/windows.json",
+      "relocations": null,
+      "boundary_basis": "Complete #115 orderbook reader FDE, CFI, LSDA and rustc 1.95.0 post-ThinLTO STT_FUNC with target-assisted ELF placement"
+    },
+    {
+      "component": "orderbook",
+      "target": "node115",
+      "start": 28718192,
+      "end": 28726923,
+      "id": "fam-a-order-1b63470",
+      "label": "<rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>>>::any_inner::<<fam_a_decode::book::BookOrder<_> as serde_core::de::Deserialize>::deserialize::__Visitor<fam (0x1b63470)",
+      "prior_candidate": {
+        "id": "fam-a-order-1b63470",
+        "label": "<rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>>>::any_inner::<<fam_a_decode::book::BookOrder<_> as serde_core::de::Deserialize>::deserialize::__Visitor<fam (0x1b63470)",
+        "component": "orderbook",
+        "target": "node115",
+        "start": 28718192,
+        "end": 28726923,
+        "target_body_sha256": "c51109f00c6a091f722ff5d4ee7ccd58cfe3327c2c607757ff7839c880147842",
+        "source": {
+          "path": "research/work-items/RE-008-fam-a-order-decoders/bodies.bin",
+          "encoding": "binary",
+          "offset": 52273,
+          "length": 8731,
+          "body_sha256": "6599c5dba9238f1b7051690931bfe34772fe1cebeb78e8392fbf7038df68408e"
+        },
+        "source_kind": "first-party clean-room rebuild",
+        "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
+        "evidence": "research/work-items/RE-008-fam-a-order-decoders/census.json",
+        "relocations": {
+          "path": "research/work-items/RE-008-fam-a-order-decoders/census.json",
+          "pointer": [
+            "windows",
+            28,
+            "relocations"
+          ]
+        }
+      },
+      "target_body_sha256": "c51109f00c6a091f722ff5d4ee7ccd58cfe3327c2c607757ff7839c880147842",
+      "source": {
+        "path": "research/work-items/RE-006-order-readers-19c5200/bodies.bin",
+        "encoding": "binary",
+        "offset": 113757,
+        "body_sha256": "c51109f00c6a091f722ff5d4ee7ccd58cfe3327c2c607757ff7839c880147842"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "evidence": "research/work-items/RE-006-order-readers-19c5200/windows.json",
+      "relocations": null,
+      "boundary_basis": "Complete #115 orderbook reader FDE, CFI, LSDA and rustc 1.95.0 post-ThinLTO STT_FUNC with target-assisted ELF placement"
+    },
+    {
+      "component": "orderbook",
+      "target": "node115",
+      "start": 29470352,
+      "end": 29479083,
+      "id": "fam-a-order-1c1ae90",
+      "label": "<rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>>>::any_inner::<<fam_a_decode::book::BookOrder<_> as serde_core::de::Deserialize>::deserialize::__Visitor<fam (0x1c1ae90)",
+      "prior_candidate": {
+        "id": "fam-a-order-1c1ae90",
+        "label": "<rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>>>::any_inner::<<fam_a_decode::book::BookOrder<_> as serde_core::de::Deserialize>::deserialize::__Visitor<fam (0x1c1ae90)",
+        "component": "orderbook",
+        "target": "node115",
+        "start": 29470352,
+        "end": 29479083,
+        "target_body_sha256": "68a5714b1e494c29e0a53e4cc7bff5a9585d62cb34024b86379385edcbd01374",
+        "source": {
+          "path": "research/work-items/RE-008-fam-a-order-decoders/bodies.bin",
+          "encoding": "binary",
+          "offset": 52273,
+          "length": 8731,
+          "body_sha256": "6599c5dba9238f1b7051690931bfe34772fe1cebeb78e8392fbf7038df68408e"
+        },
+        "source_kind": "first-party clean-room rebuild",
+        "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
+        "evidence": "research/work-items/RE-008-fam-a-order-decoders/census.json",
+        "relocations": {
+          "path": "research/work-items/RE-008-fam-a-order-decoders/census.json",
+          "pointer": [
+            "windows",
+            31,
+            "relocations"
+          ]
+        }
+      },
+      "target_body_sha256": "68a5714b1e494c29e0a53e4cc7bff5a9585d62cb34024b86379385edcbd01374",
+      "source": {
+        "path": "research/work-items/RE-006-order-readers-19c5200/bodies.bin",
+        "encoding": "binary",
+        "offset": 122488,
+        "body_sha256": "68a5714b1e494c29e0a53e4cc7bff5a9585d62cb34024b86379385edcbd01374"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "evidence": "research/work-items/RE-006-order-readers-19c5200/windows.json",
+      "relocations": null,
+      "boundary_basis": "Complete #115 orderbook reader FDE, CFI, LSDA and rustc 1.95.0 post-ThinLTO STT_FUNC with target-assisted ELF placement"
+    },
+    {
+      "component": "orderbook",
+      "target": "node115",
+      "start": 51973440,
+      "end": 51982171,
+      "id": "fam-a-order-3190d40",
+      "label": "<rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>>>::any_inner::<<fam_a_decode::book::BookOrder<_> as serde_core::de::Deserialize>::deserialize::__Visitor<fam (0x3190d40)",
+      "prior_candidate": {
+        "id": "fam-a-order-3190d40",
+        "label": "<rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>>>::any_inner::<<fam_a_decode::book::BookOrder<_> as serde_core::de::Deserialize>::deserialize::__Visitor<fam (0x3190d40)",
+        "component": "orderbook",
+        "target": "node115",
+        "start": 51973440,
+        "end": 51982171,
+        "target_body_sha256": "555d6333cfd84972780662443ff0d2eba5f27230c4289ffe71da2e67de4347e8",
+        "source": {
+          "path": "research/work-items/RE-008-fam-a-order-decoders/bodies.bin",
+          "encoding": "binary",
+          "offset": 52273,
+          "length": 8731,
+          "body_sha256": "6599c5dba9238f1b7051690931bfe34772fe1cebeb78e8392fbf7038df68408e"
+        },
+        "source_kind": "first-party clean-room rebuild",
+        "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
+        "evidence": "research/work-items/RE-008-fam-a-order-decoders/census.json",
+        "relocations": {
+          "path": "research/work-items/RE-008-fam-a-order-decoders/census.json",
+          "pointer": [
+            "windows",
+            77,
+            "relocations"
+          ]
+        }
+      },
+      "target_body_sha256": "555d6333cfd84972780662443ff0d2eba5f27230c4289ffe71da2e67de4347e8",
+      "source": {
+        "path": "research/work-items/RE-006-order-readers-19c5200/bodies.bin",
+        "encoding": "binary",
+        "offset": 131219,
+        "body_sha256": "555d6333cfd84972780662443ff0d2eba5f27230c4289ffe71da2e67de4347e8"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "evidence": "research/work-items/RE-006-order-readers-19c5200/windows.json",
+      "relocations": null,
+      "boundary_basis": "Complete #115 orderbook reader FDE, CFI, LSDA and rustc 1.95.0 post-ThinLTO STT_FUNC with target-assisted ELF placement"
+    },
+    {
+      "component": "orderbook",
+      "target": "node115",
+      "start": 52587120,
+      "end": 52595851,
+      "id": "fam-a-order-3226a70",
+      "label": "<rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>>>::any_inner::<<fam_a_decode::book::BookOrder<_> as serde_core::de::Deserialize>::deserialize::__Visitor<fam (0x3226a70)",
+      "prior_candidate": {
+        "id": "fam-a-order-3226a70",
+        "label": "<rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>>>::any_inner::<<fam_a_decode::book::BookOrder<_> as serde_core::de::Deserialize>::deserialize::__Visitor<fam (0x3226a70)",
+        "component": "orderbook",
+        "target": "node115",
+        "start": 52587120,
+        "end": 52595851,
+        "target_body_sha256": "d27c67ab5c77f28e8c0c936c69aebca61c61ad592a6751d4e29e7b2d9a3a4ce0",
+        "source": {
+          "path": "research/work-items/RE-008-fam-a-order-decoders/bodies.bin",
+          "encoding": "binary",
+          "offset": 52273,
+          "length": 8731,
+          "body_sha256": "6599c5dba9238f1b7051690931bfe34772fe1cebeb78e8392fbf7038df68408e"
+        },
+        "source_kind": "first-party clean-room rebuild",
+        "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
+        "evidence": "research/work-items/RE-008-fam-a-order-decoders/census.json",
+        "relocations": {
+          "path": "research/work-items/RE-008-fam-a-order-decoders/census.json",
+          "pointer": [
+            "windows",
+            79,
+            "relocations"
+          ]
+        }
+      },
+      "target_body_sha256": "d27c67ab5c77f28e8c0c936c69aebca61c61ad592a6751d4e29e7b2d9a3a4ce0",
+      "source": {
+        "path": "research/work-items/RE-006-order-readers-19c5200/bodies.bin",
+        "encoding": "binary",
+        "offset": 139950,
+        "body_sha256": "d27c67ab5c77f28e8c0c936c69aebca61c61ad592a6751d4e29e7b2d9a3a4ce0"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "evidence": "research/work-items/RE-006-order-readers-19c5200/windows.json",
+      "relocations": null,
+      "boundary_basis": "Complete #115 orderbook reader FDE, CFI, LSDA and rustc 1.95.0 post-ThinLTO STT_FUNC with target-assisted ELF placement"
+    },
+    {
+      "component": "orderbook",
+      "target": "node115",
+      "start": 76742128,
+      "end": 76750859,
+      "id": "fam-a-order-492fdf0",
+      "label": "<rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>>>::any_inner::<<fam_a_decode::book::BookOrder<_> as serde_core::de::Deserialize>::deserialize::__Visitor<fam (0x492fdf0)",
+      "prior_candidate": {
+        "id": "fam-a-order-492fdf0",
+        "label": "<rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>>>::any_inner::<<fam_a_decode::book::BookOrder<_> as serde_core::de::Deserialize>::deserialize::__Visitor<fam (0x492fdf0)",
+        "component": "orderbook",
+        "target": "node115",
+        "start": 76742128,
+        "end": 76750859,
+        "target_body_sha256": "608fcfa91bea51bd4bd2d895fcc4346431ee26accb6dca388e5b28e9f1d61b5a",
+        "source": {
+          "path": "research/work-items/RE-008-fam-a-order-decoders/bodies.bin",
+          "encoding": "binary",
+          "offset": 52273,
+          "length": 8731,
+          "body_sha256": "6599c5dba9238f1b7051690931bfe34772fe1cebeb78e8392fbf7038df68408e"
+        },
+        "source_kind": "first-party clean-room rebuild",
+        "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
+        "evidence": "research/work-items/RE-008-fam-a-order-decoders/census.json",
+        "relocations": {
+          "path": "research/work-items/RE-008-fam-a-order-decoders/census.json",
+          "pointer": [
+            "windows",
+            133,
+            "relocations"
+          ]
+        }
+      },
+      "target_body_sha256": "608fcfa91bea51bd4bd2d895fcc4346431ee26accb6dca388e5b28e9f1d61b5a",
+      "source": {
+        "path": "research/work-items/RE-006-order-readers-19c5200/bodies.bin",
+        "encoding": "binary",
+        "offset": 148681,
+        "body_sha256": "608fcfa91bea51bd4bd2d895fcc4346431ee26accb6dca388e5b28e9f1d61b5a"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "evidence": "research/work-items/RE-006-order-readers-19c5200/windows.json",
+      "relocations": null,
+      "boundary_basis": "Complete #115 orderbook reader FDE, CFI, LSDA and rustc 1.95.0 post-ThinLTO STT_FUNC with target-assisted ELF placement"
+    },
+    {
+      "component": "orderbook",
+      "target": "node115",
+      "start": 79766416,
+      "end": 79775147,
+      "id": "fam-a-order-4c12390",
+      "label": "<rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>>>::any_inner::<<fam_a_decode::book::BookOrder<_> as serde_core::de::Deserialize>::deserialize::__Visitor<fam (0x4c12390)",
+      "prior_candidate": {
+        "id": "fam-a-order-4c12390",
+        "label": "<rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>>>::any_inner::<<fam_a_decode::book::BookOrder<_> as serde_core::de::Deserialize>::deserialize::__Visitor<fam (0x4c12390)",
+        "component": "orderbook",
+        "target": "node115",
+        "start": 79766416,
+        "end": 79775147,
+        "target_body_sha256": "5398b961eafa13b3b2c4fa9ed1ebeebf90f7e738231e0d81766ab8b39834bd8c",
+        "source": {
+          "path": "research/work-items/RE-008-fam-a-order-decoders/bodies.bin",
+          "encoding": "binary",
+          "offset": 52273,
+          "length": 8731,
+          "body_sha256": "6599c5dba9238f1b7051690931bfe34772fe1cebeb78e8392fbf7038df68408e"
+        },
+        "source_kind": "first-party clean-room rebuild",
+        "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
+        "evidence": "research/work-items/RE-008-fam-a-order-decoders/census.json",
+        "relocations": {
+          "path": "research/work-items/RE-008-fam-a-order-decoders/census.json",
+          "pointer": [
+            "windows",
+            144,
+            "relocations"
+          ]
+        }
+      },
+      "target_body_sha256": "5398b961eafa13b3b2c4fa9ed1ebeebf90f7e738231e0d81766ab8b39834bd8c",
+      "source": {
+        "path": "research/work-items/RE-006-order-readers-19c5200/bodies.bin",
+        "encoding": "binary",
+        "offset": 157412,
+        "body_sha256": "5398b961eafa13b3b2c4fa9ed1ebeebf90f7e738231e0d81766ab8b39834bd8c"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "evidence": "research/work-items/RE-006-order-readers-19c5200/windows.json",
+      "relocations": null,
+      "boundary_basis": "Complete #115 orderbook reader FDE, CFI, LSDA and rustc 1.95.0 post-ThinLTO STT_FUNC with target-assisted ELF placement"
+    },
+    {
+      "component": "orderbook",
+      "target": "node115",
+      "start": 26769840,
+      "end": 26775931,
+      "id": "fam-a-order-19879b0",
+      "label": "<rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>>>::any_inner::<<fam_a_decode::book::TrailingStopOrder<_> as serde_core::de::Deserialize>::deserialize::__Vis (0x19879b0)",
+      "prior_candidate": {
+        "id": "fam-a-order-19879b0",
+        "label": "<rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>>>::any_inner::<<fam_a_decode::book::TrailingStopOrder<_> as serde_core::de::Deserialize>::deserialize::__Vis (0x19879b0)",
+        "component": "orderbook",
+        "target": "node115",
+        "start": 26769840,
+        "end": 26775931,
+        "target_body_sha256": "6308535e47f6d8e1f7f03c71db53bf7f398085337cb3953f1d3927b3ad142dc7",
+        "source": {
+          "path": "research/work-items/RE-008-fam-a-order-decoders/bodies.bin",
+          "encoding": "binary",
+          "offset": 27065,
+          "length": 6091,
+          "body_sha256": "e638948dc232a38dc9745665adba0e0948d9279cfd6e4c58743313c04c01ecca"
+        },
+        "source_kind": "first-party clean-room rebuild",
+        "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
+        "evidence": "research/work-items/RE-008-fam-a-order-decoders/census.json",
+        "relocations": {
+          "path": "research/work-items/RE-008-fam-a-order-decoders/census.json",
+          "pointer": [
+            "windows",
+            22,
+            "relocations"
+          ]
+        }
+      },
+      "target_body_sha256": "6308535e47f6d8e1f7f03c71db53bf7f398085337cb3953f1d3927b3ad142dc7",
+      "source": {
+        "path": "research/work-items/RE-006-order-readers-19c5200/bodies.bin",
+        "encoding": "binary",
+        "offset": 166143,
+        "body_sha256": "6308535e47f6d8e1f7f03c71db53bf7f398085337cb3953f1d3927b3ad142dc7"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "evidence": "research/work-items/RE-006-order-readers-19c5200/windows.json",
+      "relocations": null,
+      "boundary_basis": "Complete #115 orderbook reader FDE, CFI, LSDA and rustc 1.95.0 post-ThinLTO STT_FUNC with target-assisted ELF placement"
+    },
+    {
+      "component": "orderbook",
+      "target": "node115",
+      "start": 29227744,
+      "end": 29233835,
+      "id": "fam-a-order-1bdfae0",
+      "label": "<rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>>>::any_inner::<<fam_a_decode::book::TrailingStopOrder<_> as serde_core::de::Deserialize>::deserialize::__Vis (0x1bdfae0)",
+      "prior_candidate": {
+        "id": "fam-a-order-1bdfae0",
+        "label": "<rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>>>::any_inner::<<fam_a_decode::book::TrailingStopOrder<_> as serde_core::de::Deserialize>::deserialize::__Vis (0x1bdfae0)",
+        "component": "orderbook",
+        "target": "node115",
+        "start": 29227744,
+        "end": 29233835,
+        "target_body_sha256": "492d478f3352a0f43ebee2c6992ecaad1d0598e301ce5e17094952018075118a",
+        "source": {
+          "path": "research/work-items/RE-008-fam-a-order-decoders/bodies.bin",
+          "encoding": "binary",
+          "offset": 27065,
+          "length": 6091,
+          "body_sha256": "e638948dc232a38dc9745665adba0e0948d9279cfd6e4c58743313c04c01ecca"
+        },
+        "source_kind": "first-party clean-room rebuild",
+        "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
+        "evidence": "research/work-items/RE-008-fam-a-order-decoders/census.json",
+        "relocations": {
+          "path": "research/work-items/RE-008-fam-a-order-decoders/census.json",
+          "pointer": [
+            "windows",
+            30,
+            "relocations"
+          ]
+        }
+      },
+      "target_body_sha256": "492d478f3352a0f43ebee2c6992ecaad1d0598e301ce5e17094952018075118a",
+      "source": {
+        "path": "research/work-items/RE-006-order-readers-19c5200/bodies.bin",
+        "encoding": "binary",
+        "offset": 172234,
+        "body_sha256": "492d478f3352a0f43ebee2c6992ecaad1d0598e301ce5e17094952018075118a"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "evidence": "research/work-items/RE-006-order-readers-19c5200/windows.json",
+      "relocations": null,
+      "boundary_basis": "Complete #115 orderbook reader FDE, CFI, LSDA and rustc 1.95.0 post-ThinLTO STT_FUNC with target-assisted ELF placement"
+    },
+    {
+      "component": "orderbook",
+      "target": "node115",
+      "start": 50634768,
+      "end": 50640859,
+      "id": "fam-a-order-304a010",
+      "label": "<rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>>>::any_inner::<<fam_a_decode::book::TrailingStopOrder<_> as serde_core::de::Deserialize>::deserialize::__Vis (0x304a010)",
+      "prior_candidate": {
+        "id": "fam-a-order-304a010",
+        "label": "<rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>>>::any_inner::<<fam_a_decode::book::TrailingStopOrder<_> as serde_core::de::Deserialize>::deserialize::__Vis (0x304a010)",
+        "component": "orderbook",
+        "target": "node115",
+        "start": 50634768,
+        "end": 50640859,
+        "target_body_sha256": "4e535a23281df86bef1600292850af51c55c784e70a24568eebf951e5e967c17",
+        "source": {
+          "path": "research/work-items/RE-008-fam-a-order-decoders/bodies.bin",
+          "encoding": "binary",
+          "offset": 27065,
+          "length": 6091,
+          "body_sha256": "e638948dc232a38dc9745665adba0e0948d9279cfd6e4c58743313c04c01ecca"
+        },
+        "source_kind": "first-party clean-room rebuild",
+        "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
+        "evidence": "research/work-items/RE-008-fam-a-order-decoders/census.json",
+        "relocations": {
+          "path": "research/work-items/RE-008-fam-a-order-decoders/census.json",
+          "pointer": [
+            "windows",
+            74,
+            "relocations"
+          ]
+        }
+      },
+      "target_body_sha256": "4e535a23281df86bef1600292850af51c55c784e70a24568eebf951e5e967c17",
+      "source": {
+        "path": "research/work-items/RE-006-order-readers-19c5200/bodies.bin",
+        "encoding": "binary",
+        "offset": 178325,
+        "body_sha256": "4e535a23281df86bef1600292850af51c55c784e70a24568eebf951e5e967c17"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "evidence": "research/work-items/RE-006-order-readers-19c5200/windows.json",
+      "relocations": null,
+      "boundary_basis": "Complete #115 orderbook reader FDE, CFI, LSDA and rustc 1.95.0 post-ThinLTO STT_FUNC with target-assisted ELF placement"
+    },
+    {
+      "component": "orderbook",
+      "target": "node115",
+      "start": 51157472,
+      "end": 51163563,
+      "id": "fam-a-order-30c99e0",
+      "label": "<rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>>>::any_inner::<<fam_a_decode::book::TrailingStopOrder<_> as serde_core::de::Deserialize>::deserialize::__Vis (0x30c99e0)",
+      "prior_candidate": {
+        "id": "fam-a-order-30c99e0",
+        "label": "<rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>>>::any_inner::<<fam_a_decode::book::TrailingStopOrder<_> as serde_core::de::Deserialize>::deserialize::__Vis (0x30c99e0)",
+        "component": "orderbook",
+        "target": "node115",
+        "start": 51157472,
+        "end": 51163563,
+        "target_body_sha256": "c9a8c2ce13df8ba629b45459ff79bda68647eb168ac33720f2f16f8dae0463f5",
+        "source": {
+          "path": "research/work-items/RE-008-fam-a-order-decoders/bodies.bin",
+          "encoding": "binary",
+          "offset": 27065,
+          "length": 6091,
+          "body_sha256": "e638948dc232a38dc9745665adba0e0948d9279cfd6e4c58743313c04c01ecca"
+        },
+        "source_kind": "first-party clean-room rebuild",
+        "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
+        "evidence": "research/work-items/RE-008-fam-a-order-decoders/census.json",
+        "relocations": {
+          "path": "research/work-items/RE-008-fam-a-order-decoders/census.json",
+          "pointer": [
+            "windows",
+            76,
+            "relocations"
+          ]
+        }
+      },
+      "target_body_sha256": "c9a8c2ce13df8ba629b45459ff79bda68647eb168ac33720f2f16f8dae0463f5",
+      "source": {
+        "path": "research/work-items/RE-006-order-readers-19c5200/bodies.bin",
+        "encoding": "binary",
+        "offset": 184416,
+        "body_sha256": "c9a8c2ce13df8ba629b45459ff79bda68647eb168ac33720f2f16f8dae0463f5"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "evidence": "research/work-items/RE-006-order-readers-19c5200/windows.json",
+      "relocations": null,
+      "boundary_basis": "Complete #115 orderbook reader FDE, CFI, LSDA and rustc 1.95.0 post-ThinLTO STT_FUNC with target-assisted ELF placement"
+    },
+    {
+      "component": "orderbook",
+      "target": "node115",
+      "start": 79213248,
+      "end": 79219339,
+      "id": "fam-a-order-4b8b2c0",
+      "label": "<rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>>>::any_inner::<<fam_a_decode::book::TrailingStopOrder<_> as serde_core::de::Deserialize>::deserialize::__Vis (0x4b8b2c0)",
+      "prior_candidate": {
+        "id": "fam-a-order-4b8b2c0",
+        "label": "<rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>>>::any_inner::<<fam_a_decode::book::TrailingStopOrder<_> as serde_core::de::Deserialize>::deserialize::__Vis (0x4b8b2c0)",
+        "component": "orderbook",
+        "target": "node115",
+        "start": 79213248,
+        "end": 79219339,
+        "target_body_sha256": "75bc9b1948487909adf89134eee67d83aa3227dd07a7ec64f5bde1f1f5a4a205",
+        "source": {
+          "path": "research/work-items/RE-008-fam-a-order-decoders/bodies.bin",
+          "encoding": "binary",
+          "offset": 27065,
+          "length": 6091,
+          "body_sha256": "e638948dc232a38dc9745665adba0e0948d9279cfd6e4c58743313c04c01ecca"
+        },
+        "source_kind": "first-party clean-room rebuild",
+        "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
+        "evidence": "research/work-items/RE-008-fam-a-order-decoders/census.json",
+        "relocations": {
+          "path": "research/work-items/RE-008-fam-a-order-decoders/census.json",
+          "pointer": [
+            "windows",
+            141,
+            "relocations"
+          ]
+        }
+      },
+      "target_body_sha256": "75bc9b1948487909adf89134eee67d83aa3227dd07a7ec64f5bde1f1f5a4a205",
+      "source": {
+        "path": "research/work-items/RE-006-order-readers-19c5200/bodies.bin",
+        "encoding": "binary",
+        "offset": 190507,
+        "body_sha256": "75bc9b1948487909adf89134eee67d83aa3227dd07a7ec64f5bde1f1f5a4a205"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "evidence": "research/work-items/RE-006-order-readers-19c5200/windows.json",
+      "relocations": null,
+      "boundary_basis": "Complete #115 orderbook reader FDE, CFI, LSDA and rustc 1.95.0 post-ThinLTO STT_FUNC with target-assisted ELF placement"
+    },
+    {
+      "component": "orderbook",
+      "target": "node115",
+      "start": 79415712,
+      "end": 79421803,
+      "id": "fam-a-order-4bbc9a0",
+      "label": "<rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>>>::any_inner::<<fam_a_decode::book::TrailingStopOrder<_> as serde_core::de::Deserialize>::deserialize::__Vis (0x4bbc9a0)",
+      "prior_candidate": {
+        "id": "fam-a-order-4bbc9a0",
+        "label": "<rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>>>::any_inner::<<fam_a_decode::book::TrailingStopOrder<_> as serde_core::de::Deserialize>::deserialize::__Vis (0x4bbc9a0)",
+        "component": "orderbook",
+        "target": "node115",
+        "start": 79415712,
+        "end": 79421803,
+        "target_body_sha256": "3c011c6f012e067850bd49d5132776087ad31661df79aa78d1ce8c493e8f4f1d",
+        "source": {
+          "path": "research/work-items/RE-008-fam-a-order-decoders/bodies.bin",
+          "encoding": "binary",
+          "offset": 27065,
+          "length": 6091,
+          "body_sha256": "e638948dc232a38dc9745665adba0e0948d9279cfd6e4c58743313c04c01ecca"
+        },
+        "source_kind": "first-party clean-room rebuild",
+        "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
+        "evidence": "research/work-items/RE-008-fam-a-order-decoders/census.json",
+        "relocations": {
+          "path": "research/work-items/RE-008-fam-a-order-decoders/census.json",
+          "pointer": [
+            "windows",
+            142,
+            "relocations"
+          ]
+        }
+      },
+      "target_body_sha256": "3c011c6f012e067850bd49d5132776087ad31661df79aa78d1ce8c493e8f4f1d",
+      "source": {
+        "path": "research/work-items/RE-006-order-readers-19c5200/bodies.bin",
+        "encoding": "binary",
+        "offset": 196598,
+        "body_sha256": "3c011c6f012e067850bd49d5132776087ad31661df79aa78d1ce8c493e8f4f1d"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "evidence": "research/work-items/RE-006-order-readers-19c5200/windows.json",
+      "relocations": null,
+      "boundary_basis": "Complete #115 orderbook reader FDE, CFI, LSDA and rustc 1.95.0 post-ThinLTO STT_FUNC with target-assisted ELF placement"
+    },
+    {
+      "component": "orderbook",
+      "target": "node115",
+      "start": 25487328,
+      "end": 25488243,
+      "id": "fam-a-order-184e7e0",
+      "label": "<<fam_a_decode::book::TrailingStopOrder<_> as serde_core::de::Deserialize>::deserialize::__Visitor<fam_a_decode::book::PerpMarket> as serde_core::de::Visitor>::visit_seq::<serde_co (0x184e7e0)",
+      "prior_candidate": {
+        "id": "fam-a-order-184e7e0",
+        "label": "<<fam_a_decode::book::TrailingStopOrder<_> as serde_core::de::Deserialize>::deserialize::__Visitor<fam_a_decode::book::PerpMarket> as serde_core::de::Visitor>::visit_seq::<serde_co (0x184e7e0)",
+        "component": "orderbook",
+        "target": "node115",
+        "start": 25487328,
+        "end": 25488243,
+        "target_body_sha256": "ddf68fb44ca206153d592b0080d475bdfc98bdd6e42697533174252d9ba054fd",
+        "source": {
+          "path": "research/work-items/RE-008-fam-a-order-decoders/bodies.bin",
+          "encoding": "binary",
+          "offset": 8549,
+          "length": 915,
+          "body_sha256": "69e4dc3e6584987058d84a5dea5e7eff37756263f7f05f4322c6fee753c986f6"
+        },
+        "source_kind": "first-party clean-room rebuild",
+        "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
+        "evidence": "research/work-items/RE-008-fam-a-order-decoders/census.json",
+        "relocations": {
+          "path": "research/work-items/RE-008-fam-a-order-decoders/census.json",
+          "pointer": [
+            "windows",
+            15,
+            "relocations"
+          ]
+        }
+      },
+      "target_body_sha256": "ddf68fb44ca206153d592b0080d475bdfc98bdd6e42697533174252d9ba054fd",
+      "source": {
+        "path": "research/work-items/RE-006-order-readers-19c5200/bodies.bin",
+        "encoding": "binary",
+        "offset": 202689,
+        "body_sha256": "ddf68fb44ca206153d592b0080d475bdfc98bdd6e42697533174252d9ba054fd"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "evidence": "research/work-items/RE-006-order-readers-19c5200/windows.json",
+      "relocations": null,
+      "boundary_basis": "Complete #115 orderbook reader FDE, CFI, LSDA and rustc 1.95.0 post-ThinLTO STT_FUNC with target-assisted ELF placement"
+    },
+    {
+      "component": "orderbook",
+      "target": "node115",
+      "start": 25488256,
+      "end": 25489171,
+      "id": "fam-a-order-184eb80",
+      "label": "<<fam_a_decode::book::TrailingStopOrder<_> as serde_core::de::Deserialize>::deserialize::__Visitor<fam_a_decode::book::PerpMarket> as serde_core::de::Visitor>::visit_seq::<serde_co (0x184eb80)",
+      "prior_candidate": {
+        "id": "fam-a-order-184eb80",
+        "label": "<<fam_a_decode::book::TrailingStopOrder<_> as serde_core::de::Deserialize>::deserialize::__Visitor<fam_a_decode::book::PerpMarket> as serde_core::de::Visitor>::visit_seq::<serde_co (0x184eb80)",
+        "component": "orderbook",
+        "target": "node115",
+        "start": 25488256,
+        "end": 25489171,
+        "target_body_sha256": "b91048eb39f59e3f3204efbc9f7ad72fb17ec449923c11566f7c19366ad58262",
+        "source": {
+          "path": "research/work-items/RE-008-fam-a-order-decoders/bodies.bin",
+          "encoding": "binary",
+          "offset": 8549,
+          "length": 915,
+          "body_sha256": "69e4dc3e6584987058d84a5dea5e7eff37756263f7f05f4322c6fee753c986f6"
+        },
+        "source_kind": "first-party clean-room rebuild",
+        "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
+        "evidence": "research/work-items/RE-008-fam-a-order-decoders/census.json",
+        "relocations": {
+          "path": "research/work-items/RE-008-fam-a-order-decoders/census.json",
+          "pointer": [
+            "windows",
+            16,
+            "relocations"
+          ]
+        }
+      },
+      "target_body_sha256": "b91048eb39f59e3f3204efbc9f7ad72fb17ec449923c11566f7c19366ad58262",
+      "source": {
+        "path": "research/work-items/RE-006-order-readers-19c5200/bodies.bin",
+        "encoding": "binary",
+        "offset": 203604,
+        "body_sha256": "b91048eb39f59e3f3204efbc9f7ad72fb17ec449923c11566f7c19366ad58262"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "evidence": "research/work-items/RE-006-order-readers-19c5200/windows.json",
+      "relocations": null,
+      "boundary_basis": "Complete #115 orderbook reader FDE, CFI, LSDA and rustc 1.95.0 post-ThinLTO STT_FUNC with target-assisted ELF placement"
+    },
+    {
+      "component": "orderbook",
+      "target": "node115",
+      "start": 50156720,
+      "end": 50157635,
+      "id": "fam-a-order-2fd54b0",
+      "label": "<<fam_a_decode::book::TrailingStopOrder<_> as serde_core::de::Deserialize>::deserialize::__Visitor<fam_a_decode::book::PerpMarket> as serde_core::de::Visitor>::visit_seq::<serde_co (0x2fd54b0)",
+      "prior_candidate": {
+        "id": "fam-a-order-2fd54b0",
+        "label": "<<fam_a_decode::book::TrailingStopOrder<_> as serde_core::de::Deserialize>::deserialize::__Visitor<fam_a_decode::book::PerpMarket> as serde_core::de::Visitor>::visit_seq::<serde_co (0x2fd54b0)",
+        "component": "orderbook",
+        "target": "node115",
+        "start": 50156720,
+        "end": 50157635,
+        "target_body_sha256": "22a0ab5de7e72b437e8c96e38302a89327fa1d5dd18f4bd3b99f36582e1ac5bd",
+        "source": {
+          "path": "research/work-items/RE-008-fam-a-order-decoders/bodies.bin",
+          "encoding": "binary",
+          "offset": 8549,
+          "length": 915,
+          "body_sha256": "69e4dc3e6584987058d84a5dea5e7eff37756263f7f05f4322c6fee753c986f6"
+        },
+        "source_kind": "first-party clean-room rebuild",
+        "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
+        "evidence": "research/work-items/RE-008-fam-a-order-decoders/census.json",
+        "relocations": {
+          "path": "research/work-items/RE-008-fam-a-order-decoders/census.json",
+          "pointer": [
+            "windows",
+            70,
+            "relocations"
+          ]
+        }
+      },
+      "target_body_sha256": "22a0ab5de7e72b437e8c96e38302a89327fa1d5dd18f4bd3b99f36582e1ac5bd",
+      "source": {
+        "path": "research/work-items/RE-006-order-readers-19c5200/bodies.bin",
+        "encoding": "binary",
+        "offset": 204519,
+        "body_sha256": "22a0ab5de7e72b437e8c96e38302a89327fa1d5dd18f4bd3b99f36582e1ac5bd"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "evidence": "research/work-items/RE-006-order-readers-19c5200/windows.json",
+      "relocations": null,
+      "boundary_basis": "Complete #115 orderbook reader FDE, CFI, LSDA and rustc 1.95.0 post-ThinLTO STT_FUNC with target-assisted ELF placement"
+    },
+    {
+      "component": "orderbook",
+      "target": "node115",
+      "start": 50157648,
+      "end": 50158563,
+      "id": "fam-a-order-2fd5850",
+      "label": "<<fam_a_decode::book::TrailingStopOrder<_> as serde_core::de::Deserialize>::deserialize::__Visitor<fam_a_decode::book::PerpMarket> as serde_core::de::Visitor>::visit_seq::<serde_co (0x2fd5850)",
+      "prior_candidate": {
+        "id": "fam-a-order-2fd5850",
+        "label": "<<fam_a_decode::book::TrailingStopOrder<_> as serde_core::de::Deserialize>::deserialize::__Visitor<fam_a_decode::book::PerpMarket> as serde_core::de::Visitor>::visit_seq::<serde_co (0x2fd5850)",
+        "component": "orderbook",
+        "target": "node115",
+        "start": 50157648,
+        "end": 50158563,
+        "target_body_sha256": "e5b3e340221ecd795aedcab765e8794efee11f8f98c6d82b8e391f25016bc19f",
+        "source": {
+          "path": "research/work-items/RE-008-fam-a-order-decoders/bodies.bin",
+          "encoding": "binary",
+          "offset": 8549,
+          "length": 915,
+          "body_sha256": "69e4dc3e6584987058d84a5dea5e7eff37756263f7f05f4322c6fee753c986f6"
+        },
+        "source_kind": "first-party clean-room rebuild",
+        "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
+        "evidence": "research/work-items/RE-008-fam-a-order-decoders/census.json",
+        "relocations": {
+          "path": "research/work-items/RE-008-fam-a-order-decoders/census.json",
+          "pointer": [
+            "windows",
+            71,
+            "relocations"
+          ]
+        }
+      },
+      "target_body_sha256": "e5b3e340221ecd795aedcab765e8794efee11f8f98c6d82b8e391f25016bc19f",
+      "source": {
+        "path": "research/work-items/RE-006-order-readers-19c5200/bodies.bin",
+        "encoding": "binary",
+        "offset": 205434,
+        "body_sha256": "e5b3e340221ecd795aedcab765e8794efee11f8f98c6d82b8e391f25016bc19f"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "evidence": "research/work-items/RE-006-order-readers-19c5200/windows.json",
+      "relocations": null,
+      "boundary_basis": "Complete #115 orderbook reader FDE, CFI, LSDA and rustc 1.95.0 post-ThinLTO STT_FUNC with target-assisted ELF placement"
+    },
+    {
+      "component": "orderbook",
+      "target": "node115",
+      "start": 75653424,
+      "end": 75654339,
+      "id": "fam-a-order-4826130",
+      "label": "<<fam_a_decode::book::TrailingStopOrder<_> as serde_core::de::Deserialize>::deserialize::__Visitor<fam_a_decode::book::PerpMarket> as serde_core::de::Visitor>::visit_seq::<serde_co (0x4826130)",
+      "prior_candidate": {
+        "id": "fam-a-order-4826130",
+        "label": "<<fam_a_decode::book::TrailingStopOrder<_> as serde_core::de::Deserialize>::deserialize::__Visitor<fam_a_decode::book::PerpMarket> as serde_core::de::Visitor>::visit_seq::<serde_co (0x4826130)",
+        "component": "orderbook",
+        "target": "node115",
+        "start": 75653424,
+        "end": 75654339,
+        "target_body_sha256": "8c2a22303a6f9fe2a55d4e28ec6d0ca39f765feea9d85101dafe2b9053adaab7",
+        "source": {
+          "path": "research/work-items/RE-008-fam-a-order-decoders/bodies.bin",
+          "encoding": "binary",
+          "offset": 8549,
+          "length": 915,
+          "body_sha256": "69e4dc3e6584987058d84a5dea5e7eff37756263f7f05f4322c6fee753c986f6"
+        },
+        "source_kind": "first-party clean-room rebuild",
+        "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
+        "evidence": "research/work-items/RE-008-fam-a-order-decoders/census.json",
+        "relocations": {
+          "path": "research/work-items/RE-008-fam-a-order-decoders/census.json",
+          "pointer": [
+            "windows",
+            126,
+            "relocations"
+          ]
+        }
+      },
+      "target_body_sha256": "8c2a22303a6f9fe2a55d4e28ec6d0ca39f765feea9d85101dafe2b9053adaab7",
+      "source": {
+        "path": "research/work-items/RE-006-order-readers-19c5200/bodies.bin",
+        "encoding": "binary",
+        "offset": 206349,
+        "body_sha256": "8c2a22303a6f9fe2a55d4e28ec6d0ca39f765feea9d85101dafe2b9053adaab7"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "evidence": "research/work-items/RE-006-order-readers-19c5200/windows.json",
+      "relocations": null,
+      "boundary_basis": "Complete #115 orderbook reader FDE, CFI, LSDA and rustc 1.95.0 post-ThinLTO STT_FUNC with target-assisted ELF placement"
+    },
+    {
+      "component": "orderbook",
+      "target": "node115",
+      "start": 75654352,
+      "end": 75655267,
+      "id": "fam-a-order-48264d0",
+      "label": "<<fam_a_decode::book::TrailingStopOrder<_> as serde_core::de::Deserialize>::deserialize::__Visitor<fam_a_decode::book::PerpMarket> as serde_core::de::Visitor>::visit_seq::<serde_co (0x48264d0)",
+      "prior_candidate": {
+        "id": "fam-a-order-48264d0",
+        "label": "<<fam_a_decode::book::TrailingStopOrder<_> as serde_core::de::Deserialize>::deserialize::__Visitor<fam_a_decode::book::PerpMarket> as serde_core::de::Visitor>::visit_seq::<serde_co (0x48264d0)",
+        "component": "orderbook",
+        "target": "node115",
+        "start": 75654352,
+        "end": 75655267,
+        "target_body_sha256": "09be6f77c192f72c254f00e7a77c632947642fe7828ed98ae4437a51a10be9d2",
+        "source": {
+          "path": "research/work-items/RE-008-fam-a-order-decoders/bodies.bin",
+          "encoding": "binary",
+          "offset": 8549,
+          "length": 915,
+          "body_sha256": "69e4dc3e6584987058d84a5dea5e7eff37756263f7f05f4322c6fee753c986f6"
+        },
+        "source_kind": "first-party clean-room rebuild",
+        "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
+        "evidence": "research/work-items/RE-008-fam-a-order-decoders/census.json",
+        "relocations": {
+          "path": "research/work-items/RE-008-fam-a-order-decoders/census.json",
+          "pointer": [
+            "windows",
+            127,
+            "relocations"
+          ]
+        }
+      },
+      "target_body_sha256": "09be6f77c192f72c254f00e7a77c632947642fe7828ed98ae4437a51a10be9d2",
+      "source": {
+        "path": "research/work-items/RE-006-order-readers-19c5200/bodies.bin",
+        "encoding": "binary",
+        "offset": 207264,
+        "body_sha256": "09be6f77c192f72c254f00e7a77c632947642fe7828ed98ae4437a51a10be9d2"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "evidence": "research/work-items/RE-006-order-readers-19c5200/windows.json",
+      "relocations": null,
+      "boundary_basis": "Complete #115 orderbook reader FDE, CFI, LSDA and rustc 1.95.0 post-ThinLTO STT_FUNC with target-assisted ELF placement"
+    },
+    {
+      "component": "orderbook",
+      "target": "node115",
+      "start": 26006768,
+      "end": 26013210,
+      "id": "fam-a-order-18cd4f0",
+      "label": "<rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>>>::any_inner::<<fam_a_decode::book::WaitingTwap<_> as serde_core::de::Deserialize>::deserialize::__Visitor<f (0x18cd4f0)",
+      "prior_candidate": {
+        "id": "fam-a-order-18cd4f0",
+        "label": "<rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>>>::any_inner::<<fam_a_decode::book::WaitingTwap<_> as serde_core::de::Deserialize>::deserialize::__Visitor<f (0x18cd4f0)",
+        "component": "orderbook",
+        "target": "node115",
+        "start": 26006768,
+        "end": 26013210,
+        "target_body_sha256": "7020959ca0be1f846944ea409d49e68dd3edc8467065b35661d2214de055ae55",
+        "source": {
+          "path": "research/work-items/RE-008-fam-a-order-decoders/bodies.bin",
+          "encoding": "binary",
+          "offset": 9765,
+          "length": 6442,
+          "body_sha256": "fbd149f50d412d943cba7c790adf778d10b1ac2c6ea6c027766a585d3cdc23d4"
+        },
+        "source_kind": "first-party clean-room rebuild",
+        "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
+        "evidence": "research/work-items/RE-008-fam-a-order-decoders/census.json",
+        "relocations": {
+          "path": "research/work-items/RE-008-fam-a-order-decoders/census.json",
+          "pointer": [
+            "windows",
+            18,
+            "relocations"
+          ]
+        }
+      },
+      "target_body_sha256": "7020959ca0be1f846944ea409d49e68dd3edc8467065b35661d2214de055ae55",
+      "source": {
+        "path": "research/work-items/RE-006-order-readers-19c5200/bodies.bin",
+        "encoding": "binary",
+        "offset": 208179,
+        "body_sha256": "7020959ca0be1f846944ea409d49e68dd3edc8467065b35661d2214de055ae55"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "evidence": "research/work-items/RE-006-order-readers-19c5200/windows.json",
+      "relocations": null,
+      "boundary_basis": "Complete #115 orderbook reader FDE, CFI, LSDA and rustc 1.95.0 post-ThinLTO STT_FUNC with target-assisted ELF placement"
+    },
+    {
+      "component": "orderbook",
+      "target": "node115",
+      "start": 29555008,
+      "end": 29561450,
+      "id": "fam-a-order-1c2f940",
+      "label": "<rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>>>::any_inner::<<fam_a_decode::book::WaitingTwap<_> as serde_core::de::Deserialize>::deserialize::__Visitor<f (0x1c2f940)",
+      "prior_candidate": {
+        "id": "fam-a-order-1c2f940",
+        "label": "<rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>>>::any_inner::<<fam_a_decode::book::WaitingTwap<_> as serde_core::de::Deserialize>::deserialize::__Visitor<f (0x1c2f940)",
+        "component": "orderbook",
+        "target": "node115",
+        "start": 29555008,
+        "end": 29561450,
+        "target_body_sha256": "a9733477418e29c707e478dfc5d01b7ac0663a4e02adfebfa160a85d61c352d9",
+        "source": {
+          "path": "research/work-items/RE-008-fam-a-order-decoders/bodies.bin",
+          "encoding": "binary",
+          "offset": 9765,
+          "length": 6442,
+          "body_sha256": "fbd149f50d412d943cba7c790adf778d10b1ac2c6ea6c027766a585d3cdc23d4"
+        },
+        "source_kind": "first-party clean-room rebuild",
+        "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
+        "evidence": "research/work-items/RE-008-fam-a-order-decoders/census.json",
+        "relocations": {
+          "path": "research/work-items/RE-008-fam-a-order-decoders/census.json",
+          "pointer": [
+            "windows",
+            32,
+            "relocations"
+          ]
+        }
+      },
+      "target_body_sha256": "a9733477418e29c707e478dfc5d01b7ac0663a4e02adfebfa160a85d61c352d9",
+      "source": {
+        "path": "research/work-items/RE-006-order-readers-19c5200/bodies.bin",
+        "encoding": "binary",
+        "offset": 214621,
+        "body_sha256": "a9733477418e29c707e478dfc5d01b7ac0663a4e02adfebfa160a85d61c352d9"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "evidence": "research/work-items/RE-006-order-readers-19c5200/windows.json",
+      "relocations": null,
+      "boundary_basis": "Complete #115 orderbook reader FDE, CFI, LSDA and rustc 1.95.0 post-ThinLTO STT_FUNC with target-assisted ELF placement"
+    },
+    {
+      "component": "orderbook",
+      "target": "node115",
+      "start": 53170608,
+      "end": 53177050,
+      "id": "fam-a-order-32b51b0",
+      "label": "<rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>>>::any_inner::<<fam_a_decode::book::WaitingTwap<_> as serde_core::de::Deserialize>::deserialize::__Visitor<f (0x32b51b0)",
+      "prior_candidate": {
+        "id": "fam-a-order-32b51b0",
+        "label": "<rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>>>::any_inner::<<fam_a_decode::book::WaitingTwap<_> as serde_core::de::Deserialize>::deserialize::__Visitor<f (0x32b51b0)",
+        "component": "orderbook",
+        "target": "node115",
+        "start": 53170608,
+        "end": 53177050,
+        "target_body_sha256": "9d2be6f4749c4b8e387195a586bcb7307fd5bc944cb19161a1ad0cf3d5819971",
+        "source": {
+          "path": "research/work-items/RE-008-fam-a-order-decoders/bodies.bin",
+          "encoding": "binary",
+          "offset": 9765,
+          "length": 6442,
+          "body_sha256": "fbd149f50d412d943cba7c790adf778d10b1ac2c6ea6c027766a585d3cdc23d4"
+        },
+        "source_kind": "first-party clean-room rebuild",
+        "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
+        "evidence": "research/work-items/RE-008-fam-a-order-decoders/census.json",
+        "relocations": {
+          "path": "research/work-items/RE-008-fam-a-order-decoders/census.json",
+          "pointer": [
+            "windows",
+            82,
+            "relocations"
+          ]
+        }
+      },
+      "target_body_sha256": "9d2be6f4749c4b8e387195a586bcb7307fd5bc944cb19161a1ad0cf3d5819971",
+      "source": {
+        "path": "research/work-items/RE-006-order-readers-19c5200/bodies.bin",
+        "encoding": "binary",
+        "offset": 221063,
+        "body_sha256": "9d2be6f4749c4b8e387195a586bcb7307fd5bc944cb19161a1ad0cf3d5819971"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "evidence": "research/work-items/RE-006-order-readers-19c5200/windows.json",
+      "relocations": null,
+      "boundary_basis": "Complete #115 orderbook reader FDE, CFI, LSDA and rustc 1.95.0 post-ThinLTO STT_FUNC with target-assisted ELF placement"
+    },
+    {
+      "component": "orderbook",
+      "target": "node115",
+      "start": 54251472,
+      "end": 54257914,
+      "id": "fam-a-order-33bcfd0",
+      "label": "<rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>>>::any_inner::<<fam_a_decode::book::WaitingTwap<_> as serde_core::de::Deserialize>::deserialize::__Visitor<f (0x33bcfd0)",
+      "prior_candidate": {
+        "id": "fam-a-order-33bcfd0",
+        "label": "<rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>>>::any_inner::<<fam_a_decode::book::WaitingTwap<_> as serde_core::de::Deserialize>::deserialize::__Visitor<f (0x33bcfd0)",
+        "component": "orderbook",
+        "target": "node115",
+        "start": 54251472,
+        "end": 54257914,
+        "target_body_sha256": "059036591a2940d3e25ddfa30470baf03db4562b034ea4b77b3d8b063d11ab2d",
+        "source": {
+          "path": "research/work-items/RE-008-fam-a-order-decoders/bodies.bin",
+          "encoding": "binary",
+          "offset": 9765,
+          "length": 6442,
+          "body_sha256": "fbd149f50d412d943cba7c790adf778d10b1ac2c6ea6c027766a585d3cdc23d4"
+        },
+        "source_kind": "first-party clean-room rebuild",
+        "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
+        "evidence": "research/work-items/RE-008-fam-a-order-decoders/census.json",
+        "relocations": {
+          "path": "research/work-items/RE-008-fam-a-order-decoders/census.json",
+          "pointer": [
+            "windows",
+            87,
+            "relocations"
+          ]
+        }
+      },
+      "target_body_sha256": "059036591a2940d3e25ddfa30470baf03db4562b034ea4b77b3d8b063d11ab2d",
+      "source": {
+        "path": "research/work-items/RE-006-order-readers-19c5200/bodies.bin",
+        "encoding": "binary",
+        "offset": 227505,
+        "body_sha256": "059036591a2940d3e25ddfa30470baf03db4562b034ea4b77b3d8b063d11ab2d"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "evidence": "research/work-items/RE-006-order-readers-19c5200/windows.json",
+      "relocations": null,
+      "boundary_basis": "Complete #115 orderbook reader FDE, CFI, LSDA and rustc 1.95.0 post-ThinLTO STT_FUNC with target-assisted ELF placement"
+    },
+    {
+      "component": "orderbook",
+      "target": "node115",
+      "start": 76700448,
+      "end": 76706890,
+      "id": "fam-a-order-4925b20",
+      "label": "<rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>>>::any_inner::<<fam_a_decode::book::WaitingTwap<_> as serde_core::de::Deserialize>::deserialize::__Visitor<f (0x4925b20)",
+      "prior_candidate": {
+        "id": "fam-a-order-4925b20",
+        "label": "<rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>>>::any_inner::<<fam_a_decode::book::WaitingTwap<_> as serde_core::de::Deserialize>::deserialize::__Visitor<f (0x4925b20)",
+        "component": "orderbook",
+        "target": "node115",
+        "start": 76700448,
+        "end": 76706890,
+        "target_body_sha256": "5bec9647b4f55a600eca94fa1298c9675aef215f5cc5d10569adc4b9effb56a3",
+        "source": {
+          "path": "research/work-items/RE-008-fam-a-order-decoders/bodies.bin",
+          "encoding": "binary",
+          "offset": 9765,
+          "length": 6442,
+          "body_sha256": "fbd149f50d412d943cba7c790adf778d10b1ac2c6ea6c027766a585d3cdc23d4"
+        },
+        "source_kind": "first-party clean-room rebuild",
+        "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
+        "evidence": "research/work-items/RE-008-fam-a-order-decoders/census.json",
+        "relocations": {
+          "path": "research/work-items/RE-008-fam-a-order-decoders/census.json",
+          "pointer": [
+            "windows",
+            132,
+            "relocations"
+          ]
+        }
+      },
+      "target_body_sha256": "5bec9647b4f55a600eca94fa1298c9675aef215f5cc5d10569adc4b9effb56a3",
+      "source": {
+        "path": "research/work-items/RE-006-order-readers-19c5200/bodies.bin",
+        "encoding": "binary",
+        "offset": 233947,
+        "body_sha256": "5bec9647b4f55a600eca94fa1298c9675aef215f5cc5d10569adc4b9effb56a3"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "evidence": "research/work-items/RE-006-order-readers-19c5200/windows.json",
+      "relocations": null,
+      "boundary_basis": "Complete #115 orderbook reader FDE, CFI, LSDA and rustc 1.95.0 post-ThinLTO STT_FUNC with target-assisted ELF placement"
+    },
+    {
+      "component": "orderbook",
+      "target": "node115",
+      "start": 79421808,
+      "end": 79428250,
+      "id": "fam-a-order-4bbe170",
+      "label": "<rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>>>::any_inner::<<fam_a_decode::book::WaitingTwap<_> as serde_core::de::Deserialize>::deserialize::__Visitor<f (0x4bbe170)",
+      "prior_candidate": {
+        "id": "fam-a-order-4bbe170",
+        "label": "<rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>>>::any_inner::<<fam_a_decode::book::WaitingTwap<_> as serde_core::de::Deserialize>::deserialize::__Visitor<f (0x4bbe170)",
+        "component": "orderbook",
+        "target": "node115",
+        "start": 79421808,
+        "end": 79428250,
+        "target_body_sha256": "c58f19f4b6977566fb963e54d27d8c1f2447324b091b312090d9f57c5bbdf70b",
+        "source": {
+          "path": "research/work-items/RE-008-fam-a-order-decoders/bodies.bin",
+          "encoding": "binary",
+          "offset": 9765,
+          "length": 6442,
+          "body_sha256": "fbd149f50d412d943cba7c790adf778d10b1ac2c6ea6c027766a585d3cdc23d4"
+        },
+        "source_kind": "first-party clean-room rebuild",
+        "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
+        "evidence": "research/work-items/RE-008-fam-a-order-decoders/census.json",
+        "relocations": {
+          "path": "research/work-items/RE-008-fam-a-order-decoders/census.json",
+          "pointer": [
+            "windows",
+            143,
+            "relocations"
+          ]
+        }
+      },
+      "target_body_sha256": "c58f19f4b6977566fb963e54d27d8c1f2447324b091b312090d9f57c5bbdf70b",
+      "source": {
+        "path": "research/work-items/RE-006-order-readers-19c5200/bodies.bin",
+        "encoding": "binary",
+        "offset": 240389,
+        "body_sha256": "c58f19f4b6977566fb963e54d27d8c1f2447324b091b312090d9f57c5bbdf70b"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "evidence": "research/work-items/RE-006-order-readers-19c5200/windows.json",
+      "relocations": null,
+      "boundary_basis": "Complete #115 orderbook reader FDE, CFI, LSDA and rustc 1.95.0 post-ThinLTO STT_FUNC with target-assisted ELF placement"
+    }
+  ],
+  "comparisons": [
+    {
+      "start": 25373488,
+      "raw_sha256": "f36ee80ab619596b55cc82106567bf95bdf87c603ab44dc56af0e399598d035f",
+      "raw_equal": 1876,
+      "placed_equal": 1959,
+      "fields": 23
+    },
+    {
+      "start": 25375456,
+      "raw_sha256": "f36ee80ab619596b55cc82106567bf95bdf87c603ab44dc56af0e399598d035f",
+      "raw_equal": 1875,
+      "placed_equal": 1959,
+      "fields": 23
+    },
+    {
+      "start": 50040272,
+      "raw_sha256": "f36ee80ab619596b55cc82106567bf95bdf87c603ab44dc56af0e399598d035f",
+      "raw_equal": 1874,
+      "placed_equal": 1959,
+      "fields": 23
+    },
+    {
+      "start": 50042240,
+      "raw_sha256": "f36ee80ab619596b55cc82106567bf95bdf87c603ab44dc56af0e399598d035f",
+      "raw_equal": 1874,
+      "placed_equal": 1959,
+      "fields": 23
+    },
+    {
+      "start": 75541856,
+      "raw_sha256": "f36ee80ab619596b55cc82106567bf95bdf87c603ab44dc56af0e399598d035f",
+      "raw_equal": 1872,
+      "placed_equal": 1959,
+      "fields": 23
+    },
+    {
+      "start": 75543824,
+      "raw_sha256": "f36ee80ab619596b55cc82106567bf95bdf87c603ab44dc56af0e399598d035f",
+      "raw_equal": 1874,
+      "placed_equal": 1959,
+      "fields": 23
+    },
+    {
+      "start": 25370160,
+      "raw_sha256": "20319bce09cd9c4497900db4c0e028c016454e7526bf4e0070aeb45ab00c7e0b",
+      "raw_equal": 1549,
+      "placed_equal": 1649,
+      "fields": 28
+    },
+    {
+      "start": 25371824,
+      "raw_sha256": "20319bce09cd9c4497900db4c0e028c016454e7526bf4e0070aeb45ab00c7e0b",
+      "raw_equal": 1551,
+      "placed_equal": 1649,
+      "fields": 28
+    },
+    {
+      "start": 50036944,
+      "raw_sha256": "20319bce09cd9c4497900db4c0e028c016454e7526bf4e0070aeb45ab00c7e0b",
+      "raw_equal": 1547,
+      "placed_equal": 1649,
+      "fields": 28
+    },
+    {
+      "start": 50038608,
+      "raw_sha256": "20319bce09cd9c4497900db4c0e028c016454e7526bf4e0070aeb45ab00c7e0b",
+      "raw_equal": 1547,
+      "placed_equal": 1649,
+      "fields": 28
+    },
+    {
+      "start": 75538528,
+      "raw_sha256": "20319bce09cd9c4497900db4c0e028c016454e7526bf4e0070aeb45ab00c7e0b",
+      "raw_equal": 1545,
+      "placed_equal": 1649,
+      "fields": 28
+    },
+    {
+      "start": 75540192,
+      "raw_sha256": "20319bce09cd9c4497900db4c0e028c016454e7526bf4e0070aeb45ab00c7e0b",
+      "raw_equal": 1545,
+      "placed_equal": 1649,
+      "fields": 28
+    },
+    {
+      "start": 25457056,
+      "raw_sha256": "e7fdf6edf7985d4f03f45f203afdcf354d16f4eff49ea7270ba6e87914ff0607",
+      "raw_equal": 721,
+      "placed_equal": 776,
+      "fields": 14
+    },
+    {
+      "start": 25457840,
+      "raw_sha256": "e7fdf6edf7985d4f03f45f203afdcf354d16f4eff49ea7270ba6e87914ff0607",
+      "raw_equal": 721,
+      "placed_equal": 776,
+      "fields": 14
+    },
+    {
+      "start": 50125648,
+      "raw_sha256": "e7fdf6edf7985d4f03f45f203afdcf354d16f4eff49ea7270ba6e87914ff0607",
+      "raw_equal": 722,
+      "placed_equal": 776,
+      "fields": 14
+    },
+    {
+      "start": 50126432,
+      "raw_sha256": "e7fdf6edf7985d4f03f45f203afdcf354d16f4eff49ea7270ba6e87914ff0607",
+      "raw_equal": 723,
+      "placed_equal": 776,
+      "fields": 14
+    },
+    {
+      "start": 75625328,
+      "raw_sha256": "e7fdf6edf7985d4f03f45f203afdcf354d16f4eff49ea7270ba6e87914ff0607",
+      "raw_equal": 721,
+      "placed_equal": 776,
+      "fields": 14
+    },
+    {
+      "start": 75626112,
+      "raw_sha256": "e7fdf6edf7985d4f03f45f203afdcf354d16f4eff49ea7270ba6e87914ff0607",
+      "raw_equal": 721,
+      "placed_equal": 776,
+      "fields": 14
+    },
+    {
+      "start": 27415968,
+      "raw_sha256": "485ecc024df1e3bc8945c8adb8278323b29538353f8f6e4ba048df3ed73bd58d",
+      "raw_equal": 4537,
+      "placed_equal": 4905,
+      "fields": 94
+    },
+    {
+      "start": 28029680,
+      "raw_sha256": "485ecc024df1e3bc8945c8adb8278323b29538353f8f6e4ba048df3ed73bd58d",
+      "raw_equal": 4538,
+      "placed_equal": 4905,
+      "fields": 94
+    },
+    {
+      "start": 53249120,
+      "raw_sha256": "485ecc024df1e3bc8945c8adb8278323b29538353f8f6e4ba048df3ed73bd58d",
+      "raw_equal": 4536,
+      "placed_equal": 4905,
+      "fields": 94
+    },
+    {
+      "start": 54098880,
+      "raw_sha256": "485ecc024df1e3bc8945c8adb8278323b29538353f8f6e4ba048df3ed73bd58d",
+      "raw_equal": 4535,
+      "placed_equal": 4905,
+      "fields": 94
+    },
+    {
+      "start": 76516784,
+      "raw_sha256": "485ecc024df1e3bc8945c8adb8278323b29538353f8f6e4ba048df3ed73bd58d",
+      "raw_equal": 4539,
+      "placed_equal": 4905,
+      "fields": 94
+    },
+    {
+      "start": 77650560,
+      "raw_sha256": "485ecc024df1e3bc8945c8adb8278323b29538353f8f6e4ba048df3ed73bd58d",
+      "raw_equal": 4543,
+      "placed_equal": 4905,
+      "fields": 94
+    },
+    {
+      "start": 25469920,
+      "raw_sha256": "5cac6474befd59d4a8d6568f2b98e2739e412abc2e5e9fa2a14ecb992267481e",
+      "raw_equal": 987,
+      "placed_equal": 1065,
+      "fields": 21
+    },
+    {
+      "start": 25470992,
+      "raw_sha256": "5cac6474befd59d4a8d6568f2b98e2739e412abc2e5e9fa2a14ecb992267481e",
+      "raw_equal": 988,
+      "placed_equal": 1065,
+      "fields": 21
+    },
+    {
+      "start": 50138128,
+      "raw_sha256": "5cac6474befd59d4a8d6568f2b98e2739e412abc2e5e9fa2a14ecb992267481e",
+      "raw_equal": 987,
+      "placed_equal": 1065,
+      "fields": 21
+    },
+    {
+      "start": 50139200,
+      "raw_sha256": "5cac6474befd59d4a8d6568f2b98e2739e412abc2e5e9fa2a14ecb992267481e",
+      "raw_equal": 986,
+      "placed_equal": 1065,
+      "fields": 21
+    },
+    {
+      "start": 75636128,
+      "raw_sha256": "5cac6474befd59d4a8d6568f2b98e2739e412abc2e5e9fa2a14ecb992267481e",
+      "raw_equal": 986,
+      "placed_equal": 1065,
+      "fields": 21
+    },
+    {
+      "start": 27021824,
+      "raw_sha256": "6b03acbbf5c4952209c03bb81a52ccb44d890253678b98c515308740d5bba91a",
+      "raw_equal": 8285,
+      "placed_equal": 8783,
+      "fields": 130
+    },
+    {
+      "start": 28038896,
+      "raw_sha256": "6b03acbbf5c4952209c03bb81a52ccb44d890253678b98c515308740d5bba91a",
+      "raw_equal": 8283,
+      "placed_equal": 8783,
+      "fields": 130
+    },
+    {
+      "start": 52839120,
+      "raw_sha256": "6b03acbbf5c4952209c03bb81a52ccb44d890253678b98c515308740d5bba91a",
+      "raw_equal": 8267,
+      "placed_equal": 8783,
+      "fields": 130
+    },
+    {
+      "start": 53221744,
+      "raw_sha256": "6b03acbbf5c4952209c03bb81a52ccb44d890253678b98c515308740d5bba91a",
+      "raw_equal": 8264,
+      "placed_equal": 8783,
+      "fields": 130
+    },
+    {
+      "start": 78069360,
+      "raw_sha256": "6b03acbbf5c4952209c03bb81a52ccb44d890253678b98c515308740d5bba91a",
+      "raw_equal": 8280,
+      "placed_equal": 8783,
+      "fields": 130
+    },
+    {
+      "start": 78964608,
+      "raw_sha256": "6b03acbbf5c4952209c03bb81a52ccb44d890253678b98c515308740d5bba91a",
+      "raw_equal": 8282,
+      "placed_equal": 8783,
+      "fields": 130
+    },
+    {
+      "start": 28718192,
+      "raw_sha256": "6599c5dba9238f1b7051690931bfe34772fe1cebeb78e8392fbf7038df68408e",
+      "raw_equal": 8189,
+      "placed_equal": 8731,
+      "fields": 141
+    },
+    {
+      "start": 29470352,
+      "raw_sha256": "6599c5dba9238f1b7051690931bfe34772fe1cebeb78e8392fbf7038df68408e",
+      "raw_equal": 8189,
+      "placed_equal": 8731,
+      "fields": 141
+    },
+    {
+      "start": 51973440,
+      "raw_sha256": "6599c5dba9238f1b7051690931bfe34772fe1cebeb78e8392fbf7038df68408e",
+      "raw_equal": 8171,
+      "placed_equal": 8731,
+      "fields": 141
+    },
+    {
+      "start": 52587120,
+      "raw_sha256": "6599c5dba9238f1b7051690931bfe34772fe1cebeb78e8392fbf7038df68408e",
+      "raw_equal": 8171,
+      "placed_equal": 8731,
+      "fields": 141
+    },
+    {
+      "start": 76742128,
+      "raw_sha256": "6599c5dba9238f1b7051690931bfe34772fe1cebeb78e8392fbf7038df68408e",
+      "raw_equal": 8195,
+      "placed_equal": 8731,
+      "fields": 141
+    },
+    {
+      "start": 79766416,
+      "raw_sha256": "6599c5dba9238f1b7051690931bfe34772fe1cebeb78e8392fbf7038df68408e",
+      "raw_equal": 8188,
+      "placed_equal": 8731,
+      "fields": 141
+    },
+    {
+      "start": 26769840,
+      "raw_sha256": "e638948dc232a38dc9745665adba0e0948d9279cfd6e4c58743313c04c01ecca",
+      "raw_equal": 5725,
+      "placed_equal": 6091,
+      "fields": 94
+    },
+    {
+      "start": 29227744,
+      "raw_sha256": "e638948dc232a38dc9745665adba0e0948d9279cfd6e4c58743313c04c01ecca",
+      "raw_equal": 5723,
+      "placed_equal": 6091,
+      "fields": 94
+    },
+    {
+      "start": 50634768,
+      "raw_sha256": "e638948dc232a38dc9745665adba0e0948d9279cfd6e4c58743313c04c01ecca",
+      "raw_equal": 5722,
+      "placed_equal": 6091,
+      "fields": 94
+    },
+    {
+      "start": 51157472,
+      "raw_sha256": "e638948dc232a38dc9745665adba0e0948d9279cfd6e4c58743313c04c01ecca",
+      "raw_equal": 5723,
+      "placed_equal": 6091,
+      "fields": 94
+    },
+    {
+      "start": 79213248,
+      "raw_sha256": "e638948dc232a38dc9745665adba0e0948d9279cfd6e4c58743313c04c01ecca",
+      "raw_equal": 5728,
+      "placed_equal": 6091,
+      "fields": 94
+    },
+    {
+      "start": 79415712,
+      "raw_sha256": "e638948dc232a38dc9745665adba0e0948d9279cfd6e4c58743313c04c01ecca",
+      "raw_equal": 5726,
+      "placed_equal": 6091,
+      "fields": 94
+    },
+    {
+      "start": 25487328,
+      "raw_sha256": "69e4dc3e6584987058d84a5dea5e7eff37756263f7f05f4322c6fee753c986f6",
+      "raw_equal": 839,
+      "placed_equal": 915,
+      "fields": 20
+    },
+    {
+      "start": 25488256,
+      "raw_sha256": "69e4dc3e6584987058d84a5dea5e7eff37756263f7f05f4322c6fee753c986f6",
+      "raw_equal": 839,
+      "placed_equal": 915,
+      "fields": 20
+    },
+    {
+      "start": 50156720,
+      "raw_sha256": "69e4dc3e6584987058d84a5dea5e7eff37756263f7f05f4322c6fee753c986f6",
+      "raw_equal": 839,
+      "placed_equal": 915,
+      "fields": 20
+    },
+    {
+      "start": 50157648,
+      "raw_sha256": "69e4dc3e6584987058d84a5dea5e7eff37756263f7f05f4322c6fee753c986f6",
+      "raw_equal": 839,
+      "placed_equal": 915,
+      "fields": 20
+    },
+    {
+      "start": 75653424,
+      "raw_sha256": "69e4dc3e6584987058d84a5dea5e7eff37756263f7f05f4322c6fee753c986f6",
+      "raw_equal": 837,
+      "placed_equal": 915,
+      "fields": 20
+    },
+    {
+      "start": 75654352,
+      "raw_sha256": "69e4dc3e6584987058d84a5dea5e7eff37756263f7f05f4322c6fee753c986f6",
+      "raw_equal": 837,
+      "placed_equal": 915,
+      "fields": 20
+    },
+    {
+      "start": 26006768,
+      "raw_sha256": "fbd149f50d412d943cba7c790adf778d10b1ac2c6ea6c027766a585d3cdc23d4",
+      "raw_equal": 6147,
+      "placed_equal": 6442,
+      "fields": 77
+    },
+    {
+      "start": 29555008,
+      "raw_sha256": "fbd149f50d412d943cba7c790adf778d10b1ac2c6ea6c027766a585d3cdc23d4",
+      "raw_equal": 6140,
+      "placed_equal": 6442,
+      "fields": 77
+    },
+    {
+      "start": 53170608,
+      "raw_sha256": "fbd149f50d412d943cba7c790adf778d10b1ac2c6ea6c027766a585d3cdc23d4",
+      "raw_equal": 6143,
+      "placed_equal": 6442,
+      "fields": 77
+    },
+    {
+      "start": 54251472,
+      "raw_sha256": "fbd149f50d412d943cba7c790adf778d10b1ac2c6ea6c027766a585d3cdc23d4",
+      "raw_equal": 6138,
+      "placed_equal": 6442,
+      "fields": 77
+    },
+    {
+      "start": 76700448,
+      "raw_sha256": "fbd149f50d412d943cba7c790adf778d10b1ac2c6ea6c027766a585d3cdc23d4",
+      "raw_equal": 6146,
+      "placed_equal": 6442,
+      "fields": 77
+    },
+    {
+      "start": 79421808,
+      "raw_sha256": "fbd149f50d412d943cba7c790adf778d10b1ac2c6ea6c027766a585d3cdc23d4",
+      "raw_equal": 6144,
+      "placed_equal": 6442,
+      "fields": 77
+    }
+  ]
+}

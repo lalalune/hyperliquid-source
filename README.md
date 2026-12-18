@@ -80,7 +80,7 @@ masking linked addresses. Another 11.6 MB is not yet assigned to a module or a m
 | [DEX registry](docs/COMPONENTS.md#dex-registry) | **70%** | 613 of 734 | 944 KB |
 | [Clearinghouses and risk](docs/COMPONENTS.md#risk) | **69%** | 866 of 981 | 721 KB |
 | [Block execution and state](docs/COMPONENTS.md#abci) | **69%** | 2,127 of 2,340 | 1,134 KB |
-| [Order books and matching](docs/COMPONENTS.md#orderbook) | **67%** | 1,154 of 1,317 | 1,864 KB |
+| [Order books and matching](docs/COMPONENTS.md#orderbook) | **67%** | 1,155 of 1,318 | 1,865 KB |
 | [EVM JSON-RPC](docs/COMPONENTS.md#evm-rpc) | **63%** | 148 of 168 | 262 KB |
 | [Info API](docs/COMPONENTS.md#info-api) | **45%** | 533 of 652 | 500 KB |
 | [Consensus](docs/COMPONENTS.md#consensus) | **44%** | 680 of 785 | 630 KB |
