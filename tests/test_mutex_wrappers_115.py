@@ -83,6 +83,24 @@ def main():
             check("bool result %r refused" % (bad_result,), True)
     check("nonzero pointer spelling ok", lock(0x1000, 0) == ("ok", []))
 
+    # An int subclass must not invent the pointer value through an
+    # __and__ override: the real qword decides null vs non-null.
+    class _Invented(int):
+        def __new__(cls, real, invented):
+            obj = int.__new__(cls, real)
+            obj.invented = invented
+            return obj
+        def __and__(self, mask):
+            return self.invented
+    check("int-subclass nonzero mutex ok",
+          lock(_Invented(0x1000, 0), 0) == ("ok", []))
+    for bad_mutex in (_Invented(0, 1), _Invented(1 << 64, 1)):
+        try:
+            lock(bad_mutex, 0)
+            check("int-subclass null mutex refused", False)
+        except ValueError:
+            check("int-subclass null mutex refused", True)
+
     print("ALL MODEL TESTS PASSED (%d checks)" % len(CHECKS))
 
 
