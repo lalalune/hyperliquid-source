@@ -333,6 +333,19 @@ class CompactRootEvidenceTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             subject.parse_lsda(data, secs, fde)
 
+    def test_read_va_requires_exact_bytes_data(self):
+        class FakeBytes(bytes):
+            pass
+        sec = {'name': '.text', 'type': 1, 'flags': 6, 'address': 0x100,
+               'offset': 0, 'size': 6}
+        self.assertEqual(subject.read_va(b'abcdef', [sec], 0x100, 3), b'abc')
+        for bad in (FakeBytes(b'abcdef'), bytearray(b'abcdef'), 'abcdef'):
+            with self.subTest(data=type(bad).__name__):
+                with self.assertRaises(ValueError):
+                    subject.read_va(bad, [sec], 0x100, 3)
+        with self.assertRaises(ValueError):
+            subject.read_va(b'abcdef', [sec], 0x106, 1)
+
     def test_lsda_pointer_must_belong_to_exception_section(self):
         data, secs, fde = self.lsda_fixture(b'\xff\xff\x01\x04\x02\x05\x10\x00')
         other = dict(secs[0], name='another_section', address=0x300)
