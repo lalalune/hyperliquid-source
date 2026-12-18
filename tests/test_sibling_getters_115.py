@@ -158,6 +158,35 @@ def test_pointers_and_fields_at_qword_width():
     except ValueError:
         pass
 
+def test_header_token_cannot_be_spoofed():
+    class Spoof:
+        def __eq__(self, other):
+            return True
+
+        def __hash__(self):
+            return 0
+
+    class FakeStr(str):
+        def __eq__(self, other):
+            return True
+
+    nodes = {"n0": {"payload": 5, "next": HEADER}}
+    for bad_first in (Spoof(), FakeStr("nope"), b"n0", 1.0):
+        try:
+            list_sum({"first": bad_first}, nodes, lambda p: p)
+            raise AssertionError("spoofed first did not raise")
+        except ValueError:
+            pass
+    # A spoofed next must not silently truncate the walk either.
+    bad_nodes = {"n0": {"payload": 5, "next": Spoof()}}
+    try:
+        list_sum({"first": "n0"}, bad_nodes, lambda p: p)
+        raise AssertionError("spoofed next did not raise")
+    except ValueError:
+        pass
+    assert list_sum({"first": "n0"}, nodes, lambda p: p) == 5
+
+
 TESTS = [
     test_empty_list_returns_zero,
     test_single_and_multiple_nodes_sum_in_order,
@@ -172,6 +201,7 @@ TESTS = [
     test_field_getter_addition_wraps,
     test_packet_records,
     test_pointers_and_fields_at_qword_width,
+    test_header_token_cannot_be_spoofed,
 ]
 
 
