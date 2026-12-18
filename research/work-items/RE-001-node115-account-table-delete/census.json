@@ -1,0 +1,237 @@
+{
+  "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "reference_manifest": "8fbbe12ac4b05aae87b39c8e13cff7974b1bb4e1a350366acc23815940f652b6",
+  "records": [
+    {
+      "start": 64275216,
+      "end": 64275517,
+      "source_offset": 0,
+      "symbol": ".text._ZN15db_table_delete54Tables$LT$alloy_primitives..bits..address..Address$GT$6delete17he163f925456d8c7aE",
+      "source_body_sha256": "f353b53442030274ca180fc6b49cdec25567ed11f4f97019df61912d7535f049",
+      "target_body_sha256": "d336b157a90446743dd3568f35b4c123cf3551fac90a6e8b5e52107999ad822a",
+      "target_hex": "41574156534883ec704989f74989feff156bb079024889c3410f10070f29442450418b471089442460498d7620488d7c2408488d542450e8d4bcffff48c74424200000000048c74424280100000048c744243000000000488d7c2438488d742408ba02000000e8a5240500488b7424084885f6740d488b7c241031d2ff150e3179024c8b7c2440488b5424484889df4c89feff1508d37902488b7424384885f6740b4c89ff31d2ff15e33079024889dfff15f2d2790285c0742e498b4638488b7040488d7c24084889dae8c1270100488b7424084885f67e18488b7c241031d2ff15aa307902eb094889dfff157fab79024883c4705b415e415fc34989c6488d7c2408e8688100004889dfff155fab79024c89f7e827466a024989c64889dfff154bab79024c89f7e813466a02",
+      "relocations": [
+        {
+          "offset": 17,
+          "type": 9,
+          "size": 4,
+          "addend": -4
+        },
+        {
+          "offset": 56,
+          "type": 4,
+          "size": 4,
+          "addend": -4
+        },
+        {
+          "offset": 103,
+          "type": 4,
+          "size": 4,
+          "addend": -4
+        },
+        {
+          "offset": 126,
+          "type": 9,
+          "size": 4,
+          "addend": -4
+        },
+        {
+          "offset": 148,
+          "type": 9,
+          "size": 4,
+          "addend": -4
+        },
+        {
+          "offset": 169,
+          "type": 9,
+          "size": 4,
+          "addend": -4
+        },
+        {
+          "offset": 178,
+          "type": 9,
+          "size": 4,
+          "addend": -4
+        },
+        {
+          "offset": 203,
+          "type": 4,
+          "size": 4,
+          "addend": -4
+        },
+        {
+          "offset": 226,
+          "type": 9,
+          "size": 4,
+          "addend": -4
+        },
+        {
+          "offset": 237,
+          "type": 9,
+          "size": 4,
+          "addend": -4
+        },
+        {
+          "offset": 260,
+          "type": 4,
+          "size": 4,
+          "addend": -4
+        },
+        {
+          "offset": 269,
+          "type": 9,
+          "size": 4,
+          "addend": -4
+        },
+        {
+          "offset": 277,
+          "type": 4,
+          "size": 4,
+          "addend": -4
+        },
+        {
+          "offset": 289,
+          "type": 9,
+          "size": 4,
+          "addend": -4
+        },
+        {
+          "offset": 297,
+          "type": 4,
+          "size": 4,
+          "addend": -4
+        }
+      ],
+      "bindings": [
+        {
+          "offset": 17,
+          "symbol": "rocksdb_writebatch_create",
+          "destination": 105804688,
+          "via_got": 97733120,
+          "sibling_site": 64276145,
+          "sibling_bound": false
+        },
+        {
+          "offset": 56,
+          "symbol": ".text._ZN15db_table_delete3key17h226b9cd8be14288fE",
+          "destination": 64258080,
+          "via_got": null,
+          "sibling_site": 64276165,
+          "sibling_bound": true
+        },
+        {
+          "offset": 103,
+          "symbol": "_ZN61_$LT$$u5b$V$u5d$$u20$as$u20$alloc..slice..Concat$LT$T$GT$$GT$6concat17h9baff2431ef267e0E",
+          "destination": 64612384,
+          "via_got": null,
+          "sibling_site": 64276212,
+          "sibling_bound": true
+        },
+        {
+          "offset": 126,
+          "symbol": "_rjem_sdallocx",
+          "destination": 105772192,
+          "via_got": 104193584,
+          "sibling_site": 64276235,
+          "sibling_bound": true
+        },
+        {
+          "offset": 148,
+          "symbol": "rocksdb_writebatch_delete",
+          "destination": 105813680,
+          "via_got": 97733312,
+          "sibling_site": 64276257,
+          "sibling_bound": false
+        },
+        {
+          "offset": 169,
+          "symbol": "_rjem_sdallocx",
+          "destination": 105772192,
+          "via_got": 104193584,
+          "sibling_site": 64276278,
+          "sibling_bound": true
+        },
+        {
+          "offset": 178,
+          "symbol": "rocksdb_writebatch_count",
+          "destination": 105813688,
+          "via_got": 97733184,
+          "sibling_site": 64276287,
+          "sibling_bound": false
+        },
+        {
+          "offset": 203,
+          "symbol": "_ZN7rocksdb2db54DBCommon$LT$T$C$rocksdb..db..DBWithThreadModeInner$GT$5write17h8d1de0b3198543caE",
+          "destination": 64351136,
+          "via_got": null,
+          "sibling_site": 64276312,
+          "sibling_bound": false
+        },
+        {
+          "offset": 226,
+          "symbol": "_rjem_sdallocx",
+          "destination": 105772192,
+          "via_got": 104193584,
+          "sibling_site": 64276335,
+          "sibling_bound": true
+        },
+        {
+          "offset": 237,
+          "symbol": "rocksdb_writebatch_destroy",
+          "destination": 105803648,
+          "via_got": 97757456,
+          "sibling_site": 64276346,
+          "sibling_bound": false
+        },
+        {
+          "offset": 260,
+          "symbol": ".text._ZN4core3ptr67drop_in_place$LT$$u5b$alloc..vec..Vec$LT$u8$GT$$u3b$$u20$2$u5d$$GT$17hb3c0e54b370ffa02E",
+          "destination": 64308608,
+          "via_got": null,
+          "sibling_site": 64276369,
+          "sibling_bound": true
+        },
+        {
+          "offset": 269,
+          "symbol": "rocksdb_writebatch_destroy",
+          "destination": 105803648,
+          "via_got": 97757456,
+          "sibling_site": 64276378,
+          "sibling_bound": false
+        },
+        {
+          "offset": 277,
+          "symbol": "_Unwind_Resume",
+          "destination": 104794704,
+          "via_got": null,
+          "sibling_site": 64276386,
+          "sibling_bound": true
+        },
+        {
+          "offset": 289,
+          "symbol": "rocksdb_writebatch_destroy",
+          "destination": 105803648,
+          "via_got": 97757456,
+          "sibling_site": 64276398,
+          "sibling_bound": false
+        },
+        {
+          "offset": 297,
+          "symbol": "_Unwind_Resume",
+          "destination": 104794704,
+          "via_got": null,
+          "sibling_site": 64276406,
+          "sibling_bound": true
+        }
+      ],
+      "raw_equal": 245,
+      "fixed": 241,
+      "source_fde": "38000000d0000000000000002d0100000400000000420e10420e18410e20440e900183048e038f0202ec0e20410e18420e10420e08410e9001000000",
+      "target_fde": "3800000044e02100c40caf022d01000004939b0aff420e10420e18410e20440e900183048e038f0202ec0e20410e18420e10420e08410e9001000000",
+      "fde_va": 19248708,
+      "lsda_va": 3166696,
+      "lsda_hex": "ffff010f2d0f9902005714fb01006bc201000000"
+    }
+  ],
+  "copy_control": "41574156534883ec504989f74989feff15000000004889c3498d7620488d7c24084c89fae80000000048c74424200000000048c74424280100000048c744243000000000488d7c2438488d742408ba02000000e800000000488b7424084885f6740d488b7c241031d2ff15000000004c8b7c2440488b5424484889df4c89feff1500000000488b7424384885f6740b4c89ff31d2ff15000000004889dfff150000000085c0742e498b4638488b7040488d7c24084889dae800000000488b7424084885f67e18488b7c241031d2ff1500000000eb094889dfff15000000004883c4505b415e415fc34989c6488d7c2408e8000000004889dfff15000000004c89f7e8000000004989c64889dfff15000000004c89f7e800000000"
+}

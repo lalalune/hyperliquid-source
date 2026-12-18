@@ -1,0 +1,320 @@
+{
+  "components": {
+    "abci": {
+      "basis": {
+        "entry": 8,
+        "location": 8,
+        "registry": 2114,
+        "supplemental": 1
+      },
+      "bytes": 831041,
+      "comparison": {
+        "open": 15,
+        "placed": 1,
+        "raw": 511,
+        "reloc": 1604
+      },
+      "external_targets": {
+        "action-dispatch": 3,
+        "action-wire": 13,
+        "assets": 9,
+        "bridge": 9,
+        "consensus": 4,
+        "dex-registry": 8,
+        "evm": 5,
+        "exchange": 8,
+        "fees": 2,
+        "foundation": 70,
+        "l1-shared": 35,
+        "native-libraries": 3,
+        "node-runtime": 9,
+        "orderbook": 1,
+        "rust-alloc": 226,
+        "rust-core": 540,
+        "rust-std": 23,
+        "staking": 8,
+        "storage": 16,
+        "transport": 1,
+        "unknown": 456,
+        "vaults": 5,
+        "vendored-crates": 490
+      },
+      "indirect": 1281,
+      "intervals": 2131,
+      "missing": 654,
+      "shapes": 738,
+      "unused_slots": 0,
+      "with_targets": 1645
+    },
+    "consensus": {
+      "basis": {
+        "entry": 2,
+        "registry": 631,
+        "source-path": 32,
+        "type-strings": 5
+      },
+      "bytes": 444066,
+      "comparison": {
+        "open": 39,
+        "raw": 170,
+        "reloc": 461
+      },
+      "external_targets": {
+        "abci": 12,
+        "action-wire": 3,
+        "assets": 3,
+        "compiler-builtins": 1,
+        "foundation": 107,
+        "info-api": 2,
+        "l1-shared": 13,
+        "native-libraries": 4,
+        "node-runtime": 11,
+        "rust-alloc": 197,
+        "rust-core": 258,
+        "rust-std": 22,
+        "serialization": 22,
+        "staking": 4,
+        "transport": 21,
+        "unknown": 226,
+        "vendored-crates": 407
+      },
+      "indirect": 583,
+      "intervals": 670,
+      "missing": 598,
+      "shapes": 370,
+      "unused_slots": 0,
+      "with_targets": 534
+    },
+    "constants": {
+      "basis": {
+        "C3": 44
+      },
+      "bytes": 36112,
+      "comparison": {
+        "raw": 38,
+        "reloc": 6
+      },
+      "external_targets": {
+        "native-libraries": 2,
+        "rust-alloc": 8,
+        "rust-core": 13,
+        "rust-std": 6,
+        "vendored-crates": 23
+      },
+      "indirect": 33,
+      "intervals": 44,
+      "missing": 16,
+      "shapes": 26,
+      "unused_slots": 0,
+      "with_targets": 43
+    },
+    "foundation": {
+      "basis": {
+        "clocked": 7,
+        "location": 167,
+        "registry": 5507,
+        "writer-child": 6
+      },
+      "bytes": 4437047,
+      "comparison": {
+        "extent": 7,
+        "open": 167,
+        "raw": 252,
+        "reloc": 5261
+      },
+      "external_targets": {
+        "abci": 25,
+        "action-wire": 47,
+        "assets": 20,
+        "bridge": 19,
+        "compiler-builtins": 3,
+        "consensus": 39,
+        "constants": 2,
+        "dex-registry": 4,
+        "evm": 8,
+        "evm-rpc": 5,
+        "exchange": 16,
+        "fees": 15,
+        "info-api": 3,
+        "l1-shared": 8,
+        "native-libraries": 3,
+        "node-runtime": 60,
+        "orderbook": 20,
+        "risk": 22,
+        "rust-alloc": 2815,
+        "rust-core": 2010,
+        "rust-std": 128,
+        "serde_core": 1,
+        "serialization": 9,
+        "staking": 43,
+        "storage": 11,
+        "transport": 26,
+        "unknown": 974,
+        "vaults": 4,
+        "vendored-crates": 3107
+      },
+      "indirect": 3083,
+      "intervals": 5687,
+      "missing": 7192,
+      "shapes": 2159,
+      "unused_slots": 0,
+      "with_targets": 5106
+    },
+    "node-runtime": {
+      "basis": {
+        "entry": 4,
+        "location": 23,
+        "registry": 725
+      },
+      "bytes": 494674,
+      "comparison": {
+        "extent": 2,
+        "open": 26,
+        "placed": 1,
+        "raw": 169,
+        "reloc": 554
+      },
+      "external_targets": {
+        "abci": 19,
+        "action-wire": 2,
+        "bridge": 1,
+        "consensus": 37,
+        "constants": 2,
+        "dex-registry": 1,
+        "foundation": 136,
+        "l1-shared": 5,
+        "native-libraries": 3,
+        "orderbook": 3,
+        "rust-alloc": 187,
+        "rust-core": 457,
+        "rust-std": 45,
+        "serialization": 12,
+        "staking": 1,
+        "storage": 7,
+        "transport": 15,
+        "unknown": 211,
+        "vendored-crates": 449
+      },
+      "indirect": 822,
+      "intervals": 752,
+      "missing": 753,
+      "shapes": 345,
+      "unused_slots": 0,
+      "with_targets": 596
+    },
+    "serialization": {
+      "basis": {
+        "codec": 192
+      },
+      "bytes": 101429,
+      "comparison": {
+        "open": 42,
+        "raw": 102,
+        "reloc": 48
+      },
+      "external_targets": {
+        "consensus": 44,
+        "foundation": 1,
+        "native-libraries": 3,
+        "node-runtime": 8,
+        "rust-alloc": 46,
+        "rust-core": 61,
+        "rust-std": 1,
+        "transport": 1,
+        "unknown": 3,
+        "vendored-crates": 29
+      },
+      "indirect": 134,
+      "intervals": 192,
+      "missing": 114,
+      "shapes": 151,
+      "unused_slots": 0,
+      "with_targets": 180
+    },
+    "storage": {
+      "basis": {
+        "location": 4,
+        "registry": 105
+      },
+      "bytes": 78062,
+      "comparison": {
+        "open": 4,
+        "raw": 36,
+        "reloc": 69
+      },
+      "external_targets": {
+        "abci": 6,
+        "evm": 7,
+        "foundation": 13,
+        "info-api": 1,
+        "native-libraries": 21,
+        "node-runtime": 2,
+        "rust-alloc": 70,
+        "rust-core": 119,
+        "rust-std": 13,
+        "transport": 1,
+        "unknown": 19,
+        "vendored-crates": 70
+      },
+      "indirect": 117,
+      "intervals": 109,
+      "missing": 167,
+      "shapes": 64,
+      "unused_slots": 0,
+      "with_targets": 98
+    },
+    "transport": {
+      "basis": {
+        "entry": 3,
+        "registry": 228
+      },
+      "bytes": 145961,
+      "comparison": {
+        "extent": 5,
+        "open": 3,
+        "raw": 91,
+        "reloc": 132
+      },
+      "external_targets": {
+        "abci": 7,
+        "action-wire": 4,
+        "consensus": 6,
+        "dex-registry": 9,
+        "foundation": 48,
+        "native-libraries": 4,
+        "node-runtime": 4,
+        "risk": 6,
+        "rust-alloc": 50,
+        "rust-core": 140,
+        "rust-std": 39,
+        "serialization": 18,
+        "staking": 1,
+        "unknown": 22,
+        "vendored-crates": 209
+      },
+      "indirect": 231,
+      "intervals": 231,
+      "missing": 276,
+      "shapes": 129,
+      "unused_slots": 0,
+      "with_targets": 211
+    }
+  },
+  "external_sha256": "c8a428cd4a9ae50557542bb00127a05a480743d0c30d7d05213bc5db9301a2ca",
+  "frontier": {
+    "mixed": 12,
+    "other-location": 606,
+    "path-or-entry": 24,
+    "shared": 8,
+    "single-caller-owner": 772,
+    "unclosed": 424
+  },
+  "frontier_sha256": "da3f7f4ca8a158562a50df119e11f0fe5a592f9d51d6c8a077869f8409d7e62d",
+  "members_sha256": "9b09f5511254e94d97afd071606a5bd060646076b3229b7981ed1a596665b2f8",
+  "outside_fde": [
+    "node115-fp-abci-low-root-timestamp-suffix-141b1ff"
+  ],
+  "snapshot": "b924a526e155a5cdc4aa90a9a8b538c2a60e07cf",
+  "supplemental_serde_core": "0x59f6ce0",
+  "target": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
+}
