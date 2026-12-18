@@ -1,0 +1,12 @@
+RE-011-i3922-receipt-collector Linux node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 rustc 1.95.0 (59807616e 2026-04-14)
+new 0x231d650 0x231d71a from_iter_in_place 202 181 178 6 equal 4 1 of 156
+new 0x27870e0 0x27872b7 forget_allocation_drop_remaining 471 447 447 6 equal 6 1 of 91
+prior 0x2829630 0x2829833 IntoIter 515 483 483 8 equal 6 2 of 48
+prior 0x277e690 0x277e77f Receipt 239 215 215 6 equal 4 23 of 119
+prior 0x2302a30 0x2302adc InPlaceDstDataSrcBufDrop 172 152 148 6 equal 3 2 of 390
+prior 0x2310540 0x231062f VecLog 239 215 215 6 equal 4 23 of 119
+prior 0x2309a30 0x2309a69 Log 57 53 53 1 equal 0 15 of 97
+{'bytes': 673, 'raw_equal_bytes': 628, 'relocation_bytes': 48, 'non_relocation_bytes': 625, 'equal_non_relocation_bytes': 625, 'windows': 2, 'raw_equal_windows': 0, 'relocation_qualified_windows': 2}
+two builds agree 1656 faca16e0736443bab6922fe12cad80af37b9255617be901c3dade42d9feddcb7
+identity control differences [49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 63, 64, 65, 66, 69, 70, 71, 72, 73]
+rejected short body, opcode, omitted field and wrong destination for each FDE

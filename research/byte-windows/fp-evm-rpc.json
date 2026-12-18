@@ -7952,6 +7952,60 @@
           "relocations"
         ]
       }
+    },
+    {
+      "id": "node115-i3922-receipt-collector-231d650",
+      "component": "evm-rpc",
+      "target": "node115",
+      "start": 36820560,
+      "end": 36820762,
+      "dependency": "rust-alloc",
+      "label": "RPC receipt from_iter_in_place (0x231d650)",
+      "target_body_sha256": "f7a1043f3f73aa013e81e25a1df5ed697076ad017f0f00194daaaa021d381581",
+      "source": {
+        "path": "research/work-items/RE-011-i3922-receipt-collector/collect.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "body_sha256": "0ad0981368d6e5dadeccb366968e8121ae8b48ba5feb04f26966a19bfe42b27f"
+      },
+      "source_kind": "Rust Vec in-place conversion with receipt and log layout witnesses",
+      "boundary_basis": "Full FDE, receipt poll xrefs, call bindings and LSDA in rebuild.py",
+      "evidence": "research/work-items/RE-011-i3922-receipt-collector/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-011-i3922-receipt-collector/records.json",
+        "pointer": [
+          "records",
+          0,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-i3922-receipt-collector-27870e0",
+      "component": "evm-rpc",
+      "target": "node115",
+      "start": 41447648,
+      "end": 41448119,
+      "dependency": "rust-alloc",
+      "label": "RPC receipt forget_allocation_drop_remaining (0x27870e0)",
+      "target_body_sha256": "47b56e2fcae759d8008718df5220dcb6f72753a542758fbcfe10bb7f90a0efd5",
+      "source": {
+        "path": "research/work-items/RE-011-i3922-receipt-collector/collect.bin",
+        "encoding": "binary",
+        "offset": 202,
+        "body_sha256": "57a43c3b6e972d72adb06c8c9b293d098016b566ab3a144896ec0563510997ac"
+      },
+      "source_kind": "Rust Vec in-place conversion with receipt and log layout witnesses",
+      "boundary_basis": "Full FDE, receipt poll xrefs, call bindings and LSDA in rebuild.py",
+      "evidence": "research/work-items/RE-011-i3922-receipt-collector/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-011-i3922-receipt-collector/records.json",
+        "pointer": [
+          "records",
+          1,
+          "relocations"
+        ]
+      }
     }
   ]
 }
