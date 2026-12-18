@@ -172,6 +172,43 @@ def test_bool_count_and_cursor_raise():
             raise AssertionError("bool count/cursor accepted")
 
 
+def test_stored_vectors_must_be_lists():
+    # list() walked a dict's keys and a string's characters: a
+    # string heap handed its characters out as heap records for
+    # groups past the inline slots, and a generator was consumed.
+    def expect_raises(fn, label):
+        try:
+            fn()
+        except ValueError:
+            pass
+        else:
+            raise AssertionError(label)
+
+    expect_raises(lambda: PipelineGroupPass(
+        10, 8, [MARK] * 8, "ab", list(range(10))),
+        "string heap did not raise")
+    expect_raises(lambda: PipelineGroupPass(
+        2, 0, "abcdefgh", [], list(range(2))),
+        "string inline did not raise")
+    expect_raises(lambda: PipelineGroupPass(
+        2, 0, [MARK] * 8, [], {0: 1, 1: 2}),
+        "dict groups did not raise")
+    expect_raises(lambda: PipelineGroupPass(
+        2, 0, [MARK] * 8, [], (g for g in range(2))),
+        "generator groups did not raise")
+    # A vector replaced after construction refuses before the
+    # run mutates count/heap/inline.
+    obj = fresh(10, 8, heap=[MARK, MARK])
+    obj.heap = "ab"
+    expect_raises(obj.run, "replaced heap did not raise")
+    assert obj.count == 10 and obj.inline == [MARK] * 8
+    # Genuine lists, tuple included, run unchanged.
+    obj = PipelineGroupPass(9, 8, tuple([MARK] * 8), (MARK,),
+                            tuple(range(9)))
+    calls = obj.run()
+    assert calls[8] == (8, MARK, 8) and obj.f30 == 8
+
+
 TESTS = [v for k, v in sorted(globals().items())
          if k.startswith("test_")]
 
