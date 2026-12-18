@@ -1,0 +1,43 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+f17b5f422a7f375a1df4103ab8d36f2288fc09847639c4483c27530ae64caa4a  research/work-items/RE-010-i3912-action-serializers-rmp0814/harness/Cargo.lock
+ff90d7bc0511573796eb7bb981a5e7022650e96f15e00a0f3a69bf3e36f81267  research/work-items/RE-005-action-cancel-25e56a0/driver.rs
+598783fae8c69270b28626d0ba74471f85685db68371272c7d80c46526a84529  research/work-items/RE-005-action-cancel-25e56a0/../RE-005-action-compact-25e68b0/profile.py
+45eb4b358938b261835bb2ca0c5e67d0b3299a5f855e3e49356131454fbb86a2  research/work-items/RE-005-action-cancel-25e56a0/../RE-005-action-compact-25e68b0/fields.rs
+687cbeb9db088771a4347a292b75c585046551d94fbf1a05729543376fd41a2b  work/cancele/ordinary/src/ser.rs
+a13add05a63adf53d89e37effa03221d897a60486cfe360a5a958c0dd2a7e90d  work/cancele/ordinary/src/error.rs
+work/cancele/ordinary
+0000000000404336 0000000000000565 t tagged_arm_rmp::arms::CancelAction::serialize
+687cbeb9db088771a4347a292b75c585046551d94fbf1a05729543376fd41a2b  work/cancele/direct/src/ser.rs
+a13add05a63adf53d89e37effa03221d897a60486cfe360a5a958c0dd2a7e90d  work/cancele/direct/src/error.rs
+work/cancele/direct
+0000000000405616 0000000000000866 t tagged_arm_rmp::arms::CancelAction::serialize
+rustc 1.95.0 (59807616e 2026-04-14)
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+f17b5f422a7f375a1df4103ab8d36f2288fc09847639c4483c27530ae64caa4a  research/work-items/RE-010-i3912-action-serializers-rmp0814/harness/Cargo.lock
+ff90d7bc0511573796eb7bb981a5e7022650e96f15e00a0f3a69bf3e36f81267  research/work-items/RE-005-action-cancel-25e56a0/driver.rs
+598783fae8c69270b28626d0ba74471f85685db68371272c7d80c46526a84529  research/work-items/RE-005-action-cancel-25e56a0/../RE-005-action-compact-25e68b0/profile.py
+45eb4b358938b261835bb2ca0c5e67d0b3299a5f855e3e49356131454fbb86a2  research/work-items/RE-005-action-cancel-25e56a0/../RE-005-action-compact-25e68b0/fields.rs
+687cbeb9db088771a4347a292b75c585046551d94fbf1a05729543376fd41a2b  work/cancelf/ordinary/src/ser.rs
+a13add05a63adf53d89e37effa03221d897a60486cfe360a5a958c0dd2a7e90d  work/cancelf/ordinary/src/error.rs
+work/cancelf/ordinary
+0000000000404336 0000000000000565 t tagged_arm_rmp::arms::CancelAction::serialize
+687cbeb9db088771a4347a292b75c585046551d94fbf1a05729543376fd41a2b  work/cancelf/direct/src/ser.rs
+a13add05a63adf53d89e37effa03221d897a60486cfe360a5a958c0dd2a7e90d  work/cancelf/direct/src/error.rs
+work/cancelf/direct
+0000000000405616 0000000000000866 t tagged_arm_rmp::arms::CancelAction::serialize
+RE-005 #3912 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Two builds identical 565 2d39fd378d1e9eff7c8dd9ff30a9fef8e0c4c0ce011c437a10fadd226a4a7ec8
+0x26101a0 build and node sizes 850 467 unmasked differences unequal lengths CFI different
+0x25bf330 build and node sizes 552 552 unmasked differences [] CFI equal
+0x2525200 build and node sizes 1456 1582 unmasked differences unequal lengths CFI open
+0x259ef80 build and node sizes 531 535 unmasked differences unequal lengths CFI different
+0x5c54800 build and node sizes 121 121 unmasked differences [] CFI open
+0x231e050 build and node sizes 127 142 unmasked differences unequal lengths CFI different
+0x25e56a0 Cancel 517 / 565 raw, 513 / 513 outside relocations, CFI equal. One bit flipped per byte. Truncation rejected.
+Direct vector control {'length': 866, 'sha256': 'ba84e19b41144322b5b140e2337a2aa9d3282fffca3df093f73dfa8ca3ab20f2', 'vector_loads': '4c8b63084c8b6b10', 'linked_sha256': '2ea3601d8fa327bf880501ecd97eb7d05058b8ad274efe5077267597185b0d0b', 'open_array': 'c604305b'}
+..........
+----------------------------------------------------------------------
+Ran 10 tests in 6.853s
+
+OK
