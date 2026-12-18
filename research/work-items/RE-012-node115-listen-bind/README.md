@@ -228,3 +228,14 @@ now depends on. `--locked` had failed on main since they were added. Two
 clean builds with the changed listener source still give the three
 [delay polls](../RE-012-node115-listen-bind-delay/README.md) with unchanged
 records and linked bytes.
+
+## Bind-closure extent follow-up (issue #3927)
+
+A [separate diagnostic packet](bind-closure/README.md) records the focused Rust
+1.95.0 CFG/FDE/object comparison. Its best candidate has A's exact 2,727-byte
+FDE extent and reproducible object bytes, but relocation-qualified comparison
+rejects it with 2,158 unmasked differences; B remains a five-byte extent
+mismatch. The candidate also introduced source-level `.into()` inference and
+test regressions, so no implementation edit was promoted. The two bind rows and
+all full-scope gates remain unchanged. The packet separates native observations,
+inferred source ownership and unresolved Tokio/descriptor/layout provenance.

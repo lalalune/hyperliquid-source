@@ -1,0 +1,80 @@
+Target: a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Base: d51b3902a465249050e7f78e55ff8231f7a7be67
+Environment: Linux x86-64, Rust 1.95.0 (LLVM 22.1.2), locked/offline Cargo
+Scope: static target/rebuild inspection and local synthetic tests only
+
+BASE CHECKS (before this evidence packet)
+- make verify: PASS.
+- make doctor: Rust 1.95.0/LLVM 22.1.2; analysis_ready=true;
+  exact_rebuild_ready=false.
+
+CANDIDATE EXTENT REPRODUCTION
+- port-inline-source-a and port-inline-source-b: two locked/offline builds PASS.
+- Both source-object.bin bodies: 2,727 bytes, SHA-256
+  1c3bb0fe202ba39edb88dc82e249bb8427b4f7554423d505bf2fb541c5b3b2b1.
+- cmp source-object.bin between builds: IDENTICAL.
+- Linked body SHA-256:
+  38e31b5c8dcad3b4ebff721d4bb8d610d5c6da0fe4464359f8f8140e11c34f38.
+
+RELOCATION-QUALIFIED NEGATIVE
+- qualify_bind.py against native A: PASS (the expected negative was enforced).
+- Raw equal: 279/2,727. Equal unmasked: 217/2,375.
+- Unmasked differences: 2,158. relocation_qualified=false.
+- 2,375/2,375 unmasked mutation controls rejected against an equal baseline.
+- 88/88 relocation redirect fields confirmed masked; semantic binding not reached.
+- Native B: 2,722 bytes, candidate extent mismatch; compare not applicable.
+
+DELAY REGRESSION REPLAY
+- Existing placement.py: PASS; 2,694/2,694 placed bytes, 75/75 fields.
+- Both candidate build directories: unlinked-code.bin identical to saved proof.
+- Both candidate build directories: linked-code.bin identical to saved proof.
+- All predicted placement addresses unchanged after JSON list/tuple normalization.
+- Only source line metadata changed (diagnostic helper removal shifted lines).
+- Initial replay harness used the tracked listener in timer.rs and a copied-path
+  source Location. The ignored timer include and path normalization were corrected;
+  no tracked proof input was changed.
+
+COPIED NET-UTILS TESTS
+- Initial default run: fixture-path failure because the copied manifest's
+  ../../research path did not exist. Added ignored work/research symlink.
+- Default configuration rerun: PASS (all invoked unit/integration/doc tests).
+- --features async-tcp: COMPILE FAIL, therefore source candidate rejected:
+  * tests/tcp_bind_arguments.rs:27: SocketAddrV4 .into() type annotations needed;
+  * src/tcp/incoming/tests.rs:134: Listener::bind((Ipv4Addr, 0).into()) ambiguous;
+  * src/tcp/listener/tests.rs:150: removed exhausted helper not found.
+- --features peer-stream, --all-features and --release --all-features: NOT RUN
+  after the async-tcp compile failure.
+- No source edit was applied to tracked src/net-utils or src/node-runtime.
+
+PUBLICATION BOUNDARY
+- Evidence-only change. No forced inline/no_mangle attribute, descriptor_word,
+  API change or helper removal was promoted.
+- No target execution, captured node/visor process, public network, chain action,
+  private key, hosted CI claim or container success claim.
+
+PACKET REPRODUCTION
+- reproduce.sh initial path calculation and copied-lock failures were corrected in
+  the script; no tracked source or proof record was changed.
+- Final standalone reproduction: PASS, including offline copied-lock generation,
+  two --locked builds, both inspectors/comparators and object cmp.
+- Both new builds independently returned 2,727 bytes, object SHA-256
+  1c3bb0fe202ba39edb88dc82e249bb8427b4f7554423d505bf2fb541c5b3b2b1,
+  279 raw-equal and 217 unmasked-equal bytes against A, and the same negative
+  controls above.
+
+REPOSITORY CHECKS ON THIS BRANCH
+- make verify after adding packet manifests: PASS; 11,160 manifests and 82,788
+  entries verified (two grandfathered rows).
+- make verify test catalogue-check was invoked. The first combined run was
+  terminated by the 300-second local wait during make test. A second run with an
+  1,800-second allowance was stopped for this bounded handoff after reaching
+  [131/3419] test files; no failure was observed in the completed portion. The
+  full suite did not complete and catalogue-check was not reached in that run.
+- Focused tests/test_node115_listen_bind_delay.py: PASS, 6 tests in 2.694 s.
+- make catalogue-check: FAIL, pre-existing stale
+  research/catalogue/components.json. Regenerating with make catalogue showed
+  the only components.json change was adding existing path
+  src/node115-risk-outcome-rmp to the risk component implementation_paths
+  (67 -> 68). No listener/candidate path was added. All generated outputs from
+  that diagnostic regeneration were restored; they are not part of this branch.
+- git diff --check: PASS.

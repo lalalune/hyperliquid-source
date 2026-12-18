@@ -1,0 +1,784 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "scope": "Two standalone Listener::bind poll FDEs; static analysis only",
+  "native": {
+    "A": {
+      "start": 44450096,
+      "end": 44452823,
+      "size": 2727,
+      "linked_sha256": "47d0de50cc7f08adfa5cbdefe717183ed09312286acf00abe1a037d25cdfa161",
+      "instruction_count": 544,
+      "basic_block_count": 112,
+      "frame": 248,
+      "call_count": 53,
+      "switch_arities": [
+        4,
+        4,
+        5,
+        4,
+        4
+      ],
+      "fde": {
+        "start": 44450096,
+        "size": 2727,
+        "cie_offset": 3761964,
+        "fde_offset": 5010936,
+        "lsda": 2440064
+      },
+      "lsda": {
+        "pointer": 2440064,
+        "call_sites": [
+          {
+            "start": 585,
+            "length": 23,
+            "landing_pad": 1149,
+            "action": 0
+          },
+          {
+            "start": 659,
+            "length": 13,
+            "landing_pad": 1144,
+            "action": 0
+          },
+          {
+            "start": 799,
+            "length": 25,
+            "landing_pad": 1215,
+            "action": 0
+          },
+          {
+            "start": 848,
+            "length": 37,
+            "landing_pad": 1066,
+            "action": 0
+          },
+          {
+            "start": 885,
+            "length": 31,
+            "landing_pad": 0,
+            "action": 0
+          },
+          {
+            "start": 916,
+            "length": 37,
+            "landing_pad": 1185,
+            "action": 0
+          },
+          {
+            "start": 958,
+            "length": 31,
+            "landing_pad": 1136,
+            "action": 0
+          },
+          {
+            "start": 994,
+            "length": 31,
+            "landing_pad": 1131,
+            "action": 0
+          },
+          {
+            "start": 1030,
+            "length": 31,
+            "landing_pad": 1084,
+            "action": 0
+          },
+          {
+            "start": 1061,
+            "length": 57,
+            "landing_pad": 0,
+            "action": 0
+          },
+          {
+            "start": 1118,
+            "length": 5,
+            "landing_pad": 1125,
+            "action": 1
+          },
+          {
+            "start": 1202,
+            "length": 5,
+            "landing_pad": 1209,
+            "action": 1
+          },
+          {
+            "start": 1235,
+            "length": 5,
+            "landing_pad": 1353,
+            "action": 1
+          },
+          {
+            "start": 1249,
+            "length": 8,
+            "landing_pad": 2721,
+            "action": 1
+          },
+          {
+            "start": 1314,
+            "length": 10,
+            "landing_pad": 1347,
+            "action": 1
+          },
+          {
+            "start": 1324,
+            "length": 40,
+            "landing_pad": 0,
+            "action": 0
+          },
+          {
+            "start": 1364,
+            "length": 8,
+            "landing_pad": 2721,
+            "action": 1
+          },
+          {
+            "start": 1384,
+            "length": 16,
+            "landing_pad": 1361,
+            "action": 0
+          },
+          {
+            "start": 1451,
+            "length": 23,
+            "landing_pad": 2536,
+            "action": 0
+          },
+          {
+            "start": 1481,
+            "length": 5,
+            "landing_pad": 2584,
+            "action": 0
+          },
+          {
+            "start": 1503,
+            "length": 2,
+            "landing_pad": 2676,
+            "action": 0
+          },
+          {
+            "start": 1762,
+            "length": 14,
+            "landing_pad": 2633,
+            "action": 0
+          },
+          {
+            "start": 1793,
+            "length": 26,
+            "landing_pad": 2625,
+            "action": 0
+          },
+          {
+            "start": 1828,
+            "length": 5,
+            "landing_pad": 2641,
+            "action": 0
+          },
+          {
+            "start": 1961,
+            "length": 21,
+            "landing_pad": 2649,
+            "action": 0
+          },
+          {
+            "start": 2137,
+            "length": 13,
+            "landing_pad": 2568,
+            "action": 0
+          },
+          {
+            "start": 2157,
+            "length": 28,
+            "landing_pad": 2559,
+            "action": 0
+          },
+          {
+            "start": 2396,
+            "length": 10,
+            "landing_pad": 2528,
+            "action": 0
+          },
+          {
+            "start": 2486,
+            "length": 37,
+            "landing_pad": 2697,
+            "action": 0
+          },
+          {
+            "start": 2546,
+            "length": 5,
+            "landing_pad": 2553,
+            "action": 1
+          },
+          {
+            "start": 2669,
+            "length": 2,
+            "landing_pad": 2721,
+            "action": 1
+          },
+          {
+            "start": 2708,
+            "length": 2,
+            "landing_pad": 2715,
+            "action": 1
+          }
+        ],
+        "actions": [
+          {
+            "offset": 0,
+            "type_filter": -1,
+            "next_offset": 0
+          }
+        ],
+        "used_sha256": "819dc67b23c5529fb2e57301686ab4103cf69c29c730cbca545f39d68735c31d"
+      }
+    },
+    "B": {
+      "start": 45680032,
+      "end": 45682754,
+      "size": 2722,
+      "linked_sha256": "1211adcc8256be7e443381a98b92f2078c58730332bcd2efc1837eddfe29939f",
+      "instruction_count": 542,
+      "basic_block_count": 113,
+      "frame": 248,
+      "call_count": 52,
+      "switch_arities": [
+        4,
+        4,
+        5,
+        4,
+        4
+      ],
+      "fde": {
+        "start": 45680032,
+        "size": 2722,
+        "cie_offset": 3761964,
+        "fde_offset": 5109292,
+        "lsda": 2532972
+      },
+      "lsda": {
+        "pointer": 2532972,
+        "call_sites": [
+          {
+            "start": 585,
+            "length": 23,
+            "landing_pad": 1139,
+            "action": 0
+          },
+          {
+            "start": 659,
+            "length": 13,
+            "landing_pad": 1134,
+            "action": 0
+          },
+          {
+            "start": 799,
+            "length": 25,
+            "landing_pad": 1204,
+            "action": 0
+          },
+          {
+            "start": 848,
+            "length": 37,
+            "landing_pad": 1066,
+            "action": 0
+          },
+          {
+            "start": 885,
+            "length": 31,
+            "landing_pad": 0,
+            "action": 0
+          },
+          {
+            "start": 916,
+            "length": 37,
+            "landing_pad": 1178,
+            "action": 0
+          },
+          {
+            "start": 958,
+            "length": 31,
+            "landing_pad": 1126,
+            "action": 0
+          },
+          {
+            "start": 994,
+            "length": 31,
+            "landing_pad": 1121,
+            "action": 0
+          },
+          {
+            "start": 1030,
+            "length": 31,
+            "landing_pad": 1074,
+            "action": 0
+          },
+          {
+            "start": 1108,
+            "length": 5,
+            "landing_pad": 1115,
+            "action": 1
+          },
+          {
+            "start": 1191,
+            "length": 5,
+            "landing_pad": 1198,
+            "action": 1
+          },
+          {
+            "start": 1224,
+            "length": 5,
+            "landing_pad": 1298,
+            "action": 1
+          },
+          {
+            "start": 1238,
+            "length": 8,
+            "landing_pad": 2716,
+            "action": 1
+          },
+          {
+            "start": 1246,
+            "length": 75,
+            "landing_pad": 0,
+            "action": 0
+          },
+          {
+            "start": 1321,
+            "length": 10,
+            "landing_pad": 1341,
+            "action": 1
+          },
+          {
+            "start": 1350,
+            "length": 8,
+            "landing_pad": 2716,
+            "action": 1
+          },
+          {
+            "start": 1370,
+            "length": 16,
+            "landing_pad": 1347,
+            "action": 0
+          },
+          {
+            "start": 1437,
+            "length": 23,
+            "landing_pad": 2522,
+            "action": 0
+          },
+          {
+            "start": 1467,
+            "length": 5,
+            "landing_pad": 2570,
+            "action": 0
+          },
+          {
+            "start": 1489,
+            "length": 2,
+            "landing_pad": 2662,
+            "action": 0
+          },
+          {
+            "start": 1748,
+            "length": 14,
+            "landing_pad": 2619,
+            "action": 0
+          },
+          {
+            "start": 1779,
+            "length": 26,
+            "landing_pad": 2611,
+            "action": 0
+          },
+          {
+            "start": 1814,
+            "length": 5,
+            "landing_pad": 2627,
+            "action": 0
+          },
+          {
+            "start": 1947,
+            "length": 21,
+            "landing_pad": 2635,
+            "action": 0
+          },
+          {
+            "start": 2123,
+            "length": 13,
+            "landing_pad": 2554,
+            "action": 0
+          },
+          {
+            "start": 2143,
+            "length": 28,
+            "landing_pad": 2545,
+            "action": 0
+          },
+          {
+            "start": 2382,
+            "length": 10,
+            "landing_pad": 2514,
+            "action": 0
+          },
+          {
+            "start": 2472,
+            "length": 37,
+            "landing_pad": 2692,
+            "action": 0
+          },
+          {
+            "start": 2532,
+            "length": 5,
+            "landing_pad": 2539,
+            "action": 1
+          },
+          {
+            "start": 2655,
+            "length": 2,
+            "landing_pad": 2716,
+            "action": 1
+          },
+          {
+            "start": 2703,
+            "length": 2,
+            "landing_pad": 2710,
+            "action": 1
+          }
+        ],
+        "actions": [
+          {
+            "offset": 0,
+            "type_filter": -1,
+            "next_offset": 0
+          }
+        ],
+        "used_sha256": "1157d6f09ce1a7271e76bac78a6c4f02f97c2932baa9abd08ce62343c111e173"
+      }
+    }
+  },
+  "candidate": {
+    "start": 229952,
+    "end": 232679,
+    "size": 2727,
+    "linked_sha256": "38e31b5c8dcad3b4ebff721d4bb8d610d5c6da0fe4464359f8f8140e11c34f38",
+    "instruction_count": 542,
+    "basic_block_count": 113,
+    "frame": 232,
+    "call_count": 52,
+    "switch_arities": [
+      4,
+      4,
+      5,
+      4,
+      4
+    ],
+    "fde": {
+      "start": 229952,
+      "size": 2727,
+      "cie_offset": 58084,
+      "fde_offset": 59896,
+      "lsda": 95044
+    },
+    "lsda": {
+      "pointer": 95044,
+      "call_sites": [
+        {
+          "start": 567,
+          "length": 21,
+          "landing_pad": 1116,
+          "action": 0
+        },
+        {
+          "start": 636,
+          "length": 13,
+          "landing_pad": 1111,
+          "action": 0
+        },
+        {
+          "start": 776,
+          "length": 25,
+          "landing_pad": 1182,
+          "action": 0
+        },
+        {
+          "start": 825,
+          "length": 37,
+          "landing_pad": 1043,
+          "action": 0
+        },
+        {
+          "start": 862,
+          "length": 31,
+          "landing_pad": 0,
+          "action": 0
+        },
+        {
+          "start": 893,
+          "length": 37,
+          "landing_pad": 1156,
+          "action": 0
+        },
+        {
+          "start": 935,
+          "length": 31,
+          "landing_pad": 1103,
+          "action": 0
+        },
+        {
+          "start": 971,
+          "length": 31,
+          "landing_pad": 1098,
+          "action": 0
+        },
+        {
+          "start": 1007,
+          "length": 31,
+          "landing_pad": 1051,
+          "action": 0
+        },
+        {
+          "start": 1085,
+          "length": 5,
+          "landing_pad": 1092,
+          "action": 1
+        },
+        {
+          "start": 1169,
+          "length": 5,
+          "landing_pad": 1176,
+          "action": 1
+        },
+        {
+          "start": 1202,
+          "length": 5,
+          "landing_pad": 1273,
+          "action": 1
+        },
+        {
+          "start": 1216,
+          "length": 8,
+          "landing_pad": 2721,
+          "action": 1
+        },
+        {
+          "start": 1224,
+          "length": 72,
+          "landing_pad": 0,
+          "action": 0
+        },
+        {
+          "start": 1296,
+          "length": 10,
+          "landing_pad": 1316,
+          "action": 1
+        },
+        {
+          "start": 1325,
+          "length": 8,
+          "landing_pad": 2721,
+          "action": 1
+        },
+        {
+          "start": 1345,
+          "length": 16,
+          "landing_pad": 1322,
+          "action": 0
+        },
+        {
+          "start": 1412,
+          "length": 23,
+          "landing_pad": 2524,
+          "action": 0
+        },
+        {
+          "start": 1442,
+          "length": 5,
+          "landing_pad": 2575,
+          "action": 0
+        },
+        {
+          "start": 1464,
+          "length": 2,
+          "landing_pad": 2667,
+          "action": 0
+        },
+        {
+          "start": 1731,
+          "length": 14,
+          "landing_pad": 2616,
+          "action": 0
+        },
+        {
+          "start": 1762,
+          "length": 13,
+          "landing_pad": 2559,
+          "action": 0
+        },
+        {
+          "start": 1785,
+          "length": 31,
+          "landing_pad": 2547,
+          "action": 0
+        },
+        {
+          "start": 1859,
+          "length": 26,
+          "landing_pad": 2624,
+          "action": 0
+        },
+        {
+          "start": 1894,
+          "length": 5,
+          "landing_pad": 2632,
+          "action": 0
+        },
+        {
+          "start": 2032,
+          "length": 21,
+          "landing_pad": 2640,
+          "action": 0
+        },
+        {
+          "start": 2381,
+          "length": 10,
+          "landing_pad": 2516,
+          "action": 0
+        },
+        {
+          "start": 2474,
+          "length": 37,
+          "landing_pad": 2697,
+          "action": 0
+        },
+        {
+          "start": 2534,
+          "length": 5,
+          "landing_pad": 2541,
+          "action": 1
+        },
+        {
+          "start": 2660,
+          "length": 2,
+          "landing_pad": 2721,
+          "action": 1
+        },
+        {
+          "start": 2708,
+          "length": 2,
+          "landing_pad": 2715,
+          "action": 1
+        }
+      ],
+      "actions": [
+        {
+          "offset": 0,
+          "type_filter": -1,
+          "next_offset": 0
+        }
+      ],
+      "used_sha256": "f9f97f3895caca678ace2fd95c8aa5bbcc6b5f4725b9032701bc551bff62e788"
+    },
+    "object_sha256": "1c3bb0fe202ba39edb88dc82e249bb8427b4f7554423d505bf2fb541c5b3b2b1",
+    "relocation_count": 88
+  },
+  "relocation_qualified_A": {
+    "bytes": 2727,
+    "raw_equal_bytes": 279,
+    "relocation_bytes": 352,
+    "non_relocation_bytes": 2375,
+    "equal_non_relocation_bytes": 217,
+    "raw_equal": false,
+    "relocation_qualified": false
+  },
+  "non_relocation_difference_count_A": 2158,
+  "controls": {
+    "unmasked_mutations_rejected_against_equal_baseline": 2375,
+    "relocation_redirect_fields_confirmed_masked": 88,
+    "semantic_operand_binding": "not reached; unmasked byte mismatch rejects candidate"
+  },
+  "native_B_status": "extent mismatch; compare not applicable",
+  "diagnostic_extents": [
+    {
+      "variant": "original current source",
+      "object_bytes": 2429,
+      "object_sha256": "6acdee099ca8d71b5cb5f87d9868b3ed78eedd668eee42eca00e902319aeb9f9"
+    },
+    {
+      "variant": "#[inline] Tokio bind_addr",
+      "object_bytes": 2555,
+      "object_sha256": "dc3af042eb4d7402be6d16958b1c11eb4fd184b6f8734dcea9bb1df872b32efe"
+    },
+    {
+      "variant": "inline Tokio + always-inline exhausted(&str)",
+      "object_bytes": 2709,
+      "object_sha256": "448bfc8e95a7d8c3a070588ebc3add443fc39aa6d9491b5ccfdbeb2dd5000732"
+    },
+    {
+      "variant": "same with owned String",
+      "object_bytes": 2747,
+      "object_sha256": "541534bd7acc3ca66326ee9471376ba67d7d091a4b7a5bba09759e7cf3da175e"
+    },
+    {
+      "variant": "generic in-poll conversion, no descriptor word/drop",
+      "object_bytes": 2714,
+      "object_sha256": "eaf9700843ed65c5b3f035a4c6c77595e640241ab0eaf5a95eabaac949814975"
+    },
+    {
+      "variant": "plus diagnostic unused descriptor_word=11",
+      "object_bytes": 2734,
+      "object_sha256": "f659eeee74660dd2469759ae060e43a89cff3325f08b3dbad44c00dc7a7093c2"
+    },
+    {
+      "variant": "word plus explicit reason drop",
+      "object_bytes": 2747,
+      "object_sha256": "69ef4a350c7b86692ccbbb5a9bdf89e01e0b0daa41318aaa4328f8f0e414bf33",
+      "linked_sha256": "d1db1ac14ca15217f9e107ff4c751030c9620f7ae63e50fa4824e4963422ef96"
+    },
+    {
+      "variant": "async listen(NodePort) wrapper, owned candidate",
+      "object_bytes": 2922,
+      "object_sha256": "c4f50ad6489392b7d7cbfa4923130f051870fa3639645d61dde5cc25a5577736"
+    },
+    {
+      "variant": "helper-free/generic + inline Tokio",
+      "object_bytes": 2727,
+      "object_sha256": "1c3bb0fe202ba39edb88dc82e249bb8427b4f7554423d505bf2fb541c5b3b2b1",
+      "linked_sha256": "38e31b5c8dcad3b4ebff721d4bb8d610d5c6da0fe4464359f8f8140e11c34f38"
+    },
+    {
+      "variant": "same plus no_mangle bind_addr diagnostic",
+      "object_bytes": 2719,
+      "linked_sha256": "af102473807935fd8d745599b7644cd24a0621e036f9dcefa8150fe8026c2afe",
+      "instruction_count": 541,
+      "frame": 232
+    }
+  ],
+  "delay_regression_replay": {
+    "builds": [
+      "port-inline-source-a",
+      "port-inline-source-b"
+    ],
+    "unlinked_code_identical_to_saved": true,
+    "linked_code_identical_to_saved": true,
+    "polls": {
+      "0x2a90a50": {
+        "bytes": 955,
+        "source_sha256": "fbc3fad5aaf9228637f064ddef9f85ef96dab21b4b35d5e4e426343aac99317a"
+      },
+      "0x2c7f360": {
+        "bytes": 955,
+        "source_sha256": "fbc3fad5aaf9228637f064ddef9f85ef96dab21b4b35d5e4e426343aac99317a"
+      },
+      "0x5a2f760": {
+        "bytes": 784,
+        "source_sha256": "ff121b8ad7ed37f5e55419e503233cac29c4abc0af3e599dbe3b491e678b98f3"
+      }
+    },
+    "metadata_difference": "Only diagnostic source line numbers changed; predicted addresses and linked images were unchanged."
+  },
+  "source_promotion": {
+    "status": "rejected",
+    "default_tests": "passed after correcting ignored fixture-path setup",
+    "async_tcp_tests": "compile failed: two .into() type-inference regressions and exhausted helper test no longer compiled",
+    "remaining_feature_configurations": "not run after the async-tcp failure"
+  }
+}
