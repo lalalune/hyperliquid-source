@@ -157,7 +157,9 @@ added a 0x40-byte stack slot to the sequence reader.
 State of the Locus readers in this build: the sequence reader 0x2fc21d0 has the
 same length (0x13e6) and 88 differing bytes, all in the `msc` element and its
 default (which of the three flags is kept in a register, and the order of the
-deque's `head` and `len` slots). The MessagePack readers are 0x5c62 bytes
+deque's `head` and `len` slots). A container-level `#[serde(default)]` on
+`LocusMisc` instead of field defaults gave the same 16 differing blocks; it was
+not kept. The MessagePack readers are 0x5c62 bytes
 against 0x5c5d and 0x5cfa, the JSON readers 0x4885 against 0x4581 and 0x453e.
 0xe1 (0x4814850) and 0x2e7 (0x183c570) are sequence readers in which the first
 one or three element decoders are inlined and fail on a byte; they depend on
@@ -176,6 +178,68 @@ bytes), called from 0x199ce60, 0x49da420 and 0x32caf70; they begin with the
 `locus` key and call the Locus readers 0x1ac8460, 0x49abeb0 and 0x332c430. The
 JSON readers 0x1f2bd40 and 0x40908e0 call map readers of 77,343 and 77,663
 bytes (0x1d7f620, 0x3efb050).
+
+### Exchange layout
+
+`state/l/src/exchange.rs` declares `Exchange` with its 59 elements in serde order,
+and `cargo check --features sizes` asserts all 59 box offsets of
+RE-008-abci-state-fields-115 (`fields.tsv`). They hold with rustc 1.95.0 for
+x86_64-unknown-linux-gnu. The compiler groups the 8-byte-aligned fields by the
+size of their largest niche and keeps serde order inside a group, and the
+node's offsets follow that rule:
+
+- 11 fields whose niche is a widened option tag: `locus` ... `msc`, from 0x0.
+- 3 `Option<GasAuction>` (one tag value used), from 0x3a00.
+- 9 vector-backed fields, from 0x3ac0.
+- 11 `L1Map`-backed fields, from 0x3f08.
+- 7 fields with a `NonZeroU64` niche (bucket guards, `Hip3Limits`), from 0x4158.
+- 11 fields without a niche, from 0x41e8.
+- The three `Time` fields, then the four flags and `pmi`.
+
+So the offsets also check each type's size and niche kind. Types and where they
+come from:
+
+- this crate (shared with RE-008-alt-state-type-decoders): Locus, Books,
+  AgentTracker (0x168), SubAccountTracker (0x90), Bridge2 (0x1e8), Staking
+  (0x80), CStaking (0x360), ErrDurGuard (0x20), TwapTracker (0x58), GasAuction,
+  MultiSigTracker, Hip3Limits, ValidatorL1StreamTracker (0x40),
+  Hip3BackstopLiquidatorParams (0x28), HashSignatureTracker (0xb8),
+  VoteTracker (0x38, a zero-sized policy), `trackers::PerpDex` (the node's
+  element drop is `drop_in_place::<trackers::PerpDex>` 0x3d90a50);
+- RE-002-node115-serde-family-b: ExchangeMisc (0xf8), Hyperliquidity (0x30),
+  ActionDelayer (0x78), copied into `misc.rs`, and PriorityTracker (0xb0).
+  This crate's own `exch::PriorityTracker` keeps `gpc` as an option; it is 8
+  bytes larger and moves the 49 fields after it by 8 (negative control,
+  observed);
+- RE-008-alt-state-type-decoders `votes.rs`: ValidatorL1VoteTracker (0x48),
+  with a stand-in key;
+- RE-002-node115-elf-json-struct-readers and RE-002-node115-elf-rmp-struct-readers
+  (field names of the node's readers): ParentVaultState `{mptc, ptc}`,
+  EvmUserState `{g, t, b, T}`, ScheduledCancel `{t, n}` and
+  StakingLinkTracker `{user_to_staking_link2}`.
+
+Stand-ins and inferences:
+
+- `hyper_evm` occupies 0x26d8 bytes (0x1108..0x37e0). The `HyperEvm` of
+  RE-008-alt-state-type-decoders (`harness/evm`) is 0xbb8 bytes (3,000; checked
+  with a `size_of` assertion on a scratch copy), so it is not the node's
+  in-memory type, or a skipped field shares that range. Here it is a stand-in
+  of the right size whose niche is a widened option tag, as in the sibling's
+  `mrb: Option<u64>`.
+- 16 bytes at 0x4278 are not read by the decoders (`pmn` uses the plain `u64`
+  element decoder); they are modelled as a skipped field without a niche.
+- `pmi` is one or two bytes; the total size of `Exchange` is not checked.
+- Stand-ins are also used for the value types of `oh`, the staking link
+  value, the reserve accumulator key, the vote tracker's type arguments, and
+  the vote action key.
+
+These modules are compiled only with the `sizes` feature, so the registered
+builds do not change. No Exchange reader is built or compared yet. The
+sequence reader 0x2fe66b0 reads every element through a call and drops the
+partly built value through out-of-line drops (`drop_in_place::<trackers::PerpDex>`,
+`<staking::Staking>`, `<exch::SubAccountTracker>`,
+`<HashSignatureTracker<AbciDigest>>`, ...), which is what a build would have
+to reproduce.
 
 ## Replay
 

@@ -42,11 +42,13 @@ def main():
                ITEM+'/bodies.bin': hashlib.sha256(Path(ITEM, 'bodies.bin').read_bytes()).hexdigest()}
     if '--write' in sys.argv:
         Path(SHARD).write_text(shard)
-        reg = json.loads(Path('research/byte-windows.json').read_text())
+        text = Path('research/byte-windows.json').read_text()
+        reg = json.loads(text)
         if SHARD not in reg['shards']:
             reg['shards'].append(SHARD)
         reg['evidence_sha256'].update(digests)
-        Path('research/byte-windows.json').write_text(json.dumps(reg, separators=(',', ':'), ensure_ascii=False)+'\n')
+        style = {'indent': 2} if text.startswith('{\n') else {'separators': (',', ':')}
+        Path('research/byte-windows.json').write_text(json.dumps(reg, ensure_ascii=False, **style)+'\n')
     reg = json.loads(Path('research/byte-windows.json').read_text())
     assert Path(SHARD).read_text() == shard, 'shard is stale'
     assert SHARD in reg['shards'] and all(reg['evidence_sha256'].get(k) == v for k, v in digests.items())
