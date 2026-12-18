@@ -1,6 +1,8 @@
 """Snapshot argument destructor ownership and preservation of failed comparisons."""
 import json
 from pathlib import Path
+
+from info_api_drop_checks import check_failed_candidate, check_owner
 import subprocess
 import sys
 import unittest
@@ -16,15 +18,7 @@ class SnapshotArgumentDrop(unittest.TestCase):
         self.assertEqual(log.count("rejected "), 8)
 
     def test_census_candidates_preserved(self):
-        windows = json.loads((ROOT / "research/byte-windows.json").read_text())["windows"]
-        for row in json.loads((PACKET / "records.json").read_text())["records"]:
-            window, = [w for w in windows if w["id"] == row["id"]]
-            prior = window["prior_candidate"]
-            i = prior["relocations"]["pointer"][1]
-            original = json.loads((ROOT / prior["evidence"]).read_text())["records"][i]
-            self.assertFalse(original["relocation_qualified"])
-            for key in ("id", "start", "end"):
-                self.assertEqual(original[key], row[key])
-            self.assertEqual(original["source_body_sha256"], prior["source"]["body_sha256"])
-            self.assertEqual(original["target_body_sha256"], row["target_sha256"])
-            self.assertEqual(window["source"]["body_sha256"], row["source_body_sha256"])
+        row, = json.loads((PACKET / "records.json").read_bytes())["records"]
+        check_failed_candidate(self, row, "RE-002-i3929-harness-same-extent-wave2", 330)
+        check_owner(self, PACKET, row, "node115-info-api-i3921-drop-29ec020",
+                    "RE-015-node115-info-api-service-future-drops", 705, 5)

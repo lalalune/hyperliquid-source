@@ -1,6 +1,8 @@
 """Both query drops have equal-length Rust controls with different row sizes."""
 import json
 from pathlib import Path
+
+from info_api_drop_checks import check_owner
 import subprocess
 import sys
 import unittest
@@ -22,10 +24,7 @@ class QueryDrops(unittest.TestCase):
                                                 "gossipPriorityAuctionStatus": [21]})
 
     def test_registered_source(self):
-        windows = json.loads((ROOT / "research/byte-windows/fp-info-api.json").read_bytes())["windows"]
-        for i, row in enumerate(json.loads((PACKET / "records.json").read_bytes())["records"]):
-            window, = [w for w in windows if row["start"] < w["end"] and w["start"] < row["end"]]
-            self.assertEqual(window["id"], row["id"])
-            self.assertEqual(window["source"]["offset"], row["source_offset"])
-            self.assertEqual(window["source"]["body_sha256"], row["source_body_sha256"])
-            self.assertEqual(window["relocations"]["pointer"], ["records", i, "relocations"])
+        spot, auction = json.loads((PACKET / "records.json").read_bytes())["records"]
+        check_owner(self, PACKET, spot, spot["id"], PACKET.name, 0, 0)
+        check_owner(self, PACKET, auction, "node115-rust-core-drop-glue-29e7c40",
+                    "RE-002-node115-rust-core-drop-glue", 2270, 16, core=True)
