@@ -211,6 +211,18 @@ def main():
         raise AssertionError("first failure: expected CopyFailed")
     except CopyFailed as exc:
         check("first failure deletes", exc.deletes, [])
+    # A zero or repeated allocation address is not a fresh node:
+    # storing it would overwrite the earlier copy (a zero head
+    # copy reads as no copy), silently losing a node.
+    pair = {
+        0x1000: {"w0": 1, "tail": bytes(16), "next": 0x2000,
+                 "child": 0},
+        0x2000: {"w0": 2, "tail": bytes(16), "next": 0, "child": 0},
+    }
+    expect_raise("duplicate alloc address refused", ValueError,
+                 lambda: copy_list(0x1000, pair, 0, lambda: 0x9000))
+    expect_raise("null alloc address refused", ValueError,
+                 lambda: copy_list(0x1000, pair, 0, lambda: 0))
     print("%d checks passed" % len(CHECKS))
 
 
