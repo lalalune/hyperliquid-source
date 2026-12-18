@@ -130,7 +130,7 @@ Positions, margin, oracles, liquidations and spot balances.
 Price, size, notional and wei arithmetic plus asset metadata.
 
 - Target: node115.
-- Implementation paths: `src/node115-quantity-preparation`, `src/node115-price-core`, `src/node115-signed-bound-kernel`, `src/node115-spot-decimal`, `src/node115-perp-tier-selector`, `src/node115-mixed-tuple-threshold`, `src/node115-decimal96-conversion`, `src/node115-decimal96-normalize`, `src/node115-f64-decimal`, `src/node115-five-significant-digits`, `src/node115-order-band-gates`, `src/node115-quantity-change`, `src/node115-ring-span`, `src/node115-spot-price-band`, `src/node115-spot-scalar-conversions`, `src/node115-sub256-borrow`, `src/node115-u256-decimal-scale`, `src/node115-assets`, `src/node115-quantity-preparation-adapter`, `src/node115-quantity-notification`, `src/node115-quantity-source`, `src/node115-assets-token-genesis-ser`.
+- Implementation paths: `src/node115-quantity-preparation`, `src/node115-price-core`, `src/node115-signed-bound-kernel`, `src/node115-spot-decimal`, `src/node115-perp-tier-selector`, `src/node115-mixed-tuple-threshold`, `src/node115-decimal96-conversion`, `src/node115-decimal96-normalize`, `src/node115-f64-decimal`, `src/node115-five-significant-digits`, `src/node115-order-band-gates`, `src/node115-quantity-change`, `src/node115-ring-span`, `src/node115-spot-price-band`, `src/node115-spot-scalar-conversions`, `src/node115-sub256-borrow`, `src/node115-u256-decimal-scale`, `src/node115-assets`, `src/node115-quantity-preparation-adapter`, `src/node115-quantity-notification`, `src/node115-quantity-source`, `src/node115-assets-token-genesis-ser`, `src/node115-assets-l1map-key-chain`.
 - Observed diagnostic paths: 8.
 - First task: Start with bounded arithmetic helpers: recover width, rounding, scale and overflow branches.
 
@@ -190,7 +190,7 @@ Stake, validator membership and jailing.
 DEX metadata and clearinghouse registry.
 
 - Target: node115.
-- Implementation paths: `src/node115-hip3-disabled-state-codec`, `src/node115-hip3-disabled-record`, `src/dex-registry`.
+- Implementation paths: `src/node115-hip3-disabled-state-codec`, `src/node115-hip3-disabled-record`, `src/dex-registry`, `src/node115-dex-registry-l1map-keys`.
 - Observed diagnostic paths: 3.
 - First task: Recover identifiers, lookup rules and deployment ownership checks.
 
@@ -210,7 +210,7 @@ Agent, system-user, nonce, timing and other cross-cutting state.
 Read-only info requests and position responses.
 
 - Target: node115.
-- Implementation paths: `src/info-api`, `src/node115-position-integer`, `src/node115-risk-candidate-scan`, `src/node115-info-request-value`.
+- Implementation paths: `src/info-api`, `src/node115-position-integer`, `src/node115-risk-candidate-scan`, `src/node115-info-request-value`, `src/node115-info-margin-table-view`.
 - Observed diagnostic paths: 7.
 - First task: Recover request variants, response layouts and snapshot consistency.
 
