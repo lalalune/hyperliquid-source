@@ -28,6 +28,27 @@ CASES = [
 ]
 
 
+# Result<Ok, E> drop glue, ordered by target VA. E is a layout stand-in.
+RESULTS = [
+    (0x30025c0, 86, 0x30edc71, 'result..Raw', 'Raw'),
+    (0x3005060, 125, 0x3200f6c, 'result..Two', 'Two'),
+    (0x30097e0, 188, 0x2f46477, 'Result$LT$alloc..vec..Vec', 'Vec<(Vec<[u64;4]>,[u64;3])>'),
+    (0x30098a0, 180, 0x314ae7d, 'Result$LT$alloc..vec..Vec', 'Vec<(String,[u64;4])>'),
+    (0x300fe20, 184, 0x310e8ed, 'result..Many', 'Many'),
+    (0x3012f60, 96, 0x30f2c83, 'result..Optional', 'Optional'),
+    (0x30160a0, 132, 0x328cd81, 'result..WithSideBig', 'WithSideBig'),
+    (0x3018b20, 161, 0x3118e0b, 'result..Four', 'Four'),
+    (0x3019310, 243, 0x32de69d, 'result..Big', 'Vec<Big>'),
+    (0x3019410, 204, 0x320d53d, 'Result$LT$alloc..vec..Vec', 'Vec<(String,String)>'),
+    (0x301e440, 94, 0x32b9082, 'Result$LT$alloc..vec..Vec', 'Vec<[u8;22]>'),
+    (0x301e5b0, 188, 0x31834d6, 'result..Five', 'Five'),
+    (0x301e980, 77, 0x328b26f, 'result..WithSide$', 'WithSide'),
+]
+CASES.extend((va, size, site, tag, 'rust-core',
+              f'drop_in_place<Result<{ok}, decode error>> (layout probe)')
+             for va, size, site, tag, ok in RESULTS)
+
+
 def digest(data):
     return sha256(data).hexdigest()
 
@@ -36,13 +57,16 @@ def compile_probe(out):
     rust = ['rustc', '+1.95.0', '--edition=2021', '-Copt-level=3',
             '-Coverflow-checks=yes', '--out-dir', out]
     subprocess.run(rust + ['--crate-name=jem_abi', '--crate-type=rlib', ABI], check=True)
-    subprocess.run(rust + ['--extern', f'jem_abi={out}/libjem_abi.rlib', '-Clto=thin',
-                           '-Ccodegen-units=16', '--emit=obj', P / 'layout.rs'], check=True)
+    for src in ('layout.rs', 'result.rs'):
+        subprocess.run(rust + ['--extern', f'jem_abi={out}/libjem_abi.rlib', '-Clto=thin',
+                           '-Ccodegen-units=16', '--emit=obj', P / src], check=True)
     functions = {}
-    for path in out.glob('layout.layout.*.o'):
+    for path in out.glob('*.rcgu.o'):
         elf = ELFFile(io.BytesIO(path.read_bytes()))
         for symbol in elf.get_section_by_name('.symtab').iter_symbols():
             if symbol['st_info']['type'] != 'STT_FUNC' or not symbol['st_size']:
+                continue
+            if 'result.' in path.name and 'core..result..Result' not in symbol.name:
                 continue
             section = elf.get_section(symbol['st_shndx'])
             if not any(tag in symbol.name and symbol['st_size'] == size
@@ -52,9 +76,31 @@ def compile_probe(out):
             rel = elf.get_section_by_name('.rela' + section.name)
             refs = []
             for r in rel.iter_relocations():
-                name = elf.get_section(rel['sh_link']).get_symbol(r['r_info_sym']).name
-                assert (r['r_info_type'], r['r_addend'], name) == (9, -4, '_rjem_je_sdallocx')
-                refs.append(dict(offset=r['r_offset'], type=9, addend=-4, symbol=name))
+                dest = elf.get_section(rel['sh_link']).get_symbol(r['r_info_sym'])
+                name = dest.name or elf.get_section(dest['st_shndx']).name
+                kind = r['r_info_type']
+                assert r['r_addend'] == -4
+                ref = dict(offset=r['r_offset'], type=kind, addend=-4, symbol=name)
+                if kind == 9:
+                    assert name == '_rjem_je_sdallocx'
+                    ref['expected'] = 0x64df4a0
+                elif kind == 4:
+                    assert 'drop_in_place$LT$std..io..error..Error$GT$' in name
+                    ref['expected'] = 0x3025e80
+                else:
+                    assert kind == 2 and name == '.rodata.' + symbol.name
+                    table = elf.get_section(dest['st_shndx'])
+                    assert table.data_size == 28
+                    links = elf.get_section_by_name('.rela' + name)
+                    offsets = []
+                    for link in links.iter_relocations():
+                        text = elf.get_section(links['sh_link']).get_symbol(link['r_info_sym'])
+                        assert text['st_shndx'] == symbol['st_shndx'] and link['r_info_type'] == 2
+                        assert link['r_offset'] == 4 * len(offsets)
+                        offsets.append(link['r_addend'] - link['r_offset'])
+                    assert len(offsets) == 7 and all(0 <= o < section.data_size for o in offsets)
+                    ref['case_offsets'] = offsets
+                refs.append(ref)
             assert symbol.name not in functions
             functions[symbol.name] = (section.data(), refs)
     return functions
@@ -63,8 +109,16 @@ def compile_probe(out):
 def qualified(va, body, target, refs):
     if len(target) != len(body) or not bp.compare(body, target, refs)['relocation_qualified']:
         return False
-    return all(va + r['offset'] + 4 + struct.unpack_from('<i', target, r['offset'])[0]
-               == 0x64df4a0 for r in refs)
+    return all(destination(va, target, r) == r['expected'] for r in refs)
+
+
+def destination(va, body, ref):
+    pos = ref['offset']
+    return va + pos + 4 + struct.unpack_from('<i', body, pos)[0]
+
+
+def table_matches(data, table, va, offsets):
+    return [table + delta - va for delta in struct.unpack_from('<7i', data)] == offsets
 
 
 def measure():
@@ -95,6 +149,21 @@ def measure():
         captured = data[va-4096:va-4096+n]
         (symbol, (body, refs)), = [(k, v) for k, v in funcs.items()
                                     if tag in k and len(v[0]) == n]
+        if va in {row[0] for row in RESULTS}:
+            table_ref, = [r for r in refs if r['type'] == 2]
+            assert sum(r['type'] == 4 for r in refs) == 1
+            table = destination(va, captured, table_ref)
+            ro = elf.get_section_by_name('.rodata')
+            assert ro['sh_addr'] <= table <= ro['sh_addr'] + ro.data_size - 28
+            offset = table - ro['sh_addr'] + ro['sh_offset']
+            raw = data[offset:offset+28]
+            offsets = table_ref['case_offsets']
+            assert table_matches(raw, table, va, offsets)
+            for index in range(7):
+                bad = bytearray(raw)
+                bad[4*index] ^= 1
+                assert not table_matches(bad, table, va, offsets)
+            table_ref.update(expected=table, table_hex=raw.hex())
         assert refs and qualified(va, body, captured, refs)
         assert not qualified(va, body, captured[:-1], refs)
         for pos in [0] + [r['offset'] for r in refs]:
@@ -108,6 +177,7 @@ def measure():
                             comparison=bp.compare(body, captured, refs)))
         blob += body
     return dict(target_sha256=SHA, got='0x64df4a0', relative='0x635de30',
+                result_sha256=digest((P/'result.rs').read_bytes()),
                 abi_sha256=digest(ABI.read_bytes()), layout_sha256=digest((P/'layout.rs').read_bytes()),
                 records=records, totals=bp.summarize([r['comparison'] for r in records])), blob
 
@@ -130,8 +200,9 @@ def register(doc, files):
         for w in windows:
             if old['target'] == 'node115' and old['start'] < w['end'] and w['start'] < old['end']:
                 assert old['id'] == w['id']
-    for w in windows:
-        upsert_windows([w], shard=f"research/byte-windows/dep-{w['dependency']}-02.json",
+    for dep in ('rust-alloc', 'rust-core'):
+        group = [w for w in windows if w['dependency'] == dep]
+        upsert_windows(group, shard=f"research/byte-windows/dep-{dep}-02.json",
                        evidence={str(path): digest(data) for path, data in files.items()})
 
 
