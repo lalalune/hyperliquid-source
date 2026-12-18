@@ -1,0 +1,20 @@
+node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+0x241a3c0 clone 0x296cfa0 twice -> 0x241af61 count 0/1 -> 0x2301ab0
+0x2419810 clone 0x296d3c0 twice -> 0x241a1df count 0/1 -> 0x22ff600
+0x2429a70 185 raw 169 outside 169 placed 185 copies 16
+0x2429a70 CIE 24 FDE 52 vs 52 LSDA None
+0x2301ab0 _ZN4core3ptr101drop_in_place$LT$$u5b$exch..Side$LT$core..option..Option$LT$$u5b$u64$u3b$$u20$2$u5d$$GT$$GT$$u5d$$GT$17h5b329de11df68cf1E 153 vs 110 extent mismatch
+0x296cfa0 spot 990 vs 1054 extent mismatch
+0x296cfa0 failure edges [('absent', 8), ('empty', 8), ('first', 4), ('release', 8)]
+296 paths 84 allocation counts [(0, 40), (1, 36), (2, 8)] inactive differences [64, 65, 66, 67, 68, 69, 70, 71, 120, 121, 122, 123, 124, 125, 126, 127, 184, 185, 186, 187, 188, 189, 190, 191, 208, 209, 210, 211, 212, 213, 214, 215]
+0x296cfa0 change_a 100 B probe 645 byte origins agree update 0x3c10000 free offsets [192, 96, 488, 392] join 0x3c118e0
+0x241abca unwind 0x241af3f drops 0x260 then 0xb78 0x241acaf 0x241accf unwind 0x241af7e drops 0xb78
+0x2428f90 185 raw 169 outside 169 placed 185 copies 14
+0x2428f90 CIE 24 FDE 52 vs 52 LSDA None
+0x22ff600 _ZN4core3ptr73drop_in_place$LT$$u5b$exch..Side$LT$$LP$exch..Kind$C$u64$RP$$GT$$u5d$$GT$17h4f0f9588b7f01bd5E 153 vs 110 extent mismatch
+0x296d3c0 perp 934 vs 1022 extent mismatch
+0x296d3c0 failure edges [('absent', 4), ('empty', 4), ('first', 2), ('release', 4)]
+288 paths 42 allocation counts [(0, 20), (1, 18), (2, 4)] inactive differences [56, 57, 58, 59, 60, 61, 62, 63, 112, 113, 114, 115, 116, 117, 118, 119, 176, 177, 178, 179, 180, 181, 182, 183, 200, 201, 202, 203, 204, 205, 206, 207]
+0x296d3c0 change_b 100 B probe 629 byte origins agree update 0x44896f0 free offsets [184, 88, 472, 376] join 0x448a370
+0x2419ee5 unwind 0x241a1c0 drops 0xf0 then 0x918 0x2419fc8 0x2419fde unwind 0x241a1f9 drops 0x918
+Two clean builds agree. Five clone, three error and five handoff and four unwind controls per route rejected. No new byte windows.
