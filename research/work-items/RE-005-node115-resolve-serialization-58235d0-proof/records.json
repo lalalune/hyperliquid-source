@@ -1,0 +1,119 @@
+{
+  "schema_version": 1,
+  "work_item": "RE-005-node115-resolve-serialization-58235d0-proof",
+  "component": "serialization",
+  "target": {
+    "release": "115",
+    "path": "artifacts/node/115/hl-node",
+    "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+    "size": 105896032
+  },
+  "toolchain": {
+    "rustc": "rustc 1.95.0 (59807616e 2026-04-14)",
+    "edition": "2021",
+    "flags": "-Copt-level=3 -Coverflow-checks=yes -Clto=thin",
+    "allocator": "repository zero-dependency shim with tikv-jemallocator 0.6.0 call shape"
+  },
+  "source": {
+    "rust": "wire.rs",
+    "placed_body": "placed.bin"
+  },
+  "record": {
+    "start": 92419536,
+    "end": 92419908,
+    "length": 372,
+    "unplaced_body_sha256": "5f36921cc76e24f099a0178f673e027ab84f88309bccbaeb67dbfc1f12c09300",
+    "relocations": [
+      {
+        "offset": 35,
+        "type": "GOTPCREL",
+        "addend": -4,
+        "symbol": "_rjem_malloc",
+        "destination": 105772160
+      },
+      {
+        "offset": 95,
+        "type": "PC32",
+        "addend": -4,
+        "symbol": ".Lanon.be145b0ebf0f64c6db739d1f240e8cea.2",
+        "destination": 4563036
+      },
+      {
+        "offset": 110,
+        "type": "PLT32",
+        "addend": -4,
+        "symbol": ".text._ZN4wire4word17h5af4ac35b5fc0530E",
+        "destination": 92413744
+      },
+      {
+        "offset": 119,
+        "type": "PC32",
+        "addend": -4,
+        "symbol": ".Lanon.be145b0ebf0f64c6db739d1f240e8cea.1",
+        "destination": 4562540
+      },
+      {
+        "offset": 134,
+        "type": "PLT32",
+        "addend": -4,
+        "symbol": ".text._ZN4wire4word17h5af4ac35b5fc0530E",
+        "destination": 92413744
+      },
+      {
+        "offset": 268,
+        "type": "GOTPCREL",
+        "addend": -4,
+        "symbol": "_rjem_sdallocx",
+        "destination": 105772192
+      },
+      {
+        "offset": 308,
+        "type": "PLT32",
+        "addend": -4,
+        "symbol": ".text.unlikely._ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h7e0b5457446eb29eE",
+        "destination": 93731344
+      },
+      {
+        "offset": 334,
+        "type": "GOTPCREL",
+        "addend": -4,
+        "symbol": "_RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error",
+        "destination": 105772184
+      },
+      {
+        "offset": 360,
+        "type": "GOTPCREL",
+        "addend": -4,
+        "symbol": "_rjem_sdallocx",
+        "destination": 105772192
+      },
+      {
+        "offset": 368,
+        "type": "PLT32",
+        "addend": -4,
+        "symbol": "_Unwind_Resume",
+        "destination": 104794704
+      }
+    ],
+    "target_body_sha256": "c20ee1da1bdd09ad80a622719568973f8bed4016dc688fbc80f6667641217239",
+    "source_body_sha256": "c20ee1da1bdd09ad80a622719568973f8bed4016dc688fbc80f6667641217239",
+    "raw_equal_bytes": 372,
+    "instruction_count": 92,
+    "fde_va": 20442200,
+    "cie_va": 17028612,
+    "lsda_va": 4001900,
+    "fde_sha256": "97967b57ae008444b950de5bcc989157a7958da3c882cb5faf4e4f0dd62c8945",
+    "lsda_hex": "ffff010b5cdc01d20200b8023c000000"
+  },
+  "negative_controls": [
+    "caller displacement",
+    "writer call",
+    "error copy",
+    "helper reserve call"
+  ],
+  "limitations": [
+    "Original Rust type and symbol remain inferred.",
+    "Allocator, growth and unwind implementations are outside the window.",
+    "No whole-module or component identity gate is claimed."
+  ]
+}
