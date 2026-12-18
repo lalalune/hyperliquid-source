@@ -346,5 +346,37 @@ class SyntheticBranchModelTests(unittest.TestCase):
         self.assertEqual(research.merge_backward(left, right), research.merge_forward(left, right))
 
 
+class ExactIntModelTest(unittest.TestCase):
+    """Native count/key fields hold exact ints, not int subclasses or bool."""
+
+    CONSTANTS = {'entry_count_cap': 125000, 'stack_threshold': 65,
+                 'small_mode_threshold': 65, 'row_shift': 6,
+                 'maximum_allocation_bytes': 0x7ffffffffffffff8,
+                 'minrun_threshold': 4097, 'minrun_cap': 64}
+
+    def test_exact_int_inputs_rejected_for_subclasses(self):
+        class Invented(int):
+            pass
+
+        c = self.CONSTANTS
+        for bad in (Invented(64), True):
+            with self.assertRaises(ValueError):
+                research.classify_buffer(bad, c)
+            with self.assertRaises(ValueError):
+                research.min_run(bad, c)
+            with self.assertRaises(ValueError):
+                research.validate_sorted_rows([(bad, 'a')])
+            with self.assertRaises(ValueError):
+                research.ring_lookup_model(bad, 0, [1], 1)
+            with self.assertRaises(ValueError):
+                research.ring_lookup_model(4, Invented(1) if bad is not True else True, [1, 2], 2)
+            with self.assertRaises(ValueError):
+                research.ring_lookup_model(4, 0, [1, 2], bad)
+        self.assertEqual(research.classify_buffer(64, c)['storage'], 'stack')
+        self.assertEqual(research.min_run(64, c), 32)
+        research.validate_sorted_rows([(1, 'a'), (2, 'b')])
+        self.assertEqual(research.ring_lookup_model(4, 0, [1, 2], 2), (0, 1))
+
+
 if __name__ == '__main__':
     unittest.main()
