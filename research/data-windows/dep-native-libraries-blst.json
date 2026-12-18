@@ -1,0 +1,50 @@
+{
+  "schema_version": 1,
+  "windows": [],
+  "data_windows": [
+    {
+      "id": "node115-blst-954e00",
+      "target": "node115",
+      "component": "foundation",
+      "dependency": "native-libraries",
+      "section": ".rodata",
+      "address": 9784832,
+      "size": 8016,
+      "target_body_sha256": "51a4adf81ca1d5c540ba7d2565fe6314473b3e10bf0398801a86a7a4197f41e3",
+      "source_kind": "BLST 0.3.17 GCC 13.3 and rust-lld",
+      "label": "BLST server.c linked constants",
+      "boundary_basis": "Complete linked output section with RIP-relative references",
+      "evidence": "research/work-items/RE-001-node115-blst-rodata/records.json",
+      "relocations": null,
+      "source": {
+        "path": "research/work-items/RE-001-node115-blst-rodata/compiled.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "length": 8016,
+        "body_sha256": "51a4adf81ca1d5c540ba7d2565fe6314473b3e10bf0398801a86a7a4197f41e3"
+      }
+    },
+    {
+      "id": "node115-blst-956d80",
+      "target": "node115",
+      "component": "foundation",
+      "dependency": "native-libraries",
+      "section": ".rodata",
+      "address": 9792896,
+      "size": 362,
+      "target_body_sha256": "0af316d60dcb034f270b4dde028f05071b62596ed0fc51eb21c53be5c7063168",
+      "source_kind": "BLST 0.3.17 GCC 13.3 and rust-lld",
+      "label": "BLST assembly.S linked constants",
+      "boundary_basis": "Complete linked output section with RIP-relative references",
+      "evidence": "research/work-items/RE-001-node115-blst-rodata/records.json",
+      "relocations": null,
+      "source": {
+        "path": "research/work-items/RE-001-node115-blst-rodata/compiled.bin",
+        "encoding": "binary",
+        "offset": 8016,
+        "length": 362,
+        "body_sha256": "0af316d60dcb034f270b4dde028f05071b62596ed0fc51eb21c53be5c7063168"
+      }
+    }
+  ]
+}
