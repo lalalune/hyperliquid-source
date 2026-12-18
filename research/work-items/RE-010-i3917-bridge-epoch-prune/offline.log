@@ -1,0 +1,16 @@
+Linux x86-64, rustc 1.95.0 (59807616e), Python 3.12.3, Capstone 5.0.7, pyelftools 0.33
+python3 -B research/work-items/RE-010-i3917-bridge-epoch-prune/check_prune.py --write
+RE-010 #3917 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+test prune_tests::empty_missing_equal_and_max ... ok
+test prune_tests::tree_and_wrapped_deque ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test prune_tests::tree_and_wrapped_deque ... ok
+test prune_tests::empty_missing_equal_and_max ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+target 1884 probe 1885 ordered instructions 421 differences 24
+transfers 93 calls 27 protected 15 LSDA ranges 17
+Rejected 421 instruction substitutions, one omission, 27 wrong symbols and 15 wrong pads
+target 1884 probe 1885 ordered instructions 421 differences 24
+transfers 93 calls 27 protected 15 LSDA ranges 17
+Rejected 421 instruction substitutions, one omission, 27 wrong symbols and 15 wrong pads
+Two builds agree. Unequal full extents, no registration.

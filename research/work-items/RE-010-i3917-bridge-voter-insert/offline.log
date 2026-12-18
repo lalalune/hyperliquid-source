@@ -1,0 +1,32 @@
+python3 -B research/work-items/RE-010-i3917-bridge-voter-insert/check_insert.py --write
+test digest_tests::full_ring_hit_then_miss ... ok
+test digest_tests::demotion_and_last_byte ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test digest_tests::demotion_and_last_byte ... ok
+test digest_tests::full_ring_hit_then_miss ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+RE-010 #3917 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+0x3cdf6b0 node 996 B vs Rust 1002 B. Unequal. Two clean builds agree.
+3 paths, 8 words each. 11 references. 3 of 6 direct Rust helpers match outside RELA.
+Rejected truncation, missing field, 11 redirects, 4 jumps, 8 stack displacements and 2 landing changes.
+
+python3 -B research/work-items/RE-010-i3917-bridge-voter-insert/promotion.py --write
+RE-010 #3917 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+0x388cc70 403 raw equal 369 fields 9
+0x35617f0 2215 raw equal 2115 fields 25
+0x4374530 257 raw equal 253 fields 1
+0x3700af0 266 raw equal 235 fields 8
+0x388cc70 403 raw equal 369 fields 9
+0x35617f0 2215 raw equal 2115 fields 25
+0x4374530 257 raw equal 253 fields 1
+0x3700af0 266 raw equal 235 fields 8
+Two builds agree. Rejected truncations, missing fields, opcode/data changes, LSDA and symbol changes.
+
+CARGO_PROFILE_TEST_DEBUG=0 CARGO_INCREMENTAL=0 python3 -B research/work-items/RE-010-i3917-bridge-voter-insert/vector.py --write
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+Identical exception span 16 and frame instructions, rejected three corruptions
+0x3daec70 623 603 raw equal, five RELA, unique FDE layout
+Identical exception span 16 and frame instructions, rejected three corruptions
+0x3daec70 623 603 raw equal, five RELA, unique FDE layout
+Two identical builds. All flips, field omissions, redirects and truncations rejected.

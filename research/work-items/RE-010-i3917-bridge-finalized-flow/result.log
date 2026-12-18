@@ -1,0 +1,16 @@
+CARGO_PROFILE_TEST_DEBUG=0 CARGO_INCREMENTAL=0 CARGO_BUILD_JOBS=3 python3 -B research/work-items/RE-010-i3917-bridge-finalized-flow/result.py --write
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+test finalized_tests::only_the_decided_value_is_exempt ... ok
+test finalized_tests::count_limit_and_bounded_keys ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 4 filtered out; finished in 0.01s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+test finalized_tests::only_the_decided_value_is_exempt ... ok
+test finalized_tests::count_limit_and_bounded_keys ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 4 filtered out; finished in 0.01s
+RE-010 #3917 Linux x86-64 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Two identical builds. Same FDE extent and unwind instructions, equal LSDA
+{'bytes': 3529, 'raw_equal_bytes': 3330, 'relocation_bytes': 144, 'non_relocation_bytes': 3385, 'equal_non_relocation_bytes': 3320, 'raw_equal': False, 'relocation_qualified': False}
+target 15 copy instructions
+probe 15 copy instructions
+Rejected truncation, 36 omissions, 3414 byte changes outside the copy and changed stack offsets
+{'branch_redirects': 97, 'wrong_bindings': 36, 'omissions': 36, 'landing_redirects': 29}

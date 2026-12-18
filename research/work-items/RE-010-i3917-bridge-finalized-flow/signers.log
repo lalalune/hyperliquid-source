@@ -1,0 +1,16 @@
+CARGO_PROFILE_TEST_DEBUG=0 CARGO_INCREMENTAL=0 CARGO_BUILD_JOBS=3 python3 -B research/work-items/RE-010-i3917-bridge-finalized-flow/signers.py --write
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+test finalized_tests::only_the_decided_value_is_exempt ... ok
+test finalized_tests::count_limit_and_bounded_keys ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 4 filtered out; finished in 0.01s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+test finalized_tests::only_the_decided_value_is_exempt ... ok
+test finalized_tests::count_limit_and_bounded_keys ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 4 filtered out; finished in 0.01s
+RE-010 #3917 Linux x86-64 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Two builds agree. 0x368d380 target 3933 B vs probe 3824 B, unmatched.
+node 787 instructions, 37 references, 30 protected calls
+first only, second slot [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20]
+probe 765 instructions, 37 references, 30 protected calls
+first only, second slot [None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None]
+{'branch_redirects': 99, 'wrong_bindings': 37, 'omissions': 37, 'landing_redirects': 30, 'staging': 10}
