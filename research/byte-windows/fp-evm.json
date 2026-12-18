@@ -16079,6 +16079,60 @@
           "relocations"
         ]
       }
+    },
+    {
+      "id": "node115-evm-archive-fields-5b63d50",
+      "component": "evm",
+      "target": "node115",
+      "label": "EVM SealedHeader wire pretty JSON (0x5b63d50)",
+      "start": 95829328,
+      "end": 95829795,
+      "target_body_sha256": "45d3b028674530709f65013cb1a786e160debd40e33ac741f6e084a981777487",
+      "source": {
+        "path": "research/work-items/RE-011-evm-archive-fields-5b63d50/bodies.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "length": 467,
+        "body_sha256": "9e2bac4bf019955508b9dc185ed3c9e191f780949611d8e9d36b93e859ae12a9"
+      },
+      "source_kind": "Rust 1.95.0 ThinLTO reconstruction",
+      "evidence": "research/work-items/RE-011-evm-archive-fields-5b63d50/census.json",
+      "boundary_basis": "Full #115 FDE and CFI, direct edge from 0x5af7b60 and equal STT_FUNC extent",
+      "relocations": {
+        "path": "research/work-items/RE-011-evm-archive-fields-5b63d50/census.json",
+        "pointer": [
+          "records",
+          0,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-evm-archive-fields-5b5f2d0",
+      "component": "evm",
+      "target": "node115",
+      "label": "EVM BlockBody wire pretty JSON (0x5b5f2d0)",
+      "start": 95810256,
+      "end": 95810572,
+      "target_body_sha256": "3425412688b8ea07e03a1b3f4e5eeba739e3b256e1264d9f95cfa8f0905a25ca",
+      "source": {
+        "path": "research/work-items/RE-011-evm-archive-fields-5b63d50/bodies.bin",
+        "encoding": "binary",
+        "offset": 467,
+        "length": 316,
+        "body_sha256": "629f20dd5102302db8b3bc2cea11ca5cf03a1aacd4abc441fcce455e20fdcb9e"
+      },
+      "source_kind": "Rust 1.95.0 ThinLTO reconstruction",
+      "evidence": "research/work-items/RE-011-evm-archive-fields-5b63d50/census.json",
+      "boundary_basis": "Full #115 FDE and CFI, direct edge from 0x5af7b60 and equal STT_FUNC extent",
+      "relocations": {
+        "path": "research/work-items/RE-011-evm-archive-fields-5b63d50/census.json",
+        "pointer": [
+          "records",
+          1,
+          "relocations"
+        ]
+      }
     }
   ]
 }
