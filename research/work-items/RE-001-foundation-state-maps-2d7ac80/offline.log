@@ -1,0 +1,243 @@
+RE-001 #3906 Linux x86-64 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 3.12.3 capstone 5.0.7 pyelftools 0.33
+rustc +1.95.0 -Vv
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+RELATIVE 0x64df4a0 0x635de30
+RELATIVE 0x64efa28 0x5cad7b0
+caller 0x1f45980 0x1f45c2a e87157e300 0x2d7b3a0
+caller 0x1f45980 0x1f45f9c e8ff53e300 0x2d7b3a0
+caller 0x2796400 0x2796439 e822b30900 0x2831760
+caller 0x1dc5600 0x1dc571e e83dc0a600 0x2831760
+caller 0x281a470 0x281a52a e8d1025bff 0x1dca800
+caller 0x1dca800 0x1dcaab6 e8255e1100 0x1ee08e0
+caller 0x1e58fa0 0x1e59217 e8641af200 0x2d7ac80
+caller 0x1e58fa0 0x1e5931b e86019f200 0x2d7ac80
+caller 0x281a470 0x281a676 e815d9c2ff 0x2447f90
+caller 0x281a470 0x281a6db e8f0cd5800 0x2da74d0
+caller 0x281a470 0x281a73e e85d3cc5ff 0x246e3a0
+caller 0x27c4c60 0x27c4f44 e887255e00 0x2da74d0
+context 0x1f45980 0x1f46381 488d3540c54d04 0x64228c8 0x5d637c struct ValueState with 2 elements
+context 0x1f45980 0x1f45f2b 488d0536f268fe 0x5d5168 0x5d5168 vks
+context 0x1f45980 0x1f462f5 488d056fee68fe 0x5d516b 0x5d516b hvs
+context 0x1e58fa0 0x1e5942e 488d050ea277fe 0x5d3643 0x5d3643 user_to_multi_sig_signers
+context 0x1e58fa0 0x1e59642 488d352f885c04 0x6421e78 0x5d365c struct MultiSigTracker with 1 element
+context 0x1ee08e0 0x1ee0f2e 488d05d0266ffe 0x5d3605 0x5d3605 authorizedUsers
+context 0x1ee08e0 0x1ee134b 488d05c2226ffe 0x5d3614 0x5d3614 threshold
+context 0x1ee08e0 0x1ee0f89 488d35d80e5404 0x6421e68 0x5d361d struct MultiSigSigners with 2 elements
+context 0x27c4c60 0x27c4f7d 488d3dd024e3fd 0x5f7454 0x5f7454 duplicate key
+context 0x281a470 0x281a714 488d3d39cdddfd 0x5f7454 0x5f7454 duplicate key
+alternative rows [(1735, '0b3c287731ad7d15ebd5c3a02624b1322cfbe1fd7b0e803a5b3ffeb153283d5e'), (1801, '8f90cce0a57a5b53c97e5d84c35f3165ab50d1f9989d68a81a3a4af4c7174972')]
+0x8b 4 0x1d75420 Deserializer::peek_error
+0xa5 2 0x612f54 data
+0xf2 4 0x281a470 MapVisitor::visit_seq
+0x128 4 0x1d77cf0 Deserializer::end_seq
+0x179 4 0x2df7230 drop Error
+0x1ac 4 0x1d76380 Deserializer::parse_integer
+0x1ee 4 0x1d76380 Deserializer::parse_integer
+0x24a 4 0x27c4c60 MapVisitor::visit_map
+0x280 4 0x1d77b70 Deserializer::end_map
+0x2e7 9 0x64df4a0 _rjem_sdallocx
+0x313 9 0x64e08f8 StrRead::parse_str
+0x347 4 0x24fce00 VecDeque::drop
+0x361 4 0x2479aa0 BTreeMap::drop
+0x386 4 0x24fce00 VecDeque::drop
+0x39c 9 0x64df4a0 _rjem_sdallocx
+0x3b0 4 0x2df7230 drop Error
+0x3c0 9 0x64df4a0 _rjem_sdallocx
+0x5a6 4 0x1d77b20 Deserializer::error
+0x5ea 2 0x6439138 data
+0x5fa 9 0x64e0900 Error::invalid_type
+0x608 4 0x2cf8390 Error::fix_position
+0x623 4 0x1d75420 Deserializer::peek_error
+0x648 2 0x64528a0 data
+0x64e 9 0x64df520 panic_const_add_overflow
+0x655 2 0x6453388 data
+0x65b 9 0x64df848 panic_const_sub_overflow
+0x662 2 0x64533a0 data
+0x668 9 0x64df848 panic_const_sub_overflow
+0x66f 2 0x6453388 data
+0x675 9 0x64df520 panic_const_add_overflow
+0x67e 2 0x64533a0 data
+0x684 9 0x64df520 panic_const_add_overflow
+0x69b 9 0x64df4a0 _rjem_sdallocx
+0x6a3 4 0x63f0a50 _Unwind_Resume
+0x6be 9 0x64df4a0 _rjem_sdallocx
+0x6c6 4 0x63f0a50 _Unwind_Resume
+0x6d3 4 0x2de5c90 drop Result<SmallMap>
+0x6e2 4 0x2de5c90 drop Result<SmallMap>
+0x6f1 4 0x2de5c90 drop Result<SmallMap>
+0x700 4 0x2de5c90 drop Result<SmallMap>
+0x708 4 0x63f0a50 _Unwind_Resume
+0x70e 9 0x64df4c0 panic_in_cleanup
+BTreeMap::drop 0x246e3a0 139 [('IntoIter::dying_next', 38043536)]
+drop Error 0x2df7230 209 [('_rjem_sdallocx', 104193584), ('_rjem_sdallocx', 104193584), ('_rjem_sdallocx', 104193584), ('_rjem_sdallocx', 104193584), ('_Unwind_Resume', 104794704)]
+CFI equal, FDE lengths 76 76 LSDA ff9b61015c00a4020000a40208f70d00f802058c0d00fd02ff010000fc0408e80d008405bd010000c1060aa90d00cb0635000080070aa70d00af07058a0d00b407b8050000ec0c0dd90d00fb0c0dca0d00880d450000cd0d378c0e01840e0e00007f000000000000
+locations (file, object line, target line, column) [('read.rs', 597, 570, 9), ('de.rs', 1434, 1434, 17), ('de.rs', 1445, 1445, 17), ('de.rs', 1434, 1434, 17), ('de.rs', 1445, 1445, 17)]
+available helper lengths (object, target) [('Deserializer::peek_error', '0x1d75420', 207, 102), ('MapVisitor::visit_seq', '0x281a470', 575, 838), ('Deserializer::end_seq', '0x1d77cf0', 256, 256), ('Deserializer::parse_integer', '0x1d76380', 390, 390), ('Deserializer::parse_integer', '0x1d76380', 390, 390), ('MapVisitor::visit_map', '0x27c4c60', 900, 950), ('Deserializer::end_map', '0x1d77b70', 179, 179), ('VecDeque::drop', '0x24fce00', 1917, 632), ('BTreeMap::drop', '0x2479aa0', 985, 985), ('VecDeque::drop', '0x24fce00', 1917, 632), ('Deserializer::error', '0x1d77b20', 207, 71), ('Error::fix_position', '0x2cf8390', 85, 85), ('Deserializer::peek_error', '0x1d75420', 207, 102)]
+0x2d7ac80 raw 1648 / 1810 outside equal 1642 rejected both length changes and all low-bit mutations
+alternative rows [(1735, '0b3c287731ad7d15ebd5c3a02624b1322cfbe1fd7b0e803a5b3ffeb153283d5e'), (1801, '8f90cce0a57a5b53c97e5d84c35f3165ab50d1f9989d68a81a3a4af4c7174972')]
+0x8b 4 0x1d75420 Deserializer::peek_error
+0xa5 2 0x612f54 data
+0xf2 4 0x281a470 MapVisitor::visit_seq
+0x128 4 0x1d77cf0 Deserializer::end_seq
+0x179 4 0x2df7230 drop Error
+0x1ac 4 0x1d76380 Deserializer::parse_integer
+0x1ee 4 0x1d76380 Deserializer::parse_integer
+0x24a 4 0x27c4c60 MapVisitor::visit_map
+0x280 4 0x1d77b70 Deserializer::end_map
+0x2e7 9 0x64df4a0 _rjem_sdallocx
+0x313 9 0x64e08f8 StrRead::parse_str
+0x347 4 0x24fce00 VecDeque::drop
+0x361 4 0x2479aa0 BTreeMap::drop
+0x386 4 0x24fce00 VecDeque::drop
+0x39c 9 0x64df4a0 _rjem_sdallocx
+0x3b0 4 0x2df7230 drop Error
+0x3c0 9 0x64df4a0 _rjem_sdallocx
+0x5a6 4 0x1d77b20 Deserializer::error
+0x5ea 2 0x6439138 data
+0x5fa 9 0x64e0900 Error::invalid_type
+0x608 4 0x2cf8390 Error::fix_position
+0x623 4 0x1d75420 Deserializer::peek_error
+0x648 2 0x64528a0 data
+0x64e 9 0x64df520 panic_const_add_overflow
+0x655 2 0x6453388 data
+0x65b 9 0x64df848 panic_const_sub_overflow
+0x662 2 0x64533a0 data
+0x668 9 0x64df848 panic_const_sub_overflow
+0x66f 2 0x6453388 data
+0x675 9 0x64df520 panic_const_add_overflow
+0x67e 2 0x64533a0 data
+0x684 9 0x64df520 panic_const_add_overflow
+0x69b 9 0x64df4a0 _rjem_sdallocx
+0x6a3 4 0x63f0a50 _Unwind_Resume
+0x6be 9 0x64df4a0 _rjem_sdallocx
+0x6c6 4 0x63f0a50 _Unwind_Resume
+0x6d3 4 0x2de5c90 drop Result<SmallMap>
+0x6e2 4 0x2de5c90 drop Result<SmallMap>
+0x6f1 4 0x2de5c90 drop Result<SmallMap>
+0x700 4 0x2de5c90 drop Result<SmallMap>
+0x708 4 0x63f0a50 _Unwind_Resume
+0x70e 9 0x64df4c0 panic_in_cleanup
+BTreeMap::drop 0x246e3a0 139 [('IntoIter::dying_next', 38043536)]
+drop Error 0x2df7230 209 [('_rjem_sdallocx', 104193584), ('_rjem_sdallocx', 104193584), ('_rjem_sdallocx', 104193584), ('_rjem_sdallocx', 104193584), ('_Unwind_Resume', 104794704)]
+CFI equal, FDE lengths 76 76 LSDA ff9b61015c00a4020000a40208f70d00f802058c0d00fd02ff010000fc0408e80d008405bd010000c1060aa90d00cb0635000080070aa70d00af07058a0d00b407b8050000ec0c0dd90d00fb0c0dca0d00880d450000cd0d378c0e01840e0e00007f000000000000
+locations (file, object line, target line, column) [('read.rs', 597, 570, 9), ('de.rs', 1434, 1434, 17), ('de.rs', 1445, 1445, 17), ('de.rs', 1434, 1434, 17), ('de.rs', 1445, 1445, 17)]
+available helper lengths (object, target) [('Deserializer::peek_error', '0x1d75420', 207, 102), ('MapVisitor::visit_seq', '0x281a470', 575, 838), ('Deserializer::end_seq', '0x1d77cf0', 256, 256), ('Deserializer::parse_integer', '0x1d76380', 390, 390), ('Deserializer::parse_integer', '0x1d76380', 390, 390), ('MapVisitor::visit_map', '0x27c4c60', 900, 950), ('Deserializer::end_map', '0x1d77b70', 179, 179), ('VecDeque::drop', '0x24fce00', 1917, 632), ('BTreeMap::drop', '0x2479aa0', 985, 985), ('VecDeque::drop', '0x24fce00', 1917, 632), ('Deserializer::error', '0x1d77b20', 207, 71), ('Error::fix_position', '0x2cf8390', 85, 85), ('Deserializer::peek_error', '0x1d75420', 207, 102)]
+0x2d7ac80 raw 1648 / 1810 outside equal 1642 rejected both length changes and all low-bit mutations
+two fresh builds agree, no consuming iterator control rejected 1801 8f90cce0a57a5b53c97e5d84c35f3165ab50d1f9989d68a81a3a4af4c7174972
+alternative rows [(2014, '17c045ed8180ca06b32877703c6d0c662eb988d55135cf42f6ee857e49dcd029'), (1739, '9b60ef8e274419605beeba9d7c67f9b3dd65b892413d57f837d05514a7cfafcf')]
+0x8b 4 0x1d75420 Deserializer::peek_error
+0xa5 2 0x612fd8 data
+helper 0x1dc5600 _RINvXs7_NtCsl7q2qfhzpzq_10serde_json2deINtB6_9SeqAccessNtNtB8_4read7StrReadENtNtCsgAMkD8XbcYN_10serde_core2de9SeqAccess17next_element_seedINtNtCsgEmfK2I1SDS_4core6marker11PhantomDataTNtCs72JEKEjgV8w_5pairs5NeverAyj9_EEECs6i93NsAzA5J_17json_small_map_w4 unmasked differences []
+0x102 4 0x1dc5600 SeqAccess::next_element_seed
+0x164 4 0x1d76380 Deserializer::parse_integer
+0x1a6 4 0x1d76380 Deserializer::parse_integer
+visit_map +0x20 object and target 803c24017507 803c24007407
+helper 0x2796400 _RINvXNtCs1g76khHiZ3O_9small_map2deINtB3_10MapVisitorNtCs72JEKEjgV8w_5pairs5NeverAyj9_ENtNtCsgAMkD8XbcYN_10serde_core2de7Visitor9visit_mapINtNtCsl7q2qfhzpzq_10serde_json2de9MapAccessNtNtB2g_4read7StrReadEECs6i93NsAzA5J_17json_small_map_w4 unmasked differences [35, 36]
+0x205 4 0x2796400 MapVisitor::visit_map
+0x227 4 0x1d77b70 Deserializer::end_map
+0x27a 4 0x2df7230 drop Error
+0x2a6 9 0x64e08f8 StrRead::parse_str
+0x316 4 0x24d3ec0 VecDeque::shrink_to
+0x37e 4 0x1d77cf0 Deserializer::end_seq
+0x3db 9 0x64df4a0 _rjem_sdallocx
+helper 0x2477960 _RNvXNtNtNtCslNYArtu3iFV_5alloc11collections5btree3mapINtB2_8BTreeMapNtCs72JEKEjgV8w_5pairs5NeverAyj9_ENtNtNtCsgEmfK2I1SDS_4core3ops4drop4Drop4dropCs6i93NsAzA5J_17json_small_map_w4 unmasked differences [67, 68, 69, 70, 72, 73, 74, 500, 501, 502, 503, 505, 506, 507]
+0x3f5 4 0x2477960 BTreeMap::drop
+0x411 9 0x64df4a0 _rjem_sdallocx
+0x43f 4 0x2df7230 drop Error
+0x44f 9 0x64df4a0 _rjem_sdallocx
+0x636 4 0x1d77b20 Deserializer::error
+0x67a 2 0x64386b8 data
+0x68a 9 0x64e0900 Error::invalid_type
+0x698 4 0x2cf8390 Error::fix_position
+0x6a4 2 0x5f7454 data
+0x6ae 4 0x2e322d0 Error::custom
+0x6e4 4 0x1d75420 Deserializer::peek_error
+0x709 2 0x64528a0 data
+0x70f 9 0x64df520 panic_const_add_overflow
+0x716 2 0x6453388 data
+0x71c 9 0x64df848 panic_const_sub_overflow
+0x723 2 0x64533a0 data
+0x729 9 0x64df848 panic_const_sub_overflow
+0x730 2 0x64533a0 data
+0x736 9 0x64df520 panic_const_add_overflow
+0x73f 2 0x6453388 data
+0x745 9 0x64df520 panic_const_add_overflow
+0x75c 9 0x64df4a0 _rjem_sdallocx
+0x764 4 0x63f0a50 _Unwind_Resume
+0x786 9 0x64df4a0 _rjem_sdallocx
+0x78e 4 0x63f0a50 _Unwind_Resume
+0x79e 4 0x2de6980 drop Result<SmallMap>
+0x7b0 4 0x2de6980 drop Result<SmallMap>
+0x7c2 4 0x2de6980 drop Result<SmallMap>
+0x7d4 4 0x2de6980 drop Result<SmallMap>
+0x7dc 4 0x63f0a50 _Unwind_Resume
+0x7e2 9 0x64df4c0 panic_in_cleanup
+Deserializer::deserialize_enum 0x2831760 285 [('Deserializer::peek_error', 30888992), ('UnitVariantAccess::variant_seed', 31586608), ('VariantAccess::variant_seed', 31372304), ('panic_const_add_overflow', 23600544), ('panic_const_sub_overflow', 23600704), ('panic_const_add_overflow', 23600544), ('drop Error', 41412688), ('_Unwind_Resume', 104794704), ('panic_in_cleanup', 23596203)]
+drop Error 0x2df7230 209 [('_rjem_sdallocx', 104193584), ('_rjem_sdallocx', 104193584), ('_rjem_sdallocx', 104193584), ('_rjem_sdallocx', 104193584), ('_Unwind_Resume', 104794704)]
+CFI equal, FDE lengths 84 84 LSDA ff9b55015100a3040000a30408c80f00f90405cd0e00fe04900100008e060ce80e00fa0608b60f008207bc010000be0805cb0e00c308ea050000ad0e0da40f00bc0e0d920f00c90e4c0000950f43e00f01d80f0e00007f0000000000
+locations (file, object line, target line, column) [('read.rs', 597, 570, 9), ('de.rs', 1434, 1434, 17), ('de.rs', 1445, 1445, 17), ('de.rs', 1445, 1445, 17), ('de.rs', 1434, 1434, 17)]
+available helper lengths (object, target) [('Deserializer::peek_error', '0x1d75420', 207, 102), ('SeqAccess::next_element_seed', '0x1dc5600', 538, 538), ('Deserializer::parse_integer', '0x1d76380', 390, 390), ('Deserializer::parse_integer', '0x1d76380', 390, 390), ('MapVisitor::visit_map', '0x2796400', 253, 253), ('Deserializer::end_map', '0x1d77b70', 179, 179), ('VecDeque::shrink_to', '0x24d3ec0', 371, 362), ('Deserializer::end_seq', '0x1d77cf0', 256, 256), ('BTreeMap::drop', '0x2477960', 845, 845), ('Deserializer::error', '0x1d77b20', 207, 71), ('Error::fix_position', '0x2cf8390', 85, 85), ('Error::custom', '0x2e322d0', 123, 123), ('Deserializer::peek_error', '0x1d75420', 207, 102)]
+0x2d7b3a0 raw 1857 / 2022 outside equal 1850 rejected both length changes and all low-bit mutations
+alternative rows [(2014, '17c045ed8180ca06b32877703c6d0c662eb988d55135cf42f6ee857e49dcd029'), (1739, '9b60ef8e274419605beeba9d7c67f9b3dd65b892413d57f837d05514a7cfafcf')]
+0x8b 4 0x1d75420 Deserializer::peek_error
+0xa5 2 0x612fd8 data
+helper 0x1dc5600 _RINvXs7_NtCsl7q2qfhzpzq_10serde_json2deINtB6_9SeqAccessNtNtB8_4read7StrReadENtNtCsgAMkD8XbcYN_10serde_core2de9SeqAccess17next_element_seedINtNtCsgEmfK2I1SDS_4core6marker11PhantomDataTNtCs72JEKEjgV8w_5pairs5NeverAyj9_EEECs6i93NsAzA5J_17json_small_map_w4 unmasked differences []
+0x102 4 0x1dc5600 SeqAccess::next_element_seed
+0x164 4 0x1d76380 Deserializer::parse_integer
+0x1a6 4 0x1d76380 Deserializer::parse_integer
+visit_map +0x20 object and target 803c24017507 803c24007407
+helper 0x2796400 _RINvXNtCs1g76khHiZ3O_9small_map2deINtB3_10MapVisitorNtCs72JEKEjgV8w_5pairs5NeverAyj9_ENtNtCsgAMkD8XbcYN_10serde_core2de7Visitor9visit_mapINtNtCsl7q2qfhzpzq_10serde_json2de9MapAccessNtNtB2g_4read7StrReadEECs6i93NsAzA5J_17json_small_map_w4 unmasked differences [35, 36]
+0x205 4 0x2796400 MapVisitor::visit_map
+0x227 4 0x1d77b70 Deserializer::end_map
+0x27a 4 0x2df7230 drop Error
+0x2a6 9 0x64e08f8 StrRead::parse_str
+0x316 4 0x24d3ec0 VecDeque::shrink_to
+0x37e 4 0x1d77cf0 Deserializer::end_seq
+0x3db 9 0x64df4a0 _rjem_sdallocx
+helper 0x2477960 _RNvXNtNtNtCslNYArtu3iFV_5alloc11collections5btree3mapINtB2_8BTreeMapNtCs72JEKEjgV8w_5pairs5NeverAyj9_ENtNtNtCsgEmfK2I1SDS_4core3ops4drop4Drop4dropCs6i93NsAzA5J_17json_small_map_w4 unmasked differences [67, 68, 69, 70, 72, 73, 74, 500, 501, 502, 503, 505, 506, 507]
+0x3f5 4 0x2477960 BTreeMap::drop
+0x411 9 0x64df4a0 _rjem_sdallocx
+0x43f 4 0x2df7230 drop Error
+0x44f 9 0x64df4a0 _rjem_sdallocx
+0x636 4 0x1d77b20 Deserializer::error
+0x67a 2 0x64386b8 data
+0x68a 9 0x64e0900 Error::invalid_type
+0x698 4 0x2cf8390 Error::fix_position
+0x6a4 2 0x5f7454 data
+0x6ae 4 0x2e322d0 Error::custom
+0x6e4 4 0x1d75420 Deserializer::peek_error
+0x709 2 0x64528a0 data
+0x70f 9 0x64df520 panic_const_add_overflow
+0x716 2 0x6453388 data
+0x71c 9 0x64df848 panic_const_sub_overflow
+0x723 2 0x64533a0 data
+0x729 9 0x64df848 panic_const_sub_overflow
+0x730 2 0x64533a0 data
+0x736 9 0x64df520 panic_const_add_overflow
+0x73f 2 0x6453388 data
+0x745 9 0x64df520 panic_const_add_overflow
+0x75c 9 0x64df4a0 _rjem_sdallocx
+0x764 4 0x63f0a50 _Unwind_Resume
+0x786 9 0x64df4a0 _rjem_sdallocx
+0x78e 4 0x63f0a50 _Unwind_Resume
+0x79e 4 0x2de6980 drop Result<SmallMap>
+0x7b0 4 0x2de6980 drop Result<SmallMap>
+0x7c2 4 0x2de6980 drop Result<SmallMap>
+0x7d4 4 0x2de6980 drop Result<SmallMap>
+0x7dc 4 0x63f0a50 _Unwind_Resume
+0x7e2 9 0x64df4c0 panic_in_cleanup
+Deserializer::deserialize_enum 0x2831760 285 [('Deserializer::peek_error', 30888992), ('UnitVariantAccess::variant_seed', 31586608), ('VariantAccess::variant_seed', 31372304), ('panic_const_add_overflow', 23600544), ('panic_const_sub_overflow', 23600704), ('panic_const_add_overflow', 23600544), ('drop Error', 41412688), ('_Unwind_Resume', 104794704), ('panic_in_cleanup', 23596203)]
+drop Error 0x2df7230 209 [('_rjem_sdallocx', 104193584), ('_rjem_sdallocx', 104193584), ('_rjem_sdallocx', 104193584), ('_rjem_sdallocx', 104193584), ('_Unwind_Resume', 104794704)]
+CFI equal, FDE lengths 84 84 LSDA ff9b55015100a3040000a30408c80f00f90405cd0e00fe04900100008e060ce80e00fa0608b60f008207bc010000be0805cb0e00c308ea050000ad0e0da40f00bc0e0d920f00c90e4c0000950f43e00f01d80f0e00007f0000000000
+locations (file, object line, target line, column) [('read.rs', 597, 570, 9), ('de.rs', 1434, 1434, 17), ('de.rs', 1445, 1445, 17), ('de.rs', 1445, 1445, 17), ('de.rs', 1434, 1434, 17)]
+available helper lengths (object, target) [('Deserializer::peek_error', '0x1d75420', 207, 102), ('SeqAccess::next_element_seed', '0x1dc5600', 538, 538), ('Deserializer::parse_integer', '0x1d76380', 390, 390), ('Deserializer::parse_integer', '0x1d76380', 390, 390), ('MapVisitor::visit_map', '0x2796400', 253, 253), ('Deserializer::end_map', '0x1d77b70', 179, 179), ('VecDeque::shrink_to', '0x24d3ec0', 371, 362), ('Deserializer::end_seq', '0x1d77cf0', 256, 256), ('BTreeMap::drop', '0x2477960', 845, 845), ('Deserializer::error', '0x1d77b20', 207, 71), ('Error::fix_position', '0x2cf8390', 85, 85), ('Error::custom', '0x2e322d0', 123, 123), ('Deserializer::peek_error', '0x1d75420', 207, 102)]
+0x2d7b3a0 raw 1857 / 2022 outside equal 1850 rejected both length changes and all low-bit mutations
+two wide builds agree, four-unit control rejected 2103 f92c5d490a7f0fa14b4b48ce4363d2f0a5aad611dbd22451808975632227a795
+census.json 5451abe5fa5df566e72a0b825106e3ae9a6883cc4176c0ceec945838918c047b
+bodies.bin f5fdab0c24fa61c0ca892b13a985e80e57bf4272dffd2c72161510a7f14953ac
