@@ -210,6 +210,94 @@ does not establish a common link. The script requires this conflict.
 Neither the original file paths nor the reporting implementation are
 recovered. These comparisons do not link the hook into typed.rs.
 
+## Shared placement for both notifications and their lookups
+
+Follow-up to the preceding control, based on c63211e846. The same operand
+conflict is still required in the original build. In the second build,
+size uses an inherent checked addition generated beside the subtraction
+in impl_ntl. Leverage keeps AddAssign through Add. This is a source
+hypothesis. Both 0x448376c and 0x44837a5 now refer to the very same
+compiler symbol as 0x44833e5, while 0x448342a uses a separate symbol.
+The two STT_FUNC bodies before relocation, field offsets, types, addends
+and unwind programs are unchanged. The five size and leverage tests
+now run on this second build.
+
+The array in the first model also obscured the hash input. With the
+original array and caller set the outer get_mut compiled to 794 bytes
+in exploration. The follow-up uses the direct 20-byte hash write from
+the RE-002-node115-indexmap-nested-link hypothesis. In outer.rs the
+entry and raw lookup callers are compilation aids. They leave the hash
+and table search out of line. No target addresses are assigned to these
+two aids. A test distinguishes the array hash, checks a direct write
+and separates map keys differing only in their last byte.
+
+| Extra control FDE start | Bytes | Raw equal | RELA fields | Role |
+| --- | ---: | ---: | ---: | --- |
+| 0x4717860 | 205 | 189 | 4 | mutable user lookup |
+| 0x4717440 | 363 | 359 | 1 | address hash |
+| 0x47172c0 | 371 | 367 | 1 | asset hash |
+| 0x3ee6af0 | 300 | 268 | 8 | user table find |
+| 0x3ed2d10 | 244 | 212 | 8 | position index |
+| 0x45927a0 | 471 | 471 | 0 | shared DefaultHasher write |
+
+These are controls for this build, with no new helper registration.
+From each direct call the replay follows the actual object symbol.
+The user lookup calls the address hash at 0x47178cc and table find at
+0x47178f0. The alternate find at 0x3ee69c0 from the earlier RE-002
+study fails. Both hash calls resolve to the same raw-equal function.
+The two roots and six dependencies comprise 3,669 bytes in eight
+distinct FDEs. One assignment for 17 symbols places all 48 four-byte
+fields. The replay checks these eight complete bodies, the frame
+records and a second build, including the original unplaced bytes
+in offline.log. It rejects one edit per byte after placement and two
+shifted reads per dependency. No extrapolation to other callers.
+
+For the second build size.py uses rustc --remap-path-prefix to remove
+only the temporary project directory. It follows each Location's own
+R_X86_64_64 into the object string section and the ELF's RELATIVE
+relocation. Of eight referenced Locations, the file bytes, lengths,
+lines and columns agree for 0x648ba68 and 0x648bb70. The module path
+agrees at 0x648bd40 but the source line is 89 versus 833. The two
+IndexMap paths differ with equal coordinates. The three raw-table
+locations show hashbrown 0.15.4 in the locked build versus 0.15.2 in
+the ELF and different line numbers. No string-pool placement or
+external panic or report implementation follows from this comparison.
+This resolves the joint code placement in the comparison object.
+The integrated writeback, data identity and size attribution stay open.
+
+## Direct size call in the count build
+
+The two-codegen-unit build in linked.py replaces the size hook and
+leverage wrapper in a temporary copy of typed.rs. Both callees are
+crate-visible. The notification operators now use the same RE-004
+quantity_alert stand-in as the count operation. All ten report calls
+use that one symbol and the same GOT slot. The build reuses the typed
+allocator and the same locked dependencies. The Address wrapper
+preserves all 20 key bytes.
+
+The count instruction at 0x4207061 now calls the compiled size body
+directly. The corresponding PLT32 field at count offset 242 resolves
+to its defined STT_FUNC. The three full FDEs at 0x4206f70, 0x4483500
+and 0x44831a0 place together with 37 fields over 2,119 bytes. Their
+frame records agree. This checks the notification edge with the hook
+removed. It does not add those bytes again to the standalone build
+or check the six lookup dependencies in this separate build.
+
+The enclosing writeback is a negative control. The object calls the
+count helper directly but calls leverage through the GOT and checks
+the nonzero divisor on that path. It also includes deque growth and
+two wrap-copy references. It has 21 fields and 1,168 bytes versus
+14 and 988 in the target. The registered 987-byte candidate remains
+the closer extent. This integrated variant runs only as a static
+two-build comparison. The earlier typed tests retain their hook.
+
+Adding just one more caller of VecDeque::insert for the same element
+type brings the integrated store from 1,168 to 995 bytes and 16 fields.
+The direct insert_mut field is at offset 524. Growth and wrap_copy
+are now out of line. The count, size and leverage bytes, relocation
+ranges and frames stay unchanged in this control. It also builds twice.
+Neither integrated store comparison uses alignment or receives credit.
+
 ## Controls and replay
 
 The target row file is checked instruction by instruction. Every one
@@ -244,4 +332,4 @@ diff -u "$p/offline.log" work/netting-update.log
 
 To regenerate use `bash "$p/run.sh" --write` followed by
 `python3 -B "$p/register.py"` and `make catalogue`.
-Next compare the vacant entry move and stack reuse and isolate the two aggregate report sites.
+Next isolate the vacant entry move and the nonzero check in the 995-byte control.
