@@ -14,7 +14,7 @@ Full-scope acceptance reviewed on **2026-12-17**.
 | [Network transport](COMPONENTS.md#transport) | 3/4 | 75% | 121,171 | 223 |
 | [Consensus](COMPONENTS.md#consensus) | 3/4 | 75% | 232,765 | 629 |
 | [Node runtime and gossip](COMPONENTS.md#node-runtime) | 3/4 | 75% | 405,411 | 723 |
-| [Block execution and state](COMPONENTS.md#abci) | 3/4 | 75% | 765,577 | 2,113 |
+| [Block execution and state](COMPONENTS.md#abci) | 3/4 | 75% | 766,291 | 2,114 |
 | [Action wire and signing](COMPONENTS.md#action-wire) | 3/4 | 75% | 3,618,792 | 3,859 |
 | [Action dispatch and handlers](COMPONENTS.md#action-dispatch) | 3/4 | 75% | 628,244 | 608 |
 | [Exchange orchestration](COMPONENTS.md#exchange) | 3/4 | 75% | 936,848 | 703 |
@@ -34,7 +34,7 @@ Full-scope acceptance reviewed on **2026-12-17**.
 
 Accepted full-scope gates: **70/92**.
 
-**377 active Rust implementation areas · 375 top-level Cargo manifests · 10340 #115 research work items.**
+**377 active Rust implementation areas · 375 top-level Cargo manifests · 10343 #115 research work items.**
 
 These inventory counts describe available work, not completed components.
 
@@ -48,16 +48,16 @@ These inventory counts describe available work, not completed components.
 | Components fully built | 23/23 | 100.00% |
 | Components with full behavioral validation | 23/23 | 100.00% |
 | Components with full code/data identity | 1/23 | 4.35% |
-| Target .text bytes compared | 64,394,959/83,719,936 | 76.91711% |
-| Target .text bytes raw-equal | 61,769,705/83,719,936 | 73.78136% |
-| Target .text bytes relocation-qualified | 64,250,483/83,719,936 | 76.74454% |
-| Whole-ELF bytes compared | 64,394,959/105,896,032 | 60.80961% |
-| Whole-ELF bytes raw-equal | 61,769,705/105,896,032 | 58.33052% |
-| First-party .text bytes compared | 17,414,608/83,719,936 | 20.80103% |
-| Indexed unwind starts with a comparison window at the same address | 122,522/135,313 | 90.54710% |
+| Target .text bytes compared | 64,395,673/83,719,936 | 76.91797% |
+| Target .text bytes raw-equal | 61,770,371/83,719,936 | 73.78215% |
+| Target .text bytes relocation-qualified | 64,251,197/83,719,936 | 76.74540% |
+| Whole-ELF bytes compared | 64,395,673/105,896,032 | 60.81028% |
+| Whole-ELF bytes raw-equal | 61,770,371/105,896,032 | 58.33115% |
+| First-party .text bytes compared | 17,415,322/83,719,936 | 20.80188% |
+| Indexed unwind starts with a comparison window at the same address | 122,523/135,313 | 90.54784% |
 | Component work areas with registered Rust paths | 23/23 | 100.00% |
 | Active `src/` Rust areas registered in `components.json` | 376/377 | 99.73% |
-| Research work items with top-level `MANIFEST.sha256`/`manifest.sha256` | 10,213/10,340 | 98.77% |
+| Research work items with top-level `MANIFEST.sha256`/`manifest.sha256` | 10,216/10,343 | 98.77% |
 | Tracked research questions with reviewed evidence | 4/5 | 80.00% |
 
 Gate percentages require acceptance of the full component scope.
@@ -108,9 +108,9 @@ Both complete source and target extents are authenticated. These candidates have
 
 ## Full target coverage
 
-Compared .text: 64,394,959/83,719,936 bytes (76.91711%). Raw-equal positions: 61,769,705/83,719,936 (73.78136%). Whole ELF reproduced: no.
+Compared .text: 64,395,673/83,719,936 bytes (76.91797%). Raw-equal positions: 61,770,371/83,719,936 (73.78215%). Whole ELF reproduced: no.
 
-Of 135,313 node #115 unwind-index entries, 122,522 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 19 compared windows that start elsewhere; their 63,607 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
+Of 135,313 node #115 unwind-index entries, 122,523 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 19 compared windows that start elsewhere; their 63,607 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
 | Whole ELF bytes | .text bytes | Other executable bytes | Allocated data/metadata bytes | Zero-fill bytes |
 | ---: | ---: | ---: | ---: | ---: |
@@ -95540,6 +95540,7 @@ Of 135,313 node #115 unwind-index entries, 122,522 start at the address of a com
 | [ABCI Exchange reserve EMA (0x4d76e60)](../research/work-items/RE-009-node115-abci-high-reserve-accumulators/README.md) | `0x4d76e60..0x4d7708e` | clean-room rust reconstruction | 498/558 (89.25%) |
 | [ABCI Exchange buffered reserve EMA (0x4d769a0)](../research/work-items/RE-009-node115-abci-high-reserve-accumulators/README.md) | `0x4d769a0..0x4d76e5f` | clean-room rust reconstruction | 1,151/1,215 (94.73%) |
 | [Timestamp root visitor calendar/write suffix (partial FDE)](../research/work-items/RE-009-node115-abci-low-root-timestamp/records.json) | `0x141b1ff..0x141b3a3` | clean-room rust reconstruction | 362/420 (86.19%) |
+| [ABCI root tree serialization, error fallback and BLAKE3 digest (0x41c5140)](../research/work-items/RE-009-i3923-abci-root-digest/records.json) | `0x41c5140..0x41c540a` | Independent Rust 1.95.0 recursive enum and BLAKE3 probe | 666/714 (93.28%) |
 | [l1/action Action (92-variant) RMP visit_str (0x2ba1af0)](../research/work-items/RE-007-alt-serde-visitor-links/comparison.json) | `0x2ba1af0..0x2ba2bde` | first-party clean-room rebuild | 4,306/4,334 (99.35%) |
 | [l1/action Action (92-variant) RMP visit_str (0x3662730)](../research/work-items/RE-010-i3924-action-dispatch-peer-relocations/comparison.json) | `0x3662730..0x366381e` | first-party clean-room rebuild | 4,318/4,334 (99.63%) |
 | [l1/action Action (92-variant) RMP visit_str (0x4d67530)](../research/work-items/RE-010-i3924-action-dispatch-peer-relocations/comparison.json) | `0x4d67530..0x4d6861e` | first-party clean-room rebuild | 4,318/4,334 (99.63%) |
