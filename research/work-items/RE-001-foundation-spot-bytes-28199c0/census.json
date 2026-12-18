@@ -1,0 +1,294 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "crate": "map_rows",
+  "windows_total": 1,
+  "bytes_total": 1059,
+  "raw_equal_bytes": 976,
+  "unique_bodies": 1,
+  "windows": [
+    {
+      "start": 42047936,
+      "end": 42048995,
+      "caller": "0x1b5c920",
+      "call_site": "0x1b5ce18",
+      "component": "foundation",
+      "dependency": null,
+      "rust_symbol": "<small_map::de::MapVisitor<core::num::nonzero::NonZero<i64>, alt_state_decode::book::Level<alt_state_decode::book::SpotMarket>> as serde_core::de::Visitor>::visit_seq::<serde_core::de::value::SeqDeserializer<core::iter::adapters::copied::Copied<core::slice::iter::Iter<u8>>, rmp_serde::decode::Error>>",
+      "symbol": "SmallMap<NonZeroI64, Level<SpotMarket>>::visit_seq copied bytes layout model",
+      "body_sha256": "6f5aa2b469b215e8c94147292d650dab4f15bc96f3ed1baa8fa52bb14bc14c23",
+      "target_body_sha256": "0e4db692bd987f467daa0ca16543818ed0f6074d9c6f3cddeb516ac644445376",
+      "offset": 0,
+      "raw_equal_bytes": 976,
+      "comparison": {
+        "bytes": 1059,
+        "raw_equal_bytes": 976,
+        "relocation_bytes": 84,
+        "non_relocation_bytes": 975,
+        "equal_non_relocation_bytes": 975,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          82,
+          83,
+          84,
+          85,
+          101,
+          102,
+          103,
+          104,
+          210,
+          211,
+          212,
+          213,
+          257,
+          258,
+          259,
+          260,
+          612,
+          613,
+          614,
+          615,
+          664,
+          665,
+          666,
+          833,
+          834,
+          835,
+          836,
+          871,
+          872,
+          873,
+          874,
+          883,
+          884,
+          885,
+          886,
+          893,
+          894,
+          895,
+          896,
+          910,
+          911,
+          912,
+          913,
+          916,
+          917,
+          918,
+          919,
+          934,
+          935,
+          936,
+          937,
+          942,
+          943,
+          944,
+          945,
+          976,
+          977,
+          978,
+          979,
+          1014,
+          1015,
+          1016,
+          1017,
+          1022,
+          1023,
+          1024,
+          1025,
+          1028,
+          1029,
+          1030,
+          1031,
+          1041,
+          1042,
+          1043,
+          1044,
+          1049,
+          1050,
+          1051,
+          1052,
+          1055,
+          1056,
+          1057,
+          1058
+        ],
+        "non_relocation_difference_offsets": []
+      },
+      "operands": {
+        "got-function": 9,
+        "got-external": 1,
+        "function": 7,
+        "constant": 1,
+        "plt-or-data": 3
+      },
+      "relocations": [
+        {
+          "offset": 82,
+          "type": 9,
+          "addend": -4,
+          "symbol": "_rjem_malloc",
+          "pointee": "0x6355830",
+          "destination": "0x64df480"
+        },
+        {
+          "offset": 101,
+          "type": 9,
+          "addend": -4,
+          "symbol": "alloc::raw_vec::handle_error",
+          "pointee": "0x141e264",
+          "destination": "0x64df498"
+        },
+        {
+          "offset": 210,
+          "type": 9,
+          "addend": -4,
+          "symbol": "memcpy",
+          "destination": "0x64df508"
+        },
+        {
+          "offset": 257,
+          "type": 4,
+          "addend": -4,
+          "symbol": "<<(_, _) as serde_core::de::Deserialize>::deserialize::TupleVisitor<core::num::nonzero::NonZero<i64>, alt_state_decode::book::Level<alt_state_decode::book::SpotMarket>> as serde_core::de::Visitor>::visit_u8::<rmp_serde::decode::Error>",
+          "destination": "0x2648a20"
+        },
+        {
+          "offset": 612,
+          "type": 9,
+          "addend": -4,
+          "symbol": "<alloc::raw_vec::RawVec<(core::num::nonzero::NonZero<i64>, alt_state_decode::book::Level<alt_state_decode::book::SpotMarket>)>>::grow_one",
+          "pointee": "0x43bcc20",
+          "destination": "0x64e6978"
+        },
+        {
+          "offset": 664,
+          "type": 4,
+          "addend": -4,
+          "symbol": "small_map::build::build::<core::num::nonzero::NonZero<i64>, alt_state_decode::book::Level<alt_state_decode::book::SpotMarket>>",
+          "destination": "0x2dab690"
+        },
+        {
+          "offset": 833,
+          "type": 4,
+          "addend": -4,
+          "symbol": "core::ptr::drop_in_place::<(core::num::nonzero::NonZero<i64>, alt_state_decode::book::Level<alt_state_decode::book::SpotMarket>)>",
+          "destination": "0x22ffc20"
+        },
+        {
+          "offset": 871,
+          "type": 9,
+          "addend": -4,
+          "symbol": "_rjem_sdallocx",
+          "pointee": "0x635de30",
+          "destination": "0x64df4a0"
+        },
+        {
+          "offset": 883,
+          "type": 2,
+          "addend": -4,
+          "symbol": "duplicate key",
+          "destination": "0x5f7454"
+        },
+        {
+          "offset": 893,
+          "type": 4,
+          "addend": -4,
+          "symbol": "<rmp_serde::decode::Error as serde_core::de::Error>::custom::<&str>",
+          "destination": "0x18bdb30"
+        },
+        {
+          "offset": 910,
+          "type": 2,
+          "addend": -4,
+          "symbol": "serde_core count overflow Location",
+          "destination": "0x642e2b8"
+        },
+        {
+          "offset": 916,
+          "type": 9,
+          "addend": -4,
+          "symbol": "core::panicking::panic_const::panic_const_add_overflow",
+          "pointee": "0x1681da0",
+          "destination": "0x64df520"
+        },
+        {
+          "offset": 934,
+          "type": 4,
+          "addend": -4,
+          "symbol": "core::ptr::drop_in_place::<(core::num::nonzero::NonZero<i64>, alt_state_decode::book::Level<alt_state_decode::book::SpotMarket>)>",
+          "destination": "0x2778250"
+        },
+        {
+          "offset": 942,
+          "type": 9,
+          "addend": -4,
+          "symbol": "core::panicking::panic_in_cleanup",
+          "pointee": "0x1680cab",
+          "destination": "0x64df4c0"
+        },
+        {
+          "offset": 976,
+          "type": 4,
+          "addend": -4,
+          "symbol": "core::ptr::drop_in_place::<(core::num::nonzero::NonZero<i64>, alt_state_decode::book::Level<alt_state_decode::book::SpotMarket>)>",
+          "destination": "0x22ffc20"
+        },
+        {
+          "offset": 1014,
+          "type": 9,
+          "addend": -4,
+          "symbol": "_rjem_sdallocx",
+          "pointee": "0x635de30",
+          "destination": "0x64df4a0"
+        },
+        {
+          "offset": 1022,
+          "type": 4,
+          "addend": -4,
+          "symbol": "_Unwind_Resume",
+          "destination": "0x63f0a50"
+        },
+        {
+          "offset": 1028,
+          "type": 9,
+          "addend": -4,
+          "symbol": "core::panicking::panic_in_cleanup",
+          "pointee": "0x1680cab",
+          "destination": "0x64df4c0"
+        },
+        {
+          "offset": 1041,
+          "type": 4,
+          "addend": -4,
+          "symbol": "core::ptr::drop_in_place::<alloc::vec::Vec<(core::num::nonzero::NonZero<i64>, alt_state_decode::book::Level<alt_state_decode::book::SpotMarket>)>>",
+          "destination": "0x277ac70"
+        },
+        {
+          "offset": 1049,
+          "type": 4,
+          "addend": -4,
+          "symbol": "_Unwind_Resume",
+          "destination": "0x63f0a50"
+        },
+        {
+          "offset": 1055,
+          "type": 9,
+          "addend": -4,
+          "symbol": "core::panicking::panic_in_cleanup",
+          "pointee": "0x1680cab",
+          "destination": "0x64df4c0"
+        }
+      ],
+      "unwind": {
+        "fde": 18138124,
+        "cie": 17028612,
+        "start": 42047936,
+        "end": 42048995,
+        "lsda": 2346488,
+        "lsda_hex": "ff9b49014400f8010000f8010d8a0800df04099a0700e804d8010000c00605b20700c5064600008b070d8808009d070dac0701c5070f820801d4073900008d08089d080195080e00007f000000000000",
+        "cfi_hex": "410e10420e18420e20420e28420e30410e38470ef00483078c068d058e048f03860203d2020e38410e30420e28420e20420e18420e10410e08410ef0040000",
+        "extra_source_nops": 0
+      }
+    }
+  ]
+}
