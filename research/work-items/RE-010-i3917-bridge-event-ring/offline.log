@@ -1,0 +1,47 @@
+   Compiling base v0.1.0 (work/TEMP/a/probe/base)
+   Compiling signature_pair_probe v0.1.0 (work/TEMP/a/probe)
+    Finished `release` profile [optimized] target(s) in 4.20s
+   Compiling base v0.1.0 (work/TEMP/a/probe/base)
+   Compiling signature_pair_probe v0.1.0 (work/TEMP/a/probe)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 2.54s
+     Running unittests src/main.rs (work/tmpmpv71g2s/a/target/debug/deps/signature_pair_probe-6b2fb0f610f23052)
+
+running 4 tests
+test count_tests::empty_and_multiple_entries ... ok
+test count_tests::saturating_entry_total_boundaries ... ok
+test count_tests::full_payload_equality_and_voter_membership_on_all_backings ... ok
+test deposit::deposit_signer_lanes_and_limit ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+
+   Compiling signature_pair_probe v0.1.0 (work/TEMP/a/probe)
+    Finished `release` profile [optimized] target(s) in 6.09s
+   Compiling base v0.1.0 (work/TEMP/b/probe/base)
+   Compiling signature_pair_probe v0.1.0 (work/TEMP/b/probe)
+    Finished `release` profile [optimized] target(s) in 4.31s
+   Compiling base v0.1.0 (work/TEMP/b/probe/base)
+   Compiling signature_pair_probe v0.1.0 (work/TEMP/b/probe)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 2.10s
+     Running unittests src/main.rs (work/tmpmpv71g2s/b/target/debug/deps/signature_pair_probe-6b2fb0f610f23052)
+
+running 4 tests
+test count_tests::empty_and_multiple_entries ... ok
+test count_tests::saturating_entry_total_boundaries ... ok
+test count_tests::full_payload_equality_and_voter_membership_on_all_backings ... ok
+test deposit::deposit_signer_lanes_and_limit ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+   Compiling signature_pair_probe v0.1.0 (work/TEMP/b/probe)
+    Finished `release` profile [optimized] target(s) in 6.42s
+Default event Vec conversion 718 versus 1028
+Identical exception span 52 and frame instructions, rejected three corruptions
+0x3daf460 1028 970 raw equal, 15 RELA fields unmasked differences []
+Identical exception span 32 and frame instructions, rejected three corruptions
+0x3d8cbe0 217 189 raw equal, 7 RELA fields unmasked differences []
+Default event Vec conversion 718 versus 1028
+Identical exception span 52 and frame instructions, rejected three corruptions
+0x3daf460 1028 970 raw equal, 15 RELA fields unmasked differences []
+Identical exception span 32 and frame instructions, rejected three corruptions
+0x3d8cbe0 217 189 raw equal, 7 RELA fields unmasked differences []
+Two identical builds. All flips, field omissions, redirects and truncations rejected.
