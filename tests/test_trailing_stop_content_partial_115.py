@@ -54,12 +54,19 @@ class TrailingStopContentTests(unittest.TestCase):
         self.assertEqual(target[at - 1:at + 1], bytes.fromhex('08d8'))
         self.assertEqual(self.blob[at - 1:at + 1], bytes.fromhex('08c3'))
 
-    def test_registered_window_points_at_this_packet(self):
+    def test_registered_window_preserves_partial_comparison(self):
         shard = json.loads((ROOT / 'research/byte-windows/dep-vendored-crates-p15.json').read_text())
         rows = [w for w in shard['windows'] if w['id'] == 'node115-vc15-content-3a8cb60']
         self.assertEqual(len(rows), 1)
         self.assertEqual(rows[0]['dependency'], 'vendored-crates')
-        self.assertEqual(rows[0]['source']['body_sha256'], self.doc['records'][0]['source_body_sha256'])
+        prior = rows[0]['prior_candidate']
+        self.assertEqual(prior['source']['body_sha256'], self.doc['records'][0]['source_body_sha256'])
+        self.assertEqual(prior['target_body_sha256'], rows[0]['target_body_sha256'])
+        packet = ROOT / 'research/work-items/RE-002-trailing-stop-size'
+        new = json.loads((packet / 'records.json').read_text())['records'][0]
+        self.assertEqual(rows[0]['source']['body_sha256'], new['source_body_sha256'])
+        self.assertEqual(new['equal_non_relocation_bytes'], 5573)
+        self.assertTrue(new['relocation_qualified'])
 
 
 if __name__ == '__main__':

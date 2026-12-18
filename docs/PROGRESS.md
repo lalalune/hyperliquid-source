@@ -34,7 +34,7 @@ Full-scope acceptance reviewed on **2026-12-17**.
 
 Accepted full-scope gates: **70/92**.
 
-**381 active Rust implementation areas · 380 top-level Cargo manifests · 11866 #115 research work items.**
+**381 active Rust implementation areas · 380 top-level Cargo manifests · 11867 #115 research work items.**
 
 These inventory counts describe available work, not completed components.
 
@@ -49,17 +49,17 @@ These inventory counts describe available work, not completed components.
 | Components with full behavioral validation | 23/23 | 100.00% |
 | Components with full code/data identity | 1/23 | 4.35% |
 | Target .text bytes compared | 67,001,890/83,719,936 | 80.03099% |
-| Target .text bytes raw-equal | 64,242,714/83,719,936 | 76.73526% |
-| Target .text bytes relocation-qualified | 66,919,592/83,719,936 | 79.93268% |
+| Target .text bytes raw-equal | 64,242,715/83,719,936 | 76.73527% |
+| Target .text bytes relocation-qualified | 66,925,749/83,719,936 | 79.94004% |
 | Non-.text file-backed bytes compared | 6,441,669/22,176,096 | 29.04780% |
 | Non-.text file-backed bytes raw-equal | 6,441,669/22,176,096 | 29.04780% |
 | Whole-ELF bytes compared | 73,443,559/105,896,032 | 69.35440% |
-| Whole-ELF bytes raw-equal | 70,684,383/105,896,032 | 66.74885% |
+| Whole-ELF bytes raw-equal | 70,684,384/105,896,032 | 66.74885% |
 | First-party .text bytes compared | 18,797,697/83,719,936 | 22.45307% |
 | Indexed unwind starts with a comparison window at the same address | 125,437/135,313 | 92.70137% |
 | Component work areas with registered Rust paths | 23/23 | 100.00% |
 | Active `src/` Rust areas registered in `components.json` | 378/381 | 99.21% |
-| Research work items with top-level `MANIFEST.sha256`/`manifest.sha256` | 11,737/11,866 | 98.91% |
+| Research work items with top-level `MANIFEST.sha256`/`manifest.sha256` | 11,738/11,867 | 98.91% |
 | Tracked research questions with reviewed evidence | 4/5 | 80.00% |
 
 Gate percentages require acceptance of the full component scope.
@@ -85,7 +85,7 @@ reconstruction. Published artifacts and bitcode alone do not prove a source buil
 | node115 | rust-core | 6,930,132/7,128,123 (97.22%) | 9,820/19,638 (50.01%) | 19,626/19,638 (99.94%) |
 | node115 | rust-std | 507,901/527,910 (96.21%) | 610/1,278 (47.73%) | 1,275/1,278 (99.77%) |
 | node115 | socket2 | 454/454 (100.00%) | 2/2 (100.00%) | 2/2 (100.00%) |
-| node115 | vendored-crates | 25,495,277/26,832,591 (95.02%) | 36,548/59,490 (61.44%) | 59,372/59,490 (99.80%) |
+| node115 | vendored-crates | 25,495,278/26,832,591 (95.02%) | 36,548/59,490 (61.44%) | 59,373/59,490 (99.80%) |
 | node115 | zstandard | 2,418/2,418 (100.00%) | 2/2 (100.00%) | 2/2 (100.00%) |
 
 ### Unmatched candidates with different extents
@@ -149,7 +149,7 @@ Both complete source and target extents are authenticated. These candidates have
 
 ## Full target coverage
 
-Compared .text: 67,001,890/83,719,936 bytes (80.03099%). Raw-equal positions: 64,242,714/83,719,936 (76.73526%). Whole ELF reproduced: no.
+Compared .text: 67,001,890/83,719,936 bytes (80.03099%). Raw-equal positions: 64,242,715/83,719,936 (76.73527%). Whole ELF reproduced: no.
 
 Compared non-.text file-backed data: 6,441,669/22,176,096 bytes (29.04780%). Raw-equal positions: 6,441,669/22,176,096 (29.04780%).
 
@@ -119712,7 +119712,7 @@ Of 135,313 node #115 unwind-index entries, 125,437 start at the address of a com
 | [core (rustc 1.95.0) drop glue for an enum whose data variant is a Vec of 0x140-byte rows with three Strings and that has at least two dataless variants in the capacity niche (0x5a3cf10)](../research/work-items/RE-002-node115-rust-core-enum-drops/records.json) | `0x5a3cf10..0x5a3cfb4` | Rust drop glue (core::ptr::drop_in_place) of a layout-equivalent probe enum | 158/164 (96.34%) |
 | [core (rustc 1.95.0) drop glue for an Option, niche in the first field, of a struct holding a 0xb0-byte value dropped out of line and an enum whose data variant is a Vec of 0x140-byte rows with three Strings (0x5a41e20)](../research/work-items/RE-002-node115-rust-core-enum-drops/records.json) | `0x5a41e20..0x5a41f07` | Rust drop glue (core::ptr::drop_in_place) of a layout-equivalent probe enum | 216/231 (93.51%) |
 | [core (rustc 1.95.0) drop glue for a niche-tagged enum: tag 2 holds a promoted Box argument, an Arc and a String; tags 0 and 1 are an inner enum dropped out of line (0x5a510e0)](../research/work-items/RE-002-node115-rust-core-enum-drops/records.json) | `0x5a510e0..0x5a51179` | Rust drop glue (core::ptr::drop_in_place) of a layout-equivalent probe enum | 125/153 (81.70%) |
-| [Decoder of TrailingStopOrderAction (serde 1.0.229 ContentDeserializer::deserialize_struct; partial)](../research/work-items/RE-010-p15-trailing-stop-content-partial/comparison.json) | `0x3a8cb60..0x3a8e36d` | rustc 1.95.0 ThinLTO build of the RE-010 action harness (partial: differing bytes listed) | 5,632/6,157 (91.47%) |
+| [Serde ContentDeserializer::deserialize_struct, TrailingStopOrderAction (0x3a8cb60)](../research/work-items/RE-002-trailing-stop-size/records.json) | `0x3a8cb60..0x3a8e36d` | Rust 1.95.0 ThinLTO, serde 1.0.229, serde_json 1.0.152 | 5,633/6,157 (91.49%) |
 | [core (rustc 1.95.0) median3_rec for a stand-in element: 32 bytes: set-membership of [u8; 20] at 0 (BTreeSet), then u64 at 0x18 descending, then the address (0x435c210)](../research/work-items/RE-002-node115-rust-core-vset-sort/records.json) | `0x435c210..0x435ca1b` | Rust sysroot monomorphization | 2,011/2,059 (97.67%) |
 | [core (rustc 1.95.0) insert_tail for a stand-in element: 32 bytes: set-membership of [u8; 20] at 0 (BTreeSet), then u64 at 0x18 descending, then the address (0x4362d10)](../research/work-items/RE-002-node115-rust-core-vset-sort/records.json) | `0x4362d10..0x43632a3` | Rust sysroot monomorphization | 1,411/1,427 (98.88%) |
 | [core (rustc 1.95.0) sort4_stable for a stand-in element: 32 bytes: set-membership of [u8; 20] at 0 (BTreeSet), then u64 at 0x18 descending, then the address (0x43679d0)](../research/work-items/RE-002-node115-rust-core-vset-sort/records.json) | `0x43679d0..0x43686b3` | Rust sysroot monomorphization | 3,239/3,299 (98.18%) |
