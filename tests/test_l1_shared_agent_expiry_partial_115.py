@@ -78,12 +78,26 @@ class AgentExpiryPartial115Tests(unittest.TestCase):
             digest, name = line.split("  ", 1)
             self.assertEqual(hashlib.sha256((PACKET / name).read_bytes()).hexdigest(), digest, name)
 
-    def test_not_registered(self):
+    def test_only_independent_sweep_registered(self):
         sys.path.insert(0, str(ROOT / "tools"))
         from byte_progress import load_registry
         reg = load_registry(ROOT)
+        overlaps = [w for w in reg["windows"] if w.get("target") == "node115"
+                    and w["start"] < 0x3be8984 and w["end"] > 0x3be8660]
+        self.assertEqual(len(overlaps), 1)
+        row, = overlaps
+        prefix = "research/work-items/RE-001-agent-expiry-3be8660/"
+        self.assertEqual((row["id"], row["start"], row["end"], row["component"]),
+                         ("node115-i3914-expiry-sweep-3be8660", 0x3be8660, 0x3be8984, "l1-shared"))
+        self.assertNotIn("dependency", row)
+        self.assertEqual(row["source"], dict(path=prefix + "bodies.bin", offset=0, length=804,
+                         encoding="binary", body_sha256="df28473e63a358b11634c4732c53cfe35aac66be16786589dead058f8ff820dc"))
+        self.assertEqual(row["evidence"], prefix + "census.json")
+        self.assertEqual(row["relocations"], dict(path=row["evidence"], pointer=["records", 0, "relocations"]))
+        partial = verifier().digest((PACKET / "body.bin").read_bytes())
         self.assertFalse([w for w in reg["windows"] if w.get("target") == "node115"
-                          and w["start"] < 0x3be8984 and w["end"] > 0x3be8660])
+                          and (w["source"]["body_sha256"] == partial
+                               or PACKET.name in w["source"]["path"] + w["evidence"])])
 
 
 if __name__ == "__main__":
