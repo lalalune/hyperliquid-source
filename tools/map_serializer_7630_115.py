@@ -31,6 +31,30 @@ def _dword(value, name="dword field"):
     return _exact(value, name) & 0xFFFFFFFF
 
 
+def _bit(value, name):
+    # The record+0xd9 bits are single bits carried as bools: a
+    # truthy spelling such as "false" or 1 must not dispatch as a
+    # set bit (bit 0 would take block B, bit 7 would skip a
+    # type-21/22 entry) any more than a bool may alias a dword.
+    if type(value) is not bool:
+        raise ValueError("%s must be a bool" % name)
+    return value
+
+
+def _text(value, name):
+    # The emission is std::string text: only an exact str spells
+    # it, and a lone surrogate has no UTF-8 encoding, so it would
+    # land in S0 with no byte spelling. A non-text name/value
+    # crashed with TypeError mid-emission instead of refusing.
+    if type(value) is not str:
+        raise ValueError("%s must be an exact string" % name)
+    try:
+        value.encode()
+    except UnicodeEncodeError:
+        raise ValueError("%s must be UTF-8 encodable" % name)
+    return value
+
+
 def dispatch_full(verification, flags, type_, opts_plus04, opts_plus28,
                   rec_d9_bit0, rec_d9_bit7):
     """Full dispatch including the record+0xd9 bit tests."""
@@ -43,11 +67,12 @@ def dispatch_full(verification, flags, type_, opts_plus04, opts_plus28,
     # 0x6097747 compares only the byte at ConfigOptions+0x04.
     if _exact(opts_plus04, "ConfigOptions+0x04") & 0xFF == 0:
         return BLOCK_A, "ConfigOptions+0x04 == 0"
-    if rec_d9_bit0:
+    if _bit(rec_d9_bit0, "record+0xd9 bit 0"):
         return BLOCK_B, "record+0xd9 bit 0 set (ConfigOptions copy)"
     if _dword(type_, "type") in (TYPE_21, TYPE_22):
+        # Bit 7 stays unread when +0x28 == 2 already admits block C.
         if _dword(opts_plus28, "ConfigOptions+0x28") == 2 \
-                or not rec_d9_bit7:
+                or not _bit(rec_d9_bit7, "record+0xd9 bit 7"):
             return BLOCK_C, "type in {21, 22}"
         return SKIP, "type in {21, 22} but +0x28 != 2 and +0xd9 bit 7 set"
     return SKIP, "type not in {21, 22}"
@@ -59,9 +84,12 @@ def emit_entry(prefix, name, value, delimiter):
     Returns '' when the serialized value is empty: such an entry emits
     nothing into S0.
     """
-    if value == "":
+    # An empty value emits nothing and reads no other field, so
+    # only the value itself is checked on that arm.
+    if _text(value, "value") == "":
         return ""
-    return prefix + name + "=" + value + delimiter
+    return (_text(prefix, "prefix") + _text(name, "name") + "="
+            + value + _text(delimiter, "delimiter"))
 
 
 def serialize_map(entries, prefix="", delimiter="; ",
