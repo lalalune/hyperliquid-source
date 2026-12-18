@@ -1,0 +1,54 @@
+Linux x86_64
+3.12.3 (main, Jun 19 2026, 12:46:00) [GCC 13.3.0] 0.33 5.0.7
+GNU nm (GNU Binutils for Ubuntu) 2.42
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+60f3ddc94ec5972a251034570314abb35d148c06a19ede2ede874e3d2071b9fb  research/work-items/RE-005-i3912-pretty-vote-nnn/build.sh
+1e39b85d67df33963ae15277f6029d748650c93f545d968de479d3ca9089f2fe  research/work-items/RE-005-i3912-pretty-vote-nnn/driver.rs
+af172e8f22dd941b1560ac5e05a3828044847b0032936914b2b248fe309d4b5d  research/work-items/RE-005-i3912-pretty-vote-nnn/profile.py
+ebcc977871834152a8306450378c1c086bd5414ee95403629ca112608842f1e2  research/work-items/RE-005-i3912-pretty-vote-nnn/census.py
+1ef14abd712482aedfc3cca94438bc1d7872fa19f1571e46323feb24ab309342  research/work-items/RE-005-i3912-pretty-vote-nnn/../RE-005-i3912-pretty-force-epoch/census.py
+1265e229c712b3fb5c0fe259c30858b04b6eb12ef89edc9cb794175a3c010840  research/work-items/RE-005-i3912-pretty-vote-nnn/../RE-005-i3912-pretty-force-epoch/profile.py
+97bb141ccb5bec2369f0b53631e987fa9d42866881a9a5907b13e0565bd92962  research/work-items/RE-005-i3912-pretty-vote-nnn/../RE-005-i3912-tagged-order-arms/census.py
+bash research/work-items/RE-005-i3912-pretty-vote-nnn/build.sh work/lane29/na
+rustc 1.95.0 (59807616e 2026-04-14)
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+f17b5f422a7f375a1df4103ab8d36f2288fc09847639c4483c27530ae64caa4a  research/work-items/RE-010-i3912-action-serializers-rmp0814/harness/Cargo.lock
+1e39b85d67df33963ae15277f6029d748650c93f545d968de479d3ca9089f2fe  research/work-items/RE-005-i3912-pretty-vote-nnn/driver.rs
+af172e8f22dd941b1560ac5e05a3828044847b0032936914b2b248fe309d4b5d  research/work-items/RE-005-i3912-pretty-vote-nnn/profile.py
+5586bc4a1148b11884b675ad12c060d20b021d42fc070eb621a1772e9947d026  work/lane29/na/serde/src/private/ser.rs
+f8ebc71f4739d9e58a258b6a5a35f49909b9e71ad7d94abf231785f52a8f04f4  work/lane29/na/json/src/ser.rs
+12205e3a6cdf4f935eb2153e01661d119b5dc1b1a767483c87787f98b767e29d  work/lane29/na/json/src/error.rs
+ordinary
+0000000000167648 0000000000000822 t tagged_arm_rmp::vote_nnn
+0000000000169456 0000000000000344 t <serde_json::ser::Compound<W,F> as serde_core::ser::SerializeMap>::serialize_entry
+propagate
+0000000000167648 0000000000000824 t tagged_arm_rmp::vote_nnn
+0000000000169456 0000000000000344 t <serde_json::ser::Compound<W,F> as serde_core::ser::SerializeMap>::serialize_entry
+bash research/work-items/RE-005-i3912-pretty-vote-nnn/build.sh work/lane29/nb
+rustc 1.95.0 (59807616e 2026-04-14)
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+f17b5f422a7f375a1df4103ab8d36f2288fc09847639c4483c27530ae64caa4a  research/work-items/RE-010-i3912-action-serializers-rmp0814/harness/Cargo.lock
+1e39b85d67df33963ae15277f6029d748650c93f545d968de479d3ca9089f2fe  research/work-items/RE-005-i3912-pretty-vote-nnn/driver.rs
+af172e8f22dd941b1560ac5e05a3828044847b0032936914b2b248fe309d4b5d  research/work-items/RE-005-i3912-pretty-vote-nnn/profile.py
+5586bc4a1148b11884b675ad12c060d20b021d42fc070eb621a1772e9947d026  work/lane29/nb/serde/src/private/ser.rs
+f8ebc71f4739d9e58a258b6a5a35f49909b9e71ad7d94abf231785f52a8f04f4  work/lane29/nb/json/src/ser.rs
+12205e3a6cdf4f935eb2153e01661d119b5dc1b1a767483c87787f98b767e29d  work/lane29/nb/json/src/error.rs
+ordinary
+0000000000167648 0000000000000822 t tagged_arm_rmp::vote_nnn
+0000000000169456 0000000000000344 t <serde_json::ser::Compound<W,F> as serde_core::ser::SerializeMap>::serialize_entry
+propagate
+0000000000167648 0000000000000824 t tagged_arm_rmp::vote_nnn
+0000000000169456 0000000000000344 t <serde_json::ser::Compound<W,F> as serde_core::ser::SerializeMap>::serialize_entry
+python3 -B research/work-items/RE-005-i3912-pretty-vote-nnn/census.py --builds work/lane29/na work/lane29/nb
+RE-005 #3912 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Two builds identical 822 6a6eed3b5ef0d9bb9777cec410574ebfa5a8b0fe960742b896b9b5bb6b7ac8cc
+0x4713ba0 build and node sizes 515 520 unmasked differences uncompared CFI different
+0x46708b0 build and node sizes 552 552 unmasked differences [] CFI equal
+0x4653d90 build and node sizes 344 354 unmasked differences uncompared CFI different
+0x43bd910 build and node sizes 127 142 unmasked differences uncompared CFI different
+0x1680e60 build and node sizes 18 18 unmasked differences uncompared CFI equal
+0x1681da0 build and node sizes 25 25 unmasked differences uncompared CFI equal
+0x1681e40 build and node sizes 25 25 unmasked differences uncompared CFI equal
+0x471f170 nnn 735 / 822 raw, 734 / 734 outside relocations, CFI equal. One bit flipped per byte. Truncation rejected.
+0x4653d90 488b7b084c8b33 4983fe01753f4889e6e889b70900 c704306e756c6c
+Result control {'propagate': True, 'length': 824, 'sha256': '8279461d549a6fe8cb472370f8efd4bd776b4704ad5f1a25104f6e47b85a4262', 'instructions': '31c04883c418'}

@@ -1,0 +1,73 @@
+Linux x86_64
+3.12.3 (main, Jun 19 2026, 12:46:00) [GCC 13.3.0] 0.33 5.0.7
+GNU nm (GNU Binutils for Ubuntu) 2.42
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+15e2279701414bb88612c0ca132141cafe1c2a5168289b9cdb4d96fe88a80e71  research/work-items/RE-005-i3912-hip3-pretty-newtypes/build.sh
+c7fc988ee1bfedc1701c5ddea03e56987d58e91d2fb459f4c204855826af4eb8  research/work-items/RE-005-i3912-hip3-pretty-newtypes/driver.rs
+92cb8d159760c117d7d3880a762309ad9a9226678cf12df535bfa7cb5898a002  research/work-items/RE-005-i3912-hip3-pretty-newtypes/profile.py
+e73d1828a9914eb0c377cf181899bfc685c9e4c837cee7eab63b6a1e76988e67  research/work-items/RE-005-i3912-hip3-pretty-newtypes/census.py
+1ef14abd712482aedfc3cca94438bc1d7872fa19f1571e46323feb24ab309342  research/work-items/RE-005-i3912-hip3-pretty-newtypes/../RE-005-i3912-pretty-force-epoch/census.py
+1265e229c712b3fb5c0fe259c30858b04b6eb12ef89edc9cb794175a3c010840  research/work-items/RE-005-i3912-hip3-pretty-newtypes/../RE-005-i3912-pretty-force-epoch/profile.py
+97bb141ccb5bec2369f0b53631e987fa9d42866881a9a5907b13e0565bd92962  research/work-items/RE-005-i3912-hip3-pretty-newtypes/../RE-005-i3912-tagged-order-arms/census.py
+bash research/work-items/RE-005-i3912-hip3-pretty-newtypes/build.sh work/lane29/h5
+rustc 1.95.0 (59807616e 2026-04-14)
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+f17b5f422a7f375a1df4103ab8d36f2288fc09847639c4483c27530ae64caa4a  research/work-items/RE-010-i3912-action-serializers-rmp0814/harness/Cargo.lock
+c7fc988ee1bfedc1701c5ddea03e56987d58e91d2fb459f4c204855826af4eb8  research/work-items/RE-005-i3912-hip3-pretty-newtypes/driver.rs
+92cb8d159760c117d7d3880a762309ad9a9226678cf12df535bfa7cb5898a002  research/work-items/RE-005-i3912-hip3-pretty-newtypes/profile.py
+c82b0fe19d46883ad0c3ad395493c491cc5214fa1e139afdd3a993d81cb2d5c6  work/lane29/h5/serde/src/private/ser.rs
+43c94edf0d4d439b7ea94208cc9eb66b0559b7a30256525d4649c693a308abdc  work/lane29/h5/ordinary/src/ser.rs
+12205e3a6cdf4f935eb2153e01661d119b5dc1b1a767483c87787f98b767e29d  work/lane29/h5/ordinary/src/error.rs
+ordinary
+0000000000405600 0000000000001071 t <serde::private::ser::TaggedSerializer<S> as serde_core::ser::Serializer>::serialize_newtype_variant
+0000000000406672 0000000000001020 t <serde::private::ser::TaggedSerializer<S> as serde_core::ser::Serializer>::serialize_newtype_variant
+04e23b1839db394ba5059543826f2781ef7f435316c3b722541b4b7e3185cd30  work/lane29/h5/indirect/src/ser.rs
+12205e3a6cdf4f935eb2153e01661d119b5dc1b1a767483c87787f98b767e29d  work/lane29/h5/indirect/src/error.rs
+indirect
+0000000000407360 0000000000001071 t <serde::private::ser::TaggedSerializer<S> as serde_core::ser::Serializer>::serialize_newtype_variant
+0000000000408432 0000000000001020 t <serde::private::ser::TaggedSerializer<S> as serde_core::ser::Serializer>::serialize_newtype_variant
+vector
+0000000000403024 0000000000000879 t <serde::private::ser::TaggedSerializer<S> as serde_core::ser::Serializer>::serialize_newtype_variant
+0000000000403904 0000000000000869 t <serde::private::ser::TaggedSerializer<S> as serde_core::ser::Serializer>::serialize_newtype_variant
+bash research/work-items/RE-005-i3912-hip3-pretty-newtypes/build.sh work/lane29/h6
+rustc 1.95.0 (59807616e 2026-04-14)
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+f17b5f422a7f375a1df4103ab8d36f2288fc09847639c4483c27530ae64caa4a  research/work-items/RE-010-i3912-action-serializers-rmp0814/harness/Cargo.lock
+c7fc988ee1bfedc1701c5ddea03e56987d58e91d2fb459f4c204855826af4eb8  research/work-items/RE-005-i3912-hip3-pretty-newtypes/driver.rs
+92cb8d159760c117d7d3880a762309ad9a9226678cf12df535bfa7cb5898a002  research/work-items/RE-005-i3912-hip3-pretty-newtypes/profile.py
+c82b0fe19d46883ad0c3ad395493c491cc5214fa1e139afdd3a993d81cb2d5c6  work/lane29/h6/serde/src/private/ser.rs
+43c94edf0d4d439b7ea94208cc9eb66b0559b7a30256525d4649c693a308abdc  work/lane29/h6/ordinary/src/ser.rs
+12205e3a6cdf4f935eb2153e01661d119b5dc1b1a767483c87787f98b767e29d  work/lane29/h6/ordinary/src/error.rs
+ordinary
+0000000000405600 0000000000001071 t <serde::private::ser::TaggedSerializer<S> as serde_core::ser::Serializer>::serialize_newtype_variant
+0000000000406672 0000000000001020 t <serde::private::ser::TaggedSerializer<S> as serde_core::ser::Serializer>::serialize_newtype_variant
+04e23b1839db394ba5059543826f2781ef7f435316c3b722541b4b7e3185cd30  work/lane29/h6/indirect/src/ser.rs
+12205e3a6cdf4f935eb2153e01661d119b5dc1b1a767483c87787f98b767e29d  work/lane29/h6/indirect/src/error.rs
+indirect
+0000000000407360 0000000000001071 t <serde::private::ser::TaggedSerializer<S> as serde_core::ser::Serializer>::serialize_newtype_variant
+0000000000408432 0000000000001020 t <serde::private::ser::TaggedSerializer<S> as serde_core::ser::Serializer>::serialize_newtype_variant
+vector
+0000000000403024 0000000000000879 t <serde::private::ser::TaggedSerializer<S> as serde_core::ser::Serializer>::serialize_newtype_variant
+0000000000403904 0000000000000869 t <serde::private::ser::TaggedSerializer<S> as serde_core::ser::Serializer>::serialize_newtype_variant
+python3 -B research/work-items/RE-005-i3912-hip3-pretty-newtypes/census.py --builds work/lane29/h5 work/lane29/h6
+RE-005 #3912 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Two builds identical 2091 adbf350d5d1f670a56bffbb9bcb5947d79fee885bcf0bf9a410bf1fb5bc9d64f
+0x4713ba0 build and node sizes 520 520 unmasked differences [] CFI equal
+0x46708b0 build and node sizes 552 552 unmasked differences [] CFI equal
+0x463a930 build and node sizes 2788 2080 unmasked differences unequal lengths CFI open
+0x43bd910 build and node sizes 127 142 unmasked differences unequal lengths CFI different
+0x1680e60 build and node sizes 18 18 unmasked differences [] CFI equal
+0x1681da0 build and node sizes 25 25 unmasked differences [] CFI equal
+0x1681e40 build and node sizes 25 25 unmasked differences [] CFI equal
+0x471daf0 funding 991 / 1071 raw, 991 / 991 outside relocations, CFI equal. One bit flipped per byte. Truncation rejected.
+Vector control setFundingMultipliers 879 81e496ae6e7d82be77560ea96ba10ff571af86aacaedd1254bfd5378991a4008
+Indirect writer control {'inner_writer': False, 'length': 1071, 'sha256': '29f6ce47de1f5faf93b976d0311402eee7792acecb017c95b07f17682ce2ff2f', 'differences': [39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56], 'instructions': '48ffc0498944241841c6442420004d8b3c24'}
+0x4713ba0 build and node sizes 520 520 unmasked differences [] CFI equal
+0x46708b0 build and node sizes 552 552 unmasked differences [] CFI equal
+0x43bd910 build and node sizes 127 142 unmasked differences unequal lengths CFI different
+0x1680e60 build and node sizes 18 18 unmasked differences [] CFI equal
+0x1681da0 build and node sizes 25 25 unmasked differences [] CFI equal
+0x1681e40 build and node sizes 25 25 unmasked differences [] CFI equal
+0x471ec30 disableDex 932 / 1020 raw, 932 / 932 outside relocations, CFI equal. One bit flipped per byte. Truncation rejected.
+Vector control disableDex 869 18dae7d75fa4eb806c8ded9386e692eadae0c59509db97a6dff16253eb1f34b4
+Indirect writer control {'inner_writer': False, 'length': 1020, 'sha256': '07e3fdb0936acb23c7b1a4cf0f02a9d701d76204571c030313e4ada9a26acf55', 'differences': [39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56], 'instructions': '48ffc0498944241841c6442420004d8b3c24'}
