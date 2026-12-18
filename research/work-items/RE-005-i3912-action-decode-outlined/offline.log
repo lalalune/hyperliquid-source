@@ -1,0 +1,46 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+f9a1bc644d84934a88f5525dfab519d6ab5a1072745a780bbb8b9804c8f06655  research/work-items/RE-010-alt-action-deserializers/harness/Cargo.lock
+19c5881351e3c432161036bc8d03cdc9d7cd12ce0f3051775b8349b5ab8ecba7  research/work-items/RE-010-alt-action-deserializers/harness/src/main.rs
+Object replay dec24a dec24
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 {'checked_operands': 358, 'recorded_operands': 202, 'by_literals': 2, 'functions': 2, 'bytes': 17755, 'raw_equal': 15706}
+0x36b8c90 0xe02384 8796 raw 7770 fixed 7676 CFI equal, no LSDA
+E8 sites {'size gap': 35, 'qualified': 57, 'code or data gap': 1} memcpy 8, data 179, table 0x79a3ac
+Inner enum 835 qualified, visitor 0x3b2db30 1116 vs 51810
+27 SpotDeployAction call 0x36b9448 to 0x3b5bf90 66 vs 835
+Inner enum 835 qualified, visitor 0x3b4d880 283 vs 12725
+79 UserOutcomeAction call 0x36b8e4e to 0x3b5e360 66 vs 835
+stock size 8846 extent, table, literal and code controls passed
+0x36baef0 0xe023d4 8959 raw 7936 fixed 7839 CFI equal, no LSDA
+E8 sites {'code or data gap': 1, 'qualified': 66, 'size gap': 26} memcpy 8, data 179, table 0x79a51c
+27 SpotDeployAction call 0x36bb718 to 0x3b5c2e0 66 vs 1087
+79 UserOutcomeAction call 0x36bb125 to 0x3b5e6b0 66 vs 1087
+stock size 9009 extent, table, literal and code controls passed
+Object replay dec24r dec24b
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 {'checked_operands': 358, 'recorded_operands': 202, 'by_literals': 2, 'functions': 2, 'bytes': 17755, 'raw_equal': 15706}
+0x36b8c90 0xe02384 8796 raw 7770 fixed 7676 CFI equal, no LSDA
+E8 sites {'size gap': 35, 'qualified': 57, 'code or data gap': 1} memcpy 8, data 179, table 0x79a3ac
+Inner enum 835 qualified, visitor 0x3b2db30 1116 vs 51810
+27 SpotDeployAction call 0x36b9448 to 0x3b5bf90 66 vs 835
+Inner enum 835 qualified, visitor 0x3b4d880 283 vs 12725
+79 UserOutcomeAction call 0x36b8e4e to 0x3b5e360 66 vs 835
+stock size 8846 extent, table, literal and code controls passed
+0x36baef0 0xe023d4 8959 raw 7936 fixed 7839 CFI equal, no LSDA
+E8 sites {'code or data gap': 1, 'qualified': 66, 'size gap': 26} memcpy 8, data 179, table 0x79a51c
+27 SpotDeployAction call 0x36bb718 to 0x3b5c2e0 66 vs 1087
+79 UserOutcomeAction call 0x36bb125 to 0x3b5e6b0 66 vs 1087
+stock size 9009 extent, table, literal and code controls passed
+Compiler-free replay
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 {'checked_operands': 358, 'recorded_operands': 202, 'by_literals': 2, 'functions': 2, 'bytes': 17755, 'raw_equal': 15706}
+0x36b8c90 0xe02384 8796 raw 7770 fixed 7676 CFI equal, no LSDA
+E8 sites {'size gap': 35, 'qualified': 57, 'code or data gap': 1} memcpy 8, data 179, table 0x79a3ac
+Inner enum 835 qualified, visitor 0x3b2db30 1116 vs 51810
+27 SpotDeployAction call 0x36b9448 to 0x3b5bf90 66 vs 835
+Inner enum 835 qualified, visitor 0x3b4d880 283 vs 12725
+79 UserOutcomeAction call 0x36b8e4e to 0x3b5e360 66 vs 835
+stock size 8846 extent, table, literal and code controls passed
+0x36baef0 0xe023d4 8959 raw 7936 fixed 7839 CFI equal, no LSDA
+E8 sites {'code or data gap': 1, 'qualified': 66, 'size gap': 26} memcpy 8, data 179, table 0x79a51c
+27 SpotDeployAction call 0x36bb718 to 0x3b5c2e0 66 vs 1087
+79 UserOutcomeAction call 0x36bb125 to 0x3b5e6b0 66 vs 1087
+stock size 9009 extent, table, literal and code controls passed
