@@ -1,0 +1,40 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+3.12.3 5.0.7
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
++ rustc +1.95.0 --edition=2024 -O -Coverflow-checks=yes -Csave-temps -Clto=thin --crate-type=cdylib --crate-name boundary -Ccodegen-units=3 -Cllvm-args=-threads=3 -Cllvm-args=-import-instr-limit=50 research/work-items/RE-009-node115-abci-history-heights/probe.rs --out-dir <temp>
++ rustc +1.95.0 --edition=2024 -O -Coverflow-checks=yes -Csave-temps -Clto=thin --crate-type=cdylib --crate-name boundary -Ccodegen-units=3 -Cllvm-args=-threads=3 -Cllvm-args=-import-instr-limit=50 research/work-items/RE-009-node115-abci-history-heights/probe.rs --out-dir <temp>
+0x2376960 834 raw 804 qualified 802 edges 8 unwind ['cfa', 'personality']
+0x2366e20 834 raw 804 qualified 802 edges 8 unwind ['cfa', 'personality']
+0x23874c0 532 raw 516 qualified 516 edges 4 unwind ['cfa', 'personality']
+0x231e050 142 raw 130 qualified 130 edges 3 unwind []
+0x231dc90 233 raw 217 qualified 217 edges 4 unwind []
+opcode, destination and cleanup controls passed
+bodies.bin e87d511350e6418a31468f50937fd337a362a4c3905a4ff1a6f20d5d80817882
+census.json 0f1d4ae7d0b3600154192243553ded200e3858f51b23b7f18d8b550d928a782c
++ rustc +1.95.0 --edition=2024 -O -Coverflow-checks=yes -Csave-temps -Clto=thin --crate-type=cdylib --crate-name boundary -Ccodegen-units=5 -Cllvm-args=-threads=3 -Cllvm-args=-import-instr-limit=50 research/work-items/RE-009-node115-abci-history-heights/probe.rs --cfg digest --out-dir <temp>
++ rustc +1.95.0 --edition=2024 -O -Coverflow-checks=yes -Csave-temps -Clto=thin --crate-type=cdylib --crate-name boundary -Ccodegen-units=5 -Cllvm-args=-threads=3 -Cllvm-args=-import-instr-limit=50 research/work-items/RE-009-node115-abci-history-heights/probe.rs --cfg digest --out-dir <temp>
+0x236ff70 840 raw 810 qualified 808 edges 8 unwind ['personality']
+0x236e750 840 raw 810 qualified 808 edges 8 unwind ['personality']
+0x238d1b0 554 raw 538 qualified 538 edges 4 unwind ['personality']
+0x231e050 142 raw 130 qualified 130 edges 3 unwind []
+0x231dc90 233 raw 217 qualified 217 edges 4 unwind []
+opcode, destination and cleanup controls passed
+digest-bodies.bin e1adf37992ae809ef11f82cc66b6b47dfe209cc2f1eef3eba39bb7a288b6b6e2
+digest-census.json ce86a96b8a5fb8b938a5d3e1e771faeb31a444e2b91693c69b62b43fe4cbaa05
+
+running 1 test
+test tests::taken_keys_are_borrowed ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 1 test
+test tests::taken_keys_are_borrowed ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
