@@ -14212,6 +14212,87 @@
           "relocations"
         ]
       }
+    },
+    {
+      "id": "node115-info-position-bounds-2ee49a0",
+      "component": "info-api",
+      "label": "Collect adjacent bounds and borrowed inputs for the position scan",
+      "target": "node115",
+      "start": 49170848,
+      "end": 49173731,
+      "target_body_sha256": "ac260710db4dc58b61ef930f801348262c06337b44135f7820a546c7edd0cdd4",
+      "evidence": "research/work-items/RE-012-info-position-bounds-115/census.json",
+      "dependency": "rust-alloc",
+      "source_kind": "Rust position scan Vec collector",
+      "boundary_basis": "Full #115 FDE, position scan call path, rustc 1.95.0 symbol, CFI and LSDA",
+      "source": {
+        "path": "research/work-items/RE-012-info-position-bounds-115/bodies.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "body_sha256": "987c2eb7fc5d40306a3f09d54142b9a089d39e4e7c18725b465848c8a688db32"
+      },
+      "relocations": {
+        "path": "research/work-items/RE-012-info-position-bounds-115/census.json",
+        "pointer": [
+          "records",
+          0,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-info-position-bounds-2f12bf0",
+      "component": "info-api",
+      "label": "Advance the position upper-bound key iterator",
+      "target": "node115",
+      "start": 49359856,
+      "end": 49360141,
+      "target_body_sha256": "560ed399e9bebd245209b023c3d3abc52de8f7fc6b8351ab2a776546448a7a3a",
+      "evidence": "research/work-items/RE-012-info-position-bounds-115/census.json",
+      "dependency": "rust-core",
+      "source_kind": "Rust Iterator::nth on keys",
+      "boundary_basis": "Full #115 FDE, position scan call path, rustc 1.95.0 symbol, CFI and LSDA",
+      "source": {
+        "path": "research/work-items/RE-012-info-position-bounds-115/bodies.bin",
+        "encoding": "binary",
+        "offset": 2883,
+        "body_sha256": "b39227696030eaae5045922f43f7b3d36987933a710df10163d94554286ed58e"
+      },
+      "relocations": {
+        "path": "research/work-items/RE-012-info-position-bounds-115/census.json",
+        "pointer": [
+          "records",
+          1,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-info-address-filter-2ee5e70",
+      "component": "info-api",
+      "label": "Collect converted address rows after owner lookup",
+      "target": "node115",
+      "start": 49176176,
+      "end": 49177694,
+      "target_body_sha256": "47e6ed013c792e9b6ced8e78711cb1c0b8835de590f6ca13280e1dd44b7772d2",
+      "evidence": "research/work-items/RE-012-info-address-filter-115/census.json",
+      "dependency": "rust-alloc",
+      "source_kind": "Rust owner filter_map Vec collector",
+      "boundary_basis": "Full #115 FDE, owner lookup call path, rustc 1.95.0 symbol, CFI and LSDA",
+      "source": {
+        "path": "research/work-items/RE-012-info-address-filter-115/bodies.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "body_sha256": "8061d7094a1d77d8eda6a8fb9fdbe5fa574efb3d39cb0d1db23712e31fc6ba81"
+      },
+      "relocations": {
+        "path": "research/work-items/RE-012-info-address-filter-115/census.json",
+        "pointer": [
+          "records",
+          0,
+          "relocations"
+        ]
+      }
     }
   ]
 }
