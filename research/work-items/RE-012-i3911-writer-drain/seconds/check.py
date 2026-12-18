@@ -129,8 +129,13 @@ def replay(node, label):
                 'seven-unit control')
         return dict(target=0x47744e0, source=frame, source_hex=im.read(frame, n).hex(),
                     target_size=791, source_size=n, target_hex=node.read(0x47744e0, 791).hex())
-    counts = label.startswith('split-counts-')
-    if counts:
+    unified = label in ('split-unified-a', 'split-unified-b')
+    counts = unified or label.startswith('split-counts-') or label == 'split-unified-no-error'
+    if unified:
+        family = stamp['replay'](node, label)
+        seq = family['sequence']
+        require(family['rows'][0]['source'] == frame, 'same drain and frame')
+    elif counts:
         family = stamp['frame']['replay'](node, label, im, stamp_size=326)
         seq = family['sequence']
         gap = family['stamp']
@@ -219,6 +224,8 @@ def replay(node, label):
     rows += decimal_rows(node, im, funcs, reloc, mapped, single)
     if label == 'split-direct':
         return tail
+    if unified:
+        return dict(target_sha256=SHA, rows=rows, family=family)
     if counts:
         return dict(target_sha256=SHA, rows=rows, drain=root, frame_rows=family['rows'],
                     sequence=seq, timestamp_gap=gap)
