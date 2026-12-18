@@ -192,3 +192,32 @@ fn facade_mapped_and_plain_ipv4_share_one_bucket() {
         RateLimitDecision::Allowed
     );
 }
+
+#[test]
+fn facade_6to4_and_plain_ipv4_share_one_bucket() {
+    // `2002:cb00:7107::` is the 6to4 prefix of `203.0.113.7`:
+    // alternating spellings must not double the per-IP budget.
+    let plain = IpAddr::V4(Ipv4Addr::new(203, 0, 113, 7));
+    let six_to_four: IpAddr = "2002:cb00:7107::".parse().unwrap();
+    let mut limiter = RateLimiter::new(Duration::from_secs(60), 10, u64::MAX, None);
+    let now = Instant::now();
+    assert_eq!(
+        limiter.check_and_charge(plain, 10, now),
+        RateLimitDecision::Allowed
+    );
+    assert_eq!(
+        limiter.check_and_charge(six_to_four, 1, now),
+        RateLimitDecision::RejectedPerIp
+    );
+    assert_eq!(limiter.ip_bytes(plain), 11);
+    assert_eq!(limiter.ip_bytes(six_to_four), 11);
+    assert_eq!(limiter.ip_rejected_bytes(plain), 1);
+    assert_eq!(limiter.ip_rejected_bytes(six_to_four), 1);
+    // A neighbouring prefix that merely resembles 6to4 keeps its
+    // own bucket.
+    let other: IpAddr = "2003:cb00:7107::".parse().unwrap();
+    assert_eq!(
+        limiter.check_and_charge(other, 10, now),
+        RateLimitDecision::Allowed
+    );
+}
