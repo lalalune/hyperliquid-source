@@ -1,0 +1,35 @@
+[workspace]
+
+[package]
+name = "composite-drop-5a5ba50"
+version = "0.1.0"
+edition = "2021"
+publish = false
+license = "MIT"
+
+[features]
+no_unwind = []
+plain_sender = []
+
+[dependencies]
+links-up = { path = "links-up" }
+sender-arc-up = { path = "sender-arc-up" }
+tikv-jemallocator = "=0.6.0"
+tokio = { version = "=1.53.1", default-features = false, features = ["sync"] }
+
+[patch.crates-io]
+tokio = { path = "../../../src/net-utils/vendor/tokio-1.53.1" }
+bytes = { path = "../../../src/net-utils/vendor/bytes-1.12.2" }
+pin-project-lite = { path = "../../../src/net-utils/vendor/pin-project-lite-0.2.19" }
+tikv-jemallocator = { path = "../../../src/node115-risk-spot-keyed-refresh/vendor/tikv-jemallocator-0.6.0" }
+tikv-jemalloc-sys = { path = "../../../src/node115-risk-spot-keyed-refresh/vendor/tikv-jemalloc-sys-0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7" }
+cc = { path = "../../../src/node115-risk-spot-keyed-refresh/vendor/cc-1.14.0" }
+find-msvc-tools = { path = "../../../src/node115-risk-spot-keyed-refresh/vendor/find-msvc-tools-0.1.18" }
+shlex = { path = "../../../src/node115-consensus/vendor/shlex-2.0.1" }
+libc = { path = "../../../src/net-utils/vendor/libc-0.2.191" }
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+overflow-checks = true
+codegen-units = 4

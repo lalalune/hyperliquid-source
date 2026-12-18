@@ -1,0 +1,49 @@
+
+/home/user/hl115-kimi-3926/work/re008-composite-drop-5a5ba50-final/candidate/release/composite-drop-5a5ba50:     file format elf64-x86-64
+
+
+Disassembly of section .text:
+
+0000000000029260 <_ZN4core3ptr50drop_in_place$LT$composite_drop_5a5ba50..Outer$GT$17he1aa5c23addba71fE>:
+   29260:	41 56                	push   %r14
+   29262:	53                   	push   %rbx
+   29263:	50                   	push   %rax
+   29264:	48 89 fb             	mov    %rdi,%rbx
+   29267:	e8 b4 01 00 00       	call   29420 <_ZN71_$LT$composite_drop_5a5ba50..First$u20$as$u20$core..ops..drop..Drop$GT$4drop17h7bdee00a203374a8E>
+   2926c:	48 8b 43 08          	mov    0x8(%rbx),%rax
+   29270:	f0 48 ff 08          	lock decq (%rax)
+   29274:	75 0a                	jne    29280 <_ZN4core3ptr50drop_in_place$LT$composite_drop_5a5ba50..Outer$GT$17he1aa5c23addba71fE+0x20>
+   29276:	48 8d 7b 08          	lea    0x8(%rbx),%rdi
+   2927a:	ff 15 30 29 09 00    	call   *0x92930(%rip)        # bbbb0 <_DYNAMIC+0x330>
+   29280:	48 8d 7b 20          	lea    0x20(%rbx),%rdi
+   29284:	e8 a7 fe ff ff       	call   29130 <_ZN4core3ptr36drop_in_place$LT$links_up..Links$GT$17h3b4ca85cfc2504d3E>
+   29289:	48 83 c3 70          	add    $0x70,%rbx
+   2928d:	48 89 df             	mov    %rbx,%rdi
+   29290:	48 83 c4 08          	add    $0x8,%rsp
+   29294:	5b                   	pop    %rbx
+   29295:	41 5e                	pop    %r14
+   29297:	e9 34 ff ff ff       	jmp    291d0 <_ZN4core3ptr49drop_in_place$LT$composite_drop_5a5ba50..Pair$GT$17haf135ab3b89eab90E>
+   2929c:	49 89 c6             	mov    %rax,%r14
+   2929f:	eb 1c                	jmp    292bd <_ZN4core3ptr50drop_in_place$LT$composite_drop_5a5ba50..Outer$GT$17he1aa5c23addba71fE+0x5d>
+   292a1:	49 89 c6             	mov    %rax,%r14
+   292a4:	eb 20                	jmp    292c6 <_ZN4core3ptr50drop_in_place$LT$composite_drop_5a5ba50..Outer$GT$17he1aa5c23addba71fE+0x66>
+   292a6:	49 89 c6             	mov    %rax,%r14
+   292a9:	48 8b 43 08          	mov    0x8(%rbx),%rax
+   292ad:	f0 48 ff 08          	lock decq (%rax)
+   292b1:	75 0a                	jne    292bd <_ZN4core3ptr50drop_in_place$LT$composite_drop_5a5ba50..Outer$GT$17he1aa5c23addba71fE+0x5d>
+   292b3:	48 8d 7b 08          	lea    0x8(%rbx),%rdi
+   292b7:	ff 15 f3 28 09 00    	call   *0x928f3(%rip)        # bbbb0 <_DYNAMIC+0x330>
+   292bd:	48 8d 7b 20          	lea    0x20(%rbx),%rdi
+   292c1:	e8 6a fe ff ff       	call   29130 <_ZN4core3ptr36drop_in_place$LT$links_up..Links$GT$17h3b4ca85cfc2504d3E>
+   292c6:	48 83 c3 70          	add    $0x70,%rbx
+   292ca:	48 89 df             	mov    %rbx,%rdi
+   292cd:	e8 fe fe ff ff       	call   291d0 <_ZN4core3ptr49drop_in_place$LT$composite_drop_5a5ba50..Pair$GT$17haf135ab3b89eab90E>
+   292d2:	4c 89 f7             	mov    %r14,%rdi
+   292d5:	e8 36 a0 08 00       	call   b3310 <_Unwind_Resume@plt>
+   292da:	ff 15 50 28 09 00    	call   *0x92850(%rip)        # bbb30 <_DYNAMIC+0x2b0>
+
+Disassembly of section .init:
+
+Disassembly of section .fini:
+
+Disassembly of section .plt:
