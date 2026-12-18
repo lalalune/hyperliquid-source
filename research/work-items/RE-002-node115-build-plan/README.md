@@ -136,7 +136,7 @@ the visor capture or to any other release.
 
 Machine-readable result: `build-plan.json` holds one row per field, and every row
 marked `exact` carries the key that `verify.py` re-derives. The plan has 33 rows:
-17 `exact`, 6 `inferred` and 10 `unresolved`.
+17 `exact`, 7 `inferred` and 9 `unresolved`.
 
 What passed: all 17 exact rows match the artifact, at the digest in the plan, and
 the corruption control is detected.
@@ -151,12 +151,21 @@ What remains unknown, and why the bytes cannot settle it:
 | `RUSTFLAGS` | the original build configuration; it is not embedded |
 | `target.cpu_features` | itemised unconditional AVX/BMI use outside dispatched paths |
 | `overflow_checks` | per-crate compiler invocations or equivalent records covering profile overrides |
-| `frame_pointers` | a prologue survey, kept separate from the CFA census |
 | vendored crate versions | vendor directory names that carry a version, or the original vendor plan |
 | first-party crate versions | the original workspace; first-party paths carry no version |
 | `Cargo.lock` | not embedded; only the original build record or a matched rebuild |
 
 ### What a checked increment establishes
+
+The [frame-pointer control](../RE-002-node115-frame-pointer-control/README.md)
+builds a standalone std-only Rust 1.95.0 `Error::cause` probe twice with
+`force-frame-pointers=no` and twice with `yes`. The `no` outputs reproduce all
+17 non-relocation bytes at target VA `0x14c5850..0x14c5865`, with one bounded
+four-byte PC32 field. The `yes` outputs add an RBP prologue/epilogue and are
+26 bytes, outside the authenticated 21-byte target FDE. This moves
+`profile.frame_pointers` to inferred `no`. It constrains the matched
+compilation, but does not observe original invocations or exclude per-crate
+overrides elsewhere.
 
 The [RE-001 caller record](../RE-001-node115-loc-edge-1563f76/record.json)
 already identifies the taken edge at node VA `0x1563e9b`, the source location
@@ -200,9 +209,9 @@ false until its own entire scope is covered with an evidence path.
 
 A known limit: the `.comment` stamps identify the compiler and linker, but the
 plan cannot say whether the toolchain was invoked through Cargo or through a
-script, so the flag set stays untested. The plan therefore states what a matched
-image must set, not that any image has matched.
+script, so the complete flag set stays partly untested. The plan therefore
+states what a matched image must set, not that any image has matched.
 
 Next question: for one bounded function that this release's provenance record
 already binds, does a rebuild at the plan's settings reproduce its bytes, and
-which of the ten unresolved inputs changes the result first?
+which of the nine unresolved inputs changes the result first?
