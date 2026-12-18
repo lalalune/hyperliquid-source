@@ -212,6 +212,96 @@ def same_rate_body(window, built, peer, index, report, raw, owner, registry):
             and offsets == fields == window["relocation_offsets"])
 
 
+# These reports cite prior registrations or add unwind metadata. Each digest
+# authenticates the entire report, including its original row order and CFI.
+FLOAT = "RE-001-node115-l1shared-high-float-unwind"
+RATES = "RE-001-node115-l1shared-high-rate-unwind"
+VAULTS = "RE-001-i3925-upper-residual-census"
+CITATIONS = {
+    FLOAT: ("88b733f025f6a9f8d3f914cd9b4af59faae474cb2dea52ffb7faa5ee6bfeeb2e", {0: 0x44DB400}),
+    RATES: ("50ac39c81f59aac0e80ab1de83bad3276f384bb679b0a1aa18900d0940fce2e8",
+            {0: 0x50D8A20, 1: 0x51F5840, 2: 0x53D4CE0, 3: 0x5960B20}),
+    VAULTS: ("53c3a15502005f088ff27edc3f99d96dad47dcc793a950a7749f1e6ab729e7e7",
+             {41: 0x44DBAB0, 47: 0x44E5C60}),
+}
+
+
+def same_citation(window, built, peer, index, report, raw, owner, registry):
+    packet = peer.parent.name
+    if packet not in CITATIONS or peer != HERE.parent / packet / "records.json":
+        return False
+    pin, starts = CITATIONS[packet]
+    if index not in starts or hashlib.sha256(raw).hexdigest() != pin or json.loads(raw) != report:
+        return False
+    row = report["records"][index]
+    start, end = row["start"], row["end"]
+    body, fields = built[window["compiled_section"]]
+    component = "vaults" if packet == VAULTS else "l1-shared"
+    key = f"node115-fp-w5-{component}-{start:x}"
+    if not (report["target_sha256"] == TARGET_SHA256 and component == window["component"]
+            and start == starts[index] == int(window["start_va"], 16) and end == int(window["end_va"], 16)
+            and end - start == len(body) == window["size"] and fields == window["relocation_offsets"]
+            and hashlib.sha256(body).hexdigest() == window["compiled_sha256"]
+            and owner.get("id") == key and owner.get("target") == "node115"):
+        return False
+    if packet == VAULTS:
+        if (row["registrations"] != [key] or row["status"] != "exact-registration"
+                or row["evidence"] != "registry:" + key or row["body_sha256"] != window["target_sha256"]):
+            return False
+    else:
+        target = bytes.fromhex(row["target_hex"])
+        linked = bytes.fromhex(row["compiled_hex"])
+        relocs = row["fields"] if packet == RATES else report["code_verification"]["linked_fields"]
+        if (row["target_fde"]["range"] != len(body) or len(linked) != len(body)
+                or hashlib.sha256(target).hexdigest() != window["target_sha256"]
+                or fields != [i for r in relocs for i in range(r["offset"], r["offset"] + 4)]
+                or any(a != b and i not in fields for i, (a, b) in enumerate(zip(body, linked)))):
+            return False
+        if packet == RATES:
+            # The independent rate probe is already the registered source.
+            rates = HERE.parent / "RE-001-node115-l1shared-high-rates" / "records.json"
+            data = rates.read_bytes()
+            return same_rate_body(window, built, rates, index, json.loads(data), data, owner, registry)
+        if report["code_verification"]["source_body_sha256"] != window["compiled_sha256"]:
+            return False
+
+    # Follow each reviewed placement back to the original Wave 5 compiler body.
+    steps = [("RE-001-i3914-l1-shared-relocations", 17), ("RE-001-node115-first-party-wave5-consolidation", 98)]
+    if packet == VAULTS:
+        n = 0 if index == 41 else 1
+        steps = [("RE-001-i3925-vaults-debug-literals", n),
+                 ("RE-001-i3925-vaults-remaining-relocations", n + 4),
+                 ("RE-001-node115-first-party-wave5-consolidation", n + 100)]
+    pins = registry["evidence_sha256"]
+    for i, (folder, n) in enumerate(steps):
+        last = i == len(steps) - 1
+        base = f"research/work-items/{folder}/"
+        path = base + ("census.json" if last else "comparison.json")
+        src = base + ("bodies.bin" if last else "placed.bin")
+        source = owner.get("source", {})
+        if (owner.get("id") != key or owner.get("component") != component or owner.get("target") != "node115"
+                or owner.get("evidence") != path or source.get("path") != src or source.get("encoding") != "binary"
+                or owner.get("relocations") != {"path": path, "pointer": ["records", n, "relocations"]}):
+            return False
+        saved, data = (REPO / path).read_bytes(), (REPO / src).read_bytes()
+        if hashlib.sha256(saved).hexdigest() != pins.get(path) or hashlib.sha256(data).hexdigest() != pins.get(src):
+            return False
+        record = json.loads(saved)["records"][n]
+        off = record["source_offset"]
+        actual = data[off:off + len(body)]
+        if not (record["start"] == owner["start"] == start and record["end"] == owner["end"] == end
+                and owner["target_body_sha256"] == window["target_sha256"]
+                and record["source_body_sha256"] == source["body_sha256"] == hashlib.sha256(actual).hexdigest()
+                and off == source["offset"] >= 0 and source.get("length", len(body)) == len(body)):
+            return False
+        if last:
+            return (record["source_packet"] == HERE.name and record["label"] == window["label"]
+                    and record["target_body_sha256"] == window["target_sha256"] and actual == body
+                    and fields == [j for r in record["relocations"] for j in range(r["offset"], r["offset"] + r["width"])])
+        owner = owner.get("prior_candidate", {})
+    return False
+
+
 def check_disjointness(windows: list[dict], fdes: dict[int, int], built=None) -> None:
     own: list[tuple[int, int, str]] = []
     for w in windows:
@@ -252,9 +342,10 @@ def check_disjointness(windows: list[dict], fdes: dict[int, int], built=None) ->
                 continue
             iv = extract_interval(w, fdes)
             if iv:
-                if (built and iv[0] in rows and iv[0] in owners
-                        and same_rate_body(rows[iv[0]], built, p, index, d, raw, owners[iv[0]], bw)):
-                    continue
+                if built and iv[0] in rows and iv[0] in owners:
+                    args = (rows[iv[0]], built, p, index, d, raw, owners[iv[0]], bw)
+                    if same_rate_body(*args) or same_citation(*args):
+                        continue
                 other.append((iv[0], iv[1], p.parent.name, False))
 
     for s, e, lbl in own:

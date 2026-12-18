@@ -77,9 +77,9 @@ Across all `241` pre-swarm `assets` windows (strictly disjoint from Batch 1
 
 ## Current-registry compatibility replay (2026-12-17)
 
-The three earlier examples at 0x24a57d0, 0x3be3560 and 0x51784b0 now have
-in-range fields. On main 9acb202e982ee65cee82399439ac4a9204af4cfa the first
-failure instead came from a prior copy at 0x4da9220. Its 222-byte FDE cannot
+On main 9acb202e982ee65cee82399439ac4a9204af4cfa the three earlier examples
+at 0x24a57d0, 0x3be3560 and 0x51784b0 had in-range fields. The first failure
+instead came from a prior copy at 0x4da9220. Its 222-byte FDE cannot
 contain the field at +282 in differing.json record 517.
 
 The first held-out witness pass saw 102,917 non-assets candidates. The two
@@ -98,8 +98,10 @@ qualifies the actual owner. See offline.log for the two FDEs and comparisons.
 On dce6a79d39c7fea7c437df44c23e268ec8213fce a later regeneration of
 RE-010-alt-action-serializers shifted the positions of 377 more held-out
 prior records. Of these, 169 had out-of-bounds fields and 208 fit the wrong
-window. The 420-byte FDE at 0x44986f0 still pointed at record 1970 with
-14 in-range fields for a different body. Check both bounds, source digest,
+window. The prior pointer for 0x51784b0 had become stale again. The 420-byte
+FDE at 0x44986f0 still pointed at record 1970. Its 14 fields qualify the FDE
+at 0x44943f0 but miss 59 differing bytes at 0x44986f0. Record 1976 qualifies
+the latter in a separate control. Check both bounds, source digest,
 offset and field list for this table. The audit of 102,918 candidates found
 412 stale records in all three tables, 203 out of bounds and 209 in bounds.
 
