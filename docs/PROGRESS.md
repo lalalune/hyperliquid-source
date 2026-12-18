@@ -8,7 +8,7 @@ Full-scope acceptance reviewed on **2026-12-17**.
 
 | Required node component | Accepted gates | Milestones | Compared implementation bytes | Registered implementation windows |
 | --- | ---: | ---: | ---: | ---: |
-| [Foundation utilities](COMPONENTS.md#foundation) | 3/4 | 75% | 4,548,680 | 6,070 |
+| [Foundation utilities](COMPONENTS.md#foundation) | 3/4 | 75% | 4,549,609 | 6,071 |
 | [Serialization fork](COMPONENTS.md#serialization) | 3/4 | 75% | 101,429 | 192 |
 | [Storage and snapshots](COMPONENTS.md#storage) | 3/4 | 75% | 95,965 | 128 |
 | [Network transport](COMPONENTS.md#transport) | 3/4 | 75% | 136,689 | 248 |
@@ -34,7 +34,7 @@ Full-scope acceptance reviewed on **2026-12-17**.
 
 Accepted full-scope gates: **70/92**.
 
-**383 active Rust implementation areas · 382 top-level Cargo manifests · 12307 #115 research work items.**
+**383 active Rust implementation areas · 382 top-level Cargo manifests · 12309 #115 research work items.**
 
 These inventory counts describe available work, not completed components.
 
@@ -48,18 +48,18 @@ These inventory counts describe available work, not completed components.
 | Components fully built | 23/23 | 100.00% |
 | Components with full behavioral validation | 23/23 | 100.00% |
 | Components with full code/data identity | 1/23 | 4.35% |
-| Target .text bytes compared | 68,553,501/83,719,936 | 81.88432% |
-| Target .text bytes raw-equal | 65,688,927/83,719,936 | 78.46271% |
-| Target .text bytes relocation-qualified | 68,482,959/83,719,936 | 81.80006% |
-| Non-.text file-backed bytes compared | 6,544,775/22,176,096 | 29.51275% |
-| Non-.text file-backed bytes raw-equal | 6,544,775/22,176,096 | 29.51275% |
-| Whole-ELF bytes compared | 75,098,276/105,896,032 | 70.91699% |
-| Whole-ELF bytes raw-equal | 72,233,702/105,896,032 | 68.21191% |
-| First-party .text bytes compared | 19,728,011/83,719,936 | 23.56429% |
-| Indexed unwind starts with a comparison window at the same address | 126,904/135,313 | 93.78552% |
+| Target .text bytes compared | 68,554,430/83,719,936 | 81.88543% |
+| Target .text bytes raw-equal | 65,689,790/83,719,936 | 78.46374% |
+| Target .text bytes relocation-qualified | 68,483,888/83,719,936 | 81.80117% |
+| Non-.text file-backed bytes compared | 6,591,883/22,176,096 | 29.72517% |
+| Non-.text file-backed bytes raw-equal | 6,591,883/22,176,096 | 29.72517% |
+| Whole-ELF bytes compared | 75,146,313/105,896,032 | 70.96235% |
+| Whole-ELF bytes raw-equal | 72,281,673/105,896,032 | 68.25721% |
+| First-party .text bytes compared | 19,728,940/83,719,936 | 23.56540% |
+| Indexed unwind starts with a comparison window at the same address | 126,905/135,313 | 93.78626% |
 | Component work areas with registered Rust paths | 23/23 | 100.00% |
 | Active `src/` Rust areas registered in `components.json` | 383/383 | 100.00% |
-| Research work items with top-level `MANIFEST.sha256`/`manifest.sha256` | 12,179/12,307 | 98.96% |
+| Research work items with top-level `MANIFEST.sha256`/`manifest.sha256` | 12,181/12,309 | 98.96% |
 | Tracked research questions with reviewed evidence | 4/5 | 80.00% |
 
 Gate percentages require acceptance of the full component scope.
@@ -148,11 +148,11 @@ Both complete source and target extents are authenticated. These candidates have
 
 ## Full target coverage
 
-Compared .text: 68,553,501/83,719,936 bytes (81.88432%). Raw-equal positions: 65,688,927/83,719,936 (78.46271%). Whole ELF reproduced: no.
+Compared .text: 68,554,430/83,719,936 bytes (81.88543%). Raw-equal positions: 65,689,790/83,719,936 (78.46374%). Whole ELF reproduced: no.
 
-Compared non-.text file-backed data: 6,544,775/22,176,096 bytes (29.51275%). Raw-equal positions: 6,544,775/22,176,096 (29.51275%).
+Compared non-.text file-backed data: 6,591,883/22,176,096 bytes (29.72517%). Raw-equal positions: 6,591,883/22,176,096 (29.72517%).
 
-Of 135,313 node #115 unwind-index entries, 126,904 start at the address of a compared code window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 19 compared code windows that start elsewhere; their 63,607 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
+Of 135,313 node #115 unwind-index entries, 126,905 start at the address of a compared code window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 19 compared code windows that start elsewhere; their 63,607 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
 | Whole ELF bytes | .text bytes | Other executable bytes | Allocated data/metadata bytes | Zero-fill bytes |
 | ---: | ---: | ---: | ---: | ---: |
@@ -114627,6 +114627,7 @@ Of 135,313 node #115 unwind-index entries, 126,904 start at the address of a com
 | [L1Map<mine::L1TxHash, Proposal> visit_seq::<&mut rmp_serde::decode::SeqAccess<rmp_serde::decode::ReadRefReader<[u8]>, rmp_serde::config::DefaultConfig>> (0x59b4580)](../research/work-items/RE-001-node115-foundation-l1-map-serde-visitors/census.json) | `0x59b4580..0x59b499c` | first-party clean-room rebuild | 995/1,052 (94.58%) |
 | [L1Map<Oid, book::TriggerOrder<book::PerpMarket>> visit_seq::<&mut rmp_serde::decode::SeqAccess<rmp_serde::decode::ReadRefReader<[u8]>, rmp_serde::config::DefaultConfig>> (0x59bf580)](../research/work-items/RE-001-node115-foundation-l1-map-serde-visitors/census.json) | `0x59bf580..0x59bf8ec` | first-party clean-room rebuild | 824/876 (94.06%) |
 | [L1Map<Token, spot_evm::Aqav2TokenInfo> visit_seq::<&mut rmp_serde::decode::SeqAccess<rmp_serde::decode::ReadRefReader<[u8]>, rmp_serde::config::DefaultConfig>> (0x59c39e0)](../research/work-items/RE-001-node115-foundation-l1-map-serde-visitors/census.json) | `0x59c39e0..0x59c3e3d` | first-party clean-room rebuild | 1,054/1,117 (94.36%) |
+| [L1Map<mine::UnvalidatedKeyword, mine::Hint> visit_map::<&mut rmp_serde::decode::MapAccess<rmp_serde::decode::ReadRefReader<[u8]>, rmp_serde::config::DefaultConfig>> (0x596cb00)](../research/work-items/RE-001-node115-foundation-l1-map-serde-visitors/census.json) | `0x596cb00..0x596cea1` | first-party clean-room rebuild | 863/929 (92.90%) |
 | [info_server InfoRequest (55-variant) JSON visit_str (0x2744200)](../research/work-items/RE-015-alt-info-selector/linked-comparison.json) | `0x2744200..0x2744bfa` | first-party clean-room rebuild | 2,554/2,554 (100.00%) |
 | [serde Visitor::expecting (struct variant NodeInfoRequest::ActiveAssetData) (0x27737f0)](../research/work-items/RE-012-i3921-info-api-reference-placements/linked-comparison.json) | `0x27737f0..0x2773809` | first-party clean-room rebuild | 25/25 (100.00%) |
 | [serde Visitor::expecting (struct variant NodeInfoRequest::ApprovedBuilders) (0x2773a30)](../research/work-items/RE-012-i3921-info-api-reference-placements/linked-comparison.json) | `0x2773a30..0x2773a49` | first-party clean-room rebuild | 25/25 (100.00%) |
@@ -143588,6 +143589,88 @@ Of 135,313 node #115 unwind-index entries, 126,904 start at the address of a com
 | [format template "wrong msgpack marker {}" (0x44dd05)](../research/work-items/RE-009-i3910-storage-fmt-templates/records.json) | `.rodata` | `0x44dd05..0x44dd1d` | rustc 1.95.0 probe .rodata.str1.1 merged string (text decoded from #115) | 24/24 (100.00%) | 0 |
 | [format template "More than {} archived blocks queried in one day" (0x44e538)](../research/work-items/RE-009-i3910-storage-fmt-templates/records.json) | `.rodata` | `0x44e538..0x44e569` | rustc 1.95.0 probe .rodata.str1.1 merged string (text decoded from #115) | 49/49 (100.00%) | 0 |
 | [panic Location file name "db/src/owned_db_home.rs" (0x44f3db)](../research/work-items/RE-009-i3910-storage-fmt-templates/records.json) | `.rodata` | `0x44f3db..0x44f3f3` | rustc 1.95.0 probe .rodata.str1.1 merged string (text decoded from #115) | 24/24 (100.00%) | 0 |
+| [Rust switch for 0x1882570](../research/work-items/RE-001-node115-fee-switch-rodata/records.json) | `.rodata` | `0x4ad7d0..0x4ad7ec` | rustc 1.95.0 PC32 cells at #115 VAs | 28/28 (100.00%) | 0 |
+| [Rust switch for 0x4856fc0](../research/work-items/RE-001-node115-fee-switch-rodata/records.json) | `.rodata` | `0x7f364c..0x7f3668` | rustc 1.95.0 PC32 cells at #115 VAs | 28/28 (100.00%) | 0 |
+| [Rust switch for 0x5c6a1a0](../research/work-items/RE-001-node115-fee-switch-rodata/records.json) | `.rodata` | `0x947338..0x947440` | rustc 1.95.0 PC32 cells at #115 VAs | 264/264 (100.00%) | 0 |
+| [Rust switch for 0x5c90b47](../research/work-items/RE-001-node115-fee-switch-rodata/records.json) | `.rodata` | `0x9481b4..0x9481d4` | rustc 1.95.0 PC32 cells at #115 VAs | 32/32 (100.00%) | 0 |
+| [Rust switch for 0x19bdf20](../research/work-items/RE-001-node115-fee-switch-rodata/records.json) | `.rodata` | `0x502dec..0x5037b8` | rustc 1.95.0 PC32 cells at #115 VAs | 2,508/2,508 (100.00%) | 0 |
+| [Rust switch for 0x19f23f0](../research/work-items/RE-001-node115-fee-switch-rodata/records.json) | `.rodata` | `0x51259c..0x512cfc` | rustc 1.95.0 PC32 cells at #115 VAs | 1,888/1,888 (100.00%) | 0 |
+| [Rust switch for 0x1a75ac0](../research/work-items/RE-001-node115-fee-switch-rodata/records.json) | `.rodata` | `0x53c394..0x53cbdc` | rustc 1.95.0 PC32 cells at #115 VAs | 2,120/2,120 (100.00%) | 0 |
+| [Rust switch for 0x1b6e480](../research/work-items/RE-001-node115-fee-switch-rodata/records.json) | `.rodata` | `0x584494..0x584860` | rustc 1.95.0 PC32 cells at #115 VAs | 972/972 (100.00%) | 0 |
+| [Rust switch for 0x1ef6e90](../research/work-items/RE-001-node115-fee-switch-rodata/records.json) | `.rodata` | `0x5d1140..0x5d12a8` | rustc 1.95.0 PC32 cells at #115 VAs | 360/360 (100.00%) | 0 |
+| [Rust switch for 0x30673b0](../research/work-items/RE-001-node115-fee-switch-rodata/records.json) | `.rodata` | `0x66a718..0x66af60` | rustc 1.95.0 PC32 cells at #115 VAs | 2,120/2,120 (100.00%) | 0 |
+| [Rust switch for 0x31d8560](../research/work-items/RE-001-node115-fee-switch-rodata/records.json) | `.rodata` | `0x6d79ec..0x6d814c` | rustc 1.95.0 PC32 cells at #115 VAs | 1,888/1,888 (100.00%) | 0 |
+| [Rust switch for 0x329f6a0](../research/work-items/RE-001-node115-fee-switch-rodata/records.json) | `.rodata` | `0x712da8..0x713774` | rustc 1.95.0 PC32 cells at #115 VAs | 2,508/2,508 (100.00%) | 0 |
+| [Rust switch for 0x48c18d0](../research/work-items/RE-001-node115-fee-switch-rodata/records.json) | `.rodata` | `0x80b1e4..0x80b944` | rustc 1.95.0 PC32 cells at #115 VAs | 1,888/1,888 (100.00%) | 0 |
+| [Rust switch for 0x4a06570](../research/work-items/RE-001-node115-fee-switch-rodata/records.json) | `.rodata` | `0x86d140..0x86d988` | rustc 1.95.0 PC32 cells at #115 VAs | 2,120/2,120 (100.00%) | 0 |
+| [Rust switch for 0x4a95b10](../research/work-items/RE-001-node115-fee-switch-rodata/records.json) | `.rodata` | `0x895194..0x895910` | rustc 1.95.0 PC32 cells at #115 VAs | 1,916/1,916 (100.00%) | 0 |
+| [Rust switch for 0x4aae500](../research/work-items/RE-001-node115-fee-switch-rodata/records.json) | `.rodata` | `0x89c228..0x89c5f4` | rustc 1.95.0 PC32 cells at #115 VAs | 972/972 (100.00%) | 0 |
+| [Rust switch for 0x4b34790](../research/work-items/RE-001-node115-fee-switch-rodata/records.json) | `.rodata` | `0x8c3f20..0x8c48ec` | rustc 1.95.0 PC32 cells at #115 VAs | 2,508/2,508 (100.00%) | 0 |
+| [Rust switch for 0x1620be0](../research/work-items/RE-001-node115-fee-switch-rodata/records.json) | `.rodata` | `0x46b188..0x46b254` | rustc 1.95.0 PC32 cells at #115 VAs | 204/204 (100.00%) | 0 |
+| [Rust switch for 0x14a9480](../research/work-items/RE-001-node115-reader-variant-rodata/records.json) | `.rodata` | `0x45d8b0..0x45d8cc` | rustc 1.95.0 PC32 cells at #115 VAs | 28/28 (100.00%) | 0 |
+| [Rust switch for 0x143e0e0](../research/work-items/RE-001-node115-reader-variant-rodata/records.json) | `.rodata` | `0x459da4..0x459dbc` | rustc 1.95.0 PC32 cells at #115 VAs | 24/24 (100.00%) | 0 |
+| [Rust switch for 0x14a87a0](../research/work-items/RE-001-node115-reader-variant-rodata/records.json) | `.rodata` | `0x45d7d0..0x45d7ec` | rustc 1.95.0 PC32 cells at #115 VAs | 28/28 (100.00%) | 0 |
+| [Rust switch for 0x16fce10](../research/work-items/RE-001-node115-reader-variant-rodata/records.json) | `.rodata` | `0x47db78..0x47db98` | rustc 1.95.0 PC32 cells at #115 VAs | 32/32 (100.00%) | 0 |
+| [Rust switch for 0x16fd8b0](../research/work-items/RE-001-node115-reader-variant-rodata/records.json) | `.rodata` | `0x47dd44..0x47dd9c` | rustc 1.95.0 PC32 cells at #115 VAs | 88/88 (100.00%) | 0 |
+| [Rust switch for 0x16fe4e0](../research/work-items/RE-001-node115-reader-variant-rodata/records.json) | `.rodata` | `0x47dec4..0x47ded4` | rustc 1.95.0 PC32 cells at #115 VAs | 16/16 (100.00%) | 0 |
+| [Rust switch for 0x1745250](../research/work-items/RE-001-node115-reader-variant-rodata/records.json) | `.rodata` | `0x480110..0x480194` | rustc 1.95.0 PC32 cells at #115 VAs | 132/132 (100.00%) | 0 |
+| [Rust switch for 0x18852d0](../research/work-items/RE-001-node115-reader-variant-rodata/records.json) | `.rodata` | `0x4adc30..0x4adc4c` | rustc 1.95.0 PC32 cells at #115 VAs | 28/28 (100.00%) | 0 |
+| [Rust switch for 0x19f0b60](../research/work-items/RE-001-node115-reader-variant-rodata/records.json) | `.rodata` | `0x511a38..0x511e04` | rustc 1.95.0 PC32 cells at #115 VAs | 972/972 (100.00%) | 0 |
+| [Rust switch for 0x1bae290](../research/work-items/RE-001-node115-reader-variant-rodata/records.json) | `.rodata` | `0x5988e8..0x598cb4` | rustc 1.95.0 PC32 cells at #115 VAs | 972/972 (100.00%) | 0 |
+| [Rust switch for 0x1bd9a40](../research/work-items/RE-001-node115-reader-variant-rodata/records.json) | `.rodata` | `0x5a7dd0..0x5a819c` | rustc 1.95.0 PC32 cells at #115 VAs | 972/972 (100.00%) | 0 |
+| [Rust switch for 0x1c4bf10](../research/work-items/RE-001-node115-reader-variant-rodata/records.json) | `.rodata` | `0x5c5d8c..0x5c6158` | rustc 1.95.0 PC32 cells at #115 VAs | 972/972 (100.00%) | 0 |
+| [Rust switch for 0x1fb0ae0](../research/work-items/RE-001-node115-reader-variant-rodata/records.json) | `.rodata` | `0x5d8be4..0x5d8c04` | rustc 1.95.0 PC32 cells at #115 VAs | 32/32 (100.00%) | 0 |
+| [Rust switch for 0x1fbfb10](../research/work-items/RE-001-node115-reader-variant-rodata/records.json) | `.rodata` | `0x5d96d8..0x5d9730` | rustc 1.95.0 PC32 cells at #115 VAs | 88/88 (100.00%) | 0 |
+| [Rust switch for 0x1fc80b0](../research/work-items/RE-001-node115-reader-variant-rodata/records.json) | `.rodata` | `0x5d9dc0..0x5d9e18` | rustc 1.95.0 PC32 cells at #115 VAs | 88/88 (100.00%) | 0 |
+| [Rust switch for 0x1fd2600](../research/work-items/RE-001-node115-reader-variant-rodata/records.json) | `.rodata` | `0x5da660..0x5da6b8` | rustc 1.95.0 PC32 cells at #115 VAs | 88/88 (100.00%) | 0 |
+| [Rust switch for 0x1fd60f0](../research/work-items/RE-001-node115-reader-variant-rodata/records.json) | `.rodata` | `0x5da960..0x5da9b8` | rustc 1.95.0 PC32 cells at #115 VAs | 88/88 (100.00%) | 0 |
+| [Rust switch for 0x1fe5120](../research/work-items/RE-001-node115-reader-variant-rodata/records.json) | `.rodata` | `0x5db578..0x5db5d0` | rustc 1.95.0 PC32 cells at #115 VAs | 88/88 (100.00%) | 0 |
+| [Rust switch for 0x1fe7720](../research/work-items/RE-001-node115-reader-variant-rodata/records.json) | `.rodata` | `0x5db78c..0x5db7e4` | rustc 1.95.0 PC32 cells at #115 VAs | 88/88 (100.00%) | 0 |
+| [Rust switch for 0x211c2a0](../research/work-items/RE-001-node115-reader-variant-rodata/records.json) | `.rodata` | `0x5e0f98..0x5e0ff4` | rustc 1.95.0 PC32 cells at #115 VAs | 92/92 (100.00%) | 0 |
+| [Rust switch for 0x21cf630](../research/work-items/RE-001-node115-reader-variant-rodata/records.json) | `.rodata` | `0x5e455c..0x5e45b4` | rustc 1.95.0 PC32 cells at #115 VAs | 88/88 (100.00%) | 0 |
+| [Rust switch for 0x21cf920](../research/work-items/RE-001-node115-reader-variant-rodata/records.json) | `.rodata` | `0x5e45b4..0x5e460c` | rustc 1.95.0 PC32 cells at #115 VAs | 88/88 (100.00%) | 0 |
+| [Rust switch for 0x22dc560](../research/work-items/RE-001-node115-reader-variant-rodata/records.json) | `.rodata` | `0x5e9694..0x5e96b0` | rustc 1.95.0 PC32 cells at #115 VAs | 28/28 (100.00%) | 0 |
+| [Rust switch for 0x22dcaf0](../research/work-items/RE-001-node115-reader-variant-rodata/records.json) | `.rodata` | `0x5e9748..0x5e9794` | rustc 1.95.0 PC32 cells at #115 VAs | 76/76 (100.00%) | 0 |
+| [Rust switch for 0x22dcc60](../research/work-items/RE-001-node115-reader-variant-rodata/records.json) | `.rodata` | `0x5e9794..0x5e97b8` | rustc 1.95.0 PC32 cells at #115 VAs | 36/36 (100.00%) | 0 |
+| [Rust switch for 0x22dd350](../research/work-items/RE-001-node115-reader-variant-rodata/records.json) | `.rodata` | `0x5e9828..0x5e9874` | rustc 1.95.0 PC32 cells at #115 VAs | 76/76 (100.00%) | 0 |
+| [Rust switch for 0x22ddc70](../research/work-items/RE-001-node115-reader-variant-rodata/records.json) | `.rodata` | `0x5e9958..0x5e99a4` | rustc 1.95.0 PC32 cells at #115 VAs | 76/76 (100.00%) | 0 |
+| [Rust switch for 0x22e19d0](../research/work-items/RE-001-node115-reader-variant-rodata/records.json) | `.rodata` | `0x5e9ae4..0x5e9b28` | rustc 1.95.0 PC32 cells at #115 VAs | 68/68 (100.00%) | 0 |
+| [Rust switch for 0x2693f00](../research/work-items/RE-001-node115-reader-variant-rodata/records.json) | `.rodata` | `0x5f2aa4..0x5f2ac0` | rustc 1.95.0 PC32 cells at #115 VAs | 28/28 (100.00%) | 0 |
+| [Rust switch for 0x26954e0](../research/work-items/RE-001-node115-reader-variant-rodata/records.json) | `.rodata` | `0x5f2ac0..0x5f2adc` | rustc 1.95.0 PC32 cells at #115 VAs | 28/28 (100.00%) | 0 |
+| [Rust switch for 0x2696620](../research/work-items/RE-001-node115-reader-variant-rodata/records.json) | `.rodata` | `0x5f2af8..0x5f2b14` | rustc 1.95.0 PC32 cells at #115 VAs | 28/28 (100.00%) | 0 |
+| [Rust switch for 0x26a0170](../research/work-items/RE-001-node115-reader-variant-rodata/records.json) | `.rodata` | `0x5f2eb0..0x5f2ecc` | rustc 1.95.0 PC32 cells at #115 VAs | 28/28 (100.00%) | 0 |
+| [Rust switch for 0x26a0350](../research/work-items/RE-001-node115-reader-variant-rodata/records.json) | `.rodata` | `0x5f2ecc..0x5f2ee8` | rustc 1.95.0 PC32 cells at #115 VAs | 28/28 (100.00%) | 0 |
+| [Rust switch for 0x26e32c0](../research/work-items/RE-001-node115-reader-variant-rodata/records.json) | `.rodata` | `0x5f354c..0x5f35d0` | rustc 1.95.0 PC32 cells at #115 VAs | 132/132 (100.00%) | 0 |
+| [Rust switch for 0x26fb120](../research/work-items/RE-001-node115-reader-variant-rodata/records.json) | `.rodata` | `0x5f3a08..0x5f3a18` | rustc 1.95.0 PC32 cells at #115 VAs | 16/16 (100.00%) | 0 |
+| [Rust switch for 0x30c6040](../research/work-items/RE-001-node115-reader-variant-rodata/records.json) | `.rodata` | `0x68775c..0x687b28` | rustc 1.95.0 PC32 cells at #115 VAs | 972/972 (100.00%) | 0 |
+| [Rust switch for 0x3135300](../research/work-items/RE-001-node115-reader-variant-rodata/records.json) | `.rodata` | `0x6a7cb4..0x6a8080` | rustc 1.95.0 PC32 cells at #115 VAs | 972/972 (100.00%) | 0 |
+| [Rust switch for 0x31ce0a0](../research/work-items/RE-001-node115-reader-variant-rodata/records.json) | `.rodata` | `0x6d5068..0x6d5434` | rustc 1.95.0 PC32 cells at #115 VAs | 972/972 (100.00%) | 0 |
+| [Rust switch for 0x3244cc0](../research/work-items/RE-001-node115-reader-variant-rodata/records.json) | `.rodata` | `0x6f7124..0x6f74f0` | rustc 1.95.0 PC32 cells at #115 VAs | 972/972 (100.00%) | 0 |
+| [Rust switch for 0x433b510](../research/work-items/RE-001-node115-reader-variant-rodata/records.json) | `.rodata` | `0x7c9b40..0x7c9b84` | rustc 1.95.0 PC32 cells at #115 VAs | 68/68 (100.00%) | 0 |
+| [Rust switch for 0x433b900](../research/work-items/RE-001-node115-reader-variant-rodata/records.json) | `.rodata` | `0x7c9b84..0x7c9bc8` | rustc 1.95.0 PC32 cells at #115 VAs | 68/68 (100.00%) | 0 |
+| [Rust switch for 0x4440b80](../research/work-items/RE-001-node115-reader-variant-rodata/records.json) | `.rodata` | `0x7cc2c8..0x7cc2e4` | rustc 1.95.0 PC32 cells at #115 VAs | 28/28 (100.00%) | 0 |
+| [Rust switch for 0x4441ad0](../research/work-items/RE-001-node115-reader-variant-rodata/records.json) | `.rodata` | `0x7cc3dc..0x7cc428` | rustc 1.95.0 PC32 cells at #115 VAs | 76/76 (100.00%) | 0 |
+| [Rust switch for 0x4441d70](../research/work-items/RE-001-node115-reader-variant-rodata/records.json) | `.rodata` | `0x7cc44c..0x7cc470` | rustc 1.95.0 PC32 cells at #115 VAs | 36/36 (100.00%) | 0 |
+| [Rust switch for 0x4442500](../research/work-items/RE-001-node115-reader-variant-rodata/records.json) | `.rodata` | `0x7cc508..0x7cc554` | rustc 1.95.0 PC32 cells at #115 VAs | 76/76 (100.00%) | 0 |
+| [Rust switch for 0x4442aa0](../research/work-items/RE-001-node115-reader-variant-rodata/records.json) | `.rodata` | `0x7cc5a0..0x7cc5ec` | rustc 1.95.0 PC32 cells at #115 VAs | 76/76 (100.00%) | 0 |
+| [Rust switch for 0x4762e80](../research/work-items/RE-001-node115-reader-variant-rodata/records.json) | `.rodata` | `0x7e1240..0x7e12c4` | rustc 1.95.0 PC32 cells at #115 VAs | 132/132 (100.00%) | 0 |
+| [Rust switch for 0x49d7870](../research/work-items/RE-001-node115-reader-variant-rodata/records.json) | `.rodata` | `0x860554..0x860920` | rustc 1.95.0 PC32 cells at #115 VAs | 972/972 (100.00%) | 0 |
+| [Rust switch for 0x49f9c10](../research/work-items/RE-001-node115-reader-variant-rodata/records.json) | `.rodata` | `0x8690b0..0x86947c` | rustc 1.95.0 PC32 cells at #115 VAs | 972/972 (100.00%) | 0 |
+| [Rust switch for 0x4abb8d0](../research/work-items/RE-001-node115-reader-variant-rodata/records.json) | `.rodata` | `0x8a0fe4..0x8a13b0` | rustc 1.95.0 PC32 cells at #115 VAs | 972/972 (100.00%) | 0 |
+| [Rust switch for 0x4b33310](../research/work-items/RE-001-node115-reader-variant-rodata/records.json) | `.rodata` | `0x8c3788..0x8c3b54` | rustc 1.95.0 PC32 cells at #115 VAs | 972/972 (100.00%) | 0 |
+| [Rust switch for 0x5ae86f0](../research/work-items/RE-001-node115-reader-variant-rodata/records.json) | `.rodata` | `0x93ce90..0x93ced4` | rustc 1.95.0 PC32 cells at #115 VAs | 68/68 (100.00%) | 0 |
+| [Rust switch for 0x48525e0](../research/work-items/RE-001-node115-reader-variant-rodata/records.json) | `.rodata` | `0x7f3080..0x7f309c` | rustc 1.95.0 PC32 cells at #115 VAs | 28/28 (100.00%) | 0 |
+| [Rust switch for 0x22e0b30](../research/work-items/RE-001-node115-reader-variant-rodata/records.json) | `.rodata` | `0x5e99dc..0x5e9aa0` | rustc 1.95.0 PC32 cells at #115 VAs | 196/196 (100.00%) | 0 |
+| [Rust switch for 0x22e15e0](../research/work-items/RE-001-node115-reader-variant-rodata/records.json) | `.rodata` | `0x5e9aa0..0x5e9ae4` | rustc 1.95.0 PC32 cells at #115 VAs | 68/68 (100.00%) | 0 |
+| [Rust switch for 0x433aa60](../research/work-items/RE-001-node115-reader-variant-rodata/records.json) | `.rodata` | `0x7c9a7c..0x7c9b40` | rustc 1.95.0 PC32 cells at #115 VAs | 196/196 (100.00%) | 0 |
+| [Rust switch for 0x5ae7c40](../research/work-items/RE-001-node115-reader-variant-rodata/records.json) | `.rodata` | `0x93cdcc..0x93ce90` | rustc 1.95.0 PC32 cells at #115 VAs | 196/196 (100.00%) | 0 |
+| [Rust switch for 0x14aeeb0](../research/work-items/RE-001-node115-reader-variant-rodata/records.json) | `.rodata` | `0x45fad0..0x460220` | rustc 1.95.0 PC32 cells at #115 VAs | 1,872/1,872 (100.00%) | 0 |
+| [Rust switch for 0x1863600](../research/work-items/RE-001-node115-reader-variant-rodata/records.json) | `.rodata` | `0x4ac868..0x4ac8ac` | rustc 1.95.0 PC32 cells at #115 VAs | 68/68 (100.00%) | 0 |
+| [Rust switch for 0x1b8fc60](../research/work-items/RE-001-node115-reader-variant-rodata/records.json) | `.rodata` | `0x58f2b4..0x58fa5c` | rustc 1.95.0 PC32 cells at #115 VAs | 1,960/1,960 (100.00%) | 0 |
+| [Rust switch for 0x2fea980](../research/work-items/RE-001-node115-reader-variant-rodata/records.json) | `.rodata` | `0x655910..0x655954` | rustc 1.95.0 PC32 cells at #115 VAs | 68/68 (100.00%) | 0 |
+| [Rust switch for 0x30bf1b0](../research/work-items/RE-001-node115-reader-variant-rodata/records.json) | `.rodata` | `0x6858c4..0x68606c` | rustc 1.95.0 PC32 cells at #115 VAs | 1,960/1,960 (100.00%) | 0 |
+| [Rust switch for 0x4837780](../research/work-items/RE-001-node115-reader-variant-rodata/records.json) | `.rodata` | `0x7f26c0..0x7f2704` | rustc 1.95.0 PC32 cells at #115 VAs | 68/68 (100.00%) | 0 |
+| [Rust switch for 0x4985220](../research/work-items/RE-001-node115-reader-variant-rodata/records.json) | `.rodata` | `0x849444..0x849bec` | rustc 1.95.0 PC32 cells at #115 VAs | 1,960/1,960 (100.00%) | 0 |
 | [scheduled-factor f64 table (79 entries)](../research/work-items/RE-015-node115-constants-table-data-identity/records.json) | `.rodata` | `0x4671d0..0x467448` | Rust 1.95.0 offline release harness | 632/632 (100.00%) | 0 |
 | [AwsName serde VARIANTS table (79 string slices)](../research/work-items/RE-015-node115-constants-table-data-identity/records.json) | `.data.rel.ro` | `0x63f8788..0x63f8c78` | Rust 1.95.0 offline release harness | 1,264/1,264 (100.00%) | 632 |
 

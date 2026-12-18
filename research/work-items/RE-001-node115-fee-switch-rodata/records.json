@@ -1,0 +1,1074 @@
+{
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "builds": [
+  "record",
+  "outer",
+  "tracker"
+ ],
+ "metrics": {
+  "bytes": 24324,
+  "sections": 18,
+  "consumers": 18,
+  "cells": 6081,
+  "references": 160,
+  "bases": 79,
+  "wrong_with_first_base": 3265,
+  "small": 3,
+  "distinct_code_hashes": 11,
+  "multiple_bases": 16
+ },
+ "sections": [
+  {
+   "va": "0x46b188",
+   "size": 204,
+   "build": "record",
+   "consumer": "0x1620be0",
+   "length": 2888,
+   "component": "foundation",
+   "dependency": "vendored-crates",
+   "symbol": "_ZN6chrono6format5parse14parse_internal17h559263e72057b90eE",
+   "input_sha256": "1201453e33d951f31a8d715b9001c129171fcc90391607239d936818fc7cefed",
+   "refs": [
+    [
+     45,
+     0,
+     "4c8d2574a5e4fe"
+    ],
+    [
+     67,
+     0,
+     "4c8d255ea5e4fe"
+    ],
+    [
+     133,
+     124,
+     "488d0d98a5e4fe"
+    ],
+    [
+     343,
+     28,
+     "488d1566a4e4fe"
+    ],
+    [
+     815,
+     0,
+     "4c8d2572a2e4fe"
+    ],
+    [
+     1297,
+     0,
+     "4c8d2590a0e4fe"
+    ],
+    [
+     1698,
+     108,
+     "488d0d6b9fe4fe"
+    ],
+    [
+     1849,
+     0,
+     "4c8d25689ee4fe"
+    ]
+   ],
+   "secondary_cells": 44
+  },
+  {
+   "va": "0x4ad7d0",
+   "size": 28,
+   "build": "record",
+   "consumer": "0x1882570",
+   "length": 72,
+   "component": "fees",
+   "dependency": "rust-core",
+   "symbol": "_RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeINtNtB4_6result6ResultTNtCseZOlmvtlTjQ_5model4UserNtB15_12FeeUserStateENtNtCscGxkrNE5KPM_9rmp_serde6decode5ErrorEEB15_",
+   "input_sha256": "1bc95cc0c4202b2f5f8f2bd08fa5313935087a36668c506fbfa3722d84c102c2",
+   "refs": [
+    [
+     16,
+     0,
+     "488d0d49b2c2fe"
+    ]
+   ],
+   "secondary_cells": 0
+  },
+  {
+   "va": "0x502dec",
+   "size": 2508,
+   "build": "record",
+   "consumer": "0x19bdf20",
+   "length": 8991,
+   "component": "fees",
+   "dependency": "vendored-crates",
+   "symbol": "_RINvMsi_NtCscGxkrNE5KPM_9rmp_serde6decodeINtB6_12DeserializerINtB6_13ReadRefReaderShEE9any_innerNtNvXNvCseZOlmvtlTjQ_5modelsb_1__NtB1D_12FeeUserStateNtNtCssUrku2L1hu_10serde_core2de11Deserialize11deserialize9___VisitorEB1D_",
+   "input_sha256": "13c21045ac1d7a8088f48aac7765393ad18431bfdd4c18d960550d4a53e2dbf2",
+   "refs": [
+    [
+     148,
+     0,
+     "488d0d314eb4fe"
+    ],
+    [
+     210,
+     900,
+     "488d157751b4fe"
+    ],
+    [
+     2284,
+     972,
+     "488d3da549b4fe"
+    ],
+    [
+     2346,
+     2484,
+     "488d0d4f4fb4fe"
+    ],
+    [
+     2538,
+     2052,
+     "488d35df4cb4fe"
+    ],
+    [
+     3125,
+     2304,
+     "488d15904bb4fe"
+    ],
+    [
+     3146,
+     2484,
+     "488d0d2f4cb4fe"
+    ],
+    [
+     3192,
+     2124,
+     "488d0d994ab4fe"
+    ],
+    [
+     3213,
+     2484,
+     "488d0dec4bb4fe"
+    ],
+    [
+     3234,
+     2484,
+     "488d0dd74bb4fe"
+    ],
+    [
+     3382,
+     1872,
+     "488d0ddf48b4fe"
+    ],
+    [
+     3913,
+     2484,
+     "488d0d3049b4fe"
+    ],
+    [
+     3934,
+     2484,
+     "488d0d1b49b4fe"
+    ],
+    [
+     3955,
+     2484,
+     "488d0d0649b4fe"
+    ],
+    [
+     3980,
+     2484,
+     "488d0ded48b4fe"
+    ],
+    [
+     4001,
+     2484,
+     "488d0dd848b4fe"
+    ],
+    [
+     4022,
+     2484,
+     "488d0dc348b4fe"
+    ],
+    [
+     4043,
+     2484,
+     "488d0dae48b4fe"
+    ]
+   ],
+   "secondary_cells": 402
+  },
+  {
+   "va": "0x51259c",
+   "size": 1888,
+   "build": "record",
+   "consumer": "0x19f23f0",
+   "length": 5212,
+   "component": "fees",
+   "dependency": "vendored-crates",
+   "symbol": "_RINvMsi_NtCscGxkrNE5KPM_9rmp_serde6decodeINtB6_12DeserializerINtB6_13ReadRefReaderShEE9any_innerNtNvXNvCseZOlmvtlTjQ_5models4_1__NtB1D_8FeeTrialNtNtCssUrku2L1hu_10serde_core2de11Deserialize11deserialize9___VisitorEB1D_",
+   "input_sha256": "d2c080b45b798322ee12c39031c9393cdd3a8d1c6ad45b17c10a201fec1ce772",
+   "refs": [
+    [
+     134,
+     0,
+     "488d0d1f01b2fe"
+    ],
+    [
+     196,
+     900,
+     "488d156504b2fe"
+    ],
+    [
+     519,
+     972,
+     "4c8d056a03b2fe"
+    ],
+    [
+     574,
+     1872,
+     "488d0db706b2fe"
+    ],
+    [
+     1375,
+     1872,
+     "488d0d9603b2fe"
+    ],
+    [
+     1449,
+     1872,
+     "488d0d4c03b2fe"
+    ],
+    [
+     1470,
+     1872,
+     "488d0d3703b2fe"
+    ],
+    [
+     1503,
+     1872,
+     "488d0d1603b2fe"
+    ],
+    [
+     1900,
+     1872,
+     "488d0d8901b2fe"
+    ],
+    [
+     1933,
+     1872,
+     "488d0d6801b2fe"
+    ]
+   ],
+   "secondary_cells": 247
+  },
+  {
+   "va": "0x53c394",
+   "size": 2120,
+   "build": "record",
+   "consumer": "0x1a75ac0",
+   "length": 7199,
+   "component": "fees",
+   "dependency": "vendored-crates",
+   "symbol": "_RINvMsi_NtCscGxkrNE5KPM_9rmp_serde6decodeINtB6_12DeserializerINtB6_13ReadRefReaderShEE9any_innerNtNvXNvCseZOlmvtlTjQ_5models5_1__NtB1D_12UserFeeStateNtNtCssUrku2L1hu_10serde_core2de11Deserialize11deserialize9___VisitorEB1D_",
+   "input_sha256": "e0dab3094921f23626fe5bb4d3478a84e5a2850eddf2a71510cb1e226137f33e",
+   "refs": [
+    [
+     135,
+     0,
+     "488d0d4668acfe"
+    ],
+    [
+     197,
+     900,
+     "488d158c6bacfe"
+    ],
+    [
+     494,
+     972,
+     "4c8d05ab6aacfe"
+    ],
+    [
+     549,
+     2100,
+     "488d0ddc6eacfe"
+    ],
+    [
+     1260,
+     2024,
+     "488d15c96bacfe"
+    ],
+    [
+     1284,
+     2100,
+     "488d0dfd6bacfe"
+    ],
+    [
+     1327,
+     1948,
+     "488d0d3a6bacfe"
+    ],
+    [
+     1348,
+     2100,
+     "488d0dbd6bacfe"
+    ],
+    [
+     1383,
+     2100,
+     "488d0d9a6bacfe"
+    ],
+    [
+     1690,
+     1872,
+     "488d0d8369acfe"
+    ],
+    [
+     1969,
+     2100,
+     "488d0d5069acfe"
+    ],
+    [
+     1997,
+     2100,
+     "488d0d3469acfe"
+    ],
+    [
+     2032,
+     2100,
+     "488d0d1169acfe"
+    ],
+    [
+     2121,
+     2100,
+     "488d0db868acfe"
+    ],
+    [
+     2145,
+     2100,
+     "488d0da068acfe"
+    ]
+   ],
+   "secondary_cells": 305
+  },
+  {
+   "va": "0x584494",
+   "size": 972,
+   "build": "record",
+   "consumer": "0x1b6e480",
+   "length": 3308,
+   "component": "fees",
+   "dependency": "vendored-crates",
+   "symbol": "_RINvMsi_NtCscGxkrNE5KPM_9rmp_serde6decodeINtB6_12DeserializerINtB6_13ReadRefReaderShEE9any_innerINtNvXs2Y_NtNtCssUrku2L1hu_10serde_core2de5implsTppENtB1I_11Deserialize11deserialize12TupleVisitorNtCseZOlmvtlTjQ_5model4UserNtB38_12FeeUserStateEEB38_",
+   "input_sha256": "e61366da5481e4aba00c248d448359d10f2a45dfb44a6abe15c80abf87ab3619",
+   "refs": [
+    [
+     137,
+     0,
+     "488d0d845fa1fe"
+    ],
+    [
+     203,
+     900,
+     "488d15c662a1fe"
+    ]
+   ],
+   "secondary_cells": 18
+  },
+  {
+   "va": "0x5d1140",
+   "size": 360,
+   "build": "tracker",
+   "consumer": "0x1ef6e90",
+   "length": 5416,
+   "component": "fees",
+   "dependency": "vendored-crates",
+   "symbol": "<&mut serde_json::de::Deserializer<serde_json::read::StrRead> as serde_core::de::Deserializer>::deserialize_struct::<<alt_state_decode::book::FeeUserState as serde_core::de::Deserialize>::deserialize::__Visitor>",
+   "input_sha256": "705b921036229b62e7a5d12ff3ac8344ff5622ce97de010f940b0bcef8170a12",
+   "refs": [
+    [
+     446,
+     180,
+     "488d0d9fa16dfe"
+    ],
+    [
+     485,
+     0,
+     "488d0dc4a06dfe"
+    ]
+   ],
+   "secondary_cells": 45
+  },
+  {
+   "va": "0x66a718",
+   "size": 2120,
+   "build": "record",
+   "consumer": "0x30673b0",
+   "length": 7199,
+   "component": "fees",
+   "dependency": "vendored-crates",
+   "symbol": "_RINvMsi_NtCscGxkrNE5KPM_9rmp_serde6decodeINtB6_12DeserializerINtB6_13ReadRefReaderShEE9any_innerNtNvXNvCseZOlmvtlTjQ_5models5_1__NtB1D_12UserFeeStateNtNtCssUrku2L1hu_10serde_core2de11Deserialize11deserialize9___VisitorEB1D_",
+   "input_sha256": "e0dab3094921f23626fe5bb4d3478a84e5a2850eddf2a71510cb1e226137f33e",
+   "refs": [
+    [
+     135,
+     0,
+     "488d0dda3260fd"
+    ],
+    [
+     197,
+     900,
+     "488d15203660fd"
+    ],
+    [
+     494,
+     972,
+     "4c8d053f3560fd"
+    ],
+    [
+     549,
+     2100,
+     "488d0d703960fd"
+    ],
+    [
+     1260,
+     2024,
+     "488d155d3660fd"
+    ],
+    [
+     1284,
+     2100,
+     "488d0d913660fd"
+    ],
+    [
+     1327,
+     1948,
+     "488d0dce3560fd"
+    ],
+    [
+     1348,
+     2100,
+     "488d0d513660fd"
+    ],
+    [
+     1383,
+     2100,
+     "488d0d2e3660fd"
+    ],
+    [
+     1690,
+     1872,
+     "488d0d173460fd"
+    ],
+    [
+     1969,
+     2100,
+     "488d0de43360fd"
+    ],
+    [
+     1997,
+     2100,
+     "488d0dc83360fd"
+    ],
+    [
+     2032,
+     2100,
+     "488d0da53360fd"
+    ],
+    [
+     2121,
+     2100,
+     "488d0d4c3360fd"
+    ],
+    [
+     2145,
+     2100,
+     "488d0d343360fd"
+    ]
+   ],
+   "secondary_cells": 305
+  },
+  {
+   "va": "0x6d79ec",
+   "size": 1888,
+   "build": "record",
+   "consumer": "0x31d8560",
+   "length": 5212,
+   "component": "fees",
+   "dependency": "vendored-crates",
+   "symbol": "_RINvMsi_NtCscGxkrNE5KPM_9rmp_serde6decodeINtB6_12DeserializerINtB6_13ReadRefReaderShEE9any_innerNtNvXNvCseZOlmvtlTjQ_5models4_1__NtB1D_8FeeTrialNtNtCssUrku2L1hu_10serde_core2de11Deserialize11deserialize9___VisitorEB1D_",
+   "input_sha256": "d2c080b45b798322ee12c39031c9393cdd3a8d1c6ad45b17c10a201fec1ce772",
+   "refs": [
+    [
+     134,
+     0,
+     "488d0dfff34ffd"
+    ],
+    [
+     196,
+     900,
+     "488d1545f74ffd"
+    ],
+    [
+     519,
+     972,
+     "4c8d054af64ffd"
+    ],
+    [
+     574,
+     1872,
+     "488d0d97f94ffd"
+    ],
+    [
+     1375,
+     1872,
+     "488d0d76f64ffd"
+    ],
+    [
+     1449,
+     1872,
+     "488d0d2cf64ffd"
+    ],
+    [
+     1470,
+     1872,
+     "488d0d17f64ffd"
+    ],
+    [
+     1503,
+     1872,
+     "488d0df6f54ffd"
+    ],
+    [
+     1900,
+     1872,
+     "488d0d69f44ffd"
+    ],
+    [
+     1933,
+     1872,
+     "488d0d48f44ffd"
+    ]
+   ],
+   "secondary_cells": 247
+  },
+  {
+   "va": "0x712da8",
+   "size": 2508,
+   "build": "outer",
+   "consumer": "0x329f6a0",
+   "length": 8347,
+   "component": "fees",
+   "dependency": "vendored-crates",
+   "symbol": "_RINvMsi_NtCscGxkrNE5KPM_9rmp_serde6decodeINtB6_12DeserializerINtB6_13ReadRefReaderShEE9any_innerNtNvXNvCseZOlmvtlTjQ_5modelsb_1__NtB1D_12FeeUserStateNtNtCssUrku2L1hu_10serde_core2de11Deserialize11deserialize9___VisitorEB1D_",
+   "input_sha256": "3259af2d79e0d6db4442f6b5510c57f48f8a6098176b66dd0e6d48c317c02dbe",
+   "refs": [
+    [
+     148,
+     0,
+     "488d0d6d3647fd"
+    ],
+    [
+     210,
+     900,
+     "488d15b33947fd"
+    ],
+    [
+     812,
+     972,
+     "488d3da13747fd"
+    ],
+    [
+     874,
+     2484,
+     "488d0d4b3d47fd"
+    ],
+    [
+     1032,
+     2052,
+     "488d35fd3a47fd"
+    ],
+    [
+     1611,
+     2304,
+     "488d15b63947fd"
+    ],
+    [
+     1632,
+     2484,
+     "488d0d553a47fd"
+    ],
+    [
+     1678,
+     2124,
+     "488d0dbf3847fd"
+    ],
+    [
+     1699,
+     2484,
+     "488d0d123a47fd"
+    ],
+    [
+     1720,
+     2484,
+     "488d0dfd3947fd"
+    ],
+    [
+     1868,
+     1872,
+     "488d0d053747fd"
+    ],
+    [
+     2363,
+     2484,
+     "488d0d7a3747fd"
+    ],
+    [
+     2384,
+     2484,
+     "488d0d653747fd"
+    ],
+    [
+     2405,
+     2484,
+     "488d0d503747fd"
+    ],
+    [
+     2430,
+     2484,
+     "488d0d373747fd"
+    ],
+    [
+     2451,
+     2484,
+     "488d0d223747fd"
+    ],
+    [
+     2472,
+     2484,
+     "488d0d0d3747fd"
+    ],
+    [
+     2493,
+     2484,
+     "488d0df83647fd"
+    ]
+   ],
+   "secondary_cells": 402
+  },
+  {
+   "va": "0x7f364c",
+   "size": 28,
+   "build": "record",
+   "consumer": "0x4856fc0",
+   "length": 72,
+   "component": "fees",
+   "dependency": "rust-core",
+   "symbol": "_RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeINtNtB4_6result6ResultTNtCseZOlmvtlTjQ_5model4UserNtB15_12FeeUserStateENtNtCscGxkrNE5KPM_9rmp_serde6decode5ErrorEEB15_",
+   "input_sha256": "1bc95cc0c4202b2f5f8f2bd08fa5313935087a36668c506fbfa3722d84c102c2",
+   "refs": [
+    [
+     16,
+     0,
+     "488d0d75c6f9fb"
+    ]
+   ],
+   "secondary_cells": 0
+  },
+  {
+   "va": "0x80b1e4",
+   "size": 1888,
+   "build": "record",
+   "consumer": "0x48c18d0",
+   "length": 5212,
+   "component": "fees",
+   "dependency": "vendored-crates",
+   "symbol": "_RINvMsi_NtCscGxkrNE5KPM_9rmp_serde6decodeINtB6_12DeserializerINtB6_13ReadRefReaderShEE9any_innerNtNvXNvCseZOlmvtlTjQ_5models4_1__NtB1D_8FeeTrialNtNtCssUrku2L1hu_10serde_core2de11Deserialize11deserialize9___VisitorEB1D_",
+   "input_sha256": "d2c080b45b798322ee12c39031c9393cdd3a8d1c6ad45b17c10a201fec1ce772",
+   "refs": [
+    [
+     134,
+     0,
+     "488d0d8798f4fb"
+    ],
+    [
+     196,
+     900,
+     "488d15cd9bf4fb"
+    ],
+    [
+     519,
+     972,
+     "4c8d05d29af4fb"
+    ],
+    [
+     574,
+     1872,
+     "488d0d1f9ef4fb"
+    ],
+    [
+     1375,
+     1872,
+     "488d0dfe9af4fb"
+    ],
+    [
+     1449,
+     1872,
+     "488d0db49af4fb"
+    ],
+    [
+     1470,
+     1872,
+     "488d0d9f9af4fb"
+    ],
+    [
+     1503,
+     1872,
+     "488d0d7e9af4fb"
+    ],
+    [
+     1900,
+     1872,
+     "488d0df198f4fb"
+    ],
+    [
+     1933,
+     1872,
+     "488d0dd098f4fb"
+    ]
+   ],
+   "secondary_cells": 247
+  },
+  {
+   "va": "0x86d140",
+   "size": 2120,
+   "build": "record",
+   "consumer": "0x4a06570",
+   "length": 7199,
+   "component": "fees",
+   "dependency": "vendored-crates",
+   "symbol": "_RINvMsi_NtCscGxkrNE5KPM_9rmp_serde6decodeINtB6_12DeserializerINtB6_13ReadRefReaderShEE9any_innerNtNvXNvCseZOlmvtlTjQ_5models5_1__NtB1D_12UserFeeStateNtNtCssUrku2L1hu_10serde_core2de11Deserialize11deserialize9___VisitorEB1D_",
+   "input_sha256": "e0dab3094921f23626fe5bb4d3478a84e5a2850eddf2a71510cb1e226137f33e",
+   "refs": [
+    [
+     135,
+     0,
+     "488d0d426be6fb"
+    ],
+    [
+     197,
+     900,
+     "488d15886ee6fb"
+    ],
+    [
+     494,
+     972,
+     "4c8d05a76de6fb"
+    ],
+    [
+     549,
+     2100,
+     "488d0dd871e6fb"
+    ],
+    [
+     1260,
+     2024,
+     "488d15c56ee6fb"
+    ],
+    [
+     1284,
+     2100,
+     "488d0df96ee6fb"
+    ],
+    [
+     1327,
+     1948,
+     "488d0d366ee6fb"
+    ],
+    [
+     1348,
+     2100,
+     "488d0db96ee6fb"
+    ],
+    [
+     1383,
+     2100,
+     "488d0d966ee6fb"
+    ],
+    [
+     1690,
+     1872,
+     "488d0d7f6ce6fb"
+    ],
+    [
+     1969,
+     2100,
+     "488d0d4c6ce6fb"
+    ],
+    [
+     1997,
+     2100,
+     "488d0d306ce6fb"
+    ],
+    [
+     2032,
+     2100,
+     "488d0d0d6ce6fb"
+    ],
+    [
+     2121,
+     2100,
+     "488d0db46be6fb"
+    ],
+    [
+     2145,
+     2100,
+     "488d0d9c6be6fb"
+    ]
+   ],
+   "secondary_cells": 305
+  },
+  {
+   "va": "0x895194",
+   "size": 1916,
+   "build": "tracker",
+   "consumer": "0x4a95b10",
+   "length": 14259,
+   "component": "fees",
+   "dependency": "vendored-crates",
+   "symbol": "<rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>>>::any_inner::<<alt_state_decode::trackers::FeeTracker as serde_core::de::Deserialize>::deserialize::__Visitor>",
+   "input_sha256": "45d62652356d72bd116960b868f5ac4094a9a3061de8358b47b07da09978f50b",
+   "refs": [
+    [
+     158,
+     0,
+     "488d0ddff5dffb"
+    ],
+    [
+     236,
+     900,
+     "488d1515f9dffb"
+    ],
+    [
+     923,
+     972,
+     "488d3daef6dffb"
+    ],
+    [
+     993,
+     1872,
+     "488d0decf9dffb"
+    ]
+   ],
+   "secondary_cells": 254
+  },
+  {
+   "va": "0x89c228",
+   "size": 972,
+   "build": "record",
+   "consumer": "0x4aae500",
+   "length": 3308,
+   "component": "fees",
+   "dependency": "vendored-crates",
+   "symbol": "_RINvMsi_NtCscGxkrNE5KPM_9rmp_serde6decodeINtB6_12DeserializerINtB6_13ReadRefReaderShEE9any_innerINtNvXs2Y_NtNtCssUrku2L1hu_10serde_core2de5implsTppENtB1I_11Deserialize11deserialize12TupleVisitorNtCseZOlmvtlTjQ_5model4UserNtB38_12FeeUserStateEEB38_",
+   "input_sha256": "e61366da5481e4aba00c248d448359d10f2a45dfb44a6abe15c80abf87ab3619",
+   "refs": [
+    [
+     137,
+     0,
+     "488d0d98dcdefb"
+    ],
+    [
+     203,
+     900,
+     "488d15dadfdefb"
+    ]
+   ],
+   "secondary_cells": 18
+  },
+  {
+   "va": "0x8c3f20",
+   "size": 2508,
+   "build": "record",
+   "consumer": "0x4b34790",
+   "length": 8991,
+   "component": "fees",
+   "dependency": "vendored-crates",
+   "symbol": "_RINvMsi_NtCscGxkrNE5KPM_9rmp_serde6decodeINtB6_12DeserializerINtB6_13ReadRefReaderShEE9any_innerNtNvXNvCseZOlmvtlTjQ_5modelsb_1__NtB1D_12FeeUserStateNtNtCssUrku2L1hu_10serde_core2de11Deserialize11deserialize9___VisitorEB1D_",
+   "input_sha256": "13c21045ac1d7a8088f48aac7765393ad18431bfdd4c18d960550d4a53e2dbf2",
+   "refs": [
+    [
+     148,
+     0,
+     "488d0df5f6d8fb"
+    ],
+    [
+     210,
+     900,
+     "488d153bfad8fb"
+    ],
+    [
+     2284,
+     972,
+     "488d3d69f2d8fb"
+    ],
+    [
+     2346,
+     2484,
+     "488d0d13f8d8fb"
+    ],
+    [
+     2538,
+     2052,
+     "488d35a3f5d8fb"
+    ],
+    [
+     3125,
+     2304,
+     "488d1554f4d8fb"
+    ],
+    [
+     3146,
+     2484,
+     "488d0df3f4d8fb"
+    ],
+    [
+     3192,
+     2124,
+     "488d0d5df3d8fb"
+    ],
+    [
+     3213,
+     2484,
+     "488d0db0f4d8fb"
+    ],
+    [
+     3234,
+     2484,
+     "488d0d9bf4d8fb"
+    ],
+    [
+     3382,
+     1872,
+     "488d0da3f1d8fb"
+    ],
+    [
+     3913,
+     2484,
+     "488d0df4f1d8fb"
+    ],
+    [
+     3934,
+     2484,
+     "488d0ddff1d8fb"
+    ],
+    [
+     3955,
+     2484,
+     "488d0dcaf1d8fb"
+    ],
+    [
+     3980,
+     2484,
+     "488d0db1f1d8fb"
+    ],
+    [
+     4001,
+     2484,
+     "488d0d9cf1d8fb"
+    ],
+    [
+     4022,
+     2484,
+     "488d0d87f1d8fb"
+    ],
+    [
+     4043,
+     2484,
+     "488d0d72f1d8fb"
+    ]
+   ],
+   "secondary_cells": 402
+  },
+  {
+   "va": "0x947338",
+   "size": 264,
+   "build": "record",
+   "consumer": "0x5c6a1a0",
+   "length": 8122,
+   "component": "foundation",
+   "dependency": "rust-core",
+   "symbol": "_RINvMNtNtCsgEmfK2I1SDS_4core4cell4onceINtB3_8OnceCellINtNtB7_6result6ResultNtNtCs4X4t9plMPHF_9addr2line4line5LinesNtNtCsduwmD7cSIQq_5gimli4read5ErrorEE8try_initNCINvB2_11get_or_initNCINvMB1d_NtB1d_9LazyLines6borrowINtNtB1Q_12endian_slice11EndianSliceNtNtB1S_9endianity12LittleEndianEE0E0zECsjrHSEGnQ3l9_3std",
+   "input_sha256": "320ea031edd3c2dcbf0fd5868bf6132a81efc39bdbb3f032402c7748756209f3",
+   "refs": [
+    [
+     257,
+     0,
+     "488d0d90d0cdfa"
+    ],
+    [
+     1363,
+     232,
+     "4c8d3d26cdcdfa"
+    ],
+    [
+     1370,
+     184,
+     "4c8d35efcccdfa"
+    ],
+    [
+     3435,
+     248,
+     "488d3d1ec5cdfa"
+    ],
+    [
+     4076,
+     232,
+     "4c8d3d8dc2cdfa"
+    ],
+    [
+     4131,
+     184,
+     "4c8d3526c2cdfa"
+    ],
+    [
+     5154,
+     232,
+     "4c8d3d57becdfa"
+    ],
+    [
+     5577,
+     232,
+     "4c8d3db0bccdfa"
+    ],
+    [
+     5584,
+     184,
+     "4c8d3579bccdfa"
+    ]
+   ],
+   "secondary_cells": 20
+  },
+  {
+   "va": "0x9481b4",
+   "size": 32,
+   "build": "record",
+   "consumer": "0x5c90b47",
+   "length": 11954,
+   "component": "foundation",
+   "dependency": "rust-std",
+   "symbol": "_RNvMs_NtNtNtCsjrHSEGnQ3l9_3std12backtrace_rs9symbolize5gimliNtB4_7Context3new",
+   "input_sha256": "7308ff5172235dc1b57d53afbbc46e04bb4c8109724c82609b08275a2d9f0d4c",
+   "refs": [
+    [
+     4708,
+     16,
+     "488d3d1264cbfa"
+    ],
+    [
+     4880,
+     0,
+     "488d3d5663cbfa"
+    ]
+   ],
+   "secondary_cells": 4
+  }
+ ]
+}
