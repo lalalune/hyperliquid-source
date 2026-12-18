@@ -340,6 +340,23 @@ def test_live_bytes_and_landing_pads():
                           "double panic before poison store")
 
 
+def test_exact_int_fields():
+    # Exact ints only: an int subclass __and__ must not invent the
+    # f64 bit pattern or the tag/flag byte the step reads.
+    class _Bits(int):
+        def __and__(self, other):
+            return 0x3FF0000000000000
+    expect_raises(TypeError, lambda: convert_f64_seconds(_Bits(0)),
+                  "int-subclass f64 bits rejected")
+    class _Byte(int):
+        def __and__(self, other):
+            return 3
+    expect_raises(ValueError, lambda: StepObject(_Byte(0)),
+                  "int-subclass tag byte rejected")
+    expect_raises(ValueError, lambda: StepObject(3, value_flag=_Byte(0)),
+                  "int-subclass value flag rejected")
+
+
 def main():
     test_conversion_against_oracle()
     test_conversion_panics()
@@ -352,6 +369,7 @@ def main():
     test_step_value_flag_any_nonzero_byte()
     test_unwind_poisons_tag()
     test_live_bytes_and_landing_pads()
+    test_exact_int_fields()
     print("%d checks pass" % CHECKS[0])
 
 
