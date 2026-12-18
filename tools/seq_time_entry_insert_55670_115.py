@@ -78,6 +78,8 @@ def resolve_producer(nodes):
 
 def resolve_value(holder, resolver, events):
     """Return r13 per the resolver phase of the routine."""
+    if type(events) is not list:
+        raise ValueError("events must be an exact list")
     slot = _qword(holder.inner_slot)
     if slot != RESOLVER_SLOT:
         events.append(("resolver_call", slot))
@@ -96,9 +98,20 @@ def insert(holder, producer, resolver, consumer, events):
     observation. The native routine discards it. The target argument
     is the abstract H+0x18c8 value, passed through as "H+0x18c8".
     """
+    # Validate the event sink before any observable step, so a
+    # tuple/dict sink cannot crash after the producer ran.
+    if type(events) is not list:
+        raise ValueError("events must be an exact list")
     index, _, node = _select(_chain(holder.chain_head))
     events.append(("producer", index))
-    heap, length = producer(node)
+    produced = producer(node)
+    # Exact (heap, length) pair only: unpacking alone accepts a
+    # dict as its two keys ({0: .., 42: ..} reads as heap 0,
+    # length 42) or a 2-byte bytes as its byte values.
+    if type(produced) not in (list, tuple) or len(produced) != 2:
+        raise ValueError(
+            "producer must return an exact (heap, length) pair")
+    heap, length = produced
     # Validate the shared length qword before the free/resolver
     # steps, so a refused spelling leaves both unrun.
     length = _qword(length)
@@ -129,5 +142,10 @@ def insert(holder, producer, resolver, consumer, events):
 
 def wrapper(box, producer, resolver, consumer, events):
     """The entry wrapper 0x5d55820: dereference twice, then run."""
+    # Exact nested list/tuple only: a dict {0: [holder]} would
+    # alias the double dereference through key indexing.
+    if type(box) not in (list, tuple) or not box or \
+            type(box[0]) not in (list, tuple) or not box[0]:
+        raise ValueError("box must be an exact nested list/tuple")
     holder = box[0][0]
     return insert(holder, producer, resolver, consumer, events)
