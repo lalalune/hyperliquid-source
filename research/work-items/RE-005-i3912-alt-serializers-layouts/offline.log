@@ -1,0 +1,94 @@
+rustc: rustc 1.95.0 (59807616e 2026-04-14)
+target: artifacts/node/115/hl-node sha256 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+checkout: 8fffdce39e334fd1113da16358e686ac06fca9fc
+
+== History: builds a and b ran on the RE-010 source before 0f0dcad246 (cargo warnings removed; per-function lines omitted)
+-- build a, 12 layouts (heavy-3, spot-12 and user-7im were also listed)
+$ python3 research/work-items/RE-005-i3912-alt-serializers-layouts/rebuild.py --build work/aw-layouts-a --write
+layout heavy-2 heavy, 2 units accepted 1125 unregistered 10 first here 10 3796
+layout heavy-3 heavy, 3 units accepted 1959 unregistered 0 first here 0 0
+layout heavy-4 heavy, 4 units accepted 2706 unregistered 1 first here 1 780
+layout heavy-5im heavy, 5 units, inline-maps accepted 2522 unregistered 4 first here 4 2614
+layout heavy-13 heavy, 13 units accepted 3494 unregistered 1 first here 1 1201
+layout spot-3 spot_deploy, 3 units accepted 2780 unregistered 9 first here 9 5865
+layout spot-6 spot_deploy, 6 units accepted 2938 unregistered 1 first here 1 480
+layout spot-12 spot_deploy, 12 units accepted 3426 unregistered 1 first here 0 0
+layout uo-2 user_outcome, 2 units accepted 1942 unregistered 2 first here 2 4498
+layout uo-3 user_outcome, 3 units accepted 2708 unregistered 3 first here 3 2334
+layout user-3im user, 3 units, inline-maps accepted 2646 unregistered 4 first here 4 2816
+layout user-7im user, 7 units, inline-maps accepted 2965 unregistered 3 first here 0 0
+{"checked_operands": 125, "recorded_operands": 530, "by_literals": 23, "functions": 35, "bytes": 24384, "raw_equal": 21903, "by_code": 12, "registered_functions": 35, "registered_bytes": 24384}
+EXIT 0
+-- build b, 9 layouts
+$ python3 research/work-items/RE-005-i3912-alt-serializers-layouts/rebuild.py --build work/aw-layouts-b --write
+layout heavy-2 heavy, 2 units accepted 1125 unregistered 10 first here 10 3796
+layout heavy-4 heavy, 4 units accepted 2706 unregistered 1 first here 1 780
+layout heavy-5im heavy, 5 units, inline-maps accepted 2522 unregistered 4 first here 4 2614
+layout heavy-13 heavy, 13 units accepted 3494 unregistered 1 first here 1 1201
+layout spot-3 spot_deploy, 3 units accepted 2780 unregistered 9 first here 9 5865
+layout spot-6 spot_deploy, 6 units accepted 2938 unregistered 1 first here 1 480
+layout uo-2 user_outcome, 2 units accepted 1942 unregistered 2 first here 2 4498
+layout uo-3 user_outcome, 3 units accepted 2708 unregistered 3 first here 3 2334
+layout user-3im user, 3 units, inline-maps accepted 2646 unregistered 4 first here 4 2816
+{"checked_operands": 125, "recorded_operands": 530, "by_literals": 23, "functions": 35, "bytes": 24384, "raw_equal": 21903, "by_code": 12, "registered_functions": 35, "registered_bytes": 24384}
+EXIT 0
+$ compare build b with build a
+(output recorded when it ran, before the fast-forward; build b's files were later replaced by build c)
+records equal True registered equal True bodies equal True 35
+After fast-forwarding to origin/main, 15 of the 35 (11,005 B) were registered by RE-010-alt-action-serializers (14) and
+RE-010-i3912-action-serializers-rmp0814 (1). The RE-010 source had changed (separate-unit, Unvalidated<TokenSpec>), and
+RE-010 now applies the callee audit (rule h). This packet applies it too and was rebuilt on the current source.
+
+== build c, current source, 9 layouts (spot-6 and user-3im also listed)
+$ python3 research/work-items/RE-005-i3912-alt-serializers-layouts/rebuild.py --build work/aw-layouts-c --write
+layout heavy-2 heavy, 2 units accepted 1109 unregistered 8 first here 8 2608
+layout heavy-4 heavy, 4 units accepted 2700 unregistered 1 first here 1 780
+layout heavy-5im heavy, 5 units, inline-maps accepted 2538 unregistered 2 first here 2 1054
+layout heavy-13 heavy, 13 units accepted 3494 unregistered 1 first here 1 814
+layout spot-3 spot_deploy, 3 units accepted 2784 unregistered 2 first here 2 1642
+layout spot-6 spot_deploy, 6 units accepted 2941 unregistered 1 first here 0 0
+layout uo-2 user_outcome, 2 units accepted 1941 unregistered 2 first here 2 4498
+layout uo-3 user_outcome, 3 units accepted 2712 unregistered 1 first here 1 735
+layout user-3im user, 3 units, inline-maps accepted 2658 unregistered 0 first here 0 0
+callee audit (rule h) leaves out 5 copies: 0x4721b60 0x47226f0 0x4724710 0x4724b10 0x472cc90
+{"recorded_operands": 265, "checked_operands": 55, "by_literals": 7, "functions": 17, "bytes": 12131, "raw_equal": 10904, "by_code": 10, "registered_functions": 12, "registered_bytes": 10501}
+EXIT 0
+spot-6 and user-3im found nothing first and were removed from layouts.json.
+
+== build d, second clean build of the 7 remaining layouts
+$ python3 research/work-items/RE-005-i3912-alt-serializers-layouts/rebuild.py --build work/aw-layouts-d --write
+layout heavy-2 heavy, 2 units accepted 1109 unregistered 8 first here 8 2608
+layout heavy-4 heavy, 4 units accepted 2700 unregistered 1 first here 1 780
+layout heavy-5im heavy, 5 units, inline-maps accepted 2538 unregistered 2 first here 2 1054
+layout heavy-13 heavy, 13 units accepted 3494 unregistered 1 first here 1 814
+layout spot-3 spot_deploy, 3 units accepted 2784 unregistered 2 first here 2 1642
+layout uo-2 user_outcome, 2 units accepted 1941 unregistered 2 first here 2 4498
+layout uo-3 user_outcome, 3 units accepted 2712 unregistered 1 first here 1 735
+callee audit (rule h) leaves out 5 copies: 0x4721b60 0x47226f0 0x4724710 0x4724b10 0x472cc90
+{"recorded_operands": 265, "checked_operands": 55, "by_literals": 7, "functions": 17, "bytes": 12131, "raw_equal": 10904, "by_code": 10, "registered_functions": 12, "registered_bytes": 10501}
+EXIT 0
+
+$ compare build d with build c (comparison records, registered set, bodies.bin)
+records equal True registered equal True bodies equal True 17
+
+$ python3 research/work-items/RE-005-i3912-alt-serializers-layouts/rebuild.py --register
+registered functions, bytes: 12 10501
+$ python3 ~/bin/overlaps.py   (box helper)
+(exit 0, no output)
+$ python3 tools/byte_window_overlaps.py
+(exit 0, no output)
+
+$ python3 research/work-items/RE-005-i3912-alt-serializers-layouts/rebuild.py
+{"recorded_operands": 265, "checked_operands": 55, "by_literals": 7, "functions": 17, "bytes": 12131, "raw_equal": 10904, "by_code": 10, "registered_functions": 12, "registered_bytes": 10501}
+0x25e2180 527 equal-in-place 495 literals [heavy, 5 units, inline-maps] trading_action_serialize..payloads..cancel..CancelAction$GT$9serialize
+0x25e5ac0 780 equal-in-place 708 literals [heavy, 4 units] trading_action_serialize..payloads..cancel..CancelAction$GT$9serialize
+0x25e5dd0 527 equal-in-place 495 literals [heavy, 5 units, inline-maps] trading_action_serialize..payloads..cancel..CancelAction$GT$9serialize
+0x2620bb0 821 equal-in-place 737 code [spot_deploy, 3 units] $u20$as$u20$serde_core..ser..Serializer$GT$25serialize_newtype_variant
+0x2911730 2249 equal-in-place 1954 literals [user_outcome, 2 units] ing_action_serialize..vote_global..ValidatorL1VoteAction$GT$9serialize
+0x2912000 2249 equal-in-place 1954 literals [user_outcome, 2 units] ing_action_serialize..vote_global..ValidatorL1VoteAction$GT$9serialize
+0x36ab130 814 equal-in-place 764 literals [heavy, 13 units] erialize..payloads..start_fee_trial..StartFeeTrialAction$GT$9serialize
+0x46cb560 735 equal-in-place 666 literals [user_outcome, 3 units] ialize..payloads..set_display_name..SetDisplayNameAction$GT$9serialize
+0x4720440 326 equal-in-place 299 code [heavy, 2 units] $u20$as$u20$serde_core..ser..Serializer$GT$25serialize_newtype_variant
+0x4721a10 326 equal-in-place 299 code [heavy, 2 units] $u20$as$u20$serde_core..ser..Serializer$GT$25serialize_newtype_variant
+0x47251f0 326 equal-in-place 298 code [heavy, 2 units] $u20$as$u20$serde_core..ser..Serializer$GT$25serialize_newtype_variant
+0x5118ac0 821 equal-in-place 744 code [spot_deploy, 3 units] $u20$as$u20$serde_core..ser..Serializer$GT$25serialize_newtype_variant
