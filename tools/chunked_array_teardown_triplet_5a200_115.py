@@ -46,6 +46,12 @@ def _qword(name, value):
 def visited_slot_count(slot_start_index, slot_bound_index):
     """Slots visited when the cursor runs from slot_start_index while
     below slot_bound_index + 1 (the bound slot itself is included)."""
+    # Slot indices are native offsets: bool/float spellings must
+    # not alias an index (True/True read as one visited slot,
+    # 0.5/2.5 as three).
+    if type(slot_start_index) is not int or \
+            type(slot_bound_index) is not int:
+        raise ValueError("slot indices must be exact integers")
     return max(0, slot_bound_index - slot_start_index + 1)
 
 
@@ -60,8 +66,22 @@ def chunked_array_teardown(holder, chunk_size):
     if holder is None or (type(holder) is int
                           and holder & MASK64 == 0):
         return []
+    if not isinstance(holder, dict):
+        raise ValueError("holder must be a dict or the null inner")
+    # The sized-delete size is a size_t qword: refuse bool/str
+    # spellings and read wide values at native width, before any
+    # chunk is freed.
+    chunk_size = _qword("chunk_size", chunk_size)
+    slots = holder["slots"]
+    # ``slots`` lists chunk pointers in visit order. A dict would
+    # free once per key, bytes/str once per byte/character, and a
+    # set in arbitrary order -- none is the ordered slot range.
+    # (A generator stays allowed: the range is walked once.)
+    if isinstance(slots, (dict, bytes, bytearray, memoryview,
+                          str, set, frozenset)):
+        raise ValueError("slots must be the ordered slot range")
     ops = []
-    for _slot in holder["slots"]:
+    for _slot in slots:
         ops.append(("free_chunk", chunk_size))
     # The tail reads +0x08 only after traversing the slot range.
     count = _qword("inner_count", holder["inner_count"])
