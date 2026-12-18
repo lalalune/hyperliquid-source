@@ -34,7 +34,7 @@ Full-scope acceptance reviewed on **2026-12-17**.
 
 Accepted full-scope gates: **70/92**.
 
-**381 active Rust implementation areas · 380 top-level Cargo manifests · 10938 #115 research work items.**
+**381 active Rust implementation areas · 380 top-level Cargo manifests · 10939 #115 research work items.**
 
 These inventory counts describe available work, not completed components.
 
@@ -49,17 +49,17 @@ These inventory counts describe available work, not completed components.
 | Components with full behavioral validation | 23/23 | 100.00% |
 | Components with full code/data identity | 1/23 | 4.35% |
 | Target .text bytes compared | 65,413,173/83,719,936 | 78.13333% |
-| Target .text bytes raw-equal | 62,716,226/83,719,936 | 74.91194% |
+| Target .text bytes raw-equal | 62,716,305/83,719,936 | 74.91203% |
 | Target .text bytes relocation-qualified | 65,321,345/83,719,936 | 78.02364% |
 | Non-.text file-backed bytes compared | 1,896/22,176,096 | 0.00855% |
 | Non-.text file-backed bytes raw-equal | 1,896/22,176,096 | 0.00855% |
 | Whole-ELF bytes compared | 65,415,069/105,896,032 | 61.77292% |
-| Whole-ELF bytes raw-equal | 62,718,122/105,896,032 | 59.22613% |
+| Whole-ELF bytes raw-equal | 62,718,201/105,896,032 | 59.22621% |
 | First-party .text bytes compared | 18,051,290/83,719,936 | 21.56152% |
 | Indexed unwind starts with a comparison window at the same address | 123,701/135,313 | 91.41842% |
 | Component work areas with registered Rust paths | 23/23 | 100.00% |
 | Active `src/` Rust areas registered in `components.json` | 378/381 | 99.21% |
-| Research work items with top-level `MANIFEST.sha256`/`manifest.sha256` | 10,809/10,938 | 98.82% |
+| Research work items with top-level `MANIFEST.sha256`/`manifest.sha256` | 10,810/10,939 | 98.82% |
 | Tracked research questions with reviewed evidence | 4/5 | 80.00% |
 
 Gate percentages require acceptance of the full component scope.
@@ -129,7 +129,7 @@ Both complete source and target extents are authenticated. These candidates have
 
 ## Full target coverage
 
-Compared .text: 65,413,173/83,719,936 bytes (78.13333%). Raw-equal positions: 62,716,226/83,719,936 (74.91194%). Whole ELF reproduced: no.
+Compared .text: 65,413,173/83,719,936 bytes (78.13333%). Raw-equal positions: 62,716,305/83,719,936 (74.91203%). Whole ELF reproduced: no.
 
 Compared non-.text file-backed data: 1,896/22,176,096 bytes (0.00855%). Raw-equal positions: 1,896/22,176,096 (0.00855%).
 
@@ -111706,18 +111706,18 @@ Of 135,313 node #115 unwind-index entries, 123,701 start at the address of a com
 | [Orderbook 136-byte price-level rows, VecDeque::binary_search_by at 0x24c8ac0](../research/work-items/RE-006-level-conversion-2343820/windows.json) | `0x24c8ac0..0x24c8c25` | sysroot-crate rebuild | 357/357 (100.00%) |
 | [Orderbook 136-byte price-level rows, Vec::from_iter(BTreeMap::IntoIter) at 0x236ca30](../research/work-items/RE-006-level-conversion-2343820/windows.json) | `0x236ca30..0x236cd16` | sysroot-crate rebuild | 742/742 (100.00%) |
 | [Orderbook 136-byte price-level rows, Vec::from_iter(BTreeMap::IntoIter) at 0x2343820](../research/work-items/RE-006-level-conversion-2343820/windows.json) | `0x2343820..0x2343b06` | sysroot-crate rebuild | 742/742 (100.00%) |
-| [l1/book best price of both sides, iterator stepped in place (0x22f6370)](../research/work-items/RE-006-node115-orderbook-best-prices/README.md) | `0x22f6370..0x22f65fa` | first-party rebuild | 644/650 (99.08%) |
-| [l1/book best price of both sides, iterator stepped in place (0x22f6860)](../research/work-items/RE-006-node115-orderbook-best-prices/README.md) | `0x22f6860..0x22f6aea` | first-party rebuild | 644/650 (99.08%) |
-| [l1/book best price of both sides, iterator stepped in place (0x46df820)](../research/work-items/RE-006-node115-orderbook-best-prices/README.md) | `0x46df820..0x46dfaaa` | first-party rebuild | 642/650 (98.77%) |
-| [l1/book best price of both sides, iterator stepped in place (0x46dfb90)](../research/work-items/RE-006-node115-orderbook-best-prices/README.md) | `0x46dfb90..0x46dfe1a` | first-party rebuild | 642/650 (98.77%) |
-| [l1/book best price of both sides, iterator stepped in place (0x50eaf10)](../research/work-items/RE-006-node115-orderbook-best-prices/README.md) | `0x50eaf10..0x50eb19a` | first-party rebuild | 644/650 (99.08%) |
-| [l1/book best price of both sides, iterator stepped in place (0x50eb1a0)](../research/work-items/RE-006-node115-orderbook-best-prices/README.md) | `0x50eb1a0..0x50eb42a` | first-party rebuild | 645/650 (99.23%) |
-| [l1/book best price of both sides, through SmallMap::first (0x22f6600)](../research/work-items/RE-006-node115-orderbook-best-prices/README.md) | `0x22f6600..0x22f6858` | first-party rebuild | 594/600 (99.00%) |
-| [l1/book best price of both sides, through SmallMap::first (0x22f6af0)](../research/work-items/RE-006-node115-orderbook-best-prices/README.md) | `0x22f6af0..0x22f6d48` | first-party rebuild | 594/600 (99.00%) |
-| [l1/book best price of both sides, through SmallMap::first (0x46df360)](../research/work-items/RE-006-node115-orderbook-best-prices/README.md) | `0x46df360..0x46df5b8` | first-party rebuild | 592/600 (98.67%) |
-| [l1/book best price of both sides, through SmallMap::first (0x46df5c0)](../research/work-items/RE-006-node115-orderbook-best-prices/README.md) | `0x46df5c0..0x46df818` | first-party rebuild | 592/600 (98.67%) |
-| [l1/book best price of both sides, through SmallMap::first (0x50eb430)](../research/work-items/RE-006-node115-orderbook-best-prices/README.md) | `0x50eb430..0x50eb688` | first-party rebuild | 594/600 (99.00%) |
-| [l1/book best price of both sides, through SmallMap::first (0x50eb690)](../research/work-items/RE-006-node115-orderbook-best-prices/README.md) | `0x50eb690..0x50eb8e8` | first-party rebuild | 594/600 (99.00%) |
+| [l1/book best price of both sides, iterator stepped in place (0x22f6370)](../research/work-items/RE-006-best-price-22f6370/README.md) | `0x22f6370..0x22f65fa` | first-party rebuild | 650/650 (100.00%) |
+| [l1/book best price of both sides, iterator stepped in place (0x22f6860)](../research/work-items/RE-006-best-price-22f6370/README.md) | `0x22f6860..0x22f6aea` | first-party rebuild | 650/650 (100.00%) |
+| [l1/book best price of both sides, iterator stepped in place (0x46df820)](../research/work-items/RE-006-best-price-22f6370/README.md) | `0x46df820..0x46dfaaa` | first-party rebuild | 650/650 (100.00%) |
+| [l1/book best price of both sides, iterator stepped in place (0x46dfb90)](../research/work-items/RE-006-best-price-22f6370/README.md) | `0x46dfb90..0x46dfe1a` | first-party rebuild | 650/650 (100.00%) |
+| [l1/book best price of both sides, iterator stepped in place (0x50eaf10)](../research/work-items/RE-006-best-price-22f6370/README.md) | `0x50eaf10..0x50eb19a` | first-party rebuild | 650/650 (100.00%) |
+| [l1/book best price of both sides, iterator stepped in place (0x50eb1a0)](../research/work-items/RE-006-best-price-22f6370/README.md) | `0x50eb1a0..0x50eb42a` | first-party rebuild | 650/650 (100.00%) |
+| [l1/book best price of both sides, through SmallMap::first (0x22f6600)](../research/work-items/RE-006-best-price-22f6370/README.md) | `0x22f6600..0x22f6858` | first-party rebuild | 600/600 (100.00%) |
+| [l1/book best price of both sides, through SmallMap::first (0x22f6af0)](../research/work-items/RE-006-best-price-22f6370/README.md) | `0x22f6af0..0x22f6d48` | first-party rebuild | 600/600 (100.00%) |
+| [l1/book best price of both sides, through SmallMap::first (0x46df360)](../research/work-items/RE-006-best-price-22f6370/README.md) | `0x46df360..0x46df5b8` | first-party rebuild | 600/600 (100.00%) |
+| [l1/book best price of both sides, through SmallMap::first (0x46df5c0)](../research/work-items/RE-006-best-price-22f6370/README.md) | `0x46df5c0..0x46df818` | first-party rebuild | 600/600 (100.00%) |
+| [l1/book best price of both sides, through SmallMap::first (0x50eb430)](../research/work-items/RE-006-best-price-22f6370/README.md) | `0x50eb430..0x50eb688` | first-party rebuild | 600/600 (100.00%) |
+| [l1/book best price of both sides, through SmallMap::first (0x50eb690)](../research/work-items/RE-006-best-price-22f6370/README.md) | `0x50eb690..0x50eb8e8` | first-party rebuild | 600/600 (100.00%) |
 | [<rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>>>::any_inner::<<alt_state_decode::book::TwapTracker<_> as serde_core::de::Deserialize>::deserialize::__Visit (0x1909810)](../research/work-items/RE-008-alt-walked-map-decoders/census.json) | `0x1909810..0x190b2c0` | first-party clean-room rebuild | 6,476/6,832 (94.79%) |
 | [<rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>>>::any_inner::<<alt_state_decode::book::TwapTracker<_> as serde_core::de::Deserialize>::deserialize::__Visit (0x1c0a6c0)](../research/work-items/RE-008-alt-walked-map-decoders/census.json) | `0x1c0a6c0..0x1c0c170` | first-party clean-room rebuild | 6,467/6,832 (94.66%) |
 | [<rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>>>::any_inner::<<alt_state_decode::book::TwapTracker<_> as serde_core::de::Deserialize>::deserialize::__Visit (0x48d49d0)](../research/work-items/RE-008-alt-walked-map-decoders/census.json) | `0x48d49d0..0x48d6480` | first-party clean-room rebuild | 6,474/6,832 (94.76%) |
