@@ -1,0 +1,52 @@
+Linux x86-64 static/offline validation; no captured binary executed.
+Base: 3fa6a135961fe836884a22a9c5c963e15c03d50f
+
+python3 -B research/work-items/RE-012-i11361-main-meta/replay.py
+PASS: target SHA-256, dispatch/response relocations, 17 full FDE decodes and hashes,
+literals, empty-custom-map skip, collateral offsets, built-in limit, and
+zero-bound leverage path. All in-memory corruption controls rejected alterations.
+observations.txt was generated from this exact output.
+
+cargo +1.95.0 test --offline --locked --manifest-path src/info-api/Cargo.toml --no-fail-fast
+PASS: 96 tests, 0 failed; doc-tests 0.
+
+CARGO_BUILD_JOBS=3 CARGO_PROFILE_TEST_DEBUG=0 cargo +1.95.0 test --offline --locked   --manifest-path src/hl-node/Cargo.toml --test meta --test info_state   --test margin_table --test info_request --no-fail-fast
+PASS: 10 tests, 0 failed.
+Base dependency conflict was temporarily aligned (bytes 1.11.1 -> 1.12.2)
+and lock refreshed offline solely to permit this run; both files were restored.
+The unmodified base fails dependency resolution before compiling these tests.
+
+rustfmt +1.95.0 --check was not used as an acceptance signal: the pre-existing
+Info API import ordering differs under this rustfmt invocation. No import-order
+or unrelated formatting change is retained. git diff --check passes.
+
+make verify catalogue-check
+PASS: 39 imported files and pinned repositories; 10,930 evidence manifests and
+80,466 entries; generated catalogue/progress tables match pinned inputs.
+
+make reproduce
+PASS: target and visor hashes/signatures verified; both inventories reproduced.
+
+make catalogue
+PASS: generated README.md, docs/PROGRESS.md, docs/assets/research-progress.svg,
+and research/catalogue/byte-coverage.json. catalogue-check passes afterward.
+
+make test (with the same temporary bytes alignment described above)
+PARTIAL: stopped during script 102/3314 after 101 scripts completed. Script 15,
+test_abci_closure_115.py, had one unrelated failure because
+work/index/node-115-fde.tsv was absent. make index completed, but a direct rerun
+of that script still reported the same absent path. No full-suite pass claimed.
+The three temporary dependency files were restored after the run.
+
+make test (unmodified)
+PARTIAL: timed out during script 27/3314 and reproduced the same script 15
+missing-index failure. It did not reach Rust dependency resolution.
+
+cargo +1.95.0 metadata --offline --manifest-path src/hl-node/Cargo.toml --format-version 1
+EXPECTED BASE FAILURE: bytes 1.11.1 required by
+node115-alt-trading-action-deserialize conflicts with locked bytes 1.12.2.
+No dependency change is retained.
+
+Final-source focused Linux rerun
+PASS: Info API 96 tests, 0 failed; focused hl-node 10 tests, 0 failed.
+The temporary dependency files were restored by the shell trap.

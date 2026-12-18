@@ -1,0 +1,359 @@
+=== ticks ===
+warning: unexpected `cfg` condition value: `mipsel`
+  --> /workspace/workers/assets-b/src/node115-risk-spot-keyed-refresh/vendor/tikv-jemallocator-0.6.0/src/lib.rs:48:5
+   |
+48 |     target_arch = "mipsel",
+   |     ^^^^^^^^^^^^^^--------
+   |                   |
+   |                   help: there is a expected value with a similar name: `"mips64"`
+   |
+   = note: expected values for `target_arch` are: `aarch64`, `amdgpu`, `arm`, `arm64ec`, `avr`, `bpf`, `csky`, `hexagon`, `loongarch32`, `loongarch64`, `m68k`, `mips`, `mips32r6`, `mips64`, `mips64r6`, `msp430`, `nvptx64`, `powerpc`, `powerpc64`, `riscv32`, `riscv64`, `s390x`, `sparc`, `sparc64`, `wasm32`, `wasm64`, `x86`, `x86_64`, and `xtensa`
+   = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+   = note: `#[warn(unexpected_cfgs)]` on by default
+
+warning: unexpected `cfg` condition value: `powerpc64le`
+  --> /workspace/workers/assets-b/src/node115-risk-spot-keyed-refresh/vendor/tikv-jemallocator-0.6.0/src/lib.rs:57:5
+   |
+57 |     target_arch = "powerpc64le",
+   |     ^^^^^^^^^^^^^^-------------
+   |                   |
+   |                   help: there is a expected value with a similar name: `"powerpc64"`
+   |
+   = note: expected values for `target_arch` are: `aarch64`, `amdgpu`, `arm`, `arm64ec`, `avr`, `bpf`, `csky`, `hexagon`, `loongarch32`, `loongarch64`, `m68k`, `mips`, `mips32r6`, `mips64`, `mips64r6`, `msp430`, `nvptx64`, `powerpc`, `powerpc64`, `riscv32`, `riscv64`, `s390x`, `sparc`, `sparc64`, `wasm32`, `wasm64`, `x86`, `x86_64`, and `xtensa`
+   = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+warning: `tikv-jemallocator` (lib) generated 2 warnings
+    Finished `release` profile [optimized] target(s) in 0.64s
+live {'perp_relative': 'equal outside disp32', 'spot_relative': 'equal outside disp32', 'perp_divisor': 'equal outside disp32', 'spot_divisor': 'equal outside disp32', 'round': 'equal outside disp32'}
+RE-004-i3908-b-ticks a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+perp_relative equal outside disp32 282 (321, 321)
+spot_relative equal outside disp32 282 (321, 321)
+perp_divisor equal outside disp32 495 (507, 507)
+spot_divisor equal outside disp32 651 (672, 672)
+round equal outside disp32 106 (113, 113)
+Code comparisons only. Fixed-step implementation and panic Locations differ.
+test_altered_round_literal (tests.test_assets_b_ticks_115.UpperTicks.test_altered_round_literal) ... ok
+test_displacements_opcodes_and_extent (tests.test_assets_b_ticks_115.UpperTicks.test_displacements_opcodes_and_extent) ... ok
+test_fixed_tick_slot_cannot_call_unwrap (tests.test_assets_b_ticks_115.UpperTicks.test_fixed_tick_slot_cannot_call_unwrap) ... ok
+test_local_dependency_lock (tests.test_assets_b_ticks_115.UpperTicks.test_local_dependency_lock) ... ok
+test_static_replay (tests.test_assets_b_ticks_115.UpperTicks.test_static_replay) ... ok
+test_wrong_divisor (tests.test_assets_b_ticks_115.UpperTicks.test_wrong_divisor) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 6.482s
+
+OK
+RE-004-i3908-b-ticks a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+perp_relative equal outside disp32 282 (321, 321)
+spot_relative equal outside disp32 282 (321, 321)
+perp_divisor equal outside disp32 495 (507, 507)
+spot_divisor equal outside disp32 651 (672, 672)
+round equal outside disp32 106 (113, 113)
+Code comparisons only. Fixed-step implementation and panic Locations differ.
+
+=== targeted ===
+
+[1/3] test_assets_b_activation_115.py
+test_caller_retargeting (test_assets_b_activation_115.UpperActivation.test_caller_retargeting) ... ok
+test_complete_fdes_and_registry (test_assets_b_activation_115.UpperActivation.test_complete_fdes_and_registry) ... ok
+test_distinct_layouts_cannot_be_substituted (test_assets_b_activation_115.UpperActivation.test_distinct_layouts_cannot_be_substituted) ... ok
+test_no_mask_or_prefix_credit (test_assets_b_activation_115.UpperActivation.test_no_mask_or_prefix_credit) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.580s
+
+OK
+RE-004-i3908-b-activation a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 two FDEs, 200/200 raw equal, zero masks
+
+[2/3] test_assets_b_notional_115.py
+test_changed_literal (test_assets_b_notional_115.UpperNotional.test_changed_literal) ... ok
+test_opcode_and_truncation (test_assets_b_notional_115.UpperNotional.test_opcode_and_truncation) ... ok
+test_uncredited (test_assets_b_notional_115.UpperNotional.test_uncredited) ... ok
+test_wrong_got_operand (test_assets_b_notional_115.UpperNotional.test_wrong_got_operand) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 1.291s
+
+OK
+RE-004-i3908-b-notional a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 raw 208 / 223, 40 literal bytes equal
+Uncredited. Unresolved: cap allow-list predicate, cap table resolution, cap panic Location
+
+[3/3] test_assets_b_ticks_115.py
+test_altered_round_literal (test_assets_b_ticks_115.UpperTicks.test_altered_round_literal) ... ok
+test_displacements_opcodes_and_extent (test_assets_b_ticks_115.UpperTicks.test_displacements_opcodes_and_extent) ... ok
+test_fixed_tick_slot_cannot_call_unwrap (test_assets_b_ticks_115.UpperTicks.test_fixed_tick_slot_cannot_call_unwrap) ... ok
+test_local_dependency_lock (test_assets_b_ticks_115.UpperTicks.test_local_dependency_lock) ... ok
+test_static_replay (test_assets_b_ticks_115.UpperTicks.test_static_replay) ... ok
+test_wrong_divisor (test_assets_b_ticks_115.UpperTicks.test_wrong_divisor) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 2.007s
+
+OK
+RE-004-i3908-b-ticks a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+perp_relative equal outside disp32 282 (321, 321)
+spot_relative equal outside disp32 282 (321, 321)
+perp_divisor equal outside disp32 495 (507, 507)
+spot_divisor equal outside disp32 651 (672, 672)
+round equal outside disp32 106 (113, 113)
+Code comparisons only. Fixed-step implementation and panic Locations differ.
+
+Isolated unittest discovery: 3 files attempted; 0 failed.
+
+=== rust ===
+warning: the `#![no_std]` attribute can only be used at the crate root
+ --> tests/../../node115-sub256-borrow/lib.rs:1:1
+  |
+1 | #![no_std]
+  | ^^^^^^^^^^
+  |
+  = note: `#[warn(unused_attributes)]` (part of `#[warn(unused)]`) on by default
+
+warning: the `#![no_std]` attribute can only be used at the crate root
+ --> tests/../../node115-mixed-tuple-threshold/lib.rs:1:1
+  |
+1 | #![no_std]
+  | ^^^^^^^^^^
+
+warning: `node115-assets` (test "behavior_differential_115") generated 2 warnings
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.04s
+     Running unittests src/lib.rs (work/activation-build/debug/deps/node115_assets-b701ef3c186833f3)
+
+running 2 tests
+test meta::fixed_tick::tests::reject_corrupted_callee_result ... ok
+test meta::token_hash::tests::frozen_original_return_words ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/adversarial_115.rs (work/activation-build/debug/deps/adversarial_115-8928a172194cc1ef)
+
+running 6 tests
+test builtin_margin_table_limit_is_strictly_below_50 ... ok
+test pdi_namespace_and_side_signed_price_key ... ok
+test deployer_fee_share_legacy_mainnet_vs_general_transitions ... ok
+test qtys_overflow_sinks_and_clamped_f64_scaling ... ok
+test spot_token_wei_per_sz_and_checked_sz_to_wei_boundaries ... ok
+test decimal96_normalize_zero_coeff_zero_scale_and_flag_masking ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/behavior_differential_115.rs (work/activation-build/debug/deps/behavior_differential_115-800c33ade9e306eb)
+
+running 5 tests
+test sub256_borrow_crate::tests::zero_minus_one_wraps_and_reports_borrow ... ok
+test fixed_point_quantity_bounds_and_overflow_sink_match_node115_rules ... ok
+test matches_all_243_emulated_node115_assets_vectors ... ok
+test sub256_borrow_crate::tests::borrow_propagates_through_maximal_right_limbs ... ok
+test sub256_borrow_crate::tests::equality_has_zero_result_and_no_borrow ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/exact_float_text.rs (work/activation-build/debug/deps/exact_float_text-641287cf8f98852d)
+
+running 2 tests
+test format_with_a_precision_gives_the_115_exact_text ... ok
+test half_away_from_zero_misses_exactly_the_ties_rounded_down ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/indexed_spot.rs (work/activation-build/debug/deps/indexed_spot-c478df0579a98454)
+
+running 2 tests
+test eighth_group_matches_before_empty_exit_and_later_bad_bucket ... ok
+test pair_before_lookup_before_decimal_validation ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/integration.rs (work/activation-build/debug/deps/integration-52ab429bcb50fd62)
+
+running 9 tests
+test pow10_table_matches_rodata_0x5ed748 ... ok
+test saturating_quantities_report_and_clamp_like_node115 ... ok
+test side_polarity_matches_node115_0x5911890 ... ok
+test pdi_encoding_and_range_match_node115_0x22b3160 ... ok
+test perp_meta_checks_match_node115_0x22e4810 ... ok
+test spot_prices_cover_all_byte_indexed_decimal_divisors ... ok
+test spot_meta_dual_price_matches_node115_0x22f5de0 ... ok
+test wire_qty_and_reexported_microcrates_interoperate ... ok
+test meta_scaling_lookups_deployer_fee_share_and_clamped_f64_match_node115 ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/pdi_range_115.rs (work/activation-build/debug/deps/pdi_range_115-156b918247e4baf1)
+
+running 2 tests
+test rejects_both_native_allocation_size_failures ... ok
+test empty_skips_multiply_and_late_carry_discards_prefix ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/perp_amounts.rs (work/activation-build/debug/deps/perp_amounts-92aef4f14ee23362)
+
+running 3 tests
+test signed_sizes_use_the_full_byte_and_clone_nonempty_names ... ok
+test zero_tolerates_missing_rows_and_wrong_namespace ... ok
+test nonzero_misses_unwind_after_a_successful_clone ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.33s
+
+     Running tests/perp_categories.rs (work/activation-build/debug/deps/perp_categories-9c94b42d54aa01ad)
+
+running 4 tests
+test last_equal_name_survives_the_small_sort_and_unresolved_names_are_empty ... ok
+test independently_projects_each_unresolved_asset_to_an_empty_name ... ok
+test resolves_and_sorts_categories_across_dexs ... ok
+test supplies_an_empty_projection_and_bounds_large_sort_ties ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/perp_grid.rs (work/activation-build/debug/deps/perp_grid-1a0ea3949604e1f6)
+
+running 1 test
+test wire_conversion_preserves_rejection_order ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/perp_name_lookup.rs (work/activation-build/debug/deps/perp_name_lookup-f081f45cf6bbb741)
+
+running 3 tests
+test integrated_lookup_matches_the_retained_node115_results ... ok
+test resolve_exchange_name_in_its_ordered_namespace ... ok
+test checked_index_follows_the_rows_actually_scanned ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/perp_notional.rs (work/activation-build/debug/deps/perp_notional-3119825bdd4ab04d)
+
+running 2 tests
+test only_first_product_short_circuits_the_lookup ... ok
+test trigger_alignment_precedes_zero_size_and_bid_raises_only_effective_price ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/perp_size.rs (work/activation-build/debug/deps/perp_size-784a8e4ab12a1822)
+
+running 3 tests
+test only_zero_bypasses_namespace_and_row_checks ... ok
+test unsigned_rounding_at_halfway_and_across_the_u64_ceiling ... ok
+test size_indexes_the_full_byte_while_price_checks_six_minus_decimals ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/perp_tier.rs (work/activation-build/debug/deps/perp_tier-5aeaa84fbb8ad705)
+
+running 2 tests
+test truncated_id_column_only_matters_when_tier_is_read ... ok
+test selector_trigger_exposure_and_limit_precedence ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/relative.rs (work/activation-build/debug/deps/relative-cd5f0ecbf8359ea8)
+
+running 5 tests
+test nonfinite_floor_and_saturated_tick_product ... ok
+test perp_validation_is_required_even_for_zero ... ok
+test advance_always_adds_one_tick_even_on_exact_multiples ... ok
+test exponent_overflow_keeps_significant_digit_scale ... ok
+test override_uses_base_before_either_token_lookup ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/upper_activation.rs (work/activation-build/debug/deps/upper_activation-7f12df500616520e)
+
+running 2 tests
+test activation_layouts ... ok
+test sealed_activation_cases ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.28s
+
+     Running tests/upper_notional.rs (work/activation-build/debug/deps/upper_notional-f0ca2d656f96d0e9)
+
+running 3 tests
+test exposure_boundary_precedes_lookup ... ok
+test projected_abi ... ok
+test tier_limit_and_overflow ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/upper_ticks.rs (work/activation-build/debug/deps/upper_ticks-9114c7190294a193)
+
+running 6 tests
+test fields_used_by_upper_fdes ... ok
+test shift_before_division_and_direction ... ok
+test power_boundaries ... ok
+test reject_missing_perp ... ok
+test checked_subtraction ... ok
+test fixed_precedes_token_read ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.43s
+
+   Doc-tests node115_assets
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+=== release ===
+    Finished `release` profile [optimized] target(s) in 0.03s
+     Running tests/upper_ticks.rs (work/activation-build/release/deps/upper_ticks-ba1b82d7aecdc5ab)
+
+running 6 tests
+test shift_before_division_and_direction ... ok
+test fields_used_by_upper_fdes ... ok
+test power_boundaries ... ok
+test reject_missing_perp ... ok
+test fixed_precedes_token_read ... ok
+test checked_subtraction ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+
+=== overlaps ===
+
+=== test ===
+python3 tools/run_tests.py
+
+[1/3420] test_abci_alt_decode_elem_slice_drop_115.py
+test_body_bindings_census_controls_and_registry (test_abci_alt_decode_elem_slice_drop_115.AbciAltDecodeElemSliceDrop115.test_body_bindings_census_controls_and_registry) ... ok
+
+----------------------------------------------------------------------
+Ran 1 test in 5.563s
+
+OK
+
+[2/3420] test_abci_apply_block_guards_115.py
+test_all_four_negative_controls_are_rejected (test_abci_apply_block_guards_115.AbciApplyBlockGuards115Tests.test_all_four_negative_controls_are_rejected) ... ok
+test_committed_records_verify_against_node115 (test_abci_apply_block_guards_115.AbciApplyBlockGuards115Tests.test_committed_records_verify_against_node115) ... ok
+test_records_match_deterministic_builder (test_abci_apply_block_guards_115.AbciApplyBlockGuards115Tests.test_records_match_deterministic_builder) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.999s
+
+OK
+
+[3/3420] test_abci_atomic_ptc_rmp_serialize_115.py
+test_bodies_bindings_census_controls_and_registry (test_abci_atomic_ptc_rmp_serialize_115.AbciAtomicPtcRmpSerialize115.test_bodies_bindings_census_controls_and_registry) ... ok
+
+----------------------------------------------------------------------
+Ran 1 test in 3.545s
+
+OK
+
+[4/3420] test_abci_batch_fold_115.py
+test_body_matches_target_and_rejects_corruption (test_abci_batch_fold_115.AbciBatchFold115.test_body_matches_target_and_rejects_corruption) ... ok
+test_called_once_by_the_compact_runner (test_abci_batch_fold_115.AbciBatchFold115.test_called_once_by_the_compact_runner) ... ok
+test_controls_are_rejected (test_abci_batch_fold_115.AbciBatchFold115.test_controls_are_rejected) ... ok
+test_every_relocation_destination (test_abci_batch_fold_115.AbciBatchFold115.test_every_relocation_destination) ... ok
+test_probe_sources_are_the_recorded_ones (test_abci_batch_fold_115.AbciBatchFold115.test_probe_sources_are_the_recorded_ones) ... ok
+test_window_is_disjoint_and_first_party (test_abci_batch_fold_115.AbciBatchFold115.test_window_is_disjoint_and_first_party) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 4.121s
+
+OK
+
+[5/3420] test_abci_batch_placement_115.py
+
+Interrupted; unittest inventory is incomplete.
+make: *** [Makefile:16: test] Error 130

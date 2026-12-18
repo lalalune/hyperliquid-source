@@ -1,0 +1,189 @@
+{
+  "work_item": "RE-006-node115-orderbook-p03-event-wrapper",
+  "issue": 3915,
+  "component": "orderbook",
+  "compiler": "rustc 1.95.0 (59807616e 2026-04-14)",
+  "target_binary": {
+    "path": "artifacts/node/115/hl-node",
+    "size": 105896032,
+    "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
+  },
+  "bodies_sha256": "607a3c5378f7122b3b5cb21c3ff65c183e42ab3e71c1722d2a7ef11cfb597ea7",
+  "bodies_bytes": 904,
+  "records": [
+    {
+      "id": "node115-fp-orderbook-event-wrapper-st-5af1de0",
+      "label": "l1 books (owner inferred: GOT level lookup 0x3c11570 from l1/src/books.rs, neighbours) action wrapper: level = lookup(&state+0x80, action+0x38, &state+0x4648), empty Vec of 0x2c8-byte events, shared callee 0x5a1d7d0(&state+0x4858, context with the moved 0x58-byte action, level, &state+0x80, state, &events, state+0x4540 word, 20-byte user), then a per-layout event applier takes the events and the state; returns the callee Result (0x5af1de0)",
+      "component": "orderbook",
+      "target": "node115",
+      "start": 95362528,
+      "end": 95362980,
+      "start_hex": "0x5af1de0",
+      "end_hex": "0x5af1fa4",
+      "bytes": 452,
+      "unit": "main",
+      "instance": "St",
+      "compiled_symbol": "_ZN16ob_event_wrapper2St3run",
+      "source_offset": 0,
+      "source_body_sha256": "36aeec5d3d21eb73328cd10ce634c73f8ea205a124123fe0b6d7dbc3419eb7c0",
+      "target_body_sha256": "bbd2058e3aefbce8de3ce9150d6e1179df96005876a2192e66a8d73742835c08",
+      "raw_equal": false,
+      "raw_equal_bytes": 424,
+      "relocation_bytes": 36,
+      "non_relocation_bytes": 416,
+      "equal_non_relocation_bytes": 416,
+      "relocation_qualified": true,
+      "relocations": [
+        {
+          "offset": 51,
+          "width": 4,
+          "type": 9,
+          "addend": -4
+        },
+        {
+          "offset": 236,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 269,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 400,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 415,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 423,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 429,
+          "width": 4,
+          "type": 9,
+          "addend": -4
+        },
+        {
+          "offset": 440,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 448,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        }
+      ],
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Exact node #115 .text FDE matched by rustc 1.95.0 cargo release (opt-level=3, overflow-checks, 16 CGUs, ThinLTO, jemalloc global allocator) first-party rebuild (one wrapper body written out for two state layouts)"
+    },
+    {
+      "id": "node115-fp-orderbook-event-wrapper-st2-5af1fb0",
+      "label": "l1 books (owner inferred: GOT level lookup 0x3c11570 from l1/src/books.rs, neighbours) action wrapper: level = lookup(&state+0x80, action+0x38, &state+0x3ad8), empty Vec of 0x2c8-byte events, shared callee 0x5a1d7d0(&state+0x3ce8, context with the moved 0x58-byte action, level, &state+0x80, state, &events, state+0x39d0 word, 20-byte user), then a per-layout event applier takes the events and the state; returns the callee Result (0x5af1fb0)",
+      "component": "orderbook",
+      "target": "node115",
+      "start": 95362992,
+      "end": 95363444,
+      "start_hex": "0x5af1fb0",
+      "end_hex": "0x5af2174",
+      "bytes": 452,
+      "unit": "main",
+      "instance": "St2",
+      "compiled_symbol": "_ZN16ob_event_wrapper3St23run",
+      "source_offset": 452,
+      "source_body_sha256": "d9dbc0bd8e1a82674c9087284812cc662f64628c080a22623c92183593c0710d",
+      "target_body_sha256": "26ca34e1826786cfa97574c64f2feb020bfbb34b637280d6eda87ff9c72aec76",
+      "raw_equal": false,
+      "raw_equal_bytes": 423,
+      "relocation_bytes": 36,
+      "non_relocation_bytes": 416,
+      "equal_non_relocation_bytes": 416,
+      "relocation_qualified": true,
+      "relocations": [
+        {
+          "offset": 51,
+          "width": 4,
+          "type": 9,
+          "addend": -4
+        },
+        {
+          "offset": 236,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 269,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 400,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 415,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 423,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 429,
+          "width": 4,
+          "type": 9,
+          "addend": -4
+        },
+        {
+          "offset": 440,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 448,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        }
+      ],
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Exact node #115 .text FDE matched by rustc 1.95.0 cargo release (opt-level=3, overflow-checks, 16 CGUs, ThinLTO, jemalloc global allocator) first-party rebuild (one wrapper body written out for two state layouts)"
+    }
+  ],
+  "summary": {
+    "window_count": 2,
+    "first_party_windows": 2,
+    "first_party_bytes": 904,
+    "dependency_windows": 0,
+    "dependency_bytes": 0,
+    "raw_equal_windows": 0,
+    "total_bytes": 904,
+    "raw_equal_bytes": 847,
+    "relocation_bytes": 72,
+    "non_relocation_bytes": 832
+  }
+}

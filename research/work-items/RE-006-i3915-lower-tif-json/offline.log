@@ -1,0 +1,34 @@
+rustc 1.95.0 (59807616e 2026-04-14) node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+   Compiling lower-tif-json v0.1.0 (/workspace/workers/orderbook-3915-a/research/work-items/RE-006-i3915-lower-tif-json)
+    Finished `release` profile [optimized] target(s) in 0.10s
+   Compiling lower-tif-json v0.1.0 (/workspace/workers/orderbook-3915-a/research/work-items/RE-006-i3915-lower-tif-json)
+    Finished `release` profile [optimized] target(s) in 0.09s
+Overlap check: 1 own window(s), zero competing intervals
++0x29 jump-table -> 0x5f004c
++0x39 Alo -> 0x5f145e
++0x42 LiquidationMarket -> 0x5f1475
++0x50 Gtc -> 0x5f1464
++0x59 FrontendMarket -> 0x5f1467
++0x67 Ioc -> 0x5f1461
++0x74 ob_tif_escape -> 0x25bf330
++0xad ob_tif_reserve -> 0x231e050
++0xd0 ob_tif_reserve -> 0x231e050
+Full FDE: 218 bytes; raw 182/218; outside nine RELAs 182/182; 53 corruption controls rejected
+Two clean offline locked builds agree. No address placement or captured execution.
+Overlap check: 1 own window(s), zero competing intervals
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.00s
+     Running unittests lib.rs (work/orderbook-3915-a/tests/debug/deps/lower_tif_json-793fc3274a0282a8)
+
+running 3 tests
+test tests::concatenation_retains_existing_bytes ... ok
+test tests::helper_escapes_controls_and_preserves_utf8 ... ok
+test tests::every_variant_across_capacity_boundaries ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests lower_tif_json
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+

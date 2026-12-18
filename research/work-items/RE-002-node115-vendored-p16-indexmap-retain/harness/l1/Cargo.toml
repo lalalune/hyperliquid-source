@@ -1,0 +1,10 @@
+[package]
+name = "hl_l1s_agerase_l1"
+version = "0.0.0"
+edition = "2021"
+license = "MIT"
+
+[dependencies]
+indexmap = "=2.10.0"
+chrono = { path = "../../../../../src/node115-base/vendor/chrono-0.4.38", default-features = false, features = ["std"] }
+hl_l1s_agerase_util = { path = "../util" }

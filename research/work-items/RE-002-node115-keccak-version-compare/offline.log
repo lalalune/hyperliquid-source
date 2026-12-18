@@ -1,0 +1,14 @@
++ python3 -B research/work-items/RE-002-node115-keccak-version-compare/compare_versions.py --sha3-asm-018 /home/user/.cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/sha3-asm-0.1.8.crate --sha3-asm-019 /home/user/.cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/sha3-asm-0.1.9.crate --keccak-asm-018 /home/user/.cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/keccak-asm-0.1.8.crate --keccak-asm-019 /home/user/.cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/keccak-asm-0.1.9.crate --cc /usr/bin/gcc --ld /usr/bin/ld
+67a848a6862bf18c57ae3f6297156b3f6d6a2f5668a05130deafe1804c39b875  sha3-asm-0.1.8-linked-text.bin
+67a848a6862bf18c57ae3f6297156b3f6d6a2f5668a05130deafe1804c39b875  sha3-asm-0.1.9-linked-text.bin
+e4062d27e49607d67b9ea44e3d7e5c732c23463bfaeafdad04153c6f8e700218  comparison.json
++ python3 -m unittest tests.test_node115_keccak_version_compare -v
+test_all_four_function_windows_match_both_builds (tests.test_node115_keccak_version_compare.KeccakVersionCompareTest.test_all_four_function_windows_match_both_builds) ... ok
+test_corruption_controls_are_non_vacuous_for_both_versions (tests.test_node115_keccak_version_compare.KeccakVersionCompareTest.test_corruption_controls_are_non_vacuous_for_both_versions) ... ok
+test_target_and_complete_linked_sections (tests.test_node115_keccak_version_compare.KeccakVersionCompareTest.test_target_and_complete_linked_sections) ... ok
+test_version_result_is_limited_to_indistinguishable_native_bytes (tests.test_node115_keccak_version_compare.KeccakVersionCompareTest.test_version_result_is_limited_to_indistinguishable_native_bytes) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.115s
+
+OK

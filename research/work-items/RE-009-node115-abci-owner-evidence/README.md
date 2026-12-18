@@ -42,6 +42,21 @@ node-runtime owns both, abci is a user.
 * Inference: they are two copies of the async main body of hl_node.rs, polled by the tokio runtime. The state.rs lines
   are a restore step inlined into it. The evidence.tsv rows keep their class "several-components".
 
+End-of-block root pair
+----------------------
+
+0x5a07ec0 and 0x5a08720 (2,140 B each, the root at end of block in issue 3923) have owner "unknown" in
+RE-001-node115-function-owners: their first-party Locations are one in l1/src/abci/engine.rs and one in
+l1/src/exchange/exchange.rs. Decision: abci owns both.
+
+* Observation (`detail.py --users`, end of offline.log): engine.rs 316:46 is referenced by these two functions only.
+  exchange.rs 607:17 is referenced by 11 functions, among them 0x54897e0, 0x5443930 and 0x59ec200, so it is a shared
+  helper inlined into many bodies. The callers are the apply_block bodies 0x5a04e40 and 0x5a06600 (engine.rs 168 to 171),
+  0x5a08f80 and 0x5a6bfb0 (node.rs). The first-party callees are registered abci windows: state_save_and_link,
+  the ABCI hash writer bridges and the visor state write.
+* Inference: the body is engine.rs code with an inlined exchange.rs helper. This is a Location and caller rule, not a
+  source match; the functions stay uncompared.
+
 How far to trust the owner column
 ---------------------------------
 
@@ -63,6 +78,7 @@ Reproduce from the repository root
 
     python3 -B research/work-items/RE-009-node115-abci-owner-evidence/evidence.py
     python3 -B research/work-items/RE-009-node115-abci-owner-evidence/detail.py 0x2ae41e0 0x2cde430
+    python3 -B research/work-items/RE-009-node115-abci-owner-evidence/detail.py --users 0x5a07ec0 0x5a08720
     python3 tools/run_tests.py --only tests/test_abci_owner_evidence_115.py
 
 The script recomputes every column except listed_by from the binary and research/components.json. The list itself is a

@@ -1,0 +1,29 @@
+$ bash research/work-items/RE-002-node115-alert-entry/build.sh <scratch>/alert-entry-A
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+    Finished `release` profile [optimized] target(s) in 24.15s
+$ bash research/work-items/RE-002-node115-alert-entry/build.sh <scratch>/alert-entry-B
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+    Finished `release` profile [optimized] target(s) in 22.77s
+$ python3 research/work-items/RE-002-node115-alert-entry/census.py --write <scratch>/alert-entry-A <scratch>/alert-entry-B
+2 identical builds
+verified {"fdes": 1, "bytes": 807, "raw_equal_bytes": 799}
+
+$ rel32/disp32 scan of .text for references to 0x1554dc0, 0x1556cb0 and GOT slot 0x64e1138 (scratch scanner, every byte offset)
+0x1554dc0 ref at 0x150a209 in fn 0x1509b70 4485 opbyte 0xe8
+0x64e1138 ref at 0x15550db in fn 0x1554dc0 807 opbyte 0x15
+$ readelf -rW hl-node | grep GOT slot
+00000000064e1138  0000000000000008 R_X86_64_RELATIVE                         1556cb0
+$ masked comparison of a single bin-crate (PIE) probe of the same source, 16 CGUs (negative result)
+rustc_entry 801 B vs 0x1554dc0: 786/807 masked-equal; rustc_entry 806 B vs 0x1554dc0: 794/807 masked-equal
