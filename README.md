@@ -49,7 +49,7 @@ Byte figures include open-source dependency windows; see the generated tables be
 | Measure | Done | Share |
 | --- | ---: | ---: |
 | Milestones with complete evidence | 31 of 102 | **30%** |
-| Node code matched | 18.0 of 24.2 MB | **75%** |
+| Node code matched | 18.1 of 24.2 MB | **75%** |
 | All code matched, including libraries | 65.3 of 83.7 MB | 78% |
 | Modules that build | 23 of 23 | 100% |
 | Modules finished | 1 of 23 | 4% |
@@ -68,7 +68,7 @@ masking linked addresses. Another 12.2 MB is not yet assigned to a module or a m
 | [Staking and validator lifecycle](docs/COMPONENTS.md#staking) | **83%** | 726 of 764 | 1,109 KB |
 | [Fees and volume](docs/COMPONENTS.md#fees) | **82%** | 375 of 404 | 434 KB |
 | [Action wire and signing](docs/COMPONENTS.md#action-wire) | **82%** | 3,942 of 4,337 | 4,505 KB |
-| [Assets and fixed-point quantities](docs/COMPONENTS.md#assets) | **82%** | 701 of 767 | 757 KB |
+| [Assets and fixed-point quantities](docs/COMPONENTS.md#assets) | **82%** | 702 of 768 | 758 KB |
 | [Vaults and subaccounts](docs/COMPONENTS.md#vaults) | **81%** | 259 of 289 | 373 KB |
 | [Action dispatch and handlers](docs/COMPONENTS.md#action-dispatch) | **80%** | 628 of 690 | 798 KB |
 | [HyperEVM execution](docs/COMPONENTS.md#evm) | **80%** | 501 of 559 | 1,099 KB |
@@ -84,7 +84,7 @@ masking linked addresses. Another 12.2 MB is not yet assigned to a module or a m
 | [EVM JSON-RPC](docs/COMPONENTS.md#evm-rpc) | **63%** | 145 of 165 | 260 KB |
 | [Info API](docs/COMPONENTS.md#info-api) | **43%** | 520 of 660 | 510 KB |
 | [Consensus](docs/COMPONENTS.md#consensus) | **42%** | 662 of 780 | 629 KB |
-| [Exchange orchestration](docs/COMPONENTS.md#exchange) | **41%** | 709 of 1,048 | 2,298 KB |
+| [Exchange orchestration](docs/COMPONENTS.md#exchange) | **41%** | 710 of 1,049 | 2,300 KB |
 | [Node runtime and gossip](docs/COMPONENTS.md#node-runtime) | **32%** | 735 of 1,011 | 1,330 KB |
 
 These percentages measure matching code, not tested behavior. Totals can change as functions are assigned.

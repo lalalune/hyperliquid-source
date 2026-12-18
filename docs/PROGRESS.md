@@ -17,10 +17,10 @@ Full-scope acceptance reviewed on **2026-12-17**.
 | [Block execution and state](COMPONENTS.md#abci) | 3/4 | 75% | 772,916 | 2,119 |
 | [Action wire and signing](COMPONENTS.md#action-wire) | 3/4 | 75% | 3,694,114 | 3,942 |
 | [Action dispatch and handlers](COMPONENTS.md#action-dispatch) | 3/4 | 75% | 640,569 | 628 |
-| [Exchange orchestration](COMPONENTS.md#exchange) | 3/4 | 75% | 940,271 | 709 |
+| [Exchange orchestration](COMPONENTS.md#exchange) | 3/4 | 75% | 942,575 | 710 |
 | [Order books and matching](COMPONENTS.md#orderbook) | 3/4 | 75% | 1,225,447 | 1,115 |
 | [Clearinghouses and risk](COMPONENTS.md#risk) | 3/4 | 75% | 475,623 | 861 |
-| [Assets and fixed-point quantities](COMPONENTS.md#assets) | 3/4 | 75% | 618,196 | 701 |
+| [Assets and fixed-point quantities](COMPONENTS.md#assets) | 3/4 | 75% | 619,002 | 702 |
 | [Fees and volume](COMPONENTS.md#fees) | 3/4 | 75% | 356,503 | 375 |
 | [Vaults and subaccounts](COMPONENTS.md#vaults) | 3/4 | 75% | 302,176 | 259 |
 | [Bridge and withdrawals](COMPONENTS.md#bridge) | 3/4 | 75% | 290,163 | 335 |
@@ -34,7 +34,7 @@ Full-scope acceptance reviewed on **2026-12-17**.
 
 Accepted full-scope gates: **70/92**.
 
-**381 active Rust implementation areas · 380 top-level Cargo manifests · 10939 #115 research work items.**
+**381 active Rust implementation areas · 380 top-level Cargo manifests · 10940 #115 research work items.**
 
 These inventory counts describe available work, not completed components.
 
@@ -48,18 +48,18 @@ These inventory counts describe available work, not completed components.
 | Components fully built | 23/23 | 100.00% |
 | Components with full behavioral validation | 23/23 | 100.00% |
 | Components with full code/data identity | 1/23 | 4.35% |
-| Target .text bytes compared | 65,418,881/83,719,936 | 78.14015% |
-| Target .text bytes raw-equal | 62,721,369/83,719,936 | 74.91808% |
-| Target .text bytes relocation-qualified | 65,327,053/83,719,936 | 78.03046% |
+| Target .text bytes compared | 65,421,991/83,719,936 | 78.14386% |
+| Target .text bytes raw-equal | 62,724,159/83,719,936 | 74.92141% |
+| Target .text bytes relocation-qualified | 65,330,163/83,719,936 | 78.03418% |
 | Non-.text file-backed bytes compared | 1,896/22,176,096 | 0.00855% |
 | Non-.text file-backed bytes raw-equal | 1,896/22,176,096 | 0.00855% |
-| Whole-ELF bytes compared | 65,420,777/105,896,032 | 61.77831% |
-| Whole-ELF bytes raw-equal | 62,723,265/105,896,032 | 59.23099% |
-| First-party .text bytes compared | 18,051,290/83,719,936 | 21.56152% |
-| Indexed unwind starts with a comparison window at the same address | 123,719/135,313 | 91.43172% |
+| Whole-ELF bytes compared | 65,423,887/105,896,032 | 61.78125% |
+| Whole-ELF bytes raw-equal | 62,726,055/105,896,032 | 59.23362% |
+| First-party .text bytes compared | 18,054,400/83,719,936 | 21.56523% |
+| Indexed unwind starts with a comparison window at the same address | 123,721/135,313 | 91.43320% |
 | Component work areas with registered Rust paths | 23/23 | 100.00% |
 | Active `src/` Rust areas registered in `components.json` | 378/381 | 99.21% |
-| Research work items with top-level `MANIFEST.sha256`/`manifest.sha256` | 10,810/10,939 | 98.82% |
+| Research work items with top-level `MANIFEST.sha256`/`manifest.sha256` | 10,811/10,940 | 98.82% |
 | Tracked research questions with reviewed evidence | 4/5 | 80.00% |
 
 Gate percentages require acceptance of the full component scope.
@@ -129,11 +129,11 @@ Both complete source and target extents are authenticated. These candidates have
 
 ## Full target coverage
 
-Compared .text: 65,418,881/83,719,936 bytes (78.14015%). Raw-equal positions: 62,721,369/83,719,936 (74.91808%). Whole ELF reproduced: no.
+Compared .text: 65,421,991/83,719,936 bytes (78.14386%). Raw-equal positions: 62,724,159/83,719,936 (74.92141%). Whole ELF reproduced: no.
 
 Compared non-.text file-backed data: 1,896/22,176,096 bytes (0.00855%). Raw-equal positions: 1,896/22,176,096 (0.00855%).
 
-Of 135,313 node #115 unwind-index entries, 123,719 start at the address of a compared code window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 19 compared code windows that start elsewhere; their 63,607 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
+Of 135,313 node #115 unwind-index entries, 123,721 start at the address of a compared code window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 19 compared code windows that start elsewhere; their 63,607 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
 | Whole ELF bytes | .text bytes | Other executable bytes | Allocated data/metadata bytes | Zero-fill bytes |
 | ---: | ---: | ---: | ---: | ---: |
@@ -102269,6 +102269,7 @@ Of 135,313 node #115 unwind-index entries, 123,719 start at the address of a com
 | [Spot TWAP trigger removal and empty-account cleanup (0x2d2f510)](../research/work-items/RE-004-node115-spot-trigger-removal/census.json) | `0x2d2f510..0x2d2fa7b` | first-party clean-room rebuild | 1,326/1,387 (95.60%) |
 | [Spot TWAP two-store removal and running-account cleanup (0x2d2d020)](../research/work-items/RE-004-node115-spot-trigger-removal/census.json) | `0x2d2d020..0x2d2d959` | first-party clean-room rebuild | 2,292/2,361 (97.08%) |
 | [Track nonzero size crossing through zero on opposite sides (0x50ebc20)](../research/work-items/RE-004-size-crossing-115/records.json) | `0x50ebc20..0x50ebe32` | first-party clean-room rebuild | 492/530 (92.83%) |
+| [PerpAssetInfo MessagePack visit_seq over copied bytes (0x4814520)](../research/work-items/RE-001-node115-l1-history-asset/assets/comparison.json) | `0x4814520..0x4814846` | first-party clean-room rebuild | 720/806 (89.33%) |
 | [l1/bridge BridgeEvent RMP visit_str (0x2864d00)](../research/work-items/RE-001-i3917-bridge-serde-raw-equal/comparison.json) | `0x2864d00..0x2864e56` | first-party clean-room rebuild | 342/342 (100.00%) |
 | [l1/bridge BridgeEvent RMP visit_str (0x4446560)](../research/work-items/RE-001-i3917-bridge-serde-raw-equal/comparison.json) | `0x4446560..0x44466b6` | first-party clean-room rebuild | 342/342 (100.00%) |
 | [l1/bridge BridgeEvent RMP visit_str (0x5ae4620)](../research/work-items/RE-001-i3917-bridge-serde-raw-equal/comparison.json) | `0x5ae4620..0x5ae4776` | first-party clean-room rebuild | 342/342 (100.00%) |
@@ -104975,6 +104976,7 @@ Of 135,313 node #115 unwind-index entries, 123,719 start at the address of a com
 | [Outcome deployment +0x38 name and namespace check](../research/work-items/RE-010-i3919-exchange-template-guard/census.json) | `0x3675d70..0x3675dca` | Rust 1.95.0 outcome validation probe | 86/90 (95.56%) |
 | [Outcome owned name and description length validation](../research/work-items/RE-010-i3919-exchange-template-guard/census.json) | `0x3675dd0..0x3675e89` | Rust 1.95.0 outcome validation probe | 173/185 (93.51%) |
 | [Outcome token allocation, set insertion and quantity setup](../research/work-items/RE-010-i3919-exchange-outcome-token/census.json) | `0x2c5cce0..0x2c5d0ef` | Rust 1.95.0 independent outcome token probe | 967/1,039 (93.07%) |
+| [SettledOutcomeHistory MessagePack visit_seq over copied bytes (0x1872fd0)](../research/work-items/RE-001-node115-l1-history-asset/exchange/comparison.json) | `0x1872fd0..0x18738d0` | first-party clean-room rebuild | 2,070/2,304 (89.84%) |
 | [l1/fees binary64 descending window scan (0x36e1b10)](../research/work-items/RE-001-node115-first-party-byte-census/census.json) | `0x36e1b10..0x36e1b81` | Rust 1.95.0 first-party fees rebuild with placed references | 113/113 (100.00%) |
 | [l1/fees BaseFeeRates fields (4f) RMP visit_str (0x23c4af0)](../research/work-items/RE-001-node115-first-party-byte-census/census.json) | `0x23c4af0..0x23c4bd2` | first-party clean-room rebuild | 202/226 (89.38%) |
 | [l1/fees BaseFeeRates fields (4f) RMP visit_str (0x36695a0)](../research/work-items/RE-001-node115-first-party-byte-census/census.json) | `0x36695a0..0x3669682` | first-party clean-room rebuild | 202/226 (89.38%) |
