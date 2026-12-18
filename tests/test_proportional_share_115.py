@@ -151,6 +151,24 @@ def test_read_fields_must_be_exact_ints():
                  [(0, 1600), (True, "x")]) == 140
 
 
+def test_entry_must_be_exact_pair():
+    # Unpacking alone would accept a bytes entry as its two byte
+    # values (b"\x00\x08" diff 8) or a dict as its two keys
+    # ({0: .., 800: ..} diff 800), silently inventing qwords the
+    # caller never supplied; a non-iterable crashed TypeError.
+    for entry in (b"\x00\x08", bytearray([0, 8]), {0: "x", 800: "y"},
+                  5, (0, 8, 9), (0,), "ab"):
+        try:
+            share(100, 100, 30, 1, [entry])
+        except ValueError:
+            continue
+        raise AssertionError("no ValueError for entry %r" % (entry,))
+    # Exact list pairs still work, and a malformed entry past
+    # count stays unread.
+    assert share(100, 100, 30, 1, [[0, 1600]]) == 140
+    assert share(100, 100, 30, 1, [(0, 1600), b"\x00\x08"]) == 140
+
+
 def test_packet_records():
     packet = os.path.join(
         os.path.dirname(__file__), "..", "research", "work-items",
