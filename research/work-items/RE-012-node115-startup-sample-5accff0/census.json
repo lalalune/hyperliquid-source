@@ -1,0 +1,723 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "records": [
+    {
+      "start": 95211504,
+      "end": 95211872,
+      "offset": 0,
+      "caller": 93696722,
+      "frame": {
+        "fde": 20639336,
+        "cie": 17028612,
+        "start": 95211504,
+        "end": 95211872,
+        "lsda": 4124868
+      },
+      "target_fde": "400000006818370080e1710470010000044b0204ff420e10420e18420e20410e28470eb00183058c048e038f0202fe0e28410e20420e18420e10420e08410eb001000000",
+      "target_sha256": "8657c4431f5fbac9d43a2fa6e269a5dfbf88e384c8cca837945da93752a73aef",
+      "placed_sha256": "8657c4431f5fbac9d43a2fa6e269a5dfbf88e384c8cca837945da93752a73aef",
+      "source": {
+        "symbol": "_RNvXs_NtNtCslNYArtu3iFV_5alloc3vec21spec_from_iter_nestedINtB6_3VecINtNtCsgEmfK2I1SDS_4core6result6ResultyNtCsfuGZ5bpc3yL_6anyhow5ErrorEEINtB4_18SpecFromIterNestedB13_INtNtNtNtB18_4iter8adapters3map3MapINtNtB2K_4take4TakeINtNtB2K_3rev3RevINtNtNtNtB8_11collections5btree3set8IntoIterNtNtB8_6string6StringEEENCNvNtCs5o8q5Nv5Q8C_4node7startup23replica_cmds_end_height0EE9from_iterB50_",
+        "role": "<Vec<Result<u64, Error>> as SpecFromIterNested<Result<u64, Error>, Map<Take<Rev<IntoIter<String>>>, replica_cmds_end_height::{closure#0}>>>::from_iter",
+        "body": "415741564154534881ec880000004889f34c8b7e40488b46484c39f84c0f42f84c89fe48c1e6044c89f848c1e83c0f95c048b9f8ffffffffffff7f4839ce0f97c108c1740a31ffff15000000000f0b4989fe4885f6741b4989f44889f7ff15000000004885c07512bf080000004c89e6ebd5b8080000004531ff4c893c24488944240848c7442410000000000f1043400f294424700f10030f104b100f1053200f105b300f295c24600f295424500f294c24400f29442430488b542470488b4c24784839d1480f42d14c39fa774631c9488d5424104889442428488954241848894c2420488d7424184889dfe800000000488b442410498946100f100424410f11064c89f04881c4880000005b415c415e415fc34889e7b90800000041b81000000031f6e800000000488b442408488b4c2410eb9b4989c6488d7c2430e800000000eb09ff15000000004989c64889e7e800000000eb0b4989c64889dfe8000000004c89f7e800000000ff1500000000",
+        "relocations": [
+          {
+            "offset": 73,
+            "width": 4,
+            "kind": 9,
+            "addend": -4,
+            "symbol": "_RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error",
+            "role": "handle_error"
+          },
+          {
+            "offset": 95,
+            "width": 4,
+            "kind": 9,
+            "addend": -4,
+            "symbol": "_rjem_malloc",
+            "role": "_rjem_malloc"
+          },
+          {
+            "offset": 237,
+            "width": 4,
+            "kind": 4,
+            "addend": -4,
+            "symbol": "_RINvXs0_NtNtNtCsgEmfK2I1SDS_4core4iter8adapters3mapINtB6_3MapINtNtB8_4take4TakeINtNtB8_3rev3RevINtNtNtNtCslNYArtu3iFV_5alloc11collections5btree3set8IntoIterNtNtB1E_6string6StringEEENCNvNtCs5o8q5Nv5Q8C_4node7startup23replica_cmds_end_height0ENtNtNtBa_6traits8iterator8Iterator4folduNCINvNvB3R_8for_each4callINtNtBc_6result6ResultyNtCsfuGZ5bpc3yL_6anyhow5ErrorENCINvMsj_NtB1E_3vecINtB5U_3VecB4U_E14extend_trustedBN_E0E0EB2Z_",
+            "role": "<Map<Take<Rev<IntoIter<String>>>, replica_cmds_end_height::{closure#0}> as Iterator>::fold::<(), call<Result<u64, Error>, <Vec<Result<u64, Error>>>::extend_trusted<Map<Take<Rev<IntoIter<String>>>, replica_cmds_end_height::{closure#0}>>::{closure#0}>::{closure#0}>"
+          },
+          {
+            "offset": 293,
+            "width": 4,
+            "kind": 4,
+            "addend": -4,
+            "symbol": "_RINvNvMs2_NtCslNYArtu3iFV_5alloc7raw_vecINtB8_11RawVecInnerpE7reserve21do_reserve_and_handleNtNtBa_5alloc6GlobalECs5o8q5Nv5Q8C_4node",
+            "role": "<RawVecInner<_>>::do_reserve_and_handle::<Global>"
+          },
+          {
+            "offset": 318,
+            "width": 4,
+            "kind": 4,
+            "addend": -4,
+            "symbol": "_RNvXsy_NtNtNtCslNYArtu3iFV_5alloc11collections5btree3mapINtB5_8IntoIterNtNtBb_6string6StringNtNtB7_7set_val9SetValZSTENtNtNtCsgEmfK2I1SDS_4core3ops4drop4Drop4dropCs5o8q5Nv5Q8C_4node",
+            "role": "<IntoIter<String, SetValZST> as Drop>::drop"
+          },
+          {
+            "offset": 326,
+            "width": 4,
+            "kind": 9,
+            "addend": -4,
+            "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+            "role": "panic_in_cleanup"
+          },
+          {
+            "offset": 337,
+            "width": 4,
+            "kind": 4,
+            "addend": -4,
+            "symbol": "_RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeINtNtCslNYArtu3iFV_5alloc3vec3VecINtNtB4_6result6ResultyNtCsfuGZ5bpc3yL_6anyhow5ErrorEEECs5o8q5Nv5Q8C_4node.llvm.8200207644222062717",
+            "role": "drop_in_place::<Vec<Result<u64, Error>>>"
+          },
+          {
+            "offset": 350,
+            "width": 4,
+            "kind": 4,
+            "addend": -4,
+            "symbol": "_RNvXsy_NtNtNtCslNYArtu3iFV_5alloc11collections5btree3mapINtB5_8IntoIterNtNtBb_6string6StringNtNtB7_7set_val9SetValZSTENtNtNtCsgEmfK2I1SDS_4core3ops4drop4Drop4dropCs5o8q5Nv5Q8C_4node",
+            "role": "<IntoIter<String, SetValZST> as Drop>::drop"
+          },
+          {
+            "offset": 358,
+            "width": 4,
+            "kind": 4,
+            "addend": -4,
+            "symbol": "_Unwind_Resume",
+            "role": "_Unwind_Resume"
+          },
+          {
+            "offset": 364,
+            "width": 4,
+            "kind": 9,
+            "addend": -4,
+            "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+            "role": "panic_in_cleanup"
+          }
+        ],
+        "fde": "400000007800000000000000700100000400000000420e10420e18420e20410e28470eb00183058c048e038f0202fe0e28410e20420e18420e10420e08410eb001000000",
+        "lsda": "ff9b2901224706d70200e4010dca0200940215b50200b8020ac40201cd0215ea0201e2020e00007f0000000000000000"
+      },
+      "comparison": {
+        "bytes": 368,
+        "raw_equal_bytes": 334,
+        "relocation_bytes": 40,
+        "non_relocation_bytes": 328,
+        "equal_non_relocation_bytes": 328,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          73,
+          74,
+          75,
+          95,
+          96,
+          97,
+          237,
+          238,
+          239,
+          240,
+          293,
+          294,
+          295,
+          296,
+          318,
+          319,
+          320,
+          321,
+          326,
+          327,
+          328,
+          337,
+          338,
+          339,
+          350,
+          351,
+          352,
+          353,
+          358,
+          359,
+          360,
+          364,
+          365,
+          366
+        ],
+        "non_relocation_difference_offsets": []
+      },
+      "destinations": [
+        105772184,
+        105772160,
+        88332976,
+        93731344,
+        86316432,
+        105772224,
+        95582096,
+        86316432,
+        104794704,
+        105772224
+      ]
+    },
+    {
+      "start": 88332976,
+      "end": 88333380,
+      "offset": 368,
+      "caller": 95211740,
+      "frame": {
+        "fde": 20248852,
+        "cie": 17028612,
+        "start": 88332976,
+        "end": 88333380,
+        "lsda": 3835632
+      },
+      "target_fde": "500000001423310094e10e049401000004cb8d05ff410e10420e18420e20420e28420e30410e38440eb00183078c068d058e048f0386020341010e38410e30420e28420e20420e18420e10410e08410eb0010000",
+      "target_sha256": "0a4301439d8bea8c6ee1836cdb5bbc0b05946616d6d311066565c007c0c91218",
+      "placed_sha256": "0a4301439d8bea8c6ee1836cdb5bbc0b05946616d6d311066565c007c0c91218",
+      "source": {
+        "symbol": "_RINvXs0_NtNtNtCsgEmfK2I1SDS_4core4iter8adapters3mapINtB6_3MapINtNtB8_4take4TakeINtNtB8_3rev3RevINtNtNtNtCslNYArtu3iFV_5alloc11collections5btree3set8IntoIterNtNtB1E_6string6StringEEENCNvNtCs5o8q5Nv5Q8C_4node7startup23replica_cmds_end_height0ENtNtNtBa_6traits8iterator8Iterator4folduNCINvNvB3R_8for_each4callINtNtBc_6result6ResultyNtCsfuGZ5bpc3yL_6anyhow5ErrorENCINvMsj_NtB1E_3vecINtB5U_3VecB4U_E14extend_trustedBN_E0E0EB2Z_",
+        "role": "<Map<Take<Rev<IntoIter<String>>>, replica_cmds_end_height::{closure#0}> as Iterator>::fold::<(), call<Result<u64, Error>, <Vec<Result<u64, Error>>>::extend_trusted<Map<Take<Rev<IntoIter<String>>>, replica_cmds_end_height::{closure#0}>>::{closure#0}>::{closure#0}>",
+        "body": "554157415641554154534883ec780f1047400f294424600f10070f104f100f1057200f105f300f295c24500f295424400f294c24300f29442420488b0648890424488b5e0848837c2468000f8483000000488b46104889d948c1e1044c8d34014983c608eb20662e0f1f8400000000004d896ef849892e48ffc34983c61048837c246800744e488d7c2408488d742420e8000000004c8b7c24084c89f848f7d870324c8b642410488b74241848ff4c24684c89e7e8000000004989c54889d54d85ff74ac4c89e74c89fe31d2ff1500000000eb9c488b0424488918488d7c2408488d742420e800000000488b4424084885c07457488d5c24084c8d7424204c8b3d00000000eb1e660f1f8400000000004889df4c89f6e800000000488b4424084885c07426488b4c2418488d0c49488b74c8084885f674d8488d04c84883c008488b780831d241ffd7ebc54883c4785b415c415d415e415f5dc34989c64d85ff74134c89e74c89fe31d2ff1500000000eb034989c6488b0424488918488d7c2420e8000000004c89f7e800000000ff1500000000",
+        "relocations": [
+          {
+            "offset": 145,
+            "width": 4,
+            "kind": 4,
+            "addend": -4,
+            "symbol": "_RNvXsB_NtNtNtCslNYArtu3iFV_5alloc11collections5btree3mapINtB5_8IntoIterNtNtBb_6string6StringNtNtB7_7set_val9SetValZSTENtNtNtNtCsgEmfK2I1SDS_4core4iter6traits12double_ended19DoubleEndedIterator9next_backCs5o8q5Nv5Q8C_4node",
+            "role": "<IntoIter<String, SetValZST> as DoubleEndedIterator>::next_back"
+          },
+          {
+            "offset": 181,
+            "width": 4,
+            "kind": 4,
+            "addend": -4,
+            "symbol": "_RNvNtCs5o8q5Nv5Q8C_4node7startup10end_height",
+            "role": "end_height"
+          },
+          {
+            "offset": 206,
+            "width": 4,
+            "kind": 9,
+            "addend": -4,
+            "symbol": "_rjem_sdallocx",
+            "role": "_rjem_sdallocx"
+          },
+          {
+            "offset": 230,
+            "width": 4,
+            "kind": 4,
+            "addend": -4,
+            "symbol": "_RNvMsz_NtNtNtCslNYArtu3iFV_5alloc11collections5btree3mapINtB5_8IntoIterNtNtBb_6string6StringNtNtB7_7set_val9SetValZSTE10dying_nextCs5o8q5Nv5Q8C_4node.llvm.12748822011719867508",
+            "role": "<IntoIter<String, SetValZST>>::dying_next"
+          },
+          {
+            "offset": 257,
+            "width": 4,
+            "kind": 9,
+            "addend": -4,
+            "symbol": "_rjem_sdallocx",
+            "role": "_rjem_sdallocx"
+          },
+          {
+            "offset": 279,
+            "width": 4,
+            "kind": 4,
+            "addend": -4,
+            "symbol": "_RNvMsz_NtNtNtCslNYArtu3iFV_5alloc11collections5btree3mapINtB5_8IntoIterNtNtBb_6string6StringNtNtB7_7set_val9SetValZSTE10dying_nextCs5o8q5Nv5Q8C_4node.llvm.12748822011719867508",
+            "role": "<IntoIter<String, SetValZST>>::dying_next"
+          },
+          {
+            "offset": 364,
+            "width": 4,
+            "kind": 9,
+            "addend": -4,
+            "symbol": "_rjem_sdallocx",
+            "role": "_rjem_sdallocx"
+          },
+          {
+            "offset": 386,
+            "width": 4,
+            "kind": 4,
+            "addend": -4,
+            "symbol": "_RNvXsy_NtNtNtCslNYArtu3iFV_5alloc11collections5btree3mapINtB5_8IntoIterNtNtBb_6string6StringNtNtB7_7set_val9SetValZSTENtNtNtCsgEmfK2I1SDS_4core3ops4drop4Drop4dropCs5o8q5Nv5Q8C_4node",
+            "role": "<IntoIter<String, SetValZST> as Drop>::drop"
+          },
+          {
+            "offset": 394,
+            "width": 4,
+            "kind": 4,
+            "addend": -4,
+            "symbol": "_Unwind_Resume",
+            "role": "_Unwind_Resume"
+          },
+          {
+            "offset": 400,
+            "width": 4,
+            "kind": 9,
+            "addend": -4,
+            "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+            "role": "panic_in_cleanup"
+          }
+        ],
+        "fde": "540000002400000000000000940100000400000000410e10420e18420e20420e28420e30410e38440eb00183078c068d058e048f0386020341010e38410e30420e28420e20420e18420e10410e08410eb001000000000000",
+        "lsda": "ff9b21011d86010ff20200b10108da0200b901c3010000fc020a8e030186030e00007f0000000000"
+      },
+      "comparison": {
+        "bytes": 404,
+        "raw_equal_bytes": 366,
+        "relocation_bytes": 40,
+        "non_relocation_bytes": 364,
+        "equal_non_relocation_bytes": 364,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          145,
+          146,
+          147,
+          148,
+          181,
+          182,
+          183,
+          206,
+          207,
+          208,
+          209,
+          230,
+          231,
+          232,
+          233,
+          257,
+          258,
+          259,
+          260,
+          279,
+          280,
+          281,
+          282,
+          364,
+          365,
+          366,
+          367,
+          386,
+          387,
+          388,
+          389,
+          394,
+          395,
+          396,
+          400,
+          401,
+          402,
+          403
+        ],
+        "non_relocation_difference_offsets": []
+      },
+      "destinations": [
+        85273856,
+        93697312,
+        105772192,
+        85847296,
+        105772192,
+        85847296,
+        105772192,
+        86316432,
+        104794704,
+        105772224
+      ]
+    }
+  ],
+  "controls": [
+    [
+      {
+        "symbol": "_RNvXs_NtNtCslNYArtu3iFV_5alloc3vec21spec_from_iter_nestedINtB6_3VecINtNtCsgEmfK2I1SDS_4core6result6ResultyNtCsfuGZ5bpc3yL_6anyhow5ErrorEEINtB4_18SpecFromIterNestedB13_INtNtNtNtB18_4iter8adapters3map3MapINtNtB2K_4take4TakeINtNtB2K_3rev3RevINtNtNtNtB8_11collections5btree3set8IntoIterNtNtB8_6string6StringEEENCNvNtCs5o8q5Nv5Q8C_4node7startup23replica_cmds_end_height0EE9from_iterB50_",
+        "role": "<Vec<Result<u64, Error>> as SpecFromIterNested<Result<u64, Error>, Map<Take<Rev<IntoIter<String>>>, replica_cmds_end_height::{closure#0}>>>::from_iter",
+        "body": "415741564154534881ec880000004889f34c8b7e40488b46484c39f84c0f42f84c89fe48c1e6044c89f848c1e83c0f95c048b9f8ffffffffffff7f4839ce0f97c108c1740a31ffff15000000000f0b4989fe4885f6741b4989f44889f7ff15000000004885c07512bf080000004c89e6ebd5b8080000004531ff4c893c24488944240848c7442410000000000f1043400f294424700f10030f104b100f1053200f105b300f295c24600f295424500f294c24400f29442430488b542470488b4c24784839d1480f42d14c39fa774631c9488d5424104889442428488954241848894c2420488d7424184889dfe800000000488b442410498946100f100424410f11064c89f04881c4880000005b415c415e415fc34889e7b90800000041b81000000031f6e800000000488b442408488b4c2410eb9b4989c6488d7c2430e800000000eb09ff15000000004989c64889e7e800000000eb0b4989c64889dfe8000000004c89f7e800000000ff1500000000",
+        "relocations": [
+          {
+            "offset": 73,
+            "width": 4,
+            "kind": 9,
+            "addend": -4,
+            "symbol": "_RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error",
+            "role": "handle_error"
+          },
+          {
+            "offset": 95,
+            "width": 4,
+            "kind": 9,
+            "addend": -4,
+            "symbol": "_rjem_malloc",
+            "role": "_rjem_malloc"
+          },
+          {
+            "offset": 237,
+            "width": 4,
+            "kind": 4,
+            "addend": -4,
+            "symbol": "_RINvXs0_NtNtNtCsgEmfK2I1SDS_4core4iter8adapters3mapINtB6_3MapINtNtB8_4take4TakeINtNtB8_3rev3RevINtNtNtNtCslNYArtu3iFV_5alloc11collections5btree3set8IntoIterNtNtB1E_6string6StringEEENCNvNtCs5o8q5Nv5Q8C_4node7startup23replica_cmds_end_height0ENtNtNtBa_6traits8iterator8Iterator4folduNCINvNvB3R_8for_each4callINtNtBc_6result6ResultyNtCsfuGZ5bpc3yL_6anyhow5ErrorENCINvMsj_NtB1E_3vecINtB5U_3VecB4U_E14extend_trustedBN_E0E0EB2Z_",
+            "role": "<Map<Take<Rev<IntoIter<String>>>, replica_cmds_end_height::{closure#0}> as Iterator>::fold::<(), call<Result<u64, Error>, <Vec<Result<u64, Error>>>::extend_trusted<Map<Take<Rev<IntoIter<String>>>, replica_cmds_end_height::{closure#0}>>::{closure#0}>::{closure#0}>"
+          },
+          {
+            "offset": 293,
+            "width": 4,
+            "kind": 4,
+            "addend": -4,
+            "symbol": "_RINvNvMs2_NtCslNYArtu3iFV_5alloc7raw_vecINtB8_11RawVecInnerpE7reserve21do_reserve_and_handleNtNtBa_5alloc6GlobalECs5o8q5Nv5Q8C_4node",
+            "role": "<RawVecInner<_>>::do_reserve_and_handle::<Global>"
+          },
+          {
+            "offset": 318,
+            "width": 4,
+            "kind": 4,
+            "addend": -4,
+            "symbol": "_RNvXsy_NtNtNtCslNYArtu3iFV_5alloc11collections5btree3mapINtB5_8IntoIterNtNtBb_6string6StringNtNtB7_7set_val9SetValZSTENtNtNtCsgEmfK2I1SDS_4core3ops4drop4Drop4dropCs5o8q5Nv5Q8C_4node",
+            "role": "<IntoIter<String, SetValZST> as Drop>::drop"
+          },
+          {
+            "offset": 326,
+            "width": 4,
+            "kind": 9,
+            "addend": -4,
+            "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+            "role": "panic_in_cleanup"
+          },
+          {
+            "offset": 337,
+            "width": 4,
+            "kind": 4,
+            "addend": -4,
+            "symbol": "_RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeINtNtCslNYArtu3iFV_5alloc3vec3VecINtNtB4_6result6ResultyNtCsfuGZ5bpc3yL_6anyhow5ErrorEEECs5o8q5Nv5Q8C_4node.llvm.8200207644222062717",
+            "role": "drop_in_place::<Vec<Result<u64, Error>>>"
+          },
+          {
+            "offset": 350,
+            "width": 4,
+            "kind": 4,
+            "addend": -4,
+            "symbol": "_RNvXsy_NtNtNtCslNYArtu3iFV_5alloc11collections5btree3mapINtB5_8IntoIterNtNtBb_6string6StringNtNtB7_7set_val9SetValZSTENtNtNtCsgEmfK2I1SDS_4core3ops4drop4Drop4dropCs5o8q5Nv5Q8C_4node",
+            "role": "<IntoIter<String, SetValZST> as Drop>::drop"
+          },
+          {
+            "offset": 358,
+            "width": 4,
+            "kind": 4,
+            "addend": -4,
+            "symbol": "_Unwind_Resume",
+            "role": "_Unwind_Resume"
+          },
+          {
+            "offset": 364,
+            "width": 4,
+            "kind": 9,
+            "addend": -4,
+            "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+            "role": "panic_in_cleanup"
+          }
+        ],
+        "fde": "400000007800000000000000700100000400000000420e10420e18420e20410e28470eb00183058c048e038f0202fe0e28410e20420e18420e10420e08410eb001000000",
+        "lsda": "ff9b2901224706d70200e4010dca0200940215b50200b8020ac40201cd0215ea0201e2020e00007f0000000000000000"
+      },
+      {
+        "symbol": "_RINvXs0_NtNtNtCsgEmfK2I1SDS_4core4iter8adapters3mapINtB6_3MapINtNtB8_4take4TakeINtNtB8_3rev3RevINtNtNtNtCslNYArtu3iFV_5alloc11collections5btree3set8IntoIterNtNtB1E_6string6StringEEENCNvNtCs5o8q5Nv5Q8C_4node7startup23replica_cmds_end_height0ENtNtNtBa_6traits8iterator8Iterator4folduNCINvNvB3R_8for_each4callINtNtBc_6result6ResultyNtCsfuGZ5bpc3yL_6anyhow5ErrorENCINvMsj_NtB1E_3vecINtB5U_3VecB4U_E14extend_trustedBN_E0E0EB2Z_",
+        "role": "<Map<Take<Rev<IntoIter<String>>>, replica_cmds_end_height::{closure#0}> as Iterator>::fold::<(), call<Result<u64, Error>, <Vec<Result<u64, Error>>>::extend_trusted<Map<Take<Rev<IntoIter<String>>>, replica_cmds_end_height::{closure#0}>>::{closure#0}>::{closure#0}>",
+        "body": "41574156534883ec700f1047400f294424600f10070f104f100f1057200f105f300f295c24500f295424400f294c24300f29442420488b0648837c24680074260f104608488d4c246848890c2448894424080f11442410488d7c24204889e6e800000000eb07488b4e084889084889e7488d742420e800000000488b04244885c074574889e34c8d7424204c8b3d00000000eb206666662e0f1f8400000000004889df4c89f6e800000000488b04244885c07426488b4c2410488d0c49488b74c8084885f674d9488d04c84883c008488b780831d241ffd7ebc64883c4705b415e415fc34889c3488d7c2420e8000000004889dfe800000000ff1500000000",
+        "relocations": [
+          {
+            "offset": 96,
+            "width": 4,
+            "kind": 4,
+            "addend": -4,
+            "symbol": "_RINvXs_NtNtNtCsgEmfK2I1SDS_4core4iter8adapters3revINtB5_3RevINtNtNtNtCslNYArtu3iFV_5alloc11collections5btree3set8IntoIterNtNtB15_6string6StringEENtNtNtB9_6traits8iterator8Iterator8try_folduNCINvNvXs_NtB7_4takeINtB3b_4TakepEB2j_8try_fold5checkB1V_uINtNtNtBb_3ops9try_trait17NeverShortCircuituENCINvMs0_B40_B3X_10wrap_mut_2uB1V_NCINvNtB7_3map8map_foldB1V_INtNtBb_6result6ResultyNtCsfuGZ5bpc3yL_6anyhow5ErrorEuNCNvNtCs5o8q5Nv5Q8C_4node7startup23replica_cmds_end_height0NCINvNvB2j_8for_each4callB5F_NCINvMsj_NtB15_3vecINtB86_3VecB5F_E14extend_trustedINtB5j_3MapIB3m_BM_EB6x_EE0E0E0E0E0INtNtB42_12control_flow11ControlFlowB3X_EEB6D_",
+            "role": "<Rev<IntoIter<String>> as Iterator>::try_fold::<(), <Take<_> as Iterator>::check<String, (), NeverShortCircuit<()>, <NeverShortCircuit<()>>::wrap_mut_2<(), String, map_fold<String, Result<u64, Error>, (), replica_cmds_end_height::{closure#0}, call<Result<u64, Error>, <Vec<Result<u64, Error>>>::extend_trusted<Map<Take<Rev<IntoIter<String>>>, replica_cmds_end_height::{closure#0}>>::{closure#0}>::{closure#0}>::{closure#0}>::{closure#0}>::{closure#0}, ControlFlow<NeverShortCircuit<()>>>"
+          },
+          {
+            "offset": 118,
+            "width": 4,
+            "kind": 4,
+            "addend": -4,
+            "symbol": "_RNvMsz_NtNtNtCslNYArtu3iFV_5alloc11collections5btree3mapINtB5_8IntoIterNtNtBb_6string6StringNtNtB7_7set_val9SetValZSTE10dying_nextCs5o8q5Nv5Q8C_4node.llvm.12748822011719867508",
+            "role": "<IntoIter<String, SetValZST>>::dying_next"
+          },
+          {
+            "offset": 142,
+            "width": 4,
+            "kind": 9,
+            "addend": -4,
+            "symbol": "_rjem_sdallocx",
+            "role": "_rjem_sdallocx"
+          },
+          {
+            "offset": 167,
+            "width": 4,
+            "kind": 4,
+            "addend": -4,
+            "symbol": "_RNvMsz_NtNtNtCslNYArtu3iFV_5alloc11collections5btree3mapINtB5_8IntoIterNtNtBb_6string6StringNtNtB7_7set_val9SetValZSTE10dying_nextCs5o8q5Nv5Q8C_4node.llvm.12748822011719867508",
+            "role": "<IntoIter<String, SetValZST>>::dying_next"
+          },
+          {
+            "offset": 237,
+            "width": 4,
+            "kind": 4,
+            "addend": -4,
+            "symbol": "_RNvXsy_NtNtNtCslNYArtu3iFV_5alloc11collections5btree3mapINtB5_8IntoIterNtNtBb_6string6StringNtNtB7_7set_val9SetValZSTENtNtNtCsgEmfK2I1SDS_4core3ops4drop4Drop4dropCs5o8q5Nv5Q8C_4node",
+            "role": "<IntoIter<String, SetValZST> as Drop>::drop"
+          },
+          {
+            "offset": 245,
+            "width": 4,
+            "kind": 4,
+            "addend": -4,
+            "symbol": "_Unwind_Resume",
+            "role": "_Unwind_Resume"
+          },
+          {
+            "offset": 251,
+            "width": 4,
+            "kind": 9,
+            "addend": -4,
+            "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+            "role": "panic_in_cleanup"
+          }
+        ],
+        "fde": "3c0000002400000000000000ff0000000400000000420e10420e18410e20440e900183048e038f0202d50e20410e18420e10420e08410e900100000000000000",
+        "lsda": "ff9b190115570de401006483010000e7010af90101f1010e00007f0000000000"
+      }
+    ],
+    [
+      {
+        "symbol": "_RNvXs_NtNtCslNYArtu3iFV_5alloc3vec21spec_from_iter_nestedINtB6_3VecINtNtCsgEmfK2I1SDS_4core6result6ResultyNtCsfuGZ5bpc3yL_6anyhow5ErrorEEINtB4_18SpecFromIterNestedB13_INtNtNtNtB18_4iter8adapters3map3MapINtNtB2K_4take4TakeINtNtB2K_3rev3RevINtNtNtNtB8_11collections5btree3set8IntoIterNtNtB8_6string6StringEEENCNvNtCs5o8q5Nv5Q8C_4node7startup23replica_cmds_end_height0EE9from_iterB50_",
+        "role": "<Vec<Result<u64, Error>> as SpecFromIterNested<Result<u64, Error>, Map<Take<Rev<IntoIter<String>>>, replica_cmds_end_height::{closure#0}>>>::from_iter",
+        "body": "554157415641554154534881ece80000004989f649bdf8ffffffffffff7f488b5e40488b46484839d8480f42d84889de48c1e6044889d848c1e83c0f95c04c39ee0f97c108c1740a31ffff15000000000f0b4989fc4885f6741b4989f74889f7ff15000000004885c07511bf080000004c89feebd5b80800000031db48891c24488944240848c744241000000000410f1046400f298424d0000000410f1006410f104e10410f105620410f105e300f299c24c00000000f299424b00000000f298c24a00000000f29842490000000488b9424d0000000488b8c24d80000004839d1480f42d14839da0f870f01000031db4c89642420410f1046400f29842480000000410f1006410f104e10410f105620410f105e300f295c24700f295424600f294c24500f294424404883bc2488000000000f848f0000004889d948c1e1044c8d34014983c6084983c508eb240f1f0049896ef849891e488b5c241848ffc34983c6104883bc2488000000004d89fd7456488d7c2428488d74244048895c2418e8000000004c8b6424284d39ec74384d89ef4c8b6c2430488b74243848ff8c24880000004c89efe8000000004889c54889d34d85e474994c89ef4c89e631d2ff1500000000eb8948895c2410488d7c2440e800000000488b4c2410488b442420488948100f1004240f11004881c4e80000005b415c415d415e415f5dc34889e7b90800000041b81000000031f6e800000000488b442408488b5c2410e9cffeffff4889c3488dbc2490000000e800000000eb3aff15000000004889c3eb2f4889c34d85e474134c89ef4c89e631d2ff1500000000eb034889c3488b4424184889442410488d7c2440e8000000004889e7e800000000eb11ff15000000004889c34c89f7e8000000004889dfe800000000ff1500000000",
+        "relocations": [
+          {
+            "offset": 76,
+            "width": 4,
+            "kind": 9,
+            "addend": -4,
+            "symbol": "_RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error",
+            "role": "handle_error"
+          },
+          {
+            "offset": 98,
+            "width": 4,
+            "kind": 9,
+            "addend": -4,
+            "symbol": "_rjem_malloc",
+            "role": "_rjem_malloc"
+          },
+          {
+            "offset": 385,
+            "width": 4,
+            "kind": 4,
+            "addend": -4,
+            "symbol": "_RNvXsB_NtNtNtCslNYArtu3iFV_5alloc11collections5btree3mapINtB5_8IntoIterNtNtBb_6string6StringNtNtB7_7set_val9SetValZSTENtNtNtNtCsgEmfK2I1SDS_4core4iter6traits12double_ended19DoubleEndedIterator9next_backCs5o8q5Nv5Q8C_4node",
+            "role": "<IntoIter<String, SetValZST> as DoubleEndedIterator>::next_back"
+          },
+          {
+            "offset": 424,
+            "width": 4,
+            "kind": 4,
+            "addend": -4,
+            "symbol": "_RNvNtCs5o8q5Nv5Q8C_4node7startup10end_height",
+            "role": "end_height"
+          },
+          {
+            "offset": 449,
+            "width": 4,
+            "kind": 9,
+            "addend": -4,
+            "symbol": "_rjem_sdallocx",
+            "role": "_rjem_sdallocx"
+          },
+          {
+            "offset": 466,
+            "width": 4,
+            "kind": 4,
+            "addend": -4,
+            "symbol": "_RNvXsy_NtNtNtCslNYArtu3iFV_5alloc11collections5btree3mapINtB5_8IntoIterNtNtBb_6string6StringNtNtB7_7set_val9SetValZSTENtNtNtCsgEmfK2I1SDS_4core3ops4drop4Drop4dropCs5o8q5Nv5Q8C_4node",
+            "role": "<IntoIter<String, SetValZST> as Drop>::drop"
+          },
+          {
+            "offset": 526,
+            "width": 4,
+            "kind": 4,
+            "addend": -4,
+            "symbol": "_RINvNvMs2_NtCslNYArtu3iFV_5alloc7raw_vecINtB8_11RawVecInnerpE7reserve21do_reserve_and_handleNtNtBa_5alloc6GlobalECs5o8q5Nv5Q8C_4node",
+            "role": "<RawVecInner<_>>::do_reserve_and_handle::<Global>"
+          },
+          {
+            "offset": 557,
+            "width": 4,
+            "kind": 4,
+            "addend": -4,
+            "symbol": "_RNvXsy_NtNtNtCslNYArtu3iFV_5alloc11collections5btree3mapINtB5_8IntoIterNtNtBb_6string6StringNtNtB7_7set_val9SetValZSTENtNtNtCsgEmfK2I1SDS_4core3ops4drop4Drop4dropCs5o8q5Nv5Q8C_4node",
+            "role": "<IntoIter<String, SetValZST> as Drop>::drop"
+          },
+          {
+            "offset": 565,
+            "width": 4,
+            "kind": 9,
+            "addend": -4,
+            "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+            "role": "panic_in_cleanup"
+          },
+          {
+            "offset": 592,
+            "width": 4,
+            "kind": 9,
+            "addend": -4,
+            "symbol": "_rjem_sdallocx",
+            "role": "_rjem_sdallocx"
+          },
+          {
+            "offset": 617,
+            "width": 4,
+            "kind": 4,
+            "addend": -4,
+            "symbol": "_RNvXsy_NtNtNtCslNYArtu3iFV_5alloc11collections5btree3mapINtB5_8IntoIterNtNtBb_6string6StringNtNtB7_7set_val9SetValZSTENtNtNtCsgEmfK2I1SDS_4core3ops4drop4Drop4dropCs5o8q5Nv5Q8C_4node",
+            "role": "<IntoIter<String, SetValZST> as Drop>::drop"
+          },
+          {
+            "offset": 625,
+            "width": 4,
+            "kind": 4,
+            "addend": -4,
+            "symbol": "_RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeINtNtCslNYArtu3iFV_5alloc3vec3VecINtNtB4_6result6ResultyNtCsfuGZ5bpc3yL_6anyhow5ErrorEEECs5o8q5Nv5Q8C_4node.llvm.8200207644222062717",
+            "role": "drop_in_place::<Vec<Result<u64, Error>>>"
+          },
+          {
+            "offset": 633,
+            "width": 4,
+            "kind": 9,
+            "addend": -4,
+            "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+            "role": "panic_in_cleanup"
+          },
+          {
+            "offset": 644,
+            "width": 4,
+            "kind": 4,
+            "addend": -4,
+            "symbol": "_RNvXsy_NtNtNtCslNYArtu3iFV_5alloc11collections5btree3mapINtB5_8IntoIterNtNtBb_6string6StringNtNtB7_7set_val9SetValZSTENtNtNtCsgEmfK2I1SDS_4core3ops4drop4Drop4dropCs5o8q5Nv5Q8C_4node",
+            "role": "<IntoIter<String, SetValZST> as Drop>::drop"
+          },
+          {
+            "offset": 652,
+            "width": 4,
+            "kind": 4,
+            "addend": -4,
+            "symbol": "_Unwind_Resume",
+            "role": "_Unwind_Resume"
+          },
+          {
+            "offset": 658,
+            "width": 4,
+            "kind": 9,
+            "addend": -4,
+            "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+            "role": "panic_in_cleanup"
+          }
+        ],
+        "fde": "500000007800000000000000960200000400000000410e10420e18420e20420e28420e30410e38470ea00283078c068d058e048f03860203e1010e38410e30420e28420e20420e18420e10410e08410ea0020000",
+        "lsda": "ff9b3901344a06fd0400f10214d60400a40308be0400cc030ab90400fd0315a10400a4040db30401e3040af70401ed041b90050188050e00007f000000000000"
+      },
+      {
+        "symbol": "_RINvXs0_NtNtNtCsgEmfK2I1SDS_4core4iter8adapters3mapINtB6_3MapINtNtB8_4take4TakeINtNtB8_3rev3RevINtNtNtNtCslNYArtu3iFV_5alloc11collections5btree3set8IntoIterNtNtB1E_6string6StringEEENCNvNtCs5o8q5Nv5Q8C_4node7startup23replica_cmds_end_height0ENtNtNtBa_6traits8iterator8Iterator4folduNCINvNvB3R_8for_each4callINtNtBc_6result6ResultyNtCsfuGZ5bpc3yL_6anyhow5ErrorENCINvMsj_NtB1E_3vecINtB5U_3VecB4U_E14extend_trustedBN_E0E0EB2Z_",
+        "role": "<Map<Take<Rev<IntoIter<String>>>, replica_cmds_end_height::{closure#0}> as Iterator>::fold::<(), call<Result<u64, Error>, <Vec<Result<u64, Error>>>::extend_trusted<Map<Take<Rev<IntoIter<String>>>, replica_cmds_end_height::{closure#0}>>::{closure#0}>::{closure#0}>",
+        "body": "554157415641554154534883ec780f1047400f294424600f10070f104f100f1057200f105f300f295c24500f295424400f294c24300f29442420488b0648890424488b5e0848837c2468000f8483000000488b46104889d948c1e1044c8d34014983c608eb20662e0f1f8400000000004d896ef849892e48ffc34983c61048837c246800744e488d7c2408488d742420e8000000004c8b7c24084c89f848f7d870324c8b642410488b74241848ff4c24684c89e7e8000000004989c54889d54d85ff74ac4c89e74c89fe31d2ff1500000000eb9c488b0424488918488d7c2420e8000000004883c4785b415c415d415e415f5dc34989c64d85ff74134c89e74c89fe31d2ff1500000000eb034989c6488b0424488918488d7c2420e8000000004c89f7e800000000ff1500000000",
+        "relocations": [
+          {
+            "offset": 145,
+            "width": 4,
+            "kind": 4,
+            "addend": -4,
+            "symbol": "_RNvXsB_NtNtNtCslNYArtu3iFV_5alloc11collections5btree3mapINtB5_8IntoIterNtNtBb_6string6StringNtNtB7_7set_val9SetValZSTENtNtNtNtCsgEmfK2I1SDS_4core4iter6traits12double_ended19DoubleEndedIterator9next_backCs5o8q5Nv5Q8C_4node",
+            "role": "<IntoIter<String, SetValZST> as DoubleEndedIterator>::next_back"
+          },
+          {
+            "offset": 181,
+            "width": 4,
+            "kind": 4,
+            "addend": -4,
+            "symbol": "_RNvNtCs5o8q5Nv5Q8C_4node7startup10end_height",
+            "role": "end_height"
+          },
+          {
+            "offset": 206,
+            "width": 4,
+            "kind": 9,
+            "addend": -4,
+            "symbol": "_rjem_sdallocx",
+            "role": "_rjem_sdallocx"
+          },
+          {
+            "offset": 225,
+            "width": 4,
+            "kind": 4,
+            "addend": -4,
+            "symbol": "_RNvXsy_NtNtNtCslNYArtu3iFV_5alloc11collections5btree3mapINtB5_8IntoIterNtNtBb_6string6StringNtNtB7_7set_val9SetValZSTENtNtNtCsgEmfK2I1SDS_4core3ops4drop4Drop4dropCs5o8q5Nv5Q8C_4node",
+            "role": "<IntoIter<String, SetValZST> as Drop>::drop"
+          },
+          {
+            "offset": 262,
+            "width": 4,
+            "kind": 9,
+            "addend": -4,
+            "symbol": "_rjem_sdallocx",
+            "role": "_rjem_sdallocx"
+          },
+          {
+            "offset": 284,
+            "width": 4,
+            "kind": 4,
+            "addend": -4,
+            "symbol": "_RNvXsy_NtNtNtCslNYArtu3iFV_5alloc11collections5btree3mapINtB5_8IntoIterNtNtBb_6string6StringNtNtB7_7set_val9SetValZSTENtNtNtCsgEmfK2I1SDS_4core3ops4drop4Drop4dropCs5o8q5Nv5Q8C_4node",
+            "role": "<IntoIter<String, SetValZST> as Drop>::drop"
+          },
+          {
+            "offset": 292,
+            "width": 4,
+            "kind": 4,
+            "addend": -4,
+            "symbol": "_Unwind_Resume",
+            "role": "_Unwind_Resume"
+          },
+          {
+            "offset": 298,
+            "width": 4,
+            "kind": 9,
+            "addend": -4,
+            "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+            "role": "panic_in_cleanup"
+          }
+        ],
+        "fde": "5400000024000000000000002e0100000400000000410e10420e18420e20420e28420e30410e38440eb00183078c068d058e048f03860202db0e38410e30420e28420e20420e18420e10410e08410eb00100000000000000",
+        "lsda": "ff9b21011c86010f8c0200b10108f40100b9015d000096020aa80201a0020e00007f000000000000"
+      }
+    ]
+  ],
+  "got": [
+    [
+      105772184,
+      21095012
+    ],
+    [
+      105772160,
+      104159280
+    ],
+    [
+      105772224,
+      23596203
+    ],
+    [
+      105772192,
+      104193584
+    ]
+  ]
+}
