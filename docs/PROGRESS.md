@@ -34,7 +34,7 @@ Full-scope acceptance reviewed on **2026-12-17**.
 
 Accepted full-scope gates: **70/92**.
 
-**378 active Rust implementation areas · 376 top-level Cargo manifests · 10573 #115 research work items.**
+**378 active Rust implementation areas · 376 top-level Cargo manifests · 10575 #115 research work items.**
 
 These inventory counts describe available work, not completed components.
 
@@ -49,17 +49,17 @@ These inventory counts describe available work, not completed components.
 | Components with full behavioral validation | 23/23 | 100.00% |
 | Components with full code/data identity | 1/23 | 4.35% |
 | Target .text bytes compared | 64,623,864/83,719,936 | 77.19053% |
-| Target .text bytes raw-equal | 61,982,285/83,719,936 | 74.03528% |
+| Target .text bytes raw-equal | 61,983,157/83,719,936 | 74.03632% |
 | Target .text bytes relocation-qualified | 64,490,123/83,719,936 | 77.03078% |
 | Non-.text file-backed bytes compared | 1,896/22,176,096 | 0.00855% |
 | Non-.text file-backed bytes raw-equal | 1,896/22,176,096 | 0.00855% |
 | Whole-ELF bytes compared | 64,625,760/105,896,032 | 61.02756% |
-| Whole-ELF bytes raw-equal | 61,984,181/105,896,032 | 58.53305% |
+| Whole-ELF bytes raw-equal | 61,985,053/105,896,032 | 58.53388% |
 | First-party .text bytes compared | 17,578,489/83,719,936 | 20.99678% |
 | Indexed unwind starts with a comparison window at the same address | 122,780/135,313 | 90.73777% |
 | Component work areas with registered Rust paths | 23/23 | 100.00% |
 | Active `src/` Rust areas registered in `components.json` | 377/378 | 99.74% |
-| Research work items with top-level `MANIFEST.sha256`/`manifest.sha256` | 10,444/10,573 | 98.78% |
+| Research work items with top-level `MANIFEST.sha256`/`manifest.sha256` | 10,446/10,575 | 98.78% |
 | Tracked research questions with reviewed evidence | 4/5 | 80.00% |
 
 Gate percentages require acceptance of the full component scope.
@@ -118,7 +118,7 @@ Both complete source and target extents are authenticated. These candidates have
 
 ## Full target coverage
 
-Compared .text: 64,623,864/83,719,936 bytes (77.19053%). Raw-equal positions: 61,982,285/83,719,936 (74.03528%). Whole ELF reproduced: no.
+Compared .text: 64,623,864/83,719,936 bytes (77.19053%). Raw-equal positions: 61,983,157/83,719,936 (74.03632%). Whole ELF reproduced: no.
 
 Compared non-.text file-backed data: 1,896/22,176,096 bytes (0.00855%). Raw-equal positions: 1,896/22,176,096 (0.00855%).
 
@@ -110792,14 +110792,14 @@ Of 135,313 node #115 unwind-index entries, 122,780 start at the address of a com
 | [l1/book OrderSlab::serialize owned Vec<u8> rmp_serde copy 2 (0x2404640)](../research/work-items/RE-006-node115-orderbook-fde-wave2/README.md) | `0x2404640..0x24048e0` | first-party rebuild | 634/672 (94.35%) |
 | [l1/book OrderSlab::serialize owned Vec<u8> rmp_serde copy 3 (0x4218340)](../research/work-items/RE-006-node115-orderbook-fde-wave2/README.md) | `0x4218340..0x42185e0` | first-party rebuild | 639/672 (95.09%) |
 | [l1/book OrderSlab::serialize owned Vec<u8> rmp_serde copy 4 (0x42185e0)](../research/work-items/RE-006-node115-orderbook-fde-wave2/README.md) | `0x42185e0..0x4218880` | first-party rebuild | 639/672 (95.09%) |
-| [l1/book OrderSlab::serialize owned Vec<u8> rmp_serde copy 5 (0x591d300)](../research/work-items/RE-006-node115-orderbook-fde-wave2/README.md) | `0x591d300..0x591d5a0` | first-party rebuild | 639/672 (95.09%) |
-| [l1/book OrderSlab::serialize owned Vec<u8> rmp_serde copy 6 (0x591d5a0)](../research/work-items/RE-006-node115-orderbook-fde-wave2/README.md) | `0x591d5a0..0x591d840` | first-party rebuild | 639/672 (95.09%) |
+| [l1/book OrderSlab::serialize owned Vec<u8> rmp_serde copy 5 (0x591d300)](../research/work-items/RE-006-i3915-book-link/README.md) | `0x591d300..0x591d5a0` | first-party rebuild | 672/672 (100.00%) |
+| [l1/book OrderSlab::serialize owned Vec<u8> rmp_serde copy 6 (0x591d5a0)](../research/work-items/RE-006-i3915-book-link/README.md) | `0x591d5a0..0x591d840` | first-party rebuild | 672/672 (100.00%) |
 | [l1/book OrderSlab::serialize borrowed &mut Vec<u8> rmp_serde copy 1 (0x24040a0)](../research/work-items/RE-006-node115-orderbook-fde-wave2/README.md) | `0x24040a0..0x240421f` | first-party rebuild | 346/383 (90.34%) |
 | [l1/book OrderSlab::serialize borrowed &mut Vec<u8> rmp_serde copy 2 (0x2404220)](../research/work-items/RE-006-node115-orderbook-fde-wave2/README.md) | `0x2404220..0x240439f` | first-party rebuild | 346/383 (90.34%) |
 | [l1/book OrderSlab::serialize borrowed &mut Vec<u8> rmp_serde copy 3 (0x42181c0)](../research/work-items/RE-006-node115-orderbook-fde-wave2/README.md) | `0x42181c0..0x421833f` | first-party rebuild | 339/383 (88.51%) |
 | [l1/book OrderSlab::serialize borrowed &mut Vec<u8> rmp_serde copy 4 (0x4218ab0)](../research/work-items/RE-006-node115-orderbook-fde-wave2/README.md) | `0x4218ab0..0x4218c2f` | first-party rebuild | 339/383 (88.51%) |
-| [l1/book OrderSlab::serialize borrowed &mut Vec<u8> rmp_serde copy 5 (0x591d180)](../research/work-items/RE-006-node115-orderbook-fde-wave2/README.md) | `0x591d180..0x591d2ff` | first-party rebuild | 339/383 (88.51%) |
-| [l1/book OrderSlab::serialize borrowed &mut Vec<u8> rmp_serde copy 6 (0x591d840)](../research/work-items/RE-006-node115-orderbook-fde-wave2/README.md) | `0x591d840..0x591d9bf` | first-party rebuild | 339/383 (88.51%) |
+| [l1/book OrderSlab::serialize borrowed &mut Vec<u8> rmp_serde copy 5 (0x591d180)](../research/work-items/RE-006-i3915-book-link/README.md) | `0x591d180..0x591d2ff` | first-party rebuild | 383/383 (100.00%) |
+| [l1/book OrderSlab::serialize borrowed &mut Vec<u8> rmp_serde copy 6 (0x591d840)](../research/work-items/RE-006-i3915-book-link/README.md) | `0x591d840..0x591d9bf` | first-party rebuild | 383/383 (100.00%) |
 | [l1/book DbOrderWithPriority::serialize owned Vec<u8> rmp_serde (0x23f7170)](../research/work-items/RE-006-node115-orderbook-fde-wave2/README.md) | `0x23f7170..0x23f73c2` | first-party rebuild | 564/594 (94.95%) |
 | [l1/book DbOrderWithPriority::serialize borrowed &mut Vec<u8> rmp_serde (0x23f73d0)](../research/work-items/RE-006-node115-orderbook-fde-wave2/README.md) | `0x23f73d0..0x23f75bd` | first-party rebuild | 459/493 (93.10%) |
 | [l1/book TwapTracker::serialize owned Vec<u8> rmp_serde local-map copy (0x2d296a0)](../research/work-items/RE-006-node115-orderbook-fde-wave2/README.md) | `0x2d296a0..0x2d29ad2` | first-party rebuild | 1,026/1,074 (95.53%) |
@@ -110811,12 +110811,12 @@ Of 135,313 node #115 unwind-index entries, 122,780 start at the address of a com
 | [l1/book TwapTracker::serialize borrowed &mut Vec<u8> rmp_serde ext-map copy 3 (0x5a0d240)](../research/work-items/RE-006-node115-orderbook-fde-wave2/README.md) | `0x5a0d240..0x5a0d53e` | first-party rebuild | 722/766 (94.26%) |
 | [Book::serialize (owned Vec<u8>, Perp/BookOrders newtype, 0x23f7e60)](../research/work-items/RE-006-node115-orderbook-fde-wave3/README.md) | `0x23f7e60..0x23f824f` | first-party rebuild | 930/1,007 (92.35%) |
 | [Book::serialize (owned Vec<u8>, Perp/BookOrders newtype, 0x23f8250)](../research/work-items/RE-006-node115-orderbook-fde-wave3/README.md) | `0x23f8250..0x23f863f` | first-party rebuild | 930/1,007 (92.35%) |
-| [Book::serialize (owned Vec<u8>, Perp/BookOrders newtype, 0x5914390)](../research/work-items/RE-006-node115-orderbook-fde-wave3/README.md) | `0x5914390..0x591477f` | first-party rebuild | 934/1,007 (92.75%) |
-| [Book::serialize (owned Vec<u8>, Perp/BookOrders newtype, 0x5914a90)](../research/work-items/RE-006-node115-orderbook-fde-wave3/README.md) | `0x5914a90..0x5914e7f` | first-party rebuild | 934/1,007 (92.75%) |
+| [Book::serialize (owned Vec<u8>, Perp/BookOrders newtype, 0x5914390)](../research/work-items/RE-006-i3915-book-link/README.md) | `0x5914390..0x591477f` | first-party rebuild | 1,007/1,007 (100.00%) |
+| [Book::serialize (owned Vec<u8>, Perp/BookOrders newtype, 0x5914a90)](../research/work-items/RE-006-i3915-book-link/README.md) | `0x5914a90..0x5914e7f` | first-party rebuild | 1,007/1,007 (100.00%) |
 | [Book::serialize (borrowed &mut Vec<u8>, BookOrders newtype, 0x23f7960)](../research/work-items/RE-006-node115-orderbook-fde-wave3/README.md) | `0x23f7960..0x23f7bde` | first-party rebuild | 562/638 (88.09%) |
 | [Book::serialize (borrowed &mut Vec<u8>, BookOrders newtype, 0x23f7be0)](../research/work-items/RE-006-node115-orderbook-fde-wave3/README.md) | `0x23f7be0..0x23f7e5e` | first-party rebuild | 563/638 (88.24%) |
-| [Book::serialize (borrowed &mut Vec<u8>, BookOrders newtype, 0x5913e10)](../research/work-items/RE-006-node115-orderbook-fde-wave3/README.md) | `0x5913e10..0x591408e` | first-party rebuild | 554/638 (86.83%) |
-| [Book::serialize (borrowed &mut Vec<u8>, BookOrders newtype, 0x5914e80)](../research/work-items/RE-006-node115-orderbook-fde-wave3/README.md) | `0x5914e80..0x59150fe` | first-party rebuild | 555/638 (86.99%) |
+| [Book::serialize (borrowed &mut Vec<u8>, BookOrders newtype, 0x5913e10)](../research/work-items/RE-006-i3915-book-link/README.md) | `0x5913e10..0x591408e` | first-party rebuild | 638/638 (100.00%) |
+| [Book::serialize (borrowed &mut Vec<u8>, BookOrders newtype, 0x5914e80)](../research/work-items/RE-006-i3915-book-link/README.md) | `0x5914e80..0x59150fe` | first-party rebuild | 638/638 (100.00%) |
 | [Book::serialize (owned Vec<u8>, direct OrderSlab bod, 0x38cd250)](../research/work-items/RE-006-node115-orderbook-fde-wave3/README.md) | `0x38cd250..0x38cd633` | first-party rebuild | 932/995 (93.67%) |
 | [Book::serialize (owned Vec<u8>, direct OrderSlab bod, 0x38cdbb0)](../research/work-items/RE-006-node115-orderbook-fde-wave3/README.md) | `0x38cdbb0..0x38cdf93` | first-party rebuild | 932/995 (93.67%) |
 | [Book::serialize (borrowed &mut Vec<u8>, direct OrderSlab bod, 0x38ccfd0)](../research/work-items/RE-006-node115-orderbook-fde-wave3/README.md) | `0x38ccfd0..0x38cd242` | first-party rebuild | 557/626 (88.98%) |
@@ -110825,26 +110825,26 @@ Of 135,313 node #115 unwind-index entries, 122,780 start at the address of a com
 | [Book::user_states Compound::serialize_field (owned Vec<u8>, 0x2459390)](../research/work-items/RE-006-node115-orderbook-fde-wave3/README.md) | `0x2459390..0x245952c` | first-party rebuild | 400/412 (97.09%) |
 | [Book::user_states Compound::serialize_field (owned Vec<u8>, 0x3919ea0)](../research/work-items/RE-006-node115-orderbook-fde-wave3/README.md) | `0x3919ea0..0x391a03c` | first-party rebuild | 403/412 (97.82%) |
 | [Book::user_states Compound::serialize_field (owned Vec<u8>, 0x391a240)](../research/work-items/RE-006-node115-orderbook-fde-wave3/README.md) | `0x391a240..0x391a3dc` | first-party rebuild | 403/412 (97.82%) |
-| [Book::user_states Compound::serialize_field (owned Vec<u8>, 0x59d84f0)](../research/work-items/RE-006-node115-orderbook-fde-wave3/README.md) | `0x59d84f0..0x59d868c` | first-party rebuild | 400/412 (97.09%) |
-| [Book::user_states Compound::serialize_field (owned Vec<u8>, 0x59d9420)](../research/work-items/RE-006-node115-orderbook-fde-wave3/README.md) | `0x59d9420..0x59d95bc` | first-party rebuild | 400/412 (97.09%) |
+| [Book::user_states Compound::serialize_field (owned Vec<u8>, 0x59d84f0)](../research/work-items/RE-006-i3915-book-link/README.md) | `0x59d84f0..0x59d868c` | first-party rebuild | 412/412 (100.00%) |
+| [Book::user_states Compound::serialize_field (owned Vec<u8>, 0x59d9420)](../research/work-items/RE-006-i3915-book-link/README.md) | `0x59d9420..0x59d95bc` | first-party rebuild | 412/412 (100.00%) |
 | [Book::user_states Compound::serialize_field (borrowed &mut Vec<u8>, 0x24588e0)](../research/work-items/RE-006-node115-orderbook-fde-wave3/README.md) | `0x24588e0..0x24589fe` | first-party rebuild | 275/286 (96.15%) |
 | [Book::user_states Compound::serialize_field (borrowed &mut Vec<u8>, 0x2459ca0)](../research/work-items/RE-006-node115-orderbook-fde-wave3/README.md) | `0x2459ca0..0x2459dbe` | first-party rebuild | 275/286 (96.15%) |
 | [Book::user_states Compound::serialize_field (borrowed &mut Vec<u8>, 0x391a120)](../research/work-items/RE-006-node115-orderbook-fde-wave3/README.md) | `0x391a120..0x391a23e` | first-party rebuild | 276/286 (96.50%) |
 | [Book::user_states Compound::serialize_field (borrowed &mut Vec<u8>, 0x391b540)](../research/work-items/RE-006-node115-orderbook-fde-wave3/README.md) | `0x391b540..0x391b65e` | first-party rebuild | 276/286 (96.50%) |
-| [Book::user_states Compound::serialize_field (borrowed &mut Vec<u8>, 0x59d88a0)](../research/work-items/RE-006-node115-orderbook-fde-wave3/README.md) | `0x59d88a0..0x59d89be` | first-party rebuild | 274/286 (95.80%) |
-| [Book::user_states Compound::serialize_field (borrowed &mut Vec<u8>, 0x59d9190)](../research/work-items/RE-006-node115-orderbook-fde-wave3/README.md) | `0x59d9190..0x59d92ae` | first-party rebuild | 274/286 (95.80%) |
+| [Book::user_states Compound::serialize_field (borrowed &mut Vec<u8>, 0x59d88a0)](../research/work-items/RE-006-i3915-book-link/README.md) | `0x59d88a0..0x59d89be` | first-party rebuild | 286/286 (100.00%) |
+| [Book::user_states Compound::serialize_field (borrowed &mut Vec<u8>, 0x59d9190)](../research/work-items/RE-006-i3915-book-link/README.md) | `0x59d9190..0x59d92ae` | first-party rebuild | 286/286 (100.00%) |
 | [Book::last_trade_px Compound::serialize_field (owned Vec<u8>, 0x2458740)](../research/work-items/RE-006-node115-orderbook-fde-wave3/README.md) | `0x2458740..0x2458842` | first-party rebuild | 247/258 (95.74%) |
 | [Book::last_trade_px Compound::serialize_field (owned Vec<u8>, 0x3918b30)](../research/work-items/RE-006-node115-orderbook-fde-wave3/README.md) | `0x3918b30..0x3918c32` | first-party rebuild | 249/258 (96.51%) |
-| [Book::last_trade_px Compound::serialize_field (owned Vec<u8>, 0x59d8160)](../research/work-items/RE-006-node115-orderbook-fde-wave3/README.md) | `0x59d8160..0x59d8262` | first-party rebuild | 246/258 (95.35%) |
+| [Book::last_trade_px Compound::serialize_field (owned Vec<u8>, 0x59d8160)](../research/work-items/RE-006-i3915-book-link/README.md) | `0x59d8160..0x59d8262` | first-party rebuild | 258/258 (100.00%) |
 | [Book::last_trade_px Compound::serialize_field (borrowed &mut Vec<u8>, 0x2459530)](../research/work-items/RE-006-node115-orderbook-fde-wave3/README.md) | `0x2459530..0x24595c1` | first-party rebuild | 135/145 (93.10%) |
 | [Book::last_trade_px Compound::serialize_field (borrowed &mut Vec<u8>, 0x391b4a0)](../research/work-items/RE-006-node115-orderbook-fde-wave3/README.md) | `0x391b4a0..0x391b531` | first-party rebuild | 135/145 (93.10%) |
-| [Book::last_trade_px Compound::serialize_field (borrowed &mut Vec<u8>, 0x59d8f50)](../research/work-items/RE-006-node115-orderbook-fde-wave3/README.md) | `0x59d8f50..0x59d8fe1` | first-party rebuild | 133/145 (91.72%) |
+| [Book::last_trade_px Compound::serialize_field (borrowed &mut Vec<u8>, 0x59d8f50)](../research/work-items/RE-006-i3915-book-link/README.md) | `0x59d8f50..0x59d8fe1` | first-party rebuild | 145/145 (100.00%) |
 | [Book::total_sz Compound::serialize_field (owned Vec<u8>, 0x2458370)](../research/work-items/RE-006-node115-orderbook-fde-wave3/README.md) | `0x2458370..0x2458463` | first-party rebuild | 233/243 (95.88%) |
 | [Book::total_sz Compound::serialize_field (owned Vec<u8>, 0x3918c40)](../research/work-items/RE-006-node115-orderbook-fde-wave3/README.md) | `0x3918c40..0x3918d33` | first-party rebuild | 234/243 (96.30%) |
-| [Book::total_sz Compound::serialize_field (owned Vec<u8>, 0x59d8dc0)](../research/work-items/RE-006-node115-orderbook-fde-wave3/README.md) | `0x59d8dc0..0x59d8eb3` | first-party rebuild | 231/243 (95.06%) |
+| [Book::total_sz Compound::serialize_field (owned Vec<u8>, 0x59d8dc0)](../research/work-items/RE-006-i3915-book-link/README.md) | `0x59d8dc0..0x59d8eb3` | first-party rebuild | 243/243 (100.00%) |
 | [Book::total_sz Compound::serialize_field (borrowed &mut Vec<u8>, 0x2458020)](../research/work-items/RE-006-node115-orderbook-fde-wave3/README.md) | `0x2458020..0x24580b1` | first-party rebuild | 136/145 (93.79%) |
 | [Book::total_sz Compound::serialize_field (borrowed &mut Vec<u8>, 0x3919290)](../research/work-items/RE-006-node115-orderbook-fde-wave3/README.md) | `0x3919290..0x3919321` | first-party rebuild | 135/145 (93.10%) |
-| [Book::total_sz Compound::serialize_field (borrowed &mut Vec<u8>, 0x59d95c0)](../research/work-items/RE-006-node115-orderbook-fde-wave3/README.md) | `0x59d95c0..0x59d9651` | first-party rebuild | 133/145 (91.72%) |
+| [Book::total_sz Compound::serialize_field (borrowed &mut Vec<u8>, 0x59d95c0)](../research/work-items/RE-006-i3915-book-link/README.md) | `0x59d95c0..0x59d9651` | first-party rebuild | 145/145 (100.00%) |
 | [TwapState::serialize (owned Vec<u8>, Address newtype, 0x38c66f0)](../research/work-items/RE-006-node115-orderbook-fde-wave4/README.md) | `0x38c66f0..0x38c6a16` | first-party rebuild | 752/806 (93.30%) |
 | [TwapState::serialize (owned Vec<u8>, Address newtype, 0x38c7310)](../research/work-items/RE-006-node115-orderbook-fde-wave4/README.md) | `0x38c7310..0x38c7636` | first-party rebuild | 752/806 (93.30%) |
 | [TwapState::serialize (borrowed &mut Vec<u8>, Address newtype, 0x38c6d60)](../research/work-items/RE-006-node115-orderbook-fde-wave4/README.md) | `0x38c6d60..0x38c6fbb` | first-party rebuild | 544/603 (90.22%) |
@@ -110881,14 +110881,14 @@ Of 135,313 node #115 unwind-index entries, 122,780 start at the address of a com
 | [l1/book slab::Entry::serialize, pretty JSON (0x2405200)](../research/work-items/RE-006-node115-orderbook-serde-types/README.md) | `0x2405200..0x2405577` | first-party rebuild | 813/887 (91.66%) |
 | [l1/book slab::Entry::serialize, pretty JSON (0x4219310)](../research/work-items/RE-006-node115-orderbook-serde-types/README.md) | `0x4219310..0x4219687` | first-party rebuild | 822/887 (92.67%) |
 | [l1/book slab::Entry::serialize, pretty JSON (0x4219690)](../research/work-items/RE-006-node115-orderbook-serde-types/README.md) | `0x4219690..0x4219a07` | first-party rebuild | 822/887 (92.67%) |
-| [l1/book slab::Entry::serialize, pretty JSON (0x591d9c0)](../research/work-items/RE-006-node115-orderbook-serde-types/README.md) | `0x591d9c0..0x591dd37` | first-party rebuild | 826/887 (93.12%) |
-| [l1/book slab::Entry::serialize, pretty JSON (0x591e1a0)](../research/work-items/RE-006-node115-orderbook-serde-types/README.md) | `0x591e1a0..0x591e517` | first-party rebuild | 827/887 (93.24%) |
+| [l1/book slab::Entry::serialize, pretty JSON (0x591d9c0)](../research/work-items/RE-006-i3915-entry-levels-link/README.md) | `0x591d9c0..0x591dd37` | first-party rebuild | 887/887 (100.00%) |
+| [l1/book slab::Entry::serialize, pretty JSON (0x591e1a0)](../research/work-items/RE-006-i3915-entry-levels-link/README.md) | `0x591e1a0..0x591e517` | first-party rebuild | 887/887 (100.00%) |
 | [l1/book slab::Entry::serialize, rmp owned Vec<u8> (0x24048e0)](../research/work-items/RE-006-node115-orderbook-serde-types/README.md) | `0x24048e0..0x2404b08` | first-party rebuild | 522/552 (94.57%) |
 | [l1/book slab::Entry::serialize, rmp owned Vec<u8> (0x2404e90)](../research/work-items/RE-006-node115-orderbook-serde-types/README.md) | `0x2404e90..0x24050b8` | first-party rebuild | 522/552 (94.57%) |
 | [l1/book slab::Entry::serialize, rmp owned Vec<u8> (0x4218d70)](../research/work-items/RE-006-node115-orderbook-serde-types/README.md) | `0x4218d70..0x4218f98` | first-party rebuild | 527/552 (95.47%) |
 | [l1/book slab::Entry::serialize, rmp owned Vec<u8> (0x42190e0)](../research/work-items/RE-006-node115-orderbook-serde-types/README.md) | `0x42190e0..0x4219308` | first-party rebuild | 527/552 (95.47%) |
-| [l1/book slab::Entry::serialize, rmp owned Vec<u8> (0x591dd40)](../research/work-items/RE-006-node115-orderbook-serde-types/README.md) | `0x591dd40..0x591df68` | first-party rebuild | 526/552 (95.29%) |
-| [l1/book slab::Entry::serialize, rmp owned Vec<u8> (0x591df70)](../research/work-items/RE-006-node115-orderbook-serde-types/README.md) | `0x591df70..0x591e198` | first-party rebuild | 526/552 (95.29%) |
+| [l1/book slab::Entry::serialize, rmp owned Vec<u8> (0x591dd40)](../research/work-items/RE-006-i3915-entry-levels-link/README.md) | `0x591dd40..0x591df68` | first-party rebuild | 552/552 (100.00%) |
+| [l1/book slab::Entry::serialize, rmp owned Vec<u8> (0x591df70)](../research/work-items/RE-006-i3915-entry-levels-link/README.md) | `0x591df70..0x591e198` | first-party rebuild | 552/552 (100.00%) |
 | [l1/book slab::Entry::serialize, rmp to_vec_named (0x24050c0)](../research/work-items/RE-006-node115-orderbook-serde-types/README.md) | `0x24050c0..0x24051f3` | first-party rebuild | 281/307 (91.53%) |
 | [l1/book slab::Entry::serialize, rmp to_vec_named (0x2405580)](../research/work-items/RE-006-node115-orderbook-serde-types/README.md) | `0x2405580..0x24056b3` | first-party rebuild | 281/307 (91.53%) |
 | [l1/book slab::Entry::serialize, rmp to_vec_named (0x4218c30)](../research/work-items/RE-006-node115-orderbook-serde-types/README.md) | `0x4218c30..0x4218d63` | first-party rebuild | 276/307 (89.90%) |
@@ -110897,20 +110897,20 @@ Of 135,313 node #115 unwind-index entries, 122,780 start at the address of a com
 | [l1/book Levels::serialize, pretty JSON (0x23f93d0)](../research/work-items/RE-006-node115-orderbook-serde-types/README.md) | `0x23f93d0..0x23f95d6` | first-party rebuild | 475/518 (91.70%) |
 | [l1/book Levels::serialize, pretty JSON (0x38ce1d0)](../research/work-items/RE-006-node115-orderbook-serde-types/README.md) | `0x38ce1d0..0x38ce3d6` | first-party rebuild | 479/518 (92.47%) |
 | [l1/book Levels::serialize, pretty JSON (0x38ce3e0)](../research/work-items/RE-006-node115-orderbook-serde-types/README.md) | `0x38ce3e0..0x38ce5e6` | first-party rebuild | 479/518 (92.47%) |
-| [l1/book Levels::serialize, pretty JSON (0x5915720)](../research/work-items/RE-006-node115-orderbook-serde-types/README.md) | `0x5915720..0x5915926` | first-party rebuild | 483/518 (93.24%) |
-| [l1/book Levels::serialize, pretty JSON (0x5915930)](../research/work-items/RE-006-node115-orderbook-serde-types/README.md) | `0x5915930..0x5915b36` | first-party rebuild | 483/518 (93.24%) |
+| [l1/book Levels::serialize, pretty JSON (0x5915720)](../research/work-items/RE-006-i3915-entry-levels-link/README.md) | `0x5915720..0x5915926` | first-party rebuild | 518/518 (100.00%) |
+| [l1/book Levels::serialize, pretty JSON (0x5915930)](../research/work-items/RE-006-i3915-entry-levels-link/README.md) | `0x5915930..0x5915b36` | first-party rebuild | 518/518 (100.00%) |
 | [l1/book Levels::serialize, rmp owned Vec<u8> (0x23f89e0)](../research/work-items/RE-006-node115-orderbook-serde-types/README.md) | `0x23f89e0..0x23f8c0d` | first-party rebuild | 541/557 (97.13%) |
 | [l1/book Levels::serialize, rmp owned Vec<u8> (0x23f8f90)](../research/work-items/RE-006-node115-orderbook-serde-types/README.md) | `0x23f8f90..0x23f91bd` | first-party rebuild | 541/557 (97.13%) |
 | [l1/book Levels::serialize, rmp owned Vec<u8> (0x38cdfa0)](../research/work-items/RE-006-node115-orderbook-serde-types/README.md) | `0x38cdfa0..0x38ce1cd` | first-party rebuild | 545/557 (97.85%) |
 | [l1/book Levels::serialize, rmp owned Vec<u8> (0x38ce5f0)](../research/work-items/RE-006-node115-orderbook-serde-types/README.md) | `0x38ce5f0..0x38ce81d` | first-party rebuild | 545/557 (97.85%) |
-| [l1/book Levels::serialize, rmp owned Vec<u8> (0x5915100)](../research/work-items/RE-006-node115-orderbook-serde-types/README.md) | `0x5915100..0x591532d` | first-party rebuild | 544/557 (97.67%) |
-| [l1/book Levels::serialize, rmp owned Vec<u8> (0x59154f0)](../research/work-items/RE-006-node115-orderbook-serde-types/README.md) | `0x59154f0..0x591571d` | first-party rebuild | 544/557 (97.67%) |
+| [l1/book Levels::serialize, rmp owned Vec<u8> (0x5915100)](../research/work-items/RE-006-i3915-entry-levels-link/README.md) | `0x5915100..0x591532d` | first-party rebuild | 557/557 (100.00%) |
+| [l1/book Levels::serialize, rmp owned Vec<u8> (0x59154f0)](../research/work-items/RE-006-i3915-entry-levels-link/README.md) | `0x59154f0..0x591571d` | first-party rebuild | 557/557 (100.00%) |
 | [l1/book Levels::serialize, rmp to_vec_named (0x23f8c10)](../research/work-items/RE-006-node115-orderbook-serde-types/README.md) | `0x23f8c10..0x23f8dcb` | first-party rebuild | 426/443 (96.16%) |
 | [l1/book Levels::serialize, rmp to_vec_named (0x23f8dd0)](../research/work-items/RE-006-node115-orderbook-serde-types/README.md) | `0x23f8dd0..0x23f8f8b` | first-party rebuild | 426/443 (96.16%) |
 | [l1/book Levels::serialize, rmp to_vec_named (0x38ce820)](../research/work-items/RE-006-node115-orderbook-serde-types/README.md) | `0x38ce820..0x38ce9db` | first-party rebuild | 427/443 (96.39%) |
 | [l1/book Levels::serialize, rmp to_vec_named (0x38ce9e0)](../research/work-items/RE-006-node115-orderbook-serde-types/README.md) | `0x38ce9e0..0x38ceb9b` | first-party rebuild | 427/443 (96.39%) |
-| [l1/book Levels::serialize, rmp to_vec_named (0x5915330)](../research/work-items/RE-006-node115-orderbook-serde-types/README.md) | `0x5915330..0x59154eb` | first-party rebuild | 423/443 (95.49%) |
-| [l1/book Levels::serialize, rmp to_vec_named (0x5915b40)](../research/work-items/RE-006-node115-orderbook-serde-types/README.md) | `0x5915b40..0x5915cfb` | first-party rebuild | 423/443 (95.49%) |
+| [l1/book Levels::serialize, rmp to_vec_named (0x5915330)](../research/work-items/RE-006-i3915-entry-levels-link/README.md) | `0x5915330..0x59154eb` | first-party rebuild | 443/443 (100.00%) |
+| [l1/book Levels::serialize, rmp to_vec_named (0x5915b40)](../research/work-items/RE-006-i3915-entry-levels-link/README.md) | `0x5915b40..0x5915cfb` | first-party rebuild | 443/443 (100.00%) |
 | [Perpetual resting-order owner and priority lookup (0x2c2e060)](../research/work-items/RE-006-i3915-perp-resting-lookup/README.md) | `0x2c2e060..0x2c2e230` | first-party rebuild | 441/464 (95.04%) |
 | [Book resting order original size update by order ID (0x23ddcc0)](../research/work-items/RE-006-i3915-orderbook-orig-size/README.md) | `0x23ddcc0..0x23ddd8d` | first-party rebuild | 194/205 (94.63%) |
 | [Cancel linked orders with reason 2, borrowed user (0x23def70)](../research/work-items/RE-006-i3915-linked-cancel-loops/README.md) | `0x23def70..0x23df06a` | first-party rebuild | 227/250 (90.80%) |
