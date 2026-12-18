@@ -61,7 +61,12 @@ pub fn admit<R>(
         return Admission::Refresh { count: 0 };
     };
     let expiry = add_seconds(time, FRESH_SECONDS).unwrap_or(CalendarTime::MAX);
-    if expiry > now && count > BUSY_COUNT {
+    // An entry written in the future (clock stepped back after the
+    // refresh, or a corrupt stored time) has not been fresh for any
+    // elapsed time yet: `expiry > now` alone would reuse it until
+    // its future expiry, however far ahead that is. Require the
+    // write time to have been reached before reusing.
+    if time <= now && expiry > now && count > BUSY_COUNT {
         return Admission::Reuse(role);
     }
     Admission::Refresh {
@@ -150,6 +155,28 @@ mod tests {
         assert_eq!(
             admit(cached, at(2, 110, 0), add),
             Admission::Refresh { count: 0 }
+        );
+    }
+
+    #[test]
+    fn future_dated_entry_is_refreshed_not_reused() {
+        // Written an hour ahead of `now`: expiry is still in the
+        // future and the count is busy, but no fresh time has
+        // elapsed since the write, so the role is queried again.
+        // The count is kept only when the future write falls in
+        // the same calendar hour as `now`, as for an expired entry.
+        assert_eq!(
+            admit(entry(61, at(1, 7_200, 0)), at(1, 3_600, 0), add),
+            Admission::Refresh { count: 0 }
+        );
+        assert_eq!(
+            admit(entry(61, at(1, 3_700, 0)), at(1, 3_600, 0), add),
+            Admission::Refresh { count: 61 }
+        );
+        // An entry written exactly now is still fresh and reused.
+        assert_eq!(
+            admit(entry(61, at(1, 3_600, 0)), at(1, 3_600, 0), add),
+            Admission::Reuse("agent")
         );
     }
 
