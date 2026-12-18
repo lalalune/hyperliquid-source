@@ -1,0 +1,246 @@
+{
+  "schema_version": 1,
+  "issue": 11387,
+  "task": "RE-002",
+  "component": "foundation",
+  "dependency": "const-hex",
+  "target": "artifacts/node/115/hl-node",
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "base_revision": "4bcc754a839034ddd665f940ac4e2a7910a9d759",
+  "coordinate_system": "ELF link-time virtual addresses; source_offset is a byte offset in retained linked-code.bin",
+  "archive_sha256": {
+    "1.14.0": "4b0485bab839b018a8f1723fc5391819fea5f8f0f32288ef8a735fd096b6160c",
+    "1.14.1": "83e22e0ed40b96a48d3db274f72fd365bd78f67af39b6bbd47e8a15e1c6207ff"
+  },
+  "source_comparison": {
+    "archive_member_count": 21,
+    "identical_members": 15,
+    "different_members": [
+      ".cargo_vcs_info.json",
+      "Cargo.lock",
+      "Cargo.toml",
+      "Cargo.toml.orig",
+      "src/impl_core.rs",
+      "src/traits.rs"
+    ],
+    "normal_manifest_and_features_equal_after_version_mask": true,
+    "development_dependency_difference": "1.14.1 removes dev-only hex-literal; development lockfiles are not target locks",
+    "impl_core_comparison": "equal after removing doc comments and canonicalizing the redundant unsafe block/trailing comma",
+    "traits_comparison": "equal after evaluating target_has_atomic=ptr=true and canonicalizing the Arc import",
+    "license": "MIT OR Apache-2.0",
+    "license_sha256": {
+      "LICENSE-MIT": "23f18e03dc49df91622fe2a76176497404e46ced8a715d9d2b67a7446571cca3",
+      "LICENSE-APACHE": "62c7a1e35f56406896d7aa7ca52d0cc0d272ac022b5d2796e7d6905db8a3636a"
+    },
+    "vcs_revision": {
+      "1.14.0": "624ea075fa311ebdfdcf24029e5b70944ad5e29e",
+      "1.14.1": "056454ce71e14f36b20f218e5fa2b4a8ce7be459"
+    }
+  },
+  "retained_raw_body_rechecks": [
+    {
+      "id": "node115-ovf-vendor-167a940",
+      "start_va": 23570752,
+      "end_va": 23570866,
+      "bytes": 114,
+      "source_archive": "const-hex 1.14.0",
+      "source_offset": 0,
+      "sha256": "bf235893f6725242886c3ba44a1c903480f203225b2becb98f730b884a344d9d",
+      "raw_equal": true
+    },
+    {
+      "id": "node115-vendor-167a9c0",
+      "start_va": 23570880,
+      "end_va": 23571451,
+      "bytes": 571,
+      "source_archive": "const-hex 1.14.0",
+      "source_offset": 114,
+      "sha256": "3154d2ed5168d9e3ffc358e817ef9342c6e2cc5e3974104eebdbe225d0207e7d",
+      "raw_equal": true
+    },
+    {
+      "id": "node115-vendor-167ac00",
+      "start_va": 23571456,
+      "end_va": 23572431,
+      "bytes": 975,
+      "source_archive": "const-hex 1.14.0",
+      "source_offset": 685,
+      "sha256": "bc8bb724f996464acc29a2d6f7647d9553a120d6649af31b49438b183606f3f1",
+      "raw_equal": true
+    },
+    {
+      "id": "node115-thinlto-167afd0",
+      "start_va": 23572432,
+      "end_va": 23573089,
+      "bytes": 657,
+      "source_archive": "const-hex 1.14.0",
+      "source_offset": 1660,
+      "sha256": "4f6edb464567bf90e3ba5e2f9ac743c416b7aa1828938a5036f4e61ce2543f1d",
+      "raw_equal": true
+    }
+  ],
+  "location_rechecks": [
+    {
+      "location_va": 104816672,
+      "path_va": 4495819,
+      "file": "src/lib.rs",
+      "line": 561,
+      "column": 20,
+      "release_coordinates": {
+        "1.14.0": {
+          "token_starts": true,
+          "line_sha256": "76ed17da7b86443b891e062b5e7eefa4bbb6a98e0e5f014534d5f14f4f72fe2d"
+        },
+        "1.14.1": {
+          "token_starts": true,
+          "line_sha256": "76ed17da7b86443b891e062b5e7eefa4bbb6a98e0e5f014534d5f14f4f72fe2d"
+        }
+      }
+    },
+    {
+      "location_va": 104817896,
+      "path_va": 4495819,
+      "file": "src/lib.rs",
+      "line": 561,
+      "column": 20,
+      "release_coordinates": {
+        "1.14.0": {
+          "token_starts": true,
+          "line_sha256": "76ed17da7b86443b891e062b5e7eefa4bbb6a98e0e5f014534d5f14f4f72fe2d"
+        },
+        "1.14.1": {
+          "token_starts": true,
+          "line_sha256": "76ed17da7b86443b891e062b5e7eefa4bbb6a98e0e5f014534d5f14f4f72fe2d"
+        }
+      }
+    },
+    {
+      "location_va": 104887744,
+      "path_va": 4495819,
+      "file": "src/lib.rs",
+      "line": 659,
+      "column": 26,
+      "release_coordinates": {
+        "1.14.0": {
+          "token_starts": true,
+          "line_sha256": "94f1797afa16e6e5f6cf9410a28cdd4cf9a1c123733ea0f63a8f3cd9675a0554"
+        },
+        "1.14.1": {
+          "token_starts": true,
+          "line_sha256": "94f1797afa16e6e5f6cf9410a28cdd4cf9a1c123733ea0f63a8f3cd9675a0554"
+        }
+      }
+    },
+    {
+      "location_va": 104887768,
+      "path_va": 4495819,
+      "file": "src/lib.rs",
+      "line": 677,
+      "column": 12,
+      "release_coordinates": {
+        "1.14.0": {
+          "token_starts": true,
+          "line_sha256": "00dc0c7fc957c240f2eed4c260f8961bed12fff00bbf1c705b8150d3e3b7143d"
+        },
+        "1.14.1": {
+          "token_starts": true,
+          "line_sha256": "00dc0c7fc957c240f2eed4c260f8961bed12fff00bbf1c705b8150d3e3b7143d"
+        }
+      }
+    },
+    {
+      "location_va": 105142536,
+      "path_va": 4495819,
+      "file": "src/lib.rs",
+      "line": 561,
+      "column": 20,
+      "release_coordinates": {
+        "1.14.0": {
+          "token_starts": true,
+          "line_sha256": "76ed17da7b86443b891e062b5e7eefa4bbb6a98e0e5f014534d5f14f4f72fe2d"
+        },
+        "1.14.1": {
+          "token_starts": true,
+          "line_sha256": "76ed17da7b86443b891e062b5e7eefa4bbb6a98e0e5f014534d5f14f4f72fe2d"
+        }
+      }
+    },
+    {
+      "location_va": 105444648,
+      "path_va": 4495819,
+      "file": "src/lib.rs",
+      "line": 561,
+      "column": 20,
+      "release_coordinates": {
+        "1.14.0": {
+          "token_starts": true,
+          "line_sha256": "76ed17da7b86443b891e062b5e7eefa4bbb6a98e0e5f014534d5f14f4f72fe2d"
+        },
+        "1.14.1": {
+          "token_starts": true,
+          "line_sha256": "76ed17da7b86443b891e062b5e7eefa4bbb6a98e0e5f014534d5f14f4f72fe2d"
+        }
+      }
+    },
+    {
+      "location_va": 105582624,
+      "path_va": 4495819,
+      "file": "src/lib.rs",
+      "line": 561,
+      "column": 20,
+      "release_coordinates": {
+        "1.14.0": {
+          "token_starts": true,
+          "line_sha256": "76ed17da7b86443b891e062b5e7eefa4bbb6a98e0e5f014534d5f14f4f72fe2d"
+        },
+        "1.14.1": {
+          "token_starts": true,
+          "line_sha256": "76ed17da7b86443b891e062b5e7eefa4bbb6a98e0e5f014534d5f14f4f72fe2d"
+        }
+      }
+    },
+    {
+      "location_va": 105639760,
+      "path_va": 4495819,
+      "file": "src/lib.rs",
+      "line": 561,
+      "column": 20,
+      "release_coordinates": {
+        "1.14.0": {
+          "token_starts": true,
+          "line_sha256": "76ed17da7b86443b891e062b5e7eefa4bbb6a98e0e5f014534d5f14f4f72fe2d"
+        },
+        "1.14.1": {
+          "token_starts": true,
+          "line_sha256": "76ed17da7b86443b891e062b5e7eefa4bbb6a98e0e5f014534d5f14f4f72fe2d"
+        }
+      }
+    }
+  ],
+  "observations": {
+    "raw_equal_const_hex_bodies": 4,
+    "raw_equal_const_hex_bytes": 2317,
+    "location_records": 8,
+    "unique_location_coordinates": 3,
+    "releases_fitting_every_coordinate": [
+      "1.14.0",
+      "1.14.1"
+    ]
+  },
+  "inference": {
+    "version_status": "indistinguishable_on_linux_x86_64",
+    "compatible_releases": [
+      "1.14.0",
+      "1.14.1"
+    ],
+    "exact_release": null,
+    "lock_recommendation": "retain_1.14.0_or_1.14.1_range; no exact target pin is justified",
+    "basis": "The target witnesses are shared, while release differences are metadata, development-only, doc/lint-only, or cfg-equivalent on x86-64."
+  },
+  "limits": [
+    "This is not a proof that #115 used an unmodified crate or a particular Cargo.lock.",
+    "No private source revision, feature closure, complete crate body coverage, or whole-ELF identity is established.",
+    "The retained complete-FDE boundaries and independent placements are imported evidence; this replay rechecks their raw target/source bytes and archive identity, not their original compiler run.",
+    "The x86-64 conclusion does not extend to targets without pointer-width atomics."
+  ]
+}
