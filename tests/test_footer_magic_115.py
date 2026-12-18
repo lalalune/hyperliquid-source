@@ -164,21 +164,62 @@ def test_native_width_exactness():
         raise AssertionError("no ValueError for %r" % (pair,))
 
 
-def test_build_footer_handles_must_be_exact_pairs():
-    # Splatting alone would accept a bytes handle as its two byte
-    # values (b"\x10\x20" -> offset 16, size 32) or a dict as its
-    # two keys, silently inventing handle fields; a non-iterable
-    # crashed TypeError instead of the ValueError used elsewhere.
-    for handle in (b"\x10\x20", bytearray([16, 32]), {16: "x", 32: "y"},
-                   5, (0, 0, 0), (0,), "ab"):
-        for args in ((0, 0, BLOCK_CURRENT, handle, (0, 0)),
-                     (0, 0, BLOCK_CURRENT, (0, 0), handle),
-                     (3, 2, BLOCK_CURRENT, handle, (0, 0))):
+def test_build_footer_accepts_iterable_pairs_without_changing_encoding():
+    from collections import namedtuple
+
+    Pair = namedtuple("Pair", "offset size")
+    pair_factories = (
+        lambda: b"\x10\x20",
+        lambda: bytearray([16, 32]),
+        lambda: {16: "ignored", 32: "ignored"},
+        lambda: Pair(16, 32),
+        lambda: (value for value in (16, 32)),
+    )
+    for version, checksum in ((0, 0), (3, 2)):
+        expected = build_footer(version, checksum, BLOCK_CURRENT,
+                                (16, 32), (48, 64))
+        expected_index = build_footer(version, checksum, BLOCK_CURRENT,
+                                      (48, 64), (16, 32))
+        # Exact list and tuple pairs retain their previous encoding.
+        assert build_footer(version, checksum, BLOCK_CURRENT,
+                            [16, 32], [48, 64]) == expected
+        for factory in pair_factories:
+            assert build_footer(version, checksum, BLOCK_CURRENT,
+                                factory(), (48, 64)) == expected
+            assert build_footer(version, checksum, BLOCK_CURRENT,
+                                (48, 64), factory()) == expected_index
+
+
+def test_build_footer_rejects_bad_pair_arity_and_fields():
+    bad_arity_factories = (
+        lambda: None,
+        lambda: 5,
+        lambda: (),
+        lambda: (0,),
+        lambda: (0, 0, 0),
+        lambda: b"\x10",
+        lambda: b"\x10\x20\x30",
+        lambda: {16: "x"},
+        lambda: {16: "x", 32: "y", 48: "z"},
+        lambda: (value for value in (0,)),
+        lambda: (value for value in (0, 0, 0)),
+    )
+    for factory in bad_arity_factories:
+        for args in ((0, 0, BLOCK_CURRENT, factory(), (0, 0)),
+                     (0, 0, BLOCK_CURRENT, (0, 0), factory()),
+                     (3, 2, BLOCK_CURRENT, factory(), (0, 0))):
             try:
                 build_footer(*args)
             except ValueError:
                 continue
             raise AssertionError("no ValueError for %r" % (args,))
-    # Exact list pairs still build the same footer as tuples.
-    assert (build_footer(0, 0, BLOCK_CURRENT, [0x10, 0x20], [0, 0])
-            == build_footer(0, 0, BLOCK_CURRENT, (0x10, 0x20), (0, 0)))
+
+    # Correct arity does not bypass exact-integer field validation.
+    for args in ((0, 0, BLOCK_CURRENT, "ab", (0, 0)),
+                 (0, 0, BLOCK_CURRENT, (0, 0), "ab"),
+                 (3, 2, BLOCK_CURRENT, "ab", (0, 0))):
+        try:
+            build_footer(*args)
+        except ValueError:
+            continue
+        raise AssertionError("no ValueError for %r" % (args,))
