@@ -43,8 +43,12 @@ MASK32 = (1 << 32) - 1
 
 
 def _dword(name, value):
-    """Read one 32-bit count half at native dword width."""
-    if not isinstance(value, int) or isinstance(value, bool):
+    """Read one 32-bit count half at native dword width.
+
+    Exact integers only: an int subclass overriding __and__ would
+    otherwise control the masking this read depends on.
+    """
+    if type(value) is not int:
         raise ValueError("%s is not a dword: %r" % (name, value))
     return value & MASK32
 
