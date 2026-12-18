@@ -1,0 +1,24 @@
+python3 -B "$d/census.py" --builds work/side10a work/side10b
+Node 115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Two clean builds agree on code, fields, children and frame.
+0x510d230 same-build size, target size, qualified 522 520 False
+0x5963a10 same-build size, target size, qualified 127 142 False
+0x50a3510 same-build size, target size, qualified 552 552 True
+0x5c54800 same-build size, target size, qualified 121 121 True
+0x5115180 0x5115699 object 1206 placed 1305 fields 28
+Inbound calls 0x50bfbfe 0x50c1a1f
+Stable 00/ff. CIE and CFI agree, no LSDA. Rejected 28 wrong destinations, endpoints and +/-1 lengths.
+python3 -B "$d/census.py"
+Node 115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+0x510d230 same-build size, target size, qualified 522 520 False
+0x5963a10 same-build size, target size, qualified 127 142 False
+0x50a3510 same-build size, target size, qualified 552 552 True
+0x5c54800 same-build size, target size, qualified 121 121 True
+0x5115180 0x5115699 object 1206 placed 1305 fields 28
+Inbound calls 0x50bfbfe 0x50c1a1f
+Stable 00/ff. CIE and CFI agree, no LSDA. Rejected 28 wrong destinations, endpoints and +/-1 lengths.
+Control #[inline(always)]
+00000000000933e0 0000000000000526 t _ZN8indented10side_names17h7bd0ecd9f8146fdeE
+rustc 1.95.0 (59807616e 2026-04-14)
+GNU nm (GNU Binutils for Ubuntu) 2.42
+Python 3.12.3
