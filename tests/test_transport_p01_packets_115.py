@@ -9,7 +9,9 @@ import unittest
 ROOT = Path(__file__).resolve().parents[1]
 ITEMS = ROOT / 'research/work-items'
 # packet: (functions compared, bytes), (windows registered, bytes)
-PACKETS = {'RE-012-node115-state-encoders': ((35, 20305), (21, 14067))}
+PACKETS = {'RE-012-node115-state-encoders': ((35, 20305), (21, 14067)),
+           'RE-012-node115-file-mod-time-tracker': ((10, 8180), (5, 3802)),
+           'RE-012-node115-timed-decode': ((5, 1436), (5, 1436))}
 
 
 class TransportP01Packets(unittest.TestCase):

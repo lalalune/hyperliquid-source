@@ -1,0 +1,89 @@
+{
+ "objects": "three_table_drop*.rcgu.o",
+ "targets": [
+  {
+   "start": "0x29e4c10",
+   "size": 190,
+   "symbol": "drop_in_place$LT$three_table_drop..Tables3",
+   "component": "storage",
+   "label": "core (rustc 1.95.0) drop_in_place of a struct of three db_router::Table fields (prefix buffer, Arc store release through 0x1697b60, kind) at 0x0, 0x28 and 0x50 [layout-equivalent representative] (0x29e4c10)",
+   "context": "dropped by evm-rpc request handlers (eth_getLogs cancellation 0x29eab90); one of 5 byte-identical copies (shape 90f0d04f83)",
+   "call_sites": [
+    "0x29e99e3",
+    "0x29e99fa",
+    "0x29eabba",
+    "0x29eabf9"
+   ],
+   "dependency": "rust-core"
+  },
+  {
+   "start": "0x2a9ef00",
+   "size": 190,
+   "symbol": "drop_in_place$LT$three_table_drop..Tables3",
+   "component": "storage",
+   "label": "core (rustc 1.95.0) drop_in_place of a struct of three db_router::Table fields (prefix buffer, Arc store release through 0x1697b60, kind) at 0x0, 0x28 and 0x50 [layout-equivalent representative] (0x2a9ef00)",
+   "context": "dropped by node runtime 0x2aeaef0; one of 5 byte-identical copies (shape 90f0d04f83)",
+   "call_sites": [
+    "0x2aeeebc",
+    "0x2aef454"
+   ],
+   "dependency": "rust-core"
+  },
+  {
+   "start": "0x2c8be90",
+   "size": 190,
+   "symbol": "drop_in_place$LT$three_table_drop..Tables3",
+   "component": "storage",
+   "label": "core (rustc 1.95.0) drop_in_place of a struct of three db_router::Table fields (prefix buffer, Arc store release through 0x1697b60, kind) at 0x0, 0x28 and 0x50 [layout-equivalent representative] (0x2c8be90)",
+   "context": "dropped by node runtime 0x2cb6500; one of 5 byte-identical copies (shape 90f0d04f83)",
+   "call_sites": [
+    "0x2cba482",
+    "0x2cbaa38"
+   ],
+   "dependency": "rust-core"
+  },
+  {
+   "start": "0x2ddf700",
+   "size": 190,
+   "symbol": "drop_in_place$LT$three_table_drop..Tables3",
+   "component": "storage",
+   "label": "core (rustc 1.95.0) drop_in_place of a struct of three db_router::Table fields (prefix buffer, Arc store release through 0x1697b60, kind) at 0x0, 0x28 and 0x50 [layout-equivalent representative] (0x2ddf700)",
+   "context": "dropped by 0x2deeea0 and 0x2e375a0; one of 5 byte-identical copies (shape 90f0d04f83)",
+   "call_sites": [
+    "0x2deeec9",
+    "0x2deef07",
+    "0x2e38425",
+    "0x2e385aa"
+   ],
+   "dependency": "rust-core"
+  },
+  {
+   "start": "0x5a42a90",
+   "size": 190,
+   "symbol": "drop_in_place$LT$three_table_drop..Tables3",
+   "component": "storage",
+   "label": "core (rustc 1.95.0) drop_in_place of a struct of three db_router::Table fields (prefix buffer, Arc store release through 0x1697b60, kind) at 0x0, 0x28 and 0x50 [layout-equivalent representative] (0x5a42a90)",
+   "context": "dropped by 0x5a8d150; one of 5 byte-identical copies (shape 90f0d04f83)",
+   "call_sites": [
+    "0x5a8d26a"
+   ],
+   "dependency": "rust-core"
+  }
+ ],
+ "controls": [
+  {
+   "why": "two tables instead of three",
+   "file": "src/lib.rs",
+   "old": "    pub b: Table,\n    pub c: Table,\n}",
+   "new": "    pub b: Table,\n}",
+   "min_lost": 5
+  },
+  {
+   "why": "table without the prefix buffer",
+   "file": "src/lib.rs",
+   "old": "    pub prefix: Vec<u8>,\n",
+   "new": "",
+   "min_lost": 5
+  }
+ ]
+}

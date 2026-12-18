@@ -103,6 +103,11 @@ def check(image, start, body, fields):
     return None if False in checked else checked.count(True)
 
 
+def offset_data(packet, what):
+    '''A packet may accept references into a data object (addend other than -4). They are masked and recorded only.'''
+    return packet.get('offset_data', False) and what[0] == 'data'
+
+
 def search(image, functions, packet, taken):
     by_size, best = collections.defaultdict(list), {}
     for start, end in image.ends.items():
@@ -110,7 +115,7 @@ def search(image, functions, packet, taken):
             by_size[end - start].append(start)
     for order, (configuration, name, body, fields, sizes) in enumerate(functions):
         if (not rule(packet, name) or len(body) - 4 * len(fields) < 20
-                or any(f['kind'] not in (PCREL,) + CALLS or f['addend'] != -4 for f, _ in fields)):
+                or any(f['kind'] not in (PCREL,) + CALLS or f['addend'] != -4 and not offset_data(packet, w) for f, w in fields)):
             continue
         for start in by_size[len(body)]:
             literals = check(image, start, body, fields)
@@ -130,6 +135,13 @@ def search(image, functions, packet, taken):
     return best
 
 
+def name_of(symbol, fields):
+    '''Short symbol name, or the full one when another symbol of the record has the same short name.'''
+    short = S.short(symbol)
+    others = {w[1] for _, w in fields if w[0] == 'symbol' and w[1] != symbol}
+    return symbol if any(S.short(o) == short for o in others) else short
+
+
 def store(best):
     data, offsets, records = b'', {}, []
     for start, (_, configuration, name, body, fields, callees, literals) in sorted(best.items()):
@@ -138,7 +150,7 @@ def store(best):
             data += body
         records.append(dict(start=start, end=start + len(body), symbol=S.short(name), configuration=configuration,
                             source_offset=offsets[body], source_body_sha256=digest(body), relocations=[f for f, _ in fields],
-                            refers=[[w[0], S.short(w[1]) if w[0] == 'symbol' else w[1]] for _, w in fields],
+                            refers=[[w[0], name_of(w[1], fields) if w[0] == 'symbol' else w[1]] for _, w in fields],
                             literals_equal=literals, callees=callees))
     return records, data
 
@@ -164,16 +176,24 @@ def replay(image, records, data):
 
 
 def controls(image, records, data):
-    '''Five altered copies of one stored record, each of which must be rejected.'''
+    '''Five altered copies of one stored record, each of which must be rejected.
+
+    Two flipped bytes, a truncated body, a changed literal (or a third flipped byte when there is no literal) and
+    every callee renamed to one symbol.
+    '''
     r = max(records, key=lambda r: (r['literals_equal'], len(r['callees'])))
     body, fields = stored_body(r, data)
     masked = {f['offset'] + i for f, _ in fields for i in range(4)}
     plain = [i for i in range(len(body)) if i not in masked]
     tries = [(body[:at] + bytes([body[at] ^ 1]) + body[at + 1:], fields) for at in (plain[0], plain[-1])] + [(body[:-1], fields)]
-    at = next(i for i, (_, w) in enumerate(fields) if w[0] == 'bytes')
-    text = bytes.fromhex(fields[at][1][1])
-    wrong = 'bytes', (bytes([text[0] ^ 1]) + text[1:]).hex()
-    tries.append((body, fields[:at] + [(fields[at][0], wrong)] + fields[at + 1:]))
+    at = next((i for i, (_, w) in enumerate(fields) if w[0] == 'bytes'), None)
+    if at is None:  # no literal to alter: flip a byte in the middle instead
+        middle = plain[len(plain) // 2]
+        tries.append((body[:middle] + bytes([body[middle] ^ 1]) + body[middle + 1:], fields))
+    else:
+        text = bytes.fromhex(fields[at][1][1])
+        wrong = 'bytes', (bytes([text[0] ^ 1]) + text[1:]).hex()
+        tries.append((body, fields[:at] + [(fields[at][0], wrong)] + fields[at + 1:]))
     tries.append((body, [(f, ('symbol', 'one') if w[0] == 'symbol' else w) for f, w in fields]))
     rejected = sum(check(image, r['start'], *t) is None for t in tries)
     require(rejected == len(tries), f'only {rejected} negative controls were rejected')
@@ -208,6 +228,31 @@ def occupied(rel):
     return taken
 
 
+def edit_registry(text, digests, shard):
+    '''Add a shard and set evidence digests in the text of research/byte-windows.json, changing nothing else.
+
+    The file may hold duplicate keys from merges, so it is edited as text, not serialized again.
+    '''
+    document = json.loads(text)
+    pretty = text.startswith('{' + NEWLINE)
+    for path, value in digests.items():
+        old = re.compile('("' + re.escape(path) + '": ?)"[0-9a-f]{64}"')
+        if old.search(text):
+            text = old.sub(lambda m: m.group(1) + '"' + value + '"', text)
+        elif pretty:
+            text = re.sub('("evidence_sha256": \\{\n' + ')(?=( *))', lambda m: m.group(1) + m.group(2) + json.dumps(path) + ': ' + json.dumps(value) + ',' + NEWLINE, text, count=1)
+        else:
+            text = text.replace('"evidence_sha256":{', '"evidence_sha256":{' + json.dumps(path) + ':' + json.dumps(value) + ',', 1)
+    if shard not in document['shards']:
+        if pretty:
+            text = re.sub('("shards": \\[\n' + ')(?=( *))', lambda m: m.group(1) + m.group(2) + json.dumps(shard) + ',' + NEWLINE, text, count=1)
+        else:
+            text = text.replace('"shards":[', '"shards":[' + json.dumps(shard) + ',', 1)
+    after = json.loads(text)
+    require(after['shards'].count(shard) == 1 and all(after['evidence_sha256'][k] == v for k, v in digests.items()), 'registry edit')
+    return text
+
+
 def register(directory, image, records, packet):
     rel = directory.relative_to(ROOT).as_posix()
     path, registry = ROOT / SHARD, ROOT / 'research/byte-windows.json'
@@ -216,12 +261,8 @@ def register(directory, image, records, packet):
     kept = [w for w in shard['windows'] if not w['source']['path'].startswith(rel + '/')]
     shard['windows'] = sorted(kept + rows, key=lambda w: w['start'])
     path.write_text(json.dumps(shard, indent=1) + NEWLINE)
-    document = json.loads(registry.read_text())
-    if SHARD not in document['shards']:
-        document['shards'].append(SHARD)
-    for name in 'bodies.bin', 'records.json':
-        document['evidence_sha256'][f'{rel}/{name}'] = digest((directory / name).read_bytes())
-    registry.write_text(json.dumps(document, separators=(',', ':'), ensure_ascii=False) + NEWLINE)
+    digests = {f'{rel}/{name}': digest((directory / name).read_bytes()) for name in ('bodies.bin', 'records.json')}
+    registry.write_text(edit_registry(registry.read_text(), digests, SHARD))
     return rows
 
 

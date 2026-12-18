@@ -1,0 +1,81 @@
+{
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "bodies_sha256": "5cf14f68816dcff6bf17512e1087a36d97e8c16a90277a24bbc90db22e23c884",
+ "records": [
+  {
+   "id": "node115-re006-evext-233c970",
+   "label": "Vec<book event 0x2c8>::extend from Chain<Option<payload 0x98>, Option<payload>> as variant 7 (TrustedLen) (0x233c970)",
+   "component": "orderbook",
+   "dependency": null,
+   "start": 36948336,
+   "end": 36948573,
+   "symbol": "_ZN97_$LT$alloc..vec..Vec$LT$T$C$A$GT$$u20$as$u20$alloc..vec..spec_extend..SpecExtend$LT$T$C$I$GT$$GT$11spec_extend17ha82147305b3444d2E",
+   "source_offset": 0,
+   "source_body_sha256": "5cf14f68816dcff6bf17512e1087a36d97e8c16a90277a24bbc90db22e23c884",
+   "raw_equal_bytes": 214,
+   "relocations": [
+    {
+     "offset": 139,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "memcpy",
+     "destination": 105772296,
+     "section": ".got"
+    },
+    {
+     "offset": 167,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN106_$LT$core..iter..adapters..chain..Chain$LT$A$C$B$GT$$u20$as$u20$core..iter..traits..iterator..Iterator$GT$4fold17hea5e1b1e900e6966E",
+     "destination": 45610208,
+     "section": ".text",
+     "callee_bytes": 194,
+     "callee_equal": false
+    },
+    {
+     "offset": 203,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h0fb2aaee54984492E",
+     "destination": 36823120,
+     "section": ".text",
+     "callee_bytes": 142,
+     "callee_equal": true
+    },
+    {
+     "offset": 219,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN4core3ptr220drop_in_place$LT$core..iter..adapters..map..Map$LT$core..iter..adapters..chain..Chain$LT$core..option..IntoIter$LT$event_extend..X$GT$$C$core..option..IntoIter$LT$event_extend..X$GT$$GT$$C$event_extend..Event..V7$GT$$GT$17h46e217d9894c7978E.llvm.9317876007363748722",
+     "destination": 36733696,
+     "section": ".text",
+     "callee_bytes": 107,
+     "callee_equal": true
+    },
+    {
+     "offset": 227,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_Unwind_Resume",
+     "destination": 104794704,
+     "section": ".plt",
+     "plt": true
+    },
+    {
+     "offset": 233,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+     "destination": 105772224,
+     "section": ".got"
+    }
+   ]
+  }
+ ]
+}
