@@ -1,0 +1,21 @@
+--- a/src/main.rs
++++ b/src/main.rs
+@@ -188,6 +188,9 @@
+     }
+ }
+ 
++#[derive(Serialize)]
++pub struct Rates { rate0: f64, rate1: f64, rate2: f64, rate3: f64, rate4: f64, rate5: f64, rate6: f64, rate7: f64, rate8: f64, rate9: f64, rate10: f64, rate11: f64, rate12: f64, rate13: f64, rate14: f64 }
++
+ fn main() {
+     let n: usize = std::env::args().nth(1).and_then(|s| s.parse().ok()).unwrap_or(0);
+     if n == 0 { return; }
+@@ -197,6 +200,8 @@
+     let mut a3: Vec<[u8; 3]> = Vec::new(); a3.reserve(k); a3.push([k as u8; 3]);
+     let mut a4: Vec<u16> = Vec::new(); a4.reserve(k); a4.push(k as u16);
+     println!("{} {} {} {}", a1.len(), a2.len(), a3.len(), a4.len());
++    let rates = Rates { rate0: (k+0) as f64, rate1: (k+1) as f64, rate2: (k+2) as f64, rate3: (k+3) as f64, rate4: (k+4) as f64, rate5: (k+5) as f64, rate6: (k+6) as f64, rate7: (k+7) as f64, rate8: (k+8) as f64, rate9: (k+9) as f64, rate10: (k+10) as f64, rate11: (k+11) as f64, rate12: (k+12) as f64, rate13: (k+13) as f64, rate14: (k+14) as f64 };
++    println!("{:?} {:?}", rmp_serde::to_vec_named(&rates), rmp_serde::to_vec(&rates));
+     let v = mk(n);
+     let b1 = rmp_serde::to_vec_named(&v).unwrap();
+     let b2 = rmp_serde::to_vec(&v).unwrap();
