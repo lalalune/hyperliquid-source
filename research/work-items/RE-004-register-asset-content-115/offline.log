@@ -1,0 +1,48 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+3.12.3 5.0.7 0.33
+880330f0aab945db78cd6aadf35e8fadc9045f8f9c685540351ace74f246c234  research/work-items/RE-004-register-asset-content-115/deploy.rs
+b7357d5129882636ba66cf33b766e7bd29d14f915dab7df3413c732e4fa4d4c2  research/work-items/RE-004-register-asset-content-115/probe.rs
+da1913abbd37eb2ce5124b82e29aef0370c4c49e7ca3940a732617858e0f198d  research/work-items/RE-004-i3908-p02c-content-serializers/harness/Cargo.lock
+75e931979654ac730b7480380c2f53e4e20b232e3c91210929cc5ae3cf440fcb  research/work-items/RE-004-i3908-p02c-content-serializers/harness/l1/src/lib.rs
+bbe7ecc9e5da74b74da38f4bc6c48852c1a6e3f5e91249fcd1d57aca4ddc957f  research/work-items/RE-004-i3908-p02c-content-serializers/harness/l1/src/deploy.rs
+0d506f47482a2c53025fe6a9643dae30c2facf67350db9f510e690a60dd9ed67  research/work-items/RE-004-i3908-p02c-content-serializers/harness/l1/src/unvalidated.rs
+RE-004 #3908 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Rejected other field destinations at 0x28ddb10
+forwarded 0x4fec390 413 of 454 residual 0
+forwarded 0x4fed410 412 of 454 residual 0
+0x4fec390 5 vs 454 unequal extent support only
+0x4fecb90 280 vs 537 unequal extent support only
+0x4fed410 5 vs 454 unequal extent support only
+0x50f0be0 1005 vs 1005 897 support only
+0x53dd1b0 192 vs 192 170 support only
+0x5b20290 1005 vs 1005 892 support only
+0x53a7350 742/851 raw, 739/739 non-relocation bytes, 28 placed, CFI, LSDA bytes 76
+masked hits ['0x28ddb10', '0x53a7350'] rejected mutations 879
+bodies.bin 5ed488ece75c9eb4d163269f6ac7612c77ea5dc910fbc30d74d82949ef41f5b6
+census.json e29ade9412bba10d4b7e52ca3dffff6b9f02d53ad947cc301f84e73c84089df0
+RE-004 #3908 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Rejected other field destinations at 0x28ddb10
+forwarded 0x4fec390 413 of 454 residual 0
+forwarded 0x4fed410 412 of 454 residual 0
+0x4fec390 5 vs 454 unequal extent support only
+0x4fecb90 280 vs 537 unequal extent support only
+0x4fed410 5 vs 454 unequal extent support only
+0x50f0be0 1005 vs 1005 897 support only
+0x53dd1b0 192 vs 192 170 support only
+0x5b20290 1005 vs 1005 892 support only
+0x53a7350 742/851 raw, 739/739 non-relocation bytes, 28 placed, CFI, LSDA bytes 76
+masked hits ['0x28ddb10', '0x53a7350'] rejected mutations 879
+bodies.bin 5ed488ece75c9eb4d163269f6ac7612c77ea5dc910fbc30d74d82949ef41f5b6
+census.json e29ade9412bba10d4b7e52ca3dffff6b9f02d53ad947cc301f84e73c84089df0
+
+running 2 tests
+test deploy::tests::modes_and_maxima ... ok
+test deploy::tests::offsets ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
