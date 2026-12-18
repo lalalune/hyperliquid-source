@@ -260,6 +260,21 @@ fn canonical_rate_limit_ip(ip: IpAddr) -> IpAddr {
                 segments[7] as u8,
             ));
         }
+
+        // A 6over4 address (`fe80::a.b.c.d`, RFC 2529) embeds the client's
+        // IPv4 address in the low 32 bits of the link-local interface
+        // identifier. `fe80::` and `fe80::1` embed no IPv4 client.
+        if segments[0] == 0xfe80
+            && segments[1..6] == [0; 5]
+            && !(segments[6] == 0 && segments[7] <= 1)
+        {
+            return IpAddr::V4(Ipv4Addr::new(
+                (segments[6] >> 8) as u8,
+                segments[6] as u8,
+                (segments[7] >> 8) as u8,
+                segments[7] as u8,
+            ));
+        }
     }
     ip
 }
