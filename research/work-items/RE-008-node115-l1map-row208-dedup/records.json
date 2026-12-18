@@ -1,0 +1,265 @@
+{
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "toolchain": "rustc 1.95.0",
+ "note": "bodies.bin holds harness bodies with every relocation field zeroed; no #115 bytes are copied into it",
+ "records": [
+  {
+   "start": 36800608,
+   "end": 36801610,
+   "start_va": "0x2318860",
+   "label": "alloc (rustc 1.95.0) Vec<(u64, Row208)>::dedup_by keep-last closure of L1Map::from_iter: swaps equal-key 208-byte rows and drops the duplicate (Vec<u64> at +0x38, Option<Vec<[u8;32]>> at +0x60) [layout-equivalent representative] (0x2318860)",
+   "component": "foundation",
+   "dependency": "rust-core",
+   "context": "called by the 346-B L1Map::from_iter instances 0x2cfbc70 and 0x2cfcda0; one of 3 byte-identical copies (shape f6e136b29e)",
+   "source_symbol": "_ZN5alloc3vec16Vec$LT$T$C$A$GT$8dedup_by17hc08f0945572af322E",
+   "source_offset": 0,
+   "source_body_sha256": "f6e136b29ecbcc6f0424150a6101761ac026f8da2499c3c2a337f34811d58ee3",
+   "target_body_sha256": "156cb4a66e61ad3f2e40dc3f713260290a7fadc103243f342c2fbbdeaf4d869f",
+   "comparison": {
+    "bytes": 1002,
+    "raw_equal_bytes": 982,
+    "relocation_bytes": 20,
+    "non_relocation_bytes": 982,
+    "equal_non_relocation_bytes": 982,
+    "raw_equal": false,
+    "relocation_qualified": true
+   },
+   "destinations": [
+    "+0x1f3 got _rjem_sdallocx -> slot 0x64df4a0 RELATIVE 0x635de30 (165 B)",
+    "+0x211 got _rjem_sdallocx -> slot 0x64df4a0 RELATIVE 0x635de30 (165 B)",
+    "+0x228 got memcpy -> slot 0x64df508 GLOB_DAT memcpy",
+    "+0x39e got _rjem_sdallocx -> slot 0x64df4a0 RELATIVE 0x635de30 (165 B)",
+    "+0x3ce got _rjem_sdallocx -> slot 0x64df4a0 RELATIVE 0x635de30 (165 B)"
+   ],
+   "relocations": [
+    {
+     "offset": 499,
+     "type": 9,
+     "width": 4,
+     "addend": 0,
+     "meaning": {
+      "kind": "got",
+      "symbol": "_rjem_sdallocx",
+      "addend": -4
+     }
+    },
+    {
+     "offset": 529,
+     "type": 9,
+     "width": 4,
+     "addend": 0,
+     "meaning": {
+      "kind": "got",
+      "symbol": "_rjem_sdallocx",
+      "addend": -4
+     }
+    },
+    {
+     "offset": 552,
+     "type": 9,
+     "width": 4,
+     "addend": 0,
+     "meaning": {
+      "kind": "got",
+      "symbol": "memcpy",
+      "addend": -4
+     }
+    },
+    {
+     "offset": 926,
+     "type": 9,
+     "width": 4,
+     "addend": 0,
+     "meaning": {
+      "kind": "got",
+      "symbol": "_rjem_sdallocx",
+      "addend": -4
+     }
+    },
+    {
+     "offset": 974,
+     "type": 9,
+     "width": 4,
+     "addend": 0,
+     "meaning": {
+      "kind": "got",
+      "symbol": "_rjem_sdallocx",
+      "addend": -4
+     }
+    }
+   ]
+  },
+  {
+   "start": 64596416,
+   "end": 64597418,
+   "start_va": "0x3d9a9c0",
+   "label": "alloc (rustc 1.95.0) Vec<(u64, Row208)>::dedup_by keep-last closure of L1Map::from_iter: swaps equal-key 208-byte rows and drops the duplicate (Vec<u64> at +0x38, Option<Vec<[u8;32]>> at +0x60) [layout-equivalent representative] (0x3d9a9c0)",
+   "component": "foundation",
+   "dependency": "rust-core",
+   "context": "called by the 346-B L1Map::from_iter instances 0x3bcb1f0 and 0x3bcbc80; one of 3 byte-identical copies (shape f6e136b29e)",
+   "source_symbol": "_ZN5alloc3vec16Vec$LT$T$C$A$GT$8dedup_by17hc08f0945572af322E",
+   "source_offset": 0,
+   "source_body_sha256": "f6e136b29ecbcc6f0424150a6101761ac026f8da2499c3c2a337f34811d58ee3",
+   "target_body_sha256": "0a10323f39d91ea5d4ce9b6e260175bb2b7c0415851bf55392ffe98827fe054c",
+   "comparison": {
+    "bytes": 1002,
+    "raw_equal_bytes": 982,
+    "relocation_bytes": 20,
+    "non_relocation_bytes": 982,
+    "equal_non_relocation_bytes": 982,
+    "raw_equal": false,
+    "relocation_qualified": true
+   },
+   "destinations": [
+    "+0x1f3 got _rjem_sdallocx -> slot 0x64df4a0 RELATIVE 0x635de30 (165 B)",
+    "+0x211 got _rjem_sdallocx -> slot 0x64df4a0 RELATIVE 0x635de30 (165 B)",
+    "+0x228 got memcpy -> slot 0x64df508 GLOB_DAT memcpy",
+    "+0x39e got _rjem_sdallocx -> slot 0x64df4a0 RELATIVE 0x635de30 (165 B)",
+    "+0x3ce got _rjem_sdallocx -> slot 0x64df4a0 RELATIVE 0x635de30 (165 B)"
+   ],
+   "relocations": [
+    {
+     "offset": 499,
+     "type": 9,
+     "width": 4,
+     "addend": 0,
+     "meaning": {
+      "kind": "got",
+      "symbol": "_rjem_sdallocx",
+      "addend": -4
+     }
+    },
+    {
+     "offset": 529,
+     "type": 9,
+     "width": 4,
+     "addend": 0,
+     "meaning": {
+      "kind": "got",
+      "symbol": "_rjem_sdallocx",
+      "addend": -4
+     }
+    },
+    {
+     "offset": 552,
+     "type": 9,
+     "width": 4,
+     "addend": 0,
+     "meaning": {
+      "kind": "got",
+      "symbol": "memcpy",
+      "addend": -4
+     }
+    },
+    {
+     "offset": 926,
+     "type": 9,
+     "width": 4,
+     "addend": 0,
+     "meaning": {
+      "kind": "got",
+      "symbol": "_rjem_sdallocx",
+      "addend": -4
+     }
+    },
+    {
+     "offset": 974,
+     "type": 9,
+     "width": 4,
+     "addend": 0,
+     "meaning": {
+      "kind": "got",
+      "symbol": "_rjem_sdallocx",
+      "addend": -4
+     }
+    }
+   ]
+  },
+  {
+   "start": 95608176,
+   "end": 95609178,
+   "start_va": "0x5b2dd70",
+   "label": "alloc (rustc 1.95.0) Vec<(u64, Row208)>::dedup_by keep-last closure of L1Map::from_iter: swaps equal-key 208-byte rows and drops the duplicate (Vec<u64> at +0x38, Option<Vec<[u8;32]>> at +0x60) [layout-equivalent representative] (0x5b2dd70)",
+   "component": "foundation",
+   "dependency": "rust-core",
+   "context": "called by the 346-B L1Map::from_iter instances 0x4d55500 and 0x4d55fa0; one of 3 byte-identical copies (shape f6e136b29e)",
+   "source_symbol": "_ZN5alloc3vec16Vec$LT$T$C$A$GT$8dedup_by17hc08f0945572af322E",
+   "source_offset": 0,
+   "source_body_sha256": "f6e136b29ecbcc6f0424150a6101761ac026f8da2499c3c2a337f34811d58ee3",
+   "target_body_sha256": "8b70e40034aab59e2443c3474c8ef70b72cc4b66356aa34d79825bedef7df899",
+   "comparison": {
+    "bytes": 1002,
+    "raw_equal_bytes": 987,
+    "relocation_bytes": 20,
+    "non_relocation_bytes": 982,
+    "equal_non_relocation_bytes": 982,
+    "raw_equal": false,
+    "relocation_qualified": true
+   },
+   "destinations": [
+    "+0x1f3 got _rjem_sdallocx -> slot 0x64df4a0 RELATIVE 0x635de30 (165 B)",
+    "+0x211 got _rjem_sdallocx -> slot 0x64df4a0 RELATIVE 0x635de30 (165 B)",
+    "+0x228 got memcpy -> slot 0x64df508 GLOB_DAT memcpy",
+    "+0x39e got _rjem_sdallocx -> slot 0x64df4a0 RELATIVE 0x635de30 (165 B)",
+    "+0x3ce got _rjem_sdallocx -> slot 0x64df4a0 RELATIVE 0x635de30 (165 B)"
+   ],
+   "relocations": [
+    {
+     "offset": 499,
+     "type": 9,
+     "width": 4,
+     "addend": 0,
+     "meaning": {
+      "kind": "got",
+      "symbol": "_rjem_sdallocx",
+      "addend": -4
+     }
+    },
+    {
+     "offset": 529,
+     "type": 9,
+     "width": 4,
+     "addend": 0,
+     "meaning": {
+      "kind": "got",
+      "symbol": "_rjem_sdallocx",
+      "addend": -4
+     }
+    },
+    {
+     "offset": 552,
+     "type": 9,
+     "width": 4,
+     "addend": 0,
+     "meaning": {
+      "kind": "got",
+      "symbol": "memcpy",
+      "addend": -4
+     }
+    },
+    {
+     "offset": 926,
+     "type": 9,
+     "width": 4,
+     "addend": 0,
+     "meaning": {
+      "kind": "got",
+      "symbol": "_rjem_sdallocx",
+      "addend": -4
+     }
+    },
+    {
+     "offset": 974,
+     "type": 9,
+     "width": 4,
+     "addend": 0,
+     "meaning": {
+      "kind": "got",
+      "symbol": "_rjem_sdallocx",
+      "addend": -4
+     }
+    }
+   ]
+  }
+ ]
+}
