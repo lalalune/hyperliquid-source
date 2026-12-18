@@ -1,0 +1,67 @@
+node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 pyelftools 0.33 capstone 5.0.7
+rustc 1.95.0 (59807616e 2026-04-14)
+two equal builds f3093d1eb1f33a855ae3ce5e2a5036f5c65b1ad4a73039a476ad48979635d8fa control 240fb3aca4ce6d71fd0591146a5c4b4bba2eb701ce5653bdaf34a1ed5e3d0f15
+caller 0x4fca1c0 0x4fca396 488dbbb00600008b701089742420660f1000660f294424108b12488d742410e885d38100
+0x57e7720 0x57e77ee 0x31600 _ZN4main9subscribe17ha71c2b9623ada879E cf72b2cdcb795840c4d53bcbe05899831e739203f21c2156e1e5dbfbdb115cec
+FDE 0x137b2f4 CFI target/source 410e10440e30830202a30e10410e08410e3000 410e10440e30830202a30e10410e08410e300000000000 LSDA ff9b1d0119003e00003e53aa01009101260000b70109c80101c0010e00007f00
+field 32 4 -4 _ZN4main6l1_map18L1Map$LT$K$C$V$GT$6insert17hae86a1a18a3ab078E 0x30f50 0x4dd6a10 -
+field 63 4 -4 _ZN5tokio4sync4mpsc4list11Tx$LT$T$GT$5close17h8d2eb42cad27c30cE 0x30a90 0x581b8c0 -
+field 160 9 -4 _ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17h0c8303ba900a34e8E 0xbea60 0x64e5b80 0x5a8bd00
+field 188 9 -4 _ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17h0c8303ba900a34e8E 0xbea60 0x64e5b80 0x5a8bd00
+field 196 4 -4 _Unwind_Resume 0xb5f90 0x63f0a50 -
+field 202 9 -4 _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup 0xbe8f0 0x64df4c0 0x1680cab
+raw 189 of 206 outside 182 flips rejected 206
+insert 0x30f50 _ZN4main6l1_map18L1Map$LT$K$C$V$GT$6insert17hae86a1a18a3ab078E 3edea638f400f4a8a253359706f6bc2b101441c4e084855f3f2c119f4f7eed24 0x4dd6a10 a6dd22e2f1ebac45aaa1a0eb8ce43bda06a6d4ba6e87f5cce7547dcd461a36ee
+FDE 0x12f9f48 CFI 410e10420e18420e20420e28420e30410e38470ea00283078c068d058e048f03860203f4040e38410e30420e28420e20420e18420e10410e08410ea0020000 410e10420e18420e20420e28420e30410e38470ea00283078c068d058e048f03860203f4040e38410e30420e28420e20420e18420e10410e08410ea0020000 LSDA ff9b51014dc00112c40b00b5020aa70b00ed0264c40b00d103bb0200008c060a800b00b50605c90a00ba060bc40a00c506e4030000a90a19d90b00cc0a0bfa0a01c70b0ad30b01dc0b0aee0b01e60b0e00007f00
+operand 206 4 -4 _ZN98_$LT$alloc..vec..Vec$LT$T$GT$$u20$as$u20$alloc..vec..spec_from_iter..SpecFromIter$LT$T$C$I$GT$$GT$9from_iter17h53ee06913d12f2acE 0x305d0 0x5b6ebc0 -
+operand 315 4 -4 _ZN99_$LT$alloc..collections..btree..map..IntoIter$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17h9b3f30511b615af8E 0x30140 0x5251260 -
+operand 374 4 -4 _ZN5alloc11collections9vec_deque21VecDeque$LT$T$C$A$GT$16binary_search_by17h1fb89457c02b7b86E 0x2f2b0 0x57f7020 -
+operand 461 4 -4 _ZN136_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$GT$$u20$as$u20$core..iter..traits..collect..FromIterator$LT$$LP$K$C$V$RP$$GT$$GT$9from_iter17hddd825286598e992E 0x2fa10 0x5156af0 -
+operand 633 4 -4 _ZN5alloc11collections9vec_deque21VecDeque$LT$T$C$A$GT$10insert_mut17h2b43db73677f9aa3E 0x2f180 0x57e9a90 -
+operand 786 4 -4 _ZN99_$LT$alloc..collections..btree..map..IntoIter$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17h9b3f30511b615af8E 0x30140 0x5251260 -
+operand 822 4 -4 _ZN4core3ptr82drop_in_place$LT$$u5b$$LP$$u5b$u8$u3b$$u20$20$u5d$$C$rows..Subscriber$RP$$u5d$$GT$17h39b4b81df41c5bcdE.llvm.16682191387655727617 0x2f030 0x57d8c40 -
+operand 833 4 -4 _ZN4core3ptr82drop_in_place$LT$$u5b$$LP$$u5b$u8$u3b$$u20$20$u5d$$C$rows..Subscriber$RP$$u5d$$GT$17h39b4b81df41c5bcdE.llvm.16682191387655727617 0x2f030 0x57d8c40 -
+operand 861 9 -4 _rjem_sdallocx 0xbe7c8 0x64df4a0 0x635de30
+operand 924 9 -4 memcmp 0xbea68 0x64dfb50 -
+operand 1226 4 -4 _ZN5alloc11collections5btree3map5entry28VacantEntry$LT$K$C$V$C$A$GT$12insert_entry17h6d094df0d9f779c8E 0x318e0 0x51f0490 -
+operand 1299 2 -4 anon.f4c641ba7810db743bbe25fd95807250.0.llvm.6825719527286951785 0x1d738 0x9171a2 -
+operand 1306 2 -4 anon.f4c641ba7810db743bbe25fd95807250.2.llvm.6825719527286951785 0xb8198 0x649cc08 -
+operand 1317 9 -4 _RNvNtCsgEmfK2I1SDS_4core6option13expect_failed 0xbe8c8 0x64df770 0x1680bd0
+operand 1324 2 -4 anon.f4c641ba7810db743bbe25fd95807250.0.llvm.6825719527286951785 0x1d738 0x9171a2 -
+operand 1331 2 -4 anon.f4c641ba7810db743bbe25fd95807250.2.llvm.6825719527286951785 0xb8198 0x649cc08 -
+operand 1342 9 -4 _RNvNtCsgEmfK2I1SDS_4core6option13expect_failed 0xbe8c8 0x64df770 0x1680bd0
+operand 1363 4 -4 _ZN4core3ptr82drop_in_place$LT$$u5b$$LP$$u5b$u8$u3b$$u20$20$u5d$$C$rows..Subscriber$RP$$u5d$$GT$17h39b4b81df41c5bcdE.llvm.16682191387655727617 0x2f030 0x57d8c40 -
+operand 1396 9 -4 _rjem_sdallocx 0xbe7c8 0x64df4a0 0x635de30
+operand 1404 9 -4 _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup 0xbe8f0 0x64df4c0 0x1680cab
+operand 1485 4 41788 _ZN4core3ptr37drop_in_place$LT$rows..Subscriber$GT$17hfb76c1e4d1e29fcaE 0x30e90 0x4df9ff0 -
+operand 1493 9 -4 _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup 0xbe8f0 0x64df4c0 0x1680cab
+operand 1506 4 41788 _ZN4core3ptr37drop_in_place$LT$rows..Subscriber$GT$17hfb76c1e4d1e29fcaE 0x30e90 0x4df9ff0 -
+operand 1514 4 -4 _Unwind_Resume 0xb5f90 0x63f0a50 -
+operand 1520 9 -4 _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup 0xbe8f0 0x64df4c0 0x1680cab
+panic 0x1d738 0xb8198 0x1af65 64 17
+panic 0x9171a2 0x649cc08 0x4402cd 64 17
+raw 1426 1524 outside 1424 rejected short, long and flips 1524
+inlined add 00434e9220826873cf33ddf467bf00efa6e0d5d3966bc4963b87a655f01a50f8 [578, 579, 580, 581, 582, 583, 584, 585, 586, 587, 588, 589, 592] 4110898424900000000f10010f29842480000000488b4424 41100f10010f2984248000000089842490000000488b4424
+helper 0x4df9ff0 181 181 fd73ea0034e4a0f3a94cf9fefc50626be6c47cc3221df4d565fc95ee441e54ac 846af3e5d3c44ed9252b35ce2ae6c577daf56c768222be27f8f66278e09e9584
+fields [28, 134, 163, 171, 177] outside differences 0 []
+helper 0x5156af0 472 472 a42b9ca1906142aa002cd85ba18249ffa6b64669355b274c915a26548a2c4521 e2c7bb774e40c577277c3679610fc0c19ec1a1f2156a33c882eda907cfab8a88
+fields [45, 110, 225, 269, 300, 339, 360, 373, 391, 399, 433, 441, 454, 462, 468] outside differences 0 []
+helper 0x51f0490 373 373 f77674b5e396807905b15baea43b001e1d3e378c181935a375da9f6b6de73fdd 0aec0add119080d2655fe472c6c3ecadfef1c8af8aaa26f62a3d94db3d8cf91c
+fields [90, 126, 296, 305, 312, 323, 336, 344, 355, 363, 369] outside differences 0 []
+helper 0x5251260 316 316 2382348bb55ac1693341d401cdef734cba24de869eaa34d120ee57c954512e0c 7b4987a8804c194d3cf5b15818a2e9f15707f057f2bbb23e29b314d7b4e6fdb7
+fields [25, 46, 71, 124, 284, 292, 300, 306, 312] outside differences 0 []
+helper 0x57d8c40 330 330 0831cb1ca2b92769f8f052852360e12afee3bafb06ece0a69261db2fe578e513 8074401f3d3bc74819818dd69ec9b291539848c1fd71325825154070fb00a3e2
+fields [110, 227, 274, 301, 314, 320, 326] outside differences 0 []
+helper 0x57e9a90 291 292 d4e293a3eef361ac46869b9b212ee46df828cfa2ec5648ade1f02e7a9ad79661 4a42b016f89b1cd7f88ad8f7f0fc73358f85753306607d6211d83f5828f9feca
+helper 0x57f7020 492 492 f9e28a9502f7baf41329a35a5db1bb3f81b03e5027fb53db21c1879f670542c9 ea4c73c022206c3b49db8b8a8f8fafe3d2d1e3ff5679c37b0032388ba93f68cb
+fields [68, 189, 281, 400, 445] outside differences 0 []
+helper 0x581b8c0 443 443 ac9ad657132d589fba119497ba8a6fbf2c33bac2d83a82f3f0ef462d0375ddab 4c663046554c09db5e309304c229cc5cc36945f0835a52e89adcf3db4bce6b7d
+fields [97, 426, 433, 439] outside differences 0 []
+helper 0x5b6ebc0 576 576 5a529710c471a23bf11724778d4f25364ebe0dd0a9aa90a234415023d84615a0 0565b93f1a0090ccdc41b94f82218b910148cf9304adcd1493c5a488eb4a79a5
+fields [54, 76, 295, 407, 467, 498, 506, 529, 539, 547, 558, 566, 572] outside differences 0 []
+helper 0x635de30 152 165 53cc4ed6a77bd737a07fa48570a7655e858939ab12646eb987c781a0ffe1beaa 714fc5cdd28a2587427c9dac8a25685ec09695a3a21bc9af0eb09b29ae503f61
+helper 0x1680cab 20 20 a68393825bf135f68decae4c82146b9c31924d7614446948dbdbf0bea3924b5d 7604c0d4f26a7d70e59c5dcb8a39928bfd7207a5d4439d91d8fb1e50be9846e7
+fields [7, 16] outside differences 0 []
+helper 0x1680bd0 52 52 cf532c5d112a66eaca952865ea02445a297859334db234673e128d2e2e3d452a 6dc901ad3d8318c0ad4ea63c6cbcfbc96ed76f5d1a86ff705ecf54d6cf04c7b2
+fields [27, 38, 48] outside differences 0 []
+helper 0x5a8bd00 689 109 b2e45e41cc7a5c70bccf8e4b1c8ef3b8cfb0aeeb742337957a6fbe585c56869b 9c074d44e8a6c441cde177bf98cb52e0a07f2a682a9af9fbdf88f4f51ec9cfa2
