@@ -25,7 +25,7 @@ Full-scope acceptance reviewed on **2026-12-17**.
 | [Vaults and subaccounts](COMPONENTS.md#vaults) | 3/4 | 75% | 302,176 | 259 |
 | [Bridge and withdrawals](COMPONENTS.md#bridge) | 3/4 | 75% | 290,163 | 335 |
 | [HyperEVM execution](COMPONENTS.md#evm) | 3/4 | 75% | 877,306 | 501 |
-| [Staking and validator lifecycle](COMPONENTS.md#staking) | 3/4 | 75% | 916,803 | 726 |
+| [Staking and validator lifecycle](COMPONENTS.md#staking) | 3/4 | 75% | 926,802 | 727 |
 | [DEX registry](COMPONENTS.md#dex-registry) | 3/4 | 75% | 651,398 | 606 |
 | [Remaining L1 state helpers](COMPONENTS.md#l1-shared) | 3/4 | 75% | 643,746 | 558 |
 | [Info API](COMPONENTS.md#info-api) | 3/4 | 75% | 223,180 | 529 |
@@ -34,7 +34,7 @@ Full-scope acceptance reviewed on **2026-12-17**.
 
 Accepted full-scope gates: **70/92**.
 
-**381 active Rust implementation areas · 380 top-level Cargo manifests · 11020 #115 research work items.**
+**381 active Rust implementation areas · 380 top-level Cargo manifests · 11021 #115 research work items.**
 
 These inventory counts describe available work, not completed components.
 
@@ -48,18 +48,18 @@ These inventory counts describe available work, not completed components.
 | Components fully built | 23/23 | 100.00% |
 | Components with full behavioral validation | 23/23 | 100.00% |
 | Components with full code/data identity | 1/23 | 4.35% |
-| Target .text bytes compared | 65,505,531/83,719,936 | 78.24365% |
-| Target .text bytes raw-equal | 62,801,600/83,719,936 | 75.01391% |
-| Target .text bytes relocation-qualified | 65,413,703/83,719,936 | 78.13396% |
+| Target .text bytes compared | 65,515,530/83,719,936 | 78.25559% |
+| Target .text bytes raw-equal | 62,810,989/83,719,936 | 75.02513% |
+| Target .text bytes relocation-qualified | 65,423,702/83,719,936 | 78.14591% |
 | Non-.text file-backed bytes compared | 1,896/22,176,096 | 0.00855% |
 | Non-.text file-backed bytes raw-equal | 1,896/22,176,096 | 0.00855% |
-| Whole-ELF bytes compared | 65,507,427/105,896,032 | 61.86013% |
-| Whole-ELF bytes raw-equal | 62,803,496/105,896,032 | 59.30675% |
-| First-party .text bytes compared | 18,115,136/83,719,936 | 21.63778% |
-| Indexed unwind starts with a comparison window at the same address | 123,830/135,313 | 91.51375% |
+| Whole-ELF bytes compared | 65,517,426/105,896,032 | 61.86958% |
+| Whole-ELF bytes raw-equal | 62,812,885/105,896,032 | 59.31562% |
+| First-party .text bytes compared | 18,125,135/83,719,936 | 21.64972% |
+| Indexed unwind starts with a comparison window at the same address | 123,831/135,313 | 91.51449% |
 | Component work areas with registered Rust paths | 23/23 | 100.00% |
 | Active `src/` Rust areas registered in `components.json` | 378/381 | 99.21% |
-| Research work items with top-level `MANIFEST.sha256`/`manifest.sha256` | 10,891/11,020 | 98.83% |
+| Research work items with top-level `MANIFEST.sha256`/`manifest.sha256` | 10,892/11,021 | 98.83% |
 | Tracked research questions with reviewed evidence | 4/5 | 80.00% |
 
 Gate percentages require acceptance of the full component scope.
@@ -129,11 +129,11 @@ Both complete source and target extents are authenticated. These candidates have
 
 ## Full target coverage
 
-Compared .text: 65,505,531/83,719,936 bytes (78.24365%). Raw-equal positions: 62,801,600/83,719,936 (75.01391%). Whole ELF reproduced: no.
+Compared .text: 65,515,530/83,719,936 bytes (78.25559%). Raw-equal positions: 62,810,989/83,719,936 (75.02513%). Whole ELF reproduced: no.
 
 Compared non-.text file-backed data: 1,896/22,176,096 bytes (0.00855%). Raw-equal positions: 1,896/22,176,096 (0.00855%).
 
-Of 135,313 node #115 unwind-index entries, 123,830 start at the address of a compared code window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 19 compared code windows that start elsewhere; their 63,607 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
+Of 135,313 node #115 unwind-index entries, 123,831 start at the address of a compared code window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 19 compared code windows that start elsewhere; their 63,607 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
 | Whole ELF bytes | .text bytes | Other executable bytes | Allocated data/metadata bytes | Zero-fill bytes |
 | ---: | ---: | ---: | ---: | ---: |
@@ -113330,7 +113330,7 @@ Of 135,313 node #115 unwind-index entries, 123,830 start at the address of a com
 | [CValidatorState pretty JSON writer in CStaking (0x2c7b260)](../research/work-items/RE-008-staking-json-state/census.json) | `0x2c7b260..0x2c7b56c` | first-party clean-room rebuild | 688/780 (88.21%) |
 | [UserDelegation pretty JSON writer (t, w)](../research/work-items/RE-008-staking-delegation-json/census.json) | `0x2c78f10..0x2c791cd` | first-party clean-room rebuild | 629/701 (89.73%) |
 | [RetiredSigner pretty JSON (validator, last_epoch_round)](../research/work-items/RE-008-staking-retired-votes/census.json) | `0x2c7ade0..0x2c7b0a3` | first-party clean-room rebuild | 635/707 (89.82%) |
-| [StakingLink MessagePack visit_enum over UnitVariantAccess](../research/work-items/RE-001-node115-staking-link-unit/census.json) | `0x4683bb0..0x4683c71` | Rust 1.95.0 ThinLTO, serde 1.0.229 and rmp-serde 1.3.0 | 165/193 (85.49%) |
+| [Staking MessagePack reader with 3153600000-second epoch default (0x1989970)](../research/work-items/RE-001-node115-staking-epoch-default/census.json) | `0x1989970..0x198c07f` | first-party clean-room rebuild | 9,389/9,999 (93.90%) |
 | [Restore keys missing from active and retired signers (0x3d6eee0)](../research/work-items/RE-008-staking-restore-collect-3d6eee0/census.json) | `0x3d6eee0..0x3d6f252` | first-party clean-room Rust rebuild | 882/882 (100.00%) |
 | [Withdrawal batch collection before balance debits (0x3d70460)](../research/work-items/RE-008-staking-drain-collect-3d70460/census.json) | `0x3d70460..0x3d70750` | first-party clean-room Rust rebuild | 752/752 (100.00%) |
 | [Pending vote expiry first-key predicate (0x4230410)](../research/work-items/RE-008-staking-vote-expiry-4230410/census.json) | `0x4230410..0x42306ea` | first-party clean-room Rust rebuild | 730/730 (100.00%) |
@@ -113338,6 +113338,7 @@ Of 135,313 node #115 unwind-index entries, 123,830 start at the address of a com
 | [EpochState MessagePack byte-sequence visitor (0x1802e30)](../research/work-items/RE-008-staking-epoch-bytes/census.json) | `0x1802e30..0x180309e` | first-party clean-room rebuild | 549/622 (88.26%) |
 | [Delegations MessagePack byte-sequence visitor (0x2fbed60)](../research/work-items/RE-008-staking-delegations-bytes/census.json) | `0x2fbed60..0x2fbf023` | first-party clean-room rebuild | 619/707 (87.55%) |
 | [CValidatorStakes MessagePack byte-sequence visitor (0x2fd5ee0)](../research/work-items/RE-008-staking-validator-stakes-bytes/census.json) | `0x2fd5ee0..0x2fd619d` | first-party clean-room rebuild | 638/701 (91.01%) |
+| [StakingLink MessagePack visit_enum over UnitVariantAccess](../research/work-items/RE-001-node115-staking-link-unit/census.json) | `0x4683bb0..0x4683c71` | Rust 1.95.0 ThinLTO, serde 1.0.229 and rmp-serde 1.3.0 | 165/193 (85.49%) |
 | [L1VoteStakes MessagePack byte-sequence visitor (0x2fc6fe0)](../research/work-items/RE-008-staking-vote-map-bytes/census.json) | `0x2fc6fe0..0x2fc7210` | first-party clean-room rebuild | 498/560 (88.93%) |
 | [Proposal MessagePack byte-sequence visitor (0x2fba770)](../research/work-items/RE-008-staking-vote-map-bytes/census.json) | `0x2fba770..0x2fbaf42` | first-party clean-room rebuild | 1,830/2,002 (91.41%) |
 | [CStaking MessagePack byte-sequence visitor (0x1830030)](../research/work-items/RE-008-staking-cstaking-bytes/census.json) | `0x1830030..0x1831868` | first-party clean-room rebuild | 5,729/6,200 (92.40%) |

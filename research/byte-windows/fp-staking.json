@@ -25777,27 +25777,27 @@
       }
     },
     {
-      "id": "node115-staking-link-unit-4683bb0",
-      "target": "node115",
+      "id": "node115-staking-epoch-default-1989970",
+      "label": "Staking MessagePack reader with 3153600000-second epoch default (0x1989970)",
       "component": "staking",
-      "start": 73939888,
-      "end": 73940081,
-      "label": "StakingLink MessagePack visit_enum over UnitVariantAccess",
-      "source_kind": "Rust 1.95.0 ThinLTO, serde 1.0.229 and rmp-serde 1.3.0",
-      "boundary_basis": "Complete .text FDE with bare enum caller and matching unwind",
-      "target_body_sha256": "41d9579fb767d52792c5829461d56251fd1f8d15e0a7ed0faf087af27642787e",
-      "evidence": "research/work-items/RE-001-node115-staking-link-unit/census.json",
+      "target": "node115",
+      "start": 26777968,
+      "end": 26787967,
+      "target_body_sha256": "737488da6979f85a5b81dc262dc12dbd491bca5fbef3a9d1ff39d65f0f629fb9",
       "source": {
-        "path": "research/work-items/RE-001-node115-staking-link-unit/bodies.bin",
+        "path": "research/work-items/RE-001-node115-staking-epoch-default/bodies.bin",
         "encoding": "binary",
         "offset": 0,
-        "length": 193,
-        "body_sha256": "43434175c25c7411778ac1b8f490347242dea2bfc40aec3865068a958e0dda94"
+        "length": 9999,
+        "body_sha256": "a73fd09e95047b2c0cd560ad9796df0bdd323b4c05f504d7ca61568c26a04876"
       },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
+      "evidence": "research/work-items/RE-001-node115-staking-epoch-default/census.json",
       "relocations": {
-        "path": "research/work-items/RE-001-node115-staking-link-unit/census.json",
+        "path": "research/work-items/RE-001-node115-staking-epoch-default/census.json",
         "pointer": [
-          "records",
+          "windows",
           0,
           "relocations"
         ]
@@ -25958,6 +25958,33 @@
       "boundary_basis": "Complete #115 FDE, CValidatorStakes diagnostic, caller edge, ThinLTO STT_FUNC, CFI and LSDA",
       "relocations": {
         "path": "research/work-items/RE-008-staking-validator-stakes-bytes/census.json",
+        "pointer": [
+          "records",
+          0,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-staking-link-unit-4683bb0",
+      "target": "node115",
+      "component": "staking",
+      "start": 73939888,
+      "end": 73940081,
+      "label": "StakingLink MessagePack visit_enum over UnitVariantAccess",
+      "source_kind": "Rust 1.95.0 ThinLTO, serde 1.0.229 and rmp-serde 1.3.0",
+      "boundary_basis": "Complete .text FDE with bare enum caller and matching unwind",
+      "target_body_sha256": "41d9579fb767d52792c5829461d56251fd1f8d15e0a7ed0faf087af27642787e",
+      "evidence": "research/work-items/RE-001-node115-staking-link-unit/census.json",
+      "source": {
+        "path": "research/work-items/RE-001-node115-staking-link-unit/bodies.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "length": 193,
+        "body_sha256": "43434175c25c7411778ac1b8f490347242dea2bfc40aec3865068a958e0dda94"
+      },
+      "relocations": {
+        "path": "research/work-items/RE-001-node115-staking-link-unit/census.json",
         "pointer": [
           "records",
           0,
