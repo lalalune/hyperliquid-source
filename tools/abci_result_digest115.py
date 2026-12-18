@@ -478,13 +478,15 @@ def facts(data, secs):
 
 
 def is_periodic(value, multiplier, limit):
+    if type(value) is not int or type(multiplier) is not int or type(limit) is not int:
+        raise ValueError('expected exact int height, multiplier and limit')
     if not 0 <= value < 1 << 64:
         raise ValueError('height outside unsigned 64-bit range')
     return ((value * multiplier) & ((1 << 64) - 1)) <= limit
 
 
 def header_bytes(value, schema):
-    if not 0 <= value < 1 << 32:
+    if type(value) is not int or not 0 <= value < 1 << 32:
         raise ValueError('selected header domain is unsigned 32-bit')
     if value < schema['array_small_limit_exclusive']:
         return bytes([schema['array_small_base'] | value])
