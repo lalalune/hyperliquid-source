@@ -53,6 +53,21 @@ raw-equal bytes is what the unlinked object happens to share with the target.
   layout give the same code, so the harness type in a drop label is a stand-in.
   Relocation fields are not filled in. Left out (see `offline.log`): extents
   other packets registered first, and the two 199-byte `VaultRelationship` seeds.
+* 2026-12-17, second change (#3906): three source facts read from #115 are
+  added to `harness/l/src/lib.rs`. (1) `HashSignatureTracker.qrs` takes the
+  serde alias `quorum_l1_hashes`: its field visitor 0x2747510 maps both
+  names to field 1. (2) A JSON reader of `ValueState<Validator, CValidator,
+  Signature>`: 0x1f74a20 has the shape of the matched 0x1eaa1c0 with 104- and
+  96-byte rows, which is `(Validator, Signature)` and `(CValidator, Signature)`.
+  (3) By-value walks of `BTreeMap<Validator, Signature>` and
+  `BTreeMap<CValidator, Signature>`, because 0x1f74a20 calls
+  `IntoIter::dying_next` out of line (same rule as above). The new build
+  reproduces every earlier target and 21 more windows (13,492 bytes): readers
+  0x1f74a20 and 0x1f45980 (`ValueState<Validator, CValidator | NoVoter,
+  Signature>`, foundation) and 19 drop glue bodies of `ValueState` and
+  `HashHardQuorum` layouts (rust-core). Packet total: 49 windows, 67,142
+  bytes, 61,845 raw-equal. The `HashSignatureTracker` readers (0x1ef3000,
+  0x1f8c2f0, 9,838 bytes) are not matched by this build.
 * Near misses (for example `Level` 6,281 against 6,283
   bytes, and `AbstractionCounters` with two stack slots swapped) are not
   registered.
