@@ -192,3 +192,32 @@ fn facade_mapped_and_plain_ipv4_share_one_bucket() {
         RateLimitDecision::Allowed
     );
 }
+
+#[test]
+fn facade_6over4_and_plain_ipv4_share_one_bucket() {
+    // `fe80::cb00:7107` is the 6over4 spelling (link-local identifier embedding the IPv4 address) of `203.0.113.7`:
+    // alternating spellings must not double the per-IP budget.
+    let plain = IpAddr::V4(Ipv4Addr::new(203, 0, 113, 7));
+    let embedded: IpAddr = "fe80::cb00:7107".parse().unwrap();
+    let mut limiter = RateLimiter::new(Duration::from_secs(60), 10, u64::MAX, None);
+    let now = Instant::now();
+    assert_eq!(
+        limiter.check_and_charge(plain, 10, now),
+        RateLimitDecision::Allowed
+    );
+    assert_eq!(
+        limiter.check_and_charge(embedded, 1, now),
+        RateLimitDecision::RejectedPerIp
+    );
+    assert_eq!(limiter.ip_bytes(plain), 11);
+    assert_eq!(limiter.ip_bytes(embedded), 11);
+    assert_eq!(limiter.ip_rejected_bytes(plain), 1);
+    assert_eq!(limiter.ip_rejected_bytes(embedded), 1);
+    // A neighbouring address that merely resembles the spelling
+    // keeps its own bucket.
+    let other: IpAddr = "fe80::1".parse().unwrap();
+    assert_eq!(
+        limiter.check_and_charge(other, 10, now),
+        RateLimitDecision::Allowed
+    );
+}
