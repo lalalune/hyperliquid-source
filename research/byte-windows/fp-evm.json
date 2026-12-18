@@ -15998,6 +15998,60 @@
           "relocations"
         ]
       }
+    },
+    {
+      "id": "node115-evm-archive-json-5af7b60",
+      "component": "evm",
+      "target": "node115",
+      "label": "EVM Reth115 block PrettyFormatter writer (0x5af7b60)",
+      "start": 95386464,
+      "end": 95387593,
+      "target_body_sha256": "00f48b57ad3975fdd659fcfe7df29a5c76f792cd84e69938c0c66de4619ee5fa",
+      "source": {
+        "path": "research/work-items/RE-011-evm-archive-json-5af7b60/bodies.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "length": 1129,
+        "body_sha256": "ef7441ab231dc6e235cba2503a937e1f15563f86c50ee7caab790987535b4fd2"
+      },
+      "source_kind": "Rust 1.95.0 ThinLTO reconstruction",
+      "evidence": "research/work-items/RE-011-evm-archive-json-5af7b60/census.json",
+      "boundary_basis": "Complete #115 FDE with caller edge, equal STT_FUNC extent, CFI and LSDA",
+      "relocations": {
+        "path": "research/work-items/RE-011-evm-archive-json-5af7b60/census.json",
+        "pointer": [
+          "records",
+          0,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-evm-archive-json-5af7fd0",
+      "component": "evm",
+      "target": "node115",
+      "label": "EVM Reth115 block CompactFormatter writer (0x5af7fd0)",
+      "start": 95387600,
+      "end": 95388346,
+      "target_body_sha256": "3d639e1a5e18349732ee97afb17ccdbe84f7725d2cb44aeb6a31e94e17b49fd4",
+      "source": {
+        "path": "research/work-items/RE-011-evm-archive-json-5af7b60/bodies.bin",
+        "encoding": "binary",
+        "offset": 1129,
+        "length": 746,
+        "body_sha256": "506c2f789c9ba983574bc759a01674e7c975f9a9955212b8542a808bab404596"
+      },
+      "source_kind": "Rust 1.95.0 ThinLTO reconstruction",
+      "evidence": "research/work-items/RE-011-evm-archive-json-5af7b60/census.json",
+      "boundary_basis": "Complete #115 FDE with caller edge, equal STT_FUNC extent, CFI and LSDA",
+      "relocations": {
+        "path": "research/work-items/RE-011-evm-archive-json-5af7b60/census.json",
+        "pointer": [
+          "records",
+          1,
+          "relocations"
+        ]
+      }
     }
   ]
 }
