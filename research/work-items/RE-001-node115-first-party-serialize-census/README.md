@@ -15,7 +15,7 @@ Two key compiler-provenance findings unlocked this vein:
 
 ### Verified Yield
 
-- **Total matched windows**: **158** complete `.eh_frame` `.text` FDEs (**`68,370 B`**, **100.00% relocation-qualified** via `tools/byte_progress.compare` with 0 relaxations, 0 overlaps internally, with `research/byte-windows.json`, or with any committed sibling packet)
+- **Total matched windows**: **158** complete `.eh_frame` `.text` FDEs (**`68,370 B`**, **100.00% relocation-qualified** via `tools/byte_progress.compare` with 0 relaxations and 0 overlaps internally; exact uncredited vote replays require complete canonical lineage; the registry-crossing case is pinned below)
 - **By family kind**: `151` enum FDEs (`66,299 B`) + `7` struct FDEs (`2,071 B`) across **31** distinct verified Hyperliquid families
 - **By anchor mode**: `rodata` (`112w / 39,052 B`), `inline_ascii` (`37w / 20,771 B`), `rodata+inline_ascii` (`9w / 8,547 B`)
 - **Matched across 10 first-party components**:
@@ -40,7 +40,20 @@ Two key compiler-provenance findings unlocked this vein:
 2. Harness-only CGUs (`hl_node115_serialize_census-*.rcgu.o`, excluding `.rcgu.o.rcgu.o`) and harness-only `serde_core::ser::Serialize::serialize` symbols (`SerEnumFam*` / `SerStructFam*`); zero `core::`/`alloc::`/`std::`/third-party attribution and zero `drop_in_place`.
 3. Complete `.eh_frame` `.text` FDE boundaries, `size >= 24`, `relocation_bytes * 2 <= size`, `unmasked >= 12`, and `100.00%` relocation-qualified via `tools/byte_progress.compare` (0 relaxations).
 4. Dual-mode variant/field UTF-8 anchor authentication (`>= min(expected_count, 2)` distinct expected strings per FDE).
-5. Zero overlaps across `start`/`end` and `start_va`/`end_va` against `research/byte-windows.json` and all committed sibling packets.
+5. Generation rejects overlaps across `start`/`end` and `start_va`/`end_va` against `research/byte-windows.json` and all committed sibling packets. Committed verification recognizes only exact, uncredited replays with complete canonical lineage; arbitrary or corrupted overlaps remain fatal. The registry-crossing case is pinned below.
+
+## Vote record replay at 0x269b490
+
+Record 18 and VoteGlobalAction packet record 120 contain the same 394-byte
+unlinked body at `0x269b490..0x269b61a`, at source offsets 7284 and 17060
+respectively. This is repeated evidence, not a second registration.
+
+The verifier accepts it only when the exact packet, record, span, source and
+target hashes and sole registry owner agree. The selected owner remains
+`node115-fp-ser-risk-269b490`, with RE-007 comparison evidence and this census
+record retained as `prior_candidate`. No byte or component credit is added, and
+the generation step still rejects the occupied range. Corruption controls are
+in `tests/test_p12_vote_action_pretty_json_115.py`.
 
 ## Verification
 
