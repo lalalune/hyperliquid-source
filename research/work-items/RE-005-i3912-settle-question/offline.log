@@ -1,0 +1,27 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+Python 3.12.3
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+bash work/qpacket12/build.sh work/oqfresh12c
+python3 work/qpacket12/check.py --objects work/oqfresh12c
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 {'recorded_operands': 12, 'checked_operands': 3, 'by_literals': 1, 'functions': 1, 'bytes': 808, 'raw_equal': 748}
+tuple control 514 0x2901fe9 -> 0x29002a0 raw 748 fixed 748 / 748 diff [] caller raw 3195 helpers 8 / 12
+tuple control 368 0x2902d33 -> 0x29000d0 raw 397 fixed 397 / 399 diff [272, 273] caller raw 1833 helpers 3 / 10
+CIE and CFI agree, no LSDA. Literal, extent, opcode and boundary controls passed.
+bash work/qpacket12/build.sh work/oqfresh12d
+python3 work/qpacket12/check.py --objects work/oqfresh12d
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 {'recorded_operands': 12, 'checked_operands': 3, 'by_literals': 1, 'functions': 1, 'bytes': 808, 'raw_equal': 748}
+tuple control 514 0x2901fe9 -> 0x29002a0 raw 748 fixed 748 / 748 diff [] caller raw 3195 helpers 8 / 12
+tuple control 368 0x2902d33 -> 0x29000d0 raw 397 fixed 397 / 399 diff [272, 273] caller raw 1833 helpers 3 / 10
+CIE and CFI agree, no LSDA. Literal, extent, opcode and boundary controls passed.
+python3 work/qpacket12/check.py
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 {'recorded_operands': 12, 'checked_operands': 3, 'by_literals': 1, 'functions': 1, 'bytes': 808, 'raw_equal': 748}
+tuple control 514 0x2901fe9 -> 0x29002a0 raw 748 fixed 748 / 748 diff [] caller raw 3195 helpers 8 / 12
+tuple control 368 0x2902d33 -> 0x29000d0 raw 397 fixed 397 / 399 diff [272, 273] caller raw 1833 helpers 3 / 10
+CIE and CFI agree, no LSDA. Literal, extent, opcode and boundary controls passed.
