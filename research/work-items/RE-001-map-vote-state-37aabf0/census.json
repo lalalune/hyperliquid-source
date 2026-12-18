@@ -1,0 +1,690 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "records": [
+    {
+      "start": 58371056,
+      "end": 58371709,
+      "stride": 304,
+      "caller": "0x3c7b2c1",
+      "symbol": "<p06rows::l1::Rows<p06rows::action::VoteGlobalAction, p06rows::ValueState> as serde_core::de::Visitor>::visit_seq::<serde_json::de::SeqAccess<serde_json::read::StrRead>>",
+      "source_offset": 0,
+      "source_body_sha256": "76b4cb10d33460d9d467eac1b540c5fb62f6de70a28c3c98e7272db62318ee8d",
+      "target_body_sha256": "387d62c84130381f179caaba2a6a28e00e937fce9f2f22ba8665e1aaf51e2e91",
+      "raw_equal": 580,
+      "outside": 573,
+      "unwind": {
+        "fde": 18945056,
+        "cie": 17028612,
+        "start": 58371056,
+        "end": 58371709,
+        "lsda": 2923484,
+        "cfi": "410e10420e18420e20420e28420e30410e38470e800883078c068d058e048f03860203ad010e38410e30420e28420e20420e18420e10410e08410e80080000",
+        "lsda_bytes": "ff9b4d0148007f00007f0df404008c01620000ee0109e90300a9020b810400c20205980400c702a5010000ec030dfb03018b0405920401b5040fee0401c404330000f70408870501ff040e00007f000000000000"
+      },
+      "relocations": [
+        {
+          "offset": 73,
+          "kind": 9,
+          "addend": -4,
+          "role": "memcpy",
+          "destination": "0x64df508",
+          "import": "memcpy"
+        },
+        {
+          "offset": 136,
+          "kind": 4,
+          "addend": -4,
+          "role": "SeqAccess::next_element_seed",
+          "destination": "0x3f536d0"
+        },
+        {
+          "offset": 243,
+          "kind": 9,
+          "addend": -4,
+          "role": "RawVec::grow_one",
+          "destination": "0x64e6850",
+          "via_got": "0x43bd0f0"
+        },
+        {
+          "offset": 304,
+          "kind": 4,
+          "addend": -4,
+          "role": "drop VoteGlobalAction",
+          "destination": "0x3d919d0"
+        },
+        {
+          "offset": 323,
+          "kind": 4,
+          "addend": -4,
+          "role": "drop ValueState",
+          "destination": "0x3d86ec0"
+        },
+        {
+          "offset": 354,
+          "kind": 9,
+          "addend": -4,
+          "role": "_rjem_sdallocx",
+          "destination": "0x64df4a0",
+          "via_got": "0x635de30"
+        },
+        {
+          "offset": 400,
+          "kind": 4,
+          "addend": -4,
+          "role": "L1Map::from_unique_rows",
+          "destination": "0x3cc0bb0"
+        },
+        {
+          "offset": 460,
+          "kind": 2,
+          "addend": -4,
+          "role": "duplicate key",
+          "destination": "0x79dce8"
+        },
+        {
+          "offset": 470,
+          "kind": 4,
+          "addend": -4,
+          "role": "Error::custom",
+          "destination": "0x46f3240"
+        },
+        {
+          "offset": 501,
+          "kind": 4,
+          "addend": -4,
+          "role": "drop pair",
+          "destination": "0x36d58a0"
+        },
+        {
+          "offset": 509,
+          "kind": 9,
+          "addend": -4,
+          "role": "panic_in_cleanup",
+          "destination": "0x64df4c0",
+          "via_got": "0x1680cab"
+        },
+        {
+          "offset": 524,
+          "kind": 4,
+          "addend": -4,
+          "role": "drop ValueState",
+          "destination": "0x3d86ec0"
+        },
+        {
+          "offset": 532,
+          "kind": 9,
+          "addend": -4,
+          "role": "panic_in_cleanup",
+          "destination": "0x64df4c0",
+          "via_got": "0x1680cab"
+        },
+        {
+          "offset": 576,
+          "kind": 4,
+          "addend": -4,
+          "role": "drop pair",
+          "destination": "0x3d89ef0"
+        },
+        {
+          "offset": 610,
+          "kind": 9,
+          "addend": -4,
+          "role": "_rjem_sdallocx",
+          "destination": "0x64df4a0",
+          "via_got": "0x635de30"
+        },
+        {
+          "offset": 618,
+          "kind": 4,
+          "addend": -4,
+          "role": "_Unwind_Resume",
+          "destination": "0x63f0a50"
+        },
+        {
+          "offset": 624,
+          "kind": 9,
+          "addend": -4,
+          "role": "panic_in_cleanup",
+          "destination": "0x64df4c0",
+          "via_got": "0x1680cab"
+        },
+        {
+          "offset": 635,
+          "kind": 4,
+          "addend": -4,
+          "role": "drop Vec<pair>",
+          "destination": "0x36d77a0"
+        },
+        {
+          "offset": 643,
+          "kind": 4,
+          "addend": -4,
+          "role": "_Unwind_Resume",
+          "destination": "0x63f0a50"
+        },
+        {
+          "offset": 649,
+          "kind": 9,
+          "addend": -4,
+          "role": "panic_in_cleanup",
+          "destination": "0x64df4c0",
+          "via_got": "0x1680cab"
+        }
+      ],
+      "helpers": [
+        {
+          "start": 66402000,
+          "symbol": "<serde_json::de::SeqAccess<serde_json::read::StrRead> as serde_core::de::SeqAccess>::next_element_seed::<core::marker::PhantomData<(p06rows::action::VoteGlobalAction, p06rows::ValueState)>>",
+          "source_length": 1074,
+          "target_length": 1115,
+          "source_sha256": "287803ce72c5696b486594b7ab75a99b265dec8c144e48e13d91870602fe431b",
+          "target_sha256": "c711054807ef0dba6f912785b1ba795ffb14a94b05259cabafb225c3e55579a6"
+        },
+        {
+          "start": 71028976,
+          "symbol": "<alloc::raw_vec::RawVec<(p06rows::action::VoteGlobalAction, p06rows::ValueState)>>::grow_one",
+          "source_length": 100,
+          "target_length": 100,
+          "source_sha256": "606ccb872d6264a45f7eb640980923bc4a054a2ed44d36d5f4d629abd335d745",
+          "target_sha256": "a212cbc417296854d2149db20921faef538aa0eeb52278ce0ea5cc6c792b0b94",
+          "fields": [
+            {
+              "offset": 54,
+              "kind": 4,
+              "addend": -4,
+              "destination": "0x43bd550"
+            },
+            {
+              "offset": 96,
+              "kind": 9,
+              "addend": -4,
+              "destination": "0x64df498"
+            }
+          ],
+          "raw_equal": 94,
+          "outside": 92
+        },
+        {
+          "start": 64559568,
+          "symbol": "core::ptr::drop_in_place::<p06rows::action::VoteGlobalAction>",
+          "source_length": 817,
+          "target_length": 817,
+          "source_sha256": "3cd717f9d98279fe5cbd3455a635bf12d7d24f48df337ffdb539418f3103e1ea",
+          "target_sha256": "0f9cbe02d4e03a3adfc745d8183b16961642dbf5386060db079cd0ca8c607896",
+          "fields": [
+            {
+              "offset": 33,
+              "kind": 2,
+              "addend": -4,
+              "destination": "0x7be0dc",
+              "entries": 110,
+              "target_table_sha256": "6fb5f6119af9188acd3f3dd6728630356e362f57ca267b81950d78f90976179e"
+            },
+            {
+              "offset": 97,
+              "kind": 9,
+              "addend": -4,
+              "destination": "0x64df4a0"
+            },
+            {
+              "offset": 113,
+              "kind": 4,
+              "addend": -4,
+              "destination": "0x3d8b880"
+            },
+            {
+              "offset": 148,
+              "kind": 4,
+              "addend": -4,
+              "destination": "0x3d84120"
+            },
+            {
+              "offset": 164,
+              "kind": 4,
+              "addend": -4,
+              "destination": "0x3d87d50"
+            },
+            {
+              "offset": 191,
+              "kind": 9,
+              "addend": -4,
+              "destination": "0x64df4a0"
+            },
+            {
+              "offset": 232,
+              "kind": 4,
+              "addend": -4,
+              "destination": "0x3d87800"
+            },
+            {
+              "offset": 248,
+              "kind": 4,
+              "addend": -4,
+              "destination": "0x3d8c890"
+            },
+            {
+              "offset": 264,
+              "kind": 4,
+              "addend": -4,
+              "destination": "0x3d94630"
+            },
+            {
+              "offset": 280,
+              "kind": 4,
+              "addend": -4,
+              "destination": "0x3d92be0"
+            },
+            {
+              "offset": 312,
+              "kind": 9,
+              "addend": -4,
+              "destination": "0x64df4a0"
+            },
+            {
+              "offset": 327,
+              "kind": 4,
+              "addend": -4,
+              "destination": "0x3d8af80"
+            },
+            {
+              "offset": 346,
+              "kind": 4,
+              "addend": -4,
+              "destination": "0x3d8aad0"
+            },
+            {
+              "offset": 362,
+              "kind": 4,
+              "addend": -4,
+              "destination": "0x3930d60"
+            },
+            {
+              "offset": 378,
+              "kind": 4,
+              "addend": -4,
+              "destination": "0x3d94700"
+            },
+            {
+              "offset": 394,
+              "kind": 4,
+              "addend": -4,
+              "destination": "0x3d91370"
+            },
+            {
+              "offset": 410,
+              "kind": 4,
+              "addend": -4,
+              "destination": "0x3d91920"
+            },
+            {
+              "offset": 426,
+              "kind": 4,
+              "addend": -4,
+              "destination": "0x3d87830"
+            },
+            {
+              "offset": 438,
+              "kind": 4,
+              "addend": -4,
+              "destination": "0x3d906f0"
+            },
+            {
+              "offset": 480,
+              "kind": 4,
+              "addend": -4,
+              "destination": "0x3d8c4a0"
+            },
+            {
+              "offset": 496,
+              "kind": 4,
+              "addend": -4,
+              "destination": "0x3d881d0"
+            },
+            {
+              "offset": 538,
+              "kind": 9,
+              "addend": -4,
+              "destination": "0x64df4a0"
+            },
+            {
+              "offset": 588,
+              "kind": 4,
+              "addend": -4,
+              "destination": "0x3d81ef0"
+            },
+            {
+              "offset": 604,
+              "kind": 4,
+              "addend": -4,
+              "destination": "0x3d8a4c0"
+            },
+            {
+              "offset": 646,
+              "kind": 9,
+              "addend": -4,
+              "destination": "0x64df4a0"
+            },
+            {
+              "offset": 680,
+              "kind": 4,
+              "addend": -4,
+              "destination": "0x3d839c0"
+            },
+            {
+              "offset": 696,
+              "kind": 4,
+              "addend": -4,
+              "destination": "0x3d94000"
+            },
+            {
+              "offset": 731,
+              "kind": 9,
+              "addend": -4,
+              "destination": "0x64df4a0"
+            },
+            {
+              "offset": 784,
+              "kind": 4,
+              "addend": -4,
+              "destination": "0x3d8c3d0"
+            },
+            {
+              "offset": 799,
+              "kind": 4,
+              "addend": -4,
+              "destination": "0x3d8aad0"
+            },
+            {
+              "offset": 807,
+              "kind": 4,
+              "addend": -4,
+              "destination": "0x63f0a50"
+            },
+            {
+              "offset": 813,
+              "kind": 9,
+              "addend": -4,
+              "destination": "0x64df4c0"
+            }
+          ],
+          "raw_equal": 697,
+          "outside": 689
+        },
+        {
+          "start": 64515776,
+          "symbol": "core::ptr::drop_in_place::<p06rows::ValueState>",
+          "source_length": 276,
+          "target_length": 276,
+          "source_sha256": "e48528370f04c9e05bd743af66670ea134b861bedab0635bc8090893ed73b314",
+          "target_sha256": "d181698b272fe2dfe279a4a3abeead50ba115a0b3ea43c576758d587483c655a",
+          "fields": [
+            {
+              "offset": 99,
+              "kind": 9,
+              "addend": -4,
+              "destination": "0x64df4a0"
+            },
+            {
+              "offset": 151,
+              "kind": 4,
+              "addend": -4,
+              "destination": "0x3911120"
+            },
+            {
+              "offset": 199,
+              "kind": 4,
+              "addend": -4,
+              "destination": "0x392ea10"
+            },
+            {
+              "offset": 233,
+              "kind": 9,
+              "addend": -4,
+              "destination": "0x64df4a0"
+            },
+            {
+              "offset": 258,
+              "kind": 4,
+              "addend": -4,
+              "destination": "0x3d81d80"
+            },
+            {
+              "offset": 266,
+              "kind": 4,
+              "addend": -4,
+              "destination": "0x63f0a50"
+            },
+            {
+              "offset": 272,
+              "kind": 9,
+              "addend": -4,
+              "destination": "0x64df4c0"
+            }
+          ],
+          "raw_equal": 248,
+          "outside": 248
+        },
+        {
+          "start": 63703984,
+          "symbol": "<p06rows::l1::L1Map<p06rows::action::VoteGlobalAction, p06rows::ValueState>>::from_unique_rows",
+          "source_length": 570,
+          "target_length": 9346,
+          "source_sha256": "5d112e677db3cab8cd905240860ab7ccfbc9a89f82a157582cd0037dbadf6fc1",
+          "target_sha256": "1eadd5a7e47dc1c7f75a682a5fdec4afeb695f89058b8db739260dcb04ab0a54"
+        },
+        {
+          "start": 74396224,
+          "symbol": "<serde_json::error::Error as serde_core::de::Error>::custom::<&str>",
+          "source_length": 110,
+          "target_length": 123,
+          "source_sha256": "22c8ad22f0ee30d5d59e5eecad0353db047e441180341f92c95578d3092eeeb8",
+          "target_sha256": "d98d079856f5c152d8f999c5aa3c3d7f8c4da40156761efc889930cdd5505b88"
+        },
+        {
+          "start": 57497760,
+          "symbol": "core::ptr::drop_in_place::<(p06rows::action::VoteGlobalAction, p06rows::ValueState)>",
+          "source_length": 66,
+          "target_length": 66,
+          "source_sha256": "c8bff9bd79ee612aa9bb596d76fcdcbd43fcbd957cccd296449ade32666b39fe",
+          "target_sha256": "5707187ab2b48496dafa4a9f852ad00503a4fe16172ab002c466650251f9e566",
+          "fields": [
+            {
+              "offset": 8,
+              "kind": 4,
+              "addend": -4,
+              "destination": "0x36ddf40"
+            },
+            {
+              "offset": 30,
+              "kind": 4,
+              "addend": -4,
+              "destination": "0x36d1fe0"
+            },
+            {
+              "offset": 48,
+              "kind": 4,
+              "addend": -4,
+              "destination": "0x36d1fe0"
+            },
+            {
+              "offset": 56,
+              "kind": 4,
+              "addend": -4,
+              "destination": "0x63f0a50"
+            },
+            {
+              "offset": 62,
+              "kind": 9,
+              "addend": -4,
+              "destination": "0x64df4c0"
+            }
+          ],
+          "raw_equal": 48,
+          "outside": 46
+        },
+        {
+          "start": 64515776,
+          "symbol": "core::ptr::drop_in_place::<p06rows::ValueState>",
+          "source_length": 276,
+          "target_length": 276,
+          "source_sha256": "e48528370f04c9e05bd743af66670ea134b861bedab0635bc8090893ed73b314",
+          "target_sha256": "d181698b272fe2dfe279a4a3abeead50ba115a0b3ea43c576758d587483c655a",
+          "fields": [
+            {
+              "offset": 99,
+              "kind": 9,
+              "addend": -4,
+              "destination": "0x64df4a0"
+            },
+            {
+              "offset": 151,
+              "kind": 4,
+              "addend": -4,
+              "destination": "0x3911120"
+            },
+            {
+              "offset": 199,
+              "kind": 4,
+              "addend": -4,
+              "destination": "0x392ea10"
+            },
+            {
+              "offset": 233,
+              "kind": 9,
+              "addend": -4,
+              "destination": "0x64df4a0"
+            },
+            {
+              "offset": 258,
+              "kind": 4,
+              "addend": -4,
+              "destination": "0x3d81d80"
+            },
+            {
+              "offset": 266,
+              "kind": 4,
+              "addend": -4,
+              "destination": "0x63f0a50"
+            },
+            {
+              "offset": 272,
+              "kind": 9,
+              "addend": -4,
+              "destination": "0x64df4c0"
+            }
+          ],
+          "raw_equal": 248,
+          "outside": 248
+        },
+        {
+          "start": 64528112,
+          "symbol": "core::ptr::drop_in_place::<(p06rows::action::VoteGlobalAction, p06rows::ValueState)>",
+          "source_length": 66,
+          "target_length": 66,
+          "source_sha256": "c8bff9bd79ee612aa9bb596d76fcdcbd43fcbd957cccd296449ade32666b39fe",
+          "target_sha256": "1a914bf519a708a10c3b1ff0e9a2ad14bc6ee209cdb367cd73e1234f094d2a2d",
+          "fields": [
+            {
+              "offset": 8,
+              "kind": 4,
+              "addend": -4,
+              "destination": "0x3d919d0"
+            },
+            {
+              "offset": 30,
+              "kind": 4,
+              "addend": -4,
+              "destination": "0x3d86ec0"
+            },
+            {
+              "offset": 48,
+              "kind": 4,
+              "addend": -4,
+              "destination": "0x3d86ec0"
+            },
+            {
+              "offset": 56,
+              "kind": 4,
+              "addend": -4,
+              "destination": "0x63f0a50"
+            },
+            {
+              "offset": 62,
+              "kind": 9,
+              "addend": -4,
+              "destination": "0x64df4c0"
+            }
+          ],
+          "raw_equal": 48,
+          "outside": 46
+        },
+        {
+          "start": 57505696,
+          "symbol": "core::ptr::drop_in_place::<alloc::vec::Vec<(p06rows::action::VoteGlobalAction, p06rows::ValueState)>>",
+          "source_length": 241,
+          "target_length": 241,
+          "source_sha256": "4b6eb815c419f0249788dc1f516872ee16a015e7aa44ba43b5cd19275f1d0287",
+          "target_sha256": "0e9b94665be967e7aafbf74a7fa80bd122a1871a30ba358fd1dde495e7d39f36",
+          "fields": [
+            {
+              "offset": 48,
+              "kind": 4,
+              "addend": -4,
+              "destination": "0x3d919d0"
+            },
+            {
+              "offset": 67,
+              "kind": 4,
+              "addend": -4,
+              "destination": "0x3d86ec0"
+            },
+            {
+              "offset": 109,
+              "kind": 9,
+              "addend": -4,
+              "destination": "0x64df4a0"
+            },
+            {
+              "offset": 139,
+              "kind": 4,
+              "addend": -4,
+              "destination": "0x3d86ec0"
+            },
+            {
+              "offset": 147,
+              "kind": 9,
+              "addend": -4,
+              "destination": "0x64df4c0"
+            },
+            {
+              "offset": 192,
+              "kind": 4,
+              "addend": -4,
+              "destination": "0x3d89ef0"
+            },
+            {
+              "offset": 223,
+              "kind": 9,
+              "addend": -4,
+              "destination": "0x64df4a0"
+            },
+            {
+              "offset": 231,
+              "kind": 4,
+              "addend": -4,
+              "destination": "0x63f0a50"
+            },
+            {
+              "offset": 237,
+              "kind": 9,
+              "addend": -4,
+              "destination": "0x64df4c0"
+            }
+          ],
+          "raw_equal": 209,
+          "outside": 205
+        }
+      ]
+    }
+  ]
+}
