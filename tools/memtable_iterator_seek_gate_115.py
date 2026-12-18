@@ -100,9 +100,24 @@ def chain_gate(levels):
     inner seek, True goes straight to the probe. The fourth level is
     always called with the same two outcomes.
     """
-    for i, (virtual, predicate) in enumerate(levels):
-        if i < 3 and virtual == KNOWN_FN:
+    # The chain is exactly four (virtual, predicate) levels: a
+    # shorter all-known chain used to fall off the end into
+    # AssertionError, a dict/string walked its keys/characters,
+    # and a generator was consumed. The virtual is a qword
+    # address, so a float spelling of KNOWN_FN must not skip a
+    # level; the predicate is the bool the virtual returns, so a
+    # truthy "false" must not take the probe arm. A skipped
+    # level's predicate stays unread, as documented.
+    if type(levels) not in (list, tuple) or len(levels) != 4:
+        raise ValueError("levels must be a list of four pairs")
+    for i, level in enumerate(levels):
+        if type(level) not in (list, tuple) or len(level) != 2:
+            raise ValueError("level must be a (virtual, predicate) pair")
+        virtual, predicate = level
+        if _exact(virtual, "virtual") & MASK64 == KNOWN_FN and i < 3:
             continue
+        if type(predicate) is not bool:
+            raise ValueError("predicate must be a bool")
         return "probe" if predicate else "inner"
     raise AssertionError("fourth level must call, never skip")
 
