@@ -77,21 +77,6 @@ def encode_block_handle(offset, size):
     return bytes(out)
 
 
-def _encode_handle_pair(handle, name):
-    """Encode one iterable (offset, size) handle pair.
-
-    Exact unpacking enforces arity without imposing a Python container
-    type on the target's two-qword BlockHandle. This preserves support
-    for bytes, dict keys, named tuples and generators.
-    """
-    try:
-        offset, size = handle
-    except (TypeError, ValueError) as exc:
-        raise ValueError(
-            "%s must be an iterable (offset, size) pair" % name) from exc
-    return encode_block_handle(offset, size)
-
-
 def build_footer(format_version, checksum_type, table_magic,
                  metaindex_handle, index_handle):
     """Assemble one footer exactly as Build does.
@@ -105,8 +90,8 @@ def build_footer(format_version, checksum_type, table_magic,
     format_version = _exact(format_version, "format_version") & MASK32
     checksum_type = _exact(checksum_type, "checksum_type") & 0xFF
     table_magic = _exact(table_magic, "table_magic") & MASK64
-    handles = (_encode_handle_pair(metaindex_handle, "metaindex_handle")
-               + _encode_handle_pair(index_handle, "index_handle"))
+    handles = (encode_block_handle(*metaindex_handle)
+               + encode_block_handle(*index_handle))
     if format_version == 0:
         magic = SUBSTITUTIONS.get(table_magic, table_magic)
         if len(handles) > 40:
