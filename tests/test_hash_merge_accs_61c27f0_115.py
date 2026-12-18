@@ -206,6 +206,19 @@ def main():
           == merge_accs((0,) * 8, CUSTOM_WIN, 0),
           "wide accumulator wraps at qword width")
 
+    # -- Accumulator container shape: dict keys / raw bytes are
+    # not the eight accumulator qwords. --
+    for bad_acc in ({i: 999 for i in range(8)}, bytes(range(8)),
+                    bytearray(range(8)), "12345678"):
+        try:
+            merge_accs(bad_acc, CUSTOM_WIN, 0)
+        except ValueError:
+            check(True, "accumulator container shape refused")
+        else:
+            check(False, "accumulator container shape refused")
+    check(merge_accs(list(range(8)), CUSTOM_WIN, 7) == base,
+          "list accumulators merge identically")
+
     print("%d checks pass" % CHECKS[0])
 
 
