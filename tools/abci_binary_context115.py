@@ -222,6 +222,8 @@ def selected_windows(data, secs):
 
 
 def transfer(data, secs, va, kind):
+    if type(kind) is not str:
+        raise ValueError('unsupported transfer kind')
     if kind == 'call':
         raw, off = read_va(data, secs, va, 5)
         prefix = b'\xe8'

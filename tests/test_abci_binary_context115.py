@@ -100,6 +100,22 @@ class BinaryContextTests(unittest.TestCase):
         self.assertEqual(table[('context_field_index', 2)], 0x30d23a6)
         self.assertEqual(table[('context_field_index', 13)], 0x30d20b1)
 
+    def test_transfer_requires_exact_str_kind(self):
+        class FakeStr(str):
+            pass
+        image = bytearray(0x40)
+        image[0:5] = b'\xe8\x00\x00\x00\x00'
+        secs = [{'name': '.text', 'type': 1, 'flags': 6,
+                 'address': 0x1000, 'offset': 0, 'size': 0x40}]
+        target, raw, off = subject.transfer(bytes(image), secs, 0x1000, 'call')
+        self.assertEqual((target, raw, off), (0x1005, b'\xe8\x00\x00\x00\x00', 0))
+        for bad in (FakeStr('call'), b'call'):
+            with self.subTest(kind=type(bad).__name__):
+                with self.assertRaises(ValueError):
+                    subject.transfer(bytes(image), secs, 0x1000, bad)
+        with self.assertRaises(ValueError):
+            subject.transfer(bytes(image), secs, 0x1000, 'bogus')
+
     def test_thirteen_field_guards_and_boundary_controls(self):
         _, table = subject.table_rows(self.image, self.secs)
         rows = subject.field_rows(self.image, self.secs, table)
