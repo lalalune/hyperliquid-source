@@ -858,7 +858,7 @@ def selected_unwind_witnesses(unwind, pins=LSDA_WITNESSES):
 
 def suffix_step(buf, cursor, mask):
     """Synthetic model of the checked suffix branch for a valid span only."""
-    if not isinstance(cursor, int) or not 0 <= cursor <= len(buf):
+    if type(cursor) is not int or not 0 <= cursor <= len(buf):
         raise ValueError('invalid synthetic cursor')
     while cursor < len(buf):
         byte = buf[cursor]
@@ -870,7 +870,7 @@ def suffix_step(buf, cursor, mask):
 
 def depth_step(bypass, depth):
     """Synthetic one-level model, not an execution of target instructions."""
-    if bypass not in (False, True) or not 0 <= depth <= 255:
+    if type(bypass) is not bool or type(depth) is not int or not 0 <= depth <= 255:
         raise ValueError('invalid synthetic depth')
     if bypass:
         return 'bypass', depth
