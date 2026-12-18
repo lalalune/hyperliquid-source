@@ -1,0 +1,16 @@
+--- src/node115-alt-trading-action-serialize/src/types.rs
++++ src/node115-alt-trading-action-serialize/src/types.rs
+@@ -83,0 +84,10 @@
++struct Project<I>(I);
++
++impl<'a,K:'a,V:'a,I: Iterator<Item=&'a (K,V)>> Iterator for Project<I> {
++    type Item = (&'a K, &'a V);
++    fn next(&mut self) -> Option<Self::Item> {
++        let pair = self.0.next()?;
++        Some((&pair.0,&pair.1))
++    }
++    fn size_hint(&self) -> (usize,Option<usize>) { self.0.size_hint() }
++}
+@@ -87 +97 @@
+-            Self::Ring(rows) => Either::Left(rows.iter().map(|(key, value)| (key, value))),
++            Self::Ring(rows) => Either::Left(Project(rows.iter())),
