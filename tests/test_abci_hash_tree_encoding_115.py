@@ -89,5 +89,24 @@ class AbciHashTreeEncodingTests(unittest.TestCase):
         self._rejects(self._patch(0x414469c + 3, b'\x28'))
 
 
+class EncExactTypeTest(unittest.TestCase):
+    def test_encoders_require_exact_int_in_range(self):
+        class Invented(int):
+            def __ror__(self, other):
+                return 0x9f
+
+        for fn, bad in ((packet.enc_array_len, (True, Invented(2), 2.0, -1, 1 << 32)),
+                        (packet.enc_uint, (True, Invented(58), 58.0, -1, 1 << 64))):
+            for value in bad:
+                with self.subTest(fn=fn.__name__, value=repr(value)):
+                    with self.assertRaises(ValueError):
+                        fn(value)
+        self.assertEqual(packet.enc_array_len(2), b'\x92')
+        self.assertEqual(packet.enc_array_len((1 << 32) - 1), b'\xdd\xff\xff\xff\xff')
+        self.assertEqual(packet.enc_uint(58), b'\x3a')
+        self.assertEqual(packet.enc_uint((1 << 64) - 1),
+                         b'\xcf\xff\xff\xff\xff\xff\xff\xff\xff')
+
+
 if __name__ == '__main__':
     unittest.main()

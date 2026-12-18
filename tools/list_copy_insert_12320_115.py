@@ -167,7 +167,22 @@ class ListCopyInsert:
         temp = []          # temp list nodes, in link order
         copied = 0
         cur = first
+        seen = set()
         while True:
+            # The guard the docstring promises: a source chain
+            # that revisits a node never reaches ``last``, so the
+            # unguarded walk allocated a fresh copy per lap
+            # forever. Refuse on the repeat, raw-deleting the
+            # temp copies like the allocation-failure cleanup;
+            # no transfer has run, so the destination is
+            # untouched.
+            if cur in seen:
+                for built in temp:
+                    self.free(built, NODE)
+                raise ListCopyInsertError(
+                    "source chain revisits node %#x before reaching "
+                    "the end node" % cur)
+            seen.add(cur)
             try:
                 node = self.alloc(NODE)
             except Exception:

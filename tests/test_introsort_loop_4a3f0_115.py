@@ -50,6 +50,16 @@ class IntrosortLoopTest(unittest.TestCase):
                  for _ in range(40)]
         self.assertEqual(introsort_loop(pairs, 0), sorted(pairs))
 
+    def test_negative_or_noninteger_depth_refused(self):
+        # A budget below zero (or a float/bool spelling) never
+        # reaches the depth == 0 heapsort fallback after
+        # decrementing, so it must refuse instead of silently
+        # partitioning past the budget.
+        pairs = [(i, i) for i in range(40, 0, -1)]
+        for depth in (-1, -5, 0.5, True, "2"):
+            with self.assertRaises(ValueError):
+                introsort_loop(pairs, depth)
+
     def test_loop_output_completed_by_insertion_sort(self):
         rng = random.Random(7)
         for size in (17, 20, 33, 64, 100):
