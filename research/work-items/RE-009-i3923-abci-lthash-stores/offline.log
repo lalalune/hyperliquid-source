@@ -1,0 +1,22 @@
+RE-009 #3923 Linux x86-64 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+rustc +1.95.0 --target x86_64-unknown-linux-gnu --edition=2021 --crate-type=lib -O -Coverflow-checks=true --emit=obj probe.rs
+identical objects 3e111270ef1adc3c9fdae990473f1898395cfaae58b56df889628ec39adad9fc
+batch vptr 0x64cd498 put 0x5fbf5d0 drop 0x5fb7ee0
+account 0x3c29062 -> 0x3d49a60 0x3d4a1e5 native 1925 rust 1815 extent-mismatch relocations 40
+native 0x3d49c64 0x3d49dec 0x3d49e03 0x3d49f28 0x3d49faa 0x3d49fec 0x3d4a034 0x3d4a065 0x3d4a091
+object 0x1e3 0x356 0x566 0x375 0x464 0x4a7 0x5c2 0x50b 0x537
+target 8d0f56026d9f62c5080b6945256650634ee56745ca79765e19827eb07844f9ce object 7a10d574e498066d57ca2b0e7dfb170c304e82b9385e3bb1b93159c49afe8f67
+code 0x3c28d10 -> 0x3d48af0 0x3d4926c native 1916 rust 1812 extent-mismatch relocations 40
+native 0x3d48ce5 0x3d48e71 0x3d48e88 0x3d48fa7 0x3d49026 0x3d49068 0x3d490b0 0x3d490e1 0x3d4910d
+object 0x1ce 0x348 0x55e 0x367 0x45c 0x49f 0x5bd 0x503 0x52f
+target b87fd6d71c5e1cb41f7e48a13f14348e5363fc35cb67d5e238fe2717e5cab47f object da520f7409425f28fe392b9cbdbe81af4c6956f1f939b071000e6503b9f4f06b
+slot 0x3c28a6b -> 0x3d49270 0x3d49a55 native 2021 rust 2165 extent-mismatch relocations 40
+native 0x3d49489 0x3d4968f 0x3d496a1 0x3d497c1 0x3d49843 0x3d4988b 0x3d498d3 0x3d49907 0x3d49937
+object 0x2a3 0x497 0x6a4 0x4b6 0x5a3 0x5e9 0x700 0x64a 0x675
+target 6c3aebb518b1065c43182057954a224b807c6e46fa1b7c1e997f068fd836b6dd object 9de4a9b20468a12e5f34d2ba60ead8bcb5671422a0cd3099e9f475ac7a14ef4a
+detected 18 mask bit changes, 3 inverted increments and 3 redirected writes
+decision pairs per function 1024 Counter({'write': 512, 'add': 256, 'set2': 144, 'destroy': 64, 'set1': 48})
+mode residues, named [23, 26, 27, 28]
+tag 0 set2 [0, 2, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20]
+tag 0 destroy [21, 22, 23, 24, 25, 26, 27, 28]
+tag 0 set1 [1, 3, 4, 29, 30, 31]
