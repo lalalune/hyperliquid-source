@@ -20,10 +20,18 @@ Raw equality is 2,004,690 of 2,214,440 bytes. Other packets already hold some of
 functions. This packet registers 1,918 windows (938,970 bytes) that no other packet holds; copies whose
 callees differ are left out as the reuse callee audit decides (see below).
 
-### `OrderWireSerde` buffered asset newtype (2026-12-17)
+### Buffered order and cancellation corrections (#3912)
 
-`OrderWireSerde.a` is `Asset`, not a plain `u32`; `p` and `s` remain decimal `String` fields. The buffered
-`serde::private::ser::Content` forms call `SerializeStructVariantAsMapValue`. With this change, the 24-codegen-unit
+The [caller replay](order-wire/README.md) supersedes two attributions from #11502.
+All six buffered `OrderWireSerde.a` calls store the nine-byte newtype name
+`AssetWire`. The original five-byte `Asset` passed the parent comparisons but
+failed inside the called field writers. The corrected model retains decimal
+strings for `p` and `s`. The same replay rejects the stored `CancelAction`
+name at 0x46c9950. The collection call there identifies `CancelByCloidAction`.
+
+### Historical `OrderWireSerde` result from #11502 (2026-12-17)
+
+The archived run used `Asset` for `a`. In that run the 24-codegen-unit
 build supplies one 1,197-byte `Order` body that matches these three previously unmatched target functions:
 
 | Address | Target SHA-256 | Raw-equal bytes |

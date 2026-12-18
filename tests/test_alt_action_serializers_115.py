@@ -56,6 +56,13 @@ class ActionSerializers(unittest.TestCase):
         self.assertEqual(total['functions'], len(self.records))
         self.assertGreater(total['checked_operands'], 1000)
 
+    def test_buffered_order_asset_callers(self):
+        # A five-byte prefix also passes each parent's eight literal checks.
+        spec = importlib.util.spec_from_file_location('order_wire_links', PACKET / 'order-wire/check.py')
+        links = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(links)
+        links.native(self.image)
+
     def test_changed_code_and_bounds_are_rejected(self):
         for record in self.records[::25]:
             at = record['source_offset']

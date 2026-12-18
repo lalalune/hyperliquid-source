@@ -3,7 +3,7 @@
 //! Field order, keys, enum variants and container kinds follow the target's serializers.
 pub use crate::bytes::{Cloid, EvmBytes, Hash, H160, U256};
 pub use crate::unvalidated::{Unvalidated, UnvalidatedCollection};
-use crate::vote_global::User;
+use crate::vote_global::{AssetWire, User};
 use serde::{Serialize, Serializer};
 use std::collections::{BTreeMap, BTreeSet, VecDeque};
 use std::num::NonZeroU32;
@@ -270,7 +270,7 @@ pub struct Order {
 
 #[derive(Serialize)]
 pub struct OrderWireSerde {
-    pub a: Asset,
+    pub a: AssetWire,
     pub b: bool,
     pub p: String,
     pub s: String,
@@ -292,7 +292,7 @@ impl From<Order> for OrderWireSerde {
             cloid,
         } = order;
         Self {
-            a: Asset(asset),
+            a: AssetWire(asset),
             b: is_buy,
             p: decimal(limit_px),
             s: decimal(sz),
