@@ -23,8 +23,8 @@ with two added calls in main.rs: `global_constants::static_config::scheduled_fac
 
 | Table | Node | Harness | Bytes | Result |
 | --- | --- | --- | ---: | --- |
-| scheduled-factor `f64` x 79 | `0x4671d0` (.rodata) | `0x13638`, read by `scheduled_factor` | 632 | 632/632 raw-equal (1.0 x 18, 5.0 x 61) |
-| AwsName serde `VARIANTS`, 79 x `&str` | `0x63f8788` (.data.rel.ro) | `0xda8f0` and `0xdb988`, read by the two `__FieldVisitor::visit_str` copies | 1,264 | per copy: 79/79 RELATIVE pointer fields, 79/79 lengths, 79/79 pointed-to texts equal; 632/632 non-relocation bytes equal |
+| scheduled-factor `f64` x 79 | `0x4671d0` (.rodata) | `0x136b8`, read by `scheduled_factor` | 632 | 632/632 raw-equal (1.0 x 18, 5.0 x 61) |
+| AwsName serde `VARIANTS`, 79 x `&str` | `0x63f8788` (.data.rel.ro) | `0xda970` and `0xdba08`, read by the two `__FieldVisitor::visit_str` copies | 1,264 | per copy: 79/79 RELATIVE pointer fields, 79/79 lengths, 79/79 pointed-to texts equal; 632/632 non-relocation bytes equal |
 
 - Every pointer word is zero in the node file and is filled by an `R_X86_64_RELATIVE` record (79/79); the same holds in the harness.
 - The node also holds a second, text-identical copy at `0x6410ce8` inside the CGU relro block; that copy is already
