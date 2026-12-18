@@ -1,0 +1,18 @@
+verified static target CFG, FDE/CFI/LSDA and two consensus caller paths
+verified target 0x2c8e830..0x2c8e8f7; exact candidates: 0
+eight differences [40, 67]
+nine differences [67]
+boundary differences [19, 20, 21, 22, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 43, 44, 45, 46, 47, 67, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77, 78, 79, 80, 81, 82, 83, 84, 85, 86, 87, 88, 89, 90, 91, 92, 93, 94, 95]
+verified no registered byte window overlaps 0x2c8e830..0x2c8e8f7
+PASS: bounded negative evidence only; no reconstruction credit
+test_exact_negative_differences (tests.test_node115_consensus_arcinner_2c8e830.ConsensusArcInnerNegativeTests.test_exact_negative_differences) ... ok
+test_relocation_and_corruption_controls (tests.test_node115_consensus_arcinner_2c8e830.ConsensusArcInnerNegativeTests.test_relocation_and_corruption_controls) ... ok
+test_static_replay (tests.test_node115_consensus_arcinner_2c8e830.ConsensusArcInnerNegativeTests.test_static_replay) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 4.021s
+
+OK
+python3 tools/catalogue.py --check
+Stale catalogue: research/catalogue/byte-coverage.json; run make catalogue
+make: *** [Makefile:32: catalogue-check] Error 1

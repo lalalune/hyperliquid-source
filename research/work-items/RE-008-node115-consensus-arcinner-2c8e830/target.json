@@ -1,0 +1,226 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "start": 46721072,
+  "end": 46721271,
+  "length": 199,
+  "target_body_sha256": "af6480449f47baff6e30d68e57bce713a8f4b47e807c0cfff3f783acfad07a60",
+  "fde": {
+    "fde": 18419388,
+    "cie": 17028612,
+    "start": 46721072,
+    "end": 46721271,
+    "lsda": 2563596
+  },
+  "cie": {
+    "va": 17028612,
+    "augmentation": "zPLR",
+    "code_align": 1,
+    "data_align": -8,
+    "fde_encoding": 27,
+    "lsda_encoding": 27,
+    "personality_slot": 105839144
+  },
+  "fde_file_offset": 18419388,
+  "cie_file_offset": 17028612,
+  "fde_hex": "48000000bc3815006cd9af01c7000000043f0f0eff420e10420e18420e20420e28410e30470eb00383068c058d048e038f0202860e30410e28420e20420e18420e10420e08410eb003000000",
+  "cie_hex": "1c00000000000000017a504c5200017810079b11244b051b1b0c070890010000",
+  "lsda_file_offset": 2563596,
+  "lsda_end": 2563628,
+  "lsda_hex": "ff9b190114301da001004d690000b60103c10101b9010e00007f000000000000",
+  "lsda_sites": [
+    [
+      48,
+      29,
+      160,
+      0,
+      []
+    ],
+    [
+      77,
+      105,
+      0,
+      0,
+      []
+    ],
+    [
+      182,
+      3,
+      193,
+      1,
+      [
+        -1
+      ]
+    ],
+    [
+      185,
+      14,
+      0,
+      0,
+      []
+    ]
+  ],
+  "direct_callers": [
+    {
+      "call": 47115903,
+      "caller": 47115408,
+      "end": 47115922
+    }
+  ],
+  "consensus_callers": [
+    {
+      "call": 45034862,
+      "caller": 45024864,
+      "end": 45041121,
+      "path": [
+        45024864,
+        47115408,
+        46721072
+      ],
+      "locations": [
+        {
+          "reference": 45030766,
+          "slot": 105153128,
+          "path": "node/src/consensus/server.rs",
+          "line": 83,
+          "column": 40
+        },
+        {
+          "reference": 45031057,
+          "slot": 105153152,
+          "path": "node/src/consensus/server.rs",
+          "line": 90,
+          "column": 42
+        },
+        {
+          "reference": 45032121,
+          "slot": 105153224,
+          "path": "node/src/consensus/server.rs",
+          "line": 217,
+          "column": 45
+        },
+        {
+          "reference": 45037858,
+          "slot": 105153200,
+          "path": "node/src/consensus/server.rs",
+          "line": 46,
+          "column": 76
+        },
+        {
+          "reference": 45037878,
+          "slot": 105153200,
+          "path": "node/src/consensus/server.rs",
+          "line": 46,
+          "column": 76
+        },
+        {
+          "reference": 45037893,
+          "slot": 105153176,
+          "path": "node/src/consensus/server.rs",
+          "line": 50,
+          "column": 107
+        },
+        {
+          "reference": 45037908,
+          "slot": 105153176,
+          "path": "node/src/consensus/server.rs",
+          "line": 50,
+          "column": 107
+        },
+        {
+          "reference": 45037923,
+          "slot": 105153248,
+          "path": "node/src/consensus/server.rs",
+          "line": 207,
+          "column": 65
+        },
+        {
+          "reference": 45037938,
+          "slot": 105153248,
+          "path": "node/src/consensus/server.rs",
+          "line": 207,
+          "column": 65
+        }
+      ]
+    },
+    {
+      "call": 46916606,
+      "caller": 46906336,
+      "end": 46922815,
+      "path": [
+        46906336,
+        47115408,
+        46721072
+      ],
+      "locations": [
+        {
+          "reference": 46912577,
+          "slot": 105178224,
+          "path": "node/src/consensus/server.rs",
+          "line": 83,
+          "column": 40
+        },
+        {
+          "reference": 46912868,
+          "slot": 105178248,
+          "path": "node/src/consensus/server.rs",
+          "line": 90,
+          "column": 42
+        },
+        {
+          "reference": 46913932,
+          "slot": 105178320,
+          "path": "node/src/consensus/server.rs",
+          "line": 217,
+          "column": 45
+        },
+        {
+          "reference": 46919588,
+          "slot": 105178296,
+          "path": "node/src/consensus/server.rs",
+          "line": 46,
+          "column": 76
+        },
+        {
+          "reference": 46919608,
+          "slot": 105178296,
+          "path": "node/src/consensus/server.rs",
+          "line": 46,
+          "column": 76
+        },
+        {
+          "reference": 46919623,
+          "slot": 105178272,
+          "path": "node/src/consensus/server.rs",
+          "line": 50,
+          "column": 107
+        },
+        {
+          "reference": 46919638,
+          "slot": 105178272,
+          "path": "node/src/consensus/server.rs",
+          "line": 50,
+          "column": 107
+        },
+        {
+          "reference": 46919653,
+          "slot": 105178344,
+          "path": "node/src/consensus/server.rs",
+          "line": 207,
+          "column": 65
+        },
+        {
+          "reference": 46919668,
+          "slot": 105178344,
+          "path": "node/src/consensus/server.rs",
+          "line": 207,
+          "column": 65
+        }
+      ]
+    }
+  ],
+  "limitations": [
+    "FDE extent is not independent proof of source function boundaries.",
+    "Consensus caller Locations establish relevance, not payload ownership.",
+    "The original payload type and source-level drop implementation remain unknown."
+  ]
+}
