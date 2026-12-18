@@ -1,0 +1,228 @@
+RE-001 #3906 Linux x86-64 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 3.12.3 capstone 5.0.7 pyelftools 0.33
+rustc +1.95.0 -Vv
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+RELATIVE 0x64df588 0x635a7a0
+RELATIVE 0x64df498 0x141e264
+RELATIVE 0x64df4a0 0x635de30
+RELATIVE 0x64efa28 0x5cad7b0
+RELATIVE 0x64e8530 0x36f4bf0
+RELATIVE 0x64e8478 0x36f8a00
+RELATIVE 0x64e8560 0x36fc3f0
+RELATIVE 0x64e8470 0x3702b10
+RELATIVE 0x64e8590 0x37026a0
+rustc +1.95.0 --edition=2024 --target=x86_64-unknown-linux-gnu -Copt-level=3 -Coverflow-checks=on -Ccodegen-units=16 --out-dir work/tmpfgoe_51g/first -Csymbol-mangling-version=v0 --crate-type=lib -Clinker-plugin-lto research/work-items/RE-001-node115-l1map-composite-rows/rows.rs
+rustc +1.95.0 --edition=2024 --target=x86_64-unknown-linux-gnu -Copt-level=3 -Coverflow-checks=on -Ccodegen-units=16 --out-dir work/tmpfgoe_51g/first -Csymbol-mangling-version=v0 --crate-type=cdylib -Clto=thin -Csave-temps --extern rows=work/tmpfgoe_51g/first/librows.rlib research/work-items/RE-001-node115-l1map-composite-rows/driver.rs
+rustc +1.95.0 --edition=2024 --target=x86_64-unknown-linux-gnu -Copt-level=3 -Coverflow-checks=on -Ccodegen-units=16 --out-dir work/tmpfgoe_51g/first -Csymbol-mangling-version=v0 --test research/work-items/RE-001-node115-l1map-composite-rows/rows.rs
+work/tmpfgoe_51g/first/rows --test-threads=1
+
+running 4 tests
+test controls::key_discriminators ... ok
+test controls::ring_tree_and_duplicate_boundaries ... ok
+test l1_map::tests::lazy_insert_reads_the_input_only_on_a_miss ... ok
+test l1_map::tests::small_and_large_entry_operations_match ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+rustc +1.95.0 --edition=2024 --target=x86_64-unknown-linux-gnu -Copt-level=3 -Coverflow-checks=on -Ccodegen-units=16 --out-dir work/tmpfgoe_51g/second -Csymbol-mangling-version=v0 --crate-type=lib -Clinker-plugin-lto research/work-items/RE-001-node115-l1map-composite-rows/rows.rs
+rustc +1.95.0 --edition=2024 --target=x86_64-unknown-linux-gnu -Copt-level=3 -Coverflow-checks=on -Ccodegen-units=16 --out-dir work/tmpfgoe_51g/second -Csymbol-mangling-version=v0 --crate-type=cdylib -Clto=thin -Csave-temps --extern rows=work/tmpfgoe_51g/second/librows.rlib research/work-items/RE-001-node115-l1map-composite-rows/driver.rs
+rustc +1.95.0 --edition=2024 --target=x86_64-unknown-linux-gnu -Copt-level=3 -Coverflow-checks=on -Ccodegen-units=16 --out-dir work/tmpfgoe_51g/control -Csymbol-mangling-version=v0 --cfg raw_bytes --crate-type=lib -Clinker-plugin-lto research/work-items/RE-001-node115-l1map-composite-rows/rows.rs
+rustc +1.95.0 --edition=2024 --target=x86_64-unknown-linux-gnu -Copt-level=3 -Coverflow-checks=on -Ccodegen-units=16 --out-dir work/tmpfgoe_51g/control -Csymbol-mangling-version=v0 --crate-type=cdylib -Clto=thin -Csave-temps --extern rows=work/tmpfgoe_51g/control/librows.rlib research/work-items/RE-001-node115-l1map-composite-rows/driver.rs
+CFI equal, FDE lengths 68 68 LSDA ffff011c440c920300970115850300ac01c3010000ef02118503008003470000
+caller 0x597a950 0x597ac3c e86f1843ff -> 0x4dac4b0
+caller 0x59bde60 0x59be01d e88ee43eff -> 0x4dac4b0
+caller 0x59cd530 0x59cd6e6 e8c5ed3dff -> 0x4dac4b0
+0x4c shrink_to -> 0x580b7b0
+CFI equal, FDE lengths 72 72 LSDA ffff011000a9020000a9020ee30200b702410000
+  helper 0x580b7b0 source/target 376 376 raw 351
+0xa8 insertion_sort_shift_left -> 0x53ed1d0
+  insertion sort checked, memcmp fields 0
+  helper 0x53ed1d0 source/target 554 554 raw 554
+0x123 from_iter -> 0x5161980
+  helper 0x5161980 source/target 393 393 raw 359
+0x166 _rjem_sdallocx -> 0x64df4a0
+0x17c driftsort_main -> 0x64e8530
+  helper 0x36f4bf0 source/target 262 262 raw 231
+0x1a3 _Unwind_Resume -> 0x63f0a50
+0x1bb _rjem_sdallocx -> 0x64df4a0
+0x1c3 _Unwind_Resume -> 0x63f0a50
+excluded 0x3cbf480 different destinations ['0x456b320', '0x4370010', '0x388c5f0', '0x64df4a0', '0x64e8530', '0x63f0a50', '0x64df4a0', '0x63f0a50']
+0x4dac4b0 ChoiceAyj4 raw 427 / 455 outside fields equal 423 rejected short, long and 455 bit flips
+CFI equal, FDE lengths 68 68 LSDA ffff011c440c920300970115850300ac01c3010000ef02118503008003470000
+caller 0x597a950 0x597ac3c e86f1843ff -> 0x4dac4b0
+caller 0x59bde60 0x59be01d e88ee43eff -> 0x4dac4b0
+caller 0x59cd530 0x59cd6e6 e8c5ed3dff -> 0x4dac4b0
+0x4c shrink_to -> 0x580b7b0
+CFI equal, FDE lengths 72 72 LSDA ffff011000a9020000a9020ee30200b702410000
+  helper 0x580b7b0 source/target 376 376 raw 351
+0xa8 insertion_sort_shift_left -> 0x53ed1d0
+  insertion sort checked, memcmp fields 0
+  helper 0x53ed1d0 source/target 554 554 raw 554
+0x123 from_iter -> 0x5161980
+  helper 0x5161980 source/target 393 393 raw 359
+0x166 _rjem_sdallocx -> 0x64df4a0
+0x17c driftsort_main -> 0x64e8530
+  helper 0x36f4bf0 source/target 262 262 raw 231
+0x1a3 _Unwind_Resume -> 0x63f0a50
+0x1bb _rjem_sdallocx -> 0x64df4a0
+0x1c3 _Unwind_Resume -> 0x63f0a50
+excluded 0x3cbf480 different destinations ['0x456b320', '0x4370010', '0x388c5f0', '0x64df4a0', '0x64e8530', '0x63f0a50', '0x64df4a0', '0x63f0a50']
+0x4dac4b0 ChoiceAyj4 raw 427 / 455 outside fields equal 423 rejected short, long and 455 bit flips
+ChoiceAyj4 u8 control: parent identical, insertion sort length 475
+CFI equal, FDE lengths 68 68 LSDA ffff011600f2010000f2010cfe0200db0211f10200ec023f00000000
+caller 0x597e160 0x597e2ae e84d0543ff -> 0x4dae800
+caller 0x59ab620 0x59ab744 e8b73040ff -> 0x4dae800
+caller 0x59c3140 0x59c328f e86cb53eff -> 0x4dae800
+0x8c _rjem_sdallocx -> 0x64df4a0
+0xc5 from_iter -> 0x516e000
+  helper 0x516e000 source/target 385 385 raw 351
+0xfa shrink_to -> 0x5806d00
+CFI equal, FDE lengths 72 72 LSDA ffff0110009b0200009b020ed50200a902410000
+  helper 0x5806d00 source/target 362 362 raw 337
+0x152 insertion_sort_shift_left -> 0x53ec110
+  insertion sort checked, memcmp fields 0
+  helper 0x53ec110 source/target 238 238 raw 238
+0x168 driftsort_main -> 0x64e8478
+  helper 0x36f8a00 source/target 272 264 raw None
+0x19f _rjem_sdallocx -> 0x64df4a0
+0x1a7 _Unwind_Resume -> 0x63f0a50
+excluded 0x3cc0730 different destinations ['0x64df4a0', '0x388ecd0', '0x456ada0', '0x4375920', '0x64e8478', '0x64df4a0', '0x63f0a50']
+0x4dae800 Ranked raw 402 / 427 outside fields equal 399 rejected short, long and 427 bit flips
+CFI equal, FDE lengths 68 68 LSDA ffff011600f2010000f2010cfe0200db0211f10200ec023f00000000
+caller 0x597e160 0x597e2ae e84d0543ff -> 0x4dae800
+caller 0x59ab620 0x59ab744 e8b73040ff -> 0x4dae800
+caller 0x59c3140 0x59c328f e86cb53eff -> 0x4dae800
+0x8c _rjem_sdallocx -> 0x64df4a0
+0xc5 from_iter -> 0x516e000
+  helper 0x516e000 source/target 385 385 raw 351
+0xfa shrink_to -> 0x5806d00
+CFI equal, FDE lengths 72 72 LSDA ffff0110009b0200009b020ed50200a902410000
+  helper 0x5806d00 source/target 362 362 raw 337
+0x152 insertion_sort_shift_left -> 0x53ec110
+  insertion sort checked, memcmp fields 0
+  helper 0x53ec110 source/target 238 238 raw 238
+0x168 driftsort_main -> 0x64e8478
+  helper 0x36f8a00 source/target 272 264 raw None
+0x19f _rjem_sdallocx -> 0x64df4a0
+0x1a7 _Unwind_Resume -> 0x63f0a50
+excluded 0x3cc0730 different destinations ['0x64df4a0', '0x388ecd0', '0x456ada0', '0x4375920', '0x64e8478', '0x64df4a0', '0x63f0a50']
+0x4dae800 Ranked raw 402 / 427 outside fields equal 399 rejected short, long and 427 bit flips
+CFI equal, FDE lengths 68 68 LSDA ffff011c440c8a0300970115fd0200ac01bb010000e70211fd0200f802430000
+caller 0x5982e40 0x59830dd e8ceb842ff -> 0x4dae9b0
+caller 0x59bd9d0 0x59bdb4f e85c0e3fff -> 0x4dae9b0
+caller 0x59bdc30 0x59bdd89 e8220c3fff -> 0x4dae9b0
+0x4c shrink_to -> 0x580b510
+CFI equal, FDE lengths 72 72 LSDA ffff011000fc010000fc010eb202008a023d0000
+  helper 0x580b510 source/target 327 327 raw 302
+0xa8 insertion_sort_shift_left -> 0x53ebb10
+  insertion sort checked, memcmp fields 0
+  helper 0x53ebb10 source/target 596 596 raw 596
+0x11f from_iter -> 0x5168170
+  helper 0x5168170 source/target 387 391 raw None
+0x15e _rjem_sdallocx -> 0x64df4a0
+0x174 driftsort_main -> 0x64e8560
+  helper 0x36fc3f0 source/target 247 239 raw None
+0x19b _Unwind_Resume -> 0x63f0a50
+0x1af _rjem_sdallocx -> 0x64df4a0
+0x1b7 _Unwind_Resume -> 0x63f0a50
+0x4dae9b0 ChoiceAyj5 raw 414 / 443 outside fields equal 411 rejected short, long and 443 bit flips
+CFI equal, FDE lengths 68 68 LSDA ffff011c440c8a0300970115fd0200ac01bb010000e70211fd0200f802430000
+caller 0x5982e40 0x59830dd e8ceb842ff -> 0x4dae9b0
+caller 0x59bd9d0 0x59bdb4f e85c0e3fff -> 0x4dae9b0
+caller 0x59bdc30 0x59bdd89 e8220c3fff -> 0x4dae9b0
+0x4c shrink_to -> 0x580b510
+CFI equal, FDE lengths 72 72 LSDA ffff011000fc010000fc010eb202008a023d0000
+  helper 0x580b510 source/target 327 327 raw 302
+0xa8 insertion_sort_shift_left -> 0x53ebb10
+  insertion sort checked, memcmp fields 0
+  helper 0x53ebb10 source/target 596 596 raw 596
+0x11f from_iter -> 0x5168170
+  helper 0x5168170 source/target 387 391 raw None
+0x15e _rjem_sdallocx -> 0x64df4a0
+0x174 driftsort_main -> 0x64e8560
+  helper 0x36fc3f0 source/target 247 239 raw None
+0x19b _Unwind_Resume -> 0x63f0a50
+0x1af _rjem_sdallocx -> 0x64df4a0
+0x1b7 _Unwind_Resume -> 0x63f0a50
+0x4dae9b0 ChoiceAyj5 raw 414 / 443 outside fields equal 411 rejected short, long and 443 bit flips
+ChoiceAyj5 u8 control: parent identical, insertion sort length 533
+CFI equal, FDE lengths 68 68 LSDA ffff0116008602000086020c930300d5022b85030080033c00000000
+caller 0x596a310 0x596a61d e8ee5644ff -> 0x4dafd10
+caller 0x5993370 0x5993557 e8b4c741ff -> 0x4dafd10
+caller 0x5998880 0x5998ac7 e8447241ff -> 0x4dafd10
+0xa0 _rjem_sdallocx -> 0x64df4a0
+0xd9 from_iter -> 0x516be10
+  helper 0x516be10 source/target 397 397 raw 363
+0x10e shrink_to -> 0x5809b90
+CFI equal, FDE lengths 72 72 LSDA ffff0110008002000080020eb902008e02400000
+  helper 0x5809b90 source/target 334 334 raw 309
+0x166 insertion_sort_shift_left -> 0x53e9410
+  insertion sort checked, memcmp fields 0
+  helper 0x53e9410 source/target 323 323 raw 323
+0x17c driftsort_main -> 0x64e8470
+  helper 0x3702b10 source/target 267 259 raw None
+0x1b0 _rjem_sdallocx -> 0x64df4a0
+0x1b8 _Unwind_Resume -> 0x63f0a50
+0x4dafd10 Wide raw 419 / 444 outside fields equal 416 rejected short, long and 444 bit flips
+CFI equal, FDE lengths 68 68 LSDA ffff0116008602000086020c930300d5022b85030080033c00000000
+caller 0x596a310 0x596a61d e8ee5644ff -> 0x4dafd10
+caller 0x5993370 0x5993557 e8b4c741ff -> 0x4dafd10
+caller 0x5998880 0x5998ac7 e8447241ff -> 0x4dafd10
+0xa0 _rjem_sdallocx -> 0x64df4a0
+0xd9 from_iter -> 0x516be10
+  helper 0x516be10 source/target 397 397 raw 363
+0x10e shrink_to -> 0x5809b90
+CFI equal, FDE lengths 72 72 LSDA ffff0110008002000080020eb902008e02400000
+  helper 0x5809b90 source/target 334 334 raw 309
+0x166 insertion_sort_shift_left -> 0x53e9410
+  insertion sort checked, memcmp fields 0
+  helper 0x53e9410 source/target 323 323 raw 323
+0x17c driftsort_main -> 0x64e8470
+  helper 0x3702b10 source/target 267 259 raw None
+0x1b0 _rjem_sdallocx -> 0x64df4a0
+0x1b8 _Unwind_Resume -> 0x63f0a50
+0x4dafd10 Wide raw 419 / 444 outside fields equal 416 rejected short, long and 444 bit flips
+CFI equal, FDE lengths 68 68 LSDA ffff0116009902000099020ca5030082031198030093033f00000000
+caller 0x5991450 0x59915d3 e808f841ff -> 0x4db0de0
+caller 0x59a1ef0 0x59a2060 e87bed40ff -> 0x4db0de0
+caller 0x59c3750 0x59c38ef e8ecd43eff -> 0x4db0de0
+0xb0 _rjem_sdallocx -> 0x64df4a0
+0xec from_iter -> 0x516c460
+  helper 0x516c460 source/target 403 403 raw 360
+0x121 shrink_to -> 0x5802900
+CFI equal, FDE lengths 72 72 LSDA ffff011000a9020000a9020ee30200b702410000
+  helper 0x5802900 source/target 376 376 raw 351
+0x179 insertion_sort_shift_left -> 0x53ebfa0
+  insertion sort checked, memcmp fields 1
+  helper 0x53ebfa0 source/target 356 356 raw 352
+0x18f driftsort_main -> 0x64e8590
+  helper 0x37026a0 source/target 262 262 raw 231
+0x1c6 _rjem_sdallocx -> 0x64df4a0
+0x1ce _Unwind_Resume -> 0x63f0a50
+0x4db0de0 Account raw 441 / 466 outside fields equal 438 rejected short, long and 466 bit flips
+CFI equal, FDE lengths 68 68 LSDA ffff0116009902000099020ca5030082031198030093033f00000000
+caller 0x5991450 0x59915d3 e808f841ff -> 0x4db0de0
+caller 0x59a1ef0 0x59a2060 e87bed40ff -> 0x4db0de0
+caller 0x59c3750 0x59c38ef e8ecd43eff -> 0x4db0de0
+0xb0 _rjem_sdallocx -> 0x64df4a0
+0xec from_iter -> 0x516c460
+  helper 0x516c460 source/target 403 403 raw 360
+0x121 shrink_to -> 0x5802900
+CFI equal, FDE lengths 72 72 LSDA ffff011000a9020000a9020ee30200b702410000
+  helper 0x5802900 source/target 376 376 raw 351
+0x179 insertion_sort_shift_left -> 0x53ebfa0
+  insertion sort checked, memcmp fields 1
+  helper 0x53ebfa0 source/target 356 356 raw 352
+0x18f driftsort_main -> 0x64e8590
+  helper 0x37026a0 source/target 262 262 raw 231
+0x1c6 _rjem_sdallocx -> 0x64df4a0
+0x1ce _Unwind_Resume -> 0x63f0a50
+0x4db0de0 Account raw 441 / 466 outside fields equal 438 rejected short, long and 466 bit flips
+two builds agree 5 windows 2103 / 2235 raw, fields 37
+census.json 676476689da50c367ba97cf6fdd07461389a403b096b8ff03058c56efcfc6883
+bodies.bin f701adb676c8719be8e8eb4f0cbffcab2e02e20c4dba4bd592d9b362add6e965
