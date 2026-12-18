@@ -177,6 +177,11 @@ def main(argv=None):
             raise ValueError('Unknown REA profile')
         profile = CONFIG['profiles'][args[1]]
         args = args[2:]
+    if args[:1] == ['install'] and len(args) > 1:
+        # Like the target branch above, surplus words are a usage
+        # error, not npm flags: silently dropping them would run a
+        # plain `npm ci` the caller did not ask for.
+        raise ValueError('Usage: rea.py install; unexpected extra arguments')
     node = find_node()
     env = environment(node)
     if profile is not None:
