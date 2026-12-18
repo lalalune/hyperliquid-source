@@ -190,7 +190,7 @@ Stake, validator membership and jailing.
 DEX metadata and clearinghouse registry.
 
 - Target: node115.
-- Implementation paths: `src/node115-hip3-disabled-state-codec`, `src/node115-hip3-disabled-record`, `src/dex-registry`.
+- Implementation paths: `src/node115-hip3-disabled-state-codec`, `src/node115-hip3-disabled-record`, `src/dex-registry`, `src/node115-dex-registry-l1map-keys`.
 - Observed diagnostic paths: 3.
 - First task: Recover identifiers, lookup rules and deployment ownership checks.
 
@@ -210,7 +210,7 @@ Agent, system-user, nonce, timing and other cross-cutting state.
 Read-only info requests and position responses.
 
 - Target: node115.
-- Implementation paths: `src/info-api`, `src/node115-position-integer`, `src/node115-risk-candidate-scan`, `src/node115-info-request-value`.
+- Implementation paths: `src/info-api`, `src/node115-position-integer`, `src/node115-risk-candidate-scan`, `src/node115-info-request-value`, `src/node115-info-margin-table-view`.
 - Observed diagnostic paths: 7.
 - First task: Recover request variants, response layouts and snapshot consistency.
 

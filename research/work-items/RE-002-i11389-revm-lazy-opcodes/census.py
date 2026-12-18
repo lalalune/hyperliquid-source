@@ -195,7 +195,7 @@ def windows(doc):
                         boundary_basis="Complete .eh_frame .text FDE referenced by instruction-table slots of this opcode; "
                                        "rustc 1.95.0 ThinLTO build of unmodified revm 41.0.0 with a 24-byte lazy local context",
                         evidence=REL + "/records.json",
-                        relocations=dict(path=REL + "/records.json", pointer=["records", i, "relocations"])))
+                        relocations=dict(path=REL + "/records.json", pointer=["models", r["model"], "relocations"])))
     return dict(schema_version=1, windows=out)
 
 
