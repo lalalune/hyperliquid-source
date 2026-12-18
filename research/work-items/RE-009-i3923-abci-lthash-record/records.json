@@ -1,0 +1,1982 @@
+{
+  "target": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "build": {
+    "commands": [
+      [
+        "cargo",
+        "+1.95.0",
+        "build",
+        "--release",
+        "--offline",
+        "--locked",
+        "-j2",
+        "--target",
+        "x86_64-unknown-linux-gnu",
+        "--manifest-path",
+        "w2/Cargo.toml",
+        "-p",
+        "alloy-primitives",
+        "-p",
+        "bitvec",
+        "-p",
+        "once_cell",
+        "-p",
+        "serde"
+      ],
+      [
+        "cargo",
+        "+1.95.0",
+        "build",
+        "--release",
+        "--offline",
+        "--locked",
+        "-j2",
+        "-p",
+        "blake3",
+        "--target-dir",
+        "target"
+      ],
+      [
+        "cargo",
+        "+1.95.0",
+        "build",
+        "--manifest-path",
+        "probe/Cargo.toml",
+        "--target-dir",
+        "db-target",
+        "--offline",
+        "--locked",
+        "-j2",
+        "--release",
+        "-p",
+        "rocksdb"
+      ],
+      [
+        "cargo",
+        "+1.95.0",
+        "build",
+        "--manifest-path",
+        "probe/Cargo.toml",
+        "--target-dir",
+        "db-target",
+        "--offline",
+        "--locked",
+        "-j2",
+        "--release",
+        "-p",
+        "alloy-primitives",
+        "-p",
+        "serde",
+        "-p",
+        "base64@0.20.0",
+        "-p",
+        "rmp-serde"
+      ],
+      [
+        "rustc",
+        "+1.95.0",
+        "--edition=2021",
+        "-O",
+        "-Coverflow-checks=yes",
+        "-Clinker-plugin-lto",
+        "--crate-type=lib",
+        "--crate-name",
+        "bitvec",
+        "--cap-lints=allow",
+        "--cfg",
+        "feature=\"alloc\"",
+        "--cfg",
+        "feature=\"serde\"",
+        "--cfg",
+        "feature=\"std\"",
+        "-L",
+        "dependency=w2/target/x86_64-unknown-linux-gnu/release/deps",
+        "--extern",
+        "funty=w2/target/x86_64-unknown-linux-gnu/release/deps/libfunty-a5515dc416a9ca93.rlib",
+        "-L",
+        "dependency=w2/target/x86_64-unknown-linux-gnu/release/deps",
+        "--extern",
+        "radium=w2/target/x86_64-unknown-linux-gnu/release/deps/libradium-a87ea290810f9d79.rlib",
+        "-L",
+        "dependency=db-target/release/deps",
+        "--extern",
+        "serde=db-target/release/deps/libserde-1ed3a111cebb20bd.rlib",
+        "-L",
+        "dependency=w2/target/x86_64-unknown-linux-gnu/release/deps",
+        "--extern",
+        "tap=w2/target/x86_64-unknown-linux-gnu/release/deps/libtap-99b6ad2a46e651ee.rlib",
+        "-L",
+        "dependency=w2/target/x86_64-unknown-linux-gnu/release/deps",
+        "--extern",
+        "wyz=w2/target/x86_64-unknown-linux-gnu/release/deps/libwyz-eb2c5a92a3fef49e.rlib",
+        "bitvec-1.1.1/src/lib.rs"
+      ],
+      [
+        "rustc",
+        "+1.95.0",
+        "--edition=2021",
+        "-O",
+        "-Coverflow-checks=yes",
+        "-Clinker-plugin-lto",
+        "--crate-type=lib",
+        "-L",
+        "dependency=db-target/release/deps",
+        "-L",
+        "dependency=w2/target/x86_64-unknown-linux-gnu/release/deps",
+        "-L",
+        "dependency=w2/target/release/deps",
+        "-L",
+        "dependency=.",
+        "--cfg",
+        "feature=\"std\"",
+        "--cfg",
+        "feature=\"serde\"",
+        "--extern",
+        "serde=db-target/release/deps/libserde-1ed3a111cebb20bd.rlib",
+        "--crate-name",
+        "revm_primitives",
+        "--extern",
+        "once_cell=w2/target/x86_64-unknown-linux-gnu/release/deps/libonce_cell-e61943a4dcdfb460.rlib",
+        "--extern",
+        "alloy_primitives=db-target/release/deps/liballoy_primitives-2cc8887946614733.rlib",
+        "revm-primitives-43.0.0/src/lib.rs"
+      ],
+      [
+        "rustc",
+        "+1.95.0",
+        "--edition=2021",
+        "-O",
+        "-Coverflow-checks=yes",
+        "-Clinker-plugin-lto",
+        "--crate-type=lib",
+        "-L",
+        "dependency=db-target/release/deps",
+        "-L",
+        "dependency=w2/target/x86_64-unknown-linux-gnu/release/deps",
+        "-L",
+        "dependency=w2/target/release/deps",
+        "-L",
+        "dependency=.",
+        "--cfg",
+        "feature=\"std\"",
+        "--cfg",
+        "feature=\"serde\"",
+        "--extern",
+        "serde=db-target/release/deps/libserde-1ed3a111cebb20bd.rlib",
+        "-Copt-level=2",
+        "--crate-name",
+        "revm_bytecode",
+        "--extern",
+        "primitives=librevm_primitives.rlib",
+        "--extern",
+        "bitvec=libbitvec.rlib",
+        "revm-bytecode-43.0.0/src/lib.rs"
+      ],
+      [
+        "rustc",
+        "+1.95.0",
+        "--crate-type=rlib",
+        "--edition=2021",
+        "-O",
+        "-Coverflow-checks=yes",
+        "-Ccodegen-units=16",
+        "--crate-name",
+        "rows18",
+        "-L",
+        "dependency=db-target/release/deps",
+        "--extern",
+        "alloy_primitives=db-target/release/deps/liballoy_primitives-2cc8887946614733.rlib",
+        "rows.rs"
+      ],
+      [
+        "rustc",
+        "+1.95.0",
+        "--edition=2021",
+        "-O",
+        "-Coverflow-checks=true",
+        "-Clto=thin",
+        "-Cllvm-args=-inline-cold-callsite-threshold=60",
+        "-Ccodegen-units=3",
+        "-Csave-temps",
+        "-Clink-arg=-Wl,--unresolved-symbols=ignore-all",
+        "linked.rs",
+        "--extern",
+        "blake3=target/release/deps/libblake3-5728bd78feec3cef.rlib",
+        "-L",
+        "dependency=target/release/deps",
+        "-L",
+        "dependency=w2/target/x86_64-unknown-linux-gnu/release/deps",
+        "-L",
+        "dependency=w2/target/release/deps",
+        "-L",
+        "dependency=.",
+        "--extern",
+        "revm_bytecode=librevm_bytecode.rlib",
+        "-L",
+        "dependency=db-target/release/deps",
+        "--extern",
+        "rocksdb=db-target/release/deps/librocksdb-9f7346eea559ddd7.rlib",
+        "--extern",
+        "alloy_primitives=db-target/release/deps/liballoy_primitives-2cc8887946614733.rlib",
+        "--extern",
+        "base64=db-target/release/deps/libbase64-78e1a5c17c78a005.rlib",
+        "--extern",
+        "rmp_serde=db-target/release/deps/librmp_serde-fa4e6caad95ddb48.rlib",
+        "--extern",
+        "serde=db-target/release/deps/libserde-1ed3a111cebb20bd.rlib",
+        "--extern",
+        "rows18=librows18.rlib"
+      ]
+    ],
+    "inputs": {
+      "allocator.rs": "42d7d96cf1d5ebbc747b37ff7c507a649a73abf6274a961bf118a896fcb7f38a",
+      "linked.rs": "41556ead8eda98fd3c1cc0b51ff32a8cf1a5c8e276a0fff972ffff9a0b07b101",
+      "rows.rs": "e9815a7a2ba49fd550304dc41e952b9eaaf67d0122b9d029b9d5a95199a36019",
+      "rowerror.rs": "b9e94518db4685be0bd9150b7f62c3162458dcddc3b84157ec2a14d06f6d865b",
+      "Cargo.lock": "0cea0cd8013d2188b8fb8943e3341d096e80edf787261c4cb9400df901e6a71d",
+      "probe/Cargo.lock": "7010a31b79d2089fe6e4e90780ae66a4b87c02304eaf2c2e46960d53e015ecc2",
+      "w2/Cargo.lock": "43169298e1e24882dc36e5a5bb11e35e3026334ada8122cd64d75defeba3b3d7",
+      "record.rs": "2ab42dc3d58e4370d151f6658d922ccde74ce50beb65edd334c32fe14e56c423"
+    }
+  },
+  "linked": "9a909c8d6b8fc0555d859e3c449ce7661eb386cb0a7697b2fbdfd6798b34fcdf",
+  "rows": [
+    [
+      {
+        "store": {
+          "fde": {
+            "fde": 19247988,
+            "cie": 17028612,
+            "start": 64264800,
+            "end": 64266725,
+            "lsda": 3166224
+          },
+          "body": "554157415641554154534881ecd80000004889f34989febf01000000e85fa8f301ff1509d979024989c54c8b63184d85e40f84ea0500008b4310898424800000000f10030f2944247041833e014c89a424a000000048891c240f85db000000498d7620498d5608498b5e084885db0f840e01000048899424b800000048897424604c896c24104c89742408498b461048894424184c8d7c24704c8b2d506079020fb7839601000048894424688d048500000000488d2c8048f7dd49c7c6ffffffff41bcb8000000660f1f840000000000498d042c483db800000074304a8d3423ba140000004c89ff41ffd548984885c00f98c10f9fc028c849ffc64983c4143c0174cd0fb6c085c07507eb334c8b7424684c8ba424a0000000488b4424184883e8010f823705000048894424184a8b9cf398010000e966ffffff4531ffeb7648895c2428488b44241848894424304c89742438488b8424b8000000488944244048c7442420000000004c8b6c24104c8b7424084c8ba424a0000000488b742460eb21488b0c248b4110894424500f10010f11442440488954242048c744242800000000488d7c2420488d542470e86eb29bff4989c7bf08000000ff15605879024885c00f84d80400004889c54c89204d85ff742231c041833f020f95c0498b5e304885db791e31ff4889deff1547587902e9bb040000b801000000498b5e304885db78e248894424604c897c24180f84770200004d8b66284889dfff15ff5779024885c00f84890400004989c74889c74c89e64889daff156c587902bf14000000ff15d95779024885c00f84550200004989c4488b0c248b411041894424100f1001410f11042448895c24204c897c242848895c243048c7442438140000004c8964244048c744244814000000488d7c2470488d742420ba02000000e81f4b05004885db740e4c89ff4889de31d2ff158c577902be140000004c89e731d2ff157c57790248c78424880000000000000048c78424900000000100000048c784249800000000000000488dbc24c0000000488d5c2470ba020000004889dee8be4a0500488b7424704885f64c8ba424a00000004d8d7e48740d488b7c247831d2ff151b57790249833f007835488d7c2470ff15fa6b7902488b0c248b4110894424300f10010f294424204c89642438488d742470488d5424204c89ffe840047e0048896c246849bf0400000000000080488b9424c0000000488b8424c80000004889442408488bac24d0000000410fb6464083f8174c896c2410488914240f831701000048c74424700000000048c74424780100000048c78424800000000000000048899c24a8000000c78424b000000000040000c68424b400000000488d7c2420488d9424a80000004c89e6e81fa0b7ff4c8b6c24204d39fd751c488b5c24704c8b7c24784c8b8424800000004c8b642408e9220100004d89f4488b5c24284c8b742430488b7424704885f6740d488b7c247831d2ff15055679024c896c242048895c24284c897424304983c7fc4d31ef4d85edb804000000490f48c7488d48ff4883f9034d89e64c8b6424080f82bb0000004885c00f859f000000488d7c2430e8dae00000e9a300000041bf01000000bf14000000ff15845579024885c00f85abfdffffbf01000000be14000000ff1583557902e9f7010000b90000801c0fa3c10f83dbfeffff48c74424700000000048c74424780100000048c78424800000000000000048899c24a8000000c78424b000000000040001c68424b400000000488d7c2420488d9424a80000004c89e6e8fa9eb7ffe9d6feffff4d85ed740e4889df4c89ee31d2ff151255790241bf0100000031db4531c04c8b6c24104c89ef4c89e64889ea4c89f9ff15e8d379024885db740e4c89ff4889de31d2ff15dd547902488b34244885f6488b5c2468740b4c89e731d2ff15c4547902be080000004889df31d2ff15b4547902410fb64640488b542418b9e5ff1f000fa3c173144885d2747c488b024885c0742f83f801746feb51b90000e01f0fa3c1732d4885d2745e488b024883f802743983f80174504c89efff1546cf7902eb71b802000000488902488b442460eb324885d27431488b024883f802740c83f8017423b801000000ebdc488b4c246048034a0848c7c0ffffffff480f43c1480f43c148894208498b4638488b7040488d7c24204c89eae80a4b0100488b7424204885f67e0d488b7c242831d2ff15f35379024881c4d80000005b415c415d415e415f5dc348895c242848c7442430000000004c89742438488b04240f10000f114424408b401089442450488b8424b800000048894424204c8b6c24104c8b742408e9dafaffffbf08000000be08000000ff15875379020f0bbf01000000e92bfbffff4989c6eb1ceb004989c6488b7424704885f6740d488b7c247831d2ff156253790248833c24007411488b7c2408488b342431d2ff154a5379024c8b6c2410488b6c2468eb624989c6488d7c2470eb084989c6488d7c2420e807a40000eb494989c64885db74414c89ff4889deeb184989c6488bb424c00000004885f67429488bbc24c800000031d2ff15f5527902eb174989c64c89efff15c7cd79024c89f7e88f686a024989c6be080000004889ef31d2ff15cc5279024c89efff15a3cd79024c89f7e86b686a02",
+          "sha256": "8d0f56026d9f62c5080b6945256650634ee56745ca79765e19827eb07844f9ce",
+          "caller": 63081856,
+          "call": 63082594,
+          "clock": 64265616,
+          "record": 64265659,
+          "lsda": "ffff015300a3030000a3030fcd0e00e80309e10e00f1039c0100008d05148c0e00e8051a820e00ab0635ab0e00dc0715c40d00fc080abd0d00a509109b0e00810a15c20d00960a8b030000a10d10cd0e00b10dd4010000",
+          "pad": 64266635
+        },
+        "record": {
+          "fde": {
+            "fde": 19572684,
+            "cie": 17028612,
+            "start": 72524288,
+            "end": 72524765,
+            "lsda": 3401076
+          },
+          "body": "554157415641554154534881ec980000004989d44989f74989fe49bd00000000000000808b460889442418488b064889442410488d7c2460488d5424104c89f6ff153a6dfb0131c0493b4648488b74246871244c39ee0f843b0100004885f60f8432010000488b7c247031d2ff152e52fb01e920010000498d5e484c39ee0f8498000000488d4424688b6c24600fb64c2464884c240f0fb64c2465884c240e0f10000f29842480000000488b40104889842490000000488d7c2410488db42480000000ff15575dfb014889dfe86f9c00000f104424500f1143400f104424100f104c24200f105424300f105c24400f115b300f1153200f114b100f11034189ae980000000fb644240f418886a80000000fb644240e418886a900000048895c2410488d742418498b074889442418418b4708894424204889df4c89e2e8ef2d3bff418b4708418986a4000000498b074989869c0000004180beaa000000007437488b05216cfb010fb60084c074294c392b74244889dfe8d595f9fc4889c7e8fd9a00fd4885c0740f4889442410488d7c2410e869a9f9fc4881c4980000005b415c415d415e415f5dc30f104424500f1143400f104424100f104c24200f105424300f105c24400f115b300f1153200f114b100f11034889c7e87366ec01",
+          "sha256": "4b63495d19adaab3a1e03105e0213af1b8007eb09b2cb81bd975fd0c9f0c60a7",
+          "calls": [
+            [
+              72524352,
+              105779072
+            ],
+            [
+              72524396,
+              105772192
+            ],
+            [
+              72524483,
+              105775136
+            ],
+            [
+              72524492,
+              72564544
+            ],
+            [
+              72524604,
+              59625776
+            ],
+            [
+              72524662,
+              21772624
+            ],
+            [
+              72524670,
+              22232704
+            ],
+            [
+              72524690,
+              21777664
+            ],
+            [
+              72524760,
+              104794704
+            ]
+          ],
+          "global_slot": 105779080,
+          "lsda": "ffff011100c9010000c90108a90300d1018c020000"
+        }
+      },
+      {
+        "store": {
+          "fde": {
+            "fde": 80012,
+            "cie": 77660,
+            "start": 167296,
+            "end": 169141,
+            "lsda": 51916
+          },
+          "body": "554157415641554154534881ecf80000004889f54889fbbf01000000e88f130200ff1551a504004989c54c8b65184d85e40f84470500008b4510898424d00000000f1045000f298424c0000000803b004c896424680f84d1000000488d4b084c8b7b084d85ff0f84ff00000048894c24084c89ac249800000048895c2448488b431048890424488b1d0ba40400410fb7879601000048898424a00000008d0485000000004c8d348049f7de49c7c5ffffffff41bcb80000000f1f8400000000004b8d0426483db8000000742f4b8d3427ba140000004889efffd348984885c00f98c10f9fc028c849ffc54983c4143c0174ce0fb6c085c0750aeb364c8bac24a00000004c8b642468488b4c2408488b04244883e8010f82f8040000488904244f8bbcef98010000e961ffffff4531f6eb724c897c2418488b042448894424204c896c2428488b442408488944243048c7442410000000004c8bac2498000000488b5c24484c8b642468eb1e8b4510894424400f1045000f1144243048894c241048c744241800000000488d7320488d7c2410488d9424c0000000ff15f8a304004989c6bf08000000ff15529f04004885c00f84c10400004989c74c89204d85f6742531c941833e020f95c14889d8488b5b304885db792131ff4889deff15fe9e0400e9a1040000b9010000004889d8488b5b304885db78df48894c24084c893c2448894424480f8403030000488b4424484c8b60284889dfff15e29e04004885c00f84630400004989c74889c74c89e64889daff15cf9e0400bf14000000ff15bc9e04004885c00f84dc0200004989c48b451041894424100f104500410f11042448895c24104c897c241848895c242048c7442428140000004c8964243048c744243814000000488dbc24e0000000488d742410ba02000000e822c3ffff4885db740e4c89ff4889de31d2ff157f9e0400be140000004c89e731d2ff156f9e0400488b8424f000000048894424200f108424e00000000f2944241048c74424280000000048c74424300100000048c744243800000000488dbc24a8000000488d742410ba02000000e8b3c2ffff488b7424104885f6488b5c24484c8b642468740d488b7c241831d2ff15029e040048837b48007836488dbc2480000000ff1545a20400488d7b480f1045000f104d100f294c24200f29442410488db42480000000488d542410e835e3ffff49bf04000000000000800fb6434083e01f83f81c0f8737020000b90000801c0fa3c10f832902000048c74424500000000048c74424580100000048c744246000000000488d4424504889442470c744247800040001c644247c00488dbc2480000000488d5424704c89e6e806eaffff4c39bc248000000075340f104424500f11442418488b44246048894424284c89f5488b5c24184983c7fc4c39fb74564d89ee4c8b7c24204c8b442428eb55488b84249000000048894424280f108424800000000f1144241848c744241001000000488b7424504885f6740d488b7c245831d2ff15de9c0400488d7c2410e8a4daffff4c89f54d89ee41bf0100000031db4531c04c8ba424a80000004c8bac24b0000000488b9424b80000004c89f74c89ee4c89f9ff150ca004004885db740e4c89ff4889de31d2ff15899c04004d85e4740e4c89ef4c89e631d2ff15769c0400be08000000488b3c2431d2ff15659c0400488b5c24480fb6434083e01f83f81c4d89f54889ea0f8767010000b9e5ff1f000fa3c1734e4885d20f8485000000488b024885c0755c48c70202000000488b442408eb6b41bf01000000bf14000000ff15e09b04004885c00f8524fdffffbf01000000be14000000ff15a79b0400e94a010000b90000e01f0fa3c10f83010100004885d2742d488b024885c00f84ab00000083f801741c488b4c240848034a0848c7c0ffffffff480f43c1480f43c148894208488b73384883c610488d7c24104c89eae84d98ffff488b7424104885f67e0d488b7c241831d2ff15869b04004881c4f80000005b415c415d415e415f5dc348c74424500000000048c74424580100000048c744246000000000488d4424504889442470c744247800040000c644247c00488dbc2480000000488d5424704c89e6e8dde7ffffe9d2fdffff4c89efff15c79e0400eb974c897c241848c7442420000000004c896c24280f1045000f114424308b45108944244048894c24104c8bac2498000000488b5c2448e93cfbffff4885d20f8428ffffff488b024883f8020f84fffeffff83f8010f8412ffffff48c70201000000e990feffffbf08000000be08000000ff15b89a04000f0bbf010000004c8b3c24e941fbffffeb004989c6488b7424504885f67433488b7c245831d2ff157c9a0400eb24eb004989c6488d7c2410e85bd9ffffeb304989c64885db74284c89ff4889deeb184989c6488bb424a80000004885f67410488bbc24b000000031d2ff15399a04004c8b3c24eb174989c64c89efff15cf9d04004c89f7e89f6204004989c6be080000004c89ff31d2ff150c9a04004c89efff15ab9d04004c89f7e87b620400",
+          "sha256": "b76cf35bcba2c0f56b1f5f80d75e500b7b22a93eb86b61315129a35fca56d4ba",
+          "symbol": "_ZN6linked8builders7account17hb7e335e47fcbc8d9E",
+          "object_hex": "554157415641554154534881ecf80000004889f54889fbbf01000000e800000000ff15000000004989c54c8b65184d85e40f84470500008b4510898424d00000000f1045000f298424c0000000803b004c896424680f84d1000000488d4b084c8b7b084d85ff0f84ff00000048894c24084c89ac249800000048895c2448488b431048890424488b1d00000000410fb7879601000048898424a00000008d0485000000004c8d348049f7de49c7c5ffffffff41bcb80000000f1f8400000000004b8d0426483db8000000742f4b8d3427ba140000004889efffd348984885c00f98c10f9fc028c849ffc54983c4143c0174ce0fb6c085c0750aeb364c8bac24a00000004c8b642468488b4c2408488b04244883e8010f82f8040000488904244f8bbcef98010000e961ffffff4531f6eb724c897c2418488b042448894424204c896c2428488b442408488944243048c7442410000000004c8bac2498000000488b5c24484c8b642468eb1e8b4510894424400f1045000f1144243048894c241048c744241800000000488d7320488d7c2410488d9424c0000000ff15000000004989c6bf08000000ff15000000004885c00f84c10400004989c74c89204d85f6742531c941833e020f95c14889d8488b5b304885db792131ff4889deff1500000000e9a1040000b9010000004889d8488b5b304885db78df48894c24084c893c2448894424480f8403030000488b4424484c8b60284889dfff15000000004885c00f84630400004989c74889c74c89e64889daff1500000000bf14000000ff15000000004885c00f84dc0200004989c48b451041894424100f104500410f11042448895c24104c897c241848895c242048c7442428140000004c8964243048c744243814000000488dbc24e0000000488d742410ba02000000e8000000004885db740e4c89ff4889de31d2ff1500000000be140000004c89e731d2ff1500000000488b8424f000000048894424200f108424e00000000f2944241048c74424280000000048c74424300100000048c744243800000000488dbc24a8000000488d742410ba02000000e800000000488b7424104885f6488b5c24484c8b642468740d488b7c241831d2ff150000000048837b48007836488dbc2480000000ff1500000000488d7b480f1045000f104d100f294c24200f29442410488db42480000000488d542410e80000000049bf04000000000000800fb6434083e01f83f81c0f8737020000b90000801c0fa3c10f832902000048c74424500000000048c74424580100000048c744246000000000488d4424504889442470c744247800040001c644247c00488dbc2480000000488d5424704c89e6e8000000004c39bc248000000075340f104424500f11442418488b44246048894424284c89f5488b5c24184983c7fc4c39fb74564d89ee4c8b7c24204c8b442428eb55488b84249000000048894424280f108424800000000f1144241848c744241001000000488b7424504885f6740d488b7c245831d2ff1500000000488d7c2410e8000000004c89f54d89ee41bf0100000031db4531c04c8ba424a80000004c8bac24b0000000488b9424b80000004c89f74c89ee4c89f9ff15000000004885db740e4c89ff4889de31d2ff15000000004d85e4740e4c89ef4c89e631d2ff1500000000be08000000488b3c2431d2ff1500000000488b5c24480fb6434083e01f83f81c4d89f54889ea0f8767010000b9e5ff1f000fa3c1734e4885d20f8485000000488b024885c0755c48c70202000000488b442408eb6b41bf01000000bf14000000ff15000000004885c00f8524fdffffbf01000000be14000000ff1500000000e94a010000b90000e01f0fa3c10f83010100004885d2742d488b024885c00f84ab00000083f801741c488b4c240848034a0848c7c0ffffffff480f43c1480f43c148894208488b73384883c610488d7c24104c89eae800000000488b7424104885f67e0d488b7c241831d2ff15000000004881c4f80000005b415c415d415e415f5dc348c74424500000000048c74424580100000048c744246000000000488d4424504889442470c744247800040000c644247c00488dbc2480000000488d5424704c89e6e800000000e9d2fdffff4c89efff1500000000eb974c897c241848c7442420000000004c896c24280f1045000f114424308b45108944244048894c24104c8bac2498000000488b5c2448e93cfbffff4885d20f8428ffffff488b024883f8020f84fffeffff83f8010f8412ffffff48c70201000000e990feffffbf08000000be08000000ff15000000000f0bbf010000004c8b3c24e941fbffffeb004989c6488b7424504885f67433488b7c245831d2ff1500000000eb24eb004989c6488d7c2410e800000000eb304989c64885db74284c89ff4889deeb184989c6488bb424a80000004885f67410488bbc24b000000031d2ff15000000004c8b3c24eb174989c64c89efff15000000004c89f7e8000000004989c6be080000004c89ff31d2ff15000000004c89efff15000000004c89f7e800000000",
+          "fields": [
+            {
+              "offset": 29,
+              "kind": 4,
+              "addend": -4,
+              "symbol": "_RNvMNtNtNtNtCsjrHSEGnQ3l9_3std3sys3pal4unix4timeNtB2_8Timespec3now.llvm.3643936799275306673",
+              "section": 0,
+              "value": 0,
+              "section_name": ""
+            },
+            {
+              "offset": 35,
+              "kind": 9,
+              "addend": -4,
+              "symbol": "rocksdb_writebatch_create",
+              "section": 0,
+              "value": 0,
+              "section_name": ""
+            },
+            {
+              "offset": 137,
+              "kind": 9,
+              "addend": -4,
+              "symbol": "memcmp",
+              "section": 0,
+              "value": 0,
+              "section_name": ""
+            },
+            {
+              "offset": 412,
+              "kind": 9,
+              "addend": -4,
+              "symbol": "acct_state",
+              "section": 0,
+              "value": 0,
+              "section_name": ""
+            },
+            {
+              "offset": 426,
+              "kind": 9,
+              "addend": -4,
+              "symbol": "malloc",
+              "section": 0,
+              "value": 0,
+              "section_name": ""
+            },
+            {
+              "offset": 478,
+              "kind": 9,
+              "addend": -4,
+              "symbol": "_RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error",
+              "section": 0,
+              "value": 0,
+              "section_name": ""
+            },
+            {
+              "offset": 538,
+              "kind": 9,
+              "addend": -4,
+              "symbol": "malloc",
+              "section": 0,
+              "value": 0,
+              "section_name": ""
+            },
+            {
+              "offset": 565,
+              "kind": 9,
+              "addend": -4,
+              "symbol": "memcpy",
+              "section": 0,
+              "value": 0,
+              "section_name": ""
+            },
+            {
+              "offset": 576,
+              "kind": 9,
+              "addend": -4,
+              "symbol": "malloc",
+              "section": 0,
+              "value": 0,
+              "section_name": ""
+            },
+            {
+              "offset": 666,
+              "kind": 4,
+              "addend": -4,
+              "symbol": "_ZN61_$LT$$u5b$V$u5d$$u20$as$u20$alloc..slice..Concat$LT$T$GT$$GT$6concat17h3c74e11ccf9c2df5E",
+              "section": 0,
+              "value": 0,
+              "section_name": ""
+            },
+            {
+              "offset": 685,
+              "kind": 9,
+              "addend": -4,
+              "symbol": "sdallocx",
+              "section": 0,
+              "value": 0,
+              "section_name": ""
+            },
+            {
+              "offset": 701,
+              "kind": 9,
+              "addend": -4,
+              "symbol": "sdallocx",
+              "section": 0,
+              "value": 0,
+              "section_name": ""
+            },
+            {
+              "offset": 777,
+              "kind": 4,
+              "addend": -4,
+              "symbol": "_ZN61_$LT$$u5b$V$u5d$$u20$as$u20$alloc..slice..Concat$LT$T$GT$$GT$6concat17h3c74e11ccf9c2df5E",
+              "section": 0,
+              "value": 0,
+              "section_name": ""
+            },
+            {
+              "offset": 810,
+              "kind": 9,
+              "addend": -4,
+              "symbol": "sdallocx",
+              "section": 0,
+              "value": 0,
+              "section_name": ""
+            },
+            {
+              "offset": 831,
+              "kind": 9,
+              "addend": -4,
+              "symbol": "prepare",
+              "section": 0,
+              "value": 0,
+              "section_name": ""
+            },
+            {
+              "offset": 871,
+              "kind": 4,
+              "addend": -4,
+              "symbol": "",
+              "section": 51,
+              "value": 0,
+              "section_name": ".text._ZN6linked8builders11acct_record17h60366c0a25eddb4eE"
+            },
+            {
+              "offset": 982,
+              "kind": 4,
+              "addend": -4,
+              "symbol": "_ZN6linked8builders1_89_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$linked..builders..CompactAccount$GT$9serialize17h655b137919776ff5E",
+              "section": 68,
+              "value": 0,
+              "section_name": ".text._ZN6linked8builders1_89_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$linked..builders..CompactAccount$GT$9serialize17h655b137919776ff5E"
+            },
+            {
+              "offset": 1102,
+              "kind": 9,
+              "addend": -4,
+              "symbol": "sdallocx",
+              "section": 0,
+              "value": 0,
+              "section_name": ""
+            },
+            {
+              "offset": 1112,
+              "kind": 4,
+              "addend": -4,
+              "symbol": "",
+              "section": 15,
+              "value": 0,
+              "section_name": ".text._ZN4core3ptr101drop_in_place$LT$core..result..Result$LT$alloc..vec..Vec$LT$u8$GT$$C$rmp_serde..encode..Error$GT$$GT$17h92582011e02ea755E"
+            },
+            {
+              "offset": 1168,
+              "kind": 9,
+              "addend": -4,
+              "symbol": "rocksdb_writebatch_put",
+              "section": 0,
+              "value": 0,
+              "section_name": ""
+            },
+            {
+              "offset": 1187,
+              "kind": 9,
+              "addend": -4,
+              "symbol": "sdallocx",
+              "section": 0,
+              "value": 0,
+              "section_name": ""
+            },
+            {
+              "offset": 1206,
+              "kind": 9,
+              "addend": -4,
+              "symbol": "sdallocx",
+              "section": 0,
+              "value": 0,
+              "section_name": ""
+            },
+            {
+              "offset": 1223,
+              "kind": 9,
+              "addend": -4,
+              "symbol": "sdallocx",
+              "section": 0,
+              "value": 0,
+              "section_name": ""
+            },
+            {
+              "offset": 1308,
+              "kind": 9,
+              "addend": -4,
+              "symbol": "malloc",
+              "section": 0,
+              "value": 0,
+              "section_name": ""
+            },
+            {
+              "offset": 1333,
+              "kind": 9,
+              "addend": -4,
+              "symbol": "_RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error",
+              "section": 0,
+              "value": 0,
+              "section_name": ""
+            },
+            {
+              "offset": 1423,
+              "kind": 4,
+              "addend": -4,
+              "symbol": "_ZN7rocksdb2db54DBCommon$LT$T$C$rocksdb..db..DBWithThreadModeInner$GT$5write17h793f0754a3770be5E",
+              "section": 0,
+              "value": 0,
+              "section_name": ""
+            },
+            {
+              "offset": 1446,
+              "kind": 9,
+              "addend": -4,
+              "symbol": "sdallocx",
+              "section": 0,
+              "value": 0,
+              "section_name": ""
+            },
+            {
+              "offset": 1535,
+              "kind": 4,
+              "addend": -4,
+              "symbol": "_ZN6linked8builders1_89_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$linked..builders..CompactAccount$GT$9serialize17h655b137919776ff5E",
+              "section": 68,
+              "value": 0,
+              "section_name": ".text._ZN6linked8builders1_89_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$linked..builders..CompactAccount$GT$9serialize17h655b137919776ff5E"
+            },
+            {
+              "offset": 1549,
+              "kind": 9,
+              "addend": -4,
+              "symbol": "rocksdb_writebatch_destroy",
+              "section": 0,
+              "value": 0,
+              "section_name": ""
+            },
+            {
+              "offset": 1668,
+              "kind": 9,
+              "addend": -4,
+              "symbol": "_RNvNtCslNYArtu3iFV_5alloc5alloc18handle_alloc_error",
+              "section": 0,
+              "value": 0,
+              "section_name": ""
+            },
+            {
+              "offset": 1712,
+              "kind": 9,
+              "addend": -4,
+              "symbol": "sdallocx",
+              "section": 0,
+              "value": 0,
+              "section_name": ""
+            },
+            {
+              "offset": 1729,
+              "kind": 4,
+              "addend": -4,
+              "symbol": "",
+              "section": 20,
+              "value": 0,
+              "section_name": ".text._ZN4core3ptr67drop_in_place$LT$$u5b$alloc..vec..Vec$LT$u8$GT$$u3b$$u20$2$u5d$$GT$17h5367700769586a7cE"
+            },
+            {
+              "offset": 1779,
+              "kind": 9,
+              "addend": -4,
+              "symbol": "sdallocx",
+              "section": 0,
+              "value": 0,
+              "section_name": ""
+            },
+            {
+              "offset": 1797,
+              "kind": 9,
+              "addend": -4,
+              "symbol": "rocksdb_writebatch_destroy",
+              "section": 0,
+              "value": 0,
+              "section_name": ""
+            },
+            {
+              "offset": 1805,
+              "kind": 4,
+              "addend": -4,
+              "symbol": "_Unwind_Resume",
+              "section": 0,
+              "value": 0,
+              "section_name": ""
+            },
+            {
+              "offset": 1824,
+              "kind": 9,
+              "addend": -4,
+              "symbol": "sdallocx",
+              "section": 0,
+              "value": 0,
+              "section_name": ""
+            },
+            {
+              "offset": 1833,
+              "kind": 9,
+              "addend": -4,
+              "symbol": "rocksdb_writebatch_destroy",
+              "section": 0,
+              "value": 0,
+              "section_name": ""
+            },
+            {
+              "offset": 1841,
+              "kind": 4,
+              "addend": -4,
+              "symbol": "_Unwind_Resume",
+              "section": 0,
+              "value": 0,
+              "section_name": ""
+            }
+          ],
+          "caller": 142864,
+          "call": 143602,
+          "clock": 168125,
+          "record": 168166,
+          "lsda": "ffff0153008d0300008d0313fd0d00d90309910e00e203a5010000870517b80d00f60517b60d00b50636d70d00c507159a0d00d2080ad70d00a90a10c70d00b90ab5010000ee0b15980d00f80c10fd0d00880dad010000",
+          "pad": 169047
+        },
+        "record": {
+          "fde": {
+            "fde": 79532,
+            "cie": 77660,
+            "start": 160800,
+            "end": 161269,
+            "lsda": 51636
+          },
+          "body": "554157415641554154534881ec980000004989d44989f74989fe8b460889442418488b064889442410488d7c2460488d5424104c89f6ff1534be040031c0493b4648488b742468711b4885f60f8e3d010000488b7c247031d2ff1531ba0400e92b01000049bd0000000000000080498d5e484c39ee0f849a000000488d4424688b6c2460440fb66c24640fb64c2465884c240f0f10000f29842480000000488b40104889842490000000488d7c2410488db42480000000ff15bbbd04004889dfe81bfcffff0f104424500f1143400f104424100f104c24200f105424300f105c24400f115b300f1153200f114b100f11034189ae980000004588aea80000000fb644240f418886a900000049bd0000000000000080418b470889442418498b074889442410488d7424104889df4c89e2ff154abd0400418b4708418986a4000000498b074989869c0000004180beaa00000000743a488b052cbd04000fb60084c0742c4c392b74274889dfff151fbd04004889c7ff151ebd04004885c074104889442410488d7c2410ff1511bd04004881c4980000005b415c415d415e415f5dc30f104424500f1143400f104424100f104c24200f105424300f105c24400f115b300f1153200f114b100f11034889c7e83b810400",
+          "sha256": "b07df3d42539d72448b16b0448e91d5c3592773b5829bdcbf45ce80821a40f71",
+          "symbol": "_ZN6linked8builders11acct_record17h60366c0a25eddb4eE",
+          "object_hex": "554157415641554154534881ec980000004989d44989f74989fe8b460889442418488b064889442410488d7c2460488d5424104c89f6ff150000000031c0493b4648488b742468711b4885f60f8e3d010000488b7c247031d2ff1500000000e92b01000049bd0000000000000080498d5e484c39ee0f849a000000488d4424688b6c2460440fb66c24640fb64c2465884c240f0f10000f29842480000000488b40104889842490000000488d7c2410488db42480000000ff15000000004889dfe8000000000f104424500f1143400f104424100f104c24200f105424300f105c24400f115b300f1153200f114b100f11034189ae980000004588aea80000000fb644240f418886a900000049bd0000000000000080418b470889442418498b074889442410488d7424104889df4c89e2ff1500000000418b4708418986a4000000498b074989869c0000004180beaa00000000743a488b05000000000fb60084c0742c4c392b74274889dfff15000000004889c7ff15000000004885c074104889442410488d7c2410ff15000000004881c4980000005b415c415d415e415f5dc30f104424500f1143400f104424100f104c24200f105424300f105c24400f115b300f1153200f114b100f11034889c7e800000000",
+          "fields": [
+            {
+              "offset": 56,
+              "kind": 9,
+              "addend": -4,
+              "symbol": "refresh",
+              "section": 0,
+              "value": 0,
+              "section_name": ""
+            },
+            {
+              "offset": 91,
+              "kind": 9,
+              "addend": -4,
+              "symbol": "sdallocx",
+              "section": 0,
+              "value": 0,
+              "section_name": ""
+            },
+            {
+              "offset": 185,
+              "kind": 9,
+              "addend": -4,
+              "symbol": "open_writer",
+              "section": 0,
+              "value": 0,
+              "section_name": ""
+            },
+            {
+              "offset": 193,
+              "kind": 4,
+              "addend": -4,
+              "symbol": "",
+              "section": 33,
+              "value": 0,
+              "section_name": ".text._ZN66_$LT$linked..builders..Writer$u20$as$u20$core..ops..drop..Drop$GT$4drop17h473947a90c1c7349E"
+            },
+            {
+              "offset": 306,
+              "kind": 9,
+              "addend": -4,
+              "symbol": "emit_account",
+              "section": 0,
+              "value": 0,
+              "section_name": ""
+            },
+            {
+              "offset": 344,
+              "kind": 9,
+              "addend": -4,
+              "symbol": "ENABLED",
+              "section": 0,
+              "value": 0,
+              "section_name": ""
+            },
+            {
+              "offset": 365,
+              "kind": 9,
+              "addend": -4,
+              "symbol": "inner",
+              "section": 0,
+              "value": 0,
+              "section_name": ""
+            },
+            {
+              "offset": 374,
+              "kind": 9,
+              "addend": -4,
+              "symbol": "try_flush",
+              "section": 0,
+              "value": 0,
+              "section_name": ""
+            },
+            {
+              "offset": 395,
+              "kind": 9,
+              "addend": -4,
+              "symbol": "discard",
+              "section": 0,
+              "value": 0,
+              "section_name": ""
+            },
+            {
+              "offset": 465,
+              "kind": 4,
+              "addend": -4,
+              "symbol": "_Unwind_Resume",
+              "section": 0,
+              "value": 0,
+              "section_name": ""
+            }
+          ],
+          "calls": [
+            [
+              160854,
+              471696
+            ],
+            [
+              160889,
+              470704
+            ],
+            [
+              160983,
+              471704
+            ],
+            [
+              160992,
+              160000
+            ],
+            [
+              161104,
+              471712
+            ],
+            [
+              161163,
+              471728
+            ],
+            [
+              161172,
+              471736
+            ],
+            [
+              161193,
+              471744
+            ],
+            [
+              161264,
+              456496
+            ]
+          ],
+          "global_slot": 471720,
+          "lsda": "ffff011100bd010000bd0108a10300c50190020000"
+        }
+      }
+    ],
+    [
+      {
+        "store": {
+          "fde": {
+            "fde": 19247820,
+            "cie": 17028612,
+            "start": 64260848,
+            "end": 64262764,
+            "lsda": 3166048
+          },
+          "body": "554157415641554154534881ecd80000004889f34989febf01000000e8cfb7f301ff1579e879024989c54c8b63204d85e40f84d60500000f10030f104b100f294c24400f2944243041833e014c89a424a000000048891c240f85c5000000498d7620498d4e08498b5e084885db0f84fb00000048898c24b800000048897424204c896c24104c89742408498b461048894424184c8d7c24304c8b2dc16f79020fb7ab1a02000048896c2428c1e50549c7c6ffffffff4531e40f1f8400000000004c39e574304a8d3423ba200000004c89ff41ffd548984885c00f98c10f9fc028c849ffc64983c4203c0174d40fb6c085c07507eb334c8b7424284c8ba424a0000000488b4424184883e8010f823a05000048894424184a8b9cf320020000e97cffffff4531ffeb7e48895c2468488b44241848894424704c89742478488b8424b8000000488984248000000048c7442460000000004c8b6c24104c8b7424084c8ba424a0000000488b742420eb26488b04240f10000f1048100f114c24780f1144246848894c246048c784248800000000000000488d7c2460488d542430e8edbb9bff4989c7bf08000000ff15df6779024885c00f84de0400004889c54c89204d85ff742231c041833f020f95c0498b5e304885db791e31ff4889deff15c6677902e9c1040000b801000000498b5e304885db78e248894424204c897c24180f84750200004d8b66284889dfff157e6779024885c00f848f0400004989c74889c74c89e64889daff15eb677902bf20000000ff15586779024885c00f84530200004989c4488b04240f10000f104810410f114c2410410f11042448895c24604c897c246848895c247048c7442478200000004c89a4248000000048c784248800000020000000488d7c2430488d742460ba02000000e8965a05004885db740e4c89ff4889de31d2ff1503677902be200000004c89e731d2ff15f366790248c74424480000000048c74424500100000048c744245800000000488dbc24c0000000488d5c2430ba020000004889dee83e5a0500488b7424304885f64c8ba424a00000004d8d7e48740d488b7c243831d2ff159b66790249833f00783a488d7c2430ff157a7b7902488b04240f10000f1048100f294c24700f294424604c89a42480000000488d742430488d5424604c89ffe89b157e0048896c242849bf0400000000000080488b9424c0000000488b8424c80000004889442408488bac24d0000000410fb6464083f8174c896c2410488914240f831101000048c74424300000000048c74424380100000048c74424400000000048899c24a8000000c78424b000000000040000c68424b400000000488d7c2460488d9424a80000004c89e6e88dd4bcff4c8b6c24604d39fd7519488b5c24304c8b7c24384c8b4424404c8b642408e91f0100004d89f4488b5c24684c8b742470488b7424304885f6740d488b7c243831d2ff15866579024c896c246048895c24684c897424704983c7fc4d31ef4d85edb804000000490f48c7488d48ff4883f9034d89e64c8b6424080f82b80000004885c00f859c000000488d7c2470e85bf00000e9a000000041bf01000000bf20000000ff15056579024885c00f85adfdffffbf01000000be20000000ff1504657902e9ff010000b90000801c0fa3c10f83e1feffff48c74424300000000048c74424380100000048c74424400000000048899c24a8000000c78424b000000000040001c68424b400000000488d7c2460488d9424a80000004c89e6e86ed3bcffe9dcfeffff4d85ed740e4889df4c89ee31d2ff159664790241bf0100000031db4531c04c8b6c24104c89ef4c89e64889ea4c89f9ff156ce379024885db740e4c89ff4889de31d2ff1561647902488b34244885f6488b5c2428740b4c89e731d2ff1548647902be080000004889df31d2ff1538647902410fb64640488b542418b9e5ff1f000fa3c173144885d2747c488b024885c0742f83f801746feb51b90000e01f0fa3c1732d4885d2745e488b024883f802743983f80174504c89efff15cade7902eb71b802000000488902488b442420eb324885d27431488b024883f802740c83f8017423b801000000ebdc488b4c242048034a0848c7c0ffffffff480f43c1480f43c148894208498b4638488b7040488d7c24604c89eae88e5a0100488b7424604885f67e0d488b7c246831d2ff15776379024881c4d80000005b415c415d415e415f5dc348899c248800000048c7842490000000000000004c89b42498000000488b04240f10000f1048100f114424680f114c2478488b8424b800000048894424604c8b6c24104c8b742408e9cffaffffbf08000000be08000000ff15006379020f0bbf01000000e925fbffff4989c6eb1ceb004989c6488b7424304885f6740d488b7c243831d2ff15db62790248833c24007411488b7c2408488b342431d2ff15c36279024c8b6c2410488b6c2428eb624989c6488d7c2430eb084989c6488d7c2460e880b30000eb494989c64885db74414c89ff4889deeb184989c6488bb424c00000004885f67429488bbc24c800000031d2ff156e627902eb174989c64c89efff1540dd79024c89f7e808786a024989c6be080000004889ef31d2ff15456279024c89efff151cdd79024c89f7e8e4776a02",
+          "sha256": "b87fd6d71c5e1cb41f7e48a13f14348e5363fc35cb67d5e238fe2717e5cab47f",
+          "caller": 63081104,
+          "call": 63081744,
+          "clock": 64261648,
+          "record": 64261696,
+          "lsda": "ffff0153009403000094030fc40e00d90309d80e00e203a4010000860514830e00d8051af90d009b063aa20e00ce0715bb0d00eb080ab40d00940910920e00ed0915b90d00820a96030000980d10c40e00a80dd4010000",
+          "pad": 64262674
+        },
+        "record": {
+          "fde": {
+            "fde": 19572768,
+            "cie": 17028612,
+            "start": 72524768,
+            "end": 72525245,
+            "lsda": 3401100
+          },
+          "body": "554157415641554154534881ec980000004989d44989f74989fe49bd00000000000000808b460889442418488b064889442410488d7c2460488d5424104c89f6ff155a6bfb0131c0493b4648488b74246871244c39ee0f843b0100004885f60f8432010000488b7c247031d2ff154e50fb01e920010000498d5e484c39ee0f8498000000488d4424688b6c24600fb64c2464884c240f0fb64c2465884c240e0f10000f29842480000000488b40104889842490000000488d7c2410488db42480000000ff15775bfb014889dfe88f9a00000f104424500f1143400f104424100f104c24200f105424300f105c24400f115b300f1153200f114b100f11034189ae980000000fb644240f418886a80000000fb644240e418886a900000048895c2410488d742418498b074889442418418b4708894424204889df4c89e2e82f233bff418b4708418986a4000000498b074989869c0000004180beaa000000007437488b05416afb010fb60084c074294c392b74244889dfe8f593f9fc4889c7e81d9900fd4885c0740f4889442410488d7c2410e889a7f9fc4881c4980000005b415c415d415e415f5dc30f104424500f1143400f104424100f104c24200f105424300f105c24400f115b300f1153200f114b100f11034889c7e89364ec01",
+          "sha256": "7f4a10238c829d4d9ad06df0ad0ef8c587c6bf4490198c6bd491d00cb8c54d19",
+          "calls": [
+            [
+              72524832,
+              105779072
+            ],
+            [
+              72524876,
+              105772192
+            ],
+            [
+              72524963,
+              105775136
+            ],
+            [
+              72524972,
+              72564544
+            ],
+            [
+              72525084,
+              59623504
+            ],
+            [
+              72525142,
+              21772624
+            ],
+            [
+              72525150,
+              22232704
+            ],
+            [
+              72525170,
+              21777664
+            ],
+            [
+              72525240,
+              104794704
+            ]
+          ],
+          "global_slot": 105779080,
+          "lsda": "ffff011100c9010000c90108a90300d1018c020000"
+        }
+      },
+      {
+        "store": {
+          "fde": {
+            "fde": 79844,
+            "cie": 77660,
+            "start": 163408,
+            "end": 165297,
+            "lsda": 51740
+          },
+          "body": "554157415641554154534881ec180100004889f54889fbbf01000000e8bf220200ff1581b404004989c54c8b65204d85e40f84630500000f1045000f104d100f298c24000100000f298424f0000000803b004c89a424800000000f84ca000000488d43084c8b7b084d85ff0f84fc00000048894424104c89ac24b000000048895c2418488b43104889442408488b1d35b30400450fb7b71a0200004c89b424b800000041c1e60549c7c5ffffffff4531e46666666666662e0f1f8400000000004d39e6742f4b8d3427ba200000004889efffd348984885c00f98c10f9fc028c849ffc54983c4203c0174d50fb6c085c0750aeb3b4c8bac24b80000004c8ba42480000000488b442410488b4c24084883e9010f822305000048894c24084f8bbcef20020000e969ffffff4531f6eb784c897c2428488b44240848894424304c896c2438488b442410488944244048c7442420000000004c8bac24b0000000488b5c24184c8ba42480000000eb200f1045000f104d100f114c24380f11442428488944242048c744244800000000488d7320488d7c2420488d9424f0000000ff150cb304004989c6bf08000000ff157eae04004885c00f84e70400004989c74c89204d85f6742531c941833e020f95c14889d8488b5b304885db792131ff4889deff152aae0400e9c7040000b9010000004889d8488b5b304885db78df48894c24104c897c240848894424180f841a030000488b4424184c8b60284889dfff150dae04004885c00f84880400004989c74889c74c89e64889daff15faad0400bf20000000ff15e7ad04004885c00f84f30200004989c40f1045000f104d100f1148100f110048895c24204c897c242848895c243048c744243820000000488944244048c744244820000000488dbc24d8000000488d742420ba02000000e84fd2ffff4885db740e4c89ff4889de31d2ff15acad0400be200000004c89e731d2ff159cad0400488b8424e800000048894424300f108424d80000000f2944242048c74424380000000048c74424400100000048c744244800000000488dbc24c0000000488d742420ba02000000e8e0d1ffff488b7424204885f6488b5c24184c8ba42480000000740d488b7c242831d2ff152cad040048837b4800783f488dbc2498000000ff156fb10400488d7b48488b452048894424400f1045000f104d100f294c24300f29442420488db42498000000488d542420e846f4ffff49bf04000000000000800fb6434083e01f83f81c0f8744020000b90000801c0fa3c10f833602000048c74424680000000048c74424700100000048c744247800000000488d4424684889842488000000c784249000000000040001c684249400000000488dbc2498000000488d9424880000004c89e6e81bd3ffff4c39bc249800000075340f104424680f11442428488b44247848894424384c89f5488b5c24284983c7fc4c39fb74564d89ee4c8b7c24304c8b442438eb55488b8424a800000048894424380f108424980000000f1144242848c744242001000000488b7424684885f6740d488b7c247031d2ff15f3ab0400488d7c2420e8b9e9ffff4c89f54d89ee41bf0100000031db4531c04c8ba424c00000004c8bac24c8000000488b9424d00000004c89f74c89ee4c89f9ff1521af04004885db740e4c89ff4889de31d2ff159eab04004d85e4740e4c89ef4c89e631d2ff158bab0400be08000000488b7c240831d2ff1579ab0400488b5c24180fb6434083e01f83f81c4d89f54889ea0f8775010000b9e5ff1f000fa3c1734e4885d20f8485000000488b024885c0755c48c70202000000488b442410eb6b41bf01000000bf20000000ff15f4aa04004885c00f850dfdffffbf01000000be20000000ff15bbaa0400e958010000b90000e01f0fa3c10f830f0100004885d2742d488b024885c00f84b700000083f801741c488b4c241048034a0848c7c0ffffffff480f43c1480f43c148894208488b73384883c610488d7c24204c89eae861a7ffff488b7424204885f67e0d488b7c242831d2ff159aaa04004881c4180100005b415c415d415e415f5dc348c74424680000000048c74424700100000048c744247800000000488d4424684889842488000000c784249000000000040000c684249400000000488dbc2498000000488d9424880000004c89e6e8e5d0ffffe9c5fdffff4c89efff15cfad0400eb8b4c897c244848c7442450000000004c896c24580f1045000f104d100f114424280f114c243848894424204c8bac24b0000000488b5c2418e916fbffff4885d20f841affffff488b024883f8020f84f1feffff83f8010f8404ffffff48c70201000000e982feffffbf08000000be08000000ff15bea904000f0bbf010000004c8b7c2408e91afbffffeb004989c6488b7424684885f67433488b7c247031d2ff1581a90400eb24eb004989c6488d7c2420e860e8ffffeb304989c64885db74284c89ff4889deeb184989c6488bb424c00000004885f67410488bbc24c800000031d2ff153ea904004c8b7c2408eb174989c64c89efff15d3ac04004c89f7e8a37104004989c6be080000004c89ff31d2ff1510a904004c89efff15afac04004c89f7e87f710400",
+          "sha256": "1f52b7dbb57c4a33c67926c1116ab1f4ba0d3af09f293beb0317a5f183abf90a",
+          "symbol": "_ZN6linked8builders4code17h623bb976c18b4986E",
+          "object_hex": "554157415641554154534881ec180100004889f54889fbbf01000000e800000000ff15000000004989c54c8b65204d85e40f84630500000f1045000f104d100f298c24000100000f298424f0000000803b004c89a424800000000f84ca000000488d43084c8b7b084d85ff0f84fc00000048894424104c89ac24b000000048895c2418488b43104889442408488b1d00000000450fb7b71a0200004c89b424b800000041c1e60549c7c5ffffffff4531e46666666666662e0f1f8400000000004d39e6742f4b8d3427ba200000004889efffd348984885c00f98c10f9fc028c849ffc54983c4203c0174d50fb6c085c0750aeb3b4c8bac24b80000004c8ba42480000000488b442410488b4c24084883e9010f822305000048894c24084f8bbcef20020000e969ffffff4531f6eb784c897c2428488b44240848894424304c896c2438488b442410488944244048c7442420000000004c8bac24b0000000488b5c24184c8ba42480000000eb200f1045000f104d100f114c24380f11442428488944242048c744244800000000488d7320488d7c2420488d9424f0000000ff15000000004989c6bf08000000ff15000000004885c00f84e70400004989c74c89204d85f6742531c941833e020f95c14889d8488b5b304885db792131ff4889deff1500000000e9c7040000b9010000004889d8488b5b304885db78df48894c24104c897c240848894424180f841a030000488b4424184c8b60284889dfff15000000004885c00f84880400004989c74889c74c89e64889daff1500000000bf20000000ff15000000004885c00f84f30200004989c40f1045000f104d100f1148100f110048895c24204c897c242848895c243048c744243820000000488944244048c744244820000000488dbc24d8000000488d742420ba02000000e8000000004885db740e4c89ff4889de31d2ff1500000000be200000004c89e731d2ff1500000000488b8424e800000048894424300f108424d80000000f2944242048c74424380000000048c74424400100000048c744244800000000488dbc24c0000000488d742420ba02000000e800000000488b7424204885f6488b5c24184c8ba42480000000740d488b7c242831d2ff150000000048837b4800783f488dbc2498000000ff1500000000488d7b48488b452048894424400f1045000f104d100f294c24300f29442420488db42498000000488d542420e80000000049bf04000000000000800fb6434083e01f83f81c0f8744020000b90000801c0fa3c10f833602000048c74424680000000048c74424700100000048c744247800000000488d4424684889842488000000c784249000000000040001c684249400000000488dbc2498000000488d9424880000004c89e6e8000000004c39bc249800000075340f104424680f11442428488b44247848894424384c89f5488b5c24284983c7fc4c39fb74564d89ee4c8b7c24304c8b442438eb55488b8424a800000048894424380f108424980000000f1144242848c744242001000000488b7424684885f6740d488b7c247031d2ff1500000000488d7c2420e8000000004c89f54d89ee41bf0100000031db4531c04c8ba424c00000004c8bac24c8000000488b9424d00000004c89f74c89ee4c89f9ff15000000004885db740e4c89ff4889de31d2ff15000000004d85e4740e4c89ef4c89e631d2ff1500000000be08000000488b7c240831d2ff1500000000488b5c24180fb6434083e01f83f81c4d89f54889ea0f8775010000b9e5ff1f000fa3c1734e4885d20f8485000000488b024885c0755c48c70202000000488b442410eb6b41bf01000000bf20000000ff15000000004885c00f850dfdffffbf01000000be20000000ff1500000000e958010000b90000e01f0fa3c10f830f0100004885d2742d488b024885c00f84b700000083f801741c488b4c241048034a0848c7c0ffffffff480f43c1480f43c148894208488b73384883c610488d7c24204c89eae800000000488b7424204885f67e0d488b7c242831d2ff15000000004881c4180100005b415c415d415e415f5dc348c74424680000000048c74424700100000048c744247800000000488d4424684889842488000000c784249000000000040000c684249400000000488dbc2498000000488d9424880000004c89e6e800000000e9c5fdffff4c89efff1500000000eb8b4c897c244848c7442450000000004c896c24580f1045000f104d100f114424280f114c243848894424204c8bac24b0000000488b5c2418e916fbffff4885d20f841affffff488b024883f8020f84f1feffff83f8010f8404ffffff48c70201000000e982feffffbf08000000be08000000ff15000000000f0bbf010000004c8b7c2408e91afbffffeb004989c6488b7424684885f67433488b7c247031d2ff1500000000eb24eb004989c6488d7c2420e800000000eb304989c64885db74284c89ff4889deeb184989c6488bb424c00000004885f67410488bbc24c800000031d2ff15000000004c8b7c2408eb174989c64c89efff15000000004c89f7e8000000004989c6be080000004c89ff31d2ff15000000004c89efff15000000004c89f7e800000000",
+          "fields": [
+            {
+              "offset": 29,
+              "kind": 4,
+              "addend": -4,
+              "symbol": "_RNvMNtNtNtNtCsjrHSEGnQ3l9_3std3sys3pal4unix4timeNtB2_8Timespec3now.llvm.3643936799275306673",
+              "section": 0,
+              "value": 0,
+              "section_name": ""
+            },
+            {
+              "offset": 35,
+              "kind": 9,
+              "addend": -4,
+              "symbol": "rocksdb_writebatch_create",
+              "section": 0,
+              "value": 0,
+              "section_name": ""
+            },
+            {
+              "offset": 143,
+              "kind": 9,
+              "addend": -4,
+              "symbol": "memcmp",
+              "section": 0,
+              "value": 0,
+              "section_name": ""
+            },
+            {
+              "offset": 416,
+              "kind": 9,
+              "addend": -4,
+              "symbol": "code_state",
+              "section": 0,
+              "value": 0,
+              "section_name": ""
+            },
+            {
+              "offset": 430,
+              "kind": 9,
+              "addend": -4,
+              "symbol": "malloc",
+              "section": 0,
+              "value": 0,
+              "section_name": ""
+            },
+            {
+              "offset": 482,
+              "kind": 9,
+              "addend": -4,
+              "symbol": "_RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error",
+              "section": 0,
+              "value": 0,
+              "section_name": ""
+            },
+            {
+              "offset": 543,
+              "kind": 9,
+              "addend": -4,
+              "symbol": "malloc",
+              "section": 0,
+              "value": 0,
+              "section_name": ""
+            },
+            {
+              "offset": 570,
+              "kind": 9,
+              "addend": -4,
+              "symbol": "memcpy",
+              "section": 0,
+              "value": 0,
+              "section_name": ""
+            },
+            {
+              "offset": 581,
+              "kind": 9,
+              "addend": -4,
+              "symbol": "malloc",
+              "section": 0,
+              "value": 0,
+              "section_name": ""
+            },
+            {
+              "offset": 669,
+              "kind": 4,
+              "addend": -4,
+              "symbol": "_ZN61_$LT$$u5b$V$u5d$$u20$as$u20$alloc..slice..Concat$LT$T$GT$$GT$6concat17h3c74e11ccf9c2df5E",
+              "section": 0,
+              "value": 0,
+              "section_name": ""
+            },
+            {
+              "offset": 688,
+              "kind": 9,
+              "addend": -4,
+              "symbol": "sdallocx",
+              "section": 0,
+              "value": 0,
+              "section_name": ""
+            },
+            {
+              "offset": 704,
+              "kind": 9,
+              "addend": -4,
+              "symbol": "sdallocx",
+              "section": 0,
+              "value": 0,
+              "section_name": ""
+            },
+            {
+              "offset": 780,
+              "kind": 4,
+              "addend": -4,
+              "symbol": "_ZN61_$LT$$u5b$V$u5d$$u20$as$u20$alloc..slice..Concat$LT$T$GT$$GT$6concat17h3c74e11ccf9c2df5E",
+              "section": 0,
+              "value": 0,
+              "section_name": ""
+            },
+            {
+              "offset": 816,
+              "kind": 9,
+              "addend": -4,
+              "symbol": "sdallocx",
+              "section": 0,
+              "value": 0,
+              "section_name": ""
+            },
+            {
+              "offset": 837,
+              "kind": 9,
+              "addend": -4,
+              "symbol": "prepare",
+              "section": 0,
+              "value": 0,
+              "section_name": ""
+            },
+            {
+              "offset": 886,
+              "kind": 4,
+              "addend": -4,
+              "symbol": "",
+              "section": 56,
+              "value": 0,
+              "section_name": ".text._ZN6linked8builders11code_record17h340a16e5fb509bbfE"
+            },
+            {
+              "offset": 1009,
+              "kind": 4,
+              "addend": -4,
+              "symbol": "_ZN13revm_bytecode8bytecode10serde_impl90_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$revm_bytecode..bytecode..Bytecode$GT$9serialize17h2c1aca2f2c097367E",
+              "section": 3,
+              "value": 0,
+              "section_name": ".text._ZN13revm_bytecode8bytecode10serde_impl90_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$revm_bytecode..bytecode..Bytecode$GT$9serialize17h2c1aca2f2c097367E"
+            },
+            {
+              "offset": 1129,
+              "kind": 9,
+              "addend": -4,
+              "symbol": "sdallocx",
+              "section": 0,
+              "value": 0,
+              "section_name": ""
+            },
+            {
+              "offset": 1139,
+              "kind": 4,
+              "addend": -4,
+              "symbol": "",
+              "section": 15,
+              "value": 0,
+              "section_name": ".text._ZN4core3ptr101drop_in_place$LT$core..result..Result$LT$alloc..vec..Vec$LT$u8$GT$$C$rmp_serde..encode..Error$GT$$GT$17h92582011e02ea755E"
+            },
+            {
+              "offset": 1195,
+              "kind": 9,
+              "addend": -4,
+              "symbol": "rocksdb_writebatch_put",
+              "section": 0,
+              "value": 0,
+              "section_name": ""
+            },
+            {
+              "offset": 1214,
+              "kind": 9,
+              "addend": -4,
+              "symbol": "sdallocx",
+              "section": 0,
+              "value": 0,
+              "section_name": ""
+            },
+            {
+              "offset": 1233,
+              "kind": 9,
+              "addend": -4,
+              "symbol": "sdallocx",
+              "section": 0,
+              "value": 0,
+              "section_name": ""
+            },
+            {
+              "offset": 1251,
+              "kind": 9,
+              "addend": -4,
+              "symbol": "sdallocx",
+              "section": 0,
+              "value": 0,
+              "section_name": ""
+            },
+            {
+              "offset": 1336,
+              "kind": 9,
+              "addend": -4,
+              "symbol": "malloc",
+              "section": 0,
+              "value": 0,
+              "section_name": ""
+            },
+            {
+              "offset": 1361,
+              "kind": 9,
+              "addend": -4,
+              "symbol": "_RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error",
+              "section": 0,
+              "value": 0,
+              "section_name": ""
+            },
+            {
+              "offset": 1451,
+              "kind": 4,
+              "addend": -4,
+              "symbol": "_ZN7rocksdb2db54DBCommon$LT$T$C$rocksdb..db..DBWithThreadModeInner$GT$5write17h793f0754a3770be5E",
+              "section": 0,
+              "value": 0,
+              "section_name": ""
+            },
+            {
+              "offset": 1474,
+              "kind": 9,
+              "addend": -4,
+              "symbol": "sdallocx",
+              "section": 0,
+              "value": 0,
+              "section_name": ""
+            },
+            {
+              "offset": 1575,
+              "kind": 4,
+              "addend": -4,
+              "symbol": "_ZN13revm_bytecode8bytecode10serde_impl90_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$revm_bytecode..bytecode..Bytecode$GT$9serialize17h2c1aca2f2c097367E",
+              "section": 3,
+              "value": 0,
+              "section_name": ".text._ZN13revm_bytecode8bytecode10serde_impl90_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$revm_bytecode..bytecode..Bytecode$GT$9serialize17h2c1aca2f2c097367E"
+            },
+            {
+              "offset": 1589,
+              "kind": 9,
+              "addend": -4,
+              "symbol": "rocksdb_writebatch_destroy",
+              "section": 0,
+              "value": 0,
+              "section_name": ""
+            },
+            {
+              "offset": 1710,
+              "kind": 9,
+              "addend": -4,
+              "symbol": "_RNvNtCslNYArtu3iFV_5alloc5alloc18handle_alloc_error",
+              "section": 0,
+              "value": 0,
+              "section_name": ""
+            },
+            {
+              "offset": 1755,
+              "kind": 9,
+              "addend": -4,
+              "symbol": "sdallocx",
+              "section": 0,
+              "value": 0,
+              "section_name": ""
+            },
+            {
+              "offset": 1772,
+              "kind": 4,
+              "addend": -4,
+              "symbol": "",
+              "section": 20,
+              "value": 0,
+              "section_name": ".text._ZN4core3ptr67drop_in_place$LT$$u5b$alloc..vec..Vec$LT$u8$GT$$u3b$$u20$2$u5d$$GT$17h5367700769586a7cE"
+            },
+            {
+              "offset": 1822,
+              "kind": 9,
+              "addend": -4,
+              "symbol": "sdallocx",
+              "section": 0,
+              "value": 0,
+              "section_name": ""
+            },
+            {
+              "offset": 1841,
+              "kind": 9,
+              "addend": -4,
+              "symbol": "rocksdb_writebatch_destroy",
+              "section": 0,
+              "value": 0,
+              "section_name": ""
+            },
+            {
+              "offset": 1849,
+              "kind": 4,
+              "addend": -4,
+              "symbol": "_Unwind_Resume",
+              "section": 0,
+              "value": 0,
+              "section_name": ""
+            },
+            {
+              "offset": 1868,
+              "kind": 9,
+              "addend": -4,
+              "symbol": "sdallocx",
+              "section": 0,
+              "value": 0,
+              "section_name": ""
+            },
+            {
+              "offset": 1877,
+              "kind": 9,
+              "addend": -4,
+              "symbol": "rocksdb_writebatch_destroy",
+              "section": 0,
+              "value": 0,
+              "section_name": ""
+            },
+            {
+              "offset": 1885,
+              "kind": 4,
+              "addend": -4,
+              "symbol": "_Unwind_Resume",
+              "section": 0,
+              "value": 0,
+              "section_name": ""
+            }
+          ],
+          "caller": 143648,
+          "call": 144288,
+          "clock": 164243,
+          "record": 164293,
+          "lsda": "ffff01530091030000910313a90e00dd0309bd0e00e603a40100008a0517e30d00f90517e10d00bb063f820e00dd0718c50d00ed080a820e00c50a10f20d00d50abe010000930c18c30d00a20d10a90e00b20daf010000",
+          "pad": 165202
+        },
+        "record": {
+          "fde": {
+            "fde": 79616,
+            "cie": 77660,
+            "start": 161296,
+            "end": 161765,
+            "lsda": 51660
+          },
+          "body": "554157415641554154534881ec980000004989d44989f74989fe8b460889442418488b064889442410488d7c2460488d5424104c89f6ff1544bc040031c0493b4648488b742468711b4885f60f8e3d010000488b7c247031d2ff1541b80400e92b01000049bd0000000000000080498d5e484c39ee0f849a000000488d4424688b6c2460440fb66c24640fb64c2465884c240f0f10000f29842480000000488b40104889842490000000488d7c2410488db42480000000ff15cbbb04004889dfe82bfaffff0f104424500f1143400f104424100f104c24200f105424300f105c24400f115b300f1153200f114b100f11034189ae980000004588aea80000000fb644240f418886a900000049bd0000000000000080418b470889442418498b074889442410488d7424104889df4c89e2ff158abb0400418b4708418986a4000000498b074989869c0000004180beaa00000000743a488b053cbb04000fb60084c0742c4c392b74274889dfff152fbb04004889c7ff152ebb04004885c074104889442410488d7c2410ff1521bb04004881c4980000005b415c415d415e415f5dc30f104424500f1143400f104424100f104c24200f105424300f105c24400f115b300f1153200f114b100f11034889c7e84b7f0400",
+          "sha256": "e7fedfd5a00cd430ffbde2892fec9f56f3b971d598c81ffe0c97bee6d41266df",
+          "symbol": "_ZN6linked8builders11code_record17h340a16e5fb509bbfE",
+          "object_hex": "554157415641554154534881ec980000004989d44989f74989fe8b460889442418488b064889442410488d7c2460488d5424104c89f6ff150000000031c0493b4648488b742468711b4885f60f8e3d010000488b7c247031d2ff1500000000e92b01000049bd0000000000000080498d5e484c39ee0f849a000000488d4424688b6c2460440fb66c24640fb64c2465884c240f0f10000f29842480000000488b40104889842490000000488d7c2410488db42480000000ff15000000004889dfe8000000000f104424500f1143400f104424100f104c24200f105424300f105c24400f115b300f1153200f114b100f11034189ae980000004588aea80000000fb644240f418886a900000049bd0000000000000080418b470889442418498b074889442410488d7424104889df4c89e2ff1500000000418b4708418986a4000000498b074989869c0000004180beaa00000000743a488b05000000000fb60084c0742c4c392b74274889dfff15000000004889c7ff15000000004885c074104889442410488d7c2410ff15000000004881c4980000005b415c415d415e415f5dc30f104424500f1143400f104424100f104c24200f105424300f105c24400f115b300f1153200f114b100f11034889c7e800000000",
+          "fields": [
+            {
+              "offset": 56,
+              "kind": 9,
+              "addend": -4,
+              "symbol": "refresh",
+              "section": 0,
+              "value": 0,
+              "section_name": ""
+            },
+            {
+              "offset": 91,
+              "kind": 9,
+              "addend": -4,
+              "symbol": "sdallocx",
+              "section": 0,
+              "value": 0,
+              "section_name": ""
+            },
+            {
+              "offset": 185,
+              "kind": 9,
+              "addend": -4,
+              "symbol": "open_writer",
+              "section": 0,
+              "value": 0,
+              "section_name": ""
+            },
+            {
+              "offset": 193,
+              "kind": 4,
+              "addend": -4,
+              "symbol": "",
+              "section": 33,
+              "value": 0,
+              "section_name": ".text._ZN66_$LT$linked..builders..Writer$u20$as$u20$core..ops..drop..Drop$GT$4drop17h473947a90c1c7349E"
+            },
+            {
+              "offset": 306,
+              "kind": 9,
+              "addend": -4,
+              "symbol": "emit_code",
+              "section": 0,
+              "value": 0,
+              "section_name": ""
+            },
+            {
+              "offset": 344,
+              "kind": 9,
+              "addend": -4,
+              "symbol": "ENABLED",
+              "section": 0,
+              "value": 0,
+              "section_name": ""
+            },
+            {
+              "offset": 365,
+              "kind": 9,
+              "addend": -4,
+              "symbol": "inner",
+              "section": 0,
+              "value": 0,
+              "section_name": ""
+            },
+            {
+              "offset": 374,
+              "kind": 9,
+              "addend": -4,
+              "symbol": "try_flush",
+              "section": 0,
+              "value": 0,
+              "section_name": ""
+            },
+            {
+              "offset": 395,
+              "kind": 9,
+              "addend": -4,
+              "symbol": "discard",
+              "section": 0,
+              "value": 0,
+              "section_name": ""
+            },
+            {
+              "offset": 465,
+              "kind": 4,
+              "addend": -4,
+              "symbol": "_Unwind_Resume",
+              "section": 0,
+              "value": 0,
+              "section_name": ""
+            }
+          ],
+          "calls": [
+            [
+              161350,
+              471696
+            ],
+            [
+              161385,
+              470704
+            ],
+            [
+              161479,
+              471704
+            ],
+            [
+              161488,
+              160000
+            ],
+            [
+              161600,
+              471760
+            ],
+            [
+              161659,
+              471728
+            ],
+            [
+              161668,
+              471736
+            ],
+            [
+              161689,
+              471744
+            ],
+            [
+              161760,
+              456496
+            ]
+          ],
+          "global_slot": 471720,
+          "lsda": "ffff011100bd010000bd0108a10300c50190020000"
+        }
+      }
+    ],
+    [
+      {
+        "store": {
+          "fde": {
+            "fde": 19247904,
+            "cie": 17028612,
+            "start": 64262768,
+            "end": 64264789,
+            "lsda": 3166136
+          },
+          "body": "554157415641554154534881ec480100004889f54989fcbf01000000e84fb0f301ff15f9e079024989c5488b453848894424584885c00f847a060000488b453048898424300100000f1045000f104d100f1055200f299424200100000f298c24100100000f2984240001000041833c24010f85bc000000498d5c2408488b453048894424500f1045000f104d100f1055200f295424400f294c24300f29442420498b7424084885f60f848a000000498b542410488dbc24e0000000488d4c2420e85b6787ff488d8424e800000080bc24e0000000000f849a000000488b481048898c24b00000000f10000f118424a000000048895c24600f288424000100000f288c24100100000f289424200100000f114424680f114c24780f11942488000000488b8424300100004889842498000000eb644531f6eb7948895c24600f1045000f104d100f1055200f114424680f114c24780f11942488000000488b4530488984249800000048c78424a000000000000000eb22488b481048894c24780f10000f1144246848899c248000000048c744246000000000498d742420488d7c2460488d942400010000e8f2ad9bff4989c6bf08000000ff15546079024885c00f84300500004989c7488b4424584989074d85f6742831c041833e020f95c0498d4c2448498b5c24304885db792431ff4889deff1530607902e908050000b801000000498d4c2448498b5c24304885db78dc48898c244001000048898424c80000004c89b424d00000004c897c24104c896c24084c8b75184c8b7d10488b450048894424184c8b6d084c89a424d80000000f84b70200004d8b6424284889dfff15ac5f79024885c00f849a04000048898424c00000004889c74c89e64889daff1514607902bf34000000ff15815f79024885c00f84960200004989c4488b542418480fca490fcd490fcf490fce488d4d208b411041894424100f1001410f1104244d897424144d897c241c4d896c2424498954242c48895c24604c8bbc24c00000004c897c246848895c247048c7442478340000004c89a4248000000048c784248800000034000000488d7c2420488d742460ba02000000e8945205004885db4c8bb424d0000000740e4c89ff4889de31d2ff15f95e7902be340000004c89e731d2ff15e95e790248c74424380000000048c74424400100000048c744244800000000488dbc24000100004c8d7c2420ba020000004c89fee834520500488b7424204885f6488b9c2440010000740d488b7c242831d2ff15955e790248833b007854488d7c2420ff1574737902488b453048898424900000000f1045000f104d100f1055200f299424800000000f294c24700f29442460488b4424584889842498000000488d742420488d5424604889dfe85b0f7e0049bc0400000000000080488b942400010000488b9c2408010000488bac2410010000488b8424d80000000fb6404083f81748895424180f831201000048c74424200000000048c74424280100000048c7442430000000004c89bc24e0000000c78424e800000000040000c68424ec00000000488d7c2460488d9424e0000000488b742458e8b2ac67004c8b7c24604d39e775144c8b7c24204c8b6424284c8b442430e9260100004c8b6c24684c8b742470488b7424204885f6740d488b7c242831d2ff15735d79024c897c24604c896c24684c897424704983c4fc4d31fc4d85ffb804000000490f48c4488d48ff4883f9034c8bb424d00000000f82c10000004885c00f85a5000000488d7c2470e848e80000e9a9000000b80100000048898424c0000000bf34000000ff15eb5c79024885c00f856afdffffbf01000000be34000000ff15ea5c7902e9c2010000b90000801c0fa3c10f83e0feffff48c74424200000000048c74424280100000048c7442430000000004c89bc24e0000000c78424e800000000040001c68424ec00000000488d7c2460488d9424e0000000488b742458e892ab6700e9dbfeffff4d85ff740e4c89ef4c89fe31d2ff157a5c790241bc010000004531ff4531c04c8b6c24084c89ef4889de4889ea4c89e1ff154fdb79024d85ff740e4c89e74c89fe31d2ff15445c7902488b7424184885f6740b4889df31d2ff152f5c7902be08000000488b7c241031d2ff151d5c79024c8ba424d8000000410fb6442440b9e5ff1f000fa3c173184d85f60f8482000000498b064885c0742f83f8017475eb54b90000e01f0fa3c173304d85f67464498b064883f802743c83f80174564c89efff15a7d67902eb78b802000000498906488b8424c8000000eb354d85f67434498b064883f802740c83f8017426b801000000ebd9488b8c24c800000049034e0848c7c0ffffffff480f43c1480f43c149894608498b442438488b7040488d7c24604c89eae864520100488b7424604885f67e0d488b7c246831d2ff154d5b79024881c4480100005b415c415d415e415f5dc3bf08000000be08000000ff15235b79020f0bbf010000004c8b6c24084c8b7c2410e9d4faffff4989c6eb1ceb004989c6488b7424204885f6740d488b7c242831d2ff15f45a790248837c241800745d4889df488b742418eb4b4989c6488d7c2420e8b5ab0000eb444989c6488d7c2460e8a6ab0000eb354989c64885db742d488bbc24c00000004889deeb184989c6488bb424000100004885f67410488bbc240801000031d2ff158f5a79024c8b6c24084c8b7c2410eb174989c64c89efff1557d579024c89f7e81f706a024989c6be080000004c89ff31d2ff155c5a79024c89efff1533d579024c89f7e8fb6f6a02",
+          "sha256": "6c3aebb518b1065c43182057954a224b807c6e46fa1b7c1e997f068fd836b6dd",
+          "caller": 63080400,
+          "call": 63081067,
+          "clock": 64263702,
+          "record": 64263776,
+          "lsda": "ffff015400b3010000b301fb01ad0f00ef0309c10f00f80390020000880614dd0e00e2061ace0e00a10754810f00e70817a20e00fe090a9b0e00ae0a10ec0e00870b17a00e009e0bd7020000f50d10ad0f00850ee0010000",
+          "pad": 64264689
+        },
+        "record": {
+          "fde": {
+            "fde": 19572852,
+            "cie": 17028612,
+            "start": 72525248,
+            "end": 72525725,
+            "lsda": 3401124
+          },
+          "body": "554157415641554154534881ec980000004989d44989f74989fe49bd00000000000000808b460889442418488b064889442410488d7c2460488d5424104c89f6ff157a69fb0131c0493b4648488b74246871244c39ee0f843b0100004885f60f8432010000488b7c247031d2ff156e4efb01e920010000498d5e484c39ee0f8498000000488d4424688b6c24600fb64c2464884c240f0fb64c2465884c240e0f10000f29842480000000488b40104889842490000000488d7c2410488db42480000000ff159759fb014889dfe8af9800000f104424500f1143400f104424100f104c24200f105424300f105c24400f115b300f1153200f114b100f11034189ae980000000fb644240f418886a80000000fb644240e418886a900000048895c2410488d742418498b074889442418418b4708894424204889df4c89e2e89f253bff418b4708418986a4000000498b074989869c0000004180beaa000000007437488b056168fb010fb60084c074294c392b74244889dfe81592f9fc4889c7e83d9700fd4885c0740f4889442410488d7c2410e8a9a5f9fc4881c4980000005b415c415d415e415f5dc30f104424500f1143400f104424100f104c24200f105424300f105c24400f115b300f1153200f114b100f11034889c7e8b362ec01",
+          "sha256": "7c843d125258a816417594e7179ac276d9eed79afcf4e8927db3cef067a55bf0",
+          "calls": [
+            [
+              72525312,
+              105779072
+            ],
+            [
+              72525356,
+              105772192
+            ],
+            [
+              72525443,
+              105775136
+            ],
+            [
+              72525452,
+              72564544
+            ],
+            [
+              72525564,
+              59624608
+            ],
+            [
+              72525622,
+              21772624
+            ],
+            [
+              72525630,
+              22232704
+            ],
+            [
+              72525650,
+              21777664
+            ],
+            [
+              72525720,
+              104794704
+            ]
+          ],
+          "global_slot": 105779080,
+          "lsda": "ffff011100c9010000c90108a90300d1018c020000"
+        }
+      },
+      {
+        "store": {
+          "fde": {
+            "fde": 79928,
+            "cie": 77660,
+            "start": 165312,
+            "end": 167222,
+            "lsda": 51828
+          },
+          "body": "554157415641554154534881ec680100004889f54989febf01000000e84f1b0200ff1511ad04004989c74c8b65384d85e40f8495050000488b453048898424600100000f1045000f104d100f1055200f299424500100000f298c24400100000f2984243001000041803e000f84b5000000498d5e08488b453048898424e00000000f1045000f104d100f1055200f299424d00000000f298c24c00000000f298424b0000000498b76084885f6747d498b5610488d7c2420488d8c24b0000000e8ac93ffff488d442428807c2420000f848e000000488b481048898c24900000000f10000f1184248000000048895c24400f288424b00000000f288c24c00000000f289424d00000000f114424480f114c24580f11542468488b8424e00000004889442478eb5b4531edeb7048895c24400f1045000f104d100f1055200f114424480f114c24580f11542468488b4530488944247848c784248000000000000000eb1f488b481048894c24580f10000f1144244848895c246048c744244000000000498d7620488d7c2440488d942430010000ff15b8ab04004989c5bf08000000ff151aa704004885c00f84e90400004889c34c89204d85ed742a31c041837d00020f95c0498b4e3048894c24184885c9792531ff488b742418ff15c1a60400e9d6040000b801000000498b4e3048894c24184885c978db4c89a424f000000048894424104c893c244c89b424f800000048895c24084c89ac24e800000074344d8b66284c8b7c24184c89ffff158fa604004885c00f848204000048898424980000004889c74c89e64c89faff1577a60400eb0db80100000048898424980000004c8b7d184c8b75104c8b6d00488b5d08bf34000000ff1545a604004885c00f84260400004989c4490fcd480fcb490fce490fcf8b453041894424100f104520410f1104244d897c24144d8974241c49895c24244d896c242c488b5c241848895c24404c8bbc24980000004c897c244848895c245048c7442458340000004c8964246048c744246834000000488dbc2418010000488d742440ba02000000e87ecaffff4885db4c8bb424f8000000740e4c89ff4889de31d2ff15d3a50400be340000004c89e731d2ff15c3a50400488b84242801000048894424500f108424180100000f2944244048c74424580000000048c74424600100000048c744246800000000488dbc2400010000488d742440ba02000000e807caffff488b7424404885f6488b9c24f0000000740d488b7c244831d2ff1558a5040049837e48007848488dbc24b0000000ff159ba90400498d7e480f1045000f104d100f1055200f105d300f295c24700f295424600f294c24500f29442440488db424b0000000488d542440e859eeffff49bf0400000000000080410fb6464083e01f83f81c0f8708020000b90000801c0fa3c10f83fa01000048c74424200000000048c74424280100000048c744243000000000488d44242048898424a0000000c78424a800000000040001c68424ac00000000488dbc24b0000000488d9424a00000004889dee86d93ffff4c39bc24b0000000752e0f104424200f11442448488b4424304889442458488b5c24484983c7fc4c39fb74504c8b7c24504c8b442458eb4f488b8424c000000048894424580f108424b00000000f1144244848c744244001000000488b7424204885f6740d488b7c242831d2ff151ba40400488d7c2440e8e1e1ffff41bf0100000031db4531c04c8ba424000100004c8bac2408010000488b942410010000488b3c244c89ee4c89f9ff154ea704004885db740e4c89ff4889de31d2ff15cba304004d85e4740e4c89ef4c89e631d2ff15b8a30400be08000000488b7c240831d2ff15a6a30400410fb6464083e01f83f81c4c8b3c24488b9424e80000000f8706010000b9e5ff1f000fa3c1731b4885d27456488b024885c0752d48c70202000000488b442410eb3cb90000e01f0fa3c10f83d30000004885d2742d488b024885c00f84b700000083f801741c488b4c241048034a0848c7c0ffffffff480f43c1480f43c148894208498b76384883c610488d7c24404c89fae8bf9fffff488b7424404885f67e0d488b7c244831d2ff15f8a204004881c4680100005b415c415d415e415f5dc348c74424200000000048c74424280100000048c744243000000000488d44242048898424a0000000c78424a800000000040000c68424ac00000000488dbc24b0000000488d9424a00000004889dee87391ffffe901feffff4c89ffff152da60400eb8b4885d20f8456ffffff488b024883f8020f842dffffff83f8010f8440ffffff48c70201000000e9edfeffffbf08000000be08000000ff1558a20400eb10bf01000000be34000000ff15e6a104000f0bbf010000004c8b3c24e90afbffffeb004989c6488b7424204885f6743d488b7c242831d2ff150aa20400eb2eeb004989c6488d7c2440e8e9e0ffffeb3a4989c648837c241800742f488bbc2498000000488b742418eb184989c6488bb424000100004885f67410488bbc240801000031d2ff15bda104004c8b3c24488b5c2408eb174989c64c89ffff154ea504004c89f7e81e6a04004989c6be080000004889df31d2ff158ba104004c89ffff152aa504004c89f7e8fa690400",
+          "sha256": "7eb182a453bf02793e0a0a0ad87a59f5e56a24da35b5591c391b64c8be718f0d",
+          "symbol": "_ZN6linked8builders4slot17h23fcbe64bbb5f1a9E",
+          "object_hex": "554157415641554154534881ec680100004889f54989febf01000000e800000000ff15000000004989c74c8b65384d85e40f8495050000488b453048898424600100000f1045000f104d100f1055200f299424500100000f298c24400100000f2984243001000041803e000f84b5000000498d5e08488b453048898424e00000000f1045000f104d100f1055200f299424d00000000f298c24c00000000f298424b0000000498b76084885f6747d498b5610488d7c2420488d8c24b0000000e800000000488d442428807c2420000f848e000000488b481048898c24900000000f10000f1184248000000048895c24400f288424b00000000f288c24c00000000f289424d00000000f114424480f114c24580f11542468488b8424e00000004889442478eb5b4531edeb7048895c24400f1045000f104d100f1055200f114424480f114c24580f11542468488b4530488944247848c784248000000000000000eb1f488b481048894c24580f10000f1144244848895c246048c744244000000000498d7620488d7c2440488d942430010000ff15000000004989c5bf08000000ff15000000004885c00f84e90400004889c34c89204d85ed742a31c041837d00020f95c0498b4e3048894c24184885c9792531ff488b742418ff1500000000e9d6040000b801000000498b4e3048894c24184885c978db4c89a424f000000048894424104c893c244c89b424f800000048895c24084c89ac24e800000074344d8b66284c8b7c24184c89ffff15000000004885c00f848204000048898424980000004889c74c89e64c89faff1500000000eb0db80100000048898424980000004c8b7d184c8b75104c8b6d00488b5d08bf34000000ff15000000004885c00f84260400004989c4490fcd480fcb490fce490fcf8b453041894424100f104520410f1104244d897c24144d8974241c49895c24244d896c242c488b5c241848895c24404c8bbc24980000004c897c244848895c245048c7442458340000004c8964246048c744246834000000488dbc2418010000488d742440ba02000000e8000000004885db4c8bb424f8000000740e4c89ff4889de31d2ff1500000000be340000004c89e731d2ff1500000000488b84242801000048894424500f108424180100000f2944244048c74424580000000048c74424600100000048c744246800000000488dbc2400010000488d742440ba02000000e800000000488b7424404885f6488b9c24f0000000740d488b7c244831d2ff150000000049837e48007848488dbc24b0000000ff1500000000498d7e480f1045000f104d100f1055200f105d300f295c24700f295424600f294c24500f29442440488db424b0000000488d542440e80000000049bf0400000000000080410fb6464083e01f83f81c0f8708020000b90000801c0fa3c10f83fa01000048c74424200000000048c74424280100000048c744243000000000488d44242048898424a0000000c78424a800000000040001c68424ac00000000488dbc24b0000000488d9424a00000004889dee8000000004c39bc24b0000000752e0f104424200f11442448488b4424304889442458488b5c24484983c7fc4c39fb74504c8b7c24504c8b442458eb4f488b8424c000000048894424580f108424b00000000f1144244848c744244001000000488b7424204885f6740d488b7c242831d2ff1500000000488d7c2440e80000000041bf0100000031db4531c04c8ba424000100004c8bac2408010000488b942410010000488b3c244c89ee4c89f9ff15000000004885db740e4c89ff4889de31d2ff15000000004d85e4740e4c89ef4c89e631d2ff1500000000be08000000488b7c240831d2ff1500000000410fb6464083e01f83f81c4c8b3c24488b9424e80000000f8706010000b9e5ff1f000fa3c1731b4885d27456488b024885c0752d48c70202000000488b442410eb3cb90000e01f0fa3c10f83d30000004885d2742d488b024885c00f84b700000083f801741c488b4c241048034a0848c7c0ffffffff480f43c1480f43c148894208498b76384883c610488d7c24404c89fae800000000488b7424404885f67e0d488b7c244831d2ff15000000004881c4680100005b415c415d415e415f5dc348c74424200000000048c74424280100000048c744243000000000488d44242048898424a0000000c78424a800000000040000c68424ac00000000488dbc24b0000000488d9424a00000004889dee800000000e901feffff4c89ffff1500000000eb8b4885d20f8456ffffff488b024883f8020f842dffffff83f8010f8440ffffff48c70201000000e9edfeffffbf08000000be08000000ff1500000000eb10bf01000000be34000000ff15000000000f0bbf010000004c8b3c24e90afbffffeb004989c6488b7424204885f6743d488b7c242831d2ff1500000000eb2eeb004989c6488d7c2440e800000000eb3a4989c648837c241800742f488bbc2498000000488b742418eb184989c6488bb424000100004885f67410488bbc240801000031d2ff15000000004c8b3c24488b5c2408eb174989c64c89ffff15000000004c89f7e8000000004989c6be080000004889df31d2ff15000000004c89ffff15000000004c89f7e800000000",
+          "fields": [
+            {
+              "offset": 29,
+              "kind": 4,
+              "addend": -4,
+              "symbol": "_RNvMNtNtNtNtCsjrHSEGnQ3l9_3std3sys3pal4unix4timeNtB2_8Timespec3now.llvm.3643936799275306673",
+              "section": 0,
+              "value": 0,
+              "section_name": ""
+            },
+            {
+              "offset": 35,
+              "kind": 9,
+              "addend": -4,
+              "symbol": "rocksdb_writebatch_create",
+              "section": 0,
+              "value": 0,
+              "section_name": ""
+            },
+            {
+              "offset": 192,
+              "kind": 4,
+              "addend": -4,
+              "symbol": "_ZN5alloc11collections5btree6search142_$LT$impl$u20$alloc..collections..btree..node..NodeRef$LT$BorrowType$C$K$C$V$C$alloc..collections..btree..node..marker..LeafOrInternal$GT$$GT$11search_tree17hf0768240f98a1099E",
+              "section": 0,
+              "value": 0,
+              "section_name": ""
+            },
+            {
+              "offset": 404,
+              "kind": 9,
+              "addend": -4,
+              "symbol": "slot_state",
+              "section": 0,
+              "value": 0,
+              "section_name": ""
+            },
+            {
+              "offset": 418,
+              "kind": 9,
+              "addend": -4,
+              "symbol": "malloc",
+              "section": 0,
+              "value": 0,
+              "section_name": ""
+            },
+            {
+              "offset": 475,
+              "kind": 9,
+              "addend": -4,
+              "symbol": "_RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error",
+              "section": 0,
+              "value": 0,
+              "section_name": ""
+            },
+            {
+              "offset": 557,
+              "kind": 9,
+              "addend": -4,
+              "symbol": "malloc",
+              "section": 0,
+              "value": 0,
+              "section_name": ""
+            },
+            {
+              "offset": 589,
+              "kind": 9,
+              "addend": -4,
+              "symbol": "memcpy",
+              "section": 0,
+              "value": 0,
+              "section_name": ""
+            },
+            {
+              "offset": 631,
+              "kind": 9,
+              "addend": -4,
+              "symbol": "malloc",
+              "section": 0,
+              "value": 0,
+              "section_name": ""
+            },
+            {
+              "offset": 766,
+              "kind": 4,
+              "addend": -4,
+              "symbol": "_ZN61_$LT$$u5b$V$u5d$$u20$as$u20$alloc..slice..Concat$LT$T$GT$$GT$6concat17h3c74e11ccf9c2df5E",
+              "section": 0,
+              "value": 0,
+              "section_name": ""
+            },
+            {
+              "offset": 793,
+              "kind": 9,
+              "addend": -4,
+              "symbol": "sdallocx",
+              "section": 0,
+              "value": 0,
+              "section_name": ""
+            },
+            {
+              "offset": 809,
+              "kind": 9,
+              "addend": -4,
+              "symbol": "sdallocx",
+              "section": 0,
+              "value": 0,
+              "section_name": ""
+            },
+            {
+              "offset": 885,
+              "kind": 4,
+              "addend": -4,
+              "symbol": "_ZN61_$LT$$u5b$V$u5d$$u20$as$u20$alloc..slice..Concat$LT$T$GT$$GT$6concat17h3c74e11ccf9c2df5E",
+              "section": 0,
+              "value": 0,
+              "section_name": ""
+            },
+            {
+              "offset": 916,
+              "kind": 9,
+              "addend": -4,
+              "symbol": "sdallocx",
+              "section": 0,
+              "value": 0,
+              "section_name": ""
+            },
+            {
+              "offset": 937,
+              "kind": 9,
+              "addend": -4,
+              "symbol": "prepare",
+              "section": 0,
+              "value": 0,
+              "section_name": ""
+            },
+            {
+              "offset": 995,
+              "kind": 4,
+              "addend": -4,
+              "symbol": "",
+              "section": 61,
+              "value": 0,
+              "section_name": ".text._ZN6linked8builders11slot_record17h241e87cdd7b27e44E"
+            },
+            {
+              "offset": 1119,
+              "kind": 4,
+              "addend": -4,
+              "symbol": "_ZN5ruint7support5serde81_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$ruint..Uint$LT$_$C$_$GT$$GT$9serialize17hc8714c718bd3523cE",
+              "section": 0,
+              "value": 0,
+              "section_name": ""
+            },
+            {
+              "offset": 1233,
+              "kind": 9,
+              "addend": -4,
+              "symbol": "sdallocx",
+              "section": 0,
+              "value": 0,
+              "section_name": ""
+            },
+            {
+              "offset": 1243,
+              "kind": 4,
+              "addend": -4,
+              "symbol": "",
+              "section": 15,
+              "value": 0,
+              "section_name": ".text._ZN4core3ptr101drop_in_place$LT$core..result..Result$LT$alloc..vec..Vec$LT$u8$GT$$C$rmp_serde..encode..Error$GT$$GT$17h92582011e02ea755E"
+            },
+            {
+              "offset": 1294,
+              "kind": 9,
+              "addend": -4,
+              "symbol": "rocksdb_writebatch_put",
+              "section": 0,
+              "value": 0,
+              "section_name": ""
+            },
+            {
+              "offset": 1313,
+              "kind": 9,
+              "addend": -4,
+              "symbol": "sdallocx",
+              "section": 0,
+              "value": 0,
+              "section_name": ""
+            },
+            {
+              "offset": 1332,
+              "kind": 9,
+              "addend": -4,
+              "symbol": "sdallocx",
+              "section": 0,
+              "value": 0,
+              "section_name": ""
+            },
+            {
+              "offset": 1350,
+              "kind": 9,
+              "addend": -4,
+              "symbol": "sdallocx",
+              "section": 0,
+              "value": 0,
+              "section_name": ""
+            },
+            {
+              "offset": 1501,
+              "kind": 4,
+              "addend": -4,
+              "symbol": "_ZN7rocksdb2db54DBCommon$LT$T$C$rocksdb..db..DBWithThreadModeInner$GT$5write17h793f0754a3770be5E",
+              "section": 0,
+              "value": 0,
+              "section_name": ""
+            },
+            {
+              "offset": 1524,
+              "kind": 9,
+              "addend": -4,
+              "symbol": "sdallocx",
+              "section": 0,
+              "value": 0,
+              "section_name": ""
+            },
+            {
+              "offset": 1625,
+              "kind": 4,
+              "addend": -4,
+              "symbol": "_ZN5ruint7support5serde81_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$ruint..Uint$LT$_$C$_$GT$$GT$9serialize17hc8714c718bd3523cE",
+              "section": 0,
+              "value": 0,
+              "section_name": ""
+            },
+            {
+              "offset": 1639,
+              "kind": 9,
+              "addend": -4,
+              "symbol": "rocksdb_writebatch_destroy",
+              "section": 0,
+              "value": 0,
+              "section_name": ""
+            },
+            {
+              "offset": 1700,
+              "kind": 9,
+              "addend": -4,
+              "symbol": "_RNvNtCslNYArtu3iFV_5alloc5alloc18handle_alloc_error",
+              "section": 0,
+              "value": 0,
+              "section_name": ""
+            },
+            {
+              "offset": 1718,
+              "kind": 9,
+              "addend": -4,
+              "symbol": "_RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error",
+              "section": 0,
+              "value": 0,
+              "section_name": ""
+            },
+            {
+              "offset": 1762,
+              "kind": 9,
+              "addend": -4,
+              "symbol": "sdallocx",
+              "section": 0,
+              "value": 0,
+              "section_name": ""
+            },
+            {
+              "offset": 1779,
+              "kind": 4,
+              "addend": -4,
+              "symbol": "",
+              "section": 20,
+              "value": 0,
+              "section_name": ".text._ZN4core3ptr67drop_in_place$LT$$u5b$alloc..vec..Vec$LT$u8$GT$$u3b$$u20$2$u5d$$GT$17h5367700769586a7cE"
+            },
+            {
+              "offset": 1839,
+              "kind": 9,
+              "addend": -4,
+              "symbol": "sdallocx",
+              "section": 0,
+              "value": 0,
+              "section_name": ""
+            },
+            {
+              "offset": 1862,
+              "kind": 9,
+              "addend": -4,
+              "symbol": "rocksdb_writebatch_destroy",
+              "section": 0,
+              "value": 0,
+              "section_name": ""
+            },
+            {
+              "offset": 1870,
+              "kind": 4,
+              "addend": -4,
+              "symbol": "_Unwind_Resume",
+              "section": 0,
+              "value": 0,
+              "section_name": ""
+            },
+            {
+              "offset": 1889,
+              "kind": 9,
+              "addend": -4,
+              "symbol": "sdallocx",
+              "section": 0,
+              "value": 0,
+              "section_name": ""
+            },
+            {
+              "offset": 1898,
+              "kind": 9,
+              "addend": -4,
+              "symbol": "rocksdb_writebatch_destroy",
+              "section": 0,
+              "value": 0,
+              "section_name": ""
+            },
+            {
+              "offset": 1906,
+              "kind": 4,
+              "addend": -4,
+              "symbol": "_Unwind_Resume",
+              "section": 0,
+              "value": 0,
+              "section_name": ""
+            }
+          ],
+          "caller": 144400,
+          "call": 145067,
+          "clock": 166247,
+          "record": 166306,
+          "lsda": "ffff015400b2010000b201e601be0e00d4030bd20e00df038c020000eb0517ea0d00e20617e80d009f0748930e00cb0818cc0d00d5090a930e00df09e6020000c50c18ca0d00980d10be0e00aa0d10f90d00ba0dbc010000",
+          "pad": 167123
+        },
+        "record": {
+          "fde": {
+            "fde": 79700,
+            "cie": 77660,
+            "start": 161792,
+            "end": 162261,
+            "lsda": 51684
+          },
+          "body": "554157415641554154534881ec980000004989d44989f74989fe8b460889442418488b064889442410488d7c2460488d5424104c89f6ff1554ba040031c0493b4648488b742468711b4885f60f8e3d010000488b7c247031d2ff1551b60400e92b01000049bd0000000000000080498d5e484c39ee0f849a000000488d4424688b6c2460440fb66c24640fb64c2465884c240f0f10000f29842480000000488b40104889842490000000488d7c2410488db42480000000ff15dbb904004889dfe83bf8ffff0f104424500f1143400f104424100f104c24200f105424300f105c24400f115b300f1153200f114b100f11034189ae980000004588aea80000000fb644240f418886a900000049bd0000000000000080418b470889442418498b074889442410488d7424104889df4c89e2ff15aab90400418b4708418986a4000000498b074989869c0000004180beaa00000000743a488b054cb904000fb60084c0742c4c392b74274889dfff153fb904004889c7ff153eb904004885c074104889442410488d7c2410ff1531b904004881c4980000005b415c415d415e415f5dc30f104424500f1143400f104424100f104c24200f105424300f105c24400f115b300f1153200f114b100f11034889c7e85b7d0400",
+          "sha256": "4619ba6dfca9ea09335677fe9e0c83fee4162af10065a73e9cd01a6445094f15",
+          "symbol": "_ZN6linked8builders11slot_record17h241e87cdd7b27e44E",
+          "object_hex": "554157415641554154534881ec980000004989d44989f74989fe8b460889442418488b064889442410488d7c2460488d5424104c89f6ff150000000031c0493b4648488b742468711b4885f60f8e3d010000488b7c247031d2ff1500000000e92b01000049bd0000000000000080498d5e484c39ee0f849a000000488d4424688b6c2460440fb66c24640fb64c2465884c240f0f10000f29842480000000488b40104889842490000000488d7c2410488db42480000000ff15000000004889dfe8000000000f104424500f1143400f104424100f104c24200f105424300f105c24400f115b300f1153200f114b100f11034189ae980000004588aea80000000fb644240f418886a900000049bd0000000000000080418b470889442418498b074889442410488d7424104889df4c89e2ff1500000000418b4708418986a4000000498b074989869c0000004180beaa00000000743a488b05000000000fb60084c0742c4c392b74274889dfff15000000004889c7ff15000000004885c074104889442410488d7c2410ff15000000004881c4980000005b415c415d415e415f5dc30f104424500f1143400f104424100f104c24200f105424300f105c24400f115b300f1153200f114b100f11034889c7e800000000",
+          "fields": [
+            {
+              "offset": 56,
+              "kind": 9,
+              "addend": -4,
+              "symbol": "refresh",
+              "section": 0,
+              "value": 0,
+              "section_name": ""
+            },
+            {
+              "offset": 91,
+              "kind": 9,
+              "addend": -4,
+              "symbol": "sdallocx",
+              "section": 0,
+              "value": 0,
+              "section_name": ""
+            },
+            {
+              "offset": 185,
+              "kind": 9,
+              "addend": -4,
+              "symbol": "open_writer",
+              "section": 0,
+              "value": 0,
+              "section_name": ""
+            },
+            {
+              "offset": 193,
+              "kind": 4,
+              "addend": -4,
+              "symbol": "",
+              "section": 33,
+              "value": 0,
+              "section_name": ".text._ZN66_$LT$linked..builders..Writer$u20$as$u20$core..ops..drop..Drop$GT$4drop17h473947a90c1c7349E"
+            },
+            {
+              "offset": 306,
+              "kind": 9,
+              "addend": -4,
+              "symbol": "emit_slot",
+              "section": 0,
+              "value": 0,
+              "section_name": ""
+            },
+            {
+              "offset": 344,
+              "kind": 9,
+              "addend": -4,
+              "symbol": "ENABLED",
+              "section": 0,
+              "value": 0,
+              "section_name": ""
+            },
+            {
+              "offset": 365,
+              "kind": 9,
+              "addend": -4,
+              "symbol": "inner",
+              "section": 0,
+              "value": 0,
+              "section_name": ""
+            },
+            {
+              "offset": 374,
+              "kind": 9,
+              "addend": -4,
+              "symbol": "try_flush",
+              "section": 0,
+              "value": 0,
+              "section_name": ""
+            },
+            {
+              "offset": 395,
+              "kind": 9,
+              "addend": -4,
+              "symbol": "discard",
+              "section": 0,
+              "value": 0,
+              "section_name": ""
+            },
+            {
+              "offset": 465,
+              "kind": 4,
+              "addend": -4,
+              "symbol": "_Unwind_Resume",
+              "section": 0,
+              "value": 0,
+              "section_name": ""
+            }
+          ],
+          "calls": [
+            [
+              161846,
+              471696
+            ],
+            [
+              161881,
+              470704
+            ],
+            [
+              161975,
+              471704
+            ],
+            [
+              161984,
+              160000
+            ],
+            [
+              162096,
+              471776
+            ],
+            [
+              162155,
+              471728
+            ],
+            [
+              162164,
+              471736
+            ],
+            [
+              162185,
+              471744
+            ],
+            [
+              162256,
+              456496
+            ]
+          ],
+          "global_slot": 471720,
+          "lsda": "ffff011100bd010000bd0108a10300c50190020000"
+        }
+      }
+    ]
+  ]
+}
