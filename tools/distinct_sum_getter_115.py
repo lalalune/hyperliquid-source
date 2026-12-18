@@ -120,8 +120,20 @@ def distinct_sum_getter(outer, out):
     stub to the distinct sum, stores the result to out[0], and
     returns 1 unconditionally. There is no null check anywhere in
     this behavior; a missing field raises KeyError, mirroring a
-    fault.
+    fault. The store target is the documented one-element list:
+    any other shape is refused before the sum runs, so a dict
+    cannot silently take the store at key 0.
     """
+    # Validate the store target before anything else: ``out`` is
+    # the documented one-element list, not any object accepting
+    # [0] = x (a dict would silently take the store at key 0 and
+    # the getter would still return 1, and an empty list would
+    # only fail after the sum had run) -- the sibling group-sum
+    # getter at 0x5eeb670 refuses exactly this aliasing.
+    if type(out) is not list:
+        raise ValueError("out must be an exact list")
+    if len(out) != 1:
+        raise ValueError("out must be a one-element list")
     member = outer["field788"]
     out[0] = forwarding_stub(member)
     return 1
