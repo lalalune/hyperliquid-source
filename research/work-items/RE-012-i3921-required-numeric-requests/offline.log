@@ -1,0 +1,60 @@
+Base 34876bfa5820ac8e8eebb1bc0e649dba1d7f7a55
+rustc 1.95.0 (59807616e 2026-04-14)
+Regression tests before the handler change
+---- required_numeric_fields_do_not_default_to_zero stdout ----
+
+thread 'required_numeric_fields_do_not_default_to_zero' (411090) panicked at tests/handler_and_variants.rs:370:13:
+assertion `left == right` failed: {"type":"marginTable","id":null}
+  left: 200
+ right: 422
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- wide_token_does_not_alias_a_low_snapshot_key stdout ----
+
+thread 'wide_token_does_not_alias_a_low_snapshot_key' (411094) panicked at tests/handler_and_variants.rs:405:5:
+assertion `left == right` failed
+  left: "{\"category\":\"low\",\"description\":\"entry\"}"
+ right: "null"
+
+
+failures:
+test result: FAILED. 10 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+Static evidence
+64 anchors match, and each rejects a changed byte
+node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+6 required fields, 3 load sites, 1 u32 and 5 u64, HTTP 422
+65 independent changed bytes rejected
+After the handler change (debug)
+test result: ok. 57 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test zero_placeholder_type_chain_height_responses_across_all_55_variants ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test all_55_info_request_variants_dispatch_cleanly_with_guard_balance ... ok
+test wide_token_does_not_alias_a_low_snapshot_key ... ok
+test required_numeric_fields_do_not_default_to_zero ... ok
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test all_55_info_request_variants_round_trip_and_match_field_counts ... ok
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+After the handler change (release)
+test result: ok. 57 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test zero_placeholder_type_chain_height_responses_across_all_55_variants ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test all_55_info_request_variants_dispatch_cleanly_with_guard_balance ... ok
+test required_numeric_fields_do_not_default_to_zero ... ok
+test wide_token_does_not_alias_a_low_snapshot_key ... ok
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test all_55_info_request_variants_round_trip_and_match_field_counts ... ok
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s

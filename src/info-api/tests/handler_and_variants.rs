@@ -110,7 +110,7 @@ fn all_55_info_request_variants_dispatch_cleanly_with_guard_balance() {
     assert_eq!(ALL_INFO_REQUEST_KINDS.len(), 55);
     for &kind in &ALL_INFO_REQUEST_KINDS {
         let req = format!(
-            r#"{{"type":"{}","user":"{}","builder":"{}"}}"#,
+            r#"{{"type":"{}","user":"{}","builder":"{}","id":0,"token":0,"outcome":0,"question":0}}"#,
             kind.as_wire_name(),
             user_hex,
             builder_hex
@@ -350,4 +350,57 @@ fn top_level_u64_field_rejects_non_integer_numbers() {
     ] {
         assert_eq!(extract_top_level_u64_field(bad, "token"), None, "{bad:?}");
     }
+}
+
+#[test]
+fn required_numeric_fields_do_not_default_to_zero() {
+    let mut server = seeded_info_server();
+    let peer = IpAddr::V4(Ipv4Addr::LOCALHOST);
+    for (name, key) in [
+        ("marginTable", "id"),
+        ("borrowLendReserveState", "token"),
+        ("tokenAnnotation", "token"),
+        ("settledOutcome", "outcome"),
+        ("settledQuestion", "question"),
+        ("aqav2InterestHistory", "token"),
+    ] {
+        for value in ["null", "true", "-1", "1.2", "1e3", "\"0\"", "18446744073709551616"] {
+            let req = format!(r#"{{"type":"{name}","{key}":{value}}}"#);
+            let resp = server.handle_post(peer, req.as_bytes(), 0.0);
+            assert_eq!(resp.status, 422, "{req}");
+            assert_eq!(resp.body, "Failed to deserialize the JSON body into the target type");
+            assert_eq!(server.active_snapshot_readers(), 0);
+        }
+        let missing = format!(r#"{{"type":"{name}","other":{{"{key}":0}}}}"#);
+        assert_eq!(server.handle_post(peer, missing.as_bytes(), 0.0).status, 422, "{missing}");
+        let max = if key == "id" { u64::from(u32::MAX) } else { u64::MAX };
+        for value in [0, max] {
+            let req = format!(r#"{{"type":"{name}","{key}":{value}}}"#);
+            assert_eq!(server.handle_post(peer, req.as_bytes(), 0.0).status, 200, "{req}");
+        }
+    }
+    let too_wide = br#"{"type":"marginTable","id":4294967296}"#;
+    assert_eq!(server.handle_post(peer, too_wide, 0.0).status, 422);
+}
+
+#[test]
+fn wide_token_does_not_alias_a_low_snapshot_key() {
+    use info_api::response::extended::AssetAnnotationSnapshot;
+    let mut server = seeded_info_server();
+    let peer = IpAddr::V4(Ipv4Addr::LOCALHOST);
+    server.snapshot.token_annotations.insert(
+        7,
+        AssetAnnotationSnapshot {
+            category: "low".to_owned(),
+            description: "entry".to_owned(),
+            display_name: None,
+            keywords: Vec::new(),
+        },
+    );
+    let small = br#"{"type":"tokenAnnotation","token":7}"#;
+    let wide = br#"{"type":"tokenAnnotation","token":4294967303}"#;
+    assert!(server.handle_post(peer, small, 0.0).body.contains("low"));
+    let miss = server.handle_post(peer, wide, 0.0);
+    assert_eq!(miss.status, 200);
+    assert_eq!(miss.body, "null");
 }

@@ -410,7 +410,7 @@ fn zero_placeholder_type_chain_height_responses_across_all_55_variants() {
     let b = hex_addr(0x22);
     for &kind in &ALL_INFO_REQUEST_KINDS {
         let req = format!(
-            r#"{{"type":"{}","user":"{}","builder":"{}"}}"#,
+            r#"{{"type":"{}","user":"{}","builder":"{}","id":0,"token":0,"outcome":0,"question":0}}"#,
             kind.as_wire_name(),
             u,
             b
