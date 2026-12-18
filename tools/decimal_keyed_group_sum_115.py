@@ -118,11 +118,28 @@ def keyed_group_sum(key_text, count, groups):
     # Read count at its native signed 32-bit width and each element
     # key at its native byte width, as the binary does.
     count = to_i32(count)
+    # groups is the list of element lists at [sub + 0xad8]: a dict
+    # would crash the slice, a str/bytes would be read element-wise
+    # as characters/byte values. Only checked once the parse has
+    # succeeded, matching the binary's read order above.
+    if type(groups) not in (list, tuple):
+        raise ValueError("groups must be an exact list/tuple")
     if count > len(groups):
         raise ValueError("groups are required for count")
     if count > 0:
         for group in groups[:count]:
-            for key_byte, value in group:
+            if type(group) not in (list, tuple):
+                raise ValueError("group must be an exact list/tuple")
+            for element in group:
+                # An element is a (key_byte, value) pair. Unpacking
+                # alone is shape-blind: a two-byte bytes element
+                # reads as its byte values and a two-key dict as
+                # its keys, silently summing a value that was
+                # never an element's +0x10 field.
+                if type(element) is not tuple or len(element) != 2:
+                    raise ValueError(
+                        "element is not an exact (key_byte, value) tuple")
+                key_byte, value = element
                 if (_exact_int(key_byte, "key_byte") & 0xFF) == key:
                     # The +0x10 value is read only for a matching
                     # element, so refuse a malformed one only there;
