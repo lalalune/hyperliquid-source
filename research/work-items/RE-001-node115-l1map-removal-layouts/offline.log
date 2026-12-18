@@ -1,0 +1,184 @@
+RE-001 #3906 Linux x86-64 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 3.12.3 capstone 5.0.7 pyelftools 0.33
+rustc +1.95.0 -Vv
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+GLOB_DAT 0x64dfb50 memcmp
+research/work-items/RE-001-node115-l1map-removal-layouts/rows.rs 4e1789b2db0381555a0d4c482b17062365a907fac893709625a5472c5d57c9b3
+research/work-items/RE-001-node115-l1map-payload-inserts/driver.rs 1e4bad5b92d22b64905b62d4d44c93b6617ae34a9d806dd7e5d98ed39014789d
+research/work-items/RE-001-node115-l1map-nested-rows/census.py 6574a5f0024706f3b78ddd6e6aa4946e67f91dd061f5d2f8af759b0bb0f51438
+research/work-items/RE-001-node115-l1map-formatted-entries/census.py 2e46d2997a47886a28246ba43978b55b3ea911a2a28885fde26ee0bdca6b544a
+src/node115-base/src/l1_map.rs 078e5d6b1a638c2642d48f4c360d5cdb114a634bb6e99f8783a0caa649743fdf
+rustc +1.95.0 --target=x86_64-unknown-linux-gnu -Copt-level=3 -Coverflow-checks=on -Ccodegen-units=16 --out-dir work/tmpsf76ry01/first/left -Csymbol-mangling-version=v0 --edition=2024 --cfg left --crate-type=lib -Clinker-plugin-lto research/work-items/RE-001-node115-l1map-removal-layouts/rows.rs
+rustc +1.95.0 --target=x86_64-unknown-linux-gnu -Copt-level=3 -Coverflow-checks=on -Ccodegen-units=16 --out-dir work/tmpsf76ry01/first/left -Csymbol-mangling-version=v0 --edition=2024 --cfg left -Cllvm-args=-inline-threshold=275 -Clto=thin -Cllvm-args=-import-instr-limit=100 -Csave-temps --crate-type=cdylib --extern rows=work/tmpsf76ry01/first/left/librows.rlib research/work-items/RE-001-node115-l1map-payload-inserts/driver.rs
+caller 0x4221510 0x422182c e8ef41acff -> 0x3ce5a20
+support 0x39019f0 500 500 0
+support 0x45523a0 509 509 0
+support 0x3db4610 753 753 0
+support 0x3904b80 938 938 770
+support 0x45776e0 758 758 0
+  0x3ce5a57 e894bfc1ff -> 0x39019f0
+  0x3ce5ae1 e8bac88600 -> 0x45523a0
+  0x3ce5b96 e875ea0c00 -> 0x3db4610
+  0x3ce5c16 e865efc1ff -> 0x3904b80
+  0x3ce5c60 e87b1a8900 -> 0x45776e0
+  0x3ce5ce2 e869ad7002 -> 0x63f0a50
+0x3ce5a20 L1Map::remove address / nonzero field, staking 690 / 711 raw, equal outside 6 fields. Rejected short, long, shifted, wrong destination and 711 bit flips
+CFI equal, FDE lengths 84 84 LSDA ffff011100f0030000f0030ba70500fb03cc010000000000
+rustc +1.95.0 --target=x86_64-unknown-linux-gnu -Copt-level=3 -Coverflow-checks=on -Ccodegen-units=16 --out-dir work/tmpsf76ry01/first/right -Csymbol-mangling-version=v0 --edition=2024 --cfg right --crate-type=lib -Clinker-plugin-lto research/work-items/RE-001-node115-l1map-removal-layouts/rows.rs
+rustc +1.95.0 --target=x86_64-unknown-linux-gnu -Copt-level=3 -Coverflow-checks=on -Ccodegen-units=16 --out-dir work/tmpsf76ry01/first/right -Csymbol-mangling-version=v0 --edition=2024 --cfg right -Cllvm-args=-inline-threshold=275 -Clto=thin -Cllvm-args=-import-instr-limit=100 -Csave-temps --crate-type=cdylib --extern rows=work/tmpsf76ry01/first/right/librows.rlib research/work-items/RE-001-node115-l1map-payload-inserts/driver.rs
+caller 0x422c960 0x422ca8f e8acaeabff -> 0x3ce7940
+support 0x3903a70 500 500 0
+support 0x4559e70 509 509 0
+support 0x3daeee0 753 753 0
+support 0x3904b80 938 938 770
+support 0x457a350 758 758 0
+  0x3ce7977 e8f4c0c1ff -> 0x3903a70
+  0x3ce7a01 e86a248700 -> 0x4559e70
+  0x3ce7ab6 e825740c00 -> 0x3daeee0
+  0x3ce7b36 e845d0c1ff -> 0x3904b80
+  0x3ce7b80 e8cb278900 -> 0x457a350
+  0x3ce7c02 e8498e7002 -> 0x63f0a50
+0x3ce7940 L1Map::remove address / nonzero field, bucket caller 690 / 711 raw, equal outside 6 fields. Rejected short, long, shifted, wrong destination and 711 bit flips
+CFI equal, FDE lengths 84 84 LSDA ffff011100f0030000f0030ba70500fb03cc010000000000
+rustc +1.95.0 --target=x86_64-unknown-linux-gnu -Copt-level=3 -Coverflow-checks=on -Ccodegen-units=16 --out-dir work/tmpsf76ry01/first/tagged -Csymbol-mangling-version=v0 --edition=2024 --cfg tagged --crate-type=lib -Clinker-plugin-lto research/work-items/RE-001-node115-l1map-removal-layouts/rows.rs
+rustc +1.95.0 --target=x86_64-unknown-linux-gnu -Copt-level=3 -Coverflow-checks=on -Ccodegen-units=16 --out-dir work/tmpsf76ry01/first/tagged -Csymbol-mangling-version=v0 --edition=2024 --cfg tagged -Cllvm-args=-inline-threshold=275 -Clto=thin -Cllvm-args=-import-instr-limit=100 -Csave-temps --crate-type=cdylib --extern rows=work/tmpsf76ry01/first/tagged/librows.rlib research/work-items/RE-001-node115-l1map-payload-inserts/driver.rs
+caller 0x366e7a0 0x366eb77 e8d48a6700 -> 0x3ce7650
+caller 0x366f900 0x366fae6 e8657b6700 -> 0x3ce7650
+caller 0x38ba5d0 0x38bac82 e8c9c94200 -> 0x3ce7650
+support 0x3902270 368 368 0
+support 0x45511c0 771 771 0
+support 0x457b890 758 758 0
+support 0x3dac1e0 753 753 0
+support 0x39109c0 958 938 extent
+  0x3ce7677 e8f4abc1ff -> 0x3902270
+  0x3ce769e e81d9b8600 -> 0x45511c0
+  0x3ce7756 e835418900 -> 0x457b890
+  0x3ce7844 e897490c00 -> 0x3dac1e0
+  0x3ce78c6 e8f590c2ff -> 0x39109c0
+  0x3ce7936 e815917002 -> 0x63f0a50
+0x3ce7650 L1Map::remove tagged oracle / four words 726 / 747 raw, equal outside 6 fields. Rejected short, long, shifted, wrong destination and 747 bit flips
+CFI equal, FDE lengths 88 84 LSDA ffff011000f0040000f0040bcc0500fb04700000
+rustc +1.95.0 --target=x86_64-unknown-linux-gnu -Copt-level=3 -Coverflow-checks=on -Ccodegen-units=8 --out-dir work/tmpsf76ry01/first/owner -Csymbol-mangling-version=v0 --edition=2024 --cfg owner --crate-type=lib -Clinker-plugin-lto research/work-items/RE-001-node115-l1map-removal-layouts/rows.rs
+rustc +1.95.0 --target=x86_64-unknown-linux-gnu -Copt-level=3 -Coverflow-checks=on -Ccodegen-units=8 --out-dir work/tmpsf76ry01/first/owner -Csymbol-mangling-version=v0 --edition=2024 --cfg owner -Cllvm-args=-inline-threshold=275 -Clto=thin -Cllvm-args=-import-instr-limit=100 -Csave-temps --crate-type=cdylib --extern rows=work/tmpsf76ry01/first/owner/librows.rlib research/work-items/RE-001-node115-l1map-payload-inserts/driver.rs
+caller 0x3c48b40 0x3c49014 e807d70900 -> 0x3ce6720
+support 0x3901670 351 351 0
+support 0x4576aa0 758 758 0
+support 0x3dcc390 690 690 0
+support 0x3904b80 938 938 770
+  0x3ce6747 e824afc1ff -> 0x3901670
+  0x3ce6757 e8b4228700 -> 0x4558a10
+  0x3ce6804 e897028900 -> 0x4576aa0
+  0x3ce6822 ff15788c7f02 -> 0x64df4a0
+  0x3ce68f5 e8965a0e00 -> 0x3dcc390
+  0x3ce696e e80de2c1ff -> 0x3904b80
+  0x3ce6987 488b2d128b7f02 -> 0x64df4a0
+  0x3ce69bc e8bfe1c1ff -> 0x3904b80
+  0x3ce6a2e e81da07002 -> 0x63f0a50
+0x3ce6720 L1Map::remove String / owner 754 / 787 raw, equal outside 9 fields. Rejected short, long, shifted, wrong destination and 787 bit flips
+CFI equal, FDE lengths 88 84 LSDA ffff011b00c4040000c4040fec0500d30443000096050bee0500a10572000000
+caller 0x3ce6720 0x3ce6757 e8b4228700 -> 0x4558a10
+caller 0x3cc6780 0x3cc688a e881218900 -> 0x4558a10
+  0x4558a85 ff15c570f801 -> 0x64dfb50
+  0x4558b66 ff15e46ff801 -> 0x64dfb50
+  0x4558bbf ff158b6ff801 -> 0x64dfb50
+  0x4558c47 ff15036ff801 -> 0x64dfb50
+  0x4558c93 ff15b76ef801 -> 0x64dfb50
+0x4558a10 VecDeque::binary_search_by String / owner 686 / 706 raw, equal outside 5 fields. Rejected short, long, shifted, wrong destination and 706 bit flips
+CFI equal, FDE lengths 76 76 LSDA absent
+rustc +1.95.0 --target=x86_64-unknown-linux-gnu -Copt-level=3 -Coverflow-checks=on -Ccodegen-units=8 --out-dir work/tmpsf76ry01/first/exported -Csymbol-mangling-version=v0 --edition=2024 --cfg exported --crate-type=lib -Clinker-plugin-lto research/work-items/RE-001-node115-l1map-removal-layouts/rows.rs
+rustc +1.95.0 --target=x86_64-unknown-linux-gnu -Copt-level=3 -Coverflow-checks=on -Ccodegen-units=8 --out-dir work/tmpsf76ry01/first/exported -Csymbol-mangling-version=v0 --edition=2024 --cfg exported -Cllvm-args=-inline-threshold=275 -Clto=thin -Cllvm-args=-import-instr-limit=100 -Csave-temps --crate-type=cdylib --extern rows=work/tmpsf76ry01/first/exported/librows.rlib research/work-items/RE-001-node115-l1map-payload-inserts/driver.rs
+exported control 790 e41a4630e81a3fdf66c002903f0fc4cb0d6e9367f012386b3630b81e420ebbf1 4c89f0
+rustc +1.95.0 --target=x86_64-unknown-linux-gnu -Copt-level=3 -Coverflow-checks=on -Ccodegen-units=16 --out-dir work/tmpsf76ry01/second/left -Csymbol-mangling-version=v0 --edition=2024 --cfg left --crate-type=lib -Clinker-plugin-lto research/work-items/RE-001-node115-l1map-removal-layouts/rows.rs
+rustc +1.95.0 --target=x86_64-unknown-linux-gnu -Copt-level=3 -Coverflow-checks=on -Ccodegen-units=16 --out-dir work/tmpsf76ry01/second/left -Csymbol-mangling-version=v0 --edition=2024 --cfg left -Cllvm-args=-inline-threshold=275 -Clto=thin -Cllvm-args=-import-instr-limit=100 -Csave-temps --crate-type=cdylib --extern rows=work/tmpsf76ry01/second/left/librows.rlib research/work-items/RE-001-node115-l1map-payload-inserts/driver.rs
+caller 0x4221510 0x422182c e8ef41acff -> 0x3ce5a20
+support 0x39019f0 500 500 0
+support 0x45523a0 509 509 0
+support 0x3db4610 753 753 0
+support 0x3904b80 938 938 770
+support 0x45776e0 758 758 0
+  0x3ce5a57 e894bfc1ff -> 0x39019f0
+  0x3ce5ae1 e8bac88600 -> 0x45523a0
+  0x3ce5b96 e875ea0c00 -> 0x3db4610
+  0x3ce5c16 e865efc1ff -> 0x3904b80
+  0x3ce5c60 e87b1a8900 -> 0x45776e0
+  0x3ce5ce2 e869ad7002 -> 0x63f0a50
+0x3ce5a20 L1Map::remove address / nonzero field, staking 690 / 711 raw, equal outside 6 fields. Rejected short, long, shifted, wrong destination and 711 bit flips
+CFI equal, FDE lengths 84 84 LSDA ffff011100f0030000f0030ba70500fb03cc010000000000
+rustc +1.95.0 --target=x86_64-unknown-linux-gnu -Copt-level=3 -Coverflow-checks=on -Ccodegen-units=16 --out-dir work/tmpsf76ry01/second/right -Csymbol-mangling-version=v0 --edition=2024 --cfg right --crate-type=lib -Clinker-plugin-lto research/work-items/RE-001-node115-l1map-removal-layouts/rows.rs
+rustc +1.95.0 --target=x86_64-unknown-linux-gnu -Copt-level=3 -Coverflow-checks=on -Ccodegen-units=16 --out-dir work/tmpsf76ry01/second/right -Csymbol-mangling-version=v0 --edition=2024 --cfg right -Cllvm-args=-inline-threshold=275 -Clto=thin -Cllvm-args=-import-instr-limit=100 -Csave-temps --crate-type=cdylib --extern rows=work/tmpsf76ry01/second/right/librows.rlib research/work-items/RE-001-node115-l1map-payload-inserts/driver.rs
+caller 0x422c960 0x422ca8f e8acaeabff -> 0x3ce7940
+support 0x3903a70 500 500 0
+support 0x4559e70 509 509 0
+support 0x3daeee0 753 753 0
+support 0x3904b80 938 938 770
+support 0x457a350 758 758 0
+  0x3ce7977 e8f4c0c1ff -> 0x3903a70
+  0x3ce7a01 e86a248700 -> 0x4559e70
+  0x3ce7ab6 e825740c00 -> 0x3daeee0
+  0x3ce7b36 e845d0c1ff -> 0x3904b80
+  0x3ce7b80 e8cb278900 -> 0x457a350
+  0x3ce7c02 e8498e7002 -> 0x63f0a50
+0x3ce7940 L1Map::remove address / nonzero field, bucket caller 690 / 711 raw, equal outside 6 fields. Rejected short, long, shifted, wrong destination and 711 bit flips
+CFI equal, FDE lengths 84 84 LSDA ffff011100f0030000f0030ba70500fb03cc010000000000
+rustc +1.95.0 --target=x86_64-unknown-linux-gnu -Copt-level=3 -Coverflow-checks=on -Ccodegen-units=16 --out-dir work/tmpsf76ry01/second/tagged -Csymbol-mangling-version=v0 --edition=2024 --cfg tagged --crate-type=lib -Clinker-plugin-lto research/work-items/RE-001-node115-l1map-removal-layouts/rows.rs
+rustc +1.95.0 --target=x86_64-unknown-linux-gnu -Copt-level=3 -Coverflow-checks=on -Ccodegen-units=16 --out-dir work/tmpsf76ry01/second/tagged -Csymbol-mangling-version=v0 --edition=2024 --cfg tagged -Cllvm-args=-inline-threshold=275 -Clto=thin -Cllvm-args=-import-instr-limit=100 -Csave-temps --crate-type=cdylib --extern rows=work/tmpsf76ry01/second/tagged/librows.rlib research/work-items/RE-001-node115-l1map-payload-inserts/driver.rs
+caller 0x366e7a0 0x366eb77 e8d48a6700 -> 0x3ce7650
+caller 0x366f900 0x366fae6 e8657b6700 -> 0x3ce7650
+caller 0x38ba5d0 0x38bac82 e8c9c94200 -> 0x3ce7650
+support 0x3902270 368 368 0
+support 0x45511c0 771 771 0
+support 0x457b890 758 758 0
+support 0x3dac1e0 753 753 0
+support 0x39109c0 958 938 extent
+  0x3ce7677 e8f4abc1ff -> 0x3902270
+  0x3ce769e e81d9b8600 -> 0x45511c0
+  0x3ce7756 e835418900 -> 0x457b890
+  0x3ce7844 e897490c00 -> 0x3dac1e0
+  0x3ce78c6 e8f590c2ff -> 0x39109c0
+  0x3ce7936 e815917002 -> 0x63f0a50
+0x3ce7650 L1Map::remove tagged oracle / four words 726 / 747 raw, equal outside 6 fields. Rejected short, long, shifted, wrong destination and 747 bit flips
+CFI equal, FDE lengths 88 84 LSDA ffff011000f0040000f0040bcc0500fb04700000
+rustc +1.95.0 --target=x86_64-unknown-linux-gnu -Copt-level=3 -Coverflow-checks=on -Ccodegen-units=8 --out-dir work/tmpsf76ry01/second/owner -Csymbol-mangling-version=v0 --edition=2024 --cfg owner --crate-type=lib -Clinker-plugin-lto research/work-items/RE-001-node115-l1map-removal-layouts/rows.rs
+rustc +1.95.0 --target=x86_64-unknown-linux-gnu -Copt-level=3 -Coverflow-checks=on -Ccodegen-units=8 --out-dir work/tmpsf76ry01/second/owner -Csymbol-mangling-version=v0 --edition=2024 --cfg owner -Cllvm-args=-inline-threshold=275 -Clto=thin -Cllvm-args=-import-instr-limit=100 -Csave-temps --crate-type=cdylib --extern rows=work/tmpsf76ry01/second/owner/librows.rlib research/work-items/RE-001-node115-l1map-payload-inserts/driver.rs
+caller 0x3c48b40 0x3c49014 e807d70900 -> 0x3ce6720
+support 0x3901670 351 351 0
+support 0x4576aa0 758 758 0
+support 0x3dcc390 690 690 0
+support 0x3904b80 938 938 770
+  0x3ce6747 e824afc1ff -> 0x3901670
+  0x3ce6757 e8b4228700 -> 0x4558a10
+  0x3ce6804 e897028900 -> 0x4576aa0
+  0x3ce6822 ff15788c7f02 -> 0x64df4a0
+  0x3ce68f5 e8965a0e00 -> 0x3dcc390
+  0x3ce696e e80de2c1ff -> 0x3904b80
+  0x3ce6987 488b2d128b7f02 -> 0x64df4a0
+  0x3ce69bc e8bfe1c1ff -> 0x3904b80
+  0x3ce6a2e e81da07002 -> 0x63f0a50
+0x3ce6720 L1Map::remove String / owner 754 / 787 raw, equal outside 9 fields. Rejected short, long, shifted, wrong destination and 787 bit flips
+CFI equal, FDE lengths 88 84 LSDA ffff011b00c4040000c4040fec0500d30443000096050bee0500a10572000000
+caller 0x3ce6720 0x3ce6757 e8b4228700 -> 0x4558a10
+caller 0x3cc6780 0x3cc688a e881218900 -> 0x4558a10
+  0x4558a85 ff15c570f801 -> 0x64dfb50
+  0x4558b66 ff15e46ff801 -> 0x64dfb50
+  0x4558bbf ff158b6ff801 -> 0x64dfb50
+  0x4558c47 ff15036ff801 -> 0x64dfb50
+  0x4558c93 ff15b76ef801 -> 0x64dfb50
+0x4558a10 VecDeque::binary_search_by String / owner 686 / 706 raw, equal outside 5 fields. Rejected short, long, shifted, wrong destination and 706 bit flips
+CFI equal, FDE lengths 76 76 LSDA absent
+two builds agree census.json 9b56913c0337581517bc53b0381122bca8d8bb5ed9e07de716000de45e7fbb91
+two builds agree bodies.bin 6004ba198c705ae3d4ab1e02509c343ace50167e24f42cc8542f77db368a410d
+
+running 6 tests
+test owner_transition_on_hit_and_miss ... ok
+test rows::l1_map::tests::insert_transfers_vector_ownership_across_promotion ... ok
+test rows::l1_map::tests::lazy_insert_reads_the_input_only_on_a_miss ... ok
+test rows::l1_map::tests::small_and_large_entry_operations_match ... ok
+test tagged_key_variants_do_not_alias ... ok
+test wrapped_nonzero_and_both_shift_directions ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
