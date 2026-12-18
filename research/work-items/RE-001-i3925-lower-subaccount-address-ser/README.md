@@ -61,12 +61,20 @@ five literal references, and both FDE boundaries. All are rejected below
 the whole-image hash check. `verify.py` runs two clean builds on every replay;
 `--record` explicitly refreshes only the candidate metadata snapshot.
 
+The two clean builds must still be exactly equal as raw JSON. Only comparison
+with the persisted candidate snapshot uses a canonical multiset: terminal Rust
+symbol hashes, which depend on the checkout path, are removed from candidate
+and relocation symbols, and candidate rows are sorted. Body hashes and lengths,
+relocation list order, scalar fields, destination base names, and target bytes
+remain exact. The raw snapshot recorded by `--record` is not canonicalized.
+
 ## Replay and limits
 
 From the repository root:
 
 ```sh
 python3 -Bu research/work-items/RE-001-i3925-lower-subaccount-address-ser/verify.py
+python3 -Bu tests/test_lower_subaccount_address_verifier_115.py
 CARGO_TARGET_DIR="$PWD/work/vaults-lower-rmp/tests" cargo +1.95.0 test --offline --locked --manifest-path research/work-items/RE-001-i3925-lower-subaccount-address-ser/harness/Cargo.toml
 (cd research/work-items/RE-001-i3925-lower-subaccount-address-ser && sha256sum -c MANIFEST.sha256)
 ```
