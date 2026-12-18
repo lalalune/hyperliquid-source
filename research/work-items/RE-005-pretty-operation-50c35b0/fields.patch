@@ -1,0 +1,582 @@
+--- action/src/outcome.rs
++++ action/src/outcome.rs
+@@ -2 +2 @@
+-use crate::types::{Address, Index, L1Map, Text};
++use crate::types::{Address, L1Map, Text};
+@@ -14 +14 @@
+-    pub quote_token: Index,
++    pub quote_token: u64,
+@@ -22 +22 @@
+-    pub outcome: Index,
++    pub outcome: u64,
+@@ -90,2 +89,0 @@
+-#[derive(Serialize)]
+-#[serde(rename_all = "camelCase")]
+@@ -93 +91 @@
+-    pub quote_token: Index,
++    pub quote_token: u64,
+@@ -99,2 +96,0 @@
+-#[derive(Serialize)]
+-#[serde(rename_all = "camelCase")]
+@@ -102 +98 @@
+-    pub question: Index,
++    pub question: Question,
+@@ -107,2 +102,0 @@
+-#[derive(Serialize)]
+-#[serde(rename_all = "camelCase")]
+@@ -114,2 +107,0 @@
+-#[derive(Serialize)]
+-#[serde(rename_all = "camelCase", rename_all_fields = "camelCase")]
+@@ -122 +114 @@
+-        outcome: Index,
++        outcome: Outcome,
+@@ -126 +118 @@
+-        question: Index,
++        question: Question,
+@@ -130 +122 @@
+-        question: Index,
++        question: Question,
+@@ -141 +133 @@
+-        question: Index,
++        question: Question,
+@@ -145,0 +138,167 @@
++
++#[derive(Serialize)]
++pub struct Outcome(pub u64);
++#[derive(Serialize)]
++pub struct Question(pub u64);
++
++#[inline(never)]
++pub fn open<F: serde_json::ser::Formatter>(
++    s: &mut serde_json::Serializer<&mut Vec<u8>, F>,
++    tag: &'static str,
++    n: usize,
++) -> serde_json::Result<()> {
++    serde::Serializer::serialize_struct_variant(s, "x", 0, tag, n).map(|_| ())
++}
++
++#[inline(never)]
++fn finish_question<S: serde::ser::SerializeStruct>(s: S) -> Result<S::Ok, S::Error> {
++    s.end()
++}
++impl Serialize for RegisterTokensAndQuestion {
++    #[inline(always)]
++    fn serialize<S: serde::Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
++        use serde::ser::SerializeStruct;
++        let mut s = serializer.serialize_struct("RegisterTokensAndQuestion", 4)?;
++        s.serialize_field("quoteToken", &self.quote_token)?;
++        s.serialize_field(
++            "questionNameAndDescription",
++            &self.question_name_and_description,
++        )?;
++        s.field_from("fallbackNameAndDescription", || {
++            &self.fallback_name_and_description
++        })?;
++        s.field_from("namedOutcomes", || &self.named_outcomes)?;
++        finish_question(s)
++    }
++}
++
++impl Serialize for OutcomeDeployOperation {
++    fn serialize<S: serde::Serializer>(&self, s: S) -> Result<S::Ok, S::Error> {
++        use serde::ser::SerializeStructVariant;
++        match self {
++            Self::RegisterTokensAndStandaloneOutcome(v) => s.serialize_newtype_variant(
++                "OutcomeDeployOperation",
++                0,
++                "registerTokensAndStandaloneOutcome",
++                v,
++            ),
++            Self::RegisterTokensAndQuestion(v) => s.serialize_newtype_variant(
++                "OutcomeDeployOperation",
++                1,
++                "registerTokensAndQuestion",
++                v,
++            ),
++            Self::SettleOutcome(v) => {
++                s.serialize_newtype_variant("OutcomeDeployOperation", 2, "settleOutcome", v)
++            }
++            Self::SettleQuestion2(v) => {
++                s.serialize_newtype_variant("OutcomeDeployOperation", 3, "settleQuestion2", v)
++            }
++            Self::ChangeOutcomeDescription {
++                outcome,
++                description,
++            } => {
++                let mut record = s.serialize_struct_variant(
++                    "OutcomeDeployOperation",
++                    4,
++                    "changeOutcomeDescription",
++                    2,
++                )?;
++                record.first_field("outcome", outcome)?;
++                record.final_field::<3, _>(description.0.as_str())?;
++                record.end()
++            }
++            Self::RegisterAndAssociateNamedOutcome { question, args } => {
++                let mut record = s.serialize_struct_variant(
++                    "OutcomeDeployOperation",
++                    5,
++                    "registerAndAssociateNamedOutcome",
++                    2,
++                )?;
++                record.first_field("question", question)?;
++                record.final_field::<0, _>(args)?;
++                record.end()
++            }
++            Self::ChangeQuestionDescription {
++                question,
++                description,
++            } => {
++                let mut record = s.serialize_struct_variant(
++                    "OutcomeDeployOperation",
++                    6,
++                    "changeQuestionDescription",
++                    2,
++                )?;
++                record.first_field("question", question)?;
++                record.final_field::<3, _>(description.0.as_str())?;
++                record.end()
++            }
++            Self::RegisterTemplate(v) => {
++                s.serialize_newtype_variant("OutcomeDeployOperation", 7, "registerTemplate", v)
++            }
++            Self::RegisterTemplateGroup(v) => {
++                s.serialize_newtype_variant("OutcomeDeployOperation", 8, "registerTemplateGroup", v)
++            }
++            Self::RegisterStandaloneOutcomeFromTemplate(v) => s.serialize_newtype_variant(
++                "OutcomeDeployOperation",
++                9,
++                "registerStandaloneOutcomeFromTemplate",
++                v,
++            ),
++            Self::RegisterQuestionFromTemplate {
++                question_template_instance,
++                named_outcome_template_instances,
++            } => {
++                let mut record = s.serialize_struct_variant(
++                    "OutcomeDeployOperation",
++                    10,
++                    "registerQuestionFromTemplate",
++                    2,
++                )?;
++                record.first_field("questionTemplateInstance", question_template_instance)?;
++                record.final_field::<2, _>(named_outcome_template_instances)?;
++                record.end()
++            }
++            Self::RegisterAndAssociateNamedOutcomeFromTemplate {
++                question,
++                named_outcome_template_instance,
++            } => {
++                let mut record = s.serialize_struct_variant(
++                    "OutcomeDeployOperation",
++                    11,
++                    "registerAndAssociateNamedOutcomeFromTemplate",
++                    2,
++                )?;
++                record.first_field("question", question)?;
++                record.final_field::<1, _>(named_outcome_template_instance)?;
++                record.end()
++            }
++            Self::SetSubDeployers(v) => {
++                s.serialize_newtype_variant("OutcomeDeployOperation", 12, "setSubDeployers", v)
++            }
++        }
++    }
++}
++
++impl Serialize for SettleQuestion2 {
++    #[inline(always)]
++    fn serialize<S: serde::Serializer>(&self, s: S) -> Result<S::Ok, S::Error> {
++        use serde::ser::SerializeStruct;
++        let mut s = s.serialize_struct("SettleQuestion2", 3)?;
++        s.serialize_field("question", &self.question)?;
++        s.field_from("outcomeSettlements", || &self.outcome_settlements)?;
++        s.serialize_field("nameAndDescription", &self.name_and_description)?;
++        s.end()
++    }
++}
++
++impl Serialize for RegisterTemplateGroup {
++    #[inline(always)]
++    fn serialize<S: serde::Serializer>(&self, s: S) -> Result<S::Ok, S::Error> {
++        use serde::ser::SerializeStruct;
++        let mut s = s.serialize_struct("RegisterTemplateGroup", 2)?;
++        s.serialize_field("questionTemplate", &self.question_template)?;
++        s.field_from("namedOutcomeTemplates", || &self.named_outcome_templates)?;
++        s.end()
++    }
++}
+--- core/src/ser/impls.rs
++++ core/src/ser/impls.rs
+@@ -10 +10 @@
+-            #[inline]
++            #[inline(always)]
+@@ -53 +53 @@
+-    #[inline]
++    #[inline(always)]
+--- core/src/ser/mod.rs
++++ core/src/ser/mod.rs
+@@ -1854,0 +1855 @@
++    #[inline(always)]
+@@ -1917,0 +1919,10 @@
++
++    /// Write a borrowed field.
++    #[inline(always)]
++    fn field_from<'v, T: ?Sized + Serialize + 'v, G: FnOnce() -> &'v T>(
++        &mut self,
++        key: &'static str,
++        get: G,
++    ) -> Result<(), Self::Error> {
++        self.serialize_field(key, get())
++    }
+@@ -1988,0 +2000,24 @@
++    /// Field starting this variant.
++    #[inline(always)]
++    fn first_field<T: ?Sized + Serialize>(
++        &mut self,
++        key: &'static str,
++        value: &T,
++    ) -> Result<(), Self::Error> {
++        self.serialize_field(key, value)
++    }
++
++    /// Final field on the operation probe
++    fn final_field<const K: usize, T: ?Sized + Serialize>(
++        &mut self,
++        value: &T,
++    ) -> Result<(), Self::Error> {
++        let key = [
++            "args",
++            "namedOutcomeTemplateInstance",
++            "namedOutcomeTemplateInstances",
++            "description",
++        ][K];
++        self.serialize_field(key, value)
++    }
++
+--- json/src/ser.rs
++++ json/src/ser.rs
+@@ -65 +65 @@
+-    W: io::Write,
++    W: ProbeOutput,
+@@ -141 +141 @@
+-    #[inline]
++    #[inline(always)]
+@@ -189 +189 @@
+-    #[inline]
++    #[inline(always)]
+@@ -191 +191,3 @@
+-        format_escaped_str(&mut self.writer, &mut self.formatter, value).map_err(Error::io)
++        self.writer
++            .emit_string(&mut self.formatter, value)
++            .map_err(Error::io)
+@@ -213 +215 @@
+-    #[inline]
++    #[inline(always)]
+@@ -224 +226 @@
+-    #[inline]
++    #[inline(always)]
+@@ -265,3 +267 @@
+-        self.formatter
+-            .end_object(&mut self.writer)
+-            .map_err(Error::io)
++        self.writer.finish(&mut self.formatter).map_err(Error::io)
+@@ -424 +424 @@
+-            W: io::Write,
++            W: ProbeOutput,
+@@ -484 +484 @@
+-    W: io::Write,
++    W: ProbeOutput,
+@@ -490 +490 @@
+-    #[inline]
++    #[inline(always)]
+@@ -514 +514 @@
+-    #[inline]
++    #[inline(always)]
+@@ -531 +531 @@
+-    W: io::Write,
++    W: ProbeOutput,
+@@ -537 +537 @@
+-    #[inline]
++    #[inline(always)]
+@@ -545 +545 @@
+-    #[inline]
++    #[inline(always)]
+@@ -553 +553 @@
+-    W: io::Write,
++    W: ProbeOutput,
+@@ -575 +575 @@
+-    W: io::Write,
++    W: ProbeOutput,
+@@ -601 +601 @@
+-                ser.formatter.end_object(&mut ser.writer).map_err(Error::io)
++                ser.writer.finish(&mut ser.formatter).map_err(Error::io)
+@@ -613 +613 @@
+-    W: io::Write,
++    W: ProbeOutput,
+@@ -645 +645 @@
+-    #[inline]
++    #[inline(always)]
+@@ -668 +668 @@
+-    #[inline]
++    #[inline(always)]
+@@ -673 +673 @@
+-                _ => ser.formatter.end_object(&mut ser.writer).map_err(Error::io),
++                _ => ser.writer.finish(&mut ser.formatter).map_err(Error::io),
+@@ -685 +685 @@
+-    W: io::Write,
++    W: ProbeOutput,
+@@ -691 +691,10 @@
+-    #[inline]
++    #[inline(always)]
++    fn field_from<'v, T: ?Sized + Serialize + 'v, G: FnOnce() -> &'v T>(
++        &mut self,
++        key: &'static str,
++        get: G,
++    ) -> Result<()> {
++        self.read_field(key, get)
++    }
++
++    #[inline(always)]
+@@ -697 +706 @@
+-            Compound::Map { .. } => ser::SerializeMap::serialize_entry(self, key, value),
++            Compound::Map { .. } => self.entry(key, value),
+@@ -717 +726 @@
+-    #[inline]
++    #[inline(always)]
+@@ -731 +740 @@
+-    W: io::Write,
++    W: ProbeOutput,
+@@ -737,15 +746,32 @@
+-    #[inline]
+-    fn serialize_field<T>(&mut self, key: &'static str, value: &T) -> Result<()>
+-    where
+-        T: ?Sized + Serialize,
+-    {
+-        match *self {
+-            Compound::Map { .. } => ser::SerializeStruct::serialize_field(self, key, value),
+-            #[cfg(feature = "arbitrary_precision")]
+-            Compound::Number { .. } => unreachable!(),
+-            #[cfg(feature = "raw_value")]
+-            Compound::RawValue { .. } => unreachable!(),
+-        }
+-    }
+-
+-    #[inline]
++    #[inline(always)]
++    fn first_field<T: ?Sized + Serialize>(&mut self, key: &'static str, value: &T) -> Result<()> {
++        match self {
++            Compound::Map { .. } => self.entry(key, value),
++            _ => unreachable!(),
++        }
++    }
++
++    fn final_field<const K: usize, T: ?Sized + Serialize>(&mut self, value: &T) -> Result<()> {
++        let key = [
++            "args",
++            "namedOutcomeTemplateInstance",
++            "namedOutcomeTemplateInstances",
++            "description",
++        ][K];
++        match self {
++            Compound::Map { .. } => ser::SerializeMap::serialize_entry(self, key, value),
++            _ => unreachable!(),
++        }
++    }
++    fn serialize_field<T: ?Sized + Serialize>(
++        &mut self,
++        key: &'static str,
++        value: &T,
++    ) -> Result<()> {
++        match self {
++            Compound::Map { .. } => ser::SerializeMap::serialize_entry(self, key, value),
++            _ => unreachable!(),
++        }
++    }
++
++    #[inline(always)]
+@@ -753,17 +779,2 @@
+-        match self {
+-            Compound::Map { ser, state } => {
+-                match state {
+-                    State::Empty => {}
+-                    _ => tri!(ser.formatter.end_object(&mut ser.writer).map_err(Error::io)),
+-                }
+-                tri!(ser
+-                    .formatter
+-                    .end_object_value(&mut ser.writer)
+-                    .map_err(Error::io));
+-                ser.formatter.end_object(&mut ser.writer).map_err(Error::io)
+-            }
+-            #[cfg(feature = "arbitrary_precision")]
+-            Compound::Number { .. } => unreachable!(),
+-            #[cfg(feature = "raw_value")]
+-            Compound::RawValue { .. } => unreachable!(),
+-        }
++        self.finish_variant();
++        Ok(())
+@@ -797 +808 @@
+-    W: io::Write,
++    W: ProbeOutput,
+@@ -1159 +1170 @@
+-impl<'a, W: io::Write, F: Formatter> ser::Serializer for NumberStrEmitter<'a, W, F> {
++impl<'a, W: ProbeOutput, F: Formatter> ser::Serializer for NumberStrEmitter<'a, W, F> {
+@@ -1336 +1347 @@
+-impl<'a, W: io::Write, F: Formatter> ser::Serializer for RawValueStrEmitter<'a, W, F> {
++impl<'a, W: ProbeOutput, F: Formatter> ser::Serializer for RawValueStrEmitter<'a, W, F> {
+@@ -1654 +1665 @@
+-    #[inline]
++    #[inline(always)]
+@@ -2027 +2038 @@
+-    #[inline]
++    #[inline(always)]
+@@ -2032 +2043,2 @@
+-        self.current_indent -= 1;
++        let depth = &mut self.current_indent;
++        *depth -= 1;
+@@ -2036 +2048 @@
+-            tri!(indent(writer, self.current_indent, self.indent));
++            tri!(indent(writer, *depth, self.indent));
+@@ -2068,0 +2081 @@
++#[inline(always)]
+@@ -2179 +2192 @@
+-    W: io::Write,
++    W: ProbeOutput,
+@@ -2199 +2212 @@
+-    W: io::Write,
++    W: ProbeOutput,
+@@ -2285,0 +2299,129 @@
++/// Output paths used by this probe.
++pub trait ProbeOutput: io::Write {
++    /// Separator
++    fn sep<F: Formatter>(&mut self) -> io::Result<()> {
++        self.write_all(b": ")
++    }
++    /// Finish an object
++    fn finish<F: Formatter>(&mut self, f: &mut F) -> io::Result<()>
++    where
++        Self: Sized,
++    {
++        f.end_object(self)
++    }
++    /// Write a compact number.
++    fn emit_num<T: ?Sized + Serialize>(&mut self, _v: &T) -> Result<()>
++    where
++        Self: Sized,
++    {
++        unreachable!()
++    }
++    /// Write the quoted representation.
++    fn emit_string<F: Formatter>(&mut self, formatter: &mut F, value: &str) -> io::Result<()> {
++        format_escaped_str(self, formatter, value)
++    }
++}
++impl ProbeOutput for &mut Vec<u8> {
++    #[inline(always)]
++    fn finish<F: Formatter>(&mut self, f: &mut F) -> io::Result<()> {
++        f.end_object(&mut **self)
++    }
++    #[inline(always)]
++    fn sep<F: Formatter>(&mut self) -> io::Result<()> {
++        probe_extend::<F>(self, b": ");
++        Ok(())
++    }
++    #[inline(always)]
++    fn emit_num<T: ?Sized + Serialize>(&mut self, v: &T) -> Result<()> {
++        v.serialize(&mut Serializer::new(&mut **self))
++    }
++
++    #[inline(always)]
++    fn emit_string<F: Formatter>(&mut self, _: &mut F, value: &str) -> io::Result<()> {
++        let w = &mut **self;
++        append_byte(w, b'"');
++        escape_string::<F>(w, value);
++        append_byte(w, b'"');
++        Ok(())
++    }
++}
++#[inline(never)]
++fn escape_string<F: Formatter>(out: &mut Vec<u8>, s: &str) {
++    match format_escaped_str_contents(out, &mut CompactFormatter, s) {
++        Ok(()) => (),
++        Err(_) => unreachable!("writes to Vec are infallible"),
++    }
++}
++impl<T: io::Write> ProbeOutput for std::io::BufWriter<T> {}
++impl ProbeOutput for Vec<u8> {}
++#[inline(always)]
++fn append_byte(dst: &mut Vec<u8>, byte: u8) {
++    dst.reserve(1);
++    let len = dst.len();
++    // SAFETY reserve above guarantees space for the single initialized byte.
++    unsafe {
++        dst.as_mut_ptr().add(len).write(byte);
++        dst.set_len(len + 1);
++    }
++}
++
++#[inline(never)]
++/// Write bytes through the ordinary vector extension.
++pub fn probe_extend<F>(w: &mut Vec<u8>, bytes: &[u8]) {
++    w.extend_from_slice(bytes)
++}
++
++impl<'a, W: ProbeOutput, F: Formatter> Compound<'a, W, F> {
++    #[inline(never)]
++    fn finish_variant(self) {
++        match self {
++            Compound::Map { ser, state } => {
++                if state != State::Empty {
++                    ser.writer.finish(&mut ser.formatter).unwrap();
++                }
++                ser.formatter.end_object_value(&mut ser.writer).unwrap();
++                ser.writer.finish(&mut ser.formatter).unwrap();
++            }
++            _ => unreachable!(),
++        }
++    }
++}
++
++impl<'a, W: ProbeOutput, F: Formatter> Compound<'a, W, F> {
++    #[inline(always)]
++    fn entry<T: ?Sized + Serialize>(&mut self, key: &'static str, value: &T) -> Result<()> {
++        self.read_field(key, || value)
++    }
++    #[inline(always)]
++    fn read_field<'v, T: ?Sized + Serialize + 'v, G: FnOnce() -> &'v T>(
++        &mut self,
++        key: &'static str,
++        get: G,
++    ) -> Result<()> {
++        ser::SerializeMap::serialize_key(self, key)?;
++        if let Compound::Map { ser, .. } = self {
++            let ser = &mut **ser;
++            let value = get();
++            if matches!(
++                key,
++                "nameAndDescription" | "fallbackNameAndDescription" | "namedOutcomes"
++            ) {
++                ser.writer.sep::<F>().map_err(Error::io)?;
++            } else {
++                ser.formatter
++                    .begin_object_value(&mut ser.writer)
++                    .map_err(Error::io)?;
++            }
++            if matches!(key, "question" | "outcome" | "quoteToken") {
++                ser.writer.emit_num(value)?;
++            } else {
++                value.serialize(&mut *ser)?;
++            }
++            return ser
++                .formatter
++                .end_object_value(&mut ser.writer)
++                .map_err(Error::io);
++        }
++        unreachable!()
++    }
++}
+--- json/src/value/mod.rs
++++ json/src/value/mod.rs
+@@ -225,0 +226 @@
++        impl crate::ser::ProbeOutput for &mut WriterFormatter<'_, '_> {}

@@ -1,0 +1,24 @@
+Node 115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Two clean builds agree on writer, fields, linked helpers and unwind.
+Rejected 5402 byte control 6a50404f6de225a800ff1c5e623b6ba9cfc97fd5639a849a57527afd2f1f7031 fixed differences 25 sites 0x50cc841 0x50cc843 0x50cc844 0x50cc845 0x50cc846 0x50cc847 0x50cc848 0x50cc849 0x50cc84a 0x50cc84f 0x50cc850 0x50cc851 0x50cc852 0x50cc853 0x50cc854 0x50cc857 0x50cc85a 0x50cc86a 0x50cc86f 0x50cc879 0x50cc882 0x50cc885 0x50cd7e6 0x50cd7ec 0x50cd7fa
+0x4fcdae0 23serialize_tuple_variant 856 vs 856 equal outside helper fields True
+0x4fcde40 24serialize_struct_variant 843 vs 843 equal outside helper fields True
+0x510d230 13serialize_key 520 vs 520 equal outside helper fields True
+0x4dfe400 u64$GT$5write 322 vs 322 equal outside helper fields True
+0x4e1c140 13serialize_raw 260 vs 260 equal outside helper fields True
+0x5131050 11final_field:treasuryStaker 240 vs 240 equal outside helper fields True
+0x5131710 15serialize_field 224 vs 224 equal outside helper fields True
+0x51318d0 14finish_variant 631 vs 631 equal outside helper fields True
+0x5963a10 21do_reserve_and_handle 142 vs 142 equal outside helper fields True
+0x50a3510 13escape_string 552 vs 552 equal outside helper fields True
+0x50c35b0 OutcomeDeployOperation$u20$as$u20$serde_core..ser..Serialize$GT$9serialize 9425 vs 9425 equal outside helper fields True
+0x5b2c010 17extend_from_slice 106 vs 106 equal outside helper fields True
+0x5130dc0 SerializeTupleVariant$GT$3end 644 vs 644 equal outside helper fields True
+0x1680e60 5panic 18 vs 18 equal outside helper fields True
+0x1681da0 24panic_const_add_overflow 25 vs 25 equal outside helper fields True
+0x1681e40 24panic_const_sub_overflow 25 vs 25 equal outside helper fields True
+0x50cc490 0x50cd9aa object 5010 placed 5402 fields 112
+Fixed bytes 4954 destinations 0x91a280 0x91b6ae 0x4fcdae0 0x91b6ac 0x4fcdae0 0x91b6ad 0x4fcdae0 0x91b6ab 0x4fcdae0 0x91b6b0 0x4fcde40 0x91b62a 0x510d230 0x4dfe400 0x64df508 0x91b62f 0x510d230 0x4e1c140 0x5131050 0x91b64c 0x5131710 0x91b65e 0x5131710 0x51318d0 0x64df508 0x64df508 0x64df508 0x64df508 0x5963a10 0x64df508 0x91b6aa 0x50a3510 0x50a3510 0x5963a10 0x64df508 0x91b6af 0x50a3510 0x50c35b0 0x5963a10 0x64df508 0x5963a10 0x50a3510 0x64df508 0x5963a10 0x5963a10 0x50a3510 0x64df508 0x5963a10 0x4e1c140 0x5963a10 0x50a3510 0x64df508 0x5963a10 0x5963a10 0x4e1c140 0x64df508 0x5963a10 0x64df508 0x5963a10 0x459fd8 0x91b3c8 0x5b2c010 0x5130dc0 0x91c251 0x64a1ee8 0x64df730 0x5963a10 0x5963a10 0x5963a10 0x5963a10 0x5963a10 0x5963a10 0x5963a10 0x5963a10 0x5963a10 0x5963a10 0x5963a10 0x5963a10 0x5963a10 0x5963a10 0x91c251 0x64a1eb8 0x64df730 0x91c251 0x64a1f98 0x64df730 0x5963a10 0x5963a10 0x5963a10 0x5963a10 0x5963a10 0x5963a10 0x5963a10 0x5963a10 0x5963a10 0x5963a10 0x5963a10 0x5963a10 0x5963a10 0x5963a10 0x5963a10 0x5963a10 0x5963a10 0x5963a10 0x5963a10 0x5963a10 0x5963a10 0x5963a10 0x64a1e70 0x64df520 0x64a1e40 0x64df848
+Inbound calls 0x5048a6d 0x5122a42 0x5327be2
+Stable 00/ff. CIE and CFI agree, no LSDA. Rejected all wrong destinations, endpoints and +/-1 lengths.
+Rejected corruption of first and last fixed bytes and all single-field omissions.

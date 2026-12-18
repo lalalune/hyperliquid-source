@@ -1,0 +1,21 @@
+Node 115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Two clean builds. Check the writer and all helpers except write_uint for agreement.
+Rejected 1180 byte control f713dc397c2fc71e45204c032d165e9e274f1a0131611fa4002b6eff386010fe missing reserve arguments ecx and r8d
+0x53001a0 25serialize_newtype_variant 168 vs 325 equal outside helper fields False
+0x52f07e0 23serialize_tuple_variant 164 vs 340 equal outside helper fields False
+0x57cf860 9write_str 1115 vs 1201 equal outside helper fields False
+0x2eabb50 10to_hex_raw 558 vs 398 equal outside helper fields False
+0x57d0b20 5to_u8 78 vs 78 equal outside helper fields True
+0x52ff1a0 25serialize_newtype_variant 143 vs 308 equal outside helper fields False
+0x52fe250 24serialize_struct_variant 195 vs 368 equal outside helper fields False
+0x57d00b0 10write_uint 1763 vs 405 equal outside helper fields False
+0x526efb0 15serialize_field:technicalStaker 161 vs 161 equal outside helper fields True
+0x526f1d0 15serialize_field:treasuryEvmAddress 161 vs 161 equal outside helper fields True
+0x5963650 11finish_grow 233 vs 233 equal outside helper fields True
+0x5963a10 21do_reserve_and_handle 127 vs 142 equal outside helper fields False
+Repeat write_uint 750 vs 405 at writer offset 810. Same object fields and writer. Neither uint helper qualifies.
+0x50cbfe0 0x50cc487 object 1049 placed 1191 fields 41
+Fixed bytes 1027 destinations 0x91a264 0x91c1d4 0x91b6aa 0x53001a0 0x91c1d4 0x91b6ae 0x91c1d4 0x91b6ac 0x52f07e0 0x57cf860 0x64e4d08 0x57cf860 0x91c1d4 0x91b6ad 0x52f07e0 0x57cf860 0x91c1d4 0x91b6ab 0x52f07e0 0x64e4d08 0x57cf860 0x57d0b20 0x91c1d4 0x91b6af 0x52ff1a0 0x91c1d4 0x91b6b0 0x52fe250 0x91b62a 0x57cf860 0x57d00b0 0x91b62f 0x526efb0 0x91b63e 0x526efb0 0x91b64c 0x526f1d0 0x91b65e 0x526f1d0 0x5963650 0x5963a10
+Inbound calls 0x528ac14 0x5302ece 0x530c029
+Stable 00/ff. CIE and CFI agree, no LSDA. Rejected all wrong destinations, endpoints and +/-1 lengths.
+Rejected corruption of first and last fixed bytes and all single-field omissions.
