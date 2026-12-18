@@ -6,6 +6,7 @@ from pathlib import Path
 
 import capstone as cs
 import row as copy_check
+import entry as entry_check
 from elftools.elf.elffile import ELFFile
 
 sys.path.insert(0, "research/work-items/RE-004-node115-spot-sweep")
@@ -357,7 +358,9 @@ def drop_helper(label, va, length, expected, build=objects):
     print("Drop", hex(va), label, row, sha(raw), sha(native))
     print("Drop bytes", raw.hex(), native.hex())
     print("Drop controls", views.controls(va, raw, native, row["fields"], bindings))
-    if va in (0x2df90b0, 0x230af10):
+    if va in (0x2471630, 0x24b0880):
+        plain_frame(obj, label, va)
+    elif va in (0x2df90b0, 0x230af10, 0x24b16a0):
         recursive_frame(obj, label, va)
     else:
         info = sweep.unwind(image, obj, frames[va], label)
@@ -472,11 +475,13 @@ def recursive_frame(obj, name, va):
     lsda = obj.get_section_by_name(refs[pos+17]).data()
     check(obj.get_section_by_name(".rela" + refs[pos+17]) is None, "LSDA fields")
     native = ref.blob_at(image, target["lsda"], len(lsda))
-    check(lsda == native and len(lsda) == 28 and lsda[:5] == bytes.fromhex("ff9b150110"),
+    header = "ff9b150111" if va == 0x24b16a0 else "ff9b150110"
+    check(lsda == native and len(lsda) == 28 and lsda[:5] == bytes.fromhex(header),
           "recursive LSDA")
     sites = call_sites(lsda, 3)
-    check(sites == [(96, 5, 183, 0), (197, 16, 291, 1), (213, 84, 0, 0)],
-          "recursive landing pads")
+    expected = ([(224, 11, 263, 0), (277, 12, 302, 1), (289, 19, 0, 0)] if va == 0x24b16a0
+                else [(96, 5, 183, 0), (197, 16, 291, 1), (213, 84, 0, 0)])
+    check(sites == expected, "landing pads")
     print("Recursive call sites", sites)
     print("Recursive frame", target, sc.hex(), tc.hex(), sf.hex(), tf.hex(),
           lsda.hex(), native.hex(), hex(slot), hex(image.relative()[slot]))
@@ -525,3 +530,148 @@ def recursive_copies():
 
 
 recursive_copies()
+
+
+def removal_drops():
+    other = [ELFFile(io.BytesIO(p.read_bytes())) for p in
+             Path(sys.argv[3]).glob("view_probe*twap_views*rcgu.o.rcgu.o")]
+    original = (sweep.BASE / "bodies.bin").read_bytes()
+
+    def caller(build, pattern, va, body):
+        _, name, raw = find(build, "twap_views" + pattern)
+        check(raw == body, "removal source")
+        result = stores.helper(build, name, image, va)
+        check(result["relocation_qualified"], "removal caller")
+        print("Removal", hex(va), name, sha(raw), result["edges"])
+        return result["edges"]
+
+    def edge(edges, off, dest, role):
+        (label, address), = [(n, a) for x, n, a in edges if x == off]
+        check(role in label and address == hex(dest), "destructor edge")
+        return label
+
+    first = caller(objects, "5first17h", 0x2d2f510, original[:1387])
+    normal = caller(objects, "4both17h", 0x2d2d020, original[1387:])
+    running = caller(other, "4both17h", 0x2d2d020, original[1387:])
+    for build, chain, length in [(objects, normal, 1387), (other, running, 2537)]:
+        _, name, body = find(build, "twap_views5first17h")
+        check(edge(chain, 42, 0x2d2f510, "5first17h") == ".text." + name and
+              len(body) == length, "first-store extent")
+        print("First store", name, length, sha(body))
+
+    # The entry lookup has register differences. Follow only its checked edges.
+    lookup = edge(first, 38, 0x2db1cb0, "entry_ref")
+    result = stores.helper(objects, lookup, image, 0x2db1cb0)
+    check(len(result["non_relocation_difference_offsets"]) == 35, "entry residual")
+    print("Entry residual", result)
+    entry_check.verify(find(objects, lookup)[2], ref.blob_at(image, 0x2db1cb0, 984),
+                       result["non_relocation_difference_offsets"], decode, check)
+    entry = result["edges"]
+    account = edge(entry, 194, 0x247b480, "BTreeMap")
+    check(account == edge(entry, 334, 0x247b480, "BTreeMap"), "entry tree")
+    rows = edge(entry, 505, 0x24b16a0, "Trigger")
+    for off in [516, 890]:
+        check(rows == edge(entry, off, 0x24b16a0, "Trigger"), "entry slice")
+    trigger = edge(first, 951, 0x2442070, "dying_next")
+    check(trigger == edge(first, 1271, 0x2442070, "dying_next"), "trigger cursor")
+    cleanup = drop_helper(rows, 0x24b16a0, 308, releases(194) + [
+        (231, 4, trigger, 0x2442070), (285, 4, "Trigger", 0x24b0880),
+        (298, 4, "_Unwind_Resume", 0x63f0a50), (304, 9, "panic_in_cleanup", 0x64df4c0)])
+    drop_helper(cleanup[2][1], 0x24b0880, 171, releases(99) + [(151, 4, trigger, 0x2442070)])
+
+    def cursor_drop(build, label, va):
+        delta = 4 if va == 0x2442b80 else 0
+        drop_helper(label, va, 938, releases(229+delta, 298+delta, 499, 904) + [
+            (911, 2, ".data.rel.ro.", 0x642fba8), (917, 9, "unwrap_failed", 0x64df830),
+            (926, 2, ".data.rel.ro.", 0x642fc20), (932, 9, "unwrap_failed", 0x64df830)], build)
+
+    cursor_drop(objects, trigger, 0x2442070)
+    for build, chain in [(objects, normal), (other, running)]:
+        inner = edge(chain, 1351, 0x244ea80, "dying_next")
+        direct = edge(chain, 2232, 0x2471630, "BTreeMap")
+        drop_helper(direct, 0x2471630, 139, [(119, 4, inner, 0x244ea80)], build)
+        cursor_drop(build, inner, 0x244ea80)
+    split = edge(normal, 2110, 0x2470130, "BTreeMap")
+    check(symbol(split)[1]["st_size"] == 96, "split drop negative")
+    print("Normal account drop", split, 96, "vs 1065")
+    second = edge(running, 2110, 0x2470130, "BTreeMap")
+    for build, label, va in [(objects, account, 0x247b480), (other, second, 0x2470130)]:
+        row = drop_helper(label, va, 1065, [
+            (105, 4, "dying_next", 0x2442b80), *releases(126),
+            (178, 4, "dying_next", 0x2442b80), *releases(1044),
+            (1051, 2, ".data.rel.ro.", 0x642fba8), (1057, 9, "unwrap_failed", 0x64df830)], build)
+        check(row[0][1] == row[2][1], "account cursor")
+        cursor_drop(build, row[0][1], 0x2442b80)
+
+
+removal_drops()
+
+
+def sized_free_calls(va, reg, sites):
+    """Track the GOT load across all normal CFG paths to each register call."""
+    _, end = image.exact_fde(va)
+    code = {x.address: x for x in decode(ref.blob_at(image, va, end-va), va)}
+    incoming = [(va, None)]
+    seen = set()
+    calls = set()
+    aliases = ({"rbx", "ebx", "bx", "bh", "bl"} if reg == "rbx"
+               else {"r12", "r12d", "r12w", "r12b"})
+    while incoming:
+        pc, source = incoming.pop()
+        if (pc, source) in seen:
+            continue
+        seen.add((pc, source))
+        x = code[pc]
+        following = pc + x.size
+        if x.mnemonic == "call" and x.operands[0].type == cs.CS_OP_REG:
+            check(x.op_str == reg and source is not None, "unresolved register call")
+            calls.add((source-va, pc-va))
+        # Both registers are callee-saved in the x86-64 System V ABI.
+        if aliases.intersection(x.reg_name(r) for r in x.regs_access()[1]):
+            source = None
+            if (x.mnemonic == "mov" and x.op_str.startswith(reg + ", ") and
+                    x.operands[1].type == cs.CS_OP_MEM and
+                    x.operands[1].mem.base == cs.x86.X86_REG_RIP and
+                    following + x.disp == 0x64df4a0):
+                source = pc
+        if x.group(cs.CS_GRP_JUMP):
+            check(x.operands[0].type == cs.CS_OP_IMM, "indirect jump")
+            incoming.append((x.operands[0].imm, source))
+        if x.mnemonic not in ("jmp", "ret", "ud2") and following < end:
+            incoming.append((following, source))
+    check(sorted(calls) == sites, "sized free sites")
+    print("Sized free load/call offsets", hex(va), reg, sorted(calls))
+
+
+for base in (0x2442070, 0x244ea80, 0x2442b80):
+    shift = 4 if base == 0x2442b80 else 0
+    sized_free_calls(base, "rbx", [(226+shift, 261), (496, 550+shift)])
+for base in (0x247b480, 0x2470130):
+    sized_free_calls(base, "r12", [(123, i) for i in (163, 549, 788 if base == 0x247b480 else 784, 965)])
+
+
+def reject_other_layout(left, right):
+    # A similarly sized function with different node sizes must fail even
+    # after all link-dependent operands have been excluded.
+    length = image.exact_fde(left)[1] - left
+    check(image.exact_fde(right)[1] == right + length, "layout control extent")
+    def stable(va):
+        data = bytearray(ref.blob_at(image, va, length))
+        for x in decode(bytes(data), va):
+            if x.mnemonic == "call" and x.operands[0].type == cs.CS_OP_IMM:
+                off = x.address - va + x.imm_offset
+            elif any(o.type == cs.CS_OP_MEM and o.mem.base == cs.x86.X86_REG_RIP
+                     for o in x.operands):
+                off = x.address - va + x.disp_offset
+            else:
+                continue
+            data[off:off+4] = bytes(4)
+        return data
+
+    diff = [i for i, (a, b) in enumerate(zip(stable(left), stable(right), strict=True)) if a != b]
+    check(diff, "accepted other layout")
+    print("Separate targets", hex(left), hex(right), diff)
+
+
+reject_other_layout(0x2442070, 0x244ea80)
+reject_other_layout(0x247b480, 0x2470130)

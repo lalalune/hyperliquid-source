@@ -84,3 +84,46 @@ fn recursive_event_layout() {
         }
     }
 }
+
+#[test]
+fn demotion_after_removal() {
+    fn large<V: Copy>(len: u64, value: V) -> L1Map<u64, V> {
+        L1Map::Large((0..len).map(|k| (k, value)).collect())
+    }
+
+    let sample = populated(0);
+    let trigger = *sample.triggers.get(&[1; 20]).unwrap().get(&0).unwrap();
+    let running = *sample.running.get(&[0; 20]).unwrap().get(&0).unwrap();
+    let user = [1; 20];
+    for before in [32_u64, 33] {
+        let mut state = State {
+            prefix: [0; 3],
+            triggers: L1Map::default(),
+            running: L1Map::default(),
+        };
+        state.triggers.insert(user, large(before, trigger));
+        state.running.insert(user, large(before, running));
+        let after = before as usize - 1;
+        assert!(matches!(both(&mut state, user, 0), Ok(Removed::Trigger(_))));
+        assert_eq!(state.running.get(&user).unwrap().len(), before as usize);
+        assert!(matches!(both(&mut state, user, 0), Ok(Removed::Running(_))));
+        let a = state.triggers.get(&user).unwrap();
+        let b = state.running.get(&user).unwrap();
+        assert_eq!((a.len(), b.len()), (after, after));
+        assert_eq!((a.is_large(), b.is_large()), (after >= 32, after >= 32));
+        assert!(a.get(&0).is_none() && b.get(&0).is_none());
+        assert!(a.get(&(before - 1)).is_some() && b.get(&(before - 1)).is_some());
+
+        // Removing the last running row also removes its outer account.
+        state.running = L1Map::Large(
+            (1..=before)
+                .map(|i| ([i as u8; 20], large(1, running)))
+                .collect(),
+        );
+        assert!(matches!(both(&mut state, user, 0), Ok(Removed::Running(_))));
+        assert!(state.running.get(&user).is_none());
+        assert_eq!(state.running.len(), after);
+        assert_eq!(state.running.is_large(), after >= 32);
+        assert_eq!(state.running.get(&[2; 20]).unwrap().len(), 1);
+    }
+}
