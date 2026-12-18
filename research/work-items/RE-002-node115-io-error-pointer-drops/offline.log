@@ -1,0 +1,14 @@
+$ rustc +1.95.0 -V
+rustc 1.95.0 (59807616e 2026-04-14)
+[exit 0]
+$ python3 research/work-items/RE-002-node115-io-error-pointer-drops/census.py --write work/i1 work/i2
+2 identical builds
+verified {"fdes": 48, "bytes": 3303, "raw_equal_bytes": 2617}
+[exit 0]
+$ objdump: io::Error drop operand in Result<iolib::WireA, rmp_serde::decode::Error> drop, cgu1 (i1)
+  25:	add    $0x10,%rdi
+$ objdump: io::Error drop operand in Result<iolib::WireA, rmp_serde::decode::Error> drop, cgu16 (i1)
+  25:	mov    0x10(%rdi),%rdi
+$ (scratch build, not replayed by build.sh) the same workspace without keep_io_drop, codegen units 1 and 16: offset 0x25 of the WireA Result drop
+  25:	mov    0x10(%rdi),%rdi
+(both unit counts; the io::Error drop is argument-promoted and takes the value)
