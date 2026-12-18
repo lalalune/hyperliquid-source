@@ -577,6 +577,13 @@ pub fn parse_info_request_kind(json_body: &[u8]) -> Result<InfoRequestKind, Requ
         skip_ws(json_body, &mut cursor);
 
         if key_bytes == INFO_REQUEST_TAG_KEY.as_bytes() {
+            // The internally tagged serde enum this mirrors rejects a
+            // second `type` tag (duplicate field); silently keeping
+            // the last one would dispatch a body the node refuses,
+            // e.g. {"type":"bogus","type":"meta"}.
+            if found_type.is_some() {
+                return Err(syntax_err(json_body, cursor, None));
+            }
             if json_body.get(cursor) != Some(&b'"') {
                 return Err(syntax_err(json_body, cursor, None));
             }
@@ -693,6 +700,29 @@ mod tests {
                 "{good:?}"
             );
         }
+    }
+
+    #[test]
+    fn duplicate_type_tag_is_a_syntax_error() {
+        // The internally tagged enum rejects a second `type` tag
+        // instead of dispatching on whichever value came last.
+        for bad in [
+            &br#"{"type":"bogus","type":"meta"}"#[..],
+            br#"{"type":"meta","type":"meta"}"#,
+            br#"{"type":"meta","dex":null,"type":"webData2"}"#,
+        ] {
+            assert!(
+                matches!(
+                    parse_info_request_kind(bad),
+                    Err(RequestParseError::Syntax { .. })
+                ),
+                "{bad:?}"
+            );
+        }
+        assert_eq!(
+            parse_info_request_kind(br#"{"dex":null,"type":"meta"}"#),
+            Ok(InfoRequestKind::Meta)
+        );
     }
 
     #[test]
