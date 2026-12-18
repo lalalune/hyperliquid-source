@@ -1,0 +1,236 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "records": [
+    {
+      "start": 87427616,
+      "end": 87427838,
+      "fde": 16196056,
+      "symbol": "_ZN7replies1_93_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$replies..Hip3BackstopLiquidatorState$GT$9serialize17hd7312a75a416f637E",
+      "relocations": [
+        {
+          "offset": 48,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "destination": 92070144,
+          "symbol": "_ZN3rmp6encode13write_map_len17hf5f98c6d56973529E"
+        },
+        {
+          "offset": 92,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "destination": 92072864,
+          "symbol": "_ZN3rmp6encode15write_array_len17h4bc90541cd41086cE"
+        },
+        {
+          "offset": 116,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "destination": 9588268,
+          "symbol": "",
+          "section": ".rodata..Lanon.6cb0413abc70cdeb3fbcc3e4b8ee77c7.3",
+          "literal": "user_to_deposit"
+        },
+        {
+          "offset": 129,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "destination": 92076128,
+          "symbol": "_ZN3rmp6encode3str9write_str17h3501c3547541527dE"
+        },
+        {
+          "offset": 149,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "destination": 86604384,
+          "symbol": "_ZN102_$LT$$RF$mut$u20$rmp_serde..encode..Serializer$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..Serializer$GT$11collect_seq17hc7a4af10438df184E",
+          "local_size": 1100,
+          "linked_size": 1165
+        }
+      ],
+      "source_body_sha256": "52e9f84f4e9db502ad818e67e607a91069208cd9882f2d25f1633abf5b4f75a0",
+      "target_body_sha256": "62bab7ad287ef2779871bdff01e5dc9b6c4e3118db167b32d69f097b250238e2",
+      "comparison": {
+        "bytes": 222,
+        "raw_equal_bytes": 205,
+        "relocation_bytes": 20,
+        "non_relocation_bytes": 202,
+        "equal_non_relocation_bytes": 202,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          48,
+          49,
+          50,
+          92,
+          93,
+          94,
+          116,
+          117,
+          118,
+          119,
+          129,
+          130,
+          131,
+          149,
+          150,
+          151,
+          152
+        ],
+        "non_relocation_difference_offsets": []
+      },
+      "source_offset": 0,
+      "edges": [
+        [
+          88724224,
+          88725076,
+          9604694
+        ],
+        [
+          88724224,
+          88725101,
+          86447728
+        ],
+        [
+          86447728,
+          86447778,
+          87427616
+        ],
+        [
+          86604384,
+          86604752,
+          87099408
+        ]
+      ],
+      "cfi": [
+        "LOC CFA rbx r12 r14 r15 ra",
+        "0x0 rsp+8 u u u u c-8",
+        "0x2 rsp+16 u u u u c-8",
+        "0x4 rsp+24 u u u u c-8",
+        "0x6 rsp+32 u u u u c-8",
+        "0x7 rsp+40 u u u u c-8",
+        "0xb rsp+64 c-40 c-32 c-24 c-16 c-8",
+        "0xd6 rsp+40 c-40 c-32 c-24 c-16 c-8",
+        "0xd7 rsp+32 c-40 c-32 c-24 c-16 c-8",
+        "0xd9 rsp+24 c-40 c-32 c-24 c-16 c-8",
+        "0xdb rsp+16 c-40 c-32 c-24 c-16 c-8",
+        "0xdd rsp+8 c-40 c-32 c-24 c-16 c-8"
+      ],
+      "sink": "borrowed",
+      "import_limit": 50
+    },
+    {
+      "start": 87428448,
+      "end": 87428798,
+      "fde": 16196188,
+      "symbol": "_ZN7replies1_93_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$replies..Hip3BackstopLiquidatorState$GT$9serialize17hab439a53c0000441E",
+      "relocations": [
+        {
+          "offset": 159,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "destination": 86822528,
+          "symbol": "_ZN102_$LT$$RF$mut$u20$rmp_serde..encode..Serializer$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..Serializer$GT$11collect_seq17hbedaf90fa66e539dE",
+          "local_size": 972,
+          "linked_size": 777
+        },
+        {
+          "offset": 230,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "destination": 93731344,
+          "symbol": "_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h7b2f4d19cc1541f7E"
+        },
+        {
+          "offset": 275,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "destination": 93731344,
+          "symbol": "_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h7b2f4d19cc1541f7E"
+        },
+        {
+          "offset": 327,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "destination": 93731344,
+          "symbol": "_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h7b2f4d19cc1541f7E"
+        }
+      ],
+      "source_body_sha256": "0e23f0cabf6a3a6610332e68e733fa6819a9701da5edf62d3428f1dcb4eedbbe",
+      "target_body_sha256": "ad954a3865e13bfce5e458705f1828e8cc3c432677afef35ce6f28872c7fd0b0",
+      "comparison": {
+        "bytes": 350,
+        "raw_equal_bytes": 337,
+        "relocation_bytes": 16,
+        "non_relocation_bytes": 334,
+        "equal_non_relocation_bytes": 334,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          159,
+          160,
+          161,
+          162,
+          230,
+          231,
+          232,
+          275,
+          276,
+          277,
+          327,
+          328,
+          329
+        ],
+        "non_relocation_difference_offsets": []
+      },
+      "source_offset": 222,
+      "edges": [
+        [
+          88725344,
+          88726360,
+          9604694
+        ],
+        [
+          88725344,
+          88726385,
+          86443760
+        ],
+        [
+          86443760,
+          86443810,
+          87428448
+        ],
+        [
+          86822528,
+          86822797,
+          87099408
+        ]
+      ],
+      "cfi": [
+        "LOC CFA rbx rbp r14 r15 ra",
+        "0x0 rsp+8 u u u u c-8",
+        "0x1 rsp+16 u u u u c-8",
+        "0x3 rsp+24 u u u u c-8",
+        "0x5 rsp+32 u u u u c-8",
+        "0x6 rsp+40 u u u u c-8",
+        "0xa rsp+64 c-40 c-16 c-32 c-24 c-8",
+        "0xc5 rsp+40 c-40 c-16 c-32 c-24 c-8",
+        "0xc6 rsp+32 c-40 c-16 c-32 c-24 c-8",
+        "0xc8 rsp+24 c-40 c-16 c-32 c-24 c-8",
+        "0xca rsp+16 c-40 c-16 c-32 c-24 c-8",
+        "0xcb rsp+8 c-40 c-16 c-32 c-24 c-8",
+        "0xcc rsp+64 c-40 c-16 c-32 c-24 c-8"
+      ],
+      "sink": "owned",
+      "import_limit": 100
+    }
+  ]
+}
