@@ -1,0 +1,63 @@
+{
+ "work_item": "RE-007-node115-risk-mark-clear",
+ "task": "RE-007",
+ "component": "risk",
+ "target": {
+  "path": "artifacts/node/115/hl-node",
+  "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
+ },
+ "crate": "src/node115-risk-mark-clear",
+ "compiler": "rustc 1.95.0 (59807616e 2026-04-14)",
+ "build": {
+  "command": [
+   "cargo",
+   "+1.95.0",
+   "rustc",
+   "--offline",
+   "--locked",
+   "--release",
+   "--bin",
+   "risk_mark_clear",
+   "-q",
+   "--",
+   "--emit=obj"
+  ],
+  "profile": [
+   "opt-level=3",
+   "codegen-units=1",
+   "overflow-checks=true",
+   "relocation-model=pie (cargo default)"
+  ]
+ },
+ "boundary": "complete .eh_frame FDE extent at each start address",
+ "summary": {
+  "windows": 1,
+  "target_bytes": 412,
+  "raw_equal_windows": 0,
+  "relocation_qualified_windows": 0,
+  "unmatched_windows": 1,
+  "raw_equal_bytes": 0,
+  "relocation_bytes": 0,
+  "non_relocation_difference_bytes": 0
+ },
+ "records": [
+  {
+   "id": "node115-risk-mark-clear-366cc80",
+   "function": "risk_mark_clear",
+   "component": "risk",
+   "role": "Mark-list clear: mem::take Vec<Price>, map each full asset key to the displayed u32, append a missing-price String in row order, then release the old allocation (extent mismatch: built 405 B, target 412 B)",
+   "attribution": "Direct call at 0x447ad3a in the open-interest gate 0x447ab80..0x447aded; hardcoded Mark selector, source byte +0x48, String Vec +0x50 and template 0x43af28 established by RE-006-open-interest-gate-115 and RE-007-node115-price-retention-messages.",
+   "start": 57068672,
+   "end": 57069084,
+   "start_hex": "0x366cc80",
+   "end_hex": "0x366ce1c",
+   "target_fde_bytes": 412,
+   "built_bytes": 405,
+   "source_offset": 0,
+   "source_body_sha256": "406403678d656228fa37efcb6f34b004e194dff8870e3a9d2915ddcece95f0b2",
+   "target_body_sha256": "101eef740ea320c44a03f3b589dc70d3164953ae5d06c91d5dce32af0dc86767",
+   "status": "unmatched-extent",
+   "relocations": null
+  }
+ ]
+}

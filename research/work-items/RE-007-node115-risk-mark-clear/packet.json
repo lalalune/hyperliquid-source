@@ -1,0 +1,14 @@
+{
+ "task": "RE-007",
+ "component": "risk",
+ "crate": "src/node115-risk-mark-clear",
+ "windows": [
+  {
+   "id": "node115-risk-mark-clear-366cc80",
+   "function": "risk_mark_clear",
+   "start": "0x366cc80",
+   "role": "Mark-list clear: mem::take Vec<Price>, map each full asset key to the displayed u32, append a missing-price String in row order, then release the old allocation (extent mismatch: built 405 B, target 412 B)",
+   "attribution": "Direct call at 0x447ad3a in the open-interest gate 0x447ab80..0x447aded; hardcoded Mark selector, source byte +0x48, String Vec +0x50 and template 0x43af28 established by RE-006-open-interest-gate-115 and RE-007-node115-price-retention-messages."
+  }
+ ]
+}
