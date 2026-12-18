@@ -1,0 +1,177 @@
+{
+ "schema_version": 1,
+ "packet": "RE-011-i3918-evm-action9-38d3490",
+ "issue": 3918,
+ "component": "evm",
+ "target": {
+  "path": "artifacts/node/115/hl-node",
+  "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
+ },
+ "analysis": "static only; captured node was not executed",
+ "functions": [
+  {
+   "role": "action-9 head check",
+   "start": "0x38bee80",
+   "end": "0x38bf114",
+   "bytes": 660
+  },
+  {
+   "role": "action-9 (address,string) decoder",
+   "start": "0x38d3490",
+   "fde_end": "0x38d3877",
+   "fde_bytes": 999,
+   "aligned_slot_end": "0x38d3880",
+   "aligned_slot_bytes": 1008,
+   "padding": "9 int3 bytes after the FDE"
+  },
+  {
+   "role": "dynamic string sequence helper",
+   "start": "0x392c7a0",
+   "end": "0x392c9b1",
+   "bytes": 529
+  }
+ ],
+ "direct_calls": [
+  {
+   "site": "0x38bfdbc",
+   "destination": "0x38bee80"
+  },
+  {
+   "site": "0x38bfdd7",
+   "destination": "0x38d3490"
+  },
+  {
+   "site": "0x38d350f",
+   "destination": "0x392c7a0"
+  }
+ ],
+ "parser_rejections": [
+  {
+   "branch": "0x38bfdc3",
+   "destination": "0x38c0323",
+   "condition": "head check returned false"
+  },
+  {
+   "branch": "0x38bfde7",
+   "destination": "0x38c0323",
+   "condition": "decoder returned no value"
+  }
+ ],
+ "head_check": {
+  "minimum_input_bytes": 96,
+  "zero_byte_offsets": [
+   0,
+   1,
+   2,
+   3,
+   4,
+   5,
+   6,
+   7,
+   8,
+   9,
+   10,
+   11,
+   32,
+   33,
+   34,
+   35,
+   36,
+   37,
+   38,
+   39,
+   40,
+   41,
+   42,
+   43,
+   44,
+   45,
+   46,
+   47,
+   48,
+   49,
+   50,
+   51,
+   52,
+   53,
+   54,
+   55,
+   56,
+   57,
+   58,
+   59,
+   60,
+   61,
+   62,
+   64,
+   65,
+   66,
+   67,
+   68,
+   69,
+   70,
+   71,
+   72,
+   73,
+   74,
+   75,
+   76,
+   77,
+   78,
+   79,
+   80,
+   81,
+   82,
+   83,
+   84,
+   85,
+   86,
+   87,
+   88,
+   89,
+   90,
+   91,
+   92,
+   93,
+   94
+  ],
+  "address_padding_offsets": "0x00..0x0b",
+  "address_bytes": "0x0c..0x1f",
+  "tail_offset_zero_prefix": "0x20..0x3e",
+  "tail_offset_low_byte_offset": 63,
+  "tail_offset": 64,
+  "string_length_zero_prefix": "0x40..0x5e",
+  "string_length_low_byte_offset": 95,
+  "maximum_string_bytes": 255
+ },
+ "negative_candidates": [
+  {
+   "form": "abi_decode_sequence_validate",
+   "bytes": 1563
+  },
+  {
+   "form": "abi_decode_params_validate",
+   "bytes": 1563
+  },
+  {
+   "form": "abi_decode_validate",
+   "bytes": 1789
+  },
+  {
+   "form": "explicitly outlined free abi::decode_sequence",
+   "bytes": 842
+  },
+  {
+   "form": "explicitly outlined Decoder::decode_sequence",
+   "bytes": 886
+  }
+ ],
+ "byte_match": false,
+ "matched_window_registered": false,
+ "acceptance_gate_changed": false,
+ "limitations": [
+  "No candidate body matched the 999-byte decoder FDE or its 1008-byte aligned slot; this packet establishes behavior, not compiled-body identity.",
+  "The caller, head check, decoder, and helper bodies are not claimed equivalent to the Rust reconstruction.",
+  "Exact alloy-primitives 1.6.1 sources were unavailable offline; candidate builds used alloy-sol-types 1.6.1 and alloy-primitives 1.7.3 with default features disabled."
+ ]
+}
