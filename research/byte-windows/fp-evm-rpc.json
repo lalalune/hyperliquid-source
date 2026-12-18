@@ -6934,6 +6934,87 @@
           "relocations"
         ]
       }
+    },
+    {
+      "id": "node115-i3922-call-task-2a97740",
+      "component": "evm-rpc",
+      "dependency": "vendored-crates",
+      "target": "node115",
+      "start": 44660544,
+      "end": 44660760,
+      "label": "eth_call task stage drop (0x2a97740)",
+      "target_body_sha256": "11fb1cf3cfff17901aff033ba484cd6bf6220bb954bca5888ad75bab721cc580",
+      "source": {
+        "path": "research/work-items/RE-011-i3922-task-stages/tasks.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "body_sha256": "cd466fc56670008e39affa5de6446938d1990177f64dfc8eb1bf9eaacc7b22c6"
+      },
+      "source_kind": "Rust task ownership model, unplaced compiler object",
+      "boundary_basis": "Whole #115 FDE, CFA, LSDA and direct callers in stages.py",
+      "evidence": "research/work-items/RE-011-i3922-task-stages/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-011-i3922-task-stages/records.json",
+        "pointer": [
+          "records",
+          0,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-i3922-call-task-2a98dc0",
+      "component": "evm-rpc",
+      "dependency": "vendored-crates",
+      "target": "node115",
+      "start": 44666304,
+      "end": 44666513,
+      "label": "eth_call task cell drop (0x2a98dc0)",
+      "target_body_sha256": "104059c19ef613befa629034adff88f852959964d8e2cf80bb3958cc313ea442",
+      "source": {
+        "path": "research/work-items/RE-011-i3922-task-stages/tasks.bin",
+        "encoding": "binary",
+        "offset": 216,
+        "body_sha256": "6f199696dd87e6972bb014c29de0defe6457c6e85fc3c506f727f9f0bfa8b4ed"
+      },
+      "source_kind": "Rust task ownership model, unplaced compiler object",
+      "boundary_basis": "Whole #115 FDE, CFA, LSDA and direct callers in stages.py",
+      "evidence": "research/work-items/RE-011-i3922-task-stages/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-011-i3922-task-stages/records.json",
+        "pointer": [
+          "records",
+          1,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-i3922-call-task-2ac9380",
+      "component": "evm-rpc",
+      "dependency": "vendored-crates",
+      "target": "node115",
+      "start": 44864384,
+      "end": 44864598,
+      "label": "eth_estimateGas task stage drop (0x2ac9380)",
+      "target_body_sha256": "fdb9377e6b81115e6e1491e67b96d8b82f4cf4c5ccd61229e975415b014bae71",
+      "source": {
+        "path": "research/work-items/RE-011-i3922-task-stages/tasks.bin",
+        "encoding": "binary",
+        "offset": 425,
+        "body_sha256": "174fe3944514dea22c0fb90516772b42ec91fca8f62d261a6fb504cdc129ce8b"
+      },
+      "source_kind": "Rust task ownership model, unplaced compiler object",
+      "boundary_basis": "Whole #115 FDE, CFA, LSDA and direct callers in stages.py",
+      "evidence": "research/work-items/RE-011-i3922-task-stages/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-011-i3922-task-stages/records.json",
+        "pointer": [
+          "records",
+          2,
+          "relocations"
+        ]
+      }
     }
   ]
 }
