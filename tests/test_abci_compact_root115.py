@@ -102,6 +102,30 @@ class CompactRootEvidenceTests(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     subject.checked_transfer(broken, site, opcode, target)
 
+    def test_transfer_requires_exact_addr_and_expectations(self):
+        class FakeInt(int):
+            pass
+        class FakeStr(str):
+            pass
+        raw = b'\xe8\x00\x00\x00\x00'
+        read = lambda addr, length: raw[:length]
+        self.assertEqual(subject.direct_transfer(read, 0x100),
+                         ('call', 0x105, raw))
+        self.assertEqual(subject.checked_transfer(read, 0x100, 'call', 0x105),
+                         ('call', 0x105, raw))
+        for bad in (FakeInt(0x100), True, 256.0):
+            with self.subTest(addr=type(bad).__name__):
+                with self.assertRaises(ValueError):
+                    subject.direct_transfer(read, bad)
+        for site, op, target in ((FakeInt(0x100), 'call', 0x105),
+                                 (0x100, FakeStr('call'), 0x105),
+                                 (0x100, 'call', FakeInt(0x105)),
+                                 (0x100, 'call', True)):
+            with self.assertRaises(ValueError):
+                subject.checked_transfer(read, site, op, target)
+        with self.assertRaises(ValueError):
+            subject.checked_transfer(read, 0x100, 'jmp', 0x105)
+
     def test_bad_transfer_opcode_rejected(self):
         with self.assertRaises(ValueError):
             subject.checked_transfer(self.patched(0x5a34472, b'\x90'), 0x5a34472,
