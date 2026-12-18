@@ -1,0 +1,129 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "got": "0x64df4a0",
+  "relative": "0x635de30",
+  "abi_sha256": "bb2477df70b87ab336ac26e8416d008cb3d0016eaf70ae9acbff40dc80a72789",
+  "layout_sha256": "1029351e96037fec8d64e25aee454c9fdb68f601db7c6e4675ff1affbc3a4760",
+  "records": [
+    {
+      "start": 48544336,
+      "end": 48544593,
+      "fde": {
+        "fde": 14261916,
+        "cie": 13266648,
+        "start": 48544336,
+        "end": 48544593,
+        "lsda": null
+      },
+      "caller": {
+        "fde": 18243332,
+        "cie": 17028612,
+        "start": 43959728,
+        "end": 43959931,
+        "lsda": 2411780
+      },
+      "site": "0x29ec5c9",
+      "call_hex": "e882f44500",
+      "dependency": "rust-alloc",
+      "label": "LinkedList<Vec<Item48>>::drop with nested Vec of 152-byte elements",
+      "symbol": "_ZN98_$LT$alloc..collections..linked_list..LinkedList$LT$T$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17h12e3c224dc79864aE",
+      "source_offset": 0,
+      "source_body_sha256": "15ac4f5b51ba4af40223daa73b3a63d0207a6f601d4d3772ad9165f6d780cf13",
+      "target_body_sha256": "380bba8ff7834451c912e52f7f0576abeca2d3c83aec988434e04216761d3907",
+      "relocations": [
+        {
+          "offset": 30,
+          "type": 9,
+          "addend": -4,
+          "symbol": "_rjem_je_sdallocx"
+        }
+      ],
+      "comparison": {
+        "bytes": 257,
+        "raw_equal_bytes": 253,
+        "relocation_bytes": 4,
+        "non_relocation_bytes": 253,
+        "equal_non_relocation_bytes": 253,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          30,
+          31,
+          32,
+          33
+        ],
+        "non_relocation_difference_offsets": []
+      }
+    },
+    {
+      "start": 63964288,
+      "end": 63964417,
+      "fde": {
+        "fde": 15036280,
+        "cie": 13266648,
+        "start": 63964288,
+        "end": 63964417,
+        "lsda": null
+      },
+      "caller": {
+        "fde": 19166428,
+        "cie": 17028612,
+        "start": 63363776,
+        "end": 63364155,
+        "lsda": 3120616
+      },
+      "site": "0x3c6dc13",
+      "call_hex": "e868280900",
+      "dependency": "rust-core",
+      "label": "drop_in_place<Vec<Entry64>> with optional Vec of 16-byte elements",
+      "symbol": "_ZN4core3ptr57drop_in_place$LT$alloc..vec..Vec$LT$layout..Entry$GT$$GT$17h1a96a8a08d4d26c8E",
+      "source_offset": 257,
+      "source_body_sha256": "87efb2dc7638f3ead9aea19a633c5a11f0207175812036347a1c4fac976afcb7",
+      "target_body_sha256": "fd55ff45777c5da6c786a7bc1603f706cd453b1b511763ce36bd16afb9abe5cf",
+      "relocations": [
+        {
+          "offset": 32,
+          "type": 9,
+          "addend": -4,
+          "symbol": "_rjem_je_sdallocx"
+        },
+        {
+          "offset": 115,
+          "type": 9,
+          "addend": -4,
+          "symbol": "_rjem_je_sdallocx"
+        }
+      ],
+      "comparison": {
+        "bytes": 129,
+        "raw_equal_bytes": 121,
+        "relocation_bytes": 8,
+        "non_relocation_bytes": 121,
+        "equal_non_relocation_bytes": 121,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          32,
+          33,
+          34,
+          35,
+          115,
+          116,
+          117,
+          118
+        ],
+        "non_relocation_difference_offsets": []
+      }
+    }
+  ],
+  "totals": {
+    "bytes": 386,
+    "raw_equal_bytes": 374,
+    "relocation_bytes": 12,
+    "non_relocation_bytes": 374,
+    "equal_non_relocation_bytes": 374,
+    "windows": 2,
+    "raw_equal_windows": 0,
+    "relocation_qualified_windows": 2
+  }
+}

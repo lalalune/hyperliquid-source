@@ -1,0 +1,69 @@
+# RE-001 #3929 • collection cleanup in the empty-attribution residual
+
+Linux x86-64 node #115, SHA-256
+`a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`.
+Reference checkout c50f97b5a3204031f7cb91cc633e09974b70ca08. Both entries were
+unregistered in the snapshot-3 empty-attribution lane. The foundation allocation
+carries dependency credit only.
+
+## Evidence
+
+| ELF VA range, end exclusive | Incoming direct call | Compiler symbol family | Raw equal | Equal outside relocations |
+| --- | --- | --- | ---: | ---: |
+| 0x2e4ba50–0x2e4bb51 | 0x29ec5c9 | rust-alloc LinkedList Drop | 253/257 | 253/253 |
+| 0x3d00480–0x3d00501 | 0x3c6dc13 | rust-core drop_in_place of Vec | 121/129 | 121/121 |
+
+The checker decodes actual .eh_frame ranges, disassembles each selected caller
+from its FDE start and checks the direct call. File offsets in .text are VA
+minus 0x1000. The selected callers are examples, not an exhaustive xref census.
+
+* The first caller starts at 0x29ec5b0, registered as Rayon JobResult cleanup
+  for paired lists. The callee unlinks a 40-byte node through links at +24/+32,
+  decrements the list length and walks 48-byte elements. At 0x2e4bb05 it
+  multiplies the nested capacity by 152. The caller probe's Vec<String> type
+  cannot explain this stride. Item models a droppable vector at offset 24.
+* The second caller passes rsp+48 to cleanup, then calls _Unwind_Resume at
+  0x3c6dc1b. The callee walks 64-byte elements, skips a nested field for the
+  signed-minimum capacity niche or zero capacity (0x3d004c1–0x3d004c8),
+  and scales surviving allocations by 16. Entry models Option<Vec<_>> at +24.
+  Both layouts are inferences. Original field identities remain unknown.
+
+## Reproduce
+
+From repository root with rustc 1.95.0 (59807616e, LLVM 22.1.2),
+pyelftools 0.33 and Capstone 5.0.7, static only. No captured or built program runs.
+
+```sh
+P=research/work-items/RE-001-node115-residual-collection-drops
+python3 "$P/check.py"
+# To regenerate and upsert the two dependency shards
+python3 "$P/check.py" --register
+make catalogue
+make verify catalogue-check
+```
+
+## Implementation and comparison
+
+layout.rs instantiates sysroot code and uses the repository's jem_abi
+probe from RE-002-i3929-sysroot-btree-fromiter-census. check.py records the
+rustc invocations (edition 2021, opt-level 3, overflow checks, ThinLTO,
+16 codegen units, object output). It requires two builds in separate directories
+to give equal chosen STT_FUNC bytes, symbols and relocation records.
+bodies.bin contains those unlinked compiler bytes. comparison.json preserves
+hashes, FDEs, raw differences, xrefs and original relocation tuples.
+
+Only three four-byte R_X86_64_GOTPCREL fields with addend -4 differ. The
+compiler names _rjem_je_sdallocx in the probe. All three target fields resolve
+to 0x64df4a0, whose R_X86_64_RELATIVE selects 0x635de30 (registered tikv
+jemalloc _rjem_sdallocx). Mutating the first opcode, mutating each displacement
+separately and shortening either extent by one byte must fail.
+
+## Results and limitations
+
+Two of two complete FDE bodies qualify by relocation, zero raw-equal.
+No additional data or vtable references occur in these bodies. Neither FDE
+has an LSDA. CFI equality, allocator implementation equivalence, final link
+placement, runtime behavior and full identity remain open. No gate changes.
+Next investigate the 80-byte element list at 0x2e4bdc0 and its unwinding
+guard at 0x2df1660. A probe dispatching through Vec Drop instead of the
+slice helper produced 222/188 bytes against 227/193 and receives no credit.
