@@ -38,6 +38,13 @@ def _signed(value, bits, name):
 def _name(value):
     if type(value) is not str:
         raise ValueError("name must be a string")
+    # The name is a std::string byte sequence: a lone surrogate
+    # has no UTF-8 encoding, so heap_backed would crash on it
+    # long after construction accepted it.
+    try:
+        value.encode()
+    except UnicodeEncodeError:
+        raise ValueError("name must be UTF-8 encodable")
     return value
 
 
@@ -97,6 +104,12 @@ class GroupVector:
         # mutation: a refused spelling grows nothing and appends
         # nothing.
         group = OptionGroup(name, base_offset, map_addr, map_entries)
+        # ``groups`` is the vector storage (an exact list): a
+        # tuple/dict/str replacement would report a size, grow
+        # the capacity below, and only then crash on append,
+        # leaving capacity mutated with nothing registered.
+        if type(self.groups) is not list:
+            raise ValueError("groups must be an exact list")
         capacity = _exact(self.capacity, 64, "capacity")
         if capacity < self.size:
             raise ValueError("capacity below size: vector triple broken")
