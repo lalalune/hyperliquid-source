@@ -26412,6 +26412,33 @@
       "source_kind": "independent Rust CStaking serde visitor",
       "boundary_basis": "Full #115 FDE, caller 0x1e91f0b, complete rustc 1.95.0 ThinLTO symbol",
       "comparison_mode": "extent-mismatch"
+    },
+    {
+      "id": "node115-staking-profile-signers-3dc9ec0",
+      "component": "staking",
+      "target": "node115",
+      "start": 64790208,
+      "end": 64791089,
+      "label": "Restore active signer projection from profile values (0x3dc9ec0)",
+      "evidence": "research/work-items/RE-008-staking-profile-signers-3dc9ec0/census.json",
+      "target_body_sha256": "bbd7523a1c1f1c86743ebbb5a24d2ea2b0294f3070ec65f5a47ae2bc92de713a",
+      "source_kind": "first-party clean-room Rust rebuild",
+      "boundary_basis": "Complete #115 FDE, rustc STT_FUNC, placed set caller, LSDA and CFI",
+      "source": {
+        "path": "research/work-items/RE-008-staking-profile-signers-3dc9ec0/bodies.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "length": 881,
+        "body_sha256": "9a074294d7d45a63d5da5834a6179b3c39394ed03a702dc7efab2a60c127f561"
+      },
+      "relocations": {
+        "path": "research/work-items/RE-008-staking-profile-signers-3dc9ec0/census.json",
+        "pointer": [
+          "records",
+          0,
+          "relocations"
+        ]
+      }
     }
   ]
 }
