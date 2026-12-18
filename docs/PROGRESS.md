@@ -34,7 +34,7 @@ Full-scope acceptance reviewed on **2026-12-17**.
 
 Accepted full-scope gates: **70/92**.
 
-**376 active Rust implementation areas · 374 top-level Cargo manifests · 10262 #115 research work items.**
+**376 active Rust implementation areas · 374 top-level Cargo manifests · 10264 #115 research work items.**
 
 These inventory counts describe available work, not completed components.
 
@@ -57,7 +57,7 @@ These inventory counts describe available work, not completed components.
 | Indexed unwind starts with a comparison window at the same address | 122,150/135,313 | 90.27218% |
 | Component work areas with registered Rust paths | 23/23 | 100.00% |
 | Active `src/` Rust areas registered in `components.json` | 376/376 | 100.00% |
-| Research work items with top-level `MANIFEST.sha256`/`manifest.sha256` | 10,135/10,262 | 98.76% |
+| Research work items with top-level `MANIFEST.sha256`/`manifest.sha256` | 10,137/10,264 | 98.76% |
 | Tracked research questions with reviewed evidence | 4/5 | 80.00% |
 
 Gate percentages require acceptance of the full component scope.
@@ -120833,7 +120833,7 @@ Of 135,313 node #115 unwind-index entries, 122,150 start at the address of a com
 | [core relocation-qualified match: _ZN4core3ptr182drop_in_place$LT$core..result..Result$LT$$LP$alloc..string..String$C$alloc..vec..](../research/work-items/RE-002-i3929-harness-same-extent-wave3/census.json) | `0x1882120..0x1882199` | published-crate rebuild | 102/121 (84.30%) |
 | [core::ptr::drop_in_place<core::result::Result<alt_state_decode::exch::OutcomeSpec, rmp_serde::decode::Error>> (0x1882790): 7 of 7 references agree](../research/work-items/RE-002-node115-harness-rematch-01/census.json) | `0x1882790..0x1882829` | Rust 1.95.0 ThinLTO rebuild of a committed harness | 126/153 (82.35%) |
 | [core::ptr::drop_in_place, type not identified (0x1884ac0): 3 of 4 references agree](../research/work-items/RE-002-node115-harness-rematch-01/census.json) | `0x1884ac0..0x1884b02` | Rust 1.95.0 ThinLTO rebuild of a committed harness | 52/66 (78.79%) |
-| [core::ptr::drop_in_place, type not identified (0x18854b0): 3 of 4 references agree](../research/work-items/RE-002-node115-harness-rematch-01/census.json) | `0x18854b0..0x18854f2` | Rust 1.95.0 ThinLTO rebuild of a committed harness | 52/66 (78.79%) |
+| [core::ptr::drop_in_place<core::result::Result<alt_evm_decode::node::HyperEvm, rmp_serde::decode::Error>> (0x18854b0): 4 of 4 references agree](../research/work-items/RE-002-node115-result-drop-glue/comparison.json) | `0x18854b0..0x18854f2` | Rust 1.95.0 ThinLTO rebuild of a committed harness | 52/66 (78.79%) |
 | [core::ptr::drop_in_place, type not identified (0x1886130): 3 of 4 references agree](../research/work-items/RE-002-node115-harness-rematch-01/census.json) | `0x1886130..0x1886172` | Rust 1.95.0 ThinLTO rebuild of a committed harness | 52/66 (78.79%) |
 | [core::ptr::drop_in_place, type not identified (0x18894d0): 3 of 4 references agree](../research/work-items/RE-002-node115-harness-rematch-01/census.json) | `0x18894d0..0x1889512` | Rust 1.95.0 ThinLTO rebuild of a committed harness | 51/66 (77.27%) |
 | [core::ptr::drop_in_place, type not identified (0x188d140): 3 of 4 references agree](../research/work-items/RE-002-node115-harness-rematch-01/census.json) | `0x188d140..0x188d182` | Rust 1.95.0 ThinLTO rebuild of a committed harness | 51/66 (77.27%) |
@@ -120841,7 +120841,7 @@ Of 135,313 node #115 unwind-index entries, 122,150 start at the address of a com
 | [core::ptr::drop_in_place, type not identified: same compiled body as 0x4867140, 1 of 4 destinations equal](../research/work-items/RE-002-node115-partial-sibling-bodies/census.json) | `0x1892880..0x18928c7` | Rust 1.95.0 body of another registered window, reused for a copy of the same code | 58/71 (81.69%) |
 | [core relocation-qualified match: _ZN4core3ptr133drop_in_place$LT$core..result..Result$LT$hl_i3929_sq_lib..FlattenWrap$LT$alloc..s](../research/work-items/RE-002-i3929-harness-same-extent-wave3/census.json) | `0x18998a0..0x18998e7` | published-crate rebuild | 59/71 (83.10%) |
 | [core relocation-qualified match: _ZN4core3ptr157drop_in_place$LT$core..result..Result$LT$$LP$alloc..string..String$C$core..option](../research/work-items/RE-002-i3929-harness-same-extent-wave3/census.json) | `0x189a860..0x189a8f2` | published-crate rebuild | 132/146 (90.41%) |
-| [core::ptr::drop_in_place<core::result::Result<alt_state_decode::bridge::Bridge2, rmp_serde::decode::Error>> (0x18aaa40): 4 of 4 references agree](../research/work-items/RE-002-node115-harness-rematch-01/census.json) | `0x18aaa40..0x18aaa82` | Rust 1.95.0 ThinLTO rebuild of a committed harness | 50/66 (75.76%) |
+| [core::ptr::drop_in_place<core::result::Result<alt_state_decode::bridge::Bridge2, rmp_serde::decode::Error>> (0x18aaa40): 4 of 4 references agree](../research/work-items/RE-002-node115-result-drop-glue/comparison.json) | `0x18aaa40..0x18aaa82` | Rust 1.95.0 ThinLTO rebuild of a committed harness | 50/66 (75.76%) |
 | [rmp-serde 1.3.0 UnitVariantAccess::tuple_variant, result tag 134 (0x18beac0)](../research/work-items/RE-002-node115-rmp-unit-variant-errors/comparison.json) | `0x18beac0..0x18beb36` | Rust 1.95.0 ThinLTO rmp-serde UnitVariantAccess, shared compiler bodies distinguished by variant labels and callers | 94/118 (79.66%) |
 | [rmp-serde 1.3.0 UnitVariantAccess::struct_variant, result tag 134 (0x18bec30)](../research/work-items/RE-002-node115-rmp-unit-variant-errors/comparison.json) | `0x18bec30..0x18beca6` | Rust 1.95.0 ThinLTO rmp-serde UnitVariantAccess, shared compiler bodies distinguished by variant labels and callers | 94/118 (79.66%) |
 | [rmp-serde 1.3.0 UnitVariantAccess::struct_variant, result tag 4 (0x18bed20)](../research/work-items/RE-002-node115-rmp-unit-variant-errors/comparison.json) | `0x18bed20..0x18bed96` | Rust 1.95.0 ThinLTO rmp-serde UnitVariantAccess, shared compiler bodies distinguished by variant labels and callers | 94/118 (79.66%) |
