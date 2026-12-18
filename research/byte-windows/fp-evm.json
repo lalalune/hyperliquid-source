@@ -15890,6 +15890,33 @@
           "relocations"
         ]
       }
+    },
+    {
+      "id": "node115-evm-pool-queue-42124c0",
+      "label": "EVM pool priority heap from the lowest nonce per nonempty account",
+      "target": "node115",
+      "component": "evm",
+      "start": 69280960,
+      "end": 69281652,
+      "target_body_sha256": "d7f8570468ec11276ef59ed065020834c6e5d1dbf5d16566fe714ec780db95aa",
+      "source_kind": "Rust 1.95.0 ThinLTO, layout probe",
+      "boundary_basis": "Complete FDE, STT_FUNC, incoming calls, CFI and operand checks",
+      "evidence": "research/work-items/RE-001-node115-evm-pool-queue/records.json",
+      "source": {
+        "path": "research/work-items/RE-001-node115-evm-pool-queue/bodies.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "length": 692,
+        "body_sha256": "d56f23d494a3c1ca52ea2913a100c7bb770c8cb4677914fa4ca1bd9985b4f16a"
+      },
+      "relocations": {
+        "path": "research/work-items/RE-001-node115-evm-pool-queue/records.json",
+        "pointer": [
+          "records",
+          0,
+          "relocations"
+        ]
+      }
     }
   ]
 }
