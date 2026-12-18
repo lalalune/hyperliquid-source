@@ -344,6 +344,22 @@ class CompactRootEvidenceTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             subject.project_parent_owner(dict(fields, parent_return_load_stack=0x40))
 
+    def test_track_projection_requires_exact_geometry(self):
+        class FakeInt(int):
+            pass
+        class FakeStr(str):
+            pass
+        copies = {'gate_mix_first': (0x110, 0x40, 16), 'gate_out_mix_first': (0x40, 0x40, 16),
+                  'wrapper_out_mix_first': (0x108, 0x40, 16),
+                  'callback_mix_first': (0x2f8, 0x40, 16), 'record_mix_first': (0x40, 0x2b8, 16)}
+        args = (copies, 0xd0, 0xc8, 0x2b8, 0x40, 16, 'mix_first')
+        self.assertEqual(subject.track_projection(*args), 0)
+        for i, bad in [(1, FakeInt(0xd0)), (2, FakeInt(0xc8)), (3, FakeInt(0x2b8)),
+                       (4, FakeInt(0x40)), (5, True), (5, 16.0), (6, FakeStr('mix_first'))]:
+            changed = list(args); changed[i] = bad
+            with self.assertRaises(ValueError):
+                subject.track_projection(*changed)
+
     def test_result_record_projection(self):
         copies = subject.selected_copies(self.read)
         self.assertEqual(subject.track_projection(copies, 0xd0, 0xc8, 0x2b8,
