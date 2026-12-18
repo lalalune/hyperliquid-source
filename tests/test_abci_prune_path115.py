@@ -361,5 +361,21 @@ class PrunePathTests(unittest.TestCase):
         self.assertIn('not a complete function census', summary['limitations'])
 
 
+class ExactBytesModelTests(unittest.TestCase):
+    def test_parse_numeric_component_requires_exact_bytes(self):
+        class FakeName(bytes):
+            def startswith(self, other):
+                return True
+            def endswith(self, other):
+                return True
+        parse = subject.parse_numeric_component
+        with self.assertRaises(ValueError):
+            parse(FakeName(b'123456789'), b'base/', b'.x')
+        with self.assertRaises(ValueError):
+            parse(b'base/7.x', b'base/', b'.x', radix=10.0)
+        self.assertEqual(parse(b'base/+07.x', b'base/', b'.x'), 7)
+        self.assertIsNone(parse(b'bad/7.x', b'base/', b'.x'))
+
+
 if __name__ == '__main__':
     unittest.main()

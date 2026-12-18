@@ -684,7 +684,10 @@ def metadata_flag(tag, mode, error_tag=2, mask=0xf000, directory=0x4000):
 
 
 def parse_numeric_component(name, prefix, suffix, radix=10, checked_cutoff=17):
-    require(radix == 10 and checked_cutoff == 17, 'unexpected parser constants')
+    require(type(name) is bytes and type(prefix) is bytes
+            and type(suffix) is bytes, 'parser inputs must be exact bytes')
+    require(type(radix) is int and type(checked_cutoff) is int
+            and radix == 10 and checked_cutoff == 17, 'unexpected parser constants')
     if len(name) < len(prefix) + len(suffix):
         return None
     if not name.startswith(prefix) or (suffix and not name.endswith(suffix)):
