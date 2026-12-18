@@ -1,0 +1,89 @@
+RE-008 #3926 Linux x86-64 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+RELATIVE {'0x64a36e8': '0x43a956', '0x64a37a8': '0x43a956', '0x64df4a0': '0x635de30', '0x64df4c0': '0x1680cab', '0x64df830': '0x1680c10'} /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/navigate.rs
+0x64a36e8 (600, 48) 00000000000000005f000000000000005802000030000000
+0x64a37a8 (198, 39) 00000000000000005f00000000000000c600000027000000
+0x4eca000 0x4eca5cf 0x4eca04c e82feeffff -> 0x4ec8e80
+0x4eca000 0x4eca5cf 0x4eca063 e848e3f2ff -> 0x4df83b0
+0x4eca000 0x4eca5cf 0x4eca0df e84c83e8ff -> 0x4d52430
+0x4eca000 0x4eca5cf 0x4eca150 e8bbf3ffff -> 0x4ec9510
+0x4eca000 0x4eca5cf 0x4eca167 e8d4e7f2ff -> 0x4df8940
+0x4eca000 0x4eca5cf 0x4eca5a4 e807def2ff -> 0x4df83b0
+0x4eca000 0x4eca5cf 0x4eca5bc e87fe3f2ff -> 0x4df8940
+0x57e8870 0x57e896d 0x57e8898 e863f16dff -> 0x4ec7a00
+0x4ec9310 0x4ec9508 0x4ec9408 e8a3972400 -> 0x5112bb0
+0x5112bb0 0x5112dfa 0x5112c76 e84571dbff -> 0x4ec9dc0
+0x4ec7a00 0x4ec7b0c 0x4ec7a17 e8e4110000 -> 0x4ec8c00
+0x4ec7a00 0x4ec7b0c 0x4ec7a29 e8a208f3ff -> 0x4df82d0
+0x4ec7a00 0x4ec7b0c 0x4ec7af9 e8d207f3ff -> 0x4df82d0
+0x4ec8f44 488d359cfaa4fb 0x9189e7 sender
+0x4ec8f5d 488d3589faa4fb 0x9189ed msg
+0x4ec9554 488d35c1f4a4fb 0x918a1c OutMsgConcise
+0x4ec8d2e 488d35aefca4fb 0x9189e3 qc
+0x4ec8d4e 488d3590fca4fb 0x9189e5 tc
+0x4ec93bd 488d3548f6a4fb 0x918a0c prev_round
+0x4ec93f6 488d3519f6a4fb 0x918a16 reason
+0x4ec9e0d 498d4e10 0x4ec9e5f 488d356afc58fb4889e7ba08000000 0x459ad0 proposer
+0x4ec9e78 498d4e58 0x4ec9e7c 488d35efeba4fb4889e7ba0d000000 0x918a72 next_proposer
+0x4ec9e95 498d4e01 0x4ec9e99 488d35dfeba4fb4889e7ba07000000 0x918a7f suspect
+0x4ec9eb2 4983c608 0x4ec9eb6 488d3553eaa4fb4889e7ba0f000000 0x918910 last_vote_round
+two units drop 0x4df82d0 219 e83ce6f0f9820879c3e57341743034744f22c59b6ff132d446007f1c7fbfb1eb rejected
+two units value 0x4d52430 53 4651d5fe83be2009fd3bde2632964b2906ccaf0e8537c48a8567d97bd248bc28 rejected
+unwrap_or_default e984926cf95a24e02dfab230d4a1183587ea471146ede88dba53892163fb36b4 [58, 59, 61, 63, 64, 66] 4c8b7424104c897c2450 4c897c24504c8b742410
+unmatched helper 0x4ec8c00 529 vs 640
+unmatched helper 0x4e509c0 173 vs 209
+unmatched helper 0x4ec7b10 364 vs 1236
+unmatched helper 0x4ec9310 393 vs 504
+0x4df82d0 0x4df83ab _ZN4core3ptr33drop_in_place$LT$probe..Block$GT$17h6958b1c2ad6ce9f3E c473bf0f72f5ffe28187f96700e7eaa5af68807950abcc5f0fe9c3f8ff9b64d3 3352d411d4baa3ac487ccbadaf5a39beec76d820f929410ace16748493a8429b {'bytes': 219, 'raw_equal_bytes': 208, 'relocation_bytes': 12, 'non_relocation_bytes': 207, 'equal_non_relocation_bytes': 207, 'raw_equal': False, 'relocation_qualified': True, 'raw_difference_offsets': [34, 35, 36, 37, 97, 98, 99, 100, 199, 200, 201], 'non_relocation_difference_offsets': []}
+0x22 9 _rjem_sdallocx 0x64df4a0 aa716e01
+0x61 9 _rjem_sdallocx 0x64df4a0 6b716e01
+0xc7 4 _ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$10dying_next17hdf878c667298f035E.llvm.5159035146730643480 0x51dcbd0 35483e00
+FDE 0xf24330 CFI True 420e10410e18440e800183038e0202550e18410e10420e08460e800102720e18410e10420e0800 420e10410e18440e800183038e0202550e18410e10420e08460e800102720e18410e10420e0800 LSDA True  -
+0x4df83b0 0x4df849b _ZN4core3ptr36drop_in_place$LT$probe..Received$GT$17h2d41cc8d9e510758E 03b264ad4bda51a78dddbf8c567bc373780e9ad1b98f7cb2c67d75fb71cbe25d b533fbaf6268b5b46d3c175120df6f8364f846e651aba177e3db643a074f38e0 {'bytes': 235, 'raw_equal_bytes': 224, 'relocation_bytes': 12, 'non_relocation_bytes': 223, 'equal_non_relocation_bytes': 223, 'raw_equal': False, 'relocation_qualified': True, 'raw_difference_offsets': [61, 62, 63, 64, 160, 161, 162, 163, 215, 216, 217], 'non_relocation_difference_offsets': []}
+0x3d 4 .text._ZN4core3ptr33drop_in_place$LT$probe..Block$GT$17h6958b1c2ad6ce9f3E 0x4df82d0 dffeffff
+0xa0 9 _rjem_sdallocx 0x64df4a0 4c706e01
+0xd7 4 _ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$10dying_next17hdf878c667298f035E.llvm.5159035146730643480 0x51dcbd0 45473e00
+FDE 0xf24368 CFI True 024c0e10410e18440e800183038e027e0e08c3ce550e800183038e0202430e18410e10420e08c3ce000000 024c0e10410e18440e800183038e027e0e08c3ce550e800183038e0202430e18410e10420e08c3ce000000 LSDA True  -
+0x4df84a0 0x4df8559 _ZN4core3ptr34drop_in_place$LT$probe..Change$GT$17habadd2c6aec8f6f8E 8fef763ff376cff4d2eab91238df276ca440efaeaa4525436f102eec858eb1dc fc22c5010bf1ad6214186ee4e63c1abd48e6882ab5fea2f42ccb9f7d4ea3a685 {'bytes': 185, 'raw_equal_bytes': 169, 'relocation_bytes': 16, 'non_relocation_bytes': 169, 'equal_non_relocation_bytes': 169, 'raw_equal': False, 'relocation_qualified': True, 'raw_difference_offsets': [66, 67, 68, 69, 89, 90, 91, 92, 143, 144, 145, 146, 173, 174, 175, 176], 'non_relocation_difference_offsets': []}
+0x42 9 _rjem_sdallocx 0x64df4a0 ba6f6e01
+0x59 9 _rjem_sdallocx 0x64df4a0 a36f6e01
+0x8f 9 _rjem_sdallocx 0x64df4a0 6d6f6e01
+0xad 9 _rjem_sdallocx 0x64df4a0 4f6f6e01
+FDE 0xf243a4 CFI True 420e10410e18410e2083038e0202a40e18410e10420e08460e20440e18410e10420e08 420e10410e18410e2083038e0202a40e18410e10420e08460e20440e18410e10420e08 LSDA True  -
+0x4df8940 0x4df8a1b _ZN4core3ptr36drop_in_place$LT$probe..Outgoing$GT$17h75bc7546c2a42dc1E e1ca4b5b22b3e2651e0cb0a731dab33167076f36052408425c0514e5af21cfc1 ef1e68acfeed68f8c106a4f5a3638333fb49dd01ad55b9e43b2443c9b1e2d8b9 {'bytes': 219, 'raw_equal_bytes': 208, 'relocation_bytes': 12, 'non_relocation_bytes': 207, 'equal_non_relocation_bytes': 207, 'raw_equal': False, 'relocation_qualified': True, 'raw_difference_offsets': [29, 30, 31, 32, 144, 145, 146, 147, 199, 200, 201], 'non_relocation_difference_offsets': []}
+0x1d 4 .text._ZN4core3ptr33drop_in_place$LT$probe..Block$GT$17h6958b1c2ad6ce9f3E 0x4df82d0 6ff9ffff
+0x90 9 _rjem_sdallocx 0x64df4a0 cc6a6e01
+0xc7 4 _ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$10dying_next17hdf878c667298f035E.llvm.5159035146730643480 0x51dcbd0 c5413e00
+FDE 0xf243d8 CFI True 780e10410e18440e800183038e027e0e08c3ce5a0e800183038e0202420e18410e10420e08c3ce 780e10410e18440e800183038e027e0e08c3ce5a0e800183038e0202420e18410e10420e08c3ce LSDA True  -
+0x4d52430 0x4d52502 _ZN10serde_json5value8to_value17h49dae83947e931acE db0be759e49a8c7af1a25d9aed0823a796546143b2f33f0b3107cd54ee15757b 2af15bc12804af76f884ae25c94b76f464c90f56c8230f9c7a5b357ce6f10531 {'bytes': 210, 'raw_equal_bytes': 184, 'relocation_bytes': 28, 'non_relocation_bytes': 182, 'equal_non_relocation_bytes': 182, 'raw_equal': False, 'relocation_qualified': True, 'raw_difference_offsets': [12, 13, 14, 77, 78, 79, 80, 100, 101, 102, 103, 155, 156, 157, 158, 178, 179, 180, 181, 198, 199, 200, 206, 207, 208, 209], 'non_relocation_difference_offsets': []}
+0xc 4 _ZN5probe1_70_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$probe..Change$GT$9serialize17hc407e75af5cb07d2E 0x4ec9310 d06e1700
+0x4d 9 _rjem_sdallocx 0x64df4a0 1fd07801
+0x64 9 _rjem_sdallocx 0x64df4a0 08d07801
+0x9b 9 _rjem_sdallocx 0x64df4a0 d1cf7801
+0xb2 9 _rjem_sdallocx 0x64df4a0 bacf7801
+0xc6 4 _ZN4core3ptr34drop_in_place$LT$probe..Change$GT$17habadd2c6aec8f6f8E.llvm.6847671232094490380 0x4df84a0 a65f0a00
+0xce 4 _Unwind_Resume 0x63f0a50 4ee56901
+FDE 0x12f2c18 CFI True 420e10420e18410e2083048e038f0202b50e18420e10420e08410e20000000 420e10420e18410e2083048e038f0202b50e18420e10420e08410e20000000 LSDA True ffff010a0b05bf010010c20100000000 ffff010a0b05bf010010c20100000000
+0x4ec7a00 0x4ec7b0c _ZN5probe7summary17hb600ce926e554d0aE 525d0966da09cfae428001a0de44a77056201beb3c56b10abe9bac5f32942eff 1f161220addccd2fad4b447337ed470ef669b3f53a333dd6d317647b7d96d8e1 {'bytes': 268, 'raw_equal_bytes': 229, 'relocation_bytes': 44, 'non_relocation_bytes': 224, 'equal_non_relocation_bytes': 224, 'raw_equal': False, 'relocation_qualified': True, 'raw_difference_offsets': [24, 25, 42, 43, 44, 45, 98, 99, 100, 101, 167, 168, 169, 170, 183, 184, 185, 186, 196, 231, 232, 233, 234, 239, 240, 241, 242, 250, 251, 252, 253, 258, 259, 260, 261, 264, 265, 266, 267], 'non_relocation_difference_offsets': []}
+0x18 4 _ZN59_$LT$probe..Block$u20$as$u20$serde_core..ser..Serialize$GT$9serialize17h5b35d3ee357a76a9E 0x4ec8c00 e4110000
+0x2a 4 _ZN4core3ptr33drop_in_place$LT$probe..Block$GT$17ha0ba2e13520e49b1E.llvm.4121439164725571675 0x4df82d0 a208f3ff
+0x62 9 _rjem_sdallocx 0x64df4a0 3a7a6101
+0xa7 4 .text._ZN4core3ptr42drop_in_place$LT$std..io..error..Error$GT$17h19fd93494ecc85a2E 0x4e509c0 158ff8ff
+0xb7 9 _rjem_sdallocx 0x64df4a0 e5796101
+0xc4 4 _ZN5probe7shorten17haee2456ae943f396E 0x4ec7b10 48000000
+0xe7 9 _rjem_sdallocx 0x64df4a0 b5796101
+0xef 4 _Unwind_Resume 0x63f0a50 5d8f5201
+0xfa 4 _ZN4core3ptr33drop_in_place$LT$probe..Block$GT$17ha0ba2e13520e49b1E.llvm.4121439164725571675 0x4df82d0 d207f3ff
+0x102 4 _Unwind_Resume 0x63f0a50 4a8f5201
+0x108 9 _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup 0x64df4c0 b4796101
+FDE 0x130645c CFI True 420e10420e18410e20470ec00183048e038f0202c60e20410e18420e10420e08410ec00100000000000000 420e10420e18410e20470ec00183048e038f0202c60e20410e18420e10420e08410ec001000000 LSDA True ff9b250120120af301001c8a010000a60105d80100ab014b0000f60108860201fe010e00007f000000000000 ff9b250120120af301001c8a010000a60105d80100ab014b0000f60108860201fe010e00007f000000000000
+0x51dcbd0 0x51dcf7a _ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$10dying_next17hdf878c667298f035E.llvm.5159035146730643480 717714de47cd7efe30766aaecd01a82bcf8df18adc0f9c6cc00cf5e92bcb5855 b4db7ada51ddd55e2778507c08a13a2756c728abb51cf157e681fe82d20c3b0c {'bytes': 938, 'raw_equal_bytes': 906, 'relocation_bytes': 32, 'non_relocation_bytes': 906, 'equal_non_relocation_bytes': 906, 'raw_equal': False, 'relocation_qualified': True, 'raw_difference_offsets': [229, 230, 231, 232, 298, 299, 300, 301, 499, 500, 501, 502, 904, 905, 906, 907, 911, 912, 913, 914, 917, 918, 919, 920, 926, 927, 928, 929, 932, 933, 934, 935], 'non_relocation_difference_offsets': []}
+0xe5 9 _rjem_sdallocx 0x64df4a0 e7273001
+0x12a 9 _rjem_sdallocx 0x64df4a0 a2273001
+0x1f3 9 _rjem_sdallocx 0x64df4a0 d9263001
+0x388 9 _rjem_sdallocx 0x64df4a0 44253001
+0x38f 2 .data.rel.ro..Lanon.138f91f2b3b9a89c0005cb7ed0d63f18.1 0x64a36e8 85672c01
+0x395 9 _RNvNtCsgEmfK2I1SDS_4core6option13unwrap_failed 0x64df830 c7283001
+0x39e 2 .data.rel.ro..Lanon.138f91f2b3b9a89c0005cb7ed0d63f18.2 0x64a37a8 36682c01
+0x3a4 9 _RNvNtCsgEmfK2I1SDS_4core6option13unwrap_failed 0x64df830 b8283001
+FDE 0x132ea48 CFI True 410e10420e18420e20420e28420e30410e38410e4083078c068d058e048f03860203b6020e38410e30420e28420e20420e18420e10410e08410e4000000000 410e10420e18420e20420e28420e30410e38410e4083078c068d058e048f03860203b6020e38410e30420e28420e20420e18420e10410e08410e40 LSDA True ffff0110008c0700008c070da807009907110000 ffff0110008c0700008c070da807009907110000
+PASS 2274 mutations, seven placements, iterator already registered

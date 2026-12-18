@@ -1,0 +1,42 @@
+RE-008 #3926 Linux x86-64 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+0x64dfb50 GLOB_DAT memcmp 0x64df830 RELATIVE 0x1680c10
+0x64a3718 0x43a956 /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/navigate.rs 534 47
+0x64a2068 0x43a956 /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/navigate.rs 161 36
+0x649cd70 0x44ae86 node/src/consensus/validator_stakes.rs 30 15
+0x649cd58 0x44ae86 node/src/consensus/validator_stakes.rs 26 15
+0x4d3e1a0 0x4d3e30d 0x4d3e20b 488d355eeb7501488d7c2410e8e4691000 0x4d3e217 -> 0x4e44c00
+0x4d3e1a0 0x4d3e30d 0x4d3e2d3 488d357eea7501488d7c2410e80c241000 0x4d3e2df -> 0x4e406f0
+0x2e112f0 0x2e11afb 0x2e117b6 488d35b3b568034889e7e83b340302 0x2e117c0 -> 0x4e44c00
+0x2e112f0 0x2e11afb 0x2e11884 488d35cdb468034889e7e85dee0202 0x2e1188e -> 0x4e406f0
+units 2 other fold 369 a245c1489fdb3579120c7054b5073eff8cce1666b82a5c5c32e5613d2b909f1b caller 351 102b70c5aae0b403ba8426eee3c9143f2e2829c2d25b63fddcf28b73508bf39e
+single saturating_add 0x4e44c00 515 fdea12d4129af59635cc81f3cc3ac78c8ea841c9e592205bce6bf72f4879d347
+unmasked differences 42 first 0x5c
+units 4 other fold 1021 7ec19b2f89d34e039ab4a42212ac04edfa8391e25b48176cda41054ccebcb610 caller 351 102b70c5aae0b403ba8426eee3c9143f2e2829c2d25b63fddcf28b73508bf39e
+single saturating_add 0x4e406f0 637 371902c4ba78360b87969e965cc597c993b5db2654ca1b6c57e2c122f718a79c
+0x4e44c00 0x4e44e03 _ZN5stake7sat_sum17hedf4dabc44e351ceE acc58cfbbfd951d6f72dfabd62743231a95d60085243755e970a4342eaaa3808 42e77239f84af8106308d3935a0f3af00544a55c8b775b21e3e67888a5ad4d3b {'bytes': 515, 'raw_equal_bytes': 499, 'relocation_bytes': 20, 'non_relocation_bytes': 495, 'equal_non_relocation_bytes': 495, 'raw_equal': False, 'relocation_qualified': True, 'raw_difference_offsets': [73, 74, 75, 129, 130, 131, 166, 167, 168, 291, 292, 293, 294, 423, 424, 425], 'non_relocation_difference_offsets': []}
+0x4e44c49 4 _ZN108_$LT$alloc..collections..btree..map..Iter$LT$K$C$V$GT$$u20$as$u20$core..iter..traits..iterator..Iterator$GT$4next17h2d93292f6b1d0d43E 0x5138730
+0x4e44c81 4 _ZN108_$LT$alloc..collections..btree..map..Iter$LT$K$C$V$GT$$u20$as$u20$core..iter..traits..iterator..Iterator$GT$4next17h2d93292f6b1d0d43E 0x5138730
+0x4e44ca6 4 _ZN108_$LT$alloc..collections..btree..map..Iter$LT$K$C$V$GT$$u20$as$u20$core..iter..traits..iterator..Iterator$GT$4next17h2d93292f6b1d0d43E 0x5138730
+0x4e44d23 9 memcmp 0x64dfb50
+0x4e44da7 4 .text._ZN5stake11lookup_ring17h0e30d01543778da4E 0x57f54e0
+placed 42e77239f84af8106308d3935a0f3af00544a55c8b775b21e3e67888a5ad4d3b FDE 0xf2ba74 CFI 410e10420e18420e20420e28420e30410e38440eb00183078c068d058e048f03860203ea010e38410e30420e28420e20420e18420e10410e080000 LSDA -
+0x4e406f0 0x4e4098d _ZN5stake7sat_sum17h02ad6280e213ef70E fbaff28a901e10030b7331646446cb7790ab1ba7f3feb0ad8708873f933e701a c797a64bb012f190b385812c5d50754e4b55bf0d4b4a03792e31c72ff29caadf {'bytes': 669, 'raw_equal_bytes': 653, 'relocation_bytes': 16, 'non_relocation_bytes': 653, 'equal_non_relocation_bytes': 653, 'raw_equal': False, 'relocation_qualified': True, 'raw_difference_offsets': [642, 643, 644, 645, 648, 649, 650, 651, 657, 658, 659, 660, 663, 664, 665, 666], 'non_relocation_difference_offsets': []}
+0x4e40972 2 anon.1665d3b46e49a63b26b2635a1c9b966a.2.llvm.11725532491278535963 0x64a3718
+0x4e40978 9 _RNvNtCsgEmfK2I1SDS_4core6option13unwrap_failed 0x64df830
+0x4e40981 2 anon.1665d3b46e49a63b26b2635a1c9b966a.1.llvm.11725532491278535963 0x64a2068
+0x4e40987 9 _RNvNtCsgEmfK2I1SDS_4core6option13unwrap_failed 0x64df830
+placed c797a64bb012f190b385812c5d50754e4b55bf0d4b4a03792e31c72ff29caadf FDE 0x1303734 CFI 410e108302037d020e08410e100000 LSDA ffff010bff040d9b05008c0511000000
+0x5138730 0x5138946 _ZN108_$LT$alloc..collections..btree..map..Iter$LT$K$C$V$GT$$u20$as$u20$core..iter..traits..iterator..Iterator$GT$4next17h2d93292f6b1d0d43E 742d23a4fe9cca055cb7b92dd572ee04e198717866ae98354b8fb2b29addbfe4 5db9cca89e80ff8bc51e3b4a6e1d3d65bef05df707379ff8bd1245493fdee5da {'bytes': 534, 'raw_equal_bytes': 518, 'relocation_bytes': 16, 'non_relocation_bytes': 518, 'equal_non_relocation_bytes': 518, 'raw_equal': False, 'relocation_qualified': True, 'raw_difference_offsets': [507, 508, 509, 510, 513, 514, 515, 516, 522, 523, 524, 525, 528, 529, 530, 531], 'non_relocation_difference_offsets': []}
+0x513892b 2 anon.32b498ee399ceddd387531dc5dbf99e8.2.llvm.721682627395717031 0x64a3718
+0x5138931 9 _RNvNtCsgEmfK2I1SDS_4core6option13unwrap_failed 0x64df830
+0x513893a 2 anon.32b498ee399ceddd387531dc5dbf99e8.1.llvm.721682627395717031 0x64a2068
+0x5138940 9 _RNvNtCsgEmfK2I1SDS_4core6option13unwrap_failed 0x64df830
+placed 5db9cca89e80ff8bc51e3b4a6e1d3d65bef05df707379ff8bd1245493fdee5da FDE 0x13212d0 CFI 410e1002450e08410e10039e010e08410e1000 LSDA ffff010bf8030d940400850411000000
+0x57f54e0 0x57f56ab _ZN5stake11lookup_ring17h0e30d01543778da4E 4871aaf3e500bf27bb8c792f75a1cdb7f8123badb89ea57cb4429effc87710fe 8d982d28034aa0ebcd1cf2246366f03877b75d885c6cdf8f732c7ab8dada3d5e {'bytes': 459, 'raw_equal_bytes': 444, 'relocation_bytes': 20, 'non_relocation_bytes': 439, 'equal_non_relocation_bytes': 439, 'raw_equal': False, 'relocation_qualified': True, 'raw_difference_offsets': [68, 69, 70, 180, 181, 182, 264, 265, 266, 369, 370, 371, 412, 413, 414], 'non_relocation_difference_offsets': []}
+0x57f5524 9 memcmp 0x64dfb50
+0x57f5594 9 memcmp 0x64dfb50
+0x57f55e8 9 memcmp 0x64dfb50
+0x57f5651 9 memcmp 0x64dfb50
+0x57f567c 9 memcmp 0x64dfb50
+placed 8d982d28034aa0ebcd1cf2246366f03877b75d885c6cdf8f732c7ab8dada3d5e FDE 0xf96e24 CFI 410e10420e18420e20420e28420e30410e38410e4083078c068d058e048f03860203b5010e38410e30420e28420e20420e18420e10410e08000000 LSDA -
+PASS two sums, two existing helpers, checked 2177 low-bit mutations
