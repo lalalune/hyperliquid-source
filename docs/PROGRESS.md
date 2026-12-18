@@ -34,7 +34,7 @@ Full-scope acceptance reviewed on **2026-12-17**.
 
 Accepted full-scope gates: **70/92**.
 
-**381 active Rust implementation areas · 380 top-level Cargo manifests · 11132 #115 research work items.**
+**381 active Rust implementation areas · 380 top-level Cargo manifests · 11133 #115 research work items.**
 
 These inventory counts describe available work, not completed components.
 
@@ -48,18 +48,18 @@ These inventory counts describe available work, not completed components.
 | Components fully built | 23/23 | 100.00% |
 | Components with full behavioral validation | 23/23 | 100.00% |
 | Components with full code/data identity | 1/23 | 4.35% |
-| Target .text bytes compared | 65,658,361/83,719,936 | 78.42620% |
-| Target .text bytes raw-equal | 62,952,254/83,719,936 | 75.19386% |
-| Target .text bytes relocation-qualified | 65,566,533/83,719,936 | 78.31651% |
+| Target .text bytes compared | 65,658,413/83,719,936 | 78.42626% |
+| Target .text bytes raw-equal | 62,952,302/83,719,936 | 75.19392% |
+| Target .text bytes relocation-qualified | 65,566,585/83,719,936 | 78.31657% |
 | Non-.text file-backed bytes compared | 1,896/22,176,096 | 0.00855% |
 | Non-.text file-backed bytes raw-equal | 1,896/22,176,096 | 0.00855% |
-| Whole-ELF bytes compared | 65,660,257/105,896,032 | 62.00445% |
-| Whole-ELF bytes raw-equal | 62,954,150/105,896,032 | 59.44902% |
+| Whole-ELF bytes compared | 65,660,309/105,896,032 | 62.00450% |
+| Whole-ELF bytes raw-equal | 62,954,198/105,896,032 | 59.44906% |
 | First-party .text bytes compared | 18,194,069/83,719,936 | 21.73206% |
-| Indexed unwind starts with a comparison window at the same address | 124,063/135,313 | 91.68594% |
+| Indexed unwind starts with a comparison window at the same address | 124,064/135,313 | 91.68668% |
 | Component work areas with registered Rust paths | 23/23 | 100.00% |
 | Active `src/` Rust areas registered in `components.json` | 378/381 | 99.21% |
-| Research work items with top-level `MANIFEST.sha256`/`manifest.sha256` | 11,003/11,132 | 98.84% |
+| Research work items with top-level `MANIFEST.sha256`/`manifest.sha256` | 11,004/11,133 | 98.84% |
 | Tracked research questions with reviewed evidence | 4/5 | 80.00% |
 
 Gate percentages require acceptance of the full component scope.
@@ -83,7 +83,7 @@ reconstruction. Published artifacts and bitcode alone do not prove a source buil
 | node115 | native-libraries | 7,132,888/7,132,888 (100.00%) | 12,353/12,353 (100.00%) | 12,353/12,353 (100.00%) |
 | node115 | rust-alloc | 6,347,325/6,482,280 (97.92%) | 5,583/9,956 (56.08%) | 9,950/9,956 (99.94%) |
 | node115 | rust-core | 6,862,280/7,053,208 (97.29%) | 9,815/19,445 (50.48%) | 19,434/19,445 (99.94%) |
-| node115 | rust-std | 504,854/524,743 (96.21%) | 610/1,274 (47.88%) | 1,271/1,274 (99.76%) |
+| node115 | rust-std | 504,902/524,795 (96.21%) | 610/1,275 (47.84%) | 1,272/1,275 (99.76%) |
 | node115 | socket2 | 454/454 (100.00%) | 2/2 (100.00%) | 2/2 (100.00%) |
 | node115 | vendored-crates | 24,969,100/26,265,298 (95.06%) | 36,546/59,141 (61.79%) | 59,002/59,141 (99.76%) |
 | node115 | zstandard | 2,418/2,418 (100.00%) | 2/2 (100.00%) | 2/2 (100.00%) |
@@ -131,11 +131,11 @@ Both complete source and target extents are authenticated. These candidates have
 
 ## Full target coverage
 
-Compared .text: 65,658,361/83,719,936 bytes (78.42620%). Raw-equal positions: 62,952,254/83,719,936 (75.19386%). Whole ELF reproduced: no.
+Compared .text: 65,658,413/83,719,936 bytes (78.42626%). Raw-equal positions: 62,952,302/83,719,936 (75.19392%). Whole ELF reproduced: no.
 
 Compared non-.text file-backed data: 1,896/22,176,096 bytes (0.00855%). Raw-equal positions: 1,896/22,176,096 (0.00855%).
 
-Of 135,313 node #115 unwind-index entries, 124,063 start at the address of a compared code window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 19 compared code windows that start elsewhere; their 63,607 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
+Of 135,313 node #115 unwind-index entries, 124,064 start at the address of a compared code window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 19 compared code windows that start elsewhere; their 63,607 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
 | Whole ELF bytes | .text bytes | Other executable bytes | Allocated data/metadata bytes | Zero-fill bytes |
 | ---: | ---: | ---: | ---: | ---: |
@@ -119156,6 +119156,7 @@ Of 135,313 node #115 unwind-index entries, 124,063 start at the address of a com
 | [VoteGlobal Vec shared map n/p](../research/work-items/RE-005-i3912-vec-vote-joins/records.json) | `0x472ac20..0x472ad79` | rustc 1.95.0 ThinLTO unplaced compiler section | 317/345 (91.88%) |
 | [VoteGlobal Vec shared map s/WW](../research/work-items/RE-005-i3912-vec-vote-joins/records.json) | `0x472e020..0x472e178` | rustc 1.95.0 ThinLTO unplaced compiler section | 316/344 (91.86%) |
 | [MessagePack signed integer writer (_ZN3rmp6encode4sint10write_sint17hba681654e4b7d6e2E)](../research/work-items/RE-002-i3929-rmp-signed-writer/records.json) | `0x4e38270..0x4e386cb` | rustc 1.95.0 ThinLTO unplaced compiler section | 1,073/1,115 (96.23%) |
+| [HashSet release, 20-byte layout model, original type unknown (_ZN5probe7destroy17hff6769eaad807c78E)](../research/work-items/RE-001-i3906-set-layout-20/records.json) | `0x29ef520..0x29ef554` | rustc 1.95.0 ThinLTO unplaced compiler section | 48/52 (92.31%) |
 | [l1/utils rmp_blake3 (l1/src/utils.rs:28:43)](../research/work-items/RE-010-node115-l1-shared-hash-byte-matches/records.json) | `0x38d2920..0x38d2af8` | first-party clean-room rebuild | 410/472 (86.86%) |
 | [l1/utils rmp_blake3 (l1/src/utils.rs:28:43)](../research/work-items/RE-010-i3914-l1-shared-relocations-wave1/comparison.json) | `0x38d2b00..0x38d2cd8` | first-party clean-room rebuild | 461/472 (97.67%) |
 | [l1/utils rmp_keccak256 (l1/src/utils.rs:19:42)](../research/work-items/RE-010-node115-l1-shared-hash-byte-matches/records.json) | `0x38d2ce0..0x38d2ee5` | first-party clean-room rebuild | 463/517 (89.56%) |
