@@ -119,6 +119,22 @@ class ScheduledCancelStudy(unittest.TestCase):
         with self.assertRaises(ValueError):
             study.mapped_offset(blob, [dict(section, offset=15)], 100, 2)
 
+    def test_mapped_offset_requires_exact_data(self):
+        class FakeBytes(bytes):
+            pass
+        blob = bytes(range(16))
+        section = {'name': '.text', 'address': 100, 'size': 8, 'offset': 2, 'type': 1}
+        self.assertEqual(study.mapped_offset(blob, [section], 103, 3), (5, '.text'))
+        self.assertEqual(study.read_va(blob, [section], 103, 3), bytes([5, 6, 7]))
+        for bad in (bytearray(blob), FakeBytes(blob), memoryview(blob)):
+            with self.subTest(data=type(bad).__name__):
+                with self.assertRaises(ValueError):
+                    study.mapped_offset(bad, [section], 103, 3)
+                with self.assertRaises(ValueError):
+                    study.read_va(bad, [section], 103, 3)
+        with self.assertRaises(ValueError):
+            study.mapped_offset(blob, [section], 99, 1)
+
     def test_selected_fde_ranges_and_uniqueness(self):
         rows = study.selected_functions(self.data, self.secs, self.table, self.fdes)
         self.assertEqual(len(rows), len(study.FUNCTIONS))
