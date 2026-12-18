@@ -328,6 +328,17 @@ class CompactRootEvidenceTests(unittest.TestCase):
         self.assertEqual(len(actual), 33)
         self.assertTrue(all(row['status'] == 'covered' for row in actual))
 
+    def test_callsite_witness_requires_exact_site_and_length(self):
+        class FakeInt(int):
+            pass
+        rows = [(0, 0x100, 0x110, None, 0, b'')]
+        self.assertEqual(subject.callsite_witness(rows, 0x102, 5), rows[0])
+        self.assertIsNone(subject.callsite_witness(rows, 0x108, 1))
+        for site, length in ((FakeInt(0x102), 5), (0x102, FakeInt(5)),
+                             (0x102, True), (256.0, 5), (0x102, 5.0)):
+            with self.assertRaises(ValueError):
+                subject.callsite_witness(rows, site, length)
+
     def test_lsda_rejects_truncation_and_outside_extent(self):
         data, secs, fde = self.lsda_fixture(b'\xff\xff\x01\x04\x1f\x04\x00\x00')
         with self.assertRaises(ValueError):
