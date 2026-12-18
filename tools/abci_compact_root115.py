@@ -226,6 +226,8 @@ def require_bytes(read, addr, expected):
     if type(expected) is not bytes:
         raise ValueError('expected instruction bytes must be exact bytes')
     actual = read(addr, len(expected))
+    if type(actual) is not bytes:
+        raise ValueError('read result must be exact bytes')
     if actual != expected:
         raise ValueError(f'unexpected instruction bytes at {addr:#x}')
     return actual
