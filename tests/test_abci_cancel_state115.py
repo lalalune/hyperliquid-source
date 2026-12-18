@@ -307,5 +307,34 @@ class ScheduledCancelStudy(unittest.TestCase):
         self.assertIn('ctx_json_value\tprior-boundary\t', self.files['transfers.tsv'])
 
 
+class ExactCloneCountTest(unittest.TestCase):
+    def test_clone_count_case_requires_exact_limit_and_stride(self):
+        class FakeInt(int):
+            def __rmul__(self, other):
+                return 999999
+        for args in [(1, 10.0, 48), (1, True, 48), (1, FakeInt(10), 48),
+                     (1, 10, 48.0), (1, 10, True), (1, 10, FakeInt(48))]:
+            with self.assertRaises(ValueError):
+                study.clone_count_case(*args)
+        self.assertEqual(study.clone_count_case(1, 10, 48), ('allocate', 48))
+        self.assertEqual(study.clone_count_case(11, 10, 48), ('size-error', None))
+
+
+class ExactMarkerKindTest(unittest.TestCase):
+    def test_marker_kind_requires_exact_thresholds_and_mask(self):
+        class FakeInt(int):
+            def __rand__(self, other):
+                return 999
+        base = [0x85, 0x80, 0x90, 0xa0, 15]
+        for i, bad in [(1, 128.0), (1, True), (2, 144.0), (3, FakeInt(0xa0)),
+                       (4, 15.0), (4, True), (4, FakeInt(15))]:
+            args = list(base); args[i] = bad
+            with self.assertRaises(ValueError):
+                study.marker_kind(*args)
+        self.assertEqual(study.marker_kind(*base), ('fixed-map', 5))
+        self.assertEqual(study.marker_kind(0x95, 0x80, 0x90, 0xa0, 15),
+                         ('fixed-array', 5))
+
+
 if __name__ == '__main__':
     unittest.main()
