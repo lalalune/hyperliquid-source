@@ -273,4 +273,33 @@ except ValueError:
 else:
     check(False, "float registry ptr copy refused")
 
+# Double destroy refuses instead of releasing the registry twice:
+# with a copy holding the second reference, the first destroy only
+# decrements, and a second destroy must not dispose the registry
+# out from under the copy.
+cfg = m.ConfigOptions.default()
+dst = cfg.copy()
+check(cfg.registry.cb.use_count == 2, "copy holds second reference")
+cfg.destroy()
+check(cfg.registry.cb.use_count == 1 and not cfg.registry.cb.disposed,
+      "first destroy only decrements")
+try:
+    cfg.destroy()
+except ValueError:
+    check(cfg.registry.cb.use_count == 1
+          and not cfg.registry.cb.disposed,
+          "double destroy refused, copy still holds registry")
+else:
+    check(False, "double destroy refused")
+try:
+    cfg.copy()
+except ValueError:
+    check(cfg.registry.cb.use_count == 1,
+          "copy of destroyed refused, no bump")
+else:
+    check(False, "copy of destroyed refused")
+dst.destroy()
+check(dst.registry.cb.disposed and dst.registry.cb.destroyed,
+      "copy destroy disposes at last reference")
+
 print("%d tests passed" % N)
