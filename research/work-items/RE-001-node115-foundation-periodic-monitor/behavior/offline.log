@@ -1,0 +1,26 @@
+RE-001 #3906, Linux x86-64 #115
+bash research/work-items/RE-001-node115-foundation-periodic-monitor/behavior/check.sh
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+Python 3.14.10
+bf049363deeb59aad16152f304ebb911c78c51b5f583a152e421043757581d29  src/node115-base/src/production.rs
+d4eaff06311268f20274110301e863e9875ea0c822996edfc54d23aa481629ed  src/node115-base/src/scheduled.rs
+opt-level 0 agrees with native.log
+opt-level 3 agrees with native.log
+node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+17 traces, 5289 instructions, 281 distinct addresses
+54 references, 125 cancellation, 6 faults
+test_committed_traces (tests.test_foundation_periodic_behavior_115.PeriodicBehavior.test_committed_traces) ... ok
+test_delay_and_pending_state (tests.test_foundation_periodic_behavior_115.PeriodicBehavior.test_delay_and_pending_state) ... ok
+test_error_cleanup_and_shared_landing (tests.test_foundation_periodic_behavior_115.PeriodicBehavior.test_error_cleanup_and_shared_landing) ... ok
+test_ownership (tests.test_foundation_periodic_behavior_115.PeriodicBehavior.test_ownership) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.770s
+
+OK
