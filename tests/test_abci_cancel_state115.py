@@ -267,6 +267,24 @@ class ScheduledCancelStudy(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'outside FDE'):
             study.decode_dispatch(damaged, base, 0x5b, hashlib.sha256(damaged).hexdigest())
 
+    def test_decode_dispatch_requires_exact_inputs(self):
+        class FakeStr(str):
+            def __ne__(self, other):
+                return False
+        raw = b'\x00' * (33 * 4)
+        base = 0x3c74400
+        digest = hashlib.sha256(raw).hexdigest()
+        rows = study.decode_dispatch(raw, base, 0x5b, digest)
+        self.assertEqual((len(rows), rows[0][1]), (33, '0x5b'))
+        for args in ((bytearray(raw), base, 0x5b, digest),
+                     (raw, float(base), 0x5b, digest),
+                     (raw, base, float(0x5b), digest),
+                     (raw, base, True, digest),
+                     (raw, base, 0x5b, FakeStr('0' * 64))):
+            with self.subTest(args=[type(a).__name__ for a in args]):
+                with self.assertRaises(ValueError):
+                    study.decode_dispatch(*args)
+
     def test_marker_dispatch_boundaries(self):
         def kind(n):
             return study.marker_kind(n, 0x80, 0x90, 0xa0, 15)

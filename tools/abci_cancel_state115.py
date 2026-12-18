@@ -625,7 +625,9 @@ def field_events(events):
 
 
 def decode_dispatch(raw, base, first_byte, expected_hash):
-    if len(raw) != 33 * 4 or hashlib.sha256(raw).hexdigest() != expected_hash:
+    if (type(raw) is not bytes or type(base) is not int
+            or type(first_byte) is not int or type(expected_hash) is not str
+            or len(raw) != 33 * 4 or hashlib.sha256(raw).hexdigest() != expected_hash):
         raise ValueError('selected JSON table bytes differ')
     rows = []
     for i in range(len(raw) // 4):
