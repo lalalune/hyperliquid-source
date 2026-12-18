@@ -1,0 +1,24 @@
+7596312b98318c050ffc8365ff8b9bca2db7eecb04ad525bc55d4cc05a92d606
+1618df0e281e54d3876de57dcf6467103ce89f4232c46df95d90c299408b374f
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+offline build complete; --emit-relocs
+first both readers 0ea13a8b3bec01110b866f44a58fc42ca33def848ece0c53fba5f836452d5ad3 body 15d2ede6ca9a81c04f380d69f1f2882098d2f3a779c9b8f0d114e348a714c4d3 mutations 170
+reader output delta [('compiled_hex', False), ('compiled_start', False), ('text_sha256', False)]
+body offsets [439, 440, 662, 663, 745, 746, 794, 795, 800, 801]
+offline build complete; --emit-relocs
+second both readers 0ea13a8b3bec01110b866f44a58fc42ca33def848ece0c53fba5f836452d5ad3 body 15d2ede6ca9a81c04f380d69f1f2882098d2f3a779c9b8f0d114e348a714c4d3 mutations 170
+reader output delta [('compiled_hex', False), ('compiled_start', False), ('text_sha256', False)]
+body offsets [439, 440, 662, 663, 745, 746, 794, 795, 800, 801]
+LSDA ff9b2901223a12d80500e0018c03ed0500ec046f0000db050ae7050180060b9e06018b061900007f00000000 ff9b2901223a12d80500e0018a03ed0500ea04710000db050ae7050180060b9e06018b061900007f00000000
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 804 bytes; 152/160 instructions equal; 8 register swaps
+CIE and CFA equal; LSDA differs at 3 fields across 2 of 6 call-site rows
+mutations rejected: 170 ; no registration
+test_binary_lsda_corruption (tests.test_l1shared_low_expiry_unwind_115.ExpiryUnwindTests.test_binary_lsda_corruption) ... ok
+test_controls (tests.test_l1shared_low_expiry_unwind_115.ExpiryUnwindTests.test_controls) ... ok
+test_relinked_probe (tests.test_l1shared_low_expiry_unwind_115.ExpiryUnwindTests.test_relinked_probe) ... ok
+test_target_and_source_pins (tests.test_l1shared_low_expiry_unwind_115.ExpiryUnwindTests.test_target_and_source_pins) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.540s
+
+OK
