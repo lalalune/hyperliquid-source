@@ -1,0 +1,159 @@
+
+<rebuilt-object>:     file format elf64-x86-64
+
+
+Disassembly of section .text._ZN14hl_i3925_b1_l111sub_account17SubAccountTracker18modify_sub_account17h67ed28256ff3b260E:
+
+0000000000000000 <_ZN14hl_i3925_b1_l111sub_account17SubAccountTracker18modify_sub_account17h67ed28256ff3b260E>:
+   0:	push   r15
+   2:	push   r14
+   4:	push   r13
+   6:	push   r12
+   8:	push   rbx
+   9:	sub    rsp,0x90
+  10:	mov    r15,rcx
+  13:	mov    r12,rdx
+  16:	mov    r14,rdi
+  19:	mov    rbx,QWORD PTR [rcx]
+  1c:	mov    rax,rbx
+  1f:	neg    rax
+  22:	jno    d2 <_ZN14hl_i3925_b1_l111sub_account17SubAccountTracker18modify_sub_account17h67ed28256ff3b260E+0xd2>
+  28:	mov    rdi,rsi
+  2b:	mov    rsi,r12
+  2e:	call   33 <_ZN14hl_i3925_b1_l111sub_account17SubAccountTracker18modify_sub_account17h67ed28256ff3b260E+0x33>
+			2f: R_X86_64_PLT32	_ZN14hl_i3925_b1_l13map19SubAccountsByMaster7get_mut17hd09eacd33d9046c5E-0x4
+  33:	test   rax,rax
+  36:	je     12d <_ZN14hl_i3925_b1_l111sub_account17SubAccountTracker18modify_sub_account17h67ed28256ff3b260E+0x12d>
+  3c:	mov    r13,QWORD PTR [rax+0x8]
+  40:	mov    rcx,QWORD PTR [rax+0x10]
+  44:	lea    rax,[r15+0x18]
+  48:	add    r13,0x18
+  4c:	shl    rcx,0x6
+  50:	test   rcx,rcx
+  53:	je     131 <_ZN14hl_i3925_b1_l111sub_account17SubAccountTracker18modify_sub_account17h67ed28256ff3b260E+0x131>
+  59:	movdqu xmm0,XMMWORD PTR [r13+0x0]
+  5f:	movdqu xmm1,XMMWORD PTR [rax]
+  63:	pcmpeqb xmm1,xmm0
+  67:	movd   xmm0,DWORD PTR [r13+0x10]
+  6d:	movd   xmm2,DWORD PTR [rax+0x10]
+  72:	pcmpeqb xmm2,xmm0
+  76:	pand   xmm2,xmm1
+  7a:	pmovmskb edx,xmm2
+  7e:	add    r13,0x40
+  82:	add    rcx,0xffffffffffffffc0
+  86:	cmp    edx,0xffff
+  8c:	jne    50 <_ZN14hl_i3925_b1_l111sub_account17SubAccountTracker18modify_sub_account17h67ed28256ff3b260E+0x50>
+  8e:	mov    rax,rbx
+  91:	neg    rax
+  94:	jo     1f7 <_ZN14hl_i3925_b1_l111sub_account17SubAccountTracker18modify_sub_account17h67ed28256ff3b260E+0x1f7>
+  9a:	mov    r12,QWORD PTR [r15+0x8]
+  9e:	mov    r15,QWORD PTR [r15+0x10]
+  a2:	cmp    r15,0x65
+  a6:	jb     1d6 <_ZN14hl_i3925_b1_l111sub_account17SubAccountTracker18modify_sub_account17h67ed28256ff3b260E+0x1d6>
+  ac:	test   rbx,rbx
+  af:	je     bf <_ZN14hl_i3925_b1_l111sub_account17SubAccountTracker18modify_sub_account17h67ed28256ff3b260E+0xbf>
+  b1:	mov    rdi,r12
+  b4:	mov    rsi,rbx
+  b7:	xor    edx,edx
+  b9:	call   QWORD PTR [rip+0x0]        # bf <_ZN14hl_i3925_b1_l111sub_account17SubAccountTracker18modify_sub_account17h67ed28256ff3b260E+0xbf>
+			bb: R_X86_64_GOTPCREL	_rjem_sdallocx-0x4
+  bf:	mov    QWORD PTR [r14+0x8],rbx
+  c3:	mov    QWORD PTR [r14+0x18],r15
+  c7:	mov    WORD PTR [r14],0x158
+  cd:	jmp    1fd <_ZN14hl_i3925_b1_l111sub_account17SubAccountTracker18modify_sub_account17h67ed28256ff3b260E+0x1fd>
+  d2:	mov    rcx,QWORD PTR [r15+0x8]
+  d6:	mov    r8,QWORD PTR [r15+0x10]
+  da:	cmp    r8,0x64
+  de:	jbe    f8 <_ZN14hl_i3925_b1_l111sub_account17SubAccountTracker18modify_sub_account17h67ed28256ff3b260E+0xf8>
+  e0:	mov    WORD PTR [r14],0x158
+  e6:	mov    QWORD PTR [r14+0x8],rcx
+  ea:	mov    QWORD PTR [r14+0x10],r8
+  ee:	test   rbx,rbx
+  f1:	jne    170 <_ZN14hl_i3925_b1_l111sub_account17SubAccountTracker18modify_sub_account17h67ed28256ff3b260E+0x170>
+  f3:	jmp    1fd <_ZN14hl_i3925_b1_l111sub_account17SubAccountTracker18modify_sub_account17h67ed28256ff3b260E+0x1fd>
+  f8:	mov    eax,DWORD PTR [r12+0x10]
+  fd:	mov    DWORD PTR [rsp+0x10],eax
+ 101:	movdqu xmm0,XMMWORD PTR [r12]
+ 107:	movdqa XMMWORD PTR [rsp],xmm0
+ 10c:	lea    rdi,[rsp+0x20]
+ 111:	mov    rdx,rsp
+ 114:	mov    r13,rsi
+ 117:	call   11c <_ZN14hl_i3925_b1_l111sub_account17SubAccountTracker18modify_sub_account17h67ed28256ff3b260E+0x11c>
+			118: R_X86_64_PLT32	.text._ZN14hl_i3925_b1_l111sub_account17SubAccountTracker13validate_name17h26eb8d46ed2db075E-0x4
+ 11c:	cmp    WORD PTR [rsp+0x20],0x1a2
+ 123:	jne    181 <_ZN14hl_i3925_b1_l111sub_account17SubAccountTracker18modify_sub_account17h67ed28256ff3b260E+0x181>
+ 125:	mov    rsi,r13
+ 128:	jmp    28 <_ZN14hl_i3925_b1_l111sub_account17SubAccountTracker18modify_sub_account17h67ed28256ff3b260E+0x28>
+ 12d:	lea    rax,[r15+0x18]
+ 131:	mov    rcx,rbx
+ 134:	neg    rcx
+ 137:	mov    ecx,DWORD PTR [rax+0x10]
+ 13a:	mov    DWORD PTR [r14+0x26],ecx
+ 13e:	movups xmm0,XMMWORD PTR [rax]
+ 141:	movups XMMWORD PTR [r14+0x16],xmm0
+ 146:	movdqu xmm0,XMMWORD PTR [r12]
+ 14c:	movdqu XMMWORD PTR [r14+0x2],xmm0
+ 152:	mov    eax,DWORD PTR [r12+0x10]
+ 157:	mov    DWORD PTR [r14+0x12],eax
+ 15b:	mov    WORD PTR [r14],0xeb
+ 161:	jo     1fd <_ZN14hl_i3925_b1_l111sub_account17SubAccountTracker18modify_sub_account17h67ed28256ff3b260E+0x1fd>
+ 167:	test   rbx,rbx
+ 16a:	je     1fd <_ZN14hl_i3925_b1_l111sub_account17SubAccountTracker18modify_sub_account17h67ed28256ff3b260E+0x1fd>
+ 170:	mov    rdi,QWORD PTR [r15+0x8]
+ 174:	mov    rsi,rbx
+ 177:	xor    edx,edx
+ 179:	call   QWORD PTR [rip+0x0]        # 17f <_ZN14hl_i3925_b1_l111sub_account17SubAccountTracker18modify_sub_account17h67ed28256ff3b260E+0x17f>
+			17b: R_X86_64_GOTPCREL	_rjem_sdallocx-0x4
+ 17f:	jmp    1fd <_ZN14hl_i3925_b1_l111sub_account17SubAccountTracker18modify_sub_account17h67ed28256ff3b260E+0x1fd>
+ 181:	movaps xmm0,XMMWORD PTR [rsp+0x80]
+ 189:	movaps XMMWORD PTR [r14+0x60],xmm0
+ 18e:	movaps xmm0,XMMWORD PTR [rsp+0x70]
+ 193:	movaps XMMWORD PTR [r14+0x50],xmm0
+ 198:	movaps xmm0,XMMWORD PTR [rsp+0x60]
+ 19d:	movaps XMMWORD PTR [r14+0x40],xmm0
+ 1a2:	movdqa xmm0,XMMWORD PTR [rsp+0x20]
+ 1a8:	movdqa xmm1,XMMWORD PTR [rsp+0x30]
+ 1ae:	movdqa xmm2,XMMWORD PTR [rsp+0x40]
+ 1b4:	movaps xmm3,XMMWORD PTR [rsp+0x50]
+ 1b9:	movaps XMMWORD PTR [r14+0x30],xmm3
+ 1be:	movdqa XMMWORD PTR [r14+0x20],xmm2
+ 1c4:	movdqa XMMWORD PTR [r14+0x10],xmm1
+ 1ca:	movdqa XMMWORD PTR [r14],xmm0
+ 1cf:	test   rbx,rbx
+ 1d2:	jne    170 <_ZN14hl_i3925_b1_l111sub_account17SubAccountTracker18modify_sub_account17h67ed28256ff3b260E+0x170>
+ 1d4:	jmp    1fd <_ZN14hl_i3925_b1_l111sub_account17SubAccountTracker18modify_sub_account17h67ed28256ff3b260E+0x1fd>
+ 1d6:	mov    rsi,QWORD PTR [r13-0x58]
+ 1da:	test   rsi,rsi
+ 1dd:	je     1eb <_ZN14hl_i3925_b1_l111sub_account17SubAccountTracker18modify_sub_account17h67ed28256ff3b260E+0x1eb>
+ 1df:	mov    rdi,QWORD PTR [r13-0x50]
+ 1e3:	xor    edx,edx
+ 1e5:	call   QWORD PTR [rip+0x0]        # 1eb <_ZN14hl_i3925_b1_l111sub_account17SubAccountTracker18modify_sub_account17h67ed28256ff3b260E+0x1eb>
+			1e7: R_X86_64_GOTPCREL	_rjem_sdallocx-0x4
+ 1eb:	mov    QWORD PTR [r13-0x58],rbx
+ 1ef:	mov    QWORD PTR [r13-0x50],r12
+ 1f3:	mov    QWORD PTR [r13-0x48],r15
+ 1f7:	mov    WORD PTR [r14],0x1a2
+ 1fd:	mov    rax,r14
+ 200:	add    rsp,0x90
+ 207:	pop    rbx
+ 208:	pop    r12
+ 20a:	pop    r13
+ 20c:	pop    r14
+ 20e:	pop    r15
+ 210:	ret
+ 211:	mov    r14,rax
+ 214:	jmp    221 <_ZN14hl_i3925_b1_l111sub_account17SubAccountTracker18modify_sub_account17h67ed28256ff3b260E+0x221>
+ 216:	mov    r14,rax
+ 219:	mov    rax,rbx
+ 21c:	neg    rax
+ 21f:	jo     235 <_ZN14hl_i3925_b1_l111sub_account17SubAccountTracker18modify_sub_account17h67ed28256ff3b260E+0x235>
+ 221:	test   rbx,rbx
+ 224:	je     235 <_ZN14hl_i3925_b1_l111sub_account17SubAccountTracker18modify_sub_account17h67ed28256ff3b260E+0x235>
+ 226:	mov    rdi,QWORD PTR [r15+0x8]
+ 22a:	mov    rsi,rbx
+ 22d:	xor    edx,edx
+ 22f:	call   QWORD PTR [rip+0x0]        # 235 <_ZN14hl_i3925_b1_l111sub_account17SubAccountTracker18modify_sub_account17h67ed28256ff3b260E+0x235>
+			231: R_X86_64_GOTPCREL	_rjem_sdallocx-0x4
+ 235:	mov    rdi,r14
+ 238:	call   23d <_ZN14hl_i3925_b1_l111sub_account17SubAccountTracker18modify_sub_account17h67ed28256ff3b260E+0x23d>
+			239: R_X86_64_PLT32	_Unwind_Resume-0x4

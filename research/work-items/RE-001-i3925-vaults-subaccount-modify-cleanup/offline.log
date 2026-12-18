@@ -1,0 +1,51 @@
+node sha256 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+target 0x366b0d0 640 B, 157 insns; body sha256 6e3cbb2b1cf0f9b405ee1a77401e228b18912a763e4e019ab307321d253e9fc3
+target 0x158 residual offsets: [['0x18', '0x8'], ['0x8']]
+target LSDA calls: [('0x366b0f8', 11, '0x366b329'), ('0x366b1dc', 16, '0x366b324'), ('0x366b1ec', 356, 0)]
+target distinct landing pads: 2 ['0x366b324', '0x366b329']
+registry windows overlapping 0x366b0d0..0x366b350: []
+$ RUSTFLAGS=-Csave-temps CARGO_TARGET_DIR=<fresh> cargo +1.95.0 build --locked --offline --release --target x86_64-unknown-linux-gnu --manifest-path <packet>/harness/Cargo.toml
+$ RUSTFLAGS=-Csave-temps CARGO_TARGET_DIR=<fresh> cargo +1.95.0 build --locked --offline --release --target x86_64-unknown-linux-gnu --manifest-path <packet>/harness/Cargo.toml
+two fresh candidate builds: byte-identical body and relocation records
+candidate body 573 B; sha256 c627fad2d5145b8de677c0f0ee274092234504ae0f773cf6bc4b25f0f13e90fb
+candidate insns 145 target 157 normalized equal 134
+candidate 0x158 residual offsets: [['0x18', '0x8'], ['0x10', '0x8']]
+candidate distinct landing pads: 2 ['0x211', '0x216']
+candidate relocations: 7
+candidate non-equal opcode groups: 6
+  delete ['mov rcx,[r15+0x8]'] || []
+  replace ['mov[r14+0x8],rcx', 'mov[r14+0x10],r8'] || ['mov[r14+0x8],r15']
+  insert [] || ['mov rcx,[r15+0x8]']
+  replace ['lea rax,[r15+0x18]'] || ['mov rax,rbx', 'neg rax', 'mov eax,[r15+0x28]', 'mov[r14+0x26],eax', 'movups xmm0,[r15+0x18]', 'movups[r14+0x16],xmm0']
+  replace ['test rbx,rbx', 'je X', 'mov rdi,[r15+0x8]', 'mov rsi,rbx', 'xor edx,edx', 'call[rip]'] || ['jb X']
+  replace ['jne X'] || ['je X', 'mov rdi,[r15+0x8]', 'mov rsi,rbx', 'xor edx,edx', 'call[rip]']
+$ RUSTFLAGS=-Csave-temps CARGO_TARGET_DIR=<fresh> cargo +1.95.0 build --locked --offline --release --target x86_64-unknown-linux-gnu --manifest-path <packet>/harness/Cargo.toml (original-source control)
+control body 541 B; sha256 faeb219cdc5c8a3ff4e463f507b10c94dab5e2bff4d6ef9a4b9c1adf263e6ee9
+control insns 139 target 157 normalized equal 96
+control 0x158 residual offsets: [['0x18', '0x8'], ['0x8']]
+control distinct landing pads: 1 ['0x1fe']
+control relocations: 7
+control non-equal opcode groups: 23
+  replace ['mov rbx,rdi', 'mov r14,[rcx]', 'mov rax,r14'] || ['mov r14,rdi', 'mov rbx,[rcx]', 'mov rax,rbx']
+  replace ['mov rax,r14'] || ['mov rax,rbx']
+  replace ['test r14,r14'] || ['test rbx,rbx']
+  replace ['mov rsi,r14'] || ['mov rsi,rbx']
+  replace ['mov[rbx+0x8],r14', 'mov[rbx+0x18],r15', 'mov[rbx],0x158'] || ['mov[r14+0x8],rbx', 'mov[r14+0x18],r15', 'mov[r14],0x158']
+  replace ['mov[rbx],0x158', 'mov[rbx+0x8],r15', 'test r14,r14'] || ['mov[r14],0x158', 'mov[r14+0x8],r15', 'test rbx,rbx']
+  insert [] || ['mov rcx,[r15+0x8]']
+  delete ['mov rcx,[r15+0x8]'] || []
+  replace ['lea rax,[r15+0x18]', 'mov rcx,r14'] || ['mov rax,rbx', 'neg rax', 'mov eax,[r15+0x28]', 'mov[r14+0x26],eax', 'movups xmm0,[r15+0x18]', 'movups[r14+0x16],xmm0']
+  replace ['mov[rbx+0x26],ecx'] || ['mov[r14+0x26],ecx']
+  replace ['movups[rbx+0x16],xmm0'] || ['movups[r14+0x16],xmm0']
+  replace ['movdqu[rbx+0x2],xmm0'] || ['movdqu[r14+0x2],xmm0']
+  replace ['mov[rbx+0x12],eax', 'mov[rbx],0xeb'] || ['mov[r14+0x12],eax', 'mov[r14],0xeb']
+  replace ['test r14,r14', 'je X', 'mov rdi,[r15+0x8]', 'mov rsi,r14', 'xor edx,edx', 'call[rip]'] || ['jb X']
+  replace ['movaps[rbx+0x60],xmm0'] || ['movaps[r14+0x60],xmm0']
+  replace ['movaps[rbx+0x50],xmm0'] || ['movaps[r14+0x50],xmm0']
+  replace ['movaps[rbx+0x40],xmm0'] || ['movaps[r14+0x40],xmm0']
+  replace ['movaps[rbx+0x30],xmm3', 'movdqa[rbx+0x20],xmm2', 'movdqa[rbx+0x10],xmm1', 'movdqa[rbx],xmm0', 'test r14,r14', 'jne X'] || ['movaps[r14+0x30],xmm3', 'movdqa[r14+0x20],xmm2', 'movdqa[r14+0x10],xmm1', 'movdqa[r14],xmm0', 'test rbx,rbx', 'je X']
+  replace ['mov[r13-0x58],r14'] || ['mov[r13-0x58],rbx']
+  replace ['mov[rbx],0x1a2', 'mov rax,rbx'] || ['mov[r14],0x1a2', 'mov rax,r14']
+  replace ['mov rbx,rax', 'test r14,r14', 'jle X'] || ['mov r14,rax', 'jmp X', 'mov r14,rax', 'mov rax,rbx', 'neg rax', 'jo X']
+  replace ['mov rsi,r14'] || ['mov rsi,rbx']
+  replace ['mov rdi,rbx'] || ['mov rdi,r14']
