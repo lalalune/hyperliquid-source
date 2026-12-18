@@ -1,0 +1,11 @@
+--- a/src/lib.rs
++++ b/src/lib.rs
+@@ -13,7 +13,7 @@
+ pub fn grow24(v: &mut Vec<[u8; 24]>, n: usize) { v.reserve(n) }
+ pub async fn client_get_tls(uri: hyper::Uri) -> usize {
+     let c: Client<hyper_tls::HttpsConnector<hyper::client::HttpConnector>, Body> = Client::builder().build(hyper_tls::HttpsConnector::new());
+-    match c.get(uri).await { Ok(r) => hyper::body::to_bytes(r.into_body()).await.map(|b| b.len()).unwrap_or(0), Err(_) => 0 }
++    match c.get(uri).await { Ok(r) => hyper::body::to_bytes(r.into_body()).await.map(|b| b.len()).unwrap_or(0), Err(e) => std::io::Error::other(e).to_string().len() }
+ }
+ pub async fn client_req_tls(uri: hyper::Uri, body: Vec<u8>) -> usize {
+     let c: Client<hyper_tls::HttpsConnector<hyper::client::HttpConnector>, Body> = Client::builder().build(hyper_tls::HttpsConnector::new());
