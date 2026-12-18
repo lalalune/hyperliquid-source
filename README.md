@@ -8,7 +8,7 @@ We're rebuilding Hyperliquid's Linux x86-64 node, release #115, as open-source R
 Updated hourly from `research/progress.json` and `research/catalogue/byte-coverage.json` at 2026-12-18 23:17 UTC on [`8300d9d7d6`](https://github.com/lalalune/hyperliquid-source/commit/8300d9d7d6926bc2a616f70b58cf05a58cb5aa82). History: [tracker packet](research/work-items/RE-001-node115-swarm-progress-tracker/history.tsv).
 
 - **Acceptance gates: 70/92 (76.09%).** 1/23 components are complete. Open gates: `identity` in 22.
-- **Raw-equal bytes of #115 `.text` in registered windows: 64,523,416/83,719,936 bytes raw-equal (77.071%)**, +163,730 bytes since the previous update. Compared bytes: 67,299,616 (80.387%).
+- **Raw-equal bytes of #115 `.text` in registered windows: 64,523,416/83,719,936 bytes (77.071%)**, +163,730 bytes since the previous update. Compared bytes: 67,299,616 (80.387%).
 - Unwind starts with a comparison window: 125,694/135,313 (92.89%). Commits on `main` in the last hour: 186.
 
 Byte figures include open-source dependency windows; see the generated tables below for the first-party split. A raw-equal percentage over registered windows is not a full-component denominator.
