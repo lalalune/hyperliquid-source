@@ -1,0 +1,133 @@
+RE-001 #3906 Linux x86-64 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 3.12.3 capstone 5.0.7 pyelftools 0.33
+rustc +1.95.0 -Vv
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+GLOB_DAT 0x64dfb50 memcmp
+research/work-items/RE-001-node115-l1map-borrowed-lookup/rows.rs 4e95c16574f04b130ca4f67bf88d0e60a4d143504b80235b3a914e5d4e7a6310
+research/work-items/RE-001-node115-l1map-payload-inserts/driver.rs 1e4bad5b92d22b64905b62d4d44c93b6617ae34a9d806dd7e5d98ed39014789d
+research/work-items/RE-001-node115-l1map-nested-rows/census.py 6574a5f0024706f3b78ddd6e6aa4946e67f91dd061f5d2f8af759b0bb0f51438
+research/work-items/RE-001-node115-l1map-formatted-entries/census.py 2e46d2997a47886a28246ba43978b55b3ea911a2a28885fde26ee0bdca6b544a
+src/node115-l1-block-number-precompile/vendor/bytes-1.11.1/Cargo.toml ebdcb7f4b82227b25a075ca774a6021037502d6305d77fee8e01b157c84ffdaa
+src/node115-l1-block-number-precompile/vendor/bytes-1.11.1/src/buf/buf_impl.rs a14aa7e5e7fac1d4d1a3617d616af0b478a9a31235b773bcec11255c8c78446e
+src/node115-l1-block-number-precompile/vendor/bytes-1.11.1/src/buf/buf_mut.rs c76d0a846cf6e2c42af7acf0bbedc49a30ce3b9185392835c6a6f8b06a128b9e
+src/node115-l1-block-number-precompile/vendor/bytes-1.11.1/src/buf/chain.rs 27ff0a6fce049c51a24d45003b9741b655c28330b48af23ad1514587760b0c93
+src/node115-l1-block-number-precompile/vendor/bytes-1.11.1/src/buf/iter.rs d4dca5b7f9b1cb441f22ac1862e28b10086721879163a810955aefb5cd7f3e58
+src/node115-l1-block-number-precompile/vendor/bytes-1.11.1/src/buf/limit.rs e005ba140b70f68654877c96b981a220477e415ff5c92438c1b0cb9bc866d872
+src/node115-l1-block-number-precompile/vendor/bytes-1.11.1/src/buf/mod.rs 3f60295316d44b510b942abb31a0d975ae488bd4b52c87f5252d73f88f82715a
+src/node115-l1-block-number-precompile/vendor/bytes-1.11.1/src/buf/reader.rs cda8bc221a1de06c7395d5c6e80f8a5924198eafbc2decc0909082ce8781d789
+src/node115-l1-block-number-precompile/vendor/bytes-1.11.1/src/buf/take.rs 443766677fae38b398271693ed6134c7cc14949cdb9fce299c44dd55ecf84fb3
+src/node115-l1-block-number-precompile/vendor/bytes-1.11.1/src/buf/uninit_slice.rs 52629b93ff7a08db45fc69395580b34fa3609fd9309ea01f86e58488b02b08a3
+src/node115-l1-block-number-precompile/vendor/bytes-1.11.1/src/buf/vec_deque.rs baac165527d1bdfc3bb259380bb4722e70c3f11e8a901e8bab6e4f951b060711
+src/node115-l1-block-number-precompile/vendor/bytes-1.11.1/src/buf/writer.rs b137608cb40944a5c3e061a73087c5a48e50048dae002d0334a23cf4d3547065
+src/node115-l1-block-number-precompile/vendor/bytes-1.11.1/src/bytes.rs 54568a31252a7cc4f1dcee26d2d34dc6e0af9c9d8bf09522b694c3bd6a2a04bc
+src/node115-l1-block-number-precompile/vendor/bytes-1.11.1/src/bytes_mut.rs aa9ce99a8c58100341f3fd33ee33c821fa89ebc3b7e98190ebe66f7632b4f6c2
+src/node115-l1-block-number-precompile/vendor/bytes-1.11.1/src/fmt/debug.rs 4d217b8f43e489925bb6904010df617efc63b50a3cc1ab126eec54b43b66eb3e
+src/node115-l1-block-number-precompile/vendor/bytes-1.11.1/src/fmt/hex.rs 54c05ab7d95d7381e499079d63773fabd2672f3c4929b56b02ab87d4495902b5
+src/node115-l1-block-number-precompile/vendor/bytes-1.11.1/src/fmt/mod.rs b38222dcfff70eb3ffb6ce305b95f3fcfd9fa68cca85693eb2ed01d3da7ddb88
+src/node115-l1-block-number-precompile/vendor/bytes-1.11.1/src/lib.rs 037b377f32c52ea6cf5ebd0135ff80a6f8c4b25e663aa5a9786c6310c2f91e46
+src/node115-l1-block-number-precompile/vendor/bytes-1.11.1/src/loom.rs 7c89f9f5f900d5b9b7c43d08d467957933eba90d5dcff1b38cf9a7e48494a577
+src/node115-l1-block-number-precompile/vendor/bytes-1.11.1/src/serde.rs 3ecd7e828cd4c2b7db93c807cb1548fad209e674df493edf7cda69a7b04d405d
+rustc +1.95.0 --target=x86_64-unknown-linux-gnu -Copt-level=3 -Coverflow-checks=on -Ccodegen-units=16 --out-dir work/tmp94eht9za/first -Csymbol-mangling-version=v0 --crate-type=lib -Clinker-plugin-lto --edition=2021 --crate-name bytes --cfg feature="std" src/node115-l1-block-number-precompile/vendor/bytes-1.11.1/src/lib.rs
+rustc +1.95.0 --target=x86_64-unknown-linux-gnu -Copt-level=3 -Coverflow-checks=on -Ccodegen-units=16 --out-dir work/tmp94eht9za/first -Csymbol-mangling-version=v0 --edition=2024 --crate-type=lib -Clinker-plugin-lto --crate-name rows --extern bytes=work/tmp94eht9za/first/libbytes.rlib research/work-items/RE-001-node115-l1map-borrowed-lookup/rows.rs
+rustc +1.95.0 --target=x86_64-unknown-linux-gnu -Copt-level=3 -Coverflow-checks=on -Ccodegen-units=16 --out-dir work/tmp94eht9za/first -Csymbol-mangling-version=v0 --edition=2024 -Cllvm-args=-inline-threshold=275 -Clto=thin -Cllvm-args=-import-instr-limit=100 -Csave-temps --crate-type=cdylib -Ldependency=work/tmp94eht9za/first --extern rows=work/tmp94eht9za/first/librows.rlib research/work-items/RE-001-node115-l1map-payload-inserts/driver.rs
+rustc +1.95.0 --target=x86_64-unknown-linux-gnu -Copt-level=3 -Coverflow-checks=on -Ccodegen-units=16 --out-dir work/tmp94eht9za/first -Csymbol-mangling-version=v0 --edition=2024 -Cllvm-args=-inline-threshold=275 -Clto=thin -Cllvm-args=-import-instr-limit=100 --test --crate-name rows --extern bytes=work/tmp94eht9za/first/libbytes.rlib research/work-items/RE-001-node115-l1map-borrowed-lookup/rows.rs
+work/tmp94eht9za/first/rows --test-threads=1
+
+running 4 tests
+test tests::bytes_then_unsigned_suffix ... ok
+test tests::multiple_tree_levels ... ok
+test tests::ring_and_tree_return_the_stored_value ... ok
+test tests::tagged_paths_agree_on_both_widths ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+caller 0x38b97a0 0x38b9c9a e8a1c54000 -> 0x3cc6240
+supporting helper 0x35bf030 338 raw equal bcf3d93f1b2a097e1808003beb778e8f09d3623a96b76ac090946aaa250e4b3a
+CFI equal, FDE lengths 48 48 LSDA absent
+supporting helper 0x4558710 761 raw equal 94b5911fa3b94141b71c27773967b504c85759e324f43664523933010d4966b4
+CFI equal, FDE lengths 52 52 LSDA absent
+  0x3cc626a e8c18d8fff -> 0x35bf030
+  0x3cc6286 e885248900 -> 0x4558710
+0x3cc6240 L1Map tagged lookup with 56-byte value 162 / 169 raw, equal outside 2 fields. Rejected short, long, shifted, wrong destination and 169 bit flips
+CFI equal, FDE lengths 76 76 LSDA absent
+caller 0x38b97a0 0x38b9808 e8d3d04000 -> 0x3cc68e0
+caller 0x38ba5d0 0x38babfb e8e0bc4000 -> 0x3cc68e0
+supporting helper 0x35bde50 338 raw equal 374e92a86dbf1fd16e4f6628b274bbef3b4d730f828caed1636e3765a03060e6
+CFI equal, FDE lengths 48 48 LSDA absent
+supporting helper 0x455bfa0 743 raw equal 14fdeb69b484b9a6093c9cb4a9fcf49383274982751e94f155e0d90e9ff72af9
+CFI equal, FDE lengths 52 52 LSDA absent
+  0x3cc690a e841758fff -> 0x35bde50
+  0x3cc6926 e875568900 -> 0x455bfa0
+0x3cc68e0 L1Map tagged lookup with 40-byte value 165 / 172 raw, equal outside 2 fields. Rejected short, long, shifted, wrong destination and 172 bit flips
+CFI equal, FDE lengths 76 76 LSDA absent
+caller 0x4491460 0x44915f2 e8e94d83ff -> 0x3cc63e0
+  0x3cc6470 ff15da968102 -> 0x64dfb50
+  0x3cc64e0 e87bfb8800 -> 0x4556060
+0x3cc63e0 L1Map string lookup with borrowed key 343 / 350 raw, equal outside 2 fields. Rejected short, long, shifted, wrong destination and 350 bit flips
+CFI equal, FDE lengths 76 76 LSDA absent
+caller 0x3cc63e0 0x3cc64e0 e87bfb8800 -> 0x4556060
+  0x45560c3 ff15879af801 -> 0x64dfb50
+  0x455617c ff15ce99f801 -> 0x64dfb50
+  0x45561c2 ff158899f801 -> 0x64dfb50
+  0x455624e ff15fc98f801 -> 0x64dfb50
+  0x4556299 ff15b198f801 -> 0x64dfb50
+0x4556060 VecDeque::binary_search_by borrowed string, 48-byte row 607 / 627 raw, equal outside 5 fields. Rejected short, long, shifted, wrong destination and 627 bit flips
+CFI equal, FDE lengths 76 76 LSDA absent
+caller 0x3cda570 0x3cda6e3 e8e8208800 -> 0x455c7d0
+  0x455c83d ff150d33f801 -> 0x64dfb50
+  0x455c918 ff153232f801 -> 0x64dfb50
+  0x455c96a ff15e031f801 -> 0x64dfb50
+  0x455ca64 ff15e630f801 -> 0x64dfb50
+  0x455cabc ff158e30f801 -> 0x64dfb50
+0x455c7d0 VecDeque::binary_search_by Bytes and u64, 88-byte row 828 / 848 raw, equal outside 5 fields. Rejected short, long, shifted, wrong destination and 848 bit flips
+CFI equal, FDE lengths 76 76 LSDA absent
+rustc +1.95.0 --target=x86_64-unknown-linux-gnu -Copt-level=3 -Coverflow-checks=on -Ccodegen-units=16 --out-dir work/tmp94eht9za/second -Csymbol-mangling-version=v0 --crate-type=lib -Clinker-plugin-lto --edition=2021 --crate-name bytes --cfg feature="std" src/node115-l1-block-number-precompile/vendor/bytes-1.11.1/src/lib.rs
+rustc +1.95.0 --target=x86_64-unknown-linux-gnu -Copt-level=3 -Coverflow-checks=on -Ccodegen-units=16 --out-dir work/tmp94eht9za/second -Csymbol-mangling-version=v0 --edition=2024 --crate-type=lib -Clinker-plugin-lto --crate-name rows --extern bytes=work/tmp94eht9za/second/libbytes.rlib research/work-items/RE-001-node115-l1map-borrowed-lookup/rows.rs
+rustc +1.95.0 --target=x86_64-unknown-linux-gnu -Copt-level=3 -Coverflow-checks=on -Ccodegen-units=16 --out-dir work/tmp94eht9za/second -Csymbol-mangling-version=v0 --edition=2024 -Cllvm-args=-inline-threshold=275 -Clto=thin -Cllvm-args=-import-instr-limit=100 -Csave-temps --crate-type=cdylib -Ldependency=work/tmp94eht9za/second --extern rows=work/tmp94eht9za/second/librows.rlib research/work-items/RE-001-node115-l1map-payload-inserts/driver.rs
+caller 0x38b97a0 0x38b9c9a e8a1c54000 -> 0x3cc6240
+supporting helper 0x35bf030 338 raw equal bcf3d93f1b2a097e1808003beb778e8f09d3623a96b76ac090946aaa250e4b3a
+CFI equal, FDE lengths 48 48 LSDA absent
+supporting helper 0x4558710 761 raw equal 94b5911fa3b94141b71c27773967b504c85759e324f43664523933010d4966b4
+CFI equal, FDE lengths 52 52 LSDA absent
+  0x3cc626a e8c18d8fff -> 0x35bf030
+  0x3cc6286 e885248900 -> 0x4558710
+0x3cc6240 L1Map tagged lookup with 56-byte value 162 / 169 raw, equal outside 2 fields. Rejected short, long, shifted, wrong destination and 169 bit flips
+CFI equal, FDE lengths 76 76 LSDA absent
+caller 0x38b97a0 0x38b9808 e8d3d04000 -> 0x3cc68e0
+caller 0x38ba5d0 0x38babfb e8e0bc4000 -> 0x3cc68e0
+supporting helper 0x35bde50 338 raw equal 374e92a86dbf1fd16e4f6628b274bbef3b4d730f828caed1636e3765a03060e6
+CFI equal, FDE lengths 48 48 LSDA absent
+supporting helper 0x455bfa0 743 raw equal 14fdeb69b484b9a6093c9cb4a9fcf49383274982751e94f155e0d90e9ff72af9
+CFI equal, FDE lengths 52 52 LSDA absent
+  0x3cc690a e841758fff -> 0x35bde50
+  0x3cc6926 e875568900 -> 0x455bfa0
+0x3cc68e0 L1Map tagged lookup with 40-byte value 165 / 172 raw, equal outside 2 fields. Rejected short, long, shifted, wrong destination and 172 bit flips
+CFI equal, FDE lengths 76 76 LSDA absent
+caller 0x4491460 0x44915f2 e8e94d83ff -> 0x3cc63e0
+  0x3cc6470 ff15da968102 -> 0x64dfb50
+  0x3cc64e0 e87bfb8800 -> 0x4556060
+0x3cc63e0 L1Map string lookup with borrowed key 343 / 350 raw, equal outside 2 fields. Rejected short, long, shifted, wrong destination and 350 bit flips
+CFI equal, FDE lengths 76 76 LSDA absent
+caller 0x3cc63e0 0x3cc64e0 e87bfb8800 -> 0x4556060
+  0x45560c3 ff15879af801 -> 0x64dfb50
+  0x455617c ff15ce99f801 -> 0x64dfb50
+  0x45561c2 ff158899f801 -> 0x64dfb50
+  0x455624e ff15fc98f801 -> 0x64dfb50
+  0x4556299 ff15b198f801 -> 0x64dfb50
+0x4556060 VecDeque::binary_search_by borrowed string, 48-byte row 607 / 627 raw, equal outside 5 fields. Rejected short, long, shifted, wrong destination and 627 bit flips
+CFI equal, FDE lengths 76 76 LSDA absent
+caller 0x3cda570 0x3cda6e3 e8e8208800 -> 0x455c7d0
+  0x455c83d ff150d33f801 -> 0x64dfb50
+  0x455c918 ff153232f801 -> 0x64dfb50
+  0x455c96a ff15e031f801 -> 0x64dfb50
+  0x455ca64 ff15e630f801 -> 0x64dfb50
+  0x455cabc ff158e30f801 -> 0x64dfb50
+0x455c7d0 VecDeque::binary_search_by Bytes and u64, 88-byte row 828 / 848 raw, equal outside 5 fields. Rejected short, long, shifted, wrong destination and 848 bit flips
+CFI equal, FDE lengths 76 76 LSDA absent
+two builds agree census.json b67f02f1df08ce585bbd25c3f865eb5c182a634129d4fce128d3c753e702ec50
+two builds agree bodies.bin bfd4edfcff74ab0c5ec7750ec0266510beff44e083495a5d94d63a71dc5afb46
