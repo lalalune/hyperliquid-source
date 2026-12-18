@@ -34,7 +34,7 @@ Full-scope acceptance reviewed on **2026-12-17**.
 
 Accepted full-scope gates: **70/92**.
 
-**381 active Rust implementation areas · 380 top-level Cargo manifests · 11877 #115 research work items.**
+**381 active Rust implementation areas · 380 top-level Cargo manifests · 11878 #115 research work items.**
 
 These inventory counts describe available work, not completed components.
 
@@ -48,18 +48,18 @@ These inventory counts describe available work, not completed components.
 | Components fully built | 23/23 | 100.00% |
 | Components with full behavioral validation | 23/23 | 100.00% |
 | Components with full code/data identity | 1/23 | 4.35% |
-| Target .text bytes compared | 67,013,707/83,719,936 | 80.04510% |
-| Target .text bytes raw-equal | 64,255,408/83,719,936 | 76.75043% |
-| Target .text bytes relocation-qualified | 66,931,409/83,719,936 | 79.94680% |
+| Target .text bytes compared | 67,014,794/83,719,936 | 80.04640% |
+| Target .text bytes raw-equal | 64,256,423/83,719,936 | 76.75164% |
+| Target .text bytes relocation-qualified | 66,932,496/83,719,936 | 79.94810% |
 | Non-.text file-backed bytes compared | 6,441,669/22,176,096 | 29.04780% |
 | Non-.text file-backed bytes raw-equal | 6,441,669/22,176,096 | 29.04780% |
-| Whole-ELF bytes compared | 73,455,376/105,896,032 | 69.36556% |
-| Whole-ELF bytes raw-equal | 70,697,077/105,896,032 | 66.76084% |
+| Whole-ELF bytes compared | 73,456,463/105,896,032 | 69.36659% |
+| Whole-ELF bytes raw-equal | 70,698,092/105,896,032 | 66.76180% |
 | First-party .text bytes compared | 18,803,732/83,719,936 | 22.46028% |
-| Indexed unwind starts with a comparison window at the same address | 125,451/135,313 | 92.71171% |
+| Indexed unwind starts with a comparison window at the same address | 125,452/135,313 | 92.71245% |
 | Component work areas with registered Rust paths | 23/23 | 100.00% |
 | Active `src/` Rust areas registered in `components.json` | 378/381 | 99.21% |
-| Research work items with top-level `MANIFEST.sha256`/`manifest.sha256` | 11,748/11,877 | 98.91% |
+| Research work items with top-level `MANIFEST.sha256`/`manifest.sha256` | 11,749/11,878 | 98.91% |
 | Tracked research questions with reviewed evidence | 4/5 | 80.00% |
 
 Gate percentages require acceptance of the full component scope.
@@ -85,7 +85,7 @@ reconstruction. Published artifacts and bitcode alone do not prove a source buil
 | node115 | rust-core | 6,930,417/7,128,455 (97.22%) | 9,820/19,639 (50.00%) | 19,627/19,639 (99.94%) |
 | node115 | rust-std | 507,901/527,910 (96.21%) | 610/1,278 (47.73%) | 1,275/1,278 (99.77%) |
 | node115 | socket2 | 454/454 (100.00%) | 2/2 (100.00%) | 2/2 (100.00%) |
-| node115 | vendored-crates | 25,497,021/26,834,510 (95.02%) | 36,548/59,492 (61.43%) | 59,374/59,492 (99.80%) |
+| node115 | vendored-crates | 25,498,036/26,835,597 (95.02%) | 36,548/59,493 (61.43%) | 59,375/59,493 (99.80%) |
 | node115 | zstandard | 2,418/2,418 (100.00%) | 2/2 (100.00%) | 2/2 (100.00%) |
 
 ### Unmatched candidates with different extents
@@ -149,11 +149,11 @@ Both complete source and target extents are authenticated. These candidates have
 
 ## Full target coverage
 
-Compared .text: 67,013,707/83,719,936 bytes (80.04510%). Raw-equal positions: 64,255,408/83,719,936 (76.75043%). Whole ELF reproduced: no.
+Compared .text: 67,014,794/83,719,936 bytes (80.04640%). Raw-equal positions: 64,256,423/83,719,936 (76.75164%). Whole ELF reproduced: no.
 
 Compared non-.text file-backed data: 6,441,669/22,176,096 bytes (29.04780%). Raw-equal positions: 6,441,669/22,176,096 (29.04780%).
 
-Of 135,313 node #115 unwind-index entries, 125,451 start at the address of a compared code window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 19 compared code windows that start elsewhere; their 63,607 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
+Of 135,313 node #115 unwind-index entries, 125,452 start at the address of a compared code window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 19 compared code windows that start elsewhere; their 63,607 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
 | Whole ELF bytes | .text bytes | Other executable bytes | Allocated data/metadata bytes | Zero-fill bytes |
 | ---: | ---: | ---: | ---: | ---: |
@@ -83546,6 +83546,7 @@ Of 135,313 node #115 unwind-index entries, 125,451 start at the address of a com
 | [<serde_json::de::SeqAccess<serde_json::read::StrRead> as serde_core::de::SeqAccess>::next_element_seed::<core::marker::PhantomData<(alt_state_decode::User, row_reads::EvmUserState) (0x3f4f0b0)](../research/work-items/RE-001-node115-foundation-json-evm-user-pair/census.json) | `0x3f4f0b0..0x3f4f4cb` | sysroot and published-crate rebuild | 948/1,051 (90.20%) |
 | [serde_core Box<Action> deserialization in MultiSigPayload (seven unresolved calls)](../research/work-items/RE-005-boxed-action-4d3f940/census.json) | `0x4d3f940..0x4d42472` | Rust serde_core 1.0.229 with RE-010 Action reader and inline hint | 10,014/11,058 (90.56%) |
 | [serde TaggedSerializer::serialize_newtype_variant pretty JSON VoteGlobalAction l](../research/work-items/RE-005-vote-l-511b3a0/census.json) | `0x511b3a0..0x511b704` | Rust serde TaggedSerializer generic from RE-010 harness | 796/868 (91.71%) |
+| [serde TaggedSerializer::serialize_newtype_variant pretty JSON VoteGlobalAction r](../research/work-items/RE-005-vote-r-511ebd0/census.json) | `0x511ebd0..0x511f00f` | Rust serde TaggedSerializer generic from RE-010 harness | 1,015/1,087 (93.38%) |
 | [Rust dependency template from 0x5ad95f0](../research/work-items/RE-002-node115-deps-wave-copies/comparison.json) | `0x22c5af0..0x22c5c5f` | Rust 1.95.0 dependency with peer relocations | 355/367 (96.73%) |
 | [Rust dependency template from 0x38822a0](../research/work-items/RE-002-node115-deps-wave-copies/comparison.json) | `0x239e6e0..0x239e86f` | Rust 1.95.0 dependency with peer relocations | 384/399 (96.24%) |
 | [Rust dependency template from 0x23a0500](../research/work-items/RE-002-node115-deps-wave-copies/comparison.json) | `0x239f1d0..0x239f34c` | Rust 1.95.0 dependency with peer relocations | 372/380 (97.89%) |
