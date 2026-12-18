@@ -1,0 +1,45 @@
+
+/home/user/hl115-kimi-3926/artifacts/node/115/hl-node:     file format elf64-x86-64
+
+
+Disassembly of section .text:
+
+0000000005a57c90 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x2f07a0>:
+ 5a57c90:	41 56                	push   %r14
+ 5a57c92:	53                   	push   %rbx
+ 5a57c93:	50                   	push   %rax
+ 5a57c94:	48 89 fb             	mov    %rdi,%rbx
+ 5a57c97:	0f b6 47 48          	movzbl 0x48(%rdi),%eax
+ 5a57c9b:	83 f8 03             	cmp    $0x3,%eax
+ 5a57c9e:	74 32                	je     5a57cd2 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x2f075e>
+ 5a57ca0:	83 f8 05             	cmp    $0x5,%eax
+ 5a57ca3:	75 25                	jne    5a57cca <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x2f0766>
+ 5a57ca5:	48 8d bb 88 00 00 00 	lea    0x88(%rbx),%rdi
+ 5a57cac:	e8 3f e6 fe ff       	call   5a462f0 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x302140>
+ 5a57cb1:	48 8b 73 60          	mov    0x60(%rbx),%rsi
+ 5a57cb5:	48 85 f6             	test   %rsi,%rsi
+ 5a57cb8:	74 0c                	je     5a57cc6 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x2f076a>
+ 5a57cba:	48 8b 7b 68          	mov    0x68(%rbx),%rdi
+ 5a57cbe:	31 d2                	xor    %edx,%edx
+ 5a57cc0:	ff 15 da 77 a8 00    	call   *0xa877da(%rip)        # 64df4a0 <__register_atfork@plt+0xed910>
+ 5a57cc6:	c6 43 49 00          	movb   $0x0,0x49(%rbx)
+ 5a57cca:	48 83 c4 08          	add    $0x8,%rsp
+ 5a57cce:	5b                   	pop    %rbx
+ 5a57ccf:	41 5e                	pop    %r14
+ 5a57cd1:	c3                   	ret
+ 5a57cd2:	48 83 c3 50          	add    $0x50,%rbx
+ 5a57cd6:	48 89 df             	mov    %rbx,%rdi
+ 5a57cd9:	48 83 c4 08          	add    $0x8,%rsp
+ 5a57cdd:	5b                   	pop    %rbx
+ 5a57cde:	41 5e                	pop    %r14
+ 5a57ce0:	e9 3b f4 fe ff       	jmp    5a47120 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x301310>
+ 5a57ce5:	49 89 c6             	mov    %rax,%r14
+ 5a57ce8:	48 8b 73 60          	mov    0x60(%rbx),%rsi
+ 5a57cec:	48 85 f6             	test   %rsi,%rsi
+ 5a57cef:	74 0c                	je     5a57cfd <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x2f0733>
+ 5a57cf1:	48 8b 7b 68          	mov    0x68(%rbx),%rdi
+ 5a57cf5:	31 d2                	xor    %edx,%edx
+ 5a57cf7:	ff 15 a3 77 a8 00    	call   *0xa877a3(%rip)        # 64df4a0 <__register_atfork@plt+0xed910>
+ 5a57cfd:	c6 43 49 00          	movb   $0x0,0x49(%rbx)
+ 5a57d01:	4c 89 f7             	mov    %r14,%rdi
+ 5a57d04:	e8 47 8d 99 00       	call   63f0a50 <_Unwind_Resume@plt>

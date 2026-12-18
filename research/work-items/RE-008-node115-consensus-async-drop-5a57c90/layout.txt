@@ -1,0 +1,66 @@
+print-type-size type: `{async block@src/main.rs:69:5: 69:15}`: 568 bytes, alignment: 8 bytes
+print-type-size     discriminant: 1 bytes
+print-type-size     variant `Unresumed`: 72 bytes
+print-type-size         upvar `.p`: 72 bytes, offset: 0 bytes, alignment: 8 bytes
+print-type-size     variant `Suspend0`: 559 bytes
+print-type-size         upvar `.p`: 72 bytes, offset: 0 bytes, alignment: 8 bytes
+print-type-size         padding: 8 bytes
+print-type-size         local `.__awaitee`: 480 bytes, alignment: 8 bytes, type: {async fn body of first()}
+print-type-size     variant `Suspend1`: 80 bytes
+print-type-size         upvar `.p`: 72 bytes, offset: 0 bytes, alignment: 8 bytes
+print-type-size         padding: 8 bytes
+print-type-size         local `.__awaitee`: 1 bytes, alignment: 1 bytes, type: Yield
+print-type-size     variant `Suspend2`: 567 bytes
+print-type-size         upvar `.p`: 72 bytes, offset: 0 bytes, alignment: 8 bytes
+print-type-size         local `..coroutine_field4`: 1 bytes, type: bool
+print-type-size         padding: 7 bytes
+print-type-size         local `.v`: 56 bytes, alignment: 8 bytes
+print-type-size         local `.__awaitee`: 432 bytes, type: {async fn body of second()}
+print-type-size     variant `Returned`: 72 bytes
+print-type-size         upvar `.p`: 72 bytes, offset: 0 bytes, alignment: 8 bytes
+print-type-size     variant `Panicked`: 72 bytes
+print-type-size         upvar `.p`: 72 bytes, offset: 0 bytes, alignment: 8 bytes
+
+print-type-size type: `{async fn body of first()}`: 480 bytes, alignment: 8 bytes
+print-type-size     discriminant: 1 bytes
+print-type-size     variant `Unresumed`: 0 bytes
+print-type-size     variant `Suspend0`: 473 bytes
+print-type-size         local `.a`: 8 bytes, offset: 0 bytes, alignment: 8 bytes
+print-type-size         local `.b`: 8 bytes
+print-type-size         local `.c`: 8 bytes
+print-type-size         local `.d`: 8 bytes
+print-type-size         local `.pad`: 440 bytes
+print-type-size         local `.__awaitee`: 1 bytes, type: Yield
+print-type-size     variant `Returned`: 0 bytes
+print-type-size     variant `Panicked`: 0 bytes
+print-type-size     end padding: 6 bytes
+
+print-type-size type: `{async fn body of second()}`: 432 bytes, alignment: 8 bytes
+print-type-size     discriminant: 1 bytes
+print-type-size     variant `Unresumed`: 0 bytes
+print-type-size     variant `Suspend0`: 425 bytes
+print-type-size         local `.a`: 8 bytes, offset: 0 bytes, alignment: 8 bytes
+print-type-size         local `.b`: 8 bytes
+print-type-size         local `.c`: 8 bytes
+print-type-size         local `.d`: 8 bytes
+print-type-size         local `.pad`: 392 bytes
+print-type-size         local `.__awaitee`: 1 bytes, type: Yield
+print-type-size     variant `Returned`: 0 bytes
+print-type-size     variant `Panicked`: 0 bytes
+print-type-size     end padding: 6 bytes
+
+print-type-size type: `std::boxed::Box<{async block@src/main.rs:69:5: 69:15}>`: 8 bytes, alignment: 8 bytes
+print-type-size     field `.0`: 8 bytes
+print-type-size     field `.1`: 0 bytes
+
+print-type-size type: `std::pin::Pin<&mut {async block@src/main.rs:69:5: 69:15}>`: 8 bytes, alignment: 8 bytes
+print-type-size     field `.pointer`: 8 bytes
+
+print-type-size type: `std::ptr::NonNull<{async block@src/main.rs:69:5: 69:15}>`: 8 bytes, alignment: 8 bytes
+print-type-size     field `.pointer`: 8 bytes
+
+print-type-size type: `std::ptr::Unique<{async block@src/main.rs:69:5: 69:15}>`: 8 bytes, alignment: 8 bytes
+print-type-size     field `.pointer`: 8 bytes
+print-type-size     field `._marker`: 0 bytes
+
+print-type-size type: `std::marker::PhantomData<{async block@src/main.rs:69:5: 69:15}>`: 0 bytes, alignment: 1 bytes
