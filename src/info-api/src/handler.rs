@@ -449,10 +449,18 @@ impl InfoApiServer {
                 status: HTTP_STATUS_OK,
                 body: crate::response::max_market_order_ntls_json(),
             },
-            InfoRequestKind::Meta => InfoHttpResponse {
-                status: HTTP_STATUS_OK,
-                body: self.format_perp_meta_json(),
-            },
+            InfoRequestKind::Meta => {
+                // `meta` declares the same optional `dex` as
+                // `perpDexLimits`: a mistyped value is a deserialize
+                // failure, not the empty dex answered with a 200.
+                if let Err(resp) = extract_optional_string_field(body, "dex") {
+                    return resp;
+                }
+                InfoHttpResponse {
+                    status: HTTP_STATUS_OK,
+                    body: self.format_perp_meta_json(),
+                }
+            }
             InfoRequestKind::AllPerpMetas => InfoHttpResponse {
                 status: HTTP_STATUS_OK,
                 body: format!("[{}]", self.format_perp_meta_json()),
@@ -560,6 +568,9 @@ impl InfoApiServer {
                     Ok(u) => u,
                     Err(resp) => return resp,
                 };
+                if let Err(resp) = extract_optional_string_field(body, "dex") {
+                    return resp;
+                }
                 let body = match self.snapshot.clearinghouse_states.get(&user) {
                     Some(st) => format!(
                         r#"{{"marginSummary":{{"accountValue":{},"totalNtlPos":{},"totalRawUsd":{}}},"withdrawable":{},"assetPositions":{},"time":{}}}"#,
@@ -617,6 +628,9 @@ impl InfoApiServer {
                     Ok(u) => u,
                     Err(resp) => return resp,
                 };
+                if let Err(resp) = extract_optional_string_field(body, "dex") {
+                    return resp;
+                }
                 let mut arr = String::from("[");
                 if let Some(orders) = self.snapshot.open_orders.get(&user) {
                     for (i, o) in orders.iter().enumerate() {
@@ -729,6 +743,9 @@ impl InfoApiServer {
                 }
             }
             InfoRequestKind::PerpsAtOpenInterestCap => {
+                if let Err(resp) = extract_optional_string_field(body, "dex") {
+                    return resp;
+                }
                 let mut arr = String::from("[");
                 for (i, coin) in self.snapshot.perps_at_oi_cap.iter().enumerate() {
                     if i != 0 {
@@ -809,6 +826,9 @@ impl InfoApiServer {
                     Ok(u) => u,
                     Err(resp) => return resp,
                 };
+                if let Err(resp) = extract_optional_string_field(body, "dex") {
+                    return resp;
+                }
                 let rows = self.snapshot.sub_accounts.get(&user).map(Vec::as_slice);
                 InfoHttpResponse {
                     status: HTTP_STATUS_OK,
@@ -1555,6 +1575,39 @@ mod optional_field_tests {
                 .unwrap(),
             Some("perp".to_string())
         );
+    }
+
+    #[test]
+    fn mistyped_dex_on_the_remaining_dex_kinds_is_a_deserialize_error() {
+        // `meta`, `clearinghouseState`, `openOrders`,
+        // `frontendOpenOrders`, `subAccounts`, and
+        // `perpsAtOpenInterestCap` declare the same optional `dex`
+        // as `perpDexLimits`, but their dispatch arms never read it,
+        // so a mistyped value was answered for the empty dex with a
+        // 200 instead of failing deserialization.
+        for body in [
+            &br#"{"type":"meta","dex":123}"#[..],
+            br#"{"type":"clearinghouseState","user":"0x0000000000000000000000000000000000000001","dex":true}"#,
+            br#"{"type":"openOrders","user":"0x0000000000000000000000000000000000000001","dex":{}}"#,
+            br#"{"type":"frontendOpenOrders","user":"0x0000000000000000000000000000000000000001","dex":["perp"]}"#,
+            br#"{"type":"subAccounts","user":"0x0000000000000000000000000000000000000001","dex":1.5}"#,
+            br#"{"type":"perpsAtOpenInterestCap","dex":123}"#,
+        ] {
+            let err = extract_optional_string_field(body, "dex").unwrap_err();
+            assert_eq!(err.status, 422, "{}", String::from_utf8_lossy(body));
+            assert_eq!(
+                err.body,
+                "Failed to deserialize the JSON body into the target type"
+            );
+        }
+        // Absent, null, and string dex keep parsing as before.
+        for body in [
+            &br#"{"type":"meta"}"#[..],
+            br#"{"type":"meta","dex":null}"#,
+            br#"{"type":"meta","dex":"perp"}"#,
+        ] {
+            assert!(extract_optional_string_field(body, "dex").is_ok());
+        }
     }
 
     #[test]
