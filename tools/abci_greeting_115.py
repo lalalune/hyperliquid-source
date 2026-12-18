@@ -626,7 +626,7 @@ def flow_rows(read, windows):
 
 def unsigned_model(n, small, wide, shift, tags):
     """A synthetic model for the selected little-endian integer writes."""
-    if not isinstance(n, int) or n < 0 or n >= (1 << 64):
+    if type(n) is not int or n < 0 or n >= (1 << 64):
         raise ValueError('integer outside unsigned 64-bit domain')
     if small <= 0 or wide <= small or shift <= 0 or shift >= 64 or len(tags) != 3:
         raise ValueError('invalid encoding parameters')
@@ -641,7 +641,7 @@ def unsigned_model(n, small, wide, shift, tags):
 
 def bucket_model(old_bucket, old_count, quotient, maximum):
     """Model selected bookkeeping after a nonzero-divisor quotient exists."""
-    if any(not isinstance(x, int) or x < 0 or x > maximum
+    if any(type(x) is not int or x < 0 or x > maximum
            for x in (old_bucket, old_count, quotient)):
         raise ValueError('bucket value outside unsigned word')
     if quotient > old_bucket:
