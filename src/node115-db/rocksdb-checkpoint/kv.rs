@@ -15,6 +15,7 @@ pub struct NativeShardKvStore {
 
 impl NativeShardKvStore {
     pub fn open(db_home: &Path, shard: RocksDbShard) -> io::Result<Self> {
+        shard.check_home(db_home)?;
         let options = options_for_shard(shard, None);
         let db = DB::open(&options, db_home.join(shard.dir_name())).map_err(io::Error::other)?;
         Ok(Self { db, shard })

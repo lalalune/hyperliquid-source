@@ -53,3 +53,42 @@ Rejected by rule: {
   "rodata_expecting": 2
 }
 CHECK PASS
+
+=== Prior-copy witness audit on 9acb202e982ee65cee82399439ac4a9204af4cfa ===
+struct.error: unpack_from requires a buffer of at least 286 bytes for unpacking 4 bytes at offset 282 (actual buffer size is 222)
+Python 3.12.3 capstone 5.0.7 #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+PR example 0x24a57d0 valid fields [63, 74]
+PR example 0x3be3560 valid fields [21, 34, 67, 86, 122, 130]
+differing.json records[502] prior pointer. Bounds-only accepts. Owner check rejects.
+FDE 0xf2216c [0x4da94e0,0x4da95c9) 233 B target=188139169eb2fdc7ec47a120873670c770bafa507ef40878a1f338c2594acddd source=9c335668c49fe346a9ee856cd12194f884d08c58ad03ab6559c7b6c8e03dfad0
+offsets [70, 141, 180, 214] qualified False uncovered [220, 221, 222]
+0x4da9524 +68 4531c0 xor r8d, r8d
+0x4da956b +139 4b8d3c40 lea rdi, [r8 + r8*2]
+0x4da9590 +176 48897c2428 mov qword ptr [rsp + 0x28], rdi
+0x4da95b5 +213 4889d6 mov rsi, rdx
+0x4da95bb +219 e8e0745000 call 0x52b0aa0
+FDE 0xe7ea98 [0x41d27b0,0x41d28ec) 316 B target=1c4157c851d6ba85670d2aca73a3b291c292e33278321c671991d3ab588ea913 source=a8d798f8e09a166c12da444168f75578dc350c38cd5d9c95c3d7f10749a59008
+offsets [70, 141, 180, 214] qualified True uncovered []
+0x41d27f5 +69 e876dab7ff call 0x3d50270
+0x41d283c +140 e89fefb7ff call 0x3d517e0
+0x41d2862 +178 ff1538cc3002 call qword ptr [rip + 0x230cc38]
+0x41d2885 +213 e8e6ddb7ff call 0x3d50670
+0x41d288a +218 488b0424 mov rax, qword ptr [rsp]
+Actual +220 displacement, used here as a control only, qualifies the prior source. No mask changed.
+PR example 0x51784b0 valid fields [21, 34, 67, 86, 122, 130]
+Held-out candidates 102917 excluded 35 bounds 34 owner-only 1
+Valid copy candidates {'differing': 1213, 'strict': 901} stale {'differing.json': 33, 'strict.json': 2}
+placed.bin 24750 705d3a6792306740469913a40eaddfb6358a3c96c759a68ad973fb0dad3611f4 byte-identical
+rejected.bin 879 3ff7a3e58b5ca692b293417b9f6c94ba694a6b4d4b3c9e51db9d9d809b5799a1 byte-identical
+comparison.json 195258 91c96f79648db8f4320df29054eb1c7045b4493e6538299ac84d7dbd0278061b byte-identical
+ALL PASS
+
+=== dce6a79d39c7fea7c437df44c23e268ec8213fce held-out audit ===
+Counter({'rows': 1136970, 'candidate': 102918, 'owner_mismatch': 412, 'inbounds_mismatch': 209, 'oob': 203})
+[(('research/work-items/RE-010-alt-action-serializers/comparison.json', False), 208), (('research/work-items/RE-010-alt-action-serializers/comparison.json', True), 169), (('research/work-items/RE-001-node115-exact-copy-registration/differing.json', True), 32), (('research/work-items/RE-001-node115-exact-copy-registration/strict.json', True), 2), (('research/work-items/RE-001-node115-exact-copy-registration/differing.json', False), 1)]
+Python 3.12.3 capstone 5.0.7
+placed.bin 24750 705d3a6792306740469913a40eaddfb6358a3c96c759a68ad973fb0dad3611f4 True
+rejected.bin 879 3ff7a3e58b5ca692b293417b9f6c94ba694a6b4d4b3c9e51db9d9d809b5799a1 True
+comparison.json 195258 91c96f79648db8f4320df29054eb1c7045b4493e6538299ac84d7dbd0278061b True
+changed keys []
+All frozen files byte-identical; witness bindings, records, environment and summary included.

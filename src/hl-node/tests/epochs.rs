@@ -33,7 +33,7 @@ impl Dir {
 
 
 fn copy_dir(source: &std::path::Path, destination: &std::path::Path) {
-    std::fs::create_dir(destination).unwrap();
+    std::fs::create_dir_all(destination).unwrap();
     for entry in std::fs::read_dir(source).unwrap() {
         let entry = entry.unwrap();
         let target = destination.join(entry.file_name());
@@ -112,11 +112,11 @@ fn epochs_go_on_after_a_restart() {
 
     let root = engine.abci_state_root();
     engine.persist_checkpoint().unwrap();
-    drop(engine);
     let restarted_dir = Dir(std::env::temp_dir().join(format!("hl-epochs-restarted-{}", std::process::id())));
     let _ = std::fs::remove_dir_all(&restarted_dir.0);
-    copy_dir(&dir.0, &restarted_dir.0);
-    let mut engine = dir.open();
+    // Keep the reference engine running. The second engine needs only the
+    // committed checkpoint, never a copy of an open RocksDB directory.
+    copy_dir(&dir.0.join("checkpoint"), &restarted_dir.0.join("checkpoint"));
     let mut again = restarted_dir.open();
     for engine in [&mut engine, &mut again] {
         assert_eq!(engine.abci_state_root(), root);

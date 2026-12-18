@@ -42,7 +42,7 @@ impl Drop for Dir {
 
 
 fn copy_dir(source: &std::path::Path, destination: &std::path::Path) {
-    std::fs::create_dir(destination).unwrap();
+    std::fs::create_dir_all(destination).unwrap();
     for entry in std::fs::read_dir(source).unwrap() {
         let entry = entry.unwrap();
         let target = destination.join(entry.file_name());
@@ -156,10 +156,10 @@ fn a_restarted_node_trades_like_one_that_kept_running() {
     prepare(&mut running);
     running.persist_checkpoint().unwrap();
     let root = running.abci_state_root();
-    drop(running);
     let restarted_dir = Dir::new("restarted");
-    copy_dir(&dir.0, &restarted_dir.0);
-    let mut running = dir.open().unwrap();
+    // Keep the reference engine running. The second engine needs only the
+    // committed checkpoint, never a copy of an open RocksDB directory.
+    copy_dir(&dir.0.join("checkpoint"), &restarted_dir.0.join("checkpoint"));
     let mut restarted = restarted_dir.open().unwrap();
     assert_eq!(restarted.abci_state_root(), root);
     assert_eq!(restarted.book_bbo(ASSET), (Some(Px(995)), Some(Px(1_010))));
