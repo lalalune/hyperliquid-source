@@ -1,7 +1,7 @@
 """Compare unwind and exception records of l1-shared windows with those of linked rebuilds.
 
 Static analysis only: node 115 and the probes are read as data and never run. The probes are built
-from the committed sources of six earlier packets.
+from the committed sources of twelve earlier packets.
 
   python3 research/work-items/RE-001-i3914-l1-shared-unwind-rebuilt/verify.py           check records.json
   python3 research/work-items/RE-001-i3914-l1-shared-unwind-rebuilt/verify.py --write   regenerate it
@@ -28,6 +28,12 @@ CARGO = {
     "tracker": (ITEMS / "RE-010-node115-signature-tracker-add/probe", "signature_tracker_probe", {}),
     "quorum": (ITEMS / "RE-010-node115-l1-shared-quorum-and-get-twins/probe", "libl1_shared_quorum_probe.so", {}),
     "nonces": (ITEMS / "RE-010-node115-l1-shared-nonce-set-byte-matches/harness", "l1_shared_nonces", {}),
+    "pair": (ITEMS / "RE-010-node115-signature-tracker-pair-add/probe", "signature_pair_probe", {}),
+    "erase": (ITEMS / "RE-010-node115-agent-erase-identity/probe", "agent_erase_probe", {}),
+    "chain_ext": (ITEMS / "RE-010-node115-chain-ext-address-sets/probe", "chain_ext_probe", {}),
+    "begin_block": (ITEMS / "RE-010-node115-begin-block-identity/probe", "begin_block_probe", {}),
+    "ladder": (ITEMS / "RE-010-node115-ladder-identity/probe", "ladder_probe", {}),
+    "wrappers": (ITEMS / "RE-010-node115-l1-shared-wrappers-identity/probe", "l1_shared_wrappers_probe", {}),
 }
 EXTRA = [
     (0x368FA30, 2894, "tracker", "signature_tracker_probe3add"),
@@ -39,6 +45,16 @@ EXTRA = [
     (0x2923C30, 353, "nonces", "NonceSet$GT$11deserialize"),
     (0x5B07C50, 353, "nonces", "NonceSet$GT$11deserialize"),
     (0x4227D30, 337, "nonces", "NonceSet$GT$11deserialize"),
+    (0x368EEB0, 2943, "pair", "signature_pair_probe3add"),
+    (0x3BE79A0, 1241, "erase", "7Tracker5erase"),
+    (0x46E7FF0, 968, "chain_ext", "chain_ext_probe4set1"),
+    (0x46E83C0, 968, "chain_ext", "chain_ext_probe4set2"),
+    (0x46E87C0, 968, "chain_ext", "chain_ext_probe4set3"),
+    (0x2BDF270, 1662, "begin_block", "5State11begin_block"),
+    (0x5483850, 1779, "begin_block", "10step_block"),
+    (0x38BDDF0, 569, "ladder", "15generate_ladder"),
+    (0x46E8B90, 1335, "wrappers", "11init_gated5"),
+    (0x46AA250, 136, "wrappers", "17decimal_scaler_w1"),
 ]
 FLAGS = ["--edition=2021", "-C", "opt-level=3", "-C", "overflow-checks=yes"]
 E2_MANGLED = "_ZN36node115_stream_e2_logic_byte_matches"

@@ -107,6 +107,8 @@ pub enum CliAction {
 #[derive(Debug, PartialEq, Eq)]
 pub struct ParsedCommand {
     pub chain: ChainName,
+    /// Top-level `--key` for the wallet loader (node #115, 0x564a410).
+    pub key: Option<String>,
     pub subcommand: Subcommand,
     pub flags: BTreeSet<String>,
     pub values: BTreeMap<String, String>,
@@ -292,6 +294,7 @@ where
 
     let mut idx = 0;
     let mut chains = Vec::new();
+    let mut key: Option<String> = None;
     let mut repeated_pending_chain = false;
     let mut subcommand: Option<Subcommand> = None;
     let mut flags = BTreeSet::new();
@@ -328,6 +331,23 @@ where
                 continue;
             }
             chains.push(raw.as_str());
+            idx += 1;
+            continue;
+        }
+        if subcommand.is_none() && (tok == "--key" || tok.starts_with("--key=")) {
+            let value = match tok.strip_prefix("--key=") {
+                Some(value) => value.to_string(),
+                None => {
+                    idx += 1;
+                    match items.get(idx) {
+                        Some(next) if !next.starts_with("--") => next.clone(),
+                        _ => return Err(CliError::MissingOptionValue("key".to_string())),
+                    }
+                }
+            };
+            if key.replace(value).is_some() {
+                return Err(CliError::RepeatedOption("key".to_string()));
+            }
             idx += 1;
             continue;
         }
@@ -549,6 +569,7 @@ where
 
     Ok(CliAction::Command(ParsedCommand {
         chain,
+        key,
         subcommand: sub,
         flags,
         values,

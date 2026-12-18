@@ -1,0 +1,256 @@
+COMMAND: python3 research/work-items/RE-009-node115-abci-low-root-timestamp/verify.py --write
+RE-009-node115-abci-low-root-timestamp a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+cargo +1.95.0 rustc --release --offline --locked --bin root-timestamp -- -Clink-arg=-Wl,--emit-relocs,--no-relax
+   Compiling shlex v2.0.1 (/workspace/workers/abci-low/src/node115-consensus/vendor/shlex-2.0.1)
+   Compiling find-msvc-tools v0.1.18 (/workspace/workers/abci-low/src/node115-risk-spot-keyed-refresh/vendor/find-msvc-tools-0.1.18)
+   Compiling libc v0.2.191 (/workspace/workers/abci-low/src/net-utils/vendor/libc-0.2.191)
+   Compiling autocfg v1.5.1 (/workspace/workers/abci-low/src/node-runtime/vendor/autocfg-1.5.1)
+   Compiling cc v1.14.0 (/workspace/workers/abci-low/src/node115-risk-spot-keyed-refresh/vendor/cc-1.14.0)
+   Compiling node115-abci-blake3 v0.1.0 (/workspace/workers/abci-low/src/node115-abci-blake3)
+   Compiling num-traits v0.2.19 (/workspace/workers/abci-low/src/node-runtime/vendor/num-traits-0.2.19)
+   Compiling chrono v0.4.38 (/workspace/workers/abci-low/src/node115-base/vendor/chrono-0.4.38)
+warning: unexpected `cfg` condition value: `bench`
+   --> /workspace/workers/abci-low/src/node115-base/vendor/chrono-0.4.38/src/lib.rs:504:13
+    |
+504 | #![cfg_attr(feature = "bench", feature(test))] // lib stability features as per RFC #507
+    |             ^^^^^^^^^^^^^^^^^
+    |
+    = note: expected values for `feature` are: `__internal_bench`, `alloc`, `android-tzdata`, `arbitrary`, `clock`, `default`, `iana-time-zone`, `js-sys`, `libc`, `now`, `oldtime`, `pure-rust-locales`, `rkyv`, `rkyv-16`, `rkyv-32`, `rkyv-64`, `rkyv-validation`, `serde`, `std`, `unstable-locales`, `wasm-bindgen`, `wasmbind`, `winapi`, and `windows-targets`
+    = help: consider adding `bench` as a feature in `Cargo.toml`
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+    = note: `#[warn(unexpected_cfgs)]` on by default
+
+   Compiling tikv-jemalloc-sys v0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7 (/workspace/workers/abci-low/src/node115-risk-spot-keyed-refresh/vendor/tikv-jemalloc-sys-0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7)
+warning: `chrono` (lib) generated 1 warning
+   Compiling tikv-jemallocator v0.6.0 (/workspace/workers/abci-low/src/node115-risk-spot-keyed-refresh/vendor/tikv-jemallocator-0.6.0)
+warning: unexpected `cfg` condition value: `mipsel`
+  --> /workspace/workers/abci-low/src/node115-risk-spot-keyed-refresh/vendor/tikv-jemallocator-0.6.0/src/lib.rs:48:5
+   |
+48 |     target_arch = "mipsel",
+   |     ^^^^^^^^^^^^^^--------
+   |                   |
+   |                   help: there is a expected value with a similar name: `"mips64"`
+   |
+   = note: expected values for `target_arch` are: `aarch64`, `amdgpu`, `arm`, `arm64ec`, `avr`, `bpf`, `csky`, `hexagon`, `loongarch32`, `loongarch64`, `m68k`, `mips`, `mips32r6`, `mips64`, `mips64r6`, `msp430`, `nvptx64`, `powerpc`, `powerpc64`, `riscv32`, `riscv64`, `s390x`, `sparc`, `sparc64`, `wasm32`, `wasm64`, `x86`, `x86_64`, and `xtensa`
+   = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+   = note: `#[warn(unexpected_cfgs)]` on by default
+
+warning: unexpected `cfg` condition value: `powerpc64le`
+  --> /workspace/workers/abci-low/src/node115-risk-spot-keyed-refresh/vendor/tikv-jemallocator-0.6.0/src/lib.rs:57:5
+   |
+57 |     target_arch = "powerpc64le",
+   |     ^^^^^^^^^^^^^^-------------
+   |                   |
+   |                   help: there is a expected value with a similar name: `"powerpc64"`
+   |
+   = note: expected values for `target_arch` are: `aarch64`, `amdgpu`, `arm`, `arm64ec`, `avr`, `bpf`, `csky`, `hexagon`, `loongarch32`, `loongarch64`, `m68k`, `mips`, `mips32r6`, `mips64`, `mips64r6`, `msp430`, `nvptx64`, `powerpc`, `powerpc64`, `riscv32`, `riscv64`, `s390x`, `sparc`, `sparc64`, `wasm32`, `wasm64`, `x86`, `x86_64`, and `xtensa`
+   = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+   Compiling root-writers v0.1.0 (/workspace/workers/abci-low/research/work-items/RE-009-node115-abci-low-root-writers)
+warning: `tikv-jemallocator` (lib) generated 2 warnings
+   Compiling root-timestamp v0.1.0 (/workspace/workers/abci-low/research/work-items/RE-009-node115-abci-low-root-timestamp)
+    Finished `release` profile [optimized] target(s) in 21.09s
+cargo +1.95.0 rustc --release --offline --locked --bin root-timestamp -- -Clink-arg=-Wl,--emit-relocs,--no-relax
+   Compiling shlex v2.0.1 (/workspace/workers/abci-low/src/node115-consensus/vendor/shlex-2.0.1)
+   Compiling find-msvc-tools v0.1.18 (/workspace/workers/abci-low/src/node115-risk-spot-keyed-refresh/vendor/find-msvc-tools-0.1.18)
+   Compiling libc v0.2.191 (/workspace/workers/abci-low/src/net-utils/vendor/libc-0.2.191)
+   Compiling autocfg v1.5.1 (/workspace/workers/abci-low/src/node-runtime/vendor/autocfg-1.5.1)
+   Compiling cc v1.14.0 (/workspace/workers/abci-low/src/node115-risk-spot-keyed-refresh/vendor/cc-1.14.0)
+   Compiling node115-abci-blake3 v0.1.0 (/workspace/workers/abci-low/src/node115-abci-blake3)
+   Compiling num-traits v0.2.19 (/workspace/workers/abci-low/src/node-runtime/vendor/num-traits-0.2.19)
+   Compiling chrono v0.4.38 (/workspace/workers/abci-low/src/node115-base/vendor/chrono-0.4.38)
+warning: unexpected `cfg` condition value: `bench`
+   --> /workspace/workers/abci-low/src/node115-base/vendor/chrono-0.4.38/src/lib.rs:504:13
+    |
+504 | #![cfg_attr(feature = "bench", feature(test))] // lib stability features as per RFC #507
+    |             ^^^^^^^^^^^^^^^^^
+    |
+    = note: expected values for `feature` are: `__internal_bench`, `alloc`, `android-tzdata`, `arbitrary`, `clock`, `default`, `iana-time-zone`, `js-sys`, `libc`, `now`, `oldtime`, `pure-rust-locales`, `rkyv`, `rkyv-16`, `rkyv-32`, `rkyv-64`, `rkyv-validation`, `serde`, `std`, `unstable-locales`, `wasm-bindgen`, `wasmbind`, `winapi`, and `windows-targets`
+    = help: consider adding `bench` as a feature in `Cargo.toml`
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+    = note: `#[warn(unexpected_cfgs)]` on by default
+
+   Compiling tikv-jemalloc-sys v0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7 (/workspace/workers/abci-low/src/node115-risk-spot-keyed-refresh/vendor/tikv-jemalloc-sys-0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7)
+warning: `chrono` (lib) generated 1 warning
+   Compiling tikv-jemallocator v0.6.0 (/workspace/workers/abci-low/src/node115-risk-spot-keyed-refresh/vendor/tikv-jemallocator-0.6.0)
+warning: unexpected `cfg` condition value: `mipsel`
+  --> /workspace/workers/abci-low/src/node115-risk-spot-keyed-refresh/vendor/tikv-jemallocator-0.6.0/src/lib.rs:48:5
+   |
+48 |     target_arch = "mipsel",
+   |     ^^^^^^^^^^^^^^--------
+   |                   |
+   |                   help: there is a expected value with a similar name: `"mips64"`
+   |
+   = note: expected values for `target_arch` are: `aarch64`, `amdgpu`, `arm`, `arm64ec`, `avr`, `bpf`, `csky`, `hexagon`, `loongarch32`, `loongarch64`, `m68k`, `mips`, `mips32r6`, `mips64`, `mips64r6`, `msp430`, `nvptx64`, `powerpc`, `powerpc64`, `riscv32`, `riscv64`, `s390x`, `sparc`, `sparc64`, `wasm32`, `wasm64`, `x86`, `x86_64`, and `xtensa`
+   = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+   = note: `#[warn(unexpected_cfgs)]` on by default
+
+warning: unexpected `cfg` condition value: `powerpc64le`
+  --> /workspace/workers/abci-low/src/node115-risk-spot-keyed-refresh/vendor/tikv-jemallocator-0.6.0/src/lib.rs:57:5
+   |
+57 |     target_arch = "powerpc64le",
+   |     ^^^^^^^^^^^^^^-------------
+   |                   |
+   |                   help: there is a expected value with a similar name: `"powerpc64"`
+   |
+   = note: expected values for `target_arch` are: `aarch64`, `amdgpu`, `arm`, `arm64ec`, `avr`, `bpf`, `csky`, `hexagon`, `loongarch32`, `loongarch64`, `m68k`, `mips`, `mips32r6`, `mips64`, `mips64r6`, `msp430`, `nvptx64`, `powerpc`, `powerpc64`, `riscv32`, `riscv64`, `s390x`, `sparc`, `sparc64`, `wasm32`, `wasm64`, `x86`, `x86_64`, and `xtensa`
+   = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+   Compiling root-writers v0.1.0 (/workspace/workers/abci-low/research/work-items/RE-009-node115-abci-low-root-writers)
+warning: `tikv-jemallocator` (lib) generated 2 warnings
+   Compiling root-timestamp v0.1.0 (/workspace/workers/abci-low/research/work-items/RE-009-node115-abci-low-root-timestamp)
+    Finished `release` profile [optimized] target(s) in 28.70s
+two build hashes 6af35fc8b07b567249855e2e8e0d9f1a16ed819d535da9ac8cda91723bea981b 6af35fc8b07b567249855e2e8e0d9f1a16ed819d535da9ac8cda91723bea981b
+0x141b1ff length=420 raw_equal=362 unmasked=360/360 fields_bound=15 rejected=33 fallback_fields=15
+recorded raw bodies identical: True destination-qualified replay passed
+
+EXIT: 0
+COMMAND: empty-CARGO_HOME cargo +1.95.0 test --offline --locked --manifest-path research/work-items/RE-009-node115-abci-low-root-timestamp/Cargo.toml
+   Compiling find-msvc-tools v0.1.18 (/workspace/workers/abci-low/src/node115-risk-spot-keyed-refresh/vendor/find-msvc-tools-0.1.18)
+   Compiling shlex v2.0.1 (/workspace/workers/abci-low/src/node115-consensus/vendor/shlex-2.0.1)
+   Compiling libc v0.2.191 (/workspace/workers/abci-low/src/net-utils/vendor/libc-0.2.191)
+   Compiling autocfg v1.5.1 (/workspace/workers/abci-low/src/node-runtime/vendor/autocfg-1.5.1)
+   Compiling cc v1.14.0 (/workspace/workers/abci-low/src/node115-risk-spot-keyed-refresh/vendor/cc-1.14.0)
+   Compiling node115-abci-blake3 v0.1.0 (/workspace/workers/abci-low/src/node115-abci-blake3)
+   Compiling num-traits v0.2.19 (/workspace/workers/abci-low/src/node-runtime/vendor/num-traits-0.2.19)
+   Compiling chrono v0.4.38 (/workspace/workers/abci-low/src/node115-base/vendor/chrono-0.4.38)
+warning: unexpected `cfg` condition value: `bench`
+   --> /workspace/workers/abci-low/src/node115-base/vendor/chrono-0.4.38/src/lib.rs:504:13
+    |
+504 | #![cfg_attr(feature = "bench", feature(test))] // lib stability features as per RFC #507
+    |             ^^^^^^^^^^^^^^^^^
+    |
+    = note: expected values for `feature` are: `__internal_bench`, `alloc`, `android-tzdata`, `arbitrary`, `clock`, `default`, `iana-time-zone`, `js-sys`, `libc`, `now`, `oldtime`, `pure-rust-locales`, `rkyv`, `rkyv-16`, `rkyv-32`, `rkyv-64`, `rkyv-validation`, `serde`, `std`, `unstable-locales`, `wasm-bindgen`, `wasmbind`, `winapi`, and `windows-targets`
+    = help: consider adding `bench` as a feature in `Cargo.toml`
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+    = note: `#[warn(unexpected_cfgs)]` on by default
+
+   Compiling tikv-jemalloc-sys v0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7 (/workspace/workers/abci-low/src/node115-risk-spot-keyed-refresh/vendor/tikv-jemalloc-sys-0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7)
+warning: `chrono` (lib) generated 1 warning
+   Compiling tikv-jemallocator v0.6.0 (/workspace/workers/abci-low/src/node115-risk-spot-keyed-refresh/vendor/tikv-jemallocator-0.6.0)
+warning: unexpected `cfg` condition value: `mipsel`
+  --> /workspace/workers/abci-low/src/node115-risk-spot-keyed-refresh/vendor/tikv-jemallocator-0.6.0/src/lib.rs:48:5
+   |
+48 |     target_arch = "mipsel",
+   |     ^^^^^^^^^^^^^^--------
+   |                   |
+   |                   help: there is a expected value with a similar name: `"mips64"`
+   |
+   = note: expected values for `target_arch` are: `aarch64`, `amdgpu`, `arm`, `arm64ec`, `avr`, `bpf`, `csky`, `hexagon`, `loongarch32`, `loongarch64`, `m68k`, `mips`, `mips32r6`, `mips64`, `mips64r6`, `msp430`, `nvptx64`, `powerpc`, `powerpc64`, `riscv32`, `riscv64`, `s390x`, `sparc`, `sparc64`, `wasm32`, `wasm64`, `x86`, `x86_64`, and `xtensa`
+   = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+   = note: `#[warn(unexpected_cfgs)]` on by default
+
+warning: unexpected `cfg` condition value: `powerpc64le`
+  --> /workspace/workers/abci-low/src/node115-risk-spot-keyed-refresh/vendor/tikv-jemallocator-0.6.0/src/lib.rs:57:5
+   |
+57 |     target_arch = "powerpc64le",
+   |     ^^^^^^^^^^^^^^-------------
+   |                   |
+   |                   help: there is a expected value with a similar name: `"powerpc64"`
+   |
+   = note: expected values for `target_arch` are: `aarch64`, `amdgpu`, `arm`, `arm64ec`, `avr`, `bpf`, `csky`, `hexagon`, `loongarch32`, `loongarch64`, `m68k`, `mips`, `mips32r6`, `mips64`, `mips64r6`, `msp430`, `nvptx64`, `powerpc`, `powerpc64`, `riscv32`, `riscv64`, `s390x`, `sparc`, `sparc64`, `wasm32`, `wasm64`, `x86`, `x86_64`, and `xtensa`
+   = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+   Compiling root-writers v0.1.0 (/workspace/workers/abci-low/research/work-items/RE-009-node115-abci-low-root-writers)
+warning: `tikv-jemallocator` (lib) generated 2 warnings
+   Compiling root-timestamp v0.1.0 (/workspace/workers/abci-low/research/work-items/RE-009-node115-abci-low-root-timestamp)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1m 02s
+     Running unittests time.rs (work/abci-low-timestamp/debug/deps/root_timestamp-2aa7a8587907feb2)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests writers.rs (work/abci-low-timestamp/debug/deps/root_timestamp-39382cbe6e642d1c)
+
+running 3 tests
+test tests::proleptic_calendar_and_century_boundaries ... ok
+test tests::branch_has_no_side_effect_and_invalid_calendar_is_not_constructed ... ok
+test tests::epoch_seconds_and_fraction_are_separate_little_endian_fields ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests root_timestamp
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+EXIT: 0
+
+COMMAND: python3 -m unittest -v tests/test_abci_low_root_timestamp_115.py
+test_descriptor_path_and_reject_wrong_slot_or_layout (tests.test_abci_low_root_timestamp_115.Timestamp.test_descriptor_path_and_reject_wrong_slot_or_layout) ... ok
+test_registration (tests.test_abci_low_root_timestamp_115.Timestamp.test_registration) ... ok
+test_replay_rejects_rebinding_and_opcode (tests.test_abci_low_root_timestamp_115.Timestamp.test_replay_rejects_rebinding_and_opcode) ... ok
+test_target_identity_extent_and_fields (tests.test_abci_low_root_timestamp_115.Timestamp.test_target_identity_extent_and_fields) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.748s
+
+OK
+recorded raw bodies identical: True destination-qualified replay passed
+
+EXIT: 0
+COMMAND: empty-CARGO_HOME cargo +1.95.0 test --offline --locked --manifest-path research/work-items/RE-009-node115-abci-low-root-timestamp/Cargo.toml (final source)
+warning: unexpected `cfg` condition value: `mipsel`
+  --> /workspace/workers/abci-low/src/node115-risk-spot-keyed-refresh/vendor/tikv-jemallocator-0.6.0/src/lib.rs:48:5
+   |
+48 |     target_arch = "mipsel",
+   |     ^^^^^^^^^^^^^^--------
+   |                   |
+   |                   help: there is a expected value with a similar name: `"mips64"`
+   |
+   = note: expected values for `target_arch` are: `aarch64`, `amdgpu`, `arm`, `arm64ec`, `avr`, `bpf`, `csky`, `hexagon`, `loongarch32`, `loongarch64`, `m68k`, `mips`, `mips32r6`, `mips64`, `mips64r6`, `msp430`, `nvptx64`, `powerpc`, `powerpc64`, `riscv32`, `riscv64`, `s390x`, `sparc`, `sparc64`, `wasm32`, `wasm64`, `x86`, `x86_64`, and `xtensa`
+   = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+   = note: `#[warn(unexpected_cfgs)]` on by default
+
+warning: unexpected `cfg` condition value: `powerpc64le`
+  --> /workspace/workers/abci-low/src/node115-risk-spot-keyed-refresh/vendor/tikv-jemallocator-0.6.0/src/lib.rs:57:5
+   |
+57 |     target_arch = "powerpc64le",
+   |     ^^^^^^^^^^^^^^-------------
+   |                   |
+   |                   help: there is a expected value with a similar name: `"powerpc64"`
+   |
+   = note: expected values for `target_arch` are: `aarch64`, `amdgpu`, `arm`, `arm64ec`, `avr`, `bpf`, `csky`, `hexagon`, `loongarch32`, `loongarch64`, `m68k`, `mips`, `mips32r6`, `mips64`, `mips64r6`, `msp430`, `nvptx64`, `powerpc`, `powerpc64`, `riscv32`, `riscv64`, `s390x`, `sparc`, `sparc64`, `wasm32`, `wasm64`, `x86`, `x86_64`, and `xtensa`
+   = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+warning: `tikv-jemallocator` (lib) generated 2 warnings
+warning: unexpected `cfg` condition value: `bench`
+   --> /workspace/workers/abci-low/src/node115-base/vendor/chrono-0.4.38/src/lib.rs:504:13
+    |
+504 | #![cfg_attr(feature = "bench", feature(test))] // lib stability features as per RFC #507
+    |             ^^^^^^^^^^^^^^^^^
+    |
+    = note: expected values for `feature` are: `__internal_bench`, `alloc`, `android-tzdata`, `arbitrary`, `clock`, `default`, `iana-time-zone`, `js-sys`, `libc`, `now`, `oldtime`, `pure-rust-locales`, `rkyv`, `rkyv-16`, `rkyv-32`, `rkyv-64`, `rkyv-validation`, `serde`, `std`, `unstable-locales`, `wasm-bindgen`, `wasmbind`, `winapi`, and `windows-targets`
+    = help: consider adding `bench` as a feature in `Cargo.toml`
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+    = note: `#[warn(unexpected_cfgs)]` on by default
+
+warning: `chrono` (lib) generated 1 warning
+   Compiling root-timestamp v0.1.0 (/workspace/workers/abci-low/research/work-items/RE-009-node115-abci-low-root-timestamp)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.52s
+     Running unittests time.rs (work/abci-low-timestamp/debug/deps/root_timestamp-2aa7a8587907feb2)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests writers.rs (work/abci-low-timestamp/debug/deps/root_timestamp-39382cbe6e642d1c)
+
+running 3 tests
+test tests::branch_has_no_side_effect_and_invalid_calendar_is_not_constructed ... ok
+test tests::epoch_seconds_and_fraction_are_separate_little_endian_fields ... ok
+test tests::proleptic_calendar_and_century_boundaries ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests root_timestamp
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+EXIT: 0

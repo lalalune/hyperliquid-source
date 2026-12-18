@@ -1,0 +1,19 @@
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+82f830cec409188d7a18b0629123aaa9f26b6aa1639eb423aa5c7c134509090d  research/work-items/RE-002-node115-hashbrown-rust-error-format/rebuild.py
+513c8b8c886e6b75b3acc865a4f1cf9c8c791bce5f43725fd8c7621af4665872  research/work-items/RE-002-node115-hashbrown-rust-error-format/probe.rs
+python3 -B research/work-items/RE-002-node115-hashbrown-rust-error-format/rebuild.py thinlto-surge --prior work/map45/research/work-items --output-dir work/map45/sjproof1
+0.30.0 methods 7 arms 12 child 0x63f8ee0 TypeId differences 3
+0.29.0 methods 7 arms 12 child 0x63f8ee0 TypeId differences 3
+0.31.1 methods 7 arms 12 child 0x63f8ee0 TypeId differences 3
+FDEs 3 bytes 360 raw 300 nonfield 300 prior controls 0
+b0d48a1752c64aabc55b8ddb03ff5458000de8c06e526b263cdac60ff7d3f9a2 bodies.bin
+47b90907bedbac4623a2cc6c5f38c49dfe22e99df337fb492bdff2fb783c0d60 records.json
+python3 -B research/work-items/RE-002-node115-hashbrown-rust-error-format/rebuild.py clean59 --prior work/map45/research/work-items --output-dir work/map45/sjproof2
+0.30.0 methods 7 arms 12 child 0x63f8ee0 TypeId differences 3
+0.29.0 methods 7 arms 12 child 0x63f8ee0 TypeId differences 3
+0.31.1 methods 7 arms 12 child 0x63f8ee0 TypeId differences 3
+FDEs 3 bytes 360 raw 300 nonfield 300 prior controls 0
+b0d48a1752c64aabc55b8ddb03ff5458000de8c06e526b263cdac60ff7d3f9a2 bodies.bin
+47b90907bedbac4623a2cc6c5f38c49dfe22e99df337fb492bdff2fb783c0d60 records.json
+cmp work/map45/sjproof{1,2}/records.json && cmp work/map45/sjproof{1,2}/bodies.bin
+exit 0

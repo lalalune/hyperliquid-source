@@ -1,0 +1,33 @@
+{
+ "task": "RE-007",
+ "component": "assets",
+ "crate": "src/node115-assets-l1map-key-chain",
+ "locked": {
+  "serde": "1.0.229",
+  "serde_core": "1.0.229",
+  "serde_json": "1.0.154",
+  "rmp": "0.8.14",
+  "rmp-serde": "1.3.0",
+  "tikv-jemallocator": "0.6.0"
+ },
+ "windows": [
+  {
+   "id": "node115-assets-l1map-key-chain-22b2a70",
+   "function": "<Vec<&u64> as SpecFromIterNested<&u64, Chain<Map<Rows<..>, ck_b::{closure}>, Map<Rows<..>, ck_b::{closure}>>>>::from_iter",
+   "symbol": "_RNvXNtNtCs_5alloc3vec21spec_from_iter_nestedINtB4_3VecRyEINtB2_18SpecFromIterNestedB11_INtNtNtNtCs_4core4iter8adapters5chain5ChainINtNtB1D_3map3MapINtNtCs_16assets_key_chain5l1map4RowsINtB2K_6EitherIB2r_INtNtNtNtB6_11collections9vec_deque4iter4IterTyNtNtB2M_4keys3V40EENCNvMs0_B2K_INtB2K_5L1MapyB4x_E4iter0EINtNtNtB3T_5btree3map4IteryB4x_EEENCNvB4z_4ck_b0EIB2r_B2H_NCB62_s_0EEE9from_iterB2M_",
+   "start": "0x22b2a70",
+   "component": "assets",
+   "role": "Vec<&u64> collected from the keys of two L1Map<u64, 40-byte value> row iterators, each mapped to its key and then chained; BTreeMap Iter::next out of line",
+   "attribution": "No string or data in this body. Owner from the callers: 0x2c47660 (copy: 0x55aca20, 0x55b2720), assets in the RE-001 owner table. The 40-byte value type is a size stand-in; only the 48-byte row stride reaches this code."
+  },
+  {
+   "id": "node115-assets-l1map-key-chain-5aca580",
+   "function": "<Vec<&u64> as SpecFromIterNested<&u64, Chain<Map<Rows<..>, ck_b::{closure}>, Map<Rows<..>, ck_b::{closure}>>>>::from_iter",
+   "symbol": "_RNvXNtNtCs_5alloc3vec21spec_from_iter_nestedINtB4_3VecRyEINtB2_18SpecFromIterNestedB11_INtNtNtNtCs_4core4iter8adapters5chain5ChainINtNtB1D_3map3MapINtNtCs_16assets_key_chain5l1map4RowsINtB2K_6EitherIB2r_INtNtNtNtB6_11collections9vec_deque4iter4IterTyNtNtB2M_4keys3V40EENCNvMs0_B2K_INtB2K_5L1MapyB4x_E4iter0EINtNtNtB3T_5btree3map4IteryB4x_EEENCNvB4z_4ck_b0EIB2r_B2H_NCB62_s_0EEE9from_iterB2M_",
+   "start": "0x5aca580",
+   "component": "assets",
+   "role": "Vec<&u64> collected from the keys of two L1Map<u64, 40-byte value> row iterators, each mapped to its key and then chained; BTreeMap Iter::next out of line (copy)",
+   "attribution": "No string or data in this body. Owner from the callers: 0x2c47660 (copy: 0x55aca20, 0x55b2720), assets in the RE-001 owner table. The 40-byte value type is a size stand-in; only the 48-byte row stride reaches this code."
+  }
+ ]
+}

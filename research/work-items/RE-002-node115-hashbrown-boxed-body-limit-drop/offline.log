@@ -1,0 +1,21 @@
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+eecf61c42ae06e3ba3920f1d5437fcb487881f466c889918996aa6b11fef6499  research/work-items/RE-002-node115-hashbrown-boxed-body-limit-drop/rebuild.py
+249ac9f93f4981d444de22d123b0cc148b7ae160a43dfeabf9d38c6f2b7d636f  research/work-items/RE-002-node115-hashbrown-boxed-body-limit-drop/probe.rs
+python3 -B research/work-items/RE-002-node115-hashbrown-boxed-body-limit-drop/rebuild.py thinlto-surge --prior work/map45/research/work-items --output-dir work/map45/siproof1
+http_body ['0x64305b0'] rejected 25 constants [24, 32, 56, 64]
+http_body_util ['0x64305b0'] rejected 25 constants [24, 32, 56, 64]
+unboxed 0x642fe78 excluded (0, 1) no drop
+unboxed 0x642fe78 excluded (0, 1) no drop
+FDEs 1 raw bytes 1 prior controls 1
+ae3f4619b0413d70d3004b9131c3752153074e45725be13b9a148978895e359e bodies.bin
+d8aba13997403ebcc0f79fd88ec1643c9c98560da9219f1d9d387206f8da674c records.json
+python3 -B research/work-items/RE-002-node115-hashbrown-boxed-body-limit-drop/rebuild.py clean59 --prior work/map45/research/work-items --output-dir work/map45/siproof2
+http_body ['0x64305b0'] rejected 25 constants [24, 32, 56, 64]
+http_body_util ['0x64305b0'] rejected 25 constants [24, 32, 56, 64]
+unboxed 0x642fe78 excluded (0, 1) no drop
+unboxed 0x642fe78 excluded (0, 1) no drop
+FDEs 1 raw bytes 1 prior controls 1
+ae3f4619b0413d70d3004b9131c3752153074e45725be13b9a148978895e359e bodies.bin
+d8aba13997403ebcc0f79fd88ec1643c9c98560da9219f1d9d387206f8da674c records.json
+cmp work/map45/siproof{1,2}/records.json && cmp work/map45/siproof{1,2}/bodies.bin
+exit 0

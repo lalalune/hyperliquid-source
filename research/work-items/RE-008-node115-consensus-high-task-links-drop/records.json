@@ -1,0 +1,266 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "component": "consensus",
+  "issue": 3926,
+  "status": "partial structural probe; no registered window or identity credit",
+  "start": 94747216,
+  "end": 94747339,
+  "fde": [
+    {
+      "start": 94747216,
+      "end": 94747339,
+      "lsda": 4095968,
+      "section": ".text"
+    }
+  ],
+  "callers": [
+    {
+      "pc": 94592446,
+      "opcode": 232
+    },
+    {
+      "pc": 94592796,
+      "opcode": 232
+    },
+    {
+      "pc": 94868230,
+      "opcode": 232
+    }
+  ],
+  "caller_fdes": [
+    [
+      {
+        "start": 94590080,
+        "end": 94592840,
+        "lsda": 4079660,
+        "section": ".text"
+      }
+    ],
+    [
+      {
+        "start": 94590080,
+        "end": 94592840,
+        "lsda": 4079660,
+        "section": ".text"
+      }
+    ],
+    [
+      {
+        "start": 94867520,
+        "end": 94868344,
+        "lsda": 4103096,
+        "section": ".text"
+      }
+    ]
+  ],
+  "source_symbol": "_ZN4core3ptr47drop_in_place$LT$task_links_drop..TaskLinks$GT$17h088a3af2b0fe0d85E",
+  "source_va": 450080,
+  "source_sha256": "251bbf92bb8058445b4bd8a2cdebc93b896ce3aabbd90454f2fb2180edc92d6c",
+  "source_hex": "415653504889fbe834080000488b4308f048ff08750a488d7b08ff15d0630500488d7b20e807fcffff4883c3704889df4883c4085b415ee9e4f2ffff4989c6eb1c4989c6eb204989c6488b4308f048ff08750a488d7b08ff1593630500488d7b20e8cafbffff4883c3704889dfe8aef2ffff4c89f7e8d6d80400ff1588610500",
+  "target_sha256_body": "1d084d6bfaa708aedb4251530b33dc4b91afcbe4621ba942336566e79ef3fe3c",
+  "target_hex": "415653504889fbe854f6fdff488b4308f048ff08750a488d7b08ff1540b4a800488d7b20e877f0fdff4883c3704889df4883c4085b415ee994b3ffff4989c6eb204989c6488b4308f048ff08750a488d7b08ff1508b4a800488d7b20e83ff0fdff4883c3704889dfe863b3ffff4c89f7e88b4f9900ff15f539a800",
+  "source_relocations": [
+    {
+      "offset": 8,
+      "width": 4,
+      "type": 4,
+      "addend": 287692,
+      "symbol": "_ZN4core3ptr97drop_in_place$LT$tokio..sync..mpsc..unbounded..UnboundedReceiver$LT$messages..model..Task$GT$$GT$17h8afc9c6c0da26355E"
+    },
+    {
+      "offset": 28,
+      "width": 4,
+      "type": 9,
+      "addend": -4,
+      "symbol": "_ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17h07014b1236ea158bE"
+    },
+    {
+      "offset": 37,
+      "width": 4,
+      "type": 4,
+      "addend": 284604,
+      "symbol": "_ZN4core3ptr43drop_in_place$LT$messages..model..Links$GT$17h0953b0fe66f051ceE"
+    },
+    {
+      "offset": 56,
+      "width": 4,
+      "type": 4,
+      "addend": 282284,
+      "symbol": "_ZN4core3ptr127drop_in_place$LT$messages..model..Counted$LT$tokio..sync..mpsc..unbounded..UnboundedSender$LT$messages..model..Task$GT$$GT$$GT$17h7a132bd5e036b7e5E"
+    },
+    {
+      "offset": 89,
+      "width": 4,
+      "type": 9,
+      "addend": -4,
+      "symbol": "_ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17h07014b1236ea158bE"
+    },
+    {
+      "offset": 98,
+      "width": 4,
+      "type": 4,
+      "addend": 284604,
+      "symbol": "_ZN4core3ptr43drop_in_place$LT$messages..model..Links$GT$17h0953b0fe66f051ceE"
+    },
+    {
+      "offset": 110,
+      "width": 4,
+      "type": 4,
+      "addend": 282284,
+      "symbol": "_ZN4core3ptr127drop_in_place$LT$messages..model..Counted$LT$tokio..sync..mpsc..unbounded..UnboundedSender$LT$messages..model..Task$GT$$GT$$GT$17h7a132bd5e036b7e5E"
+    },
+    {
+      "offset": 118,
+      "width": 4,
+      "type": 4,
+      "addend": -4,
+      "symbol": "_Unwind_Resume"
+    },
+    {
+      "offset": 124,
+      "width": 4,
+      "type": 9,
+      "addend": -4,
+      "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup"
+    }
+  ],
+  "comparison": {
+    "source_length": 128,
+    "target_length": 123,
+    "extent_match": false,
+    "credit": false
+  },
+  "two_build_body_equal": true,
+  "build_elf_sha256": [
+    "02cfe7740a3b3f29e94064f0ea99ea649594aa7f52d5b7daf5aa32237b95f687",
+    "02cfe7740a3b3f29e94064f0ea99ea649594aa7f52d5b7daf5aa32237b95f687"
+  ],
+  "source_operand_destinations": [
+    {
+      "offset": 8,
+      "direct_call": 452192
+    },
+    {
+      "offset": 28,
+      "got_slot": 803344,
+      "slot_disk_value": 0,
+      "dynamic_relocations": [
+        {
+          "type": 8,
+          "addend": 208944
+        }
+      ]
+    },
+    {
+      "offset": 37,
+      "direct_call": 449104
+    },
+    {
+      "offset": 56,
+      "direct_call": 446784
+    },
+    {
+      "offset": 89,
+      "got_slot": 803344,
+      "slot_disk_value": 0,
+      "dynamic_relocations": [
+        {
+          "type": 8,
+          "addend": 208944
+        }
+      ]
+    },
+    {
+      "offset": 98,
+      "direct_call": 449104
+    },
+    {
+      "offset": 110,
+      "direct_call": 446784
+    },
+    {
+      "offset": 118,
+      "direct_call": 767856
+    },
+    {
+      "offset": 124,
+      "got_slot": 802856,
+      "slot_disk_value": 0,
+      "dynamic_relocations": [
+        {
+          "type": 8,
+          "addend": 175515
+        }
+      ]
+    }
+  ],
+  "target_operand_destinations": [
+    {
+      "offset": 8,
+      "direct_call": 94613680
+    },
+    {
+      "offset": 28,
+      "got_slot": 105803440,
+      "slot_disk_value": 0,
+      "dynamic_relocations": [
+        {
+          "type": 8,
+          "addend": 94945520
+        }
+      ]
+    },
+    {
+      "offset": 37,
+      "direct_call": 94612208
+    },
+    {
+      "offset": 56,
+      "direct_call": 94727712
+    },
+    {
+      "offset": 84,
+      "got_slot": 105803440,
+      "slot_disk_value": 0,
+      "dynamic_relocations": [
+        {
+          "type": 8,
+          "addend": 94945520
+        }
+      ]
+    },
+    {
+      "offset": 93,
+      "direct_call": 94612208
+    },
+    {
+      "offset": 105,
+      "direct_call": 94727712
+    },
+    {
+      "offset": 113,
+      "direct_call": 104794704
+    },
+    {
+      "offset": 119,
+      "got_slot": 105772224,
+      "slot_disk_value": 0,
+      "dynamic_relocations": [
+        {
+          "type": 8,
+          "addend": 23596203
+        }
+      ]
+    }
+  ],
+  "source_dependencies": {
+    "research/work-items/RE-008-node115-consensus-high-task-links-drop/src/main.rs": "1294557cdc64f46345a3e84de81a6070279d9b9a276b2d481f2f3a607efbf3f3",
+    "research/work-items/RE-008-node115-consensus-high-task-links-drop/Cargo.toml": "ca9e3da7a99a3135da63c21d05c64a245f39cb194563ee6052fa5f524ed34a75",
+    "research/work-items/RE-008-node115-consensus-high-task-links-drop/Cargo.lock": "cedd7b3255500cea176f742c857745fa9220462b58a1b2f1d9b93ac17b50a9e3",
+    "research/work-items/RE-008-node115-consensus-high-task-links-drop/up/src/lib.rs": "f1d5b8080b0cfb0354b6b3805014de19fbbbfad4f57d69a3a55d65570694a2d3",
+    "research/work-items/RE-008-node115-consensus-high-task-links-drop/up/Cargo.toml": "4ebe496e4b0b6d79600d6a6e26a3a0d5a7ae318d1b4b6e1d918a765689a4a920",
+    "research/work-items/RE-008-node115-consensus-identity-batch-18/source/messages.rs": "13f7c838ee29c56f7fee5b386d21f708ffb7ca3cb881627a6d007f643804c4b3",
+    "research/work-items/RE-008-node115-consensus-links-drop-bytes/rebuild.py": "2fc3c2106560b6a6204aa3f5d89a6ec820941f24bf7802cec609c1aa5b9e1dc3"
+  },
+  "toolchain": "rustc 1.95.0 (59807616e 2026-04-14)"
+}

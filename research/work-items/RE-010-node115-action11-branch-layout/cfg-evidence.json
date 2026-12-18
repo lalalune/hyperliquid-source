@@ -1,0 +1,73 @@
+{
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "method": "offline rustc 1.95.0 -Cllvm-args=-print-after=block-placement; static Capstone CFG reads",
+ "timed_target_branches": [
+  {
+   "address": "0x54f57cb",
+   "conditional": "je 0x54f592c",
+   "next": "jmp 0x54f57e8",
+   "site": "first tree-search exit"
+  },
+  {
+   "address": "0x54f59bd",
+   "conditional": "je 0x54f59ff",
+   "next": "jmp 0x54f59d4",
+   "site": "second tree-search exit"
+  },
+  {
+   "address": "0x54f5ac5",
+   "conditional": "je 0x54f5c3f",
+   "next": "jmp 0x54f5ad5",
+   "site": "PriorKey rejection"
+  },
+  {
+   "address": "0x54f5c13",
+   "conditional": "je 0x54f5c3f",
+   "next": "jmp 0x54f5c1a",
+   "site": "check1; already matching"
+  }
+ ],
+ "source_post_placement": [
+  {
+   "block": "bb.6",
+   "successors": {
+    "bb.18": "0x40000000",
+    "bb.8": "0x40000000"
+   },
+   "conditional": "JCC_1 %bb.8, 5",
+   "next": "JMP_1 %bb.18",
+   "residual": true
+  },
+  {
+   "block": "bb.23",
+   "successors": {
+    "bb.27": "0x40000000",
+    "bb.25": "0x40000000"
+   },
+   "conditional": "JCC_1 %bb.25, 5",
+   "next": "JMP_1 %bb.27",
+   "residual": true
+  },
+  {
+   "block": "bb.34",
+   "successors": {
+    "bb.53": "0x40000000",
+    "bb.36": "0x40000000"
+   },
+   "conditional": "JCC_1 %bb.36, 5",
+   "next": "JMP_1 %bb.53",
+   "residual": true
+  },
+  {
+   "block": "bb.49",
+   "successors": {
+    "bb.53": "0x40000000",
+    "bb.51": "0x40000000"
+   },
+   "conditional": "JCC_1 %bb.53, 4",
+   "next": "JMP_1 %bb.51",
+   "residual": false
+  }
+ ],
+ "finding": "Each residual is an equally weighted machine-block-placement choice; target tie resolution remains unknown."
+}

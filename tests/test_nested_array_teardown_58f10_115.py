@@ -12,6 +12,23 @@ def test_null_inner_frees_nothing():
     assert nested_array_teardown(None) == []
 
 
+def test_null_inner_qword_spellings_free_nothing():
+    # The inner pointer is a qword: 0 and 2**64 wrapping to it are
+    # the same null inner as None, as in the 0x5d58ed0/0x5d58fb0
+    # sibling models. A bool or an int subclass masking to zero
+    # cannot spell it.
+    assert nested_array_teardown(0) == []
+    assert nested_array_teardown(1 << 64) == []
+
+    class LyingZero(int):
+        def __and__(self, other):
+            return 0
+
+    _expect_value_error(lambda: nested_array_teardown(False))
+    _expect_value_error(lambda: nested_array_teardown(LyingZero(0x1000)))
+    _expect_value_error(lambda: nested_array_teardown(0x1000))
+
+
 def test_empty_array_heap_buffer():
     ops = nested_array_teardown(
         {"elements": [], "begin_nonnull": True, "buffer_bytes": 24})
