@@ -1,0 +1,84 @@
+{
+  "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "function": {
+    "start": "0x3c6f090",
+    "end": "0x3c6f16b",
+    "length": 219,
+    "source_body_sha256": "60b0da8525ca4a06dfa78594cabba8e6a5e9c6b95ac49256b1e5c594edb957f0",
+    "target_body_sha256": "f597fa8d28df83915456c661af96a4b948d791d6c45ebb8867f94411004ff8aa",
+    "source_kind": "Rust 1.95.0 first-party L1Map iterator/Serialize rebuild",
+    "relocations": [
+      {
+        "offset": 206,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "symbol": "_ZN102_$LT$$RF$mut$u20$rmp_serde..encode..Serializer$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..Serializer$GT$11collect_seq17h144f2c3feff45080E"
+      }
+    ],
+    "direct_call_destination": "0x4193a90",
+    "object_comparison": {
+      "bytes": 219,
+      "raw_equal_bytes": 216,
+      "relocation_bytes": 4,
+      "non_relocation_bytes": 215,
+      "equal_non_relocation_bytes": 215,
+      "raw_equal": false,
+      "relocation_qualified": true,
+      "raw_difference_offsets": [
+        206,
+        207,
+        208
+      ],
+      "non_relocation_difference_offsets": []
+    },
+    "omitted_mask_comparison": {
+      "bytes": 219,
+      "raw_equal_bytes": 216,
+      "relocation_bytes": 0,
+      "non_relocation_bytes": 219,
+      "equal_non_relocation_bytes": 216,
+      "raw_equal": false,
+      "relocation_qualified": false,
+      "raw_difference_offsets": [
+        206,
+        207,
+        208
+      ],
+      "non_relocation_difference_offsets": [
+        206,
+        207,
+        208
+      ]
+    },
+    "negative_controls": {
+      "omitted_mask_rejected": true,
+      "non_relocation_byte_flip_rejected": true,
+      "start_extent_corruption_rejected": true,
+      "end_extent_corruption_rejected": true
+    }
+  },
+  "build": {
+    "command": [
+      "cargo",
+      "+1.95.0",
+      "rustc",
+      "--release",
+      "--offline",
+      "--locked",
+      "--manifest-path",
+      "/home/user/hl115-kimi-3917/research/work-items/RE-001-i3917-bridge-dispatcher-helpers/probe/Cargo.toml",
+      "--target-dir",
+      "<temporary-target-dir>",
+      "--lib",
+      "--",
+      "--emit=obj",
+      "-C",
+      "linker-plugin-lto=no"
+    ],
+    "offline": true,
+    "locked": true,
+    "execution": "compile only; neither ELF executed",
+    "rustc": "rustc 1.95.0 (59807616e 2026-04-14)"
+  }
+}

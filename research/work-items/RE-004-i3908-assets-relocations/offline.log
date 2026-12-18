@@ -102,3 +102,33 @@ correct fields True row1970 True uncovered []
 ALT row 1976 FDE 0x12a5d80 [0x44986f0,0x4498894) target=27e6ed91334f1ae36d6df616888f400e6fb7944d53b97460bbd22386ab77155d source=4c60203817555fc003af7a682891e403755a096810ec721926e1c7cdbf503b76
 correct fields True row1970 False uncovered [30, 31, 32, 33, 57, 58, 59, 60, 68, 69, 70, 71, 79, 80, 81, 82, 104, 105, 106, 107, 161, 162, 163, 180, 181, 182, 183, 205, 206, 207, 208, 259, 311, 312, 313, 314, 330, 331, 332, 333, 373, 374, 375, 376, 391, 392, 393, 394, 402, 403, 404, 410, 411, 412, 413, 416, 417, 418, 419]
 PASS ALT control
+
+=== Stale-pointer traversal guard on 3069337ca38af28a75f915ea4736a47838180267 ===
+Python 3.12.3 capstone 5.0.7
+target a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Upstream registry baseline: CHECK PASS; four historical chains recreated synthetically.
+Focused pointer regression: Ran 1 test, OK.
+Unchecked traversal control: expected FAILED (failures=3, errors=9); all four observed paths raised IndexError.
+Guarded deterministic replay:
+ASSETS RELOCATIONS: upgraded=140/241 full_raw_equal=108 (16596 B) accepted=328/335 rejected=7 gain=+1283 B (22871->24154/24750 B)
+Rules: {
+  "dr_slice_table_reg3": 30,
+  "na_got_from_utf8_lossy": 33,
+  "na_got_sdallocx": 62,
+  "na_plt_unwind_resume": 39,
+  "na_serde_err_json_field": 10,
+  "na_serde_err_json_variant": 3,
+  "na_serde_err_rmp_field": 18,
+  "na_serde_err_rmp_variant": 7,
+  "na_template_global": 20,
+  "rodata_expecting": 82,
+  "rodata_jtable": 6,
+  "rodata_u64_f64_mask1": 9,
+  "rodata_u64_f64_mask2": 9
+}
+Rejected by rule: {
+  "na_template_global": 3,
+  "na_template_region": 2,
+  "rodata_expecting": 2
+}
+CHECK PASS

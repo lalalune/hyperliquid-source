@@ -111,6 +111,22 @@ byte for byte, including the witness bindings. All 140 windows (24,750 B),
 unchanged. The filter affects witness selection only. Historical pointers,
 registry entries, qualification masks and acceptance gates are unchanged.
 
+## Stale-pointer traversal guard (2026-12-18)
+
+On main 3069337ca38af28a75f915ea4736a47838180267, the independent RE-010 registry
+repair had removed the four observed invalid chains, so the baseline replay passes.
+Synthetic regressions retain those exact paths: 0x28926d0 records[0].relocations[1057],
+0x2893090 records[1].relocations[1059], 0x3be3a60 records[2].relocations[1607], and
+0x3be3f10 records[3].relocations[1608]. The resolver checks each dictionary key and
+list index during traversal; missing keys, negative or out-of-range indices, booleans,
+and scalar intermediates return no witness instead of raising. Valid relocation lists
+and single-row dictionaries retain their previous behavior.
+
+Reinjecting the old unchecked traversal fails the regression on all four paths
+(9 errors and 3 failures across the complete synthetic control). The guarded replay
+remains byte-for-byte identical: 140 upgraded windows, 328 accepted and 7 rejected
+relocations, and +1,283 raw-equal bytes. No registry or RE-010 evidence changed.
+
 ## Offline replay
 
 ```bash

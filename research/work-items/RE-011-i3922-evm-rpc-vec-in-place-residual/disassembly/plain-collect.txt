@@ -1,0 +1,108 @@
+
+<candidate>:     file format elf64-x86-64
+
+
+Disassembly of section .text:
+
+000000000001a680 <<alloc::vec::Vec<T> as alloc::vec::spec_from_iter::SpecFromIter<T,alloc::vec::into_iter::IntoIter<T>>>::from_iter>:
+   1a680:	55                   	push   %rbp
+   1a681:	41 57                	push   %r15
+   1a683:	41 56                	push   %r14
+   1a685:	41 55                	push   %r13
+   1a687:	41 54                	push   %r12
+   1a689:	53                   	push   %rbx
+   1a68a:	48 83 ec 18          	sub    $0x18,%rsp
+   1a68e:	49 89 f6             	mov    %rsi,%r14
+   1a691:	48 89 fb             	mov    %rdi,%rbx
+   1a694:	4c 8b 3e             	mov    (%rsi),%r15
+   1a697:	48 8b 76 08          	mov    0x8(%rsi),%rsi
+   1a69b:	49 39 f7             	cmp    %rsi,%r15
+   1a69e:	0f 84 90 00 00 00    	je     1a734 <<alloc::vec::Vec<T> as alloc::vec::spec_from_iter::SpecFromIter<T,alloc::vec::into_iter::IntoIter<T>>>::from_iter+0xb4>
+   1a6a4:	4d 8b 66 10          	mov    0x10(%r14),%r12
+   1a6a8:	49 8b 56 18          	mov    0x18(%r14),%rdx
+   1a6ac:	48 29 f2             	sub    %rsi,%rdx
+   1a6af:	49 89 d5             	mov    %rdx,%r13
+   1a6b2:	49 c1 ed 03          	shr    $0x3,%r13
+   1a6b6:	48 b8 cd cc cc cc cc 	movabs $0xcccccccccccccccd,%rax
+   1a6bd:	cc cc cc
+   1a6c0:	4c 0f af e8          	imul   %rax,%r13
+   1a6c4:	4c 89 e1             	mov    %r12,%rcx
+   1a6c7:	48 d1 e9             	shr    $1,%rcx
+   1a6ca:	49 39 cd             	cmp    %rcx,%r13
+   1a6cd:	0f 83 80 00 00 00    	jae    1a753 <<alloc::vec::Vec<T> as alloc::vec::spec_from_iter::SpecFromIter<T,alloc::vec::into_iter::IntoIter<T>>>::from_iter+0xd3>
+   1a6d3:	48 c7 04 24 00 00 00 	movq   $0x0,(%rsp)
+   1a6da:	00
+   1a6db:	48 c7 44 24 08 08 00 	movq   $0x8,0x8(%rsp)
+   1a6e2:	00 00
+   1a6e4:	48 c7 44 24 10 00 00 	movq   $0x0,0x10(%rsp)
+   1a6eb:	00 00
+   1a6ed:	4d 8b 66 08          	mov    0x8(%r14),%r12
+   1a6f1:	4d 8b 6e 18          	mov    0x18(%r14),%r13
+   1a6f5:	4d 89 ef             	mov    %r13,%r15
+   1a6f8:	4d 29 e7             	sub    %r12,%r15
+   1a6fb:	49 c1 ef 03          	shr    $0x3,%r15
+   1a6ff:	4c 0f af f8          	imul   %rax,%r15
+   1a703:	4d 29 e5             	sub    %r12,%r13
+   1a706:	75 71                	jne    1a779 <<alloc::vec::Vec<T> as alloc::vec::spec_from_iter::SpecFromIter<T,alloc::vec::into_iter::IntoIter<T>>>::from_iter+0xf9>
+   1a708:	31 ed                	xor    %ebp,%ebp
+   1a70a:	4c 01 fd             	add    %r15,%rbp
+   1a70d:	48 89 6c 24 10       	mov    %rbp,0x10(%rsp)
+   1a712:	49 83 7e 10 00       	cmpq   $0x0,0x10(%r14)
+   1a717:	74 09                	je     1a722 <<alloc::vec::Vec<T> as alloc::vec::spec_from_iter::SpecFromIter<T,alloc::vec::into_iter::IntoIter<T>>>::from_iter+0xa2>
+   1a719:	49 8b 3e             	mov    (%r14),%rdi
+   1a71c:	ff 15 16 6d 03 00    	call   *0x36d16(%rip)        # 51438 <free@GLIBC_2.2.5>
+   1a722:	48 8b 44 24 10       	mov    0x10(%rsp),%rax
+   1a727:	48 89 43 10          	mov    %rax,0x10(%rbx)
+   1a72b:	0f 10 04 24          	movups (%rsp),%xmm0
+   1a72f:	0f 11 03             	movups %xmm0,(%rbx)
+   1a732:	eb 33                	jmp    1a767 <<alloc::vec::Vec<T> as alloc::vec::spec_from_iter::SpecFromIter<T,alloc::vec::into_iter::IntoIter<T>>>::from_iter+0xe7>
+   1a734:	4d 8b 66 10          	mov    0x10(%r14),%r12
+   1a738:	49 8b 46 18          	mov    0x18(%r14),%rax
+   1a73c:	4c 29 f8             	sub    %r15,%rax
+   1a73f:	48 c1 e8 03          	shr    $0x3,%rax
+   1a743:	49 bd cd cc cc cc cc 	movabs $0xcccccccccccccccd,%r13
+   1a74a:	cc cc cc
+   1a74d:	4c 0f af e8          	imul   %rax,%r13
+   1a751:	eb 09                	jmp    1a75c <<alloc::vec::Vec<T> as alloc::vec::spec_from_iter::SpecFromIter<T,alloc::vec::into_iter::IntoIter<T>>>::from_iter+0xdc>
+   1a753:	4c 89 ff             	mov    %r15,%rdi
+   1a756:	ff 15 bc 6f 03 00    	call   *0x36fbc(%rip)        # 51718 <memmove@GLIBC_2.2.5>
+   1a75c:	4c 89 23             	mov    %r12,(%rbx)
+   1a75f:	4c 89 7b 08          	mov    %r15,0x8(%rbx)
+   1a763:	4c 89 6b 10          	mov    %r13,0x10(%rbx)
+   1a767:	48 89 d8             	mov    %rbx,%rax
+   1a76a:	48 83 c4 18          	add    $0x18,%rsp
+   1a76e:	5b                   	pop    %rbx
+   1a76f:	41 5c                	pop    %r12
+   1a771:	41 5d                	pop    %r13
+   1a773:	41 5e                	pop    %r14
+   1a775:	41 5f                	pop    %r15
+   1a777:	5d                   	pop    %rbp
+   1a778:	c3                   	ret
+   1a779:	48 89 e7             	mov    %rsp,%rdi
+   1a77c:	b9 08 00 00 00       	mov    $0x8,%ecx
+   1a781:	41 b8 28 00 00 00    	mov    $0x28,%r8d
+   1a787:	31 f6                	xor    %esi,%esi
+   1a789:	4c 89 fa             	mov    %r15,%rdx
+   1a78c:	e8 5f fe ff ff       	call   1a5f0 <alloc::raw_vec::RawVecInner<A>::reserve::do_reserve_and_handle>
+   1a791:	48 8b 6c 24 10       	mov    0x10(%rsp),%rbp
+   1a796:	48 8d 3c ad 00 00 00 	lea    0x0(,%rbp,4),%rdi
+   1a79d:	00
+   1a79e:	48 01 ef             	add    %rbp,%rdi
+   1a7a1:	48 c1 e7 03          	shl    $0x3,%rdi
+   1a7a5:	48 03 7c 24 08       	add    0x8(%rsp),%rdi
+   1a7aa:	4c 89 e6             	mov    %r12,%rsi
+   1a7ad:	4c 89 ea             	mov    %r13,%rdx
+   1a7b0:	ff 15 92 6c 03 00    	call   *0x36c92(%rip)        # 51448 <memcpy@GLIBC_2.14>
+   1a7b6:	4c 01 fd             	add    %r15,%rbp
+   1a7b9:	48 89 6c 24 10       	mov    %rbp,0x10(%rsp)
+   1a7be:	49 83 7e 10 00       	cmpq   $0x0,0x10(%r14)
+   1a7c3:	0f 85 50 ff ff ff    	jne    1a719 <<alloc::vec::Vec<T> as alloc::vec::spec_from_iter::SpecFromIter<T,alloc::vec::into_iter::IntoIter<T>>>::from_iter+0x99>
+   1a7c9:	e9 54 ff ff ff       	jmp    1a722 <<alloc::vec::Vec<T> as alloc::vec::spec_from_iter::SpecFromIter<T,alloc::vec::into_iter::IntoIter<T>>>::from_iter+0xa2>
+   1a7ce:	48 89 c3             	mov    %rax,%rbx
+   1a7d1:	4c 89 f7             	mov    %r14,%rdi
+   1a7d4:	e8 87 00 00 00       	call   1a860 <<alloc::vec::into_iter::IntoIter<T,A> as core::ops::drop::Drop>::drop>
+   1a7d9:	48 89 e7             	mov    %rsp,%rdi
+   1a7dc:	e8 0f 00 00 00       	call   1a7f0 <core::ptr::drop_in_place<alloc::vec::Vec<node115_rpc_vec_collect::Entry>>>
+   1a7e1:	48 89 df             	mov    %rbx,%rdi
+   1a7e4:	e8 57 40 03 00       	call   4e840 <_Unwind_Resume@plt>
+   1a7e9:	ff 15 d1 6d 03 00    	call   *0x36dd1(%rip)        # 515c0 <_DYNAMIC+0x380>

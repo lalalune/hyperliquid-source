@@ -71,6 +71,20 @@ class ArchiveIndexU64EvidenceTests(unittest.TestCase):
             compare.normalized_symbol(".Lanon.0123456789abcdef.9"),
             compare.normalized_symbol(".Lanon.0123456789abcdef.10"),
         )
+        fresh = "anon.60cff21d82e79bd6206d95d91a3e5617.4.llvm.N"
+        committed = "anon.fe5f697911eb6517dae7a3c418fc3aaa.4.llvm.N"
+        self.assertEqual(
+            compare.normalized_symbol(fresh),
+            compare.normalized_symbol(committed),
+        )
+        self.assertNotEqual(
+            compare.normalized_symbol(fresh),
+            compare.normalized_symbol(fresh.replace(".4.", ".5.")),
+        )
+        self.assertNotEqual(
+            compare.normalized_symbol(fresh),
+            compare.normalized_symbol(fresh + "x"),
+        )
 
     def test_one_byte_rebuild_corruption_is_rejected(self):
         original = pathlib.Path(compare.BIN).read_bytes()
