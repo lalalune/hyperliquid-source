@@ -1,0 +1,110 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "caller": "0x38c023e",
+  "records": [
+    {
+      "start": 63642656,
+      "end": 63642882,
+      "symbol": "member",
+      "source_offset": 0,
+      "source_body_sha256": "cc14c75b47dd7ca9c4812baa300eddd1aac2142387107c194f7d47d2003dec3c",
+      "target_body_sha256": "3c8ad9345fa11cabdc31a94d48cb0ef581b5de4774c9ef50ce5bd17c551e7af9",
+      "raw_equal": 219,
+      "outside": 218,
+      "relocations": [
+        {
+          "offset": 48,
+          "kind": 9,
+          "addend": -4,
+          "role": "memcmp",
+          "destination": "0x64dfb50"
+        },
+        {
+          "offset": 193,
+          "kind": 4,
+          "addend": -4,
+          "role": "locate",
+          "destination": "0x4553090"
+        }
+      ],
+      "unwind": {
+        "fde": 15029204,
+        "cie": 13266648,
+        "start": 63642656,
+        "end": 63642882,
+        "lsda": null,
+        "cfi": "410e10420e18420e20420e28420e30410e38440e5083078c068d058e048f03860202c90e38410e30420e28420e20420e18420e10410e08"
+      },
+      "control_sha256": "0596f4f56ca795e47132c67c35cd14c64e695893ed6010f445260ada6ed4c4ab",
+      "control_differences": [
+        55,
+        67,
+        180
+      ],
+      "helper": {
+        "start": 72691856,
+        "end": 72692333,
+        "symbol": "locate",
+        "source_offset": 226,
+        "source_body_sha256": "51a72d9d056ee941d790db5f4754942890c0166509506657e058e8a6825025a1",
+        "target_body_sha256": "891ebe8e23fe63cd7723419a68f51c5aa47c258dd92cc32639384621f23f4c12",
+        "raw_equal": 457,
+        "outside": 457,
+        "relocations": [
+          {
+            "offset": 68,
+            "kind": 9,
+            "addend": -4,
+            "role": "memcmp",
+            "destination": "0x64dfb50"
+          },
+          {
+            "offset": 227,
+            "kind": 9,
+            "addend": -4,
+            "role": "memcmp",
+            "destination": "0x64dfb50"
+          },
+          {
+            "offset": 272,
+            "kind": 9,
+            "addend": -4,
+            "role": "memcmp",
+            "destination": "0x64dfb50"
+          },
+          {
+            "offset": 384,
+            "kind": 9,
+            "addend": -4,
+            "role": "memcmp",
+            "destination": "0x64dfb50"
+          },
+          {
+            "offset": 430,
+            "kind": 9,
+            "addend": -4,
+            "role": "memcmp",
+            "destination": "0x64dfb50"
+          }
+        ],
+        "unwind": {
+          "fde": 15531756,
+          "cie": 13266648,
+          "start": 72691856,
+          "end": 72692333,
+          "lsda": null,
+          "cfi": "410e10420e18420e20420e28420e30410e38410e4083078c068d058e048f03860203c7010e38410e30420e28420e20420e18420e10410e08000000"
+        },
+        "control_sha256": "4666948653f82d5ad5ca9bafd8eaf92cafd23bf876e34526e719b332770b437e",
+        "control_differences": [
+          147,
+          207,
+          255,
+          312,
+          367,
+          413
+        ]
+      }
+    }
+  ]
+}
