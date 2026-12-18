@@ -408,6 +408,8 @@ def relative_relocations(data, secs):
 
 
 def selected_relocation(relocs, slot, target=None):
+    if type(slot) is not int or (target is not None and type(target) is not int):
+        raise ValueError('relocation slot and target must be exact int')
     rows = relocs.get(slot, [])
     if len(rows) != 1:
         raise ValueError('missing or duplicate relocation')
