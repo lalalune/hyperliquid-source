@@ -346,6 +346,18 @@ class StaticPathTest(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, 'saturation form changed'):
                 study.constants(self.image, self.count, self.allocation, self.group)
 
+    def test_leaf_preimage_requires_exact_bytes_digest(self):
+        class FakeBytes(bytes):
+            pass
+        expected = study.leaf_preimage(bytes(range(32)))
+        self.assertEqual(len(expected), 68)
+        for bad in (FakeBytes(bytes(range(32))), bytearray(32), 'a' * 32):
+            with self.subTest(digest=type(bad).__name__):
+                with self.assertRaises(ValueError):
+                    study.leaf_preimage(bad)
+        with self.assertRaises(ValueError):
+            study.leaf_preimage(bytes(31))
+
     def test_leaf_preimage_exact_and_invalid_lengths(self):
         expected = (b'\xd9\x42' + b'0x' +
                     b'000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f')
