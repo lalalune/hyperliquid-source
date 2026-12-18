@@ -1,0 +1,109 @@
+work item: RE-006-i3921-l4-snapshot-serialize
+rustc 1.95.0 (59807616e 2026-04-14)
+$ python3 -B research/work-items/RE-006-i3921-l4-snapshot-serialize/verify.py --rebuild --self-test
+warning: unused import: `Serializer`
+ --> types/src/lib.rs:4:24
+  |
+4 | use serde::{Serialize, Serializer};
+  |                        ^^^^^^^^^^
+  |
+  = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: `l4_types` (lib) generated 1 warning (run `cargo fix --lib -p l4_types` to apply 1 suggestion)
+stride: sequence 0x2206130 has 0xd0-byte rows, row 0x22b8590, order 0x23f7170
+stride: sequence 0x221bdb0 has 0xc8-byte rows, row 0x22b8700, order 0x25ddab0
+stride: sequence 0x22269f0 has 0xd0-byte rows, row 0x22b8860, order 0x23f73d0
+stride: sequence 0x2249f00 has 0xc8-byte rows, row 0x22b8c90, order 0x25ddf30
+stride: sequence 0x2538070 has 0xd0-byte rows, row 0x22b8e00, order 0x23f6ec0
+stride: sequence 0x255da10 has 0xc8-byte rows, row 0x22b89c0, order 0x25dd560
+rebuild: identical bodies and records
+rejected: target digest (target identity)
+rejected: flipped body byte (bytes differ outside relocations)
+rejected: dropped relocation (bytes differ outside relocations)
+rejected: moved relocation (bytes differ outside relocations)
+rejected: shorter extent (FDE bounds)
+rejected: changed source (source digests)
+rejected: missing record (claimed FDEs)
+rejected: callee renamed (one address per symbol, constants and anchors)
+rejected: changed constant (one address per symbol, constants and anchors)
+9 negative controls rejected
+0x22b8590..0x22b86ff 367 B, 337 raw-equal, 32 relocation bytes, _ZN8l4_types1_79_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$l4_types..Row$LT$O$GT$$GT$9serialize17h6766d180e3f637d7E
+0x22b8700..0x22b8858 344 B, 314 raw-equal, 32 relocation bytes, _ZN8l4_types1_79_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$l4_types..Row$LT$O$GT$$GT$9serialize17h4bb33b4a799a3690E
+0x22b8860..0x22b89b8 344 B, 314 raw-equal, 32 relocation bytes, _ZN8l4_types1_79_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$l4_types..Row$LT$O$GT$$GT$9serialize17hb34cbb14f660e933E
+0x22b89c0..0x22b8c86 710 B, 667 raw-equal, 52 relocation bytes, _ZN8l4_types1_79_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$l4_types..Row$LT$O$GT$$GT$9serialize17h09ac355a44e7ce6aE
+0x22b8c90..0x22b8dff 367 B, 338 raw-equal, 32 relocation bytes, _ZN8l4_types1_79_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$l4_types..Row$LT$O$GT$$GT$9serialize17h1e60c06898fa1645E
+0x22b8e00..0x22b90c6 710 B, 667 raw-equal, 52 relocation bytes, _ZN8l4_types1_79_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$l4_types..Row$LT$O$GT$$GT$9serialize17he378217c2253d3b2E
+0x22b90d0..0x22b92b4 484 B, 427 raw-equal, 64 relocation bytes, _ZN8l4_types1_84_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$l4_types..Snapshot$LT$O$GT$$GT$9serialize17h4095bf9d7a7ee95eE
+0x22b92c0..0x22b94ea 554 B, 515 raw-equal, 44 relocation bytes, _ZN8l4_types1_84_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$l4_types..Snapshot$LT$O$GT$$GT$9serialize17h00e385af163a9d4aE
+0x22b94f0..0x22b9654 356 B, 316 raw-equal, 44 relocation bytes, _ZN8l4_types1_84_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$l4_types..Snapshot$LT$O$GT$$GT$9serialize17h9cfec6862f40cc97E
+0x22b9660..0x22b9844 484 B, 427 raw-equal, 64 relocation bytes, _ZN8l4_types1_84_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$l4_types..Snapshot$LT$O$GT$$GT$9serialize17h390015874bb663c1E
+0x22b9850..0x22b99b4 356 B, 316 raw-equal, 44 relocation bytes, _ZN8l4_types1_84_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$l4_types..Snapshot$LT$O$GT$$GT$9serialize17hb8b42bc58f66b717E
+0x22b99c0..0x22b9bea 554 B, 515 raw-equal, 44 relocation bytes, _ZN8l4_types1_84_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$l4_types..Snapshot$LT$O$GT$$GT$9serialize17hd8d746fef497482bE
+0x2270260..0x22703de 382 B, 361 raw-equal, 24 relocation bytes, _ZN102_$LT$$RF$mut$u20$rmp_serde..encode..Serializer$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..Serializer$GT$24serialize_newtype_struct17hdaace53de50c83a5E
+0x22703e0..0x227055e 382 B, 361 raw-equal, 24 relocation bytes, _ZN102_$LT$$RF$mut$u20$rmp_serde..encode..Serializer$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..Serializer$GT$24serialize_newtype_struct17h700c3f42a4e89286E
+0x22718d0..0x2271a40 368 B, 347 raw-equal, 24 relocation bytes, _ZN102_$LT$$RF$mut$u20$rmp_serde..encode..Serializer$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..Serializer$GT$24serialize_newtype_struct17h1ae8cf88da3b3e71E
+0x2273dc0..0x2273f30 368 B, 347 raw-equal, 24 relocation bytes, _ZN102_$LT$$RF$mut$u20$rmp_serde..encode..Serializer$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..Serializer$GT$24serialize_newtype_struct17ha72aae1f96dd8208E
+0x229a790..0x229aa04 628 B, 588 raw-equal, 48 relocation bytes, _ZN100_$LT$$RF$mut$u20$serde_json..ser..Serializer$LT$W$C$F$GT$$u20$as$u20$serde_core..ser..Serializer$GT$24serialize_newtype_struct17h575878a7997eb07fE.llvm.12684098772232412830
+0x229aa10..0x229ac84 628 B, 588 raw-equal, 48 relocation bytes, _ZN100_$LT$$RF$mut$u20$serde_json..ser..Serializer$LT$W$C$F$GT$$u20$as$u20$serde_core..ser..Serializer$GT$24serialize_newtype_struct17h6b06cfa0c96ca57bE.llvm.12684098772232412830
+0x255da10..0x255dd48 824 B, 769 raw-equal, 56 relocation bytes, _ZN10serde_core3ser10Serializer11collect_seq17h594de15f1089dddfE
+symbol 0x5f2167 anon.e72b9b39ab123c3039cac8eb60ff7f7f.9.llvm.2635690442014056569
+symbol 0x2206130 _ZN102_$LT$$RF$mut$u20$rmp_serde..encode..Serializer$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..Serializer$GT$11collect_seq17h2dcc9ad5c62c240aE
+symbol 0x221bdb0 _ZN102_$LT$$RF$mut$u20$rmp_serde..encode..Serializer$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..Serializer$GT$11collect_seq17h49f79041e17969a6E
+symbol 0x22269f0 _ZN102_$LT$$RF$mut$u20$rmp_serde..encode..Serializer$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..Serializer$GT$11collect_seq17h94c87343a61bd0abE
+symbol 0x2249f00 _ZN102_$LT$$RF$mut$u20$rmp_serde..encode..Serializer$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..Serializer$GT$11collect_seq17hde9f10d8d73df188E
+symbol 0x2270260 _ZN102_$LT$$RF$mut$u20$rmp_serde..encode..Serializer$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..Serializer$GT$24serialize_newtype_struct17hdaace53de50c83a5E
+symbol 0x22703e0 _ZN102_$LT$$RF$mut$u20$rmp_serde..encode..Serializer$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..Serializer$GT$24serialize_newtype_struct17h700c3f42a4e89286E
+symbol 0x22718d0 _ZN102_$LT$$RF$mut$u20$rmp_serde..encode..Serializer$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..Serializer$GT$24serialize_newtype_struct17h1ae8cf88da3b3e71E
+symbol 0x2273dc0 _ZN102_$LT$$RF$mut$u20$rmp_serde..encode..Serializer$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..Serializer$GT$24serialize_newtype_struct17ha72aae1f96dd8208E
+symbol 0x2294f40 _ZN89_$LT$rmp_serde..encode..Tuple$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..SerializeTuple$GT$17serialize_element17hab06e0403d58913eE
+symbol 0x22959b0 _ZN89_$LT$rmp_serde..encode..Tuple$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..SerializeTuple$GT$17serialize_element17h2624c2fafa0ac7f9E
+symbol 0x2295cb0 _ZN89_$LT$rmp_serde..encode..Tuple$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..SerializeTuple$GT$17serialize_element17h9387a7c7a8613a20E
+symbol 0x22970e0 _ZN89_$LT$rmp_serde..encode..Tuple$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..SerializeTuple$GT$17serialize_element17h6c8987d5cd5afdc3E
+symbol 0x22984e0 _ZN89_$LT$rmp_serde..encode..Tuple$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..SerializeTuple$GT$17serialize_element17hb1e119eea5cf0df7E
+symbol 0x2298dd0 _ZN89_$LT$rmp_serde..encode..Tuple$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..SerializeTuple$GT$17serialize_element17hbfe327eb0b047893E
+symbol 0x22997f0 _ZN89_$LT$rmp_serde..encode..Tuple$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..SerializeTuple$GT$3end17h83240220d32555bdE
+symbol 0x22999e0 _ZN89_$LT$rmp_serde..encode..Tuple$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..SerializeTuple$GT$3end17h5d4cb34e52784c2bE
+symbol 0x229a790 _ZN100_$LT$$RF$mut$u20$serde_json..ser..Serializer$LT$W$C$F$GT$$u20$as$u20$serde_core..ser..Serializer$GT$24serialize_newtype_struct17h575878a7997eb07fE.llvm.12684098772232412830
+symbol 0x229aa10 _ZN100_$LT$$RF$mut$u20$serde_json..ser..Serializer$LT$W$C$F$GT$$u20$as$u20$serde_core..ser..Serializer$GT$24serialize_newtype_struct17h6b06cfa0c96ca57bE.llvm.12684098772232412830
+symbol 0x22b8590 _ZN8l4_types1_79_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$l4_types..Row$LT$O$GT$$GT$9serialize17h6766d180e3f637d7E
+symbol 0x22b8700 _ZN8l4_types1_79_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$l4_types..Row$LT$O$GT$$GT$9serialize17h4bb33b4a799a3690E
+symbol 0x22b8860 _ZN8l4_types1_79_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$l4_types..Row$LT$O$GT$$GT$9serialize17hb34cbb14f660e933E
+symbol 0x22b89c0 _ZN8l4_types1_79_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$l4_types..Row$LT$O$GT$$GT$9serialize17h09ac355a44e7ce6aE
+symbol 0x22b8c90 _ZN8l4_types1_79_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$l4_types..Row$LT$O$GT$$GT$9serialize17h1e60c06898fa1645E
+symbol 0x22b8e00 _ZN8l4_types1_79_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$l4_types..Row$LT$O$GT$$GT$9serialize17he378217c2253d3b2E
+symbol 0x22b90d0 _ZN8l4_types1_84_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$l4_types..Snapshot$LT$O$GT$$GT$9serialize17h4095bf9d7a7ee95eE
+symbol 0x22b92c0 _ZN8l4_types1_84_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$l4_types..Snapshot$LT$O$GT$$GT$9serialize17h00e385af163a9d4aE
+symbol 0x22b94f0 _ZN8l4_types1_84_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$l4_types..Snapshot$LT$O$GT$$GT$9serialize17h9cfec6862f40cc97E
+symbol 0x22b9660 _ZN8l4_types1_84_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$l4_types..Snapshot$LT$O$GT$$GT$9serialize17h390015874bb663c1E
+symbol 0x22b9850 _ZN8l4_types1_84_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$l4_types..Snapshot$LT$O$GT$$GT$9serialize17hb8b42bc58f66b717E
+symbol 0x22b99c0 _ZN8l4_types1_84_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$l4_types..Snapshot$LT$O$GT$$GT$9serialize17hd8d746fef497482bE
+symbol 0x231e050 _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h363271f2a722080dE
+symbol 0x231e050 _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h333c99146e3642dbE.llvm.12684098772232412830
+symbol 0x232b070 _ZN79_$LT$serde_json..ser..PrettyFormatter$u20$as$u20$serde_json..ser..Formatter$GT$10end_object17h7e06c341dac58789E.llvm.12684098772232412830
+symbol 0x2331920 _ZN88_$LT$serde_json..ser..Compound$LT$W$C$F$GT$$u20$as$u20$serde_core..ser..SerializeSeq$GT$3end17hfd544eed3f4d9928E.llvm.12684098772232412830
+symbol 0x23f6ec0 .text._ZN8l4_types5order1_91_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$l4_types..order..OrderWithPriority$GT$9serialize17he14d40e4767be804E
+symbol 0x23f7170 _ZN8l4_types5order1_91_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$l4_types..order..OrderWithPriority$GT$9serialize17h5ac2e449cc5eb298E
+symbol 0x23f73d0 _ZN8l4_types5order1_91_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$l4_types..order..OrderWithPriority$GT$9serialize17hac802b14789759a5E
+symbol 0x2538070 _ZN10serde_core3ser10Serializer11collect_seq17h80ef75b084f6b626E
+symbol 0x255da10 _ZN10serde_core3ser10Serializer11collect_seq17h594de15f1089dddfE
+symbol 0x25dd560 _ZN8l4_types5order1_79_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$l4_types..order..Order$GT$9serialize17h8e9dfad427977280E
+symbol 0x25ddab0 _ZN8l4_types5order1_79_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$l4_types..order..Order$GT$9serialize17hba0e368b99257b24E
+symbol 0x25ddf30 _ZN8l4_types5order1_79_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$l4_types..order..Order$GT$9serialize17h28a7ad1bb231bea4E
+symbol 0x25e7670 _ZN3rmp6encode13write_map_len17h757d807b711ecf32E
+symbol 0x25e7940 _ZN3rmp6encode15write_array_len17hf08bd35b62a86be3E
+symbol 0x25e7c10 _ZN3rmp6encode15write_array_len17h665acb962cde347aE
+symbol 0x25e8750 _ZN3rmp6encode3str9write_str17hb9c316fa9b5b277cE
+symbol 0x26077c0 _ZN88_$LT$serde_json..ser..Compound$LT$W$C$F$GT$$u20$as$u20$serde_core..ser..SerializeMap$GT$13serialize_key17hed0197a085b099d4E.llvm.2635690442014056569
+symbol 0x2630fd0 _ZN10impl_serde9serialize13serialize_raw17hb45488799afecdcaE
+symbol 0x63f0a50 _Unwind_Resume
+symbol 0x6433bb0 anon.e72b9b39ab123c3039cac8eb60ff7f7f.18.llvm.2635690442014056569
+symbol 0x64df4a0 _rjem_sdallocx
+symbol 0x64df508 memcpy
+symbol 0x64df520 _RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow
+symbol 0x64df730 _RNvNtCsgEmfK2I1SDS_4core9panicking5panic
+symbol 0x64df848 _RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_sub_overflow
+constants compared: 30
+PASS: 19 FDEs, 9210 B compared, 8514 raw-equal, 784 relocation bytes, 0 other differences
+$ python3 tools/byte_window_overlaps.py
+verify.py exit status (separate run without rebuild): 0
+byte_window_overlaps.py exit status: 0 (it printed nothing)

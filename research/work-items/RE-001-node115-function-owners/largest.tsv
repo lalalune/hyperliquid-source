@@ -2,10 +2,10 @@ start_va	size	class	owner	rule	evidence	direct_callers
 0x3efb050	77663	lead	crate:serde_json	library-location	Locations of crate:serde_json	0x40908e0=component:exchange[Exchange]
 0x1d7f620	77343	lead	crate:serde_json	library-location	Locations of crate:serde_json	0x1f2bd40=component:exchange[Exchange]
 0x2fd7260	62530	lead	crate:rmp_serde	library-location	Locations of crate:rmp_serde	0x32caf70=component:exchange[Exchange]
-0x3b3a5a0	62386	lead	component:action-wire	type-unsettled	SpotDeployAction (pattern)	0x3b5c2e0=component:action-wire
+0x3b3a5a0	62386	proved	component:action-wire	own-type	SpotDeployAction (payload)	0x3b5c2e0=component:action-wire
 0x1850600	60709	lead	crate:rmp_serde	library-location	Locations of crate:rmp_serde	0x199ce60=component:exchange[Exchange]
 0x4827e70	60709	lead	crate:rmp_serde	library-location	Locations of crate:rmp_serde	0x49da420=component:exchange[Exchange]
-0x3b2db30	51810	lead	component:action-wire	type-unsettled	SpotDeployAction (pattern)	0x3b5bf90=crate:serde
+0x3b2db30	51810	proved	component:action-wire	own-type	SpotDeployAction (payload)	0x3b5bf90=crate:serde
 0x54a9c70	51762	lead	component:exchange	inlined-location	most Locations; they can be inlined	0x5483f50=component:l1-shared
 0x54b66b0	50232	lead	component:exchange	inlined-location	most Locations; they can be inlined	0x5483850=component:l1-shared
 0x2bdf8f0	46769	lead	component:exchange	inlined-location	most Locations; they can be inlined	0x2bdf270=component:l1-shared
@@ -18,4 +18,4 @@ start_va	size	class	owner	rule	evidence	direct_callers
 0x2e098e0	30816	proved	component:consensus	own-location	node/src/consensus/mempool.rs:358	0x2af77f0=component:consensus
 0x5a82670	28357	proved	component:node-runtime	own-location	node/src/gossip_config.rs:103	
 0x430d990	25942	unknown		none	only Locations of several libraries	0x430d830=unknown 0x4313ef0=crate:alloy_trie
-0x564e1a0	25353	lead	component:node-runtime	inventory	only this inventory lists it	
+0x1d793e0	25145	lead	crate:serde_json	library-location	Locations of crate:serde_json	0x1e91e20=component:staking[CStaking]

@@ -1,0 +1,121 @@
+$ python3 -B research/work-items/RE-001-node115-l1shared-low-extra-prune/verify.py --write
+rustc 1.95.0 (59807616e 2026-04-14) a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 ['cargo', '+1.95.0', 'rustc', '--bin', 'extra_prune', '--offline', '--locked', '--release', '--', '-Ccodegen-units=16', '-Clink-arg=-Wl,--emit-relocs']
+linked .text a00d543de3d2b3a909b9b2e9ae2e021c8e3dbc12c824e50675e3d051eef90a45
+linked .text a00d543de3d2b3a909b9b2e9ae2e021c8e3dbc12c824e50675e3d051eef90a45
+{'bytes': 984, 'raw_equal_bytes': 937, 'relocation_bytes': 48, 'non_relocation_bytes': 936, 'equal_non_relocation_bytes': 936, 'raw_equal': False, 'relocation_qualified': True, 'raw_difference_offsets': [36, 37, 38, 211, 212, 213, 214, 265, 266, 267, 268, 444, 445, 446, 447, 505, 506, 507, 508, 607, 608, 609, 610, 658, 659, 660, 661, 856, 857, 858, 859, 888, 889, 890, 891, 929, 930, 931, 932, 972, 973, 974, 975, 980, 981, 982, 983], 'non_relocation_difference_offsets': []} rejected 1980
+
+$ empty CARGO_HOME cargo +1.95.0 test --offline --locked --manifest-path research/work-items/RE-001-node115-l1shared-low-extra-prune/probe/Cargo.toml
+   Compiling find-msvc-tools v0.1.18 (/workspace/workers/l1-shared-low/src/node115-risk-spot-keyed-refresh/vendor/find-msvc-tools-0.1.18)
+   Compiling shlex v2.0.1 (/workspace/workers/l1-shared-low/src/node115-consensus/vendor/shlex-2.0.1)
+   Compiling autocfg v1.5.1 (/workspace/workers/l1-shared-low/src/node-runtime/vendor/autocfg-1.5.1)
+   Compiling libc v0.2.191 (/workspace/workers/l1-shared-low/src/net-utils/vendor/libc-0.2.191)
+   Compiling cc v1.14.0 (/workspace/workers/l1-shared-low/src/node115-risk-spot-keyed-refresh/vendor/cc-1.14.0)
+   Compiling equivalent v1.0.3 (/workspace/workers/l1-shared-low/src/node115-risk-spot-hold-reserve/vendor/equivalent-1.0.3)
+   Compiling hashbrown v0.15.2 (/workspace/workers/l1-shared-low/src/node115-risk-spot-hold-reserve/vendor/hashbrown-0.15.2)
+   Compiling num-traits v0.2.19 (/workspace/workers/l1-shared-low/src/node-runtime/vendor/num-traits-0.2.19)
+   Compiling indexmap v2.7.1 (/workspace/workers/l1-shared-low/src/node115-risk-spot-hold-reserve/vendor/indexmap-2.7.1)
+   Compiling chrono v0.4.38 (/workspace/workers/l1-shared-low/src/node115-base/vendor/chrono-0.4.38)
+warning: unexpected `cfg` condition value: `bench`
+   --> /workspace/workers/l1-shared-low/src/node115-base/vendor/chrono-0.4.38/src/lib.rs:504:13
+    |
+504 | #![cfg_attr(feature = "bench", feature(test))] // lib stability features as per RFC #507
+    |             ^^^^^^^^^^^^^^^^^
+    |
+    = note: expected values for `feature` are: `__internal_bench`, `alloc`, `android-tzdata`, `arbitrary`, `clock`, `default`, `iana-time-zone`, `js-sys`, `libc`, `now`, `oldtime`, `pure-rust-locales`, `rkyv`, `rkyv-16`, `rkyv-32`, `rkyv-64`, `rkyv-validation`, `serde`, `std`, `unstable-locales`, `wasm-bindgen`, `wasmbind`, `winapi`, and `windows-targets`
+    = help: consider adding `bench` as a feature in `Cargo.toml`
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+    = note: `#[warn(unexpected_cfgs)]` on by default
+
+   Compiling tikv-jemalloc-sys v0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7 (/workspace/workers/l1-shared-low/src/node115-risk-spot-keyed-refresh/vendor/tikv-jemalloc-sys-0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7)
+warning: `chrono` (lib) generated 1 warning
+   Compiling tikv-jemallocator v0.6.0 (/workspace/workers/l1-shared-low/src/node115-risk-spot-keyed-refresh/vendor/tikv-jemallocator-0.6.0)
+warning: unexpected `cfg` condition value: `mipsel`
+  --> /workspace/workers/l1-shared-low/src/node115-risk-spot-keyed-refresh/vendor/tikv-jemallocator-0.6.0/src/lib.rs:48:5
+   |
+48 |     target_arch = "mipsel",
+   |     ^^^^^^^^^^^^^^--------
+   |                   |
+   |                   help: there is a expected value with a similar name: `"mips64"`
+   |
+   = note: expected values for `target_arch` are: `aarch64`, `amdgpu`, `arm`, `arm64ec`, `avr`, `bpf`, `csky`, `hexagon`, `loongarch32`, `loongarch64`, `m68k`, `mips`, `mips32r6`, `mips64`, `mips64r6`, `msp430`, `nvptx64`, `powerpc`, `powerpc64`, `riscv32`, `riscv64`, `s390x`, `sparc`, `sparc64`, `wasm32`, `wasm64`, `x86`, `x86_64`, and `xtensa`
+   = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+   = note: `#[warn(unexpected_cfgs)]` on by default
+
+warning: unexpected `cfg` condition value: `powerpc64le`
+  --> /workspace/workers/l1-shared-low/src/node115-risk-spot-keyed-refresh/vendor/tikv-jemallocator-0.6.0/src/lib.rs:57:5
+   |
+57 |     target_arch = "powerpc64le",
+   |     ^^^^^^^^^^^^^^-------------
+   |                   |
+   |                   help: there is a expected value with a similar name: `"powerpc64"`
+   |
+   = note: expected values for `target_arch` are: `aarch64`, `amdgpu`, `arm`, `arm64ec`, `avr`, `bpf`, `csky`, `hexagon`, `loongarch32`, `loongarch64`, `m68k`, `mips`, `mips32r6`, `mips64`, `mips64r6`, `msp430`, `nvptx64`, `powerpc`, `powerpc64`, `riscv32`, `riscv64`, `s390x`, `sparc`, `sparc64`, `wasm32`, `wasm64`, `x86`, `x86_64`, and `xtensa`
+   = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+   Compiling extra_prune v0.1.0 (/workspace/workers/l1-shared-low/research/work-items/RE-001-node115-l1shared-low-extra-prune/probe)
+warning: `tikv-jemallocator` (lib) generated 2 warnings
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 19.42s
+     Running unittests src/lib.rs (work/extra-prune-tests/debug/deps/extra_prune-b1b17ecec20e2ef8)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/main.rs (work/extra-prune-tests/debug/deps/extra_prune-bc8ff6aefe1effa2)
+
+running 4 tests
+test tests::empty_owners_and_all_expired_names ... ok
+test tests::vector_growth_and_multiple_tree_nodes ... ok
+test tests::owner_absence_expiry_niche_and_stable_compaction ... ok
+test tests::signed_date_seconds_and_fraction_boundaries ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests extra_prune
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+$ python3 -B -m unittest discover -s tests -p test_l1shared_low_extra_prune_115.py -v
+test_compiled_symbol_or_relocation_kind_cannot_be_substituted (test_l1shared_low_extra_prune_115.ExtraPruneTests.test_compiled_symbol_or_relocation_kind_cannot_be_substituted) ... ok
+test_complete_comparison_and_mutations (test_l1shared_low_extra_prune_115.ExtraPruneTests.test_complete_comparison_and_mutations) ... ok
+test_growth_got_cannot_be_substituted (test_l1shared_low_extra_prune_115.ExtraPruneTests.test_growth_got_cannot_be_substituted) ... ok
+test_import_identity (test_l1shared_low_extra_prune_115.ExtraPruneTests.test_import_identity) ... ok
+test_redirected_callee_and_record_are_rejected (test_l1shared_low_extra_prune_115.ExtraPruneTests.test_redirected_callee_and_record_are_rejected) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 0.237s
+
+OK
+
+$ make verify catalogue-check
+python3 tools/artifacts.py verify
+SHA-256 OK: artifacts/keys/pub_key.asc
+SHA-256 OK: artifacts/node/115/hl-node
+SHA-256 OK: artifacts/node/115/hl-node.asc
+SHA-256 OK: artifacts/node/115/node_metadata.json
+SHA-256 OK: artifacts/visor/captured/hl-visor
+SHA-256 OK: artifacts/visor/captured/hl-visor.asc
+Valid signature: artifacts/node/115/hl-node
+Valid signature: artifacts/visor/captured/hl-visor
+Pinned upstream binary, signature and public key match.
+python3 tools/verify_imports.py
+Verified 39 imported files and all pinned source repositories.
+python3 tools/verify_packets.py
+Verified 11105 evidence-packet manifests and 82243 entries (2 grandfathered rows reference no committed file).
+python3 tools/catalogue.py --check
+Catalogue and progress tables match pinned inputs.
+
+$ python3 tools/byte_window_overlaps.py
+exit 0; no overlaps reported
+
+Repository make test: full suite still running at packet creation. Initial test_abci_closure_115 failure was a missing work/index/node-115-fde.tsv. Ran make fde-index and make index, then reran that file:
+test_manifest_sha256 (test_abci_closure_115.TestAbciClosure115.test_manifest_sha256) ... ok
+test_verify_self_test (test_abci_closure_115.TestAbciClosure115.test_verify_self_test) ... ok
+
+----------------------------------------------------------------------
+Ran 2 tests in 0.423s
+
+OK

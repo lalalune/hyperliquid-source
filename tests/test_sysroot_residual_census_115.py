@@ -87,7 +87,7 @@ class SysrootResidualCensus115Tests(unittest.TestCase):
         self.assertEqual(sha(raw), digest, name)
         return raw
 
-    def check_placement(self, w, differences=()):
+    def check_placement(self, w, differences=(), *, raw_bytes=None):
         # A later registry entry can be an unmatched equal-extent candidate.
         # Reproduce the exact residual offsets instead of crediting its ID.
         self.assertEqual(w['target'], 'node115')
@@ -116,6 +116,8 @@ class SysrootResidualCensus115Tests(unittest.TestCase):
         result = byte_progress.compare(body, target, rel)
         self.assertEqual(result['non_relocation_difference_offsets'], list(differences), w['id'])
         self.assertEqual(result['relocation_qualified'], not differences)
+        if raw_bytes is not None:
+            self.assertEqual(result['raw_equal_bytes'], raw_bytes)
         if differences:
             record = evidence['records'][fields['pointer'][1]]
             self.assertEqual(record['id'], w['id'])
@@ -433,6 +435,40 @@ class SysrootResidualCensus115Tests(unittest.TestCase):
         self.assertEqual((offset, rejected_offset), (len(source), len(rejected)))
         self.assertEqual((registered, exact, total_exact, fixed, gained), (1870, 880, 437858, 14008, 54516))
 
+    def check_remove_kv_rematch(self, current, differences):
+        # The registry retains the wave-3 ID. Batch 04 has its own ID and
+        # names that original window in its replaces field.
+        prior = current['prior_candidate']
+        self.assertEqual(current['id'], 'node115-i3929-hse3-26dfbe0')
+        for key in ('id', 'target', 'start', 'end', 'component', 'dependency', 'target_body_sha256'):
+            self.assertEqual(prior[key], current[key], key)
+        records = []
+        for window, packet, index in (
+            (prior, 'RE-002-i3929-harness-same-extent-wave3', 123),
+            (current, 'RE-002-node115-harness-rematch-04', 5),
+        ):
+            path = f'research/work-items/{packet}/census.json'
+            self.assertEqual(window['evidence'], path)
+            self.assertEqual(window['relocations'], {'path': path, 'pointer': ['records', index, 'relocations']})
+            record = json.loads(self.pinned_bytes(path))['records'][index]
+            for key in ('start', 'end', 'component', 'dependency', 'target_body_sha256'):
+                self.assertEqual(record[key], window[key], key)
+            self.assertEqual(window['source'], {
+                'path': f'research/work-items/{packet}/bodies.bin', 'encoding': 'binary',
+                'offset': record['source_offset'], 'length': 240, 'body_sha256': record['source_body_sha256'],
+            })
+            records.append(record)
+        old, new = records
+        self.assertEqual(new['id'], 'node115-harness-rematch-04-26dfbe0')
+        self.assertEqual(new['replaces'], old['id'])
+        self.assertEqual((new['source_path'], new['source_encoding']),
+                         (current['source']['path'], current['source']['encoding']))
+        self.assertEqual(new['relocations'], old['relocations'])
+        self.assertEqual((new['literal_bytes'], new['raw_equal_bytes']), (192, 192))
+        # Both raw comparisons fail. Only the earlier body has literal differences.
+        self.assertFalse(self.check_placement(prior, differences))
+        self.assertFalse(self.check_placement(current, raw_bytes=new['raw_equal_bytes']))
+
     def test_residual_verdicts_agree_with_census_and_registry(self):
         first = json.loads((PACKET / 'review-verdicts.json').read_text())
         second = json.loads((PACKET / 'residual-verdicts.json').read_text())['fdes']
@@ -486,8 +522,8 @@ class SysrootResidualCensus115Tests(unittest.TestCase):
         self.assertEqual(len(current.keys() - original.keys()), 216)
         self.assertEqual(original.keys() - current.keys(), {'0x4548960', '0x454c750'})
         self.assertEqual(len(current), 338)
-        # The six wave-3 and three wave-2 same-extent comparisons still
-        # differ outside their relocation fields. Preserve every offset.
+        # Preserve all nine original same-extent comparisons. A later
+        # harness reproduces one of the wave-3 bodies outside the fields.
         unmatched = {
             0x26dfaf0: (115, 116),
             0x26dfbe0: (8, 9, 27, 28, 50, 51, 98, 99, 115, 116, 124, 125, 142, 143, 161, 162),
@@ -507,7 +543,10 @@ class SysrootResidualCensus115Tests(unittest.TestCase):
             if r['active_id'] != '-':
                 w = by_start[int(r['start'], 16)]
                 self.assertEqual(w['end'], int(r['end'], 16))
-                raw_equal += self.check_placement(w, unmatched.get(w['start'], ()))
+                if w['start'] == 0x26dfbe0:
+                    self.check_remove_kv_rematch(w, unmatched[w['start']])
+                else:
+                    raw_equal += self.check_placement(w, unmatched.get(w['start'], ()))
         for va in gained:
             w = by_start[int(va, 16)]
             self.assertEqual(w['end'], extents[w['start']], va)

@@ -1,0 +1,17 @@
+[workspace]
+
+[package]
+name = "timed-decode"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+publish = false
+
+[dependencies]
+tokio = { version = "=1.53.1", features = ["rt-multi-thread", "sync", "time", "net", "io-util", "parking_lot"] }
+parking_lot = "=0.12.3"
+node115-base = { path = "../../../../src/node115-base" }
+
+[profile.release]
+overflow-checks = true
+lto = "thin"

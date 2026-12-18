@@ -1,0 +1,34 @@
+# Target: node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+$ python3 research/work-items/RE-010-i11358-multi-sig-users/check.py
+21 anchors match, and each rejects a changed byte
+
+$ cargo +1.95.0 test -j3 --locked --offline --manifest-path src/hl-node/Cargo.toml multi_sig  (macOS arm64)
+test multi_sig_users::tests::the_text_is_json_of_the_signers_or_null ... ok
+test block_actions::tests::a_multi_sig_action_is_rejected_before_its_account ... ok
+test multi_sig_users::tests::the_checks_come_in_the_order_of_the_target ... ok
+test multi_sig_users::tests::rows_survive_encoding_and_refused_ones_do_not_decode ... ok
+test block_actions::tests::a_multi_sig_user_has_no_vault_or_sub_account_among_its_members ... ok
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 140 filtered out; finished in 0.00s
+test a_multi_sig_action_is_rejected ... ok
+test a_multi_sig_user_no_longer_signs_with_its_own_key ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.06s
+test multi_sig_map_concatenates_members_but_counts_each_tree_individually ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 46 filtered out; finished in 0.01s
+
+# The whole hl-node suite on Linux x86-64 (bx_qdbnz7gh, -j4, rustc 1.95.0), from src/, provenance/ and the research dirs that sources name:
+$ cargo +1.95.0 test -j4 --offline --locked --no-fail-fast --manifest-path src/hl-node/Cargo.toml
+exit 0; hl-node 403 passed 0 failed 0 ignored
+
+# Each change below must fail a test (scratchpad faults.py, filter multi_sig):
+# First run:
+caught     the 0x124 check never applies (block_actions.rs)
+caught     a member equal to the account is accepted
+caught     a threshold equal to the number of members is refused
+caught     11 members are accepted
+NOT CAUGHT only vaults are excluded, not sub-accounts
+caught     undoing an account not in the tracker succeeds
+# Second run, after the test below was added:
+caught     only vaults are excluded, not sub-accounts
+caught     only sub-accounts are excluded, not vaults
+# The one fault not caught at first (only vaults excluded) is caught by
+# a_multi_sig_user_has_no_vault_or_sub_account_among_its_members, added after it (second run).

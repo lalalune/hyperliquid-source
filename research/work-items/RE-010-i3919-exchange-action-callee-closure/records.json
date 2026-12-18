@@ -1,0 +1,832 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "registry_commit": "9b586d10f9",
+  "capstone": "5.0.7",
+  "rows": [
+    {
+      "start": "0x2c3cb80",
+      "end": "0x2c3cf30",
+      "sha256": "02dcc4f63ec81b753cb6cdc67fda64849a0139bcad86a74f198e444ae19d647a",
+      "parent": "0x2c3a010",
+      "caller_sites": [
+        {
+          "site": "0x2c3a132",
+          "kind": "direct",
+          "destination": "0x2c3cb80",
+          "bytes": "e8492a0000"
+        },
+        {
+          "site": "0x2c3a188",
+          "kind": "direct",
+          "destination": "0x2c3cb80",
+          "bytes": "e8f3290000"
+        },
+        {
+          "site": "0x2c3a349",
+          "kind": "direct",
+          "destination": "0x2c3cb80",
+          "bytes": "e832280000"
+        }
+      ],
+      "calls": [
+        {
+          "site": "0x2c3cbfd",
+          "kind": "direct",
+          "destination": "0x42320d0",
+          "bytes": "e8ce545f01",
+          "resolved": "0x42320d0",
+          "fde": [
+            "0x42320d0",
+            "0x423241a"
+          ],
+          "registrations": [
+            {
+              "id": "node115-i3925-error-drop-42320d0",
+              "component": "foundation",
+              "dependency": "rust-core"
+            }
+          ]
+        },
+        {
+          "site": "0x2c3cd21",
+          "kind": "direct",
+          "destination": "0x23ea310",
+          "bytes": "e8ead57aff",
+          "resolved": "0x23ea310",
+          "fde": [
+            "0x23ea310",
+            "0x23ebe9f"
+          ],
+          "registrations": []
+        },
+        {
+          "site": "0x2c3cd5b",
+          "kind": "direct",
+          "destination": "0x2419810",
+          "bytes": "e8b0ca7dff",
+          "resolved": "0x2419810",
+          "fde": [
+            "0x2419810",
+            "0x241a3c0"
+          ],
+          "registrations": []
+        },
+        {
+          "site": "0x2c3ce92",
+          "kind": "got",
+          "destination": "0x64df830",
+          "bytes": "ff1598298a03",
+          "resolved": "0x1680c10",
+          "fde": [
+            "0x1680c10",
+            "0x1680c29"
+          ],
+          "registrations": [
+            {
+              "id": "node115-std-1680c10",
+              "component": "foundation",
+              "dependency": "rust-core"
+            }
+          ]
+        },
+        {
+          "site": "0x2c3cec0",
+          "kind": "got",
+          "destination": "0x64df6a0",
+          "bytes": "ff15da278a03",
+          "resolved": "0x1680c30",
+          "fde": [
+            "0x1680c30",
+            "0x1680c82"
+          ],
+          "registrations": [
+            {
+              "id": "node115-std-1680c30",
+              "component": "foundation",
+              "dependency": "rust-core"
+            }
+          ]
+        },
+        {
+          "site": "0x2c3ced3",
+          "kind": "direct",
+          "destination": "0x2c8ff30",
+          "bytes": "e858300500",
+          "resolved": "0x2c8ff30",
+          "fde": [
+            "0x2c8ff30",
+            "0x2c8ff53"
+          ],
+          "registrations": [
+            {
+              "id": "node115-rust-core-drop-glue-2c8ff30",
+              "component": "foundation",
+              "dependency": "rust-core"
+            }
+          ]
+        },
+        {
+          "site": "0x2c3cee2",
+          "kind": "direct",
+          "destination": "0x2c86c40",
+          "bytes": "e8599d0400",
+          "resolved": "0x2c86c40",
+          "fde": [
+            "0x2c86c40",
+            "0x2c86d02"
+          ],
+          "registrations": [
+            {
+              "id": "node115-vecdrop-variant-2c86c40",
+              "component": "foundation",
+              "dependency": "rust-core"
+            }
+          ]
+        },
+        {
+          "site": "0x2c3cee9",
+          "kind": "got",
+          "destination": "0x64df4c0",
+          "bytes": "ff15d1258a03",
+          "resolved": "0x1680cab",
+          "fde": [
+            "0x1680cab",
+            "0x1680cbf"
+          ],
+          "registrations": [
+            {
+              "id": "node115-std-1680cab",
+              "component": "foundation",
+              "dependency": "rust-core"
+            }
+          ]
+        },
+        {
+          "site": "0x2c3cefc",
+          "kind": "direct",
+          "destination": "0x42320d0",
+          "bytes": "e8cf515f01",
+          "resolved": "0x42320d0",
+          "fde": [
+            "0x42320d0",
+            "0x423241a"
+          ],
+          "registrations": [
+            {
+              "id": "node115-i3925-error-drop-42320d0",
+              "component": "foundation",
+              "dependency": "rust-core"
+            }
+          ]
+        },
+        {
+          "site": "0x2c3cf03",
+          "kind": "got",
+          "destination": "0x64df4c0",
+          "bytes": "ff15b7258a03",
+          "resolved": "0x1680cab",
+          "fde": [
+            "0x1680cab",
+            "0x1680cbf"
+          ],
+          "registrations": [
+            {
+              "id": "node115-std-1680cab",
+              "component": "foundation",
+              "dependency": "rust-core"
+            }
+          ]
+        },
+        {
+          "site": "0x2c3cf11",
+          "kind": "direct",
+          "destination": "0x242a4e0",
+          "bytes": "e8cad57eff",
+          "resolved": "0x242a4e0",
+          "fde": [
+            "0x242a4e0",
+            "0x242a5a2"
+          ],
+          "registrations": [
+            {
+              "id": "node115-vecdrop-variant-242a4e0",
+              "component": "foundation",
+              "dependency": "rust-core"
+            }
+          ]
+        },
+        {
+          "site": "0x2c3cf1d",
+          "kind": "direct",
+          "destination": "0x2c83470",
+          "bytes": "e84e650400",
+          "resolved": "0x2c83470",
+          "fde": [
+            "0x2c83470",
+            "0x2c834b3"
+          ],
+          "registrations": [
+            {
+              "id": "node115-foundation-drop-layouts-2c83470",
+              "component": "foundation",
+              "dependency": "rust-core"
+            }
+          ]
+        },
+        {
+          "site": "0x2c3cf25",
+          "kind": "direct",
+          "destination": "0x63f0a50",
+          "bytes": "e8263b7b03",
+          "resolved": "0x63f0a50",
+          "plt_slot": "0x64ee178",
+          "plt_symbol": "_Unwind_Resume",
+          "fde": null,
+          "registrations": []
+        },
+        {
+          "site": "0x2c3cf2a",
+          "kind": "got",
+          "destination": "0x64df4c0",
+          "bytes": "ff1590258a03",
+          "resolved": "0x1680cab",
+          "fde": [
+            "0x1680cab",
+            "0x1680cbf"
+          ],
+          "registrations": [
+            {
+              "id": "node115-std-1680cab",
+              "component": "foundation",
+              "dependency": "rust-core"
+            }
+          ]
+        }
+      ],
+      "increment_site": "0x2c3cb97",
+      "increment": "488b425848ffc048c7c1ffffffff480f45c848894a58",
+      "decrement_site": "0x2c3ce5f",
+      "decrement": "488b43584883f8014883d0ff48894358"
+    },
+    {
+      "start": "0x2c3cf30",
+      "end": "0x2c3d2d8",
+      "sha256": "a37829ce2b369d2ba2018b35b146d5a72eeacb4e4a9c7c8cd89ba44f54238b68",
+      "parent": "0x2c3c2b0",
+      "caller_sites": [
+        {
+          "site": "0x2c3c417",
+          "kind": "direct",
+          "destination": "0x2c3cf30",
+          "bytes": "e8140b0000"
+        },
+        {
+          "site": "0x2c3c466",
+          "kind": "direct",
+          "destination": "0x2c3cf30",
+          "bytes": "e8c50a0000"
+        },
+        {
+          "site": "0x2c3c691",
+          "kind": "direct",
+          "destination": "0x2c3cf30",
+          "bytes": "e89a080000"
+        }
+      ],
+      "calls": [
+        {
+          "site": "0x2c3cfad",
+          "kind": "direct",
+          "destination": "0x42320d0",
+          "bytes": "e81e515f01",
+          "resolved": "0x42320d0",
+          "fde": [
+            "0x42320d0",
+            "0x423241a"
+          ],
+          "registrations": [
+            {
+              "id": "node115-i3925-error-drop-42320d0",
+              "component": "foundation",
+              "dependency": "rust-core"
+            }
+          ]
+        },
+        {
+          "site": "0x2c3d0d1",
+          "kind": "direct",
+          "destination": "0x23ea310",
+          "bytes": "e83ad27aff",
+          "resolved": "0x23ea310",
+          "fde": [
+            "0x23ea310",
+            "0x23ebe9f"
+          ],
+          "registrations": []
+        },
+        {
+          "site": "0x2c3d10b",
+          "kind": "direct",
+          "destination": "0x2419810",
+          "bytes": "e800c77dff",
+          "resolved": "0x2419810",
+          "fde": [
+            "0x2419810",
+            "0x241a3c0"
+          ],
+          "registrations": []
+        },
+        {
+          "site": "0x2c3d23a",
+          "kind": "got",
+          "destination": "0x64df830",
+          "bytes": "ff15f0258a03",
+          "resolved": "0x1680c10",
+          "fde": [
+            "0x1680c10",
+            "0x1680c29"
+          ],
+          "registrations": [
+            {
+              "id": "node115-std-1680c10",
+              "component": "foundation",
+              "dependency": "rust-core"
+            }
+          ]
+        },
+        {
+          "site": "0x2c3d268",
+          "kind": "got",
+          "destination": "0x64df6a0",
+          "bytes": "ff1532248a03",
+          "resolved": "0x1680c30",
+          "fde": [
+            "0x1680c30",
+            "0x1680c82"
+          ],
+          "registrations": [
+            {
+              "id": "node115-std-1680c30",
+              "component": "foundation",
+              "dependency": "rust-core"
+            }
+          ]
+        },
+        {
+          "site": "0x2c3d27b",
+          "kind": "direct",
+          "destination": "0x2c8ff30",
+          "bytes": "e8b02c0500",
+          "resolved": "0x2c8ff30",
+          "fde": [
+            "0x2c8ff30",
+            "0x2c8ff53"
+          ],
+          "registrations": [
+            {
+              "id": "node115-rust-core-drop-glue-2c8ff30",
+              "component": "foundation",
+              "dependency": "rust-core"
+            }
+          ]
+        },
+        {
+          "site": "0x2c3d28a",
+          "kind": "direct",
+          "destination": "0x2c86c40",
+          "bytes": "e8b1990400",
+          "resolved": "0x2c86c40",
+          "fde": [
+            "0x2c86c40",
+            "0x2c86d02"
+          ],
+          "registrations": [
+            {
+              "id": "node115-vecdrop-variant-2c86c40",
+              "component": "foundation",
+              "dependency": "rust-core"
+            }
+          ]
+        },
+        {
+          "site": "0x2c3d291",
+          "kind": "got",
+          "destination": "0x64df4c0",
+          "bytes": "ff1529228a03",
+          "resolved": "0x1680cab",
+          "fde": [
+            "0x1680cab",
+            "0x1680cbf"
+          ],
+          "registrations": [
+            {
+              "id": "node115-std-1680cab",
+              "component": "foundation",
+              "dependency": "rust-core"
+            }
+          ]
+        },
+        {
+          "site": "0x2c3d2a4",
+          "kind": "direct",
+          "destination": "0x42320d0",
+          "bytes": "e8274e5f01",
+          "resolved": "0x42320d0",
+          "fde": [
+            "0x42320d0",
+            "0x423241a"
+          ],
+          "registrations": [
+            {
+              "id": "node115-i3925-error-drop-42320d0",
+              "component": "foundation",
+              "dependency": "rust-core"
+            }
+          ]
+        },
+        {
+          "site": "0x2c3d2ab",
+          "kind": "got",
+          "destination": "0x64df4c0",
+          "bytes": "ff150f228a03",
+          "resolved": "0x1680cab",
+          "fde": [
+            "0x1680cab",
+            "0x1680cbf"
+          ],
+          "registrations": [
+            {
+              "id": "node115-std-1680cab",
+              "component": "foundation",
+              "dependency": "rust-core"
+            }
+          ]
+        },
+        {
+          "site": "0x2c3d2b9",
+          "kind": "direct",
+          "destination": "0x242a4e0",
+          "bytes": "e822d27eff",
+          "resolved": "0x242a4e0",
+          "fde": [
+            "0x242a4e0",
+            "0x242a5a2"
+          ],
+          "registrations": [
+            {
+              "id": "node115-vecdrop-variant-242a4e0",
+              "component": "foundation",
+              "dependency": "rust-core"
+            }
+          ]
+        },
+        {
+          "site": "0x2c3d2c5",
+          "kind": "direct",
+          "destination": "0x2c83470",
+          "bytes": "e8a6610400",
+          "resolved": "0x2c83470",
+          "fde": [
+            "0x2c83470",
+            "0x2c834b3"
+          ],
+          "registrations": [
+            {
+              "id": "node115-foundation-drop-layouts-2c83470",
+              "component": "foundation",
+              "dependency": "rust-core"
+            }
+          ]
+        },
+        {
+          "site": "0x2c3d2cd",
+          "kind": "direct",
+          "destination": "0x63f0a50",
+          "bytes": "e87e377b03",
+          "resolved": "0x63f0a50",
+          "plt_slot": "0x64ee178",
+          "plt_symbol": "_Unwind_Resume",
+          "fde": null,
+          "registrations": []
+        },
+        {
+          "site": "0x2c3d2d2",
+          "kind": "got",
+          "destination": "0x64df4c0",
+          "bytes": "ff15e8218a03",
+          "resolved": "0x1680cab",
+          "fde": [
+            "0x1680cab",
+            "0x1680cbf"
+          ],
+          "registrations": [
+            {
+              "id": "node115-std-1680cab",
+              "component": "foundation",
+              "dependency": "rust-core"
+            }
+          ]
+        }
+      ],
+      "increment_site": "0x2c3cf47",
+      "increment": "488b425848ffc048c7c1ffffffff480f45c848894a58",
+      "decrement_site": "0x2c3d207",
+      "decrement": "488b43584883f8014883d0ff48894358"
+    },
+    {
+      "start": "0x2c3d2e0",
+      "end": "0x2c3d692",
+      "sha256": "efd4c4cd59a5fd9dd30d9198a6553d9a9018e9624ee361dde1bf6e0984d66d13",
+      "parent": "0x2c6bbf0",
+      "caller_sites": [
+        {
+          "site": "0x2c6bd06",
+          "kind": "direct",
+          "destination": "0x2c3d2e0",
+          "bytes": "e8d515fdff"
+        },
+        {
+          "site": "0x2c6bd65",
+          "kind": "direct",
+          "destination": "0x2c3d2e0",
+          "bytes": "e87615fdff"
+        }
+      ],
+      "calls": [
+        {
+          "site": "0x2c3d347",
+          "kind": "direct",
+          "destination": "0x2c94f00",
+          "bytes": "e8b47b0500",
+          "resolved": "0x2c94f00",
+          "fde": [
+            "0x2c94f00",
+            "0x2c9524a"
+          ],
+          "registrations": [
+            {
+              "id": "node115-xcopy-2c94f00",
+              "component": "foundation",
+              "dependency": "rust-core"
+            }
+          ]
+        },
+        {
+          "site": "0x2c3d37f",
+          "kind": "got",
+          "destination": "0x64e64a0",
+          "bytes": "ff151b918a03",
+          "resolved": "0x3bf4fa0",
+          "fde": [
+            "0x3bf4fa0",
+            "0x3bf511a"
+          ],
+          "registrations": [
+            {
+              "id": "node115-risk-spot-hold-fits-total-3bf4fa0",
+              "component": "risk",
+              "dependency": null
+            }
+          ]
+        },
+        {
+          "site": "0x2c3d3c8",
+          "kind": "direct",
+          "destination": "0x3cd7640",
+          "bytes": "e873a20901",
+          "resolved": "0x3cd7640",
+          "fde": [
+            "0x3cd7640",
+            "0x3cd7a9f"
+          ],
+          "registrations": [
+            {
+              "id": "node115-fp-foundation-map-lookup-3cd7640",
+              "component": "foundation",
+              "dependency": null
+            }
+          ]
+        },
+        {
+          "site": "0x2c3d3d0",
+          "kind": "direct",
+          "destination": "0x3f166d0",
+          "bytes": "e8fb922d01",
+          "resolved": "0x3f166d0",
+          "fde": [
+            "0x3f166d0",
+            "0x3f1681c"
+          ],
+          "registrations": [
+            {
+              "id": "node115-w20-fp-base-node-forks-foundation-3f166d0",
+              "component": "foundation",
+              "dependency": null
+            }
+          ]
+        },
+        {
+          "site": "0x2c3d481",
+          "kind": "got",
+          "destination": "0x64e5af8",
+          "bytes": "ff1571868a03",
+          "resolved": "0x3bf4b00",
+          "fde": [
+            "0x3bf4b00",
+            "0x3bf4c25"
+          ],
+          "registrations": [
+            {
+              "id": "node115-risk-spot-try-add-hold-3bf4b00",
+              "component": "risk",
+              "dependency": null
+            }
+          ]
+        },
+        {
+          "site": "0x2c3d49c",
+          "kind": "got",
+          "destination": "0x64e78d0",
+          "bytes": "ff152ea48a03",
+          "resolved": "0x3bf61d0",
+          "fde": [
+            "0x3bf61d0",
+            "0x3bf6514"
+          ],
+          "registrations": [
+            {
+              "id": "node115-risk-spot-route-3bf61d0",
+              "component": "risk",
+              "dependency": null
+            }
+          ]
+        },
+        {
+          "site": "0x2c3d4ce",
+          "kind": "direct",
+          "destination": "0x3bfa910",
+          "bytes": "e83dd4fb00",
+          "resolved": "0x3bfa910",
+          "fde": [
+            "0x3bfa910",
+            "0x3bfac09"
+          ],
+          "registrations": [
+            {
+              "id": "node115-re004-apply-delta-assets-3bfa910",
+              "component": "risk",
+              "dependency": null
+            }
+          ]
+        },
+        {
+          "site": "0x2c3d4d8",
+          "kind": "got",
+          "destination": "0x64df480",
+          "bytes": "ff15a21f8a03",
+          "resolved": "0x6355830",
+          "fde": [
+            "0x6355830",
+            "0x63558f2"
+          ],
+          "registrations": [
+            {
+              "id": "node115-native-w3-tls-0315",
+              "component": "foundation",
+              "dependency": "native-libraries"
+            }
+          ]
+        },
+        {
+          "site": "0x2c3d541",
+          "kind": "direct",
+          "destination": "0x421dc00",
+          "bytes": "e8ba065e01",
+          "resolved": "0x421dc00",
+          "fde": [
+            "0x421dc00",
+            "0x421e171"
+          ],
+          "registrations": []
+        },
+        {
+          "site": "0x2c3d572",
+          "kind": "got",
+          "destination": "0x64e5050",
+          "bytes": "ff15d87a8a03",
+          "resolved": "0x421b2e0",
+          "fde": [
+            "0x421b2e0",
+            "0x421b42b"
+          ],
+          "registrations": []
+        },
+        {
+          "site": "0x2c3d5fe",
+          "kind": "got",
+          "destination": "0x64e6ad0",
+          "bytes": "ff15cc948a03",
+          "resolved": "0x3fbb2a0",
+          "fde": [
+            "0x3fbb2a0",
+            "0x3fbb420"
+          ],
+          "registrations": [
+            {
+              "id": "node115-fp-action-dispatch-vote-event-record-log-3fbb2a0",
+              "component": "action-dispatch",
+              "dependency": null
+            }
+          ]
+        },
+        {
+          "site": "0x2c3d646",
+          "kind": "got",
+          "destination": "0x64df490",
+          "bytes": "ff15441e8a03",
+          "resolved": "0x141e251",
+          "fde": [
+            "0x141e251",
+            "0x141e264"
+          ],
+          "registrations": [
+            {
+              "id": "node115-reserve-failure-141e251",
+              "component": "foundation",
+              "dependency": "rust-alloc"
+            }
+          ]
+        },
+        {
+          "site": "0x2c3d653",
+          "kind": "got",
+          "destination": "0x64df830",
+          "bytes": "ff15d7218a03",
+          "resolved": "0x1680c10",
+          "fde": [
+            "0x1680c10",
+            "0x1680c29"
+          ],
+          "registrations": [
+            {
+              "id": "node115-std-1680c10",
+              "component": "foundation",
+              "dependency": "rust-core"
+            }
+          ]
+        },
+        {
+          "site": "0x2c3d674",
+          "kind": "got",
+          "destination": "0x64df4a0",
+          "bytes": "ff15261e8a03",
+          "resolved": "0x635de30",
+          "fde": [
+            "0x635de30",
+            "0x635ded5"
+          ],
+          "registrations": [
+            {
+              "id": "node115-native-w3-tls-0320",
+              "component": "foundation",
+              "dependency": "native-libraries"
+            }
+          ]
+        },
+        {
+          "site": "0x2c3d684",
+          "kind": "got",
+          "destination": "0x64df4a0",
+          "bytes": "ff15161e8a03",
+          "resolved": "0x635de30",
+          "fde": [
+            "0x635de30",
+            "0x635ded5"
+          ],
+          "registrations": [
+            {
+              "id": "node115-native-w3-tls-0320",
+              "component": "foundation",
+              "dependency": "native-libraries"
+            }
+          ]
+        },
+        {
+          "site": "0x2c3d68d",
+          "kind": "direct",
+          "destination": "0x63f0a50",
+          "bytes": "e8be337b03",
+          "resolved": "0x63f0a50",
+          "plt_slot": "0x64ee178",
+          "plt_symbol": "_Unwind_Resume",
+          "fde": null,
+          "registrations": []
+        }
+      ],
+      "increment_site": "0x2c3d2f7",
+      "increment": "488b415848ffc048c7c1ffffffff480f45c848894b58",
+      "decrement_site": "0x2c3d60d",
+      "decrement": "488b43584883f8014883d0ff48894358"
+    }
+  ]
+}
