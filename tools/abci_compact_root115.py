@@ -526,6 +526,16 @@ def work_queue_geometry(mask, stride, group_offset):
 
 
 def check_apply_projection(fields, context):
+    field_keys = ('apply_callback_body_stack', 'apply_callback_input_stack',
+                  'apply_wrapper_owner_stack', 'apply_dispatch_input_stack',
+                  'apply_callback_owner_pointer', 'callback_owner_slot',
+                  'apply_callback_body_adjustment', 'callback_owner_body',
+                  'apply_wrapper_owner_input', 'gate_compact_pointer_slot')
+    context_keys = ('existing_owner_context', 'existing_context_state_slot',
+                    'existing_owner_input')
+    if (any(type(fields[k]) is not int for k in field_keys)
+            or any(type(context[k]) is not int for k in context_keys)):
+        raise ValueError('apply projection fields must be exact int')
     callback_input = fields['apply_callback_body_stack'] - fields['apply_callback_input_stack']
     forwarded_input = fields['apply_wrapper_owner_stack'] - fields['apply_dispatch_input_stack']
     state_slot = context['existing_owner_context'] + context['existing_context_state_slot']
