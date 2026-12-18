@@ -34,7 +34,7 @@ Full-scope acceptance reviewed on **2026-12-17**.
 
 Accepted full-scope gates: **70/92**.
 
-**372 active Rust implementation areas · 370 top-level Cargo manifests · 10117 #115 research work items.**
+**372 active Rust implementation areas · 370 top-level Cargo manifests · 10118 #115 research work items.**
 
 These inventory counts describe available work, not completed components.
 
@@ -57,7 +57,7 @@ These inventory counts describe available work, not completed components.
 | Indexed unwind starts with a comparison window at the same address | 121,350/135,313 | 89.68096% |
 | Component work areas with registered Rust paths | 23/23 | 100.00% |
 | Active `src/` Rust areas registered in `components.json` | 372/372 | 100.00% |
-| Research work items with top-level `MANIFEST.sha256`/`manifest.sha256` | 9,990/10,117 | 98.74% |
+| Research work items with top-level `MANIFEST.sha256`/`manifest.sha256` | 9,991/10,118 | 98.74% |
 | Tracked research questions with reviewed evidence | 4/5 | 80.00% |
 
 Gate percentages require acceptance of the full component scope.
