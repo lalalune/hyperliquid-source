@@ -34,7 +34,7 @@ Full-scope acceptance reviewed on **2026-12-17**.
 
 Accepted full-scope gates: **70/92**.
 
-**381 active Rust implementation areas · 380 top-level Cargo manifests · 11866 #115 research work items.**
+**381 active Rust implementation areas · 380 top-level Cargo manifests · 11867 #115 research work items.**
 
 These inventory counts describe available work, not completed components.
 
@@ -48,18 +48,18 @@ These inventory counts describe available work, not completed components.
 | Components fully built | 23/23 | 100.00% |
 | Components with full behavioral validation | 23/23 | 100.00% |
 | Components with full code/data identity | 1/23 | 4.35% |
-| Target .text bytes compared | 67,001,890/83,719,936 | 80.03099% |
-| Target .text bytes raw-equal | 64,242,714/83,719,936 | 76.73526% |
-| Target .text bytes relocation-qualified | 66,919,592/83,719,936 | 79.93268% |
+| Target .text bytes compared | 67,054,489/83,719,936 | 80.09381% |
+| Target .text bytes raw-equal | 64,291,139/83,719,936 | 76.79311% |
+| Target .text bytes relocation-qualified | 66,972,191/83,719,936 | 79.99551% |
 | Non-.text file-backed bytes compared | 6,441,669/22,176,096 | 29.04780% |
 | Non-.text file-backed bytes raw-equal | 6,441,669/22,176,096 | 29.04780% |
-| Whole-ELF bytes compared | 73,443,559/105,896,032 | 69.35440% |
-| Whole-ELF bytes raw-equal | 70,684,383/105,896,032 | 66.74885% |
+| Whole-ELF bytes compared | 73,496,158/105,896,032 | 69.40407% |
+| Whole-ELF bytes raw-equal | 70,732,808/105,896,032 | 66.79458% |
 | First-party .text bytes compared | 18,797,697/83,719,936 | 22.45307% |
-| Indexed unwind starts with a comparison window at the same address | 125,437/135,313 | 92.70137% |
+| Indexed unwind starts with a comparison window at the same address | 125,449/135,313 | 92.71023% |
 | Component work areas with registered Rust paths | 23/23 | 100.00% |
 | Active `src/` Rust areas registered in `components.json` | 378/381 | 99.21% |
-| Research work items with top-level `MANIFEST.sha256`/`manifest.sha256` | 11,737/11,866 | 98.91% |
+| Research work items with top-level `MANIFEST.sha256`/`manifest.sha256` | 11,738/11,867 | 98.91% |
 | Tracked research questions with reviewed evidence | 4/5 | 80.00% |
 
 Gate percentages require acceptance of the full component scope.
@@ -85,7 +85,7 @@ reconstruction. Published artifacts and bitcode alone do not prove a source buil
 | node115 | rust-core | 6,930,132/7,128,123 (97.22%) | 9,820/19,638 (50.01%) | 19,626/19,638 (99.94%) |
 | node115 | rust-std | 507,901/527,910 (96.21%) | 610/1,278 (47.73%) | 1,275/1,278 (99.77%) |
 | node115 | socket2 | 454/454 (100.00%) | 2/2 (100.00%) | 2/2 (100.00%) |
-| node115 | vendored-crates | 25,495,277/26,832,591 (95.02%) | 36,548/59,490 (61.44%) | 59,372/59,490 (99.80%) |
+| node115 | vendored-crates | 25,543,702/26,885,190 (95.01%) | 36,548/59,502 (61.42%) | 59,384/59,502 (99.80%) |
 | node115 | zstandard | 2,418/2,418 (100.00%) | 2/2 (100.00%) | 2/2 (100.00%) |
 
 ### Unmatched candidates with different extents
@@ -149,11 +149,11 @@ Both complete source and target extents are authenticated. These candidates have
 
 ## Full target coverage
 
-Compared .text: 67,001,890/83,719,936 bytes (80.03099%). Raw-equal positions: 64,242,714/83,719,936 (76.73526%). Whole ELF reproduced: no.
+Compared .text: 67,054,489/83,719,936 bytes (80.09381%). Raw-equal positions: 64,291,139/83,719,936 (76.79311%). Whole ELF reproduced: no.
 
 Compared non-.text file-backed data: 6,441,669/22,176,096 bytes (29.04780%). Raw-equal positions: 6,441,669/22,176,096 (29.04780%).
 
-Of 135,313 node #115 unwind-index entries, 125,437 start at the address of a compared code window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 19 compared code windows that start elsewhere; their 63,607 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
+Of 135,313 node #115 unwind-index entries, 125,449 start at the address of a compared code window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 19 compared code windows that start elsewhere; their 63,607 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
 | Whole ELF bytes | .text bytes | Other executable bytes | Allocated data/metadata bytes | Zero-fill bytes |
 | ---: | ---: | ---: | ---: | ---: |
@@ -102581,6 +102581,18 @@ Of 135,313 node #115 unwind-index entries, 125,437 start at the address of a com
 | [CancelByCloid cancels, pretty JSON collect_seq](../research/work-items/RE-005-i3912-pretty-cancel-sequence/census.json) | `0x4607a90..0x4608128` | vendored serde_json 1.0.154 rebuild, rustc 1.95.0 ThinLTO | 1,560/1,688 (92.42%) |
 | [OutcomeDeployOperation setSubDeployers, pretty JSON collect_seq](../research/work-items/RE-005-i3912-pretty-sub-deployers/census.json) | `0x4623ab0..0x4624220` | vendored serde_json 1.0.154 rebuild, rustc 1.95.0 ThinLTO | 1,753/1,904 (92.07%) |
 | [AgentSendAsset nonce, pretty JSON field](../research/work-items/RE-005-i3912-pretty-nonce/census.json) | `0x4718d40..0x4718e01` | vendored serde_json 1.0.154 rebuild, rustc 1.95.0 ThinLTO | 161/193 (83.42%) |
+| [Decoder of NetChildVaultPositionsAction (_ZN106_$LT$serde..private..de..content..ContentDeserializer$LT$E$GT$$u20$as$u20$serde_core..de..Deserializer$GT$18deserialize_struct)](../research/work-items/RE-005-i3912-buffered-actions/comparison.json) | `0x39fa4c0..0x39fba6b` | published-crate rebuild | 5,171/5,547 (93.22%) |
+| [Decoder of NetChildVaultPositionsAction (_ZN106_$LT$serde..private..de..content..ContentDeserializer$LT$E$GT$$u20$as$u20$serde_core..de..Deserializer$GT$18deserialize_struct)](../research/work-items/RE-005-i3912-buffered-actions/comparison.json) | `0x3a3e650..0x3a3f8e0` | published-crate rebuild | 4,404/4,752 (92.68%) |
+| [Decoder of OutcomeDeployAction (_ZN106_$LT$serde..private..de..content..ContentDeserializer$LT$E$GT$$u20$as$u20$serde_core..de..Deserializer$GT$18deserialize_struct)](../research/work-items/RE-005-i3912-buffered-actions/comparison.json) | `0x39f6d70..0x39f7ad0` | published-crate rebuild | 3,171/3,424 (92.61%) |
+| [Decoder of SubAccountSpotTransferAction (_ZN106_$LT$serde..private..de..content..ContentDeserializer$LT$E$GT$$u20$as$u20$serde_core..de..Deserializer$GT$18deserialize_struct)](../research/work-items/RE-005-i3912-buffered-actions/comparison.json) | `0x39d4d90..0x39d5fc7` | published-crate rebuild | 4,269/4,663 (91.55%) |
+| [Decoder of ApproveBuilderFeeAction (_ZN106_$LT$serde..private..de..content..ContentDeserializer$LT$E$GT$$u20$as$u20$serde_core..de..Deserializer$GT$18deserialize_struct)](../research/work-items/RE-005-i3912-buffered-actions/comparison.json) | `0x3a33170..0x3a346c1` | published-crate rebuild | 5,015/5,457 (91.90%) |
+| [Decoder of UsdClassTransferAction (_ZN106_$LT$serde..private..de..content..ContentDeserializer$LT$E$GT$$u20$as$u20$serde_core..de..Deserializer$GT$18deserialize_struct)](../research/work-items/RE-005-i3912-buffered-actions/comparison.json) | `0x39bc110..0x39bd508` | published-crate rebuild | 4,661/5,112 (91.18%) |
+| [Decoder of ValidatorL1VoteAction (_ZN107_$LT$serde..private..de..content..VariantDeserializer$LT$E$GT$$u20$as$u20$serde_core..de..VariantAccess$GT$14struct_variant)](../research/work-items/RE-005-i3912-buffered-actions/comparison.json) | `0x3ad4580..0x3ad5be5` | published-crate rebuild | 5,264/5,733 (91.82%) |
+| [Decoder of ValidatorL1VoteAction (_ZN107_$LT$serde..private..de..content..VariantDeserializer$LT$E$GT$$u20$as$u20$serde_core..de..VariantAccess$GT$14struct_variant)](../research/work-items/RE-005-i3912-buffered-actions/comparison.json) | `0x3b0fdf0..0x3b10f03` | published-crate rebuild | 3,992/4,371 (91.33%) |
+| [Decoder of Hip3DeployAction (_ZN107_$LT$serde..private..de..content..VariantDeserializer$LT$E$GT$$u20$as$u20$serde_core..de..VariantAccess$GT$14struct_variant)](../research/work-items/RE-005-i3912-buffered-actions/comparison.json) | `0x3afa1f0..0x3afb0a2` | published-crate rebuild | 3,488/3,762 (92.72%) |
+| [Decoder of Hip3DeployAction (_ZN107_$LT$serde..private..de..content..VariantDeserializer$LT$E$GT$$u20$as$u20$serde_core..de..VariantAccess$GT$14struct_variant)](../research/work-items/RE-005-i3912-buffered-actions/comparison.json) | `0x3ae7b80..0x3ae8973` | published-crate rebuild | 3,302/3,571 (92.47%) |
+| [Decoder of Hip3DeployAction (_ZN107_$LT$serde..private..de..content..VariantDeserializer$LT$E$GT$$u20$as$u20$serde_core..de..VariantAccess$GT$14struct_variant)](../research/work-items/RE-005-i3912-buffered-actions/comparison.json) | `0x3b26140..0x3b26d95` | published-crate rebuild | 2,900/3,157 (91.86%) |
+| [Decoder of Hip3DeployAction (_ZN107_$LT$serde..private..de..content..VariantDeserializer$LT$E$GT$$u20$as$u20$serde_core..de..VariantAccess$GT$14struct_variant)](../research/work-items/RE-005-i3912-buffered-actions/comparison.json) | `0x3b041c0..0x3b04daa` | published-crate rebuild | 2,788/3,050 (91.41%) |
 | [l1/qtys 256-bit unsigned subtraction with borrow (0x2ccdd80)](../research/work-items/RE-001-node115-first-party-byte-census/census.json) | `0x2ccdd80..0x2ccddb1` | first-party clean-room rebuild | 49/49 (100.00%) |
 | [l1/qtys 256-bit unsigned subtraction with borrow (0x43be060)](../research/work-items/RE-001-node115-first-party-byte-census/census.json) | `0x43be060..0x43be091` | first-party clean-room rebuild | 49/49 (100.00%) |
 | [l1/qtys 256-bit unsigned subtraction with borrow (0x564c830)](../research/work-items/RE-001-node115-first-party-byte-census/census.json) | `0x564c830..0x564c861` | first-party clean-room rebuild | 49/49 (100.00%) |
