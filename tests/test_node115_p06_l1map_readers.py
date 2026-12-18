@@ -29,7 +29,7 @@ class TestP06L1MapReaders(unittest.TestCase):
     def test_first_party_credit_is_only_for_the_map_reader(self):
         doc = json.loads((PKT / "census.json").read_text(encoding="utf-8"))
         for w in doc["windows"]:
-            reader = "::l1::Rows<" in w["symbol"] and ">::visit_" in w["symbol"] and not w["symbol"].startswith("core::")
+            reader = w["symbol"].startswith("<p06rows::l1::Rows<")  # symbols are stored cut to 400 characters
             self.assertEqual(w["dependency"] is None, reader, w["symbol"])
 
 

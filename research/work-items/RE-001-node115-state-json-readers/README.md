@@ -6,7 +6,7 @@ The `serde_json` string-reader copies of state record decoders. The library is
 the one of `RE-008-alt-spot-evm-outcome` with its entry point switched to
 `serde_json::from_str`, plus the changes listed below.
 
-#H Observations
+## Observations
 
 | Function | Bytes | Raw-equal | Reader | Component |
 |---|---:|---:|---|---|
@@ -19,7 +19,7 @@ the one of `RE-008-alt-spot-evm-outcome` with its entry point switched to
 | 0x1d98190 | 246 | 228 | drop of `Result<SetUsdcEvmContract, serde_json::Error>` | foundation (rust-core) |
 | 0x1da5530 | 172 | 133 | drop of `Result<(Question, QuestionSpec), serde_json::Error>` | foundation (rust-core) |
 
-Every byte outside the recorded relocation fields is equal, 27,683 bytes in 8
+For the first 8 targets (table above), every byte outside the recorded relocation fields is equal, 27,683 bytes in 8
 complete unwind ranges. The relocation fields are not filled in: the count of
 raw-equal bytes is what the unlinked object happens to share with the target.
 
@@ -36,19 +36,43 @@ raw-equal bytes is what the unlinked object happens to share with the target.
   0x1da1fe0 and 0x1da5530. The two changes were tested together, not one at a
   time.
 
-#H Inferences and limits
+## Inferences and limits
 
 * Type and field names are the serde names in #115. The Rust paths, and the
   payload types named in the drop labels, are the harness's own. Other types of
   the same layout give the same drop code.
 * Call targets are checked to be function starts, constants by content and
   jump tables by arm. Which function each call reaches is not checked.
-* Other functions matched by the same build belong to other work lists and are
-  not registered here. Near misses (for example `Level` 6,281 against 6,283
+* 2026-12-17 (#3906): the target list now holds the unregistered functions the
+  same build reproduces, 28 windows and 53,650 bytes (49,451 raw-equal), the 8
+  above included. Harness and lock file are unchanged; `offline.log` lists every
+  window. The 20 added windows (25,967 bytes): readers oracle_hip3::OraclePx 0x1eb9d50 (assets), ValueState<_, _, _> 0x1eed360 (foundation), spot_evm::SendToEvmData 0x1f33910 (bridge), CValidatorStakes 0x1f97ac0 (staking), trackers::VaultRelationship 0x2863220 (vaults), trackers::VaultRelationship 0x4443c50 (vaults); and
+  14 drop glue bodies (rust-core).
+  Many drops reuse one compiled body for several #115 addresses: drop glue is
+  emitted in every codegen unit that needs it, and other types of the same
+  layout give the same code, so the harness type in a drop label is a stand-in.
+  Relocation fields are not filled in. Left out (see `offline.log`): extents
+  other packets registered first, and the two 199-byte `VaultRelationship` seeds.
+* 2026-12-17, second change (#3906): three source facts read from #115 are
+  added to `harness/l/src/lib.rs`. (1) `HashSignatureTracker.qrs` takes the
+  serde alias `quorum_l1_hashes`: its field visitor 0x2747510 maps both
+  names to field 1. (2) A JSON reader of `ValueState<Validator, CValidator,
+  Signature>`: 0x1f74a20 has the shape of the matched 0x1eaa1c0 with 104- and
+  96-byte rows, which is `(Validator, Signature)` and `(CValidator, Signature)`.
+  (3) By-value walks of `BTreeMap<Validator, Signature>` and
+  `BTreeMap<CValidator, Signature>`, because 0x1f74a20 calls
+  `IntoIter::dying_next` out of line (same rule as above). The new build
+  reproduces every earlier target and 21 more windows (13,492 bytes): readers
+  0x1f74a20 and 0x1f45980 (`ValueState<Validator, CValidator | NoVoter,
+  Signature>`, foundation) and 19 drop glue bodies of `ValueState` and
+  `HashHardQuorum` layouts (rust-core). Packet total: 49 windows, 67,142
+  bytes, 61,845 raw-equal. The `HashSignatureTracker` readers (0x1ef3000,
+  0x1f8c2f0, 9,838 bytes) are not matched by this build.
+* Near misses (for example `Level` 6,281 against 6,283
   bytes, and `AbstractionCounters` with two stack slots swapped) are not
   registered.
 
-#H Replay (Linux x86-64 host)
+## Replay (Linux x86-64 host)
 
 ```sh
 P=research/work-items/RE-001-node115-state-json-readers

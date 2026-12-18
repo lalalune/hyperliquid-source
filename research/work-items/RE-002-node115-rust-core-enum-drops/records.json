@@ -272,6 +272,307 @@
    ]
   },
   {
+   "id": "node115-rust-core-enum-drop-2abdc20",
+   "start": 44817440,
+   "end": 44817923,
+   "instance": "a struct of four L1Map-style VecDeque-or-BTreeMap fields, a 0xb0-byte value dropped out of line and a String with an optional task reference",
+   "probe_symbol": "core::ptr::drop_in_place<app::tb::T2abdc20>",
+   "same_code": [
+    "core::ptr::drop_in_place<app::tb::T2abdc20>",
+    "core::ptr::drop_in_place<app::tb::T2ca1990>",
+    "core::ptr::drop_in_place<app::tb::T2dff5c0>"
+   ],
+   "symbol": "_ZN4core3ptr38drop_in_place$LT$app..tb..T2abdc20$GT$17hf32f57d0ed132250E",
+   "source_offset": 548,
+   "source_body_sha256": "1db217020218724f22a9c962877a6f14e7324d456475c18ae772856a698f22b3",
+   "relocations": [
+    {
+     "offset": 27,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 44,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 71,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 105,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 135,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 159,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 185,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 206,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 223,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 253,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 261,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 288,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 349,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 396,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 413,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 425,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 437,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 445,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 465,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 473,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 479,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    }
+   ],
+   "resolution": [
+    {
+     "offset": 27,
+     "outcome": "stand-in",
+     "detail": "stand-in n115_247bf30; destination 0x247bf30 is that address",
+     "symbol": "n115_247bf30",
+     "field_target": 38256432,
+     "named": 38256432
+    },
+    {
+     "offset": 44,
+     "outcome": "stand-in",
+     "detail": "stand-in n115_24fa3b0; destination 0x24fa3b0 is that address",
+     "symbol": "n115_24fa3b0",
+     "field_target": 38773680,
+     "named": 38773680
+    },
+    {
+     "offset": 71,
+     "outcome": "equal",
+     "detail": "allocator _rjem_sdallocx",
+     "symbol": "_rjem_sdallocx",
+     "field_target": 105772192
+    },
+    {
+     "offset": 105,
+     "outcome": "stand-in",
+     "detail": "stand-in n115_2470ac0; destination 0x2470ac0 is that address",
+     "symbol": "n115_2470ac0",
+     "field_target": 38210240,
+     "named": 38210240
+    },
+    {
+     "offset": 135,
+     "outcome": "equal",
+     "detail": "allocator _rjem_sdallocx",
+     "symbol": "_rjem_sdallocx",
+     "field_target": 105772192
+    },
+    {
+     "offset": 159,
+     "outcome": "stand-in",
+     "detail": "stand-in n115_247c450; destination 0x247c450 is that address",
+     "symbol": "n115_247c450",
+     "field_target": 38257744,
+     "named": 38257744
+    },
+    {
+     "offset": 185,
+     "outcome": "equal",
+     "detail": "allocator _rjem_sdallocx",
+     "symbol": "_rjem_sdallocx",
+     "field_target": 105772192
+    },
+    {
+     "offset": 206,
+     "outcome": "stand-in",
+     "detail": "stand-in n115_2470560; destination 0x2470560 is that address",
+     "symbol": "n115_2470560",
+     "field_target": 38208864,
+     "named": 38208864
+    },
+    {
+     "offset": 223,
+     "outcome": "stand-in",
+     "detail": "stand-in n115_2501180; destination 0x2501180 is that address",
+     "symbol": "n115_2501180",
+     "field_target": 38801792,
+     "named": 38801792
+    },
+    {
+     "offset": 253,
+     "outcome": "equal",
+     "detail": "allocator _rjem_sdallocx",
+     "symbol": "_rjem_sdallocx",
+     "field_target": 105772192
+    },
+    {
+     "offset": 261,
+     "outcome": "stand-in",
+     "detail": "stand-in n115_2ab4880; destination 0x2ab4880 is that address",
+     "symbol": "n115_2ab4880",
+     "field_target": 44779648,
+     "named": 44779648
+    },
+    {
+     "offset": 288,
+     "outcome": "equal",
+     "detail": "allocator _rjem_sdallocx",
+     "symbol": "_rjem_sdallocx",
+     "field_target": 105772192
+    },
+    {
+     "offset": 349,
+     "outcome": "equal",
+     "detail": "allocator _rjem_sdallocx",
+     "symbol": "_rjem_sdallocx",
+     "field_target": 105772192
+    },
+    {
+     "offset": 396,
+     "outcome": "equal",
+     "detail": "allocator _rjem_sdallocx",
+     "symbol": "_rjem_sdallocx",
+     "field_target": 105772192
+    },
+    {
+     "offset": 413,
+     "outcome": "equal",
+     "detail": "callee core::ptr::drop_in_place<app::F2>",
+     "symbol": "",
+     "field_target": 44702432
+    },
+    {
+     "offset": 425,
+     "outcome": "equal",
+     "detail": "callee core::ptr::drop_in_place<app::F3>",
+     "symbol": "",
+     "field_target": 44694064
+    },
+    {
+     "offset": 437,
+     "outcome": "registered",
+     "detail": "callee F4>; destination 0x2a9c660 is registered window node115-dequemap-variant-2a9c660; the probe's own callee compiles to a different body: callee core::ptr::drop_in_place<app::F4>: length 108 vs 115",
+     "symbol": "",
+     "field_target": 44680800,
+     "window": "node115-dequemap-variant-2a9c660"
+    },
+    {
+     "offset": 445,
+     "outcome": "stand-in",
+     "detail": "stand-in n115_2ab4880; destination 0x2ab4880 is that address",
+     "symbol": "n115_2ab4880",
+     "field_target": 44779648,
+     "named": 44779648
+    },
+    {
+     "offset": 465,
+     "outcome": "equal",
+     "detail": "callee core::ptr::drop_in_place<app::R2a9dea0>",
+     "symbol": "",
+     "field_target": 44687008
+    },
+    {
+     "offset": 473,
+     "outcome": "equal",
+     "detail": "plt _Unwind_Resume",
+     "symbol": "_Unwind_Resume",
+     "field_target": 104794704
+    },
+    {
+     "offset": 479,
+     "outcome": "equal",
+     "detail": "callee _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+     "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+     "field_target": 105772224
+    }
+   ]
+  },
+  {
    "id": "node115-rust-core-enum-drop-2c84510",
    "start": 46679312,
    "end": 46679476,
@@ -533,6 +834,608 @@
     },
     {
      "offset": 149,
+     "outcome": "equal",
+     "detail": "callee _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+     "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+     "field_target": 105772224
+    }
+   ]
+  },
+  {
+   "id": "node115-rust-core-enum-drop-2ca1990",
+   "start": 46799248,
+   "end": 46799731,
+   "instance": "a struct of four L1Map-style VecDeque-or-BTreeMap fields, a 0xb0-byte value dropped out of line and a String with an optional task reference",
+   "probe_symbol": "core::ptr::drop_in_place<app::tb::T2abdc20>",
+   "same_code": [
+    "core::ptr::drop_in_place<app::tb::T2abdc20>",
+    "core::ptr::drop_in_place<app::tb::T2ca1990>",
+    "core::ptr::drop_in_place<app::tb::T2dff5c0>"
+   ],
+   "symbol": "_ZN4core3ptr38drop_in_place$LT$app..tb..T2abdc20$GT$17hf32f57d0ed132250E",
+   "source_offset": 548,
+   "source_body_sha256": "1db217020218724f22a9c962877a6f14e7324d456475c18ae772856a698f22b3",
+   "relocations": [
+    {
+     "offset": 27,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 44,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 71,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 105,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 135,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 159,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 185,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 206,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 223,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 253,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 261,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 288,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 349,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 396,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 413,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 425,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 437,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 445,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 465,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 473,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 479,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    }
+   ],
+   "resolution": [
+    {
+     "offset": 27,
+     "outcome": "stand-in",
+     "detail": "stand-in n115_247bf30; destination 0x247bf30 is that address",
+     "symbol": "n115_247bf30",
+     "field_target": 38256432,
+     "named": 38256432
+    },
+    {
+     "offset": 44,
+     "outcome": "stand-in",
+     "detail": "stand-in n115_24fa3b0; destination 0x24fa3b0 is that address",
+     "symbol": "n115_24fa3b0",
+     "field_target": 38773680,
+     "named": 38773680
+    },
+    {
+     "offset": 71,
+     "outcome": "equal",
+     "detail": "allocator _rjem_sdallocx",
+     "symbol": "_rjem_sdallocx",
+     "field_target": 105772192
+    },
+    {
+     "offset": 105,
+     "outcome": "stand-in",
+     "detail": "stand-in n115_2470ac0; destination 0x2470ac0 is that address",
+     "symbol": "n115_2470ac0",
+     "field_target": 38210240,
+     "named": 38210240
+    },
+    {
+     "offset": 135,
+     "outcome": "equal",
+     "detail": "allocator _rjem_sdallocx",
+     "symbol": "_rjem_sdallocx",
+     "field_target": 105772192
+    },
+    {
+     "offset": 159,
+     "outcome": "stand-in",
+     "detail": "stand-in n115_247c450; destination 0x247c450 is that address",
+     "symbol": "n115_247c450",
+     "field_target": 38257744,
+     "named": 38257744
+    },
+    {
+     "offset": 185,
+     "outcome": "equal",
+     "detail": "allocator _rjem_sdallocx",
+     "symbol": "_rjem_sdallocx",
+     "field_target": 105772192
+    },
+    {
+     "offset": 206,
+     "outcome": "stand-in",
+     "detail": "stand-in n115_2470560; destination 0x2470560 is that address",
+     "symbol": "n115_2470560",
+     "field_target": 38208864,
+     "named": 38208864
+    },
+    {
+     "offset": 223,
+     "outcome": "stand-in",
+     "detail": "stand-in n115_2501180; destination 0x2501180 is that address",
+     "symbol": "n115_2501180",
+     "field_target": 38801792,
+     "named": 38801792
+    },
+    {
+     "offset": 253,
+     "outcome": "equal",
+     "detail": "allocator _rjem_sdallocx",
+     "symbol": "_rjem_sdallocx",
+     "field_target": 105772192
+    },
+    {
+     "offset": 261,
+     "outcome": "stand-in",
+     "detail": "stand-in n115_2ab4880; destination 0x2c9a120 is another function (window node115-fp-re008-nested-future-drop-2c9a120)",
+     "symbol": "n115_2ab4880",
+     "field_target": 46768416,
+     "named": 44779648
+    },
+    {
+     "offset": 288,
+     "outcome": "equal",
+     "detail": "allocator _rjem_sdallocx",
+     "symbol": "_rjem_sdallocx",
+     "field_target": 105772192
+    },
+    {
+     "offset": 349,
+     "outcome": "equal",
+     "detail": "allocator _rjem_sdallocx",
+     "symbol": "_rjem_sdallocx",
+     "field_target": 105772192
+    },
+    {
+     "offset": 396,
+     "outcome": "equal",
+     "detail": "allocator _rjem_sdallocx",
+     "symbol": "_rjem_sdallocx",
+     "field_target": 105772192
+    },
+    {
+     "offset": 413,
+     "outcome": "equal",
+     "detail": "callee core::ptr::drop_in_place<app::F2>",
+     "symbol": "",
+     "field_target": 46717824
+    },
+    {
+     "offset": 425,
+     "outcome": "equal",
+     "detail": "callee core::ptr::drop_in_place<app::F3>",
+     "symbol": "",
+     "field_target": 46713552
+    },
+    {
+     "offset": 437,
+     "outcome": "registered",
+     "detail": "callee F4>; destination 0x2c895c0 is registered window node115-dequemap-variant-2c895c0; the probe's own callee compiles to a different body: callee core::ptr::drop_in_place<app::F4>: length 108 vs 115",
+     "symbol": "",
+     "field_target": 46699968,
+     "window": "node115-dequemap-variant-2c895c0"
+    },
+    {
+     "offset": 445,
+     "outcome": "stand-in",
+     "detail": "stand-in n115_2ab4880; destination 0x2c9a120 is another function (window node115-fp-re008-nested-future-drop-2c9a120)",
+     "symbol": "n115_2ab4880",
+     "field_target": 46768416,
+     "named": 44779648
+    },
+    {
+     "offset": 465,
+     "outcome": "equal",
+     "detail": "callee core::ptr::drop_in_place<app::R2a9dea0>",
+     "symbol": "",
+     "field_target": 46706848
+    },
+    {
+     "offset": 473,
+     "outcome": "equal",
+     "detail": "plt _Unwind_Resume",
+     "symbol": "_Unwind_Resume",
+     "field_target": 104794704
+    },
+    {
+     "offset": 479,
+     "outcome": "equal",
+     "detail": "callee _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+     "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+     "field_target": 105772224
+    }
+   ]
+  },
+  {
+   "id": "node115-rust-core-enum-drop-2dff5c0",
+   "start": 48231872,
+   "end": 48232355,
+   "instance": "a struct of four L1Map-style VecDeque-or-BTreeMap fields, a 0xb0-byte value dropped out of line and a String with an optional task reference",
+   "probe_symbol": "core::ptr::drop_in_place<app::tb::T2abdc20>",
+   "same_code": [
+    "core::ptr::drop_in_place<app::tb::T2abdc20>",
+    "core::ptr::drop_in_place<app::tb::T2ca1990>",
+    "core::ptr::drop_in_place<app::tb::T2dff5c0>"
+   ],
+   "symbol": "_ZN4core3ptr38drop_in_place$LT$app..tb..T2abdc20$GT$17hf32f57d0ed132250E",
+   "source_offset": 548,
+   "source_body_sha256": "1db217020218724f22a9c962877a6f14e7324d456475c18ae772856a698f22b3",
+   "relocations": [
+    {
+     "offset": 27,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 44,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 71,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 105,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 135,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 159,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 185,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 206,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 223,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 253,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 261,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 288,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 349,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 396,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 413,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 425,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 437,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 445,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 465,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 473,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 479,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    }
+   ],
+   "resolution": [
+    {
+     "offset": 27,
+     "outcome": "stand-in",
+     "detail": "stand-in n115_247bf30; destination 0x247bf30 is that address",
+     "symbol": "n115_247bf30",
+     "field_target": 38256432,
+     "named": 38256432
+    },
+    {
+     "offset": 44,
+     "outcome": "stand-in",
+     "detail": "stand-in n115_24fa3b0; destination 0x24fa3b0 is that address",
+     "symbol": "n115_24fa3b0",
+     "field_target": 38773680,
+     "named": 38773680
+    },
+    {
+     "offset": 71,
+     "outcome": "equal",
+     "detail": "allocator _rjem_sdallocx",
+     "symbol": "_rjem_sdallocx",
+     "field_target": 105772192
+    },
+    {
+     "offset": 105,
+     "outcome": "stand-in",
+     "detail": "stand-in n115_2470ac0; destination 0x2470ac0 is that address",
+     "symbol": "n115_2470ac0",
+     "field_target": 38210240,
+     "named": 38210240
+    },
+    {
+     "offset": 135,
+     "outcome": "equal",
+     "detail": "allocator _rjem_sdallocx",
+     "symbol": "_rjem_sdallocx",
+     "field_target": 105772192
+    },
+    {
+     "offset": 159,
+     "outcome": "stand-in",
+     "detail": "stand-in n115_247c450; destination 0x247c450 is that address",
+     "symbol": "n115_247c450",
+     "field_target": 38257744,
+     "named": 38257744
+    },
+    {
+     "offset": 185,
+     "outcome": "equal",
+     "detail": "allocator _rjem_sdallocx",
+     "symbol": "_rjem_sdallocx",
+     "field_target": 105772192
+    },
+    {
+     "offset": 206,
+     "outcome": "stand-in",
+     "detail": "stand-in n115_2470560; destination 0x2470560 is that address",
+     "symbol": "n115_2470560",
+     "field_target": 38208864,
+     "named": 38208864
+    },
+    {
+     "offset": 223,
+     "outcome": "stand-in",
+     "detail": "stand-in n115_2501180; destination 0x2501180 is that address",
+     "symbol": "n115_2501180",
+     "field_target": 38801792,
+     "named": 38801792
+    },
+    {
+     "offset": 253,
+     "outcome": "equal",
+     "detail": "allocator _rjem_sdallocx",
+     "symbol": "_rjem_sdallocx",
+     "field_target": 105772192
+    },
+    {
+     "offset": 261,
+     "outcome": "stand-in",
+     "detail": "stand-in n115_2ab4880; destination 0x2df9c40 is another function (window node115-fp-re008-nested-future-drop-2df9c40)",
+     "symbol": "n115_2ab4880",
+     "field_target": 48208960,
+     "named": 44779648
+    },
+    {
+     "offset": 288,
+     "outcome": "equal",
+     "detail": "allocator _rjem_sdallocx",
+     "symbol": "_rjem_sdallocx",
+     "field_target": 105772192
+    },
+    {
+     "offset": 349,
+     "outcome": "equal",
+     "detail": "allocator _rjem_sdallocx",
+     "symbol": "_rjem_sdallocx",
+     "field_target": 105772192
+    },
+    {
+     "offset": 396,
+     "outcome": "equal",
+     "detail": "allocator _rjem_sdallocx",
+     "symbol": "_rjem_sdallocx",
+     "field_target": 105772192
+    },
+    {
+     "offset": 413,
+     "outcome": "equal",
+     "detail": "callee core::ptr::drop_in_place<app::F2>",
+     "symbol": "",
+     "field_target": 48113168
+    },
+    {
+     "offset": 425,
+     "outcome": "equal",
+     "detail": "callee core::ptr::drop_in_place<app::F3>",
+     "symbol": "",
+     "field_target": 48104464
+    },
+    {
+     "offset": 437,
+     "outcome": "registered",
+     "detail": "callee F4>; destination 0x2ddcb80 is registered window node115-dequemap-variant-2ddcb80; the probe's own callee compiles to a different body: callee core::ptr::drop_in_place<app::F4>: length 108 vs 115",
+     "symbol": "",
+     "field_target": 48089984,
+     "window": "node115-dequemap-variant-2ddcb80"
+    },
+    {
+     "offset": 445,
+     "outcome": "stand-in",
+     "detail": "stand-in n115_2ab4880; destination 0x2df9c40 is another function (window node115-fp-re008-nested-future-drop-2df9c40)",
+     "symbol": "n115_2ab4880",
+     "field_target": 48208960,
+     "named": 44779648
+    },
+    {
+     "offset": 465,
+     "outcome": "equal",
+     "detail": "callee core::ptr::drop_in_place<app::R2a9dea0>",
+     "symbol": "",
+     "field_target": 48097792
+    },
+    {
+     "offset": 473,
+     "outcome": "equal",
+     "detail": "plt _Unwind_Resume",
+     "symbol": "_Unwind_Resume",
+     "field_target": 104794704
+    },
+    {
+     "offset": 479,
      "outcome": "equal",
      "detail": "callee _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
      "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",

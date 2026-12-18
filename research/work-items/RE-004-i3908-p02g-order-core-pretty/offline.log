@@ -1,0 +1,356 @@
+$ python3 census.py --verify --rebuild
+0x449b200  1118 B raw-equal  1000 relocations  32 orderbook: orderbook trading state: OrderCore<M>::serialize, serde_json PrettyFormatter (keys t S r R d c b s l; S is Option<Sz>); M = PerpMarket or SpotMarket (one compiled body serves both)
+0x449b660  1118 B raw-equal  1000 relocations  32 orderbook: orderbook trading state: OrderCore<M>::serialize, serde_json PrettyFormatter (keys t S r R d c b s l; S is Option<Sz>); M = PerpMarket or SpotMarket (one compiled body serves both)
+0x449ca10   748 B raw-equal   670 relocations  20 orderbook: orderbook trading state: TriggerOrder<M>::serialize, serde_json PrettyFormatter (keys c t); M = PerpMarket or SpotMarket (one compiled body serves both)
+0x449d400   748 B raw-equal   670 relocations  20 orderbook: orderbook trading state: TriggerOrder<M>::serialize, serde_json PrettyFormatter (keys c t); M = PerpMarket or SpotMarket (one compiled body serves both)
+0x5196200  1118 B raw-equal   996 relocations  32 orderbook: orderbook trading state: OrderCore<M>::serialize, serde_json PrettyFormatter (keys t S r R d c b s l; S is Option<Sz>); M = PerpMarket or SpotMarket (one compiled body serves both)
+0x5196660  1118 B raw-equal   996 relocations  32 orderbook: orderbook trading state: OrderCore<M>::serialize, serde_json PrettyFormatter (keys t S r R d c b s l; S is Option<Sz>); M = PerpMarket or SpotMarket (one compiled body serves both)
+0x5a1f310   852 B raw-equal   757 relocations  26 orderbook: orderbook trading state: TrailingStopOrder<M>::serialize, serde_json PrettyFormatter (keys a b c r); M = PerpMarket or SpotMarket (one compiled body serves both)
+0x5a1fda0   852 B raw-equal   757 relocations  26 orderbook: orderbook trading state: TrailingStopOrder<M>::serialize, serde_json PrettyFormatter (keys a b c r); M = PerpMarket or SpotMarket (one compiled body serves both)
+0x5a23e00   748 B raw-equal   675 relocations  20 orderbook: orderbook trading state: TriggerOrder<M>::serialize, serde_json PrettyFormatter (keys c t); M = PerpMarket or SpotMarket (one compiled body serves both)
+0x5a24b40   748 B raw-equal   676 relocations  20 orderbook: orderbook trading state: TriggerOrder<M>::serialize, serde_json PrettyFormatter (keys c t); M = PerpMarket or SpotMarket (one compiled body serves both)
+functions 10, bytes 9168, raw-equal 8197, differences outside relocation fields 0
+0x449b200 literal check: literals; erde_core..ser..Serialize$u20$for$u20$trading_state_encoders..book..OrderCore$LT$M$GT$$GT$9serialize
+0x449b660 literal check: literals; erde_core..ser..Serialize$u20$for$u20$trading_state_encoders..book..OrderCore$LT$M$GT$$GT$9serialize
+0x5196200 literal check: literals; erde_core..ser..Serialize$u20$for$u20$trading_state_encoders..book..OrderCore$LT$M$GT$$GT$9serialize
+0x5196660 literal check: literals; erde_core..ser..Serialize$u20$for$u20$trading_state_encoders..book..OrderCore$LT$M$GT$$GT$9serialize
+0x449ca10 literal check: literals; e_core..ser..Serialize$u20$for$u20$trading_state_encoders..book..TriggerOrder$LT$M$GT$$GT$9serialize
+0x449d400 literal check: literals; e_core..ser..Serialize$u20$for$u20$trading_state_encoders..book..TriggerOrder$LT$M$GT$$GT$9serialize
+0x5a23e00 literal check: literals; e_core..ser..Serialize$u20$for$u20$trading_state_encoders..book..TriggerOrder$LT$M$GT$$GT$9serialize
+0x5a24b40 literal check: literals; e_core..ser..Serialize$u20$for$u20$trading_state_encoders..book..TriggerOrder$LT$M$GT$$GT$9serialize
+0x5a1f310 literal check: literals; e..ser..Serialize$u20$for$u20$trading_state_encoders..book..TrailingStopOrder$LT$M$GT$$GT$9serialize
+0x5a1fda0 literal check: literals; e..ser..Serialize$u20$for$u20$trading_state_encoders..book..TrailingStopOrder$LT$M$GT$$GT$9serialize
+clean rebuild gives all 10 bodies
+warning: struct `MarkerWriteError` is never constructed
+   --> /home/user/w/assets-p02/src/node115-db/vendor/rmp-0.8.14/src/decode/mod.rs:173:8
+    |
+173 | struct MarkerWriteError<E: RmpReadErr>(E);
+    |        ^^^^^^^^^^^^^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: unexpected `cfg` condition value: `bench`
+   --> /home/user/w/assets-p02/src/node115-base/vendor/chrono-0.4.38/src/lib.rs:504:13
+    |
+504 | #![cfg_attr(feature = "bench", feature(test))] // lib stability features as per RFC #507
+    |             ^^^^^^^^^^^^^^^^^
+    |
+    = note: expected values for `feature` are: `__internal_bench`, `alloc`, `android-tzdata`, `arbitrary`, `clock`, `default`, `iana-time-zone`, `js-sys`, `libc`, `now`, `oldtime`, `pure-rust-locales`, `rkyv`, `rkyv-16`, `rkyv-32`, `rkyv-64`, `rkyv-validation`, `serde`, `std`, `unstable-locales`, `wasm-bindgen`, `wasmbind`, `winapi`, and `windows-targets`
+    = help: consider adding `bench` as a feature in `Cargo.toml`
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+    = note: `#[warn(unexpected_cfgs)]` on by default
+
+warning: unexpected `cfg` condition value: `mipsel`
+  --> /home/user/w/assets-p02/src/node115-risk-spot-keyed-refresh/vendor/tikv-jemallocator-0.6.0/src/lib.rs:48:5
+   |
+48 |     target_arch = "mipsel",
+   |     ^^^^^^^^^^^^^^--------
+   |                   |
+   |                   help: there is a expected value with a similar name: `"mips64"`
+   |
+   = note: expected values for `target_arch` are: `aarch64`, `amdgpu`, `arm`, `arm64ec`, `avr`, `bpf`, `csky`, `hexagon`, `loongarch32`, `loongarch64`, `m68k`, `mips`, `mips32r6`, `mips64`, `mips64r6`, `msp430`, `nvptx64`, `powerpc`, `powerpc64`, `riscv32`, `riscv64`, `s390x`, `sparc`, `sparc64`, `wasm32`, `wasm64`, `x86`, `x86_64`, and `xtensa`
+   = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+   = note: `#[warn(unexpected_cfgs)]` on by default
+
+warning: unexpected `cfg` condition value: `powerpc64le`
+  --> /home/user/w/assets-p02/src/node115-risk-spot-keyed-refresh/vendor/tikv-jemallocator-0.6.0/src/lib.rs:57:5
+   |
+57 |     target_arch = "powerpc64le",
+   |     ^^^^^^^^^^^^^^-------------
+   |                   |
+   |                   help: there is a expected value with a similar name: `"powerpc64"`
+   |
+   = note: expected values for `target_arch` are: `aarch64`, `amdgpu`, `arm`, `arm64ec`, `avr`, `bpf`, `csky`, `hexagon`, `loongarch32`, `loongarch64`, `m68k`, `mips`, `mips32r6`, `mips64`, `mips64r6`, `msp430`, `nvptx64`, `powerpc`, `powerpc64`, `riscv32`, `riscv64`, `s390x`, `sparc`, `sparc64`, `wasm32`, `wasm64`, `x86`, `x86_64`, and `xtensa`
+   = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+warning: unused import: `std::fmt`
+ --> l/src/body.rs:4:5
+  |
+4 | use std::fmt;
+  |     ^^^^^^^^
+  |
+  = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused imports: `AbstractionCounters` and `CumFunding`
+ --> l/src/book.rs:3:12
+  |
+3 | use exch::{AbstractionCounters, CloidTracker, CumFunding, Date, Position, RawVlm, ScaledVlm, SeqMap, FastSeqMap, UserBalance, UserFee...
+  |            ^^^^^^^^^^^^^^^^^^^                ^^^^^^^^^^
+
+warning: unused import: `std::num::NonZeroU64`
+ --> l/src/book.rs:5:5
+  |
+5 | use std::num::NonZeroU64;
+  |     ^^^^^^^^^^^^^^^^^^^^
+
+$ python3 census.py --operands
+0x449b200
+  +0x79 anon.f87af2b29bca35a1f410cb9fe5217411.7.llvm.1042589585699566104 | 0x7d0bd8 .rodata b'tehstruct FinishedDeposi'
+  +0x86 _ZN10serde_core3ser12SerializeMap15serialize_entry17h08c4ca4bf4a85a6fE | 0x4648c20 function of 258 B
+  +0x108 anon.f87af2b29bca35a1f410cb9fe5217411.24.llvm.1042589585699566104 | 0x7d1062 .rodata b'SstopMarketstopLimitclos'
+  +0x118 _ZN10serde_core3ser12SerializeMap15serialize_entry17h77e1afecc5b3f535E | 0x4645840 function of 348 B
+  +0x144 anon.f87af2b29bca35a1f410cb9fe5217411.25.llvm.1042589585699566104 | 0x7d0a98 .rodata b'rstruct UserAndNonceadja'
+  +0x151 _ZN10serde_core3ser12SerializeMap15serialize_entry17h2955c878c6b2cc8cE | 0x4649840 function of 291 B
+  +0x17d anon.f87af2b29bca35a1f410cb9fe5217411.58.llvm.1042589585699566104 | 0x7d1148 .rodata b'Rkkink_ratestruct Levels'
+  +0x18a _ZN88_$LT$serde_json..ser..Compound$LT$W$C$F$GT$$u20$as$u20$serde_core..ser..SerializeMap$ | 0x4713ba0 function of 520 B
+  +0x1ce _ZN22trading_state_encoders4book1_100_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$ | 0x44988a0 function of 811 B
+  +0x1fb anon.f87af2b29bca35a1f410cb9fe5217411.48.llvm.1042589585699566104 | 0x7d0ea1 .rodata b'dreduceOnlymodifyApprova'
+  +0x208 _ZN88_$LT$serde_json..ser..Compound$LT$W$C$F$GT$$u20$as$u20$serde_core..ser..SerializeMap$ | 0x4713ba0 function of 520 B
+  +0x24f _ZN22trading_state_encoders4book1_103_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$ | 0x4498c50 function of 1670 B
+  +0x27e anon.f87af2b29bca35a1f410cb9fe5217411.27.llvm.1042589585699566104 | 0x7d0c8d .rodata b'cstruct DestinationAndUs'
+  +0x28b _ZN10serde_core3ser12SerializeMap15serialize_entry17hb51cda43e6c48119E | 0x465c9a0 function of 275 B
+  +0x2b6 anon.f87af2b29bca35a1f410cb9fe5217411.32.llvm.1042589585699566104 | 0x7d0bd7 .rodata b'btehstruct FinishedDepos'
+  +0x2c3 _ZN10serde_core3ser12SerializeMap15serialize_entry17ha627e43705c89e9fE | 0x4664750 function of 234 B
+  +0x2df anon.f87af2b29bca35a1f410cb9fe5217411.28.llvm.1042589585699566104 | 0x7d082f .rodata b'sstruct Bridge2struct Hi'
+  +0x2ec _ZN88_$LT$serde_json..ser..Compound$LT$W$C$F$GT$$u20$as$u20$serde_core..ser..SerializeMap$ | 0x4713ba0 function of 520 B
+  +0x333 _ZN22trading_state_encoders4book1_91_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$t | 0x3d52960 function of 217 B
+  +0x34b anon.f87af2b29bca35a1f410cb9fe5217411.23.llvm.1042589585699566104 | 0x7d0946 .rodata b'llast_deposit_timeReth11'
+  +0x35b _ZN10serde_core3ser12SerializeMap15serialize_entry17hbbe42bd9e91f0349E | 0x464a3c0 function of 252 B
+  +0x368 _ZN91_$LT$serde_json..ser..Compound$LT$W$C$F$GT$$u20$as$u20$serde_core..ser..SerializeStru | 0x44f4f10 function of 330 B
+  +0x384 _ZN10serde_json5error5Error6syntax17h45fc4c25ac45070fE | 0x64e0b08 .got -> 0x5c54800
+  +0x3b1 _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17hec99d9ff9b1dd65bE | 0x43bd910 function of 142 B
+  +0x3cb anon.040eb412bd5eee4f27de9110505cb63d.16.llvm.9840700295523118407 | 0x7db8e6 .rodata b'internal error: entered '
+  +0x3d2 anon.040eb412bd5eee4f27de9110505cb63d.27.llvm.9840700295523118407 | 0x6493ad0 .data.rel.ro -> 0x449ad3
+  +0x3dd _RNvNtCsgEmfK2I1SDS_4core9panicking5panic | 0x64df730 .got -> 0x1680e60
+  +0x3f8 _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17hec99d9ff9b1dd65bE | 0x43bd910 function of 142 B
+  +0x41c _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17hec99d9ff9b1dd65bE | 0x43bd910 function of 142 B
+  +0x441 _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17hec99d9ff9b1dd65bE | 0x43bd910 function of 142 B
+  +0x454 anon.f87af2b29bca35a1f410cb9fe5217411.106.llvm.1042589585699566104 | 0x648cff8 .data.rel.ro -> 0x449ad3
+  +0x45a _RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow | 0x64df520 .got -> 0x1681da0
+0x449b660
+  +0x79 anon.f87af2b29bca35a1f410cb9fe5217411.7.llvm.1042589585699566104 | 0x7d0bd8 .rodata b'tehstruct FinishedDeposi'
+  +0x86 _ZN10serde_core3ser12SerializeMap15serialize_entry17h08c4ca4bf4a85a6fE | 0x4648c20 function of 258 B
+  +0x108 anon.f87af2b29bca35a1f410cb9fe5217411.24.llvm.1042589585699566104 | 0x7d1062 .rodata b'SstopMarketstopLimitclos'
+  +0x118 _ZN10serde_core3ser12SerializeMap15serialize_entry17h77e1afecc5b3f535E | 0x4645840 function of 348 B
+  +0x144 anon.f87af2b29bca35a1f410cb9fe5217411.25.llvm.1042589585699566104 | 0x7d0a98 .rodata b'rstruct UserAndNonceadja'
+  +0x151 _ZN10serde_core3ser12SerializeMap15serialize_entry17h2955c878c6b2cc8cE | 0x4649840 function of 291 B
+  +0x17d anon.f87af2b29bca35a1f410cb9fe5217411.58.llvm.1042589585699566104 | 0x7d1148 .rodata b'Rkkink_ratestruct Levels'
+  +0x18a _ZN88_$LT$serde_json..ser..Compound$LT$W$C$F$GT$$u20$as$u20$serde_core..ser..SerializeMap$ | 0x4713ba0 function of 520 B
+  +0x1ce _ZN22trading_state_encoders4book1_100_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$ | 0x44988a0 function of 811 B
+  +0x1fb anon.f87af2b29bca35a1f410cb9fe5217411.48.llvm.1042589585699566104 | 0x7d0ea1 .rodata b'dreduceOnlymodifyApprova'
+  +0x208 _ZN88_$LT$serde_json..ser..Compound$LT$W$C$F$GT$$u20$as$u20$serde_core..ser..SerializeMap$ | 0x4713ba0 function of 520 B
+  +0x24f _ZN22trading_state_encoders4book1_103_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$ | 0x4498c50 function of 1670 B
+  +0x27e anon.f87af2b29bca35a1f410cb9fe5217411.27.llvm.1042589585699566104 | 0x7d0c8d .rodata b'cstruct DestinationAndUs'
+  +0x28b _ZN10serde_core3ser12SerializeMap15serialize_entry17hb51cda43e6c48119E | 0x465c9a0 function of 275 B
+  +0x2b6 anon.f87af2b29bca35a1f410cb9fe5217411.32.llvm.1042589585699566104 | 0x7d0bd7 .rodata b'btehstruct FinishedDepos'
+  +0x2c3 _ZN10serde_core3ser12SerializeMap15serialize_entry17ha627e43705c89e9fE | 0x4664750 function of 234 B
+  +0x2df anon.f87af2b29bca35a1f410cb9fe5217411.28.llvm.1042589585699566104 | 0x7d082f .rodata b'sstruct Bridge2struct Hi'
+  +0x2ec _ZN88_$LT$serde_json..ser..Compound$LT$W$C$F$GT$$u20$as$u20$serde_core..ser..SerializeMap$ | 0x4713ba0 function of 520 B
+  +0x333 _ZN22trading_state_encoders4book1_91_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$t | 0x3d52960 function of 217 B
+  +0x34b anon.f87af2b29bca35a1f410cb9fe5217411.23.llvm.1042589585699566104 | 0x7d0946 .rodata b'llast_deposit_timeReth11'
+  +0x35b _ZN10serde_core3ser12SerializeMap15serialize_entry17hbbe42bd9e91f0349E | 0x464a3c0 function of 252 B
+  +0x368 _ZN91_$LT$serde_json..ser..Compound$LT$W$C$F$GT$$u20$as$u20$serde_core..ser..SerializeStru | 0x44f4f10 function of 330 B
+  +0x384 _ZN10serde_json5error5Error6syntax17h45fc4c25ac45070fE | 0x64e0b08 .got -> 0x5c54800
+  +0x3b1 _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17hec99d9ff9b1dd65bE | 0x43bd910 function of 142 B
+  +0x3cb anon.040eb412bd5eee4f27de9110505cb63d.16.llvm.9840700295523118407 | 0x7db8e6 .rodata b'internal error: entered '
+  +0x3d2 anon.040eb412bd5eee4f27de9110505cb63d.27.llvm.9840700295523118407 | 0x6493ad0 .data.rel.ro -> 0x449ad3
+  +0x3dd _RNvNtCsgEmfK2I1SDS_4core9panicking5panic | 0x64df730 .got -> 0x1680e60
+  +0x3f8 _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17hec99d9ff9b1dd65bE | 0x43bd910 function of 142 B
+  +0x41c _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17hec99d9ff9b1dd65bE | 0x43bd910 function of 142 B
+  +0x441 _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17hec99d9ff9b1dd65bE | 0x43bd910 function of 142 B
+  +0x454 anon.f87af2b29bca35a1f410cb9fe5217411.106.llvm.1042589585699566104 | 0x648cff8 .data.rel.ro -> 0x449ad3
+  +0x45a _RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow | 0x64df520 .got -> 0x1681da0
+0x449ca10
+  +0x58 anon.f87af2b29bca35a1f410cb9fe5217411.27.llvm.1042589585699566104 | 0x7d0c8d .rodata b'cstruct DestinationAndUs'
+  +0x67 _ZN88_$LT$serde_json..ser..Compound$LT$W$C$F$GT$$u20$as$u20$serde_core..ser..SerializeMap$ | 0x4713ba0 function of 520 B
+  +0xab _ZN22trading_state_encoders4book1_105_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$ | 0x449b660 function of 1118 B
+  +0xc0 anon.f87af2b29bca35a1f410cb9fe5217411.7.llvm.1042589585699566104 | 0x7d0bd8 .rodata b'tehstruct FinishedDeposi'
+  +0xcf _ZN88_$LT$serde_json..ser..Compound$LT$W$C$F$GT$$u20$as$u20$serde_core..ser..SerializeMap$ | 0x4713ba0 function of 520 B
+  +0x11a _ZN22trading_state_encoders4book1_103_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$ | 0x449c470 function of 715 B
+  +0x180 memcpy | 0x64df508 .got b'\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00'
+  +0x1cd _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17hec99d9ff9b1dd65bE | 0x43bd910 function of 142 B
+  +0x208 anon.040eb412bd5eee4f27de9110505cb63d.16.llvm.9840700295523118407 | 0x7db8e6 .rodata b'internal error: entered '
+  +0x20f anon.040eb412bd5eee4f27de9110505cb63d.27.llvm.9840700295523118407 | 0x6493ad0 .data.rel.ro -> 0x449ad3
+  +0x21a _RNvNtCsgEmfK2I1SDS_4core9panicking5panic | 0x64df730 .got -> 0x1680e60
+  +0x238 _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17hec99d9ff9b1dd65bE | 0x43bd910 function of 142 B
+  +0x25c _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17hec99d9ff9b1dd65bE | 0x43bd910 function of 142 B
+  +0x27d _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17hec99d9ff9b1dd65bE | 0x43bd910 function of 142 B
+  +0x2a1 _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17hec99d9ff9b1dd65bE | 0x43bd910 function of 142 B
+  +0x2c5 _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17hec99d9ff9b1dd65bE | 0x43bd910 function of 142 B
+  +0x2d5 anon.f87af2b29bca35a1f410cb9fe5217411.106.llvm.1042589585699566104 | 0x648cff8 .data.rel.ro -> 0x449ad3
+  +0x2db _RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow | 0x64df520 .got -> 0x1681da0
+  +0x2e2 anon.f87af2b29bca35a1f410cb9fe5217411.104.llvm.1042589585699566104 | 0x648cfe0 .data.rel.ro -> 0x449ad3
+  +0x2e8 _RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_sub_overflow | 0x64df848 .got -> 0x1681e40
+0x449d400
+  +0x58 anon.f87af2b29bca35a1f410cb9fe5217411.27.llvm.1042589585699566104 | 0x7d0c8d .rodata b'cstruct DestinationAndUs'
+  +0x67 _ZN88_$LT$serde_json..ser..Compound$LT$W$C$F$GT$$u20$as$u20$serde_core..ser..SerializeMap$ | 0x4713ba0 function of 520 B
+  +0xab _ZN22trading_state_encoders4book1_105_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$ | 0x449b200 function of 1118 B
+  +0xc0 anon.f87af2b29bca35a1f410cb9fe5217411.7.llvm.1042589585699566104 | 0x7d0bd8 .rodata b'tehstruct FinishedDeposi'
+  +0xcf _ZN88_$LT$serde_json..ser..Compound$LT$W$C$F$GT$$u20$as$u20$serde_core..ser..SerializeMap$ | 0x4713ba0 function of 520 B
+  +0x11a _ZN22trading_state_encoders4book1_103_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$ | 0x449c740 function of 715 B
+  +0x180 memcpy | 0x64df508 .got b'\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00'
+  +0x1cd _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17hec99d9ff9b1dd65bE | 0x43bd910 function of 142 B
+  +0x208 anon.040eb412bd5eee4f27de9110505cb63d.16.llvm.9840700295523118407 | 0x7db8e6 .rodata b'internal error: entered '
+  +0x20f anon.040eb412bd5eee4f27de9110505cb63d.27.llvm.9840700295523118407 | 0x6493ad0 .data.rel.ro -> 0x449ad3
+  +0x21a _RNvNtCsgEmfK2I1SDS_4core9panicking5panic | 0x64df730 .got -> 0x1680e60
+  +0x238 _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17hec99d9ff9b1dd65bE | 0x43bd910 function of 142 B
+  +0x25c _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17hec99d9ff9b1dd65bE | 0x43bd910 function of 142 B
+  +0x27d _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17hec99d9ff9b1dd65bE | 0x43bd910 function of 142 B
+  +0x2a1 _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17hec99d9ff9b1dd65bE | 0x43bd910 function of 142 B
+  +0x2c5 _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17hec99d9ff9b1dd65bE | 0x43bd910 function of 142 B
+  +0x2d5 anon.f87af2b29bca35a1f410cb9fe5217411.106.llvm.1042589585699566104 | 0x648cff8 .data.rel.ro -> 0x449ad3
+  +0x2db _RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow | 0x64df520 .got -> 0x1681da0
+  +0x2e2 anon.f87af2b29bca35a1f410cb9fe5217411.104.llvm.1042589585699566104 | 0x648cfe0 .data.rel.ro -> 0x449ad3
+  +0x2e8 _RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_sub_overflow | 0x64df848 .got -> 0x1681e40
+0x5196200
+  +0x79 anon.f87af2b29bca35a1f410cb9fe5217411.7.llvm.1042589585699566104 | 0x91e568 .rodata b'tofield index 0 <= i < 2'
+  +0x86 _ZN10serde_core3ser12SerializeMap15serialize_entry17h08c4ca4bf4a85a6fE | 0x507d670 function of 258 B
+  +0x108 anon.f87af2b29bca35a1f410cb9fe5217411.24.llvm.1042589585699566104 | 0x91e5cb .rodata b'SstopMarketstopLimitclos'
+  +0x118 _ZN10serde_core3ser12SerializeMap15serialize_entry17h77e1afecc5b3f535E | 0x50813d0 function of 348 B
+  +0x144 anon.f87af2b29bca35a1f410cb9fe5217411.25.llvm.1042589585699566104 | 0x91e54c .rodata b'rreduceOnlymminutesrando'
+  +0x151 _ZN10serde_core3ser12SerializeMap15serialize_entry17h2955c878c6b2cc8cE | 0x5072220 function of 291 B
+  +0x17d anon.f87af2b29bca35a1f410cb9fe5217411.58.llvm.1042589585699566104 | 0x91e689 .rodata b'Rrelationshipsn_per_buck'
+  +0x18a _ZN88_$LT$serde_json..ser..Compound$LT$W$C$F$GT$$u20$as$u20$serde_core..ser..SerializeMap$ | 0x510d230 function of 520 B
+  +0x1ce _ZN22trading_state_encoders4book1_100_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$ | 0x5193b10 function of 811 B
+  +0x1fb anon.f87af2b29bca35a1f410cb9fe5217411.48.llvm.1042589585699566104 | 0x91e533 .rodata b'ddescriptionnktifabisBuy'
+  +0x208 _ZN88_$LT$serde_json..ser..Compound$LT$W$C$F$GT$$u20$as$u20$serde_core..ser..SerializeMap$ | 0x510d230 function of 520 B
+  +0x24f _ZN22trading_state_encoders4book1_103_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$ | 0x5193ec0 function of 1773 B
+  +0x27e anon.f87af2b29bca35a1f410cb9fe5217411.27.llvm.1042589585699566104 | 0x91e532 .rodata b'cddescriptionnktifabisBu'
+  +0x28b _ZN10serde_core3ser12SerializeMap15serialize_entry17hb51cda43e6c48119E | 0x506d300 function of 275 B
+  +0x2b6 anon.f87af2b29bca35a1f410cb9fe5217411.32.llvm.1042589585699566104 | 0x91e545 .rodata b'bisBuysrreduceOnlymminut'
+  +0x2c3 _ZN10serde_core3ser12SerializeMap15serialize_entry17ha627e43705c89e9fE | 0x5077120 function of 234 B
+  +0x2df anon.f87af2b29bca35a1f410cb9fe5217411.28.llvm.1042589585699566104 | 0x91e54b .rodata b'srreduceOnlymminutesrand'
+  +0x2ec _ZN88_$LT$serde_json..ser..Compound$LT$W$C$F$GT$$u20$as$u20$serde_core..ser..SerializeMap$ | 0x510d230 function of 520 B
+  +0x333 _ZN22trading_state_encoders4book1_91_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$t | 0x57d3c00 function of 217 B
+  +0x34b anon.f87af2b29bca35a1f410cb9fe5217411.23.llvm.1042589585699566104 | 0x91e531 .rodata b'lcddescriptionnktifabisB'
+  +0x35b _ZN10serde_core3ser12SerializeMap15serialize_entry17hbbe42bd9e91f0349E | 0x5079bc0 function of 252 B
+  +0x368 _ZN91_$LT$serde_json..ser..Compound$LT$W$C$F$GT$$u20$as$u20$serde_core..ser..SerializeStru | 0x520a2f0 function of 330 B
+  +0x384 _ZN10serde_json5error5Error6syntax17h45fc4c25ac45070fE | 0x64e0b08 .got -> 0x5c54800
+  +0x3b1 _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17hec99d9ff9b1dd65bE | 0x5963a10 function of 142 B
+  +0x3cb anon.040eb412bd5eee4f27de9110505cb63d.16.llvm.9840700295523118407 | 0x91c251 .rodata b'internal error: entered '
+  +0x3d2 anon.040eb412bd5eee4f27de9110505cb63d.27.llvm.9840700295523118407 | 0x64a1eb8 .data.rel.ro -> 0x449ad3
+  +0x3dd _RNvNtCsgEmfK2I1SDS_4core9panicking5panic | 0x64df730 .got -> 0x1680e60
+  +0x3f8 _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17hec99d9ff9b1dd65bE | 0x5963a10 function of 142 B
+  +0x41c _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17hec99d9ff9b1dd65bE | 0x5963a10 function of 142 B
+  +0x441 _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17hec99d9ff9b1dd65bE | 0x5963a10 function of 142 B
+  +0x454 anon.f87af2b29bca35a1f410cb9fe5217411.106.llvm.1042589585699566104 | 0x64a3b90 .data.rel.ro -> 0x449ad3
+  +0x45a _RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow | 0x64df520 .got -> 0x1681da0
+0x5196660
+  +0x79 anon.f87af2b29bca35a1f410cb9fe5217411.7.llvm.1042589585699566104 | 0x91e568 .rodata b'tofield index 0 <= i < 2'
+  +0x86 _ZN10serde_core3ser12SerializeMap15serialize_entry17h08c4ca4bf4a85a6fE | 0x507d670 function of 258 B
+  +0x108 anon.f87af2b29bca35a1f410cb9fe5217411.24.llvm.1042589585699566104 | 0x91e5cb .rodata b'SstopMarketstopLimitclos'
+  +0x118 _ZN10serde_core3ser12SerializeMap15serialize_entry17h77e1afecc5b3f535E | 0x50813d0 function of 348 B
+  +0x144 anon.f87af2b29bca35a1f410cb9fe5217411.25.llvm.1042589585699566104 | 0x91e54c .rodata b'rreduceOnlymminutesrando'
+  +0x151 _ZN10serde_core3ser12SerializeMap15serialize_entry17h2955c878c6b2cc8cE | 0x5072220 function of 291 B
+  +0x17d anon.f87af2b29bca35a1f410cb9fe5217411.58.llvm.1042589585699566104 | 0x91e689 .rodata b'Rrelationshipsn_per_buck'
+  +0x18a _ZN88_$LT$serde_json..ser..Compound$LT$W$C$F$GT$$u20$as$u20$serde_core..ser..SerializeMap$ | 0x510d230 function of 520 B
+  +0x1ce _ZN22trading_state_encoders4book1_100_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$ | 0x5193b10 function of 811 B
+  +0x1fb anon.f87af2b29bca35a1f410cb9fe5217411.48.llvm.1042589585699566104 | 0x91e533 .rodata b'ddescriptionnktifabisBuy'
+  +0x208 _ZN88_$LT$serde_json..ser..Compound$LT$W$C$F$GT$$u20$as$u20$serde_core..ser..SerializeMap$ | 0x510d230 function of 520 B
+  +0x24f _ZN22trading_state_encoders4book1_103_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$ | 0x5193ec0 function of 1773 B
+  +0x27e anon.f87af2b29bca35a1f410cb9fe5217411.27.llvm.1042589585699566104 | 0x91e532 .rodata b'cddescriptionnktifabisBu'
+  +0x28b _ZN10serde_core3ser12SerializeMap15serialize_entry17hb51cda43e6c48119E | 0x506d300 function of 275 B
+  +0x2b6 anon.f87af2b29bca35a1f410cb9fe5217411.32.llvm.1042589585699566104 | 0x91e545 .rodata b'bisBuysrreduceOnlymminut'
+  +0x2c3 _ZN10serde_core3ser12SerializeMap15serialize_entry17ha627e43705c89e9fE | 0x5077120 function of 234 B
+  +0x2df anon.f87af2b29bca35a1f410cb9fe5217411.28.llvm.1042589585699566104 | 0x91e54b .rodata b'srreduceOnlymminutesrand'
+  +0x2ec _ZN88_$LT$serde_json..ser..Compound$LT$W$C$F$GT$$u20$as$u20$serde_core..ser..SerializeMap$ | 0x510d230 function of 520 B
+  +0x333 _ZN22trading_state_encoders4book1_91_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$t | 0x57d3c00 function of 217 B
+  +0x34b anon.f87af2b29bca35a1f410cb9fe5217411.23.llvm.1042589585699566104 | 0x91e531 .rodata b'lcddescriptionnktifabisB'
+  +0x35b _ZN10serde_core3ser12SerializeMap15serialize_entry17hbbe42bd9e91f0349E | 0x5079bc0 function of 252 B
+  +0x368 _ZN91_$LT$serde_json..ser..Compound$LT$W$C$F$GT$$u20$as$u20$serde_core..ser..SerializeStru | 0x520a2f0 function of 330 B
+  +0x384 _ZN10serde_json5error5Error6syntax17h45fc4c25ac45070fE | 0x64e0b08 .got -> 0x5c54800
+  +0x3b1 _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17hec99d9ff9b1dd65bE | 0x5963a10 function of 142 B
+  +0x3cb anon.040eb412bd5eee4f27de9110505cb63d.16.llvm.9840700295523118407 | 0x91c251 .rodata b'internal error: entered '
+  +0x3d2 anon.040eb412bd5eee4f27de9110505cb63d.27.llvm.9840700295523118407 | 0x64a1eb8 .data.rel.ro -> 0x449ad3
+  +0x3dd _RNvNtCsgEmfK2I1SDS_4core9panicking5panic | 0x64df730 .got -> 0x1680e60
+  +0x3f8 _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17hec99d9ff9b1dd65bE | 0x5963a10 function of 142 B
+  +0x41c _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17hec99d9ff9b1dd65bE | 0x5963a10 function of 142 B
+  +0x441 _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17hec99d9ff9b1dd65bE | 0x5963a10 function of 142 B
+  +0x454 anon.f87af2b29bca35a1f410cb9fe5217411.106.llvm.1042589585699566104 | 0x64a3b90 .data.rel.ro -> 0x449ad3
+  +0x45a _RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow | 0x64df520 .got -> 0x1681da0
+0x5a1f310
+  +0x64 anon.f87af2b29bca35a1f410cb9fe5217411.52.llvm.1042589585699566104 | 0x93a473 .rodata b'azdsptuple struct MaxLev'
+  +0x71 _ZN10serde_core3ser12SerializeMap15serialize_entry17h89940be1dfd7907dE | 0x508c540 function of 347 B
+  +0xab anon.f87af2b29bca35a1f410cb9fe5217411.32.llvm.1042589585699566104 | 0x93a5dc .rodata b'b/tmp/evm_db_bad_abci_di'
+  +0xb8 _ZN10serde_core3ser12SerializeMap15serialize_entry17h89940be1dfd7907dE | 0x508c540 function of 347 B
+  +0xd4 anon.f87af2b29bca35a1f410cb9fe5217411.27.llvm.1042589585699566104 | 0x93a79c .rodata b'cbelowaboveTriggerTrigge'
+  +0xe1 _ZN88_$LT$serde_json..ser..Compound$LT$W$C$F$GT$$u20$as$u20$serde_core..ser..SerializeMap$ | 0x510d230 function of 520 B
+  +0x124 _ZN22trading_state_encoders4book1_105_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$ | 0x5196660 function of 1118 B
+  +0x139 anon.f87af2b29bca35a1f410cb9fe5217411.25.llvm.1042589585699566104 | 0x93a471 .rodata b'rRazdsptuple struct MaxL'
+  +0x146 _ZN88_$LT$serde_json..ser..Compound$LT$W$C$F$GT$$u20$as$u20$serde_core..ser..SerializeMap$ | 0x510d230 function of 520 B
+  +0x190 _ZN22trading_state_encoders4book1_108_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$ | 0x5a1ee60 function of 944 B
+  +0x1c8 anon.f87af2b29bca35a1f410cb9fe5217411.105.llvm.1042589585699566104 | 0x93c427 .rodata b'\ncore::result::Result<al'
+  +0x1d5 _ZN5alloc3vec16Vec$LT$T$C$A$GT$17extend_from_slice17h7cbf2eb44925fd4fE | 0x5b2c010 function of 106 B
+  +0x1f6 memcpy | 0x64df508 .got b'\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00'
+  +0x23d _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17hec99d9ff9b1dd65bE | 0x5963a10 function of 142 B
+  +0x25b _ZN10serde_json5error5Error6syntax17h45fc4c25ac45070fE | 0x64e0b08 .got -> 0x5c54800
+  +0x2ab _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17hec99d9ff9b1dd65bE | 0x5963a10 function of 142 B
+  +0x2c1 anon.040eb412bd5eee4f27de9110505cb63d.16.llvm.9840700295523118407 | 0x91c251 .rodata b'internal error: entered '
+  +0x2c8 anon.040eb412bd5eee4f27de9110505cb63d.27.llvm.9840700295523118407 | 0x64a1eb8 .data.rel.ro -> 0x449ad3
+  +0x2d3 _RNvNtCsgEmfK2I1SDS_4core9panicking5panic | 0x64df730 .got -> 0x1680e60
+  +0x2eb _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17hec99d9ff9b1dd65bE | 0x5963a10 function of 142 B
+  +0x30c _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17hec99d9ff9b1dd65bE | 0x5963a10 function of 142 B
+  +0x32d _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17hec99d9ff9b1dd65bE | 0x5963a10 function of 142 B
+  +0x33d anon.f87af2b29bca35a1f410cb9fe5217411.106.llvm.1042589585699566104 | 0x64bab28 .data.rel.ro -> 0x449ad3
+  +0x343 _RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow | 0x64df520 .got -> 0x1681da0
+  +0x34a anon.f87af2b29bca35a1f410cb9fe5217411.104.llvm.1042589585699566104 | 0x64bab10 .data.rel.ro -> 0x449ad3
+  +0x350 _RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_sub_overflow | 0x64df848 .got -> 0x1681e40
+0x5a1fda0
+  +0x64 anon.f87af2b29bca35a1f410cb9fe5217411.52.llvm.1042589585699566104 | 0x93a473 .rodata b'azdsptuple struct MaxLev'
+  +0x71 _ZN10serde_core3ser12SerializeMap15serialize_entry17h89940be1dfd7907dE | 0x508c540 function of 347 B
+  +0xab anon.f87af2b29bca35a1f410cb9fe5217411.32.llvm.1042589585699566104 | 0x93a5dc .rodata b'b/tmp/evm_db_bad_abci_di'
+  +0xb8 _ZN10serde_core3ser12SerializeMap15serialize_entry17h89940be1dfd7907dE | 0x508c540 function of 347 B
+  +0xd4 anon.f87af2b29bca35a1f410cb9fe5217411.27.llvm.1042589585699566104 | 0x93a79c .rodata b'cbelowaboveTriggerTrigge'
+  +0xe1 _ZN88_$LT$serde_json..ser..Compound$LT$W$C$F$GT$$u20$as$u20$serde_core..ser..SerializeMap$ | 0x510d230 function of 520 B
+  +0x124 _ZN22trading_state_encoders4book1_105_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$ | 0x5196200 function of 1118 B
+  +0x139 anon.f87af2b29bca35a1f410cb9fe5217411.25.llvm.1042589585699566104 | 0x93a471 .rodata b'rRazdsptuple struct MaxL'
+  +0x146 _ZN88_$LT$serde_json..ser..Compound$LT$W$C$F$GT$$u20$as$u20$serde_core..ser..SerializeMap$ | 0x510d230 function of 520 B
+  +0x190 _ZN22trading_state_encoders4book1_108_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$ | 0x5a1ee60 function of 944 B
+  +0x1c8 anon.f87af2b29bca35a1f410cb9fe5217411.105.llvm.1042589585699566104 | 0x93c427 .rodata b'\ncore::result::Result<al'
+  +0x1d5 _ZN5alloc3vec16Vec$LT$T$C$A$GT$17extend_from_slice17h7cbf2eb44925fd4fE | 0x5b2c010 function of 106 B
+  +0x1f6 memcpy | 0x64df508 .got b'\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00'
+  +0x23d _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17hec99d9ff9b1dd65bE | 0x5963a10 function of 142 B
+  +0x25b _ZN10serde_json5error5Error6syntax17h45fc4c25ac45070fE | 0x64e0b08 .got -> 0x5c54800
+  +0x2ab _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17hec99d9ff9b1dd65bE | 0x5963a10 function of 142 B
+  +0x2c1 anon.040eb412bd5eee4f27de9110505cb63d.16.llvm.9840700295523118407 | 0x91c251 .rodata b'internal error: entered '
+  +0x2c8 anon.040eb412bd5eee4f27de9110505cb63d.27.llvm.9840700295523118407 | 0x64a1eb8 .data.rel.ro -> 0x449ad3
+  +0x2d3 _RNvNtCsgEmfK2I1SDS_4core9panicking5panic | 0x64df730 .got -> 0x1680e60
+  +0x2eb _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17hec99d9ff9b1dd65bE | 0x5963a10 function of 142 B
+  +0x30c _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17hec99d9ff9b1dd65bE | 0x5963a10 function of 142 B
+  +0x32d _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17hec99d9ff9b1dd65bE | 0x5963a10 function of 142 B
+  +0x33d anon.f87af2b29bca35a1f410cb9fe5217411.106.llvm.1042589585699566104 | 0x64bab28 .data.rel.ro -> 0x449ad3
+  +0x343 _RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow | 0x64df520 .got -> 0x1681da0
+  +0x34a anon.f87af2b29bca35a1f410cb9fe5217411.104.llvm.1042589585699566104 | 0x64bab10 .data.rel.ro -> 0x449ad3
+  +0x350 _RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_sub_overflow | 0x64df848 .got -> 0x1681e40
+0x5a23e00
+  +0x58 anon.f87af2b29bca35a1f410cb9fe5217411.27.llvm.1042589585699566104 | 0x93a79c .rodata b'cbelowaboveTriggerTrigge'
+  +0x67 _ZN88_$LT$serde_json..ser..Compound$LT$W$C$F$GT$$u20$as$u20$serde_core..ser..SerializeMap$ | 0x510d230 function of 520 B
+  +0xab _ZN22trading_state_encoders4book1_105_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$ | 0x5196660 function of 1118 B
+  +0xc0 anon.f87af2b29bca35a1f410cb9fe5217411.7.llvm.1042589585699566104 | 0x93a3e7 .rodata b'tPpcMmlyovEnabledtuple s'
+  +0xcf _ZN88_$LT$serde_json..ser..Compound$LT$W$C$F$GT$$u20$as$u20$serde_core..ser..SerializeMap$ | 0x510d230 function of 520 B
+  +0x11a _ZN22trading_state_encoders4book1_103_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$ | 0x5a23680 function of 715 B
+  +0x180 memcpy | 0x64df508 .got b'\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00'
+  +0x1cd _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17hec99d9ff9b1dd65bE | 0x5963a10 function of 142 B
+  +0x208 anon.040eb412bd5eee4f27de9110505cb63d.16.llvm.9840700295523118407 | 0x91c251 .rodata b'internal error: entered '
+  +0x20f anon.040eb412bd5eee4f27de9110505cb63d.27.llvm.9840700295523118407 | 0x64a1eb8 .data.rel.ro -> 0x449ad3
+  +0x21a _RNvNtCsgEmfK2I1SDS_4core9panicking5panic | 0x64df730 .got -> 0x1680e60
+  +0x238 _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17hec99d9ff9b1dd65bE | 0x5963a10 function of 142 B
+  +0x25c _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17hec99d9ff9b1dd65bE | 0x5963a10 function of 142 B
+  +0x27d _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17hec99d9ff9b1dd65bE | 0x5963a10 function of 142 B
+  +0x2a1 _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17hec99d9ff9b1dd65bE | 0x5963a10 function of 142 B
+  +0x2c5 _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17hec99d9ff9b1dd65bE | 0x5963a10 function of 142 B
+  +0x2d5 anon.f87af2b29bca35a1f410cb9fe5217411.106.llvm.1042589585699566104 | 0x64bab28 .data.rel.ro -> 0x449ad3
+  +0x2db _RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow | 0x64df520 .got -> 0x1681da0
+  +0x2e2 anon.f87af2b29bca35a1f410cb9fe5217411.104.llvm.1042589585699566104 | 0x64bab10 .data.rel.ro -> 0x449ad3
+  +0x2e8 _RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_sub_overflow | 0x64df848 .got -> 0x1681e40
+0x5a24b40
+  +0x58 anon.f87af2b29bca35a1f410cb9fe5217411.27.llvm.1042589585699566104 | 0x93a79c .rodata b'cbelowaboveTriggerTrigge'
+  +0x67 _ZN88_$LT$serde_json..ser..Compound$LT$W$C$F$GT$$u20$as$u20$serde_core..ser..SerializeMap$ | 0x510d230 function of 520 B
+  +0xab _ZN22trading_state_encoders4book1_105_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$ | 0x5196200 function of 1118 B
+  +0xc0 anon.f87af2b29bca35a1f410cb9fe5217411.7.llvm.1042589585699566104 | 0x93a3e7 .rodata b'tPpcMmlyovEnabledtuple s'
+  +0xcf _ZN88_$LT$serde_json..ser..Compound$LT$W$C$F$GT$$u20$as$u20$serde_core..ser..SerializeMap$ | 0x510d230 function of 520 B
+  +0x11a _ZN22trading_state_encoders4book1_103_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$ | 0x5a233b0 function of 715 B
+  +0x180 memcpy | 0x64df508 .got b'\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00'
+  +0x1cd _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17hec99d9ff9b1dd65bE | 0x5963a10 function of 142 B
+  +0x208 anon.040eb412bd5eee4f27de9110505cb63d.16.llvm.9840700295523118407 | 0x91c251 .rodata b'internal error: entered '
+  +0x20f anon.040eb412bd5eee4f27de9110505cb63d.27.llvm.9840700295523118407 | 0x64a1eb8 .data.rel.ro -> 0x449ad3
+  +0x21a _RNvNtCsgEmfK2I1SDS_4core9panicking5panic | 0x64df730 .got -> 0x1680e60
+  +0x238 _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17hec99d9ff9b1dd65bE | 0x5963a10 function of 142 B
+  +0x25c _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17hec99d9ff9b1dd65bE | 0x5963a10 function of 142 B
+  +0x27d _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17hec99d9ff9b1dd65bE | 0x5963a10 function of 142 B
+  +0x2a1 _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17hec99d9ff9b1dd65bE | 0x5963a10 function of 142 B
+  +0x2c5 _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17hec99d9ff9b1dd65bE | 0x5963a10 function of 142 B
+  +0x2d5 anon.f87af2b29bca35a1f410cb9fe5217411.106.llvm.1042589585699566104 | 0x64bab28 .data.rel.ro -> 0x449ad3
+  +0x2db _RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow | 0x64df520 .got -> 0x1681da0
+  +0x2e2 anon.f87af2b29bca35a1f410cb9fe5217411.104.llvm.1042589585699566104 | 0x64bab10 .data.rel.ro -> 0x449ad3
+  +0x2e8 _RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_sub_overflow | 0x64df848 .got -> 0x1681e40

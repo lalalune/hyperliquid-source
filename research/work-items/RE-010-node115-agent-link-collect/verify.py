@@ -120,11 +120,14 @@ def build(path):
     return Elf((path / "release" / PROBE).read_bytes(), True)
 
 
-# Both fully linked layouts were observed with Rust 1.95.0. The second
-# layout changes only displacements. Its four destinations must pass
+# Both relinks were observed with Rust 1.95.0. Only displacements
+# differ. All four destinations of each actual build must pass
 # check() on the actual linked image before the archive comparison.
 ARCHIVE = "14616eb3380bbc5d58f85e50920e5ee77f487bd8883ea312d2f49599c77b1a14"
-RELINK = "7904ce2821d7de5846a56182513a37fea43d6c05e0d69a7dbd9491d97bcb8b90"
+RELINKS = {
+    "7904ce2821d7de5846a56182513a37fea43d6c05e0d69a7dbd9491d97bcb8b90",
+    "ec67b1e998f96474984b4034b2204d95c9d31540b353537cb71dcaf00ab053d6",
+}
 
 
 def check_replay(report, body):
@@ -137,9 +140,9 @@ def check_replay(report, body):
     row = expected["functions"]["links"]
     require(row["source_body_sha256"] == ARCHIVE, "archived source digest")
     if body != archived:
-        require(digest(body) == RELINK, "unknown linked layout")
+        require(digest(body) in RELINKS, "unknown linked layout")
         require(compare(body, archived, row["relocations"])["relocation_qualified"], "unmasked drift")
-        row["source_body_sha256"] = RELINK
+        row["source_body_sha256"] = digest(body)
     require((json.dumps(report, indent=1) + "\n").encode() ==
             (json.dumps(expected, indent=1) + "\n").encode(), "drift in records.json")
 

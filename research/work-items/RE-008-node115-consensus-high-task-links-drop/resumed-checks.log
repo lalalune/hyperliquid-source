@@ -1,0 +1,16 @@
+Baseline: 06873047c6
+Target: a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+make doctor: analysis_ready true; exact_rebuild_ready false; Ghidra unavailable
+Initial make verify: failed on stale replay.log digest in interrupted packet; manifest refreshed after completing evidence
+verify.py --build: PASS, clean independent targets and empty Cargo homes, identical whole ELFs
+unwind.py: PASS, actual ELF LSDA replay
+variants.py: PASS as negative controls (opt2=128 bytes, cgu16=175 bytes)
+allocator_placement.py: PASS as negative control (128 bytes)
+Python unit tests: 6 PASS
+Cargo release test, offline locked empty CARGO_HOME: 1 PASS
+make verify: PASS
+make reproduce: PASS
+make catalogue-check: PASS
+python3 tools/byte_window_overlaps.py: PASS, empty output
+make test: INTERRUPTED during module 58/3444; Error 130 (make exit 2). No complete-suite pass.
+No captured binaries executed. No registered window or gate change.

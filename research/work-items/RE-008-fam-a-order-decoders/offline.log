@@ -7,6 +7,8 @@ action-wire TwapOrderAction: 5 functions, 20557 bytes
 evm: 4 functions, 12324 bytes
 evm ReadPrecompileInput: 2 functions, 6594 bytes
 evm ReadPrecompileResult: 2 functions, 5730 bytes
+exchange: 1 functions, 1442 bytes
+exchange Exchange: 1 functions, 1442 bytes
 orderbook: 136 functions, 595292 bytes
 orderbook Book: 6 functions, 61700 bytes
 orderbook BookOrder: 16 functions, 96284 bytes
@@ -21,6 +23,6 @@ orderbook TwapSchedule: 15 functions, 49119 bytes
 orderbook TwapState: 6 functions, 7104 bytes
 orderbook TwapWireSerde: 5 functions, 32117 bytes
 orderbook WaitingTwap: 16 functions, 56556 bytes
-{'target_sha256': 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301', 'windows_total': 149, 'bytes_total': 646739, 'raw_equal_bytes': 604314, 'unique_bodies': 46, 'claimed_functions': 210, 'claimed_bytes': 1188786, 'not_matched': {'Book': 10, 'Exchange': 8, 'Locus': 8, 'ModifyAction': 1, 'ModifyWire': 1, 'OrderAction': 5, 'OrderCore': 4, 'PerpData': 1, 'Slab': 4, 'TwapSchedule': 1, 'TwapState': 10, 'UserStates': 8}}
+{'target_sha256': 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301', 'windows_total': 150, 'bytes_total': 648181, 'raw_equal_bytes': 605584, 'unique_bodies': 47, 'claimed_functions': 210, 'claimed_bytes': 1188786, 'not_matched': {'Book': 10, 'Exchange': 7, 'Locus': 8, 'ModifyAction': 1, 'ModifyWire': 1, 'OrderAction': 5, 'OrderCore': 4, 'PerpData': 1, 'Slab': 4, 'TwapSchedule': 1, 'TwapState': 10, 'UserStates': 8}}
 $ census.py --verify --rebuild
-verified 149 windows 646739 bytes 604314 raw-equal
+verified 150 windows 648181 bytes 605584 raw-equal

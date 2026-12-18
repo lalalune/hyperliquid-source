@@ -1,13 +1,13 @@
 $ git rev-parse HEAD
-5587bd96bb7bbf4eeb10cbbb81bf7cda69631b0d
+ed2bfce7868aaaf3193e11f0ea0d2368cb45553c
 $ sha256sum artifacts/node/115/hl-node
 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
 $ python3 -B research/work-items/RE-009-node115-abci-hash-reachability/reach.py
 {
  "entries": {
-  "0x269a1b0": "Exchange<NoopAux>::abci_hash",
+  "0x269a1b0": "Exchange<NoopAux>::abci_hash (CGU 1)",
   "0x4e34320": "Exchange<LiveAux>::abci_hash",
-  "0x4e34ce0": "Exchange<LiveAux>::abci_hash (second copy)"
+  "0x4e34ce0": "Exchange<NoopAux>::abci_hash (CGU 2)"
  },
  "edges": {
   "code edge": 624652,
@@ -41,28 +41,24 @@ $ python3 -B research/work-items/RE-009-node115-abci-hash-reachability/reach.py
    "bytes": 42762
   },
   "uncompared, owners.tsv component:abci": {
-   "functions": 94,
-   "bytes": 28696
+   "functions": 95,
+   "bytes": 33308
   },
   "uncompared, owners.tsv unknown": {
    "functions": 89,
    "bytes": 10935
   },
   "uncompared, owners.tsv crate:rayon_core": {
-   "functions": 13,
-   "bytes": 7519
-  },
-  "uncompared, owners.tsv sysroot:core": {
-   "functions": 57,
-   "bytes": 4945
+   "functions": 11,
+   "bytes": 7135
   },
   "uncompared, owners.tsv component:info-api": {
    "functions": 1,
    "bytes": 4668
   },
-  "uncompared, owners.tsv component:storage": {
-   "functions": 1,
-   "bytes": 4612
+  "uncompared, owners.tsv sysroot:core": {
+   "functions": 56,
+   "bytes": 4597
   },
   "registered storage (dependency)": {
    "functions": 9,
@@ -75,6 +71,10 @@ $ python3 -B research/work-items/RE-009-node115-abci-hash-reachability/reach.py
   "uncompared, owners.tsv crate:rayon": {
    "functions": 1,
    "bytes": 1248
+  },
+  "uncompared, owners.tsv sysroot:std": {
+   "functions": 3,
+   "bytes": 732
   },
   "registered consensus": {
    "functions": 3,

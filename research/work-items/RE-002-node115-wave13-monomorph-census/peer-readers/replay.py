@@ -147,6 +147,6 @@ assert (len(rows), len(owners), len(partials)) == (31, 25, 19)
 data = ''.join('\t'.join(map(str,r)) + '\n' for r in rows).encode()
 print('rows', len(rows), 'distinct FDEs', len(owners), 'failed trials', len(partials))
 print('ledger SHA-256', digest(data))
-assert digest(data) == '61f1405e6474ba6de4ac0639abb5a6e02de2340a1a77519ff0938f6d931ab745'
+assert digest(data) == '574d1eb6c11ce582ea8e2482841e2898ec3a4a6b2022d14d1b4995cf9439f9e2'
 if len(sys.argv) == 2:
     Path(sys.argv[1]).write_bytes(data)

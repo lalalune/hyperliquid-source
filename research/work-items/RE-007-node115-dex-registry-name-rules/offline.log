@@ -1,0 +1,12 @@
+cwd research/work-items/RE-007-node115-dex-registry-name-rules
+$ python3 verify.py
+0x446ab10..0x446ad57 583 B: 471 raw equal, 112 relocation, 471 single-byte changes rejected
+PASS 1 windows, 583 B, 471 raw equal, 112 relocation
+exit 0
+
+$ python3 verify.py --rebuild
+rebuild reproduces bodies.bin and the relocation lists
+control --cfg for_loop: 0x446ab10 lengths [579] against 583, not qualified
+0x446ab10..0x446ad57 583 B: 471 raw equal, 112 relocation, 471 single-byte changes rejected
+PASS 1 windows, 583 B, 471 raw equal, 112 relocation
+exit 0

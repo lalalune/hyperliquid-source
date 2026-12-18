@@ -29,11 +29,11 @@ def need(ok, why):
         raise SystemExit("FAIL: " + why)
 
 
-def explain(h, node, reg):
+def explain(h, node, reg, any_registered=False):
     """Outcomes for every relocation field of a hit, or None when one is not accounted for."""
     out = []
     for r in h["resolution"]:
-        r = dict(r); d = r["field_target"]; d = node.ptr.get(d, d) if isinstance(d, int) else d
+        r_detail = r["detail"]; r = dict(r); d = r["field_target"]; d = node.ptr.get(d, d) if isinstance(d, int) else d
         m = re.search(r"n115_([0-9a-f]+)", r["symbol"] or "")
         if r["outcome"] == "equal":
             pass
@@ -47,16 +47,18 @@ def explain(h, node, reg):
             if r["detail"].startswith("callee "):
                 fn = r["detail"][7:].split(": ")[0].split("::")[-1]
             w = reg.get(d)
-            if not (fn and w and fn in w["label"]):
+            if not (fn and w and (fn in w["label"] or any_registered)):
                 return None
             r["outcome"] = "registered"; r["window"] = w["id"]
             r["detail"] = "callee %s; destination %s is registered window %s" % (fn, hex(d), w["id"])
+            if fn not in w["label"]:
+                r["detail"] += "; the probe's own callee compiles to a different body: " + r_detail
         out.append(r)
     return out
 
 
 def instance(cfg, sym):
-    hit = [(len(t), t) for t in cfg["types"] if re.search(r"\bapp::" + re.escape(t) + r"\b", sym)]
+    hit = [(len(t), t) for t in cfg["types"] if re.search(r"\bapp::(?:\w+::)*" + re.escape(t) + r"\b", sym)]
     return cfg["types"][max(hit)[1]] if hit else None
 
 
@@ -69,7 +71,7 @@ def write(packet, cfg, objects, libs):
     for va in sorted(best):
         hs = []
         for h in best[va]:
-            res = explain(h, node, reg) if cfg.get("symbol", "") in h["symbol"] else None
+            res = explain(h, node, reg, cfg.get("any_registered_callee", False)) if cfg.get("symbol", "") in h["symbol"] else None
             if res is not None and instance(cfg, h["demangled"]):
                 hs.append((sum(x["outcome"] != "equal" for x in res), h["demangled"], h, res))
         if not hs or (only is not None and va not in only) or va in reg:

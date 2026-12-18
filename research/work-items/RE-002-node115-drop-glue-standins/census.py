@@ -16,8 +16,30 @@ import byte_progress  # noqa: E402
 
 WINDOW_PREFIX = "node115-dgs-"
 TARGET = ROOT / "artifacts/node/115/hl-node"
-PLAN = {"T136o88": ["0x22ff310", "0x242bee0", "0x2dde170"], "T128o80": ["0x22fa480"]}
-LAYOUT = {"T136o88": (136, 0x58), "T128o80": (128, 0x50)}
+PLAN = {"T136o88": ["0x22ff310", "0x242bee0", "0x2dde170"], "T128o80": ["0x22fa480"],
+        "T40n8": ["0x22fef90", "0x242b9e0", "0x2777c60", "0x2dddcd0"], "T128w24o40": ["0x36cfb00", "0x38ec9a0"],
+        "T48nn": ["0x21d82e0", "0x26ad6f0"], "T48vn": ["0x2306ea0", "0x2433550", "0x277d7d0", "0x2def1c0"],
+        "T72vn40": ["0x23051e0", "0x2431a80", "0x277b800", "0x2deab40"]}
+# stand-in: (size of T, offset of the buffer capacity, element size of the buffer, capacity carries a None niche)
+LAYOUT = {"T136o88": (136, 0x58, 1, False), "T128o80": (128, 0x50, 1, False),
+          "T40n8": (40, 0x8, 24, True), "T128w24o40": (128, 0x28, 24, False)}
+# stand-ins that own two byte buffers: (size of T, owned fields)
+TWO = {"T48nn": (48, "Option<Vec<u8>> at +0x0 and +0x18"), "T48vn": (48, "Vec<u8> at +0x0, Option<Vec<u8>> at +0x18"),
+       "T72vn40": (72, "Vec<u8> at +0x0, Option<Vec<u8>> at +0x28")}
+
+
+def describe(name, s):
+    if name in TWO:
+        size, fields = TWO[name]
+        return (f"core::ptr::drop_in_place::<Vec<T>>, T of {size} bytes whose only owned fields are two byte buffers "
+                f"({fields}); layout stand-in, concrete type not established ({s})")
+    size, cap, elem, niche = LAYOUT[name]
+    if elem == 1:
+        return (f"core::ptr::drop_in_place::<Vec<T>>, T of {size} bytes whose only owned field is one byte buffer "
+                f"(cap +{cap:#x}, ptr +{cap + 8:#x}); layout stand-in, concrete type not established ({s})")
+    buf = "one Option<Vec<E>> (None niche in cap)" if niche else "one Vec<E>"
+    return (f"core::ptr::drop_in_place::<Vec<T>>, T of {size} bytes whose only owned field is {buf} with {elem}-byte E "
+            f"needing no drop (cap +{cap:#x}, ptr +{cap + 8:#x}); layout stand-in, concrete type not established ({s})")
 
 
 def sha(b):
@@ -57,7 +79,6 @@ def generate(objdir):
     found, records, blob = extract(objdir), [], b""
     for name, starts in PLAN.items():
         symbol, body, rel = found[name]
-        size, cap = LAYOUT[name]
         offset, blob = len(blob), blob + body
         for s in starts:
             va = int(s, 16)
@@ -65,8 +86,7 @@ def generate(objdir):
             cmp = byte_progress.compare(body, tgt, rel)
             records.append(dict(
                 id=WINDOW_PREFIX + s[2:], start=va, end=va + len(body), bytes=len(body), stand_in=name,
-                label=f"core::ptr::drop_in_place::<Vec<T>>, T of {size} bytes whose only owned field is one byte buffer "
-                      f"(cap +{cap:#x}, ptr +{cap + 8:#x}); layout stand-in, concrete type not established ({s})",
+                label=describe(name, s),
                 source_symbol=symbol, source_offset=offset, source_body_sha256=sha(body),
                 target_body_sha256=sha(tgt), relocation_qualified=cmp["relocation_qualified"],
                 raw_equal=body == tgt, relocations=rel))
@@ -87,7 +107,7 @@ def verify():
         bad[0x1c] ^= 1
         assert not byte_progress.compare(bytes(bad), tgt, r["relocations"])["relocation_qualified"], r["id"]
         ok += 1
-        print(f"{r['start']:#x} {r['bytes']:4} B {r['stand_in']:8} relocation-qualified, raw-equal {r['raw_equal']}, "
+        print(f"{r['start']:#x} {r['bytes']:4} B {r['stand_in']:10} relocation-qualified, raw-equal {r['raw_equal']}, "
               f"{len(r['relocations'])} relocation fields; flipped buffer-offset byte rejected")
     print(f"{ok} windows, {sum(r['bytes'] for r in doc['records'])} bytes, all relocation-qualified")
     return ok

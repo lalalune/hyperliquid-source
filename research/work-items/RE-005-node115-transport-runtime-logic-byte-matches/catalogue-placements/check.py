@@ -8,6 +8,14 @@ from byte_progress import compare
 from elf_index import sections
 
 
+def _build_time_owner(w):
+    """The window under the owner it had when this packet was built (RE-001 moved-windows.tsv)."""
+    import sys
+    sys.path.append(str(Path(__file__).resolve().parents[2] / "RE-001-node115-function-owners"))
+    from moved import restore
+    return restore([dict(w)])[0]
+
+
 def require(condition, detail):
     if not condition:
         raise AssertionError(detail)
@@ -63,6 +71,7 @@ def authenticate(packet, r, hits, target, read):
         packet.name.removeprefix("RE-005-node115-transport-runtime-logic")]
     owner = f'node115-fp-w{wave}-{r["component"]}-{s:x}'
     _, w = hits[f'research/byte-windows/fp-{r["component"]}.json']
+    w = _build_time_owner(w)
     require(w["id"] == owner and w["target"] == "node115" and "dependency" not in w
             and w["component"] == r["component"] and w["source_kind"] == "first-party clean-room rebuild"
             and w["target_body_sha256"] == digest(target) == r["target_body_sha256"], "owner identity")

@@ -1,0 +1,106 @@
+Prior and current comparison.json SHA-256
+fb2e9e353ca9e796c3b5c3624675a363b674c21d04794a97251f3af9d4ea8337
+7a063108cfc63b4962f4704cc6217242996f8ebc4316618a3c9a94fdb11ee71b
+Target OldRecord NewRecord OldSource NewSource BodyOffset
+0x233cf90 2096 2139 1191 1226 2310989
+0x233fe60 2135 2178 1191 1226 2310989
+0x2342350 2167 2210 1207 1242 2313642
+0x2342600 2170 2213 1207 1242 2313642
+0x3b6b440 5851 5958 1207 1242 2313642
+0x3b6d300 5878 5985 1207 1242 2313642
+0x3b6da00 5885 5992 1191 1226 2310989
+0x3b715d0 5931 6038 1191 1226 2310989
+0x4e13cb0 7883 8019 1207 1242 2313642
+0x4e161d0 7917 8053 1191 1226 2310989
+0x4e16590 7920 8056 1207 1242 2313642
+Archived ledger after restoring both historical indices
+ledger SHA-256 61f1405e6474ba6de4ac0639abb5a6e02de2340a1a77519ff0938f6d931ab745
+Current peer replay
+Linux x86-64 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 registry 43a29291aa888bb778ed689406740d7ddf124a91abaeb6452dc9f3a3622a3918
+wave13-monomorph-census active 187
+RE-002-node115-deps-wave-override/comparison.json 9b2a1f1f7854a4ce7fbc50e074ac57fdf273014c80fdf11af63c56bab731d21f matches 1
+EXACT 0xd9c47c 0x2e7c000 0x2e7c0f1 index 5 compiler.json/241 census 78 node115-w13-mono-2e7c000
+REJECT 14 controls RE-002-node115-deps-wave-override/comparison.json record 5
+RE-002-i3929-vendor-wave3-peer-relocations/comparison.json 84dca32ed6fc1d3a8e4de45fcbcd9f1eaeed2547694498b20f7800a809182314 matches 4
+TRIAL 0x3ecd1c0 unresolved offsets [585] partial [585, 586, 587, 588]
+EXACT 0xe6e038 0x3ecd1c0 0x3ecd55c index 153 placed.bin+73769 census 103 node115-w13-mono-3ecd1c0
+TRIAL 0x3ecf4e0 unresolved offsets [586] partial [585, 586, 587, 588]
+EXACT 0xe6e11c 0x3ecf4e0 0x3ecf87c index 154 placed.bin+74693 census 104 node115-w13-mono-3ecf4e0
+TRIAL 0x3ecfd50 unresolved offsets [585, 586] partial [585, 586, 587, 588]
+EXACT 0xe6e168 0x3ecfd50 0x3ed00ec index 155 placed.bin+75617 census 105 node115-w13-mono-3ecfd50
+TRIAL 0x3ed00f0 unresolved offsets [585, 586] partial [585, 586, 587, 588]
+EXACT 0xe6e1b4 0x3ed00f0 0x3ed048c index 156 placed.bin+76541 census 106 node115-w13-mono-3ed00f0
+REJECT 14 controls RE-002-i3929-vendor-wave3-peer-relocations/comparison.json record 153
+RE-010-alt-action-deserializers/comparison.json 7a063108cfc63b4962f4704cc6217242996f8ebc4316618a3c9a94fdb11ee71b matches 11
+EXACT 0xd02488 0x233cf90 0x233d01e index 2139 sources/1226+2310989 census 53 node115-w13-mono-233cf90
+TRIAL 0x233fe60 unresolved offsets [87, 88, 89] partial [87, 88, 89]
+EXACT 0xd03200 0x233fe60 0x233feee index 2178 sources/1226+2310989 census 55 node115-w13-mono-233fe60
+EXACT 0xd03d1c 0x2342350 0x23423e9 index 2210 sources/1242+2313642 census 56 node115-w13-mono-2342350
+TRIAL 0x2342600 unresolved offsets [69, 70, 71] partial [69, 70, 71]
+EXACT 0xd03df0 0x2342600 0x2342699 index 2213 sources/1242+2313642 census 57 node115-w13-mono-2342600
+EXACT 0xe3ca24 0x3b6b440 0x3b6b4d9 index 5958 sources/1242+2313642 census 90 node115-w13-mono-3b6b440
+TRIAL 0x3b6d300 unresolved offsets [69, 70, 71] partial [69, 70, 71]
+EXACT 0xe3d310 0x3b6d300 0x3b6d399 index 5985 sources/1242+2313642 census 92 node115-w13-mono-3b6d300
+EXACT 0xe3d53c 0x3b6da00 0x3b6da8e index 5992 sources/1226+2310989 census 93 node115-w13-mono-3b6da00
+TRIAL 0x3b715d0 unresolved offsets [87, 88] partial [87, 88, 89, 90]
+EXACT 0xe3e6d8 0x3b715d0 0x3b7165e index 6038 sources/1226+2310989 census 96 node115-w13-mono-3b715d0
+EXACT 0xf27a18 0x4e13cb0 0x4e13d49 index 8019 sources/1242+2313642 census 138 node115-w13-mono-4e13cb0
+TRIAL 0x4e161d0 unresolved offsets [88, 89, 90] partial [87, 88, 89]
+EXACT 0xf2854c 0x4e161d0 0x4e1625e index 8053 sources/1226+2310989 census 140 node115-w13-mono-4e161d0
+TRIAL 0x4e16590 unresolved offsets [69, 70, 71] partial [69, 70, 71]
+EXACT 0xf28644 0x4e16590 0x4e16629 index 8056 sources/1242+2313642 census 141 node115-w13-mono-4e16590
+REJECT 14 controls RE-010-alt-action-deserializers/comparison.json record 2139
+unmined-crates-wave19-census active 31
+RE-002-i3929-tokio-rayon-peer-relocations/comparison.json cb70e277ba43015a0e3be368c8de6bf8efdacba1aa313cbade836b78c833ec9a matches 6
+TRIAL 0x146b3b0 unresolved offsets [47, 48] partial [47, 48, 49, 50]
+EXACT 0x10408a0 0x146b3b0 0x146b4aa index 1 placed.bin+218 census 3 node115-unmined-w19-146b3b0
+TRIAL 0x176eca0 unresolved offsets [51, 52, 53] partial [51, 52, 53, 54]
+EXACT 0xccdca4 0x176eca0 0x176ece7 index 2 placed.bin+468 census 7 node115-unmined-w19-176eca0
+TRIAL 0x2b7b530 unresolved offsets [51, 52, 53] partial [51, 52, 53, 54]
+EXACT 0xd7f078 0x2b7b530 0x2b7b577 index 3 placed.bin+539 census 12 node115-unmined-w19-2b7b530
+TRIAL 0x43ccd70 unresolved offsets [51, 52, 53] partial [51, 52, 53, 54]
+EXACT 0xea6eb4 0x43ccd70 0x43ccdb7 index 5 placed.bin+815 census 19 node115-unmined-w19-43ccd70
+TRIAL 0x4752c90 unresolved offsets [51, 52, 53] partial [51, 52, 53, 54]
+EXACT 0xefdf94 0x4752c90 0x4752cd7 index 6 placed.bin+886 census 20 node115-unmined-w19-4752c90
+TRIAL 0x5c42380 unresolved offsets [37, 38] partial [37, 38]
+EXACT 0xfddb50 0x5c42380 0x5c423cc index 7 placed.bin+957 census 24 node115-unmined-w19-5c42380
+REJECT 14 controls RE-002-i3929-tokio-rayon-peer-relocations/comparison.json record 1
+zforks-wave3-byte-matches active 204
+RE-002-node115-elf-rmp-action-readers/records.json 8b18e42739fe05c54dfa9e4dffaea4fd036d1c5236f135d529a690c0db7e8e80 matches 3
+TRIAL 0x26e6060 unresolved offsets [168, 169, 170, 212, 213, 214, 215, 238, 239, 240] partial [168, 169, 170, 171, 212, 213, 214, 237, 238, 239, 240]
+EXACT 0xd45df4 0x26e6060 0x26e6161 index 325 models/43 census 90 node115-zforks-w3-vendored-crates-26e6060
+TRIAL 0x3917280 unresolved offsets [168, 169, 170, 212, 213, 214, 215, 237, 238, 239, 240] partial [168, 169, 170, 171, 212, 213, 214, 237, 238, 239, 240]
+EXACT 0xe38410 0x3917280 0x3917381 index 1134 models/43 census 158 node115-zforks-w3-vendored-crates-3917280
+TRIAL 0x5968340 unresolved offsets [168, 169, 170, 212, 213, 214, 215, 237, 238, 239, 240] partial [168, 169, 170, 212, 213, 214, 215, 237, 238, 239, 240]
+EXACT 0xfbbaa0 0x5968340 0x5968441 index 2886 models/43 census 187 node115-zforks-w3-vendored-crates-5968340
+REJECT 14 controls RE-002-node115-elf-rmp-action-readers/records.json record 325
+RE-002-node115-elf-rmp-message-readers/records.json a963043e700098ce2042279d9c52c35f85b72e8bac4a0fa9cea00a6baa5a0e4a matches 3
+EXACT 0xd45df4 0x26e6060 0x26e6161 index 500 models/33 census 90 node115-zforks-w3-vendored-crates-26e6060
+EXACT 0xe38410 0x3917280 0x3917381 index 2125 models/33 census 158 node115-zforks-w3-vendored-crates-3917280
+EXACT 0xfbbaa0 0x5968340 0x5968441 index 4628 models/33 census 187 node115-zforks-w3-vendored-crates-5968340
+REJECT 14 controls RE-002-node115-elf-rmp-message-readers/records.json record 500
+RE-002-node115-elf-rmp-struct-readers/records.json aef5a51ead7ececa8f5714095dba0f250adc763e29a3582fd79e30cf691fb807 matches 3
+EXACT 0xd45df4 0x26e6060 0x26e6161 index 257 models/21 census 90 node115-zforks-w3-vendored-crates-26e6060
+EXACT 0xe38410 0x3917280 0x3917381 index 754 models/21 census 158 node115-zforks-w3-vendored-crates-3917280
+EXACT 0xfbbaa0 0x5968340 0x5968441 index 1978 models/21 census 187 node115-zforks-w3-vendored-crates-5968340
+REJECT 14 controls RE-002-node115-elf-rmp-struct-readers/records.json record 257
+rows 31 distinct FDEs 25 failed trials 19
+ledger SHA-256 574d1eb6c11ce582ea8e2482841e2898ec3a4a6b2022d14d1b4995cf9439f9e2
+Current RMP replay
+std-visitors RE-002-node115-elf-rmp-message-readers/records.json 1 a963043e700098ce2042279d9c52c35f85b72e8bac4a0fa9cea00a6baa5a0e4a
+REJECT std-visitors record 1412 digest path target id bounds partial placement compiler peer
+reports 2846 intervals 2319 different labels 8 table addends 33
+ledger SHA-256 21430e4358cde2541e9785696eb2d5fd0173b96a4da903be27183db86e25f81a
+[1/4] test_rmp_serde_any_inner_census_115.py
+Ran 4 tests in 62.924s
+OK
+[2/4] test_unmined_crates_wave19_census_115.py
+Ran 4 tests in 17.530s
+OK
+[3/4] test_wave13_monomorph_census_115.py
+Ran 4 tests in 19.365s
+OK
+[4/4] test_zforks_wave3_byte_matches_115.py
+Ran 3 tests in 12.916s
+OK
+Isolated unittest discovery: 4 files attempted; 0 failed.

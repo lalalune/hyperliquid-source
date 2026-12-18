@@ -7,7 +7,8 @@ Here the type is taken from two independent sources and a window moves only when
 1. the compiled model the packet matched the window against (records.json: models[record.model].role), which names
    exactly one first-party type, and
 2. the #115 call graph: the nearest functions (callers or callees, up to DEPTH steps) whose own code names serde
-   derive strings "<kind> T with N elements" all name that same single type.
+   derive strings "<kind> T with N elements" all name that same single type. When callers and callees together are
+   ambiguous, the nearest callers alone, then the nearest callees alone, may name it instead.
 
 The owner comes from RE-001-node115-function-owners/type-owners.tsv, basis "reviewed" or "file" only.
 Reads the #115 ELF as data (never runs it). Without --apply it writes review.tsv and summary.json only.
@@ -64,12 +65,15 @@ def main():
         for c in callees:
             up[c].add(start)
 
-    def nearest(start):
+    def nearest(start, way=("up", "down")):
         seen, frontier = {start}, {start}
         for depth in range(1, DEPTH + 1):
             nxt = set()
             for f in frontier:
-                nxt |= (up.get(f, set()) | down.get(f, set())) - seen
+                if "up" in way:
+                    nxt.update(up.get(f, set()) - seen)
+                if "down" in way:
+                    nxt.update(down.get(f, set()) - seen)
             seen |= nxt
             found = [names[f] for f in nxt if names.get(f)]
             if found:
@@ -110,6 +114,14 @@ def main():
             else:
                 t = next(iter(rt))
                 evid = own if own else near
+                if evid != {t} and not own:
+                    for way in (("up",), ("down",)):
+                        d1, n1, _, _ = nearest(w["start"], way)
+                        if n1 == {t}:
+                            evid = n1
+                            row["depth"] = "%s %s" % (way[0], d1)
+                            row["graph_types"] = t
+                            break
                 ow, basis = owners.get(t, ("", ""))
                 row["owner"] = ow
                 if t in WRONG_TYPE_OWNER:

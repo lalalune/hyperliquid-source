@@ -1,0 +1,109 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "source_sha256": "2c57a670ba254b242e7daf637e4dec67ab42747eb44c6b06369e173db85bb874",
+  "section": ".rodata",
+  "start": 8204568,
+  "end": 8204754,
+  "bytes": 186,
+  "raw_equal_bytes": 186,
+  "relocations": [],
+  "normalization_masks": [],
+  "compiled_sha256": "3370ada652b3cd5cedaa4a80392884824c3264a1d38dd50267f04700bb1784d1",
+  "two_builds_equal": true,
+  "negative_controls": 6,
+  "helper_fde": {
+    "start": 72200064,
+    "end": 72200644,
+    "sha256": "05e35f6c8e7ffbfb0c7dcab5fe5b2dfa4cd0c01747b933d3d65e9d6a5b8ecf32"
+  },
+  "decoder_chain": [
+    {
+      "va": 72200178,
+      "bytes": "e8a9368cff",
+      "mnemonic": "call",
+      "operands": "0x3d9e6a0"
+    },
+    {
+      "va": 64612171,
+      "bytes": "ff1557337402",
+      "mnemonic": "call",
+      "operands": "qword ptr [rip + 0x2743357]"
+    },
+    {
+      "va": 23180588,
+      "bytes": "410fb61c01",
+      "mnemonic": "movzx",
+      "operands": "ebx, byte ptr [r9 + rax]"
+    },
+    {
+      "va": 23180593,
+      "bytes": "4881fbff000000",
+      "mnemonic": "cmp",
+      "operands": "rbx, 0xff"
+    },
+    {
+      "va": 23180661,
+      "bytes": "4d6bed3a",
+      "mnemonic": "imul",
+      "operands": "r13, r13, 0x3a"
+    }
+  ],
+  "checked_instructions": [
+    {
+      "va": 72200079,
+      "mnemonic": "test",
+      "operands": "ecx, ecx",
+      "bytes": "85c9"
+    },
+    {
+      "va": 72200081,
+      "mnemonic": "je",
+      "operands": "0x44db045",
+      "bytes": "0f84ae000000"
+    },
+    {
+      "va": 72200103,
+      "mnemonic": "lea",
+      "operands": "r8, [rip - 0x3d07e96]",
+      "bytes": "4c8d056a812ffc"
+    },
+    {
+      "va": 72200218,
+      "mnemonic": "cmp",
+      "operands": "qword ptr [rsp + 0x10], 0x20",
+      "bytes": "48837c241020"
+    },
+    {
+      "va": 72200271,
+      "mnemonic": "cmp",
+      "operands": "word ptr [rsi], 0x7830",
+      "bytes": "66813e3078"
+    },
+    {
+      "va": 72200329,
+      "mnemonic": "cmp",
+      "operands": "r14, 0x40",
+      "bytes": "4983fe40"
+    },
+    {
+      "va": 72200503,
+      "mnemonic": "mov",
+      "operands": "word ptr [rbx], 0x1a2",
+      "bytes": "66c703a201"
+    },
+    {
+      "va": 72200532,
+      "mnemonic": "mov",
+      "operands": "word ptr [rbx], 0xbb",
+      "bytes": "66c703bb00"
+    }
+  ],
+  "new_fde_windows": 0,
+  "registry_credit": 0,
+  "limitations": [
+    "shared alphabet is not exclusive EVM data",
+    "full decoder behavior and code identity not claimed",
+    "prior whole-ELF data coverage not additive",
+    "ownership remains inferred"
+  ]
+}

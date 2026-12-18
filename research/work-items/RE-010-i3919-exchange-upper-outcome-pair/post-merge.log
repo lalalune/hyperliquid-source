@@ -1,0 +1,62 @@
+Post-merge verification against origin/main f307a2aa4d
+
+merged-pair
+0x55d46f0 0x55d5540 3658 bytes each; 810 instructions; 51 differing instructions
+0x55d4420 0x55d4150 706 bytes each; 163 instructions; 12 differing instructions
+64 redirect/opcode controls rejected; two exchange caller sites pinned
+Existing helper reconstruction, two clean offline locked builds:
+0x55d4150 706 bytes, 662 / 662 outside operands, {'instruction mismatch': 662, 'linked operand': 44, 'slot value': 4, 'source symbol': 8}
+0x55d4420 706 bytes, 662 / 662 outside operands, {'instruction mismatch': 662, 'linked operand': 44, 'slot value': 4, 'source symbol': 8}
+No new windows, source operands, denominator or gate credit
+
+merged-row24
+RE-010-i3919-exchange-upper-row24 node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+rustc 1.95.0 (59807616e 2026-04-14)
+0x4dbf780 464 bytes; 440 / 440 outside 6 bound RELA operands; claimed
+  controls {'byte_flips': 464, 'symbol_substitutions': 6, 'valid_destination_redirects': 6, 'truncated_body': 1}
+0x53eea20 160 bytes; 160 / 160 outside 0 bound RELA operands; unclaimed library control
+  controls {'byte_flips': 160, 'symbol_substitutions': 0, 'valid_destination_redirects': 0, 'truncated_body': 1}
+0x51601a0 385 bytes; 349 / 349 outside 9 bound RELA operands; unclaimed library control
+  controls {'byte_flips': 385, 'symbol_substitutions': 9, 'valid_destination_redirects': 9, 'truncated_body': 1}
+Two clean offline locked builds agree; caller sites: 0x54b1a79, 0x54be0b7
+
+merged-row24-tests
+   Compiling base v0.0.0 (/workspace/workers/exchange-3919-b/research/work-items/RE-010-i3919-exchange-upper-row24/probe/base)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.46s
+     Running unittests src/lib.rs (work/exchange115/upper-row24/tests/debug/deps/base-6ec72382cc922558)
+
+running 2 tests
+test tests::boundary_counts_and_reverse_order ... ok
+test tests::last_duplicate_wins_and_threshold_is_after_dedup ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests base
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+merged-verify
+python3 tools/artifacts.py verify
+SHA-256 OK: artifacts/keys/pub_key.asc
+SHA-256 OK: artifacts/node/115/hl-node
+SHA-256 OK: artifacts/node/115/hl-node.asc
+SHA-256 OK: artifacts/node/115/node_metadata.json
+SHA-256 OK: artifacts/visor/captured/hl-visor
+SHA-256 OK: artifacts/visor/captured/hl-visor.asc
+Valid signature: artifacts/node/115/hl-node
+Valid signature: artifacts/visor/captured/hl-visor
+Pinned upstream binary, signature and public key match.
+python3 tools/verify_imports.py
+Verified 39 imported files and all pinned source repositories.
+python3 tools/verify_packets.py
+verify_packets: Packet file digest mismatch: repository-test.log.gz
+make: *** [Makefile:14: verify] Error 1
+
+merged-catalogue-check
+python3 tools/catalogue.py --check
+Catalogue and progress tables match pinned inputs.
+
+merged-overlaps

@@ -1,0 +1,22 @@
+[workspace]
+
+[package]
+name = "tokio-sync-probe"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+publish = false
+
+[lib]
+path = "lib.rs"
+
+[dependencies]
+tokio = { version = "=1.53.1", features = ["sync"] }
+
+[patch.crates-io]
+tokio = { path = "../../../../src/net-utils/vendor/tokio-1.53.1" }
+pin-project-lite = { path = "../../../../src/net-utils/vendor/pin-project-lite-0.2.19" }
+
+[profile.release]
+overflow-checks = true
+lto = "thin"

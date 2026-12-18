@@ -126,7 +126,11 @@ class TransportI3911FpRelocationsWave3Test(unittest.TestCase):
             comps = json.loads(
                 (ROOT / "research/components.json").read_text(encoding="utf-8")
             )["components"]
-            wins = [w for w in reg["windows"] if w.get("evidence") == f"{self.mod.PACKET_REL}/comparison.json"]
+            # Count under the owners the packet was built with: transport-lead moved the
+            # ClientBlocksError windows to node-runtime (RE-001-node115-function-owners/moved-windows.tsv).
+            sys.path.append(str(ROOT / "research/work-items/RE-001-node115-function-owners"))
+            from moved import restore
+            wins = [w for w in restore(reg["windows"]) if w.get("evidence") == f"{self.mod.PACKET_REL}/comparison.json"]
             mini = self.mod._mini_registry(ROOT, reg, wins)
             stage_dir = ROOT / "work/i3911"
             stage_dir.mkdir(parents=True, exist_ok=True)

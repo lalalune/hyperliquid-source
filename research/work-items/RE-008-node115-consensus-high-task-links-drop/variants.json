@@ -1,0 +1,305 @@
+[
+  {
+    "name": "opt2",
+    "flags": [
+      "-C",
+      "opt-level=2"
+    ],
+    "elf_sha256": "f56c4cc01c0e27a29b8ba5275fa732127e23ad381fee3d8bf65f0c2b8655897a",
+    "body": "415653504889fbe8b4070000488b4308f048ff08750a488d7b08ff1588630500488d7b20e827fcffff4883c3704889df4883c4085b415ee974f3ffff4989c6eb1c4989c6eb204989c6488b4308f048ff08750a488d7b08ff154b630500488d7b20e8eafbffff4883c3704889dfe83ef3ffff4c89f7e856d80400ff1540610500",
+    "relocations": [
+      {
+        "offset": 8,
+        "width": 4,
+        "type": 4,
+        "addend": 286988,
+        "symbol": "_ZN4core3ptr97drop_in_place$LT$tokio..sync..mpsc..unbounded..UnboundedReceiver$LT$messages..model..Task$GT$$GT$17h8afc9c6c0da26355E"
+      },
+      {
+        "offset": 28,
+        "width": 4,
+        "type": 9,
+        "addend": -4,
+        "symbol": "_ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17h07014b1236ea158bE"
+      },
+      {
+        "offset": 37,
+        "width": 4,
+        "type": 4,
+        "addend": 284060,
+        "symbol": "_ZN4core3ptr43drop_in_place$LT$messages..model..Links$GT$17h0953b0fe66f051ceE"
+      },
+      {
+        "offset": 56,
+        "width": 4,
+        "type": 4,
+        "addend": 281852,
+        "symbol": "_ZN4core3ptr127drop_in_place$LT$messages..model..Counted$LT$tokio..sync..mpsc..unbounded..UnboundedSender$LT$messages..model..Task$GT$$GT$$GT$17h7a132bd5e036b7e5E"
+      },
+      {
+        "offset": 89,
+        "width": 4,
+        "type": 9,
+        "addend": -4,
+        "symbol": "_ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17h07014b1236ea158bE"
+      },
+      {
+        "offset": 98,
+        "width": 4,
+        "type": 4,
+        "addend": 284060,
+        "symbol": "_ZN4core3ptr43drop_in_place$LT$messages..model..Links$GT$17h0953b0fe66f051ceE"
+      },
+      {
+        "offset": 110,
+        "width": 4,
+        "type": 4,
+        "addend": 281852,
+        "symbol": "_ZN4core3ptr127drop_in_place$LT$messages..model..Counted$LT$tokio..sync..mpsc..unbounded..UnboundedSender$LT$messages..model..Task$GT$$GT$$GT$17h7a132bd5e036b7e5E"
+      },
+      {
+        "offset": 118,
+        "width": 4,
+        "type": 4,
+        "addend": -4,
+        "symbol": "_Unwind_Resume"
+      },
+      {
+        "offset": 124,
+        "width": 4,
+        "type": 9,
+        "addend": -4,
+        "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup"
+      }
+    ],
+    "frame": {
+      "start": 449488,
+      "range": 128,
+      "cfa": "0400000000420e10410e18410e2083038e02700e18410e10420e08450e200000",
+      "cie": "1c00000000000000017a504c5200017810079b000000001b1b0c070890010000",
+      "personality": "rust_eh_personality",
+      "lsda": "ff9b1d0118070546001a063c0024054100292e0000571b7a01720e00007f000000",
+      "types": [],
+      "sites": [
+        [
+          7,
+          5,
+          70,
+          0
+        ],
+        [
+          26,
+          6,
+          60,
+          0
+        ],
+        [
+          36,
+          5,
+          65,
+          0
+        ],
+        [
+          41,
+          46,
+          0,
+          0
+        ],
+        [
+          87,
+          27,
+          122,
+          1
+        ],
+        [
+          114,
+          14,
+          0,
+          0
+        ]
+      ],
+      "filters": {
+        "1": [
+          -1
+        ]
+      },
+      "fde": 109040,
+      "lsda_va": 147952,
+      "cie_va": 98732
+    },
+    "comparison": {
+      "source_length": 128,
+      "target_length": 123,
+      "extent_match": false,
+      "credit": false
+    }
+  },
+  {
+    "name": "cgu16",
+    "flags": [
+      "-C",
+      "codegen-units=16"
+    ],
+    "elf_sha256": "804d27fa1b200b9069939226d4c3b2347d64d2bd607e308967435f0f6ddb3cb5",
+    "body": "415653504889fbe834faffff488b03f048ff0875094889dfff15aa5c0500488b4308f048ff08750a488d7b08ff15be5c0500488d7b20e8b5feffff4883c3704889df4883c4085b415ee9c2fcffff4989c6eb334989c6eb1a4989c6eb324989c6488b03f048ff0875094889dfff15565c0500488b4308f048ff08750a488d7b08ff156a5c0500488d7b20e861feffff4883c3704889dfe875fcffff4c89f7e8add10400ff155f5a0500ff15595a0500",
+    "relocations": [
+      {
+        "offset": 8,
+        "width": 4,
+        "type": 4,
+        "addend": -4,
+        "symbol": "_ZN82_$LT$tokio..sync..mpsc..chan..Rx$LT$T$C$S$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17h5b477de4dbef5218E"
+      },
+      {
+        "offset": 26,
+        "width": 4,
+        "type": 9,
+        "addend": -4,
+        "symbol": "_ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17hde27e0c661ab5b1fE"
+      },
+      {
+        "offset": 46,
+        "width": 4,
+        "type": 9,
+        "addend": -4,
+        "symbol": "_ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17h07014b1236ea158bE"
+      },
+      {
+        "offset": 55,
+        "width": 4,
+        "type": 4,
+        "addend": 287420,
+        "symbol": "_ZN4core3ptr43drop_in_place$LT$messages..model..Links$GT$17h0953b0fe66f051ceE"
+      },
+      {
+        "offset": 74,
+        "width": 4,
+        "type": 4,
+        "addend": 286940,
+        "symbol": "_ZN4core3ptr127drop_in_place$LT$messages..model..Counted$LT$tokio..sync..mpsc..unbounded..UnboundedSender$LT$messages..model..Task$GT$$GT$$GT$17h7a132bd5e036b7e5E"
+      },
+      {
+        "offset": 110,
+        "width": 4,
+        "type": 9,
+        "addend": -4,
+        "symbol": "_ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17hde27e0c661ab5b1fE"
+      },
+      {
+        "offset": 130,
+        "width": 4,
+        "type": 9,
+        "addend": -4,
+        "symbol": "_ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17h07014b1236ea158bE"
+      },
+      {
+        "offset": 139,
+        "width": 4,
+        "type": 4,
+        "addend": 287420,
+        "symbol": "_ZN4core3ptr43drop_in_place$LT$messages..model..Links$GT$17h0953b0fe66f051ceE"
+      },
+      {
+        "offset": 151,
+        "width": 4,
+        "type": 4,
+        "addend": 286940,
+        "symbol": "_ZN4core3ptr127drop_in_place$LT$messages..model..Counted$LT$tokio..sync..mpsc..unbounded..UnboundedSender$LT$messages..model..Task$GT$$GT$$GT$17h7a132bd5e036b7e5E"
+      },
+      {
+        "offset": 159,
+        "width": 4,
+        "type": 4,
+        "addend": -4,
+        "symbol": "_Unwind_Resume"
+      },
+      {
+        "offset": 165,
+        "width": 4,
+        "type": 9,
+        "addend": -4,
+        "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup"
+      },
+      {
+        "offset": 171,
+        "width": 4,
+        "type": 9,
+        "addend": -4,
+        "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup"
+      }
+    ],
+    "frame": {
+      "start": 452896,
+      "range": 175,
+      "cfa": "0400000000420e10410e18410e2083038e0202420e18410e10420e08450e2000",
+      "cie": "1c00000000000000017a504c5200017810079b000000001b1b0c070890010000",
+      "personality": "rust_eh_personality",
+      "lsda": "ff9b29012407055d00150953002c064e00360558003b2e00006909a3010180011ba901019b011400007f000000",
+      "types": [],
+      "sites": [
+        [
+          7,
+          5,
+          93,
+          0
+        ],
+        [
+          21,
+          9,
+          83,
+          0
+        ],
+        [
+          44,
+          6,
+          78,
+          0
+        ],
+        [
+          54,
+          5,
+          88,
+          0
+        ],
+        [
+          59,
+          46,
+          0,
+          0
+        ],
+        [
+          105,
+          9,
+          163,
+          1
+        ],
+        [
+          128,
+          27,
+          169,
+          1
+        ],
+        [
+          155,
+          20,
+          0,
+          0
+        ]
+      ],
+      "filters": {
+        "1": [
+          -1
+        ]
+      },
+      "fde": 109664,
+      "lsda_va": 148524,
+      "cie_va": 99180
+    },
+    "comparison": {
+      "source_length": 175,
+      "target_length": 123,
+      "extent_match": false,
+      "credit": false
+    }
+  }
+]

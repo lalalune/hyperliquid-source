@@ -1,7 +1,7 @@
 # RE-009 #3923: functions reached only through `Exchange<Aux>::abci_hash`
 
 Target: Linux x86-64 hl-node #115, SHA-256 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301.
-Addresses are ELF VAs. The binary is read as data, never run. Registry and owner columns are a snapshot at 5587bd96bb.
+Addresses are ELF VAs. The binary is read as data, never run. Registry and owner columns are a snapshot at ed2bfce786.
 
 ## Question
 
@@ -15,7 +15,8 @@ label names nothing checkable. Which code reaches them, and what else is reached
   RE-001-node115-fde-component-ownership; plus an LEA of a trait-vtable-shaped `.data.rel.ro` table (parser of
   RE-009-node115-abci-vtable-census), which reaches every drop and method slot of that table.
 * Entries: the three `abci_hash` state-root hashers, already registered under `abci`:
-  `0x269a1b0` (`Exchange<NoopAux>`), `0x4e34320` and `0x4e34ce0` (`Exchange<LiveAux>`).
+  `0x269a1b0` and `0x4e34ce0` (`Exchange<NoopAux>`, two codegen units) and `0x4e34320` (`Exchange<LiveAux>`), as the
+  registered labels name them.
 * A function below the entries is "only through the entries" when no function outside the entries' subtree, starting
   from any function without referrers, reaches it without passing an entry.
 * Strict set: in addition, every function pointed to by a RELATIVE word outside `.got` and outside a parsed table,
@@ -36,15 +37,15 @@ Strict set by status at the snapshot:
 | --- | ---: | ---: |
 | registered abci | 1,412 | 445,197 |
 | registered foundation (dependency) | 285 | 42,762 |
-| uncompared, owners.tsv component:abci | 94 | 28,696 |
+| uncompared, owners.tsv component:abci | 95 | 33,308 |
 | uncompared, owners.tsv unknown | 89 | 10,935 |
-| uncompared, owners.tsv crate:rayon_core | 13 | 7,519 |
-| uncompared, owners.tsv sysroot:core | 57 | 4,945 |
+| uncompared, owners.tsv crate:rayon_core | 11 | 7,135 |
 | uncompared, owners.tsv component:info-api | 1 | 4,668 |
-| uncompared, owners.tsv component:storage | 1 | 4,612 |
+| uncompared, owners.tsv sysroot:core | 56 | 4,597 |
 | registered storage (dependency) | 9 | 2,637 |
 | uncompared, owners.tsv component:action-wire | 9 | 1,310 |
 | uncompared, owners.tsv crate:rayon | 1 | 1,248 |
+| uncompared, owners.tsv sysroot:std | 3 | 732 |
 | registered consensus | 3 | 564 |
 | registered foundation | 7 | 388 |
 | registered vaults | 1 | 367 |
@@ -61,11 +62,13 @@ and are removed by the strict rule.
 
 * Observation: every "Root ..." window is reached from `abci_hash` through descriptor tables, and no call or table
   path reaches any of them without passing `abci_hash`. The two largest non-root referrers are the root capture jobs
-  `0x54423c0` (LiveAux, 4,612 B) and `0x2b7f5b0` (NoopAux, 4,668 B), called only by the hashers.
+  `0x54423c0` (4,612 B, called by `0x4e34320` and `0x4e34ce0`) and `0x2b7f5b0` (4,668 B, called by `0x269a1b0`).
+  The two copies follow the codegen unit of their caller, not the Aux type.
 * Inference: the root visitor family is the traversal of the abci state root. This is caller- and data-backed owner
   evidence for the 1,352 windows, which the owner table had as `registered-claim` only.
-* Inference: `0x2b7f5b0` is listed by the info-api inventory and `0x54423c0` is a storage lead in owners.tsv. Both are
-  reached only from the hashers, so the owner table's leads for them are doubtful. Neither is changed here.
+* Inference: owners.tsv has `0x54423c0` as an abci lead (callers-first-party) but `0x2b7f5b0`, its codegen-unit twin, as
+  an info-api lead because only the info-api inventory lists it. Both are reached only from the hashers, so the info-api
+  lead for `0x2b7f5b0` is doubtful. Nothing is changed here.
 * Not an owner proof by itself: "only through abci_hash" says where code is used, not which crate defines it.
   Generic library instances (rayon_core, core, alloc, the 285 foundation dependency windows) stay dependencies by the
   function item rule. The 266 uncompared functions (64,027 B) in the strict set are inventory leads for `abci`.

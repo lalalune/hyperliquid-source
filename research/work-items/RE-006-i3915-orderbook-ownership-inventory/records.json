@@ -3,8 +3,8 @@
  "issue": 3915,
  "classes": {
   "accessor-file:unresolved": {
-   "functions": 137,
-   "bytes": 318306
+   "functions": 124,
+   "bytes": 257475
   },
   "calls-core:orderbook": {
    "functions": 26,
@@ -14,9 +14,13 @@
    "functions": 20,
    "bytes": 177045
   },
+  "dispatch-callee:elsewhere": {
+   "functions": 23,
+   "bytes": 66191
+  },
   "no-file:unresolved": {
-   "functions": 228,
-   "bytes": 258981
+   "functions": 216,
+   "bytes": 253159
   },
   "other-file:action-wire": {
    "functions": 3,
@@ -47,8 +51,8 @@
    "bytes": 333
   },
   "reviewed-first-party:action-wire": {
-   "functions": 7,
-   "bytes": 2870
+   "functions": 12,
+   "bytes": 3217
   },
   "reviewed-first-party:assets": {
    "functions": 2,
@@ -67,16 +71,12 @@
    "bytes": 1427
   },
   "reviewed-first-party:orderbook": {
-   "functions": 978,
-   "bytes": 1083506
+   "functions": 1048,
+   "bytes": 1161692
   },
   "reviewed-first-party:risk": {
    "functions": 5,
    "bytes": 4981
-  },
-  "reviewed-first-party:serialization": {
-   "functions": 1,
-   "bytes": 47
   },
   "reviewed-library:foundation": {
    "functions": 8,
@@ -88,8 +88,8 @@
   }
  },
  "universe": {
-  "functions": 1513,
-  "bytes": 2507429
+  "functions": 1585,
+  "bytes": 2585453
  },
  "reviewed_owner_by_file": {
   "base/src/bucket_guard.rs": {
@@ -216,17 +216,27 @@
   "l1/src/sub_account.rs": {}
  },
  "all_callers_orderbook_rule": {
-  "library": 742,
-  "orderbook": 204,
-  "other first-party": 67
+  "library": 833,
+  "orderbook": 253,
+  "other first-party": 50
  },
  "calls_core_file_rule": {
   "orderbook": 16
  },
  "other_component_file_rule": {
-  "file component": 960,
+  "file component": 961,
   "orderbook": 0,
   "other": 93
+ },
+ "dispatch_callee_rule": {
+  "action-wire": 9,
+  "bridge": 1,
+  "dex-registry": 7,
+  "exchange": 8,
+  "fees": 4,
+  "foundation": 1,
+  "library": 18,
+  "staking": 2
  },
  "old_inventory": {
   "functions": 749,
@@ -252,6 +262,11 @@
     "assets"
    ],
    [
+    "0x292d2f0",
+    "first-party",
+    "action-wire"
+   ],
+   [
     "0x294d730",
     "library",
     "orderbook"
@@ -260,6 +275,11 @@
     "0x3d987f0",
     "first-party",
     "risk"
+   ],
+   [
+    "0x4695ba0",
+    "first-party",
+    "action-wire"
    ],
    [
     "0x5153d20",
@@ -294,7 +314,12 @@
    [
     "0x51ad190",
     "first-party",
-    "serialization"
+    "action-wire"
+   ],
+   [
+    "0x51ad5c0",
+    "first-party",
+    "action-wire"
    ],
    [
     "0x543fb50",
@@ -352,7 +377,7 @@
     "orderbook"
    ]
   ],
-  "owned_windows_it_lacks": 426
+  "owned_windows_it_lacks": 499
  },
  "total_function_windows": null
 }

@@ -1,0 +1,178 @@
+COMMAND: python3 research/work-items/RE-008-node115-consensus-low-ring-lower-bound/verify.py --rebuild --write
+RE-008-node115-consensus-low-ring-lower-bound node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+rustc 1.95.0 (59807616e 2026-04-14) GNU objdump (GNU Binutils for Ubuntu) 2.42
+cargo +1.95.0 rustc --release --offline --locked -- -C link-arg=-Wl,--emit-relocs strict
+   Compiling shlex v2.0.1 (/workspace/workers/consensus-low/src/node115-consensus/vendor/shlex-2.0.1)
+   Compiling find-msvc-tools v0.1.18 (/workspace/workers/consensus-low/src/node115-risk-spot-keyed-refresh/vendor/find-msvc-tools-0.1.18)
+   Compiling libc v0.2.191 (/workspace/workers/consensus-low/src/net-utils/vendor/libc-0.2.191)
+   Compiling cc v1.14.0 (/workspace/workers/consensus-low/src/node115-risk-spot-keyed-refresh/vendor/cc-1.14.0)
+   Compiling tikv-jemalloc-sys v0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7 (/workspace/workers/consensus-low/src/node115-risk-spot-keyed-refresh/vendor/tikv-jemalloc-sys-0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7)
+   Compiling tikv-jemallocator v0.6.0 (/workspace/workers/consensus-low/src/node115-risk-spot-keyed-refresh/vendor/tikv-jemallocator-0.6.0)
+warning: unexpected `cfg` condition value: `mipsel`
+  --> /workspace/workers/consensus-low/src/node115-risk-spot-keyed-refresh/vendor/tikv-jemallocator-0.6.0/src/lib.rs:48:5
+   |
+48 |     target_arch = "mipsel",
+   |     ^^^^^^^^^^^^^^--------
+   |                   |
+   |                   help: there is a expected value with a similar name: `"mips64"`
+   |
+   = note: expected values for `target_arch` are: `aarch64`, `amdgpu`, `arm`, `arm64ec`, `avr`, `bpf`, `csky`, `hexagon`, `loongarch32`, `loongarch64`, `m68k`, `mips`, `mips32r6`, `mips64`, `mips64r6`, `msp430`, `nvptx64`, `powerpc`, `powerpc64`, `riscv32`, `riscv64`, `s390x`, `sparc`, `sparc64`, `wasm32`, `wasm64`, `x86`, `x86_64`, and `xtensa`
+   = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+   = note: `#[warn(unexpected_cfgs)]` on by default
+
+warning: unexpected `cfg` condition value: `powerpc64le`
+  --> /workspace/workers/consensus-low/src/node115-risk-spot-keyed-refresh/vendor/tikv-jemallocator-0.6.0/src/lib.rs:57:5
+   |
+57 |     target_arch = "powerpc64le",
+   |     ^^^^^^^^^^^^^^-------------
+   |                   |
+   |                   help: there is a expected value with a similar name: `"powerpc64"`
+   |
+   = note: expected values for `target_arch` are: `aarch64`, `amdgpu`, `arm`, `arm64ec`, `avr`, `bpf`, `csky`, `hexagon`, `loongarch32`, `loongarch64`, `m68k`, `mips`, `mips32r6`, `mips64`, `mips64r6`, `msp430`, `nvptx64`, `powerpc`, `powerpc64`, `riscv32`, `riscv64`, `s390x`, `sparc`, `sparc64`, `wasm32`, `wasm64`, `x86`, `x86_64`, and `xtensa`
+   = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+warning: `tikv-jemallocator` (lib) generated 2 warnings
+   Compiling ring-lower-bound v0.1.0 (/tmp/tmpd0on950l)
+    Finished `release` profile [optimized] target(s) in 40.76s
+ELF afc37165db57f0883b89fffee84510aa7ff0665675581d2f23ecca2a1d83dfdf _ZN5alloc11collections9vec_deque21VecDeque$LT$T$C$A$GT$15partition_point17h4d2da06c88669d1cE 250 eb2877a8b8e09e8cee05c33cb4d02b8748c43a84227723b05f039168ea467aee
+cargo +1.95.0 rustc --release --offline --locked -- -C link-arg=-Wl,--emit-relocs strict
+   Compiling find-msvc-tools v0.1.18 (/workspace/workers/consensus-low/src/node115-risk-spot-keyed-refresh/vendor/find-msvc-tools-0.1.18)
+   Compiling shlex v2.0.1 (/workspace/workers/consensus-low/src/node115-consensus/vendor/shlex-2.0.1)
+   Compiling libc v0.2.191 (/workspace/workers/consensus-low/src/net-utils/vendor/libc-0.2.191)
+   Compiling cc v1.14.0 (/workspace/workers/consensus-low/src/node115-risk-spot-keyed-refresh/vendor/cc-1.14.0)
+   Compiling tikv-jemalloc-sys v0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7 (/workspace/workers/consensus-low/src/node115-risk-spot-keyed-refresh/vendor/tikv-jemalloc-sys-0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7)
+   Compiling tikv-jemallocator v0.6.0 (/workspace/workers/consensus-low/src/node115-risk-spot-keyed-refresh/vendor/tikv-jemallocator-0.6.0)
+warning: unexpected `cfg` condition value: `mipsel`
+  --> /workspace/workers/consensus-low/src/node115-risk-spot-keyed-refresh/vendor/tikv-jemallocator-0.6.0/src/lib.rs:48:5
+   |
+48 |     target_arch = "mipsel",
+   |     ^^^^^^^^^^^^^^--------
+   |                   |
+   |                   help: there is a expected value with a similar name: `"mips64"`
+   |
+   = note: expected values for `target_arch` are: `aarch64`, `amdgpu`, `arm`, `arm64ec`, `avr`, `bpf`, `csky`, `hexagon`, `loongarch32`, `loongarch64`, `m68k`, `mips`, `mips32r6`, `mips64`, `mips64r6`, `msp430`, `nvptx64`, `powerpc`, `powerpc64`, `riscv32`, `riscv64`, `s390x`, `sparc`, `sparc64`, `wasm32`, `wasm64`, `x86`, `x86_64`, and `xtensa`
+   = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+   = note: `#[warn(unexpected_cfgs)]` on by default
+
+warning: unexpected `cfg` condition value: `powerpc64le`
+  --> /workspace/workers/consensus-low/src/node115-risk-spot-keyed-refresh/vendor/tikv-jemallocator-0.6.0/src/lib.rs:57:5
+   |
+57 |     target_arch = "powerpc64le",
+   |     ^^^^^^^^^^^^^^-------------
+   |                   |
+   |                   help: there is a expected value with a similar name: `"powerpc64"`
+   |
+   = note: expected values for `target_arch` are: `aarch64`, `amdgpu`, `arm`, `arm64ec`, `avr`, `bpf`, `csky`, `hexagon`, `loongarch32`, `loongarch64`, `m68k`, `mips`, `mips32r6`, `mips64`, `mips64r6`, `msp430`, `nvptx64`, `powerpc`, `powerpc64`, `riscv32`, `riscv64`, `s390x`, `sparc`, `sparc64`, `wasm32`, `wasm64`, `x86`, `x86_64`, and `xtensa`
+   = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+warning: `tikv-jemallocator` (lib) generated 2 warnings
+   Compiling ring-lower-bound v0.1.0 (/tmp/tmpggmrlbdf)
+    Finished `release` profile [optimized] target(s) in 39.37s
+ELF afc37165db57f0883b89fffee84510aa7ff0665675581d2f23ecca2a1d83dfdf _ZN5alloc11collections9vec_deque21VecDeque$LT$T$C$A$GT$15partition_point17h4d2da06c88669d1cE 250 eb2877a8b8e09e8cee05c33cb4d02b8748c43a84227723b05f039168ea467aee
+cargo +1.95.0 rustc --release --offline --locked -- -C link-arg=-Wl,--emit-relocs inclusive
+warning: unexpected `cfg` condition value: `mipsel`
+  --> /workspace/workers/consensus-low/src/node115-risk-spot-keyed-refresh/vendor/tikv-jemallocator-0.6.0/src/lib.rs:48:5
+   |
+48 |     target_arch = "mipsel",
+   |     ^^^^^^^^^^^^^^--------
+   |                   |
+   |                   help: there is a expected value with a similar name: `"mips64"`
+   |
+   = note: expected values for `target_arch` are: `aarch64`, `amdgpu`, `arm`, `arm64ec`, `avr`, `bpf`, `csky`, `hexagon`, `loongarch32`, `loongarch64`, `m68k`, `mips`, `mips32r6`, `mips64`, `mips64r6`, `msp430`, `nvptx64`, `powerpc`, `powerpc64`, `riscv32`, `riscv64`, `s390x`, `sparc`, `sparc64`, `wasm32`, `wasm64`, `x86`, `x86_64`, and `xtensa`
+   = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+   = note: `#[warn(unexpected_cfgs)]` on by default
+
+warning: unexpected `cfg` condition value: `powerpc64le`
+  --> /workspace/workers/consensus-low/src/node115-risk-spot-keyed-refresh/vendor/tikv-jemallocator-0.6.0/src/lib.rs:57:5
+   |
+57 |     target_arch = "powerpc64le",
+   |     ^^^^^^^^^^^^^^-------------
+   |                   |
+   |                   help: there is a expected value with a similar name: `"powerpc64"`
+   |
+   = note: expected values for `target_arch` are: `aarch64`, `amdgpu`, `arm`, `arm64ec`, `avr`, `bpf`, `csky`, `hexagon`, `loongarch32`, `loongarch64`, `m68k`, `mips`, `mips32r6`, `mips64`, `mips64r6`, `msp430`, `nvptx64`, `powerpc`, `powerpc64`, `riscv32`, `riscv64`, `s390x`, `sparc`, `sparc64`, `wasm32`, `wasm64`, `x86`, `x86_64`, and `xtensa`
+   = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+warning: `tikv-jemallocator` (lib) generated 2 warnings
+   Compiling ring-lower-bound v0.1.0 (/tmp/tmpggmrlbdf)
+    Finished `release` profile [optimized] target(s) in 2.37s
+ELF b4813b0ec5a137c5487e07eb66e828928dba62212932dcafa34039818fce304b _ZN5alloc11collections9vec_deque21VecDeque$LT$T$C$A$GT$15partition_point17h4d2da06c88669d1cE 268 7f7de0162350b4bcf00ec3ebc866b7222b0ca4f4edc66b77f2fe18b992f7f162
+CFI target 10000000d00a070064ce7a01fa00000000000000 compiled 14000000b40d0000602f0200fa0000000000000000000000
+0x24c4810 0x24c490a 250 raw equal, byte mutations rejected 250 CFI equal
+
+COMMAND: empty CARGO_HOME cargo +1.95.0 test --offline --locked --manifest-path research/work-items/RE-008-node115-consensus-low-ring-lower-bound/Cargo.toml
+   Compiling shlex v2.0.1 (/workspace/workers/consensus-low/src/node115-consensus/vendor/shlex-2.0.1)
+   Compiling find-msvc-tools v0.1.18 (/workspace/workers/consensus-low/src/node115-risk-spot-keyed-refresh/vendor/find-msvc-tools-0.1.18)
+   Compiling libc v0.2.191 (/workspace/workers/consensus-low/src/net-utils/vendor/libc-0.2.191)
+   Compiling cc v1.14.0 (/workspace/workers/consensus-low/src/node115-risk-spot-keyed-refresh/vendor/cc-1.14.0)
+   Compiling tikv-jemalloc-sys v0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7 (/workspace/workers/consensus-low/src/node115-risk-spot-keyed-refresh/vendor/tikv-jemalloc-sys-0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7)
+   Compiling tikv-jemallocator v0.6.0 (/workspace/workers/consensus-low/src/node115-risk-spot-keyed-refresh/vendor/tikv-jemallocator-0.6.0)
+warning: unexpected `cfg` condition value: `mipsel`
+  --> /workspace/workers/consensus-low/src/node115-risk-spot-keyed-refresh/vendor/tikv-jemallocator-0.6.0/src/lib.rs:48:5
+   |
+48 |     target_arch = "mipsel",
+   |     ^^^^^^^^^^^^^^--------
+   |                   |
+   |                   help: there is a expected value with a similar name: `"mips64"`
+   |
+   = note: expected values for `target_arch` are: `aarch64`, `amdgpu`, `arm`, `arm64ec`, `avr`, `bpf`, `csky`, `hexagon`, `loongarch32`, `loongarch64`, `m68k`, `mips`, `mips32r6`, `mips64`, `mips64r6`, `msp430`, `nvptx64`, `powerpc`, `powerpc64`, `riscv32`, `riscv64`, `s390x`, `sparc`, `sparc64`, `wasm32`, `wasm64`, `x86`, `x86_64`, and `xtensa`
+   = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+   = note: `#[warn(unexpected_cfgs)]` on by default
+
+warning: unexpected `cfg` condition value: `powerpc64le`
+  --> /workspace/workers/consensus-low/src/node115-risk-spot-keyed-refresh/vendor/tikv-jemallocator-0.6.0/src/lib.rs:57:5
+   |
+57 |     target_arch = "powerpc64le",
+   |     ^^^^^^^^^^^^^^-------------
+   |                   |
+   |                   help: there is a expected value with a similar name: `"powerpc64"`
+   |
+   = note: expected values for `target_arch` are: `aarch64`, `amdgpu`, `arm`, `arm64ec`, `avr`, `bpf`, `csky`, `hexagon`, `loongarch32`, `loongarch64`, `m68k`, `mips`, `mips32r6`, `mips64`, `mips64r6`, `msp430`, `nvptx64`, `powerpc`, `powerpc64`, `riscv32`, `riscv64`, `s390x`, `sparc`, `sparc64`, `wasm32`, `wasm64`, `x86`, `x86_64`, and `xtensa`
+   = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+warning: `tikv-jemallocator` (lib) generated 2 warnings
+   Compiling ring-lower-bound v0.1.0 (/workspace/workers/consensus-low/research/work-items/RE-008-node115-consensus-low-ring-lower-bound)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 39.36s
+     Running unittests main.rs (work/ring-tests/debug/deps/ring_lower_bound-6d0e6ed1b6dee203)
+
+running 1 test
+test wrapped_duplicate_and_unsigned_boundaries ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+COMMAND: python3 tools/run_tests.py --only test_consensus_low_ring_lower_bound_115.py
+
+[1/1] test_consensus_low_ring_lower_bound_115.py
+test_dispatch_mutations (test_consensus_low_ring_lower_bound_115.RingLowerBound.test_dispatch_mutations) ... ok
+test_static_match (test_consensus_low_ring_lower_bound_115.RingLowerBound.test_static_match) ... ok
+test_unwind_corruption (test_consensus_low_ring_lower_bound_115.RingLowerBound.test_unwind_corruption) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.398s
+
+OK
+RE-008-node115-consensus-low-ring-lower-bound node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+CFI target 10000000d00a070064ce7a01fa00000000000000 compiled 14000000b40d0000602f0200fa0000000000000000000000
+0x24c4810 0x24c490a 250 raw equal, byte mutations rejected 250 CFI equal
+CFI target 10000000d00a070064ce7a01fa00000000000000 compiled 10000000d00a070064ce7a01fa00000000010000
+
+Isolated unittest discovery: 1 files attempted; 0 failed.
+
+FINAL VERIFIER (explicit zero-only FDE padding check):
+
+[1/1] test_consensus_low_ring_lower_bound_115.py
+test_dispatch_mutations (test_consensus_low_ring_lower_bound_115.RingLowerBound.test_dispatch_mutations) ... ok
+test_static_match (test_consensus_low_ring_lower_bound_115.RingLowerBound.test_static_match) ... ok
+test_unwind_corruption (test_consensus_low_ring_lower_bound_115.RingLowerBound.test_unwind_corruption) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.401s
+
+OK
+RE-008-node115-consensus-low-ring-lower-bound node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+CFI target 10000000d00a070064ce7a01fa00000000000000 compiled 14000000b40d0000602f0200fa0000000000000000000000
+0x24c4810 0x24c490a 250 raw equal, byte mutations rejected 250 CIE/range equal; leaf CFI nops only (padding differs)
+CFI target 10000000d00a070064ce7a01fa00000000000000 compiled 10000000d00a070064ce7a01fa00000000010000
+
+Isolated unittest discovery: 1 files attempted; 0 failed.
