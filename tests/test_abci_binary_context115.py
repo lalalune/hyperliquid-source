@@ -331,6 +331,15 @@ class BinaryContextTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             subject.named_section([row], '.nope')
 
+    def test_rip_relative_rejects_empty_prefix(self):
+        sec = {'name': '.text', 'type': 1, 'flags': 6, 'address': 0x100,
+               'offset': 0, 'size': 7}
+        data = b'\x48\x8d\x0d\x00\x00\x00\x00'
+        self.assertEqual(subject.rip_relative(data, [sec], 0x100, b'\x48\x8d\x0d'),
+                         (0x107, data, 0))
+        with self.assertRaises(ValueError):
+            subject.rip_relative(data, [sec], 0x100, b'')
+
     def test_layout_identity_and_negative_controls(self):
         rows, values = subject.operand_rows(self.image, self.secs)
         self.assertEqual(len(rows), 62)
@@ -368,6 +377,21 @@ class BinaryContextTests(unittest.TestCase):
                     subject.bytes_at(b'abcdef', [row], 0x100, bad)
         with self.assertRaises(ValueError):
             subject.bytes_at(b'abcdef', [row], 0x100, b'abd')
+
+    def test_rip_relative_requires_exact_prefix(self):
+        class FakeBytes(bytes):
+            pass
+        sec = {'name': '.text', 'type': 1, 'flags': 6, 'address': 0x100,
+               'offset': 0, 'size': 7}
+        data = b'\x48\x8d\x0d\x00\x00\x00\x00'
+        self.assertEqual(subject.rip_relative(data, [sec], 0x100, b'\x48\x8d\x0d'),
+                         (0x107, data, 0))
+        for bad in (FakeBytes(b'\x48\x8d\x0d'), bytearray(b'\x48\x8d\x0d')):
+            with self.subTest(prefix=type(bad).__name__):
+                with self.assertRaises(ValueError):
+                    subject.rip_relative(data, [sec], 0x100, bad)
+        with self.assertRaises(ValueError):
+            subject.rip_relative(data, [sec], 0x100, b'\x48\x8d\x05')
 
     def test_scalar_boundaries_and_sign(self):
         examples = [(0x00, b'', ('tag9', 0, 0)),

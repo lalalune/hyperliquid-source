@@ -270,6 +270,8 @@ def edge_rows(data, secs):
 
 
 def rip_relative(data, secs, va, prefix):
+    if type(prefix) is not bytes or not prefix:
+        raise ValueError('RIP-relative prefix must be exact non-empty bytes')
     raw, off = read_va(data, secs, va, len(prefix) + 4)
     if raw[:len(prefix)] != prefix:
         raise ValueError('RIP-relative opcode differs')
