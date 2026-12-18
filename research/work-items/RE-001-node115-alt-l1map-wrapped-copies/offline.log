@@ -1,8 +1,8 @@
 rustc 1.95.0 (59807616e 2026-04-14)
 $ python3 -B research/work-items/RE-001-node115-alt-l1map-wrapped-copies/rebuild.py --build /tmp/pk
-{"functions": 29, "windows": 61, "bytes": 56169, "relocation_fields": 941, "clone": {"windows": 23, "bytes": 26705}, "clone_subtree": {"windows": 13, "bytes": 18131}, "drop_in_place": {"windows": 2, "bytes": 390}, "fold": {"windows": 5, "bytes": 2089}, "map_fold": {"windows": 6, "bytes": 1638}, "try_fold": {"windows": 12, "bytes": 7216}}
+{"functions": 32, "windows": 68, "bytes": 64396, "relocation_fields": 1039, "clone": {"windows": 30, "bytes": 34932}, "clone_subtree": {"windows": 13, "bytes": 18131}, "drop_in_place": {"windows": 2, "bytes": 390}, "fold": {"windows": 5, "bytes": 2089}, "map_fold": {"windows": 6, "bytes": 1638}, "try_fold": {"windows": 12, "bytes": 7216}}
 $ python3 -B research/work-items/RE-001-node115-alt-l1map-wrapped-copies/rebuild.py
-{"functions": 29, "windows": 61, "bytes": 56169, "relocation_fields": 941, "clone": {"windows": 23, "bytes": 26705}, "clone_subtree": {"windows": 13, "bytes": 18131}, "drop_in_place": {"windows": 2, "bytes": 390}, "fold": {"windows": 5, "bytes": 2089}, "map_fold": {"windows": 6, "bytes": 1638}, "try_fold": {"windows": 12, "bytes": 7216}}
+{"functions": 32, "windows": 68, "bytes": 64396, "relocation_fields": 1039, "clone": {"windows": 30, "bytes": 34932}, "clone_subtree": {"windows": 13, "bytes": 18131}, "drop_in_place": {"windows": 2, "bytes": 390}, "fold": {"windows": 5, "bytes": 2089}, "map_fold": {"windows": 6, "bytes": 1638}, "try_fold": {"windows": 12, "bytes": 7216}}
 $ python3 -B research/work-items/RE-001-node115-alt-l1map-wrapped-copies/rebuild.py --control /tmp/pk
 copies_bytes20 units [2, 5] equal windows 25 of 25 {'clone': [1152, 1266, 1281], 'clone_subtree': [975, 1571]}
 copies_bytes20 units [16] equal windows 12 of 25 {'clone': [1266, 1281], 'clone_subtree': [975, 1571]}
