@@ -1,0 +1,169 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+f9a1bc644d84934a88f5525dfab519d6ab5a1072745a780bbb8b9804c8f06655  research/work-items/RE-010-alt-action-deserializers/harness/Cargo.lock
+work/lv71-full 4946 [('0x3d0ac90', True, True)]
+work/lv71-oracle 4941 []
+work/lv71-key 4962 []
+work/lv71b-full 4946 [('0x3d0ac90', True, True)]
+work/lv71b-oracle 4941 []
+work/lv71b-key 4962 []
+python3 -B check.py --build work/lv71-{full,oracle,key}
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 0x3d0ac90 0x3d0bfe2 {'checked_operands': 4, 'recorded_operands': 145, 'by_literals': 1, 'functions': 1, 'bytes': 4946, 'raw_equal': 4393}
+unwind agrees 0x1257b40 LSDA 268
+edge 0x39b8f20 0x39ba2d4 0x3d0ac90
+edge 0x39b8f20 0x39ba2f6 0x3d0ac90
+table 0x7b8d5c 54 [89, 887, 861, 1265, 4154, 67, 913, 1029, 1356, 1295, 4154, 4154, 497, 592, 67, 4154, 1397, 4154, 67, 1615, 3982, 67, 4154, 566, 652, 67, 1185, 4154, 797, 112, 89, 4154, 1672, 4154, 4154, 1737, 4154, 67, 4154, 1672, 4154, 4154, 4154, 4154, 4154, 112, 4154, 1672, 1672, 4154, 67, 443, 67, 67, 1054, 4154, 4154, 4154, 4154, 4154, 4154, 4154, 4154, 4154, 4154, 4154, 4154, 350, 137, 4154, 4154, 4154, 4154, 89, 1493, 4154, 4154, 4154, 270, 1715, 137, 67, 4154, 4154, 4154, 4154, 4154, 89, 956, 1139]
+table 0x7b8ec4 367 [380, 380, 2982, 1243, 3066, 1693, 2893, 3117, 2738, 3096, 2655, 2684, 3029, 2618, 1243, 2767, 2558]
+table 0x7b8f08 1230 [1243, 2282, 2321, 1243, 4154, 818, 4154, 1243, 2436, 1243, 1243]
+table 0x7b8f34 1641 [67, 4154, 3908, 67, 4154, 67, 3626, 3777, 3701, 4154, 3617, 4154, 3179, 4154, 3179, 4154, 4007, 3154, 4154, 2533, 2533, 2533, 3726, 4154, 67, 4154, 4154, 4154, 4154, 4154, 4154, 4154, 3651, 4154, 3802, 1715, 4073, 4154, 4154, 3676, 4154, 4154, 1672, 4154, 4154, 4154, 4154, 4154, 4154, 4154, 4154, 4154, 1715, 4154, 1654, 4154, 4154, 4154, 4154, 4154, 4154, 4154, 4154, 4154, 1654, 1654, 1654, 1654, 1654, 4154, 3204, 3204, 4154, 4154, 4154, 3752, 4154, 3827, 4154, 4154, 4032, 67, 4154, 4154, 3583, 67, 4154, 3592, 4154, 3848, 4154, 4154, 3154, 1672, 3958, 67, 4120, 67, 67, 4154, 3933, 1654, 3229, 4154, 4154, 4154, 4154, 4154, 4154, 3229]
+vote slot 10 3617 4883c308e95dfaffff4883c3084889df4883c4605b41
+vote slot 80 4032 488b73184885f67e0c488b7b2031d2ff153b387d0248
+vote slot 89 3848 488b73184889f048f7d8700e730c488b7b2031d2ff15
+control [4941, 'd223e1e629b51175195211ccaff5067da5277ae0b2ac3eb59c3c5b86ec940130', 1615, 350]
+control [4962, 'bb605a19cd4ed8ac8ec784181c40c5b1bb34fd134002ad8966abffb7f05c6687', 1615, 350]
+133 0x3934540 849 849 fixed differences 14
+385 0x3d10280 48 48 fixed differences 0
+583 0x3931430 248 248 fixed differences 0
+788 0x3931430 248 248 fixed differences 0
+1181 0x3d10790 1189 1189 fixed differences 0
+1352 0x3938480 206 206 fixed differences 0
+1393 0x392fe20 849 139 fixed differences None
+1847 0x45913c0 275 275 fixed differences 0
+1904 0x3931430 248 248 fixed differences 0
+1921 0x45913c0 275 275 fixed differences 0
+2037 0x45913c0 275 275 fixed differences 0
+2167 0x39094e0 938 938 fixed differences 766
+2200 0x3930d60 730 730 fixed differences 14
+2257 0x458cc00 294 294 fixed differences 0
+2329 0x3da7980 66 66 fixed differences 0
+2369 0x3da4a00 66 66 fixed differences 0
+2508 0x3da4280 66 66 fixed differences 0
+2554 0x3d02cf0 110 110 fixed differences 0
+2651 0x392d6d0 254 254 fixed differences 0
+2675 0x45913c0 275 275 fixed differences 0
+2758 0x45913c0 275 275 fixed differences 0
+2864 0x3da4280 66 66 fixed differences 0
+2926 0x39354e0 196 196 fixed differences 0
+2978 0x3d0f7d0 290 290 fixed differences 0
+3020 0x3931430 248 248 fixed differences 0
+3062 0x39336f0 196 196 fixed differences 0
+3150 0x3930340 201 201 fixed differences 0
+3175 0x3cf04b0 43 43 fixed differences 0
+3200 0x3cf7d00 484 484 fixed differences 0
+3225 0x3cf72f0 39 39 fixed differences 0
+3250 0x3d055e0 110 110 fixed differences 0
+3262 0x458b900 259 259 fixed differences 0
+3299 0x4590670 221 221 fixed differences 0
+3316 0x45913c0 275 275 fixed differences 0
+3356 0x3da65d0 196 196 fixed differences 0
+3421 0x3931430 248 248 fixed differences 0
+3433 0x458c600 221 221 fixed differences 0
+3467 0x45913c0 275 275 fixed differences 0
+3497 0x458c900 221 221 fixed differences 0
+3534 0x45913c0 275 275 fixed differences 0
+3613 0x3d10d00 194 194 fixed differences 0
+3647 0x3d10f10 52 52 fixed differences 0
+3672 0x3d0f250 90 90 fixed differences 0
+3697 0x3d0f680 143 143 fixed differences 0
+3722 0x3cf79e0 484 484 fixed differences 0
+3773 0x3d0f9b0 58 58 fixed differences 0
+3798 0x3d04c90 484 484 fixed differences 0
+3823 0x3d10280 48 48 fixed differences 0
+3844 0x3d0d8f0 357 426 fixed differences None
+3879 0x3d01f90 110 110 fixed differences 0
+3904 0x3d01960 315 315 fixed differences 0
+3929 0x3d00b40 484 484 fixed differences 0
+3954 0x3d04c20 110 110 fixed differences 0
+4003 0x3d111d0 82 82 fixed differences 0
+4028 0x3cef870 45 45 fixed differences 0
+4179 0x3d01960 315 315 fixed differences 0
+4387 0x3d06af0 86 86 fixed differences 0
+4454 0x3d02cf0 110 110 fixed differences 0
+4587 0x3cfef10 120 120 fixed differences 0
+4860 0x3d02cf0 110 110 fixed differences 0
+4872 0x3d135d0 89 89 fixed differences 0
+4928 0x3930d60 730 730 fixed differences 14
+{'fixed gap': 4, 'GOT': 74, 'qualified': 56, 'extent gap': 2, 'PLT': 9}
+extent, dispatch, cleanup and corruption controls passed
+1906cd470953eabf0565aaee89cf67088ca7b3c357b5de12ea9d9393b378aff3  bodies.bin
+36f1bc4d0bb77a83e56f10c91b9ea91458dff8543d53c1885b022dcc7ecaeb72  comparison.json
+python3 -B check.py --build work/lv71b-{full,oracle,key}
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 0x3d0ac90 0x3d0bfe2 {'checked_operands': 4, 'recorded_operands': 145, 'by_literals': 1, 'functions': 1, 'bytes': 4946, 'raw_equal': 4393}
+unwind agrees 0x1257b40 LSDA 268
+edge 0x39b8f20 0x39ba2d4 0x3d0ac90
+edge 0x39b8f20 0x39ba2f6 0x3d0ac90
+table 0x7b8d5c 54 [89, 887, 861, 1265, 4154, 67, 913, 1029, 1356, 1295, 4154, 4154, 497, 592, 67, 4154, 1397, 4154, 67, 1615, 3982, 67, 4154, 566, 652, 67, 1185, 4154, 797, 112, 89, 4154, 1672, 4154, 4154, 1737, 4154, 67, 4154, 1672, 4154, 4154, 4154, 4154, 4154, 112, 4154, 1672, 1672, 4154, 67, 443, 67, 67, 1054, 4154, 4154, 4154, 4154, 4154, 4154, 4154, 4154, 4154, 4154, 4154, 4154, 350, 137, 4154, 4154, 4154, 4154, 89, 1493, 4154, 4154, 4154, 270, 1715, 137, 67, 4154, 4154, 4154, 4154, 4154, 89, 956, 1139]
+table 0x7b8ec4 367 [380, 380, 2982, 1243, 3066, 1693, 2893, 3117, 2738, 3096, 2655, 2684, 3029, 2618, 1243, 2767, 2558]
+table 0x7b8f08 1230 [1243, 2282, 2321, 1243, 4154, 818, 4154, 1243, 2436, 1243, 1243]
+table 0x7b8f34 1641 [67, 4154, 3908, 67, 4154, 67, 3626, 3777, 3701, 4154, 3617, 4154, 3179, 4154, 3179, 4154, 4007, 3154, 4154, 2533, 2533, 2533, 3726, 4154, 67, 4154, 4154, 4154, 4154, 4154, 4154, 4154, 3651, 4154, 3802, 1715, 4073, 4154, 4154, 3676, 4154, 4154, 1672, 4154, 4154, 4154, 4154, 4154, 4154, 4154, 4154, 4154, 1715, 4154, 1654, 4154, 4154, 4154, 4154, 4154, 4154, 4154, 4154, 4154, 1654, 1654, 1654, 1654, 1654, 4154, 3204, 3204, 4154, 4154, 4154, 3752, 4154, 3827, 4154, 4154, 4032, 67, 4154, 4154, 3583, 67, 4154, 3592, 4154, 3848, 4154, 4154, 3154, 1672, 3958, 67, 4120, 67, 67, 4154, 3933, 1654, 3229, 4154, 4154, 4154, 4154, 4154, 4154, 3229]
+vote slot 10 3617 4883c308e95dfaffff4883c3084889df4883c4605b41
+vote slot 80 4032 488b73184885f67e0c488b7b2031d2ff153b387d0248
+vote slot 89 3848 488b73184889f048f7d8700e730c488b7b2031d2ff15
+control [4941, 'd223e1e629b51175195211ccaff5067da5277ae0b2ac3eb59c3c5b86ec940130', 1615, 350]
+control [4962, 'bb605a19cd4ed8ac8ec784181c40c5b1bb34fd134002ad8966abffb7f05c6687', 1615, 350]
+133 0x3934540 849 849 fixed differences 14
+385 0x3d10280 48 48 fixed differences 0
+583 0x3931430 248 248 fixed differences 0
+788 0x3931430 248 248 fixed differences 0
+1181 0x3d10790 1189 1189 fixed differences 0
+1352 0x3938480 206 206 fixed differences 0
+1393 0x392fe20 849 139 fixed differences None
+1847 0x45913c0 275 275 fixed differences 0
+1904 0x3931430 248 248 fixed differences 0
+1921 0x45913c0 275 275 fixed differences 0
+2037 0x45913c0 275 275 fixed differences 0
+2167 0x39094e0 938 938 fixed differences 766
+2200 0x3930d60 730 730 fixed differences 14
+2257 0x458cc00 294 294 fixed differences 0
+2329 0x3da7980 66 66 fixed differences 0
+2369 0x3da4a00 66 66 fixed differences 0
+2508 0x3da4280 66 66 fixed differences 0
+2554 0x3d02cf0 110 110 fixed differences 0
+2651 0x392d6d0 254 254 fixed differences 0
+2675 0x45913c0 275 275 fixed differences 0
+2758 0x45913c0 275 275 fixed differences 0
+2864 0x3da4280 66 66 fixed differences 0
+2926 0x39354e0 196 196 fixed differences 0
+2978 0x3d0f7d0 290 290 fixed differences 0
+3020 0x3931430 248 248 fixed differences 0
+3062 0x39336f0 196 196 fixed differences 0
+3150 0x3930340 201 201 fixed differences 0
+3175 0x3cf04b0 43 43 fixed differences 0
+3200 0x3cf7d00 484 484 fixed differences 0
+3225 0x3cf72f0 39 39 fixed differences 0
+3250 0x3d055e0 110 110 fixed differences 0
+3262 0x458b900 259 259 fixed differences 0
+3299 0x4590670 221 221 fixed differences 0
+3316 0x45913c0 275 275 fixed differences 0
+3356 0x3da65d0 196 196 fixed differences 0
+3421 0x3931430 248 248 fixed differences 0
+3433 0x458c600 221 221 fixed differences 0
+3467 0x45913c0 275 275 fixed differences 0
+3497 0x458c900 221 221 fixed differences 0
+3534 0x45913c0 275 275 fixed differences 0
+3613 0x3d10d00 194 194 fixed differences 0
+3647 0x3d10f10 52 52 fixed differences 0
+3672 0x3d0f250 90 90 fixed differences 0
+3697 0x3d0f680 143 143 fixed differences 0
+3722 0x3cf79e0 484 484 fixed differences 0
+3773 0x3d0f9b0 58 58 fixed differences 0
+3798 0x3d04c90 484 484 fixed differences 0
+3823 0x3d10280 48 48 fixed differences 0
+3844 0x3d0d8f0 357 426 fixed differences None
+3879 0x3d01f90 110 110 fixed differences 0
+3904 0x3d01960 315 315 fixed differences 0
+3929 0x3d00b40 484 484 fixed differences 0
+3954 0x3d04c20 110 110 fixed differences 0
+4003 0x3d111d0 82 82 fixed differences 0
+4028 0x3cef870 45 45 fixed differences 0
+4179 0x3d01960 315 315 fixed differences 0
+4387 0x3d06af0 86 86 fixed differences 0
+4454 0x3d02cf0 110 110 fixed differences 0
+4587 0x3cfef10 120 120 fixed differences 0
+4860 0x3d02cf0 110 110 fixed differences 0
+4872 0x3d135d0 89 89 fixed differences 0
+4928 0x3930d60 730 730 fixed differences 14
+{'fixed gap': 4, 'GOT': 74, 'qualified': 56, 'extent gap': 2, 'PLT': 9}
+extent, dispatch, cleanup and corruption controls passed
+1906cd470953eabf0565aaee89cf67088ca7b3c357b5de12ea9d9393b378aff3  bodies.bin
+36f1bc4d0bb77a83e56f10c91b9ea91458dff8543d53c1885b022dcc7ecaeb72  comparison.json
