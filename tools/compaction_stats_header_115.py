@@ -68,7 +68,26 @@ def _c_string(text):
     the bytes after it are not part of the string the binary formats,
     and must not lengthen the row or the dash underline either.
     """
+    if type(text) is not str:
+        raise TypeError("C string must be an exact string: %r" % (text,))
     return text.split("\x00", 1)[0]
+
+
+def _second_map(second):
+    """The pair map, read exactly: a plain dict with exact int keys.
+
+    The binary's map is keyed by native ints; a dict subclass could
+    lie in __contains__/__getitem__ (defeating the map::at missing-key
+    check), and bool/float keys (True, 3.0) would alias keys 1 and 3.
+    """
+    if second is None:
+        return SECOND
+    if type(second) is not dict or any(type(key) is not int
+                                       for key in second):
+        raise TypeError("second must be a dict with exact int keys")
+    return second
+
+
 HEADER_FMT = "\n** Compaction Stats [%s] **\n"
 ROW_FMT = "%s    %s   %s     %s %s  %s %s %s %s %s %s %s %s %s %s %s %s %s %s %s %s\n"
 DASH_FMT = "%s\n"
@@ -94,7 +113,7 @@ def _snprintf(buf, offset, maxlen, text):
 
 def header_row(label, second=None):
     """The 21-column header row (without truncation) for a label."""
-    names = second if second is not None else SECOND
+    names = _second_map(second)
     cols = [_c_string(label)] + [_c_string(names[k]) for k in COLUMN_KEYS]
     if len(cols) != 21:
         raise AssertionError("header row must have 21 columns")
@@ -112,7 +131,7 @@ def format_header(name, label, second=None):
     Raises MissingKeyError when a looked-up pair-map key is absent,
     mirroring the binary's map::at throw.
     """
-    names = second if second is not None else SECOND
+    names = _second_map(second)
     for key in COLUMN_KEYS:
         if key not in names:
             raise MissingKeyError(key)
