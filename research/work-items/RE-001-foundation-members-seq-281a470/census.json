@@ -1,0 +1,287 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "key_controls": [
+    {
+      "width": 19,
+      "visitor_bytes": 838,
+      "visitor_sha256": "1ad822c74a181e6a71ad93eadc10cf9531d41e6565f354e0bff3184022a93889",
+      "helper_sha256": "61a46a217f5a42697b0dbddfed3b40e85f13b4fe3c85e8d29803a883bd86136d",
+      "helper_equal": 713
+    },
+    {
+      "width": 21,
+      "visitor_bytes": 838,
+      "visitor_sha256": "1ad822c74a181e6a71ad93eadc10cf9531d41e6565f354e0bff3184022a93889",
+      "helper_sha256": "9c8dd220d2097157a649f8ad39bf20abf3d73cbed0a29db671c8185f1a54eafc",
+      "helper_equal": 713
+    },
+    {
+      "width": 25,
+      "visitor_bytes": 870,
+      "visitor_sha256": "67706287b46a17225bccc49dac3ed737ddf387a63bfbb72cbfe0f826b7e4a5ef",
+      "helper_sha256": "2d30a20b65b7468e726655d390adecd5653404ec169aaf30c9ab0fea97dc77ae",
+      "helper_equal": 683
+    }
+  ],
+  "windows_total": 1,
+  "bytes_total": 838,
+  "raw_equal_bytes": 776,
+  "windows": [
+    {
+      "start": 42050672,
+      "end": 42051510,
+      "component": "foundation",
+      "dependency": null,
+      "offset": 0,
+      "symbol": "L1Map JSON (model) <dmaps::Rows<rows::Key, rows::Members> as serde_core::de::Visitor>::visit_seq::<serde_json::de::SeqAccess<serde_json::read::StrRead>>",
+      "body_sha256": "1ad822c74a181e6a71ad93eadc10cf9531d41e6565f354e0bff3184022a93889",
+      "target_body_sha256": "3b6e8c7cc909dc69be0a8e4ae8b2c683315f8be8cd0cf6035d5f45281ccba922",
+      "object_sha256": "4f644cb7ff5739f7475065c08db5d39f3fa817d7085b9d2dea37023046b68746",
+      "relocations": [
+        {
+          "offset": 92,
+          "type": 9,
+          "addend": -4
+        },
+        {
+          "offset": 187,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 519,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 571,
+          "type": 9,
+          "addend": -4
+        },
+        {
+          "offset": 620,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 679,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 689,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 719,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 727,
+          "type": 9,
+          "addend": -4
+        },
+        {
+          "offset": 738,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 746,
+          "type": 9,
+          "addend": -4
+        },
+        {
+          "offset": 781,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 803,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 820,
+          "type": 9,
+          "addend": -4
+        },
+        {
+          "offset": 828,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 834,
+          "type": 9,
+          "addend": -4
+        }
+      ],
+      "names": [
+        "<alloc::raw_vec::RawVec<(rows::Key, rows::Members)>>::grow_one",
+        "<serde_json::de::SeqAccess<serde_json::read::StrRead> as serde_core::de::SeqAccess>::next_element_seed::<core::marker::PhantomData<(rows::Key, rows::Members)>>",
+        "<alloc::collections::btree::map::IntoIter<rows::Key, alloc::collections::btree::set_val::SetValZST>>::dying_next",
+        "_rjem_sdallocx",
+        "<alt_state_decode::L1Map<rows::Key, rows::Members>>::from_unique_rows",
+        "data",
+        "<serde_json::error::Error as serde_core::de::Error>::custom::<&str>",
+        "<alloc::collections::btree::map::BTreeMap<rows::Key, alloc::collections::btree::set_val::SetValZST> as core::ops::drop::Drop>::drop",
+        "core::panicking::panic_in_cleanup",
+        "core::ptr::drop_in_place::<alloc::vec::Vec<(rows::Key, rows::Members)>>",
+        "core::panicking::panic_in_cleanup",
+        "<alloc::collections::btree::map::BTreeMap<rows::Key, alloc::collections::btree::set_val::SetValZST> as core::ops::drop::Drop>::drop",
+        "_Unwind_Resume",
+        "_rjem_sdallocx",
+        "_Unwind_Resume",
+        "core::panicking::panic_in_cleanup"
+      ],
+      "destinations": [
+        "0x64e6708",
+        "0x1dca800",
+        "0x2447f90",
+        "0x64df4a0",
+        "0x2da74d0",
+        "0x5f7454",
+        "0x2e322d0",
+        "0x246e3a0",
+        "0x64df4c0",
+        "0x2775a10",
+        "0x64df4c0",
+        "0x246e3a0",
+        "0x63f0a50",
+        "0x64df4a0",
+        "0x63f0a50",
+        "0x64df4c0"
+      ],
+      "constants": {
+        "0x5f7454": "duplicate key"
+      },
+      "helper_checks": {
+        "0x1dca800": {
+          "compiled": 962,
+          "target": 1117,
+          "source_sha256": "19cafc915167bee78b13bd669df2b89236135a4b78539aa22d7e9be8e8024052",
+          "target_sha256": "2600db65df78df0cda6079dd036e474bc294e02d9a40d02eeef8d609f3c31c41"
+        },
+        "0x2447f90": {
+          "compiled": 938,
+          "target": 938,
+          "source_sha256": "4db5aa995d235024d1179662aba08c9d5d9074a1891de245eac32541526be7e4",
+          "target_sha256": "4e3569c3d39b645d44770cfec7a97ca4d42ea5df7c2ac7b2c4454c5b3596d6f4",
+          "qualified": true,
+          "raw": 906
+        },
+        "0x2da74d0": {
+          "compiled": 866,
+          "target": 738,
+          "source_sha256": "ce9ca4e236b570b7f782ddfa33474c63aada24006e81181dfbcc1eb3e360780d",
+          "target_sha256": "1bd663bb42e444f26ad36569aa667f2632af58ec9ea42db6f691f79f63bc4764"
+        },
+        "0x2e322d0": {
+          "compiled": 110,
+          "target": 123,
+          "source_sha256": "22c8ad22f0ee30d5d59e5eecad0353db047e441180341f92c95578d3092eeeb8",
+          "target_sha256": "aad1981293e1d4f3d74bf09179dbd21b747cf5bc15cb67156c06806796ddef34"
+        },
+        "0x246e3a0": {
+          "compiled": 139,
+          "target": 139,
+          "source_sha256": "28797cd934ce3b7f8b8dd9ecfc6eff979efe7bb9b25b0144651bde863aad366a",
+          "target_sha256": "bc2e54ccf72bfe69ad001ea7bb641e8d94642ea6f5f97723515fb9d1f09c4200",
+          "qualified": true,
+          "raw": 135
+        },
+        "0x2775a10": {
+          "compiled": 352,
+          "target": 352,
+          "source_sha256": "124ce69adeeee0de6f962821cb31090da0c31d9ea5e9b1563c2c374570b016e3",
+          "target_sha256": "5b5ec568161cee742313b5ba5ced7ecb1fac5d358a3d69fd7811baf30f8003ee",
+          "qualified": true,
+          "raw": 328
+        }
+      },
+      "exception_table": "ff9b35012fb4010bdb0500b90205c3050080040bee05008b04c3010000ce0505d50501de0508e8050185060cc0060191063500007f00000000000000",
+      "cfi": {
+        "object_fde": "54000000d001000000000000460300000400000000410e10420e18420e20420e28420e30410e38470ec00283078c068d058e048f0386020388020e38410e30420e28420e20420e18420e10410e08410ec002000000000000",
+        "linked_fde": "5000000008ef100060df6c0146030000045b090fff410e10420e18420e20420e28420e30410e38470ec00283078c068d058e048f0386020388020e38410e30420e28420e20420e18420e10410e08410ec0020000"
+      },
+      "cie": 17028612,
+      "fde": 18138376,
+      "lsda": 2346612,
+      "bytes": 838,
+      "raw_equal_bytes": 776,
+      "relocation_bytes": 64,
+      "non_relocation_bytes": 774,
+      "equal_non_relocation_bytes": 774,
+      "raw_equal": false,
+      "relocation_qualified": true,
+      "raw_difference_offsets": [
+        92,
+        93,
+        94,
+        95,
+        187,
+        188,
+        189,
+        190,
+        519,
+        520,
+        521,
+        522,
+        571,
+        572,
+        573,
+        574,
+        620,
+        621,
+        622,
+        679,
+        680,
+        681,
+        682,
+        689,
+        690,
+        691,
+        719,
+        720,
+        721,
+        722,
+        727,
+        728,
+        729,
+        730,
+        738,
+        739,
+        740,
+        741,
+        746,
+        747,
+        748,
+        749,
+        781,
+        782,
+        783,
+        784,
+        803,
+        804,
+        805,
+        806,
+        820,
+        821,
+        822,
+        823,
+        828,
+        829,
+        830,
+        831,
+        834,
+        835,
+        836,
+        837
+      ],
+      "non_relocation_difference_offsets": []
+    }
+  ]
+}
