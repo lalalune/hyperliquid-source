@@ -173,7 +173,14 @@ def lookup_id(map_obj, key, hash_value):
         node = header["next"]
         if node is None:
             raise ValueError("bucket header with a null first node")
+        seen = set()
         while True:
+            # A cyclic bucket segment never reaches a null or
+            # foreign-bucket successor; fail fast instead of
+            # looping forever on a malformed chain.
+            if id(node) in seen:
+                raise ValueError("cyclic key chain")
+            seen.add(id(node))
             # The stored hash is the qword at node+0x30
             # (mov 0x30(%rbx),%rcx; cmp %rcx,%r14 at 0x5d8d05f).
             if _exact(node["hash"], "hash") & MASK64 == hash_value and len(node["key"]) == len(key):
@@ -184,7 +191,11 @@ def lookup_id(map_obj, key, hash_value):
                 return None
     head = _require(map_obj, "small_head")
     node = head
+    seen = set()
     while node is not None:
+        if id(node) in seen:
+            raise ValueError("cyclic key chain")
+        seen.add(id(node))
         if len(node["key"]) == len(key):
             if len(key) == 0 or node["key"] == key:
                 return _exact(node["id"], "id") & MASK32
@@ -200,7 +211,11 @@ def value_lookup(map_obj, wanted_id):
     flag = _exact(_require(map_obj, "value_flag"), "value_flag") & MASK64
     if flag == 0:
         node = _require(map_obj, "value_head")
+        seen = set()
         while node is not None:
+            if id(node) in seen:
+                raise ValueError("cyclic value chain")
+            seen.add(id(node))
             if _exact(node["id"], "id") & MASK32 == wanted_id:
                 # The value is the qword at node+0x10
                 # (mov 0x10(%rcx),%rcx at 0x5d8cebd).
@@ -219,7 +234,11 @@ def value_lookup(map_obj, wanted_id):
     node = header["next"]
     if node is None:
         raise ValueError("bucket header with a null first node")
+    seen = set()
     while True:
+        if id(node) in seen:
+            raise ValueError("cyclic value chain")
+        seen.add(id(node))
         if _exact(node["id"], "id") & MASK32 == wanted_id:
             # The binary reaches the value through the
             # predecessor's +0x00 field; that field is this
