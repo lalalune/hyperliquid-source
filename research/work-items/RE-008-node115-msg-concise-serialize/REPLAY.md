@@ -95,3 +95,14 @@ original packet's limits. The historical profile prose is preserved; the
 unchanged harness manifest selects codegen-units 16. No captured executable or
 compiled harness was executed. Full-suite, catalogue and integration validation
 remain assigned to the coordinator.
+
+## Callee registration status (2026-12-17)
+
+A Linux replay at 9b586d10f9 again failed `records.json`: besides the
+harness link addresses, the seven call notes now read `registered as
+node115-re008-json-writers-<callee>` where the record says `not
+registered`, because a later packet registered those #115 FDEs. The
+#115 destinations, harness symbols and every other field were equal.
+`record_without_link_addresses` now also replaces exactly `not registered`
+or `registered as node115-<id>` with a placeholder; any other status text
+leaves the note unmatched and the check raises.
