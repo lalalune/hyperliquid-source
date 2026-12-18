@@ -11,7 +11,7 @@ Full-scope acceptance reviewed on **2026-12-17**.
 | [Foundation utilities](COMPONENTS.md#foundation) | 3/4 | 75% | 4,398,076 | 5,858 |
 | [Serialization fork](COMPONENTS.md#serialization) | 3/4 | 75% | 101,429 | 192 |
 | [Storage and snapshots](COMPONENTS.md#storage) | 3/4 | 75% | 83,576 | 116 |
-| [Network transport](COMPONENTS.md#transport) | 3/4 | 75% | 122,558 | 224 |
+| [Network transport](COMPONENTS.md#transport) | 3/4 | 75% | 128,224 | 235 |
 | [Consensus](COMPONENTS.md#consensus) | 3/4 | 75% | 275,325 | 675 |
 | [Node runtime and gossip](COMPONENTS.md#node-runtime) | 3/4 | 75% | 423,258 | 736 |
 | [Block execution and state](COMPONENTS.md#abci) | 3/4 | 75% | 776,347 | 2,126 |
@@ -34,7 +34,7 @@ Full-scope acceptance reviewed on **2026-12-17**.
 
 Accepted full-scope gates: **70/92**.
 
-**381 active Rust implementation areas · 380 top-level Cargo manifests · 11430 #115 research work items.**
+**381 active Rust implementation areas · 380 top-level Cargo manifests · 11432 #115 research work items.**
 
 These inventory counts describe available work, not completed components.
 
@@ -48,18 +48,18 @@ These inventory counts describe available work, not completed components.
 | Components fully built | 23/23 | 100.00% |
 | Components with full behavioral validation | 23/23 | 100.00% |
 | Components with full code/data identity | 1/23 | 4.35% |
-| Target .text bytes compared | 66,113,720/83,719,936 | 78.97010% |
-| Target .text bytes raw-equal | 63,381,522/83,719,936 | 75.70661% |
-| Target .text bytes relocation-qualified | 66,023,875/83,719,936 | 78.86279% |
+| Target .text bytes compared | 66,119,448/83,719,936 | 78.97695% |
+| Target .text bytes raw-equal | 63,386,680/83,719,936 | 75.71277% |
+| Target .text bytes relocation-qualified | 66,029,603/83,719,936 | 78.86963% |
 | Non-.text file-backed bytes compared | 4,861,849/22,176,096 | 21.92383% |
 | Non-.text file-backed bytes raw-equal | 4,861,849/22,176,096 | 21.92383% |
-| Whole-ELF bytes compared | 70,975,569/105,896,032 | 67.02382% |
-| Whole-ELF bytes raw-equal | 68,243,371/105,896,032 | 64.44375% |
-| First-party .text bytes compared | 18,422,200/83,719,936 | 22.00456% |
-| Indexed unwind starts with a comparison window at the same address | 124,598/135,313 | 92.08132% |
+| Whole-ELF bytes compared | 70,981,297/105,896,032 | 67.02923% |
+| Whole-ELF bytes raw-equal | 68,248,529/105,896,032 | 64.44862% |
+| First-party .text bytes compared | 18,427,866/83,719,936 | 22.01132% |
+| Indexed unwind starts with a comparison window at the same address | 124,610/135,313 | 92.09019% |
 | Component work areas with registered Rust paths | 23/23 | 100.00% |
 | Active `src/` Rust areas registered in `components.json` | 378/381 | 99.21% |
-| Research work items with top-level `MANIFEST.sha256`/`manifest.sha256` | 11,301/11,430 | 98.87% |
+| Research work items with top-level `MANIFEST.sha256`/`manifest.sha256` | 11,303/11,432 | 98.87% |
 | Tracked research questions with reviewed evidence | 4/5 | 80.00% |
 
 Gate percentages require acceptance of the full component scope.
@@ -82,7 +82,7 @@ reconstruction. Published artifacts and bitcode alone do not prove a source buil
 | node115 | compiler-builtins | 3,003/3,003 (100.00%) | 18/18 (100.00%) | 18/18 (100.00%) |
 | node115 | native-libraries | 7,132,888/7,132,888 (100.00%) | 12,353/12,353 (100.00%) | 12,353/12,353 (100.00%) |
 | node115 | rust-alloc | 6,381,611/6,518,555 (97.90%) | 5,583/10,039 (55.61%) | 10,033/10,039 (99.94%) |
-| node115 | rust-core | 6,896,342/7,090,275 (97.26%) | 9,820/19,546 (50.24%) | 19,534/19,546 (99.94%) |
+| node115 | rust-core | 6,896,400/7,090,337 (97.26%) | 9,820/19,547 (50.24%) | 19,535/19,547 (99.94%) |
 | node115 | rust-std | 505,121/525,050 (96.20%) | 610/1,276 (47.81%) | 1,273/1,276 (99.76%) |
 | node115 | socket2 | 454/454 (100.00%) | 2/2 (100.00%) | 2/2 (100.00%) |
 | node115 | vendored-crates | 25,110,315/26,418,877 (95.05%) | 36,547/59,275 (61.66%) | 59,140/59,275 (99.77%) |
@@ -143,11 +143,11 @@ Both complete source and target extents are authenticated. These candidates have
 
 ## Full target coverage
 
-Compared .text: 66,113,720/83,719,936 bytes (78.97010%). Raw-equal positions: 63,381,522/83,719,936 (75.70661%). Whole ELF reproduced: no.
+Compared .text: 66,119,448/83,719,936 bytes (78.97695%). Raw-equal positions: 63,386,680/83,719,936 (75.71277%). Whole ELF reproduced: no.
 
 Compared non-.text file-backed data: 4,861,849/22,176,096 bytes (21.92383%). Raw-equal positions: 4,861,849/22,176,096 (21.92383%).
 
-Of 135,313 node #115 unwind-index entries, 124,598 start at the address of a compared code window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 19 compared code windows that start elsewhere; their 63,607 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
+Of 135,313 node #115 unwind-index entries, 124,610 start at the address of a compared code window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 19 compared code windows that start elsewhere; their 63,607 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
 | Whole ELF bytes | .text bytes | Other executable bytes | Allocated data/metadata bytes | Zero-fill bytes |
 | ---: | ---: | ---: | ---: | ---: |
@@ -114345,6 +114345,17 @@ Of 135,313 node #115 unwind-index entries, 124,598 start at the address of a com
 | [Consensus message result destructor (0x26a97a0)](../research/work-items/RE-012-node115-transport-consensus-decode/records.json) | `0x26a97a0..0x26a97e2` | first-party rebuild | 58/66 (87.88%) |
 | [Writer delay table construction and representation selection (0x476be20)](../research/work-items/RE-012-i3911-delay-table/records.json) | `0x476be20..0x476bf6c` | first-party clean-room rebuild | 302/332 (90.96%) |
 | [Drain writer delays and conditionally flush the report (0x47718a0)](../research/work-items/RE-012-i3911-writer-drain/records.json) | `0x47718a0..0x4771db9` | first-party clean-room rebuild | 1,210/1,305 (92.72%) |
+| [Metered channel constructor for external tx, 24-byte payload probe (0x2cee240)](../research/work-items/RE-001-node115-residual-stream-channels/comparison.json) | `0x2cee240..0x2cee442` | Independent Rust 1.95.0 ThinLTO, metered channels with Tokio 1.53.1 OOM call adaptation | 462/514 (89.88%) |
+| [Metered channel constructor for override fraction, 8-byte payload probe (0x2cee450)](../research/work-items/RE-001-node115-residual-stream-channels/comparison.json) | `0x2cee450..0x2cee652` | Independent Rust 1.95.0 ThinLTO, metered channels with Tokio 1.53.1 OOM call adaptation | 462/514 (89.88%) |
+| [Metered channel constructor for execution state, 176-byte payload probe (0x2cee660)](../research/work-items/RE-001-node115-residual-stream-channels/comparison.json) | `0x2cee660..0x2cee862` | Independent Rust 1.95.0 ThinLTO, metered channels with Tokio 1.53.1 OOM call adaptation | 462/514 (89.88%) |
+| [Metered channel constructor for in msg, 64-byte payload probe (0x2cee870)](../research/work-items/RE-001-node115-residual-stream-channels/comparison.json) | `0x2cee870..0x2ceea72` | Independent Rust 1.95.0 ThinLTO, metered channels with Tokio 1.53.1 OOM call adaptation | 462/514 (89.88%) |
+| [Metered channel constructor for abci digest, 40-byte payload probe (0x2ceea80)](../research/work-items/RE-001-node115-residual-stream-channels/comparison.json) | `0x2ceea80..0x2ceec82` | Independent Rust 1.95.0 ThinLTO, metered channels with Tokio 1.53.1 OOM call adaptation | 462/514 (89.88%) |
+| [Metered channel constructor for out msg, 376-byte payload probe (0x2ceec90)](../research/work-items/RE-001-node115-residual-stream-channels/comparison.json) | `0x2ceec90..0x2ceee92` | Independent Rust 1.95.0 ThinLTO, metered channels with Tokio 1.53.1 OOM call adaptation | 462/514 (89.88%) |
+| [Metered channel constructor for l1 hash, 40-byte payload probe (0x2ceeea0)](../research/work-items/RE-001-node115-residual-stream-channels/comparison.json) | `0x2ceeea0..0x2cef0a2` | Independent Rust 1.95.0 ThinLTO, metered channels with Tokio 1.53.1 OOM call adaptation | 463/514 (90.08%) |
+| [Metered channel constructor for node stream connection, 8-byte payload probe (0x2cef0b0)](../research/work-items/RE-001-node115-residual-stream-channels/comparison.json) | `0x2cef0b0..0x2cef2b5` | Independent Rust 1.95.0 ThinLTO, metered channels with Tokio 1.53.1 OOM call adaptation | 465/517 (89.94%) |
+| [Metered channel constructor for timed node stream connection, 24-byte payload probe (0x2cef2c0)](../research/work-items/RE-001-node115-residual-stream-channels/comparison.json) | `0x2cef2c0..0x2cef4c5` | Independent Rust 1.95.0 ThinLTO, metered channels with Tokio 1.53.1 OOM call adaptation | 470/517 (90.91%) |
+| [Metered channel constructor for timed client block or tx, 32-byte payload probe (0x2cef4d0)](../research/work-items/RE-001-node115-residual-stream-channels/comparison.json) | `0x2cef4d0..0x2cef6d5` | Independent Rust 1.95.0 ThinLTO, metered channels with Tokio 1.53.1 OOM call adaptation | 465/517 (89.94%) |
+| [Metered channel constructor for client block or tx, 16-byte payload probe (0x2cef6e0)](../research/work-items/RE-001-node115-residual-stream-channels/comparison.json) | `0x2cef6e0..0x2cef8e5` | Independent Rust 1.95.0 ThinLTO, metered channels with Tokio 1.53.1 OOM call adaptation | 465/517 (89.94%) |
 | [Finite f64 ratio clamp, shared helper reached through GOT slot 0x64e0058 from the oracle price average 0x447fe90 and the vault deposit 0x44ae810 (vault caller l1/src/vault/mod.rs:382:34)](../research/work-items/RE-007-node115-vaults-identity-batch-7/windows.json) | `0x14ca350..0x14ca3e4` | first-party clean-room rebuild | 136/148 (91.89%) |
 | [vaults SubAccountTracker field visitor, raw-bytes key, MessagePack error layout (0x1828160)](../research/work-items/RE-008-i3925-vaults-field-visitors/windows.json) | `0x1828160..0x18282cb` | first-party clean-room rebuild | 363/363 (100.00%) |
 | [vaults vaults struct visit_bytes [subAccountUser, isDeposit, usd] (0x23c7d60)](../research/work-items/RE-001-i3925-vaults-relocations/comparison.json) | `0x23c7d60..0x23c7eea` | first-party clean-room rebuild | 394/394 (100.00%) |
@@ -119703,6 +119714,7 @@ Of 135,313 node #115 unwind-index entries, 124,598 start at the address of a com
 | [Iterator row cleanup model, original type unknown (_ZN4core3ptr31drop_in_place$LT$probe..Row$GT$17h571f564830e8241aE)](../research/work-items/RE-012-i3927-iterator-row-unwind/records.json) | `0x59538b0..0x59538e3` | rustc 1.95.0 ThinLTO unplaced compiler section | 40/51 (78.43%) |
 | [Interest query map cleanup model, original type unknown (second)](../research/work-items/RE-015-i3921-interest-map-unwind/records.json) | `0x29eb680..0x29eb6be` | rustc 1.95.0 ThinLTO unplaced compiler section | 54/62 (87.10%) |
 | [HyperEVM paired iterator cleanup model, original type unknown (second)](../research/work-items/RE-011-i3918-paired-iterators/records.json) | `0x4355990..0x43559c9` | rustc 1.95.0 ThinLTO unplaced compiler section | 49/57 (85.96%) |
+| [HyperEVM block callback cleanup model, original type unknown (second)](../research/work-items/RE-011-i3918-block-callback/records.json) | `0x4356090..0x43560ce` | rustc 1.95.0 ThinLTO unplaced compiler section | 58/62 (93.55%) |
 | [l1/utils rmp_blake3 (l1/src/utils.rs:28:43)](../research/work-items/RE-010-node115-l1-shared-hash-byte-matches/records.json) | `0x38d2920..0x38d2af8` | first-party clean-room rebuild | 410/472 (86.86%) |
 | [l1/utils rmp_blake3 (l1/src/utils.rs:28:43)](../research/work-items/RE-010-i3914-l1-shared-relocations-wave1/comparison.json) | `0x38d2b00..0x38d2cd8` | first-party clean-room rebuild | 461/472 (97.67%) |
 | [l1/utils rmp_keccak256 (l1/src/utils.rs:19:42)](../research/work-items/RE-010-node115-l1-shared-hash-byte-matches/records.json) | `0x38d2ce0..0x38d2ee5` | first-party clean-room rebuild | 463/517 (89.56%) |
