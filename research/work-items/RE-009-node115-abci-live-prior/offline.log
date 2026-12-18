@@ -1,0 +1,29 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+3.12.3 5.0.7
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
++ rustc +1.95.0 --edition=2024 -O -Coverflow-checks=yes -Csave-temps -Clto=thin --crate-type=cdylib --crate-name boundary -Ccodegen-units=8 -Cllvm-args=-threads=3 -Cllvm-args=-import-instr-limit=80 research/work-items/RE-009-node115-abci-live-prior/probe.rs --out-dir <temp>
++ rustc +1.95.0 --edition=2024 -O -Coverflow-checks=yes -Csave-temps -Clto=thin --crate-type=cdylib --crate-name boundary -Ccodegen-units=8 -Cllvm-args=-threads=3 -Cllvm-args=-import-instr-limit=80 research/work-items/RE-009-node115-abci-live-prior/probe.rs --out-dir <temp>
+0x2baff80 666 raw 646 qualified 646 checked edges 5 unwind []
+0x2bafce0 666 raw 646 qualified 646 checked edges 5 unwind []
+0x1d65b20 146 raw 146 qualified 146 checked edges 0 unwind []
+0x24c9200 311 raw 311 qualified 311 checked edges 0 unwind []
+0x24c6b60 509 raw 489 qualified 489 checked edges 5 unwind []
+0x236ff70 840 raw 810 qualified 808 checked edges 8 unwind ['personality']
+0x236e750 840 raw 810 qualified 808 checked edges 8 unwind ['personality']
+tree step 0x238d1b0 rejected 522 vs 554. Opcode, operand and range controls passed
+bodies.bin 621d7d479d7b66961e6e6f0bf9b6f470199be75ca3a6e5fc149b77b18e6bebf8
+census.json 67e79adb2f22e0f19d24737ebceef3a140efd98396bfa5926d1577387fac45f9
+
+running 4 tests
+test controls::count_and_membership ... ok
+test l1_map::tests::insert_transfers_vector_ownership_across_promotion ... ok
+test l1_map::tests::lazy_insert_reads_the_input_only_on_a_miss ... ok
+test l1_map::tests::small_and_large_entry_operations_match ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
