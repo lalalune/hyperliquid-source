@@ -232,7 +232,9 @@ impl InfoRequestRateLimiter {
     }
 
     fn prune_and_sum(&mut self, ip: IpAddr, now_ms: u64) -> u64 {
-        let q = self.entries.entry(ip).or_default();
+        let Some(q) = self.entries.get_mut(&ip) else {
+            return 0;
+        };
         if let Some(cutoff) = now_ms.checked_sub(self.window_ms) {
             while let Some(&(ts, _)) = q.front() {
                 if ts <= cutoff {
@@ -242,7 +244,16 @@ impl InfoRequestRateLimiter {
                 }
             }
         }
-        q.iter().map(|&(_, w)| w).fold(0u64, u64::saturating_add)
+        let used = q.iter().map(|&(_, w)| w).fold(0u64, u64::saturating_add);
+        if q.is_empty() {
+            // Drop the per-IP entry once its window has drained (or it
+            // never held a charge): retaining an empty queue for every
+            // address ever seen -- including addresses a caller merely
+            // queried or that were rejected over budget -- grows the
+            // map without bound as distinct client IPs rotate through.
+            self.entries.remove(&ip);
+        }
+        used
     }
 
     /// Current weight consumed by `ip` within the active sliding window at `now_ms`.
@@ -478,6 +489,30 @@ mod tests {
             ],
         );
         assert_eq!(resolved.ip(), "203.0.113.7".parse::<IpAddr>().unwrap());
+    }
+
+    #[test]
+    fn drained_or_unseen_ips_leave_no_rate_limiter_entry() {
+        let mut limiter = InfoRequestRateLimiter::new(20, 60_000);
+        let ip: IpAddr = "203.0.113.7".parse().unwrap();
+        // Querying an unseen IP records nothing.
+        assert_eq!(limiter.used_weight(ip, 1_000), 0);
+        assert!(limiter.entries.is_empty());
+        // A charge inside the window is retained...
+        limiter
+            .check_and_record(UserIp(ip), InfoRequestKind::Meta, 1_000, 0.0)
+            .unwrap();
+        assert_eq!(limiter.used_weight(ip, 60_999), 20);
+        assert_eq!(limiter.entries.len(), 1);
+        // ...and dropped once the window has drained past it.
+        assert_eq!(limiter.used_weight(ip, 61_001), 0);
+        assert!(limiter.entries.is_empty());
+        // A first request rejected over budget leaves no entry either.
+        let mut tight = InfoRequestRateLimiter::new(2, 60_000);
+        assert!(tight
+            .check_and_record(UserIp(ip), InfoRequestKind::Meta, 1_000, 0.0)
+            .is_err());
+        assert!(tight.entries.is_empty());
     }
 
     #[test]
