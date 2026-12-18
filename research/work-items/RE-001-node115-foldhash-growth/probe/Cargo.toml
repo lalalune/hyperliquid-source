@@ -1,0 +1,13 @@
+[package]
+name = "rehash_probe"
+version = "0.0.0"
+edition = "2024"
+publish = false
+license = "MIT"
+[workspace]
+[dependencies]
+foldhash = "=0.2.0"
+jem_abi = { path = "../../RE-002-node115-json-pair-collect/jem" }
+[profile.release]
+lto = "thin"
+overflow-checks = true
