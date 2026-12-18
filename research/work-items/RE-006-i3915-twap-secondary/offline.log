@@ -1,0 +1,51 @@
+
+running 5 tests
+test tests::abi ... ok
+test tests::full_take ... ok
+test tests::prune_even_on_miss ... ok
+test tests::retain_neighbors ... ok
+test tests::tree_prune ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 5 tests
+test tests::abi ... ok
+test tests::full_take ... ok
+test tests::prune_even_on_miss ... ok
+test tests::retain_neighbors ... ok
+test tests::tree_prune ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+RE-006-i3915-twap-secondary a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 3.12.3 5.0.7 0.33
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+two stable builds 522 51364306bb475c49743bb81974022b8dc572b494dcfefb2562ad1e80903f8243
+helper sizes [984, 831, 831, 302, 938] vs 984 831 831 302 938
+Locations differ: mymap.rs 160/64,153/56 -> base/src/l1_map/entry.rs 64/17,60/13
+joint take 0x5a10560 779 placed, secondary 0x5a11970
+unplaced helper 0x4dc6530 984 984 non-field delta 0
+unplaced helper 0x4ddcd70 831 831 non-field delta 0
+unplaced helper 0x4da8570 302 302 non-field delta 0
+unplaced helper 0x51e11e0 938 938 non-field delta 770
+unplaced helper 0x57f4ac0 455 455 non-field delta 0
+unplaced helper 0x4dde450 907 907 non-field delta 0
+unplaced helper 0x4ddfdc0 1051 579 non-field delta unequal extents
+unplaced helper 0x5248950 139 139 non-field delta 0
+0x5a11970 0x5a11b7a raw 479 placed 522 controls 538 FDE 0xfc1414 CIE 0xca6ed8 helpers ['0x4dc6530', '0x4ddcd70', '0x4da8570', '0x51e11e0'] 135a9c112c41ed36e8d32b40e1ee80dfe99dfb26649678e8212a704333eeffcc
+joint take 0x5a10250 779 placed, secondary 0x5a11b80
+unplaced helper 0x4dca730 984 984 non-field delta 0
+unplaced helper 0x4ddbc50 831 831 non-field delta 0
+unplaced helper 0x4da8440 302 302 non-field delta 0
+unplaced helper 0x51e11e0 938 938 non-field delta 770
+unplaced helper 0x57f4ac0 455 455 non-field delta 0
+unplaced helper 0x4ddfa30 907 907 non-field delta 0
+unplaced helper 0x4dddf70 1051 579 non-field delta unequal extents
+unplaced helper 0x5248950 139 139 non-field delta 0
+0x5a11b80 0x5a11d8a raw 479 placed 522 controls 538 FDE 0xfc1454 CIE 0xca6ed8 helpers ['0x4dca730', '0x4ddbc50', '0x4da8440', '0x51e11e0'] b41de2093fb5c40699d2ce40c505e418e8d3fca7ec75108ab41d9b6849ed61bc
