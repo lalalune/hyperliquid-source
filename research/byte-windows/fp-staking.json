@@ -26339,6 +26339,26 @@
           "relocations"
         ]
       }
+    },
+    {
+      "id": "node115-staking-cstaking-json-map-1d793e0",
+      "target": "node115",
+      "component": "staking",
+      "start": 30905312,
+      "end": 30930457,
+      "label": "CStaking visit_map for serde_json StrRead (0x1d793e0)",
+      "target_body_sha256": "b61907d78b96b2451f187bebbc48e32745b259fd8921bc0d28b1938f819ab1c2",
+      "evidence": "research/work-items/RE-008-staking-cstaking-json-map/census.json",
+      "source": {
+        "path": "research/work-items/RE-008-staking-cstaking-json-map/bodies.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "length": 25717,
+        "body_sha256": "e9f57eafdf472bbec40ac4019e5251b07a2d6f9a703ae861a6571a7f93ddda18"
+      },
+      "source_kind": "independent Rust CStaking serde visitor",
+      "boundary_basis": "Full #115 FDE, caller 0x1e91f0b, complete rustc 1.95.0 ThinLTO symbol",
+      "comparison_mode": "extent-mismatch"
     }
   ]
 }
