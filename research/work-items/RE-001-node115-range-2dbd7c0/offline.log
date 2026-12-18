@@ -1,0 +1,27 @@
+node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 3.12.3 capstone 5.0.7 pyelftools 0.33
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+rustc +1.95.0 --edition=2024 --target=x86_64-unknown-linux-gnu -O -Coverflow-checks=yes --crate-name=down --emit=obj probe.rs -Clto=thin
+2 units, two builds agree
+0x2dbd7c0 0x2dbda01 L1Map range over two 20-byte bounds 525417e9bbede723daaee071ab99e47b331a838860f04e2b77b430b8f3e9a9cc raw 541 outside 541 placed 577
+fields [(130, '0x64dfb50'), (178, '0x64dfb50'), (253, '0x1d66e50'), (290, '0x24c4480'), (354, '0x24c4df0'), (384, '0x24c4df0'), (406, '0x24c4480'), (562, '0x644f690'), (573, '0x64df570')]
+tree 0x1d66e50 2132 2132 ['range start and end are equal and excluded in BTreeMap', ['/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/search.rs', 112, 21], 'range start is greater than range end in BTreeMap', ['/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/search.rs', 121, 21]]
+0x24c4480 0x24c4613 VecDeque partition_point, 80-byte rows, inclusive 54fcd931838f3e2057ad582bdb9d7ed9a9f5215ef5199a7647b8881c51da5d62 raw 383 outside 383 placed 403
+fields [(67, '0x64dfb50'), (193, '0x64dfb50'), (236, '0x64dfb50'), (321, '0x64dfb50'), (368, '0x64dfb50')]
+0x24c4df0 0x24c4f84 VecDeque partition_point, 80-byte rows, strict cc8e16014bda8cdc5db7f1f59d7e073af6bb2d0403cd382ea806a41f405e5df8 raw 384 outside 384 placed 404
+fields [(67, '0x64dfb50'), (191, '0x64dfb50'), (234, '0x64dfb50'), (326, '0x64dfb50'), (373, '0x64dfb50')]
+6 units, two builds agree
+0x4dcdfc0 0x4dce201 L1Map range over two 20-byte bounds 525417e9bbede723daaee071ab99e47b331a838860f04e2b77b430b8f3e9a9cc raw 545 outside 541 placed 577
+fields [(130, '0x64dfb50'), (178, '0x64dfb50'), (253, '0x4d39620'), (290, '0x57f3230'), (354, '0x57f2990'), (384, '0x57f2990'), (406, '0x57f3230'), (562, '0x64bb250'), (573, '0x64df570')]
+tree 0x4d39620 2132 2132 ['range start and end are equal and excluded in BTreeMap', ['/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/search.rs', 112, 21], 'range start is greater than range end in BTreeMap', ['/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/search.rs', 121, 21]]
+0x57f3230 0x57f33f2 VecDeque partition_point, 80-byte rows, inclusive 5cd22fb4ee51c557e44c809fb618213355f57eb5ec3c9648cc1fb3db21b4c529 raw 435 outside 430 placed 450
+fields [(64, '0x64dfb50'), (212, '0x64dfb50'), (258, '0x64dfb50'), (360, '0x64dfb50'), (414, '0x64dfb50')]
+0x57f2990 0x57f2b4f VecDeque partition_point, 80-byte rows, strict ce0a3be40ccc3992126f7aff6006f0fc5e230958c111d2857a46661c60a401f3 raw 432 outside 427 placed 447
+fields [(64, '0x64dfb50'), (210, '0x64dfb50'), (256, '0x64dfb50'), (374, '0x64dfb50'), (428, '0x64dfb50')]
+census.json 4027901226d2e645234995bfe5fa0d9267dba7fc59ebeb9111992e06a51e45f2
+bodies.bin 9a578309ce11a6da4cabedc20b27c3abd044c0c8a6f52c795b74c6d12a6f40be
