@@ -24,7 +24,7 @@ warning: unexpected `cfg` condition value: `powerpc64le`
 
 warning: `tikv-jemallocator` (lib) generated 2 warnings
    Compiling dgs v0.0.0 (research/work-items/RE-002-node115-drop-glue-standins/harness)
-    Finished `release` profile [optimized] target(s) in 3.27s
+    Finished `release` profile [optimized] target(s) in 2.68s
 
 $ python3 research/work-items/RE-002-node115-drop-glue-standins/census.py --generate $TMP/dgs-target
 0x22ff310  130 B T136o88    relocation-qualified, raw-equal False, 2 relocation fields; flipped buffer-offset byte rejected
@@ -37,7 +37,17 @@ $ python3 research/work-items/RE-002-node115-drop-glue-standins/census.py --gene
 0x2dddcd0  132 B T40n8      relocation-qualified, raw-equal False, 2 relocation fields; flipped buffer-offset byte rejected
 0x36cfb00  128 B T128w24o40 relocation-qualified, raw-equal False, 2 relocation fields; flipped buffer-offset byte rejected
 0x38ec9a0  128 B T128w24o40 relocation-qualified, raw-equal False, 2 relocation fields; flipped buffer-offset byte rejected
-10 windows, 1294 bytes, all relocation-qualified
+0x21d82e0  144 B T48nn      relocation-qualified, raw-equal False, 2 relocation fields; flipped buffer-offset byte rejected
+0x26ad6f0  144 B T48nn      relocation-qualified, raw-equal False, 2 relocation fields; flipped buffer-offset byte rejected
+0x2306ea0  144 B T48vn      relocation-qualified, raw-equal False, 2 relocation fields; flipped buffer-offset byte rejected
+0x2433550  144 B T48vn      relocation-qualified, raw-equal False, 2 relocation fields; flipped buffer-offset byte rejected
+0x277d7d0  144 B T48vn      relocation-qualified, raw-equal False, 2 relocation fields; flipped buffer-offset byte rejected
+0x2def1c0  144 B T48vn      relocation-qualified, raw-equal False, 2 relocation fields; flipped buffer-offset byte rejected
+0x23051e0  144 B T72vn40    relocation-qualified, raw-equal False, 2 relocation fields; flipped buffer-offset byte rejected
+0x2431a80  144 B T72vn40    relocation-qualified, raw-equal False, 2 relocation fields; flipped buffer-offset byte rejected
+0x277b800  144 B T72vn40    relocation-qualified, raw-equal False, 2 relocation fields; flipped buffer-offset byte rejected
+0x2deab40  144 B T72vn40    relocation-qualified, raw-equal False, 2 relocation fields; flipped buffer-offset byte rejected
+20 windows, 2734 bytes, all relocation-qualified
 superseded same-extent candidates removed from research/byte-windows.json:
   node115-i3929-hse2-22fef90 0x22fef90 132 B | indexmap unmatched same-extent candidate: _ZN4core3ptr121drop_in_place
   node115-i3929-hse2-242b9e0 0x242b9e0 132 B | indexmap unmatched same-extent candidate: _ZN4core3ptr121drop_in_place
@@ -45,7 +55,17 @@ superseded same-extent candidates removed from research/byte-windows.json:
   node115-i3929-hse2-2dddcd0 0x2dddcd0 132 B | indexmap unmatched same-extent candidate: _ZN4core3ptr121drop_in_place
   node115-i3929-hse2-36cfb00 0x36cfb00 128 B | indexmap unmatched same-extent candidate: _ZN4core3ptr142drop_in_place
   node115-i3929-hse2-38ec9a0 0x38ec9a0 128 B | indexmap unmatched same-extent candidate: _ZN4core3ptr142drop_in_place
+  node115-i3929-hse-21d82e0 0x21d82e0 144 B | indexmap unmatched same-extent candidate: _ZN4core3ptr113drop_in_place
+  node115-i3929-hse-23051e0 0x23051e0 144 B | indexmap unmatched same-extent candidate: _ZN4core3ptr113drop_in_place
+  node115-i3929-hse-2306ea0 0x2306ea0 144 B | indexmap unmatched same-extent candidate: _ZN4core3ptr113drop_in_place
+  node115-i3929-hse-2431a80 0x2431a80 144 B | indexmap unmatched same-extent candidate: _ZN4core3ptr113drop_in_place
+  node115-i3929-hse-2433550 0x2433550 144 B | indexmap unmatched same-extent candidate: _ZN4core3ptr113drop_in_place
+  node115-i3929-hse-26ad6f0 0x26ad6f0 144 B | indexmap unmatched same-extent candidate: _ZN4core3ptr113drop_in_place
+  node115-i3929-hse-277b800 0x277b800 144 B | indexmap unmatched same-extent candidate: _ZN4core3ptr113drop_in_place
+  node115-i3929-hse-277d7d0 0x277d7d0 144 B | indexmap unmatched same-extent candidate: _ZN4core3ptr113drop_in_place
+  node115-i3929-hse-2deab40 0x2deab40 144 B | indexmap unmatched same-extent candidate: _ZN4core3ptr113drop_in_place
+  node115-i3929-hse-2def1c0 0x2def1c0 144 B | indexmap unmatched same-extent candidate: _ZN4core3ptr113drop_in_place
 (earlier: node115-i3929-hse-22fa480, node115-i3929-hse2-22ff310, -242bee0, -2dde170 removed when the first four windows were registered)
 (0x29f3860, 0x2ca8a80 and 0x2f03c20 matched an 88-byte stand-in in an earlier build of this harness, not logged here; they were re-pointed meanwhile by the info-api lane to its own rebuild and are left to it)
 $ python3 tools/register_census_delta.py research/work-items/RE-002-node115-drop-glue-standins
-registered 10 windows from research/work-items/RE-002-node115-drop-glue-standins
+registered 20 windows from research/work-items/RE-002-node115-drop-glue-standins

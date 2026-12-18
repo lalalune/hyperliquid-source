@@ -22,8 +22,14 @@ class SerdeFamilyB115(unittest.TestCase):
     def test_windows_and_shard(self):
         doc = json.loads((PKT / 'census.json').read_text())
         shard = json.loads((ROOT / 'research/byte-windows/serde-family-b.json').read_text())['windows']
+        def census_entry(w):
+            # A later link packet may re-point a window and keep this packet's entry as prior_candidate.
+            while w and 'RE-002-node115-serde-family-b/' not in w['evidence']:
+                w = w.get('prior_candidate')
+            return w
         self.assertEqual([(w['start'], w['end'], w['component'], w['body_sha256']) for w in doc['windows']],
-                         [(w['start'], w['end'], w['component'], w['source']['body_sha256']) for w in shard])
+                         [(w['start'], w['end'], w['component'], census_entry(w)['source']['body_sha256'])
+                          for w in shard])
         if (ROOT / 'artifacts/node/115/hl-node').is_file():
             out = subprocess.run([sys.executable, '-B', str(PKT / 'census.py'), '--verify'], capture_output=True, text=True, check=True).stdout
             self.assertIn(f"verified {len(shard)} windows {doc['bytes_total']} bytes", out)

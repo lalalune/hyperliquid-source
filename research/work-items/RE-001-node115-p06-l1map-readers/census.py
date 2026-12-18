@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """Census of this packet: the shared census.py of RE-010-alt-trading-state-json-decoders with this packet attribution rule.
 
-census.py --write OBJDIR | --register | --verify [--rebuild OBJDIR]
+census.py --write OBJDIRS | --keep OLD_BODIES | --register | --verify [--rebuild OBJDIRS]   (OBJDIRS: comma-separated)
 """
-import argparse, glob, importlib.util, re
+import argparse, glob, hashlib, importlib.util, json, re
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -14,7 +14,7 @@ C.HERE = HERE
 
 
 def objects(objdir, crate):
-    return [Path(p) for p in sorted(glob.glob(f"{objdir}/*.rcgu.o.rcgu.o"))]
+    return [Path(p) for d in str(objdir).split(",") for p in sorted(glob.glob(f"{d}/*.rcgu.o.rcgu.o"))]
 
 
 def attribution(symbol, plan, text):
@@ -32,15 +32,38 @@ def attribution(symbol, plan, text):
 
 C.objects, C.attribution = objects, attribution
 
+
+def keep(old_path):
+    """Put the bodies of an earlier bodies.bin first, unchanged: other shards point into this file by offset."""
+    old = Path(old_path).read_bytes()
+    pool, doc = (HERE / "bodies.bin").read_bytes(), json.loads((HERE / "census.json").read_text())
+    new, where = bytearray(old), {}
+    for w in doc["windows"]:
+        body = pool[w["offset"]:w["offset"] + w["end"] - w["start"]]
+        assert hashlib.sha256(body).hexdigest() == w["body_sha256"], hex(w["start"])
+        if body not in where:
+            i = old.find(body)
+            where[body] = i if i >= 0 else len(new)
+            if i < 0:
+                new += body
+        w["offset"] = where[body]
+    doc["unique_bodies"] = len(where)
+    (HERE / "bodies.bin").write_bytes(bytes(new))
+    (HERE / "census.json").write_text(json.dumps(doc, separators=(",", ":")) + "\n")
+    print("kept", len(old), "bytes; bodies.bin now", len(new), "bytes")
+
 if __name__ == "__main__":
     p = argparse.ArgumentParser()
     p.add_argument("--write", metavar="OBJDIR")
+    p.add_argument("--keep", metavar="OLD_BODIES")
     p.add_argument("--register", action="store_true")
     p.add_argument("--verify", action="store_true")
     p.add_argument("--rebuild", metavar="OBJDIR")
     a = p.parse_args()
     if a.write:
         C.write(a.write)
+    if a.keep:
+        keep(a.keep)
     if a.register:
         C.register()
     if a.verify:
