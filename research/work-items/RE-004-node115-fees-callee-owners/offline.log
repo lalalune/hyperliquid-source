@@ -1,0 +1,65 @@
+$ python3 -B research/work-items/RE-004-node115-fees-callee-owners/check.py
+inventory FDEs 270 uncompared callees 50 bytes 50823
+  lead component:abci 3
+  lead component:assets 6
+  lead component:dex-registry 2
+  lead component:fees 7
+  lead component:risk 1
+  lead crate:rmp_serde 2
+  lead crate:serde_json 11
+  lead sysroot:std 2
+  proved component:risk 2
+  proved sysroot:core 1
+  unknown - 13
+0x226b810 384 lead component:fees callers-first-party callers 0x2765730
+0x24a5a00 163 unknown - none callers 0x273a730
+0x24a5ab0 163 lead component:fees callers-first-party callers 0x2739fc0
+0x24a5b60 227 unknown - none callers 0x2739570,0x273b200
+0x258e860 169 lead crate:serde_json library-location callers 0x2765110,0x2765ac0
+0x2594b90 322 lead crate:serde_json library-location callers 0x273ab80
+0x2745bb0 607 lead crate:serde_json library-location callers 0x273ab80
+0x2745e10 558 lead crate:serde_json library-location callers 0x273ab80
+0x277e390 755 unknown - none callers 0x2beafb0,0x2c59480
+0x282fe40 410 lead component:abci inventory callers 0x2739840
+0x2ec8740 483 lead crate:serde_json library-location callers 0x2ed6f70
+0x38f2d80 27 lead component:assets callers-first-party callers 0x3876290
+0x3c003c0 1085 lead component:risk inventory callers 0x3c0e500
+0x3c11de0 549 lead component:assets inlined-location callers 0x3c0e500
+0x3d0c310 299 proved sysroot:core drop-slot callers 0x3c18a80
+0x3d2c1d0 193 lead crate:serde_json library-location callers 0x3c1cf50
+0x3d3b6c0 1173 lead component:fees callers-first-party callers 0x36a1c20
+0x3d4e560 927 proved component:risk own-location callers 0x3c0e500
+0x3d517e0 626 unknown - none callers 0x36a3bf0,0x3c1e3a0
+0x3d71740 790 unknown - none callers 0x54c5f30,0x54c64a0
+0x4144720 2575 lead crate:rmp_serde library-location callers 0x3d35c40
+0x4199450 486 unknown - none callers 0x36a3760,0x36a3bf0,0x36a44d0,0x36a5100
+0x419fe50 1314 unknown - none callers 0x36a3bf0,0x36a44d0
+0x41a6090 708 lead component:fees callers-first-party callers 0x36a38a0
+0x42020f0 869 lead component:assets inlined-location callers 0x44859a0
+0x4472010 2946 proved component:risk own-location callers 0x44859a0
+0x455c290 627 lead component:fees callers-first-party callers 0x3c17590,0x3c193d0
+0x457cbf0 188 lead component:fees callers-first-party callers 0x36a58d0
+0x464f440 1719 lead crate:serde_json library-location callers 0x3c1cf50
+0x4667920 169 lead crate:serde_json library-location callers 0x36a3dc0,0x36a4860
+0x4dbfd70 275 lead component:assets callers-first-party callers 0x54c6f10,0x54c7b10
+0x4e38270 1115 unknown - none callers 0x547aa70
+0x4e386d0 2193 unknown - none callers 0x547a880
+0x5078020 169 lead crate:serde_json library-location callers 0x5496540,0x5496d10,0x5497eb0,0x5499f70
+0x50793a0 229 lead crate:serde_json library-location callers 0x5499f70
+0x50f0280 755 unknown - none callers 0x54c2af0,0x54c4510
+0x5185200 630 lead sysroot:std library-location callers 0x54c6c90
+0x5185480 630 lead sysroot:std library-location callers 0x54c6a10
+0x5289e40 2799 lead crate:rmp_serde library-location callers 0x56744b0
+0x52f6ef0 772 lead component:fees callers-first-party callers 0x54961f0,0x5497ae0,0x5499a20
+0x52f88e0 676 unknown - none callers 0x5496770,0x54981f0,0x549a430
+0x54df920 2739 lead component:dex-registry inlined-location callers 0x54c6c90
+0x54e03e0 2776 lead component:dex-registry inlined-location callers 0x54c6a10
+0x5671f40 240 lead crate:serde_json library-location callers 0x5496d10
+0x58dd1e0 2522 lead component:assets inlined-location callers 0x54c6a10
+0x58ddbc0 2522 lead component:assets inlined-location callers 0x54c6c90
+0x593be40 3206 unknown - none callers 0x54c6a10
+0x593cad0 3206 unknown - none callers 0x54c6c90
+0x5b33240 929 lead component:abci inventory callers 0x54c6f10
+0x5b33d50 929 lead component:abci inventory callers 0x54c7b10
+$ git rev-parse --short HEAD
+3383519ab3

@@ -49,7 +49,7 @@ fn suffix_handling_does_not_consume_a_separate_argument_or_a_value_option() {
     ] {
         assert!(matches!(
             parse_args(run.into_iter().chain(tail.iter().copied())),
-            Err(CliError::UnknownOption(_))
+            Err(CliError::UnknownOption(_) | CliError::UnexpectedArgument(_))
         ));
     }
     let CliAction::Command(c) = parse_args(

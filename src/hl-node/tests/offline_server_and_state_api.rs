@@ -314,7 +314,6 @@ fn compiled_hl_node_live_http_server_clean_shutdown_and_offline_inspection() {
             "--chain",
             "Testnet",
             "check-reachability",
-            "--abci-state-fln",
             data_dir.to_str().unwrap(),
         ])
         .output()
@@ -330,9 +329,7 @@ fn compiled_hl_node_live_http_server_clean_shutdown_and_offline_inspection() {
             "--chain",
             "Testnet",
             "translate-abci-state",
-            "--in-fln",
             data_dir.to_str().unwrap(),
-            "--out-fln",
             summary_path.to_str().unwrap(),
         ])
         .output()

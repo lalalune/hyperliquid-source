@@ -20,7 +20,7 @@ use net_utils::{
     AbciStreamGreeting, ClientBlocksError, FramedTcpStream, GossipRpcRequest, GossipRpcResponse,
     GossipStatus, GreetingHash, Hardfork, IpSemaphore,
 };
-use node_runtime::gossip_rpc::MAX_CLIENT_BLOCK_ROUNDS;
+use node_runtime::gossip_rpc::{GossipLimits, REQUEST_LIMIT};
 use node_runtime::node_port::NodePort;
 use node_runtime::peer_sync::{BlockSink, ConsensusHook};
 
@@ -67,26 +67,22 @@ fn greeting(engine: &NodeEngine) -> AbciStreamGreeting {
 
 fn blocks_in_range(
     engine: &NodeEngine,
+    limits: &GossipLimits,
+    ip: Ipv4Addr,
     start_round: u64,
     end_round: u64,
 ) -> Result<Vec<ByteVec>, ClientBlocksError> {
-    let span = end_round
-        .checked_sub(start_round)
-        .ok_or(ClientBlocksError::InvalidRange { start_round, end_round })?;
-    if span >= MAX_CLIENT_BLOCK_ROUNDS {
-        return Err(ClientBlocksError::RangeTooLarge);
-    }
     let blocks = engine.applied_blocks();
-    let (Some(first), Some(last)) = (blocks.first(), blocks.last()) else {
-        return Err(ClientBlocksError::NoClientBlocks);
-    };
-    if start_round < first.height {
-        let first_parent_round = first.height.saturating_sub(1);
-        return Err(ClientBlocksError::RoundTooSmall { start_round, first_parent_round });
-    }
-    if end_round > last.height {
-        return Err(ClientBlocksError::RoundTooLarge { end_round, max_round: last.height });
-    }
+    // This engine retains local heights, not native Client records. A connection
+    // does not establish membership. Only the runtime's address exceptions apply.
+    limits.range(ip, false, start_round, end_round, || {
+        Some((
+            blocks.first()?.height.saturating_sub(1),
+            blocks.last()?.height,
+        ))
+    })?;
+    let first = &blocks[0];
+    let span = end_round - start_round;
     // The engine accepts consecutive heights only.
     let from = (start_round - first.height) as usize;
     Ok(blocks[from..=from + span as usize]
@@ -95,9 +91,15 @@ fn blocks_in_range(
         .collect())
 }
 
-fn answer_rpc(mut stream: FramedTcpStream, engine: &SharedEngine) -> Result<(), String> {
-    let request: GossipRpcRequest =
-        stream.recv_limited_bincode(SMALL_MESSAGE).map_err(|e| e.to_string())?;
+fn answer_rpc(
+    mut stream: FramedTcpStream,
+    engine: &SharedEngine,
+    limits: &GossipLimits,
+    ip: Ipv4Addr,
+) -> Result<(), String> {
+    let request: GossipRpcRequest = stream
+        .recv_limited_bincode(REQUEST_LIMIT)
+        .map_err(|e| e.to_string())?;
     let reply = {
         let engine = engine.read().unwrap();
         match request {
@@ -108,9 +110,16 @@ fn answer_rpc(mut stream: FramedTcpStream, engine: &SharedEngine) -> Result<(), 
                 hardfork: Hardfork { version: 115, round: engine.latest_round() },
                 latest_consensus_round: Some(engine.latest_round()),
             })),
-            GossipRpcRequest::ClientBlocks { start_height, end_height } => {
-                GossipRpcResponse::ClientBlocks(blocks_in_range(&engine, start_height, end_height))
-            }
+            GossipRpcRequest::ClientBlocks {
+                start_height,
+                end_height,
+            } => GossipRpcResponse::ClientBlocks(blocks_in_range(
+                &engine,
+                limits,
+                ip,
+                start_height,
+                end_height,
+            )),
         }
     };
     stream.send_bincode(reply).map_err(|e| e.to_string())
@@ -125,14 +134,15 @@ fn answer_greeting(mut stream: FramedTcpStream, engine: &SharedEngine) -> Result
 
 /// Serve this node's blocks and state root on the #115 ports of `ip`.
 pub fn serve(ip: Ipv4Addr, engine: &SharedEngine) -> Result<(), String> {
-    type Answer = fn(FramedTcpStream, &SharedEngine) -> Result<(), String>;
-    let services: [(NodePort, Answer); 2] =
-        [(NodePort::GossipRpc, answer_rpc), (NodePort::AbciStream, answer_greeting)];
-    for (port, answer) in services {
+    if !ip.is_loopback() {
+        return Err(format!("{ip} is not an IPv4 loopback address"));
+    }
+    for port in [NodePort::GossipRpc, NodePort::AbciStream] {
         let addr = SocketAddrV4::new(ip, port.port());
         let listener =
             TcpListener::bind(addr).map_err(|e| format!("cannot listen on {addr}: {e}"))?;
         let engine = Arc::clone(engine);
+        let rpc = (port == NodePort::GossipRpc).then(|| Arc::new(GossipLimits::default()));
         let slots = IpSemaphore::new("loopback_sync", MAX_CONNECTIONS, MAX_CONNECTIONS);
         thread::spawn(move || {
             loop {
@@ -140,17 +150,28 @@ pub fn serve(ip: Ipv4Addr, engine: &SharedEngine) -> Result<(), String> {
                     thread::sleep(Duration::from_millis(50));
                     continue;
                 };
-                // Connections beyond the limit are closed; the peer retries.
-                let Ok(permit) = slots.try_acquire(from.ip()) else {
+                let SocketAddr::V4(remote) = from else {
                     continue;
                 };
+                let peer = *remote.ip();
+                let permit = match &rpc {
+                    Some(limits) => limits.admit_connection(peer).ok(),
+                    None => slots.try_acquire(from.ip()).ok(),
+                };
+                let Some(permit) = permit else { continue };
                 let engine = Arc::clone(&engine);
-                // A failed exchange concerns only the peer, which reports it.
+                let rpc = rpc.clone();
                 let _ = thread::Builder::new().spawn(move || {
                     let _permit = permit;
-                    framed(stream, SMALL_MESSAGE)
-                        .map_err(|e| e.to_string())
-                        .and_then(|stream| answer(stream, &engine))
+                    if let Some(limits) = rpc {
+                        framed(stream, REQUEST_LIMIT)
+                            .map_err(|e| e.to_string())
+                            .and_then(|s| answer_rpc(s, &engine, &limits, peer))
+                    } else {
+                        framed(stream, SMALL_MESSAGE)
+                            .map_err(|e| e.to_string())
+                            .and_then(|s| answer_greeting(s, &engine))
+                    }
                 });
             }
         });

@@ -1,0 +1,28 @@
+$ ./build.sh OUT
+OUT/release/deps
+[exit 0]
+$ python3 match.py --object OUT/release/deps
+object HttpClient::new: 774 B, equals rebuilt.bin and named relocations: True
+HttpClient::new 0x15a02d0..0x15a05d6: 774 B, raw equal 711, masked 68, unmasked equal True, relocations bound 12/17
+  UNBOUND +0x8e $A$GT$8make_mut17h5dea80bacbd7b8c9E.llvm.2136113549552276376 -> 0x15ae6e0 unbound: no registered window expected for this symbol
+  UNBOUND +0xe0 _ZN10native_tls3imp12TlsConnector3new17h7761bb114c58b295E -> 0x475c2e0 unbound: no registered window expected for this symbol
+  UNBOUND +0x298 .data.rel.ro..Lanon.1b12e4ba6844baba4c1e3535c5a82dcd.2 -> 0x63ffe20 unbound: no registered window expected for this symbol
+  UNBOUND +0x29f .data.rel.ro..Lanon.1b12e4ba6844baba4c1e3535c5a82dcd.1 -> 0x63ff9c0 unbound: no registered window expected for this symbol
+  UNBOUND +0x2f4 N5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17h898ca06b63fe3b69E -> 0x64dfd80 unbound: no registered window expected for this symbol
+match.json reproduces: True
+[exit 0]
+$ python3 match.py --verify
+HttpClient::new 0x15a02d0..0x15a05d6: 774 B, raw equal 711, masked 68, unmasked equal True, relocations bound 12/17
+  UNBOUND +0x8e $A$GT$8make_mut17h5dea80bacbd7b8c9E.llvm.2136113549552276376 -> 0x15ae6e0 unbound: no registered window expected for this symbol
+  UNBOUND +0xe0 _ZN10native_tls3imp12TlsConnector3new17h7761bb114c58b295E -> 0x475c2e0 unbound: no registered window expected for this symbol
+  UNBOUND +0x298 .data.rel.ro..Lanon.1b12e4ba6844baba4c1e3535c5a82dcd.2 -> 0x63ffe20 unbound: no registered window expected for this symbol
+  UNBOUND +0x29f .data.rel.ro..Lanon.1b12e4ba6844baba4c1e3535c5a82dcd.1 -> 0x63ff9c0 unbound: no registered window expected for this symbol
+  UNBOUND +0x2f4 N5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17h898ca06b63fe3b69E -> 0x64dfd80 unbound: no registered window expected for this symbol
+match.json reproduces: True
+[exit 0]
+$ python3 controls.py SCRATCH
+control unmodified: target 774 B, rebuilt sizes [774], match True
+control no-set-host: target 774 B, rebuilt sizes [774], match False
+control no-pool-idle-timeout: target 774 B, rebuilt sizes [774], match False
+control no-https-only: target 774 B, rebuilt sizes [774], match False
+[exit 0]

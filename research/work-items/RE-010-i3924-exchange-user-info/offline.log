@@ -1,0 +1,9 @@
+$ rustc +1.95.0 -Copt-level=3 -Coverflow-checks=yes --edition 2021 -Ccodegen-units=16 -Clto=thin -Awarnings --crate-type=rlib --crate-name=ext ext.rs
+$ rustc +1.95.0 -Copt-level=3 -Coverflow-checks=yes --edition 2021 -Ccodegen-units=16 -Clto=thin -Awarnings --extern ext=libext.rlib --crate-type=bin --crate-name=ui --emit=obj -Csave-temps main.rs
+0x55e8cb0 117 B  _ZN2ui8Exchange9user_info17h34c696b3cdd97efcE  non-relocation diffs 0  raw-equal 101/117  relocations 5
+0x55feb10 117 B  _ZN2ui8Exchange9user_info17h34c696b3cdd97efcE  non-relocation diffs 0  raw-equal 101/117  relocations 5
+functions 2, bytes 234, raw-equal 202, non-relocation diffs 0
+$ python3 verify.py --build
+rebuild equals rebuilt.hex
+0x55e8cb0 ok raw-equal 101/117
+0x55feb10 ok raw-equal 101/117

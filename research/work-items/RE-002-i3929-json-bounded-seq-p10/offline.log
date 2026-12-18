@@ -1,0 +1,16 @@
+$ python3 rebuild.py --build NEW_DIR
+targets refused by the operand check: []
+reasons: {}
+rebuild equals the stored record
+target a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+functions 4 bytes 1226 distinct bodies 3 raw-equal bytes 1010
+operands {'got': 8, 'location': 1, 'bytes': 18, 'data': 3, 'callee': 2, 'stand-in': 23}
+compared callees with equal code 2 with other code 0
+controls {'flipped bits refused': 9, 'shifted starts refused': 8, 'omitted relocations refused': 55}
+
+$ python3 rebuild.py
+target a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+functions 4 bytes 1226 distinct bodies 3 raw-equal bytes 1010
+operands {'got': 8, 'location': 1, 'bytes': 18, 'data': 3, 'callee': 2, 'stand-in': 23}
+compared callees with equal code 2 with other code 0
+controls {'flipped bits refused': 9, 'shifted starts refused': 8, 'omitted relocations refused': 55}

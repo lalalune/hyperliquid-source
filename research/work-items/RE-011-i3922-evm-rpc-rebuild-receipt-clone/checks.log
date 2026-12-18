@@ -1,0 +1,92 @@
+BASELINE
+
+running 2 tests
+test checks::failure_drops_only_completed_prefix ... ok
+test checks::layout_and_all_subranges ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.14s
+
+
+MUTATION cumulative (first 40 output lines)
+
+running 2 tests
+test checks::failure_drops_only_completed_prefix ... ok
+test checks::layout_and_all_subranges ... FAILED
+
+failures:
+
+---- checks::layout_and_all_subranges stdout ----
+
+thread 'checks::layout_and_all_subranges' (857675) panicked at <temporary-build>/checks.rs:23:13:
+assertion `left == right` failed
+  left: [Receipt { payload: Payload([]), cumulative: 1, field32: 0, field33: 255 }]
+ right: [Receipt { payload: Payload([]), cumulative: 0, field32: 0, field33: 255 }]
+
+
+failures:
+    checks::layout_and_all_subranges
+
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+MUTATION field32 (first 40 output lines)
+
+running 2 tests
+test checks::failure_drops_only_completed_prefix ... ok
+test checks::layout_and_all_subranges ... FAILED
+
+failures:
+
+---- checks::layout_and_all_subranges stdout ----
+
+thread 'checks::layout_and_all_subranges' (857789) panicked at <temporary-build>/checks.rs:23:13:
+assertion `left == right` failed
+  left: [Receipt { payload: Payload([]), cumulative: 0, field32: 1, field33: 255 }]
+ right: [Receipt { payload: Payload([]), cumulative: 0, field32: 0, field33: 255 }]
+
+
+failures:
+    checks::layout_and_all_subranges
+
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+MUTATION reverse (first 40 output lines)
+
+running 2 tests
+test checks::failure_drops_only_completed_prefix ... ok
+test checks::layout_and_all_subranges ... FAILED
+
+failures:
+
+---- checks::layout_and_all_subranges stdout ----
+
+thread 'checks::layout_and_all_subranges' (857862) panicked at <temporary-build>/checks.rs:23:13:
+assertion `left == right` failed
+  left: [Receipt { payload: Payload([1]), cumulative: 1, field32: 1, field33: 254 }, Receipt { payload: Payload([]), cumulative: 0, field32: 0, field33: 255 }]
+ right: [Receipt { payload: Payload([]), cumulative: 0, field32: 0, field33: 255 }, Receipt { payload: Payload([1]), cumulative: 1, field32: 1, field33: 254 }]
+
+
+failures:
+    checks::layout_and_all_subranges
+
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+MUTATION payload (first 40 output lines)
+
+running 2 tests
+test checks::failure_drops_only_completed_prefix ... ok
+test checks::layout_and_all_subranges ... FAILED
+
+failures:
+
+---- checks::layout_and_all_subranges stdout ----
+
+thread 'checks::layout_and_all_subranges' (857907) panicked at <temporary-build>/checks.rs:23:13:
+assertion `left == right` failed
+  left: [Receipt { payload: Payload([]), cumulative: 0, field32: 0, field33: 255 }, Receipt { payload: Payload([]), cumulative: 1, field32: 1, field33: 254 }]
+ right: [Receipt { payload: Payload([]), cumulative: 0, field32: 0, field33: 255 }, Receipt { payload: Payload([1]), cumulative: 1, field32: 1, field33: 254 }]
+
+
+failures:
+    checks::layout_and_all_subranges
+
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s

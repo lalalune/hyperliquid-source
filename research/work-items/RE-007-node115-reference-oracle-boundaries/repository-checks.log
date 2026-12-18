@@ -1,0 +1,68 @@
+CHECK verify
+python3 tools/artifacts.py verify
+SHA-256 OK: artifacts/keys/pub_key.asc
+SHA-256 OK: artifacts/node/115/hl-node
+SHA-256 OK: artifacts/node/115/hl-node.asc
+SHA-256 OK: artifacts/node/115/node_metadata.json
+SHA-256 OK: artifacts/visor/captured/hl-visor
+SHA-256 OK: artifacts/visor/captured/hl-visor.asc
+Valid signature: artifacts/node/115/hl-node
+Valid signature: artifacts/visor/captured/hl-visor
+Pinned upstream binary, signature and public key match.
+python3 tools/verify_imports.py
+Verified 39 imported files and all pinned source repositories.
+python3 tools/verify_packets.py
+Verified 11104 evidence-packet manifests and 82232 entries (2 grandfathered rows reference no committed file).
+
+CHECK reproduce
+python3 tools/reproduce.py
+SHA-256 OK: artifacts/keys/pub_key.asc
+SHA-256 OK: artifacts/node/115/hl-node
+SHA-256 OK: artifacts/node/115/hl-node.asc
+SHA-256 OK: artifacts/node/115/node_metadata.json
+SHA-256 OK: artifacts/visor/captured/hl-visor
+SHA-256 OK: artifacts/visor/captured/hl-visor.asc
+Valid signature: artifacts/node/115/hl-node
+Valid signature: artifacts/visor/captured/hl-visor
+Pinned upstream binary, signature and public key match.
+Reproduced hl-node-115 inventory.
+Reproduced hl-visor inventory.
+
+CHECK catalogue-check-after
+python3 tools/catalogue.py --check
+Catalogue and progress tables match pinned inputs.
+
+CHECK relevant-python
+
+[1/3] test_risk_behavior_differential_115.py
+test_clearinghouse_rust_replays_all_240_vectors_offline (test_risk_behavior_differential_115.RiskBehaviorDifferential115Test.test_clearinghouse_rust_replays_all_240_vectors_offline) ... ok
+test_corrupted_vectors_detected (test_risk_behavior_differential_115.RiskBehaviorDifferential115Test.test_corrupted_vectors_detected) ... ok
+test_emulate_self_test_and_13_byte_patch_controls (test_risk_behavior_differential_115.RiskBehaviorDifferential115Test.test_emulate_self_test_and_13_byte_patch_controls) ... ok
+test_manifest_sha256 (test_risk_behavior_differential_115.RiskBehaviorDifferential115Test.test_manifest_sha256) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 1.304s
+
+OK
+
+[2/3] test_risk_closure_115.py
+test_manifest_matches_files (test_risk_closure_115.RiskClosure115Test.test_manifest_matches_files) ... ok
+test_verify_self_test_passes (test_risk_closure_115.RiskClosure115Test.test_verify_self_test_passes) ... ok
+
+----------------------------------------------------------------------
+Ran 2 tests in 3.655s
+
+OK
+
+[3/3] test_risk_mapped_inventory_115.py
+test_manifest_sha256 (test_risk_mapped_inventory_115.RiskMappedInventory115Test.test_manifest_sha256) ... ok
+test_verify_self_test_and_union_coverage (test_risk_mapped_inventory_115.RiskMappedInventory115Test.test_verify_self_test_and_union_coverage) ... ok
+
+----------------------------------------------------------------------
+Ran 2 tests in 8.563s
+
+OK
+
+Isolated unittest discovery: 3 files attempted; 0 failed.
+
+Full make test started; still running in work/risk-3916-a/test.log. No full-suite pass claimed.

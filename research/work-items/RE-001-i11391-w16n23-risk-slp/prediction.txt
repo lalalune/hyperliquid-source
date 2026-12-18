@@ -1,0 +1,8 @@
+After calibration and before compiling holdout: fixed rustc 1.95.0, opt3,
+overflow checks yes, CGU1, panic unwind. Change only -Cno-vectorize-slp.
+Calibration should retain paddq with default SLP and scalar adds without SLP.
+Holdout is whole unregistered recursive BTreeMap clone at 0x3921d90 (1037 B).
+Hypothesis: disabling SLP removes vector copies of the opaque prefix words
+and brings the holdout closer to the target's scalar row copy. Full identity
+is not predicted: allocator bindings and source type remain unresolved.
+No flags or source representation will be tuned after holdout comparison.

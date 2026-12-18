@@ -1,0 +1,155 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "base": "6a4007be98dfee459ebfdcea0bf4fdd63134a766",
+  "coordinator": "e1809c5c0c0feef690aaab3cecda7ae7914f8964",
+  "fde": [
+    {
+      "va": 15012780,
+      "hex": "4c000000d8a41a003c90dc021b01000000410e10420e18420e20420e28420e30410e38440ea00183078c068d058e048f03860202dd0e38410e30420e28420e20420e18420e10410e08410ea001000000"
+    },
+    {
+      "va": 13266648,
+      "hex": "1400000000000000017a5200017810011b0c070890010000"
+    }
+  ],
+  "chunks": [
+    {
+      "va": 63022064,
+      "hex": "554157415641554154534883ec684889cb4989d64989f54989ff488dafb0000000488bbfe8000000498bb7f00000004c89eae819d0af004989c4418b451089442410410f1045000f290424410f1087b80000004889e048894424500f114424584981c7c8000000488d5424504c89ff4c89e6e819be2c004885c0740f4c897c24384c896424404531ffeb16488d4424388b4c24108948100f2804240f11004c89e04c897c242048896c24284889442430488d7c2420e8a6d7af00488db0a00000004c8d7c24204c89ff4c89f2e8dfd50b004c89ffe8f7a62f004c8b304c89f14801d972124889084883c4685b415c415d415e415f5dc3488d355b94870231ff4989c7ff15b0a98c024c89f84901de48c7c1ffffffff490f43ceebc9"
+    },
+    {
+      "va": 105462088,
+      "hex": "00000000000000001700000000000000aa02000001000000"
+    },
+    {
+      "va": 4448075,
+      "hex": "6c312f7372632f717479732f696d706c5f6e746c2e7273"
+    },
+    {
+      "va": 105795240,
+      "hex": "0000000000000000"
+    },
+    {
+      "va": 71867249,
+      "hex": "e87a0879ff"
+    }
+  ],
+  "dynamic_relocations": [
+    {
+      "va": 105462088,
+      "info": 8,
+      "addend": 4448075
+    },
+    {
+      "va": 105795240,
+      "info": 8,
+      "addend": 72502848
+    }
+  ],
+  "location": {
+    "path": "l1/src/qtys/impl_ntl.rs",
+    "line": 682,
+    "column": 1
+  },
+  "callers": [
+    {
+      "va": 71867249,
+      "hex": "e87a0879ff"
+    }
+  ],
+  "prior_comparison": {
+    "id": "node115-fp-i3913-fees-credit-fee-extra-3c1a3f0",
+    "label": "fees FeeTracker::credit_fee_extra (0x3c1a3f0)",
+    "role": "FeeTracker_credit_fee_extra",
+    "section": ".text._ZN11fees_credit10FeeTracker16credit_fee_extra17h6826758ba6ed3e86E",
+    "start": 63022064,
+    "end": 63022347,
+    "start_hex": "0x3c1a3f0",
+    "end_hex": "0x3c1a50b",
+    "size": 283,
+    "source_offset": 411,
+    "source_body_sha256": "96e695f4f0595fee947d33612fb08cc59f762bc614adcc8720841f81cb9e47f4",
+    "target_body_sha256": "4463ce58001f52c4ec141b4000e279717d4a59510e91635dda112aca6f9db72d",
+    "raw_equal_bytes": 260,
+    "relocation_bytes": 28,
+    "non_relocation_bytes": 255,
+    "equal_non_relocation_bytes": 255,
+    "relocation_count": 7,
+    "relocation_qualified": true,
+    "relocations": [
+      {
+        "offset": 51,
+        "size": 4,
+        "kind": 4,
+        "addend": -4
+      },
+      {
+        "offset": 115,
+        "size": 4,
+        "kind": 4,
+        "addend": -4
+      },
+      {
+        "offset": 182,
+        "size": 4,
+        "kind": 4,
+        "addend": -4
+      },
+      {
+        "offset": 205,
+        "size": 4,
+        "kind": 4,
+        "addend": -4
+      },
+      {
+        "offset": 213,
+        "size": 4,
+        "kind": 4,
+        "addend": -4
+      },
+      {
+        "offset": 249,
+        "size": 4,
+        "kind": 2,
+        "addend": -4
+      },
+      {
+        "offset": 260,
+        "size": 4,
+        "kind": 9,
+        "addend": -4
+      }
+    ]
+  },
+  "seed_record": {
+    "binary_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+    "status": "No inferred reference-address seeds. Use node115 work-item records and its authenticated FDE index.",
+    "items": []
+  },
+  "component": {
+    "id": "fees",
+    "name": "Fees and volume",
+    "patterns": [
+      "l1/fees/*",
+      "l1/raw_vlm.rs",
+      "l1/scaled_vlm.rs"
+    ],
+    "depends_on": [
+      "assets"
+    ],
+    "scope": "Fee tiers, volume accounting and rebates",
+    "first_task": "Recover maker/taker fee formulas and time-window rollover.",
+    "artifact": "node115",
+    "implementation_paths": [
+      "src/node115-fee-point-classifier",
+      "src/node115-raw-threshold",
+      "src/node115-fee-window-scan",
+      "src/node115-fee-active-scaling",
+      "src/node115-fee-failure-selection",
+      "src/node115-fee-map-iteration",
+      "src/node115-fee-schedule-compose",
+      "src/node115-fee-trial",
+      "src/node115-fees"
+    ]
+  }
+}

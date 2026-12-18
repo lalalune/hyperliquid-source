@@ -1,0 +1,8 @@
+node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+flags --crate-type=bin --edition=2021 --emit=obj -Copt-level=3 -Coverflow-checks=yes -Ccodegen-units=16 -Clto=thin -Cllvm-args=--machine-sink-split-probability-threshold=100
+PARTIAL node115-fp-action-dispatch-timed-wrapper-11-54f56c0 0x54f56c0..0x54f5f5e 2206 B nonrel-equal 2119/2138 residual 19 B at [267, 268, 269, 270, 271, 273, 274, 765, 766, 768, 1029, 1030, 1031, 1032, 1033, 1035, 1036, 1037, 1038]; 17 relocation targets bound; not registered
+PARTIAL node115-fp-action-dispatch-recording-wrapper-11-552bfd0 0x552bfd0..0x552c86e 2206 B nonrel-equal 2119/2138 residual 19 B at [267, 268, 269, 270, 271, 273, 274, 765, 766, 768, 1029, 1030, 1031, 1032, 1033, 1035, 1036, 1037, 1038]; 17 relocation targets bound; not registered
+controls (timed copy):
+without machine-sink option: length 2308 against 2206
+without finalize cold_path hint: length 2200 against 2206
+2 partial FDEs, 4,412 B: 19 local-branch bytes differ per copy; no relocation-qualified or registered window; no gate change

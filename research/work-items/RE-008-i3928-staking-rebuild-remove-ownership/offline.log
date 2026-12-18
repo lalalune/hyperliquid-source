@@ -1,0 +1,7 @@
+[
+  "\nrunning 1 test\ntest exhaustive_removal_and_owned_payloads ... cases=58969; wrapped=43464; removed string allocations freed once=73352\nok\n\ntest result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.98s\n\n",
+  "\nrunning 1 test\ntest exhaustive_removal_and_owned_payloads ... cases=58969; wrapped=43464; removed string allocations freed once=73352\nok\n\ntest result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.01s\n\n",
+  "wrong-index rejected, exit 101\n\nrunning 1 test\ntest exhaustive_removal_and_owned_payloads ... \nthread 'exhaustive_removal_and_owned_payloads' (639599) panicked at checks.rs:46:4:\nassertion `left == right` failed\n  left: Some(0)\n right: None\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\nFAILED\n\nfailures:\n\nfailures:\n    exhaustive_removal_and_owned_payloads\n\ntest result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\n",
+  "unordered-remove rejected, exit 101\n\nrunning 1 test\ntest exhaustive_removal_and_owned_payloads ... \nthread 'exhaustive_removal_and_owned_payloads' (639644) panicked at checks.rs:49:4:\nassertion `left == right` failed\n  left: [2, 1]\n right: [1, 2]\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\nFAILED\n\nfailures:\n\nfailures:\n    exhaustive_removal_and_owned_payloads\n\ntest result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\n",
+  "lost-bool-niche object rejected\n"
+]

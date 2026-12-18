@@ -144,10 +144,18 @@ class CollectionReferences(unittest.TestCase):
         copies = json.loads(data)
         self.assertEqual(copies["target_sha256"], NODE)
         witness_refs = {a: refs for a, _, _, refs in report["witnesses"]}
-        for a, fde, index, donor in ((0x5BD0470, 0x13C7F30, 108, 0x143A860),
-                                     (0x4529A30, 0xECCDDC, 385, 0x2A8D4F0)):
+        for a, fde, donor in ((0x5BD0470, 0x13C7F30, 0x143A860),
+                               (0x4529A30, 0xECCDDC, 0x2A8D4F0)):
+            # Record order can change as the exact-copy census grows. Identify
+            # the unique target, then still check its live relocation pointer.
+            matches = [(i, r) for i, r in enumerate(copies["records"]) if r["start"] == a]
+            self.assertEqual(len(matches), 1)
+            index, row = matches[0]
+            owners = [w for w in db["windows"] if w["target"] == "node115"
+                      and w["start"] < row["end"] and a < w["end"]]
+            self.assertEqual(len(owners), 1)
+            self.assertEqual(owners[0], original[a])
             w, peer = original[a], original[donor]
-            row = copies["records"][index]
             self.assertEqual((w["id"], w["evidence"]), (f"node115-xcopy-{a:x}", strict))
             self.assertEqual(w["relocations"], dict(path=strict, pointer=["records", index, "relocations"]))
             self.assertEqual((row["start"], row["end"], row["twin_start"], row["twin"]),

@@ -1,0 +1,29 @@
+Base 75ac873a2a21732445f18a81b10253ae1b1e398e, Linux x86-64.
+rustc 1.95.0 (59807616e 2026-04-14); Python 3.12.3;
+GNU objdump 2.42; Capstone 5.0.7; pyelftools 0.33.
+make doctor verify >work/w38-next/doctor-verify.log 2>&1
+  doctor completed; verify failed (make exit 2):
+  verify_packets: Packet file digest mismatch: ../../../src/node115-base/src/l1_map.rs
+  Target authentication and 39 imported files passed before that failure.
+  This is a baseline failure; no related files changed.
+make reproduce >work/w38-next/reproduce.log 2>&1
+  exit 0: Reproduced hl-node-115 inventory; Reproduced hl-visor inventory.
+python3 research/work-items/RE-010-i3920-dex-registry-rebuild-name-collision/replay.py
+  exit 0: offline.log retains complete final output.
+  Initial failed harness compilation: dangerous_implicit_autorefs at words[1..].
+  Fixed by explicit reference; no lint disabled.
+  Initial failed reporting: local relocation symbol was not a section name.
+  Fixed by using st_shndx/st_value; no check removed.
+  initial-comparison.log retains the 567-byte pre-scope object result.
+  Final 552-byte candidate remains an extent mismatch versus 553 target bytes.
+Two isolated absolute-path replays: exact full stdout and object hashes compared
+by Python; each root contains only this packet and the target artifact.
+No existing crate, manifest, shared registry or prior evidence changed.
+Full suite/catalogue intentionally left to coordinator; no target execution.
+Final make verify >work/w38-next/final-verify.log 2>&1
+  Same baseline packet digest mismatch for src/node115-base/src/l1_map.rs.
+Final replay: 2,639,080 cases per debug/release profile; six semantic mutants;
+553 body integrity corruptions; two identical fresh objects; two isolated roots
+with byte-identical stdout and object hashes. MANIFEST.sha256 verified.
+git diff --check and git diff --cached --check passed.
+Initial staged diff check caught trailing whitespace after ret in target.asm; removed and rechecked. No instruction or bytes changed.

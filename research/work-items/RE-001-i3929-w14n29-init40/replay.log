@@ -1,0 +1,33 @@
+{
+  "target": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "recovered_fdes": 1,
+  "recovered_bytes": 22,
+  "initializer_va": "0x452bb30",
+  "instruction_count": 6,
+  "writes": [
+    [
+      0,
+      16,
+      0
+    ],
+    [
+      16,
+      8,
+      8
+    ],
+    [
+      24,
+      16,
+      0
+    ]
+  ],
+  "return": "input rdi in rax",
+  "direct_e8_candidates": [],
+  "byte_mutations_rejected": 28,
+  "demangler_call_targets": [
+    "0x5c4a18b",
+    "0x5c4ae5f"
+  ],
+  "regression": "retained failure: two inconsistent labels; no waiver",
+  "full_scope_gate_changes": 0
+}
