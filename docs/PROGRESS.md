@@ -34,7 +34,7 @@ Full-scope acceptance reviewed on **2026-12-17**.
 
 Accepted full-scope gates: **70/92**.
 
-**381 active Rust implementation areas · 379 top-level Cargo manifests · 10638 #115 research work items.**
+**381 active Rust implementation areas · 379 top-level Cargo manifests · 10639 #115 research work items.**
 
 These inventory counts describe available work, not completed components.
 
@@ -48,18 +48,18 @@ These inventory counts describe available work, not completed components.
 | Components fully built | 23/23 | 100.00% |
 | Components with full behavioral validation | 23/23 | 100.00% |
 | Components with full code/data identity | 1/23 | 4.35% |
-| Target .text bytes compared | 64,709,881/83,719,936 | 77.29328% |
-| Target .text bytes raw-equal | 62,064,707/83,719,936 | 74.13372% |
-| Target .text bytes relocation-qualified | 64,579,805/83,719,936 | 77.13791% |
+| Target .text bytes compared | 64,710,113/83,719,936 | 77.29355% |
+| Target .text bytes raw-equal | 62,064,939/83,719,936 | 74.13400% |
+| Target .text bytes relocation-qualified | 64,580,037/83,719,936 | 77.13818% |
 | Non-.text file-backed bytes compared | 1,896/22,176,096 | 0.00855% |
 | Non-.text file-backed bytes raw-equal | 1,896/22,176,096 | 0.00855% |
-| Whole-ELF bytes compared | 64,711,777/105,896,032 | 61.10878% |
-| Whole-ELF bytes raw-equal | 62,066,603/105,896,032 | 58.61089% |
+| Whole-ELF bytes compared | 64,712,009/105,896,032 | 61.10900% |
+| Whole-ELF bytes raw-equal | 62,066,835/105,896,032 | 58.61111% |
 | First-party .text bytes compared | 17,608,044/83,719,936 | 21.03208% |
-| Indexed unwind starts with a comparison window at the same address | 122,869/135,313 | 90.80354% |
+| Indexed unwind starts with a comparison window at the same address | 122,870/135,313 | 90.80428% |
 | Component work areas with registered Rust paths | 23/23 | 100.00% |
 | Active `src/` Rust areas registered in `components.json` | 378/381 | 99.21% |
-| Research work items with top-level `MANIFEST.sha256`/`manifest.sha256` | 10,509/10,638 | 98.79% |
+| Research work items with top-level `MANIFEST.sha256`/`manifest.sha256` | 10,510/10,639 | 98.79% |
 | Tracked research questions with reviewed evidence | 4/5 | 80.00% |
 
 Gate percentages require acceptance of the full component scope.
@@ -85,7 +85,7 @@ reconstruction. Published artifacts and bitcode alone do not prove a source buil
 | node115 | rust-core | 6,798,922/6,984,237 (97.35%) | 9,814/19,233 (51.03%) | 19,211/19,233 (99.89%) |
 | node115 | rust-std | 504,445/524,268 (96.22%) | 610/1,272 (47.96%) | 1,269/1,272 (99.76%) |
 | node115 | socket2 | 454/454 (100.00%) | 2/2 (100.00%) | 2/2 (100.00%) |
-| node115 | vendored-crates | 24,739,522/26,018,608 (95.08%) | 36,542/58,799 (62.15%) | 58,626/58,799 (99.71%) |
+| node115 | vendored-crates | 24,739,754/26,018,840 (95.08%) | 36,543/58,800 (62.15%) | 58,627/58,800 (99.71%) |
 | node115 | zstandard | 2,418/2,418 (100.00%) | 2/2 (100.00%) | 2/2 (100.00%) |
 
 ### Unmatched candidates with different extents
@@ -119,11 +119,11 @@ Both complete source and target extents are authenticated. These candidates have
 
 ## Full target coverage
 
-Compared .text: 64,709,881/83,719,936 bytes (77.29328%). Raw-equal positions: 62,064,707/83,719,936 (74.13372%). Whole ELF reproduced: no.
+Compared .text: 64,710,113/83,719,936 bytes (77.29355%). Raw-equal positions: 62,064,939/83,719,936 (74.13400%). Whole ELF reproduced: no.
 
 Compared non-.text file-backed data: 1,896/22,176,096 bytes (0.00855%). Raw-equal positions: 1,896/22,176,096 (0.00855%).
 
-Of 135,313 node #115 unwind-index entries, 122,869 start at the address of a compared code window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 19 compared code windows that start elsewhere; their 63,607 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
+Of 135,313 node #115 unwind-index entries, 122,870 start at the address of a compared code window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 19 compared code windows that start elsewhere; their 63,607 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
 | Whole ELF bytes | .text bytes | Other executable bytes | Allocated data/metadata bytes | Zero-fill bytes |
 | ---: | ---: | ---: | ---: | ---: |
@@ -112580,6 +112580,7 @@ Of 135,313 node #115 unwind-index entries, 122,869 start at the address of a com
 | [Checkpoint paths from_iter_in_place](../research/work-items/RE-009-i3910-checkpoint-paths/census.json) | `0x3d5dab0..0x3d5dc96` | rustc 1.95.0 sysroot with checkpoint paths and placed RELA fields | 486/486 (100.00%) |
 | [Checkpoint paths Map::try_fold over Skip](../research/work-items/RE-009-i3910-checkpoint-paths/census.json) | `0x37c1330..0x37c1473` | rustc 1.95.0 sysroot with checkpoint paths and placed RELA fields | 323/323 (100.00%) |
 | [Count-based checkpoint pruning](../research/work-items/RE-009-i3910-checkpoint-prune/census.json) | `0x38c51f0..0x38c56e4` | first-party clean-room rebuild | 1,130/1,268 (89.12%) |
+| [rocksdb 0.21.0 DBRawIteratorWithThreadMode::status](../research/work-items/RE-009-i3910-iterator-status/census.json) | `0x46f4390..0x46f4478` | published-crate rebuild with eight placed GOTPCREL fields | 232/232 (100.00%) |
 | [serde Visitor::expecting (enum NodeIp) (0x26a18b0)](../research/work-items/RE-012-node115-transport-visitor-placement/records.json) | `0x26a18b0..0x26a18c9` | Rust transport formatter placement | 25/25 (100.00%) |
 | [serde Visitor::expecting (enum NodeIp) (0x4229080)](../research/work-items/RE-012-node115-transport-visitor-placement/records.json) | `0x4229080..0x4229099` | Rust transport formatter placement | 25/25 (100.00%) |
 | [serde Visitor::expecting (enum NodeIp) (0x5a2f1f0)](../research/work-items/RE-012-node115-transport-visitor-placement/records.json) | `0x5a2f1f0..0x5a2f209` | Rust transport formatter placement | 25/25 (100.00%) |
