@@ -13,7 +13,6 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'tools'))
 import abci_cancel_state115 as study
 
-
 class ExactMapPlanTest(unittest.TestCase):
     def test_map_plan_requires_exact_limits(self):
         class FakeInt(int):
