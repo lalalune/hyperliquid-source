@@ -438,7 +438,7 @@ def numeric_key_rows(data, secs, mapping):
 
 def selector(data, secs, start, end, table, minimum, count, unknown, value):
     """Evaluate only the selected compare/branch forms, never arbitrary x86."""
-    if not isinstance(value, bytes):
+    if type(value) is not bytes:
         raise ValueError('selector input must be bytes')
     if not minimum <= len(value) < minimum + count:
         return unknown
