@@ -1,0 +1,36 @@
+host: Linux x86-64; target hl-node a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+$ rustc +1.95.0 -vV
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+$ cargo +1.95.0 -V
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+registry+ entries in harness/Cargo.lock: 0
+$ python3 research/work-items/RE-001-node115-state-rmp-readers/replay.py --build BUILD/s1
+built rmp features []
+$ python3 research/work-items/RE-001-node115-state-rmp-readers/replay.py --write BUILD/s1
+('assets', '') 1 4767
+('evm', '') 1 4846
+('foundation', 'vendored-crates') 1 1944
+windows 3 bytes 11557 {'already registered': 3}
+$ python3 research/work-items/RE-001-node115-state-rmp-readers/replay.py --build BUILD/s2
+built rmp features []
+$ python3 research/work-items/RE-001-node115-state-rmp-readers/replay.py --verify --rebuild BUILD/s2
+verified 3 windows 11557 bytes 10826 raw-equal
+$ python3 -c import json; [print(hex(w['start']), w['end']-w['start'], 'raw-equal', w['raw_equal_bytes'], w['dependency'] or w['component'], w['symbol'][:260]) for w in json.load(open('research/work-items/RE-001-node115-state-rmp-readers/census.json'))['windows']]
+0x18b0dc0 1944 raw-equal 1840 vendored-crates <&mut rmp_serde::decode::MapAccess<rmp_serde::decode::ReadRefReader<[u8]>, rmp_serde::config::DefaultConfig> as serde_core::de::MapAccess>::next_key::<<alt_state_decode::oracle_hip3::MedianStreamTracker<_> as serde_core::de::Deserialize>::deserialize::__Field>
+0x1b3cc20 4846 raw-equal 4511 evm <rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>>>::any_inner::<<alt_state_decode::exch::PriorityGasPaid as serde_core::de::Deserialize>::deserialize::__Visitor>
+0x1c4ecd0 4767 raw-equal 4475 assets <rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>>>::any_inner::<<alt_state_decode::exch::UserBalance as serde_core::de::Deserialize>::deserialize::__Visitor>
+
+negative control: the same harness with the three earlier definitions: UserBalance.e: Wei; PriorityGasPaid u: Wei, C: Ntli, P: Ntli; MedianStreamTracker with deny_unknown_fields and fields in the order v, b, m (Cargo paths made absolute, same Cargo.lock)
+$ RUSTFLAGS="-Csave-temps -Csymbol-mangling-version=v0" CARGO_INCREMENTAL=0 cargo +1.95.0 build --release --offline --locked --manifest-path harness/Cargo.toml --target-dir BUILD/nb
+$ unregistered target functions equal to a symbol of that build (census.candidates + operand_check), restricted to the 3 packet targets:
+(none)
+$ size of the closest compiled function against the target (instruction-level diff tool, scratch):
+0x18b0dc0 ours 1875 target 1944 mnemonic-similarity 0.7809
+0x1b3cc20 ours 4831 target 4846 mnemonic-similarity 0.9343
+0x1c4ecd0 ours 4766 target 4767 mnemonic-similarity 0.9758

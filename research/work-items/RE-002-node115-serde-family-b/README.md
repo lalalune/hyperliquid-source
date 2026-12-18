@@ -89,7 +89,7 @@ owner is the window's component. Crate and sysroot code is registered under
 our stand-in types; for generic code they show only that the layout is the
 same, not which node type it is.
 
-Owner correction (2026-12-18, risk lead, #3916): `functions.tsv` first gave the types `Reserve`, `Reserves` and `Hip3BackstopLiquidatorParams` to `risk`. The owners table has lead owner `exchange` for the Reserve and Reserves readers and `dex-registry` for the Hip3BackstopLiquidatorParams readers, and the registry already files these types visitors and `expecting` functions under those components. Their 19 windows now carry those components; bytes, bodies and relocations are unchanged. The check is at the end of [offline.log](offline.log).
+Owner correction (2026-12-18, risk lead, #3916): `functions.tsv` first gave the types `Reserve`, `Reserves` and `Hip3BackstopLiquidatorParams` to `risk`. The owners table has lead owner `exchange` for the Reserve and Reserves readers and `dex-registry` for the Hip3BackstopLiquidatorParams readers, and the registry already files these types visitors and `expecting` functions under those components. Their 19 windows now carry those components; bytes, bodies and relocations are unchanged. The check is at the end of [offline.log](offline.log). The same table proves owner `risk` (rule own-type, file) for all 16 `Oracle` and `ReferenceOracle` functions, which `functions.tsv` had given to `dex-registry`; none of them has a window yet, so only the list changes.
 
 ## Not matched
 
