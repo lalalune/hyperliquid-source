@@ -34,7 +34,7 @@ Full-scope acceptance reviewed on **2026-12-17**.
 
 Accepted full-scope gates: **70/92**.
 
-**381 active Rust implementation areas · 380 top-level Cargo manifests · 11863 #115 research work items.**
+**381 active Rust implementation areas · 380 top-level Cargo manifests · 11864 #115 research work items.**
 
 These inventory counts describe available work, not completed components.
 
@@ -49,17 +49,17 @@ These inventory counts describe available work, not completed components.
 | Components with full behavioral validation | 23/23 | 100.00% |
 | Components with full code/data identity | 1/23 | 4.35% |
 | Target .text bytes compared | 67,001,050/83,719,936 | 80.02998% |
-| Target .text bytes raw-equal | 64,241,948/83,719,936 | 76.73435% |
+| Target .text bytes raw-equal | 64,243,750/83,719,936 | 76.73650% |
 | Target .text bytes relocation-qualified | 66,918,752/83,719,936 | 79.93168% |
 | Non-.text file-backed bytes compared | 6,441,669/22,176,096 | 29.04780% |
 | Non-.text file-backed bytes raw-equal | 6,441,669/22,176,096 | 29.04780% |
 | Whole-ELF bytes compared | 73,442,719/105,896,032 | 69.35361% |
-| Whole-ELF bytes raw-equal | 70,683,617/105,896,032 | 66.74813% |
+| Whole-ELF bytes raw-equal | 70,685,419/105,896,032 | 66.74983% |
 | First-party .text bytes compared | 18,797,358/83,719,936 | 22.45267% |
 | Indexed unwind starts with a comparison window at the same address | 125,434/135,313 | 92.69915% |
 | Component work areas with registered Rust paths | 23/23 | 100.00% |
 | Active `src/` Rust areas registered in `components.json` | 378/381 | 99.21% |
-| Research work items with top-level `MANIFEST.sha256`/`manifest.sha256` | 11,734/11,863 | 98.91% |
+| Research work items with top-level `MANIFEST.sha256`/`manifest.sha256` | 11,735/11,864 | 98.91% |
 | Tracked research questions with reviewed evidence | 4/5 | 80.00% |
 
 Gate percentages require acceptance of the full component scope.
@@ -149,7 +149,7 @@ Both complete source and target extents are authenticated. These candidates have
 
 ## Full target coverage
 
-Compared .text: 67,001,050/83,719,936 bytes (80.02998%). Raw-equal positions: 64,241,948/83,719,936 (76.73435%). Whole ELF reproduced: no.
+Compared .text: 67,001,050/83,719,936 bytes (80.02998%). Raw-equal positions: 64,243,750/83,719,936 (76.73650%). Whole ELF reproduced: no.
 
 Compared non-.text file-backed data: 6,441,669/22,176,096 bytes (29.04780%). Raw-equal positions: 6,441,669/22,176,096 (29.04780%).
 
@@ -90242,9 +90242,9 @@ Of 135,313 node #115 unwind-index entries, 125,434 start at the address of a com
 | [<&mut serde_json::de::Deserializer<serde_json::read::StrRead> as serde_core::de::Deserializer>::deserialize_struct::<<fam_a_decode::book::BookOrder<_> as serde_core::de::Deserializ (0x1f85720)](../research/work-items/RE-006-json-orders-1ebf600/windows.json) | `0x1f85720..0x1f87826` | first-party clean-room rebuild | 8,454/8,454 (100.00%) |
 | [<&mut serde_json::de::Deserializer<serde_json::read::StrRead> as serde_core::de::Deserializer>::deserialize_struct::<<fam_a_decode::book::PerpData as serde_core::de::Deserialize>:: (0x1f93130)](../research/work-items/RE-006-json-orders-1ebf600/windows.json) | `0x1f93130..0x1f93b91` | first-party clean-room rebuild | 2,657/2,657 (100.00%) |
 | [<serde::private::de::content::ContentDeserializer<serde_json::error::Error> as serde_core::de::Deserializer>::deserialize_struct::<<deps_content::payloads::TwapOrderAction as serde (0x2015360)](../research/work-items/RE-008-fam-a-order-decoders/census.json) | `0x2015360..0x20161a5` | first-party clean-room rebuild | 3,384/3,653 (92.64%) |
-| [<serde::private::de::content::ContentDeserializer<rmp_serde::decode::Error> as serde_core::de::Deserializer>::deserialize_struct::<<deps_content::types::TwapWireSerde as serde_core (0x2037380)](../research/work-items/RE-008-fam-a-order-decoders/census.json) | `0x2037380..0x2038f37` | first-party clean-room rebuild | 6,655/7,095 (93.80%) |
+| [<serde::private::de::content::ContentDeserializer<rmp_serde::decode::Error> as serde_core::de::Deserializer>::deserialize_struct::<<deps_content::types::TwapWireSerde as serde_core (0x2037380)](../research/work-items/RE-006-twap-content-2037380/windows.json) | `0x2037380..0x2038f37` | first-party clean-room rebuild | 7,095/7,095 (100.00%) |
 | [<serde::private::de::content::ContentDeserializer<rmp_serde::decode::Error> as serde_core::de::Deserializer>::deserialize_struct::<<deps_content::types::OrderWireSerde as serde_cor (0x205bdd0)](../research/work-items/RE-006-wire-content-205bdd0/windows.json) | `0x205bdd0..0x205e2a2` | first-party clean-room rebuild | 9,426/9,426 (100.00%) |
-| [<serde::private::de::content::ContentDeserializer<serde_json::error::Error> as serde_core::de::Deserializer>::deserialize_struct::<<deps_content::types::TwapWireSerde as serde_core (0x20b9ac0)](../research/work-items/RE-008-fam-a-order-decoders/census.json) | `0x20b9ac0..0x20bafe8` | first-party clean-room rebuild | 4,974/5,416 (91.84%) |
+| [<serde::private::de::content::ContentDeserializer<serde_json::error::Error> as serde_core::de::Deserializer>::deserialize_struct::<<deps_content::types::TwapWireSerde as serde_core (0x20b9ac0)](../research/work-items/RE-006-twap-content-2037380/windows.json) | `0x20b9ac0..0x20bafe8` | first-party clean-room rebuild | 5,416/5,416 (100.00%) |
 | [<serde::private::de::content::ContentDeserializer<rmp_serde::decode::Error> as serde_core::de::Deserializer>::deserialize_struct::<<deps_content::types::ModifyWire as serde_core::d (0x20be860)](../research/work-items/RE-006-wire-content-205bdd0/windows.json) | `0x20be860..0x20bf7ea` | first-party clean-room rebuild | 3,978/3,978 (100.00%) |
 | [<serde::private::de::content::ContentDeserializer<rmp_serde::decode::Error> as serde_core::de::Deserializer>::deserialize_struct::<<deps_content::payloads::ModifyAction as serde_co (0x20c9910)](../research/work-items/RE-008-fam-a-order-decoders/census.json) | `0x20c9910..0x20cac51` | first-party clean-room rebuild | 4,607/4,929 (93.47%) |
 | [<serde::private::de::content::ContentDeserializer<serde_json::error::Error> as serde_core::de::Deserializer>::deserialize_struct::<<deps_content::types::OrderWireSerde as serde_cor (0x20d33f0)](../research/work-items/RE-006-wire-content-205bdd0/windows.json) | `0x20d33f0..0x20d4f95` | first-party clean-room rebuild | 7,077/7,077 (100.00%) |
@@ -90287,10 +90287,10 @@ Of 135,313 node #115 unwind-index entries, 125,434 start at the address of a com
 | [<rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>>>::any_inner::<<fam_a_decode::book::WaitingTwap<_> as serde_core::de::Deserialize>::deserialize::__Visitor<f (0x33bcfd0)](../research/work-items/RE-006-order-readers-19c5200/windows.json) | `0x33bcfd0..0x33be8fa` | first-party clean-room rebuild | 6,442/6,442 (100.00%) |
 | [<serde::private::de::content::ContentDeserializer<serde_json::error::Error> as serde_core::de::Deserializer>::deserialize_struct::<<deps_content::types::ModifyWire as serde_core::d (0x399ec30)](../research/work-items/RE-006-wire-content-205bdd0/windows.json) | `0x399ec30..0x399f7b5` | first-party clean-room rebuild | 2,949/2,949 (100.00%) |
 | [<serde::private::de::content::ContentDeserializer<rmp_serde::decode::Error> as serde_core::de::Deserializer>::deserialize_struct::<<deps_content::types::ModifyWire as serde_core::d (0x39bee00)](../research/work-items/RE-006-wire-content-205bdd0/windows.json) | `0x39bee00..0x39bfd8a` | first-party clean-room rebuild | 3,978/3,978 (100.00%) |
-| [<serde::private::de::content::ContentDeserializer<serde_json::error::Error> as serde_core::de::Deserializer>::deserialize_struct::<<deps_content::types::TwapWireSerde as serde_core (0x39d5fd0)](../research/work-items/RE-008-fam-a-order-decoders/census.json) | `0x39d5fd0..0x39d74f8` | first-party clean-room rebuild | 4,971/5,416 (91.78%) |
+| [<serde::private::de::content::ContentDeserializer<serde_json::error::Error> as serde_core::de::Deserializer>::deserialize_struct::<<deps_content::types::TwapWireSerde as serde_core (0x39d5fd0)](../research/work-items/RE-006-twap-content-2037380/windows.json) | `0x39d5fd0..0x39d74f8` | first-party clean-room rebuild | 5,416/5,416 (100.00%) |
 | [<serde::private::de::content::ContentDeserializer<serde_json::error::Error> as serde_core::de::Deserializer>::deserialize_struct::<<deps_content::payloads::ModifyAction as serde_co (0x3a0f430)](../research/work-items/RE-008-fam-a-order-decoders/census.json) | `0x3a0f430..0x3a102f3` | first-party clean-room rebuild | 3,514/3,779 (92.99%) |
 | [<serde::private::de::content::ContentDeserializer<rmp_serde::decode::Error> as serde_core::de::Deserializer>::deserialize_struct::<<deps_content::payloads::TwapOrderAction as serde (0x3a2e0c0)](../research/work-items/RE-008-fam-a-order-decoders/census.json) | `0x3a2e0c0..0x3a2f201` | first-party clean-room rebuild | 4,119/4,417 (93.25%) |
-| [<serde::private::de::content::ContentDeserializer<rmp_serde::decode::Error> as serde_core::de::Deserializer>::deserialize_struct::<<deps_content::types::TwapWireSerde as serde_core (0x3a39b90)](../research/work-items/RE-008-fam-a-order-decoders/census.json) | `0x3a39b90..0x3a3b747` | first-party clean-room rebuild | 6,652/7,095 (93.76%) |
+| [<serde::private::de::content::ContentDeserializer<rmp_serde::decode::Error> as serde_core::de::Deserializer>::deserialize_struct::<<deps_content::types::TwapWireSerde as serde_core (0x3a39b90)](../research/work-items/RE-006-twap-content-2037380/windows.json) | `0x3a39b90..0x3a3b747` | first-party clean-room rebuild | 7,095/7,095 (100.00%) |
 | [<serde::private::de::content::ContentDeserializer<serde_json::error::Error> as serde_core::de::Deserializer>::deserialize_struct::<<deps_content::payloads::TwapOrderAction as serde (0x3a49750)](../research/work-items/RE-008-fam-a-order-decoders/census.json) | `0x3a49750..0x3a4a595` | first-party clean-room rebuild | 3,385/3,653 (92.66%) |
 | [<serde::private::de::content::ContentDeserializer<rmp_serde::decode::Error> as serde_core::de::Deserializer>::deserialize_struct::<<deps_content::payloads::ModifyAction as serde_co (0x3a63240)](../research/work-items/RE-008-fam-a-order-decoders/census.json) | `0x3a63240..0x3a64581` | first-party clean-room rebuild | 4,605/4,929 (93.43%) |
 | [<serde::private::de::content::ContentDeserializer<serde_json::error::Error> as serde_core::de::Deserializer>::deserialize_struct::<<deps_content::types::OrderWireSerde as serde_cor (0x3a67640)](../research/work-items/RE-006-wire-content-205bdd0/windows.json) | `0x3a67640..0x3a691e5` | first-party clean-room rebuild | 7,077/7,077 (100.00%) |
@@ -112799,14 +112799,14 @@ Of 135,313 node #115 unwind-index entries, 125,434 start at the address of a com
 | [<rmp_serde[47f5390e286b2be]::decode::Deserializer<rmp_serde[47f5390e286b2be]::decode::ReadRefReader<[u8]>>>::any_inner::<<alt_state_decode::book::TwapTrigger<_> as serde_core::de:: (0x4af1510)](../research/work-items/RE-006-open-orders-1a90990/windows.json) | `0x4af1510..0x4af205a` | first-party clean-room rebuild | 2,890/2,890 (100.00%) |
 | [<rmp_serde[47f5390e286b2be]::decode::Deserializer<rmp_serde[47f5390e286b2be]::decode::ReadRefReader<[u8]>>>::any_inner::<<alt_state_decode::book::Half<_> as serde_core::de::Deseria (0x4bea210)](../research/work-items/RE-006-open-orders-1a90990/windows.json) | `0x4bea210..0x4beae4a` | first-party clean-room rebuild | 3,130/3,130 (100.00%) |
 | [m_2742440::visit (RE-006 order-book reconstruction; lead serde_visit_meta_description_keywords_cgu3)](../research/work-items/RE-006-node115-orderbook-fde-wave1/README.md) | `0x2742440..0x274252c` | first-party rebuild | 224/236 (94.92%) |
-| [m_2868b80::visit (RE-006 order-book reconstruction; lead TwapWire_serde_visit_cgu2)](../research/work-items/RE-006-node115-orderbook-fde-wave1/README.md) | `0x2868b80..0x2868c77` | first-party rebuild | 239/247 (96.76%) |
-| [m_2868c80::visit (RE-006 order-book reconstruction; lead TwapWire_serde_visit_cgu3)](../research/work-items/RE-006-node115-orderbook-fde-wave1/README.md) | `0x2868c80..0x2868d77` | first-party rebuild | 239/247 (96.76%) |
+| [m_2868b80::visit (RE-006 order-book reconstruction; lead TwapWire_serde_visit_cgu2)](../research/work-items/RE-006-twap-content-2037380/windows.json) | `0x2868b80..0x2868c77` | first-party rebuild | 247/247 (100.00%) |
+| [m_2868c80::visit (RE-006 order-book reconstruction; lead TwapWire_serde_visit_cgu3)](../research/work-items/RE-006-twap-content-2037380/windows.json) | `0x2868c80..0x2868d77` | first-party rebuild | 247/247 (100.00%) |
 | [m_28694e0::visit (RE-006 order-book reconstruction; lead OrderWire_serde_visit_cgu2)](../research/work-items/RE-006-node115-orderbook-fde-wave1/README.md) | `0x28694e0..0x28695f6` | first-party rebuild | 270/278 (97.12%) |
 | [m_2869600::visit (RE-006 order-book reconstruction; lead OrderWire_serde_visit_cgu3)](../research/work-items/RE-006-node115-orderbook-fde-wave1/README.md) | `0x2869600..0x2869716` | first-party rebuild | 270/278 (97.12%) |
 | [m_2d14cc0::visit (RE-006 order-book reconstruction; lead serde_visit_ntls_szs_position_px_leverage_cgu3)](../research/work-items/RE-006-node115-orderbook-fde-wave1/README.md) | `0x2d14cc0..0x2d14d73` | first-party rebuild | 171/179 (95.53%) |
 | [m_3bcfc50::visit (RE-006 order-book reconstruction; lead serde_visit_meta_description_keywords_cgu4)](../research/work-items/RE-006-node115-orderbook-fde-wave1/README.md) | `0x3bcfc50..0x3bcfd3c` | first-party rebuild | 224/236 (94.92%) |
-| [m_3bcfe30::visit (RE-006 order-book reconstruction; lead TwapWire_serde_visit_cgu4)](../research/work-items/RE-006-node115-orderbook-fde-wave1/README.md) | `0x3bcfe30..0x3bcff27` | first-party rebuild | 239/247 (96.76%) |
-| [m_3bcff30::visit (RE-006 order-book reconstruction; lead TwapWire_serde_visit_cgu5)](../research/work-items/RE-006-node115-orderbook-fde-wave1/README.md) | `0x3bcff30..0x3bd0027` | first-party rebuild | 239/247 (96.76%) |
+| [m_3bcfe30::visit (RE-006 order-book reconstruction; lead TwapWire_serde_visit_cgu4)](../research/work-items/RE-006-twap-content-2037380/windows.json) | `0x3bcfe30..0x3bcff27` | first-party rebuild | 247/247 (100.00%) |
+| [m_3bcff30::visit (RE-006 order-book reconstruction; lead TwapWire_serde_visit_cgu5)](../research/work-items/RE-006-twap-content-2037380/windows.json) | `0x3bcff30..0x3bd0027` | first-party rebuild | 247/247 (100.00%) |
 | [m_3bd0ff0::visit (RE-006 order-book reconstruction; lead OrderWire_serde_visit_cgu4)](../research/work-items/RE-006-node115-orderbook-fde-wave1/README.md) | `0x3bd0ff0..0x3bd1106` | first-party rebuild | 270/278 (97.12%) |
 | [m_3bd1110::visit (RE-006 order-book reconstruction; lead OrderWire_serde_visit_cgu5)](../research/work-items/RE-006-node115-orderbook-fde-wave1/README.md) | `0x3bd1110..0x3bd1226` | first-party rebuild | 270/278 (97.12%) |
 | [m_4460a80::visit (RE-006 order-book reconstruction; lead serde_visit_ntls_szs_position_px_leverage_cgu4)](../research/work-items/RE-006-node115-orderbook-fde-wave1/README.md) | `0x4460a80..0x4460b33` | first-party rebuild | 171/179 (95.53%) |
