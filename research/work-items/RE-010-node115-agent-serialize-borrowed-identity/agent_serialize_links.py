@@ -37,6 +37,31 @@ def named_call(syms, dest, part):
     return dict(address=dest, symbol=symbol, size=size)
 
 
+def checked_data(rows, link, current, prior, target, start, destinations):
+    """Check moved non-call operands against the independently decoded ELF, not a mask alone."""
+    refs = [r for r in rows if r["type"] != 4]
+    require(set(link["data"]) == {r["offset"] for r in refs}, "probe data inventory")
+    shifts = set()
+    for r in refs:
+        off = r["offset"]
+        data = link["data"][off]
+        require(r["width"] == 4 and r["addend"] == -4, "data relocation")
+        disp = struct.unpack_from("<i", current, off)[0]
+        require(link["start"] + off + 4 + disp == data["address"], "difference outside direct calls")
+        require(start + off + 4 + struct.unpack_from("<i", target, off)[0] == int(r["target_va"], 16),
+                "target data displacement")
+        require(destinations.setdefault(r["target_va"], data) == data, "inconsistent probe data")
+        if r["type"] == 2:
+            require(current[off - 3:off - 1] == b"\x48\x8d" and "literal" in data, "literal instruction")
+            shifts.add(disp - struct.unpack_from("<i", prior, off)[0])
+        else:
+            require(r["type"] == 41 and current[off - 2:off] == b"\xff\x15" and "symbol" in data,
+                    "GOT instruction")
+    # A moved literal block must retain the exact spacing of the stored keys and Time.
+    require(len(shifts) == 1, "probe literal spacing")
+    return refs
+
+
 def replay(here, report, fresh, targets, links):
     """Reconstruct the exact stored report from stored bodies and today's target."""
     root = here.parents[2]
@@ -69,11 +94,12 @@ def replay(here, report, fresh, targets, links):
         require(now == window["comparison"] and now["relocation_qualified"] and before["relocation_qualified"],
                 "source to target comparison")
 
-        # Only direct E8 operands can differ between linked builds. GOT and
-        # literal displacements remain byte-exact, even inside the #115 masks.
+        # Direct calls use the existing symbol and monomorphization checks. Data
+        # can move only with matching resolved references and a compiler witness.
         calls = [r for r in rows if r["type"] == 4]
         require(set(link["calls"]) == {r["offset"] for r in calls}, "direct call inventory")
-        delta = compare(current, prior, calls)
+        refs = checked_data(rows, link, current, prior, target, fde["start"], destinations) if "data" in link else []
+        delta = compare(current, prior, calls + refs)
         require(delta["relocation_qualified"], "difference outside direct calls")
         for r in calls:
             off = r["offset"]
@@ -83,7 +109,7 @@ def replay(here, report, fresh, targets, links):
             # Both recorded borrowed windows refer to the same four probe
             # helpers. A second same-path monomorphization is not interchangeable.
             call = link["calls"][off]
-            if current[off:off + 4] != prior[off:off + 4]:
+            if refs or current[off:off + 4] != prior[off:off + 4]:
                 require(call["size"] == PROBE_SIZES[r["target_va"]], "probe helper size")
             require(destinations.setdefault(r["target_va"], call) == call, "inconsistent probe callee")
             require(fde["start"] + off + 4 + struct.unpack_from("<i", target, off)[0]
@@ -95,6 +121,11 @@ def replay(here, report, fresh, targets, links):
         for key in ("raw_equal_bytes", "raw_difference_offsets"):
             window["comparison"][key] = before[key]
         require(window["comparison"] == before, "qualified comparison changed")
+    for link in links:
+        if "data" in link:
+            require("object" in link, "missing post-LTO object")
+            obj = link["object"]
+            require(obj["comparison"]["relocation_qualified"], "object comparison")
     require(cursor == len(old) == len(fresh), "body inventory")
     require((json.dumps(historical, indent=2) + "\n").encode() == records, "historical records.json drift")
     print(json.dumps(dict(fresh_replay=trace)))

@@ -1,0 +1,244 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+Python 3.12.3
+GNU readelf (GNU Binutils for Ubuntu) 2.42
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+4bcc754a839034ddd665f940ac4e2a7910a9d759
+Prior test and diagnostic replay against a retained build
+test_packet_replays (__main__.AgentSerializeBorrowed115Tests.test_packet_replays) ... ERROR
+test_registry_rows (__main__.AgentSerializeBorrowed115Tests.test_registry_rows) ... ok
+
+======================================================================
+ERROR: test_packet_replays (__main__.AgentSerializeBorrowed115Tests.test_packet_replays)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "$ROOT/tests/test_l1_shared_agent_serialize_borrowed_115.py", line 15, in test_packet_replays
+    out = subprocess.run([sys.executable, "-B", str(PACKET / "verify.py")], cwd=ROOT,
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/subprocess.py", line 571, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '['/usr/bin/python3', '-B', '$ROOT/research/work-items/RE-010-node115-agent-serialize-borrowed-identity/verify.py']' returned non-zero exit status 1.
+
+----------------------------------------------------------------------
+Ran 2 tests in 131.154s
+
+FAILED (errors=1)
+probe 64e61df0729d0133d06e6389bcbf4173a5625a9fceaf7b989a78ddb3f7a64788 933624
+MainAgent 0x3be8ff0 369 5d5d19a12f8058cb6569e2f8a0e38a56868cb75364872c9edd17ce37f1b98d51
+0x306d0 _ZN15hl_l1s_maser_l113agent_tracker1_98_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$hl_l1s_maser_l1..agent_tracker..MainAgent$GT$9serialize17h11489aff0cc9265dE be25b2566b9fca34576057f2dacfd24f4ffcdd444b651ff6c6dd033ecff83e5b
+raw vs #115 329 []
+vs stored [100, 101, 128, 141, 142, 158, 177, 178, 206, 219, 220, 272, 282, 283] []
+0x3d4f6d0 58 .text 0x2d980 0 ('_ZN3rmp6encode13write_map_len17h715eb8e5c9c71387E', 589)
+0x3d50270 100 .text 0x2dd10 -592 ('_ZN3rmp6encode15write_array_len17h6f183f74256009d1E', 589)
+0x7ba88c 128 .rodata 0xed10 -32 b'v'
+0x41c6110 141 .text 0x2e590 896 ('_ZN3rmp6encode3str9write_str17hab25131f8858facfE', 843)
+0x459f78 158 .rodata 0xe9e8 -32 b'Time'
+0x41a0380 177 .text 0x2ee20 -624 ('_ZN102_$LT$$RF$mut$u20$rmp_serde..encode..Serializer$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..Serializer$GT$24serialize_newtype_struct17h5f5d252412510994E', 621)
+0x7b9b35 206 .rodata 0xed11 -32 b'a'
+0x41c6110 219 .text 0x2e590 896 ('_ZN3rmp6encode3str9write_str17hab25131f8858facfE', 843)
+0x64e4d08 271 .got 0xbca50 512 ('0x31730', ('_ZN17hl_l1s_maser_util10to_hex_raw17h26d596fc14c91028E', 503))
+0x41c6110 282 .text 0x2e590 896 ('_ZN3rmp6encode3str9write_str17hab25131f8858facfE', 843)
+0x30850 _ZN15hl_l1s_maser_l113agent_tracker1_98_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$hl_l1s_maser_l1..agent_tracker..MainAgent$GT$9serialize17h51bc778a1d071777E 439c6c8c53d15f4bd5856fd941eea9099eda55ee64863ff63aa11f70a0764a20
+raw vs #115 329 []
+vs stored [58, 59, 100, 101, 128, 129, 141, 142, 158, 159, 177, 178, 206, 207, 219, 220, 271, 282, 283] []
+0x3d4f6d0 58 .text 0x2dbd0 208 ('_ZN3rmp6encode13write_map_len17ha5e83b9ce506be28E', 308)
+0x3d50270 100 .text 0x2df60 -384 ('_ZN3rmp6encode15write_array_len17ha68a0292ff44b663E', 308)
+0x7ba88c 128 .rodata 0xed10 -416 b'v'
+0x41c6110 141 .text 0x2e210 -384 ('_ZN3rmp6encode3str9write_str17h08e39da14afdf4edE', 446)
+0x459f78 158 .rodata 0xe9e8 -416 b'Time'
+0x41a0380 177 .text 0x2f090 -384 ('_ZN102_$LT$$RF$mut$u20$rmp_serde..encode..Serializer$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..Serializer$GT$24serialize_newtype_struct17h7f0f371d6265ce24E', 621)
+0x7b9b35 206 .rodata 0xed11 -416 b'a'
+0x41c6110 219 .text 0x2e210 -384 ('_ZN3rmp6encode3str9write_str17h08e39da14afdf4edE', 446)
+0x64e4d08 271 .got 0xbca50 128 ('0x31730', ('_ZN17hl_l1s_maser_util10to_hex_raw17h26d596fc14c91028E', 503))
+0x41c6110 282 .text 0x2e210 -384 ('_ZN3rmp6encode3str9write_str17h08e39da14afdf4edE', 446)
+ExtraAgent 0x3be97d0 474 c223ac6ab788f086362fa559990a3cf63cb771b884653ecee4319db9550ecaf0
+0x309d0 _ZN15hl_l1s_maser_l113agent_tracker1_99_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$hl_l1s_maser_l1..agent_tracker..ExtraAgent$GT$9serialize17h08ef4f20002f6b3aE b5f157ae8f096ed21e3cd42d85bfaab5ccd48d3fd70562381c282aedef4d65e8
+raw vs #115 428 []
+vs stored [71, 72, 146, 221, 255, 299, 365] []
+0x3d4f6d0 71 .text 0x2dbd0 592 ('_ZN3rmp6encode13write_map_len17ha5e83b9ce506be28E', 308)
+0x3d50270 113 .text 0x2df60 0 ('_ZN3rmp6encode15write_array_len17ha68a0292ff44b663E', 308)
+0x7b9b11 146 .rodata 0xed12 -32 b'n'
+0x41c6110 159 .text 0x2e210 0 ('_ZN3rmp6encode3str9write_str17h08e39da14afdf4edE', 446)
+0x41c6110 183 .text 0x2e210 0 ('_ZN3rmp6encode3str9write_str17h08e39da14afdf4edE', 446)
+0x7ba88c 221 .rodata 0xed10 -32 b'v'
+0x41c6110 234 .text 0x2e210 0 ('_ZN3rmp6encode3str9write_str17h08e39da14afdf4edE', 446)
+0x459f78 255 .rodata 0xe9e8 -32 b'Time'
+0x41a0380 271 .text 0x2f090 0 ('_ZN102_$LT$$RF$mut$u20$rmp_serde..encode..Serializer$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..Serializer$GT$24serialize_newtype_struct17h7f0f371d6265ce24E', 621)
+0x7b9b35 299 .rodata 0xed11 -32 b'a'
+0x41c6110 312 .text 0x2e210 0 ('_ZN3rmp6encode3str9write_str17h08e39da14afdf4edE', 446)
+0x64e4d08 364 .got 0xbca50 512 ('0x31730', ('_ZN17hl_l1s_maser_util10to_hex_raw17h26d596fc14c91028E', 503))
+0x41c6110 375 .text 0x2e210 0 ('_ZN3rmp6encode3str9write_str17h08e39da14afdf4edE', 446)
+Traceback (most recent call last):
+  File "$SCRATCH/show.py", line 36, in <module>
+    v["replay"](p,records,b"".join(bodies),[t['body'] for t in cap],links)
+  File "$ROOT/research/work-items/RE-010-node115-agent-serialize-borrowed-identity/agent_serialize_links.py", line 77, in replay
+    require(delta["relocation_qualified"], "difference outside direct calls")
+  File "$ROOT/tools/byte_progress.py", line 11, in require
+    raise ValueError(message)
+ValueError: difference outside direct calls
+Decoded native FDEs
+node a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 capstone 5.0.7
+0x3be8ff0 0xe4ece4 0x3be8ff0 0x3be9161 369 100 847b356f0f7fbed7ee01f68686a45d7daac512c0cf6279a1b3690a38bedf80b7 push rbp
+0x3be97d0 0xe4ede8 0x3be97d0 0x3be99aa 474 125 3a54749d98601cdf8c8725d959f1a2e29056a7b63c30d399eac838e1a17a541a push rbp
+0x41a0380 0xe7a808 0x41a0380 0x41a042c 172 43 57f30d3432883bfc221ba8c802e2df9eed7c347a4eeb5e684f1590108dd2c256 push r14
+0x41c6110 0xe7d310 0x41c6110 0x41c6606 1270 308 3f79f254c5b2d59af4407762eb70a62216bc1c0f8e157e54113b67c5591e0109 push rbp
+0x2eabb50 0xd9ee34 0x2eabb50 0x2eabcde 398 96 a4ade37e9aec972480063da782bee7d212fa6a8aeac7a864ef3c36e1439fadf7 push rax
+0x3d4f6d0 0xe5e32c 0x3d4f6d0 0x3d4f999 713 179 c91d8474029221bb365f3c8eac4ff8d8137d66208a4c6104bbaea9eb5c56bda3 push rbp
+0x3d50270 0xe5e444 0x3d50270 0x3d50539 713 179 34e7871d6bc388afc28966de90fd524ca35cde67347519f6ecd230a4a5978ccb push rbp
+0x414992f 0x128cf1c 0x41496a0 0x4149e43 1955 391 607cf9e12bda58989ca66a58c40075eb14756a3a745dfd82fe798f2bb9e231b9 call 0x3be8ff0
+0x415c7d8 0x128e458 0x415c1d0 0x415d037 3687 732 e54a2f58f2daee6a7f788d1c4610d18211a4b462e5ef72c289683f39d972790c call 0x3be97d0
+0x415cafe 0x128e458 0x415c1d0 0x415d037 3687 732 e54a2f58f2daee6a7f788d1c4610d18211a4b462e5ef72c289683f39d972790c call 0x3be97d0
+0x415cb98 0x128e458 0x415c1d0 0x415d037 3687 732 e54a2f58f2daee6a7f788d1c4610d18211a4b462e5ef72c289683f39d972790c call 0x3be97d0
+GOT ('0x64e4d08', '0x8', '0x2eabb50')
+0x7b9b11 b'n'
+0x7ba88c b'v'
+0x459f78 b'Time'
+0x7b9b35 b'a'
+Cargo build / cargo rustc -C save-temps
+64e61df0729d0133d06e6389bcbf4173a5625a9fceaf7b989a78ddb3f7a64788  $SCRATCH/first/release/hl_l1s_maser_bin
+64e61df0729d0133d06e6389bcbf4173a5625a9fceaf7b989a78ddb3f7a64788  $SCRATCH/with-temps/release/hl_l1s_maser_bin
+Probe FDE and full symbol inventory
+0x2d840 308 1 [308] 5e7fd67061ef0ed116bb80184327ad1cacd41f679a89e0e54ac3f553e998592d _ZN3rmp6encode13write_map_len17h2a957014b17337a8E
+0x2d980 589 1 [589] d76aef3fcf8ea2e89282986ba973083b53083bfafe7ebebcad845796e0e449a5 _ZN3rmp6encode13write_map_len17h715eb8e5c9c71387E
+0x2dbd0 308 1 [308] cfad138388acac2e92879d7cfe8407d267c7b2408304f58fc9a82fca8e8442f7 _ZN3rmp6encode13write_map_len17ha5e83b9ce506be28E
+0x2dd10 589 1 [589] 0c62ea93e8b4fe156bd8c74b61eb4fe47039172b8c76b5e6cde5603b4d5841f7 _ZN3rmp6encode15write_array_len17h6f183f74256009d1E
+0x2df60 308 1 [308] ed5ffcbc10693b115dac61b8856c5059d3bb9a42adb7123ab95fd68f4530fe90 _ZN3rmp6encode15write_array_len17ha68a0292ff44b663E
+0x2e210 446 1 [446] aca75836f22a83375a6e061d7ed2fb5452d6488c17291defbc73e21fd1c0b4bc _ZN3rmp6encode3str9write_str17h08e39da14afdf4edE
+0x2e3d0 446 1 [446] 849acbc92fa58dd2c98a50099d5ef26d3c82bb31abc3d63ed32ced986171240d _ZN3rmp6encode3str9write_str17h48daa279b2496c9dE
+0x2e590 843 1 [843] 996ad8e39506a329f20cf7b6beda38b29b348a5a096985409240877f9113e24d _ZN3rmp6encode3str9write_str17hab25131f8858facfE
+0x2ec60 448 1 [448] 32d2aaa743398b9077706d251bdcedf495c669baeff64447f1f4c31cb2573d74 _ZN102_$LT$$RF$mut$u20$rmp_serde..encode..Serializer$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..Serializer$GT$24serialize_newtype_struct17hf26852969d91e243E
+0x2ee20 621 1 [621] 703f75da148ad856ea7020ff1991406c641941005f8e03c7d17a0a84cb0e87da _ZN102_$LT$$RF$mut$u20$rmp_serde..encode..Serializer$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..Serializer$GT$24serialize_newtype_struct17h5f5d252412510994E
+0x2f090 621 1 [621] 6451a16d3711f2ebe5a8c5e632073564cb817b0ca3b790b3159b694f89c4e29c _ZN102_$LT$$RF$mut$u20$rmp_serde..encode..Serializer$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..Serializer$GT$24serialize_newtype_struct17h7f0f371d6265ce24E
+0x2fb60 2924 1 [2924] 08ff444c8d1fb65167d016ca25bb78f0536fdca2cdc6128fb44238bee80ad04f _ZN15hl_l1s_maser_l110anchor_all17hd2cad8da0c33e91cE
+0x306d0 369 1 [369] be25b2566b9fca34576057f2dacfd24f4ffcdd444b651ff6c6dd033ecff83e5b _ZN15hl_l1s_maser_l113agent_tracker1_98_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$hl_l1s_maser_l1..agent_tracker..MainAgent$GT$9serialize17h11489aff0cc9265dE
+0x30850 369 1 [369] 439c6c8c53d15f4bd5856fd941eea9099eda55ee64863ff63aa11f70a0764a20 _ZN15hl_l1s_maser_l113agent_tracker1_98_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$hl_l1s_maser_l1..agent_tracker..MainAgent$GT$9serialize17h51bc778a1d071777E
+0x309d0 474 1 [474] b5f157ae8f096ed21e3cd42d85bfaab5ccd48d3fd70562381c282aedef4d65e8 _ZN15hl_l1s_maser_l113agent_tracker1_99_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$hl_l1s_maser_l1..agent_tracker..ExtraAgent$GT$9serialize17h08ef4f20002f6b3aE
+0x31730 503 1 [503] 838839546661a4504d3e4d54d66507f995cc831775b233d88d90d7449cf03fc7 _ZN17hl_l1s_maser_util10to_hex_raw17h26d596fc14c91028E
+Probe callers
+   2fc07:	e8 c4 0a 00 00       	call   306d0
+   2fd0c:	e8 3f 0b 00 00       	call   30850
+   301ef:	e8 dc 07 00 00       	call   309d0
+Offline replay and original borrowed controls
+RE-010-node115-agent-serialize-borrowed-identity probe 64e61df0729d0133d06e6389bcbf4173a5625a9fceaf7b989a78ddb3f7a64788
+{"fresh_replay": [{"start": "0x3be8ff0", "source_body_sha256": "439c6c8c53d15f4bd5856fd941eea9099eda55ee64863ff63aa11f70a0764a20", "comparison": {"bytes": 369, "raw_equal_bytes": 329, "relocation_bytes": 40, "non_relocation_bytes": 329, "equal_non_relocation_bytes": 329, "raw_equal": false, "relocation_qualified": true, "raw_difference_offsets": [58, 59, 60, 61, 100, 101, 102, 103, 128, 129, 130, 131, 141, 142, 143, 144, 158, 159, 160, 161, 177, 178, 179, 180, 206, 207, 208, 209, 219, 220, 221, 222, 271, 272, 273, 274, 282, 283, 284, 285], "non_relocation_difference_offsets": []}, "changed_source_bytes": [58, 59, 100, 101, 128, 129, 141, 142, 158, 159, 177, 178, 206, 207, 219, 220, 271, 282, 283], "linked": {"start": 198736, "calls": {"58": {"address": 187344, "symbol": "_ZN3rmp6encode13write_map_len17ha5e83b9ce506be28E", "size": 308}, "100": {"address": 188256, "symbol": "_ZN3rmp6encode15write_array_len17ha68a0292ff44b663E", "size": 308}, "141": {"address": 188944, "symbol": "_ZN3rmp6encode3str9write_str17h08e39da14afdf4edE", "size": 446}, "177": {"address": 192656, "symbol": "_ZN102_$LT$$RF$mut$u20$rmp_serde..encode..Serializer$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..Serializer$GT$24serialize_newtype_struct17h7f0f371d6265ce24E", "size": 621}, "219": {"address": 188944, "symbol": "_ZN3rmp6encode3str9write_str17h08e39da14afdf4edE", "size": 446}, "282": {"address": 188944, "symbol": "_ZN3rmp6encode3str9write_str17h08e39da14afdf4edE", "size": 446}}, "data": {"271": {"address": 772688, "symbol": "_ZN17hl_l1s_maser_util10to_hex_raw17h26d596fc14c91028E", "value": 202544, "size": 503}, "128": {"address": 60688, "literal": "v"}, "158": {"address": 59880, "literal": "Time"}, "206": {"address": 60689, "literal": "a"}}, "object": {"symbol": "_ZN15hl_l1s_maser_l113agent_tracker1_98_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$hl_l1s_maser_l1..agent_tracker..MainAgent$GT$9serialize17h51bc778a1d071777E", "sha256": "e25359d121898878ef48bd6ce8feb347cd97b46507499b4e1cd6c099474e723d", "fields": [{"offset": 58, "kind": 4, "addend": -4, "width": 4}, {"offset": 100, "kind": 4, "addend": -4, "width": 4}, {"offset": 128, "kind": 2, "addend": -4, "width": 4}, {"offset": 141, "kind": 4, "addend": -4, "width": 4}, {"offset": 158, "kind": 2, "addend": -4, "width": 4}, {"offset": 177, "kind": 4, "addend": -4, "width": 4}, {"offset": 206, "kind": 2, "addend": -4, "width": 4}, {"offset": 219, "kind": 4, "addend": -4, "width": 4}, {"offset": 271, "kind": 9, "addend": -4, "width": 4}, {"offset": 282, "kind": 4, "addend": -4, "width": 4}], "comparison": {"bytes": 369, "raw_equal_bytes": 330, "relocation_bytes": 40, "non_relocation_bytes": 329, "equal_non_relocation_bytes": 329, "raw_equal": false, "relocation_qualified": true, "raw_difference_offsets": [58, 59, 60, 61, 100, 101, 102, 103, 128, 129, 130, 131, 141, 142, 143, 144, 158, 159, 160, 161, 177, 178, 179, 180, 206, 207, 208, 209, 219, 220, 221, 222, 271, 272, 273, 282, 283, 284, 285], "non_relocation_difference_offsets": []}}}}, {"start": "0x3be97d0", "source_body_sha256": "b5f157ae8f096ed21e3cd42d85bfaab5ccd48d3fd70562381c282aedef4d65e8", "comparison": {"bytes": 474, "raw_equal_bytes": 428, "relocation_bytes": 52, "non_relocation_bytes": 422, "equal_non_relocation_bytes": 422, "raw_equal": false, "relocation_qualified": true, "raw_difference_offsets": [72, 73, 74, 113, 114, 115, 116, 146, 147, 148, 149, 160, 161, 162, 184, 185, 186, 221, 222, 223, 224, 235, 236, 237, 255, 256, 257, 258, 271, 272, 273, 274, 299, 300, 301, 302, 313, 314, 315, 364, 365, 366, 367, 376, 377, 378], "non_relocation_difference_offsets": []}, "changed_source_bytes": [71, 72, 146, 221, 255, 299, 365], "linked": {"start": 199120, "calls": {"71": {"address": 187344, "symbol": "_ZN3rmp6encode13write_map_len17ha5e83b9ce506be28E", "size": 308}, "113": {"address": 188256, "symbol": "_ZN3rmp6encode15write_array_len17ha68a0292ff44b663E", "size": 308}, "159": {"address": 188944, "symbol": "_ZN3rmp6encode3str9write_str17h08e39da14afdf4edE", "size": 446}, "183": {"address": 188944, "symbol": "_ZN3rmp6encode3str9write_str17h08e39da14afdf4edE", "size": 446}, "234": {"address": 188944, "symbol": "_ZN3rmp6encode3str9write_str17h08e39da14afdf4edE", "size": 446}, "271": {"address": 192656, "symbol": "_ZN102_$LT$$RF$mut$u20$rmp_serde..encode..Serializer$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..Serializer$GT$24serialize_newtype_struct17h7f0f371d6265ce24E", "size": 621}, "312": {"address": 188944, "symbol": "_ZN3rmp6encode3str9write_str17h08e39da14afdf4edE", "size": 446}, "375": {"address": 188944, "symbol": "_ZN3rmp6encode3str9write_str17h08e39da14afdf4edE", "size": 446}}, "data": {"364": {"address": 772688, "symbol": "_ZN17hl_l1s_maser_util10to_hex_raw17h26d596fc14c91028E", "value": 202544, "size": 503}, "146": {"address": 60690, "literal": "n"}, "221": {"address": 60688, "literal": "v"}, "255": {"address": 59880, "literal": "Time"}, "299": {"address": 60689, "literal": "a"}}, "object": {"symbol": "_ZN15hl_l1s_maser_l113agent_tracker1_99_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$hl_l1s_maser_l1..agent_tracker..ExtraAgent$GT$9serialize17h08ef4f20002f6b3aE", "sha256": "e25359d121898878ef48bd6ce8feb347cd97b46507499b4e1cd6c099474e723d", "fields": [{"offset": 71, "kind": 4, "addend": -4, "width": 4}, {"offset": 113, "kind": 4, "addend": -4, "width": 4}, {"offset": 146, "kind": 2, "addend": -4, "width": 4}, {"offset": 159, "kind": 4, "addend": -4, "width": 4}, {"offset": 183, "kind": 4, "addend": -4, "width": 4}, {"offset": 221, "kind": 2, "addend": -4, "width": 4}, {"offset": 234, "kind": 4, "addend": -4, "width": 4}, {"offset": 255, "kind": 2, "addend": -4, "width": 4}, {"offset": 271, "kind": 4, "addend": -4, "width": 4}, {"offset": 299, "kind": 2, "addend": -4, "width": 4}, {"offset": 312, "kind": 4, "addend": -4, "width": 4}, {"offset": 364, "kind": 9, "addend": -4, "width": 4}, {"offset": 375, "kind": 4, "addend": -4, "width": 4}], "comparison": {"bytes": 474, "raw_equal_bytes": 423, "relocation_bytes": 52, "non_relocation_bytes": 422, "equal_non_relocation_bytes": 422, "raw_equal": false, "relocation_qualified": true, "raw_difference_offsets": [71, 72, 73, 74, 113, 114, 115, 116, 146, 147, 148, 149, 159, 160, 161, 162, 183, 184, 185, 186, 221, 222, 223, 224, 234, 235, 236, 237, 255, 256, 257, 258, 271, 272, 273, 274, 299, 300, 301, 302, 312, 313, 314, 315, 364, 365, 366, 375, 376, 377, 378], "non_relocation_difference_offsets": []}}}}]}
+0x3be8ff0
+rejected probe displacement
+rejected probe displacement
+rejected difference outside direct calls
+rejected probe displacement
+rejected difference outside direct calls
+rejected probe displacement
+rejected difference outside direct calls
+rejected probe displacement
+rejected difference outside direct calls
+rejected probe displacement
+rejected source to target comparison
+rejected probe call path 13write_map_len
+rejected probe call path 13write_map_len
+rejected probe helper size
+rejected inconsistent probe callee
+rejected historical records.json drift
+rejected source to target comparison
+rejected fresh body digest
+0x3be97d0
+rejected probe displacement
+rejected probe displacement
+rejected difference outside direct calls
+rejected probe displacement
+rejected probe displacement
+rejected difference outside direct calls
+rejected probe displacement
+rejected difference outside direct calls
+rejected probe displacement
+rejected difference outside direct calls
+rejected probe displacement
+rejected difference outside direct calls
+rejected probe displacement
+rejected source to target comparison
+rejected probe call path 13write_map_len
+rejected probe call path 13write_map_len
+rejected probe helper size
+rejected historical records.json drift
+rejected source to target comparison
+rejected fresh body digest
+rejected registry digest body.bin
+rejected registry digest records.json
+passed RE-010-node115-agent-serialize-borrowed-identity
+Additional controls
+ELF 64e61df0729d0133d06e6389bcbf4173a5625a9fceaf7b989a78ddb3f7a64788
+MainAgent 0x30850 _ZN15hl_l1s_maser_l113agent_tracker1_98_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$hl_l1s_maser_l1..agent_tracker..MainAgent$GT$9serialize17h51bc778a1d071777E 439c6c8c53d15f4bd5856fd941eea9099eda55ee64863ff63aa11f70a0764a20
+calls {'0x3a': '0x2dbd0', '0x64': '0x2df60', '0x8d': '0x2e210', '0xb1': '0x2f090', '0xdb': '0x2e210', '0x11a': '0x2e210'}
+data {271: {'address': 772688, 'symbol': '_ZN17hl_l1s_maser_util10to_hex_raw17h26d596fc14c91028E', 'value': 202544, 'size': 503}, 128: {'address': 60688, 'literal': 'v'}, 158: {'address': 59880, 'literal': 'Time'}, 206: {'address': 60689, 'literal': 'a'}}
+member e25359d121898878ef48bd6ce8feb347cd97b46507499b4e1cd6c099474e723d fields [{'offset': 58, 'kind': 4, 'addend': -4, 'width': 4}, {'offset': 100, 'kind': 4, 'addend': -4, 'width': 4}, {'offset': 128, 'kind': 2, 'addend': -4, 'width': 4}, {'offset': 141, 'kind': 4, 'addend': -4, 'width': 4}, {'offset': 158, 'kind': 2, 'addend': -4, 'width': 4}, {'offset': 177, 'kind': 4, 'addend': -4, 'width': 4}, {'offset': 206, 'kind': 2, 'addend': -4, 'width': 4}, {'offset': 219, 'kind': 4, 'addend': -4, 'width': 4}, {'offset': 271, 'kind': 9, 'addend': -4, 'width': 4}, {'offset': 282, 'kind': 4, 'addend': -4, 'width': 4}]
+rejected borrowed RELA field
+rejected borrowed RELA field
+rejected borrowed RELA field
+rejected borrowed RELA field
+rejected borrowed RELA field
+rejected borrowed RELA field
+rejected borrowed RELA field
+rejected borrowed RELA field
+rejected borrowed RELA field
+rejected borrowed RELA field
+rejected probe GOT relocation
+rejected literal b'v'
+rejected literal b'Time'
+rejected literal b'a'
+MainAgent 0x306d0 _ZN15hl_l1s_maser_l113agent_tracker1_98_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$hl_l1s_maser_l1..agent_tracker..MainAgent$GT$9serialize17h11489aff0cc9265dE be25b2566b9fca34576057f2dacfd24f4ffcdd444b651ff6c6dd033ecff83e5b
+calls {'0x3a': '0x2d980', '0x64': '0x2dd10', '0x8d': '0x2e590', '0xb1': '0x2ee20', '0xdb': '0x2e590', '0x11a': '0x2e590'}
+data {271: {'address': 772688, 'symbol': '_ZN17hl_l1s_maser_util10to_hex_raw17h26d596fc14c91028E', 'value': 202544, 'size': 503}, 128: {'address': 60688, 'literal': 'v'}, 158: {'address': 59880, 'literal': 'Time'}, 206: {'address': 60689, 'literal': 'a'}}
+member e25359d121898878ef48bd6ce8feb347cd97b46507499b4e1cd6c099474e723d fields [{'offset': 58, 'kind': 4, 'addend': -4, 'width': 4}, {'offset': 100, 'kind': 4, 'addend': -4, 'width': 4}, {'offset': 128, 'kind': 2, 'addend': -4, 'width': 4}, {'offset': 141, 'kind': 4, 'addend': -4, 'width': 4}, {'offset': 158, 'kind': 2, 'addend': -4, 'width': 4}, {'offset': 177, 'kind': 4, 'addend': -4, 'width': 4}, {'offset': 206, 'kind': 2, 'addend': -4, 'width': 4}, {'offset': 219, 'kind': 4, 'addend': -4, 'width': 4}, {'offset': 271, 'kind': 9, 'addend': -4, 'width': 4}, {'offset': 282, 'kind': 4, 'addend': -4, 'width': 4}]
+rejected borrowed RELA field
+rejected borrowed RELA field
+rejected borrowed RELA field
+rejected borrowed RELA field
+rejected borrowed RELA field
+rejected borrowed RELA field
+rejected borrowed RELA field
+rejected borrowed RELA field
+rejected borrowed RELA field
+rejected borrowed RELA field
+rejected probe GOT relocation
+rejected literal b'v'
+rejected literal b'Time'
+rejected literal b'a'
+ExtraAgent 0x309d0 _ZN15hl_l1s_maser_l113agent_tracker1_99_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$hl_l1s_maser_l1..agent_tracker..ExtraAgent$GT$9serialize17h08ef4f20002f6b3aE b5f157ae8f096ed21e3cd42d85bfaab5ccd48d3fd70562381c282aedef4d65e8
+calls {'0x47': '0x2dbd0', '0x71': '0x2df60', '0x9f': '0x2e210', '0xb7': '0x2e210', '0xea': '0x2e210', '0x10f': '0x2f090', '0x138': '0x2e210', '0x177': '0x2e210'}
+data {364: {'address': 772688, 'symbol': '_ZN17hl_l1s_maser_util10to_hex_raw17h26d596fc14c91028E', 'value': 202544, 'size': 503}, 146: {'address': 60690, 'literal': 'n'}, 221: {'address': 60688, 'literal': 'v'}, 255: {'address': 59880, 'literal': 'Time'}, 299: {'address': 60689, 'literal': 'a'}}
+member e25359d121898878ef48bd6ce8feb347cd97b46507499b4e1cd6c099474e723d fields [{'offset': 71, 'kind': 4, 'addend': -4, 'width': 4}, {'offset': 113, 'kind': 4, 'addend': -4, 'width': 4}, {'offset': 146, 'kind': 2, 'addend': -4, 'width': 4}, {'offset': 159, 'kind': 4, 'addend': -4, 'width': 4}, {'offset': 183, 'kind': 4, 'addend': -4, 'width': 4}, {'offset': 221, 'kind': 2, 'addend': -4, 'width': 4}, {'offset': 234, 'kind': 4, 'addend': -4, 'width': 4}, {'offset': 255, 'kind': 2, 'addend': -4, 'width': 4}, {'offset': 271, 'kind': 4, 'addend': -4, 'width': 4}, {'offset': 299, 'kind': 2, 'addend': -4, 'width': 4}, {'offset': 312, 'kind': 4, 'addend': -4, 'width': 4}, {'offset': 364, 'kind': 9, 'addend': -4, 'width': 4}, {'offset': 375, 'kind': 4, 'addend': -4, 'width': 4}]
+rejected borrowed RELA field
+rejected borrowed RELA field
+rejected borrowed RELA field
+rejected borrowed RELA field
+rejected borrowed RELA field
+rejected borrowed RELA field
+rejected borrowed RELA field
+rejected borrowed RELA field
+rejected borrowed RELA field
+rejected borrowed RELA field
+rejected borrowed RELA field
+rejected borrowed RELA field
+rejected borrowed RELA field
+rejected probe GOT relocation
+rejected literal b'n'
+rejected literal b'v'
+rejected literal b'Time'
+rejected literal b'a'
+rejected ambiguous borrowed instance
+rejected ambiguous borrowed instance
+rejected borrowed instance counts
+order independent, selected 0x30850 0x309d0
+Focused test
+test_packet_replays (__main__.AgentSerializeBorrowed115Tests.test_packet_replays) ... ok
+test_registry_rows (__main__.AgentSerializeBorrowed115Tests.test_registry_rows) ... ok
+
+----------------------------------------------------------------------
+Ran 2 tests in 142.595s
+
+OK
