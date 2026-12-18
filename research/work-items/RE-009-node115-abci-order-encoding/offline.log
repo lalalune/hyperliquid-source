@@ -1,0 +1,38 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+3.12.3 5.0.7
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Order +0x1d7 ['mov rax, qword ptr [rsp + 0x18]', 'mov word ptr [rax], 0x13d', 'mov rsi, qword ptr [rsp]']
+Order 1021 raw 964 outside RELA 957 / 957 qualified and placed. Same-size FDEs 10
+16 operands, four table entries and their mutations checked. Unwind gap: personality
+0x3d98140 same size 26 qualified 1
+0x3d89bd0 same size 218 qualified 1
+0x3d98140 qualified 861
+0x3d89bd0 qualified 50
+0x43bd910 qualified 130
+0x43bd550 qualified 217
+combined validation differences 71
+combined validation 1021 1ead1c373295766939311de54dfac56fb2d20bc131434bafa17463bd164c9cdb
+n < 100_000_000 1021 cca214dd50b58338bb15a62eaaa7fa75f063b83c40bb0410736a1ceb940d1690
+b.fee.to_le_bytes 1021 920a557900d21ee07d201ecbf5efc69d457e2cc2155f298e2c895d9bc4125558
+TooMany = 318 1021 ca44d03249ccee3320c1d3ac6841b58ea8f66dc0e4cca5f881eb3f668c9f9709
+checked_add(4) 1021 b36f146d8620f5775d33d0369d3188530238555014c45226c6e426bc85ee210c
+bodies.bin 328668e5e37064c337c9b9a87f363a18fde21e6eb75001ba75c0cc1a21b1e9de
+census.json aeade329a05cfd64a3779de8e4824941f658acd49a322f31a54f11749f6e65e0
+Joined source c4d6752d88232431ec85608a1a32cfcacb8b5650257ec1a7e132efb86ece1a84 same caller 490e8acc2779fbc2ab45f7eabd6494603a5e3a5fcdb11d60d0583a76a7bea672 drop at +0xb2
+0x42320d0 842 180b7ec72734d89f7c2fa999d366a9604235cf7778900f24db8c067d2481fd7d 788 778 ['0x7c7828', '0x7c7a98', '0x64df4a0', '0x64df4a0', '0x4232440', '0x64df4a0', '0x7c7b90', '0x4232440', '0x7c7b00', '0x4232440', '0x4233f10', '0x64df4a0', '0x64df4a0', '0x4233f10', '0x64df4a0', '0x63f0a50']
+0x4232440 209 d500d4a327a1bceb16cc0cf736eb065fcb2ac0e6e4c424391e2f0892b06b228e 189 189 ['0x64df4a0', '0x64df4a0', '0x64df4a0', '0x64df4a0', '0x63f0a50']
+0x4233f10 226 023979615a3aac6ec6dc55b43a3791b05f5efcf67378925f7d8a2f6fbb993a19 210 210 ['0x64df4a0', '0x64df4a0', '0x64df4a0', '0x63f0a50']
+
+running 2 tests
+..
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in <time>
+
+running 2 tests
+..
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in <time>
