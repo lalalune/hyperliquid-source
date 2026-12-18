@@ -1,0 +1,44 @@
++ d=research/work-items/RE-012-node115-gossip-reader-50db930
++ rustc +1.95.0 --version
+rustc 1.95.0 (59807616e 2026-04-14)
++ python3 -c 'import capstone, elftools, sys; print(sys.version,capstone.__version__,elftools.__version__)'
+3.12.3 (main, Jun 19 2026, 12:46:00) [GCC 13.3.0] 5.0.7 0.33
++ sha256sum artifacts/node/115/hl-node
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
++ for x in a b
++ python3 -B research/work-items/RE-012-node115-gossip-reader-50db930/census.py --build work/read7a --replay work/quorum7a
+0x50db930 810 / 896 raw, 24 bound, residual []
+0x50db0f0 986 / 1084 raw, 27 bound, residual []
+0x5257cb0 343 / 372 raw, 9 bound, residual []
+0x5258920 344 / 370 raw, 8 bound, residual []
+0x525c270 31 / 39 raw, 2 bound, residual []
+0x525c200 56 / 64 raw, 2 bound, residual []
+Rejected 2825 low-bit flips and 12 length changes
++ for x in a b
++ python3 -B research/work-items/RE-012-node115-gossip-reader-50db930/census.py --build work/read7b --replay work/quorum7b
+0x50db930 810 / 896 raw, 24 bound, residual []
+0x50db0f0 986 / 1084 raw, 27 bound, residual []
+0x5257cb0 343 / 372 raw, 9 bound, residual []
+0x5258920 344 / 370 raw, 8 bound, residual []
+0x525c270 31 / 39 raw, 2 bound, residual []
+0x525c200 56 / 64 raw, 2 bound, residual []
+Rejected 2825 low-bit flips and 12 length changes
++ python3 -B research/work-items/RE-012-node115-gossip-reader-50db930/census.py
+0x50db930 810 / 896 raw, 24 bound, residual []
+0x50db0f0 986 / 1084 raw, 27 bound, residual []
+0x5257cb0 343 / 372 raw, 9 bound, residual []
+0x5258920 344 / 370 raw, 8 bound, residual []
+0x525c270 31 / 39 raw, 2 bound, residual []
+0x525c200 56 / 64 raw, 2 bound, residual []
+Rejected 2825 low-bit flips and 12 length changes
++ python3 -B -m unittest tests.test_node_runtime_delay_schedule_snapshot_115 tests.test_node_runtime_replay_cold_quorum_load_115 tests.test_transport_ip_config_reader_115
+...........
+----------------------------------------------------------------------
+Ran 11 tests in 0.577s
+
+OK
+
+Control without unbounded_depth
+0x50db930 810 / 896 raw, 24 bound, residual []
+0x50db0f0 986 / 1084 raw, 27 bound, residual []
+ValueError: LSDA
