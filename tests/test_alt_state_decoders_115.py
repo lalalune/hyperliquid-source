@@ -164,6 +164,10 @@ class OracleHip3Template(Packet, unittest.TestCase):
 
 
 
+class StateRmpReaders(Packet, unittest.TestCase):
+    packet = ROOT / 'research/work-items/RE-001-node115-state-rmp-readers'
+
+
 class StateJsonReaders(Packet, unittest.TestCase):
     packet = ROOT / 'research/work-items/RE-001-node115-state-json-readers'
 
