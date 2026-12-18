@@ -350,6 +350,8 @@ def require_fixed(data, sec_rows, va, expected, *, executable=True):
 
 def decode_transfer(va, raw):
     """Decode only the fixed call/jump forms selected in the catalog."""
+    if type(va) is not int or type(raw) is not bytes:
+        raise ValueError('transfer address and bytes must be exact')
     if not raw:
         raise ValueError('empty transfer')
     if raw[0] == 0xe8 and len(raw) == 5:
