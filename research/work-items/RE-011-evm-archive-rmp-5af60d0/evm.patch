@@ -1,0 +1,96 @@
+--- a/evm.rs
++++ b/evm.rs
+@@ -1,6 +1,6 @@
+ use alloy_primitives::{Address, Bytes, B256, U256};
+ use serde::{Serialize, Serializer};
+-use std::collections::BTreeMap;
++
+ pub use evm_ser_wire::*;
+ mod m_evmblock {
+ use super::*;
+@@ -72,10 +72,74 @@
+ pub use m_readprecompileresult::*;
+ mod m_l1map {
+ use super::*;
+-pub struct L1Map<K, V> { pub map: BTreeMap<K, V>, pub tag: u64 }
++// `L1Map` iteration and comparison, from RE-001-i3914-l1-map-eq-and-cmp-wave2 with the inlining left to the compiler.
++
++use std::collections::{BTreeMap, VecDeque, btree_map, vec_deque};
++
++#[derive(Clone)]
++pub enum L1Map<K, V> {
++    Small(VecDeque<(K, V)>),
++    Large(BTreeMap<K, V>),
++}
++
++pub struct Iter<'a, K, V> {
++    entries: Entries<'a, K, V>,
++}
++
++enum Entries<'a, K, V> {
++    Small(vec_deque::Iter<'a, (K, V)>),
++    Large(btree_map::Iter<'a, K, V>),
++}
++
++#[inline(never)]
++fn next_large<'a, K, V>(entries: &mut btree_map::Iter<'a, K, V>) -> Option<(&'a K, &'a V)> {
++    entries.next()
++}
++
++impl<'a, K, V> Iterator for Entries<'a, K, V> {
++    type Item = (&'a K, &'a V);
++
++    #[inline]
++    fn next(&mut self) -> Option<Self::Item> {
++        match self {
++            Entries::Small(e) => e.next().map(|(k, v)| (k, v)),
++            Entries::Large(e) => next_large(e),
++        }
++    }
++}
++
++impl<'a, K, V> Iterator for Iter<'a, K, V> {
++    type Item = (&'a K, &'a V);
++
++    #[inline]
++    fn next(&mut self) -> Option<Self::Item> {
++        self.entries.next()
++    }
++}
++
++impl<K, V> L1Map<K, V> {
++    #[inline]
++    pub fn len(&self) -> usize {
++        match self {
++            L1Map::Small(e) => e.len(),
++            L1Map::Large(e) => e.len(),
++        }
++    }
++
++    pub fn iter(&self) -> Iter<'_, K, V> {
++        Iter {
++            entries: match self {
++                L1Map::Small(e) => Entries::Small(e.iter()),
++                L1Map::Large(e) => Entries::Large(e.iter()),
++            },
++        }
++    }
++}
++
++
+ impl<K: Serialize, V: Serialize> Serialize for L1Map<K, V> {
+     #[inline(never)]
+-    fn serialize<S: Serializer>(&self, s: S) -> Result<S::Ok, S::Error> { s.collect_seq(&self.map) }
++    fn serialize<S: Serializer>(&self, s: S) -> Result<S::Ok, S::Error> { s.collect_seq(self.iter()) }
+ }
+ }
+ pub use m_l1map::*;
+@@ -86,7 +150,7 @@
+     pub block: EvmBlock,
+     pub receipts: Vec<Receipt>,
+     pub system_txs: Vec<SystemTx>,
+-    pub read_precompile_calls: L1Map<Address, Vec<(ReadPrecompileInput, ReadPrecompileResult)>>,
++    pub read_precompile_calls: L1Map<Address, L1Map<ReadPrecompileInput, ReadPrecompileResult>>,
+     pub highest_precompile_address: Option<Address>,
+ }
+ }
