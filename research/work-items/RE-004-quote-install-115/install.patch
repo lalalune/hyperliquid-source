@@ -1,0 +1,26 @@
+--- quote.rs
++++ quote.rs
+@@ -53 +53 @@
+-    m.since.entry(k).or_insert(time);
++    install(m, k, time);
+@@ -55,0 +56,6 @@
++
++// The first successful enable fixes the timestamp, including on promotion.
++fn install(m: &mut Meta, k: usize, time: node115_base::time::Sample) {
++    m.since.entry(k).or_insert(time);
++}
++
+@@ -80,0 +87,13 @@
++    }
++
++    #[test]
++    fn compact_hit_at_limit_does_not_promote_or_overwrite() {
++        let mut m = state();
++        for i in 0..64 {
++            m.since.entry(i).or_insert(FIRST);
++        }
++        enable(&mut m, 0, LAST, false).unwrap();
++        assert!(!m.since.is_large());
++        assert_eq!(m.since.len(), 64);
++        assert_eq!(m.since.get(&0), Some(&FIRST));
++        assert_eq!(m.flags.get(&0), Some(&false));
