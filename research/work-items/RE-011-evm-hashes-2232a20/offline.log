@@ -1,0 +1,23 @@
+RE-011 #3918 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+test tests::short_sink ... ok test tests::split_ring ... ok test tests::tree_bounds ... ok
+Rejected shifted callers
+Two builds 0x2232a20 0x22330d0 via 1 direct edges raw equal 1599 / 1712 masked 128 unmasked differences [] literals 8
+reject short: length differs at 2232a20
+reject long: length differs at 2232a20
+reject changed opcode: text differs
+reject missing relocation: text differs
+reject duplicate relocation: overlapping masks
+Two builds 0x412be10 0x412c4c0 via 1 direct edges raw equal 1593 / 1712 masked 128 unmasked differences [] literals 8
+reject short: length differs at 412be10
+reject long: length differs at 412be10
+reject changed opcode: text differs
+reject missing relocation: text differs
+reject duplicate relocation: overlapping masks
+Two builds 0x52ad800 0x52adfda via 1 direct edges raw equal 1884 / 2010 masked 136 unmasked differences [] literals 8
+reject short: length differs at 52ad800
+reject long: length differs at 52ad800
+reject changed opcode: text differs
+reject missing relocation: text differs
+reject duplicate relocation: overlapping masks
+bodies.bin b98ea1d1bf62f8e169ba72c5604d62c5459002939877f7d99f6605c24abe454a
+census.json 082223077b6a816da8133151012dcc8768247091d0de13f33d207fe800a03849

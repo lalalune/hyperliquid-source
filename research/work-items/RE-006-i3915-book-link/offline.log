@@ -1,0 +1,152 @@
+RE-006 #3915 Book a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 3.12.3 0.33 5.0.7
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+CloidTracker 0x4d7d990/222 -> 0x52d8470/1402 -> 0x5319f70/591 5021dd7cf8ec678693bc752bec506c428727f9f43eb34634d77e7f95ff17db2b
+CloidTracker 0x4d7da70/350 -> 0x529fc80/809 -> 0x5319f70/591 dd120ec32b22a19e00ef9fe900b047fdafb60599b4f10dc21fa5c8daaae22d36
+collect_seq 0x5272f00/844 -> 0x591dd40/552 9201b0c83222a15331224b95466c09de787e8b9e51dc4b1b592fcca74c6c51bb
+oid 0x52815d0/777 -> 0x5314220/312 befa8ecb5022c417ea276efb4feeffba9353a054657a9c0114145637701ff43b
+collect_seq 0x528afd0/844 -> 0x591df70/552 32da90589fd24fd7f3857b6454db78b31ba45d2d1359c1643b55860651c29aea
+collect_seq 0x5298230/1040 -> 0x591dd40/552 26600dfb066a26c0682b7f1bfce39c59ebedd51ea7380dcda1bc4dffb63218c1
+users 0x529c7b0/1807 -> 0x5313c00/682 69bce22e2ff27be16be680eea78a6551b5ab9904a510eadcfe505702bd5a5c9f
+users 0x52c0370/1807 -> 0x5318950/682 a724a9ef0f8f441ac83998ced043060b24e443edde12fdcc9f1386b618ebadce
+users 0x52c8c80/831 -> 0x5318950/682 9138249bfe349b77ec06f93cfafb9c4a2d9306c7fde2ec9dd8066b5876065eed
+oid 0x52d1f70/1165 -> 0x5314220/312 970bcd5276f2bbaad22c7c3ece29e8a6c19b365977dde396cf7a715113253537
+users 0x52de6d0/831 -> 0x5313c00/682 779abb0097e66c0a2947164cb9bfdd428458fe4cba4cac05ae05ec061af178ab
+collect_seq 0x52e5a50/1040 -> 0x591df70/552 34382c84a2fd7be32e00b7aeaf08764bbef19f94b1fa985ff42dd88087fe4399
+BookOrders 0x52f3190/98 -> 0x591d840/383 8d1522d35ef73228528239279d1433c28efcf14373a51198c9ae28c9f933d205
+BookOrders 0x52f3b30/98 -> 0x591d180/383 528f4c2f7cec0092deb40681e53f58ea5d71208c13b0d1f0dbabb5ca775142cc
+SideMap 0x52f4ac0/498 -> 0x5915b40/443 cc1b5f597af4aafa8f90bc1a48e45b0d4f5d07e4db5cc251e1d87e86a2b7bc88
+SideMap 0x52fc790/382 -> 0x5915100/557 6bd2375d1376a6ab0a7b4149e03bed28eeae60204cf584f7b361308d21f1132d
+BookOrders 0x52fc910/98 -> 0x591d300/672 d196d42832c39c365afa3188019f0b5f53c27c5be20a9c379816d3c4a42f0225
+SideMap 0x52fcd20/498 -> 0x5915330/443 98a87b6d8adae98920dae0a3cba5ef7256f642240ad43ab86afc59f65950308b
+BookOrders 0x52fd780/98 -> 0x591d5a0/672 10d1f3a93a789ec183fd29a541d4a6fb906d2fca3d99b9a40da7aa6ce4ad5793
+SideMap 0x52fda50/382 -> 0x59154f0/557 222aed05b458a251f368d1cb07bd62c4709af5b89d26ed8415d7f00cc592861f
+0x52f2950..0x52f2cf7 ef/129/22d -> 0x5914e80 25b -> 0x5914390
+0x52f6b40..0x52f6ee7 ef/129/22d -> 0x5913e10 25b -> 0x5914a90
+0x5914e80..0x59150fe _ZN72_$LT$orderbook_rmp_wave3..Book$u20$as$u20$serde_core..ser..Serialize$GT$9serialize17h51cc8b322c41fe5dE
+  trial SideMap=52f4ac0 BookOrders=52f3190 user_states=59d88a0 unequal offsets [176, 177, 178]
+  trial SideMap=52f4ac0 BookOrders=52f3190 user_states=59d9190 unequal offsets [176, 177, 178, 473, 474]
+  trial SideMap=52f4ac0 BookOrders=52f3b30 user_states=59d88a0 unequal offsets [176, 177, 178, 376, 377]
+  trial SideMap=52f4ac0 BookOrders=52f3b30 user_states=59d9190 unequal offsets [176, 177, 178, 376, 377, 473, 474]
+  trial SideMap=52fcd20 BookOrders=52f3190 user_states=59d88a0 unequal offsets []
+  trial SideMap=52fcd20 BookOrders=52f3190 user_states=59d9190 unequal offsets [473, 474]
+  trial SideMap=52fcd20 BookOrders=52f3b30 user_states=59d88a0 unequal offsets [376, 377]
+  trial SideMap=52fcd20 BookOrders=52f3b30 user_states=59d9190 unequal offsets [376, 377, 473, 474]
+  raw 555/638 0c216e36e85ccfacd45b4f9d6ab00f80ec778b94afc2cead77be3a4575d164ec placed 7fcf7071e5dd3e30e5440a4d76bd8bc262c4d6b37b3aca15ec6d2e20212895eb
+  RELA 30/4/write_map_len/57ce100 63/4/write_array_len/57ceba0 7b/2/halfs/937c47 88/4/write_str/57cf860 a0/2/SideMap/91b3d1 b0/4/SideMap/52fcd20 c8/2/oid_to_key/937c4c d5/4/write_str/57cf860 ed/4/oid/52d1f70 105/2/cloid_tracker/937c56 112/4/write_str/57cf860 12b/4/CloidTracker/4d7d990 143/2/bod/937c63 150/4/write_str/57cf860 168/2/BookOrders/937fd4 178/4/BookOrders/52f3190 190/2/asset/937c66 19d/4/write_str/57cf860 1b9/4/write_uint/57d00b0 1d9/4/user_states/59d88a0 1f5/4/last_trade_px/59d8f50 20d/4/total_sz/59d95c0
+  FDE 0xfb4d5c 3800000088de30001c0196047e02000000420e10420e18420e20410e28440e4083058c048e038f020343020e28410e20420e18420e10420e08410e40
+0x5913e10..0x591408e _ZN72_$LT$orderbook_rmp_wave3..Book$u20$as$u20$serde_core..ser..Serialize$GT$9serialize17h51cc8b322c41fe5dE
+  trial SideMap=52f4ac0 BookOrders=52f3190 user_states=59d88a0 unequal offsets [376, 377, 473, 474]
+  trial SideMap=52f4ac0 BookOrders=52f3190 user_states=59d9190 unequal offsets [376, 377]
+  trial SideMap=52f4ac0 BookOrders=52f3b30 user_states=59d88a0 unequal offsets [473, 474]
+  trial SideMap=52f4ac0 BookOrders=52f3b30 user_states=59d9190 unequal offsets []
+  trial SideMap=52fcd20 BookOrders=52f3190 user_states=59d88a0 unequal offsets [176, 177, 376, 377, 473, 474]
+  trial SideMap=52fcd20 BookOrders=52f3190 user_states=59d9190 unequal offsets [176, 177, 376, 377]
+  trial SideMap=52fcd20 BookOrders=52f3b30 user_states=59d88a0 unequal offsets [176, 177, 473, 474]
+  trial SideMap=52fcd20 BookOrders=52f3b30 user_states=59d9190 unequal offsets [176, 177]
+  raw 554/638 0c216e36e85ccfacd45b4f9d6ab00f80ec778b94afc2cead77be3a4575d164ec placed 0fb15e1a634b867aa636e457c0fb77d7d57c4a1eb73233393854a15c5efe9c5f
+  RELA 30/4/write_map_len/57ce100 63/4/write_array_len/57ceba0 7b/2/halfs/937c47 88/4/write_str/57cf860 a0/2/SideMap/91b3d1 b0/4/SideMap/52f4ac0 c8/2/oid_to_key/937c4c d5/4/write_str/57cf860 ed/4/oid/52d1f70 105/2/cloid_tracker/937c56 112/4/write_str/57cf860 12b/4/CloidTracker/4d7d990 143/2/bod/937c63 150/4/write_str/57cf860 168/2/BookOrders/937fd4 178/4/BookOrders/52f3b30 190/2/asset/937c66 19d/4/write_str/57cf860 1b9/4/write_uint/57d00b0 1d9/4/user_states/59d9190 1f5/4/last_trade_px/59d8f50 20d/4/total_sz/59d95c0
+  FDE 0xfb4c10 380000003cdd3000f8f195047e02000000420e10420e18420e20410e28440e4083058c048e038f020343020e28410e20420e18420e10420e08410e40
+0x59d88a0..0x59d89be _ZN93_$LT$rmp_serde..encode..Compound$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..SerializeStruct$GT$15serialize_field17h5a4d9224da3dd73bE
+  trial users=529c7b0 unequal offsets []
+  trial users=52c0370 unequal offsets [270, 271, 272]
+  raw 274/286 355df8e94a8ddd12fa9694db5b6e4db1c447453e86276a46166ddac692fe3388 placed e1c075f164a4c269455ba1ed8614ad93951f2b3082ea7e2f7c688e1583157343
+  RELA 21/2/user_states/937c6b 37/4/write_str/57cf860 10e/4/users/529c7b0
+  FDE 0xfbce34 38000000605f310064baa1041e01000000420e10420e18420e20410e28440e7083058c048e038f02030b010e28410e20420e18420e10420e08000000
+0x59d9190..0x59d92ae _ZN93_$LT$rmp_serde..encode..Compound$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..SerializeStruct$GT$15serialize_field17h5a4d9224da3dd73bE
+  trial users=529c7b0 unequal offsets [270, 271, 272]
+  trial users=52c0370 unequal offsets []
+  raw 274/286 355df8e94a8ddd12fa9694db5b6e4db1c447453e86276a46166ddac692fe3388 placed 97ded1ff243b60f66f300cc3674a32a486bd17e7cd1d2ac797fdbce26bb2117e
+  RELA 21/2/user_states/937c6b 37/4/write_str/57cf860 10e/4/users/52c0370
+  FDE 0xfbd0a0 38000000cc613100e8c0a1041e01000000420e10420e18420e20410e28440e7083058c048e038f02030b010e28410e20420e18420e10420e08000000
+0x59d8f50..0x59d8fe1 _ZN93_$LT$rmp_serde..encode..Compound$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..SerializeStruct$GT$15serialize_field17haf22a064d6f4178dE
+  trial unequal offsets []
+  raw 133/145 45cde70a940ff84bc407be884afe17364145e0d4743fd1284c7dc18ffb8fc1fe placed 5da9594bf0062e3897df5a431c4b76b155bdc7749b70870c90fa247d4341fdf0
+  RELA 21/2/last_trade_px/937c76 37/4/write_str/57cf860 50/4/write_uint/57d00b0
+  FDE 0xfbcfbc 34000000e86031008cbfa1049100000000420e10420e18420e20410e28440e4083058c048e038f02027e0e28410e20420e18420e10420e08
+0x59d95c0..0x59d9651 _ZN93_$LT$rmp_serde..encode..Compound$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..SerializeStruct$GT$15serialize_field17h724dd933936a4048E
+  trial unequal offsets []
+  raw 133/145 0cc81bd17da646c511eb4b85ae496bea02461e124e6c99e1efb4e23722b716c8 placed b4bf07c56397fdaa025bf13a1ec6bf39589581242fe104c521b43f0418f48586
+  RELA 21/2/total_sz/459570 37/4/write_str/57cf860 50/4/write_uint/57d00b0
+  FDE 0xfbd14c 34000000786231006cc4a1049100000000420e10420e18420e20410e28440e4083058c048e038f02027e0e28410e20420e18420e10420e08
+0x591d180..0x591d2ff _ZN19orderbook_rmp_wave34slab1_92_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$orderbook_rmp_wave3..slab..SlabWire$GT$9serialize17h212c9a2e6c613967E
+  trial collect_seq=5298230 unequal offsets []
+  trial collect_seq=52e5a50 unequal offsets [159, 160, 161]
+  raw 339/383 2c0fbc36c8092accaf012eaecd7bb21c61ad44b6c5a1cf6ad132afba0f84ca9f placed d04aa3a04d9cf7cf8a0e703ac4229abd6376027b854ee91871b720ca08ba176e
+  RELA 33/4/write_map_len/57ce100 62/4/write_array_len/57ceba0 7a/2/e/937e7a 87/4/write_str/57cf860 9f/4/collect_seq/5298230 bf/2/l/937e7b cc/4/write_str/57cf860 e4/4/write_uint/57d00b0 100/2/n/937e7c 10d/4/write_str/57cf860 121/4/write_uint/57d00b0
+  FDE 0xfb5270 480000009ce33000087f96047f01000000410e10420e18420e20420e28420e30410e38440e5083078c068d058e048f0386020366010e38410e30420e28420e20420e18420e10410e08000000
+0x591d840..0x591d9bf _ZN19orderbook_rmp_wave34slab1_92_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$orderbook_rmp_wave3..slab..SlabWire$GT$9serialize17h212c9a2e6c613967E
+  trial collect_seq=5298230 unequal offsets [159, 160, 161]
+  trial collect_seq=52e5a50 unequal offsets []
+  raw 339/383 2c0fbc36c8092accaf012eaecd7bb21c61ad44b6c5a1cf6ad132afba0f84ca9f placed 5c4bf4f7ba681b6ed3f1aa6b2613ff622ab49f60b812f8de9ae3913c513e8f81
+  RELA 33/4/write_map_len/57ce100 62/4/write_array_len/57ceba0 7a/2/e/937e7a 87/4/write_str/57cf860 9f/4/collect_seq/52e5a50 bf/2/l/937e7b cc/4/write_str/57cf860 e4/4/write_uint/57d00b0 100/2/n/937e7c 10d/4/write_str/57cf860 121/4/write_uint/57d00b0
+  FDE 0xfb5354 4800000080e43000e48496047f01000000410e10420e18420e20420e28420e30410e38440e5083078c068d058e048f0386020366010e38410e30420e28420e20420e18420e10410e08000000
+0x5914390..0x591477f _ZN72_$LT$orderbook_rmp_wave3..Book$u20$as$u20$serde_core..ser..Serialize$GT$9serialize17hcbd288db3b638186E
+  trial SideMap=52fc790 BookOrders=52fc910 user_states=59d84f0 unequal offsets [170, 171, 561, 562]
+  trial SideMap=52fc790 BookOrders=52fc910 user_states=59d9420 unequal offsets [170, 171]
+  trial SideMap=52fc790 BookOrders=52fd780 user_states=59d84f0 unequal offsets [170, 171, 464, 465, 561, 562]
+  trial SideMap=52fc790 BookOrders=52fd780 user_states=59d9420 unequal offsets [170, 171, 464, 465]
+  trial SideMap=52fda50 BookOrders=52fc910 user_states=59d84f0 unequal offsets [561, 562]
+  trial SideMap=52fda50 BookOrders=52fc910 user_states=59d9420 unequal offsets []
+  trial SideMap=52fda50 BookOrders=52fd780 user_states=59d84f0 unequal offsets [464, 465, 561, 562]
+  trial SideMap=52fda50 BookOrders=52fd780 user_states=59d9420 unequal offsets [464, 465]
+  raw 934/1007 fad18921ce949707340b9a9018c7fa198bf85ac6a7d31708ee0cad0e46472dc0 placed bcff16f775803f2ffe431c6723d8d2f65bb05075cb93e064fc61883be4486dc4
+  RELA 9a/2/SideMap/91b3d1 aa/4/SideMap/52fda50 112/4/oid/52815d0 183/4/CloidTracker/4d7da70 19b/2/bod/937c63 1a8/4/write_str/57cf5d0 1c0/2/BookOrders/937fd4 1d0/4/BookOrders/52fc910 1e8/2/asset/937c66 1f5/4/write_str/57cf5d0 211/4/write_uint/57cfd20 231/4/user_states/59d9420 249/4/last_trade_px/59d8160 261/4/total_sz/59d8dc0 2e9/4/do_reserve_and_handle/5963a10 30d/4/do_reserve_and_handle/5963a10 337/4/do_reserve_and_handle/5963a10 35f/4/do_reserve_and_handle/5963a10 383/4/do_reserve_and_handle/5963a10 3ae/4/do_reserve_and_handle/5963a10 3db/4/do_reserve_and_handle/5963a10
+  FDE 0xfb4c88 48000000b4dd300000f79504ef03000000410e10420e18420e20420e28420e30410e38440e5083078c068d058e048f0386020379020e38410e30420e28420e20420e18420e10410e08410e50
+0x5914a90..0x5914e7f _ZN72_$LT$orderbook_rmp_wave3..Book$u20$as$u20$serde_core..ser..Serialize$GT$9serialize17hcbd288db3b638186E
+  trial SideMap=52fc790 BookOrders=52fc910 user_states=59d84f0 unequal offsets [464, 465]
+  trial SideMap=52fc790 BookOrders=52fc910 user_states=59d9420 unequal offsets [464, 465, 561, 562]
+  trial SideMap=52fc790 BookOrders=52fd780 user_states=59d84f0 unequal offsets []
+  trial SideMap=52fc790 BookOrders=52fd780 user_states=59d9420 unequal offsets [561, 562]
+  trial SideMap=52fda50 BookOrders=52fc910 user_states=59d84f0 unequal offsets [170, 171, 464, 465]
+  trial SideMap=52fda50 BookOrders=52fc910 user_states=59d9420 unequal offsets [170, 171, 464, 465, 561, 562]
+  trial SideMap=52fda50 BookOrders=52fd780 user_states=59d84f0 unequal offsets [170, 171]
+  trial SideMap=52fda50 BookOrders=52fd780 user_states=59d9420 unequal offsets [170, 171, 561, 562]
+  raw 934/1007 fad18921ce949707340b9a9018c7fa198bf85ac6a7d31708ee0cad0e46472dc0 placed a4ec2b981fc18eba9c55b516afe13ef953ecf7c7bb770a0581ce8d4dd0df37e5
+  RELA 9a/2/SideMap/91b3d1 aa/4/SideMap/52fc790 112/4/oid/52815d0 183/4/CloidTracker/4d7da70 19b/2/bod/937c63 1a8/4/write_str/57cf5d0 1c0/2/BookOrders/937fd4 1d0/4/BookOrders/52fd780 1e8/2/asset/937c66 1f5/4/write_str/57cf5d0 211/4/write_uint/57cfd20 231/4/user_states/59d84f0 249/4/last_trade_px/59d8160 261/4/total_sz/59d8dc0 2e9/4/do_reserve_and_handle/5963a10 30d/4/do_reserve_and_handle/5963a10 337/4/do_reserve_and_handle/5963a10 35f/4/do_reserve_and_handle/5963a10 383/4/do_reserve_and_handle/5963a10 3ae/4/do_reserve_and_handle/5963a10 3db/4/do_reserve_and_handle/5963a10
+  FDE 0xfb4d10 480000003cde300078fd9504ef03000000410e10420e18420e20420e28420e30410e38440e5083078c068d058e048f0386020379020e38410e30420e28420e20420e18420e10410e08410e50
+0x59d84f0..0x59d868c _ZN93_$LT$rmp_serde..encode..Compound$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..SerializeStruct$GT$15serialize_field17h4a27e78e0ddd4bc8E
+  trial users=52c8c80 unequal offsets []
+  trial users=52de6d0 unequal offsets [283, 284, 285]
+  raw 400/412 beb96ae78b7decc5526e7fa436a9515b518fa5904b84eb240d2e2f2786e1976f placed 2c0758b623913176b2b7f10e45c9511c3a3ce05018917c85923f6b099e9ba74c
+  RELA 11b/4/users/52c8c80 149/4/do_reserve_and_handle/5963a10 182/4/do_reserve_and_handle/5963a10
+  FDE 0xfbcd58 30000000845e310090b7a1049c01000000420e10420e18410e20440e7083048e038f02031a010e20410e18420e10420e08410e70
+0x59d9420..0x59d95bc _ZN93_$LT$rmp_serde..encode..Compound$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..SerializeStruct$GT$15serialize_field17h4a27e78e0ddd4bc8E
+  trial users=52c8c80 unequal offsets [283, 284, 285]
+  trial users=52de6d0 unequal offsets []
+  raw 400/412 beb96ae78b7decc5526e7fa436a9515b518fa5904b84eb240d2e2f2786e1976f placed 14c63c28c5946c2cc2af994895812188974ff310e07a101b32857aa02fff16ad
+  RELA 11b/4/users/52de6d0 149/4/do_reserve_and_handle/5963a10 182/4/do_reserve_and_handle/5963a10
+  FDE 0xfbd118 300000004462310000c3a1049c01000000420e10420e18410e20440e7083048e038f02031a010e20410e18420e10420e08410e70
+0x59d8160..0x59d8262 _ZN93_$LT$rmp_serde..encode..Compound$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..SerializeStruct$GT$15serialize_field17h73b85de01082c13fE
+  trial unequal offsets []
+  raw 246/258 eaa21a0d61ff5e275a3882868357f02139d5972c47af807ff7e05f2731a17572 placed 6b13eb4a3f13b275527d7801ea5d4aeb829a6489a939f99668ac24b254f65eab
+  RELA 6d/4/write_uint/57cfd20 b8/4/do_reserve_and_handle/5963a10 eb/4/do_reserve_and_handle/5963a10
+  FDE 0xfbcc70 300000009c5d3100e8b4a1040201000000420e10420e18410e20440e3083048e038f02028c0e20410e18420e10420e08410e3000
+0x59d8dc0..0x59d8eb3 _ZN93_$LT$rmp_serde..encode..Compound$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..SerializeStruct$GT$15serialize_field17h646de5f26484983aE
+  trial unequal offsets []
+  raw 231/243 45883352162058b141558883c395fd7e60076394ad096c95d49717ff810a1a8a placed 0439ed7b16f00ce2e15fdca73f421e0a910f6be213515edeebfd1257028d3c3d
+  RELA 5e/4/write_uint/57cfd20 a9/4/do_reserve_and_handle/5963a10 dc/4/do_reserve_and_handle/5963a10
+  FDE 0xfbcf50 300000007c60310068bea104f300000000420e10420e18410e20440e3083048e038f02027d0e20410e18420e10420e08410e3000
+0x591d300..0x591d5a0 _ZN19orderbook_rmp_wave34slab1_92_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$orderbook_rmp_wave3..slab..SlabWire$GT$9serialize17he0d5a598bd93ece6E
+  trial collect_seq=5272f00 unequal offsets [137, 138, 139]
+  trial collect_seq=528afd0 unequal offsets []
+  raw 639/672 25623872d3c06de638b345ccd521611b3a0dfcd87f3175054437943f41ebbbe2 placed 6aae32da2fefa08edc9dfb1025b2a88bc4d2ae82091887d323f36dd8d4c45010
+  RELA 89/4/collect_seq/528afd0 e1/4/write_uint/57cfd20 134/4/write_uint/57cfd20 193/4/do_reserve_and_handle/5963a10 1b4/4/do_reserve_and_handle/5963a10 1df/4/do_reserve_and_handle/5963a10 207/4/do_reserve_and_handle/5963a10 234/4/do_reserve_and_handle/5963a10 25f/4/do_reserve_and_handle/5963a10 28c/4/do_reserve_and_handle/5963a10
+  FDE 0xfb52bc 48000000e8e330003c809604a002000000410e10420e18420e20420e28420e30410e38440e5083078c068d058e048f0386020366010e38410e30420e28420e20420e18420e10410e08410e50
+0x591d5a0..0x591d840 _ZN19orderbook_rmp_wave34slab1_92_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$orderbook_rmp_wave3..slab..SlabWire$GT$9serialize17he0d5a598bd93ece6E
+  trial collect_seq=5272f00 unequal offsets []
+  trial collect_seq=528afd0 unequal offsets [137, 138, 139]
+  raw 639/672 25623872d3c06de638b345ccd521611b3a0dfcd87f3175054437943f41ebbbe2 placed ffe19f6a47df424d0d36bc7b91765d58c2e1a04726b5d0b1e8e5728fec364bbb
+  RELA 89/4/collect_seq/5272f00 e1/4/write_uint/57cfd20 134/4/write_uint/57cfd20 193/4/do_reserve_and_handle/5963a10 1b4/4/do_reserve_and_handle/5963a10 1df/4/do_reserve_and_handle/5963a10 207/4/do_reserve_and_handle/5963a10 234/4/do_reserve_and_handle/5963a10 25f/4/do_reserve_and_handle/5963a10 28c/4/do_reserve_and_handle/5963a10
+  FDE 0xfb5308 4800000034e4300090829604a002000000410e10420e18420e20420e28420e30410e38440e5083078c068d058e048f0386020366010e38410e30420e28420e20420e18420e10410e08410e50
+path 0x52f2950 -> 0x5914e80 -> 0x52f3190 -> 0x591d840 -> 0x52e5a50 -> 0x591df70
+path 0x52f2950 -> 0x5914390 -> 0x52fc910 -> 0x591d300 -> 0x528afd0 -> 0x591df70
+path 0x52f6b40 -> 0x5913e10 -> 0x52f3b30 -> 0x591d180 -> 0x5298230 -> 0x591dd40
+path 0x52f6b40 -> 0x5914a90 -> 0x52fd780 -> 0x591d5a0 -> 0x5272f00 -> 0x591dd40
+shared CIE 0xca6ed8 1400000000000000017a5200017810011b0c070890010000
+16 FDEs, raw 7024/7587, 152 RELAs, placed 7587/7587, frames 1016+24, 36 wrong trials, 284 controls rejected, SHA256 3f679bd27cf0917b3ed71183d5be5c01565d404e1e995eb3ba8dac88a1a1e871

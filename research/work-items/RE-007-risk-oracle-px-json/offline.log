@@ -1,0 +1,39 @@
+RE-007 #3916 Linux x86-64 node #115
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+Python 3.12.3
+pyelftools 0.33
+GNU readelf (GNU Binutils for Ubuntu) 2.42
+bash "$p/build.sh" work/ora10a
+
+running 3 tests
+...
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+bash "$p/build.sh" work/ora10b
+
+running 3 tests
+...
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+python3 -B "$p/check.py" work/ora10a work/ora10b --write
+node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+work/ora10a _RINvXs5_NtCsjwhbb6UQSuB_10serde_json2deQINtB6_12DeserializerNtNtB8_4read7StrReadENtNtCsaZyH9wFRDUO_10serde_core2de12Deserializer18deserialize_structNtNvXNvNtNtCs7yPbD5FxJnN_19json_struct_readers7structs10at_40be8a01__NtB2t_8OraclePxNtB1j_11Deserialize11deserialize9___VisitorEB2x_ 2504 d482a40c2eea1e05a0ac58fbdf99aa2b5fbd72f0735a9a23b5654db1eb0ccd29 Px 1549 628086acbee7aff32bfb7029ca56ad1074037d9a565df1d16fd173b5024ee9ef
+work/ora10b _RINvXs5_NtCsjwhbb6UQSuB_10serde_json2deQINtB6_12DeserializerNtNtB8_4read7StrReadENtNtCsaZyH9wFRDUO_10serde_core2de12Deserializer18deserialize_structNtNvXNvNtNtCs7yPbD5FxJnN_19json_struct_readers7structs10at_40be8a01__NtB2t_8OraclePxNtB1j_11Deserialize11deserialize9___VisitorEB2x_ 2504 d482a40c2eea1e05a0ac58fbdf99aa2b5fbd72f0735a9a23b5654db1eb0ccd29 Px 1549 628086acbee7aff32bfb7029ca56ad1074037d9a565df1d16fd173b5024ee9ef
+0x3fd3dc7 e8d4aa0e00 -> 0x40be8a0
+0x3fd3e1b e880aa0e00 -> 0x40be8a0
+0x3fd3e6f e82caa0e00 -> 0x40be8a0
+relative CFI [['LOC', 'CFA', 'rbx', 'rbp', 'r12', 'r13', 'r14', 'r15', 'ra'], [0, 'rsp+8', 'u', 'u', 'u', 'u', 'u', 'u', 'c-8'], [1, 'rsp+16', 'u', 'u', 'u', 'u', 'u', 'u', 'c-8'], [3, 'rsp+24', 'u', 'u', 'u', 'u', 'u', 'u', 'c-8'], [5, 'rsp+32', 'u', 'u', 'u', 'u', 'u', 'u', 'c-8'], [7, 'rsp+40', 'u', 'u', 'u', 'u', 'u', 'u', 'c-8'], [9, 'rsp+48', 'u', 'u', 'u', 'u', 'u', 'u', 'c-8'], [10, 'rsp+56', 'u', 'u', 'u', 'u', 'u', 'u', 'c-8'], [14, 'rsp+160', 'c-56', 'c-16', 'c-48', 'c-40', 'c-32', 'c-24', 'c-8'], [592, 'rsp+56', 'c-56', 'c-16', 'c-48', 'c-40', 'c-32', 'c-24', 'c-8'], [593, 'rsp+48', 'c-56', 'c-16', 'c-48', 'c-40', 'c-32', 'c-24', 'c-8'], [595, 'rsp+40', 'c-56', 'c-16', 'c-48', 'c-40', 'c-32', 'c-24', 'c-8'], [597, 'rsp+32', 'c-56', 'c-16', 'c-48', 'c-40', 'c-32', 'c-24', 'c-8'], [599, 'rsp+24', 'c-56', 'c-16', 'c-48', 'c-40', 'c-32', 'c-24', 'c-8'], [601, 'rsp+16', 'c-56', 'c-16', 'c-48', 'c-40', 'c-32', 'c-24', 'c-8'], [602, 'rsp+8', 'c-56', 'c-16', 'c-48', 'c-40', 'c-32', 'c-24', 'c-8'], [603, 'rsp+160', 'c-56', 'c-16', 'c-48', 'c-40', 'c-32', 'c-24', 'c-8']]
+consistent roles including vtable entries 23
+rejected 2504 single-bit changes and 3 bad boundaries
+0x40be8a0 2229 / 2504 raw; 2224 outside 70 RELA
+Px mismatch 1549 vs 1638
+2116b837fe8d4ec772f292d9bccd98f3ada62bd151b1228eacdc792e036d6517 records.json
+d482a40c2eea1e05a0ac58fbdf99aa2b5fbd72f0735a9a23b5654db1eb0ccd29 bodies.bin
+628086acbee7aff32bfb7029ca56ad1074037d9a565df1d16fd173b5024ee9ef price.bin

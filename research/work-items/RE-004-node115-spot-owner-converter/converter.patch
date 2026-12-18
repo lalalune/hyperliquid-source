@@ -1,0 +1,47 @@
+--- a/probe.rs
++++ b/probe.rs
+@@ -19 +19 @@
+-#[inline(never)]
++#[inline]
+@@ -38 +38 @@
+-struct Order {
++pub struct Order {
+@@ -82,4 +82,8 @@
+-fn convert(book: &Book, owner: Address) -> Option<impl Iterator<Item = &Order>> {
+-    let user = match &book.by_owner {
+-        Owners::Tree(rows) => rows.get(&owner)?,
+-        Owners::Ring(rows) => &rows.get(search(rows, &owner).ok()?)?.1,
++#[no_mangle]
++pub fn convert(book: &Book, owner: Address) -> Option<impl Iterator<Item = &Order>> {
++    let selected = match &book.by_owner {
++        Owners::Tree(rows) => rows.get(&owner),
++        Owners::Ring(rows) => search(rows, &owner)
++            .ok()
++            .and_then(|i| rows.get(i))
++            .map(|row| &row.1),
+@@ -87,10 +91,10 @@
+-    let slab = &book.slab;
+-    let ids: BTreeSet<u64> = user
+-        .slots
+-        .iter()
+-        .filter_map(move |&slot| {
+-            let order = slab.get(slot)?;
+-            (order.state != 2 && order.reduce != 1).then_some(order.id)
+-        })
+-        .collect();
+-    Some(
++    selected.map(|user| {
++        let slab = &book.slab;
++        let ids: BTreeSet<u64> = user
++            .slots
++            .iter()
++            .filter_map(move |&slot| {
++                let order = slab.get(slot)?;
++                (order.state != 2 && order.reduce != 1).then_some(order.id)
++            })
++            .collect();
+@@ -98,2 +102,2 @@
+-            .filter_map(move |id| lookup(book, owner, id)),
+-    )
++            .filter_map(move |id| lookup(book, owner, id))
++    })

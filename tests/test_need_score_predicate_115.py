@@ -164,7 +164,7 @@ def test_missing_score_after_admitted_index_raises():
         raise AssertionError("expected missing score array guard")
 
 
-def test_fields_must_be_exact_integers():
+def test_fields_reject_bool_and_non_integers():
     # Need qwords, the flag byte and the count dword are raw integer
     # fields: bool must not alias 1/0, and float/string/None must be
     # refused with ValueError, not crash in a mask or alias a value.
@@ -176,14 +176,14 @@ def test_fields_must_be_exact_integers():
             except ValueError:
                 pass
             else:
-                raise AssertionError("non-exact need field accepted: %r" % (args,))
+                raise AssertionError("non-integer need field accepted: %r" % (args,))
         for gate_obj in ({"flag": bad, "count": 5}, {"flag": 0, "count": bad}):
             try:
                 level_gate(gate_obj)
             except ValueError:
                 pass
             else:
-                raise AssertionError("non-exact gate field accepted: %r" % (gate_obj,))
+                raise AssertionError("non-integer gate field accepted: %r" % (gate_obj,))
     for bad in (True, False, "1", None):
         try:
             predicate(obj(flag=1, scores=[bad]))
@@ -196,43 +196,91 @@ def test_fields_must_be_exact_integers():
     assert need_sum((1 << 64) + 16, 0, 0) == 1
     assert level_gate({"flag": 0x101}) == 0
     assert predicate(obj(flag=1, scores=[1])) == 1
-    # Int/float subclasses are not exact fields either: they
-    # compute/compare through their own dunders, so a face-0
-    # need field or score could alias a nonzero sum / >= 1.0.
+
+
+def test_numeric_subclasses_use_face_values():
+    class NamedInt(int):
+        pass
+
+    class NamedFloat(float):
+        pass
+
+    # Transparent subclasses retain the original accepted model domain.
+    assert need_sum(NamedInt(48), NamedInt(0), NamedInt(0)) == 3
+    assert need_sum(NamedInt((1 << 64) + 16), 0, 0) == 1
+    assert level_gate({"flag": NamedInt(0x100), "count": NamedInt(5)}) == 3
+    assert level_gate({"flag": 0, "count": NamedInt(-(1 << 31))}) == 2147483646
+    for score, want in ((NamedInt(0), 0), (NamedInt(1), 1),
+                        (NamedFloat(0.5), 0), (NamedFloat(1.0), 1),
+                        (NamedFloat("nan"), 0)):
+        assert predicate(obj(flag=1, scores=[score])) == want
+
     class EvilInt(int):
         def __sub__(self, other):
             return 16
 
+        def __rsub__(self, other):
+            return 16
+
+        def __radd__(self, other):
+            return 16
+
         def __and__(self, other):
-            return 0
+            return 1
+
+        def __ge__(self, other):
+            return int(self) == 0
+
+        def __float__(self):
+            return 99.0
 
     class EvilFloat(float):
         def __ge__(self, other):
-            return True
+            return float(self) == 0.0
 
-    for args in ((EvilInt(0), 0, 0), (0, EvilInt(0), 0),
-                 (0, 0, EvilInt(0))):
-        try:
-            need_sum(*args)
-        except ValueError:
-            pass
-        else:
-            raise AssertionError("int-subclass need field accepted")
-    for gate_obj in ({"flag": EvilInt(0), "count": 5},
-                     {"flag": 0, "count": EvilInt(5)}):
-        try:
-            level_gate(gate_obj)
-        except ValueError:
-            pass
-        else:
-            raise AssertionError("int-subclass gate field accepted")
-    for bad_score in (EvilInt(0), EvilFloat(0.0)):
-        try:
-            predicate(obj(flag=1, scores=[bad_score]))
-        except ValueError:
-            pass
-        else:
-            raise AssertionError("subclass score accepted")
+    # Every overridden operation is bypassed in favor of the face value.
+    assert need_sum(EvilInt(0), 0, 0) == 0
+    assert need_sum(0, EvilInt(0), 0) == 0
+    assert need_sum(0, 0, EvilInt(0)) == 0
+    assert need_sum(EvilInt((1 << 64) + 16), 0, 0) == 1
+    assert level_gate({"flag": EvilInt(0), "count": 5}) == 3
+    assert level_gate({"flag": 0, "count": EvilInt(5)}) == 3
+    for score, want in ((EvilInt(0), 0), (EvilInt(1), 1),
+                        (EvilFloat(0.0), 0), (EvilFloat(1.0), 1)):
+        assert predicate(obj(flag=1, scores=[score])) == want
+
+    # Early returns retain their lazy-field behavior.
+    needs = [(16, 0, 0), (EvilInt(0), 0, 0)] + [(0, 0, 0)] * 3
+    assert predicate(obj(needs=needs)) == 1
+    assert predicate(obj(flag=1, count=EvilInt(5), scores=[0.5])) == 0
+
+    # NamedFloat is the always-run alternate when NumPy is unavailable.
+    try:
+        import numpy as np
+    except ImportError:
+        np = None
+    if np is None:
+        print("SKIP: numpy.float64 high/low/NaN controls (NumPy unavailable)")
+    else:
+        for score, want in ((np.float64(0.5), 0), (np.float64(1.0), 1),
+                            (np.float64("nan"), 0)):
+            assert predicate(obj(flag=1, scores=[score])) == want
+        for bad in (np.int64(1), np.float32(1), np.bool_(True)):
+            try:
+                predicate(obj(flag=1, scores=[bad]))
+            except ValueError:
+                pass
+            else:
+                raise AssertionError("unsupported NumPy score accepted: %r" % (bad,))
+
+
+def test_score_infinity_and_adjacent_threshold():
+    below = math.nextafter(1.0, 0.0)
+    above = math.nextafter(1.0, math.inf)
+    for score, want in ((below, 0), (1.0, 1), (above, 1),
+                        (float("inf"), 1), (float("-inf"), 0), (-0.0, 0),
+                        (1 << 1024, 1)):
+        assert predicate(obj(flag=1, scores=[score])) == want
 
 
 def test_packet_files_present():

@@ -51,6 +51,18 @@ class PayloadLinks(unittest.TestCase):
                 self.assertEqual(old[i], live[i])
             self.assertTrue(changed)
 
+    def test_peer_ordinals_and_live_records(self):
+        live = json.loads((data.ALT/'comparison.json').read_bytes())['records']
+        by_start = {r['start']: (i, r) for i, r in enumerate(live)}
+        prior = links.historical_indices(live)
+        self.assertEqual(len(prior), 4114)
+        self.assertEqual(sum(by_start[a][0] != prior[a] for a in self.pool), 399)
+        for a, row in self.pool.items():
+            self.assertEqual(row['index'], prior[a])
+            self.assertEqual(by_start[a][1], {k: row[k] for k in by_start[a][1]})
+        with self.assertRaisesRegex(ValueError, 'historical addresses'):
+            links.historical_indices(live[1:])
+
     def test_replay_and_extents(self):
         for name, text in data.render(self.report, self.archive, self.log).items():
             self.assertEqual((HERE/name).read_bytes(), text.encode(), name)

@@ -105,3 +105,42 @@ cargo +1.95.0 test --offline --locked --manifest-path src/node115-alt-trading-ac
 [Offline output](offline.log) includes the compiler and source pins,
 full object symbols and hashes, target ranges, raw and unmasked difference
 offsets, negative controls, and the focused Python and Rust test results.
+
+## Evidence
+
+- Change types: non-ui
+- Test results: [New run](binding.log) on `a8951b7625ba6c5976a5f102ab383c0ffb22c8b7` plus this change. Both four-unit builds distinguish the two calls. The tests reject exchanged collections, changed types, duplicated layouts and a changed masked operand.
+- Proof of change: [Compiler symbols and comparisons](binding.json), [unmodified section](payload.hex), [branch and object checks](check.py) and [registration tests](../../../tests/test_action_wire_cancel_binding_115.py).
+- Runtime logs: [Offline build and target replay](binding.log). The captured node was only read. The previous observations and failures in [the earlier run](offline.log) remain available.
+
+### Restoring the cancellation attribution
+
+The newer RE-010 record after `442b0aef64` identified `0x46c9950` as
+`CancelAction`. Its recorded generic symbol drops the suffix that distinguishes
+the collection writers. Following the full names in both new objects
+again identifies the cloid collection. A match on the outer payload alone
+cannot resolve this collision. The registration now uses the
+`CancelByCloidAction` object with its full +176 destination and preserves
+the superseded candidate. Its 499/533 raw and 497/497 fixed-byte counts
+are unchanged. Neither the separate 548-byte `Cancel` payload nor the
+935-byte callees receive any additional credit. Complete item rebuilds
+and full-component identity remain open.
+
+The current-source replay needs only the wide binary of the existing
+harness. Run the following commands from the repository root with fresh
+target directories to regenerate the two registration files.
+
+```sh
+N=research/work-items/RE-005-i3912-cancel-by-cloid-writer
+P=research/work-items/RE-010-alt-action-serializers
+out=work/cancel-115
+for feature in inline-maps separate-unit; do
+    CARGO_TARGET_DIR="$out/units-4-$feature" CARGO_BUILD_JOBS=2 \
+        CARGO_PROFILE_RELEASE_CODEGEN_UNITS=4 RUSTFLAGS="-C save-temps" \
+        cargo +1.95.0 build --release --offline --locked --manifest-path "$P/harness/Cargo.toml" \
+        --features "$feature" --bin wide --target x86_64-unknown-linux-gnu
+done
+python3 -B "$N/check.py" --bind "$out/units-4-inline-maps" "$out/units-4-separate-unit"
+python3 -B -m unittest -v tests/test_action_wire_cancel_binding_115.py
+(cd "$N" && sha256sum -c MANIFEST.sha256)
+```

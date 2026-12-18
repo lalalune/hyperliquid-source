@@ -15,7 +15,7 @@ Key struct-layout insight:
 
 ### Verified Yield
 
-- **Total matched windows**: **190** complete `.eh_frame` `.text` FDEs (**`87,914 B`**, **100.00% relocation-qualified** via `tools/byte_progress.compare` with 0 relaxations, 0 overlaps internally, with `research/byte-windows.json`, or with any committed sibling packet)
+- **Total matched windows**: **190** complete `.eh_frame` `.text` FDEs (**`87,914 B`**, **100.00% relocation-qualified** via `tools/byte_progress.compare` with 0 relaxations and 0 overlaps internally; exact uncredited vote replays require complete canonical lineage; the registry-crossing case is pinned below)
 - **Active matched families**: **68 / 68** verified Hyperliquid first-party struct families (0 third-party `alloy`/`revm`/`reth` structs, 0 `core`/`alloc`/`std`, 0 `drop_in_place`)
 - **Anchor mode**: **100% `rodata`** (`190w / 87,914 B` direct PC32 `.rodata` field-name authentication)
 - **Matched across 16 first-party components**:
@@ -46,7 +46,20 @@ Key struct-layout insight:
 2. Harness-only CGUs (`hl_node115_serialize_wave2_census-*.rcgu.o`, excluding `.rcgu.o.rcgu.o`) and harness-only `serde_core::ser::Serialize::serialize` symbols (`SerStructFam*`); zero `core::`/`alloc::`/`std::`/third-party attribution and zero `drop_in_place`.
 3. Complete `.eh_frame` `.text` FDE boundaries, `size >= 24`, `relocation_bytes * 2 <= size`, `unmasked >= 12`, and `100.00%` relocation-qualified via `tools/byte_progress.compare` (0 relaxations).
 4. Exact `.rodata` field-name anchor authentication (`>= min(expected_count, 2)` distinct expected field strings per FDE).
-5. Zero overlaps across `start`/`end` and `start_va`/`end_va` against `research/byte-windows.json` and all committed sibling packets (including Slice 26 `RE-001-node115-first-party-serialize-census`).
+5. Generation rejects overlaps across `start`/`end` and `start_va`/`end_va` against `research/byte-windows.json` and all committed sibling packets (including Slice 26 `RE-001-node115-first-party-serialize-census`). Committed verification recognizes only exact, uncredited replays with complete canonical lineage; arbitrary or corrupted overlaps remain fatal. The registry-crossing case is pinned below.
+
+## Vote record replay at 0x23ccbc0
+
+Record 6 and VoteGlobalAction packet record 5 contain the same 334-byte unlinked
+body at `0x23ccbc0..0x23ccd0e`, at source offsets 2375 and 1888 respectively.
+This is repeated evidence, not a second registration.
+
+The verifier accepts it only when the exact packet, record, span, source and
+target hashes and sole registry owner agree. The selected owner remains
+`node115-fp-ser2-risk-23ccbc0`, with RE-007 comparison evidence and this census
+record retained as `prior_candidate`. No byte or component credit is added, and
+the generation step still rejects the occupied range. Corruption controls are
+in `tests/test_p12_vote_action_pretty_json_115.py`.
 
 ## Verification
 

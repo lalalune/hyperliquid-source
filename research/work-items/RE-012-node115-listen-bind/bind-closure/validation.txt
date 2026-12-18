@@ -77,4 +77,15 @@ REPOSITORY CHECKS ON THIS BRANCH
   src/node115-risk-outcome-rmp to the risk component implementation_paths
   (67 -> 68). No listener/candidate path was added. All generated outputs from
   that diagnostic regeneration were restored; they are not part of this branch.
-- git diff --check: PASS.
+- The original `git diff --check: PASS` record was inaccurate for merged PR
+  #11567. Replaying `git diff --check
+  7493294e19c6732f28c2fdeb45b2ab0f737cf058^1
+  7493294e19c6732f28c2fdeb45b2ab0f737cf058` exited 2 for one trailing space
+  at `candidate/tokio-bind-addr.patch` line 6.
+
+EVIDENCE-AUTHENTICATION FOLLOW-UP
+- Removed only that trailing space. `git diff --check
+  83f227594c80b7072f3a278b491081363d602203` on the corrected packet: PASS.
+- This is only the corrected diff-authentication result. The native
+  relocation-qualified negative above is unchanged; no Tokio rebuild or native
+  comparison was run for this follow-up.

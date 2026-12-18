@@ -1,0 +1,98 @@
+--- a/src/lib.rs
++++ b/src/lib.rs
+@@ -83,10 +83,13 @@
+ fn name(id: u64) -> Vec<u8> {
+     if id == 0 {
+         lit::purr().to_owned().into_bytes()
+-    } else if id < 100_000_000 {
+-        format!("{}{}", '@', id).into_bytes()
+     } else {
+-        format!("{}{}", '#', id - 100_000_000).into_bytes()
++        let text = if id < 100_000_000 {
++            std::fmt::format(format_args!("{}{}", '@', id))
++        } else {
++            std::fmt::format(format_args!("{}{}", '#', id - 100_000_000))
++        };
++        text.into_bytes()
+     }
+ }
+ const POW: [f64; 256] = {
+@@ -98,6 +101,14 @@
+     }
+     p
+ };
++mod sizes {
++    pub static SIZE_DIVISORS: [f64; 256] = super::POW;
++}
++use sizes::SIZE_DIVISORS;
++mod prices {
++    pub static PRICE_DIVISORS: [f64; 256] = super::POW;
++}
++use prices::PRICE_DIVISORS;
+ fn token(m: &Meta, index: usize) -> &[u8; 344] {
+     m.tokens.get(index).unwrap()
+ }
+@@ -106,15 +117,15 @@
+         0.
+     } else {
+         let exp = token(m, m.pairs[index][0])[72];
+-        n as f64 / POW[exp as usize]
++        n as f64 / SIZE_DIVISORS[exp as usize]
+     }
+ }
+ fn price(m: &Meta, index: usize, n: u64) -> f64 {
+     let pair = &m.pairs[index];
+     let exp = token(m, pair[1])[73] - token(m, pair[0])[72];
+-    n as f64 / POW[exp as usize]
++    n as f64 / PRICE_DIVISORS[exp as usize]
+ }
+-fn minutes(t: f64) -> u64 {
++fn millis(t: f64) -> u64 {
+     let ms = (t * 1000.).round();
+     let max = u64::MAX as f64;
+     let val = if !ms.is_finite() {
+@@ -124,7 +135,7 @@
+     } else {
+         ms
+     };
+-    val as u64 / 60000
++    val as u64
+ }
+ #[no_mangle]
+ pub fn trigger(s: &Trigger, m: &Meta) -> View {
+@@ -152,7 +163,7 @@
+         size: amount(m, pair, lots),
+         done: 0.,
+         usd: 0.,
+-        minutes: minutes(seconds),
++        minutes: millis(seconds) / 60_000,
+         reduce,
+         random,
+         time,
+@@ -180,19 +191,23 @@
+         ..
+     } = *s;
+     let key = key(m, pair);
++    let ms;
+     View {
+         key,
+         user,
+         side,
+         size: amount(m, pair, lots),
+         done: amount(m, pair, executed),
+-        usd: notional as f64 / 1e8,
+-        minutes: minutes(seconds),
+         reduce,
+         random,
+         time,
+         trigger: None,
+-        limit: (limit != 0).then(|| price(m, pair, limit)),
++        limit: {
++            ms = millis(seconds);
++            (limit != 0).then(|| price(m, pair, limit))
++        },
++        usd: notional as f64 / 1e8,
++        minutes: ms / 60_000,
+     }
+ }
+ pub mod lit {

@@ -19,9 +19,10 @@ Strict adversarial admission gates (all enforced by --verify):
      admitted FDE: PC32 relocations inside the matched node #115 FDE must directly resolve to
      exact expected UTF-8 variant/field strings in `.rodata` (either directly or via a
      `.data.rel.ro` `R_X86_64_RELATIVE` string-slice/pointer table).
-  5. Zero overlap across BOTH `start`/`end` AND `start_va`/`end_va` against
-     `research/byte-windows.json` (except exact already-folded `node115-fp-ser-*` windows)
-     and ALL committed sibling packets under `research/work-items/`.
+  5. Generation rejects overlap across BOTH `start`/`end` AND `start_va`/`end_va`
+     against `research/byte-windows.json` (except exact already-folded `node115-fp-ser-*`
+     windows) and ALL committed sibling packets. Committed verification separately
+     authenticates exact, uncredited VoteGlobalAction replays and their sole owners.
 
 Usage (repository root):
   Generate:
@@ -56,6 +57,17 @@ sys.path.insert(0, str(ROOT / "tools"))
 from byte_progress import compare  # noqa: E402
 from elf_index import sections  # noqa: E402
 from fde_extents import fde_extents  # noqa: E402
+
+_VOTE_REPLAY_SPEC = importlib.util.spec_from_file_location(
+    "fp_serialize_vote_replay",
+    ROOT / "research/work-items/RE-002-i3929-p12-vote-action-pretty-json/vote_replay.py",
+)
+vote_lineage = importlib.util.module_from_spec(_VOTE_REPLAY_SPEC)
+_VOTE_REPLAY_SPEC.loader.exec_module(vote_lineage)
+
+
+def same_vote_replay(rec, interval, src, tgt):
+    return vote_lineage.same_registered_replay(HERE, rec, interval, src, tgt)
 
 
 def _load_object_functions():
@@ -518,11 +530,6 @@ def verify_committed() -> dict:
         if fam["component"] != rec["component"]:
             raise AssertionError(f"component mismatch at 0x{start:x}")
         expected_strings = fam["variants"] if rec["family_kind"] == "enum" else fam["fields"]
-        for a, b, label in external:
-            if start < b and a < end:
-                raise AssertionError(
-                    f"overlap at 0x{start:x}..0x{end:x} against {label} (0x{a:x}..0x{b:x})"
-                )
         src = bodies[rec["source_offset"] : rec["source_offset"] + n]
         if sha(src) != rec["source_body_sha256"]:
             raise AssertionError(f"source sha mismatch at 0x{start:x}")
@@ -530,6 +537,13 @@ def verify_committed() -> dict:
         tgt = data[off : off + n]
         if sha(tgt) != rec["target_body_sha256"]:
             raise AssertionError(f"target sha mismatch at 0x{start:x}")
+        for a, b, label in external:
+            if start < b and a < end:
+                if same_vote_replay(rec, (a, b, label), src, tgt):
+                    continue
+                raise AssertionError(
+                    f"overlap at 0x{start:x}..0x{end:x} against {label} (0x{a:x}..0x{b:x})"
+                )
         cmp = compare(src, tgt, rec["relocations"])
         if not cmp["relocation_qualified"] or cmp["raw_equal"] != rec["raw_equal"]:
             raise AssertionError(f"compare failed at 0x{start:x}")

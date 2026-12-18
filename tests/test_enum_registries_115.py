@@ -141,3 +141,21 @@ def test_excerpt_comparison_retains_instruction_bytes_and_operands():
     original = "10:\tf3 ab\trep stos %eax,%es:(%rdi)"
     assert normalize(original) != normalize(original.replace("f3 ab", "f3 aa"))
     assert normalize(original) != normalize(original.replace("%eax", "%rax"))
+
+
+def test_bool_and_float_spellings_refused():
+    for bad_type in (True, 13.0):
+        try:
+            parse(bad_type, "kZSTD")
+        except (ValueError, KeyError):
+            pass
+        else:
+            raise AssertionError(f"option_type {bad_type!r} aliased a type")
+    for bad_value in (True, 1.0):
+        try:
+            serialize(13, bad_value)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError(f"value {bad_value!r} aliased a byte")
+    assert serialize(13, 1) == "kSnappyCompression"

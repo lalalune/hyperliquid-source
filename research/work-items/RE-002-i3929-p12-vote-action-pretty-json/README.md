@@ -24,6 +24,27 @@ packet, from the RE-010-i3912-direct-action-serializers harness, with labels suc
 references agree, 3 differ. In the records here every checked string of those functions agrees, and the enum writer
 calls them as named variant writers (for example 0x2832520, variant JJ). They get no credit here.
 
+## First-party census replays
+
+Every accepted replay must have an exact body and span match plus one selected
+registry owner whose `prior_candidate` points back to the same census record.
+The following three spans also crossed registry-shard ownership, so they carry
+explicit owner/evidence pins in addition to that general lineage check.
+
+Records 120, 5 and 164 exactly repeat unlinked source bodies already measured by
+the first-party Serialize census, Wave 2 and Wave 3 respectively. Their spans are
+`0x269b490..0x269b61a`, `0x23ccbc0..0x23ccd0e` and
+`0x2898530..0x28987d5`. They remain observations in this packet, not additional
+registrations or comparison credit.
+
+The sole selected registry owners are `node115-fp-ser-risk-269b490`,
+`node115-fp-ser2-risk-23ccbc0` and `node115-fp-ser3-risk-2898530`, all using
+RE-007 comparison evidence and retaining the corresponding census record as
+`prior_candidate`. `vote_replay.py` binds each exception to the exact packet,
+record, span, source and target hashes and that single owner. Changed extents,
+bodies, packet labels, vote metadata or registry lineage fail closed. Generation
+in the census packets continues to reject every occupied range.
+
 ## What the code shows
 
 RE-010-alt-action-serializers writes this enum only inside the tagged Action enum. In #115 it is also written

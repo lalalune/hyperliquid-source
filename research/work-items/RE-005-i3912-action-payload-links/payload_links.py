@@ -80,18 +80,30 @@ def check_fields(row, body):
             need(call or load, 'GOT operand')
 
 
+def historical_indices(records):
+    """Undo only the address-set change from 442b0aef64 for the old report's ordinals."""
+    added = {0x2592e20, 0x25a94d0, 0x28926d0, 0x2893090, 0x3be3a60, 0x3be3f10, 0x464abb0,
+             0x464b1f0, 0x46ab040, 0x46ac260, 0x5070f00, 0x5092280, 0x51789b0, 0x5179660}
+    starts = sorted(({r['start'] for r in records} - added) | {0x45a7400})
+    need(sha(json.dumps(starts, separators=(',', ':')).encode()) ==
+         'a41bc07387712cdb3e37784a7d73a17485611d8e37e733e2b69f88816384f1cb', 'historical addresses')
+    return {a: i for i, a in enumerate(starts)}
+
+
 def inputs(image):
     edges = dispatch_edges(image)
-    archive = pinned(data.ALT/'bodies.bin', '2391bb7b9eaf26be7543799e85337cb519abb1c6ce4ef4c49b6483d6c79447ad')
-    source = json.loads(pinned(data.ALT/'comparison.json',
-                               '432935424e23146e3182512328a86e771a86baa78e613c1151caf5768ffe4ce5'))
+    archive = (data.ALT/'bodies.bin').read_bytes()[:693255]
+    need(sha(archive) == '2391bb7b9eaf26be7543799e85337cb519abb1c6ce4ef4c49b6483d6c79447ad',
+         'historical compiler archive')
+    source = json.loads((data.ALT/'comparison.json').read_bytes())
+    indices = historical_indices(source['records'])
     audit = json.loads(pinned(AUDIT/'table.json',
                               '9356d5bf1c041789e2ccab5c5ff61b919b87131f205bf35b54188f046c61c0bd'))
     need(audit['target_sha256'] == source['target_sha256'] == data.SHA, 'input target')
     excluded = {int(r['start'], 16) for r in audit['rows'] if r['verdict'] in audit['fail']}
     original = {row['start']: row for row in calls.audited_serializers()}
     pool, rust, raw = {}, {}, {}
-    for index, row in enumerate(source['records']):
+    for row in source['records']:
         start, end, pos = row['start'], row['end'], row['source_offset']
         if start not in edges or start in excluded or row['basis'] != 'literals' or original.get(start) != row:
             continue
@@ -102,13 +114,17 @@ def inputs(image):
             continue
         parents = {p for p, _, _ in edges[start]}
         need(start not in pool and len(parents) == 1 and image.exact_fde(start) == (start, end), 'direct extent')
-        pool[start] = dict(row, index=index, parent=parents.pop(), arms=matching)
+        pool[start] = dict(row, index=indices[start], parent=parents.pop(), arms=matching)
         body = archive[pos:pos+end-start]
         need(len(body) == end-start and sha(body) == row['source_body_sha256'], 'section hash')
         check_fields(row, body)
         rust[start] = body
         off = image.offset(start)
         raw[start] = image.blob[off:off+len(body)]
+    # Check all 475 original peer records including those outside starts.txt.
+    selected = [[indices[a], original[a]] for a in sorted(pool)]
+    need(sha(json.dumps(selected, separators=(',', ':'), sort_keys=True).encode()) ==
+         '8e19dcf7bed7dbba24e7bb24779286a19db837f9bd8aebdcc1b8e72641866d7a', 'historical peers')
     starts = [int(line, 16) for line in (HERE/'starts.txt').read_text().splitlines()]
     need(len(pool) == 475 and sorted(set(starts)) == starts and len(starts) == 328
          and set(starts) < pool.keys(), 'scope')

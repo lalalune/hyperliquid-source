@@ -4,6 +4,7 @@ import importlib.util
 import json
 from pathlib import Path
 import unittest
+from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[1]
 PACKET = ROOT / 'research/work-items/RE-002-i3929-p12-vote-action-pretty-json'
@@ -12,6 +13,9 @@ summary = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(summary)
 packet = summary.packet
 base = packet.base
+lineage_spec = importlib.util.spec_from_file_location('vote_action_replay_lineage', PACKET / 'vote_replay.py')
+lineage = importlib.util.module_from_spec(lineage_spec)
+lineage_spec.loader.exec_module(lineage)
 
 
 class VoteActionPrettyJson(unittest.TestCase):
@@ -55,6 +59,89 @@ class VoteActionPrettyJson(unittest.TestCase):
         for start, window in self.windows.items():
             self.assertEqual(window['dependency'], 'vendored-crates')
             self.assertEqual(window['component'] == 'action-wire', bool(parents[start] & packet.VOTE_ACTION))
+
+    def test_first_party_replays_keep_single_canonical_owner(self):
+        original_windows = lineage.registry_windows()
+        original_vote = lineage.load_vote()
+        for start, pin in lineage.REPLAYS.items():
+            end = pin['end']
+            size = end - start
+            packet_dir = ROOT / pin['packet']
+            census = json.loads((packet_dir / 'records.json').read_bytes())
+            rec = copy.deepcopy(census['records'][pin['census_record']])
+            bodies = (packet_dir / 'bodies.bin').read_bytes()
+            src = bodies[pin['census_offset']:pin['census_offset'] + size]
+            tgt = self.image.body(start)
+            interval = (start, end, lineage.RECORDS)
+            replay = lineage.same_registered_replay
+            with self.subTest(span=f'{start:x}..{end:x}', control='valid replay'):
+                self.assertTrue(replay(packet_dir, rec, interval, src, tgt))
+
+            bad_intervals = [
+                (start, end - 1, lineage.RECORDS),
+                (start, end + 1, lineage.RECORDS),
+                (start, end, 'unrelated/records.json'),
+                (start + 1, end, lineage.RECORDS),
+            ]
+            for bad in bad_intervals:
+                with self.subTest(span=f'{start:x}..{end:x}', control='interval', bad=bad):
+                    self.assertFalse(replay(packet_dir, rec, bad, src, tgt))
+            with self.subTest(span=f'{start:x}..{end:x}', control='wrong census packet'):
+                self.assertFalse(replay(PACKET, rec, interval, src, tgt))
+            for name, body in [('source', src), ('target', tgt)]:
+                changed = bytes([body[0] ^ 1]) + body[1:]
+                with self.subTest(span=f'{start:x}..{end:x}', control=f'{name} body'):
+                    self.assertFalse(replay(packet_dir, rec, interval,
+                                            changed if name == 'source' else src,
+                                            changed if name == 'target' else tgt))
+            for field, value in [('source_offset', 0), ('source_body_sha256', '0' * 64),
+                                 ('target_body_sha256', '0' * 64)]:
+                changed = copy.deepcopy(rec)
+                changed[field] = value
+                with self.subTest(span=f'{start:x}..{end:x}', control=f'census {field}'):
+                    self.assertFalse(replay(packet_dir, changed, interval, src, tgt))
+
+            for field in ('id', 'evidence'):
+                changed = copy.deepcopy(original_windows)
+                owner = next(w for w in changed if w['id'] == pin['registry_id'])
+                owner[field] = 'broken'
+                with self.subTest(span=f'{start:x}..{end:x}', control=f'registry {field}'):
+                    with patch.object(lineage, 'registry_windows', return_value=changed):
+                        self.assertFalse(replay(packet_dir, rec, interval, src, tgt))
+            changed = copy.deepcopy(original_windows)
+            owner = next(w for w in changed if w['id'] == pin['registry_id'])
+            owner['prior_candidate']['source']['offset'] += 1
+            with self.subTest(span=f'{start:x}..{end:x}', control='prior candidate offset'):
+                with patch.object(lineage, 'registry_windows', return_value=changed):
+                    self.assertFalse(replay(packet_dir, rec, interval, src, tgt))
+            second_owner = copy.deepcopy(next(
+                w for w in original_windows if w['id'] == pin['registry_id']))
+            for name, changed in [
+                ('missing owner', [w for w in original_windows if w['id'] != pin['registry_id']]),
+                ('second owner', original_windows + [second_owner]),
+            ]:
+                with self.subTest(span=f'{start:x}..{end:x}', control=name):
+                    with patch.object(lineage, 'registry_windows', return_value=changed):
+                        self.assertFalse(replay(packet_dir, rec, interval, src, tgt))
+
+            document, data = copy.deepcopy(original_vote)
+            document['target_sha256'] = '0' * 64
+            with self.subTest(span=f'{start:x}..{end:x}', control='vote target_sha256'):
+                with patch.object(lineage, 'load_vote', return_value=(document, data)):
+                    self.assertFalse(replay(packet_dir, rec, interval, src, tgt))
+            for field, value in [('basis', 'caller'), ('source_offset', 0),
+                                 ('source_body_sha256', '0' * 64)]:
+                document, data = copy.deepcopy(original_vote)
+                document['records'][pin['vote_record']][field] = value
+                with self.subTest(span=f'{start:x}..{end:x}', control=f'vote {field}'):
+                    with patch.object(lineage, 'load_vote', return_value=(document, data)):
+                        self.assertFalse(replay(packet_dir, rec, interval, src, tgt))
+            document, data = copy.deepcopy(original_vote)
+            data = bytearray(data)
+            data[pin['vote_offset']] ^= 1
+            with self.subTest(span=f'{start:x}..{end:x}', control='vote body'):
+                with patch.object(lineage, 'load_vote', return_value=(document, bytes(data))):
+                    self.assertFalse(replay(packet_dir, rec, interval, src, tgt))
 
 
 if __name__ == '__main__':
