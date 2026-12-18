@@ -598,3 +598,84 @@ diff -u "$p/flat.log" work/netting-flat.log
 Next compare the zero initial size edge at +0x69. The object branches
 to +0x21d whereas #115 branches to +0x8c7. The resulting opening
 calculation and its error exits are still unresolved.
+
+## RE-007 #3916 · Where the 24 overflow reports go
+
+Reference def114e978adc02df0d29cac994c5baefd38d1a0. Same Linux x86-64
+node #115, SHA-256
+`a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`.
+ELF virtual addresses. This experiment replaces both external alert
+sinks in the flat build with the locked node115-overflow-event crate.
+It uses the reader conversion path, without the separate convert rlib.
+The #115 recorder comparison in RE-001-node115-overflow-event-identity
+and the leaf observation in RE-001-i11391-w13n46-leaf-frame are prior
+work. The question here is whether the two risk bodies select that
+recorder, its specific lazy initializer and both Once methods together.
+
+### Observed edges and data
+
+The same archive still produces the entire object bodies in reader.log
+for 0x469b990 (776 vs 783) and flat.log for 0x448bc30 (3333 vs 3317).
+events.log pairs overflow branches by arithmetic role. For each pair
+events.py follows the taken edge or JNO fallthrough to the first call
+and checks the zero kind and the RIP-relative Location reaching RSI.
+The plain size edge at +0x1b1 uses JNE after testing BPL. The two calls
+at 0x469bbdb and 0x469bc47 and all 22 transition calls select one
+GOTPCREL symbol in Rust and slot 0x64e4ea8 in #115. Its RELATIVE
+addend is 0x4524e40. All 192 one-byte displacement edits across the
+24 LEA and call pairs fail. Report order in the file differs, e.g.
+the floor subtraction blocks precede the payment block in Rust.
+
+The target has five Location addresses but only four file/line pairs.
+0x64935f8 and 0x648ba50 have identical 24-byte records and the same
+file pointer 0x43df4b after relocation (impl_ntl.rs line 70 column 1).
+The others are impl_sz.rs line 39 and mod.rs lines 832 and 834. The
+four events.rs sites preserve that grouping with different source
+paths, lines and columns. This is a role comparison only.
+
+| ELF FDE start | Selected by | Extent | Raw equal | RELA fields |
+| --- | --- | ---: | ---: | ---: |
+| 0x4524e40 | 24 reports | 369 | 265 | 26 |
+| 0x452bb30 | 0x64fdb00 | 22 | 22 | 0 |
+| 0x452bad0 | 0x648f290 + 24 | 87 | 75 | 3 |
+| 0x45299d0 | 0x648f290 + 32 | 87 | 75 | 3 |
+
+Each full STT_FUNC matches after applying the recorded PC32, PLT32
+and GOTPCREL relocations at the indicated VA. No other masks. The
+comparison also checks the object frame against the target including
+CFA program, CIE, personality, LSDA and decoded call sites. Both byte
+boundary shifts and a bit flip at each placed byte fail. The two
+87-byte methods have identical object code and fields, with distinct
+dynamic pointer destinations and different placed bytes. Count that
+implementation once. These are dependency checks, no new risk window.
+
+The recorder references a single static at 0x64fdb00 with offsets
+0, 1, 8 and 40. All 48 initial bytes and the sole ABS64 at offset
+zero agree with the target data and RELATIVE pointer. Its referenced
+22-byte body writes five words [0,0,8,0,0] and returns RDI. This
+identifies a concrete owner for the earlier unassigned leaf in this
+build, the initializer of the recorder's LazyLock holding the lock
+and empty adaptive map. The 40-byte Once vtable has two ABS64 fields
+and agrees before relocation. Its shim and closure both use Location
+0x648f2d0 and slots 0x64df830 and 0x64dffd0. The original type names
+and build graph remain unknown.
+
+### Reproduction and limits
+
+From repository root with the flat.py environment and rustc 1.95.0.
+events.log records both locked dependency builds plus the recorder
+build, unplaced and raw target helper bytes, and all placements.
+The recorder's outgoing map insertion at 0x3cded00 is still 1187 vs
+1177 bytes. The two risk extents still differ. The recorder's internal
+Location files, downstream locks, panic paths, cross summary and final
+linkage remain open. No gate change. Next test which site survives
+when multiple operations report within the same transition.
+
+```sh
+p=research/work-items/RE-007-risk-netting-side
+taskset -c 0-3 python3 -B "$p/events.py" > work/netting-events.log
+diff -u "$p/events.log" work/netting-events.log
+cargo +1.95.0 test -j 4 --offline --locked --manifest-path src/node115-overflow-event/Cargo.toml --target-dir work/netting-side-event-tests
+python3 -m pytest -q tests/test_risk_position_update115.py -k 'digest_is_checked or function_bounds or bounds_refuse or external_slots or location'
+(cd "$p" && sha256sum -c MANIFEST.sha256)
+```

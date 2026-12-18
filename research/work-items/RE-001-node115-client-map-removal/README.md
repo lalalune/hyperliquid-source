@@ -55,7 +55,7 @@ destination vectors, raw callers, data records and unwind comparisons.
   The calls from 0x4ddc860 select 0x57fbe10 and 0x580ef70. The 278-byte
   cleanup twins instead select different second-sender and tail pairs.
   Replay follows the local symbols in the leaf object separately.
-* **Linkage remains open.** The map probe emits the same promoted Value
+* **Initial linkage control.** The 225 probe emits the same promoted Value
   drop symbol for the top-level cleanup and the inner removal and
   conversion cleanups. Node #115 splits those calls between 0x4df68c0
   (278 bytes) and 0x51c3c40 (470 bytes, compared in the parent packet).
@@ -140,5 +140,78 @@ CARGO_NET_OFFLINE=true CARGO_BUILD_JOBS=2 python3 -B -m pytest -q tests/test_{fo
 ```
 
 Append `--write` to the removal comparison to regenerate the local
-records and member table. Next test whether separate codegen units can
-preserve the split between 0x4df68c0 and 0x51c3c40 in one build.
+records and member table.
+
+## One linked placement for the cleanup split
+
+The six-unit 225 build above is the negative control for the call graph.
+In [the second build](build_split.sh) retain the same probe plus get,
+get_mut, len, entry and insert, with LLVM inline threshold 226. These
+operations change the codegen partition. The threshold and operations
+are experimental inputs. They do not establish production flags or the
+identities of additional node functions.
+
+At 0x4ddc860 +621 the outer cleanup now calls a distinct 278-byte
+Value release at 0x4df68c0. The tree and iterator sites at 0x51d6870
++425 and 0x5b92c40 +465 both reach the same 470-byte 0x51c3c40.
+The 278-byte leaf cleanup at 0x4c324b0 reaches another sender and tail
+pair. All three pairs have separate placements in one linked probe.
+
+| Node #115 | Probe VA | Sender cleanup | Tail cleanup |
+|---|---|---|---|
+| 0x4df68c0 | 0x314c0 | 0x4de74b0 | 0x4dfe2f0 |
+| 0x51c3c40 | 0x32170 | 0x51af5c0 | 0x51c87d0 |
+| 0x4c324b0 | 0x2be00 | 0x4c29a20 | 0x4c35270 |
+
+[Replay](compare_split.py) starts at the linked L1Map removal symbol
+and follows 67 internal direct calls to 31 distinct placements. Repeated
+local names resolve in the referring object. Four binary-search symbols
+share one section and linked VA 0x2ef90, counted once at 0x57fbe10.
+Each individual internal redirect fails against the recovered placement,
+including substitutions of equal-length cleanups. The same object,
+target, mutation and boundary checks apply as above. The iterator
+conversion, iterator drop and leaf removal object FDEs have four extra
+trailing zero bytes and changed lengths. All 800 LSDA bytes agree.
+
+Capstone consumes every byte of each node and linked probe interval.
+Of the 82 direct external transfers, 67 stay within this set. The
+remaining 15 target the unwind resume PLT entry in the node. The probe
+includes both bulk steals, both dying_next instances and the reserve
+and finish_grow paths. The latter two are in cold text sections.
+The navigate.rs Location references carry a +97 object addend,
+checked before comparing the complete path. The Tokio block.rs
+checks preserve both paths and require the same suffix, line and
+column as in the client-value packet. The build and target path
+prefixes and lengths differ.
+
+[Records](split.json) include full object, linked and node bytes,
+extents, symbols, aliases, ordered operands and the internal mapping.
+[Output](split.log) covers 14,905 bytes with 13,890 raw object matches,
+13,900 raw linked matches and all 13,801 fixed bytes equal on both
+comparisons. Only the 276 original four-byte relocation operands are
+excluded. One whole function is raw equal. The other 209 operands
+outside the internal graph retain per-function destination checks.
+Their full linked identities, indirect calls, allocator, unwind
+personality and whole-image layout remain open. There are 13
+intervals from this packet, ten from client-value, three from
+client-arc and five additional dependency comparisons at 0x4c91c20,
+0x4c9ba10, 0x5255090, 0x5963650 and 0x5963a10. This adds no
+intervals to the review and does not assign the generic helpers to a
+first-party component.
+
+After the builds above, run the following from repository root.
+
+```sh
+set -eu
+q=research/work-items/RE-001-node115-client-map-removal
+for x in a b; do
+    d=work/counter-$x
+    bash "$q/build_split.sh" "$d/split" "$d/deps" "$d/values"
+    python3 -B "$q/compare_split.py" "$d/split" >"$d/split/run.log"
+    diff -u "$q/split.log" "$d/split/run.log"
+done
+```
+
+Append `--write` to the split comparison command to regenerate split.json.
+The two runs check selected code and graph records. No shared object
+is loaded or executed.

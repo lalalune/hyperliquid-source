@@ -1,0 +1,49 @@
+Python 3.12.3
+pyelftools 0.33
+eb13fd8352a5540ff4b52a347c14e65e37fcc3f7e552f260c3ded381edfae34b  work/l74/tier/driver.rs
+f7427164de7aefac07d67480b1dbdc415d09bd9f1fe2cf9aa5853f7e772cc74d  work/l74/tier/build.sh
+bash work/l74/tier/build.sh work/l74/te
+rustc 1.95.0 (59807616e 2026-04-14)
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+f17b5f422a7f375a1df4103ab8d36f2288fc09847639c4483c27530ae64caa4a  research/work-items/RE-010-i3912-action-serializers-rmp0814/harness/Cargo.lock
+eb13fd8352a5540ff4b52a347c14e65e37fcc3f7e552f260c3ded381edfae34b  work/l74/tier/driver.rs
+json
+0000000000429184 0000000000001316 t <serde::private::ser::content::ContentSerializer<E> as serde_core::ser::Serializer>::serialize_newtype_struct
+0000000000430512 0000000000000241 t <serde::private::ser::content::ContentSerializer<E> as serde_core::ser::Serializer>::serialize_newtype_struct
+0000000000442272 0000000000001052 t tagged_arm_rmp::_::<impl serde_core::ser::Serialize for tagged_arm_rmp::RawMarginTable>::serialize
+late
+0000000000429184 0000000000001316 t <serde::private::ser::content::ContentSerializer<E> as serde_core::ser::Serializer>::serialize_newtype_struct
+0000000000430512 0000000000000241 t <serde::private::ser::content::ContentSerializer<E> as serde_core::ser::Serializer>::serialize_newtype_struct
+0000000000442272 0000000000001052 t tagged_arm_rmp::_::<impl serde_core::ser::Serialize for tagged_arm_rmp::RawMarginTable>::serialize
+bash work/l74/tier/build.sh work/l74/tf
+rustc 1.95.0 (59807616e 2026-04-14)
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+f17b5f422a7f375a1df4103ab8d36f2288fc09847639c4483c27530ae64caa4a  research/work-items/RE-010-i3912-action-serializers-rmp0814/harness/Cargo.lock
+eb13fd8352a5540ff4b52a347c14e65e37fcc3f7e552f260c3ded381edfae34b  work/l74/tier/driver.rs
+json
+0000000000429184 0000000000001316 t <serde::private::ser::content::ContentSerializer<E> as serde_core::ser::Serializer>::serialize_newtype_struct
+0000000000430512 0000000000000241 t <serde::private::ser::content::ContentSerializer<E> as serde_core::ser::Serializer>::serialize_newtype_struct
+0000000000442272 0000000000001052 t tagged_arm_rmp::_::<impl serde_core::ser::Serialize for tagged_arm_rmp::RawMarginTable>::serialize
+late
+0000000000429184 0000000000001316 t <serde::private::ser::content::ContentSerializer<E> as serde_core::ser::Serializer>::serialize_newtype_struct
+0000000000430512 0000000000000241 t <serde::private::ser::content::ContentSerializer<E> as serde_core::ser::Serializer>::serialize_newtype_struct
+0000000000442272 0000000000001052 t tagged_arm_rmp::_::<impl serde_core::ser::Serialize for tagged_arm_rmp::RawMarginTable>::serialize
+python3 -B work/l74/tier/census.py --builds work/l74/te work/l74/tf --write
+RE-005 #3912 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Two builds identical 1316 dbde498742422e1845d747d3cdf6afec8eb3cdd977b566d598f43034f3300fde
+Late iterator differences 115
+0x459f900 1197 of 1316 raw, 1188 of 1188 outside RELA, CFI and 113 LSDA bytes equal
+Caller chain checked through 0x467dcf0 and 0x469cca0
+0x141e264 target 21 compiled 21 differences []
+0x45a7a30 target 285 compiled 381 differences extent mismatch
+0x43bc0c0 target 100 compiled 94 differences extent mismatch
+0x43bbb80 target 100 compiled 94 differences extent mismatch
+0x141e251 target 19 compiled 19 differences []
+0x46ecd10 target 1005 compiled 1005 differences [117, 118, 135, 136, 179, 180, 239, 240, 303, 304, 383, 384, 431, 432, 479, 480, 613, 614, 719, 720, 767, 768, 831, 832, 879, 880, 911, 912, 959, 960]
+0x1680cab target 20 compiled 20 differences []
+0x46ef1c0 target 192 compiled 192 differences []
+0x46eed80 target 172 compiled 172 differences []
+0x5cad7b0 target 1439 compiled 1439 differences []
+One bit per byte tested. Masked mutations change resolved operands. Both length controls rejected.
+dbde498742422e1845d747d3cdf6afec8eb3cdd977b566d598f43034f3300fde  work/l74/tier/bodies.bin
+980c69f2d5fa3392cbe8d6a935c6394414f215ebd90c66025c528eb7357bd2fd  work/l74/tier/census.json
