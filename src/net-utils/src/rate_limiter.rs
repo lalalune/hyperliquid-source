@@ -235,6 +235,18 @@ fn canonical_rate_limit_ip(ip: IpAddr) -> IpAddr {
                 segments[2] as u8,
             ));
         }
+
+        // A Teredo address (`2001:0000::/32`, RFC 4380) carries the
+        // client's external IPv4 address in the last 32 bits, XORed with
+        // all ones.
+        if segments[0] == 0x2001 && segments[1] == 0 {
+            return IpAddr::V4(Ipv4Addr::new(
+                !(segments[6] >> 8) as u8,
+                !segments[6] as u8,
+                !(segments[7] >> 8) as u8,
+                !segments[7] as u8,
+            ));
+        }
     }
     ip
 }
