@@ -346,3 +346,376 @@ make verify catalogue-check
 
 Next test the helper PC32 tables, constants and visitor methods
 against both object graphs.
+
+## Does a buffered zero take the success path?
+
+Same node #115 and builds, graph reference 01b153d8a6. The gas
+auction readers use both an ordinary and a nonzero count. In the
+MessagePack reader 0x20affa0 the fields at +947/+1087/+2055/+3106
+reach 0x200c380. Its four inner calls lead to 0x1feff60. The JSON
+reader 0x20f4fe0 +889/+995/+1613/+2384 reaches 0x200d2f0 and then
+0x1ff0390. In contrast the count shared with the priority reader
+uses 0x200d600 and 0x200cae0 respectively. Their four inner calls
+each select the plain u64 reader. Offsets are displacement sites.
+These are inferences from the compiler symbols, guards and vtables
+together. Source field spelling remains open.
+
+| Reader and ELF extent | Raw equal | Fixed equal | Success offset | Other tag offset |
+| --- | ---: | ---: | ---: | ---: |
+| MessagePack u64 0x1ff05c0..0x1ff0813 | 494/595 | 487/487 | 418 | 441 |
+| JSON u64 0x1fefdf0..0x1feff52 | 297/354 | 294/294 | 227 | 251 |
+| MessagePack nonzero 0x1feff60..0x1ff0385 | 884/1061 | 873/873 | 881 | 907 |
+| JSON nonzero 0x1ff0390..0x1ff05bf | 470/559 | 467/467 | 432 | 456 |
+
+[helpers.py](helpers.py) checks the unsigned range test after a
+32-bit decrement of the zero-extended content tag. Only tags 1 to 8
+index the tables. These are **buffered content tags**, unrelated to
+the external MessagePack marker numbers. Each compiled table entry
+matches the node load and branch path in [helpers.json](helpers.json).
+For tags 1 through 4 the loads are unsigned with widths 1, 2, 4,
+8 bytes at the corresponding offsets from the buffer. Tags 5 through
+8 use the same widths with sign extension for widths below eight.
+The plain path jumps to success for every unsigned load and accepts
+signed values with a clear sign bit. The nonzero path uses JNE for
+unsigned values and JG for signed ones. Both readers invert the
+signed 32-bit branch to place success on the fallthrough path (JS
+or JLE). This preserves the upper half of the u64 range on the
+unsigned nonzero path.
+
+Static controls evaluate each decoded branch at zero, one, minimum,
+maximum and signed minus one where applicable. Tag zero underflows
+the decrement and tag nine is immediately above the table. The
+checks range over all 256 input tag bytes. The paths are static
+observations. No target execution or guarantee about error formatting
+on arbitrary input follows.
+
+### Remaining helper PC32 operands
+
+The two object runs start at the graph roots and use the current
+build's unit and section numbers to find each helper. Verify each
+section and placed frame before resolving its data. Every helper
+PC32 field outside the prior parent, error and drop comparisons
+is included. The 78 references comprise 37 vtables, 13 formatter
+addresses, 14 byte strings, five source locations and nine tables
+with 103 entries. The two modes share the 22-entry table for
+0x21dee30, giving eight distinct tables and 81 distinct entry
+sites. Every table rejects truncation and a changed last offset.
+The two 24-byte location records again have path lengths 94 vs
+61 but matching suffix and coordinates (1630:21 and 1575:21).
+Only the suffix is retained.
+
+* Plain counts select 0x642b058, whose method slot resolves to
+  0x26a1720. Nonzero counts use two different vtables 0x6435a90
+  and 0x642c138 with the same method 0x26a1d90. The four vtable
+  references from the bool options agree at 0x64278a8. The string
+  readers use 0x6427988 and 0x6436610 with method 0x26a1570.
+  The five different object method names select five distinct node
+  methods across the sample. All method bodies are outside this lane.
+* At +3 the 0x25d57b0 helper loads the eleven bytes of Unvalidated
+  at 0x5f174d. The MessagePack integer paths load invalid value
+  at 0x446a6b. The invalid type helper uses 0x44f07a instead.
+  Formatter 0x2d49fb0 is checked for extent only.
+
+The complete sample including the constructor control now accounts
+for 237 PC32, 368 PLT32 and 247 GOTPCREL fields over 50 build/VA
+pairs. With shared VAs counted once this gives 234, 342 and 229
+respectively over 44 FDEs. The four rows above are a subset of the
+previous comparisons. No windows, ownership or gates change. Imported
+bodies, relocations beyond the first referenced records, path prefixes,
+the JSON padding difference and the full component remain open.
+
+[helpers.log](helpers.log) records both compiled runs and replay
+with Capstone 5.0.7 for x86-64. Reuse the same four directories
+from the reproduction commands above.
+
+~~~sh
+p=research/work-items/RE-005-action-buffered-2097210
+python3 -B "$p/helpers.py" --objects work/cleanup-one work/buffered-one
+python3 -B "$p/helpers.py" --objects work/cleanup-two work/buffered-two
+python3 -B "$p/helpers.py"
+python3 -B "$p/referents.py"
+(cd "$p" && sha256sum -c MANIFEST.sha256)
+make verify catalogue-check
+~~~
+
+Next resolve the JSON MapDeserializer FDE padding through the input
+object's unwind section ordering.
+
+## Is the map-end FDE difference part of the unwind program?
+
+[mapend.py](mapend.py) traces the JSON map-end helper at
+0x21def40..0x21defde to the Content drop via +87 and +140. Its
+158 bytes, nine relocation fields, CIE, personality reference and
+LSDA reproduce across all the cases below. The code has 124 raw
+equal and 122/122 fixed bytes. [mapend.json](mapend.json) retains
+the unmodified object records with offsets relative to the input
+.eh_frame section, its extent and alignment, and the node results.
+The body and relocation arrays are the corresponding decimal.json
+rows. The FDE size below includes the initial length word.
+
+| JSON build | FDE offset | FDE bytes | Bytes following | Gas / priority section sizes |
+| --- | ---: | ---: | ---: | --- |
+| 16 units | 19220 | 60 | 0 | 2997 / 6712 |
+| 8 units | 67368 | 56 | 248 | neither standalone symbol found |
+| 24 units | 9604 | 60 | 0 | 2997 / 6712 |
+| 12 units | 50460 | 56 | 3660 | 4182 / 5421 |
+| 14 units | 50136 | 56 | 208 | 4382 / 5754 |
+| 16 with two vote variants in Twins | 19220 | 60 | 0 | 2997 / 6712 |
+| 16 without borrowed CreateVaultAction in Untagged | 20120 | 56 | 0 | 3233 / 7511 |
+| 16 with Vec of u32 in Twins | 22400 | 56 | 0 | 2997 / 6712 |
+| 16 with Vec of u16 in Twins | 22400 | 56 | 0 | 2997 / 6712 |
+| 16 with Vec of u8 in Twins | 22652 | 60 | 0 | 2997 / 6712 |
+
+All four 60-byte records in this first series end an eight-byte-aligned section at
+an offset where a 56-byte final record would leave the section
+four bytes short of alignment. The final records beginning at
+20120 and 22400 need no such padding. The nonfinal record at
+50460 also starts four bytes off alignment and stays 56 bytes.
+This supports section-end padding as the explanation. The control
+records retain the larger length and four zero bytes. No trimming
+is used. Flipping byte 23 in the unwind program fails in every case.
+
+The u32 and u16 builds retain the entire priority → map end →
+Content drop chain. The priority field +3625 selects the local
+map end definition. Both its drop calls select one local definition.
+All three bodies qualify, 6,796/7,315 raw bytes and 6,755/6,755
+fixed bytes. The three complete FDEs, CIEs and LSDAs agree after
+placing their pointers. The u8 comparison retains the previous
+map FDE mismatch. These extra vector consumers are experiments in
+code generation. There is no inference of a W variant in the node.
+
+**Negative result for the other caller.** All three vector builds
+still select the helper via the gas reader's +1759, but the reader
+has 2,673/2,997 raw and 2,647/2,697 fixed bytes equal. The 50
+differences lie in +1665..+1718. The node selects rcx, rdx, rsi
+in that order, testing stack +0x60, +0xc8 and +0xd0. The object
+reverses the three instruction groups. The comparator checks each
+group and retains the complete unmatched object. No build in this first series has both matching parent sections and the 56-byte map FDE.
+This is a separate build result from the 16-unit graph above.
+The 12 and 14 unit and reduced borrowed-enum controls record
+the complete source lengths, hashes and call offsets only for
+the unequal callers.
+
+## Can both callers and the map FDE agree in the same build?
+
+Yes. Both clean 24-unit JSON builds using map-inline reproduce the
+complete gas and priority sections together with the 56-byte map
+FDE. The only source change from the 24-unit control is an inline
+attribute on the family B harness driver records::run. The driver
+calls unrelated account and builder readers. This tests the effect
+of object layout. It provides no evidence about the node's original
+build flags or source attributes.
+
+| Additional JSON build | Map FDE offset | FDE bytes | Following | Gas / priority |
+| --- | ---: | ---: | ---: | --- |
+| 16 with Vec of u32 or u16 in Untagged | 22436 | 60 | 0 | 50 gas differences / qualified |
+| 16 with Vec of u8 in Untagged | 23876 | 60 | 0 | 50 gas differences / qualified |
+| 16 omitting direct BackstopLiquidator or PriorityTracker use | 22268 | 60 | 0 | 50 gas differences / qualified |
+| 16 omitting direct CloidTracker use | 19220 | 60 | 0 | both qualified |
+| 20 | 12992 | 56 | 208 | extent misses 3233 / 7511 |
+| 28 or 32 | 8772 | 60 | 0 | both qualified |
+| 24 with records::run inlined | 9528 | 56 | 0 | both qualified |
+
+Each omission above removes one both call in exch::run. The
+borrowed-vector cases put W first in Untagged. Every 50-byte
+miss has the same three reversed select groups as the Twins cases.
+The 20-unit control selects the map at +1784 and +3610, like the
+reduced borrowed enum. Its parent hashes are in mapend.json.
+
+The unmodified 24-unit control puts the 1334-byte records::run in
+the unit containing both callers and the map end. Its 76-byte FDE
+starts at 3408. In the inline builds there is no standalone driver
+in that unit. The two parent FDEs move from 7712 and 7796 to 7636
+and 7720. The map FDE moves from 9604 to 9528. This accounts for
+the four-byte change in final alignment. The strict comparator
+rejects the control's 60-byte record and accepts both new records
+without trimming. The body, unwind and LSDA tests keep the two
+different drop definitions at 0x21d8eb0 and 0x230ce30 separate.
+
+[complete.py](complete.py) retraces the local and external definitions
+from the two JSON roots. For each build it checks code, relocation
+fields, symbols, imports and call indices against decimal.json and
+errors.json and places every current CIE and FDE independently.
+[mapend.log](mapend.log) includes the raw object FDEs. Each line
+after the extraction hashes gives VA, unit, section, length, raw
+equal, fixed equal, FDE offset and record hex. The 24 definitions
+cover **13,967/15,434 raw** and **13,870/13,870 fixed** bytes,
+with 391 four-byte fields. This is a sum over distinct target VAs.
+The shared drop code is included at each of its two actual sites.
+There is no additional registry or unique-code credit.
+
+* All 122 in-lane PLT32 calls select the same definitions. The
+  51 remaining direct fields and 126 GOTPCREL fields retain the
+  imports documented above. External body identity stays open.
+* The 92 PC32 fields comprise two drop tables and 90 parent and
+  helper references. Both 21-entry dispatch tables reproduce.
+  The other records are re-extracted by section and checked against
+  the target and the previous referents and helpers records.
+  The same source-path length and formatter placement exceptions
+  apply. Method bodies and the full linked data graph remain open.
+
+Use the original decimal pair as buffered-one and buffered-two.
+The u32 and inline variants each have two clean builds. The other
+controls are reused on the second pass. From the repository root
+with Bash and the pinned Rust compiler:
+
+~~~sh
+p=research/work-items/RE-005-action-buffered-2097210
+controls=(8 24 12 14 extra less)
+more=(u16 u8 borrow-u32 borrow-u16 borrow-u8 BackstopLiquidator PriorityTracker CloidTracker 20 28 32)
+for n in "${controls[@]}" u32 "${more[@]}" inline; do
+  bash "$p/build.sh" "work/map-$n" "map-$n"
+done
+for n in u32 inline; do
+  bash "$p/build.sh" "work/map-$n-repeat" "map-$n"
+done
+python3 -B "$p/mapend.py" --objects work/buffered-one "${controls[@]/#/work\/map-}" work/map-u32 "${more[@]/#/work\/map-}" work/map-inline
+python3 -B "$p/mapend.py" --objects work/buffered-two "${controls[@]/#/work\/map-}" work/map-u32-repeat "${more[@]/#/work\/map-}" work/map-inline-repeat
+python3 -B "$p/mapend.py"
+python3 -B "$p/complete.py" work/map-24 24 --padded-control
+python3 -B "$p/complete.py" work/map-inline 24
+python3 -B "$p/complete.py" work/map-inline-repeat 24
+(cd "$p" && sha256sum -c MANIFEST.sha256)
+make verify catalogue-check
+~~~
+
+No gate change. Next check the in-lane core formatting and panic
+targets reached through GOT slots against independent builds.
+
+## How do buffered errors reach the string writer?
+
+Reference b3cb0dcbab, same node #115 digest and ELF VA convention
+as above. [imports.py](imports.py) takes the cleanup MessagePack
+and inline JSON builds. It follows the readers' in-lane GOTPCREL
+references into the post-ThinLTO core and alloc objects from each
+build. These are Rust 1.95.0 dependencies. This adds caller and
+unwind evidence to the existing [sysroot work](../RE-002-node115-rust-sysroot-identity/).
+The figures below add no first-party or registry credit.
+
+### Observations
+
+The columns count references per build. MessagePack includes the
++15 field of the shared Display helper at 0x24a7c50 once. The
+other 73 fields belong to the two graphs checked above. Repeated
+callers across modes count in both columns.
+
+| RELATIVE slot | Addend | Object symbol or role | MessagePack | JSON |
+| --- | --- | --- | ---: | ---: |
+| 0x64df498 | 0x141e264 | raw_vec::handle_error | 2 | 1 |
+| 0x64df4c0 | 0x1680cab | panic_in_cleanup | 25 | 28 |
+| 0x64df520 | 0x1681da0 | panic_const_add_overflow | 3 | 7 |
+| 0x64df6c8 | 0x1689420 | usize Display | 1 | 0 |
+| 0x64df6e8 | 0x141e3a0 | format_inner | 1 | 0 |
+| 0x64df720 | 0x167fa70 | Formatter::pad | 1 | 0 |
+| 0x64df770 | 0x1680bd0 | expect_failed | 2 | 2 |
+| 0x64dfca8 | 0x16815e0 | from_utf8 | 0 | 1 |
+
+* The gas and priority invalid_length paths through 0x17fbb40
+  use two argument pairs at rsp+32. The first function pointer
+  at rsp+40 comes from +36. The undefined symbol is the usize
+  formatter although the 266-byte definition also exports a u64
+  alias. The second at rsp+56 comes from +58 and names the
+  Expected formatter at 0x2d49fb0. The unknown_field path at
+  0x17fbab0 instead starts at rsp+16 with the string formatter
+  at rsp+24 and adds OneOf at rsp+40 only on the nonempty branch.
+  The three compiled descriptors have one or two 0xc0 markers.
+* Both constructors pass an aligned argument pointer in rdx to
+  0x18be120. The even branch reaches format_inner at +31. The
+  odd branch shifts the tagged length and bypasses format_inner.
+  The common return stores tag 6 at +125. In format_inner the
+  template and argument pointer move to r15 and r14. At +269 the
+  vtable goes into rsi. The +288 call reaches 0x1680500 with the
+  template in rdx and argument pointer in rcx.
+* In 0x1680500 the short literal path calls the method at
+  [rsi+24] via [rbp-88] at +117. The 0xc0 path indexes a 16-byte
+  pair, reads the pointer at +0 and calls the function at +8
+  (instruction +358). The index advances on success. The
+  [imports.log](imports.log) format rows show the resulting
+  literal spans and stack slots for the three observed descriptors.
+  This is a static interpretation of those paths conditional on
+  successful writes. Arbitrary argument opcodes remain outside it.
+* The 48-byte vtable at 0x63f3d50 binds String drop at 0x141c960
+  and write_str, write_char and write_fmt at 0x141e8f0, 0x141e7e0
+  and 0x141ed80 respectively. A one-slot shift selects a 263-byte
+  body instead of 97 bytes. The write_fmt definition itself refers
+  back to this vtable. The 32-byte error vtable at 0x63f3ca0
+  selects 0x141e7c0. All five method or drop bodies compare.
+* The format_inner call-site range [269,363) covers the writer
+  call and the unwrap_failed call. Its landing pad at +376 tests
+  the capacity, conditionally releases via +396, then resumes via
+  +404. The adjacent ranges [0,269) and [363,408) have no pad.
+  The other LSDA in the dependency set belongs to 0x1680d00,
+  where [35,45) lands at +47 with action 1.
+* The JSON string path 0x200df20 +128 selects the 503-byte
+  from_utf8. The +46 PC32 operand there selects a 256-byte table
+  at 0x46ebe7. All table bytes reproduce.
+
+### Comparison and controls
+
+Require the same caller bytes, fields, symbol imports and call
+indices as the preceding experiment. Resolve each new root by exact
+mangled name. For local references use the defining section and
+value, including the unique function at a section-symbol address.
+Follow text and vtable edges to a fixed point, requiring consistent
+bindings of definitions and VAs. Check full target FDE ranges, all
+fixed bytes, placed CIEs and FDEs, and both LSDAs. Displacement
+offsets in the log are relative to each body start. The body lines
+give mode, VA, crate, section, size, raw and fixed equality counts,
+object-code and target hashes, raw object CIE, FDE, LSDA and aliases.
+
+| Dependency sample | FDEs | Raw bytes equal | All fixed bytes equal |
+| --- | ---: | ---: | ---: |
+| MessagePack | 28 | 5,869 / 6,126 | 5,854 |
+| JSON | 15 | 3,262 / 3,391 | 3,259 |
+| Union by VA | 29 | 6,368 / 6,629 | 6,353 |
+
+The 14 shared VAs agree on compiled bytes, fields and referents.
+Three bodies are raw equal (0x1680500, 0x1686260, 0x1687260).
+The other 26 qualify outside 69 four-byte fields with addend -4.
+Of these, 31 select compared code (3 PC32, 6 PLT32, 22 GOTPCREL).
+Another 28 PC32 fields select 19 constants, 4 complete Rust
+locations, 3 vtable references and 2 four-entry dispatch tables.
+The table offsets in Formatter::pad and pad_integral differ even
+though they both use the same pair of 16-byte constants.
+
+Every first-opcode flip fails comparison. Changing the final
+dispatch byte fails the placed table check. A stronger control
+swaps the Display reference in expect_failed +27 and unwrap_failed
++35 to 0x24a7c50. The masked callers and both 19-byte callees
+still qualify, even with the same destination slot 0x64df720.
+The actual displacements select 0x1687590 in both cases. Counting
+the shims as independent evidence of different behavior would
+therefore be unjustified.
+
+The remaining 10 fields are external (nine GOTPCREL and one PLT32).
+They reference allocator functions, memcpy, the Rust allocation
+error handler, rust_begin_unwind and _Unwind_Resume. Their bodies
+and the out-of-lane Expected and OneOf methods stay open. No gate
+change. A next question is whether the same string-writer bindings
+hold for independent in-lane error constructors outside these readers.
+
+### Reproduce the dependency comparison
+
+Linux x86-64, Python 3.12.3, GNU binutils 2.42 and the pinned
+toolchain above. From the repository root, using two fresh output
+pairs or the corresponding cleanup and inline builds above, keep
+the post-ThinLTO core and alloc objects. Both pairs produced the
+same complete log. No binary execution.
+
+~~~sh
+p=research/work-items/RE-005-action-buffered-2097210
+for n in a b; do
+  bash "$p/build.sh" "work/error-rmp-$n" cleanup
+  bash "$p/build.sh" "work/error-json-$n" map-inline
+  python3 -B "$p/imports.py" "work/error-rmp-$n" "work/error-json-$n" > "work/imports-$n.log"
+  cmp "$p/imports.log" "work/imports-$n.log"
+done
+f=artifacts/node/115/hl-node
+readelf -rW "$f" | grep -E 'memcpy@|_Unwind_Resume@'
+objdump -Mintel -d --start-address=0x17fbab0 --stop-address=0x17fbb9d "$f"
+objdump -Mintel -d --start-address=0x18be120 --stop-address=0x18be1ba "$f"
+objdump -Mintel -d --start-address=0x141e3a0 --stop-address=0x141e538 "$f"
+objdump -Mintel -d --start-address=0x1680500 --stop-address=0x16806c0 "$f"
+(cd "$p" && sha256sum -c MANIFEST.sha256)
+make verify catalogue-check
+~~~
