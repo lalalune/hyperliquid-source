@@ -18,8 +18,8 @@ Full-scope acceptance reviewed on **2026-12-17**.
 | [Action wire and signing](COMPONENTS.md#action-wire) | 3/4 | 75% | 3,636,502 | 3,871 |
 | [Action dispatch and handlers](COMPONENTS.md#action-dispatch) | 3/4 | 75% | 628,244 | 608 |
 | [Exchange orchestration](COMPONENTS.md#exchange) | 3/4 | 75% | 937,491 | 704 |
-| [Order books and matching](COMPONENTS.md#orderbook) | 3/4 | 75% | 1,205,582 | 1,090 |
-| [Clearinghouses and risk](COMPONENTS.md#risk) | 3/4 | 75% | 466,978 | 845 |
+| [Order books and matching](COMPONENTS.md#orderbook) | 3/4 | 75% | 1,204,748 | 1,089 |
+| [Clearinghouses and risk](COMPONENTS.md#risk) | 3/4 | 75% | 467,812 | 846 |
 | [Assets and fixed-point quantities](COMPONENTS.md#assets) | 3/4 | 75% | 593,327 | 674 |
 | [Fees and volume](COMPONENTS.md#fees) | 3/4 | 75% | 348,698 | 366 |
 | [Vaults and subaccounts](COMPONENTS.md#vaults) | 3/4 | 75% | 248,403 | 248 |
