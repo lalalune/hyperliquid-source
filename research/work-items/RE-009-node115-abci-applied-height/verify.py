@@ -167,6 +167,19 @@ def unwind(node, obj, lsda, records, *, split=False):
     return dict(native=target, object_rows=rows, call_indices=sites)
 
 
+def stable_names(raw):
+    # Only compiler disambiguators can vary between checkout paths. Keep
+    # distinct identities distinct, including repeated references.
+    ids = {}
+    pattern = r'(17h)[0-9a-f]{16}(?=E")|(anon\.)[0-9a-f]{32}(?=\.)|(\.llvm\.)[0-9]+(?=")'
+
+    def index(m):
+        prefix = m[1] or m[2] or m[3]
+        return prefix + str(ids.setdefault(m[0], len(ids)))
+
+    return re.sub(pattern, index, raw)
+
+
 def main(args, temp):
     node = d.read_target(args.target.read_bytes())
     print("RE-009 #3923 node #115", d.SHA, "Capstone", capstone.__version__)
@@ -259,7 +272,7 @@ def main(args, temp):
     raw = json.dumps(report, indent=2)+"\n"
     if args.write:
         path.write_text(raw)
-    assert path.read_text() == raw
+    assert stable_names(path.read_text()) == stable_names(raw)
 
 
 if __name__ == "__main__":
