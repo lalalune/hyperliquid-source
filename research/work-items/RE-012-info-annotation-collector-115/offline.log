@@ -1,0 +1,73 @@
+RE-012 #3921 · annotation collection · node #115 · static
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+3aeab733f69c2c9ca13937922b9411ed22fe8d0b981e2201d7830965a80484e5  research/work-items/RE-012-info-annotation-collector-115/rows.rs
+d7386d8c7afc94fc4ade7996498c00335256bc8d00f2eeb31f58bb85f8cc408d  research/work-items/RE-012-info-annotation-collector-115/compare.py
+a1801efa13520bbda1c10622dbe6b9bf6e530b57e5036c23e1c57280c7d6fdf3  research/work-items/RE-012-info-query-cleanup-115/Cargo.lock
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+GNU ar (GNU Binutils for Ubuntu) 2.42
+3.12.3 (main, Jun 19 2026, 12:46:00) [GCC 13.3.0] 5.0.7 0.33
+set -e
+p=research/work-items/RE-012-info-annotation-collector-115
+for d in work/i16a work/i16b;do
+ cargo +1.95.0 build --manifest-path research/work-items/RE-012-info-query-cleanup-115/Cargo.toml --release --offline --locked -j5 --target-dir "$d"
+ deps=$d/release/deps
+ out=$d/rows
+ mkdir -p "$out"
+ rustc +1.95.0 --edition=2021 -O -C overflow-checks=yes -C relocation-model=pie -C codegen-units=16 -C lto=thin -C llvm-args=-rotation-max-header-size=6 --out-dir "$out" --crate-type=staticlib --extern tikv_jemallocator=$(echo "$deps"/libtikv_jemallocator-*.rlib) -L dependency="$deps" "$p/rows.rs"
+ (cd "$out" && ar x librows.a $(ar t librows.a |grep '^rows.rows\.') && sha256sum rows.*.o)
+done
+set -e
+a=research/work-items/RE-004-i3908-b17-balance-row-and-token-extras
+for d in work/i16a work/i16b;do
+ RUSTFLAGS="-C save-temps" cargo +1.95.0 build --release --target x86_64-unknown-linux-gnu --offline --locked -j4 --manifest-path "$a/harness/Cargo.toml" --target-dir "$d/assets"
+done
+c2e423e727225be7074e6d738c1d3ab4049e6e1039f5032fa6067dbcfa602afb  research/work-items/RE-004-i3908-b17-balance-row-and-token-extras/harness/Cargo.lock
+work/i16a
+d8cc96f98fea1e4e5e9d06c90ae6ccb7c72d936f33525563d785a42d3e6ab10b  rows.rows.228848f345f7a5ab-cgu.0.rcgu.o
+16b7a486cf58412cf61b5ac584b95abcf484aa2c6fe3c3325efb37455f63cdc0  rows.rows.228848f345f7a5ab-cgu.1.rcgu.o
+e7204dd5a6bda486f6fba4b3361657b5fe5545a7c32847e488797dd0ac156af9  rows.rows.228848f345f7a5ab-cgu.2.rcgu.o
+09831ef9cbc4b593fa6a35926595c411511f87285672e1c7a183774ef02b119e  rows.rows.228848f345f7a5ab-cgu.3.rcgu.o
+c667d21c739c7d227448942d79ffc9705a31131b4caec3b5b74149eb1798e7f2  rows.rows.228848f345f7a5ab-cgu.4.rcgu.o
+cd69738280999b30db0af35813c63da20ac4d141203ecc124b77644aef42c632  rows.rows.228848f345f7a5ab-cgu.5.rcgu.o
+f8a0561659d9c27ac541e6f71158569c6a4cfebf356e7cf69090ad4ca19f384f  rows.rows.228848f345f7a5ab-cgu.6.rcgu.o
+80e6285be8646fc0a2e982665a479052711a6a4fa19cfe44ac7cf4d0faf92383  rows.rows.228848f345f7a5ab-cgu.7.rcgu.o
+8eedd5d63758f11601642826f2dbf9187f65890c4cb87d83271dc55e036f0fee  rows.rows.228848f345f7a5ab-cgu.8.rcgu.o
+python3 -B research/work-items/RE-012-info-annotation-collector-115/compare.py work/i16a
+0x2f05140 299/339 raw, 10 fields, 339/339 placed
+0x231dc90 217/233 raw, 4 fields, 233/233 placed
+0x231e050 130/142 raw, 3 fields, 142/142 placed
+0x22fe6d0 92/99 raw, 2 fields, 99/99 placed
+0x2381930 633/679 raw, 12 fields, 679/679 placed
+0x2ee7fd0 116/124 raw, 2 fields, 124/124 placed
+0x2eea710 334/366 raw, 8 fields, 366/366 placed
+0x294cb00 331/351 raw, 5 fields, 351/351 placed
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 verified 7 placed plus separate assets control, 3 extent mismatches
+work/i16b
+d8cc96f98fea1e4e5e9d06c90ae6ccb7c72d936f33525563d785a42d3e6ab10b  rows.rows.228848f345f7a5ab-cgu.0.rcgu.o
+16b7a486cf58412cf61b5ac584b95abcf484aa2c6fe3c3325efb37455f63cdc0  rows.rows.228848f345f7a5ab-cgu.1.rcgu.o
+e7204dd5a6bda486f6fba4b3361657b5fe5545a7c32847e488797dd0ac156af9  rows.rows.228848f345f7a5ab-cgu.2.rcgu.o
+09831ef9cbc4b593fa6a35926595c411511f87285672e1c7a183774ef02b119e  rows.rows.228848f345f7a5ab-cgu.3.rcgu.o
+c667d21c739c7d227448942d79ffc9705a31131b4caec3b5b74149eb1798e7f2  rows.rows.228848f345f7a5ab-cgu.4.rcgu.o
+cd69738280999b30db0af35813c63da20ac4d141203ecc124b77644aef42c632  rows.rows.228848f345f7a5ab-cgu.5.rcgu.o
+f8a0561659d9c27ac541e6f71158569c6a4cfebf356e7cf69090ad4ca19f384f  rows.rows.228848f345f7a5ab-cgu.6.rcgu.o
+80e6285be8646fc0a2e982665a479052711a6a4fa19cfe44ac7cf4d0faf92383  rows.rows.228848f345f7a5ab-cgu.7.rcgu.o
+8eedd5d63758f11601642826f2dbf9187f65890c4cb87d83271dc55e036f0fee  rows.rows.228848f345f7a5ab-cgu.8.rcgu.o
+python3 -B research/work-items/RE-012-info-annotation-collector-115/compare.py work/i16b
+0x2f05140 299/339 raw, 10 fields, 339/339 placed
+0x231dc90 217/233 raw, 4 fields, 233/233 placed
+0x231e050 130/142 raw, 3 fields, 142/142 placed
+0x22fe6d0 92/99 raw, 2 fields, 99/99 placed
+0x2381930 633/679 raw, 12 fields, 679/679 placed
+0x2ee7fd0 116/124 raw, 2 fields, 124/124 placed
+0x2eea710 334/366 raw, 8 fields, 366/366 placed
+0x294cb00 331/351 raw, 5 fields, 351/351 placed
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 verified 7 placed plus separate assets control, 3 extent mismatches
+All rows objects byte-identical across builds
+8415c9b2db1dc7d83597b7bcd04a53ed678781280f3ed4aa9000d883fba2f784  research/work-items/RE-012-info-annotation-collector-115/comparison.json

@@ -1,0 +1,27 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+cargo +1.95.0 rustc --release --manifest-path research/work-items/RE-012-info-timed-reads-115/Cargo.toml --target-dir work/i14a --offline --locked -j 5 -- -C save-temps
+python3 -B research/work-items/RE-012-info-timed-reads-115/compare.py work/i14a
+RE-012 #3921 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+perpCategories 1569 vs 1639, event tree 4a600670e5d0543af9a1b8e32a88b5fe68e07498fd350620d53d08be0c4805a8 cleanup raw 275 placed 335
+perpConciseAnnotations 1569 vs 1639, event tree 72f32db2591ef52d8f6f8395117b318f9ce7750e70fc1f2183c9450eca4de474 cleanup raw 275 placed 335
+tokenConciseAnnotations 1569 vs 1639, event tree 8eceb56d9ad293eca8621b155b34cd7f76ee478e7093c1a4619d0810390c6adc cleanup raw 275 placed 335
+Shared Once methods raw 312 placed 360
+405 overlap cases and all 256 configuration bytes
+Wrong reader, missing pad, strict threshold and drop destination controls passed
+cargo +1.95.0 rustc --release --manifest-path research/work-items/RE-012-info-timed-reads-115/Cargo.toml --target-dir work/i14b --offline --locked -j 5 -- -C save-temps
+python3 -B research/work-items/RE-012-info-timed-reads-115/compare.py work/i14b
+RE-012 #3921 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+perpCategories 1569 vs 1639, event tree 4a600670e5d0543af9a1b8e32a88b5fe68e07498fd350620d53d08be0c4805a8 cleanup raw 275 placed 335
+perpConciseAnnotations 1569 vs 1639, event tree 72f32db2591ef52d8f6f8395117b318f9ce7750e70fc1f2183c9450eca4de474 cleanup raw 275 placed 335
+tokenConciseAnnotations 1569 vs 1639, event tree 8eceb56d9ad293eca8621b155b34cd7f76ee478e7093c1a4619d0810390c6adc cleanup raw 275 placed 335
+Shared Once methods raw 312 placed 360
+405 overlap cases and all 256 configuration bytes
+Wrong reader, missing pad, strict threshold and drop destination controls passed
+d32d606d4ef8690680e8a230bfbc2e6024d5dc9d4510cf624c41d663243ca3b9  research/work-items/RE-012-info-timed-reads-115/comparison.json

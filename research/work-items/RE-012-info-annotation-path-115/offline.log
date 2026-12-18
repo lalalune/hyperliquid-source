@@ -1,0 +1,118 @@
+RE-012 #3921 node #115 Linux x86-64 offline static comparison
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+5eda56642a186de23d899219249cda6d2aa8432d224e253aa464715d751f4c42  research/work-items/RE-012-info-annotation-path-115/rows.rs
+5a32d9267ece15a5a201138bcb370ce01036912732e37e6f5f6ae0350768c460  research/work-items/RE-012-info-annotation-path-115/projection.rs
+721fd756abb21deef5a4722e65d7f05078d84ddd62926d9fa3e5b6312fb91e9b  research/work-items/RE-012-info-annotation-path-115/compare.py
+a1801efa13520bbda1c10622dbe6b9bf6e530b57e5036c23e1c57280c7d6fdf3  research/work-items/RE-012-info-query-cleanup-115/Cargo.lock
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+GNU ar (GNU Binutils for Ubuntu) 2.42
+3.12.3 5.0.7 0.33
+Two fresh builds, commands in README.md
+   Compiling shlex v2.0.1
+   Compiling find-msvc-tools v0.1.18
+   Compiling libc v0.2.191
+   Compiling cc v1.14.0
+   Compiling tikv-jemalloc-sys v0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7
+   Compiling tikv-jemallocator v0.6.0
+   Compiling query_cleanup v0.1.0
+    Finished `release` profile [optimized] target(s) in 15.47s
+19cf01dfc4d5c1be98a1df041f3d4ffda68d79fce26787704d1131493bb9f881  rows.projection.projection.a5e5b22350d6b94b-cgu.0.rcgu.o.rcgu.o
+9faefdf23d7f8af8ecb6aaba0b5f43d1070e3e9aed9313645dc3d6c845ef8c39  rows.projection.projection.a5e5b22350d6b94b-cgu.1.rcgu.o.rcgu.o
+d7ea7e5e9fedc505f83ab255047c9c5ff5e86ec6a9b8b6c048377ca9ed6161f6  rows.projection.projection.a5e5b22350d6b94b-cgu.2.rcgu.o.rcgu.o
+a738d7831e609de8232e0cd27bf8fbfe0784c7fd43850d231291fb3257a8822b  rows.rows.228848f345f7a5ab-cgu.0.rcgu.o
+6b2f948e14b2fafb449bdea7d7a3d668413ff533da96d0e0654ff8f67e31343e  rows.rows.228848f345f7a5ab-cgu.1.rcgu.o
+2dbdb3d9b5bdddbac8b56b2b896805376d740ee3fd35db7354796731b82d1c01  rows.rows.228848f345f7a5ab-cgu.2.rcgu.o
+09831ef9cbc4b593fa6a35926595c411511f87285672e1c7a183774ef02b119e  rows.rows.228848f345f7a5ab-cgu.3.rcgu.o
+e168021c3144d0f955a6a629b514ad6e9e70a2b240fb360e04a72a3af6b7f41d  rows.rows.228848f345f7a5ab-cgu.4.rcgu.o
+493108edfa1ee7542750f8b091fde00071e7f5725ab160cfb9dbe0e93fe588ce  rows.rows.228848f345f7a5ab-cgu.5.rcgu.o
+14cf3f145fc88340ffc48ef5a733d14a3bc1d7b0a379e56b32a6dc65e02ec971  rows.rows.228848f345f7a5ab-cgu.6.rcgu.o
+   Compiling shlex v2.0.1
+   Compiling find-msvc-tools v0.1.18
+   Compiling libc v0.2.191
+   Compiling cc v1.14.0
+   Compiling tikv-jemalloc-sys v0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7
+   Compiling tikv-jemallocator v0.6.0
+   Compiling query_cleanup v0.1.0
+    Finished `release` profile [optimized] target(s) in 15.21s
+19cf01dfc4d5c1be98a1df041f3d4ffda68d79fce26787704d1131493bb9f881  rows.projection.projection.a5e5b22350d6b94b-cgu.0.rcgu.o.rcgu.o
+9faefdf23d7f8af8ecb6aaba0b5f43d1070e3e9aed9313645dc3d6c845ef8c39  rows.projection.projection.a5e5b22350d6b94b-cgu.1.rcgu.o.rcgu.o
+d7ea7e5e9fedc505f83ab255047c9c5ff5e86ec6a9b8b6c048377ca9ed6161f6  rows.projection.projection.a5e5b22350d6b94b-cgu.2.rcgu.o.rcgu.o
+a738d7831e609de8232e0cd27bf8fbfe0784c7fd43850d231291fb3257a8822b  rows.rows.228848f345f7a5ab-cgu.0.rcgu.o
+6b2f948e14b2fafb449bdea7d7a3d668413ff533da96d0e0654ff8f67e31343e  rows.rows.228848f345f7a5ab-cgu.1.rcgu.o
+2dbdb3d9b5bdddbac8b56b2b896805376d740ee3fd35db7354796731b82d1c01  rows.rows.228848f345f7a5ab-cgu.2.rcgu.o
+09831ef9cbc4b593fa6a35926595c411511f87285672e1c7a183774ef02b119e  rows.rows.228848f345f7a5ab-cgu.3.rcgu.o
+e168021c3144d0f955a6a629b514ad6e9e70a2b240fb360e04a72a3af6b7f41d  rows.rows.228848f345f7a5ab-cgu.4.rcgu.o
+493108edfa1ee7542750f8b091fde00071e7f5725ab160cfb9dbe0e93fe588ce  rows.rows.228848f345f7a5ab-cgu.5.rcgu.o
+14cf3f145fc88340ffc48ef5a733d14a3bc1d7b0a379e56b32a6dc65e02ec971  rows.rows.228848f345f7a5ab-cgu.6.rcgu.o
+python3 -B research/work-items/RE-012-info-annotation-path-115/compare.py work/i17c
+0x2381930 633/679 raw, 12 fields, 679/679 placed
+0x2f05140 299/339 raw, 10 fields, 339/339 placed
+0x2eea710 334/366 raw, 8 fields, 366/366 placed
+0x2ee7fd0 116/124 raw, 2 fields, 124/124 placed
+0x22fe6d0 92/99 raw, 2 fields, 99/99 placed
+0x231e050 130/142 raw, 3 fields, 142/142 placed
+0x231dc90 217/233 raw, 4 fields, 233/233 placed
+0x294cb00 331/351 raw, 5 fields, 351/351 placed
+0x2391040 536/552 raw, 4 fields, 552/552 placed
+0x2311360 141/157 raw, 4 fields, 157/157 placed
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 10 placed, 13 internal edges
+python3 -B research/work-items/RE-012-info-annotation-path-115/compare.py work/i17d
+0x2381930 633/679 raw, 12 fields, 679/679 placed
+0x2f05140 299/339 raw, 10 fields, 339/339 placed
+0x2eea710 334/366 raw, 8 fields, 366/366 placed
+0x2ee7fd0 116/124 raw, 2 fields, 124/124 placed
+0x22fe6d0 92/99 raw, 2 fields, 99/99 placed
+0x231e050 130/142 raw, 3 fields, 142/142 placed
+0x231dc90 217/233 raw, 4 fields, 233/233 placed
+0x294cb00 331/351 raw, 5 fields, 351/351 placed
+0x2391040 536/552 raw, 4 fields, 552/552 placed
+0x2311360 141/157 raw, 4 fields, 157/157 placed
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 10 placed, 13 internal edges
+
+Separate RE-010 controls from repository root
+python3 -B -m unittest tests.test_action_dispatch_spot_classes_115
+....
+----------------------------------------------------------------------
+Ran 4 tests in 0.285s
+
+OK
+class_token 0x3c07600 from 0x2c207ab via 0x64e4ec8 raw 388/416, non-relocation 384/384
+class_pair 0x3c49e70 from 0x2c20816 via 0x64e7a08 raw 426/462, non-relocation 422/422
+CARGO_BUILD_JOBS=4 python3 -B research/work-items/RE-010-node115-admission-spot-classes/verify.py --rebuild (exit 1)
+class_token 0x3c07600 from 0x2c207ab via 0x64e4ec8 raw 388/416, non-relocation 384/384
+class_pair 0x3c49e70 from 0x2c20816 via 0x64e7a08 raw 426/462, non-relocation 422/422
+Traceback (most recent call last):
+  File "research/work-items/RE-010-node115-admission-spot-classes/verify.py", line 178, in <module>
+    verify(args.write, args.rebuild, args.deps)
+  File "research/work-items/RE-010-node115-admission-spot-classes/verify.py", line 169, in verify
+    require(path.read_text() == text, f"{path.name} differs")
+  File "research/work-items/RE-010-node115-dispatch-switches/verify.py", line 36, in require
+    raise ValueError(message)
+ValueError: records.json differs
+Comparison of compile_roots(deps) output and recorded relocation names, fresh suffix first
+versions 5.0.7 5.0.7
+input roots.rs True
+input other.rs True
+input classes.rs True
+harness Cargo.toml True
+harness Cargo.lock True
+harness ad_val_ref/Cargo.toml True
+class_token 0x3c07600 416 _ZN3idx11class_token17h50f545839cb9be38E _ZN3idx11class_token17h50f545839cb9be38E
+bytes True metrics True linked True
+symbol $GT$4hash17hfd098745c4803ef5E.llvm.15112232010630927899 $GT$4hash17hfd098745c4803ef5E.llvm.18263648208078075029
+symbol $GT$4hash17h8bc206e9f8a128b3E.llvm.15112232010630927899 $GT$4hash17h8bc206e9f8a128b3E.llvm.18263648208078075029
+symbol e4389ccd4087cd5e0a4eb82e7a7.1.llvm.15112232010630927899 e4389ccd4087cd5e0a4eb82e7a7.1.llvm.18263648208078075029
+symbol e4389ccd4087cd5e0a4eb82e7a7.1.llvm.15112232010630927899 e4389ccd4087cd5e0a4eb82e7a7.1.llvm.18263648208078075029
+class_pair 0x3c49e70 462 _ZN3idx10class_pair17h03ffde3053419465E _ZN3idx10class_pair17h03ffde3053419465E
+bytes True metrics True linked True
+symbol $GT$4hash17hfd098745c4803ef5E.llvm.15112232010630927899 $GT$4hash17hfd098745c4803ef5E.llvm.18263648208078075029
+symbol $GT$4hash17h8bc206e9f8a128b3E.llvm.15112232010630927899 $GT$4hash17h8bc206e9f8a128b3E.llvm.18263648208078075029
+symbol e4389ccd4087cd5e0a4eb82e7a7.1.llvm.15112232010630927899 e4389ccd4087cd5e0a4eb82e7a7.1.llvm.18263648208078075029
+symbol e4389ccd4087cd5e0a4eb82e7a7.1.llvm.15112232010630927899 e4389ccd4087cd5e0a4eb82e7a7.1.llvm.18263648208078075029

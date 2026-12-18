@@ -1,0 +1,25 @@
+RE-012 #3921. Offline node #115 spot projection
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+cargo +1.95.0 rustc --manifest-path research/work-items/RE-012-info-spot-projection-115/Cargo.toml --target-dir work/i12a --offline --release --locked -j 5 -- -C save-temps
+python3 -B research/work-items/RE-012-info-spot-projection-115/compare.py work/i12a
+0x235e980 1000 984 extent mismatch - relocations 17 CFI 63 63 sites 4
+address collector after placement 597 last difference 0x2380eaf
+0x2380b20 1066 1066 unmatched 553 relocations 17 CFI 63 63 sites 4
+0x24c65e0 459 459 placed 439 relocations 5 CFI 59 59 sites 0
+0x24cc980 311 311 raw 311 relocations 0 CFI 3 3 sites 0
+0x2a918f0 4140 4201 extent mismatch - relocations 51 CFI 67 63 sites 17
+cargo +1.95.0 rustc --manifest-path research/work-items/RE-012-info-spot-projection-115/Cargo.toml --target-dir work/i12b --offline --release --locked -j 5 -- -C save-temps
+python3 -B research/work-items/RE-012-info-spot-projection-115/compare.py work/i12b
+0x235e980 1000 984 extent mismatch - relocations 17 CFI 63 63 sites 4
+address collector after placement 597 last difference 0x2380eaf
+0x2380b20 1066 1066 unmatched 553 relocations 17 CFI 63 63 sites 4
+0x24c65e0 459 459 placed 439 relocations 5 CFI 59 59 sites 0
+0x24cc980 311 311 raw 311 relocations 0 CFI 3 3 sites 0
+0x2a918f0 4140 4201 extent mismatch - relocations 51 CFI 67 63 sites 17
