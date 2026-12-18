@@ -34,7 +34,7 @@ Full-scope acceptance reviewed on **2026-12-17**.
 
 Accepted full-scope gates: **70/92**.
 
-**381 active Rust implementation areas · 380 top-level Cargo manifests · 11956 #115 research work items.**
+**381 active Rust implementation areas · 380 top-level Cargo manifests · 11958 #115 research work items.**
 
 These inventory counts describe available work, not completed components.
 
@@ -49,17 +49,17 @@ These inventory counts describe available work, not completed components.
 | Components with full behavioral validation | 23/23 | 100.00% |
 | Components with full code/data identity | 1/23 | 4.35% |
 | Target .text bytes compared | 67,163,888/83,719,936 | 80.22449% |
-| Target .text bytes raw-equal | 64,395,895/83,719,936 | 76.91823% |
+| Target .text bytes raw-equal | 64,396,147/83,719,936 | 76.91853% |
 | Target .text bytes relocation-qualified | 67,088,455/83,719,936 | 80.13438% |
 | Non-.text file-backed bytes compared | 6,496,005/22,176,096 | 29.29283% |
 | Non-.text file-backed bytes raw-equal | 6,496,005/22,176,096 | 29.29283% |
 | Whole-ELF bytes compared | 73,659,893/105,896,032 | 69.55869% |
-| Whole-ELF bytes raw-equal | 70,891,900/105,896,032 | 66.94481% |
+| Whole-ELF bytes raw-equal | 70,892,152/105,896,032 | 66.94505% |
 | First-party .text bytes compared | 18,841,739/83,719,936 | 22.50568% |
 | Indexed unwind starts with a comparison window at the same address | 125,573/135,313 | 92.80187% |
 | Component work areas with registered Rust paths | 23/23 | 100.00% |
 | Active `src/` Rust areas registered in `components.json` | 378/381 | 99.21% |
-| Research work items with top-level `MANIFEST.sha256`/`manifest.sha256` | 11,827/11,956 | 98.92% |
+| Research work items with top-level `MANIFEST.sha256`/`manifest.sha256` | 11,829/11,958 | 98.92% |
 | Tracked research questions with reviewed evidence | 4/5 | 80.00% |
 
 Gate percentages require acceptance of the full component scope.
@@ -149,7 +149,7 @@ Both complete source and target extents are authenticated. These candidates have
 
 ## Full target coverage
 
-Compared .text: 67,163,888/83,719,936 bytes (80.22449%). Raw-equal positions: 64,395,895/83,719,936 (76.91823%). Whole ELF reproduced: no.
+Compared .text: 67,163,888/83,719,936 bytes (80.22449%). Raw-equal positions: 64,396,147/83,719,936 (76.91853%). Whole ELF reproduced: no.
 
 Compared non-.text file-backed data: 6,496,005/22,176,096 bytes (29.29283%). Raw-equal positions: 6,496,005/22,176,096 (29.29283%).
 
@@ -112459,10 +112459,10 @@ Of 135,313 node #115 unwind-index entries, 125,573 start at the address of a com
 | [serde Visitor::expecting (enum Tpsl) (0x5a2f130)](../research/work-items/RE-006-i3915-orderbook-relocations-raw-equal/comparison.json) | `0x5a2f130..0x5a2f149` | first-party clean-room rebuild | 25/25 (100.00%) |
 | [serde Visitor::expecting (enum UntriggeredOrder) (0x24203d0)](../research/work-items/RE-001-node115-first-party-byte-census/census.json) | `0x24203d0..0x24203e9` | first-party clean-room rebuild | 21/25 (84.00%) |
 | [serde Visitor::expecting (enum UntriggeredOrder) (0x38dbc00)](../research/work-items/RE-001-node115-first-party-byte-census/census.json) | `0x38dbc00..0x38dbc19` | first-party clean-room rebuild | 21/25 (84.00%) |
-| [serde Visitor::expecting (enum UntriggeredOrder) (0x5941d50)](../research/work-items/RE-001-node115-first-party-byte-census/census.json) | `0x5941d50..0x5941d69` | first-party clean-room rebuild | 21/25 (84.00%) |
+| [serde Visitor::expecting (enum UntriggeredOrder) (0x5941d50)](../research/work-items/RE-006-i3915-book-expected/records.json) | `0x5941d50..0x5941d69` | first-party clean-room rebuild | 25/25 (100.00%) |
 | [serde Visitor::expecting (struct Book) (0x2420980)](../research/work-items/RE-001-node115-first-party-byte-census/census.json) | `0x2420980..0x2420999` | first-party clean-room rebuild | 21/25 (84.00%) |
 | [serde Visitor::expecting (struct Book) (0x38dbc60)](../research/work-items/RE-001-node115-first-party-byte-census/census.json) | `0x38dbc60..0x38dbc79` | first-party clean-room rebuild | 21/25 (84.00%) |
-| [serde Visitor::expecting (struct Book) (0x5941f50)](../research/work-items/RE-001-node115-first-party-byte-census/census.json) | `0x5941f50..0x5941f69` | first-party clean-room rebuild | 21/25 (84.00%) |
+| [serde Visitor::expecting (struct Book) (0x5941f50)](../research/work-items/RE-006-i3915-book-expected/records.json) | `0x5941f50..0x5941f69` | first-party clean-room rebuild | 25/25 (100.00%) |
 | [serde Visitor::expecting (struct BookOrder) (0x25eb8e0)](../research/work-items/RE-006-i3915-orderbook-relocations-raw-equal/comparison.json) | `0x25eb8e0..0x25eb8f9` | first-party clean-room rebuild | 25/25 (100.00%) |
 | [serde Visitor::expecting (struct BookOrder) (0x44dc110)](../research/work-items/RE-006-i3915-orderbook-relocations-raw-equal/comparison.json) | `0x44dc110..0x44dc129` | first-party clean-room rebuild | 25/25 (100.00%) |
 | [serde Visitor::expecting (struct BookOrder) (0x51ad390)](../research/work-items/RE-006-i3915-orderbook-relocations-raw-equal/comparison.json) | `0x51ad390..0x51ad3a9` | first-party clean-room rebuild | 25/25 (100.00%) |
@@ -112501,16 +112501,16 @@ Of 135,313 node #115 unwind-index entries, 125,573 start at the address of a com
 | [serde Visitor::expecting (struct ScheduledCancel) (0x4d9c350)](../research/work-items/RE-006-i3915-orderbook-relocations-raw-equal/comparison.json) | `0x4d9c350..0x4d9c369` | first-party clean-room rebuild | 25/25 (100.00%) |
 | [serde Visitor::expecting (struct Slab) (0x2420900)](../research/work-items/RE-001-node115-first-party-byte-census/census.json) | `0x2420900..0x2420919` | first-party clean-room rebuild | 21/25 (84.00%) |
 | [serde Visitor::expecting (struct Slab) (0x42296b0)](../research/work-items/RE-001-node115-first-party-byte-census/census.json) | `0x42296b0..0x42296c9` | first-party clean-room rebuild | 21/25 (84.00%) |
-| [serde Visitor::expecting (struct Slab) (0x5941ed0)](../research/work-items/RE-001-node115-first-party-byte-census/census.json) | `0x5941ed0..0x5941ee9` | first-party clean-room rebuild | 21/25 (84.00%) |
+| [serde Visitor::expecting (struct Slab) (0x5941ed0)](../research/work-items/RE-006-i3915-book-expected/records.json) | `0x5941ed0..0x5941ee9` | first-party clean-room rebuild | 25/25 (100.00%) |
 | [serde Visitor::expecting (struct TrailingStopOrder) (0x2d4a3a0)](../research/work-items/RE-001-node115-first-party-byte-census/census.json) | `0x2d4a3a0..0x2d4a3b9` | first-party clean-room rebuild | 21/25 (84.00%) |
 | [serde Visitor::expecting (struct TrailingStopOrder) (0x38db840)](../research/work-items/RE-001-node115-first-party-byte-census/census.json) | `0x38db840..0x38db859` | first-party clean-room rebuild | 21/25 (84.00%) |
-| [serde Visitor::expecting (struct TrailingStopOrder) (0x5a2f010)](../research/work-items/RE-001-node115-first-party-byte-census/census.json) | `0x5a2f010..0x5a2f029` | first-party clean-room rebuild | 21/25 (84.00%) |
+| [serde Visitor::expecting (struct TrailingStopOrder) (0x5a2f010)](../research/work-items/RE-006-i3915-book-expected/records.json) | `0x5a2f010..0x5a2f029` | first-party clean-room rebuild | 25/25 (100.00%) |
 | [serde Visitor::expecting (struct Trigger) (0x2420220)](../research/work-items/RE-001-node115-first-party-byte-census/census.json) | `0x2420220..0x2420239` | first-party clean-room rebuild | 21/25 (84.00%) |
 | [serde Visitor::expecting (struct Trigger) (0x44dc1d0)](../research/work-items/RE-001-node115-first-party-byte-census/census.json) | `0x44dc1d0..0x44dc1e9` | first-party clean-room rebuild | 21/25 (84.00%) |
-| [serde Visitor::expecting (struct Trigger) (0x5a2ef90)](../research/work-items/RE-001-node115-first-party-byte-census/census.json) | `0x5a2ef90..0x5a2efa9` | first-party clean-room rebuild | 21/25 (84.00%) |
+| [serde Visitor::expecting (struct Trigger) (0x5a2ef90)](../research/work-items/RE-006-i3915-book-expected/records.json) | `0x5a2ef90..0x5a2efa9` | first-party clean-room rebuild | 25/25 (100.00%) |
 | [serde Visitor::expecting (struct TriggerOrder) (0x2420470)](../research/work-items/RE-001-node115-first-party-byte-census/census.json) | `0x2420470..0x2420489` | first-party clean-room rebuild | 21/25 (84.00%) |
 | [serde Visitor::expecting (struct TriggerOrder) (0x44dc530)](../research/work-items/RE-001-node115-first-party-byte-census/census.json) | `0x44dc530..0x44dc549` | first-party clean-room rebuild | 21/25 (84.00%) |
-| [serde Visitor::expecting (struct TriggerOrder) (0x5a2f4b0)](../research/work-items/RE-001-node115-first-party-byte-census/census.json) | `0x5a2f4b0..0x5a2f4c9` | first-party clean-room rebuild | 21/25 (84.00%) |
+| [serde Visitor::expecting (struct TriggerOrder) (0x5a2f4b0)](../research/work-items/RE-006-i3915-book-expected/records.json) | `0x5a2f4b0..0x5a2f4c9` | first-party clean-room rebuild | 25/25 (100.00%) |
 | [serde Visitor::expecting (struct TriggerWireSerde) (0x2773670)](../research/work-items/RE-007-alt-visitor-description-witness/comparison.json) | `0x2773670..0x2773689` | first-party clean-room rebuild | 25/25 (100.00%) |
 | [serde Visitor::expecting (struct TriggerWireSerde) (0x41fe370)](../research/work-items/RE-007-alt-visitor-description-witness/comparison.json) | `0x41fe370..0x41fe389` | first-party clean-room rebuild | 25/25 (100.00%) |
 | [serde Visitor::expecting (struct TriggerWireSerde) (0x51add30)](../research/work-items/RE-007-alt-visitor-description-witness/comparison.json) | `0x51add30..0x51add49` | first-party clean-room rebuild | 25/25 (100.00%) |
@@ -112522,16 +112522,16 @@ Of 135,313 node #115 unwind-index entries, 125,573 start at the address of a com
 | [serde Visitor::expecting (struct TwapHeapKey) (0x5a2f3d0)](../research/work-items/RE-006-i3915-orderbook-relocations-raw-equal/comparison.json) | `0x5a2f3d0..0x5a2f3e9` | first-party clean-room rebuild | 25/25 (100.00%) |
 | [serde Visitor::expecting (struct TwapSchedule) (0x2d4a5d0)](../research/work-items/RE-001-node115-first-party-byte-census/census.json) | `0x2d4a5d0..0x2d4a5e9` | first-party clean-room rebuild | 21/25 (84.00%) |
 | [serde Visitor::expecting (struct TwapSchedule) (0x38db9c0)](../research/work-items/RE-001-node115-first-party-byte-census/census.json) | `0x38db9c0..0x38db9d9` | first-party clean-room rebuild | 21/25 (84.00%) |
-| [serde Visitor::expecting (struct TwapSchedule) (0x5a2f170)](../research/work-items/RE-001-node115-first-party-byte-census/census.json) | `0x5a2f170..0x5a2f189` | first-party clean-room rebuild | 21/25 (84.00%) |
+| [serde Visitor::expecting (struct TwapSchedule) (0x5a2f170)](../research/work-items/RE-006-i3915-book-expected/records.json) | `0x5a2f170..0x5a2f189` | first-party clean-room rebuild | 25/25 (100.00%) |
 | [serde Visitor::expecting (struct TwapState) (0x2d4a2a0)](../research/work-items/RE-007-alt-visitor-description-witness/comparison.json) | `0x2d4a2a0..0x2d4a2b9` | first-party clean-room rebuild | 25/25 (100.00%) |
 | [serde Visitor::expecting (struct TwapState) (0x38dbba0)](../research/work-items/RE-007-alt-visitor-description-witness/comparison.json) | `0x38dbba0..0x38dbbb9` | first-party clean-room rebuild | 25/25 (100.00%) |
 | [serde Visitor::expecting (struct TwapState) (0x5a2efd0)](../research/work-items/RE-006-i3915-orderbook-relocations-raw-equal/comparison.json) | `0x5a2efd0..0x5a2efe9` | first-party clean-room rebuild | 25/25 (100.00%) |
 | [serde Visitor::expecting (struct TwapTracker) (0x2d4a300)](../research/work-items/RE-001-node115-first-party-byte-census/census.json) | `0x2d4a300..0x2d4a319` | first-party clean-room rebuild | 21/25 (84.00%) |
 | [serde Visitor::expecting (struct TwapTracker) (0x38db640)](../research/work-items/RE-001-node115-first-party-byte-census/census.json) | `0x38db640..0x38db659` | first-party clean-room rebuild | 21/25 (84.00%) |
-| [serde Visitor::expecting (struct TwapTracker) (0x5a2f270)](../research/work-items/RE-001-node115-first-party-byte-census/census.json) | `0x5a2f270..0x5a2f289` | first-party clean-room rebuild | 21/25 (84.00%) |
+| [serde Visitor::expecting (struct TwapTracker) (0x5a2f270)](../research/work-items/RE-006-i3915-book-expected/records.json) | `0x5a2f270..0x5a2f289` | first-party clean-room rebuild | 25/25 (100.00%) |
 | [serde Visitor::expecting (struct TwapTrigger) (0x2d4a3e0)](../research/work-items/RE-001-node115-first-party-byte-census/census.json) | `0x2d4a3e0..0x2d4a3f9` | first-party clean-room rebuild | 21/25 (84.00%) |
 | [serde Visitor::expecting (struct TwapTrigger) (0x38db920)](../research/work-items/RE-001-node115-first-party-byte-census/census.json) | `0x38db920..0x38db939` | first-party clean-room rebuild | 21/25 (84.00%) |
-| [serde Visitor::expecting (struct TwapTrigger) (0x5a2f070)](../research/work-items/RE-001-node115-first-party-byte-census/census.json) | `0x5a2f070..0x5a2f089` | first-party clean-room rebuild | 21/25 (84.00%) |
+| [serde Visitor::expecting (struct TwapTrigger) (0x5a2f070)](../research/work-items/RE-006-i3915-book-expected/records.json) | `0x5a2f070..0x5a2f089` | first-party clean-room rebuild | 25/25 (100.00%) |
 | [serde Visitor::expecting (struct TwapTriggerWire) (0x292c9f0)](../research/work-items/RE-007-alt-visitor-description-witness/comparison.json) | `0x292c9f0..0x292ca09` | first-party clean-room rebuild | 25/25 (100.00%) |
 | [serde Visitor::expecting (struct TwapTriggerWire) (0x3bcfa90)](../research/work-items/RE-007-alt-visitor-description-witness/comparison.json) | `0x3bcfa90..0x3bcfaa9` | first-party clean-room rebuild | 25/25 (100.00%) |
 | [serde Visitor::expecting (struct TwapTriggerWire) (0x51ad960)](../research/work-items/RE-007-alt-visitor-description-witness/comparison.json) | `0x51ad960..0x51ad979` | first-party clean-room rebuild | 25/25 (100.00%) |
@@ -112543,12 +112543,12 @@ Of 135,313 node #115 unwind-index entries, 125,573 start at the address of a com
 | [serde Visitor::expecting (struct UserCloidTracker) (0x4d9bf40)](../research/work-items/RE-006-i3915-orderbook-relocations-raw-equal/comparison.json) | `0x4d9bf40..0x4d9bf59` | first-party clean-room rebuild | 25/25 (100.00%) |
 | [serde Visitor::expecting (struct WaitingTwap) (0x2d4a360)](../research/work-items/RE-001-node115-first-party-byte-census/census.json) | `0x2d4a360..0x2d4a379` | first-party clean-room rebuild | 21/25 (84.00%) |
 | [serde Visitor::expecting (struct WaitingTwap) (0x38dbbe0)](../research/work-items/RE-001-node115-first-party-byte-census/census.json) | `0x38dbbe0..0x38dbbf9` | first-party clean-room rebuild | 21/25 (84.00%) |
-| [serde Visitor::expecting (struct WaitingTwap) (0x5a2f090)](../research/work-items/RE-001-node115-first-party-byte-census/census.json) | `0x5a2f090..0x5a2f0a9` | first-party clean-room rebuild | 21/25 (84.00%) |
+| [serde Visitor::expecting (struct WaitingTwap) (0x5a2f090)](../research/work-items/RE-006-i3915-book-expected/records.json) | `0x5a2f090..0x5a2f0a9` | first-party clean-room rebuild | 25/25 (100.00%) |
 | [serde Visitor::expecting (tuple struct BookOrderKey) (0x2420a80)](../research/work-items/RE-006-i3915-orderbook-relocations-raw-equal/comparison.json) | `0x2420a80..0x2420a99` | first-party clean-room rebuild | 25/25 (100.00%) |
 | [serde Visitor::expecting (tuple struct BookOrderKey) (0x452a1a0)](../research/work-items/RE-006-i3915-orderbook-relocations-raw-equal/comparison.json) | `0x452a1a0..0x452a1b9` | first-party clean-room rebuild | 25/25 (100.00%) |
 | [serde Visitor::expecting (tuple struct BookOrderKey) (0x5942710)](../research/work-items/RE-006-i3915-orderbook-relocations-raw-equal/comparison.json) | `0x5942710..0x5942729` | first-party clean-room rebuild | 25/25 (100.00%) |
 | [serde Visitor::expecting (tuple struct BookOrders) (0x452a100)](../research/work-items/RE-001-node115-first-party-byte-census/census.json) | `0x452a100..0x452a119` | first-party clean-room rebuild | 21/25 (84.00%) |
-| [serde Visitor::expecting (tuple struct BookOrders) (0x5941e30)](../research/work-items/RE-001-node115-first-party-byte-census/census.json) | `0x5941e30..0x5941e49` | first-party clean-room rebuild | 21/25 (84.00%) |
+| [serde Visitor::expecting (tuple struct BookOrders) (0x5941e30)](../research/work-items/RE-006-i3915-book-expected/records.json) | `0x5941e30..0x5941e49` | first-party clean-room rebuild | 25/25 (100.00%) |
 | [serde Visitor::expecting (tuple struct Books) (0x26a1820)](../research/work-items/RE-001-node115-first-party-byte-census/census.json) | `0x26a1820..0x26a1839` | first-party clean-room rebuild | 21/25 (84.00%) |
 | [serde Visitor::expecting (tuple struct Books) (0x3f14690)](../research/work-items/RE-001-node115-first-party-byte-census/census.json) | `0x3f14690..0x3f146a9` | first-party clean-room rebuild | 21/25 (84.00%) |
 | [serde Visitor::expecting (tuple struct Books) (0x5942070)](../research/work-items/RE-006-i3915-orderbook-relocations-raw-equal/comparison.json) | `0x5942070..0x5942089` | first-party clean-room rebuild | 25/25 (100.00%) |
@@ -112824,7 +112824,7 @@ Of 135,313 node #115 unwind-index entries, 125,573 start at the address of a com
 | [action-wire Visitor::expecting(struct TrailingStopOrderAction) (0x51ad5c0)](../research/work-items/RE-007-alt-visitor-description-witness/comparison.json) | `0x51ad5c0..0x51ad5d9` | first-party clean-room rebuild | 25/25 (100.00%) |
 | [orderbook <&&BookOrderKey as Debug>::fmt (0x5940ce0)](../research/work-items/RE-001-node115-first-party-debug-wave1-census/windows.json) | `0x5940ce0..0x5940e0b` | first-party clean-room rebuild | 268/299 (89.63%) |
 | [orderbook <&&Oid as Debug>::fmt (0x5941950)](../research/work-items/RE-001-node115-first-party-debug-wave1-census/windows.json) | `0x5941950..0x5941a7b` | first-party clean-room rebuild | 268/299 (89.63%) |
-| [orderbook Visitor::expecting(struct Half) (0x59421f0)](../research/work-items/RE-001-node115-first-party-debug-wave1-census/windows.json) | `0x59421f0..0x5942209` | first-party clean-room rebuild | 21/25 (84.00%) |
+| [orderbook Visitor::expecting(struct Half) (0x59421f0)](../research/work-items/RE-006-i3915-book-expected/records.json) | `0x59421f0..0x5942209` | first-party clean-room rebuild | 25/25 (100.00%) |
 | [orderbook Visitor::expecting(tuple struct Oid) (0x5942210)](../research/work-items/RE-006-i3915-orderbook-relocations-raw-equal/comparison.json) | `0x5942210..0x5942229` | first-party clean-room rebuild | 25/25 (100.00%) |
 | [orderbook Visitor::expecting(enum Retracement) (0x5a2f2d0)](../research/work-items/RE-006-i3915-orderbook-relocations-raw-equal/comparison.json) | `0x5a2f2d0..0x5a2f2e9` | first-party clean-room rebuild | 25/25 (100.00%) |
 | [OrderGroupingField::visit_bytes (RMP, g) (.text._ZN19fp_debug_w2_harness4m_1211bytes_rmp3217hd085fb8ba379b0e5E)](../research/work-items/RE-007-alt-serde-visitor-links/comparison.json) | `0x2890a50..0x2890af4` | first-party rebuild | 164/164 (100.00%) |
@@ -112856,7 +112856,7 @@ Of 135,313 node #115 unwind-index entries, 125,573 start at the address of a com
 | [Vec<Event712>::retain CGU 1 (orderbook #3915, 0x23171a0)](../research/work-items/RE-006-i3915-orderbook-vec-retain-wave2/comparison.json) | `0x23171a0..0x23172a9` | first-party clean-room rebuild | 245/265 (92.45%) |
 | [Vec<Event712>::retain CGU 2 (orderbook #3915, 0x5b2bc20)](../research/work-items/RE-006-i3915-orderbook-vec-retain-wave2/comparison.json) | `0x5b2bc20..0x5b2bd29` | first-party clean-room rebuild | 246/265 (92.83%) |
 | [serde Visitor::expecting (enum Entry), masked twin of FDE 0x46ddb50 (0x42296f0)](../research/work-items/RE-001-node115-upper-twins-2/comparison.json) | `0x42296f0..0x4229709` | sibling source-body reuse: byte-identical copy of the registered source excerpt of the window at 0x46ddb50 | 21/25 (84.00%) |
-| [serde Visitor::expecting (enum Entry), masked twin of FDE 0x46ddb50 (0x5942650)](../research/work-items/RE-001-node115-upper-twins-2/comparison.json) | `0x5942650..0x5942669` | sibling source-body reuse: byte-identical copy of the registered source excerpt of the window at 0x46ddb50 | 21/25 (84.00%) |
+| [serde Visitor::expecting (enum Entry), masked twin of FDE 0x46ddb50 (0x5942650)](../research/work-items/RE-006-i3915-book-expected/records.json) | `0x5942650..0x5942669` | first-party clean-room rebuild | 25/25 (100.00%) |
 | [core::ptr::drop_in_place::<Vec<Elem232>> CGU 1 (orderbook #3915, 0x2ddc1d0)](../research/work-items/RE-006-i3915-orderbook-elem232-drops-wave5/comparison.json) | `0x2ddc1d0..0x2ddc26f` | first-party clean-room rebuild | 159/159 (100.00%) |
 | [core::ptr::drop_in_place::<Vec<Elem232>> CGU 2 (orderbook #3915, 0x51b2460)](../research/work-items/RE-006-i3915-orderbook-elem232-drops-wave5/comparison.json) | `0x51b2460..0x51b24ff` | first-party clean-room rebuild | 159/159 (100.00%) |
 | [core::ptr::drop_in_place::<IntoIter<Elem232>> (orderbook #3915, 0x28299f0)](../research/work-items/RE-006-i3915-orderbook-elem232-drops-wave5/comparison.json) | `0x28299f0..0x2829aa0` | first-party clean-room rebuild | 176/176 (100.00%) |
@@ -112904,10 +112904,10 @@ Of 135,313 node #115 unwind-index entries, 125,573 start at the address of a com
 | [perp_cancel::m_55739e0::perp_cancel (RE-006 order-book reconstruction; lead caller of perp cursor (l1/src/books.rs:19:47))](../research/work-items/RE-006-node115-orderbook-fde-rebuild/README.md) | `0x55739e0..0x5573ba6` | first-party rebuild | 400/454 (88.11%) |
 | [perp_op::m_5593ec0::perp_op (RE-006 order-book reconstruction; lead l1/src/books.rs:19:47)](../research/work-items/RE-006-node115-orderbook-fde-rebuild/README.md) | `0x5593ec0..0x5594109` | first-party rebuild | 532/585 (90.94%) |
 | [perp_op::l_559cb10::perp_op (RE-006 order-book reconstruction; lead l1/src/books.rs:19:47)](../research/work-items/RE-006-node115-orderbook-fde-rebuild/README.md) | `0x559cb10..0x559cd59` | first-party rebuild | 531/585 (90.77%) |
-| [ExM::quote_off (RE-006 order-book reconstruction; lead l1/src/books.rs:19:47)](../research/work-items/RE-006-node115-orderbook-fde-rebuild/README.md) | `0x55c46c0..0x55c49ba` | first-party rebuild | 713/762 (93.57%) |
-| [ExL::quote_off (RE-006 order-book reconstruction; lead l1/src/books.rs:19:47)](../research/work-items/RE-006-node115-orderbook-fde-rebuild/README.md) | `0x55c49c0..0x55c4cba` | first-party rebuild | 713/762 (93.57%) |
-| [ExL::cancel_user_books (RE-006 order-book reconstruction; lead l1/src/books.rs:19:47)](../research/work-items/RE-006-node115-orderbook-fde-rebuild/README.md) | `0x55c7b00..0x55c7e05` | first-party rebuild | 722/773 (93.40%) |
-| [ExM::cancel_user_books (RE-006 order-book reconstruction; lead l1/src/books.rs:19:47)](../research/work-items/RE-006-node115-orderbook-fde-rebuild/README.md) | `0x55c7e10..0x55c8115` | first-party rebuild | 722/773 (93.40%) |
+| [ExM::quote_off (RE-006 order-book reconstruction; lead l1/src/books.rs:19:47)](../research/work-items/RE-006-i3915-disable-quote/records.json) | `0x55c46c0..0x55c49ba` | first-party rebuild | 762/762 (100.00%) |
+| [ExL::quote_off (RE-006 order-book reconstruction; lead l1/src/books.rs:19:47)](../research/work-items/RE-006-i3915-disable-quote/records.json) | `0x55c49c0..0x55c4cba` | first-party rebuild | 762/762 (100.00%) |
+| [ExL::cancel_user_books (RE-006 order-book reconstruction; lead l1/src/books.rs:19:47)](../research/work-items/RE-006-i3915-disable-quote/records.json) | `0x55c7b00..0x55c7e05` | first-party rebuild | 773/773 (100.00%) |
+| [ExM::cancel_user_books (RE-006 order-book reconstruction; lead l1/src/books.rs:19:47)](../research/work-items/RE-006-i3915-disable-quote/records.json) | `0x55c7e10..0x55c8115` | first-party rebuild | 773/773 (100.00%) |
 | [cursor::ExL::perp_cursor (RE-006 order-book reconstruction; lead l1/src/books.rs:19:47)](../research/work-items/RE-006-node115-orderbook-fde-rebuild/README.md) | `0x55e9dd0..0x55e9ef3` | first-party rebuild | 252/291 (86.60%) |
 | [cursor::ExM::perp_cursor (RE-006 order-book reconstruction; lead l1/src/books.rs:19:47)](../research/work-items/RE-006-node115-orderbook-fde-rebuild/README.md) | `0x55e9f00..0x55ea023` | first-party rebuild | 252/291 (86.60%) |
 | [<rmp_serde[47f5390e286b2be]::decode::Deserializer<rmp_serde[47f5390e286b2be]::decode::ReadRefReader<[u8]>>>::any_inner::<<alt_state_decode::book::TwapTrigger<_> as serde_core::de:: (0x18c4df0)](../research/work-items/RE-006-open-orders-1a90990/windows.json) | `0x18c4df0..0x18c593a` | first-party clean-room rebuild | 2,890/2,890 (100.00%) |

@@ -70,6 +70,22 @@ class OrderbookFdeRebuild(unittest.TestCase):
         mine = {w['id']: w for w in restore(rows) if w['id'].startswith(PREFIX)}
         if not mine:
             self.skipTest('packet windows not registered in this checkout')
+        # A later placement keeps this packet's unlinked candidate intact.
+        for key, row in mine.items():
+            if 'prior_candidate' not in row:
+                continue
+            original = row['prior_candidate']
+            for field in ('id', 'component', 'target', 'start', 'end', 'target_body_sha256', 'label', 'source_kind'):
+                self.assertEqual(row[field], original[field], key)
+            self.assertIsNone(row['relocations'])
+            src = row['source']
+            self.assertEqual(src['encoding'], 'binary')
+            offset = src['offset']
+            self.assertGreaterEqual(offset, 0)
+            placed = (ROOT / src['path']).read_bytes()[offset:offset + row['end'] - row['start']]
+            self.assertEqual(self.census.sha(placed), row['target_body_sha256'], key)
+            self.assertEqual(src['body_sha256'], row['target_body_sha256'], key)
+            mine[key] = original
         self.assertEqual(mine, {w['id']: w for w in self.doc['windows']})
 
     def test_corrupted_body_fails(self):
