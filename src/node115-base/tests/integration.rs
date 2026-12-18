@@ -217,8 +217,8 @@ fn base_debug_structs_and_enums_format_binary_verified_fields() {
     assert!(rendered.contains("reverse_witness"));
     let settings = LogSettings {
         level: LogLevel::Info,
-        err_fln: "err.log".to_owned(),
-        stdout_fln: "out.log".to_owned(),
+        err_fln: Some("err.log".to_owned()),
+        stdout_fln: Some("out.log".to_owned()),
         throttle: true,
         log_to_stdout: false,
         n_overflow_files: 4,
@@ -328,8 +328,8 @@ fn runtime_utils_cover_remaining_foundation_subsystems() {
 
     let handle = LogHandle::new(LogSettings {
         level: LogLevel::Info,
-        err_fln: "e".to_owned(),
-        stdout_fln: "o".to_owned(),
+        err_fln: Some("e".to_owned()),
+        stdout_fln: Some("o".to_owned()),
         throttle: false,
         log_to_stdout: true,
         n_overflow_files: 2,
@@ -401,4 +401,31 @@ fn short_string_first_nonzero_excess_byte_overflows() {
     let mut bytes = [0; 17];
     bytes[16] = 1;
     short_string_pack_rec(&bytes, 0);
+}
+
+#[test]
+fn log_settings_distinguish_absent_and_empty_paths() {
+    use std::mem::{offset_of, size_of};
+    assert_eq!(size_of::<LogSettings>(), 80);
+    assert_eq!(offset_of!(LogSettings, err_fln), 0);
+    assert_eq!(offset_of!(LogSettings, stdout_fln), 24);
+    assert_eq!(offset_of!(LogSettings, custom_dir), 48);
+    assert_eq!(offset_of!(LogSettings, n_overflow_files), 72);
+    assert_eq!(offset_of!(LogSettings, throttle), 76);
+    assert_eq!(offset_of!(LogSettings, log_to_stdout), 77);
+    assert_eq!(offset_of!(LogSettings, level), 78);
+
+    let mut settings = LogSettings {
+        level: LogLevel::Info,
+        err_fln: None,
+        stdout_fln: Some(String::new()),
+        throttle: false,
+        log_to_stdout: true,
+        n_overflow_files: 0,
+        custom_dir: None,
+    };
+    assert!(format!("{settings:?}").contains("err_fln: None, stdout_fln: Some(\"\")"));
+    settings.err_fln = Some("errors.log".into());
+    settings.stdout_fln = None;
+    assert!(format!("{settings:?}").contains("err_fln: Some(\"errors.log\"), stdout_fln: None"));
 }

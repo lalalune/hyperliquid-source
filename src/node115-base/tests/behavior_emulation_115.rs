@@ -161,8 +161,8 @@ fn matches_all_140_emulated_node115_foundation_vectors() {
                 let (struct_name, fields_csv) = output.split_once(':').unwrap();
                 let ls = LogSettings {
                     level: LogLevel::Info,
-                    err_fln: "e".to_owned(),
-                    stdout_fln: "o".to_owned(),
+                    err_fln: Some("e".to_owned()),
+                    stdout_fln: Some("o".to_owned()),
                     throttle: false,
                     log_to_stdout: true,
                     n_overflow_files: 3,
