@@ -34,5 +34,16 @@ class AllocCallClosure(unittest.TestCase):
         self.assertIn(TAB.join(["0x29f5860", "unregistered-fde", "sysroot:alloc", "1222", "4", "8", "callers-dependency"]), rows)
 
 
+    def test_data_references(self):
+        out = subprocess.run([sys.executable, str(PACKET / "data.py")], cwd=ROOT, capture_output=True, text=True)
+        self.assertEqual(out.returncode, 0, out.stderr)
+        self.assertIn("node.rs 1537 13", out.stdout)
+        s = json.loads((PACKET / "data-summary.json").read_text())
+        got = (s["referenced_addresses"], s["addresses_outside_any_object"], s["objects"], s["object_bytes"], s["equal_bytes"])
+        self.assertEqual(got, (727, 0, 727, 21522, 8677))
+        self.assertEqual((s["exclusive_objects"], s["exclusive_bytes"], s["exclusive_equal_bytes"]), (408, 11583, 3872))
+        self.assertIn("objdump alloc users 34", (PACKET / "offline.log").read_text())
+
+
 if __name__ == "__main__":
     unittest.main()
