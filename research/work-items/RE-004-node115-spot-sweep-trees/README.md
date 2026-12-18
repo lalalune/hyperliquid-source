@@ -344,6 +344,98 @@ No additional windows or twin credit. Ten synthetic tests include
 the absent account at keys zero and u64::MAX, both outer switch
 endpoints and a nested owning variant. These exercise Rust only.
 
+## Tree cleanup after removal
+
+The normal six-unit build resolves the two iterator mismatches in
+[trigger removal](../RE-004-node115-spot-trigger-removal/). Retaining
+the function pointer for `Accounts::<Running>::entry_ref` in an
+additional six-unit build resolves the outer running map destruction.
+No code from the ELF enters either build. These are alternative
+compilation contexts for the same two map types. This test does not
+establish that the node takes this pointer.
+
+| ELF FDE | Raw equal | Fields | LSDA VA |
+| --- | ---: | ---: | --- |
+| 0x2442070..0x244241a | 906/938 | 8 | 0x21b610 |
+| 0x244ea80..0x244ee2a | 906/938 | 8 | 0x21ba5c |
+| 0x2442b80..0x2442f2a | 906/938 | 8 | 0x21b64c |
+| 0x247b480..0x247b8a9 | 1041/1065 | 6 | 0x21dc7c |
+| 0x2470130..0x2470559 | 1041/1065 | 6 | 0x21d6a4 |
+| 0x2471630..0x24716bb | 135/139 | 1 | none |
+| 0x24b16a0..0x24b17d4 | 288/308 | 5 | 0x220e5c |
+| 0x24b0880..0x24b092b | 163/171 | 2 | none |
+
+The two removal bodies in the normal build match the earlier
+1387-byte and 2361-byte objects. At 0x2d2f8c6 and 0x2d2fa06 the
+first calls 0x2442070. The second calls 0x244ea80 at 0x2d2d566
+and reaches it again via 0x2d2d8d7 and 0x24716a6. Both iteration
+functions contain four immediate internal node sizes, 0x490 for
+trigger and 0x540 for running. Their code differs at 44 positions
+even after excluding direct call and RIP-relative operands.
+
+The call at 0x2d2f535 reaches 0x2db1cb0. This account lookup
+still differs at 35 non-relocation positions. The call operands at
+0x2db1d71 and 0x2db1dfd both select 0x247b480. Calls at 0x2db1ea8,
+0x2db1eb3 and 0x2db2029 select 0x24b16a0. That slice destructor
+reaches 0x2442070 at 0x24b1786. Its exception table protects
+offsets 224..235 with landing pad +263. The cleanup calls
+0x24b0880 at 0x24b17bc, reaching the same iterator at 0x24b0916.
+Action 1 routes a second exception to +302.
+
+The normal build emits a 96-byte drop at the edge from 0x2d2d85d
+to 0x2470130. With the additional pointer, the same 2361-byte
+caller now references a 1065-byte drop. This changes the first
+store at 0x2d2f510 to 2537 bytes, so only its normal build is a
+match. Retaining just a drop pointer to the running accounts in
+an exploratory build left the 96-byte mismatch unchanged.
+
+The two 1065-byte drops are distinguishable at 82 positions outside
+direct call and RIP-relative operands. Both call 0x2442b80 at
++104 and +177. The inner allocations have leaf and internal sizes
+0x430 and 0x490 for trigger, 0x4e0 and 0x540 for running. For the
+compact form the trigger code at 0x247b78a scales capacity by
+32 then three. Running uses 112 at 0x247043a. This agrees with
+the probed 96-byte and 112-byte rows. A first check expecting
+the same register-call offset +784 for both failed. The shift
+and LEA put the trigger release at +788.
+
+The checker follows register definitions over normal control flow,
+assuming the System V callee-save rules. Each of six RBX calls in
+the three iterators and eight R12 calls across the outer drops is
+fed by a load from 0x64df4a0. The Location records at 0x642fba8
+and 0x642fc20 match navigate.rs 600:48 and 198:39. Allocator,
+panic, personality and unwind implementations remain open.
+
+Across eight distinct, previously registered shared FDEs the
+unplaced comparison gives 5386/5562 raw bytes equal. All eight
+match after placing 44 four-byte PC32, PLT32 or GOTPCREL operands
+with addend -4. Every low-bit flip, binding shift and truncation
+fails. The CIEs and CFI agree outside placement as above and all
+six LSDAs agree byte for byte. The log repeats three checks across
+builds without counting them twice. No new registry or gate credit.
+
+The new Rust test removes from trees of 32 and 33 entries. It
+checks trigger priority, both inner representations and the outer
+running map after removing the last row of one account. The
+thresholds come from the unsigned comparisons against 32 at
+0x2d2f789, 0x2d2d417 and 0x2d2d772. Only the model runs.
+
+### Account entry stores
+
+All 35 residual byte differences in 0x2db1cb0 fall in five short
+sequences checked by entry.py. For identical input registers at each
+sequence and disjoint key, result and scratch storage, symbolic
+evaluation recovers equal ordered stores on both sides. For example,
+the ring miss writes the 20-byte key at result +32, the vacant
+tree arm at +40. The vacant arm copies a separate stack word at
++60. Its contents are unspecified. On the empty-tree path the
+pointer to map +8 stays in a register. The other tree paths use
+the same pointer saved at stack +16. Offsets +0x174, +0x2e6 and
++0x335 are store displacements. Shifting any one by a byte breaks
+the corresponding comparison. This local result assumes the same
+live inputs and branch choices. It does not establish equivalence
+of the search loop or resolve the lookup's register allocation.
+
 ## Reproduce
 
 From the checkout root on Linux x86-64 with the vendored dependencies,
@@ -354,6 +446,17 @@ p=research/work-items/RE-004-node115-spot-sweep-trees
 bash "$p/check.sh" >work/spot-sweep-trees.log
 # The separate error build needs the locked RE-005 dependencies cached.
 bash "$p/errors.sh" >work/spot-errors.log
+objdump -d -Mintel --start-address=0x2db1cb0 --stop-address=0x2db2088 artifacts/node/115/hl-node
+objdump -d -Mintel --start-address=0x2d2f510 --stop-address=0x2d2fa7b artifacts/node/115/hl-node
+objdump -d -Mintel --start-address=0x2d2d020 --stop-address=0x2d2d959 artifacts/node/115/hl-node
+objdump -d -Mintel --start-address=0x2470130 --stop-address=0x2470559 artifacts/node/115/hl-node
+objdump -d -Mintel --start-address=0x247b480 --stop-address=0x247b8a9 artifacts/node/115/hl-node
+objdump -d -Mintel --start-address=0x2471630 --stop-address=0x24716bb artifacts/node/115/hl-node
+objdump -d -Mintel --start-address=0x24b16a0 --stop-address=0x24b17d4 artifacts/node/115/hl-node
+objdump -d -Mintel --start-address=0x24b0880 --stop-address=0x24b092b artifacts/node/115/hl-node
+objdump -d -Mintel --start-address=0x2442070 --stop-address=0x244241a artifacts/node/115/hl-node
+objdump -d -Mintel --start-address=0x244ea80 --stop-address=0x244ee2a artifacts/node/115/hl-node
+objdump -d -Mintel --start-address=0x2442b80 --stop-address=0x2442f2a artifacts/node/115/hl-node
 objdump -d -Mintel --start-address=0x2d32af0 --stop-address=0x2d32dde artifacts/node/115/hl-node
 objdump -d -Mintel --start-address=0x2df6730 --stop-address=0x2df6918 artifacts/node/115/hl-node
 objdump -d -Mintel --start-address=0x2df7230 --stop-address=0x2df7301 artifacts/node/115/hl-node
@@ -378,7 +481,8 @@ steps, adds keys.rs, substitutes the two key projections and sets
 the package codegen-unit count to six. Both clean
 offline builds retain ThinLTO, overflow checks, save-temps, four
 jobs and the same Cargo.lock. Each build repeats the final ThinLTO step with the alternate
-threshold for the recursive comparison. check.sh selects the objects
+threshold for the recursive comparison. A third build adds the running
+entry reference at the default threshold. check.sh selects the objects
 by the active Cargo executable hard link on Linux. Only synthetic
 Rust tests execute.
 
@@ -392,7 +496,7 @@ changes signal to 742 versus 750. The views have the target lengths
 1304 and 1167, with hashes in offline.log. No combined match of the
 whole sweep path is claimed.
 
-The eleven tests include all 16 tree and wrapped ring combinations,
+The twelve tests include all 16 tree and wrapped ring combinations,
 maximum and zero keys, empty repeat sweeps and interrupted cleanup.
 These only test the model. Next isolate the first-row stack address
 selection in the collector and the remaining signal mismatch.
