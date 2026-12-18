@@ -71,7 +71,7 @@ masking linked addresses. Another 11.2 MB is not yet assigned to a module or a m
 | [Fees and volume](docs/COMPONENTS.md#fees) | **83%** | 388 of 417 | 449 KB |
 | [Storage and snapshots](docs/COMPONENTS.md#storage) | **82%** | 125 of 147 | 114 KB |
 | [Vaults and subaccounts](docs/COMPONENTS.md#vaults) | **81%** | 259 of 287 | 371 KB |
-| [Action dispatch and handlers](docs/COMPONENTS.md#action-dispatch) | **81%** | 649 of 709 | 807 KB |
+| [Action dispatch and handlers](docs/COMPONENTS.md#action-dispatch) | **81%** | 655 of 715 | 809 KB |
 | [HyperEVM execution](docs/COMPONENTS.md#evm) | **80%** | 525 of 582 | 1,119 KB |
 | [Remaining L1 state helpers](docs/COMPONENTS.md#l1-shared) | **80%** | 561 of 605 | 811 KB |
 | [Bridge and withdrawals](docs/COMPONENTS.md#bridge) | **78%** | 336 of 373 | 372 KB |
@@ -80,11 +80,11 @@ masking linked addresses. Another 11.2 MB is not yet assigned to a module or a m
 | [DEX registry](docs/COMPONENTS.md#dex-registry) | **71%** | 621 of 738 | 962 KB |
 | [Clearinghouses and risk](docs/COMPONENTS.md#risk) | **70%** | 866 of 976 | 717 KB |
 | [Block execution and state](docs/COMPONENTS.md#abci) | **69%** | 2,145 of 2,356 | 1,145 KB |
-| [Order books and matching](docs/COMPONENTS.md#orderbook) | **68%** | 1,182 of 1,340 | 1,892 KB |
+| [Order books and matching](docs/COMPONENTS.md#orderbook) | **68%** | 1,182 of 1,337 | 1,891 KB |
 | [EVM JSON-RPC](docs/COMPONENTS.md#evm-rpc) | **67%** | 152 of 168 | 262 KB |
 | [Info API](docs/COMPONENTS.md#info-api) | **49%** | 538 of 646 | 486 KB |
 | [Consensus](docs/COMPONENTS.md#consensus) | **45%** | 687 of 789 | 631 KB |
-| [Exchange orchestration](docs/COMPONENTS.md#exchange) | **42%** | 742 of 1,067 | 2,311 KB |
+| [Exchange orchestration](docs/COMPONENTS.md#exchange) | **42%** | 742 of 1,066 | 2,311 KB |
 | [Node runtime and gossip](docs/COMPONENTS.md#node-runtime) | **32%** | 738 of 1,002 | 1,321 KB |
 
 These percentages measure matching code, not tested behavior. Totals can change as functions are assigned.
