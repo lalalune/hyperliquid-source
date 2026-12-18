@@ -252,6 +252,15 @@ class BinaryContextTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             subject.named_section([dict(row, type=8)], '.x')
 
+    def test_rip_relative_rejects_empty_prefix(self):
+        sec = {'name': '.text', 'type': 1, 'flags': 6, 'address': 0x100,
+               'offset': 0, 'size': 7}
+        data = b'\x48\x8d\x0d\x00\x00\x00\x00'
+        self.assertEqual(subject.rip_relative(data, [sec], 0x100, b'\x48\x8d\x0d'),
+                         (0x107, data, 0))
+        with self.assertRaises(ValueError):
+            subject.rip_relative(data, [sec], 0x100, b'')
+
     def test_layout_identity_and_negative_controls(self):
         rows, values = subject.operand_rows(self.image, self.secs)
         self.assertEqual(len(rows), 62)
