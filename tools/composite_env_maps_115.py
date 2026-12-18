@@ -99,7 +99,10 @@ def lookup(map_addr: int, key: str):
     entry = MAPS.get(_map_addr(map_addr))
     if entry is None or entry["key"] != key:
         return None
-    return entry
+    # Hand out a copy: returning the stored dict let any caller
+    # rewrite the pinned .bss map contents (key/pack/flags/sites)
+    # for every later lookup, option_type and all_keys call.
+    return dict(entry)
 
 
 def all_keys() -> list[str]:
