@@ -67,6 +67,9 @@ def objects(path):
 
 
 def data(img, items, obj, name, d):
+    if d == v.BLOCK:
+        src, _, sec = items[name]
+        return v.location(img, {name: (src, sec)}, name, d)
     if name.startswith("."):
         sec = obj.get_section_by_name(name)
         offset,size = 0,sec.data_size
@@ -79,13 +82,15 @@ def data(img, items, obj, name, d):
     if d in literals:
         return [d,b.hex()]
     r, = obj.get_section_by_name(".rela"+sec.name).iter_relocations()
-    assert (r["r_offset"],r["r_info_type"],r["r_addend"])==(offset,1,0)
+    assert (r["r_offset"],r["r_info_type"])==(offset,1)
+    at = r["r_addend"]
+    assert at == (97 if d in (v.P, v.Q) else 0)
     s = obj.get_section_by_name(".symtab").get_symbol(r["r_info_sym"])
     size,line,col = struct.unpack_from("<QII",b,8)
-    file = obj.get_section(s["st_shndx"]).data()[s["st_value"]:s["st_value"]+size]
+    file = obj.get_section(s["st_shndx"]).data()[s["st_value"]+at:s["st_value"]+at+size]
     assert file==v.read(img,img.relative[d],size)
     leaf = file.split(b"/btree/")[-1]
-    assert leaf==(b"map/entry.rs" if d==ENTRY else b"node.rs") and (line,col)==locations[d]
+    assert leaf==({ENTRY:b"map/entry.rs",v.P:b"navigate.rs",v.Q:b"navigate.rs"}.get(d,b"node.rs")) and (line,col)==locations[d]
     return [d,b.hex(),img.relative[d],file.decode(),line,col]
 
 
