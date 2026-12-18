@@ -1,0 +1,17 @@
+Linux #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Two rlibs, two Rust boundary tests, byte, destination and extent controls passed.
+0x3bcbc80 raw 308 placed 346 fields 11 LSDA 48 extra CFI nops 0
+0x3bcb1f0 raw 308 placed 346 fields 11 LSDA 48 extra CFI nops 0
+0x3d9a9c0 raw 982 placed 1002 fields 5 LSDA 0 extra CFI nops 0
+0x43722b0 raw 252 placed 256 fields 1 LSDA 0 extra CFI nops 0
+0x3cf9d80 raw 77 placed 92 fields 4 LSDA 12 extra CFI nops 0
+0x3cf4040 raw 151 placed 159 fields 2 LSDA 0 extra CFI nops 0
+Masked hits ['0x2cfbc70', '0x2cfcda0', '0x3bcb1f0', '0x3bcbc80', '0x4d55500', '0x4d55fa0'] one registered 0x3bcbc80
+0x3dd2890 unmatched 873 vs 873
+0x387f690 unmatched 404 vs 376
+0x4564d10 unmatched 363 vs 354
+0x36e1df0 unmatched 226 vs 252
+ThinLTO collector differences [302, 332, 413, 553, 608, 611, 646, 651, 700, 712]
+threshold root 346 dedup 1002
+no_move root 346 dedup 1002
+first root 346 dedup 342
