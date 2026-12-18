@@ -317,6 +317,16 @@ impl InfoRequestRateLimiter {
 /// unparseable and the scan moves on as before.
 fn parse_forwarded_hop(hop: &str) -> Option<IpAddr> {
     let hop = hop.trim();
+    // Some proxies carry the RFC 7239 quoted-string spelling into
+    // `x-forwarded-for` (`"203.0.113.8"`, `"[2001:db8::1]:443"`):
+    // a bare parse rejects the quotes, so the first-valid-hop scan
+    // skipped the client it names and charged the next hop (or the
+    // socket peer) instead. Only a matched pair of quotes is
+    // stripped; an unmatched quote stays unparseable as before.
+    let hop = hop
+        .strip_prefix('"')
+        .and_then(|rest| rest.strip_suffix('"'))
+        .map_or(hop, str::trim);
     if let Ok(ip) = hop.parse::<IpAddr>() {
         return Some(ip);
     }
@@ -973,5 +983,25 @@ mod tests {
         // keeps its own IPv6 bucket.
         let other: IpAddr = "64:ff9b:1:cb00:171:700::".parse().unwrap();
         assert_eq!(canonical_rate_limit_ip(other), other);
+    }
+
+    #[test]
+    fn quoted_x_forwarded_for_hop_names_the_client() {
+        let peer: IpAddr = "192.0.2.1".parse().unwrap();
+        for (xff, expected) in [
+            ("\"203.0.113.8\", 198.51.100.9", "203.0.113.8"),
+            ("\"[2001:db8::1]:443\", 198.51.100.9", "2001:db8::1"),
+            ("\"203.0.113.8:1234\", 198.51.100.9", "203.0.113.8"),
+            // A quoted placeholder or an unmatched quote is not a
+            // hop: the scan moves on.
+            ("\"unknown\", 198.51.100.9", "198.51.100.9"),
+            ("\"203.0.113.8, 198.51.100.9", "198.51.100.9"),
+        ] {
+            assert_eq!(
+                UserIp::from_headers(peer, [("x-forwarded-for", xff)]).ip(),
+                expected.parse::<IpAddr>().unwrap(),
+                "{xff}"
+            );
+        }
     }
 }
