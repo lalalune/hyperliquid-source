@@ -1,0 +1,249 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "cargo": "cargo +1.95.0 build --offline --locked --release -j4 -p blake3 -p tikv-jemallocator",
+  "rustflags": "-Csave-temps -Csymbol-mangling-version=v0",
+  "rustc": "rustc +1.95.0 --edition=2021 -O -Coverflow-checks=yes -Csymbol-mangling-version=v0 -Ccodegen-units=16 -Clinker=true -Csave-temps -Clto=thin",
+  "compiler": "rustc 1.95.0 (59807616e 2026-04-14)\nbinary: rustc\ncommit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860\ncommit-date: 2026-04-14\nhost: x86_64-unknown-linux-gnu\nrelease: 1.95.0\nLLVM version: 22.1.2\n",
+  "builds": 2,
+  "caller_mismatches": [
+    {
+      "start": 21081040,
+      "name": "_RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeINtNtCs1VQLGaR7mhK_5probe13snapshot_root12SnapshotRootNtCsfhA2RFfnQp9_6blake36HasherEEBL_",
+      "compiled": 252,
+      "target": 350,
+      "compiled_sha256": "9a3f304d7c6213add3e963c1d7fcd67bf55b26bdaa77a24c4c7663d1d4b8f753"
+    },
+    {
+      "start": 21086224,
+      "name": "_RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeINtNtB4_6option6OptionINtNtCs1VQLGaR7mhK_5probe13snapshot_root12SnapshotRootNtCsfhA2RFfnQp9_6blake36HasherEEEB17_.llvm.8344662530048098727",
+      "compiled": 268,
+      "target": 366,
+      "compiled_sha256": "036dbbaa596e1a38812b59b96f86938dbdf8077cfe8543ce95a343e7a92b253e"
+    }
+  ],
+  "inputs": {
+    "research/work-items/RE-001-node115-blake3-buffer-drop/probe.rs": "1a16521359a8c2227c318ba42bbb9924a7c4cc91c8b5ea9b25bae82ef8f7c1c4",
+    "research/work-items/RE-001-node115-map-choice-drops/census.py": "47f6b6fbd34267733fbcd201701b79728ea213d683ecfb6383a88be2f8517ec3",
+    "src/node115-db/src/snapshot_root.rs": "91067637f932593348213fb521a4dd83a33717e2d393cc67a27f2869a5f8244d",
+    "research/work-items/RE-010-node115-l1-shared-hash-byte-matches/harness/Cargo.lock": "3ea24b8307d347519333af64107af90dc99041029f5e0257fc3858ceca007a6d",
+    "research/work-items/RE-010-node115-l1-shared-hash-byte-matches/harness/Cargo.toml": "5cbd1ebbc3a9ad7586236046e71f99e2318812bc7bcf8bbae3638614417871cc",
+    "research/work-items/RE-001-node115-fde-residual-ledger-s3/residual.tsv": "3c986ddcae0768e31756475718142b24b828eb916f65180142ca0e969b8e2b01"
+  },
+  "records": [
+    {
+      "fde": 17029656,
+      "cie": 17028612,
+      "start": 21082336,
+      "end": 21082591,
+      "lsda": 1492372,
+      "bytes": 255,
+      "raw_equal_bytes": 219,
+      "relocation_bytes": 36,
+      "non_relocation_bytes": 219,
+      "equal_non_relocation_bytes": 219,
+      "raw_equal": false,
+      "relocation_qualified": true,
+      "raw_difference_offsets": [
+        49,
+        50,
+        51,
+        52,
+        150,
+        151,
+        152,
+        153,
+        180,
+        181,
+        182,
+        183,
+        195,
+        196,
+        197,
+        198,
+        204,
+        205,
+        206,
+        207,
+        215,
+        216,
+        217,
+        218,
+        237,
+        238,
+        239,
+        240,
+        245,
+        246,
+        247,
+        248,
+        251,
+        252,
+        253,
+        254
+      ],
+      "non_relocation_difference_offsets": [],
+      "object_frame": "440000002400000000000000ff0000000400000000420e10420e18420e20420e28410e30440e4083068c058d048e038f0202950e30410e28420e20420e18420e10420e08410e4000",
+      "target_frame": "4800000018040000c0d63d00ff000000046beb12ff420e10420e18420e20420e28410e30440e4083068c058d048e038f0202950e30410e28420e20420e18420e10420e08410e400000000000",
+      "lsda_hex": "ff9b25011f5606db01005c550000b10116e50100c701210000e80109f90101f1010e00007f00000000000000",
+      "name": "_RNvXs7_NtNtNtCsjrHSEGnQ3l9_3std2io8buffered9bufwriterINtB5_9BufWriterNtCsfhA2RFfnQp9_6blake36HasherENtNtNtCsgEmfK2I1SDS_4core3ops4drop4Drop4dropCs1VQLGaR7mhK_5probe",
+      "source_offset": 0,
+      "source_body_sha256": "13a8d628a8581a715fb892cf25aad75bec492a96bb33c4f6bf4c9ee080329d96",
+      "target_body_sha256": "9b29eccfe1c710cf64b08759520b8db15ba2c29c4138375ffa8d77e688f2810e",
+      "relocations": [
+        {
+          "offset": 49,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 150,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 180,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 195,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 204,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 215,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 237,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 245,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 251,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        }
+      ],
+      "edges": [
+        {
+          "symbol": "_RNvMse_CsfhA2RFfnQp9_6blake3NtB5_6Hasher6update",
+          "destination": 105772304,
+          "operand": 21082385,
+          "target_field": "fb430c05",
+          "points_to": 23114656
+        },
+        {
+          "symbol": "memmove",
+          "destination": 105772392,
+          "operand": 21082486,
+          "target_field": "ee430c05"
+        },
+        {
+          "symbol": "anon.eb89d4395b0ead844ef0b45b8b54da85.231",
+          "destination": 105657552,
+          "operand": 21082516,
+          "target_field": "38830a05",
+          "path": "/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/std/src/io/buffered/bufwriter.rs",
+          "path_va": 4490361,
+          "location_hex": "00000000000000005800000000000000d30000001d000000"
+        },
+        {
+          "symbol": "_RNvNtNtCsgEmfK2I1SDS_4core5slice5index16slice_index_fail",
+          "destination": 105772400,
+          "operand": 21082531,
+          "target_field": "c9430c05",
+          "points_to": 23599072
+        },
+        {
+          "symbol": "anon.eb89d4395b0ead844ef0b45b8b54da85.409",
+          "destination": 105658720,
+          "operand": 21082540,
+          "target_field": "b0870a05",
+          "path": "/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/core/src/slice/index.rs",
+          "path_va": 4510710,
+          "location_hex": "00000000000000004f00000000000000fc03000033000000"
+        },
+        {
+          "symbol": "_RNvNtNtCsgEmfK2I1SDS_4core5slice5index16slice_index_fail",
+          "destination": 105772400,
+          "operand": 21082551,
+          "target_field": "b5430c05",
+          "points_to": 23599072
+        },
+        {
+          "symbol": "_RNvXs_NvMs_NtNtNtCsjrHSEGnQ3l9_3std2io8buffered9bufwriterINtB9_9BufWriterpE9flush_bufNtB4_8BufGuardNtNtNtCsgEmfK2I1SDS_4core3ops4drop4Drop4drop",
+          "destination": 105772408,
+          "operand": 21082573,
+          "target_field": "a7430c05",
+          "points_to": 97165376
+        },
+        {
+          "symbol": "_Unwind_Resume",
+          "destination": 104794704,
+          "operand": 21082581,
+          "target_field": "7758fd04",
+          "stub": "ff2522d70f00",
+          "plt_slot": 105832824
+        },
+        {
+          "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+          "destination": 105772224,
+          "operand": 21082587,
+          "target_field": "e1420c05",
+          "points_to": 23596203
+        }
+      ],
+      "callers": [
+        {
+          "site": 21081080,
+          "caller": 21081040,
+          "opcode": "call",
+          "call_hex": "e8e3040000"
+        },
+        {
+          "site": 21086284,
+          "caller": 21086224,
+          "opcode": "call",
+          "call_hex": "e88ff0ffff"
+        }
+      ],
+      "masked_matches": [
+        {
+          "start": 21082336,
+          "slots": [
+            105772304,
+            105772392,
+            105657552,
+            105772400,
+            105658720,
+            105772400,
+            105772408,
+            104794704,
+            105772224
+          ]
+        }
+      ]
+    }
+  ]
+}
