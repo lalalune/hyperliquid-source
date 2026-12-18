@@ -1,0 +1,61 @@
+RE-005 #3912 Linux x86-64 node #115
+Python 3.12.3
+GNU nm (GNU Binutils for Ubuntu) 2.42
+pyelftools 0.33
+bash work/lane28/npacket/build.sh work/lane28/na
+rustc 1.95.0 (59807616e 2026-04-14)
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+f17b5f422a7f375a1df4103ab8d36f2288fc09847639c4483c27530ae64caa4a  research/work-items/RE-010-i3912-action-serializers-rmp0814/harness/Cargo.lock
+6120ebffadff391817385c493bdbb68010b05ece2352a089d0afdffff30afc26  work/lane28/npacket/driver.rs
+json
+0000000000431760 0000000000000234 t <serde::private::ser::content::SerializeStructVariantAsMapValue<M> as serde_core::ser::SerializeStructVariant>::serialize_field
+rmp
+0000000000413008 0000000000000266 t <serde::private::ser::content::SerializeStructVariantAsMapValue<M> as serde_core::ser::SerializeStructVariant>::serialize_field
+control
+0000000000431760 0000000000000235 t <serde::private::ser::content::SerializeStructVariantAsMapValue<M> as serde_core::ser::SerializeStructVariant>::serialize_field
+bash work/lane28/npacket/build.sh work/lane28/nb
+rustc 1.95.0 (59807616e 2026-04-14)
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+f17b5f422a7f375a1df4103ab8d36f2288fc09847639c4483c27530ae64caa4a  research/work-items/RE-010-i3912-action-serializers-rmp0814/harness/Cargo.lock
+6120ebffadff391817385c493bdbb68010b05ece2352a089d0afdffff30afc26  work/lane28/npacket/driver.rs
+json
+0000000000431760 0000000000000234 t <serde::private::ser::content::SerializeStructVariantAsMapValue<M> as serde_core::ser::SerializeStructVariant>::serialize_field
+rmp
+0000000000413008 0000000000000266 t <serde::private::ser::content::SerializeStructVariantAsMapValue<M> as serde_core::ser::SerializeStructVariant>::serialize_field
+control
+0000000000431760 0000000000000235 t <serde::private::ser::content::SerializeStructVariantAsMapValue<M> as serde_core::ser::SerializeStructVariant>::serialize_field
+python3 -B work/lane28/npacket/census.py --builds work/lane28/na work/lane28/nb
+RE-005 #3912 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Two builds identical 500 9586a14144692e1f32249828f8f14f65fb05215d43c1b41933bfed867d2264bd
+JSON with optional u32 {'length': 235, 'sha256': '7560719285b1856b2069e9208da32f53dbf4ea0006b0ed44f1d2059a19bbfa35', 'call': '89d689cae8', 'helper_length': 250, 'helper_sha256': '488ff3f50387f9dc316dd506642640495679456bf5db687b53a91ce34c532712', 'branch': '83fe010f858f000000c60303895304'}
+0x4679970 215 of 234 raw, 214 of 214 outside RELA, CFI and 29 LSDA bytes equal
+s and j calls [('0x46be85f', '0x46be87d')]
+0x466fd10 target 251 compiled 251 differences []
+0x43bc0c0 target 100 compiled 88 differences extent mismatch
+0x46ecd10 target 1005 compiled 1005 differences [117, 118, 135, 136, 179, 180, 239, 240, 303, 304, 383, 384, 431, 432, 479, 480, 613, 614, 719, 720, 767, 768, 831, 832, 879, 880, 911, 912, 959, 960]
+0x1680cab target 20 compiled 20 differences []
+One bit per byte tested. Masked mutations change resolved operands. Both length controls rejected.
+0x467a9a0 247 of 266 raw, 246 of 246 outside RELA, CFI and 33 LSDA bytes equal
+s and j calls [('0x46c57c0', '0x46c57e2'), ('0x46bc8c0', '0x46bc8e2')]
+0x466fd10 target 251 compiled 251 differences []
+0x43bc0c0 target 100 compiled 88 differences extent mismatch
+0x46ecd10 target 1005 compiled 1005 differences [117, 118, 135, 136, 179, 180, 239, 240, 303, 304, 383, 384, 431, 432, 479, 480, 613, 614, 719, 720, 767, 768, 831, 832, 879, 880, 911, 912, 959, 960]
+0x1680cab target 20 compiled 20 differences []
+One bit per byte tested. Masked mutations change resolved operands. Both length controls rejected.
+python3 -B work/lane28/npacket/census.py
+RE-005 #3912 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+JSON with optional u32 {'length': 235, 'sha256': '7560719285b1856b2069e9208da32f53dbf4ea0006b0ed44f1d2059a19bbfa35', 'call': '89d689cae8', 'helper_length': 250, 'helper_sha256': '488ff3f50387f9dc316dd506642640495679456bf5db687b53a91ce34c532712', 'branch': '83fe010f858f000000c60303895304'}
+0x4679970 215 of 234 raw, 214 of 214 outside RELA, CFI and 29 LSDA bytes equal
+s and j calls [('0x46be85f', '0x46be87d')]
+0x466fd10 target 251 compiled 251 differences []
+0x43bc0c0 target 100 compiled 88 differences extent mismatch
+0x46ecd10 target 1005 compiled 1005 differences [117, 118, 135, 136, 179, 180, 239, 240, 303, 304, 383, 384, 431, 432, 479, 480, 613, 614, 719, 720, 767, 768, 831, 832, 879, 880, 911, 912, 959, 960]
+0x1680cab target 20 compiled 20 differences []
+One bit per byte tested. Masked mutations change resolved operands. Both length controls rejected.
+0x467a9a0 247 of 266 raw, 246 of 246 outside RELA, CFI and 33 LSDA bytes equal
+s and j calls [('0x46c57c0', '0x46c57e2'), ('0x46bc8c0', '0x46bc8e2')]
+0x466fd10 target 251 compiled 251 differences []
+0x43bc0c0 target 100 compiled 88 differences extent mismatch
+0x46ecd10 target 1005 compiled 1005 differences [117, 118, 135, 136, 179, 180, 239, 240, 303, 304, 383, 384, 431, 432, 479, 480, 613, 614, 719, 720, 767, 768, 831, 832, 879, 880, 911, 912, 959, 960]
+0x1680cab target 20 compiled 20 differences []
+One bit per byte tested. Masked mutations change resolved operands. Both length controls rejected.
