@@ -142,9 +142,13 @@ impl UserIp {
             // header map lookup: a later duplicate must not replace
             // the client IP the rate limiter charges.
             if name.eq_ignore_ascii_case("cf-connecting-ip") && cf_ip.is_none() {
-                if let Ok(ip) = value.trim().parse::<IpAddr>() {
-                    cf_ip = Some(ip);
-                }
+                // The same authority spellings the forwarded-for
+                // scan accepts: a proxy in front of Cloudflare can
+                // carry `[2001:db8::1]:443` or `203.0.113.8:1234`
+                // here too, and a bare `IpAddr` parse rejects both,
+                // silently demoting the client to the forwarded-for
+                // hop or the socket peer.
+                cf_ip = parse_forwarded_hop(value);
             } else if name.eq_ignore_ascii_case("x-forwarded-for") && xff_ip.is_none() {
                 // First *valid* hop wins, as with cf-connecting-ip
                 // above: proxies prepend placeholders such as
@@ -708,5 +712,36 @@ mod tests {
         );
         assert_eq!(resolved.ip(), "203.0.113.8".parse::<IpAddr>().unwrap());
         assert_eq!(UserIp::from_headers(peer, []).ip(), peer);
+    }
+
+    #[test]
+    fn bracketed_or_ported_cf_connecting_ip_names_the_client() {
+        let peer: IpAddr = "192.0.2.1".parse().unwrap();
+        for (cf, expected) in [
+            ("[2001:db8::1]:443", "2001:db8::1"),
+            ("[2001:db8::2]", "2001:db8::2"),
+            ("203.0.113.8:1234", "203.0.113.8"),
+            ("203.0.113.8", "203.0.113.8"),
+        ] {
+            let resolved = UserIp::from_headers(
+                peer,
+                [("cf-connecting-ip", cf), ("x-forwarded-for", "198.51.100.9")],
+            );
+            assert_eq!(
+                resolved.ip(),
+                expected.parse::<IpAddr>().unwrap(),
+                "{cf}"
+            );
+        }
+        // An invalid port is still not a client: the forwarded-for
+        // hop names it, exactly as an unparseable value did before.
+        let resolved = UserIp::from_headers(
+            peer,
+            [
+                ("cf-connecting-ip", "203.0.113.8:notaport"),
+                ("x-forwarded-for", "198.51.100.9"),
+            ],
+        );
+        assert_eq!(resolved.ip(), "198.51.100.9".parse::<IpAddr>().unwrap());
     }
 }
