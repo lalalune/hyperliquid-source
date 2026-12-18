@@ -1,0 +1,12 @@
+RE-008 #3928 Linux x86-64 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Two builds agree. Seven CGUs 1614 bytes. Eight CGUs 1795 bytes.
+0x1d089d0 1703 raw 1699 unmasked 1795 placed 0x10ab618 extra CFI nops 0
+0x2447f90 906 raw 906 unmasked 938 placed 0x110d3dc extra CFI nops 0
+0x282a290 329 raw 329 unmasked 353 placed 0x114f240 extra CFI nops 0
+0x1cbfe00 684 raw 684 unmasked 756 placed 0xce3814 extra CFI nops 0
+0x246e3a0 135 raw 135 unmasked 139 placed 0xd11648 extra CFI nops 0
+0x1c5b2c0 172 raw 169 unmasked 189 placed 0x10a654c extra CFI nops 4
+Wrong call placement, shifts, truncation, missing masks and allocation change rejected.
+census.json d64097031f6194e8d4151ba0614619f535de2513aadcc3b484871c04c74f455b
+bodies.bin 67f116ab3421f1d568e6af08517707a541b3b4195640cfcd52fd070a4ab4939f
+helpers.bin 2832632181d3283d8dcd741dd3ea5c09443a9e82297a6e5010a68510ccb8c6c9
