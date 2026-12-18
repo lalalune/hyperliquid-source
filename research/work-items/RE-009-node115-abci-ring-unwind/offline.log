@@ -1,0 +1,31 @@
+RE-009 #3923 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+0x237aad0 1108 raw 1054 outside RELA 1052 fields 14 LSDA 0x214190 40
+0x24fed70 262 raw 226 outside RELA 226 fields 9 LSDA 0x223dec 48
+0x22ffd20 192 raw 168 outside RELA 168 fields 6 LSDA 0x20ce5c 28
+0x24b1570 100 raw 84 outside RELA 84 fields 4 LSDA 0x220e20 24
+0x22fbda0 2 calls to pair drop, first reference at 40 stub excluded
+0x24aaaa0 6 calls to pair drop, first reference at 27 stub excluded
+tuple 0x24fed70 294 add rdi, 8 at 0x59 first call at 0x7d
+tuple 0x22ffd20 192 lea rdi, [rbx + 8] at 0x16 first call at 0x2d
+3 units, collector rejected 1105
+5 units, collector rejected 697
+two builds agree, opcode and all 33 destination mutations detected
+owned collector extent mismatch 709 1108
+owned 0x24fed70 262 raw 226 outside RELA 226 LSDA 48
+owned 0x22ffd20 192 raw 168 outside RELA 168 LSDA 28
+owned 0x24b1570 100 raw 84 outside RELA 84 LSDA 24
+owned 0x22fbda0 216 raw 195 outside RELA 192 LSDA 32
+owned 0x24aaaa0 216 raw 192 outside RELA 192 LSDA 32
+separate pair symbols, both swapped copies rejected
+owned collector extent mismatch 697 1108
+owned 0x24fed70 262 raw 226 outside RELA 226 LSDA 48
+owned 0x22ffd20 192 raw 168 outside RELA 168 LSDA 28
+owned 0x24b1570 100 raw 84 outside RELA 84 LSDA 24
+owned 0x22fbda0 216 raw 195 outside RELA 192 LSDA 32
+owned 0x24aaaa0 216 raw 192 outside RELA 192 LSDA 32
+owned 0x246e590 849 raw 825 outside RELA 825 LSDA 16
+owned 0x246e3a0 139 raw 135 outside RELA 135 LSDA 0
+owned 0x2447f90 938 raw 906 outside RELA 906 LSDA 20
+separate pair symbols, both swapped copies rejected
+46/46 RELA displacements agree at proposed placements, one-byte shifts rejected
+both pair copies share three exact tree symbols, eight cleanup frames agree
