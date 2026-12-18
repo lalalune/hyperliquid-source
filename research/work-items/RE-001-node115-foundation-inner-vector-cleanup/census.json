@@ -1,0 +1,442 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "windows_total": 2,
+  "bytes_total": 874,
+  "raw_equal_bytes": 788,
+  "windows": [
+    {
+      "fde": 19305724,
+      "cie": 17028612,
+      "start": 64635600,
+      "end": 64636045,
+      "lsda": 3190792,
+      "offset": 0,
+      "component": "foundation",
+      "dependency": "rust-alloc",
+      "symbol": "Vec::drop (layout model, opaque element destructor) <alloc::vec::Vec<([u64; 2: usize], alloc::vec::Vec<row_cleanup::Record<39: usize>>)> as core::ops::drop::Drop>::drop",
+      "callers": [
+        [
+          "0x3730620",
+          "0x373089d"
+        ],
+        [
+          "0x3743b70",
+          "0x3743d4d"
+        ],
+        [
+          "0x376c220",
+          "0x376c336"
+        ]
+      ],
+      "relocations": [
+        {
+          "offset": 129,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 168,
+          "type": 9,
+          "addend": -4
+        },
+        {
+          "offset": 224,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 250,
+          "type": 9,
+          "addend": -4
+        },
+        {
+          "offset": 265,
+          "type": 9,
+          "addend": -4
+        },
+        {
+          "offset": 353,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 392,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 416,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 429,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 435,
+          "type": 9,
+          "addend": -4
+        },
+        {
+          "offset": 441,
+          "type": 9,
+          "addend": -4
+        }
+      ],
+      "names": [
+        "<row_cleanup::Payload<39: usize> as core::ops::drop::Drop>::drop",
+        "_rjem_sdallocx",
+        "<row_cleanup::Payload<39: usize> as core::ops::drop::Drop>::drop",
+        "core::panicking::panic_in_cleanup",
+        "_rjem_sdallocx",
+        "<row_cleanup::Payload<39: usize> as core::ops::drop::Drop>::drop",
+        "_Unwind_Resume",
+        "<row_cleanup::Payload<39: usize> as core::ops::drop::Drop>::drop",
+        "<alloc::raw_vec::RawVec<row_cleanup::Record<39: usize>> as core::ops::drop::Drop>::drop",
+        "core::panicking::panic_in_cleanup",
+        "core::panicking::panic_in_cleanup"
+      ],
+      "bindings": [
+        [
+          "0x3d8e910",
+          "0x3d8e910"
+        ],
+        [
+          "0x64df4a0",
+          "0x635de30"
+        ],
+        [
+          "0x3d8e910",
+          "0x3d8e910"
+        ],
+        [
+          "0x64df4c0",
+          "0x1680cab"
+        ],
+        [
+          "0x64df4a0",
+          "0x635de30"
+        ],
+        [
+          "0x3d8e910",
+          "0x3d8e910"
+        ],
+        [
+          "0x63f0a50",
+          "0x63f0a50"
+        ],
+        [
+          "0x3d8e910",
+          "0x3d8e910"
+        ],
+        [
+          "0x43c7ce0",
+          "0x43c7ce0"
+        ],
+        [
+          "0x64df4c0",
+          "0x1680cab"
+        ],
+        [
+          "0x64df4c0",
+          "0x1680cab"
+        ]
+      ],
+      "helpers": {
+        "0x3d8e910": {
+          "source": 49,
+          "target": 4365,
+          "source_sha256": "3d34789ba3d8780c06658130926cf555e1ca5aed68f2a02c2577c8052430d4d4",
+          "target_sha256": "000316416fe0690ce8273bc5aea54ed21b5d7e48caa3594f448685420e0360db"
+        },
+        "0x43c7ce0": {
+          "source": 28,
+          "target": 28,
+          "source_sha256": "c6e707df95b9ee039e2549f3f7f95a158f01b8defa97501b2219107bbc70db1a",
+          "target_sha256": "4a230294f62cd48c0c6aa056ee6f2b3b3a2e20799e69256a3d3b9a94c56dbb49",
+          "raw": 24,
+          "outside_differences": 0
+        }
+      },
+      "exception_table": "ff9b21011d800105bd0100d5010ff80101e002058c0301e50230000095030fb703017f0000000000",
+      "body_sha256": "7d73dda2ff8f2ffda455c9c8f23a345a37745abf0abc74fca1cbd000d4909dcd",
+      "target_body_sha256": "c1938da1aae640394ce67c39426fe2d8cdcb549bd18740e04714d26785fb8316",
+      "bytes": 445,
+      "raw_equal_bytes": 402,
+      "relocation_bytes": 44,
+      "non_relocation_bytes": 401,
+      "equal_non_relocation_bytes": 401,
+      "raw_equal": false,
+      "relocation_qualified": true,
+      "raw_difference_offsets": [
+        129,
+        130,
+        131,
+        132,
+        168,
+        169,
+        170,
+        171,
+        224,
+        225,
+        226,
+        227,
+        250,
+        251,
+        252,
+        253,
+        265,
+        266,
+        267,
+        268,
+        353,
+        354,
+        355,
+        356,
+        392,
+        393,
+        394,
+        395,
+        416,
+        417,
+        418,
+        419,
+        429,
+        430,
+        431,
+        435,
+        436,
+        437,
+        438,
+        441,
+        442,
+        443,
+        444
+      ],
+      "non_relocation_difference_offsets": []
+    },
+    {
+      "fde": 19306376,
+      "cie": 17028612,
+      "start": 64638672,
+      "end": 64639101,
+      "lsda": 3191252,
+      "offset": 445,
+      "component": "foundation",
+      "dependency": "rust-alloc",
+      "symbol": "Vec::drop (layout model, opaque element destructor) <alloc::vec::Vec<([u8; 20: usize], alloc::vec::Vec<row_cleanup::Record<42: usize>>)> as core::ops::drop::Drop>::drop",
+      "callers": [
+        [
+          "0x3733df0",
+          "0x373410b"
+        ],
+        [
+          "0x375d140",
+          "0x375d3c6"
+        ],
+        [
+          "0x376b890",
+          "0x376bad9"
+        ],
+        [
+          "0x376f350",
+          "0x376f57a"
+        ],
+        [
+          "0x37725a0",
+          "0x37726dd"
+        ]
+      ],
+      "relocations": [
+        {
+          "offset": 113,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 152,
+          "type": 9,
+          "addend": -4
+        },
+        {
+          "offset": 208,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 234,
+          "type": 9,
+          "addend": -4
+        },
+        {
+          "offset": 249,
+          "type": 9,
+          "addend": -4
+        },
+        {
+          "offset": 337,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 376,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 400,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 413,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 419,
+          "type": 9,
+          "addend": -4
+        },
+        {
+          "offset": 425,
+          "type": 9,
+          "addend": -4
+        }
+      ],
+      "names": [
+        "<row_cleanup::Payload<42: usize> as core::ops::drop::Drop>::drop",
+        "_rjem_sdallocx",
+        "<row_cleanup::Payload<42: usize> as core::ops::drop::Drop>::drop",
+        "core::panicking::panic_in_cleanup",
+        "_rjem_sdallocx",
+        "<row_cleanup::Payload<42: usize> as core::ops::drop::Drop>::drop",
+        "_Unwind_Resume",
+        "<row_cleanup::Payload<42: usize> as core::ops::drop::Drop>::drop",
+        "<alloc::raw_vec::RawVec<row_cleanup::Record<42: usize>> as core::ops::drop::Drop>::drop",
+        "core::panicking::panic_in_cleanup",
+        "core::panicking::panic_in_cleanup"
+      ],
+      "bindings": [
+        [
+          "0x3d85960",
+          "0x3d85960"
+        ],
+        [
+          "0x64df4a0",
+          "0x635de30"
+        ],
+        [
+          "0x3d85960",
+          "0x3d85960"
+        ],
+        [
+          "0x64df4c0",
+          "0x1680cab"
+        ],
+        [
+          "0x64df4a0",
+          "0x635de30"
+        ],
+        [
+          "0x3d85960",
+          "0x3d85960"
+        ],
+        [
+          "0x63f0a50",
+          "0x63f0a50"
+        ],
+        [
+          "0x3d85960",
+          "0x3d85960"
+        ],
+        [
+          "0x43c7d00",
+          "0x43c7d00"
+        ],
+        [
+          "0x64df4c0",
+          "0x1680cab"
+        ],
+        [
+          "0x64df4c0",
+          "0x1680cab"
+        ]
+      ],
+      "helpers": {
+        "0x3d85960": {
+          "source": 49,
+          "target": 748,
+          "source_sha256": "6783aa907ed4346a46872866c38b9aca2d8972ac036d4d0d3803dc3d82485d6f",
+          "target_sha256": "de01cc1f3d27940c8a8bab633ebac1b761a79e55f82d1a936627fd1bfb85eab6"
+        },
+        "0x43c7d00": {
+          "source": 28,
+          "target": 28,
+          "source_sha256": "02c0a0a803c3da4d055af8200b658e31dced59849d99a85661e37ef5eddd464d",
+          "target_sha256": "d59162b7b6fac4fc20c2d8e9239cbeb308c403f0c5467040c453ab75bef65820",
+          "raw": 24,
+          "outside_differences": 0
+        }
+      },
+      "exception_table": "ff9b21011c7005ad0100c5010fe80101d00205fc0201d50230000085030fa703017f000000000000",
+      "body_sha256": "8eb6af3becd3a939ddd24d19c991a8b69cde7d23a7443620fa2a2c8a6e76745f",
+      "target_body_sha256": "3ee0279ab2468d1e87f0e96c3081a10351d88624037f09dc975ce429ca4d9669",
+      "bytes": 429,
+      "raw_equal_bytes": 386,
+      "relocation_bytes": 44,
+      "non_relocation_bytes": 385,
+      "equal_non_relocation_bytes": 385,
+      "raw_equal": false,
+      "relocation_qualified": true,
+      "raw_difference_offsets": [
+        113,
+        114,
+        115,
+        116,
+        152,
+        153,
+        154,
+        155,
+        208,
+        209,
+        210,
+        211,
+        234,
+        235,
+        236,
+        237,
+        249,
+        250,
+        251,
+        252,
+        337,
+        338,
+        339,
+        340,
+        376,
+        377,
+        378,
+        379,
+        400,
+        401,
+        402,
+        403,
+        413,
+        414,
+        415,
+        419,
+        420,
+        421,
+        422,
+        425,
+        426,
+        427,
+        428
+      ],
+      "non_relocation_difference_offsets": []
+    }
+  ]
+}
