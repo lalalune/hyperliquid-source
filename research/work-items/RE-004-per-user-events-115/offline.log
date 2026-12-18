@@ -1,0 +1,41 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+3.12.3 5.0.7 0.33
+42a057acced6965ad34a5b6d21be49a942d42dc5a24c15a629fb354b80312f9b  research/work-items/RE-004-per-user-events-115/emit.rs
+54e266f944ed5dcd006b59096fc596c7922ceabf4d499c81bb159ce7ffbfe23b  research/work-items/RE-004-per-user-events-115/controls.rs
+da1913abbd37eb2ce5124b82e29aef0370c4c49e7ca3940a732617858e0f198d  research/work-items/RE-004-i3908-p02c-content-serializers/harness/Cargo.lock
+b2b2a77589df0a5ca6bfd9e4371979db664956e764c22b9340a3aaf3602b785a  research/work-items/RE-004-i3908-p02c-content-serializers/harness/Cargo.toml
+RE-004 #3908 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+equal-size text FDEs 17
+0x51c44d0 75 vs 75 63 support only
+0x51aef40 90 vs 90 83 support only
+0x51dcbd0 938 vs 938 141 support only
+tree residual 769
+0x51fbf70 1057/1125 raw, 1057/1057 non-relocation bytes, 17 placed, CFI, LSDA bytes 52
+masked hits ['0x51fbf70'] rejected mutations 1142
+bodies.bin 1f1cdfd3c0452dab6a917843ae1c0508d05f131790daf89fef9a02df61011ca1
+census.json 9c8317dd586efd9bd496bd91481c65940910fb3129063eb001018bf4c8d9e3ab
+RE-004 #3908 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+equal-size text FDEs 17
+0x51c44d0 75 vs 75 63 support only
+0x51aef40 90 vs 90 83 support only
+0x51dcbd0 938 vs 938 141 support only
+tree residual 769
+0x51fbf70 1057/1125 raw, 1057/1057 non-relocation bytes, 17 placed, CFI, LSDA bytes 52
+masked hits ['0x51fbf70'] rejected mutations 1142
+bodies.bin 1f1cdfd3c0452dab6a917843ae1c0508d05f131790daf89fef9a02df61011ca1
+census.json 9c8317dd586efd9bd496bd91481c65940910fb3129063eb001018bf4c8d9e3ab
+
+running 5 tests
+test controls::absent_sink_or_empty ... ok
+test controls::layouts ... ok
+test controls::ordered_tree_across_nodes ... ok
+test controls::send_unwind_stops_loop ... ok
+test controls::wrapped_deque_keeps_repeats_and_zero ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
