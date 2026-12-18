@@ -1,0 +1,37 @@
+RE-010 #3917 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+python3 -B research/work-items/RE-010-i3917-bridge-finalized-count/rebuild.py --write
+test count_tests::empty_and_multiple_entries ... ok
+test count_tests::full_payload_equality_and_voter_membership_on_all_backings ... ok
+test count_tests::saturating_entry_total_boundaries ... ok
+test deposit::deposit_signer_lanes_and_limit ... ok
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+test finalized_tests::only_the_decided_value_is_exempt ... ok
+test finalized_tests::count_limit_and_bounded_keys ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 4 filtered out; finished in 0.01s
+Tracker, count and keys, default and without iterator hint [[3528, 1134, 806], [3528, 1472, 834]]
+0x4351f60 1134 raw 1096 RELA 11 unmasked differences []
+0x35bd570 227 raw 223 RELA 1 unmasked differences []
+0x4552770 459 raw 439 RELA 5 unmasked differences []
+test count_tests::full_payload_equality_and_voter_membership_on_all_backings ... ok
+test count_tests::empty_and_multiple_entries ... ok
+test count_tests::saturating_entry_total_boundaries ... ok
+test deposit::deposit_signer_lanes_and_limit ... ok
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+test finalized_tests::only_the_decided_value_is_exempt ... ok
+test finalized_tests::count_limit_and_bounded_keys ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 4 filtered out; finished in 0.02s
+0x3dbacc0 834 803 raw equal, 8 relocations, unmasked differences []
+0x4351f60 FDE, CIE, exception span 80 24 0
+0x35bd570 FDE, CIE, exception span 76 24 0
+0x4552770 FDE, CIE, exception span 76 24 0
+0x3dbacc0 FDE, CIE, exception span 84 32 24
+Tracker, count and keys, default and without iterator hint [[3528, 1134, 806], [3528, 1472, 834]]
+0x4351f60 1134 raw 1096 RELA 11 unmasked differences []
+0x35bd570 227 raw 223 RELA 1 unmasked differences []
+0x4552770 459 raw 439 RELA 5 unmasked differences []
+0x3dbacc0 834 803 raw equal, 8 relocations, unmasked differences []
+0x4351f60 FDE, CIE, exception span 80 24 0
+0x35bd570 FDE, CIE, exception span 76 24 0
+0x4552770 FDE, CIE, exception span 76 24 0
+0x3dbacc0 FDE, CIE, exception span 84 32 24
+Two identical results. All flips, omissions, redirects and truncations rejected. Collector twin confirmed.
