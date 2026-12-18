@@ -574,6 +574,10 @@ def fold_ascii(byte):
 
 def route_case(full_path, component_tag, component, sink, suffix):
     """Model only the pinned post-parser fragment; component is synthetic."""
+    if (type(full_path) is not bytes or type(component) is not bytes
+            or type(sink) is not bytes or type(suffix) is not bytes
+            or type(component_tag) is not int):
+        raise ValueError('route inputs must be exact bytes and int')
     if full_path == sink:
         return 'sink'
     if component_tag != 9 or component == b'..':
