@@ -58,6 +58,19 @@ class VaultsDebugLiterals115(unittest.TestCase):
         by_id = {w["id"]: w for w in reg["windows"]}
         for w in self.delta:
             cur = by_id[w["id"]]
+            if cur.get("placement_evidence") and cur.get("evidence") == w["evidence"]:
+                for key in ("id", "component", "start", "end", "target_body_sha256"):
+                    self.assertEqual(cur[key], w[key])
+                self.assertFalse(cur.get("relocations"))
+                start, end = cur["start"], cur["end"]
+                src = cur["source"]
+                self.assertEqual(src["length"], end - start)
+                with self.mod.BINARY.open("rb") as f:
+                    f.seek(start - self.mod.TEXT_DELTA)
+                    self.assertEqual((ROOT / src["path"]).read_bytes()[src["offset"]:src["offset"] + src["length"]],
+                                     f.read(end - start))
+                self.assertEqual(cur["prior_candidate"], w)
+                continue
             if cur.get("evidence") == f"{self.mod.REL}/comparison.json":
                 self.assertEqual(cur, w)
 
