@@ -5684,6 +5684,33 @@
           "relocations"
         ]
       }
+    },
+    {
+      "id": "node115-re008-compact-peer-26a71c0",
+      "target": "node115",
+      "component": "transport",
+      "label": "Shared NodeIp compact JSON serializer in consensus errors and peer logs (0x26a71c0)",
+      "start": 40530368,
+      "end": 40530733,
+      "target_body_sha256": "32adce115d3ad1bf7f267a00729f5023e6d30e578c82f843747b9e1532208600",
+      "source": {
+        "path": "research/work-items/RE-008-node115-error-ip/bodies.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "length": 365,
+        "body_sha256": "6b32ab52afd1134cb16c780b227160ee58a418910f60c152eea879022215ddf0"
+      },
+      "source_kind": "first-party clean-room Rust NodeIp Serialize derive",
+      "boundary_basis": "Complete #115 .text FDE, peer log and consensus field calls and Rust STT_FUNC",
+      "evidence": "research/work-items/RE-008-node115-error-ip/census.json",
+      "relocations": {
+        "path": "research/work-items/RE-008-node115-error-ip/census.json",
+        "pointer": [
+          "records",
+          0,
+          "relocations"
+        ]
+      }
     }
   ]
 }
