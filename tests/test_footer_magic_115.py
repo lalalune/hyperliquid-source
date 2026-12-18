@@ -188,3 +188,38 @@ def test_build_footer_accepts_iterable_pairs_without_changing_encoding():
                                 factory(), (48, 64)) == expected
             assert build_footer(version, checksum, BLOCK_CURRENT,
                                 (48, 64), factory()) == expected_index
+
+
+def test_build_footer_rejects_bad_pair_arity_and_fields():
+    bad_arity_factories = (
+        lambda: None,
+        lambda: 5,
+        lambda: (),
+        lambda: (0,),
+        lambda: (0, 0, 0),
+        lambda: b"\x10",
+        lambda: b"\x10\x20\x30",
+        lambda: {16: "x"},
+        lambda: {16: "x", 32: "y", 48: "z"},
+        lambda: (value for value in (0,)),
+        lambda: (value for value in (0, 0, 0)),
+    )
+    for factory in bad_arity_factories:
+        for args in ((0, 0, BLOCK_CURRENT, factory(), (0, 0)),
+                     (0, 0, BLOCK_CURRENT, (0, 0), factory()),
+                     (3, 2, BLOCK_CURRENT, factory(), (0, 0))):
+            try:
+                build_footer(*args)
+            except ValueError:
+                continue
+            raise AssertionError("no ValueError for %r" % (args,))
+
+    # Correct arity does not bypass exact-integer field validation.
+    for args in ((0, 0, BLOCK_CURRENT, "ab", (0, 0)),
+                 (0, 0, BLOCK_CURRENT, (0, 0), "ab"),
+                 (3, 2, BLOCK_CURRENT, "ab", (0, 0))):
+        try:
+            build_footer(*args)
+        except ValueError:
+            continue
+        raise AssertionError("no ValueError for %r" % (args,))
