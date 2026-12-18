@@ -1,0 +1,297 @@
+{
+  "schema_version": 1,
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "base_commit": "375aeb7a680b955d7e2fa2a18e270c2dd7e7dec9",
+  "coordinates": "linked ELF virtual addresses",
+  "target": {
+    "start": "0x2ebb420",
+    "end": "0x2ebb6a8",
+    "bytes": 648,
+    "body_sha256": "3f1f397b60a2d2e22e5fb1196b07af447428e5d1992ecfa4810a0b9a69f9cbae"
+  },
+  "sibling": {
+    "start": "0x5099cd0",
+    "end": "0x5099f58",
+    "body_sha256": "81bd005fba68a051f07b638eda3709258f92107f42c03f0b86f3cf555e5202f7",
+    "source_offset": 18227,
+    "source_body_sha256": "0834b9b6674bad9e1d00f5dc6d9f23a959794bbc38036e0b56ca21b1d0591089",
+    "source_symbol": "_ZN10serde_core3ser12SerializeMap15serialize_entry17hcc0c152239cd579dE",
+    "source_element_identity": "ValidatorProfile::serialize (both value-element calls)",
+    "non_relocation_bytes": 596,
+    "raw_equal_bytes": 607,
+    "equal_static_destinations": 1
+  },
+  "relocation_sites": [
+    {
+      "offset": 103,
+      "kind": 4,
+      "width": 4,
+      "addend": -4,
+      "site": "0x2ebb487",
+      "instruction_address": "0x2ebb486",
+      "instruction": "call 0x2ecabd0",
+      "role": "escape key string contents",
+      "destination": "0x2ecabd0",
+      "sibling_destination": "0x50a3510",
+      "same_destination": false,
+      "identity": "serde_json (1.0.154) _ZN10serde_json3ser27format_escaped_str_contents17ha5b3197297372e16E",
+      "identity_basis": "exact registered-window start with revalidated FDE bounds",
+      "fde_end": "0x2ecadf8"
+    },
+    {
+      "offset": 221,
+      "kind": 4,
+      "width": 4,
+      "addend": -4,
+      "site": "0x2ebb4fd",
+      "instruction_address": "0x2ebb4fc",
+      "instruction": "call 0x2ed7f30",
+      "role": "serialize first value element",
+      "destination": "0x2ed7f30",
+      "sibling_destination": "0x51ccfc0",
+      "same_destination": false,
+      "identity": "info-api struct serialize SpotAssetCtxApi (0x2ed7f30)",
+      "identity_basis": "exact registered-window start with revalidated FDE bounds",
+      "fde_end": "0x2ed8120"
+    },
+    {
+      "offset": 295,
+      "kind": 4,
+      "width": 4,
+      "addend": -4,
+      "site": "0x2ebb547",
+      "instruction_address": "0x2ebb546",
+      "instruction": "call 0x2ed7f30",
+      "role": "serialize later value element",
+      "destination": "0x2ed7f30",
+      "sibling_destination": "0x51ccfc0",
+      "same_destination": false,
+      "identity": "info-api struct serialize SpotAssetCtxApi (0x2ed7f30)",
+      "identity_basis": "exact registered-window start with revalidated FDE bounds",
+      "fde_end": "0x2ed8120"
+    },
+    {
+      "offset": 334,
+      "kind": 4,
+      "width": 4,
+      "addend": -4,
+      "site": "0x2ebb56e",
+      "instruction_address": "0x2ebb56d",
+      "instruction": "call 0x2ef3770",
+      "role": "reserve comma in element loop",
+      "destination": "0x2ef3770",
+      "sibling_destination": "0x5963a10",
+      "same_destination": false,
+      "identity": "alloc (rustc-1.95.0-sysroot) _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h2a920b82417006b9E",
+      "identity_basis": "exact registered-window start with revalidated FDE bounds",
+      "fde_end": "0x2ef37fe"
+    },
+    {
+      "offset": 392,
+      "kind": 2,
+      "width": 4,
+      "addend": -4,
+      "site": "0x2ebb5a8",
+      "instruction_address": "0x2ebb5a5",
+      "instruction": "lea rdi, [rip - 0x287acab]",
+      "role": "unreachable panic literal",
+      "destination": "0x640901",
+      "sibling_destination": "0x91c251",
+      "same_destination": false,
+      "data": "internal error: entered unreachable code",
+      "identity_basis": "40 direct .rodata bytes"
+    },
+    {
+      "offset": 399,
+      "kind": 2,
+      "width": 4,
+      "addend": -4,
+      "site": "0x2ebb5af",
+      "instruction_address": "0x2ebb5ac",
+      "instruction": "lea rdx, [rip + 0x35a5655]",
+      "role": "unreachable panic Location",
+      "destination": "0x6460c08",
+      "sibling_destination": "0x64a1ea0",
+      "same_destination": false,
+      "data": "/home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/ser.rs:641:42",
+      "identity_basis": "RELATIVE file pointer plus Location length/line/column"
+    },
+    {
+      "offset": 410,
+      "kind": 9,
+      "width": 4,
+      "addend": -4,
+      "site": "0x2ebb5ba",
+      "instruction_address": "0x2ebb5b8",
+      "instruction": "call qword ptr [rip + 0x3624172]",
+      "role": "core panic through GOT",
+      "destination": "0x1680e60",
+      "sibling_destination": "0x1680e60",
+      "same_destination": true,
+      "got_slot": "0x64df730",
+      "identity": "rustc 1.95.0 _RNvNtCsgEmfK2I1SDS_4core9panicking5panic",
+      "identity_basis": "exact registered-window start with revalidated FDE bounds",
+      "fde_end": "0x1680e72"
+    },
+    {
+      "offset": 443,
+      "kind": 4,
+      "width": 4,
+      "addend": -4,
+      "site": "0x2ebb5db",
+      "instruction_address": "0x2ebb5da",
+      "instruction": "call 0x2ef3770",
+      "role": "reserve opening key quote",
+      "destination": "0x2ef3770",
+      "sibling_destination": "0x5963a10",
+      "same_destination": false,
+      "identity": "alloc (rustc-1.95.0-sysroot) _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h2a920b82417006b9E",
+      "identity_basis": "exact registered-window start with revalidated FDE bounds",
+      "fde_end": "0x2ef37fe"
+    },
+    {
+      "offset": 482,
+      "kind": 4,
+      "width": 4,
+      "addend": -4,
+      "site": "0x2ebb602",
+      "instruction_address": "0x2ebb601",
+      "instruction": "call 0x2ef3770",
+      "role": "reserve closing key quote",
+      "destination": "0x2ef3770",
+      "sibling_destination": "0x5963a10",
+      "same_destination": false,
+      "identity": "alloc (rustc-1.95.0-sysroot) _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h2a920b82417006b9E",
+      "identity_basis": "exact registered-window start with revalidated FDE bounds",
+      "fde_end": "0x2ef37fe"
+    },
+    {
+      "offset": 515,
+      "kind": 4,
+      "width": 4,
+      "addend": -4,
+      "site": "0x2ebb623",
+      "instruction_address": "0x2ebb622",
+      "instruction": "call 0x2ef3770",
+      "role": "reserve colon",
+      "destination": "0x2ef3770",
+      "sibling_destination": "0x5963a10",
+      "same_destination": false,
+      "identity": "alloc (rustc-1.95.0-sysroot) _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h2a920b82417006b9E",
+      "identity_basis": "exact registered-window start with revalidated FDE bounds",
+      "fde_end": "0x2ef37fe"
+    },
+    {
+      "offset": 548,
+      "kind": 4,
+      "width": 4,
+      "addend": -4,
+      "site": "0x2ebb644",
+      "instruction_address": "0x2ebb643",
+      "instruction": "call 0x2ef3770",
+      "role": "reserve opening value bracket",
+      "destination": "0x2ef3770",
+      "sibling_destination": "0x5963a10",
+      "same_destination": false,
+      "identity": "alloc (rustc-1.95.0-sysroot) _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h2a920b82417006b9E",
+      "identity_basis": "exact registered-window start with revalidated FDE bounds",
+      "fde_end": "0x2ef37fe"
+    },
+    {
+      "offset": 593,
+      "kind": 4,
+      "width": 4,
+      "addend": -4,
+      "site": "0x2ebb671",
+      "instruction_address": "0x2ebb670",
+      "instruction": "call 0x2ef3770",
+      "role": "reserve initial comma",
+      "destination": "0x2ef3770",
+      "sibling_destination": "0x5963a10",
+      "same_destination": false,
+      "identity": "alloc (rustc-1.95.0-sysroot) _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h2a920b82417006b9E",
+      "identity_basis": "exact registered-window start with revalidated FDE bounds",
+      "fde_end": "0x2ef37fe"
+    },
+    {
+      "offset": 635,
+      "kind": 4,
+      "width": 4,
+      "addend": -4,
+      "site": "0x2ebb69b",
+      "instruction_address": "0x2ebb69a",
+      "instruction": "call 0x2ef3770",
+      "role": "reserve closing value bracket",
+      "destination": "0x2ef3770",
+      "sibling_destination": "0x5963a10",
+      "same_destination": false,
+      "identity": "alloc (rustc-1.95.0-sysroot) _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h2a920b82417006b9E",
+      "identity_basis": "exact registered-window start with revalidated FDE bounds",
+      "fde_end": "0x2ef37fe"
+    }
+  ],
+  "direct_edges": {
+    "0x2ebb420": [
+      {
+        "site": "0x2f16054",
+        "opcode": "0xe9"
+      }
+    ],
+    "0x2f16040": [
+      {
+        "site": "0x2f133d7",
+        "opcode": "0xe8"
+      }
+    ]
+  },
+  "data_relocations_to_target": [],
+  "caller_observation": {
+    "parent_fde": [
+      "0x2f13180",
+      "0x2f134a9"
+    ],
+    "parent_length_load": "parent + 0x1c0",
+    "parent_value_address": "parent + 0x1b0",
+    "wrapper_fde": [
+      "0x2f16040",
+      "0x2f16077"
+    ],
+    "key_literal": "spotAssetCtxs",
+    "key_length": 13,
+    "wrapper_forwarding": "value RSI -> RCX; key pointer RSI; key length EDX; tail jump to target"
+  },
+  "target_observation": {
+    "key_call": "serde_json::ser::format_escaped_str_contents",
+    "value_data_pointer": "value + 0x8",
+    "value_length": "value + 0x10",
+    "element_stride": 88,
+    "element_serializer": "0x2ed7f30",
+    "element_field_literals": [
+      "prevDayPx",
+      "dayNtlVlm",
+      "markPx",
+      "midPx",
+      "circulatingSupply",
+      "totalSupply",
+      "dayBaseVlm"
+    ]
+  },
+  "type_inference": {
+    "generic_key": "str",
+    "generic_value": "Vec<SpotAssetCtxApi>",
+    "specialization": "serde_core::ser::SerializeMap::serialize_entry<str, Vec<SpotAssetCtxApi>>",
+    "basis": [
+      "wrapper supplies a pointer/length string slice and forwards the parent Vec address",
+      "target loads data pointer and length at value +8/+16 and iterates contiguous 88-byte elements",
+      "both element calls reach the registered SpotAssetCtxApi serializer with seven independently checked field literals"
+    ]
+  },
+  "metrics": {
+    "relocation_sites": 13,
+    "newly_resolved_since_prior_pr": 12,
+    "same_sibling_destinations": 1,
+    "direct_target_edges": 1,
+    "direct_wrapper_edges": 1
+  },
+  "captured_binary_executed": false
+}
