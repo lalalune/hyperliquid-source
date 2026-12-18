@@ -18,7 +18,7 @@ Full-scope acceptance reviewed on **2026-12-17**.
 | [Action wire and signing](COMPONENTS.md#action-wire) | 3/4 | 75% | 3,637,596 | 3,873 |
 | [Action dispatch and handlers](COMPONENTS.md#action-dispatch) | 3/4 | 75% | 629,990 | 610 |
 | [Exchange orchestration](COMPONENTS.md#exchange) | 3/4 | 75% | 938,927 | 706 |
-| [Order books and matching](COMPONENTS.md#orderbook) | 3/4 | 75% | 1,215,764 | 1,103 |
+| [Order books and matching](COMPONENTS.md#orderbook) | 3/4 | 75% | 1,218,333 | 1,107 |
 | [Clearinghouses and risk](COMPONENTS.md#risk) | 3/4 | 75% | 469,240 | 848 |
 | [Assets and fixed-point quantities](COMPONENTS.md#assets) | 3/4 | 75% | 600,219 | 680 |
 | [Fees and volume](COMPONENTS.md#fees) | 3/4 | 75% | 349,309 | 368 |
@@ -34,7 +34,7 @@ Full-scope acceptance reviewed on **2026-12-17**.
 
 Accepted full-scope gates: **70/92**.
 
-**381 active Rust implementation areas · 379 top-level Cargo manifests · 10637 #115 research work items.**
+**381 active Rust implementation areas · 379 top-level Cargo manifests · 10640 #115 research work items.**
 
 These inventory counts describe available work, not completed components.
 
@@ -48,18 +48,18 @@ These inventory counts describe available work, not completed components.
 | Components fully built | 23/23 | 100.00% |
 | Components with full behavioral validation | 23/23 | 100.00% |
 | Components with full code/data identity | 1/23 | 4.35% |
-| Target .text bytes compared | 64,708,613/83,719,936 | 77.29176% |
-| Target .text bytes raw-equal | 62,063,577/83,719,936 | 74.13238% |
-| Target .text bytes relocation-qualified | 64,578,537/83,719,936 | 77.13639% |
+| Target .text bytes compared | 64,711,182/83,719,936 | 77.29483% |
+| Target .text bytes raw-equal | 62,066,238/83,719,936 | 74.13555% |
+| Target .text bytes relocation-qualified | 64,581,106/83,719,936 | 77.13946% |
 | Non-.text file-backed bytes compared | 1,896/22,176,096 | 0.00855% |
 | Non-.text file-backed bytes raw-equal | 1,896/22,176,096 | 0.00855% |
-| Whole-ELF bytes compared | 64,710,509/105,896,032 | 61.10759% |
-| Whole-ELF bytes raw-equal | 62,065,473/105,896,032 | 58.60982% |
-| First-party .text bytes compared | 17,606,776/83,719,936 | 21.03057% |
-| Indexed unwind starts with a comparison window at the same address | 122,868/135,313 | 90.80281% |
+| Whole-ELF bytes compared | 64,713,078/105,896,032 | 61.11001% |
+| Whole-ELF bytes raw-equal | 62,068,134/105,896,032 | 58.61233% |
+| First-party .text bytes compared | 17,609,345/83,719,936 | 21.03363% |
+| Indexed unwind starts with a comparison window at the same address | 122,872/135,313 | 90.80576% |
 | Component work areas with registered Rust paths | 23/23 | 100.00% |
 | Active `src/` Rust areas registered in `components.json` | 378/381 | 99.21% |
-| Research work items with top-level `MANIFEST.sha256`/`manifest.sha256` | 10,508/10,637 | 98.79% |
+| Research work items with top-level `MANIFEST.sha256`/`manifest.sha256` | 10,511/10,640 | 98.79% |
 | Tracked research questions with reviewed evidence | 4/5 | 80.00% |
 
 Gate percentages require acceptance of the full component scope.
@@ -119,11 +119,11 @@ Both complete source and target extents are authenticated. These candidates have
 
 ## Full target coverage
 
-Compared .text: 64,708,613/83,719,936 bytes (77.29176%). Raw-equal positions: 62,063,577/83,719,936 (74.13238%). Whole ELF reproduced: no.
+Compared .text: 64,711,182/83,719,936 bytes (77.29483%). Raw-equal positions: 62,066,238/83,719,936 (74.13555%). Whole ELF reproduced: no.
 
 Compared non-.text file-backed data: 1,896/22,176,096 bytes (0.00855%). Raw-equal positions: 1,896/22,176,096 (0.00855%).
 
-Of 135,313 node #115 unwind-index entries, 122,868 start at the address of a compared code window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 19 compared code windows that start elsewhere; their 63,607 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
+Of 135,313 node #115 unwind-index entries, 122,872 start at the address of a compared code window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 19 compared code windows that start elsewhere; their 63,607 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
 | Whole ELF bytes | .text bytes | Other executable bytes | Allocated data/metadata bytes | Zero-fill bytes |
 | ---: | ---: | ---: | ---: | ---: |
@@ -110859,11 +110859,11 @@ Of 135,313 node #115 unwind-index entries, 122,868 start at the address of a com
 | [l1/book DbOrderWithPriority::serialize borrowed &mut Vec<u8> rmp_serde (0x23f73d0)](../research/work-items/RE-006-node115-orderbook-fde-wave2/README.md) | `0x23f73d0..0x23f75bd` | first-party rebuild | 459/493 (93.10%) |
 | [l1/book TwapTracker::serialize owned Vec<u8> rmp_serde local-map copy (0x2d296a0)](../research/work-items/RE-006-node115-orderbook-fde-wave2/README.md) | `0x2d296a0..0x2d29ad2` | first-party rebuild | 1,026/1,074 (95.53%) |
 | [l1/book TwapTracker::serialize owned Vec<u8> rmp_serde ext-map copy 1 (0x38c8100)](../research/work-items/RE-006-node115-orderbook-fde-wave2/README.md) | `0x38c8100..0x38c8532` | first-party rebuild | 1,036/1,074 (96.46%) |
-| [l1/book TwapTracker::serialize owned Vec<u8> rmp_serde ext-map copy 2 (0x5a0c6a0)](../research/work-items/RE-006-node115-orderbook-fde-wave2/README.md) | `0x5a0c6a0..0x5a0cad2` | first-party rebuild | 1,026/1,074 (95.53%) |
+| [l1/book TwapTracker::serialize owned Vec<u8> rmp_serde ext-map copy 2 (0x5a0c6a0)](../research/work-items/RE-006-i3915-tracker-link/README.md) | `0x5a0c6a0..0x5a0cad2` | first-party rebuild | 1,074/1,074 (100.00%) |
 | [l1/book TwapTracker::serialize borrowed &mut Vec<u8> rmp_serde local-map copy (0x2d28e70)](../research/work-items/RE-006-node115-orderbook-fde-wave2/README.md) | `0x2d28e70..0x2d2916e` | first-party rebuild | 722/766 (94.26%) |
 | [l1/book TwapTracker::serialize borrowed &mut Vec<u8> rmp_serde ext-map copy 1 (0x38c7bd0)](../research/work-items/RE-006-node115-orderbook-fde-wave2/README.md) | `0x38c7bd0..0x38c7ece` | first-party rebuild | 731/766 (95.43%) |
 | [l1/book TwapTracker::serialize borrowed &mut Vec<u8> rmp_serde ext-map copy 2 (0x38c8540)](../research/work-items/RE-006-node115-orderbook-fde-wave2/README.md) | `0x38c8540..0x38c883e` | first-party rebuild | 730/766 (95.30%) |
-| [l1/book TwapTracker::serialize borrowed &mut Vec<u8> rmp_serde ext-map copy 3 (0x5a0d240)](../research/work-items/RE-006-node115-orderbook-fde-wave2/README.md) | `0x5a0d240..0x5a0d53e` | first-party rebuild | 722/766 (94.26%) |
+| [l1/book TwapTracker::serialize borrowed &mut Vec<u8> rmp_serde ext-map copy 3 (0x5a0d240)](../research/work-items/RE-006-i3915-tracker-link/README.md) | `0x5a0d240..0x5a0d53e` | first-party rebuild | 766/766 (100.00%) |
 | [Book::serialize (owned Vec<u8>, Perp/BookOrders newtype, 0x23f7e60)](../research/work-items/RE-006-node115-orderbook-fde-wave3/README.md) | `0x23f7e60..0x23f824f` | first-party rebuild | 930/1,007 (92.35%) |
 | [Book::serialize (owned Vec<u8>, Perp/BookOrders newtype, 0x23f8250)](../research/work-items/RE-006-node115-orderbook-fde-wave3/README.md) | `0x23f8250..0x23f863f` | first-party rebuild | 930/1,007 (92.35%) |
 | [Book::serialize (owned Vec<u8>, Perp/BookOrders newtype, 0x5914390)](../research/work-items/RE-006-i3915-book-link/README.md) | `0x5914390..0x591477f` | first-party rebuild | 1,007/1,007 (100.00%) |
@@ -111093,6 +111093,10 @@ Of 135,313 node #115 unwind-index entries, 122,868 start at the address of a com
 | [Book map removal, unsigned key and 216-byte value (0x4ddcae0)](../research/work-items/RE-006-trigger-remove-2dca280/windows.json) | `0x4ddcae0..0x4ddcd68` | first-party clean-room rebuild | 648/648 (100.00%) |
 | [Collect 224-byte book rows on tree demotion (0x235f3a0)](../research/work-items/RE-006-trigger-remove-2dca280/windows.json) | `0x235f3a0..0x235f5e5` | sysroot-crate rebuild | 581/581 (100.00%) |
 | [Collect 224-byte book rows on tree demotion (0x2373c50)](../research/work-items/RE-006-trigger-remove-2dca280/windows.json) | `0x2373c50..0x2373e95` | sysroot-crate rebuild | 581/581 (100.00%) |
+| [RunningSlice MessagePack borrowed Vec writer with Time newtype (0x5a0f9e0)](../research/work-items/RE-006-i3915-heap-slice/README.md) | `0x5a0f9e0..0x5a0fb87` | first-party rebuild | 423/423 (100.00%) |
+| [RunningSlice MessagePack owned Vec writer with Time newtype (0x5a0fb90)](../research/work-items/RE-006-i3915-heap-slice/README.md) | `0x5a0fb90..0x5a0fe99` | first-party rebuild | 777/777 (100.00%) |
+| [Removed-order children Vec collection (0x5b83370)](../research/work-items/RE-006-i3915-children/README.md) | `0x5b83370..0x5b83584` | first-party clean-room rebuild | 532/532 (100.00%) |
+| [Removed-order children mapped and slab lookup (0x5944560)](../research/work-items/RE-006-i3915-children/README.md) | `0x5944560..0x59448a5` | first-party clean-room rebuild | 837/837 (100.00%) |
 | [l1/clearinghouse OutcomeKind RMP visit_str (0x25d3ca0)](../research/work-items/RE-007-alt-serde-visitor-links/comparison.json) | `0x25d3ca0..0x25d3d42` | first-party clean-room rebuild | 162/162 (100.00%) |
 | [l1/clearinghouse OutcomeKind RMP visit_str (0x44649e0)](../research/work-items/RE-007-alt-serde-visitor-links/comparison.json) | `0x44649e0..0x4464a82` | first-party clean-room rebuild | 162/162 (100.00%) |
 | [l1/clearinghouse OutcomeKind RMP visit_str (0x5479a10)](../research/work-items/RE-007-alt-serde-visitor-links/comparison.json) | `0x5479a10..0x5479ab2` | first-party clean-room rebuild | 162/162 (100.00%) |
