@@ -11,23 +11,27 @@ has the commands and their output.
 <!-- table -->
 | Attribution | Function | Bodies | Windows | Bytes | Bytes outside relocation fields |
 | --- | --- | ---: | ---: | ---: | ---: |
-| rust-alloc | `DedupSortedIter::next` | 2 | 2 | 1,453 | 1,441 |
+| rust-alloc | `DedupSortedIter::next` | 3 | 3 | 1,940 | 1,928 |
+| rust-alloc | `vec::IntoIter::drop` | 4 | 6 | 1,220 | 1,104 |
 | rust-alloc | `VecDeque::drop` | 3 | 5 | 1,113 | 1,057 |
 | rust-alloc | `BTreeMap::from_iter` | 1 | 2 | 862 | 766 |
 | rust-alloc | `BTreeMap::drop` | 2 | 4 | 858 | 802 |
-| rust-alloc | `vec::IntoIter::drop` | 3 | 4 | 736 | 684 |
+| rust-alloc | `BTreeMap::insert` | 2 | 2 | 638 | 622 |
 | rust-alloc | `VecDeque::partition_point` | 1 | 2 | 500 | 500 |
+| rust-alloc | `BTreeMap::bulk_build_from_sorted_iter` | 1 | 1 | 277 | 257 |
 | rust-alloc | `VecDeque::remove` | 1 | 1 | 259 | 247 |
 | rust-alloc | `BTreeMap::drop_key_val` | 1 | 1 | 149 | 125 |
+| rust-core | `sort` | 1 | 1 | 2,206 | 2,162 |
 | rust-core | `drop_in_place of row` | 1 | 5 | 865 | 785 |
-| rust-core | `drop_in_place of DedupSortedIter` | 2 | 2 | 182 | 146 |
-| Total | | 17 | 28 | 6,977 | 6,553 |
+| rust-core | `drop_in_place of DedupSortedIter` | 3 | 3 | 410 | 350 |
+| rust-core | `drop_in_place of Option` | 1 | 1 | 187 | 179 |
+| Total | | 25 | 37 | 11,484 | 10,884 |
 <!-- /table -->
 
 All windows are dependency code (`rust-alloc`, `rust-core`) and no first-party credit. Most windows are on the
-`rust-alloc-p03` part list; the others (five copies of one drop glue, two `DedupSortedIter` drops, two
-`BTreeMap::from_iter` copies, one `DedupSortedIter::next`) came out of the same build and are registered here because
-the build reproduces them exactly.
+`rust-alloc-p03` part list; the others (copies of the same drop glue, `DedupSortedIter` code, a `BTreeMap::from_iter`
+copy, a stable sort and an `Option` drop) came out of the same build and are registered here because the build
+reproduces them exactly.
 
 ## How the layouts were found
 
@@ -44,6 +48,15 @@ heap fields, niches and drop order:
   five of the windows.
 * A B-tree node offset of the values array (`8 + 11 * key size`) gives the key size of `BTreeMap::drop` and of
   `Handle::drop_key_val`.
+* Key orders come from inlined searches. One set key is a float and an address: the float is ordered by its bits
+  (negative values inverted, others with the sign bit set, then an unsigned compare; `Px`), the address by `memcmp`.
+  Another set key is a word tag with two values and five words (`Tagged5`); its sorted-input constructor
+  `bulk_build_from_sorted_iter` tests the peeked row against tag value 3.
+* A 32-byte value with a vector or a map (`Listed`) needs a second word in the vector variant, which moves the map
+  behind the niche word; the map drop is inlined into the `DedupSortedIter` drop only when the map has a second
+  consumer (shared finding on map drop inlining).
+* A 64-byte enum with a one-byte tag of 16 values (`Value`) keeps its drop glue out of line when it has drop users of
+  its own; then the 304-byte row drop is inlined into the `IntoIter` loop as in the node.
 * A 408-byte row (`Three<[u64; 4], Vec<[u64; 4]>, Large<22>>`) needs a field whose drop can unwind: with only vectors
   the IntoIter drop has no cleanup path and is shorter.
 
