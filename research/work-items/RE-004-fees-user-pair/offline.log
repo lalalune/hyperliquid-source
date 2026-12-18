@@ -1,0 +1,89 @@
+node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+_Unwind_Resume PLT 0x63f0a50 slot 0x64ee178 cleanup GOT 0x64df4c0 -> 0x1680cab
+two builds 0x1b6e480 0x1b6f16c FDE 0x10a0aec LSDA 0x1b9fc8 48
+raw 3137 / 3308 placed 3308
+PC32 PLT32 GOTPCREL 12 16 16
+dispatch 0x584494 243 distinct targets 26
+helper 0x3405560 717 717 unplaced 0 same outside fields True
+helper 0x265a4f0 117 117 unplaced 0 same outside fields True
+helper 0x1a03ff0 2083 2078 unplaced 33 same outside fields False
+helper 0x19bdf20 8347 8991 unplaced 118 same outside fields False
+helper 0x18186b0 410 410 unplaced 0 same outside fields True
+helper 0x2641400 117 117 unplaced 0 same outside fields True
+helper 0x18a1220 172 172 unplaced 0 same outside fields True
+helper 0x2637bd0 127 127 unplaced 0 same outside fields True
+helper 0x189f500 56 56 unplaced 0 same outside fields True
+helper 0x26637f0 127 127 unplaced 0 same outside fields True
+helper 0x17fbb40 93 93 unplaced 0 same outside fields True
+helper 0x189e140 206 206 unplaced 0 same outside fields True
+helper 0x1882570 72 72 unplaced 0 same outside fields True
+rejected helper moves 67
+0x8c dispatch 0x584494 -4
+0xac TupleVisitor 0x64e43b8 -4
+0xce dispatch 0x584494 896
+0x138 9visit_map 0x265a4f0 -4
+0x1f5 8HexBytes 0x1a03ff0 -4
+0x387 short read 0x641ccb0 -4
+0x4aa 9any_innerNtNv 0x19bdf20 -4
+0x608 short read 0x641ccb0 -4
+0x68d SeqDeserializer 0x18186b0 -4
+0x74f memcpy 0x64df508 -4
+0x92a memcpy 0x64df508 -4
+0x964 20visit_newtype_struct 0x2641400 -4
+0x9b3 drop_in_placeNtC 0x18a1220 -4
+0x9e4 memcpy 0x64df508 -4
+0xa15 from_utf8 0x64dfca8 -4
+0xa36 11visit_bytes 0x2637bd0 -4
+0xa8a drop_in_placeNtNt 0x189f500 -4
+0xaed memcpy 0x64df508 -4
+0xb49 drop_in_placeNtC 0x18a1220 -4
+0xb5d Expected 0x641d970 -4
+0xb7e 9visit_str 0x26637f0 -4
+0xb95 Expected 0x641d970 -4
+0xba4 invalid_length 0x17fbb40 -4
+0xbe4 11visit_bytes 0x2637bd0 -4
+0xbff memcpy 0x64df508 -4
+0xc22 memcpy 0x64df508 -4
+0xc4a memcpy 0x64df508 -4
+0xc59 Location 0x641f9b0 -4
+0xc5f panic_const_sub_overflow 0x64df848 -4
+0xc66 Location 0x641f9f8 -4
+0xc6c panic_const_sub_overflow 0x64df848 -4
+0xc73 Location 0x641f9c8 -4
+0xc79 panic_const_sub_overflow 0x64df848 -4
+0xc80 Location 0x641f9c8 -4
+0xc86 panic_const_add_overflow 0x64df520 -4
+0xc8f Location 0x641f9b0 -4
+0xc95 panic_const_add_overflow 0x64df520 -4
+0xc9e Location 0x641f9f8 -4
+0xca4 panic_const_add_overflow 0x64df520 -4
+0xcb6 drop_in_placeINt 0x1882570 -4
+0xcc8 drop_in_placeINt 0x1882570 -4
+0xcda drop_in_placeINt 0x1882570 -4
+0xce2 _Unwind_Resume 0x63f0a50 -4
+0xce8 panic_in_cleanup 0x64df4c0 -4
+rejected 44 moved bindings, 26464 bit flips, two extent shifts
+hits ['0x1b6e480', '0x31375b0', '0x4aae500']
+excluded 0x31375b0 map 0x384a040
+excluded 0x4aae500 map 0x58a67f0
+corruption rejected 0x584494
+corruption rejected 0x584818
+corruption rejected 0x58485c
+corruption rejected 0x641d988
+corruption rejected 0x5f3f54
+corruption rejected 0x5c8728
+corruption rejected 0x44a7ff
+corruption rejected 0x64df6c8
+corruption rejected 0x1b9fc8
+corruption rejected 0x64e43b8
+corruption rejected 0x64df508
+corruption rejected 0x641f9b0
+corruption rejected 0x641f9c8
+corruption rejected 0x641f9f8
+corruption rejected 0x64350a8
+corruption rejected 0x64622f0
+corruption rejected 0x4ad7d0
+corruption rejected 0x4b058c
+corruption rejected 0x77605c
+corruption rejected 0x64df4a0
+corruption rejected 0x642e2c8

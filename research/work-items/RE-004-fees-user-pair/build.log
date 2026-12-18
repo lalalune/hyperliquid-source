@@ -1,0 +1,20 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+1b7fb4f3f88981abfd90407f26e98d7b76b4dd1d8836b284f4c1523213b9f1b8  work/fees-user-pair/model.rs
+0000000000043010 0000000000000cec t <rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>>>::any_inner::<<(_, _) as serde_core::de::Deserialize>::deserialize::TupleVisitor<model::User, model::FeeUserState>>
+0000000000048700 0000000000001c1f t <rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>>>::any_inner::<<model::UserFeeState as serde_core::de::Deserialize>::deserialize::__Visitor>
+000000000004b890 000000000000209b t <rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>>>::any_inner::<<model::FeeUserState as serde_core::de::Deserialize>::deserialize::__Visitor>
+0000000000043010 0000000000000cec t <rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>>>::any_inner::<<(_, _) as serde_core::de::Deserialize>::deserialize::TupleVisitor<model::User, model::FeeUserState>>
+0000000000048700 0000000000001c1f t <rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>>>::any_inner::<<model::UserFeeState as serde_core::de::Deserialize>::deserialize::__Visitor>
+000000000004b890 000000000000209b t <rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>>>::any_inner::<<model::FeeUserState as serde_core::de::Deserialize>::deserialize::__Visitor>
+running 4 tests
+test empty_record ... ok
+test invalid_length ... ok
+test nested_fee_defaults ... ok
+test nested_fee_errors ... ok
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
