@@ -19,7 +19,6 @@ sys.path.insert(0, str(ROOT / "tools"))
 from byte_progress import compare
 from fde_extents import eh_frame_records
 
-WINDOW_PREFIX = "node115-dispatch-rows-"
 DIGEST = "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
 HARNESS = ROOT / "research/work-items" / "RE-001-node115-upper-struct-drop-glue/harness"
 CARGO = "cargo +1.95.0 build -j4 --locked --offline --release -p tikv-jemallocator"
@@ -268,30 +267,9 @@ def analyze(data, objects):
     return blob, records, list(helpers.values())
 
 
-def build_delta(records, bodies_sha, census_sha):
-    base = HERE.relative_to(ROOT)
-    code, evidence = [str(base / f) for f in ("bodies.bin", "census.json")]
-    windows = []
-    for i, r in enumerate(records[:1]):
-        check(r["relocation_qualified"], "unqualified")
-        windows.append(dict(id=WINDOW_PREFIX + format(r["start"], "x"),
-                            label="alloc BTreeMap IntoIter drop of hybrid maps with 88-byte dispatch rows",
-                            component="foundation", dependency="rust-alloc",
-                            target="node115", start=r["start"], end=r["end"],
-                            target_body_sha256=r["target_body_sha256"],
-                            source=dict(path=code, offset=r["source_offset"], length=r["bytes"],
-                                        encoding="binary", body_sha256=r["source_body_sha256"]),
-                            source_kind="sysroot-crate rebuild",
-                            boundary_basis="Complete #115 FDE and rustc STT_FUNC with corresponding CFI",
-                            evidence=evidence,
-                            relocations=dict(path=evidence, pointer=["records", i, "relocations"])))
-    return dict(windows=windows, evidence_sha256={code: bodies_sha, evidence: census_sha})
-
-
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--generate", action="store_true")
-    parser.add_argument("--register", action="store_true")
     parser.add_argument("--target-dir", type=Path, default=ROOT/"work/genesis-drop-deps")
     args = parser.parse_args()
     data = (ROOT / "artifacts/node/115/hl-node").read_bytes()
@@ -323,18 +301,3 @@ if __name__ == "__main__":
               "non-relocation differences", len(r.get("non_relocation_difference_offsets", []))
               if "bytes" in r else "extent mismatch")
     print("opcode, short symbol and all 22 redirect controls passed")
-    if args.register:
-        from register_census_delta import register
-        register(HERE)
-        root = ROOT/"research/byte-windows.json"
-        reg = json.loads(root.read_bytes())
-        rows = reg["windows"][-1:]
-        check([w["start"] for w in rows] == [PARENT], "unexpected registration")
-        for row in rows:
-            path = "research/byte-windows/dep-"+row["dependency"]+"-02.json"
-            check(path in reg["shards"], "missing shard")
-            shard = json.loads((ROOT/path).read_bytes())
-            shard["windows"].append(row)
-            (ROOT/path).write_text(json.dumps(shard,separators=(",",":"))+"\n")
-        del reg["windows"][-1:]
-        root.write_text(json.dumps(reg,separators=(",",":"))+"\n")

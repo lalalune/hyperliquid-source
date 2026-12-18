@@ -32,14 +32,32 @@ fn prune(q: &mut VecDeque<Entry>, set: &BTreeSet<Key>) {
 fn retain<K, V, F: FnMut(&K, &mut V) -> bool>(q: &mut VecDeque<(K, V)>, mut f: F) {
     q.retain_mut(|(k, v)| f(k, v))
 }
-// A second key width keeps the shared Group cleanup out of line.
-fn wider_key(q: &mut VecDeque<([u8; 48], Group)>, set: &BTreeSet<[u8; 48]>) {
-    retain(q, |k, _| set.contains(k))
+use chrono::NaiveDateTime as Time;
+type Stamp = (Time, Key);
+#[inline(never)]
+fn timed(
+    q: &mut VecDeque<((Key, Time), Group)>,
+    now: Time,
+    set: &BTreeSet<Key>,
+    expired: &mut Vec<Stamp>,
+) {
+    retain(q, |k, _| {
+        #[cfg(not(copy_stamp))]
+        let (key, time) = k.clone();
+        #[cfg(copy_stamp)]
+        let (key, time) = *k;
+        if support::add_seconds(&time, 20.0) >= now || set.contains(&key) {
+            true
+        } else {
+            expired.push((k.1, k.0));
+            false
+        }
+    })
 }
 pub fn keep() {
     black_box(prune as *const ());
     #[cfg(not(single))]
-    black_box(wider_key as *const ());
+    black_box(timed as *const ());
     black_box(drop_in_place::<Group> as *const ());
     black_box(drop_in_place::<Vec<Item>> as *const ());
     black_box(drop_in_place::<Payload> as *const ());

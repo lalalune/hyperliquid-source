@@ -1,4 +1,4 @@
-"""RE-001 #3929. Static #115 comparison of two deque predicates."""
+"""RE-001 #3929. Static #115 comparison of three deque predicates."""
 import argparse
 from io import BytesIO
 import json
@@ -22,10 +22,15 @@ COMMON = HERE.parent / "RE-001-node115-map-choice-drops/census.py"
 shared = runpy.run_path(str(COMMON))
 sha, check, rel32, destination, incoming, twins, frame_at = [
     shared[k] for k in ("sha", "check", "rel32", "destination", "incoming", "twins", "frame_at")]
-HARNESS, CARGO, DIGEST = [shared[k] for k in ("HARNESS", "CARGO", "DIGEST")]
+DIGEST = shared["DIGEST"]
+HARNESS = ROOT/"research/work-items/RE-001-i3917-bridge-retain-predicates/probe"
+CARGO = "cargo +1.95.0 build --release -j4 --locked --offline -p support"
 WINDOW_PREFIX = "node115-deque-expiry-"
 EXPIRY, MEMBERSHIP = 0x24c3c50, 0x24c1880
-REGISTER = [MEMBERSHIP, EXPIRY]
+TIMED, TIME_GUARD = 0x24c3050, 0x24b0b20
+REGISTER = [MEMBERSHIP, TIMED, EXPIRY]
+SECONDS, MAXIMUM = 0x459b70, 0x4679d0
+DURATION, TIME_ADD, DAYS, STAMPS = 0x64e0f70, 0x64e0f78, 0x64e0aa0, 0x64e5128
 GROUP, GUARD, BATCH, PAYLOAD = 0x24b45f0, 0x24aebc0, 0x24b5b90, 0x2309b80
 ARC, CMP = 0x64e4cb8, 0x64dfb50
 BASE = "rustc +1.95.0 --edition=2024 -O -Ccodegen-units=16 -Coverflow-checks=yes"
@@ -40,17 +45,18 @@ GROWTH = HERE.parent / "RE-002-node115-vecdeque-growth-link"
 
 def build(tmp, deps, control=None):
     out = Path(tmp)
-    jem, = deps.glob("libtikv_jemallocator-*.rlib")
+    chrono, = deps.glob("libchrono-*.rlib")
+    support, = deps.glob("libsupport-*.rlib")
+    flags = ["-L", f"dependency={deps}", "--extern", f"chrono={chrono}"]
     if control == "local_growth":
         extra = ["--cfg", "local_growth"]
     else:
-        subprocess.run(KEYS.split() + [HERE.relative_to(ROOT)/"keys.rs", "--out-dir", tmp],
+        subprocess.run(KEYS.split() + flags + [HERE.relative_to(ROOT)/"keys.rs", "--out-dir", tmp],
                        cwd=ROOT, check=True)
         extra = ["--extern", f"keys={out/'libkeys.rlib'}"]
-    if control == "single":
-        extra.extend(["--cfg", "single"])
-    subprocess.run(BUILD.split() + ["-L", f"dependency={deps}", "--extern",
-                   f"tikv_jemallocator={jem}", HERE.relative_to(ROOT)/"probe.rs",
+    if control in ("single", "copy_stamp"):
+        extra.extend(["--cfg", control])
+    subprocess.run(BUILD.split() + flags + ["--extern", f"support={support}", HERE.relative_to(ROOT)/"probe.rs",
                    "--out-dir", tmp] + extra, cwd=ROOT, check=True)
     # Multiple CGUs contain local copies. Select the one with retain_mut,
     # where the cleanup references are to local sections in that object.
@@ -61,7 +67,16 @@ def build(tmp, deps, control=None):
         for sym in elf.get_section_by_name(".symtab").iter_symbols():
             if "10retain_mut" in sym.name and sym["st_info"]["type"] == "STT_FUNC":
                 matches.append((obj, sym.name, sym["st_size"]))
-    return {size: (obj, name) for obj, name, size in matches} if len({r[2] for r in matches}) == len(matches) else {}
+    check(len({r[2] for r in matches}) == len(matches), "duplicate retain size")
+    constants = {}
+    for path in out.glob("probe.support*.rcgu.o"):
+        elf = ELFFile(BytesIO(path.read_bytes()))
+        for sym in elf.get_section_by_name(".symtab").iter_symbols():
+            if sym["st_size"] == 12 and sym.name.startswith("anon.") and isinstance(sym["st_shndx"], int):
+                section = elf.get_section(sym["st_shndx"])
+                start = sym["st_value"]
+                constants[sym.name] = section.data()[start:start+12]
+    return {size: (obj, name, constants) for obj, name, size in matches}
 
 
 def unwind(elf, sym, frame, data):
@@ -73,7 +88,7 @@ def unwind(elf, sym, frame, data):
     src = frame_at(elf.get_section_by_name(".eh_frame").data(), off-8)
     dst = frame_at(data, frame["fde"])
     lsda = elf.get_section(refs[off+9])
-    check(lsda.name == ".gcc_except_table." + sym.name and len(lsda.data()) == {1343:80, 659:48, 151:32, 1548:68, 116:24, 210:36, 194:28}[sym["st_size"]],
+    check(lsda.name == ".gcc_except_table." + sym.name and len(lsda.data()) == {1343:80, 659:48, 151:32, 1548:68, 2572:68, 116:24, 210:36, 194:28}[sym["st_size"]],
           "LSDA reference")
     pos = frame["lsda"]
     check(data[pos:pos+len(lsda.data())] == lsda.data(), "exception table")
@@ -100,7 +115,7 @@ def location(elf, sym, target, read, dyn):
     return dict(location_hex=payload.hex(), path=path.decode(), path_address=dyn[target])
 
 
-def analyze(data, obj, name, root):
+def analyze(data, obj, name, constants, root, negative=False):
     _, frames = eh_frame_records(data)
     index = {f["start"]: f for f in frames}
     node = ELFFile(BytesIO(data))
@@ -117,6 +132,13 @@ def analyze(data, obj, name, root):
     got = {FREE: 0x635de30, PANIC: 0x1680cab, ASSERT: 0x1680e60, GROW: 0x5962b60, ARC: 0x5a8e7c0}
     imports = {COPY:"memcpy", MOVE:"memmove", CMP:"memcmp"}
     names = {FREE:"_rjem_sdallocx", PANIC:"panic_in_cleanup", ASSERT:"5panic", GROW:"grow_one", ARC:"drop_slow"}
+    got.update({DURATION:0x15ed960, TIME_ADD:0x162a9a0, DAYS:0x16290d0, STAMPS:0x5962460})
+    names.update({DURATION:"duration_from_seconds", TIME_ADD:"overflowing_add_signed",
+                  DAYS:"add_days", STAMPS:"grow_one"})
+    stamp = read(dyn[STAMPS], 100)
+    check(index[dyn[STAMPS]]["end"] == dyn[STAMPS]+100
+          and stamp[38:50] == bytes.fromhex("41b80400000041b92c000000")
+          and rel32(stamp, dyn[STAMPS],54) == 0x5963650, "stamp growth")
     symbols = node.get_section_by_name(".dynsym")
     glob = {a: symbols.get_symbol(t >> 32).name for a,t,v in
             struct.iter_unpack("<QQq", node.get_section_by_name(".rela.dyn").data())
@@ -151,13 +173,17 @@ def analyze(data, obj, name, root):
                 OUTER: ("probe..Outer", [FREE, 0x2448aa0, 0x247e180, FREE, FREE,
                         0x2448aa0, 0x2448aa0, 0x24adbf0, 0x24b5cc0, RESUME, PANIC, PANIC])}
     deeper = {0x2448aa0:"dying_next", 0x247e180:"BTreeMap", 0x24adbf0:"L1Map", 0x24b5cc0:"Option"}
-    if root == MEMBERSHIP:
+    if root in (MEMBERSHIP,TIMED):
         slots = [CMP, CMP, GROUP, GROUP, GROUP, MESSAGE, LOCATION, ASSERT, GROUP,
                  PANIC, GROUP, GUARD, RESUME, PANIC, PANIC, GROUP, PANIC]
         children = {GUARD: ("Dropper", [GROUP, GROUP, RESUME, PANIC]),
                     GROUP: ("Group", [ARC, PAYLOAD, FREE, BATCH, PANIC, PAYLOAD, FREE, RESUME, PANIC]),
                     BATCH: ("Batch", [PAYLOAD, FREE, PAYLOAD, FREE, RESUME, PANIC])}
         deeper = {PAYLOAD:"Payload"}
+        if root == TIMED:
+            predicate = [SECONDS,DURATION,TIME_ADD,DAYS,MAXIMUM+4,MAXIMUM+8,MAXIMUM,CMP,STAMPS]
+            slots = predicate * 2 + [TIME_GUARD if a == GUARD else a for a in slots[2:]]
+            children[TIME_GUARD] = children.pop(GUARD)
 
     def verify(name, va, expected):
         elf = ELFFile(BytesIO(obj))
@@ -177,12 +203,22 @@ def analyze(data, obj, name, root):
             off, kind = r["r_offset"], r["r_info_type"]
             symbol = syms.get_symbol(r["r_info_sym"])
             label = symbol.name or elf.get_section(symbol["st_shndx"]).name
-            check(r["r_addend"] == -4 and body[off:off+4] == bytes(4), "object field")
+            addend = target - MAXIMUM - 4 if target in (MAXIMUM,MAXIMUM+4,MAXIMUM+8) else -4
+            check(r["r_addend"] == addend and body[off:off+4] == bytes(4), "object field")
             dest = destination(raw, va, off, target)
             edge = dict(symbol=label, operand=va+off, destination=dest,
                         target_field=raw[off:off+4].hex())
 
-            if target in got:
+            if target == SECONDS:
+                literal = elf.get_section(symbol["st_shndx"]).data()
+                check(kind == 2 and symbol["st_value"] == 0 and
+                      literal == read(target,8) == struct.pack("<d",20.0), "seconds constant")
+                edge["literal_hex"] = literal.hex()
+            elif target in (MAXIMUM,MAXIMUM+4,MAXIMUM+8):
+                check(kind == 2 and symbol["st_shndx"] == "SHN_UNDEF" and
+                      constants[label] == read(MAXIMUM,12), "maximum timestamp")
+                edge["literal_hex"] = constants[label].hex()
+            elif target in got:
                 check(kind == 9 and names[target] in label, "GOT symbol")
                 edge["points_to"] = got[target]
             elif target in imports:
@@ -208,9 +244,13 @@ def analyze(data, obj, name, root):
                     if target not in helpers:
                         helpers[target] = verify(child, target, child_edges)[0]
                     check(helpers[target]["name"] == child, "inconsistent child binding")
-            masks.append(dict(offset=off, width=4, kind=kind, addend=-4))
+            masks.append(dict(offset=off, width=4, kind=kind, addend=addend))
             edges.append(edge)
         metrics = compare(body, raw, masks)
+        if negative and va == root:
+            check(not metrics["relocation_qualified"] and len(metrics["non_relocation_difference_offsets"]) == 40,
+                  "stamp copy control")
+            return dict(start=va, source_body_sha256=sha(body), **metrics), body, raw
         check(metrics["relocation_qualified"], f"non-relocation difference at {va:#x}")
         record = dict(**frame, name=name, source_body_sha256=sha(body), target_body_sha256=sha(raw),
                       relocations=masks, edges=edges, **metrics)
@@ -246,6 +286,8 @@ def analyze(data, obj, name, root):
 
     check("vec_deque" in name and "10retain_mut" in name, "root symbol")
     record, body, raw = verify(name, root, slots)
+    if negative:
+        return record
     controls(record, body, raw, slots)
     check(len(helpers) == 3, "cleanup graph")
     check([c["start"] for c in record["masked_fde_matches"]] == [root], "twin")
@@ -255,7 +297,7 @@ def analyze(data, obj, name, root):
         record.update(caller_frame=index[0x2e210f0])
         return body, record, list(helpers.values())
     check([(r["caller"],r["site"]) for r in record["callers"]] ==
-          [(0x2e157c0,0x2e18be4)], "incoming call")
+          [(0x2e157c0,0x2e18453 if root == TIMED else 0x2e18be4)], "incoming call")
     caller = index[0x2e157c0]
     context = []
     for site, loc, line, col in [(0x2e179b0,0x6451bb8,516,38),(0x2e179f9,0x6451bd0,517,47)]:
@@ -269,7 +311,10 @@ def analyze(data, obj, name, root):
         context.append(dict(site=site, instruction=instruction.hex(), location=loc,
                             fields=meta.hex(), path_va=dyn[loc], line=line, column=col))
     record.update(caller_frame=caller, caller_locations=context)
-    record.update(growth_binding=grow)
+    if root == EXPIRY:
+        record.update(growth_binding=grow)
+    else:
+        record.update(stamp_growth_sha256=sha(stamp))
     return body, record, list(helpers.values())
 
 
@@ -284,7 +329,9 @@ def build_delta(records, bodies_sha, census_sha):
         windows.append(dict(id=WINDOW_PREFIX + format(r["start"], "x"),
                             label="alloc VecDeque::retain_mut, " + (
                                 "408-byte rows with saturating expiry and 32-byte key collection"
-                                if r["start"] == EXPIRY else "104-byte rows retained by 32-byte BTreeSet membership"),
+                                if r["start"] == EXPIRY else
+                                "120-byte rows with 20-second grace and set membership"
+                                if r["start"] == TIMED else "104-byte rows retained by 32-byte BTreeSet membership"),
                             component="consensus", dependency="rust-alloc", target="node115", start=r["start"], end=r["end"],
                             target_body_sha256=r["target_body_sha256"],
                             source=dict(path=code, offset=r["source_offset"], length=r["bytes"],
@@ -300,7 +347,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--generate", action="store_true")
     parser.add_argument("--register", action="store_true")
-    parser.add_argument("--target-dir", type=Path, default=ROOT/"work/genesis-drop-deps")
+    parser.add_argument("--target-dir", type=Path, default=ROOT/"work/deque-expiry-deps")
     args = parser.parse_args()
     data = (ROOT / "artifacts/node/115/hl-node").read_bytes()
     check(sha(data) == DIGEST, "node #115 digest")
@@ -313,15 +360,19 @@ if __name__ == "__main__":
         objects = build(tmp, deps/"release/deps")
     with tempfile.TemporaryDirectory(dir=ROOT/"work") as tmp:
         check(objects == build(tmp, deps/"release/deps"), "nondeterministic objects")
-    check(sorted(objects) == [1343,1548,1580], "positive extents")
+    check(sorted(objects) == [1343,1548,2572], "positive extents")
     controls = {}
-    for cfg in ["single","local_growth"]:
+    for cfg in ["single","local_growth","copy_stamp"]:
         with tempfile.TemporaryDirectory(dir=ROOT/"work") as tmp:
-            controls[cfg] = sorted(build(tmp, deps/"release/deps", cfg))
+            alternate = build(tmp, deps/"release/deps", cfg)
+            controls[cfg] = sorted(alternate)
+            if cfg == "copy_stamp":
+                copy_result = analyze(data,*alternate[2572],TIMED,negative=True)
+                print("tuple copy, non-relocation differences",len(copy_result["non_relocation_difference_offsets"]))
         print(cfg, controls[cfg])
-    check(controls == {"single":[1343,1516], "local_growth":[1327,1548,1580]}, "negative extents")
+    check(controls == {"single":[1343,1516], "local_growth":[1327,1548,2556],"copy_stamp":[1343,1548,2572]}, "negative extents")
     blob, records, helpers = b"", [], []
-    for va, size in [(MEMBERSHIP,1548),(EXPIRY,1343)]:
+    for va, size in [(MEMBERSHIP,1548),(TIMED,2572),(EXPIRY,1343)]:
         body, record, children = analyze(data, *objects[size], va)
         record["source_offset"] = len(blob)
         blob += body
@@ -331,17 +382,18 @@ if __name__ == "__main__":
             print(hex(r["start"]), r["raw_equal_bytes"], "/", r["bytes"], "raw equal,",
                   len(r["relocations"]), "fields,", r["equal_non_relocation_bytes"], "equal outside fields")
     files = [HERE/"probe.rs", HERE/"keys.rs", HERE/"set.rs", COMMON, ROOT/"src/node115-base/src/l1_map.rs",
-             HARNESS/"Cargo.lock", HARNESS/"Cargo.toml", GROWTH/"linked-comparison.json", GROWTH/"linked-code.bin"]
+             HARNESS/"Cargo.lock", HARNESS/"Cargo.toml", HARNESS/"base/src/lib.rs",
+             HARNESS/"support/src/lib.rs", HARNESS/"support/Cargo.toml", HARNESS/"base/Cargo.toml", GROWTH/"linked-comparison.json", GROWTH/"linked-code.bin"]
     doc = dict(target_sha256=DIGEST, cargo=CARGO, compiler=version, builds=2,
                inputs={str(f.relative_to(ROOT)):sha(f.read_bytes()) for f in files},
-               records=records, helpers=helpers, build=BUILD, keys=KEYS, control_sizes=controls)
+               records=records, helpers=helpers, build=BUILD, keys=KEYS, control_sizes=controls, copy_control=copy_result)
     for name, payload in (("bodies.bin", blob), ("census.json", (json.dumps(doc, indent=2)+"\n").encode())):
         path = HERE / name
         if args.generate:
             path.write_bytes(payload)
         check(path.read_bytes() == payload, "stale " + name)
     print("RE-001 #115", DIGEST, "two identical builds per probe")
-    print("opcode, truncation, single key, local growth and all 39 root redirect controls passed")
+    print("opcode, truncation, single key, local growth and all 72 root redirect controls passed")
     if args.register:
         from register_census_delta import register
         register(HERE)

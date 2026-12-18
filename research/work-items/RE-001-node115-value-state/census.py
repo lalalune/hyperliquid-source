@@ -37,8 +37,6 @@ CASES = [
     (0x24B4BF0, 0x24B4BC0, 8, "Votes"),
     (0x2781C40, 0x2781810, 4, "Votes"),
 ]
-# Wide copies landed independently in 75730c9450. Retain only as controls.
-REGISTER = [va for va, _, _, tag in CASES if tag != "Wide"]
 FREE, PANIC, UNWRAP, RESUME = 0x64df4a0, 0x64df4c0, 0x64df830, 0x63f0a50
 TREES = {"Wide": (0x24444F0, 0x2477960), "Narrow": (0x244BE40, 0x24726C0)}
 LOCATIONS = (0x642fba8, 0x642fc20)
@@ -311,26 +309,8 @@ def analyze(data, builds):
 
 
 def build_delta(records, bodies_sha, census_sha):
-    base = HERE.relative_to(ROOT)
-    code, evidence = [str(base / f) for f in ("bodies.bin", "census.json")]
-    windows = []
-    for i, r in enumerate(records):
-        if r["start"] not in REGISTER:
-            continue
-        check(r["relocation_qualified"], "unqualified")
-        windows.append(dict(id=WINDOW_PREFIX + format(r["start"], "x"),
-                            label="core drop_in_place, 128-byte vote tracker layout" if CASES[i][3] == "Votes"
-                            else "core drop_in_place, ValueState layout (L1Map strides %s)" %
-                                  ("104 and 72" if CASES[i][3] == "Wide" else "32 and 20"),
-                            component="foundation", dependency="rust-core", target="node115", start=r["start"], end=r["end"],
-                            target_body_sha256=r["target_body_sha256"],
-                            source=dict(path=code, offset=r["source_offset"], length=r["bytes"],
-                                        encoding="binary", body_sha256=r["source_body_sha256"]),
-                            source_kind="sysroot-crate rebuild",
-                            boundary_basis="Complete #115 FDE and rustc STT_FUNC with corresponding CFI",
-                            evidence=evidence,
-                            relocations=dict(path=evidence, pointer=["records", i, "relocations"])))
-    return dict(windows=windows, evidence_sha256={code: bodies_sha, evidence: census_sha})
+    # All eight S3 extents now have registrations on main.
+    return dict(windows=[], evidence_sha256={})
 
 
 if __name__ == "__main__":
@@ -374,14 +354,3 @@ if __name__ == "__main__":
     if args.register:
         from register_census_delta import register
         register(HERE)
-        root = ROOT/"research/byte-windows.json"
-        path = ROOT/"research/byte-windows/dep-rust-core-02.json"
-        reg, shard = [json.loads(p.read_bytes()) for p in (root, path)]
-        rows = reg["windows"][-len(REGISTER):]
-        check([w["id"] for w in rows] == [WINDOW_PREFIX + format(a, "x") for a in REGISTER],
-              "unexpected registration")
-        check(str(path.relative_to(ROOT)) in reg["shards"], "missing shard")
-        shard["windows"].extend(rows)
-        del reg["windows"][-len(REGISTER):]
-        for file, payload in ((root,reg),(path,shard)):
-            file.write_text(json.dumps(payload, separators=(",", ":")) + "\n")

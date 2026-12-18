@@ -9,8 +9,6 @@ use std::{
     hint::black_box,
     ptr::drop_in_place,
 };
-#[global_allocator]
-static ALLOC: tikv_jemallocator::Jemalloc = tikv_jemallocator::Jemalloc;
 type User = [u8; 20];
 type X = Map<User, [u64; 9]>;
 type Y = Map<User, [u64; 10]>;

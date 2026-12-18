@@ -8,10 +8,11 @@ deallocation strides and cleanup edges in these 276-byte functions?
 
 **Registration after rebase.** Commit 75730c9450 registered the four
 104/72-stride extents from RE-001-node115-state-json-readers. Their
-comparisons here remain independent cross-checks. Only 0x1888ac0,
-0x1c5e710, 0x24b4bf0 and 0x2781c40 enter the rust-core shard here.
-Incremental coverage is 1,302 bytes, 1,126 raw equal and 1,118/1,118
-equal outside 46 relocation fields.
+comparisons here remain independent cross-checks. Main f62b66a1da also
+contains 0x1888ac0 in RE-001-foundation-value-seq and 0x1c5e710 in
+RE-001-foundation-vote-value. Those comparisons remain controls here.
+Commit e581b217f3 registered 0x24b4bf0 and 0x2781c40. All eight
+comparisons remain available here with no additional window credit.
 
 ## Reproduce
 
@@ -27,7 +28,7 @@ python3 -B tools/byte_window_overlaps.py
 make verify catalogue-check
 ```
 
-For regeneration use `python3 -B "$p/census.py" --generate --register`,
+For regeneration use `python3 -B "$p/census.py" --generate`,
 refresh the offline log and manifest, stage the packet and run
 `make catalogue`. The script builds tikv-jemallocator from the locked
 upper-struct-drop-glue harness offline with four jobs. For each probe two fresh Rust

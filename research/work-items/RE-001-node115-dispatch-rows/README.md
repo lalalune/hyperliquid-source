@@ -5,8 +5,10 @@ Linux x86-64 node #115, SHA-256
 Reference ac908aa9d3, S3 empty-attribution row 21107. Can a Rust
 BTreeMap owning iterator over the hybrid map from the
 [store block analysis](../RE-011-i3922-store-block-tx-count/README.md)
-account for all of 0x24812e0? Foundation allocation, rust-alloc
-dependency only. No gate change.
+account for all of 0x24812e0? The storage packet RE-009-i3910-archive-cleanup
+already registers this FDE on main at 2734fd32ac. This independent
+alloc comparison and its helpers receive no new registration or
+credit. The original concrete types remain unresolved. No gate change.
 
 ## Reproduce
 
@@ -21,8 +23,7 @@ python3 -B tools/byte_window_overlaps.py
 make verify catalogue-check
 ```
 
-Regenerate with `python3 -B "$p/census.py" --generate --register`,
-refresh the manifest, stage the packet and run `make catalogue`.
+Regenerate with `python3 -B "$p/census.py" --generate` and refresh the manifest.
 The allocator uses the upper-struct-drop-glue harness lock, offline,
 four jobs. Two independent rustc invocations share that cache. Both
 use edition 2024, -O, 16 codegen units, overflow checks, ThinLTO,

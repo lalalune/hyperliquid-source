@@ -25,7 +25,8 @@ HARNESS = ROOT / "research/work-items" / "RE-001-node115-upper-struct-drop-glue/
 CARGO = "cargo +1.95.0 build -j4 --locked --offline --release -p tikv-jemallocator"
 BUILD = ("rustc +1.95.0 --edition=2024 -O -Ccodegen-units=2 -Coverflow-checks=yes "
          "-Clto=thin -Clinker=true -Csave-temps")
-REGISTER = [0x2437f80, 0x24b4070]
+ROOTS = [0x2437f80, 0x24b4070]
+REGISTER = [0x24b4070]
 ADVANCE, TREE = 0x2448aa0, 0x247e180
 FREE, PANIC, RESUME, UNWRAP = 0x64df4a0, 0x64df4c0, 0x63f0a50, 0x64df830
 FRONT, END = 0x642fba8, 0x642fc20
@@ -162,10 +163,10 @@ def analyze(data, objects, units):
 
     helpers = {}
     if units == 2:
-        root, y, x = REGISTER[0], 0x242fd40, 0x242aa80
+        root, y, x = ROOTS[0], 0x242fd40, 0x242aa80
         slots = [FREE, ADVANCE, ADVANCE, TREE, FREE, FREE]
     else:
-        root, y, x = REGISTER[1], 0x24adbf0, 0x24b5cc0
+        root, y, x = ROOTS[1], 0x24adbf0, 0x24b5cc0
         slots = [FREE, ADVANCE, TREE, FREE, FREE, ADVANCE, ADVANCE]
     slots += [y, x, RESUME, PANIC, PANIC]
     children = {ADVANCE: ("dying_next", [FREE]*4 + [FRONT, UNWRAP, END, UNWRAP]),

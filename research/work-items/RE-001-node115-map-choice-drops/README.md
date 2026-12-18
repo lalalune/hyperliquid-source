@@ -6,6 +6,9 @@ Reference c7571fdad1. Can one Rust layout explain the two unassigned
 S3 ledger FDEs despite their different branch and cleanup structure?
 All addresses are ELF VAs with exclusive ends.
 
+Commit e581b217f3 registered 0x2437f80 on main. This packet keeps
+its independent comparison and registers only 0x24b4070.
+
 ## Observations
 
 | Extent | Direct references | Codegen units | Raw | Outside fields |
