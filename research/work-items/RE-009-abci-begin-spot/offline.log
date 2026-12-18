@@ -1,0 +1,30 @@
+RE-009 #3923 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+0x5a04fe9 calls 0x5483850
+0x5483a78 calls 0x54b66b0
+0x54bbb99 calls 0x562f0e0
+0x5a067ad calls 0x5483f50
+0x5484194 calls 0x54a9c70
+0x54af329 calls 0x562f0e0
+0x54bba4e calls 0x5b2e9a0
+0x5b2ea65 calls 0x58672e0
+0x54af1de calls 0x5b319f0
+0x5b31ab5 calls 0x5864060
+0x58673c3 calls 0x5af14e0
+0x5864143 calls 0x5af1060
+0x5af1673 calls 0x5590380
+0x5af11f3 calls 0x558cc90
+0x5864060 wide_route raw 387 / 402 outside 382 fields 5 unwind equal mutations 402 swaps [[228, '0x5af14e0']] hits ['0x2702ec0', '0x5864060', '0x58672e0']
+0x58672e0 short_route raw 387 / 402 outside 382 fields 5 unwind equal mutations 402 swaps [[228, '0x5af1060']] hits ['0x2702ec0', '0x5864060', '0x58672e0']
+rejected {'before': 'key[1]', 'after': 'key[0]', 'size': 402, 'sha256': '6493886a10cb79978beea2eb6dfe2831e9f31b3891326fc02160b02a697041d1'}
+rejected {'before': 'Nothing,', 'after': 'Unused, Nothing,', 'size': 402, 'sha256': 'fc1019bf8a70e25d1f4585551263b1b100cc8f1d3d545c20f739f94bd32c8ac0'}
+0x54b66b0 vector 0x310 to second vector at 0x138 checks 18
+0x54a9c70 vector 0x360 to second vector at 0x178 checks 18
+bodies.bin a623bf872bd3a825933c34343b63adcb347c782c5dacf683c90d8bb6bd7c4880
+census.json 7a07cd2b0dab25ce1fec103b7cbe0230dbe8ced935e4deaec305cf7c824e7be1
