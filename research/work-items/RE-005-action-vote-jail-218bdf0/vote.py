@@ -7,7 +7,7 @@ import sys
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent/'RE-005-action-modify-aqav2-214fe50'))
-from aqav2 import (capture, compare, digest, encode, local, register, require,
+from aqav2 import (definition, demangle, exports, inspect_body, locate, capture, compare, digest, encode, local, register, require,
                    rust, uw, unwind)
 
 TARGETS = {'json': 0x2186290, 'rmp': 0x218bdf0}
@@ -19,6 +19,51 @@ FIELDS = {
 }
 
 
+def nested(root, mode, im, node, report):
+    objects,u,i,_ = locate(root,mode,LABEL,24)
+    ob = objects[u]
+    idx = exports(objects)
+    result = {}
+    for addr,(ty,sites) in FIELDS[mode].items():
+        (q,j,v,n), = {definition(ob, ob.relocations(i)[t][1], idx) for t in sites}
+        names, = [names for names,sec,w,size in q.functions() if (sec,w,size) == (j,v,n)]
+        visitors = sorted(demangle(s).split('.llvm.')[0] for s in names)
+        print('adapter',hex(addr),n,'aliases',visitors)
+        require(inspect_body(q,j,v,n,addr,im,node) == report['bodies'][addr], 'adapter identity')
+        values = {name.split('family_b::')[-1].split(' as ')[0] for name in visitors}
+        if ty == 'User':
+            require(values == {'User','CSigner'}, 'signer aliases')
+            target = 0x2122e30 if mode == 'json' else 0x2125310
+        else:
+            require(values == {'Time'}, 'Time definition')
+            target = 0x21d2100 if mode == 'json' else 0x21d2280
+        children = set()
+        fields = []
+        for t,(k,s,a) in sorted(q.relocations(j).items()):
+            name = demangle(q.symbol(s)).split('.llvm.')[0]
+            dest = im.operand(addr,t)
+            require(a == -4, 'adapter addend')
+            if dest == target:
+                require(k == 4, 'direct child')
+                children.add(definition(q,s,idx))
+            elif k == 9:
+                require((dest,name) == (0x64df4a0,'_rjem_sdallocx'), 'box free')
+            else:
+                require((k,dest,name) == (4,0x63f0a50,'_Unwind_Resume'), 'resume')
+            print('nested field', t,k,hex(dest),name)
+            fields.append((dict(offset=t,kind=k,width=4,addend=a),('symbol',name)))
+        child, = children
+        row = inspect_body(*child,target,im,node)
+        print('child',hex(target),row)
+        if ty == 'Time':
+            require(row['target_size'] == 383 and row['size'] == (473 if mode == 'json' else 509),
+                    'Time child control')
+            result[addr] = ((visitors[0],q.section(j),fields),TARGETS[mode])
+        else:
+            require('fixed' in row and 'padding' not in row, 'Address child')
+    return result
+
+
 def extract(root, im, node):
     functions, reports = {}, {}
     for mode, h in TARGETS.items():
@@ -26,7 +71,10 @@ def extract(root, im, node):
                                     label=LABEL, keys=KEYS, units=24)
         require(rust.evidence(fn[0], len(fn[1]), fn[2]) == 'literals', 'literal evidence')
         functions[h] = fn, 'literals'
-    rows, data = rust.records(im, functions, b'')
+        functions.update(nested(root,mode,im,node,reports[mode]))
+    # Keep the original parent offsets when adding the two called wrappers.
+    _, parents = rust.records(im, {h:functions[h] for h in TARGETS.values()}, b'')
+    rows, data = rust.records(im, functions, parents)
     return encode(dict(rust.pack(rows), reports=reports)), data
 
 
@@ -55,12 +103,19 @@ def verify_frames(im, node, report, h, inside):
 def replay(doc, data, im, node):
     rows = rust.unpack(doc)
     require(doc['target_sha256'] == rust.SHA and not rust.reused(rows)
-            and [r['start'] for r in rows] == list(TARGETS.values()), 'selection')
+            and [r['start'] for r in rows] == [0x2123e30,0x2126100,*TARGETS.values()], 'selection')
     totals = rust.measure(im, rows, data)
     require((totals['bytes'], totals['raw_equal'], totals['checked_operands']) ==
-            (6303, 5689, 53), 'sample')
+            (7074, 6402, 53), 'sample')
     print(totals)
-    for r, (mode, h) in zip(rows, TARGETS.items(), strict=True):
+    for r in rows[:2]:
+        h = r['start']
+        dest = 0x21d2100 if h == 0x2123e30 else 0x21d2280
+        expected = [63,130,196] if h == 0x2123e30 else [66,135,221]
+        calls = [f['offset'] for f in r['relocations'] if im.operand(h,f['offset']) == dest]
+        require(calls == expected and len(im.body(dest)) == 383, 'Time target')
+        print('Time child extent mismatch',hex(h),calls,hex(dest),383)
+    for r, (mode, h) in zip(rows[2:], TARGETS.items(), strict=True):
         require(rust.types(r) == ['CSignerAction'] and 'struct_variant' in r['symbol'], 'owner')
         caller, site = (0x2a6cf60, 174) if mode == 'json' else (0x2a6d0b0, 177)
         require(im.at(caller+site-1, 1) == b'\xe8' and im.operand(caller, site) == h, 'incoming call')

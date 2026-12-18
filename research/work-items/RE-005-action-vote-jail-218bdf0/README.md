@@ -3,7 +3,7 @@
 Action-wire, Linux x86-64 node #115, artifacts/node/115/hl-node,
 SHA-256 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301.
 Static ELF virtual addresses. No execution of the node, no progress gate.
-Source base dd2f2e06a8. Two serde 1.0.229 library instantiations allocated
+Source base dd2f2e06a8. Four serde 1.0.229 library instantiations allocated
 to action-wire with vendored-crates dependency credit.
 
 ## Comparison
@@ -18,14 +18,15 @@ Both now match outside object relocation fields.
 | serde_json | 0x2186290..0x2186d46 | 2467 / 2742 | 2438 / 2438 | 84 / 169 |
 | rmp_serde | 0x218bdf0..0x218cbd9 | 3222 / 3561 | 3197 / 3197 | 84 / 165 |
 
-Two distinct compiled bodies, zero raw-equal, two relocation-qualified,
+Two distinct parent bodies, zero raw-equal, two relocation-qualified,
 5,689 / 6,303 bytes equal raw and all 5,635 fixed bytes equal.
-[bodies.bin](bodies.bin) holds the two object bodies.
+[bodies.bin](bodies.bin) holds the parents followed by the two Time adapters.
 [comparison.json](comparison.json) preserves their complete relocation
 lists, referents and per-build helper comparisons. Each mask covers a
 four-byte ELF operand. JSON has 35 PC32, 29 PLT32 and 12 GOTPCREL.
 MessagePack has 45, 34 and 12 respectively. Both parents have matching
-placed CIE, FDE and LSDA bytes. No helper or twin registration.
+placed CIE, FDE and LSDA bytes. Only the two caller-bound Time adapters are added as helpers.
+No twins or nested date parsers are registered.
 
 ## Evidence
 
@@ -43,12 +44,41 @@ different sets of in-body offsets, checked entry by entry.
 | signer | 1099, 1415 to 0x21224d0 | 1262, 1524 to 0x211f110 |
 | jail_until | 981, 1875 to 0x2123e30 | 1129, 1639 to 0x2126100 |
 
-The two User calls in each row of the log for signer select the same
-bodies as the User fields in [ModifyAqav2](../RE-005-action-modify-aqav2-214fe50/).
-The probe uses User as a stand-in for the address wrapper CSigner.
-This identifies the reader layout, leaving the original Rust type
-unresolved. The family B Time representation includes a simplified
-date parser. These comparisons do not establish date parsing semantics.
+### Following the signer and time fields
+
+The CSigner probe uses the family B CSigner(Address) wrapper in place
+of the first probe's User(Address). This reproduces both parent bodies
+and both complete relocation lists. The calls still refer to User in
+the object. For each destination, resolve the definitions from both
+sites and enumerate the symbols at that exact section, value and size.
+The User and CSigner instantiations are aliases of the same 237-byte
+JSON or 235-byte MessagePack definition. Replacing CSigner by User
+removes the CSigner alias. The earlier User probe had the
+same bodies without the alias. This identifies the address layout
+and explains why the call symbol alone cannot identify the node type.
+Both builds reproduce the Address reader reached twice per wrapper,
+0x2122e30 (323 bytes) or 0x2125310 (627 bytes), including placed
+unwind. No new registration for these four addresses.
+
+The Time adapters are independent called records. Each has three
+PLT32 references to a nested reader, four GOTPCREL references to
+the deallocator slot 0x64df4a0 and one PLT32 to the resume stub.
+The two records add 713 / 771 raw bytes and 707 / 707 fixed bytes.
+
+| Complete Time FDE | Raw | Fixed | FDE / LSDA bytes | Inner calls |
+| --- | ---: | ---: | ---: | --- |
+| 0x2123e30..0x2123f81 | 308 | 305 | 56 / 25 | +63, +130, +196 to 0x21d2100 |
+| 0x2126100..0x21262b2 | 405 | 402 | 56 / 26 | +66, +135, +221 to 0x21d2280 |
+
+All four registered bodies total 6,402 / 7,074 raw and 6,342 / 6,342
+fixed bytes. The inner Time calls remain masked. Both node destinations
+are 383 bytes. The family B probe has a simplified date parser and
+the corresponding functions are 473 and 509 bytes. The object pass
+requires those two negative controls. The earlier
+[decoder links](../RE-005-action-decoder-links-186c130/) document
+distinct out-of-lane date helper calls. These comparisons do not
+establish date parsing semantics.
+
 A first 16-unit probe with CSigner directly and without the extra
 ValidatorL1VoteAction use produced 4219 bytes for MessagePack, with
 four calls to the Address reader and the outer wrapper inlined.
@@ -73,9 +103,8 @@ slots, hashes and unwind records. It rejects swapping the two keys,
 changing the count from two to three, corrupting the final table entry,
 or flipping the first or final fixed byte (+2737 or +3556).
 The outer enum, external callee bodies, full vtable graph, transitive
-dependencies, final link and runtime behavior remain open. Next test
-whether the buffered reader build with inline records::run also
-preserves both VoteJail parents while removing the extra map padding.
+dependencies, final link and runtime behavior remain open. Next compare the nested date visitors using the locked NaiveDateTime
+implementation from the trading action decoder.
 
 ## Reproduce
 
