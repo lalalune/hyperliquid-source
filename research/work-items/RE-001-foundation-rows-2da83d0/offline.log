@@ -1,0 +1,51 @@
+RE-001 #3906 Linux x86-64 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 3.12.3 capstone 5.0.7 pyelftools 0.33
+rustc +1.95.0 -Vv
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+RELATIVE 0x64df4a0 0x635de30
+RELATIVE 0x64e8470 0x3702b10
+RELATIVE 0x64e5360 0x36fd800
+RELATIVE 0x64df480 0x6355830
+RELATIVE 0x64df490 0x141e251
+RELATIVE 0x64df588 0x635a7a0
+RELATIVE 0x64df498 0x141e264
+RELATIVE 0x64efa28 0x5cad7b0
+caller 0x27c4220 0x27c44ba e8113f5e00
+caller 0x27c52d0 0x27c55e1 e8ea2d5e00
+caller 0x27f8610 0x27f8775 e856fc5a00
+caller 0x2804710 0x280495b e8703a5a00
+caller 0x280e0a0 0x280e287 e844a15900
+CFI equal, FDE lengths 72 68 LSDA ffff0116008602000086020c930300d5022b85030080033c00000000
+0x2da83d0 raw 416 / 444 outside equal 416 rejected short, long and 444 mutations
+CFI equal, FDE lengths 68 68 LSDA ffff011c009f0200009f0215e10200b90210eb0200cb0211e10200dc02310000
+0x23a5350 raw 362 / 397 outside equal 361 rejected short, long and 397 mutations
+CFI equal, FDE lengths 72 72 LSDA ffff0110008002000080020eb902008e02400000
+0x24d5b00 raw 308 / 334 outside equal 302 rejected short, long and 334 mutations
+CFI equal, FDE lengths 64 64 LSDA absent
+0x26cbc00 raw 323 / 323 outside equal 323 rejected short, long and 323 mutations
+driftsort_main 0x3702b10 267 259
+driftsort_main 0x36fd800 267 259
+excluded 0x3cb2780 distinct destinations 0x387f370 0x4568fe0 0x43733a0
+excluded 0x4dafd10 distinct destinations 0x516be10 0x5809b90 0x53e9410
+CFI equal, FDE lengths 72 68 LSDA ffff0116008602000086020c930300d5022b85030080033c00000000
+0x2da83d0 raw 416 / 444 outside equal 416 rejected short, long and 444 mutations
+CFI equal, FDE lengths 68 68 LSDA ffff011c009f0200009f0215e10200b90210eb0200cb0211e10200dc02310000
+0x23a5350 raw 362 / 397 outside equal 361 rejected short, long and 397 mutations
+CFI equal, FDE lengths 72 72 LSDA ffff0110008002000080020eb902008e02400000
+0x24d5b00 raw 308 / 334 outside equal 302 rejected short, long and 334 mutations
+CFI equal, FDE lengths 64 64 LSDA absent
+0x26cbc00 raw 323 / 323 outside equal 323 rejected short, long and 323 mutations
+driftsort_main 0x3702b10 267 259
+driftsort_main 0x36fd800 267 259
+excluded 0x3cb2780 distinct destinations 0x387f370 0x4568fe0 0x43733a0
+excluded 0x4dafd10 distinct destinations 0x516be10 0x5809b90 0x53e9410
+CFI equal, FDE lengths 72 68 LSDA ffff0116008602000086020c930300ef021185030080033c00000000
+0x2da83d0 raw 416 / 444 outside equal 416 rejected short, long and 444 mutations
+two builds agree, native U256 text identical but LSDA differs and short sort 277 vs 323
+census.json cd37fab3dfe38810079a8dd0accdf092149a62b519b2ef68ba65d804fcf39f0d
+bodies.bin 102e87dcb144d35477f570d626e65c0a7ba511d4317604b2f00baa5d27621f0c
