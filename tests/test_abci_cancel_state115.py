@@ -501,6 +501,25 @@ class ScheduledCancelStudy(unittest.TestCase):
             with self.subTest(events=events), self.assertRaises(ValueError):
                 study.field_events(events)
 
+    def test_imported_symbol_requires_exact_data(self):
+        class FakeBytes(bytes):
+            pass
+        blob = bytearray(96)
+        blob[48:72] = struct.pack('<IBBHQQ', 1, 0, 0, 0, 0, 0)
+        blob[72:80] = b'\0memcmp\0'
+        data = bytes(blob)
+        secs = [{'name': '.dynsym', 'type': 11, 'offset': 24, 'size': 48},
+                {'name': '.dynstr', 'type': 3, 'offset': 72, 'size': 8}]
+        relocs = {0x1000: [(6, 1, 0, 0)]}
+        result = study.imported_symbol(data, secs, relocs, 0x1000, b'memcmp')
+        self.assertEqual(result[6], 'memcmp')
+        for bad in (bytearray(data), FakeBytes(data), memoryview(data)):
+            with self.subTest(data=type(bad).__name__):
+                with self.assertRaises(ValueError):
+                    study.imported_symbol(bad, secs, relocs, 0x1000, b'memcmp')
+        with self.assertRaises(ValueError):
+            study.imported_symbol(data, secs, relocs, 0x1000, b'other')
+
     def test_generated_evidence_and_layout(self):
         expected = {'functions.tsv', 'windows.tsv', 'transfers.tsv', 'branches.tsv',
                     'relocations.tsv', 'imports.tsv', 'literals.tsv', 'json-dispatch.tsv',
