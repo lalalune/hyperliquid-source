@@ -463,6 +463,8 @@ def exact_window(actual, expected):
 
 def decode_transfer(va, raw):
     """Decode only selected, complete relative transfer and LEA/MOV forms."""
+    if type(va) is not int or type(raw) is not bytes:
+        raise ValueError('transfer va must be exact int and raw exact bytes')
     if len(raw) == 2 and (0x70 <= raw[0] <= 0x7f or raw[0] == 0xeb):
         return va + 2 + struct.unpack_from('<b', raw, 1)[0]
     if len(raw) == 5 and raw[0] in (0xe8, 0xe9):
