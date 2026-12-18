@@ -6641,6 +6641,59 @@
           "relocations"
         ]
       }
+    },
+    {
+      "id": "node115-evm-rpc-json-storage-key-2666d20",
+      "label": "JsonStorageKey untagged decoder for eth_getStorageAt (0x2666d20)",
+      "component": "evm-rpc",
+      "dependency": "vendored-crates",
+      "target": "node115",
+      "start": 40267040,
+      "end": 40267458,
+      "target_body_sha256": "99fef5a867d8c4feb474b6327fadf1b025a289aabd97a02cccc2864efee54940",
+      "source": {
+        "path": "research/work-items/RE-011-i3922-using-big-blocks/key.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "body_sha256": "7d0d03c6ffecd15e3c9947c2735d20b6446dd7edb4110aa7948334f4c3502190"
+      },
+      "source_kind": "Rust reconstruction with locked serde and Alloy, unplaced ThinLTO object",
+      "boundary_basis": "Complete node #115 FDE, LSDA and caller checks in key.py",
+      "evidence": "research/work-items/RE-011-i3922-using-big-blocks/key.json",
+      "relocations": {
+        "path": "research/work-items/RE-011-i3922-using-big-blocks/key.json",
+        "pointer": [
+          "records",
+          0,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-fp-i3922-send-raw-visitor-1707920",
+      "component": "evm-rpc",
+      "target": "node115",
+      "start": 24148256,
+      "end": 24150229,
+      "label": "eth_sendRawTransaction ParamsObject visitor for bytes (0x1707920)",
+      "target_body_sha256": "e6e490d3d39d2cd4440bfdd1a5af2d63e888c6cad15f0d73e52796b52bd06314",
+      "source": {
+        "path": "research/work-items/RE-011-i3922-send-raw-visitor/visitor.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "body_sha256": "402efb053ad580921cfd4cc5da06b21792400e790ed29891f6f7749493a8f1c1"
+      },
+      "source_kind": "Rust derived named request reader, unplaced ThinLTO object",
+      "boundary_basis": "Whole node #115 FDE, 22 LSDA rows and caller checked in verify.py",
+      "evidence": "research/work-items/RE-011-i3922-send-raw-visitor/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-011-i3922-send-raw-visitor/records.json",
+        "pointer": [
+          "records",
+          0,
+          "relocations"
+        ]
+      }
     }
   ]
 }

@@ -1,0 +1,67 @@
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+storage visitor calls 0x1f4f20d 0x1f4f6d3
+parent calls 0x2666d2d 0x2666d7b 0x2666df9
+unmatched parent 290 d414a5a7afad9c2a47118ed8859a5be71c4a80b9931563953be1e205c7a3efb5 418 99fef5a867d8c4feb474b6327fadf1b025a289aabd97a02cccc2864efee54940
+error drops 116 148 0x2666ddc 0x2666e4e
+0x1d6ca70 1676 1548 96b167bc6f9fa71dee1331540a590cbabc75279d4eb1d820033e59caac51dca2 d88e6cb39d70c3bfd15706cd08d780be09a92054ba8a16b0ed1c1774561da166 <&mut Deserializer<StrRead> as Deserializer>::__deserialize_content_v1::<ContentVisitor>
+frame 0x10ae6d8 0x1c6ef0 [(0, 253, 0, 0), (253, 8, 1649, 0), (315, 8, 1577, 0), (323, 608, 0, 0), (931, 8, 1634, 0), (989, 8, 1575, 0), (997, 534, 0, 0), (1531, 13, 1619, 0), (1546, 13, 1604, 0), (1559, 48, 0, 0), (1607, 55, 1670, 1), (1662, 14, 0, 0)]
+offsets [120, 146, 223, 257, 319, 368, 430, 901, 935, 993, 1009, 1061, 1111, 1196, 1236, 1370, 1397, 1456, 1470, 1495, 1501, 1508, 1514, 1521, 1527, 1534, 1540, 1549, 1555, 1571, 1592, 1600, 1613, 1628, 1643, 1658, 1666, 1672]
+edges 0x1d75420 0x21e1710 0x1d77cf0 0x1daeb80 0x1d76380 0x1d76380 0x21e10b0 0x1d77b70 0x1daeb80 0x635de30 0x5c56b60 0x1d77b20 0x1db14a0 0x141e264 0x6355830 0x1d75420 0x2cf8390 0x1681da0 0x1681e40 0x1681e40 0x1681da0 0x1681da0 0x141e264 0x635de30 0x63f0a50 0x1d965f0 0x1d965f0 0x1d965f0 0x1d965f0 0x63f0a50 0x1680cab
+table 0x5cecc0 [160, 404, 404, 404, 404, 404, 404, 404, 404, 404, 404, 454, 404, 404, 404, 404, 404, 404, 404, 604, 404, 404, 404, 404, 404, 720, 404, 404, 404, 404, 404, 404, 838]
+location 0x64229e8 serde_json/src/read.rs 570 9
+location 0x6422a80 serde_json/src/de.rs 1434 17
+location 0x6422a98 serde_json/src/de.rs 1445 17
+location 0x6422a80 serde_json/src/de.rs 1434 17
+location 0x6422a98 serde_json/src/de.rs 1445 17
+0x1d76380 390 368 848792d1b35022ea246e6e9fe2d0e368ee0a586757ef6b3a34341d242fdc652a b24b23404b956360e4dafbbada97f4b37f2e0a762f087424e27589fcf66fee92 <Deserializer<StrRead>>::parse_integer
+frame 0xce90f0 0x0 None
+offsets [91, 239, 283, 317, 380, 386]
+edges 0x1d75420 0x5c51b90 0x1d75ea0 0x1d77b20 0x1681da0
+location 0x641feb0 serde_json/src/de.rs 497 43
+0x1d77b70 179 159 b4b9eb3ca577b9a42cbbd691b4227050c3022a34b658b9fa4a59e018ad51aa93 a775b47c5ab355ab0591d3b75c1868a45b9e16e9b85dd9b4b3cb2fc79947f654 <Deserializer<StrRead>>::end_map
+frame 0xce93a0 0x0 None
+offsets [87, 114, 157, 169, 175]
+edges 0x1d75420 0x1d75420 0x1d75420 0x1681da0
+location 0x64229e8 serde_json/src/read.rs 570 9
+0x1d77cf0 256 236 dc9ca4613d2e835cd971f3dd899dc9af368847ed83c231bfc1bda2c33b8adba7 1729e871268532b845cd0f6ff6b6ec03787aed90d5b7173d6a1d197cb7dc8e69 <Deserializer<StrRead>>::end_seq
+frame 0xce9400 0x0 None
+offsets [90, 213, 234, 246, 252]
+edges 0x1d75420 0x1d75420 0x1d75420 0x1681da0
+location 0x64229e8 serde_json/src/read.rs 570 9
+0x21cf920 740 696 5aab4a0492bf5926c7340e08e160a30c9f9a8844e2b8f996921a29c3d0b92b28 abb7ff16819ac9d3e7fc3c770bdd13529c4c342c95b426b3eecb3a90b8e269ef <ContentRefDeserializer<Error> as Deserializer>::deserialize_any::<<FixedBytes<_> as Deserialize>::FixedVisitor<32: usize>>
+frame 0xceed44 0x0 None
+offsets [17, 110, 190, 429, 465, 482, 634, 650, 702, 712, 730, 736]
+edges 0x26a15f0 0x5c4ef80 0x26935b0 0x167a9c0 0x167a9c0 0x2e32040 0x2e31ee0 0x5c54bd0 0x2cf1300 0x1681da0
+table 0x5e45b4 [554, 569, 537, 543, 520, 585, 592, 548, 617, 526, 599, 30, 151, 161, 227, 244, 471, 471, 506, 513, 67, 673]
+words 0x6433e70 [{'value': 0}, {'value': 0}, {'value': 1}, {'role': '<<FixedBytes<_> as Deserialize>::FixedVisitor<32: usize> as Expected>::fmt'}]
+words 0x642c100 [{'value': 0}, {'value': 8}, {'value': 8}, {'role': '<ExpectedInSeq as Expected>::fmt'}]
+location 0x642c120 serde/src/private/de.rs 2490 21
+0x21cfe10 696 654 45e171d7e1ffc73e472e4526107db05aceef8dd14b37e7a1e0cf2ce8f9ed5fcb 3337631207634ec581e521b552984de755d1f8951283529714ea577024784533 <ContentRefDeserializer<Error> as Deserializer>::deserialize_any::<HrVisitor<256: usize, 4: usize>>
+frame 0xceedb4 0x0 None
+offsets [18, 121, 132, 160, 315, 321, 416, 600, 616, 662, 678]
+edges 0x29b04d0 0x29b04d0 0x29fe3b0 0x29fe3b0 0x5c54bd0 0x5c54c30
+table 0x5e4664 [476, 31, 195, 190, 94, 552, 559, 546, 491, 524, 504, 40, 78, 100, 583, 518, 459, 459, 511, 576, 469, 497]
+words 0x6440f28 [{'value': 0}, {'value': 0}, {'value': 1}, {'role': '<HrVisitor<256: usize, 4: usize> as Expected>::fmt'}]
+words 0x6440f28 [{'value': 0}, {'value': 0}, {'value': 1}, {'role': '<HrVisitor<256: usize, 4: usize> as Expected>::fmt'}]
+0x21e10b0 1079 989 87c635c0446b2478d39d73d9e8913b50fb47effbb92c91ed77201045bbc473e9 4383fd9bcc3071d5172600ab54b9c5832d79c15d57386e74b2ff3b70c887dd64 <ContentVisitor as Visitor>::visit_map::<MapAccess<StrRead>>
+frame 0x10dd42c 0x200a4c [(167, 18, 945, 0), (359, 13, 919, 0), (583, 11, 895, 0), (608, 16, 921, 0), (632, 13, 893, 0), (761, 11, 966, 0), (780, 5, 986, 0), (857, 34, 921, 0), (898, 13, 913, 1), (924, 13, 939, 1), (948, 10, 960, 1), (973, 5, 980, 1), (1013, 12, 1073, 1), (1025, 54, 0, 0)]
+offsets [181, 368, 590, 620, 641, 768, 781, 810, 869, 881, 887, 907, 915, 933, 941, 954, 962, 974, 982, 1021, 1044, 1061, 1069, 1075]
+edges 0x1db9dd0 0x1d6ca70 0x16a06c0 0x1d75420 0x21d8eb0 0x230ce30 0x230ce30 0x635de30 0x1d75420 0x1681da0 0x21d6020 0x1680cab 0x21d8eb0 0x1680cab 0x21d66b0 0x1680cab 0x230ce30 0x1680cab 0x22faae0 0x63f0a50 0x635de30 0x63f0a50 0x1680cab
+location 0x64229e8 serde_json/src/read.rs 570 9
+0x21e1710 538 484 7441357fc8c67b7624efabb80d2187e1356a234aec26cd81ac4b35afb40fcc1f fcf7891a4e57f41cdd027c26ab7e428424651f29425b619bce7ab7f289389609 <ContentVisitor as Visitor>::visit_seq::<SeqAccess<StrRead>>
+frame 0x10dd4d4 0x200ae0 [(135, 42, 511, 0), (239, 7, 413, 0), (301, 5, 434, 0), (416, 10, 428, 1), (453, 12, 505, 1), (465, 49, 0, 0), (514, 10, 532, 1), (524, 14, 0, 0)]
+offsets [78, 142, 173, 302, 334, 422, 430, 461, 493, 501, 507, 520, 528, 534]
+edges 0x16a0730 0x1dbe700 0x1d6ca70 0x230ce30 0x635de30 0x21d8eb0 0x1680cab 0x230ce30 0x635de30 0x63f0a50 0x1680cab 0x21dbd40 0x63f0a50 0x1680cab
+0x26a15f0 75 55 9c8bf4b6f3e6dbbf8f4123b14025433046dfba340f861e1b3b5273fbe0ca2180 8b990613779541dc26e05bcd1e482aaed6fb9f5fd4e82765ef6fdd8c415f617b <<FixedBytes<_> as Deserialize>::FixedVisitor<32: usize> as Expected>::fmt
+frame 0xd3ffc8 0x0 None
+offsets [14, 26, 38, 55, 66]
+edges 0x1689420 0x1680500
+0x29b04d0 62 50 514d091b65a98464fd6719ccf3a7fe9dd69a8a5e398caf9064225a05526078ed bf0bee21c10e2876086bc6fba589ef136774cc099f7e096b01fb9393866d413a <HrVisitor<256: usize, 4: usize> as Expected>::fmt
+frame 0xd7586c 0x0 None
+offsets [30, 42, 53]
+edges 0x1689420 0x1680500
+0x5c4ef80 82 68 c7f068cb827a0ff14ebbb2b40da7f7e90447cb9e9872b3a64b6a7ab1a9ec1077 38b4a05b40920ae2f6c68d95466d114fc73d2008eb8a1aab426ecdfa468467d3 <ExpectedInSeq as Expected>::fmt
+frame 0xfdf01c 0x0 None
+offsets [20, 43, 62, 73]
+edges 0x1689420 0x1680500
+total raw fields outside sites 5773 5307 127 5265 34

@@ -1,0 +1,24 @@
+RE-011 #3922 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+poll 0x16b3f57
+wrapper 0x16ffb6c
+bytes_calls 0x1707b1f 0x1707be0
+0x1707920 1973 1973 1777 50 [] 402efb053ad580921cfd4cc5da06b21792400e790ed29891f6f7749493a8f1c1 <&mut serde_json::de::Deserializer<serde_json::read::StrRead> as serde_core::de::Deserializer>::deserialize_struct::<<visitor::at_1707920::ParamsObject as serde_core::de::Deserialize>::deserialize::__Visitor>
+0x16c7ba0 19 19 15 1 ['cfa'] 5d01f9bd8c50d8bfdd46a5d2c950154eb8d0591c816a331f00ca65eced46289c <&str as core::fmt::Display>::fmt
+0x16ff3c0 1598 1598 1544 15 [] 39d48b75c1a4acc9b4d23d6ab12d14b2167ee3c7dd34c6281fe5a93bd6a59c21 <serde_json::de::MapAccess<serde_json::read::StrRead> as serde_core::de::MapAccess>::next_value::<serde_core::de::ignored_any::IgnoredAny>
+0x16ffb20 343 343 324 6 [] 59e2eefa7a1e4a153cf6579962cb5b3d61614d5d6026b7b6990a73f7d9d9662c serde_json::de::from_trait::<serde_json::read::StrRead, visitor::at_1707920::ParamsObject>
+0x16ffc80 207 102 - 0 ['range', 'cfa', 'lsda'] b473bef95f17310d6c0ad3a62fc27547341e9064abd538fe78c4e5cae954258b <serde_json::de::Deserializer<serde_json::read::StrRead>>::peek_error
+0x17006b0 775 775 745 9 [] f8d9b19427c7aa81ef7d267c63fefa49bb6a27c6680dbfa08b8b399fa452f4c8 <serde_json::de::Deserializer<serde_json::read::StrRead>>::peek_invalid_type
+0x1700a10 179 179 159 5 [] b4b9eb3ca577b9a42cbbd691b4227050c3022a34b658b9fa4a59e018ad51aa93 <serde_json::de::Deserializer<serde_json::read::StrRead>>::end_map
+0x1700ad0 256 256 236 5 [] dc9ca4613d2e835cd971f3dd899dc9af368847ed83c231bfc1bda2c33b8adba7 <serde_json::de::Deserializer<serde_json::read::StrRead>>::end_seq
+0x1702c60 1835 1835 1688 40 [] 0c9c58576cc91b024575019f93e324b90693038a3741a6b8b1f55ece93561a03 <core::marker::PhantomData<alloy_primitives::bytes_::Bytes> as serde_core::de::DeserializeSeed>::deserialize::<&mut serde_json::de::Deserializer<serde_json::read::StrRead>>
+0x1704150 140 140 122 5 [] 95935e8cdb0a5008b17fa17d9b0afeb9e2650d885261f54540bb6a8b0cabd29a core::ptr::drop_in_place::<core::result::Result<visitor::at_1707920::ParamsObject, serde_json::error::Error>>
+0x1704360 206 206 186 5 [] 6c14f86eba60f472ef9f3b164da6b18562d845810ef9028d9f42dff7d95bc52f core::ptr::drop_in_place::<std::io::error::Error>
+0x17053a0 355 355 343 3 [] 33d8d4bc19c1c5e45ed686def3054508aaa22910d0f1495e1573baddd533f28d <serde_json::de::MapAccess<_> as serde_core::de::MapAccess>::next_key_seed::has_next_key::<serde_json::read::StrRead>
+0x1705620 303 303 291 3 [] d5e416ec5aba8cb8350a42d38bda2a15b8f9ab10317168a27590cfed15d30d9f <serde_json::de::SeqAccess<_> as serde_core::de::SeqAccess>::next_element_seed::has_next_element::<serde_json::read::StrRead>
+0x173d830 82 82 68 4 [] 41e11c3350b851c9dfb2f28616f1a807ac0efdb308f727ff0198d19a3518cc85 <serde_json::error::Error as serde_core::de::Error>::invalid_length
+0x173ed60 85 85 69 4 ['cfa'] 51c959d9d08c3d36b63d7a5f14e05dd8092bbb5b9dbf2e9e06e9c74d35a71307 <serde_json::error::Error>::fix_position::<<serde_json::de::Deserializer<serde_json::read::StrRead>>::fix_position::{closure#0}>
+0x1742090 134 134 114 5 [] fc0deb7768faa111902687b444e46c4bb977c3768210b7098c32ad9ffb3b3e05 <serde_json::error::Error as serde_core::de::Error>::custom::<core::fmt::Arguments>
+0x174c790 25 25 21 1 [] 9dd552accf1d6a87de5bdb7d993e65bb934de0d8a969880f75ea531e9cb96d51 <<visitor::at_1707920::ParamsObject as serde_core::de::Deserialize>::deserialize::__Visitor as serde_core::de::Expected>::fmt
+without skipped owner {'bytes': 1939, 'fields': 49, 'sha256': '9f534c8c59b2b26609c2042b1efbcdfc05474fc4390acafc2e279cb778da50e5'}
+FDE CIE LSDA rows 0x1078550 0x103d604 0x1975a8 22
+two builds equal, 50 redirected references rejected, short frame/body, opcode and omitted field rejected

@@ -1,0 +1,53 @@
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 0x298d2f0 0x298d9a7 d855bc3af193fdead91ed35a0f9b244414bc70f1fd0844ec67b23d6bcd2fc921
+calls 0x1f2ac96 0x1f2ae55
+source 1719 5682fbb5463e7f71ad3452e2ee07cfc13682baae9ed38d11969d508734cb705c
+raw outside equal-outside 1567 1563 1559
+unmasked differences ['0x298d533', '0x298d535', '0x298d537', '0x298d539']
+copy 8b4424208b4c242389442438894c243b
+copy 8b4424208b4c2423894c243b89442438
+candidate 0x29e3b10 116 98 939a1bfe6a27a41cb298c6c85ca3a5d468ba92b9917fe37299e0a7e0332c7496 core::ptr::drop_in_place::<core::result::Result<alloy_primitives::bits::fixed::FixedBytes<256>, serde_json::error::Error>> [43, 62, 85, 104, 112]
+candidate 0x29eca70 209 189 d500d4a327a1bceb16cc0cf736eb065fcb2ac0e6e4c424391e2f0892b06b228e core::ptr::drop_in_place::<std::io::error::Error> [107, 134, 181, 197, 205]
+candidate 0x2e32040 347 283 f4f142d5c4a50cb9e3c0aaf0acd459e809cb18f9f8c6e0126f7b031dfe2c13d2 <serde_json::error::Error as serde_core::de::Error>::custom::<const_hex::error::FromHexError> [59, 97, 119, 131, 138, 154, 165, 172, 179, 195, 209, 235, 260, 299, 335, 343]
+frame 0x11600b4 0x247c4c [(0, 355, 0, 0), (355, 8, 1690, 0), (363, 626, 0, 0), (989, 8, 1672, 0), (1029, 5, 1608, 0), (1034, 392, 0, 0), (1426, 5, 1606, 0), (1431, 145, 0, 0), (1576, 13, 1653, 0), (1591, 13, 1635, 0), (1604, 34, 0, 0), (1638, 67, 1713, 1), (1705, 14, 0, 0)]
+0x298d36b 4 0x1d75420 0x1d75420 <Deserializer<StrRead>>::peek_error
+0x298d3ac 4 0x1d76380 0x1d76380 <Deserializer<StrRead>>::parse_integer
+0x298d3d9 2 0x600520 0x600520 {'offset': 233, 'kind': 2, 'addend': -4, 'table': [247, 405, 405, 405, 405, 405, 405, 405, 405, 405, 405, 1039, 405, 405, 405, 405, 405, 405, 405, 645, 405, 405, 405, 405, 405, 763, 405, 405, 405, 405, 405, 405, 883]}
+0x298d426 4 0x2694df0 0x2694df0 <<FixedBytes<_> as Deserialize>::FixedVisitor<20: usize> as Visitor>::visit_seq::<SeqAccess<StrRead>>
+0x298d457 4 0x1d77cf0 0x1d77cf0 <Deserializer<StrRead>>::end_seq
+0x298d4a1 4 0x1d76380 0x1d76380 <Deserializer<StrRead>>::parse_integer
+0x298d4e8 9 0x64e08f8 0x5c56b60 <StrRead as Read>::parse_str
+0x298d51b 9 0x64e1e48 0x167a9c0 decode_to_slice_inner
+formatter 0x26a1c40
+0x298d69c 2 0x6433f90 0x6433f90 {'offset': 940, 'kind': 2, 'addend': -4, 'words': [{'value': 0}, {'value': 0}, {'value': 1}, {'role': '<<FixedBytes<_> as Deserialize>::FixedVisitor<20: usize> as Expected>::fmt'}]}
+0x298d6ac 9 0x64e0900 0x5c54bd0 <Error as Error>::invalid_type
+0x298d6d1 4 0x1d77b70 0x1d77b70 <Deserializer<StrRead>>::end_map
+0x298d6f6 4 0x29eca70 0x29eca70 drop_in_place::<Error>
+0x298d799 4 0x1d77b20 0x1d77b20 <Deserializer<StrRead>>::error
+0x298d7db 9 0x64df4a0 0x635de30 _rjem_je_sdallocx
+formatter 0x26a1c40
+0x298d824 2 0x6433f90 0x6433f90 {'offset': 1332, 'kind': 2, 'addend': -4, 'words': [{'value': 0}, {'value': 0}, {'value': 1}, {'role': '<<FixedBytes<_> as Deserialize>::FixedVisitor<20: usize> as Expected>::fmt'}]}
+0x298d834 9 0x64e0900 0x5c54bd0 <Error as Error>::invalid_type
+0x298d872 4 0x2e32040 0x2e32040 <Error as Error>::custom::<FromHexError>
+0x298d883 4 0x29eca70 0x29eca70 drop_in_place::<Error>
+0x298d893 9 0x64df4a0 0x635de30 _rjem_je_sdallocx
+0x298d89e 4 0x2cf8390 0x2cf8390 <Error>::fix_position::<<Deserializer<StrRead>>::fix_position::{closure#0}>
+0x298d8cc 4 0x1d75420 0x1d75420 <Deserializer<StrRead>>::peek_error
+0x298d8f4 2 0x6444378 0x6444378 {'offset': 1540, 'kind': 2, 'addend': -4, 'location': ['serde_json/src/read.rs', 570, 9]}
+0x298d8fa 9 0x64df520 0x1681da0 panic_const_add_overflow
+0x298d901 2 0x6445548 0x6445548 {'offset': 1553, 'kind': 2, 'addend': -4, 'location': ['serde_json/src/de.rs', 1434, 17]}
+0x298d907 9 0x64df848 0x1681e40 panic_const_sub_overflow
+0x298d90e 2 0x6445560 0x6445560 {'offset': 1566, 'kind': 2, 'addend': -4, 'location': ['serde_json/src/de.rs', 1445, 17]}
+0x298d914 9 0x64df848 0x1681e40 panic_const_sub_overflow
+0x298d91b 2 0x6445548 0x6445548 {'offset': 1579, 'kind': 2, 'addend': -4, 'location': ['serde_json/src/de.rs', 1434, 17]}
+0x298d921 9 0x64df520 0x1681da0 panic_const_add_overflow
+0x298d92a 2 0x6445560 0x6445560 {'offset': 1594, 'kind': 2, 'addend': -4, 'location': ['serde_json/src/de.rs', 1445, 17]}
+0x298d930 9 0x64df520 0x1681da0 panic_const_add_overflow
+0x298d947 9 0x64df4a0 0x635de30 _rjem_je_sdallocx
+0x298d94f 4 0x63f0a50 0x63f0a50 _Unwind_Resume
+0x298d95f 4 0x29e3b10 0x29e3b10 drop_in_place::<Result<FixedBytes<256: usize>, Error>>
+0x298d972 4 0x29e3b10 0x29e3b10 drop_in_place::<Result<FixedBytes<256: usize>, Error>>
+0x298d984 4 0x29e3b10 0x29e3b10 drop_in_place::<Result<FixedBytes<256: usize>, Error>>
+0x298d995 4 0x29e3b10 0x29e3b10 drop_in_place::<Result<FixedBytes<256: usize>, Error>>
+0x298d99d 4 0x63f0a50 0x63f0a50 _Unwind_Resume
+0x298d9a3 9 0x64df4c0 0x1680cab panic_in_cleanup
+unmatched, no registration
