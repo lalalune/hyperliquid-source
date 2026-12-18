@@ -1,0 +1,25 @@
+RE-009 #3923 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+cargo +1.95.0 rustc -p app --release --locked --offline -j4 --target-dir target -- -Csave-temps -Clink-arg=-Wl,--unresolved-symbols=ignore-all
+two builds 0x41c7780..0x41c7b27 {'bytes': 935, 'raw_equal_bytes': 875, 'relocation_bytes': 64, 'non_relocation_bytes': 871, 'equal_non_relocation_bytes': 871, 'raw_equal': False, 'relocation_qualified': True}
+indexed census 1, CFI and LSDA match, callers ['0x4144559', '0x4144689']
+rmp-serde/src/encode.rs {'source_length': 93, 'target_length': 61, 'line': 525, 'column': 17}
+0x48 direct 0x41b9330 .text._ZN10serde_core3ser5impls62_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$$RF$T$GT$9serialize17hf897ae66f7d370b1E
+0x86 direct 0x3d50270 _ZN3rmp6encode15write_array_len17hdca1597807c0e756E
+0xce direct 0x41d2670 .text._ZN89_$LT$rmp_serde..encode..Tuple$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..SerializeTuple$GT$17serialize_element17h56005514d40d8f04E
+0x114 direct 0x41444a0 _ZN102_$LT$$RF$mut$u20$rmp_serde..encode..Serializer$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..Serializer$GT$11collect_seq17hb19f5d5ab6f0c3beE
+0x1cf 0x64e4d08 0x2eabb50 hex
+0x1e7 direct 0x3d50270 _ZN3rmp6encode15write_array_len17hdca1597807c0e756E
+0x231 direct 0x3d517e0 _ZN3rmp6encode4uint10write_uint17h9745658c9e9847f4E
+0x25d 0x64df4a0 0x635de30 _rjem_sdallocx
+0x2b9 0x64e4d08 0x2eabb50 hex
+0x2c6 direct 0x41c6110 _ZN3rmp6encode3str9write_str17hbdbeb281e28b78bdE
+0x2f4 direct 0x41d3f60 _ZN89_$LT$rmp_serde..encode..Tuple$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..SerializeTuple$GT$3end17h90ed92e4d06b6801E
+0x350 0x64df4a0 0x635de30 _rjem_sdallocx
+0x369 direct 0x6481ff8 .data.rel.ro.<overflow Location>
+0x36f 0x64df520 0x1681da0 _RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow
+0x39b 0x64df4a0 0x635de30 _rjem_sdallocx
+0x3a3 direct 0x63f0a50 _Unwind_Resume
+rejected truncation, extension, entry and all 16 field mutations
+source e3e7e4ce362b3c46c9031b28952469374e30bbb6d155e6e62592e4ead9bfb0d9 object body 7641a9494b5d934b955c25908338511e26314590a97633d6fa712cededc619b2 target body c33f1452fa83e84123eaa077a8cb9cee75e1cabd1030f141fd38f70b883580e1
+separate Hash serializer 0dbf6a7833895c8b76d998fcb4ad871625cc9e6ecaf14975e41a44b658c25f5c {'bytes': 935, 'raw_equal_bytes': 791, 'relocation_bytes': 64, 'non_relocation_bytes': 871, 'equal_non_relocation_bytes': 787, 'raw_equal': False, 'relocation_qualified': False}
+PASS {'research/work-items/RE-009-i3923-abci-root-pair/records.json': '7d4472da0b2943e084aec46bb45549689879249dd7b6f4b6da15f3b494e92fee', 'research/work-items/RE-009-i3923-abci-root-pair/body.bin': '7641a9494b5d934b955c25908338511e26314590a97633d6fa712cededc619b2'}

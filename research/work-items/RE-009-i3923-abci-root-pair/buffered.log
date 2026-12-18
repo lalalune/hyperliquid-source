@@ -1,0 +1,20 @@
+RE-009 #3923 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+cargo +1.95.0 rustc -p app --release --locked --offline -j4 --target-dir target -- -Csave-temps -Clink-arg=-Wl,--unresolved-symbols=ignore-all
+two builds 0x41b9330..0x41b94ff {'bytes': 463, 'raw_equal_bytes': 440, 'relocation_bytes': 28, 'non_relocation_bytes': 435, 'equal_non_relocation_bytes': 435, 'raw_equal': False, 'relocation_qualified': True}
+indexed census 1, CIE and CFI match, callers ['0x41c77c7', '0x41772b7', '0x41772e9', '0x41773ed', '0x417741b']
+0x6d direct 0x3d51450 _ZN3rmp6encode4uint10write_uint17hd50472f648f63086E
+0x93 direct 0x41771f0 _ZN102_$LT$$RF$mut$u20$rmp_serde..encode..Serializer$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..Serializer$GT$11collect_seq17h6b6baaa71996678eE
+0x10e 0x64e4d08 0x2eabb50 hex
+0x119 direct 0x41c6610 _ZN3rmp6encode3str9write_str17h4b1abd2d2ddc31e9E
+0x177 direct 0x41d4150 .text._ZN89_$LT$rmp_serde..encode..Tuple$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..SerializeTuple$GT$3end17hda1514dd6f673b3fE
+0x19e direct 0x43bd910 _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17hfd56a26b6d27c7dcE
+0x1c2 direct 0x43bd910 _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17hfd56a26b6d27c7dcE
+rejected both lengths, entry, markers, child tag and seven field mutations
+helper 0x3d51450 {'source': 926, 'target': 901, 'source_sha256': '48157fe74af1913eae873c7f63667a77c70d67976300a4fd0a33f068e2ffc90b', 'target_sha256': 'a3e11114e95fb6a85bbe334594156a4d1e0a1b4e9e61dae30ebff98d84fc2d96', 'comparison': None}
+helper 0x41771f0 {'source': 1116, 'target': 844, 'source_sha256': 'cb093ec4ea0a82afa53b87a3f4b408ec4722b65d830727d29e5cdab34ee00fd0', 'target_sha256': '8bc2c942eaece201717325f520b927e9d332720ce7f48a681a39dddb0ee4ac2a', 'comparison': None}
+helper 0x41c6610 {'source': 532, 'target': 532, 'source_sha256': '0399da40396d4f451ad5b43af87e42c34b7c93e70c7c125069412fb165823c42', 'target_sha256': '12a2f7238376a185f77e1dff69f6ca4baaf4df4b5accdb48a69dd596d97fc2bd', 'comparison': {'bytes': 532, 'raw_equal_bytes': 506, 'relocation_bytes': 32, 'non_relocation_bytes': 500, 'equal_non_relocation_bytes': 500, 'raw_equal': False, 'relocation_qualified': True}}
+helper 0x41d4150 {'source': 346, 'target': 324, 'source_sha256': '04cffa087b0294f00a66645aafb881a4dbb4675a6cb249b3d45d0a7a328e069b', 'target_sha256': 'f5518c65117b44db07a391a1364b7e8e2b469ca7b3a1de37d4a2b47cf377749e', 'comparison': None}
+helper 0x43bd910 {'source': 142, 'target': 142, 'source_sha256': 'c10ebdaa5d0aeb47f00439a82a0e64fa4b7852702a972e58507af4dcde793ea8', 'target_sha256': '4340441d13ff0af9c5b2e030543065f4df5b4dedb16f44eb462d264ec3658503', 'comparison': {'bytes': 142, 'raw_equal_bytes': 130, 'relocation_bytes': 12, 'non_relocation_bytes': 130, 'equal_non_relocation_bytes': 130, 'raw_equal': False, 'relocation_qualified': True}}
+source d980e6bf2ad833748f045cf0b27f6254c7a74a7eea4a6cb83421ade4b36177c6 object body afbfc681974fd375b72afcca3c8ff9307364819441680d0b705b3b2c22bac8ec target de3b2af7e41d804d783d83798b03f8a13763629598f2fa013a0d52f556b21b37
+scalar control 406 15f43d5d50a09068e85515dea53c399a7ee24c01587b389e8ef77a7b6ed846d8
+PASS {'research/work-items/RE-009-i3923-abci-root-pair/buffered.json': '32593c4998082f9eee627f04ff452a6a6ae187f8f778ff05e84fc49db9287358', 'research/work-items/RE-009-i3923-abci-root-pair/buffered.bin': 'afbfc681974fd375b72afcca3c8ff9307364819441680d0b705b3b2c22bac8ec'}
