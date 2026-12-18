@@ -126,7 +126,7 @@ pub fn sanitize_elapsed_secs(elapsed_secs: f64) -> f64 {
 /// Client IP extractor modeling `info_server/src/user_ip.rs`.
 ///
 /// Inspects `cf-connecting-ip`, then the first hop of `x-forwarded-for`, then
-/// `x-real-ip`, then `fastly-client-ip`, then `fly-client-ip`, falling back to the TCP socket peer address if none of those
+/// `x-real-ip`, then `fastly-client-ip`, then `fly-client-ip`, then `cloudfront-viewer-address`, falling back to the TCP socket peer address if none of those
 /// headers carries a valid IP address.
 #[derive(Clone, Copy, Debug, Eq, PartialEq, Ord, PartialOrd, Hash)]
 pub struct UserIp(pub IpAddr);
@@ -143,6 +143,7 @@ impl UserIp {
         let mut real_ip: Option<IpAddr> = None;
         let mut fastly_ip: Option<IpAddr> = None;
         let mut fly_ip: Option<IpAddr> = None;
+        let mut cloudfront_ip: Option<IpAddr> = None;
         for (name, value) in headers {
             // First valid value wins for each header, as with a
             // header map lookup: a later duplicate must not replace
@@ -187,6 +188,19 @@ impl UserIp {
                 if let Some(ip) = parse_cf_connecting_ip(value.trim()) {
                     fly_ip = Some(ip);
                 }
+            } else if name.eq_ignore_ascii_case("cloudfront-viewer-address")
+                && cloudfront_ip.is_none()
+            {
+                // CloudFront's `cloudfront-viewer-address` carries the
+                // viewer IP and source port (`198.51.100.10:46532`, and
+                // `2001:db8::1:46532` for IPv6), so it needs the port
+                // stripped before parsing. It ranks below the headers
+                // above, which name the client more specifically, and
+                // above the socket peer (the CloudFront edge) for every
+                // viewer behind it.
+                if let Some(ip) = parse_cloudfront_viewer_address(value.trim()) {
+                    cloudfront_ip = Some(ip);
+                }
             }
         }
         Self(
@@ -195,6 +209,7 @@ impl UserIp {
                 .or(real_ip)
                 .or(fastly_ip)
                 .or(fly_ip)
+                .or(cloudfront_ip)
                 .unwrap_or(peer_ip),
         )
     }
@@ -381,6 +396,25 @@ fn parse_cf_connecting_ip(text: &str) -> Option<IpAddr> {
         return None;
     }
     addr.parse::<std::net::Ipv6Addr>().ok().map(IpAddr::V6)
+}
+
+/// Parse a `cloudfront-viewer-address` value: viewer IP plus source
+/// port. IPv4 and bracketed IPv6 reuse the forwarded-hop parser; a
+/// bare IPv6 viewer arrives as `2001:db8::1:46532`, where the last
+/// segment is the port, so strip a valid `u16` port and parse the
+/// remainder. Anything else stays unparseable and falls through.
+fn parse_cloudfront_viewer_address(text: &str) -> Option<IpAddr> {
+    // Strip the port first: a bare IPv6 viewer with a short numeric
+    // port (`2001:db8::8:1234`) is itself a valid IPv6 literal, so
+    // parsing the whole value first would charge a wrong address.
+    if let Some((host, port)) = text.rsplit_once(':') {
+        if port.parse::<u16>().is_ok() {
+            if let Ok(ip) = host.parse::<IpAddr>() {
+                return Some(ip);
+            }
+        }
+    }
+    parse_forwarded_hop(text)
 }
 
 /// Parse one `x-forwarded-for` hop. Some proxies spell the hop as an
@@ -806,6 +840,50 @@ mod tests {
         // No valid value still falls back to the socket peer.
         assert_eq!(
             UserIp::from_headers(peer, [("fly-client-ip", "unknown")]).ip(),
+            peer
+        );
+    }
+
+    #[test]
+    fn cloudfront_viewer_address_names_the_client_when_earlier_headers_are_absent() {
+        let peer: IpAddr = "192.0.2.1".parse().unwrap();
+        // IPv4 viewer with source port; first valid value wins.
+        assert_eq!(
+            UserIp::from_headers(
+                peer,
+                [
+                    ("CloudFront-Viewer-Address", "not-an-ip:46532"),
+                    ("cloudfront-viewer-address", "203.0.113.8:46532"),
+                ],
+            )
+            .ip(),
+            "203.0.113.8".parse::<IpAddr>().unwrap()
+        );
+        // Bare IPv6 viewer: the last segment is the source port, even
+        // when the whole value would parse as a different IPv6 literal.
+        assert_eq!(
+            UserIp::from_headers(
+                peer,
+                [("cloudfront-viewer-address", "2001:db8::8:1234")],
+            )
+            .ip(),
+            "2001:db8::8".parse::<IpAddr>().unwrap()
+        );
+        // fly-client-ip still outranks it.
+        assert_eq!(
+            UserIp::from_headers(
+                peer,
+                [
+                    ("cloudfront-viewer-address", "203.0.113.8:46532"),
+                    ("fly-client-ip", "198.51.100.9"),
+                ],
+            )
+            .ip(),
+            "198.51.100.9".parse::<IpAddr>().unwrap()
+        );
+        // No valid value still falls back to the socket peer.
+        assert_eq!(
+            UserIp::from_headers(peer, [("cloudfront-viewer-address", "unknown")]).ip(),
             peer
         );
     }
