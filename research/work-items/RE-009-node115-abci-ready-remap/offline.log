@@ -1,0 +1,23 @@
+RE-009 #3923 Linux x86-64 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 capstone 5.0.7
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+rustc +1.95.0 --edition=2024 -Awarnings -O -Clto=thin -Coverflow-checks=yes --emit=obj -Ccodegen-units=6 probe.rs
+rustc +1.95.0 --edition=2024 -Awarnings -O -Clto=thin -Coverflow-checks=yes --emit=obj -Ccodegen-units=6 probe.rs
+Collector raw 1581 of 2501 offset shifts [(670, 690), (1054, 1070), (1086, 1102)]
+First and later row origins agree on 20+72 bytes each. Rejected 3 tag and 2 copy changes.
+Four callers pass registry and epoch pointer. Slot 0x64e5068 -> 0x36ca940 {57453087: 155, 57453404: 418, 57453418: 152}
+cargo +1.95.0 build --release --offline --locked
+cargo +1.95.0 clean --release --offline --locked -p node115_error_drop
+cargo +1.95.0 build --release --offline --locked
+cargo +1.95.0 build --release --offline --locked --features control
+0x277e390 755 raw 703 outside 691 placed 755 flips rejected 755
+0x277e780 206 raw 186 outside 186 placed 206 flips rejected 206
+0x27831e0 226 raw 210 outside 210 placed 226 flips rejected 226
+0x2780300 74 raw 66 outside 66 placed 74 flips rejected 74
+225 table entries, 152/155 return, redirects to tag 62 rejected, control 842 vs 755
+compiled.json 3287bccd5488b6939271d908f1e0a80da1fc58c7159b6d7a08851f3da3fb19b7
