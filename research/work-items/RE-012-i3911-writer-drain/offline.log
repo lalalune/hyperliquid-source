@@ -1,0 +1,24 @@
+RE-012 #3911 node #115 offline drain comparison
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+bash research/work-items/RE-012-i3911-writer-drain/build.sh
+    Finished `release` profile [optimized] target(s) in 0.01s
+    Finished `release` profile [optimized] target(s) in 0.01s
+    Finished `release` profile [optimized] target(s) in 0.01s
+test tests::absent_stream_discards_rotation_without_opening ... ok
+test tests::drain_operands ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+python3 -B research/work-items/RE-012-i3911-writer-drain/check.py
+RE-012 node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+drain-a 0x47718a0 1305 raw 1210 25 bindings, 1305 flips rejected, CFI and 8 LSDA rows equal
+drain-a same link 0x476be20 332 raw 298 10 bindings, CFI and LSDA rows equal
+drain-b 0x47718a0 1305 raw 1210 25 bindings, 1305 flips rejected, CFI and 8 LSDA rows equal
+drain-b same link 0x476be20 332 raw 298 10 bindings, CFI and LSDA rows equal
+68ac849eab70cd28b0706d65e9bde42cbb7d172550b77c2f654d6b561396957d  research/work-items/RE-012-i3911-writer-drain/records.json
+061845f4a6bbde82cc6f7ddcc508009f524824a4fec945ba93f1d3db8e11e51d  research/work-items/RE-012-i3911-writer-drain/rebuilt.bin

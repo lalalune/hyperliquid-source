@@ -50,7 +50,7 @@ Byte figures include open-source dependency windows; see the generated tables be
 | --- | ---: | ---: |
 | Milestones with complete evidence | 31 of 102 | **30%** |
 | Node code matched | 17.4 of 24.0 MB | **73%** |
-| All code matched, including libraries | 64.2 of 83.7 MB | 77% |
+| All code matched, including libraries | 64.3 of 83.7 MB | 77% |
 | Modules that build | 23 of 23 | 100% |
 | Modules finished | 1 of 23 | 4% |
 | Delivery requirements met | 3 of 9 | 33% |
@@ -74,7 +74,7 @@ masking linked addresses. Another 12.8 MB is not yet assigned to a module or a m
 | [Vaults and subaccounts](docs/COMPONENTS.md#vaults) | **78%** | 248 of 278 | 320 KB |
 | [HyperEVM execution](docs/COMPONENTS.md#evm) | **77%** | 459 of 517 | 976 KB |
 | [Bridge and withdrawals](docs/COMPONENTS.md#bridge) | **77%** | 333 of 375 | 375 KB |
-| [Network transport](docs/COMPONENTS.md#transport) | **72%** | 224 of 250 | 169 KB |
+| [Network transport](docs/COMPONENTS.md#transport) | **73%** | 225 of 250 | 169 KB |
 | [DEX registry](docs/COMPONENTS.md#dex-registry) | **69%** | 602 of 726 | 935 KB |
 | [Foundation utilities](docs/COMPONENTS.md#foundation) | **67%** | 5,501 of 6,528 | 6,121 KB |
 | [Clearinghouses and risk](docs/COMPONENTS.md#risk) | **67%** | 845 of 972 | 696 KB |
