@@ -1,0 +1,43 @@
+research/work-items/RE-001-node115-l1map-history-insert/history.rs adf59d69f82aa3993d0e92d4a66a29eb511a6e346b5fa48f5e8c6722769a286b
+research/work-items/RE-001-node115-foundation-l1map-insert-calls/src/l1_map/mod.rs c5139333d05ff5ee3105bee69a43a206484865da4c20404fa52b491a76431054
+research/work-items/RE-001-node115-foundation-l1map-insert-calls/src/l1_map/entry.rs 191503544d42525302d37d2820749a38573755af22a6c5cce854c2417823a0db
+research/work-items/RE-001-node115-l1map-sampler/jem.rs 6fb976a2ad2daf0c8ae5d74f4ee4c9d7c6da5dff2d17f674e2d26ce7757d772b
+research/work-items/RE-001-node115-l1map-insert-cleanup/census.py 61fdab2303f688696fc9f8aea103751f1efd0887eebafd0951fe705a13a5eb04
+RE-001 #3906 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 Python 3.12.3 capstone 5.0.7 pyelftools 0.33
+rustc +1.95.0 -Vv
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+RELATIVE 0x647dc88 0x4402cd
+RELATIVE 0x64df4a0 0x635de30
+RELATIVE 0x64df770 0x1680bd0
+RELATIVE 0x64df4c0 0x1680cab
+caller 0x420baff e80cffacff -> 0x3cdba10 {'fde': 19196236, 'cie': 17028612, 'start': 63814160, 'end': 63815439, 'lsda': 3145444}
+rustc +1.95.0 --edition=2024 --target=x86_64-unknown-linux-gnu -Copt-level=3 -Coverflow-checks=on --crate-name snap --remap-path-prefix research/work-items/RE-001-node115-l1map-history-insert/../RE-001-node115-foundation-l1map-insert-calls=base research/work-items/RE-001-node115-l1map-history-insert/history.rs -Clto=thin -Ccodegen-units=256 --crate-type=cdylib -Csave-temps --out-dir work/tmpejzjur6v/first
+rustc +1.95.0 --edition=2024 --target=x86_64-unknown-linux-gnu -Copt-level=3 -Coverflow-checks=on --crate-name snap --remap-path-prefix research/work-items/RE-001-node115-l1map-history-insert/../RE-001-node115-foundation-l1map-insert-calls=base research/work-items/RE-001-node115-l1map-history-insert/history.rs --test -o work/tmpejzjur6v/first/tests
+work/tmpejzjur6v/first/tests --test-threads=1
+
+running 1 test
+test promote_on_miss_and_replace_in_both_representations ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+rustc +1.95.0 --edition=2024 --target=x86_64-unknown-linux-gnu -Copt-level=3 -Coverflow-checks=on --crate-name snap --remap-path-prefix research/work-items/RE-001-node115-l1map-history-insert/../RE-001-node115-foundation-l1map-insert-calls=base research/work-items/RE-001-node115-l1map-history-insert/history.rs -Clto=thin -Ccodegen-units=256 --crate-type=cdylib -Csave-temps --out-dir work/tmpejzjur6v/second
+two builds agree 07b42d7903140a4624952917ad8a35eb5b3f9341074203b6a3e0bc360a2380f7 1291 vs 1279, no aligned comparison
+instructions 297
+slots {'0x3cdba1a': ['4881ecd8000000', '4881ecf8000000'], '0x3cdbda0': ['488d7c2410', '488dbc24d8000000'], '0x3cdbdb7': ['48837c241000', '4883bc24d800000000'], '0x3cdbdbf': ['4c8b742418', '4c8bb424e0000000'], '0x3cdbdc4': ['488b442420', '488b8424e8000000'], '0x3cdbdd9': ['4881c4d8000000', '4881c4f8000000']}
+call_site_rows 11
+controls ['0x3cdba10', '0x3cdbabf', '0x3cdbda4', '0x3cdbdbe', '0x3cdbf0e']
+0x3db01e0 630 722 raw unmeasured
+0x3932c30 306 206 raw unmeasured
+0x4555c40 311 311 raw 311
+0x3888c10 476 425 raw unmeasured
+0x454ac30 307 308 raw unmeasured
+0x458b4f0 518 262 raw unmeasured
+0x3709aa0 422 422 raw 378
+0x3d10dd0 100 314 raw unmeasured
+0x3f41200 100 314 raw unmeasured
