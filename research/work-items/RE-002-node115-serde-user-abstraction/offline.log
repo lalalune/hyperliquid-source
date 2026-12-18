@@ -1,0 +1,88 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+Python 3.14.10
+GNU c++filt (GNU Binutils) 2.47
+cargo +1.95.0 rustc --locked --offline --release --target x86_64-unknown-linux-gnu -- -Clinker=true
+RUSTFLAGS=-C save-temps -C symbol-mangling-version=v0
+build1
+   Compiling proc-macro2 v1.0.107
+   Compiling unicode-ident v1.0.27
+   Compiling quote v1.0.47
+   Compiling serde_core v1.0.229
+   Compiling zmij v1.0.23
+   Compiling syn v3.0.10
+   Compiling serde_json v1.0.154
+   Compiling serde v1.0.229
+   Compiling serde_derive v1.0.229
+   Compiling itoa v1.0.19
+   Compiling memchr v2.8.3
+   Compiling tuple_readers v0.0.0
+    Finished `release` profile [optimized] target(s) in 11.92s
+0x1d706d0 0x2416260 0x23c5330 two paths, 11 names, 38 jump slots, 279/285 control rejected
+0x3eee8b0 0x3c2a060 0x3bdd050 two paths, 11 names, 38 jump slots, 279/285 control rejected
+102 -> 103/109 direct. 101/101 outside RELA. One HSE2 row, no raw exact or peer credit.
+Rejected 101 flips, 2 missing fields and 2 shifts. Detected 2 changed destinations.
+5abcf47fdc8b1c4b07e01eb7e4a1a8c42b627fce87f9b868e646a95bf7fc1417 comparison.json
+1245b8a273d5a806f54ca28d40ed9b572285f03240bf1149fa9bcb6b74c64084 bodies.bin
+build2
+   Compiling proc-macro2 v1.0.107
+   Compiling quote v1.0.47
+   Compiling unicode-ident v1.0.27
+   Compiling serde_core v1.0.229
+   Compiling zmij v1.0.23
+   Compiling syn v3.0.10
+   Compiling serde v1.0.229
+   Compiling serde_json v1.0.154
+   Compiling itoa v1.0.19
+   Compiling memchr v2.8.3
+   Compiling serde_derive v1.0.229
+   Compiling tuple_readers v0.0.0
+    Finished `release` profile [optimized] target(s) in 7.75s
+0x1d706d0 0x2416260 0x23c5330 two paths, 11 names, 38 jump slots, 279/285 control rejected
+0x3eee8b0 0x3c2a060 0x3bdd050 two paths, 11 names, 38 jump slots, 279/285 control rejected
+102 -> 103/109 direct. 101/101 outside RELA. One HSE2 row, no raw exact or peer credit.
+Rejected 101 flips, 2 missing fields and 2 shifts. Detected 2 changed destinations.
+5abcf47fdc8b1c4b07e01eb7e4a1a8c42b627fce87f9b868e646a95bf7fc1417 comparison.json
+1245b8a273d5a806f54ca28d40ed9b572285f03240bf1149fa9bcb6b74c64084 bodies.bin
+packet3
+   Compiling proc-macro2 v1.0.107
+   Compiling unicode-ident v1.0.27
+   Compiling quote v1.0.47
+   Compiling serde_core v1.0.229
+   Compiling zmij v1.0.23
+   Compiling syn v3.0.10
+   Compiling serde_json v1.0.154
+   Compiling serde v1.0.229
+   Compiling itoa v1.0.19
+   Compiling memchr v2.8.3
+   Compiling serde_derive v1.0.229
+   Compiling tuple_readers v0.0.0
+    Finished `release` profile [optimized] target(s) in 7.50s
+0x1d706d0 0x2416260 0x23c5330 two paths, 11 names, 38 jump slots, 279/285 control rejected
+0x3eee8b0 0x3c2a060 0x3bdd050 two paths, 11 names, 38 jump slots, 279/285 control rejected
+102 -> 103/109 direct. 101/101 outside RELA. One HSE2 row, no raw exact or peer credit.
+Rejected 101 flips, 2 missing fields and 2 shifts. Detected 2 changed destinations.
+5abcf47fdc8b1c4b07e01eb7e4a1a8c42b627fce87f9b868e646a95bf7fc1417 comparison.json
+1245b8a273d5a806f54ca28d40ed9b572285f03240bf1149fa9bcb6b74c64084 bodies.bin
+83 sets1.sha256
+7cf91165cfba241173db132313d786b3b8b54ca89a40d1b1e1f02a338810c181  sets1.sha256
+7cf91165cfba241173db132313d786b3b8b54ca89a40d1b1e1f02a338810c181  sets2.sha256
+7cf91165cfba241173db132313d786b3b8b54ca89a40d1b1e1f02a338810c181  sets3.sha256
+24aac0acacb5d89bf1ed783795bbf918754701ec089371c1384c9e8f9a6f706a  tuple_readers-d7e863fad9fd5e07.tuple_readers.8546977dc8275dc1-cgu.00.rcgu.o
+ad61070e3008e0abd855ee016a80773c8a42fb5f11bbbfcc37abcec82607fffc  tuple_readers-d7e863fad9fd5e07.tuple_readers.8546977dc8275dc1-cgu.01.rcgu.o
+a78e69daad0112642c58b821fa4a17e8f43cdf4cc8cc096d7ab46498740c3b56  tuple_readers-d7e863fad9fd5e07.tuple_readers.8546977dc8275dc1-cgu.02.rcgu.o
+795e3e7e18f4480f2940ed1ddf8d22e4456a77d3d1e7a79aace2508afa0eedc2  tuple_readers-d7e863fad9fd5e07.tuple_readers.8546977dc8275dc1-cgu.03.rcgu.o
+0fc10bdda18cca124891cfef157225f5228d56538bd3aa5b7bbfae598a3e79bb  tuple_readers-d7e863fad9fd5e07.tuple_readers.8546977dc8275dc1-cgu.04.rcgu.o
+a6fc11818a694191d2981ee5721dc3094584e198ab8f1108ee8d9bac0c5bbe7e  tuple_readers-d7e863fad9fd5e07.tuple_readers.8546977dc8275dc1-cgu.05.rcgu.o
+1f3044f868ff404af092e5f4454a5d65f087966af8eecbf07f420983308a0fe8  tuple_readers-d7e863fad9fd5e07.tuple_readers.8546977dc8275dc1-cgu.06.rcgu.o
+91b5fccd6c2ed347b6577d9e735a7e08b9f2c01e0c28359949cb7d821976b8a9  tuple_readers-d7e863fad9fd5e07.tuple_readers.8546977dc8275dc1-cgu.07.rcgu.o
+2afc498e86ad39b5a65453eff14d5c8b02965a53a6a920300622f0847d18f313  tuple_readers-d7e863fad9fd5e07.tuple_readers.8546977dc8275dc1-cgu.08.rcgu.o
+c25bf20e3429db7890d8a9b016ea10c4198c2af598156cef05907f32fac113f8  tuple_readers-d7e863fad9fd5e07.tuple_readers.8546977dc8275dc1-cgu.09.rcgu.o
+d675bdee6400d6c8b97dfcc7ea810e7bae37de4b706d728cefa7781bf631a540  tuple_readers-d7e863fad9fd5e07.tuple_readers.8546977dc8275dc1-cgu.10.rcgu.o
+46703bf02ac5006742062630a1982d494b4964f88b9768de1643c011d9b356a9  tuple_readers-d7e863fad9fd5e07.tuple_readers.8546977dc8275dc1-cgu.11.rcgu.o
+819d6d39a05ee1a3771c962afd48729977045c369db94af4a09b8044befc1143  tuple_readers-d7e863fad9fd5e07.tuple_readers.8546977dc8275dc1-cgu.12.rcgu.o

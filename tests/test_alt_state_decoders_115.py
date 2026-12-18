@@ -1,4 +1,5 @@
 """Replay and negative controls for the RE-008-alt-*-decoders packets."""
+import csv
 import hashlib
 import importlib.util
 import json
@@ -73,11 +74,25 @@ class Packet:
         sys.path.append(str(ROOT / 'research/work-items/RE-001-node115-function-owners'))
         from moved import restore
         rows = {w['start']: w for w in restore(byte_progress.load_registry(ROOT)['windows']) if w['id'].startswith(prefix)}
+        # Nine Epoch visitors were reassigned after the build when their
+        # native record names identified StakingLink or PublisherVisorVersionReport.
+        with (ROOT / 'research/work-items/RE-002-node115-data-objects/relabels.tsv').open() as table:
+            changes = {r['window']: r for r in csv.DictReader(table, delimiter='\t')
+                       if r['window'].startswith(prefix) and r['old_dependency'] != r['dependency']}
         for w in self.doc['windows']:
             row = rows.get(w['start'])
             if row is not None and row['source']['path'].startswith(self.packet.relative_to(ROOT).as_posix()):
                 self.assertEqual((row['end'], row['source']['body_sha256']), (w['end'], w['body_sha256']))
-                self.assertIn(row.get('dependency'), {w['dependency']} | moved_to_serde(w))
+                change = changes.pop(row['id'], None)
+                if change:
+                    self.assertEqual(int(change['address'], 16), w['start'])
+                    self.assertEqual((row['component'], row.get('dependency')),
+                                     (change['component'], change['dependency'] or None))
+                    self.assertEqual((change['old_component'], change['old_dependency']),
+                                     (w['component'], w['dependency']))
+                else:
+                    self.assertIn(row.get('dependency'), {w['dependency']} | moved_to_serde(w))
+        self.assertFalse(changes)
 
 
 def moved_to_serde(w):

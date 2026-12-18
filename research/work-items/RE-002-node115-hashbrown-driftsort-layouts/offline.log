@@ -1,0 +1,27 @@
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+f30d44a509b9fe9e404243344c9e63964e86144777f60b5afc81f7441de6ebcc  research/work-items/RE-002-node115-hashbrown-driftsort-layouts/rebuild.py
+c3af85371008aa153bb67d93e89e7ac9a942f5db773c98db92adc5369b2464ec  research/work-items/RE-002-node115-hashbrown-driftsort-layouts/strings/probe.rs
+a596732a20c893887dad3af03a0233dca5e76f988f31c34a76e5d8d8db99b7e3  research/work-items/RE-002-node115-hashbrown-driftsort-layouts/bytes/probe.rs
+9d2f34ae4fbe0bf2abf58e8604665fa033a670e03f095d8c764b6c7f41cf7acd  research/work-items/RE-002-node115-hashbrown-driftsort-layouts/records/probe.rs
+python3 -B research/work-items/RE-002-node115-hashbrown-driftsort-layouts/rebuild.py thinlto-surge --prior work/map45/research/work-items --output-dir work/map45/tvproof1
+compiled 24 profiles 566 functions
+node115-i3929-hse2-36e2350 258 direct 209 227 old misses [29, 30, 34, 35, 66, 67, 72, 73, 74, 75, 76, 77, 78, 137, 168, 190, 191, 220]
+node115-i3929-hse3-36ef0f0 263 direct 222 232 old misses [29, 30, 31, 34, 35, 36, 69, 83, 172, 194]
+node115-i3929-hse2-36fc1d0 258 direct 209 227 old misses [29, 30, 34, 35, 66, 67, 72, 73, 74, 75, 76, 77, 78, 137, 168, 190, 191, 220]
+windows, bytes, prior, direct, corrected, outside, fields, distinct, pooled (3, 779, 640, 686, 46, 683, 24, 2, 521)
+negative controls 779 compiler bytes 24 redirects
+d22271993333f0a7fb751bfcb89fadfce819a4575aa205638313b85ae1df1848 bodies.bin
+5a23bdb67f81218563974fa314dbf146800ad164943f170df2397d1e75844c1b records.json
+31b9a9108d6951d98d9d90fccecc55d5982550d26fc8b5e5757a71b22e96b691 trials.tsv
+python3 -B research/work-items/RE-002-node115-hashbrown-driftsort-layouts/rebuild.py clean59 --prior work/map45/research/work-items --output-dir work/map45/tvproof2
+compiled 24 profiles 566 functions
+node115-i3929-hse2-36e2350 258 direct 209 227 old misses [29, 30, 34, 35, 66, 67, 72, 73, 74, 75, 76, 77, 78, 137, 168, 190, 191, 220]
+node115-i3929-hse3-36ef0f0 263 direct 222 232 old misses [29, 30, 31, 34, 35, 36, 69, 83, 172, 194]
+node115-i3929-hse2-36fc1d0 258 direct 209 227 old misses [29, 30, 34, 35, 66, 67, 72, 73, 74, 75, 76, 77, 78, 137, 168, 190, 191, 220]
+windows, bytes, prior, direct, corrected, outside, fields, distinct, pooled (3, 779, 640, 686, 46, 683, 24, 2, 521)
+negative controls 779 compiler bytes 24 redirects
+d22271993333f0a7fb751bfcb89fadfce819a4575aa205638313b85ae1df1848 bodies.bin
+5a23bdb67f81218563974fa314dbf146800ad164943f170df2397d1e75844c1b records.json
+31b9a9108d6951d98d9d90fccecc55d5982550d26fc8b5e5757a71b22e96b691 trials.tsv
+cmp work/map45/tvproof{1,2}/records.json && cmp work/map45/tvproof{1,2}/bodies.bin && cmp work/map45/tvproof{1,2}/trials.tsv
+exit 0
