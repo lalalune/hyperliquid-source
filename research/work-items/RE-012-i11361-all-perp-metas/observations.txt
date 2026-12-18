@@ -1,0 +1,110 @@
+Linux x86-64 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+0x600060[36] -> 0x29759f9; altered entry rejected
+0x642598[4] -> 0x2f00f46; altered entry rejected
+0x643ac20 RELATIVE -> 0x5f6361
+0x6442818 RELATIVE -> 0x297a980
+0x64e5090 RELATIVE -> 0x2f18a60
+0x64e6dc0 RELATIVE -> 0x3c43150
+0x64fb8f0 RELATIVE -> 0x38dfb50
+0x5f6361 616c6c506572704d65746173 allPerpMetas; altered literal rejected
+0x459be0 756e697665727365 universe; altered literal rejected
+0x6445e1 6d617267696e5461626c6573 marginTables; altered literal rejected
+0x6445ed 636f6c6c61746572616c546f6b656e collateralToken; altered literal rejected
+FDE 0x29738e0..0x2977559 32b39d0c78b33e1a45c828cf3d8f8eda7a6ac8d17972f8bdbda0da6f6807b505
+0x29740e6 ff5018 call qword ptr [rax + 0x18]
+0x2974db1 41bd06000000 mov r13d, 6
+0x29759f9 4989d7 mov r15, rdx
+0x2975a04 e8f76d0000 call 0x297c800
+0x2975a13 488d0596d4ac03 lea rax, [rip + 0x3acd496] -> 0x6442eb0
+FDE 0x2982340..0x29824ed 5ca1099355689d26172926e96e3d92879f59e1ace93fae2aa97827d6acc8b424
+0x2982368 4989d7 mov r15, rdx
+0x29823a4 488d055504ac03 lea rax, [rip + 0x3ac0455] -> 0x6442800
+0x29823bb 488d7c2420 lea rdi, [rsp + 0x20]
+FDE 0x29b90c0..0x29b9a8d 5d4196a8e65aeead7de85a77412a364de6a44b6eaa1439409a7f1f8f9a5d8f2e
+0x29b9139 e882da0700 call 0x2a36bc0
+0x29b9942 e879d20700 call 0x2a36bc0
+FDE 0x2a36bc0..0x2a37264 2c336a38c8832c4a3632dd43cce59a9c97892258febd9c17d7605263633433e9
+0x2a36cb1 498b86000b0000 mov rax, qword ptr [r14 + 0xb00]
+0x2a36cb8 488b8838130000 mov rcx, qword ptr [rax + 0x1338]
+0x2a36cbf 4869904013000010050000 imul rdx, qword ptr [rax + 0x1340], 0x510
+0x2a36ccd 48894c2410 mov qword ptr [rsp + 0x10], rcx
+0x2a36ce6 e8054b94ff call 0x237b7f0
+0x2a36df7 488b8838130000 mov rcx, qword ptr [rax + 0x1338]
+0x2a36dfe 4869904013000010050000 imul rdx, qword ptr [rax + 0x1340], 0x510
+0x2a36e28 e8c34994ff call 0x237b7f0
+FDE 0x237b7f0..0x237b92e d1a6980118263c73695c2700c17f929120b68c053901931bc6dd97db481f2e24
+0x237b803 4c8b3e mov r15, qword ptr [rsi]
+0x237b855 41bd90000000 mov r13d, 0x90
+0x237b870 488d7c2428 lea rdi, [rsp + 0x28]
+0x237b87b ffd5 call rbp
+0x237b8a8 48ffc3 inc rbx
+0x237b8ab 4981c710050000 add r15, 0x510
+0x237b8b2 4983c440 add r12, 0x40
+0x237b8bd 48c744240800000000 mov qword ptr [rsp + 8], 0
+FDE 0x2f00c30..0x2f018b9 12ff896519c1c5be5f942afe26894f27357083b967747dc403204fe4283ffdc4
+0x2f00f46 4983c608 add r14, 8
+0x2f00f50 e88b99ffff call 0x2efa8e0
+FDE 0x2efa8e0..0x2efac8b 1f309db68db43a5d490298cdd4a023eae76158d9a01dadf4f3ce573c24fbaa37
+0x2efa92e 4889de mov rsi, rbx
+0x2efa931 e86af0fbff call 0x2eb99a0
+FDE 0x2eb99a0..0x2eb9abd 74af524f13f00f15bb6886a1baf46eb878024d347914e5e2301993cfe2e6bc9a
+0x2eb99c7 c604305b mov byte ptr [rax + rsi], 0x5b
+0x2eb99d2 4d85e4 test r12, r12
+0x2eb99e1 e82aef0500 call 0x2f18910
+0x2eb99ef 49c1e406 shl r12, 6
+0x2eb9a15 c604302c mov byte ptr [rax + rsi], 0x2c
+0x2eb9a20 4c89f7 mov rdi, r14
+0x2eb9a26 e8e5ee0500 call 0x2f18910
+0x2eb9a2b 4983c640 add r14, 0x40
+0x2eb9a65 c604305d mov byte ptr [rax + rsi], 0x5d
+FDE 0x2f18910..0x2f18a5d 89eda248f437489de740f192d08612e199de67ac35600b9f8f0160927cb11430
+0x2f1891e 4c8b7f30 mov r15, qword ptr [rdi + 0x30]
+0x2f1894c 488d358d1254fd lea rsi, [rip - 0x2abed73] -> 0x459be0
+0x2f1895e e86d12fbff call 0x2ec9bd0
+0x2f18974 4d85ff test r15, r15
+0x2f18977 7423 je 0x2f1899c
+0x2f18983 488d3557bc72fd lea rsi, [rip - 0x28d43a9] -> 0x6445e1
+0x2f189a2 4883c338 add rbx, 0x38
+0x2f189a6 488d3540bc72fd lea rsi, [rip - 0x28d43c0] -> 0x6445ed
+FDE 0x2f18a60..0x2f18c00 9fea76d6962ad0824bdec35b479e035e0a7d82a5e0d97683da67f90b5bbf607e
+0x2f18a7d 48c1e105 shl rcx, 5
+0x2f18aab e870cdfcff call 0x2ee5820
+0x2f18b7d e86e4afdff call 0x2eed5f0
+0x2f18b82 4d8b7f58 mov r15, qword ptr [r15 + 0x58]
+0x2f18bbf 4c897b38 mov qword ptr [rbx + 0x38], r15
+FDE 0x2f18430..0x2f186aa 6ab0b9764369b2a68ec14e177578bafa61894c249464d040efa931c0a348a571
+0x2f1844a 0fb6421d movzx eax, byte ptr [rdx + 0x1d]
+0x2f1847b ff153fe95c03 call qword ptr [rip + 0x35ce93f] -> 0x64e6dc0
+0x2f18555 0fb66818 movzx ebp, byte ptr [rax + 0x18]
+0x2f18636 40886b3c mov byte ptr [rbx + 0x3c], bpl
+FDE 0x3c43150..0x3c432f4 a4854157cc006779c4207eacafc063d1b2364e74928449ec793974f7ba3abc1f
+0x3c4315d 83fa32 cmp edx, 0x32
+0x3c43160 732f jae 0x3c43191
+0x3c43177 49c1e605 shl r14, 5
+0x3c43182 4c01f1 add rcx, r14
+FDE 0x38dfb50..0x38e00fa 4f490566d815fba8da0f6ed6b8a7bfa063db7139aa6e38d8edd2be8bb7ef8f38
+0x38dfbe6 41bf01000000 mov r15d, 1
+0x38dfc66 4488bc24a0000000 mov byte ptr [rsp + 0xa0], r15b
+0x38dfcaf 49ffc7 inc r15
+corruption control 0x2a36cb8: 488b8838130000 authenticated; mutation rejected
+corruption control 0x2a36cbf: 4869904013000010050000 authenticated; mutation rejected
+corruption control 0x237b855: 41bd90000000 authenticated; mutation rejected
+corruption control 0x237b8ab: 4981c710050000 authenticated; mutation rejected
+corruption control 0x237b8b2: 4983c440 authenticated; mutation rejected
+corruption control 0x2eb99c7: c604305b authenticated; mutation rejected
+corruption control 0x2eb99e1: e82aef0500 authenticated; mutation rejected
+corruption control 0x2eb9a15: c604302c authenticated; mutation rejected
+corruption control 0x2eb9a65: c604305d authenticated; mutation rejected
+corruption control 0x2f18974: 4d85ff authenticated; mutation rejected
+corruption control 0x2f18977: 7423 authenticated; mutation rejected
+corruption control 0x2f18b82: 4d8b7f58 authenticated; mutation rejected
+corruption control 0x2f18bbf: 4c897b38 authenticated; mutation rejected
+corruption control 0x2f18555: 0fb66818 authenticated; mutation rejected
+corruption control 0x2f18636: 40886b3c authenticated; mutation rejected
+corruption control 0x3c4315d: 83fa32 authenticated; mutation rejected
+corruption control 0x38dfbe6: 41bf01000000 authenticated; mutation rejected
+corruption control 0x38dfc66: 4488bc24a0000000 authenticated; mutation rejected
+corruption control 0x38dfcaf: 49ffc7 authenticated; mutation rejected
+ordered 0x510-byte DEX rows map to ordered 0x40-byte response rows
+empty custom map skips marginTables; collateral moves native +0x58 to response +0x38
+built-in IDs start at 1, stop below 50, and supply the leverage byte directly
