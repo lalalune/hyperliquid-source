@@ -16,13 +16,31 @@ AFTER_NESTED = "Unexpected chars after nested options"
 SPACE = " \t\n\v\f\r"  # isspace() in the C locale
 
 
+def _exact_text(text):
+    # The native routines read a plain byte string. A str subclass
+    # can override strip/find/slicing/len, so the scan would read
+    # different bytes than the value holds (a subclass whose strip
+    # returns "a=1" parses as that entry whatever its own bytes
+    # are); bytes/None must be refused, not crash in strip.
+    if type(text) is not str:
+        raise TypeError("text must be an exact string")
+    return text
+
+
 def trim(text):
     """0x61d11f0. Both scans stop where they meet (0x61d1242, 0x61d1251), so text that is all whitespace keeps its last character."""
+    text = _exact_text(text)
     return text.strip(SPACE) or text[-1:]
 
 
 def next_token(text, start):
     """0x60b97f0 with delimiter ';'. Returns (error or None, value, end); end is None when the value ran to the end of the text."""
+    text = _exact_text(text)
+    # start is a byte offset into the string: bool must not alias
+    # offset 1, a float spelling must not crash the indexing, and
+    # a negative spelling is out of range, not from-the-end.
+    if type(start) is not int or start < 0:
+        raise TypeError("start must be an exact non-negative integer")
     size = len(text)
     while start < size and text[start] in SPACE:
         start += 1
@@ -49,7 +67,7 @@ def next_token(text, start):
 
 def parse(text):
     """0x60c1190. Returns (code, message, entries); entries assigned before an error stay in the caller's map."""
-    text = trim(text)
+    text = trim(_exact_text(text))
     while len(text) > 2 and text[0] == "{" and text[-1] == "}":
         text = trim(text[1:-1])
     entries, at = {}, 0
