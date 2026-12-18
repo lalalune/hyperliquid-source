@@ -1,0 +1,16 @@
+CARGO_PROFILE_TEST_DEBUG=0 CARGO_INCREMENTAL=0 CARGO_BUILD_JOBS=3 python3 -B research/work-items/RE-010-i3917-bridge-finalized-flow/decision.py --write
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+test finalized_tests::only_the_decided_value_is_exempt ... ok
+test finalized_tests::count_limit_and_bounded_keys ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 4 filtered out; finished in 0.01s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+test finalized_tests::only_the_decided_value_is_exempt ... ok
+test finalized_tests::count_limit_and_bounded_keys ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 4 filtered out; finished in 0.01s
+RE-010 #3917 Linux x86-64 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Two identical builds. 0x368cee7 -> 0x4586260
+{'bytes': 1196, 'raw_equal_bytes': 1156, 'relocation_bytes': 40, 'non_relocation_bytes': 1156, 'equal_non_relocation_bytes': 1156, 'raw_equal': False, 'relocation_qualified': True}
+Unwind equality {'common': True, 'frame': True, 'table': True}
+{'splits': {'empty': ((0, 0, 0), (0, 0, 0)), 'one': ((0, 0, 0), (1, 0, 0)), 'two': ((1, -1, 1), (0, 1, -1))}, 'copy_sites': 173, 'max_len': 288230376151711743}
+0x368d08b on normal success: tree tag or ring length, neither equals tag + 1.
+Rejected 1196 clone flips, 10 omissions, 5 capacity changes and 10 tracker changes.

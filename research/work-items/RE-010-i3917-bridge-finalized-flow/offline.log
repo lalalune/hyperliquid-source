@@ -1,0 +1,20 @@
+RE-010 #3917 node #115 Linux x86-64
+CARGO_PROFILE_TEST_DEBUG=0 CARGO_INCREMENTAL=0 python3 -B research/work-items/RE-010-i3917-bridge-finalized-flow/compare.py
+Earlier test build stopped with No space left on device. Retried with test debug info and incremental compilation off.
+node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+test finalized_tests::only_the_decided_value_is_exempt ... ok
+test finalized_tests::count_limit_and_bounded_keys ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 4 filtered out; finished in 0.01s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+test finalized_tests::only_the_decided_value_is_exempt ... ok
+test finalized_tests::count_limit_and_bounded_keys ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 4 filtered out; finished in 0.01s
+GlobalDCE digest copies verified with unchanged compiler bytes
+Two identical builds. Extent mismatch at 0x368c5b0 3528 vs 3529
+target 715 instructions 36 references 9 LSDA ranges 29 protected calls
+target copy starts 0x368cd9a bytes 52
+probe 716 instructions 36 references 9 LSDA ranges 29 protected calls
+probe copy starts 0x7e33a bytes 51
+Rejected 15 copy instruction changes
+Rejected changes {'branch_redirects': 97, 'wrong_bindings': 36, 'omissions': 36, 'landing_redirects': 29}
