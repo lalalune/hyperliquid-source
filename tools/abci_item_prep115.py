@@ -717,7 +717,7 @@ def model_order(rows, special_tag):
 
 def model_equal20(left, right):
     """Model the selected 16-byte plus four-byte equality test, not a node call."""
-    if len(left) != 20 or len(right) != 20:
+    if type(left) is not bytes or type(right) is not bytes or len(left) != 20 or len(right) != 20:
         raise ValueError('expected two 20-byte values')
     mask16 = sum((a == b) << i for i, (a, b) in enumerate(zip(left[:16], right[:16])))
     mask4 = 0xfff0 | sum((a == b) << i for i, (a, b) in enumerate(zip(left[16:], right[16:])))
@@ -733,7 +733,7 @@ def model_common_index(category):
 
 def model_three_key_writes(key, joins):
     """Model only the stores on the documented success branch."""
-    if len(key) != 20:
+    if type(key) is not bytes or len(key) != 20:
         raise ValueError('expected a 20-byte key')
     writes = {0: joins['prepared_tag'].to_bytes(2, 'little'),
               joins['simple_precheck_flag_offset']: bytes([joins['simple_precheck_flag_value']])}
@@ -756,7 +756,8 @@ def model_simple_case(key, joins, *, parent_tag, action_tag, category, map_marke
 
 def model_allocation_bytes(count, stride, maximum):
     """Evaluate the selected count guard without allocating or executing target code."""
-    if type(count) is not int or count < 0 or stride <= 0 or maximum < 0:
+    if (type(count) is not int or type(stride) is not int or type(maximum) is not int
+            or count < 0 or stride <= 0 or maximum < 0):
         raise ValueError('invalid modeled count')
     return None if count > maximum else count * stride
 
