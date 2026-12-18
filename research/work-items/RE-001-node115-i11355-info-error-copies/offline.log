@@ -1,0 +1,147 @@
+base 25197b1045c91985da0fd948ab9a7e0a25d019f9
+target a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+$ cargo +1.95.0 fmt --check --manifest-path research/work-items/RE-012-info-error-cleanup-115/Cargo.toml
+$ (cd research/work-items/RE-012-info-error-cleanup-115 && sha256sum -c MANIFEST.sha256)
+Cargo.toml: OK
+Cargo.lock: OK
+src/main.rs: OK
+README.md: OK
+bodies.bin: OK
+census.json: OK
+census.py: OK
+offline.log: OK
+$ CARGO_TARGET_DIR=/home/user/hl115-i11355-next/work/i11355-info-a cargo +1.95.0 rustc --manifest-path research/work-items/RE-012-info-error-cleanup-115/Cargo.toml -j 5 --locked --release --offline -- -C save-temps
+   Compiling autocfg v1.5.1
+   Compiling find-msvc-tools v0.1.16
+   Compiling shlex v2.0.1
+   Compiling serde_core v1.0.229
+   Compiling libc v0.2.191
+   Compiling cc v1.12.0
+   Compiling paste v1.0.15
+   Compiling zmij v1.0.23
+   Compiling serde v1.0.229
+   Compiling num-traits v0.2.19
+   Compiling byteorder v1.5.0
+   Compiling serde_json v1.0.154
+   Compiling anyhow v1.0.105
+   Compiling rmp v0.8.14
+   Compiling itoa v1.0.19
+   Compiling memchr v2.8.3
+   Compiling bytes v1.11.1
+   Compiling tikv-jemalloc-sys v0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7
+   Compiling rmp-serde v1.3.0
+   Compiling tikv-jemallocator v0.6.0
+   Compiling node115_error_drop v0.0.0 (/home/user/hl115-i11355-next/research/work-items/RE-012-info-error-cleanup-115)
+    Finished `release` profile [optimized] target(s) in 38.09s
+$ python3 -B research/work-items/RE-012-info-error-cleanup-115/census.py work/i11355-info-a
+census.json a8df25f97edef41e9f922f00142eb1feba5888b81e72caa51e49c2fac99c1490
+bodies.bin 9eb55dfdfb3830299f86f0d722308cb9de72e24a9f062a11f1e14a143411d72f
+node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+0x29ec3c0 449 equal before placement, 488 equal after, 12 fields
+0x29ef330 362 equal before placement, 388 equal after, 8 fields
+0x29eca70 189 equal before placement, 209 equal after, 5 fields
+0x29f1c10 210 equal before placement, 226 equal after, 4 fields
+2 registered windows, 876 bytes. IO and T excluded.
+Placed table entries: 225
+$ CARGO_TARGET_DIR=/home/user/hl115-i11355-next/work/i11355-info-b cargo +1.95.0 rustc --manifest-path research/work-items/RE-012-info-error-cleanup-115/Cargo.toml -j 5 --locked --release --offline -- -C save-temps
+   Compiling shlex v2.0.1
+   Compiling find-msvc-tools v0.1.16
+   Compiling serde_core v1.0.229
+   Compiling autocfg v1.5.1
+   Compiling paste v1.0.15
+   Compiling cc v1.12.0
+   Compiling libc v0.2.191
+   Compiling serde v1.0.229
+   Compiling num-traits v0.2.19
+   Compiling zmij v1.0.23
+   Compiling anyhow v1.0.105
+   Compiling serde_json v1.0.154
+   Compiling byteorder v1.5.0
+   Compiling rmp v0.8.14
+   Compiling itoa v1.0.19
+   Compiling tikv-jemalloc-sys v0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7
+   Compiling memchr v2.8.3
+   Compiling bytes v1.11.1
+   Compiling rmp-serde v1.3.0
+   Compiling tikv-jemallocator v0.6.0
+   Compiling node115_error_drop v0.0.0 (/home/user/hl115-i11355-next/research/work-items/RE-012-info-error-cleanup-115)
+    Finished `release` profile [optimized] target(s) in 42.02s
+$ python3 -B research/work-items/RE-012-info-error-cleanup-115/census.py work/i11355-info-b
+census.json a8df25f97edef41e9f922f00142eb1feba5888b81e72caa51e49c2fac99c1490
+bodies.bin 9eb55dfdfb3830299f86f0d722308cb9de72e24a9f062a11f1e14a143411d72f
+node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+0x29ec3c0 449 equal before placement, 488 equal after, 12 fields
+0x29ef330 362 equal before placement, 388 equal after, 8 fields
+0x29eca70 189 equal before placement, 209 equal after, 5 fields
+0x29f1c10 210 equal before placement, 226 equal after, 4 fields
+2 registered windows, 876 bytes. IO and T excluded.
+Placed table entries: 225
+
+$ python3 research/work-items/RE-001-node115-i11355-info-error-copies/register.py
+Traceback (most recent call last):
+  File "/home/user/hl115-i11355-next/research/work-items/RE-001-node115-i11355-info-error-copies/register.py", line 194, in <module>
+    main()
+  File "/home/user/hl115-i11355-next/research/work-items/RE-001-node115-i11355-info-error-copies/register.py", line 146, in main
+    "rejected_bytes_uncredited": sum(r["bytes"] for r in candidates["rejected"]),
+                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/user/hl115-i11355-next/research/work-items/RE-001-node115-i11355-info-error-copies/register.py", line 146, in <genexpr>
+    "rejected_bytes_uncredited": sum(r["bytes"] for r in candidates["rejected"]),
+                                     ~^^^^^^^^^
+KeyError: 'bytes'
+
+$ python3 research/work-items/RE-001-node115-i11355-info-error-copies/register.py
+{
+  "windows": 4,
+  "bytes": 1552,
+  "raw_equal_bytes": 1452,
+  "raw_equal_windows": 0,
+  "by_owner_rule": {
+    "callers": 1,
+    "inherited": 3
+  },
+  "moved_from_twin_owner": 1,
+  "by_owner": {
+    "info-api": [
+      3,
+      1164
+    ],
+    "evm-rpc": [
+      1,
+      388
+    ]
+  }
+}
+scan {"differing_candidates_uncredited": 1217, "eligible_strict_after_exclusions": 18, "excluded_strict": {"credited_overlap": 820, "open_pr_address": 1, "open_pr_origin_address": 43}, "rejected_candidates_uncredited": 44, "strict_candidates": 882}
+open PR exclusions 17 43855 283
+target intervals 0x2ab9db0..0x2ab9f34, 0x2dfd080..0x2dfd204, 0x5b20920..0x5b20aa4, 0x5bdd8a0..0x5bdda24
+shard research/byte-windows/i11355-info-error-copies.json
+
+$ python3 -m unittest tests.test_i11355_info_error_copies.I11355InfoErrorCopies.test_records_against_target tests.test_i11355_info_error_copies.I11355InfoErrorCopies.test_summary_source_and_every_relocation tests.test_i11355_info_error_copies.I11355InfoErrorCopies.test_scan_preserves_nonmatches_without_credit tests.test_i11355_info_error_copies.I11355InfoErrorCopies.test_registry_matches_records_without_duplicate_credit -v
+test_records_against_target (tests.test_i11355_info_error_copies.I11355InfoErrorCopies.test_records_against_target) ... ok
+test_summary_source_and_every_relocation (tests.test_i11355_info_error_copies.I11355InfoErrorCopies.test_summary_source_and_every_relocation) ... ok
+test_scan_preserves_nonmatches_without_credit (tests.test_i11355_info_error_copies.I11355InfoErrorCopies.test_scan_preserves_nonmatches_without_credit) ... ok
+test_registry_matches_records_without_duplicate_credit (tests.test_i11355_info_error_copies.I11355InfoErrorCopies.test_registry_matches_records_without_duplicate_credit) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 6.138s
+
+OK
+strict records 4 bytes 1552 raw-equal bytes 1452 controls rejected 8
+
+$ make catalogue
+python3 tools/catalogue.py
+Catalogue and progress tables regenerated.
+
+$ python3 -m unittest tests.test_exact_copy_registration_115 -v
+test_manifest (tests.test_exact_copy_registration_115.ExactCopyRegistration115.test_manifest) ... ok
+test_records_against_target (tests.test_exact_copy_registration_115.ExactCopyRegistration115.test_records_against_target) ... ok
+test_registry_matches_records (tests.test_exact_copy_registration_115.ExactCopyRegistration115.test_registry_matches_records) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 36.991s
+
+OK
+strict records 823 bytes 222966 raw-equal bytes 203217 controls rejected 1393
+differing records 1169 bytes 392839 raw-equal bytes 359965 controls rejected 2100
+
+Final sealed-manifest verification is documented in README.md and not appended to this hashed log.
