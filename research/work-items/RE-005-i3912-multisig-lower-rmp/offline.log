@@ -1,0 +1,51 @@
+RE-005 #3912 node #115 lower MultiSig build and offline verification
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+x86_64 3.12.3 0.33
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+bash work/low22/build.sh work/low22c work/dfresh14c/deps
+python3 work/low22/check.py --objects work/low22c
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+0x2bcbbf0 arm 52 0x2bce0e7 call 0x2bce14c shared Address control 1176
+PLT32 graph, memcpy and unwind imports checked. Hex GOT target 398 vs 558 remains open.
+0x2d452c0 1205 raw 1111 fixed 1109 CFI delta 0 LSDA bytes 0
+0x25e8bf0 650 raw 614 fixed 614 CFI delta 0 LSDA bytes 0
+0x2631340 332 raw 308 fixed 308 CFI delta 0 LSDA bytes 0
+0x226e9f0 935 raw 886 fixed 879 CFI delta 0 LSDA bytes 44
+0x24a5850 114 raw 107 fixed 106 CFI delta 0 LSDA bytes 0
+0x2425640 114 raw 107 fixed 106 CFI delta 0 LSDA bytes 0
+0x231e050 142 raw 130 fixed 130 CFI delta 0 LSDA bytes 0
+0x231dc90 233 raw 217 fixed 217 CFI delta 0 LSDA bytes 0
+0x2dd30f0 860 raw 820 fixed 820 CFI delta 0 LSDA bytes 0
+0x25e9f10 901 raw 865 fixed 865 CFI delta 0 LSDA bytes 0
+0x227e1b0 298 raw 272 fixed 270 CFI delta 0 LSDA bytes 28
+0x25e7c10 291 raw 277 fixed 275 CFI delta 0 LSDA bytes 0
+0x25eab50 78 raw 78 fixed 78 CFI delta 0 LSDA bytes 0
+Distinct write_str 650 vs 532, recursive call, literals and corruption controls passed.
+bash work/low22/build.sh work/low22d work/dfresh14d/deps
+python3 work/low22/check.py --objects work/low22d
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+0x2bcbbf0 arm 52 0x2bce0e7 call 0x2bce14c shared Address control 1176
+PLT32 graph, memcpy and unwind imports checked. Hex GOT target 398 vs 558 remains open.
+0x2d452c0 1205 raw 1111 fixed 1109 CFI delta 0 LSDA bytes 0
+0x25e8bf0 650 raw 614 fixed 614 CFI delta 0 LSDA bytes 0
+0x2631340 332 raw 308 fixed 308 CFI delta 0 LSDA bytes 0
+0x226e9f0 935 raw 886 fixed 879 CFI delta 0 LSDA bytes 44
+0x24a5850 114 raw 107 fixed 106 CFI delta 0 LSDA bytes 0
+0x2425640 114 raw 107 fixed 106 CFI delta 0 LSDA bytes 0
+0x231e050 142 raw 130 fixed 130 CFI delta 0 LSDA bytes 0
+0x231dc90 233 raw 217 fixed 217 CFI delta 0 LSDA bytes 0
+0x2dd30f0 860 raw 820 fixed 820 CFI delta 0 LSDA bytes 0
+0x25e9f10 901 raw 865 fixed 865 CFI delta 0 LSDA bytes 0
+0x227e1b0 298 raw 272 fixed 270 CFI delta 0 LSDA bytes 28
+0x25e7c10 291 raw 277 fixed 275 CFI delta 0 LSDA bytes 0
+0x25eab50 78 raw 78 fixed 78 CFI delta 0 LSDA bytes 0
+Distinct write_str 650 vs 532, recursive call, literals and corruption controls passed.
+ff0986822a80eb33af70f3367f8baf6193b0c15377fc64aa9477c435e139bfa7  work/low22/bodies.bin
+b5a73ca1ca6750993b642a2ccbea3bb3594c1f84e737e12687b202524a9002cc  work/low22/comparison.json
