@@ -1,0 +1,16 @@
+--- original
++++ integrated
+@@ -139,4 +139,4 @@
+ }
+-#[no_mangle]
+-pub fn trigger(s: &Trigger, m: &Meta) -> View {
++#[inline(never)]
++fn trigger(s: &Trigger, m: &Meta) -> View {
+     let Trigger {
+@@ -173,4 +173,4 @@
+ }
+-#[no_mangle]
+-pub fn running(s: &Running, m: &Meta) -> View {
++#[inline(never)]
++fn running(s: &Running, m: &Meta) -> View {
+     let Running {

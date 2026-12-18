@@ -1,0 +1,54 @@
+--- a/l1_map.rs
++++ b/l1_map.rs
+@@ -79,2 +79 @@
+-            Self::Small(deque) => deque
+-                .binary_search_by(|(k, _)| k.cmp(key))
++            Self::Small(deque) => search(deque, key)
+@@ -86,0 +86 @@
++    #[inline]
+@@ -89,2 +89 @@
+-            Self::Small(deque) => deque
+-                .binary_search_by(|(k, _)| k.cmp(key))
++            Self::Small(deque) => search(deque, key)
+@@ -97 +96,4 @@
+-    pub fn insert(&mut self, key: K, value: V) -> Option<V> {
++    pub fn insert(&mut self, key: K, value: V) -> Option<V>
++    where
++        K: Copy,
++    {
+@@ -108,0 +111 @@
++    #[inline]
+@@ -112 +115 @@
+-                let idx = rows.binary_search_by(|(k, _)| k.cmp(key)).ok()?;
++                let idx = search(rows, key).ok()?;
+@@ -121 +124,10 @@
+-    pub fn entry(&mut self, key: K) -> Entry<'_, K, V> {
++    pub fn entry(&mut self, key: K) -> Entry<'_, K, V>
++    where
++        K: Copy,
++    {
++        self.entry_ref(&key)
++    }
++    pub fn entry_ref(&mut self, key: &K) -> Entry<'_, K, V>
++    where
++        K: Copy,
++    {
+@@ -125 +137 @@
+-            let position = rows.binary_search_by(|(k, _)| k.cmp(&key));
++            let position = search(rows, key);
+@@ -137 +149,5 @@
+-                Err(idx) => Entry::Vacant(VacantEntry::Small { map: rows, idx, key }),
++                Err(idx) => Entry::Vacant(VacantEntry::Small {
++                    map: rows,
++                    idx,
++                    key: *key,
++                }),
+@@ -139 +155 @@
+-            Self::Large(tree) => match tree.entry(key) {
++            Self::Large(tree) => match tree.entry(*key) {
+@@ -402,0 +419,5 @@
++}
++
++#[inline(always)]
++pub(crate) fn search<K: Ord, V>(rows: &VecDeque<(K, V)>, key: &K) -> Result<usize, usize> {
++    rows.binary_search_by(|(k, _)| k.cmp(key))

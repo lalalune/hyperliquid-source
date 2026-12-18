@@ -1,0 +1,84 @@
+--- original
++++ integrated
+@@ -2,3 +2,3 @@
+ type Address = [u8; 20];
+-// State and metadata are opaque. Array lengths here do not imply native sizes.
++// State is opaque. Array lengths here do not imply native sizes.
+ type State = [u64; 100];
+@@ -9,3 +9,3 @@
+     rest: [u32; 9],
+-    meta: [u64; 20],
++    meta: Meta,
+ }
+@@ -13,4 +13,4 @@
+ enum Removed {
+-    Trigger([u64; 13]),
+-    Running([u64; 13]),
++    Trigger(Trigger),
++    Running(Running),
+ }
+@@ -39,3 +39,2 @@
+ }
+-type View = [u64; 15];
+ #[repr(C)]
+@@ -74,2 +73,11 @@
+     }
++    let request = Request {
++        pair: 0,
++        lots: key,
++        seconds: 0.,
++        price: 0,
++        reduce: false,
++        random: false,
++        side: false,
++    };
+     if black_box(false) {
+@@ -77,25 +85,20 @@
+     } else if black_box(false) {
+-        Ok(Removed::Trigger([0; 13]))
++        Ok(Removed::Trigger(Trigger {
++            level: 0,
++            above: false,
++            request,
++            time: key,
++            user,
++        }))
+     } else {
+-        Ok(Removed::Running([0; 13]))
++        Ok(Removed::Running(Running {
++            request,
++            time: key,
++            executed: 0,
++            notional: 0,
++            rest: [0; 20],
++            user,
++        }))
+     }
+ }
+-#[cfg(not(test))]
+-#[inline(never)]
+-fn trigger(row: &[u64; 13], meta: &[u64; 20]) -> View {
+-    black_box((row, meta));
+-    if black_box(false) {
+-        panic!()
+-    }
+-    black_box([0; 15])
+-}
+-#[cfg(not(test))]
+-#[inline(never)]
+-fn running(row: &[u64; 13], meta: &[u64; 20]) -> View {
+-    black_box((row, meta));
+-    if black_box(false) {
+-        panic!()
+-    }
+-    black_box([1; 15])
+-}
+ #[inline(never)]
+@@ -127,5 +130,6 @@
+ }
++#[inline(never)]
+ pub fn anchor() {
++    black_box((trigger as *const (), running as *const ()));
+     black_box(signal as *const ());
+ }
+-
