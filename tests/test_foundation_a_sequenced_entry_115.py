@@ -5,8 +5,12 @@ import json
 from pathlib import Path
 import unittest
 from unittest.mock import patch
+import sys
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "tools"))
+import byte_progress  # noqa: E402
+
 PACKET = ROOT / "research/work-items/RE-001-i3906-a-sequenced-entry"
 SPEC = importlib.util.spec_from_file_location("sequenced_entry_115", PACKET / "verify.py")
 proof = importlib.util.module_from_spec(SPEC)
@@ -26,16 +30,20 @@ class SequencedEntry(unittest.TestCase):
         self.assertEqual(self.doc["target_sha256"], proof.SHA)
         self.assertFalse(self.doc["identity"])
         self.assertIsNone(self.doc["total_function_windows"])
-        index = json.loads((ROOT / "research/byte-windows.json").read_bytes())
-        self.assertEqual(index["shards"].count(proof.SHARD), 1)
-        w, = json.loads((ROOT / proof.SHARD).read_bytes())["windows"]
+        index = byte_progress.load_registry(ROOT)
+        # A later canonical packet owns this interval; do not double count the named comparison.
+        w, = [w for w in index["windows"] if w.get("target") == "node115"
+              and w["start"] <= proof.START and proof.END <= w["end"]]
         self.assertEqual((w["id"], w["start"], w["end"], w["component"]),
-                         (proof.ID, proof.START, proof.END, "foundation"))
-        self.assertEqual(w["source"]["body_sha256"], proof.digest(self.src))
+                         ("node115-foundation-level-defaults-3f15740", proof.START, proof.END, "foundation"))
+        self.assertEqual(w["source"]["path"],
+                         "research/work-items/RE-001-node115-l1map-level-defaults/bodies.bin")
+        self.assertEqual(w["source"]["body_sha256"],
+                         "f74cfc7faf036609d5a7f866641a87136e7662d4e23fd57fe3df257e644c68ad")
         self.assertEqual(w["target_body_sha256"], self.row["target_body_sha256"])
         self.assertEqual(w["relocations"], {"path": w["evidence"], "pointer": ["records", 0, "relocations"]})
-        for path, name in [(w["source"]["path"], "body.bin"), (w["evidence"], "records.json")]:
-            self.assertEqual(ROOT / path, PACKET / name)
+        self.assertEqual(w["evidence"], "research/work-items/RE-001-node115-l1map-level-defaults/census.json")
+        for path in (w["source"]["path"], w["evidence"]):
             self.assertEqual(index["evidence_sha256"][path], proof.digest((ROOT / path).read_bytes()))
 
     def test_each_byte_including_all_displacements(self):
