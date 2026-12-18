@@ -447,5 +447,27 @@ class PacketControls(unittest.TestCase):
         self.assertIn('not a function census', summary['limitations'])
 
 
+class ExactDecodeTransferTest(unittest.TestCase):
+    def test_decode_transfer_requires_exact_int_va_and_exact_bytes(self):
+        class FakeVa(int):
+            def __radd__(self, other):
+                return 999999
+        class FakeRaw(bytes):
+            pass
+        raw = bytes.fromhex('e8f6ffffff')
+        with self.assertRaises(ValueError):
+            packet.decode_transfer(4096.0, raw)
+        with self.assertRaises(ValueError):
+            packet.decode_transfer(True, raw)
+        with self.assertRaises(ValueError):
+            packet.decode_transfer(FakeVa(0x1000), raw)
+        with self.assertRaises(ValueError):
+            packet.decode_transfer(0x1000, bytearray(raw))
+        with self.assertRaises(ValueError):
+            packet.decode_transfer(0x1000, FakeRaw(raw))
+        self.assertEqual(packet.decode_transfer(0x1000, raw),
+                         ('rel32_call', 0x1000 + 5 - 10))
+
+
 if __name__ == '__main__':
     unittest.main()
