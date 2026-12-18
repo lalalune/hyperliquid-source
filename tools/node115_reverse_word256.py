@@ -162,7 +162,7 @@ def evidence(data):
 
 def model(count, source):
     """Rule under valid, nonoverlapping memory and ordinary return assumptions."""
-    if type(count) is not int or len(source) != 32:
+    if type(count) is not int or type(source) is not bytes or len(source) != 32:
         raise ValueError('expected u64 count and 32 input bytes')
     count &= 2**64 - 1  # unsigned qword at state +0x30; high bits never participate
     if count > 1023:

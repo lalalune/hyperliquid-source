@@ -147,3 +147,20 @@ class BindTests(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+
+
+class ReverseWord256ModelSourceTests(unittest.TestCase):
+    def test_inexact_source_shapes_refuse(self):
+        for source in (list(range(32)), tuple(range(32)), 'x' * 32,
+                       ['x'] * 32, [1.5] * 32, bytearray(32), 12345, None):
+            with self.assertRaisesRegex(ValueError, '32 input bytes'):
+                bind.model(0, source)
+
+    def test_genuine_bytes_unchanged(self):
+        source = bytes(range(32))
+        self.assertEqual(bind.model(0, source),
+                         {'count': 1, 'cursor_delta': 32,
+                          'slot': source[::-1], 'rax': 0})
+        self.assertEqual(bind.model(1024, source),
+                         {'count': 1024, 'cursor_delta': 0, 'slot': None,
+                          'rax': 0x42d})
