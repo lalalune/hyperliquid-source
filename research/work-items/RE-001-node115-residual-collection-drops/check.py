@@ -44,6 +44,11 @@ RESULTS = [
     (0x301e5b0, 188, 0x31834d6, 'result..Five', 'Five'),
     (0x301e980, 77, 0x328b26f, 'result..WithSide$', 'WithSide'),
 ]
+ELEMENTS = {0x30186b0: 0x3d83020, 0x3019210: 0x3d838a0}
+RESULTS.extend([
+    (0x30186b0, 276, 0x2f73605, 'fall..Large', 'Vec<Large288>'),
+    (0x3019210, 253, 0x30db2b0, 'fall..Small', 'Vec<Small104>'),
+])
 # Hybrid map probes. Keep distinct monomorphizations even for equal row widths.
 MAPS = [
     (0x300fee0, 107, 0x32bf6e8, 'u8$u3b$$u20$32', 33, 0x39310d0),
@@ -66,11 +71,57 @@ def digest(data):
     return sha256(data).hexdigest()
 
 
+def frame_record(data, offset):
+    size, = struct.unpack_from('<I', data, offset)
+    return data[offset:offset+4+size]
+
+
+def object_unwind(elf, symbol):
+    # Relocations at FDE+8 and FDE+17 associate code and LSDA respectively.
+    rel = elf.get_section_by_name('.rela.eh_frame')
+    symbols = elf.get_section(rel['sh_link'])
+    links = {r['r_offset']: r for r in rel.iter_relocations()}
+    pos, = [i for i, r in links.items()
+            if symbols.get_symbol(r['r_info_sym'])['st_shndx'] == symbol['st_shndx']]
+    for offset in (pos, pos+9):
+        assert (links[offset]['r_info_type'], links[offset]['r_addend']) == (2, 0)
+    unwind = elf.get_section_by_name('.eh_frame').data()
+    fde = frame_record(unwind, pos-8)
+    assert struct.unpack_from('<IB', fde, 12) == (symbol['st_size'], 4)
+    table = elf.get_section(symbols.get_symbol(links[pos+9]['r_info_sym'])['st_shndx'])
+    assert table.name == '.gcc_except_table.' + symbol.name
+    assert elf.get_section_by_name('.rela' + table.name) is None
+    return dict(fde_hex=fde.hex(), lsda_hex=table.data().hex())
+
+
+def check_unwind(data, elf, frame, compiled):
+    target = frame_record(data, frame['fde'])
+    obj = bytes.fromhex(compiled['fde_hex'])
+    assert target[:4] == obj[:4] and target[12:17] == obj[12:17]
+    assert target[21:] == obj[21:]  # all CFI bytes, including padding
+    table = bytes.fromhex(compiled['lsda_hex'])
+    offset, = elf.address_offsets(frame['lsda'], len(table))
+    assert data[offset:offset+len(table)] == table
+    return dict(**compiled, target_fde_hex=target.hex())
+
+
+def check_unwind_slots(elf, data, relative):
+    assert relative[0x64df4c0] == 0x1680cab
+    offset, = elf.address_offsets(0x63f0a50, 6)
+    assert data[offset:offset+2] == b'\xff\x25'
+    slot = 0x63f0a56 + struct.unpack_from('<i', data, offset+2)[0]
+    assert slot == 0x64ee178
+    rel = elf.get_section_by_name('.rela.plt')
+    r, = [r for r in rel.iter_relocations() if r['r_offset'] == slot]
+    assert (r['r_info_type'], r['r_addend']) == (7, 0)
+    assert elf.get_section(rel['sh_link']).get_symbol(r['r_info_sym']).name == '_Unwind_Resume'
+
+
 def compile_probe(out):
     rust = ['rustc', '+1.95.0', '--edition=2021', '-Copt-level=3',
             '-Coverflow-checks=yes', '--out-dir', out]
     subprocess.run(rust + ['--crate-name=jem_abi', '--crate-type=rlib', ABI], check=True)
-    for src in ('layout.rs', 'result.rs', 'maps.rs'):
+    for src in ('layout.rs', 'result.rs', 'maps.rs', 'fall.rs'):
         subprocess.run(rust + ['--extern', f'jem_abi={out}/libjem_abi.rlib', '-Clto=thin',
                            '-Ccodegen-units=16', '--emit=obj', P / src], check=True)
     helpers = {}
@@ -107,11 +158,36 @@ def compile_probe(out):
                     assert elf.get_section(string['st_shndx']).data()[start:start+95] == NAV
                 refs.append(dict(offset=r['r_offset'], type=kind, addend=-4, expected=expected))
             helpers[sym.name] = (sec.data(), refs)
-    functions = {}
+    functions, unwind, elements = {}, {}, {}
     for path in out.glob('*.rcgu.o'):
         elf = ELFFile(io.BytesIO(path.read_bytes()))
         for symbol in elf.get_section_by_name('.symtab').iter_symbols():
             if symbol['st_info']['type'] != 'STT_FUNC' or not symbol['st_size']:
+                continue
+            if path.name.startswith('fall.') and 'core..result..Result' not in symbol.name:
+                if 'drop_in_place$LT$fall..' in symbol.name and '.llvm.' in symbol.name:
+                    section = elf.get_section(symbol['st_shndx'])
+                    assert symbol['st_value'] == 0 and symbol['st_size'] == section.data_size
+                    refs = []
+                    if 'fall..Small' in symbol.name:
+                        rel = elf.get_section_by_name('.rela' + section.name)
+                        for r in rel.iter_relocations():
+                            name = elf.get_section(rel['sh_link']).get_symbol(r['r_info_sym']).name
+                            if 'btree..map..BTreeMap' in name and '4drop' in name:
+                                kind, expected = 4, 0x3932fd0
+                            elif 'drop_in_place$LT$fall..Hybrid' in name:
+                                kind, expected = 4, 0x3d845d0
+                            else:
+                                kind, expected = {
+                                    '_rjem_je_sdallocx': (9, 0x64df4a0),
+                                    '_Unwind_Resume': (4, 0x63f0a50),
+                                    '_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup':
+                                        (9, 0x64df4c0),
+                                }[name]
+                            assert (r['r_info_type'], r['r_addend']) == (kind, -4)
+                            refs.append(dict(offset=r['r_offset'], type=kind, addend=-4,
+                                             symbol=name, expected=expected))
+                    elements[symbol.name] = (section.data(), section.name, refs)
                 continue
             if path.name.startswith(('result.', 'maps.')) and 'core..result..Result' not in symbol.name:
                 continue
@@ -129,8 +205,14 @@ def compile_probe(out):
                 assert r['r_addend'] == -4
                 ref = dict(offset=r['r_offset'], type=kind, addend=-4, symbol=name)
                 if kind == 9:
-                    assert name == '_rjem_je_sdallocx'
-                    ref['expected'] = 0x64df4a0
+                    ref['expected'] = {
+                        '_rjem_je_sdallocx': 0x64df4a0,
+                        '_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup': 0x64df4c0,
+                    }[name]
+                elif kind == 4 and name == '_Unwind_Resume':
+                    ref['expected'] = 0x63f0a50
+                elif kind == 4 and 'drop_in_place$LT$fall..' in name:
+                    ref['element'] = True
                 elif kind == 4 and name in helpers:
                     ref['tree'] = True
                 elif kind == 4:
@@ -150,9 +232,11 @@ def compile_probe(out):
                     assert len(offsets) == 7 and all(0 <= o < section.data_size for o in offsets)
                     ref['case_offsets'] = offsets
                 refs.append(ref)
+            if path.name.startswith('fall.'):
+                unwind[symbol.name] = object_unwind(elf, symbol)
             assert symbol.name not in functions
             functions[symbol.name] = (section.data(), refs)
-    return functions, helpers
+    return functions, helpers, unwind, elements
 
 
 def qualified(va, body, target, refs):
@@ -184,6 +268,7 @@ def measure():
     assert len(got) == 1 and (got[0]['r_info_type'], got[0]['r_addend']) == (8, 0x635de30)
     relative = {r['r_offset']: r['r_addend'] for r in elf.get_section_by_name('.rela.dyn').iter_relocations()
                 if r['r_info_type'] == 8}
+    check_unwind_slots(elf, data, relative)
     assert relative[0x64df830] == 0x1680c10 and relative[0x646ebc0] == 0x43a956
     assert data[0x43a956:0x43a956+95] == NAV
     loc = elf.get_section_by_name('.data.rel.ro')
@@ -194,12 +279,12 @@ def measure():
         a, b = Path(tmp)/'a', Path(tmp)/'b'
         a.mkdir()
         b.mkdir()
-        funcs, helpers = compile_probe(a)
-        assert (funcs, helpers) == compile_probe(b)
+        funcs, helpers, unwind, elements = compile_probe(a)
+        assert (funcs, helpers, unwind, elements) == compile_probe(b)
     records, blob = [], b''
     for va, n, call, tag, owner, label in CASES:
         frame, = [f for f in fdes if f['start'] == va]
-        assert frame['end'] == va+n and frame['lsda'] is None
+        assert frame['end'] == va+n and (frame['lsda'] is not None) == (va in ELEMENTS)
         caller, = [f for f in fdes if f['start'] <= call < f['end']]
         code = data[caller['start']-4096:caller['end']-4096]
         xref, = [i for i in md.disasm(code, caller['start']) if i.address == call]
@@ -209,7 +294,27 @@ def measure():
                                     if tag in k and len(v[0]) == n]
         if va in {row[0] for row in RESULTS}:
             table_ref, = [r for r in refs if r['type'] == 2]
-            assert sum(r['type'] == 4 for r in refs) == 1 + int(va in TREE)
+            expected_calls = 4 if va in ELEMENTS else 1 + int(va in TREE)
+            assert sum(r['type'] == 4 for r in refs) == expected_calls
+            if va in ELEMENTS:
+                element_refs = [r for r in refs if r.get('element')]
+                assert len(element_refs) == 2
+                name, = {r['symbol'] for r in element_refs}
+                assert tag in name
+                addr = ELEMENTS[va]
+                helper, = [f for f in fdes if f['start'] == addr]
+                hbody, section, hrefs = elements[name]
+                target = data[addr-4096:helper['end']-4096]
+                if addr == 0x3d838a0:
+                    assert len(hrefs) == 7 and qualified(addr, hbody, target, hrefs)
+                    element_refs[0].update(helper_relocations=hrefs,
+                                           helper_comparison=bp.compare(hbody, target, hrefs))
+                else:
+                    assert (len(hbody), len(target)) == (1785, 776)
+                for r in element_refs:
+                    r.update(expected=addr)
+                element_refs[0].update(helper_fde=helper, helper_section=section,
+                                       probe_length=len(hbody), probe_sha256=digest(hbody))
             if va in TREE:
                 tree_ref, = [r for r in refs if r.get('tree')]
                 dest = TREE[va]
@@ -245,8 +350,11 @@ def measure():
                             symbol=symbol, source_offset=len(blob), source_body_sha256=digest(body),
                             target_body_sha256=digest(captured), relocations=refs,
                             comparison=bp.compare(body, captured, refs)))
+        if va in ELEMENTS:
+            records[-1]['unwind'] = check_unwind(data, elf, frame, unwind[symbol])
         blob += body
     return dict(target_sha256=SHA, got='0x64df4a0', relative='0x635de30',
+                fall_sha256=digest((P/'fall.rs').read_bytes()),
                 maps_sha256=digest((P/'maps.rs').read_bytes()),
                 result_sha256=digest((P/'result.rs').read_bytes()),
                 abi_sha256=digest(ABI.read_bytes()), layout_sha256=digest((P/'layout.rs').read_bytes()),

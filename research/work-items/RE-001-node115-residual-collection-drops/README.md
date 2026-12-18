@@ -173,3 +173,50 @@ alloc/src/collections/btree/navigate.rs, line 600 column 48. The 16-unit
 probe's io::Error drop is 173 bytes against 209 at 0x3025e80. That existing
 registry attribution is used only to check the branch destination.
 A single linked build matching every dependency and unwind record remains open.
+
+## Result cleanup with unwinding element drops
+
+Two more empty-attribution rust-core extents from snapshot 3, compared
+against the same node #115 digest. Reference checkout 8ddf82bc5c.
+Use the reproduction commands above. The checker now also compiles fall.rs
+under the same profile and checks both new FDE programs and LSDAs.
+
+| ELF VA range | Direct call | Jump table | Element drop | LSDA | Raw equal | Outside relocations |
+| --- | --- | --- | --- | --- | ---: | ---: |
+| 0x30186b0–0x30187c4 | 0x2f73605 | 0x657ec8 | 0x3d83020 | 0x298d3c | 248/276 | 244/244 |
+| 0x3019210–0x301930d | 0x30db2b0 | 0x657f70 | 0x3d838a0 | 0x298e20 | 225/253 | 221/221 |
+
+The incoming calls are in the registered rmp-serde deserializer functions
+at 0x2f72ba0 and 0x30dab80. Both callees handle tag 9 by walking a vector.
+Normal and landing-pad paths call the same element drop, with advances of
+288 and 104 bytes respectively. Both release nonempty allocations through
+the sized-free slot. Each probe's two element relocations name one exact
+drop symbol. The seven error-table offsets, io::Error tail branch and
+sized-free slot are checked as above. The remaining fields select
+_Unwind_Resume at 0x63f0a50 (PLT jump through JUMP_SLOT 0x64ee178) and
+panic_in_cleanup (GOT 0x64df4c0, relative addend 0x1680cab).
+All 16 compiler relocation fields are four bytes wide with addend -4.
+
+For each object the two PC32 relocations in .rela.eh_frame identify the
+function and its exception table. Both 32-byte tables match in full.
+The 128-byte FDEs agree on length, range, augmentation length and every
+CFI byte. comparison.json retains both FDEs. The CIE pointer, function PC
+and LSDA pointer differ with placement. CIE and personality closure remain
+open. No unwind bytes count as code.
+
+Small models two hybrid maps at +8 and +40, each with a 96-byte row,
+consistent with RE-008-alt-vote-trackers. Its 159-byte drop has the same
+unlinked body hash as that packet's 0x3d838a0 candidate. The checker
+independently compares the helper and all seven destinations including
+two tree calls to 0x3932fd0 and landing-pad cleanup at 0x3d845d0. Large models two
+136-byte-row maps at +168 and +200, a 112-byte-row map at +232 and a
+vector of 272-byte entries at +128. The target's two index-map cleanups
+are outside the model. Large's drop measures 1,785 bytes against 776 at
+0x3d83020. The caller match establishes stride, cleanup protocol and
+branch destinations. It leaves original field types and helper identity
+open. Neither element drop gets registry credit here.
+
+The packet now covers 24/24 relocation-qualified FDEs with 3,187/3,594
+raw bytes equal, 3,138/3,138 outside relocation fields and zero whole
+raw matches. No acceptance gate changes. Next check the exact index-map
+layout at +56 against 0x3d90bd0 and the paired map drops in 0x3d83020.
