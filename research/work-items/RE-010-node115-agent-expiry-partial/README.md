@@ -86,3 +86,34 @@ their positions and checks the remaining 666 bytes against the same digest in bo
 References within that helper are outside this comparison. The full expiry caller must agree across
 the two builds. The original report and body retain their separate SHA-256 pins. Replaying the report
 uses the archived body hash only after the live call and every other caller byte pass.
+
+## RE-010 #3914 · Later cleanup and unwind placements
+
+On da57a06d23 the saved caller comparison failed even after the validated
+`swap_remove_full` call. Two checkout roots reproduced four more changed
+operands. The original report, body and comparison log remain intact.
+The [static replay](placement.log) includes both ordinary links and two
+auxiliary `--emit-relocs` links. These auxiliary callers differ in GOT
+placement from the ordinary links. All four agree with the archive at all
+784 bytes outside these five fields. The retained relocations have addend −4.
+
+| Rebuilt operand | Relocation | #115 operand and destination |
+| --- | --- | --- |
+| +0x1b7 | PLT32 | +0x1b7 to 0x3ed4360 |
+| +0x296 | GOTPCREL | +0x294 through 0x64df4a0 to 0x635de30 |
+| +0x2e9, +0x320 | GOTPCREL | same offsets through 0x64df4c0 to 0x1680cab |
+| +0x31a | PLT32 | +0x31a to 0x63f0a50, `_Unwind_Resume` through 0x64ee178 |
+
+The live check predicts the five signed displacements in both ELF files
+and compares all 804 bytes. The GOT slots must uniquely relocate to the
+named probe functions. The cleanup panic is 20 bytes. The 152-byte probe
+`_rjem_sdallocx` differs in extent from the 165-byte target helper.
+The unwind stub must resolve to the actual import via `JUMP_SLOT`.
+The earlier register swap still shifts the first GOT call by two bytes.
+The 152 identical and eight swapped instructions remain a partial result.
+No helper equivalence or registration is claimed.
+
+Run the existing offline build and then `python3 -B $p/link_controls.py work/expiry-log-build/release/hl_l1s_agerase_bin`
+from the repository root with `p` set to this packet. The controls mutate
+each displacement byte and corrupt the import, stub, function names and
+relative relocation. The binary is read as data only.
