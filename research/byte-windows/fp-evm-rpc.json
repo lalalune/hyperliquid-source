@@ -7041,6 +7041,60 @@
           "relocations"
         ]
       }
+    },
+    {
+      "id": "node115-i3922-task-consume-2a9aaa0",
+      "component": "evm-rpc",
+      "dependency": "vendored-crates",
+      "target": "node115",
+      "start": 44673696,
+      "end": 44673957,
+      "label": "eth_call task stage consumption (0x2a9aaa0)",
+      "target_body_sha256": "9979da6c71de921e5c0c7336460ac56323b1b29b42fceaac549c0c59c3c49e62",
+      "source": {
+        "path": "research/work-items/RE-011-i3922-task-consumption/consume.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "body_sha256": "c046efe760428a0921f14f7da45964df517d8bbc5e3236c8485d2158faf6f790"
+      },
+      "source_kind": "Rust task context model, unplaced ThinLTO object",
+      "boundary_basis": "Whole #115 FDE, LSDA, TLS and direct caller in check_tls.py",
+      "evidence": "research/work-items/RE-011-i3922-task-consumption/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-011-i3922-task-consumption/records.json",
+        "pointer": [
+          "records",
+          0,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-i3922-task-consume-2a965b0",
+      "component": "evm-rpc",
+      "dependency": "vendored-crates",
+      "target": "node115",
+      "start": 44656048,
+      "end": 44656309,
+      "label": "eth_estimateGas task stage consumption (0x2a965b0)",
+      "target_body_sha256": "83befb30291925b32a846fe1f94ac8891be156eada2144033217d09498645abf",
+      "source": {
+        "path": "research/work-items/RE-011-i3922-task-consumption/consume.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "body_sha256": "c046efe760428a0921f14f7da45964df517d8bbc5e3236c8485d2158faf6f790"
+      },
+      "source_kind": "Rust task context model, unplaced ThinLTO object",
+      "boundary_basis": "Whole #115 FDE, LSDA, TLS and direct caller in check_tls.py",
+      "evidence": "research/work-items/RE-011-i3922-task-consumption/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-011-i3922-task-consumption/records.json",
+        "pointer": [
+          "records",
+          1,
+          "relocations"
+        ]
+      }
     }
   ]
 }
