@@ -4,7 +4,9 @@ Linux x86-64 node #115, SHA-256
 `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`.
 Base 01dcb2d409. Can the complete ordered insertion below the
 [l1-shared primary approval](../RE-001-agent-approve-3be8990/) be rebuilt?
-Credit one rust-alloc dependency window across all callers.
+The existing RE-008-alt-pair-contexts registration owns 0x3900d60.
+This packet checks the agent caller and the full linked insertion path
+in the same ELF. It adds no registration or acceptance credit.
 
 ## Reproduction
 
@@ -32,8 +34,8 @@ overflow checks, opt-level 3, --emit-relocs, indexmap 2.10.0, hashbrown
 0.15.2 with inline-more and chrono 0.4.38. Both builds are locked and
 offline. The probe's allocator stand-ins remain outside this comparison.
 Use census.py --write to export the unmodified linked compiler body and
-census.json. register.py runs register_census_delta and moves only its new row to dep-rust-alloc-02
-on a base without this registration. Stage the packet before make catalogue.
+census.json.
+
 
 ## Observations
 
@@ -106,10 +108,3 @@ relocation symbol to choose one copy, with no credit for the other. The nested c
 hashes and the compiler offsets, types and addends for equal sizes.
 The helpers' own outgoing bindings, data and unwind are unverified
 here. These are diagnostics only, without additional registrations.
-
-Registration replay on b0ae0cd2ac encountered 119 vendored-crates
-entries in dep-rust-alloc-02. Applying shard_byte_windows to that shard
-alone would partition it into multiple files and fail the single-shard
-check. Keep register_census_delta for overlap, ID and digest checks.
-Place only the emitted row in the existing shard and leave all prior
-entries in place. No shared tooling changes.
