@@ -73,6 +73,20 @@ class ScheduledCancelStudy(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'FDE extent'):
             study.selected_functions(self.data, self.secs, self.table, changed)
 
+    def test_relative_relocations_requires_exact_data(self):
+        class FakeBytes(bytes):
+            pass
+        data = struct.pack('<QQq', 0x1000, 8, 0x2000)
+        secs = [{'name': '.rela.dyn', 'type': 4, 'offset': 0, 'size': len(data)}]
+        self.assertEqual(study.relative_relocations(data, secs),
+                         {0x1000: [(8, 0, 0x2000, 0)]})
+        for bad in (bytearray(data), FakeBytes(data), memoryview(data)):
+            with self.subTest(data=type(bad).__name__):
+                with self.assertRaises(ValueError):
+                    study.relative_relocations(bad, secs)
+        with self.assertRaises(ValueError):
+            study.relative_relocations(data, [dict(secs[0], size=25)])
+
     def test_window_and_transfer_negative_controls(self):
         for label, va, hx in study.WINDOWS:
             expected = bytes.fromhex(hx)
