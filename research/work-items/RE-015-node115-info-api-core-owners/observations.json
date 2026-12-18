@@ -1,0 +1,174 @@
+{
+ "target": {
+  "path": "artifacts/node/115/hl-node",
+  "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
+ },
+ "functions": [
+  {
+   "role": "subject",
+   "start": "0x2aeaef0",
+   "end": "0x2af0654",
+   "size": 22372,
+   "location_refs": 54,
+   "location_files": {
+    "node/src/node.rs": 15,
+    "/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/std/src/sync/once.rs": 13,
+    "info_server/src/abci_state_info_handler.rs": 9,
+    "node/src/hl_node.rs": 7,
+    "base/src/production.rs": 3,
+    "base/src/lu.rs": 2,
+    "base/src/file_mod_time_tracker.rs": 1,
+    "/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/std/src/thread/functions.rs": 1,
+    "/home/ubuntu/hl/code_Mainnet/z_vendor/chrono/src/datetime/mod.rs": 1,
+    "/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/string.rs": 1,
+    "/home/ubuntu/hl/code_Mainnet/z_vendor/chrono/src/naive/date/mod.rs": 1
+   },
+   "crates": {
+    "node": 22,
+    "sysroot": 15,
+    "info_server": 9,
+    "base": 6,
+    "z_vendor:chrono": 2
+   },
+   "direct_callers": [
+    {
+     "site": "0x2ae4627",
+     "fde": "0x2ae41e0",
+     "size": 11142,
+     "location_files": {
+      "l1/src/abci/state.rs": 2,
+      "node/src/hl_node.rs": 9,
+      "/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/std/src/sync/once.rs": 3
+     }
+    },
+    {
+     "site": "0x2ae548c",
+     "fde": "0x2ae41e0",
+     "size": 11142,
+     "location_files": {
+      "l1/src/abci/state.rs": 2,
+      "node/src/hl_node.rs": 9,
+      "/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/std/src/sync/once.rs": 3
+     }
+    }
+   ]
+  },
+  {
+   "role": "subject",
+   "start": "0x2cb6500",
+   "end": "0x2cbbbdf",
+   "size": 22239,
+   "location_refs": 56,
+   "location_files": {
+    "node/src/node.rs": 15,
+    "/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/std/src/sync/once.rs": 13,
+    "info_server/src/abci_state_info_handler.rs": 11,
+    "node/src/hl_node.rs": 7,
+    "base/src/production.rs": 3,
+    "base/src/lu.rs": 2,
+    "base/src/file_mod_time_tracker.rs": 1,
+    "/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/std/src/thread/functions.rs": 1,
+    "/home/ubuntu/hl/code_Mainnet/z_vendor/chrono/src/datetime/mod.rs": 1,
+    "/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/string.rs": 1,
+    "/home/ubuntu/hl/code_Mainnet/z_vendor/chrono/src/naive/date/mod.rs": 1
+   },
+   "crates": {
+    "node": 22,
+    "sysroot": 15,
+    "info_server": 11,
+    "base": 6,
+    "z_vendor:chrono": 2
+   },
+   "direct_callers": [
+    {
+     "site": "0x2cde6f4",
+     "fde": "0x2cde430",
+     "size": 10657,
+     "location_files": {
+      "l1/src/abci/state.rs": 2,
+      "node/src/hl_node.rs": 9,
+      "/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/std/src/sync/once.rs": 3
+     }
+    },
+    {
+     "site": "0x2cdf58b",
+     "fde": "0x2cde430",
+     "size": 10657,
+     "location_files": {
+      "l1/src/abci/state.rs": 2,
+      "node/src/hl_node.rs": 9,
+      "/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/std/src/sync/once.rs": 3
+     }
+    }
+   ]
+  },
+  {
+   "role": "subject",
+   "start": "0x2c7fd80",
+   "end": "0x2c80666",
+   "size": 2278,
+   "location_refs": 9,
+   "location_files": {
+    "l1/src/perp_meta.rs": 3,
+    "l1/src/qtys/impl_ntl.rs": 2,
+    "l1/src/dex_registry/clearinghouses.rs": 1,
+    "info_server/src/f_types/position.rs": 1,
+    "l1/src/clearinghouse/oracle/oracle.rs": 1,
+    "l1/src/qtys/mod.rs": 1
+   },
+   "crates": {
+    "l1": 8,
+    "info_server": 1
+   },
+   "direct_callers": [
+    {
+     "site": "0x2371089",
+     "fde": "0x2370ff0",
+     "size": 1262,
+     "location_files": {}
+    },
+    {
+     "site": "0x23712df",
+     "fde": "0x2370ff0",
+     "size": 1262,
+     "location_files": {}
+    }
+   ]
+  },
+  {
+   "role": "control",
+   "start": "0x2e3ed10",
+   "end": "0x2e414d3",
+   "size": 10179,
+   "location_refs": 15,
+   "location_files": {
+    "info_server/src/handle_request.rs": 6,
+    "info_server/src/user_ip.rs": 2,
+    "/home/ubuntu/hl/code_Mainnet/z_vendor/axum/src/handler/mod.rs": 2,
+    "info_server/src/router.rs": 2,
+    "info_server/src/handler.rs": 2,
+    "/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/std/src/sync/once.rs": 1
+   },
+   "crates": {
+    "info_server": 12,
+    "z_vendor:axum": 2,
+    "sysroot": 1
+   },
+   "direct_callers": []
+  },
+  {
+   "role": "control",
+   "start": "0x29738e0",
+   "end": "0x2977559",
+   "size": 15481,
+   "location_refs": 4,
+   "location_files": {
+    "info_server/src/abci_state_info_handler.rs": 4
+   },
+   "crates": {
+    "info_server": 4
+   },
+   "direct_callers": []
+  }
+ ]
+}
