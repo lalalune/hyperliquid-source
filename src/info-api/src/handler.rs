@@ -1078,35 +1078,39 @@ impl InfoApiServer {
     }
 
     fn format_perp_meta_json(&self) -> String {
-        let mut out = String::from(r#"{"universe":["#);
-        for (i, a) in self.snapshot.perp_universe.iter().enumerate() {
-            if i != 0 {
-                out.push(',');
-            }
-            let _ = write!(
-                out,
-                r#"{{"szDecimals":{},"name":{},"maxLeverage":{},"marginTableId":{}"#,
-                a.sz_decimals,
-                json_quote(&a.name),
-                a.max_leverage,
-                a.margin_table_id
-            );
-            // #115 0x2f187bb..0x2f18821 skips each false flag independently.
-            if a.only_isolated {
-                out.push_str(r#","onlyIsolated":true"#);
-            }
-            if a.is_delisted {
-                out.push_str(r#","isDelisted":true"#);
-            }
-            out.push('}');
+        perp_meta_json(
+            &self.snapshot.perp_universe,
+            self.snapshot.perp_collateral_token,
+        )
+    }
+}
+
+/// Serialize `meta` when its custom margin-table map is empty.
+pub fn perp_meta_json(universe: &[PerpMetaEntry], collateral_token: u64) -> String {
+    let mut out = String::from(r#"{"universe":["#);
+    for (i, a) in universe.iter().enumerate() {
+        if i != 0 {
+            out.push(',');
         }
         let _ = write!(
             out,
-            r#"],"collateralToken":{}}}"#,
-            self.snapshot.perp_collateral_token
+            r#"{{"szDecimals":{},"name":{},"maxLeverage":{},"marginTableId":{}"#,
+            a.sz_decimals,
+            json_quote(&a.name),
+            a.max_leverage,
+            a.margin_table_id
         );
-        out
+        // #115 0x2f187bb..0x2f18821 skips each false flag independently.
+        if a.only_isolated {
+            out.push_str(r#","onlyIsolated":true"#);
+        }
+        if a.is_delisted {
+            out.push_str(r#","isDelisted":true"#);
+        }
+        out.push('}');
     }
+    let _ = write!(out, r#"],"collateralToken":{}}}"#, collateral_token);
+    out
 }
 
 fn format_parse_error(body: &[u8], err: &RequestParseError) -> String {

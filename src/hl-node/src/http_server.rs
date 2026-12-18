@@ -25,6 +25,7 @@ use evm_rpc::{
     MethodRouter, PermitOutcome,
 };
 use global_constants::ChainName;
+use info_api::handler::{PerpMetaEntry, perp_meta_json};
 use info_api::node115_json_string_scanner::{Output as ScanOutput, scan as scan_json_string};
 use info_api::request::InfoRequestKind;
 use info_api::response::extended::{
@@ -521,6 +522,35 @@ fn handle_info_request(
                 Ok(json) => json,
                 Err(reason) => return unanswered(wire_name, &reason),
             }
+        }
+        // The local ledger has only Main/USDC markets and cannot represent a
+        // custom table description or the optional asset flags. The row builder
+        // at 0x2f18430 takes maxLeverage from the zero-bound tier, without the
+        // separate default-leverage clamp at 0x420adb0.
+        InfoRequest::Meta { dex }
+            if dex.is_empty()
+                && !eng.perps().markets.is_empty()
+                && eng.perps().margin_tables.is_empty()
+                && eng.perps().markets.iter().all(|market| {
+                    market.margin_table > 0
+                        && market.margin_table < BUILTIN_MARGIN_TABLE_ID_LIMIT
+                }) =>
+        {
+            let universe: Vec<_> = eng
+                .perps()
+                .markets
+                .iter()
+                .map(|market| PerpMetaEntry {
+                    name: market.name.clone(),
+                    sz_decimals: market.sz_decimals,
+                    max_leverage: market.margin_table as u8,
+                    margin_table_id: market.margin_table,
+                    only_isolated: false,
+                    is_delisted: false,
+                })
+                .collect();
+            // Main's collateral is USDC, token index zero in this engine.
+            perp_meta_json(&universe, 0)
         }
         // The local ledger can establish a configured main DEX only. Custom
         // tables lack the description consumed by 0x2f138f0.
