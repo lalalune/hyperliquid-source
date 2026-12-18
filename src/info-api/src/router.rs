@@ -236,13 +236,12 @@ impl InfoRequestRateLimiter {
             return 0;
         };
         if let Some(cutoff) = now_ms.checked_sub(self.window_ms) {
-            while let Some(&(ts, _)) = q.front() {
-                if ts <= cutoff {
-                    q.pop_front();
-                } else {
-                    break;
-                }
-            }
+            // Filter the whole queue, not just the front: `now_ms` is
+            // caller-supplied, so a clock step backwards records an
+            // older charge behind a newer one, and a front-only prune
+            // then breaks on the newer entry and keeps counting the
+            // expired charge behind it for the rest of the window.
+            q.retain(|&(ts, _)| ts > cutoff);
         }
         let used = q.iter().map(|&(_, w)| w).fold(0u64, u64::saturating_add);
         if q.is_empty() {
@@ -513,6 +512,23 @@ mod tests {
             .check_and_record(UserIp(ip), InfoRequestKind::Meta, 1_000, 0.0)
             .is_err());
         assert!(tight.entries.is_empty());
+    }
+
+    #[test]
+    fn expired_charge_behind_a_newer_one_is_pruned_after_a_clock_step_back() {
+        let mut limiter = InfoRequestRateLimiter::new(40, 60_000);
+        let ip: IpAddr = "203.0.113.7".parse().unwrap();
+        limiter
+            .check_and_record(UserIp(ip), InfoRequestKind::Meta, 100_000, 0.0)
+            .unwrap();
+        // Clock steps back: this older charge lands behind the newer one.
+        limiter
+            .check_and_record(UserIp(ip), InfoRequestKind::Meta, 0, 0.0)
+            .unwrap();
+        // At 100_001 the t=0 charge is outside the 60s window even
+        // though the queue front (t=100_000) is not.
+        assert_eq!(limiter.used_weight(ip, 100_001), 20);
+        assert_eq!(limiter.entries[&ip].len(), 1);
     }
 
     #[test]
