@@ -42,7 +42,7 @@ def analyse(node, path, *, rehash=False, range_caller=None):
     slots = {r["target"]: r["linked"] for f in prior["functions"] for r in f["fields"] if r["type"] == 9}
     caller, = [f for f in funcs if "8maintain17" in f.name]
     base = caller["st_value"]
-    size, site = (m.SIZE, 0x335) if range_caller is None else (1652, 0x315)
+    size, site = (m.SIZE, 0x335) if range_caller is None or prior["text_sha256"] == trees.SCHEDULE else (1652, 0x315)
     require(caller["st_size"] == size, "caller extent")
     ins, = [(o, y) for o, y, op in m.references(img.read(base, size), base)
             if op == "call" and "13insert_unique17" in syms.get_symbol(rels[base+o]["r_info_sym"]).name]

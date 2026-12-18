@@ -109,3 +109,44 @@ extension through rehash.analyse with allocator=True stopped at the
 0x34bd400 unwind comparison. No recursive insert, allocator, vtable or
 whole-ELF equivalence is claimed. Next isolate the CFI difference at
 0x34bd400 and the hash argument promotion at 0x3be81e5.
+
+## Follow-up · Resolving 0x34bd400 in this link
+
+Run on the same two directories as above.
+
+```sh
+python3 -B "$D/insertions.py" "$tmp" >"$tmp/trees.log"
+cmp "$D/trees.log" "$tmp/trees.log"
+```
+
+The initial comparison stopped because neither prior link's padding
+pattern fits this build. The original 16-unit link has four additional
+trailing DW_CFA_nop bytes in the predicate and fold. The six-unit link
+has them in the predicate and split. The schedule link has them in all
+three, 0x3da7d60, 0x3d3a760 and 0x34bd400. The tree verifier now checks
+this exact combination for the schedule .text SHA-256 in [trees.log](trees.log).
+The parent has its own verified 1,684-byte extent and the displacement
+of insert_unique is at +0x335. The earlier profiles retain their
+distinct extent, field and CFI requirements. [trees.json](trees.json)
+keeps the target and linked frames, field destinations and offsets in
+[trees.bin](trees.bin). This comparison requires the additional four
+zero bytes and does not trim arbitrary zero suffixes.
+
+The occupied and new row paths in this same link now include the
+1,030-byte insert_unique at 0x3ec7f10 → 0x37a00 (956 raw, 954 of
+954 outside 19 fields). Both drop calls still reach the same
+849-byte function. Its full identity in this configuration remains
+open. The 2,458-byte split at 0x34bd400 → 0x351f0 agrees at all
+2,298 positions outside 40 checked fields. Both 0x43bd550 copies
+at 0x32be0 and 0x3c580 are verified. Count that target once. The
+22 distinct insertion and reserve targets overlap the original 18
+at 0x3900d60 only, with the same linked address 0x3a9a0. The union
+of 39 helpers and loops gives 23,411 of 25,147 raw positions and
+23,375 of 23,375 outside 443 four-byte fields. The insert verifier
+changes each source byte, each target displacement and the extents
+on both sides. See the per-body rejection counts in trees.log.
+
+This is one compiled configuration. It excludes the unmatched parent
+and cursor bodies, and does not add coverage from the other builds.
+The next question is whether the hash can consume P+20 directly
+while preserving the three split bodies and both single-tree drains.
