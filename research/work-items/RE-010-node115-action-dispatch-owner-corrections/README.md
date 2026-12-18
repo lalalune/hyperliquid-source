@@ -1,6 +1,6 @@
 # RE-010: owner corrections for windows registered under action-dispatch
 
-- Component: `action-dispatch` (issue #3924); 17 windows (11,474 bytes) move to `action-wire` (#3912).
+- Component: `action-dispatch` (issue #3924); 17 windows (11,474 bytes) move to `action-wire` (#3912); 9 std generics (2,579 bytes) get a dependency tag.
 - Target: Linux x86-64 node #115, SHA-256 `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`.
 - Claim status: observation for the decoded tables and references; inference for the owner. No window is added or
   withdrawn, no match status changes, no gate changes. `total_function_windows` stays null.
@@ -59,8 +59,27 @@ dex-registry code, so `dex-registry` is the other candidate; `action-dispatch` h
 `vote_global PerpDex limit setter`; ids, bodies and evidence are unchanged. The unregistered 519-byte functions 0x28d9010,
 0x53a3370 and 0x53a43c0 in the same runs share the callers and are `action-wire` leads.
 
-Counts: `research/progress.json` for `action-dispatch` is now 29 raw-equal and 586 other relocation-qualified windows, from the
-regenerated `research/catalogue/byte-coverage.json` at this commit.
+Counts after this step: 29 raw-equal and 586 other relocation-qualified `action-dispatch` windows (see the third
+correction for the current numbers).
+
+## Third correction: std generics registered as first-party code
+
+Nine windows in `research/byte-windows/bridge-p01.json` were registered for `action-dispatch` without a dependency tag, although
+their own boundary basis reads "std generic compiled for a first-party key layout". They are now `foundation` with a dependency
+tag, as the other std monomorphs in the registry are (for example `BTreeMap::from_iter` in `fde-twins-foundation.json`):
+
+| Windows | Bytes | Dependency |
+| --- | ---: | --- |
+| `BTreeSet<16-byte enum key>::from_iter` at 0x5345600, 0x5346320, 0x5346940, 0x5346ee0, 0x5347370, 0x5347860, 0x5347ce0, 0x53482d0 | 8 x 244 | `rust-alloc` |
+| `insertion_sort_shift_left` for that key at 0x53e8770 | 627 | `rust-core` |
+
+Observations (`std_generics` in [records.json](records.json)): none of the nine addresses a first-party panic Location. Each
+`from_iter` body calls the registered `rust-alloc` monomorph at its address range (for example 0x51d15f0), the insertion sort
+0x53e8770 and one unregistered helper, the collect-sort-bulk-build shape of `BTreeSet::from_iter` in the Rust 1.95.0 sysroot.
+The insertion sort calls nothing. Ids, labels, bodies and evidence are unchanged; none of the nine was raw-equal.
+
+Counts after all three corrections: `research/progress.json` for `action-dispatch` is 29 raw-equal and 578 other
+relocation-qualified windows, from the regenerated catalogue at this commit.
 
 ## Open leads found on the way (not registered)
 
@@ -76,4 +95,4 @@ python3 -m unittest tests.test_action_dispatch_owner_corrections_115
 ```
 
 Needs Capstone 5 and NumPy. The script fails when a table, its names, its referencing functions or a window registered
-owner differ from [records.json](records.json), or when a setter caller, caller Location or neighbour changes.
+owner differ from [records.json](records.json), or when a setter caller, caller Location or neighbour, or a std generic callee changes.

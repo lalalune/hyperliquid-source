@@ -1,0 +1,10 @@
+{"control": "all 234 original candidates and current owners", "accepted": true, "failures": 0, "errors": 0}
+{"control": "missing current owner", "accepted": false, "failures": 1, "errors": 0}
+{"control": "overlapping current owner", "accepted": false, "failures": 1, "errors": 0}
+{"control": "wrong current target", "accepted": false, "failures": 1, "errors": 0}
+{"control": "wrong target body digest", "accepted": false, "failures": 1, "errors": 0}
+{"control": "wrong compiler offset", "accepted": false, "failures": 1, "errors": 0}
+{"control": "lost historical owner identity", "accepted": false, "failures": 0, "errors": 1}
+{"control": "changed original relocation record", "accepted": false, "failures": 1, "errors": 0}
+{"control": "changed target identity", "accepted": false, "failures": 1, "errors": 0}
+PASS: static-only; 234 per-function opcode controls also enforced; no gate claimed.

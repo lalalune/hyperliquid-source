@@ -12,11 +12,12 @@ ADDRESS = {"9from_iter": None, "16from_sorted_iter": (0x3595C90,), "25insertion_
            "_Unwind_Resume": (0x63F0A50,)}
 ADDRESS_SLOTS = {"_rjem_malloc": 0x6355830, "_rjem_sdallocx": 0x635DE30, "18handle_alloc_error": 0x141E251,
                  "14driftsort_main": 0x36FE7D0}
+DEPENDENCIES = {"from_iter": "rust-alloc", "insertion_sort": "rust-core"}
 FUNCTIONS = (
-    ("from_iter", "sets", "action-dispatch", f"BTreeSet<{KEY}>::from_iter: collect, sort, bulk build",
+    ("from_iter", "sets", "foundation", f"BTreeSet<{KEY}>::from_iter: collect, sort, bulk build",
      (0x5345600, 0x5346320, 0x5346940, 0x5346EE0, 0x5347370, 0x5347860, 0x5347CE0, 0x53482D0),
      {"_rjem_sdallocx": 0x635DE30, "14driftsort_main": 0x36EF540}, COLLECT),
-    ("insertion_sort", "sets", "action-dispatch",
+    ("insertion_sort", "sets", "foundation",
      f"insertion_sort_shift_left for {KEY} with offset 1 and the comparator folded in", (0x53E8770,), {}, {}),
     ("address_from_iter", "addrs", "node-runtime", "BTreeSet<[u8; 20]>::from_iter: collect, sort, bulk build",
      (0x451D490,), ADDRESS_SLOTS, ADDRESS | {"9from_iter": (0x3DCDED0,)}),

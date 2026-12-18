@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Zero-peeking relocation placement for node #115 `orderbook` uncovered `serialize-*` windows (Issue #3915).
+"""Relocation placement (values decoded from #115 sections) for node #115 `orderbook` uncovered `serialize-*` windows (Issue #3915).
 
 Strictly disjoint from `RE-006-i3915-orderbook-relocations-raw-equal` (excludes every window ID already covered by `RE-006-i3915-orderbook-relocations-raw-equal`).
 Uses purely independent ELF `.dynsym`/`.rela.dyn` `.got` inversions, `.rodata` jump-table &

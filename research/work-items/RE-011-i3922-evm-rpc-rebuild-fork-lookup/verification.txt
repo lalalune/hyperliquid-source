@@ -1,0 +1,23 @@
+Commands run from the assigned Boat Linux repository; no target execution.
+make doctor verify > work/w44-new/doctor-verify.log 2>&1
+  doctor passed: analysis_ready true, exact_rebuild_ready false.
+  verify_imports: Verified 39 imported files and all pinned source repositories.
+  verify_packets: Packet file digest mismatch: ../../../src/node115-base/src/l1_map.rs
+  make: *** [Makefile:14: verify] Error 1
+make reproduce > work/w44-new/reproduce.log 2>&1
+  Passed: pinned binary/signature/public key; node115 and visor inventories reproduced.
+python3 research/work-items/RE-011-i3922-evm-rpc-rebuild-fork-lookup/replay.py --write
+  Passed: 3 Rust tests; 4029 lookup cases; 4 expected caught panics.
+  Native 472 bytes / 126 instructions; compiler 435 bytes / 116 instructions.
+  Two compiler builds equal; extent mismatch retained.
+  15 semantic operand controls, 4 source-record integrity controls,
+  4 compiled behavioral mutants rejected.
+Exploratory unsupported compiler option (not used in replay):
+  rustc -Cllvm-args="..." with: Unknown command line argument '-cold-callsite-threshold=1000'.
+  Suggested by LLVM: '--hot-callsite-threshold=1000'. No further threshold experiments.
+Final make verify: same pre-existing l1_map.rs digest mismatch, exit 2.
+Sealed no-argument replay: PASS.
+Two isolated roots (work/w44-new/isolated-short and isolated-a-longer-independent-absolute-root): PASS.
+Both copied only this packet plus a symlink to authenticated #115; no source/history/registry dependency.
+Python compared copied .rs/.py SHA-256 before and after each replay independently: no path drift.
+Initial staged diff check found one blank EOF line in candidate.rs; removed before final checks.

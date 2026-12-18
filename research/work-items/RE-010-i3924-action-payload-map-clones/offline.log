@@ -1,0 +1,8 @@
+$ rustc +1.95.0 -Copt-level=3 -Coverflow-checks=yes --edition 2021 -Ccodegen-units=1 -Clto=thin -Awarnings --crate-type=bin --crate-name=pc --emit=obj -Csave-temps main.rs
+0x5153680 113 B  _ZN2pc18clone_map_and_word17h28eb23b17ab2f357E  non-relocation diffs 0  raw-equal 102/113  relocations 3
+0x5133470 157 B  _ZN2pc23clone_map_word_and_rest17h9a74ddd9b0b34792E  non-relocation diffs 0  raw-equal 146/157  relocations 3
+functions 2, bytes 270, raw-equal 248, non-relocation diffs 0
+$ python3 verify.py --build
+rebuild equals rebuilt.hex
+0x5153680 ok raw-equal 102/113
+0x5133470 ok raw-equal 146/157

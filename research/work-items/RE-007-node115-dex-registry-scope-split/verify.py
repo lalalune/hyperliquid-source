@@ -11,14 +11,16 @@ Each pinned closure row (RE-007-node115-dex-registry-scope-closure/scope.json, r
 verify.py            derive again and compare with split.json
 verify.py --write    replace split.json
 """
-import fnmatch, json, re, sys
+import fnmatch, importlib.util, json, re, sys
 from collections import defaultdict
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-sys.path.insert(0, str(HERE.parent / "RE-007-node115-dex-registry-scope-closure"))
+_spec = importlib.util.spec_from_file_location(
+    "dexreg_scope_closure", HERE.parent / "RE-007-node115-dex-registry-scope-closure/verify.py")
+SC = importlib.util.module_from_spec(_spec)
 _argv, sys.argv = sys.argv, ["verify.py"]
-import verify as SC  # noqa: E402
+_spec.loader.exec_module(SC)
 sys.argv = _argv
 L = SC.LEDGER
 ROOT = L.ROOT

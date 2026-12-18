@@ -1,0 +1,19 @@
+CALLER 0x2ed92e0 0x2ed93f5 call 0x2ed9302
+0x2ed92e0 push rbp
+0x2ed92e1 push r15
+0x2ed92e3 push r14
+0x2ed92e5 push rbx
+0x2ed92e6 sub rsp, 0x68
+0x2ed92ea mov rbx, rsi
+0x2ed92ed mov r14, rdi
+0x2ed92f0 mov bpl, 1
+0x2ed92f3 lea rdx, [rip - 0x28974c6]
+0x2ed92fa mov rdi, rsp
+0x2ed92fd mov ecx, 0xc
+0x2ed9302 call 0x2ef4190
+0x2ed9307 mov rcx, qword ptr [rsp]
+0x2ed930b mov rax, rcx
+0x2ed930e neg rax
+0x2ed9311 jno 0x2ed933e
+0x2ed9313 mov r15d, 0x10
+Scan complete: decoded E8 direct calls and R_X86_64_RELATIVE addends only; other indirect pointers unresolved.

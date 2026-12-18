@@ -1,0 +1,59 @@
+Traceback (most recent call last):
+  File "/home/user/jobs/2/research/work-items/RE-001-i11358-w14n11-node-artifact-sequence/replay.py", line 200, in <module>
+    if __name__=='__main__':main()
+                            ^^^^^^
+  File "/home/user/jobs/2/research/work-items/RE-001-i11358-w14n11-node-artifact-sequence/replay.py", line 153, in main
+    evidence,body=inspect((R/'artifacts/node/115/hl-node').read_bytes())
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/user/jobs/2/research/work-items/RE-001-i11358-w14n11-node-artifact-sequence/replay.py", line 62, in inspect
+    require(sum(i.size for i in ins)==len(body),'instruction boundary')
+  File "/home/user/jobs/2/research/work-items/RE-001-i11358-w14n11-node-artifact-sequence/replay.py", line 19, in require
+    if not ok:raise AssertionError(msg)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: instruction boundary
+Traceback (most recent call last):
+  File "/home/user/jobs/2/research/work-items/RE-001-i11358-w14n11-node-artifact-sequence/replay.py", line 200, in <module>
+    if __name__=='__main__':main()
+                            ^^^^^^
+  File "/home/user/jobs/2/research/work-items/RE-001-i11358-w14n11-node-artifact-sequence/replay.py", line 153, in main
+    evidence,body=inspect((R/'artifacts/node/115/hl-node').read_bytes())
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/user/jobs/2/research/work-items/RE-001-i11358-w14n11-node-artifact-sequence/replay.py", line 62, in inspect
+    require(sum(i.size for i in ins)==len(body),f'instruction boundary {a:x}..{b:x}')
+  File "/home/user/jobs/2/research/work-items/RE-001-i11358-w14n11-node-artifact-sequence/replay.py", line 19, in require
+    if not ok:raise AssertionError(msg)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: instruction boundary 57c39a5..57c39af
+
+running 5 tests
+test tests::transfer_and_partial_write ... ok
+test tests::errors_precede_excess_length ... ok
+test tests::float_payload_preserved ... ok
+test tests::full_width_rounding ... ok
+test tests::unwind_ownership ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+3057 static-contract/Rust comparisons; 11 source mutants rejected; 1012 fingerprint controls
+
+running 5 tests
+test tests::float_payload_preserved ... ok
+test tests::errors_precede_excess_length ... ok
+test tests::full_width_rounding ... ok
+test tests::transfer_and_partial_write ... ok
+test tests::unwind_ownership ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+5325 static-contract/Rust comparisons; 11 source mutants rejected; 1012 fingerprint controls
+
+running 5 tests
+test tests::errors_precede_excess_length ... ok
+test tests::full_width_rounding ... ok
+test tests::float_payload_preserved ... ok
+test tests::unwind_ownership ... ok
+test tests::transfer_and_partial_write ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+5325 static-contract/Rust comparisons; 11 source mutants rejected; 1012 fingerprint controls

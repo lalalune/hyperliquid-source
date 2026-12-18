@@ -1,0 +1,41 @@
+FIRST ISOLATED ROOT
+Target SHA-256: a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Static bodies, literals, direct calls and target-byte corruption control: PASS
+Add(string) call site: 0x5f3a3d8
+rustc 1.95.0 (59807616e 2026-04-14)
+g++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+GNU objdump (GNU Binutils for Ubuntu) 2.42
+Offline cases: 71667 output sha256: 5ff7c3c64ed00ce5ba075e685294e638d9bbb1697db8bb849888002bf3174e87
+Golden outcomes: [[1, 0, 1234605616436508552, 9833440827789222417], [1, 0, 1234605616436508552, 9833440827789222417], [2, 1, 0, 9833440827789222417], [0, 2, 0, 0], [2, 2, 300, 9833440827789222417], [0, 4, 0, 0], [1, 0, 1234605616436508552, 9833440827789222417], [2, 1, 0, 9833440827789222417], [0, 11, 0, 0], [0, 11, 18446744073709551615, 1], [0, 20, 9223372036854775808, 18446744073709551615]]
+Rejected compiled mutant: strict_tenth_byte differing cases: 258
+Rejected compiled mutant: no_first_field_commit differing cases: 33779
+Rejected compiled mutant: swap_fields differing cases: 54116
+Full-body comparison: {"ABI_equal_claim": false, "candidate_length": 251, "candidate_sha256": "c212c13a5174a5d249cca491ed78d746afa6458f80f4e0bfdc8ad3cb6324b2a8", "language": "Rust", "normalization": "none", "raw_equal": false, "target_length": 296}
+Rust fresh full body hex: 55415653488b56084883fa0a41ba0a0000004c0f42d24c8b0631c04d89c34531c96666666666662e0f1f8400000000004c39d00f84a10000004889c3450fb6334489f54183e67f8d0cc50000000029d949d3e648ffc049ffc34d09f14084ed78cf4839d30f837e0000004829c24901c04c8906488956084883fa0a41ba0a0000004c0f42d24c890f31c04d89c34531c94c39d0744c4889c3450fb6334489f54183e67f8d0cc50000000029d949d3e648ffc049ffc34d09f14084ed78d34839d373264829c24901c04c8906488956084c894f08b0025b415e5dc331c05b415e5dc3b0015b415e5dc3488d0d000000004889c74889d6ff1500000000
+Full-body comparison: {"ABI_equal_claim": false, "candidate_length": 296, "candidate_sha256": "2e8445af313e9f30a9e5c9cc585560e86fb8ce9b32bc662cc60e10fd0e0c3d2a", "language": "C++", "normalization": "none", "raw_equal": false, "target_length": 296}
+C++ fresh full body hex: f30f1efa415541544989fc554889f5534889d34883ec38488b3a4c8b6a084889f264488b042528000000488944242831c04901fd4c89eee8000000004885c00f84b30000004889c74889034c89e8488d55084829f84c89ee48894308e8000000004885c0744a4889034929c531c04c896b0841c704240000000066418944240449c744240800000000488b44242864482b0425280000000f85860000004883c4384c89e05b5d415c415dc30f1f44000048c744241800000000488d05000000004889442410488d05000000004889042448c74424080c0000004889e14531c94c8d44241031d2be020000004c89e7e800000000eb940f1f0048c744241800000000488d05000000004889442410488d05000000004889042448c744240817000000ebb6e800000000
+Fresh C++ relocation-normalized complete body: PASS; nonrelocation corruption: rejected
+Fresh C++ relocation records: [{"addend": -4, "kind": 4, "offset": 56, "symbol": "_ZN7rocksdb14GetVarint64PtrEPKcS1_Pm", "width": 4}, {"addend": -4, "kind": 4, "offset": 93, "symbol": "_ZN7rocksdb14GetVarint64PtrEPKcS1_Pm", "width": 4}, {"addend": -4, "kind": 2, "offset": 188, "symbol": ".LC0", "width": 4}, {"addend": -4, "kind": 2, "offset": 200, "symbol": ".LC2", "width": 4}, {"addend": -4, "kind": 4, "offset": 239, "symbol": "_ZN7rocksdb6StatusC1ENS0_4CodeENS0_7SubCodeERKNS_5SliceES5_NS0_8SeverityE", "width": 4}, {"addend": -4, "kind": 2, "offset": 260, "symbol": ".LC0", "width": 4}, {"addend": -4, "kind": 2, "offset": 272, "symbol": ".LC1", "width": 4}, {"addend": -4, "kind": 4, "offset": 292, "symbol": "__stack_chk_fail", "width": 4}]
+Fresh C++ varint helper complete raw bytes: PASS 75 c32273d5f9df036249fd3069ee201ecf732d8cd1846d9d48a97b927192d9356d
+All source-only offline checks: PASS; no target execution
+SECOND ISOLATED ROOT
+Target SHA-256: a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Static bodies, literals, direct calls and target-byte corruption control: PASS
+Add(string) call site: 0x5f3a3d8
+rustc 1.95.0 (59807616e 2026-04-14)
+g++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+GNU objdump (GNU Binutils for Ubuntu) 2.42
+Offline cases: 71667 output sha256: 5ff7c3c64ed00ce5ba075e685294e638d9bbb1697db8bb849888002bf3174e87
+Golden outcomes: [[1, 0, 1234605616436508552, 9833440827789222417], [1, 0, 1234605616436508552, 9833440827789222417], [2, 1, 0, 9833440827789222417], [0, 2, 0, 0], [2, 2, 300, 9833440827789222417], [0, 4, 0, 0], [1, 0, 1234605616436508552, 9833440827789222417], [2, 1, 0, 9833440827789222417], [0, 11, 0, 0], [0, 11, 18446744073709551615, 1], [0, 20, 9223372036854775808, 18446744073709551615]]
+Rejected compiled mutant: strict_tenth_byte differing cases: 258
+Rejected compiled mutant: no_first_field_commit differing cases: 33779
+Rejected compiled mutant: swap_fields differing cases: 54116
+Full-body comparison: {"ABI_equal_claim": false, "candidate_length": 251, "candidate_sha256": "c212c13a5174a5d249cca491ed78d746afa6458f80f4e0bfdc8ad3cb6324b2a8", "language": "Rust", "normalization": "none", "raw_equal": false, "target_length": 296}
+Rust fresh full body hex: 55415653488b56084883fa0a41ba0a0000004c0f42d24c8b0631c04d89c34531c96666666666662e0f1f8400000000004c39d00f84a10000004889c3450fb6334489f54183e67f8d0cc50000000029d949d3e648ffc049ffc34d09f14084ed78cf4839d30f837e0000004829c24901c04c8906488956084883fa0a41ba0a0000004c0f42d24c890f31c04d89c34531c94c39d0744c4889c3450fb6334489f54183e67f8d0cc50000000029d949d3e648ffc049ffc34d09f14084ed78d34839d373264829c24901c04c8906488956084c894f08b0025b415e5dc331c05b415e5dc3b0015b415e5dc3488d0d000000004889c74889d6ff1500000000
+Full-body comparison: {"ABI_equal_claim": false, "candidate_length": 296, "candidate_sha256": "2e8445af313e9f30a9e5c9cc585560e86fb8ce9b32bc662cc60e10fd0e0c3d2a", "language": "C++", "normalization": "none", "raw_equal": false, "target_length": 296}
+C++ fresh full body hex: f30f1efa415541544989fc554889f5534889d34883ec38488b3a4c8b6a084889f264488b042528000000488944242831c04901fd4c89eee8000000004885c00f84b30000004889c74889034c89e8488d55084829f84c89ee48894308e8000000004885c0744a4889034929c531c04c896b0841c704240000000066418944240449c744240800000000488b44242864482b0425280000000f85860000004883c4384c89e05b5d415c415dc30f1f44000048c744241800000000488d05000000004889442410488d05000000004889042448c74424080c0000004889e14531c94c8d44241031d2be020000004c89e7e800000000eb940f1f0048c744241800000000488d05000000004889442410488d05000000004889042448c744240817000000ebb6e800000000
+Fresh C++ relocation-normalized complete body: PASS; nonrelocation corruption: rejected
+Fresh C++ relocation records: [{"addend": -4, "kind": 4, "offset": 56, "symbol": "_ZN7rocksdb14GetVarint64PtrEPKcS1_Pm", "width": 4}, {"addend": -4, "kind": 4, "offset": 93, "symbol": "_ZN7rocksdb14GetVarint64PtrEPKcS1_Pm", "width": 4}, {"addend": -4, "kind": 2, "offset": 188, "symbol": ".LC0", "width": 4}, {"addend": -4, "kind": 2, "offset": 200, "symbol": ".LC2", "width": 4}, {"addend": -4, "kind": 4, "offset": 239, "symbol": "_ZN7rocksdb6StatusC1ENS0_4CodeENS0_7SubCodeERKNS_5SliceES5_NS0_8SeverityE", "width": 4}, {"addend": -4, "kind": 2, "offset": 260, "symbol": ".LC0", "width": 4}, {"addend": -4, "kind": 2, "offset": 272, "symbol": ".LC1", "width": 4}, {"addend": -4, "kind": 4, "offset": 292, "symbol": "__stack_chk_fail", "width": 4}]
+Fresh C++ varint helper complete raw bytes: PASS 75 c32273d5f9df036249fd3069ee201ecf732d8cd1846d9d48a97b927192d9356d
+All source-only offline checks: PASS; no target execution
+Python complete-output/path/source-hash comparison: PASS

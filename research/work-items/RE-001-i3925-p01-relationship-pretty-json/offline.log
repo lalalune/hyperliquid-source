@@ -1,0 +1,35 @@
+node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+$ bash rebuild.sh TARGET (empty CARGO_HOME, offline, locked; ends with packet.py --verify TARGET)
+rustc 1.95.0 (59807616e 2026-04-14)
+0
+    Finished `release` profile [optimized] target(s) in 30.39s
+verified 3 windows 1821 bytes 1638 raw-equal; 1629 one-bit changes rejected
+rebuild gives the same 3 bodies
+$ packet.py --write OBJDIR (census.json, bodies.bin)
+0x2868d80 607 raw 543 split 0 {'data equal': 1, 'function differs': 7, 'got external memcpy': 1, 'plt': 2, 'got function equal': 3, 'location /home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/ser.rs:N:N': 2}
+    0x64 _ZN88_$LT$serde_json..ser..Compound$LT$W$C$F$GT$$u20$as$u20$serde_core..ser..SerializeMap$GT$13serialize_key 0x26077c0 function differs (397 bytes here, 520 in target)
+    0xa7 _ZN10serde_core3ser10Serializer11collect_seq 0x2556d50 function differs (1132 bytes here, 1085 in target)
+    0x15e _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle 0x231e050 function differs (127 bytes here, 142 in target)
+    0x1b3 _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle 0x231e050 function differs (127 bytes here, 142 in target)
+    0x1f0 _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle 0x231e050 function differs (127 bytes here, 142 in target)
+    0x214 _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle 0x231e050 function differs (127 bytes here, 142 in target)
+    0x238 _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle 0x231e050 function differs (127 bytes here, 142 in target)
+0x444c4b0 607 raw 545 split 0 {'data equal': 1, 'function differs': 7, 'got external memcpy': 1, 'plt': 2, 'got function equal': 3, 'location /home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/ser.rs:N:N': 2}
+    0x64 _ZN88_$LT$serde_json..ser..Compound$LT$W$C$F$GT$$u20$as$u20$serde_core..ser..SerializeMap$GT$13serialize_key 0x4713ba0 function differs (397 bytes here, 520 in target)
+    0xa7 _ZN10serde_core3ser10Serializer11collect_seq 0x463bf30 function differs (1132 bytes here, 1085 in target)
+    0x15e _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle 0x43bd910 function differs (127 bytes here, 142 in target)
+    0x1b3 _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle 0x43bd910 function differs (127 bytes here, 142 in target)
+    0x1f0 _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle 0x43bd910 function differs (127 bytes here, 142 in target)
+    0x214 _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle 0x43bd910 function differs (127 bytes here, 142 in target)
+    0x238 _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle 0x43bd910 function differs (127 bytes here, 142 in target)
+0x4d63610 607 raw 550 split 0 {'data equal': 1, 'function differs': 7, 'got external memcpy': 1, 'plt': 2, 'got function equal': 3, 'location /home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/ser.rs:N:N': 2}
+    0x64 _ZN88_$LT$serde_json..ser..Compound$LT$W$C$F$GT$$u20$as$u20$serde_core..ser..SerializeMap$GT$13serialize_key 0x510d230 function differs (397 bytes here, 520 in target)
+    0xa7 _ZN10serde_core3ser10Serializer11collect_seq 0x5015930 function differs (1132 bytes here, 1085 in target)
+    0x15e _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle 0x5963a10 function differs (127 bytes here, 142 in target)
+    0x1b3 _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle 0x5963a10 function differs (127 bytes here, 142 in target)
+    0x1f0 _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle 0x5963a10 function differs (127 bytes here, 142 in target)
+    0x214 _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle 0x5963a10 function differs (127 bytes here, 142 in target)
+    0x238 _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle 0x5963a10 function differs (127 bytes here, 142 in target)
+windows 3 bytes 1821 raw-equal 1638
+$ packet.py --verify
+verified 3 windows 1821 bytes 1638 raw-equal; 1629 one-bit changes rejected

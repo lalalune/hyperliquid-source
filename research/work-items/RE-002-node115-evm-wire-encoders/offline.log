@@ -1,0 +1,22 @@
+== clean build from vendored sources, empty CARGO_HOME (result lines; cargo progress left out) ==
+$ CARGO_HOME=<empty dir> python3 -B research/work-items/RE-002-node115-evm-wire-encoders/rebuild.py --build <new dir> --write
+{"by_literals": 11, "bytes": 5807, "checked_operands": 67, "distinct_bodies": 4, "first-party bytes": 5486, "first-party functions": 8, "functions": 11, "raw_equal": 5031, "recorded_operands": 139, "vendored-crates bytes": 321, "vendored-crates functions": 3}
+rejected controls: {"changed code byte": true, "shorter extent": true, "other literal": true}
+registered functions, bytes: 11 5807
+$ python3 -B research/work-items/RE-002-node115-evm-wire-encoders/rebuild.py
+{"by_literals": 11, "bytes": 5807, "checked_operands": 67, "distinct_bodies": 4, "first-party bytes": 5486, "first-party functions": 8, "functions": 11, "raw_equal": 5031, "recorded_operands": 139, "vendored-crates bytes": 321, "vendored-crates functions": 3}
+rejected controls: {"changed code byte": true, "shorter extent": true, "other literal": true}
+exit 0
+$ python3 -B tests/test_node115_evm_wire_encoders.py -v
+test_records_replay_and_controls_are_rejected (__main__.EvmWireEncoders.test_records_replay_and_controls_are_rejected) ... ok
+test_the_lockfile_uses_vendored_sources_only (__main__.EvmWireEncoders.test_the_lockfile_uses_vendored_sources_only) ... ok
+test_windows_are_the_records (__main__.EvmWireEncoders.test_windows_are_the_records) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in Xs
+
+OK
+== 4 records were removed afterwards, because another packet had registered those functions first; the bodies were repacked ==
+$ python3 -B research/work-items/RE-002-node115-evm-wire-encoders/rebuild.py
+{"by_literals": 7, "bytes": 3631, "checked_operands": 42, "distinct_bodies": 4, "first-party bytes": 3417, "first-party functions": 5, "functions": 7, "raw_equal": 3125, "recorded_operands": 86, "vendored-crates bytes": 214, "vendored-crates functions": 2}
+rejected controls: {"changed code byte": true, "shorter extent": true, "other literal": true}

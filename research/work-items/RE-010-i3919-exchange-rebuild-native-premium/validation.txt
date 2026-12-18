@@ -1,0 +1,45 @@
+RE-010 #3919 native premium validation; static target inspection only.
+Base: 75ac873a2a21732445f18a81b10253ae1b1e398e
+Target SHA-256: a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+
+make doctor verify > work/w20/doctor-verify.log 2>&1
+Exit 2: doctor analysis_ready=true; artifact/import checks passed; baseline failure:
+Verified 39 imported files and all pinned source repositories.
+python3 tools/verify_packets.py
+verify_packets: Packet file digest mismatch: ../../../src/node115-base/src/l1_map.rs
+make: *** [Makefile:14: verify] Error 1
+
+First replay: rejected an incorrect assertion that the on-disk GOT word equals the premium address.
+Actual GOT word is zero; R_X86_64_RELATIVE addend is 0x44d9060.
+The replay now validates relocation type and addend; no checks disabled.
+
+python3 research/work-items/RE-010-i3919-exchange-rebuild-native-premium/replay.py --record
+Exit 0:
+{"candidate_bytes": 1018, "cases_each_O0_O3": 7688, "raw_equal": false, "semantic_mutants": {"cached-decimals": 21, "clamp-first": 2253, "clear-absence": 1623, "mode": 2040, "short-circuit": 528, "stale-key": 300}, "static_controls": 40, "target_bytes": 1188}
+
+python3 work/w20/isolated-a/packet/replay.py
+Exit 0:
+{"candidate_bytes": 1018, "cases_each_O0_O3": 7688, "raw_equal": false, "semantic_mutants": {"cached-decimals": 21, "clamp-first": 2253, "clear-absence": 1623, "mode": 2040, "short-circuit": 528, "stale-key": 300}, "static_controls": 40, "target_bytes": 1188}
+
+python3 work/w20/isolated-longer-absolute-path-b/packet/replay.py
+Exit 0:
+{"candidate_bytes": 1018, "cases_each_O0_O3": 7688, "raw_equal": false, "semantic_mutants": {"cached-decimals": 21, "clamp-first": 2253, "clear-absence": 1623, "mode": 2040, "short-circuit": 528, "stale-key": 300}, "static_controls": 40, "target_bytes": 1188}
+
+Both isolated roots contain only this packet plus the target ELF (and transient work).
+All source/evidence files compare byte-identically between the final packet and both copies.
+validation.txt is added afterward; the manifest is refreshed and checked independently.
+
+make reproduce > work/w20/reproduce.log 2>&1
+Exit 0:
+Pinned upstream binary, signature and public key match.
+Reproduced hl-node-115 inventory.
+Reproduced hl-visor inventory.
+
+make doctor verify > work/w20/final-doctor-verify.log 2>&1
+Exit 2 (same untouched baseline failure):
+python3 tools/verify_imports.py
+Verified 39 imported files and all pinned source repositories.
+python3 tools/verify_packets.py
+verify_packets: Packet file digest mismatch: ../../../src/node115-base/src/l1_map.rs
+make: *** [Makefile:14: verify] Error 1
+Full suite/catalogue deferred to coordinator as assigned. No gate or registry changes.

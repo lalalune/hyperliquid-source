@@ -1,0 +1,353 @@
+{
+  "artifact_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "target": {
+    "start": "0x3d9a120",
+    "end": "0x3d9a219",
+    "file_offset": "0x3d99120",
+    "hex": "488b47104883f8027234488b4f08488d5170be010000004829c641b8020000004c8b4ab84c3b4a9074154883c2284e8d0c0649ffc149ffc04983f90275e2c30f1042980f104aa80f1052c00f105ad00f1142c00f1152980f114ad00f115aa8498d70ff4c29c07732e9870000000f1f004c8d4ae04d8b51204d895020410f1001410f104910410f114810410f110048ffc64883c22848ffc8745a4c8d0cb64e8d04c94c8b52e04e3b54c9d875c34c8b4ae84d8b50e04c8952e84d8948e04c8b4af04d8b50e84c8952f04d8948e84c8b4af84d8b50f04c8952f84d8948f04c8b0a4d8b50f84c89124d8948f84883c22848ffc875a648897710c3",
+    "sha256": "316d8bb2377690520c323d2467e87004cac8ed1e39705be6fcef66b10dd9d06c",
+    "fde_offset": 1817712
+  },
+  "caller": {
+    "start": "0x3cc5bd0",
+    "end": "0x3cc5cf6",
+    "edges": [
+      {
+        "va": "0x3cc5bfe",
+        "hex": "e81d450d00",
+        "destination": "0x3d9a120"
+      }
+    ]
+  },
+  "flags": [
+    "--crate-type=lib",
+    "--edition=2021",
+    "--emit=obj",
+    "-C",
+    "opt-level=3",
+    "-C",
+    "overflow-checks=yes",
+    "-C",
+    "codegen-units=1",
+    "-C",
+    "panic=unwind",
+    "-C",
+    "target-cpu=x86-64",
+    "-C",
+    "target-feature=-avx"
+  ],
+  "layout_flags": [
+    "-C",
+    "llvm-args=-vectorize-slp=false -enable-ext-tsp-block-placement"
+  ],
+  "builds": {
+    "default": {
+      "length": 221,
+      "hex": "488b47104883f8027234488b4f08488d5168be010000004829c641b8020000004c8b4ac04c3b4a9874154883c2284e8d0c0649ffc149ffc04983f90275e2c30f1042a00f104ab00f1052c80f105ad80f1142c80f1152a00f114ad80f115ab0498d70ff4c29c07733eb6e660f1f4400000f1042f0410f1048e00f114af0410f1140e00f1002410f1048f00f110a410f1140f04883c22848ffc8743d4c8d0cb64e8d04c94c8b52e84e3b54c9d874c24c8d4ae84d8b51204d895020410f1001410f104910410f114810410f110048ffc64883c22848ffc875c348897710c3",
+      "sha256": "6e140d20afa5da68cbfa0adcad1f3e81a0645cd93a84010419d522bc5d6a6b7a",
+      "raw_equal_bytes": null,
+      "full_raw_equal": false,
+      "relocations": [],
+      "two_builds_equal": true
+    },
+    "no_slp": {
+      "length": 249,
+      "hex": "488b47104883f8027234488b4f08488d5170be010000004829c641b8020000004c8b4ab84c3b4a9074154883c2284e8d0c0649ffc149ffc04983f90275e2c30f1042980f104aa80f1052c00f105ad00f1142c00f1152980f114ad00f115aa8498d70ff4c29c0774fe9870000000f1f004c8b4ae84d8b50e04c8952e84d8948e04c8b4af04d8b50e84c8952f04d8948e84c8b4af84d8b50f04c8952f84d8948f04c8b0a4d8b50f84c89124d8948f84883c22848ffc8743d4c8d0cb64e8d04c94c8b52e04e3b54c9d874a64c8d4ae04d8b51204d895020410f1001410f104910410f114810410f110048ffc64883c22848ffc875c348897710c3",
+      "sha256": "781db2f761054665f9a7cd4a17c36283b65329daff9a5134e77cadb3c8857f0a",
+      "raw_equal_bytes": 130,
+      "full_raw_equal": false,
+      "relocations": [],
+      "two_builds_equal": true
+    },
+    "layout": {
+      "length": 249,
+      "hex": "488b47104883f8027234488b4f08488d5170be010000004829c641b8020000004c8b4ab84c3b4a9074154883c2284e8d0c0649ffc149ffc04983f90275e2c30f1042980f104aa80f1052c00f105ad00f1142c00f1152980f114ad00f115aa8498d70ff4c29c0773248897710c30f1f004c8d4ae04d8b51204d895020410f1001410f104910410f114810410f110048ffc64883c22848ffc874ce4c8d0cb64e8d04c94c8b52e04e3b54c9d875c34c8b4ae84d8b50e04c8952e84d8948e04c8b4af04d8b50e84c8952f04d8948e84c8b4af84d8b50f04c8952f84d8948f04c8b0a4d8b50f84c89124d8948f84883c22848ffc875a6e96fffffff",
+      "sha256": "93a2b71bfb5f41df0eade6511ee9bed485f8f9a22f9f4e61400098affc25b256",
+      "raw_equal_bytes": 238,
+      "full_raw_equal": false,
+      "relocations": [],
+      "two_builds_equal": true
+    }
+  },
+  "cfg": {
+    "instruction_bijection": [
+      [
+        0,
+        0
+      ],
+      [
+        4,
+        4
+      ],
+      [
+        8,
+        8
+      ],
+      [
+        10,
+        10
+      ],
+      [
+        14,
+        14
+      ],
+      [
+        18,
+        18
+      ],
+      [
+        23,
+        23
+      ],
+      [
+        26,
+        26
+      ],
+      [
+        32,
+        32
+      ],
+      [
+        36,
+        36
+      ],
+      [
+        40,
+        40
+      ],
+      [
+        42,
+        42
+      ],
+      [
+        46,
+        46
+      ],
+      [
+        50,
+        50
+      ],
+      [
+        53,
+        53
+      ],
+      [
+        56,
+        56
+      ],
+      [
+        60,
+        60
+      ],
+      [
+        62,
+        62
+      ],
+      [
+        63,
+        63
+      ],
+      [
+        67,
+        67
+      ],
+      [
+        71,
+        71
+      ],
+      [
+        75,
+        75
+      ],
+      [
+        79,
+        79
+      ],
+      [
+        83,
+        83
+      ],
+      [
+        87,
+        87
+      ],
+      [
+        91,
+        91
+      ],
+      [
+        95,
+        95
+      ],
+      [
+        99,
+        99
+      ],
+      [
+        102,
+        102
+      ],
+      [
+        112,
+        112
+      ],
+      [
+        116,
+        116
+      ],
+      [
+        120,
+        120
+      ],
+      [
+        124,
+        124
+      ],
+      [
+        128,
+        128
+      ],
+      [
+        133,
+        133
+      ],
+      [
+        138,
+        138
+      ],
+      [
+        142,
+        142
+      ],
+      [
+        145,
+        145
+      ],
+      [
+        149,
+        149
+      ],
+      [
+        152,
+        152
+      ],
+      [
+        154,
+        154
+      ],
+      [
+        158,
+        158
+      ],
+      [
+        162,
+        162
+      ],
+      [
+        166,
+        166
+      ],
+      [
+        171,
+        171
+      ],
+      [
+        173,
+        173
+      ],
+      [
+        177,
+        177
+      ],
+      [
+        181,
+        181
+      ],
+      [
+        185,
+        185
+      ],
+      [
+        189,
+        189
+      ],
+      [
+        193,
+        193
+      ],
+      [
+        197,
+        197
+      ],
+      [
+        201,
+        201
+      ],
+      [
+        205,
+        205
+      ],
+      [
+        209,
+        209
+      ],
+      [
+        213,
+        213
+      ],
+      [
+        217,
+        217
+      ],
+      [
+        221,
+        221
+      ],
+      [
+        224,
+        224
+      ],
+      [
+        228,
+        228
+      ],
+      [
+        231,
+        231
+      ],
+      [
+        235,
+        235
+      ],
+      [
+        239,
+        239
+      ],
+      [
+        242,
+        242
+      ],
+      [
+        244,
+        104
+      ],
+      [
+        248,
+        108
+      ]
+    ],
+    "padding_offsets": [
+      109
+    ],
+    "transparent_jump_count_each": 1
+  },
+  "cfg_controls_rejected": 69,
+  "semantic_mutants_rejected": [
+    "keep_first",
+    "wrong_equality",
+    "partial_payload"
+  ],
+  "tools": {
+    "rustc": "rustc 1.95.0 (59807616e 2026-04-14)\nbinary: rustc\ncommit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860\ncommit-date: 2026-04-14\nhost: x86_64-unknown-linux-gnu\nrelease: 1.95.0\nLLVM version: 22.1.2\n"
+  }
+}
