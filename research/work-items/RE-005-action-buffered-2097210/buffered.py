@@ -24,7 +24,7 @@ SELECT = {
 }
 
 
-def extract(root, mode, im, *, cleanup=False):
+def extract(root, mode, im, *, cleanup=False, selection=SELECT, trace=False):
     """Resolve section-local references by section and offset, including aliases."""
     objects = {}
     definitions = {}
@@ -50,8 +50,15 @@ def extract(root, mode, im, *, cleanup=False):
                 global_defs.setdefault(obj.symbol(sym),[]).append((obj,i,o))
     require(len(objects)==16 and sorted(t[0] for t in todo)==sorted(ROOTS[mode]),'build roots')
     todo.sort(key=lambda item:item[0])
+    if trace and mode=='rmp':
+        variant, = [key for key,(names,n) in definitions.items() if n==132 and
+                    any('unknown_variant' in name and demangle(name)==
+                        '<rmp_serde::decode::Error as serde_core::de::Error>::unknown_variant'
+                        for name in names)]
+        todo.append((0x17fbba0,*variant))
     index = {entry:no for no,entry in enumerate(todo)}
     rows = []
+    ids = {}
     for h,obj,i,o in todo:
         names,n = definitions[obj,i,o]
         code,mask = obj.body(i,o,n)
@@ -62,6 +69,35 @@ def extract(root, mode, im, *, cleanup=False):
                              symbols=sorted(demangle(name).split('.llvm.')[0] for name in names))
         if cleanup and h==0x21db4e0:
             row['imports'] = [obj.symbol(s) for t,k,s,ad in rel]
+        if trace:
+            row['definition'] = ids.setdefault((obj,i,o),len(ids))
+            row['unit'] = list(objects).index(obj)
+            row['section'] = i
+            row['imports'] = {}
+            for t,k,s,a in rel:
+                if (k==9 or (k==4 and im.operand(h,t) not in selection) or
+                        (k==2 and h in (0x17fbab0,0x17fbb40,0x17fbba0) and not obj.syms[s][2])):
+                    name = obj.symbol(s)
+                    require(name and a==-4,'import reference')
+                    row['imports'][t] = demangle(name).split('.llvm.')[0] if name.startswith('_R') else name
+            if h in (0x21d8eb0,0x230ce30):
+                k,s,a = obj.relocations(i)[o+26]
+                _,_,j,v,_ = obj.syms[s]
+                require(k==2 and v+a+4==0 and len(obj.section(j))==84,'drop table')
+                table = obj.relocations(j)
+                require(sorted(table)==list(range(0,84,4)),'table extent')
+                row['dispatch'] = []
+                for at,(k,s,a) in sorted(table.items()):
+                    _,_,j,v,_ = obj.syms[s]
+                    require(k==2 and j==i,'branch section')
+                    row['dispatch'].append(v+a-at-o)
+            if h in (0x17fbab0,0x17fbb40,0x17fbba0):
+                row['formats'] = {}
+                for t,k,s,a in rel:
+                    _,_,j,v,z = obj.syms[s]
+                    if k==2 and j:
+                        require(a==-4 and z>0,'format')
+                        row['formats'][t] = obj.section(j)[v:v+z].hex()
         rows.append(row)
         print(mode,hex(h),n,digest(code),row['symbols'][0])
         if len(im.body(h))!=n:
@@ -73,7 +109,7 @@ def extract(root, mode, im, *, cleanup=False):
         row.update(fde_offset=start,cie_offset=back,cie=cie.hex(),fde=obj.section(sh)[start:end].hex(),
                    personality=fr['personality'],lsda=fr['lsda'].hex() if fr['lsda'] else None)
         for t,k,s,ad in rel:
-            if k!=4 or ad!=-4 or im.operand(h,t) not in SELECT:
+            if k!=4 or ad!=-4 or im.operand(h,t) not in selection:
                 continue
             a = im.operand(h,t)
             require(code[t-1] in (0xe8,0xe9),'not direct')
