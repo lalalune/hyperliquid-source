@@ -294,3 +294,38 @@ def test_native_width_exactness():
                     _producer(length=(1 << 64) + 42),
                     lambda h: 9, _consumer(0x101), events)
     assert result == 1
+
+
+def test_producer_pair_events_and_box_shapes():
+    # A dict/bytes producer return is not the (heap, length)
+    # pair; a non-list event sink is refused before the
+    # producer runs; a dict box does not alias the dereference.
+    for produced in ({0: "x", 42: "y"}, b"\x00*"):
+        events = []
+        try:
+            insert(_holder([0x111]), lambda node: produced,
+                   lambda h: 9, _consumer(1), events)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("producer shape not refused")
+        assert events == [("producer", 0)]
+    ran = []
+    try:
+        insert(_holder([0x111]),
+               lambda node: ran.append(1) or ("tok", 42),
+               lambda h: 9, _consumer(1), ())
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("tuple events not refused")
+    assert ran == []
+    events = []
+    try:
+        wrapper({0: [_holder([0x111])]}, _producer(),
+                lambda h: 9, _consumer(1), events)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("dict box not refused")
+    assert events == []
