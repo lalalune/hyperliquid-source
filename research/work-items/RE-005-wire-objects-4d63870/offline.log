@@ -1,0 +1,11 @@
+python3 -B research/work-items/RE-005-wire-objects-4d63870/compare.py
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 compiler windows 58 raw-equal 0, relocation-qualified 58
+original 47 extent 42182 raw 41200 fixed 41142 fields 260
+extracted 11 extent 14188 raw 13426 fixed 13320 fields 217
+all 58 extent 56370 raw 54626 fixed 54462 fields 477
+python3 -B -m unittest tests.test_alt_serde_visitor_links_115 tests.test_node115_alt_vote_ordering tests.test_action_wire_i3912_peer_relocations_115
+.............
+----------------------------------------------------------------------
+Ran 13 tests in 16.484s
+
+OK

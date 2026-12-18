@@ -1,0 +1,29 @@
+python3 -B "$d/census.py" --builds work/set10a work/set10b
+Node 115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Two clean builds agree on code, fields, children and frame.
+0x510d230 same-build size, target size, qualified 522 520 False
+0x4dfe400 same-build size, target size, qualified 322 322 True
+0x50a3510 same-build size, target size, qualified 552 552 True
+0x50bc7c0 same-build size, target size, qualified 1060 1060 True
+0x5115180 same-build size, target size, qualified 1305 1305 True
+0x5115a20 same-build size, target size, qualified 348 330 False
+0x5963a10 same-build size, target size, qualified 127 142 False
+0x50bf960 0x50bfdc6 object 1022 placed 1126 fields 30
+Inbound calls 0x5037bc1
+Stable 00/ff. CIE and CFI agree, no LSDA. Rejected 30 wrong destinations, endpoints and +/-1 lengths.
+python3 -B "$d/census.py"
+Node 115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+0x510d230 same-build size, target size, qualified 522 520 False
+0x4dfe400 same-build size, target size, qualified 322 322 True
+0x50a3510 same-build size, target size, qualified 552 552 True
+0x50bc7c0 same-build size, target size, qualified 1060 1060 True
+0x5115180 same-build size, target size, qualified 1305 1305 True
+0x5115a20 same-build size, target size, qualified 348 330 False
+0x5963a10 same-build size, target size, qualified 127 142 False
+0x50bf960 0x50bfdc6 object 1022 placed 1126 fields 30
+Inbound calls 0x5037bc1
+Stable 00/ff. CIE and CFI agree, no LSDA. Rejected 30 wrong destinations, endpoints and +/-1 lengths.
+python3 -B "$d/control.py" work/set10neg
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 control extent 1126 object differences [590, 591, 592, 593, 594, 595, 596, 597, 598]
+positive 4c8b742410488d7b30
+control  488d7b304c8b742410
