@@ -265,9 +265,11 @@
     },
     {
       "field": "profile.frame_pointers",
-      "status": "unresolved",
-      "value": null,
-      "would_resolve": "a prologue survey over FDE-bounded functions, kept separate from the CFA census in the CFA frame-policy packet"
+      "status": "inferred",
+      "value": "no",
+      "reasoning": "RE-002-node115-frame-pointer-control builds a standalone Rust 1.95.0 Error::cause probe twice per setting. The no build matches all 17 non-relocation bytes at 0x14c5850..0x14c5865 with one bounded PC32 field; yes adds an RBP prologue/epilogue and produces 26 bytes rather than the authenticated 21-byte FDE extent.",
+      "evidence": "research/work-items/RE-002-node115-frame-pointer-control/records.json",
+      "would_resolve": "original build records or matched rebuilds covering every Rust crate invocation and per-crate override"
     },
     {
       "field": "profile.overflow_checks",
@@ -291,7 +293,6 @@
       "RUSTFLAGS",
       "target-cpu features",
       "overflow-checks",
-      "frame pointers",
       "Cargo.lock and the vendored crate versions",
       "the C and C++ object flag set"
     ],
