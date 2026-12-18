@@ -1,0 +1,170 @@
+"""Check both filtered constructors, direct branch cleanups and unwind dispatch."""
+import csv
+import hashlib
+import json
+from pathlib import Path
+import runpy
+import struct
+import sys
+import tempfile
+
+import capstone
+
+
+sys.path.insert(0, "tools")
+from byte_progress import compare, load_registry
+from elf_index import sections
+
+
+here = Path(__file__).resolve().parent.relative_to(Path.cwd())
+import subprocess
+extract = runpy.run_path(str(here.parent / "RE-001-node115-upper-l1map-drop-variants" / "build.py"))["obj_functions"]
+shard = Path("research/byte-windows/abci-filtered-iter-drop.json")
+index = Path("research/byte-windows.json")
+evidence = here / "records.json"
+archive = here / "bodies.bin"
+decoder = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_64)
+decoder.detail = True
+
+
+def check(ok, detail):
+    if not ok:
+        raise ValueError(detail)
+
+
+def sha(data):
+    return hashlib.sha256(data).hexdigest()
+
+
+def encode(value):
+    return (json.dumps(value, ensure_ascii=False, separators=(",", ":")) + "\n").encode()
+
+
+def slots(body, s, rel):
+    return [s + r["offset"] + 4 + struct.unpack_from("<i", body, r["offset"])[0] for r in rel]
+
+
+check(sys.argv[1:] in ([], ["--emit"]), "expected optional --emit")
+emit = bool(sys.argv[1:])
+elf = Path("artifacts/node/115/hl-node").read_bytes()
+fde = Path("work/index/node-115-fde.tsv").read_bytes()
+check(sha(elf) == "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301", "node")
+check(sha(fde) == "bb2dc2ed0f9871d854460d4ea04b8b9c8a7512b91e5b5dd5ee319f20ef566447", "index")
+ends = {int(r["start_va"], 16): int(r["end_va"], 16)
+        for r in csv.DictReader(fde.decode().splitlines(), delimiter="\t") if r["section"] == ".text"}
+sec = {s["name"]: s for s in sections(elf)}
+shift = sec[".text"]["offset"] - sec[".text"]["address"]
+
+
+def data(s):
+    return elf[s+shift:ends[s]+shift]
+
+
+def branches(body):
+    return [(i.address, i.mnemonic, i.operands[0].imm) for i in decoder.disasm(body, 0)
+            if i.mnemonic.startswith("j") and i.mnemonic != "jmp"]
+
+
+windows = [w for w in load_registry(".")["windows"] if w["target"] == "node115"]
+records, selected = [], []
+archive_data = bytearray()
+
+
+def register(s, name, key, expected, context):
+    body, rel = funcs[name]
+    dst = data(s)
+    ident = f"node115-filtered-iter-drop-{s:x}"
+    check(not any(w["start"] < ends[s] and s < w["end"] and w["id"] != ident for w in windows), hex(s))
+    check(all(r["width"] == 4 and r["addend"] == -4 and body[r["offset"]:r["offset"]+4] == bytes(4)
+              for r in rel), rel)
+    check(slots(dst, s, rel) == expected, key)
+    result = compare(body, dst, rel)
+    check(result["relocation_qualified"] and branches(body) == branches(dst), key)
+    for pos in range(len(dst)):
+        bad = bytearray(dst)
+        bad[pos] ^= 1
+        masked = any(r["offset"] <= pos < r["offset"]+4 for r in rel)
+        check(compare(body, bad, rel)["relocation_qualified"] == masked, pos)
+        check(not masked or slots(bad, s, rel) != expected, pos)
+    offset = len(archive_data)
+    archive_data.extend(body)
+    records.append(dict(start=s, end=ends[s], source_offset=offset, symbol=name, relocations=rel,
+                        key=key, comparison=result, edges=expected, context=context, branches=branches(dst),
+                        source_body_sha256=sha(body), target_body_sha256=sha(dst)))
+    selected.append(dict(id=ident, target="node115", component="abci", dependency="rust-alloc",
+                         label=f"filtered iterator cleanup model, original type unknown ({name})",
+                         source_kind="rustc 1.95.0 ThinLTO unplaced compiler section",
+                         start=s, end=ends[s], target_body_sha256=sha(dst), evidence=str(evidence),
+                         boundary_basis="Complete FDE and compiler function, checked callee and destinations",
+                         source=dict(path=str(archive), encoding="binary", offset=offset,
+                                     length=len(body), body_sha256=sha(body)),
+                         relocations=dict(path=str(evidence), pointer=["records", len(records)-1, "relocations"])))
+
+
+slot = 0x64df4a0
+rela = sec[".rela.dyn"]
+relative = {addr: target for addr, kind, target in struct.iter_unpack(
+    "<QQq", elf[rela["offset"]:rela["offset"]+rela["size"]]) if kind == 8}
+check(relative[slot] == 0x635de30, "allocator")
+def build(source):
+    with tempfile.TemporaryDirectory() as tmp:
+        path = Path(tmp)
+        (path / "probe.rs").write_text(source)
+        subprocess.run(["rustc", "+1.95.0", "--target", "x86_64-unknown-linux-gnu", "--edition=2021",
+                        "--crate-type", "staticlib", "--emit=obj", "-Copt-level=3", "-Coverflow-checks=true",
+                        "-Clto=thin", "-Ccodegen-units=8", "-Cllvm-args=-inline-threshold=250", "-Csave-temps", "probe.rs"], check=True, cwd=tmp)
+        objs = path.glob("probe.probe.*.rcgu.o")
+        return {n:v for obj in objs for n,v in extract(obj, "first|IntoIter|Row|Vec|tree|BTreeMap").items()}
+
+
+source = (here / "probe.rs").read_text()
+funcs = build(source)
+s,queue,tree,step = 0x50eefb0,0x585ba80,0x5255d70,0x51db5b0
+body,r = funcs["first"]
+check([x["offset"] for x in r]==[21,57,67,107,115] and
+      [x["kind"] for x in r]==[4,9,4,9,4],r)
+check(r[1]["symbol"]==r[3]["symbol"]=="_rjem_sdallocx" and r[4]["symbol"]=="_Unwind_Resume",r)
+ring_name,tree_name = (r[i]["symbol"].removeprefix(".text.") for i in (0,2))
+ring,q = funcs[ring_name]
+walk,t = funcs[tree_name]
+check(compare(ring,data(queue),q)["relocation_qualified"] and slots(data(queue),queue,q)==[slot,slot],q)
+check([x["offset"] for x in t]==[24,40,55] and [x["kind"] for x in t]==[4,9,4]
+      and t[1]["symbol"]=="_rjem_sdallocx" and t[0]["symbol"]==t[2]["symbol"],t)
+local = funcs[t[0]["symbol"].removeprefix(".text.")][0]
+check(len(local)==958 and len(data(step))==938,step)
+prior = []
+for k in (queue,step):
+    w, = [w for w in windows if w["start"]==k and w["end"]==ends[k]]
+    check(w["target_body_sha256"]==sha(data(k)),k)
+    prior.append(w["id"])
+caller = 0x50feba0
+ops = {i.address:i for i in decoder.disasm(data(caller),caller)}
+sites = {0x50fecd5:0x4da8f20,0x50fed9e:0x4da8f20,0x50fedf6:queue,0x50fee38:tree,
+         0x50ff1fd:step,0x50ff8e2:queue,0x50ff92b:tree,0x50ffaa2:0x50f22a0,
+         0x50ffaaf:s,0x50ffab9:0x50eebd0,0x50ffac1:0x63f0a50}
+for pc,dest in sites.items():
+    check(ops[pc].mnemonic=="call" and ops[pc].operands[0].imm==dest,pc)
+check(ops[0x50ffaa7].op_str=="rdi, [rsp + 0xe8]",caller)
+a, = [int(row["lsda_va"],16) for row in csv.DictReader(fde.decode().splitlines(),delimiter="\t")
+      if int(row["start_va"],16)==s]
+check(elf[a:a+12]==bytes.fromhex("ffff010811084d00195e0000"),a)
+print(hex(a),len(ring),len(local),prior)
+register(s,"first","filtered iterator",[queue,slot,tree,slot,0x63f0a50],
+         dict(sites=list(sites.items()),lsda=a,prior=prior))
+register(tree,tree_name,"remaining tree values",[step,slot,step],dict(local_step=len(local)))
+print("registered", len(records), len(archive_data),
+      sum(r["comparison"]["raw_equal_bytes"] for r in records),
+      sum(r["comparison"]["equal_non_relocation_bytes"] for r in records))
+files = {archive: archive_data, evidence: encode(dict(target_sha256=sha(elf), records=records)),
+         shard: encode(dict(schema_version=1, windows=selected))}
+db = json.loads(index.read_bytes())
+for file in (archive, evidence):
+    db["evidence_sha256"][str(file)] = sha(files[file])
+if str(shard) not in db["shards"]:
+    db["shards"].append(str(shard))
+files[index] = encode(db)
+for file, data in files.items():
+    if emit:
+        file.write_bytes(data)
+    else:
+        check(file.read_bytes() == data, file)
