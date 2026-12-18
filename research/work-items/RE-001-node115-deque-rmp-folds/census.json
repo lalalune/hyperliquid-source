@@ -1,0 +1,869 @@
+{
+  "work_item": "RE-001",
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "records": [
+    {
+      "start": 83827728,
+      "end": 83828350,
+      "symbol": "<alloc::collections::vec_deque::iter::Iter<deque_probe::Transfer> as core::iter::traits::iterator::Iterator>::try_fold::<(), core::iter::traits::iterator::Iterator::try_for_each::call<&deque_probe::Transfer, core::result::Result<(), rmp_serde::encode::Error>, <&mut rmp_serde::encode::Serializer<&mut deque_probe::Buffer> as serde_core::ser::Serializer>::collect_seq<&alloc::collections::vec_deque::VecDeque<deque_probe::Transfer>>::{closure#2}>::{closure#0}, core::result::Result<(), rmp_serde::encode::Error>>",
+      "source_offset": 0,
+      "source_body_sha256": "974765aa532441c0377c72750d24911376dfb8bc99aecb9f1c487515b316a0ec",
+      "target_body_sha256": "4382e638d3d7ed2683eb175cca6ac0500f3d74241543d7e8207a9e9f917f75d5",
+      "target_hex": "554157415641554154534883ec484989d74989f648897c240848bb0400000000000080488b2e4c8b6e084c39ed744e498b07488d4bfc4839c80f85b10000004d8b6728666666662e0f1f8400000000004889ee4881c5c000000049892e488d7c24104c89e2e8c655b000488b4c24104839d90f85c60100004c39ed75d3498b6e104d8b6e184c39ed7452498b07488d4bfc4839c80f85060100004d8b7f284c8d642410666666662e0f1f8400000000004889ee4881c5c000000049896e104c89e74c89fae86755b000488b4c24104839d90f85670100004c39ed75d4488b442408e969010000662e0f1f8400000000004c8da5c00000004d8926488d4bfc4839c8752d498b5728488d7c24104889eee81c55b000488b4c24104839d90f851c0100004d39ec753ce951ffffff0f1f4000488d7c24304889ee4c89fae85051b00048395c24307529418b472083f8ff0f840d010000ffc0418947204d39ec0f841affffff498b074c89e5eb850f1f440000488b44244048894424200f104424300f29442410488b4c24104839d97494e9ab000000666666662e0f1f8400000000004c8da5c00000004d896610488d4bfc4839c8752c498b5728488d7c24104889eee86b54b000488b4c24104839d9756f4d39ec753be903ffffff0f1f8000000000488d7c24304889ee4c89fae8a050b00048395c24307529418b472083f8ff7461ffc0418947204d39ec0f84cdfeffff498b074c89e5eb89660f1f840000000000488b44244048894424200f104424300f29442410488b4c24104839d974910f10442418488b4424080f1140084889cb4889184883c4485b415c415d415e415f5dc3488d3d50284b01ff15a2d64e01",
+      "comparison": {
+        "bytes": 622,
+        "raw_equal_bytes": 596,
+        "relocation_bytes": 32,
+        "non_relocation_bytes": 590,
+        "equal_non_relocation_bytes": 590,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          102,
+          103,
+          104,
+          197,
+          198,
+          199,
+          272,
+          273,
+          274,
+          316,
+          317,
+          318,
+          449,
+          450,
+          451,
+          492,
+          493,
+          494,
+          612,
+          613,
+          614,
+          615,
+          618,
+          619,
+          620,
+          621
+        ],
+        "non_relocation_difference_offsets": []
+      },
+      "relocations": [
+        {
+          "offset": 102,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 197,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 272,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 316,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 449,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 492,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 612,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 618,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        }
+      ],
+      "bindings": [
+        {
+          "dest": "0x5af7240",
+          "operand": "c655b000",
+          "symbol": "<deque_probe::Transfer as serde_core::ser::Serialize>::serialize::<&mut rmp_serde::encode::Serializer<&mut deque_probe::Buffer>>"
+        },
+        {
+          "dest": "0x5af7240",
+          "operand": "6755b000",
+          "symbol": "<deque_probe::Transfer as serde_core::ser::Serialize>::serialize::<&mut rmp_serde::encode::Serializer<&mut deque_probe::Buffer>>"
+        },
+        {
+          "dest": "0x5af7240",
+          "operand": "1c55b000",
+          "symbol": "<deque_probe::Transfer as serde_core::ser::Serialize>::serialize::<&mut rmp_serde::encode::Serializer<&mut deque_probe::Buffer>>"
+        },
+        {
+          "dest": "0x5af6ea0",
+          "operand": "5051b000",
+          "symbol": "<deque_probe::Transfer as serde_core::ser::Serialize>::serialize::<&mut rmp_serde::encode::Serializer<alloc::vec::Vec<u8>>>"
+        },
+        {
+          "dest": "0x5af7240",
+          "operand": "6b54b000",
+          "symbol": "<deque_probe::Transfer as serde_core::ser::Serialize>::serialize::<&mut rmp_serde::encode::Serializer<&mut deque_probe::Buffer>>"
+        },
+        {
+          "dest": "0x5af6ea0",
+          "operand": "a050b000",
+          "symbol": "<deque_probe::Transfer as serde_core::ser::Serialize>::serialize::<&mut rmp_serde::encode::Serializer<alloc::vec::Vec<u8>>>"
+        },
+        {
+          "dest": "0x64a46c8",
+          "operand": "50284b01",
+          "source_suffix": "rmp-serde-1.3.0/src/encode.rs",
+          "target_suffix": "rmp-serde/src/encode.rs",
+          "line": 525,
+          "column": 17,
+          "target_path_sha256": "7856070300eb9d884a135c32a2477a5bb50c6218d3949dd8b1b64f269d2f2b93"
+        },
+        {
+          "dest": "0x64df520",
+          "operand": "a2d64e01",
+          "symbol": "core::panicking::panic_const::panic_const_add_overflow",
+          "implementation": "0x1681da0"
+        }
+      ],
+      "frame": {
+        "cfa": "00410e10420e18420e20420e28420e30410e38440e800183078c068d058e048f0386020348020e38410e30420e28420e20420e18420e10410e08410e80010000",
+        "cie": "1400000000000000017a5200017810011b0c070890010000"
+      },
+      "source_caller": "<&mut rmp_serde::encode::Serializer<&mut deque_probe::Buffer> as serde_core::ser::Serializer>::collect_seq::<&alloc::collections::vec_deque::VecDeque<deque_probe::Transfer>>",
+      "source_caller_length": 544,
+      "callers": [
+        {
+          "start": "0x52ac940",
+          "end": "0x52acb52",
+          "site": "0x52aca95",
+          "instruction": "e87651d4ff"
+        }
+      ],
+      "control_length": 574
+    },
+    {
+      "start": 83828352,
+      "end": 83828949,
+      "symbol": "<alloc::collections::vec_deque::iter::Iter<u64> as core::iter::traits::iterator::Iterator>::try_fold::<(), core::iter::traits::iterator::Iterator::try_for_each::call<&u64, core::result::Result<(), rmp_serde::encode::Error>, <&mut rmp_serde::encode::Serializer<alloc::vec::Vec<u8>> as serde_core::ser::Serializer>::collect_seq<&alloc::collections::vec_deque::VecDeque<u64>>::{closure#2}>::{closure#0}, core::result::Result<(), rmp_serde::encode::Error>>",
+      "source_offset": 622,
+      "source_body_sha256": "5819a37caba7656b770c6eb14f4af11040ce321fc31e2ae7b66e43e26c4eff35",
+      "target_body_sha256": "e2e265711377aaf18d7467ca05fd43edffb77376fedc50ac137e11c94cc20cac",
+      "target_hex": "554157415641554154534883ec284989d74989f648897c24084c8b2e488b5e084939dd7457498b0748b900000000000000804839c80f85c10000004d8b6728488d6c24106666662e0f1f8400000000004c89e84983c5084d892e488b104889ef4c89e6e838de7d00488b5424104883fa020f85a30100004939dd75d4498b6e10498b5e1848b90000000000000080488d71044839dd745b4889742420498b074839c80f85ed0000004d8b7f284c8d6424106666666666662e0f1f8400000000004889e84883c50849896e10488b104c89e74c89fee8c7dd7d00488b5424104883fa020f85320100004839dd75d3488b742420488b442408e93a010000488d6c24106666666666662e0f1f8400000000004d8d65084d892648b900000000000000804839c8752a498b7728498b55004889efe86add7d00488b5424104883fa020f85d50000004939dc7540e92dffffff90498b55004889ef4c89fee841dd7d00488b5424104883fa020f85ac000000418b472083f8ff0f84cd000000ffc0418947204939dc0f84f2feffff498b074d89e5e97bffffff4c8d642410660f1f4400004c8d6d084d896e1048b900000000000000804839c87529498b7728488b55004c89e7e8d9dc7d00488b5424104883fa0275484939dd753be911ffffff0f1f4000488b55004c89e74c89fee8b1dc7d00488b5424104883fa027520418b472083f8ff7445ffc0418947204939dd0f84dbfeffff498b074c89edeb86488b4c2418488b44240848be000000000000008048895008488948104889304883c4285b415c415d415e415f5dc3488d3df9254b01ff154bd44e01",
+      "comparison": {
+        "bytes": 597,
+        "raw_equal_bytes": 571,
+        "relocation_bytes": 32,
+        "non_relocation_bytes": 565,
+        "equal_non_relocation_bytes": 565,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          100,
+          101,
+          102,
+          213,
+          214,
+          215,
+          306,
+          307,
+          308,
+          347,
+          348,
+          349,
+          451,
+          452,
+          453,
+          491,
+          492,
+          493,
+          587,
+          588,
+          589,
+          590,
+          593,
+          594,
+          595,
+          596
+        ],
+        "non_relocation_difference_offsets": []
+      },
+      "relocations": [
+        {
+          "offset": 100,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 213,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 306,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 347,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 451,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 491,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 587,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 593,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        }
+      ],
+      "bindings": [
+        {
+          "dest": "0x57cfd20",
+          "operand": "38de7d00",
+          "symbol": "rmp::encode::uint::write_uint::<alloc::vec::Vec<u8>>"
+        },
+        {
+          "dest": "0x57cfd20",
+          "operand": "c7dd7d00",
+          "symbol": "rmp::encode::uint::write_uint::<alloc::vec::Vec<u8>>"
+        },
+        {
+          "dest": "0x57cfd20",
+          "operand": "6add7d00",
+          "symbol": "rmp::encode::uint::write_uint::<alloc::vec::Vec<u8>>"
+        },
+        {
+          "dest": "0x57cfd20",
+          "operand": "41dd7d00",
+          "symbol": "rmp::encode::uint::write_uint::<alloc::vec::Vec<u8>>"
+        },
+        {
+          "dest": "0x57cfd20",
+          "operand": "d9dc7d00",
+          "symbol": "rmp::encode::uint::write_uint::<alloc::vec::Vec<u8>>"
+        },
+        {
+          "dest": "0x57cfd20",
+          "operand": "b1dc7d00",
+          "symbol": "rmp::encode::uint::write_uint::<alloc::vec::Vec<u8>>"
+        },
+        {
+          "dest": "0x64a46c8",
+          "operand": "f9254b01",
+          "source_suffix": "rmp-serde-1.3.0/src/encode.rs",
+          "target_suffix": "rmp-serde/src/encode.rs",
+          "line": 525,
+          "column": 17,
+          "target_path_sha256": "7856070300eb9d884a135c32a2477a5bb50c6218d3949dd8b1b64f269d2f2b93"
+        },
+        {
+          "dest": "0x64df520",
+          "operand": "4bd44e01",
+          "symbol": "core::panicking::panic_const::panic_const_add_overflow",
+          "implementation": "0x1681da0"
+        }
+      ],
+      "frame": {
+        "cfa": "00410e10420e18420e20420e28420e30410e38440e6083078c068d058e048f038602032f020e38410e30420e28420e20420e18420e10410e08410e60",
+        "cie": "1400000000000000017a5200017810011b0c070890010000"
+      },
+      "source_caller": "<&mut rmp_serde::encode::Serializer<alloc::vec::Vec<u8>> as serde_core::ser::Serializer>::collect_seq::<&alloc::collections::vec_deque::VecDeque<u64>>",
+      "source_caller_length": 506,
+      "callers": [
+        {
+          "start": "0x52bd770",
+          "end": "0x52bd95c",
+          "site": "0x52bd89f",
+          "instruction": "e8dc45d3ff"
+        },
+        {
+          "start": "0x52f8f80",
+          "end": "0x52f91ac",
+          "site": "0x52f90d3",
+          "instruction": "e8a88dcfff"
+        }
+      ],
+      "control_length": 619
+    },
+    {
+      "start": 83828960,
+      "end": 83829557,
+      "symbol": "<alloc::collections::vec_deque::iter::Iter<u64> as core::iter::traits::iterator::Iterator>::try_fold::<(), core::iter::traits::iterator::Iterator::try_for_each::call<&u64, core::result::Result<(), rmp_serde::encode::Error>, <&mut rmp_serde::encode::Serializer<&mut deque_probe::Buffer> as serde_core::ser::Serializer>::collect_seq<&alloc::collections::vec_deque::VecDeque<u64>>::{closure#2}>::{closure#0}, core::result::Result<(), rmp_serde::encode::Error>>",
+      "source_offset": 1219,
+      "source_body_sha256": "5819a37caba7656b770c6eb14f4af11040ce321fc31e2ae7b66e43e26c4eff35",
+      "target_body_sha256": "9878cf1bf42854c85725f598673beb95aa31dd412ccd23708a9f5c39190e81e5",
+      "target_hex": "554157415641554154534883ec284989d74989f648897c24084c8b2e488b5e084939dd7457498b0748b900000000000000804839c80f85c10000004d8b6728488d6c24106666662e0f1f8400000000004c89e84983c5084d892e488b104889ef4c89e6e868df7d00488b5424104883fa020f85a30100004939dd75d4498b6e10498b5e1848b90000000000000080488d71044839dd745b4889742420498b074839c80f85ed0000004d8b7f284c8d6424106666666666662e0f1f8400000000004889e84883c50849896e10488b104c89e74c89fee8f7de7d00488b5424104883fa020f85320100004839dd75d3488b742420488b442408e93a010000488d6c24106666666666662e0f1f8400000000004d8d65084d892648b900000000000000804839c8752a498b7728498b55004889efe89ade7d00488b5424104883fa020f85d50000004939dc7540e92dffffff90498b55004889ef4c89fee8e1da7d00488b5424104883fa020f85ac000000418b472083f8ff0f84cd000000ffc0418947204939dc0f84f2feffff498b074d89e5e97bffffff4c8d642410660f1f4400004c8d6d084d896e1048b900000000000000804839c87529498b7728488b55004c89e7e809de7d00488b5424104883fa0275484939dd753be911ffffff0f1f4000488b55004c89e74c89fee851da7d00488b5424104883fa027520418b472083f8ff7445ffc0418947204939dd0f84dbfeffff498b074c89edeb86488b4c2418488b44240848be000000000000008048895008488948104889304883c4285b415c415d415e415f5dc3488d3d99234b01ff15ebd14e01",
+      "comparison": {
+        "bytes": 597,
+        "raw_equal_bytes": 571,
+        "relocation_bytes": 32,
+        "non_relocation_bytes": 565,
+        "equal_non_relocation_bytes": 565,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          100,
+          101,
+          102,
+          213,
+          214,
+          215,
+          306,
+          307,
+          308,
+          347,
+          348,
+          349,
+          451,
+          452,
+          453,
+          491,
+          492,
+          493,
+          587,
+          588,
+          589,
+          590,
+          593,
+          594,
+          595,
+          596
+        ],
+        "non_relocation_difference_offsets": []
+      },
+      "relocations": [
+        {
+          "offset": 100,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 213,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 306,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 347,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 451,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 491,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 587,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 593,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        }
+      ],
+      "bindings": [
+        {
+          "dest": "0x57d00b0",
+          "operand": "68df7d00",
+          "symbol": "rmp::encode::uint::write_uint::<&mut deque_probe::Buffer>"
+        },
+        {
+          "dest": "0x57d00b0",
+          "operand": "f7de7d00",
+          "symbol": "rmp::encode::uint::write_uint::<&mut deque_probe::Buffer>"
+        },
+        {
+          "dest": "0x57d00b0",
+          "operand": "9ade7d00",
+          "symbol": "rmp::encode::uint::write_uint::<&mut deque_probe::Buffer>"
+        },
+        {
+          "dest": "0x57cfd20",
+          "operand": "e1da7d00",
+          "symbol": "rmp::encode::uint::write_uint::<alloc::vec::Vec<u8>>"
+        },
+        {
+          "dest": "0x57d00b0",
+          "operand": "09de7d00",
+          "symbol": "rmp::encode::uint::write_uint::<&mut deque_probe::Buffer>"
+        },
+        {
+          "dest": "0x57cfd20",
+          "operand": "51da7d00",
+          "symbol": "rmp::encode::uint::write_uint::<alloc::vec::Vec<u8>>"
+        },
+        {
+          "dest": "0x64a46c8",
+          "operand": "99234b01",
+          "source_suffix": "rmp-serde-1.3.0/src/encode.rs",
+          "target_suffix": "rmp-serde/src/encode.rs",
+          "line": 525,
+          "column": 17,
+          "target_path_sha256": "7856070300eb9d884a135c32a2477a5bb50c6218d3949dd8b1b64f269d2f2b93"
+        },
+        {
+          "dest": "0x64df520",
+          "operand": "ebd14e01",
+          "symbol": "core::panicking::panic_const::panic_const_add_overflow",
+          "implementation": "0x1681da0"
+        }
+      ],
+      "frame": {
+        "cfa": "00410e10420e18420e20420e28420e30410e38440e6083078c068d058e048f038602032f020e38410e30420e28420e20420e18420e10410e08410e60",
+        "cie": "1400000000000000017a5200017810011b0c070890010000"
+      },
+      "source_caller": "<&mut rmp_serde::encode::Serializer<&mut deque_probe::Buffer> as serde_core::ser::Serializer>::collect_seq::<&alloc::collections::vec_deque::VecDeque<u64>>",
+      "source_caller_length": 506,
+      "callers": [
+        {
+          "start": "0x5292e70",
+          "end": "0x529305c",
+          "site": "0x5292f9f",
+          "instruction": "e83cf1d5ff"
+        },
+        {
+          "start": "0x52dca90",
+          "end": "0x52dcc7c",
+          "site": "0x52dcbbf",
+          "instruction": "e81c55d1ff"
+        },
+        {
+          "start": "0x52ea8c0",
+          "end": "0x52eaaac",
+          "site": "0x52ea9ef",
+          "instruction": "e8ec76d0ff"
+        },
+        {
+          "start": "0x52fcf20",
+          "end": "0x52fd14c",
+          "site": "0x52fd073",
+          "instruction": "e86850cfff"
+        }
+      ],
+      "control_length": 619
+    },
+    {
+      "start": 83829568,
+      "end": 83830174,
+      "symbol": "<alloc::collections::vec_deque::iter::Iter<deque_probe::PriorityDequeEntry> as core::iter::traits::iterator::Iterator>::try_fold::<(), core::iter::traits::iterator::Iterator::try_for_each::call<&deque_probe::PriorityDequeEntry, core::result::Result<(), rmp_serde::encode::Error>, <&mut rmp_serde::encode::Serializer<alloc::vec::Vec<u8>> as serde_core::ser::Serializer>::collect_seq<&alloc::collections::vec_deque::VecDeque<deque_probe::PriorityDequeEntry>>::{closure#2}>::{closure#0}, core::result::Result<(), rmp_serde::encode::Error>>",
+      "source_offset": 1816,
+      "source_body_sha256": "db4d84f457102e16ff12f3b732c777ba629e7fc3bf1addf5bf76cf40de682797",
+      "target_body_sha256": "93fa03064266297fad04c523ba242f2cb332b10f4131815a233976bc176a6de3",
+      "target_hex": "554157415641554154534883ec484989d74989f648897c240848bb0400000000000080488b2e4c8b6e084c39ed744b498b07488d4bfc4839c80f85a10000004d8b6728666666662e0f1f8400000000004889ee4883c52049892e488d7c24104c89e2e889f31900488b4c24104839d90f85b90100004c39ed75d6498b6e104d8b6e184c39ed7442498b07488d4bfc4839c80f85f90000004d8b7f284c8d6424104889ee4883c52049896e104c89e74c89fae83af31900488b4c24104839d90f856a0100004c39ed75d7488b442408e96c010000666666662e0f1f8400000000004c8d65204d8926488d4bfc4839c87530498b5728488d7c24104889eee8eff21900488b4c24104839d90f851f0100004d39ec753fe961ffffff0f1f8000000000488d7c24304889ee4c89fae8c0f2190048395c24307529418b472083f8ff0f840d010000ffc0418947204d39ec0f8427ffffff498b074c89e5eb850f1f440000488b44244048894424200f104424300f29442410488b4c24104839d97491e9ab000000666666662e0f1f8400000000004c8d65204d896610488d4bfc4839c8752f498b5728488d7c24104889eee83ef21900488b4c24104839d975724d39ec753ee903ffffff662e0f1f840000000000488d7c24304889ee4c89fae810f2190048395c24307529418b472083f8ff7461ffc0418947204d39ec0f84cafeffff498b074c89e5eb89660f1f840000000000488b44244048894424200f104424300f29442410488b4c24104839d9748e0f10442418488b4424080f1140084889cb4889184883c4485b415c415d415e415f5dc3488d3d30214b01ff1582cf4e01",
+      "comparison": {
+        "bytes": 606,
+        "raw_equal_bytes": 580,
+        "relocation_bytes": 32,
+        "non_relocation_bytes": 574,
+        "equal_non_relocation_bytes": 574,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          99,
+          100,
+          101,
+          178,
+          179,
+          180,
+          253,
+          254,
+          255,
+          300,
+          301,
+          302,
+          430,
+          431,
+          432,
+          476,
+          477,
+          478,
+          596,
+          597,
+          598,
+          599,
+          602,
+          603,
+          604,
+          605
+        ],
+        "non_relocation_difference_offsets": []
+      },
+      "relocations": [
+        {
+          "offset": 99,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 178,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 253,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 300,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 430,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 476,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 596,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 602,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        }
+      ],
+      "bindings": [
+        {
+          "dest": "0x5191730",
+          "operand": "89f31900",
+          "symbol": "<deque_probe::PriorityDequeEntry as serde_core::ser::Serialize>::serialize::<&mut rmp_serde::encode::Serializer<alloc::vec::Vec<u8>>>"
+        },
+        {
+          "dest": "0x5191730",
+          "operand": "3af31900",
+          "symbol": "<deque_probe::PriorityDequeEntry as serde_core::ser::Serialize>::serialize::<&mut rmp_serde::encode::Serializer<alloc::vec::Vec<u8>>>"
+        },
+        {
+          "dest": "0x5191730",
+          "operand": "eff21900",
+          "symbol": "<deque_probe::PriorityDequeEntry as serde_core::ser::Serialize>::serialize::<&mut rmp_serde::encode::Serializer<alloc::vec::Vec<u8>>>"
+        },
+        {
+          "dest": "0x5191730",
+          "operand": "c0f21900",
+          "symbol": "<deque_probe::PriorityDequeEntry as serde_core::ser::Serialize>::serialize::<&mut rmp_serde::encode::Serializer<alloc::vec::Vec<u8>>>"
+        },
+        {
+          "dest": "0x5191730",
+          "operand": "3ef21900",
+          "symbol": "<deque_probe::PriorityDequeEntry as serde_core::ser::Serialize>::serialize::<&mut rmp_serde::encode::Serializer<alloc::vec::Vec<u8>>>"
+        },
+        {
+          "dest": "0x5191730",
+          "operand": "10f21900",
+          "symbol": "<deque_probe::PriorityDequeEntry as serde_core::ser::Serialize>::serialize::<&mut rmp_serde::encode::Serializer<alloc::vec::Vec<u8>>>"
+        },
+        {
+          "dest": "0x64a46c8",
+          "operand": "30214b01",
+          "source_suffix": "rmp-serde-1.3.0/src/encode.rs",
+          "target_suffix": "rmp-serde/src/encode.rs",
+          "line": 525,
+          "column": 17,
+          "target_path_sha256": "7856070300eb9d884a135c32a2477a5bb50c6218d3949dd8b1b64f269d2f2b93"
+        },
+        {
+          "dest": "0x64df520",
+          "operand": "82cf4e01",
+          "symbol": "core::panicking::panic_const::panic_const_add_overflow",
+          "implementation": "0x1681da0"
+        }
+      ],
+      "frame": {
+        "cfa": "00410e10420e18420e20420e28420e30410e38440e800183078c068d058e048f0386020338020e38410e30420e28420e20420e18420e10410e08410e80010000",
+        "cie": "1400000000000000017a5200017810011b0c070890010000"
+      },
+      "source_caller": "<&mut rmp_serde::encode::Serializer<alloc::vec::Vec<u8>> as serde_core::ser::Serializer>::collect_seq::<&alloc::collections::vec_deque::VecDeque<deque_probe::PriorityDequeEntry>>",
+      "source_caller_length": 524,
+      "callers": [
+        {
+          "start": "0x52bc710",
+          "end": "0x52bc90e",
+          "site": "0x52bc851",
+          "instruction": "e8ea5ad3ff"
+        }
+      ],
+      "control_length": 574
+    },
+    {
+      "start": 83830176,
+      "end": 83830782,
+      "symbol": "<alloc::collections::vec_deque::iter::Iter<deque_probe::PriorityDequeEntry> as core::iter::traits::iterator::Iterator>::try_fold::<(), core::iter::traits::iterator::Iterator::try_for_each::call<&deque_probe::PriorityDequeEntry, core::result::Result<(), rmp_serde::encode::Error>, <&mut rmp_serde::encode::Serializer<&mut deque_probe::Buffer> as serde_core::ser::Serializer>::collect_seq<&alloc::collections::vec_deque::VecDeque<deque_probe::PriorityDequeEntry>>::{closure#2}>::{closure#0}, core::result::Result<(), rmp_serde::encode::Error>>",
+      "source_offset": 2422,
+      "source_body_sha256": "db4d84f457102e16ff12f3b732c777ba629e7fc3bf1addf5bf76cf40de682797",
+      "target_body_sha256": "618689db67f76d63a4bdeabb071e465ef8565bfb8c8ac4a9b75b6aa159fe5d7a",
+      "target_hex": "554157415641554154534883ec484989d74989f648897c240848bb0400000000000080488b2e4c8b6e084c39ed744b498b07488d4bfc4839c80f85a10000004d8b6728666666662e0f1f8400000000004889ee4883c52049892e488d7c24104c89e2e819f31900488b4c24104839d90f85b90100004c39ed75d6498b6e104d8b6e184c39ed7442498b07488d4bfc4839c80f85f90000004d8b7f284c8d6424104889ee4883c52049896e104c89e74c89fae8caf21900488b4c24104839d90f856a0100004c39ed75d7488b442408e96c010000666666662e0f1f8400000000004c8d65204d8926488d4bfc4839c87530498b5728488d7c24104889eee87ff21900488b4c24104839d90f851f0100004d39ec753fe961ffffff0f1f8000000000488d7c24304889ee4c89fae860f0190048395c24307529418b472083f8ff0f840d010000ffc0418947204d39ec0f8427ffffff498b074c89e5eb850f1f440000488b44244048894424200f104424300f29442410488b4c24104839d97491e9ab000000666666662e0f1f8400000000004c8d65204d896610488d4bfc4839c8752f498b5728488d7c24104889eee8cef11900488b4c24104839d975724d39ec753ee903ffffff662e0f1f840000000000488d7c24304889ee4c89fae8b0ef190048395c24307529418b472083f8ff7461ffc0418947204d39ec0f84cafeffff498b074c89e5eb89660f1f840000000000488b44244048894424200f104424300f29442410488b4c24104839d9748e0f10442418488b4424080f1140084889cb4889184883c4485b415c415d415e415f5dc3488d3dd01e4b01ff1522cd4e01",
+      "comparison": {
+        "bytes": 606,
+        "raw_equal_bytes": 580,
+        "relocation_bytes": 32,
+        "non_relocation_bytes": 574,
+        "equal_non_relocation_bytes": 574,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          99,
+          100,
+          101,
+          178,
+          179,
+          180,
+          253,
+          254,
+          255,
+          300,
+          301,
+          302,
+          430,
+          431,
+          432,
+          476,
+          477,
+          478,
+          596,
+          597,
+          598,
+          599,
+          602,
+          603,
+          604,
+          605
+        ],
+        "non_relocation_difference_offsets": []
+      },
+      "relocations": [
+        {
+          "offset": 99,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 178,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 253,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 300,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 430,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 476,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 596,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 602,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        }
+      ],
+      "bindings": [
+        {
+          "dest": "0x5191920",
+          "operand": "19f31900",
+          "symbol": "<deque_probe::PriorityDequeEntry as serde_core::ser::Serialize>::serialize::<&mut rmp_serde::encode::Serializer<&mut deque_probe::Buffer>>"
+        },
+        {
+          "dest": "0x5191920",
+          "operand": "caf21900",
+          "symbol": "<deque_probe::PriorityDequeEntry as serde_core::ser::Serialize>::serialize::<&mut rmp_serde::encode::Serializer<&mut deque_probe::Buffer>>"
+        },
+        {
+          "dest": "0x5191920",
+          "operand": "7ff21900",
+          "symbol": "<deque_probe::PriorityDequeEntry as serde_core::ser::Serialize>::serialize::<&mut rmp_serde::encode::Serializer<&mut deque_probe::Buffer>>"
+        },
+        {
+          "dest": "0x5191730",
+          "operand": "60f01900",
+          "symbol": "<deque_probe::PriorityDequeEntry as serde_core::ser::Serialize>::serialize::<&mut rmp_serde::encode::Serializer<alloc::vec::Vec<u8>>>"
+        },
+        {
+          "dest": "0x5191920",
+          "operand": "cef11900",
+          "symbol": "<deque_probe::PriorityDequeEntry as serde_core::ser::Serialize>::serialize::<&mut rmp_serde::encode::Serializer<&mut deque_probe::Buffer>>"
+        },
+        {
+          "dest": "0x5191730",
+          "operand": "b0ef1900",
+          "symbol": "<deque_probe::PriorityDequeEntry as serde_core::ser::Serialize>::serialize::<&mut rmp_serde::encode::Serializer<alloc::vec::Vec<u8>>>"
+        },
+        {
+          "dest": "0x64a46c8",
+          "operand": "d01e4b01",
+          "source_suffix": "rmp-serde-1.3.0/src/encode.rs",
+          "target_suffix": "rmp-serde/src/encode.rs",
+          "line": 525,
+          "column": 17,
+          "target_path_sha256": "7856070300eb9d884a135c32a2477a5bb50c6218d3949dd8b1b64f269d2f2b93"
+        },
+        {
+          "dest": "0x64df520",
+          "operand": "22cd4e01",
+          "symbol": "core::panicking::panic_const::panic_const_add_overflow",
+          "implementation": "0x1681da0"
+        }
+      ],
+      "frame": {
+        "cfa": "00410e10420e18420e20420e28420e30410e38440e800183078c068d058e048f0386020338020e38410e30420e28420e20420e18420e10410e08410e80010000",
+        "cie": "1400000000000000017a5200017810011b0c070890010000"
+      },
+      "source_caller": "<&mut rmp_serde::encode::Serializer<&mut deque_probe::Buffer> as serde_core::ser::Serializer>::collect_seq::<&alloc::collections::vec_deque::VecDeque<deque_probe::PriorityDequeEntry>>",
+      "source_caller_length": 524,
+      "callers": [
+        {
+          "start": "0x52bc910",
+          "end": "0x52bcb0e",
+          "site": "0x52bca51",
+          "instruction": "e84a5bd3ff"
+        }
+      ],
+      "control_length": 574
+    }
+  ],
+  "helpers": {
+    "0x5af7240": {
+      "symbol": "<deque_probe::Transfer as serde_core::ser::Serialize>::serialize::<&mut rmp_serde::encode::Serializer<&mut deque_probe::Buffer>>",
+      "source_length": 1311,
+      "source_sha256": "50c7cc209deff773ca683b050967f58a799e66dc90718d830e9e25b86c4a82e4",
+      "target_length": 574,
+      "target_sha256": "236987f7629c36436c332a7e512f182e3290fbb3893017e06a58e7e860844ef3"
+    },
+    "0x5af6ea0": {
+      "symbol": "<deque_probe::Transfer as serde_core::ser::Serialize>::serialize::<&mut rmp_serde::encode::Serializer<alloc::vec::Vec<u8>>>",
+      "source_length": 1282,
+      "source_sha256": "f3a526346cddf4d005058f095288de5a6b98b62d95b17beada60c17fd8083647",
+      "target_length": 926,
+      "target_sha256": "622b574c406b5c299c107053583f657e32a74cf01c91de5a3f646f6d75c7e9f0"
+    },
+    "0x57cfd20": {
+      "symbol": "rmp::encode::uint::write_uint::<alloc::vec::Vec<u8>>",
+      "source_length": 808,
+      "source_sha256": "038af6305a94ffbeef48ad7665f9518f9b5aa34e6888de3a55f76692499ba359",
+      "target_length": 901,
+      "target_sha256": "87cb35043bdcbf4b393c93b321dc308100eb4ee02e3757120cddfa5abeea6716"
+    },
+    "0x57d00b0": {
+      "symbol": "rmp::encode::uint::write_uint::<&mut deque_probe::Buffer>",
+      "source_length": 1458,
+      "source_sha256": "965e47322cb6efe4a1ca50c7bd66ed77aceac21da32c3e79e09409bedef26a1b",
+      "target_length": 405,
+      "target_sha256": "670d2c2c065027115cde30623f01649150037c55c346d3672c08eb7924f4be66"
+    },
+    "0x5191730": {
+      "symbol": "<deque_probe::PriorityDequeEntry as serde_core::ser::Serialize>::serialize::<&mut rmp_serde::encode::Serializer<alloc::vec::Vec<u8>>>",
+      "source_length": 855,
+      "source_sha256": "f119167c84d46e087dd9b1f1368430cd83566369a1e21ddf073c6faed3a68537",
+      "target_length": 481,
+      "target_sha256": "6533ed7c424428c30a9a00928799d5e14fe065b382959a5937f0d6511293b65d"
+    },
+    "0x5191920": {
+      "symbol": "<deque_probe::PriorityDequeEntry as serde_core::ser::Serialize>::serialize::<&mut rmp_serde::encode::Serializer<&mut deque_probe::Buffer>>",
+      "source_length": 994,
+      "source_sha256": "83d2715a32c9afbd519b231e1327ecb0fbdcac6f811db0a723974ed7eea0d435",
+      "target_length": 318,
+      "target_sha256": "bb77611daf47c4843b3e98ce142107b02ebb5c4cac1773ee3e43b9880a8aba10"
+    }
+  }
+}
