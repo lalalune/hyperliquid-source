@@ -250,6 +250,12 @@ def main():
             (HERE / "records.json").write_text(json.dumps(report, indent=2) + "\n")
             for label, data in bodies.items():
                 (HERE / "bodies" / f"{label}.hex").write_text(data)
+        else:
+            expected_report, expected_bodies = retained()
+            require(
+                report == expected_report and bodies == expected_bodies,
+                "fresh evidence differs from retained packet",
+            )
     else:
         report, bodies = retained()
         image = target_image()

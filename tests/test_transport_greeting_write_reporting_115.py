@@ -2,6 +2,7 @@ import copy
 import importlib.util
 from pathlib import Path
 import unittest
+from unittest import mock
 
 ROOT = Path(__file__).resolve().parents[1]
 PACKET = ROOT / "research/work-items/RE-012-i11360-greeting-write-reporting"
@@ -80,6 +81,32 @@ class GreetingWriteReporting115Test(unittest.TestCase):
         changed["variants"]["reports-cgu1"]["comparison"]["raw_equal_bytes"] = replay.SIZE
         with self.assertRaises(ValueError):
             self.validate(report=changed)
+
+    def test_fresh_build_must_equal_retained_packet(self):
+        report = copy.deepcopy(self.report)
+        bodies = copy.deepcopy(self.bodies)
+
+        def run_main():
+            fresh = (report, bodies, self.target, self.relative)
+            with mock.patch.object(replay, "extract", return_value=fresh):
+                with mock.patch.object(replay.sys, "argv", ["replay.py", "--build-root", "unused"]):
+                    with mock.patch("builtins.print"):
+                        replay.main()
+
+        run_main()
+
+        label = "reports-cgu1"
+        raw = bytearray.fromhex(bodies[label])
+        raw[0] ^= 1
+        bodies[label] = raw.hex() + "\n"
+        row = report["variants"][label]
+        row["body_sha256"] = replay.sha(raw)
+        row["repeat_body_sha256"] = row["body_sha256"]
+        row["comparison"] = replay.comparison(raw, self.target, row["relocations"])
+        self.validate(report=report, bodies=bodies)
+
+        with self.assertRaisesRegex(ValueError, "fresh evidence differs"):
+            run_main()
 
 
 if __name__ == "__main__":
