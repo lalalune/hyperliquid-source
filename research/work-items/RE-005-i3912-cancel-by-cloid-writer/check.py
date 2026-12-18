@@ -1,5 +1,6 @@
 """RE-005 #3912. Resolve the two equal cancellation serializers through their collection calls."""
 import argparse
+import json
 from pathlib import Path
 import struct
 import sys
@@ -203,6 +204,7 @@ def compiler(read, directory):
                  result["non_relocation_bytes"]) == (raw, equal, total), "byte comparison")
         require(result["relocation_qualified"] == (equal == total), "qualification")
 
+    export = {}
     previous = None
     for name, index, _, _, collection, item, offsets in CASES:
         symbol, = [s for s, (b, *_) in symbols.items()
@@ -227,6 +229,8 @@ def compiler(read, directory):
             require(common == aliases, "other payload referents differ")
             require(caller == body and helper != other, "caller collision or destination lost")
         previous = caller, helper, common
+        export[name] = dict(symbol=symbol, caller=caller.hex(), fields=[f for f, _ in refs],
+                            collection_symbol=helper)
 
         body, refs = source(helper)
         require([f for f, _ in refs] == [
@@ -239,6 +243,8 @@ def compiler(read, directory):
         wrong = 0x41a4110 if index == 4 else 0x419faa0
         measure(body, refs, wrong, 687 if index == 4 else 690, 685, 879)
         children = [edge(body, refs, off) for off in offsets]
+        export[name].update(collection=body.hex(), collection_fields=[f for f, _ in refs],
+                            items=children)
         require(children[0] == children[1] == children[2] != children[3], "item calls")
         for child in (children[0], children[3]):
             require(f"..types..{name}$GT$9serialize17h" in child, "wrong element type")
@@ -246,12 +252,54 @@ def compiler(read, directory):
             require(len(candidate) != ENDS[item] - item, "revisit item length control")
             print("item length mismatch", hex(item), len(candidate), "!=", ENDS[item] - item)
     print("identical payload bytes and eight other referents, distinct +176 symbol targets")
+    return export
+
+
+def binding(read, layouts):
+    """Select the collection called by slot 4 despite identical unlinked payloads."""
+    require(len(layouts) == 2 and layouts[0] != layouts[1], "expected both layouts")
+    first = layouts[0]["CancelByCloid"]
+    payload = bytes.fromhex(first["caller"])
+    fields = first["fields"]
+    require(digest(payload) == "52501f1ad81a3373fdfb0b5de58550a4ad72d2e592784d9fc6495d6e234b2afe",
+            "unlinked payload")
+    require(fields == [dict(offset=o, width=4, kind=2 if o == 155 else 4, addend=-4)
+                       for o in (55, 155, 176, 310, 368, 404, 444, 480, 516)], "payload fields")
+    target = read(0x46c9950, len(payload))
+    result = compare(payload, target, fields)
+    require(result["relocation_qualified"] and result["raw_equal_bytes"] == 499, "payload match")
+    dest = 0x46c9950 + 180 + struct.unpack_from("<i", target, 176)[0]
+    require(dest == 0x419faa0, "wrong collection")
+    for layout in layouts:
+        require(layout["Cancel"]["collection_symbol"] != layout["CancelByCloid"]["collection_symbol"],
+                "collapsed collection symbols")
+        for name, _, _, _, own, _, _ in CASES:
+            row = layout[name]
+            require(row["caller"] == first["caller"] and row["fields"] == fields, "payload collision")
+            require(f"..{name}Action$GT$9serialize17h" in row["symbol"] and
+                    "24serialize_newtype_struct17h" in row["collection_symbol"] and
+                    len(row["items"]) == 4 and all(f"..types..{name}$GT$9serialize17h" in s
+                                                   for s in row["items"]), "wrong compiler type")
+            body = bytes.fromhex(row["collection"])
+            for address in (0x419faa0, 0x41a4110):
+                observed = compare(body, read(address, ENDS[address]-address), row["collection_fields"])
+                require(observed["non_relocation_bytes"] == 879 and
+                        observed["equal_non_relocation_bytes"] == (879 if address == own else 685),
+                        "wrong collection comparison")
+    return dict(target_sha256=SHA, start=0x46c9950, end=ENDS[0x46c9950], target_body_sha256=digest(target),
+                source_body_sha256=digest(payload), relocations=fields, observed=result, builds=layouts)
+
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("objects", type=Path, nargs="*", help="wide harness target directories")
+    parser.add_argument("--bind", action="store_true", help="write the registration from two fresh layouts")
     args = parser.parse_args()
     read = native()
-    for directory in args.objects:
-        compiler(read, directory)
+    builds = [compiler(read, directory) for directory in args.objects]
+    if args.bind:
+        require(len(set(p.resolve() for p in args.objects)) == 2, "distinct build directories")
+        record = binding(read, builds)
+        (HERE/"binding.json").write_text(json.dumps(record, indent=2)+"\n")
+        (HERE/"payload.hex").write_text(builds[0]["CancelByCloid"]["caller"]+"\n")

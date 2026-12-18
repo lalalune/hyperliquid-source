@@ -1,0 +1,363 @@
+RE-005 #3912, node #115. Base a8951b7625ba6c5976a5f102ab383c0ffb22c8b7 plus cancellation binding.
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+Build commands
+set -euo pipefail
+out=$1
+p=research/work-items/RE-005-i3912-cancel-by-cloid-writer
+h=research/work-items/RE-010-alt-action-serializers/harness
+rustc +1.95.0 -Vv
+cargo +1.95.0 --version
+for feature in inline-maps separate-unit;do
+    dir="$out/units-4-$feature"
+    mkdir -p "$dir"
+    CARGO_TARGET_DIR="$dir" CARGO_BUILD_JOBS=2 CARGO_PROFILE_RELEASE_CODEGEN_UNITS=4 \
+        RUSTFLAGS="-C save-temps" cargo +1.95.0 build --release --offline --locked \
+        --manifest-path "$h/Cargo.toml" --features "$feature" --bin wide --target x86_64-unknown-linux-gnu
+done
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+   Compiling proc-macro2 v1.0.107 (src/node-runtime/vendor/proc-macro2-1.0.107)
+   Compiling quote v1.0.47 (src/node-runtime/vendor/quote-1.0.47)
+   Compiling unicode-ident v1.0.27 (src/node-runtime/vendor/unicode-ident-1.0.27)
+   Compiling autocfg v1.5.1 (src/node-runtime/vendor/autocfg-1.5.1)
+   Compiling serde_core v1.0.229 (src/node-runtime/vendor/serde_core-1.0.229)
+   Compiling num-traits v0.2.19 (src/node-runtime/vendor/num-traits-0.2.19)
+   Compiling syn v3.0.10 (src/node-runtime/vendor/syn-3.0.10)
+   Compiling serde v1.0.229 (src/node-runtime/vendor/serde-1.0.229)
+   Compiling find-msvc-tools v0.1.16 (src/node115-consensus/vendor/find-msvc-tools-0.1.16)
+   Compiling shlex v2.0.1 (src/node115-consensus/vendor/shlex-2.0.1)
+   Compiling cc v1.12.0 (src/node115-consensus/vendor/cc-1.12.0)
+   Compiling serde_derive v1.0.229 (src/node-runtime/vendor/serde_derive-1.0.229)
+   Compiling libc v0.2.191 (src/net-utils/vendor/libc-0.2.191)
+   Compiling zmij v1.0.23 (src/node-runtime/vendor/zmij-1.0.23)
+   Compiling tikv-jemalloc-sys v0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7 (src/node115-risk-spot-keyed-refresh/vendor/tikv-jemalloc-sys-0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7)
+   Compiling serde_json v1.0.154 (src/node-runtime/vendor/serde_json-1.0.154)
+   Compiling itoa v1.0.11 (research/work-items/RE-012-node115-tuple-line-writers/probe/itoa-1.0.11)
+   Compiling memchr v2.8.3 (src/node-runtime/vendor/memchr-2.8.3)
+   Compiling cfg-if v1.0.5 (src/net-utils/vendor/cfg-if-1.0.5)
+   Compiling cpufeatures v0.3.1 (src/node115-db/vendor/cpufeatures-0.3.1)
+   Compiling const-hex v1.20.0 (src/node115-db/vendor/const-hex-1.20.0)
+   Compiling chrono v0.4.38 (src/node115-base/vendor/chrono-0.4.38)
+warning: unexpected `cfg` condition value: `bench`
+   --> src/node115-base/vendor/chrono-0.4.38/src/lib.rs:504:13
+    |
+504 | #![cfg_attr(feature = "bench", feature(test))] // lib stability features as per RFC #507
+    |             ^^^^^^^^^^^^^^^^^
+    |
+    = note: expected values for `feature` are: `__internal_bench`, `alloc`, `android-tzdata`, `arbitrary`, `clock`, `default`, `iana-time-zone`, `js-sys`, `libc`, `now`, `oldtime`, `pure-rust-locales`, `rkyv`, `rkyv-16`, `rkyv-32`, `rkyv-64`, `rkyv-validation`, `serde`, `std`, `unstable-locales`, `wasm-bindgen`, `wasmbind`, `winapi`, and `windows-targets`
+    = help: consider adding `bench` as a feature in `Cargo.toml`
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+    = note: `#[warn(unexpected_cfgs)]` on by default
+
+warning: `chrono` (lib) generated 1 warning
+   Compiling rmp v0.8.15 (src/node-runtime/vendor/rmp-0.8.15)
+   Compiling byteorder v1.5.0 (src/node-runtime/vendor/byteorder-1.5.0)
+   Compiling rmp-serde v1.3.0 (src/node-runtime/vendor/rmp-serde-1.3.0)
+   Compiling node115-alt-trading-action-serialize v0.1.0 (src/node115-alt-trading-action-serialize)
+   Compiling tikv-jemallocator v0.6.0 (src/node115-risk-spot-keyed-refresh/vendor/tikv-jemallocator-0.6.0)
+warning: unexpected `cfg` condition value: `mipsel`
+  --> src/node115-risk-spot-keyed-refresh/vendor/tikv-jemallocator-0.6.0/src/lib.rs:48:5
+   |
+48 |     target_arch = "mipsel",
+   |     ^^^^^^^^^^^^^^--------
+   |                   |
+   |                   help: there is a expected value with a similar name: `"mips64"`
+   |
+   = note: expected values for `target_arch` are: `aarch64`, `amdgpu`, `arm`, `arm64ec`, `avr`, `bpf`, `csky`, `hexagon`, `loongarch32`, `loongarch64`, `m68k`, `mips`, `mips32r6`, `mips64`, `mips64r6`, `msp430`, `nvptx64`, `powerpc`, `powerpc64`, `riscv32`, `riscv64`, `s390x`, `sparc`, `sparc64`, `wasm32`, `wasm64`, `x86`, `x86_64`, and `xtensa`
+   = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+   = note: `#[warn(unexpected_cfgs)]` on by default
+
+warning: unexpected `cfg` condition value: `powerpc64le`
+  --> src/node115-risk-spot-keyed-refresh/vendor/tikv-jemallocator-0.6.0/src/lib.rs:57:5
+   |
+57 |     target_arch = "powerpc64le",
+   |     ^^^^^^^^^^^^^^-------------
+   |                   |
+   |                   help: there is a expected value with a similar name: `"powerpc64"`
+   |
+   = note: expected values for `target_arch` are: `aarch64`, `amdgpu`, `arm`, `arm64ec`, `avr`, `bpf`, `csky`, `hexagon`, `loongarch32`, `loongarch64`, `m68k`, `mips`, `mips32r6`, `mips64`, `mips64r6`, `msp430`, `nvptx64`, `powerpc`, `powerpc64`, `riscv32`, `riscv64`, `s390x`, `sparc`, `sparc64`, `wasm32`, `wasm64`, `x86`, `x86_64`, and `xtensa`
+   = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+warning: `tikv-jemallocator` (lib) generated 2 warnings
+   Compiling alt-action-harness v0.1.0 (research/work-items/RE-010-alt-action-serializers/harness)
+    Finished `release` profile [optimized] target(s) in 59.20s
+   Compiling proc-macro2 v1.0.107 (src/node-runtime/vendor/proc-macro2-1.0.107)
+   Compiling quote v1.0.47 (src/node-runtime/vendor/quote-1.0.47)
+   Compiling unicode-ident v1.0.27 (src/node-runtime/vendor/unicode-ident-1.0.27)
+   Compiling serde_core v1.0.229 (src/node-runtime/vendor/serde_core-1.0.229)
+   Compiling autocfg v1.5.1 (src/node-runtime/vendor/autocfg-1.5.1)
+   Compiling num-traits v0.2.19 (src/node-runtime/vendor/num-traits-0.2.19)
+   Compiling syn v3.0.10 (src/node-runtime/vendor/syn-3.0.10)
+   Compiling shlex v2.0.1 (src/node115-consensus/vendor/shlex-2.0.1)
+   Compiling serde v1.0.229 (src/node-runtime/vendor/serde-1.0.229)
+   Compiling find-msvc-tools v0.1.16 (src/node115-consensus/vendor/find-msvc-tools-0.1.16)
+   Compiling serde_derive v1.0.229 (src/node-runtime/vendor/serde_derive-1.0.229)
+   Compiling cc v1.12.0 (src/node115-consensus/vendor/cc-1.12.0)
+   Compiling zmij v1.0.23 (src/node-runtime/vendor/zmij-1.0.23)
+   Compiling libc v0.2.191 (src/net-utils/vendor/libc-0.2.191)
+   Compiling tikv-jemalloc-sys v0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7 (src/node115-risk-spot-keyed-refresh/vendor/tikv-jemalloc-sys-0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7)
+   Compiling serde_json v1.0.154 (src/node-runtime/vendor/serde_json-1.0.154)
+   Compiling cpufeatures v0.3.1 (src/node115-db/vendor/cpufeatures-0.3.1)
+   Compiling itoa v1.0.11 (research/work-items/RE-012-node115-tuple-line-writers/probe/itoa-1.0.11)
+   Compiling cfg-if v1.0.5 (src/net-utils/vendor/cfg-if-1.0.5)
+   Compiling memchr v2.8.3 (src/node-runtime/vendor/memchr-2.8.3)
+   Compiling const-hex v1.20.0 (src/node115-db/vendor/const-hex-1.20.0)
+   Compiling chrono v0.4.38 (src/node115-base/vendor/chrono-0.4.38)
+warning: unexpected `cfg` condition value: `bench`
+   --> src/node115-base/vendor/chrono-0.4.38/src/lib.rs:504:13
+    |
+504 | #![cfg_attr(feature = "bench", feature(test))] // lib stability features as per RFC #507
+    |             ^^^^^^^^^^^^^^^^^
+    |
+    = note: expected values for `feature` are: `__internal_bench`, `alloc`, `android-tzdata`, `arbitrary`, `clock`, `default`, `iana-time-zone`, `js-sys`, `libc`, `now`, `oldtime`, `pure-rust-locales`, `rkyv`, `rkyv-16`, `rkyv-32`, `rkyv-64`, `rkyv-validation`, `serde`, `std`, `unstable-locales`, `wasm-bindgen`, `wasmbind`, `winapi`, and `windows-targets`
+    = help: consider adding `bench` as a feature in `Cargo.toml`
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+    = note: `#[warn(unexpected_cfgs)]` on by default
+
+warning: `chrono` (lib) generated 1 warning
+   Compiling rmp v0.8.15 (src/node-runtime/vendor/rmp-0.8.15)
+   Compiling byteorder v1.5.0 (src/node-runtime/vendor/byteorder-1.5.0)
+   Compiling rmp-serde v1.3.0 (src/node-runtime/vendor/rmp-serde-1.3.0)
+   Compiling node115-alt-trading-action-serialize v0.1.0 (src/node115-alt-trading-action-serialize)
+   Compiling tikv-jemallocator v0.6.0 (src/node115-risk-spot-keyed-refresh/vendor/tikv-jemallocator-0.6.0)
+warning: unexpected `cfg` condition value: `mipsel`
+  --> src/node115-risk-spot-keyed-refresh/vendor/tikv-jemallocator-0.6.0/src/lib.rs:48:5
+   |
+48 |     target_arch = "mipsel",
+   |     ^^^^^^^^^^^^^^--------
+   |                   |
+   |                   help: there is a expected value with a similar name: `"mips64"`
+   |
+   = note: expected values for `target_arch` are: `aarch64`, `amdgpu`, `arm`, `arm64ec`, `avr`, `bpf`, `csky`, `hexagon`, `loongarch32`, `loongarch64`, `m68k`, `mips`, `mips32r6`, `mips64`, `mips64r6`, `msp430`, `nvptx64`, `powerpc`, `powerpc64`, `riscv32`, `riscv64`, `s390x`, `sparc`, `sparc64`, `wasm32`, `wasm64`, `x86`, `x86_64`, and `xtensa`
+   = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+   = note: `#[warn(unexpected_cfgs)]` on by default
+
+warning: unexpected `cfg` condition value: `powerpc64le`
+  --> src/node115-risk-spot-keyed-refresh/vendor/tikv-jemallocator-0.6.0/src/lib.rs:57:5
+   |
+57 |     target_arch = "powerpc64le",
+   |     ^^^^^^^^^^^^^^-------------
+   |                   |
+   |                   help: there is a expected value with a similar name: `"powerpc64"`
+   |
+   = note: expected values for `target_arch` are: `aarch64`, `amdgpu`, `arm`, `arm64ec`, `avr`, `bpf`, `csky`, `hexagon`, `loongarch32`, `loongarch64`, `m68k`, `mips`, `mips32r6`, `mips64`, `mips64r6`, `msp430`, `nvptx64`, `powerpc`, `powerpc64`, `riscv32`, `riscv64`, `s390x`, `sparc`, `sparc64`, `wasm32`, `wasm64`, `x86`, `x86_64`, and `xtensa`
+   = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+warning: `tikv-jemallocator` (lib) generated 2 warnings
+   Compiling alt-action-harness v0.1.0 (research/work-items/RE-010-alt-action-serializers/harness)
+warning: variant `A` is never constructed
+  --> src/bin/../separate.rs:16:5
+   |
+15 | pub enum Held {
+   |          ---- variant in this enum
+16 |     A { token: Direct<Unvalidated<Token>> },
+   |     ^
+   |
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: variant `Held` is never constructed
+  --> src/bin/../separate.rs:21:5
+   |
+20 | pub enum Tagged {
+   |          ------ variant in this enum
+21 |     Held(Held),
+   |     ^^^^
+
+warning: `alt-action-harness` (bin "wide") generated 2 warnings
+    Finished `release` profile [optimized] target(s) in 1m 15s
+$ python3 -B research/work-items/RE-005-i3912-cancel-by-cloid-writer/check.py --bind "$out"/units-4-{inline-maps,separate-unit}
+node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+FDE 0xe01f94 0x36b3f80 0x36b68fd 10621 50235b154ac1581b08b8792199e8ab38cc39576ab580b4bdfc2941f5d1a3301b
+FDE 0xef532c 0x46c9950 0x46c9b65 533 38c6567d3cd596b464850d4be5a6ddaf519837582cd736223884892b3bfabcd3
+FDE 0x1292c78 0x419faa0 0x419fe47 935 fb902747d8570ac8f4ad1503cdb70fe62a6fabbb9d14bb77c10800d85008374a
+FDE 0xef53bc 0x46c9d50 0x46c9f68 536 87cbb2ecd5870d77116cc7c0c9d2d427d38cc9a2a9a0933b50af1c6e92f44cfd
+FDE 0xe52148 0x3c25890 0x3c25ab4 548 4b056366fbb0212e85cf09e3c6cbffce1bed9f7870878fd1ef2000bac720241f
+FDE 0x1293184 0x41a4110 0x41a44b7 935 f184050ab6db93c7cf9c770d6fff4e312469f98e033372113a7c1154c580a0f8
+FDE 0xe5206c 0x3c24bf0 0x3c24dbe 462 1287c539cac76e749ee5d17788a865c89e7ab06cdc6405efee93862886649ca7
+FDE 0xd9ee34 0x2eabb50 0x2eabcde 398 a4ade37e9aec972480063da782bee7d212fa6a8aeac7a864ef3c36e1439fadf7
+FDE 0xe7d35c 0x41c6610 0x41c6824 532 12a2f7238376a185f77e1dff69f6ca4baaf4df4b5accdb48a69dd596d97fc2bd
+FDE 0xe5e57c 0x3d51450 0x3d517d5 901 a3e11114e95fb6a85bbe334594156a4d1e0a1b4e9e61dae30ebff98d84fc2d96
+CancelByCloid 4 0x36b4f51 -> 0x46c9950 -> 0x419faa0 (241, 298, 558, 604) -> 0x46c9d50
+Cancel 3 0x36b543e -> 0x3c25890 -> 0x41a4110 (237, 298, 558, 604) -> 0x3c24bf0
+RELATIVE 0x144d68 0x64e4d08 -> 0x2eabb50
+named items: stride 20 asset/+16:u32 cloid/+0:16B -> 0x + 32 lowercase hex digits (d9 22)
+sibling: stride 16 a/+8:u32 o/+0:u64
+rejected 0x79a0dc slot
+rejected 0x79d5ca arm string
+rejected 0x79c734 arm string
+rejected 0x36b4f52 payload call
+rejected 0x46c9a00 collection call
+rejected 0x3c2594f collection call
+rejected 0x419fb91 item call
+rejected 0x419fbdf instruction 0x419fbdc
+rejected 0x41a424f instruction 0x41a424c
+rejected 0x46c9dc4 instruction 0x46c9dc1
+rejected 0x46c9e2e instruction 0x46c9e2a
+rejected 0x46c9e55 instruction 0x46c9e51
+rejected 0x46c9e5a instruction 0x46c9e51
+rejected 0x46c9e63 instruction 0x46c9e51
+rejected 0x46c9e66 hex slot
+rejected 0x144d78 hex RELATIVE
+rejected 0x46c9e71 string writer
+rejected 0x3c24cb8 instruction 0x3c24cb5
+rejected 0x3c24cca cancel integer writers
+rejected 0x46c99dc instruction 0x46c99d1
+rejected 0x46c9a48 instruction 0x46c9a44
+rejected 0x2eabb66 instruction 0x2eabb62
+rejected 0x455d40 hex alphabet
+rejected 0x2eabc53 instruction 0x2eabc50
+rejected 0x41c6629 instruction 0x41c6627
+rejected 0x41c66ad instruction 0x41c66a9
+rejected 0x46c9d78 instruction 0x46c9d6d
+rejected 0x46c9dfc instruction 0x46c9df7
+rejected 0x3c24c01 instruction 0x3c24bfc
+build units-4-inline-maps
+symbol _ZN36node115_alt_trading_action_serialize8payloads15cancel_by_cloid1_141_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$node115_alt_trading_action_serialize..payloads..cancel_by_cloid..CancelByCloidAction$GT$9serialize17h89591fb0a72f926bE
+object wide-c1e79911e410f9e0.wide.8db3e99ac0bc5861-cgu.1.rcgu.o 5702b015f2203e419e8d54a0ff871cefb889569435da0a739ac74c4373baf0bb body 533 52501f1ad81a3373fdfb0b5de58550a4ad72d2e592784d9fc6495d6e234b2afe
+target 0x46c9950 raw 499 / 533 unmasked 497 / 497
+raw differences [55, 56, 57, 155, 156, 157, 158, 176, 177, 178, 179, 310, 311, 312, 313, 368, 369, 370, 371, 404, 405, 406, 407, 445, 446, 447, 480, 481, 482, 483, 516, 517, 518, 519]
+unmasked differences []
+symbol _ZN102_$LT$$RF$mut$u20$rmp_serde..encode..Serializer$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..Serializer$GT$24serialize_newtype_struct17he0d318a52fe1461dE
+object wide-c1e79911e410f9e0.wide.8db3e99ac0bc5861-cgu.0.rcgu.o 5c2c91e858bcc6d04f300223e8d5be640a81b56a133aa6d8541e658cb0c2abd8 body 935 2a20c945e27f9c42557583833fd8c50c67baff48a64106f7f599a810c95051e5
+target 0x419faa0 raw 885 / 935 unmasked 879 / 879
+raw differences [172, 173, 174, 175, 241, 242, 243, 298, 299, 300, 372, 373, 420, 421, 422, 423, 558, 559, 560, 604, 605, 606, 760, 761, 762, 763, 791, 792, 793, 794, 869, 870, 871, 872, 875, 876, 877, 878, 893, 894, 895, 896, 923, 924, 925, 926, 931, 932, 933, 934]
+unmasked differences []
+target 0x41a4110 raw 687 / 935 unmasked 685 / 879
+raw differences [73, 74, 75, 76, 77, 78, 79, 80, 81, 82, 83, 84, 85, 86, 87, 89, 90, 91, 92, 93, 95, 96, 97, 98, 99, 100, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112, 113, 114, 115, 116, 117, 118, 119, 120, 121, 122, 123, 124, 125, 126, 127, 128, 129, 130, 131, 132, 133, 134, 135, 136, 137, 138, 139, 140, 141, 142, 143, 144, 145, 146, 147, 148, 149, 150, 153, 154, 158, 159, 160, 161, 162, 163, 164, 165, 166, 167, 168, 169, 170, 171, 172, 173, 174, 175, 176, 177, 178, 179, 180, 181, 182, 183, 184, 185, 186, 187, 188, 189, 190, 191, 192, 193, 194, 195, 196, 197, 198, 199, 200, 201, 202, 203, 204, 205, 206, 207, 209, 210, 211, 212, 213, 214, 215, 216, 217, 218, 219, 220, 221, 222, 223, 224, 225, 226, 227, 228, 229, 230, 231, 232, 233, 234, 235, 236, 237, 238, 239, 240, 241, 242, 243, 244, 245, 246, 247, 248, 249, 251, 252, 253, 254, 255, 256, 257, 258, 259, 260, 261, 262, 263, 264, 265, 266, 267, 268, 269, 270, 271, 272, 273, 274, 275, 276, 277, 278, 279, 298, 299, 300, 301, 319, 372, 373, 420, 421, 422, 423, 520, 558, 559, 560, 561, 604, 605, 606, 607, 646, 655, 760, 761, 762, 763, 791, 792, 793, 794, 869, 870, 871, 872, 875, 876, 877, 878, 893, 894, 895, 896, 923, 924, 925, 926, 931, 932, 933, 934]
+unmasked differences [73, 74, 75, 76, 77, 78, 79, 80, 81, 82, 83, 84, 85, 86, 87, 89, 90, 91, 92, 93, 95, 96, 97, 98, 99, 100, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112, 113, 114, 115, 116, 117, 118, 119, 120, 121, 122, 123, 124, 125, 126, 127, 128, 129, 130, 131, 132, 133, 134, 135, 136, 137, 138, 139, 140, 141, 142, 143, 144, 145, 146, 147, 148, 149, 150, 153, 154, 158, 159, 160, 161, 162, 163, 164, 165, 166, 167, 168, 169, 170, 171, 176, 177, 178, 179, 180, 181, 182, 183, 184, 185, 186, 187, 188, 189, 190, 191, 192, 193, 194, 195, 196, 197, 198, 199, 200, 201, 202, 203, 204, 205, 206, 207, 209, 210, 211, 212, 213, 214, 215, 216, 217, 218, 219, 220, 221, 222, 223, 224, 225, 226, 227, 228, 229, 230, 231, 232, 233, 234, 235, 236, 237, 238, 239, 240, 245, 246, 247, 248, 249, 251, 252, 253, 254, 255, 256, 257, 258, 259, 260, 261, 262, 263, 264, 265, 266, 267, 268, 269, 270, 271, 272, 273, 274, 275, 276, 277, 278, 279, 319, 520, 646, 655]
+symbol _ZN36node115_alt_trading_action_serialize5types1_115_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$node115_alt_trading_action_serialize..types..CancelByCloid$GT$9serialize17h661e99527564c5daE
+object wide-c1e79911e410f9e0.wide.8db3e99ac0bc5861-cgu.2.rcgu.o 19f48d8f6a90da72731b81223b7e41add08f7460519a6f9aead66934fea9eb09 body 514 ef6bf07cc315f14748ed42ce01c3a9fc83bf5c8cc4d2ab8f3e467562d42c8c74
+item length mismatch 0x46c9d50 514 != 536
+symbol _ZN36node115_alt_trading_action_serialize5types1_115_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$node115_alt_trading_action_serialize..types..CancelByCloid$GT$9serialize17h4928701ba4207136E
+object wide-c1e79911e410f9e0.wide.8db3e99ac0bc5861-cgu.2.rcgu.o 19f48d8f6a90da72731b81223b7e41add08f7460519a6f9aead66934fea9eb09 body 514 ef6bf07cc315f14748ed42ce01c3a9fc83bf5c8cc4d2ab8f3e467562d42c8c74
+item length mismatch 0x46c9d50 514 != 536
+symbol _ZN36node115_alt_trading_action_serialize8payloads6cancel1_125_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$node115_alt_trading_action_serialize..payloads..cancel..CancelAction$GT$9serialize17hc76cbe95efe55be2E
+object wide-c1e79911e410f9e0.wide.8db3e99ac0bc5861-cgu.1.rcgu.o 5702b015f2203e419e8d54a0ff871cefb889569435da0a739ac74c4373baf0bb body 533 52501f1ad81a3373fdfb0b5de58550a4ad72d2e592784d9fc6495d6e234b2afe
+target 0x46c9950 raw 499 / 533 unmasked 497 / 497
+raw differences [55, 56, 57, 155, 156, 157, 158, 176, 177, 178, 179, 310, 311, 312, 313, 368, 369, 370, 371, 404, 405, 406, 407, 445, 446, 447, 480, 481, 482, 483, 516, 517, 518, 519]
+unmasked differences []
+symbol _ZN102_$LT$$RF$mut$u20$rmp_serde..encode..Serializer$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..Serializer$GT$24serialize_newtype_struct17h1819f3391d8d25edE
+object wide-c1e79911e410f9e0.wide.8db3e99ac0bc5861-cgu.0.rcgu.o 5c2c91e858bcc6d04f300223e8d5be640a81b56a133aa6d8541e658cb0c2abd8 body 935 76190a9c36bedd00fa8908bd0c420dd97a188299cc0efa4df0e176b640a45aaa
+target 0x41a4110 raw 881 / 935 unmasked 879 / 879
+raw differences [168, 169, 170, 171, 237, 238, 239, 240, 298, 299, 300, 301, 372, 373, 420, 421, 422, 423, 558, 559, 560, 561, 604, 605, 606, 607, 760, 761, 762, 763, 791, 792, 793, 794, 869, 870, 871, 872, 875, 876, 877, 878, 893, 894, 895, 896, 923, 924, 925, 926, 931, 932, 933, 934]
+unmasked differences []
+target 0x419faa0 raw 690 / 935 unmasked 685 / 879
+raw differences [73, 74, 75, 76, 77, 78, 79, 80, 81, 82, 83, 84, 85, 86, 87, 89, 90, 91, 92, 93, 95, 96, 97, 98, 99, 100, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112, 113, 114, 115, 116, 117, 118, 119, 120, 121, 122, 123, 124, 125, 126, 127, 128, 129, 130, 131, 132, 133, 134, 135, 136, 137, 138, 139, 140, 141, 142, 143, 144, 145, 146, 147, 148, 149, 150, 153, 154, 158, 159, 160, 161, 162, 163, 164, 165, 166, 167, 168, 169, 170, 171, 172, 173, 174, 175, 176, 177, 178, 179, 180, 181, 182, 183, 184, 185, 186, 187, 188, 189, 190, 191, 192, 193, 194, 195, 196, 197, 198, 199, 200, 201, 202, 203, 204, 205, 206, 207, 209, 210, 211, 212, 213, 214, 215, 216, 217, 218, 219, 220, 221, 222, 223, 224, 225, 226, 227, 228, 229, 230, 231, 232, 233, 234, 235, 236, 237, 238, 239, 240, 241, 242, 243, 244, 245, 246, 247, 248, 249, 251, 252, 253, 254, 255, 256, 257, 258, 259, 260, 261, 262, 263, 264, 265, 266, 267, 268, 269, 270, 271, 272, 273, 274, 275, 276, 277, 278, 279, 298, 299, 300, 319, 372, 373, 420, 421, 422, 423, 520, 558, 559, 560, 604, 605, 606, 646, 655, 760, 761, 762, 763, 791, 792, 793, 794, 869, 870, 871, 872, 875, 876, 877, 878, 893, 894, 895, 896, 923, 924, 925, 926, 931, 932, 933, 934]
+unmasked differences [73, 74, 75, 76, 77, 78, 79, 80, 81, 82, 83, 84, 85, 86, 87, 89, 90, 91, 92, 93, 95, 96, 97, 98, 99, 100, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112, 113, 114, 115, 116, 117, 118, 119, 120, 121, 122, 123, 124, 125, 126, 127, 128, 129, 130, 131, 132, 133, 134, 135, 136, 137, 138, 139, 140, 141, 142, 143, 144, 145, 146, 147, 148, 149, 150, 153, 154, 158, 159, 160, 161, 162, 163, 164, 165, 166, 167, 172, 173, 174, 175, 176, 177, 178, 179, 180, 181, 182, 183, 184, 185, 186, 187, 188, 189, 190, 191, 192, 193, 194, 195, 196, 197, 198, 199, 200, 201, 202, 203, 204, 205, 206, 207, 209, 210, 211, 212, 213, 214, 215, 216, 217, 218, 219, 220, 221, 222, 223, 224, 225, 226, 227, 228, 229, 230, 231, 232, 233, 234, 235, 236, 241, 242, 243, 244, 245, 246, 247, 248, 249, 251, 252, 253, 254, 255, 256, 257, 258, 259, 260, 261, 262, 263, 264, 265, 266, 267, 268, 269, 270, 271, 272, 273, 274, 275, 276, 277, 278, 279, 319, 520, 646, 655]
+symbol _ZN36node115_alt_trading_action_serialize5types1_108_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$node115_alt_trading_action_serialize..types..Cancel$GT$9serialize17hd0683ee69298211aE
+object wide-c1e79911e410f9e0.wide.8db3e99ac0bc5861-cgu.2.rcgu.o 19f48d8f6a90da72731b81223b7e41add08f7460519a6f9aead66934fea9eb09 body 453 666b756243887d1398e7a52bc8f12accd9e2bccfd14eed25cfebd084f42b6316
+item length mismatch 0x3c24bf0 453 != 462
+symbol _ZN36node115_alt_trading_action_serialize5types1_108_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$node115_alt_trading_action_serialize..types..Cancel$GT$9serialize17h34968ff9b43c181bE
+object wide-c1e79911e410f9e0.wide.8db3e99ac0bc5861-cgu.2.rcgu.o 19f48d8f6a90da72731b81223b7e41add08f7460519a6f9aead66934fea9eb09 body 453 666b756243887d1398e7a52bc8f12accd9e2bccfd14eed25cfebd084f42b6316
+item length mismatch 0x3c24bf0 453 != 462
+identical payload bytes and eight other referents, distinct +176 symbol targets
+build units-4-separate-unit
+symbol _ZN36node115_alt_trading_action_serialize8payloads15cancel_by_cloid1_141_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$node115_alt_trading_action_serialize..payloads..cancel_by_cloid..CancelByCloidAction$GT$9serialize17hd58fd52e2b9974c5E
+object wide-e1b49badaf08b7a6.wide.d751a5fc82800bb6-cgu.3.rcgu.o d47a68d61c12d33e53e2741f41d6cc243f5085863f22474a37105806dd44a664 body 533 52501f1ad81a3373fdfb0b5de58550a4ad72d2e592784d9fc6495d6e234b2afe
+target 0x46c9950 raw 499 / 533 unmasked 497 / 497
+raw differences [55, 56, 57, 155, 156, 157, 158, 176, 177, 178, 179, 310, 311, 312, 313, 368, 369, 370, 371, 404, 405, 406, 407, 445, 446, 447, 480, 481, 482, 483, 516, 517, 518, 519]
+unmasked differences []
+symbol _ZN102_$LT$$RF$mut$u20$rmp_serde..encode..Serializer$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..Serializer$GT$24serialize_newtype_struct17h48034c0f7c077604E
+object wide-e1b49badaf08b7a6.wide.d751a5fc82800bb6-cgu.1.rcgu.o a9ca39630e9b70376a04027523e955e0163883b7405177b6a90022b7f85b38c7 body 935 2a20c945e27f9c42557583833fd8c50c67baff48a64106f7f599a810c95051e5
+target 0x419faa0 raw 885 / 935 unmasked 879 / 879
+raw differences [172, 173, 174, 175, 241, 242, 243, 298, 299, 300, 372, 373, 420, 421, 422, 423, 558, 559, 560, 604, 605, 606, 760, 761, 762, 763, 791, 792, 793, 794, 869, 870, 871, 872, 875, 876, 877, 878, 893, 894, 895, 896, 923, 924, 925, 926, 931, 932, 933, 934]
+unmasked differences []
+target 0x41a4110 raw 687 / 935 unmasked 685 / 879
+raw differences [73, 74, 75, 76, 77, 78, 79, 80, 81, 82, 83, 84, 85, 86, 87, 89, 90, 91, 92, 93, 95, 96, 97, 98, 99, 100, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112, 113, 114, 115, 116, 117, 118, 119, 120, 121, 122, 123, 124, 125, 126, 127, 128, 129, 130, 131, 132, 133, 134, 135, 136, 137, 138, 139, 140, 141, 142, 143, 144, 145, 146, 147, 148, 149, 150, 153, 154, 158, 159, 160, 161, 162, 163, 164, 165, 166, 167, 168, 169, 170, 171, 172, 173, 174, 175, 176, 177, 178, 179, 180, 181, 182, 183, 184, 185, 186, 187, 188, 189, 190, 191, 192, 193, 194, 195, 196, 197, 198, 199, 200, 201, 202, 203, 204, 205, 206, 207, 209, 210, 211, 212, 213, 214, 215, 216, 217, 218, 219, 220, 221, 222, 223, 224, 225, 226, 227, 228, 229, 230, 231, 232, 233, 234, 235, 236, 237, 238, 239, 240, 241, 242, 243, 244, 245, 246, 247, 248, 249, 251, 252, 253, 254, 255, 256, 257, 258, 259, 260, 261, 262, 263, 264, 265, 266, 267, 268, 269, 270, 271, 272, 273, 274, 275, 276, 277, 278, 279, 298, 299, 300, 301, 319, 372, 373, 420, 421, 422, 423, 520, 558, 559, 560, 561, 604, 605, 606, 607, 646, 655, 760, 761, 762, 763, 791, 792, 793, 794, 869, 870, 871, 872, 875, 876, 877, 878, 893, 894, 895, 896, 923, 924, 925, 926, 931, 932, 933, 934]
+unmasked differences [73, 74, 75, 76, 77, 78, 79, 80, 81, 82, 83, 84, 85, 86, 87, 89, 90, 91, 92, 93, 95, 96, 97, 98, 99, 100, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112, 113, 114, 115, 116, 117, 118, 119, 120, 121, 122, 123, 124, 125, 126, 127, 128, 129, 130, 131, 132, 133, 134, 135, 136, 137, 138, 139, 140, 141, 142, 143, 144, 145, 146, 147, 148, 149, 150, 153, 154, 158, 159, 160, 161, 162, 163, 164, 165, 166, 167, 168, 169, 170, 171, 176, 177, 178, 179, 180, 181, 182, 183, 184, 185, 186, 187, 188, 189, 190, 191, 192, 193, 194, 195, 196, 197, 198, 199, 200, 201, 202, 203, 204, 205, 206, 207, 209, 210, 211, 212, 213, 214, 215, 216, 217, 218, 219, 220, 221, 222, 223, 224, 225, 226, 227, 228, 229, 230, 231, 232, 233, 234, 235, 236, 237, 238, 239, 240, 245, 246, 247, 248, 249, 251, 252, 253, 254, 255, 256, 257, 258, 259, 260, 261, 262, 263, 264, 265, 266, 267, 268, 269, 270, 271, 272, 273, 274, 275, 276, 277, 278, 279, 319, 520, 646, 655]
+symbol _ZN36node115_alt_trading_action_serialize5types1_115_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$node115_alt_trading_action_serialize..types..CancelByCloid$GT$9serialize17h59fe4b8cd18be472E
+object wide-e1b49badaf08b7a6.wide.d751a5fc82800bb6-cgu.2.rcgu.o 6aa77f9fad4ca307d9195900401daa6a7ee09da5ad018d3181c2157159f64b88 body 305 a156bb24dff427cbddabd20517361a7d9b9366cdb06b088dabcc709cc86c9782
+item length mismatch 0x46c9d50 305 != 536
+symbol _ZN36node115_alt_trading_action_serialize5types1_115_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$node115_alt_trading_action_serialize..types..CancelByCloid$GT$9serialize17hd2830c091bf6bf94E
+object wide-e1b49badaf08b7a6.wide.d751a5fc82800bb6-cgu.2.rcgu.o 6aa77f9fad4ca307d9195900401daa6a7ee09da5ad018d3181c2157159f64b88 body 305 a156bb24dff427cbddabd20517361a7d9b9366cdb06b088dabcc709cc86c9782
+item length mismatch 0x46c9d50 305 != 536
+symbol _ZN36node115_alt_trading_action_serialize8payloads6cancel1_125_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$node115_alt_trading_action_serialize..payloads..cancel..CancelAction$GT$9serialize17hddd0ade63e4667d2E
+object wide-e1b49badaf08b7a6.wide.d751a5fc82800bb6-cgu.3.rcgu.o d47a68d61c12d33e53e2741f41d6cc243f5085863f22474a37105806dd44a664 body 533 52501f1ad81a3373fdfb0b5de58550a4ad72d2e592784d9fc6495d6e234b2afe
+target 0x46c9950 raw 499 / 533 unmasked 497 / 497
+raw differences [55, 56, 57, 155, 156, 157, 158, 176, 177, 178, 179, 310, 311, 312, 313, 368, 369, 370, 371, 404, 405, 406, 407, 445, 446, 447, 480, 481, 482, 483, 516, 517, 518, 519]
+unmasked differences []
+symbol _ZN102_$LT$$RF$mut$u20$rmp_serde..encode..Serializer$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..Serializer$GT$24serialize_newtype_struct17h192715428f322407E
+object wide-e1b49badaf08b7a6.wide.d751a5fc82800bb6-cgu.1.rcgu.o a9ca39630e9b70376a04027523e955e0163883b7405177b6a90022b7f85b38c7 body 935 76190a9c36bedd00fa8908bd0c420dd97a188299cc0efa4df0e176b640a45aaa
+target 0x41a4110 raw 881 / 935 unmasked 879 / 879
+raw differences [168, 169, 170, 171, 237, 238, 239, 240, 298, 299, 300, 301, 372, 373, 420, 421, 422, 423, 558, 559, 560, 561, 604, 605, 606, 607, 760, 761, 762, 763, 791, 792, 793, 794, 869, 870, 871, 872, 875, 876, 877, 878, 893, 894, 895, 896, 923, 924, 925, 926, 931, 932, 933, 934]
+unmasked differences []
+target 0x419faa0 raw 690 / 935 unmasked 685 / 879
+raw differences [73, 74, 75, 76, 77, 78, 79, 80, 81, 82, 83, 84, 85, 86, 87, 89, 90, 91, 92, 93, 95, 96, 97, 98, 99, 100, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112, 113, 114, 115, 116, 117, 118, 119, 120, 121, 122, 123, 124, 125, 126, 127, 128, 129, 130, 131, 132, 133, 134, 135, 136, 137, 138, 139, 140, 141, 142, 143, 144, 145, 146, 147, 148, 149, 150, 153, 154, 158, 159, 160, 161, 162, 163, 164, 165, 166, 167, 168, 169, 170, 171, 172, 173, 174, 175, 176, 177, 178, 179, 180, 181, 182, 183, 184, 185, 186, 187, 188, 189, 190, 191, 192, 193, 194, 195, 196, 197, 198, 199, 200, 201, 202, 203, 204, 205, 206, 207, 209, 210, 211, 212, 213, 214, 215, 216, 217, 218, 219, 220, 221, 222, 223, 224, 225, 226, 227, 228, 229, 230, 231, 232, 233, 234, 235, 236, 237, 238, 239, 240, 241, 242, 243, 244, 245, 246, 247, 248, 249, 251, 252, 253, 254, 255, 256, 257, 258, 259, 260, 261, 262, 263, 264, 265, 266, 267, 268, 269, 270, 271, 272, 273, 274, 275, 276, 277, 278, 279, 298, 299, 300, 319, 372, 373, 420, 421, 422, 423, 520, 558, 559, 560, 604, 605, 606, 646, 655, 760, 761, 762, 763, 791, 792, 793, 794, 869, 870, 871, 872, 875, 876, 877, 878, 893, 894, 895, 896, 923, 924, 925, 926, 931, 932, 933, 934]
+unmasked differences [73, 74, 75, 76, 77, 78, 79, 80, 81, 82, 83, 84, 85, 86, 87, 89, 90, 91, 92, 93, 95, 96, 97, 98, 99, 100, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112, 113, 114, 115, 116, 117, 118, 119, 120, 121, 122, 123, 124, 125, 126, 127, 128, 129, 130, 131, 132, 133, 134, 135, 136, 137, 138, 139, 140, 141, 142, 143, 144, 145, 146, 147, 148, 149, 150, 153, 154, 158, 159, 160, 161, 162, 163, 164, 165, 166, 167, 172, 173, 174, 175, 176, 177, 178, 179, 180, 181, 182, 183, 184, 185, 186, 187, 188, 189, 190, 191, 192, 193, 194, 195, 196, 197, 198, 199, 200, 201, 202, 203, 204, 205, 206, 207, 209, 210, 211, 212, 213, 214, 215, 216, 217, 218, 219, 220, 221, 222, 223, 224, 225, 226, 227, 228, 229, 230, 231, 232, 233, 234, 235, 236, 241, 242, 243, 244, 245, 246, 247, 248, 249, 251, 252, 253, 254, 255, 256, 257, 258, 259, 260, 261, 262, 263, 264, 265, 266, 267, 268, 269, 270, 271, 272, 273, 274, 275, 276, 277, 278, 279, 319, 520, 646, 655]
+symbol _ZN36node115_alt_trading_action_serialize5types1_108_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$node115_alt_trading_action_serialize..types..Cancel$GT$9serialize17heaea6d4bc3211432E
+object wide-e1b49badaf08b7a6.wide.d751a5fc82800bb6-cgu.2.rcgu.o 6aa77f9fad4ca307d9195900401daa6a7ee09da5ad018d3181c2157159f64b88 body 276 0d475c3b5030b9fcec3a06947579aa9b5e46efcbf511ad62276155e7e5935b55
+item length mismatch 0x3c24bf0 276 != 462
+symbol _ZN36node115_alt_trading_action_serialize5types1_108_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$node115_alt_trading_action_serialize..types..Cancel$GT$9serialize17hc304442c67efa7d5E
+object wide-e1b49badaf08b7a6.wide.d751a5fc82800bb6-cgu.2.rcgu.o 6aa77f9fad4ca307d9195900401daa6a7ee09da5ad018d3181c2157159f64b88 body 276 0d475c3b5030b9fcec3a06947579aa9b5e46efcbf511ad62276155e7e5935b55
+item length mismatch 0x3c24bf0 276 != 462
+identical payload bytes and eight other referents, distinct +176 symbol targets
+$ make catalogue
+python3 tools/catalogue.py
+Catalogue and progress tables regenerated.
+$ python3 -B -m unittest -v tests/test_action_wire_cancel_binding_115.py tests/test_alt_action_serializers_115.py tests/test_action_wire_{compiler_windows,payload_links,payload_data,rmp_fields}_115.py
+test_changed_direct_call_fails_despite_mask (tests.test_action_wire_cancel_binding_115.CancellationBinding.test_changed_direct_call_fails_despite_mask) ... ok
+test_crossing_the_two_collections_fails (tests.test_action_wire_cancel_binding_115.CancellationBinding.test_crossing_the_two_collections_fails) ... ok
+test_replay_and_rejected_competitor (tests.test_action_wire_cancel_binding_115.CancellationBinding.test_replay_and_rejected_competitor) ... ok
+test_buffered_order_asset_callers (tests.test_alt_action_serializers_115.ActionSerializers.test_buffered_order_asset_callers) ... ok
+test_changed_code_and_bounds_are_rejected (tests.test_alt_action_serializers_115.ActionSerializers.test_changed_code_and_bounds_are_rejected) ... ok
+test_enum_order_is_the_targets (tests.test_alt_action_serializers_115.ActionSerializers.test_enum_order_is_the_targets) ... ok
+test_every_record_replays (tests.test_alt_action_serializers_115.ActionSerializers.test_every_record_replays) ... ok
+test_impl_serde_writers_are_never_registered_here (tests.test_alt_action_serializers_115.ActionSerializers.test_impl_serde_writers_are_never_registered_here) ... ok
+test_library_generic_needs_enough_code (tests.test_alt_action_serializers_115.ActionSerializers.test_library_generic_needs_enough_code) ... ok
+test_library_generics_without_action_caller_are_neutral (tests.test_alt_action_serializers_115.ActionSerializers.test_library_generics_without_action_caller_are_neutral) ... ok
+test_order_wire_asset_newtype_serializers (tests.test_alt_action_serializers_115.ActionSerializers.test_order_wire_asset_newtype_serializers) ... ok
+test_other_literal_or_jump_table_is_rejected (tests.test_alt_action_serializers_115.ActionSerializers.test_other_literal_or_jump_table_is_rejected) ... ok
+test_registered_windows_come_from_records (tests.test_alt_action_serializers_115.ActionSerializers.test_registered_windows_come_from_records) ... ok
+test_same_code_with_other_keys_is_not_matched (tests.test_alt_action_serializers_115.ActionSerializers.test_same_code_with_other_keys_is_not_matched) ... ok
+test_corruption_outside_fields (tests.test_action_wire_compiler_windows_115.CompilerWindows.test_corruption_outside_fields) ... ok
+test_dispatcher_copy_call_targets (tests.test_action_wire_compiler_windows_115.CompilerWindows.test_dispatcher_copy_call_targets) ... ok
+test_live_serializer_pointers_identify_the_same_records (tests.test_action_wire_compiler_windows_115.CompilerWindows.test_live_serializer_pointers_identify_the_same_records) ... ok
+test_reject_prediction_as_compiler_bytes (tests.test_action_wire_compiler_windows_115.CompilerWindows.test_reject_prediction_as_compiler_bytes) ... ok
+test_reuse_failures_remain_excluded (tests.test_action_wire_compiler_windows_115.CompilerWindows.test_reuse_failures_remain_excluded) ... ok
+test_trial_is_compiler_output (tests.test_action_wire_compiler_windows_115.CompilerWindows.test_trial_is_compiler_output) ... ok
+test_unplaced_only (tests.test_action_wire_compiler_windows_115.CompilerWindows.test_unplaced_only) ... ok
+test_conflict_and_count_boundaries (tests.test_action_wire_payload_links_115.PayloadLinks.test_conflict_and_count_boundaries) ... ok
+test_dynamic_bindings_and_direct_boundaries (tests.test_action_wire_payload_links_115.PayloadLinks.test_dynamic_bindings_and_direct_boundaries) ... ok
+test_every_shift_is_rejected_and_original_bytes_recovered (tests.test_action_wire_payload_links_115.PayloadLinks.test_every_shift_is_rejected_and_original_bytes_recovered) ... ok
+test_historical_inputs_and_current_schema_agree (tests.test_action_wire_payload_links_115.PayloadLinks.test_historical_inputs_and_current_schema_agree) ... ok
+test_historical_registry_record_and_reuse_label (tests.test_action_wire_payload_links_115.PayloadLinks.test_historical_registry_record_and_reuse_label) ... ok
+test_one_wrong_peer_blocks_even_a_large_majority (tests.test_action_wire_payload_links_115.PayloadLinks.test_one_wrong_peer_blocks_even_a_large_majority) ... ok
+test_peer_ordinals_and_live_records (tests.test_action_wire_payload_links_115.PayloadLinks.test_peer_ordinals_and_live_records) ... ok
+test_poison_all_same_symbol_and_same_body_copies (tests.test_action_wire_payload_links_115.PayloadLinks.test_poison_all_same_symbol_and_same_body_copies) ... ok
+test_replay_and_extents (tests.test_action_wire_payload_links_115.PayloadLinks.test_replay_and_extents) ... ok
+test_conflicting_peer_and_wrong_generalizations (tests.test_action_wire_payload_data_115.PayloadData.test_conflicting_peer_and_wrong_generalizations) ... ok
+test_historical_window_chain (tests.test_action_wire_payload_data_115.PayloadData.test_historical_window_chain) ... ok
+test_owned_writer (tests.test_action_wire_payload_data_115.PayloadData.test_owned_writer) ... ok
+test_replay_and_population (tests.test_action_wire_payload_data_115.PayloadData.test_replay_and_population) ... ok
+test_shift_each_resolved_link_and_recover_input (tests.test_action_wire_payload_data_115.PayloadData.test_shift_each_resolved_link_and_recover_input) ... ok
+test_siblings_exclude_entire_body_class (tests.test_action_wire_payload_data_115.PayloadData.test_siblings_exclude_entire_body_class) ... ok
+test_switch_must_match_every_entry_and_be_unique (tests.test_action_wire_payload_data_115.PayloadData.test_switch_must_match_every_entry_and_be_unique) ... ok
+test_cancel_items_and_wrong_writer (tests.test_action_wire_rmp_fields_115.RmpFields.test_cancel_items_and_wrong_writer) ... ok
+test_complete_disjoint_runs_and_permuted_children (tests.test_action_wire_rmp_fields_115.RmpFields.test_complete_disjoint_runs_and_permuted_children) ... ok
+test_disjoint_field_order_and_map_counts (tests.test_action_wire_rmp_fields_115.RmpFields.test_disjoint_field_order_and_map_counts) ... ok
+test_historical_bytes_prior_aliases_and_shifts (tests.test_action_wire_rmp_fields_115.RmpFields.test_historical_bytes_prior_aliases_and_shifts) ... ok
+test_inline_bytes_and_conflicting_overlaps (tests.test_action_wire_rmp_fields_115.RmpFields.test_inline_bytes_and_conflicting_overlaps) ... ok
+test_replay (tests.test_action_wire_rmp_fields_115.RmpFields.test_replay) ... ok
+test_whole_dispatchers_without_normalization (tests.test_action_wire_rmp_fields_115.RmpFields.test_whole_dispatchers_without_normalization) ... ok
+
+----------------------------------------------------------------------
+Ran 44 tests in 31.229s
+
+OK
+$ python3 -B -m unittest -v tests/test_action_wire_cancel_binding_115.py (with duplicate layout control)
+test_changed_direct_call_fails_despite_mask (tests.test_action_wire_cancel_binding_115.CancellationBinding.test_changed_direct_call_fails_despite_mask) ... ok
+test_crossing_the_two_collections_fails (tests.test_action_wire_cancel_binding_115.CancellationBinding.test_crossing_the_two_collections_fails) ... ok
+test_replay_and_rejected_competitor (tests.test_action_wire_cancel_binding_115.CancellationBinding.test_replay_and_rejected_competitor) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.328s
+
+OK
+$ python3 tools/byte_window_overlaps.py
+exit 0
