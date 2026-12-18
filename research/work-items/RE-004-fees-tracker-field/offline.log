@@ -1,0 +1,83 @@
+node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+two builds 0x56795d0 0x5679b8a FDE 0xf8dcec CFI exact
+raw 1257 / 1466 placed 1466
+caller 0x5480950 0x5480b7a
+caller 0x5481900 0x5481b2a
+0x29 2 ftr 0x929373
+0x36 4 9write_str 0x57cf860
+0x57 4 13write_map_len 0x57ce100
+0x86 4 15write_array_len 0x57ceba0
+0x9e 2 fee_schedule 0x9290d9
+0xab 4 9write_str 0x57cf860
+0xcc 4 13write_map_len 0x57ce100
+0xeb 4 15write_array_len 0x57ceba0
+0x107 2 rates 0x928f96
+0x114 4 9write_str 0x57cf860
+0x138 2 FeeRateMapSerde 0x929be6
+0x14d 4 newtype_structTdddd 0x52f88e0
+0x16a 2 tiers 0x928f9b
+0x177 4 9write_str 0x57cf860
+0x198 4 13write_map_len 0x57ce100
+0x1bc 4 15write_array_len 0x57ceba0
+0x1d8 2 vip 0x929b9f
+0x1e5 4 9write_str 0x57cf860
+0x1fd 4 7VipFees 0x52aaa10
+0x218 2 mm 0x929ba2
+0x225 4 9write_str 0x57cf860
+0x23e 4 5MmFee 0x52c8930
+0x262 2 referral_discount 0x928fa0
+0x275 4 9write_str 0x57cf860
+0x28d 4 9write_f64 0x4e380c0
+0x2ae 2 referrer_keep 0x928fb1
+0x2c1 4 9write_str 0x57cf860
+0x2d9 4 9write_f64 0x4e380c0
+0x2f1 2 destination 0x928fbe
+0x2fe 4 9write_str 0x57cf860
+0x316 2 Address 0x935ee7
+0x326 4 4H160 0x52f7bf0
+0x342 4 4UserdE 0x5674390
+0x35e 4 18StakeDiscountTiers 0x5679010
+0x379 2 weigh_spot_volume_double 0x928ff8
+0x389 4 serialize_fieldb 0x56783a0
+0x3a4 2 unrewarded_users 0x4515d0
+0x3b1 4 9write_str 0x57cf860
+0x3cd 4 8BTreeSet 0x52ca1d0
+0x3e5 2 user_states 0x9290e5
+0x3f2 4 9write_str 0x57cf860
+0x40e 4 8IndexMap 0x528ece0
+0x426 2 referrer_states 0x9290f0
+0x433 4 9write_str 0x57cf860
+0x44f 4 13ReferrerState 0x4da9070
+0x467 2 code_to_referrer 0x450f00
+0x474 4 9write_str 0x57cf860
+0x490 4 6String 0x4daa060
+0x4a8 2 referral_bucket_millis 0x9290ff
+0x4b3 4 serialize_fieldy 0x56771f0
+0x4cb 2 total_fees_collected 0x929115
+0x4db 4 4Ntli 0x5678310
+0x4f3 2 total_spot_fees_collected 0x929129
+0x503 4 3Ntl 0x5673c40
+0x51f 4 5Token 0x56744b0
+0x533 2 trials_disabled 0x929158
+0x543 4 serialize_fieldb 0x56783a0
+helper 0x57cf860 9write_str 413 1201 extent mismatch fields 9
+helper 0x57ce100 13write_map_len 224 735 extent mismatch fields 5
+helper 0x57ceba0 15write_array_len 224 735 extent mismatch fields 5
+helper 0x52f88e0 newtype_structTdddd 382 676 extent mismatch fields 10
+helper 0x52aaa10 7VipFees 931 844 extent mismatch fields 13
+helper 0x52c8930 5MmFee 915 844 extent mismatch fields 13
+helper 0x4e380c0 9write_f64 111 417 extent mismatch fields 2
+helper 0x52f7bf0 4H160 219 219 True fields 4
+helper 0x5674390 4UserdE 280 280 True fields 3
+helper 0x5679010 18StakeDiscountTiers 272 272 True fields 7
+helper 0x56783a0 serialize_fieldb 121 285 extent mismatch fields 2
+helper 0x52ca1d0 8BTreeSet 706 701 extent mismatch fields 13
+helper 0x528ece0 8IndexMap 1979 2463 extent mismatch fields 30
+helper 0x4da9070 13ReferrerState 208 219 extent mismatch fields 1
+helper 0x4daa060 6String 221 233 extent mismatch fields 1
+helper 0x56771f0 serialize_fieldy 138 138 True fields 2
+helper 0x5678310 4Ntli 133 133 True fields 2
+helper 0x5673c40 3Ntl 133 133 True fields 2
+helper 0x56744b0 5Token 286 286 True fields 3
+indexed candidates with matching FDE 0x56795d0
+rejected 57 shifted bindings 11728 bit flips 26 data and CFI changes and two shifted extents
