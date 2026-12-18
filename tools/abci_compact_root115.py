@@ -566,6 +566,13 @@ def check_write_capture(fields):
 
 
 def project_parent_owner(fields):
+    keys = (['parent_return_saved_stack', 'parent_return_load_stack',
+             'parent_pointer_stage_stack', 'parent_owner_slot']
+            + ['parent_copy_' + kind + '_' + str(i)
+               for i in range(1, 5)
+               for kind in ('source', 'destination', 'size')])
+    if any(type(fields[k]) is not int for k in keys):
+        raise ValueError('parent owner fields must be exact int')
     if fields['parent_return_saved_stack'] != fields['parent_return_load_stack']:
         raise ValueError('parent saved return slot does not join')
     position = fields['parent_pointer_stage_stack']
