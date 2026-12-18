@@ -1,0 +1,641 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "records": [
+    {
+      "start": 94836528,
+      "end": 94836955,
+      "symbol": "advance",
+      "target_body_sha256": "6115b045d3d0edb63ce495cadc363d7f7298061a3d29d42a4685675880aac8c4",
+      "source_body_sha256": "7f68dab9afdb621e9f8b14c8da9123c942491c9d7da65c0ce55f145a8e9d7ce9",
+      "comparison": {
+        "bytes": 427,
+        "raw_equal_bytes": 416,
+        "relocation_bytes": 12,
+        "non_relocation_bytes": 415,
+        "equal_non_relocation_bytes": 415,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          102,
+          103,
+          104,
+          271,
+          272,
+          273,
+          274,
+          399,
+          400,
+          401,
+          402
+        ],
+        "non_relocation_difference_offsets": []
+      },
+      "relocations": [
+        {
+          "offset": 102,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 271,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 399,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ],
+      "edges": [
+        [
+          102,
+          105773904
+        ],
+        [
+          271,
+          92237008
+        ],
+        [
+          399,
+          81599712
+        ]
+      ],
+      "cie_sha256": "78b6da08ece7423d48f0be866ea3d8c0b62f6b7053852a71a7672b490842354f",
+      "cfa": "00410e10420e18420e20420e28420e30410e38470ec00183078c068d058e048f038602038f010e38410e30420e28420e20420e18420e10410e080000",
+      "source_offset": 0
+    },
+    {
+      "start": 94837232,
+      "end": 94837394,
+      "symbol": "has",
+      "target_body_sha256": "678f0b91f70f59cf962fbe9b50fb34d50f799d6fc3cdfd1adbc02a6cf9a2f9cd",
+      "source_body_sha256": "423cc975e0a9eec1d6b2961898bd23c60d301bdb730ad730551681918a94573f",
+      "comparison": {
+        "bytes": 162,
+        "raw_equal_bytes": 158,
+        "relocation_bytes": 4,
+        "non_relocation_bytes": 158,
+        "equal_non_relocation_bytes": 158,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          142,
+          143,
+          144,
+          145
+        ],
+        "non_relocation_difference_offsets": []
+      },
+      "relocations": [
+        {
+          "offset": 142,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ],
+      "edges": [
+        [
+          142,
+          92244112
+        ]
+      ],
+      "cie_sha256": "78b6da08ece7423d48f0be866ea3d8c0b62f6b7053852a71a7672b490842354f",
+      "cfa": "00410e1002980e08410e10430e08410e10430e08",
+      "source_offset": 427
+    }
+  ],
+  "helpers": [
+    {
+      "start": 92237008,
+      "end": 92237517,
+      "symbol": "_ZN5alloc11collections9vec_deque21VecDeque$LT$T$C$A$GT$16binary_search_by17h15528c43e7b856edE",
+      "target_body_sha256": "d38ae5c6bf322a83429e98d62bfabad86d50e7f2c40d858ae7812049188368ae",
+      "source_body_sha256": "c10079d73c84e5b42b86312d2cc2350696a618c1dbcaa3179e0cdddd877e2e1b",
+      "comparison": {
+        "bytes": 509,
+        "raw_equal_bytes": 494,
+        "relocation_bytes": 20,
+        "non_relocation_bytes": 489,
+        "equal_non_relocation_bytes": 489,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          68,
+          69,
+          70,
+          232,
+          233,
+          234,
+          282,
+          283,
+          284,
+          408,
+          409,
+          410,
+          462,
+          463,
+          464
+        ],
+        "non_relocation_difference_offsets": []
+      },
+      "relocations": [
+        {
+          "offset": 68,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 232,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 282,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 408,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 462,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        }
+      ],
+      "edges": [
+        [
+          68,
+          105773904
+        ],
+        [
+          232,
+          105773904
+        ],
+        [
+          282,
+          105773904
+        ],
+        [
+          408,
+          105773904
+        ],
+        [
+          462,
+          105773904
+        ]
+      ],
+      "cie_sha256": "78b6da08ece7423d48f0be866ea3d8c0b62f6b7053852a71a7672b490842354f",
+      "cfa": "00410e10420e18420e20420e28420e30410e38410e4083078c068d058e048f03860203e7010e38410e30420e28420e20420e18420e10410e08000000"
+    },
+    {
+      "start": 92244112,
+      "end": 92244395,
+      "symbol": "_ZN5alloc11collections9vec_deque21VecDeque$LT$T$C$A$GT$16binary_search_by17hf4d1f4431c4bb85bE",
+      "target_body_sha256": "aa8a369d5696b55ad505513bedea408be36ff3115ae4a044755e38bca0148c13",
+      "source_body_sha256": "aa8a369d5696b55ad505513bedea408be36ff3115ae4a044755e38bca0148c13",
+      "comparison": {
+        "bytes": 283,
+        "raw_equal_bytes": 283,
+        "relocation_bytes": 0,
+        "non_relocation_bytes": 283,
+        "equal_non_relocation_bytes": 283,
+        "raw_equal": true,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [],
+        "non_relocation_difference_offsets": []
+      },
+      "relocations": [],
+      "edges": [],
+      "cie_sha256": "78b6da08ece7423d48f0be866ea3d8c0b62f6b7053852a71a7672b490842354f",
+      "cfa": "00000000"
+    }
+  ],
+  "unmatched": {
+    "0x4dd1ce0": {
+      "symbol": "_ZN4base6l1_map18L1Map$LT$K$C$V$GT$6insert17h0a4fc7c4bd1136d7E",
+      "source_length": 1342,
+      "target_length": 1361,
+      "source_sha256": "6642f8f1879bfa2af2523ec2d8aab01e44dcdd42c2fbd320cd5bcf39d51d491f",
+      "target_sha256": "205741a010964e8248ab2a782afe8748396f1297ac7d093bd4540adc3dbb09fd",
+      "fields": [
+        [
+          {
+            "offset": 198,
+            "width": 4,
+            "kind": 4,
+            "addend": -4
+          },
+          [
+            "symbol",
+            "_ZN98_$LT$alloc..vec..Vec$LT$T$GT$$u20$as$u20$alloc..vec..spec_from_iter..SpecFromIter$LT$T$C$I$GT$$GT$9from_iter17h5e5cb8fa261e00ffE"
+          ]
+        ],
+        [
+          {
+            "offset": 327,
+            "width": 4,
+            "kind": 4,
+            "addend": -4
+          },
+          [
+            "symbol",
+            "_ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$10dying_next17hc4266ffc0eecfa81E.llvm.5940890708887363197"
+          ]
+        ],
+        [
+          {
+            "offset": 393,
+            "width": 4,
+            "kind": 4,
+            "addend": -4
+          },
+          [
+            "symbol",
+            "_ZN5alloc11collections9vec_deque21VecDeque$LT$T$C$A$GT$16binary_search_by17hb33cf472171f54dcE"
+          ]
+        ],
+        [
+          {
+            "offset": 491,
+            "width": 4,
+            "kind": 4,
+            "addend": -4
+          },
+          [
+            "symbol",
+            "_ZN136_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$GT$$u20$as$u20$core..iter..traits..collect..FromIterator$LT$$LP$K$C$V$RP$$GT$$GT$9from_iter17h38f1f70372f7d651E"
+          ]
+        ],
+        [
+          {
+            "offset": 664,
+            "width": 4,
+            "kind": 4,
+            "addend": -4
+          },
+          [
+            "symbol",
+            "_ZN5alloc11collections9vec_deque21VecDeque$LT$T$C$A$GT$10insert_mut17h98814222563bad0cE"
+          ]
+        ],
+        [
+          {
+            "offset": 693,
+            "width": 4,
+            "kind": 9,
+            "addend": -4
+          },
+          [
+            "symbol",
+            "_rjem_sdallocx"
+          ]
+        ],
+        [
+          {
+            "offset": 791,
+            "width": 4,
+            "kind": 4,
+            "addend": -4
+          },
+          [
+            "symbol",
+            "_ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$10dying_next17hc4266ffc0eecfa81E.llvm.5940890708887363197"
+          ]
+        ],
+        [
+          {
+            "offset": 865,
+            "width": 4,
+            "kind": 9,
+            "addend": -4
+          },
+          [
+            "symbol",
+            "memcmp"
+          ]
+        ],
+        [
+          {
+            "offset": 1182,
+            "width": 4,
+            "kind": 4,
+            "addend": -4
+          },
+          [
+            "symbol",
+            "_ZN5alloc11collections5btree3map5entry28VacantEntry$LT$K$C$V$C$A$GT$12insert_entry17ha187a1fd3723ce2bE"
+          ]
+        ],
+        [
+          {
+            "offset": 1254,
+            "width": 4,
+            "kind": 2,
+            "addend": -4
+          },
+          [
+            "bytes",
+            "4f7574206f6620626f756e647320616363657373"
+          ]
+        ],
+        [
+          {
+            "offset": 1261,
+            "width": 4,
+            "kind": 2,
+            "addend": -4
+          },
+          [
+            "data",
+            null
+          ]
+        ],
+        [
+          {
+            "offset": 1272,
+            "width": 4,
+            "kind": 9,
+            "addend": -4
+          },
+          [
+            "symbol",
+            "_RNvNtCsgEmfK2I1SDS_4core6option13expect_failed"
+          ]
+        ],
+        [
+          {
+            "offset": 1307,
+            "width": 4,
+            "kind": 4,
+            "addend": -4
+          },
+          [
+            "symbol",
+            "_Unwind_Resume"
+          ]
+        ],
+        [
+          {
+            "offset": 1338,
+            "width": 4,
+            "kind": 4,
+            "addend": -4
+          },
+          [
+            "symbol",
+            "_Unwind_Resume"
+          ]
+        ]
+      ]
+    },
+    "0x5a718e0": {
+      "symbol": "record",
+      "source_length": 155,
+      "target_length": 271,
+      "source_sha256": "69fe549cb212eb00727482968a01114b5ebd058533bb4d4eaa92cf303df252e2",
+      "target_sha256": "639abd5c0a065813e54b3eb318bf8cc1a52bc6883e53913911b41317deaf3cac",
+      "fields": [
+        [
+          {
+            "offset": 32,
+            "width": 4,
+            "kind": 9,
+            "addend": -4
+          },
+          [
+            "symbol",
+            "_RNvMNtNtCs7BV8ymbiVOS_6chrono6offset3utcNtB2_3Utc3now"
+          ]
+        ],
+        [
+          {
+            "offset": 80,
+            "width": 4,
+            "kind": 4,
+            "addend": -4
+          },
+          [
+            "symbol",
+            "_ZN4base6l1_map18L1Map$LT$K$C$V$GT$6insert17hdc9cfc1737ad5b8eE"
+          ]
+        ],
+        [
+          {
+            "offset": 130,
+            "width": 4,
+            "kind": 9,
+            "addend": -4
+          },
+          [
+            "symbol",
+            "_rjem_sdallocx"
+          ]
+        ],
+        [
+          {
+            "offset": 142,
+            "width": 4,
+            "kind": 4,
+            "addend": -4
+          },
+          [
+            "symbol",
+            "_ZN99_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17hf57c79babd4747e7E"
+          ]
+        ]
+      ]
+    }
+  },
+  "equal_control": {
+    "source_sha256": "a67f036092b1ccb06d417e30e8b043893297606b61b8699ab419ae5b0f2c1b0e",
+    "comparison": {
+      "bytes": 427,
+      "raw_equal_bytes": 340,
+      "relocation_bytes": 12,
+      "non_relocation_bytes": 415,
+      "equal_non_relocation_bytes": 339,
+      "raw_equal": false,
+      "relocation_qualified": false,
+      "raw_difference_offsets": [
+        79,
+        80,
+        102,
+        103,
+        104,
+        248,
+        271,
+        272,
+        273,
+        274,
+        278,
+        287,
+        334,
+        335,
+        336,
+        337,
+        338,
+        339,
+        340,
+        341,
+        342,
+        343,
+        344,
+        345,
+        346,
+        347,
+        348,
+        349,
+        350,
+        351,
+        352,
+        353,
+        354,
+        355,
+        356,
+        357,
+        358,
+        359,
+        360,
+        361,
+        362,
+        363,
+        364,
+        365,
+        366,
+        367,
+        368,
+        369,
+        370,
+        371,
+        372,
+        373,
+        374,
+        375,
+        376,
+        377,
+        378,
+        379,
+        380,
+        381,
+        382,
+        383,
+        384,
+        385,
+        386,
+        387,
+        388,
+        389,
+        390,
+        391,
+        392,
+        393,
+        394,
+        395,
+        396,
+        397,
+        398,
+        399,
+        400,
+        401,
+        402,
+        403,
+        404,
+        405,
+        406,
+        407,
+        408
+      ],
+      "non_relocation_difference_offsets": [
+        79,
+        80,
+        248,
+        278,
+        287,
+        334,
+        335,
+        336,
+        337,
+        338,
+        339,
+        340,
+        341,
+        342,
+        343,
+        344,
+        345,
+        346,
+        347,
+        348,
+        349,
+        350,
+        351,
+        352,
+        353,
+        354,
+        355,
+        356,
+        357,
+        358,
+        359,
+        360,
+        361,
+        362,
+        363,
+        364,
+        365,
+        366,
+        367,
+        368,
+        369,
+        370,
+        371,
+        372,
+        373,
+        374,
+        375,
+        376,
+        377,
+        378,
+        379,
+        380,
+        381,
+        382,
+        383,
+        384,
+        385,
+        386,
+        387,
+        388,
+        389,
+        390,
+        391,
+        392,
+        393,
+        394,
+        395,
+        396,
+        397,
+        398,
+        399,
+        400,
+        401,
+        402,
+        407,
+        408
+      ]
+    }
+  }
+}
