@@ -86,5 +86,30 @@ class AbciLayoutSelectionTests(unittest.TestCase):
         self._rejects(self._patch(0x5490602 + 3, b'\x03'))
 
 
+class ExactCallTargetTest(unittest.TestCase):
+    def test_call_target_requires_exact_int_va_and_exact_kind(self):
+        from unittest import mock
+        class FakeVa(int):
+            def __radd__(self, other):
+                return 999999
+        class FakeKind(str):
+            def __eq__(self, other):
+                return True
+        with mock.patch.object(packet, 'read_va',
+                               return_value=bytes.fromhex('ff150a000000')):
+            with self.assertRaises(ValueError):
+                packet.call_target(b'', 4096.0, 'slot')
+            with self.assertRaises(ValueError):
+                packet.call_target(b'', FakeVa(0x1000), 'slot')
+            with self.assertRaises(ValueError):
+                packet.call_target(b'', 0x1000, FakeKind('rel'))
+            with self.assertRaises(ValueError):
+                packet.call_target(b'', 0x1000, 'solt')
+            self.assertEqual(packet.call_target(b'', 0x1000, 'slot'), 0x1000 + 6 + 10)
+        with mock.patch.object(packet, 'read_va',
+                               return_value=bytes.fromhex('e8f6ffffff')):
+            self.assertEqual(packet.call_target(b'', 0x1000, 'rel'), 0x1000 + 5 - 10)
+
+
 if __name__ == '__main__':
     unittest.main()
