@@ -430,6 +430,8 @@ def validate_historical(data):
 
 
 def rip_target(read, site, opcode):
+    if type(site) is not int or type(opcode) is not bytes:
+        raise ValueError('RIP-relative site/opcode must be exact int/bytes')
     raw = read(site, len(opcode) + 4)
     if raw[:len(opcode)] != opcode:
         raise ValueError('unexpected RIP-relative encoding')
@@ -437,6 +439,8 @@ def rip_target(read, site, opcode):
 
 
 def immediate(read, site, opcode, fmt):
+    if type(site) is not int or type(opcode) is not bytes or type(fmt) is not str:
+        raise ValueError('immediate site/opcode/fmt must be exact int/bytes/str')
     count = struct.calcsize(fmt)
     raw = read(site, len(opcode) + count)
     if raw[:len(opcode)] != opcode:
