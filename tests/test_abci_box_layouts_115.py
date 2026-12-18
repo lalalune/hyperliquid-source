@@ -90,5 +90,32 @@ class AbciBoxLayoutsTests(unittest.TestCase):
         self._rejects(self._patch(0x538e831, struct.pack('<i', rel + 0x10)))
 
 
+class ExactClassifyTest(unittest.TestCase):
+    def test_classify_requires_exact_inputs(self):
+        from unittest import mock
+        class FakeInt(int):
+            def __rsub__(self, other):
+                return 0
+        class FakeSet(set):
+            def __contains__(self, item):
+                return True
+        a = struct.pack('<i', 0)
+        b = struct.pack('<i', packet.SHIFT)
+        def run(*args):
+            with mock.patch.object(packet, 'read_va', side_effect=[a, b]), \
+                 mock.patch.object(packet, '_ranges', return_value={'.rodata': (0, 0)}):
+                return packet.classify(*args)
+        for args in [(bytearray(b'x'), 0x1000, 0x2000, 4, set()),
+                     (b'x', 4096.0, 0x2000, 4, set()),
+                     (b'x', 0x1000, True, 4, set()),
+                     (b'x', FakeInt(0x1000), 0x2000, 4, set()),
+                     (b'x', 0x1000, 0x2000, 4.0, set()),
+                     (b'x', 0x1000, 0x2000, 4, FakeSet())]:
+            with self.assertRaises(ValueError):
+                run(*args)
+        self.assertEqual(run(b'x', 0x1000, 0x2000, 4, set())['field'],
+                         [(0, 0, packet.SHIFT)])
+
+
 if __name__ == '__main__':
     unittest.main()
