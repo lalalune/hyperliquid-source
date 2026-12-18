@@ -215,6 +215,15 @@ def check_census(rows, data):
         key = (row["start"], row["harness"])
         require(key not in seen, f"duplicate census row: {key}")
         seen.add(key)
+        require(row["key"] == [int(want["start"], 16), want["symbol"], want["candidate_record"]],
+                f'{row["start"]}: selected symbol and record')
+        require(1 <= row["fde_position"] <= row["object_fdes"], f'{row["start"]}: FDE index')
+        require(row["node_fde_va_mod8"] == row["node_fde_va"] % 8, f'{row["start"]}: node residue')
+        require(row["rebuild_fde_section_offset"] >= 0 and row["rebuild_fde_section_offset"] % 4 == 0,
+                f'{row["start"]}: unaligned rebuild FDE')
+        delta = 4 if want["direction"] == "rebuild-padded" else -4
+        require(row["rebuild_cfa_bytes"] == int(want["node_cfa_bytes"]) + delta,
+                f'{row["start"]}: padding length')
         require(row["direction"] == want["direction"], f'{row["start"]}: census direction')
         require(row["rebuild_marked"] == (row["direction"] == "rebuild-padded"),
                 f'{row["start"]}: census marker')
@@ -322,6 +331,10 @@ def check(rows, harnesses):
     attempted_groups = [row["group"] for row in data["builds"]]
     require(len(attempted_groups) == len(set(attempted_groups)), "duplicate attempted build groups")
     require(set(attempted_groups) == expected_groups, "attempted build groups do not cover the padding ledger")
+    by_group = groups(rows, harnesses)
+    for build in data["builds"]:
+        expected = sorted({int(row["harness"]) for row in by_group[build["group"]]})
+        require(build["harnesses"] == expected, f'{build["group"]}: build harness IDs')
     reproduced = check_census(rows, data)
     require(summary(rows, harnesses) == json.loads((HERE / "summary.json").read_text()), "summary.json drift")
     return {"padding_rows": len(rows), "reproduced_rows": len(reproduced),
