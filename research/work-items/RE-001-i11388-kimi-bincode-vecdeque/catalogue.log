@@ -1,0 +1,16 @@
+python3 tools/catalogue.py
+Traceback (most recent call last):
+  File "/home/user/hl115-kimi-i11388-next/tools/catalogue.py", line 492, in <module>
+    main()
+  File "/home/user/hl115-kimi-i11388-next/tools/catalogue.py", line 232, in main
+    for relative, content in generate().items():
+                             ^^^^^^^^^^
+  File "/home/user/hl115-kimi-i11388-next/tools/catalogue.py", line 447, in generate
+    coverage = load_coverage(root, 'research/byte-windows.json', components)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/user/hl115-kimi-i11388-next/tools/byte_progress.py", line 335, in load_coverage
+    require(owner.get('start') == start and owner.get('end') == end
+  File "/home/user/hl115-kimi-i11388-next/tools/byte_progress.py", line 11, in require
+    raise ValueError(message)
+ValueError: Relocation record belongs to another window
+make: *** [Makefile:30: catalogue] Error 1

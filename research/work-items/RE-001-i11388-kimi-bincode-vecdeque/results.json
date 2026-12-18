@@ -1,0 +1,1876 @@
+{
+  "array_helper": {
+    "already_established_elsewhere": true,
+    "candidate_body_sha256": "92b31d4addc03af4de4aadd420ab91ad07f73ca1d2d3fef770d0baf22312c64e",
+    "candidate_bytes": 151,
+    "new_matched_coverage_bytes": 0,
+    "non_relocation_difference_count": 0,
+    "non_relocation_difference_offsets": [],
+    "raw_difference_count": 12,
+    "raw_difference_offsets": [
+      34,
+      35,
+      36,
+      57,
+      58,
+      59,
+      80,
+      81,
+      82,
+      103,
+      104,
+      105
+    ],
+    "raw_equal": false,
+    "relocation_masked_byte_count": 16,
+    "relocation_qualified": true,
+    "relocations": [
+      {
+        "addend": -4,
+        "offset": 34,
+        "symbol": "_ZN12bincode_fork17varint_encode_u6417h3ccfd26c23edea7fE",
+        "type": 4,
+        "type_name": "R_X86_64_PLT32",
+        "width": 4
+      },
+      {
+        "addend": -4,
+        "offset": 57,
+        "symbol": "_ZN12bincode_fork17varint_encode_u6417h3ccfd26c23edea7fE",
+        "type": 4,
+        "type_name": "R_X86_64_PLT32",
+        "width": 4
+      },
+      {
+        "addend": -4,
+        "offset": 80,
+        "symbol": "_ZN12bincode_fork17varint_encode_u6417h3ccfd26c23edea7fE",
+        "type": 4,
+        "type_name": "R_X86_64_PLT32",
+        "width": 4
+      },
+      {
+        "addend": -4,
+        "offset": 103,
+        "symbol": "_ZN12bincode_fork17varint_encode_u6417h3ccfd26c23edea7fE",
+        "type": 4,
+        "type_name": "R_X86_64_PLT32",
+        "width": 4
+      }
+    ],
+    "status": "same_extent",
+    "target_body_sha256": "dffbe6cdd6488f508e0c49fa84514cbce75a33552cffbc5e99b584e95094f7cd",
+    "target_bytes": 151,
+    "target_direct_call_destinations": [
+      "0x29360e0",
+      "0x29360e0",
+      "0x29360e0",
+      "0x29360e0"
+    ],
+    "target_end": "0x27880e7",
+    "target_start": "0x2788050"
+  },
+  "bodies": {
+    "candidate.direct_pic.array": {
+      "length": 155,
+      "offset": 2039,
+      "sha256": "c0de815f3a180682d1aef30a44a131c6d469f39a11b6ac837864acc6f5b69448"
+    },
+    "candidate.direct_pic.main": {
+      "length": 481,
+      "offset": 1558,
+      "sha256": "e0a26018b937897fee308cc51f51a41bc397a8562728a4a2c53f10c362fbd1bb"
+    },
+    "candidate.direct_pic.varint": {
+      "length": 138,
+      "offset": 2194,
+      "sha256": "2c072bcd933a5149c0c27e369f451e1d3217abf93a10410911cde62a68502247"
+    },
+    "candidate.direct_static.array": {
+      "length": 151,
+      "offset": 1272,
+      "sha256": "92b31d4addc03af4de4aadd420ab91ad07f73ca1d2d3fef770d0baf22312c64e"
+    },
+    "candidate.direct_static.main": {
+      "length": 430,
+      "offset": 842,
+      "sha256": "61235f43064b58178e2c436f191d9a9130575471b2ecc28e90f1cb20343d182b"
+    },
+    "candidate.direct_static.varint": {
+      "length": 135,
+      "offset": 1423,
+      "sha256": "904a33c06b21ce9fc5f5598e288585a280107cbaa25ce1b80d4c76ed65410c56"
+    },
+    "candidate.iterator_copied_pic.array": {
+      "length": 155,
+      "offset": 2942,
+      "sha256": "c0de815f3a180682d1aef30a44a131c6d469f39a11b6ac837864acc6f5b69448"
+    },
+    "candidate.iterator_copied_pic.main": {
+      "length": 610,
+      "offset": 2332,
+      "sha256": "3e85ab7b769e894564c2c477e2628d988950a48007d1c2ad1e0010882b9855e4"
+    },
+    "candidate.iterator_copied_pic.varint": {
+      "length": 138,
+      "offset": 3097,
+      "sha256": "2c072bcd933a5149c0c27e369f451e1d3217abf93a10410911cde62a68502247"
+    },
+    "candidate.opaque_temporary_static.array": {
+      "length": 151,
+      "offset": 4629,
+      "sha256": "92b31d4addc03af4de4aadd420ab91ad07f73ca1d2d3fef770d0baf22312c64e"
+    },
+    "candidate.opaque_temporary_static.main": {
+      "length": 539,
+      "offset": 4090,
+      "sha256": "bb4455f294c16623210081c7880b2f60af73b3b2a3bbbbe12f049bb860738ceb"
+    },
+    "candidate.opaque_temporary_static.varint": {
+      "length": 135,
+      "offset": 4780,
+      "sha256": "904a33c06b21ce9fc5f5598e288585a280107cbaa25ce1b80d4c76ed65410c56"
+    },
+    "candidate.whole_element_copy_pic.array": {
+      "length": 155,
+      "offset": 3797,
+      "sha256": "c0de815f3a180682d1aef30a44a131c6d469f39a11b6ac837864acc6f5b69448"
+    },
+    "candidate.whole_element_copy_pic.main": {
+      "length": 562,
+      "offset": 3235,
+      "sha256": "ffd90ff0eff0368f3974a36f02e8fffed49eb986c8230b410b90919330e13eb6"
+    },
+    "candidate.whole_element_copy_pic.varint": {
+      "length": 138,
+      "offset": 3952,
+      "sha256": "2c072bcd933a5149c0c27e369f451e1d3217abf93a10410911cde62a68502247"
+    },
+    "target.array": {
+      "length": 151,
+      "offset": 536,
+      "sha256": "dffbe6cdd6488f508e0c49fa84514cbce75a33552cffbc5e99b584e95094f7cd"
+    },
+    "target.main": {
+      "length": 536,
+      "offset": 0,
+      "sha256": "6933d339cfa15f1f5760104389a8022789afadc27400ea97f59a9775dcb5b374"
+    },
+    "target.varint": {
+      "length": 155,
+      "offset": 687,
+      "sha256": "7999abac373a194cf576191552fb9925eba6de717da7a9aff50a8d350f344360"
+    }
+  },
+  "bodies_file": "bodies.bin",
+  "bodies_sha256": "f2f0de6f38327747e787a0b3193219dfc26e0fd359f29b9ac96ac5d5e5439242",
+  "byte_window_registration": false,
+  "candidates": [
+    {
+      "candidate_body_sha256": "61235f43064b58178e2c436f191d9a9130575471b2ecc28e90f1cb20343d182b",
+      "candidate_bytes": 430,
+      "comparison": {
+        "aligned_byte_comparison": null,
+        "non_relocation_difference_count": null,
+        "raw_difference_count": null,
+        "relocation_qualified": false,
+        "status": "extent_mismatch"
+      },
+      "diagnostic_only": false,
+      "id": "direct_static",
+      "linkage": "static",
+      "object_sha256": "3d9ea7bc210e7b91cdaa7aafd913a04f953462f8de0a77d47fbe1745070ff4d2",
+      "source": "model.rs",
+      "source_backed": true,
+      "target_bytes": 536,
+      "target_end": "0x24e8a78",
+      "target_start": "0x24e8860"
+    },
+    {
+      "candidate_body_sha256": "e0a26018b937897fee308cc51f51a41bc397a8562728a4a2c53f10c362fbd1bb",
+      "candidate_bytes": 481,
+      "comparison": {
+        "aligned_byte_comparison": null,
+        "non_relocation_difference_count": null,
+        "raw_difference_count": null,
+        "relocation_qualified": false,
+        "status": "extent_mismatch"
+      },
+      "diagnostic_only": false,
+      "id": "direct_pic",
+      "linkage": "pic",
+      "object_sha256": "8bac18284686550c2de15fe3abb4f7a9f1d910fe4ea6232c4b79b965a906566a",
+      "source": "model.rs",
+      "source_backed": true,
+      "target_bytes": 536,
+      "target_end": "0x24e8a78",
+      "target_start": "0x24e8860"
+    },
+    {
+      "candidate_body_sha256": "3e85ab7b769e894564c2c477e2628d988950a48007d1c2ad1e0010882b9855e4",
+      "candidate_bytes": 610,
+      "comparison": {
+        "aligned_byte_comparison": null,
+        "non_relocation_difference_count": null,
+        "raw_difference_count": null,
+        "relocation_qualified": false,
+        "status": "extent_mismatch"
+      },
+      "diagnostic_only": false,
+      "id": "iterator_copied_pic",
+      "linkage": "pic",
+      "object_sha256": "8be51a071377b1fe0af4b2ee0bdf5d26b76fbd606f1f12ecf31294d772713beb",
+      "source": "variants/iterator_copied.rs",
+      "source_backed": true,
+      "target_bytes": 536,
+      "target_end": "0x24e8a78",
+      "target_start": "0x24e8860"
+    },
+    {
+      "candidate_body_sha256": "ffd90ff0eff0368f3974a36f02e8fffed49eb986c8230b410b90919330e13eb6",
+      "candidate_bytes": 562,
+      "comparison": {
+        "aligned_byte_comparison": null,
+        "non_relocation_difference_count": null,
+        "raw_difference_count": null,
+        "relocation_qualified": false,
+        "status": "extent_mismatch"
+      },
+      "diagnostic_only": false,
+      "id": "whole_element_copy_pic",
+      "linkage": "pic",
+      "object_sha256": "f8b4c2dae7afa86f5a79d921709e76cb39f085c38bf60c8879ed84952122333d",
+      "source": "variants/whole_element_copy.rs",
+      "source_backed": true,
+      "target_bytes": 536,
+      "target_end": "0x24e8a78",
+      "target_start": "0x24e8860"
+    },
+    {
+      "candidate_body_sha256": "bb4455f294c16623210081c7880b2f60af73b3b2a3bbbbe12f049bb860738ceb",
+      "candidate_bytes": 539,
+      "comparison": {
+        "aligned_byte_comparison": null,
+        "non_relocation_difference_count": null,
+        "raw_difference_count": null,
+        "relocation_qualified": false,
+        "status": "extent_mismatch"
+      },
+      "diagnostic_only": true,
+      "id": "opaque_temporary_static",
+      "linkage": "static",
+      "object_sha256": "1051bffd6877812f6bbb7bca8005f7b889b2b90465c78c76f8faf1a94583ebd4",
+      "source": "variants/opaque_temporary.rs",
+      "source_backed": false,
+      "target_bytes": 536,
+      "target_end": "0x24e8a78",
+      "target_start": "0x24e8860"
+    }
+  ],
+  "captured_code_executed": false,
+  "closest_source_backed_question": "Which private element/limb type or private encoding implementation materializes both 32-byte values before calling the four-varint helper, given that upstream derive forwards references and upstream ruint encodes a little-endian byte slice?",
+  "corruption_controls": [
+    {
+      "control": "wrong target FDE bounds",
+      "rejected": true
+    },
+    {
+      "control": "non-relocation helper byte corruption",
+      "rejected": true
+    },
+    {
+      "control": "call opcode outside relocation mask",
+      "rejected": true
+    },
+    {
+      "control": "wrong candidate relocation destination",
+      "rejected": true
+    },
+    {
+      "control": "wrong target direct-call destination",
+      "rejected": true
+    },
+    {
+      "control": "wrong helper length",
+      "rejected": true
+    }
+  ],
+  "full_scope_gate_claim": false,
+  "new_matched_coverage_bytes": 0,
+  "reproducibility": {
+    "builds": {
+      "build-a": {
+        "candidates": {
+          "direct_pic": {
+            "functions": {
+              "array": {
+                "body_sha256": "c0de815f3a180682d1aef30a44a131c6d469f39a11b6ac837864acc6f5b69448",
+                "bytes": 155,
+                "fde": {
+                  "bytes": 155,
+                  "cie_augmentation": "zR",
+                  "cie_offset": "00000000",
+                  "end": "0x9b",
+                  "fde_offset": "00000084",
+                  "lsda_absent": true,
+                  "start": "0x0"
+                },
+                "relocations": [
+                  {
+                    "addend": -4,
+                    "offset": 35,
+                    "symbol": "_ZN12bincode_fork17varint_encode_u6417h3ccfd26c23edea7fE",
+                    "type": 9,
+                    "type_name": "R_X86_64_GOTPCREL",
+                    "width": 4
+                  },
+                  {
+                    "addend": -4,
+                    "offset": 59,
+                    "symbol": "_ZN12bincode_fork17varint_encode_u6417h3ccfd26c23edea7fE",
+                    "type": 9,
+                    "type_name": "R_X86_64_GOTPCREL",
+                    "width": 4
+                  },
+                  {
+                    "addend": -4,
+                    "offset": 83,
+                    "symbol": "_ZN12bincode_fork17varint_encode_u6417h3ccfd26c23edea7fE",
+                    "type": 9,
+                    "type_name": "R_X86_64_GOTPCREL",
+                    "width": 4
+                  },
+                  {
+                    "addend": -4,
+                    "offset": 107,
+                    "symbol": "_ZN12bincode_fork17varint_encode_u6417h3ccfd26c23edea7fE",
+                    "type": 9,
+                    "type_name": "R_X86_64_GOTPCREL",
+                    "width": 4
+                  }
+                ],
+                "symbols": [
+                  "_ZN63_$LT$$u5b$T$u3b$$u20$N$u5d$$u20$as$u20$bincode_fork..Encode$GT$6encode17heeb576097f1ed0cbE"
+                ]
+              },
+              "main": {
+                "body_sha256": "e0a26018b937897fee308cc51f51a41bc397a8562728a4a2c53f10c362fbd1bb",
+                "bytes": 481,
+                "fde": {
+                  "bytes": 481,
+                  "cie_augmentation": "zR",
+                  "cie_offset": "00000000",
+                  "end": "0x1e1",
+                  "fde_offset": "00000034",
+                  "lsda_absent": true,
+                  "start": "0x0"
+                },
+                "relocations": [
+                  {
+                    "addend": -4,
+                    "offset": 44,
+                    "symbol": "_ZN12bincode_fork17varint_encode_u6417h3ccfd26c23edea7fE",
+                    "type": 9,
+                    "type_name": "R_X86_64_GOTPCREL",
+                    "width": 4
+                  },
+                  {
+                    "addend": -4,
+                    "offset": 198,
+                    "symbol": "_ZN63_$LT$$u5b$T$u3b$$u20$N$u5d$$u20$as$u20$bincode_fork..Encode$GT$6encode17heeb576097f1ed0cbE",
+                    "type": 9,
+                    "type_name": "R_X86_64_GOTPCREL",
+                    "width": 4
+                  },
+                  {
+                    "addend": -4,
+                    "offset": 471,
+                    "symbol": "",
+                    "type": 2,
+                    "type_name": "R_X86_64_PC32",
+                    "width": 4
+                  },
+                  {
+                    "addend": -4,
+                    "offset": 477,
+                    "symbol": "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow",
+                    "type": 9,
+                    "type_name": "R_X86_64_GOTPCREL",
+                    "width": 4
+                  }
+                ],
+                "symbols": [
+                  "_ZN18vecdeque_candidate23encode_vecdeque_element17h9950c15bb031c8dbE"
+                ]
+              },
+              "varint": {
+                "body_sha256": "2c072bcd933a5149c0c27e369f451e1d3217abf93a10410911cde62a68502247",
+                "bytes": 138,
+                "fde": {
+                  "bytes": 138,
+                  "cie_augmentation": "zR",
+                  "cie_offset": "00000000",
+                  "end": "0x8a",
+                  "fde_offset": "00000018",
+                  "lsda_absent": true,
+                  "start": "0x0"
+                },
+                "relocations": [
+                  {
+                    "addend": -4,
+                    "offset": 128,
+                    "symbol": "",
+                    "type": 2,
+                    "type_name": "R_X86_64_PC32",
+                    "width": 4
+                  },
+                  {
+                    "addend": -4,
+                    "offset": 134,
+                    "symbol": "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow",
+                    "type": 9,
+                    "type_name": "R_X86_64_GOTPCREL",
+                    "width": 4
+                  }
+                ],
+                "symbols": [
+                  "_ZN12bincode_fork17varint_encode_u6417h3ccfd26c23edea7fE"
+                ]
+              }
+            },
+            "linkage": "pic",
+            "object_sha256": "8bac18284686550c2de15fe3abb4f7a9f1d910fe4ea6232c4b79b965a906566a",
+            "source": "model.rs",
+            "source_sha256": "9ff3cd7146922bd9e231a6402f0f84327e31db76e5daf35e2609781f539ab655"
+          },
+          "direct_static": {
+            "functions": {
+              "array": {
+                "body_sha256": "92b31d4addc03af4de4aadd420ab91ad07f73ca1d2d3fef770d0baf22312c64e",
+                "bytes": 151,
+                "fde": {
+                  "bytes": 151,
+                  "cie_augmentation": "zR",
+                  "cie_offset": "00000000",
+                  "end": "0x97",
+                  "fde_offset": "00000084",
+                  "lsda_absent": true,
+                  "start": "0x0"
+                },
+                "relocations": [
+                  {
+                    "addend": -4,
+                    "offset": 34,
+                    "symbol": "_ZN12bincode_fork17varint_encode_u6417h3ccfd26c23edea7fE",
+                    "type": 4,
+                    "type_name": "R_X86_64_PLT32",
+                    "width": 4
+                  },
+                  {
+                    "addend": -4,
+                    "offset": 57,
+                    "symbol": "_ZN12bincode_fork17varint_encode_u6417h3ccfd26c23edea7fE",
+                    "type": 4,
+                    "type_name": "R_X86_64_PLT32",
+                    "width": 4
+                  },
+                  {
+                    "addend": -4,
+                    "offset": 80,
+                    "symbol": "_ZN12bincode_fork17varint_encode_u6417h3ccfd26c23edea7fE",
+                    "type": 4,
+                    "type_name": "R_X86_64_PLT32",
+                    "width": 4
+                  },
+                  {
+                    "addend": -4,
+                    "offset": 103,
+                    "symbol": "_ZN12bincode_fork17varint_encode_u6417h3ccfd26c23edea7fE",
+                    "type": 4,
+                    "type_name": "R_X86_64_PLT32",
+                    "width": 4
+                  }
+                ],
+                "symbols": [
+                  "_ZN63_$LT$$u5b$T$u3b$$u20$N$u5d$$u20$as$u20$bincode_fork..Encode$GT$6encode17heeb576097f1ed0cbE"
+                ]
+              },
+              "main": {
+                "body_sha256": "61235f43064b58178e2c436f191d9a9130575471b2ecc28e90f1cb20343d182b",
+                "bytes": 430,
+                "fde": {
+                  "bytes": 430,
+                  "cie_augmentation": "zR",
+                  "cie_offset": "00000000",
+                  "end": "0x1ae",
+                  "fde_offset": "00000034",
+                  "lsda_absent": true,
+                  "start": "0x0"
+                },
+                "relocations": [
+                  {
+                    "addend": -4,
+                    "offset": 43,
+                    "symbol": "_ZN12bincode_fork17varint_encode_u6417h3ccfd26c23edea7fE",
+                    "type": 4,
+                    "type_name": "R_X86_64_PLT32",
+                    "width": 4
+                  },
+                  {
+                    "addend": -4,
+                    "offset": 258,
+                    "symbol": "_ZN63_$LT$$u5b$T$u3b$$u20$N$u5d$$u20$as$u20$bincode_fork..Encode$GT$6encode17heeb576097f1ed0cbE",
+                    "type": 4,
+                    "type_name": "R_X86_64_PLT32",
+                    "width": 4
+                  },
+                  {
+                    "addend": -4,
+                    "offset": 284,
+                    "symbol": "_ZN63_$LT$$u5b$T$u3b$$u20$N$u5d$$u20$as$u20$bincode_fork..Encode$GT$6encode17heeb576097f1ed0cbE",
+                    "type": 4,
+                    "type_name": "R_X86_64_PLT32",
+                    "width": 4
+                  },
+                  {
+                    "addend": 0,
+                    "offset": 421,
+                    "symbol": "",
+                    "type": 10,
+                    "type_name": "R_X86_64_GOTPCRELX",
+                    "width": 4
+                  },
+                  {
+                    "addend": -4,
+                    "offset": 426,
+                    "symbol": "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow",
+                    "type": 4,
+                    "type_name": "R_X86_64_PLT32",
+                    "width": 4
+                  }
+                ],
+                "symbols": [
+                  "_ZN18vecdeque_candidate23encode_vecdeque_element17h9950c15bb031c8dbE"
+                ]
+              },
+              "varint": {
+                "body_sha256": "904a33c06b21ce9fc5f5598e288585a280107cbaa25ce1b80d4c76ed65410c56",
+                "bytes": 135,
+                "fde": {
+                  "bytes": 135,
+                  "cie_augmentation": "zR",
+                  "cie_offset": "00000000",
+                  "end": "0x87",
+                  "fde_offset": "00000018",
+                  "lsda_absent": true,
+                  "start": "0x0"
+                },
+                "relocations": [
+                  {
+                    "addend": 0,
+                    "offset": 126,
+                    "symbol": "",
+                    "type": 10,
+                    "type_name": "R_X86_64_GOTPCRELX",
+                    "width": 4
+                  },
+                  {
+                    "addend": -4,
+                    "offset": 131,
+                    "symbol": "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow",
+                    "type": 4,
+                    "type_name": "R_X86_64_PLT32",
+                    "width": 4
+                  }
+                ],
+                "symbols": [
+                  "_ZN12bincode_fork17varint_encode_u6417h3ccfd26c23edea7fE"
+                ]
+              }
+            },
+            "linkage": "static",
+            "object_sha256": "3d9ea7bc210e7b91cdaa7aafd913a04f953462f8de0a77d47fbe1745070ff4d2",
+            "source": "model.rs",
+            "source_sha256": "9ff3cd7146922bd9e231a6402f0f84327e31db76e5daf35e2609781f539ab655"
+          },
+          "iterator_copied_pic": {
+            "functions": {
+              "array": {
+                "body_sha256": "c0de815f3a180682d1aef30a44a131c6d469f39a11b6ac837864acc6f5b69448",
+                "bytes": 155,
+                "fde": {
+                  "bytes": 155,
+                  "cie_augmentation": "zR",
+                  "cie_offset": "00000000",
+                  "end": "0x9b",
+                  "fde_offset": "00000084",
+                  "lsda_absent": true,
+                  "start": "0x0"
+                },
+                "relocations": [
+                  {
+                    "addend": -4,
+                    "offset": 35,
+                    "symbol": "_ZN12bincode_fork17varint_encode_u6417h3ccfd26c23edea7fE",
+                    "type": 9,
+                    "type_name": "R_X86_64_GOTPCREL",
+                    "width": 4
+                  },
+                  {
+                    "addend": -4,
+                    "offset": 59,
+                    "symbol": "_ZN12bincode_fork17varint_encode_u6417h3ccfd26c23edea7fE",
+                    "type": 9,
+                    "type_name": "R_X86_64_GOTPCREL",
+                    "width": 4
+                  },
+                  {
+                    "addend": -4,
+                    "offset": 83,
+                    "symbol": "_ZN12bincode_fork17varint_encode_u6417h3ccfd26c23edea7fE",
+                    "type": 9,
+                    "type_name": "R_X86_64_GOTPCREL",
+                    "width": 4
+                  },
+                  {
+                    "addend": -4,
+                    "offset": 107,
+                    "symbol": "_ZN12bincode_fork17varint_encode_u6417h3ccfd26c23edea7fE",
+                    "type": 9,
+                    "type_name": "R_X86_64_GOTPCREL",
+                    "width": 4
+                  }
+                ],
+                "symbols": [
+                  "_ZN63_$LT$$u5b$T$u3b$$u20$N$u5d$$u20$as$u20$bincode_fork..Encode$GT$6encode17heeb576097f1ed0cbE"
+                ]
+              },
+              "main": {
+                "body_sha256": "3e85ab7b769e894564c2c477e2628d988950a48007d1c2ad1e0010882b9855e4",
+                "bytes": 610,
+                "fde": {
+                  "bytes": 610,
+                  "cie_augmentation": "zR",
+                  "cie_offset": "00000000",
+                  "end": "0x262",
+                  "fde_offset": "00000034",
+                  "lsda_absent": true,
+                  "start": "0x0"
+                },
+                "relocations": [
+                  {
+                    "addend": -4,
+                    "offset": 47,
+                    "symbol": "_ZN12bincode_fork17varint_encode_u6417h3ccfd26c23edea7fE",
+                    "type": 9,
+                    "type_name": "R_X86_64_GOTPCREL",
+                    "width": 4
+                  },
+                  {
+                    "addend": -4,
+                    "offset": 201,
+                    "symbol": "_ZN63_$LT$$u5b$T$u3b$$u20$N$u5d$$u20$as$u20$bincode_fork..Encode$GT$6encode17heeb576097f1ed0cbE",
+                    "type": 9,
+                    "type_name": "R_X86_64_GOTPCREL",
+                    "width": 4
+                  },
+                  {
+                    "addend": -4,
+                    "offset": 600,
+                    "symbol": "",
+                    "type": 2,
+                    "type_name": "R_X86_64_PC32",
+                    "width": 4
+                  },
+                  {
+                    "addend": -4,
+                    "offset": 606,
+                    "symbol": "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow",
+                    "type": 9,
+                    "type_name": "R_X86_64_GOTPCREL",
+                    "width": 4
+                  }
+                ],
+                "symbols": [
+                  "_ZN18vecdeque_candidate23encode_vecdeque_element17h9950c15bb031c8dbE"
+                ]
+              },
+              "varint": {
+                "body_sha256": "2c072bcd933a5149c0c27e369f451e1d3217abf93a10410911cde62a68502247",
+                "bytes": 138,
+                "fde": {
+                  "bytes": 138,
+                  "cie_augmentation": "zR",
+                  "cie_offset": "00000000",
+                  "end": "0x8a",
+                  "fde_offset": "00000018",
+                  "lsda_absent": true,
+                  "start": "0x0"
+                },
+                "relocations": [
+                  {
+                    "addend": -4,
+                    "offset": 128,
+                    "symbol": "",
+                    "type": 2,
+                    "type_name": "R_X86_64_PC32",
+                    "width": 4
+                  },
+                  {
+                    "addend": -4,
+                    "offset": 134,
+                    "symbol": "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow",
+                    "type": 9,
+                    "type_name": "R_X86_64_GOTPCREL",
+                    "width": 4
+                  }
+                ],
+                "symbols": [
+                  "_ZN12bincode_fork17varint_encode_u6417h3ccfd26c23edea7fE"
+                ]
+              }
+            },
+            "linkage": "pic",
+            "object_sha256": "8be51a071377b1fe0af4b2ee0bdf5d26b76fbd606f1f12ecf31294d772713beb",
+            "source": "variants/iterator_copied.rs",
+            "source_sha256": "3d18b1fd265810c62182c7ef288ab52dc1e1bcee6e93b154f7822b31f48b3381"
+          },
+          "opaque_temporary_static": {
+            "functions": {
+              "array": {
+                "body_sha256": "92b31d4addc03af4de4aadd420ab91ad07f73ca1d2d3fef770d0baf22312c64e",
+                "bytes": 151,
+                "fde": {
+                  "bytes": 151,
+                  "cie_augmentation": "zR",
+                  "cie_offset": "00000000",
+                  "end": "0x97",
+                  "fde_offset": "00000084",
+                  "lsda_absent": true,
+                  "start": "0x0"
+                },
+                "relocations": [
+                  {
+                    "addend": -4,
+                    "offset": 34,
+                    "symbol": "_ZN12bincode_fork17varint_encode_u6417h3ccfd26c23edea7fE",
+                    "type": 4,
+                    "type_name": "R_X86_64_PLT32",
+                    "width": 4
+                  },
+                  {
+                    "addend": -4,
+                    "offset": 57,
+                    "symbol": "_ZN12bincode_fork17varint_encode_u6417h3ccfd26c23edea7fE",
+                    "type": 4,
+                    "type_name": "R_X86_64_PLT32",
+                    "width": 4
+                  },
+                  {
+                    "addend": -4,
+                    "offset": 80,
+                    "symbol": "_ZN12bincode_fork17varint_encode_u6417h3ccfd26c23edea7fE",
+                    "type": 4,
+                    "type_name": "R_X86_64_PLT32",
+                    "width": 4
+                  },
+                  {
+                    "addend": -4,
+                    "offset": 103,
+                    "symbol": "_ZN12bincode_fork17varint_encode_u6417h3ccfd26c23edea7fE",
+                    "type": 4,
+                    "type_name": "R_X86_64_PLT32",
+                    "width": 4
+                  }
+                ],
+                "symbols": [
+                  "_ZN63_$LT$$u5b$T$u3b$$u20$N$u5d$$u20$as$u20$bincode_fork..Encode$GT$6encode17heeb576097f1ed0cbE"
+                ]
+              },
+              "main": {
+                "body_sha256": "bb4455f294c16623210081c7880b2f60af73b3b2a3bbbbe12f049bb860738ceb",
+                "bytes": 539,
+                "fde": {
+                  "bytes": 539,
+                  "cie_augmentation": "zR",
+                  "cie_offset": "00000000",
+                  "end": "0x21b",
+                  "fde_offset": "00000034",
+                  "lsda_absent": true,
+                  "start": "0x0"
+                },
+                "relocations": [
+                  {
+                    "addend": -4,
+                    "offset": 46,
+                    "symbol": "_ZN12bincode_fork17varint_encode_u6417h3ccfd26c23edea7fE",
+                    "type": 4,
+                    "type_name": "R_X86_64_PLT32",
+                    "width": 4
+                  },
+                  {
+                    "addend": -4,
+                    "offset": 352,
+                    "symbol": "_ZN63_$LT$$u5b$T$u3b$$u20$N$u5d$$u20$as$u20$bincode_fork..Encode$GT$6encode17heeb576097f1ed0cbE",
+                    "type": 4,
+                    "type_name": "R_X86_64_PLT32",
+                    "width": 4
+                  },
+                  {
+                    "addend": -4,
+                    "offset": 382,
+                    "symbol": "_ZN63_$LT$$u5b$T$u3b$$u20$N$u5d$$u20$as$u20$bincode_fork..Encode$GT$6encode17heeb576097f1ed0cbE",
+                    "type": 4,
+                    "type_name": "R_X86_64_PLT32",
+                    "width": 4
+                  },
+                  {
+                    "addend": 0,
+                    "offset": 530,
+                    "symbol": "",
+                    "type": 10,
+                    "type_name": "R_X86_64_GOTPCRELX",
+                    "width": 4
+                  },
+                  {
+                    "addend": -4,
+                    "offset": 535,
+                    "symbol": "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow",
+                    "type": 4,
+                    "type_name": "R_X86_64_PLT32",
+                    "width": 4
+                  }
+                ],
+                "symbols": [
+                  "_ZN18vecdeque_candidate23encode_vecdeque_element17h9950c15bb031c8dbE"
+                ]
+              },
+              "varint": {
+                "body_sha256": "904a33c06b21ce9fc5f5598e288585a280107cbaa25ce1b80d4c76ed65410c56",
+                "bytes": 135,
+                "fde": {
+                  "bytes": 135,
+                  "cie_augmentation": "zR",
+                  "cie_offset": "00000000",
+                  "end": "0x87",
+                  "fde_offset": "00000018",
+                  "lsda_absent": true,
+                  "start": "0x0"
+                },
+                "relocations": [
+                  {
+                    "addend": 0,
+                    "offset": 126,
+                    "symbol": "",
+                    "type": 10,
+                    "type_name": "R_X86_64_GOTPCRELX",
+                    "width": 4
+                  },
+                  {
+                    "addend": -4,
+                    "offset": 131,
+                    "symbol": "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow",
+                    "type": 4,
+                    "type_name": "R_X86_64_PLT32",
+                    "width": 4
+                  }
+                ],
+                "symbols": [
+                  "_ZN12bincode_fork17varint_encode_u6417h3ccfd26c23edea7fE"
+                ]
+              }
+            },
+            "linkage": "static",
+            "object_sha256": "1051bffd6877812f6bbb7bca8005f7b889b2b90465c78c76f8faf1a94583ebd4",
+            "source": "variants/opaque_temporary.rs",
+            "source_sha256": "f0f2a0790c3f1462814c6d3c09f9f61e9972211050cd2be37a94133f75e14e8f"
+          },
+          "whole_element_copy_pic": {
+            "functions": {
+              "array": {
+                "body_sha256": "c0de815f3a180682d1aef30a44a131c6d469f39a11b6ac837864acc6f5b69448",
+                "bytes": 155,
+                "fde": {
+                  "bytes": 155,
+                  "cie_augmentation": "zR",
+                  "cie_offset": "00000000",
+                  "end": "0x9b",
+                  "fde_offset": "00000084",
+                  "lsda_absent": true,
+                  "start": "0x0"
+                },
+                "relocations": [
+                  {
+                    "addend": -4,
+                    "offset": 35,
+                    "symbol": "_ZN12bincode_fork17varint_encode_u6417h3ccfd26c23edea7fE",
+                    "type": 9,
+                    "type_name": "R_X86_64_GOTPCREL",
+                    "width": 4
+                  },
+                  {
+                    "addend": -4,
+                    "offset": 59,
+                    "symbol": "_ZN12bincode_fork17varint_encode_u6417h3ccfd26c23edea7fE",
+                    "type": 9,
+                    "type_name": "R_X86_64_GOTPCREL",
+                    "width": 4
+                  },
+                  {
+                    "addend": -4,
+                    "offset": 83,
+                    "symbol": "_ZN12bincode_fork17varint_encode_u6417h3ccfd26c23edea7fE",
+                    "type": 9,
+                    "type_name": "R_X86_64_GOTPCREL",
+                    "width": 4
+                  },
+                  {
+                    "addend": -4,
+                    "offset": 107,
+                    "symbol": "_ZN12bincode_fork17varint_encode_u6417h3ccfd26c23edea7fE",
+                    "type": 9,
+                    "type_name": "R_X86_64_GOTPCREL",
+                    "width": 4
+                  }
+                ],
+                "symbols": [
+                  "_ZN63_$LT$$u5b$T$u3b$$u20$N$u5d$$u20$as$u20$bincode_fork..Encode$GT$6encode17heeb576097f1ed0cbE"
+                ]
+              },
+              "main": {
+                "body_sha256": "ffd90ff0eff0368f3974a36f02e8fffed49eb986c8230b410b90919330e13eb6",
+                "bytes": 562,
+                "fde": {
+                  "bytes": 562,
+                  "cie_augmentation": "zR",
+                  "cie_offset": "00000000",
+                  "end": "0x232",
+                  "fde_offset": "00000034",
+                  "lsda_absent": true,
+                  "start": "0x0"
+                },
+                "relocations": [
+                  {
+                    "addend": -4,
+                    "offset": 47,
+                    "symbol": "_ZN12bincode_fork17varint_encode_u6417h3ccfd26c23edea7fE",
+                    "type": 9,
+                    "type_name": "R_X86_64_GOTPCREL",
+                    "width": 4
+                  },
+                  {
+                    "addend": -4,
+                    "offset": 201,
+                    "symbol": "_ZN63_$LT$$u5b$T$u3b$$u20$N$u5d$$u20$as$u20$bincode_fork..Encode$GT$6encode17heeb576097f1ed0cbE",
+                    "type": 9,
+                    "type_name": "R_X86_64_GOTPCREL",
+                    "width": 4
+                  },
+                  {
+                    "addend": -4,
+                    "offset": 552,
+                    "symbol": "",
+                    "type": 2,
+                    "type_name": "R_X86_64_PC32",
+                    "width": 4
+                  },
+                  {
+                    "addend": -4,
+                    "offset": 558,
+                    "symbol": "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow",
+                    "type": 9,
+                    "type_name": "R_X86_64_GOTPCREL",
+                    "width": 4
+                  }
+                ],
+                "symbols": [
+                  "_ZN18vecdeque_candidate23encode_vecdeque_element17h9950c15bb031c8dbE"
+                ]
+              },
+              "varint": {
+                "body_sha256": "2c072bcd933a5149c0c27e369f451e1d3217abf93a10410911cde62a68502247",
+                "bytes": 138,
+                "fde": {
+                  "bytes": 138,
+                  "cie_augmentation": "zR",
+                  "cie_offset": "00000000",
+                  "end": "0x8a",
+                  "fde_offset": "00000018",
+                  "lsda_absent": true,
+                  "start": "0x0"
+                },
+                "relocations": [
+                  {
+                    "addend": -4,
+                    "offset": 128,
+                    "symbol": "",
+                    "type": 2,
+                    "type_name": "R_X86_64_PC32",
+                    "width": 4
+                  },
+                  {
+                    "addend": -4,
+                    "offset": 134,
+                    "symbol": "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow",
+                    "type": 9,
+                    "type_name": "R_X86_64_GOTPCREL",
+                    "width": 4
+                  }
+                ],
+                "symbols": [
+                  "_ZN12bincode_fork17varint_encode_u6417h3ccfd26c23edea7fE"
+                ]
+              }
+            },
+            "linkage": "pic",
+            "object_sha256": "f8b4c2dae7afa86f5a79d921709e76cb39f085c38bf60c8879ed84952122333d",
+            "source": "variants/whole_element_copy.rs",
+            "source_sha256": "9208b87398c8c6678919e1b6cfc8926c62b56ee2852b5e8ccf14d2d31ead23d2"
+          }
+        },
+        "rlib_sha256": "d615f7e707b37832cb98c2cc3841d94a0d6a92952e756117c8a40d66ae0525f8"
+      },
+      "build-b": {
+        "candidates": {
+          "direct_pic": {
+            "functions": {
+              "array": {
+                "body_sha256": "c0de815f3a180682d1aef30a44a131c6d469f39a11b6ac837864acc6f5b69448",
+                "bytes": 155,
+                "fde": {
+                  "bytes": 155,
+                  "cie_augmentation": "zR",
+                  "cie_offset": "00000000",
+                  "end": "0x9b",
+                  "fde_offset": "00000084",
+                  "lsda_absent": true,
+                  "start": "0x0"
+                },
+                "relocations": [
+                  {
+                    "addend": -4,
+                    "offset": 35,
+                    "symbol": "_ZN12bincode_fork17varint_encode_u6417h3ccfd26c23edea7fE",
+                    "type": 9,
+                    "type_name": "R_X86_64_GOTPCREL",
+                    "width": 4
+                  },
+                  {
+                    "addend": -4,
+                    "offset": 59,
+                    "symbol": "_ZN12bincode_fork17varint_encode_u6417h3ccfd26c23edea7fE",
+                    "type": 9,
+                    "type_name": "R_X86_64_GOTPCREL",
+                    "width": 4
+                  },
+                  {
+                    "addend": -4,
+                    "offset": 83,
+                    "symbol": "_ZN12bincode_fork17varint_encode_u6417h3ccfd26c23edea7fE",
+                    "type": 9,
+                    "type_name": "R_X86_64_GOTPCREL",
+                    "width": 4
+                  },
+                  {
+                    "addend": -4,
+                    "offset": 107,
+                    "symbol": "_ZN12bincode_fork17varint_encode_u6417h3ccfd26c23edea7fE",
+                    "type": 9,
+                    "type_name": "R_X86_64_GOTPCREL",
+                    "width": 4
+                  }
+                ],
+                "symbols": [
+                  "_ZN63_$LT$$u5b$T$u3b$$u20$N$u5d$$u20$as$u20$bincode_fork..Encode$GT$6encode17heeb576097f1ed0cbE"
+                ]
+              },
+              "main": {
+                "body_sha256": "e0a26018b937897fee308cc51f51a41bc397a8562728a4a2c53f10c362fbd1bb",
+                "bytes": 481,
+                "fde": {
+                  "bytes": 481,
+                  "cie_augmentation": "zR",
+                  "cie_offset": "00000000",
+                  "end": "0x1e1",
+                  "fde_offset": "00000034",
+                  "lsda_absent": true,
+                  "start": "0x0"
+                },
+                "relocations": [
+                  {
+                    "addend": -4,
+                    "offset": 44,
+                    "symbol": "_ZN12bincode_fork17varint_encode_u6417h3ccfd26c23edea7fE",
+                    "type": 9,
+                    "type_name": "R_X86_64_GOTPCREL",
+                    "width": 4
+                  },
+                  {
+                    "addend": -4,
+                    "offset": 198,
+                    "symbol": "_ZN63_$LT$$u5b$T$u3b$$u20$N$u5d$$u20$as$u20$bincode_fork..Encode$GT$6encode17heeb576097f1ed0cbE",
+                    "type": 9,
+                    "type_name": "R_X86_64_GOTPCREL",
+                    "width": 4
+                  },
+                  {
+                    "addend": -4,
+                    "offset": 471,
+                    "symbol": "",
+                    "type": 2,
+                    "type_name": "R_X86_64_PC32",
+                    "width": 4
+                  },
+                  {
+                    "addend": -4,
+                    "offset": 477,
+                    "symbol": "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow",
+                    "type": 9,
+                    "type_name": "R_X86_64_GOTPCREL",
+                    "width": 4
+                  }
+                ],
+                "symbols": [
+                  "_ZN18vecdeque_candidate23encode_vecdeque_element17h9950c15bb031c8dbE"
+                ]
+              },
+              "varint": {
+                "body_sha256": "2c072bcd933a5149c0c27e369f451e1d3217abf93a10410911cde62a68502247",
+                "bytes": 138,
+                "fde": {
+                  "bytes": 138,
+                  "cie_augmentation": "zR",
+                  "cie_offset": "00000000",
+                  "end": "0x8a",
+                  "fde_offset": "00000018",
+                  "lsda_absent": true,
+                  "start": "0x0"
+                },
+                "relocations": [
+                  {
+                    "addend": -4,
+                    "offset": 128,
+                    "symbol": "",
+                    "type": 2,
+                    "type_name": "R_X86_64_PC32",
+                    "width": 4
+                  },
+                  {
+                    "addend": -4,
+                    "offset": 134,
+                    "symbol": "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow",
+                    "type": 9,
+                    "type_name": "R_X86_64_GOTPCREL",
+                    "width": 4
+                  }
+                ],
+                "symbols": [
+                  "_ZN12bincode_fork17varint_encode_u6417h3ccfd26c23edea7fE"
+                ]
+              }
+            },
+            "linkage": "pic",
+            "object_sha256": "8bac18284686550c2de15fe3abb4f7a9f1d910fe4ea6232c4b79b965a906566a",
+            "source": "model.rs",
+            "source_sha256": "9ff3cd7146922bd9e231a6402f0f84327e31db76e5daf35e2609781f539ab655"
+          },
+          "direct_static": {
+            "functions": {
+              "array": {
+                "body_sha256": "92b31d4addc03af4de4aadd420ab91ad07f73ca1d2d3fef770d0baf22312c64e",
+                "bytes": 151,
+                "fde": {
+                  "bytes": 151,
+                  "cie_augmentation": "zR",
+                  "cie_offset": "00000000",
+                  "end": "0x97",
+                  "fde_offset": "00000084",
+                  "lsda_absent": true,
+                  "start": "0x0"
+                },
+                "relocations": [
+                  {
+                    "addend": -4,
+                    "offset": 34,
+                    "symbol": "_ZN12bincode_fork17varint_encode_u6417h3ccfd26c23edea7fE",
+                    "type": 4,
+                    "type_name": "R_X86_64_PLT32",
+                    "width": 4
+                  },
+                  {
+                    "addend": -4,
+                    "offset": 57,
+                    "symbol": "_ZN12bincode_fork17varint_encode_u6417h3ccfd26c23edea7fE",
+                    "type": 4,
+                    "type_name": "R_X86_64_PLT32",
+                    "width": 4
+                  },
+                  {
+                    "addend": -4,
+                    "offset": 80,
+                    "symbol": "_ZN12bincode_fork17varint_encode_u6417h3ccfd26c23edea7fE",
+                    "type": 4,
+                    "type_name": "R_X86_64_PLT32",
+                    "width": 4
+                  },
+                  {
+                    "addend": -4,
+                    "offset": 103,
+                    "symbol": "_ZN12bincode_fork17varint_encode_u6417h3ccfd26c23edea7fE",
+                    "type": 4,
+                    "type_name": "R_X86_64_PLT32",
+                    "width": 4
+                  }
+                ],
+                "symbols": [
+                  "_ZN63_$LT$$u5b$T$u3b$$u20$N$u5d$$u20$as$u20$bincode_fork..Encode$GT$6encode17heeb576097f1ed0cbE"
+                ]
+              },
+              "main": {
+                "body_sha256": "61235f43064b58178e2c436f191d9a9130575471b2ecc28e90f1cb20343d182b",
+                "bytes": 430,
+                "fde": {
+                  "bytes": 430,
+                  "cie_augmentation": "zR",
+                  "cie_offset": "00000000",
+                  "end": "0x1ae",
+                  "fde_offset": "00000034",
+                  "lsda_absent": true,
+                  "start": "0x0"
+                },
+                "relocations": [
+                  {
+                    "addend": -4,
+                    "offset": 43,
+                    "symbol": "_ZN12bincode_fork17varint_encode_u6417h3ccfd26c23edea7fE",
+                    "type": 4,
+                    "type_name": "R_X86_64_PLT32",
+                    "width": 4
+                  },
+                  {
+                    "addend": -4,
+                    "offset": 258,
+                    "symbol": "_ZN63_$LT$$u5b$T$u3b$$u20$N$u5d$$u20$as$u20$bincode_fork..Encode$GT$6encode17heeb576097f1ed0cbE",
+                    "type": 4,
+                    "type_name": "R_X86_64_PLT32",
+                    "width": 4
+                  },
+                  {
+                    "addend": -4,
+                    "offset": 284,
+                    "symbol": "_ZN63_$LT$$u5b$T$u3b$$u20$N$u5d$$u20$as$u20$bincode_fork..Encode$GT$6encode17heeb576097f1ed0cbE",
+                    "type": 4,
+                    "type_name": "R_X86_64_PLT32",
+                    "width": 4
+                  },
+                  {
+                    "addend": 0,
+                    "offset": 421,
+                    "symbol": "",
+                    "type": 10,
+                    "type_name": "R_X86_64_GOTPCRELX",
+                    "width": 4
+                  },
+                  {
+                    "addend": -4,
+                    "offset": 426,
+                    "symbol": "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow",
+                    "type": 4,
+                    "type_name": "R_X86_64_PLT32",
+                    "width": 4
+                  }
+                ],
+                "symbols": [
+                  "_ZN18vecdeque_candidate23encode_vecdeque_element17h9950c15bb031c8dbE"
+                ]
+              },
+              "varint": {
+                "body_sha256": "904a33c06b21ce9fc5f5598e288585a280107cbaa25ce1b80d4c76ed65410c56",
+                "bytes": 135,
+                "fde": {
+                  "bytes": 135,
+                  "cie_augmentation": "zR",
+                  "cie_offset": "00000000",
+                  "end": "0x87",
+                  "fde_offset": "00000018",
+                  "lsda_absent": true,
+                  "start": "0x0"
+                },
+                "relocations": [
+                  {
+                    "addend": 0,
+                    "offset": 126,
+                    "symbol": "",
+                    "type": 10,
+                    "type_name": "R_X86_64_GOTPCRELX",
+                    "width": 4
+                  },
+                  {
+                    "addend": -4,
+                    "offset": 131,
+                    "symbol": "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow",
+                    "type": 4,
+                    "type_name": "R_X86_64_PLT32",
+                    "width": 4
+                  }
+                ],
+                "symbols": [
+                  "_ZN12bincode_fork17varint_encode_u6417h3ccfd26c23edea7fE"
+                ]
+              }
+            },
+            "linkage": "static",
+            "object_sha256": "3d9ea7bc210e7b91cdaa7aafd913a04f953462f8de0a77d47fbe1745070ff4d2",
+            "source": "model.rs",
+            "source_sha256": "9ff3cd7146922bd9e231a6402f0f84327e31db76e5daf35e2609781f539ab655"
+          },
+          "iterator_copied_pic": {
+            "functions": {
+              "array": {
+                "body_sha256": "c0de815f3a180682d1aef30a44a131c6d469f39a11b6ac837864acc6f5b69448",
+                "bytes": 155,
+                "fde": {
+                  "bytes": 155,
+                  "cie_augmentation": "zR",
+                  "cie_offset": "00000000",
+                  "end": "0x9b",
+                  "fde_offset": "00000084",
+                  "lsda_absent": true,
+                  "start": "0x0"
+                },
+                "relocations": [
+                  {
+                    "addend": -4,
+                    "offset": 35,
+                    "symbol": "_ZN12bincode_fork17varint_encode_u6417h3ccfd26c23edea7fE",
+                    "type": 9,
+                    "type_name": "R_X86_64_GOTPCREL",
+                    "width": 4
+                  },
+                  {
+                    "addend": -4,
+                    "offset": 59,
+                    "symbol": "_ZN12bincode_fork17varint_encode_u6417h3ccfd26c23edea7fE",
+                    "type": 9,
+                    "type_name": "R_X86_64_GOTPCREL",
+                    "width": 4
+                  },
+                  {
+                    "addend": -4,
+                    "offset": 83,
+                    "symbol": "_ZN12bincode_fork17varint_encode_u6417h3ccfd26c23edea7fE",
+                    "type": 9,
+                    "type_name": "R_X86_64_GOTPCREL",
+                    "width": 4
+                  },
+                  {
+                    "addend": -4,
+                    "offset": 107,
+                    "symbol": "_ZN12bincode_fork17varint_encode_u6417h3ccfd26c23edea7fE",
+                    "type": 9,
+                    "type_name": "R_X86_64_GOTPCREL",
+                    "width": 4
+                  }
+                ],
+                "symbols": [
+                  "_ZN63_$LT$$u5b$T$u3b$$u20$N$u5d$$u20$as$u20$bincode_fork..Encode$GT$6encode17heeb576097f1ed0cbE"
+                ]
+              },
+              "main": {
+                "body_sha256": "3e85ab7b769e894564c2c477e2628d988950a48007d1c2ad1e0010882b9855e4",
+                "bytes": 610,
+                "fde": {
+                  "bytes": 610,
+                  "cie_augmentation": "zR",
+                  "cie_offset": "00000000",
+                  "end": "0x262",
+                  "fde_offset": "00000034",
+                  "lsda_absent": true,
+                  "start": "0x0"
+                },
+                "relocations": [
+                  {
+                    "addend": -4,
+                    "offset": 47,
+                    "symbol": "_ZN12bincode_fork17varint_encode_u6417h3ccfd26c23edea7fE",
+                    "type": 9,
+                    "type_name": "R_X86_64_GOTPCREL",
+                    "width": 4
+                  },
+                  {
+                    "addend": -4,
+                    "offset": 201,
+                    "symbol": "_ZN63_$LT$$u5b$T$u3b$$u20$N$u5d$$u20$as$u20$bincode_fork..Encode$GT$6encode17heeb576097f1ed0cbE",
+                    "type": 9,
+                    "type_name": "R_X86_64_GOTPCREL",
+                    "width": 4
+                  },
+                  {
+                    "addend": -4,
+                    "offset": 600,
+                    "symbol": "",
+                    "type": 2,
+                    "type_name": "R_X86_64_PC32",
+                    "width": 4
+                  },
+                  {
+                    "addend": -4,
+                    "offset": 606,
+                    "symbol": "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow",
+                    "type": 9,
+                    "type_name": "R_X86_64_GOTPCREL",
+                    "width": 4
+                  }
+                ],
+                "symbols": [
+                  "_ZN18vecdeque_candidate23encode_vecdeque_element17h9950c15bb031c8dbE"
+                ]
+              },
+              "varint": {
+                "body_sha256": "2c072bcd933a5149c0c27e369f451e1d3217abf93a10410911cde62a68502247",
+                "bytes": 138,
+                "fde": {
+                  "bytes": 138,
+                  "cie_augmentation": "zR",
+                  "cie_offset": "00000000",
+                  "end": "0x8a",
+                  "fde_offset": "00000018",
+                  "lsda_absent": true,
+                  "start": "0x0"
+                },
+                "relocations": [
+                  {
+                    "addend": -4,
+                    "offset": 128,
+                    "symbol": "",
+                    "type": 2,
+                    "type_name": "R_X86_64_PC32",
+                    "width": 4
+                  },
+                  {
+                    "addend": -4,
+                    "offset": 134,
+                    "symbol": "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow",
+                    "type": 9,
+                    "type_name": "R_X86_64_GOTPCREL",
+                    "width": 4
+                  }
+                ],
+                "symbols": [
+                  "_ZN12bincode_fork17varint_encode_u6417h3ccfd26c23edea7fE"
+                ]
+              }
+            },
+            "linkage": "pic",
+            "object_sha256": "8be51a071377b1fe0af4b2ee0bdf5d26b76fbd606f1f12ecf31294d772713beb",
+            "source": "variants/iterator_copied.rs",
+            "source_sha256": "3d18b1fd265810c62182c7ef288ab52dc1e1bcee6e93b154f7822b31f48b3381"
+          },
+          "opaque_temporary_static": {
+            "functions": {
+              "array": {
+                "body_sha256": "92b31d4addc03af4de4aadd420ab91ad07f73ca1d2d3fef770d0baf22312c64e",
+                "bytes": 151,
+                "fde": {
+                  "bytes": 151,
+                  "cie_augmentation": "zR",
+                  "cie_offset": "00000000",
+                  "end": "0x97",
+                  "fde_offset": "00000084",
+                  "lsda_absent": true,
+                  "start": "0x0"
+                },
+                "relocations": [
+                  {
+                    "addend": -4,
+                    "offset": 34,
+                    "symbol": "_ZN12bincode_fork17varint_encode_u6417h3ccfd26c23edea7fE",
+                    "type": 4,
+                    "type_name": "R_X86_64_PLT32",
+                    "width": 4
+                  },
+                  {
+                    "addend": -4,
+                    "offset": 57,
+                    "symbol": "_ZN12bincode_fork17varint_encode_u6417h3ccfd26c23edea7fE",
+                    "type": 4,
+                    "type_name": "R_X86_64_PLT32",
+                    "width": 4
+                  },
+                  {
+                    "addend": -4,
+                    "offset": 80,
+                    "symbol": "_ZN12bincode_fork17varint_encode_u6417h3ccfd26c23edea7fE",
+                    "type": 4,
+                    "type_name": "R_X86_64_PLT32",
+                    "width": 4
+                  },
+                  {
+                    "addend": -4,
+                    "offset": 103,
+                    "symbol": "_ZN12bincode_fork17varint_encode_u6417h3ccfd26c23edea7fE",
+                    "type": 4,
+                    "type_name": "R_X86_64_PLT32",
+                    "width": 4
+                  }
+                ],
+                "symbols": [
+                  "_ZN63_$LT$$u5b$T$u3b$$u20$N$u5d$$u20$as$u20$bincode_fork..Encode$GT$6encode17heeb576097f1ed0cbE"
+                ]
+              },
+              "main": {
+                "body_sha256": "bb4455f294c16623210081c7880b2f60af73b3b2a3bbbbe12f049bb860738ceb",
+                "bytes": 539,
+                "fde": {
+                  "bytes": 539,
+                  "cie_augmentation": "zR",
+                  "cie_offset": "00000000",
+                  "end": "0x21b",
+                  "fde_offset": "00000034",
+                  "lsda_absent": true,
+                  "start": "0x0"
+                },
+                "relocations": [
+                  {
+                    "addend": -4,
+                    "offset": 46,
+                    "symbol": "_ZN12bincode_fork17varint_encode_u6417h3ccfd26c23edea7fE",
+                    "type": 4,
+                    "type_name": "R_X86_64_PLT32",
+                    "width": 4
+                  },
+                  {
+                    "addend": -4,
+                    "offset": 352,
+                    "symbol": "_ZN63_$LT$$u5b$T$u3b$$u20$N$u5d$$u20$as$u20$bincode_fork..Encode$GT$6encode17heeb576097f1ed0cbE",
+                    "type": 4,
+                    "type_name": "R_X86_64_PLT32",
+                    "width": 4
+                  },
+                  {
+                    "addend": -4,
+                    "offset": 382,
+                    "symbol": "_ZN63_$LT$$u5b$T$u3b$$u20$N$u5d$$u20$as$u20$bincode_fork..Encode$GT$6encode17heeb576097f1ed0cbE",
+                    "type": 4,
+                    "type_name": "R_X86_64_PLT32",
+                    "width": 4
+                  },
+                  {
+                    "addend": 0,
+                    "offset": 530,
+                    "symbol": "",
+                    "type": 10,
+                    "type_name": "R_X86_64_GOTPCRELX",
+                    "width": 4
+                  },
+                  {
+                    "addend": -4,
+                    "offset": 535,
+                    "symbol": "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow",
+                    "type": 4,
+                    "type_name": "R_X86_64_PLT32",
+                    "width": 4
+                  }
+                ],
+                "symbols": [
+                  "_ZN18vecdeque_candidate23encode_vecdeque_element17h9950c15bb031c8dbE"
+                ]
+              },
+              "varint": {
+                "body_sha256": "904a33c06b21ce9fc5f5598e288585a280107cbaa25ce1b80d4c76ed65410c56",
+                "bytes": 135,
+                "fde": {
+                  "bytes": 135,
+                  "cie_augmentation": "zR",
+                  "cie_offset": "00000000",
+                  "end": "0x87",
+                  "fde_offset": "00000018",
+                  "lsda_absent": true,
+                  "start": "0x0"
+                },
+                "relocations": [
+                  {
+                    "addend": 0,
+                    "offset": 126,
+                    "symbol": "",
+                    "type": 10,
+                    "type_name": "R_X86_64_GOTPCRELX",
+                    "width": 4
+                  },
+                  {
+                    "addend": -4,
+                    "offset": 131,
+                    "symbol": "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow",
+                    "type": 4,
+                    "type_name": "R_X86_64_PLT32",
+                    "width": 4
+                  }
+                ],
+                "symbols": [
+                  "_ZN12bincode_fork17varint_encode_u6417h3ccfd26c23edea7fE"
+                ]
+              }
+            },
+            "linkage": "static",
+            "object_sha256": "1051bffd6877812f6bbb7bca8005f7b889b2b90465c78c76f8faf1a94583ebd4",
+            "source": "variants/opaque_temporary.rs",
+            "source_sha256": "f0f2a0790c3f1462814c6d3c09f9f61e9972211050cd2be37a94133f75e14e8f"
+          },
+          "whole_element_copy_pic": {
+            "functions": {
+              "array": {
+                "body_sha256": "c0de815f3a180682d1aef30a44a131c6d469f39a11b6ac837864acc6f5b69448",
+                "bytes": 155,
+                "fde": {
+                  "bytes": 155,
+                  "cie_augmentation": "zR",
+                  "cie_offset": "00000000",
+                  "end": "0x9b",
+                  "fde_offset": "00000084",
+                  "lsda_absent": true,
+                  "start": "0x0"
+                },
+                "relocations": [
+                  {
+                    "addend": -4,
+                    "offset": 35,
+                    "symbol": "_ZN12bincode_fork17varint_encode_u6417h3ccfd26c23edea7fE",
+                    "type": 9,
+                    "type_name": "R_X86_64_GOTPCREL",
+                    "width": 4
+                  },
+                  {
+                    "addend": -4,
+                    "offset": 59,
+                    "symbol": "_ZN12bincode_fork17varint_encode_u6417h3ccfd26c23edea7fE",
+                    "type": 9,
+                    "type_name": "R_X86_64_GOTPCREL",
+                    "width": 4
+                  },
+                  {
+                    "addend": -4,
+                    "offset": 83,
+                    "symbol": "_ZN12bincode_fork17varint_encode_u6417h3ccfd26c23edea7fE",
+                    "type": 9,
+                    "type_name": "R_X86_64_GOTPCREL",
+                    "width": 4
+                  },
+                  {
+                    "addend": -4,
+                    "offset": 107,
+                    "symbol": "_ZN12bincode_fork17varint_encode_u6417h3ccfd26c23edea7fE",
+                    "type": 9,
+                    "type_name": "R_X86_64_GOTPCREL",
+                    "width": 4
+                  }
+                ],
+                "symbols": [
+                  "_ZN63_$LT$$u5b$T$u3b$$u20$N$u5d$$u20$as$u20$bincode_fork..Encode$GT$6encode17heeb576097f1ed0cbE"
+                ]
+              },
+              "main": {
+                "body_sha256": "ffd90ff0eff0368f3974a36f02e8fffed49eb986c8230b410b90919330e13eb6",
+                "bytes": 562,
+                "fde": {
+                  "bytes": 562,
+                  "cie_augmentation": "zR",
+                  "cie_offset": "00000000",
+                  "end": "0x232",
+                  "fde_offset": "00000034",
+                  "lsda_absent": true,
+                  "start": "0x0"
+                },
+                "relocations": [
+                  {
+                    "addend": -4,
+                    "offset": 47,
+                    "symbol": "_ZN12bincode_fork17varint_encode_u6417h3ccfd26c23edea7fE",
+                    "type": 9,
+                    "type_name": "R_X86_64_GOTPCREL",
+                    "width": 4
+                  },
+                  {
+                    "addend": -4,
+                    "offset": 201,
+                    "symbol": "_ZN63_$LT$$u5b$T$u3b$$u20$N$u5d$$u20$as$u20$bincode_fork..Encode$GT$6encode17heeb576097f1ed0cbE",
+                    "type": 9,
+                    "type_name": "R_X86_64_GOTPCREL",
+                    "width": 4
+                  },
+                  {
+                    "addend": -4,
+                    "offset": 552,
+                    "symbol": "",
+                    "type": 2,
+                    "type_name": "R_X86_64_PC32",
+                    "width": 4
+                  },
+                  {
+                    "addend": -4,
+                    "offset": 558,
+                    "symbol": "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow",
+                    "type": 9,
+                    "type_name": "R_X86_64_GOTPCREL",
+                    "width": 4
+                  }
+                ],
+                "symbols": [
+                  "_ZN18vecdeque_candidate23encode_vecdeque_element17h9950c15bb031c8dbE"
+                ]
+              },
+              "varint": {
+                "body_sha256": "2c072bcd933a5149c0c27e369f451e1d3217abf93a10410911cde62a68502247",
+                "bytes": 138,
+                "fde": {
+                  "bytes": 138,
+                  "cie_augmentation": "zR",
+                  "cie_offset": "00000000",
+                  "end": "0x8a",
+                  "fde_offset": "00000018",
+                  "lsda_absent": true,
+                  "start": "0x0"
+                },
+                "relocations": [
+                  {
+                    "addend": -4,
+                    "offset": 128,
+                    "symbol": "",
+                    "type": 2,
+                    "type_name": "R_X86_64_PC32",
+                    "width": 4
+                  },
+                  {
+                    "addend": -4,
+                    "offset": 134,
+                    "symbol": "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow",
+                    "type": 9,
+                    "type_name": "R_X86_64_GOTPCREL",
+                    "width": 4
+                  }
+                ],
+                "symbols": [
+                  "_ZN12bincode_fork17varint_encode_u6417h3ccfd26c23edea7fE"
+                ]
+              }
+            },
+            "linkage": "pic",
+            "object_sha256": "f8b4c2dae7afa86f5a79d921709e76cb39f085c38bf60c8879ed84952122333d",
+            "source": "variants/whole_element_copy.rs",
+            "source_sha256": "9208b87398c8c6678919e1b6cfc8926c62b56ee2852b5e8ccf14d2d31ead23d2"
+          }
+        },
+        "rlib_sha256": "d615f7e707b37832cb98c2cc3841d94a0d6a92952e756117c8a40d66ae0525f8"
+      }
+    },
+    "two_builds_byte_identical": true
+  },
+  "retained_prior_exploration": [
+    {
+      "body_sha256": "61235f43064b58178e2c436f191d9a9130575471b2ecc28e90f1cb20343d182b",
+      "bytes": 430,
+      "form": "static direct field references"
+    },
+    {
+      "body_sha256": "c61c2be25f219a446448e97b91d6e19778cdad9a2584bb5ecbf47cad9d8f10c5",
+      "bytes": 430,
+      "form": "static let first/second"
+    },
+    {
+      "bytes": 433,
+      "form": "ThinLTO direct field references",
+      "note": "did not produce target copies; retained negative, not a match"
+    }
+  ],
+  "schema_version": 1,
+  "target": {
+    "body_sha256": {
+      "array": "dffbe6cdd6488f508e0c49fa84514cbce75a33552cffbc5e99b584e95094f7cd",
+      "main": "6933d339cfa15f1f5760104389a8022789afadc27400ea97f59a9775dcb5b374",
+      "varint": "7999abac373a194cf576191552fb9925eba6de717da7a9aff50a8d350f344360"
+    },
+    "bytes": 105896032,
+    "fdes": {
+      "array": {
+        "bytes": 151,
+        "cie_augmentation": "zR",
+        "cie_offset": "00000000",
+        "end": "0x27880e7",
+        "fde_offset": "000b126c",
+        "lsda_absent": true,
+        "start": "0x2788050"
+      },
+      "main": {
+        "bytes": 536,
+        "cie_augmentation": "zR",
+        "cie_offset": "00000000",
+        "end": "0x24e8a78",
+        "fde_offset": "000743fc",
+        "lsda_absent": true,
+        "start": "0x24e8860"
+      },
+      "varint": {
+        "bytes": 155,
+        "cie_augmentation": "zR",
+        "cie_offset": "00000000",
+        "end": "0x293617b",
+        "fde_offset": "000c8148",
+        "lsda_absent": true,
+        "start": "0x29360e0"
+      }
+    },
+    "main_direct_calls": {
+      "count_varint": {
+        "destination": "0x29360e0",
+        "site": "0x24e888c"
+      },
+      "first_array": {
+        "destination": "0x2788050",
+        "site": "0x24e89bb"
+      },
+      "second_array": {
+        "destination": "0x2788050",
+        "site": "0x24e89d7"
+      }
+    },
+    "overflow": {
+      "column": 9,
+      "line": 78,
+      "panic_destination": "0x1681da0",
+      "panic_slot": "0x64df520",
+      "relocation_type": "R_X86_64_RELATIVE",
+      "source_path": "z_forks/bincode-fork/src/enc/write.rs"
+    },
+    "path": "artifacts/node/115/hl-node",
+    "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
+  },
+  "target_executed": false,
+  "task": "RE-001 / #11388 bounded VecDeque SizeWriter encoder investigation",
+  "toolchain": {
+    "candidate_flags": [
+      "opt-level=3",
+      "overflow-checks=yes",
+      "relocation-model=static|pic"
+    ],
+    "capstone": "5.0.7",
+    "cargo_used": false,
+    "edition": 2021,
+    "library_flags": [
+      "opt-level=3",
+      "overflow-checks=yes",
+      "embed-bitcode=yes",
+      "remap-path-prefix=<build-directory>=/i11388"
+    ],
+    "network_used": false,
+    "pyelftools": "0.33",
+    "rustc": "rustc 1.95.0 (59807616e 2026-04-14)"
+  },
+  "varint_helper": {
+    "candidate_pic_bytes": 138,
+    "candidate_static_bytes": 135,
+    "comparison": "extent_mismatch",
+    "identity_claimed": false,
+    "note": "RE-005 separately establishes the existing target primitive match; this packet does not.",
+    "target_body_sha256": "7999abac373a194cf576191552fb9925eba6de717da7a9aff50a8d350f344360",
+    "target_bytes": 155
+  }
+}
