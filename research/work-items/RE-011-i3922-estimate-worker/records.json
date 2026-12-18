@@ -1,0 +1,1379 @@
+{
+  "calls": [
+    {
+      "caller": 44180928,
+      "sites": [
+        44181993
+      ],
+      "target": 45328576
+    },
+    {
+      "caller": 45328576,
+      "sites": [
+        45329204
+      ],
+      "target": 44850288
+    },
+    {
+      "caller": 44850288,
+      "sites": [
+        44850331
+      ],
+      "target": 44829728
+    },
+    {
+      "caller": 44850288,
+      "sites": [
+        44850470
+      ],
+      "target": 43972752
+    },
+    {
+      "caller": 44850288,
+      "sites": [
+        44850667
+      ],
+      "target": 44751088
+    },
+    {
+      "caller": 44850288,
+      "sites": [
+        44850723
+      ],
+      "target": 44054400
+    },
+    {
+      "caller": 44850288,
+      "sites": [
+        44850749
+      ],
+      "target": 44817200
+    },
+    {
+      "caller": 44850288,
+      "sites": [
+        44850593
+      ],
+      "target": 97407760
+    }
+  ],
+  "negative": [
+    {
+      "cgu": 0,
+      "control": "unpinned",
+      "offsets": [],
+      "sha256": "f5a622e524dcec3ca9b2dad91c54d236e563804246d01be5bf23673683eb239b",
+      "size": 480
+    },
+    {
+      "cgu": 1,
+      "control": "unpinned",
+      "offsets": [],
+      "sha256": "f5a622e524dcec3ca9b2dad91c54d236e563804246d01be5bf23673683eb239b",
+      "size": 480
+    },
+    {
+      "cgu": 0,
+      "control": "stride",
+      "offsets": [
+        137,
+        167,
+        178,
+        202,
+        206,
+        207,
+        208,
+        209,
+        210,
+        211,
+        212,
+        213,
+        214,
+        215,
+        216,
+        217,
+        218,
+        219,
+        220,
+        221,
+        222,
+        223,
+        224,
+        226,
+        227,
+        228,
+        229,
+        230,
+        231,
+        232,
+        233,
+        234
+      ],
+      "sha256": "06a62c323bc57413f8c70155edc66aa14e5852eed45da414ce3960d756d77c73",
+      "size": 480
+    },
+    {
+      "cgu": 1,
+      "control": "stride",
+      "offsets": [
+        137,
+        167,
+        178,
+        202,
+        206,
+        207,
+        208,
+        209,
+        210,
+        211,
+        212,
+        213,
+        214,
+        215,
+        216,
+        217,
+        218,
+        219,
+        220,
+        221,
+        222,
+        223,
+        224,
+        226,
+        227,
+        228,
+        229,
+        230,
+        231,
+        232,
+        233,
+        234
+      ],
+      "sha256": "06a62c323bc57413f8c70155edc66aa14e5852eed45da414ce3960d756d77c73",
+      "size": 480
+    }
+  ],
+  "records": [
+    {
+      "bytes": 480,
+      "cgu": 0,
+      "cie": 17028612,
+      "end": 44850768,
+      "equal_non_relocation_bytes": 420,
+      "fde": 18328884,
+      "filters": {
+        "1": [
+          -1
+        ]
+      },
+      "lsda": 2475708,
+      "lsda_hex": "ff9b45013e2206f5020028089f0300b60105c00300a8020e820300b6022f0000e5020e820300f80208da03018e0309990301ac030cba0301ca0308da0301d2030e00007f0000000000000000",
+      "non_relocation_bytes": 420,
+      "non_relocation_difference_offsets": [],
+      "raw_difference_offsets": [
+        36,
+        37,
+        38,
+        39,
+        44,
+        45,
+        46,
+        47,
+        183,
+        184,
+        185,
+        186,
+        252,
+        253,
+        254,
+        255,
+        306,
+        307,
+        308,
+        309,
+        338,
+        339,
+        340,
+        341,
+        367,
+        368,
+        369,
+        370,
+        381,
+        382,
+        383,
+        403,
+        404,
+        405,
+        406,
+        411,
+        412,
+        413,
+        414,
+        436,
+        437,
+        438,
+        439,
+        444,
+        445,
+        446,
+        447,
+        462,
+        463,
+        464,
+        465,
+        470,
+        471,
+        472,
+        473,
+        476,
+        477,
+        478,
+        479
+      ],
+      "raw_equal": false,
+      "raw_equal_bytes": 421,
+      "relocation_bytes": 60,
+      "relocation_qualified": true,
+      "relocations": [
+        {
+          "addend": -4,
+          "destination": 94954688,
+          "kind": 9,
+          "offset": 36,
+          "reference": 105803544,
+          "symbol": "<alloc::sync::Arc<model::jobs::Worker>>::drop_slow"
+        },
+        {
+          "addend": -4,
+          "destination": 44829728,
+          "kind": 4,
+          "offset": 44,
+          "reference": 44829728,
+          "symbol": "<model::jobs::Request<1> as core::ops::drop::Drop>::drop"
+        },
+        {
+          "addend": -4,
+          "destination": 43972752,
+          "kind": 4,
+          "offset": 183,
+          "reference": 43972752,
+          "symbol": "<model::jobs::Account<2> as core::ops::drop::Drop>::drop"
+        },
+        {
+          "addend": -4,
+          "destination": 104193584,
+          "kind": 9,
+          "offset": 252,
+          "reference": 105772192,
+          "symbol": "_rjem_je_sdallocx"
+        },
+        {
+          "addend": -4,
+          "destination": 97407760,
+          "kind": 4,
+          "offset": 306,
+          "reference": 97407760,
+          "symbol": "model::jobs::release::<core::sync::atomic::AtomicU8>"
+        },
+        {
+          "addend": -4,
+          "destination": 97421504,
+          "kind": 9,
+          "offset": 338,
+          "reference": 105783800,
+          "symbol": "<alloc::sync::Arc<model::jobs::Pool>>::drop_slow"
+        },
+        {
+          "addend": -4,
+          "destination": 96164304,
+          "kind": 9,
+          "offset": 367,
+          "reference": 105775608,
+          "symbol": "model::jobs::slow"
+        },
+        {
+          "addend": -4,
+          "destination": 44751088,
+          "kind": 4,
+          "offset": 380,
+          "reference": 44751088,
+          "symbol": "core::ptr::drop_in_place::<(model::jobs::Request<1>, core::option::Option<std::collections::hash::map::HashMap<[u8; 20], model::jobs::Account<2>, core::hash::BuildHasherDefault<std::hash::random::DefaultHasher>>>)>"
+        },
+        {
+          "addend": -4,
+          "destination": 97421504,
+          "kind": 9,
+          "offset": 403,
+          "reference": 105783800,
+          "symbol": "<alloc::sync::Arc<model::jobs::Pool>>::drop_slow"
+        },
+        {
+          "addend": -4,
+          "destination": 23596203,
+          "kind": 9,
+          "offset": 411,
+          "reference": 105772224,
+          "symbol": "core::panicking::panic_in_cleanup"
+        },
+        {
+          "addend": -4,
+          "destination": 44054400,
+          "kind": 4,
+          "offset": 436,
+          "reference": 44054400,
+          "symbol": "<hashbrown::raw::RawTable<([u8; 20], model::jobs::Account<2>)> as core::ops::drop::Drop>::drop"
+        },
+        {
+          "addend": -4,
+          "destination": 23596203,
+          "kind": 9,
+          "offset": 444,
+          "reference": 105772224,
+          "symbol": "core::panicking::panic_in_cleanup"
+        },
+        {
+          "addend": -4,
+          "destination": 44817200,
+          "kind": 4,
+          "offset": 462,
+          "reference": 44817200,
+          "symbol": "core::ptr::drop_in_place::<model::jobs::Permit>"
+        },
+        {
+          "addend": -4,
+          "destination": 104794704,
+          "kind": 4,
+          "offset": 470,
+          "reference": 104794704,
+          "symbol": "_Unwind_Resume"
+        },
+        {
+          "addend": -4,
+          "destination": 23596203,
+          "kind": 9,
+          "offset": 476,
+          "reference": 105772224,
+          "symbol": "core::panicking::panic_in_cleanup"
+        }
+      ],
+      "sites": [
+        [
+          34,
+          6,
+          373,
+          0
+        ],
+        [
+          40,
+          8,
+          415,
+          0
+        ],
+        [
+          182,
+          5,
+          448,
+          0
+        ],
+        [
+          296,
+          14,
+          386,
+          0
+        ],
+        [
+          310,
+          47,
+          0,
+          0
+        ],
+        [
+          357,
+          14,
+          386,
+          0
+        ],
+        [
+          376,
+          8,
+          474,
+          1
+        ],
+        [
+          398,
+          9,
+          409,
+          1
+        ],
+        [
+          428,
+          12,
+          442,
+          1
+        ],
+        [
+          458,
+          8,
+          474,
+          1
+        ],
+        [
+          466,
+          14,
+          0,
+          0
+        ]
+      ],
+      "source_body_sha256": "f5a622e524dcec3ca9b2dad91c54d236e563804246d01be5bf23673683eb239b",
+      "source_offset": 0,
+      "start": 44850288,
+      "symbol": "core::ptr::drop_in_place::<model::jobs::Estimate>",
+      "target_body_sha256": "9023d53fbf3ef9ce52aff3554c47e06d09968169b7260a64d47550f1ac95b018"
+    },
+    {
+      "bytes": 480,
+      "cgu": 1,
+      "cie": 17028612,
+      "end": 44850768,
+      "equal_non_relocation_bytes": 420,
+      "fde": 18328884,
+      "filters": {
+        "1": [
+          -1
+        ]
+      },
+      "lsda": 2475708,
+      "lsda_hex": "ff9b45013e2206f5020028089f0300b60105c00300a8020e820300b6022f0000e5020e820300f80208da03018e0309990301ac030cba0301ca0308da0301d2030e00007f0000000000000000",
+      "non_relocation_bytes": 420,
+      "non_relocation_difference_offsets": [],
+      "raw_difference_offsets": [
+        36,
+        37,
+        38,
+        39,
+        44,
+        45,
+        46,
+        47,
+        183,
+        184,
+        185,
+        186,
+        252,
+        253,
+        254,
+        255,
+        306,
+        307,
+        308,
+        309,
+        338,
+        339,
+        340,
+        341,
+        367,
+        368,
+        369,
+        370,
+        381,
+        382,
+        383,
+        403,
+        404,
+        405,
+        406,
+        411,
+        412,
+        413,
+        414,
+        436,
+        437,
+        438,
+        439,
+        444,
+        445,
+        446,
+        447,
+        462,
+        463,
+        464,
+        465,
+        470,
+        471,
+        472,
+        473,
+        476,
+        477,
+        478,
+        479
+      ],
+      "raw_equal": false,
+      "raw_equal_bytes": 421,
+      "relocation_bytes": 60,
+      "relocation_qualified": true,
+      "relocations": [
+        {
+          "addend": -4,
+          "destination": 94954688,
+          "kind": 9,
+          "offset": 36,
+          "reference": 105803544,
+          "symbol": "<alloc::sync::Arc<model::jobs::Worker>>::drop_slow"
+        },
+        {
+          "addend": -4,
+          "destination": 44829728,
+          "kind": 4,
+          "offset": 44,
+          "reference": 44829728,
+          "symbol": "<model::jobs::Request<1> as core::ops::drop::Drop>::drop"
+        },
+        {
+          "addend": -4,
+          "destination": 43972752,
+          "kind": 4,
+          "offset": 183,
+          "reference": 43972752,
+          "symbol": "<model::jobs::Account<2> as core::ops::drop::Drop>::drop"
+        },
+        {
+          "addend": -4,
+          "destination": 104193584,
+          "kind": 9,
+          "offset": 252,
+          "reference": 105772192,
+          "symbol": "_rjem_je_sdallocx"
+        },
+        {
+          "addend": -4,
+          "destination": 97407760,
+          "kind": 4,
+          "offset": 306,
+          "reference": 97407760,
+          "symbol": "model::jobs::release::<core::sync::atomic::AtomicU8>"
+        },
+        {
+          "addend": -4,
+          "destination": 97421504,
+          "kind": 9,
+          "offset": 338,
+          "reference": 105783800,
+          "symbol": "<alloc::sync::Arc<model::jobs::Pool>>::drop_slow"
+        },
+        {
+          "addend": -4,
+          "destination": 96164304,
+          "kind": 9,
+          "offset": 367,
+          "reference": 105775608,
+          "symbol": "model::jobs::slow"
+        },
+        {
+          "addend": -4,
+          "destination": 44751088,
+          "kind": 4,
+          "offset": 380,
+          "reference": 44751088,
+          "symbol": "core::ptr::drop_in_place::<(model::jobs::Request<1>, core::option::Option<std::collections::hash::map::HashMap<[u8; 20], model::jobs::Account<2>, core::hash::BuildHasherDefault<std::hash::random::DefaultHasher>>>)>"
+        },
+        {
+          "addend": -4,
+          "destination": 97421504,
+          "kind": 9,
+          "offset": 403,
+          "reference": 105783800,
+          "symbol": "<alloc::sync::Arc<model::jobs::Pool>>::drop_slow"
+        },
+        {
+          "addend": -4,
+          "destination": 23596203,
+          "kind": 9,
+          "offset": 411,
+          "reference": 105772224,
+          "symbol": "core::panicking::panic_in_cleanup"
+        },
+        {
+          "addend": -4,
+          "destination": 44054400,
+          "kind": 4,
+          "offset": 436,
+          "reference": 44054400,
+          "symbol": "<hashbrown::raw::RawTable<([u8; 20], model::jobs::Account<2>)> as core::ops::drop::Drop>::drop"
+        },
+        {
+          "addend": -4,
+          "destination": 23596203,
+          "kind": 9,
+          "offset": 444,
+          "reference": 105772224,
+          "symbol": "core::panicking::panic_in_cleanup"
+        },
+        {
+          "addend": -4,
+          "destination": 44817200,
+          "kind": 4,
+          "offset": 462,
+          "reference": 44817200,
+          "symbol": "core::ptr::drop_in_place::<model::jobs::Permit>"
+        },
+        {
+          "addend": -4,
+          "destination": 104794704,
+          "kind": 4,
+          "offset": 470,
+          "reference": 104794704,
+          "symbol": "_Unwind_Resume"
+        },
+        {
+          "addend": -4,
+          "destination": 23596203,
+          "kind": 9,
+          "offset": 476,
+          "reference": 105772224,
+          "symbol": "core::panicking::panic_in_cleanup"
+        }
+      ],
+      "sites": [
+        [
+          34,
+          6,
+          373,
+          0
+        ],
+        [
+          40,
+          8,
+          415,
+          0
+        ],
+        [
+          182,
+          5,
+          448,
+          0
+        ],
+        [
+          296,
+          14,
+          386,
+          0
+        ],
+        [
+          310,
+          47,
+          0,
+          0
+        ],
+        [
+          357,
+          14,
+          386,
+          0
+        ],
+        [
+          376,
+          8,
+          474,
+          1
+        ],
+        [
+          398,
+          9,
+          409,
+          1
+        ],
+        [
+          428,
+          12,
+          442,
+          1
+        ],
+        [
+          458,
+          8,
+          474,
+          1
+        ],
+        [
+          466,
+          14,
+          0,
+          0
+        ]
+      ],
+      "source_body_sha256": "f5a622e524dcec3ca9b2dad91c54d236e563804246d01be5bf23673683eb239b",
+      "source_offset": 0,
+      "start": 44850288,
+      "symbol": "core::ptr::drop_in_place::<model::jobs::Estimate>",
+      "target_body_sha256": "9023d53fbf3ef9ce52aff3554c47e06d09968169b7260a64d47550f1ac95b018"
+    },
+    {
+      "bytes": 298,
+      "cgu": 0,
+      "cie": 17028612,
+      "end": 44751386,
+      "equal_non_relocation_bytes": 274,
+      "fde": 18308112,
+      "filters": {
+        "1": [
+          -1
+        ]
+      },
+      "lsda": 2463416,
+      "lsda_hex": "ff9b1901150e0580020013fa0100008d020fa402019c020e00007f0000000000",
+      "non_relocation_bytes": 274,
+      "non_relocation_difference_offsets": [],
+      "raw_difference_offsets": [
+        15,
+        16,
+        17,
+        127,
+        128,
+        129,
+        130,
+        237,
+        238,
+        239,
+        240,
+        280,
+        281,
+        282,
+        283,
+        288,
+        289,
+        290,
+        291,
+        294,
+        295,
+        296,
+        297
+      ],
+      "raw_equal": false,
+      "raw_equal_bytes": 275,
+      "relocation_bytes": 24,
+      "relocation_qualified": true,
+      "relocations": [
+        {
+          "addend": -4,
+          "destination": 44829728,
+          "kind": 4,
+          "offset": 15,
+          "reference": 44829728,
+          "symbol": "<model::jobs::Request<1> as core::ops::drop::Drop>::drop"
+        },
+        {
+          "addend": -4,
+          "destination": 43972752,
+          "kind": 4,
+          "offset": 127,
+          "reference": 43972752,
+          "symbol": "<model::jobs::Account<2> as core::ops::drop::Drop>::drop"
+        },
+        {
+          "addend": -4,
+          "destination": 104193584,
+          "kind": 9,
+          "offset": 237,
+          "reference": 105772192,
+          "symbol": "_rjem_je_sdallocx"
+        },
+        {
+          "addend": -4,
+          "destination": 44054400,
+          "kind": 4,
+          "offset": 280,
+          "reference": 44054400,
+          "symbol": "<hashbrown::raw::RawTable<([u8; 20], model::jobs::Account<2>)> as core::ops::drop::Drop>::drop"
+        },
+        {
+          "addend": -4,
+          "destination": 104794704,
+          "kind": 4,
+          "offset": 288,
+          "reference": 104794704,
+          "symbol": "_Unwind_Resume"
+        },
+        {
+          "addend": -4,
+          "destination": 23596203,
+          "kind": 9,
+          "offset": 294,
+          "reference": 105772224,
+          "symbol": "core::panicking::panic_in_cleanup"
+        }
+      ],
+      "sites": [
+        [
+          14,
+          5,
+          256,
+          0
+        ],
+        [
+          19,
+          250,
+          0,
+          0
+        ],
+        [
+          269,
+          15,
+          292,
+          1
+        ],
+        [
+          284,
+          14,
+          0,
+          0
+        ]
+      ],
+      "source_body_sha256": "fafb496118de2490ea601599b5250a68acdf043bbe13e3deecec701304e27b66",
+      "source_offset": 0,
+      "start": 44751088,
+      "symbol": "core::ptr::drop_in_place::<(model::jobs::Request<1>, core::option::Option<std::collections::hash::map::HashMap<[u8; 20], model::jobs::Account<2>, core::hash::BuildHasherDefault<std::hash::random::DefaultHasher>>>)>",
+      "target_body_sha256": "f3dcb48c5423e00f730a1b31968bafaea6a78bf9697b4f7cd539b949d35626fa"
+    },
+    {
+      "bytes": 298,
+      "cgu": 1,
+      "cie": 17028612,
+      "end": 44751386,
+      "equal_non_relocation_bytes": 274,
+      "fde": 18308112,
+      "filters": {
+        "1": [
+          -1
+        ]
+      },
+      "lsda": 2463416,
+      "lsda_hex": "ff9b1901150e0580020013fa0100008d020fa402019c020e00007f0000000000",
+      "non_relocation_bytes": 274,
+      "non_relocation_difference_offsets": [],
+      "raw_difference_offsets": [
+        15,
+        16,
+        17,
+        127,
+        128,
+        129,
+        130,
+        237,
+        238,
+        239,
+        240,
+        280,
+        281,
+        282,
+        283,
+        288,
+        289,
+        290,
+        291,
+        294,
+        295,
+        296,
+        297
+      ],
+      "raw_equal": false,
+      "raw_equal_bytes": 275,
+      "relocation_bytes": 24,
+      "relocation_qualified": true,
+      "relocations": [
+        {
+          "addend": -4,
+          "destination": 44829728,
+          "kind": 4,
+          "offset": 15,
+          "reference": 44829728,
+          "symbol": "<model::jobs::Request<1> as core::ops::drop::Drop>::drop"
+        },
+        {
+          "addend": -4,
+          "destination": 43972752,
+          "kind": 4,
+          "offset": 127,
+          "reference": 43972752,
+          "symbol": "<model::jobs::Account<2> as core::ops::drop::Drop>::drop"
+        },
+        {
+          "addend": -4,
+          "destination": 104193584,
+          "kind": 9,
+          "offset": 237,
+          "reference": 105772192,
+          "symbol": "_rjem_je_sdallocx"
+        },
+        {
+          "addend": -4,
+          "destination": 44054400,
+          "kind": 4,
+          "offset": 280,
+          "reference": 44054400,
+          "symbol": "<hashbrown::raw::RawTable<([u8; 20], model::jobs::Account<2>)> as core::ops::drop::Drop>::drop"
+        },
+        {
+          "addend": -4,
+          "destination": 104794704,
+          "kind": 4,
+          "offset": 288,
+          "reference": 104794704,
+          "symbol": "_Unwind_Resume"
+        },
+        {
+          "addend": -4,
+          "destination": 23596203,
+          "kind": 9,
+          "offset": 294,
+          "reference": 105772224,
+          "symbol": "core::panicking::panic_in_cleanup"
+        }
+      ],
+      "sites": [
+        [
+          14,
+          5,
+          256,
+          0
+        ],
+        [
+          19,
+          250,
+          0,
+          0
+        ],
+        [
+          269,
+          15,
+          292,
+          1
+        ],
+        [
+          284,
+          14,
+          0,
+          0
+        ]
+      ],
+      "source_body_sha256": "fafb496118de2490ea601599b5250a68acdf043bbe13e3deecec701304e27b66",
+      "source_offset": 0,
+      "start": 44751088,
+      "symbol": "core::ptr::drop_in_place::<(model::jobs::Request<1>, core::option::Option<std::collections::hash::map::HashMap<[u8; 20], model::jobs::Account<2>, core::hash::BuildHasherDefault<std::hash::random::DefaultHasher>>>)>",
+      "target_body_sha256": "f3dcb48c5423e00f730a1b31968bafaea6a78bf9697b4f7cd539b949d35626fa"
+    },
+    {
+      "bytes": 224,
+      "cgu": 2,
+      "cie": 13266648,
+      "end": 44054624,
+      "equal_non_relocation_bytes": 216,
+      "fde": 14126976,
+      "filters": null,
+      "lsda": null,
+      "non_relocation_bytes": 216,
+      "non_relocation_difference_offsets": [],
+      "raw_difference_offsets": [
+        95,
+        96,
+        97,
+        98,
+        205,
+        206,
+        207,
+        208
+      ],
+      "raw_equal": false,
+      "raw_equal_bytes": 216,
+      "relocation_bytes": 8,
+      "relocation_qualified": true,
+      "relocations": [
+        {
+          "addend": -4,
+          "destination": 43972752,
+          "kind": 4,
+          "offset": 95,
+          "reference": 43972752,
+          "symbol": "<model::jobs::Account<2> as core::ops::drop::Drop>::drop"
+        },
+        {
+          "addend": -4,
+          "destination": 104193584,
+          "kind": 9,
+          "offset": 205,
+          "reference": 105772192,
+          "symbol": "_rjem_je_sdallocx"
+        }
+      ],
+      "sites": null,
+      "source_body_sha256": "5839d73f909055dd196ca7b2795f83f1af412f19a1a5ec9ea4215a4ef4bb0e3d",
+      "source_offset": 0,
+      "start": 44054400,
+      "symbol": "<hashbrown::raw::RawTable<([u8; 20], model::jobs::Account<2>)> as core::ops::drop::Drop>::drop",
+      "target_body_sha256": "4fed31017492c7fb2e71219d8fce1f406eb4a7d08e8018cecc3c635c4146ba2e"
+    },
+    {
+      "bytes": 129,
+      "cgu": 0,
+      "cie": 17028612,
+      "end": 44817329,
+      "equal_non_relocation_bytes": 105,
+      "fde": 18322728,
+      "filters": {
+        "1": [
+          -1
+        ]
+      },
+      "lsda": 2471908,
+      "lsda_hex": "ff9b190114230e5e00311d00004e0e5e006a097b01730e00007f000000000000",
+      "non_relocation_bytes": 105,
+      "non_relocation_difference_offsets": [],
+      "raw_difference_offsets": [
+        45,
+        46,
+        47,
+        48,
+        68,
+        69,
+        70,
+        71,
+        88,
+        89,
+        90,
+        91,
+        111,
+        112,
+        113,
+        114,
+        119,
+        120,
+        121,
+        122,
+        125,
+        126,
+        127,
+        128
+      ],
+      "raw_equal": false,
+      "raw_equal_bytes": 105,
+      "relocation_bytes": 24,
+      "relocation_qualified": true,
+      "relocations": [
+        {
+          "addend": -4,
+          "destination": 97407760,
+          "kind": 4,
+          "offset": 45,
+          "reference": 97407760,
+          "symbol": "model::jobs::release::<core::sync::atomic::AtomicU8>"
+        },
+        {
+          "addend": -4,
+          "destination": 97421504,
+          "kind": 9,
+          "offset": 68,
+          "reference": 105783800,
+          "symbol": "<alloc::sync::Arc<model::jobs::Pool>>::drop_slow"
+        },
+        {
+          "addend": -4,
+          "destination": 96164304,
+          "kind": 9,
+          "offset": 88,
+          "reference": 105775608,
+          "symbol": "model::jobs::slow"
+        },
+        {
+          "addend": -4,
+          "destination": 97421504,
+          "kind": 9,
+          "offset": 111,
+          "reference": 105783800,
+          "symbol": "<alloc::sync::Arc<model::jobs::Pool>>::drop_slow"
+        },
+        {
+          "addend": -4,
+          "destination": 104794704,
+          "kind": 4,
+          "offset": 119,
+          "reference": 104794704,
+          "symbol": "_Unwind_Resume"
+        },
+        {
+          "addend": -4,
+          "destination": 23596203,
+          "kind": 9,
+          "offset": 125,
+          "reference": 105772224,
+          "symbol": "core::panicking::panic_in_cleanup"
+        }
+      ],
+      "sites": [
+        [
+          35,
+          14,
+          94,
+          0
+        ],
+        [
+          49,
+          29,
+          0,
+          0
+        ],
+        [
+          78,
+          14,
+          94,
+          0
+        ],
+        [
+          106,
+          9,
+          123,
+          1
+        ],
+        [
+          115,
+          14,
+          0,
+          0
+        ]
+      ],
+      "source_body_sha256": "5afb7f793b431c2b98434fcf016c6a28d8770655429998509f9d54b1732f589b",
+      "source_offset": 0,
+      "start": 44817200,
+      "symbol": "core::ptr::drop_in_place::<model::jobs::Permit>",
+      "target_body_sha256": "ac195e5d53375e2eaf98a7d1a9a929ce07879b40861b0030b99323158c5c2cec"
+    },
+    {
+      "bytes": 129,
+      "cgu": 1,
+      "cie": 17028612,
+      "end": 44817329,
+      "equal_non_relocation_bytes": 105,
+      "fde": 18322728,
+      "filters": {
+        "1": [
+          -1
+        ]
+      },
+      "lsda": 2471908,
+      "lsda_hex": "ff9b190114230e5e00311d00004e0e5e006a097b01730e00007f000000000000",
+      "non_relocation_bytes": 105,
+      "non_relocation_difference_offsets": [],
+      "raw_difference_offsets": [
+        45,
+        46,
+        47,
+        48,
+        68,
+        69,
+        70,
+        71,
+        88,
+        89,
+        90,
+        91,
+        111,
+        112,
+        113,
+        114,
+        119,
+        120,
+        121,
+        122,
+        125,
+        126,
+        127,
+        128
+      ],
+      "raw_equal": false,
+      "raw_equal_bytes": 105,
+      "relocation_bytes": 24,
+      "relocation_qualified": true,
+      "relocations": [
+        {
+          "addend": -4,
+          "destination": 97407760,
+          "kind": 4,
+          "offset": 45,
+          "reference": 97407760,
+          "symbol": "model::jobs::release::<core::sync::atomic::AtomicU8>"
+        },
+        {
+          "addend": -4,
+          "destination": 97421504,
+          "kind": 9,
+          "offset": 68,
+          "reference": 105783800,
+          "symbol": "<alloc::sync::Arc<model::jobs::Pool>>::drop_slow"
+        },
+        {
+          "addend": -4,
+          "destination": 96164304,
+          "kind": 9,
+          "offset": 88,
+          "reference": 105775608,
+          "symbol": "model::jobs::slow"
+        },
+        {
+          "addend": -4,
+          "destination": 97421504,
+          "kind": 9,
+          "offset": 111,
+          "reference": 105783800,
+          "symbol": "<alloc::sync::Arc<model::jobs::Pool>>::drop_slow"
+        },
+        {
+          "addend": -4,
+          "destination": 104794704,
+          "kind": 4,
+          "offset": 119,
+          "reference": 104794704,
+          "symbol": "_Unwind_Resume"
+        },
+        {
+          "addend": -4,
+          "destination": 23596203,
+          "kind": 9,
+          "offset": 125,
+          "reference": 105772224,
+          "symbol": "core::panicking::panic_in_cleanup"
+        }
+      ],
+      "sites": [
+        [
+          35,
+          14,
+          94,
+          0
+        ],
+        [
+          49,
+          29,
+          0,
+          0
+        ],
+        [
+          78,
+          14,
+          94,
+          0
+        ],
+        [
+          106,
+          9,
+          123,
+          1
+        ],
+        [
+          115,
+          14,
+          0,
+          0
+        ]
+      ],
+      "source_body_sha256": "5afb7f793b431c2b98434fcf016c6a28d8770655429998509f9d54b1732f589b",
+      "source_offset": 0,
+      "start": 44817200,
+      "symbol": "core::ptr::drop_in_place::<model::jobs::Permit>",
+      "target_body_sha256": "ac195e5d53375e2eaf98a7d1a9a929ce07879b40861b0030b99323158c5c2cec"
+    },
+    {
+      "bytes": 214,
+      "cgu": 1,
+      "cie": 17028612,
+      "end": 44864598,
+      "equal_non_relocation_bytes": 190,
+      "fde": 18332092,
+      "filters": {},
+      "lsda": 2477332,
+      "lsda_hex": "ffff010a3305a10100389e0100000000",
+      "non_relocation_bytes": 190,
+      "non_relocation_difference_offsets": [],
+      "raw_difference_offsets": [
+        99,
+        100,
+        101,
+        102,
+        112,
+        113,
+        114,
+        115,
+        143,
+        144,
+        145,
+        146,
+        157,
+        158,
+        159,
+        160,
+        202,
+        203,
+        204,
+        205,
+        210,
+        211,
+        212,
+        213
+      ],
+      "raw_equal": false,
+      "raw_equal_bytes": 190,
+      "relocation_bytes": 24,
+      "relocation_qualified": true,
+      "relocations": [
+        {
+          "addend": -4,
+          "kind": 9,
+          "offset": 99
+        },
+        {
+          "addend": -4,
+          "kind": 2,
+          "offset": 112
+        },
+        {
+          "addend": -4,
+          "kind": 4,
+          "offset": 143
+        },
+        {
+          "addend": -4,
+          "kind": 4,
+          "offset": 157
+        },
+        {
+          "addend": -4,
+          "kind": 9,
+          "offset": 202
+        },
+        {
+          "addend": -4,
+          "kind": 4,
+          "offset": 210
+        }
+      ],
+      "sites": [
+        [
+          51,
+          5,
+          161,
+          0
+        ],
+        [
+          56,
+          158,
+          0,
+          0
+        ]
+      ],
+      "source_body_sha256": "174fe3944514dea22c0fb90516772b42ec91fca8f62d261a6fb504cdc129ce8b",
+      "source_offset": 0,
+      "start": 44864384,
+      "symbol": "core::ptr::drop_in_place::<model::Stage>",
+      "target_body_sha256": "fdb9377e6b81115e6e1491e67b96d8b82f4cf4c5ccd61229e975415b014bae71"
+    }
+  ],
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
+}
