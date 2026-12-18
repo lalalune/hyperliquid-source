@@ -70,11 +70,11 @@ masking linked addresses. Another 11.0 MB is not yet assigned to a module or a m
 | [Staking and validator lifecycle](docs/COMPONENTS.md#staking) | **83%** | 736 of 768 | 1,122 KB |
 | [Fees and volume](docs/COMPONENTS.md#fees) | **83%** | 392 of 421 | 454 KB |
 | [Storage and snapshots](docs/COMPONENTS.md#storage) | **83%** | 126 of 147 | 115 KB |
+| [Action dispatch and handlers](docs/COMPONENTS.md#action-dispatch) | **81%** | 661 of 718 | 811 KB |
 | [Vaults and subaccounts](docs/COMPONENTS.md#vaults) | **81%** | 259 of 287 | 371 KB |
-| [Action dispatch and handlers](docs/COMPONENTS.md#action-dispatch) | **81%** | 658 of 718 | 811 KB |
 | [HyperEVM execution](docs/COMPONENTS.md#evm) | **80%** | 528 of 585 | 1,121 KB |
 | [Remaining L1 state helpers](docs/COMPONENTS.md#l1-shared) | **80%** | 562 of 605 | 811 KB |
-| [Bridge and withdrawals](docs/COMPONENTS.md#bridge) | **78%** | 336 of 373 | 372 KB |
+| [Bridge and withdrawals](docs/COMPONENTS.md#bridge) | **78%** | 336 of 372 | 372 KB |
 | [Network transport](docs/COMPONENTS.md#transport) | **77%** | 240 of 259 | 169 KB |
 | [Foundation utilities](docs/COMPONENTS.md#foundation) | **75%** | 5,935 of 6,481 | 5,907 KB |
 | [DEX registry](docs/COMPONENTS.md#dex-registry) | **71%** | 622 of 739 | 962 KB |
@@ -85,7 +85,7 @@ masking linked addresses. Another 11.0 MB is not yet assigned to a module or a m
 | [Info API](docs/COMPONENTS.md#info-api) | **50%** | 541 of 648 | 487 KB |
 | [Consensus](docs/COMPONENTS.md#consensus) | **45%** | 689 of 786 | 628 KB |
 | [Exchange orchestration](docs/COMPONENTS.md#exchange) | **42%** | 746 of 1,069 | 2,313 KB |
-| [Node runtime and gossip](docs/COMPONENTS.md#node-runtime) | **32%** | 740 of 1,002 | 1,321 KB |
+| [Node runtime and gossip](docs/COMPONENTS.md#node-runtime) | **32%** | 740 of 1,001 | 1,321 KB |
 
 These percentages measure matching code, not tested behavior. Totals can change as functions are assigned.
 See the [detailed progress tables](docs/PROGRESS.md) for gates, libraries and byte counts.
