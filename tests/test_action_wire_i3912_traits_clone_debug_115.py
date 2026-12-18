@@ -2,6 +2,7 @@
 import hashlib
 import json
 import subprocess
+import sys
 import unittest
 from pathlib import Path
 
@@ -24,7 +25,7 @@ class TestActionWireI3912Wave7Traits(unittest.TestCase):
 
     def test_rebuild_self_test_and_shard(self):
         res = subprocess.run(
-            ["python3", str(PKG / "rebuild.py"), "--self-test"],
+            [sys.executable, str(PKG / "rebuild.py"), "--self-test"],
             cwd=ROOT, capture_output=True, text=True, check=True,
         )
         self.assertIn("controls=5/5", res.stdout)
