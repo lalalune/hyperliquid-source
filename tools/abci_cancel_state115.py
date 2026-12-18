@@ -357,6 +357,8 @@ RELOCATIONS = [
 
 
 def digest_checked(data, expected):
+    if type(data) is not bytes or type(expected) is not str:
+        raise ValueError('input SHA-256 mismatch')
     actual = hashlib.sha256(data).hexdigest()
     if actual != expected:
         raise ValueError('input SHA-256 mismatch')
