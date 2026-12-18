@@ -1,0 +1,60 @@
+RE-012 #3911 transport Linux x86-64 #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+0x1533e80 346 300 raw, 12 fields, 7 LSDA rows, 346 flips rejected
+0x1538380 209 189 raw, 5 fields, 2 LSDA rows, 209 flips rejected
+0x14c4d00 209 189 raw, 5 fields, 2 LSDA rows, 209 flips rejected
+0x1533e80 346 300 raw, 12 fields, 7 LSDA rows, 346 flips rejected
+0x1538380 209 189 raw, 5 fields, 2 LSDA rows, 209 flips rejected
+0x14c4d00 209 189 raw, 5 fields, 2 LSDA rows, 209 flips rejected
+0x1533e80 346 300 raw, 12 fields, 7 LSDA rows, 346 flips rejected
+0x1538380 209 189 raw, 5 fields, 2 LSDA rows, 209 flips rejected
+0x14c4d00 209 189 raw, 5 fields, 2 LSDA rows, 209 flips rejected
+report dir-a {'bytes': 20931, 'raw_equal_bytes': 19241, 'equal_non_relocation_bytes': 19055, 'raw_equal': 4, 'fields': 469, 'bodies': 61} two CFI padding differences, reachable from drain
+merged targets [['0x14c4d00', '0x1538380', '0x15be1a0'], ['0x14cac50', '0x4787e90']]
+Distinct normalized implementations {'bodies': 59, 'raw_bodies': 4, 'bytes': 20670, 'raw': 19012, 'fields': 461, 'outside': 18826}
+Constructor +272 and accessor +204 share 0x14c48d0. Four redirects rejected.
+Unmatched ensure_dirs 210/210, env 519/489. Split literal {'target': 4606410, 'copies': [169610, 171811]}
+0x1533e80 346 300 raw, 12 fields, 7 LSDA rows, 346 flips rejected
+0x1538380 209 189 raw, 5 fields, 2 LSDA rows, 209 flips rejected
+0x14c4d00 209 189 raw, 5 fields, 2 LSDA rows, 209 flips rejected
+0x1533e80 346 300 raw, 12 fields, 7 LSDA rows, 346 flips rejected
+0x1538380 209 189 raw, 5 fields, 2 LSDA rows, 209 flips rejected
+0x14c4d00 209 189 raw, 5 fields, 2 LSDA rows, 209 flips rejected
+0x1533e80 346 300 raw, 12 fields, 7 LSDA rows, 346 flips rejected
+0x1538380 209 189 raw, 5 fields, 2 LSDA rows, 209 flips rejected
+0x14c4d00 209 189 raw, 5 fields, 2 LSDA rows, 209 flips rejected
+report dir-b {'bytes': 20931, 'raw_equal_bytes': 19241, 'equal_non_relocation_bytes': 19055, 'raw_equal': 4, 'fields': 469, 'bodies': 61} two CFI padding differences, reachable from drain
+merged targets [['0x14c4d00', '0x1538380', '0x15be1a0'], ['0x14cac50', '0x4787e90']]
+Distinct normalized implementations {'bodies': 59, 'raw_bodies': 4, 'bytes': 20670, 'raw': 19012, 'fields': 461, 'outside': 18826}
+Constructor +272 and accessor +204 share 0x14c48d0. Four redirects rejected.
+Unmatched ensure_dirs 210/210, env 519/489. Split literal {'target': 4606410, 'copies': [169610, 171811]}
+0x15020f0 0x4d760 210 183 183 6 [105, 108, 109]
+0x1500a60 0x4d8c0 291 243 239 13 []
+0x1500b90 0x4d840 115 89 83 8 []
+0x150c590 0x4da80 209 189 189 5 []
+0x15ebba0 0x4cab0 19 15 15 1 []
+0x150d950 0x4dee0 58 49 46 3 []
+0x14cbdd0 0x4dd10 110 97 94 4 []
+0x14cbe40 0x4dcd0 51 46 43 2 []
+0x1568980 0x4e230 78 67 66 3 []
+0x155fd80 0x4e1e0 78 66 66 3 []
+0x5cab560 0x8c510 1041 988 965 19 []
+0x5c8e8c0 0x7c730 598 586 570 7 []
+0x5c8e790 0x7c600 291 279 275 4 []
+0x16815e0 0x3fa30 503 499 499 1 []
+0x5c8f4c0 0x7d330 3615 3436 3363 63 []
+0x5ca6120 0x897b0 183 173 171 3 []
+0x5c81110 0x74410 48 43 40 2 []
+0x5c78ed0 0x6c290 159 144 139 5 []
+0x5c9c810 0x862f0 536 510 500 9 []
+0x5c78cd0 0x6c1d0 178 163 158 5 []
+0x5cad670 0x8dc20 216 202 196 5 []
+0x5c9f780 0x86b00 791 740 723 17 []
+0x5ca1930 0x878c0 137 133 133 1 []
+0x5c7f850 0x72bb0 130 124 118 3 []
+Distinct matched helpers beyond writer 21 fields 178
+bytes 9148
+raw_equal_bytes 8625
+equal_non_relocation_bytes 8436
+raw_equal 0
+Unmatched directory [[0, 'parent', 'parent'], [1, 'input', 'input'], [2, 'parent', 'input']] and initializer 2448 vs 2364.
+Without roots 221 vs 291 and 108 vs 115. Redirects and tag 2 rejected.

@@ -311,7 +311,8 @@ def replay(node, label):
                 field.update(native=v, linked=u, symbol=symbols[u][0],
                              lengths=[node.fdes[v]['end']-v, symbols[u][1]])
                 if x in (0x64e0028, 0x64e0040):
-                    require(field['lengths'] == ([210, 209] if x == 0x64e0028 else [489, 519]),
+                    size = 210 if label in ('report-dir-a', 'report-dir-b') else 209
+                    require(field['lengths'] == ([210, size] if x == 0x64e0028 else [489, 519]),
                             'unmatched helper lengths')
                     field['unmatched'] = snapshot(v, u)
             elif x == 0x64e0030:
@@ -443,7 +444,8 @@ def connected(node, suffix):
     result.update(twins=twins, without_twins=counts)
     print('Distinct normalized implementations', counts)
     print('Constructor +272 and accessor +204 share 0x14c48d0. Four redirects rejected.')
-    print('Unmatched ensure_dirs 209/210, env 519/489. Split literal', result['split_literal'])
+    length = 210 if suffix in ('dir-a', 'dir-b') else 209
+    print(f"Unmatched ensure_dirs {length}/210, env 519/489. Split literal", result['split_literal'])
     result['output'] = stream
     del result['stream']
     return result

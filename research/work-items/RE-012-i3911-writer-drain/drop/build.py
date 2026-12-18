@@ -159,7 +159,7 @@ fn write_record(w: &mut Writer, time: &Stamp, record: &[u8]) {
     return rows, location
 
 
-def ordered_base(net, out):
+def ordered_base(net, out, prepare_dirs=None):
     """Recompile the locked base crate with the ordered UTC gate in the scratch tree."""
     src = Path('src/node115-base/src').resolve()
     deps = net/'release/deps'
@@ -172,6 +172,8 @@ def ordered_base(net, out):
         lib, = deps.glob('lib'+name+'-*.rlib')
         args += ['--extern', name+'='+str(lib)]
     for f in src.iterdir():
+        if prepare_dirs and f.name == 'record_writer.rs':
+            continue
         if f.name in ('lib.rs', 'cadence.rs'):
             continue
         target = out/f.name
@@ -206,11 +208,13 @@ def ordered_base(net, out):
     c = c.replace('    interval: f64,\n    last: Option<NaiveDateTime>,',
                   '    pub interval: f64,\n    pub last: Option<NaiveDateTime>,')
     (out/'cadence.rs').write_text(c)
+    if prepare_dirs:
+        prepare_dirs(src, out)
     subprocess.run(args+[str(out/'lib.rs')], check=True)
     return out/'libnode115_base.rlib'
 
 
-def build(label, net, **options):
+def build(label, net, *, prepare_dirs=None, **options):
     out = work/('split-drop-'+label)
     out.mkdir(exist_ok=True)
     rows, location = (connected if label.startswith('report-') else sources)(**options)
@@ -233,7 +237,7 @@ def build(label, net, **options):
     units_to_link = []
     location_deps = ['node115_base', 'chrono']
     if report:
-        libs['node115_base'] = ordered_base(net, out)
+        libs['node115_base'] = ordered_base(net, out, prepare_dirs)
         libs['rate'] = out/'librate.rlib'
         units_to_link.append(('rate', 1, []))
         location_deps.append('rate')
