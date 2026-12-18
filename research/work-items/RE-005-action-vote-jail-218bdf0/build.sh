@@ -31,7 +31,7 @@ cat >>"$out/$base/harness/l/src/content.rs" <<'RS'
 pub enum CSignerAction {
     UnjailSelf,
     JailSelf,
-    VoteJail { signer: User, jail_until: Time },
+    VoteJail { signer: CSigner, jail_until: Time },
 }
 RS
 sed -i 's/pub enum ContentAction {/pub enum ContentAction { CSigner(CSignerAction),/' "$out/$base/harness/l/src/content.rs"
