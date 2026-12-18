@@ -1,0 +1,30 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+3.12.3 5.0.7
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+rustc +1.95.0 -Awarnings --edition=2024 -O -Coverflow-checks=y --crate-type=rlib -Ccodegen-units=1 up.rs
+rustc +1.95.0 -Awarnings --edition=2024 -O -Coverflow-checks=y -Ccodegen-units=3 -Cllvm-args=-threads=2 -Clto=thin --emit=obj -Cllvm-args=-disable-postra-machine-sink run.rs --extern up=libup.rlib
+run.rs aa9097045277d8aca050ac873b049ad77240b60aa6517c75ebdbe77721475526
+0x22ee150 2308 vs 2308 2160 2144 41 ['personality']
+same-size FDEs 4 hits ['0x22ee150']
+0x2b7f060 818 vs 818 758 758 15 ['personality']
+same-size FDEs 16 hits ['0x2b7f060']
+0x2314d70 192 vs 192 155 148 11 ['personality']
+0x2305400 261 vs 261 241 237 6 ['personality']
+0x231e050 142 vs 142 113 130 3 []
+0x231dc90 233 vs 233 217 217 4 []
+0x28260e0 195 vs 260 None None 6 ['range', 'cfa', 'personality', 'lsda']
+0x2308120 253 vs 479 None None 7 ['range', 'cfa', 'personality', 'lsda']
+batch fold 0x2706500 [('0x27066b9', '0x22ee150'), ('0x270671e', '0x231b9c0')]
+default reserve qualifies 142
+rejected default 2317 None
+rejected tag 2308 2159
+rejected order 2308 2154
+priority and stable order passed
+bodies.bin f85d4e7fd936ffd6aa13b41642b8b3ce09ebbf5dfc1e0fc0128252f2e27f857c
+census.json a9bdcc5b485188f4e7a049a058fcea03a70b14bd86ccef455803860a712a27e1

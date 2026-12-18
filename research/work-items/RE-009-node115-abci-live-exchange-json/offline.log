@@ -1,0 +1,25 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+3.12.3 5.0.7
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+rustc +1.95.0 --edition=2021 -Awarnings -O -Clto=thin -Coverflow-checks=y -Cllvm-args=-threads=2 --emit=obj --crate-name=abci_json_fields -Ccodegen-units=8 570f98d5afbd83f1891bc1fe05e74d5b2cf70b90ff8cdcaa50bfbca7f52ddfbd
+333 raw 294 outside RELA 289
+same-size 119 hits ['0x22ebc70']
+0x458fc8 exchange
+0x26077c0 helper size 1046 target 520
+0x2c6c800 helper size 175 target 2675
+0x232b070 helper size 320 target 311
+0x231e050 helper size 142 target 142
+0x5f2167 internal error: entered unreachable code
+0x6433bb0 ser.rs:664:42
+0x231e050 helper size 142 target 142
+0x642dc18 ser.rs:2022:9
+rejected wrong key 333 text True
+rejected plain formatter 613 text False
+bodies.bin 9299eee8be945ec3b12d86a3a9ebc2fd848b3055187f23cec556cdfd2c7f7ff9
+census.json 724a8519c9fdb8e0b32acd5463ed587e498c411b99af2ce692b0e5de2753cf80

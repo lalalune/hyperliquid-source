@@ -14,7 +14,7 @@ Full-scope acceptance reviewed on **2026-12-17**.
 | [Network transport](COMPONENTS.md#transport) | 3/4 | 75% | 134,024 | 241 |
 | [Consensus](COMPONENTS.md#consensus) | 3/4 | 75% | 283,491 | 692 |
 | [Node runtime and gossip](COMPONENTS.md#node-runtime) | 3/4 | 75% | 426,770 | 741 |
-| [Block execution and state](COMPONENTS.md#abci) | 3/4 | 75% | 797,359 | 2,159 |
+| [Block execution and state](COMPONENTS.md#abci) | 3/4 | 75% | 800,000 | 2,161 |
 | [Action wire and signing](COMPONENTS.md#action-wire) | 3/4 | 75% | 3,924,773 | 4,033 |
 | [Action dispatch and handlers](COMPONENTS.md#action-dispatch) | 3/4 | 75% | 663,845 | 664 |
 | [Exchange orchestration](COMPONENTS.md#exchange) | 3/4 | 75% | 966,660 | 747 |
@@ -34,7 +34,7 @@ Full-scope acceptance reviewed on **2026-12-17**.
 
 Accepted full-scope gates: **70/92**.
 
-**381 active Rust implementation areas · 380 top-level Cargo manifests · 12063 #115 research work items.**
+**381 active Rust implementation areas · 380 top-level Cargo manifests · 12065 #115 research work items.**
 
 These inventory counts describe available work, not completed components.
 
@@ -48,18 +48,18 @@ These inventory counts describe available work, not completed components.
 | Components fully built | 23/23 | 100.00% |
 | Components with full behavioral validation | 23/23 | 100.00% |
 | Components with full code/data identity | 1/23 | 4.35% |
-| Target .text bytes compared | 67,334,407/83,719,936 | 80.42816% |
-| Target .text bytes raw-equal | 64,556,810/83,719,936 | 77.11044% |
-| Target .text bytes relocation-qualified | 67,260,781/83,719,936 | 80.34022% |
+| Target .text bytes compared | 67,337,866/83,719,936 | 80.43230% |
+| Target .text bytes raw-equal | 64,560,022/83,719,936 | 77.11428% |
+| Target .text bytes relocation-qualified | 67,264,240/83,719,936 | 80.34435% |
 | Non-.text file-backed bytes compared | 6,540,069/22,176,096 | 29.49153% |
 | Non-.text file-backed bytes raw-equal | 6,540,069/22,176,096 | 29.49153% |
-| Whole-ELF bytes compared | 73,874,476/105,896,032 | 69.76133% |
-| Whole-ELF bytes raw-equal | 71,096,879/105,896,032 | 67.13838% |
-| First-party .text bytes compared | 18,921,859/83,719,936 | 22.60138% |
-| Indexed unwind starts with a comparison window at the same address | 125,745/135,313 | 92.92899% |
+| Whole-ELF bytes compared | 73,877,935/105,896,032 | 69.76459% |
+| Whole-ELF bytes raw-equal | 71,100,091/105,896,032 | 67.14141% |
+| First-party .text bytes compared | 18,924,500/83,719,936 | 22.60453% |
+| Indexed unwind starts with a comparison window at the same address | 125,748/135,313 | 92.93120% |
 | Component work areas with registered Rust paths | 23/23 | 100.00% |
 | Active `src/` Rust areas registered in `components.json` | 378/381 | 99.21% |
-| Research work items with top-level `MANIFEST.sha256`/`manifest.sha256` | 11,934/12,063 | 98.93% |
+| Research work items with top-level `MANIFEST.sha256`/`manifest.sha256` | 11,936/12,065 | 98.93% |
 | Tracked research questions with reviewed evidence | 4/5 | 80.00% |
 
 Gate percentages require acceptance of the full component scope.
@@ -82,7 +82,7 @@ reconstruction. Published artifacts and bitcode alone do not prove a source buil
 | node115 | compiler-builtins | 3,003/3,003 (100.00%) | 18/18 (100.00%) | 18/18 (100.00%) |
 | node115 | native-libraries | 7,132,888/7,132,888 (100.00%) | 12,353/12,353 (100.00%) | 12,353/12,353 (100.00%) |
 | node115 | rust-alloc | 6,465,832/6,609,622 (97.82%) | 5,584/10,305 (54.19%) | 10,299/10,305 (99.94%) |
-| node115 | rust-core | 6,950,475/7,149,944 (97.21%) | 9,820/19,667 (49.93%) | 19,655/19,667 (99.94%) |
+| node115 | rust-core | 6,951,233/7,150,762 (97.21%) | 9,820/19,668 (49.93%) | 19,656/19,668 (99.94%) |
 | node115 | rust-std | 507,901/527,910 (96.21%) | 610/1,278 (47.73%) | 1,275/1,278 (99.77%) |
 | node115 | socket2 | 454/454 (100.00%) | 2/2 (100.00%) | 2/2 (100.00%) |
 | node115 | vendored-crates | 25,637,285/26,986,309 (95.00%) | 36,548/59,576 (61.35%) | 59,466/59,576 (99.82%) |
@@ -149,11 +149,11 @@ Both complete source and target extents are authenticated. These candidates have
 
 ## Full target coverage
 
-Compared .text: 67,334,407/83,719,936 bytes (80.42816%). Raw-equal positions: 64,556,810/83,719,936 (77.11044%). Whole ELF reproduced: no.
+Compared .text: 67,337,866/83,719,936 bytes (80.43230%). Raw-equal positions: 64,560,022/83,719,936 (77.11428%). Whole ELF reproduced: no.
 
 Compared non-.text file-backed data: 6,540,069/22,176,096 bytes (29.49153%). Raw-equal positions: 6,540,069/22,176,096 (29.49153%).
 
-Of 135,313 node #115 unwind-index entries, 125,745 start at the address of a compared code window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 19 compared code windows that start elsewhere; their 63,607 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
+Of 135,313 node #115 unwind-index entries, 125,748 start at the address of a compared code window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 19 compared code windows that start elsewhere; their 63,607 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
 | Whole ELF bytes | .text bytes | Other executable bytes | Allocated data/metadata bytes | Zero-fill bytes |
 | ---: | ---: | ---: | ---: | ---: |
@@ -96881,6 +96881,9 @@ Of 135,313 node #115 unwind-index entries, 125,745 start at the address of a com
 | [ABCI Aqav2 h map field (0x3d30c60)](../research/work-items/RE-009-i3923-abci-aqav2-map-fields/census.json) | `0x3d30c60..0x3d30d81` | Rust 1.95.0 MessagePack L1Map field with date key projection | 279/289 (96.54%) |
 | [ABCI Aqav2 wo map field (0x3d35250)](../research/work-items/RE-009-i3923-abci-aqav2-map-fields/census.json) | `0x3d35250..0x3d35368` | Rust 1.95.0 MessagePack L1Map field with date key projection | 270/280 (96.43%) |
 | [Latest risk-free rate, owned MessagePack Serialize (0x5a02200)](../research/work-items/RE-001-node115-rate-owned/records.json) | `0x5a02200..0x5a02453` | rustc 1.95.0 ThinLTO latest-value serializer probe | 559/595 (93.95%) |
+| [Live batch checked action partition (0x22ee150)](../research/work-items/RE-009-node115-abci-live-batch-priority/census.json) | `0x22ee150..0x22eea54` | Rust 1.95.0 checked action priority probe | 2,160/2,308 (93.59%) |
+| [Chain::fold over four checked action buckets (0x2b7f060)](../research/work-items/RE-009-node115-abci-live-batch-priority/census.json) | `0x2b7f060..0x2b7f392` | Rust 1.95.0 core over owning checked row iterators | 758/818 (92.67%) |
+| [Pretty exchange field writer (0x22ebc70)](../research/work-items/RE-009-node115-abci-live-exchange-json/census.json) | `0x22ebc70..0x22ebdbd` | Rust 1.95.0 Serialize derive and PrettyFormatter adapter | 294/333 (88.29%) |
 | [l1/action Action (92-variant) RMP visit_str (0x2ba1af0)](../research/work-items/RE-007-alt-serde-visitor-links/comparison.json) | `0x2ba1af0..0x2ba2bde` | first-party clean-room rebuild | 4,306/4,334 (99.35%) |
 | [l1/action Action (92-variant) RMP visit_str (0x3662730)](../research/work-items/RE-010-i3924-action-dispatch-peer-relocations/comparison.json) | `0x3662730..0x366381e` | first-party clean-room rebuild | 4,318/4,334 (99.63%) |
 | [l1/action Action (92-variant) RMP visit_str (0x4d67530)](../research/work-items/RE-010-i3924-action-dispatch-peer-relocations/comparison.json) | `0x4d67530..0x4d6861e` | first-party clean-room rebuild | 4,318/4,334 (99.63%) |

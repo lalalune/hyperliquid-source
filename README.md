@@ -79,10 +79,10 @@ masking linked addresses. Another 10.9 MB is not yet assigned to a module or a m
 | [Foundation utilities](docs/COMPONENTS.md#foundation) | **76%** | 5,946 of 6,474 | 5,889 KB |
 | [DEX registry](docs/COMPONENTS.md#dex-registry) | **71%** | 622 of 736 | 958 KB |
 | [Clearinghouses and risk](docs/COMPONENTS.md#risk) | **70%** | 872 of 982 | 720 KB |
-| [Block execution and state](docs/COMPONENTS.md#abci) | **69%** | 2,159 of 2,365 | 1,150 KB |
+| [Block execution and state](docs/COMPONENTS.md#abci) | **69%** | 2,161 of 2,367 | 1,153 KB |
 | [Order books and matching](docs/COMPONENTS.md#orderbook) | **69%** | 1,206 of 1,359 | 1,906 KB |
 | [EVM JSON-RPC](docs/COMPONENTS.md#evm-rpc) | **67%** | 154 of 170 | 263 KB |
-| [Info API](docs/COMPONENTS.md#info-api) | **50%** | 545 of 651 | 489 KB |
+| [Info API](docs/COMPONENTS.md#info-api) | **50%** | 545 of 650 | 489 KB |
 | [Consensus](docs/COMPONENTS.md#consensus) | **45%** | 692 of 788 | 627 KB |
 | [Exchange orchestration](docs/COMPONENTS.md#exchange) | **42%** | 747 of 1,068 | 2,312 KB |
 | [Node runtime and gossip](docs/COMPONENTS.md#node-runtime) | **32%** | 741 of 1,001 | 1,321 KB |
