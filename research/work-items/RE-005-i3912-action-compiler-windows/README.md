@@ -107,3 +107,25 @@ pair. The 83, 50 and 86 different callee extents above are all flagged
 in those records. The copy search reports further differences when it
 follows references recursively. Its entries establish no new independent
 build of these dispatchers. The 343-window total here is unchanged.
+
+## OrderWire integration on 9da5207ed8
+
+The RE-010 build in `442b0aef64` changed the compiler population from
+4,114 records to 4,127. Looking up a historical array index now selects
+a different address in 254 of the 330 RE-010 windows used above. The
+first replay rejected the changed pointers. It also failed to load the
+475 payload peers after the compiler archive grew, and the MessagePack
+cancel-element reports no longer reproduced the old types.rs digest.
+
+[Offline checks](order-replay.log) compare the old and current records
+by FDE start. The hash of all 330 complete records in historical index
+order agrees, including symbols, operand types, referents and section
+offsets. The replay verifies this hash before accepting a moved pointer.
+A control points every record at a different index. All are rejected.
+The [payload peer check](../RE-005-i3912-action-payload-links/payload_links.py)
+also verifies the original 693,255-byte prefix, the original address
+sequence and every selected peer. All 475 peers are unchanged, although
+399 moved. The [field check](../RE-005-i3912-action-rmp-fields/rmp_fields.py)
+continues reading live cancel fields and reverses only the three unrelated
+AssetWire edits from `df04e8870d` in memory to reproduce the old source digest. The
+comparisons, earlier negative results and component gates are unchanged.

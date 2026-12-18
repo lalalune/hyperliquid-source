@@ -19,6 +19,7 @@ GROUPS = {'action-rmp-fields': 6, 'action-enum-calls': 5, 'action-payload-links'
 PLACED = {PREFIX+k+'/placed.hex': k for k in GROUPS}
 WITHDRAWN = {0x2bd0ef0, 0x4d81e00, 0x4d89700}
 OUTER = PREFIX+'multisig-outer-writers/'
+SERIALIZERS = 'research/work-items/RE-010-alt-action-serializers/comparison.json'
 
 
 @cache
@@ -76,6 +77,33 @@ def pairs(windows):
         yield active, prior
 
 
+@cache
+def serializer_indices():
+    """Bind the 330 complete RE-010 records to their pre-OrderWire indices."""
+    doc = document(SERIALIZERS)
+    require(doc['target_sha256'] == SHA, 'serializer target')
+    live = {r['start']: (i, r) for i, r in enumerate(doc['records'])}
+    require(len(live) == len(doc['records']), 'duplicate serializer address')
+    selected, indices = [], {}
+    for prior in json.loads((HERE/'historical.json').read_bytes()):
+        if prior['start'] in WITHDRAWN or prior['source']['path'].startswith(OUTER):
+            continue
+        while '/placed.' in prior['source']['path']:
+            prior = prior['prior_candidate']
+        if prior['evidence'] == SERIALIZERS:
+            i, record = live[prior['start']]
+            old = prior['relocations']['pointer'][1]
+            selected.append([old, record])
+            indices[prior['start']] = (old, i)
+    # This commits to the old order, symbols, referents and every field. Only
+    # the location of each complete record within the current list may change.
+    blob = json.dumps(sorted(selected), separators=(',', ':'), sort_keys=True).encode()
+    require(len(indices) == 330 and digest(blob) ==
+            '97692f01966a9ccbf5339a1921f70879d1c31c061c2ec3a2c323c9983d90d80d',
+            'selected serializer records changed')
+    return indices
+
+
 def compare_one(image, row, prior):
     a, end = row['start'], row['end']
     require(row['target'] == 'node115' and row['component'] == 'action-wire' and 'dependency' not in row,
@@ -99,8 +127,15 @@ def compare_one(image, row, prior):
         original = prior
         while '/placed.' in original['source']['path']:
             original = original['prior_candidate']
-        for key in ('source', 'evidence', 'relocations'):
+        for key in ('source', 'evidence'):
             require(original[key] == row[key], 'compiler source changed')
+        if original['evidence'] == SERIALIZERS:
+            old, current = serializer_indices()[a]
+            for w, index in ((original, old), (row, current)):
+                require(w['relocations'] == dict(path=SERIALIZERS, pointer=['records', index, 'relocations']),
+                        'serializer pointer')
+        else:
+            require(original['relocations'] == row['relocations'], 'compiler source changed')
         require(row['source']['path'].endswith(('/bodies.bin', '/rebuilt.bin', '/rebuilt.hex')), 'compiler path')
     rust, predicted = source(row), source(prior)
     masks, remainder = fields(row), fields(prior)

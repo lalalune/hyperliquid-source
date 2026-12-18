@@ -41,6 +41,19 @@ class CompilerWindows(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, 'extent'):
                 proof.compare_one(self.image, dict(row, end=row['end']-1), prior)
 
+    def test_live_serializer_pointers_identify_the_same_records(self):
+        indices = proof.serializer_indices()
+        self.assertEqual(len(indices), 330)
+        self.assertEqual(sum(old != new for old, new in indices.values()), 254)
+        for row, prior in self.rows:
+            if row['start'] not in indices:
+                continue
+            old, new = indices[row['start']]
+            wrong = old if old != new else new + 1
+            ref = dict(path=proof.SERIALIZERS, pointer=['records', wrong, 'relocations'])
+            with self.assertRaisesRegex(ValueError, 'serializer pointer'):
+                proof.compare_one(self.image, dict(row, relocations=ref), prior)
+
     def test_corruption_outside_fields(self):
         for row, prior in self.rows:
             a, end = row['start'], row['end']
