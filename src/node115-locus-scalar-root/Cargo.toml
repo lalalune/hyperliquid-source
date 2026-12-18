@@ -1,0 +1,14 @@
+[package]
+name = "node115-locus-scalar-root"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.95"
+license = "MIT"
+publish = false
+description = "Bounded node #115 compact Locus scalar to ABCI root-row projection"
+
+[dependencies]
+node115-abci = { path = "../node115-abci" }
+node115-chain-name-codec = { path = "../node115-chain-name-codec" }
+
+[workspace]
