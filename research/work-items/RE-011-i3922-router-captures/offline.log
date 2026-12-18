@@ -1,0 +1,27 @@
+RE-011-i3922-router-captures Linux x86-64 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 rustc 1.95.0 (59807616e 2026-04-14)
+0x2df56f0 0x2df5766 RPC capture drop 118 raw 94 outside 90 fields 7 unwind equal sites 5 matches 1 of 357 extra Arc size 171
+0x2e067c0 0x2e068d2 RPC capture clone 274 raw 234 outside 234 fields 10 unwind equal sites 5 matches 1 of 86 extra Arc size 287
+0x2cfe810 0x2cfe892 RPC factory clone 130 raw 104 outside 102 fields 7 unwind equal sites 4 matches 1 of 585 extra Arc size 125
+0x2dd6ae0 0x2dd6b4e RPC service constructor 110 raw 87 outside 86 fields 6 unwind equal sites 3 matches 1 of 1729 extra Arc size 127
+0x2e332e0 0x2e33348 RPC service clone into box 104 raw 76 outside 76 fields 7 unwind equal sites 4 matches 1 of 73 extra Arc size 118
+0x2e4c690 0x2e4c7c2 RPC service call and boxed future construction 306 raw 238 outside 238 fields 17 unwind equal sites 8 matches 1 of 102 extra Arc size 322
+0x2cfe6a0 0x2cfe801 RPC factory consume and prepare shared request 353 raw 304 outside 301 fields 13 unwind equal sites 9 matches 1 of 52 extra Arc size 362
+0x2ddbe20 0x2ddbea2 support only 130 raw 118 outside 118 fields 3 unwind equal sites 2 matches 87 of 585 extra Arc size None
+0x2df6920 0x2df6925 support only 5 raw 1 outside 1 fields 1 unwind equal sites 0 matches 321 of 543 extra Arc size None
+0x2deb7d0 0x2deb7d5 support only 5 raw 3 outside 1 fields 1 unwind equal sites 0 matches 321 of 543 extra Arc size None
+0x2e4c680 0x2e4c683 support only 3 raw 3 outside 3 fields 0 unwind equal sites 0 matches 189 of 211 extra Arc size None
+0x2cfe4c0 0x2cfe526 support only 102 raw 90 outside 90 fields 3 unwind equal sites 2 matches 1 of 452 extra Arc size None
+0x2dfdf20 0x2dfdf9e support only 126 raw 94 outside 94 fields 8 unwind equal sites 4 matches 3 of 2954 extra Arc size None
+0x6450488 ['0x2df6920', '0x2cfe810', '0x2cfe4c0', '0x2cfe6a0']
+0x6451368 ['0x2deb7d0', '0x2e4c680', '0x2e4c690', '0x2e332e0']
+0x6452f78 ['0x2dfcbc0', '0x2e3cb60']
+0x6452548 ['0x2dfd210', '0x2cf1200']
+excluded 0x2e3cb60 206 versus 8611
+excluded 0x2cf1200 35 versus 5
+excluded 0x2dfcbc0 140 versus 830
+excluded 0x2dfd210 132 versus 142
+excluded 0x2e06920 1 versus 66
+excluded 0x2dffa20 61 versus 66
+two builds agree d6e48849d6257780988dc05ddc498ae8171856861072352b2d46adcbd421531b
+short body, opcode, omitted field and extra Arc rejected
+all single-reference redirects pass masks and fail placement
