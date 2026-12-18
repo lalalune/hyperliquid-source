@@ -6127,6 +6127,32 @@
           "relocations"
         ]
       }
+    },
+    {
+      "id": "node115-fp-transport-alert-save-4773b90",
+      "label": "IP alert configuration savep writer (0x4773b90)",
+      "component": "transport",
+      "target": "node115",
+      "start": 74922896,
+      "end": 74923758,
+      "target_body_sha256": "5d8f064c10af4366e8db2cc525bd89c9297f3f4990e2844d3b207997dd6d455f",
+      "source": {
+        "path": "research/work-items/RE-012-i3911-alert-save/rebuilt.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "body_sha256": "9a47bcca7b9577fa68c6f2876d22d0d97d7b96a08b5b6ec0e5a83bdad6aa3a1d"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Complete FDE equal to the compiler function outside its relocation fields",
+      "evidence": "research/work-items/RE-012-i3911-alert-save/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-012-i3911-alert-save/records.json",
+        "pointer": [
+          "records",
+          0,
+          "relocations"
+        ]
+      }
     }
   ]
 }
