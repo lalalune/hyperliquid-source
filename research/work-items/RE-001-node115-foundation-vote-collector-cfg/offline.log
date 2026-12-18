@@ -1,0 +1,161 @@
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 {'fde': 19187796, 'cie': 17028612, 'start': 63703984, 'end': 63713330, 'lsda': 3140816}
+0x3739a70 0x3739e3d 0x3739c7e
+0x3744b40 0x3744ffc 0x3744de8
+vote_maps::from_unique_rows::<vote_maps::action::VoteGlobalAction, (vote_maps::l1_map::L1Map<vote_maps::Bytes<20: usize>, u64>, vote_maps::l1_map::L1Map<u64, u64>)>
+9343 22c71a860381bdf788eb27ada40cd345f0b46fb4c67cf8b6657fc718a3a29b0f
+9346 1eadd5a7e47dc1c7f75a682a5fdec4afeb695f89058b8db739260dcb04ab0a54
+raw aligned equal 1037 trailing 3
+LSDA ff9b41013a008a0100008a010ce44800e60115cf4800b206db2fd14800e94708aa4800944811cf4800a5482f0000d44808de4801e7480af94801f1480e00007f0000000000000000 ff9b41013a008a0100008a010ce74800e60115d24800b506db2fd44800ec4708ad4800974811d24800a8482f0000d74808e14801ea480afc4801f4480e00007f0000000000000000
+0x7b87b4 113 54c/504 103/103 b6d/b34 54c/504 103/103 54c/504 7f0/751 b87/bc0 8b8/8f3 184/184 7bc/71d 103/103 6e9/68a 103/103 7d6/737 103/103 b53/b1a cf2/cf4 23d9/23dc 89e/8d9 cbe/c4f cd8/c69 d0c/e2f 184/184 54c/504 1b4/1b4 71d/c83 1b4/1b4 1b4/1b4 184/184 aa4/d0e 103/103 8d2/7ff e73/a76 c13/d84 d58/603 3b9/6a4 1b4/1b4 a7d/af3 5e7/99f 23d9/23dc e3a/eba dc5/bda 9c6/e7b 103/103 103/103 103/103 184/184 1b4/1b4 78e/3bc 103/103 103/103 ea1/aa4 184/184 506/4be 294/255 1b4/1b4 184/184 184/184 103/103 103/103 294/255 184/184 184/184 567/51f 1f1/1f1 1f1/1f1 1f1/1f1 1f1/1f1 184/184 703/670 9ac/90d f0f/f0a 184/184 184/184 a05/927 184/184 432/3ea 19a/19a 23d9/23dc 5c1/579 10da/10d5 19a/19a 19a/19a ef8/ef3 10da/10d5 bc7/b74 f77/f72 4eb/4a3 ba1/b4e b1a/a3d 19a/19a f55/f50 685/59f 33c/33f 10da/10d5 2ae/2b1 10da/10d5 10da/10d5 1044/103f 322/325 1094/108f f3e/f39 19a/19a 231/231 4d6/48e 231/231 396/399 4eb/4a3 884/7e5 1113/110e 19a/19a 19a/19a
+0x7b8978 18 184/184 466/41e 506/4be 19a0/19a3 184/184 184/184 184/184 54c/504 1913/1916 184/184 184/184 103/103 103/103 103/103 1967/196a 103/103 18f8/18fb 4d6/48e
+0x7b89c0 6 15e1/15e4 a63/985 1609/160c 23d9/23dc 23d9/23dc a63/985
+paired 1861 plus forwarding jumps +1256 / +aee, jne +1250 versus je +124b
+call 60/60 4 387ba10 387ba10 <alloc::collections::btree::map::BTreeMap<vote_maps::action::VoteGlobalAction, (vote_maps::l1_map::L1Map<vote_maps::Bytes<20: usize>, u64>, vote_maps::l1_map::L1Map<u64, u64>)> as core::iter::traits::collect::FromIterator<(vote_maps::action::VoteGlobalAction, (vote_maps::l1_map::L1Map<vote_maps::Bytes<20: usize>, u64>, vote_maps::l1_map::L1Map<u64, u64>))>>::from_iter::<alloc::vec::into_iter::IntoIter<(vote_maps::action::VoteGlobalAction, (vote_maps::l1_map::L1Map<vote_maps::Bytes<20: usize>, u64>, vote_maps::l1_map::L1Map<u64, u64>))>>
+call 91/91 4 4563390 4563390 <alloc::collections::vec_deque::VecDeque<(vote_maps::action::VoteGlobalAction, (vote_maps::l1_map::L1Map<vote_maps::Bytes<20: usize>, u64>, vote_maps::l1_map::L1Map<u64, u64>))>>::shrink_to
+call f6/f6 4 43754c0 43754c0 core::slice::sort::shared::smallsort::insertion_sort_shift_left::<(vote_maps::action::VoteGlobalAction, (vote_maps::l1_map::L1Map<vote_maps::Bytes<20: usize>, u64>, vote_maps::l1_map::L1Map<u64, u64>)), <[(vote_maps::action::VoteGlobalAction, (vote_maps::l1_map::L1Map<vote_maps::Bytes<20: usize>, u64>, vote_maps::l1_map::L1Map<u64, u64>))]>::sort_by<vote_maps::has_duplicate_keys<vote_maps::action::VoteGlobalAction, (vote_maps::l1_map::L1Map<vote_maps::Bytes<20: usize>, u64>, vote_maps::l1_map::L1Map<u64, u64>)>::{closure#0}>::{closure#0}>
+call 284/29e 9 64df9f8 64df9f8 bcmp
+call 332/335 4 3d24870 3d24870 <vote_maps::l1_map::L1Map<vote_maps::action::Text, core::option::Option<vote_maps::action::Text>> as core::cmp::PartialEq>::eq
+call 38c/38f 4 3d2e3e0 3d2e3e0 <vote_maps::action::ValidatorL1VoteAction as core::cmp::PartialEq>::eq
+call 3f5/6e0 4 4302500 4302500 <vote_maps::action::User as core::slice::cmp::SlicePartialEq<vote_maps::action::User>>::equal_same_length
+call 428/713 4 4302500 4302500 <vote_maps::action::User as core::slice::cmp::SlicePartialEq<vote_maps::action::User>>::equal_same_length
+call 6c0/5da 9 64df9f8 64df9f8 bcmp
+call 6f9/69a 4 3d224e0 3d224e0 <vote_maps::l1_map::L1Map<vote_maps::action::Text, bool> as core::cmp::PartialEq>::eq
+call 713/680 4 3d229a0 3d229a0 <vote_maps::l1_map::L1Map<vote_maps::action::Index, bool> as core::cmp::PartialEq>::eq
+call 7cc/72d 4 392c3b0 392c3b0 <alloc::collections::btree::map::BTreeMap<u32, alloc::collections::btree::set_val::SetValZST> as core::cmp::PartialEq>::eq
+call 7e6/747 4 3d224e0 3d224e0 <vote_maps::l1_map::L1Map<vote_maps::action::Text, bool> as core::cmp::PartialEq>::eq
+call 816/777 9 64df9f8 64df9f8 bcmp
+call 894/7f5 4 3d22e80 3d22e80 <vote_maps::l1_map::L1Map<vote_maps::action::PerpCoin, core::option::Option<vote_maps::action::Text>> as core::cmp::PartialEq>::eq
+call 8ae/8e9 4 3d23b60 3d23b60 <vote_maps::l1_map::L1Map<vote_maps::action::Text, vote_maps::action::Text> as core::cmp::PartialEq>::eq
+call 8c8/903 4 3d23380 3d23380 <vote_maps::l1_map::L1Map<vote_maps::action::Text, u8> as core::cmp::PartialEq>::eq
+call 9bc/91d 4 3d229a0 3d229a0 <vote_maps::l1_map::L1Map<vote_maps::action::Index, bool> as core::cmp::PartialEq>::eq
+call b63/b2a 4 3d23ea0 3d23ea0 <vote_maps::l1_map::L1Map<vote_maps::action::Hash, bool> as core::cmp::PartialEq>::eq
+call b7d/b44 4 3d23510 3d23510 <vote_maps::l1_map::L1Map<vote_maps::action::Text, u64> as core::cmp::PartialEq>::eq
+call b97/bd0 4 3d24060 3d24060 <vote_maps::l1_map::L1Map<vote_maps::action::Text, u32> as core::cmp::PartialEq>::eq
+call c4e/dbf 9 64df9f8 64df9f8 bcmp
+call c82/df3 9 64df9f8 64df9f8 bcmp
+call cce/c5f 4 3d23b60 3d23b60 <vote_maps::l1_map::L1Map<vote_maps::action::Text, vote_maps::action::Text> as core::cmp::PartialEq>::eq
+call ce8/c79 4 3d23b60 3d23b60 <vote_maps::l1_map::L1Map<vote_maps::action::Text, vote_maps::action::Text> as core::cmp::PartialEq>::eq
+call d02/d04 4 3d22b30 3d22b30 <vote_maps::l1_map::L1Map<base_types::Address, bool> as core::cmp::PartialEq>::eq
+call d7e/629 9 64df9f8 64df9f8 bcmp
+call e01/c16 9 64df9f8 64df9f8 bcmp
+call ec7/aca 9 64df9f8 64df9f8 bcmp
+call f08/f03 4 3d2a730 3d2a730 <vote_maps::action::OutcomeDeployOperation as core::cmp::PartialEq>::eq
+call f4e/f49 4 3d22e80 3d22e80 <vote_maps::l1_map::L1Map<vote_maps::action::PerpCoin, core::option::Option<vote_maps::action::Text>> as core::cmp::PartialEq>::eq
+call f65/f60 4 3d22b30 3d22b30 <vote_maps::l1_map::L1Map<base_types::Address, bool> as core::cmp::PartialEq>::eq
+call 1100/10fb 9 64df9f8 64df9f8 bcmp
+call 1191/118c 9 64df9f8 64df9f8 bcmp
+call 11d3/11ce 9 64df9f8 64df9f8 bcmp
+call 130c/130f 9 64df9f8 64df9f8 bcmp
+call 137e/1381 9 64df9f8 64df9f8 bcmp
+call 1508/150b 9 64df9f8 64df9f8 bcmp
+call 153c/153f 9 64df9f8 64df9f8 bcmp
+call 15ce/15d1 9 64df9f8 64df9f8 bcmp
+call 1619/161c 4 3d23d10 3d23d10 <vote_maps::l1_map::L1Map<base_types::Address, u64> as core::cmp::PartialEq>::eq
+call 165a/168d 9 64df9f8 64df9f8 bcmp
+call 169c/16cf 9 64df9f8 64df9f8 bcmp
+call 1743/1746 9 64df9f8 64df9f8 bcmp
+call 17f5/17f8 9 64df9f8 64df9f8 bcmp
+call 18b7/18ba 9 64df9f8 64df9f8 bcmp
+call 195d/1960 4 3d19580 3d19580 <vote_maps::action::BoleAmount as core::cmp::PartialEq>::eq
+call 1ab2/1ab5 9 64df9f8 64df9f8 bcmp
+call 1aeb/1aee 4 3d239c0 3d239c0 <vote_maps::l1_map::L1Map<vote_maps::action::Unvalidated<vote_maps::action::PerpCoin>, vote_maps::action::UnvalidatedReferenceOracleConfigChange> as core::cmp::PartialEq>::eq
+call 1b08/1b0b 4 3d23030 3d23030 <vote_maps::l1_map::L1Map<vote_maps::action::Index, vote_maps::action::UnvalidatedReferenceOracleConfigChange> as core::cmp::PartialEq>::eq
+call 1bb1/1bb4 9 64df9f8 64df9f8 bcmp
+call 1c75/1c78 9 64df9f8 64df9f8 bcmp
+call 1cb7/1cba 9 64df9f8 64df9f8 bcmp
+call 1d28/1d2b 9 64df9f8 64df9f8 bcmp
+call 1e51/1e54 4 3d1c860 3d1c860 <vote_maps::action::RateCurve as core::cmp::PartialEq>::eq
+call 1ebc/1ebf 9 64df9f8 64df9f8 bcmp
+call 1f04/1f07 9 64df9f8 64df9f8 bcmp
+call 23c6/23c9 9 64df9f8 64df9f8 bcmp
+call 23ec/23ef 4 3da6fb0 3da6fb0 <alloc::vec::Vec<(vote_maps::action::VoteGlobalAction, (vote_maps::l1_map::L1Map<vote_maps::Bytes<20: usize>, u64>, vote_maps::l1_map::L1Map<u64, u64>))> as core::ops::drop::Drop>::drop
+call 2409/240c 9 64df4a0 635de30 _rjem_sdallocx
+call 241f/2422 9 64e8190 37027b0 core::slice::sort::stable::driftsort_main::<(vote_maps::action::VoteGlobalAction, (vote_maps::l1_map::L1Map<vote_maps::Bytes<20: usize>, u64>, vote_maps::l1_map::L1Map<u64, u64>)), <[(vote_maps::action::VoteGlobalAction, (vote_maps::l1_map::L1Map<vote_maps::Bytes<20: usize>, u64>, vote_maps::l1_map::L1Map<u64, u64>))]>::sort_by<vote_maps::has_duplicate_keys<vote_maps::action::VoteGlobalAction, (vote_maps::l1_map::L1Map<vote_maps::Bytes<20: usize>, u64>, vote_maps::l1_map::L1Map<u64, u64>)>::{closure#0}>::{closure#0}, alloc::vec::Vec<(vote_maps::action::VoteGlobalAction, (vote_maps::l1_map::L1Map<vote_maps::Bytes<20: usize>, u64>, vote_maps::l1_map::L1Map<u64, u64>))>>
+call 2441/2444 9 64df4a0 635de30 _rjem_sdallocx
+call 244a/244d 4 63f0a50 63f0a50 _Unwind_Resume
+call 2457/245a 4 3d022d0 3d022d0 core::ptr::drop_in_place::<alloc::vec::Vec<(vote_maps::action::VoteGlobalAction, (vote_maps::l1_map::L1Map<vote_maps::Bytes<20: usize>, u64>, vote_maps::l1_map::L1Map<u64, u64>))>>
+call 245e/2461 9 64df4c0 1680cab core::panicking::panic_in_cleanup
+call 246c/246f 4 3d04340 3d04340 core::ptr::drop_in_place::<alloc::collections::vec_deque::VecDeque<(vote_maps::action::VoteGlobalAction, (vote_maps::l1_map::L1Map<vote_maps::Bytes<20: usize>, u64>, vote_maps::l1_map::L1Map<u64, u64>))>>
+call 2474/2477 4 63f0a50 63f0a50 _Unwind_Resume
+call 2479/247c 9 64df4c0 1680cab core::panicking::panic_in_cleanup
+callee names and destinations 30 30
+rejected changed first instruction, branch condition and first table slot
+vote_maps::from_unique_rows::<vote_maps::action::VoteGlobalAction, (vote_maps::l1_map::L1Map<vote_maps::Bytes<20: usize>, u64>, vote_maps::l1_map::L1Map<u64, u64>)>
+9343 22c71a860381bdf788eb27ada40cd345f0b46fb4c67cf8b6657fc718a3a29b0f
+9346 1eadd5a7e47dc1c7f75a682a5fdec4afeb695f89058b8db739260dcb04ab0a54
+raw aligned equal 1037 trailing 3
+LSDA ff9b41013a008a0100008a010ce44800e60115cf4800b206db2fd14800e94708aa4800944811cf4800a5482f0000d44808de4801e7480af94801f1480e00007f0000000000000000 ff9b41013a008a0100008a010ce74800e60115d24800b506db2fd44800ec4708ad4800974811d24800a8482f0000d74808e14801ea480afc4801f4480e00007f0000000000000000
+0x7b87b4 113 54c/504 103/103 b6d/b34 54c/504 103/103 54c/504 7f0/751 b87/bc0 8b8/8f3 184/184 7bc/71d 103/103 6e9/68a 103/103 7d6/737 103/103 b53/b1a cf2/cf4 23d9/23dc 89e/8d9 cbe/c4f cd8/c69 d0c/e2f 184/184 54c/504 1b4/1b4 71d/c83 1b4/1b4 1b4/1b4 184/184 aa4/d0e 103/103 8d2/7ff e73/a76 c13/d84 d58/603 3b9/6a4 1b4/1b4 a7d/af3 5e7/99f 23d9/23dc e3a/eba dc5/bda 9c6/e7b 103/103 103/103 103/103 184/184 1b4/1b4 78e/3bc 103/103 103/103 ea1/aa4 184/184 506/4be 294/255 1b4/1b4 184/184 184/184 103/103 103/103 294/255 184/184 184/184 567/51f 1f1/1f1 1f1/1f1 1f1/1f1 1f1/1f1 184/184 703/670 9ac/90d f0f/f0a 184/184 184/184 a05/927 184/184 432/3ea 19a/19a 23d9/23dc 5c1/579 10da/10d5 19a/19a 19a/19a ef8/ef3 10da/10d5 bc7/b74 f77/f72 4eb/4a3 ba1/b4e b1a/a3d 19a/19a f55/f50 685/59f 33c/33f 10da/10d5 2ae/2b1 10da/10d5 10da/10d5 1044/103f 322/325 1094/108f f3e/f39 19a/19a 231/231 4d6/48e 231/231 396/399 4eb/4a3 884/7e5 1113/110e 19a/19a 19a/19a
+0x7b8978 18 184/184 466/41e 506/4be 19a0/19a3 184/184 184/184 184/184 54c/504 1913/1916 184/184 184/184 103/103 103/103 103/103 1967/196a 103/103 18f8/18fb 4d6/48e
+0x7b89c0 6 15e1/15e4 a63/985 1609/160c 23d9/23dc 23d9/23dc a63/985
+paired 1861 plus forwarding jumps +1256 / +aee, jne +1250 versus je +124b
+call 60/60 4 387ba10 387ba10 <alloc::collections::btree::map::BTreeMap<vote_maps::action::VoteGlobalAction, (vote_maps::l1_map::L1Map<vote_maps::Bytes<20: usize>, u64>, vote_maps::l1_map::L1Map<u64, u64>)> as core::iter::traits::collect::FromIterator<(vote_maps::action::VoteGlobalAction, (vote_maps::l1_map::L1Map<vote_maps::Bytes<20: usize>, u64>, vote_maps::l1_map::L1Map<u64, u64>))>>::from_iter::<alloc::vec::into_iter::IntoIter<(vote_maps::action::VoteGlobalAction, (vote_maps::l1_map::L1Map<vote_maps::Bytes<20: usize>, u64>, vote_maps::l1_map::L1Map<u64, u64>))>>
+call 91/91 4 4563390 4563390 <alloc::collections::vec_deque::VecDeque<(vote_maps::action::VoteGlobalAction, (vote_maps::l1_map::L1Map<vote_maps::Bytes<20: usize>, u64>, vote_maps::l1_map::L1Map<u64, u64>))>>::shrink_to
+call f6/f6 4 43754c0 43754c0 core::slice::sort::shared::smallsort::insertion_sort_shift_left::<(vote_maps::action::VoteGlobalAction, (vote_maps::l1_map::L1Map<vote_maps::Bytes<20: usize>, u64>, vote_maps::l1_map::L1Map<u64, u64>)), <[(vote_maps::action::VoteGlobalAction, (vote_maps::l1_map::L1Map<vote_maps::Bytes<20: usize>, u64>, vote_maps::l1_map::L1Map<u64, u64>))]>::sort_by<vote_maps::has_duplicate_keys<vote_maps::action::VoteGlobalAction, (vote_maps::l1_map::L1Map<vote_maps::Bytes<20: usize>, u64>, vote_maps::l1_map::L1Map<u64, u64>)>::{closure#0}>::{closure#0}>
+call 284/29e 9 64df9f8 64df9f8 bcmp
+call 332/335 4 3d24870 3d24870 <vote_maps::l1_map::L1Map<vote_maps::action::Text, core::option::Option<vote_maps::action::Text>> as core::cmp::PartialEq>::eq
+call 38c/38f 4 3d2e3e0 3d2e3e0 <vote_maps::action::ValidatorL1VoteAction as core::cmp::PartialEq>::eq
+call 3f5/6e0 4 4302500 4302500 <vote_maps::action::User as core::slice::cmp::SlicePartialEq<vote_maps::action::User>>::equal_same_length
+call 428/713 4 4302500 4302500 <vote_maps::action::User as core::slice::cmp::SlicePartialEq<vote_maps::action::User>>::equal_same_length
+call 6c0/5da 9 64df9f8 64df9f8 bcmp
+call 6f9/69a 4 3d224e0 3d224e0 <vote_maps::l1_map::L1Map<vote_maps::action::Text, bool> as core::cmp::PartialEq>::eq
+call 713/680 4 3d229a0 3d229a0 <vote_maps::l1_map::L1Map<vote_maps::action::Index, bool> as core::cmp::PartialEq>::eq
+call 7cc/72d 4 392c3b0 392c3b0 <alloc::collections::btree::map::BTreeMap<u32, alloc::collections::btree::set_val::SetValZST> as core::cmp::PartialEq>::eq
+call 7e6/747 4 3d224e0 3d224e0 <vote_maps::l1_map::L1Map<vote_maps::action::Text, bool> as core::cmp::PartialEq>::eq
+call 816/777 9 64df9f8 64df9f8 bcmp
+call 894/7f5 4 3d22e80 3d22e80 <vote_maps::l1_map::L1Map<vote_maps::action::PerpCoin, core::option::Option<vote_maps::action::Text>> as core::cmp::PartialEq>::eq
+call 8ae/8e9 4 3d23b60 3d23b60 <vote_maps::l1_map::L1Map<vote_maps::action::Text, vote_maps::action::Text> as core::cmp::PartialEq>::eq
+call 8c8/903 4 3d23380 3d23380 <vote_maps::l1_map::L1Map<vote_maps::action::Text, u8> as core::cmp::PartialEq>::eq
+call 9bc/91d 4 3d229a0 3d229a0 <vote_maps::l1_map::L1Map<vote_maps::action::Index, bool> as core::cmp::PartialEq>::eq
+call b63/b2a 4 3d23ea0 3d23ea0 <vote_maps::l1_map::L1Map<vote_maps::action::Hash, bool> as core::cmp::PartialEq>::eq
+call b7d/b44 4 3d23510 3d23510 <vote_maps::l1_map::L1Map<vote_maps::action::Text, u64> as core::cmp::PartialEq>::eq
+call b97/bd0 4 3d24060 3d24060 <vote_maps::l1_map::L1Map<vote_maps::action::Text, u32> as core::cmp::PartialEq>::eq
+call c4e/dbf 9 64df9f8 64df9f8 bcmp
+call c82/df3 9 64df9f8 64df9f8 bcmp
+call cce/c5f 4 3d23b60 3d23b60 <vote_maps::l1_map::L1Map<vote_maps::action::Text, vote_maps::action::Text> as core::cmp::PartialEq>::eq
+call ce8/c79 4 3d23b60 3d23b60 <vote_maps::l1_map::L1Map<vote_maps::action::Text, vote_maps::action::Text> as core::cmp::PartialEq>::eq
+call d02/d04 4 3d22b30 3d22b30 <vote_maps::l1_map::L1Map<base_types::Address, bool> as core::cmp::PartialEq>::eq
+call d7e/629 9 64df9f8 64df9f8 bcmp
+call e01/c16 9 64df9f8 64df9f8 bcmp
+call ec7/aca 9 64df9f8 64df9f8 bcmp
+call f08/f03 4 3d2a730 3d2a730 <vote_maps::action::OutcomeDeployOperation as core::cmp::PartialEq>::eq
+call f4e/f49 4 3d22e80 3d22e80 <vote_maps::l1_map::L1Map<vote_maps::action::PerpCoin, core::option::Option<vote_maps::action::Text>> as core::cmp::PartialEq>::eq
+call f65/f60 4 3d22b30 3d22b30 <vote_maps::l1_map::L1Map<base_types::Address, bool> as core::cmp::PartialEq>::eq
+call 1100/10fb 9 64df9f8 64df9f8 bcmp
+call 1191/118c 9 64df9f8 64df9f8 bcmp
+call 11d3/11ce 9 64df9f8 64df9f8 bcmp
+call 130c/130f 9 64df9f8 64df9f8 bcmp
+call 137e/1381 9 64df9f8 64df9f8 bcmp
+call 1508/150b 9 64df9f8 64df9f8 bcmp
+call 153c/153f 9 64df9f8 64df9f8 bcmp
+call 15ce/15d1 9 64df9f8 64df9f8 bcmp
+call 1619/161c 4 3d23d10 3d23d10 <vote_maps::l1_map::L1Map<base_types::Address, u64> as core::cmp::PartialEq>::eq
+call 165a/168d 9 64df9f8 64df9f8 bcmp
+call 169c/16cf 9 64df9f8 64df9f8 bcmp
+call 1743/1746 9 64df9f8 64df9f8 bcmp
+call 17f5/17f8 9 64df9f8 64df9f8 bcmp
+call 18b7/18ba 9 64df9f8 64df9f8 bcmp
+call 195d/1960 4 3d19580 3d19580 <vote_maps::action::BoleAmount as core::cmp::PartialEq>::eq
+call 1ab2/1ab5 9 64df9f8 64df9f8 bcmp
+call 1aeb/1aee 4 3d239c0 3d239c0 <vote_maps::l1_map::L1Map<vote_maps::action::Unvalidated<vote_maps::action::PerpCoin>, vote_maps::action::UnvalidatedReferenceOracleConfigChange> as core::cmp::PartialEq>::eq
+call 1b08/1b0b 4 3d23030 3d23030 <vote_maps::l1_map::L1Map<vote_maps::action::Index, vote_maps::action::UnvalidatedReferenceOracleConfigChange> as core::cmp::PartialEq>::eq
+call 1bb1/1bb4 9 64df9f8 64df9f8 bcmp
+call 1c75/1c78 9 64df9f8 64df9f8 bcmp
+call 1cb7/1cba 9 64df9f8 64df9f8 bcmp
+call 1d28/1d2b 9 64df9f8 64df9f8 bcmp
+call 1e51/1e54 4 3d1c860 3d1c860 <vote_maps::action::RateCurve as core::cmp::PartialEq>::eq
+call 1ebc/1ebf 9 64df9f8 64df9f8 bcmp
+call 1f04/1f07 9 64df9f8 64df9f8 bcmp
+call 23c6/23c9 9 64df9f8 64df9f8 bcmp
+call 23ec/23ef 4 3da6fb0 3da6fb0 <alloc::vec::Vec<(vote_maps::action::VoteGlobalAction, (vote_maps::l1_map::L1Map<vote_maps::Bytes<20: usize>, u64>, vote_maps::l1_map::L1Map<u64, u64>))> as core::ops::drop::Drop>::drop
+call 2409/240c 9 64df4a0 635de30 _rjem_sdallocx
+call 241f/2422 9 64e8190 37027b0 core::slice::sort::stable::driftsort_main::<(vote_maps::action::VoteGlobalAction, (vote_maps::l1_map::L1Map<vote_maps::Bytes<20: usize>, u64>, vote_maps::l1_map::L1Map<u64, u64>)), <[(vote_maps::action::VoteGlobalAction, (vote_maps::l1_map::L1Map<vote_maps::Bytes<20: usize>, u64>, vote_maps::l1_map::L1Map<u64, u64>))]>::sort_by<vote_maps::has_duplicate_keys<vote_maps::action::VoteGlobalAction, (vote_maps::l1_map::L1Map<vote_maps::Bytes<20: usize>, u64>, vote_maps::l1_map::L1Map<u64, u64>)>::{closure#0}>::{closure#0}, alloc::vec::Vec<(vote_maps::action::VoteGlobalAction, (vote_maps::l1_map::L1Map<vote_maps::Bytes<20: usize>, u64>, vote_maps::l1_map::L1Map<u64, u64>))>>
+call 2441/2444 9 64df4a0 635de30 _rjem_sdallocx
+call 244a/244d 4 63f0a50 63f0a50 _Unwind_Resume
+call 2457/245a 4 3d022d0 3d022d0 core::ptr::drop_in_place::<alloc::vec::Vec<(vote_maps::action::VoteGlobalAction, (vote_maps::l1_map::L1Map<vote_maps::Bytes<20: usize>, u64>, vote_maps::l1_map::L1Map<u64, u64>))>>
+call 245e/2461 9 64df4c0 1680cab core::panicking::panic_in_cleanup
+call 246c/246f 4 3d04340 3d04340 core::ptr::drop_in_place::<alloc::collections::vec_deque::VecDeque<(vote_maps::action::VoteGlobalAction, (vote_maps::l1_map::L1Map<vote_maps::Bytes<20: usize>, u64>, vote_maps::l1_map::L1Map<u64, u64>))>>
+call 2474/2477 4 63f0a50 63f0a50 _Unwind_Resume
+call 2479/247c 9 64df4c0 1680cab core::panicking::panic_in_cleanup
+callee names and destinations 30 30
+rejected changed first instruction, branch condition and first table slot
