@@ -1,0 +1,19 @@
+$ python3 -B research/work-items/RE-008-node115-log4rs-tid-init/verify.py
+0x4738140..0x4738195 85 B log4rs 1.3.0 thread_local TID lazy init (thread_id::get = pthread_self), encode/pattern/mod.rs:140: 65/65 non-relocation bytes equal, 5 relocations bound (0 by identified callee)
+    +12 thread-local offset -1320 (one harness slot maps to one slot in all bodies)
+    +20 thread-local offset -1312 (one harness slot maps to one slot in all bodies)
+    +55 slot import pthread_self
+    +71 thread-local offset -1320 (one harness slot maps to one slot in all bodies)
+    +79 thread-local offset -1312 (one harness slot maps to one slot in all bodies)
+PASS 1 windows, 85 B; 0 rejected
+exit 0
+$ python3 -B research/work-items/RE-008-node115-log4rs-tid-init/verify.py --two-builds
+16 units, two builds: 1777 named functions identical
+0x4738140..0x4738195 85 B log4rs 1.3.0 thread_local TID lazy init (thread_id::get = pthread_self), encode/pattern/mod.rs:140: 65/65 non-relocation bytes equal, 5 relocations bound (0 by identified callee)
+    +12 thread-local offset -1320 (one harness slot maps to one slot in all bodies)
+    +20 thread-local offset -1312 (one harness slot maps to one slot in all bodies)
+    +55 slot import pthread_self
+    +71 thread-local offset -1320 (one harness slot maps to one slot in all bodies)
+    +79 thread-local offset -1312 (one harness slot maps to one slot in all bodies)
+PASS 1 windows, 85 B; 0 rejected
+exit 0

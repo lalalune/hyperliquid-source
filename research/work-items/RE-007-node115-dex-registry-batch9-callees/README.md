@@ -53,3 +53,7 @@ function, not the same instance); `differs`; `site-missing`.
 
 - `path-equal` and the `deserialize_enum` comparison are similarity evidence, not proof that the type arguments match.
 - Only direct call/jmp targets are compared; indirect calls through the GOT are not.
+
+- `verify.py` fails only when the binary facts change (same, shape-equal, site-missing and each copy component).
+  Registry labels change as other sessions relabel windows; a change in label text or in the label-based kinds
+  (`label-equal`, `path-equal`, `differs`) is reported, not failed.

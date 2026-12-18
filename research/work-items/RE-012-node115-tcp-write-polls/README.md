@@ -111,7 +111,7 @@ register, where a rebuild duplicates the tail for each path. The
 [cleanup-tail probe](cleanup-tail/probe.py) shows one cause on the rayon-core `join_context`
 closure 0x2951bf0 of the per-asset mark collection
 ([RE-007](../RE-007-node115-risk-mark-collect/README.md)). It builds a Vec-source model
-([cleanup-tail/src/main.rs](cleanup-tail/src/main.rs)) three times and compares the closure
+([cleanup-tail/src/main.rs](cleanup-tail/src/main.rs)) four times and compares the closure
 with the target ([probe.log](cleanup-tail/probe.log)). The model pins the crate versions that
 #115's panic locations select: rayon 1.10.0 (`plumbing/mod.rs:427:25`, `len - mid`),
 rayon-core 1.12.1 (`sleep/counters.rs:258:9` and `job.rs:102:32`) and crossbeam-deque 0.8.5
@@ -125,6 +125,7 @@ rows give the same closure bytes and differences under both version sets:
 | driver crate, 3 codegen units | 1,618 | plain `call` (3 sites, no landing pad) | 1,246 |
 | 4 codegen units and five `LinkedList` users (`--features company`) | 1,618 | `invoke` (1 site, landing pad) | 125, of which 11 remain around a 4-byte insertion |
 | 5 codegen units and the same users | 1,586 | `invoke` (1 site, landing pad) | 1,301 |
+| 5 codegen units, the same users and six `rayon::vec` users (`--features company,vecpad`) | 1,586 | `invoke` (1 site, landing pad) | 1,301 |
 
 In the first build `LinkedList::drop` is in the closure's codegen unit. LLVM infers that it
 cannot unwind, so the cleanup calls it with a plain `call`. The block that calls it and then
@@ -165,10 +166,17 @@ is defined:
 - 3 units and 5 units: defined in another unit. The overflow panic gets its own 2-byte
   `jmp` pad (0x55c and 0x548), as at #115 +0x562.
 
-None of the three builds gives the `helper` call its own pad. Both partitions that separate
-`DrainProducer::drop` also change the rest of the closure (1,246 and 1,301 bytes). The
-cause of the second trampoline and a partition that separates only `DrainProducer::drop`
-stay open. Three harness sweeps (not logged) found no 1,618-byte closure with fewer than
+None of the four builds gives the `helper` call its own pad. The
+[partition simulator](#codegen-unit-simulation) explains the 5-unit rows. With `company` alone,
+`rayon::vec` (and so `DrainProducer::drop`) already leaves the closure's unit. `run_inline`,
+`call_b`, the `helper` closure and the `join_context` closure stay together, and
+`LinkedList::drop` stays in another unit. The six `vecpad` users keep that grouping
+([cgusim.log](cgusim.log), `show` rows, checked against rustc), and the closure is byte for
+byte the `company` result: 1,586 bytes, 1,301 differences, the same pads. So with
+`LinkedList::drop` in another unit, as the #115 flag tail requires, `DrainProducer::drop` in
+the closure's unit gives the #115 length and 125 differences. Moving it out gives the
+1,586-byte shape. Neither placement makes the two #115 trampolines, so placing these two drop
+functions does not explain them. Their cause stays open. Three harness sweeps (not logged) found no 1,618-byte closure with fewer than
 125 differing bytes: 23 builds adding `par_drain`, `len` or `count` users of `rayon::vec`;
 30 builds adding `LinkedList`, `filter_map` and `sum` users at 4 to 6 units; 81 builds over
 0 to 8 `LinkedList` users at 4 to 16 units. The probe does not close
@@ -186,6 +194,67 @@ Observed in the work harness, not reproduced by this packet:
   that function, so that duplicate comes from machine tail duplication or block
   placement. It stays open.
 
+## Codegen-unit simulation
+
+[cgusim.py](cgusim.py) predicts rustc 1.95's codegen-unit partition of one crate. The
+docstring gives the merge rule from `rustc_monomorphize` partitioning. Inputs come from one
+diagnostic build at 256 units with `-Zprint-mono-items`, `-Zdump-mono-stats`,
+`-Zdump-mir=drop_in_place` and `-Zself-profile` (`RUSTC_BOOTSTRAP=1`; diagnostics only, never
+in a recipe). The tool then builds at N units and compares item by item. Rustc's own
+`codegen_unit_size_estimate` events (self-profile) check every initial and final unit size.
+[cgusim.log](cgusim.log) records four exact checks (`cgusim/*.json.gz` keep each input and
+rustc's partition; the test replays them offline):
+
+| Crate | Units | Items | Initial units, sizes equal to rustc | Items in the predicted unit |
+|---|---:|---:|---:|---:|
+| closed poll 0x5ab5be0 (`body`, `user`) | 2 | 989 | 30/30 | 989/989 |
+| closed poll 0x2b7a290 (`timed`, `user`) | 4 | 1,525 | 24/24 | 1,525/1,525 |
+| cleanup-tail `company` | 4 | 812 | 48/48 | 812/812 |
+| cleanup-tail `company,vecpad` | 5 | 902 | 49/49 | 902/902 |
+
+The final units also match rustc's sizes and its `cgu.N` names. Final merges can be decided by
+a margin of 3 in 16,542 (body), so sizes must be exact. Five fixes made them exact:
+
+- Specialising impls print alike: Vec's `SpecExtend` for `slice::Iter` is 11 for Copy types
+  and 5 otherwise. `-Zdump-mono-stats` instantiation counts split them.
+- MIR headers print trimmed paths (`Stream::connect`) and the mono-item list full ones. Matching
+  without type segments merged `Client::connect` with `Stream::connect`, and four `TcpStream`s.
+- crossbeam-epoch `Deferred::new` has two inner functions named `call`. Both are kept.
+- Drop glue whose dump file name exceeds 255 bytes is guessed by shape (2 to 5). A unit with one
+  such item is solved from rustc's total (two items here: 2 and 3).
+- Non-drop-glue shims count 1, constructors 2.
+
+The test's corruption controls show that one wrong size changes the partition.
+
+Rule for the fleet: before sweeping "company" users or unit counts, run the tool on the
+model at the planned unit count. Read the `show` rows for the functions that must share or
+avoid a unit. Then simulate candidates offline: users of an upstream module enlarge its
+initial unit, so add or remove their items in a `--dump` file and call `simulate`. Build only
+the candidates that the simulation accepts, and keep a design only when the tool's check
+against rustc passes. A user count can only be predicted this way when the dump already holds
+its items. Build the largest count once (here 24 `vecpad` types) and drop items for smaller
+counts. In the work harness, not logged, this predicted that 9 to 14 `vecpad` types at 4 units
+separate `rayon::vec` and keep the closure's chain. A 12-type build matched rustc's partition
+(992 of 992 items), but the closure grew to 2,610 bytes. Which unit members cause that was not examined.
+Simulation picks partitions; it does not say which partition #115 used.
+
+Round 4 negative results, no window changed:
+
+- 0x2951bf0: the designed partition is above. It does not close.
+- `bridge_producer_consumer::helper` 0x29f9d30 (808 bytes) in the same model, measured by the
+  work harness and not logged: 638 bytes at 4 units `company`, 558 at 5 units `company,vecpad`,
+  798 at 2 units, 804 at 8 units. Instruction equality stays at 83 to 96 of 192, against 117 in
+  the earlier models. Placement changes its length but not its body.
+- Action closure 0x4772530 (1,203 bytes,
+  [RE-012-node115-rw-observers](../RE-012-node115-rw-observers/README.md)) on a Linux x86-64
+  host with 2 cores: that packet's replay rebuilds 1,212 bytes. The `--locked` replay fails on
+  the current main: the [lz4-timing](../RE-012-node115-lz4-timing/Cargo.lock) lock lacks
+  `node115-checkpoint-clock-text` and `zmij 1.0.23`. An `--offline` resolution without `--locked`
+  was used and not committed. The first seven instructions match, up to the frame of 0x98. From
+  the eighth instruction, #115 keeps the third argument (`rdx`) in `r14` and the first in `rbp`.
+  The rebuild keeps the first in `r14` and spills `rdx` to `rsp+0x30`. This is a register
+  allocation difference from the entry, so the IR differs. No source change was tried.
+
 ## Reproduce
 
 ```bash
@@ -194,6 +263,9 @@ bash research/work-items/RE-012-node115-tcp-write-polls/reproduce.sh
 rm -rf work/wp-body-a work/wp-body-b work/wp-timed-a work/wp-timed-b
 python3 -B research/work-items/RE-012-node115-tcp-write-polls/cleanup-tail/probe.py
 ```
+
+Each `cgusim.log` block starts with its command line (`--dump` writes the fixture, then
+`gzip -9n`). Builds go to `work/cgusim-<crate>-<N>` and are removed afterwards.
 
 The write-poll builds need the cached crates.io sources of their two lock files (`cargo fetch`
 with `--locked`) and the vendored sources under `src/`. The probe uses only path

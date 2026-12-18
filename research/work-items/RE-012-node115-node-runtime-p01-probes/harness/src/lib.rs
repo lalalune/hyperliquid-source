@@ -28,7 +28,7 @@ pub mod a280 {
     #[repr(C)]
     pub struct Unw<const ID: usize, const N: usize> { z: (Z<ID, 0>, Z<ID, 1>, Z<ID, 2>, Z<ID, 3>, Z<ID, 4>, Z<ID, 5>, Z<ID, 6>, Z<ID, 7>, Z<ID, 8>, Z<ID, 9>, Z<ID, 10>, Z<ID, 11>), p: [u64; N] }
     /// Opaque future owning an Unw.
-    pub struct Leaf<const ID: usize, const N: usize>(Unw<ID, N>);
+    pub struct Leaf<const ID: usize, const N: usize>(pub Unw<ID, N>);
     impl<const ID: usize, const N: usize> std::future::Future for Leaf<ID, N> {
         type Output = ();
         fn poll(self: std::pin::Pin<&mut Self>, _: &mut std::task::Context<'_>) -> std::task::Poll<()> {
@@ -60,4 +60,40 @@ pub mod a280 {
     fn glue<F>(_: fn(Option<String>, [u64; 6], bool) -> F) -> usize { pin::<F>() }
     #[inline(never)]
     pub fn keep() -> usize { glue(outer) ^ pin::<Unw<280, 6>>() ^ pin::<Unw<281, 4>>() ^ pin::<Unw<282, 4>>() }
+}
+
+pub mod b280 {
+    use std::hint::black_box;
+    use super::a280::{leaf, Leaf, Z};
+    #[repr(C)]
+    pub struct Stream { z: (Z<300, 0>, Z<300, 1>, Z<300, 2>, Z<300, 3>, Z<300, 4>, Z<300, 5>, Z<300, 6>, Z<300, 7>, Z<300, 8>, Z<300, 9>, Z<300, 10>, Z<300, 11>), l: std::alloc::Layout, p: [u64; 15] }
+    #[repr(C)]
+    pub struct W { z: (Z<301, 0>, Z<301, 1>, Z<301, 2>, Z<301, 3>, Z<301, 4>, Z<301, 5>, Z<301, 6>, Z<301, 7>, Z<301, 8>, Z<301, 9>, Z<301, 10>, Z<301, 11>), p: [u64; 4] }
+    pub enum X { V(Vec<[u64; 12]>, Z<302, 0>, Z<302, 1>, Z<302, 2>, Z<302, 3>, Z<302, 4>, Z<302, 5>, Z<302, 6>, Z<302, 7>, Z<302, 8>, Z<302, 9>, Z<302, 10>, Z<302, 11>, [u64; 2]), W(W) }
+    pub enum E { A(Vec<[u64; 9]>, Vec<[u64; 9]>), B(X), C(Box<[u64; 0x306]>) }
+    async fn inner(s: Stream, st: String, e: E) {
+        black_box(s);
+        black_box(st);
+        black_box(e);
+        leaf::<303, 191>().await;
+        leaf::<304, 191>().await;
+        leaf::<305, 191>().await;
+    }
+    pub enum C { A(String, E), N1, N2 }
+    pub fn outer(c: C, s: Stream, b1: bool, b2: bool, b3: bool) -> impl std::future::Future<Output = ()> {
+        async move {
+            black_box(matches!(c, C::N1));
+            let s = s;
+            let k: [u64; 31] = black_box([0; 31]);
+            black_box((b1, b2, b3));
+            if let C::A(st, e) = c { inner(s, st, e).await; }
+            black_box(&k);
+        }
+    }
+    fn pin<T>() -> usize { black_box(std::ptr::drop_in_place::<T> as *const () as usize) }
+    fn glue<A, B, F>(_: fn(A, B) -> F) -> usize { pin::<F>() }
+    fn glue5<A, B, C, D, G, F>(_: fn(A, B, C, D, G) -> F) -> usize { pin::<F>() }
+    fn glue3<A, B, C, F>(_: fn(A, B, C) -> F) -> usize { pin::<F>() }
+    #[inline(never)]
+    pub fn keep() -> usize { glue5(outer) ^ glue3(inner) ^ pin::<Stream>() ^ pin::<X>() ^ pin::<W>() ^ pin::<Leaf<303, 191>>() ^ pin::<Leaf<304, 191>>() ^ pin::<Leaf<305, 191>>() }
 }

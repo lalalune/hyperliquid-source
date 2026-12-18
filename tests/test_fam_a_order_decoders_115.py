@@ -67,6 +67,22 @@ class TestFamAOrderDecoders115(unittest.TestCase):
         out = subprocess.run([sys.executable, str(PKT / "state-fields/fields.py")], capture_output=True, text=True, check=True).stdout
         self.assertEqual(out, (PKT / "state-fields/fields.tsv").read_text())
 
+    def test_exchange_layout_asserts_the_target_offsets(self):
+        """`exchange.rs` asserts exactly the 59 box offsets of the element table (plus the unread 16 bytes)."""
+        import re
+        src = (PKT / "state/l/src/exchange.rs").read_text()
+        body = re.search(r"at!\((.*?)\);", src, re.S).group(1)
+        asserted = {f: int(o, 16) for f, o in re.findall(r"(\w+) (0x[0-9a-f]+)", body)}
+        rows = [l.split("\t") for l in (PKT / "state-fields/fields.tsv").read_text().splitlines()[1:]]
+        table = {r[2]: int(r[3], 16) for r in rows if r[0] == "Exchange"}
+        self.assertEqual(len(table), 59)
+        self.assertEqual(asserted.pop("unread_4278"), 0x4278)
+        self.assertEqual(asserted, table)
+        decl = re.search(r"pub struct Exchange \{(.*?)\n\}", src, re.S).group(1)
+        names = [n for n in re.findall(r"pub (\w+):", decl) if n != "unread_4278"]
+        order = [r[2] for r in sorted((r for r in rows if r[0] == "Exchange"), key=lambda r: int(r[1]))]
+        self.assertEqual(names, order)
+
 
 if __name__ == "__main__":
     unittest.main()

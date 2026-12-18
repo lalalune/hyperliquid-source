@@ -7,6 +7,11 @@ path       a string in the binary gives the type's module path
 reviewed   the registered `expecting` functions of the type (or, marked by hand below, its decoders) carry one component
 dependency a public type of a crate, recognised by name and field count
 split      reviewers registered functions of the type under different components; the owner is the one of `expecting`
+payload    every decoder of the type that has a type-naming caller is reached from the `enum Action` decoder (called by the decoders
+           of DelayedAction and MultiSigPayload, which hold an Action): a variant payload of the wire enum. Three such payloads have
+           their own file in l1/src/action/ (UserOutcomeAction, VaultTransferAction, VoteGlobalAction). Owner action-wire.
+payload-part  decoded only inside an action payload (or inside such a part). Owner action-wire, as a lead: a part can be defined
+           next to the domain type it changes. Replaces only the bases `pattern`, `split` and `none`.
 layer      `expecting` says consensus, node-runtime, info-api or evm-rpc, but the type's decoders are reached only from
            decoders of l1 types (file or path basis). The node crate uses l1, so l1 state cannot hold a node type.
            The owner is the component of that l1 container if there is one, else empty. A lead, never proof.
@@ -94,6 +99,57 @@ def layer_once(x, rows):
     return out
 
 
+ACTION = {'DelayedAction', 'MultiSigPayload'}  # decoders that call the `enum Action` decoder
+
+
+def payload(x, rows):
+    """Settle action payload types by their place under the `enum Action` decoder (see `payload` above)."""
+    table = {r[0]: r for r in rows}
+    holders, callers = {}, {}
+    for t, r in table.items():
+        if r[2] not in ('pattern', 'split', 'reviewed', 'none'):
+            continue
+        found, via = set(), set()
+        for a in (a for a in x.by if t in x.types[a] and x.size[a] > 64):
+            seen, front, named = {a}, [a], set()
+            for _ in range(4):  # callers that name no type are walked through
+                front = [c for f in front for c in x.callers.get(f, ()) if c not in seen]
+                seen.update(front)
+                named = {n for c in front for n in x.types[c]} - {t}
+                if named:
+                    break
+            if named:
+                found.add(frozenset(named))
+                via.update(x.callers.get(a, ()))
+        holders[t] = found
+        callers[t] = via
+    # The `enum Action` decoder names no type; its nearest named callers are always both DelayedAction and MultiSigPayload decoders.
+    direct = {t for t, found in holders.items() if found and all(h == ACTION for h in found)}
+    inside = {t for t, r in table.items() if r[2] == 'file' and r[1] == 'component:action-wire'} | direct
+    part = set()
+    while True:
+        new = {t for t, found in holders.items() if t not in inside | part and found
+               and all(h == ACTION or (len(h) == 1 and next(iter(h)) in inside | part) for h in found)}
+        if not new:
+            break
+        part |= new
+    evidence = []
+    for t in sorted(direct | {t for t in part if table[t][2] in ('pattern', 'split', 'none')}):  # the rows changed below
+        sets = sorted('+'.join(sorted(h)) for h in holders[t])
+        evidence.append((t, 'payload' if t in direct else 'payload-part', table[t][2], ' '.join(sets),
+                         ' '.join(f'{c:#x}' for c in sorted(callers[t]))))
+    (PACKET / 'payload-evidence.tsv').write_text('type\tresult\tbasis_before\tnearest_type_naming_callers\tdirect_callers_of_decoders\n'
+                                                 + ''.join('\t'.join(r) + '\n' for r in evidence))
+    out = []
+    for r in rows:
+        if r[2] != 'file' and r[0] in direct:
+            r = (r[0], 'component:action-wire', 'payload') + r[3:]
+        elif r[2] in ('pattern', 'split', 'none') and r[0] in part:  # a lead never replaces a settled basis
+            r = (r[0], 'component:action-wire', 'payload-part') + r[3:]
+        out.append(r)
+    return out
+
+
 def main(commit):
     x = Features(decode.Image(), decode.load())
     window = {w['start']: w for w in Registry(commit).windows}
@@ -134,6 +190,7 @@ def main(commit):
         show = lambda c: ' '.join(f'{k}:{n}' for k, n in sorted(c.items(), key=lambda kv: (-kv[1], kv[0])))
         rows.append((t, owner, basis, source, show(votes), show(others)))
     rows = layer(x, rows)
+    rows = payload(x, rows)
     (PACKET / 'type-owners.tsv').write_text('type\towner\tbasis\tsource\texpecting_windows\tdecoder_windows\n' + ''.join('\t'.join(r) + '\n' for r in rows))
     print(collections.Counter(r[2] for r in rows))
 

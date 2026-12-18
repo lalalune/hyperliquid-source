@@ -1,0 +1,46 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "compiler": "rustc 1.95.0 (59807616e 2026-04-14)",
+  "records": [
+    {
+      "id": "node115-risk-adl-slice-drop-3da3bd0",
+      "start": 64633808,
+      "end": 64633868,
+      "component": "risk",
+      "dependency": "rust-core",
+      "source_offset": 0,
+      "source_body_sha256": "998e2db50a791d30478e5ead2b2851515d9a0c6e707a1aefe53773cd03ba328a",
+      "target_body_sha256": "c50ae906069d384bd0c69f9cf7f8b1cb027d7ae055fb20926b9cc87739ebf130",
+      "relocations": [
+        {
+          "offset": 36,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "entry_drop",
+          "resolved": "0x3d96a20"
+        }
+      ],
+      "caller": {
+        "fde": "0x446c200",
+        "site": "0x44713b0"
+      },
+      "comparison": {
+        "bytes": 60,
+        "raw_equal_bytes": 56,
+        "relocation_bytes": 4,
+        "non_relocation_bytes": 56,
+        "equal_non_relocation_bytes": 56,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          36,
+          37,
+          38,
+          39
+        ],
+        "non_relocation_difference_offsets": []
+      }
+    }
+  ]
+}

@@ -14048,8 +14048,8 @@
     },
     {
       "id": "node115-evm-signed-list-1768aa0",
-      "label": "Reth115 converted prefix and source buffer cleanup (0x1768aa0)",
-      "component": "evm",
+      "label": "alloc InPlaceDstDataSrcBufDrop cleanup for the in-place collect of Reth115 signed wire transactions (0x1768aa0)",
+      "component": "foundation",
       "target": "node115",
       "start": 24545952,
       "end": 24546142,
@@ -14071,12 +14071,13 @@
           "guard",
           "relocations"
         ]
-      }
+      },
+      "dependency": "rust-alloc"
     },
     {
       "id": "node115-evm-signed-list-1768fe0",
-      "label": "Reth115 block in-place signed transaction list conversion (0x1768fe0)",
-      "component": "evm",
+      "label": "alloc in-place collect (Vec from_iter) of Reth115 signed wire transactions, conversion called through a pointer (0x1768fe0)",
+      "component": "foundation",
       "target": "node115",
       "start": 24547296,
       "end": 24547923,
@@ -14098,7 +14099,8 @@
           "collect",
           "relocations"
         ]
-      }
+      },
+      "dependency": "rust-alloc"
     },
     {
       "id": "node115-evm-signed-wire-176a1f0",
@@ -14204,6 +14206,139 @@
         "pointer": [
           "functions",
           2,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-evm-blockwrap-22eb000",
+      "label": "<evm_ser::evm::m_evmblock::EvmBlock as serde_core::ser::Serialize>::serialize::<&mut rmp_serde::encode::Serializer<&mut rmp_serde::encode::FallibleWriter>> (0x22eb000)",
+      "component": "evm",
+      "target": "node115",
+      "start": 36614144,
+      "end": 36614397,
+      "target_body_sha256": "4397d2c447d2b20e7fcbae092cbc72735ce853bf1cca6727c347cecbfc952292",
+      "source": {
+        "path": "research/work-items/RE-011-node115-evm-block-wrapper/bodies.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "length": 253,
+        "body_sha256": "f07fcfc8dfc17dd449b1f5918ae091765c670efb607f501caa9712984be9f872"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
+      "evidence": "research/work-items/RE-011-node115-evm-block-wrapper/census.json",
+      "relocations": {
+        "path": "research/work-items/RE-011-node115-evm-block-wrapper/census.json",
+        "pointer": [
+          "windows",
+          0,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-evm-blockwrap-4212b50",
+      "label": "<evm_ser::evm::m_evmblock::EvmBlock as serde_core::ser::Serialize>::serialize::<&mut rmp_serde::encode::Serializer<&mut rmp_serde::encode::FallibleWriter>> (0x4212b50)",
+      "component": "evm",
+      "target": "node115",
+      "start": 69282640,
+      "end": 69282893,
+      "target_body_sha256": "d55b9fbf29e8717ee3b9dc158309efa82c6d8f3e92abd29a617ea257ba4243f3",
+      "source": {
+        "path": "research/work-items/RE-011-node115-evm-block-wrapper/bodies.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "length": 253,
+        "body_sha256": "f07fcfc8dfc17dd449b1f5918ae091765c670efb607f501caa9712984be9f872"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
+      "evidence": "research/work-items/RE-011-node115-evm-block-wrapper/census.json",
+      "relocations": {
+        "path": "research/work-items/RE-011-node115-evm-block-wrapper/census.json",
+        "pointer": [
+          "windows",
+          1,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-evm-blockwrap-5af7a60",
+      "label": "<evm_ser::evm::m_evmblock::EvmBlock as serde_core::ser::Serialize>::serialize::<&mut rmp_serde::encode::Serializer<&mut rmp_serde::encode::FallibleWriter>> (0x5af7a60)",
+      "component": "evm",
+      "target": "node115",
+      "start": 95386208,
+      "end": 95386461,
+      "target_body_sha256": "7ec6ae9d9be40a5fc9c03878253f50de63ef4c52909e6f33333579af4714fa73",
+      "source": {
+        "path": "research/work-items/RE-011-node115-evm-block-wrapper/bodies.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "length": 253,
+        "body_sha256": "f07fcfc8dfc17dd449b1f5918ae091765c670efb607f501caa9712984be9f872"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
+      "evidence": "research/work-items/RE-011-node115-evm-block-wrapper/census.json",
+      "relocations": {
+        "path": "research/work-items/RE-011-node115-evm-block-wrapper/census.json",
+        "pointer": [
+          "windows",
+          2,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-evm-sealedblock-byte-seq-1802490",
+      "label": "HyperEVM SealedBlockWire byte-sequence reader (0x1802490)",
+      "component": "evm",
+      "target": "node115",
+      "start": 25175184,
+      "end": 25175409,
+      "target_body_sha256": "3e63b980d117c12008b78af279d6a4543da578ed11a20b5ae92c4de55076605a",
+      "source": {
+        "path": "research/work-items/RE-011-node115-evm-sealedblock-seq-1802490/body.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "length": 225,
+        "body_sha256": "499071e695789f521facc501b7395a1beecd47717d08a3f2f989dcf35a04489e"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Complete node #115 .eh_frame FDE and rustc 1.95.0 STT_FUNC. Bijective relocation bindings, referenced format bytes, strings, Location and Expected vtables verified.",
+      "evidence": "research/work-items/RE-011-node115-evm-sealedblock-seq-1802490/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-011-node115-evm-sealedblock-seq-1802490/records.json",
+        "pointer": [
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-state-rmp-readers-1b3cc20",
+      "label": "<rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>>>::any_inner::<<alt_state_decode::exch::PriorityGasPaid as serde_core::de::Deserialize>::deserialize::__Visi (0x1b3cc20)",
+      "component": "evm",
+      "target": "node115",
+      "start": 28560416,
+      "end": 28565262,
+      "target_body_sha256": "d9cb0735c2b69410de2dd2adbe3bd88a89934537fa29ca15c7d699029c2252d8",
+      "source": {
+        "path": "research/work-items/RE-001-node115-state-rmp-readers/bodies.bin",
+        "encoding": "binary",
+        "offset": 1944,
+        "length": 4846,
+        "body_sha256": "dd4db5731251ef2c5f5478ca376481e8a6175bc4b6bac6a0fe0681607ba38bcd"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
+      "evidence": "research/work-items/RE-001-node115-state-rmp-readers/census.json",
+      "relocations": {
+        "path": "research/work-items/RE-001-node115-state-rmp-readers/census.json",
+        "pointer": [
+          "windows",
+          1,
           "relocations"
         ]
       }

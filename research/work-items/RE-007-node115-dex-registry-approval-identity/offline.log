@@ -1,0 +1,11 @@
++ python3 -B verify.py --write --self-test
+PASS unmatched evidence: target=433 B f43a04d263a5aaba601f3ab680d3cb940bd3fd9297b30c2596c47e0500178e3f; candidate=435 B e8848331348fca16aa6136fd75fc5bab503c3256bac43f90fb822b9ac5a9d762; qualified=false; negative_controls=18/18; no window or gate credit
++ python3 -B verify.py --verify-only --self-test
+PASS unmatched evidence: target=433 B f43a04d263a5aaba601f3ab680d3cb940bd3fd9297b30c2596c47e0500178e3f; candidate=435 B e8848331348fca16aa6136fd75fc5bab503c3256bac43f90fb822b9ac5a9d762; qualified=false; negative_controls=18/18; no window or gate credit
++ cd /home/user/hl115-kimi-3920
++ python3 -B -m unittest tests.test_dex_registry_approval_identity_115
+.
+----------------------------------------------------------------------
+Ran 1 test in 0.618s
+
+OK

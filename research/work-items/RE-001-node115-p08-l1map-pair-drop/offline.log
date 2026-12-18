@@ -1,0 +1,14 @@
+$ rustc +1.95.0 --version
+rustc 1.95.0 (59807616e 2026-04-14)
+$ git rev-parse HEAD  (tree the search ran against)
+b157bfe957819a360cfd3322ccc81a57b3fc6d10
+$ python3 -B research/work-items/RE-001-node115-p08-l1map-pair-drop/rebuild.py --build $TMPDIR/rp1 --write --discover
+    Finished `release` profile [optimized] target(s) in 0.01s
+{"functions": 1, "windows": 1, "bytes": 362, "relocation_fields": 7, "drop_in_place": {"windows": 1, "bytes": 362}}
+$ python3 -B research/work-items/RE-001-node115-p08-l1map-pair-drop/rebuild.py   (stored bodies compared with the node again)
+{"functions": 1, "windows": 1, "bytes": 362, "relocation_fields": 7, "drop_in_place": {"windows": 1, "bytes": 362}}
+$ python3 -B research/work-items/RE-001-node115-p08-l1map-pair-drop/register.py --write
+windows 1 shard ok
+$ CARGO_PROFILE_RELEASE_CODEGEN_UNITS=16: the same probe, searched the same way (negative control, nothing written)
+    Finished `release` profile [optimized] target(s) in 31.04s
+{"functions": 0, "windows": 0, "bytes": 0, "relocation_fields": 0}

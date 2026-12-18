@@ -1,0 +1,84 @@
+Node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+make verify catalogue-check: exit 0
+python3 tools/artifacts.py verify
+SHA-256 OK: artifacts/keys/pub_key.asc
+SHA-256 OK: artifacts/node/115/hl-node
+SHA-256 OK: artifacts/node/115/hl-node.asc
+SHA-256 OK: artifacts/node/115/node_metadata.json
+SHA-256 OK: artifacts/visor/captured/hl-visor
+SHA-256 OK: artifacts/visor/captured/hl-visor.asc
+Valid signature: artifacts/node/115/hl-node
+Valid signature: artifacts/visor/captured/hl-visor
+Pinned upstream binary, signature and public key match.
+python3 tools/verify_imports.py
+Verified 39 imported files and all pinned source repositories.
+python3 tools/verify_packets.py
+Verified 11245 evidence-packet manifests and 83885 entries (2 grandfathered rows reference no committed file).
+python3 tools/catalogue.py --check
+Catalogue and progress tables match pinned inputs.
+
+make reproduce: exit 0
+python3 tools/reproduce.py
+SHA-256 OK: artifacts/keys/pub_key.asc
+SHA-256 OK: artifacts/node/115/hl-node
+SHA-256 OK: artifacts/node/115/hl-node.asc
+SHA-256 OK: artifacts/node/115/node_metadata.json
+SHA-256 OK: artifacts/visor/captured/hl-visor
+SHA-256 OK: artifacts/visor/captured/hl-visor.asc
+Valid signature: artifacts/node/115/hl-node
+Valid signature: artifacts/visor/captured/hl-visor
+Pinned upstream binary, signature and public key match.
+Reproduced hl-node-115 inventory.
+Reproduced hl-visor inventory.
+
+make test: interrupted after missing work/index/node-115-fde.tsv failure; complete run NOT passed. Raw output: repository-test-interrupted.log
+make fde-index: exit 0; local missing index regenerated.
+python3 tools/run_tests.py --only test_abci_closure_115.py test_storage_a_leaf_buffer_115.py test_storage_a_root_children_115.py test_storage_a_child_census_115.py: exit 0
+
+[1/4] test_abci_closure_115.py
+test_manifest_sha256 (test_abci_closure_115.TestAbciClosure115.test_manifest_sha256) ... ok
+test_verify_self_test (test_abci_closure_115.TestAbciClosure115.test_verify_self_test) ... ok
+
+----------------------------------------------------------------------
+Ran 2 tests in 0.469s
+
+OK
+
+[2/4] test_storage_a_child_census_115.py
+test_complete_comparisons (test_storage_a_child_census_115.ConstructorCensus.test_complete_comparisons) ... ok
+test_different_callee_rejected (test_storage_a_child_census_115.ConstructorCensus.test_different_callee_rejected) ... ok
+test_each_target_byte_corruption (test_storage_a_child_census_115.ConstructorCensus.test_each_target_byte_corruption) ... ok
+test_every_table_binding_rejected_if_redirected (test_storage_a_child_census_115.ConstructorCensus.test_every_table_binding_rejected_if_redirected) ... ok
+test_extent_and_source_rejected (test_storage_a_child_census_115.ConstructorCensus.test_extent_and_source_rejected) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 0.273s
+
+OK
+
+[3/4] test_storage_a_leaf_buffer_115.py
+test_bad_source_and_extent (test_storage_a_leaf_buffer_115.LeafBuffer.test_bad_source_and_extent) ... ok
+test_callers (test_storage_a_leaf_buffer_115.LeafBuffer.test_callers) ... ok
+test_comparison (test_storage_a_leaf_buffer_115.LeafBuffer.test_comparison) ... ok
+test_each_target_byte (test_storage_a_leaf_buffer_115.LeafBuffer.test_each_target_byte) ... ok
+test_extra_mask_rejected (test_storage_a_leaf_buffer_115.LeafBuffer.test_extra_mask_rejected) ... ok
+test_wrong_got_callee (test_storage_a_leaf_buffer_115.LeafBuffer.test_wrong_got_callee) ... ok
+test_wrong_import (test_storage_a_leaf_buffer_115.LeafBuffer.test_wrong_import) ... ok
+
+----------------------------------------------------------------------
+Ran 7 tests in 0.250s
+
+OK
+
+[4/4] test_storage_a_root_children_115.py
+test_complete_comparisons (test_storage_a_root_children_115.Constructors.test_complete_comparisons) ... ok
+test_different_callee_rejected (test_storage_a_root_children_115.Constructors.test_different_callee_rejected) ... ok
+test_each_target_byte_corruption (test_storage_a_root_children_115.Constructors.test_each_target_byte_corruption) ... ok
+test_extent_and_source_rejected (test_storage_a_root_children_115.Constructors.test_extent_and_source_rejected) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.235s
+
+OK
+
+Isolated unittest discovery: 4 files attempted; 0 failed.

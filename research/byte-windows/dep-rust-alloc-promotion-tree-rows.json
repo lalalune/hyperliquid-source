@@ -1,0 +1,89 @@
+{
+  "schema_version": 1,
+  "windows": [
+    {
+      "id": "node115-promotion-tree-rows-3db7410",
+      "label": "alloc (rustc-1.95.0-sysroot) Vec<(K,V)>::from_iter(btree_map::IntoIter<K,V>) for a map-promotion probe row of 0x20 bytes that needs no drop [stand-in types; owner unknown] (0x3db7410)",
+      "component": "foundation",
+      "dependency": "rust-alloc",
+      "target": "node115",
+      "start": 64713744,
+      "end": 64714417,
+      "target_body_sha256": "b47eca02f944c31bec44233ed19e6e4fae76b5e236fee3e2ff34949c7f0f1e3e",
+      "source": {
+        "path": "research/work-items/RE-002-node115-alloc-promotion-tree-rows/bodies.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "length": 673,
+        "body_sha256": "ff50c84bb96bfed9d406360bd9ab163aba5456f4292a43f33285889567c23909"
+      },
+      "source_kind": "sysroot-crate rebuild",
+      "boundary_basis": "Complete #115 .eh_frame FDE equals the Rust 1.95.0 ThinLTO function outside its relocation fields; exception tables are equal and every operand resolves consistently",
+      "evidence": "research/work-items/RE-002-node115-alloc-promotion-tree-rows/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-002-node115-alloc-promotion-tree-rows/records.json",
+        "pointer": [
+          "records",
+          0,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-promotion-tree-rows-3dba770",
+      "label": "alloc (rustc-1.95.0-sysroot) Vec<(K,V)>::from_iter(btree_map::IntoIter<K,V>) for a map-promotion probe row ([u8; 20], Vec<u128>) [stand-in types; owner unknown] (0x3dba770)",
+      "component": "foundation",
+      "dependency": "rust-alloc",
+      "target": "node115",
+      "start": 64726896,
+      "end": 64727605,
+      "target_body_sha256": "b04ff09417420117b2034e2e3daae765a96368870059355cac1fd3c580d0e05d",
+      "source": {
+        "path": "research/work-items/RE-002-node115-alloc-promotion-tree-rows/bodies.bin",
+        "encoding": "binary",
+        "offset": 673,
+        "length": 709,
+        "body_sha256": "38007eb52c38f8bf93697f9710b000b0d0a7bc1fe1838c32cc327cc998b0b7d3"
+      },
+      "source_kind": "sysroot-crate rebuild",
+      "boundary_basis": "Complete #115 .eh_frame FDE equals the Rust 1.95.0 ThinLTO function outside its relocation fields; exception tables are equal and every operand resolves consistently",
+      "evidence": "research/work-items/RE-002-node115-alloc-promotion-tree-rows/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-002-node115-alloc-promotion-tree-rows/records.json",
+        "pointer": [
+          "records",
+          1,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-promotion-tree-rows-3dc1f20",
+      "label": "alloc (rustc-1.95.0-sysroot) Vec<(K,V)>::from_iter(btree_map::IntoIter<K,V>) for a map-promotion probe row ([u32; 3], Vec<[u64; 4]>) [stand-in types; owner unknown] (0x3dc1f20)",
+      "component": "foundation",
+      "dependency": "rust-alloc",
+      "target": "node115",
+      "start": 64757536,
+      "end": 64758213,
+      "target_body_sha256": "211cd693915f106e8938669908032ecc20a797e1050be1cbb2f35a59def7ac78",
+      "source": {
+        "path": "research/work-items/RE-002-node115-alloc-promotion-tree-rows/bodies.bin",
+        "encoding": "binary",
+        "offset": 1382,
+        "length": 677,
+        "body_sha256": "c4d416cbad67607ecfdbb95a55abfbc3b35b3b6e380bc4109f1bb25ea7ec0829"
+      },
+      "source_kind": "sysroot-crate rebuild",
+      "boundary_basis": "Complete #115 .eh_frame FDE equals the Rust 1.95.0 ThinLTO function outside its relocation fields; exception tables are equal and every operand resolves consistently",
+      "evidence": "research/work-items/RE-002-node115-alloc-promotion-tree-rows/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-002-node115-alloc-promotion-tree-rows/records.json",
+        "pointer": [
+          "records",
+          2,
+          "relocations"
+        ]
+      }
+    }
+  ]
+}

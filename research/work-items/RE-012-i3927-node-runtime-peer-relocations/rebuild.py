@@ -218,6 +218,9 @@ def run_reconstruction(registry_path: Path):
     tshift = sec[".text"]["offset"] - sec[".text"]["address"]
     frames = load_fde_index()
     registry_doc = _load_sharded_registry(ROOT, registry_path)
+    sys.path.append(str(ROOT / "research/work-items/RE-001-node115-function-owners"))
+    from moved import restore
+    registry_doc["windows"] = restore(registry_doc["windows"])
 
     groups, rows, raw, reg_by_start, sources = collect_inputs(registry_doc, frames)
     eligible = set(rows)

@@ -26,6 +26,8 @@
 mod relative;
 mod scale_map;
 pub use scale_map::{Map as TokenScaleMap, TokenScaleParameters};
+pub mod tick_rows;
+pub mod native_ticks;
 mod fixed_tick;
 pub use fixed_tick::FixedTickIndex;
 

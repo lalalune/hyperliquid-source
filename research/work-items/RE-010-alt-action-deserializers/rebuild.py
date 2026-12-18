@@ -414,6 +414,7 @@ def window(record, image, called=frozenset(), reuse=frozenset()):
     parent = re.findall(r'\.\.(\w+?)(?:\$GT\$|\$u20\$as)', record['symbol']) if mine else []
     attributed = mine or bool(named) or start in called
     what = (f'base L1Map<K, V> Deserialize rows visitor ({start:#x}; compiled in the action-wire harness)' if l1map(record['symbol']) else
+            f'drop glue of a first-party type ({record["symbol"]})' if parent and 'drop_in_place' in record['symbol'] else
             f'Deserialize for {parent[0]}' if parent else
             f'Decoder of {", ".join(named[:4])} ({record["symbol"]})' if named else
             f'Decoder generic reached from an Action payload ({record["symbol"]})' if attributed else

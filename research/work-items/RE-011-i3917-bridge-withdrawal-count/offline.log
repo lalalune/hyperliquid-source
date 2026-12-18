@@ -1,0 +1,154 @@
+EDGE 0x44d7765 e866351bff -> 0x368acd0
+EDGE 0x368b33c e88f70cc00 -> 0x43523d0
+EDGE 0x4352495 e8662e47ff -> 0x37c5300
+EDGE 0x4352653 e838a947ff -> 0x37ccf90
+EDGE 0x4352783 e808a847ff -> 0x37ccf90
+EDGE 0x43525d6 e8f5fb1f00 -> 0x45521d0
+EDGE 0x4352716 e8b5fa1f00 -> 0x45521d0
+EDGE 0x43526b5 e886b226ff -> 0x35bd940
+EDGE 0x43527ae e88db126ff -> 0x35bd940
+ANCHOR 0x368b341 483d970800000f8794faffff
+ANCHOR 0x4352477 488d4868
+ANCHOR 0x43524b3 803a00bb00000000480f44d8
+ANCHOR 0x435262a 488d4860
+ANCHOR 0x4352661 488b0b483b08752b
+ANCHOR 0x4352669 f30f6f4308f30f6f4808660f74c8660f6e4318660f6e5018660f74d0660fdbd1660fd7c23dffff00007441
+ANCHOR 0x43526d5 31c04901c40f830dffffff
+ANCHOR 0x43525db 4885c00f94c00fb6c04901c40f8247020000
+ANCHOR 0x43526ba 0fb68424a800000034010fb6c04901c40f831dffffff
+ANCHOR 0x43527e0 4d39e6725c
+ANCHOR 0x43527e5 4c8b7424484d01e64c89f048c7c1ffffffff480f42c14c0f42f0
+BUILD original cargo +1.95.0 build --offline --locked --release --manifest-path /workspace/workers/bridge-3917-b/work/tmpd8q46qes/original-a/probe/Cargo.toml --target-dir /workspace/workers/bridge-3917-b/work/tmpd8q46qes/original-a/target
+   Compiling base v0.1.0 (/workspace/workers/bridge-3917-b/work/tmpd8q46qes/original-a/probe/base)
+   Compiling signature_pair_probe v0.1.0 (/workspace/workers/bridge-3917-b/work/tmpd8q46qes/original-a/probe)
+    Finished `release` profile [optimized] target(s) in 2.75s
+   Compiling base v0.1.0 (/workspace/workers/bridge-3917-b/work/tmpd8q46qes/original-a/probe/base)
+   Compiling signature_pair_probe v0.1.0 (/workspace/workers/bridge-3917-b/work/tmpd8q46qes/original-a/probe)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.32s
+     Running unittests src/main.rs (work/tmpd8q46qes/original-a/target/debug/deps/signature_pair_probe-6b2fb0f610f23052)
+
+running 3 tests
+test count_tests::empty_and_multiple_entries ... ok
+test count_tests::saturating_entry_total_boundaries ... ok
+test count_tests::full_payload_equality_and_voter_membership_on_all_backings ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+BUILD original cargo +1.95.0 build --offline --locked --release --manifest-path /workspace/workers/bridge-3917-b/work/tmpd8q46qes/original-b/probe/Cargo.toml --target-dir /workspace/workers/bridge-3917-b/work/tmpd8q46qes/original-b/target
+   Compiling base v0.1.0 (/workspace/workers/bridge-3917-b/work/tmpd8q46qes/original-b/probe/base)
+   Compiling signature_pair_probe v0.1.0 (/workspace/workers/bridge-3917-b/work/tmpd8q46qes/original-b/probe)
+    Finished `release` profile [optimized] target(s) in 2.34s
+   Compiling base v0.1.0 (/workspace/workers/bridge-3917-b/work/tmpd8q46qes/original-b/probe/base)
+   Compiling signature_pair_probe v0.1.0 (/workspace/workers/bridge-3917-b/work/tmpd8q46qes/original-b/probe)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.94s
+     Running unittests src/main.rs (work/tmpd8q46qes/original-b/target/debug/deps/signature_pair_probe-6b2fb0f610f23052)
+
+running 3 tests
+test count_tests::saturating_entry_total_boundaries ... ok
+test count_tests::full_payload_equality_and_voter_membership_on_all_backings ... ok
+test count_tests::empty_and_multiple_entries ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+BUILD outlined cargo +1.95.0 build --offline --locked --release --manifest-path /workspace/workers/bridge-3917-b/work/tmpd8q46qes/outlined-a/probe/Cargo.toml --target-dir /workspace/workers/bridge-3917-b/work/tmpd8q46qes/outlined-a/target
+   Compiling base v0.1.0 (/workspace/workers/bridge-3917-b/work/tmpd8q46qes/outlined-a/probe/base)
+   Compiling signature_pair_probe v0.1.0 (/workspace/workers/bridge-3917-b/work/tmpd8q46qes/outlined-a/probe)
+    Finished `release` profile [optimized] target(s) in 2.35s
+   Compiling base v0.1.0 (/workspace/workers/bridge-3917-b/work/tmpd8q46qes/outlined-a/probe/base)
+   Compiling signature_pair_probe v0.1.0 (/workspace/workers/bridge-3917-b/work/tmpd8q46qes/outlined-a/probe)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.89s
+     Running unittests src/main.rs (work/tmpd8q46qes/outlined-a/target/debug/deps/signature_pair_probe-6b2fb0f610f23052)
+
+running 3 tests
+test count_tests::saturating_entry_total_boundaries ... ok
+test count_tests::empty_and_multiple_entries ... ok
+test count_tests::full_payload_equality_and_voter_membership_on_all_backings ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+BUILD outlined cargo +1.95.0 build --offline --locked --release --manifest-path /workspace/workers/bridge-3917-b/work/tmpd8q46qes/outlined-b/probe/Cargo.toml --target-dir /workspace/workers/bridge-3917-b/work/tmpd8q46qes/outlined-b/target
+   Compiling base v0.1.0 (/workspace/workers/bridge-3917-b/work/tmpd8q46qes/outlined-b/probe/base)
+   Compiling signature_pair_probe v0.1.0 (/workspace/workers/bridge-3917-b/work/tmpd8q46qes/outlined-b/probe)
+    Finished `release` profile [optimized] target(s) in 2.31s
+   Compiling base v0.1.0 (/workspace/workers/bridge-3917-b/work/tmpd8q46qes/outlined-b/probe/base)
+   Compiling signature_pair_probe v0.1.0 (/workspace/workers/bridge-3917-b/work/tmpd8q46qes/outlined-b/probe)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.91s
+     Running unittests src/main.rs (work/tmpd8q46qes/outlined-b/target/debug/deps/signature_pair_probe-6b2fb0f610f23052)
+
+running 3 tests
+test count_tests::saturating_entry_total_boundaries ... ok
+test count_tests::empty_and_multiple_entries ... ok
+test count_tests::full_payload_equality_and_voter_membership_on_all_backings ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "start": "0x43523d0",
+  "end": "0x435284e",
+  "size": 1150,
+  "target_body_sha256": "ac85ef5a99ed8c790ddf87c92c300dfcf61197cbcd2ce5752e6e6c30b3d86131",
+  "candidates": {
+    "original": {
+      "size": 2662,
+      "sha256": "0bddd1b620206bcfa174eb00162d78b5f0a897b0163672275cd43336ed6d928b",
+      "caller_site_offset": 1644,
+      "direct_calls": [
+        [
+          1604,
+          "_ZN5alloc11collections5btree6search142_$LT$impl$u20$alloc..collections..btree..node..NodeRef$LT$BorrowType$C$K$C$V$C$alloc..collections..btree..node..marker..LeafOrInternal$GT$$GT$11search_tree"
+        ],
+        [
+          1680,
+          "_ZN5alloc11collections9vec_deque21VecDeque$LT$T$C$A$GT$16binary_search_by"
+        ],
+        [
+          1759,
+          "_ZN5alloc11collections9vec_deque21VecDeque$LT$T$C$A$GT$16binary_search_by"
+        ],
+        [
+          2405,
+          "_ZN5alloc11collections5btree6search142_$LT$impl$u20$alloc..collections..btree..node..NodeRef$LT$BorrowType$C$K$C$V$C$alloc..collections..btree..node..marker..LeafOrInternal$GT$$GT$11search_tree"
+        ]
+      ]
+    },
+    "outlined": {
+      "size": 1098,
+      "sha256": "60885e42567d60f81b1773285a7971bd1161e6d1efa3bbbb658412ef1450de23",
+      "caller_site_offset": 1644,
+      "direct_calls": [
+        [
+          197,
+          "_ZN4base9tree_next"
+        ],
+        [
+          502,
+          "_ZN5alloc11collections9vec_deque21VecDeque$LT$T$C$A$GT$16binary_search_by"
+        ],
+        [
+          627,
+          "_ZN4base9tree_next"
+        ],
+        [
+          729,
+          "_ZN5alloc11collections5btree6search142_$LT$impl$u20$alloc..collections..btree..node..NodeRef$LT$BorrowType$C$K$C$V$C$alloc..collections..btree..node..marker..LeafOrInternal$GT$$GT$11search_tree"
+        ],
+        [
+          790,
+          "_ZN5alloc11collections9vec_deque21VecDeque$LT$T$C$A$GT$16binary_search_by"
+        ],
+        [
+          899,
+          "_ZN4base9tree_next"
+        ],
+        [
+          942,
+          "_ZN5alloc11collections5btree6search142_$LT$impl$u20$alloc..collections..btree..node..NodeRef$LT$BorrowType$C$K$C$V$C$alloc..collections..btree..node..marker..LeafOrInternal$GT$$GT$11search_tree"
+        ]
+      ]
+    }
+  },
+  "rejected_controls": 174,
+  "new_windows": 0,
+  "identity_gate": false
+}

@@ -418,6 +418,8 @@ pub mod records;
 mod spot_evm;
 #[allow(non_snake_case)] pub mod family;
 #[allow(non_snake_case)] pub mod locus;
+#[cfg(any(feature = "sizes", feature = "exchange"))] pub mod misc;
+#[cfg(any(feature = "sizes", feature = "exchange"))] pub mod exchange;
 #[derive(De, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Default)] pub struct Token(pub u64);
 #[derive(De, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)] pub struct TwapId(pub u64);
 #[derive(De, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)] pub struct Oid(pub u64);
@@ -504,4 +506,5 @@ pub fn exercise_all(b: &[u8]) {
     #[cfg(feature = "book")] book::run(b);
     #[cfg(feature = "book")] family::run(b);
     #[cfg(feature = "book")] locus::run(b);
+    #[cfg(feature = "exchange")] exchange::run(b);
 }

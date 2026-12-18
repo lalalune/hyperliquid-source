@@ -11,25 +11,25 @@
   },
   "source_counts": {
     "closure_location_fdes": 48,
-    "registered_evm_rpc_windows": 185,
+    "registered_evm_rpc_windows": 332,
     "bracketed_residual_fdes": 5,
     "bracketed_residual_fdes_still_unregistered": 2,
     "method_xref_fdes": 11,
-    "unified_distinct_fdes": 209,
-    "unified_total_bytes": 212458,
-    "registered_bytes_in_unified_set": 105806,
-    "unified_fdes_without_registered_window": 24,
-    "unified_bytes_without_registered_window": 106652
+    "unified_distinct_fdes": 352,
+    "unified_total_bytes": 300053,
+    "registered_bytes_in_unified_set": 202476,
+    "unified_fdes_without_registered_window": 20,
+    "unified_bytes_without_registered_window": 97577
   },
   "category_counts": {
     "bracketed_residual": 5,
     "closure_location": 48,
     "method_xref": 11,
-    "reach_data_pointer": 127,
-    "reach_direct_call": 1,
+    "reach_data_pointer": 177,
+    "reach_direct_call": 4,
     "reach_root": 3,
-    "reach_unreached": 78,
-    "registered_window": 185
+    "reach_unreached": 168,
+    "registered_window": 332
   },
   "bracketed_residual_extents": [
     {
@@ -306,20 +306,20 @@
   },
   "call_graph_summary": {
     "roots": 3,
-    "internal_e8_e9_edges": 177,
-    "reachable_from_roots_by_direct_branches": 4,
-    "relocated_data_pointers_to_unified_fdes": 87,
-    "reachable_with_data_pointer_seeds": 131,
-    "unified_fdes_not_reached": 78,
+    "internal_e8_e9_edges": 292,
+    "reachable_from_roots_by_direct_branches": 7,
+    "relocated_data_pointers_to_unified_fdes": 110,
+    "reachable_with_data_pointer_seeds": 184,
+    "unified_fdes_not_reached": 168,
     "outbound_edges_by_registered_component": {
-      "action-wire": 1,
+      "action-wire": 2,
       "evm": 1,
-      "foundation": 499,
-      "info-api": 1,
-      "storage": 37,
-      "transport": 2
+      "foundation": 935,
+      "info-api": 2,
+      "storage": 41,
+      "transport": 17
     },
-    "outbound_distinct_uncompared_callees": 161,
+    "outbound_distinct_uncompared_callees": 119,
     "note": "Edges are direct E8/E9 landings on .eh_frame FDE starts; indirect calls through vtables or dyn dispatch are not resolved. Callees outside the unified set belong to dependency or sibling components, so total_function_windows stays null for identity."
   },
   "unregistered_unified_fdes": [
@@ -332,21 +332,6 @@
       "start": "0x232dff0",
       "end": "0x232e7c5",
       "size": 2005
-    },
-    {
-      "start": "0x2a04070",
-      "end": "0x2a0465c",
-      "size": 1516
-    },
-    {
-      "start": "0x2a0acc0",
-      "end": "0x2a0b327",
-      "size": 1639
-    },
-    {
-      "start": "0x2a0bf50",
-      "end": "0x2a0c2ce",
-      "size": 894
     },
     {
       "start": "0x2a1fd20",
@@ -424,11 +409,6 @@
       "size": 2551
     },
     {
-      "start": "0x2d0bee0",
-      "end": "0x2d0d282",
-      "size": 5026
-    },
-    {
       "start": "0x2e375a0",
       "end": "0x2e3863e",
       "size": 4254
@@ -444,5 +424,5 @@
       "size": 8611
     }
   ],
-  "inventory_tsv_sha256": "961a8785ecbb51d5a61cc83bfa9c06544562a02bd340604354f273562a757583"
+  "inventory_tsv_sha256": "a919537ba5a8ece7d15e190fd19fec0d834a92792570c0b2a0cf365abbf6f090"
 }

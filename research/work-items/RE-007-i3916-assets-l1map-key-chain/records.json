@@ -1,0 +1,323 @@
+{
+ "work_item": "RE-007-i3916-assets-l1map-key-chain",
+ "task": "RE-007",
+ "component": "assets",
+ "target": {
+  "path": "artifacts/node/115/hl-node",
+  "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
+ },
+ "crate": "src/node115-assets-l1map-key-chain",
+ "compiler": "rustc 1.95.0 (59807616e 2026-04-14)",
+ "build": {
+  "cargo": [
+   "cargo",
+   "+1.95.0",
+   "build",
+   "-q",
+   "--release",
+   "--locked",
+   "--offline",
+   "--bin",
+   "recon"
+  ],
+  "rustc_flags": [
+   "-C",
+   "save-temps",
+   "-C",
+   "symbol-mangling-version=v0",
+   "-A",
+   "warnings"
+  ],
+  "profile": {
+   "opt_level": 3,
+   "overflow_checks": true,
+   "lto": "thin",
+   "codegen_units": 4
+  },
+  "locked": {
+   "serde": "1.0.229",
+   "serde_core": "1.0.229",
+   "serde_json": "1.0.154",
+   "rmp": "0.8.14",
+   "rmp-serde": "1.3.0",
+   "tikv-jemallocator": "0.6.0"
+  }
+ },
+ "boundary": "complete .eh_frame FDE extent at each start address",
+ "summary": {
+  "windows": 2,
+  "target_bytes": 2836,
+  "raw_equal_windows": 0,
+  "relocation_qualified_windows": 2,
+  "unmatched_windows": 0,
+  "raw_equal_bytes": 2759,
+  "relocation_bytes": 88,
+  "non_relocation_difference_bytes": 0
+ },
+ "records": [
+  {
+   "id": "node115-assets-l1map-key-chain-22b2a70",
+   "function": "<Vec<&u64> as SpecFromIterNested<&u64, Chain<Map<Rows<..>, ck_b::{closure}>, Map<Rows<..>, ck_b::{closure}>>>>::from_iter",
+   "component": "assets",
+   "role": "Vec<&u64> collected from the keys of two L1Map<u64, 40-byte value> row iterators, each mapped to its key and then chained; BTreeMap Iter::next out of line",
+   "attribution": "No string or data in this body. Owner from the callers: 0x2c47660 (copy: 0x55aca20, 0x55b2720), assets in the RE-001 owner table. The 40-byte value type is a size stand-in; only the 48-byte row stride reaches this code.",
+   "dependency": null,
+   "start": 36383344,
+   "end": 36384762,
+   "start_hex": "0x22b2a70",
+   "end_hex": "0x22b2ffa",
+   "target_fde_bytes": 1418,
+   "built_bytes": 1418,
+   "source_offset": 0,
+   "source_body_sha256": "f9e7efac92e5470dc90dbcf48d654ae348f9a19209a537c81c897fd3b2a1b74e",
+   "target_body_sha256": "d3901769e24b4a781aa5adb3a4ef15a2a2b85faf65ea709aea2908345df88d82",
+   "status": "relocation-qualified",
+   "relocations": [
+    {
+     "offset": 43,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_RNvXsk_NtNtNtCslNYArtu3iFV_5alloc11collections5btree3mapINtB5_4IteryNtNtCskuKWb0JTYTI_16assets_key_chain4keys3V40ENtNtNtNtCsgEmfK2I1SDS_4core4iter6traits8iterator8Iterator4nextB18_",
+     "data": null,
+     "resolved": "0x238b800"
+    },
+    {
+     "offset": 203,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_RNvXsk_NtNtNtCslNYArtu3iFV_5alloc11collections5btree3mapINtB5_4IteryNtNtCskuKWb0JTYTI_16assets_key_chain4keys3V40ENtNtNtNtCsgEmfK2I1SDS_4core4iter6traits8iterator8Iterator4nextB18_",
+     "data": null,
+     "resolved": "0x238b800"
+    },
+    {
+     "offset": 585,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error",
+     "data": null,
+     "resolved": "0x64df498",
+     "function": "0x141e264"
+    },
+    {
+     "offset": 594,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_rjem_malloc",
+     "data": null,
+     "resolved": "0x64df480",
+     "function": "0x6355830"
+    },
+    {
+     "offset": 650,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "memcpy",
+     "data": null,
+     "resolved": "0x64df508",
+     "function": "import"
+    },
+    {
+     "offset": 704,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_RNvXsk_NtNtNtCslNYArtu3iFV_5alloc11collections5btree3mapINtB5_4IteryNtNtCskuKWb0JTYTI_16assets_key_chain4keys3V40ENtNtNtNtCsgEmfK2I1SDS_4core4iter6traits8iterator8Iterator4nextB18_",
+     "data": null,
+     "resolved": "0x238b800"
+    },
+    {
+     "offset": 838,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_RNvXsk_NtNtNtCslNYArtu3iFV_5alloc11collections5btree3mapINtB5_4IteryNtNtCskuKWb0JTYTI_16assets_key_chain4keys3V40ENtNtNtNtCsgEmfK2I1SDS_4core4iter6traits8iterator8Iterator4nextB18_",
+     "data": null,
+     "resolved": "0x238b800"
+    },
+    {
+     "offset": 1265,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_RINvNvMs2_NtCslNYArtu3iFV_5alloc7raw_vecINtB8_11RawVecInnerpE7reserve21do_reserve_and_handleNtNtBa_5alloc6GlobalECskuKWb0JTYTI_16assets_key_chain",
+     "data": null,
+     "resolved": "0x231e050"
+    },
+    {
+     "offset": 1376,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error",
+     "data": null,
+     "resolved": "0x64df498",
+     "function": "0x141e264"
+    },
+    {
+     "offset": 1406,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_rjem_sdallocx",
+     "data": null,
+     "resolved": "0x64df4a0",
+     "function": "0x635de30"
+    },
+    {
+     "offset": 1414,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_Unwind_Resume",
+     "data": null,
+     "resolved": "0x63f0a50"
+    }
+   ],
+   "bytes": 1418,
+   "raw_equal_bytes": 1379,
+   "relocation_bytes": 44,
+   "non_relocation_bytes": 1374,
+   "equal_non_relocation_bytes": 1374,
+   "raw_equal": false,
+   "relocation_qualified": true,
+   "non_relocation_difference_offsets": []
+  },
+  {
+   "id": "node115-assets-l1map-key-chain-5aca580",
+   "function": "<Vec<&u64> as SpecFromIterNested<&u64, Chain<Map<Rows<..>, ck_b::{closure}>, Map<Rows<..>, ck_b::{closure}>>>>::from_iter",
+   "component": "assets",
+   "role": "Vec<&u64> collected from the keys of two L1Map<u64, 40-byte value> row iterators, each mapped to its key and then chained; BTreeMap Iter::next out of line (copy)",
+   "attribution": "No string or data in this body. Owner from the callers: 0x2c47660 (copy: 0x55aca20, 0x55b2720), assets in the RE-001 owner table. The 40-byte value type is a size stand-in; only the 48-byte row stride reaches this code.",
+   "dependency": null,
+   "start": 95200640,
+   "end": 95202058,
+   "start_hex": "0x5aca580",
+   "end_hex": "0x5acab0a",
+   "target_fde_bytes": 1418,
+   "built_bytes": 1418,
+   "source_offset": 1418,
+   "source_body_sha256": "f9e7efac92e5470dc90dbcf48d654ae348f9a19209a537c81c897fd3b2a1b74e",
+   "target_body_sha256": "cbbd8f51b9b516b968df28bc35e080ed3d79b9d93263400fddb16b1dee06ae3d",
+   "status": "relocation-qualified",
+   "relocations": [
+    {
+     "offset": 43,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_RNvXsk_NtNtNtCslNYArtu3iFV_5alloc11collections5btree3mapINtB5_4IteryNtNtCskuKWb0JTYTI_16assets_key_chain4keys3V40ENtNtNtNtCsgEmfK2I1SDS_4core4iter6traits8iterator8Iterator4nextB18_",
+     "data": null,
+     "resolved": "0x5137a30"
+    },
+    {
+     "offset": 203,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_RNvXsk_NtNtNtCslNYArtu3iFV_5alloc11collections5btree3mapINtB5_4IteryNtNtCskuKWb0JTYTI_16assets_key_chain4keys3V40ENtNtNtNtCsgEmfK2I1SDS_4core4iter6traits8iterator8Iterator4nextB18_",
+     "data": null,
+     "resolved": "0x5137a30"
+    },
+    {
+     "offset": 585,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error",
+     "data": null,
+     "resolved": "0x64df498",
+     "function": "0x141e264"
+    },
+    {
+     "offset": 594,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_rjem_malloc",
+     "data": null,
+     "resolved": "0x64df480",
+     "function": "0x6355830"
+    },
+    {
+     "offset": 650,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "memcpy",
+     "data": null,
+     "resolved": "0x64df508",
+     "function": "import"
+    },
+    {
+     "offset": 704,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_RNvXsk_NtNtNtCslNYArtu3iFV_5alloc11collections5btree3mapINtB5_4IteryNtNtCskuKWb0JTYTI_16assets_key_chain4keys3V40ENtNtNtNtCsgEmfK2I1SDS_4core4iter6traits8iterator8Iterator4nextB18_",
+     "data": null,
+     "resolved": "0x5137a30"
+    },
+    {
+     "offset": 838,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_RNvXsk_NtNtNtCslNYArtu3iFV_5alloc11collections5btree3mapINtB5_4IteryNtNtCskuKWb0JTYTI_16assets_key_chain4keys3V40ENtNtNtNtCsgEmfK2I1SDS_4core4iter6traits8iterator8Iterator4nextB18_",
+     "data": null,
+     "resolved": "0x5137a30"
+    },
+    {
+     "offset": 1265,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_RINvNvMs2_NtCslNYArtu3iFV_5alloc7raw_vecINtB8_11RawVecInnerpE7reserve21do_reserve_and_handleNtNtBa_5alloc6GlobalECskuKWb0JTYTI_16assets_key_chain",
+     "data": null,
+     "resolved": "0x5963a10"
+    },
+    {
+     "offset": 1376,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error",
+     "data": null,
+     "resolved": "0x64df498",
+     "function": "0x141e264"
+    },
+    {
+     "offset": 1406,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_rjem_sdallocx",
+     "data": null,
+     "resolved": "0x64df4a0",
+     "function": "0x635de30"
+    },
+    {
+     "offset": 1414,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_Unwind_Resume",
+     "data": null,
+     "resolved": "0x63f0a50"
+    }
+   ],
+   "bytes": 1418,
+   "raw_equal_bytes": 1380,
+   "relocation_bytes": 44,
+   "non_relocation_bytes": 1374,
+   "equal_non_relocation_bytes": 1374,
+   "raw_equal": false,
+   "relocation_qualified": true,
+   "non_relocation_difference_offsets": []
+  }
+ ]
+}

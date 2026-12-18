@@ -17,6 +17,8 @@ CALLS = {
     0x59221F7: (0x55FFA50, "then the account in the rows that 0x55ffa50 reads"),
     0x5481309: (0x5677130, "slot 35 of the state, multi_sig_tracker, is written from +0x4018"),
     0x3C43D0D: (0x3D2D830, "SpotMeta writes its field at +0x308"),
+    0x28CDBB6: (0x2C56810, "the vote-global arm sets a flag of a row of ta2"),
+    0x2C51B96: (0x2C57E90, "the arm Y of 0x2913750 reads ta2 with an address"),
 }
 CODE = {
     0x5921F79: ("31c0493b842418400000", "the tracker at +0x4018 has two forms"),
@@ -33,6 +35,15 @@ CODE = {
     0x3C43D03: ("488db308030000", "the field at +0x308 of SpotMeta, which is at +0x10 of scl"),
     0x3D2D838: ("488d351ec1a8fc", "has the key at 0x7b995d ..."),
     0x3D2D83F: ("ba03000000", "... of three bytes"),
+    0x28CDB9B: ("493b9424b8000000", "the key is a token below the count at +0xb8 ..."),
+    0x28D1115: ("66c74500fa00", "... else 0xfa"),
+    0x2C56821: ("4c8bbe98030000", "0x2c56810 reads +0x398"),
+    0x2C568FF: ("4869caa8000000", "a row of 0xa8 bytes ..."),
+    0x2C5683B: ("66be0101", "0x101 if no row has the key"),
+    0x2C5691A: ("888898000000", "the flag at +0x98 of the 0xa0 bytes after the key"),
+    0x2C56920: ("66bea201", "0x1a2, success"),
+    0x2C58021: ("498b8698030000", "0x2c57e90 reads +0x398 ..."),
+    0x2C58060: ("6641c7076601", "... and can give 0x166"),
 }
 KEY = (0x7B995D, b"ta2")
 

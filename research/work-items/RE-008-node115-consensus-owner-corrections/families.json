@@ -15,7 +15,7 @@
     "qst",
     "vts"
    ],
-   "windows": 59
+   "windows": 62
   },
   "VoteTrackerInner": {
    "new_component": "l1-shared",
@@ -76,6 +76,16 @@
     "highest_quorum_height"
    ],
    "windows": 4
+  },
+  "HardQuorumPolicy": {
+   "new_component": "l1-shared",
+   "keys": [],
+   "windows": 3,
+   "callers": {
+    "0x2758030": "0x28a8660",
+    "0x420ce30": "0x36855e0",
+    "0x58dcd30": "0x5370ba0"
+   }
   }
  },
  "type_paths": [

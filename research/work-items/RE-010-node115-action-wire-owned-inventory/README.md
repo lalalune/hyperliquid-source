@@ -56,10 +56,12 @@ Observation from the `name slice` lines of [offline.log](offline.log):
   one is unknown (the binary has no panic location for it). Until it is decided the two unregistered `type-strings`
   rows count as action-wire, following the serializers.
 - Six windows labelled as `alt_state_decode` `VoteGlobalAction` / `ValidatorL1VoteAction` decoders (`0x2871710`,
-  `0x2888ae0`, `0x4686df0`, `0x4694200`, `0x50b9730`, `0x534f7a0`) are registered as foundation with dependency
+  `0x2888ae0`, `0x4686df0`, `0x4694200`, `0x50b9730`, `0x534f7a0`) were registered as foundation with dependency
   `vendored-crates`, and five action-wire windows labelled `Deserialize for ValidatorL1VoteAction` (`0x2888e30`,
-  `0x28890e0`, `0x4693ce0`, `0x46943a0`, `0x50b9210`) load the `OutcomeDeployOperation` slice. Inference: either a vote type
-  nests an outcome-deploy enum and the slice is inlined, or the labels name the wrong type. Not decided here.
+  `0x28890e0`, `0x4693ce0`, `0x46943a0`, `0x50b9210`) load the `OutcomeDeployOperation` slice. Resolved: both vote enums
+  nest that enum (`VoteGlobalAction::LL` and `ValidatorL1VoteAction::O` in `src/node115-alt-trading-action-serialize/src/vote_global.rs`),
+  so the labels fit. The six were moved to action-wire afterwards (RE-001 function owners, `moved-windows.tsv`); the
+  snapshot here still lists them as registered elsewhere.
 
 ## Limits
 
