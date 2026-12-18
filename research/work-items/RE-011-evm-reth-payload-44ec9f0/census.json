@@ -1,0 +1,737 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "records": [
+    {
+      "start": 72272368,
+      "end": 72272972,
+      "symbol": "legacy",
+      "label": "Legacy",
+      "source_offset": 0,
+      "length": 604,
+      "source_body_sha256": "cb22753a27ca205cf93c7b28b41593044430f9ac8f263cd256764388711708ec",
+      "comparison": {
+        "target": {
+          "start": "0x44ec9f0",
+          "size": 604,
+          "sha256": "d4fcd5b5458bc9505123aadb2898648d7e3302a02fb01bc281fd4eec4abe1a81"
+        },
+        "built_sha256": "cb22753a27ca205cf93c7b28b41593044430f9ac8f263cd256764388711708ec",
+        "raw_equal_bytes": 524,
+        "masked_bytes": 84,
+        "unmasked_unequal_offsets": [],
+        "relocations": 21,
+        "data_literals_checked": 7,
+        "data_literals_unequal": 0,
+        "data_literals": [
+          [
+            "0x7d0977",
+            "636861696e4964"
+          ],
+          [
+            "0x7d0578",
+            "6e6f6e6365"
+          ],
+          [
+            "0x459ac8",
+            "6761735072696365"
+          ],
+          [
+            "0x7d097e",
+            "676173"
+          ],
+          [
+            "0x7d0981",
+            "746f"
+          ],
+          [
+            "0x7d0983",
+            "76616c7565"
+          ],
+          [
+            "0x7d0988",
+            "696e707574"
+          ]
+        ],
+        "symbol_to_target": {
+          ".Lanon.e50cc3c2ae923dbf89cda0b231cc010a.7": [
+            "0x459ac8"
+          ],
+          ".rodata..Lanon.e50cc3c2ae923dbf89cda0b231cc010a.0": [
+            "0x7d0977"
+          ],
+          ".rodata..Lanon.e50cc3c2ae923dbf89cda0b231cc010a.1": [
+            "0x7d0578"
+          ],
+          ".rodata..Lanon.e50cc3c2ae923dbf89cda0b231cc010a.2": [
+            "0x7d097e"
+          ],
+          ".rodata..Lanon.e50cc3c2ae923dbf89cda0b231cc010a.5": [
+            "0x7d0983"
+          ],
+          ".rodata..Lanon.e50cc3c2ae923dbf89cda0b231cc010a.6": [
+            "0x7d0988"
+          ],
+          ".rodata..Lanon.e50cc3c2ae923dbf89cda0b231cc010a.8": [
+            "0x7d0981"
+          ],
+          ".text._ZN4wire3key17h88b3fb0b9bf33e32E": [
+            "0x41c6110"
+          ],
+          ".text._ZN4wire3map17h924ca4be3a8d47c0E": [
+            "0x3d4f6d0"
+          ],
+          ".text._ZN4wire4kind17h3d8df80e28582778E": [
+            "0x3f47010"
+          ],
+          ".text._ZN4wire5array17hea1c99a504054d32E": [
+            "0x3d50270"
+          ],
+          ".text._ZN4wire5chain17hfa26e0b394c14ae1E": [
+            "0x3d3ee70"
+          ],
+          ".text._ZN4wire5input17h6af18faccfaa4528E": [
+            "0x44f76c0"
+          ],
+          ".text._ZN4wire5price17h24bc03f8f9cb95afE": [
+            "0x43c3e10"
+          ],
+          ".text._ZN4wire5value17hb55d7453b0c19b39E": [
+            "0x44fa5c0"
+          ],
+          ".text._ZN4wire8quantity17h7b7fb576ee8c92ebE": [
+            "0x43c4270"
+          ]
+        },
+        "each_symbol_one_destination": true,
+        "distinct_symbols_distinct_destinations": true
+      },
+      "relocations": [
+        {
+          "offset": 56,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "object_symbol": ".text._ZN4wire3map17h924ca4be3a8d47c0E"
+        },
+        {
+          "offset": 102,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "object_symbol": ".text._ZN4wire5array17hea1c99a504054d32E"
+        },
+        {
+          "offset": 132,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "object_symbol": ".rodata..Lanon.e50cc3c2ae923dbf89cda0b231cc010a.0",
+          "data": "636861696e4964"
+        },
+        {
+          "offset": 145,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "object_symbol": ".text._ZN4wire3key17h88b3fb0b9bf33e32E"
+        },
+        {
+          "offset": 169,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "object_symbol": ".text._ZN4wire5chain17hfa26e0b394c14ae1E"
+        },
+        {
+          "offset": 193,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "object_symbol": ".rodata..Lanon.e50cc3c2ae923dbf89cda0b231cc010a.1",
+          "data": "6e6f6e6365"
+        },
+        {
+          "offset": 206,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "object_symbol": ".text._ZN4wire3key17h88b3fb0b9bf33e32E"
+        },
+        {
+          "offset": 241,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "object_symbol": ".text._ZN4wire8quantity17h7b7fb576ee8c92ebE"
+        },
+        {
+          "offset": 265,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "object_symbol": ".Lanon.e50cc3c2ae923dbf89cda0b231cc010a.7",
+          "data": "6761735072696365"
+        },
+        {
+          "offset": 278,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "object_symbol": ".text._ZN4wire3key17h88b3fb0b9bf33e32E"
+        },
+        {
+          "offset": 314,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "object_symbol": ".text._ZN4wire5price17h24bc03f8f9cb95afE"
+        },
+        {
+          "offset": 338,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "object_symbol": ".rodata..Lanon.e50cc3c2ae923dbf89cda0b231cc010a.2",
+          "data": "676173"
+        },
+        {
+          "offset": 351,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "object_symbol": ".text._ZN4wire3key17h88b3fb0b9bf33e32E"
+        },
+        {
+          "offset": 386,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "object_symbol": ".text._ZN4wire8quantity17h7b7fb576ee8c92ebE"
+        },
+        {
+          "offset": 410,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "object_symbol": ".rodata..Lanon.e50cc3c2ae923dbf89cda0b231cc010a.8",
+          "data": "746f"
+        },
+        {
+          "offset": 423,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "object_symbol": ".text._ZN4wire3key17h88b3fb0b9bf33e32E"
+        },
+        {
+          "offset": 444,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "object_symbol": ".text._ZN4wire4kind17h3d8df80e28582778E"
+        },
+        {
+          "offset": 461,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "object_symbol": ".rodata..Lanon.e50cc3c2ae923dbf89cda0b231cc010a.5",
+          "data": "76616c7565"
+        },
+        {
+          "offset": 477,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "object_symbol": ".text._ZN4wire5value17hb55d7453b0c19b39E"
+        },
+        {
+          "offset": 494,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "object_symbol": ".rodata..Lanon.e50cc3c2ae923dbf89cda0b231cc010a.6",
+          "data": "696e707574"
+        },
+        {
+          "offset": 513,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "object_symbol": ".text._ZN4wire5input17h6af18faccfaa4528E"
+        }
+      ],
+      "unwind": {
+        "fde": {
+          "fde": 15487516,
+          "cie": 13266648,
+          "start": 72272368,
+          "end": 72272972,
+          "lsda": null
+        },
+        "object_fde": "3800000048010000000000005c02000000420e10420e18420e20410e28440e5083058c048e038f020337020e28410e20420e18420e10420e08410e50",
+        "target_fde": "3800000048e32100cc7762035c02000000420e10420e18420e20410e28440e5083058c048e038f020337020e28410e20420e18420e10420e08410e50",
+        "lsda": ""
+      },
+      "signed_call": "0x44f1a34",
+      "callers": [
+        "0x44f1a34"
+      ],
+      "calls": {
+        "0x44eca27": "hdr_map",
+        "0x44eca55": "hdr_seq",
+        "0x44eca80": "str",
+        "0x44eca98": "opt_chain",
+        "0x44ecabd": "str",
+        "0x44ecae0": "u64",
+        "0x44ecb05": "str",
+        "0x44ecb29": "u128",
+        "0x44ecb4e": "str",
+        "0x44ecb71": "u64",
+        "0x44ecb96": "str",
+        "0x44ecbab": "tx_kind",
+        "0x44ecbcc": "kf_value",
+        "0x44ecbf0": "kf_bytes"
+      },
+      "helpers": {
+        "hdr_map": {
+          "fde": 15065900,
+          "cie": 13266648,
+          "start": 64288464,
+          "end": 64289177,
+          "lsda": null
+        },
+        "hdr_seq": {
+          "fde": 15066180,
+          "cie": 13266648,
+          "start": 64291440,
+          "end": 64292153,
+          "lsda": null
+        },
+        "str": {
+          "fde": 15192848,
+          "cie": 13266648,
+          "start": 68968720,
+          "end": 68969990,
+          "lsda": null
+        },
+        "opt_chain": {
+          "fde": 15062636,
+          "cie": 13266648,
+          "start": 64220784,
+          "end": 64221028,
+          "lsda": null
+        },
+        "u64": {
+          "fde": 19525440,
+          "cie": 17028612,
+          "start": 71058032,
+          "end": 71058330,
+          "lsda": 3369592
+        },
+        "u128": {
+          "fde": 19525296,
+          "cie": 17028612,
+          "start": 71056912,
+          "end": 71057291,
+          "lsda": 3369540
+        },
+        "tx_kind": {
+          "fde": 15162896,
+          "cie": 13266648,
+          "start": 66351120,
+          "end": 66351373,
+          "lsda": null
+        },
+        "kf_value": {
+          "fde": 15494052,
+          "cie": 13266648,
+          "start": 72328640,
+          "end": 72328726,
+          "lsda": null
+        },
+        "kf_bytes": {
+          "fde": 19565808,
+          "cie": 17028612,
+          "start": 72316608,
+          "end": 72316858,
+          "lsda": 3395828
+        }
+      }
+    },
+    {
+      "start": 72274688,
+      "end": 72275361,
+      "symbol": "dynamic",
+      "label": "EIP-1559",
+      "source_offset": 604,
+      "length": 673,
+      "source_body_sha256": "1a8d684dd8d317be28f50a2b5db85aa3007b4c32e975be31ffc8c8475a8d90ef",
+      "comparison": {
+        "target": {
+          "start": "0x44ed300",
+          "size": 673,
+          "sha256": "c1510514af37cbe7db4de81a59d2a4a5670c7c5791e7dc969c649e144512dc5a"
+        },
+        "built_sha256": "1a8d684dd8d317be28f50a2b5db85aa3007b4c32e975be31ffc8c8475a8d90ef",
+        "raw_equal_bytes": 589,
+        "masked_bytes": 92,
+        "unmasked_unequal_offsets": [],
+        "relocations": 23,
+        "data_literals_checked": 7,
+        "data_literals_unequal": 0,
+        "data_literals": [
+          [
+            "0x7d0977",
+            "636861696e4964"
+          ],
+          [
+            "0x7d0578",
+            "6e6f6e6365"
+          ],
+          [
+            "0x7d097e",
+            "676173"
+          ],
+          [
+            "0x7d098f",
+            "6d6178466565506572476173"
+          ],
+          [
+            "0x7d099b",
+            "6d61785072696f72697479466565506572476173"
+          ],
+          [
+            "0x7d0983",
+            "76616c7565"
+          ],
+          [
+            "0x7d0988",
+            "696e707574"
+          ]
+        ],
+        "symbol_to_target": {
+          ".rodata..Lanon.e50cc3c2ae923dbf89cda0b231cc010a.0": [
+            "0x7d0977"
+          ],
+          ".rodata..Lanon.e50cc3c2ae923dbf89cda0b231cc010a.1": [
+            "0x7d0578"
+          ],
+          ".rodata..Lanon.e50cc3c2ae923dbf89cda0b231cc010a.2": [
+            "0x7d097e"
+          ],
+          ".rodata..Lanon.e50cc3c2ae923dbf89cda0b231cc010a.3": [
+            "0x7d098f"
+          ],
+          ".rodata..Lanon.e50cc3c2ae923dbf89cda0b231cc010a.4": [
+            "0x7d099b"
+          ],
+          ".rodata..Lanon.e50cc3c2ae923dbf89cda0b231cc010a.5": [
+            "0x7d0983"
+          ],
+          ".rodata..Lanon.e50cc3c2ae923dbf89cda0b231cc010a.6": [
+            "0x7d0988"
+          ],
+          ".text._ZN4wire11destination17h5d85dacf29868b31E": [
+            "0x44fbeb0"
+          ],
+          ".text._ZN4wire3key17h88b3fb0b9bf33e32E": [
+            "0x41c6110"
+          ],
+          ".text._ZN4wire3map17h924ca4be3a8d47c0E": [
+            "0x3d4f6d0"
+          ],
+          ".text._ZN4wire5array17hea1c99a504054d32E": [
+            "0x3d50270"
+          ],
+          ".text._ZN4wire5input17h6af18faccfaa4528E": [
+            "0x44f76c0"
+          ],
+          ".text._ZN4wire5price17h24bc03f8f9cb95afE": [
+            "0x43c3e10"
+          ],
+          ".text._ZN4wire5value17hb55d7453b0c19b39E": [
+            "0x44fa5c0"
+          ],
+          ".text._ZN4wire6access17hcd39092224c5b0edE": [
+            "0x44f7bb0"
+          ],
+          ".text._ZN4wire8quantity17h7b7fb576ee8c92ebE": [
+            "0x43c4270"
+          ]
+        },
+        "each_symbol_one_destination": true,
+        "distinct_symbols_distinct_destinations": true
+      },
+      "relocations": [
+        {
+          "offset": 48,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "object_symbol": ".text._ZN4wire3map17h924ca4be3a8d47c0E"
+        },
+        {
+          "offset": 99,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "object_symbol": ".text._ZN4wire5array17hea1c99a504054d32E"
+        },
+        {
+          "offset": 123,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "object_symbol": ".rodata..Lanon.e50cc3c2ae923dbf89cda0b231cc010a.0",
+          "data": "636861696e4964"
+        },
+        {
+          "offset": 136,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "object_symbol": ".text._ZN4wire3key17h88b3fb0b9bf33e32E"
+        },
+        {
+          "offset": 171,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "object_symbol": ".text._ZN4wire8quantity17h7b7fb576ee8c92ebE"
+        },
+        {
+          "offset": 195,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "object_symbol": ".rodata..Lanon.e50cc3c2ae923dbf89cda0b231cc010a.1",
+          "data": "6e6f6e6365"
+        },
+        {
+          "offset": 208,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "object_symbol": ".text._ZN4wire3key17h88b3fb0b9bf33e32E"
+        },
+        {
+          "offset": 243,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "object_symbol": ".text._ZN4wire8quantity17h7b7fb576ee8c92ebE"
+        },
+        {
+          "offset": 267,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "object_symbol": ".rodata..Lanon.e50cc3c2ae923dbf89cda0b231cc010a.2",
+          "data": "676173"
+        },
+        {
+          "offset": 280,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "object_symbol": ".text._ZN4wire3key17h88b3fb0b9bf33e32E"
+        },
+        {
+          "offset": 315,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "object_symbol": ".text._ZN4wire8quantity17h7b7fb576ee8c92ebE"
+        },
+        {
+          "offset": 339,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "object_symbol": ".rodata..Lanon.e50cc3c2ae923dbf89cda0b231cc010a.3",
+          "data": "6d6178466565506572476173"
+        },
+        {
+          "offset": 352,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "object_symbol": ".text._ZN4wire3key17h88b3fb0b9bf33e32E"
+        },
+        {
+          "offset": 388,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "object_symbol": ".text._ZN4wire5price17h24bc03f8f9cb95afE"
+        },
+        {
+          "offset": 412,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "object_symbol": ".rodata..Lanon.e50cc3c2ae923dbf89cda0b231cc010a.4",
+          "data": "6d61785072696f72697479466565506572476173"
+        },
+        {
+          "offset": 425,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "object_symbol": ".text._ZN4wire3key17h88b3fb0b9bf33e32E"
+        },
+        {
+          "offset": 461,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "object_symbol": ".text._ZN4wire5price17h24bc03f8f9cb95afE"
+        },
+        {
+          "offset": 489,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "object_symbol": ".text._ZN4wire11destination17h5d85dacf29868b31E"
+        },
+        {
+          "offset": 506,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "object_symbol": ".rodata..Lanon.e50cc3c2ae923dbf89cda0b231cc010a.5",
+          "data": "76616c7565"
+        },
+        {
+          "offset": 525,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "object_symbol": ".text._ZN4wire5value17hb55d7453b0c19b39E"
+        },
+        {
+          "offset": 546,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "object_symbol": ".text._ZN4wire6access17hcd39092224c5b0edE"
+        },
+        {
+          "offset": 563,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "object_symbol": ".rodata..Lanon.e50cc3c2ae923dbf89cda0b231cc010a.6",
+          "data": "696e707574"
+        },
+        {
+          "offset": 582,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "object_symbol": ".text._ZN4wire5input17h6af18faccfaa4528E"
+        }
+      ],
+      "unwind": {
+        "fde": {
+          "fde": 15487712,
+          "cie": 13266648,
+          "start": 72274688,
+          "end": 72275361,
+          "lsda": null
+        },
+        "object_fde": "380000000c01000000000000a102000000420e10420e18420e20410e28440e5083058c048e038f02037c020e28410e20420e18420e10420e08410e50",
+        "target_fde": "380000000ce4210018806203a102000000420e10420e18420e20410e28440e5083058c048e038f02037c020e28410e20420e18420e10420e08410e50",
+        "lsda": ""
+      },
+      "signed_call": "0x44f1adc",
+      "callers": [
+        "0x44f1adc"
+      ],
+      "calls": {
+        "0x44ed32f": "hdr_map",
+        "0x44ed362": "hdr_seq",
+        "0x44ed387": "str",
+        "0x44ed3aa": "u64",
+        "0x44ed3cf": "str",
+        "0x44ed3f2": "u64",
+        "0x44ed417": "str",
+        "0x44ed43a": "u64",
+        "0x44ed45f": "str",
+        "0x44ed483": "u128",
+        "0x44ed4a8": "str",
+        "0x44ed4cc": "u128",
+        "0x44ed4e8": "if_to_1559",
+        "0x44ed50c": "kf_value",
+        "0x44ed521": "if_access_list",
+        "0x44ed545": "kf_bytes"
+      },
+      "helpers": {
+        "hdr_map": {
+          "fde": 15065900,
+          "cie": 13266648,
+          "start": 64288464,
+          "end": 64289177,
+          "lsda": null
+        },
+        "hdr_seq": {
+          "fde": 15066180,
+          "cie": 13266648,
+          "start": 64291440,
+          "end": 64292153,
+          "lsda": null
+        },
+        "str": {
+          "fde": 15192848,
+          "cie": 13266648,
+          "start": 68968720,
+          "end": 68969990,
+          "lsda": null
+        },
+        "u64": {
+          "fde": 19525440,
+          "cie": 17028612,
+          "start": 71058032,
+          "end": 71058330,
+          "lsda": 3369592
+        },
+        "u128": {
+          "fde": 19525296,
+          "cie": 17028612,
+          "start": 71056912,
+          "end": 71057291,
+          "lsda": 3369540
+        },
+        "if_to_1559": {
+          "fde": 15495552,
+          "cie": 13266648,
+          "start": 72335024,
+          "end": 72335116,
+          "lsda": null
+        },
+        "kf_value": {
+          "fde": 15494052,
+          "cie": 13266648,
+          "start": 72328640,
+          "end": 72328726,
+          "lsda": null
+        },
+        "if_access_list": {
+          "fde": 15492072,
+          "cie": 13266648,
+          "start": 72317872,
+          "end": 72317979,
+          "lsda": null
+        },
+        "kf_bytes": {
+          "fde": 19565808,
+          "cie": 17028612,
+          "start": 72316608,
+          "end": 72316858,
+          "lsda": 3395828
+        }
+      }
+    }
+  ]
+}

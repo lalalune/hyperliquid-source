@@ -1,0 +1,17 @@
+RE-011 #3918 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Two builds 0x44eeea0 645 / 752 raw equal, masked 108 unmasked differences []
+wrapper 0x4212bc4 calls {'map': ['0x44eeed2', '0x44eef47'], 'array': ['0x44eef01', '0x44eef6b'], 'key': ['0x44eef26', '0x44eef90', '0x44eefd8', '0x44ef018', '0x44ef06d', '0x44ef0b2', '0x44ef0f7'], 'hash': ['0x44eefac'], 'header': ['0x44eeff0'], 'start': ['0x44ef03f'], 'tx': ['0x44ef089'], 'ommers': ['0x44ef0ce'], 'none': ['0x44ef114'], 'withdraw': ['0x44ef16a']}
+literals [['0x7d3580', '686561646572'], ['0x459eb4', '68617368'], ['0x7d3580', '686561646572'], ['0x459e94', '626f6479'], ['0x7d3513', '426c6f636b426f647957697265'], ['0x7d3520', '7472616e73616374696f6e73'], ['0x7d352c', '6f6d6d657273'], ['0x7d3532', '7769746864726177616c73'], ['0x7ca2cf', '5769746864726177616c73']]
+reject short: length differs at 44eeea0
+reject long: length differs at 44eeea0
+reject changed opcode: text differs
+reject missing relocation: text differs
+reject duplicate relocation: overlapping masks
+reject withdrawal key corruption despite identical nonrelocated text
+reject named flag at +10 [35, 115, 152, 221, 293, 357, 442, 511, 580]
+Two builds 0x44f18f0 610 / 721 raw equal, masked 112 unmasked differences []
+signed table {'address': '0x7d0240', 'source': '0000000000000000000000000000000000000000', 'target': 'aa17d203ef18d2035218d203a618d203fe17d203', 'labels': ['0x44f19ea', '0x44f1b2f', '0x44f1a92', '0x44f1ae6', '0x44f1a3e'], 'addends': [250, 579, 426, 514, 350]}
+signed calls {'map': ['0x44f1923', '0x44f19f7', '0x44f1a4b', '0x44f1a9f', '0x44f1af3', '0x44f1b3c'], 'array': ['0x44f1955'], 'key': ['0x44f197b', '0x44f19c4', '0x44f1a1a', '0x44f1a6e', '0x44f1ac2', '0x44f1b12', '0x44f1b5b'], 'signature': ['0x44f1999'], 'legacy': ['0x44f1a34'], 'eip7702': ['0x44f1a88'], 'eip1559': ['0x44f1adc'], 'eip4844': ['0x44f1b28'], 'eip2930': ['0x44f1b71']}
+reject Eip4845 despite identical nonrelocated text
+bodies.bin 91478be9429cb27085bd2f7c09af0f9782cca31c011e6b939305798861912fef
+census.json 7717920e909ed4b97ce7075ac99dcaf0b841dd8a30cc24f159241ea95661746f
