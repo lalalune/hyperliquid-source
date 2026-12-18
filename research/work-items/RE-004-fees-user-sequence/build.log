@@ -1,0 +1,22 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+ec09771482f8becf5d1f5a90fa95492b0699066398d867370ff101240979e6c9  work/fees-user-sequence/model.rs
+0000000000051c00 000000000000019a t <<(_, _) as serde_core::de::Deserialize>::deserialize::TupleVisitor<model::User, model::FeeUserState> as serde_core::de::Visitor>::visit_seq::<serde_core::de::value::SeqDeserializer<core::iter::adapters::copied::Copied<core::slice::iter::Iter<u8>>, rmp_serde::decode::Error>>
+00000000000522b0 00000000000003b5 t <<model::UserFeeState as serde_core::de::Deserialize>::deserialize::__Visitor as serde_core::de::Visitor>::visit_seq::<serde_core::de::value::SeqDeserializer<core::iter::adapters::copied::Copied<core::slice::iter::Iter<u8>>, rmp_serde::decode::Error>>
+00000000000529e0 00000000000007bb t <<model::FeeUserState as serde_core::de::Deserialize>::deserialize::__Visitor as serde_core::de::Visitor>::visit_seq::<serde_core::de::value::SeqDeserializer<core::iter::adapters::copied::Copied<core::slice::iter::Iter<u8>>, rmp_serde::decode::Error>>
+0000000000051c00 000000000000019a t <<(_, _) as serde_core::de::Deserialize>::deserialize::TupleVisitor<model::User, model::FeeUserState> as serde_core::de::Visitor>::visit_seq::<serde_core::de::value::SeqDeserializer<core::iter::adapters::copied::Copied<core::slice::iter::Iter<u8>>, rmp_serde::decode::Error>>
+00000000000522b0 00000000000003b5 t <<model::UserFeeState as serde_core::de::Deserialize>::deserialize::__Visitor as serde_core::de::Visitor>::visit_seq::<serde_core::de::value::SeqDeserializer<core::iter::adapters::copied::Copied<core::slice::iter::Iter<u8>>, rmp_serde::decode::Error>>
+00000000000529e0 00000000000007bb t <<model::FeeUserState as serde_core::de::Deserialize>::deserialize::__Visitor as serde_core::de::Visitor>::visit_seq::<serde_core::de::value::SeqDeserializer<core::iter::adapters::copied::Copied<core::slice::iter::Iter<u8>>, rmp_serde::decode::Error>>
+running 6 tests
+test byte_sequence ... ok
+test empty_record ... ok
+test invalid_length ... ok
+test map_diagnostic ... ok
+test nested_fee_defaults ... ok
+test nested_fee_errors ... ok
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
