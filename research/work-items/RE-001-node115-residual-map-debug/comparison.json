@@ -1,0 +1,1777 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "rust_sha256": "53625e34f265f43cdbb50c3dee571aba55078fe48d8e2a786c7737c7c8b3f257",
+  "flags": [
+    "-Copt-level=3",
+    "-Coverflow-checks=yes",
+    "-Clto=thin",
+    "-Ccodegen-units=16",
+    "-Csymbol-mangling-version=v0",
+    "-Csave-temps",
+    "-Cllvm-args=-import-instr-limit=40"
+  ],
+  "records": [
+    {
+      "start": 47481408,
+      "end": 47481927,
+      "frame": {
+        "fde": 14236080,
+        "cie": 13266648,
+        "start": 47481408,
+        "end": 47481927,
+        "lsda": null
+      },
+      "xref_va": 37876085,
+      "xref": "488d05c4909200",
+      "symbol": "_RNvXs1g_NtCsgEmfK2I1SDS_4core3fmtRINtCs7HOXfzJhEOJ_6mapfmt1MNtBz_7AccountNtBz_6StateAENtB6_5Debug3fmtBz_",
+      "name": "<&M<Account, StateA> as core::fmt::Debug>::fmt",
+      "source_offset": 0,
+      "source_body_sha256": "64c174df1f1951c4a0a4661ae0327e478cc68ad7a94e8a0d315c3f3ad27fbc70",
+      "target_body_sha256": "33630c77a90dd961c9570281a0db961ebe3b237718cc02f5b72faee22e8f3930",
+      "relocations": [
+        {
+          "offset": 30,
+          "type": 2,
+          "addend": -4,
+          "symbol": "anon.58baeeae7d5fe476157d296c9f08f803.150.llvm.5844774155465566772",
+          "literal": "{",
+          "destination": 4647643
+        },
+        {
+          "offset": 247,
+          "type": 2,
+          "addend": -4,
+          "symbol": ".data.rel.ro..Lanon.e1c607b251791305fc7d5faa2a56e571.24",
+          "method": "<&Account as core::fmt::Debug>::fmt",
+          "node_method": 38429888,
+          "destination": 105066688
+        },
+        {
+          "offset": 254,
+          "type": 2,
+          "addend": -4,
+          "symbol": ".data.rel.ro..Lanon.e1c607b251791305fc7d5faa2a56e571.25",
+          "method": "<&StateA as core::fmt::Debug>::fmt",
+          "node_method": 37876976,
+          "destination": 105067008
+        },
+        {
+          "offset": 274,
+          "type": 9,
+          "addend": -4,
+          "symbol": "_RNvMs6_NtNtCsgEmfK2I1SDS_4core3fmt8buildersNtB5_8DebugMap5entry",
+          "demangled": "<core::fmt::builders::DebugMap>::entry",
+          "destination": 105782976
+        },
+        {
+          "offset": 374,
+          "type": 4,
+          "addend": -4,
+          "symbol": "_RNvXsk_NtNtNtCslNYArtu3iFV_5alloc11collections5btree3mapINtB5_4IterNtCs7HOXfzJhEOJ_6mapfmt7AccountNtB15_6StateAENtNtNtNtCsgEmfK2I1SDS_4core4iter6traits8iterator8Iterator4nextB15_",
+          "demangled": "<alloc::collections::btree::map::Iter<Account, StateA> as core::iter::traits::iterator::Iterator>::next",
+          "destination": 37253792
+        },
+        {
+          "offset": 467,
+          "type": 2,
+          "addend": -4,
+          "symbol": "anon.58baeeae7d5fe476157d296c9f08f803.56.llvm.5844774155465566772",
+          "literal": "}",
+          "destination": 4646988
+        },
+        {
+          "offset": 497,
+          "type": 2,
+          "addend": -4,
+          "symbol": "anon.58baeeae7d5fe476157d296c9f08f803.66.llvm.5844774155465566772",
+          "literal": "attempted to finish a map with a partial entry",
+          "destination": 4646991
+        },
+        {
+          "offset": 504,
+          "type": 2,
+          "addend": -4,
+          "symbol": "anon.58baeeae7d5fe476157d296c9f08f803.68.llvm.5844774155465566772",
+          "location": [
+            "/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/core/src/fmt/builders.rs",
+            1201,
+            13
+          ],
+          "destination": 104888368
+        },
+        {
+          "offset": 515,
+          "type": 9,
+          "addend": -4,
+          "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking9panic_fmt",
+          "demangled": "core::panicking::panic_fmt",
+          "destination": 105772728
+        }
+      ],
+      "comparison": {
+        "bytes": 519,
+        "raw_equal_bytes": 483,
+        "relocation_bytes": 36,
+        "non_relocation_bytes": 483,
+        "equal_non_relocation_bytes": 483,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          30,
+          31,
+          32,
+          33,
+          247,
+          248,
+          249,
+          250,
+          254,
+          255,
+          256,
+          257,
+          274,
+          275,
+          276,
+          277,
+          374,
+          375,
+          376,
+          377,
+          467,
+          468,
+          469,
+          470,
+          497,
+          498,
+          499,
+          500,
+          504,
+          505,
+          506,
+          507,
+          515,
+          516,
+          517,
+          518
+        ],
+        "non_relocation_difference_offsets": []
+      }
+    },
+    {
+      "start": 47483120,
+      "end": 47483639,
+      "frame": {
+        "fde": 14236436,
+        "cie": 13266648,
+        "start": 47483120,
+        "end": 47483639,
+        "lsda": null
+      },
+      "xref_va": 105066936,
+      "xref": "R_X86_64_RELATIVE",
+      "symbol": "_RNvXs1g_NtCsgEmfK2I1SDS_4core3fmtRINtCs7HOXfzJhEOJ_6mapfmt1MNtBz_9ValidatorNtBz_5RoundENtB6_5Debug3fmtBz_",
+      "name": "<&M<Validator, Round> as core::fmt::Debug>::fmt",
+      "source_offset": 519,
+      "source_body_sha256": "6dd4155347057832b33d1ce1848bde857fbace9cb26194aa2850db4de37dabc4",
+      "target_body_sha256": "99e3146d93e4a299fc3acc6ea4c86d58c9f05c4d809f235fa218a4863df2b936",
+      "relocations": [
+        {
+          "offset": 30,
+          "type": 2,
+          "addend": -4,
+          "symbol": "anon.58baeeae7d5fe476157d296c9f08f803.150.llvm.5844774155465566772",
+          "literal": "{",
+          "destination": 4647643
+        },
+        {
+          "offset": 244,
+          "type": 2,
+          "addend": -4,
+          "symbol": ".data.rel.ro..Lanon.e1c607b251791305fc7d5faa2a56e571.29",
+          "method": "<&Validator as core::fmt::Debug>::fmt",
+          "node_method": 43173472,
+          "destination": 105066848
+        },
+        {
+          "offset": 251,
+          "type": 2,
+          "addend": -4,
+          "symbol": ".data.rel.ro..Lanon.e1c607b251791305fc7d5faa2a56e571.31",
+          "method": "<&Round as core::fmt::Debug>::fmt",
+          "node_method": 47482816,
+          "destination": 105066880
+        },
+        {
+          "offset": 271,
+          "type": 9,
+          "addend": -4,
+          "symbol": "_RNvMs6_NtNtCsgEmfK2I1SDS_4core3fmt8buildersNtB5_8DebugMap5entry",
+          "demangled": "<core::fmt::builders::DebugMap>::entry",
+          "destination": 105782976
+        },
+        {
+          "offset": 374,
+          "type": 4,
+          "addend": -4,
+          "symbol": "_RNvXsk_NtNtNtCslNYArtu3iFV_5alloc11collections5btree3mapINtB5_4IterNtCs7HOXfzJhEOJ_6mapfmt9ValidatorNtB15_5RoundENtNtNtNtCsgEmfK2I1SDS_4core4iter6traits8iterator8Iterator4nextB15_",
+          "demangled": "<alloc::collections::btree::map::Iter<Validator, Round> as core::iter::traits::iterator::Iterator>::next",
+          "destination": 37250000
+        },
+        {
+          "offset": 467,
+          "type": 2,
+          "addend": -4,
+          "symbol": "anon.58baeeae7d5fe476157d296c9f08f803.56.llvm.5844774155465566772",
+          "literal": "}",
+          "destination": 4646988
+        },
+        {
+          "offset": 497,
+          "type": 2,
+          "addend": -4,
+          "symbol": "anon.58baeeae7d5fe476157d296c9f08f803.66.llvm.5844774155465566772",
+          "literal": "attempted to finish a map with a partial entry",
+          "destination": 4646991
+        },
+        {
+          "offset": 504,
+          "type": 2,
+          "addend": -4,
+          "symbol": "anon.58baeeae7d5fe476157d296c9f08f803.68.llvm.5844774155465566772",
+          "location": [
+            "/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/core/src/fmt/builders.rs",
+            1201,
+            13
+          ],
+          "destination": 104888368
+        },
+        {
+          "offset": 515,
+          "type": 9,
+          "addend": -4,
+          "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking9panic_fmt",
+          "demangled": "core::panicking::panic_fmt",
+          "destination": 105772728
+        }
+      ],
+      "comparison": {
+        "bytes": 519,
+        "raw_equal_bytes": 483,
+        "relocation_bytes": 36,
+        "non_relocation_bytes": 483,
+        "equal_non_relocation_bytes": 483,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          30,
+          31,
+          32,
+          33,
+          244,
+          245,
+          246,
+          247,
+          251,
+          252,
+          253,
+          254,
+          271,
+          272,
+          273,
+          274,
+          374,
+          375,
+          376,
+          377,
+          467,
+          468,
+          469,
+          470,
+          497,
+          498,
+          499,
+          500,
+          504,
+          505,
+          506,
+          507,
+          515,
+          516,
+          517,
+          518
+        ],
+        "non_relocation_difference_offsets": []
+      }
+    },
+    {
+      "start": 47484720,
+      "end": 47485239,
+      "frame": {
+        "fde": 14236720,
+        "cie": 13266648,
+        "start": 47484720,
+        "end": 47485239,
+        "lsda": null
+      },
+      "xref_va": 39845543,
+      "xref": "488d0582907400",
+      "symbol": "_RNvXs1g_NtCsgEmfK2I1SDS_4core3fmtRINtCs7HOXfzJhEOJ_6mapfmt1MNtBz_2IpNtBz_6StatusENtB6_5Debug3fmtBz_",
+      "name": "<&M<Ip, Status> as core::fmt::Debug>::fmt",
+      "source_offset": 1038,
+      "source_body_sha256": "02075bb0f41c3efa9e177dd8d69188828de8b2a235dd60eab25b5e79ca94e605",
+      "target_body_sha256": "96b21736702a9b230fa179206e6a96f051c2ea4f4ce89bf24a5e3eed6eac0a82",
+      "relocations": [
+        {
+          "offset": 30,
+          "type": 2,
+          "addend": -4,
+          "symbol": "anon.58baeeae7d5fe476157d296c9f08f803.150.llvm.5844774155465566772",
+          "literal": "{",
+          "destination": 4647643
+        },
+        {
+          "offset": 247,
+          "type": 2,
+          "addend": -4,
+          "symbol": ".data.rel.ro..Lanon.e1c607b251791305fc7d5faa2a56e571.18",
+          "method": "<&Ip as core::fmt::Debug>::fmt",
+          "node_method": 40505312,
+          "destination": 105067072
+        },
+        {
+          "offset": 254,
+          "type": 2,
+          "addend": -4,
+          "symbol": ".data.rel.ro..Lanon.e1c607b251791305fc7d5faa2a56e571.19",
+          "method": "<&Status as core::fmt::Debug>::fmt",
+          "node_method": 46647104,
+          "destination": 105067232
+        },
+        {
+          "offset": 274,
+          "type": 9,
+          "addend": -4,
+          "symbol": "_RNvMs6_NtNtCsgEmfK2I1SDS_4core3fmt8buildersNtB5_8DebugMap5entry",
+          "demangled": "<core::fmt::builders::DebugMap>::entry",
+          "destination": 105782976
+        },
+        {
+          "offset": 374,
+          "type": 4,
+          "addend": -4,
+          "symbol": "_RNvXsk_NtNtNtCslNYArtu3iFV_5alloc11collections5btree3mapINtB5_4IterNtCs7HOXfzJhEOJ_6mapfmt2IpNtB15_6StatusENtNtNtNtCsgEmfK2I1SDS_4core4iter6traits8iterator8Iterator4nextB15_",
+          "demangled": "<alloc::collections::btree::map::Iter<Ip, Status> as core::iter::traits::iterator::Iterator>::next",
+          "destination": 37263552
+        },
+        {
+          "offset": 467,
+          "type": 2,
+          "addend": -4,
+          "symbol": "anon.58baeeae7d5fe476157d296c9f08f803.56.llvm.5844774155465566772",
+          "literal": "}",
+          "destination": 4646988
+        },
+        {
+          "offset": 497,
+          "type": 2,
+          "addend": -4,
+          "symbol": "anon.58baeeae7d5fe476157d296c9f08f803.66.llvm.5844774155465566772",
+          "literal": "attempted to finish a map with a partial entry",
+          "destination": 4646991
+        },
+        {
+          "offset": 504,
+          "type": 2,
+          "addend": -4,
+          "symbol": "anon.58baeeae7d5fe476157d296c9f08f803.68.llvm.5844774155465566772",
+          "location": [
+            "/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/core/src/fmt/builders.rs",
+            1201,
+            13
+          ],
+          "destination": 104888368
+        },
+        {
+          "offset": 515,
+          "type": 9,
+          "addend": -4,
+          "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking9panic_fmt",
+          "demangled": "core::panicking::panic_fmt",
+          "destination": 105772728
+        }
+      ],
+      "comparison": {
+        "bytes": 519,
+        "raw_equal_bytes": 483,
+        "relocation_bytes": 36,
+        "non_relocation_bytes": 483,
+        "equal_non_relocation_bytes": 483,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          30,
+          31,
+          32,
+          33,
+          247,
+          248,
+          249,
+          250,
+          254,
+          255,
+          256,
+          257,
+          274,
+          275,
+          276,
+          277,
+          374,
+          375,
+          376,
+          377,
+          467,
+          468,
+          469,
+          470,
+          497,
+          498,
+          499,
+          500,
+          504,
+          505,
+          506,
+          507,
+          515,
+          516,
+          517,
+          518
+        ],
+        "non_relocation_difference_offsets": []
+      }
+    },
+    {
+      "start": 47488416,
+      "end": 47488935,
+      "frame": {
+        "fde": 14237328,
+        "cie": 13266648,
+        "start": 47488416,
+        "end": 47488935,
+        "lsda": null
+      },
+      "xref_va": 37873109,
+      "xref": "488d05c4b79200",
+      "symbol": "_RNvXs1g_NtCsgEmfK2I1SDS_4core3fmtRINtCs7HOXfzJhEOJ_6mapfmt1MNtBz_7AccountNtBz_6StateBENtB6_5Debug3fmtBz_",
+      "name": "<&M<Account, StateB> as core::fmt::Debug>::fmt",
+      "source_offset": 1557,
+      "source_body_sha256": "64c174df1f1951c4a0a4661ae0327e478cc68ad7a94e8a0d315c3f3ad27fbc70",
+      "target_body_sha256": "817ce0122b31a0cfdb28e008e10d1a152a4e0f1ede6d9f3d9dee2786081cf12d",
+      "relocations": [
+        {
+          "offset": 30,
+          "type": 2,
+          "addend": -4,
+          "symbol": "anon.58baeeae7d5fe476157d296c9f08f803.150.llvm.5844774155465566772",
+          "literal": "{",
+          "destination": 4647643
+        },
+        {
+          "offset": 247,
+          "type": 2,
+          "addend": -4,
+          "symbol": ".data.rel.ro..Lanon.e1c607b251791305fc7d5faa2a56e571.24",
+          "method": "<&Account as core::fmt::Debug>::fmt",
+          "node_method": 38429888,
+          "destination": 105066688
+        },
+        {
+          "offset": 254,
+          "type": 2,
+          "addend": -4,
+          "symbol": ".data.rel.ro..Lanon.e1c607b251791305fc7d5faa2a56e571.26",
+          "method": "<&StateB as core::fmt::Debug>::fmt",
+          "node_method": 37877232,
+          "destination": 105067040
+        },
+        {
+          "offset": 274,
+          "type": 9,
+          "addend": -4,
+          "symbol": "_RNvMs6_NtNtCsgEmfK2I1SDS_4core3fmt8buildersNtB5_8DebugMap5entry",
+          "demangled": "<core::fmt::builders::DebugMap>::entry",
+          "destination": 105782976
+        },
+        {
+          "offset": 374,
+          "type": 4,
+          "addend": -4,
+          "symbol": "_RNvXsk_NtNtNtCslNYArtu3iFV_5alloc11collections5btree3mapINtB5_4IterNtCs7HOXfzJhEOJ_6mapfmt7AccountNtB15_6StateBENtNtNtNtCsgEmfK2I1SDS_4core4iter6traits8iterator8Iterator4nextB15_",
+          "demangled": "<alloc::collections::btree::map::Iter<Account, StateB> as core::iter::traits::iterator::Iterator>::next",
+          "destination": 37253792
+        },
+        {
+          "offset": 467,
+          "type": 2,
+          "addend": -4,
+          "symbol": "anon.58baeeae7d5fe476157d296c9f08f803.56.llvm.5844774155465566772",
+          "literal": "}",
+          "destination": 4646988
+        },
+        {
+          "offset": 497,
+          "type": 2,
+          "addend": -4,
+          "symbol": "anon.58baeeae7d5fe476157d296c9f08f803.66.llvm.5844774155465566772",
+          "literal": "attempted to finish a map with a partial entry",
+          "destination": 4646991
+        },
+        {
+          "offset": 504,
+          "type": 2,
+          "addend": -4,
+          "symbol": "anon.58baeeae7d5fe476157d296c9f08f803.68.llvm.5844774155465566772",
+          "location": [
+            "/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/core/src/fmt/builders.rs",
+            1201,
+            13
+          ],
+          "destination": 104888368
+        },
+        {
+          "offset": 515,
+          "type": 9,
+          "addend": -4,
+          "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking9panic_fmt",
+          "demangled": "core::panicking::panic_fmt",
+          "destination": 105772728
+        }
+      ],
+      "comparison": {
+        "bytes": 519,
+        "raw_equal_bytes": 483,
+        "relocation_bytes": 36,
+        "non_relocation_bytes": 483,
+        "equal_non_relocation_bytes": 483,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          30,
+          31,
+          32,
+          33,
+          247,
+          248,
+          249,
+          250,
+          254,
+          255,
+          256,
+          257,
+          274,
+          275,
+          276,
+          277,
+          374,
+          375,
+          376,
+          377,
+          467,
+          468,
+          469,
+          470,
+          497,
+          498,
+          499,
+          500,
+          504,
+          505,
+          506,
+          507,
+          515,
+          516,
+          517,
+          518
+        ],
+        "non_relocation_difference_offsets": []
+      }
+    },
+    {
+      "start": 48455088,
+      "end": 48455607,
+      "frame": {
+        "fde": 14256808,
+        "cie": 13266648,
+        "start": 48455088,
+        "end": 48455607,
+        "lsda": null
+      },
+      "xref_va": 37873056,
+      "xref": "488d050978a100",
+      "symbol": "_RNvXs_Cs7HOXfzJhEOJ_6mapfmtINtB4_1MNtB4_2IdNtB4_6OrderAENtNtCsgEmfK2I1SDS_4core3fmt5Debug3fmtB4_",
+      "name": "<M<Id, OrderA> as core::fmt::Debug>::fmt",
+      "source_offset": 2076,
+      "source_body_sha256": "e454ce6e89b6172a844d3b4cf8b53ccc870a63128ae18ca91305082bd7de11e2",
+      "target_body_sha256": "992e83687232773242d0b74901106b88b47a77897d4d45fd712980bca702e4be",
+      "relocations": [
+        {
+          "offset": 30,
+          "type": 2,
+          "addend": -4,
+          "symbol": "anon.58baeeae7d5fe476157d296c9f08f803.150.llvm.5844774155465566772",
+          "literal": "{",
+          "destination": 4647643
+        },
+        {
+          "offset": 244,
+          "type": 2,
+          "addend": -4,
+          "symbol": ".data.rel.ro..Lanon.e1c607b251791305fc7d5faa2a56e571.15",
+          "method": "<&Id as core::fmt::Debug>::fmt",
+          "node_method": 37874704,
+          "destination": 105066752
+        },
+        {
+          "offset": 251,
+          "type": 2,
+          "addend": -4,
+          "symbol": ".data.rel.ro..Lanon.e1c607b251791305fc7d5faa2a56e571.16",
+          "method": "<&OrderA as core::fmt::Debug>::fmt",
+          "node_method": 39759376,
+          "destination": 105067392
+        },
+        {
+          "offset": 271,
+          "type": 9,
+          "addend": -4,
+          "symbol": "_RNvMs6_NtNtCsgEmfK2I1SDS_4core3fmt8buildersNtB5_8DebugMap5entry",
+          "demangled": "<core::fmt::builders::DebugMap>::entry",
+          "destination": 105782976
+        },
+        {
+          "offset": 374,
+          "type": 4,
+          "addend": -4,
+          "symbol": "_RNvXsk_NtNtNtCslNYArtu3iFV_5alloc11collections5btree3mapINtB5_4IterNtCs7HOXfzJhEOJ_6mapfmt2IdNtB15_6OrderAENtNtNtNtCsgEmfK2I1SDS_4core4iter6traits8iterator8Iterator4nextB15_",
+          "demangled": "<alloc::collections::btree::map::Iter<Id, OrderA> as core::iter::traits::iterator::Iterator>::next",
+          "destination": 37257584
+        },
+        {
+          "offset": 467,
+          "type": 2,
+          "addend": -4,
+          "symbol": "anon.58baeeae7d5fe476157d296c9f08f803.56.llvm.5844774155465566772",
+          "literal": "}",
+          "destination": 4646988
+        },
+        {
+          "offset": 497,
+          "type": 2,
+          "addend": -4,
+          "symbol": "anon.58baeeae7d5fe476157d296c9f08f803.66.llvm.5844774155465566772",
+          "literal": "attempted to finish a map with a partial entry",
+          "destination": 4646991
+        },
+        {
+          "offset": 504,
+          "type": 2,
+          "addend": -4,
+          "symbol": "anon.58baeeae7d5fe476157d296c9f08f803.68.llvm.5844774155465566772",
+          "location": [
+            "/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/core/src/fmt/builders.rs",
+            1201,
+            13
+          ],
+          "destination": 104888368
+        },
+        {
+          "offset": 515,
+          "type": 9,
+          "addend": -4,
+          "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking9panic_fmt",
+          "demangled": "core::panicking::panic_fmt",
+          "destination": 105772728
+        }
+      ],
+      "comparison": {
+        "bytes": 519,
+        "raw_equal_bytes": 483,
+        "relocation_bytes": 36,
+        "non_relocation_bytes": 483,
+        "equal_non_relocation_bytes": 483,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          30,
+          31,
+          32,
+          33,
+          244,
+          245,
+          246,
+          247,
+          251,
+          252,
+          253,
+          254,
+          271,
+          272,
+          273,
+          274,
+          374,
+          375,
+          376,
+          377,
+          467,
+          468,
+          469,
+          470,
+          497,
+          498,
+          499,
+          500,
+          504,
+          505,
+          506,
+          507,
+          515,
+          516,
+          517,
+          518
+        ],
+        "non_relocation_difference_offsets": []
+      }
+    },
+    {
+      "start": 48455616,
+      "end": 48456135,
+      "frame": {
+        "fde": 14256888,
+        "cie": 13266648,
+        "start": 48455616,
+        "end": 48456135,
+        "lsda": null
+      },
+      "xref_va": 44619247,
+      "xref": "e8cc893a00",
+      "symbol": "_RNvXs_Cs7HOXfzJhEOJ_6mapfmtINtB4_1MNtB4_6ClientNtB4_7OrderIdENtNtCsgEmfK2I1SDS_4core3fmt5Debug3fmtB4_",
+      "name": "<M<Client, OrderId> as core::fmt::Debug>::fmt",
+      "source_offset": 2595,
+      "source_body_sha256": "e454ce6e89b6172a844d3b4cf8b53ccc870a63128ae18ca91305082bd7de11e2",
+      "target_body_sha256": "dcae4129455685c1b0f168a74ff0586c0c962638207192e56b3b45d376e760ea",
+      "relocations": [
+        {
+          "offset": 30,
+          "type": 2,
+          "addend": -4,
+          "symbol": "anon.58baeeae7d5fe476157d296c9f08f803.150.llvm.5844774155465566772",
+          "literal": "{",
+          "destination": 4647643
+        },
+        {
+          "offset": 244,
+          "type": 2,
+          "addend": -4,
+          "symbol": ".data.rel.ro..Lanon.e1c607b251791305fc7d5faa2a56e571.22",
+          "method": "<&Client as core::fmt::Debug>::fmt",
+          "node_method": 40502848,
+          "destination": 105066944
+        },
+        {
+          "offset": 251,
+          "type": 2,
+          "addend": -4,
+          "symbol": ".data.rel.ro..Lanon.e1c607b251791305fc7d5faa2a56e571.23",
+          "method": "<&OrderId as core::fmt::Debug>::fmt",
+          "node_method": 37873264,
+          "destination": 105066976
+        },
+        {
+          "offset": 271,
+          "type": 9,
+          "addend": -4,
+          "symbol": "_RNvMs6_NtNtCsgEmfK2I1SDS_4core3fmt8buildersNtB5_8DebugMap5entry",
+          "demangled": "<core::fmt::builders::DebugMap>::entry",
+          "destination": 105782976
+        },
+        {
+          "offset": 374,
+          "type": 4,
+          "addend": -4,
+          "symbol": "_RNvXsk_NtNtNtCslNYArtu3iFV_5alloc11collections5btree3mapINtB5_4IterNtCs7HOXfzJhEOJ_6mapfmt6ClientNtB15_7OrderIdENtNtNtNtCsgEmfK2I1SDS_4core4iter6traits8iterator8Iterator4nextB15_",
+          "demangled": "<alloc::collections::btree::map::Iter<Client, OrderId> as core::iter::traits::iterator::Iterator>::next",
+          "destination": 37257584
+        },
+        {
+          "offset": 467,
+          "type": 2,
+          "addend": -4,
+          "symbol": "anon.58baeeae7d5fe476157d296c9f08f803.56.llvm.5844774155465566772",
+          "literal": "}",
+          "destination": 4646988
+        },
+        {
+          "offset": 497,
+          "type": 2,
+          "addend": -4,
+          "symbol": "anon.58baeeae7d5fe476157d296c9f08f803.66.llvm.5844774155465566772",
+          "literal": "attempted to finish a map with a partial entry",
+          "destination": 4646991
+        },
+        {
+          "offset": 504,
+          "type": 2,
+          "addend": -4,
+          "symbol": "anon.58baeeae7d5fe476157d296c9f08f803.68.llvm.5844774155465566772",
+          "location": [
+            "/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/core/src/fmt/builders.rs",
+            1201,
+            13
+          ],
+          "destination": 104888368
+        },
+        {
+          "offset": 515,
+          "type": 9,
+          "addend": -4,
+          "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking9panic_fmt",
+          "demangled": "core::panicking::panic_fmt",
+          "destination": 105772728
+        }
+      ],
+      "comparison": {
+        "bytes": 519,
+        "raw_equal_bytes": 483,
+        "relocation_bytes": 36,
+        "non_relocation_bytes": 483,
+        "equal_non_relocation_bytes": 483,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          30,
+          31,
+          32,
+          33,
+          244,
+          245,
+          246,
+          247,
+          251,
+          252,
+          253,
+          254,
+          271,
+          272,
+          273,
+          274,
+          374,
+          375,
+          376,
+          377,
+          467,
+          468,
+          469,
+          470,
+          497,
+          498,
+          499,
+          500,
+          504,
+          505,
+          506,
+          507,
+          515,
+          516,
+          517,
+          518
+        ],
+        "non_relocation_difference_offsets": []
+      }
+    },
+    {
+      "start": 48456144,
+      "end": 48456663,
+      "frame": {
+        "fde": 14256968,
+        "cie": 13266648,
+        "start": 48456144,
+        "end": 48456663,
+        "lsda": null
+      },
+      "xref_va": 48311466,
+      "xref": "488d051f350200",
+      "symbol": "_RNvXs_Cs7HOXfzJhEOJ_6mapfmtINtB4_1MNtB4_9ValidatorIBq_Bx_NtB4_5RoundEENtNtCsgEmfK2I1SDS_4core3fmt5Debug3fmtB4_",
+      "name": "<M<Validator, M<Validator, Round>> as core::fmt::Debug>::fmt",
+      "source_offset": 3114,
+      "source_body_sha256": "f1fd7a1fb4148a6b0af4a80c31eeb584d14989daaef878f44b44a0863afe3cb3",
+      "target_body_sha256": "e1950dd4d9efaaec64012338ae281961dfb564f393ee777dc7dffbea70d7a6e6",
+      "relocations": [
+        {
+          "offset": 30,
+          "type": 2,
+          "addend": -4,
+          "symbol": "anon.58baeeae7d5fe476157d296c9f08f803.150.llvm.5844774155465566772",
+          "literal": "{",
+          "destination": 4647643
+        },
+        {
+          "offset": 247,
+          "type": 2,
+          "addend": -4,
+          "symbol": ".data.rel.ro..Lanon.e1c607b251791305fc7d5faa2a56e571.29",
+          "method": "<&Validator as core::fmt::Debug>::fmt",
+          "node_method": 43173472,
+          "destination": 105066848
+        },
+        {
+          "offset": 254,
+          "type": 2,
+          "addend": -4,
+          "symbol": ".data.rel.ro..Lanon.e1c607b251791305fc7d5faa2a56e571.30",
+          "method": "<&M<Validator, Round> as core::fmt::Debug>::fmt",
+          "node_method": 47483120,
+          "destination": 105066912
+        },
+        {
+          "offset": 274,
+          "type": 9,
+          "addend": -4,
+          "symbol": "_RNvMs6_NtNtCsgEmfK2I1SDS_4core3fmt8buildersNtB5_8DebugMap5entry",
+          "demangled": "<core::fmt::builders::DebugMap>::entry",
+          "destination": 105782976
+        },
+        {
+          "offset": 374,
+          "type": 4,
+          "addend": -4,
+          "symbol": "_RNvXsk_NtNtNtCslNYArtu3iFV_5alloc11collections5btree3mapINtB5_4IterNtCs7HOXfzJhEOJ_6mapfmt9ValidatorINtB15_1MB13_NtB15_5RoundEENtNtNtNtCsgEmfK2I1SDS_4core4iter6traits8iterator8Iterator4nextB15_",
+          "demangled": "<alloc::collections::btree::map::Iter<Validator, M<Validator, Round>> as core::iter::traits::iterator::Iterator>::next",
+          "destination": 37247776
+        },
+        {
+          "offset": 467,
+          "type": 2,
+          "addend": -4,
+          "symbol": "anon.58baeeae7d5fe476157d296c9f08f803.56.llvm.5844774155465566772",
+          "literal": "}",
+          "destination": 4646988
+        },
+        {
+          "offset": 497,
+          "type": 2,
+          "addend": -4,
+          "symbol": "anon.58baeeae7d5fe476157d296c9f08f803.66.llvm.5844774155465566772",
+          "literal": "attempted to finish a map with a partial entry",
+          "destination": 4646991
+        },
+        {
+          "offset": 504,
+          "type": 2,
+          "addend": -4,
+          "symbol": "anon.58baeeae7d5fe476157d296c9f08f803.68.llvm.5844774155465566772",
+          "location": [
+            "/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/core/src/fmt/builders.rs",
+            1201,
+            13
+          ],
+          "destination": 104888368
+        },
+        {
+          "offset": 515,
+          "type": 9,
+          "addend": -4,
+          "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking9panic_fmt",
+          "demangled": "core::panicking::panic_fmt",
+          "destination": 105772728
+        }
+      ],
+      "comparison": {
+        "bytes": 519,
+        "raw_equal_bytes": 483,
+        "relocation_bytes": 36,
+        "non_relocation_bytes": 483,
+        "equal_non_relocation_bytes": 483,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          30,
+          31,
+          32,
+          33,
+          247,
+          248,
+          249,
+          250,
+          254,
+          255,
+          256,
+          257,
+          274,
+          275,
+          276,
+          277,
+          374,
+          375,
+          376,
+          377,
+          467,
+          468,
+          469,
+          470,
+          497,
+          498,
+          499,
+          500,
+          504,
+          505,
+          506,
+          507,
+          515,
+          516,
+          517,
+          518
+        ],
+        "non_relocation_difference_offsets": []
+      }
+    },
+    {
+      "start": 48456672,
+      "end": 48457191,
+      "frame": {
+        "fde": 14257048,
+        "cie": 13266648,
+        "start": 48456672,
+        "end": 48457191,
+        "lsda": null
+      },
+      "xref_va": 37876032,
+      "xref": "488d059972a100",
+      "symbol": "_RNvXs_Cs7HOXfzJhEOJ_6mapfmtINtB4_1MNtB4_2IdNtB4_6OrderBENtNtCsgEmfK2I1SDS_4core3fmt5Debug3fmtB4_",
+      "name": "<M<Id, OrderB> as core::fmt::Debug>::fmt",
+      "source_offset": 3633,
+      "source_body_sha256": "e454ce6e89b6172a844d3b4cf8b53ccc870a63128ae18ca91305082bd7de11e2",
+      "target_body_sha256": "0f6ee6c891ab0aadd38557d76d7c10672ddd323587cdd793eb8a0dd0154cd9c8",
+      "relocations": [
+        {
+          "offset": 30,
+          "type": 2,
+          "addend": -4,
+          "symbol": "anon.58baeeae7d5fe476157d296c9f08f803.150.llvm.5844774155465566772",
+          "literal": "{",
+          "destination": 4647643
+        },
+        {
+          "offset": 244,
+          "type": 2,
+          "addend": -4,
+          "symbol": ".data.rel.ro..Lanon.e1c607b251791305fc7d5faa2a56e571.15",
+          "method": "<&Id as core::fmt::Debug>::fmt",
+          "node_method": 37874704,
+          "destination": 105066752
+        },
+        {
+          "offset": 251,
+          "type": 2,
+          "addend": -4,
+          "symbol": ".data.rel.ro..Lanon.e1c607b251791305fc7d5faa2a56e571.17",
+          "method": "<&OrderB as core::fmt::Debug>::fmt",
+          "node_method": 39760080,
+          "destination": 105066784
+        },
+        {
+          "offset": 271,
+          "type": 9,
+          "addend": -4,
+          "symbol": "_RNvMs6_NtNtCsgEmfK2I1SDS_4core3fmt8buildersNtB5_8DebugMap5entry",
+          "demangled": "<core::fmt::builders::DebugMap>::entry",
+          "destination": 105782976
+        },
+        {
+          "offset": 374,
+          "type": 4,
+          "addend": -4,
+          "symbol": "_RNvXsk_NtNtNtCslNYArtu3iFV_5alloc11collections5btree3mapINtB5_4IterNtCs7HOXfzJhEOJ_6mapfmt2IdNtB15_6OrderBENtNtNtNtCsgEmfK2I1SDS_4core4iter6traits8iterator8Iterator4nextB15_",
+          "demangled": "<alloc::collections::btree::map::Iter<Id, OrderB> as core::iter::traits::iterator::Iterator>::next",
+          "destination": 37257584
+        },
+        {
+          "offset": 467,
+          "type": 2,
+          "addend": -4,
+          "symbol": "anon.58baeeae7d5fe476157d296c9f08f803.56.llvm.5844774155465566772",
+          "literal": "}",
+          "destination": 4646988
+        },
+        {
+          "offset": 497,
+          "type": 2,
+          "addend": -4,
+          "symbol": "anon.58baeeae7d5fe476157d296c9f08f803.66.llvm.5844774155465566772",
+          "literal": "attempted to finish a map with a partial entry",
+          "destination": 4646991
+        },
+        {
+          "offset": 504,
+          "type": 2,
+          "addend": -4,
+          "symbol": "anon.58baeeae7d5fe476157d296c9f08f803.68.llvm.5844774155465566772",
+          "location": [
+            "/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/core/src/fmt/builders.rs",
+            1201,
+            13
+          ],
+          "destination": 104888368
+        },
+        {
+          "offset": 515,
+          "type": 9,
+          "addend": -4,
+          "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking9panic_fmt",
+          "demangled": "core::panicking::panic_fmt",
+          "destination": 105772728
+        }
+      ],
+      "comparison": {
+        "bytes": 519,
+        "raw_equal_bytes": 483,
+        "relocation_bytes": 36,
+        "non_relocation_bytes": 483,
+        "equal_non_relocation_bytes": 483,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          30,
+          31,
+          32,
+          33,
+          244,
+          245,
+          246,
+          247,
+          251,
+          252,
+          253,
+          254,
+          271,
+          272,
+          273,
+          274,
+          374,
+          375,
+          376,
+          377,
+          467,
+          468,
+          469,
+          470,
+          497,
+          498,
+          499,
+          500,
+          504,
+          505,
+          506,
+          507,
+          515,
+          516,
+          517,
+          518
+        ],
+        "non_relocation_difference_offsets": []
+      }
+    },
+    {
+      "start": 48457200,
+      "end": 48457719,
+      "frame": {
+        "fde": 14257128,
+        "cie": 13266648,
+        "start": 48457200,
+        "end": 48457719,
+        "lsda": null
+      },
+      "xref_va": 45381196,
+      "xref": "e89fef2e00",
+      "symbol": "_RNvXs_Cs7HOXfzJhEOJ_6mapfmtINtB4_1MNtB4_7OrderIdNtB4_6ClientENtNtCsgEmfK2I1SDS_4core3fmt5Debug3fmtB4_",
+      "name": "<M<OrderId, Client> as core::fmt::Debug>::fmt",
+      "source_offset": 4152,
+      "source_body_sha256": "e454ce6e89b6172a844d3b4cf8b53ccc870a63128ae18ca91305082bd7de11e2",
+      "target_body_sha256": "0da0c4361e5eb87315917fcbb3ff4166ab7989ea98c3c99d1b646c40afb90e73",
+      "relocations": [
+        {
+          "offset": 30,
+          "type": 2,
+          "addend": -4,
+          "symbol": "anon.58baeeae7d5fe476157d296c9f08f803.150.llvm.5844774155465566772",
+          "literal": "{",
+          "destination": 4647643
+        },
+        {
+          "offset": 244,
+          "type": 2,
+          "addend": -4,
+          "symbol": ".data.rel.ro..Lanon.e1c607b251791305fc7d5faa2a56e571.23",
+          "method": "<&OrderId as core::fmt::Debug>::fmt",
+          "node_method": 37873264,
+          "destination": 105066976
+        },
+        {
+          "offset": 251,
+          "type": 2,
+          "addend": -4,
+          "symbol": ".data.rel.ro..Lanon.e1c607b251791305fc7d5faa2a56e571.22",
+          "method": "<&Client as core::fmt::Debug>::fmt",
+          "node_method": 40502848,
+          "destination": 105066944
+        },
+        {
+          "offset": 271,
+          "type": 9,
+          "addend": -4,
+          "symbol": "_RNvMs6_NtNtCsgEmfK2I1SDS_4core3fmt8buildersNtB5_8DebugMap5entry",
+          "demangled": "<core::fmt::builders::DebugMap>::entry",
+          "destination": 105782976
+        },
+        {
+          "offset": 374,
+          "type": 4,
+          "addend": -4,
+          "symbol": "_RNvXsk_NtNtNtCslNYArtu3iFV_5alloc11collections5btree3mapINtB5_4IterNtCs7HOXfzJhEOJ_6mapfmt7OrderIdNtB15_6ClientENtNtNtNtCsgEmfK2I1SDS_4core4iter6traits8iterator8Iterator4nextB15_",
+          "demangled": "<alloc::collections::btree::map::Iter<OrderId, Client> as core::iter::traits::iterator::Iterator>::next",
+          "destination": 37257584
+        },
+        {
+          "offset": 467,
+          "type": 2,
+          "addend": -4,
+          "symbol": "anon.58baeeae7d5fe476157d296c9f08f803.56.llvm.5844774155465566772",
+          "literal": "}",
+          "destination": 4646988
+        },
+        {
+          "offset": 497,
+          "type": 2,
+          "addend": -4,
+          "symbol": "anon.58baeeae7d5fe476157d296c9f08f803.66.llvm.5844774155465566772",
+          "literal": "attempted to finish a map with a partial entry",
+          "destination": 4646991
+        },
+        {
+          "offset": 504,
+          "type": 2,
+          "addend": -4,
+          "symbol": "anon.58baeeae7d5fe476157d296c9f08f803.68.llvm.5844774155465566772",
+          "location": [
+            "/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/core/src/fmt/builders.rs",
+            1201,
+            13
+          ],
+          "destination": 104888368
+        },
+        {
+          "offset": 515,
+          "type": 9,
+          "addend": -4,
+          "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking9panic_fmt",
+          "demangled": "core::panicking::panic_fmt",
+          "destination": 105772728
+        }
+      ],
+      "comparison": {
+        "bytes": 519,
+        "raw_equal_bytes": 483,
+        "relocation_bytes": 36,
+        "non_relocation_bytes": 483,
+        "equal_non_relocation_bytes": 483,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          30,
+          31,
+          32,
+          33,
+          244,
+          245,
+          246,
+          247,
+          251,
+          252,
+          253,
+          254,
+          271,
+          272,
+          273,
+          274,
+          374,
+          375,
+          376,
+          377,
+          467,
+          468,
+          469,
+          470,
+          497,
+          498,
+          499,
+          500,
+          504,
+          505,
+          506,
+          507,
+          515,
+          516,
+          517,
+          518
+        ],
+        "non_relocation_difference_offsets": []
+      }
+    },
+    {
+      "start": 48458080,
+      "end": 48458599,
+      "frame": {
+        "fde": 14257252,
+        "cie": 13266648,
+        "start": 48458080,
+        "end": 48458599,
+        "lsda": null
+      },
+      "xref_va": 105053552,
+      "xref": "R_X86_64_RELATIVE",
+      "symbol": "_RNvXs_Cs7HOXfzJhEOJ_6mapfmtINtB4_1MNtB4_8PriorityNtB4_2IdENtNtCsgEmfK2I1SDS_4core3fmt5Debug3fmtB4_",
+      "name": "<M<Priority, Id> as core::fmt::Debug>::fmt",
+      "source_offset": 4671,
+      "source_body_sha256": "7de767cff554d16f9e63c5bb4d786031601d9068a2472bb30f3ef5e24681b4fb",
+      "target_body_sha256": "841c0265be3025bde6fef8545baa58747c42098effa94fd5d9958814569b1eee",
+      "relocations": [
+        {
+          "offset": 30,
+          "type": 2,
+          "addend": -4,
+          "symbol": "anon.58baeeae7d5fe476157d296c9f08f803.150.llvm.5844774155465566772",
+          "literal": "{",
+          "destination": 4647643
+        },
+        {
+          "offset": 250,
+          "type": 2,
+          "addend": -4,
+          "symbol": ".data.rel.ro..Lanon.e1c607b251791305fc7d5faa2a56e571.28",
+          "method": "<&Priority as core::fmt::Debug>::fmt",
+          "node_method": 37879616,
+          "destination": 105066816
+        },
+        {
+          "offset": 257,
+          "type": 2,
+          "addend": -4,
+          "symbol": ".data.rel.ro..Lanon.e1c607b251791305fc7d5faa2a56e571.15",
+          "method": "<&Id as core::fmt::Debug>::fmt",
+          "node_method": 37874704,
+          "destination": 105066752
+        },
+        {
+          "offset": 277,
+          "type": 9,
+          "addend": -4,
+          "symbol": "_RNvMs6_NtNtCsgEmfK2I1SDS_4core3fmt8buildersNtB5_8DebugMap5entry",
+          "demangled": "<core::fmt::builders::DebugMap>::entry",
+          "destination": 105782976
+        },
+        {
+          "offset": 374,
+          "type": 4,
+          "addend": -4,
+          "symbol": "_RNvXsk_NtNtNtCslNYArtu3iFV_5alloc11collections5btree3mapINtB5_4IterNtCs7HOXfzJhEOJ_6mapfmt8PriorityNtB15_2IdENtNtNtNtCsgEmfK2I1SDS_4core4iter6traits8iterator8Iterator4nextB15_",
+          "demangled": "<alloc::collections::btree::map::Iter<Priority, Id> as core::iter::traits::iterator::Iterator>::next",
+          "destination": 37293584
+        },
+        {
+          "offset": 467,
+          "type": 2,
+          "addend": -4,
+          "symbol": "anon.58baeeae7d5fe476157d296c9f08f803.56.llvm.5844774155465566772",
+          "literal": "}",
+          "destination": 4646988
+        },
+        {
+          "offset": 497,
+          "type": 2,
+          "addend": -4,
+          "symbol": "anon.58baeeae7d5fe476157d296c9f08f803.66.llvm.5844774155465566772",
+          "literal": "attempted to finish a map with a partial entry",
+          "destination": 4646991
+        },
+        {
+          "offset": 504,
+          "type": 2,
+          "addend": -4,
+          "symbol": "anon.58baeeae7d5fe476157d296c9f08f803.68.llvm.5844774155465566772",
+          "location": [
+            "/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/core/src/fmt/builders.rs",
+            1201,
+            13
+          ],
+          "destination": 104888368
+        },
+        {
+          "offset": 515,
+          "type": 9,
+          "addend": -4,
+          "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking9panic_fmt",
+          "demangled": "core::panicking::panic_fmt",
+          "destination": 105772728
+        }
+      ],
+      "comparison": {
+        "bytes": 519,
+        "raw_equal_bytes": 483,
+        "relocation_bytes": 36,
+        "non_relocation_bytes": 483,
+        "equal_non_relocation_bytes": 483,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          30,
+          31,
+          32,
+          33,
+          250,
+          251,
+          252,
+          253,
+          257,
+          258,
+          259,
+          260,
+          277,
+          278,
+          279,
+          280,
+          374,
+          375,
+          376,
+          377,
+          467,
+          468,
+          469,
+          470,
+          497,
+          498,
+          499,
+          500,
+          504,
+          505,
+          506,
+          507,
+          515,
+          516,
+          517,
+          518
+        ],
+        "non_relocation_difference_offsets": []
+      }
+    },
+    {
+      "start": 48458608,
+      "end": 48459127,
+      "frame": {
+        "fde": 14257332,
+        "cie": 13266648,
+        "start": 48458608,
+        "end": 48459127,
+        "lsda": null
+      },
+      "xref_va": 44618880,
+      "xref": "e8eb963a00",
+      "symbol": "_RNvXs_Cs7HOXfzJhEOJ_6mapfmtINtB4_1MNtB4_7OrderIdNtB4_8OrderKeyENtNtCsgEmfK2I1SDS_4core3fmt5Debug3fmtB4_",
+      "name": "<M<OrderId, OrderKey> as core::fmt::Debug>::fmt",
+      "source_offset": 5190,
+      "source_body_sha256": "e454ce6e89b6172a844d3b4cf8b53ccc870a63128ae18ca91305082bd7de11e2",
+      "target_body_sha256": "899e88b797970dd202e4bacf44e2c24599820b0883f2c5213cd53c33399f1ff2",
+      "relocations": [
+        {
+          "offset": 30,
+          "type": 2,
+          "addend": -4,
+          "symbol": "anon.58baeeae7d5fe476157d296c9f08f803.150.llvm.5844774155465566772",
+          "literal": "{",
+          "destination": 4647643
+        },
+        {
+          "offset": 244,
+          "type": 2,
+          "addend": -4,
+          "symbol": ".data.rel.ro..Lanon.e1c607b251791305fc7d5faa2a56e571.23",
+          "method": "<&OrderId as core::fmt::Debug>::fmt",
+          "node_method": 37873264,
+          "destination": 105066976
+        },
+        {
+          "offset": 251,
+          "type": 2,
+          "addend": -4,
+          "symbol": ".data.rel.ro..Lanon.e1c607b251791305fc7d5faa2a56e571.27",
+          "method": "<&OrderKey as core::fmt::Debug>::fmt",
+          "node_method": 37878240,
+          "destination": 105067456
+        },
+        {
+          "offset": 271,
+          "type": 9,
+          "addend": -4,
+          "symbol": "_RNvMs6_NtNtCsgEmfK2I1SDS_4core3fmt8buildersNtB5_8DebugMap5entry",
+          "demangled": "<core::fmt::builders::DebugMap>::entry",
+          "destination": 105782976
+        },
+        {
+          "offset": 374,
+          "type": 4,
+          "addend": -4,
+          "symbol": "_RNvXsk_NtNtNtCslNYArtu3iFV_5alloc11collections5btree3mapINtB5_4IterNtCs7HOXfzJhEOJ_6mapfmt7OrderIdNtB15_8OrderKeyENtNtNtNtCsgEmfK2I1SDS_4core4iter6traits8iterator8Iterator4nextB15_",
+          "demangled": "<alloc::collections::btree::map::Iter<OrderId, OrderKey> as core::iter::traits::iterator::Iterator>::next",
+          "destination": 37257584
+        },
+        {
+          "offset": 467,
+          "type": 2,
+          "addend": -4,
+          "symbol": "anon.58baeeae7d5fe476157d296c9f08f803.56.llvm.5844774155465566772",
+          "literal": "}",
+          "destination": 4646988
+        },
+        {
+          "offset": 497,
+          "type": 2,
+          "addend": -4,
+          "symbol": "anon.58baeeae7d5fe476157d296c9f08f803.66.llvm.5844774155465566772",
+          "literal": "attempted to finish a map with a partial entry",
+          "destination": 4646991
+        },
+        {
+          "offset": 504,
+          "type": 2,
+          "addend": -4,
+          "symbol": "anon.58baeeae7d5fe476157d296c9f08f803.68.llvm.5844774155465566772",
+          "location": [
+            "/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/core/src/fmt/builders.rs",
+            1201,
+            13
+          ],
+          "destination": 104888368
+        },
+        {
+          "offset": 515,
+          "type": 9,
+          "addend": -4,
+          "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking9panic_fmt",
+          "demangled": "core::panicking::panic_fmt",
+          "destination": 105772728
+        }
+      ],
+      "comparison": {
+        "bytes": 519,
+        "raw_equal_bytes": 483,
+        "relocation_bytes": 36,
+        "non_relocation_bytes": 483,
+        "equal_non_relocation_bytes": 483,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          30,
+          31,
+          32,
+          33,
+          244,
+          245,
+          246,
+          247,
+          251,
+          252,
+          253,
+          254,
+          271,
+          272,
+          273,
+          274,
+          374,
+          375,
+          376,
+          377,
+          467,
+          468,
+          469,
+          470,
+          497,
+          498,
+          499,
+          500,
+          504,
+          505,
+          506,
+          507,
+          515,
+          516,
+          517,
+          518
+        ],
+        "non_relocation_difference_offsets": []
+      }
+    },
+    {
+      "start": 48459136,
+      "end": 48459655,
+      "frame": {
+        "fde": 14257412,
+        "cie": 13266648,
+        "start": 48459136,
+        "end": 48459655,
+        "lsda": null
+      },
+      "xref_va": 44619395,
+      "xref": "e8f8963a00",
+      "symbol": "_RNvXs_Cs7HOXfzJhEOJ_6mapfmtINtB4_1MNtB4_4UserNtB4_7TrackerENtNtCsgEmfK2I1SDS_4core3fmt5Debug3fmtB4_",
+      "name": "<M<User, Tracker> as core::fmt::Debug>::fmt",
+      "source_offset": 5709,
+      "source_body_sha256": "e454ce6e89b6172a844d3b4cf8b53ccc870a63128ae18ca91305082bd7de11e2",
+      "target_body_sha256": "3b135cacc332647fe63894aa6ad0b5413ac6fa2f0c4282ab3e3b3f895c03f7b1",
+      "relocations": [
+        {
+          "offset": 30,
+          "type": 2,
+          "addend": -4,
+          "symbol": "anon.58baeeae7d5fe476157d296c9f08f803.150.llvm.5844774155465566772",
+          "literal": "{",
+          "destination": 4647643
+        },
+        {
+          "offset": 244,
+          "type": 2,
+          "addend": -4,
+          "symbol": ".data.rel.ro..Lanon.e1c607b251791305fc7d5faa2a56e571.20",
+          "method": "<&User as core::fmt::Debug>::fmt",
+          "node_method": 38434784,
+          "destination": 105067104
+        },
+        {
+          "offset": 251,
+          "type": 2,
+          "addend": -4,
+          "symbol": ".data.rel.ro..Lanon.e1c607b251791305fc7d5faa2a56e571.21",
+          "method": "<&Tracker as core::fmt::Debug>::fmt",
+          "node_method": 41362880,
+          "destination": 105067136
+        },
+        {
+          "offset": 271,
+          "type": 9,
+          "addend": -4,
+          "symbol": "_RNvMs6_NtNtCsgEmfK2I1SDS_4core3fmt8buildersNtB5_8DebugMap5entry",
+          "demangled": "<core::fmt::builders::DebugMap>::entry",
+          "destination": 105782976
+        },
+        {
+          "offset": 374,
+          "type": 4,
+          "addend": -4,
+          "symbol": "_RNvXsk_NtNtNtCslNYArtu3iFV_5alloc11collections5btree3mapINtB5_4IterNtCs7HOXfzJhEOJ_6mapfmt4UserNtB15_7TrackerENtNtNtNtCsgEmfK2I1SDS_4core4iter6traits8iterator8Iterator4nextB15_",
+          "demangled": "<alloc::collections::btree::map::Iter<User, Tracker> as core::iter::traits::iterator::Iterator>::next",
+          "destination": 37257584
+        },
+        {
+          "offset": 467,
+          "type": 2,
+          "addend": -4,
+          "symbol": "anon.58baeeae7d5fe476157d296c9f08f803.56.llvm.5844774155465566772",
+          "literal": "}",
+          "destination": 4646988
+        },
+        {
+          "offset": 497,
+          "type": 2,
+          "addend": -4,
+          "symbol": "anon.58baeeae7d5fe476157d296c9f08f803.66.llvm.5844774155465566772",
+          "literal": "attempted to finish a map with a partial entry",
+          "destination": 4646991
+        },
+        {
+          "offset": 504,
+          "type": 2,
+          "addend": -4,
+          "symbol": "anon.58baeeae7d5fe476157d296c9f08f803.68.llvm.5844774155465566772",
+          "location": [
+            "/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/core/src/fmt/builders.rs",
+            1201,
+            13
+          ],
+          "destination": 104888368
+        },
+        {
+          "offset": 515,
+          "type": 9,
+          "addend": -4,
+          "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking9panic_fmt",
+          "demangled": "core::panicking::panic_fmt",
+          "destination": 105772728
+        }
+      ],
+      "comparison": {
+        "bytes": 519,
+        "raw_equal_bytes": 483,
+        "relocation_bytes": 36,
+        "non_relocation_bytes": 483,
+        "equal_non_relocation_bytes": 483,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          30,
+          31,
+          32,
+          33,
+          244,
+          245,
+          246,
+          247,
+          251,
+          252,
+          253,
+          254,
+          271,
+          272,
+          273,
+          274,
+          374,
+          375,
+          376,
+          377,
+          467,
+          468,
+          469,
+          470,
+          497,
+          498,
+          499,
+          500,
+          504,
+          505,
+          506,
+          507,
+          515,
+          516,
+          517,
+          518
+        ],
+        "non_relocation_difference_offsets": []
+      }
+    }
+  ],
+  "totals": {
+    "bytes": 6228,
+    "raw_equal_bytes": 5796,
+    "relocation_bytes": 432,
+    "non_relocation_bytes": 5796,
+    "equal_non_relocation_bytes": 5796,
+    "windows": 12,
+    "raw_equal_windows": 0,
+    "relocation_qualified_windows": 12
+  }
+}
