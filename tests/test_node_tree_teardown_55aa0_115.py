@@ -201,3 +201,27 @@ def test_revisited_nodes_and_extra_slots_refused():
         pass
     else:
         raise AssertionError("non-callable emit did not raise")
+
+
+def test_very_deep_down_chain_does_not_recurse():
+    # A 5000-deep +0x18 chain exceeds Python's default recursion
+    # limit; teardown must walk it iteratively and still emit the
+    # deepest node first, with no events if the deep leaf is bad.
+    nodes = [Node(payload=str(i)) for i in range(5000)]
+    for upper, lower in zip(nodes, nodes[1:]):
+        upper.down = lower
+    events = _run(nodes[0])
+    assert [e[1] for e in events if e[0] == "release"] == \
+        [str(i) for i in reversed(range(5000))]
+    assert [e[1] for e in events if e[0] == "free"] == \
+        list(reversed(nodes))
+    assert len(events) == 10000
+    nodes[-1].payload = True
+    bad_events = []
+    try:
+        destroy(nodes[0], bad_events.append)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("deep bool payload did not raise")
+    assert bad_events == []
