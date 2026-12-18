@@ -34,7 +34,7 @@ Full-scope acceptance reviewed on **2026-12-17**.
 
 Accepted full-scope gates: **70/92**.
 
-**381 active Rust implementation areas · 380 top-level Cargo manifests · 10938 #115 research work items.**
+**381 active Rust implementation areas · 380 top-level Cargo manifests · 10939 #115 research work items.**
 
 These inventory counts describe available work, not completed components.
 
@@ -48,18 +48,18 @@ These inventory counts describe available work, not completed components.
 | Components fully built | 23/23 | 100.00% |
 | Components with full behavioral validation | 23/23 | 100.00% |
 | Components with full code/data identity | 1/23 | 4.35% |
-| Target .text bytes compared | 65,413,173/83,719,936 | 78.13333% |
-| Target .text bytes raw-equal | 62,716,226/83,719,936 | 74.91194% |
-| Target .text bytes relocation-qualified | 65,321,345/83,719,936 | 78.02364% |
+| Target .text bytes compared | 65,413,851/83,719,936 | 78.13414% |
+| Target .text bytes raw-equal | 62,716,827/83,719,936 | 74.91266% |
+| Target .text bytes relocation-qualified | 65,322,023/83,719,936 | 78.02445% |
 | Non-.text file-backed bytes compared | 1,896/22,176,096 | 0.00855% |
 | Non-.text file-backed bytes raw-equal | 1,896/22,176,096 | 0.00855% |
-| Whole-ELF bytes compared | 65,415,069/105,896,032 | 61.77292% |
-| Whole-ELF bytes raw-equal | 62,718,122/105,896,032 | 59.22613% |
+| Whole-ELF bytes compared | 65,415,747/105,896,032 | 61.77356% |
+| Whole-ELF bytes raw-equal | 62,718,723/105,896,032 | 59.22670% |
 | First-party .text bytes compared | 18,051,290/83,719,936 | 21.56152% |
-| Indexed unwind starts with a comparison window at the same address | 123,701/135,313 | 91.41842% |
+| Indexed unwind starts with a comparison window at the same address | 123,704/135,313 | 91.42063% |
 | Component work areas with registered Rust paths | 23/23 | 100.00% |
 | Active `src/` Rust areas registered in `components.json` | 378/381 | 99.21% |
-| Research work items with top-level `MANIFEST.sha256`/`manifest.sha256` | 10,809/10,938 | 98.82% |
+| Research work items with top-level `MANIFEST.sha256`/`manifest.sha256` | 10,810/10,939 | 98.82% |
 | Tracked research questions with reviewed evidence | 4/5 | 80.00% |
 
 Gate percentages require acceptance of the full component scope.
@@ -81,8 +81,8 @@ reconstruction. Published artifacts and bitcode alone do not prove a source buil
 | --- | --- | ---: | ---: | ---: |
 | node115 | compiler-builtins | 3,003/3,003 (100.00%) | 18/18 (100.00%) | 18/18 (100.00%) |
 | node115 | native-libraries | 7,132,888/7,132,888 (100.00%) | 12,353/12,353 (100.00%) | 12,353/12,353 (100.00%) |
-| node115 | rust-alloc | 6,334,051/6,468,162 (97.93%) | 5,581/9,934 (56.18%) | 9,928/9,934 (99.94%) |
-| node115 | rust-core | 6,838,280/7,027,128 (97.31%) | 9,814/19,367 (50.67%) | 19,356/19,367 (99.94%) |
+| node115 | rust-alloc | 6,334,202/6,468,342 (97.93%) | 5,581/9,935 (56.18%) | 9,929/9,935 (99.94%) |
+| node115 | rust-core | 6,838,730/7,027,626 (97.31%) | 9,814/19,369 (50.67%) | 19,358/19,369 (99.94%) |
 | node115 | rust-std | 504,812/524,692 (96.21%) | 610/1,273 (47.92%) | 1,270/1,273 (99.76%) |
 | node115 | socket2 | 454/454 (100.00%) | 2/2 (100.00%) | 2/2 (100.00%) |
 | node115 | vendored-crates | 24,911,842/26,203,138 (95.07%) | 36,546/59,016 (61.93%) | 58,877/59,016 (99.76%) |
@@ -129,11 +129,11 @@ Both complete source and target extents are authenticated. These candidates have
 
 ## Full target coverage
 
-Compared .text: 65,413,173/83,719,936 bytes (78.13333%). Raw-equal positions: 62,716,226/83,719,936 (74.91194%). Whole ELF reproduced: no.
+Compared .text: 65,413,851/83,719,936 bytes (78.13414%). Raw-equal positions: 62,716,827/83,719,936 (74.91266%). Whole ELF reproduced: no.
 
 Compared non-.text file-backed data: 1,896/22,176,096 bytes (0.00855%). Raw-equal positions: 1,896/22,176,096 (0.00855%).
 
-Of 135,313 node #115 unwind-index entries, 123,701 start at the address of a compared code window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 19 compared code windows that start elsewhere; their 63,607 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
+Of 135,313 node #115 unwind-index entries, 123,704 start at the address of a compared code window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 19 compared code windows that start elsewhere; their 63,607 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
 | Whole ELF bytes | .text bytes | Other executable bytes | Allocated data/metadata bytes | Zero-fill bytes |
 | ---: | ---: | ---: | ---: | ---: |
@@ -22980,6 +22980,7 @@ Of 135,313 node #115 unwind-index entries, 123,701 start at the address of a com
 | [IntoIter::try_fold registering children with Yes and No labels](../research/work-items/RE-010-i3919-exchange-child-register/census.json) | `0x2706850..0x2706b57` | Rust 1.95.0 alloc iterator with independent registration closure | 727/775 (93.81%) |
 | [Extend outcome records from a mapped singleton array](../research/work-items/RE-010-i3919-exchange-event-append/census.json) | `0x241b120..0x241b1d2` | Rust 1.95.0 iterator probe with independent outcome event layout | 158/178 (88.76%) |
 | [BTreeMap::clone_subtree for LiquidateAction address to asset set (layout model)](../research/work-items/RE-005-i3912-liquidate-tree-clone/census.json) | `0x5227830..0x5227daa` | Rust 1.95.0 sysroot monomorphization | 1,262/1,402 (90.01%) |
+| [alloc::vec::Vec<Row>::drop 112-byte rows with paired trees](../research/work-items/RE-001-node115-recursive-row-drops/census.json) | `0x2329980..0x2329a34` | Rust standard library drop glue over layout representatives | 151/180 (83.89%) |
 | [alloc (rustc-1.95.0-sysroot) <btree_map::IntoIter<K,V> as Drop>::drop for a probe row layout [stand-in types; owner unknown] (0x393bc90)](../research/work-items/RE-002-node115-alloc-ring-row-units/records.json) | `0x393bc90..0x393bd0a` | sysroot-crate rebuild | 98/122 (80.33%) |
 | [alloc (rustc-1.95.0-sysroot) <vec::IntoIter<(K,V)> as Drop>::drop for a probe row layout [stand-in types; owner unknown] (0x3d61f60)](../research/work-items/RE-002-node115-alloc-ring-row-units/records.json) | `0x3d61f60..0x3d61fe4` | sysroot-crate rebuild | 124/132 (93.94%) |
 | [alloc (rustc-1.95.0-sysroot) <Vec<T> as Drop>::drop (element loop) for a probe element layout [stand-in types; owner unknown] (0x3da7670)](../research/work-items/RE-002-node115-alloc-ring-row-units/records.json) | `0x3da7670..0x3da76e7` | sysroot-crate rebuild | 103/119 (86.55%) |
@@ -36186,6 +36187,8 @@ Of 135,313 node #115 unwind-index entries, 123,701 start at the address of a com
 | [core::ptr::drop_in_place::<cleanup::Folder> (representative layout, 0x38f2d80)](../research/work-items/RE-001-core-adapters-38ed080/census.json) | `0x38f2d80..0x38f2d9b` | Rust 1.95.0 core, layout models and vendored ruint 1.21.1 | 23/27 (85.19%) |
 | [core::ptr::drop_in_place::<star::Star> (representative layout, 0x38faba0)](../research/work-items/RE-001-core-adapters-38ed080/census.json) | `0x38faba0..0x38fac77` | Rust 1.95.0 core, layout models and vendored ruint 1.21.1 | 199/215 (92.56%) |
 | [<&&ruint::Uint<256: usize, 4: usize> as core::fmt::Debug>::fmt (representative layout, 0x3c4c810)](../research/work-items/RE-001-core-adapters-38ed080/census.json) | `0x3c4c810..0x3c4c81b` | Rust 1.95.0 core, layout models and vendored ruint 1.21.1 | 8/11 (72.73%) |
+| [core::ptr::drop_in_place<Vec<Entry>> recursive 48-byte entries](../research/work-items/RE-001-node115-recursive-row-drops/census.json) | `0x141aa00..0x141aaf1` | Rust standard library drop glue over layout representatives | 217/241 (90.04%) |
+| [core::ptr::drop_in_place<Outer> tagged recursive vector](../research/work-items/RE-001-node115-recursive-row-drops/census.json) | `0x141bf00..0x141c001` | Rust standard library drop glue over layout representatives | 233/257 (90.66%) |
 | [std::sys::backtrace::__rust_end_short_backtrace for rust_oom](../research/work-items/RE-001-node115-reserve-growth/comparison.json) | `0x5c78370..0x5c78379` | Placed Rust allocation failure dispatch | 9/9 (100.00%) |
 | [std::__rust_alloc_error_handler](../research/work-items/RE-001-node115-reserve-growth/comparison.json) | `0x5c827a0..0x5c827b3` | Placed Rust allocation failure dispatch | 19/19 (100.00%) |
 | [std::process::abort](../research/work-items/RE-001-node115-reserve-growth/comparison.json) | `0x5c9b050..0x5c9b059` | Placed Rust allocation failure dispatch | 9/9 (100.00%) |
