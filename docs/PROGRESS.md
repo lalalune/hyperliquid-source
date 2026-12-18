@@ -18,7 +18,7 @@ Full-scope acceptance reviewed on **2026-12-17**.
 | [Action wire and signing](COMPONENTS.md#action-wire) | 3/4 | 75% | 3,898,059 | 4,021 |
 | [Action dispatch and handlers](COMPONENTS.md#action-dispatch) | 3/4 | 75% | 654,701 | 649 |
 | [Exchange orchestration](COMPONENTS.md#exchange) | 3/4 | 75% | 963,365 | 742 |
-| [Order books and matching](COMPONENTS.md#orderbook) | 3/4 | 75% | 1,288,714 | 1,182 |
+| [Order books and matching](COMPONENTS.md#orderbook) | 3/4 | 75% | 1,289,131 | 1,183 |
 | [Clearinghouses and risk](COMPONENTS.md#risk) | 3/4 | 75% | 503,428 | 870 |
 | [Assets and fixed-point quantities](COMPONENTS.md#assets) | 3/4 | 75% | 642,265 | 742 |
 | [Fees and volume](COMPONENTS.md#fees) | 3/4 | 75% | 374,244 | 390 |
@@ -34,7 +34,7 @@ Full-scope acceptance reviewed on **2026-12-17**.
 
 Accepted full-scope gates: **70/92**.
 
-**381 active Rust implementation areas · 380 top-level Cargo manifests · 11877 #115 research work items.**
+**381 active Rust implementation areas · 380 top-level Cargo manifests · 11879 #115 research work items.**
 
 These inventory counts describe available work, not completed components.
 
@@ -48,18 +48,18 @@ These inventory counts describe available work, not completed components.
 | Components fully built | 23/23 | 100.00% |
 | Components with full behavioral validation | 23/23 | 100.00% |
 | Components with full code/data identity | 1/23 | 4.35% |
-| Target .text bytes compared | 67,013,707/83,719,936 | 80.04510% |
-| Target .text bytes raw-equal | 64,255,408/83,719,936 | 76.75043% |
-| Target .text bytes relocation-qualified | 66,931,409/83,719,936 | 79.94680% |
+| Target .text bytes compared | 67,014,124/83,719,936 | 80.04560% |
+| Target .text bytes raw-equal | 64,255,969/83,719,936 | 76.75110% |
+| Target .text bytes relocation-qualified | 66,931,826/83,719,936 | 79.94730% |
 | Non-.text file-backed bytes compared | 6,441,669/22,176,096 | 29.04780% |
 | Non-.text file-backed bytes raw-equal | 6,441,669/22,176,096 | 29.04780% |
-| Whole-ELF bytes compared | 73,455,376/105,896,032 | 69.36556% |
-| Whole-ELF bytes raw-equal | 70,697,077/105,896,032 | 66.76084% |
-| First-party .text bytes compared | 18,803,732/83,719,936 | 22.46028% |
-| Indexed unwind starts with a comparison window at the same address | 125,451/135,313 | 92.71171% |
+| Whole-ELF bytes compared | 73,455,793/105,896,032 | 69.36595% |
+| Whole-ELF bytes raw-equal | 70,697,638/105,896,032 | 66.76137% |
+| First-party .text bytes compared | 18,804,149/83,719,936 | 22.46078% |
+| Indexed unwind starts with a comparison window at the same address | 125,452/135,313 | 92.71245% |
 | Component work areas with registered Rust paths | 23/23 | 100.00% |
 | Active `src/` Rust areas registered in `components.json` | 378/381 | 99.21% |
-| Research work items with top-level `MANIFEST.sha256`/`manifest.sha256` | 11,748/11,877 | 98.91% |
+| Research work items with top-level `MANIFEST.sha256`/`manifest.sha256` | 11,750/11,879 | 98.91% |
 | Tracked research questions with reviewed evidence | 4/5 | 80.00% |
 
 Gate percentages require acceptance of the full component scope.
@@ -149,11 +149,11 @@ Both complete source and target extents are authenticated. These candidates have
 
 ## Full target coverage
 
-Compared .text: 67,013,707/83,719,936 bytes (80.04510%). Raw-equal positions: 64,255,408/83,719,936 (76.75043%). Whole ELF reproduced: no.
+Compared .text: 67,014,124/83,719,936 bytes (80.04560%). Raw-equal positions: 64,255,969/83,719,936 (76.75110%). Whole ELF reproduced: no.
 
 Compared non-.text file-backed data: 6,441,669/22,176,096 bytes (29.04780%). Raw-equal positions: 6,441,669/22,176,096 (29.04780%).
 
-Of 135,313 node #115 unwind-index entries, 125,451 start at the address of a compared code window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 19 compared code windows that start elsewhere; their 63,607 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
+Of 135,313 node #115 unwind-index entries, 125,452 start at the address of a compared code window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 19 compared code windows that start elsewhere; their 63,607 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
 | Whole ELF bytes | .text bytes | Other executable bytes | Allocated data/metadata bytes | Zero-fill bytes |
 | ---: | ---: | ---: | ---: | ---: |
@@ -112818,17 +112818,17 @@ Of 135,313 node #115 unwind-index entries, 125,451 start at the address of a com
 | [m_2742440::visit (RE-006 order-book reconstruction; lead serde_visit_meta_description_keywords_cgu3)](../research/work-items/RE-006-node115-orderbook-fde-wave1/README.md) | `0x2742440..0x274252c` | first-party rebuild | 224/236 (94.92%) |
 | [m_2868b80::visit (RE-006 order-book reconstruction; lead TwapWire_serde_visit_cgu2)](../research/work-items/RE-006-twap-content-2037380/windows.json) | `0x2868b80..0x2868c77` | first-party rebuild | 247/247 (100.00%) |
 | [m_2868c80::visit (RE-006 order-book reconstruction; lead TwapWire_serde_visit_cgu3)](../research/work-items/RE-006-twap-content-2037380/windows.json) | `0x2868c80..0x2868d77` | first-party rebuild | 247/247 (100.00%) |
-| [m_28694e0::visit (RE-006 order-book reconstruction; lead OrderWire_serde_visit_cgu2)](../research/work-items/RE-006-node115-orderbook-fde-wave1/README.md) | `0x28694e0..0x28695f6` | first-party rebuild | 270/278 (97.12%) |
-| [m_2869600::visit (RE-006 order-book reconstruction; lead OrderWire_serde_visit_cgu3)](../research/work-items/RE-006-node115-orderbook-fde-wave1/README.md) | `0x2869600..0x2869716` | first-party rebuild | 270/278 (97.12%) |
+| [m_28694e0::visit (RE-006 order-book reconstruction; lead OrderWire_serde_visit_cgu2)](../research/work-items/RE-006-order-links-2893d90/windows.json) | `0x28694e0..0x28695f6` | first-party rebuild | 278/278 (100.00%) |
+| [m_2869600::visit (RE-006 order-book reconstruction; lead OrderWire_serde_visit_cgu3)](../research/work-items/RE-006-order-links-2893d90/windows.json) | `0x2869600..0x2869716` | first-party rebuild | 278/278 (100.00%) |
 | [m_2d14cc0::visit (RE-006 order-book reconstruction; lead serde_visit_ntls_szs_position_px_leverage_cgu3)](../research/work-items/RE-006-node115-orderbook-fde-wave1/README.md) | `0x2d14cc0..0x2d14d73` | first-party rebuild | 171/179 (95.53%) |
 | [m_3bcfc50::visit (RE-006 order-book reconstruction; lead serde_visit_meta_description_keywords_cgu4)](../research/work-items/RE-006-node115-orderbook-fde-wave1/README.md) | `0x3bcfc50..0x3bcfd3c` | first-party rebuild | 224/236 (94.92%) |
 | [m_3bcfe30::visit (RE-006 order-book reconstruction; lead TwapWire_serde_visit_cgu4)](../research/work-items/RE-006-twap-content-2037380/windows.json) | `0x3bcfe30..0x3bcff27` | first-party rebuild | 247/247 (100.00%) |
 | [m_3bcff30::visit (RE-006 order-book reconstruction; lead TwapWire_serde_visit_cgu5)](../research/work-items/RE-006-twap-content-2037380/windows.json) | `0x3bcff30..0x3bd0027` | first-party rebuild | 247/247 (100.00%) |
-| [m_3bd0ff0::visit (RE-006 order-book reconstruction; lead OrderWire_serde_visit_cgu4)](../research/work-items/RE-006-node115-orderbook-fde-wave1/README.md) | `0x3bd0ff0..0x3bd1106` | first-party rebuild | 270/278 (97.12%) |
-| [m_3bd1110::visit (RE-006 order-book reconstruction; lead OrderWire_serde_visit_cgu5)](../research/work-items/RE-006-node115-orderbook-fde-wave1/README.md) | `0x3bd1110..0x3bd1226` | first-party rebuild | 270/278 (97.12%) |
+| [m_3bd0ff0::visit (RE-006 order-book reconstruction; lead OrderWire_serde_visit_cgu4)](../research/work-items/RE-006-order-links-2893d90/windows.json) | `0x3bd0ff0..0x3bd1106` | first-party rebuild | 278/278 (100.00%) |
+| [m_3bd1110::visit (RE-006 order-book reconstruction; lead OrderWire_serde_visit_cgu5)](../research/work-items/RE-006-order-links-2893d90/windows.json) | `0x3bd1110..0x3bd1226` | first-party rebuild | 278/278 (100.00%) |
 | [m_4460a80::visit (RE-006 order-book reconstruction; lead serde_visit_ntls_szs_position_px_leverage_cgu4)](../research/work-items/RE-006-node115-orderbook-fde-wave1/README.md) | `0x4460a80..0x4460b33` | first-party rebuild | 171/179 (95.53%) |
-| [m_5171440::visit (RE-006 order-book reconstruction; lead TwapWire_serde_visit_str)](../research/work-items/RE-006-node115-orderbook-fde-wave1/README.md) | `0x5171440..0x5171537` | first-party rebuild | 239/247 (96.76%) |
-| [m_5171cc0::visit (RE-006 order-book reconstruction; lead OrderWire_serde_visit_str)](../research/work-items/RE-006-node115-orderbook-fde-wave1/README.md) | `0x5171cc0..0x5171dd6` | first-party rebuild | 270/278 (97.12%) |
+| [m_5171440::visit (RE-006 order-book reconstruction; lead TwapWire_serde_visit_str)](../research/work-items/RE-006-order-links-2893d90/windows.json) | `0x5171440..0x5171537` | first-party rebuild | 247/247 (100.00%) |
+| [m_5171cc0::visit (RE-006 order-book reconstruction; lead OrderWire_serde_visit_str)](../research/work-items/RE-006-order-links-2893d90/windows.json) | `0x5171cc0..0x5171dd6` | first-party rebuild | 278/278 (100.00%) |
 | [book_58ec480::set_field (RE-006 order-book reconstruction; lead Book_set_order_field_e8)](../research/work-items/RE-006-node115-orderbook-fde-wave1/README.md) | `0x58ec480..0x58ec4ed` | first-party rebuild | 99/109 (90.83%) |
 | [l1/book OrderSlab::serialize owned Vec<u8> rmp_serde copy 1 (0x24043a0)](../research/work-items/RE-006-node115-orderbook-fde-wave2/README.md) | `0x24043a0..0x2404640` | first-party rebuild | 634/672 (94.35%) |
 | [l1/book OrderSlab::serialize owned Vec<u8> rmp_serde copy 2 (0x2404640)](../research/work-items/RE-006-node115-orderbook-fde-wave2/README.md) | `0x2404640..0x24048e0` | first-party rebuild | 634/672 (94.35%) |
@@ -112992,11 +112992,11 @@ Of 135,313 node #115 unwind-index entries, 125,451 start at the address of a com
 | [<rmp_serde::encode::Compound<&mut rmp_serde::encode::FallibleWriter, rmp_serde::config::DefaultConfig> as serde_core::ser::SerializeStruct>::serialize_field::<order_writers::OrderD (0x520b570)](../research/work-items/RE-006-order-variants-44f91e0/windows.json) | `0x520b570..0x520b769` | first-party clean-room rebuild | 505/505 (100.00%) |
 | [<order_writers::UntriggeredOrder<order_writers::PerpMarket> as serde_core::ser::Serialize>::serialize::<&mut rmp_serde::encode::Serializer<alloc::vec::Vec<u8>>> (0x5918460)](../research/work-items/RE-004-node115-order-record-writers/census.json) | `0x5918460..0x5918650` | first-party clean-room rebuild | 472/496 (95.16%) |
 | [<order_writers::UntriggeredOrder<order_writers::PerpMarket> as serde_core::ser::Serialize>::serialize::<&mut rmp_serde::encode::Serializer<alloc::vec::Vec<u8>>> (0x5919250)](../research/work-items/RE-004-node115-order-record-writers/census.json) | `0x5919250..0x5919440` | first-party clean-room rebuild | 472/496 (95.16%) |
-| [Order wire record read through OrderWireSerde and try_from, from buffered JSON content (0x2893c80)](../research/work-items/RE-006-node115-order-wire-try-from/README.md) | `0x2893c80..0x2893d86` | first-party rebuild | 243/262 (92.75%) |
-| [Order wire record read through OrderWireSerde and try_from, from buffered JSON content (0x3be4300)](../research/work-items/RE-006-node115-order-wire-try-from/README.md) | `0x3be4300..0x3be4406` | first-party rebuild | 243/262 (92.75%) |
-| [Order wire record read through OrderWireSerde and try_from, from buffered MessagePack content (0x2893d90)](../research/work-items/RE-006-node115-order-wire-try-from/README.md) | `0x2893d90..0x2893ea5` | first-party rebuild | 257/277 (92.78%) |
-| [Order wire record read through OrderWireSerde and try_from, from buffered MessagePack content (0x3be4410)](../research/work-items/RE-006-node115-order-wire-try-from/README.md) | `0x3be4410..0x3be4525` | first-party rebuild | 257/277 (92.78%) |
-| [Order wire record read through OrderWireSerde and try_from, from buffered MessagePack content (0x5179d50)](../research/work-items/RE-006-node115-order-wire-try-from/README.md) | `0x5179d50..0x5179e65` | first-party rebuild | 259/277 (93.50%) |
+| [Order wire record read through OrderWireSerde and try_from, from buffered JSON content (0x2893c80)](../research/work-items/RE-006-order-links-2893d90/windows.json) | `0x2893c80..0x2893d86` | first-party rebuild | 262/262 (100.00%) |
+| [Order wire record read through OrderWireSerde and try_from, from buffered JSON content (0x3be4300)](../research/work-items/RE-006-order-links-2893d90/windows.json) | `0x3be4300..0x3be4406` | first-party rebuild | 262/262 (100.00%) |
+| [Order wire record read through OrderWireSerde and try_from, from buffered MessagePack content (0x2893d90)](../research/work-items/RE-006-order-links-2893d90/windows.json) | `0x2893d90..0x2893ea5` | first-party rebuild | 277/277 (100.00%) |
+| [Order wire record read through OrderWireSerde and try_from, from buffered MessagePack content (0x3be4410)](../research/work-items/RE-006-order-links-2893d90/windows.json) | `0x3be4410..0x3be4525` | first-party rebuild | 277/277 (100.00%) |
+| [Order wire record read through OrderWireSerde and try_from, from buffered MessagePack content (0x5179d50)](../research/work-items/RE-006-order-links-2893d90/windows.json) | `0x5179d50..0x5179e65` | first-party rebuild | 277/277 (100.00%) |
 | [Grouping read through GroupingSerde and try_from, from buffered JSON content (0x241c0b0)](../research/work-items/RE-006-node115-order-wire-try-from/README.md) | `0x241c0b0..0x241c154` | first-party rebuild | 149/164 (90.85%) |
 | [Grouping read through GroupingSerde and try_from, from buffered JSON content (0x4221100)](../research/work-items/RE-006-node115-order-wire-try-from/README.md) | `0x4221100..0x42211a4` | first-party rebuild | 149/164 (90.85%) |
 | [<Oid as serde::Deserialize>::deserialize newtype forwarder to rmp-serde deserialize_newtype_struct (0x5913df0)](../research/work-items/RE-008-node115-newtype-deserialize-forwarders/records.json) | `0x5913df0..0x5913e01` | first-party clean-room rebuild | 9/17 (52.94%) |
@@ -113181,6 +113181,7 @@ Of 135,313 node #115 unwind-index entries, 125,451 start at the address of a com
 | [Midpoint order builder (0x58f5060)](../research/work-items/RE-006-i3915-mid-builders/README.md) | `0x58f5060..0x58f544e` | first-party clean-room rebuild | 1,006/1,006 (100.00%) |
 | [Midpoint order builder (0x58f5450)](../research/work-items/RE-006-i3915-mid-builders/README.md) | `0x58f5450..0x58f583e` | first-party clean-room rebuild | 1,006/1,006 (100.00%) |
 | [Midpoint order builder (0x58f5840)](../research/work-items/RE-006-i3915-mid-builders/README.md) | `0x58f5840..0x58f5c2e` | first-party clean-room rebuild | 1,006/1,006 (100.00%) |
+| [OrderWire::try_from with owned price and size (0x3b83d70)](../research/work-items/RE-006-order-convert-3b83d70/windows.json) | `0x3b83d70..0x3b83f11` | Independent Rust 1.95.0 rebuild | 417/417 (100.00%) |
 | [l1/clearinghouse OutcomeKind RMP visit_str (0x25d3ca0)](../research/work-items/RE-007-alt-serde-visitor-links/comparison.json) | `0x25d3ca0..0x25d3d42` | first-party clean-room rebuild | 162/162 (100.00%) |
 | [l1/clearinghouse OutcomeKind RMP visit_str (0x44649e0)](../research/work-items/RE-007-alt-serde-visitor-links/comparison.json) | `0x44649e0..0x4464a82` | first-party clean-room rebuild | 162/162 (100.00%) |
 | [l1/clearinghouse OutcomeKind RMP visit_str (0x5479a10)](../research/work-items/RE-007-alt-serde-visitor-links/comparison.json) | `0x5479a10..0x5479ab2` | first-party clean-room rebuild | 162/162 (100.00%) |
