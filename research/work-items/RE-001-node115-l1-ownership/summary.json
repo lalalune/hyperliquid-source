@@ -1,0 +1,414 @@
+{
+  "catalogue_sha256": "b4306d5da75f8be98096ea05c20e946d01931e16f7ade3b9aca518c6662ac201",
+  "components": {
+    "action-dispatch": {
+      "basis": {
+        "registry": 548,
+        "router": 136
+      },
+      "bytes": 835703,
+      "comparison": {
+        "open": 136,
+        "raw": 48,
+        "reloc": 500
+      },
+      "mapped_outside": {
+        "dependency": 35,
+        "other_owner": 13
+      },
+      "open_via_additional_refs": 155,
+      "open_via_branch": 2926,
+      "open_via_possible_table_tail": 3,
+      "outside_exact_starts": {
+        ".plt": 2377
+      },
+      "proposed": 684,
+      "shapes": 453,
+      "shared_open_including_tails": 1241,
+      "terminal": {
+        "abci": 10,
+        "action-wire": 108,
+        "assets": 140,
+        "bridge": 21,
+        "compiler-builtins": 5,
+        "consensus": 10,
+        "constants": 1,
+        "dex-registry": 63,
+        "evm": 13,
+        "exchange": 39,
+        "fees": 32,
+        "foundation": 433,
+        "info-api": 1,
+        "l1-shared": 20,
+        "native-libraries": 34,
+        "node-runtime": 42,
+        "orderbook": 91,
+        "risk": 58,
+        "rust-alloc": 1271,
+        "rust-core": 1108,
+        "rust-std": 53,
+        "staking": 27,
+        "storage": 6,
+        "vaults": 9,
+        "vendored-crates": 575
+      }
+    },
+    "action-wire": {
+      "basis": {
+        "map+xref": 20,
+        "registry": 3120
+      },
+      "bytes": 2353435,
+      "comparison": {
+        "open": 20,
+        "raw": 564,
+        "reloc": 2556
+      },
+      "mapped_outside": {
+        "dependency": 1367,
+        "other_owner": 13,
+        "unresolved": 644
+      },
+      "open_via_additional_refs": 10,
+      "open_via_branch": 1406,
+      "open_via_possible_table_tail": 0,
+      "outside_exact_starts": {
+        ".plt": 1457
+      },
+      "proposed": 3140,
+      "shapes": 1280,
+      "shared_open_including_tails": 479,
+      "terminal": {
+        "action-dispatch": 5,
+        "assets": 61,
+        "bridge": 5,
+        "compiler-builtins": 4,
+        "consensus": 8,
+        "constants": 6,
+        "dex-registry": 36,
+        "evm": 2,
+        "exchange": 16,
+        "fees": 18,
+        "foundation": 225,
+        "info-api": 1,
+        "l1-shared": 24,
+        "native-libraries": 6,
+        "node-runtime": 13,
+        "orderbook": 34,
+        "risk": 70,
+        "rust-alloc": 407,
+        "rust-core": 626,
+        "rust-std": 11,
+        "staking": 26,
+        "storage": 1,
+        "vaults": 5,
+        "vendored-crates": 3503
+      }
+    },
+    "assets": {
+      "basis": {
+        "map+xref": 6,
+        "registry": 471
+      },
+      "bytes": 444160,
+      "comparison": {
+        "open": 6,
+        "raw": 111,
+        "reloc": 360
+      },
+      "mapped_outside": {
+        "dependency": 8,
+        "other_owner": 4,
+        "unresolved": 94
+      },
+      "open_via_additional_refs": 13,
+      "open_via_branch": 276,
+      "open_via_possible_table_tail": 1,
+      "outside_exact_starts": {
+        ".plt": 231
+      },
+      "proposed": 477,
+      "shapes": 251,
+      "shared_open_including_tails": 82,
+      "terminal": {
+        "action-dispatch": 3,
+        "action-wire": 9,
+        "bridge": 2,
+        "compiler-builtins": 4,
+        "dex-registry": 2,
+        "exchange": 6,
+        "fees": 4,
+        "foundation": 58,
+        "l1-shared": 4,
+        "native-libraries": 2,
+        "node-runtime": 1,
+        "orderbook": 1,
+        "risk": 24,
+        "rust-alloc": 125,
+        "rust-core": 140,
+        "rust-std": 9,
+        "staking": 1,
+        "vaults": 1,
+        "vendored-crates": 842
+      }
+    },
+    "exchange": {
+      "basis": {
+        "map+xref": 8,
+        "registry": 431
+      },
+      "bytes": 422667,
+      "comparison": {
+        "open": 8,
+        "raw": 212,
+        "reloc": 219
+      },
+      "mapped_outside": {
+        "dependency": 27,
+        "other_owner": 11,
+        "unresolved": 355
+      },
+      "open_via_additional_refs": 42,
+      "open_via_branch": 1319,
+      "open_via_possible_table_tail": 0,
+      "outside_exact_starts": {
+        ".plt": 971
+      },
+      "proposed": 439,
+      "shapes": 193,
+      "shared_open_including_tails": 992,
+      "terminal": {
+        "abci": 7,
+        "action-dispatch": 32,
+        "action-wire": 111,
+        "assets": 75,
+        "bridge": 5,
+        "compiler-builtins": 3,
+        "consensus": 8,
+        "constants": 1,
+        "dex-registry": 21,
+        "evm": 8,
+        "fees": 24,
+        "foundation": 242,
+        "info-api": 1,
+        "l1-shared": 29,
+        "native-libraries": 11,
+        "node-runtime": 8,
+        "orderbook": 20,
+        "risk": 32,
+        "rust-alloc": 727,
+        "rust-core": 691,
+        "rust-std": 28,
+        "serialization": 1,
+        "staking": 15,
+        "storage": 1,
+        "vendored-crates": 1017
+      }
+    },
+    "fees": {
+      "basis": {
+        "literal": 2,
+        "registry": 243
+      },
+      "bytes": 177989,
+      "comparison": {
+        "open": 2,
+        "raw": 80,
+        "reloc": 163
+      },
+      "mapped_outside": {
+        "dependency": 3,
+        "other_owner": 5,
+        "unresolved": 37
+      },
+      "open_via_additional_refs": 9,
+      "open_via_branch": 257,
+      "open_via_possible_table_tail": 0,
+      "outside_exact_starts": {
+        ".plt": 161
+      },
+      "proposed": 245,
+      "shapes": 145,
+      "shared_open_including_tails": 179,
+      "terminal": {
+        "abci": 2,
+        "action-wire": 7,
+        "assets": 29,
+        "bridge": 1,
+        "compiler-builtins": 4,
+        "consensus": 1,
+        "exchange": 3,
+        "foundation": 62,
+        "info-api": 1,
+        "l1-shared": 5,
+        "native-libraries": 3,
+        "orderbook": 7,
+        "risk": 7,
+        "rust-alloc": 112,
+        "rust-core": 97,
+        "rust-std": 10,
+        "staking": 1,
+        "vendored-crates": 407
+      }
+    },
+    "orderbook": {
+      "basis": {
+        "literal": 1,
+        "map+xref": 4,
+        "registry": 613
+      },
+      "bytes": 284545,
+      "comparison": {
+        "open": 5,
+        "raw": 226,
+        "reloc": 387
+      },
+      "mapped_outside": {
+        "dependency": 14,
+        "unresolved": 218
+      },
+      "open_via_additional_refs": 60,
+      "open_via_branch": 1021,
+      "open_via_possible_table_tail": 0,
+      "outside_exact_starts": {
+        ".plt": 772
+      },
+      "proposed": 618,
+      "shapes": 237,
+      "shared_open_including_tails": 592,
+      "terminal": {
+        "action-dispatch": 2,
+        "action-wire": 22,
+        "assets": 48,
+        "bridge": 1,
+        "compiler-builtins": 4,
+        "dex-registry": 15,
+        "exchange": 7,
+        "fees": 11,
+        "foundation": 121,
+        "info-api": 1,
+        "l1-shared": 5,
+        "native-libraries": 3,
+        "node-runtime": 9,
+        "risk": 24,
+        "rust-alloc": 349,
+        "rust-core": 336,
+        "rust-std": 11,
+        "storage": 1,
+        "vaults": 1,
+        "vendored-crates": 547
+      }
+    },
+    "risk": {
+      "basis": {
+        "map+xref": 8,
+        "registry": 657
+      },
+      "bytes": 230536,
+      "comparison": {
+        "extent": 5,
+        "open": 8,
+        "raw": 363,
+        "reloc": 289
+      },
+      "mapped_outside": {
+        "dependency": 13,
+        "other_owner": 6,
+        "unresolved": 128
+      },
+      "open_via_additional_refs": 7,
+      "open_via_branch": 464,
+      "open_via_possible_table_tail": 1,
+      "outside_exact_starts": {
+        ".plt": 389
+      },
+      "proposed": 665,
+      "shapes": 305,
+      "shared_open_including_tails": 386,
+      "terminal": {
+        "action-dispatch": 2,
+        "action-wire": 12,
+        "assets": 25,
+        "bridge": 1,
+        "compiler-builtins": 4,
+        "dex-registry": 11,
+        "exchange": 7,
+        "fees": 13,
+        "foundation": 78,
+        "info-api": 1,
+        "l1-shared": 2,
+        "native-libraries": 3,
+        "node-runtime": 9,
+        "orderbook": 8,
+        "rust-alloc": 247,
+        "rust-core": 140,
+        "rust-std": 12,
+        "serialization": 1,
+        "storage": 1,
+        "vaults": 1,
+        "vendored-crates": 404
+      }
+    },
+    "vaults": {
+      "basis": {
+        "map+xref": 1,
+        "registry": 225
+      },
+      "bytes": 134934,
+      "comparison": {
+        "open": 1,
+        "raw": 126,
+        "reloc": 99
+      },
+      "mapped_outside": {
+        "other_owner": 1,
+        "unresolved": 34
+      },
+      "open_via_additional_refs": 4,
+      "open_via_branch": 43,
+      "open_via_possible_table_tail": 0,
+      "outside_exact_starts": {
+        ".plt": 83
+      },
+      "proposed": 226,
+      "shapes": 100,
+      "shared_open_including_tails": 20,
+      "terminal": {
+        "abci": 1,
+        "action-wire": 2,
+        "assets": 1,
+        "compiler-builtins": 1,
+        "fees": 2,
+        "foundation": 8,
+        "l1-shared": 3,
+        "native-libraries": 2,
+        "risk": 1,
+        "rust-alloc": 47,
+        "rust-core": 35,
+        "rust-std": 11,
+        "staking": 1,
+        "vendored-crates": 330
+      }
+    }
+  },
+  "distinct_shapes": 2845,
+  "fdes": 135313,
+  "non_exact_catalogue": [
+    "node115-native-w2-1085",
+    "node115-native-w2-1086",
+    "node115-native-w2-1087",
+    "node115-native-w2-1088",
+    "node115-native-w2-1089",
+    "node115-native-w2-1090",
+    "node115-native-w2-1091",
+    "node115-native-w2-1092",
+    "node115-native-w2-1093",
+    "node115-native-w2-1094",
+    "node115-native-w2-1095",
+    "node115-zstd-A",
+    "node115-zstd-B"
+  ],
+  "revision": "7b56eb22394aebca03c9651c4c6216119fa96d0e",
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "unique_open": 5364
+}

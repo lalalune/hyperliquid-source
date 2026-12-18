@@ -1,0 +1,26 @@
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 bc2c5939fd65519c7c9d004434d0c01b1e65ec95 ce9923c6f351cc7e3561107dda94ab4e625cb651be519e940856f82f352f0b49 partial extents excluded 19
+0x274bfc0 [('0x224907e', 'e83d2f5000'), ('0x224920e', 'e8ad2d5000'), ('0x22492a8', 'e8132d5000'), ('0x22492dd', 'e8de2c5000'), ('0x22494dd', 'e8de2a5000')]
+0x274c270 [('0x22490ff', 'e86c315000'), ('0x224940e', 'e85d2e5000'), ('0x22494a8', 'e8c32d5000')]
+0x2248b10 0x2249947 unallocated 1 callers -
+0x274c780 0x274c8ad ('vaults', 'reloc') 1 callers -
+0x226e3e0 0x226e4bb ('vendored-crates', 'reloc') 10 callers -
+0x2277b70 0x2277c4b ('vendored-crates', 'reloc') 11 callers -
+0x231e050 0x231e0de ('rust-alloc', 'raw') 3100 callers -
+0x25e7670 0x25e7939 ('vendored-crates', 'raw') 401 callers -
+0x25e7940 0x25e7c09 ('vendored-crates', 'raw') 687 callers -
+0x25e8750 0x25e8bf0 ('vendored-crates', 'raw') 795 callers -
+0x25e8bf0 0x25e8e7a ('vendored-crates', 'raw') 434 callers -
+typed 200 [('open', 17), ('raw', 67), ('reloc', 116)] overlap 172 172
+action-wire 3880 [('open', 16), ('raw', 764), ('reloc', 3100)] 980
+action-dispatch 673 [('different', 3), ('open', 61), ('raw', 29), ('reloc', 580)] 2008
+exchange 711 [('open', 8), ('raw', 247), ('reloc', 456)] 1117
+orderbook 1093 [('open', 4), ('raw', 232), ('reloc', 857)] 832
+risk 860 [('different', 1), ('extent', 5), ('open', 5), ('raw', 365), ('reloc', 484)] 368
+assets 678 [('open', 4), ('raw', 120), ('reloc', 554)] 198
+fees 369 [('extent', 3), ('raw', 76), ('reloc', 290)] 185
+vaults 253 [('open', 1), ('raw', 125), ('reloc', 127)] 37
+total 8517 [('different', 4), ('extent', 8), ('open', 99), ('raw', 1958), ('reloc', 6448)] frontier 3684
+delta.tsv 153
+delta.tsv 31b2b7461204e98e6524ce61d361b320f453f59af4edf743c1cd79e314397cdf
+residual.tsv 127
+residual.tsv d57d6f9e00a1cbc4df812f4b56d61353775147ecec2e24f5b50d9925d38963c7

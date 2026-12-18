@@ -1,0 +1,38 @@
+--- vote.rs
++++ vote.rs
+@@ -21 +21 @@
+-    pub hash: Option<[u8; 32]>,
++    pub hash: Option<Key>,
+@@ -52,0 +53 @@
++    fn resolve(keys: &Keys, caller: &User, index: u64) -> Result<Key, Error>;
+@@ -63,3 +64 @@
+-    if !s.validators.contains(caller) {
+-        return Err(Error::NotValidator);
+-    }
++    let hash = unsafe { resolve(&s.keys, caller, s.keys[11]) }?;
+@@ -67 +66 @@
+-        let signer = Signer { hash: None, user: Some(*caller) };
++        let signer = Signer { hash: Some(hash), user: None };
+@@ -88,0 +88 @@
++    b(by_address as *const ());
+@@ -90,0 +91,20 @@
++#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
++#[repr(transparent)]
++pub struct Key([u8;32]);
++pub fn by_address(v: &Vote, caller: &User, s: &mut State) -> Reply {
++    if !s.validators.contains(caller) {
++        return Err(Error::NotValidator);
++    }
++    let mut run = || -> Check {
++        let signer = Signer { hash: None, user: Some(*caller) };
++        let now = s.now;
++        let validators = &s.validators;
++        if let Some((entry, tail)) = unsafe { add(&mut s.votes, v, &signer, &s.keys, &validators, s.now) }? {
++            finish(s, entry, tail, &now);
++        }
++        Ok(())
++    };
++    run()?;
++    Ok(Resp::Done)
++}
++

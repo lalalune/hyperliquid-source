@@ -1,0 +1,43 @@
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+0x3674a40 FDE=0x11ee584 size=250 instructions=62
+ 3674a60 call 0x3cebeb0 -> 0x3cebeb0 +0x21 type=4 12rebuild_user
+ 3674abe call qword ptr [rip + 0x2e6a9dc] -> 0x64df4a0 +0x80 type=9 _rjem_sdallocx
+ 3674af6 call 0x390e190 -> 0x390e190 +0xb7 type=4 10dying_next
+ 3674b35 call 0x63f0a50 -> 0x63f0a50 +0xf6 type=4 _Unwind_Resume
+ 3674a6e jno 0x3674aae
+ 3674ab0 mov rdi, qword ptr [rbx + 8]
+ 3674ab8 lea rsi, [rax + rax*2]
+ 3674b0d movups xmmword ptr [rbx + 0x10], xmm1
+ 3674b11 movups xmmword ptr [rbx], xmm0
+ 3674b2b movups xmmword ptr [rbx + 0x10], xmm1
+ 3674b2f movups xmmword ptr [rbx], xmm0
+ object d387cb3e743ec434fa7aafc0e769dc92433bfb6edb51ce2ddb44d4f3456ba672 target 464ba6a11464b3b7659474d582e17753a25a647ea10190fc7a639ce5e956afb1
+ raw differences 14 masked 16 residual []
+0x3bfa110 FDE=0x124272c size=350 instructions=80
+ 3bfa13e call 0x3ceb880 -> 0x3ceb880 +0x2f type=4 13rebuild_keyed
+ 3bfa1ac call qword ptr [rip + 0x28e52ee] -> 0x64df4a0 +0x9e type=9 _rjem_sdallocx
+ 3bfa1e6 call 0x390e190 -> 0x390e190 +0xd7 type=4 10dying_next
+ 3bfa23f call 0x3ddbb40 -> 0x3ddbb40 +0x130 type=4 8callback17h
+ 3bfa269 call 0x63f0a50 -> 0x63f0a50 +0x15a type=4 _Unwind_Resume
+ object 320b7ad9a4a5361ebfbafd627690abc81aba1b5e958a702031883f7c2a9ba735 target 2a0fb36653196cfc6333a08b00b22c369cf3e3dae87decdc8c8f3265f53453bc
+ raw differences 18 masked 20 residual []
+0x3ddbb40 FDE=0xe63868 size=318 instructions=80
+ 3ddbb63 call 0x5bbd780 -> 0x5bbd780 +0x24 type=4 9call_once
+ 3ddbb78 call qword ptr [rip + 0x27092f2] -> 0x64e4e70 +0x3a type=9 15global_registry
+ 3ddbc2c call 0x3b91230 -> 0x3b91230 +0xed type=4 9in_worker
+ 3ddbc46 call 0x3674a40 -> 0x3674a40 +0x107 type=4 12refresh_user17h
+ 3ddbc65 lea rdi, [rip - 0x363a65d] -> 0x7a160f +0x128 type=2 anon.
+ 3ddbc6c lea rdx, [rip + 0x26933f5] -> 0x646f068 +0x12f type=2 anon.
+ 3ddbc78 call qword ptr [rip + 0x2703a3a] -> 0x64df6b8 +0x13a type=9 panic_fmt
+ 3ddbba6 shr r13, 1
+ 3ddbba9 je 0x3ddbc33
+ 3ddbbc4 jb 0x3ddbc65
+ 3ddbbca imul rax, r13, 0x70
+ 3ddbc36 je 0x3ddbc54
+ 3ddbc3b add rbx, 0x20
+ 3ddbc40 mov esi, dword ptr [r15]
+ 3ddbc4b add rbx, 0x70
+ 3ddbc52 jne 0x3ddbc40
+ object b00d4ca07262ca4d0d5f826c381c291588706adeb1254ae5897e5cb5ddd810a0 target 69092bcfa992079cb5abbf1fdde05e01413a28971850142c0cf277f896719020
+ raw differences 28 masked 28 residual []
+b2e866a31a797fccddd686e86b57cce8b1b058280d20ece52b61a9f159f21ca9 bucket mutation rejected

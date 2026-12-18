@@ -1,0 +1,493 @@
+{
+  "builder_callers": [
+    "0x3896d80",
+    "0x38dfb50"
+  ],
+  "catalogue_sha256": "b765d23fa0714ac8611f447b56fc0fb12a85d3767453843b0687a9f4062dbc4c",
+  "components": {
+    "action-dispatch": {
+      "branches": 2207,
+      "conflicts": {
+        "?": 2,
+        "abci": 2,
+        "action-wire": 1,
+        "assets": 10,
+        "crate:indexmap": 1,
+        "dex-registry": 9
+      },
+      "counts": {
+        "open": 65,
+        "raw": 41,
+        "reloc": 582
+      },
+      "extra_pointers": 69,
+      "extra_tails": 1,
+      "held": 72,
+      "proposed": 688,
+      "shapes": 449
+    },
+    "action-wire": {
+      "branches": 1059,
+      "conflicts": {
+        "?": 3,
+        "abci": 3,
+        "assets": 3,
+        "crate:rmp_serde": 9,
+        "crate:serde_json": 1,
+        "dex-registry": 6,
+        "exchange": 16,
+        "foundation": 5,
+        "l1-shared": 1,
+        "node-runtime": 13,
+        "risk": 12,
+        "sysroot:alloc": 15,
+        "sysroot:core": 42,
+        "vaults": 3
+      },
+      "counts": {
+        "open": 7,
+        "raw": 601,
+        "reloc": 2835
+      },
+      "extra_pointers": 8,
+      "extra_tails": 0,
+      "held": 1973,
+      "proposed": 3443,
+      "shapes": 1357
+    },
+    "assets": {
+      "branches": 182,
+      "conflicts": {
+        "abci": 2,
+        "crate:serde_json": 6,
+        "dex-registry": 1,
+        "exchange": 9,
+        "risk": 19,
+        "sysroot:core": 1
+      },
+      "counts": {
+        "open": 5,
+        "raw": 112,
+        "reloc": 467
+      },
+      "extra_pointers": 1,
+      "extra_tails": 0,
+      "held": 662,
+      "proposed": 584,
+      "shapes": 275
+    },
+    "exchange": {
+      "branches": 1151,
+      "conflicts": {
+        "abci": 2,
+        "action-dispatch": 1,
+        "action-wire": 1,
+        "crate:rmp_serde": 16,
+        "crate:serde_json": 7,
+        "dex-registry": 4,
+        "foundation": 4,
+        "l1-shared": 3,
+        "orderbook": 12,
+        "risk": 3,
+        "sysroot:alloc": 1,
+        "sysroot:core": 33
+      },
+      "counts": {
+        "open": 8,
+        "raw": 228,
+        "reloc": 352
+      },
+      "extra_pointers": 61,
+      "extra_tails": 1,
+      "held": 641,
+      "proposed": 588,
+      "shapes": 245
+    },
+    "fees": {
+      "branches": 191,
+      "conflicts": {
+        "abci": 1,
+        "action-wire": 9,
+        "assets": 1,
+        "crate:rmp_serde": 1,
+        "exchange": 3
+      },
+      "counts": {
+        "extent": 3,
+        "raw": 79,
+        "reloc": 231
+      },
+      "extra_pointers": 3,
+      "extra_tails": 0,
+      "held": 116,
+      "proposed": 313,
+      "shapes": 159
+    },
+    "orderbook": {
+      "branches": 931,
+      "conflicts": {
+        "?": 11,
+        "action-wire": 6,
+        "crate:rmp_serde": 12,
+        "crate:serde_core": 6,
+        "crate:serde_json": 15,
+        "foundation": 1,
+        "l1-shared": 4,
+        "risk": 7,
+        "serialization": 2,
+        "sysroot:core": 2,
+        "vaults": 2
+      },
+      "counts": {
+        "open": 4,
+        "raw": 224,
+        "reloc": 689
+      },
+      "extra_pointers": 48,
+      "extra_tails": 0,
+      "held": 414,
+      "proposed": 917,
+      "shapes": 325
+    },
+    "risk": {
+      "branches": 404,
+      "conflicts": {
+        "?": 2,
+        "action-wire": 12,
+        "assets": 1,
+        "constants": 4,
+        "crate:rmp_serde": 2,
+        "crate:serde_json": 3,
+        "dex-registry": 8,
+        "exchange": 11,
+        "sysroot:alloc": 1
+      },
+      "counts": {
+        "different": 1,
+        "extent": 5,
+        "open": 5,
+        "raw": 364,
+        "reloc": 413
+      },
+      "extra_pointers": 6,
+      "extra_tails": 1,
+      "held": 374,
+      "proposed": 788,
+      "shapes": 347
+    },
+    "vaults": {
+      "branches": 36,
+      "conflicts": {
+        "abci": 1,
+        "action-wire": 25,
+        "crate:rmp_serde": 1,
+        "crate:serde_core": 3,
+        "crate:serde_json": 3,
+        "sysroot:core": 5,
+        "sysroot:std": 3
+      },
+      "counts": {
+        "open": 1,
+        "raw": 150,
+        "reloc": 97
+      },
+      "extra_pointers": 2,
+      "extra_tails": 0,
+      "held": 58,
+      "proposed": 248,
+      "shapes": 114
+    }
+  },
+  "converter_slot": "0x64e4ce8",
+  "excluded_partial": 18,
+  "fdes": 135313,
+  "frontier": 4179,
+  "independent_sha256": "447325eba101c5047a67fe4d554adb3d8a5adea0d1867ce6385829984206ec00",
+  "prior_disagreements": 356,
+  "prior_unknowns": 4,
+  "proposed": 7569,
+  "readers": [
+    {
+      "call": "0x1dbbbb8",
+      "end": "0x1dbbbe2",
+      "independent": [
+        "crate:serde_json",
+        "lead",
+        "library-location"
+      ],
+      "other_branches": [
+        "0x1681da0",
+        "0x1d75420",
+        "0x1f14120"
+      ],
+      "owner": "?",
+      "raw": "ff152a917204",
+      "start": "0x1dbbaf0"
+    },
+    {
+      "call": "0x1de18b0",
+      "end": "0x1de19f1",
+      "independent": [
+        "crate:serde_json",
+        "lead",
+        "library-location"
+      ],
+      "other_branches": [
+        "0x1680cab",
+        "0x1681da0",
+        "0x1681e40",
+        "0x1d75420",
+        "0x1d76fd0",
+        "0x1d77470",
+        "0x1d77cf0",
+        "0x1d99ff0",
+        "0x1da4490",
+        "0x1daeb80",
+        "0x1dbe700",
+        "0x1f14120",
+        "0x2cf1300",
+        "0x2cf8390",
+        "0x635de30"
+      ],
+      "owner": "?",
+      "raw": "ff1532347004",
+      "start": "0x1de1620"
+    },
+    {
+      "call": "0x274f2e4",
+      "end": "0x274f2f5",
+      "independent": [
+        "risk",
+        "lead",
+        "registered-claim"
+      ],
+      "other_branches": [
+        "0x1a05030"
+      ],
+      "owner": "risk",
+      "raw": "ff15fe59d903",
+      "start": "0x274f2a0"
+    },
+    {
+      "call": "0x2796697",
+      "end": "0x27969c1",
+      "independent": [
+        "foundation",
+        "lead",
+        "inventory"
+      ],
+      "other_branches": [
+        "0x141e264",
+        "0x1680cab",
+        "0x17e4bb0",
+        "0x18bdb30",
+        "0x1a05030",
+        "0x23289d0",
+        "0x27773e0",
+        "0x2779620",
+        "0x2da0cd0",
+        "0x43bc2f0",
+        "0x6355830",
+        "0x635de30"
+      ],
+      "owner": "?",
+      "raw": "ff154be6d403",
+      "start": "0x2796500"
+    },
+    {
+      "call": "0x374285d",
+      "end": "0x3742b27",
+      "independent": [
+        "foundation",
+        "lead",
+        "inventory"
+      ],
+      "other_branches": [
+        "0x141e264",
+        "0x1680cab",
+        "0x2f6e330",
+        "0x30466c0",
+        "0x3349dc0",
+        "0x36d22b0",
+        "0x36de940",
+        "0x3cb6450",
+        "0x3da6b50",
+        "0x43bc2f0",
+        "0x6355830",
+        "0x635de30"
+      ],
+      "owner": "?",
+      "raw": "ff158524da02",
+      "start": "0x37426b0"
+    },
+    {
+      "call": "0x38b66b4",
+      "end": "0x38b66c5",
+      "independent": [
+        "risk",
+        "lead",
+        "registered-claim"
+      ],
+      "other_branches": [
+        "0x3349dc0"
+      ],
+      "owner": "risk",
+      "raw": "ff152ee6c202",
+      "start": "0x38b6670"
+    },
+    {
+      "call": "0x3f4a608",
+      "end": "0x3f4a632",
+      "independent": [
+        "crate:serde_json",
+        "lead",
+        "library-location"
+      ],
+      "other_branches": [
+        "0x1681da0",
+        "0x3ef1a90",
+        "0x40ff620"
+      ],
+      "owner": "?",
+      "raw": "ff15daa65902",
+      "start": "0x3f4a540"
+    },
+    {
+      "call": "0x3f78f8d",
+      "end": "0x3f790ef",
+      "independent": [
+        "crate:serde_json",
+        "lead",
+        "library-location"
+      ],
+      "other_branches": [
+        "0x1680cab",
+        "0x1681da0",
+        "0x1681e40",
+        "0x3ef1a90",
+        "0x3ef2ab0",
+        "0x3ef32a0",
+        "0x3ef3560",
+        "0x3f2eef0",
+        "0x3f38b20",
+        "0x3f400d0",
+        "0x3f4cb30",
+        "0x40ff620",
+        "0x45a8f80",
+        "0x4671240",
+        "0x635de30"
+      ],
+      "owner": "?",
+      "raw": "ff1555bd5602",
+      "start": "0x3f78ce0"
+    },
+    {
+      "call": "0x4d72064",
+      "end": "0x4d72075",
+      "independent": [
+        "risk",
+        "lead",
+        "registered-claim"
+      ],
+      "other_branches": [
+        "0x4b79c70"
+      ],
+      "owner": "risk",
+      "raw": "ff157e2c7701",
+      "start": "0x4d72020"
+    },
+    {
+      "call": "0x596fa2d",
+      "end": "0x596fcfe",
+      "independent": [
+        "crate:rmp_serde",
+        "lead",
+        "callers-dependency"
+      ],
+      "other_branches": [
+        "0x141e264",
+        "0x1680cab",
+        "0x43bc2f0",
+        "0x47a8990",
+        "0x4891b10",
+        "0x4b79c70",
+        "0x4dbb260",
+        "0x5948670",
+        "0x594be80",
+        "0x5b4c610",
+        "0x6355830",
+        "0x635de30"
+      ],
+      "owner": "?",
+      "raw": "ff15b552b700",
+      "start": "0x596f890"
+    }
+  ],
+  "removed": {
+    "0x19fd1b0": "dex-registry",
+    "0x2321e30": "rust-alloc",
+    "0x235b5b0": "rust-alloc",
+    "0x247f880": "rust-alloc",
+    "0x24fee80": "rust-alloc",
+    "0x2773c70": "dex-registry",
+    "0x2a80bc0": "foundation",
+    "0x2d55f50": "foundation",
+    "0x2d56120": "foundation",
+    "0x2d563d0": "foundation",
+    "0x2d56670": "foundation",
+    "0x2d56a10": "foundation",
+    "0x2d56f40": "foundation",
+    "0x2d57470": "foundation",
+    "0x2d57800": "foundation",
+    "0x2d579b0": "foundation",
+    "0x3072f70": "dex-registry",
+    "0x3737190": "foundation",
+    "0x3c6e260": "foundation",
+    "0x3c6e430": "foundation",
+    "0x3c6f4e0": "foundation",
+    "0x433db50": "foundation",
+    "0x44dc210": "dex-registry",
+    "0x469dcf0": "foundation",
+    "0x469ddd0": "foundation",
+    "0x4b0cef0": "dex-registry",
+    "0x4da9070": "foundation",
+    "0x4da9b10": "foundation",
+    "0x4daa400": "foundation",
+    "0x5153d20": "rust-alloc",
+    "0x515c470": "rust-alloc",
+    "0x53639c0": "foundation",
+    "0x596bb10": "foundation",
+    "0x596e8c0": "foundation",
+    "0x5973800": "foundation",
+    "0x5973b20": "foundation",
+    "0x5975240": "foundation",
+    "0x5979710": "foundation",
+    "0x597b200": "foundation",
+    "0x597ec20": "foundation",
+    "0x59849a0": "foundation",
+    "0x59886f0": "foundation",
+    "0x5989000": "foundation",
+    "0x598c2a0": "foundation",
+    "0x5992d80": "foundation",
+    "0x5992f40": "foundation",
+    "0x59978c0": "foundation",
+    "0x5998440": "foundation",
+    "0x599fba0": "foundation",
+    "0x599fd90": "foundation",
+    "0x59a97b0": "foundation",
+    "0x59af5e0": "foundation",
+    "0x59b2770": "foundation",
+    "0x59b39e0": "foundation",
+    "0x59b4c10": "foundation",
+    "0x59b54e0": "foundation",
+    "0x59bc6a0": "foundation",
+    "0x5a02110": "foundation",
+    "0x5b09390": "vendored-crates",
+    "0x5b48af0": "rust-alloc",
+    "0x5b779f0": "rust-alloc",
+    "0x5b79ef0": "rust-alloc"
+  },
+  "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "shapes": 3141,
+  "snapshot": "1f0f5564caf627047973d7736eff1c40ec380767"
+}
