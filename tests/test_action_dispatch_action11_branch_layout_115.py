@@ -39,8 +39,25 @@ class Action11BranchLayoutTest(unittest.TestCase):
             self.assertEqual(hashlib.sha256((PACKET / name).read_bytes()).hexdigest(), digest, name)
         blob, doc, lines = self.mod.build_all(self.img)
         self.assertEqual(blob, self.blob)
-        self.assertEqual(doc, self.doc)
+        self.mod.verify_report((PACKET / "records.json").read_bytes(), doc)
         self.assertEqual("\n".join(lines) + "\n", (PACKET / "offline.log").read_text())
+
+    def test_module_change_cannot_hide_a_partial(self):
+        archived = (PACKET / "records.json").read_bytes()
+        fresh = json.loads(archived)
+        for row in fresh["records"]:
+            for field in row["relocations"]:
+                if field["offset"] in (1095, 2157):
+                    field["symbol"] = field["symbol"].rsplit(".", 1)[0] + ".10626539269407320459"
+        verify = self.mod.verify_report
+        verify(archived, fresh)
+        row = fresh["records"][1]
+        for name, new in (("registered", True), ("relocation_qualified", True),
+                          ("non_relocation_difference_offsets", [])):
+            value, row[name] = row[name], new
+            with self.assertRaises(ValueError):
+                verify(archived, fresh)
+            row[name] = value
 
     def test_partial_signature_and_corruption_controls(self):
         self.assertEqual([r["copy"] for r in self.doc["records"]], ["timed", "recording"])

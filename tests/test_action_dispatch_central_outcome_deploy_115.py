@@ -64,7 +64,7 @@ class CentralOutcomeDeployTest(unittest.TestCase):
             self.assertEqual(hashlib.sha256((PACKET / name).read_bytes()).hexdigest(), expected,
                              name)
         bodies, fresh, disassembly = self.mod.build_all(self.img)
-        self.assertEqual(fresh, self.document)
+        self.mod.verify_report((PACKET / "records.json").read_bytes(), fresh)
         self.assertEqual(disassembly, (PACKET / "disassembly.tsv").read_text())
         for profile, body in bodies.items():
             self.assertEqual(body, self.body(profile), profile)
@@ -72,6 +72,40 @@ class CentralOutcomeDeployTest(unittest.TestCase):
         self.assertTrue(all(not row["registered"] and
                             not row["comparison"]["relocation_qualified"]
                             for row in fresh["profiles"]))
+
+    def test_module_suffix_stays_paired_across_both_negative_profiles(self):
+        verify = self.mod.verify_report
+        archived = (PACKET / "records.json").read_bytes()
+        verify(archived, self.document)
+        fresh = copy.deepcopy(self.document)
+        fields = [r for row in fresh["profiles"] for r in row["relocations"]]
+        pair = [r for r in fields if r["offset"] in (209, 1163)]
+        self.assertEqual(len(pair), 4)
+
+        def rename(suffix):
+            for r in pair:
+                r["symbol"] = r["symbol"].rsplit(".llvm.", 1)[0] + ".llvm." + suffix
+
+        def reject(row, key, value):
+            saved, row[key] = row[key], value
+            with self.assertRaises(ValueError):
+                verify(archived, fresh)
+            row[key] = saved
+
+        rename("9072271584768182401")
+        verify(archived, fresh)
+        reject(pair[0], "symbol", pair[1]["symbol"])
+        reject(pair[1], "destination", "0x6493b31")
+        reject(pair[0], "offset", 210)
+        reject(pair[-1], "symbol", pair[-1]["symbol"][:-1] + "2")
+        reject(fresh["profiles"][0]["comparison"], "non_relocation_difference_offsets", [])
+        reject(fresh["profiles"][1], "registered", True)
+        other = next(r for r in fields if r["offset"] == 1127)
+        reject(other, "symbol", other["symbol"] + "0")
+        for suffix in ("", "01", "7x", str(1 << 64), other["symbol"].rsplit(".", 1)[1]):
+            rename(suffix)
+            with self.subTest(suffix=suffix), self.assertRaises(ValueError):
+                verify(archived, fresh)
 
     def test_authored_root_replaces_shared_root(self) -> None:
         source = self.mod.make_source()
