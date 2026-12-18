@@ -129,7 +129,7 @@
       "target_error_tag_register": "r14w",
       "candidate_error_tag_register": "bp"
     },
-    "remaining_difference": "Candidate loads house kind into r14 and materializes error tags in bp; target loads house kind into rbp and materializes error tags in r14w. Encoding lengths and relative displacements leave the candidate 10 bytes shorter despite the identical 103-instruction mnemonic sequence."
+    "remaining_difference": "At +0x5b both disassemblies read [r13+0x408], the approvals first word (Option<Rows> tag/niche), not house kind at 0x378: the candidate loads it into r14 and the target into rbp. The candidate materializes error tags in bp and the target in r14w. Encoding lengths and relative displacements leave the candidate 10 bytes shorter despite the identical 103-instruction mnemonic sequence."
   },
   "negative_variants": {
     "path": "variants.json",
