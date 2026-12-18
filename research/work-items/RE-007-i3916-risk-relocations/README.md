@@ -26,8 +26,10 @@ Any unverified or mismatched slot is reverted to its four unlinked compiler zero
 
 ## Summary
 
-- **Scanned eligible `risk` windows**: `485` (across the 12 pinned census packets).
+- **Scanned eligible `risk` windows**: `488` (across the 12 pinned census packets).
 - **Upgraded `risk` windows**: **`402`** (`85,786` bytes total).
+
+Current-main scan reconciliation: exactly three eligible rows were added since the committed baseline: `node115-fp-spot-mark-rmp-22e20d0`, `node115-fp-spot-mark-rmp-535bee0`, and `node115-fp-spot-mark-rmp-3d47cb0`. No eligible row was removed or changed. The deterministic rebuild produces no new placement from these rows: only the scanned total changes (`485 -> 488`), while every other summary field, all `402` records, `placed.bin`, and `rejected.bin` remain identical.
 - **Newly 100% raw-equal complete `risk` FDEs (`relocations: null`)**: **`254` windows (`37,278` bytes)** — raising `risk` `raw_equal_windows` from **`0 -> 254`**.
 - **Relocations placed**: **`1,163 / 1,163` (`100.00%`, `0` rejected)**.
 - **Raw-equal byte gain**: **`+4,596` bytes** (`77,820 -> 82,416` bytes within the 402 upgraded windows).
