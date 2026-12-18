@@ -7,6 +7,29 @@ import unittest
 
 from tools import abci_result_bridge115 as m
 
+class ExactTypeResultBridgeTest(unittest.TestCase):
+    FACTS = {'leaf_entry_limit': 11, 'split_lower_cut': 5, 'split_upper_cut': 6,
+             'split_left_pivot': 4, 'split_mid_pivot': 5, 'split_right_pivot': 6,
+             'split_right_adjust': -5, 'tree_to_ring_threshold': 32,
+             'ring_to_tree_threshold': 64}
+
+    def test_exact_types_rejected_for_aliases_and_subclasses(self):
+        class Invented(int):
+            pass
+        for bad in (True, Invented(5), 5.0):
+            with self.assertRaises(ValueError):
+                m.split_pivot(bad, self.FACTS)
+        for args in ((1, 40, False), (True, True, False), (True, Invented(40), False),
+                     (False, 64, 1), (False, 64.0, True)):
+            with self.assertRaises(ValueError):
+                m.transition(*args, self.FACTS)
+        self.assertEqual(m.split_pivot(5, self.FACTS), (5, 0, 5))
+        self.assertEqual(m.split_pivot(11, self.FACTS), (6, 1, 6))
+        self.assertEqual(m.transition(True, 31, False, self.FACTS), 'tree_to_ring')
+        self.assertEqual(m.transition(False, 64, True, self.FACTS), 'ring_to_tree')
+        self.assertEqual(m.transition(False, 40, True, self.FACTS), 'keep')
+
+
 
 class EvidenceTests(unittest.TestCase):
     @classmethod
