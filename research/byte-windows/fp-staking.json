@@ -25505,6 +25505,24 @@
       "source_kind": "first-party clean-room Rust rebuild",
       "boundary_basis": "Complete #115 FDE, rustc 1.95.0 section and checked x86-64 placements",
       "evidence": "research/work-items/RE-008-staking-guard-3c377b0/census.json"
+    },
+    {
+      "id": "node115-staking-restore-filter-4230920",
+      "component": "staking",
+      "target": "node115",
+      "label": "Restore filter for absent signer keys (0x4230920)",
+      "start": 69404960,
+      "end": 69405351,
+      "target_body_sha256": "6030be6b3f51c3a0bb5c555f08864b38433d5b52a58f99bbf86949e624edc032",
+      "source": {
+        "path": "research/work-items/RE-008-staking-restore-filter-4230920/bodies.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "body_sha256": "6030be6b3f51c3a0bb5c555f08864b38433d5b52a58f99bbf86949e624edc032"
+      },
+      "source_kind": "first-party clean-room Rust rebuild",
+      "boundary_basis": "Complete #115 FDE and rustc 1.95.0 section, three placements from shared search and memcmp GOT",
+      "evidence": "research/work-items/RE-008-staking-restore-filter-4230920/census.json"
     }
   ]
 }
