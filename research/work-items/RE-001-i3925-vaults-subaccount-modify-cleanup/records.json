@@ -1,0 +1,91 @@
+{
+  "schema_version": 1,
+  "target": {
+    "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+    "start": 57061584,
+    "end": 57062224,
+    "bytes": 640,
+    "body_sha256": "6e3cbb2b1cf0f9b405ee1a77401e228b18912a763e4e019ab307321d253e9fc3",
+    "instructions": 157,
+    "landing_pads": [
+      57062180,
+      57062185
+    ]
+  },
+  "candidate": {
+    "source": "harness/l1/src/sub_account.rs",
+    "bytes": 573,
+    "body_sha256": "c627fad2d5145b8de677c0f0ee274092234504ae0f773cf6bc4b25f0f13e90fb",
+    "instructions": 145,
+    "normalized_equal_instructions": 134,
+    "non_equal_opcode_groups": 6,
+    "landing_pad_offsets": [
+      529,
+      534
+    ],
+    "relocations": [
+      {
+        "offset": 47,
+        "kind": "R_X86_64_PLT32",
+        "symbol": "_ZN14hl_i3925_b1_l13map19SubAccountsByMaster7get_mut17hd09eacd33d9046c5E",
+        "addend": -4
+      },
+      {
+        "offset": 187,
+        "kind": "R_X86_64_GOTPCREL",
+        "symbol": "_rjem_sdallocx",
+        "addend": -4
+      },
+      {
+        "offset": 280,
+        "kind": "R_X86_64_PLT32",
+        "symbol": ".text._ZN14hl_i3925_b1_l111sub_account17SubAccountTracker13validate_name17h26eb8d46ed2db075E",
+        "addend": -4
+      },
+      {
+        "offset": 379,
+        "kind": "R_X86_64_GOTPCREL",
+        "symbol": "_rjem_sdallocx",
+        "addend": -4
+      },
+      {
+        "offset": 487,
+        "kind": "R_X86_64_GOTPCREL",
+        "symbol": "_rjem_sdallocx",
+        "addend": -4
+      },
+      {
+        "offset": 561,
+        "kind": "R_X86_64_GOTPCREL",
+        "symbol": "_rjem_sdallocx",
+        "addend": -4
+      },
+      {
+        "offset": 569,
+        "kind": "R_X86_64_PLT32",
+        "symbol": "_Unwind_Resume",
+        "addend": -4
+      }
+    ],
+    "residual_offsets": [
+      [
+        "0x18",
+        "0x8"
+      ],
+      [
+        "0x10",
+        "0x8"
+      ]
+    ]
+  },
+  "control": {
+    "change": "Replace action.name.as_deref() with &action.name",
+    "bytes": 541,
+    "instructions": 139,
+    "normalized_equal_instructions": 96,
+    "landing_pad_offsets": [
+      510
+    ]
+  },
+  "status": "unmatched extent and six normalized opcode groups; no registry or gate credit"
+}
