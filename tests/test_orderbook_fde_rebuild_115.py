@@ -150,5 +150,59 @@ class OrderbookFdeRebuild(unittest.TestCase):
         with self.assertRaises(ValueError):
             self.census.verify(doc=doc, bodies=self.bodies, quiet=True)
 
+    def test_merged_accounting_controls(self):
+        reg = json.loads((ROOT / "research/byte-windows.json").read_text())
+        rows = list(reg["windows"])
+        for shard in reg.get("shards", []):
+            rows += json.loads((ROOT / shard).read_text())["windows"]
+        sweep = [w for w in rows if w.get("id") == "node115-re006-obfde-3d987f0"]
+        self.assertEqual(len(sweep), 1)
+        self.assertEqual(
+            (sweep[0]["component"], sweep[0]["end"] - sweep[0]["start"]),
+            ("risk", 834),
+        )
+        self.assertFalse(any(
+            w.get("target") == "node115" and w["start"] <= 0x2360700 < w["end"]
+            for w in rows
+        ))
+
+        coverage = json.loads((ROOT / "research/catalogue/byte-coverage.json").read_text())
+        covered_sweep = [
+            w for w in coverage["windows"]
+            if w.get("id") == "node115-re006-obfde-3d987f0"
+        ]
+        self.assertEqual(len(covered_sweep), 1)
+        self.assertEqual(covered_sweep[0]["component"], "risk")
+        vecdeque = [
+            w for w in coverage["windows"]
+            if w.get("id") == "node115-consensus-low-ring-lower-bound-24c4810"
+        ]
+        self.assertEqual(len(vecdeque), 1)
+        self.assertEqual(
+            (
+                vecdeque[0]["component"],
+                vecdeque[0].get("dependency"),
+                vecdeque[0]["end"] - vecdeque[0]["start"],
+            ),
+            ("consensus", "rust-alloc", 250),
+        )
+        self.assertFalse(any(
+            w["start"] <= 0x2360700 < w["end"] for w in coverage["windows"]
+        ))
+
+        packet = "research/work-items/RE-006-node115-orderbook-fde-rebuild"
+        for name in ("README.md", "windows.json", "bodies.bin"):
+            rel = f"{packet}/{name}"
+            self.assertEqual(
+                reg["evidence_sha256"][rel],
+                self.census.sha((ROOT / rel).read_bytes()),
+            )
+        log = (ROOT / packet / "offline.log").read_text()
+        self.assertIn(
+            "variant=manual_exact_capacity: built 307 B, 39 changed lines", log
+        )
+        self.assertIn("dec r8", log)
+        self.assertIn("cmp rax, r13", log)
+
 if __name__ == '__main__':
     unittest.main()
