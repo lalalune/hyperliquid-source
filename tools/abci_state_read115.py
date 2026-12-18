@@ -870,7 +870,7 @@ def suffix_step(buf, cursor, mask):
 
 def depth_step(bypass, depth):
     """Synthetic one-level model, not an execution of target instructions."""
-    if bypass not in (False, True) or not 0 <= depth <= 255:
+    if type(bypass) is not bool or type(depth) is not int or not 0 <= depth <= 255:
         raise ValueError('invalid synthetic depth')
     if bypass:
         return 'bypass', depth
