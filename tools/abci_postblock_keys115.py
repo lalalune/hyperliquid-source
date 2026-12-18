@@ -719,7 +719,7 @@ def derived(values, nested_prologue):
 
 def key_model(values, status_word, state_word, input_word):
     """Synthetic model for the fixed selected key-construction windows."""
-    require(all(isinstance(x, int) and 0 <= x < 1 << 64 for x in
+    require(all(type(x) is int and 0 <= x < 1 << 64 for x in
                 (status_word, state_word, input_word)), 'model input outside u64')
     special = ((status_word & 0xffffffff) == values['expanded_status_value'] and
                state_word == input_word)
@@ -737,7 +737,7 @@ def key_model(values, status_word, state_word, input_word):
 
 
 def counter_model(tag, counter):
-    require(all(isinstance(x, int) and 0 <= x < 1 << 64 for x in (tag, counter)),
+    require(all(type(x) is int and 0 <= x < 1 << 64 for x in (tag, counter)),
             'model input outside u64')
     if tag & 0xffffffff == 1:
         return tag, min(counter + 1, (1 << 64) - 1)
@@ -745,7 +745,7 @@ def counter_model(tag, counter):
 
 
 def ring_count_model(span, inverse):
-    require(isinstance(span, int) and 0 <= span < 1 << 64, 'span outside u64')
+    require(type(span) is int and 0 <= span < 1 << 64, 'span outside u64')
     return ((span >> 6) * inverse) & ((1 << 64) - 1)
 
 
