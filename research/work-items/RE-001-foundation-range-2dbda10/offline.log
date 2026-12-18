@@ -1,0 +1,25 @@
+research/work-items/RE-001-foundation-range-2dbda10 Linux x86-64 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+3.12.3 capstone 5.0.7 pyelftools 0.33
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+Two builds agree da0664af7af6a5e54543514d61159a3c88b7a726168c433cbcd5eac33d21f538
+Unregistered 0x2dbd590 target 554 compiled 547 c3af0afedb889308003c391aeb52ae55f990a62329094932e05c8f148f4b25e8
+Unregistered 0x2dbd7c0 target 577 compiled 563 d3e9b7a11994c53d08bb82b2bb3abf142a851e2f5e180baa749883ede648de3c
+0x2dbda10 269 raw 253 equal outside fields 253 rejected short, extended and all single-byte low-bit flips
+target/source FDE 3000000058df0e00dc8b02020d01000000420e10420e18410e20440e4083048e038f0202ec0e20410e18420e10420e08410e4000 30000000a0000000000000000d01000000420e10420e18410e20440e4083048e038f0202ec0e20410e18420e10420e08410e4000 CIE 1400000000000000017a5200017810011b0c070890010000
+caller 0x2bdf8f0 0x2be83c8 e8f3531d00 0x2dbd7c0
+caller 0x2bdf8f0 0x2be83f5 e816561d00 0x2dbda10
+partition tail 0x24c45ee memcmp ff155cb5010431c985c00f9ec14d01e64901ce setle
+0x40 _ZN5alloc11collections5btree8navigate142_$LT$impl$u20$alloc..collections..btree..node..NodeRef$LT$BorrowType$C$K$C$V$C$alloc..collections..btree..node..marker..LeafOrInternal$GT$$GT$30find_leaf_edges_spanning_range17heb38467ce8f84065E -> 0x1d66bc0
+0x55 _ZN5alloc11collections9vec_deque21VecDeque$LT$T$C$A$GT$15partition_point17hdca5fbeef910367eE -> 0x24c4480
+0xfe anon.7704ad06b0658e14af6db0ada87ff59b.1.llvm.7115571099923085638 -> 0x644f690
+0x109 _RNvNtNtCsgEmfK2I1SDS_4core5slice5index16slice_index_fail -> 0x64df570
+helper sizes source [647, 450] target [647, 403]
+/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/core/src/slice/index.rs 1020:51 00000000000000004f00000000000000fc03000033000000 GOT -> 0x16817e0
+census.json 4fb0d922753240bc290522997bac954d951e2df84034dee5cf2f982f41c1c6f0
+bodies.bin da0664af7af6a5e54543514d61159a3c88b7a726168c433cbcd5eac33d21f538
