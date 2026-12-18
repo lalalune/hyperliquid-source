@@ -1,0 +1,50 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+2ba87bf31a6b14071701562608300f0471912afc51f9748b80fee90f43b63182  research/work-items/RE-004-node115-pair-indices/harness/Cargo.toml
+ba3ea9ab374457843b42e4e44ef39ee4d5ee95bea6266977c486235113c45aa0  research/work-items/RE-004-node115-pair-indices/harness/Cargo.lock
+6e91226723e681b50f22974c042a1374a9067c6844e38b1e600cc188e0902d2c  research/work-items/RE-004-node115-pair-indices/harness/bin/Cargo.toml
+069303ee4b0496553c7f9d60c8fe1fcf930877a82198e2432460a46267235195  research/work-items/RE-004-node115-spot-iterator-compiled/probe.rs
+1fdedfaa1cc3415a232ff364e580ab379bc8d353a67d5cde3d76520f817b8fc5  research/work-items/RE-006-i3915-orderbook-orig-size/Cargo.toml
+2e5e7c49219eb7e2ae12c29c52f59adfd8aabdcd7c2e9990c891e63d0d6c6602  research/work-items/RE-006-i3915-orderbook-orig-size/Cargo.lock
+29d28cf3ecda264f8076b42c251ca655f8436b2b8489085a72320cde4919d387  research/work-items/RE-006-i3915-orderbook-orig-size/lib.rs
+7df13eb08528708ab8fd0e42bf85e0d6ebdfce46acf958f70f95c363cb989c03  research/work-items/RE-004-node115-spot-slot-collection/sort.rs
+ff5e7be8430bdb11aeda4dfa8bcde8d49fffc229cf1a162dd9ea032a4dfc2e14  research/work-items/RE-004-node115-spot-batch-linked/linked.rs
+61c52e533103e2a82b662390573eaadbabd509aaffeff3dc3d7429eedad70ec6  research/work-items/RE-004-node115-spot-batch-linked/index.patch
+0bb575ebf86bd1e56592724b076e5b8cf51486f44d0564265b66fb9e212d2f78  research/work-items/RE-004-node115-spot-batch-linked/verify.py
+1a6839f662595b54a914714e66279191eb3eb728a340ff881159c6da381c7636  roots.patch
+65b66d74af9bdab9a10377eb33f7706945c69174ac7115f544e147325b07ecba  owner.patch
+40098c52dab40445890b77fd74716f0f71e1c91739ef189cdd829505d95f6f35  source.rs
+4aa007e512174c087f5d796c6df59d52e7418dbdcfe4d21119f3b9bc998ab407  linked.rs
+
+running 7 tests
+test batch_matches_and_growth ... ok
+test first_and_later_poll_panics ... ok
+test ring_and_tree_snapshots ... ok
+test tests::bounds_consumes_one_descriptor ... ok
+test tests::drain_before_advancing ... ok
+test tests::layout ... ok
+test tests::order_filter ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+RE-004 #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 two builds agree 52e854cf8ba53643aa116d2793974627a2fffcb3e45a238a66d4f907e2da87e9
+0x23e0c90 590 / 601 raw, 3 placements, 2 linked local edges, CFI/LSDA agree
+0x24c6ea0 435 / 455 raw, 5 placements, 0 linked local edges, CFI/LSDA agree
+0x22bb2f0 1355 / 1409 raw, 14 placements, 1 linked local edges, CFI/LSDA agree
+0x2315e80 1464 / 1536 raw, 21 placements, 13 linked local edges, CFI/LSDA agree
+0x26f5c10 212 / 244 raw, 8 placements, 0 linked local edges, CFI/LSDA agree
+0x2359710 509 / 601 raw, 23 placements, 11 linked local edges, CFI/LSDA agree
+0x22fe930 84 / 105 raw, 6 placements, 3 linked local edges, CFI/LSDA agree
+0x2313440 203 / 230 raw, 8 placements, 5 linked local edges, CFI/LSDA agree
+0x2444c50 802 / 834 raw, 8 placements, 0 linked local edges, CFI/LSDA agree
+uncredited 0x22b3d40 453 vs 447
+uncredited 0x231dc90 206 vs 233
+uncredited 0x231e050 127 vs 142
+outer -> converter [['0x22b3e0e', '0x23e0c90', '0x2e48e', '0x2e670']]
+shape matches {'0x23e0a30': ['0x64dfb50', '0x24c6ea0', '0x22bb2f0'], '0x23e0c90': ['0x64dfb50', '0x24c6ea0', '0x22bb2f0'], '0x58ef290': ['0x64dfb50', '0x57f7bd0', '0x5346be0'], '0x58ef4f0': ['0x64dfb50', '0x57f7bd0', '0x5346fe0']}
+wrong exclusion value rejected [[487, 1, 0], [972, 1, 0]]
