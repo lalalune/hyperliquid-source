@@ -1,0 +1,58 @@
+Linux x86_64
+3.12.3 (main, Jun 19 2026, 12:46:00) [GCC 13.3.0] 0.33 5.0.7
+GNU nm (GNU Binutils for Ubuntu) 2.42
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+d946eaead0794d369b63bffba9148b0ff4f88d1627b8295d7db7464acc733648  research/work-items/RE-005-i3912-pretty-trailing-stop/build.sh
+a116a7740e492c59417c00b99617313d0bf09d11f8df64253e3323149b5dd697  research/work-items/RE-005-i3912-pretty-trailing-stop/driver.rs
+18aebbc3668279f08cb144c74d91c07803f9cc382889a99325f05050fe7df57e  research/work-items/RE-005-i3912-pretty-trailing-stop/profile.py
+22c914ee50cff86a7849921da2b09829c0d00dc8a83af855d8983fd5d4867469  research/work-items/RE-005-i3912-pretty-trailing-stop/census.py
+1ef14abd712482aedfc3cca94438bc1d7872fa19f1571e46323feb24ab309342  research/work-items/RE-005-i3912-pretty-trailing-stop/../RE-005-i3912-pretty-force-epoch/census.py
+1265e229c712b3fb5c0fe259c30858b04b6eb12ef89edc9cb794175a3c010840  research/work-items/RE-005-i3912-pretty-trailing-stop/../RE-005-i3912-pretty-force-epoch/profile.py
+97bb141ccb5bec2369f0b53631e987fa9d42866881a9a5907b13e0565bd92962  research/work-items/RE-005-i3912-pretty-trailing-stop/../RE-005-i3912-tagged-order-arms/census.py
+bash research/work-items/RE-005-i3912-pretty-trailing-stop/build.sh work/lane29/a1
+rustc 1.95.0 (59807616e 2026-04-14)
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+f17b5f422a7f375a1df4103ab8d36f2288fc09847639c4483c27530ae64caa4a  research/work-items/RE-010-i3912-action-serializers-rmp0814/harness/Cargo.lock
+a116a7740e492c59417c00b99617313d0bf09d11f8df64253e3323149b5dd697  research/work-items/RE-005-i3912-pretty-trailing-stop/driver.rs
+18aebbc3668279f08cb144c74d91c07803f9cc382889a99325f05050fe7df57e  research/work-items/RE-005-i3912-pretty-trailing-stop/profile.py
+b2c018bf9d8adad16698be647558013296e9b78fe0a0b2c9fdf853e2dcda17f4  work/lane29/a1/serde/src/private/ser.rs
+b16bd4d659613d02191bd8467e3e66e712a8dade5aa1a10131f382e2b3a43791  work/lane29/a1/json/src/ser.rs
+12205e3a6cdf4f935eb2153e01661d119b5dc1b1a767483c87787f98b767e29d  work/lane29/a1/json/src/error.rs
+ordinary
+0000000000407792 0000000000002670 t <tagged_arm_rmp::TrailingStopOrderAction as serde_core::ser::Serialize>::serialize
+borrowed
+0000000000407792 0000000000002667 t <tagged_arm_rmp::TrailingStopOrderAction as serde_core::ser::Serialize>::serialize
+bash research/work-items/RE-005-i3912-pretty-trailing-stop/build.sh work/lane29/b1
+rustc 1.95.0 (59807616e 2026-04-14)
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+f17b5f422a7f375a1df4103ab8d36f2288fc09847639c4483c27530ae64caa4a  research/work-items/RE-010-i3912-action-serializers-rmp0814/harness/Cargo.lock
+a116a7740e492c59417c00b99617313d0bf09d11f8df64253e3323149b5dd697  research/work-items/RE-005-i3912-pretty-trailing-stop/driver.rs
+18aebbc3668279f08cb144c74d91c07803f9cc382889a99325f05050fe7df57e  research/work-items/RE-005-i3912-pretty-trailing-stop/profile.py
+b2c018bf9d8adad16698be647558013296e9b78fe0a0b2c9fdf853e2dcda17f4  work/lane29/b1/serde/src/private/ser.rs
+b16bd4d659613d02191bd8467e3e66e712a8dade5aa1a10131f382e2b3a43791  work/lane29/b1/json/src/ser.rs
+12205e3a6cdf4f935eb2153e01661d119b5dc1b1a767483c87787f98b767e29d  work/lane29/b1/json/src/error.rs
+ordinary
+0000000000407792 0000000000002670 t <tagged_arm_rmp::TrailingStopOrderAction as serde_core::ser::Serialize>::serialize
+borrowed
+0000000000407792 0000000000002667 t <tagged_arm_rmp::TrailingStopOrderAction as serde_core::ser::Serialize>::serialize
+python3 -B research/work-items/RE-005-i3912-pretty-trailing-stop/census.py --builds work/lane29/a1 work/lane29/b1
+RE-005 #3912 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 Capstone 5.0.7
+Two builds identical 2670 b4a92816cdefff7cb52134dede4f6fdcf87fcc168003d32ff9a18789097744dd
+ELF 0x46d4190 0x46d4bfb node 2667 probe 2670 unmatched extent, no shared mask or aligned-byte credit
+83 local branch destinations checked, 61 ELF operands
+Residuals [[1080, '498b37', 'mov', 'rsi, qword ptr [r15]'], [1083, '4c39e6', 'cmp', 'rsi, r12'], [1135, '488b5c2418', 'mov', 'rbx, qword ptr [rsp + 0x18]'], [1140, '488b6c2410', 'mov', 'rbp, qword ptr [rsp + 0x10]'], [1358, '6690', 'nop', '']] [[1080, '4d3927', 'cmp', 'qword ptr [r15], r12'], [1089, '488b5c2418', 'mov', 'rbx, qword ptr [rsp + 0x18]'], [1094, '488b6c2410', 'mov', 'rbp, qword ptr [rsp + 0x10]'], [1355, '0f1f440000', 'nop', 'dword ptr [rax + rax]'], [2294, '4c89e6', 'mov', 'rsi, r12']]
+CIE and CFI program equal, different PC ranges. No LSDA.
+helper 0x471ba50 781 vs 784 off-RELA differences unequal extents linked unequal extents CFI False
+helper 0x4713ba0 494 vs 520 off-RELA differences unequal extents linked unequal extents CFI False
+helper 0x46ef430 321 vs 321 off-RELA differences [276, 277] linked [276, 277] CFI True
+helper 0x46708b0 552 vs 552 off-RELA differences [] linked [] CFI True
+helper 0x4598b80 917 vs 977 off-RELA differences unequal extents linked unequal extents CFI False
+helper 0x43bd910 127 vs 142 off-RELA differences unequal extents linked unequal extents CFI False
+helper 0x4719120 323 vs 330 off-RELA differences unequal extents linked unequal extents CFI False
+helper 0x5c54800 121 vs 121 off-RELA differences [] linked [] CFI open
+helper 0x1680e60 18 vs 18 off-RELA differences [] linked [] CFI True
+helper 0x1681da0 25 vs 25 off-RELA differences [] linked [] CFI True
+helper 0x1681e40 25 vs 25 off-RELA differences [] linked [] CFI True
+Borrowed option control {'sha256': '27b018770b39c28972d18f5333a4b929cd1e932f550264aef1785d6dfe5cf70b', 'length': 2667, 'activation': '4d8b3731c0493b45'} vs 31c0493b45387128
+All 244 operand byte mutations changed their recorded destinations.
+Six signed-overflow controls, fourteen instruction mutations and three length rejects passed.
