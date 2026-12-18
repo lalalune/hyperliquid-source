@@ -236,6 +236,7 @@ impl InfoRequestRateLimiter {
     }
 
     fn prune_and_sum(&mut self, ip: IpAddr, now_ms: u64) -> u64 {
+        let ip = canonical_rate_limit_ip(ip);
         let Some(q) = self.entries.get_mut(&ip) else {
             return 0;
         };
@@ -275,7 +276,8 @@ impl InfoRequestRateLimiter {
         elapsed_secs: f64,
     ) -> Result<RateLimitAdmitted, RateLimitExceeded> {
         let weight = request_weight(kind);
-        let used = self.prune_and_sum(user_ip.0, now_ms);
+        let ip = canonical_rate_limit_ip(user_ip.0);
+        let used = self.prune_and_sum(ip, now_ms);
         let metric = RateLimiterMetricSample {
             metric_label: HANDLE_REQUEST_RATE_LIMITER,
             kind,
@@ -292,7 +294,7 @@ impl InfoRequestRateLimiter {
             });
         }
         self.entries
-            .entry(user_ip.0)
+            .entry(ip)
             .or_default()
             .push_back((now_ms, weight));
         Ok(RateLimitAdmitted {
@@ -302,6 +304,21 @@ impl InfoRequestRateLimiter {
             remaining_weight: self.budget - next,
             metric,
         })
+    }
+}
+
+/// Rate-limiter bucket key for `ip`: an IPv4-mapped IPv6 address
+/// (`::ffff:203.0.113.7`, as a dual-stack socket or a proxy header
+/// spells it) is the same client as the plain IPv4 form, so keying
+/// the limiter on the raw `IpAddr` gives that client two buckets and
+/// twice the budget by alternating spellings. Only the limiter key
+/// is canonicalized; `UserIp` itself and the localhost gate keep
+/// the address as presented (`::ffff:127.0.0.1` is still not
+/// localhost there).
+fn canonical_rate_limit_ip(ip: IpAddr) -> IpAddr {
+    match ip {
+        IpAddr::V6(v6) => v6.to_ipv4_mapped().map_or(ip, IpAddr::V4),
+        IpAddr::V4(_) => ip,
     }
 }
 
@@ -560,6 +577,30 @@ mod tests {
             UserIp::from_headers(peer, [("x-forwarded-for", "203.0.113.8, 198.51.100.9")]).ip(),
             "203.0.113.8".parse::<IpAddr>().unwrap()
         );
+    }
+
+    #[test]
+    fn ipv4_mapped_and_plain_ipv4_share_one_rate_limit_bucket() {
+        let mut limiter = InfoRequestRateLimiter::new(20, 60_000);
+        let mapped: IpAddr = "::ffff:203.0.113.7".parse().unwrap();
+        let plain: IpAddr = "203.0.113.7".parse().unwrap();
+        limiter
+            .check_and_record(UserIp(mapped), InfoRequestKind::Meta, 1_000, 0.0)
+            .unwrap();
+        // The plain spelling sees the mapped charge: one bucket, so
+        // the second Meta (weight 20) is over the 20 budget instead
+        // of opening a second bucket with a fresh budget.
+        assert_eq!(limiter.used_weight(plain, 1_000), 20);
+        assert_eq!(limiter.used_weight(mapped, 1_000), 20);
+        assert_eq!(limiter.entries.len(), 1);
+        assert!(limiter.entries.contains_key(&plain));
+        let rejected = limiter.check_and_record(UserIp(plain), InfoRequestKind::Meta, 1_000, 0.0);
+        assert!(rejected.is_err());
+        // A genuine IPv6 client keeps its own bucket, and the
+        // localhost gate still sees the mapped form as presented.
+        let v6: IpAddr = "2001:db8::7".parse().unwrap();
+        assert_eq!(limiter.used_weight(v6, 1_000), 0);
+        assert!(!UserIp("::ffff:127.0.0.1".parse().unwrap()).is_localhost());
     }
 
     #[test]
