@@ -27,7 +27,13 @@ def _ptr(value, name="pointer"):
     if type(value) is int:
         masked = value & MASK64
         return masked if masked else None
-    return value
+    # Opaque tokens are exact text (the HEADER sentinel and node
+    # ids): an object whose __eq__ answers True to everything
+    # compared equal to HEADER and ended the walk before any
+    # node was summed, and a str subclass could do the same.
+    if value is None or type(value) is str:
+        return value
+    raise ValueError("%s is not a pointer value: %r" % (name, value))
 
 
 def _masked_map(mapping, name):
