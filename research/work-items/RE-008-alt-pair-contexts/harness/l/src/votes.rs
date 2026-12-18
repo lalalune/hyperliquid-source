@@ -8,7 +8,7 @@ use super::*;
 #[derive(De)] pub struct UnvalidatedVec<T>(pub Vec<T>);
 #[derive(De, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)] pub struct AssetWire(pub u32);
 /// Seconds written as decimal text.
-#[derive(De)] pub struct FpDecimalString(pub String);
+#[derive(De, PartialEq, Eq, PartialOrd, Ord)] pub struct FpDecimalString(pub String);
 #[derive(De)] pub struct DurationString(pub FpDecimalString);
 #[derive(De, Clone, Copy)] pub struct Token(pub usize);
 #[derive(De, Clone, Copy)] pub struct AssetKind(pub u8);
@@ -77,7 +77,7 @@ type SideNames = SideMap<UnvalidatedString>;
     StandaloneOutcome { side_names: SideNames }, Question, QuestionOutcome { parent: TemplateId } }
 #[derive(De)] #[serde(rename_all = "camelCase")] pub struct RegisterTokensAndOutcomeArgs { pub quote_token: Un<Token>, pub name_and_description: UnvalidatedOutcomeNameAndDescription, pub side_names: SideNames }
 #[derive(De)] #[serde(rename_all = "camelCase")] pub struct RegisterTokensAndQuestionArgs { pub quote_token: Un<Token>, pub question_name_and_description: UnvalidatedOutcomeNameAndDescription, pub fallback_name_and_description: UnvalidatedOutcomeNameAndDescription, pub named_outcomes: UnvalidatedVec<UnvalidatedOutcomeNameAndDescription> }
-#[derive(De, PartialEq, Eq, PartialOrd, Ord)] #[serde(rename_all = "camelCase")] pub struct SettleOutcomeArgs { pub outcome: Un<u64>, pub settle_fraction: Un<String>, pub details: UnvalidatedString, pub name_and_description: UnvalidatedOutcomeNameAndDescription, pub side_names: SideNames }
+#[derive(De, PartialEq, Eq, PartialOrd, Ord)] #[serde(rename_all = "camelCase")] pub struct SettleOutcomeArgs { pub outcome: Un<u64>, pub settle_fraction: Un<FpDecimalString>, pub details: UnvalidatedString, pub name_and_description: UnvalidatedOutcomeNameAndDescription, pub side_names: SideNames }
 #[derive(De)] #[serde(rename_all = "camelCase")] pub struct SettleQuestionArgs { pub question: Un<u64>, pub outcome_settlements: UnvalidatedSet<SettleOutcomeArgs>, pub name_and_description: UnvalidatedOutcomeNameAndDescription }
 #[derive(De)] #[serde(rename_all = "camelCase")] pub struct RegisterTemplateArgs { pub id: TemplateId, pub role: UnvalidatedTemplateRole, pub name_and_description: UnvalidatedOutcomeNameAndDescription, pub keyword_to_hint: L1Map<String, KeywordHint> }
 #[derive(De)] #[serde(rename_all = "camelCase")] pub struct RegisterTemplateGroupArgs { pub question_template: RegisterTemplateArgs, pub named_outcome_templates: UnvalidatedVec<RegisterTemplateArgs> }
