@@ -15676,33 +15676,6 @@
       }
     },
     {
-      "id": "node115-evm-pool-lookup-4210e00",
-      "target": "node115",
-      "component": "evm",
-      "start": 69275136,
-      "end": 69275537,
-      "label": "EVM pool address and cached transaction hash membership (0x4210e00)",
-      "source_kind": "Rust 1.95.0 layout probe",
-      "boundary_basis": "Full FDE and STT_FUNC, CFI, caller at 0x434dc20 and both local callees",
-      "evidence": "research/work-items/RE-001-node115-evm-pool-lookup/records.json",
-      "target_body_sha256": "0a26b0e0f41417ea80862a56b4c09e4d9758b8331212a3f0f1f92caecd07c5ca",
-      "source": {
-        "path": "research/work-items/RE-001-node115-evm-pool-lookup/body.bin",
-        "encoding": "binary",
-        "offset": 0,
-        "length": 401,
-        "body_sha256": "a655895b6ac70061834695040438b1006fd930023efb9390bb29d7949565f51e"
-      },
-      "relocations": {
-        "path": "research/work-items/RE-001-node115-evm-pool-lookup/records.json",
-        "pointer": [
-          "cases",
-          "0x4210e00",
-          "relocations"
-        ]
-      }
-    },
-    {
       "id": "node115-evm-context-seq-2f8e690",
       "target": "node115",
       "component": "evm",
@@ -15806,6 +15779,60 @@
         "pointer": [
           "records",
           1,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-evm-send-seq-48195f0",
+      "target": "node115",
+      "component": "evm",
+      "label": "evm SendToEvmData::visit_seq (0x48195f0)",
+      "start": 75601392,
+      "end": 75602243,
+      "target_body_sha256": "6678bd1b15771712a9d24d23a70b9872c7af2fc9854671be74ac53fec5ee0fad",
+      "source": {
+        "path": "research/work-items/RE-011-evm-send-seq-48195f0/bodies.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "length": 851,
+        "body_sha256": "5893b7fb435fe33772a72033b4404726b04f6435ebff7f36c15fc1ee5625b5d0"
+      },
+      "source_kind": "Rust 1.95.0 ThinLTO reconstruction",
+      "evidence": "research/work-items/RE-011-evm-send-seq-48195f0/census.json",
+      "boundary_basis": "Complete node 115 FDE, direct calls and equal-length post-ThinLTO STT_FUNC",
+      "relocations": {
+        "path": "research/work-items/RE-011-evm-send-seq-48195f0/census.json",
+        "pointer": [
+          "records",
+          0,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-evm-pool-lookup-4210e00",
+      "target": "node115",
+      "component": "evm",
+      "start": 69275136,
+      "end": 69275537,
+      "label": "EVM pool address and cached transaction hash membership (0x4210e00)",
+      "source_kind": "Rust 1.95.0 layout probe",
+      "boundary_basis": "Full FDE and STT_FUNC, CFI, caller at 0x434dc20 and both local callees",
+      "evidence": "research/work-items/RE-001-node115-evm-pool-lookup/records.json",
+      "target_body_sha256": "0a26b0e0f41417ea80862a56b4c09e4d9758b8331212a3f0f1f92caecd07c5ca",
+      "source": {
+        "path": "research/work-items/RE-001-node115-evm-pool-lookup/body.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "length": 401,
+        "body_sha256": "a655895b6ac70061834695040438b1006fd930023efb9390bb29d7949565f51e"
+      },
+      "relocations": {
+        "path": "research/work-items/RE-001-node115-evm-pool-lookup/records.json",
+        "pointer": [
+          "cases",
+          "0x4210e00",
           "relocations"
         ]
       }

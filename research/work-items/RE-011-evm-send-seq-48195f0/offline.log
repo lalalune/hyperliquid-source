@@ -1,0 +1,31 @@
+RE-011 #3918 SendToEvmData 0x48195f0
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+3.12.3 (main, Jun 19 2026, 12:46:00) [GCC 13.3.0] 0.33
+bash research/work-items/RE-011-evm-send-seq-48195f0/build.sh work/iter25/a
+    Finished `release` profile [optimized] target(s) in 28.74s
+python3 -B research/work-items/RE-011-evm-send-seq-48195f0/census.py work/iter25/a/target/release/deps
+0x48195f0..0x4819943 SendToEvmData::visit_seq raw=772/851 fields=21 unmasked=767 diff=0 CFI=63 helpers=9
+bodies.bin 5893b7fb435fe33772a72033b4404726b04f6435ebff7f36c15fc1ee5625b5d0
+census.json b274506c1b089115c7b5c95809090511873aa4a4a3278399bbee53a4cc947e1f
+PASS truncation, opcode flip, shifted start and every mask omission rejected
+python3 -B research/work-items/RE-011-evm-send-seq-48195f0/negative.py work/iter25/a/target/release/deps
+0x48195f0..0x4819943 SendToEvmData::visit_seq raw=772/851 fields=21 unmasked=767 diff=0 CFI=63 helpers=9
+0x48195f0 44 target mutations rejected
+bash research/work-items/RE-011-evm-send-seq-48195f0/build.sh work/iter25/b
+    Finished `release` profile [optimized] target(s) in 39.32s
+python3 -B research/work-items/RE-011-evm-send-seq-48195f0/census.py work/iter25/b/target/release/deps
+0x48195f0..0x4819943 SendToEvmData::visit_seq raw=772/851 fields=21 unmasked=767 diff=0 CFI=63 helpers=9
+bodies.bin 5893b7fb435fe33772a72033b4404726b04f6435ebff7f36c15fc1ee5625b5d0
+census.json b274506c1b089115c7b5c95809090511873aa4a4a3278399bbee53a4cc947e1f
+PASS truncation, opcode flip, shifted start and every mask omission rejected
+python3 -B research/work-items/RE-011-evm-send-seq-48195f0/negative.py work/iter25/b/target/release/deps
+0x48195f0..0x4819943 SendToEvmData::visit_seq raw=772/851 fields=21 unmasked=767 diff=0 CFI=63 helpers=9
+0x48195f0 44 target mutations rejected
