@@ -135,7 +135,9 @@ class Rot13BlockCipher:
                 "name": GROUP_NAME,
                 "base_offset": GROUP_BASE_OFFSET,
                 "map": GROUP_MAP,
-                "entries": dict(MAP_ENTRIES),
+                # Copy each entry too: a shallow copy would alias the
+                # shared MAP_ENTRIES dicts across every cipher.
+                "entries": {k: dict(v) for k, v in MAP_ENTRIES.items()},
             }
         ]
 
