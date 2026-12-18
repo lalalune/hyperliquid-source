@@ -128,9 +128,15 @@ def two_run_search(f0, f2, f3, keys, key):
     f2 = _word("f2", f2)
     f3 = _word("f3", f3)
     key = _word("key", key)
-    keys = _LazyKeys(keys)
     if f3 == 0:
         return (1, 0)
+    # keys is the physical record array: bytes would be searched
+    # as its byte values, a dict by integer key and a str by
+    # character, none of which is a record's first qword. Checked
+    # after the empty arm, which reads no record.
+    if type(keys) not in (list, tuple):
+        raise ValueError("keys must be an exact list/tuple: %r" % (keys,))
+    keys = _LazyKeys(keys)
     start = (f2 - f0) & MASK if f2 >= f0 else f2
     skip = (f0 - start) & MASK
     if f3 <= skip:
