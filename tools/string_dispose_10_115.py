@@ -84,6 +84,19 @@ def dispose_record_strings(record):
     The record's own slots are left unchanged, exactly as the
     routine leaves them.
     """
+    # The inline flag is the pointer-equality outcome, an exact
+    # bool: a truthy "false" skipped every heap free (leaking
+    # all ten buffers) and a falsy [] freed an inline SSO
+    # buffer. Validate all ten before recording any free, so a
+    # malformed later field cannot leave a partial disposal.
+    for offset in FIELD_OFFSETS:
+        field = record.fields[offset]
+        if type(field.inline) is not bool:
+            raise ValueError(
+                "inline flag at %#x must be an exact bool: %r"
+                % (offset, field.inline))
+        if not field.inline:
+            _qword("capacity", field.capacity)
     freed = []
     for offset in FIELD_OFFSETS:
         field = record.fields[offset]
