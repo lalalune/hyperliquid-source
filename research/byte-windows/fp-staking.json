@@ -26211,6 +26211,26 @@
       "evidence": "research/work-items/RE-008-staking-cstaking-map/census.json",
       "boundary_basis": "Complete #115 FDE and ThinLTO STT_FUNC, caller, 26 duplicate keys and 17 missing fields",
       "comparison_mode": "extent-mismatch"
+    },
+    {
+      "id": "node115-staking-vote-locks-4221ca0",
+      "component": "staking",
+      "target": "node115",
+      "label": "Governance vote extends every user delegation lock (0x4221ca0)",
+      "start": 69344416,
+      "end": 69345084,
+      "comparison_mode": "extent-mismatch",
+      "source_kind": "Rust 1.95.0 ThinLTO with voting caller and both map helpers",
+      "boundary_basis": "Complete #115 FDE and complete Rust STT_FUNC, no alignment credit",
+      "target_body_sha256": "ff0c0799766054c61395725e9424b652a812dee7532ae72d05d4580d09c2e823",
+      "evidence": "research/work-items/RE-008-staking-vote-locks-4221ca0/census.json",
+      "source": {
+        "path": "research/work-items/RE-008-staking-vote-locks-4221ca0/bodies.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "length": 667,
+        "body_sha256": "93bb31658661c5ff46a9e83a56bf83dfb27bdcfbdc70d39d17999b43327023d8"
+      }
     }
   ]
 }
