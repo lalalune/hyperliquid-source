@@ -1,0 +1,287 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "records": [
+    {
+      "swapped_offset": 98,
+      "start": 59724272,
+      "end": 59724673,
+      "symbol": "core::ptr::drop_in_place::<<alloc::collections::btree::node::Handle<alloc::collections::btree::node::NodeRef<alloc::collections::btree::node::marker::Dying, _, _, _>, alloc::collections::btree::node::marker::KV>>::drop_key_val::Dropper<state::Value>>",
+      "source_offset": 0,
+      "source_body_sha256": "292ee80a2adc12f75b49f10af9dfe94cc85ae23b64b9ff02985c155ada4ac6e5",
+      "target_body_sha256": "ded49c04ef019caccbb46e89f058dbd2331d5d7fd1f0d558116c5ab3fb8ae7e6",
+      "raw_equal": 352,
+      "outside": 349,
+      "raw_target": "415741564155415453488b0748b9f1ffffffffffff7f4883c10f4831c14885c0b805000000480f48c14883f803730a5b415c415d415e415fc34889fb742d4883f8047536488b7b104c8b631849ffc4904983fc010f84810000004c8d7f4849ffcce86a9149004c89ffebe5488b73084885f674bb488b7b10eb7a488b73204885f6743a4883feff747c4883feee777f488d04f5170000004883e0f04801c64883c6117419488b7b184829c731d24883fe100f92c2c1e202ff15f3a1be024889dfe88b0b4b00488b034885c00f845effffff488b7b08486bf068eb19488b43084885c00f8447ffffff488b7b1048c1e003488d34c031d25b415c415d415e415fff25aba1be02488d3d2455b802eb07488d3d0b56b802ff1515a2be020f0b4989c6488b034885c0745b488b7b08486bf068eb494989c64889dfe82372ffffeb44ff158ba1be024989c60f1f84000000000049ffcc74114d8d6f484c89ffe86f9049004d89efebea488b43084885c07414488b7b1048c1e003488d34c031d2ff152da1be024c89f7e8d5b6af02ff153fa1be02",
+      "context": {
+        "0x38f29b6": {
+          "owner": "0x38f2960",
+          "end": "0x38f2a0b",
+          "raw": "4881c710010000e835280000"
+        },
+        "0x3930d11": {
+          "owner": "0x3930c40",
+          "end": "0x3930d53",
+          "raw": "4881c710010000e8da44fcff"
+        }
+      },
+      "unwind": {
+        "fde": 19014948,
+        "cie": 17028612,
+        "start": 59724272,
+        "end": 59724673,
+        "lsda": 2958372,
+        "object_fde": "500000006000000000000000910100000400000000420e10420e18420e20420e28410e3083068c058d048e038f02670e28420e20420e18420e10420e08410e3002be0e28420e20420e18420e10420e08460e3000",
+        "target_fde": "50000000244f1e00c42c6d029101000004effe0aff420e10420e18420e20420e28410e3083068c058d048e038f02670e28420e20420e18420e10420e08410e3002be0e28420e20420e18420e10420e08460e3000",
+        "extra_object_nops": 0,
+        "lsda_bytes": "ff9b2901226105c50200bd01089d0200950206b20200b50208bf0201d5020c8b0301e1023000007f0000000000000000"
+      },
+      "relocations": [
+        {
+          "offset": 98,
+          "type": 4,
+          "addend": -4,
+          "symbol": "core::ptr::drop_in_place::<state::Value>",
+          "destination": "0x3d8e3c0"
+        },
+        {
+          "offset": 185,
+          "type": 9,
+          "addend": -4,
+          "symbol": "_rjem_sdallocx",
+          "destination": "0x64df4a0",
+          "via_got": "0x635de30"
+        },
+        {
+          "offset": 193,
+          "type": 4,
+          "addend": -4,
+          "symbol": "<alloc::vec::Vec<indexmap::Bucket<alloc::string::String, state::Value>> as core::ops::drop::Drop>::drop",
+          "destination": "0x3da5e40"
+        },
+        {
+          "offset": 257,
+          "type": 9,
+          "addend": -4,
+          "symbol": "_rjem_sdallocx",
+          "destination": "0x64df4a0",
+          "via_got": "0x635de30"
+        },
+        {
+          "offset": 264,
+          "type": 2,
+          "addend": -4,
+          "symbol": "Location",
+          "destination": "0x647a820",
+          "location": {
+            "source_file": "./src/node115-risk-spot-hold-reserve/vendor/hashbrown-0.15.2/src/raw/mod.rs",
+            "target_file": "/home/ubuntu/hl/code_Mainnet/z_vendor/hashbrown-0.15.2/src/raw/mod.rs",
+            "line": 2489,
+            "column": 9
+          }
+        },
+        {
+          "offset": 273,
+          "type": 2,
+          "addend": -4,
+          "symbol": "Location",
+          "destination": "0x647a910",
+          "location": {
+            "source_file": "./src/node115-risk-spot-hold-reserve/vendor/hashbrown-0.15.2/src/raw/mod.rs",
+            "target_file": "/home/ubuntu/hl/code_Mainnet/z_vendor/hashbrown-0.15.2/src/raw/mod.rs",
+            "line": 169,
+            "column": 43
+          }
+        },
+        {
+          "offset": 279,
+          "type": 9,
+          "addend": -4,
+          "symbol": "core::panicking::panic_const::panic_const_add_overflow",
+          "destination": "0x64df520",
+          "via_got": "0x1681da0"
+        },
+        {
+          "offset": 313,
+          "type": 4,
+          "addend": -4,
+          "symbol": "core::ptr::drop_in_place::<alloc::vec::Vec<indexmap::Bucket<alloc::string::String, state::Value>>>",
+          "destination": "0x38ec550"
+        },
+        {
+          "offset": 321,
+          "type": 9,
+          "addend": -4,
+          "symbol": "core::panicking::panic_in_cleanup",
+          "destination": "0x64df4c0",
+          "via_got": "0x1680cab"
+        },
+        {
+          "offset": 349,
+          "type": 4,
+          "addend": -4,
+          "symbol": "core::ptr::drop_in_place::<state::Value>",
+          "destination": "0x3d8e3c0"
+        },
+        {
+          "offset": 383,
+          "type": 9,
+          "addend": -4,
+          "symbol": "_rjem_sdallocx",
+          "destination": "0x64df4a0",
+          "via_got": "0x635de30"
+        },
+        {
+          "offset": 391,
+          "type": 4,
+          "addend": -4,
+          "symbol": "_Unwind_Resume",
+          "destination": "0x63f0a50"
+        },
+        {
+          "offset": 397,
+          "type": 9,
+          "addend": -4,
+          "symbol": "core::panicking::panic_in_cleanup",
+          "destination": "0x64df4c0",
+          "via_got": "0x1680cab"
+        }
+      ],
+      "helpers": {
+        "0x3d8e3c0": {
+          "symbol": "core::ptr::drop_in_place::<state::Value>",
+          "start": 64545728,
+          "source_length": 417,
+          "target_length": 273,
+          "source_sha256": "891cbe0ceac823cb7a51dfd468e15597940ce967d3f721d3a63c4a6db3c1f179",
+          "target_sha256": "e39e86261a4015d5fca0388be2f5fb0f73e2177ea560f922d38f8d45691a68d4"
+        },
+        "0x3da5e40": {
+          "start": 64642624,
+          "symbol": "<alloc::vec::Vec<indexmap::Bucket<alloc::string::String, state::Value>> as core::ops::drop::Drop>::drop",
+          "source_length": 116,
+          "target_length": 116,
+          "source_sha256": "6e6106517ce0eab7edd3f6a29c6bfaac0398ab581752a05161d8aa7a979e1e85",
+          "target_sha256": "34c9b93c24bc8b3c087a54394258e94aafef8a464cb34d7c2937e084486c47f2",
+          "fields": [
+            {
+              "offset": 46,
+              "kind": 4,
+              "destination": "0x3d96260",
+              "symbol": "core::ptr::drop_in_place::<indexmap::Bucket<alloc::string::String, state::Value>>"
+            },
+            {
+              "offset": 93,
+              "kind": 4,
+              "destination": "0x3d96260",
+              "symbol": "core::ptr::drop_in_place::<indexmap::Bucket<alloc::string::String, state::Value>>"
+            },
+            {
+              "offset": 106,
+              "kind": 4,
+              "destination": "0x63f0a50",
+              "symbol": "_Unwind_Resume"
+            },
+            {
+              "offset": 112,
+              "kind": 9,
+              "destination": "0x64df4c0",
+              "symbol": "core::panicking::panic_in_cleanup"
+            }
+          ],
+          "raw_equal": 100,
+          "outside": 100
+        },
+        "0x38ec550": {
+          "start": 59688272,
+          "symbol": "core::ptr::drop_in_place::<alloc::vec::Vec<indexmap::Bucket<alloc::string::String, state::Value>>>",
+          "source_length": 86,
+          "target_length": 86,
+          "source_sha256": "57116b2d093668e116a266131550a5b83a344d33b1eb2596d3b3405788baaeb3",
+          "target_sha256": "89641b2e2d5b599f25167c5b9e084d8357e22db31435917cb473b08709eb5368",
+          "fields": [
+            {
+              "offset": 8,
+              "kind": 4,
+              "destination": "0x3da5e40",
+              "symbol": "<alloc::vec::Vec<indexmap::Bucket<alloc::string::String, state::Value>> as core::ops::drop::Drop>::drop"
+            },
+            {
+              "offset": 39,
+              "kind": 9,
+              "destination": "0x64df4a0",
+              "symbol": "_rjem_sdallocx"
+            },
+            {
+              "offset": 74,
+              "kind": 9,
+              "destination": "0x64df4a0",
+              "symbol": "_rjem_sdallocx"
+            },
+            {
+              "offset": 82,
+              "kind": 4,
+              "destination": "0x63f0a50",
+              "symbol": "_Unwind_Resume"
+            }
+          ],
+          "raw_equal": 71,
+          "outside": 70
+        }
+      }
+    }
+  ],
+  "separate_build": {
+    "start": 64545728,
+    "symbol": "core::ptr::drop_in_place::<state::Value>",
+    "source_length": 273,
+    "target_length": 273,
+    "source_sha256": "5ce3476db88cc3e440ca4123aff1264d6bdd9ab1a0a86adf6b1d87e891c1e1ed",
+    "target_sha256": "e39e86261a4015d5fca0388be2f5fb0f73e2177ea560f922d38f8d45691a68d4",
+    "fields": [
+      {
+        "offset": 110,
+        "kind": 4,
+        "destination": "0x3d8e3c0",
+        "symbol": "core::ptr::drop_in_place::<state::Value>"
+      },
+      {
+        "offset": 149,
+        "kind": 4,
+        "destination": "0x3d81c40",
+        "symbol": "core::ptr::drop_in_place::<indexmap::map::core::IndexMapCore<alloc::string::String, state::Value>>"
+      },
+      {
+        "offset": 192,
+        "kind": 9,
+        "destination": "0x64df4a0",
+        "symbol": "_rjem_sdallocx"
+      },
+      {
+        "offset": 221,
+        "kind": 4,
+        "destination": "0x3d8e3c0",
+        "symbol": "core::ptr::drop_in_place::<state::Value>"
+      },
+      {
+        "offset": 255,
+        "kind": 9,
+        "destination": "0x64df4a0",
+        "symbol": "_rjem_sdallocx"
+      },
+      {
+        "offset": 263,
+        "kind": 4,
+        "destination": "0x63f0a50",
+        "symbol": "_Unwind_Resume"
+      },
+      {
+        "offset": 269,
+        "kind": 9,
+        "destination": "0x64df4c0",
+        "symbol": "core::panicking::panic_in_cleanup"
+      }
+    ],
+    "raw_equal": 245,
+    "outside": 245
+  }
+}
