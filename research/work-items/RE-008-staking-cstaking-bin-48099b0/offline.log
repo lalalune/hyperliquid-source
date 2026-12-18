@@ -1,0 +1,9 @@
+Rust tests ['test tests::empty_and_truncated ... ok', 'test tests::first_byte_and_suffix ... ok']
+Same-size FDEs 112 nearest by differences outside object fields [(36, '0x48099b0'), (44, '0x4814850'), (47, '0x1802490')]
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 rustc 1.95.0 (59807616e 2026-04-14)
+0x48099b0 raw 150 placed 177 of 225 instructions 48 control 3132
+Unmatched. Two builds, CFI, data references, semantic and corruption controls passed.
+Rust tests ['test tests::empty_and_truncated ... ok', 'test tests::first_byte_and_suffix ... ok']
+Cross-crate 0x48099b0 raw 187 placed 225 RELA 10
+Closest FDEs [(0, '0x48099b0'), (18, '0x4814850'), (21, '0x1802490')] indirect control 226
+PASS a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 two builds, CFI, unique outside RELA, corruption controls
