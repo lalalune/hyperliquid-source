@@ -1,0 +1,21 @@
+node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+0x36ce420 [('0x3734590', '0x3734abd'), ('0x3763f50', '0x376420b')]
+0x36ce500 [('0x3743370', '0x374362b')]
+0x36d6fd0 [('0x372eed0', '0x372f250'), ('0x3768480', '0x3768710')]
+map cleanup 0x36d1c00 0d8ee44e01296e960b3a5fc9eb88e8fb80ce93c91d8b8ba32f281befc5b725ee ['0x39337c0', '0x458bc60', '0x64df4a0', '0x64df4a0', '0x63f0a50']
+map cleanup 0x36d1c70 8d40bcf92b0e07a4ea3595589020ebb6d9049a464730204c43cd3d7ee6a352ad ['0x39337c0', '0x458bc60', '0x64df4a0', '0x64df4a0', '0x63f0a50']
+0x36ce420 209 170 165 core::ptr::drop_in_place::<([u8; 20: usize], row_cleanup::Book)>
+LSDA ff9b21011c0c059b010011320000430c75004f6c0000bb0108cb0101c3010e00007f000000000000 bindings ['0x392f8e0', '0x64df4a0', '0x39337c0', '0x458bc60', '0x64df4a0', '0x64df4a0', '0x63f0a50', '0x64df4a0', '0x36d1c00', '0x63f0a50', '0x64df4c0']
+0x36ce500 209 170 165 core::ptr::drop_in_place::<([u8; 20: usize], row_cleanup::Book)>
+LSDA ff9b21011c0c059b010011320000430c75004f6c0000bb0108cb0101c3010e00007f000000000000 bindings ['0x392f8e0', '0x64df4a0', '0x39337c0', '0x458bc60', '0x64df4a0', '0x64df4a0', '0x63f0a50', '0x64df4a0', '0x36d1c70', '0x63f0a50', '0x64df4c0']
+0x36d6fd0 207 189 187 core::ptr::drop_in_place::<row_cleanup::Pending>
+LSDA ffff01095909ab0100626d0000000000 bindings ['0x458c6e0', '0x64df4a0', '0x393a200', '0x64df4a0', '0x63f0a50']
+0x36ce420 209 170 165 core::ptr::drop_in_place::<([u8; 20: usize], row_cleanup::Book)>
+LSDA ff9b21011c0c059b010011320000430c75004f6c0000bb0108cb0101c3010e00007f000000000000 bindings ['0x392f8e0', '0x64df4a0', '0x39337c0', '0x458bc60', '0x64df4a0', '0x64df4a0', '0x63f0a50', '0x64df4a0', '0x36d1c00', '0x63f0a50', '0x64df4c0']
+0x36ce500 209 170 165 core::ptr::drop_in_place::<([u8; 20: usize], row_cleanup::Book)>
+LSDA ff9b21011c0c059b010011320000430c75004f6c0000bb0108cb0101c3010e00007f000000000000 bindings ['0x392f8e0', '0x64df4a0', '0x39337c0', '0x458bc60', '0x64df4a0', '0x64df4a0', '0x63f0a50', '0x64df4a0', '0x36d1c70', '0x63f0a50', '0x64df4c0']
+0x36d6fd0 207 189 187 core::ptr::drop_in_place::<row_cleanup::Pending>
+LSDA ffff01095909ab0100626d0000000000 bindings ['0x458c6e0', '0x64df4a0', '0x393a200', '0x64df4a0', '0x63f0a50']
+bodies.bin 03d61e54c9db8097bc050e551c395fcf219e955f1b6b474a2fa30cbeb6ace00b
+census.json 916d747588c2d82d813a8775f2dac5aad01e34e9f8f910cdf1f5854eadd76ab4
+verified both builds, CFI, LSDA, shift, bit flip and all displacement controls
