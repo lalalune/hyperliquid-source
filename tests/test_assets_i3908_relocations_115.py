@@ -57,6 +57,13 @@ class AssetsI3908RelocationsTest(unittest.TestCase):
             actual = hashlib.sha256((PACKET / rel).read_bytes()).hexdigest()
             self.assertEqual(actual, want, f"MANIFEST mismatch for {rel}")
 
+    def test_stale_witness_relocation_bounds(self) -> None:
+        fits = self.mod._relocations_fit_window
+        self.assertTrue(fits([{"offset": 0}, {"offset": 110}], 114))
+        self.assertFalse(fits([{"offset": 210}], 114), "stale 0x24a57d0 row must be excluded")
+        self.assertFalse(fits([{"offset": 111}], 114), "a truncated four-byte field must be excluded")
+        self.assertFalse(fits([{"offset": -4}], 114), "a negative field must be excluded")
+
     def test_deterministic_rebuild_and_counts(self) -> None:
         placed, rejected, comp, _delta = self.mod.run_placement(ROOT, ROOT / "research/byte-windows.json")
         self.assertEqual(placed, self.placed)

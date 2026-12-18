@@ -98,6 +98,10 @@ def region_idx(va: int) -> int:
     return 2
 
 
+def _relocations_fit_window(rows: list[dict], size: int) -> bool:
+    return all(isinstance(r.get("offset"), int) and 0 <= r["offset"] and r["offset"] + 4 <= size for r in rows)
+
+
 def parse_target(root: Path) -> tuple[bytes, dict[str, dict], dict[int, int]]:
     blob = (root / TARGET_REL).read_bytes()
     if len(blob) != TARGET_SIZE or sha256_bytes(blob) != TARGET_SHA256:
@@ -397,6 +401,10 @@ def run_placement(root: Path, registry_path: Path) -> tuple[bytes, bytes, dict, 
         if not rels:
             continue
         s, e = w["start"], w["end"]
+        # A stale positional evidence pointer is not a usable witness. Skip
+        # rows that cannot be four-byte fields of this exact target window.
+        if not _relocations_fit_window(rels, e - s):
+            continue
         sig = (
             cur["source"]["body_sha256"],
             tuple((r["offset"], r.get("kind", r.get("type")), r["addend"]) for r in rels),

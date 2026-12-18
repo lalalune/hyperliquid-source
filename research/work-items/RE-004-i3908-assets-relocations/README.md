@@ -75,6 +75,17 @@ Across all `241` pre-swarm `assets` windows (strictly disjoint from Batch 1
      `node115-i3908-*` batches and remaining unmatched `assets` FDEs remain open
      for subsequent #3908 batches. No captured binary was executed.
 
+## Current-registry compatibility replay (2026-12-17)
+
+The current registry exposed three stale positional relocation pointers in held-out, non-`assets` witnesses:
+`0x24a57d0..0x24a5842` (114 B), `0x3be3560..0x3be35e6` (134 B), and
+`0x51784b0..0x5178536` (134 B). Their referenced rows now belong to other functions and contain offsets
+outside those extents. The witness pass rejects any candidate with a negative or truncated four-byte field;
+it does not edit the cited evidence or any registered window. With those malformed witnesses excluded, the
+rebuild remains byte-for-byte identical to `placed.bin`, `rejected.bin`, and `comparison.json`: 140 windows,
+24,750 B, 328 accepted and 7 rejected relocations, and +1,283 raw-equal bytes. The focused tests also retain
+all reversibility, destination-shift, and corruption controls. No acceptance gate changes.
+
 ## Offline replay
 
 ```bash
