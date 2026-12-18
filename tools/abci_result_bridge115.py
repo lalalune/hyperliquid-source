@@ -535,7 +535,7 @@ def select_functions(fdes, index):
 
 
 def split_pivot(index, facts):
-    if not isinstance(index, int) or not 0 <= index <= facts['leaf_entry_limit']:
+    if type(index) is not int or not 0 <= index <= facts['leaf_entry_limit']:
         raise ValueError('split insertion index out of range')
     low, high = facts['split_lower_cut'], facts['split_upper_cut']
     if index < low:
@@ -548,7 +548,9 @@ def split_pivot(index, facts):
 
 
 def transition(tree, count, lookup_nonzero, facts):
-    if not isinstance(count, int) or not 0 <= count < 1 << 64:
+    if type(tree) is not bool or type(lookup_nonzero) is not bool:
+        raise ValueError('representation flags are not exact booleans')
+    if type(count) is not int or not 0 <= count < 1 << 64:
         raise ValueError('count outside u64')
     if tree and count < facts['tree_to_ring_threshold']:
         return 'tree_to_ring'
