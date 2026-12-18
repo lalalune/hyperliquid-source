@@ -8247,6 +8247,60 @@
           "relocations"
         ]
       }
+    },
+    {
+      "id": "node115-i3922-simulation-join-2e4ac30",
+      "component": "evm-rpc",
+      "target": "node115",
+      "start": 48540720,
+      "end": 48541100,
+      "dependency": "vendored-crates",
+      "label": "eth_call worker JoinHandle poll (0x2e4ac30)",
+      "target_body_sha256": "4a48e78a28cfc0d0a7ac1a6e1a5adcd8dd8bb454223a2fe40729db923107d754",
+      "source": {
+        "path": "research/work-items/RE-011-i3922-simulation-joins/joins.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "body_sha256": "ca7e0d848ec5cbb2e8ff5ba9fe471ce85a271487769046fd1b1cec6d5b408ea6"
+      },
+      "source_kind": "rustc 1.95.0 ThinLTO with Tokio 1.53.1 and modeled simulation outputs",
+      "boundary_basis": "Complete ELF FDE and object function, direct caller and LSDA in rebuild.py",
+      "evidence": "research/work-items/RE-011-i3922-simulation-joins/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-011-i3922-simulation-joins/records.json",
+        "pointer": [
+          "records",
+          0,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-i3922-simulation-join-2deed90",
+      "component": "evm-rpc",
+      "target": "node115",
+      "start": 48164240,
+      "end": 48164405,
+      "dependency": "rust-core",
+      "label": "eth_estimateGas join poll result drop (0x2deed90)",
+      "target_body_sha256": "4005964e78790948db4d77a4e819f0d8bb64389bd591767cbd6acda35a451d55",
+      "source": {
+        "path": "research/work-items/RE-011-i3922-simulation-joins/joins.bin",
+        "encoding": "binary",
+        "offset": 380,
+        "body_sha256": "63b7fc5384a0db0d93e7561ca931875f5ac9a3bd6541351b8488c71097e6df8e"
+      },
+      "source_kind": "rustc 1.95.0 ThinLTO with Tokio 1.53.1 and modeled simulation outputs",
+      "boundary_basis": "Complete ELF FDE and object function, direct caller and LSDA in rebuild.py",
+      "evidence": "research/work-items/RE-011-i3922-simulation-joins/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-011-i3922-simulation-joins/records.json",
+        "pointer": [
+          "records",
+          1,
+          "relocations"
+        ]
+      }
     }
   ]
 }
