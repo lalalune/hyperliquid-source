@@ -1,0 +1,19 @@
+Node 115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Two clean builds agree on writer, fields, linked helpers and unwind.
+Removing the extra reserve root preserves the writer and relocation layout.
+Rejected 601 byte control 24c4ca33c935d648c742e37a7c8c988961590afb3c705fc1a7bbc96cf0fbf381 fields 13
+Seven independent linked witnesses agree with complete helper extents.
+0x510d230 13serialize_key 517 vs 520 equal outside helper fields False
+0x50a3510 13escape_string 552 vs 552 equal outside helper fields True
+0x141e264 12handle_error 21 vs 21 equal outside helper fields True
+0x6355830 _rjem_malloc 178 linked vs 194 native mismatch
+0x5963a10 21do_reserve_and_handle 127 vs 142 equal outside helper fields False
+0x1680e60 5panic 18 vs 18 equal outside helper fields True
+0x1681da0 24panic_const_add_overflow 25 vs 25 equal outside helper fields True
+0x5117a00 0x5117c5e object 550 placed 606 fields 15
+Fixed bytes 546 destinations 0x510d230 0x50a3510 0x510d230 0x64df498 0x64df480 0x64df498 0x5963a10 0x91c251 0x64a1eb8 0x64df730 0x5963a10 0x5963a10 0x5963a10 0x64a1e70 0x64df520
+Inbound calls 0x50cf05e 0x50cf119 0x50cf309 0x50cf3c9 0x53c00aa 0x53c04d7 0x53c07d0 0x53c09b8 0x53c0c3f 0x53c1393 0x53c1801 0x53c1994 0x53c1c38
+Compiler caller VoteGlobalAction relocation offsets and tags [[2155, 'M'], [3224, 'C'], [3985, 'Z'], [4473, 'aa'], [5120, 'A'], [6996, 'F'], [8130, 'D'], [8533, 'B'], [9209, 'dd']]
+Compiler caller ValidatorL1VoteAction relocation offsets and tags [[157, 'G'], [334, 'C'], [526, 'P'], [702, 'Q']]
+Stable 00/ff. CIE and CFI agree, no LSDA. Rejected all wrong destinations, endpoints and +/-1 lengths.
+Rejected corruption of first and last fixed bytes and all single-field omissions.

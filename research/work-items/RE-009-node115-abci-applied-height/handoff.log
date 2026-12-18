@@ -1,0 +1,5 @@
+RE-009 #3923 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 Capstone 5.0.7
+rustc +1.95.0 --edition=2024 --crate-type=lib -O --emit=obj -Coverflow-checks=yes handoff.rs
+whole caller 8204 vs object 24 unmatched [20, 9, 'worker', -4]
+wide control 25 [21, 9, 'worker', -4] normal graph 1390 instructions
+six changes rejected, saved/live predicate combinations 49

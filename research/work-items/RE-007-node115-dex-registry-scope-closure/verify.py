@@ -51,22 +51,23 @@ def names(start):
                                  NAMES.EVERY))
 
 
-def derive():
-    callers, _ = LEDGER.scan()
+def derive(callers, reg):
     callees = {}
     for d, cs in callers.items():
         for c in cs:
             if c is not None and c != d:
                 callees.setdefault(c, set()).add(d)
-    reg = {w["start"]: w for w in LEDGER.byte_progress.load_registry(LEDGER.ROOT)["windows"] if w["target"] in ("node115",)}
     owned = sorted(s for s, w in reg.items() if w["component"] in ("dex-registry",) and not w.get("dependency"))
     helpers = sorted(s for s, w in reg.items() if w["component"] in ("dex-registry",) and w.get("dependency"))
-    open_ = [OPERATION, *CODECS]
-    assert all(s in END and s not in reg for s in open_), "a candidate is registered or not an FDE"
+    # Keep all pinned candidates for field verification, but count each root once.
+    for s in (OPERATION, *CODECS):
+        assert s in END and (s not in reg or (s in owned and reg[s]["end"] == END[s])), hex(s)
+    operation = [] if OPERATION in reg else [OPERATION]
+    remaining = [s for s in CODECS if s not in reg]
     codecs = [dict(start=s, end=END[s], names=names(s)) for s in CODECS]
     assert all(c["names"] for c in codecs), "a codec holds no registry field name"
     assert not any(names(s) for s in REJECTED), "a rejected function holds a registry field name"
-    root = set(owned) | set(open_)
+    root = set(owned).union(operation, remaining)
     rows, seen, level, frontier = [], set(), 0, sorted(root)
     while frontier:
         nxt = []
@@ -87,16 +88,18 @@ def derive():
     size = lambda xs: sum(END[s] - s for s in xs)
     only = [r["start"] for r in rows if r["registry_only"]]
     summary = dict(owned=[len(owned), size(owned)], dependency_helpers=[len(helpers), size(helpers)],
-                   operation=[1, size([OPERATION])], codecs=[len(CODECS), size(CODECS)],
+                   operation=[len(operation), size(operation)], codecs=[len(remaining), size(remaining)],
                    closure=[len(rows), size(r["start"] for r in rows)], closure_registry_only=[len(only), size(only)],
-                   lower_bound=len(owned) + 1 + len(CODECS), upper_bound=len(owned) + 1 + len(CODECS) + len(only))
+                   lower_bound=len(root), upper_bound=len(root) + len(only))
     return dict(target_sha256=LEDGER.SHA, summary=summary, owned=owned, operation=OPERATION, codecs=codecs,
                 rejected=[dict(start=s, end=END[s], strings=strings(s)) for s in REJECTED],
                 closure=rows)
 
 
 def main():
-    doc = derive()
+    callers, _ = LEDGER.scan()
+    reg = {w["start"]: w for w in LEDGER.byte_progress.load_registry(LEDGER.ROOT)["windows"] if w["target"] == "node115"}
+    doc = derive(callers, reg)
     s = doc["summary"]
     for k, v in s.items():
         print(k, v)
@@ -108,13 +111,17 @@ def main():
         return 0
     old = json.loads(path.read_text())
     live = {r["start"]: r for r in doc["closure"]}
-    reg = {w["start"] for w in LEDGER.byte_progress.load_registry(LEDGER.ROOT)["windows"] if w["target"] in ("node115",)}
     bad = []
     if old["target_sha256"] != doc["target_sha256"] or old["operation"] != doc["operation"]:
         bad.append("target or operation")
     if old["codecs"] != doc["codecs"] or old["rejected"] != doc["rejected"]:
         bad.append("codec names or rejected strings")
     withdrawn = set(old["owned"]) - set(doc["owned"])
+    # Debug bodies transferred to action-wire in e78dd1f76b must still cover their FDEs.
+    for a in (0x292dbd0, 0x46976d0, 0x53d5ef0):
+        w = reg.get(a, {})
+        if w.get("component") == "action-wire" and not w.get("dependency") and w["end"] == END[a]:
+            withdrawn.discard(a)
     if withdrawn:
         bad.append("owned windows withdrawn: %s" % sorted(map(hex, withdrawn))[:8])
     for r in old["closure"]:
@@ -123,8 +130,15 @@ def main():
             if mine != {k: v for k, v in r.items() if k not in ("callers", "registry_only", "level")}:
                 bad.append("closure row %s" % hex(r["start"]))
         elif r["start"] not in reg:
-            bad.append("closure row %s neither derived nor registered" % hex(r["start"]))
-    gone = sum(r["start"] not in live for r in old["closure"])
+            # The assets spot sweep now stops traversal. Verify its former children directly.
+            a, parent = r["start"], 0x2d2e980
+            w = reg.get(parent, {})
+            if not (a in (0x2369600, 0x2d32af0) and w.get("component") == "assets" and not w.get("dependency")
+                    and w["end"] == END[parent] and parent in callers[a]
+                    and sorted(callers[a] - {None, a}) == r["callers"]
+                    and (END[a], names(a), strings(a)) == (r["end"], r["names"], r["strings"])):
+                bad.append("closure row %s neither derived nor registered" % hex(a))
+    gone = sum(r["start"] in reg for r in old["closure"])
     print("pinned: owned %d, closure %d; since pinning: owned +%d, closure rows now registered %d, new closure rows %d"
           % (len(old["owned"]), len(old["closure"]), len(set(doc["owned"]) - set(old["owned"])), gone,
              len(set(live) - {r["start"] for r in old["closure"]})))

@@ -1,0 +1,122 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "windows_total": 1,
+  "bytes_total": 242,
+  "raw_equal_bytes": 223,
+  "windows": [
+    {
+      "fde": 15165644,
+      "cie": 13266648,
+      "start": 66364736,
+      "end": 66364978,
+      "lsda": null,
+      "offset": 0,
+      "component": "foundation",
+      "dependency": "vendored-crates",
+      "symbol": "serde_json 1.0.154 MarginTable JSON (model) <serde_json::de::MapAccess<serde_json::read::StrRead> as serde_core::de::MapAccess>::next_value_seed::<core::marker::PhantomData<row_reads::MarginTable>>",
+      "caller": "0x375da20",
+      "site": "0x375db18",
+      "relocations": [
+        {
+          "offset": 107,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 148,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 202,
+          "type": 9,
+          "addend": -4
+        },
+        {
+          "offset": 232,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 238,
+          "type": 9,
+          "addend": -4
+        }
+      ],
+      "names": [
+        "<serde_json::de::Deserializer<serde_json::read::StrRead>>::peek_error",
+        "<&mut serde_json::de::Deserializer<serde_json::read::StrRead> as serde_core::de::Deserializer>::deserialize_struct::<<row_reads::MarginTableSerde as serde_core::de::Deserialize>::deserialize::__Visitor>",
+        "<row_reads::MarginTable>::take_table",
+        "Location",
+        "core::panicking::panic_const::panic_const_add_overflow"
+      ],
+      "bindings": [
+        [
+          "0x3ef1a90",
+          "0x3ef1a90"
+        ],
+        [
+          "0x40ff620",
+          "0x40ff620"
+        ],
+        [
+          "0x64e4ce8",
+          "0x3896d80"
+        ],
+        [
+          "0x647dd08",
+          "0x647dd08"
+        ],
+        [
+          "0x64df520",
+          "0x1681da0"
+        ]
+      ],
+      "helper_extents": {
+        "0x3ef1a90": [
+          207,
+          102
+        ],
+        "0x40ff620": [
+          3654,
+          3756
+        ],
+        "0x3896d80": [
+          733,
+          315
+        ]
+      },
+      "body_sha256": "207a47c567d6668d92ae00d6f41dbe269845d3a992ebdd8b1a044ca4da92e88c",
+      "target_body_sha256": "a8ec0c10059bc1ac13ac2bd0c428bd307772208b8a6ab97a245c978c98bedb35",
+      "bytes": 242,
+      "raw_equal_bytes": 223,
+      "relocation_bytes": 20,
+      "non_relocation_bytes": 222,
+      "equal_non_relocation_bytes": 222,
+      "raw_equal": false,
+      "relocation_qualified": true,
+      "raw_difference_offsets": [
+        107,
+        108,
+        109,
+        110,
+        148,
+        149,
+        150,
+        202,
+        203,
+        204,
+        205,
+        232,
+        233,
+        234,
+        235,
+        238,
+        239,
+        240,
+        241
+      ],
+      "non_relocation_difference_offsets": []
+    }
+  ]
+}

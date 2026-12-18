@@ -1,0 +1,36 @@
+RE-009 #3923 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+hits ['0x5b790b0'] selected 0x5b790b0
+raw 757 / 784 outside 748 fields 9 unwind padding mutations and swaps rejected
+0x39 0x64df498 True
+0x4d 0x64df480 _rjem_malloc
+0x2c8 0x64a3718 /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/navigate.rs:534:47
+0x2ce 0x64df830 True
+0x2d7 0x64a2068 /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/navigate.rs:161:36
+0x2dd 0x64df830 True
+0x2ed 0x64df498 True
+0x302 0x64df4a0 _rjem_sdallocx
+0x30a 0x63f0a50 _Unwind_Resume
+hits ['0x29fc620', '0x29fc750', '0x5b3d8e0', '0x5b3db60', '0x5b3dde0'] selected 0x5b3d8e0
+raw 257 / 297 outside 249 fields 12 unwind equal mutations and swaps rejected
+0x5d 0x5bbd780 False
+0x73 0x64e4e70 True
+0x97 0x5b39ef0 False
+0xa5 0x5b12050 True
+0xbf 0x64df4a0 _rjem_sdallocx
+0xd7 0x93ed0f anon..35
+0xde 0x64bcb00 rayon/src/vec.rs:197:9
+0xe9 0x64df730 True
+0xfd 0x5b12050 True
+0x117 0x64df4a0 _rjem_sdallocx
+0x11f 0x63f0a50 _Unwind_Resume
+0x125 0x64df4c0 True
+96-byte values, tree and bridge matches [False, True]
+bodies.bin 34496d884feba5b5693b643af7f538609ac50246feb77ddf246f291d1d4646e2
+census.json 96383a09cd4a9e9cd331921cb176a4b72919565521467ba402c90b618c2efc12

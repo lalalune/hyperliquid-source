@@ -1,0 +1,19 @@
+RE-009 #3923 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 Capstone 5.0.7
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+CARGO_PROFILE_RELEASE_LTO=thin CARGO_PROFILE_RELEASE_OVERFLOW_CHECKS=true cargo +1.95.0 build --manifest-path src/node115-base/Cargo.toml --release -p chrono --offline --locked -j 4 --target-dir <temp>
+rustc +1.95.0 --edition=2024 --crate-type=cdylib -O -Clto=thin -Csave-temps -Coverflow-checks=yes -Awarnings -Ccodegen-units=4 -Cllvm-args=-import-instr-limit=100 -Cllvm-args=-inline-threshold=210 -Ldependency=<deps> --extern chrono=<rlib> probe.rs
+worker 2143 vs 2125 fields 42
+LSDA rows 12 paired call sites in rows 19
+paired instructions 93
+five control-flow, arithmetic and stack changes rejected
+two builds identical, all three template byte strings agree
+height cases 1505
+capacity tests agree on 5 valid cases and diverge on 2 invalid words
+101-height control 2139 no inverse of 25
+rejected destination mutations 42

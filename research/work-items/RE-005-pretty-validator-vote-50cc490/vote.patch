@@ -1,0 +1,73 @@
+--- action/src/vote_global.rs
++++ action/src/vote_global.rs
+@@ -215 +214,0 @@
+-#[derive(Serialize)]
+@@ -223 +221,0 @@
+-    #[serde(rename_all = "camelCase")]
+@@ -618,0 +617,55 @@
++}
++
++impl Serialize for ValidatorL1VoteAction {
++    fn serialize<S: serde::Serializer>(&self, s: S) -> Result<S::Ok, S::Error> {
++        use serde::ser::{SerializeStructVariant, SerializeTupleVariant};
++        const NAME: &str = "ValidatorL1VoteAction";
++        macro_rules! pair {
++            ($i:literal,$key:literal,$a:expr,$b:expr) => {{
++                let mut pair = s.serialize_tuple_variant(NAME, $i, $key, 2)?;
++                pair.serialize_field($a)?;
++                pair.serialize_field($b)?;
++                pair.end()
++            }};
++        }
++        match self {
++            Self::D(d) => s.serialize_newtype_variant(NAME, 0, "D", d),
++            Self::Q(a, b) => pair!(1, "Q", a, b),
++            Self::C(a, b) => pair!(2, "C", a, b),
++            Self::P(a, b) => pair!(3, "P", a, b),
++            Self::G(a, b) => pair!(4, "G", a, b),
++            Self::O(v) => s.serialize_newtype_variant(NAME, 5, "O", v),
++            Self::E {
++                token,
++                technical_staker,
++                treasury_staker,
++                treasury_evm_address,
++                evm_rebalance_contract,
++            } => {
++                let mut e = s.serialize_struct_variant(NAME, 6, "E", 5)?;
++                e.first_field("token", token)?;
++                e.first_field("technicalStaker", technical_staker)?;
++                e.final_field::<4, _>(treasury_staker)?;
++                e.serialize_field("treasuryEvmAddress", treasury_evm_address)?;
++                e.serialize_field("evmRebalanceContract", evm_rebalance_contract)?;
++                e.end()
++            }
++        }
++    }
++}
++
++#[inline(never)]
++pub fn tuple_open<F: serde_json::ser::Formatter>(
++    s: &mut serde_json::Serializer<&mut Vec<u8>, F>,
++    tag: &'static str,
++    n: usize,
++) -> serde_json::Result<()> {
++    serde::Serializer::serialize_tuple_variant(s, "x", 0, tag, n).map(|_| ())
++}
++#[inline(never)]
++pub fn struct_open<F: serde_json::ser::Formatter>(
++    s: &mut serde_json::Serializer<&mut Vec<u8>, F>,
++    tag: &'static str,
++    n: usize,
++) -> serde_json::Result<()> {
++    serde::Serializer::serialize_struct_variant(s, "x", 0, tag, n).map(|_| ())
+--- core/src/ser/mod.rs
++++ core/src/ser/mod.rs
+@@ -2019,0 +2020 @@
++            "treasuryStaker",
+--- json/src/ser.rs
++++ json/src/ser.rs
+@@ -759,0 +760 @@
++            "treasuryStaker",
+@@ -2415 +2416 @@
+-            if matches!(key, "question" | "outcome" | "quoteToken") {
++            if matches!(key, "question" | "outcome" | "quoteToken" | "token") {

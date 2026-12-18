@@ -1,0 +1,33 @@
+RE-009 #3923 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+0x5b34100 unique hit, raw 723 / 786 outside 710 fields 19
+CFI/LSDA equal, 786 mutations and alternate bridge rejected
+0x56 0x5bbd780 False
+0x6c 0x64e4e70 True
+0xb2 0x5b399f0 False
+0xeb 0x64bcae8 /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/core/src/iter/traits/accum.rs:204:1
+0xf1 0x64df520 True
+0x191 0x64df4a0 _rjem_sdallocx
+0x1f7 0x64df508 memcpy
+0x21e 0x64df4a0 _rjem_sdallocx
+0x23e 0x5963a10 True
+0x266 0x567a320 True
+0x2a5 0x5963a10 True
+0x2ca 0x5b0fdd0 True
+0x2d2 0x567a320 True
+0x2e1 0x5b0fdd0 True
+0x2e9 0x63f0a50 _Unwind_Resume
+0x2f6 0x567a320 True
+0x300 0x5b0fdd0 True
+0x308 0x63f0a50 _Unwind_Resume
+0x30e 0x64df4c0 True
+rejected {'name': 'slice', 'length': 786, 'sha256': '69968ad16b3a54e56f010cb338870908890cd1d1de4381ac895ecd2b9aa6b1a4', 'outside_differences': [116, 121, 172, 174]}
+rejected {'name': 'wide', 'length': 787, 'sha256': 'a009f70d4245c3405efd748fc2cd55fe6753b330182b0938eac56fb4436a1959'}
+bodies.bin 4df1d9271aad976a9c7b9fc1c9f1dc4aa3099f196c89b7da0271736957a8ae02
+census.json bcd5124b9767d65e04de96cc828a90a1c14a47a9a0f006aa648651efc0634eb1

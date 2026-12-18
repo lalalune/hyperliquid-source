@@ -1,0 +1,71 @@
+Build c
+rustc 1.95.0 (59807616e 2026-04-14)
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+f17b5f422a7f375a1df4103ab8d36f2288fc09847639c4483c27530ae64caa4a  research/work-items/RE-010-i3912-action-serializers-rmp0814/harness/Cargo.lock
+6bc1bf33d850e1220dceef852ab93ebab3ff1e5a18b06d1fdcdf4f351b7428a0  work/evmpacket24/driver.rs
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 including two existing callers {'recorded_operands': 33, 'checked_operands': 5, 'by_caller': 2, 'functions': 4, 'bytes': 1816, 'raw_equal': 1675, 'by_literals': 2}
+0x44b0e30 0xebf370 340 raw 308 fixed 308 CFI nops 0 LSDA 0
+0x3d50270 0xe5e444 713 raw 693 fixed 685 CFI nops 0 LSDA 0
+0x43bd910 0xea5250 142 raw 130 fixed 130 CFI nops 0 LSDA 0
+0x43bd550 0xea513c 233 raw 217 fixed 217 CFI nops 0 LSDA 0
+0x3d52310 0xe5e7b4 78 raw 78 fixed 78 CFI nops 0 LSDA 0
+0x41a0cb0 0x1292d74 617 raw 575 fixed 569 CFI nops 0 LSDA 20
+0x41c6110 0xe7d310 1270 raw 1226 fixed 1214 CFI nops 0 LSDA 0
+0x3d4f6d0 0xe5e32c 713 raw 693 fixed 685 CFI nops 0 LSDA 0
+0x44b0c90 0xebf324 402 raw 374 fixed 374 CFI nops 0 LSDA 0
+0x41a1c10 0x1292eac 457 raw 418 fixed 413 CFI nops 0 LSDA 20
+0x41c6610 0xe7d35c 532 raw 506 fixed 500 CFI nops 0 LSDA 0
+0x44b0d6f Unvalidated -> 0x41a1c10 stock 348 and swapped route rejected
+0x44b0f01 Unvalidated -> 0x41a0cb0 stock 348 and swapped route rejected
+0x41c5b90 cutoffs [256, 65536] returned markers c4 c5 c6
+0x41c5d30 cutoffs [256, 65536] returned markers c4 c5 c6
+0x41c5d30 _ZN3rmp6encode3bin13write_bin_len17hbb95319b80fda56aE gap 980 977
+0x4592490 _ZN7evm_rmp7payload8prefixed17h972c5b31589266a0E gap 171 387
+0x41c5b90 _ZN3rmp6encode3bin13write_bin_len17h4adf1806207ac5bbE gap 413 410
+GOT, PLT, call symbols, literal, extent and single-byte corruption checks passed
+Build d
+rustc 1.95.0 (59807616e 2026-04-14)
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+f17b5f422a7f375a1df4103ab8d36f2288fc09847639c4483c27530ae64caa4a  research/work-items/RE-010-i3912-action-serializers-rmp0814/harness/Cargo.lock
+6bc1bf33d850e1220dceef852ab93ebab3ff1e5a18b06d1fdcdf4f351b7428a0  work/evmpacket24/driver.rs
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 including two existing callers {'recorded_operands': 33, 'checked_operands': 5, 'by_caller': 2, 'functions': 4, 'bytes': 1816, 'raw_equal': 1675, 'by_literals': 2}
+0x44b0e30 0xebf370 340 raw 308 fixed 308 CFI nops 0 LSDA 0
+0x3d50270 0xe5e444 713 raw 693 fixed 685 CFI nops 0 LSDA 0
+0x43bd910 0xea5250 142 raw 130 fixed 130 CFI nops 0 LSDA 0
+0x43bd550 0xea513c 233 raw 217 fixed 217 CFI nops 0 LSDA 0
+0x3d52310 0xe5e7b4 78 raw 78 fixed 78 CFI nops 0 LSDA 0
+0x41a0cb0 0x1292d74 617 raw 575 fixed 569 CFI nops 0 LSDA 20
+0x41c6110 0xe7d310 1270 raw 1226 fixed 1214 CFI nops 0 LSDA 0
+0x3d4f6d0 0xe5e32c 713 raw 693 fixed 685 CFI nops 0 LSDA 0
+0x44b0c90 0xebf324 402 raw 374 fixed 374 CFI nops 0 LSDA 0
+0x41a1c10 0x1292eac 457 raw 418 fixed 413 CFI nops 0 LSDA 20
+0x41c6610 0xe7d35c 532 raw 506 fixed 500 CFI nops 0 LSDA 0
+0x44b0d6f Unvalidated -> 0x41a1c10 stock 348 and swapped route rejected
+0x44b0f01 Unvalidated -> 0x41a0cb0 stock 348 and swapped route rejected
+0x41c5b90 cutoffs [256, 65536] returned markers c4 c5 c6
+0x41c5d30 cutoffs [256, 65536] returned markers c4 c5 c6
+0x41c5d30 _ZN3rmp6encode3bin13write_bin_len17hbb95319b80fda56aE gap 980 977
+0x4592490 _ZN7evm_rmp7payload8prefixed17h972c5b31589266a0E gap 171 387
+0x41c5b90 _ZN3rmp6encode3bin13write_bin_len17h4adf1806207ac5bbE gap 413 410
+GOT, PLT, call symbols, literal, extent and single-byte corruption checks passed
+Compiler-free replay
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 including two existing callers {'recorded_operands': 33, 'checked_operands': 5, 'by_caller': 2, 'functions': 4, 'bytes': 1816, 'raw_equal': 1675, 'by_literals': 2}
+0x44b0e30 0xebf370 340 raw 308 fixed 308 CFI nops 0 LSDA 0
+0x3d50270 0xe5e444 713 raw 693 fixed 685 CFI nops 0 LSDA 0
+0x43bd910 0xea5250 142 raw 130 fixed 130 CFI nops 0 LSDA 0
+0x43bd550 0xea513c 233 raw 217 fixed 217 CFI nops 0 LSDA 0
+0x3d52310 0xe5e7b4 78 raw 78 fixed 78 CFI nops 0 LSDA 0
+0x41a0cb0 0x1292d74 617 raw 575 fixed 569 CFI nops 0 LSDA 20
+0x41c6110 0xe7d310 1270 raw 1226 fixed 1214 CFI nops 0 LSDA 0
+0x3d4f6d0 0xe5e32c 713 raw 693 fixed 685 CFI nops 0 LSDA 0
+0x44b0c90 0xebf324 402 raw 374 fixed 374 CFI nops 0 LSDA 0
+0x41a1c10 0x1292eac 457 raw 418 fixed 413 CFI nops 0 LSDA 20
+0x41c6610 0xe7d35c 532 raw 506 fixed 500 CFI nops 0 LSDA 0
+0x44b0d6f Unvalidated -> 0x41a1c10 stock 348 and swapped route rejected
+0x44b0f01 Unvalidated -> 0x41a0cb0 stock 348 and swapped route rejected
+0x41c5b90 cutoffs [256, 65536] returned markers c4 c5 c6
+0x41c5d30 cutoffs [256, 65536] returned markers c4 c5 c6
+0x41c5d30 _ZN3rmp6encode3bin13write_bin_len17hbb95319b80fda56aE gap 980 977
+0x4592490 _ZN7evm_rmp7payload8prefixed17h972c5b31589266a0E gap 171 387
+0x41c5b90 _ZN3rmp6encode3bin13write_bin_len17h4adf1806207ac5bbE gap 413 410
+GOT, PLT, call symbols, literal, extent and single-byte corruption checks passed

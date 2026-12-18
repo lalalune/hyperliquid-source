@@ -1,0 +1,439 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "crate": "map_rows",
+  "windows_total": 2,
+  "bytes_total": 1427,
+  "raw_equal_bytes": 1309,
+  "unique_bodies": 2,
+  "windows": [
+    {
+      "start": 41891536,
+      "end": 41892239,
+      "caller": "0x1923450",
+      "call_site": "0x1923633",
+      "component": "foundation",
+      "dependency": null,
+      "rust_symbol": "<small_map::de::MapVisitor<alt_state_decode::exch::Spot, map_rows::Entry> as serde_core::de::Visitor>::visit_seq::<&mut rmp_serde::decode::SeqAccess<rmp_serde::decode::ReadRefReader<[u8]>, rmp_serde::config::DefaultConfig>>",
+      "symbol": "SmallMap<Spot, Option<Range>>::visit_seq rmp_serde::decode::SeqAccess",
+      "body_sha256": "096b9a7def96bdd691476b1d46a0dcc1cad31adf33f6618865428d4b22ff0a74",
+      "target_body_sha256": "312a0711824b3c518f52a7349841172dcb79bfe9e5a72f7a0cc18c91b03bccb8",
+      "offset": 0,
+      "raw_equal_bytes": 648,
+      "comparison": {
+        "bytes": 703,
+        "raw_equal_bytes": 648,
+        "relocation_bytes": 56,
+        "non_relocation_bytes": 647,
+        "equal_non_relocation_bytes": 647,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          72,
+          73,
+          74,
+          75,
+          206,
+          207,
+          208,
+          209,
+          289,
+          290,
+          291,
+          292,
+          369,
+          370,
+          371,
+          498,
+          499,
+          500,
+          501,
+          579,
+          580,
+          581,
+          582,
+          591,
+          592,
+          593,
+          594,
+          601,
+          602,
+          603,
+          604,
+          625,
+          626,
+          627,
+          628,
+          660,
+          661,
+          662,
+          663,
+          670,
+          671,
+          672,
+          673,
+          678,
+          679,
+          680,
+          681,
+          691,
+          692,
+          693,
+          694,
+          699,
+          700,
+          701,
+          702
+        ],
+        "non_relocation_difference_offsets": []
+      },
+      "operands": {
+        "got-function": 6,
+        "function": 5,
+        "constant": 1,
+        "plt-or-data": 2
+      },
+      "relocations": [
+        {
+          "offset": 72,
+          "type": 9,
+          "addend": -4,
+          "symbol": "_rjem_malloc",
+          "pointee": "0x6355830",
+          "destination": "0x64df480"
+        },
+        {
+          "offset": 206,
+          "type": 4,
+          "addend": -4,
+          "symbol": "<rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>>>::any_inner::<<(_, _) as serde_core::de::Deserialize>::deserialize::TupleVisitor<alt_state_decode::exch::Spot, map_rows::Entry>>",
+          "destination": "0x18caef0"
+        },
+        {
+          "offset": 289,
+          "type": 9,
+          "addend": -4,
+          "symbol": "<alloc::raw_vec::RawVec<(alt_state_decode::exch::Spot, map_rows::Entry)>>::grow_one",
+          "pointee": "0x43bbc60",
+          "destination": "0x64e6930"
+        },
+        {
+          "offset": 369,
+          "type": 4,
+          "addend": -4,
+          "symbol": "small_map::build::build::<alt_state_decode::exch::Spot, map_rows::Entry>",
+          "destination": "0x2da7d40"
+        },
+        {
+          "offset": 498,
+          "type": 9,
+          "addend": -4,
+          "symbol": "_rjem_sdallocx",
+          "pointee": "0x635de30",
+          "destination": "0x64df4a0"
+        },
+        {
+          "offset": 579,
+          "type": 9,
+          "addend": -4,
+          "symbol": "_rjem_sdallocx",
+          "pointee": "0x635de30",
+          "destination": "0x64df4a0"
+        },
+        {
+          "offset": 591,
+          "type": 2,
+          "addend": -4,
+          "symbol": "duplicate key",
+          "destination": "0x5f7454"
+        },
+        {
+          "offset": 601,
+          "type": 4,
+          "addend": -4,
+          "symbol": "<rmp_serde::decode::Error as serde_core::de::Error>::custom::<&str>",
+          "destination": "0x18bdb30"
+        },
+        {
+          "offset": 625,
+          "type": 9,
+          "addend": -4,
+          "symbol": "alloc::raw_vec::handle_error",
+          "pointee": "0x141e264",
+          "destination": "0x64df498"
+        },
+        {
+          "offset": 660,
+          "type": 9,
+          "addend": -4,
+          "symbol": "_rjem_sdallocx",
+          "pointee": "0x635de30",
+          "destination": "0x64df4a0"
+        },
+        {
+          "offset": 670,
+          "type": 4,
+          "addend": -4,
+          "symbol": "core::ptr::drop_in_place::<alloc::vec::Vec<(alt_state_decode::exch::Spot, map_rows::Entry)>>",
+          "destination": "0x2777c60"
+        },
+        {
+          "offset": 678,
+          "type": 4,
+          "addend": -4,
+          "symbol": "_Unwind_Resume",
+          "destination": "0x63f0a50"
+        },
+        {
+          "offset": 691,
+          "type": 4,
+          "addend": -4,
+          "symbol": "core::ptr::drop_in_place::<alloc::vec::Vec<(alt_state_decode::exch::Spot, map_rows::Entry)>>",
+          "destination": "0x2777c60"
+        },
+        {
+          "offset": 699,
+          "type": 4,
+          "addend": -4,
+          "symbol": "_Unwind_Resume",
+          "destination": "0x63f0a50"
+        }
+      ],
+      "unwind": {
+        "fde": 18118804,
+        "cie": 17028612,
+        "start": 41891536,
+        "end": 41892239,
+        "lsda": 2337384,
+        "lsda_hex": "ffff0112c10111aa05009a020bf50400a5029a0300000000",
+        "cfi_hex": "410e10420e18420e20420e28420e30410e38470ec00183078c068d058e048f03860203a3010e38410e30420e28420e20420e18420e10410e08410ec0010000",
+        "extra_source_nops": 0
+      }
+    },
+    {
+      "start": 41994656,
+      "end": 41995380,
+      "caller": "0x1923450",
+      "call_site": "0x1923948",
+      "component": "foundation",
+      "dependency": null,
+      "rust_symbol": "<small_map::de::MapVisitor<alt_state_decode::exch::Spot, map_rows::Entry> as serde_core::de::Visitor>::visit_seq::<serde_core::de::value::SeqDeserializer<core::iter::adapters::copied::Copied<core::slice::iter::Iter<u8>>, rmp_serde::decode::Error>>",
+      "symbol": "SmallMap<Spot, Option<Range>>::visit_seq serde_core::de::value::SeqDeserializer",
+      "body_sha256": "7f7f44ee1667266f117c86c91aa8e99e8fd7d9822d009d2740b4ecad13c8259c",
+      "target_body_sha256": "a7281a1f92fa280bf9c4bb86e57e6e0bf8b6bd104622440d6b5465634954e06e",
+      "offset": 703,
+      "raw_equal_bytes": 661,
+      "comparison": {
+        "bytes": 724,
+        "raw_equal_bytes": 661,
+        "relocation_bytes": 64,
+        "non_relocation_bytes": 660,
+        "equal_non_relocation_bytes": 660,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          82,
+          83,
+          84,
+          85,
+          101,
+          102,
+          103,
+          104,
+          244,
+          245,
+          246,
+          247,
+          332,
+          333,
+          334,
+          335,
+          385,
+          386,
+          387,
+          519,
+          520,
+          521,
+          522,
+          595,
+          596,
+          597,
+          598,
+          607,
+          608,
+          609,
+          610,
+          617,
+          618,
+          619,
+          620,
+          634,
+          635,
+          636,
+          637,
+          640,
+          641,
+          642,
+          643,
+          679,
+          680,
+          681,
+          682,
+          689,
+          690,
+          691,
+          692,
+          697,
+          698,
+          699,
+          700,
+          712,
+          713,
+          714,
+          715,
+          720,
+          721,
+          722,
+          723
+        ],
+        "non_relocation_difference_offsets": []
+      },
+      "operands": {
+        "got-function": 7,
+        "function": 5,
+        "constant": 1,
+        "plt-or-data": 3
+      },
+      "relocations": [
+        {
+          "offset": 82,
+          "type": 9,
+          "addend": -4,
+          "symbol": "_rjem_malloc",
+          "pointee": "0x6355830",
+          "destination": "0x64df480"
+        },
+        {
+          "offset": 101,
+          "type": 9,
+          "addend": -4,
+          "symbol": "alloc::raw_vec::handle_error",
+          "pointee": "0x141e264",
+          "destination": "0x64df498"
+        },
+        {
+          "offset": 244,
+          "type": 4,
+          "addend": -4,
+          "symbol": "<<(_, _) as serde_core::de::Deserialize>::deserialize::TupleVisitor<alt_state_decode::exch::Spot, map_rows::Entry> as serde_core::de::Visitor>::visit_u8::<rmp_serde::decode::Error>",
+          "destination": "0x2648420"
+        },
+        {
+          "offset": 332,
+          "type": 9,
+          "addend": -4,
+          "symbol": "<alloc::raw_vec::RawVec<(alt_state_decode::exch::Spot, map_rows::Entry)>>::grow_one",
+          "pointee": "0x43bbc60",
+          "destination": "0x64e6930"
+        },
+        {
+          "offset": 385,
+          "type": 4,
+          "addend": -4,
+          "symbol": "small_map::build::build::<alt_state_decode::exch::Spot, map_rows::Entry>",
+          "destination": "0x2da7d40"
+        },
+        {
+          "offset": 519,
+          "type": 9,
+          "addend": -4,
+          "symbol": "_rjem_sdallocx",
+          "pointee": "0x635de30",
+          "destination": "0x64df4a0"
+        },
+        {
+          "offset": 595,
+          "type": 9,
+          "addend": -4,
+          "symbol": "_rjem_sdallocx",
+          "pointee": "0x635de30",
+          "destination": "0x64df4a0"
+        },
+        {
+          "offset": 607,
+          "type": 2,
+          "addend": -4,
+          "symbol": "duplicate key",
+          "destination": "0x5f7454"
+        },
+        {
+          "offset": 617,
+          "type": 4,
+          "addend": -4,
+          "symbol": "<rmp_serde::decode::Error as serde_core::de::Error>::custom::<&str>",
+          "destination": "0x18bdb30"
+        },
+        {
+          "offset": 634,
+          "type": 2,
+          "addend": -4,
+          "symbol": "serde_core count overflow Location",
+          "destination": "0x642e2b8"
+        },
+        {
+          "offset": 640,
+          "type": 9,
+          "addend": -4,
+          "symbol": "core::panicking::panic_const::panic_const_add_overflow",
+          "pointee": "0x1681da0",
+          "destination": "0x64df520"
+        },
+        {
+          "offset": 679,
+          "type": 9,
+          "addend": -4,
+          "symbol": "_rjem_sdallocx",
+          "pointee": "0x635de30",
+          "destination": "0x64df4a0"
+        },
+        {
+          "offset": 689,
+          "type": 4,
+          "addend": -4,
+          "symbol": "core::ptr::drop_in_place::<alloc::vec::Vec<(alt_state_decode::exch::Spot, map_rows::Entry)>>",
+          "destination": "0x2777c60"
+        },
+        {
+          "offset": 697,
+          "type": 4,
+          "addend": -4,
+          "symbol": "_Unwind_Resume",
+          "destination": "0x63f0a50"
+        },
+        {
+          "offset": 712,
+          "type": 4,
+          "addend": -4,
+          "symbol": "core::ptr::drop_in_place::<alloc::vec::Vec<(alt_state_decode::exch::Spot, map_rows::Entry)>>",
+          "destination": "0x2777c60"
+        },
+        {
+          "offset": 720,
+          "type": 4,
+          "addend": -4,
+          "symbol": "_Unwind_Resume",
+          "destination": "0x63f0a50"
+        }
+      ],
+      "unwind": {
+        "fde": 18131488,
+        "cie": 17028612,
+        "start": 41994656,
+        "end": 41995380,
+        "lsda": 2343288,
+        "lsda_hex": "ffff012200ee010000ee010abf0500c5020b860500d002a7020000f7040dbd050084055000000000",
+        "cfi_hex": "410e10420e18420e20420e28420e30410e38470ec00183078c068d058e048f03860203b4010e38410e30420e28420e20420e18420e10410e08410ec0010000",
+        "extra_source_nops": 0
+      }
+    }
+  ]
+}
