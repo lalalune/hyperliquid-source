@@ -6,6 +6,19 @@ Reference checkout c50f97b5a3204031f7cb91cc633e09974b70ca08. Both entries were
 unregistered in the snapshot-3 empty-attribution lane. The foundation allocation
 carries dependency credit only.
 
+Upstream e581b217f3 subsequently registered 0x3d00480 as
+`node115-xcopy-3d00480` in the exact-copies shard under rust-alloc.
+Its 129-byte compiled body and this independent drop probe have the same
+SHA-256, `87efb2dc7638f3ead9aea19a633c5a11f0207175812036347a1c4fac976afcb7`.
+The comparison below remains a control. Registration skips this address,
+so the existing upstream window carries all credit for the extent.
+
+Upstream 6c8f24d1d6 also registered the LinkedList drop at 0x2e4ba50
+as `node115-xcopy-2e4ba50` from 0x567a600. Both independent probes produced
+the same 257 bytes (SHA-256
+`15ac4f5b51ba4af40223daa73b3a63d0207a6f601d4d3772ad9165f6d780cf13`).
+This second control also stays out of the packet's registry additions.
+
 ## Evidence
 
 | ELF VA range, end exclusive | Incoming direct call | Compiler symbol family | Raw equal | Equal outside relocations |
@@ -36,7 +49,7 @@ pyelftools 0.33 and Capstone 5.0.7, static only. No captured or built program ru
 ```sh
 P=research/work-items/RE-001-node115-residual-collection-drops
 python3 "$P/check.py"
-# To regenerate and upsert the two dependency shards
+# To regenerate and upsert the remaining dependency windows
 python3 "$P/check.py" --register
 make catalogue
 make verify catalogue-check

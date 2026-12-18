@@ -285,6 +285,8 @@ if __name__ == '__main__':
         existing = bp.load_registry(Path.cwd())['windows']
         for index, r in enumerate(doc['records']):
             start, end = r['start'], r['end']
+            if start == 0x2eed380:  # Reserved by node115-info-capped-markets-2eed380.
+                continue
             window = dict(
                 id=f'node115-residual-dedup-{start:x}', label=f"{r['label']} ({start:#x})",
                 component='foundation', dependency='rust-alloc', target='node115',

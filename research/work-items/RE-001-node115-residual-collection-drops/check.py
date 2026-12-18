@@ -366,6 +366,8 @@ def register(doc, files):
     windows = []
     for i, r in enumerate(doc['records']):
         va = r['start']
+        if va in (0x2e4ba50, 0x3d00480):  # Credited by the exact-copies shard.
+            continue
         windows.append(dict(
             id=f'node115-residual-collection-{va:x}', label=f"{r['label']} ({va:#x})",
             component='foundation', dependency=r['dependency'], target='node115',
@@ -381,6 +383,8 @@ def register(doc, files):
                 assert old['id'] == w['id']
     for dep in ('rust-alloc', 'rust-core'):
         group = [w for w in windows if w['dependency'] == dep]
+        if not group:
+            continue
         upsert_windows(group, shard=f"research/byte-windows/dep-{dep}-02.json",
                        evidence={str(path): digest(data) for path, data in files.items()})
 

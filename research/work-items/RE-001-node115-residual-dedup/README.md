@@ -89,6 +89,10 @@ with an explicit BTreeMap iterator drop witness at lower import limits.
 
 ## Second s3 empty extent — BTreeSet collection at 0x2eed380
 
+The integration queue also received `node115-info-capped-markets-2eed380`
+for this interval. The comparison here is a control. Only 0x36576c0 is
+registered by this packet, so the two builds cannot count twice.
+
 The same checker covers [0x2eed380, 0x2eed480), another full FDE owned
 by rust-alloc in #115. Source reference `42f46792e2`. Reproduce both
 records with the commands above. Additional focused disassembly:
