@@ -1,0 +1,56 @@
+Target SHA-256 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Base e8398345f8ca27a2cc60595f7031bc1f887f523a
+RE-011-i3917-bridge-fde-wave1 6 windows 3355 bytes 3355 raw equal
+comparison.json a7572cf8095819d18ea4a35c1c3bb4b63dfe2e557fd4dcd731f31f222d6d8462
+RE-011-i3917-bridge-fde-wave2 5 windows 792 bytes 775 raw equal
+comparison.json 4b3f6f40b3e90598b1fc6b5c0e2ef40bb8a09d1eacaf61b55837159e9faced8c
+RE-011-i3917-bridge-fde-wave4 4 windows 2377 bytes 2369 raw equal
+comparison.json 320018575987bd0a9b4bf3da40fb96658abdd19cc6980bb17f9c0ae700a2feee
+RE-011-i3917-bridge-fde-wave5 4 windows 3338 bytes 3309 raw equal
+comparison.json 9affa4d2acf80955f2ed9344b1efaeecf707c8ba491131cbcf8b2e6742767681
+RE-011-i3917-bridge-fde-wave6 2 windows 2369 bytes 2344 raw equal
+comparison.json f9ed5bed5394a4ad33d6351c075cfa7487c83ae170fac61ac19d2d7aa06d0d4d
+RE-011-i3917-bridge-fde-wave7 7 windows 2883 bytes 2840 raw equal
+comparison.json c2cdf444c738d0133436aba1de25c09fadcee2153c33422857a1644500f81a73
+RE-011-i3917-bridge-fde-wave8 6 windows 19749 bytes 19533 raw equal
+comparison.json d90d4c8d2f48e6068bdd057c6bf20404ca4735cbe7eb2829c1f9dccda1882b1b
+RE-011-i3917-bridge-relocations-wave1 64 windows 41187 bytes 39742 raw equal
+comparison.json 0b27959e05416359bc4be8ea8d147e3d09a88e0d5bbcbb16b5733b7add3c6be4
+RE-011-i3917-bridge-remaining-serializer-relocations 10 windows 6995 bytes 6890 raw equal
+comparison.json 8624ef9172dd95b0abce9268131e073c32482f73ac9ac70c20adc1490a00fd31
+rustc 1.95.0 (59807616e 2026-04-14)
+CARGO_NET_OFFLINE=true CARGO_BUILD_JOBS=2 CARGO_INCREMENTAL=0
+python3 -B tools/run_tests.py --only test_bridge_i3917_fde_wave1_115.py test_bridge_i3917_fde_wave2_115.py test_bridge_i3917_fde_wave4_115.py test_bridge_i3917_fde_wave5_115.py test_bridge_i3917_fde_wave6_115.py test_bridge_i3917_fde_wave7_115.py test_bridge_i3917_fde_wave8_115.py test_bridge_i3917_relocations_wave1_115.py test_node115_data_windows.py
+[1/9] test_bridge_i3917_fde_wave1_115.py
+Ran 2 tests in 10.691s
+OK
+[2/9] test_bridge_i3917_fde_wave2_115.py
+Ran 2 tests in 125.724s
+OK
+[3/9] test_bridge_i3917_fde_wave4_115.py
+Ran 2 tests in 76.369s
+OK
+[4/9] test_bridge_i3917_fde_wave5_115.py
+Ran 2 tests in 77.849s
+OK
+[5/9] test_bridge_i3917_fde_wave6_115.py
+Ran 2 tests in 68.654s
+OK
+[6/9] test_bridge_i3917_fde_wave7_115.py
+Ran 2 tests in 71.725s
+OK
+[7/9] test_bridge_i3917_fde_wave8_115.py
+Ran 2 tests in 85.626s
+OK
+[8/9] test_bridge_i3917_relocations_wave1_115.py
+Ran 2 tests in 2.841s
+OK
+[9/9] test_node115_data_windows.py
+Ran 3 tests in 23.235s
+OK
+Isolated unittest discovery: 9 files attempted; 0 failed.
+python3 -B tools/run_tests.py --only test_bridge_i3917_remaining_serializer_relocations_115.py
+[1/1] test_bridge_i3917_remaining_serializer_relocations_115.py
+Ran 2 tests in 3.042s
+OK
+Isolated unittest discovery: 1 files attempted; 0 failed.

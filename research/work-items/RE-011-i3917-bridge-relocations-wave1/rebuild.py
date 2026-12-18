@@ -501,7 +501,10 @@ def verify_staged_coverage(reg: dict, doc: dict) -> None:
         tf_path = Path(tf.name)
         json.dump(staged_reg, tf)
     try:
-        cov = byte_progress.load_coverage(ROOT, tf_path.relative_to(ROOT).as_posix(), [{"id": COMPONENT, "artifact": "node115"}])
+        cov = byte_progress.load_coverage(
+            ROOT, tf_path.relative_to(ROOT).as_posix(),
+            json.loads((ROOT / "research/components.json").read_text(encoding="utf-8"))["components"],
+        )
     finally:
         tf_path.unlink(missing_ok=True)
     bcov = cov["components"][COMPONENT]

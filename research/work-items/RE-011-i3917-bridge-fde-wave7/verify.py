@@ -640,7 +640,10 @@ def build_and_verify(write: bool = False, double_build: bool = False, test_rust:
         tf_path = Path(tf.name)
         json.dump(staged_reg, tf)
     try:
-        cov = byte_progress.load_coverage(ROOT, tf_path.relative_to(ROOT).as_posix(), [{"id": "bridge", "artifact": "node115"}])
+        cov = byte_progress.load_coverage(
+            ROOT, tf_path.relative_to(ROOT).as_posix(),
+            json.loads((ROOT / "research/components.json").read_text(encoding="utf-8"))["components"],
+        )
     finally:
         tf_path.unlink(missing_ok=True)
 
