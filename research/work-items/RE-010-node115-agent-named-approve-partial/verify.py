@@ -25,6 +25,9 @@ from byte_progress import digest, require
 from elf_index import sections
 from fde_extents import eh_frame_records
 
+sys.path.insert(0, str(HERE.parent / "RE-010-node115-agent-approve-partial/call-sites"))
+import approval_links
+
 SHA = "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
 CARGO = ["cargo", "+1.95.0", "build", "--offline", "--locked", "--release"]
 START, END = 0x3be7200, 0x3be7996
@@ -163,17 +166,19 @@ def stream(body, start, data, secs, syms=None):
     return out, raw, calls, len(insns) - len(keep)
 
 
-def target():
+def target(original=None):
     data = (ROOT / "artifacts/node/115/hl-node").read_bytes()
     require(digest(data) == SHA, "wrong target")
     secs = sections(data)
     fde, = [r for r in eh_frame_records(data, secs)[1] if r["start"] == START]
     require(fde["end"] == END, "FDE changed")
     body = read(data, secs, START, END - START)
-    return body, fde, stream(body, START, data, secs)
+    calls = None if original is None else approval_links.reference(
+        START, body, original, lambda addr, n: read(data, secs, addr, n), table(data, secs, ".rela.dyn"))
+    return body, fde, stream(body, START, data, secs), calls
 
 
-def build(path):
+def build(path, original=None, calls=None):
     subprocess.run(CARGO + ["--manifest-path", str(HERE / "probe/Cargo.toml"), "--target-dir", str(path)],
                    check=True, capture_output=True)
     exe = path / "release" / BIN
@@ -183,6 +188,15 @@ def build(path):
     syms = symbols(data, secs)
     (va, (name, size)), = [(v, x) for v, x in syms.items() if SYMBOL in x[0]]
     body = read(data, secs, va, size)
+    if calls is not None:
+        image = (syms, lambda addr, n: read(data, secs, addr, n), secs, table(data, secs, ".rela.dyn"))
+        addresses = approval_links.resolve(calls, *image)
+        changes = approval_links.check_link(original, body, va, addresses)
+        if "--self-test" in sys.argv:
+            from check_fresh import controls
+            controls(original, body, va, calls, addresses, *image)
+        print(f"verified {len(changes)} changed calls at {list(map(hex, changes))}, "
+              f"fresh SHA-256 {digest(body)}", file=sys.stderr)
     return body, stream(body, va, data, secs, syms), behavior
 
 
@@ -195,12 +209,14 @@ def one_to_one(tcalls, pcalls):
 
 def main():
     write = "--write" in sys.argv
-    captured, fde, (tins, traw, tcalls, tpads) = target()
+    original = None if write or "--probe" in sys.argv else (HERE / "body.bin").read_bytes()
+    captured, fde, (tins, traw, tcalls, tpads), calls = target(original)
     (ROOT / "work").mkdir(exist_ok=True)
     with tempfile.TemporaryDirectory(dir=ROOT / "work") as tmp:
-        body, (pins, praw, pcalls, ppads), behavior = build(Path(tmp) / "first")
-        second, _, _ = build(Path(tmp) / "second")
-        require(body == second, "build drift")
+        first = build(Path(tmp) / "first", original, calls)
+        second = build(Path(tmp) / "second", original, calls)
+        require(first == second, "build drift")
+        body, (pins, praw, pcalls, ppads), behavior = first
     require(behavior.startswith("behavior ok"), "probe behavior checks")
     require(len(tins) == len(pins), "instruction count %d vs %d" % (len(tins), len(pins)))
     distinct = one_to_one(tcalls, pcalls)
@@ -228,16 +244,9 @@ def main():
                   strict_residue_indexes=other, stack_masked_residue=masked,
                   target_body_sha256=digest(captured), source_body_sha256=digest(body), comparison=result)
     if not write:
-        original = (HERE / "body.bin").read_bytes()
-        if body != original:
-            # The complete fresh report must agree apart from the linked body digest.
-            sys.path.insert(0, str(HERE.parent / "RE-010-node115-agent-approve-partial/call-sites"))
-            from linked_calls import check_calls
-            changes = check_calls(START, original, body)
-            print("verified %d changed call fields, fresh SHA-256 %s" %
-                  (len(changes), digest(body)), file=sys.stderr)
-            report["source_body_sha256"] = digest(original)
-            body = original
+        # Both linked bodies were checked independently. Compare every saved report field.
+        report["source_body_sha256"] = digest(original)
+        body = original
     for name, value in [("records.json", (json.dumps(report, indent=2) + "\n").encode()), ("body.bin", body)]:
         path = HERE / name
         if write:

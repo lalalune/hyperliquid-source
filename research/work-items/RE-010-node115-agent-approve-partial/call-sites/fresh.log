@@ -1,0 +1,140 @@
+Linux x86-64 #115 static approval comparison
+8b21ea67aca459aadca3e7866953a5f324ad48b1
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+rustc 1.95.0 (59807616e 2026-04-14)
+Python 3.12.3 Capstone 5.0.7
+
+Before, RE-010-node115-agent-approve-partial
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "research/work-items/RE-010-node115-agent-approve-partial/call-sites/linked_calls.py", line 65, in check_calls
+    raise ValueError("unexpected approval call sites")
+ValueError: unexpected approval call sites
+
+Before, RE-010-node115-agent-named-approve-partial
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "research/work-items/RE-010-node115-agent-approve-partial/call-sites/linked_calls.py", line 67, in check_calls
+    raise ValueError("unseen linked body")
+ValueError: unseen linked body
+
+Prior call-sites/check.py unchanged, corruption results
+rejected 1073 single-byte changes, truncated input, corrupt archive
+rejected 1898 single-byte changes, truncated input, corrupt archive
+rejected 1898 single-byte changes, truncated input, corrupt archive
+
+Fresh verifier --self-test. Each build pair had identical diagnostics, printed once.
+
+node-RE-010-node115-agent-approve-partial
+linked 0x1b910, probe offset, node destination, old -> fresh, probe destination
+0x6f 0x4716b00 e80cd9ffff -> e8dcd9ffff 0x19360
+0xb7 0x4716d90 e874daffff -> e8c4d8ffff 0x19290
+0x12c 0x3eca380 e8dfb2ffff -> e8dfb2ffff 0x16d20
+0x18e 0x3eccdb0 e87db6ffff -> e83dbfffff 0x179e0
+0x1c9 0x3eca380 e842b2ffff -> e842b2ffff 0x16d20
+0x22d 0x64e0f70 ff156d5d0400 -> ff156d6d0400 0x628b0
+0x28a 0x64e0f78 ff15185d0400 -> ff15186d0400 0x628b8
+0x2fc 0x64e0aa0 ff15ae5c0400 -> ff15ae6c0400 0x628c0
+0x3bd 0x3eca790 e84eb8ffff -> e88eb8ffff 0x17560
+0x42b 0x64df4c0 ff151f5b0400 -> ff151f6b0400 0x62860
+rejected 1073 byte mutations, truncation, same-width redirect, renamed, missing, ambiguous and wrong helper at 0x4716d90, 4 changed and duplicated slots
+verified 8 changed calls at ['0x6f', '0xb7', '0x18e', '0x22d', '0x28a', '0x2fc', '0x3bd', '0x42b'], fresh SHA-256 1b8f1497cfb5ce2b3b990faef71f1fd86fb88dc4fe6b671291603816af5dd334
+behavior ok 0 9 1970-01-01T00:00:00
+{"identical": 226, "instructions": 230, "other": 4, "rebuild_bytes": 1073, "target_bytes": 1073}
+
+node-RE-010-node115-agent-named-approve-partial
+linked 0x1df20, probe offset, node destination, old -> fresh, probe destination
+0x5e 0x4716b00 e88dc0ffff -> e85dc1ffff 0x1a0e0
+0xf3 0x3ee6c20 e8b8abffff -> e8e8acffff 0x18d00
+0x183 0x3ec6620 e8e88affff -> e8a88effff 0x16f50
+0x59e 0x3eccdb0 e89d99ffff -> e8dd90ffff 0x175a0
+0x659 0x3eca790 e86294ffff -> e86298ffff 0x17de0
+rejected 1898 byte mutations, truncation, same-width redirect, renamed, missing, ambiguous and wrong helper at 0x3ee6c20, 0 changed and duplicated slots
+verified 5 changed calls at ['0x5e', '0xf3', '0x183', '0x59e', '0x659'], fresh SHA-256 d219a806791b35bf2af3b4eb1adeebe71beb94c0b5974907fec7ed902b5e4041
+behavior ok 0 9 1970-01-01T00:00:00
+{"identical": 290, "instructions": 397, "rebuild_bytes": 1898, "rebuild_frame": "sub rsp, 0x108", "stack_masked_identical": 390, "target_bytes": 1942, "target_frame": "sub rsp, 0x128"}
+
+other-root-RE-010-node115-agent-approve-partial
+linked 0x1b9e0, probe offset, node destination, old -> fresh, probe destination
+0x6f 0x4716b00 e80cd9ffff -> e8dcd9ffff 0x19430
+0xb7 0x4716d90 e874daffff -> e874daffff 0x19510
+0x12c 0x3eca380 e8dfb2ffff -> e8dfb2ffff 0x16df0
+0x18e 0x3eccdb0 e87db6ffff -> e8fdbaffff 0x17670
+0x1c9 0x3eca380 e842b2ffff -> e842b2ffff 0x16df0
+0x22d 0x64e0f70 ff156d5d0400 -> ff156d6d0400 0x62980
+0x28a 0x64e0f78 ff15185d0400 -> ff15186d0400 0x62988
+0x2fc 0x64e0aa0 ff15ae5c0400 -> ff15ae6c0400 0x62990
+0x3bd 0x3eca790 e84eb8ffff -> e84eb4ffff 0x171f0
+0x42b 0x64df4c0 ff151f5b0400 -> ff151f6b0400 0x62930
+rejected 1073 byte mutations, truncation, same-width redirect, renamed, missing, ambiguous and wrong helper at 0x4716d90, 4 changed and duplicated slots
+verified 7 changed calls at ['0x6f', '0x18e', '0x22d', '0x28a', '0x2fc', '0x3bd', '0x42b'], fresh SHA-256 2d29aa48adf14e84e82602f374378eea76462bbc86a17156d0588eb7ce4530fc
+behavior ok 0 9 1970-01-01T00:00:00
+{"identical": 226, "instructions": 230, "other": 4, "rebuild_bytes": 1073, "target_bytes": 1073}
+
+other-root-RE-010-node115-agent-named-approve-partial
+linked 0x1dfe0, probe offset, node destination, old -> fresh, probe destination
+0x5e 0x4716b00 e88dc0ffff -> e85dc1ffff 0x1a1a0
+0xf3 0x3ee6c20 e8b8abffff -> e8a8abffff 0x18c80
+0x183 0x3ec6620 e8e88affff -> e8a88effff 0x17010
+0x59e 0x3eccdb0 e89d99ffff -> e89d99ffff 0x17f20
+0x659 0x3eca790 e86294ffff -> e82290ffff 0x17660
+rejected 1898 byte mutations, truncation, same-width redirect, renamed, missing, ambiguous and wrong helper at 0x3ee6c20, 0 changed and duplicated slots
+verified 4 changed calls at ['0x5e', '0xf3', '0x183', '0x659'], fresh SHA-256 0b0a7c5cdfa9859d78aec2a9270ba5843bd91ffe6214c128a6f111426f6c3570
+behavior ok 0 9 1970-01-01T00:00:00
+{"identical": 290, "instructions": 397, "rebuild_bytes": 1898, "rebuild_frame": "sub rsp, 0x108", "stack_masked_identical": 390, "target_bytes": 1942, "target_frame": "sub rsp, 0x128"}
+
+short-RE-010-node115-agent-approve-partial
+linked 0x1b9b0, probe offset, node destination, old -> fresh, probe destination
+0x6f 0x4716b00 e80cd9ffff -> e8dcd9ffff 0x19400
+0xb7 0x4716d90 e874daffff -> e8c4d8ffff 0x19330
+0x12c 0x3eca380 e8dfb2ffff -> e85fb7ffff 0x17240
+0x18e 0x3eccdb0 e87db6ffff -> e83dbfffff 0x17a80
+0x1c9 0x3eca380 e842b2ffff -> e8c2b6ffff 0x17240
+0x22d 0x64e0f70 ff156d5d0400 -> ff156d6d0400 0x62950
+0x28a 0x64e0f78 ff15185d0400 -> ff15186d0400 0x62958
+0x2fc 0x64e0aa0 ff15ae5c0400 -> ff15ae6c0400 0x62960
+0x3bd 0x3eca790 e84eb8ffff -> e84eb0ffff 0x16dc0
+0x42b 0x64df4c0 ff151f5b0400 -> ff151f6b0400 0x62900
+rejected 1073 byte mutations, truncation, same-width redirect, renamed, missing, ambiguous and wrong helper at 0x4716d90, 4 changed and duplicated slots
+verified 10 changed calls at ['0x6f', '0xb7', '0x12c', '0x18e', '0x1c9', '0x22d', '0x28a', '0x2fc', '0x3bd', '0x42b'], fresh SHA-256 9a0ffbdb2baddddb5c0a577041ce716a7bd6532b89f359cacf4e2782c0b061c5
+behavior ok 0 9 1970-01-01T00:00:00
+{"identical": 226, "instructions": 230, "other": 4, "rebuild_bytes": 1073, "target_bytes": 1073}
+
+short-RE-010-node115-agent-named-approve-partial
+linked 0x1dfc0, probe offset, node destination, old -> fresh, probe destination
+0x5e 0x4716b00 e88dc0ffff -> e85dc1ffff 0x1a180
+0xf3 0x3ee6c20 e8b8abffff -> e8a8abffff 0x18c60
+0x183 0x3ec6620 e8e88affff -> e8e88affff 0x16c30
+0x59e 0x3eccdb0 e89d99ffff -> e89d9dffff 0x18300
+0x659 0x3eca790 e86294ffff -> e82294ffff 0x17a40
+rejected 1898 byte mutations, truncation, same-width redirect, renamed, missing, ambiguous and wrong helper at 0x3ee6c20, 0 changed and duplicated slots
+verified 4 changed calls at ['0x5e', '0xf3', '0x59e', '0x659'], fresh SHA-256 c3088401c2644bf90aafabc5856693a341dbe8a892d841139cf1e514b9e501dc
+behavior ok 0 9 1970-01-01T00:00:00
+{"identical": 290, "instructions": 397, "rebuild_bytes": 1898, "rebuild_frame": "sub rsp, 0x108", "stack_masked_identical": 390, "target_bytes": 1942, "target_frame": "sub rsp, 0x128"}
+
+check-RE-010-node115-agent-approve-partial
+linked 0x1ba20, probe offset, node destination, old -> fresh, probe destination
+0x6f 0x4716b00 e80cd9ffff -> e80cd9ffff 0x193a0
+0xb7 0x4716d90 e874daffff -> e8a4d9ffff 0x19480
+0x12c 0x3eca380 e8dfb2ffff -> e89fbfffff 0x17af0
+0x18e 0x3eccdb0 e87db6ffff -> e83dbbffff 0x176f0
+0x1c9 0x3eca380 e842b2ffff -> e802bfffff 0x17af0
+0x22d 0x64e0f70 ff156d5d0400 -> ff156d6d0400 0x629c0
+0x28a 0x64e0f78 ff15185d0400 -> ff15186d0400 0x629c8
+0x2fc 0x64e0aa0 ff15ae5c0400 -> ff15ae6c0400 0x629d0
+0x3bd 0x3eca790 e84eb8ffff -> e88eb4ffff 0x17270
+0x42b 0x64df4c0 ff151f5b0400 -> ff151f6b0400 0x62970
+rejected 1073 byte mutations, truncation, same-width redirect, renamed, missing, ambiguous and wrong helper at 0x4716d90, 4 changed and duplicated slots
+verified 9 changed calls at ['0xb7', '0x12c', '0x18e', '0x1c9', '0x22d', '0x28a', '0x2fc', '0x3bd', '0x42b'], fresh SHA-256 27d7e3867917f53230d466d7b0c443001cbe067a77099a737bfc0cd64f973d4f
+behavior ok 0 9 1970-01-01T00:00:00
+{"identical": 226, "instructions": 230, "other": 4, "rebuild_bytes": 1073, "target_bytes": 1073}
+
+check-RE-010-node115-agent-named-approve-partial
+linked 0x1e020, probe offset, node destination, old -> fresh, probe destination
+0x5e 0x4716b00 e88dc0ffff -> e85dc1ffff 0x1a1e0
+0xf3 0x3ee6c20 e8b8abffff -> e8e8acffff 0x18e00
+0x183 0x3ec6620 e8e88affff -> e8e88affff 0x16c90
+0x59e 0x3eccdb0 e89d99ffff -> e89d99ffff 0x17f60
+0x659 0x3eca790 e86294ffff -> e82290ffff 0x176a0
+rejected 1898 byte mutations, truncation, same-width redirect, renamed, missing, ambiguous and wrong helper at 0x3ee6c20, 0 changed and duplicated slots
+verified 3 changed calls at ['0x5e', '0xf3', '0x659'], fresh SHA-256 6f72eebb6a9de44631cd975e994fca6fe1c4d11ba2e993aa11039857dcbd7134
+behavior ok 0 9 1970-01-01T00:00:00
+{"identical": 290, "instructions": 397, "rebuild_bytes": 1898, "rebuild_frame": "sub rsp, 0x108", "stack_masked_identical": 390, "target_bytes": 1942, "target_frame": "sub rsp, 0x128"}

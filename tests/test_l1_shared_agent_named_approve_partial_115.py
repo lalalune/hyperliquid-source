@@ -17,9 +17,10 @@ class AgentNamedApprovePartial115Tests(unittest.TestCase):
     def test_packet_replays(self):
         if which("cargo") is None or not (ROOT / "artifacts/node/115/hl-node").exists():
             self.skipTest("cargo or the node 115 artifact is unavailable")
-        out = subprocess.run([sys.executable, "-B", str(PACKET / "verify.py")], cwd=ROOT,
-                             check=True, capture_output=True, text=True).stdout
-        lines = out.strip().splitlines()
+        result = subprocess.run([sys.executable, "-B", str(PACKET / "verify.py"), "--self-test"],
+                                cwd=ROOT, check=True, capture_output=True, text=True)
+        self.assertEqual(result.stderr.count(f"rejected {EXPECTED['rebuild_bytes']} byte mutations"), 2)
+        lines = result.stdout.strip().splitlines()
         self.assertTrue(lines[0].startswith("behavior ok"))
         self.assertEqual(json.loads(lines[-1]), EXPECTED)
 
