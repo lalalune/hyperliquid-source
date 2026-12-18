@@ -1,0 +1,171 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+Python 3.12.3
+f544f36cb371c342d7497e5b2fc60853ed57ab357efdc737bf1ca45dafdffd87  research/work-items/RE-010-alt-action-serializers/harness/Cargo.lock
+b313c5e11b18aef3024687c93b1b19b8ee0ea8f21b77505b879aa359357277c3  research/work-items/RE-010-alt-action-serializers/rebuild.py
+4f4f8f134c692c47a72d1cd95af7b320530461b8cf879be96aed57824cd3f963  src/node115-alt-trading-action-serialize/src/payloads.rs
+75b19c9b46c9e424057aea0fe47babb5b75db7ea775744bd9868c430c0436ccd  src/node115-alt-trading-action-serialize/src/types.rs
+051d482ab1e9d489446cc4c14b10edf909ccc42c9bc286afefcc6c31674bb7fd  src/node115-alt-trading-action-serialize/src/unvalidated.rs
+74812a8c80dc1d4703fd08019b0fe2b4278d822e40104b6a3d149d535c61a915  src/node115-alt-trading-action-serialize/src/hex.rs
+node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+FDE 0xe01f94 0x36b3f80 0x36b68fd 10621 50235b154ac1581b08b8792199e8ab38cc39576ab580b4bdfc2941f5d1a3301b
+FDE 0xef532c 0x46c9950 0x46c9b65 533 38c6567d3cd596b464850d4be5a6ddaf519837582cd736223884892b3bfabcd3
+FDE 0x1292c78 0x419faa0 0x419fe47 935 fb902747d8570ac8f4ad1503cdb70fe62a6fabbb9d14bb77c10800d85008374a
+FDE 0xef53bc 0x46c9d50 0x46c9f68 536 87cbb2ecd5870d77116cc7c0c9d2d427d38cc9a2a9a0933b50af1c6e92f44cfd
+FDE 0xe52148 0x3c25890 0x3c25ab4 548 4b056366fbb0212e85cf09e3c6cbffce1bed9f7870878fd1ef2000bac720241f
+FDE 0x1293184 0x41a4110 0x41a44b7 935 f184050ab6db93c7cf9c770d6fff4e312469f98e033372113a7c1154c580a0f8
+FDE 0xe5206c 0x3c24bf0 0x3c24dbe 462 1287c539cac76e749ee5d17788a865c89e7ab06cdc6405efee93862886649ca7
+FDE 0xd9ee34 0x2eabb50 0x2eabcde 398 a4ade37e9aec972480063da782bee7d212fa6a8aeac7a864ef3c36e1439fadf7
+FDE 0xe7d35c 0x41c6610 0x41c6824 532 12a2f7238376a185f77e1dff69f6ca4baaf4df4b5accdb48a69dd596d97fc2bd
+FDE 0xe5e57c 0x3d51450 0x3d517d5 901 a3e11114e95fb6a85bbe334594156a4d1e0a1b4e9e61dae30ebff98d84fc2d96
+CancelByCloid 4 0x36b4f51 -> 0x46c9950 -> 0x419faa0 (241, 298, 558, 604) -> 0x46c9d50
+Cancel 3 0x36b543e -> 0x3c25890 -> 0x41a4110 (237, 298, 558, 604) -> 0x3c24bf0
+RELATIVE 0x144d68 0x64e4d08 -> 0x2eabb50
+named items: stride 20 asset/+16:u32 cloid/+0:16B -> 0x + 32 lowercase hex digits (d9 22)
+sibling: stride 16 a/+8:u32 o/+0:u64
+rejected 0x79a0dc slot
+rejected 0x79d5ca arm string
+rejected 0x79c734 arm string
+rejected 0x36b4f52 payload call
+rejected 0x46c9a00 collection call
+rejected 0x3c2594f collection call
+rejected 0x419fb91 item call
+rejected 0x419fbdf instruction 0x419fbdc
+rejected 0x41a424f instruction 0x41a424c
+rejected 0x46c9dc4 instruction 0x46c9dc1
+rejected 0x46c9e2e instruction 0x46c9e2a
+rejected 0x46c9e55 instruction 0x46c9e51
+rejected 0x46c9e5a instruction 0x46c9e51
+rejected 0x46c9e63 instruction 0x46c9e51
+rejected 0x46c9e66 hex slot
+rejected 0x144d78 hex RELATIVE
+rejected 0x46c9e71 string writer
+rejected 0x3c24cb8 instruction 0x3c24cb5
+rejected 0x3c24cca cancel integer writers
+rejected 0x46c99dc instruction 0x46c99d1
+rejected 0x46c9a48 instruction 0x46c9a44
+rejected 0x2eabb66 instruction 0x2eabb62
+rejected 0x455d40 hex alphabet
+rejected 0x2eabc53 instruction 0x2eabc50
+rejected 0x41c6629 instruction 0x41c6627
+rejected 0x41c66ad instruction 0x41c66a9
+rejected 0x46c9d78 instruction 0x46c9d6d
+rejected 0x46c9dfc instruction 0x46c9df7
+rejected 0x3c24c01 instruction 0x3c24bfc
+build units-4-inline-maps
+symbol _ZN36node115_alt_trading_action_serialize8payloads15cancel_by_cloid1_141_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$node115_alt_trading_action_serialize..payloads..cancel_by_cloid..CancelByCloidAction$GT$9serialize17h237a43c577ea4e29E
+object wide-9ea7c184b2df4a19.wide.5179ce336977a744-cgu.1.rcgu.o 18fbcf53a59babd9cbc71d7b3edfc4f2b1454c0d13a6fb42b8ed0fa7dfc6a431 body 533 52501f1ad81a3373fdfb0b5de58550a4ad72d2e592784d9fc6495d6e234b2afe
+target 0x46c9950 raw 499 / 533 unmasked 497 / 497
+raw differences [55, 56, 57, 155, 156, 157, 158, 176, 177, 178, 179, 310, 311, 312, 313, 368, 369, 370, 371, 404, 405, 406, 407, 445, 446, 447, 480, 481, 482, 483, 516, 517, 518, 519]
+unmasked differences []
+symbol _ZN102_$LT$$RF$mut$u20$rmp_serde..encode..Serializer$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..Serializer$GT$24serialize_newtype_struct17hf6871ec099ff6a64E
+object wide-9ea7c184b2df4a19.wide.5179ce336977a744-cgu.0.rcgu.o 4cece8d9ca9e4b4032b98c5df8dc8b59015bb632e53c044bb65fb2b5edf8a4f9 body 935 2a20c945e27f9c42557583833fd8c50c67baff48a64106f7f599a810c95051e5
+target 0x419faa0 raw 885 / 935 unmasked 879 / 879
+raw differences [172, 173, 174, 175, 241, 242, 243, 298, 299, 300, 372, 373, 420, 421, 422, 423, 558, 559, 560, 604, 605, 606, 760, 761, 762, 763, 791, 792, 793, 794, 869, 870, 871, 872, 875, 876, 877, 878, 893, 894, 895, 896, 923, 924, 925, 926, 931, 932, 933, 934]
+unmasked differences []
+target 0x41a4110 raw 687 / 935 unmasked 685 / 879
+raw differences [73, 74, 75, 76, 77, 78, 79, 80, 81, 82, 83, 84, 85, 86, 87, 89, 90, 91, 92, 93, 95, 96, 97, 98, 99, 100, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112, 113, 114, 115, 116, 117, 118, 119, 120, 121, 122, 123, 124, 125, 126, 127, 128, 129, 130, 131, 132, 133, 134, 135, 136, 137, 138, 139, 140, 141, 142, 143, 144, 145, 146, 147, 148, 149, 150, 153, 154, 158, 159, 160, 161, 162, 163, 164, 165, 166, 167, 168, 169, 170, 171, 172, 173, 174, 175, 176, 177, 178, 179, 180, 181, 182, 183, 184, 185, 186, 187, 188, 189, 190, 191, 192, 193, 194, 195, 196, 197, 198, 199, 200, 201, 202, 203, 204, 205, 206, 207, 209, 210, 211, 212, 213, 214, 215, 216, 217, 218, 219, 220, 221, 222, 223, 224, 225, 226, 227, 228, 229, 230, 231, 232, 233, 234, 235, 236, 237, 238, 239, 240, 241, 242, 243, 244, 245, 246, 247, 248, 249, 251, 252, 253, 254, 255, 256, 257, 258, 259, 260, 261, 262, 263, 264, 265, 266, 267, 268, 269, 270, 271, 272, 273, 274, 275, 276, 277, 278, 279, 298, 299, 300, 301, 319, 372, 373, 420, 421, 422, 423, 520, 558, 559, 560, 561, 604, 605, 606, 607, 646, 655, 760, 761, 762, 763, 791, 792, 793, 794, 869, 870, 871, 872, 875, 876, 877, 878, 893, 894, 895, 896, 923, 924, 925, 926, 931, 932, 933, 934]
+unmasked differences [73, 74, 75, 76, 77, 78, 79, 80, 81, 82, 83, 84, 85, 86, 87, 89, 90, 91, 92, 93, 95, 96, 97, 98, 99, 100, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112, 113, 114, 115, 116, 117, 118, 119, 120, 121, 122, 123, 124, 125, 126, 127, 128, 129, 130, 131, 132, 133, 134, 135, 136, 137, 138, 139, 140, 141, 142, 143, 144, 145, 146, 147, 148, 149, 150, 153, 154, 158, 159, 160, 161, 162, 163, 164, 165, 166, 167, 168, 169, 170, 171, 176, 177, 178, 179, 180, 181, 182, 183, 184, 185, 186, 187, 188, 189, 190, 191, 192, 193, 194, 195, 196, 197, 198, 199, 200, 201, 202, 203, 204, 205, 206, 207, 209, 210, 211, 212, 213, 214, 215, 216, 217, 218, 219, 220, 221, 222, 223, 224, 225, 226, 227, 228, 229, 230, 231, 232, 233, 234, 235, 236, 237, 238, 239, 240, 245, 246, 247, 248, 249, 251, 252, 253, 254, 255, 256, 257, 258, 259, 260, 261, 262, 263, 264, 265, 266, 267, 268, 269, 270, 271, 272, 273, 274, 275, 276, 277, 278, 279, 319, 520, 646, 655]
+symbol _ZN36node115_alt_trading_action_serialize5types1_115_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$node115_alt_trading_action_serialize..types..CancelByCloid$GT$9serialize17h106e214e1611954cE
+object wide-9ea7c184b2df4a19.wide.5179ce336977a744-cgu.3.rcgu.o 241d724ced3790d359551083acf8aa23ad1657e28b54a66ec4c2d2fef79dadb0 body 514 ef6bf07cc315f14748ed42ce01c3a9fc83bf5c8cc4d2ab8f3e467562d42c8c74
+item length mismatch 0x46c9d50 514 != 536
+symbol _ZN36node115_alt_trading_action_serialize5types1_115_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$node115_alt_trading_action_serialize..types..CancelByCloid$GT$9serialize17hae9b05b5a60f17bdE
+object wide-9ea7c184b2df4a19.wide.5179ce336977a744-cgu.3.rcgu.o 241d724ced3790d359551083acf8aa23ad1657e28b54a66ec4c2d2fef79dadb0 body 514 ef6bf07cc315f14748ed42ce01c3a9fc83bf5c8cc4d2ab8f3e467562d42c8c74
+item length mismatch 0x46c9d50 514 != 536
+symbol _ZN36node115_alt_trading_action_serialize8payloads6cancel1_125_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$node115_alt_trading_action_serialize..payloads..cancel..CancelAction$GT$9serialize17h3f28a6d02c531d4dE
+object wide-9ea7c184b2df4a19.wide.5179ce336977a744-cgu.1.rcgu.o 18fbcf53a59babd9cbc71d7b3edfc4f2b1454c0d13a6fb42b8ed0fa7dfc6a431 body 533 52501f1ad81a3373fdfb0b5de58550a4ad72d2e592784d9fc6495d6e234b2afe
+target 0x46c9950 raw 499 / 533 unmasked 497 / 497
+raw differences [55, 56, 57, 155, 156, 157, 158, 176, 177, 178, 179, 310, 311, 312, 313, 368, 369, 370, 371, 404, 405, 406, 407, 445, 446, 447, 480, 481, 482, 483, 516, 517, 518, 519]
+unmasked differences []
+symbol _ZN102_$LT$$RF$mut$u20$rmp_serde..encode..Serializer$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..Serializer$GT$24serialize_newtype_struct17h69f27062f5c2df81E
+object wide-9ea7c184b2df4a19.wide.5179ce336977a744-cgu.0.rcgu.o 4cece8d9ca9e4b4032b98c5df8dc8b59015bb632e53c044bb65fb2b5edf8a4f9 body 935 76190a9c36bedd00fa8908bd0c420dd97a188299cc0efa4df0e176b640a45aaa
+target 0x41a4110 raw 881 / 935 unmasked 879 / 879
+raw differences [168, 169, 170, 171, 237, 238, 239, 240, 298, 299, 300, 301, 372, 373, 420, 421, 422, 423, 558, 559, 560, 561, 604, 605, 606, 607, 760, 761, 762, 763, 791, 792, 793, 794, 869, 870, 871, 872, 875, 876, 877, 878, 893, 894, 895, 896, 923, 924, 925, 926, 931, 932, 933, 934]
+unmasked differences []
+target 0x419faa0 raw 690 / 935 unmasked 685 / 879
+raw differences [73, 74, 75, 76, 77, 78, 79, 80, 81, 82, 83, 84, 85, 86, 87, 89, 90, 91, 92, 93, 95, 96, 97, 98, 99, 100, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112, 113, 114, 115, 116, 117, 118, 119, 120, 121, 122, 123, 124, 125, 126, 127, 128, 129, 130, 131, 132, 133, 134, 135, 136, 137, 138, 139, 140, 141, 142, 143, 144, 145, 146, 147, 148, 149, 150, 153, 154, 158, 159, 160, 161, 162, 163, 164, 165, 166, 167, 168, 169, 170, 171, 172, 173, 174, 175, 176, 177, 178, 179, 180, 181, 182, 183, 184, 185, 186, 187, 188, 189, 190, 191, 192, 193, 194, 195, 196, 197, 198, 199, 200, 201, 202, 203, 204, 205, 206, 207, 209, 210, 211, 212, 213, 214, 215, 216, 217, 218, 219, 220, 221, 222, 223, 224, 225, 226, 227, 228, 229, 230, 231, 232, 233, 234, 235, 236, 237, 238, 239, 240, 241, 242, 243, 244, 245, 246, 247, 248, 249, 251, 252, 253, 254, 255, 256, 257, 258, 259, 260, 261, 262, 263, 264, 265, 266, 267, 268, 269, 270, 271, 272, 273, 274, 275, 276, 277, 278, 279, 298, 299, 300, 319, 372, 373, 420, 421, 422, 423, 520, 558, 559, 560, 604, 605, 606, 646, 655, 760, 761, 762, 763, 791, 792, 793, 794, 869, 870, 871, 872, 875, 876, 877, 878, 893, 894, 895, 896, 923, 924, 925, 926, 931, 932, 933, 934]
+unmasked differences [73, 74, 75, 76, 77, 78, 79, 80, 81, 82, 83, 84, 85, 86, 87, 89, 90, 91, 92, 93, 95, 96, 97, 98, 99, 100, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112, 113, 114, 115, 116, 117, 118, 119, 120, 121, 122, 123, 124, 125, 126, 127, 128, 129, 130, 131, 132, 133, 134, 135, 136, 137, 138, 139, 140, 141, 142, 143, 144, 145, 146, 147, 148, 149, 150, 153, 154, 158, 159, 160, 161, 162, 163, 164, 165, 166, 167, 172, 173, 174, 175, 176, 177, 178, 179, 180, 181, 182, 183, 184, 185, 186, 187, 188, 189, 190, 191, 192, 193, 194, 195, 196, 197, 198, 199, 200, 201, 202, 203, 204, 205, 206, 207, 209, 210, 211, 212, 213, 214, 215, 216, 217, 218, 219, 220, 221, 222, 223, 224, 225, 226, 227, 228, 229, 230, 231, 232, 233, 234, 235, 236, 241, 242, 243, 244, 245, 246, 247, 248, 249, 251, 252, 253, 254, 255, 256, 257, 258, 259, 260, 261, 262, 263, 264, 265, 266, 267, 268, 269, 270, 271, 272, 273, 274, 275, 276, 277, 278, 279, 319, 520, 646, 655]
+symbol _ZN36node115_alt_trading_action_serialize5types1_108_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$node115_alt_trading_action_serialize..types..Cancel$GT$9serialize17h5d794f0c263eae96E
+object wide-9ea7c184b2df4a19.wide.5179ce336977a744-cgu.3.rcgu.o 241d724ced3790d359551083acf8aa23ad1657e28b54a66ec4c2d2fef79dadb0 body 453 666b756243887d1398e7a52bc8f12accd9e2bccfd14eed25cfebd084f42b6316
+item length mismatch 0x3c24bf0 453 != 462
+symbol _ZN36node115_alt_trading_action_serialize5types1_108_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$node115_alt_trading_action_serialize..types..Cancel$GT$9serialize17hfdccf67e0c33532eE
+object wide-9ea7c184b2df4a19.wide.5179ce336977a744-cgu.3.rcgu.o 241d724ced3790d359551083acf8aa23ad1657e28b54a66ec4c2d2fef79dadb0 body 453 666b756243887d1398e7a52bc8f12accd9e2bccfd14eed25cfebd084f42b6316
+item length mismatch 0x3c24bf0 453 != 462
+identical payload bytes and eight other referents, distinct +176 symbol targets
+build units-4-separate-unit
+symbol _ZN36node115_alt_trading_action_serialize8payloads15cancel_by_cloid1_141_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$node115_alt_trading_action_serialize..payloads..cancel_by_cloid..CancelByCloidAction$GT$9serialize17h4184524d394ef3dbE
+object wide-d283a676f07fbd8d.wide.13826442f72f93bd-cgu.2.rcgu.o e88be098fcc046ba028c699e42c78a172e95dfceb3b6b0a2fdbfe4129e06033a body 533 52501f1ad81a3373fdfb0b5de58550a4ad72d2e592784d9fc6495d6e234b2afe
+target 0x46c9950 raw 499 / 533 unmasked 497 / 497
+raw differences [55, 56, 57, 155, 156, 157, 158, 176, 177, 178, 179, 310, 311, 312, 313, 368, 369, 370, 371, 404, 405, 406, 407, 445, 446, 447, 480, 481, 482, 483, 516, 517, 518, 519]
+unmasked differences []
+symbol _ZN102_$LT$$RF$mut$u20$rmp_serde..encode..Serializer$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..Serializer$GT$24serialize_newtype_struct17h153aede8a39cdc23E
+object wide-d283a676f07fbd8d.wide.13826442f72f93bd-cgu.1.rcgu.o 9406f15d7ebf189f86639dd06d6a760ac4e7f3ecdfdea6137ec6cfb0d08b3085 body 935 2a20c945e27f9c42557583833fd8c50c67baff48a64106f7f599a810c95051e5
+target 0x419faa0 raw 885 / 935 unmasked 879 / 879
+raw differences [172, 173, 174, 175, 241, 242, 243, 298, 299, 300, 372, 373, 420, 421, 422, 423, 558, 559, 560, 604, 605, 606, 760, 761, 762, 763, 791, 792, 793, 794, 869, 870, 871, 872, 875, 876, 877, 878, 893, 894, 895, 896, 923, 924, 925, 926, 931, 932, 933, 934]
+unmasked differences []
+target 0x41a4110 raw 687 / 935 unmasked 685 / 879
+raw differences [73, 74, 75, 76, 77, 78, 79, 80, 81, 82, 83, 84, 85, 86, 87, 89, 90, 91, 92, 93, 95, 96, 97, 98, 99, 100, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112, 113, 114, 115, 116, 117, 118, 119, 120, 121, 122, 123, 124, 125, 126, 127, 128, 129, 130, 131, 132, 133, 134, 135, 136, 137, 138, 139, 140, 141, 142, 143, 144, 145, 146, 147, 148, 149, 150, 153, 154, 158, 159, 160, 161, 162, 163, 164, 165, 166, 167, 168, 169, 170, 171, 172, 173, 174, 175, 176, 177, 178, 179, 180, 181, 182, 183, 184, 185, 186, 187, 188, 189, 190, 191, 192, 193, 194, 195, 196, 197, 198, 199, 200, 201, 202, 203, 204, 205, 206, 207, 209, 210, 211, 212, 213, 214, 215, 216, 217, 218, 219, 220, 221, 222, 223, 224, 225, 226, 227, 228, 229, 230, 231, 232, 233, 234, 235, 236, 237, 238, 239, 240, 241, 242, 243, 244, 245, 246, 247, 248, 249, 251, 252, 253, 254, 255, 256, 257, 258, 259, 260, 261, 262, 263, 264, 265, 266, 267, 268, 269, 270, 271, 272, 273, 274, 275, 276, 277, 278, 279, 298, 299, 300, 301, 319, 372, 373, 420, 421, 422, 423, 520, 558, 559, 560, 561, 604, 605, 606, 607, 646, 655, 760, 761, 762, 763, 791, 792, 793, 794, 869, 870, 871, 872, 875, 876, 877, 878, 893, 894, 895, 896, 923, 924, 925, 926, 931, 932, 933, 934]
+unmasked differences [73, 74, 75, 76, 77, 78, 79, 80, 81, 82, 83, 84, 85, 86, 87, 89, 90, 91, 92, 93, 95, 96, 97, 98, 99, 100, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112, 113, 114, 115, 116, 117, 118, 119, 120, 121, 122, 123, 124, 125, 126, 127, 128, 129, 130, 131, 132, 133, 134, 135, 136, 137, 138, 139, 140, 141, 142, 143, 144, 145, 146, 147, 148, 149, 150, 153, 154, 158, 159, 160, 161, 162, 163, 164, 165, 166, 167, 168, 169, 170, 171, 176, 177, 178, 179, 180, 181, 182, 183, 184, 185, 186, 187, 188, 189, 190, 191, 192, 193, 194, 195, 196, 197, 198, 199, 200, 201, 202, 203, 204, 205, 206, 207, 209, 210, 211, 212, 213, 214, 215, 216, 217, 218, 219, 220, 221, 222, 223, 224, 225, 226, 227, 228, 229, 230, 231, 232, 233, 234, 235, 236, 237, 238, 239, 240, 245, 246, 247, 248, 249, 251, 252, 253, 254, 255, 256, 257, 258, 259, 260, 261, 262, 263, 264, 265, 266, 267, 268, 269, 270, 271, 272, 273, 274, 275, 276, 277, 278, 279, 319, 520, 646, 655]
+symbol _ZN36node115_alt_trading_action_serialize5types1_115_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$node115_alt_trading_action_serialize..types..CancelByCloid$GT$9serialize17hcbc9059f3b4f2e04E
+object wide-d283a676f07fbd8d.wide.13826442f72f93bd-cgu.3.rcgu.o 63db2cabe3d83d34f6fd48c87c0038ec628d56c4591b29131893a38839b99e1e body 305 a156bb24dff427cbddabd20517361a7d9b9366cdb06b088dabcc709cc86c9782
+item length mismatch 0x46c9d50 305 != 536
+symbol _ZN36node115_alt_trading_action_serialize5types1_115_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$node115_alt_trading_action_serialize..types..CancelByCloid$GT$9serialize17h8b5b2151f22de60cE
+object wide-d283a676f07fbd8d.wide.13826442f72f93bd-cgu.3.rcgu.o 63db2cabe3d83d34f6fd48c87c0038ec628d56c4591b29131893a38839b99e1e body 305 a156bb24dff427cbddabd20517361a7d9b9366cdb06b088dabcc709cc86c9782
+item length mismatch 0x46c9d50 305 != 536
+symbol _ZN36node115_alt_trading_action_serialize8payloads6cancel1_125_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$node115_alt_trading_action_serialize..payloads..cancel..CancelAction$GT$9serialize17h82d390162145671bE
+object wide-d283a676f07fbd8d.wide.13826442f72f93bd-cgu.2.rcgu.o e88be098fcc046ba028c699e42c78a172e95dfceb3b6b0a2fdbfe4129e06033a body 533 52501f1ad81a3373fdfb0b5de58550a4ad72d2e592784d9fc6495d6e234b2afe
+target 0x46c9950 raw 499 / 533 unmasked 497 / 497
+raw differences [55, 56, 57, 155, 156, 157, 158, 176, 177, 178, 179, 310, 311, 312, 313, 368, 369, 370, 371, 404, 405, 406, 407, 445, 446, 447, 480, 481, 482, 483, 516, 517, 518, 519]
+unmasked differences []
+symbol _ZN102_$LT$$RF$mut$u20$rmp_serde..encode..Serializer$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..Serializer$GT$24serialize_newtype_struct17h502998214926be7fE
+object wide-d283a676f07fbd8d.wide.13826442f72f93bd-cgu.1.rcgu.o 9406f15d7ebf189f86639dd06d6a760ac4e7f3ecdfdea6137ec6cfb0d08b3085 body 935 76190a9c36bedd00fa8908bd0c420dd97a188299cc0efa4df0e176b640a45aaa
+target 0x41a4110 raw 881 / 935 unmasked 879 / 879
+raw differences [168, 169, 170, 171, 237, 238, 239, 240, 298, 299, 300, 301, 372, 373, 420, 421, 422, 423, 558, 559, 560, 561, 604, 605, 606, 607, 760, 761, 762, 763, 791, 792, 793, 794, 869, 870, 871, 872, 875, 876, 877, 878, 893, 894, 895, 896, 923, 924, 925, 926, 931, 932, 933, 934]
+unmasked differences []
+target 0x419faa0 raw 690 / 935 unmasked 685 / 879
+raw differences [73, 74, 75, 76, 77, 78, 79, 80, 81, 82, 83, 84, 85, 86, 87, 89, 90, 91, 92, 93, 95, 96, 97, 98, 99, 100, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112, 113, 114, 115, 116, 117, 118, 119, 120, 121, 122, 123, 124, 125, 126, 127, 128, 129, 130, 131, 132, 133, 134, 135, 136, 137, 138, 139, 140, 141, 142, 143, 144, 145, 146, 147, 148, 149, 150, 153, 154, 158, 159, 160, 161, 162, 163, 164, 165, 166, 167, 168, 169, 170, 171, 172, 173, 174, 175, 176, 177, 178, 179, 180, 181, 182, 183, 184, 185, 186, 187, 188, 189, 190, 191, 192, 193, 194, 195, 196, 197, 198, 199, 200, 201, 202, 203, 204, 205, 206, 207, 209, 210, 211, 212, 213, 214, 215, 216, 217, 218, 219, 220, 221, 222, 223, 224, 225, 226, 227, 228, 229, 230, 231, 232, 233, 234, 235, 236, 237, 238, 239, 240, 241, 242, 243, 244, 245, 246, 247, 248, 249, 251, 252, 253, 254, 255, 256, 257, 258, 259, 260, 261, 262, 263, 264, 265, 266, 267, 268, 269, 270, 271, 272, 273, 274, 275, 276, 277, 278, 279, 298, 299, 300, 319, 372, 373, 420, 421, 422, 423, 520, 558, 559, 560, 604, 605, 606, 646, 655, 760, 761, 762, 763, 791, 792, 793, 794, 869, 870, 871, 872, 875, 876, 877, 878, 893, 894, 895, 896, 923, 924, 925, 926, 931, 932, 933, 934]
+unmasked differences [73, 74, 75, 76, 77, 78, 79, 80, 81, 82, 83, 84, 85, 86, 87, 89, 90, 91, 92, 93, 95, 96, 97, 98, 99, 100, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112, 113, 114, 115, 116, 117, 118, 119, 120, 121, 122, 123, 124, 125, 126, 127, 128, 129, 130, 131, 132, 133, 134, 135, 136, 137, 138, 139, 140, 141, 142, 143, 144, 145, 146, 147, 148, 149, 150, 153, 154, 158, 159, 160, 161, 162, 163, 164, 165, 166, 167, 172, 173, 174, 175, 176, 177, 178, 179, 180, 181, 182, 183, 184, 185, 186, 187, 188, 189, 190, 191, 192, 193, 194, 195, 196, 197, 198, 199, 200, 201, 202, 203, 204, 205, 206, 207, 209, 210, 211, 212, 213, 214, 215, 216, 217, 218, 219, 220, 221, 222, 223, 224, 225, 226, 227, 228, 229, 230, 231, 232, 233, 234, 235, 236, 241, 242, 243, 244, 245, 246, 247, 248, 249, 251, 252, 253, 254, 255, 256, 257, 258, 259, 260, 261, 262, 263, 264, 265, 266, 267, 268, 269, 270, 271, 272, 273, 274, 275, 276, 277, 278, 279, 319, 520, 646, 655]
+symbol _ZN36node115_alt_trading_action_serialize5types1_108_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$node115_alt_trading_action_serialize..types..Cancel$GT$9serialize17h8149bc52bbc4b831E
+object wide-d283a676f07fbd8d.wide.13826442f72f93bd-cgu.3.rcgu.o 63db2cabe3d83d34f6fd48c87c0038ec628d56c4591b29131893a38839b99e1e body 276 0d475c3b5030b9fcec3a06947579aa9b5e46efcbf511ad62276155e7e5935b55
+item length mismatch 0x3c24bf0 276 != 462
+symbol _ZN36node115_alt_trading_action_serialize5types1_108_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$node115_alt_trading_action_serialize..types..Cancel$GT$9serialize17h80666890d5f33ed1E
+object wide-d283a676f07fbd8d.wide.13826442f72f93bd-cgu.3.rcgu.o 63db2cabe3d83d34f6fd48c87c0038ec628d56c4591b29131893a38839b99e1e body 276 0d475c3b5030b9fcec3a06947579aa9b5e46efcbf511ad62276155e7e5935b55
+item length mismatch 0x3c24bf0 276 != 462
+identical payload bytes and eight other referents, distinct +176 symbol targets
+test_changed_code_and_bounds_are_rejected (__main__.ActionSerializers.test_changed_code_and_bounds_are_rejected) ... ok
+test_enum_order_is_the_targets (__main__.ActionSerializers.test_enum_order_is_the_targets) ... ok
+test_every_record_replays (__main__.ActionSerializers.test_every_record_replays) ... ok
+test_impl_serde_writers_are_never_registered_here (__main__.ActionSerializers.test_impl_serde_writers_are_never_registered_here) ... ok
+test_library_generic_needs_enough_code (__main__.ActionSerializers.test_library_generic_needs_enough_code) ... ok
+test_library_generics_without_action_caller_are_neutral (__main__.ActionSerializers.test_library_generics_without_action_caller_are_neutral) ... ok
+test_other_literal_or_jump_table_is_rejected (__main__.ActionSerializers.test_other_literal_or_jump_table_is_rejected) ... ok
+test_registered_windows_come_from_records (__main__.ActionSerializers.test_registered_windows_come_from_records) ... ok
+test_same_code_with_other_keys_is_not_matched (__main__.ActionSerializers.test_same_code_with_other_keys_is_not_matched) ... ok
+
+----------------------------------------------------------------------
+Ran 9 tests in 4.024s
+
+OK
+running 8 tests
+test tests::false_flags_are_omitted ... ok
+test tests::numbers_drop_leading_zeros_and_byte_strings_keep_them ... ok
+test tests::orders_use_short_keys_and_decimal_strings ... ok
+test tests::jail_votes_carry_an_iso_time_and_unit_payloads_only_their_type ... ok
+test tests::decimals_above_the_signed_range_panic - should panic ... ok
+test tests::maps_are_lists_of_pairs_in_both_representations ... ok
+test tests::votes_are_tagged_by_type_and_short_name ... ok
+test tests::deployer_actions_nest_their_wrappers_transparently ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests node115_alt_trading_action_serialize
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
