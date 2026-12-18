@@ -1,0 +1,410 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "crate": "map_rows",
+  "windows_total": 2,
+  "bytes_total": 1768,
+  "raw_equal_bytes": 1659,
+  "unique_bodies": 2,
+  "windows": [
+    {
+      "start": 41936304,
+      "end": 41937320,
+      "caller": "0x1c28a60",
+      "call_site": "0x1c28f58",
+      "component": "foundation",
+      "dependency": null,
+      "rust_symbol": "<small_map::de::MapVisitor<alt_state_decode::exch::Perp, alt_state_decode::exch::Annotation> as serde_core::de::Visitor>::visit_seq::<serde_core::de::value::SeqDeserializer<core::iter::adapters::copied::Copied<core::slice::iter::Iter<u8>>, rmp_serde::decode::Error>>",
+      "symbol": "SmallMap<Perp, Annotation>::visit_seq serde_core::de::value::SeqDeserializer",
+      "body_sha256": "f90823f4228dc7d9890989e582babaf12600b0904432bcedcbec948f7a7b27ea",
+      "target_body_sha256": "449f58e95e34533b01fb41910357b154da0c0e8090b7896f4ad0ce0bd6fbafc9",
+      "offset": 0,
+      "raw_equal_bytes": 953,
+      "comparison": {
+        "bytes": 1016,
+        "raw_equal_bytes": 953,
+        "relocation_bytes": 64,
+        "non_relocation_bytes": 952,
+        "equal_non_relocation_bytes": 952,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          79,
+          80,
+          81,
+          82,
+          98,
+          99,
+          100,
+          101,
+          352,
+          353,
+          354,
+          355,
+          658,
+          659,
+          660,
+          661,
+          711,
+          712,
+          713,
+          868,
+          869,
+          870,
+          871,
+          908,
+          909,
+          910,
+          911,
+          920,
+          921,
+          922,
+          923,
+          930,
+          931,
+          932,
+          933,
+          947,
+          948,
+          949,
+          950,
+          953,
+          954,
+          955,
+          956,
+          971,
+          972,
+          973,
+          974,
+          981,
+          982,
+          983,
+          984,
+          989,
+          990,
+          991,
+          992,
+          1004,
+          1005,
+          1006,
+          1007,
+          1012,
+          1013,
+          1014,
+          1015
+        ],
+        "non_relocation_difference_offsets": []
+      },
+      "operands": {
+        "got-function": 5,
+        "function": 7,
+        "constant": 1,
+        "plt-or-data": 3
+      },
+      "relocations": [
+        {
+          "offset": 79,
+          "type": 9,
+          "addend": -4,
+          "symbol": "_rjem_malloc",
+          "pointee": "0x6355830",
+          "destination": "0x64df480"
+        },
+        {
+          "offset": 98,
+          "type": 9,
+          "addend": -4,
+          "symbol": "alloc::raw_vec::handle_error",
+          "pointee": "0x141e264",
+          "destination": "0x64df498"
+        },
+        {
+          "offset": 352,
+          "type": 4,
+          "addend": -4,
+          "symbol": "<<(_, _) as serde_core::de::Deserialize>::deserialize::TupleVisitor<alt_state_decode::exch::Perp, alt_state_decode::exch::Annotation> as serde_core::de::Visitor>::visit_u8::<rmp_serde::decode::Error>",
+          "destination": "0x2651a00"
+        },
+        {
+          "offset": 658,
+          "type": 9,
+          "addend": -4,
+          "symbol": "<alloc::raw_vec::RawVec<(alt_state_decode::exch::Perp, alt_state_decode::exch::Annotation)>>::grow_one",
+          "pointee": "0x43bcbb0",
+          "destination": "0x64e67d8"
+        },
+        {
+          "offset": 711,
+          "type": 4,
+          "addend": -4,
+          "symbol": "small_map::build::build::<alt_state_decode::exch::Perp, alt_state_decode::exch::Annotation>",
+          "destination": "0x2dae0d0"
+        },
+        {
+          "offset": 868,
+          "type": 4,
+          "addend": -4,
+          "symbol": "core::ptr::drop_in_place::<alt_state_decode::exch::Annotation>",
+          "destination": "0x230ac20"
+        },
+        {
+          "offset": 908,
+          "type": 9,
+          "addend": -4,
+          "symbol": "_rjem_sdallocx",
+          "pointee": "0x635de30",
+          "destination": "0x64df4a0"
+        },
+        {
+          "offset": 920,
+          "type": 2,
+          "addend": -4,
+          "symbol": "duplicate key",
+          "destination": "0x5f7454"
+        },
+        {
+          "offset": 930,
+          "type": 4,
+          "addend": -4,
+          "symbol": "<rmp_serde::decode::Error as serde_core::de::Error>::custom::<&str>",
+          "destination": "0x18bdb30"
+        },
+        {
+          "offset": 947,
+          "type": 2,
+          "addend": -4,
+          "symbol": "serde_core count overflow Location",
+          "destination": "0x642e2b8"
+        },
+        {
+          "offset": 953,
+          "type": 9,
+          "addend": -4,
+          "symbol": "core::panicking::panic_const::panic_const_add_overflow",
+          "pointee": "0x1681da0",
+          "destination": "0x64df520"
+        },
+        {
+          "offset": 971,
+          "type": 4,
+          "addend": -4,
+          "symbol": "core::ptr::drop_in_place::<(alt_state_decode::exch::Perp, alt_state_decode::exch::Annotation)>",
+          "destination": "0x2783680"
+        },
+        {
+          "offset": 981,
+          "type": 4,
+          "addend": -4,
+          "symbol": "core::ptr::drop_in_place::<alloc::vec::Vec<(alt_state_decode::exch::Perp, alt_state_decode::exch::Annotation)>>",
+          "destination": "0x2775140"
+        },
+        {
+          "offset": 989,
+          "type": 4,
+          "addend": -4,
+          "symbol": "_Unwind_Resume",
+          "destination": "0x63f0a50"
+        },
+        {
+          "offset": 1004,
+          "type": 4,
+          "addend": -4,
+          "symbol": "core::ptr::drop_in_place::<alloc::vec::Vec<(alt_state_decode::exch::Perp, alt_state_decode::exch::Annotation)>>",
+          "destination": "0x2775140"
+        },
+        {
+          "offset": 1012,
+          "type": 4,
+          "addend": -4,
+          "symbol": "_Unwind_Resume",
+          "destination": "0x63f0a50"
+        }
+      ],
+      "unwind": {
+        "fde": 18124432,
+        "cie": 17028612,
+        "start": 41936304,
+        "end": 41937320,
+        "lsda": 2339712,
+        "lsda_hex": "ffff012200d7020000d7020de307008b050bbf070096059a020000b0070de10700bd073b00000000",
+        "cfi_hex": "410e10420e18420e20420e28420e30410e38470ec00483078c068d058e048f03860203fa020e38410e30420e28420e20420e18420e10410e08410ec0040000",
+        "extra_source_nops": 0
+      }
+    },
+    {
+      "start": 41963968,
+      "end": 41964720,
+      "caller": "0x2d5c5d0",
+      "call_site": "0x2d5c6c1",
+      "component": "foundation",
+      "dependency": null,
+      "rust_symbol": "<small_map::de::MapVisitor<alt_state_decode::exch::Perp, alt_state_decode::exch::Annotation> as serde_core::de::Visitor>::visit_seq::<serde_json::de::SeqAccess<serde_json::read::StrRead>>",
+      "symbol": "SmallMap<Perp, Annotation>::visit_seq serde_json::de::SeqAccess",
+      "body_sha256": "071d6da275bfc8062d995dc382784e45383d1945a4d61ada53cbff4ec98495a8",
+      "target_body_sha256": "f18236da48b3bcea42642c82e888e2f9aadcc7362699c73a6f9f216e60d09496",
+      "offset": 1016,
+      "raw_equal_bytes": 706,
+      "comparison": {
+        "bytes": 752,
+        "raw_equal_bytes": 706,
+        "relocation_bytes": 48,
+        "non_relocation_bytes": 704,
+        "equal_non_relocation_bytes": 704,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          239,
+          240,
+          241,
+          242,
+          461,
+          462,
+          463,
+          464,
+          516,
+          517,
+          518,
+          519,
+          552,
+          553,
+          554,
+          555,
+          601,
+          602,
+          603,
+          669,
+          670,
+          671,
+          672,
+          679,
+          680,
+          681,
+          709,
+          710,
+          711,
+          712,
+          719,
+          720,
+          721,
+          722,
+          727,
+          728,
+          729,
+          730,
+          740,
+          741,
+          742,
+          743,
+          748,
+          749,
+          750,
+          751
+        ],
+        "non_relocation_difference_offsets": []
+      },
+      "operands": {
+        "function": 7,
+        "got-function": 2,
+        "constant": 1,
+        "plt-or-data": 2
+      },
+      "relocations": [
+        {
+          "offset": 239,
+          "type": 4,
+          "addend": -4,
+          "symbol": "<serde_json::de::SeqAccess<serde_json::read::StrRead> as serde_core::de::SeqAccess>::next_element_seed::<core::marker::PhantomData<(alt_state_decode::exch::Perp, alt_state_decode::exch::Annotation)>>",
+          "destination": "0x1dcea10"
+        },
+        {
+          "offset": 461,
+          "type": 9,
+          "addend": -4,
+          "symbol": "<alloc::raw_vec::RawVec<(alt_state_decode::exch::Perp, alt_state_decode::exch::Annotation)>>::grow_one",
+          "pointee": "0x43bcbb0",
+          "destination": "0x64e67d8"
+        },
+        {
+          "offset": 516,
+          "type": 4,
+          "addend": -4,
+          "symbol": "core::ptr::drop_in_place::<alt_state_decode::exch::Annotation>",
+          "destination": "0x230ac20"
+        },
+        {
+          "offset": 552,
+          "type": 9,
+          "addend": -4,
+          "symbol": "_rjem_sdallocx",
+          "pointee": "0x635de30",
+          "destination": "0x64df4a0"
+        },
+        {
+          "offset": 601,
+          "type": 4,
+          "addend": -4,
+          "symbol": "small_map::build::build::<alt_state_decode::exch::Perp, alt_state_decode::exch::Annotation>",
+          "destination": "0x2dae0d0"
+        },
+        {
+          "offset": 669,
+          "type": 2,
+          "addend": -4,
+          "symbol": "duplicate key",
+          "destination": "0x5f7454"
+        },
+        {
+          "offset": 679,
+          "type": 4,
+          "addend": -4,
+          "symbol": "<serde_json::error::Error as serde_core::de::Error>::custom::<&str>",
+          "destination": "0x2e322d0"
+        },
+        {
+          "offset": 709,
+          "type": 4,
+          "addend": -4,
+          "symbol": "core::ptr::drop_in_place::<(alt_state_decode::exch::Perp, alt_state_decode::exch::Annotation)>",
+          "destination": "0x2783680"
+        },
+        {
+          "offset": 719,
+          "type": 4,
+          "addend": -4,
+          "symbol": "core::ptr::drop_in_place::<alloc::vec::Vec<(alt_state_decode::exch::Perp, alt_state_decode::exch::Annotation)>>",
+          "destination": "0x2775140"
+        },
+        {
+          "offset": 727,
+          "type": 4,
+          "addend": -4,
+          "symbol": "_Unwind_Resume",
+          "destination": "0x63f0a50"
+        },
+        {
+          "offset": 740,
+          "type": 4,
+          "addend": -4,
+          "symbol": "core::ptr::drop_in_place::<alloc::vec::Vec<(alt_state_decode::exch::Perp, alt_state_decode::exch::Annotation)>>",
+          "destination": "0x2775140"
+        },
+        {
+          "offset": 748,
+          "type": 4,
+          "addend": -4,
+          "symbol": "_Unwind_Resume",
+          "destination": "0x63f0a50"
+        }
+      ],
+      "unwind": {
+        "fde": 18127708,
+        "cie": 17028612,
+        "start": 41963968,
+        "end": 41964720,
+        "lsda": 2341320,
+        "lsda_hex": "ffff0112e8010bdb0500c6030bb90500d1039f0200000000",
+        "cfi_hex": "410e10420e18420e20420e28420e30410e38470ef00383078c068d058e048f038602037e020e38410e30420e28420e20420e18420e10410e08410ef0030000",
+        "extra_source_nops": 0
+      }
+    }
+  ]
+}

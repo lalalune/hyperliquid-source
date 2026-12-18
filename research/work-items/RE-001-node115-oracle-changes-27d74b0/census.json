@@ -1,0 +1,387 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "crate": "map_rows",
+  "windows_total": 2,
+  "bytes_total": 1408,
+  "raw_equal_bytes": 1309,
+  "unique_bodies": 2,
+  "windows": [
+    {
+      "start": 41751136,
+      "end": 41751869,
+      "caller": "0x1fda8d0",
+      "call_site": "0x1fda985",
+      "component": "foundation",
+      "dependency": null,
+      "rust_symbol": "<small_map::de::MapVisitor<alloc::string::String, alt_state_decode::votes::UnvalidatedReferenceOracleConfigChange> as serde_core::de::Visitor>::visit_seq::<&mut serde::private::de::content::SeqDeserializer<serde_json::error::Error>>",
+      "symbol": "SetReferenceOracleConfig string map SmallMap::visit_seq content::SeqDeserializer<serde_json::error::Error>",
+      "body_sha256": "b579f45628af53006baf97ce1191f7f826f09d1ced0be830051bee33548273cb",
+      "target_body_sha256": "41be58596f6de24950f290df4a5866628f8ac98cd633fb0fad6b01a27912de76",
+      "offset": 0,
+      "raw_equal_bytes": 680,
+      "comparison": {
+        "bytes": 733,
+        "raw_equal_bytes": 680,
+        "relocation_bytes": 56,
+        "non_relocation_bytes": 677,
+        "equal_non_relocation_bytes": 677,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          80,
+          81,
+          82,
+          83,
+          99,
+          100,
+          101,
+          102,
+          155,
+          156,
+          157,
+          158,
+          261,
+          263,
+          264,
+          455,
+          456,
+          457,
+          458,
+          536,
+          537,
+          538,
+          539,
+          585,
+          586,
+          587,
+          655,
+          656,
+          657,
+          658,
+          665,
+          666,
+          667,
+          694,
+          695,
+          696,
+          697,
+          702,
+          703,
+          704,
+          705,
+          710,
+          711,
+          712,
+          713,
+          721,
+          722,
+          723,
+          724,
+          729,
+          730,
+          731,
+          732
+        ],
+        "non_relocation_difference_offsets": []
+      },
+      "operands": {
+        "got-function": 5,
+        "function": 6,
+        "constant": 1,
+        "plt-or-data": 2
+      },
+      "relocations": [
+        {
+          "offset": 80,
+          "type": 9,
+          "addend": -4,
+          "symbol": "_rjem_malloc",
+          "pointee": "0x6355830",
+          "destination": "0x64df480"
+        },
+        {
+          "offset": 99,
+          "type": 9,
+          "addend": -4,
+          "symbol": "alloc::raw_vec::handle_error",
+          "pointee": "0x141e264",
+          "destination": "0x64df498"
+        },
+        {
+          "offset": 155,
+          "type": 9,
+          "addend": -4,
+          "symbol": "<alloc::raw_vec::RawVec<(alloc::string::String, alt_state_decode::votes::UnvalidatedReferenceOracleConfigChange)>>::grow_one",
+          "pointee": "0x43bc2f0",
+          "destination": "0x64e65a8"
+        },
+        {
+          "offset": 261,
+          "type": 4,
+          "addend": -4,
+          "symbol": "<serde::private::de::content::SeqDeserializer<serde_json::error::Error> as serde_core::de::SeqAccess>::next_element_seed::<core::marker::PhantomData<(alloc::string::String, alt_state_decode::votes::UnvalidatedReferenceOracleConfigChange)>>",
+          "destination": "0x21f1440"
+        },
+        {
+          "offset": 455,
+          "type": 9,
+          "addend": -4,
+          "symbol": "_rjem_sdallocx",
+          "pointee": "0x635de30",
+          "destination": "0x64df4a0"
+        },
+        {
+          "offset": 536,
+          "type": 9,
+          "addend": -4,
+          "symbol": "_rjem_sdallocx",
+          "pointee": "0x635de30",
+          "destination": "0x64df4a0"
+        },
+        {
+          "offset": 585,
+          "type": 4,
+          "addend": -4,
+          "symbol": "small_map::build::build::<alloc::string::String, alt_state_decode::votes::UnvalidatedReferenceOracleConfigChange>",
+          "destination": "0x2da2310"
+        },
+        {
+          "offset": 655,
+          "type": 2,
+          "addend": -4,
+          "symbol": "duplicate key",
+          "destination": "0x5f7454"
+        },
+        {
+          "offset": 665,
+          "type": 4,
+          "addend": -4,
+          "symbol": "<serde_json::error::Error as serde_core::de::Error>::custom::<&str>",
+          "destination": "0x2e322d0"
+        },
+        {
+          "offset": 694,
+          "type": 4,
+          "addend": -4,
+          "symbol": "core::ptr::drop_in_place::<(alloc::string::String, alt_state_decode::votes::UnvalidatedReferenceOracleConfigChange)>",
+          "destination": "0x277ade0"
+        },
+        {
+          "offset": 702,
+          "type": 4,
+          "addend": -4,
+          "symbol": "core::ptr::drop_in_place::<alloc::vec::Vec<(alloc::string::String, alt_state_decode::votes::UnvalidatedReferenceOracleConfigChange)>>",
+          "destination": "0x277b800"
+        },
+        {
+          "offset": 710,
+          "type": 4,
+          "addend": -4,
+          "symbol": "_Unwind_Resume",
+          "destination": "0x63f0a50"
+        },
+        {
+          "offset": 721,
+          "type": 4,
+          "addend": -4,
+          "symbol": "core::ptr::drop_in_place::<alloc::vec::Vec<(alloc::string::String, alt_state_decode::votes::UnvalidatedReferenceOracleConfigChange)>>",
+          "destination": "0x277b800"
+        },
+        {
+          "offset": 729,
+          "type": 4,
+          "addend": -4,
+          "symbol": "_Unwind_Resume",
+          "destination": "0x63f0a50"
+        }
+      ],
+      "unwind": {
+        "fde": 18101592,
+        "cie": 17028612,
+        "start": 41751136,
+        "end": 41751869,
+        "lsda": 2329228,
+        "lsda_hex": "ffff011700fe010000fe010bca05008f0305ad05009403c902000000",
+        "cfi_hex": "410e10420e18420e20420e28420e30410e38470ec00283078c068d058e048f0386020370020e38410e30420e28420e20420e18420e10410e08410ec0020000",
+        "extra_source_nops": 0
+      }
+    },
+    {
+      "start": 41776304,
+      "end": 41776979,
+      "caller": "0x2d8eb70",
+      "call_site": "0x2d8ec61",
+      "component": "foundation",
+      "dependency": null,
+      "rust_symbol": "<small_map::de::MapVisitor<alloc::string::String, alt_state_decode::votes::UnvalidatedReferenceOracleConfigChange> as serde_core::de::Visitor>::visit_seq::<serde_json::de::SeqAccess<serde_json::read::StrRead>>",
+      "symbol": "SetReferenceOracleConfig string map SmallMap::visit_seq serde_json::de::SeqAccess",
+      "body_sha256": "a2f70f252963e5f450403ddcb212256ae3bd509caa619a42325c2c76e7f5cce8",
+      "target_body_sha256": "e8dc639cd285b0d3fd7fa553b87bc2e1b5cdff5cf281c759aa5b5576f2a8493d",
+      "offset": 733,
+      "raw_equal_bytes": 629,
+      "comparison": {
+        "bytes": 675,
+        "raw_equal_bytes": 629,
+        "relocation_bytes": 48,
+        "non_relocation_bytes": 627,
+        "equal_non_relocation_bytes": 627,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          89,
+          90,
+          91,
+          92,
+          184,
+          185,
+          186,
+          187,
+          381,
+          382,
+          383,
+          384,
+          472,
+          473,
+          474,
+          475,
+          524,
+          525,
+          526,
+          594,
+          595,
+          596,
+          597,
+          604,
+          605,
+          606,
+          636,
+          637,
+          638,
+          639,
+          644,
+          645,
+          646,
+          647,
+          652,
+          653,
+          654,
+          655,
+          663,
+          664,
+          665,
+          666,
+          671,
+          672,
+          673,
+          674
+        ],
+        "non_relocation_difference_offsets": []
+      },
+      "operands": {
+        "got-function": 3,
+        "function": 6,
+        "constant": 1,
+        "plt-or-data": 2
+      },
+      "relocations": [
+        {
+          "offset": 89,
+          "type": 9,
+          "addend": -4,
+          "symbol": "<alloc::raw_vec::RawVec<(alloc::string::String, alt_state_decode::votes::UnvalidatedReferenceOracleConfigChange)>>::grow_one",
+          "pointee": "0x43bc2f0",
+          "destination": "0x64e65a8"
+        },
+        {
+          "offset": 184,
+          "type": 4,
+          "addend": -4,
+          "symbol": "<serde_json::de::SeqAccess<serde_json::read::StrRead> as serde_core::de::SeqAccess>::next_element_seed::<core::marker::PhantomData<(alloc::string::String, alt_state_decode::votes::UnvalidatedReferenceOracleConfigChange)>>",
+          "destination": "0x1de0150"
+        },
+        {
+          "offset": 381,
+          "type": 9,
+          "addend": -4,
+          "symbol": "_rjem_sdallocx",
+          "pointee": "0x635de30",
+          "destination": "0x64df4a0"
+        },
+        {
+          "offset": 472,
+          "type": 9,
+          "addend": -4,
+          "symbol": "_rjem_sdallocx",
+          "pointee": "0x635de30",
+          "destination": "0x64df4a0"
+        },
+        {
+          "offset": 524,
+          "type": 4,
+          "addend": -4,
+          "symbol": "small_map::build::build::<alloc::string::String, alt_state_decode::votes::UnvalidatedReferenceOracleConfigChange>",
+          "destination": "0x2da2310"
+        },
+        {
+          "offset": 594,
+          "type": 2,
+          "addend": -4,
+          "symbol": "duplicate key",
+          "destination": "0x5f7454"
+        },
+        {
+          "offset": 604,
+          "type": 4,
+          "addend": -4,
+          "symbol": "<serde_json::error::Error as serde_core::de::Error>::custom::<&str>",
+          "destination": "0x2e322d0"
+        },
+        {
+          "offset": 636,
+          "type": 4,
+          "addend": -4,
+          "symbol": "core::ptr::drop_in_place::<(alloc::string::String, alt_state_decode::votes::UnvalidatedReferenceOracleConfigChange)>",
+          "destination": "0x277ade0"
+        },
+        {
+          "offset": 644,
+          "type": 4,
+          "addend": -4,
+          "symbol": "core::ptr::drop_in_place::<alloc::vec::Vec<(alloc::string::String, alt_state_decode::votes::UnvalidatedReferenceOracleConfigChange)>>",
+          "destination": "0x277b800"
+        },
+        {
+          "offset": 652,
+          "type": 4,
+          "addend": -4,
+          "symbol": "_Unwind_Resume",
+          "destination": "0x63f0a50"
+        },
+        {
+          "offset": 663,
+          "type": 4,
+          "addend": -4,
+          "symbol": "core::ptr::drop_in_place::<alloc::vec::Vec<(alloc::string::String, alt_state_decode::votes::UnvalidatedReferenceOracleConfigChange)>>",
+          "destination": "0x277b800"
+        },
+        {
+          "offset": 671,
+          "type": 4,
+          "addend": -4,
+          "symbol": "_Unwind_Resume",
+          "destination": "0x63f0a50"
+        }
+      ],
+      "unwind": {
+        "fde": 18104868,
+        "cie": 17028612,
+        "start": 41776304,
+        "end": 41776979,
+        "lsda": 2330756,
+        "lsda_hex": "ffff0112b1010b900500c50205f00400ca02d90200000000",
+        "cfi_hex": "410e10420e18420e20420e28420e30410e38470ed00283078c068d058e048f0386020333020e38410e30420e28420e20420e18420e10410e08410ed0020000",
+        "extra_source_nops": 0
+      }
+    }
+  ]
+}
