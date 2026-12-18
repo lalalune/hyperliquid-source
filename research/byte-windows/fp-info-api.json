@@ -14319,6 +14319,60 @@
           "relocations"
         ]
       }
+    },
+    {
+      "id": "node115-info-request-owned-2ecf9d0",
+      "label": "InfoRequest clone across 55 request tags",
+      "target": "node115",
+      "component": "info-api",
+      "start": 49084880,
+      "end": 49085711,
+      "target_body_sha256": "d1b3e166e234fe65a2053fd28e16fce4513844d0a4f46a1868a23794082ab100",
+      "source_kind": "Rust 1.95.0 ThinLTO, owned request model",
+      "boundary_basis": "FDE, STT_FUNC, 55-way table, incoming and outgoing operands, unwind",
+      "evidence": "research/work-items/RE-001-node115-info-request-owned/records.json",
+      "source": {
+        "path": "research/work-items/RE-001-node115-info-request-owned/bodies.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "length": 831,
+        "body_sha256": "ae5549ac38edb3d8e0ca38a0dbc533702c762fe848f732b4baff75b6b58ad80d"
+      },
+      "relocations": {
+        "path": "research/work-items/RE-001-node115-info-request-owned/records.json",
+        "pointer": [
+          "records",
+          0,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-info-request-owned-273bf30",
+      "label": "InfoRequest to JSON Value across 55 request tags",
+      "target": "node115",
+      "component": "info-api",
+      "start": 41140016,
+      "end": 41151424,
+      "target_body_sha256": "533860cfc14dc8fe1bc4ff61982132061fc24246cf045ffd5504b505b60f481d",
+      "source_kind": "Rust 1.95.0 ThinLTO, owned request model",
+      "boundary_basis": "FDE, STT_FUNC, 55-way table, incoming and outgoing operands, unwind",
+      "evidence": "research/work-items/RE-001-node115-info-request-owned/records.json",
+      "source": {
+        "path": "research/work-items/RE-001-node115-info-request-owned/bodies.bin",
+        "encoding": "binary",
+        "offset": 831,
+        "length": 11408,
+        "body_sha256": "0c7eff1a26d9a656183e544e0077f880c8385b5cfd294b8167001548593e6446"
+      },
+      "relocations": {
+        "path": "research/work-items/RE-001-node115-info-request-owned/records.json",
+        "pointer": [
+          "records",
+          1,
+          "relocations"
+        ]
+      }
     }
   ]
 }
