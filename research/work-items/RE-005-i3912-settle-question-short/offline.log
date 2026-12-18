@@ -1,0 +1,25 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+Python 3.12.3
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+bash research/work-items/RE-005-i3912-settle-question-short/build.sh work/qfresh16c work/dfresh14c/deps
+python3 research/work-items/RE-005-i3912-settle-question-short/check.py --objects work/qfresh16c
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 {'recorded_operands': 10, 'checked_operands': 4, 'by_literals': 1, 'functions': 1, 'bytes': 455, 'raw_equal': 399}
+0x2902a60 2146 raw 1833 fixed 1822
+0x29000d0 455 raw 399 fixed 399
+0x25e7670 713 raw 687 fixed 685
+0x25e7940 713 raw 687 fixed 685
+CIE and CFI matched, no LSDA. Baseline +272,+273. Literal, truncation and mutation checks passed.
+bash research/work-items/RE-005-i3912-settle-question-short/build.sh work/qfresh16d work/dfresh14d/deps
+python3 research/work-items/RE-005-i3912-settle-question-short/check.py --objects work/qfresh16d
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 {'recorded_operands': 10, 'checked_operands': 4, 'by_literals': 1, 'functions': 1, 'bytes': 455, 'raw_equal': 399}
+0x2902a60 2146 raw 1833 fixed 1822
+0x29000d0 455 raw 399 fixed 399
+0x25e7670 713 raw 687 fixed 685
+0x25e7940 713 raw 687 fixed 685
+CIE and CFI matched, no LSDA. Baseline +272,+273. Literal, truncation and mutation checks passed.

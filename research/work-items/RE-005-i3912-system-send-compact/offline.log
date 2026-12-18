@@ -1,0 +1,60 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+Python 3.12.3
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+bash work/send15/build.sh work/compact15c work/dfresh14c/deps
+python3 work/send15/check.py --objects work/compact15c
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 {'checked_operands': 15, 'recorded_operands': 17, 'by_literals': 2, 'functions': 2, 'bytes': 823, 'raw_equal': 695}
+original 394 derived token/wei [486, 486] caller 9714 vs 9713, header 474 vs 467
+0x290d800 436 raw 368 fixed 368 CFI padding delta 0 LSDA bytes 0
+0x291b6d0 387 raw 327 fixed 327 CFI padding delta 0 LSDA bytes 0
+0x259da10 418 raw 384 fixed 382 CFI padding delta 0 LSDA bytes 0
+0x25979f0 510 raw 472 fixed 470 CFI padding delta 0 LSDA bytes 0
+0x2592590 569 raw 523 fixed 521 CFI padding delta 0 LSDA bytes 0
+0x25a0120 492 raw 450 fixed 448 CFI padding delta 0 LSDA bytes 0
+0x2599a10 492 raw 450 fixed 448 CFI padding delta 0 LSDA bytes 0
+0x2317660 106 raw 100 fixed 98 CFI padding delta 0 LSDA bytes 0
+0x5c54800 121 raw 108 fixed 101 CFI padding delta 0 LSDA bytes 24
+0x2590e90 486 raw 444 fixed 442 CFI padding delta 0 LSDA bytes 0
+0x2599420 430 raw 396 fixed 394 CFI padding delta 0 LSDA bytes 0
+0x25bf330 552 raw 512 fixed 512 CFI padding delta 0 LSDA bytes 0
+0x26310e0 260 raw 232 fixed 232 CFI padding delta 0 LSDA bytes 0
+0x1680e60 18 raw 14 fixed 14 CFI padding delta 0 LSDA bytes 0
+0x2caca90 322 raw 294 fixed 294 CFI padding delta 0 LSDA bytes 0
+0x25fba40 322 raw 294 fixed 294 CFI padding delta 0 LSDA bytes 0
+0x141e251 19 raw 15 fixed 15 CFI padding delta 0 LSDA bytes 0
+0x1680cab 20 raw 12 fixed 12 CFI padding delta 0 LSDA bytes 0
+0x1681e40 25 raw 17 fixed 17 CFI padding delta 0 LSDA bytes 0
+0x1681da0 25 raw 17 fixed 17 CFI padding delta 0 LSDA bytes 0
+15/17 calls match outside relocations, nine unique destinations. Literal and mutation controls passed.
+bash work/send15/build.sh work/compact15d work/dfresh14d/deps
+python3 work/send15/check.py --objects work/compact15d
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 {'checked_operands': 15, 'recorded_operands': 17, 'by_literals': 2, 'functions': 2, 'bytes': 823, 'raw_equal': 695}
+original 394 derived token/wei [486, 486] caller 9714 vs 9713, header 474 vs 467
+0x290d800 436 raw 368 fixed 368 CFI padding delta 0 LSDA bytes 0
+0x291b6d0 387 raw 327 fixed 327 CFI padding delta 0 LSDA bytes 0
+0x259da10 418 raw 384 fixed 382 CFI padding delta 0 LSDA bytes 0
+0x25979f0 510 raw 472 fixed 470 CFI padding delta 0 LSDA bytes 0
+0x2592590 569 raw 523 fixed 521 CFI padding delta 0 LSDA bytes 0
+0x25a0120 492 raw 450 fixed 448 CFI padding delta 0 LSDA bytes 0
+0x2599a10 492 raw 450 fixed 448 CFI padding delta 0 LSDA bytes 0
+0x2317660 106 raw 100 fixed 98 CFI padding delta 0 LSDA bytes 0
+0x5c54800 121 raw 108 fixed 101 CFI padding delta 0 LSDA bytes 24
+0x2590e90 486 raw 444 fixed 442 CFI padding delta 0 LSDA bytes 0
+0x2599420 430 raw 396 fixed 394 CFI padding delta 0 LSDA bytes 0
+0x25bf330 552 raw 512 fixed 512 CFI padding delta 0 LSDA bytes 0
+0x26310e0 260 raw 232 fixed 232 CFI padding delta 0 LSDA bytes 0
+0x1680e60 18 raw 14 fixed 14 CFI padding delta 0 LSDA bytes 0
+0x2caca90 322 raw 294 fixed 294 CFI padding delta 0 LSDA bytes 0
+0x25fba40 322 raw 294 fixed 294 CFI padding delta 0 LSDA bytes 0
+0x141e251 19 raw 15 fixed 15 CFI padding delta 0 LSDA bytes 0
+0x1680cab 20 raw 12 fixed 12 CFI padding delta 0 LSDA bytes 0
+0x1681e40 25 raw 17 fixed 17 CFI padding delta 0 LSDA bytes 0
+0x1681da0 25 raw 17 fixed 17 CFI padding delta 0 LSDA bytes 0
+15/17 calls match outside relocations, nine unique destinations. Literal and mutation controls passed.
