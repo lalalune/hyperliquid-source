@@ -1,0 +1,14 @@
+RE-009 #3923 Linux node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+rustc +1.95.0 --edition=2024 -Awarnings -O --emit=obj -Clto=thin -Ccodegen-units=8 -Coverflow-checks=yes -Ldependency=<deps> --extern chrono=<rlib> probe.rs
+or_default 358 vs 216 unmatched
+0x2dcfda0 703/719 raw, 703/703 outside RELA, 4 placed, FDE 0x11a602c, 20 B LSDA
+0x2dbbe70 931/962 raw, 930/930 outside RELA, 8 placed, FDE 0x11a4a0c, 36 B LSDA
+0x23451e0 590/641 raw, 585/585 outside RELA, 14 placed, FDE 0x10f9e4c, 64 B LSDA
+0x2450bb0 906/938 raw, 906/906 outside RELA, 8 placed, FDE 0x110dfbc, 20 B LSDA
+0x26e0e60 138 raw, 138 outside RELA, FDE 0xd4565c
+0x2dcfda0 same size 20 same shape 1 same bindings ['0x2dcfda0']
+NonZeroI32 stand-in gives identical object text for all five functions
+len() <= 32 719 B rejected [323]
+q.pop_back() 703 B rejected []
+NaiveDate, u32 687 B rejected []
+181 caller instructions. Repeat builds agree.

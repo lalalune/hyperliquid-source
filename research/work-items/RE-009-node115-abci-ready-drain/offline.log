@@ -1,0 +1,25 @@
+RE-009 #3923 Linux node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+rustc +1.95.0 --edition=2024 -Awarnings -O --emit=obj -Clto=thin -Ccodegen-units=8 -Coverflow-checks=yes probe.rs
+0x275fe30 477/503 raw, 475/475 outside RELA, 7 placed, FDE 0x11373d4, 44 B LSDA
+0x2dcdfa0 939/967 raw, 939/939 outside RELA, 7 placed, FDE 0x11a5df0, 32 B LSDA
+0x2778520 148/172 raw, 148/148 outside RELA, 6 placed, FDE 0x1138a04, 28 B LSDA
+0x24c1690 464 raw, 464 outside RELA, FDE 0xd1775c
+0x2368160 590/641 raw, 585/585 outside RELA, 14 placed, FDE 0x10fd1e4, 64 B LSDA
+0x2447f90 140 /906 single-profile
+0x231e050 130 raw, 130 outside RELA, FDE 0xcff7d4
+0x2760030 477/503 raw, 475/475 outside RELA, 7 placed, FDE 0x1137428, 44 B LSDA
+0x2dce720 939/967 raw, 939/939 outside RELA, 7 placed, FDE 0x11a5e90, 32 B LSDA
+0x2779b90 148/172 raw, 148/148 outside RELA, 6 placed, FDE 0x1138eb0, 28 B LSDA
+0x24c3a60 464 raw, 464 outside RELA, FDE 0xd17848
+Secondary build with -Ccodegen-units=3
+0x22fc4b0 224/248 raw, 220/220 outside RELA, 7 placed, FDE 0x10f07d4, 32 B LSDA
+0x2447f90 906/938 raw, 906/906 outside RELA, 8 placed, FDE 0x110d3dc, 20 B LSDA
+0x2368160 590/641 raw, 585/585 outside RELA, 14 placed, FDE 0x10fd1e4, 64 B LSDA
+Secondary drain 212 B
+0x275fe30 same size 36 same shape 2 same bindings ['0x275fe30']
+999 503 B rejected [32]
+!r.2.is_empty() 507 B rejected []
+m.len() <= 32 967 B rejected [204, 607]
+Crossed scan and vector edges rejected
+Row 264 vs 248
+59 caller and callback anchors. Repeat builds agree.

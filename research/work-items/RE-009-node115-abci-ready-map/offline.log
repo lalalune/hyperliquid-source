@@ -1,0 +1,16 @@
+RE-009 #3923 Linux node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+rustc +1.95.0 --edition=2024 -Copt-level=3 -Coverflow-checks=yes -Ccodegen-units=16 -Awarnings --crate-type=rlib base.rs
+rustc +1.95.0 --edition=2024 -Copt-level=3 -Coverflow-checks=yes -Ccodegen-units=16 -Awarnings --extern base=libbase.rlib -Clto=thin -Csave-temps --crate-type=cdylib exch.rs
+0x2dafd30 269/297 raw, 269/269 outside RELA, 7 placed, FDE 0x11a39e8, 28 B LSDA
+0x2318520 499 raw, 499 outside RELA, FDE 0xcff2b8
+0x23abf60 367/402 raw, 366/366 outside RELA, 9 placed, FDE 0x1103410, 28 B LSDA
+0x24d0960 350/376 raw, 344/344 outside RELA, 8 placed, FDE 0x11185fc, 20 B LSDA
+0x26c75f0 403 raw, 403 outside RELA, FDE 0xd4207c
+0x22c8f60 386/417 raw, 385/385 outside RELA, 8 placed, FDE 0x10ed600, 24 B LSDA
+0x1ce3230 3179/3287 raw, 3179/3179 outside RELA, 27 placed, FDE 0x10aa11c, 56 B LSDA
+0x2488950 140 raw, 140 outside RELA, FDE 0xd133fc
+0x2dafd30 same size 124 same shape 2 same bindings ['0x2dafd30']
+rows.len() > 64 rejected at 0x2dafd30 297 B [65]
+std::mem::swap(a, b); rejected at 0x2318520 376 B []
+First-wins parent 536 B
+Two builds agree, one insertion sort alias, four timer handoffs
