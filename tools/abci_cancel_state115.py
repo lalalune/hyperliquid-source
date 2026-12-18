@@ -479,6 +479,8 @@ def decode_transfer(va, raw):
 
 
 def validate_transfer(va, actual, expected, target):
+    if type(va) is not int or type(target) is not int:
+        raise ValueError('transfer va and target must be exact int')
     exact_window(actual, expected)
     if decode_transfer(va, actual) != target:
         raise ValueError('selected transfer target mismatch')
