@@ -298,6 +298,93 @@ are now out of line. The count, size and leverage bytes, relocation
 ranges and frames stay unchanged in this control. It also builds twice.
 Neither integrated store comparison uses alignment or receives credit.
 
+## Direct transition and notification calls
+
+Follow-up from 1ef87cd1f7, replayed on c519815c5f. Can one row type
+feed both the arithmetic and the notification path without an adapter?
+The two-CGU build in connected.py uses apply.rs and transition.rs with
+the existing entry, count and notification sources. It removes the
+function-pointer use of update_leverage in the harness anchor. The
+second deque caller remains. The vacant path tests the outer enum and
+constructs the default before moving its payload. All seven calls from
+the Rust store are PLT32 references to definitions in this build. The
+transition now receives the same 64-byte Position by value, returning
+Option over the row and balance. No union or translation wrapper is on
+this path. The fixture checks the 72-byte return layout.
+
+**Domain hypothesis.** At 0x420aee1 the target loads the tier word at
++24, compares AL with 20 and zero-extends CL at 0x420aeee. It stores
+the result at +4 at 0x420af11. The empty fallback at 0x420af05 is 3.
+A low NonZeroU8 with three following bytes and NonZeroU32 divisors in
+both leverage variants reproduce this default helper, including the
+32-bit load. The checked constructor is optimized away. No unchecked
+conversion is needed. These bytes also agree with the earlier u32 model.
+The binary does not prove a nonzero tier constraint. A low byte of zero
+is outside this model even if the full word is nonzero. The empty tier
+lookup is still a stand-in.
+
+**Comparison.** All ten bodies are reached by following object symbols
+from store, including the repeated wrap-copy edge counted once. Two
+builds agree on their raw bodies, relocations and frame records.
+offline.log lists all 14 store fields and 58 transition fields. The
+following six controls agree with the target after placing 55 four-byte
+RELA operands, with one destination per object symbol. Their frame
+records agree too. Every single-byte edit and both one-byte boundary
+shifts per helper fail. These 3,530 bytes are existing controls.
+
+| FDE start | Role | Bytes | Raw equal |
+| --- | --- | ---: | ---: |
+| 0x420adb0 | default | 409 | 397 |
+| 0x4546900 | deque insert | 277 | 255 |
+| 0x45729b0 | wrap copy | 725 | 689 |
+| 0x4206f70 | count | 404 | 361 |
+| 0x4483500 | size | 864 | 818 |
+| 0x44831a0 | leverage | 851 | 805 |
+
+Four unequal extents remain. No masks or aligned scores apply.
+
+* Store 985 vs 988 bytes, 211 vs 215 instructions. The enum comparison
+  now follows the entry call immediately at +0x35. The stack reservation
+  falls to 0x168, still 64 bytes too large. At +0x2c2 tag 2 skips
+  writeback. The last row store at +0x315 precedes cash at +0x31a.
+  The comparison at +0x361 folds the zero sentinel into inequality
+  because the current divisor cannot be zero. The target has separate
+  tests at 0x420444f and 0x4204454. CFA and register allocation differ.
+* Transition 3,480 vs 3,317 bytes, 831 vs 804 instructions. Removing
+  the divide panic leaves the same 22 report and two conversion panic
+  calls by role. All reports share the notification alert symbol.
+  Location roles use the arithmetic operation at each source line.
+  Equal counts obscure one extra 128-bit absolute-value mask in Rust
+  and a missing reference to 0x459360. The target compares the lower
+  and upper limits separately at 0x448bd90 and 0x448bd9a. The source
+  compares the magnitude. The closed quantity magnitude fits i64 since
+  one of the two nonzero inputs of opposite sign must be positive.
+  The whole magnitude can reach 2^63 and stays unsigned.
+* Entry 0x3cd25c0 grows to 4,249 vs 995 and tree insertion 0x3708e80 to
+  3,805 vs 315. Both have unwind differences. The 16-CGU entry result
+  above does not transfer. The alert sink, formatter and Location data
+  remain open. No registry or acceptance change.
+
+**Commit effects.** connected_fixture.rs runs the compiled Rust caller,
+including both real notification updates. On each of 0, 63, 64 and 65
+pre-existing unrelated rows it starts with total u64::MAX and a separate
+observer at size +1, leverage 2. Inserting a short of size −2 raises the
+margin from 6 to 15. Size adds first, saturating, then subtracts 6.
+Leverage then subtracts 15 and adds 10, leaving MAX−11. Reversing the
+two notifications would give MAX−4. A rejected price first leaves the
+new empty row in the local map. Retrying now hits it, skips leverage,
+and leaves MAX−6. No claim about persistence outside this function.
+
+The stream checks 8,758 existing fixtures with mode 0 or 1 and nonzero
+divisor against the earlier arithmetic rules and the caller's observed
+store order. It compares cash, active row fields and count on 6,071
+successes and checks preservation on 2,686 rejections and one conversion
+panic. The cross-mode inactive accumulator and four bytes after table
+are excluded. Notifications and totals are disabled for this stream.
+The 1,386 out-of-domain inputs remain in the earlier raw replay. The
+compiled Rust fixtures use the standard allocator and local panic
+capture. No captured instruction is executed.
+
 ## Controls and replay
 
 The target row file is checked instruction by instruction. Every one
@@ -332,4 +419,4 @@ diff -u "$p/offline.log" work/netting-update.log
 
 To regenerate use `bash "$p/run.sh" --write` followed by
 `python3 -B "$p/register.py"` and `make catalogue`.
-Next isolate the vacant entry move and the nonzero check in the 995-byte control.
+Next test whether the actual tier construction excludes zero low bytes, and isolate the extra stack copy between the transition result and the committed row.
