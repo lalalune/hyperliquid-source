@@ -1,0 +1,33 @@
+CONTROL primary
+   Compiling node115-rpc-vec-collect v0.1.0 (/tmp/node115-rpc-vec-in-place-yj2g57xp/harness-primary)
+    Finished `release` profile [optimized] target(s) in 2.87s
+   Compiling node115-rpc-vec-collect v0.1.0 (/tmp/node115-rpc-vec-in-place-yj2g57xp/harness-primary)
+    Finished `release` profile [optimized] target(s) in 3.68s
+     Running unittests src/lib.rs (/tmp/node115-rpc-vec-in-place-yj2g57xp/target-primary/release/deps/node115_rpc_vec_collect-c52e7b4a7203377c)
+
+running 2 tests
+test tests::empty_full_and_partial_iteration ... ok
+test tests::nonuniform_payloads_and_length_are_preserved ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/main.rs (/tmp/node115-rpc-vec-in-place-yj2g57xp/target-primary/release/deps/node115_rpc_vec_collect-386303ef41f24002)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests node115_rpc_vec_collect
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+CONTROL plain-collect
+   Compiling node115-rpc-vec-collect v0.1.0 (/tmp/node115-rpc-vec-in-place-yj2g57xp/harness-plain-collect)
+    Finished `release` profile [optimized] target(s) in 2.28s
+
+CONTROL unwind-drop
+   Compiling node115-rpc-vec-collect v0.1.0 (/tmp/node115-rpc-vec-in-place-yj2g57xp/harness-unwind-drop)
+    Finished `release` profile [optimized] target(s) in 2.27s
