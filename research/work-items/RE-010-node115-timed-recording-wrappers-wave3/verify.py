@@ -312,6 +312,14 @@ def build_all(img):
     return bytes(blob), doc, lines
 
 
+def verify_report(archived: bytes, fresh: dict) -> dict[str, str]:
+    """Keep this packet's one-space JSON exact before checking the two-space Wave 1 format."""
+    reference = json.loads(archived)
+    if (json.dumps(reference, indent=1) + '\n').encode() != archived:
+        raise ValueError('noncanonical records.json')
+    return W1.verify_report((json.dumps(reference, indent=2) + '\n').encode(), fresh)
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument('--write', action='store_true')
@@ -322,6 +330,10 @@ def main() -> None:
     for name, text in out.items():
         if args.write:
             (HERE / name).write_text(text)
+        elif name == 'records.json':
+            changed = verify_report((HERE / name).read_bytes(), doc)
+            if changed:
+                print('Verified LLVM relocation suffix pairs', changed)
         elif (HERE / name).read_text() != text:
             raise SystemExit(f'{name} differs from the fresh build')
     print(lines[-1])

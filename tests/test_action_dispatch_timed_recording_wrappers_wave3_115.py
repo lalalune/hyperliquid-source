@@ -40,8 +40,43 @@ class TimedRecordingWrappersWave3Test(unittest.TestCase):
             self.assertEqual(hashlib.sha256((PACKET / name).read_bytes()).hexdigest(), digest, name)
         blob, doc, lines = self.mod.build_all(self.img)
         self.assertEqual(blob, self.blob)
-        self.assertEqual(doc, self.doc)
+        self.mod.verify_report((PACKET / 'records.json').read_bytes(), doc)
         self.assertEqual('\n'.join(lines) + '\n', (PACKET / 'offline.log').read_text())
+
+    def test_report_checks_both_references_to_the_same_module(self):
+        verify = self.mod.verify_report
+        archived = (PACKET / 'records.json').read_bytes()
+        self.assertEqual(verify(archived, self.doc), {})
+        doc = json.loads(archived)
+        old, new = '16127630586317816639', '10626539269407320459'
+        fields = [rel for row in doc['records'] for rel in row['relocations']]
+        module = [r for r in fields if r['symbol'].endswith('.llvm.' + old)]
+        self.assertEqual(len(module), 2 * len(doc['records']))
+        for r in module:
+            r['symbol'] = r['symbol'].removesuffix(old) + new
+        self.assertEqual(verify(archived, doc), {old: new})
+        with self.assertRaisesRegex(ValueError, 'noncanonical'):
+            verify(archived + b' ', doc)
+
+        def reject(row, key, value):
+            saved, row[key] = row[key], value
+            with self.assertRaises(ValueError):
+                verify(archived, doc)
+            row[key] = saved
+
+        first = module[0]
+        for suffix in (old, '0' + new, str(1 << 64), 'x'):
+            reject(first, 'symbol', first['symbol'].removesuffix(new) + suffix)
+        reject(first, 'symbol', module[1]['symbol'])
+        reject(first, 'target_va', first['target_va'] + 1)
+        reject(first, 'offset', first['offset'] + 1)
+        reject(doc['records'][0], 'source_body_sha256', '0' * 64)
+        stable = next(r for r in fields if r['symbol'].endswith('.llvm.7858585649275580724'))
+        reject(stable, 'symbol', stable['symbol'].replace('7858585649275580724', '8'))
+        for r in module:
+            r['symbol'] = r['symbol'].removesuffix(new) + '7858585649275580724'
+        with self.assertRaisesRegex(ValueError, 'colliding'):
+            verify(archived, doc)
 
     def test_corruption_is_rejected(self):
         for rec in self.doc['records']:

@@ -39,7 +39,7 @@ class TimedRecordingWrappersWave6Test(unittest.TestCase):
             self.assertEqual(hashlib.sha256((PACKET / name).read_bytes()).hexdigest(), digest, name)
         blob, doc, lines = self.mod.build_all(self.img)
         self.assertEqual(blob, self.blob)
-        self.assertEqual(doc, self.doc)
+        self.mod.verify_report((PACKET / 'records.json').read_bytes(), doc)
         self.assertEqual('\n'.join(lines) + '\n', (PACKET / 'offline.log').read_text())
 
     def test_partial_signature_and_corruption_controls(self):
