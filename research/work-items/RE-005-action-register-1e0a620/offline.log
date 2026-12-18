@@ -1,0 +1,151 @@
+node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+MessagePack 0x1bac420 extent miss 7668 7786 9c80dff2bd5ae25b5251e71de23ca12fa117f0ec93f2b65bb79ef298a6ed718a e3e0bbb9bbd68fed5ac351696219b76b1b2cbba8255878f346b4813529eb01c2
+parents {'checked_operands': 39, 'recorded_operands': 147, 'by_literals': 2, 'functions': 2, 'bytes': 11702, 'raw_equal': 10990}
+0x1bac420 40 {'slices': 8, 'location': 12, 'vtable': 2, 'bytes': 10, 'function': 5, 'table': 3} dispatch entries 468
+call 194 9 0x64e4650 0x3431300 rmp_serde::decode::any_num::<rmp_serde::decode::ReadRefReader<[u8]>, <<family_b::CValidatorAction as serde_core::de::Deserialize>::deserialize::__Visitor as serde_core::de::Visitor>::visit_enum::__Visitor>
+call 588 9 0x64e4658 0x3484390 rmp_serde::decode::any_num::<rmp_serde::decode::ReadRefReader<[u8]>, <<family_b::CValidatorAction as serde_core::de::Deserialize>::deserialize::__Visitor as serde_core::de::Visitor>::visit_enum::__FieldVisitor>
+call 751 4 0x1a6c5e0 0x1a6c5e0 <rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>>>::any_inner::<<family_b::CValidatorProfile as serde_core::de::Deserialize>::deserialize::__Visitor>
+call 1097 4 0x1c53790 0x1c53790 rmp_serde::decode::ext_len::<rmp_serde::decode::ReadRefReader<[u8]>>
+call 1195 4 0x284aa70 0x284aa70 <<<family_b::CValidatorAction as serde_core::de::Deserialize>::deserialize::__Visitor as serde_core::de::Visitor>::visit_enum::__FieldVisitor as serde_core::de::Visitor>::visit_newtype_struct::<rmp_serde::decode::ExtDeserializer<rmp_serde::decode::ReadRefReader<[u8]>, rmp_serde::config::DefaultConfig>>
+call 1301 4 0x2852340 0x2852340 <<<family_b::CValidatorAction as serde_core::de::Deserialize>::deserialize::__Visitor as serde_core::de::Visitor>::visit_enum::__FieldVisitor as serde_core::de::Visitor>::visit_map::<&mut rmp_serde::decode::MapAccess<rmp_serde::decode::ReadRefReader<[u8]>, rmp_serde::config::DefaultConfig>>
+call 1792 9 0x64dfca8 0x16815e0 core::str::converts::from_utf8
+call 1821 4 0x2890250 0x2890250 <<<family_b::CValidatorAction as serde_core::de::Deserialize>::deserialize::__Visitor as serde_core::de::Visitor>::visit_enum::__FieldVisitor as serde_core::de::Visitor>::visit_bytes::<rmp_serde::decode::Error>
+call 1879 4 0x2890560 0x2890560 <<<family_b::CValidatorAction as serde_core::de::Deserialize>::deserialize::__Visitor as serde_core::de::Visitor>::visit_enum::__FieldVisitor as serde_core::de::Visitor>::visit_str::<rmp_serde::decode::Error>
+call 1952 4 0x189f500 0x189f500 core::ptr::drop_in_place::<rmp_serde::decode::Error>
+call 2073 4 0x2890250 0x2890250 <<<family_b::CValidatorAction as serde_core::de::Deserialize>::deserialize::__Visitor as serde_core::de::Visitor>::visit_enum::__FieldVisitor as serde_core::de::Visitor>::visit_bytes::<rmp_serde::decode::Error>
+call 2171 4 0x28549d0 0x28549d0 <<<family_b::CValidatorAction as serde_core::de::Deserialize>::deserialize::__Visitor as serde_core::de::Visitor>::visit_enum::__FieldVisitor as serde_core::de::Visitor>::visit_seq::<&mut rmp_serde::decode::SeqAccess<rmp_serde::decode::ReadRefReader<[u8]>, rmp_serde::config::DefaultConfig>>
+call 2398 9 0x64e2590 0x3482410 rmp_serde::decode::any_num::<rmp_serde::decode::ReadRefReader<[u8]>, serde_core::de::impls::BoolVisitor>
+call 2465 9 0x64e2580 0x348e980 rmp_serde::decode::any_num::<rmp_serde::decode::ReadRefReader<[u8]>, <u64 as serde_core::de::Deserialize>::deserialize::PrimitiveVisitor>
+call 2579 4 0x1a6c5e0 0x1a6c5e0 <rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>>>::any_inner::<<family_b::CValidatorProfile as serde_core::de::Deserialize>::deserialize::__Visitor>
+call 3267 4 0x17fbb40 0x17fbb40 <rmp_serde::decode::Error as serde_core::de::Error>::invalid_length
+call 3564 4 0x186e300 0x186e300 <<<family_b::CValidatorAction as serde_core::de::Deserialize>::deserialize::__Visitor as serde_core::de::Visitor>::visit_enum::__Visitor as serde_core::de::Visitor>::visit_seq::<serde_core::de::value::SeqDeserializer<core::iter::adapters::copied::Copied<core::slice::iter::Iter<u8>>, rmp_serde::decode::Error>>
+call 3661 4 0x26328c0 0x26328c0 <bool as serde_core::de::Deserialize>::deserialize::<&mut rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>>>
+call 3702 4 0x25d5790 0x25d5790 <family_b::Unvalidated<u64> as serde_core::de::Deserialize>::deserialize::<&mut rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>>>
+call 4288 4 0x2849270 0x2849270 <<<family_b::CValidatorAction as serde_core::de::Deserialize>::deserialize::__Visitor as serde_core::de::Visitor>::visit_enum::__Visitor as serde_core::de::Visitor>::visit_newtype_struct::<rmp_serde::decode::ExtDeserializer<rmp_serde::decode::ReadRefReader<[u8]>, rmp_serde::config::DefaultConfig>>
+call 4526 4 0x18be120 0x18be120 <rmp_serde::decode::Error as serde_core::de::Error>::custom::<core::fmt::Arguments>
+call 4661 4 0x18a68c0 0x18a68c0 core::ptr::drop_in_place::<family_b::CValidatorProfile>
+call 4745 9 0x64dfca8 0x16815e0 core::str::converts::from_utf8
+call 4788 4 0x28417c0 0x28417c0 <<<family_b::CValidatorAction as serde_core::de::Deserialize>::deserialize::__Visitor as serde_core::de::Visitor>::visit_enum::__Visitor as serde_core::de::Visitor>::visit_bytes::<rmp_serde::decode::Error>
+call 4865 4 0x189f500 0x189f500 core::ptr::drop_in_place::<rmp_serde::decode::Error>
+call 5137 4 0x18be120 0x18be120 <rmp_serde::decode::Error as serde_core::de::Error>::custom::<core::fmt::Arguments>
+call 5712 4 0x17fbb40 0x17fbb40 <rmp_serde::decode::Error as serde_core::de::Error>::invalid_length
+call 5883 4 0x2858c50 0x2858c50 <<<family_b::CValidatorAction as serde_core::de::Deserialize>::deserialize::__Visitor as serde_core::de::Visitor>::visit_enum::__Visitor as serde_core::de::Visitor>::visit_str::<rmp_serde::decode::Error>
+call 6052 4 0x18a68c0 0x18a68c0 core::ptr::drop_in_place::<family_b::CValidatorProfile>
+call 6262 4 0x28417c0 0x28417c0 <<<family_b::CValidatorAction as serde_core::de::Deserialize>::deserialize::__Visitor as serde_core::de::Visitor>::visit_enum::__Visitor as serde_core::de::Visitor>::visit_bytes::<rmp_serde::decode::Error>
+call 6434 4 0x18a68c0 0x18a68c0 core::ptr::drop_in_place::<family_b::CValidatorProfile>
+call 6580 4 0x18a3b40 0x18a3b40 core::ptr::drop_in_place::<family_b::CValidatorAction>
+call 6954 4 0x18be120 0x18be120 <rmp_serde::decode::Error as serde_core::de::Error>::custom::<core::fmt::Arguments>
+call 7064 4 0x18be120 0x18be120 <rmp_serde::decode::Error as serde_core::de::Error>::custom::<core::fmt::Arguments>
+call 7171 4 0x18be120 0x18be120 <rmp_serde::decode::Error as serde_core::de::Error>::custom::<core::fmt::Arguments>
+call 7239 9 0x64df848 0x1681e40 core::panicking::panic_const::panic_const_sub_overflow
+call 7252 9 0x64df848 0x1681e40 core::panicking::panic_const::panic_const_sub_overflow
+call 7265 9 0x64df848 0x1681e40 core::panicking::panic_const::panic_const_sub_overflow
+call 7306 9 0x64df520 0x1681da0 core::panicking::panic_const::panic_const_add_overflow
+call 7361 9 0x64df520 0x1681da0 core::panicking::panic_const::panic_const_add_overflow
+call 7423 9 0x64df848 0x1681e40 core::panicking::panic_const::panic_const_sub_overflow
+call 7466 9 0x64df520 0x1681da0 core::panicking::panic_const::panic_const_add_overflow
+call 7481 9 0x64df520 0x1681da0 core::panicking::panic_const::panic_const_add_overflow
+call 7496 9 0x64df520 0x1681da0 core::panicking::panic_const::panic_const_add_overflow
+call 7511 9 0x64df520 0x1681da0 core::panicking::panic_const::panic_const_add_overflow
+call 7529 4 0x187e3a0 0x187e3a0 core::ptr::drop_in_place::<core::result::Result<family_b::CValidatorAction, rmp_serde::decode::Error>>
+call 7550 4 0x187e3a0 0x187e3a0 core::ptr::drop_in_place::<core::result::Result<family_b::CValidatorAction, rmp_serde::decode::Error>>
+call 7579 4 0x187e3a0 0x187e3a0 core::ptr::drop_in_place::<core::result::Result<family_b::CValidatorAction, rmp_serde::decode::Error>>
+call 7590 9 0x64df4c0 0x1680cab core::panicking::panic_in_cleanup
+call 7610 4 0x189f500 0x189f500 core::ptr::drop_in_place::<rmp_serde::decode::Error>
+call 7632 4 0x189f500 0x189f500 core::ptr::drop_in_place::<rmp_serde::decode::Error>
+call 7673 4 0x189f500 0x189f500 core::ptr::drop_in_place::<rmp_serde::decode::Error>
+call 7681 9 0x64df4c0 0x1680cab core::panicking::panic_in_cleanup
+call 7774 4 0x18a68c0 0x18a68c0 core::ptr::drop_in_place::<family_b::CValidatorProfile>
+call 7782 4 0x63f0a50 0x63f0a50 _Unwind_Resume
+in-lane direct sites 25 relocations Counter({2: 40, 4: 37, 9: 18})
+body 0x1bac420 7786 7425 7406 FDE/LSDA 84 149
+body 0x1a6c5e0 10364 9821 9796 FDE/LSDA 84 173
+body 0x1c53790 263 255 255 FDE/LSDA 20 0
+body 0x189f500 56 44 44 FDE/LSDA 20 0
+body 0x17fbb40 93 78 77 FDE/LSDA 32 0
+body 0x186e300 739 675 671 FDE/LSDA 84 33
+body 0x25d5790 17 9 9 FDE/LSDA 20 0
+body 0x18be120 154 138 138 FDE/LSDA 60 0
+body 0x18a68c0 48 40 40 FDE/LSDA 32 0
+body 0x18a3b40 143 131 131 FDE/LSDA 32 0
+body 0x187e3a0 216 193 192 FDE/LSDA 44 0
+location mismatch 3564 0x64229e8 src/read.rs object 597:9 target 570:9
+location mismatch 3612 0x64229e8 src/read.rs object 597:9 target 570:9
+0x1e0a620 30 {'bytes': 15, 'function': 5, 'slices': 3, 'vtable': 3, 'location': 4} dispatch entries 0
+vtable 3040 0x5c4f180 <&str as serde_core::de::Expected>::fmt
+vtable 3069 0x5c4f180 <&str as serde_core::de::Expected>::fmt
+vtable 3525 0x292db30 <<<family_b::CValidatorAction as serde_core::de::Deserialize>::deserialize::__Visitor as serde_core::de::Visitor>::visit_enum::__Visitor as serde_core::de::Expected>::fmt
+SliceRead fixed differences [[165, 56], [173, 57], [187, 57], [1074, 56], [1082, 57], [1096, 57], [1219, 56], [1227, 57], [1241, 57], [2492, 56], [2500, 57], [2514, 57]]
+call 135 4 0x1d75420 0x1d75420 <serde_json::de::Deserializer<serde_json::read::StrRead>>::peek_error
+call 260 4 0x1db9350 0x1db9350 <serde_json::de::MapAccess<_> as serde_core::de::MapAccess>::next_key_seed::has_next_key::<serde_json::read::StrRead>
+call 335 9 0x64e08f8 0x5c56b60 <serde_json::read::StrRead as serde_json::read::Read>::parse_str
+call 746 4 0x1d75420 0x1d75420 <serde_json::de::Deserializer<serde_json::read::StrRead>>::peek_error
+call 803 4 0x1e3e5e0 0x1e3e5e0 <&mut serde_json::de::Deserializer<serde_json::read::StrRead> as serde_core::de::Deserializer>::deserialize_bool::<serde_core::de::impls::BoolVisitor>
+call 892 4 0x1f68480 0x1f68480 <&mut serde_json::de::Deserializer<serde_json::read::StrRead> as serde_core::de::Deserializer>::deserialize_struct::<<family_b::CValidatorProfile as serde_core::de::Deserialize>::deserialize::__Visitor>
+call 1003 4 0x1d772e0 0x1d772e0 <serde_json::de::Deserializer<serde_json::read::StrRead>>::deserialize_number::<<u64 as serde_core::de::Deserialize>::deserialize::PrimitiveVisitor>
+call 1059 4 0x1d75420 0x1d75420 <serde_json::de::Deserializer<serde_json::read::StrRead>>::peek_error
+call 1137 4 0x1dbe700 0x1dbe700 <serde_json::de::SeqAccess<_> as serde_core::de::SeqAccess>::next_element_seed::has_next_element::<serde_json::read::StrRead>
+call 1177 4 0x1f68480 0x1f68480 <&mut serde_json::de::Deserializer<serde_json::read::StrRead> as serde_core::de::Deserializer>::deserialize_struct::<<family_b::CValidatorProfile as serde_core::de::Deserialize>::deserialize::__Visitor>
+call 1246 4 0x1d77cf0 0x1d77cf0 <serde_json::de::Deserializer<serde_json::read::StrRead>>::end_seq
+call 1389 4 0x1dbe700 0x1dbe700 <serde_json::de::SeqAccess<_> as serde_core::de::SeqAccess>::next_element_seed::has_next_element::<serde_json::read::StrRead>
+call 1426 4 0x1e3e5e0 0x1e3e5e0 <&mut serde_json::de::Deserializer<serde_json::read::StrRead> as serde_core::de::Deserializer>::deserialize_bool::<serde_core::de::impls::BoolVisitor>
+call 1504 4 0x1d75420 0x1d75420 <serde_json::de::Deserializer<serde_json::read::StrRead>>::peek_error
+call 1568 4 0x1d75420 0x1d75420 <serde_json::de::Deserializer<serde_json::read::StrRead>>::peek_error
+call 1717 4 0x2e31fb0 0x2e31fb0 <serde_json::error::Error as serde_core::de::Error>::custom::<core::fmt::Arguments>
+call 1799 4 0x2cf1270 0x2cf1270 <serde_json::error::Error as serde_core::de::Error>::unknown_field
+call 1967 4 0x1dbe700 0x1dbe700 <serde_json::de::SeqAccess<_> as serde_core::de::SeqAccess>::next_element_seed::has_next_element::<serde_json::read::StrRead>
+call 2018 9 0x64df4a0 0x635de30 _rjem_sdallocx
+call 2051 9 0x64df4a0 0x635de30 _rjem_sdallocx
+call 2076 4 0x1daeb80 0x1daeb80 core::ptr::drop_in_place::<serde_json::error::ErrorCode>
+call 2172 4 0x1d772e0 0x1d772e0 <serde_json::de::Deserializer<serde_json::read::StrRead>>::deserialize_number::<<u64 as serde_core::de::Deserialize>::deserialize::PrimitiveVisitor>
+call 2456 9 0x64df4a0 0x635de30 _rjem_sdallocx
+call 2485 9 0x64df4a0 0x635de30 _rjem_sdallocx
+call 2519 4 0x1d77b70 0x1d77b70 <serde_json::de::Deserializer<serde_json::read::StrRead>>::end_map
+call 2692 4 0x1daeb80 0x1daeb80 core::ptr::drop_in_place::<serde_json::error::ErrorCode>
+call 2708 9 0x64df4a0 0x635de30 _rjem_sdallocx
+call 2803 9 0x64df4a0 0x635de30 _rjem_sdallocx
+call 2846 9 0x64df4a0 0x635de30 _rjem_sdallocx
+call 2871 9 0x64df4a0 0x635de30 _rjem_sdallocx
+call 2885 4 0x2cf8390 0x2cf8390 <serde_json::error::Error>::fix_position::<<serde_json::de::Deserializer<serde_json::read::StrRead>>::fix_position::{closure#0}>
+call 2990 4 0x2e31fb0 0x2e31fb0 <serde_json::error::Error as serde_core::de::Error>::custom::<core::fmt::Arguments>
+call 3019 4 0x1db4230 0x1db4230 core::ptr::drop_in_place::<family_b::CValidatorProfile>
+call 3047 4 0x2cf1300 0x2cf1300 <serde_json::error::Error as serde_core::de::Error>::invalid_length
+call 3079 4 0x2cf1300 0x2cf1300 <serde_json::error::Error as serde_core::de::Error>::invalid_length
+call 3187 4 0x2e31fb0 0x2e31fb0 <serde_json::error::Error as serde_core::de::Error>::custom::<core::fmt::Arguments>
+call 3295 4 0x2e31fb0 0x2e31fb0 <serde_json::error::Error as serde_core::de::Error>::custom::<core::fmt::Arguments>
+call 3403 4 0x2e31fb0 0x2e31fb0 <serde_json::error::Error as serde_core::de::Error>::custom::<core::fmt::Arguments>
+call 3451 4 0x1d75420 0x1d75420 <serde_json::de::Deserializer<serde_json::read::StrRead>>::peek_error
+call 3513 4 0x1d75420 0x1d75420 <serde_json::de::Deserializer<serde_json::read::StrRead>>::peek_error
+call 3538 4 0x1d76fd0 0x1d76fd0 <serde_json::de::Deserializer<serde_json::read::StrRead>>::peek_invalid_type
+call 3570 9 0x64df520 0x1681da0 core::panicking::panic_const::panic_const_add_overflow
+call 3621 9 0x64df520 0x1681da0 core::panicking::panic_const::panic_const_add_overflow
+call 3636 9 0x64df848 0x1681e40 core::panicking::panic_const::panic_const_sub_overflow
+call 3649 9 0x64df848 0x1681e40 core::panicking::panic_const::panic_const_sub_overflow
+call 3662 9 0x64df520 0x1681da0 core::panicking::panic_const::panic_const_add_overflow
+call 3677 9 0x64df520 0x1681da0 core::panicking::panic_const::panic_const_add_overflow
+call 3713 4 0x1db4230 0x1db4230 core::ptr::drop_in_place::<family_b::CValidatorProfile>
+call 3721 4 0x63f0a50 0x63f0a50 _Unwind_Resume
+call 3742 9 0x64df4a0 0x635de30 _rjem_sdallocx
+call 3750 4 0x63f0a50 0x63f0a50 _Unwind_Resume
+call 3766 4 0x1d974e0 0x1d974e0 core::ptr::drop_in_place::<core::result::Result<family_b::CValidatorAction, serde_json::error::Error>>
+call 3784 4 0x1d974e0 0x1d974e0 core::ptr::drop_in_place::<core::result::Result<family_b::CValidatorAction, serde_json::error::Error>>
+call 3802 4 0x1d974e0 0x1d974e0 core::ptr::drop_in_place::<core::result::Result<family_b::CValidatorAction, serde_json::error::Error>>
+call 3820 4 0x1d974e0 0x1d974e0 core::ptr::drop_in_place::<core::result::Result<family_b::CValidatorAction, serde_json::error::Error>>
+call 3832 9 0x64df4c0 0x1680cab core::panicking::panic_in_cleanup
+call 3891 4 0x63f0a50 0x63f0a50 _Unwind_Resume
+call 3904 4 0x1db4230 0x1db4230 core::ptr::drop_in_place::<family_b::CValidatorProfile>
+call 3912 4 0x63f0a50 0x63f0a50 _Unwind_Resume
+in-lane direct sites 29 relocations Counter({4: 42, 2: 32, 9: 17})
+body 0x1e0a620 3916 3565 3552 FDE/LSDA 84 205
+extent miss 0x1d75420 207 102
+body 0x1db9350 355 343 343 FDE/LSDA 48 0
+body 0x1e3e5e0 473 446 445 FDE/LSDA 44 0
+extent miss 0x1f68480 5579 5739
+body 0x1d772e0 389 343 341 FDE/LSDA 56 0
+body 0x1dbe700 303 291 291 FDE/LSDA 48 0
+body 0x1d77cf0 256 236 236 FDE/LSDA 48 0
+body 0x1daeb80 242 222 222 FDE/LSDA 84 14
+body 0x1d77b70 179 159 159 FDE/LSDA 48 0
+body 0x1db4230 48 40 40 FDE/LSDA 32 0
+body 0x1d76fd0 775 742 739 FDE/LSDA 52 0
+body 0x1d974e0 216 193 192 FDE/LSDA 60 14

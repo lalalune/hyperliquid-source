@@ -12,7 +12,7 @@ def readers():
     return {r['start']:r for m in ROOTS for r in data[m][:2]}
 
 
-def extract(root,mode,*,helpers=None,helpers_by_va=None,units=16):
+def extract(root,mode,*,helpers=None,helpers_by_va=None,units=16,location=b'src/private/de.rs'):
     objects = []
     defs = defaultdict(list)
     roots = {}
@@ -96,11 +96,13 @@ def extract(root,mode,*,helpers=None,helpers_by_va=None,units=16):
                         length = struct.unpack_from('<Q',part,t+8)[0]
                         text = u.section(l)[b+a:b+a+length]
                         require(k==1 and t==16*len(strings) and len(text)==length>0,'slice')
-                        if end==24:
+                        # The 24-byte short-read descriptor is a string plus an error kind.
+                        is_location = end==24 and text!=b'failed to fill whole buffer'
+                        if is_location:
                             # Only retain the crate-relative suffix of the build path.
-                            text = text[text.index(b'src/private/de.rs'):]
+                            text = text[text.rindex(location):]
                         strings.append(text.hex())
-                    record.update(kind='location' if end==24 else 'slices',strings=strings)
+                    record.update(kind='location' if is_location else 'slices',strings=strings)
                 refs[off] = record
         for j,starts in tables.items():
             items = sorted(starts)
@@ -126,7 +128,7 @@ def dispatch(raw,h,dest,offsets):
     return raw==b''.join(struct.pack('<i',h+x-dest) for x in offsets)
 
 
-def verify(data,im,node,*,helper_rows=None):
+def verify(data,im,node,*,helper_rows=None,location=b'src/private/de.rs'):
     rows = readers() if helper_rows is None else helper_rows
     require(set(map(int,data))==set(rows),'roots')
     observations = {}
@@ -180,7 +182,7 @@ def verify(data,im,node,*,helper_rows=None):
                         saved = bytes.fromhex(text)
                         target = im.at(base,length)
                         if r['kind']=='location':
-                            target = target[target.index(b'src/private/de.rs'):]
+                            target = target[target.rindex(location):]
                         require(saved==target,'string contents')
                         entry['strings'].append(base)
         print(hex(h),len(out),dict(Counter(r['kind'] for r in refs.values())),
