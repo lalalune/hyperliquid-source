@@ -25802,6 +25802,33 @@
       "source_kind": "first-party clean-room Rust rebuild",
       "boundary_basis": "Full #115 FDE and rustc 1.95.0 section with eight PC-relative placements",
       "evidence": "research/work-items/RE-008-staking-owner-minima-3d70a50/census.json"
+    },
+    {
+      "id": "node115-staking-epoch-bytes-1802e30",
+      "target": "node115",
+      "component": "staking",
+      "label": "EpochState MessagePack byte-sequence visitor (0x1802e30)",
+      "start": 25177648,
+      "end": 25178270,
+      "target_body_sha256": "4298567e75b9589817ffb2ab7d43b4f842fb35529d368a8acd4584978bfc5012",
+      "source": {
+        "path": "research/work-items/RE-008-staking-epoch-bytes/bodies.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "length": 622,
+        "body_sha256": "4c42075f8395553374feda9fdc5a654491119c6f40dfacfedb9ceb67c43b6060"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "evidence": "research/work-items/RE-008-staking-epoch-bytes/census.json",
+      "boundary_basis": "Complete #115 FDE, EpochState diagnostic, caller edge, ThinLTO STT_FUNC, CFI and LSDA",
+      "relocations": {
+        "path": "research/work-items/RE-008-staking-epoch-bytes/census.json",
+        "pointer": [
+          "records",
+          0,
+          "relocations"
+        ]
+      }
     }
   ]
 }
