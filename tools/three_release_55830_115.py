@@ -45,12 +45,12 @@ MASK32 = (1 << 32) - 1
 def _dword(name, value):
     """Read one 32-bit count half at native dword width.
 
-    Exact integers only: an int subclass overriding __and__ would
-    otherwise control the masking this read depends on.
+    Base-type masking bypasses a subclass's __and__ while retaining
+    its stored integer value; bool and non-integers remain invalid.
     """
-    if type(value) is not int:
+    if not isinstance(value, int) or isinstance(value, bool):
         raise ValueError("%s is not a dword: %r" % (name, value))
-    return value & MASK32
+    return int.__and__(value, MASK32)
 
 
 class RefCounted:
