@@ -7687,6 +7687,59 @@
           "relocations"
         ]
       }
+    },
+    {
+      "id": "node115-i3922-simulation-gas-2a2fd10",
+      "component": "evm-rpc",
+      "target": "node115",
+      "start": 44236048,
+      "end": 44236755,
+      "label": "Simulation gas allowance from balance and price (0x2a2fd10)",
+      "target_body_sha256": "1965cfbf0070f51865426fe6a614eb9d96530e1876f0ec036c84a4d8ab48f935",
+      "source": {
+        "path": "research/work-items/RE-011-i3922-simulation-gas/gas.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "body_sha256": "e7c4371ab636e5e4b46f8277ca42eece8b0a5ebd804cf7c4096e4a2f019da9f5"
+      },
+      "source_kind": "Unplaced Rust simulation gas allowance with ruint 1.20.0",
+      "boundary_basis": "Full FDE, CFA, two simulation adapter xrefs and calls in rebuild.py",
+      "evidence": "research/work-items/RE-011-i3922-simulation-gas/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-011-i3922-simulation-gas/records.json",
+        "pointer": [
+          "records",
+          0,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-i3922-account-growth-4efcfc0",
+      "component": "evm-rpc",
+      "target": "node115",
+      "start": 82825152,
+      "end": 82826879,
+      "dependency": "vendored-crates",
+      "label": "REVM account map growth (0x4efcfc0)",
+      "target_body_sha256": "428de7a9533f7a4c15bf2d3c19b7cf15591edabeaa9b786fa2f88465a37da590",
+      "source": {
+        "path": "research/work-items/RE-011-i3922-simulation-gas/reserve.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "body_sha256": "fbf096271bdefe595ea2d3aca0093b4ac93de58ee2a5af6b279a2140e6af0cac"
+      },
+      "source_kind": "Unplaced rustc ThinLTO hashbrown account table growth",
+      "boundary_basis": "Full FDE, CFA, cache lookup xref and 13 fields in reserve.py",
+      "evidence": "research/work-items/RE-011-i3922-simulation-gas/reserve.json",
+      "relocations": {
+        "path": "research/work-items/RE-011-i3922-simulation-gas/reserve.json",
+        "pointer": [
+          "records",
+          0,
+          "relocations"
+        ]
+      }
     }
   ]
 }
