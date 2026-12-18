@@ -1,0 +1,37 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+f17b5f422a7f375a1df4103ab8d36f2288fc09847639c4483c27530ae64caa4a  research/work-items/RE-010-i3912-action-serializers-rmp0814/harness/Cargo.lock
+bc1c41c9ee584a1d695f9456cc5e65edc671a9e343285fb14438d13c101f6e11  work/lane20/packet/driver.rs
+605592b945dc9ef919b8e371703bddadeb9ffd2fa8f91754b6c79bae3318491b  work/lane20/packet/profile.py
+fc208f3cbb4516ac4555aa6f3997501fd58090bda7689fa19c5ed6bae9a82e64  work/sig20a/ordinary/src/ser.rs
+12205e3a6cdf4f935eb2153e01661d119b5dc1b1a767483c87787f98b767e29d  work/sig20a/ordinary/src/error.rs
+signature ordinary
+0000000000408416 0000000000000990 t tagged_arm_rmp::inner::Signature::serialize
+fc208f3cbb4516ac4555aa6f3997501fd58090bda7689fa19c5ed6bae9a82e64  work/sig20a/swap/src/ser.rs
+12205e3a6cdf4f935eb2153e01661d119b5dc1b1a767483c87787f98b767e29d  work/sig20a/swap/src/error.rs
+signature swap
+0000000000408416 0000000000000990 t tagged_arm_rmp::inner::Signature::serialize
+rustc 1.95.0 (59807616e 2026-04-14)
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+f17b5f422a7f375a1df4103ab8d36f2288fc09847639c4483c27530ae64caa4a  research/work-items/RE-010-i3912-action-serializers-rmp0814/harness/Cargo.lock
+bc1c41c9ee584a1d695f9456cc5e65edc671a9e343285fb14438d13c101f6e11  work/lane20/packet/driver.rs
+605592b945dc9ef919b8e371703bddadeb9ffd2fa8f91754b6c79bae3318491b  work/lane20/packet/profile.py
+fc208f3cbb4516ac4555aa6f3997501fd58090bda7689fa19c5ed6bae9a82e64  work/sig20b/ordinary/src/ser.rs
+12205e3a6cdf4f935eb2153e01661d119b5dc1b1a767483c87787f98b767e29d  work/sig20b/ordinary/src/error.rs
+signature ordinary
+0000000000408416 0000000000000990 t tagged_arm_rmp::inner::Signature::serialize
+fc208f3cbb4516ac4555aa6f3997501fd58090bda7689fa19c5ed6bae9a82e64  work/sig20b/swap/src/ser.rs
+12205e3a6cdf4f935eb2153e01661d119b5dc1b1a767483c87787f98b767e29d  work/sig20b/swap/src/error.rs
+signature swap
+0000000000408416 0000000000000990 t tagged_arm_rmp::inner::Signature::serialize
+RE-005 #3912 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Two builds identical 990 5fdc986989f5bd5fae8ab0d9334ff721dce43a67d0469f74004ac4507e6bb8a3
+0x4713ba0 build and node sizes 520 520 unmasked differences [] CFI equal
+0x3ee77f0 build and node sizes 43 330 unmasked differences unequal lengths CFI different
+0x4662540 build and node sizes 344 346 unmasked differences unequal lengths CFI different
+0x43bd910 build and node sizes 127 142 unmasked differences unequal lengths CFI different
+0x1680e60 build and node sizes 18 18 unmasked differences [] CFI equal
+0x1681da0 build and node sizes 25 25 unmasked differences [] CFI equal
+0x1681e40 build and node sizes 25 25 unmasked differences [] CFI equal
+0x46e1120 Signature 904 / 990 raw, 902 / 902 outside relocations, CFI equal. One bit flipped per byte. Truncation rejected.
+Swapped fields rejected at +193 488b4338 vs 488b4318
