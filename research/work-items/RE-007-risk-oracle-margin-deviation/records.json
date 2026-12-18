@@ -1,0 +1,522 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "start": 57075616,
+  "end": 57076689,
+  "target_body_sha256": "642e164e4ca3d4f4ad8fd7c380f88152c4d4ea4e42e0dbd4798d1a1ca5aeac15",
+  "source_length": 1016,
+  "source_body_sha256": "9845b454e3c9a79764934059a88a4d63793daa8600e2731670c9690547ed060b",
+  "status": "extent-mismatch",
+  "target_calls": [
+    [
+      57075708,
+      105811136,
+      69245520,
+      "config"
+    ],
+    [
+      57075851,
+      105803200,
+      63189328,
+      "resolve"
+    ],
+    [
+      57075985,
+      null,
+      57519664,
+      "discard"
+    ],
+    [
+      57076268,
+      null,
+      56356912,
+      "search_tree"
+    ],
+    [
+      57076305,
+      null,
+      72714000,
+      "binary_search_by"
+    ],
+    [
+      57076599,
+      null,
+      63862352,
+      "clear"
+    ],
+    [
+      57076647,
+      null,
+      70506800,
+      "update"
+    ]
+  ],
+  "target_literals": [
+    4560392,
+    4558904,
+    4560392,
+    4559536,
+    4526608,
+    4522352,
+    4558280
+  ],
+  "object_relocations": [
+    {
+      "offset": 94,
+      "kind": 9,
+      "symbol": "config",
+      "addend": -4,
+      "width": 4
+    },
+    {
+      "offset": 237,
+      "kind": 9,
+      "symbol": "resolve",
+      "addend": -4,
+      "width": 4
+    },
+    {
+      "offset": 279,
+      "kind": 2,
+      "symbol": ".LCPI4_1",
+      "addend": -4,
+      "width": 4
+    },
+    {
+      "offset": 370,
+      "kind": 4,
+      "symbol": ".text._ZN8evaluate7discard17h90b63a9944f0146aE",
+      "addend": -4,
+      "width": 4
+    },
+    {
+      "offset": 378,
+      "kind": 2,
+      "symbol": ".LCPI4_0",
+      "addend": -4,
+      "width": 4
+    },
+    {
+      "offset": 442,
+      "kind": 2,
+      "symbol": ".LCPI4_1",
+      "addend": -4,
+      "width": 4
+    },
+    {
+      "offset": 551,
+      "kind": 2,
+      "symbol": ".LCPI4_2",
+      "addend": -4,
+      "width": 4
+    },
+    {
+      "offset": 625,
+      "kind": 4,
+      "symbol": "_ZN5alloc11collections5btree6search142_$LT$impl$u20$alloc..collections..btree..node..NodeRef$LT$BorrowType$C$K$C$V$C$alloc..collections..btree..node..marker..LeafOrInternal$GT$$GT$11search_tree17h2d1a8ae227688a81E",
+      "addend": -4,
+      "width": 4
+    },
+    {
+      "offset": 688,
+      "kind": 4,
+      "symbol": "_ZN5alloc11collections9vec_deque21VecDeque$LT$T$C$A$GT$16binary_search_by17hdec82950db3b4d17E",
+      "addend": -4,
+      "width": 4
+    },
+    {
+      "offset": 831,
+      "kind": 2,
+      "symbol": ".LCPI4_3",
+      "addend": -4,
+      "width": 4
+    },
+    {
+      "offset": 843,
+      "kind": 2,
+      "symbol": ".LCPI4_4",
+      "addend": -4,
+      "width": 4
+    },
+    {
+      "offset": 896,
+      "kind": 2,
+      "symbol": ".LCPI4_5",
+      "addend": -4,
+      "width": 4
+    },
+    {
+      "offset": 927,
+      "kind": 4,
+      "symbol": ".text._ZN8evaluate5clear17h0f67efbaa5299e87E",
+      "addend": -4,
+      "width": 4
+    },
+    {
+      "offset": 972,
+      "kind": 4,
+      "symbol": ".text._ZN8evaluate6update17h526cfd2589af00d0E",
+      "addend": -4,
+      "width": 4
+    }
+  ],
+  "source_cfi": [
+    [
+      "LOC",
+      "CFA",
+      "rbx",
+      "rbp",
+      "r12",
+      "r13",
+      "r14",
+      "r15",
+      "ra"
+    ],
+    [
+      0,
+      "rsp+8",
+      "u",
+      "u",
+      "u",
+      "u",
+      "u",
+      "u",
+      "c-8"
+    ],
+    [
+      1,
+      "rsp+16",
+      "u",
+      "u",
+      "u",
+      "u",
+      "u",
+      "u",
+      "c-8"
+    ],
+    [
+      3,
+      "rsp+24",
+      "u",
+      "u",
+      "u",
+      "u",
+      "u",
+      "u",
+      "c-8"
+    ],
+    [
+      5,
+      "rsp+32",
+      "u",
+      "u",
+      "u",
+      "u",
+      "u",
+      "u",
+      "c-8"
+    ],
+    [
+      7,
+      "rsp+40",
+      "u",
+      "u",
+      "u",
+      "u",
+      "u",
+      "u",
+      "c-8"
+    ],
+    [
+      9,
+      "rsp+48",
+      "u",
+      "u",
+      "u",
+      "u",
+      "u",
+      "u",
+      "c-8"
+    ],
+    [
+      10,
+      "rsp+56",
+      "u",
+      "u",
+      "u",
+      "u",
+      "u",
+      "u",
+      "c-8"
+    ],
+    [
+      17,
+      "rsp+304",
+      "c-56",
+      "c-16",
+      "c-48",
+      "c-40",
+      "c-32",
+      "c-24",
+      "c-8"
+    ],
+    [
+      1005,
+      "rsp+56",
+      "c-56",
+      "c-16",
+      "c-48",
+      "c-40",
+      "c-32",
+      "c-24",
+      "c-8"
+    ],
+    [
+      1006,
+      "rsp+48",
+      "c-56",
+      "c-16",
+      "c-48",
+      "c-40",
+      "c-32",
+      "c-24",
+      "c-8"
+    ],
+    [
+      1008,
+      "rsp+40",
+      "c-56",
+      "c-16",
+      "c-48",
+      "c-40",
+      "c-32",
+      "c-24",
+      "c-8"
+    ],
+    [
+      1010,
+      "rsp+32",
+      "c-56",
+      "c-16",
+      "c-48",
+      "c-40",
+      "c-32",
+      "c-24",
+      "c-8"
+    ],
+    [
+      1012,
+      "rsp+24",
+      "c-56",
+      "c-16",
+      "c-48",
+      "c-40",
+      "c-32",
+      "c-24",
+      "c-8"
+    ],
+    [
+      1014,
+      "rsp+16",
+      "c-56",
+      "c-16",
+      "c-48",
+      "c-40",
+      "c-32",
+      "c-24",
+      "c-8"
+    ],
+    [
+      1015,
+      "rsp+8",
+      "c-56",
+      "c-16",
+      "c-48",
+      "c-40",
+      "c-32",
+      "c-24",
+      "c-8"
+    ]
+  ],
+  "target_cfi": [
+    [
+      "LOC",
+      "CFA",
+      "rbx",
+      "rbp",
+      "r12",
+      "r13",
+      "r14",
+      "r15",
+      "ra"
+    ],
+    [
+      0,
+      "rsp+8",
+      "u",
+      "u",
+      "u",
+      "u",
+      "u",
+      "u",
+      "c-8"
+    ],
+    [
+      1,
+      "rsp+16",
+      "u",
+      "u",
+      "u",
+      "u",
+      "u",
+      "u",
+      "c-8"
+    ],
+    [
+      3,
+      "rsp+24",
+      "u",
+      "u",
+      "u",
+      "u",
+      "u",
+      "u",
+      "c-8"
+    ],
+    [
+      5,
+      "rsp+32",
+      "u",
+      "u",
+      "u",
+      "u",
+      "u",
+      "u",
+      "c-8"
+    ],
+    [
+      7,
+      "rsp+40",
+      "u",
+      "u",
+      "u",
+      "u",
+      "u",
+      "u",
+      "c-8"
+    ],
+    [
+      9,
+      "rsp+48",
+      "u",
+      "u",
+      "u",
+      "u",
+      "u",
+      "u",
+      "c-8"
+    ],
+    [
+      10,
+      "rsp+56",
+      "u",
+      "u",
+      "u",
+      "u",
+      "u",
+      "u",
+      "c-8"
+    ],
+    [
+      17,
+      "rsp+320",
+      "c-56",
+      "c-16",
+      "c-48",
+      "c-40",
+      "c-32",
+      "c-24",
+      "c-8"
+    ],
+    [
+      1062,
+      "rsp+56",
+      "c-56",
+      "c-16",
+      "c-48",
+      "c-40",
+      "c-32",
+      "c-24",
+      "c-8"
+    ],
+    [
+      1063,
+      "rsp+48",
+      "c-56",
+      "c-16",
+      "c-48",
+      "c-40",
+      "c-32",
+      "c-24",
+      "c-8"
+    ],
+    [
+      1065,
+      "rsp+40",
+      "c-56",
+      "c-16",
+      "c-48",
+      "c-40",
+      "c-32",
+      "c-24",
+      "c-8"
+    ],
+    [
+      1067,
+      "rsp+32",
+      "c-56",
+      "c-16",
+      "c-48",
+      "c-40",
+      "c-32",
+      "c-24",
+      "c-8"
+    ],
+    [
+      1069,
+      "rsp+24",
+      "c-56",
+      "c-16",
+      "c-48",
+      "c-40",
+      "c-32",
+      "c-24",
+      "c-8"
+    ],
+    [
+      1071,
+      "rsp+16",
+      "c-56",
+      "c-16",
+      "c-48",
+      "c-40",
+      "c-32",
+      "c-24",
+      "c-8"
+    ],
+    [
+      1072,
+      "rsp+8",
+      "c-56",
+      "c-16",
+      "c-48",
+      "c-40",
+      "c-32",
+      "c-24",
+      "c-8"
+    ]
+  ],
+  "helper_sha256": {
+    "0x35bf030": "bcf3d93f1b2a097e1808003beb778e8f09d3623a96b76ac090946aaa250e4b3a",
+    "0x4558710": "94b5911fa3b94141b71c27773967b504c85759e324f43664523933010d4966b4"
+  }
+}
