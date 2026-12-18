@@ -587,6 +587,8 @@ def clone_representation(word, length, pointer, marker):
 def node_insert_case(count, limit):
     if type(count) is not int or not 0 <= count < (1 << 16):
         raise ValueError('node length is not a u16')
+    if type(limit) is not int:
+        raise ValueError('node insert limit must be exact int')
     return 'full-error' if count >= limit else 'write'
 
 
