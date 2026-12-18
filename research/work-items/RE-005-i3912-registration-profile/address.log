@@ -1,0 +1,56 @@
+Linux x86-64 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Two builds agree. Overflow checks also qualify. Without the numeric tuple profile is 589 vs 940.
+0x51a9130 16 equal CFI rows
+LSDA: none in target or candidate
+0x51a9130 940 raw 888 fixed 872 all single byte and length controls passed
+161 0x5a2fe40 fixed match
+257 0x57cf5d0 fixed match
+364 0x57cf5d0 fixed match
+393 0x91f912 delegations_disabled
+406 0x57cf5d0 fixed match
+431 0x52f0010 separate
+459 0x91f926 commission_bps
+472 0x57cf5d0 fixed match
+492 0x57cfd20 fixed match
+520 0x520b770 fixed match
+648 0x5963a10 fixed match
+681 0x5963a10 fixed match
+717 0x5963a10 fixed match
+763 0x5963a10 fixed match
+814 0x5963a10 fixed match
+866 0x5963a10 fixed match
+917 0x5963a10 fixed match
+0x520b770 8 equal CFI rows
+LSDA: none in target or candidate
+0x520b770 197 raw 184 fixed 181 all single byte and length controls passed
+75 0x935ee7 Address
+93 0x52f15d0 fixed match
+126 0x5963a10 fixed match
+174 0x5963a10 fixed match
+0x52f15d0 10 equal CFI rows
+LSDA: none in target or candidate
+0x52f15d0 219 raw 204 fixed 203 all single byte and length controls passed
+98 0x64e4d08 0x2eabb50
+109 0x57cf5d0 fixed match
+187 0x64e4d08 0x2eabb50
+201 0x918556 expected tuple
+0x2eabb50 4 equal CFI rows
+LSDA: none in target or candidate
+0x2eabb50 398 raw 338 fixed 338 all single byte and length controls passed
+60 0x455d40 0123456789abcdef
+93 0x455d40 0123456789abcdef
+290 0x6460b18 (62, 47)
+304 0x64df570 0x16817e0
+311 0x6408a6 assertion failed: v.len() > 1 + bytes.len() * 2
+318 0x6460ad0 (41, 5)
+329 0x64df730 0x1680e60
+336 0x6460b30 (56, 9)
+345 0x64df620 0x1680cbf
+352 0x6460b48 (57, 9)
+361 0x64df620 0x1680cbf
+368 0x6460ae8 (47, 24)
+378 0x64df620 0x1680cbf
+385 0x6460b00 (52, 5)
+394 0x64df620 0x1680cbf
+address.bin 880024b606a2991be5e9b2b75c17b25778e193b38f06f3300f34a3a97b0da9dd
+address.json c3933df02df1475d51e275a4ba20462febbbaa684eb894b2187f93b3f95122fd
