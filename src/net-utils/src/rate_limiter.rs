@@ -211,6 +211,19 @@ fn canonical_rate_limit_ip(ip: IpAddr) -> IpAddr {
                 segments[7] as u8,
             ));
         }
+
+        // The local-use NAT64 prefix (`64:ff9b:1::/48`, RFC 8215) embeds
+        // the IPv4 client split around the zero "u" octet (RFC 6052):
+        // octets 1-2 in bits 48..64, 3 in bits 72..80, 4 in bits 80..88.
+        // A non-zero "u" octet is not an embedded address.
+        if segments[..3] == [0x64, 0xff9b, 1] && segments[4] >> 8 == 0 {
+            return IpAddr::V4(Ipv4Addr::new(
+                (segments[3] >> 8) as u8,
+                segments[3] as u8,
+                segments[4] as u8,
+                (segments[5] >> 8) as u8,
+            ));
+        }
     }
     ip
 }
