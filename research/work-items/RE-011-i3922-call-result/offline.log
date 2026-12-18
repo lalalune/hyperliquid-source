@@ -1,0 +1,19 @@
+RE-011 #3922 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 rustc +1.95.0 --edition=2021 --crate-type=rlib --crate-name=model -O -C overflow-checks=yes -C codegen-units=1 -C symbol-mangling-version=v0 -C llvm-args=-inline-threshold=400 -C llvm-args=-inline-cold-callsite-threshold=60 --emit=obj probe.rs
+0x2b215d0 -> 0x2aa7cc0 0x2b21de6 0x2b21f03
+0x2b14fd0 -> 0x2aa7cc0 0x2b150a2
+0x2a97740 -> 0x2aa7cc0 0x2a977d0
+start end bytes raw non-reloc fields LSDA-rows source-sha256
+0x2aa7cc0 0x2aa80cc 1036 946 944 23 16 e76dfc65e47ba008c697962edeb09ce4890adf1310cc4268e08c07d42af2fecd
+0x2309a30 0x2309a69 57 53 53 1 0 c070cc228f0e38266896002db7444e67e6f219142a7d79aeb71525ea1188b213
+0x2a03b50 0x2a03c30 224 216 216 2 0 4cebf7c7a906fd8b449abb41cf60a1174a300b4dafcedcd754f1f8de80f3c42b
+0x29e7250 0x29e7280 48 44 44 1 0 7420ab6aefb007047b24e74b1f80de09c1b32a314fe5a22e01de387b3d2dae17
+0x29ec970 0x29eca4e 222 182 182 10 5 9a80fce3e231c8a38b953fcdac008999738db44d5787a623bee0676b3a4971bc
+0x29e19a0 0x29e19ff 95 79 79 4 2 e28c8f8f4fbeb243fc9b1513a7bac79ef9b241e600f85c49218a977aec5147d5
+0x5bde820 0x5bde931 273 235 225 12 4 f3c39caba760a09b3612e88b3c9583b6df7af6070b83cf348d8e9906219c35a6
+0x2a97740 0x2a97818 216 193 192 6 2 cd466fc56670008e39affa5de6446938d1990177f64dfc8eb1bf9eaacc7b22c6
+target-informed placement agrees for 7 functions {'plt': 104794704, 'bytes': 'ff2522d70f00', 'slot': 105832824, 'symbol': '_Unwind_Resume'}
+optional 1036 [258, 259, 260, 261, 262, 263, 264, 265, 266, 267, 274, 275, 276, 277, 278, 279, 280, 281, 282, 283, 284, 285, 292, 293]
+wide 1036 [591, 602, 633, 657, 661, 662, 663, 664, 665, 666, 667, 668, 669, 670, 671, 672, 673, 674, 675, 676, 677, 678, 679, 681, 682, 683, 684, 685, 686]
+movable 1101 None
+unmatched 0x2ab9db0 316 388
+two builds equal, corruption controls rejected
