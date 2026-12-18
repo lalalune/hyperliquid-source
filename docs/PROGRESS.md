@@ -34,7 +34,7 @@ Full-scope acceptance reviewed on **2026-12-17**.
 
 Accepted full-scope gates: **70/92**.
 
-**381 active Rust implementation areas · 380 top-level Cargo manifests · 11900 #115 research work items.**
+**381 active Rust implementation areas · 380 top-level Cargo manifests · 11901 #115 research work items.**
 
 These inventory counts describe available work, not completed components.
 
@@ -49,17 +49,17 @@ These inventory counts describe available work, not completed components.
 | Components with full behavioral validation | 23/23 | 100.00% |
 | Components with full code/data identity | 1/23 | 4.35% |
 | Target .text bytes compared | 67,084,343/83,719,936 | 80.12947% |
-| Target .text bytes raw-equal | 64,321,909/83,719,936 | 76.82986% |
-| Target .text bytes relocation-qualified | 67,008,202/83,719,936 | 80.03853% |
+| Target .text bytes raw-equal | 64,321,931/83,719,936 | 76.82989% |
+| Target .text bytes relocation-qualified | 67,008,910/83,719,936 | 80.03937% |
 | Non-.text file-backed bytes compared | 6,441,669/22,176,096 | 29.04780% |
 | Non-.text file-backed bytes raw-equal | 6,441,669/22,176,096 | 29.04780% |
 | Whole-ELF bytes compared | 73,526,012/105,896,032 | 69.43226% |
-| Whole-ELF bytes raw-equal | 70,763,578/105,896,032 | 66.82364% |
+| Whole-ELF bytes raw-equal | 70,763,600/105,896,032 | 66.82366% |
 | First-party .text bytes compared | 18,814,852/83,719,936 | 22.47356% |
 | Indexed unwind starts with a comparison window at the same address | 125,492/135,313 | 92.74201% |
 | Component work areas with registered Rust paths | 23/23 | 100.00% |
 | Active `src/` Rust areas registered in `components.json` | 378/381 | 99.21% |
-| Research work items with top-level `MANIFEST.sha256`/`manifest.sha256` | 11,771/11,900 | 98.92% |
+| Research work items with top-level `MANIFEST.sha256`/`manifest.sha256` | 11,772/11,901 | 98.92% |
 | Tracked research questions with reviewed evidence | 4/5 | 80.00% |
 
 Gate percentages require acceptance of the full component scope.
@@ -85,7 +85,7 @@ reconstruction. Published artifacts and bitcode alone do not prove a source buil
 | node115 | rust-core | 6,930,612/7,128,691 (97.22%) | 9,820/19,640 (50.00%) | 19,628/19,640 (99.94%) |
 | node115 | rust-std | 507,901/527,910 (96.21%) | 610/1,278 (47.73%) | 1,275/1,278 (99.77%) |
 | node115 | socket2 | 454/454 (100.00%) | 2/2 (100.00%) | 2/2 (100.00%) |
-| node115 | vendored-crates | 25,550,015/26,892,208 (95.01%) | 36,548/59,509 (61.42%) | 59,392/59,509 (99.80%) |
+| node115 | vendored-crates | 25,550,037/26,892,208 (95.01%) | 36,548/59,509 (61.42%) | 59,396/59,509 (99.81%) |
 | node115 | zstandard | 2,418/2,418 (100.00%) | 2/2 (100.00%) | 2/2 (100.00%) |
 
 ### Unmatched candidates with different extents
@@ -149,7 +149,7 @@ Both complete source and target extents are authenticated. These candidates have
 
 ## Full target coverage
 
-Compared .text: 67,084,343/83,719,936 bytes (80.12947%). Raw-equal positions: 64,321,909/83,719,936 (76.82986%). Whole ELF reproduced: no.
+Compared .text: 67,084,343/83,719,936 bytes (80.12947%). Raw-equal positions: 64,321,931/83,719,936 (76.82989%). Whole ELF reproduced: no.
 
 Compared non-.text file-backed data: 6,441,669/22,176,096 bytes (29.04780%). Raw-equal positions: 6,441,669/22,176,096 (29.04780%).
 
@@ -124167,9 +124167,9 @@ Of 135,313 node #115 unwind-index entries, 125,492 start at the address of a com
 | [core relocation-qualified match: _ZN63_$LT$A$u20$as$u20$core..slice..cmp..SlicePartialEq$LT$B$GT$$GT$17equal_same_length17hcba1a4](../research/work-items/RE-002-i3929-harness-same-extent-wave3/census.json) | `0x2320080..0x2320104` | published-crate rebuild | 128/132 (96.97%) |
 | [<serde_core::de::value::SeqDeserializer<I, E> as serde_core::de::SeqAccess>::next_element_seed, type not identified (0x233ccd0): 2 of 3 references agree, 1 differ](../research/work-items/RE-002-node115-harness-rematch-01/census.json) | `0x233ccd0..0x233cd81` | Rust 1.95.0 ThinLTO rebuild of a committed harness | 166/177 (93.79%) |
 | [serde_core MainOrHip3 next_element_seed (0x233d7b0)](../research/work-items/RE-002-node115-serde-main-hip3-sequence/comparison.json) | `0x233d7b0..0x233d860` | Rust 1.95.0 ThinLTO serde_core sequence probe from RE-007 batch 9 with unchanged compiler relocations | 161/176 (91.48%) |
-| [serde_core unmatched same-extent candidate: _ZN97_$LT$serde_core..de..value..SeqDeserializer$LT$I$C$E$GT$$u20$as$u20$serde_core..de..SeqAcce](../research/work-items/RE-002-i3929-harness-same-extent-wave3/census.json) | `0x233dfb0..0x233e061` | published-crate rebuild | 157/177 (88.70%) |
+| [SeqDeserializer byte fallback for struct Bridge2 at 0x233dfb0 (layout probe, paired body)](../research/work-items/RE-002-byte-sequence-records/records.json) | `0x233dfb0..0x233e061` | Rust 1.95.0 ThinLTO serde_core 1.0.229 and rmp-serde 1.3.0 | 162/177 (91.53%) |
 | [<serde_core::de::value::SeqDeserializer<I, E> as serde_core::de::SeqAccess>::next_element_seed (0x233fef0): 3 of 4 references agree](../research/work-items/RE-002-node115-harness-rematch-05/census.json) | `0x233fef0..0x233ffa1` | Rust 1.95.0 ThinLTO rebuild of a committed harness | 162/177 (91.53%) |
-| [serde_core unmatched same-extent candidate: _ZN97_$LT$serde_core..de..value..SeqDeserializer$LT$I$C$E$GT$$u20$as$u20$serde_core..de..SeqAcce](../research/work-items/RE-002-i3929-harness-same-extent-wave3/census.json) | `0x2340540..0x23405f1` | published-crate rebuild | 156/177 (88.14%) |
+| [SeqDeserializer byte fallback for struct ExchangeMisc at 0x2340540 (layout probe, paired body)](../research/work-items/RE-002-byte-sequence-records/records.json) | `0x2340540..0x23405f1` | Rust 1.95.0 ThinLTO serde_core 1.0.229 and rmp-serde 1.3.0 | 162/177 (91.53%) |
 | [<serde_core::de::value::SeqDeserializer<I, E> as serde_core::de::SeqAccess>::next_element_seed (0x2341330): 3 of 3 references agree](../research/work-items/RE-002-node115-harness-rematch-03/census.json) | `0x2341330..0x23413b8` | Rust 1.95.0 ThinLTO rebuild of a committed harness | 125/136 (91.91%) |
 | [<serde_core::de::value::SeqDeserializer<I, E> as serde_core::de::SeqAccess>::next_element_seed (0x2342120): 3 of 4 references agree](../research/work-items/RE-002-node115-harness-rematch-05/census.json) | `0x2342120..0x23421d1` | Rust 1.95.0 ThinLTO rebuild of a committed harness | 162/177 (91.53%) |
 | [serde_core relocation-qualified match: _ZN10serde_core2de7Visitor8visit_u817h1c10ab2e6306f843E](../research/work-items/RE-002-i3929-harness-same-extent-wave3/census.json) | `0x23958d0..0x23959a1` | published-crate rebuild | 182/209 (87.08%) |
@@ -124323,10 +124323,10 @@ Of 135,313 node #115 unwind-index entries, 125,492 start at the address of a com
 | [serde_core unmatched same-extent candidate: _ZN10serde_core2de7Visitor8visit_i817h00ee53eda24ca1c9E](../research/work-items/RE-002-i3929-harness-same-extent-wave3/census.json) | `0x3b6a760..0x3b6a7d8` | published-crate rebuild | 96/120 (80.00%) |
 | [serde_core MainOrHip3 next_element_seed (0x3b6ab40)](../research/work-items/RE-002-node115-serde-main-hip3-sequence/comparison.json) | `0x3b6ab40..0x3b6abf0` | Rust 1.95.0 ThinLTO serde_core sequence probe from RE-007 batch 9 with unchanged compiler relocations | 161/176 (91.48%) |
 | [<serde_core::de::value::SeqDeserializer<I, E> as serde_core::de::SeqAccess>::next_element_seed (0x3b6c2a0): 3 of 3 references agree](../research/work-items/RE-002-node115-harness-rematch-03/census.json) | `0x3b6c2a0..0x3b6c328` | Rust 1.95.0 ThinLTO rebuild of a committed harness | 125/136 (91.91%) |
-| [serde_core unmatched same-extent candidate: _ZN97_$LT$serde_core..de..value..SeqDeserializer$LT$I$C$E$GT$$u20$as$u20$serde_core..de..SeqAcce](../research/work-items/RE-002-i3929-harness-same-extent-wave3/census.json) | `0x3b6c9e0..0x3b6ca91` | published-crate rebuild | 156/177 (88.14%) |
+| [SeqDeserializer byte fallback for struct ExchangeMisc at 0x3b6c9e0 (layout probe, paired body)](../research/work-items/RE-002-byte-sequence-records/records.json) | `0x3b6c9e0..0x3b6ca91` | Rust 1.95.0 ThinLTO serde_core 1.0.229 and rmp-serde 1.3.0 | 162/177 (91.53%) |
 | [<serde_core::de::value::SeqDeserializer<I, E> as serde_core::de::SeqAccess>::next_element_seed, type not identified (0x3b6e0b0): 2 of 3 references agree, 1 differ](../research/work-items/RE-002-node115-harness-rematch-01/census.json) | `0x3b6e0b0..0x3b6e161` | Rust 1.95.0 ThinLTO rebuild of a committed harness | 165/177 (93.22%) |
 | [<serde_core::de::value::SeqDeserializer<I, E> as serde_core::de::SeqAccess>::next_element_seed (0x3b6f6e0): 3 of 4 references agree](../research/work-items/RE-002-node115-harness-rematch-05/census.json) | `0x3b6f6e0..0x3b6f791` | Rust 1.95.0 ThinLTO rebuild of a committed harness | 162/177 (91.53%) |
-| [serde_core unmatched same-extent candidate: _ZN97_$LT$serde_core..de..value..SeqDeserializer$LT$I$C$E$GT$$u20$as$u20$serde_core..de..SeqAcce](../research/work-items/RE-002-i3929-harness-same-extent-wave3/census.json) | `0x3b703a0..0x3b70451` | published-crate rebuild | 157/177 (88.70%) |
+| [SeqDeserializer byte fallback for struct Bridge2 at 0x3b703a0 (layout probe, paired body)](../research/work-items/RE-002-byte-sequence-records/records.json) | `0x3b703a0..0x3b70451` | Rust 1.95.0 ThinLTO serde_core 1.0.229 and rmp-serde 1.3.0 | 162/177 (91.53%) |
 | [<serde_core::de::value::SeqDeserializer<I, E> as serde_core::de::SeqAccess>::next_element_seed (0x3b70c30): 3 of 4 references agree](../research/work-items/RE-002-node115-harness-rematch-05/census.json) | `0x3b70c30..0x3b70ce1` | Rust 1.95.0 ThinLTO rebuild of a committed harness | 162/177 (91.53%) |
 | [serde_core FeeTrial visit_bool (0x3b952d0)](../research/work-items/RE-002-node115-serde-fee-position-visitors/comparison.json) | `0x3b952d0..0x3b95345` | Rust 1.95.0 ThinLTO serde_core 1.0.229 FeeTrial/Position probe with unchanged compiler relocations | 98/117 (83.76%) |
 | [serde_core FeeTrial visit_unit (0x3b9a5c0)](../research/work-items/RE-002-node115-serde-fee-position-visitors/comparison.json) | `0x3b9a5c0..0x3b9a630` | Rust 1.95.0 ThinLTO serde_core 1.0.229 FeeTrial/Position probe with unchanged compiler relocations | 93/112 (83.04%) |
