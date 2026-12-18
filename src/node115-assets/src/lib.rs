@@ -8,6 +8,7 @@
 #![forbid(unsafe_code)]
 
 pub mod meta;
+pub mod name_amount;
 pub mod pdi;
 pub mod perp_amounts;
 pub mod perp_admission;
