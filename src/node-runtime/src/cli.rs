@@ -190,6 +190,9 @@ pub fn expect_generated_wallet<W, E: std::fmt::Debug>(result: Result<W, E>) -> W
 #[derive(Debug, PartialEq, Eq)]
 pub struct CliArgs {
     pub chain: Chain,
+    /// Top-level `--key`, an `Option<String>` that node #115 hands to its wallet
+    /// loader (0x564a410, hl_node.rs:493). Read by 0x564cce0 with `value_of("key")`.
+    pub key: Option<String>,
     pub command: Command,
 }
 
@@ -198,6 +201,7 @@ pub struct CliArgs {
 /// (`node115-startup-output`).
 pub fn parse_args<S: AsRef<str>>(args: &[S]) -> Result<CliArgs, NodeError> {
     let mut chains = Vec::new();
+    let mut key = None;
     let mut subcmd_idx = None;
     let mut i = 0;
     while i < args.len() {
@@ -208,6 +212,23 @@ pub fn parse_args<S: AsRef<str>>(args: &[S]) -> Result<CliArgs, NodeError> {
                 .ok_or_else(|| NodeError::Cli("missing value for --chain".into()))?;
             chains.push(val.as_ref());
             i += 2;
+        } else if tok == "--key" || tok.starts_with("--key=") {
+            let value = match tok.strip_prefix("--key=") {
+                Some(value) => value,
+                None => {
+                    i += 1;
+                    args.get(i)
+                        .map(AsRef::as_ref)
+                        .filter(|v| !v.starts_with("--"))
+                        .ok_or_else(|| NodeError::Cli("missing value for --key".into()))?
+                }
+            };
+            if key.replace(value.to_owned()).is_some() {
+                return Err(NodeError::Cli(
+                    "The argument '--key' was provided more than once, but cannot be used multiple times".into(),
+                ));
+            }
+            i += 1;
         } else if let Some(rest) = tok.strip_prefix("--chain=") {
             chains.push(rest);
             i += 1;
@@ -322,7 +343,7 @@ pub fn parse_args<S: AsRef<str>>(args: &[S]) -> Result<CliArgs, NodeError> {
         )));
     }
     let chain = validate_chains(&chains)?.into();
-    Ok(CliArgs { chain, command })
+    Ok(CliArgs { chain, key, command })
 }
 
 pub const RUN_SWITCHES: &[&str] = &[
