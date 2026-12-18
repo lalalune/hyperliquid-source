@@ -87,6 +87,40 @@ def test_chain_gate_known_skip_and_call():
     assert chain_gate(levels) == "probe"
 
 
+def test_chain_gate_levels_and_predicate_are_exact():
+    # A truthy "false" predicate took the probe arm, a float
+    # spelling of KNOWN_FN skipped its level, and a short
+    # all-known chain fell off the end into AssertionError.
+    def expect_raises(fn, label):
+        try:
+            fn()
+        except ValueError:
+            pass
+        else:
+            raise AssertionError(label)
+
+    known = (KNOWN_FN, None)
+    expect_raises(lambda: chain_gate([(OTHER, "false")] + [known] * 3),
+                  "truthy predicate did not raise")
+    expect_raises(lambda: chain_gate([(OTHER, 1)] + [known] * 3),
+                  "int predicate did not raise")
+    expect_raises(lambda: chain_gate([(float(KNOWN_FN), True),
+                                      (OTHER, False)] + [known] * 2),
+                  "float virtual did not raise")
+    expect_raises(lambda: chain_gate([known] * 3),
+                  "short chain did not raise")
+    expect_raises(lambda: chain_gate([known] * 5),
+                  "long chain did not raise")
+    expect_raises(lambda: chain_gate((level for level in [known] * 4)),
+                  "generator levels did not raise")
+    expect_raises(lambda: chain_gate(["ab"] * 4),
+                  "string levels did not raise")
+    # Skipped predicates stay unread and genuine chains are
+    # unchanged, tuple levels included.
+    assert chain_gate((known, known, known, (OTHER, True))) == "probe"
+    assert chain_gate([(OTHER, False)] + [known] * 3) == "inner"
+
+
 def test_seek_gate_null_table_and_predicate_false():
     out = seek_gate(None, 0, 100, [], {}, 0, 0, 0, 0, 0, 0, True)
     assert out[0] == "inner" and out[1] is True and out[2] == {}
