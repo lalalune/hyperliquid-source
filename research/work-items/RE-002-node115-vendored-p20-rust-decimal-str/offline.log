@@ -1,0 +1,29 @@
+$ rustc +1.95.0 -V
+rustc 1.95.0 (59807616e 2026-04-14)
+$ bash research/work-items/RE-002-node115-vendored-p20-rust-decimal-str/build.sh $TMPDIR/b2   (tail; $TMPDIR/b1 is the same build by hand)
+release: 1.95.0
+LLVM version: 22.1.2
+    Finished `release` profile [optimized] target(s) in 3m 24s
+$TMPDIR/b2/target/release/deps/librust_decimal-dd5e759fe662ae4d.rlib
+$ sha256sum (two builds in different directories; digests differ by embedded paths)
+19ff823dfed20fb028d2fc643b39305a66c5c23529d5e5a4816ebbc897dfdbff  $TMPDIR/b1/target/release/deps/librust_decimal-dd5e759fe662ae4d.rlib
+381ebd9bc3c25828a08983125137a3dc2d846370cd4589e20d7aa0a22c70e0a7  $TMPDIR/b2/target/release/deps/librust_decimal-dd5e759fe662ae4d.rlib
+$ python3 research/work-items/RE-002-node115-vendored-p20-rust-decimal-str/census.py --write $R1 $R2
+2 agreeing builds
+verified {"fdes": 14, "bytes": 531, "raw_equal_bytes": 418, "linked_fields": 31, "shifted_controls_rejected": 30}
+$ python3 research/work-items/RE-002-node115-vendored-p20-rust-decimal-str/census.py --register
+verified {"fdes": 14, "bytes": 531, "raw_equal_bytes": 418, "linked_fields": 31, "shifted_controls_rejected": 30}
+registered 14 windows in research/byte-windows/vendored-p20-rust-decimal.json replacing ['node115-dcopy-5c424a0', 'node115-dcopy-5c424f0', 'node115-dcopy-5c43b40']
+$ python3 tools/run_tests.py --only tests/test_vendored_p20_rdec_115.py
+
+[1/1] test_vendored_p20_rdec_115.py
+test_edits_are_rejected (test_vendored_p20_rdec_115.RustDecimalStrTests.test_edits_are_rejected) ... ok
+test_records (test_vendored_p20_rdec_115.RustDecimalStrTests.test_records) ... ok
+test_registry_rows (test_vendored_p20_rdec_115.RustDecimalStrTests.test_registry_rows) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 62.902s
+
+OK
+
+Isolated unittest discovery: 1 files attempted; 0 failed.

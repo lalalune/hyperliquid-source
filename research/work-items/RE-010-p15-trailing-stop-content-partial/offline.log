@@ -1,0 +1,20 @@
+$ rustc +1.95.0 -V
+rustc 1.95.0 (59807616e 2026-04-14)
+$ (cd research/work-items/RE-010-alt-action-deserializers/harness && RUSTFLAGS="-C save-temps" CARGO_TARGET_DIR=$BUILD CARGO_PROFILE_RELEASE_CODEGEN_UNITS=16 cargo +1.95.0 build --release --offline --locked --target x86_64-unknown-linux-gnu)   BUILD=$TMPDIR/r10 and again BUILD=$TMPDIR/r10b
+    Finished `release` profile [optimized] target(s) in 1m 48s
+    Finished `release` profile [optimized] target(s) in 1m 46s
+$ python3 -B research/work-items/RE-010-p15-trailing-stop-content-partial/compare.py --build $TMPDIR/r10 --write
+verified {"windows": 1, "bytes": 6157, "raw_equal_bytes": 5632}
+0x3a8cb60 TrailingStopOrderAction 5632 / 6157 differing offsets [6079]
+$ python3 -B research/work-items/RE-010-p15-trailing-stop-content-partial/compare.py --build $TMPDIR/r10b --write && cmp (both builds)
+verified {"windows": 1, "bytes": 6157, "raw_equal_bytes": 5632}
+0x3a8cb60 TrailingStopOrderAction 5632 / 6157 differing offsets [6079]
+comparison.json identical for both builds
+$ python3 -B research/work-items/RE-010-p15-trailing-stop-content-partial/compare.py --register
+verified {"windows": 1, "bytes": 6157, "raw_equal_bytes": 5632}
+0x3a8cb60 TrailingStopOrderAction 5632 / 6157 differing offsets [6079]
+registered 1
+$ python3 tools/byte_window_overlaps.py
+exit 0
+$ python3 -c (masked and differing bytes from comparison.json)
+length 6157 relocation bytes 584 equal outside relocations 5572 differing [6079]

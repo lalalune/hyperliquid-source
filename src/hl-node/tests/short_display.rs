@@ -7,7 +7,7 @@ fn short_display_returns_before_the_next_character() {
         assert_eq!(parse_args([format!("-V{suffix}")]), Ok(CliAction::Version));
     }
     assert_eq!(
-        parse_args(["delegate", "--wei", "-Vh"]),
+        parse_args(["delegate", "-Vh"]),
         Ok(CliAction::CommandVersion(Subcommand::Delegate))
     );
     assert_eq!(parse_args(["--chain", "-hV"]), Ok(CliAction::Help));

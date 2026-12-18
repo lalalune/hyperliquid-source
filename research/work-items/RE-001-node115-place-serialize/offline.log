@@ -1,0 +1,23 @@
+$ python3 -B research/work-items/RE-001-node115-place-serialize/rebuild.py --check
+OK 0x5b57620 278 B, 250/250 non-relocation bytes equal, 251 raw-equal, 7 relocations
+    offset=55 destination=0x93e70c equal_data_bytes=11
+    offset=73 destination=0x5077210 registered=node115-w20-serde-json-b-5077210
+    offset=96 destination=0x93e2a0 equal_data_bytes=5
+    offset=114 destination=0x5077210 registered=node115-w20-serde-json-b-5077210
+    offset=192 destination=0x64e0b08 got=0x5c54800 registered=node115-thinlto-5c54800
+    offset=232 destination=0x5963a10 registered=node115-coll-w12-5963a10
+    offset=268 destination=0x5963a10 registered=node115-coll-w12-5963a10
+CHECK OK: {"windows": 1, "bytes": 278, "relocations": 7}
+$ python3 -B research/work-items/RE-001-node115-place-serialize/rebuild.py --rebuild
+OK 0x5b57620 278 B, 250/250 non-relocation bytes equal, 251 raw-equal, 7 relocations
+    offset=55 destination=0x93e70c equal_data_bytes=11
+    offset=73 destination=0x5077210 registered=node115-w20-serde-json-b-5077210
+    offset=96 destination=0x93e2a0 equal_data_bytes=5
+    offset=114 destination=0x5077210 registered=node115-w20-serde-json-b-5077210
+    offset=192 destination=0x64e0b08 got=0x5c54800 registered=node115-thinlto-5c54800
+    offset=232 destination=0x5963a10 registered=node115-coll-w12-5963a10
+    offset=268 destination=0x5963a10 registered=node115-coll-w12-5963a10
+REBUILD OK: {"windows": 1, "bytes": 278, "relocations": 7}
+$ python3 -B research/work-items/RE-001-node115-place-serialize/rebuild.py --negatives
+NEGATIVE the same probe with the default flags (mutable noalias on) vs 0x5b57620: 284 B (target 278 B)
+NEGATIVE corrupted body rejected: FAIL: 0x5b57620: non-relocation differences at [0]

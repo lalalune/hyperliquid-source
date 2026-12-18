@@ -64,7 +64,7 @@ fn cli_parsing_and_node115_validators() {
     let prof = parse_args(&[
         "--chain=Testnet",
         "change-validator-profile",
-        "--abci-state-fln=state.rmp",
+        "state.rmp",
         "--node-ip",
         "10.20.30.40",
         "--disable-delegations",
@@ -92,7 +92,7 @@ fn cli_parsing_and_node115_validators() {
         "--chain",
         "Mainnet",
         "change-validator-profile",
-        "--abci-state-fln=state.rmp",
+        "state.rmp",
         "--node-ip",
         "999.1.1.1",
     ])
@@ -103,7 +103,7 @@ fn cli_parsing_and_node115_validators() {
         "--chain",
         "Mainnet",
         "change-validator-profile",
-        "--abci-state-fln=state.rmp",
+        "state.rmp",
         "--disable-delegations",
         "True",
     ])
@@ -246,20 +246,18 @@ fn loopback_peer_discovery_and_block_sync_over_net_utils() {
 #[test]
 fn state_export_commands_require_input_before_output() {
     for command in ["compute-referrer-states", "compute-l4-snapshots"] {
-        for args in [
-            vec!["--chain", "Local", command],
-            vec!["--chain", "Local", command, "--out-fln", "output.json"],
-        ] {
-            assert_eq!(
-                parse_args(&args).unwrap_err(),
-                NodeError::Cli("missing required option --abci-state-fln".into())
-            );
-        }
-        let args = ["--chain", "Local", command, "--abci-state-fln", "input.rmp"];
+        // Positional: the first path is always <abci-state-fln>.
+        assert_eq!(
+            parse_args(&["--chain", "Local", command]).unwrap_err(),
+            NodeError::Cli("missing required argument <abci-state-fln>".into())
+        );
+        let args = ["--chain", "Local", command, "input.rmp"];
         assert_eq!(
             parse_args(&args).unwrap_err(),
-            NodeError::Cli("missing required option --out-fln".into())
+            NodeError::Cli("missing required argument <out-fln>".into())
         );
+        let named = ["--chain", "Local", command, "--out-fln", "output.json"];
+        assert!(parse_args(&named).is_err());
     }
 }
 
@@ -271,10 +269,8 @@ fn state_export_commands_retain_paths_and_l4_flags() {
         "--chain",
         "Local",
         "compute-referrer-states",
-        "--out-fln",
-        output,
-        "--abci-state-fln",
         input,
+        output,
     ];
     assert_eq!(
         parse_args(&args).unwrap().command,
@@ -289,9 +285,8 @@ fn state_export_commands_retain_paths_and_l4_flags() {
             let mut args = vec![
                 "--chain=Local",
                 "compute-l4-snapshots",
-                "--out-fln=results/out.json",
-                "--abci-state-fln",
                 input,
+                "results/out.json",
             ];
             if include_users {
                 args.push("--include-users");
