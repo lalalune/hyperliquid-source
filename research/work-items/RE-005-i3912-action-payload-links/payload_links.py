@@ -90,6 +90,33 @@ def historical_indices(records):
     return {a: i for i, a in enumerate(starts)}
 
 
+def historical_windows():
+    """Recover the original registry selection from the repaired archive pointers."""
+    source = json.loads((data.ALT/'comparison.json').read_bytes())
+    need(source['target_sha256'] == data.SHA, 'serializer target')
+    live = source['records']
+    indices = historical_indices(live)
+    path = str(data.ALT.relative_to(data.ROOT)/'comparison.json')
+    archive = HERE.with_name('RE-005-i3912-action-compiler-windows')/'historical.json'
+    windows = json.loads(archive.read_bytes())
+    for row in windows:
+        while row:
+            if row['evidence'] == path:
+                ref = row['relocations']
+                index = ref['pointer'][1]
+                need(ref == dict(path=path, pointer=['records', index, 'relocations']) and
+                     0 <= index < len(live) and live[index]['start'] == row['start'] and
+                     live[index]['end'] == row['end'] and
+                     live[index]['source_body_sha256'] == row['source']['body_sha256'],
+                     'repaired serializer pointer')
+                ref['pointer'][1] = indices[row['start']]
+            row = row.get('prior_candidate')
+    text = '[\n' + ',\n'.join(json.dumps(w, separators=(',', ':')) for w in windows) + '\n]\n'
+    need(sha(text.encode()) == '831c97c820e7a0afca06da9e31c29876a431f833d31231cc7d62c3e53553ecb0',
+         'original compiler windows')
+    return windows
+
+
 def inputs(image):
     edges = dispatch_edges(image)
     archive = (data.ALT/'bodies.bin').read_bytes()[:693255]

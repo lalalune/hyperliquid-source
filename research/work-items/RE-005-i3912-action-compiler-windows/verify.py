@@ -8,6 +8,8 @@ import sys
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
 sys.path.insert(0, str(ROOT/'tools'))
+sys.path.insert(0, str(HERE.with_name('RE-005-i3912-action-payload-links')))
+from payload_links import historical_windows
 import action_wire_signing_digest_115 as model
 from byte_progress import compare, digest, load_registry, require, summarize
 
@@ -57,7 +59,7 @@ def fields(row):
 
 
 def pairs(windows):
-    old = json.loads((HERE/'historical.json').read_bytes())
+    old = historical_windows()
     require(Counter(PLACED[r['source']['path']] for r in old) == GROUPS, 'historical scope')
     audit = document('research/work-items/RE-005-node115-reuse-callee-audit/table.json')
     require(audit['target_sha256'] == SHA, 'audit target')
@@ -85,7 +87,7 @@ def serializer_indices():
     live = {r['start']: (i, r) for i, r in enumerate(doc['records'])}
     require(len(live) == len(doc['records']), 'duplicate serializer address')
     selected, indices = [], {}
-    for prior in json.loads((HERE/'historical.json').read_bytes()):
+    for prior in historical_windows():
         if prior['start'] in WITHDRAWN or prior['source']['path'].startswith(OUTER):
             continue
         while '/placed.' in prior['source']['path']:
