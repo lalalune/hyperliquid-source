@@ -1,0 +1,30 @@
+RE-007 risk node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 5.0.7 0.33
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+GNU readelf (GNU Binutils for Ubuntu) 2.42
+-Csymbol-mangling-version=v0 -Csave-temps cargo +1.95.0 rustc --offline --locked --release --bin risk_margin_table_serde -- -Clinker=true
+FDE {'fde': 13584180, 'cie': 13266648, 'start': 36244864, 'end': 36245184, 'lsda': None} file 0x228fd80
+caller 0x2231320 0x2231767 0x22315ae e8cdf70500
+caller 0x2238170 0x22384af 0x22382eb e8908a0500
+caller 0x2238170 0x22384af 0x2238385 e8f6890500
+stage 0 1158 7555105d6f2cdb94b438fbb7e54afce054d9567cb9d7d14e36f11261681d37f2
+stage 1 376 99ebeb7262d0bd310d9df584dffb30ca39e34fd88dd63f3188b7de150d942b63
+stage 2 320 0e47019dd0a894e4cea12a6f4dccafe108efa502127c9a4131069fe6a31973dd
+stage 2 320 0e47019dd0a894e4cea12a6f4dccafe108efa502127c9a4131069fe6a31973dd
+target 159065055cc63f2ffa9b62d23ae24c7da237e37db4b66d6b2dc5b789ee2bb829 4157415641554154534883ec404989cf4989d64989f44889fb49bd000000000000008080791c02754448c74424200100000048c7442428000000004c897c2430c7442438020000004889e74c89feba02000000e8386e3500488b04244883f8020f85890000004c896c2418eb40498b77104939370f84a5000000498b4708c604309248ffc6498977104c896c241848c74424200100000048c7442428000000004c897c2430c744243802000000418b14244889e74c89fee8d4903500488b04244883f8027529488b5424304889e74c89f6e8aada4b004983c5044c392c247521488d7424184889dfe8738b0000eb22488b4c24084c892b4889430848894b10eb10488b442410488943100f1004240f11034883c4405b415c415d415e415fc3ba01000000b90100000041b8010000004c89ffe899d10800498b7710e93affffff
+source _RINvXs1q_NtNtCs2mA75sdqnB3_10serde_core3ser5implsTRmRNtCskeo5Xjg7cb9_31node115_risk_margin_table_serde11MarginTableENtB9_9Serialize9serializeQINtNtCs2dQBEL9hqPB_9rmp_serde6encode10SerializerINtNtCslNYArtu3iFV_5alloc3vec3VechEEECshlsPK4KckAl_23risk_margin_table_serde 0e47019dd0a894e4cea12a6f4dccafe108efa502127c9a4131069fe6a31973dd
+{'bytes': 320, 'raw_equal_bytes': 306, 'relocation_bytes': 20, 'non_relocation_bytes': 300, 'equal_non_relocation_bytes': 300, 'raw_equal': False, 'relocation_qualified': True, 'raw_difference_offsets': [84, 85, 86, 184, 185, 186, 210, 211, 212, 233, 234, 307, 308, 309], 'non_relocation_difference_offsets': []}
+CFI rows equal 14
+84 {'site': '0x2290dd3', 'bytes': 'e8386e3500', 'destination': '0x25e7c10', 'target_size': 291, 'source_size': 291}
+184 {'site': '0x2290e37', 'bytes': 'e8d4903500', 'destination': '0x25e9f10', 'target_size': 901, 'source_size': 926}
+210 {'site': '0x2290e51', 'bytes': 'e8aada4b00', 'destination': '0x274e900', 'target_size': 1263, 'source_size': 1257}
+233 {'site': '0x2290e68', 'bytes': 'e8738b0000', 'destination': '0x22999e0', 'target_size': 324, 'source_size': 330}
+307 {'site': '0x2290eb2', 'bytes': 'e899d10800', 'destination': '0x231e050', 'target_size': 142, 'source_size': 142}
+Rejected five retargeted calls, truncation, missing field, bad addend and five unmasked flips
+pair.bin 0e47019dd0a894e4cea12a6f4dccafe108efa502127c9a4131069fe6a31973dd
+records.json bf7054a2f8ab73f94013adb5da5286d36d0af9e6d8cd4254ef9fb888eb6b03f0
