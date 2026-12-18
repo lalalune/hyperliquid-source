@@ -126,6 +126,12 @@ class CompactRootEvidenceTests(unittest.TestCase):
             with self.subTest(expected=type(bad).__name__):
                 with self.assertRaises(ValueError):
                     subject.require_bytes(read, 0x100, bad)
+        class FakeEq(bytes):
+            def __eq__(self, other):
+                return True
+        for bad_actual in (FakeEq(b'xyz'), bytearray(b'abc')):
+            with self.assertRaises(ValueError):
+                subject.require_bytes(lambda a, n, v=bad_actual: v, 0x100, b'abc')
         with self.assertRaises(ValueError):
             subject.require_bytes(read, 0x100, b'abd')
 
