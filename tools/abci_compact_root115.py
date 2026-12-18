@@ -238,6 +238,8 @@ def require_bytes(read, addr, expected):
 
 
 def direct_transfer(read, addr):
+    if type(addr) is not int:
+        raise ValueError('direct transfer address must be exact int')
     op = read(addr, 1)[0]
     names = {0x70: 'jo', 0x71: 'jno', 0x72: 'jb', 0x73: 'jae', 0x74: 'je',
              0x75: 'jne', 0x76: 'jbe', 0x77: 'ja', 0x78: 'js',
@@ -256,6 +258,8 @@ def direct_transfer(read, addr):
 
 
 def checked_transfer(read, site, expected_op, expected_target):
+    if type(site) is not int or type(expected_op) is not str or type(expected_target) is not int:
+        raise ValueError('checked transfer site and expectations must be exact int/str/int')
     op, target, raw = direct_transfer(read, site)
     if (op, target) != (expected_op, expected_target):
         raise ValueError('unexpected transfer target or condition')
