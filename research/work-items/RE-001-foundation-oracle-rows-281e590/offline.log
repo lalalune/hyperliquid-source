@@ -1,0 +1,95 @@
+RE-001 #3906 Linux x86-64 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 3.12.3 capstone 5.0.7 pyelftools 0.33
+rustc +1.95.0 -Vv
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+RELATIVE 0x64df480 0x6355830
+RELATIVE 0x64df498 0x141e264
+RELATIVE 0x64df4a0 0x635de30
+RELATIVE 0x64e65a8 0x43bc2f0
+RELATIVE 0x64efa28 0x5cad7b0
+RELATIVE 0x642b818 0x5e6c37
+RELATIVE 0x642bdd8 0x5e8395
+caller 0x2872b10 0x28749d2 e829c790ff 0x2181100
+caller 0x2181100 0x21815da e8412ffaff 0x2124520
+caller 0x2181100 0x2181f3b e8e025faff 0x2124520
+caller 0x2124520 0x2124563 e8187beaff 0x1fcc080
+caller 0x2124520 0x21245c1 e8ba7aeaff 0x1fcc080
+caller 0x2124520 0x212460c e86f7aeaff 0x1fcc080
+caller 0x1fcc080 0x1fcc106 e885248500 0x281e590
+caller 0x21ef360 0x21ef4c2 e82926f3ff 0x2121af0
+caller 0x21ef360 0x21ef5c2 e85919f1ff 0x2100f20
+caller 0x2100f20 0x21016b9 e842b0f0ff 0x200c700
+caller 0x2100f20 0x2101720 e83bb7f0ff 0x200ce60
+caller 0x2100f20 0x2101a52 e809b3f0ff 0x200cd60
+caller 0x2100f20 0x2101b85 e866a2f0ff 0x200bdf0
+caller 0x2100f20 0x2101eb8 e8339ff0ff 0x200bdf0
+caller 0x200cd60 0x200cdb9 e8324d1100 0x2121af0
+caller 0x200cd60 0x200cdde e80d4d1100 0x2121af0
+parent descriptor 0x642bdd8 b'struct variant VoteGlobalAction::SetReferenceOracleConfig with 3 elements'
+descriptor 0x642b818 b'struct UnvalidatedReferenceOracleConfigChange with 5 elements'
+duplicate m 0x5e52ac 0x21012ec 0x2101c1b reader 0x200c700
+duplicate n 0x5e53e7 0x21014d8 0x2101d84 reader 0x200ce60
+duplicate r 0x5e52a8 0x21013ca 0x2101d2c reader 0x200cd60
+duplicate k 0x5e6c36 0x2101467 0x2101cd1 reader 0x200bdf0
+duplicate c 0x5e5371 0x2101350 0x2101c76 reader 0x200bdf0
+layout 0x200c71c 66c7030903
+layout 0x200be0d 66c7030902
+layout 0x200cd6d 83f810740a83f811742383f812755f48b8000000000000008048894308c60309
+layout 0x277adf8 488b73284889f048f7d8700f730d
+layout 0x277b84d 498b7424f84885f67ed9
+layout 0x43bc316 41b80800000041b948000000
+0x281e590 _RINvXNvXNtCslvIwRzpBGvd_9state_map4readINtNtB8_3map5L1MapppENtNtCs3KH4lIF0x1c_10serde_core2de11Deserialize11deserializeINtB3_4RowsNtCs455mIqziLrD_16alt_state_decode3KeyINtB26_6ChangeNtB26_4TextEENtBY_7Visitor9visit_seqQINtNtNtNtCsi48i8IMD1we_5serde7private2de7content15SeqDeserializerNtNtCsaiKZCo7aiZw_9rmp_serde6decode5ErrorEEB26_
+controls 799 691c7eb5f278be3067f8d1d5c436950f37a3c4e7fa68eadf380526690e756f04 plain JE vs JLE at +0x212 0a2f1ade1e4a476cd4093c66f9f3bd95a6b1900d4c92c6bc78e1124bdf2cb5c3
+0x50 9 _rjem_malloc 0x64df480 0x6355830
+0x63 9 handle_error 0x64df498 0x141e264
+0x9b 9 grow_one 0x64e65a8 0x43bc2f0
+helper 0x43bc2f0 100 100 []
+0x102 4 next_element_seed 0x21ef360 0x21ef360
+helper 0x21ef360 1239 1240 different extent
+0x1e6 9 _rjem_sdallocx 0x64df4a0 0x635de30
+0x23c 9 _rjem_sdallocx 0x64df4a0 0x635de30
+0x26c 4 from_unique_rows 0x2da2310 0x2da2310
+helper 0x2da2310 472 432 different extent
+0x2c3 2 rodata 0x5f7454 0x5f7454
+0x2cd 4 custom 0x18bdb30 0x18bdb30
+helper 0x18bdb30 122 122 []
+0x2e1 4 drop_in_placeT 0x277ade0 0x277ade0
+helper 0x277ade0 48 53 different extent
+0x2e9 4 drop_in_placeI 0x277b800 0x277b800
+helper 0x277b800 144 144 []
+0x2f1 4 _Unwind_Resume 0x63f0a50 0x63f0a50
+0x2fc 4 drop_in_placeI 0x277b800 0x277b800
+0x304 4 _Unwind_Resume 0x63f0a50 0x63f0a50
+CFI equal, FDE lengths 84 84 LSDA ffff011700fb010000fb010bf50500990305d805009e03ea02000000
+raw 721 / 776 equal outside fields 720 size, shift and all low-bit mutations rejected
+0x281e590 _RINvXNvXNtCslvIwRzpBGvd_9state_map4readINtNtB8_3map5L1MapppENtNtCs3KH4lIF0x1c_10serde_core2de11Deserialize11deserializeINtB3_4RowsNtCs455mIqziLrD_16alt_state_decode3KeyINtB26_6ChangeNtB26_4TextEENtBY_7Visitor9visit_seqQINtNtNtNtCsi48i8IMD1we_5serde7private2de7content15SeqDeserializerNtNtCsaiKZCo7aiZw_9rmp_serde6decode5ErrorEEB26_
+controls 799 691c7eb5f278be3067f8d1d5c436950f37a3c4e7fa68eadf380526690e756f04 plain JE vs JLE at +0x212 0a2f1ade1e4a476cd4093c66f9f3bd95a6b1900d4c92c6bc78e1124bdf2cb5c3
+0x50 9 _rjem_malloc 0x64df480 0x6355830
+0x63 9 handle_error 0x64df498 0x141e264
+0x9b 9 grow_one 0x64e65a8 0x43bc2f0
+helper 0x43bc2f0 100 100 []
+0x102 4 next_element_seed 0x21ef360 0x21ef360
+helper 0x21ef360 1239 1240 different extent
+0x1e6 9 _rjem_sdallocx 0x64df4a0 0x635de30
+0x23c 9 _rjem_sdallocx 0x64df4a0 0x635de30
+0x26c 4 from_unique_rows 0x2da2310 0x2da2310
+helper 0x2da2310 472 432 different extent
+0x2c3 2 rodata 0x5f7454 0x5f7454
+0x2cd 4 custom 0x18bdb30 0x18bdb30
+helper 0x18bdb30 122 122 []
+0x2e1 4 drop_in_placeT 0x277ade0 0x277ade0
+helper 0x277ade0 48 53 different extent
+0x2e9 4 drop_in_placeI 0x277b800 0x277b800
+helper 0x277b800 144 144 []
+0x2f1 4 _Unwind_Resume 0x63f0a50 0x63f0a50
+0x2fc 4 drop_in_placeI 0x277b800 0x277b800
+0x304 4 _Unwind_Resume 0x63f0a50 0x63f0a50
+CFI equal, FDE lengths 84 84 LSDA ffff011700fb010000fb010bf50500990305d805009e03ea02000000
+raw 721 / 776 equal outside fields 720 size, shift and all low-bit mutations rejected
+census.json f29de8fec8a443802e281053a89bdb37a2bb832c19659e27a166a322e125af95
+bodies.bin 4d07890b4d73b83c2ae58f8e42de1cb432ead856b0c71c45846327550f6ad836

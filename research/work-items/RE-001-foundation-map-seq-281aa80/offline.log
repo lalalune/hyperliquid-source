@@ -1,0 +1,395 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+3.12.3 pyelftools 0.33
+Build 1
+097e543e5b66109cbefa462617b57175243f329de1797da111d607900092e045
+262cad5774cfdc27e28ea2606839b2a7f750a515cc80c28bb75cbbd638912265
+91fff632f0d8118996d39eacb2a508f4b4d0a33989209249304996d6a133a471
+12714ad88364dfe7a153f577ac2998fd3babd0e7eb2da43fbd0333d6c97296be
+55d0b9e8519f51d881a8d75da1bd8c6a47ccb8973872e952de535e2e8d74bde6
+57db4d0f4b2a30c9d0b593d5bf2b304cd2fdf24d100584ec403ac82145b6027e
+e372fcb454a1768065516f0b4266bceb46beb10b64dbb67acd6c273fe70407f3
+RE-001 #3906 node #115 Linux x86-64 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+call 0x19fd611 0x1c28a60
+call 0x19ff019 0x1c28a60
+0x19fdf9c 0x5ca0a6 b'booksfunding_trackertwap_trackerperp_to_annotationstruct PerpDex with 4 elements'
+0x281a099 81fb22220000
+0x281a0b4 4d6bfc78
+0x281a3c4 4983c608
+0x281a3d8 4983c678
+0x230ac2c 488b37
+0x278368c 488b7708
+extent control 3-map 1079 5165bf50a355507a829d4d7a36d1ffe21a32b5994fd5163d9dbc1b5847713e0d
+extent control 5-rows 983 ff5989107cc44c1920c2c4f3689cd9202df2ad125b98c24b038c607a1f2d71b5
+map only, five units 0e77ca59e7a5280a36c80a81cba539d3b2d8b16d92b773eec7159b295dd2f4ee non-field mismatch 0x344 6666662e 4983c608
+annotation FDE 0x114c4b4 0x281a080 0x281a46c call 0x1c28a60 0x1c28c43
+<small_map::de::MapVisitor<alt_state_decode::exch::Perp, alt_state_decode::exch::Annotation> as serde_core::de::Visitor>::visit_seq::<&mut rmp_serde::decode::SeqAccess<rmp_serde::decode::ReadRefReader<[u8]>, rmp_serde::config::DefaultConfig>>
+0x3d 9 0x64df480 0x6355830
+0x113 4 0x1c43510 -
+0x274 9 0x64e67d8 0x43bcbb0
+0x2c2 4 0x2dae0d0 -
+0x354 4 0x230ac20 -
+0x377 9 0x64df4a0 0x635de30
+0x393 2 0x5f7454 -
+0x39d 4 0x18bdb30 -
+0x3b5 9 0x64df498 0x141e264
+0x3c5 4 0x2783680 -
+0x3cd 4 0x2775140 -
+0x3d5 4 0x63f0a50 -
+0x3e0 4 0x2775140 -
+0x3e8 4 0x63f0a50 -
+rejected 1004 bit-0 changes, shift, truncation and extension
+wrong destination rejected 0x354 0x230ac20 0x2783680
+helper 0x1c43510 3242 source 3242 de7f93a7de9f822c26b9f3dc06a806a53b529f25624b612766461e265ced07b1 raw 3092
+helper 0x230ac20 189 source 189 58d20232b97ef5d3082c976da9729d2db0ecd1c3521f5b8c8dcb142a4b6361b0 raw 169
+helper 0x2775140 95 source 95 ef118c77030f4e4e01fc4a116c471b690efa3103d90bd0a1551f9184ea9e90a0 raw 87
+helper 0x2783680 189 source 189 dd1b55a75f5c1514997c2be9ec4e69e46c85669bc3d5b365ad1889268f162974 raw 169
+open 0x2dae0d0 428 source 3411 9e9b8a790e4b66f0532ffb08e5e276e75072b5860e55c11fdadf8509f219e45b raw unmeasured
+open 0x43bcbb0 100 source 0 unresolved raw unmeasured
+raw 949 1004 non-field 948 relocations 14 LSDA 24
+field reference 0x1ac88fe 0x5ca563 ctxclssclftrustchnpdluaRblpqusctruacvlthcmpmumscstruct Locus with 16 elements
+field reference 0x1f7f383 0x5d3be3 ctxclssclftrustchnpdluaRblpqusctruacvlthcmpmumscstruct Locus with 16 elements
+variant 0 0x642f400 0x45a0d0 Perp
+variant 1 0x642f410 0x45a114 Spot
+variant 2 0x642f420 0x5ed555 Token
+variant 3 0x642f430 0x5ed55a Pdi
+variant 4 0x642f440 0x5ed55d ActivateDexAbstraction
+variant 5 0x642f450 0x5ed573 ActivateUnifiedAccount
+variant 6 0x642f460 0x5ed589 AllBoleTokens
+0x1a9416d 48894424284c894c243048c744243800000000488d7424284889fb
+0x281aaa1 483d55550000
+0x281ab83 410fb63424
+0x281ab90 807c2428000f852c010000
+0x281acec 48c70001000000
+0x281ad28 488b4c0518
+scalar 0x264a650 534883ec504889fb400fb6c64889442440c6442438014883c708488d4424074889442408488d055599de034889442410488d4424384889442418488b053f58e9034889442420488d4424084889442428488d0509f96f004889442430488d35c749e0fd488d542418e8633a27ff48c703010000004889d84883c4505bc3
+expected 0x6433fd0 0x26a13d0 0x5f3f54 b'a tuple of size 2'
+locus FDE 0x114c5b0 0x281aa80 0x281ae82 call 0x1a93c90 0x1a94188
+<small_map::de::MapVisitor<alt_state_decode::User, alloc::collections::btree::set::BTreeSet<map_rows::AbstractionKind>> as serde_core::de::Visitor>::visit_seq::<serde_core::de::value::SeqDeserializer<core::iter::adapters::copied::Copied<core::slice::iter::Iter<u8>>, rmp_serde::decode::Error>>
+0x50 9 0x64df480 0x6355830
+0x63 9 0x64df498 0x141e264
+0x10c 4 0x264a650 -
+0x1c6 9 0x64e65b0 0x43bc3d0
+0x1fa 4 0x2da1e80 -
+0x317 4 0x2443a40 -
+0x358 9 0x64df4a0 0x635de30
+0x364 2 0x5f7454 -
+0x36e 4 0x18bdb30 -
+0x37f 2 0x642e2b8 -
+0x385 9 0x64df520 0x1681da0
+0x397 4 0x2474630 -
+0x39f 9 0x64df4c0 0x1680cab
+0x3ac 4 0x277a840 -
+0x3b4 9 0x64df4c0 0x1680cab
+0x3cd 4 0x2474630 -
+0x3f0 9 0x64df4a0 0x635de30
+0x3f8 4 0x63f0a50 -
+0x3fe 9 0x64df4c0 0x1680cab
+rejected 1026 bit-0 changes, shift, truncation and extension
+wrong destination rejected 0x10c 0x264a650 0x2648520
+wrong destination rejected 0x1c6 0x64e65b0 0x64e6898
+wrong destination rejected 0x1fa 0x2da1e80 0x2da7f10
+wrong destination rejected 0x317 0x2443a40 0x2444c50
+wrong destination rejected 0x397 0x2474630 0x2476150
+wrong destination rejected 0x3ac 0x277a840 0x27780e0
+wrong destination rejected 0x3cd 0x2474630 0x2476150
+helper 0x2443a40 938 source 938 7210aaf2c964244d4f9d219766f23325cd520dadcad6ba952d006f6ed44f9dac raw 906
+helper 0x2474630 139 source 139 28797cd934ce3b7f8b8dd9ecfc6eff979efe7bb9b25b0144651bde863aad366a raw 135
+helper 0x264a650 125 source 125 594ce0a430c22af33437749da967a325398bc8c7a067b7008fdfe69c68a9b54f raw 106
+helper 0x277a840 356 source 356 8f63d94ce7b5e7ffd441e1789db53bb62eff0ba9cccf17e554ddee31fabc2b91 raw 332
+open 0x2da1e80 742 source 758 64820f9264419f84cc0a9a0c34ff0cfaa482397bd046c9d524f6bd8035212a63 raw unmeasured
+helper 0x43bc3d0 100 source 100 3895bf5f70b255788851feef2d41080668ce5e806314ecdcf24dc7fb6513f0d1 raw 94
+raw 951 1026 non-field 950 relocations 19 LSDA 76
+0x1bd72f4 0x5c92c5 b'address_to_txslenstruct Mempool with 2 elements'
+0x1bd7d68 0x5c92c5 b'address_to_txslenstruct Mempool with 2 elements'
+0x1b33a30 4889742450895c2458488d7c2428488d742450
+0x281c710 8b5e0881fb55550000
+0x281c7ae 41895e08
+0x281c80e 4839e87467
+0x281c936 4c8d773049ffcf
+call 0x1971d50 0x1971f06 0x1b772a0
+call 0x1971d50 0x1971fb0 0x19ad2c0
+call 0x1b33860 0x1b33995 0x27cb670
+call 0x277b0b0 0x277b0dd 0x2303430
+call 0x2daa670 0x2daa70d 0x2303430
+0x2303446 488d7b10
+0x2303473 4869f060010000
+0x277a476 488d7b10
+0x277a4a3 4869f060010000
+mempool FDE 0x114c94c 0x281c6f0 0x281ca0e call 0x1b33860 0x1b33a43
+<small_map::de::MapVisitor<alt_evm_primitives::Address, alloc::vec::Vec<(alt_evm_decode::state::Time, alt_evm_decode::node::TransactionSigned)>> as serde_core::de::Visitor>::visit_seq::<&mut rmp_serde::decode::SeqAccess<rmp_serde::decode::ReadRefReader<[u8]>, rmp_serde::config::DefaultConfig>>
+0x4d 9 0x64df480 0x6355830
+0xd0 4 0x1971d50 -
+0x166 9 0x64e65e8 0x43bc3d0
+0x1ac 4 0x2daa670 -
+0x24e 4 0x2303430 -
+0x272 9 0x64df4a0 0x635de30
+0x27e 2 0x5f7454 -
+0x288 4 0x18bdb30 -
+0x2a0 9 0x64df498 0x141e264
+0x2ad 4 0x277a460 -
+0x2b5 9 0x64df4c0 0x1680cab
+0x2cd 4 0x2303430 -
+0x2f1 9 0x64df4a0 0x635de30
+0x2f9 4 0x63f0a50 -
+0x2ff 9 0x64df4c0 0x1680cab
+0x30c 4 0x277b0b0 -
+0x314 4 0x63f0a50 -
+0x31a 9 0x64df4c0 0x1680cab
+rejected 798 bit-0 changes, shift, truncation and extension
+wrong destination rejected 0xd0 0x1971d50 0x264b590
+helper 0x1971d50 3116 source 3116 71d15527cbb01773c997c018c7ae913de94c9a5cbfecaf273f29ae9be6ae08af raw 2975
+helper 0x2303430 195 source 195 699d450b4567c12975dd4cc5062ce41f85465c360cee3740acb2886439e47b11 raw 171
+helper 0x277a460 195 source 195 699d450b4567c12975dd4cc5062ce41f85465c360cee3740acb2886439e47b11 raw 171
+helper 0x277b0b0 192 source 192 256120f2582f0db6ae6bd7d5ca5ea8d584f162e03763f9902a942ac37a29e088 raw 168
+open 0x2daa670 543 source 874 5d8391e06fb9621611ff51470aa3a36f78db48ee64bbf553cc362cca7da71bda raw unmeasured
+open 0x43bc3d0 100 source 0 unresolved raw unmeasured
+raw 727 798 non-field 726 relocations 18 LSDA 68
+field reference 0x5cba7f pmrsohstruct SpotClearinghouse with 14 elements
+0x19f5bdd 48894424284c894c243048c744243800000000488d7424284889fb
+0x281df21 483d55550000
+0x281e003 410fb63424
+0x281e010 807c2428000f852c010000
+0x281e16c 48c70001000000
+0x281e1a8 488b4c0518
+scalar 0x2648520 534883ec504889fb400fb6c64889442440c6442438014883c708488d4424074889442408488d0505d1de034889442410488d4424384889442418488b056f79e9034889442420488d4424084889442428488d05391a70004889442430488d35f76ae0fd488d542418e8935b27ff48c703010000004889d84883c4505bc3
+expected 0x6435650 0x26a13d0 0x5f3f54 b'a tuple of size 2'
+spot FDE 0x114cc40 0x281df00 0x281e302 call 0x19f5700 0x19f5bf8
+<small_map::de::MapVisitor<alt_state_decode::User, alloc::collections::btree::set::BTreeSet<alt_state_decode::Token>> as serde_core::de::Visitor>::visit_seq::<serde_core::de::value::SeqDeserializer<core::iter::adapters::copied::Copied<core::slice::iter::Iter<u8>>, rmp_serde::decode::Error>>
+0x50 9 0x64df480 0x6355830
+0x63 9 0x64df498 0x141e264
+0x10c 4 0x2648520 -
+0x1c6 9 0x64e6898 0x43bc3d0
+0x1fa 4 0x2da7f10 -
+0x317 4 0x2444c50 -
+0x358 9 0x64df4a0 0x635de30
+0x364 2 0x5f7454 -
+0x36e 4 0x18bdb30 -
+0x37f 2 0x642e2b8 -
+0x385 9 0x64df520 0x1681da0
+0x397 4 0x2476150 -
+0x39f 9 0x64df4c0 0x1680cab
+0x3ac 4 0x27780e0 -
+0x3b4 9 0x64df4c0 0x1680cab
+0x3cd 4 0x2476150 -
+0x3f0 9 0x64df4a0 0x635de30
+0x3f8 4 0x63f0a50 -
+0x3fe 9 0x64df4c0 0x1680cab
+rejected 1026 bit-0 changes, shift, truncation and extension
+wrong destination rejected 0x10c 0x2648520 0x264a650
+wrong destination rejected 0x1c6 0x64e6898 0x64e65b0
+wrong destination rejected 0x1fa 0x2da7f10 0x2da1e80
+wrong destination rejected 0x317 0x2444c50 0x2443a40
+wrong destination rejected 0x397 0x2476150 0x2474630
+wrong destination rejected 0x3ac 0x27780e0 0x277a840
+wrong destination rejected 0x3cd 0x2476150 0x2474630
+helper 0x2444c50 834 source 834 3d199f18487d612f35afb35cfeae9129684e8e0918a360ea54522d29ccb4d82a raw 802
+helper 0x2476150 139 source 139 28797cd934ce3b7f8b8dd9ecfc6eff979efe7bb9b25b0144651bde863aad366a raw 135
+helper 0x2648520 125 source 125 594ce0a430c22af33437749da967a325398bc8c7a067b7008fdfe69c68a9b54f raw 106
+helper 0x27780e0 356 source 356 8f63d94ce7b5e7ffd441e1789db53bb62eff0ba9cccf17e554ddee31fabc2b91 raw 332
+open 0x2da7f10 742 source 902 781842d81ae2b8fbc954c9988cc95982e8922a3008d8507820123cab265bc016 raw unmeasured
+helper 0x43bc3d0 100 source 100 3895bf5f70b255788851feef2d41080668ce5e806314ecdcf24dc7fb6513f0d1 raw 94
+raw 952 1026 non-field 950 relocations 19 LSDA 76
+total 3854 raw 3579 unique bodies 3
+bodies.bin 1ed7056bc777f5ea045bfd3721b26ceb724ffce5bb2bd38f517b4b5db9a97f17
+census.json 327558d17a8d5db11cc30dd4055c69bdc8da9ed136a667f7794251179ca1a1d7
+verified 4 windows 3854 bytes 3579 raw-equal
+Build 2
+097e543e5b66109cbefa462617b57175243f329de1797da111d607900092e045
+262cad5774cfdc27e28ea2606839b2a7f750a515cc80c28bb75cbbd638912265
+91fff632f0d8118996d39eacb2a508f4b4d0a33989209249304996d6a133a471
+12714ad88364dfe7a153f577ac2998fd3babd0e7eb2da43fbd0333d6c97296be
+55d0b9e8519f51d881a8d75da1bd8c6a47ccb8973872e952de535e2e8d74bde6
+57db4d0f4b2a30c9d0b593d5bf2b304cd2fdf24d100584ec403ac82145b6027e
+e372fcb454a1768065516f0b4266bceb46beb10b64dbb67acd6c273fe70407f3
+RE-001 #3906 node #115 Linux x86-64 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+call 0x19fd611 0x1c28a60
+call 0x19ff019 0x1c28a60
+0x19fdf9c 0x5ca0a6 b'booksfunding_trackertwap_trackerperp_to_annotationstruct PerpDex with 4 elements'
+0x281a099 81fb22220000
+0x281a0b4 4d6bfc78
+0x281a3c4 4983c608
+0x281a3d8 4983c678
+0x230ac2c 488b37
+0x278368c 488b7708
+extent control 3-map 1079 5165bf50a355507a829d4d7a36d1ffe21a32b5994fd5163d9dbc1b5847713e0d
+extent control 5-rows 983 ff5989107cc44c1920c2c4f3689cd9202df2ad125b98c24b038c607a1f2d71b5
+map only, five units 0e77ca59e7a5280a36c80a81cba539d3b2d8b16d92b773eec7159b295dd2f4ee non-field mismatch 0x344 6666662e 4983c608
+annotation FDE 0x114c4b4 0x281a080 0x281a46c call 0x1c28a60 0x1c28c43
+<small_map::de::MapVisitor<alt_state_decode::exch::Perp, alt_state_decode::exch::Annotation> as serde_core::de::Visitor>::visit_seq::<&mut rmp_serde::decode::SeqAccess<rmp_serde::decode::ReadRefReader<[u8]>, rmp_serde::config::DefaultConfig>>
+0x3d 9 0x64df480 0x6355830
+0x113 4 0x1c43510 -
+0x274 9 0x64e67d8 0x43bcbb0
+0x2c2 4 0x2dae0d0 -
+0x354 4 0x230ac20 -
+0x377 9 0x64df4a0 0x635de30
+0x393 2 0x5f7454 -
+0x39d 4 0x18bdb30 -
+0x3b5 9 0x64df498 0x141e264
+0x3c5 4 0x2783680 -
+0x3cd 4 0x2775140 -
+0x3d5 4 0x63f0a50 -
+0x3e0 4 0x2775140 -
+0x3e8 4 0x63f0a50 -
+rejected 1004 bit-0 changes, shift, truncation and extension
+wrong destination rejected 0x354 0x230ac20 0x2783680
+helper 0x1c43510 3242 source 3242 de7f93a7de9f822c26b9f3dc06a806a53b529f25624b612766461e265ced07b1 raw 3092
+helper 0x230ac20 189 source 189 58d20232b97ef5d3082c976da9729d2db0ecd1c3521f5b8c8dcb142a4b6361b0 raw 169
+helper 0x2775140 95 source 95 ef118c77030f4e4e01fc4a116c471b690efa3103d90bd0a1551f9184ea9e90a0 raw 87
+helper 0x2783680 189 source 189 dd1b55a75f5c1514997c2be9ec4e69e46c85669bc3d5b365ad1889268f162974 raw 169
+open 0x2dae0d0 428 source 3411 9e9b8a790e4b66f0532ffb08e5e276e75072b5860e55c11fdadf8509f219e45b raw unmeasured
+open 0x43bcbb0 100 source 0 unresolved raw unmeasured
+raw 949 1004 non-field 948 relocations 14 LSDA 24
+field reference 0x1ac88fe 0x5ca563 ctxclssclftrustchnpdluaRblpqusctruacvlthcmpmumscstruct Locus with 16 elements
+field reference 0x1f7f383 0x5d3be3 ctxclssclftrustchnpdluaRblpqusctruacvlthcmpmumscstruct Locus with 16 elements
+variant 0 0x642f400 0x45a0d0 Perp
+variant 1 0x642f410 0x45a114 Spot
+variant 2 0x642f420 0x5ed555 Token
+variant 3 0x642f430 0x5ed55a Pdi
+variant 4 0x642f440 0x5ed55d ActivateDexAbstraction
+variant 5 0x642f450 0x5ed573 ActivateUnifiedAccount
+variant 6 0x642f460 0x5ed589 AllBoleTokens
+0x1a9416d 48894424284c894c243048c744243800000000488d7424284889fb
+0x281aaa1 483d55550000
+0x281ab83 410fb63424
+0x281ab90 807c2428000f852c010000
+0x281acec 48c70001000000
+0x281ad28 488b4c0518
+scalar 0x264a650 534883ec504889fb400fb6c64889442440c6442438014883c708488d4424074889442408488d055599de034889442410488d4424384889442418488b053f58e9034889442420488d4424084889442428488d0509f96f004889442430488d35c749e0fd488d542418e8633a27ff48c703010000004889d84883c4505bc3
+expected 0x6433fd0 0x26a13d0 0x5f3f54 b'a tuple of size 2'
+locus FDE 0x114c5b0 0x281aa80 0x281ae82 call 0x1a93c90 0x1a94188
+<small_map::de::MapVisitor<alt_state_decode::User, alloc::collections::btree::set::BTreeSet<map_rows::AbstractionKind>> as serde_core::de::Visitor>::visit_seq::<serde_core::de::value::SeqDeserializer<core::iter::adapters::copied::Copied<core::slice::iter::Iter<u8>>, rmp_serde::decode::Error>>
+0x50 9 0x64df480 0x6355830
+0x63 9 0x64df498 0x141e264
+0x10c 4 0x264a650 -
+0x1c6 9 0x64e65b0 0x43bc3d0
+0x1fa 4 0x2da1e80 -
+0x317 4 0x2443a40 -
+0x358 9 0x64df4a0 0x635de30
+0x364 2 0x5f7454 -
+0x36e 4 0x18bdb30 -
+0x37f 2 0x642e2b8 -
+0x385 9 0x64df520 0x1681da0
+0x397 4 0x2474630 -
+0x39f 9 0x64df4c0 0x1680cab
+0x3ac 4 0x277a840 -
+0x3b4 9 0x64df4c0 0x1680cab
+0x3cd 4 0x2474630 -
+0x3f0 9 0x64df4a0 0x635de30
+0x3f8 4 0x63f0a50 -
+0x3fe 9 0x64df4c0 0x1680cab
+rejected 1026 bit-0 changes, shift, truncation and extension
+wrong destination rejected 0x10c 0x264a650 0x2648520
+wrong destination rejected 0x1c6 0x64e65b0 0x64e6898
+wrong destination rejected 0x1fa 0x2da1e80 0x2da7f10
+wrong destination rejected 0x317 0x2443a40 0x2444c50
+wrong destination rejected 0x397 0x2474630 0x2476150
+wrong destination rejected 0x3ac 0x277a840 0x27780e0
+wrong destination rejected 0x3cd 0x2474630 0x2476150
+helper 0x2443a40 938 source 938 7210aaf2c964244d4f9d219766f23325cd520dadcad6ba952d006f6ed44f9dac raw 906
+helper 0x2474630 139 source 139 28797cd934ce3b7f8b8dd9ecfc6eff979efe7bb9b25b0144651bde863aad366a raw 135
+helper 0x264a650 125 source 125 594ce0a430c22af33437749da967a325398bc8c7a067b7008fdfe69c68a9b54f raw 106
+helper 0x277a840 356 source 356 8f63d94ce7b5e7ffd441e1789db53bb62eff0ba9cccf17e554ddee31fabc2b91 raw 332
+open 0x2da1e80 742 source 758 64820f9264419f84cc0a9a0c34ff0cfaa482397bd046c9d524f6bd8035212a63 raw unmeasured
+helper 0x43bc3d0 100 source 100 3895bf5f70b255788851feef2d41080668ce5e806314ecdcf24dc7fb6513f0d1 raw 94
+raw 951 1026 non-field 950 relocations 19 LSDA 76
+0x1bd72f4 0x5c92c5 b'address_to_txslenstruct Mempool with 2 elements'
+0x1bd7d68 0x5c92c5 b'address_to_txslenstruct Mempool with 2 elements'
+0x1b33a30 4889742450895c2458488d7c2428488d742450
+0x281c710 8b5e0881fb55550000
+0x281c7ae 41895e08
+0x281c80e 4839e87467
+0x281c936 4c8d773049ffcf
+call 0x1971d50 0x1971f06 0x1b772a0
+call 0x1971d50 0x1971fb0 0x19ad2c0
+call 0x1b33860 0x1b33995 0x27cb670
+call 0x277b0b0 0x277b0dd 0x2303430
+call 0x2daa670 0x2daa70d 0x2303430
+0x2303446 488d7b10
+0x2303473 4869f060010000
+0x277a476 488d7b10
+0x277a4a3 4869f060010000
+mempool FDE 0x114c94c 0x281c6f0 0x281ca0e call 0x1b33860 0x1b33a43
+<small_map::de::MapVisitor<alt_evm_primitives::Address, alloc::vec::Vec<(alt_evm_decode::state::Time, alt_evm_decode::node::TransactionSigned)>> as serde_core::de::Visitor>::visit_seq::<&mut rmp_serde::decode::SeqAccess<rmp_serde::decode::ReadRefReader<[u8]>, rmp_serde::config::DefaultConfig>>
+0x4d 9 0x64df480 0x6355830
+0xd0 4 0x1971d50 -
+0x166 9 0x64e65e8 0x43bc3d0
+0x1ac 4 0x2daa670 -
+0x24e 4 0x2303430 -
+0x272 9 0x64df4a0 0x635de30
+0x27e 2 0x5f7454 -
+0x288 4 0x18bdb30 -
+0x2a0 9 0x64df498 0x141e264
+0x2ad 4 0x277a460 -
+0x2b5 9 0x64df4c0 0x1680cab
+0x2cd 4 0x2303430 -
+0x2f1 9 0x64df4a0 0x635de30
+0x2f9 4 0x63f0a50 -
+0x2ff 9 0x64df4c0 0x1680cab
+0x30c 4 0x277b0b0 -
+0x314 4 0x63f0a50 -
+0x31a 9 0x64df4c0 0x1680cab
+rejected 798 bit-0 changes, shift, truncation and extension
+wrong destination rejected 0xd0 0x1971d50 0x264b590
+helper 0x1971d50 3116 source 3116 71d15527cbb01773c997c018c7ae913de94c9a5cbfecaf273f29ae9be6ae08af raw 2975
+helper 0x2303430 195 source 195 699d450b4567c12975dd4cc5062ce41f85465c360cee3740acb2886439e47b11 raw 171
+helper 0x277a460 195 source 195 699d450b4567c12975dd4cc5062ce41f85465c360cee3740acb2886439e47b11 raw 171
+helper 0x277b0b0 192 source 192 256120f2582f0db6ae6bd7d5ca5ea8d584f162e03763f9902a942ac37a29e088 raw 168
+open 0x2daa670 543 source 874 5d8391e06fb9621611ff51470aa3a36f78db48ee64bbf553cc362cca7da71bda raw unmeasured
+open 0x43bc3d0 100 source 0 unresolved raw unmeasured
+raw 727 798 non-field 726 relocations 18 LSDA 68
+field reference 0x5cba7f pmrsohstruct SpotClearinghouse with 14 elements
+0x19f5bdd 48894424284c894c243048c744243800000000488d7424284889fb
+0x281df21 483d55550000
+0x281e003 410fb63424
+0x281e010 807c2428000f852c010000
+0x281e16c 48c70001000000
+0x281e1a8 488b4c0518
+scalar 0x2648520 534883ec504889fb400fb6c64889442440c6442438014883c708488d4424074889442408488d0505d1de034889442410488d4424384889442418488b056f79e9034889442420488d4424084889442428488d05391a70004889442430488d35f76ae0fd488d542418e8935b27ff48c703010000004889d84883c4505bc3
+expected 0x6435650 0x26a13d0 0x5f3f54 b'a tuple of size 2'
+spot FDE 0x114cc40 0x281df00 0x281e302 call 0x19f5700 0x19f5bf8
+<small_map::de::MapVisitor<alt_state_decode::User, alloc::collections::btree::set::BTreeSet<alt_state_decode::Token>> as serde_core::de::Visitor>::visit_seq::<serde_core::de::value::SeqDeserializer<core::iter::adapters::copied::Copied<core::slice::iter::Iter<u8>>, rmp_serde::decode::Error>>
+0x50 9 0x64df480 0x6355830
+0x63 9 0x64df498 0x141e264
+0x10c 4 0x2648520 -
+0x1c6 9 0x64e6898 0x43bc3d0
+0x1fa 4 0x2da7f10 -
+0x317 4 0x2444c50 -
+0x358 9 0x64df4a0 0x635de30
+0x364 2 0x5f7454 -
+0x36e 4 0x18bdb30 -
+0x37f 2 0x642e2b8 -
+0x385 9 0x64df520 0x1681da0
+0x397 4 0x2476150 -
+0x39f 9 0x64df4c0 0x1680cab
+0x3ac 4 0x27780e0 -
+0x3b4 9 0x64df4c0 0x1680cab
+0x3cd 4 0x2476150 -
+0x3f0 9 0x64df4a0 0x635de30
+0x3f8 4 0x63f0a50 -
+0x3fe 9 0x64df4c0 0x1680cab
+rejected 1026 bit-0 changes, shift, truncation and extension
+wrong destination rejected 0x10c 0x2648520 0x264a650
+wrong destination rejected 0x1c6 0x64e6898 0x64e65b0
+wrong destination rejected 0x1fa 0x2da7f10 0x2da1e80
+wrong destination rejected 0x317 0x2444c50 0x2443a40
+wrong destination rejected 0x397 0x2476150 0x2474630
+wrong destination rejected 0x3ac 0x27780e0 0x277a840
+wrong destination rejected 0x3cd 0x2476150 0x2474630
+helper 0x2444c50 834 source 834 3d199f18487d612f35afb35cfeae9129684e8e0918a360ea54522d29ccb4d82a raw 802
+helper 0x2476150 139 source 139 28797cd934ce3b7f8b8dd9ecfc6eff979efe7bb9b25b0144651bde863aad366a raw 135
+helper 0x2648520 125 source 125 594ce0a430c22af33437749da967a325398bc8c7a067b7008fdfe69c68a9b54f raw 106
+helper 0x27780e0 356 source 356 8f63d94ce7b5e7ffd441e1789db53bb62eff0ba9cccf17e554ddee31fabc2b91 raw 332
+open 0x2da7f10 742 source 902 781842d81ae2b8fbc954c9988cc95982e8922a3008d8507820123cab265bc016 raw unmeasured
+helper 0x43bc3d0 100 source 100 3895bf5f70b255788851feef2d41080668ce5e806314ecdcf24dc7fb6513f0d1 raw 94
+raw 952 1026 non-field 950 relocations 19 LSDA 76
+total 3854 raw 3579 unique bodies 3
+bodies.bin 1ed7056bc777f5ea045bfd3721b26ceb724ffce5bb2bd38f517b4b5db9a97f17
+census.json 327558d17a8d5db11cc30dd4055c69bdc8da9ed136a667f7794251179ca1a1d7
+verified 4 windows 3854 bytes 3579 raw-equal
