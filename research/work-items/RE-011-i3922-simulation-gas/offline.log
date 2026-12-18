@@ -1,0 +1,14 @@
+RE-011 #3922 Linux node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+rustc +1.95.0 --edition=2021 --crate-type=rlib --crate-name=model -O -C overflow-checks=yes -C codegen-units=16 -C symbol-mangling-version=v0 --emit=obj -L .. --extern ruint=../libruint.rlib probe.rs
+two builds agree e7c4371ab636e5e4b46f8277ca42eece8b0a5ebd804cf7c4096e4a2f019da9f5
+ELF VA end size raw outside fields RELA placed SHA-256
+records 0x2a2fd10 0x2a2ffd3 707 696 695 3 1965cfbf0070f51865426fe6a614eb9d96530e1876f0ec036c84a4d8ab48f935
+witnesses 0x5bde820 0x5bde931 273 235 225 12 fc45a64a93e16fbd552420a10b72ef91fe4ddc69b7ef713fb86ea55605c4c589
+witnesses 0x144dde0 0x144f4d2 5874 5735 5730 36 9ffe01517b40f90f250383631c40d0ee6bfab88e8a24c24239d6457b8b300e8c
+call tx context pad 0x2a0772e 0xa00 0x968 0x2a095d4
+call tx context pad 0x2a0a5cc 0x610 0x378 0x2a0aaec
+equal length, qualified 65 1
+lookup unmatched 0x294e890 0x294ef80
+shift 707 [25, 36]
+reverse 716 None
+rejected short FDE, opcode, each missing mask and redirect
