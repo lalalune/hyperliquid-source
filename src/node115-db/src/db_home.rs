@@ -242,12 +242,23 @@ impl DbHome {
         })
     }
 
-    /// Select the newest completed checkpoint containing a regular payload file.
+    /// Select the newest completed checkpoint, then require its regular payload file.
+    ///
+    /// Node #115 selects by height and completion marker before the caller reads a
+    /// payload. A missing payload therefore rejects the newest row rather than
+    /// silently selecting an older checkpoint.
     pub fn load_latest_checkpoint_with_payload_file(
         &self,
         filename: &str,
     ) -> Result<CheckpointCandidate, LoadLatestCheckpointError> {
-        self.load_latest_checkpoint_where(|path| path.join(filename).is_file())
+        let selected = self.load_latest_checkpoint(None)?;
+        if selected.path.join(filename).is_file() {
+            Ok(selected)
+        } else {
+            Err(LoadLatestCheckpointError::UnableToLoadAnyCurrentCheckpoint {
+                dir: self.checkpoint_subdir(),
+            })
+        }
     }
 
     fn load_latest_checkpoint_where(
