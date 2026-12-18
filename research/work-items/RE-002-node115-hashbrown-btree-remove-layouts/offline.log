@@ -1,0 +1,35 @@
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+2ab544359e48faa8b9432c6bb83c15e6df7c6652eb28840282deaefdadcb41c8  research/work-items/RE-002-node115-hashbrown-btree-remove-layouts/rebuild.py
+44d3b1c40fe3a46d8963b2cd86b8171e792bce9d5b7f208f7c248ad34cc05be3  research/work-items/RE-002-node115-hashbrown-btree-remove-layouts/probe.rs
+python3 -B research/work-items/RE-002-node115-hashbrown-btree-remove-layouts/rebuild.py thinlto-surge --prior work/map45/research/work-items --output-dir work/map45/typroof1
+compiled 6 profiles 636 functions
+0x26dfaf0 supported 2 of 4
+node115-i3929-hse3-26dfaf0 240 direct 190 192 old misses [115, 116]
+0x26e0340 supported 2 of 14
+node115-i3929-hse3-26e0340 240 direct 176 192 old misses [8, 9, 27, 28, 50, 51, 98, 99, 115, 116, 124, 125, 142, 143, 161, 162]
+0x26e06a0 supported 1 of 1
+node115-i3929-hse3-26e06a0 384 direct 341 344 old misses [206, 207, 364]
+0x26e0f10 supported 2 of 4
+node115-i3929-hse3-26e0f10 240 direct 183 192 old misses [9, 28, 51, 99, 115, 116, 125, 143, 162]
+windows, bytes, prior, direct, corrected, outside, fields, distinct, pooled (4, 1104, 890, 920, 30, 920, 46, 4, 1104)
+negative controls 1104 compiler bytes 46 redirects
+9ddfe3d2eac785be8ac580fddcf43f4d95c553b21ac888e79cea1c0ac2417226 bodies.bin
+55f17dfca3df4f8b93b0da6f05aaf6998dbe14f834a3513c6a84cec3422912eb records.json
+43e57d1ecbef6fd317c7e4ba38a26c9b12aa75247e7c49ab00a48ecd14240806 trials.tsv
+python3 -B research/work-items/RE-002-node115-hashbrown-btree-remove-layouts/rebuild.py clean59 --prior work/map45/research/work-items --output-dir work/map45/typroof2
+compiled 6 profiles 636 functions
+0x26dfaf0 supported 2 of 4
+node115-i3929-hse3-26dfaf0 240 direct 190 192 old misses [115, 116]
+0x26e0340 supported 2 of 14
+node115-i3929-hse3-26e0340 240 direct 176 192 old misses [8, 9, 27, 28, 50, 51, 98, 99, 115, 116, 124, 125, 142, 143, 161, 162]
+0x26e06a0 supported 1 of 1
+node115-i3929-hse3-26e06a0 384 direct 341 344 old misses [206, 207, 364]
+0x26e0f10 supported 2 of 4
+node115-i3929-hse3-26e0f10 240 direct 183 192 old misses [9, 28, 51, 99, 115, 116, 125, 143, 162]
+windows, bytes, prior, direct, corrected, outside, fields, distinct, pooled (4, 1104, 890, 920, 30, 920, 46, 4, 1104)
+negative controls 1104 compiler bytes 46 redirects
+9ddfe3d2eac785be8ac580fddcf43f4d95c553b21ac888e79cea1c0ac2417226 bodies.bin
+55f17dfca3df4f8b93b0da6f05aaf6998dbe14f834a3513c6a84cec3422912eb records.json
+43e57d1ecbef6fd317c7e4ba38a26c9b12aa75247e7c49ab00a48ecd14240806 trials.tsv
+cmp work/map45/typroof{1,2}/records.json && cmp work/map45/typroof{1,2}/bodies.bin && cmp work/map45/typroof{1,2}/trials.tsv
+exit 0
