@@ -270,7 +270,7 @@ pub struct Order {
 
 #[derive(Serialize)]
 pub struct OrderWireSerde {
-    pub a: u32,
+    pub a: Asset,
     pub b: bool,
     pub p: String,
     pub s: String,
@@ -292,7 +292,7 @@ impl From<Order> for OrderWireSerde {
             cloid,
         } = order;
         Self {
-            a: asset,
+            a: Asset(asset),
             b: is_buy,
             p: decimal(limit_px),
             s: decimal(sz),

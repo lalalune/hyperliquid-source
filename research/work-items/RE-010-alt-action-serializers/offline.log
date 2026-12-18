@@ -55,3 +55,68 @@ $ python3 -m unittest tests.test_alt_action_serializers_115
 Ran 9 tests in 7.197s
 
 OK
+
+== 2026-12-17 OrderWireSerde Asset newtype (issue 3912, target a6e2897c...) ==
+Focused 24-unit probe, Asset only (p/s remain String): 1,197-byte Order body matched 0x28926d0, 0x3be3a60,
+0x51789b0. Each: 1,045/1,045 non-relocation bytes, 38 four-byte relocation fields, no false referents.
+Raw-equal bytes respectively 1,048, 1,059, 1,050. Target SHA-256 respectively
+afbd7244900c80598f3fdccb30c04c9daa62973ca5dac36ca1355d859d02f72d,
+6945859c77b6e98c0be11ab4b2089f90fa2d8050bb8eb3820987dfed79c8e263,
+0d96d1d5ad2a2b06632b10e9bd8f1ca2630e1c8c7b16016dd1d57080de23caa6.
+Negative control: Asset plus Text p/s matched none of these; complete record 4,114 -> 4,096
+(3 additions, 21 removals). Restored all generated changes; did not retry the combined hypothesis.
+$ cargo +1.95.0 test --offline --locked --manifest-path src/node115-alt-trading-action-serialize/Cargo.toml
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+First full-build invocation hit the Boat default 30-second timeout (SIGTERM), not a code failure. Removed only
+its transient build directory and fixed-path symlink; repeated with an explicit 1,800-second Boat timeout.
+$ python3 research/work-items/RE-010-alt-action-serializers/rebuild.py --build work/i3912-order/asset-build-1 --write
+{"recorded_operands": 41660, "by_code": 2263, "functions": 4127, "bytes": 2214440, "raw_equal": 2004690, "checked_operands": 14669, "by_literals": 1753, "by_caller": 111}
+registered functions, bytes: 2246 1162619
+HEAD audit: 14 additions (15,566 B), one withdrawal (300 B), no unexplained loss. Eight new first-party windows:
+Order 0x28926d0 0x2893090 0x3be3a60 0x3be3f10 0x51789b0 0x5179660,
+CDepositAction2 0x46ab040, TwapCancelAction 0x46ac260. Six generic serialize_entry additions already had owners.
+Withdrawn 0x45a7400 (300 B SerializeStructVariantAsMapValue::serialize_field): archived body still replays
+(266 raw-equal B), but no current layout emits it. Ten retained records changed only symbol/callee tie attribution.
+$ python3 tests/test_alt_action_serializers_115.py
+Ran 10 tests in 3.076s
+
+OK
+No acceptance gate changes; static/offline analysis only.
+
+Rebased onto origin/main 84b6aad562; preserved its EthEventId ownership correction and regenerated this shard.
+$ python3 research/work-items/RE-010-alt-action-serializers/rebuild.py --build work/i3912-order/asset-build-2
+{"recorded_operands": 41660, "by_code": 2263, "functions": 4127, "bytes": 2214440, "raw_equal": 2004690, "checked_operands": 14669, "by_literals": 1753, "by_caller": 111}
+exit 0: second clean build equals committed comparison.json and bodies.bin byte for byte.
+$ python3 tests/test_alt_action_serializers_115.py
+Ran 10 tests in 9.877s
+
+OK
+$ make catalogue
+Catalogue and progress tables regenerated.
+$ make catalogue-check
+Catalogue and progress tables match pinned inputs.
+$ python3 tools/byte_window_overlaps.py
+exit 0 (no output)
+$ git diff --check
+exit 0
+$ make verify
+Target hashes/signatures and 39 imports passed. verify_packets stopped on Packet file digest mismatch:
+../../../src/node115-base/src/l1_map.rs. That source and its packet inputs are not modified by this change;
+no unrelated repair was attempted.
+
+$ cargo +1.95.0 test --offline --locked --manifest-path src/node115-alt-trading-action-serialize/Cargo.toml
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+The verify_packets mismatch is RE-002-node115-alloc-ring-row-units: expected f6a1e024..., actual 078e5d6b....
+Both that manifest and l1_map.rs are byte-identical to origin/main inputs.
+
+Rebased the published branch onto origin/main 829953e89a in a separate worktree while the full suite ran.
+Current main had already de-duplicated 328 packet windows into other owners (1,919 windows, 931,108 B).
+$ packet.register(image, records) after rebase
+registered (1918, 938970)
+Registry audit against current main: 8 additions, only the explained 0x45a7400 withdrawal, no otherwise-unowned removal.
+$ python3 tests/test_alt_action_serializers_115.py
+Ran 10 tests in 4.366s
+
+OK
+$ python3 tools/byte_window_overlaps.py && make catalogue-check && git diff --check
+Catalogue and progress tables match pinned inputs. All checks exited 0.
