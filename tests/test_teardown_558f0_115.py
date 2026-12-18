@@ -128,3 +128,33 @@ def test_pointer_fields_read_at_qword_width():
             pass
     assert run_teardown(None, None, 22, True, True, True) == [
         ("cond_destroy_abort", 22)]
+
+
+def test_pointer_fields_refuse_inexact_spellings():
+    # Only None, an exact int (read at qword width), or an exact
+    # string token spells a pointer field. An int subclass or float
+    # spelling of zero is not the null that skips its phase, and a
+    # str subclass is not the opaque token it equals.
+    class P(int):
+        pass
+
+    class S(str):
+        pass
+
+    for bad in (P(0), P(1 << 64), P(0x7000), 0.0, S("r"), [], True):
+        for args in ((bad, None, 0, None, None, None),
+                     (None, None, 0, bad, None, None),
+                     (None, None, 0, None, bad, None),
+                     (None, None, 0, None, None, bad)):
+            try:
+                run_teardown(*args)
+                raise AssertionError("inexact pointer %r did not raise"
+                                     % (bad,))
+            except ValueError:
+                pass
+    # Exact spellings are unchanged, and array fields stay unread
+    # on the cond-abort arm even when spelled inexactly.
+    assert run_teardown("r", None, 0, 1 << 64, None, None) == [
+        ("release", "r"), ("cond_destroy", 0)]
+    assert run_teardown(None, None, 22, P(0), 0.0, S("a18")) == [
+        ("cond_destroy_abort", 22)]
