@@ -1,0 +1,44 @@
+RE-012 #3911 transport Linux x86-64 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+0x47718a0 1305 bytes 1216 raw 1205 equal outside fields
+0x476be20 332 bytes 302 raw 292 equal outside fields
+0x1546570 387 bytes 351 raw 347 equal outside fields
+0x47744e0 791 bytes 737 raw 735 equal outside fields
+0x14c37f0 171 bytes 148 raw 139 equal outside fields
+0x4775060 209 bytes 189 raw 189 equal outside fields
+0x14c4d00 209 bytes 189 raw 189 equal outside fields
+0x4776230 2988 bytes 2896 raw 2888 equal outside fields
+0x4779470 336 bytes 284 raw 280 equal outside fields
+0x4783120 81 bytes 73 raw 73 equal outside fields
+0x4779250 206 bytes 186 raw 186 equal outside fields
+0x4787e90 142 bytes 134 raw 130 equal outside fields
+0x4779240 14 bytes 14 raw 10 equal outside fields
+0x4778550 16 bytes 16 raw 12 equal outside fields
+0x4779170 162 bytes 160 raw 158 equal outside fields
+0x4779220 19 bytes 11 raw 11 equal outside fields
+Split builds, including the flush reached by both drain and record
+0x1533e80 346 300 raw, 12 fields, 7 LSDA rows, 346 flips rejected
+0x1538380 209 189 raw, 5 fields, 2 LSDA rows, 209 flips rejected
+0x14c4d00 209 189 raw, 5 fields, 2 LSDA rows, 209 flips rejected
+0x1533e80 346 300 raw, 12 fields, 7 LSDA rows, 346 flips rejected
+0x1538380 209 189 raw, 5 fields, 2 LSDA rows, 209 flips rejected
+0x14c4d00 209 189 raw, 5 fields, 2 LSDA rows, 209 flips rejected
+writer 354 vs 354, drain error 0x56ab0 frame, record and timestamp errors 0x56ab0 0x4ebc0 0x55550
+writer 36 vs 354, drain error 0x50e30 frame, record and timestamp errors 0x4ebb0 0x50e30 0x56b20
+split 0x47744e0 791 bytes 743 raw 735 equal outside fields
+split 0x14c37f0 171 bytes 148 raw 139 equal outside fields
+split 0x4775060 209 bytes 189 raw 189 equal outside fields
+split 0x14c4d00 209 bytes 189 raw 189 equal outside fields
+split 0x4776230 2988 bytes 2894 raw 2888 equal outside fields
+split 0x4779470 336 bytes 284 raw 280 equal outside fields
+split 0x4783120 81 bytes 73 raw 73 equal outside fields
+split 0x4779250 206 bytes 186 raw 186 equal outside fields
+split 0x4787e90 142 bytes 134 raw 130 equal outside fields
+split 0x4779240 14 bytes 14 raw 10 equal outside fields
+split 0x4778550 16 bytes 15 raw 12 equal outside fields
+split 0x4779170 162 bytes 160 raw 158 equal outside fields
+split 0x4779220 19 bytes 11 raw 11 equal outside fields
+0x4777ad0 806 vs 492 unmatched
+0x47781a0 610 vs 384 unmatched
+retain 815 frame calls 316 collect_str
+eight 815 frame calls 306 collect_str
+Both pairs of links agree. All formatter position flips and both length changes rejected.

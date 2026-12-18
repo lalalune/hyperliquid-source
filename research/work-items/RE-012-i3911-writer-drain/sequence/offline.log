@@ -1,0 +1,21 @@
+python3 -B research/work-items/RE-012-i3911-writer-drain/sequence/build.py
+
+running 2 tests
+test empty_and_escaped_pair ... ok
+test wrap_and_tree ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+python3 -B research/work-items/RE-012-i3911-writer-drain/sequence/check.py
+RE-012 #3911 Linux x86-64 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+a 0x4776230 2906 raw, 2888/2888 outside 25 fields, 5 LSDA rows, 2988 flips and both bounds rejected
+b 0x4776230 2906 raw, 2888/2888 outside 25 fields, 5 LSDA rows, 2988 flips and both bounds rejected
+map control 2861 versus 2988
+sequence vs map frame 770 raw, 721 equal outside fields
+0x47744e0 773 vs 791 unequal extent
+0x4778320 552 vs 552 True
+0x4771750 326 vs 326 True
+0x4787e90 142 vs 142 True
+0x1680c10 25 vs 25 True
+0x4777ad0 393 vs 492 unequal extent
+0x47781a0 610 vs 384 unequal extent
