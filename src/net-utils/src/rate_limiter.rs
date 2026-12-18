@@ -5,7 +5,7 @@ use node115_base::bucket_guard::BucketGuard;
 use node115_base::time::NaiveDateTime;
 use std::collections::{HashMap, HashSet};
 use std::hash::Hash;
-use std::net::IpAddr;
+use std::net::{IpAddr, Ipv4Addr};
 use std::time::{Duration, Instant};
 
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -186,6 +186,35 @@ impl<K: Hash + Eq + Copy, C: LimitSource, O: ExcessObserver<K>> RateBuckets<K, C
     }
 }
 
+/// Per-IP bucket key for the facade: the canonical form
+/// `IpAddr::to_canonical` gives for an IPv4-mapped address, plus
+/// the local-use NAT64 prefix (`64:ff9b:1::/48`, RFC 8215),
+/// which embeds the same IPv4 client split around the zero "u"
+/// octet (RFC 6052): the first two octets in bits 48..64, the
+/// third in bits 72..80 and the fourth in bits 80..88. A client
+/// reaching the limiter through a local NAT64 translator and
+/// directly over IPv4 would otherwise hold two buckets and
+/// twice the budget by alternating spellings -- the split the
+/// mapped arm already closes here and
+/// `canonical_rate_limit_ip` closes in info-api's router. A
+/// non-zero "u" octet is not an embedded address and keeps its
+/// own bucket, as do other IPv6 clients.
+fn canonical_rate_limit_ip(ip: IpAddr) -> IpAddr {
+    let ip = canonical_rate_limit_ip(ip);
+    if let IpAddr::V6(v6) = ip {
+        let segments = v6.segments();
+        if segments[..3] == [0x64, 0xff9b, 1] && segments[4] >> 8 == 0 {
+            return IpAddr::V4(Ipv4Addr::new(
+                (segments[3] >> 8) as u8,
+                segments[3] as u8,
+                segments[4] as u8,
+                (segments[5] >> 8) as u8,
+            ));
+        }
+    }
+    ip
+}
+
 /// Compatibility facade with an Instant-based reset and a global byte budget.
 /// The additional global gate is specific to this Rust interface.
 #[derive(Debug)]
@@ -268,13 +297,13 @@ impl RateLimiter {
 
     pub fn ip_bytes(&self, ip: IpAddr) -> u64 {
         self.buckets
-            .usage(&ip.to_canonical())
+            .usage(&canonical_rate_limit_ip(ip))
             .map_or(0, |row| row.amount)
     }
 
     pub fn ip_rejected_bytes(&self, ip: IpAddr) -> u64 {
         self.ip_rejected_bytes
-            .get(&ip.to_canonical())
+            .get(&canonical_rate_limit_ip(ip))
             .copied()
             .unwrap_or(0)
     }
