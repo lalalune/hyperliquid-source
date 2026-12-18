@@ -1,0 +1,247 @@
+"""RE-010 #3920. MainOrHip3 JSON dispatcher with address-taken Error drop, node #115."""
+import io
+import json
+from pathlib import Path
+import re
+import runpy
+import struct
+import sys
+import tempfile
+
+ROOT = Path.cwd()
+HERE = Path(__file__).resolve().parent
+ITEMS = ROOT/'research/work-items'
+FLOW = runpy.run_path(str(HERE/'replay.py'))
+HIGH = FLOW['HIGH']
+build = FLOW['build']
+WINDOW_PREFIX = 'node115-dex-hip3-dispatch-'
+A = 0x2bc2ec0
+SITES = {
+    0x1d75420: [108],
+    0x1e21c30: [132],
+    0x1dee200: [256],
+    0x644cae0: [307],
+    0x1e0e260: [325],
+    0x644cb20: [369],
+    0x1e14ba0: [387],
+    0x64df508: [447, 585],
+    0x1d77b20: [526, 687],
+    0x2c96420: [543, 761, 804],
+    0x6422a60: [617],
+    0x6420058: [624],
+    0x64e0900: [635],
+    0x644f078: [699, 740],
+    0x64df520: [705, 731, 746],
+    0x644f3e8: [712, 725],
+    0x64df848: [718],
+    0x2c97880: [789],
+    0x63f0a50: [812],
+    0x64df4c0: [818],
+}
+
+
+def build_delta(records, bodies_sha, census_sha):
+    base = HERE.relative_to(ROOT).as_posix()
+    body, doc = base+'/bodies.bin', base+'/census.json'
+    windows = []
+    for i,r in enumerate(records):
+        a = r['start']
+        row = dict(id=WINDOW_PREFIX+format(a,'x'), component='dex-registry', target='node115',
+                   label='MainOrHip3 JSON dispatcher, by-reference error cleanup',
+                   evidence=doc, start=a, end=r['end'], target_body_sha256=r['target_body_sha256'],
+                   source=dict(path=body, encoding='binary', offset=r['source_offset'], length=r['end']-a,
+                               body_sha256=r['source_body_sha256']),
+                   source_kind='first-party clean-room rebuild',
+                   boundary_basis='Complete #115 FDE and rustc 1.95.0 ThinLTO MainOrHip3 JSON STT_FUNC',
+                   relocations=dict(path=doc, pointer=['records',i,'relocations']))
+        windows.append(row)
+    return dict(evidence_sha256={body:bodies_sha,doc:census_sha},windows=windows)
+
+
+def collect(tmp):
+    fields = HIGH['fields']
+    sys.path.insert(0,str(ITEMS/'RE-010-dex-cap-tree'))
+    from tree import ELFFile,bp,read,digest,require,unwind,eh_frame_records
+    raw = (ROOT/'artifacts/node/115/hl-node').read_bytes()
+    require(digest(raw)==HIGH['SHA'],'node #115')
+    print('node #115',HIGH['SHA'])
+    elf = ELFFile(io.BytesIO(raw))
+    frames = {r['start']:r for r in eh_frame_records(raw)[1]}
+    relative = {o:a for o,t,a in struct.iter_unpack('<QQq',elf.get_section_by_name('.rela.dyn').data()) if t==8}
+    defs,funcs = {},{}
+    for path in sorted((tmp/'release/deps').glob('alt_state_decode_bin-*.rcgu.o.rcgu.o')):
+        obj = ELFFile(io.BytesIO(path.read_bytes()))
+        for sym in obj.get_section_by_name('.symtab').iter_symbols():
+            if sym.name and isinstance(sym['st_shndx'],int):
+                defs[sym.name] = (obj,sym)
+                if sym['st_info']['type']=='STT_FUNC':
+                    funcs[sym.name] = (obj,obj.get_section(sym['st_shndx']))
+
+    def target(a):
+        return read(elf,a,frames[a]['end']-a,'.text')
+
+    def select(size):
+        name, = [n for n,(_,s) in funcs.items() if 'MainOrHip3' in n and 'StrRead' in n and s.data_size==size]
+        return name
+
+    def code_name(name):
+        return name.removeprefix('.text.unlikely.').removeprefix('.text.')
+
+    def compare(a,name,root=False):
+        obj,sec = funcs[name]
+        src,tgt = sec.data(),target(a)
+        sy = defs[name][1]
+        require(sy['st_value']==0 and sy['st_size']==len(src)==len(tgt),('extent',hex(a)))
+        rel = [r for r,_ in fields(obj,sec)]
+        cmp = bp.compare(src,tgt,rel)
+        require(cmp['relocation_qualified'],(hex(a),cmp['non_relocation_difference_offsets'][:8]))
+        if root:
+            for j in range(len(rel)):
+                require(not bp.compare(src,tgt,rel[:j]+rel[j+1:])['relocation_qualified'],'omitted field')
+            require(not bp.compare(src,HIGH['flipped'](tgt,0),rel)['relocation_qualified'],'entry')
+        eh = unwind(elf,frames[a],name,obj,sec)
+        print(hex(a),len(src),'raw',cmp['raw_equal_bytes'],'outside',cmp['non_relocation_bytes'],
+              'fields',len(rel),'CFI/LSDA pass')
+        return dict(start=a,end=frames[a]['end'],frame=frames[a],symbol=name,relocations=rel,
+                    source_body_sha256=digest(src),target_body_sha256=digest(tgt),comparison=cmp,unwind=eh)
+
+    got = {0x64df4c0:0x1680cab,0x64df520:0x1681da0,0x64df848:0x1681e40,0x64e0900:0x5c54bd0}
+    require(all(relative[k]==v for k,v in got.items()),'GOT')
+    for section,slot,kind,token in [('.rela.dyn',0x64df508,6,'memcpy'),('.rela.plt',0x64ee178,7,'_Unwind_Resume')]:
+        entry, = [r for r in elf.get_section_by_name(section).iter_relocations() if r['r_offset']==slot]
+        require(entry['r_info_type']==kind and entry['r_addend']==0 and
+                elf.get_section_by_name('.dynsym').get_symbol(entry['r_info_sym']).name==token,token)
+    plt = read(elf,0x63f0a50,6,'.plt')
+    require(plt[:2]==b'\xff\x25' and 0x63f0a56+struct.unpack_from('<i',plt,2)[0]==0x64ee178,'resume')
+    methods = {0x6420058:(24,0x5c4f180)}
+    calls,constants = {},{}
+
+    def bind(a,name):
+        key = code_name(name)
+        require(calls.setdefault(a,key)==key,('symbol reuse',hex(a)))
+
+    def constant(obj,item,row,d):
+        if d in constants:
+            require(constants[d]['symbol']==row['symbol'],('repeated data',hex(d)))
+            return
+        key = row['symbol']
+        start = row['symbol_offset']
+        if item is None:
+            obj,sym = defs[key]
+            item = obj.get_section(sym['st_shndx'])
+            start = sym['st_value']
+            size = sym['st_size']
+        else:
+            size = item.data_size
+        data = item.data()[start:start+size]
+        require(len(data)==size>0,('size',hex(d)))
+        links = list(fields(obj,item))
+        record = constants[d] = dict(symbol=key,bytes=data.hex(),references=[])
+        require(item.name.startswith('.data.rel.ro'),'data section')
+        require(data==read(elf,d,size,'.data.rel.ro'),('descriptor',hex(d),data.hex()))
+        require(len(links)=={0x644cae0:4,0x644cb20:6}.get(d,1),'pointer count')
+        for r,sec in links:
+            i = r['offset']
+            dest = relative[d+i]
+            require(r['kind']==1,'absolute')
+            if d in methods:
+                require((i,dest)==methods[d] and r['addend']==0,'method')
+                bind(dest,r['symbol'])
+                record['references'].append(hex(dest))
+            else:
+                pos = r['symbol_offset']+r['addend']
+                if sec is None:
+                    owner,sym = defs[r['symbol']]
+                    sec = owner.get_section(sym['st_shndx'])
+                    pos += sym['st_value']
+                length = struct.unpack_from('<Q',data,i+8)[0]
+                text = sec.data()[pos:pos+length]
+                require(length>0 and len(text)==length and text==read(elf,dest,length,'.rodata'),
+                        ('referent',hex(d),hex(dest),length))
+                record['references'].append([hex(dest),text.hex()])
+
+    records,body = [],b''
+    a,size,table = A,822,SITES
+    n = select(size)
+    require('Deserialize' in n,'role')
+    obj,sec = funcs[n]
+    rec = compare(a,n,True)
+    rec['source_offset'] = len(body)
+    records.append(rec)
+    body += sec.data()
+    placed = bytearray(sec.data())
+    sites = {i:v for v,offsets in table.items() for i in offsets}
+    for r,t in fields(obj,sec):
+        i,k,sym = r['offset'],r['kind'],r['symbol']
+        d = sites.pop(i)
+        require(placed[i:i+4]==bytes(4) and r['addend']==-4,'RELA')
+        struct.pack_into('<i',placed,i,d+r['addend']-a-i)
+        if k==2:
+            constant(obj,t,r,d)
+        elif k==4:
+            require(placed[i-1]==0xe8,'PLT32')
+            if d==0x63f0a50:
+                require(sym=='_Unwind_Resume','resume')
+            else:
+                bind(d,sym)
+        else:
+            require(k==9,'GOTPCREL')
+            if sym=='memcpy':
+                require(d==0x64df508,'memcpy')
+            else:
+                bind(got[d],sym)
+    require(not sites and placed==target(a),'placement')
+    for i in (369,387,789):
+        bad = HIGH['flipped'](target(a),i)
+        require(bp.compare(sec.data(),bad,rec['relocations'])['relocation_qualified'] and bad!=placed,'mutation')
+    require(calls[0x1e0e260]==select(6773) and calls[0x1e14ba0]==select(8281),'variant edges')
+    peer = target(0x449f8d0)
+    diff = bp.compare(body,peer,records[0]['relocations'])['non_relocation_difference_offsets']
+    require(diff==[781] and body[781]==0x8d and peer[781]==0x8b,'address versus load')
+    require('drop_in_place' in calls[0x2c97880] and 'Error' in calls[0x2c97880],'error cleanup')
+    helpers,gaps = {},{}
+    for d,key in sorted(calls.items()):
+        if key not in funcs:
+            print('external',hex(d),key)
+            gaps[hex(d)] = [key,None]
+            continue
+        o,s = funcs[key]
+        if s.data_size!=len(target(d)):
+            print('extent',hex(d),s.data_size,len(target(d)))
+            gaps[hex(d)] = [key,s.data_size]
+            continue
+        if d==0x1e14ba0:
+            delta = bp.compare(s.data(),target(d),[r for r,t in fields(o,s)])
+            require(len(delta['non_relocation_difference_offsets'])==576,'variant mismatch')
+            gaps[hex(d)] = [key,s.data_size,576]
+            continue
+        helpers[hex(d)] = compare(d,key)
+    require([bytes.fromhex(x[1]) for x in constants[0x644cb20]['references']]==
+            [b'limits',b'schema',b'state',b'hip3_backstop_liquidator_state',b'ss',b'df'],'Hip3 fields')
+    require(len(body)==822 and len(records)==1,'extent')
+    require((len(helpers),len(gaps),len(constants))==(8,5,6),'inventory')
+    print('helpers',len(helpers),'gaps',len(gaps),'constants',len(constants))
+    print('PASS placement, omitted-field and opcode controls, descriptor and call mutations, peer differs at +781')
+    doc = dict(target_sha256=HIGH['SHA'],records=records,sites=SITES,
+               constants=constants,helpers=helpers,gaps=gaps,got=got)
+    # ThinLTO adds path-dependent module IDs to private names. Canonicalize
+    # them only in the report, after all comparisons and symbol lookups.
+    ids = {}
+    def module(match):
+        return '.llvm.module'+str(ids.setdefault(match[0],len(ids)))
+    report = json.dumps(doc,sort_keys=True,separators=(',',':'))
+    return body,re.sub(r'\.llvm\.[0-9]+',module,report)+'\n'
+
+
+if __name__=='__main__':
+    with tempfile.TemporaryDirectory(dir=ROOT/'work') as tmp:
+        dest = Path(tmp)/'build'
+        build(dest)
+        body,text = collect(dest)
+        report = FLOW['collect'](dest)
+    if sys.argv[1:]==['--write']:
+        (HERE/'flow.json').write_text(report)
+        (HERE/'bodies.bin').write_bytes(body)
+        (HERE/'census.json').write_text(text)
+    elif report!=(HERE/'flow.json').read_text() or sys.argv[1:] or body!=(HERE/'bodies.bin').read_bytes() or text!=(HERE/'census.json').read_text():
+        raise SystemExit('usage: census.py [--write], or stale packet')
