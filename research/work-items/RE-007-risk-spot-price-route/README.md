@@ -97,3 +97,26 @@ The registered window is a same-extent comparison with 13 non-relocation
 register differences, not a match. Its label says "unmatched same-extent
 candidate", as the catalogue test requires for every row that is not
 relocation-qualified.
+
+## RE-007 #3916 · Offline replay at two checkout roots
+
+On b911b79cf6, rustc 1.95.0 reproduced the saved function bytes but
+a direct `records.json` comparison failed. Two offline builds per root
+isolated the report drift to compiler disambiguators at six PLT32 fields.
+The [object checks](spot_object_witness.py) require the exact E8 call encoding,
+-4 addend, symbol stem, unique function definition, helper code and
+outgoing relocation evidence before restoring a name ending in a copy.
+Repeated symbols must map one to one. The entire restored JSON must
+match the archived digest and file. [Replay log](replay.log) records
+both fresh report hashes and names plus corruption controls.
+
+The six differing fields refer to three concrete IndexMap functions.
+The hash helper at +99, +240 and +376 is 355 bytes. The 244-byte
+`get_index_of` helper at +115 and +256 differs in code from the 244-byte
+helper at +392. Swapping the latter pair fails verification even though
+their outgoing relocation lists agree. The original 13 differences outside
+relocations remain. No byte or qualification change.
+
+These helper fingerprints compare current source objects across roots.
+The original packet retained the caller and report, not the old helper
+objects. They do not establish target helper identity or add gate credit.

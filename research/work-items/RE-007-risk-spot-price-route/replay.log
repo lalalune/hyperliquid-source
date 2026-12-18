@@ -1,0 +1,99 @@
+Before repair, original verifier, tail after matching the saved body
+$ python3 -B research/work-items/RE-007-risk-spot-price-route/verify.py
+2c6f6a4c11fa4ca240fa2cc4d3b105f2cbff7e66d08747d78ef2fe66cd102d79 route.bin
+Traceback (most recent call last):
+  File "research/work-items/RE-007-risk-spot-price-route/verify.py", line 147, in <module>
+    main()
+  File "research/work-items/RE-007-risk-spot-price-route/verify.py", line 142, in main
+    assert (PACKET / filename).read_bytes() == payload
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError
+
+After repair, primary root
+$ python3 -B research/work-items/RE-007-risk-spot-price-route/verify.py
+RE-007 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 capstone 5.0.7
+
+running 4 tests
+test tests::fast_path_and_suppression ... ok
+test tests::only_first_bridge_and_no_recursion ... ok
+test tests::past_pair_end - should panic ... ok
+test tests::past_token_end - should panic ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 4 tests
+test tests::fast_path_and_suppression ... ok
+test tests::only_first_bridge_and_no_recursion ... ok
+test tests::past_pair_end - should panic ... ok
+test tests::past_token_end - should panic ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+Two builds identical, equal CFI rows 32
+{'bytes': 836, 'raw_equal_bytes': 754, 'relocation_bytes': 76, 'non_relocation_bytes': 760, 'equal_non_relocation_bytes': 747, 'raw_equal': False, 'relocation_qualified': False, 'raw_difference_offsets': [99, 100, 101, 115, 116, 117, 240, 241, 242, 256, 257, 258, 376, 377, 378, 392, 393, 394, 447, 451, 464, 476, 481, 568, 569, 570, 571, 607, 623, 624, 628, 629, 633, 642, 648, 676, 677, 678, 679, 732, 733, 734, 756, 757, 758, 759, 762, 763, 764, 765, 769, 770, 771, 772, 778, 779, 780, 781, 785, 786, 787, 788, 794, 795, 796, 797, 801, 802, 803, 804, 813, 814, 815, 816, 820, 821, 822, 823, 832, 833, 834, 835], 'non_relocation_difference_offsets': [447, 451, 464, 476, 481, 607, 623, 624, 628, 629, 633, 642, 648]}
+rejected entry
+rejected call destination
+rejected exit
+rejected shifted extent
+0x3bf638d mov r9, qword ptr [rdi + 0x38] target r8, qword ptr [rdi + 0x38]
+0x3bf6391 cmp rbx, r9 target rbx, r8
+0x3bf639e mov r8, qword ptr [rdi + 0x30] target r9, qword ptr [rdi + 0x30]
+0x3bf63a9 mov r10, qword ptr [r8 + rax + 0x58] target r10, qword ptr [r9 + rax + 0x58]
+0x3bf63ae mov r11, qword ptr [r8 + rax + 0x60] target r11, qword ptr [r9 + rax + 0x60]
+0x3bf642d cmp rax, r9 target rax, r8
+0x3bf643d mov r9, qword ptr [r8 + rax + 0x58] target r8, qword ptr [r9 + rax + 0x58]
+0x3bf6442 mov r8, qword ptr [r8 + rax + 0x60] target r9, qword ptr [r9 + rax + 0x60]
+0x3bf6447 shl r8, 3 target r9, 3
+0x3bf6450 cmp r8, r10 target r9, r10
+0x3bf6455 mov rax, qword ptr [r9 + r10] target rax, qword ptr [r8 + r10]
+same mnemonic and length 217 instructions
+Fresh report SHA-256 36e4d41dcf733f9b2a49a90d85581676278aebfa55e1605b4aeefc533a4002ab
+PLT32 99 .text._ZN8indexmap3map25IndexMap$LT$K$C$V$C$S$GT$4hash17hdb9fcfcff43ea163E body 3885f83d44bcb85a1e2f42c0e2d791ca3c776420c76e25eda9858f18e6fb7425 edges 402e5ff36611639dc7b1934fa3b2fde3528e060662d176f197e76cd97c3ae8fc
+PLT32 115 .text._ZN8indexmap3map4core25IndexMapCore$LT$K$C$V$GT$12get_index_of17h71bb3373227b5e00E body 9b513b53586a48abd7850782e3686c1c3d9cff170dc4e47387a7cc28362c7ae6 edges d9a39ffb6a1b20538bd7e22ec4aff1684102c70208699aee8e3ade7ee5f03fa0
+PLT32 240 .text._ZN8indexmap3map25IndexMap$LT$K$C$V$C$S$GT$4hash17hdb9fcfcff43ea163E body 3885f83d44bcb85a1e2f42c0e2d791ca3c776420c76e25eda9858f18e6fb7425 edges 402e5ff36611639dc7b1934fa3b2fde3528e060662d176f197e76cd97c3ae8fc
+PLT32 256 .text._ZN8indexmap3map4core25IndexMapCore$LT$K$C$V$GT$12get_index_of17h71bb3373227b5e00E body 9b513b53586a48abd7850782e3686c1c3d9cff170dc4e47387a7cc28362c7ae6 edges d9a39ffb6a1b20538bd7e22ec4aff1684102c70208699aee8e3ade7ee5f03fa0
+PLT32 376 .text._ZN8indexmap3map25IndexMap$LT$K$C$V$C$S$GT$4hash17hdb9fcfcff43ea163E body 3885f83d44bcb85a1e2f42c0e2d791ca3c776420c76e25eda9858f18e6fb7425 edges 402e5ff36611639dc7b1934fa3b2fde3528e060662d176f197e76cd97c3ae8fc
+PLT32 392 .text._ZN8indexmap3map4core25IndexMapCore$LT$K$C$V$GT$12get_index_of17h5b0b54599e81fcc2E body feb74ae230711d0b173ee1a353f53ae101f4a5bcccad31e93ba5a83340c6d6c8 edges d9a39ffb6a1b20538bd7e22ec4aff1684102c70208699aee8e3ade7ee5f03fa0
+rejected helper body drift
+rejected helper edge drift
+rejected false match
+rejected split helper alias
+2c6f6a4c11fa4ca240fa2cc4d3b105f2cbff7e66d08747d78ef2fe66cd102d79 route.bin
+9ccafe715e5414421f4cbfe3ad980d67a12942941df0d9f3efa924d26000c13f records.json
+
+After repair, second root /tmp/replay17, fresh labels and final checks
+$ python3 -B research/work-items/RE-007-risk-spot-price-route/verify.py
+Fresh report SHA-256 42ca6c18a8e34976f1ac05e45fa8ef929310d1c8a00e16b3f2b388f15190d33a
+PLT32 99 .text._ZN8indexmap3map25IndexMap$LT$K$C$V$C$S$GT$4hash17h4ba84f5ba6e64f1fE body 3885f83d44bcb85a1e2f42c0e2d791ca3c776420c76e25eda9858f18e6fb7425 edges 402e5ff36611639dc7b1934fa3b2fde3528e060662d176f197e76cd97c3ae8fc
+PLT32 115 .text._ZN8indexmap3map4core25IndexMapCore$LT$K$C$V$GT$12get_index_of17h0c65368744380141E body 9b513b53586a48abd7850782e3686c1c3d9cff170dc4e47387a7cc28362c7ae6 edges d9a39ffb6a1b20538bd7e22ec4aff1684102c70208699aee8e3ade7ee5f03fa0
+PLT32 240 .text._ZN8indexmap3map25IndexMap$LT$K$C$V$C$S$GT$4hash17h4ba84f5ba6e64f1fE body 3885f83d44bcb85a1e2f42c0e2d791ca3c776420c76e25eda9858f18e6fb7425 edges 402e5ff36611639dc7b1934fa3b2fde3528e060662d176f197e76cd97c3ae8fc
+PLT32 256 .text._ZN8indexmap3map4core25IndexMapCore$LT$K$C$V$GT$12get_index_of17h0c65368744380141E body 9b513b53586a48abd7850782e3686c1c3d9cff170dc4e47387a7cc28362c7ae6 edges d9a39ffb6a1b20538bd7e22ec4aff1684102c70208699aee8e3ade7ee5f03fa0
+PLT32 376 .text._ZN8indexmap3map25IndexMap$LT$K$C$V$C$S$GT$4hash17h4ba84f5ba6e64f1fE body 3885f83d44bcb85a1e2f42c0e2d791ca3c776420c76e25eda9858f18e6fb7425 edges 402e5ff36611639dc7b1934fa3b2fde3528e060662d176f197e76cd97c3ae8fc
+PLT32 392 .text._ZN8indexmap3map4core25IndexMapCore$LT$K$C$V$GT$12get_index_of17h663f60ff482d667bE body feb74ae230711d0b173ee1a353f53ae101f4a5bcccad31e93ba5a83340c6d6c8 edges d9a39ffb6a1b20538bd7e22ec4aff1684102c70208699aee8e3ade7ee5f03fa0
+rejected helper body drift
+rejected helper edge drift
+rejected false match
+rejected split helper alias
+2c6f6a4c11fa4ca240fa2cc4d3b105f2cbff7e66d08747d78ef2fe66cd102d79 route.bin
+9ccafe715e5414421f4cbfe3ad980d67a12942941df0d9f3efa924d26000c13f records.json
+
+In-memory controls on the independent Rust objects and fresh report
+price positive exact archived report
+price rejected helper at +99 body one bit
+price rejected helper at +99 outgoing RELA addend
+price rejected helper at +115 body one bit
+price rejected helper at +115 outgoing RELA addend
+price rejected helper at +392 body one bit
+price rejected helper at +392 outgoing RELA addend
+price rejected substituted equal-length 244 B body +392 for +115
+price rejected caller E8 opcode
+price rejected caller RELA addend
+price rejected caller RELA symbol reassignment
+price rejected changed #115 destination
+price rejected changed #115 window hash
+price rejected missing CFI row
+price rejected two helper labels collide
+price rejected mangled name stem
+price rejected malformed suffix
+price PASS

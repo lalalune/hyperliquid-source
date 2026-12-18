@@ -21,6 +21,31 @@ DEST = [0x3c6d7b0, 0x64e95e8, 0x39094e0, 0x4715d00, 0x64df4a0, 0x3905a40,
         0x3d0f040, 0x3d02c90, 0x63f0a50, 0x64df4c0, 0x64df4c0]
 
 
+sys.path.insert(0, str(PACKET.parent / 'RE-007-risk-spot-price-route'))
+from spot_object_witness import witnesses, verify_report
+
+# Original records.json and the compiler definitions observed at two roots.
+REPORT_SHA = '2947d57577567f4890ab0a6443dd53ba7870b9b8a4bbcaf7e92ff9c086c32638'
+HELPERS = {
+    83: ('17h6832b622b77def02E',
+          'd2aaba45607a512bc963c034dbd9424f147f4bfca73dd72615c6a627f27fc04c',
+          '7e55223afcd3b534531e72e8dab20ab495ed36deb72e4283776713ae5f465be5'),
+    393: ('.llvm.1151075785844400930',
+           '1d5e5073f6a546902c911d76211cc03a4596671c586b1a8046e01dabac360d10',
+           '5ac60f2090167cec11e3bf4c3becb8a223a505d664b76fe4598a2d61c37ad822'),
+    478: ('17h7d8397e08ea88efbE',
+           'e8ebd827d1f36d7cfa5e5220610aa6370284d1589989363f48ac40166362d449',
+           'ec88d86d2782736b2738265f665ab6e6c7b588b2731c06632623563805083628'),
+    679: ('.llvm.1151075785844400930',
+           'e6c50781bf32b426316924d7843e2161b764af55894e8cd17b7af0b18970d676',
+           '5ac60f2090167cec11e3bf4c3becb8a223a505d664b76fe4598a2d61c37ad822'),
+    919: ('.llvm.1151075785844400930',
+           'fb892d4edbf15627876b5c80dcd096e18fec507fa92a19d07e0f784a33deb701',
+           'd3c491e5668e504c3407e08fe61fac93a436c43e261a39bfa1db5d50c74c1614'),
+}
+HELPERS[999] = HELPERS[393]
+
+
 def sha(data):
     return hashlib.sha256(data).hexdigest()
 
@@ -29,8 +54,9 @@ def build():
     with tempfile.TemporaryDirectory(dir='work') as tmp:
         sp.run(['bash', PACKET / 'build.sh', tmp], check=True)
         found = []
-        for obj in Path(tmp).glob('main.main.*.rcgu.o'):
-            elf = ELFFile(io.BytesIO(obj.read_bytes()))
+        objects = {obj: ELFFile(io.BytesIO(obj.read_bytes()))
+                   for obj in Path(tmp).glob('main.main.*.rcgu.o')}
+        for obj, elf in objects.items():
             for sym in elf.get_section_by_name('.symtab').iter_symbols():
                 if sym['st_info']['type'] != 'STT_FUNC' or '5prune17h' not in sym.name:
                     continue
@@ -47,7 +73,7 @@ def build():
                 key = f' pc={0:016x}..{sec.data_size:016x}\n'
                 assert cfi.count(key) == 1
                 source_rows = cfi.split(key)[1].split('\n\n')[0].splitlines()
-                found.append((sec.data(), fields, source_rows))
+                found.append((sec.data(), fields, source_rows, witnesses(objects.values(), elf, sec, HELPERS)))
         result, = found
         return result
 
@@ -106,7 +132,7 @@ def main():
     print('RE-007', SHA, 'capstone', capstone.__version__, flush=True)
     built = build()
     assert built == build()
-    body, fields, source_rows = built
+    body, fields, source_rows, helpers = built
     assert len(rows) == len(source_rows) == 17
     assert rows[8].split()[1] == 'rsp+336' and source_rows[8].split()[1] == 'rsp+416'
     report = ('\n'.join(line.rstrip() for line in source_rows)+'\n').encode()
@@ -131,6 +157,7 @@ def main():
     result = dict(start=START, end=END, target_sha256=SHA, target_body_sha256=sha(target),
                   source_body_sha256=sha(body), source_length=len(body), target_cfi=rows,
                   target_calls=list(map(hex, DEST)), source_rela=fields, mode='extent-mismatch')
+    result = verify_report(result, helpers, HELPERS, REPORT_SHA)
     for name, payload in [('prune.bin',body),('records.json',(json.dumps(result,indent=2)+'\n').encode())]:
         if sys.argv[1:] == ['--write']:
             (PACKET / name).write_bytes(payload)
