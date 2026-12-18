@@ -10,6 +10,10 @@ def collect(node, root):
     doc, body = check(node, root)
     require(doc['text_sha256'] == trees.SCHEDULE and body == (HERE/'body.bin').read_bytes()
             and json.loads(json.dumps(doc)) == json.loads((HERE/'records.json').read_text()), 'schedule replay')
+    return insertions(node, root, doc)
+
+
+def insertions(node, root, doc):
     path = root/'release/pending_prune'
     img = m.Image(path)
     bindings = {r['target_va']: r['source_va'] for r in doc['references']}
@@ -43,7 +47,7 @@ def collect(node, root):
     for key in totals:
         totals[key] += sum(q[key] for q in existing.values())
     require(len(existing) + len(seen) == 39 and totals['bytes'] == 25147, 'union scope')
-    return dict(target_sha256=trees.SHA, text_sha256=trees.SCHEDULE, union=totals, rows=records), bytes(raw)
+    return dict(target_sha256=trees.SHA, text_sha256=doc['text_sha256'], union=totals, rows=records), bytes(raw)
 
 
 def main():

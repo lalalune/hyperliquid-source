@@ -107,7 +107,18 @@ def controls(body, base, fields, side):
     return len(bad)
 
 
-def analyse(node, path):
+def local_writer(img, symbols, sym, kind, add, y):
+    require(kind == 4 and sym["st_info"]["type"] == "STT_SECTION"
+            and img.elf.get_section(sym["st_shndx"]).name == ".text"
+            and sym["st_value"] + add + 4 == y, "local writer relocation")
+    writer, = [f for f in symbols.iter_symbols() if f["st_value"] == y
+               and f["st_info"]["type"] == "STT_FUNC" and f["st_shndx"] == sym["st_shndx"]]
+    require(NAMES[0x45927a0] in writer.name and writer.name.endswith("5write")
+            and writer["st_size"] == 471, "local writer")
+    return writer
+
+
+def analyse(node, path, *, exact_unwind=False):
     records, _, text = family.analyse(node, path)
     img = Image(path)
     symbols = img.elf.get_section_by_name(".symtab")
@@ -135,7 +146,13 @@ def analyse(node, path):
             kind, add = rel["r_info_type"], rel["r_addend"]
             row = dict(offset=o, width=4, type=kind, addend=add, symbol=sym.name,
                        target_offset=t, source_offset=o, target_va=x, source_va=y)
-            if x in NAMES:
+            if x == 0x45927a0 and sym["st_info"]["type"] == "STT_SECTION":
+                # ThinLTO can emit the write call against .text + an addend.
+                require((target, t, o, op) == (0x4717440, 117, 117, "call"), "writer site")
+                writer = local_writer(img, symbols, sym, kind, add, y)
+                row.update(section_va=sym["st_value"], local=writer.name)
+                bind(x, y, writer["st_size"])
+            elif x in NAMES:
                 require(kind == 4 and add == -4 and NAMES[x] in sym.name, "direct call")
                 if x == PLT:
                     primary.resume(node, x)
@@ -180,9 +197,13 @@ def analyse(node, path):
                   rejected=controls(a, START, fields, "target") +
                   controls(b, source[START], fields, "source"))
     t, p = result["target_fde"], result["source_fde"]
-    require(bytes.fromhex(t["fde_hex"])[21:] + bytes(4) == bytes.fromhex(p["fde_hex"])[21:],
-            "CFA program or trailing nops")
-    require(t["lsda_hex"] != p["lsda_hex"], "reassess exception table")
+    if exact_unwind:
+        require(t["fde_hex"][42:] == p["fde_hex"][42:] and t["lsda_hex"] == p["lsda_hex"],
+                "exact CFA and LSDA")
+    else:
+        require(bytes.fromhex(t["fde_hex"])[21:] + bytes(4) == bytes.fromhex(p["fde_hex"])[21:],
+                "CFA program or trailing nops")
+        require(t["lsda_hex"] != p["lsda_hex"], "reassess exception table")
     result["retains"] = [
         dict(start=r["start"], linked=r["source_fde"]["start"], comparison=r["comparison"],
              loop=r["nested"]["start"], loop_comparison=r["nested"]["comparison"])
