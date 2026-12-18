@@ -307,5 +307,20 @@ class ScheduledCancelStudy(unittest.TestCase):
         self.assertIn('ctx_json_value\tprior-boundary\t', self.files['transfers.tsv'])
 
 
+class ExactEvidenceScopeTest(unittest.TestCase):
+    def test_evidence_scope_requires_exact_va_and_length(self):
+        class FakeInt(int):
+            def __add__(self, other):
+                return 0
+            __radd__ = __add__
+        start = 0x3c741e0
+        for va, length in [(float(start), 4), (True, 4), (FakeInt(start), 4),
+                           (start, 4.0), (start, True), (start, FakeInt(4))]:
+            with self.assertRaises(ValueError):
+                study.evidence_scope(va, length)
+        self.assertEqual(study.evidence_scope(start, 4), 'new')
+        self.assertEqual(study.evidence_scope(0, 4), 'prior-boundary')
+
+
 if __name__ == '__main__':
     unittest.main()
