@@ -1,0 +1,373 @@
+Linux x86-64 #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 pyelftools 0.33 capstone 5.0.7
+rustc 1.95.0 (59807616e 2026-04-14)
+Cargo.toml 1d038df3dad37dbb64ba86e81f812bdab6440cd003dbc23c0df1acc15048e9a8
+Cargo.lock 3042d4417635a234a2fbc0a730f554f283e9509b5bb149a7067e04c1d41dfe02
+l/src/book.rs 2b8839030e0e89ebc3ddf711424285e6d846a48c797d82ddc6446ee2b814bbfc
+16 paired post-ThinLTO CGUs equal
+children Perp 0x18cd4f0 0x18332e0 0x1831e30 0x18471a0 0x1abb2f0 0x184a810
+group Perp 0x18cd4f0 0x1b3c0d0 0x17f3ed0 0x19c5200 0x19879b0 0x1c1ae90 0x184e7e0 0x1aa5b70 slots 0x64e41b8 0x64e2960 0x64e3300 0x64e30b0 0x64e4aa0
+children Spot 0x1c2f940 0x1832b30 0x18324b0 0x18474b0 0x1a255a0 0x184a3e0
+group Spot 0x1c2f940 0x18c4df0 0x17c0230 0x1abd6f0 0x1bdfae0 0x1b63470 0x184eb80 0x1aa5b70 slots 0x64e28f0 0x64e4b40 0x64e3d40 0x64e48a0 0x64e4360
+children Spot 0x32b51b0 0x2fb9580 0x2fb8750 0x2fcde60 0x32c8460 0x2fd1040
+group Spot 0x32b51b0 0x31e6fe0 0x2f54900 0x32642d0 0x30c99e0 0x3190d40 0x2fd5850 0x30786b0 slots 0x64e28f0 0x64e4b40 0x64e3d40 0x64e48a0 0x64e4360
+children Perp 0x33bcfd0 0x2fb8dd0 0x2fb80d0 0x2fcdb50 0x3397bc0 0x2fd0c10
+group Perp 0x33bcfd0 0x3356f80 0x2f629c0 0x32c1970 0x304a010 0x3226a70 0x2fd54b0 0x30786b0 slots 0x64e41b8 0x64e2960 0x64e3300 0x64e30b0 0x64e4aa0
+children Spot 0x4925b20 0x480b510 0x480a060 0x481f370 0x4a0da80
+group Spot 0x4925b20 0x4af1510 0x47b9640 0x4b4e780 0x4b8b2c0 0x492fdf0 0x48264d0 0x48d3360 slots 0x64e28f0 0x64e4b40 0x64e3d40 0x64e48a0 0x64e4360
+children Perp 0x4bbe170 0x480ad60 0x480a6e0 0x481f680 0x48f8db0 0x4821da0
+group Perp 0x4bbe170 0x49cba40 0x4795890 0x4a73e70 0x4bbc9a0 0x4c12390 0x4826130 0x48d3360 slots 0x64e41b8 0x64e2960 0x64e3300 0x64e30b0 0x64e4aa0
+caller 0x196e3a0 0x196ea6d 0x1843d80 Spot schedule 0x1a255a0 time 0x269ee20 488d1551b1dbfdb904000000e9ffc413ff 0x459f78 0x17db330 ('call', '0x17ce890')
+unmatched parent 7049 2efc5fca746c77f60aa8eeb632d6f08278425103ed67c98d182009090bec615f 7037 845be9f376c0d52edb7009aa0d1983d3944929cb649534292e948fd4d85a179b 488d15000000004889e7b904000000488bb42490000000e800000000 4889e7488bb42490000000e87200d300
+caller 0x1991010 0x19916dd 0x1844220 Perp schedule 0x1abb2f0 time 0x269ee20 488d1551b1dbfdb904000000e9ffc413ff 0x459f78 0x17db330 ('call', '0x17ce890')
+unmatched parent 7049 2efc5fca746c77f60aa8eeb632d6f08278425103ed67c98d182009090bec615f 7037 a55570fec17c5c36a53093e40a96e0602a09fa57005e2b9f630a0ed4fe329554 488d15000000004889e7b904000000488bb42490000000e800000000 4889e7488bb42490000000e802d4d000
+caller 0x3382be0 0x33832ad 0x2fca7c0 Perp schedule 0x3397bc0 time 0x3d4f3c0 488d15b1ab70fcb904000000e98fd621ff 0x459f78 0x2f6ca60 ('call', '0x2f6fa30')
+unmatched parent 7049 2efc5fca746c77f60aa8eeb632d6f08278425103ed67c98d182009090bec615f 7037 a9e10b6c5fa0473087d328e274ae29d93725bd87b70491f54440dba0c8ecd07b 488d15000000004889e7b904000000488bb42490000000e800000000 4889e7488bb42490000000e8d2bd9c00
+caller 0x30a0690 0x30a0d5d 0x2fcac60 Spot schedule 0x32c8460 time 0x3d4f3c0 488d15b1ab70fcb904000000e98fd621ff 0x459f78 0x2f6ca60 ('call', '0x2f6fa30')
+unmatched parent 7049 2efc5fca746c77f60aa8eeb632d6f08278425103ed67c98d182009090bec615f 7037 0ff48fd29f68e1fa40c791e070b0dd387076898d873e6d08318f0b3bc8723467 488d15000000004889e7b904000000488bb42490000000e800000000 4889e7488bb42490000000e822e3ca00
+caller 0x4a356d0 0x4a35d9d 0x481bd00 Spot schedule 0x4a0da80 time 0x4e36ad0 488d15a13462fbb904000000e97f3c99ff 0x459f78 0x47ca760 ('call', '0x4799e70')
+unmatched parent 7049 2efc5fca746c77f60aa8eeb632d6f08278425103ed67c98d182009090bec615f 7037 e3f88f43e62b29672b5a87c0f9e34680be6e572a16f923f1f8f707575d33b795 488d15000000004889e7b904000000488bb42490000000e800000000 4889e7488bb42490000000e8f2094000
+caller 0x4b4cc00 0x4b4d2cd 0x481c1a0 Perp schedule 0x48f8db0 time 0x4e36ad0 488d15a13462fbb904000000e97f3c99ff 0x459f78 0x47ca760 ('call', '0x4799e70')
+unmatched parent 7049 2efc5fca746c77f60aa8eeb632d6f08278425103ed67c98d182009090bec615f 7037 e1232632d8568a945e0b8394255bf9397f72c10224bedabd6c82090a72667cd4 488d15000000004889e7b904000000488bb42490000000e800000000 4889e7488bb42490000000e8c2942e00
+candidate 0x1843d80 <<fam_a_decode::book::TwapState<_> as serde_core::de::Deserialize>::deserialize::__Visitor<fam_a_decode::book::SpotMarket> as serde_core::de::Visitor>::visit_seq::<serde_core::de::value::SeqDeserializer<core::iter::adapters::copied::Copied<core::slice::iter::Iter<u8>>, rmp_serde::decode::Error>>
+candidate 0x1844220 <<fam_a_decode::book::TwapState<_> as serde_core::de::Deserialize>::deserialize::__Visitor<fam_a_decode::book::PerpMarket> as serde_core::de::Visitor>::visit_seq::<serde_core::de::value::SeqDeserializer<core::iter::adapters::copied::Copied<core::slice::iter::Iter<u8>>, rmp_serde::decode::Error>>
+candidate 0x2fca7c0 <<fam_a_decode::book::TwapState<_> as serde_core::de::Deserialize>::deserialize::__Visitor<fam_a_decode::book::PerpMarket> as serde_core::de::Visitor>::visit_seq::<serde_core::de::value::SeqDeserializer<core::iter::adapters::copied::Copied<core::slice::iter::Iter<u8>>, rmp_serde::decode::Error>>
+candidate 0x2fcac60 <<fam_a_decode::book::TwapState<_> as serde_core::de::Deserialize>::deserialize::__Visitor<fam_a_decode::book::SpotMarket> as serde_core::de::Visitor>::visit_seq::<serde_core::de::value::SeqDeserializer<core::iter::adapters::copied::Copied<core::slice::iter::Iter<u8>>, rmp_serde::decode::Error>>
+candidate 0x481bd00 <<fam_a_decode::book::TwapState<_> as serde_core::de::Deserialize>::deserialize::__Visitor<fam_a_decode::book::SpotMarket> as serde_core::de::Visitor>::visit_seq::<serde_core::de::value::SeqDeserializer<core::iter::adapters::copied::Copied<core::slice::iter::Iter<u8>>, rmp_serde::decode::Error>>
+candidate 0x481c1a0 <<fam_a_decode::book::TwapState<_> as serde_core::de::Deserialize>::deserialize::__Visitor<fam_a_decode::book::PerpMarket> as serde_core::de::Visitor>::visit_seq::<serde_core::de::value::SeqDeserializer<core::iter::adapters::copied::Copied<core::slice::iter::Iter<u8>>, rmp_serde::decode::Error>>
+FDE 0x1843d80 0x1844220 _RINvXs0_NvXNvNtCscliRPJY0Ly9_12fam_a_decode4booksq_1__INtBb_9TwapStatepENtNtCs7EKppxVEOVw_10serde_core2de11Deserialize11deserializeINtB6_9___VisitorNtBb_10SpotMarketENtB1a_7Visitor9visit_seqINtNtB1a_5value15SeqDeserializerINtNtNtNtCsgEmfK2I1SDS_4core4iter8adapters6copied6CopiedINtNtNtB3H_5slice4iter4IterhEENtNtCsdadlZ5k372Q_9rmp_serde6decode5ErrorEEBd_
+  FDE 0xcd81d0 4c000000fc120300a8bbb600a004000000410e10420e18420e20420e28420e30410e38470e900283078c068d058e048f03860202cb0e38410e30420e28420e20420e18420e10410e08410e9002000000
+CIE 0xca6ed8 1400000000000000017a5200017810011b0c070890010000 no LSDA
+bind 0x28 0x641f060 .data.rel.ro..Lanon.0e3cbc40723d050a4bd9e161a3b5fe96.556
+record 0x28 0x641f060 00000000000000002000000000000000 0 0x458360 b'struct TwapState with 7 elements'
+RELA 0x28 2 -4 0x641f060
+bind 0x2f 0x641ce90 anon.0e3cbc40723d050a4bd9e161a3b5fe96.6.llvm.13279241559577063487
+record vtable 0x641ce90 0000000000000000100000000000000008000000000000000000000000000000 24 0x5c4f180 b'Expected::fmt'
+RELA 0x2f 2 -4 0x641ce90
+bind 0x39 0x17fbb40 _RNvYNtNtCsdadlZ5k372Q_9rmp_serde6decode5ErrorNtNtCs7EKppxVEOVw_10serde_core2de5Error14invalid_lengthCscliRPJY0Ly9_12fam_a_decode
+callee 0x17fbb40 93 93 b6a6f120bd240c28f7eb6012060c956a543ab7e0894f496666d89b9712a184ee bcaa4e476af211188184afe30a637062b384380c84974470a49a3bbbce07cb5b
+child diff [36, 37, 38, 39, 58, 59, 60, 61, 70, 71, 72, 73, 80, 81, 82] fields [36, 58, 70, 80] outside []
+RELA 0x39 4 -4 0x17fbb40
+bind 0x71 0x24a5980 _RINvXNvCscliRPJY0Ly9_12fam_a_decodes0_1__NtB5_4UserNtNtCs7EKppxVEOVw_10serde_core2de11Deserialize11deserializeINtNtBP_5value14U8DeserializerNtNtCsdadlZ5k372Q_9rmp_serde6decode5ErrorEEB5_
+callee 0x24a5980 114 114 005d93e8e0a7c7f4bb0c83eefa7cd6a32ddd9758d0e849aba53dd5f0a3924f13 776febf66246b0f0dc9a85587b0016509af10eb985d1efa1c8f7e12ebb130073
+child diff [35, 36, 37, 38, 57, 58, 59, 60, 79, 80, 81, 91, 92, 93, 94, 101, 102, 103, 104] fields [35, 57, 79, 91, 101] outside []
+RELA 0x71 4 -4 0x24a5980
+RELA 0x103 2 -4 0x641f060
+RELA 0x10a 2 -4 0x641ce90
+bind 0x146 0x2d2bd50 _RINvXNvNtCscliRPJY0Ly9_12fam_a_decode4booksp_1__INtB5_12TwapScheduleNtB5_10SpotMarketENtNtCs7EKppxVEOVw_10serde_core2de11Deserialize11deserializeINtNtB1o_5value14U8DeserializerNtNtCsdadlZ5k372Q_9rmp_serde6decode5ErrorEEB7_
+callee 0x2d2bd50 118 118 a7a43427df9a602866cb1acaeacb82830d1915c768b58d1a090153593a8ac023 ccf29529fe90904a5fef3035a9e7eaf75328b9356bb0cc692d3b70b2f5ff8377
+child diff [35, 36, 37, 38, 57, 58, 59, 60, 79, 80, 81, 91, 92, 93, 94, 101, 102, 103, 104] fields [35, 57, 79, 91, 101] outside []
+RELA 0x146 4 -4 0x2d2bd50
+RELA 0x21b 2 -4 0x641f060
+RELA 0x222 2 -4 0x641ce90
+bind 0x269 0x269f010 _RINvXNvCscliRPJY0Ly9_12fam_a_decodese_1__NtB5_4TimeNtNtCs7EKppxVEOVw_10serde_core2de11Deserialize11deserializeINtNtBP_5value14U8DeserializerNtNtCsdadlZ5k372Q_9rmp_serde6decode5ErrorEEB5_
+callee 0x269f010 114 114 005d93e8e0a7c7f4bb0c83eefa7cd6a32ddd9758d0e849aba53dd5f0a3924f13 35f54b960577c03e8174c0c2edc900b0c359d68ac9bddff8446384a6eb2e458d
+child diff [35, 36, 37, 38, 57, 58, 59, 60, 79, 80, 81, 91, 93, 94, 101, 102, 103, 104] fields [35, 57, 79, 91, 101] outside []
+RELA 0x269 4 -4 0x269f010
+RELA 0x2d0 2 -4 0x641f060
+RELA 0x2d7 2 -4 0x641ce90
+bind 0x325 0x269ddc0 _RINvXNvNtCscliRPJY0Ly9_12fam_a_decode8spot_qty1__NtB5_2SzNtNtCs7EKppxVEOVw_10serde_core2de11Deserialize11deserializeINtNtBV_5value14U8DeserializerNtNtCsdadlZ5k372Q_9rmp_serde6decode5ErrorEEB7_
+callee 0x269ddc0 114 114 005d93e8e0a7c7f4bb0c83eefa7cd6a32ddd9758d0e849aba53dd5f0a3924f13 a875e360fe97af048badec0ea950ab6a1f02a56c4cdcd4ea9b196d84d6e228f5
+child diff [35, 36, 37, 38, 57, 58, 59, 60, 79, 80, 81, 91, 92, 93, 94, 101, 102, 103, 104] fields [35, 57, 79, 91, 101] outside []
+RELA 0x325 4 -4 0x269ddc0
+RELA 0x361 2 -4 0x641f060
+RELA 0x368 2 -4 0x641ce90
+RELA 0x379 2 -4 0x641f060
+RELA 0x380 2 -4 0x641ce90
+bind 0x3ca 0x25de5e0 _RINvXNvCscliRPJY0Ly9_12fam_a_decodes4_1__NtB5_3NtlNtNtCs7EKppxVEOVw_10serde_core2de11Deserialize11deserializeINtNtBO_5value14U8DeserializerNtNtCsdadlZ5k372Q_9rmp_serde6decode5ErrorEEB5_
+callee 0x25de5e0 114 114 005d93e8e0a7c7f4bb0c83eefa7cd6a32ddd9758d0e849aba53dd5f0a3924f13 0ffcb78b0446dd50e63988e4c52ab3ee3fa61f36a71b7fc49c72b4f140d2dadf
+child diff [35, 36, 37, 38, 57, 58, 59, 60, 79, 80, 81, 91, 92, 93, 94, 101, 102, 103, 104] fields [35, 57, 79, 91, 101] outside []
+RELA 0x3ca 4 -4 0x25de5e0
+bind 0x3eb 0x2340900 _RINvXsQ_NtNtCs7EKppxVEOVw_10serde_core2de5valueINtB6_15SeqDeserializerINtNtNtNtCsgEmfK2I1SDS_4core4iter8adapters6copied6CopiedINtNtNtB1f_5slice4iter4IterhEENtNtCsdadlZ5k372Q_9rmp_serde6decode5ErrorENtB8_9SeqAccess17next_element_seedINtNtB1f_6marker11PhantomDatayEECscliRPJY0Ly9_12fam_a_decode
+callee 0x2340900 97 97 59663d24ba386761b66a8a429fb19a745636dc524e4c851ef90114653d1f608a 6d4b4bcdef3fa74aae81d25f390bf1c5dbd8e7df25d8e24380360f00b7c277fb
+child diff [87, 88, 89, 90, 93, 94, 95, 96] fields [87, 93] outside []
+RELA 0x3eb 4 -4 0x2340900
+bind 0x47e 0x642e2b8 anon.6166789dfab221fc860a456506d18b25.6.llvm.5561646190225282181
+record loc1096 0x642e2b8 000000000000000040000000000000004804000011000000 0 0x4366e1 b'/home/ubuntu/hl/code_Mainnet/z_vendor/serde_core/src/de/value.rs'
+RELA 0x47e 2 -4 0x642e2b8
+bind 0x484 0x64df520 _RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow
+GOT 0x64df520 0x1681da0 node115-std-1681da0
+RELA 0x484 9 -4 0x64df520
+RELA 0x48b 2 -4 0x641f060
+RELA 0x492 2 -4 0x641ce90
+object dbeb10819c8e17a91d4b690f5b2bdb9d402cc8f60314cc54b4418eae1d56a754 diff [40, 41, 42, 43, 47, 48, 49, 50, 57, 58, 59, 60, 113, 114, 115, 259, 260, 261, 262, 266, 267, 268, 269, 326, 327, 328, 329, 539, 540, 541, 542, 546, 547, 548, 549, 617, 618, 619, 720, 721, 722, 723, 727, 728, 729, 730, 805, 806, 807, 865, 866, 867, 868, 872, 873, 874, 875, 889, 890, 891, 892, 896, 897, 898, 899, 970, 971, 972, 1003, 1004, 1005, 1150, 1151, 1152, 1153, 1156, 1157, 1158, 1159, 1163, 1164, 1165, 1166, 1170, 1171, 1172, 1173] placed 39c054e97e4b7ef0fe41126cd43c325e5d7c99e02f18491f3274b8a3080bc61a diff []
+FDE 0x1844220 0x18446c0 _RINvXs0_NvXNvNtCscliRPJY0Ly9_12fam_a_decode4booksq_1__INtBb_9TwapStatepENtNtCs7EKppxVEOVw_10serde_core2de11Deserialize11deserializeINtB6_9___VisitorNtBb_10PerpMarketENtB1a_7Visitor9visit_seqINtNtB1a_5value15SeqDeserializerINtNtNtNtCsgEmfK2I1SDS_4core4iter8adapters6copied6CopiedINtNtNtB3H_5slice4iter4IterhEENtNtCsdadlZ5k372Q_9rmp_serde6decode5ErrorEEBd_
+  FDE 0xcd8220 4c0000004c130300f8bfb600a004000000410e10420e18420e20420e28420e30410e38470e900283078c068d058e048f03860202cb0e38410e30420e28420e20420e18420e10410e08410e9002000000
+CIE 0xca6ed8 1400000000000000017a5200017810011b0c070890010000 no LSDA
+bind 0x28 0x641f060 .data.rel.ro..Lanon.0e3cbc40723d050a4bd9e161a3b5fe96.556
+record 0x28 0x641f060 00000000000000002000000000000000 0 0x458360 b'struct TwapState with 7 elements'
+RELA 0x28 2 -4 0x641f060
+bind 0x2f 0x641ce90 anon.0e3cbc40723d050a4bd9e161a3b5fe96.6.llvm.13279241559577063487
+record vtable 0x641ce90 0000000000000000100000000000000008000000000000000000000000000000 24 0x5c4f180 b'Expected::fmt'
+RELA 0x2f 2 -4 0x641ce90
+bind 0x39 0x17fbb40 _RNvYNtNtCsdadlZ5k372Q_9rmp_serde6decode5ErrorNtNtCs7EKppxVEOVw_10serde_core2de5Error14invalid_lengthCscliRPJY0Ly9_12fam_a_decode
+callee 0x17fbb40 93 93 b6a6f120bd240c28f7eb6012060c956a543ab7e0894f496666d89b9712a184ee bcaa4e476af211188184afe30a637062b384380c84974470a49a3bbbce07cb5b
+child diff [36, 37, 38, 39, 58, 59, 60, 61, 70, 71, 72, 73, 80, 81, 82] fields [36, 58, 70, 80] outside []
+RELA 0x39 4 -4 0x17fbb40
+bind 0x71 0x24a5980 _RINvXNvCscliRPJY0Ly9_12fam_a_decodes0_1__NtB5_4UserNtNtCs7EKppxVEOVw_10serde_core2de11Deserialize11deserializeINtNtBP_5value14U8DeserializerNtNtCsdadlZ5k372Q_9rmp_serde6decode5ErrorEEB5_
+callee 0x24a5980 114 114 005d93e8e0a7c7f4bb0c83eefa7cd6a32ddd9758d0e849aba53dd5f0a3924f13 776febf66246b0f0dc9a85587b0016509af10eb985d1efa1c8f7e12ebb130073
+child diff [35, 36, 37, 38, 57, 58, 59, 60, 79, 80, 81, 91, 92, 93, 94, 101, 102, 103, 104] fields [35, 57, 79, 91, 101] outside []
+RELA 0x71 4 -4 0x24a5980
+RELA 0x103 2 -4 0x641f060
+RELA 0x10a 2 -4 0x641ce90
+bind 0x146 0x2d2bcd0 _RINvXNvNtCscliRPJY0Ly9_12fam_a_decode4booksp_1__INtB5_12TwapScheduleNtB5_10PerpMarketENtNtCs7EKppxVEOVw_10serde_core2de11Deserialize11deserializeINtNtB1o_5value14U8DeserializerNtNtCsdadlZ5k372Q_9rmp_serde6decode5ErrorEEB7_
+callee 0x2d2bcd0 118 118 a7a43427df9a602866cb1acaeacb82830d1915c768b58d1a090153593a8ac023 27b7085eea24ba09e4652a831cf56d4c2306c1797caa9ad44a70bafa5a748ce4
+child diff [35, 36, 37, 38, 57, 58, 59, 60, 79, 80, 81, 91, 92, 93, 94, 101, 102, 103, 104] fields [35, 57, 79, 91, 101] outside []
+RELA 0x146 4 -4 0x2d2bcd0
+RELA 0x21b 2 -4 0x641f060
+RELA 0x222 2 -4 0x641ce90
+bind 0x269 0x269f010 _RINvXNvCscliRPJY0Ly9_12fam_a_decodese_1__NtB5_4TimeNtNtCs7EKppxVEOVw_10serde_core2de11Deserialize11deserializeINtNtBP_5value14U8DeserializerNtNtCsdadlZ5k372Q_9rmp_serde6decode5ErrorEEB5_
+callee 0x269f010 114 114 005d93e8e0a7c7f4bb0c83eefa7cd6a32ddd9758d0e849aba53dd5f0a3924f13 35f54b960577c03e8174c0c2edc900b0c359d68ac9bddff8446384a6eb2e458d
+child diff [35, 36, 37, 38, 57, 58, 59, 60, 79, 80, 81, 91, 93, 94, 101, 102, 103, 104] fields [35, 57, 79, 91, 101] outside []
+RELA 0x269 4 -4 0x269f010
+RELA 0x2d0 2 -4 0x641f060
+RELA 0x2d7 2 -4 0x641ce90
+bind 0x325 0x269dd40 _RINvXNvCscliRPJY0Ly9_12fam_a_decodes3_1__NtB5_2SzNtNtCs7EKppxVEOVw_10serde_core2de11Deserialize11deserializeINtNtBN_5value14U8DeserializerNtNtCsdadlZ5k372Q_9rmp_serde6decode5ErrorEEB5_
+callee 0x269dd40 114 114 005d93e8e0a7c7f4bb0c83eefa7cd6a32ddd9758d0e849aba53dd5f0a3924f13 8179b844e1abf1975551494444cf6cd7a9acca29d1f6abd173479dd6518e25cf
+child diff [35, 36, 37, 38, 57, 58, 59, 60, 79, 80, 81, 91, 92, 93, 94, 101, 102, 103, 104] fields [35, 57, 79, 91, 101] outside []
+RELA 0x325 4 -4 0x269dd40
+RELA 0x361 2 -4 0x641f060
+RELA 0x368 2 -4 0x641ce90
+RELA 0x379 2 -4 0x641f060
+RELA 0x380 2 -4 0x641ce90
+bind 0x3ca 0x25dec70 _RINvXNvCscliRPJY0Ly9_12fam_a_decodes4_1__NtB5_3NtlNtNtCs7EKppxVEOVw_10serde_core2de11Deserialize11deserializeINtNtBO_5value14U8DeserializerNtNtCsdadlZ5k372Q_9rmp_serde6decode5ErrorEEB5_
+callee 0x25dec70 114 114 005d93e8e0a7c7f4bb0c83eefa7cd6a32ddd9758d0e849aba53dd5f0a3924f13 f771cdfa1ce8f22b353fe64949471a8a8f4128be6ee05f20130835d58cef626b
+child diff [35, 36, 37, 38, 57, 58, 59, 60, 79, 80, 81, 91, 92, 93, 94, 101, 102, 103, 104] fields [35, 57, 79, 91, 101] outside []
+RELA 0x3ca 4 -4 0x25dec70
+bind 0x3eb 0x2340900 _RINvXsQ_NtNtCs7EKppxVEOVw_10serde_core2de5valueINtB6_15SeqDeserializerINtNtNtNtCsgEmfK2I1SDS_4core4iter8adapters6copied6CopiedINtNtNtB1f_5slice4iter4IterhEENtNtCsdadlZ5k372Q_9rmp_serde6decode5ErrorENtB8_9SeqAccess17next_element_seedINtNtB1f_6marker11PhantomDatayEECscliRPJY0Ly9_12fam_a_decode
+callee 0x2340900 97 97 59663d24ba386761b66a8a429fb19a745636dc524e4c851ef90114653d1f608a 6d4b4bcdef3fa74aae81d25f390bf1c5dbd8e7df25d8e24380360f00b7c277fb
+child diff [87, 88, 89, 90, 93, 94, 95, 96] fields [87, 93] outside []
+RELA 0x3eb 4 -4 0x2340900
+bind 0x47e 0x642e2b8 anon.6166789dfab221fc860a456506d18b25.6.llvm.5561646190225282181
+record loc1096 0x642e2b8 000000000000000040000000000000004804000011000000 0 0x4366e1 b'/home/ubuntu/hl/code_Mainnet/z_vendor/serde_core/src/de/value.rs'
+RELA 0x47e 2 -4 0x642e2b8
+bind 0x484 0x64df520 _RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow
+GOT 0x64df520 0x1681da0 node115-std-1681da0
+RELA 0x484 9 -4 0x64df520
+RELA 0x48b 2 -4 0x641f060
+RELA 0x492 2 -4 0x641ce90
+object dbeb10819c8e17a91d4b690f5b2bdb9d402cc8f60314cc54b4418eae1d56a754 diff [40, 41, 42, 43, 47, 48, 49, 50, 57, 58, 59, 60, 113, 114, 115, 259, 260, 261, 262, 266, 267, 268, 269, 326, 327, 328, 329, 539, 540, 541, 542, 546, 547, 548, 549, 617, 618, 619, 720, 721, 722, 723, 727, 728, 729, 730, 805, 806, 807, 865, 866, 867, 868, 872, 873, 874, 875, 889, 890, 891, 892, 896, 897, 898, 899, 970, 971, 972, 1003, 1004, 1005, 1150, 1151, 1152, 1153, 1156, 1157, 1158, 1159, 1163, 1164, 1165, 1166, 1170, 1171, 1172, 1173] placed 68ce596d42ff7029e148628d287ee303f6a4232cb0a51329d769e541834ce88b diff []
+FDE 0x2fca7c0 0x2fcac60 _RINvXs0_NvXNvNtCscliRPJY0Ly9_12fam_a_decode4booksq_1__INtBb_9TwapStatepENtNtCs7EKppxVEOVw_10serde_core2de11Deserialize11deserializeINtB6_9___VisitorNtBb_10PerpMarketENtB1a_7Visitor9visit_seqINtNtB1a_5value15SeqDeserializerINtNtNtNtCsgEmfK2I1SDS_4core4iter8adapters6copied6CopiedINtNtNtB3H_5slice4iter4IterhEENtNtCsdadlZ5k372Q_9rmp_serde6decode5ErrorEEBd_
+  FDE 0xdad734 4c0000006068100084d02102a004000000410e10420e18420e20420e28420e30410e38470e900283078c068d058e048f03860202cb0e38410e30420e28420e20420e18420e10410e08410e9002000000
+CIE 0xca6ed8 1400000000000000017a5200017810011b0c070890010000 no LSDA
+bind 0x28 0x6464640 .data.rel.ro..Lanon.0e3cbc40723d050a4bd9e161a3b5fe96.556
+record 0x28 0x6464640 00000000000000002000000000000000 0 0x458360 b'struct TwapState with 7 elements'
+RELA 0x28 2 -4 0x6464640
+bind 0x2f 0x64624d0 anon.0e3cbc40723d050a4bd9e161a3b5fe96.6.llvm.13279241559577063487
+record vtable 0x64624d0 0000000000000000100000000000000008000000000000000000000000000000 24 0x5c4f180 b'Expected::fmt'
+RELA 0x2f 2 -4 0x64624d0
+bind 0x39 0x2f7fe90 _RNvYNtNtCsdadlZ5k372Q_9rmp_serde6decode5ErrorNtNtCs7EKppxVEOVw_10serde_core2de5Error14invalid_lengthCscliRPJY0Ly9_12fam_a_decode
+callee 0x2f7fe90 93 93 b6a6f120bd240c28f7eb6012060c956a543ab7e0894f496666d89b9712a184ee 46922d24e0c3f2334b84dc2202c2e7a9ccead79fa979c801022f38cbe12ed427
+child diff [36, 37, 38, 39, 58, 59, 60, 61, 70, 71, 72, 73, 80, 81, 82] fields [36, 58, 70, 80] outside []
+RELA 0x39 4 -4 0x2f7fe90
+bind 0x71 0x421a320 _RINvXNvCscliRPJY0Ly9_12fam_a_decodes0_1__NtB5_4UserNtNtCs7EKppxVEOVw_10serde_core2de11Deserialize11deserializeINtNtBP_5value14U8DeserializerNtNtCsdadlZ5k372Q_9rmp_serde6decode5ErrorEEB5_
+callee 0x421a320 114 114 005d93e8e0a7c7f4bb0c83eefa7cd6a32ddd9758d0e849aba53dd5f0a3924f13 ad6ed78a07bf68c7db458d228e17e6f655377fabe5fdb632e1e30814ed8b0f35
+child diff [35, 36, 37, 38, 57, 58, 59, 60, 79, 80, 81, 91, 92, 93, 94, 101, 102, 103, 104] fields [35, 57, 79, 91, 101] outside []
+RELA 0x71 4 -4 0x421a320
+RELA 0x103 2 -4 0x6464640
+RELA 0x10a 2 -4 0x64624d0
+bind 0x146 0x38ca800 _RINvXNvNtCscliRPJY0Ly9_12fam_a_decode4booksp_1__INtB5_12TwapScheduleNtB5_10PerpMarketENtNtCs7EKppxVEOVw_10serde_core2de11Deserialize11deserializeINtNtB1o_5value14U8DeserializerNtNtCsdadlZ5k372Q_9rmp_serde6decode5ErrorEEB7_
+callee 0x38ca800 118 118 a7a43427df9a602866cb1acaeacb82830d1915c768b58d1a090153593a8ac023 786d03d80249f3f08caa7e4c6409d0853ff9f7f79d1ebcc013ff121cb73acd17
+child diff [35, 36, 37, 38, 57, 58, 59, 60, 79, 80, 81, 91, 92, 93, 94, 101, 102, 103, 104] fields [35, 57, 79, 91, 101] outside []
+RELA 0x146 4 -4 0x38ca800
+RELA 0x21b 2 -4 0x6464640
+RELA 0x222 2 -4 0x64624d0
+bind 0x269 0x3d4f340 _RINvXNvCscliRPJY0Ly9_12fam_a_decodese_1__NtB5_4TimeNtNtCs7EKppxVEOVw_10serde_core2de11Deserialize11deserializeINtNtBP_5value14U8DeserializerNtNtCsdadlZ5k372Q_9rmp_serde6decode5ErrorEEB5_
+callee 0x3d4f340 114 114 005d93e8e0a7c7f4bb0c83eefa7cd6a32ddd9758d0e849aba53dd5f0a3924f13 fea8cbef18cf52d63003df8942b5df5afe06d8cac82bd443097c4721463d782e
+child diff [35, 36, 37, 38, 57, 58, 59, 60, 79, 80, 81, 91, 92, 93, 94, 101, 102, 103, 104] fields [35, 57, 79, 91, 101] outside []
+RELA 0x269 4 -4 0x3d4f340
+RELA 0x2d0 2 -4 0x6464640
+RELA 0x2d7 2 -4 0x64624d0
+bind 0x325 0x4216fd0 _RINvXNvCscliRPJY0Ly9_12fam_a_decodes3_1__NtB5_2SzNtNtCs7EKppxVEOVw_10serde_core2de11Deserialize11deserializeINtNtBN_5value14U8DeserializerNtNtCsdadlZ5k372Q_9rmp_serde6decode5ErrorEEB5_
+callee 0x4216fd0 114 114 005d93e8e0a7c7f4bb0c83eefa7cd6a32ddd9758d0e849aba53dd5f0a3924f13 0b00529ee7f4c33a9aa4c445a8eadcf7dc2d11e8c6a21a8833fdede1852c9ec2
+child diff [35, 36, 37, 38, 57, 58, 59, 60, 79, 80, 81, 91, 92, 93, 94, 101, 102, 103, 104] fields [35, 57, 79, 91, 101] outside []
+RELA 0x325 4 -4 0x4216fd0
+RELA 0x361 2 -4 0x6464640
+RELA 0x368 2 -4 0x64624d0
+RELA 0x379 2 -4 0x6464640
+RELA 0x380 2 -4 0x64624d0
+bind 0x3ca 0x46a6d00 _RINvXNvCscliRPJY0Ly9_12fam_a_decodes4_1__NtB5_3NtlNtNtCs7EKppxVEOVw_10serde_core2de11Deserialize11deserializeINtNtBO_5value14U8DeserializerNtNtCsdadlZ5k372Q_9rmp_serde6decode5ErrorEEB5_
+callee 0x46a6d00 114 114 005d93e8e0a7c7f4bb0c83eefa7cd6a32ddd9758d0e849aba53dd5f0a3924f13 53a1b08f2e1522e4138dab27d3fddc2e383a9a660386eeee17a37f7f0702eed7
+child diff [35, 36, 37, 38, 57, 58, 59, 60, 79, 80, 81, 82, 91, 92, 93, 94, 101, 102, 103, 104] fields [35, 57, 79, 91, 101] outside []
+RELA 0x3ca 4 -4 0x46a6d00
+bind 0x3eb 0x3b6f220 _RINvXsQ_NtNtCs7EKppxVEOVw_10serde_core2de5valueINtB6_15SeqDeserializerINtNtNtNtCsgEmfK2I1SDS_4core4iter8adapters6copied6CopiedINtNtNtB1f_5slice4iter4IterhEENtNtCsdadlZ5k372Q_9rmp_serde6decode5ErrorENtB8_9SeqAccess17next_element_seedINtNtB1f_6marker11PhantomDatayEECscliRPJY0Ly9_12fam_a_decode
+callee 0x3b6f220 97 97 59663d24ba386761b66a8a429fb19a745636dc524e4c851ef90114653d1f608a 30637267c4bcd0e080f31e61528264e597f38df4a979d75b014932fa69d76d97
+child diff [87, 88, 89, 90, 93, 94, 95, 96] fields [87, 93] outside []
+RELA 0x3eb 4 -4 0x3b6f220
+bind 0x47e 0x6473f88 anon.6166789dfab221fc860a456506d18b25.6.llvm.5561646190225282181
+record loc1096 0x6473f88 000000000000000040000000000000004804000011000000 0 0x4366e1 b'/home/ubuntu/hl/code_Mainnet/z_vendor/serde_core/src/de/value.rs'
+RELA 0x47e 2 -4 0x6473f88
+bind 0x484 0x64df520 _RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow
+GOT 0x64df520 0x1681da0 node115-std-1681da0
+RELA 0x484 9 -4 0x64df520
+RELA 0x48b 2 -4 0x6464640
+RELA 0x492 2 -4 0x64624d0
+object dbeb10819c8e17a91d4b690f5b2bdb9d402cc8f60314cc54b4418eae1d56a754 diff [40, 41, 42, 43, 47, 48, 49, 50, 57, 58, 59, 60, 113, 114, 115, 116, 259, 260, 261, 262, 266, 267, 268, 269, 326, 327, 328, 539, 540, 541, 542, 546, 547, 548, 549, 617, 618, 619, 720, 721, 722, 723, 727, 728, 729, 730, 805, 806, 807, 808, 865, 866, 867, 868, 872, 873, 874, 875, 889, 890, 891, 892, 896, 897, 898, 899, 970, 971, 972, 973, 1003, 1004, 1005, 1150, 1151, 1152, 1153, 1156, 1157, 1158, 1159, 1163, 1164, 1165, 1166, 1170, 1171, 1172, 1173] placed 008925786ec2b8d390068c1e1b60af246cc13ce37a42fa150297c4cb7a69b554 diff []
+FDE 0x2fcac60 0x2fcb100 _RINvXs0_NvXNvNtCscliRPJY0Ly9_12fam_a_decode4booksq_1__INtBb_9TwapStatepENtNtCs7EKppxVEOVw_10serde_core2de11Deserialize11deserializeINtB6_9___VisitorNtBb_10SpotMarketENtB1a_7Visitor9visit_seqINtNtB1a_5value15SeqDeserializerINtNtNtNtCsgEmfK2I1SDS_4core4iter8adapters6copied6CopiedINtNtNtB3H_5slice4iter4IterhEENtNtCsdadlZ5k372Q_9rmp_serde6decode5ErrorEEBd_
+  FDE 0xdad784 4c000000b0681000d4d42102a004000000410e10420e18420e20420e28420e30410e38470e900283078c068d058e048f03860202cb0e38410e30420e28420e20420e18420e10410e08410e9002000000
+CIE 0xca6ed8 1400000000000000017a5200017810011b0c070890010000 no LSDA
+bind 0x28 0x6464640 .data.rel.ro..Lanon.0e3cbc40723d050a4bd9e161a3b5fe96.556
+record 0x28 0x6464640 00000000000000002000000000000000 0 0x458360 b'struct TwapState with 7 elements'
+RELA 0x28 2 -4 0x6464640
+bind 0x2f 0x64624d0 anon.0e3cbc40723d050a4bd9e161a3b5fe96.6.llvm.13279241559577063487
+record vtable 0x64624d0 0000000000000000100000000000000008000000000000000000000000000000 24 0x5c4f180 b'Expected::fmt'
+RELA 0x2f 2 -4 0x64624d0
+bind 0x39 0x2f7fe90 _RNvYNtNtCsdadlZ5k372Q_9rmp_serde6decode5ErrorNtNtCs7EKppxVEOVw_10serde_core2de5Error14invalid_lengthCscliRPJY0Ly9_12fam_a_decode
+callee 0x2f7fe90 93 93 b6a6f120bd240c28f7eb6012060c956a543ab7e0894f496666d89b9712a184ee 46922d24e0c3f2334b84dc2202c2e7a9ccead79fa979c801022f38cbe12ed427
+child diff [36, 37, 38, 39, 58, 59, 60, 61, 70, 71, 72, 73, 80, 81, 82] fields [36, 58, 70, 80] outside []
+RELA 0x39 4 -4 0x2f7fe90
+bind 0x71 0x421a320 _RINvXNvCscliRPJY0Ly9_12fam_a_decodes0_1__NtB5_4UserNtNtCs7EKppxVEOVw_10serde_core2de11Deserialize11deserializeINtNtBP_5value14U8DeserializerNtNtCsdadlZ5k372Q_9rmp_serde6decode5ErrorEEB5_
+callee 0x421a320 114 114 005d93e8e0a7c7f4bb0c83eefa7cd6a32ddd9758d0e849aba53dd5f0a3924f13 ad6ed78a07bf68c7db458d228e17e6f655377fabe5fdb632e1e30814ed8b0f35
+child diff [35, 36, 37, 38, 57, 58, 59, 60, 79, 80, 81, 91, 92, 93, 94, 101, 102, 103, 104] fields [35, 57, 79, 91, 101] outside []
+RELA 0x71 4 -4 0x421a320
+RELA 0x103 2 -4 0x6464640
+RELA 0x10a 2 -4 0x64624d0
+bind 0x146 0x38ca880 _RINvXNvNtCscliRPJY0Ly9_12fam_a_decode4booksp_1__INtB5_12TwapScheduleNtB5_10SpotMarketENtNtCs7EKppxVEOVw_10serde_core2de11Deserialize11deserializeINtNtB1o_5value14U8DeserializerNtNtCsdadlZ5k372Q_9rmp_serde6decode5ErrorEEB7_
+callee 0x38ca880 118 118 a7a43427df9a602866cb1acaeacb82830d1915c768b58d1a090153593a8ac023 f2e63ab9e944feafc74da3942dead40f6bbb85104b46d71f0ff1f68dc739c765
+child diff [35, 36, 37, 38, 57, 58, 59, 60, 79, 80, 81, 91, 92, 93, 94, 101, 102, 103, 104] fields [35, 57, 79, 91, 101] outside []
+RELA 0x146 4 -4 0x38ca880
+RELA 0x21b 2 -4 0x6464640
+RELA 0x222 2 -4 0x64624d0
+bind 0x269 0x3d4f340 _RINvXNvCscliRPJY0Ly9_12fam_a_decodese_1__NtB5_4TimeNtNtCs7EKppxVEOVw_10serde_core2de11Deserialize11deserializeINtNtBP_5value14U8DeserializerNtNtCsdadlZ5k372Q_9rmp_serde6decode5ErrorEEB5_
+callee 0x3d4f340 114 114 005d93e8e0a7c7f4bb0c83eefa7cd6a32ddd9758d0e849aba53dd5f0a3924f13 fea8cbef18cf52d63003df8942b5df5afe06d8cac82bd443097c4721463d782e
+child diff [35, 36, 37, 38, 57, 58, 59, 60, 79, 80, 81, 91, 92, 93, 94, 101, 102, 103, 104] fields [35, 57, 79, 91, 101] outside []
+RELA 0x269 4 -4 0x3d4f340
+RELA 0x2d0 2 -4 0x6464640
+RELA 0x2d7 2 -4 0x64624d0
+bind 0x325 0x4216880 _RINvXNvNtCscliRPJY0Ly9_12fam_a_decode8spot_qty1__NtB5_2SzNtNtCs7EKppxVEOVw_10serde_core2de11Deserialize11deserializeINtNtBV_5value14U8DeserializerNtNtCsdadlZ5k372Q_9rmp_serde6decode5ErrorEEB7_
+callee 0x4216880 114 114 005d93e8e0a7c7f4bb0c83eefa7cd6a32ddd9758d0e849aba53dd5f0a3924f13 4b6038c9983b292dc23b7ce0a5e418cfd658a5e8450bfd175e989a2981fa2d57
+child diff [35, 36, 37, 38, 57, 58, 59, 60, 79, 80, 81, 91, 92, 93, 94, 101, 102, 103, 104] fields [35, 57, 79, 91, 101] outside []
+RELA 0x325 4 -4 0x4216880
+RELA 0x361 2 -4 0x6464640
+RELA 0x368 2 -4 0x64624d0
+RELA 0x379 2 -4 0x6464640
+RELA 0x380 2 -4 0x64624d0
+bind 0x3ca 0x46a6c80 _RINvXNvCscliRPJY0Ly9_12fam_a_decodes4_1__NtB5_3NtlNtNtCs7EKppxVEOVw_10serde_core2de11Deserialize11deserializeINtNtBO_5value14U8DeserializerNtNtCsdadlZ5k372Q_9rmp_serde6decode5ErrorEEB5_
+callee 0x46a6c80 114 114 005d93e8e0a7c7f4bb0c83eefa7cd6a32ddd9758d0e849aba53dd5f0a3924f13 c680971639f331743fd8f56f9c7bc0eff3b1142c123dac308a0fa03e2cf5ca34
+child diff [35, 36, 37, 38, 57, 58, 59, 60, 79, 80, 81, 82, 91, 92, 93, 94, 101, 102, 103, 104] fields [35, 57, 79, 91, 101] outside []
+RELA 0x3ca 4 -4 0x46a6c80
+bind 0x3eb 0x3b6f220 _RINvXsQ_NtNtCs7EKppxVEOVw_10serde_core2de5valueINtB6_15SeqDeserializerINtNtNtNtCsgEmfK2I1SDS_4core4iter8adapters6copied6CopiedINtNtNtB1f_5slice4iter4IterhEENtNtCsdadlZ5k372Q_9rmp_serde6decode5ErrorENtB8_9SeqAccess17next_element_seedINtNtB1f_6marker11PhantomDatayEECscliRPJY0Ly9_12fam_a_decode
+callee 0x3b6f220 97 97 59663d24ba386761b66a8a429fb19a745636dc524e4c851ef90114653d1f608a 30637267c4bcd0e080f31e61528264e597f38df4a979d75b014932fa69d76d97
+child diff [87, 88, 89, 90, 93, 94, 95, 96] fields [87, 93] outside []
+RELA 0x3eb 4 -4 0x3b6f220
+bind 0x47e 0x6473f88 anon.6166789dfab221fc860a456506d18b25.6.llvm.5561646190225282181
+record loc1096 0x6473f88 000000000000000040000000000000004804000011000000 0 0x4366e1 b'/home/ubuntu/hl/code_Mainnet/z_vendor/serde_core/src/de/value.rs'
+RELA 0x47e 2 -4 0x6473f88
+bind 0x484 0x64df520 _RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow
+GOT 0x64df520 0x1681da0 node115-std-1681da0
+RELA 0x484 9 -4 0x64df520
+RELA 0x48b 2 -4 0x6464640
+RELA 0x492 2 -4 0x64624d0
+object dbeb10819c8e17a91d4b690f5b2bdb9d402cc8f60314cc54b4418eae1d56a754 diff [40, 41, 42, 43, 47, 48, 49, 50, 57, 58, 59, 60, 113, 114, 115, 116, 259, 260, 261, 262, 266, 267, 268, 269, 326, 327, 328, 539, 540, 541, 542, 546, 547, 548, 549, 617, 618, 619, 720, 721, 722, 723, 727, 728, 729, 730, 805, 806, 807, 808, 865, 866, 867, 868, 872, 873, 874, 875, 889, 890, 891, 892, 896, 897, 898, 899, 970, 971, 972, 973, 1003, 1004, 1005, 1150, 1151, 1152, 1153, 1156, 1157, 1158, 1159, 1163, 1164, 1165, 1166, 1170, 1171, 1172, 1173] placed 22209d37df7baffe4add610db3b3bb6b80a66b2a817acfab1cadca698aca988c diff []
+FDE 0x481bd00 0x481c1a0 _RINvXs0_NvXNvNtCscliRPJY0Ly9_12fam_a_decode4booksq_1__INtBb_9TwapStatepENtNtCs7EKppxVEOVw_10serde_core2de11Deserialize11deserializeINtB6_9___VisitorNtBb_10SpotMarketENtB1a_7Visitor9visit_seqINtNtB1a_5value15SeqDeserializerINtNtNtNtCsgEmfK2I1SDS_4core4iter8adapters6copied6CopiedINtNtNtB3H_5slice4iter4IterhEENtNtCsdadlZ5k372Q_9rmp_serde6decode5ErrorEEBd_
+  FDE 0xf07a98 4c000000c40b260060429103a004000000410e10420e18420e20420e28420e30410e38470e900283078c068d058e048f03860202cb0e38410e30420e28420e20420e18420e10410e08410e9002000000
+CIE 0xca6ed8 1400000000000000017a5200017810011b0c070890010000 no LSDA
+bind 0x28 0x6499a68 .data.rel.ro..Lanon.0e3cbc40723d050a4bd9e161a3b5fe96.556
+record 0x28 0x6499a68 00000000000000002000000000000000 0 0x458360 b'struct TwapState with 7 elements'
+RELA 0x28 2 -4 0x6499a68
+bind 0x2f 0x64978f8 anon.0e3cbc40723d050a4bd9e161a3b5fe96.6.llvm.13279241559577063487
+record vtable 0x64978f8 0000000000000000100000000000000008000000000000000000000000000000 24 0x5c4f180 b'Expected::fmt'
+RELA 0x2f 2 -4 0x64978f8
+bind 0x39 0x47d2d20 _RNvYNtNtCsdadlZ5k372Q_9rmp_serde6decode5ErrorNtNtCs7EKppxVEOVw_10serde_core2de5Error14invalid_lengthCscliRPJY0Ly9_12fam_a_decode
+callee 0x47d2d20 93 93 b6a6f120bd240c28f7eb6012060c956a543ab7e0894f496666d89b9712a184ee f7afbef3ea4b068139193a7044dabae735982608e9168968e90e3fbca09fa4c4
+child diff [36, 37, 38, 39, 58, 59, 60, 70, 71, 72, 73, 80, 81, 82] fields [36, 58, 70, 80] outside []
+RELA 0x39 4 -4 0x47d2d20
+bind 0x71 0x537f800 _RINvXNvCscliRPJY0Ly9_12fam_a_decodes0_1__NtB5_4UserNtNtCs7EKppxVEOVw_10serde_core2de11Deserialize11deserializeINtNtBP_5value14U8DeserializerNtNtCsdadlZ5k372Q_9rmp_serde6decode5ErrorEEB5_
+callee 0x537f800 114 114 005d93e8e0a7c7f4bb0c83eefa7cd6a32ddd9758d0e849aba53dd5f0a3924f13 83f51ea74580d0c0334f7053dd4b9cc4eee68aae462013a7c08cd5fe00d26ebf
+child diff [35, 36, 37, 38, 57, 58, 59, 60, 79, 80, 81, 91, 92, 93, 94, 101, 102, 103, 104] fields [35, 57, 79, 91, 101] outside []
+RELA 0x71 4 -4 0x537f800
+RELA 0x103 2 -4 0x6499a68
+RELA 0x10a 2 -4 0x64978f8
+bind 0x146 0x5a0f470 _RINvXNvNtCscliRPJY0Ly9_12fam_a_decode4booksp_1__INtB5_12TwapScheduleNtB5_10SpotMarketENtNtCs7EKppxVEOVw_10serde_core2de11Deserialize11deserializeINtNtB1o_5value14U8DeserializerNtNtCsdadlZ5k372Q_9rmp_serde6decode5ErrorEEB7_
+callee 0x5a0f470 118 118 a7a43427df9a602866cb1acaeacb82830d1915c768b58d1a090153593a8ac023 9c21bc143ff43c2502e2532855e8e204a1fcce8d768a07ba0b3f3922419b5685
+child diff [35, 36, 37, 57, 58, 59, 79, 80, 81, 82, 91, 92, 93, 94, 101, 102, 103, 104] fields [35, 57, 79, 91, 101] outside []
+RELA 0x146 4 -4 0x5a0f470
+RELA 0x21b 2 -4 0x6499a68
+RELA 0x222 2 -4 0x64978f8
+bind 0x269 0x4e36a50 _RINvXNvCscliRPJY0Ly9_12fam_a_decodese_1__NtB5_4TimeNtNtCs7EKppxVEOVw_10serde_core2de11Deserialize11deserializeINtNtBP_5value14U8DeserializerNtNtCsdadlZ5k372Q_9rmp_serde6decode5ErrorEEB5_
+callee 0x4e36a50 114 114 005d93e8e0a7c7f4bb0c83eefa7cd6a32ddd9758d0e849aba53dd5f0a3924f13 31dab51e9008453bceb44c6a68daf43581557c07496f039cfd2eba8624103f33
+child diff [35, 36, 37, 38, 57, 58, 59, 60, 79, 80, 81, 91, 92, 93, 94, 101, 102, 103, 104] fields [35, 57, 79, 91, 101] outside []
+RELA 0x269 4 -4 0x4e36a50
+RELA 0x2d0 2 -4 0x6499a68
+RELA 0x2d7 2 -4 0x64978f8
+bind 0x325 0x57cdb70 _RINvXNvNtCscliRPJY0Ly9_12fam_a_decode8spot_qty1__NtB5_2SzNtNtCs7EKppxVEOVw_10serde_core2de11Deserialize11deserializeINtNtBV_5value14U8DeserializerNtNtCsdadlZ5k372Q_9rmp_serde6decode5ErrorEEB7_
+callee 0x57cdb70 114 114 005d93e8e0a7c7f4bb0c83eefa7cd6a32ddd9758d0e849aba53dd5f0a3924f13 0d871c951a7d11a9ef190a05db1cebcec7de2eb0561c308f4544aaf4d4e1abac
+child diff [35, 36, 37, 57, 58, 59, 79, 80, 81, 82, 91, 92, 93, 94, 101, 102, 103, 104] fields [35, 57, 79, 91, 101] outside []
+RELA 0x325 4 -4 0x57cdb70
+RELA 0x361 2 -4 0x6499a68
+RELA 0x368 2 -4 0x64978f8
+RELA 0x379 2 -4 0x6499a68
+RELA 0x380 2 -4 0x64978f8
+bind 0x3ca 0x50bed80 _RINvXNvCscliRPJY0Ly9_12fam_a_decodes4_1__NtB5_3NtlNtNtCs7EKppxVEOVw_10serde_core2de11Deserialize11deserializeINtNtBO_5value14U8DeserializerNtNtCsdadlZ5k372Q_9rmp_serde6decode5ErrorEEB5_
+callee 0x50bed80 114 114 005d93e8e0a7c7f4bb0c83eefa7cd6a32ddd9758d0e849aba53dd5f0a3924f13 b2f23613fe1f03e5ea827a5a90fe751fcd1aae39a352cb439ee7169aa2974b11
+child diff [35, 36, 37, 38, 57, 58, 59, 60, 79, 80, 81, 91, 92, 93, 94, 101, 102, 103, 104] fields [35, 57, 79, 91, 101] outside []
+RELA 0x3ca 4 -4 0x50bed80
+bind 0x3eb 0x4e15df0 _RINvXsQ_NtNtCs7EKppxVEOVw_10serde_core2de5valueINtB6_15SeqDeserializerINtNtNtNtCsgEmfK2I1SDS_4core4iter8adapters6copied6CopiedINtNtNtB1f_5slice4iter4IterhEENtNtCsdadlZ5k372Q_9rmp_serde6decode5ErrorENtB8_9SeqAccess17next_element_seedINtNtB1f_6marker11PhantomDatayEECscliRPJY0Ly9_12fam_a_decode
+callee 0x4e15df0 97 97 59663d24ba386761b66a8a429fb19a745636dc524e4c851ef90114653d1f608a 37a5ee3caea6bb573221d171347427ff9454f46fb678ed269023bfecbc6a245d
+child diff [87, 88, 89, 90, 93, 94, 95, 96] fields [87, 93] outside []
+RELA 0x3eb 4 -4 0x4e15df0
+bind 0x47e 0x649cef8 anon.6166789dfab221fc860a456506d18b25.6.llvm.5561646190225282181
+record loc1096 0x649cef8 000000000000000040000000000000004804000011000000 0 0x4366e1 b'/home/ubuntu/hl/code_Mainnet/z_vendor/serde_core/src/de/value.rs'
+RELA 0x47e 2 -4 0x649cef8
+bind 0x484 0x64df520 _RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow
+GOT 0x64df520 0x1681da0 node115-std-1681da0
+RELA 0x484 9 -4 0x64df520
+RELA 0x48b 2 -4 0x6499a68
+RELA 0x492 2 -4 0x64978f8
+object dbeb10819c8e17a91d4b690f5b2bdb9d402cc8f60314cc54b4418eae1d56a754 diff [40, 41, 42, 43, 47, 48, 49, 50, 57, 58, 59, 60, 113, 114, 115, 259, 260, 261, 262, 266, 267, 268, 269, 326, 327, 328, 329, 539, 540, 541, 542, 546, 547, 548, 549, 617, 618, 619, 720, 721, 722, 723, 727, 728, 729, 730, 805, 806, 807, 865, 866, 867, 868, 872, 873, 874, 875, 889, 890, 891, 892, 896, 897, 898, 899, 970, 971, 972, 1003, 1004, 1005, 1150, 1151, 1152, 1153, 1156, 1157, 1158, 1159, 1163, 1164, 1165, 1166, 1170, 1171, 1172, 1173] placed 54b0b01773d5980f4c762ad2617ae2cf0cde5d20174d4b9afaed114f33851cba diff []
+FDE 0x481c1a0 0x481c640 _RINvXs0_NvXNvNtCscliRPJY0Ly9_12fam_a_decode4booksq_1__INtBb_9TwapStatepENtNtCs7EKppxVEOVw_10serde_core2de11Deserialize11deserializeINtB6_9___VisitorNtBb_10PerpMarketENtB1a_7Visitor9visit_seqINtNtB1a_5value15SeqDeserializerINtNtNtNtCsgEmfK2I1SDS_4core4iter8adapters6copied6CopiedINtNtNtB3H_5slice4iter4IterhEENtNtCsdadlZ5k372Q_9rmp_serde6decode5ErrorEEBd_
+  FDE 0xf07ae8 4c000000140c2600b0469103a004000000410e10420e18420e20420e28420e30410e38470e900283078c068d058e048f03860202cb0e38410e30420e28420e20420e18420e10410e08410e9002000000
+CIE 0xca6ed8 1400000000000000017a5200017810011b0c070890010000 no LSDA
+bind 0x28 0x6499a68 .data.rel.ro..Lanon.0e3cbc40723d050a4bd9e161a3b5fe96.556
+record 0x28 0x6499a68 00000000000000002000000000000000 0 0x458360 b'struct TwapState with 7 elements'
+RELA 0x28 2 -4 0x6499a68
+bind 0x2f 0x64978f8 anon.0e3cbc40723d050a4bd9e161a3b5fe96.6.llvm.13279241559577063487
+record vtable 0x64978f8 0000000000000000100000000000000008000000000000000000000000000000 24 0x5c4f180 b'Expected::fmt'
+RELA 0x2f 2 -4 0x64978f8
+bind 0x39 0x47d2d20 _RNvYNtNtCsdadlZ5k372Q_9rmp_serde6decode5ErrorNtNtCs7EKppxVEOVw_10serde_core2de5Error14invalid_lengthCscliRPJY0Ly9_12fam_a_decode
+callee 0x47d2d20 93 93 b6a6f120bd240c28f7eb6012060c956a543ab7e0894f496666d89b9712a184ee f7afbef3ea4b068139193a7044dabae735982608e9168968e90e3fbca09fa4c4
+child diff [36, 37, 38, 39, 58, 59, 60, 70, 71, 72, 73, 80, 81, 82] fields [36, 58, 70, 80] outside []
+RELA 0x39 4 -4 0x47d2d20
+bind 0x71 0x537f800 _RINvXNvCscliRPJY0Ly9_12fam_a_decodes0_1__NtB5_4UserNtNtCs7EKppxVEOVw_10serde_core2de11Deserialize11deserializeINtNtBP_5value14U8DeserializerNtNtCsdadlZ5k372Q_9rmp_serde6decode5ErrorEEB5_
+callee 0x537f800 114 114 005d93e8e0a7c7f4bb0c83eefa7cd6a32ddd9758d0e849aba53dd5f0a3924f13 83f51ea74580d0c0334f7053dd4b9cc4eee68aae462013a7c08cd5fe00d26ebf
+child diff [35, 36, 37, 38, 57, 58, 59, 60, 79, 80, 81, 91, 92, 93, 94, 101, 102, 103, 104] fields [35, 57, 79, 91, 101] outside []
+RELA 0x71 4 -4 0x537f800
+RELA 0x103 2 -4 0x6499a68
+RELA 0x10a 2 -4 0x64978f8
+bind 0x146 0x5a0f4f0 _RINvXNvNtCscliRPJY0Ly9_12fam_a_decode4booksp_1__INtB5_12TwapScheduleNtB5_10PerpMarketENtNtCs7EKppxVEOVw_10serde_core2de11Deserialize11deserializeINtNtB1o_5value14U8DeserializerNtNtCsdadlZ5k372Q_9rmp_serde6decode5ErrorEEB7_
+callee 0x5a0f4f0 118 118 a7a43427df9a602866cb1acaeacb82830d1915c768b58d1a090153593a8ac023 7894fed83ea68aa4c2accf8d57268845fdf4fb3af4dd877b5151bc0d7880b9dc
+child diff [35, 36, 37, 57, 58, 59, 79, 80, 81, 82, 91, 92, 93, 94, 101, 102, 103, 104] fields [35, 57, 79, 91, 101] outside []
+RELA 0x146 4 -4 0x5a0f4f0
+RELA 0x21b 2 -4 0x6499a68
+RELA 0x222 2 -4 0x64978f8
+bind 0x269 0x4e36a50 _RINvXNvCscliRPJY0Ly9_12fam_a_decodese_1__NtB5_4TimeNtNtCs7EKppxVEOVw_10serde_core2de11Deserialize11deserializeINtNtBP_5value14U8DeserializerNtNtCsdadlZ5k372Q_9rmp_serde6decode5ErrorEEB5_
+callee 0x4e36a50 114 114 005d93e8e0a7c7f4bb0c83eefa7cd6a32ddd9758d0e849aba53dd5f0a3924f13 31dab51e9008453bceb44c6a68daf43581557c07496f039cfd2eba8624103f33
+child diff [35, 36, 37, 38, 57, 58, 59, 60, 79, 80, 81, 91, 92, 93, 94, 101, 102, 103, 104] fields [35, 57, 79, 91, 101] outside []
+RELA 0x269 4 -4 0x4e36a50
+RELA 0x2d0 2 -4 0x6499a68
+RELA 0x2d7 2 -4 0x64978f8
+bind 0x325 0x57cdbf0 _RINvXNvCscliRPJY0Ly9_12fam_a_decodes3_1__NtB5_2SzNtNtCs7EKppxVEOVw_10serde_core2de11Deserialize11deserializeINtNtBN_5value14U8DeserializerNtNtCsdadlZ5k372Q_9rmp_serde6decode5ErrorEEB5_
+callee 0x57cdbf0 114 114 005d93e8e0a7c7f4bb0c83eefa7cd6a32ddd9758d0e849aba53dd5f0a3924f13 bcfe636b1189df19016287c17488cb0e543abb0ad236252cf9c92891951b645f
+child diff [35, 36, 37, 57, 58, 59, 79, 80, 81, 82, 91, 92, 93, 94, 101, 102, 103, 104] fields [35, 57, 79, 91, 101] outside []
+RELA 0x325 4 -4 0x57cdbf0
+RELA 0x361 2 -4 0x6499a68
+RELA 0x368 2 -4 0x64978f8
+RELA 0x379 2 -4 0x6499a68
+RELA 0x380 2 -4 0x64978f8
+bind 0x3ca 0x50bee00 _RINvXNvCscliRPJY0Ly9_12fam_a_decodes4_1__NtB5_3NtlNtNtCs7EKppxVEOVw_10serde_core2de11Deserialize11deserializeINtNtBO_5value14U8DeserializerNtNtCsdadlZ5k372Q_9rmp_serde6decode5ErrorEEB5_
+callee 0x50bee00 114 114 005d93e8e0a7c7f4bb0c83eefa7cd6a32ddd9758d0e849aba53dd5f0a3924f13 b9a99e93aab22ac964aa7edad35e657573635e84b35a7ed5990043fad01f4726
+child diff [35, 36, 37, 38, 57, 58, 59, 60, 79, 80, 81, 91, 92, 93, 94, 101, 102, 103, 104] fields [35, 57, 79, 91, 101] outside []
+RELA 0x3ca 4 -4 0x50bee00
+bind 0x3eb 0x4e15df0 _RINvXsQ_NtNtCs7EKppxVEOVw_10serde_core2de5valueINtB6_15SeqDeserializerINtNtNtNtCsgEmfK2I1SDS_4core4iter8adapters6copied6CopiedINtNtNtB1f_5slice4iter4IterhEENtNtCsdadlZ5k372Q_9rmp_serde6decode5ErrorENtB8_9SeqAccess17next_element_seedINtNtB1f_6marker11PhantomDatayEECscliRPJY0Ly9_12fam_a_decode
+callee 0x4e15df0 97 97 59663d24ba386761b66a8a429fb19a745636dc524e4c851ef90114653d1f608a 37a5ee3caea6bb573221d171347427ff9454f46fb678ed269023bfecbc6a245d
+child diff [87, 88, 89, 90, 93, 94, 95, 96] fields [87, 93] outside []
+RELA 0x3eb 4 -4 0x4e15df0
+bind 0x47e 0x649cef8 anon.6166789dfab221fc860a456506d18b25.6.llvm.5561646190225282181
+record loc1096 0x649cef8 000000000000000040000000000000004804000011000000 0 0x4366e1 b'/home/ubuntu/hl/code_Mainnet/z_vendor/serde_core/src/de/value.rs'
+RELA 0x47e 2 -4 0x649cef8
+bind 0x484 0x64df520 _RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow
+GOT 0x64df520 0x1681da0 node115-std-1681da0
+RELA 0x484 9 -4 0x64df520
+RELA 0x48b 2 -4 0x6499a68
+RELA 0x492 2 -4 0x64978f8
+object dbeb10819c8e17a91d4b690f5b2bdb9d402cc8f60314cc54b4418eae1d56a754 diff [40, 41, 42, 43, 47, 48, 49, 50, 57, 58, 59, 60, 113, 114, 115, 259, 260, 261, 262, 266, 267, 268, 269, 326, 327, 328, 329, 539, 540, 541, 542, 546, 547, 548, 549, 617, 618, 619, 720, 721, 722, 723, 727, 728, 729, 730, 805, 806, 807, 865, 866, 867, 868, 872, 873, 874, 875, 889, 890, 891, 892, 896, 897, 898, 899, 970, 971, 972, 1003, 1004, 1005, 1150, 1151, 1152, 1153, 1156, 1157, 1158, 1159, 1163, 1164, 1165, 1166, 1170, 1171, 1172, 1173] placed 97fa1aa8cdccf525dda44204821ea8fbafc4ffca1203cca0d311f10a5e4bb0e8 diff []
+FDEs 6 raw, placed, fields [6578, 7104, 138]
