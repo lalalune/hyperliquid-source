@@ -679,3 +679,108 @@ cargo +1.95.0 test -j 4 --offline --locked --manifest-path src/node115-overflow-
 python3 -m pytest -q tests/test_risk_position_update115.py -k 'digest_is_checked or function_bounds or bounds_refuse or external_slots or location'
 (cd "$p" && sha256sum -c MANIFEST.sha256)
 ```
+
+## RE-007 #3916 · Retained overflow site after a rejected update
+
+Reference c23d55410e. Linux x86-64 node #115 SHA-256
+`a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`.
+This follows the 24 report edges above in a separate executable built
+from the independent Rust sources. Only that executable runs. The
+target supplies static branch, operand, layout and Location evidence.
+The expected traces come from risk_position_update115.spec_run and
+risk_position_family115.spec_test. path.py now optionally returns the
+ordered sites by inserting the transition reports at the caller's
+`next` event. Its original count check still reproduces path.log.
+
+### Ordering evidence
+
+At 0x469bbdb a gap overflow reports impl_ntl.rs line 70 before the
+0x469bab2 transition call in control flow. With a plain position at
+i64::MAX and delta 2, the size checks report at 0x448bf39 and then
+0x448bf90 via the saved overflow bit. At 0x448bfa5 the updated size
+is stored before the signed price test at 0x448bfa9. A negative price
+thus rejects the update after both reports. The preceding static
+comparison identifies the same recorder for all three calls. It
+receives kind zero, even though the file and line change.
+
+In the compiled model, summary value i64::MIN, margin 1, balance 0,
+price −1 and mark 0 yield verdict 2, with ordered site addresses
+0x64935f8, 0x648ba08, 0x648b9d8 by role. Price 0 instead gives
+verdict 0 and the same trace. A zero-delta update after a rejection
+preserves the last Site. The typed isolated case starting at zero
+size and maximum accumulator reports 0x648b9c0 on the fee addition
+before rejecting payment at a negative price. The next case's
+quotient conversion panic leaves that Site intact. These are model
+observations under a returning recorder, with no intervening reset
+or concurrent writer.
+
+### Controls and bounds
+
+retained.rs reads the recorder after each call and at completion.
+The four synthetic source lines 60, 64, 68, 72 map to the four
+file/line groups in events.py. A repeated identical Site cannot
+distinguish the two notional Location addresses. A separate kind 10
+record survives the kind zero updates, then reset clears both in the
+transition probe. Recompiling with both size reports sent to line
+68 preserves the outcome and all successful fields on the first
+three inputs. It changes the rejection trace from [68,64] to [68,68]
+and the subsequent retained line from 64 to 68.
+
+* 43,644 typed transitions include six ordered cases, named and grid
+  fixtures, and vectors from five consecutive seeds starting at
+  0x5eed115. After filtering for modes 0 and 1 and nonzero divisors,
+  29,826 succeed, 13,816 reject and two panic. Of the 3,700 reports,
+  1,289 use the size-change site. In 604 rejections the final Site
+  differs from its value before the call. The other control counts
+  in retained.log are counterfactual differences from the rule stream.
+* 15,913 composed cases include the previous 15,883 plus five boundary
+  inputs for each of two map representations and side words 0, 1 and
+  256. The same rule comparison checks the verdict, ordered reports
+  and retained line. The cross summary is supplied by the fixture.
+
+The probe compares typed successful results, excluding padding,
+the unused cross accumulator and the upper four bytes of the table
+word. Rejection compares the outcome and reports only. This supplies
+no byte credit, panic payload equivalence, zero-divisor behavior or
+concurrency claim. The adaptive insertion, both caller extents and
+identity gate remain open. Next compare the payment subtraction and
+size changes after +0x4a1 in 0x448bc30.
+
+```sh
+p=research/work-items/RE-007-risk-netting-side
+taskset -c 0-3 python3 -B "$p/retained.py" > work/netting-retained.log
+diff -u "$p/retained.log" work/netting-retained.log
+taskset -c 0-3 python3 -B "$p/path.py" > work/netting-path.log
+diff -u "$p/path.log" work/netting-path.log
+(cd "$p" && sha256sum -c MANIFEST.sha256)
+```
+
+### Price selection and rejection after the fee report
+
+price.py checks the actual instructions for the initial zero-size
+edge at +0x69 against the freshly verified events.py comparison's
+flat.log bytes. The object goes to +0x21d then +0x429 and tests
+whether SETG(delta) equals SETAE(cap, price) using XOR and CMOVE.
+The target goes to +0x8c7 and uses JG, JB and JBE. For positive
+delta and equal cap and price the register source differs. The
+object selects price while the target keeps cap. Both select the
+unsigned minimum for positive delta and maximum for negative delta.
+
+| ELF start | Object offset | Operation | Raw equal |
+| --- | --- | --- | ---: |
+| 0x448c062 | +0x445 | reject high bit, multiply, choose division width, wide division | 54 / 63 |
+| 0x448c144 | +0x576 | narrow division and sign check | 13 / 14 |
+| 0x448c0c4 | +0x4a7 | payment price and product checks | 17 / 19 |
+
+These local diagnostics use no masks. The differences are branch
+distances and the saved price register R12 in #115 versus R15 in
+Rust. Both widths lead to the accumulator addition on a fitting
+quotient. On overflow the edges at +0x47b in #115 and +0x491 in
+Rust reach the fee report in events.log. Both continuations reload
+the price, write the accumulator and subtract the fee from cash.
+Without a second overflow, the target JNO at +0x5b3 goes to +0x494.
+The signed price rejection at +0x497 now tests the original price.
+That branch and product overflow at +0x4a1 both reach the tag 2
+store at +0x619. Twelve branch inversions fail validation. This
+check stops before the later payment subtraction. It does not
+establish full paths through the panic blocks or a second overflow.
