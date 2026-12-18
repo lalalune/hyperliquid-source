@@ -34,7 +34,7 @@ Full-scope acceptance reviewed on **2026-12-17**.
 
 Accepted full-scope gates: **70/92**.
 
-**377 active Rust implementation areas · 375 top-level Cargo manifests · 10334 #115 research work items.**
+**377 active Rust implementation areas · 375 top-level Cargo manifests · 10336 #115 research work items.**
 
 These inventory counts describe available work, not completed components.
 
@@ -48,16 +48,16 @@ These inventory counts describe available work, not completed components.
 | Components fully built | 23/23 | 100.00% |
 | Components with full behavioral validation | 23/23 | 100.00% |
 | Components with full code/data identity | 1/23 | 4.35% |
-| Target .text bytes compared | 64,392,856/83,719,936 | 76.91460% |
-| Target .text bytes raw-equal | 61,767,765/83,719,936 | 73.77904% |
-| Target .text bytes relocation-qualified | 64,248,380/83,719,936 | 76.74203% |
-| Whole-ELF bytes compared | 64,392,856/105,896,032 | 60.80762% |
-| Whole-ELF bytes raw-equal | 61,767,765/105,896,032 | 58.32869% |
+| Target .text bytes compared | 64,393,561/83,719,936 | 76.91544% |
+| Target .text bytes raw-equal | 61,768,390/83,719,936 | 73.77979% |
+| Target .text bytes relocation-qualified | 64,249,085/83,719,936 | 76.74287% |
+| Whole-ELF bytes compared | 64,393,561/105,896,032 | 60.80829% |
+| Whole-ELF bytes raw-equal | 61,768,390/105,896,032 | 58.32928% |
 | First-party .text bytes compared | 17,414,608/83,719,936 | 20.80103% |
-| Indexed unwind starts with a comparison window at the same address | 122,517/135,313 | 90.54341% |
+| Indexed unwind starts with a comparison window at the same address | 122,520/135,313 | 90.54562% |
 | Component work areas with registered Rust paths | 23/23 | 100.00% |
 | Active `src/` Rust areas registered in `components.json` | 376/377 | 99.73% |
-| Research work items with top-level `MANIFEST.sha256`/`manifest.sha256` | 10,207/10,334 | 98.77% |
+| Research work items with top-level `MANIFEST.sha256`/`manifest.sha256` | 10,209/10,336 | 98.77% |
 | Tracked research questions with reviewed evidence | 4/5 | 80.00% |
 
 Gate percentages require acceptance of the full component scope.
@@ -83,7 +83,7 @@ reconstruction. Published artifacts and bitcode alone do not prove a source buil
 | node115 | rust-core | 6,786,726/6,971,478 (97.35%) | 9,807/19,195 (51.09%) | 19,096/19,195 (99.48%) |
 | node115 | rust-std | 504,185/524,008 (96.22%) | 609/1,271 (47.92%) | 1,268/1,271 (99.76%) |
 | node115 | socket2 | 454/454 (100.00%) | 2/2 (100.00%) | 2/2 (100.00%) |
-| node115 | vendored-crates | 24,658,415/25,931,798 (95.09%) | 36,538/58,715 (62.23%) | 58,536/58,715 (99.70%) |
+| node115 | vendored-crates | 24,659,040/25,932,503 (95.09%) | 36,538/58,718 (62.23%) | 58,539/58,718 (99.70%) |
 | node115 | zstandard | 2,418/2,418 (100.00%) | 2/2 (100.00%) | 2/2 (100.00%) |
 
 ### Unmatched candidates with different extents
@@ -108,9 +108,9 @@ Both complete source and target extents are authenticated. These candidates have
 
 ## Full target coverage
 
-Compared .text: 64,392,856/83,719,936 bytes (76.91460%). Raw-equal positions: 61,767,765/83,719,936 (73.77904%). Whole ELF reproduced: no.
+Compared .text: 64,393,561/83,719,936 bytes (76.91544%). Raw-equal positions: 61,768,390/83,719,936 (73.77979%). Whole ELF reproduced: no.
 
-Of 135,313 node #115 unwind-index entries, 122,517 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 19 compared windows that start elsewhere; their 63,607 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
+Of 135,313 node #115 unwind-index entries, 122,520 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 19 compared windows that start elsewhere; their 63,607 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
 | Whole ELF bytes | .text bytes | Other executable bytes | Allocated data/metadata bytes | Zero-fill bytes |
 | ---: | ---: | ---: | ---: | ---: |
@@ -101115,6 +101115,9 @@ Of 135,313 node #115 unwind-index entries, 122,517 start at the address of a com
 | [<<alt_state_decode::votes::ValidatorL1VoteAction as serde_core::de::Deserialize>::deserialize::__Visitor as serde_core::de::Visitor>::visit_enum::<rmp_serde::decode::VariantAccess< (0x4694200)](../research/work-items/RE-008-alt-global-votes/census.json) | `0x4694200..0x469439b` | sysroot and published-crate rebuild | 359/411 (87.35%) |
 | [<<alt_state_decode::votes::ValidatorL1VoteAction as serde_core::de::Deserialize>::deserialize::__Visitor as serde_core::de::Visitor>::visit_enum::<rmp_serde::decode::VariantAccess< (0x50b9730)](../research/work-items/RE-008-alt-global-votes/census.json) | `0x50b9730..0x50b98cb` | sysroot and published-crate rebuild | 359/411 (87.35%) |
 | [<<alt_state_decode::votes::VoteGlobalAction as serde_core::de::Deserialize>::deserialize::__Visitor as serde_core::de::Visitor>::visit_enum::<rmp_serde::decode::VariantAccess<rmp_s (0x534f7a0)](../research/work-items/RE-008-alt-global-votes/census.json) | `0x534f7a0..0x5350b9a` | sysroot and published-crate rebuild | 4,433/5,114 (86.68%) |
+| [Independent Rust reconstruction of the shared JSON byte-string writer reached by evmRawTx](../research/work-items/RE-005-i3912-action-evm-json/comparison.json) | `0x25ce7e0..0x25ce8cb` | independent Rust rebuild of shared JSON writer | 208/235 (88.51%) |
+| [Independent Rust reconstruction of the shared JSON byte-string writer reached by evmRawTx](../research/work-items/RE-005-i3912-action-evm-json/comparison.json) | `0x467f1e0..0x467f2cb` | independent Rust rebuild of shared JSON writer (reused for an additional target copy of the same compiled body) | 207/235 (88.09%) |
+| [Independent Rust reconstruction of the shared JSON byte-string writer reached by evmRawTx](../research/work-items/RE-005-i3912-action-evm-json/comparison.json) | `0x50b45f0..0x50b46db` | independent Rust rebuild of shared JSON writer (reused for an additional target copy of the same compiled body) | 210/235 (89.36%) |
 | [l1/qtys 256-bit unsigned subtraction with borrow (0x2ccdd80)](../research/work-items/RE-001-node115-first-party-byte-census/census.json) | `0x2ccdd80..0x2ccddb1` | first-party clean-room rebuild | 49/49 (100.00%) |
 | [l1/qtys 256-bit unsigned subtraction with borrow (0x43be060)](../research/work-items/RE-001-node115-first-party-byte-census/census.json) | `0x43be060..0x43be091` | first-party clean-room rebuild | 49/49 (100.00%) |
 | [l1/qtys 256-bit unsigned subtraction with borrow (0x564c830)](../research/work-items/RE-001-node115-first-party-byte-census/census.json) | `0x564c830..0x564c861` | first-party clean-room rebuild | 49/49 (100.00%) |

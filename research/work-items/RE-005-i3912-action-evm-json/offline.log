@@ -1,0 +1,230 @@
+RE-005 #3912, node #115, Linux x86-64. Base 94bd1f6ec2c50003ccf8494d2e2864accd97ed45 plus this change
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+$ make doctor
+python3 tools/doctor.py
+{
+  "analysis_ready": true,
+  "exact_rebuild_ready": false,
+  "missing_rebuild_evidence": [
+    "Recovered Cargo manifests and dependency locks",
+    "Target Linux build flags and exact LLVM/fork provenance",
+    "Accepted reconstructed implementation and comparison harness"
+  ],
+  "required_tools": [
+    {
+      "name": "python",
+      "available": true,
+      "version": "Python 3.14.10",
+      "executable": "/usr/bin/python3"
+    },
+    {
+      "name": "git",
+      "available": true,
+      "version": "git version 2.56.1",
+      "executable": "/usr/bin/git"
+    },
+    {
+      "name": "gpg",
+      "available": true,
+      "version": "gpg (GnuPG) 2.4.9",
+      "executable": "/usr/bin/gpg"
+    },
+    {
+      "name": "rg",
+      "available": true,
+      "version": "ripgrep 16.0.0",
+      "executable": "/usr/bin/rg"
+    },
+    {
+      "name": "git-lfs",
+      "available": true,
+      "version": "git-lfs/3.8.1 (GitHub; linux amd64; go 1.27.3; git a662a6db)",
+      "executable": "~/.local/bin/git-lfs"
+    },
+    {
+      "name": "objdump",
+      "available": true,
+      "version": "GNU objdump (GNU Binutils) 2.47",
+      "executable": "/usr/bin/objdump"
+    },
+    {
+      "name": "readelf",
+      "available": true,
+      "version": "GNU readelf (GNU Binutils) 2.47",
+      "executable": "/usr/bin/readelf"
+    }
+  ],
+  "optional_tools": [
+    {
+      "name": "llvm-objdump",
+      "available": true,
+      "version": "LLVM (http://llvm.org/):",
+      "executable": "/usr/bin/llvm-objdump"
+    },
+    {
+      "name": "java",
+      "available": true,
+      "version": "openjdk version \"21.0.13.1\" 2026-11-17",
+      "executable": "/usr/bin/java"
+    },
+    {
+      "name": "rust-1.94.1",
+      "available": true,
+      "version": "rustc 1.94.1 (e408947bf 2026-03-25)",
+      "executable": "~/.local/bin/rustup"
+    },
+    {
+      "name": "rust-1.95.0",
+      "available": true,
+      "version": "rustc 1.95.0 (59807616e 2026-04-14)",
+      "executable": "~/.local/bin/rustup"
+    }
+  ],
+  "ghidra": {
+    "available": false,
+    "home": null,
+    "version": null,
+    "started": false
+  },
+  "captured_binaries_executed": false
+}
+$ make verify (before the new packet)
+python3 tools/artifacts.py verify
+SHA-256 OK: artifacts/keys/pub_key.asc
+SHA-256 OK: artifacts/node/115/hl-node
+SHA-256 OK: artifacts/node/115/hl-node.asc
+SHA-256 OK: artifacts/node/115/node_metadata.json
+SHA-256 OK: artifacts/visor/captured/hl-visor
+SHA-256 OK: artifacts/visor/captured/hl-visor.asc
+Valid signature: artifacts/node/115/hl-node
+Valid signature: artifacts/visor/captured/hl-visor
+Pinned upstream binary, signature and public key match.
+python3 tools/verify_imports.py
+Verified 39 imported files and all pinned source repositories.
+python3 tools/verify_packets.py
+Verified 11452 evidence-packet manifests and 86112 entries (2 grandfathered rows reference no committed file).
+$ p=research/work-items/RE-005-i3912-action-evm-json
+$ CARGO_TARGET_DIR=$PWD/work/aw16/next115/fixed-115/clean/target bash "$p/build.sh" work/aw16/next115/evm-text/probe
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+warning: unexpected `cfg` condition value: `bench`
+   --> src/node115-base/vendor/chrono-0.4.38/src/lib.rs:504:13
+    |
+504 | #![cfg_attr(feature = "bench", feature(test))] // lib stability features as per RFC #507
+    |             ^^^^^^^^^^^^^^^^^
+    |
+    = note: expected values for `feature` are: `__internal_bench`, `alloc`, `android-tzdata`, `arbitrary`, `clock`, `default`, `iana-time-zone`, `js-sys`, `libc`, `now`, `oldtime`, `pure-rust-locales`, `rkyv`, `rkyv-16`, `rkyv-32`, `rkyv-64`, `rkyv-validation`, `serde`, `std`, `unstable-locales`, `wasm-bindgen`, `wasmbind`, `winapi`, and `windows-targets`
+    = help: consider adding `bench` as a feature in `Cargo.toml`
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+    = note: `#[warn(unexpected_cfgs)]` on by default
+
+warning: `chrono` (lib) generated 1 warning
+warning: unexpected `cfg` condition value: `mipsel`
+  --> src/node115-risk-spot-keyed-refresh/vendor/tikv-jemallocator-0.6.0/src/lib.rs:48:5
+   |
+48 |     target_arch = "mipsel",
+   |     ^^^^^^^^^^^^^^--------
+   |                   |
+   |                   help: there is a expected value with a similar name: `"mips64"`
+   |
+   = note: expected values for `target_arch` are: `aarch64`, `amdgpu`, `arm`, `arm64ec`, `avr`, `bpf`, `csky`, `hexagon`, `loongarch32`, `loongarch64`, `m68k`, `mips`, `mips32r6`, `mips64`, `mips64r6`, `msp430`, `nvptx64`, `powerpc`, `powerpc64`, `riscv32`, `riscv64`, `s390x`, `sparc`, `sparc64`, `wasm32`, `wasm64`, `x86`, `x86_64`, and `xtensa`
+   = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+   = note: `#[warn(unexpected_cfgs)]` on by default
+
+warning: unexpected `cfg` condition value: `powerpc64le`
+  --> src/node115-risk-spot-keyed-refresh/vendor/tikv-jemallocator-0.6.0/src/lib.rs:57:5
+   |
+57 |     target_arch = "powerpc64le",
+   |     ^^^^^^^^^^^^^^-------------
+   |                   |
+   |                   help: there is a expected value with a similar name: `"powerpc64"`
+   |
+   = note: expected values for `target_arch` are: `aarch64`, `amdgpu`, `arm`, `arm64ec`, `avr`, `bpf`, `csky`, `hexagon`, `loongarch32`, `loongarch64`, `m68k`, `mips`, `mips32r6`, `mips64`, `mips64r6`, `msp430`, `nvptx64`, `powerpc`, `powerpc64`, `riscv32`, `riscv64`, `s390x`, `sparc`, `sparc64`, `wasm32`, `wasm64`, `x86`, `x86_64`, and `xtensa`
+   = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+warning: `tikv-jemallocator` (lib) generated 2 warnings
+    Finished `release` profile [optimized] target(s) in 0.02s
+
+running 1 test
+test lowercase_prefixed_preserves_leading_zeroes ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 1 test
+test lowercase_prefixed_preserves_leading_zeroes ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+$ python3 -B "$p/verify.py" --builds work/aw16/next115/evm-text/probe --write
+node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 fresh objects
+writer 3cce64a54a6e632ac8e347f14686fd082441817f95054fd39e2964210dc5006b control 3feec818acf185ca4e0f03ebc2a0901bb4a476d414e0ab066a3e1d27a8697672
+0x2bc95f0 0x29aaed0 0x25ce7e0 208 207 control 187 ['same-address', 'same-address', 'same-address', 'same-address', 'same-address', 'same-address', 'same-address']
+0x36aef70 0x44b0f90 0x467f1e0 207 207 control 187 ['displacement-only', 'displacement-only', 'same-address', 'displacement-only', 'displacement-only', 'same-address', 'same-address']
+0x4d81e00 0x4f08800 0x50b45f0 210 207 control 187 ['displacement-only', 'displacement-only', 'same-address', 'displacement-only', 'displacement-only', 'same-address', 'same-address']
+{'bytes': 705, 'raw_equal_bytes': 625, 'relocation_bytes': 84, 'non_relocation_bytes': 621, 'equal_non_relocation_bytes': 621, 'windows': 3, 'raw_equal_windows': 0, 'relocation_qualified_windows': 3}
+$ python3 -B "$p/verify.py" --builds work/aw16/next115/evm-text/probe
+node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 fresh objects
+writer 3cce64a54a6e632ac8e347f14686fd082441817f95054fd39e2964210dc5006b control 3feec818acf185ca4e0f03ebc2a0901bb4a476d414e0ab066a3e1d27a8697672
+0x2bc95f0 0x29aaed0 0x25ce7e0 208 207 control 187 ['same-address', 'same-address', 'same-address', 'same-address', 'same-address', 'same-address', 'same-address']
+0x36aef70 0x44b0f90 0x467f1e0 207 207 control 187 ['displacement-only', 'displacement-only', 'same-address', 'displacement-only', 'displacement-only', 'same-address', 'same-address']
+0x4d81e00 0x4f08800 0x50b45f0 210 207 control 187 ['displacement-only', 'displacement-only', 'same-address', 'displacement-only', 'displacement-only', 'same-address', 'same-address']
+{'bytes': 705, 'raw_equal_bytes': 625, 'relocation_bytes': 84, 'non_relocation_bytes': 621, 'equal_non_relocation_bytes': 621, 'windows': 3, 'raw_equal_windows': 0, 'relocation_qualified_windows': 3}
+$ make catalogue (two initial runs before adding registry pins)
+ValueError: Comparison evidence must be hash-pinned
+ValueError: Comparison evidence must be hash-pinned
+$ make catalogue
+python3 tools/catalogue.py
+Catalogue and progress tables regenerated.
+$ python3 tools/byte_window_overlaps.py
+$ make -j2 -k reproduce catalogue-check
+python3 tools/reproduce.py
+python3 tools/catalogue.py --check
+SHA-256 OK: artifacts/keys/pub_key.asc
+SHA-256 OK: artifacts/node/115/hl-node
+SHA-256 OK: artifacts/node/115/hl-node.asc
+SHA-256 OK: artifacts/node/115/node_metadata.json
+SHA-256 OK: artifacts/visor/captured/hl-visor
+SHA-256 OK: artifacts/visor/captured/hl-visor.asc
+Valid signature: artifacts/node/115/hl-node
+Valid signature: artifacts/visor/captured/hl-visor
+Pinned upstream binary, signature and public key match.
+Reproduced hl-node-115 inventory.
+Reproduced hl-visor inventory.
+Catalogue and progress tables match pinned inputs.
+$ python3 -B -m unittest -v tests/test_action_wire_evm_json_115.py tests/test_evm_json_bytes_writer_115.py tests/test_action_wire_compiler_windows_115.py tests/test_action_wire_enum_calls_115.py tests/test_action_wire_reuse_callee_audit_115.py
+test_bad_relocation_or_helper_name (tests.test_action_wire_evm_json_115.EvmJsonWriter.test_bad_relocation_or_helper_name) ... ok
+test_corrupt_fixed_byte_and_masked_destinations (tests.test_action_wire_evm_json_115.EvmJsonWriter.test_corrupt_fixed_byte_and_masked_destinations) ... ok
+test_full_replay (tests.test_action_wire_evm_json_115.EvmJsonWriter.test_full_replay) ... ok
+test_only_unplaced_shared_records (tests.test_action_wire_evm_json_115.EvmJsonWriter.test_only_unplaced_shared_records) ... ok
+test_tag_call_and_slice_corruption (tests.test_action_wire_evm_json_115.EvmJsonWriter.test_tag_call_and_slice_corruption) ... ok
+test_configuration_relocation_corruption_rejects (tests.test_evm_json_bytes_writer_115.EvmJsonBytesWriterTests.test_configuration_relocation_corruption_rejects) ... ok
+test_hex_digit_table_corruption_rejects (tests.test_evm_json_bytes_writer_115.EvmJsonBytesWriterTests.test_hex_digit_table_corruption_rejects) ... ok
+test_records_reproduce (tests.test_evm_json_bytes_writer_115.EvmJsonBytesWriterTests.test_records_reproduce) ... ok
+test_writer_quote_path_corruption_rejects (tests.test_evm_json_bytes_writer_115.EvmJsonBytesWriterTests.test_writer_quote_path_corruption_rejects) ... ok
+test_wrong_target_identity_rejects (tests.test_evm_json_bytes_writer_115.EvmJsonBytesWriterTests.test_wrong_target_identity_rejects) ... ok
+test_corruption_outside_fields (tests.test_action_wire_compiler_windows_115.CompilerWindows.test_corruption_outside_fields) ... ok
+test_reject_prediction_as_compiler_bytes (tests.test_action_wire_compiler_windows_115.CompilerWindows.test_reject_prediction_as_compiler_bytes) ... ok
+test_reuse_failures_remain_excluded (tests.test_action_wire_compiler_windows_115.CompilerWindows.test_reuse_failures_remain_excluded) ... ok
+test_trial_is_compiler_output (tests.test_action_wire_compiler_windows_115.CompilerWindows.test_trial_is_compiler_output) ... ok
+test_unplaced_only (tests.test_action_wire_compiler_windows_115.CompilerWindows.test_unplaced_only) ... ok
+test_every_table_entry_and_variant_setup (tests.test_action_wire_enum_calls_115.EnumCalls.test_every_table_entry_and_variant_setup) ... ok
+test_historical_placement_and_each_shift (tests.test_action_wire_enum_calls_115.EnumCalls.test_historical_placement_and_each_shift) ... ok
+test_regenerate_and_compare (tests.test_action_wire_enum_calls_115.EnumCalls.test_regenerate_and_compare) ... ok
+test_unit_body_and_name_controls (tests.test_action_wire_enum_calls_115.EnumCalls.test_unit_body_and_name_controls) ... ok
+test_manifest (tests.test_action_wire_reuse_callee_audit_115.ReuseCalleeAudit.test_manifest) ... ok
+test_no_failing_copy_registered_from_re010_bodies (tests.test_action_wire_reuse_callee_audit_115.ReuseCalleeAudit.test_no_failing_copy_registered_from_re010_bodies) ... ok
+test_reuse_label_follows_compiled_function (tests.test_action_wire_reuse_callee_audit_115.ReuseCalleeAudit.test_reuse_label_follows_compiled_function) ... ok
+test_table_recomputes_from_target (tests.test_action_wire_reuse_callee_audit_115.ReuseCalleeAudit.test_table_recomputes_from_target) ... ok
+test_verdict_is_worst_site (tests.test_action_wire_reuse_callee_audit_115.ReuseCalleeAudit.test_verdict_is_worst_site) ... ok
+
+----------------------------------------------------------------------
+Ran 24 tests in 29.598s
+
+OK
