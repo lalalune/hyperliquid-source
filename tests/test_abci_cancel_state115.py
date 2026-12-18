@@ -93,6 +93,22 @@ class ScheduledCancelStudy(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'unsupported'):
             study.decode_transfer(0, b'\x90')
 
+    def test_decode_transfer_requires_exact_va_and_raw(self):
+        class FakeInt(int):
+            def __add__(self, other):
+                return 0
+            __radd__ = __add__
+        class FakeBytes(bytes):
+            pass
+        raw = b'\xe8\x00\x00\x00\x00'
+        for va, data in [(float(0x1000), raw), (True, raw),
+                         (FakeInt(0x1000), raw), (0x1000, bytearray(raw)),
+                         (0x1000, FakeBytes(raw)), (0x1000, list(raw))]:
+            with self.subTest(va=type(va).__name__, raw=type(data).__name__), \
+                    self.assertRaises(ValueError):
+                study.decode_transfer(va, data)
+        self.assertEqual(study.decode_transfer(0x1000, raw), 0x1005)
+
     def test_corrupt_instruction_rejected_even_with_digest_updated(self):
         label, va, hx = next(row for row in study.WINDOWS if row[0] == 'ctx_json_duplicate')
         offset, _ = study.mapped_offset(self.data, self.secs, va, len(bytes.fromhex(hx)))
