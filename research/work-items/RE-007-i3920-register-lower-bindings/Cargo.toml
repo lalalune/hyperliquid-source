@@ -1,0 +1,21 @@
+[package]
+name = "dexreg-register-lower-bindings"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+publish = false
+
+[[bin]]
+name = "main"
+path = "main.rs"
+
+[dependencies]
+ext = { path = "ext" }
+
+[profile.release]
+opt-level = 3
+overflow-checks = true
+codegen-units = 1
+lto = false
+
+[workspace]

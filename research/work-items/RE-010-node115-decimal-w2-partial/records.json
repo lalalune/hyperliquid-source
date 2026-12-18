@@ -1,0 +1,121 @@
+{
+  "schema_version": 1,
+  "work_item": "RE-010-node115-decimal-w2-partial",
+  "issue": 3914,
+  "component": "l1-shared",
+  "claim": "partial only; no byte-window registration",
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "rustc": "rustc 1.95.0 (59807616e 2026-04-14)",
+  "cargo": "cargo +1.95.0 build --offline --locked --release",
+  "profile": {
+    "opt_level": 2,
+    "lto": false,
+    "codegen_units": 16,
+    "overflow_checks": true
+  },
+  "builds": 2,
+  "target_windows": [
+    {
+      "name": "w2a",
+      "start": "0x274b760",
+      "end": "0x274b889",
+      "size": 297,
+      "fde": {
+        "fde": 13966776,
+        "cie": 13266648,
+        "start": 41203552,
+        "end": 41203849,
+        "lsda": null
+      },
+      "body_sha256": "7fdd5cb9ef901c9af226c413f204031b2210960485691ccd0a4db65024dfc0d9",
+      "fields": [
+        {
+          "offset": 23,
+          "width": 4,
+          "kind": "GOTPCREL",
+          "target_va": "0x64e6468"
+        },
+        {
+          "offset": 71,
+          "width": 4,
+          "kind": "PLT32",
+          "target_va": "0x277e390"
+        },
+        {
+          "offset": 180,
+          "width": 4,
+          "kind": "PLT32",
+          "target_va": "0x277e390"
+        }
+      ]
+    },
+    {
+      "name": "w2b",
+      "start": "0x57c70c0",
+      "end": "0x57c71e9",
+      "size": 297,
+      "fde": {
+        "fde": 16328080,
+        "cie": 13266648,
+        "start": 92041408,
+        "end": 92041705,
+        "lsda": null
+      },
+      "body_sha256": "26f679d9972ec7a46142b227b77264718966c1859f06fc28f7d29191820ae425",
+      "fields": [
+        {
+          "offset": 23,
+          "width": 4,
+          "kind": "GOTPCREL",
+          "target_va": "0x64e6468"
+        },
+        {
+          "offset": 71,
+          "width": 4,
+          "kind": "PLT32",
+          "target_va": "0x57e1600"
+        },
+        {
+          "offset": 180,
+          "width": 4,
+          "kind": "PLT32",
+          "target_va": "0x57e1600"
+        }
+      ]
+    }
+  ],
+  "target_twin_non_relocation_equal_bytes": 285,
+  "candidate": {
+    "size": 293,
+    "symbol": "_ZN24l1_shared_decimal_w2_lib17decimal_scaler_w217h07480d9cfbad0770E",
+    "fields": [
+      {
+        "offset": 25,
+        "width": 4,
+        "kind": "GOTPCREL",
+        "role": "scale_core"
+      },
+      {
+        "offset": 64,
+        "width": 4,
+        "kind": "PLT32",
+        "role": "drop"
+      },
+      {
+        "offset": 170,
+        "width": 4,
+        "kind": "PLT32",
+        "role": "drop"
+      }
+    ],
+    "body_sha256": "c66e8417b5b87819d289368e87c5065cad6b9ce8c591ba95946a2de5fc376d0e"
+  },
+  "comparison": {
+    "extent_match": false,
+    "relocation_qualified": false,
+    "same_offset_equal_bytes_over_candidate": 16,
+    "same_offset_different_bytes_over_candidate": 277,
+    "note": "Same-offset bytes are diagnostic only; no alignment or equivalence claim."
+  },
+  "negative_controls_rejected": 288
+}

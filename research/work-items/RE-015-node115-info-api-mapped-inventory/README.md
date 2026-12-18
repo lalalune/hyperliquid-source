@@ -38,7 +38,7 @@ This packet unifies all binary-backed `info-api` inventories directly against ra
 | Verified `.rodata` literals / `.text` instruction anchors | 14/14 / 4/4 |
 | Verified `.rodata` jump tables (`0x5f45d0`, `0x5fff80`, `0x600060`, `0x600a70`, `0x642598`) | 5/5 (277 entries) |
 | Static `E8` call edges internal to owned set | 254 |
-| Distinct uncompared outbound `E8` callees | 173 |
+| Distinct uncompared outbound `E8` callees | 167 |
 
 `registered_elsewhere` partition (`89` FDEs, excluded from `info-api` ownership): `foundation: 68`, `dex-registry: 9`, `exchange: 4`, `fees: 3`, `risk: 3`, `assets: 1`, `staking: 1`.
 

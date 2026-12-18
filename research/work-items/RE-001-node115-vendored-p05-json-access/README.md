@@ -7,7 +7,7 @@ serde 1.0.229, serde_json 1.0.154 and the record types already recovered in othe
 
 ## Result
 
-**79 functions, 50,013 bytes match** (45,422 bytes raw-equal), from 42 compiled bodies. The rest of the list is open.
+**81 functions, 50,883 bytes match** (46,199 bytes raw-equal), from 43 compiled bodies. The rest of the list is open.
 The functions are in [census.json](census.json), the compiled bodies in [bodies.bin](bodies.bin).
 
 ## What made them match
@@ -38,6 +38,9 @@ The functions are in [census.json](census.json), the compiled bodies in [bodies.
   `t`/`tpsl`), 0x1d6d330 and 0x3eec280 for `HashHardQuorum` (`h`/`l1_hash`, `a`/`hot_user_to_signature`,
   `b`/`hard_voter_to_signature`). The long names are the aliases compared in the target code. The earlier harness spelled the
   `Trigger` aliases `is_market` and `trigger_px` and had no `HashHardQuorum` aliases.
+* 0x1d777b0 and 0x3ef2f50 are `Deserializer::deserialize_number` with serde's `NonZeroI64` visitor: a negative or positive
+  integer is accepted, zero and integers above `i64::MAX` are rejected as `Unsigned`, floats as `Float`. The harness reads
+  `NonZeroI64` as a list element, a map key and a pair element ([seqel.rs](harness/l/src/seqel.rs)); which #115 record holds it is not established.
 
 ## Observed, inferred, unknown
 

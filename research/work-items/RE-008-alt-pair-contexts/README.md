@@ -1,0 +1,107 @@
+# RE-008 · Map rows and set members of the exchange state decoder (#3929)
+
+Linux x86-64 hl-node #115
+`a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`.
+rmp-serde 1.3.0 `Deserializer<ReadRefReader<[u8]>>::any_inner` bodies whose
+visitor is a map row `(K, V)`, a set or a small record. The record types come
+from RE-008-alt-spot-evm-outcome. This packet adds the rows and records that
+no earlier harness instantiated and compares with `census.py` of
+RE-008-alt-state-decoders.
+
+## Observations
+
+Thirteen of the fourteen bodies match at three addresses in #115, once per copy of the
+state decoder. The `BTreeSet<AbstractionKind>` body matches at two, 0x1aea270 and
+0x329edf0; no third copy was found.
+[offline.log](offline.log) lists the callees and text operands of one copy of each.
+
+| First copy | Bytes | Visitor built here | Basis in #115 |
+|---|---:|---|---|
+| 0x1b03a10 | 3,029 | row `(CValidator, ValidatorState)` | name `CValidator` at +0x1b9, call to the 5,835-byte two-field `ValidatorState` reader 0x1c3e1f0 |
+| 0x1a9dc10 | 3,097 | row `(CValidator, bool)` | name `CValidator` at +0x1cb, primitive reader 0x26328c0 |
+| 0x1b66020 | 3,122 | row `(User, ())` | address reader 0x1a03ff0, unit reader 0x1adafa0 |
+| 0x1afa960 | 3,256 | row `(User, Vault)` | call to 0x1aec430, which refers to "struct Vault with 13 elements" |
+| 0x1b75380 | 3,276 | row `(User, AbstractionCounters)` | call to 0x1921060, whose field matcher is that of `AbstractionCounters` |
+| 0x1be8310 | 3,317 | row `(User, BoleUserState)` | call to 0x1bca8a0, "struct UserState with 2 elements", fields `t`/`token_to_state` and `o` |
+| 0x1c099d0 | 3,305 | row `(User, LatestValue<_>)` | call to the `LatestValue` reader 0x1bea3c0 |
+| 0x1aea270 | 2,216 | `BTreeSet<AbstractionKind>` | enum reader 0x17b7f20 |
+| 0x1be9010 | 5,035 | record `Point` | "struct Point with 2 elements", fields `o`, `p` |
+| 0x1bb56c0 | 5,316 | `VecDeque<(Time, OracleSnapshot)>` | "struct OracleSnapshot with 1 element" in 0x184dec0, field reader 0x19bc3a0 calls the `Vec<OracleKindMap<OraclePx>>` reader 0x268ada0 |
+| 0x1ab02f0 | 2,192 | row `(Date, Wei)` | out-of-line `Date` reader 0x17e3120 (name `Date`), which calls chrono `NaiveDateVisitor::visit_str` 0x2ce1990; name `Wei` passed to 0x17e0a70 |
+| 0x1bca8a0 | 6,208 | record `BoleUserState` | "struct UserState with 2 elements"; the first sequence element is read by the `BucketCounter` reader 0x19e4e10, the second by the map reader 0x18f9fc0 |
+| 0x1bfd160 | 9,458 | record `ExchangeCounters` | field matcher 0x2ba8420, `AbstractionCounters` reader 0x1921060 |
+| 0x1a90990 | 5,932 | record `OpenOrderTracker` | "struct OpenOrderTracker with 1 element", field name `user_to_data` compared byte by byte, map reader 0x1b65690 |
+
+* `Delegations.validator_to_state` is keyed by `CValidator`, not by `User` as in
+  the earlier harnesses: 0x1b03a10 passes the ten-byte name `CValidator`.
+* `AbstractionKind` is `Perp`, `Spot`, `Token`, `Pdi` with one value each, then
+  `ActivateDexAbstraction`, `ActivateUnifiedAccount`, `AllBoleTokens`. The names
+  and their order are read from the matcher 0x23c65f0, the payload types from
+  the newtype names passed in 0x23c41f0.
+* `Point` is `{ o: Option<u64>, p: Px }`. A missing first element decodes as
+  `None` (0x180c420+0x19), so `o` has a default.
+
+* `OracleSnapshot` is `{ pxs2: Vec<OracleKindMap<OraclePx>> }`: the deque body
+  scales the element count by 96 (`shl 5` after `*3`), three 32-byte `OraclePx`.
+  The 40-byte deque element is `(Time, OracleSnapshot)`, see the drop 0x1885bd0.
+* `BoleUserState` declares `o` (a `BucketCounter`) before `t`/`token_to_state`:
+  its sequence visitor 0x1814250 reads the counter first.
+* A missing `Time` defaults to `chrono::NaiveDateTime::UNIX_EPOCH`. #115 copies
+  the 12-byte constant (date word 0xf6401a, zero time) where it is needed; with a
+  `Default` that builds the fields one by one, `BoleUserState` and
+  `ExchangeCounters` schedule the date move differently. The harness models
+  `NaiveDateTime { date, time: NaiveTime { secs, frac } }` with that constant.
+* `Date` wraps `chrono::NaiveDate`, read from text through chrono 0.4.38
+  `NaiveDateVisitor::visit_str` (0x2ce1990). The harness keeps that visitor
+  out of line; with a numeric `Date` the row body inlines the date reader.
+* `OpenOrderTracker` has a single field `user_to_data` without a short name.
+* The compared objects come from the full harness. With only these roots
+  (feature `only-pairs`) `Time::deserialize` has few callers and is inlined,
+  while #115 calls it out of line (0x269ee20, 17 bytes), so the deque body differs.
+
+## Comparison
+
+<!-- table -->
+| Attribution | Windows | Bytes | Raw-equal bytes |
+|---|---:|---:|---:|
+| vendored-crates | 33 | 97,293 | 92,369 |
+| exchange | 6 | 55,959 | 53,871 |
+| orderbook | 3 | 17,796 | 16,883 |
+| rust-alloc | 9 | 4,652 | 4,360 |
+| foundation | 2 | 1,718 | 1,624 |
+| rust-core | 2 | 786 | 750 |
+| Total | 55 | 178,204 | 169,857 |
+<!-- /table -->
+
+Only windows that were not registered before are counted; census.json
+records the extents skipped as already registered. The same build also
+reproduces bodies from other part lists, copies of the shapes solved here:
+the `AbstractionCounters` reader (0x1921060, 0x333eef0, 0x4b813b0) and other
+`Date` rows (0x195b020, 0x32bcba0, 0x4ac6740; 0x1a13720, 0x1bd5ae0, 0x31f91f0,
+0x3224a30, 0x49cf0f0, 0x4a576b0). They were still uncompared on main, so they
+are registered here. [leave.py](leave.py) can drop windows by start address
+before registration; it was not used for this census.
+
+## Inference and limits
+
+* The key of a row other than `CValidator` is a 20-byte address. `User`,
+  `Address` and a bare address give the same code, so the choice is ours.
+* Type arguments behind an equal body are layout stand-ins unless the table
+  names a string. Call targets are checked as function starts only.
+* Relocation fields stay masked. No gate changes.
+
+## Replay from the repository root
+
+```sh
+p=research/work-items/RE-008-alt-pair-contexts
+export CARGO_TARGET_DIR=$PWD/work/target-alt-pairs RUSTFLAGS="-C save-temps -C symbol-mangling-version=v0"
+(cd $p/harness && cargo +1.95.0 build --release --offline --locked --target x86_64-unknown-linux-gnu)
+python3 research/work-items/RE-008-alt-state-decoders/census.py --packet $p --verify --rebuild $CARGO_TARGET_DIR/x86_64-unknown-linux-gnu/release/deps
+python3 -B -m unittest -v tests/test_alt_state_decoders_115.py
+```
+
+census.json was produced with `census.py --packet $p --write DEPS`, then `--register`.
+
+The build ends with a link error, because the `_rjem_*` allocator symbols are
+left undefined. The compared objects are written before that step. Needs
+pyelftools and binutils c++filt. No captured program is executed.
