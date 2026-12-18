@@ -1,0 +1,122 @@
+{
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "refused": [],
+ "records": [
+  {
+   "start": 74827776,
+   "end": 74827810,
+   "crate": "native_tls",
+   "symbol": "_ZN3std4sync4once4Once9call_once28_$u7b$$u7b$closure$u7d$$u7d$17hf8bb42480636071fE",
+   "shard": "native_tls",
+   "operands": [
+    {
+     "offset": 16,
+     "destination": 96133408,
+     "slot": 105820424,
+     "role": "openssl_probe::try_init_openssl_env_vars",
+     "label_role": "same"
+    },
+    {
+     "offset": 24,
+     "destination": 105472248,
+     "location": [
+      "/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/std/src/sync/once.rs",
+      159,
+      50
+     ]
+    },
+    {
+     "offset": 30,
+     "destination": 23596048,
+     "slot": 105773104,
+     "role": "_RNvNtCsgEmfK2I1SDS_4core6option13unwrap_failed",
+     "label_role": "same"
+    }
+   ],
+   "function": "std::sync::once::Once::call_once::{{closure}}",
+   "relocations": [
+    {
+     "offset": 16,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 24,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 30,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    }
+   ],
+   "source_offset": 0,
+   "source_body_sha256": "f63d35d76b57bf60ca302dc9dd3aed3111fed33765452102ab80c79abba545ba",
+   "target_body_sha256": "65735f32df136aa246bd9a49058b53b0d81c27f4eef83e29287857cd4ee75f7b",
+   "raw_equal_bytes": 22,
+   "relocation_bytes": 12
+  },
+  {
+   "start": 74827824,
+   "end": 74827855,
+   "crate": "native_tls",
+   "symbol": "_ZN4core3ops8function6FnOnce40call_once$u7b$$u7b$vtable.shim$u7d$$u7d$17hf307d3a17752aaaeE",
+   "shard": "native_tls",
+   "operands": [
+    {
+     "offset": 13,
+     "destination": 96133408,
+     "slot": 105820424,
+     "role": "openssl_probe::try_init_openssl_env_vars",
+     "label_role": "same"
+    },
+    {
+     "offset": 21,
+     "destination": 105472248,
+     "location": [
+      "/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/std/src/sync/once.rs",
+      159,
+      50
+     ]
+    },
+    {
+     "offset": 27,
+     "destination": 23596048,
+     "slot": 105773104,
+     "role": "_RNvNtCsgEmfK2I1SDS_4core6option13unwrap_failed",
+     "label_role": "same"
+    }
+   ],
+   "function": "core::ops::function::FnOnce::call_once{{vtable.shim}}",
+   "relocations": [
+    {
+     "offset": 13,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 21,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 27,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    }
+   ],
+   "source_offset": 34,
+   "source_body_sha256": "3e1669bbc012a4e0ce6c51bd850959803f5f5344f5180f029fb2bc592f1b05c0",
+   "target_body_sha256": "4be2b9e9be127ad992d9e407f4c21647931220923cf5e13d2b3aa943e8c467f1",
+   "raw_equal_bytes": 19,
+   "relocation_bytes": 12
+  }
+ ]
+}
