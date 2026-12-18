@@ -1,0 +1,32 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+bash work/proof17/build.sh work/v17c work/dfresh14c/deps
+work/v17c/json/ser.rs: OK
+bash work/proof17/build.sh work/v17d work/dfresh14d/deps
+work/v17d/json/ser.rs: OK
+python3 work/proof17/check.py --objects work/v17c
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 {'checked_operands': 7, 'recorded_operands': 14, 'by_literals': 1, 'functions': 1, 'bytes': 617, 'raw_equal': 534}
+shared address 595 derived usd 251 caller 9714 vs 9713, header 513 vs 784, key 522 vs 520
+0x291b170 617 raw 534 fixed 533 CFI padding delta 0 LSDA bytes 0
+0x2630fd0 260 raw 232 fixed 232 CFI padding delta 0 LSDA bytes 0
+0x25a3fb0 251 raw 221 fixed 219 CFI padding delta 0 LSDA bytes 0
+0x259bc50 258 raw 228 fixed 226 CFI padding delta 0 LSDA bytes 0
+0x258f0a0 198 raw 176 fixed 174 CFI padding delta 0 LSDA bytes 0
+0x293bcc0 330 raw 306 fixed 306 CFI padding delta 0 LSDA bytes 0
+0x5c54800 121 raw 108 fixed 101 CFI padding delta 0 LSDA bytes 24
+0x1680e60 18 raw 14 fixed 14 CFI padding delta 0 LSDA bytes 0
+0x231e050 142 raw 130 fixed 130 CFI padding delta 0 LSDA bytes 0
+10/13 calls match outside relocations. Literal and mutation controls passed.
+python3 work/proof17/check.py --objects work/v17d
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 {'checked_operands': 7, 'recorded_operands': 14, 'by_literals': 1, 'functions': 1, 'bytes': 617, 'raw_equal': 534}
+shared address 595 derived usd 251 caller 9714 vs 9713, header 513 vs 784, key 522 vs 520
+0x291b170 617 raw 534 fixed 533 CFI padding delta 0 LSDA bytes 0
+0x2630fd0 260 raw 232 fixed 232 CFI padding delta 0 LSDA bytes 0
+0x25a3fb0 251 raw 221 fixed 219 CFI padding delta 0 LSDA bytes 0
+0x259bc50 258 raw 228 fixed 226 CFI padding delta 0 LSDA bytes 0
+0x258f0a0 198 raw 176 fixed 174 CFI padding delta 0 LSDA bytes 0
+0x293bcc0 330 raw 306 fixed 306 CFI padding delta 0 LSDA bytes 0
+0x5c54800 121 raw 108 fixed 101 CFI padding delta 0 LSDA bytes 24
+0x1680e60 18 raw 14 fixed 14 CFI padding delta 0 LSDA bytes 0
+0x231e050 142 raw 130 fixed 130 CFI padding delta 0 LSDA bytes 0
+10/13 calls match outside relocations. Literal and mutation controls passed.

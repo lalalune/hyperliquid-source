@@ -1,0 +1,36 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+Python 3.12.3
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+bash work/withdraw15/build.sh work/withdraw15c work/dfresh14c/deps
+python3 work/withdraw15/check.py --objects work/withdraw15c
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 {'recorded_operands': 34, 'checked_operands': 7, 'by_literals': 2, 'functions': 2, 'bytes': 1828, 'raw_equal': 1664}
+0x2bcc338 -> 0x291ad20 wrapped 933 caller 10614 vs 10613, matched sites 16
+0x2bcecb8 -> 0x291b3e0 wrapped 679 caller 10614 vs 10613, matched sites 1
+0x291ad20 1089 raw 1009 fixed 1009
+0x291b3e0 739 raw 655 fixed 655
+0x25e8bf0 650 raw 614 fixed 614
+0x25e9f10 901 raw 865 fixed 865
+0x2631270 207 raw 191 fixed 191
+0x231e050 142 raw 130 fixed 130
+0x26311f0 116 raw 100 fixed 100
+CIE/CFI matched, no LSDA. Extent, literal, opcode and boundary controls passed.
+bash work/withdraw15/build.sh work/withdraw15d work/dfresh14d/deps
+python3 work/withdraw15/check.py --objects work/withdraw15d
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 {'recorded_operands': 34, 'checked_operands': 7, 'by_literals': 2, 'functions': 2, 'bytes': 1828, 'raw_equal': 1664}
+0x2bcc338 -> 0x291ad20 wrapped 933 caller 10614 vs 10613, matched sites 16
+0x2bcecb8 -> 0x291b3e0 wrapped 679 caller 10614 vs 10613, matched sites 1
+0x291ad20 1089 raw 1009 fixed 1009
+0x291b3e0 739 raw 655 fixed 655
+0x25e8bf0 650 raw 614 fixed 614
+0x25e9f10 901 raw 865 fixed 865
+0x2631270 207 raw 191 fixed 191
+0x231e050 142 raw 130 fixed 130
+0x26311f0 116 raw 100 fixed 100
+CIE/CFI matched, no LSDA. Extent, literal, opcode and boundary controls passed.
