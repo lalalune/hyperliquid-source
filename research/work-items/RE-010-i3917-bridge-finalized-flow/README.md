@@ -384,3 +384,154 @@ agree. [Reference pairs and raw differences](variant.json) show 18 of
 mask is applied. This alternative earns no credit. Next test moving
 the enum construction into the iterator's second arm while preserving
 the shared temporary and the observed 20-byte write.
+
+## Missing epoch in the five tracker instances
+
+The first call in the finalized tracker reached an 842-byte FDE but
+the original tracker probe supplied a 392-byte destructor. On base
+d5b0cb6e8f, [cleanup.py](cleanup.py) combines the tracker with the
+[error layout model](../RE-005-node115-error-drop-glue/) and its
+jemalloc dependency in the same linked image. This tests whether the
+drop of a Result containing a reference or this error reproduces the
+target, including the calls from the other four tracker instances.
+The scope and SHA-256 at the top of this packet apply throughout.
+
+From the repository root with the versions above and the locked
+dependencies cached, run
+
+```sh
+p=research/work-items/RE-010-i3917-bridge-finalized-flow
+python3 -B "$p/cleanup.py"
+(cd "$p" && sha256sum -c MANIFEST.sha256)
+objdump -d -Mintel --start-address=0x368c690 --stop-address=0x368c6a1 artifacts/node/115/hl-node
+objdump -d -Mintel --start-address=0x36dae30 --stop-address=0x36db17a artifacts/node/115/hl-node
+```
+
+Add `--write` to regenerate [records](cleanup.json) and the concatenated
+[linked bodies](cleanup.bin). The script uses the existing error
+candidate manifest and lock, builds the tracker base rlib with embedded
+bitcode and passes it via --extern to a scratch binary target. The
+iterator has no inline hint. The release build uses ThinLTO, 16 codegen
+units, overflow checks, optimization level 3, retained ELF relocations
+and -memssa-check-limit=40. Neither executable is run.
+
+### Observations
+
+All five node call sites have a word store of 155, followed by the
+address of that slot in RDI, followed by a direct call to 0x36dae30.
+The five probe calls all reach a single drop_in_place for
+Result<&EpochSet, Failure>. Stack offsets are relative to RSP at call.
+Sizes cover the whole caller, whose body is used only for selection.
+
+| Node start | Node call | Node / probe sizes | Node / probe slots |
+| --- | --- | ---: | --- |
+| 0x368acd0 | 0x368addc | 3316 / 3289 | +0x10 / +0x10 |
+| 0x368b9d0 | 0x368babc | 3035 / 3035 | +0x40 / +0x40 |
+| 0x368c5b0 | 0x368c69c | 3529 / 3545 | +0x30 / +0x30 |
+| 0x368d380 | 0x368d4ec | 3933 / 3828 | +0x20 / +0x30 |
+| 0x368e2e0 | 0x368e3cc | 3020 / 3062 | +0x40 / +0x20 |
+
+The unsigned word at RDI is at most 239 on the low arm. Subtracting
+61 then testing unsigned against 155 selects table 0x79b9c0 for tags
+61 through 216. Tags 60 and 217 go directly to the return block.
+Entries 0, 1 and 155 go to 0x36daef5, 0x36daf09 and 0x36dafba.
+Tag 155 uses index 94 and reaches 0x36dafea, which pops RBX, R14
+and R15 and returns. No payload read or nested call on this path.
+
+| Complete node FDE range | Inferred role | Raw equal | Equal outside RELA | Fields |
+| --- | --- | ---: | ---: | ---: |
+| 0x36dae30..0x36db17a | Result cleanup | 790/842 | 778/778 | 16 |
+| 0x36db3e0..0x36db4ae | std::io::Error cleanup | 186/206 | 186/186 | 5 |
+| 0x36dfe60..0x36dff42 | Nested T cleanup | 210/226 | 210/210 | 4 |
+
+Only the listed four-byte linked .rela.text fields are excluded.
+The three direct I/O edges and two nested T edges are bound to the
+compared symbols. All 225 signed relative entries in the four tables
+at 0x79b9c0, 0x79bc30, 0x79bd28 and 0x79bc98 agree by instruction
+offset with the linked .rela.rodata destinations. The deallocator
+slot 0x64df4a0 points to 0x635de30 and corresponds to _rjem_sdallocx.
+The PLT jumps resolve to _Unwind_Resume. All three exception tables
+agree in full (40, 16 and 20 bytes). FDEs and CIEs agree after checking
+the four-byte links at FDE offsets 4, 8 and 17 and CIE offset 19.
+
+[Offline replay](cleanup.log) checks two builds, flips every text byte
+and table entry separately and tests omissions, truncation, metadata,
+tag and pointer corruption. The model names and payloads are hypotheses.
+This does not establish the original enum definitions, indirect vtable
+targets, allocator body, personality implementation or whole tracker
+identity. The registry already covers all three helpers. No new window
+or gate change. Next isolate the 16-byte caller growth at 0x368c5b0
+by varying only the error layout while retaining the linked allocator.
+
+### Three tracker bodies, two insertions and three cleanup functions
+
+[The second build](integrated.py) starts with the same composition, replaces
+the undropped variant-zero filler `[u64; 11]` with `[u128; 6]` and
+uses the compiler's default MemorySSA budget. It also incorporates
+the [Foundation entry code](../RE-001-node115-l1map-payload-inserts/entry.rs)
+from 3d318800f4 into the tracker base rlib. The occupied arm uses
+row_mut and the vacant arm holds ring and tree results separately.
+The combined experiment does not isolate one cause of the differences.
+Run from the same directory.
+
+```sh
+p=research/work-items/RE-010-i3917-bridge-finalized-flow
+python3 -B "$p/integrated.py"
+(cd "$p" && sha256sum -c MANIFEST.sha256)
+```
+
+Two fresh builds reproduce the three cleanup bodies, two insertions and
+three complete tracker functions in one linked image. The first three records in
+[integrated.json](integrated.json) and [integrated.bin](integrated.bin)
+are the cleanup functions above. The next three are the callers below.
+The final two are the insertion symbols in the same image.
+The `--write` option regenerates these files. See [replay](integrated.log).
+
+| Node tracker | Raw equal | Equal outside RELA | Fields |
+| --- | ---: | ---: | ---: |
+| 0x368acd0 | 3179/3316 | 3172/3172 | 36 |
+| 0x368b9d0 | 2917/3035 | 2911/2911 | 31 |
+| 0x368e2e0 | 2903/3020 | 2896/2896 | 31 |
+
+The checker validates the 98 caller fields against the
+[earlier tracker assignments](../RE-011-i3917-bridge-signature-trackers/)
+and the current linked .rela.text entries. Each of the three calls
+to 0x36dae30 reaches the same compared 842-byte symbol. The linked
+allocator uses _rjem_sdallocx. The error location at 0x6468b38 names
+l1/src/raw_signature_tracker.rs:231:9 while the probe names
+src/main.rs:300:14. At 0x36d18e0 the linked symbol names destruction
+of Votes with a unit value, where the prior build named a tuple of
+Votes and unit. This change in symbol selection is recorded explicitly.
+The remaining name adjustments account for the Rust crate name and
+mangling length. All three 68-byte LSDAs agree and the same FDE and
+CIE checks apply. No code masking beyond the actual four-byte fields.
+
+### Joint insertion comparison
+
+| Node start | Raw equal | Equal outside RELA | Fields |
+| --- | ---: | ---: | ---: |
+| 0x3cdf6b0 | 954/996 | 952/952 | 11 |
+| 0x3ce23d0 | 956/998 | 954/954 | 11 |
+
+The two calls at 0x368c0fe and 0x368c187 in the matched caller
+0x368b9d0 reach 0x3cdf6b0. Both calls at 0x368ce2a and 0x368ced5
+reach the same insertion. The two calls at 0x368dd7b and 0x368ddba
+reach 0x3ce23d0 and 0x3cdf6b0 respectively. The linked probe shares
+the same destinations in this order. Each insertion has matching
+frame and exception information, including the 24-byte LSDA. The
+bounds text agrees. The Location changes from base/src/l1_map/entry.rs
+at 64:17 to base.rs at 163:17. The direct calls are constrained by
+symbol family, and memcmp, expect_failed and _Unwind_Resume by slot
+or import. Some direct callee extents still differ, including the
+938-byte dying_next at 0x3911120 against 958 in this build.
+
+Of the five callers, 0x368c5b0 is still 3528 against 3529 bytes, and
+0x368d380 is 3823 against 3933. Their call sites are checked but they
+receive no aligned comparison. The other three and the five helpers
+are eight previously measured extents. The insertion at 0x3cdf6b0
+was independently matched by [Foundation](../RE-001-node115-l1map-identifier-inserts/)
+in ceb3d3f1fb. This build establishes joint code generation without
+claiming additional windows, original error payload types, full callee
+identity, data placement or whole-component identity. Next isolate
+the digest copy at 0x368cd9a with the larger layout and the default
+MemorySSA budget.
