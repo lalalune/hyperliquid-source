@@ -563,8 +563,6 @@ def clone_count_case(count, limit, stride):
     """Model the selected count guard, leaving allocation results unknown."""
     if type(count) is not int or not 0 <= count < (1 << 64):
         raise ValueError('count is not a u64')
-    if type(limit) is not int or type(stride) is not int:
-        raise ValueError('clone limit and stride must be exact int')
     if count > limit:
         return 'size-error', None
     if count == 0:
