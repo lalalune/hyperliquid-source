@@ -1,0 +1,48 @@
+e95072f36e0ee090711d6a2d15000718c7c9b92b
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+Python 3.14.10
+c5b39b030479bb62c545ac6320c782888f5ec3684be9ff3366110bbf35bcd016  research/work-items/RE-001-node115-foundation-message-init/critical/driver.rs
+46e8c35a44a5a6f4f21e05040bbe175c9dd08c04e574430160c24217d1a26db0  research/work-items/RE-001-node115-foundation-occurrences/Cargo.lock
+dcea9350ff0609be04d3347906ab0bed99b7781e0e5cb05941b9dca6ae313b76  research/work-items/RE-001-node115-foundation-occurrences/Cargo.toml
+dd37e88441bdffab21e73bab356e2fe8238a9082cc32a0407f1f505234432a93  src/node115-base/Cargo.lock
+9229e88748a62235e1d262b8af9b68eb4b59ad429fe2c65708ecc231fe88e71b  src/node115-base/Cargo.toml
+49ee68d22e754e50b7bd15bf816010803ecbf07607f864b65cd7050b6a9f1a3b  research/work-items/RE-001-node115-foundation-message-init/records.json
+1b1c3f015e9d8d932d5b284f061807dac90f6065616f8ddeb1117e7f803d134b  research/work-items/RE-001-node115-foundation-message-init/verify.py
+Run a
+
+running 3 tests
+test tests::first_load_failure_owns_nothing ... ok
+test tests::second_load_failure_releases_first ... ok
+test tests::success_transfers_both_trackers ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+0x150c020..0x150c1de {'bytes': 446, 'raw_equal_bytes': 396, 'relocation_bytes': 60, 'non_relocation_bytes': 386, 'equal_non_relocation_bytes': 386, 'raw_equal': False, 'relocation_qualified': True}
+15 destinations, 44 LSDA bytes, six unwind regions, two previously credited drops
+Run b
+
+running 3 tests
+test tests::first_load_failure_owns_nothing ... ok
+test tests::second_load_failure_releases_first ... ok
+test tests::success_transfers_both_trackers ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+0x150c020..0x150c1de {'bytes': 446, 'raw_equal_bytes': 396, 'relocation_bytes': 60, 'non_relocation_bytes': 386, 'equal_non_relocation_bytes': 386, 'raw_equal': False, 'relocation_qualified': True}
+15 destinations, 44 LSDA bytes, six unwind regions, two previously credited drops
+test_full_body_and_every_redirect (__main__.CriticalBuilder.test_full_body_and_every_redirect) ... ok
+test_label_empty_table_and_unwind (__main__.CriticalBuilder.test_label_empty_table_and_unwind) ... ok
+test_pins_and_registration (__main__.CriticalBuilder.test_pins_and_registration) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.137s
+
+OK

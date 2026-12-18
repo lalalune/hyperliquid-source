@@ -138,16 +138,22 @@ class RevmAlloyWave18Census115Tests(unittest.TestCase):
         mine = {(w['start'], w['end']): w for w in self.census['windows']}
         live = {(w['start'], w['end']): w for w in byte_progress.load_registry(ROOT)['windows']
                 if w['id'].startswith(mod.WINDOW_PREFIX)}
-        for path, count, size in ((mod.OWNERS, 61, 6704), (mod.RPC, 1, 158)):
+        for path, count, size in ((mod.OWNERS, 61, 6704), (mod.RPC, 1, 158), (mod.ANCHOR_SUBSET, 3, 249)):
             raw = (ROOT / path).read_bytes()
             kept = mod.metadata_extents(path, raw, mine, live)
             self.assertEqual((len(kept), sum(b - a for a, b in kept)), (count, size))
             self.assertFalse(mod.metadata_extents('other.json', raw, mine, live))
             doc = json.loads(raw)
-            rows = doc if path == mod.OWNERS else doc['windows']
+            rows = doc if path in (mod.OWNERS, mod.ANCHOR_SUBSET) else doc['windows']
             rows[0]['source_body_sha256'] = '0' * 64
             self.assertFalse(mod.metadata_extents(path, json.dumps(doc).encode(), mine, live))
             for key in kept:
+                if path == mod.ANCHOR_SUBSET:
+                    source = {**live[key]['source'], 'offset': live[key]['source']['offset'] + 1}
+                    altered = {**live, key: {**live[key], 'source': source}}
+                    self.assertEqual(mod.metadata_extents(path, raw, mine, altered), kept - {key})
+                    wrong = {**mine, key: {**mine[key], 'source_body_sha256': '0' * 64}}
+                    self.assertEqual(mod.metadata_extents(path, raw, wrong, live), kept - {key})
                 altered = dict(live)
                 field = 'dependency' if path == mod.OWNERS else 'target_body_sha256'
                 for name in ('id', field):

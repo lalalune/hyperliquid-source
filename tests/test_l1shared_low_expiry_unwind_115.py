@@ -25,6 +25,26 @@ class ExpiryUnwindTests(unittest.TestCase):
             self.assertEqual(v.digest((ROOT / path).read_bytes()),sha)
         self.assertFalse(self.r['eligible_for_registration'])
 
+    def test_relinked_probe(self):
+        v.check_replay(self.r)
+        relink = copy.deepcopy(self.r)
+        fresh = relink['comparison']
+        body = (v.PRIOR / 'body.bin').read_bytes()
+        self.assertEqual(len(body), 804)
+        fresh.update(compiled_hex=body.hex(), compiled_start=207600,
+                     text_sha256='5c9baa778381bddb6657361703c8ee0d9118273b64574f3c794a407b05710369')
+        v.check_replay(relink)
+        for i in range(len(body)):
+            bad = bytearray(body)
+            bad[i] ^= 1
+            with self.subTest(offset=i), self.assertRaises(ValueError):
+                v.check_replay(dict(relink, comparison=dict(fresh, compiled_hex=bad.hex())))
+        for key, bad in [('compiled_start', 207601), ('text_sha256', '0' * 64),
+                         ('compiled_lsda_hex', fresh['target_lsda_hex']),
+                         ('compiled', fresh['target']), ('register_swap_indexes', [])]:
+            with self.subTest(key=key), self.assertRaises(ValueError):
+                v.check_replay(dict(relink, comparison={**fresh, key: bad}))
+
     def test_controls(self):
         self.assertEqual(v.controls(self.r['comparison']),170)
         r = copy.deepcopy(self.r['comparison'])

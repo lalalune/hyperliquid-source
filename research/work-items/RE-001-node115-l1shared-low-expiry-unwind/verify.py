@@ -102,6 +102,29 @@ def build(directory):
     print('offline build complete; --emit-relocs', flush=True)
     return directory / 'release' / p.BIN
 
+def check_replay(r):
+    # Both layouts must reproduce the same exception records.
+    # Keep the first link verbatim.
+    raw = (HERE / 'records.json').read_bytes()
+    require(digest(raw) == 'f092bae2d5947f050e7ab553cfa3b7cc2a7e57e65e18cf1cb489d7c7a7fe6b5b',
+            'archived unwind report')
+    original = json.loads(raw)
+    if r == original:
+        return
+    # The second body is the original RE-010 expiry probe body. Only its
+    # five call displacements, link address and complete text hash differ.
+    measured = original['comparison']
+    body = bytes.fromhex(r['comparison']['compiled_hex'])
+    require(digest(body) == '15d2ede6ca9a81c04f380d69f1f2882098d2f3a779c9b8f0d114e348a714c4d3',
+            'unknown expiry body')
+    old = bytes.fromhex(measured['compiled_hex'])
+    require([i for i in range(SIZE) if old[i] != body[i]] ==
+            [439, 440, 662, 663, 745, 746, 794, 795, 800, 801], 'unexpected call delta')
+    measured.update(compiled_hex=body.hex(), compiled_start=207600,
+                    text_sha256='5c9baa778381bddb6657361703c8ee0d9118273b64574f3c794a407b05710369')
+    require(r == original, 'expiry unwind report drift')
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument('--write', action='store_true')
@@ -124,7 +147,7 @@ def main():
     if args.write:
         (HERE / 'records.json').write_text(json.dumps(r,indent=2)+'\n')
     else:
-        require(json.loads((HERE / 'records.json').read_text()) == r, 'record drift')
+        check_replay(r)
     print(SHA, '804 bytes; 152/160 instructions equal; 8 register swaps')
     print('CIE and CFA equal; LSDA differs at 3 fields across 2 of 6 call-site rows')
     print('mutations rejected:',r['mutations_rejected'],'; no registration')

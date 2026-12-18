@@ -96,7 +96,111 @@ def unique(name, values):
     return hit[0]
 
 
-def stream(body, start, data, secs, syms=None):
+# Entry labels in records.json belong to the original probe. Resolve each
+# current monomorph from the caller, the complete FDE and its references.
+VALUE = 0x46576f0
+NAME = 0x4663600
+MESSAGE = b"internal error: entered unreachable code"
+# Each offset points to a signed disp32, first in the target and then in the probe.
+LITERALS = {
+    "MainAgent": [(92, 94, b"v"), (134, 136, b"a"), (556, 556, MESSAGE)],
+    "ExtraAgent": [(96, 100, b"n"), (162, 160, b"v"), (203, 201, b"a"), (620, 620, MESSAGE)],
+}
+CALLS = {"MainAgent": [(108, 110, VALUE)], "ExtraAgent": [(112, 116, NAME), (175, 173, VALUE)]}
+# The callee fields are the same in both images. They reference serialize_key,
+# the value writer, the error and its location, panic and RawVec reserve calls.
+ENTRIES = {
+    VALUE: (0x46577ee, (16, 101, 169, 176, 187, 211, 244), 0x4592eb0, "11collect_str"),
+    NAME: (0x4663742, (15, 117, 171, 178, 189, 222, 270, 309), 0x46708b0, "27format_escaped_str_contents"),
+}
+
+
+def destination(body, start, field, opcode):
+    require(body[field - len(opcode):field] == opcode, "wrong reference opcode")
+    return start + field + 4 + struct.unpack_from("<i", body, field)[0]
+
+
+def check_image(data, secs, fdes, callers, syms=None):
+    probe = syms is not None
+    rel = relative(data, secs)
+    text, = [s for s in secs if s["name"] == ".text"]
+    starts, endpoints = {}, {}
+
+    def function(address, size):
+        fde, = [r for r in fdes if r["start"] == address]
+        require(text["address"] <= address and address + size <= text["address"]+text["size"], "outside .text")
+        require(fde["end"] == address + size and fde["lsda"] is None, "wrong FDE extent")
+        return read(data, secs, address, size)
+
+    for name, start, end, _ in TARGETS:
+        va = callers[name]
+        body = function(va, end - start)
+        for a, b, literal in LITERALS[name]:
+            opcode = b"\x48\x8d\x3d" if literal == MESSAGE else b"\x48\x8d\x35"
+            ref = destination(body, va, b if probe else a, opcode)
+            require(read(data, secs, ref, len(literal)) == literal, "wrong caller literal")
+        for a, b, role in CALLS[name]:
+            dest = destination(body, va, b if probe else a, b"\xe8")
+            require(dest == starts.setdefault(role, dest) and (probe or dest == role), "wrong entry destination")
+
+    bodies = {}
+    for role, (end, offsets, writer, writer_name) in ENTRIES.items():
+        va, size = starts[role], end-role
+        if probe:
+            symbol, length = syms[va]
+            require(symbol.startswith("_ZN10serde_core3ser12SerializeMap15serialize_entry17h") and
+                    length == size, "wrong SerializeMap entry symbol or length")
+        body = function(va, size)
+        key, value, message, location, panic, *reserve = offsets
+        for off, target, tag in [(key, 0x4713ba0, "13serialize_key"), (value, writer, writer_name),
+                                 (panic, 0x1680e60, "panicking5panic"),
+                                 *((o, 0x43bd910, "21do_reserve_and_handle") for o in reserve)]:
+            if off == panic:
+                slot = destination(body, va, off, b"\xff\x15")
+                require(probe or slot == 0x64df730, "wrong panic slot")
+                dest = rel[slot]
+            else:
+                dest = destination(body, va, off, b"\xe8")
+            require(dest == endpoints.setdefault(target, dest), "inconsistent helper destination")
+            require(tag in syms[dest][0] if probe else dest == target, "wrong helper destination")
+        msg = destination(body, va, message, b"\x48\x8d\x3d")
+        require(read(data, secs, msg, len(MESSAGE)) == MESSAGE, "wrong entry panic message")
+        loc = destination(body, va, location, b"\x48\x8d\x15")
+        n, line, col = struct.unpack("<QII", read(data, secs, loc + 8, 16))
+        path = read(data, secs, rel[loc], n)
+        require(b"serde_json" in path and path.endswith(b"/src/ser.rs") and (line, col) == (664, 42),
+                "wrong entry panic location")
+        bodies[role] = body
+    return {va: CALLEES[role] for role, va in starts.items()}, bodies
+
+
+def check_fields(old, new, offsets):
+    require(len(old) == len(new), "size drift")
+    changed = [i for i, (a, b) in enumerate(zip(old, new)) if a != b]
+    require(set(changed) <= {i for off in offsets for i in range(off, off + 4)}, "non-operand drift")
+    return changed
+
+
+def compare_snapshot(saved, rebuilt):
+    # Preserve the old raw result, even when the current compiler orders the
+    # two entries differently or shifts the literal block relative to .text.
+    require(digest(saved) == "0b732ebe943541606fa3d7c183aa1aa9f97b3cc3c87af2aef63d2a935548e86d",
+            "original body.bin drift")
+    shifts = set()
+    pos = 0
+    for name, start, end, _ in TARGETS:
+        old = saved[pos:pos + end - start]
+        new = rebuilt[pos:pos + end - start]
+        offsets = [b for _, b, _ in LITERALS[name] + CALLS[name]]
+        changed = check_fields(old, new, offsets)
+        for _, off, _ in LITERALS[name]:
+            shifts.add(struct.unpack_from("<i", new, off)[0] - struct.unpack_from("<i", old, off)[0])
+        print(name, "rebuilt", digest(new), "raw differences from body.bin", changed, file=sys.stderr)
+        pos += end - start
+    require(pos == len(saved) == len(rebuilt) and len(shifts) == 1, "inconsistent literal layout or size")
+
+
+def stream(body, start, data, secs, syms=None, entries=None):
     """Instructions with in-body branches as instruction indexes and outside references as callee names."""
     md = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_64)
     insns = list(md.disasm(body, start))
@@ -120,8 +224,10 @@ def stream(body, start, data, secs, syms=None):
                 ops = CALLEES[d]
             elif any(a <= d < b for a, b in plts):
                 ops = "@plt"
+            elif d in entries:
+                ops = entries[d]
             else:
-                ops = unique(syms[d][0], CALLEES.values())
+                ops = unique(syms[d][0], [v for k, v in CALLEES.items() if k not in ENTRIES])
         m = re.search(r"\[rip ([+-]) 0x([0-9a-f]+)\]", ops)
         if m:
             disp = int(m.group(2), 16) * (1 if m.group(1) == "+" else -1)
@@ -153,18 +259,25 @@ def target(data, secs, fdes, start, end):
     return body, fde, stream(body, start, data, secs)
 
 
-def build(path):
+def build(path, expected_entries):
     subprocess.run(CARGO + ["--manifest-path", str(HERE / "harness/Cargo.toml"), "--target-dir", str(path)],
                    check=True, capture_output=True)
     data = (path / "release" / BIN).read_bytes()
     secs = sections(data)
     syms = symbols(data, secs)
-    out = dict()
+    callers = {}
     for name, start, end, sym in TARGETS:
-        (va, (full, size)), = [(v, x) for v, x in syms.items() if sym in x[0]]
-        body = read(data, secs, va, size)
-        out[name] = (body, stream(body, va, data, secs, syms))
-    return out
+        (va, (_, size)), = [(v, x) for v, x in syms.items() if sym in x[0]]
+        require(size == end - start, "wrong caller symbol size")
+        callers[name] = va
+    entries, bodies = check_image(data, secs, eh_frame_records(data, secs)[1], callers, syms)
+    for role, body in bodies.items():
+        check_fields(expected_entries[role], body, ENTRIES[role][1])
+    out = {}
+    for name, va in callers.items():
+        body = read(data, secs, va, syms[va][1])
+        out[name] = (body, stream(body, va, data, secs, syms, entries))
+    return out, entries, bodies
 
 
 def main():
@@ -175,14 +288,22 @@ def main():
     fdes = eh_frame_records(data, secs)[1]
     (ROOT / "work").mkdir(exist_ok=True)
     with tempfile.TemporaryDirectory(dir=ROOT / "work") as tmp:
-        first = build(Path(tmp) / "first")
-        second = build(Path(tmp) / "second")
-        require(all(first[n][0] == second[n][0] for n in first), "build drift")
-    result, detail, bodies = dict(), dict(), b""
+        callers = {name: start for name, start, _, _ in TARGETS}
+        _, target_entries = check_image(data, secs, fdes, callers)
+        built = build(Path(tmp) / "first", target_entries)
+        require(built == build(Path(tmp) / "second", target_entries), "build drift")
+    first = built[0]
+    saved = (HERE / "body.bin").read_bytes()
+    rebuilt = b"".join(first[name][0] for name, *_ in TARGETS)
+    compare_snapshot(saved, rebuilt)
+    result, detail, pos = {}, {}, 0
     for name, start, end, sym in TARGETS:
         captured, fde, (tins, tpads) = target(data, secs, fdes, start, end)
         body, (pins, ppads) = first[name]
-        bodies += body
+        # records.json describes the original linked body. Check its hash
+        # separately from the current linker's raw result printed above.
+        original = saved[pos:pos + len(body)]
+        pos += len(body)
         lines = list(difflib.unified_diff([" ".join(t) for t in tins], [" ".join(p) for p in pins],
                                           "target", "rebuild", n=0, lineterm=""))
         changed = [x for x in lines if x[:1] in "+-" and x[:3] not in ("+++", "---")]
@@ -193,7 +314,7 @@ def main():
         result[name] = dict(target_bytes=len(captured), rebuild_bytes=len(body), target_insns=len(tins),
                             rebuild_insns=len(pins), diff_lines=len(changed),
                             diff_lines_branch_labels_masked=len(masked_changed))
-        detail[name] = dict(fde=fde, target_body_sha256=digest(captured), source_body_sha256=digest(body),
+        detail[name] = dict(fde=fde, target_body_sha256=digest(captured), source_body_sha256=digest(original),
                             target_padding_insns=tpads, rebuild_padding_insns=ppads, diff=lines,
                             diff_branch_labels_masked=masked)
     require(result == EXPECTED, "result changed %r" % result)
@@ -205,11 +326,12 @@ def main():
                   callees=dict((hex(k), v) for k, v in sorted(CALLEES.items())),
                   got=dict((hex(k), v) for k, v in sorted(GOT.items())),
                   functions=detail, comparison=result)
-    for name, value in [("records.json", (json.dumps(report, indent=2) + "\n").encode()), ("body.bin", bodies)]:
-        path = HERE / name
-        if write:
-            path.write_bytes(value)
-        require(path.read_bytes() == value, "drift in " + name)
+    path = HERE / "records.json"
+    value = (json.dumps(report, indent=2) + "\n").encode()
+    if write:
+        require(saved == rebuilt, "cannot replace the original linked layout")
+        path.write_bytes(value)
+    require(path.read_bytes() == value, "drift in records.json")
     print(json.dumps(result, sort_keys=True))
 
 

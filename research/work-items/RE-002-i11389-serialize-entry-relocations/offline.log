@@ -1,0 +1,101 @@
+RE-002 #11389: spotAssetCtxs serialize_entry types and relocation closure
+Target: Linux x86-64 node #115
+Target SHA-256: a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Base: 375aeb7a680b955d7e2fa2a18e270c2dd7e7dec9
+Branch: kimi/i11389-entry-types-20261217
+Worktree: ~/hl115-kimi-11389-entry-types
+Sandbox: Boat bx_72c3t4tg (Linux)
+Analysis: focused static byte/disassembly analysis only; captured ELF never executed.
+Tools: Python 3.12.3; Capstone 5.0.7; GNU objdump 2.42; GNU readelf 2.42.
+GNU objdump was used for initial bounded inspection. Capstone performs the replay.
+
+=== Focused replay ===
+$ python3 research/work-items/RE-002-i11389-serialize-entry-relocations/verify.py
+rejected changed key length: 0x2f1604f
+rejected changed element stride: 0x2ebb50a
+rejected changed element callee: 0x2ebb4fc
+rejected changed target body: SHA-256
+rejected changed key literal: 0x6441b9
+rejected removed relocation: record drift
+rejected changed destination: record drift
+rejected changed value type: record drift
+rejected changed caller: record drift
+{
+  "verified": {
+    "relocation_sites": 13,
+    "newly_resolved_since_prior_pr": 12,
+    "same_sibling_destinations": 1,
+    "direct_target_edges": 1,
+    "direct_wrapper_edges": 1
+  },
+  "key": "str",
+  "value": "Vec<SpotAssetCtxApi>",
+  "caller_key": "spotAssetCtxs",
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "captured_binary_executed": false
+}
+RESULT: PASS. The same output was produced by --record generation and by normal replay against the saved records/disassembly. All nine corruption controls were rejected.
+
+=== Analysis readiness ===
+$ make doctor
+python3 tools/doctor.py
+{
+  "analysis_ready": true,
+  "exact_rebuild_ready": false,
+  "missing_rebuild_evidence": [
+    "Recovered Cargo manifests and dependency locks",
+    "Target Linux build flags and exact LLVM/fork provenance",
+    "Accepted reconstructed implementation and comparison harness"
+  ],
+  "captured_binaries_executed": false
+}
+RESULT: PASS for analysis readiness. exact_rebuild_ready=false is the documented reconstruction gap, not a failure of this static packet.
+
+=== Repository verification ===
+The first verify attempt authenticated artifact hashes and signatures, then stopped because the fresh worktree lacked the pinned submodule reference:
+artifacts: Missing pinned reference: upstream/node/pub_key.asc; run git submodule update --init --recursive
+make: *** [Makefile:12: verify] Error 1
+The exact pinned submodules were initialized; no submodule commit was advanced.
+
+$ git submodule status
+ 703f10ed0d49193161a53be7e34086c2117858e8 upstream/block-importer (heads/main)
+ d7e66aa751ffbd19bfd2b90fd5d9a3d8f32d99ee upstream/contracts (heads/master)
+ 984357d36a46c95d1426f042e30a3adf2f48e388 upstream/historical_data (heads/master)
+ d0945c699d9d4774417f4355b10744e7cd420df8 upstream/hyper-evm-sync (heads/main)
+ 405cc08b17a727ee51b0f9128918955a84439915 upstream/node (heads/main)
+ 8b4f237904f683aca2dba21a07d87e831ead2a97 upstream/order_book_server (heads/main)
+
+$ make verify
+python3 tools/artifacts.py verify
+SHA-256 OK: artifacts/keys/pub_key.asc
+SHA-256 OK: artifacts/node/115/hl-node
+SHA-256 OK: artifacts/node/115/hl-node.asc
+SHA-256 OK: artifacts/node/115/node_metadata.json
+SHA-256 OK: artifacts/visor/captured/hl-visor
+SHA-256 OK: artifacts/visor/captured/hl-visor.asc
+Valid signature: artifacts/node/115/hl-node
+Valid signature: artifacts/visor/captured/hl-visor
+Pinned upstream binary, signature and public key match.
+python3 tools/verify_imports.py
+Verified 39 imported files and all pinned source repositories.
+python3 tools/verify_packets.py
+Verified 11128 evidence-packet manifests and 82504 entries (2 grandfathered rows reference no committed file).
+RESULT: PASS. This run preceded creation of this packet's manifest; the new manifest is checked separately after this log is finalized.
+
+=== Catalogue check and pinned-base control ===
+$ make catalogue-check
+python3 tools/catalogue.py --check
+Stale catalogue: research/catalogue/components.json; run make catalogue
+make: *** [Makefile:32: catalogue-check] Error 1
+RESULT: FAIL.
+
+The new untracked packet was then moved temporarily outside research/work-items, leaving the tracked tree exactly at the pinned base, and the same check was run. A shell trap restored the packet on exit.
+Pinned-base comparison at 375aeb7a680b955d7e2fa2a18e270c2dd7e7dec9
+python3 tools/catalogue.py --check
+Stale catalogue: research/catalogue/components.json; run make catalogue
+make: *** [Makefile:32: catalogue-check] Error 1
+RESULT: FAIL, identical on the unchanged pinned base. This is pre-existing generated-catalogue drift, not caused by this packet. No catalogue, registry, progress, gate, or generated file was changed to suppress it.
+
+=== Validation boundary ===
+Focused replay, make doctor, and make verify passed. make catalogue-check has the documented pre-existing failure above. MANIFEST.sha256 verification and git diff --check are run after this log is finalized. Full make test was not run; focused replay plus repository verification was the selected scope. No hosted CI result is claimed.
+No captured execution, node networking, signing, keys, provider probing, paid dataset access, main push, or merge occurred. GitHub access was used only to inspect the prior PR and publish this separate evidence branch/PR.

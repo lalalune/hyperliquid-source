@@ -398,22 +398,35 @@ def archived_decoder_repeats(snapshot, mine, registered, pins):
     return repeats
 
 
-# Neither export supplies compiler bytes. A revised file must be reviewed
+# These exports supply no new compiler bytes. A revised file must be reviewed
 # again before its records can be distinguished from competing comparisons.
 OWNERS = 'research/work-items/RE-002-node115-library-owner-corrections/corrections.json'
 RPC = 'research/work-items/RE-011-i3922-evm-rpc-ownership-hash-error-data/observations.json'
+ANCHOR_SUBSET = 'research/work-items/RE-001-i11362-w12n17-signed-dispatch/anchor-subset.json'
 METADATA = {
+    ANCHOR_SUBSET: '22cbab1cf2b6456f7e777a871bcde41cb1d850dbbbc3f8f8c1d6bea6db81b6e2',
     OWNERS: '5fc369cd400a9e2aa996649d175cd5de35237e9d59a7815f07af0b8cd4a89187',
     RPC: '308835d837696bd43289528be7be151b21fe7cd7f12340cb68aa01a4bc588b1f',
 }
 
 
 def metadata_extents(path, data, mine, registered):
-    """Recognize only Wave 18's existing owners and one native listing."""
+    """Recognize Wave 18's existing owners, dispatch references and one native listing."""
     if path not in METADATA or sha(data) != METADATA[path]:
         return set()
     doc = json.loads(data)
     result = set()
+    if path == ANCHOR_SUBSET:
+        # The signed-dispatch audit quotes three complete registry rows.
+        # All fields, including both source pointers, must still be identical.
+        for row in doc:
+            key = (row['start'], row['end'])
+            own = mine.get(key)
+            if (own and row == registered.get(key) and row['target'] == 'node115'
+                    and row['id'] == own['id']
+                    and row['source']['body_sha256'] == own['source_body_sha256']):
+                result.add(key)
+        return result
     for row in doc if path == OWNERS else doc['windows']:
         key = (row['start'], row['end']) if path == OWNERS else (int(row['start'], 16), int(row['end'], 16))
         own, live = mine.get(key), registered.get(key)
