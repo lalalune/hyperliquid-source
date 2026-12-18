@@ -120,11 +120,83 @@ def destination(body, start, field, opcode):
     return start + field + 4 + struct.unpack_from("<i", body, field)[0]
 
 
+# The caller loads memcpy and calls four internal helpers through the GOT.
+# The first displacement moves with the differing register allocation.
+GOT_FIELDS = {
+    "MainAgent": ((353, 355), 505, 574, 692, 705),
+    "ExtraAgent": ((422, 424), 523, 638, 756, 769),
+}
+GOT_TARGETS = (
+    (0x64df508, None, None, "memcpy"),
+    (0x64e0b08, 0x5c54800, 121, r"_ZN10serde_json5error5Error6syntax17h[0-9a-f]{16}E"),
+    (0x64df730, 0x1680e60, 18, r"_RNvNtCs\w+_4core9panicking5panic"),
+    (0x64df520, 0x1681da0, 25, r"_RNvNtNtCs\w+_4core9panicking11panic_const24panic_const_add_overflow"),
+    (0x64df848, 0x1681e40, 25, r"_RNvNtNtCs\w+_4core9panicking11panic_const24panic_const_sub_overflow"),
+)
+LOCATION_FIELDS = {"MainAgent": (563, 686, 699), "ExtraAgent": (627, 750, 763)}
+LOCATIONS = ((0x6493ad0, 664, 42), (0x64787e0, 2022, 9), (0x64787c8, 2032, 9))
+
+
+def got_fields(name, probe):
+    memcpy, *calls = GOT_FIELDS[name]
+    return (memcpy[int(probe)], *calls)
+
+
+def check_link_fields(data, secs, fdes, bodies, callers, syms=None):
+    probe = syms is not None
+    shared = {}
+
+    def bind(key, addr, section, size):
+        section, = [s for s in secs if s["name"] == section]
+        require(section["address"] <= addr and addr + size <= section["address"] + section["size"],
+                "wrong reference section")
+        require(addr == shared.setdefault(key, addr) and (probe or addr == key), "wrong shared destination")
+
+    for name, body in bodies.items():
+        for off, (slot, target, _, _) in zip(got_fields(name, probe), GOT_TARGETS, strict=True):
+            op = b"\x48\x8b\x2d" if target is None else b"\xff\x15"
+            bind(slot, destination(body, callers[name], off, op), ".got", 8)
+        for off, (location, line, _) in zip(LOCATION_FIELDS[name], LOCATIONS, strict=True):
+            op = b"\x48\x8d\x15" if line == 664 else b"\x48\x8d\x3d"
+            bind(location, destination(body, callers[name], off, op), ".data.rel.ro", 24)
+
+    rows = {addr: [] for addr in shared.values()}
+    for slot, info, add in struct.iter_unpack("<QQq", table(data, secs, ".rela.dyn")):
+        if slot in rows:
+            rows[slot].append((info, add))
+    require(len(rows) == 8 and all(len(group) == 1 for group in rows.values()), "missing or ambiguous relocation")
+    for slot, target, size, pattern in GOT_TARGETS:
+        (info, dest), = rows[shared[slot]]
+        if target is None:
+            require(info & 0xffffffff == 6 and dest == 0 and globdat(data, secs)[shared[slot]] == pattern,
+                    "wrong memcpy import")
+            continue
+        require(info == 8 and (probe or dest == target), "wrong GOT relocation")
+        if probe:
+            symbol, length = syms.get(dest, ("", 0))
+            require(re.fullmatch(pattern, symbol) and length == size, "wrong GOT symbol or size")
+        text, = [s for s in secs if s["name"] == ".text"]
+        require(text["address"] <= dest and dest + size <= text["address"] + text["size"], "helper outside .text")
+        helper, = [f for f in fdes if f["start"] == dest]
+        require(helper["end"] == dest + size and (helper["lsda"] is not None) == (target == 0x5c54800),
+                "wrong GOT helper extent or LSDA")
+    for location, line, col in LOCATIONS:
+        addr = shared[location]
+        (info, path), = rows[addr]
+        require(info == 8, "wrong Location relocation")
+        bind(0x449ad3, path, ".rodata", 1)
+        length, row, column = struct.unpack("<QII", read(data, secs, addr + 8, 16))
+        suffix = (b"/src/node-runtime/vendor/serde_json-1.0.154/src/ser.rs" if probe else
+                  b"/code_Mainnet/z_vendor/serde_json/src/ser.rs")
+        require((row, column) == (line, col) and read(data, secs, path, length).endswith(suffix),
+                "wrong caller panic location")
+
+
 def check_image(data, secs, fdes, callers, syms=None):
     probe = syms is not None
     rel = relative(data, secs)
     text, = [s for s in secs if s["name"] == ".text"]
-    starts, endpoints = {}, {}
+    starts, endpoints, caller_bodies = {}, {}, {}
 
     def function(address, size):
         fde, = [r for r in fdes if r["start"] == address]
@@ -134,7 +206,7 @@ def check_image(data, secs, fdes, callers, syms=None):
 
     for name, start, end, _ in TARGETS:
         va = callers[name]
-        body = function(va, end - start)
+        body = caller_bodies[name] = function(va, end - start)
         for a, b, literal in LITERALS[name]:
             opcode = b"\x48\x8d\x3d" if literal == MESSAGE else b"\x48\x8d\x35"
             ref = destination(body, va, b if probe else a, opcode)
@@ -143,6 +215,7 @@ def check_image(data, secs, fdes, callers, syms=None):
             dest = destination(body, va, b if probe else a, b"\xe8")
             require(dest == starts.setdefault(role, dest) and (probe or dest == role), "wrong entry destination")
 
+    check_link_fields(data, secs, fdes, caller_bodies, callers, syms)
     bodies = {}
     for role, (end, offsets, writer, writer_name) in ENTRIES.items():
         va, size = starts[role], end-role
@@ -186,18 +259,24 @@ def compare_snapshot(saved, rebuilt):
     # two entries differently or shifts the literal block relative to .text.
     require(digest(saved) == "0b732ebe943541606fa3d7c183aa1aa9f97b3cc3c87af2aef63d2a935548e86d",
             "original body.bin drift")
-    shifts = set()
+    shifts = {"literal": set(), "got": set(), "location": set()}
     pos = 0
     for name, start, end, _ in TARGETS:
         old = saved[pos:pos + end - start]
         new = rebuilt[pos:pos + end - start]
-        offsets = [b for _, b, _ in LITERALS[name] + CALLS[name]]
+        groups = {"literal": [b for _, b, _ in LITERALS[name]],
+                  "got": got_fields(name, True), "location": LOCATION_FIELDS[name]}
+        offsets = [b for _, b, _ in CALLS[name]] + [off for fields in groups.values() for off in fields]
         changed = check_fields(old, new, offsets)
-        for _, off, _ in LITERALS[name]:
-            shifts.add(struct.unpack_from("<i", new, off)[0] - struct.unpack_from("<i", old, off)[0])
+        for group, fields in groups.items():
+            for off in fields:
+                shifts[group].add(struct.unpack_from("<i", new, off)[0] - struct.unpack_from("<i", old, off)[0])
         print(name, "rebuilt", digest(new), "raw differences from body.bin", changed, file=sys.stderr)
         pos += end - start
-    require(pos == len(saved) == len(rebuilt) and len(shifts) == 1, "inconsistent literal layout or size")
+    require(pos == len(saved) == len(rebuilt), "inconsistent size")
+    for group, deltas in shifts.items():
+        require(len(deltas) == 1, "inconsistent %s layout" % group)
+        print(group, "displacement change", next(iter(deltas)), file=sys.stderr)
 
 
 def stream(body, start, data, secs, syms=None, entries=None):
