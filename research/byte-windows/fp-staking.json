@@ -26339,6 +26339,33 @@
           "relocations"
         ]
       }
+    },
+    {
+      "id": "node115-staking-jailed-history-420bba0",
+      "component": "staking",
+      "target": "node115",
+      "start": 69254048,
+      "end": 69254592,
+      "label": "End-block jailed signer history snapshot and retention (0x420bba0)",
+      "target_body_sha256": "599321fc22dc5091e514585ef35a9d00dcc2f1fcd29bc8bb60c7429da9e57399",
+      "evidence": "research/work-items/RE-008-staking-jailed-history-420bba0/census.json",
+      "source_kind": "first-party clean-room Rust rebuild",
+      "source": {
+        "path": "research/work-items/RE-008-staking-jailed-history-420bba0/bodies.bin",
+        "offset": 0,
+        "encoding": "binary",
+        "length": 544,
+        "body_sha256": "1f746aa3b75c914d6b9028425a2cce20c8943942141ec209e0cc8de72d383cdc"
+      },
+      "boundary_basis": "Complete #115 FDE, rustc STT_FUNC, CFI and call from 0x3c3fb29",
+      "relocations": {
+        "path": "research/work-items/RE-008-staking-jailed-history-420bba0/census.json",
+        "pointer": [
+          "records",
+          0,
+          "relocations"
+        ]
+      }
     }
   ]
 }
