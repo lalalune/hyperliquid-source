@@ -49,7 +49,7 @@ Byte figures include open-source dependency windows; see the generated tables be
 | Measure | Done | Share |
 | --- | ---: | ---: |
 | Milestones with complete evidence | 31 of 102 | **30%** |
-| Node code matched | 19.0 of 24.4 MB | **78%** |
+| Node code matched | 19.0 of 24.5 MB | **78%** |
 | All code matched, including libraries | 67.4 of 83.7 MB | 80% |
 | Modules that build | 23 of 23 | 100% |
 | Modules finished | 1 of 23 | 4% |
@@ -65,7 +65,7 @@ masking linked addresses. Another 10.8 MB is not yet assigned to a module or a m
 | --- | ---: | ---: | ---: |
 | [Global configuration](docs/COMPONENTS.md#constants) | **100%** | 45 of 45 | 37 KB |
 | [Serialization fork](docs/COMPONENTS.md#serialization) | **99%** | 192 of 193 | 102 KB |
-| [Action wire and signing](docs/COMPONENTS.md#action-wire) | **86%** | 4,055 of 4,368 | 4,570 KB |
+| [Action wire and signing](docs/COMPONENTS.md#action-wire) | **86%** | 4,058 of 4,371 | 4,584 KB |
 | [Assets and fixed-point quantities](docs/COMPONENTS.md#assets) | **85%** | 768 of 815 | 795 KB |
 | [Staking and validator lifecycle](docs/COMPONENTS.md#staking) | **83%** | 739 of 770 | 1,123 KB |
 | [Fees and volume](docs/COMPONENTS.md#fees) | **83%** | 395 of 424 | 455 KB |
@@ -76,7 +76,7 @@ masking linked addresses. Another 10.8 MB is not yet assigned to a module or a m
 | [Remaining L1 state helpers](docs/COMPONENTS.md#l1-shared) | **80%** | 562 of 605 | 811 KB |
 | [Bridge and withdrawals](docs/COMPONENTS.md#bridge) | **78%** | 336 of 372 | 372 KB |
 | [Network transport](docs/COMPONENTS.md#transport) | **78%** | 242 of 260 | 172 KB |
-| [Foundation utilities](docs/COMPONENTS.md#foundation) | **76%** | 5,960 of 6,475 | 5,889 KB |
+| [Foundation utilities](docs/COMPONENTS.md#foundation) | **76%** | 5,960 of 6,474 | 5,887 KB |
 | [DEX registry](docs/COMPONENTS.md#dex-registry) | **71%** | 624 of 738 | 958 KB |
 | [Clearinghouses and risk](docs/COMPONENTS.md#risk) | **70%** | 872 of 981 | 720 KB |
 | [Block execution and state](docs/COMPONENTS.md#abci) | **69%** | 2,162 of 2,368 | 1,154 KB |
