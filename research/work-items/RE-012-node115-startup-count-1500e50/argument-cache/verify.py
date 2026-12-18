@@ -124,12 +124,22 @@ def place(row, code, va):
     require(bytes(source) == code, 'placement')
 
 
-def compare(folder, image, frames, reordered):
+def compare(folder, image, frames, profile):
     build = count.extract(folder)
     old = json.loads((HERE.parent/'census.json').read_bytes())
     require(build['count']['body'] == old['records'][0]['source']['body'], 'count body drift')
     flow = count.check_flow(build, image.read(count.VA, 1083), image)
-    count.verify_wrappers(build, image, join_padding=4)
+    if profile == 'imported':
+        # This profile regresses read_output. Reject it for wrapper credit.
+        candidate = bytes.fromhex(build['output']['body'])
+        target = image.read(count.output.VA, 737, '.text')
+        require(len(candidate) == 734 and image.fdes[count.output.VA] == count.output.VA + len(target)
+                and target[0x249:0x24e].hex() == '4d85ff7425'
+                and candidate[0x249:0x24b].hex() == '7425', 'output control')
+        joined, _ = count.join.place(build['join'])
+        require(joined == image.read(count.join.VA, 469, '.text'), 'join regression')
+    else:
+        count.verify_wrappers(build, image, join_padding=4)
     objects = Objects(folder)
     fields = build['count']['relocations']
     cell, table, location = [objects.lookup(fields[i]['symbol']) for i in (13, 15, 16)]
@@ -196,7 +206,7 @@ def compare(folder, image, frames, reordered):
             require(r['addend'] == (-3 if dest == 0x4676f2 else -4), 'RELA addend')
             row['fields'].append(dict(r, dest=dest))
         if va == INIT:
-            check_initializer(row, native, image, reordered)
+            check_initializer(row, native, image, profile)
         else:
             place(row, native, va)
             obj = bytes.fromhex(row['fde'])
@@ -207,9 +217,10 @@ def compare(folder, image, frames, reordered):
     return dict(target_sha256=count.rep.readers.SHA, build=build, flow=flow, links=links, rows=rows)
 
 
-def check_initializer(row, native, image, reordered):
+def check_initializer(row, native, image, profile):
     source = bytes.fromhex(row['body'])
-    require((len(source), len(native)) == (2502 if reordered else 2448, 2364), 'initializer extent')
+    length = {'cache': 2448, 'order': 2502, 'imported': 2498}[profile]
+    require((len(source), len(native)) == (length, 2364), 'initializer extent')
     operands = {}
     for at, i in count.decode(source).items():
         if 'rip' in i.op_str and i.size == i.disp_offset + 4:
@@ -242,15 +253,16 @@ def check_initializer(row, native, image, reordered):
     row['source_sites'] = sites(source, bytes.fromhex(row['lsda']), {
         pc: symbols[pc+i.size-4] for pc, i in count.decode(source).items()
         if i.mnemonic == 'call' and pc+i.size-4 in symbols})
-    check_landings(row, reordered)
+    check_landings(row, profile)
 
 
-def check_landings(row, reordered):
-    for key, landing in [('target_sites', 0x91b), ('source_sites', 0x9a4 if reordered else 0)]:
+def check_landings(row, profile):
+    args_landing = {'cache': 0, 'order': 0x9a4, 'imported': 0x9a0}[profile]
+    for key, landing in [('target_sites', 0x91b), ('source_sites', args_landing)]:
         args, = [s for s in row[key] if s['dest'] == 0x64e1290]
         require(args['landing'] == landing and args['action'] == 0, 'Args cleanup')
         trim = [bool(s['landing']) for s in row[key] if s['dest'] == 0x150caf0]
-        require(trim == [key == 'source_sites'] * 2, 'trim landing coverage')
+        require(trim == [key == 'source_sites' and profile != 'imported'] * 2, 'trim landing coverage')
 
 
 def sites(data, lsda, destinations):
@@ -304,7 +316,7 @@ def main():
         frames[addr] = f
     print(count.rep.readers.SHA)
     require(image.read(0x63f0a50, 6).hex() == 'ff2522d70f00', 'resume PLT')
-    a, b, c, d = [compare(folder, image, frames, i >= 2) for i, folder in enumerate(args.builds)]
+    a, b, c, d = [compare(folder, image, frames, 'order' if i >= 2 else 'cache') for i, folder in enumerate(args.builds)]
     require(a == b and c == d, 'export drift')
     for key, row in c['rows'].items():
         if key != hex(INIT):
@@ -325,7 +337,7 @@ def main():
         else:
             trial['body'] += '00'
         try:
-            check_initializer(trial, bytes.fromhex(trial['native']), image, False)
+            check_initializer(trial, bytes.fromhex(trial['native']), image, 'cache')
         except ValueError:
             continue
         raise ValueError('accepted initializer change ' + change)

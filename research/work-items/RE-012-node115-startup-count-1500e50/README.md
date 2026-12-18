@@ -181,3 +181,110 @@ for i in A B; do
 done
 python3 -B "$d/argument-cache/verify.py" work/{cell,fixed}25{A,B}
 ```
+
+## Follow-up at 0x1568de0 and 0x1536720
+
+On the same #115 digest the order profile gives the right cleanup at
+argument acquisition. Can it also recover the two trim call sites?
+Raising the ThinLTO instruction import limit from 177 to 178 produces all 35 call
+destinations in native address order with the same exception-table
+classification. It introduces a separate mismatch in the command result
+wrapper. This experiment does not replace either registered build.
+
+[unwind.py](argument-cache/unwind.py) walks each ordinary control-flow
+graph from entry. It tracks whether every path to a register call carries
+a load of the observed release slot at 0x64df4a0, including the back
+edges. It invalidates the fact at writes to any width of that register.
+This assumes SysV callee preservation. Five register calls through r15
+in the native code and r12 in the object reach the same slot. The other
+30 calls use direct or RIP-relative operands. The ordered list is a
+static comparison, independent of how often each path runs.
+
+The [tables](argument-cache/unwind.json) retain each call PC as an offset,
+its destination (slot VA for indirect calls), landing and action. The
+comparison keeps missing entries distinct from explicit landing zero,
+and numbers nonzero landing offsets in first-use order. It preserves the
+sharing pattern across seven landings. Limit 177 reproduces the default order initializer and LSDA and fails at
+zero-based indices 2 and 21. In the import experiment the first trim
+has no entry and the last lies in a zero-landing range as in #115. The
+iterator drop at index 31 is the sole action 1 call. The negative controls
+change each release register, a destination, a landing and an action.
+
+The saved post-optimization bitcode distinguishes the two profiles.
+The Linux rustc 1.95.0 libLLVM reader finds two invokes in the
+initializer and one in read_output at limit 177. At 178 each becomes
+a call to a trim specialization declared nounwind. The declarations,
+attribute groups and call lines are in the export. The callers use
+separate probe and wrapper specializations. Their changes coincide
+under this flag. That observation does not identify the original
+profile or attribute the wrapper change to a specific compiler pass.
+
+The initializer still differs at 2,498 vs 2,364 bytes. Neither exact
+landing offsets nor the cleanup instructions, CFI, type or action tables
+are established equal. The join still places at 469 bytes. The command
+wrapper now has 734 vs 737 bytes. At +0x249 the target tests r15 before
+the conditional jump. The candidate jumps immediately. The two Rust
+objects have 164 corresponding instructions after accounting for this
+one missing instruction and local branch offsets. All 28 relocation
+expressions and 23 call-site landing decisions correspond after the
+three-byte shift. The branch at +0x23a reaches +0x249 with flags from
+testing rdx after copying it to r15. On that edge the extra test repeats
+the zero decision. No extent credit,
+new window or gate follows. The import limit is an experimental setting.
+Next try placing the initializer and its trim in one codegen unit
+while preserving the independent wrapper specialization.
+
+After preparing work/render22, run from repository root. Both settings are built twice and checked against the default order export.
+The new Rust inputs are identical to the order control, including the
+scratch path remap. Only the import setting changes. See the
+[offline log](argument-cache/unwind.log).
+
+```sh
+d=research/work-items/RE-012-node115-startup-count-1500e50
+for mode in low high; do
+    for i in A B; do bash "$d/build.sh" work/render22 "work/edge25$mode$i" "$mode"; done
+done
+python3 -B "$d/argument-cache/unwind.py" work/edge25{low,high}{A,B}
+```
+
+### Does matching call order preserve the paths?
+
+No. The destination list conceals a permutation of six calls to
+0x156b230. [flow.py](argument-cache/flow.py) identifies the four unrolled
+calls by RSI derived from RBX at offsets 0, 16, 32 and 48. The single
+loop copies R15 in the target and R13 in the object. The tail computes
+the length minus 21. The first lane and the single loop clear ECX.
+The others move the flag from R14D or R12D. In native call numbering
+(starting at zero), sites 6, 7, 8, 9, 10 and 13 occur at object indices
+7, 8, 9, 10, 6 and 13. This is a local operand classification, with
+the same role inferred for the two flag registers.
+
+Starting from each call's fallthrough and separately from its nonzero
+landing, walk to the next calls or normal return (sink 35). Treat
+allocation error, panic, bounds failures, panic in cleanup and unwind
+resume as nonreturning. After reordering the search sites, all 124
+native normal edges and 18 landing edges occur in the object. Only the
+object has seven additional normal edges from sites 1, 6 through 10
+and 13 to the allocation error at site 29. This is conservative CFG
+reachability. It includes infeasible branches and ignores path counts.
+
+The raw target at +0x61b subtracts RBX from R13 and branches on zero.
+At +0x65a the object subtracts RBX from R14 and adds a sign branch
+at +0x65d to +0x939 before checking zero. It can reach the allocation
+error without first calling the allocator. Omitting just that taken
+edge in a diagnostic graph traversal accounts for all seven extra
+edges. No bytes change. Both allocator null-result paths to site 29
+remain. For a valid Rust string and a suffix starting in bounds, its
+length cannot exceed isize::MAX. This comparison does not prove input
+invariants, branch predicates, instruction identity or unwind behavior.
+
+After the unwind replay above run the command below. [flow.json](argument-cache/flow.json)
+retains both complete edge sets and the search operands. The
+[log](argument-cache/flow.log) includes negative controls for an offset
+and a branch condition. Use --write to refresh the JSON exports from
+either script. Next determine which inlining boundary preserves the
+suffix range in optimized IR.
+
+```sh
+python3 -B "$d/argument-cache/flow.py"
+```
