@@ -398,7 +398,7 @@ def constants(data, secs):
 
 
 def classify_buffer(n, c):
-    if not isinstance(n, int) or n < 0 or n > U64_MAX:
+    if type(n) is not int or n < 0 or n > U64_MAX:
         raise ValueError('count outside unsigned 64-bit range')
     half = n - (n >> 1)
     computed = max(min(n, c['entry_count_cap']), half)
@@ -415,7 +415,7 @@ def classify_buffer(n, c):
 
 
 def min_run(n, c):
-    if not isinstance(n, int) or n < 0 or n > U64_MAX:
+    if type(n) is not int or n < 0 or n > U64_MAX:
         raise ValueError('count outside unsigned 64-bit range')
     if n < 2:
         return None
@@ -443,7 +443,7 @@ def scan_run(rows):
 
 def validate_sorted_rows(rows):
     for index, item in enumerate(rows):
-        if len(item) != 2 or not isinstance(item[0], int) or not 0 <= item[0] <= U64_MAX:
+        if len(item) != 2 or type(item[0]) is not int or not 0 <= item[0] <= U64_MAX:
             raise ValueError('invalid synthetic row')
         if index and rows[index - 1][0] > item[0]:
             raise ValueError('synthetic run is not sorted')
@@ -516,11 +516,11 @@ def ring_lookup_model(capacity, head, keys, key):
     target restriction. It returns (0, position) for a hit, (1, position) for
     a miss. The byte-backed branches do not validate the caller's invariants.
     """
-    if not isinstance(capacity, int) or not 0 <= capacity <= 65536:
+    if type(capacity) is not int or not 0 <= capacity <= 65536:
         raise ValueError('invalid synthetic capacity')
-    if not isinstance(head, int) or head < 0 or (head >= capacity if capacity else head != 0):
+    if type(head) is not int or head < 0 or (head >= capacity if capacity else head != 0):
         raise ValueError('invalid synthetic head')
-    if len(keys) > capacity or not isinstance(key, int) or not 0 <= key <= U64_MAX:
+    if len(keys) > capacity or type(key) is not int or not 0 <= key <= U64_MAX:
         raise ValueError('invalid synthetic lookup input')
     validate_sorted_rows([(item, i) for i, item in enumerate(keys)])
     if not keys:
