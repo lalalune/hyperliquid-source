@@ -1,0 +1,48 @@
+RE-007 Linux x86-64 #115 offline rebuild
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+rustc 1.95.0 (59807616e 2026-04-14)
+Original empty-cache failure
+error: no matching package named `primitive-types` found
+location searched: crates.io index
+required by package `node115-risk-outcome-rmp v0.0.0 (<checkout>/src/node115-risk-outcome-rmp)`
+As a reminder, you're using offline mode (--offline) which can sometimes cause surprising resolution failures, if this error is too confusing you may wish to retry without `--offline`.
+Empty-cache release replay, committed bodies and field checks
+node115-risk-outcome-rmp-2bb0220 0x2bb0220..0x2bb03ae status=relocation-qualified built=398 target=398
+  bytes=398 raw_equal=356 relocation_field=44 non_relocation_differences=[]
+node115-risk-outcome-rmp-2bb0660 0x2bb0660..0x2bb095f status=relocation-qualified built=767 target=767
+  bytes=767 raw_equal=725 relocation_field=44 non_relocation_differences=[]
+node115-risk-outcome-rmp-2bb1880 0x2bb1880..0x2bb1ac2 status=relocation-qualified built=578 target=578
+  bytes=578 raw_equal=502 relocation_field=76 non_relocation_differences=[]
+node115-risk-outcome-rmp-2bb1ad0 0x2bb1ad0..0x2bb1e72 status=relocation-qualified built=930 target=930
+  bytes=930 raw_equal=858 relocation_field=72 non_relocation_differences=[]
+node115-risk-outcome-rmp-3c02f50 0x3c02f50..0x3c0324f status=relocation-qualified built=767 target=767
+  bytes=767 raw_equal=735 relocation_field=44 non_relocation_differences=[]
+node115-risk-outcome-rmp-3c04aa0 0x3c04aa0..0x3c04e4e status=relocation-qualified built=942 target=942
+  bytes=942 raw_equal=881 relocation_field=76 non_relocation_differences=[]
+node115-risk-outcome-rmp-4d797f0 0x4d797f0..0x4d79aef status=relocation-qualified built=767 target=767
+  bytes=767 raw_equal=735 relocation_field=44 non_relocation_differences=[]
+node115-risk-outcome-rmp-4d79da0 0x4d79da0..0x4d79f2e status=relocation-qualified built=398 target=398
+  bytes=398 raw_equal=363 relocation_field=44 non_relocation_differences=[]
+node115-risk-outcome-rmp-4d7aa20 0x4d7aa20..0x4d7ac6e status=relocation-qualified built=590 target=590
+  bytes=590 raw_equal=523 relocation_field=80 non_relocation_differences=[]
+node115-risk-outcome-rmp-4d7adf0 0x4d7adf0..0x4d7b19e status=relocation-qualified built=942 target=942
+  bytes=942 raw_equal=881 relocation_field=76 non_relocation_differences=[]
+RE-007-node115-risk-outcome-rmp: 10/10 complete FDEs relocation-qualified (0 raw-equal), 7079 target bytes, 6559 raw-equal bytes, 0 non-relocation differences, 0 unmatched, 30 negative controls rejected, rebuild identical
+Independent negative builds
+a) OutcomeDeployer(H160): built 930 B, target 590 B: extent mismatch (not qualified)
+a) OutcomeDeployer(H160): built 578 B, target 590 B: extent mismatch (not qualified)
+b) bare-H160 variant deployer as OutcomeDeployer: built 942 B, target 578 B: extent mismatch (not qualified)
+b) bare-H160 variant deployer as OutcomeDeployer: built 590 B, target 578 B: extent mismatch (not qualified)
+c) OutcomeEntry keys o, d, f: built 784 B, target 767 B: extent mismatch (not qualified)
+c) OutcomeEntry keys o, d, f: built 428 B, target 767 B: extent mismatch (not qualified)
+d) OutcomeSpec only inside OutcomeEntry: built 812 B, target 767 B: extent mismatch (not qualified)
+d) OutcomeSpec only inside OutcomeEntry: built 1253 B, target 767 B: extent mismatch (not qualified)
+negative variants rejected: 4/4
+Lock checks on 8ac5002923b1735780e5a32775aa67ac44838ba7 with these path patches
+[1/2] test_first_party_locks_resolve_115.py
+Ran 2 tests in 3.972s
+OK
+[2/2] test_restored_offline_locks_115.py
+Ran 6 tests in 0.493s
+OK
+Isolated unittest discovery: 2 files attempted; 0 failed.
