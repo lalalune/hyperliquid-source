@@ -51,12 +51,19 @@ def _begin_nonnull(holder):
 
 
 def nested_array_teardown(holder):
-    """holder: None, or {"elements": [...], "begin_nonnull": bool,
-    "buffer_bytes": int}. Each element is None or
-    {"string_alloc": bool, "capacity": int} where string_alloc
-    means the string pointer differs from element+0x10.
-    Returns the ordered op list."""
-    if holder is None:
+    """holder: None (inner null), or {"elements": [...],
+    "begin_nonnull": bool, "buffer_bytes": int}. Each element is
+    None or {"string_alloc": bool, "capacity": int} where
+    string_alloc means the string pointer differs from
+    element+0x10. Returns the ordered op list."""
+    # The inner pointer at [holder+0x00] is a qword: a plain 0
+    # (or 2**64 wrapping to it) is the same null inner that
+    # returns plainly, not only None -- as the buffer-inner
+    # (0x5d58ed0) and chunked-array (0x5d58fb0) sibling models
+    # already read it. Exact ints only, so an int subclass whose
+    # __and__ masks to zero cannot spell the null.
+    if holder is None or (type(holder) is int
+                          and holder & MASK64 == 0):
         return []
     if not isinstance(holder, dict):
         raise ValueError("holder is not a map: %r" % (holder,))
