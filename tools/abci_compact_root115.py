@@ -430,8 +430,8 @@ def validate_historical(data):
 
 
 def rip_target(read, site, opcode):
-    if type(site) is not int or type(opcode) is not bytes:
-        raise ValueError('RIP-relative site/opcode must be exact int/bytes')
+    if type(site) is not int or type(opcode) is not bytes or not opcode:
+        raise ValueError('RIP-relative site/opcode must be exact int/non-empty bytes')
     raw = read(site, len(opcode) + 4)
     if raw[:len(opcode)] != opcode:
         raise ValueError('unexpected RIP-relative encoding')
@@ -439,13 +439,16 @@ def rip_target(read, site, opcode):
 
 
 def immediate(read, site, opcode, fmt):
-    if type(site) is not int or type(opcode) is not bytes or type(fmt) is not str:
-        raise ValueError('immediate site/opcode/fmt must be exact int/bytes/str')
+    if type(site) is not int or type(opcode) is not bytes or not opcode or type(fmt) is not str:
+        raise ValueError('immediate site/opcode/fmt must be exact int/non-empty bytes/str')
     count = struct.calcsize(fmt)
     raw = read(site, len(opcode) + count)
     if raw[:len(opcode)] != opcode:
         raise ValueError('unexpected immediate encoding')
-    return struct.unpack_from(fmt, raw, len(opcode))[0], raw
+    values = struct.unpack_from(fmt, raw, len(opcode))
+    if len(values) != 1:
+        raise ValueError('immediate fmt must yield exactly one value')
+    return values[0], raw
 
 
 def selected_copies(read):
