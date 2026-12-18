@@ -9,7 +9,7 @@
 //! - `0x2a52620` & `0x2a3ceb0` (per-query `S+0x6a8` snapshot reader-count guard)
 
 use std::collections::{BTreeMap, VecDeque};
-use std::net::IpAddr;
+use std::net::{IpAddr, Ipv4Addr};
 
 use crate::handler::{InfoApiServer, InfoHttpResponse, RateLimiterMetricSample};
 use crate::request::{parse_info_request_kind, InfoRequestKind};
@@ -311,13 +311,31 @@ impl InfoRequestRateLimiter {
 /// (`::ffff:203.0.113.7`, as a dual-stack socket or a proxy header
 /// spells it) is the same client as the plain IPv4 form, so keying
 /// the limiter on the raw `IpAddr` gives that client two buckets and
-/// twice the budget by alternating spellings. Only the limiter key
-/// is canonicalized; `UserIp` itself and the localhost gate keep
-/// the address as presented (`::ffff:127.0.0.1` is still not
-/// localhost there).
+/// twice the budget by alternating spellings. The deprecated
+/// IPv4-compatible spelling (`::203.0.113.7`, which a proxy header
+/// can still carry) names the same client again, so it shares the
+/// bucket too; `::` and `::1` keep their own, as they are not the
+/// IPv4 unspecified/loopback addresses. Only the limiter key is
+/// canonicalized; `UserIp` itself and the localhost gate keep the
+/// address as presented (`::ffff:127.0.0.1` is still not localhost
+/// there).
 fn canonical_rate_limit_ip(ip: IpAddr) -> IpAddr {
     match ip {
-        IpAddr::V6(v6) => v6.to_ipv4_mapped().map_or(ip, IpAddr::V4),
+        IpAddr::V6(v6) => {
+            if let Some(v4) = v6.to_ipv4_mapped() {
+                return IpAddr::V4(v4);
+            }
+            let segments = v6.segments();
+            if segments[..6] == [0; 6] && !(segments[6] == 0 && segments[7] <= 1) {
+                return IpAddr::V4(Ipv4Addr::new(
+                    (segments[6] >> 8) as u8,
+                    segments[6] as u8,
+                    (segments[7] >> 8) as u8,
+                    segments[7] as u8,
+                ));
+            }
+            ip
+        }
         IpAddr::V4(_) => ip,
     }
 }
@@ -601,6 +619,32 @@ mod tests {
         let v6: IpAddr = "2001:db8::7".parse().unwrap();
         assert_eq!(limiter.used_weight(v6, 1_000), 0);
         assert!(!UserIp("::ffff:127.0.0.1".parse().unwrap()).is_localhost());
+    }
+
+    #[test]
+    fn ipv4_compatible_and_plain_ipv4_share_one_rate_limit_bucket() {
+        let mut limiter = InfoRequestRateLimiter::new(20, 60_000);
+        let compatible: IpAddr = "::203.0.113.7".parse().unwrap();
+        let plain: IpAddr = "203.0.113.7".parse().unwrap();
+        limiter
+            .check_and_record(UserIp(compatible), InfoRequestKind::Meta, 1_000, 0.0)
+            .unwrap();
+        // The plain spelling sees the compatible-spelling charge: one
+        // bucket, so the second Meta (weight 20) is over the 20
+        // budget instead of opening a second bucket.
+        assert_eq!(limiter.used_weight(plain, 1_000), 20);
+        assert_eq!(limiter.used_weight(compatible, 1_000), 20);
+        assert_eq!(limiter.entries.len(), 1);
+        assert!(limiter.entries.contains_key(&plain));
+        assert!(limiter
+            .check_and_record(UserIp(plain), InfoRequestKind::Meta, 1_000, 0.0)
+            .is_err());
+        // `::` and `::1` are not IPv4 addresses in compatible dress:
+        // they keep their own buckets, distinct from 0.0.0.0/0.0.0.1.
+        for v6 in ["::", "::1"] {
+            let ip: IpAddr = v6.parse().unwrap();
+            assert_eq!(canonical_rate_limit_ip(ip), ip, "{v6}");
+        }
     }
 
     #[test]
