@@ -385,6 +385,63 @@ The 1,386 out-of-domain inputs remain in the earlier raw replay. The
 compiled Rust fixtures use the standard allocator and local panic
 capture. No captured instruction is executed.
 
+## Default leverage with the resolver present
+
+Follow-up to the direct transition comparison. The independent
+[registration study](../RE-007-node115-margin-table-registration/README.md)
+supports a nonzero leverage byte for seeded and registered tiers.
+The [snapshot study](../RE-007-node115-margin-table-snapshot-load/README.md)
+found the JSON nonzero checks but left three other visitor families
+open. The narrower domain remains explicit. It does not prove nonzero
+leverage for all pre-existing positions.
+
+resolve.py replaces the empty tier lookup in the temporary Rust model.
+The built-in construction in tables.rs follows the MIT model in
+src/clearinghouse/src/margin_resolver.rs. The same PerpMeta now carries
+both the universe and the real ordered maps of 64-byte custom tables.
+The first tier supplies the low byte, including when its lower bound
+is nonzero. ID 0 supplies an empty built-in table and defaults to 3.
+ID 50 already requires a custom table. A missing custom table panics
+during construction before insertion. That is distinct from the
+rejected arithmetic result after insertion in the preceding experiment.
+
+The 11-CGU comparison builds twice. Each helper is selected by the
+relocation of the actual Rust caller. In particular the writeback reaches
+the default constructor, whose GOTPCREL field +94 names the compiled
+resolver. At 0x420ae0c the target uses slot 0x64e6dc0 with RELATIVE
+addend 0x3c43150. In turn the resolver's PLT32 field +221 names the
+actual deque search. The target calls 0x4556c50 at 0x3c4322c. Both
+helper bodies place in the same build, without a lookup stub or a
+separate search wrapper. The 409-byte default and 420-byte resolver
+have 397 and 381 equal raw bytes. The 283-byte search is raw equal.
+
+All ten controls (5,081 bytes, 55 fields) place together and have
+equal frame records. They comprise the eight in the typed comparison
+plus the resolver and its search. All addends are −4 except for +8188
+at resolver fields 27 and 359. The latter two reference the state
+8192 bytes past the same array symbol used at fields 46 and 337.
+The checker rejects one edit at each byte, both one-byte shifts per
+body, substitution of the position search, and a state reference
+redirected to the table base. No fresh byte credit or gate change.
+
+The other five bodies in this build remain unmatched. Writeback,
+tree insertion, transition and size build to 995, 321, 3483 and 867
+bytes against 988, 315, 3317 and 864. Leverage has equal length but
+37 differences outside its 52 relocation bytes. The two-CGU result
+cannot be combined with this build as a single placement. The chosen
+CGU count is experimental. Static initializer code, vtable contents,
+source Locations, reports, nested dependencies and final linkage remain
+open. The local initializer constructs the final maps directly.
+
+resolved_fixture.rs exercises writeback across the three modes. It
+covers IDs 0 through 49, absent IDs 50 and u32::MAX, then both custom
+IDs with all four combinations of outer and inner deque or tree.
+The custom cases use an empty tier map or each first leverage byte
+1 through 255 with three following bytes set to 0xff. They check
+the 20 cap, mode, divisor, stored table ID, size, count, cash and
+isolated balance. These are 6,300 synthetic calls to the reconstructed
+Rust only. The fixture disables the optional sink and totals.
+
 ## Controls and replay
 
 The target row file is checked instruction by instruction. Every one
@@ -419,4 +476,4 @@ diff -u "$p/offline.log" work/netting-update.log
 
 To regenerate use `bash "$p/run.sh" --write` followed by
 `python3 -B "$p/register.py"` and `make catalogue`.
-Next test whether the actual tier construction excludes zero low bytes, and isolate the extra stack copy between the transition result and the committed row.
+Next isolate the extra stack copy between the transition result and the committed row, and test the placement of both notifications with the resolver.
