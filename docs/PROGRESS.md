@@ -34,7 +34,7 @@ Full-scope acceptance reviewed on **2026-12-17**.
 
 Accepted full-scope gates: **70/92**.
 
-**381 active Rust implementation areas · 380 top-level Cargo manifests · 10939 #115 research work items.**
+**381 active Rust implementation areas · 380 top-level Cargo manifests · 10940 #115 research work items.**
 
 These inventory counts describe available work, not completed components.
 
@@ -59,7 +59,7 @@ These inventory counts describe available work, not completed components.
 | Indexed unwind starts with a comparison window at the same address | 123,719/135,313 | 91.43172% |
 | Component work areas with registered Rust paths | 23/23 | 100.00% |
 | Active `src/` Rust areas registered in `components.json` | 378/381 | 99.21% |
-| Research work items with top-level `MANIFEST.sha256`/`manifest.sha256` | 10,810/10,939 | 98.82% |
+| Research work items with top-level `MANIFEST.sha256`/`manifest.sha256` | 10,811/10,940 | 98.82% |
 | Tracked research questions with reviewed evidence | 4/5 | 80.00% |
 
 Gate percentages require acceptance of the full component scope.
@@ -116,6 +116,7 @@ Both complete source and target extents are authenticated. These candidates have
 | node115: Spot debit, two recipient credits and residual pool (0x5aefb10) | risk | 919 | 909 | Unmatched; no aligned-byte comparison |
 | node115: Spot clearinghouse signed key split (0x3ceb880) | risk | 1,572 | 1,631 | Unmatched; no aligned-byte comparison |
 | node115: Spot user signed key split (0x3cebeb0) | risk | 1,572 | 1,631 | Unmatched; no aligned-byte comparison |
+| node115: Margin tier range over flat and tree storage (0x3cd80d0) | risk | 450 | 448 | Unmatched; no aligned-byte comparison |
 | node115: TcpClient connect poll (0x5ab2680) | transport | 2,009 | 2,066 | Unmatched; no aligned-byte comparison |
 | node115: TcpClient write poll (0x5ab2e60) | transport | 3,053 | 2,968 | Unmatched; no aligned-byte comparison |
 | node115: TCP RPC frame poll (0x5ab4390) | transport | 6,077 | 5,130 | Unmatched; no aligned-byte comparison |
