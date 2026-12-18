@@ -150,6 +150,19 @@ class ScheduledCancelStudy(unittest.TestCase):
         with self.assertRaises(ValueError):
             study.imported_symbol(self.data, short_sym, self.relocs, slot, b'memcmp')
 
+    def test_unique_section_requires_exact_name(self):
+        class FakeStr(str):
+            def __eq__(self, other):
+                return True
+        secs = [{'name': '.text', 'type': 1}, {'name': '.data', 'type': 1}]
+        self.assertIs(study.unique_section(secs, '.text'), secs[0])
+        for bad in (FakeStr('.nope'), FakeStr('.text'), b'.text'):
+            with self.subTest(name=type(bad).__name__):
+                with self.assertRaises(ValueError):
+                    study.unique_section(secs[:1] if isinstance(bad, FakeStr) else secs, bad)
+        with self.assertRaises(ValueError):
+            study.unique_section(secs, '.nope')
+
     def test_location_pointer_and_records(self):
         loc = study.read_location(self.data, self.secs, self.relocs, 0x64767a8)
         self.assertEqual((loc['line'], loc['column'], loc['source_length']), (123, 37, 20))
