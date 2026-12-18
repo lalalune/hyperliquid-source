@@ -1,0 +1,53 @@
+bash research/work-items/RE-005-i3912-spot-fields-array/build.sh work/spot26a work/deps26a
+rustc 1.95.0 (59807616e 2026-04-14)
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+f9a1bc644d84934a88f5525dfab519d6ab5a1072745a780bbb8b9804c8f06655  research/work-items/RE-010-alt-action-deserializers/harness/Cargo.lock
+19c5881351e3c432161036bc8d03cdc9d7cd12ce0f3051775b8349b5ab8ecba7  research/work-items/RE-010-alt-action-deserializers/harness/src/main.rs
+    Finished `release` profile [optimized] target(s) in 1m 00s
+0000000000498544 0000000000051484 t <
+0000000000550032 0000000000061899 t <
+0000000000498496 0000000000051914 t <
+0000000000550416 0000000000061742 t <
+python3 -B research/work-items/RE-005-i3912-spot-fields-array/check.py --build work/spot26a
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 tuple control [681, 'b942a09eb7d1f43b49aaa1e79ac3917edd5c3133790bcf61d5e28aef799575ac']
+0x3b2d160 0x3b2d41b raw 648 fixed 643
+14 operand destinations ['0x646f498', '0x2f7fe90', '0x3d63760', '0x3a9c2d0', '0x3a9c2d0', '0x3d63760', '0x6473b80', '0x2f7fe90', '0x3d63760', '0x646f498', '0x3b67750', '0x3d63760', '0x63f0a50', '0x64df4c0']
+0x3b558b0 0x3b559b7 raw 263 fixed 263
+tags ['token', 'maxSupply', 'noHyperliquidity'] other 3
+0x3b55ad0 0x3b55b63 raw 147 fixed 147
+tags ['spec', 'maxGas', 'fullName'] other 3
+0x3b55b70 0x3b55c81 raw 273 fixed 273
+tags ['token', 'address', 'evmExtraWeiDecimals'] other 3
+4 FDEs, 8 caller sites, CFI, LSDA, 7 helper bodies, array and field controls passed
+bash research/work-items/RE-005-i3912-spot-fields-array/build.sh work/spot26b work/deps26b
+rustc 1.95.0 (59807616e 2026-04-14)
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+f9a1bc644d84934a88f5525dfab519d6ab5a1072745a780bbb8b9804c8f06655  research/work-items/RE-010-alt-action-deserializers/harness/Cargo.lock
+19c5881351e3c432161036bc8d03cdc9d7cd12ce0f3051775b8349b5ab8ecba7  research/work-items/RE-010-alt-action-deserializers/harness/src/main.rs
+    Finished `release` profile [optimized] target(s) in 56.43s
+0000000000498544 0000000000051484 t <
+0000000000550032 0000000000061899 t <
+0000000000498496 0000000000051914 t <
+0000000000550416 0000000000061742 t <
+python3 -B research/work-items/RE-005-i3912-spot-fields-array/check.py --build work/spot26b
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 tuple control [681, 'b942a09eb7d1f43b49aaa1e79ac3917edd5c3133790bcf61d5e28aef799575ac']
+0x3b2d160 0x3b2d41b raw 648 fixed 643
+14 operand destinations ['0x646f498', '0x2f7fe90', '0x3d63760', '0x3a9c2d0', '0x3a9c2d0', '0x3d63760', '0x6473b80', '0x2f7fe90', '0x3d63760', '0x646f498', '0x3b67750', '0x3d63760', '0x63f0a50', '0x64df4c0']
+0x3b558b0 0x3b559b7 raw 263 fixed 263
+tags ['token', 'maxSupply', 'noHyperliquidity'] other 3
+0x3b55ad0 0x3b55b63 raw 147 fixed 147
+tags ['spec', 'maxGas', 'fullName'] other 3
+0x3b55b70 0x3b55c81 raw 273 fixed 273
+tags ['token', 'address', 'evmExtraWeiDecimals'] other 3
+4 FDEs, 8 caller sites, CFI, LSDA, 7 helper bodies, array and field controls passed
+python3 -B research/work-items/RE-005-i3912-spot-fields-array/check.py
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 tuple control [681, 'b942a09eb7d1f43b49aaa1e79ac3917edd5c3133790bcf61d5e28aef799575ac']
+0x3b2d160 0x3b2d41b raw 648 fixed 643
+14 operand destinations ['0x646f498', '0x2f7fe90', '0x3d63760', '0x3a9c2d0', '0x3a9c2d0', '0x3d63760', '0x6473b80', '0x2f7fe90', '0x3d63760', '0x646f498', '0x3b67750', '0x3d63760', '0x63f0a50', '0x64df4c0']
+0x3b558b0 0x3b559b7 raw 263 fixed 263
+tags ['token', 'maxSupply', 'noHyperliquidity'] other 3
+0x3b55ad0 0x3b55b63 raw 147 fixed 147
+tags ['spec', 'maxGas', 'fullName'] other 3
+0x3b55b70 0x3b55c81 raw 273 fixed 273
+tags ['token', 'address', 'evmExtraWeiDecimals'] other 3
+4 FDEs, 8 caller sites, CFI, LSDA, 7 helper bodies, array and field controls passed
