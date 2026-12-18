@@ -32,7 +32,7 @@ def frame(img, start):
     return f
 
 
-def analyse(node, path):
+def analyse(node, path, *, rehash=False):
     prior, _ = trees.analyse(node, path, growth=True)
     img = m.Image(path)
     syms = img.elf.get_section_by_name(".symtab")
@@ -110,7 +110,7 @@ def analyse(node, path):
                             comparison=compare(b, a, fields), rejected=trees.controls(a, b, x, y, fields)))
     require(len(set(linked.values())) == len(linked) and twin not in linked.values(), "function alias")
     gaps = []
-    for addr, size, compiled_size in ((0x3ee2470, 1953, 1954), (0x392ffe0, 849, 849)):
+    for addr, size, compiled_size in ((0x3ee2470, 1953, 1953 if rehash else 1954), (0x392ffe0, 849, 849)):
         start = linked[addr]
         for image, va, n in ((node, addr, size), (img, start, compiled_size)):
             f, = [f for f in image.fdes if f["start"] == va]
@@ -122,9 +122,13 @@ def analyse(node, path):
         if size == compiled_size:
             gap["raw"] = compare(source, target, [])["raw_equal_bytes"]
         gaps.append(gap)
-    return dict(unmatched=gaps, target_sha256=trees.SHA, text_sha256=prior["text_sha256"], caller=base,
+    result = dict(unmatched=gaps, target_sha256=trees.SHA, text_sha256=prior["text_sha256"], caller=base,
                 primary_finish=linked[FINISH], rows=records,
                 previous=[(f["start"], f["linked"], f["source_sha256"]) for f in prior["functions"]])
+
+    if rehash:
+        result["metrics"] = [r["comparison"] for r in prior["functions"] + records[:2]]
+    return result
 
 
 def main():

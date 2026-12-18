@@ -214,3 +214,53 @@ The rehash target 0x3ee2470 remains 1,953 bytes versus 1,954. Cleanup
 allocation calls and the cleanup instruction order. The existing
 [wave 21 placement](../RE-002-node115-indexmap-wave21-unique-link/)
 retains its registration. No new byte or acceptance credit.
+
+## Follow-up · Both reserve_rehash destinations
+
+Base d86b88866c. [rehash.sh](rehash.sh) keeps the pending insertion
+sources and uses two codegen units for the pending_prune library, with
+the binary still explicitly at sixteen. Only the temporary Cargo release
+profile changes. The original private build settings remain unknown.
+
+```sh
+D=research/work-items/RE-001-agent-tree-inserts
+out=$(bash "$D/rehash.sh")
+python3 -B "$D/rehash.py" "$out" >"$out/replay"
+cmp "$D/rehash.log" "$out/replay"
+(cd "$D" && sha256sum -c MANIFEST.sha256)
+nm -S "$out/first/release/pending_prune" | grep '14reserve_rehash17'
+```
+
+In the preceding build, the two helpers measured 1,087 and 1,954 bytes.
+In this build they measure 1,084 and 1,953. [rehash.json](rehash.json)
+traces the four maintenance wrappers and the separate pending sweep
+wrapper to slot 0x64ea660, resolving to 0x3edbd80..0x3edc1bc.
+The five linked symbols are aliases at 0x32380. Five separate GOT slots
+resolve to that one address. The original slot layout remains different.
+The insertion at 0x3ec7f10+218 (decimal displacement offset) uses
+0x64e63d0 to reach the distinct 0x3ee2470..0x3ee2c11.
+
+[rehash.bin](rehash.bin) holds both complete linked functions. Their
+76 fields resolve through the two ELF images, including the 16-byte
+0x80 mask, both panic literals, vendor Location records, imports,
+allocator and panic slots and direct calls to local cleanup functions
+with section-relative addends. Location comparison uses dependency name,
+relative source path and exact line and column. Both CIEs, instruction
+programs and LSDA tables (64 and 76 bytes) agree after the same pointer
+checks and four additional trailing DW_CFA_nop bytes for the longer
+linked function. Both builds reject 3,121 further mutations using the
+same per-byte, destination and boundary checks.
+
+[rehash.log](rehash.log) includes the earlier eighteen distinct targets
+recomputed in these two links. For twenty target bodies, 14,903 of
+15,991 positions agree raw and all 14,879 outside 278 fields agree.
+This replaces the earlier selection for this configuration. No pooling
+across builds, extra window or gate change. The [independent hashbrown
+placements](../RE-002-node115-hashbrown-reserve-link/) remain registered.
+
+Both functions call the same prepare_resize guard at 0x3ddd030 twice
+and the same rehash_in_place guard at 0x3ddcee0 once. The former is
+162 bytes versus 160 and the latter is 286 on both sides. Only their
+roles, shared destinations and extents were checked here. Next compare
+the guard bodies and the still unmatched pending tree cleanup under
+this profile. The maintenance parent remains open.
