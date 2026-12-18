@@ -1927,9 +1927,12 @@ mod tests {
         // A refused lookup leaves the nonce of the key.
         let again = vec![(OWNER, now + 11, Some((vault, spot_user)), Step::DustingOptOut(false))];
         assert_eq!(named_at(&mut ledgers, now + 20, again).unwrap(), [APPLIED]);
-        let spot = vec![(OWNER, now + 30, Some((vault, cancel)), cancels(10_000, 1))];
-        let error = named_at(&mut ledgers, now + 30, spot).unwrap_err();
-        assert_eq!(error, "an asset of a spot pair or of another DEX for a vault is not implemented");
+        // No spot pair or second DEX is stored.
+        let spot = vec![
+            (OWNER, now + 30, Some((vault, cancel)), cancels(10_000, 1)),
+            (OWNER, now + 31, Some((vault, cancel)), cancels(110_000, 1)),
+        ];
+        assert_eq!(named_at(&mut ledgers, now + 30, spot).unwrap(), [rejected(0x195), rejected(0x64)]);
     }
 
     #[test]

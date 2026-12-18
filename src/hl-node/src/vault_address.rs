@@ -12,6 +12,8 @@
 //! at `+3`, which the handler gets (`0x22ec9e1`).
 
 use action_wire::Address;
+use exchange::action_dispatch::checks::{DexState, Market, TradingState};
+use exchange::action_dispatch::selection::{DispatchError, SelectorState};
 use global_constants::ChainName;
 
 /// Indices (`tag - 0x86`) that `0x36c2fa0` puts in class 0: trading.
@@ -105,11 +107,8 @@ pub(crate) fn resolve(
         // Each perpetual adds the asset / 10,000 to the set of DEXs, from
         // which the first is taken out.
         for asset in assets {
-            if asset >= 10_000 {
-                return Err("an asset of a spot pair or of another DEX for a vault is not implemented".into());
-            }
-            if asset as usize >= markets {
-                return Ok(Err(TAG_NO_ASSET));
+            if let Err(tag) = perpetual(asset, markets)? {
+                return Ok(Err(tag));
             }
         }
         return Ok(if leader == account { Ok(named) } else { Err(TAG_NOT_THE_LEADER) });
@@ -120,6 +119,21 @@ pub(crate) fn resolve(
         Some(_) if class == 1 => Err(TAG_VAULT_ACTION),
         Some(_) => Ok(named),
     })
+}
+
+/// `0x46aac00` for an asset of a vault, in a state that has the perpetuals of the
+/// first DEX and no spot pair, outcome or other DEX, as all states here. So a spot
+/// pair or an outcome gives `0x195`, and another DEX `0x64`. The outer error
+/// refuses the block.
+fn perpetual(asset: u32, markets: usize) -> Result<Result<(), u16>, String> {
+    let state = TradingState { dexes: vec![DexState { market_count: markets, ..Default::default() }], ..Default::default() };
+    match SelectorState::default().market(&state, asset) {
+        Ok(Market::Perp(index)) if index < 10_000 => Ok(Ok(())),
+        Ok(_) => Err("a spot pair or another DEX for a vault is not implemented".into()),
+        Err(DispatchError::Rejected(tag)) => Ok(Err(tag)),
+        Err(DispatchError::AssetOutOfRange(_)) => Ok(Err(TAG_NO_ASSET)),
+        Err(error) => Err(format!("{error:?}")),
+    }
 }
 
 #[cfg(test)]
@@ -191,8 +205,12 @@ mod tests {
         // The assets come before the leader, and the first error ends them.
         assert_eq!(with(chain, order, VAULT_ADDRESS, SUB, assets(&[2])), Ok(Err(0x64)));
         assert_eq!(with(chain, order, VAULT_ADDRESS, OWNER, assets(&[1, 9_999, 10_000])), Ok(Err(0x64)));
-        assert!(with(chain, order, VAULT_ADDRESS, OWNER, assets(&[10_000, 2])).is_err());
-        assert!(with(chain, order, VAULT_ADDRESS, OWNER, assets(&[110_000])).is_err());
+        // There is no spot pair, outcome or second DEX.
+        assert_eq!(with(chain, order, VAULT_ADDRESS, OWNER, assets(&[10_000, 2])), Ok(Err(0x195)));
+        assert_eq!(with(chain, order, VAULT_ADDRESS, OWNER, assets(&[0, 109_999])), Ok(Err(0x195)));
+        assert_eq!(with(chain, order, VAULT_ADDRESS, OWNER, assets(&[110_000, 10_000])), Ok(Err(0x64)));
+        assert_eq!(with(chain, order, VAULT_ADDRESS, OWNER, assets(&[99_999_999])), Ok(Err(0x64)));
+        assert_eq!(with(chain, order, VAULT_ADDRESS, SUB, assets(&[100_000_000])), Ok(Err(0x195)));
         assert_eq!(with(chain, order, VAULT_ADDRESS, SUB, Err(0x158)), Ok(Err(0x158)));
         // The leader of a vault that leads another one acts for both.
         assert_eq!(run(chain, order, CHILD, OWNER), Ok(Ok(CHILD)));

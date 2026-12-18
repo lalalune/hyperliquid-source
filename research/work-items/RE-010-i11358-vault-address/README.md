@@ -36,8 +36,10 @@ Issue #11358. Static reading only. The target was not run.
      have one asset (`0x50d6980`). The first error ends the loop.
    - `0x46aac00` looks each asset up. Below 10,000 it is a perpetual of the first DEX.
      From 10,000 to 109,999 it is a spot pair, which gives `0x174` if it exists and
-     `0x195` if not. From 110,000 the asset - 100,000 gives the DEX (/ 10,000) and the
-     index. A DEX or index that is not there gives `0x64`.
+     `0x195` if not (`0x46aac29`, `0x46aacf7`). From 110,000 the asset - 100,000 gives the
+     DEX (/ 10,000) and the index. A DEX or index that is not there gives `0x64`. Above
+     99,999,999 the asset is an outcome, looked up by the same call, with `0x195` if it is
+     not there.
    - Each perpetual adds its DEX (`0x50d6a43`). The first DEX is taken out
      (`0x5922482`), and anything left gives `0x15`. Then the account of the key has to
      be the leader, else `0x80`. Class 1 is allowed for a vault.
@@ -51,8 +53,8 @@ Issue #11358. Static reading only. The target was not run.
 8. On chains other than the mainnet `0x5921e20` also computes the DEX set of every action,
    and drops it. It changes no result.
 
-`check.py` checks 68 anchors and the 14 arms of `0x4d90ba0` for the actions that `hl-node`
-runs, and that each of 87 changed bytes is reported once. It also reads the class lists,
+`check.py` checks 70 anchors and the 14 arms of `0x4d90ba0` for the actions that `hl-node`
+runs, and that each of 89 changed bytes is reported once. It also reads the class lists,
 both HLP addresses and the mask of HLP actions from `src/hl-node/src/vault_address.rs`,
 and compares them with the target.
 
@@ -66,8 +68,10 @@ point 5, and the number of perpetuals of the first DEX is that of the stored mar
 
 ## Limits
 
-- For a vault, an asset of 10,000 or more refuses the block: `hl-node` stores no spot
-  pairs and no other DEX, so `0x174`, `0x195` and the other DEXs are not decided here.
+- `hl-node` stores no spot pair, outcome or second DEX, as for `updateLeverage`. So for
+  a vault a spot pair or an outcome gives `0x195` and another DEX `0x64`, through the
+  model of `0x46aac00` in `action-dispatch` (`SelectorState::market`). `0x174` and the
+  set of other DEXs (`0x15`) are not reached, and refuse the block if they ever are.
 - The handlers run for a vault as for any account. Branches inside them that depend
   on the account being a vault were not checked.
 - `multiSig` is not run, so its class is never needed.
