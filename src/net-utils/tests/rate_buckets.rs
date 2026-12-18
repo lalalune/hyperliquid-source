@@ -192,3 +192,33 @@ fn facade_mapped_and_plain_ipv4_share_one_bucket() {
         RateLimitDecision::Allowed
     );
 }
+
+#[test]
+fn facade_nat64_and_plain_ipv4_share_one_bucket() {
+    // `64:ff9b::203.0.113.7` (well-known NAT64 prefix) embeds the
+    // same client as `203.0.113.7`: alternating spellings must not
+    // double the per-IP budget.
+    let plain = IpAddr::V4(Ipv4Addr::new(203, 0, 113, 7));
+    let nat64: IpAddr = "64:ff9b::203.0.113.7".parse().unwrap();
+    let mut limiter = RateLimiter::new(Duration::from_secs(60), 10, u64::MAX, None);
+    let now = Instant::now();
+    assert_eq!(
+        limiter.check_and_charge(plain, 10, now),
+        RateLimitDecision::Allowed
+    );
+    assert_eq!(
+        limiter.check_and_charge(nat64, 1, now),
+        RateLimitDecision::RejectedPerIp
+    );
+    assert_eq!(limiter.ip_bytes(plain), 11);
+    assert_eq!(limiter.ip_bytes(nat64), 11);
+    assert_eq!(limiter.ip_rejected_bytes(plain), 1);
+    assert_eq!(limiter.ip_rejected_bytes(nat64), 1);
+    // A neighbouring prefix that merely resembles NAT64 keeps its
+    // own bucket.
+    let other: IpAddr = "64:ff9c::203.0.113.7".parse().unwrap();
+    assert_eq!(
+        limiter.check_and_charge(other, 10, now),
+        RateLimitDecision::Allowed
+    );
+}
