@@ -1,0 +1,63 @@
+Linux x86_64
+3.12.3 (main, Jun 19 2026, 12:46:00) [GCC 13.3.0] 0.33 5.0.7
+GNU nm (GNU Binutils for Ubuntu) 2.42
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+b5bf0b3c4c92a8e8813c81a3111ad1f0c2a11eb5c0e10a6181dcd10264c3e02b  research/work-items/RE-005-i3912-pretty-bridge-entry/build.sh
+2816daeb6d13e46fcc93a2b6283e0c987935e2a63c6e88a85ab38c21744fe160  research/work-items/RE-005-i3912-pretty-bridge-entry/driver.rs
+cad9be2e2467e20174f470b94823b4239b087d1e3423818ca243d1c9fb40b9e4  research/work-items/RE-005-i3912-pretty-bridge-entry/profile.py
+e2e8df55e94f0259878ffa172d9ec55382bda5dbee2cc2a0497dbb5d7c1f7c39  research/work-items/RE-005-i3912-pretty-bridge-entry/census.py
+1265e229c712b3fb5c0fe259c30858b04b6eb12ef89edc9cb794175a3c010840  research/work-items/RE-005-i3912-pretty-bridge-entry/../RE-005-i3912-pretty-force-epoch/profile.py
+6abb27a06ad8451e9207071279e4ba6e65de80433c65cdff4babbc6a427fcd36  research/work-items/RE-005-i3912-pretty-bridge-entry/../RE-005-i3912-pretty-vote-deposit/driver.rs
+97bb141ccb5bec2369f0b53631e987fa9d42866881a9a5907b13e0565bd92962  research/work-items/RE-005-i3912-pretty-bridge-entry/../RE-005-i3912-tagged-order-arms/census.py
+bash research/work-items/RE-005-i3912-pretty-bridge-entry/build.sh work/lane29/ea
+rustc 1.95.0 (59807616e 2026-04-14)
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+f17b5f422a7f375a1df4103ab8d36f2288fc09847639c4483c27530ae64caa4a  research/work-items/RE-010-i3912-action-serializers-rmp0814/harness/Cargo.lock
+2816daeb6d13e46fcc93a2b6283e0c987935e2a63c6e88a85ab38c21744fe160  research/work-items/RE-005-i3912-pretty-bridge-entry/driver.rs
+cad9be2e2467e20174f470b94823b4239b087d1e3423818ca243d1c9fb40b9e4  research/work-items/RE-005-i3912-pretty-bridge-entry/profile.py
+bea364a6199b57c2aa5a96a6bb0530176850dbeaaee908a6307fe610c873c8e3  work/lane29/ea/serde/src/private/ser.rs
+ebe8a14e5c5e6f293f9816a0725e0be23afe0ee8255aaea2fcc104f13340884e  work/lane29/ea/ordinary/src/ser.rs
+12205e3a6cdf4f935eb2153e01661d119b5dc1b1a767483c87787f98b767e29d  work/lane29/ea/ordinary/src/error.rs
+ordinary
+0000000000411712 0000000000000043 t tagged_arm_rmp::encode
+0000000000411984 0000000000000924 t <tagged_arm_rmp::EthEventId as serde_core::ser::Serialize>::serialize
+0000000000410432 0000000000001100 t <serde_json::ser::Compound<W,F> as serde_core::ser::SerializeMap>::serialize_entry
+a3e34cd76215f5e14ef3fc2cdcba56582eb78786c9f1c030cf568dec545b173d  work/lane29/ea/forced/src/ser.rs
+12205e3a6cdf4f935eb2153e01661d119b5dc1b1a767483c87787f98b767e29d  work/lane29/ea/forced/src/error.rs
+forced
+0000000000411408 0000000000000043 t tagged_arm_rmp::encode
+0000000000411680 0000000000001428 t <tagged_arm_rmp::EthEventId as serde_core::ser::Serialize>::serialize
+0000000000410128 0000000000001100 t <serde_json::ser::Compound<W,F> as serde_core::ser::SerializeMap>::serialize_entry
+bash research/work-items/RE-005-i3912-pretty-bridge-entry/build.sh work/lane29/eb
+rustc 1.95.0 (59807616e 2026-04-14)
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+f17b5f422a7f375a1df4103ab8d36f2288fc09847639c4483c27530ae64caa4a  research/work-items/RE-010-i3912-action-serializers-rmp0814/harness/Cargo.lock
+2816daeb6d13e46fcc93a2b6283e0c987935e2a63c6e88a85ab38c21744fe160  research/work-items/RE-005-i3912-pretty-bridge-entry/driver.rs
+cad9be2e2467e20174f470b94823b4239b087d1e3423818ca243d1c9fb40b9e4  research/work-items/RE-005-i3912-pretty-bridge-entry/profile.py
+bea364a6199b57c2aa5a96a6bb0530176850dbeaaee908a6307fe610c873c8e3  work/lane29/eb/serde/src/private/ser.rs
+ebe8a14e5c5e6f293f9816a0725e0be23afe0ee8255aaea2fcc104f13340884e  work/lane29/eb/ordinary/src/ser.rs
+12205e3a6cdf4f935eb2153e01661d119b5dc1b1a767483c87787f98b767e29d  work/lane29/eb/ordinary/src/error.rs
+ordinary
+0000000000411712 0000000000000043 t tagged_arm_rmp::encode
+0000000000411984 0000000000000924 t <tagged_arm_rmp::EthEventId as serde_core::ser::Serialize>::serialize
+0000000000410432 0000000000001100 t <serde_json::ser::Compound<W,F> as serde_core::ser::SerializeMap>::serialize_entry
+a3e34cd76215f5e14ef3fc2cdcba56582eb78786c9f1c030cf568dec545b173d  work/lane29/eb/forced/src/ser.rs
+12205e3a6cdf4f935eb2153e01661d119b5dc1b1a767483c87787f98b767e29d  work/lane29/eb/forced/src/error.rs
+forced
+0000000000411408 0000000000000043 t tagged_arm_rmp::encode
+0000000000411680 0000000000001428 t <tagged_arm_rmp::EthEventId as serde_core::ser::Serialize>::serialize
+0000000000410128 0000000000001100 t <serde_json::ser::Compound<W,F> as serde_core::ser::SerializeMap>::serialize_entry
+python3 -B research/work-items/RE-005-i3912-pretty-bridge-entry/census.py --builds work/lane29/ea work/lane29/eb
+RE-005 #3912 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Two builds identical 1100 a0a53dcfd137e6030d06e7d352c079848efb429bd8e2b531e906a359a4226ee7
+0x4713ba0 build and node sizes 520 520 unmasked differences [] CFI equal
+0x3ee7590 build and node sizes 43 260 unmasked differences uncompared CFI different
+0x46ef580 build and node sizes 322 322 unmasked differences [277, 278] CFI equal
+0x44d3100 build and node sizes 924 498 unmasked differences uncompared CFI different
+0x43bd910 build and node sizes 142 142 unmasked differences [] CFI equal
+0x1680e60 build and node sizes 18 18 unmasked differences [] CFI equal
+0x1681da0 build and node sizes 25 25 unmasked differences [] CFI equal
+0x1681e40 build and node sizes 25 25 unmasked differences [] CFI equal
+0x466d360 action 993 / 1100 raw, 988 / 988 outside relocations, extra compiled DW_CFA_nop bytes 4
+One bit flipped per byte. Truncation rejected.
+Forced inline control {'forced': True, 'length': 1100, 'sha256': 'c3d58ecebd78d0c547fa09dc20a34f829505e027eb53cf49e2d4f092deaebb3a', 'differences': [180, 181, 182, 183, 184, 185, 186, 187, 188, 469, 470, 471, 472, 473, 474, 475, 476], 'loads': ['488d53484c8b742408', '4883c3084c8b7c2408']}

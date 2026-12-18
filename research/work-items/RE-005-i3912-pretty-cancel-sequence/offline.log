@@ -1,0 +1,58 @@
+Linux x86_64
+3.12.3 (main, Jun 19 2026, 12:46:00) [GCC 13.3.0] 0.33 5.0.7
+GNU nm (GNU Binutils for Ubuntu) 2.42
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+aba881b895b818f601674d467c98bbf6d9a339174edbff1f174f23030f8608e9  research/work-items/RE-005-i3912-pretty-cancel-sequence/build.sh
+3687529c0f6b894c46a71b267e46fa99bacd3a335b619b90b401e600d569877c  research/work-items/RE-005-i3912-pretty-cancel-sequence/driver.rs
+1a69b9640f790a35fd4c140e9319a792749eaf62788fb10c8ec3b11254379f80  research/work-items/RE-005-i3912-pretty-cancel-sequence/profile.py
+6b463cce26558455199004e9abf7944ec68c2b601a0f312005b19f95c3ab6cae  research/work-items/RE-005-i3912-pretty-cancel-sequence/census.py
+1265e229c712b3fb5c0fe259c30858b04b6eb12ef89edc9cb794175a3c010840  research/work-items/RE-005-i3912-pretty-cancel-sequence/../RE-005-i3912-pretty-force-epoch/profile.py
+cad9be2e2467e20174f470b94823b4239b087d1e3423818ca243d1c9fb40b9e4  research/work-items/RE-005-i3912-pretty-cancel-sequence/../RE-005-i3912-pretty-bridge-entry/profile.py
+97bb141ccb5bec2369f0b53631e987fa9d42866881a9a5907b13e0565bd92962  research/work-items/RE-005-i3912-pretty-cancel-sequence/../RE-005-i3912-tagged-order-arms/census.py
+bash research/work-items/RE-005-i3912-pretty-cancel-sequence/build.sh work/lane29/ca
+rustc 1.95.0 (59807616e 2026-04-14)
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+f17b5f422a7f375a1df4103ab8d36f2288fc09847639c4483c27530ae64caa4a  research/work-items/RE-010-i3912-action-serializers-rmp0814/harness/Cargo.lock
+3687529c0f6b894c46a71b267e46fa99bacd3a335b619b90b401e600d569877c  research/work-items/RE-005-i3912-pretty-cancel-sequence/driver.rs
+1a69b9640f790a35fd4c140e9319a792749eaf62788fb10c8ec3b11254379f80  research/work-items/RE-005-i3912-pretty-cancel-sequence/profile.py
+bea364a6199b57c2aa5a96a6bb0530176850dbeaaee908a6307fe610c873c8e3  work/lane29/ca/serde/src/private/ser.rs
+63b365dfb1dc7b54b20f2984346cd82bdcd04ee79507b1e048b8bbade6aac053  work/lane29/ca/ordinary/src/ser.rs
+12205e3a6cdf4f935eb2153e01661d119b5dc1b1a767483c87787f98b767e29d  work/lane29/ca/ordinary/src/error.rs
+ordinary
+0000000000407584 0000000000001688 t <&mut serde_json::ser::Serializer<W,F> as serde_core::ser::Serializer>::collect_seq
+0000000000412064 0000000000000300 t tagged_arm_rmp::encode
+26ee7fe3f53822301b6b1dcd43b2ab2e23e8aad87da1bd48370f6f0efb26a2c3  work/lane29/ca/separate/src/ser.rs
+12205e3a6cdf4f935eb2153e01661d119b5dc1b1a767483c87787f98b767e29d  work/lane29/ca/separate/src/error.rs
+separate
+0000000000407584 0000000000001688 t <&mut serde_json::ser::Serializer<W,F> as serde_core::ser::Serializer>::collect_seq
+0000000000412064 0000000000000300 t tagged_arm_rmp::encode
+bash research/work-items/RE-005-i3912-pretty-cancel-sequence/build.sh work/lane29/cb
+rustc 1.95.0 (59807616e 2026-04-14)
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+f17b5f422a7f375a1df4103ab8d36f2288fc09847639c4483c27530ae64caa4a  research/work-items/RE-010-i3912-action-serializers-rmp0814/harness/Cargo.lock
+3687529c0f6b894c46a71b267e46fa99bacd3a335b619b90b401e600d569877c  research/work-items/RE-005-i3912-pretty-cancel-sequence/driver.rs
+1a69b9640f790a35fd4c140e9319a792749eaf62788fb10c8ec3b11254379f80  research/work-items/RE-005-i3912-pretty-cancel-sequence/profile.py
+bea364a6199b57c2aa5a96a6bb0530176850dbeaaee908a6307fe610c873c8e3  work/lane29/cb/serde/src/private/ser.rs
+63b365dfb1dc7b54b20f2984346cd82bdcd04ee79507b1e048b8bbade6aac053  work/lane29/cb/ordinary/src/ser.rs
+12205e3a6cdf4f935eb2153e01661d119b5dc1b1a767483c87787f98b767e29d  work/lane29/cb/ordinary/src/error.rs
+ordinary
+0000000000407584 0000000000001688 t <&mut serde_json::ser::Serializer<W,F> as serde_core::ser::Serializer>::collect_seq
+0000000000412064 0000000000000300 t tagged_arm_rmp::encode
+26ee7fe3f53822301b6b1dcd43b2ab2e23e8aad87da1bd48370f6f0efb26a2c3  work/lane29/cb/separate/src/ser.rs
+12205e3a6cdf4f935eb2153e01661d119b5dc1b1a767483c87787f98b767e29d  work/lane29/cb/separate/src/error.rs
+separate
+0000000000407584 0000000000001688 t <&mut serde_json::ser::Serializer<W,F> as serde_core::ser::Serializer>::collect_seq
+0000000000412064 0000000000000300 t tagged_arm_rmp::encode
+python3 -B research/work-items/RE-005-i3912-pretty-cancel-sequence/census.py --builds work/lane29/ca work/lane29/cb
+RE-005 #3912 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Two builds identical 1688 a92abddfd8da50b7d35fbcf2ce357c0c73ea81fd22cd175ec84285a4903d9e99
+0x43bd910 build and node sizes 127 142 unmasked differences uncompared CFI different
+0x4713ba0 build and node sizes 1046 520 unmasked differences uncompared CFI different
+0x46ef430 build and node sizes 321 321 unmasked differences [276, 277] CFI equal
+0x3ee7590 build and node sizes 300 260 unmasked differences uncompared CFI different
+0x1680e60 build and node sizes 18 18 unmasked differences [] CFI equal
+0x1681da0 build and node sizes 25 25 unmasked differences [] CFI equal
+0x1681e40 build and node sizes 25 25 unmasked differences [] CFI equal
+0x4607a90 cancels 1560 / 1688 raw, 1556 / 1556 outside relocations, CFI equal
+One bit flipped per byte. Truncation rejected.
+Separate borrow control 1688 4c8b3748895f18498b7610 118
