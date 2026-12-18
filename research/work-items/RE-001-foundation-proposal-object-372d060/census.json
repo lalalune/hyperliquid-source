@@ -1,0 +1,342 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "windows_total": 1,
+  "bytes_total": 910,
+  "raw_equal_bytes": 841,
+  "windows": [
+    {
+      "start": 57856096,
+      "end": 57857006,
+      "offset": 0,
+      "component": "foundation",
+      "dependency": null,
+      "symbol": "JSON L1Map proposal object (model) <row_reads::Rows<row_reads::L1TxHash, alt_state_decode::Proposal> as serde_core::de::Visitor>::visit_map::<serde_json::de::MapAccess<serde_json::read::StrRead>>",
+      "object_sha256": "7a49983940ae717dd52bf1b145093809d5c6af9cbf7bc24a9c20fbdea1ef0463",
+      "body_sha256": "b78f1db77d5bc0c1236b95fc33fc46429d7ce3e47e6a1e1a8e260b144d5189a0",
+      "target_body_sha256": "cd7813f6449d805b1ca16287a5a284bec3e12be6004370437df74d80eeca28be",
+      "relocations": [
+        {
+          "offset": 140,
+          "type": 9,
+          "addend": -4
+        },
+        {
+          "offset": 159,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 200,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 273,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 509,
+          "type": 9,
+          "addend": -4
+        },
+        {
+          "offset": 593,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 628,
+          "type": 9,
+          "addend": -4
+        },
+        {
+          "offset": 676,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 752,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 762,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 792,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 800,
+          "type": 9,
+          "addend": -4
+        },
+        {
+          "offset": 832,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 867,
+          "type": 9,
+          "addend": -4
+        },
+        {
+          "offset": 875,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 881,
+          "type": 9,
+          "addend": -4
+        },
+        {
+          "offset": 892,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 900,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 906,
+          "type": 9,
+          "addend": -4
+        }
+      ],
+      "destinations": [
+        "0x64df508",
+        "0x3f479f0",
+        "0x41fa740",
+        "0x3f48c80",
+        "0x64e68b0",
+        "0x3d95770",
+        "0x64df4a0",
+        "0x3cba660",
+        "0x79dce8",
+        "0x46f3240",
+        "0x36dc730",
+        "0x64df4c0",
+        "0x3d95770",
+        "0x64df4a0",
+        "0x63f0a50",
+        "0x64df4c0",
+        "0x36cee50",
+        "0x63f0a50",
+        "0x64df4c0"
+      ],
+      "got": {
+        "0x64e68b0": "0x43bc8a0",
+        "0x64df4a0": "0x635de30",
+        "0x64df4c0": "0x1680cab"
+      },
+      "names": [
+        "memcpy",
+        "<serde_json::de::MapAccess<_> as serde_core::de::MapAccess>::next_key_seed::has_next_key::<serde_json::read::StrRead>",
+        "<alt_state_decode::Hash32 as serde_core::de::Deserialize>::deserialize::<serde_json::de::MapKey<serde_json::read::StrRead>>",
+        "<serde_json::de::MapAccess<serde_json::read::StrRead> as serde_core::de::MapAccess>::next_value_seed::<core::marker::PhantomData<alt_state_decode::Proposal>>",
+        "<alloc::raw_vec::RawVec<(row_reads::L1TxHash, alt_state_decode::Proposal)>>::grow_one",
+        "core::ptr::drop_in_place::<(row_reads::L1TxHash, alt_state_decode::Proposal)>",
+        "_rjem_sdallocx",
+        "<alt_state_decode::L1Map<row_reads::L1TxHash, alt_state_decode::Proposal>>::from_unique_rows",
+        "duplicate key",
+        "<serde_json::error::Error as serde_core::de::Error>::custom::<&str>",
+        "core::ptr::drop_in_place::<alt_state_decode::Proposal>",
+        "core::panicking::panic_in_cleanup",
+        "core::ptr::drop_in_place::<(row_reads::L1TxHash, alt_state_decode::Proposal)>",
+        "_rjem_sdallocx",
+        "_Unwind_Resume",
+        "core::panicking::panic_in_cleanup",
+        "core::ptr::drop_in_place::<alloc::vec::Vec<(row_reads::L1TxHash, alt_state_decode::Proposal)>>",
+        "_Unwind_Resume",
+        "core::panicking::panic_in_cleanup"
+      ],
+      "helper_checks": {
+        "0x3f479f0": {
+          "compiled": 355,
+          "target": 355,
+          "compiled_sha256": "33d8d4bc19c1c5e45ed686def3054508aaa22910d0f1495e1573baddd533f28d",
+          "target_sha256": "6eb1efec5234ad1bcd66c72ae007ea990963a935223c93f83529c53e790595fa",
+          "qualified": true,
+          "raw": 343,
+          "equal_outside_fields": 343
+        },
+        "0x41fa740": {
+          "compiled": 205,
+          "target": 205,
+          "compiled_sha256": "996108c230538edb9a7082543096165de1f2e348bf141f34422a7fed5eea820b",
+          "target_sha256": "da193a9d643264236e8f7e9f49a03b14c702f161c8fa69a938047d96d037e5cf",
+          "qualified": true,
+          "raw": 189,
+          "equal_outside_fields": 189
+        },
+        "0x3f48c80": {
+          "compiled": 189,
+          "target": 189,
+          "compiled_sha256": "13ac3849b444b6ef45254fc1645527a84f604180256575976f37311ba8e8f5bb",
+          "target_sha256": "34f80a1e2fff1a06f423a387c81833662f748a9d4706ab549858780899c77545",
+          "qualified": true,
+          "raw": 174,
+          "equal_outside_fields": 173
+        },
+        "0x43bc8a0": {
+          "compiled": 88,
+          "target": 100,
+          "compiled_sha256": "b4eabdf6b31bb9fa11d86fe9223b5bb7752ef1bbe6dd1a766f80cb10463f74ad",
+          "target_sha256": "2af6a7f01f501b39a221bcd01352d805446f203684df186caf0f595b620674a5"
+        },
+        "0x3d95770": {
+          "compiled": 219,
+          "target": 219,
+          "compiled_sha256": "f44c5fcdb04bf8a7c86b937dee93e4806925cc8c56b93d2e891a275f8a5b72dd",
+          "target_sha256": "8e896332666adf3197cf752fc56ccdeabceba2dca8e796892b2b6f2c6acb86f2",
+          "qualified": true,
+          "raw": 203,
+          "equal_outside_fields": 203,
+          "cross_equal": 52,
+          "cross_qualified": false,
+          "calls": [
+            "0x64df4a0",
+            "0x64df4a0",
+            "0x64df4a0",
+            "0x3908d80"
+          ]
+        },
+        "0x3cba660": {
+          "compiled": 562,
+          "target": 562,
+          "compiled_sha256": "1436ab4bb47fa67bd0ef3499adfc451d9105cbbf7537e44a95991af7b88f9178",
+          "target_sha256": "ef57b2fe94332a7268b5d43ea5b052021981fc38b0a7ab695342029a8dbd8385",
+          "qualified": false,
+          "raw": 361,
+          "equal_outside_fields": 358
+        },
+        "0x46f3240": {
+          "compiled": 123,
+          "target": 123,
+          "compiled_sha256": "4da4a9268ac24ae5fb46a3826596979da5c6eab424306dffed5c25c3413e15c3",
+          "target_sha256": "d98d079856f5c152d8f999c5aa3c3d7f8c4da40156761efc889930cdd5505b88",
+          "qualified": true,
+          "raw": 103,
+          "equal_outside_fields": 103
+        },
+        "0x36dc730": {
+          "compiled": 219,
+          "target": 219,
+          "compiled_sha256": "2cb87c4d47312f60af71259cba755be984dc663223c84ecb9f01e8555b9ff7e4",
+          "target_sha256": "76b2b11fafb5606a2af4a1ae8e52c4a842eb23780edec3b2dd6ae0648ce29604",
+          "qualified": true,
+          "raw": 204,
+          "equal_outside_fields": 203,
+          "cross_equal": 52,
+          "cross_qualified": false,
+          "calls": [
+            "0x64df4a0",
+            "0x64df4a0",
+            "0x64df4a0",
+            "0x3908d80"
+          ]
+        },
+        "0x36cee50": {
+          "compiled": 195,
+          "target": 195,
+          "compiled_sha256": "233c76fd4efa8a4cd4f261e9b25ee3d7350822aa5ffdcb78f8e837b182d75be2",
+          "target_sha256": "c97600bc00adaacded3ecdd0ad72f44d12b3a4f5f9cafefaef6b1069ca09afb8",
+          "qualified": true,
+          "raw": 173,
+          "equal_outside_fields": 171
+        }
+      },
+      "exception_table": "ff9b3d0139009801000098017df50600f803098c0600d00405a40600d504ba0100008f060d9e0601b5060fef0601c406340000f8060888070180070e00007f0000000000",
+      "cie": 17028612,
+      "fde": 18886592,
+      "lsda": 2895332,
+      "bytes": 910,
+      "raw_equal_bytes": 841,
+      "relocation_bytes": 76,
+      "non_relocation_bytes": 834,
+      "equal_non_relocation_bytes": 834,
+      "raw_equal": false,
+      "relocation_qualified": true,
+      "raw_difference_offsets": [
+        140,
+        141,
+        142,
+        143,
+        159,
+        160,
+        161,
+        200,
+        201,
+        202,
+        273,
+        274,
+        275,
+        509,
+        510,
+        511,
+        512,
+        593,
+        594,
+        595,
+        628,
+        629,
+        630,
+        631,
+        676,
+        677,
+        678,
+        752,
+        753,
+        754,
+        755,
+        762,
+        763,
+        764,
+        792,
+        793,
+        794,
+        795,
+        800,
+        801,
+        802,
+        803,
+        832,
+        833,
+        834,
+        867,
+        868,
+        869,
+        870,
+        875,
+        876,
+        877,
+        878,
+        881,
+        882,
+        883,
+        884,
+        892,
+        893,
+        894,
+        895,
+        900,
+        901,
+        902,
+        903,
+        906,
+        907,
+        908,
+        909
+      ],
+      "non_relocation_difference_offsets": []
+    }
+  ]
+}
