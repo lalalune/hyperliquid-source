@@ -69,7 +69,7 @@ masking linked addresses. Another 13.7 MB is not yet assigned to a module or a m
 | [Staking and validator lifecycle](docs/COMPONENTS.md#staking) | **81%** | 654 of 704 | 1,059 KB |
 | [Action wire and signing](docs/COMPONENTS.md#action-wire) | **80%** | 3,826 of 4,341 | 4,475 KB |
 | [Action dispatch and handlers](docs/COMPONENTS.md#action-dispatch) | **79%** | 607 of 672 | 790 KB |
-| [Assets and fixed-point quantities](docs/COMPONENTS.md#assets) | **79%** | 645 of 729 | 716 KB |
+| [Assets and fixed-point quantities](docs/COMPONENTS.md#assets) | **79%** | 647 of 729 | 716 KB |
 | [Remaining L1 state helpers](docs/COMPONENTS.md#l1-shared) | **78%** | 545 of 599 | 795 KB |
 | [Vaults and subaccounts](docs/COMPONENTS.md#vaults) | **77%** | 243 of 273 | 313 KB |
 | [Bridge and withdrawals](docs/COMPONENTS.md#bridge) | **76%** | 342 of 386 | 384 KB |
@@ -79,12 +79,12 @@ masking linked addresses. Another 13.7 MB is not yet assigned to a module or a m
 | [DEX registry](docs/COMPONENTS.md#dex-registry) | **69%** | 589 of 713 | 914 KB |
 | [Block execution and state](docs/COMPONENTS.md#abci) | **66%** | 2,061 of 2,332 | 1,137 KB |
 | [Foundation utilities](docs/COMPONENTS.md#foundation) | **65%** | 5,515 of 6,645 | 6,269 KB |
-| [Order books and matching](docs/COMPONENTS.md#orderbook) | **64%** | 997 of 1,170 | 1,729 KB |
+| [Order books and matching](docs/COMPONENTS.md#orderbook) | **64%** | 997 of 1,169 | 1,729 KB |
 | [Storage and snapshots](docs/COMPONENTS.md#storage) | **59%** | 101 of 139 | 110 KB |
 | [EVM JSON-RPC](docs/COMPONENTS.md#evm-rpc) | **56%** | 126 of 146 | 221 KB |
 | [Info API](docs/COMPONENTS.md#info-api) | **40%** | 478 of 618 | 494 KB |
 | [Consensus](docs/COMPONENTS.md#consensus) | **39%** | 639 of 768 | 609 KB |
-| [Exchange orchestration](docs/COMPONENTS.md#exchange) | **38%** | 666 of 1,010 | 2,179 KB |
+| [Exchange orchestration](docs/COMPONENTS.md#exchange) | **38%** | 666 of 1,009 | 2,179 KB |
 | [Node runtime and gossip](docs/COMPONENTS.md#node-runtime) | **30%** | 692 of 985 | 1,324 KB |
 
 These percentages measure matching code, not tested behavior. Totals can change as functions are assigned.
