@@ -70,11 +70,23 @@ pub enum F2 { X, Y }
 #[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
 pub enum K1 { A(std::cmp::Reverse<bool>), B }
 pub type U256 = ruint::Uint<256, 4>;
+pub mod rement {
+    use super::*;
+    use std::collections::btree_map::Entry;
+    pub fn take<K: Ord, V>(m: &mut BTreeMap<K, V>, k: K) -> Option<(K, V)> { match m.entry(k) { Entry::Occupied(e) => Some(e.remove_entry()), _ => None } }
+    pub fn take2<K: Ord, V>(m: &mut BTreeMap<K, V>, k: K) -> Option<V> { match m.entry(k) { Entry::Occupied(e) => Some(e.remove()), _ => None } }
+}
 pub mod srch {
     use super::*;
     pub fn get<'a, K: Ord, V>(m: &'a BTreeMap<K, V>, k: &K) -> Option<&'a V> { m.get(k) }
     pub fn get_mut<'a, K: Ord, V>(m: &'a mut BTreeMap<K, V>, k: &K) -> Option<&'a mut V> { m.get_mut(k) }
     pub fn has<K: Ord, V>(m: &BTreeMap<K, V>, k: &K) -> bool { m.contains_key(k) }
+}
+pub fn keep_r() {
+    black_box(rement::take::<u8, Box<dyn std::any::Any>> as *const ()); black_box(rement::take2::<u8, Box<dyn std::any::Any>> as *const ());
+    black_box(rement::take::<bool, Box<dyn Fn()>> as *const ()); black_box(rement::take2::<bool, Box<dyn Fn()>> as *const ());
+    black_box(rement::take::<F3, Box<dyn std::any::Any + Send>> as *const ()); black_box(rement::take2::<F3, Box<dyn std::any::Any + Send>> as *const ());
+    black_box(rement::take::<u8, Arc<dyn std::any::Any>> as *const ()); black_box(rement::take2::<u8, Arc<dyn std::any::Any>> as *const ());
 }
 pub fn keep_s() {
     black_box(srch::get::<U256, Words<4>> as *const ()); black_box(srch::get_mut::<U256, Words<4>> as *const ()); black_box(srch::has::<U256, Words<4>> as *const ());
