@@ -15,7 +15,7 @@ Full-scope acceptance reviewed on **2026-12-17**.
 | [Consensus](COMPONENTS.md#consensus) | 3/4 | 75% | 283,491 | 692 |
 | [Node runtime and gossip](COMPONENTS.md#node-runtime) | 3/4 | 75% | 426,770 | 741 |
 | [Block execution and state](COMPONENTS.md#abci) | 3/4 | 75% | 797,359 | 2,159 |
-| [Action wire and signing](COMPONENTS.md#action-wire) | 3/4 | 75% | 3,922,283 | 4,030 |
+| [Action wire and signing](COMPONENTS.md#action-wire) | 3/4 | 75% | 3,929,270 | 4,041 |
 | [Action dispatch and handlers](COMPONENTS.md#action-dispatch) | 3/4 | 75% | 661,007 | 661 |
 | [Exchange orchestration](COMPONENTS.md#exchange) | 3/4 | 75% | 966,660 | 747 |
 | [Order books and matching](COMPONENTS.md#orderbook) | 3/4 | 75% | 1,298,403 | 1,196 |
@@ -34,7 +34,7 @@ Full-scope acceptance reviewed on **2026-12-17**.
 
 Accepted full-scope gates: **70/92**.
 
-**381 active Rust implementation areas · 380 top-level Cargo manifests · 12042 #115 research work items.**
+**381 active Rust implementation areas · 380 top-level Cargo manifests · 12045 #115 research work items.**
 
 These inventory counts describe available work, not completed components.
 
@@ -48,18 +48,18 @@ These inventory counts describe available work, not completed components.
 | Components fully built | 23/23 | 100.00% |
 | Components with full behavioral validation | 23/23 | 100.00% |
 | Components with full code/data identity | 1/23 | 4.35% |
-| Target .text bytes compared | 67,299,616/83,719,936 | 80.38661% |
-| Target .text bytes raw-equal | 64,523,416/83,719,936 | 77.07055% |
-| Target .text bytes relocation-qualified | 67,225,990/83,719,936 | 80.29866% |
+| Target .text bytes compared | 67,306,603/83,719,936 | 80.39495% |
+| Target .text bytes raw-equal | 64,529,806/83,719,936 | 77.07818% |
+| Target .text bytes relocation-qualified | 67,232,977/83,719,936 | 80.30701% |
 | Non-.text file-backed bytes compared | 6,540,069/22,176,096 | 29.49153% |
 | Non-.text file-backed bytes raw-equal | 6,540,069/22,176,096 | 29.49153% |
-| Whole-ELF bytes compared | 73,839,685/105,896,032 | 69.72847% |
-| Whole-ELF bytes raw-equal | 71,063,485/105,896,032 | 67.10684% |
-| First-party .text bytes compared | 18,902,711/83,719,936 | 22.57851% |
-| Indexed unwind starts with a comparison window at the same address | 125,694/135,313 | 92.89130% |
+| Whole-ELF bytes compared | 73,846,672/105,896,032 | 69.73507% |
+| Whole-ELF bytes raw-equal | 71,069,875/105,896,032 | 67.11288% |
+| First-party .text bytes compared | 18,909,698/83,719,936 | 22.58685% |
+| Indexed unwind starts with a comparison window at the same address | 125,705/135,313 | 92.89943% |
 | Component work areas with registered Rust paths | 23/23 | 100.00% |
 | Active `src/` Rust areas registered in `components.json` | 378/381 | 99.21% |
-| Research work items with top-level `MANIFEST.sha256`/`manifest.sha256` | 11,913/12,042 | 98.93% |
+| Research work items with top-level `MANIFEST.sha256`/`manifest.sha256` | 11,916/12,045 | 98.93% |
 | Tracked research questions with reviewed evidence | 4/5 | 80.00% |
 
 Gate percentages require acceptance of the full component scope.
@@ -149,11 +149,11 @@ Both complete source and target extents are authenticated. These candidates have
 
 ## Full target coverage
 
-Compared .text: 67,299,616/83,719,936 bytes (80.38661%). Raw-equal positions: 64,523,416/83,719,936 (77.07055%). Whole ELF reproduced: no.
+Compared .text: 67,306,603/83,719,936 bytes (80.39495%). Raw-equal positions: 64,529,806/83,719,936 (77.07818%). Whole ELF reproduced: no.
 
 Compared non-.text file-backed data: 6,540,069/22,176,096 bytes (29.49153%). Raw-equal positions: 6,540,069/22,176,096 (29.49153%).
 
-Of 135,313 node #115 unwind-index entries, 125,694 start at the address of a compared code window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 19 compared code windows that start elsewhere; their 63,607 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
+Of 135,313 node #115 unwind-index entries, 125,705 start at the address of a compared code window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 19 compared code windows that start elsewhere; their 63,607 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
 | Whole ELF bytes | .text bytes | Other executable bytes | Allocated data/metadata bytes | Zero-fill bytes |
 | ---: | ---: | ---: | ---: | ---: |
@@ -102720,6 +102720,17 @@ Of 135,313 node #115 unwind-index entries, 125,694 start at the address of a com
 | [Buffered RawMarginTier sequence 0x459f900](../research/work-items/RE-005-i3912-margin-tier-sequence/census.json) | `0x459f900..0x459fe24` | vendored serde 1.0.229 rebuild, rustc 1.95.0 ThinLTO | 1,197/1,316 (90.96%) |
 | [Hip3DeployAction drop via recursive Action tag 68 (0x21d9490)](../research/work-items/RE-005-action-hip3-drop-21d9490/census.json) | `0x21d9490..0x21d9f51` | first-party Rust drop glue, independently rebuilt proxy model, shared body with 0x3b62c50 | 2,536/2,753 (92.12%) |
 | [Deserialize for Action](../research/work-items/RE-005-i3912-action-u8/comparison.json) | `0x2bd8480..0x2bda7b3` | first-party clean-room rebuild | 7,877/9,011 (87.42%) |
+| [drop glue of a first-party type (_ZN4core3ptr67drop_in_place$LT$node115_alt_trading_action_deserialize..Action$GT$)](../research/work-items/RE-005-i3912-action-drop/comparison.json) | `0x36db930..0x36dbf88` | first-party clean-room rebuild | 1,490/1,624 (91.75%) |
+| [drop glue of a first-party type (_ZN4core3ptr98drop_in_place$LT$node115_alt_trading_action_deserialize..deploy..hip3_deploy..Hip3DeployAction$GT$)](../research/work-items/RE-005-i3912-hip3-outlined-drop/comparison.json) | `0x36dd220..0x36ddce1` | first-party clean-room rebuild | 2,537/2,753 (92.15%) |
+| [drop glue of a first-party type (_ZN4core3ptr99drop_in_place$LT$node115_alt_trading_action_deserialize..deploy..hip3_deploy..Hip3StarOperation$GT$)](../research/work-items/RE-005-i3912-hip3-star-drop/comparison.json) | `0x26b2ba0..0x26b2cc2` | first-party clean-room rebuild | 262/290 (90.34%) |
+| [drop glue of a first-party type (_ZN4core3ptr99drop_in_place$LT$node115_alt_trading_action_deserialize..deploy..hip3_deploy..Hip3StarOperation$GT$)](../research/work-items/RE-005-i3912-hip3-star-drop/comparison.json) | `0x27814c0..0x27815e2` | first-party clean-room rebuild (reused for an additional target copy of the same compiled body) | 262/290 (90.34%) |
+| [drop glue of a first-party type (_ZN4core3ptr99drop_in_place$LT$node115_alt_trading_action_deserialize..deploy..hip3_deploy..Hip3StarOperation$GT$)](../research/work-items/RE-005-i3912-hip3-star-drop/comparison.json) | `0x2abb030..0x2abb152` | first-party clean-room rebuild (reused for an additional target copy of the same compiled body) | 262/290 (90.34%) |
+| [drop glue of a first-party type (_ZN4core3ptr99drop_in_place$LT$node115_alt_trading_action_deserialize..deploy..hip3_deploy..Hip3StarOperation$GT$)](../research/work-items/RE-005-i3912-hip3-star-drop/comparison.json) | `0x2dfdb10..0x2dfdc32` | first-party clean-room rebuild (reused for an additional target copy of the same compiled body) | 262/290 (90.34%) |
+| [drop glue of a first-party type (_ZN4core3ptr99drop_in_place$LT$node115_alt_trading_action_deserialize..deploy..hip3_deploy..Hip3StarOperation$GT$)](../research/work-items/RE-005-i3912-hip3-star-drop/comparison.json) | `0x302cb40..0x302cc62` | first-party clean-room rebuild (reused for an additional target copy of the same compiled body) | 263/290 (90.69%) |
+| [drop glue of a first-party type (_ZN4core3ptr99drop_in_place$LT$node115_alt_trading_action_deserialize..deploy..hip3_deploy..Hip3StarOperation$GT$)](../research/work-items/RE-005-i3912-hip3-star-drop/comparison.json) | `0x3d0f7d0..0x3d0f8f2` | first-party clean-room rebuild (reused for an additional target copy of the same compiled body) | 263/290 (90.69%) |
+| [drop glue of a first-party type (_ZN4core3ptr99drop_in_place$LT$node115_alt_trading_action_deserialize..deploy..hip3_deploy..Hip3StarOperation$GT$)](../research/work-items/RE-005-i3912-hip3-star-drop/comparison.json) | `0x3d59fe0..0x3d5a102` | first-party clean-room rebuild (reused for an additional target copy of the same compiled body) | 263/290 (90.69%) |
+| [drop glue of a first-party type (_ZN4core3ptr99drop_in_place$LT$node115_alt_trading_action_deserialize..deploy..hip3_deploy..Hip3StarOperation$GT$)](../research/work-items/RE-005-i3912-hip3-star-drop/comparison.json) | `0x3d92530..0x3d92652` | first-party clean-room rebuild (reused for an additional target copy of the same compiled body) | 263/290 (90.69%) |
+| [drop glue of a first-party type (_ZN4core3ptr99drop_in_place$LT$node115_alt_trading_action_deserialize..deploy..hip3_deploy..Hip3StarOperation$GT$)](../research/work-items/RE-005-i3912-hip3-star-drop/comparison.json) | `0x3f3f800..0x3f3f922` | first-party clean-room rebuild (reused for an additional target copy of the same compiled body) | 263/290 (90.69%) |
 | [l1/qtys 256-bit unsigned subtraction with borrow (0x2ccdd80)](../research/work-items/RE-001-node115-first-party-byte-census/census.json) | `0x2ccdd80..0x2ccddb1` | first-party clean-room rebuild | 49/49 (100.00%) |
 | [l1/qtys 256-bit unsigned subtraction with borrow (0x43be060)](../research/work-items/RE-001-node115-first-party-byte-census/census.json) | `0x43be060..0x43be091` | first-party clean-room rebuild | 49/49 (100.00%) |
 | [l1/qtys 256-bit unsigned subtraction with borrow (0x564c830)](../research/work-items/RE-001-node115-first-party-byte-census/census.json) | `0x564c830..0x564c861` | first-party clean-room rebuild | 49/49 (100.00%) |

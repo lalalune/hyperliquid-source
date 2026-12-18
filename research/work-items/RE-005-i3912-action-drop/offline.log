@@ -1,0 +1,67 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+f9a1bc644d84934a88f5525dfab519d6ab5a1072745a780bbb8b9804c8f06655  research/work-items/RE-010-alt-action-deserializers/harness/Cargo.lock
+work/act71-full [(1624, [(888, 'deploy..Hip3DeployAction$GT$17h3d76aa79ccb88d3bE')])]
+work/act71-set [(1533, [(838, 'deploy..Hip3DeployAction$GT$17h3d76aa79ccb88d3bE')])]
+work/act71-profile [(1656, [(888, 'deploy..Hip3DeployAction$GT$17h3d76aa79ccb88d3bE')])]
+work/act71-repeat [(1624, [(888, 'deploy..Hip3DeployAction$GT$17h3d76aa79ccb88d3bE')])]
+python3 -B check.py --build work/act71-full work/act71-set work/act71-profile
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 0x36db930 0x36dbf88 {'checked_operands': 1, 'recorded_operands': 39, 'by_literals': 1, 'functions': 1, 'bytes': 1624, 'raw_equal': 1490}
+unwind agrees 0x11f4084 LSDA 56
+edge 0x36abb10 0x36ac1b0 0x36db930
+edge 0x36db930 0x36dbe51 0x36db930
+edge 0x36dc900 0x36dc92a 0x36db930
+table [82, 726, 526, 892, 1519, 60, 752, 795, 1058, 922, 1519, 1519, 296, 466, 60, 1519, 1117, 1519, 60, 365, 445, 60, 1519, 403, 632, 60, 382, 1519, 1213, 148, 82, 1519, 105, 1519, 1519, 979, 1519, 60, 1519, 105, 1519, 1519, 1519, 1519, 1519, 148, 1519, 105, 105, 1519, 60, 1277, 60, 60, 211, 1519, 1519, 1519, 1519, 1519, 1519, 1519, 1519, 1519, 1519, 1519, 1519, 871, 190, 1519, 1519, 1519, 1519, 82, 424, 1519, 1519, 1519, 552, 1095, 169, 60, 1519, 1519, 1519, 1519, 1519, 82, 653, 829]
+control [1533, 'df6f46081e04a6c348f913fc55378904489ff0e42f0a95e21f3fd35ca2687011', 304, 1062]
+control [1656, '680560d7c49fff91b4f1f17369858003aa39d91c5fcd661b452a041b233cfda5', 296, 1117]
+165 0x3934540 849 849 fixed differences 14
+186 0x36df3e0 135 135 fixed differences 0
+207 0x36dcd90 135 135 fixed differences 0
+378 0x36ddf40 779 788 fixed differences None
+399 0x36ddcf0 582 582 fixed differences 0
+420 0x36cebe0 293 293 fixed differences 0
+441 0x36e0a20 113 113 fixed differences 0
+462 0x36dfda0 82 82 fixed differences 0
+649 0x36dce20 399 374 fixed differences None
+867 0x36df470 1189 1077 fixed differences None
+888 0x36dd220 2893 2753 fixed differences None
+975 0x3938480 206 206 fixed differences 0
+1091 0x392fe20 849 139 fixed differences None
+1399 0x39094e0 938 938 fixed differences 766
+1428 0x3930d60 730 730 fixed differences 14
+1493 0x458cc00 294 294 fixed differences 0
+1606 0x3930d60 730 730 fixed differences 14
+{'GOT': 19, 'fixed gap': 4, 'qualified': 8, 'extent gap': 5, 'PLT': 3}
+extent, dispatch, cleanup and corruption controls passed
+8e49b9dcd5fe74a7df49c4e58a6967a84f3b6d206b16e1cc37bd70760a590c2b  bodies.bin
+54eb52cbf5c5e7454dca11a86dd283d64441b149ac7cb9aad54246e5bd853080  comparison.json
+python3 -B check.py --build work/act71-repeat work/act71-set work/act71-profile
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 0x36db930 0x36dbf88 {'checked_operands': 1, 'recorded_operands': 39, 'by_literals': 1, 'functions': 1, 'bytes': 1624, 'raw_equal': 1490}
+unwind agrees 0x11f4084 LSDA 56
+edge 0x36abb10 0x36ac1b0 0x36db930
+edge 0x36db930 0x36dbe51 0x36db930
+edge 0x36dc900 0x36dc92a 0x36db930
+table [82, 726, 526, 892, 1519, 60, 752, 795, 1058, 922, 1519, 1519, 296, 466, 60, 1519, 1117, 1519, 60, 365, 445, 60, 1519, 403, 632, 60, 382, 1519, 1213, 148, 82, 1519, 105, 1519, 1519, 979, 1519, 60, 1519, 105, 1519, 1519, 1519, 1519, 1519, 148, 1519, 105, 105, 1519, 60, 1277, 60, 60, 211, 1519, 1519, 1519, 1519, 1519, 1519, 1519, 1519, 1519, 1519, 1519, 1519, 871, 190, 1519, 1519, 1519, 1519, 82, 424, 1519, 1519, 1519, 552, 1095, 169, 60, 1519, 1519, 1519, 1519, 1519, 82, 653, 829]
+control [1533, 'df6f46081e04a6c348f913fc55378904489ff0e42f0a95e21f3fd35ca2687011', 304, 1062]
+control [1656, '680560d7c49fff91b4f1f17369858003aa39d91c5fcd661b452a041b233cfda5', 296, 1117]
+165 0x3934540 849 849 fixed differences 14
+186 0x36df3e0 135 135 fixed differences 0
+207 0x36dcd90 135 135 fixed differences 0
+378 0x36ddf40 779 788 fixed differences None
+399 0x36ddcf0 582 582 fixed differences 0
+420 0x36cebe0 293 293 fixed differences 0
+441 0x36e0a20 113 113 fixed differences 0
+462 0x36dfda0 82 82 fixed differences 0
+649 0x36dce20 399 374 fixed differences None
+867 0x36df470 1189 1077 fixed differences None
+888 0x36dd220 2893 2753 fixed differences None
+975 0x3938480 206 206 fixed differences 0
+1091 0x392fe20 849 139 fixed differences None
+1399 0x39094e0 938 938 fixed differences 766
+1428 0x3930d60 730 730 fixed differences 14
+1493 0x458cc00 294 294 fixed differences 0
+1606 0x3930d60 730 730 fixed differences 14
+{'GOT': 19, 'fixed gap': 4, 'qualified': 8, 'extent gap': 5, 'PLT': 3}
+extent, dispatch, cleanup and corruption controls passed
+8e49b9dcd5fe74a7df49c4e58a6967a84f3b6d206b16e1cc37bd70760a590c2b  bodies.bin
+54eb52cbf5c5e7454dca11a86dd283d64441b149ac7cb9aad54246e5bd853080  comparison.json
