@@ -1,0 +1,30 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+5cb1480c4546f6c71826ce6b7ef615bb6f606de07aca9c49906a94cc901f84eb  research/work-items/RE-005-node115-error-drop-glue/candidate/Cargo.toml
+d9bba5c32e071766b75119413b23854bf89cbec29ec026b34ef019006e13c67d  research/work-items/RE-005-node115-error-drop-glue/candidate/Cargo.lock
+75457b1a88f9ab20e74e4d18778be24efd1b0e9a5cda0cae02554926420770ff  research/work-items/RE-005-node115-error-drop-glue/candidate/src/tags.rs
+a8fe7a17302300b18075565d0aea76f421e40ba891ee74aee7a5739c850fd982  research/work-items/RE-004-node115-asset-row-limit/rows.rs
+RE-004 #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 two builds agree 97876923314db23eae5d7e4c364d88955b8127fe08c0bb79faf53576011b6ecc
+0x2378490 372 / 402 raw equal, 8 placements, CFI and LSDA match, non-relocation differences []
+0x231e050 130 / 142 raw equal, 3 placements, CFI and LSDA match, non-relocation differences []
+0x231dc90 217 / 233 raw equal, 4 placements, CFI and LSDA match, non-relocation differences []
+0x29ec3c0 449 / 488 raw equal, 12 placements, CFI and LSDA match, non-relocation differences []
+0x29ef330 362 / 388 raw equal, 8 placements, CFI and LSDA match, non-relocation differences []
+0x29eca70 189 / 209 raw equal, 5 placements, CFI and LSDA match, non-relocation differences []
+0x29f1c10 210 / 226 raw equal, 4 placements, CFI and LSDA match, non-relocation differences []
+Collector matches ['0x2378490', '0x5b9ebf0']
+Rejected changed bounds, shifted bodies, bit flips and redirected references
+
+running 3 tests
+test tests::inclusive_limit_and_growth_preserve_addresses ... ok
+test tests::reject_first_and_late_failures ... ok
+test tests::row_layout_and_empty_input ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+Row limit checks passed
