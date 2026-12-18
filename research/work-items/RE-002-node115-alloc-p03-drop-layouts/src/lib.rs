@@ -42,6 +42,33 @@ pub enum Act {
     V20(String), V21, V22, V23, V24, V25, V26, V27,
 }
 
+/// A one-byte tag with 16 values, 64 bytes; its drop glue is a jump table and stays out of line.
+pub enum Value {
+    A(Option<String>), B(Vec<String>), C(Vec<String>), D(String, String), E([u64; 7]), F(String), G(String), H(String),
+    I(String), J(String), K(String), L(String), M(String), N(String), O(String), P(String),
+}
+
+/// A list of plain 88-byte rows or a map of plain 84-byte rows (alignment 4).
+pub enum Listed { List(Vec<[u64; 11]>, u64), Map(BTreeMap<[u8; 20], [u32; 16]>) }
+
+/// A word tag with two values and five words; an Option of it uses tag value 2.
+#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
+pub enum Tagged5 { A([u64; 5]), B([u64; 5]) }
+
+/// A float ordered by its bits: negative values flipped, others with the sign bit set.
+#[derive(Clone, Copy)]
+pub struct Px(f64);
+impl Px {
+    fn key(self) -> u64 {
+        let bits = self.0.to_bits();
+        if bits & (1 << 63) != 0 { !bits } else { bits | (1 << 63) }
+    }
+}
+impl PartialEq for Px { fn eq(&self, other: &Self) -> bool { self.key() == other.key() } }
+impl Eq for Px {}
+impl PartialOrd for Px { fn partial_cmp(&self, other: &Self) -> Option<std::cmp::Ordering> { Some(self.cmp(other)) } }
+impl Ord for Px { fn cmp(&self, other: &Self) -> std::cmp::Ordering { self.key().cmp(&other.key()) } }
+
 pub mod call {
     use super::*;
     pub fn iter_drop<T>(it: std::vec::IntoIter<T>) { drop(it) }
@@ -51,6 +78,10 @@ pub mod call {
     pub fn ring_remove_again<T>(ring: &mut VecDeque<T>, index: usize) -> Option<T> { black_box(1u8); ring.remove(index) }
     pub fn ring_drop_again<T>(ring: VecDeque<T>) { black_box(1u8); drop(ring) }
     pub fn tree_drop<K, V>(tree: BTreeMap<K, V>) { drop(tree) }
+    pub fn tree_from_rows<K: Ord, V>(rows: Vec<(K, V)>) -> BTreeMap<K, V> { rows.into_iter().collect() }
+    pub fn tree_insert<K: Ord, V>(tree: &mut BTreeMap<K, V>, key: K, value: V) -> Option<V> { tree.insert(key, value) }
+    pub fn set_from_keys<K: Ord>(keys: Vec<K>) -> std::collections::BTreeSet<K> { keys.into_iter().collect() }
+    pub fn set_from_keys_again<K: Ord>(keys: Vec<K>) -> std::collections::BTreeSet<K> { black_box(1u8); keys.into_iter().collect() }
     pub fn tree_rows<K, V>(tree: BTreeMap<K, V>) -> Vec<(K, V)> { tree.into_iter().collect() }
     pub fn map_drop<K, V>(map: L1Map<K, V>) { drop(map) }
     pub fn map_get<'a, K: Ord, V>(map: &'a L1Map<K, V>, key: &K) -> Option<&'a V> { map.get(key) }
@@ -75,6 +106,8 @@ macro_rules! rings { ($($t:ty),*) => { $(
 macro_rules! trees { ($($k:ty => $v:ty),*) => { $(
     black_box(call::tree_drop::<$k, $v> as *const ());
     black_box(call::tree_rows::<$k, $v> as *const ());
+    black_box(call::tree_insert::<$k, $v> as *const ());
+    black_box(call::tree_from_rows::<$k, $v> as *const ());
     black_box(call::map_drop::<$k, $v> as *const ());
     black_box(call::map_get::<$k, $v> as *const ());
     black_box(call::map_get_mut::<$k, $v> as *const ());
@@ -89,10 +122,14 @@ macro_rules! keyed { ($($v:ty),*) => { $(
 
 pub fn keep() {
     keyed!(Named, [u64; 11]);
+    black_box(call::set_from_keys::<Tagged5> as *const ());
+    black_box(call::set_from_keys_again::<Tagged5> as *const ());
+    black_box(call::set_from_keys::<(Px, [u8; 20])> as *const ());
+    black_box(call::set_from_keys_again::<(Px, [u8; 20])> as *const ());
     black_box(call::ring_remove::<Three<[u64; 4], Vec<[u64; 4]>, Large<22>>> as *const ());
     black_box(call::ring_remove_again::<Three<[u64; 4], Vec<[u64; 4]>, Large<22>>> as *const ());
     iters!(Pair<[u64; 2], Pair<Vec<[u64; 3]>, [u64; 8]>>, Three<[u64; 4], Vec<[u64; 4]>, Large<22>>, Entry88,
-           Pair<[u64; 4], Act>, Pair<[u8; 32], Act>, Pair<[u32; 8], Act>, Body);
+           Pair<[u64; 4], Act>, Pair<[u8; 32], Act>, Pair<[u32; 8], Act>, Body, Pair<Large<8>, Value>, Value, Large<8>);
     rings!(Pair<u64, Named>, Pair<String, Named>, Three<u64, String, Vec<[u64; 2]>>);
-    trees!(() => Six, u64 => Named, String => Named);
+    trees!(() => Six, u64 => Named, String => Named, u64 => Listed, [u8; 20] => [u32; 16], Tagged5 => (), (Px, [u8; 20]) => ());
 }
