@@ -34,7 +34,7 @@ Full-scope acceptance reviewed on **2026-12-17**.
 
 Accepted full-scope gates: **70/92**.
 
-**381 active Rust implementation areas · 380 top-level Cargo manifests · 10754 #115 research work items.**
+**381 active Rust implementation areas · 380 top-level Cargo manifests · 10757 #115 research work items.**
 
 These inventory counts describe available work, not completed components.
 
@@ -48,18 +48,18 @@ These inventory counts describe available work, not completed components.
 | Components fully built | 23/23 | 100.00% |
 | Components with full behavioral validation | 23/23 | 100.00% |
 | Components with full code/data identity | 1/23 | 4.35% |
-| Target .text bytes compared | 64,982,361/83,719,936 | 77.61874% |
-| Target .text bytes raw-equal | 62,314,640/83,719,936 | 74.43226% |
-| Target .text bytes relocation-qualified | 64,856,854/83,719,936 | 77.46883% |
+| Target .text bytes compared | 64,999,024/83,719,936 | 77.63865% |
+| Target .text bytes raw-equal | 62,330,121/83,719,936 | 74.45075% |
+| Target .text bytes relocation-qualified | 64,873,517/83,719,936 | 77.48873% |
 | Non-.text file-backed bytes compared | 1,896/22,176,096 | 0.00855% |
 | Non-.text file-backed bytes raw-equal | 1,896/22,176,096 | 0.00855% |
-| Whole-ELF bytes compared | 64,984,257/105,896,032 | 61.36609% |
-| Whole-ELF bytes raw-equal | 62,316,536/105,896,032 | 58.84690% |
+| Whole-ELF bytes compared | 65,000,920/105,896,032 | 61.38183% |
+| Whole-ELF bytes raw-equal | 62,332,017/105,896,032 | 58.86152% |
 | First-party .text bytes compared | 17,762,744/83,719,936 | 21.21686% |
-| Indexed unwind starts with a comparison window at the same address | 123,299/135,313 | 91.12133% |
+| Indexed unwind starts with a comparison window at the same address | 123,317/135,313 | 91.13463% |
 | Component work areas with registered Rust paths | 23/23 | 100.00% |
 | Active `src/` Rust areas registered in `components.json` | 378/381 | 99.21% |
-| Research work items with top-level `MANIFEST.sha256`/`manifest.sha256` | 10,625/10,754 | 98.80% |
+| Research work items with top-level `MANIFEST.sha256`/`manifest.sha256` | 10,628/10,757 | 98.80% |
 | Tracked research questions with reviewed evidence | 4/5 | 80.00% |
 
 Gate percentages require acceptance of the full component scope.
@@ -81,11 +81,11 @@ reconstruction. Published artifacts and bitcode alone do not prove a source buil
 | --- | --- | ---: | ---: | ---: |
 | node115 | compiler-builtins | 3,003/3,003 (100.00%) | 18/18 (100.00%) | 18/18 (100.00%) |
 | node115 | native-libraries | 7,132,888/7,132,888 (100.00%) | 12,353/12,353 (100.00%) | 12,353/12,353 (100.00%) |
-| node115 | rust-alloc | 6,314,148/6,447,033 (97.94%) | 5,578/9,892 (56.39%) | 9,886/9,892 (99.94%) |
+| node115 | rust-alloc | 6,315,410/6,448,435 (97.94%) | 5,578/9,893 (56.38%) | 9,887/9,893 (99.94%) |
 | node115 | rust-core | 6,819,005/7,006,275 (97.33%) | 9,814/19,309 (50.83%) | 19,298/19,309 (99.94%) |
 | node115 | rust-std | 504,445/524,268 (96.22%) | 610/1,272 (47.96%) | 1,269/1,272 (99.76%) |
 | node115 | socket2 | 454/454 (100.00%) | 2/2 (100.00%) | 2/2 (100.00%) |
-| node115 | vendored-crates | 24,818,446/26,103,278 (95.08%) | 36,544/58,898 (62.05%) | 58,730/58,898 (99.71%) |
+| node115 | vendored-crates | 24,832,665/26,118,539 (95.08%) | 36,544/58,915 (62.03%) | 58,747/58,915 (99.71%) |
 | node115 | zstandard | 2,418/2,418 (100.00%) | 2/2 (100.00%) | 2/2 (100.00%) |
 
 ### Unmatched candidates with different extents
@@ -125,11 +125,11 @@ Both complete source and target extents are authenticated. These candidates have
 
 ## Full target coverage
 
-Compared .text: 64,982,361/83,719,936 bytes (77.61874%). Raw-equal positions: 62,314,640/83,719,936 (74.43226%). Whole ELF reproduced: no.
+Compared .text: 64,999,024/83,719,936 bytes (77.63865%). Raw-equal positions: 62,330,121/83,719,936 (74.45075%). Whole ELF reproduced: no.
 
 Compared non-.text file-backed data: 1,896/22,176,096 bytes (0.00855%). Raw-equal positions: 1,896/22,176,096 (0.00855%).
 
-Of 135,313 node #115 unwind-index entries, 123,299 start at the address of a compared code window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 19 compared code windows that start elsewhere; their 63,607 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
+Of 135,313 node #115 unwind-index entries, 123,317 start at the address of a compared code window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 19 compared code windows that start elsewhere; their 63,607 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
 | Whole ELF bytes | .text bytes | Other executable bytes | Allocated data/metadata bytes | Zero-fill bytes |
 | ---: | ---: | ---: | ---: | ---: |
@@ -22961,6 +22961,7 @@ Of 135,313 node #115 unwind-index entries, 123,299 start at the address of a com
 | [LinkedList drop for parallel fee tier changes](../research/work-items/RE-004-fees-tier-bridge/census.json) | `0x567a600..0x567a701` | Rust 1.95.0 alloc via Rayon 1.10.0 | 254/257 (98.83%) |
 | [BTreeMap::eq for BTreeSet<OutcomeSettlement> equality (layout model)](../research/work-items/RE-005-i3912-settlement-iterator/census.json) | `0x5241290..0x524181b` | Rust 1.95.0 sysroot monomorphization | 1,371/1,419 (96.62%) |
 | [BTreeMap::insert for BTreeSet<OutcomeSettlement> insert (layout model)](../research/work-items/RE-005-i3912-settlement-iterator/census.json) | `0x51d1c60..0x51d1f8a` | Rust 1.95.0 sysroot monomorphization | 750/810 (92.59%) |
+| [BTreeMap::clone_subtree for LiquidateAction address to asset set (layout model)](../research/work-items/RE-005-i3912-liquidate-tree-clone/census.json) | `0x5227830..0x5227daa` | Rust 1.95.0 sysroot monomorphization | 1,262/1,402 (90.01%) |
 | [alloc (rustc-1.95.0-sysroot) <btree_map::IntoIter<K,V> as Drop>::drop for a probe row layout [stand-in types; owner unknown] (0x393bc90)](../research/work-items/RE-002-node115-alloc-ring-row-units/records.json) | `0x393bc90..0x393bd0a` | sysroot-crate rebuild | 98/122 (80.33%) |
 | [alloc (rustc-1.95.0-sysroot) <vec::IntoIter<(K,V)> as Drop>::drop for a probe row layout [stand-in types; owner unknown] (0x3d61f60)](../research/work-items/RE-002-node115-alloc-ring-row-units/records.json) | `0x3d61f60..0x3d61fe4` | sysroot-crate rebuild | 124/132 (93.94%) |
 | [alloc (rustc-1.95.0-sysroot) <Vec<T> as Drop>::drop (element loop) for a probe element layout [stand-in types; owner unknown] (0x3da7670)](../research/work-items/RE-002-node115-alloc-ring-row-units/records.json) | `0x3da7670..0x3da76e7` | sysroot-crate rebuild | 103/119 (86.55%) |
@@ -82807,6 +82808,23 @@ Of 135,313 node #115 unwind-index entries, 123,299 start at the address of a com
 | [<rmp_serde::encode::Compound<alloc::vec::Vec<u8>, rmp_serde::config::DefaultConfig> as serde_core::ser::SerializeStructVariant>::serialize_field::<core::option::Option<alt_state_de (0x21f5d30)](../research/work-items/RE-007-node115-dex-registry-codec-167/census.json) | `0x21f5d30..0x21f5dd7` | sysroot and published-crate rebuild | 158/167 (94.61%) |
 | [<rmp_serde::encode::Compound<alloc::vec::Vec<u8>, rmp_serde::config::DefaultConfig> as serde_core::ser::SerializeStructVariant>::serialize_field::<core::option::Option<alt_state_de (0x41277b0)](../research/work-items/RE-007-node115-dex-registry-codec-167/census.json) | `0x41277b0..0x4127857` | sysroot and published-crate rebuild | 158/167 (94.61%) |
 | [<rmp_serde::encode::Compound<alloc::vec::Vec<u8>, rmp_serde::config::DefaultConfig> as serde_core::ser::SerializeStructVariant>::serialize_field::<core::option::Option<alt_state_de (0x526e940)](../research/work-items/RE-007-node115-dex-registry-codec-167/census.json) | `0x526e940..0x526e9e7` | sysroot and published-crate rebuild | 158/167 (94.61%) |
+| [serde TaggedSerializer::serialize_newtype_variant (JSON key a)](../research/work-items/RE-005-i3912-pretty-vote-variants/census.json) | `0x512b0b0..0x512b4ac` | Rust serde/serde_json generic from RE-010 serializer harness | 942/1,020 (92.35%) |
+| [serde TaggedSerializer::serialize_newtype_variant (JSON key qqq)](../research/work-items/RE-005-i3912-pretty-vote-variants/census.json) | `0x512d500..0x512d8d2` | Rust serde/serde_json generic from RE-010 serializer harness | 904/978 (92.43%) |
+| [serde TaggedSerializer::serialize_newtype_variant (JSON key iii)](../research/work-items/RE-005-i3912-pretty-vote-variants/census.json) | `0x512f730..0x512fb5f` | Rust serde/serde_json generic from RE-010 serializer harness | 999/1,071 (93.28%) |
+| [serde TaggedSerializer::serialize_newtype_variant (JSON key n)](../research/work-items/RE-005-i3912-pretty-vote-variants/census.json) | `0x5122c80..0x51230af` | Rust serde/serde_json generic from RE-010 serializer harness | 999/1,071 (93.28%) |
+| [serde TaggedSerializer::serialize_newtype_variant (JSON key c)](../research/work-items/RE-005-i3912-pretty-vote-variants/census.json) | `0x512bca0..0x512c0cf` | Rust serde/serde_json generic from RE-010 serializer harness | 999/1,071 (93.28%) |
+| [serde TaggedSerializer::serialize_newtype_variant (JSON key h)](../research/work-items/RE-005-i3912-pretty-vote-variants/census.json) | `0x51257b0..0x5125bdf` | Rust serde/serde_json generic from RE-010 serializer harness | 999/1,071 (93.28%) |
+| [serde TaggedSerializer::serialize_newtype_variant (JSON key s)](../research/work-items/RE-005-i3912-pretty-vote-variants/census.json) | `0x5125be0..0x512600f` | Rust serde/serde_json generic from RE-010 serializer harness | 999/1,071 (93.28%) |
+| [serde TaggedSerializer::serialize_newtype_variant (JSON key YY)](../research/work-items/RE-005-i3912-pretty-vote-variants/census.json) | `0x51228b0..0x5122c72` | Rust serde/serde_json generic from RE-010 serializer harness | 887/962 (92.20%) |
+| [serde TaggedSerializer::serialize_newtype_variant (JSON key j)](../research/work-items/RE-005-i3912-pretty-vote-variants/census.json) | `0x5130380..0x51307af` | Rust serde/serde_json generic from RE-010 serializer harness | 999/1,071 (93.28%) |
+| [serde TaggedSerializer::serialize_newtype_variant (JSON key cc)](../research/work-items/RE-005-i3912-pretty-vote-variants/census.json) | `0x5124dd0..0x5125199` | Rust serde/serde_json generic from RE-010 serializer harness | 890/969 (91.85%) |
+| [serde TaggedSerializer::serialize_newtype_variant (JSON key EE)](../research/work-items/RE-005-i3912-pretty-vote-variants/census.json) | `0x5129570..0x512997d` | Rust serde/serde_json generic from RE-010 serializer harness | 963/1,037 (92.86%) |
+| [serde TaggedSerializer::serialize_newtype_variant (JSON key ZZ)](../research/work-items/RE-005-i3912-pretty-vote-variants/census.json) | `0x51249d0..0x5124dcc` | Rust serde/serde_json generic from RE-010 serializer harness | 943/1,020 (92.45%) |
+| [serde TaggedSerializer::serialize_newtype_variant (JSON key setMarginModes)](../research/work-items/RE-005-i3912-pretty-vote-variants/census.json) | `0x5128780..0x5128baf` | Rust serde/serde_json generic from RE-010 serializer harness | 999/1,071 (93.28%) |
+| [serde TaggedSerializer::serialize_newtype_variant (JSON key setDeployerFees)](../research/work-items/RE-005-i3912-pretty-vote-variants/census.json) | `0x512da40..0x512dd32` | Rust serde/serde_json generic from RE-010 serializer harness | 712/754 (94.43%) |
+| [rmp-serde SerializeStructVariant::serialize_field for SetBole limits (nonzero word model)](../research/work-items/RE-005-i3912-bole-limit-fields/census.json) | `0x526f480..0x526f545` | Rust rmp-serde 1.3.0 generic from locked offline dependencies | 188/197 (95.43%) |
+| [rmp-serde SerializeStructVariant::serialize_field for SetBole limits (nonzero word model)](../research/work-items/RE-005-i3912-bole-limit-fields/census.json) | `0x5270eb0..0x5270fe4` | Rust rmp-serde 1.3.0 generic from locked offline dependencies | 296/308 (96.10%) |
+| [rmp-serde serialize_newtype_variant for SetBole b (optional string model)](../research/work-items/RE-005-i3912-bole-limit-fields/census.json) | `0x52ff960..0x52ffb67` | Rust rmp-serde 1.3.0 generic from locked offline dependencies | 501/519 (96.53%) |
 | [Rust dependency template from 0x5ad95f0](../research/work-items/RE-002-node115-deps-wave-copies/comparison.json) | `0x22c5af0..0x22c5c5f` | Rust 1.95.0 dependency with peer relocations | 355/367 (96.73%) |
 | [Rust dependency template from 0x38822a0](../research/work-items/RE-002-node115-deps-wave-copies/comparison.json) | `0x239e6e0..0x239e86f` | Rust 1.95.0 dependency with peer relocations | 384/399 (96.24%) |
 | [Rust dependency template from 0x23a0500](../research/work-items/RE-002-node115-deps-wave-copies/comparison.json) | `0x239f1d0..0x239f34c` | Rust 1.95.0 dependency with peer relocations | 372/380 (97.89%) |
