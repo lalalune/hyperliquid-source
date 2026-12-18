@@ -31,7 +31,7 @@ ROLES = {FREE: '_rjem_sdallocx', 0x64df480: '_rjem_malloc', 0x64df498: 'handle_e
          0x14c3950: '11report_rows6writer', 0x1533e80: '9flush_buf'}
 
 
-def replay(node, label, chrono_link=None):
+def replay(node, label, chrono_link=None, *, stamp_size=336):
     link = chrono_link or Image(Path('work/frame-3911')/label/'driver')
     roles = dict(ROLES)
     split = label.startswith('split-')
@@ -153,7 +153,8 @@ def replay(node, label, chrono_link=None):
             'only reserve collapses')
     stamp = body(links[STAMP])
     if chrono_link:
-        require(stamp['size'] == 336, 'direct timestamp')
+        require(stamp['size'] == stamp_size and link.fdes[links[STAMP]]['end'] == links[STAMP]+stamp_size,
+                'direct timestamp extent')
         return dict(rows=rows, sequence=traversal, stamp=stamp)
     collector = body(call(stamp, 31))
     require(stamp['size'] == 40 and node.fdes[STAMP]['end'] == STAMP+336
