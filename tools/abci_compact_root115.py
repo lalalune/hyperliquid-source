@@ -486,6 +486,10 @@ def selected_copies(read):
 
 def track_projection(copies, gate_base, wrapper_base, callback_base, result_offset, width, suffix):
     """Join a result slice through three return copies to the 40-byte queue input."""
+    if (any(type(v) is not int for v in
+            (gate_base, wrapper_base, callback_base, result_offset, width))
+            or type(suffix) is not str):
+        raise ValueError('projection geometry must be exact int and suffix exact str')
     position = gate_base + result_offset
     for name in ('gate_' + suffix, 'gate_out_' + suffix):
         source, destination, size = copies[name][:3]
