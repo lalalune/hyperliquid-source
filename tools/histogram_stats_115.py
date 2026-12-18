@@ -182,6 +182,16 @@ class Histogram:
         self.sum_sq = 0
         self.buckets = [0] * BUCKET_COUNT
 
+    def _buckets(self, name="bucket"):
+        # The bucket array is fixed storage (inner+0x28, one
+        # qword per boundary): a truncated list is not that
+        # array. Indexing it raised IndexError mid-operation --
+        # in merge, after min/max/count/sum had already moved.
+        if len(self.buckets) != BUCKET_COUNT:
+            raise ValueError(
+                "buckets must hold %d entries" % BUCKET_COUNT)
+        return [_qword(b, name) for b in self.buckets]
+
     def name(self):
         """0x606af40 (vtable slot 0x38)."""
         return "HistogramImpl"
@@ -211,7 +221,7 @@ class Histogram:
         """
         value = _qword(value)
         # Validate every field this call touches before mutating.
-        buckets = [_qword(b, "bucket") for b in self.buckets]
+        buckets = self._buckets()
         cur_min = _qword(self.min, "min")
         cur_max = _qword(self.max, "max")
         count = _qword(self.count, "count")
@@ -247,7 +257,7 @@ class Histogram:
         threshold = u64_to_f64(self.count) * (pct / PCT_DIVISOR)
         # Snapshot bucket qwords once so cumulative and the
         # divisor read the same values.
-        buckets = [_qword(b, "bucket") for b in self.buckets]
+        buckets = self._buckets()
         cumulative = 0
         previous = 0
         for index in range(BUCKET_COUNT):
@@ -335,13 +345,13 @@ class Histogram:
         o_count = _qword(other.count, "other count")
         o_sum = _qword(other.sum, "other sum")
         o_sum_sq = _qword(other.sum_sq, "other sum of squares")
-        o_buckets = [_qword(b, "other bucket") for b in other.buckets]
+        o_buckets = other._buckets("other bucket")
         s_min = _qword(self.min, "min")
         s_max = _qword(self.max, "max")
         s_count = _qword(self.count, "count")
         s_sum = _qword(self.sum, "sum")
         s_sum_sq = _qword(self.sum_sq, "sum of squares")
-        s_buckets = [_qword(b, "bucket") for b in self.buckets]
+        s_buckets = self._buckets()
         # mov (%rdi),%rax / mov (%rsi),%rsi / cmp %rax,%rsi
         # (0x606b1d4) and the +0x8 pair at 0x606b1ec: both sides'
         # min/max are qword reads before the lock cmpxchg.
@@ -374,6 +384,7 @@ class Histogram:
         # read so stored values print mod 2**64, and the empty
         # arm keys off the qword count.
         count = _qword(self.count, "count")
+        buckets = self._buckets()
         out = ""
         line = COUNT_FORMAT % (count, self.average(), self.stddev())
         self._check_append_room(len(out), len(line))
@@ -398,7 +409,7 @@ class Histogram:
         per_unit = PCT_DIVISOR / u64_to_f64(count)
         cumulative = 0
         for index in range(BUCKET_COUNT):
-            bucket = _qword(self.buckets[index], "bucket")
+            bucket = buckets[index]
             if bucket == 0:
                 continue
             cumulative = (cumulative + bucket) & MASK64
