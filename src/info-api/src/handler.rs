@@ -1204,8 +1204,15 @@ pub fn extract_top_level_u64_field(body: &[u8], target_key: &str) -> Option<u64>
         .iter()
         .position(|b| !b.is_ascii_digit())
         .unwrap_or(value.len());
-    if end == 0 {
+    if end == 0 || (end > 1 && value[0] == b'0') {
         return None;
+    }
+    // The digits must be the whole JSON number: a fraction, exponent or
+    // trailing junk (`1.5`, `1e3`, `12abc`) is not a u64 field, and
+    // returning the digit prefix silently queries token/id 1 or 12.
+    match value.get(end) {
+        None | Some(b',' | b'}' | b']' | b' ' | b'\t' | b'\n' | b'\r') => {}
+        Some(_) => return None,
     }
     std::str::from_utf8(&value[..end]).ok()?.parse().ok()
 }
