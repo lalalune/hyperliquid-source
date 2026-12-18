@@ -34,7 +34,7 @@ Full-scope acceptance reviewed on **2026-12-17**.
 
 Accepted full-scope gates: **70/92**.
 
-**377 active Rust implementation areas · 375 top-level Cargo manifests · 10327 #115 research work items.**
+**377 active Rust implementation areas · 375 top-level Cargo manifests · 10328 #115 research work items.**
 
 These inventory counts describe available work, not completed components.
 
@@ -49,15 +49,15 @@ These inventory counts describe available work, not completed components.
 | Components with full behavioral validation | 23/23 | 100.00% |
 | Components with full code/data identity | 1/23 | 4.35% |
 | Target .text bytes compared | 64,151,403/83,719,936 | 76.62620% |
-| Target .text bytes raw-equal | 61,551,971/83,719,936 | 73.52128% |
+| Target .text bytes raw-equal | 61,552,939/83,719,936 | 73.52244% |
 | Target .text bytes relocation-qualified | 64,006,648/83,719,936 | 76.45329% |
 | Whole-ELF bytes compared | 64,151,403/105,896,032 | 60.57961% |
-| Whole-ELF bytes raw-equal | 61,551,971/105,896,032 | 58.12491% |
+| Whole-ELF bytes raw-equal | 61,552,939/105,896,032 | 58.12582% |
 | First-party .text bytes compared | 17,228,067/83,719,936 | 20.57821% |
 | Indexed unwind starts with a comparison window at the same address | 122,245/135,313 | 90.34239% |
 | Component work areas with registered Rust paths | 23/23 | 100.00% |
 | Active `src/` Rust areas registered in `components.json` | 376/377 | 99.73% |
-| Research work items with top-level `MANIFEST.sha256`/`manifest.sha256` | 10,200/10,327 | 98.77% |
+| Research work items with top-level `MANIFEST.sha256`/`manifest.sha256` | 10,201/10,328 | 98.77% |
 | Tracked research questions with reviewed evidence | 4/5 | 80.00% |
 
 Gate percentages require acceptance of the full component scope.
@@ -108,7 +108,7 @@ Both complete source and target extents are authenticated. These candidates have
 
 ## Full target coverage
 
-Compared .text: 64,151,403/83,719,936 bytes (76.62620%). Raw-equal positions: 61,551,971/83,719,936 (73.52128%). Whole ELF reproduced: no.
+Compared .text: 64,151,403/83,719,936 bytes (76.62620%). Raw-equal positions: 61,552,939/83,719,936 (73.52244%). Whole ELF reproduced: no.
 
 Of 135,313 node #115 unwind-index entries, 122,245 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 19 compared windows that start elsewhere; their 63,607 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
@@ -112345,17 +112345,17 @@ Of 135,313 node #115 unwind-index entries, 122,245 start at the address of a com
 | [<rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>>>::any_inner::<<<alt_state_decode::trackers::VaultRelationship as serde_core::de::Deserialize>::deserialize: (0x1ba0b10)](../research/work-items/RE-008-alt-oracle-hip3-template/census.json) | `0x1ba0b10..0x1ba1e7c` | first-party clean-room rebuild | 4,714/4,972 (94.81%) |
 | [<serde::private::de::content::ContentDeserializer<rmp_serde::decode::Error> as serde_core::de::Deserializer>::deserialize_any::<<<alt_state_decode::trackers::VaultRelationship as s (0x1fc9c30)](../research/work-items/RE-008-alt-oracle-hip3-template/census.json) | `0x1fc9c30..0x1fca8a1` | first-party clean-room rebuild | 2,962/3,185 (93.00%) |
 | [<serde_core::de::value::SeqDeserializer<core::iter::adapters::copied::Copied<core::slice::iter::Iter<u8>>, rmp_serde::decode::Error> as serde_core::de::SeqAccess>::next_element_see (0x233e360)](../research/work-items/RE-008-alt-oracle-hip3-template/census.json) | `0x233e360..0x233e4c1` | first-party clean-room rebuild | 318/353 (90.08%) |
-| [<<alt_state_decode::trackers::VaultRelationship as serde_core::de::Deserialize>::deserialize::__Visitor as serde_core::de::Visitor>::visit_map::<&mut rmp_serde::decode::MapAccess<r (0x2862730)](../research/work-items/RE-008-alt-oracle-hip3-template/census.json) | `0x2862730..0x2863212` | first-party clean-room rebuild | 2,504/2,786 (89.88%) |
+| [<<alt_state_decode::trackers::VaultRelationship as serde_core::de::Deserialize>::deserialize::__Visitor as serde_core::de::Visitor>::visit_map::<&mut rmp_serde::decode::MapAccess<r (0x2862730)](../research/work-items/RE-008-alt-oracle-hip3-template/census.json) | `0x2862730..0x2863212` | first-party clean-room rebuild | 2,786/2,786 (100.00%) |
 | [<<alt_state_decode::trackers::VaultRelationship as serde_core::de::Deserialize>::deserialize::__Visitor as serde_core::de::Visitor>::visit_seq::<serde_core::de::value::SeqDeseriali (0x2863d20)](../research/work-items/RE-008-alt-oracle-hip3-template/census.json) | `0x2863d20..0x2863eae` | first-party clean-room rebuild | 347/398 (87.19%) |
-| [<<alt_state_decode::trackers::VaultRelationship as serde_core::de::Deserialize>::deserialize::__Visitor as serde_core::de::Visitor>::visit_seq::<&mut rmp_serde::decode::SeqAccess<r (0x2863fa0)](../research/work-items/RE-008-alt-oracle-hip3-template/census.json) | `0x2863fa0..0x28641cc` | first-party clean-room rebuild | 508/556 (91.37%) |
+| [<<alt_state_decode::trackers::VaultRelationship as serde_core::de::Deserialize>::deserialize::__Visitor as serde_core::de::Visitor>::visit_seq::<&mut rmp_serde::decode::SeqAccess<r (0x2863fa0)](../research/work-items/RE-008-alt-oracle-hip3-template/census.json) | `0x2863fa0..0x28641cc` | first-party clean-room rebuild | 556/556 (100.00%) |
 | [<rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>>>::any_inner::<<<alt_state_decode::trackers::VaultRelationship as serde_core::de::Deserialize>::deserialize: (0x3229af0)](../research/work-items/RE-008-alt-oracle-hip3-template/census.json) | `0x3229af0..0x322ae5c` | first-party clean-room rebuild | 4,704/4,972 (94.61%) |
 | [<serde::private::de::content::ContentDeserializer<rmp_serde::decode::Error> as serde_core::de::Deserializer>::deserialize_any::<<<alt_state_decode::trackers::VaultRelationship as s (0x39586c0)](../research/work-items/RE-008-alt-oracle-hip3-template/census.json) | `0x39586c0..0x3959331` | first-party clean-room rebuild | 2,957/3,185 (92.84%) |
-| [<<alt_state_decode::trackers::VaultRelationship as serde_core::de::Deserialize>::deserialize::__Visitor as serde_core::de::Visitor>::visit_map::<&mut rmp_serde::decode::MapAccess<r (0x4444750)](../research/work-items/RE-008-alt-oracle-hip3-template/census.json) | `0x4444750..0x4445232` | first-party clean-room rebuild | 2,512/2,786 (90.17%) |
+| [<<alt_state_decode::trackers::VaultRelationship as serde_core::de::Deserialize>::deserialize::__Visitor as serde_core::de::Visitor>::visit_map::<&mut rmp_serde::decode::MapAccess<r (0x4444750)](../research/work-items/RE-008-alt-oracle-hip3-template/census.json) | `0x4444750..0x4445232` | first-party clean-room rebuild | 2,786/2,786 (100.00%) |
 | [<<alt_state_decode::trackers::VaultRelationship as serde_core::de::Deserialize>::deserialize::__Visitor as serde_core::de::Visitor>::visit_seq::<serde_core::de::value::SeqDeseriali (0x4445240)](../research/work-items/RE-008-alt-oracle-hip3-template/census.json) | `0x4445240..0x44453ce` | first-party clean-room rebuild | 348/398 (87.44%) |
-| [<<alt_state_decode::trackers::VaultRelationship as serde_core::de::Deserialize>::deserialize::__Visitor as serde_core::de::Visitor>::visit_seq::<&mut rmp_serde::decode::SeqAccess<r (0x44453d0)](../research/work-items/RE-008-alt-oracle-hip3-template/census.json) | `0x44453d0..0x44455fc` | first-party clean-room rebuild | 508/556 (91.37%) |
+| [<<alt_state_decode::trackers::VaultRelationship as serde_core::de::Deserialize>::deserialize::__Visitor as serde_core::de::Visitor>::visit_seq::<&mut rmp_serde::decode::SeqAccess<r (0x44453d0)](../research/work-items/RE-008-alt-oracle-hip3-template/census.json) | `0x44453d0..0x44455fc` | first-party clean-room rebuild | 556/556 (100.00%) |
 | [<rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>>>::any_inner::<<<alt_state_decode::trackers::VaultRelationship as serde_core::de::Deserialize>::deserialize: (0x4afeab0)](../research/work-items/RE-008-alt-oracle-hip3-template/census.json) | `0x4afeab0..0x4affe1c` | first-party clean-room rebuild | 4,715/4,972 (94.83%) |
-| [<<alt_state_decode::trackers::VaultRelationship as serde_core::de::Deserialize>::deserialize::__Visitor as serde_core::de::Visitor>::visit_map::<&mut rmp_serde::decode::MapAccess<r (0x4d623a0)](../research/work-items/RE-008-alt-oracle-hip3-template/census.json) | `0x4d623a0..0x4d62e82` | first-party clean-room rebuild | 2,518/2,786 (90.38%) |
-| [<<alt_state_decode::trackers::VaultRelationship as serde_core::de::Deserialize>::deserialize::__Visitor as serde_core::de::Visitor>::visit_seq::<&mut rmp_serde::decode::SeqAccess<r (0x4d63120)](../research/work-items/RE-008-alt-oracle-hip3-template/census.json) | `0x4d63120..0x4d6334c` | first-party clean-room rebuild | 508/556 (91.37%) |
+| [<<alt_state_decode::trackers::VaultRelationship as serde_core::de::Deserialize>::deserialize::__Visitor as serde_core::de::Visitor>::visit_map::<&mut rmp_serde::decode::MapAccess<r (0x4d623a0)](../research/work-items/RE-008-alt-oracle-hip3-template/census.json) | `0x4d623a0..0x4d62e82` | first-party clean-room rebuild | 2,786/2,786 (100.00%) |
+| [<<alt_state_decode::trackers::VaultRelationship as serde_core::de::Deserialize>::deserialize::__Visitor as serde_core::de::Visitor>::visit_seq::<&mut rmp_serde::decode::SeqAccess<r (0x4d63120)](../research/work-items/RE-008-alt-oracle-hip3-template/census.json) | `0x4d63120..0x4d6334c` | first-party clean-room rebuild | 556/556 (100.00%) |
 | [<serde::private::de::content::ContentDeserializer<rmp_serde::decode::Error> as serde_core::de::Deserializer>::deserialize_any::<<<alt_state_decode::trackers::VaultRelationship as s (0x568dad0)](../research/work-items/RE-008-alt-oracle-hip3-template/census.json) | `0x568dad0..0x568e741` | first-party clean-room rebuild | 2,949/3,185 (92.59%) |
 | [<serde_core::de::value::SeqDeserializer<core::iter::adapters::copied::Copied<core::slice::iter::Iter<u8>>, rmp_serde::decode::Error> as serde_core::de::SeqAccess>::next_element_see (0x3b6de70)](../research/work-items/RE-008-alt-spot-evm-outcome/census.json) | `0x3b6de70..0x3b6dfd1` | first-party clean-room rebuild | 319/353 (90.37%) |
 | [Default of the per-user state value behind spot-state lookup 0x369a210 (0x3714110)](../research/work-items/RE-001-i3925-vaults-third-default/comparison.json) | `0x3714110..0x3714141` | first-party clean-room rebuild | 49/49 (100.00%) |
