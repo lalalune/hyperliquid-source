@@ -1,0 +1,18 @@
+--- a/src/lib.rs
++++ b/src/lib.rs
+@@ -13,10 +13,14 @@
+ pub fn grow24(v: &mut Vec<[u8; 24]>, n: usize) { v.reserve(n) }
+ pub async fn client_get_tls(uri: hyper::Uri) -> usize {
+     let c: Client<hyper_tls::HttpsConnector<hyper::client::HttpConnector>, Body> = Client::builder().build(hyper_tls::HttpsConnector::new());
+-    match c.get(uri).await { Ok(r) => hyper::body::to_bytes(r.into_body()).await.map(|b| b.len()).unwrap_or(0), Err(_) => 0 }
++    match c.get(uri).await { Ok(r) => hyper::body::to_bytes(r.into_body()).await.map(|b| b.len()).unwrap_or(0), Err(e) => { let cause: Box<dyn std::error::Error + Send + Sync> = Box::new(e); std::hint::black_box(cause).to_string().len() } }
+ }
+ pub async fn client_req_tls(uri: hyper::Uri, body: Vec<u8>) -> usize {
+     let c: Client<hyper_tls::HttpsConnector<hyper::client::HttpConnector>, Body> = Client::builder().build(hyper_tls::HttpsConnector::new());
+     let req = Request::post(uri).body(Body::from(body)).unwrap();
+     match c.request(req).await { Ok(r) => hyper::body::to_bytes(r.into_body()).await.map(|b| b.len()).unwrap_or(0), Err(_) => 0 }
+ }
++
++pub fn fetch(rt: &tokio::runtime::Runtime, uri: hyper::Uri) -> usize {
++    rt.block_on(client_get_tls(uri))
++}

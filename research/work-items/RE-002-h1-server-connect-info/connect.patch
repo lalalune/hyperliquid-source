@@ -1,0 +1,7 @@
+--- a/lib_h2/src/lib.rs
++++ b/lib_h2/src/lib.rs
+@@ -125,3 +125,3 @@
+     if let Ok(addr) = "127.0.0.1:0".parse() {
+-        let srv = axum::Server::bind(&addr).serve(app.into_make_service());
++        let srv = axum::Server::bind(&addr).serve(app.into_make_service_with_connect_info::<std::net::SocketAddr>());
+         let f1 = Box::pin(srv);

@@ -1,0 +1,18 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+Python 3.12.3
+0.33
+89838549d0668b09275a8a9d72f49985cf526c16595e210444a42b3cebd3cf91  research/work-items/RE-002-i3929-hyper-fork-tls-tracing-log-census/harness/Cargo.toml
+1638fc4856f6cc82fada9bbab0019049610af74dfc31ca156c1ba1db95d35d13  research/work-items/RE-002-i3929-hyper-fork-tls-tracing-log-census/harness/Cargo.lock
+201eace4dd05fea621f0f2f84fd04872842ce79ecefdc3a25598e4b382a908ee  research/work-items/RE-002-i3929-hyper-fork-tls-tracing-log-census/harness/src/main.rs
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+poll_read_from_io 0x175bc10 969 29 fbce073dd3032aa86511d699b118abe97e1c4113f07ba508cc1077b67bcc9f83
+0x172a5d0 force_io_read 431 raw 364 fixed 363 fields 17 LSDA 32 control 408 drop 173 209 event z_forks/hyper-fork/src/proto/h1/conn.rs:428
+0x172c7e0 poll_drain_or_close_read 438 raw 382 fixed 382 fields 14 LSDA 0 control 352 drop 173 209 event z_forks/hyper-fork/src/proto/h1/conn.rs:755
+0x2afe950 same body, different cleanup call, excluded

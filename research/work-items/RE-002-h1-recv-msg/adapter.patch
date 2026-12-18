@@ -1,0 +1,19 @@
+--- a/src/lib.rs
++++ b/src/lib.rs
+@@ -16,3 +16,3 @@
+     let req = Request::post(uri).body(Body::from(body)).unwrap();
+-    let response = c.request(req).await?;
++    let response = c.request(req).await.map_err(|err| c.box_error(err))?;
+     Ok(hyper::body::to_bytes(response.into_body()).await?.len())
+--- a/hyper-fork/src/client/client.rs
++++ b/hyper-fork/src/client/client.rs
+@@ -1422 +1422,9 @@
+ }
++
++impl<C, B> Client<C, B> {
++    /// Probe-only conversion for request errors.
++    #[inline(never)]
++    pub fn box_error(&self, err: crate::Error) -> Box<dyn StdError + Send + Sync> {
++        Box::new(err)
++    }
++}

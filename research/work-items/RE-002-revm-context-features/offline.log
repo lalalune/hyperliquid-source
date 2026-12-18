@@ -1,0 +1,28 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+3.12.3 0.33
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+82352249036eafeeef60bbf1c9129fe4aa48bf5cde363c4ec5b7e511883bca82  work/revm-features/borrow/Cargo.lock
+31e7154854ce92d02e03c34d5e80cdff21878ca08a8e8e9ec44671786b01c3e6  work/revm-features/borrow/lib_ra/src/lib.rs
+0602b4ae4b63711b3ed755c0d3269eb0e099ff1d550c1e37aa249d07910dfcd3  work/revm-features/wave/Cargo.lock
+2aac4fd90f860fd2653c937e5af234ae8918b249b5757c24320e64507195d66d  work/revm-features/wave/src/main.rs
+{'BY_VALUE': (976, 512, 616, 656, 936, 950, 952, 624, 648, 952, 296, 112), 'BORROWED': (992, 512, 616, 624, 904, 918, 920, 928, 952, 960, 304, 112)}
+0x3879d20 run 1826 1570 1566 65 LSDA 72 {'two': [94, 495, 1430, 1466], 'norand': [94, 495, 1430, 1466], 'value': [94, 95, 495, 1430, 1431, 1466, 1467]}
+0x2668560 load_accounts 1203 1119 1115 22 LSDA 36 {'two': [26, 27, 32, 38, 48, 131, 139, 149, 161, 180, 181, 199, 200, 215, 216, 1061, 1078, 1079, 1094, 1101]}
+0x299c4f0 incr_balance 479 467 467 3 LSDA 0 {'two': [], 'norand': [25, 39, 118, 130, 139, 148, 178, 203, 217], 'value': []}
+0x2997410 mload 312 284 284 7 LSDA 20 {'two': [225], 'norand': [], 'value': []}
+0x2990e40 selfbalance 199 195 195 1 LSDA 0 {'two': [48, 55], 'norand': [55, 102, 106, 115], 'value': [48, 55]}
+Excluded 0x2990f10 0x64e6ce8 0x5463980
+run helpers {'0x38992a0': (351, 351, False), '0x5c30300': (35, 35, True), '0x5c15260': (23, 23, True), '0x64e6e98': (152, 152, True), '0x43bd910': (142, 142, True), '0x64e7150': (440, 732, None), '0x38fb640': (71, 68, None), '0x38fb380': (46, 46, True)} literals 37 of 37
+load_accounts helpers {'0x64e5ff0': (711, 711, True), '0x2a318d0': (335, 341, None), '0x2a32b00': (424, 407, None), '0x64e22e8': (82, 82, True), '0x2a03a10': (255, 255, True), '0x5bee318': (73, 73, True)} literals 0 of 0
+incr_balance helpers {'0x64e6cf0': (100, 100, True)} literals 0 of 0
+mload helpers {'0x64e6de0': (414, 414, True)} literals 0 of 0
+selfbalance helpers {'0x64e6d58': (1574, 1696, None)} literals 0 of 0
+6f002d934439e879ffd139977671f660f231f2f563b5f1280710e80bbc78278a bodies.bin
+f072da76b589e0a847a1729c815d3126619fc27228b30579626284e5eefad1f3 records.json
