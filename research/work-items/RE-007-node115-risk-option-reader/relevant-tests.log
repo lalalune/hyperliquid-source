@@ -1,0 +1,58 @@
+
+[1/3] test_byte_window_overlaps.py
+test_empty_window_is_not_a_clean_report (test_byte_window_overlaps.ByteWindowOverlapsTests.test_empty_window_is_not_a_clean_report) ... ok
+test_inverted_window_is_not_a_clean_report (test_byte_window_overlaps.ByteWindowOverlapsTests.test_inverted_window_is_not_a_clean_report) ... ok
+test_listed_shard_is_counted (test_byte_window_overlaps.ByteWindowOverlapsTests.test_listed_shard_is_counted) ... ok
+test_missing_worktree_registry_is_not_a_clean_report (test_byte_window_overlaps.ByteWindowOverlapsTests.test_missing_worktree_registry_is_not_a_clean_report) ... ok
+test_unknown_revision_is_not_a_clean_report (test_byte_window_overlaps.ByteWindowOverlapsTests.test_unknown_revision_is_not_a_clean_report) ... ok
+test_unlisted_shard_file_is_not_counted (test_byte_window_overlaps.ByteWindowOverlapsTests.test_unlisted_shard_file_is_not_counted) ... ok
+test_valid_revision_and_worktree_still_report_clean (test_byte_window_overlaps.ByteWindowOverlapsTests.test_valid_revision_and_worktree_still_report_clean) ... ok
+
+----------------------------------------------------------------------
+Ran 7 tests in 0.420s
+
+OK
+
+[2/3] test_risk_closure_115.py
+test_manifest_matches_files (test_risk_closure_115.RiskClosure115Test.test_manifest_matches_files) ... ok
+test_verify_self_test_passes (test_risk_closure_115.RiskClosure115Test.test_verify_self_test_passes) ... FAIL
+
+======================================================================
+FAIL: test_verify_self_test_passes (test_risk_closure_115.RiskClosure115Test.test_verify_self_test_passes)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/workers/risk-3916-b/tests/test_risk_closure_115.py", line 25, in test_verify_self_test_passes
+    self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
+AssertionError: 1 != 0 : Traceback (most recent call last):
+  File "/workspace/workers/risk-3916-b/research/work-items/RE-007-node115-risk-closure/verify.py", line 283, in <module>
+    sys.exit(main())
+             ^^^^^^
+  File "/workspace/workers/risk-3916-b/research/work-items/RE-007-node115-risk-closure/verify.py", line 258, in main
+    fdes, ordered_fdes = load_fde_index()
+                         ^^^^^^^^^^^^^^^^
+  File "/workspace/workers/risk-3916-b/research/work-items/RE-007-node115-risk-closure/verify.py", line 44, in load_fde_index
+    with FDE_TSV_PATH.open("r", encoding="utf-8") as fh:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/pathlib.py", line 1015, in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '/workspace/workers/risk-3916-b/work/index/node-115-fde.tsv'
+
+
+----------------------------------------------------------------------
+Ran 2 tests in 0.191s
+
+FAILED (failures=1)
+Unittest child exited with status 1
+
+[3/3] test_risk_function_inventory_115.py
+test_manifest (test_risk_function_inventory_115.RiskFunctionInventory115.test_manifest) ... ok
+test_verify (test_risk_function_inventory_115.RiskFunctionInventory115.test_verify) ... ok
+
+----------------------------------------------------------------------
+Ran 2 tests in 9.107s
+
+OK
+
+Isolated unittest discovery: 3 files attempted; 1 failed.
+FAILED FILE: test_risk_closure_115.py
