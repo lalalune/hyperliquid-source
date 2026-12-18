@@ -9,10 +9,12 @@ from __future__ import annotations
 
 import argparse
 import capstone
+import copy
 import hashlib
 import importlib.util
 import json
 import os
+import re
 from pathlib import Path
 import shutil
 import struct
@@ -348,6 +350,30 @@ def build_all(img: X.Image, target: Path | None = None, run_rust_tests: bool = T
     return bodies, document, disassembly
 
 
+def verify_report(archived: bytes, fresh: dict) -> None:
+    """Only the paired IndexMap hash and Location can share a new module suffix."""
+    reference, checked = json.loads(archived), copy.deepcopy(fresh)
+    old, new, stable = [], [], set()
+    for before, after in zip(reference["profiles"], checked["profiles"], strict=True):
+        for prior, actual in zip(before["relocations"], after["relocations"], strict=True):
+            name, sep, module = actual["symbol"].rpartition(".llvm.")
+            if prior["offset"] not in (209, 1163):
+                if sep:
+                    stable.add(module)
+                continue
+            stem, marker, archived_module = prior["symbol"].rpartition(".llvm.")
+            require(marker and sep and name == stem, "changed IndexMap relocation symbol")
+            for number in (module, archived_module):
+                require(re.fullmatch(r"0|[1-9][0-9]{0,19}", number) and int(number) < 1 << 64,
+                        "invalid LLVM module suffix")
+            old.append(archived_module)
+            new.append(module)
+            actual["symbol"] = prior["symbol"]
+    require(len(new) == 4 and len(set(old)) == len(set(new)) == 1, "split IndexMap module")
+    require(not stable.intersection(old + new), "colliding LLVM module suffix")
+    require((json.dumps(checked, indent=2) + "\n").encode() == archived, "records.json drift")
+
+
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--write", action="store_true")
@@ -377,6 +403,8 @@ def main() -> None:
         path = HERE / name
         if args.write:
             path.write_text(text)
+        elif name == "records.json":
+            verify_report(path.read_bytes(), document)
         else:
             require(path.is_file() and path.read_text() == text, f"{name} drift")
     if args.write:

@@ -1,0 +1,103 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+Original focused tests, failure excerpts
+FAIL: test_manifest_and_fresh_rebuild (tests.test_action_dispatch_action11_branch_layout_115.Action11BranchLayoutTest.test_manifest_and_fresh_rebuild)
+AssertionError: {'sch[1978 chars]lvm.10626539269407320459', 'target_va': 745441[5659 chars]06}]} != {'sch[1978 chars]lvm.16127630586317816639', 'target_va': 745441[5659 chars]06}]}
+FAIL: test_manifest_and_fresh_offline_rebuild (tests.test_action_dispatch_central_outcome_deploy_115.CentralOutcomeDeployTest.test_manifest_and_fresh_offline_rebuild)
+AssertionError: {'sch[3691 chars]llvm.9072271584768182401', 'destination': '0x4[7404 chars]se}]} != {'sch[3691 chars]llvm.1019973964864064081', 'destination': '0x4[7404 chars]se}]}
+Ran 9 tests in 21.547s
+FAILED (failures=2)
+FDE and relocation comparisons
+node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+RELA 0xc61c8 (32660, 8, 4496553) 00000000000000003900000000000000fa0200001a000000
+file 0x449ca9 b'z_vendor/indexmap/src/map.rs' 762 26
+IndexMap::hash helper 0xef9fc0 0x4717440 0x47175ab 3f621caba6f50fd5cacd184a1748efb0c12582e595915a58cc28bf793a074ec3
+Compiler symbol prefixes unchanged in every row
+_ZN8indexmap3map25IndexMap$LT$K$C$V$C$S$GT$4hash17h3dde10792ca25455E
+anon.11e70583dd96e5cf91571166a38dabc9.1
+research/work-items/RE-010-node115-action11-branch-layout
+archived bfb4abbbd93040df2a6a0144af123ccec7842d5ace65f8e63c255ad834fbe392 fresh d1fde5742a6eebc35122b946912fd40d49679e51775c45e58ba1388524ea7f17
+FDE 0x13553cc 0x54f56c0 0x54f5f5e timed 2206
+compiled 8e68bfa85094a2d87942e803becac05d5083f259c73e536537f12947e9c5f159 target 3df8df889a1c591cd3323978888878c9bfecb945cf86cb3ee4194480b1d8b180
+change 0x54f5b07 +1095 kind 4 16127630586317816639 -> 10626539269407320459 destination 0x4717440
+change 0x54f5f2d +2157 kind 2 16127630586317816639 -> 10626539269407320459 destination 0x6493b30
+raw 2132 fixed 2119 2138 residual [267, 268, 269, 270, 271, 273, 274, 765, 766, 768, 1029, 1030, 1031, 1032, 1033, 1035, 1036, 1037, 1038] registered False
+FDE 0x1357808 0x552bfd0 0x552c86e recording 2206
+compiled 157e9c05c78d5f4b940add2e94a279ce191f70da81c4e90e7dfcf8d42389f319 target deb3dccd4aacf72cfc4953e6761ac59c832ff9347c8408704075a2745024045c
+change 0x552c417 +1095 kind 4 16127630586317816639 -> 10626539269407320459 destination 0x4717440
+change 0x552c83d +2157 kind 2 16127630586317816639 -> 10626539269407320459 destination 0x6493b30
+raw 2133 fixed 2119 2138 residual [267, 268, 269, 270, 271, 273, 274, 765, 766, 768, 1029, 1030, 1031, 1032, 1033, 1035, 1036, 1037, 1038] registered False
+all other bytes exact
+research/work-items/RE-010-node115-central-outcome-deploy-tail-dup
+archived 0e27276019b8cff47d5455ec9012fb5d6e0966893b943c978be4bb5e8153c8b7 fresh 78bcab0b20e80ab6ff609e00b229086a01818c048776f65dea10f1995822a490
+FDE 0x118a46c 0x2c15b40 0x2c16011 baseline 1233
+compiled da836d35047fa565fe1ebeb1d36298d40a0c2a4ae12df82a6d4d113f5c29e9ca target a698b39b11eb1616cc34905a433a44ca79738fb17d33bceef7567d16ee089ee6
+change 0x2c15c11 +209 kind 4 1019973964864064081 -> 9072271584768182401 destination 0x4717440
+change 0x2c15fcb +1163 kind 2 1019973964864064081 -> 9072271584768182401 destination 0x6493b30
+raw 1164 fixed 1160 1165 residual [1080, 1081, 1082, 1083, 1084] registered False
+FDE 0x118a46c 0x2c15b40 0x2c16011 tail-dup-0 1233
+compiled cfb59fe13681d6342d55f21fe1899275be961285bea8293b8d024cc11c377c1c target a698b39b11eb1616cc34905a433a44ca79738fb17d33bceef7567d16ee089ee6
+change 0x2c15c11 +209 kind 4 1019973964864064081 -> 9072271584768182401 destination 0x4717440
+change 0x2c15fcb +1163 kind 2 1019973964864064081 -> 9072271584768182401 destination 0x6493b30
+raw 1163 fixed 1159 1165 residual [423, 424, 425, 426, 429, 430] registered False
+all other bytes exact
+Replayed verifiers
+    Finished `release` profile [optimized] target(s) in 0.01s
+Verified LLVM relocation suffix pairs {'16127630586317816639': '10626539269407320459'}
+2 partial FDEs, 4,412 B: 19 local-branch bytes differ per copy; no relocation-qualified or registered window; no gate change
+    Finished `release` profile [optimized] target(s) in 0.02s
+
+running 1 test
+test probe_address_hash ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 3 filtered out; finished in 0.00s
+
+
+running 3 tests
+test central_outcome_deploy_tests::effective_user_prior_key_is_a_boundary_error ... ok
+test central_outcome_deploy_tests::empty_admission_state_reaches_handler_result ... ok
+test central_outcome_deploy_tests::original_user_prior_key_is_a_boundary_error ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 1 filtered out; finished in 0.00s
+
+baseline: 1233 B, nonrel=1160/1165, relocations=17/17, raw_equal=1164, residual=[1080, 1081, 1082, 1083, 1084]
+tail-dup-0: 1233 B, nonrel=1159/1165, relocations=17/17, raw_equal=1163, residual=[423, 424, 425, 426, 429, 430]
+Rust boundary tests: 3 passed; target node was not executed
+Final focused controls
+test_cfg_ties_and_not_registered (tests.test_action_dispatch_action11_branch_layout_115.Action11BranchLayoutTest.test_cfg_ties_and_not_registered) ... ok
+test_link_callees_are_not_interchangeable (tests.test_action_dispatch_action11_branch_layout_115.Action11BranchLayoutTest.test_link_callees_are_not_interchangeable) ... ok
+test_manifest_and_fresh_rebuild (tests.test_action_dispatch_action11_branch_layout_115.Action11BranchLayoutTest.test_manifest_and_fresh_rebuild) ...     Finished `release` profile [optimized] target(s) in 0.02s
+ok
+test_module_change_cannot_hide_a_partial (tests.test_action_dispatch_action11_branch_layout_115.Action11BranchLayoutTest.test_module_change_cannot_hide_a_partial) ... ok
+test_partial_signature_and_corruption_controls (tests.test_action_dispatch_action11_branch_layout_115.Action11BranchLayoutTest.test_partial_signature_and_corruption_controls) ... ok
+test_authored_root_replaces_shared_root (tests.test_action_dispatch_central_outcome_deploy_115.CentralOutcomeDeployTest.test_authored_root_replaces_shared_root) ... ok
+test_every_altered_residual_value_rejected (tests.test_action_dispatch_central_outcome_deploy_115.CentralOutcomeDeployTest.test_every_altered_residual_value_rejected) ... ok
+test_manifest_and_fresh_offline_rebuild (tests.test_action_dispatch_central_outcome_deploy_115.CentralOutcomeDeployTest.test_manifest_and_fresh_offline_rebuild) ...     Finished `release` profile [optimized] target(s) in 0.03s
+
+running 1 test
+test probe_address_hash ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 3 filtered out; finished in 0.01s
+
+
+running 3 tests
+test central_outcome_deploy_tests::empty_admission_state_reaches_handler_result ... ok
+test central_outcome_deploy_tests::original_user_prior_key_is_a_boundary_error ... ok
+test central_outcome_deploy_tests::effective_user_prior_key_is_a_boundary_error ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 1 filtered out; finished in 0.00s
+
+ok
+test_module_suffix_stays_paired_across_both_negative_profiles (tests.test_action_dispatch_central_outcome_deploy_115.CentralOutcomeDeployTest.test_module_suffix_stays_paired_across_both_negative_profiles) ... ok
+test_opcode_and_relocation_corruption_rejected (tests.test_action_dispatch_central_outcome_deploy_115.CentralOutcomeDeployTest.test_opcode_and_relocation_corruption_rejected) ... ok
+test_wrong_handler_and_semantic_immediates_rejected (tests.test_action_dispatch_central_outcome_deploy_115.CentralOutcomeDeployTest.test_wrong_handler_and_semantic_immediates_rejected) ... ok
+
+----------------------------------------------------------------------
+Ran 11 tests in 20.091s
+
+OK
