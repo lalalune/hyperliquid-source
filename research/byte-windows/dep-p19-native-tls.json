@@ -1,0 +1,61 @@
+{
+ "schema_version": 1,
+ "windows": [
+  {
+   "id": "node115-p19-nativetls-475c800",
+   "component": "foundation",
+   "dependency": "vendored-crates",
+   "target": "node115",
+   "label": "native-tls 0.2.12 init_trust: std::sync::once::Once::call_once::{{closure}} of ONCE.call_once(openssl_probe::init_ssl_cert_env_vars) (0x475c800)",
+   "start": 74827776,
+   "end": 74827810,
+   "target_body_sha256": "65735f32df136aa246bd9a49058b53b0d81c27f4eef83e29287857cd4ee75f7b",
+   "source": {
+    "path": "research/work-items/RE-002-node115-p19-native-tls-once/bodies.bin",
+    "encoding": "binary",
+    "offset": 0,
+    "length": 34,
+    "body_sha256": "f63d35d76b57bf60ca302dc9dd3aed3111fed33765452102ab80c79abba545ba"
+   },
+   "source_kind": "published-crate rebuild (native-tls 0.2.12, openssl-probe 0.1.6, std 1.95.0)",
+   "boundary_basis": "Complete .eh_frame .text FDE and whole rustc 1.95.0 STT_FUNC after ThinLTO",
+   "evidence": "research/work-items/RE-002-node115-p19-native-tls-once/records.json",
+   "relocations": {
+    "path": "research/work-items/RE-002-node115-p19-native-tls-once/records.json",
+    "pointer": [
+     "records",
+     0,
+     "relocations"
+    ]
+   }
+  },
+  {
+   "id": "node115-p19-nativetls-475c830",
+   "component": "foundation",
+   "dependency": "vendored-crates",
+   "target": "node115",
+   "label": "native-tls 0.2.12 init_trust: core::ops::function::FnOnce::call_once{{vtable.shim}} of ONCE.call_once(openssl_probe::init_ssl_cert_env_vars) (0x475c830)",
+   "start": 74827824,
+   "end": 74827855,
+   "target_body_sha256": "4be2b9e9be127ad992d9e407f4c21647931220923cf5e13d2b3aa943e8c467f1",
+   "source": {
+    "path": "research/work-items/RE-002-node115-p19-native-tls-once/bodies.bin",
+    "encoding": "binary",
+    "offset": 34,
+    "length": 31,
+    "body_sha256": "3e1669bbc012a4e0ce6c51bd850959803f5f5344f5180f029fb2bc592f1b05c0"
+   },
+   "source_kind": "published-crate rebuild (native-tls 0.2.12, openssl-probe 0.1.6, std 1.95.0)",
+   "boundary_basis": "Complete .eh_frame .text FDE and whole rustc 1.95.0 STT_FUNC after ThinLTO",
+   "evidence": "research/work-items/RE-002-node115-p19-native-tls-once/records.json",
+   "relocations": {
+    "path": "research/work-items/RE-002-node115-p19-native-tls-once/records.json",
+    "pointer": [
+     "records",
+     1,
+     "relocations"
+    ]
+   }
+  }
+ ]
+}
