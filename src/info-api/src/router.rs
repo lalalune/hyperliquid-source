@@ -125,7 +125,8 @@ pub fn sanitize_elapsed_secs(elapsed_secs: f64) -> f64 {
 
 /// Client IP extractor modeling `info_server/src/user_ip.rs`.
 ///
-/// Inspects `cf-connecting-ip`, then the first hop of `x-forwarded-for`, falling back to
+/// Inspects `cf-connecting-ip`, then the first hop of `x-forwarded-for`, then the
+/// RFC 7239 `Forwarded` header, falling back to
 /// the TCP socket peer address if neither header carries a valid IP address.
 #[derive(Clone, Copy, Debug, Eq, PartialEq, Ord, PartialOrd, Hash)]
 pub struct UserIp(pub IpAddr);
@@ -139,6 +140,7 @@ impl UserIp {
     ) -> Self {
         let mut cf_ip: Option<IpAddr> = None;
         let mut xff_ip: Option<IpAddr> = None;
+        let mut forwarded_ip: Option<IpAddr> = None;
         for (name, value) in headers {
             // First valid value wins for both headers, as with a
             // header map lookup: a later duplicate must not replace
@@ -155,9 +157,17 @@ impl UserIp {
                 // socket peer (the proxy) for every such client
                 // instead of to the client named by the next hop.
                 xff_ip = value.split(',').find_map(parse_forwarded_hop);
+            } else if name.eq_ignore_ascii_case("forwarded") && forwarded_ip.is_none() {
+                // RFC 7239 `Forwarded` is the standardized spelling
+                // some proxies send instead of `x-forwarded-for`;
+                // ignoring it charges the socket peer (the proxy)
+                // for every client behind such a hop. It stays a
+                // fallback: a valid cf/x-forwarded-for value still
+                // wins exactly as before.
+                forwarded_ip = parse_forwarded_header(value);
             }
         }
-        Self(cf_ip.or(xff_ip).unwrap_or(peer_ip))
+        Self(cf_ip.or(xff_ip).or(forwarded_ip).unwrap_or(peer_ip))
     }
 
     #[must_use]
@@ -362,6 +372,30 @@ fn parse_forwarded_hop(hop: &str) -> Option<IpAddr> {
     let ip = host.parse::<Ipv4Addr>().ok()?;
     port.parse::<u16>().ok()?;
     Some(IpAddr::V4(ip))
+}
+
+/// Parse an RFC 7239 `Forwarded` header value
+/// (`for=203.0.113.8;proto=https`, `for="[2001:db8::1]:443"`):
+/// the first element whose `for=` pair names a parseable hop wins,
+/// mirroring the first-valid-hop scan for `x-forwarded-for`.
+/// Placeholder nodes (`for=unknown`, `for=_hidden`) and elements
+/// without a `for=` pair are skipped; the hop itself goes through
+/// [`parse_forwarded_hop`], so authority spellings work as there.
+fn parse_forwarded_header(value: &str) -> Option<IpAddr> {
+    value.split(',').find_map(|element| {
+        element.split(';').find_map(|pair| {
+            let (key, node) = pair.split_once('=')?;
+            if !key.trim().eq_ignore_ascii_case("for") {
+                return None;
+            }
+            let node = node.trim();
+            let node = node
+                .strip_prefix('"')
+                .and_then(|rest| rest.strip_suffix('"'))
+                .map_or(node, str::trim);
+            parse_forwarded_hop(node)
+        })
+    })
 }
 
 /// Rate-limiter bucket key for `ip`: an IPv4-mapped IPv6 address
@@ -1032,5 +1066,39 @@ mod tests {
                 "{cf}"
             );
         }
+    }
+
+    #[test]
+    fn forwarded_header_names_the_client() {
+        let peer: IpAddr = "192.0.2.1".parse().unwrap();
+        for (forwarded, expected) in [
+            ("for=203.0.113.8;proto=https", "203.0.113.8"),
+            ("for=\"[2001:db8::1]:443\";proto=https", "2001:db8::1"),
+            ("for=unknown, for=203.0.113.9", "203.0.113.9"),
+            ("by=198.51.100.1;for=203.0.113.10", "203.0.113.10"),
+        ] {
+            assert_eq!(
+                UserIp::from_headers(peer, [("forwarded", forwarded)]).ip(),
+                expected.parse::<IpAddr>().unwrap(),
+                "{forwarded}"
+            );
+        }
+        // Placeholders alone name nobody: the peer still wins, and
+        // a valid x-forwarded-for still beats Forwarded.
+        assert_eq!(
+            UserIp::from_headers(peer, [("forwarded", "for=unknown;proto=https")]).ip(),
+            peer
+        );
+        assert_eq!(
+            UserIp::from_headers(
+                peer,
+                [
+                    ("forwarded", "for=203.0.113.8"),
+                    ("x-forwarded-for", "198.51.100.9"),
+                ],
+            )
+            .ip(),
+            "198.51.100.9".parse::<IpAddr>().unwrap()
+        );
     }
 }
