@@ -309,7 +309,8 @@ def source_context(data, secs):
 
 def model(left, right, bits=256):
     """Independent scalar formulation, for disjoint valid buffers only."""
-    require(type(left) is int and type(right) is int and 0 <= left < 1 << bits
+    require(type(bits) is int and 1 <= bits <= 256
+            and type(left) is int and type(right) is int and 0 <= left < 1 << bits
             and 0 <= right < 1 << bits, 'model inputs outside unsigned domain')
     return (left - right) % (1 << bits), int(left < right)
 
