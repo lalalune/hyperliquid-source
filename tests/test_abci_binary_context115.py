@@ -285,6 +285,22 @@ class BinaryContextTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             subject.named_section([dict(row, type=8)], '.x')
 
+    def test_named_section_requires_exact_name(self):
+        class FakeStr(str):
+            def __eq__(self, other):
+                return True
+        row = {'name': '.text', 'type': 1}
+        self.assertIs(subject.named_section([row], '.text'), row)
+        with self.assertRaises(ValueError):
+            subject.named_section([row], FakeStr('.nope'))
+        stored = [{'name': FakeStr('.evil'), 'type': 1},
+                  {'name': '.text', 'type': 1}]
+        self.assertIs(subject.named_section(stored, '.text'), stored[1])
+        with self.assertRaises(ValueError):
+            subject.named_section(stored[:1], '.text')
+        with self.assertRaises(ValueError):
+            subject.named_section([row], '.nope')
+
     def test_layout_identity_and_negative_controls(self):
         rows, values = subject.operand_rows(self.image, self.secs)
         self.assertEqual(len(rows), 62)
