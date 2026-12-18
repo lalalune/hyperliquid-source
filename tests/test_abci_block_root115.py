@@ -356,5 +356,32 @@ class StaticPathTest(unittest.TestCase):
                 study.leaf_preimage(invalid)
 
 
+class ExactIntModelTest(unittest.TestCase):
+    def test_exact_int_inputs_rejected_for_subclasses(self):
+        class _Invented(int):
+            def __new__(cls, value, invented):
+                obj = super().__new__(cls, value)
+                obj.invented = invented
+                return obj
+            def __and__(self, other):
+                return self.invented
+        # A subclass whose __and__ invents a tag bit must not be read as a
+        # native u32 tag; bool is likewise not a native field.
+        for call in (
+            lambda: study.periodic_test(_Invented(0, 0), 1, 1, 1),
+            lambda: study.periodic_test(0, 1, _Invented(1, 0), 1),
+            lambda: study.entry_freeze_model(_Invented(1, 0), 0, 0),
+            lambda: study.begin_height_model(True),
+            lambda: study.begin_words_model((_Invented(0, 0), 0, 0), (0, 0, 0)),
+            lambda: study.selector_model(0, _Invented(0, 0), 0, 0, 1),
+            lambda: study.item_counter_model(0, 0, _Invented(0x1a2, 0)),
+            lambda: study.result_flag_model(_Invented(0, 1), 1, 4, 5),
+        ):
+            with self.assertRaises(ValueError):
+                call()
+        self.assertEqual(study.result_flag_model(0, 1, 4, 5), 1)
+        self.assertEqual(study.begin_height_model(100), 101)
+
+
 if __name__ == '__main__':
     unittest.main()

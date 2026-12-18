@@ -675,8 +675,8 @@ def constants(image, count, alloc_size, group_size):
 
 def periodic_test(height, magic, rotate, threshold):
     """Model only the pinned unsigned multiply/rotate comparison."""
-    need(isinstance(height, int) and 0 <= height < 1 << 64, 'height is not u64')
-    need(isinstance(rotate, int) and 0 < rotate < 64, 'bad rotate')
+    need(type(height) is int and 0 <= height < 1 << 64, 'height is not u64')
+    need(type(rotate) is int and 0 < rotate < 64, 'bad rotate')
     mask = (1 << 64) - 1
     product = (height * magic) & mask
     rotated = ((product >> rotate) | (product << (64 - rotate))) & mask
@@ -686,7 +686,7 @@ def periodic_test(height, magic, rotate, threshold):
 def entry_freeze_model(tag, target, height):
     """Model the selected engine-entry qword comparison only."""
     for value in (tag, target, height):
-        need(isinstance(value, int) and 0 <= value < 1 << 64, 'entry value is not u64')
+        need(type(value) is int and 0 <= value < 1 << 64, 'entry value is not u64')
     if tag == 1 and target < height:
         return 'past'
     if tag == 1 and target == height:
@@ -695,7 +695,7 @@ def entry_freeze_model(tag, target, height):
 
 
 def begin_height_model(height):
-    need(isinstance(height, int) and 0 <= height < 1 << 64, 'height is not u64')
+    need(type(height) is int and 0 <= height < 1 << 64, 'height is not u64')
     return min(height + 1, (1 << 64) - 1)
 
 
@@ -703,7 +703,7 @@ def begin_words_model(incoming, current):
     """Return whether the selected mixed-signedness comparison replaces words."""
     need(len(incoming) == 3 and len(current) == 3, 'word tuple length is not three')
     for value in (*incoming, *current):
-        need(isinstance(value, int) and 0 <= value < 1 << 32, 'word is not u32')
+        need(type(value) is int and 0 <= value < 1 << 32, 'word is not u32')
     def signed32(value):
         return value if value < 1 << 31 else value - (1 << 32)
     return (signed32(incoming[0]), incoming[1], incoming[2]) > (
@@ -713,9 +713,9 @@ def begin_words_model(incoming, current):
 def selector_model(height, tag, target, mode, period):
     """Partial branch model; no node instructions are executed."""
     for value in (height, target, period):
-        need(isinstance(value, int) and 0 <= value < 1 << 64, 'value is not u64')
+        need(type(value) is int and 0 <= value < 1 << 64, 'value is not u64')
     for value in (tag, mode):
-        need(isinstance(value, int) and 0 <= value < 1 << 32, 'tag is not u32')
+        need(type(value) is int and 0 <= value < 1 << 32, 'tag is not u32')
     periodic = height % 10000 == 0
     if not periodic and tag == 1 and target < height:
         return 'past_first'
@@ -741,8 +741,8 @@ def leaf_preimage(digest):
 def item_counter_model(first, second, result_tag):
     """Model the two local stores, assuming intervening calls preserve them."""
     for value in (first, second):
-        need(isinstance(value, int) and 0 <= value < 1 << 64, 'counter is not u64')
-    need(isinstance(result_tag, int) and 0 <= result_tag < 1 << 16, 'tag is not u16')
+        need(type(value) is int and 0 <= value < 1 << 64, 'counter is not u64')
+    need(type(result_tag) is int and 0 <= result_tag < 1 << 16, 'tag is not u16')
     maximum = (1 << 64) - 1
     first = min(first + 1, maximum)
     if result_tag == 0x1a2:
@@ -753,9 +753,9 @@ def item_counter_model(first, second, result_tag):
 def result_flag_model(old_tag, new_tag, old_value, new_value):
     """Model the low output byte from the selected engine-result branch."""
     for value in (old_tag, new_tag):
-        need(isinstance(value, int) and 0 <= value < 1 << 32, 'tag is not u32')
+        need(type(value) is int and 0 <= value < 1 << 32, 'tag is not u32')
     for value in (old_value, new_value):
-        need(isinstance(value, int) and 0 <= value < 1 << 64, 'payload is not u64')
+        need(type(value) is int and 0 <= value < 1 << 64, 'payload is not u64')
     if old_tag & new_tag:
         return int(old_value != new_value)
     return (old_tag | new_tag) & 0xff
