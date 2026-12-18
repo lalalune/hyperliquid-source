@@ -541,7 +541,7 @@ def writer_choice(count, tag):
 
 
 def adjacent_equal(a, b):
-    if not isinstance(a, bytes) or not isinstance(b, bytes) or len(a) != 20 or len(b) != 20:
+    if type(a) is not bytes or type(b) is not bytes or len(a) != 20 or len(b) != 20:
         raise ValueError('keys must be 20 bytes')
     return a[:16] == b[:16] and a[16:20] == b[16:20]
 
