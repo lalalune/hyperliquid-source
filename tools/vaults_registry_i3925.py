@@ -134,9 +134,18 @@ def overlaps(index=None):
     return out
 
 
-if __name__ == "__main__" and sys.argv[1:] == ["--overlaps"]:
+def main(argv):
+    if argv != ["--overlaps"]:
+        # A mistyped flag must not read as a clean overlap report:
+        # previously any other argument (or none) exited 0 silently.
+        print("usage: vaults_registry_i3925.py --overlaps", file=sys.stderr)
+        return 2
     pairs = overlaps()
     for a, b in pairs:
         print(a[2], hex(a[0]), hex(a[1]), "overlaps", b[2], hex(b[0]), hex(b[1]))
     print("node115 window overlaps:", len(pairs))
-    sys.exit(1 if pairs else 0)
+    return 1 if pairs else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))
