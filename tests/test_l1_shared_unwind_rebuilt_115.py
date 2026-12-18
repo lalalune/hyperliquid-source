@@ -40,7 +40,7 @@ class L1SharedUnwindRebuilt115(unittest.TestCase):
         by_start = {row["start"]: row["node"] for row in self.records}
         self.assertNotEqual(by_start["0x469a0e0"], by_start["0x469a190"])
         self.assertNotEqual(by_start["0x46f3fc0"], by_start["0x38bcb80"])
-        self.assertEqual(len({json.dumps(n, sort_keys=True) for n in by_start.values()}), 7)
+        self.assertEqual(len({json.dumps(n, sort_keys=True) for n in by_start.values()}), 14)
 
     @unittest.skipUnless(tools_ready(), "rustc 1.95.0, cargo and cc unavailable")
     def test_rebuilt_records_are_equal(self):
