@@ -14,6 +14,19 @@ sys.path.insert(0, str(ROOT / 'tools'))
 import abci_cancel_state115 as study
 
 
+
+class ExactNodeInsertTest(unittest.TestCase):
+    def test_node_insert_case_requires_exact_limit(self):
+        class FakeInt(int):
+            def __le__(self, other):
+                return False
+        for bad in (10.0, True, FakeInt(10)):
+            with self.assertRaises(ValueError):
+                study.node_insert_case(10, bad)
+        self.assertEqual(study.node_insert_case(9, 10), 'write')
+        self.assertEqual(study.node_insert_case(10, 10), 'full-error')
+
+
 class ScheduledCancelStudy(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
