@@ -1,0 +1,69 @@
+$ python3 research/work-items/RE-010-i3919-exchange-reader-links/select.py   (run once before registration, on main 7938d3865f, 2026-12-18)
+frozen 80 windows, 336052 bytes
+$ sh research/work-items/RE-010-i3919-exchange-reader-links/build.sh $TMPDIR/rl   (serde-family-b final link fails without an allocator; its objects are complete)
+windows described 80 not rebuilt []
+fields 5800 {code: 3785, table: 213, object: 479, unresolved: 35, pool: 69, jump: 245, location: 440, bytes: 534} left open because equal bodies differ 14
+$ python3 research/work-items/RE-010-i3919-exchange-reader-links/rebuild.py --write; python3 research/work-items/RE-010-i3919-exchange-reader-links/rebuild.py --register
+linked 80 left alone because another packet changed them: []
+$ python3 research/work-items/RE-010-i3919-exchange-reader-links/rebuild.py
+{
+ "windows": 80,
+ "bytes": 336052,
+ "raw_equal_bytes": [
+  313787,
+  326811
+ ],
+ "raw_equal_windows": 9,
+ "rules": {
+  "bytes held-out-callers": {
+   "confirmed": 12
+  },
+  "bytes link-order": {
+   "confirmed": 2
+  },
+  "code held-out-callers": {
+   "confirmed": 1255,
+   "refuted": 22
+  },
+  "code import": {
+   "confirmed": 873
+  },
+  "code unique-content": {
+   "confirmed": 56,
+   "refuted": 22
+  },
+  "jump jump-table": {
+   "confirmed": 241
+  },
+  "location held-out-callers": {
+   "confirmed": 418
+  },
+  "object held-out-callers": {
+   "confirmed": 427
+  },
+  "pool constant-pool": {
+   "confirmed": 59
+  },
+  "table link-order": {
+   "confirmed": 29
+  }
+ },
+ "not_predicted": {
+  "bytes ambiguous": 28,
+  "bytes no-candidate": 207,
+  "bytes short-literal": 285,
+  "code ambiguous": 714,
+  "code no-candidate": 840,
+  "code thread-local": 3,
+  "jump ambiguous": 4,
+  "location no-candidate": 22,
+  "object ambiguous": 13,
+  "object no-candidate": 39,
+  "pool ambiguous": 10,
+  "table ambiguous": 184,
+  "unresolved no-candidate": 35
+ },
+ "jump_table_anchors": 523,
+ "jump_table_order_inversions": 0,
+ "shift_controls": 3372
+}

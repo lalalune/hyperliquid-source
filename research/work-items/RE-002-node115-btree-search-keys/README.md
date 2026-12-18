@@ -1,9 +1,9 @@
-# RE-002 node 115: B-tree and L1Map ring searches for five key types
+# RE-002 node 115: B-tree searches and removals and L1Map ring searches for six key types
 
-Status: **15 windows, 6,828 B, equal outside relocation fields.** One rustc 1.95.0 cargo release build of this crate
-(ThinLTO, codegen-units 256, prefixed jemalloc) reproduces ten complete `NodeRef::search_tree` FDEs and five complete
-`VecDeque::binary_search_by` FDEs (the ring search inside `L1Map::entry`) of #115. Exception tables are equal (all
-empty) and every relocation operand resolves consistently. This packet closes no gate. All fifteen are
+Status: **17 windows, 9,907 B, equal outside relocation fields.** One rustc 1.95.0 cargo release build of this crate
+(ThinLTO, codegen-units 256, prefixed jemalloc) reproduces ten complete `NodeRef::search_tree` FDEs, five complete
+`VecDeque::binary_search_by` FDEs (the ring search inside `L1Map::entry`) and two complete B-tree removal FDEs of #115.
+Exception tables are equal and every relocation operand resolves consistently. This packet closes no gate. All seventeen are
 standard-library monomorphs: they are registered with dependency `rust-alloc`, under the component that
 `RE-001-node115-function-owners/owners.tsv.gz` names for the function (`foundation` where it names none).
 
@@ -17,6 +17,10 @@ standard-library monomorphs: they are registered with dependency `rust-alloc`, u
 | `(&str, &str)` (a set: no value) | `()` | 0x1d659b0 (368 B) | - |
 | `(Bytes<32>, u64, u64)` | `Words<8>` | 0x1d655e0 (317 B) | 0x24cce40 (775 B) |
 
+Removals for `BTreeMap<u8, Box<dyn Any>>` (a one-byte key and a boxed trait object; the unwind path calls the shared
+boxed-object destructor 0x15698e0): `OccupiedEntry::remove_kv` 0x156edc0 (233 B) and `Handle::remove_leaf_kv`
+0x149ca30 (2,846 B). owners.tsv names `sysroot:alloc` for both; they are registered under `foundation`.
+
 ## Inferences
 
 - The key types follow from the comparison code: a subtract-with-borrow chain over four limbs that tests equality
@@ -25,7 +29,8 @@ standard-library monomorphs: they are registered with dependency `rust-alloc`, u
   discriminant; two `(ptr, len)` slices compared with `memcmp`; a 32-byte `memcmp` then two `u64`s.
   So the node links a ruint release with the 1.19/1.20 comparison. versions.tsv lists 1.18.0 and 1.21.1 from panic
   locations; the node may hold more than one ruint. Only 1.20.0 was built here.
-- Values only set the node layout (`Words<N>` = `[u64; N]`). All names are stand-ins; the node's real type names
+- Values only set the node layout (`Words<N>` = `[u64; N]`); `u8` and `Box<dyn Any>` stand for any one-byte key and
+  any boxed trait object. All names are stand-ins; the node's real type names
   are not known.
 
 ## Unknowns

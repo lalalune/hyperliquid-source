@@ -20,15 +20,15 @@
   ],
   "forbid_unsafe_code": true,
   "double_build_deterministic": true,
-  "unique_compiled_shapes": 16,
-  "window_count": 26,
-  "total_bytes": 1689,
-  "raw_equal_bytes": 1273,
-  "raw_equal_pct": 75.37,
-  "total_relocations": 104,
-  "total_masked_bytes": 416,
+  "unique_compiled_shapes": 18,
+  "window_count": 30,
+  "total_bytes": 1969,
+  "raw_equal_bytes": 1489,
+  "raw_equal_pct": 75.62,
+  "total_relocations": 120,
+  "total_masked_bytes": 480,
   "non_reloc_diffs": 0,
-  "bodies_sha256": "0a8c123ef9efbbe140f57c2e86073a1e6b263a9643799d5bf6f84f90dba47427",
+  "bodies_sha256": "b1f46445a74d892b6d3a07604c6c05c82b4abbbf63224dc633d0f1c6185d880e",
   "records": [
     {
       "id": "node115-fp-i3908-priv-qty-err-25cdd50",
@@ -1457,6 +1457,226 @@
       "relocation_count": 4,
       "masked_bytes": 16,
       "raw_equal_bytes": 46,
+      "non_reloc_diffs": 0,
+      "relocation_qualified": true
+    },
+    {
+      "id": "node115-fp-i3908-priv-qty-err-23bcba0",
+      "label": "PxPriv intermediate u64 visiting i64 json Err result (CGU1, 70 B)",
+      "component": "assets",
+      "target": "node115",
+      "start": 37473184,
+      "end": 37473254,
+      "size": 70,
+      "symbol": "res_json_px_i64_inter",
+      "format_template": "invalid value {} for PxPriv converting to intermediate u64 when visiting i64",
+      "target_body_sha256": "fffe6d0c0e946add81d1aaa7f579a10d31b54fa45e4fdaac5fe50eee37cb91f9",
+      "source_offset": 1689,
+      "source_body_sha256": "00175ce49069cc600c1190358b14aa84f3b8a86dfe8f0e46e5700a64fe3152cc",
+      "source": {
+        "path": "research/work-items/RE-004-i3908-assets-priv-qty-serde-errors/bodies.bin",
+        "encoding": "binary",
+        "offset": 1689,
+        "length": 70,
+        "body_sha256": "00175ce49069cc600c1190358b14aa84f3b8a86dfe8f0e46e5700a64fe3152cc"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Exact node #115 .text FDE matched by rustc 1.95.0 -C opt-level=3 -C overflow-checks=true clean-room rebuild (#![forbid(unsafe_code)], zero external deps)",
+      "evidence": "research/work-items/RE-004-i3908-assets-priv-qty-serde-errors/records.json",
+      "relocations": [
+        {
+          "offset": 13,
+          "width": 4,
+          "type": 9,
+          "addend": -4
+        },
+        {
+          "offset": 25,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 44,
+          "width": 4,
+          "type": 9,
+          "addend": -4
+        },
+        {
+          "offset": 52,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        }
+      ],
+      "relocation_count": 4,
+      "masked_bytes": 16,
+      "raw_equal_bytes": 54,
+      "non_reloc_diffs": 0,
+      "relocation_qualified": true
+    },
+    {
+      "id": "node115-fp-i3908-priv-qty-err-23bcbf0",
+      "label": "PxPriv visiting i64 json Err result (CGU1, 70 B)",
+      "component": "assets",
+      "target": "node115",
+      "start": 37473264,
+      "end": 37473334,
+      "size": 70,
+      "symbol": "res_json_px_i64",
+      "format_template": "invalid value {} for PxPriv when visiting i64",
+      "target_body_sha256": "2fc00d043a8b4fe84114ba68a44dc504c656299cdc31c48cda5da2565e7b0c4f",
+      "source_offset": 1759,
+      "source_body_sha256": "00175ce49069cc600c1190358b14aa84f3b8a86dfe8f0e46e5700a64fe3152cc",
+      "source": {
+        "path": "research/work-items/RE-004-i3908-assets-priv-qty-serde-errors/bodies.bin",
+        "encoding": "binary",
+        "offset": 1759,
+        "length": 70,
+        "body_sha256": "00175ce49069cc600c1190358b14aa84f3b8a86dfe8f0e46e5700a64fe3152cc"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Exact node #115 .text FDE matched by rustc 1.95.0 -C opt-level=3 -C overflow-checks=true clean-room rebuild (#![forbid(unsafe_code)], zero external deps)",
+      "evidence": "research/work-items/RE-004-i3908-assets-priv-qty-serde-errors/records.json",
+      "relocations": [
+        {
+          "offset": 13,
+          "width": 4,
+          "type": 9,
+          "addend": -4
+        },
+        {
+          "offset": 25,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 44,
+          "width": 4,
+          "type": 9,
+          "addend": -4
+        },
+        {
+          "offset": 52,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        }
+      ],
+      "relocation_count": 4,
+      "masked_bytes": 16,
+      "raw_equal_bytes": 54,
+      "non_reloc_diffs": 0,
+      "relocation_qualified": true
+    },
+    {
+      "id": "node115-fp-i3908-priv-qty-err-3bd0080",
+      "label": "PxPriv intermediate u64 visiting i64 json Err result (CGU2, 70 B)",
+      "component": "assets",
+      "target": "node115",
+      "start": 62718080,
+      "end": 62718150,
+      "size": 70,
+      "symbol": "res_json_px_i64_inter",
+      "format_template": "invalid value {} for PxPriv converting to intermediate u64 when visiting i64",
+      "target_body_sha256": "13ec7288eeb236716730cdaf16b89ce6ee2069fea2842df3f7654ae22dc8a9c7",
+      "source_offset": 1829,
+      "source_body_sha256": "00175ce49069cc600c1190358b14aa84f3b8a86dfe8f0e46e5700a64fe3152cc",
+      "source": {
+        "path": "research/work-items/RE-004-i3908-assets-priv-qty-serde-errors/bodies.bin",
+        "encoding": "binary",
+        "offset": 1829,
+        "length": 70,
+        "body_sha256": "00175ce49069cc600c1190358b14aa84f3b8a86dfe8f0e46e5700a64fe3152cc"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Exact node #115 .text FDE matched by rustc 1.95.0 -C opt-level=3 -C overflow-checks=true clean-room rebuild (#![forbid(unsafe_code)], zero external deps)",
+      "evidence": "research/work-items/RE-004-i3908-assets-priv-qty-serde-errors/records.json",
+      "relocations": [
+        {
+          "offset": 13,
+          "width": 4,
+          "type": 9,
+          "addend": -4
+        },
+        {
+          "offset": 25,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 44,
+          "width": 4,
+          "type": 9,
+          "addend": -4
+        },
+        {
+          "offset": 52,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        }
+      ],
+      "relocation_count": 4,
+      "masked_bytes": 16,
+      "raw_equal_bytes": 54,
+      "non_reloc_diffs": 0,
+      "relocation_qualified": true
+    },
+    {
+      "id": "node115-fp-i3908-priv-qty-err-3bd00d0",
+      "label": "PxPriv visiting i64 json Err result (CGU2, 70 B)",
+      "component": "assets",
+      "target": "node115",
+      "start": 62718160,
+      "end": 62718230,
+      "size": 70,
+      "symbol": "res_json_px_i64",
+      "format_template": "invalid value {} for PxPriv when visiting i64",
+      "target_body_sha256": "f49e71d554a0a85f6b5e337c7f4c73ec6de24e0f557829265ba5760f61a37f6c",
+      "source_offset": 1899,
+      "source_body_sha256": "00175ce49069cc600c1190358b14aa84f3b8a86dfe8f0e46e5700a64fe3152cc",
+      "source": {
+        "path": "research/work-items/RE-004-i3908-assets-priv-qty-serde-errors/bodies.bin",
+        "encoding": "binary",
+        "offset": 1899,
+        "length": 70,
+        "body_sha256": "00175ce49069cc600c1190358b14aa84f3b8a86dfe8f0e46e5700a64fe3152cc"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Exact node #115 .text FDE matched by rustc 1.95.0 -C opt-level=3 -C overflow-checks=true clean-room rebuild (#![forbid(unsafe_code)], zero external deps)",
+      "evidence": "research/work-items/RE-004-i3908-assets-priv-qty-serde-errors/records.json",
+      "relocations": [
+        {
+          "offset": 13,
+          "width": 4,
+          "type": 9,
+          "addend": -4
+        },
+        {
+          "offset": 25,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 44,
+          "width": 4,
+          "type": 9,
+          "addend": -4
+        },
+        {
+          "offset": 52,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        }
+      ],
+      "relocation_count": 4,
+      "masked_bytes": 16,
+      "raw_equal_bytes": 54,
       "non_reloc_diffs": 0,
       "relocation_qualified": true
     }

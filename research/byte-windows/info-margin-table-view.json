@@ -1,0 +1,32 @@
+{
+ "schema_version": 1,
+ "windows": [
+  {
+   "id": "node115-info-margin-table-view-2f138f0",
+   "component": "info-api",
+   "target": "node115",
+   "start": 49363184,
+   "end": 49363567,
+   "label": "Margin table info view: description cloned into a String, tiers collected as (lower bound / 1e6 as f64, max leverage) over L1Map<u64, MarginTier> rows of 40 bytes via the out-of-line from_iter 0x2ee67a0 (0x2f138f0)",
+   "source_kind": "first-party clean-room rebuild",
+   "target_body_sha256": "dbf185605b68cd3e3d49ff31fc992f5fcb8d234aa159fcae382c511123904559",
+   "boundary_basis": "Complete node #115 .eh_frame FDE extent; whole rustc 1.95.0 STT_FUNC body of <MarginTableInfo as From<MarginTableRef>>::from",
+   "evidence": "research/work-items/RE-007-i3916-info-margin-table-view/records.json",
+   "source": {
+    "path": "research/work-items/RE-007-i3916-info-margin-table-view/bodies.bin",
+    "encoding": "binary",
+    "offset": 0,
+    "length": 383,
+    "body_sha256": "04c2870556f568608e5969080f0c3382844e41328a66d0906eec337b5456c235"
+   },
+   "relocations": {
+    "path": "research/work-items/RE-007-i3916-info-margin-table-view/records.json",
+    "pointer": [
+     "records",
+     0,
+     "relocations"
+    ]
+   }
+  }
+ ]
+}

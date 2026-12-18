@@ -1,0 +1,35 @@
+toolchain: rustc 1.95.0 (59807616e 2026-04-14)
+$ cargo +1.95.0 build --release --offline   (CARGO_TARGET_DIR=OBJ, CARGO_INCREMENTAL=0)
+$ wrappers.py --write OBJ/release/libnode115_ignored_check.a
+0x54e11c0 check_if_some_a 150 raw-equal 143 relocations [(33, 4), (138, 4)]
+0x54e1260 check_if_some_b 150 raw-equal 143 relocations [(33, 4), (138, 4)]
+$ wrappers.py --register
+registered {'research/byte-windows/fp-assets.json': 2}
+registered
+$ wrappers.py --verify --rebuild OBJ/release/libnode115_ignored_check.a
+verified 2 windows 300 bytes 286 raw-equal
+$ node #115 sizes of the targets and their call targets
+0x54e11c0 150 calls [('0x54e03e0', 2776), ('0x5630000', 842)]
+0x54e1260 150 calls [('0x54df920', 2739), ('0x5630000', 842)]
+0x2a83e50 150 calls [('0x2a82ea0', 2741), ('0x2aae850', 488)]
+$ controls: cargo build --release --features variants (other ways to discard the Result); sizes of the wrappers
+    Finished `release` profile [optimized] target(s) in (time)
+check_if_some_a size 150
+check_if_some_b size 150
+v_err size 159
+v_let_underscore size 51
+v_ok size 51
+$ controls: cargo build --release --features align8 (8-aligned Error); body vs 0x54e11c0, differing byte offsets
+    Finished `release` profile [optimized] target(s) in (time)
+150 bytes; differing offsets outside call fields: [46, 59, 72, 85, 89, 94, 99]
+$ python3 -B -m unittest -v tests/test_assets_ignored_check_wrappers_115.py
+test_each_window_is_credited_once (tests.test_assets_ignored_check_wrappers_115.IgnoredCheckWrappers.test_each_window_is_credited_once) ... ok
+test_manifest (tests.test_assets_ignored_check_wrappers_115.IgnoredCheckWrappers.test_manifest) ... ok
+test_ok_niche_is_0x1a2 (tests.test_assets_ignored_check_wrappers_115.IgnoredCheckWrappers.test_ok_niche_is_0x1a2) ... ok
+test_totals (tests.test_assets_ignored_check_wrappers_115.IgnoredCheckWrappers.test_totals) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in (time)
+
+OK
+verified 2 windows 300 bytes 286 raw-equal

@@ -1,0 +1,94 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "component": "foundation",
+  "dependency": "rust-alloc",
+  "compiler": "rustc 1.95.0 (59807616e 2026-04-14)",
+  "records": [
+    {
+      "start": "0x57f3ce0",
+      "end": "0x57f3e45",
+      "fde": "0xf96b70",
+      "offset": 0,
+      "size": 357,
+      "raw_equal_bytes": 357,
+      "layout": "signed i64 key, 136-byte row",
+      "target_sha256": "176f324c9eb67fa2d19d90a14696c27ca2882a3f8b947cb1e5e7bf33cd4f8ce4",
+      "compiled_sha256": "176f324c9eb67fa2d19d90a14696c27ca2882a3f8b947cb1e5e7bf33cd4f8ce4",
+      "instructions": 106,
+      "external_references": [],
+      "relocations": []
+    },
+    {
+      "start": "0x57fba40",
+      "end": "0x57fbbba",
+      "fde": "0xf979fc",
+      "offset": 357,
+      "size": 378,
+      "raw_equal_bytes": 378,
+      "layout": "[u8;4] key, 16-byte row",
+      "target_sha256": "b170c133ab118e3cd05471aec9afcc25e5f0c265fbf5ef3c2c492ca3b9a41b06",
+      "compiled_sha256": "b170c133ab118e3cd05471aec9afcc25e5f0c265fbf5ef3c2c492ca3b9a41b06",
+      "instructions": 124,
+      "external_references": [],
+      "relocations": []
+    },
+    {
+      "start": "0x57f6b50",
+      "end": "0x57f6cc5",
+      "fde": "0xf970b0",
+      "offset": 735,
+      "size": 373,
+      "raw_equal_bytes": 373,
+      "layout": "[u8;4] key, 40-byte row",
+      "target_sha256": "72ba5829eff61f8df0043d1af29aabe6e898c0bed4dcedd2658d53062128ae24",
+      "compiled_sha256": "72ba5829eff61f8df0043d1af29aabe6e898c0bed4dcedd2658d53062128ae24",
+      "instructions": 121,
+      "external_references": [],
+      "relocations": []
+    },
+    {
+      "start": "0x57fa110",
+      "end": "0x57fa409",
+      "fde": "0xf976cc",
+      "offset": 1108,
+      "size": 761,
+      "raw_equal_bytes": 761,
+      "layout": "tagged key, 24-byte row",
+      "target_sha256": "a2804b4cfafebd13a97e8626495633f4fa08148aada5561f1f126e744e8bd7af",
+      "compiled_sha256": "a2804b4cfafebd13a97e8626495633f4fa08148aada5561f1f126e744e8bd7af",
+      "instructions": 223,
+      "external_references": [],
+      "relocations": []
+    }
+  ],
+  "incoming_calls": [
+    {
+      "caller": "0x4dc42f0",
+      "pc": "0x4dc4438",
+      "destination": "0x57f3ce0"
+    },
+    {
+      "caller": "0x4d566f0",
+      "pc": "0x4d56830",
+      "destination": "0x57f6b50"
+    },
+    {
+      "caller": "0x5a63100",
+      "pc": "0x5a63a48",
+      "destination": "0x57fba40"
+    },
+    {
+      "caller": "0x4dd9bd0",
+      "pc": "0x4dd9d4f",
+      "destination": "0x57fa110"
+    }
+  ],
+  "identity": false,
+  "source_sha256": {
+    "src/node115-base/src/ring_search.rs": "945e1c7a53edc9a52d4166bbbc24f4b57adf87b8087e9a177dabf7b6e27937c1",
+    "src/node115-base/src/tagged_key.rs": "29e84c34fc74067889e78639b2024f6e687009044a7cdf142b4cee7dfcabd689",
+    "research/work-items/RE-001-i3906-b-key-search/src/main.rs": "29bd6669f8a9a2ddae62b0d797b7cc2073d8e49b720ddc6128d188053215c3a7",
+    "research/work-items/RE-001-i3906-b-key-search/Cargo.toml": "0776d25d9bb89378b932c6720804ecafb97124ba1d5b76e7e13d217bbee44289",
+    "research/work-items/RE-001-i3906-b-key-search/Cargo.lock": "7ba15a262d4f32ee7163ede83bd055c397db8b29f653b2cb2e460b42e9b92c5b"
+  }
+}

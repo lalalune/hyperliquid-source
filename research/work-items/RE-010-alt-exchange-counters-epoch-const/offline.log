@@ -1,0 +1,15 @@
+$ rustc +1.95.0 -V
+rustc 1.95.0 (59807616e 2026-04-14)
+$ sha256sum artifacts/node/115/hl-node
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+$ CARGO_TARGET_DIR=$T CARGO_HOME=$(mktemp -d) RUSTFLAGS="-C symbol-mangling-version=v0 -C save-temps -C link-arg=-fuse-ld=lld" cargo +1.95.0 build --release --offline --locked --manifest-path research/work-items/RE-010-alt-exchange-counters-epoch-const/harness/Cargo.toml
+    Finished `release` profile [optimized] target(s) in 1m 56s
+$ python3 research/work-items/RE-008-alt-state-decoders/census.py --packet research/work-items/RE-010-alt-exchange-counters-epoch-const --write $T/release/deps
+windows 0 bytes 0 {'already registered': 43680, 'operand or attribution check': 3}
+$ python3 research/work-items/RE-010-alt-exchange-counters-epoch-const/callers.py $T/release/deps
+0x18370e0 1480 1462 exchange sole callers 0x1bfe656 lie in first-party windows of ExchangeCounters: node115-alt-pairctx-1bfd160
+0x2fbd070 1480 1462 exchange sole callers 0x32a2c36 lie in first-party windows of ExchangeCounters: node115-alt-pairctx-32a1740
+0x480f4f0 1480 1462 exchange sole callers 0x4b9d886 lie in first-party windows of ExchangeCounters: node115-alt-pairctx-4b9c390
+added 3 bytes 4440
+$ python3 research/work-items/RE-008-alt-state-decoders/census.py --packet research/work-items/RE-010-alt-exchange-counters-epoch-const --verify --rebuild $T/release/deps
+verified 3 windows 4440 bytes 4386 raw-equal

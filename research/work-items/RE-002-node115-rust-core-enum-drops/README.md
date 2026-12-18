@@ -7,9 +7,9 @@ The captured binary is never executed.
 What this packet shows
 ----------------------
 
-13 complete `.text` FDEs, 2,434 bytes, eight of them on the `rust-core-p04` part list, equal the compiled
-`core::ptr::drop_in_place` of probe enums in [probe/main.rs](probe/main.rs) outside 62 relocation
-fields; 2,217 bytes are raw-equal. They are three shapes, each copied in five or three codegen units.
+16 complete `.text` FDEs, 3,883 bytes, eleven of them on the `rust-core-p04` part list, equal the compiled
+`core::ptr::drop_in_place` of probe enums in [probe/main.rs](probe/main.rs) outside 125 relocation
+fields; 3,415 bytes are raw-equal. They are four shapes, each copied in five or three codegen units.
 
 Shape 1: 0x2abace0, 0x2c9e520 and 0x5a510e0, 153 bytes each.
 
@@ -40,8 +40,30 @@ Shape 3: 0x2a961f0, 0x2c84510, 0x51afc90, 0x5622230 and 0x5a3cf10, 164 bytes eac
 that enum, which the shape 2 copies call when the first drop unwinds. These five were allocated to
 foundation part lists; RE-001 owners.tsv gives node-runtime for all thirteen functions, by their callers.
 
-Outcomes per relocation field: 48 equal (allocator, unwind imports, panic_in_cleanup and drops
-compiled in the probe) and 14 stand-in, each naming the address it stands for.
+Shape 4: 0x2abdc20, 0x2ca1990 and 0x2dff5c0, 483 bytes each. A struct with four L1Map-style fields at
++0x108, +0x128, +0x148 and +0x168, each a VecDeque whose capacity niche holds a BTreeMap variant; the
+0x38- and 0xc8-byte rows are dropped by the VecDeque drops at 0x24fa3b0 and 0x2501180, the BTreeMaps by
+0x247bf30, 0x2470ac0, 0x247c450 and 0x2470560. Then the 0xb0-byte value of shape 2 at +0, dropped by
+0x2ab4880, 0x2c9a120 and 0x2df9c40 in the three copies, and at +0xb0 a String with an optional task
+reference at +0x40 whose drop calls the first entry of the vtable its first word points to. Drop order
+is declaration order: the four fields, the value, then the String struct. The probe puts the struct in its
+own module so that its drop glue lands in another codegen unit than the stand-ins; the VecDeque stand-in
+then reloads the capacity after the call, as the node does.
+
+Three relocation fields, one per copy, have the outcome registered: the unwind pad calls the out-of-line
+drop of the fourth field, which is the registered window at 0x2a9c660, 0x2c895c0 or 0x2ddcb80. The
+probe's own drop of that field compiles to 108 bytes instead of 115: the node keeps the capacity in a
+register across the VecDeque drop there, the probe reloads it. That callee body is not reproduced here;
+packet.json sets any_registered_callee so that tools/packet.py accepts a registered destination whose
+label does not name the probe type, and records says so for each such field.
+
+Not registered: the probe enum G2ab9db0 for 0x2ab9db0 and its three copies, 388 bytes each, a u8-tagged
+enum of 37 variants. Its main path is equal instruction for instruction; the unwind pad is not, because
+the node inlines the Box dyn free there and this build calls the Box drop out of line.
+
+Outcomes per relocation field: 84 equal (allocator, unwind imports, panic_in_cleanup and drops
+compiled in the probe whose bodies equal the destination), 38 stand-in, each naming the address it
+stands for, and 3 registered.
 
 Reproduce
 ---------
@@ -51,4 +73,5 @@ Reproduce
     python3 -B tools/packet.py . --check
 
 `build.sh` uses rustc 1.95.0 with Thin<O, opt-level 3 and overflow checks, for 1 and 16 codegen units.
-`offline.log` is the raw output of these commands. The tools are those of RE-002-node115-rust-core-drop-glue.
+`offline.log` is the raw output of these commands. The tools are those of RE-002-node115-rust-core-drop-glue, with two changes in tools/packet.py:
+the any_registered_callee option above, and type names may sit in a module of the probe.

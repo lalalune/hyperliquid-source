@@ -52,6 +52,9 @@ def check(img, spec, rows):
         for key in fam["keys"]:
             if not any(x.startswith(key.encode()) for x in texts) and not stored(code, key.encode()):
                 errors.append(f"key {key} {start:#x}")
+        caller = fam.get("callers", {}).get(r["start"])
+        if "callers" in fam and (caller is None or start not in img.refs(int(caller, 16))[0]):
+            errors.append(f"caller {start:#x}")
         if r["new_component"] != fam["new_component"]:
             errors.append(f"component {start:#x}")
         counts[r["family"]] = counts.get(r["family"], 0) + 1
@@ -61,15 +64,20 @@ def check(img, spec, rows):
     return errors, counts
 
 
-def registry(rows):
+def registry(rows, spec):
     sys.path.insert(0, str(ROOT / "tools"))
     import byte_progress
     live = {}
     for w in byte_progress.load_registry(ROOT, "research/byte-windows.json")["windows"]:
         if w["target"] == "node115":
             live.setdefault(w["start"], []).append(w["component"])
-    return [(r["start"], live.get(int(r["start"], 16))) for r in rows
-            if live.get(int(r["start"], 16)) != [r["new_component"]]]
+    stale = [(r["start"], live.get(int(r["start"], 16))) for r in rows
+             if live.get(int(r["start"], 16)) != [r["new_component"]]]
+    for fam in spec["families"].values():
+        for caller in fam.get("callers", {}).values():
+            if live.get(int(caller, 16)) != [fam["new_component"]]:
+                stale.append(("caller " + caller, live.get(int(caller, 16))))
+    return stale
 
 
 def controls(img, spec, rows):
@@ -81,6 +89,7 @@ def controls(img, spec, rows):
     yield "chain edge", bad(lambda s, r: s["chains"][0]["path"].__setitem__(1, hex(img.starts[0])))
     yield "chain source", bad(lambda s, r: s["chains"][0].update(source="node/src/consensus/state.rs"))
     yield "extent", bad(lambda s, r: r[0].update(end=hex(int(r[0]["end"], 16) + 1)))
+    yield "caller", bad(lambda s, r: s["families"]["HardQuorumPolicy"]["callers"].update({"0x2758030": "0x28a7090"}))
     yield "key", bad(lambda s, r: s["families"]["ValueState"].update(keys=["last_vote_round"]))
 
 
@@ -96,7 +105,7 @@ def main():
     spec = json.loads((HERE / "families.json").read_text())
     rows = list(csv.DictReader((HERE / "windows.tsv").open(), delimiter="\t"))
     errors, counts = check(img, spec, rows)
-    stale = [] if args.no_registry else registry(rows)
+    stale = [] if args.no_registry else registry(rows, spec)
     for name in counts:
         print(name, counts[name], "windows ->", spec["families"][name]["new_component"])
     total = sum(int(r["end"], 16) - int(r["start"], 16) for r in rows)
