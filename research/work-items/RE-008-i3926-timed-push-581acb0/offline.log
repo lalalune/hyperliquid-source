@@ -1,0 +1,61 @@
+node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+probe dispatch 711 1778a7bd18f8c9754e975809978a63713bbb0ed5a40ec46e7c6d931ba4221059 [(126, '_ZN5tokio4sync4mpsc4list11Tx$LT$T$GT$4push17h01f9efed4b5af5cbE'), (522, '_ZN5tokio4sync4mpsc4list11Tx$LT$T$GT$4push17h8d74407981c33a70E')]
+resume 0x63f0a50 0x64ee178 _Unwind_Resume
+RELATIVE 0x64df480 0x6355830
+RELATIVE 0x64df490 0x141e251
+RELATIVE 0x64df520 0x1681da0
+RELATIVE 0x64df4c0 0x1680cab
+RELATIVE 0x64df4a0 0x635de30
+RELATIVE 0x64e4cb8 0x5a8e7c0
+RELATIVE 0x64e0990 0x1629690
+RELATIVE 0x64e0f78 0x162a9a0
+RELATIVE 0x64e0aa0 0x16290d0
+RELATIVE 0x64b8f00 0x5a3abe0
+RELATIVE 0x64b8f18 0x5a7d380
+poll 0x5a7d628 0x64e0990
+poll 0x5a7d7be 0x4f1e2d0
+poll 0x5a7d83b 0x581b0c0
+poll 0x5a7d8c2 0x64e4cb8
+poll 0x5a7d8fb 0x64e0f78
+poll 0x5a7d957 0x64e0aa0
+poll 0x5a7d9d7 0x581acb0
+poll 0x5a7da59 0x64e4cb8
+delay b9801d2c04 max ded6ff7f7f510100ffc99a3b stores 899c245001000048898c24540100004c89ac2460010000
+object and linked unwind d258158eb8fce2e228b9958035dd5142c4dfa5c3118ded902145f7365362181d 0400000000410e10420e18420e20420e28420e30410e38410e4083078c068d058e048f0386020397010e38410e30420e28420e20420e18420e10410e08410e40 ff9b150111ad031fce0300d10309e20301da030e00007f0000 [(429, 31, 462, 0), (465, 9, 482, 1), (474, 14, 0, 0)]
+0x8d 9 -4 0x64df480 _rjem_malloc
+0x1b9 9 -4 0x64df490 _RNvNtCslNYArtu3iFV_5alloc5alloc18handle_alloc_error
+block.rs 361 36 path length 66
+block.rs 361 36 path length 42
+0x1c2 2 -4 0x64b68e0 anon.c8d39101a3eae7ca6af64d705165229d.1.llvm.3346293566961618241
+0x1c8 9 -4 0x64df520 _RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow
+0x1d6 4 -4 0x57e37e0 _ZN4core3ptr36drop_in_place$LT$messages..Frame$GT$17h5e23188c2f9773f7E.llvm.13558521625126387257
+0x1de 4 -4 0x63f0a50 _Unwind_Resume
+0x1e4 9 -4 0x64df4c0 _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup
+0x581b0c0 60e880915ac43d7321c37127e56cecf9b9aba23de8b179fb728894d865c4019f 46f17fc8154deb8bb2e1a1badebf8731e31e278bfb812711e76811cca49d2442 {'bytes': 488, 'raw_equal_bytes': 466, 'relocation_bytes': 28, 'non_relocation_bytes': 460, 'equal_non_relocation_bytes': 460, 'raw_equal': False, 'relocation_qualified': True, 'raw_difference_offsets': [141, 142, 143, 441, 442, 443, 450, 451, 452, 456, 457, 458, 470, 471, 472, 473, 478, 479, 480, 484, 485, 486], 'non_relocation_difference_offsets': []}
+rejected 488 bit flips and both extent mutations
+object and linked unwind d258158eb8fce2e228b9958035dd5142c4dfa5c3118ded902145f7365362181d 0400000000410e10420e18420e20420e28420e30410e38410e4083078c068d058e048f038602039e010e38410e30420e28420e20420e18420e10410e08410e40 ff9b150111b4031fd50300ea0306f80301f0030e00007f0000 [(436, 31, 469, 0), (490, 6, 504, 1), (496, 14, 0, 0)]
+0x8d 9 -4 0x64df480 _rjem_malloc
+0x1c0 9 -4 0x64df490 _RNvNtCslNYArtu3iFV_5alloc5alloc18handle_alloc_error
+block.rs 361 36 path length 66
+block.rs 361 36 path length 42
+0x1c9 2 -4 0x64b68e0 anon.c8d39101a3eae7ca6af64d705165229d.1.llvm.3346293566961618241
+0x1cf 9 -4 0x64df520 _RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow
+0x5a8e7c0 0x15 9 0x64df4a0 _rjem_sdallocx
+0x5a8e7c0 0x33 9 0x64df4a0 _rjem_sdallocx
+0x5a8e7c0 7b5f0e5bc1436304ab1d3f0cba727b966e62abc26749ce60c5cf13e1dbc82aec d236e4f1c755811e29cd7f827ee0bdff6f27ebc3d64a9ee573d7ec6dad7f7e98 {'bytes': 57, 'raw_equal_bytes': 51, 'relocation_bytes': 8, 'non_relocation_bytes': 49, 'equal_non_relocation_bytes': 49, 'raw_equal': False, 'relocation_qualified': True, 'raw_difference_offsets': [21, 22, 23, 51, 52, 53], 'non_relocation_difference_offsets': []}
+object and linked unwind 78b6da08ece7423d48f0be866ea3d8c0b62f6b7053852a71a7672b490842354f 00410e108302700e08460e10410e0800 None None
+rejected 57 bit flips and both extent mutations
+0x1ec 9 -4 0x64e4cb8 _ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17h286dea338479decbE
+0x1f4 4 -4 0x63f0a50 _Unwind_Resume
+0x1fa 9 -4 0x64df4c0 _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup
+0x581acb0 33d394b1992a78aedaf5eb45eb1d982c85788926c0f901fdf521efb80216deb4 5f407aec0c47f4bd1bb370e4e73145f9e8599d0ab228273e7f6fe53b45cb9d55 {'bytes': 510, 'raw_equal_bytes': 489, 'relocation_bytes': 28, 'non_relocation_bytes': 482, 'equal_non_relocation_bytes': 482, 'raw_equal': False, 'relocation_qualified': True, 'raw_difference_offsets': [141, 142, 143, 448, 449, 450, 457, 458, 459, 463, 464, 465, 492, 493, 494, 500, 501, 502, 506, 507, 508], 'non_relocation_difference_offsets': []}
+rejected 510 bit flips and both extent mutations
+default dispatch 714 9b7181d9561b9cfaf6736e8da49ca7af04100d0f1f418540d5cd2aa18bd63e84 [(124, '_ZN5tokio4sync4mpsc4list11Tx$LT$T$GT$4push17h01f9efed4b5af5cbE'), (522, '_ZN5tokio4sync4mpsc4list11Tx$LT$T$GT$4push17h8d74407981c33a70E')]
+default 510 ef2854faeca62381e3593e1c1b98540b1632b940c7fc68ed3f6f135b397c2d53 fields 7
+copy order 0f1006488b4e1048894cc210 488b4e1048894cc2100f1006
+imported dispatch 705 91089037bbf428bf1b2c353f8f2bc88e962879daadc3d818933b1d69cd6685ed [(126, '_ZN5tokio4sync4mpsc4list11Tx$LT$T$GT$4push17h01f9efed4b5af5cbE'), (522, '_ZN5tokio4sync4mpsc4list11Tx$LT$T$GT$4push17h8d74407981c33a70E')]
+imported 504 fb0214f1a48fece08a9a6fb7c3faf19ede4ac595848776d860899809540d8b44 fields 6
+wide dispatch 720 5312044c2d8b299c62f7fca28d4c8e630a9c20114a3e9859ec3ea248024cc794 [(126, '_ZN5tokio4sync4mpsc4list11Tx$LT$T$GT$4push17h01f9efed4b5af5cbE'), (531, '_ZN5tokio4sync4mpsc4list11Tx$LT$T$GT$4push17h5587553afe589a6eE')]
+wide 512 bb8bf9cb83e1920b93510b012ea82efaf71c311974db1ce7a80ea0b5a1a1f079 fields 7
+bodies.bin 33d394b1992a78aedaf5eb45eb1d982c85788926c0f901fdf521efb80216deb4
+census.json bdea9780418483df0787f113e0ac839340fb4e2e9d1413c42258939eaa62ac80
