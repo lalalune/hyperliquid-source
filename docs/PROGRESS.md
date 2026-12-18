@@ -34,7 +34,7 @@ Full-scope acceptance reviewed on **2026-12-17**.
 
 Accepted full-scope gates: **70/92**.
 
-**381 active Rust implementation areas · 380 top-level Cargo manifests · 12017 #115 research work items.**
+**381 active Rust implementation areas · 380 top-level Cargo manifests · 12020 #115 research work items.**
 
 These inventory counts describe available work, not completed components.
 
@@ -48,18 +48,18 @@ These inventory counts describe available work, not completed components.
 | Components fully built | 23/23 | 100.00% |
 | Components with full behavioral validation | 23/23 | 100.00% |
 | Components with full code/data identity | 1/23 | 4.35% |
-| Target .text bytes compared | 67,261,412/83,719,936 | 80.34097% |
-| Target .text bytes raw-equal | 64,488,871/83,719,936 | 77.02929% |
-| Target .text bytes relocation-qualified | 67,187,786/83,719,936 | 80.25303% |
+| Target .text bytes compared | 67,266,524/83,719,936 | 80.34708% |
+| Target .text bytes raw-equal | 64,493,542/83,719,936 | 77.03487% |
+| Target .text bytes relocation-qualified | 67,192,898/83,719,936 | 80.25914% |
 | Non-.text file-backed bytes compared | 6,517,297/22,176,096 | 29.38884% |
 | Non-.text file-backed bytes raw-equal | 6,517,297/22,176,096 | 29.38884% |
-| Whole-ELF bytes compared | 73,778,709/105,896,032 | 69.67089% |
-| Whole-ELF bytes raw-equal | 71,006,168/105,896,032 | 67.05272% |
+| Whole-ELF bytes compared | 73,783,821/105,896,032 | 69.67572% |
+| Whole-ELF bytes raw-equal | 71,010,839/105,896,032 | 67.05713% |
 | First-party .text bytes compared | 18,868,900/83,719,936 | 22.53812% |
-| Indexed unwind starts with a comparison window at the same address | 125,656/135,313 | 92.86321% |
+| Indexed unwind starts with a comparison window at the same address | 125,664/135,313 | 92.86913% |
 | Component work areas with registered Rust paths | 23/23 | 100.00% |
 | Active `src/` Rust areas registered in `components.json` | 378/381 | 99.21% |
-| Research work items with top-level `MANIFEST.sha256`/`manifest.sha256` | 11,888/12,017 | 98.93% |
+| Research work items with top-level `MANIFEST.sha256`/`manifest.sha256` | 11,891/12,020 | 98.93% |
 | Tracked research questions with reviewed evidence | 4/5 | 80.00% |
 
 Gate percentages require acceptance of the full component scope.
@@ -81,8 +81,8 @@ reconstruction. Published artifacts and bitcode alone do not prove a source buil
 | --- | --- | ---: | ---: | ---: |
 | node115 | compiler-builtins | 3,003/3,003 (100.00%) | 18/18 (100.00%) | 18/18 (100.00%) |
 | node115 | native-libraries | 7,132,888/7,132,888 (100.00%) | 12,353/12,353 (100.00%) | 12,353/12,353 (100.00%) |
-| node115 | rust-alloc | 6,457,888/6,601,127 (97.83%) | 5,584/10,294 (54.25%) | 10,288/10,294 (99.94%) |
-| node115 | rust-core | 6,945,765/7,144,795 (97.21%) | 9,820/19,655 (49.96%) | 19,643/19,655 (99.94%) |
+| node115 | rust-alloc | 6,461,318/6,604,865 (97.83%) | 5,584/10,297 (54.23%) | 10,291/10,297 (99.94%) |
+| node115 | rust-core | 6,947,006/7,146,169 (97.21%) | 9,820/19,660 (49.95%) | 19,648/19,660 (99.94%) |
 | node115 | rust-std | 507,901/527,910 (96.21%) | 610/1,278 (47.73%) | 1,275/1,278 (99.77%) |
 | node115 | socket2 | 454/454 (100.00%) | 2/2 (100.00%) | 2/2 (100.00%) |
 | node115 | vendored-crates | 25,631,717/26,979,917 (95.00%) | 36,548/59,565 (61.36%) | 59,455/59,565 (99.82%) |
@@ -149,11 +149,11 @@ Both complete source and target extents are authenticated. These candidates have
 
 ## Full target coverage
 
-Compared .text: 67,261,412/83,719,936 bytes (80.34097%). Raw-equal positions: 64,488,871/83,719,936 (77.02929%). Whole ELF reproduced: no.
+Compared .text: 67,266,524/83,719,936 bytes (80.34708%). Raw-equal positions: 64,493,542/83,719,936 (77.03487%). Whole ELF reproduced: no.
 
 Compared non-.text file-backed data: 6,517,297/22,176,096 bytes (29.38884%). Raw-equal positions: 6,517,297/22,176,096 (29.38884%).
 
-Of 135,313 node #115 unwind-index entries, 125,656 start at the address of a compared code window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 19 compared code windows that start elsewhere; their 63,607 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
+Of 135,313 node #115 unwind-index entries, 125,664 start at the address of a compared code window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 19 compared code windows that start elsewhere; their 63,607 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
 | Whole ELF bytes | .text bytes | Other executable bytes | Allocated data/metadata bytes | Zero-fill bytes |
 | ---: | ---: | ---: | ---: | ---: |
@@ -23127,6 +23127,9 @@ Of 135,313 node #115 unwind-index entries, 125,656 start at the address of a com
 | [<alloc::collections::btree::map::BTreeMap<_, _, _> as core::clone::Clone>::clone::clone_subtree::<[u8; 32: usize], state::Value, alloc::alloc::Global> (representative layout, 0x39221a0)](../research/work-items/RE-001-snapshot-clone-39221a0/census.json) | `0x39221a0..0x39228e3` | Rust 1.95.0 alloc BTreeMap clone_subtree, representative validator member layout | 1,713/1,859 (92.15%) |
 | [Vec of owned round outcomes in apply_block (0x236eaa0)](../research/work-items/RE-009-node115-abci-outcome-collector/census.json) | `0x236eaa0..0x236f453` | Rust 1.95.0 alloc on an independent owning ring or tree iterator | 2,302/2,483 (92.71%) |
 | [BTreeSet::from_iter, 32-byte records from flattened consensus rows (0x22bc9a0)](../research/work-items/RE-001-node115-flat-value-set/census.json) | `0x22bc9a0..0x22bce46` | Rust 1.95.0 ThinLTO, layout representatives | 1,148/1,190 (96.47%) |
+| [<alloc::collections::btree::map::BTreeMap<_, _, _> as core::clone::Clone>::clone::clone_subtree::<u8, state::Value, alloc::alloc::Global> (representative layout, 0x391ef70)](../research/work-items/RE-001-ring-clones-38dd950/census.json) | `0x391ef70..0x391f5b6` | Rust 1.95.0 BTreeMap clone_subtree | 1,482/1,606 (92.28%) |
+| [<alloc::collections::btree::map::BTreeMap<_, _, _> as core::clone::Clone>::clone::clone_subtree::<u64, state::Average, alloc::alloc::Global> (representative layout, 0x39228f0)](../research/work-items/RE-001-mark-average-39228f0/census.json) | `0x39228f0..0x3922d37` | Rust 1.95.0 alloc BTreeMap clone_subtree, representative moving average layout | 1,003/1,095 (91.60%) |
+| [<alloc::collections::btree::map::BTreeMap<_, _, _> as core::clone::Clone>::clone::clone_subtree::<u64, state::Tier, alloc::alloc::Global> (representative layout, 0x3921d90)](../research/work-items/RE-001-tier-clone-3921d90/census.json) | `0x3921d90..0x392219d` | Rust 1.95.0 alloc BTreeMap clone_subtree, representative margin tier layout | 945/1,037 (91.13%) |
 | [alloc (rustc-1.95.0-sysroot) <btree_map::IntoIter<K,V> as Drop>::drop for a probe row layout [stand-in types; owner unknown] (0x393bc90)](../research/work-items/RE-002-node115-alloc-ring-row-units/records.json) | `0x393bc90..0x393bd0a` | sysroot-crate rebuild | 98/122 (80.33%) |
 | [alloc (rustc-1.95.0-sysroot) <vec::IntoIter<(K,V)> as Drop>::drop for a probe row layout [stand-in types; owner unknown] (0x3d61f60)](../research/work-items/RE-002-node115-alloc-ring-row-units/records.json) | `0x3d61f60..0x3d61fe4` | sysroot-crate rebuild | 124/132 (93.94%) |
 | [alloc (rustc-1.95.0-sysroot) <Vec<T> as Drop>::drop (element loop) for a probe element layout [stand-in types; owner unknown] (0x3da7670)](../research/work-items/RE-002-node115-alloc-ring-row-units/records.json) | `0x3da7670..0x3da76e7` | sysroot-crate rebuild | 103/119 (86.55%) |
@@ -119111,6 +119114,11 @@ Of 135,313 node #115 unwind-index entries, 125,656 start at the address of a com
 | [HashHardQuorum::visit_seq over a byte string, rmp-serde error type (0x1869e40)](../research/work-items/RE-001-node115-foundation-bytes-visit-seq-cgu/records.json) | `0x1869e40..0x186a119` | first-party clean-room rebuild | 653/729 (89.57%) |
 | [core (rustc 1.95.0 sysroot) Cloned<vec_deque::Iter>::fold into VecDeque::write_iter, from VecDeque::clone inside L1Map::clone [stand-in row types] (0x4fd1610)](../research/work-items/RE-001-node115-p08-l1map-ring-folds/records.json) | `0x4fd1610..0x4fd179c` | sysroot-crate rebuild | 388/396 (97.98%) |
 | [core (rustc 1.95.0 sysroot) Cloned<vec_deque::Iter>::fold into VecDeque::write_iter, from VecDeque::clone inside L1Map::clone [stand-in row types] (0x4fd4370)](../research/work-items/RE-001-node115-p08-l1map-ring-folds/records.json) | `0x4fd4370..0x4fd455b` | sysroot-crate rebuild | 483/491 (98.37%) |
+| [<&mut core::iter::adapters::map::map_fold<&(state::Id, state::Template), (state::Id, state::Template), (), <(state::Id, state::Template) as core::clone::Clone>::clone, <core::iter::adapters::enumerate::Enumerate<_> as core::iter::traits::iterator::Iterator>::fold::enumerate<(state::Id, state::Template), (), core::iter::traits::iterator::Iterator::for_each::call<(usize, (state::Id, state::Template)), <alloc::collections::vec_deque::VecDeque<(state::Id, state::Template)>>::write_iter<core::iter::adapters::cloned::Cloned<alloc::collections::vec_deque::iter::Iter<(state::Id, state::Template)>>>::{closure#0}>::{closure#0}>::{closure#0}>::{closure#0} as core::ops::function::FnMut<((), &(state::Id, state::Template))>>::call_mut (representative layout, 0x38dd950)](../research/work-items/RE-001-ring-clones-38dd950/census.json) | `0x38dd950..0x38dda56` | Rust 1.95.0 core iterator adapter in VecDeque clone | 227/262 (86.64%) |
+| [<&mut core::iter::adapters::cloned::clone_try_fold<(state::Id, state::Template), (), core::ops::control_flow::ControlFlow<core::ops::try_trait::NeverShortCircuit<()>>, <core::iter::adapters::take::Take<_> as core::iter::traits::iterator::Iterator>::try_fold::check<(state::Id, state::Template), (), core::ops::try_trait::NeverShortCircuit<()>, <core::ops::try_trait::NeverShortCircuit<()>>::wrap_mut_2<(), (state::Id, state::Template), <core::iter::adapters::enumerate::Enumerate<_> as core::iter::traits::iterator::Iterator>::fold::enumerate<(state::Id, state::Template), (), core::iter::traits::iterator::Iterator::for_each::call<(usize, (state::Id, state::Template)), <alloc::collections::vec_deque::VecDeque<(state::Id, state::Template)>>::write_iter<core::iter::adapters::take::Take<core::iter::adapters::by_ref_sized::ByRefSized<core::iter::adapters::cloned::Cloned<alloc::collections::vec_deque::iter::Iter<(state::Id, state::Template)>>>>>::{closure#0}>::{closure#0}>::{closure#0}>::{closure#0}>::{closure#0}>::{closure#0} as core::ops::function::FnMut<((), &(state::Id, state::Template))>>::call_mut (representative layout, 0x38dda60)](../research/work-items/RE-001-ring-clones-38dd950/census.json) | `0x38dda60..0x38ddb75` | Rust 1.95.0 core iterator adapter in VecDeque clone | 242/277 (87.36%) |
+| [<&mut core::iter::adapters::map::map_fold<&([u8; 32: usize], state::Value), ([u8; 32: usize], state::Value), (), <([u8; 32: usize], state::Value) as core::clone::Clone>::clone, <core::iter::adapters::enumerate::Enumerate<_> as core::iter::traits::iterator::Iterator>::fold::enumerate<([u8; 32: usize], state::Value), (), core::iter::traits::iterator::Iterator::for_each::call<(usize, ([u8; 32: usize], state::Value)), <alloc::collections::vec_deque::VecDeque<([u8; 32: usize], state::Value)>>::write_iter<core::iter::adapters::cloned::Cloned<alloc::collections::vec_deque::iter::Iter<([u8; 32: usize], state::Value)>>>::{closure#0}>::{closure#0}>::{closure#0}>::{closure#0} as core::ops::function::FnMut<((), &([u8; 32: usize], state::Value))>>::call_mut (representative layout, 0x38def90)](../research/work-items/RE-001-ring-clones-38dd950/census.json) | `0x38def90..0x38df0a3` | Rust 1.95.0 core iterator adapter in VecDeque clone | 253/275 (92.00%) |
+| [<&mut core::iter::adapters::cloned::clone_try_fold<([u8; 32: usize], state::Value), (), core::ops::control_flow::ControlFlow<core::ops::try_trait::NeverShortCircuit<()>>, <core::iter::adapters::take::Take<_> as core::iter::traits::iterator::Iterator>::try_fold::check<([u8; 32: usize], state::Value), (), core::ops::try_trait::NeverShortCircuit<()>, <core::ops::try_trait::NeverShortCircuit<()>>::wrap_mut_2<(), ([u8; 32: usize], state::Value), <core::iter::adapters::enumerate::Enumerate<_> as core::iter::traits::iterator::Iterator>::fold::enumerate<([u8; 32: usize], state::Value), (), core::iter::traits::iterator::Iterator::for_each::call<(usize, ([u8; 32: usize], state::Value)), <alloc::collections::vec_deque::VecDeque<([u8; 32: usize], state::Value)>>::write_iter<core::iter::adapters::take::Take<core::iter::adapters::by_ref_sized::ByRefSized<core::iter::adapters::cloned::Cloned<alloc::collections::vec_deque::iter::Iter<([u8; 32: usize], state::Value)>>>>>::{closure#0}>::{closure#0}>::{closure#0}>::{closure#0}>::{closure#0}>::{closure#0} as core::ops::function::FnMut<((), &([u8; 32: usize], state::Value))>>::call_mut (representative layout, 0x38ddff0)](../research/work-items/RE-001-ring-clones-38dd950/census.json) | `0x38ddff0..0x38de111` | Rust 1.95.0 core iterator adapter in VecDeque clone | 268/289 (92.73%) |
+| [<&mut core::iter::adapters::cloned::clone_try_fold<(u8, state::Value), (), core::ops::control_flow::ControlFlow<core::ops::try_trait::NeverShortCircuit<()>>, <core::iter::adapters::take::Take<_> as core::iter::traits::iterator::Iterator>::try_fold::check<(u8, state::Value), (), core::ops::try_trait::NeverShortCircuit<()>, <core::ops::try_trait::NeverShortCircuit<()>>::wrap_mut_2<(), (u8, state::Value), <core::iter::adapters::enumerate::Enumerate<_> as core::iter::traits::iterator::Iterator>::fold::enumerate<(u8, state::Value), (), core::iter::traits::iterator::Iterator::for_each::call<(usize, (u8, state::Value)), <alloc::collections::vec_deque::VecDeque<(u8, state::Value)>>::write_iter<core::iter::adapters::take::Take<core::iter::adapters::by_ref_sized::ByRefSized<core::iter::adapters::cloned::Cloned<alloc::collections::vec_deque::iter::Iter<(u8, state::Value)>>>>>::{closure#0}>::{closure#0}>::{closure#0}>::{closure#0}>::{closure#0}>::{closure#0} as core::ops::function::FnMut<((), &(u8, state::Value))>>::call_mut (representative layout, 0x38df0b0)](../research/work-items/RE-001-ring-clones-38dd950/census.json) | `0x38df0b0..0x38df1bf` | Rust 1.95.0 core iterator adapter in VecDeque clone | 251/271 (92.62%) |
 | [core::ptr::drop_in_place, type not identified (0x15dfb40): 1 of 1 references agree](../research/work-items/RE-002-node115-harness-rematch-04/census.json) | `0x15dfb40..0x15dfb79` | Rust 1.95.0 ThinLTO rebuild of a committed harness | 53/57 (92.98%) |
 | [core::ptr::drop_in_place, type not identified (0x1c56860): 3 of 5 references agree](../research/work-items/RE-002-node115-harness-rematch-04/census.json) | `0x1c56860..0x1c568b3` | Rust 1.95.0 ThinLTO rebuild of a committed harness | 69/83 (83.13%) |
 | [core::ptr::drop_in_place, type not identified (0x1c58bf0): 2 of 5 references agree](../research/work-items/RE-002-node115-harness-rematch-04/census.json) | `0x1c58bf0..0x1c58c46` | Rust 1.95.0 ThinLTO rebuild of a committed harness | 68/86 (79.07%) |
