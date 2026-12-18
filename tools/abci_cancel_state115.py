@@ -420,6 +420,8 @@ def selected_relocation(relocs, slot, target=None):
 
 
 def imported_symbol(data, secs, relocs, slot, expected_name):
+    if type(slot) is not int or type(expected_name) is not bytes:
+        raise ValueError('import slot must be exact int and name exact bytes')
     rows = relocs.get(slot, [])
     if len(rows) != 1:
         raise ValueError('missing or duplicate import relocation')
