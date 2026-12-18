@@ -1,0 +1,28 @@
+"""Prepare a temporary offline harness using only repository dependencies."""
+from pathlib import Path
+import shutil
+import subprocess
+import sys
+
+
+def build(out):
+    packet = Path(__file__).resolve().parent.parent / "RE-005-i3912-vec-vote-rmp"
+    out = Path(out).resolve()
+    (out / "src").mkdir(parents=True)
+    shutil.copy(packet / "probe.rs", out / "src/lib.rs")
+    shutil.copy(packet / "Cargo.lock", out)
+    manifest = (packet / "Cargo.toml.in").read_text().replace("@ROOT@", str(Path.cwd()))
+    (out / "Cargo.toml").write_text(manifest)
+    crate = "rmp-0.8.14"
+    shutil.copytree(Path("src/node115-db/vendor") / crate, out / crate)
+    target = "x86_64-unknown-linux-gnu"
+    subprocess.run(["cargo", "+1.95.0", "rustc", "--locked", "--offline", "--release",
+                    "--target", target, "--target-dir", str(out / "target"), "--lib", "--",
+                    "--emit=obj", "-Csave-temps", "-Copt-level=2", "-Cpasses=argpromotion",
+                    "-Ccodegen-units=16"], check=True, cwd=out)
+    return sorted((out / "target" / target / "release/deps").glob(
+        "alt_action_harness-*.alt_action_harness.*-cgu.*.rcgu.o"))
+
+
+if __name__ == "__main__":
+    build(sys.argv[1])
