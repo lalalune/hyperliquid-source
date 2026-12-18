@@ -13731,6 +13731,165 @@
         "offset": 1930,
         "body_sha256": "98ceb8399ca2044bb905d2cbc7b7028b976cb86f40477c30691327c9883e287a"
       }
+    },
+    {
+      "id": "node115-info-perp-dexs-array-2eb4e10",
+      "component": "info-api",
+      "label": "perpDexs JSON sequence with positional nulls, stride 272",
+      "target": "node115",
+      "start": 48975376,
+      "end": 48975866,
+      "target_body_sha256": "7689201b42e6e4a27e7141014737f3ca5830cb8cca658243c772d765920919ff",
+      "evidence": "research/work-items/RE-012-info-perp-dexs-array-115/census.json",
+      "dependency": "vendored-crates",
+      "source_kind": "serde_core collect_seq with serde_json",
+      "boundary_basis": "Full #115 FDE, JSON array call path, rustc 1.95.0 symbol, CFI and LSDA",
+      "source": {
+        "path": "research/work-items/RE-012-info-perp-dexs-array-115/bodies.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "body_sha256": "5b6d69010b34e5348acf4f66876ec211b0e0b185878896c2c06d796ae4f46368"
+      },
+      "relocations": {
+        "path": "research/work-items/RE-012-info-perp-dexs-array-115/census.json",
+        "pointer": [
+          "records",
+          0,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-info-raw-content-type-2ed92e0",
+      "component": "info-api",
+      "label": "Raw reply status and bytes with content-type or application/json",
+      "target": "node115",
+      "start": 49124064,
+      "end": 49124341,
+      "target_body_sha256": "87b060f9698269464d3d27c0107d5e3750e308e8cd0d1027c746b4f0b930ea47",
+      "evidence": "research/work-items/RE-012-info-raw-content-type-115/census.json",
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Full #115 FDE, raw response slot and literal bindings, rustc 1.95.0 symbol, CFI and LSDA",
+      "source": {
+        "path": "research/work-items/RE-012-info-raw-content-type-115/bodies.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "body_sha256": "366c8146b451594f21b0a562f3fd2efdf6f81394bb6ec72347fc62e244d7a266"
+      },
+      "relocations": {
+        "path": "research/work-items/RE-012-info-raw-content-type-115/census.json",
+        "pointer": [
+          "records",
+          0,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-info-raw-tuple-2ed9400",
+      "component": "info-api",
+      "label": "PartialDrop over remaining 56-byte HTTP header pairs",
+      "target": "node115",
+      "start": 49124352,
+      "end": 49124532,
+      "target_body_sha256": "4572174c8c4be4a19c5e1d6ec4c092748b4c6c35533ef6e2f46d8afa4ea1c000",
+      "evidence": "research/work-items/RE-012-info-raw-tuple-115/census.json",
+      "dependency": "rust-core",
+      "source_kind": "Rust core array cleanup for Axum response parts",
+      "boundary_basis": "Full #115 FDE, Axum tuple cleanup calls, rustc 1.95.0 symbol, CFI and LSDA",
+      "source": {
+        "path": "research/work-items/RE-012-info-raw-tuple-115/bodies.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "body_sha256": "67115cc10814dad41a3eeea61c82d07f86aa4bd7aa59e6029b3be885cf4d08a1"
+      },
+      "relocations": {
+        "path": "research/work-items/RE-012-info-raw-tuple-115/census.json",
+        "pointer": [
+          "records",
+          0,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-info-raw-tuple-2f021d0",
+      "component": "info-api",
+      "label": "Drop one-element (HeaderName, String) array on raw response unwind",
+      "target": "node115",
+      "start": 49291728,
+      "end": 49291826,
+      "target_body_sha256": "fa09c8addde31f6d9a16c2b6a9cbc039a9b64c6fa673d896022e129c5222d43d",
+      "evidence": "research/work-items/RE-012-info-raw-tuple-115/census.json",
+      "dependency": "rust-core",
+      "source_kind": "Rust core array cleanup for Axum response parts",
+      "boundary_basis": "Full #115 FDE, Axum tuple cleanup calls, rustc 1.95.0 symbol, CFI and LSDA",
+      "source": {
+        "path": "research/work-items/RE-012-info-raw-tuple-115/bodies.bin",
+        "encoding": "binary",
+        "offset": 180,
+        "body_sha256": "a4519f34b03c082d893caa2b180f0c12a6201d0a82f4d88370759cca9525db41"
+      },
+      "relocations": {
+        "path": "research/work-items/RE-012-info-raw-tuple-115/census.json",
+        "pointer": [
+          "records",
+          1,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-info-extra-agents-fold-294a930",
+      "component": "info-api",
+      "label": "extraAgents row projection, name clone and optional UTC expiry in milliseconds",
+      "target": "node115",
+      "start": 43297072,
+      "end": 43297597,
+      "target_body_sha256": "d358809540697bae51ba51224d0d31cc1493cf8dee929b8b50225b377e657757",
+      "evidence": "research/work-items/RE-012-info-extra-agents-fold-115/census.json",
+      "source_kind": "Rust extraAgents iterator projection using Chrono 0.4.38",
+      "boundary_basis": "Full #115 FDE, extraAgents reader call, rustc 1.95.0 symbol, CFI and LSDA",
+      "source": {
+        "path": "research/work-items/RE-012-info-extra-agents-fold-115/bodies.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "body_sha256": "caae28dc737a2d69e208fe155a88513451b986b043b5cf94ecf3d3923c18999e"
+      },
+      "relocations": {
+        "path": "research/work-items/RE-012-info-extra-agents-fold-115/census.json",
+        "pointer": [
+          "records",
+          0,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-info-outcome-templates-2ee5920",
+      "component": "info-api",
+      "label": "outcomeTemplates collector over ring and tree with 152-byte owned rows",
+      "target": "node115",
+      "start": 49174816,
+      "end": 49175486,
+      "target_body_sha256": "772482c3bd320953157d7259ac02553dd3f0fac862748a58b80ed297cb765b8e",
+      "evidence": "research/work-items/RE-012-info-outcome-templates-115/census.json",
+      "source_kind": "Rust outcomeTemplates hybrid iterator collection",
+      "boundary_basis": "Full #115 FDE, outcomeTemplates closure calls, rustc 1.95.0 symbol, CFI and LSDA",
+      "source": {
+        "path": "research/work-items/RE-012-info-outcome-templates-115/bodies.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "body_sha256": "56e54974709bffaa248a69cfd82b86efb763d181a0421f67fe0b9c62136f4803"
+      },
+      "relocations": {
+        "path": "research/work-items/RE-012-info-outcome-templates-115/census.json",
+        "pointer": [
+          "records",
+          0,
+          "relocations"
+        ]
+      }
     }
   ]
 }
