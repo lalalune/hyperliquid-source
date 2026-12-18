@@ -391,7 +391,9 @@ def read_va(data, secs, va, size):
 
 
 def unique_section(secs, name):
-    found = [s for s in secs if s['name'] == name and s['type'] != 8]
+    if type(name) is not str:
+        raise ValueError('section name must be exact str')
+    found = [s for s in secs if type(s['name']) is str and s['name'] == name and s['type'] != 8]
     if len(found) != 1:
         raise ValueError('missing or duplicate section: ' + name)
     return found[0]

@@ -412,6 +412,24 @@ class ScheduledCancelStudy(unittest.TestCase):
         with self.assertRaises(ValueError):
             study.adjacent_equal(key, b'short')
 
+    def test_unique_section_requires_exact_name(self):
+        class FakeStr(str):
+            def __eq__(self, other):
+                return True
+        secs = [{'name': '.text', 'type': 1}, {'name': '.data', 'type': 1}]
+        self.assertIs(study.unique_section(secs, '.text'), secs[0])
+        for bad in (FakeStr('.nope'), FakeStr('.text'), b'.text'):
+            with self.subTest(name=type(bad).__name__):
+                with self.assertRaises(ValueError):
+                    study.unique_section(secs[:1] if isinstance(bad, FakeStr) else secs, bad)
+        with self.assertRaises(ValueError):
+            study.unique_section(secs, '.nope')
+        stored = [{'name': FakeStr('.evil'), 'type': 1},
+                  {'name': '.text', 'type': 1}]
+        self.assertIs(study.unique_section(stored, '.text'), stored[1])
+        with self.assertRaises(ValueError):
+            study.unique_section(stored[:1], '.text')
+
     def test_writer_predicates_and_omission(self):
         self.assertEqual(study.writer_choice(0, 0), (0, ''))
         self.assertEqual(study.writer_choice(0, 1), (1, 't'))
