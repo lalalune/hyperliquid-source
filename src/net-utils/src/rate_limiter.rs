@@ -5,7 +5,7 @@ use node115_base::bucket_guard::BucketGuard;
 use node115_base::time::NaiveDateTime;
 use std::collections::{HashMap, HashSet};
 use std::hash::Hash;
-use std::net::IpAddr;
+use std::net::{IpAddr, Ipv4Addr};
 use std::time::{Duration, Instant};
 
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -186,6 +186,32 @@ impl<K: Hash + Eq + Copy, C: LimitSource, O: ExcessObserver<K>> RateBuckets<K, C
     }
 }
 
+/// Per-IP bucket key for the facade: the canonical form
+/// `IpAddr::to_canonical` gives for an IPv4-mapped address, plus
+/// the deprecated IPv4-compatible spelling (`::a.b.c.d`), which
+/// a proxy header can still carry and which names the same
+/// client. A client alternating that spelling with plain IPv4
+/// would otherwise hold two buckets and twice the budget --
+/// the split the mapped arm already closes here and
+/// `canonical_rate_limit_ip` closes in info-api's router. `::`
+/// and `::1` keep their own buckets, as they are not the IPv4
+/// unspecified/loopback addresses, as do other IPv6 clients.
+fn canonical_rate_limit_ip(ip: IpAddr) -> IpAddr {
+    let ip = canonical_rate_limit_ip(ip);
+    if let IpAddr::V6(v6) = ip {
+        let segments = v6.segments();
+        if segments[..6] == [0; 6] && !(segments[6] == 0 && segments[7] <= 1) {
+            return IpAddr::V4(Ipv4Addr::new(
+                (segments[6] >> 8) as u8,
+                segments[6] as u8,
+                (segments[7] >> 8) as u8,
+                segments[7] as u8,
+            ));
+        }
+    }
+    ip
+}
+
 /// Compatibility facade with an Instant-based reset and a global byte budget.
 /// The additional global gate is specific to this Rust interface.
 #[derive(Debug)]
@@ -268,13 +294,13 @@ impl RateLimiter {
 
     pub fn ip_bytes(&self, ip: IpAddr) -> u64 {
         self.buckets
-            .usage(&ip.to_canonical())
+            .usage(&canonical_rate_limit_ip(ip))
             .map_or(0, |row| row.amount)
     }
 
     pub fn ip_rejected_bytes(&self, ip: IpAddr) -> u64 {
         self.ip_rejected_bytes
-            .get(&ip.to_canonical())
+            .get(&canonical_rate_limit_ip(ip))
             .copied()
             .unwrap_or(0)
     }
