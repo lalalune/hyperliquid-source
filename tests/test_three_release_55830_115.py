@@ -129,3 +129,29 @@ def test_bool_count_half_is_rejected():
         except ValueError:
             continue
         raise AssertionError("bool count half was accepted")
+
+
+def test_count_halves_must_be_exact_integers():
+    # An int subclass overriding __and__ must not spell the packed
+    # sentinel (or a zero count) the stored halves do not hold: the
+    # halves are read at native dword width, exact integers only.
+    class Masked(int):
+        def __new__(cls, value, masked):
+            return int.__new__(cls, value)
+        def __init__(self, value, masked):
+            self.masked = masked
+        def __and__(self, other):
+            return self.masked
+
+    for low, high in ((Masked(7, 1), 1), (1, Masked(7, 1)),
+                      (Masked(7, 0), Masked(9, 0)), (True, 1), (1, False)):
+        ref = RefCounted("m", low, high)
+        events = []
+        try:
+            release(ref, events)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError(f"accepted {(low, high)!r}")
+        assert events == []
+        assert ref.low is low and ref.high is high
