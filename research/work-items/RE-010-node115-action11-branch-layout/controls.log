@@ -1,0 +1,36 @@
+node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+rustc 1.95.0; timed action 11 unless noted; difference counts exclude relocation fields
+baseline 2206 19 bytes differ outside relocations
+ext-tsp 2178 length 2178 against 2206
+disable-placement 2202 length 2202 against 2206
+exit-bias-0 2206 19 bytes differ outside relocations
+exit-bias-1 2206 19 bytes differ outside relocations
+exit-bias-10 2206 19 bytes differ outside relocations
+exit-bias-50 2206 19 bytes differ outside relocations
+exit-bias-100 2206 19 bytes differ outside relocations
+exit-bias-200 2206 19 bytes differ outside relocations
+cold-request 2315 length 2315 against 2206
+cold-finalize 2321 length 2321 against 2206
+cold-both 2188 length 2188 against 2206
+no-placement-tail-dup 2206 19 bytes differ outside relocations
+placement-tail-dup-0 2204 length 2204 against 2206
+predecessor-limit-0 2198 length 2198 against 2206
+predecessor-limit-1 2198 length 2198 against 2206
+predecessor-limit-2 2209 length 2209 against 2206
+predecessor-limit-4 2206 725 bytes differ outside relocations
+split-prior-key-tests 2188 length 2188 against 2206; all three residual orientations unchanged
+unlikely-contains-feature-probe 2206 19 bytes differ outside relocations
+action-0-standard 1809 15 bytes differ outside relocations
+action-0-machine-sink 1809 15 bytes differ outside relocations
+
+Previously established wave-6 negative controls:
+no machine-sink option 2308 length 2308 against 2206
+without finalize cold_path hint 2200 length 2200 against 2206
+request-side hint alone 2206 215 bytes differ outside relocations
+first or both hints 2206 19 bytes differ outside relocations
+tail duplication disabled 2223 length 2223 against 2206
+tail duplication disabled with machine sinking 2204 length 2204 against 2206
+branch weights 3/2; machine-sink 51 without BFI; machine-sink 100 without BFI: same 19
+likely-branch-weight=1 2200 length 2200 against 2206
+alternate cold placement on finalize error/request success/both finalize arms 2200 length 2200 against 2206
+direct arm returns, enclosing match returns, check1 match spelling, PriorKey cold marker: residual remained
