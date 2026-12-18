@@ -1270,9 +1270,23 @@ fn validate_file_snapshot_fields(body: &[u8]) -> Result<(), InfoHttpResponse> {
     let request = top_level_value(body, "request")
         .filter(|value| value.first() == Some(&b'{'))
         .ok_or_else(invalid_deserialize_request)?;
+    // The nested enum deserializes like the top-level one: a
+    // repeated `type` tag (or a repeated declared flag) is a
+    // duplicate-field failure, not a first-value-wins dispatch.
+    // `extract_top_level_string_field` alone keeps the first tag,
+    // so `{"type":"referrerStates","type":"bogus"}` validated as
+    // a well-formed request the node refuses.
+    if duplicate_object_key(request, "type") {
+        return Err(invalid_deserialize_request());
+    }
     match extract_top_level_string_field(request, "type").as_deref() {
         Some("referrerStates") => {}
         Some("l4Snapshots") => {
+            if duplicate_object_key(request, "includeUsers")
+                || duplicate_object_key(request, "includeTriggerOrders")
+            {
+                return Err(invalid_deserialize_request());
+            }
             extract_optional_bool_field(request, "includeUsers")?;
             extract_optional_bool_field(request, "includeTriggerOrders")?;
         }
@@ -1281,6 +1295,64 @@ fn validate_file_snapshot_fields(body: &[u8]) -> Result<(), InfoHttpResponse> {
     extract_required_string_field(body, "outPath")?;
     extract_optional_bool_field(body, "includeHeightInOutput")?;
     Ok(())
+}
+
+/// Whether the JSON object at the start of `body` repeats the
+/// top-level key `target`. The slice may run past the object's
+/// closing brace (it is the rest of the request body), so the scan
+/// stops when the nesting depth returns to zero; keys of nested
+/// objects and string values that merely look like keys do not
+/// count. Keys are compared after JSON string decoding, so an
+/// escaped spelling (`ty\u0070e`) still counts as `type`, exactly
+/// as serde sees it.
+fn duplicate_object_key(body: &[u8], target: &str) -> bool {
+    let mut cursor = 0usize;
+    while cursor < body.len() && matches!(body[cursor], b' ' | b'\t' | b'\n' | b'\r') {
+        cursor += 1;
+    }
+    if body.get(cursor) != Some(&b'{') {
+        return false;
+    }
+    let mut depth = 0usize;
+    let mut seen = 0usize;
+    let mut scratch = Vec::new();
+    while cursor < body.len() {
+        match body[cursor] {
+            b'"' => {
+                cursor += 1;
+                scratch.clear();
+                let key = match scan_json_string(body, &mut cursor, &mut scratch) {
+                    Ok(ScanOutput::Borrowed(b) | ScanOutput::Scratch(b)) => b.to_vec(),
+                    Err(_) => return false,
+                };
+                let mut after = cursor;
+                while after < body.len()
+                    && matches!(body[after], b' ' | b'\t' | b'\n' | b'\r')
+                {
+                    after += 1;
+                }
+                if depth == 1 && body.get(after) == Some(&b':') && key == target.as_bytes() {
+                    seen += 1;
+                    if seen > 1 {
+                        return true;
+                    }
+                }
+            }
+            b'{' | b'[' => {
+                depth += 1;
+                cursor += 1;
+            }
+            b'}' | b']' => {
+                depth = depth.saturating_sub(1);
+                cursor += 1;
+                if depth == 0 {
+                    return false;
+                }
+            }
+            _ => cursor += 1,
+        }
+    }
+    false
 }
 
 fn extract_required_user_address(body: &[u8]) -> Result<[u8; 20], InfoHttpResponse> {
@@ -1774,6 +1846,35 @@ mod file_snapshot_field_tests {
             &br#"{"type":"fileSnapshot","request":{"type":"referrerStates"},"outPath":"x"}"#[..],
             br#"{"type":"fileSnapshot","request":{"type":"l4Snapshots","includeUsers":true,"includeTriggerOrders":false},"outPath":"x","includeHeightInOutput":true}"#,
             br#"{"type":"fileSnapshot","request":{"type":"l4Snapshots"},"outPath":"x","includeHeightInOutput":null}"#,
+        ] {
+            assert!(
+                validate_file_snapshot_fields(body).is_ok(),
+                "{}",
+                String::from_utf8_lossy(body)
+            );
+        }
+    }
+
+    #[test]
+    fn duplicate_nested_file_snapshot_keys_are_deserialize_errors() {
+        for body in [
+            &br#"{"type":"fileSnapshot","request":{"type":"referrerStates","type":"bogus"},"outPath":"x"}"#[..],
+            br#"{"type":"fileSnapshot","request":{"type":"l4Snapshots","type":"l4Snapshots"},"outPath":"x"}"#,
+            br#"{"type":"fileSnapshot","request":{"type":"l4Snapshots","includeUsers":true,"includeUsers":false},"outPath":"x"}"#,
+            br#"{"type":"fileSnapshot","request":{"type":"l4Snapshots","includeTriggerOrders":true,"includeTriggerOrders":true},"outPath":"x"}"#,
+        ] {
+            let err = validate_file_snapshot_fields(body).unwrap_err();
+            assert_eq!(err.status, 422, "{}", String::from_utf8_lossy(body));
+            assert_eq!(
+                err.body,
+                "Failed to deserialize the JSON body into the target type"
+            );
+        }
+        // A nested object repeating the name, and a string value
+        // that merely looks like a key, are not duplicates.
+        for body in [
+            &br#"{"type":"fileSnapshot","request":{"type":"l4Snapshots","includeUsers":true},"outPath":"type"}"#[..],
+            br#"{"type":"fileSnapshot","request":{"type":"referrerStates","note":{"type":"x","type":"y"}},"outPath":"x"}"#,
         ] {
             assert!(
                 validate_file_snapshot_fields(body).is_ok(),
