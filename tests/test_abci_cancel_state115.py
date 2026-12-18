@@ -307,5 +307,33 @@ class ScheduledCancelStudy(unittest.TestCase):
         self.assertIn('ctx_json_value\tprior-boundary\t', self.files['transfers.tsv'])
 
 
+class ExactMapPlanTest(unittest.TestCase):
+    def test_map_plan_requires_exact_limits(self):
+        class FakeInt(int):
+            pass
+        for args in [(5, False, 21.0, 64), (5, False, True, 64),
+                     (5, False, FakeInt(21), 64), (5, False, 21, 64.0),
+                     (5, False, 21, True), (5, False, 21, FakeInt(64))]:
+            with self.assertRaises(ValueError):
+                study.map_plan(*args)
+        self.assertEqual(study.map_plan(5, False, 21, 64),
+                         ('direct-helper', 'compact'))
+        self.assertEqual(study.map_plan(65, False, 21, 64),
+                         ('indirect-helper', 'large-helper'))
+
+
+class ExactCloneCountTest(unittest.TestCase):
+    def test_clone_count_case_requires_exact_limit_and_stride(self):
+        class FakeInt(int):
+            def __rmul__(self, other):
+                return 999999
+        for args in [(1, 10.0, 48), (1, True, 48), (1, FakeInt(10), 48),
+                     (1, 10, 48.0), (1, 10, True), (1, 10, FakeInt(48))]:
+            with self.assertRaises(ValueError):
+                study.clone_count_case(*args)
+        self.assertEqual(study.clone_count_case(1, 10, 48), ('allocate', 48))
+        self.assertEqual(study.clone_count_case(11, 10, 48), ('size-error', None))
+
+
 if __name__ == '__main__':
     unittest.main()
