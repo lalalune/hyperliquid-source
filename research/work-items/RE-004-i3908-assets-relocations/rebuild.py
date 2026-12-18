@@ -102,6 +102,28 @@ def _relocations_fit_window(rows: list[dict], size: int) -> bool:
     return all(type(r.get("offset")) is int and 0 <= r["offset"] <= size - 4 for r in rows)
 
 
+def _load_relocation_rows(ref: dict, load_json_ev) -> list[dict]:
+    """Resolve rows, returning no witness for a stale pointer chain."""
+    if not isinstance(ref, dict):
+        return []
+    path = ref.get("path")
+    pointer = ref.get("pointer")
+    if not isinstance(path, str) or not isinstance(pointer, list):
+        return []
+    value = load_json_ev(path)
+    for key in pointer:
+        if isinstance(value, list):
+            if type(key) is not int or not 0 <= key < len(value):
+                return []
+        elif isinstance(value, dict):
+            if type(key) is not str or key not in value:
+                return []
+        else:
+            return []
+        value = value[key]
+    return value if isinstance(value, list) else [value]
+
+
 ALT_TABLE = "research/work-items/RE-010-alt-action-serializers/comparison.json"
 COPY_TABLES = {
     f"research/work-items/RE-001-node115-exact-copy-registration/{name}.json"
@@ -390,10 +412,7 @@ def run_placement(root: Path, registry_path: Path) -> tuple[bytes, bytes, dict, 
         r = w.get("relocations")
         if not r:
             return []
-        v = load_json_ev(r["path"])
-        for k in r["pointer"]:
-            v = v[k]
-        return v if isinstance(v, list) else [v]
+        return _load_relocation_rows(r, load_json_ev)
 
     # Preload metadata tables from existing censuses (read-only)
     dbg_w1_doc = load_json_ev("research/work-items/RE-001-node115-first-party-debug-wave1-census/windows.json")
