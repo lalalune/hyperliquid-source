@@ -43,6 +43,24 @@ class CompactRootEvidenceTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             subject.verify_digest(altered)
 
+    def test_verify_digest_requires_exact_data_and_expected(self):
+        class FakeBytes(bytes):
+            pass
+        class FakeStr(str):
+            pass
+        digest = ('ba7816bf8f01cfea414140de5dae2223'
+                  'b00361a396177a9cb410ff61f20015ad')
+        subject.verify_digest(b'abc', digest)
+        for bad in (bytearray(b'abc'), FakeBytes(b'abc'),
+                    memoryview(b'abc')):
+            with self.subTest(data=type(bad).__name__):
+                with self.assertRaises(ValueError):
+                    subject.verify_digest(bad, digest)
+        with self.assertRaises(ValueError):
+            subject.verify_digest(b'abc', FakeStr(digest))
+        with self.assertRaises(ValueError):
+            subject.verify_digest(b'abc', '0' * 64)
+
     def test_historical_wrong_digest_fails_before_parse(self):
         with self.assertRaises(ValueError):
             subject.validate_historical(b'not the authenticated historical node')
