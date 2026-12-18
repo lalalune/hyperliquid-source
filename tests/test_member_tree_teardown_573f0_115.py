@@ -158,3 +158,52 @@ def test_exact_node_shapes_and_revisits_refused():
             pass
         else:
             raise AssertionError(label)
+
+
+def test_pointer_links_read_at_qword_width():
+    # The root and the +0x10/+0x18 links are pointer qwords, as in
+    # the recursive-teardown sibling (0x5f53f50): a wide zero is the
+    # null link, and a wide spelling addresses the masked node.
+    assert run_teardown(0, {}) == []
+    assert run_teardown(1 << 64, {}) == []
+    nodes = {5: _node(next_id=1 << 64, child_id=0)}
+    freed = [op[1] for op in run_teardown((1 << 64) + 5, nodes)
+             if op[0] == "free_node"]
+    assert freed == [5]
+    nodes = {(1 << 64) + 5: _node()}
+    freed = [op[1] for op in run_teardown(5, nodes)
+             if op[0] == "free_node"]
+    assert freed == [5]
+
+
+def test_pointer_alias_spellings_refused():
+    # Bool/float/subclass spellings must not alias the address they
+    # equal (False == 0, 1.0 == 1), and two keys masking to one
+    # address collide instead of one silently shadowing the other.
+    class Q(int):
+        pass
+
+    for fn, label in [
+        (lambda: run_teardown(False, {0: _node()}),
+         "bool root aliased the null address"),
+        (lambda: run_teardown(1.0, {1: _node()}),
+         "float root aliased address 1"),
+        (lambda: run_teardown(Q(5), {5: _node()}),
+         "int-subclass root did not raise"),
+        (lambda: run_teardown("a", {"a": _node(next_id=False)}),
+         "bool next link did not raise"),
+        (lambda: run_teardown("a", {"a": _node(child_id=1.0),
+                                    1: _node()}),
+         "float child link aliased address 1"),
+        (lambda: run_teardown(5, {5: _node(),
+                                   (1 << 64) + 5: _node()}),
+         "colliding node keys did not raise"),
+        (lambda: run_teardown(1, {True: _node()}),
+         "bool node key aliased address 1"),
+    ]:
+        try:
+            fn()
+        except ValueError:
+            pass
+        else:
+            raise AssertionError(label)
