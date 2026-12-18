@@ -390,7 +390,19 @@ fn skip_ws(input: &[u8], cursor: &mut usize) {
     }
 }
 
-fn skip_json_value(input: &[u8], cursor: &mut usize) -> Result<(), RequestParseError> {
+/// Deepest container nesting a skipped field may use. The skipper is
+/// recursive, one stack frame per level, and the body is caller
+/// supplied: without a bound, a field nested hundreds of thousands of
+/// arrays deep overflows the stack and aborts the process instead of
+/// returning a syntax error. 128 matches serde_json's default
+/// recursion limit for the same job.
+const MAX_SKIP_JSON_DEPTH: usize = 128;
+
+fn skip_json_value(
+    input: &[u8],
+    cursor: &mut usize,
+    depth: usize,
+) -> Result<(), RequestParseError> {
     skip_ws(input, cursor);
     let Some(&b) = input.get(*cursor) else {
         return Err(syntax_err(input, *cursor, Some(4)));
@@ -404,6 +416,9 @@ fn skip_json_value(input: &[u8], cursor: &mut usize) -> Result<(), RequestParseE
             Ok(())
         }
         b'{' => {
+            if depth >= MAX_SKIP_JSON_DEPTH {
+                return Err(syntax_err(input, *cursor, None));
+            }
             *cursor += 1;
             skip_ws(input, cursor);
             if input.get(*cursor) == Some(&b'}') {
@@ -424,7 +439,7 @@ fn skip_json_value(input: &[u8], cursor: &mut usize) -> Result<(), RequestParseE
                     return Err(syntax_err(input, *cursor, None));
                 }
                 *cursor += 1;
-                skip_json_value(input, cursor)?;
+                skip_json_value(input, cursor, depth + 1)?;
                 skip_ws(input, cursor);
                 match input.get(*cursor) {
                     Some(b',') => *cursor += 1,
@@ -437,6 +452,9 @@ fn skip_json_value(input: &[u8], cursor: &mut usize) -> Result<(), RequestParseE
             }
         }
         b'[' => {
+            if depth >= MAX_SKIP_JSON_DEPTH {
+                return Err(syntax_err(input, *cursor, None));
+            }
             *cursor += 1;
             skip_ws(input, cursor);
             if input.get(*cursor) == Some(&b']') {
@@ -444,7 +462,7 @@ fn skip_json_value(input: &[u8], cursor: &mut usize) -> Result<(), RequestParseE
                 return Ok(());
             }
             loop {
-                skip_json_value(input, cursor)?;
+                skip_json_value(input, cursor, depth + 1)?;
                 skip_ws(input, cursor);
                 match input.get(*cursor) {
                     Some(b',') => *cursor += 1,
@@ -576,7 +594,7 @@ pub fn parse_info_request_kind(json_body: &[u8]) -> Result<InfoRequestKind, Requ
             })?;
             found_type = Some(val_str);
         } else {
-            skip_json_value(json_body, &mut cursor)?;
+            skip_json_value(json_body, &mut cursor, 0)?;
         }
 
         skip_ws(json_body, &mut cursor);
@@ -675,5 +693,46 @@ mod tests {
                 "{good:?}"
             );
         }
+    }
+
+    #[test]
+    fn deeply_nested_skipped_fields_are_syntax_errors_not_stack_overflows() {
+        // 128 nested arrays (the cap) still parse; one more level, and
+        // a hostile 100_000-deep field, are syntax errors. Before the
+        // depth bound the recursive skipper used one stack frame per
+        // level, so the deep body overflowed the stack and aborted.
+        let at_cap = format!(
+            "{{\"type\":\"meta\",\"x\":{}1{}}}",
+            "[".repeat(MAX_SKIP_JSON_DEPTH),
+            "]".repeat(MAX_SKIP_JSON_DEPTH)
+        );
+        assert_eq!(
+            parse_info_request_kind(at_cap.as_bytes()),
+            Ok(InfoRequestKind::Meta)
+        );
+        for depth in [MAX_SKIP_JSON_DEPTH + 1, 100_000] {
+            let body = format!(
+                "{{\"type\":\"meta\",\"x\":{}1{}}}",
+                "[".repeat(depth),
+                "]".repeat(depth)
+            );
+            assert!(
+                matches!(
+                    parse_info_request_kind(body.as_bytes()),
+                    Err(RequestParseError::Syntax { .. })
+                ),
+                "depth {depth}"
+            );
+        }
+        // Nested objects count toward the same bound.
+        let deep_object = format!(
+            "{{\"type\":\"meta\",\"x\":{}1{}}}",
+            "{\"y\":".repeat(MAX_SKIP_JSON_DEPTH + 1),
+            "}".repeat(MAX_SKIP_JSON_DEPTH + 1)
+        );
+        assert!(matches!(
+            parse_info_request_kind(deep_object.as_bytes()),
+            Err(RequestParseError::Syntax { .. })
+        ));
     }
 }
