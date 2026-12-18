@@ -8141,6 +8141,60 @@
           "relocations"
         ]
       }
+    },
+    {
+      "id": "node115-i3922-fee-fork-2692260",
+      "component": "evm-rpc",
+      "target": "node115",
+      "start": 40444512,
+      "end": 40444984,
+      "dependency": "vendored-crates",
+      "label": "Fee history fork_lookup (0x2692260)",
+      "target_body_sha256": "4099b732b375f217bfcb6a0cc2bb074d1060b7ff4bffc8905ced755090d60918",
+      "source": {
+        "path": "research/work-items/RE-011-i3922-fee-fork-lookup/lookup.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "body_sha256": "40bccc6ef6c1351cbc8ab5c3287c643958dc51733d3438834a86ae24c8411847"
+      },
+      "source_kind": "Rust hardfork lookup and name layout probe with tikv-jemallocator",
+      "boundary_basis": "Full FDE, fee history and vtable xrefs, call bindings and LSDA in rebuild.py",
+      "evidence": "research/work-items/RE-011-i3922-fee-fork-lookup/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-011-i3922-fee-fork-lookup/records.json",
+        "pointer": [
+          "records",
+          0,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-i3922-fee-fork-144dcd0",
+      "component": "evm-rpc",
+      "target": "node115",
+      "start": 21290192,
+      "end": 21290221,
+      "dependency": "vendored-crates",
+      "label": "Fee history Fork::name (0x144dcd0)",
+      "target_body_sha256": "4747dfa865f8c397caf0ece0aacd22d14e4b16e0566c5ebff48fd9f000936885",
+      "source": {
+        "path": "research/work-items/RE-011-i3922-fee-fork-lookup/lookup.bin",
+        "encoding": "binary",
+        "offset": 472,
+        "body_sha256": "9830dbcbca98f42616f1a0f60d80e1acb96cac67d626db1c507c5bb97d230862"
+      },
+      "source_kind": "Rust hardfork lookup and name layout probe with tikv-jemallocator",
+      "boundary_basis": "Full FDE, fee history and vtable xrefs, call bindings and LSDA in rebuild.py",
+      "evidence": "research/work-items/RE-011-i3922-fee-fork-lookup/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-011-i3922-fee-fork-lookup/records.json",
+        "pointer": [
+          "records",
+          1,
+          "relocations"
+        ]
+      }
     }
   ]
 }
