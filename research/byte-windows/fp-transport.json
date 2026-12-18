@@ -6049,6 +6049,32 @@
           "relocations"
         ]
       }
+    },
+    {
+      "id": "node115-fp-transport-forward-start-5a79040",
+      "label": "Construct the metered input forwarding worker (0x5a79040)",
+      "component": "transport",
+      "target": "node115",
+      "start": 94867520,
+      "end": 94868344,
+      "target_body_sha256": "0b1578bde97f6e5dca64c591cf847d76b556e7217e27d25a952a4585cb565341",
+      "source": {
+        "path": "research/work-items/RE-012-i3911-forward-start/rebuilt.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "body_sha256": "97f399dadfecaf01babb50bf1773897ff3a087ed4396053b5bae3dde6b34779e"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Complete FDE equal to the compiler function outside its relocation fields",
+      "evidence": "research/work-items/RE-012-i3911-forward-start/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-012-i3911-forward-start/records.json",
+        "pointer": [
+          "records",
+          0,
+          "relocations"
+        ]
+      }
     }
   ]
 }
