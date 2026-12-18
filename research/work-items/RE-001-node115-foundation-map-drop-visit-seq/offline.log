@@ -1,0 +1,40 @@
+$ rustc +1.95.0 -Vv
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+$ bash research/work-items/RE-001-node115-foundation-map-drop-visit-seq/build.sh work/md/a 16
+objects 105
+$ bash research/work-items/RE-001-node115-foundation-map-drop-visit-seq/build.sh work/md/b 16
+objects 105
+$ python3 -B research/work-items/RE-001-node115-foundation-map-drop-visit-seq/replay.py --write work/md/a work/md/b
+RE-001-node115-foundation-map-drop-visit-seq a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 builds 2
+candidates 211 windows 112 bytes 87850 distinct bodies 28 outside relocations 79742 raw equal 80107
+functions referred to 757 with the body of the compiled function 714 windows where all agree 76
+named by own text 89 by callers 23
+$ python3 -B research/work-items/RE-001-node115-foundation-map-drop-visit-seq/replay.py work/md/a work/md/b
+RE-001-node115-foundation-map-drop-visit-seq a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 builds 2
+candidates 211 windows 112 bytes 87850 distinct bodies 28 outside relocations 79742 raw equal 80107
+functions referred to 757 with the body of the compiled function 714 windows where all agree 76
+named by own text 89 by callers 23
+$ python3 -B research/work-items/RE-001-node115-foundation-map-drop-visit-seq/replay.py
+RE-001-node115-foundation-map-drop-visit-seq a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 builds 0
+candidates 211 windows 112 bytes 87850 distinct bodies 28 outside relocations 79742 raw equal 80107
+functions referred to 757 with the body of the compiled function 714 windows where all agree 76
+named by own text 89 by callers 23
+$ python3 -B research/work-items/RE-001-node115-foundation-map-drop-visit-seq/register.py
+registered 12 in research/byte-windows/foundation-map-drop-visit-seq.json
+$ python3 -B -m unittest -v tests/test_foundation_map_drop_visit_seq_115.py
+test_records (tests.test_foundation_map_drop_visit_seq_115.MapDropVisitSeqTests.test_records) ... ok
+test_registry (tests.test_foundation_map_drop_visit_seq_115.MapDropVisitSeqTests.test_registry) ... ok
+test_reject_another_type_name (tests.test_foundation_map_drop_visit_seq_115.MapDropVisitSeqTests.test_reject_another_type_name)
+The same code with the name of another struct is not accepted. ... ok
+test_reject_changed_bytes (tests.test_foundation_map_drop_visit_seq_115.MapDropVisitSeqTests.test_reject_changed_bytes) ... ok
+----------------------------------------------------------------------
+Ran 4 tests in 1.747s
+OK
+$ overlaps of node115 windows
+(end)

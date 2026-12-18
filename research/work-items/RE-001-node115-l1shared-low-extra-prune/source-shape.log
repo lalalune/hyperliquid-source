@@ -1,0 +1,352 @@
+direct predicate
+0x2ca00 979 ['_ZN8indexmap3map4core25IndexMapCore$LT$K$C$V$GT$15retain_in_order28_$u7b$$u7b$closure$u7d$$u7d$17h79b1ed8c8ece6ec6E.llvm.7878034073400076584']
+[{'offset': 36, 'width': 4, 'type': 4, 'addend': -4}, {'offset': 213, 'width': 4, 'type': 9, 'addend': -4}, {'offset': 272, 'width': 4, 'type': 9, 'addend': -4}, {'offset': 455, 'width': 4, 'type': 9, 'addend': -4}, {'offset': 521, 'width': 4, 'type': 9, 'addend': -4}, {'offset': 565, 'width': 4, 'type': 9, 'addend': -4}, {'offset': 613, 'width': 4, 'type': 9, 'addend': -4}, {'offset': 856, 'width': 4, 'type': 4, 'addend': -4}, {'offset': 888, 'width': 4, 'type': 9, 'addend': -4}, {'offset': 924, 'width': 4, 'type': 9, 'addend': -4}, {'offset': 967, 'width': 4, 'type': 9, 'addend': -4}, {'offset': 975, 'width': 4, 'type': 4, 'addend': -4}]
+instruction equal 188 / 256
+--- target
+
++++ probe
+
+@@ -10,71 +10,75 @@
+
+ mov rax, qword ptr [rdi]
+ mov r12, qword ptr [rdi + 8]
+ mov rdi, qword ptr [rax]
+-mov rbp, qword ptr [rax + 8]
++mov rbx, qword ptr [rax + 8]
+ call X
+ cmp rax, 1
+ jne X
+-mov qword ptr [rsp + 0x40], r12
+-mov qword ptr [rsp + 8], 0
+-mov qword ptr [rsp + 0x10], 1
+-mov qword ptr [rsp + 0x18], 0
+-mov rax, qword ptr [r14 + 0x10]
+-mov qword ptr [rsp + 0x28], rax
+-test rax, rax
++mov qword ptr [rsp + 0x38], r12
++mov qword ptr [rsp + 0x10], 0
++mov qword ptr [rsp + 0x18], 1
++mov qword ptr [rsp + 0x20], 0
++mov rbp, qword ptr [r14 + 0x10]
++test rbp, rbp
+ je X
+ mov r15, qword ptr [r14 + 8]
+-mov eax, dword ptr [rbp + 4]
+-mov ecx, dword ptr [rbp + 8]
++mov eax, dword ptr [rbx]
++mov dword ptr [rsp + 0xc], eax
++mov eax, dword ptr [rbx + 4]
++mov dword ptr [rsp + 8], eax
++mov eax, dword ptr [rbx + 8]
++mov dword ptr [rsp + 4], eax
+ mov r12d, 1
+-mov rdx, qword ptr [rsp + 0x28]
+-sub r12, rdx
+-neg rdx
++sub r12, rbp
++mov rax, rbp
++neg rax
+ mov ebx, 0x38
+ xor r13d, r13d
+ jmp X
+-test dil, dil
++test dl, dl
+ jne X
+ add rbx, 0x38
+ dec r13
+-cmp rdx, r13
+-je X
+-mov esi, dword ptr [r15 + rbx - 0x20]
+-test esi, esi
+-je X
+-cmp esi, dword ptr [rbp]
+-setl dil
+-jne X
+-mov rsi, qword ptr [r15 + rbx - 0x1c]
+-cmp eax, esi
+-seta dil
+-jne X
+-shr rsi, 0x20
+-cmp ecx, esi
++cmp rax, r13
++je X
++mov ecx, dword ptr [r15 + rbx - 0x20]
++test ecx, ecx
++je X
++cmp ecx, dword ptr [rsp + 0xc]
++setl dl
++jne X
++mov rcx, qword ptr [r15 + rbx - 0x1c]
++cmp dword ptr [rsp + 8], ecx
++seta dl
++jne X
++shr rcx, 0x20
++cmp dword ptr [rsp + 4], ecx
+ jbe X
+-lea rdi, [rsp + 8]
+-call X
+-mov rax, qword ptr [rsp + 0x10]
++lea rdi, [rsp + 0x10]
++call X
++mov qword ptr [rsp + 0x30], r14
++mov rax, qword ptr [rsp + 0x18]
+ mov ecx, dword ptr [r15 + rbx - 4]
+ mov dword ptr [rax + 0x10], ecx
+ movups xmm0, xmmword ptr [r15 + rbx - 0x14]
+ movups xmmword ptr [rax], xmm0
+-mov qword ptr [rsp + 0x18], 1
++mov qword ptr [rsp + 0x20], 1
+ mov rsi, qword ptr [r15 + rbx - 0x38]
+ test rsi, rsi
+ je X
+ mov rdi, qword ptr [r15 + rbx - 0x30]
+ xor edx, edx
+ call X
+-mov rdx, r13
+-neg rdx
++mov r14, r13
++neg r14
+ mov eax, 1
+ sub rax, r13
+-cmp rax, qword ptr [rsp + 0x28]
++cmp rax, rbp
+ jae X
+ sub r12, r13
+-mov qword ptr [rsp + 0x30], r14
+-jmp X
+-imul rax, rdx, 0x38
++mov qword ptr [rsp + 0x40], rbp
++jmp X
++imul rax, r14, 0x38
+ mov rcx, qword ptr [r13 + 0x30]
+ mov qword ptr [r15 + rax + 0x30], rcx
+ movups xmm0, xmmword ptr [r13]
+@@ -83,7 +87,7 @@
+
+ movups xmmword ptr [r15 + rax + 0x20], xmm2
+ movups xmmword ptr [r15 + rax + 0x10], xmm1
+ movups xmmword ptr [r15 + rax], xmm0
+-inc rdx
++inc r14
+ add rbx, 0x38
+ inc r12
+ je X
+@@ -91,55 +95,40 @@
+
+ mov eax, dword ptr [r15 + rbx + 0x18]
+ test eax, eax
+ je X
+-cmp eax, dword ptr [rbp]
++cmp eax, dword ptr [rsp + 0xc]
+ setl cl
+ jne X
+ mov rax, qword ptr [r15 + rbx + 0x1c]
+-cmp dword ptr [rbp + 4], eax
++cmp dword ptr [rsp + 8], eax
+ seta cl
+ jne X
+ shr rax, 0x20
+-cmp dword ptr [rbp + 8], eax
++cmp dword ptr [rsp + 4], eax
+ jbe X
+ jmp X
+ test cl, cl
+ je X
+-mov qword ptr [rsp + 0x38], rdx
+-mov r14, qword ptr [rsp + 0x18]
+-cmp r14, qword ptr [rsp + 8]
+-jne X
+-lea rdi, [rsp + 8]
++mov rbp, qword ptr [rsp + 0x20]
++cmp rbp, qword ptr [rsp + 0x10]
++jne X
++lea rdi, [rsp + 0x10]
+ call X
+ lea rax, [r15 + rbx]
+ add rax, 0x24
+-mov rcx, qword ptr [rsp + 0x10]
+-lea rdx, [r14 + r14*4]
++mov rcx, qword ptr [rsp + 0x18]
++lea rdx, [rbp + rbp*4]
+ mov esi, dword ptr [rax + 0x10]
+ mov dword ptr [rcx + rdx*4 + 0x10], esi
+ movups xmm0, xmmword ptr [rax]
+ movups xmmword ptr [rcx + rdx*4], xmm0
+-inc r14
+-mov qword ptr [rsp + 0x18], r14
++inc rbp
++mov qword ptr [rsp + 0x20], rbp
+ mov rsi, qword ptr [r13]
+ test rsi, rsi
+ je X
+ mov rdi, qword ptr [r15 + rbx + 8]
+ xor edx, edx
+ call X
+-mov r14, qword ptr [rsp + 0x30]
+-mov rdx, qword ptr [rsp + 0x38]
+-add rbx, 0x38
+-inc r12
+-jne X
+-mov qword ptr [r14 + 0x10], rdx
+-mov rcx, qword ptr [rsp + 8]
+-test rdx, rdx
+-setne r14b
+-mov rax, rcx
+-neg rax
+-jo X
+-mov rax, qword ptr [rsp + 0x10]
+-mov r15, qword ptr [rsp + 0x18]
+ jmp X
+ mov r15, qword ptr [r14 + 0x10]
+ mov ecx, 0x14
+@@ -153,12 +142,12 @@
+
+ xor edi, edi
+ mov rsi, rax
+ call X
+-cmp qword ptr [rsp + 0x28], 0
++test rbp, rbp
+ setne r14b
+ mov eax, 1
+ xor r15d, r15d
+ xor ecx, ecx
+-mov r12, qword ptr [rsp + 0x40]
++mov r12, qword ptr [rsp + 0x38]
+ jmp X
+ mov rbx, qword ptr [r14 + 8]
+ test rax, rax
+@@ -174,6 +163,17 @@
+
+ cmp r15, 1
+ jne X
+ xor edx, edx
++jmp X
++mov rax, qword ptr [rsp + 0x30]
++mov qword ptr [rax + 0x10], r14
++mov rcx, qword ptr [rsp + 0x10]
++test r14, r14
++setne r14b
++mov rax, rcx
++neg rax
++jo X
++mov rax, qword ptr [rsp + 0x18]
++mov r15, qword ptr [rsp + 0x20]
+ jmp X
+ mov eax, 1
+ xor ecx, ecx
+@@ -211,11 +211,11 @@
+
+ xor r14d, r14d
+ lea rdx, [r15 + r15*4]
+ lea rdx, [rax + rdx*4]
+-mov qword ptr [rsp + 8], rax
+-mov qword ptr [rsp + 0x18], rcx
+ mov qword ptr [rsp + 0x10], rax
+-mov qword ptr [rsp + 0x20], rdx
+-lea rdi, [rsp + 8]
++mov qword ptr [rsp + 0x20], rcx
++mov qword ptr [rsp + 0x18], rax
++mov qword ptr [rsp + 0x28], rdx
++lea rdi, [rsp + 0x10]
+ mov rsi, r12
+ call X
+ mov eax, r14d
+@@ -233,10 +233,9 @@
+
+ mov rbp, rax
+ jmp X
+ mov rbp, rax
+-mov r14, qword ptr [rsp + 0x38]
+ imul rax, r14, 0x38
+ add r15, rax
+-imul rdx, qword ptr [rsp + 0x28], 0x38
++imul rdx, qword ptr [rsp + 0x40], 0x38
+ sub rdx, rbx
+ mov rdi, r15
+ mov rsi, r13
+@@ -244,10 +243,10 @@
+
+ sub r14, r12
+ mov rax, qword ptr [rsp + 0x30]
+ mov qword ptr [rax + 0x10], r14
+-mov rax, qword ptr [rsp + 8]
+-test rax, rax
+-je X
+-mov rdi, qword ptr [rsp + 0x10]
++mov rax, qword ptr [rsp + 0x10]
++test rax, rax
++je X
++mov rdi, qword ptr [rsp + 0x18]
+ shl rax, 2
+ lea rsi, [rax + rax*4]
+ xor edx, edx
+
+borrowed clock helper
+0x2ca00 984 ['_ZN8indexmap3map4core25IndexMapCore$LT$K$C$V$GT$15retain_in_order28_$u7b$$u7b$closure$u7d$$u7d$17h79b1ed8c8ece6ec6E.llvm.7895991615151516994']
+[{'offset': 36, 'width': 4, 'type': 4, 'addend': -4}, {'offset': 210, 'width': 4, 'type': 9, 'addend': -4}, {'offset': 264, 'width': 4, 'type': 9, 'addend': -4}, {'offset': 444, 'width': 4, 'type': 9, 'addend': -4}, {'offset': 505, 'width': 4, 'type': 9, 'addend': -4}, {'offset': 607, 'width': 4, 'type': 9, 'addend': -4}, {'offset': 658, 'width': 4, 'type': 9, 'addend': -4}, {'offset': 856, 'width': 4, 'type': 4, 'addend': -4}, {'offset': 888, 'width': 4, 'type': 9, 'addend': -4}, {'offset': 929, 'width': 4, 'type': 9, 'addend': -4}, {'offset': 972, 'width': 4, 'type': 9, 'addend': -4}, {'offset': 980, 'width': 4, 'type': 4, 'addend': -4}]
+{'bytes': 984, 'raw_equal_bytes': 756, 'relocation_bytes': 48, 'non_relocation_bytes': 936, 'equal_non_relocation_bytes': 755, 'raw_equal': False, 'relocation_qualified': False, 'raw_difference_offsets': [36, 37, 38, 104, 105, 106, 107, 108, 109, 110, 111, 112, 113, 114, 115, 116, 117, 118, 119, 120, 121, 122, 123, 124, 125, 126, 127, 128, 129, 130, 131, 132, 133, 134, 135, 136, 137, 138, 139, 144, 145, 146, 147, 148, 149, 150, 151, 152, 153, 154, 155, 156, 157, 158, 159, 160, 161, 162, 164, 165, 166, 167, 168, 169, 170, 171, 172, 173, 174, 175, 176, 177, 178, 179, 180, 181, 182, 183, 184, 185, 186, 187, 188, 189, 190, 191, 192, 193, 194, 195, 196, 197, 198, 199, 200, 201, 202, 203, 204, 205, 206, 207, 208, 209, 210, 211, 212, 213, 214, 215, 216, 217, 218, 219, 220, 221, 222, 223, 224, 225, 226, 227, 228, 229, 230, 231, 232, 233, 234, 235, 236, 237, 238, 239, 240, 241, 242, 245, 246, 247, 248, 249, 250, 251, 252, 253, 254, 255, 256, 257, 258, 259, 260, 261, 262, 263, 264, 265, 266, 267, 268, 269, 270, 271, 272, 273, 274, 275, 276, 279, 280, 281, 282, 283, 284, 285, 286, 287, 288, 289, 290, 293, 294, 295, 296, 297, 298, 299, 300, 301, 302, 303, 444, 445, 446, 447, 505, 506, 507, 508, 607, 608, 609, 610, 658, 659, 660, 661, 856, 857, 858, 859, 888, 889, 890, 891, 929, 930, 931, 932, 972, 973, 974, 975, 980, 981, 982, 983], 'non_relocation_difference_offsets': [104, 105, 106, 107, 108, 109, 110, 111, 112, 113, 114, 115, 116, 117, 118, 119, 120, 121, 122, 123, 124, 125, 126, 127, 128, 129, 130, 131, 132, 133, 134, 135, 136, 137, 138, 139, 144, 145, 146, 147, 148, 149, 150, 151, 152, 153, 154, 155, 156, 157, 158, 159, 160, 161, 162, 164, 165, 166, 167, 168, 169, 170, 171, 172, 173, 174, 175, 176, 177, 178, 179, 180, 181, 182, 183, 184, 185, 186, 187, 188, 189, 190, 191, 192, 193, 194, 195, 196, 197, 198, 199, 200, 201, 202, 203, 204, 205, 206, 207, 208, 209, 214, 215, 216, 217, 218, 219, 220, 221, 222, 223, 224, 225, 226, 227, 228, 229, 230, 231, 232, 233, 234, 235, 236, 237, 238, 239, 240, 241, 242, 245, 246, 247, 248, 249, 250, 251, 252, 253, 254, 255, 256, 257, 258, 259, 260, 261, 262, 263, 268, 269, 270, 271, 272, 273, 274, 275, 276, 279, 280, 281, 282, 283, 284, 285, 286, 287, 288, 289, 290, 293, 294, 295, 296, 297, 298, 299, 300, 301, 302, 303]}
+instruction equal 240 / 256
+--- target
+
++++ probe
+
+@@ -23,33 +23,31 @@
+
+ test rax, rax
+ je X
+ mov r15, qword ptr [r14 + 8]
+-mov eax, dword ptr [rbp + 4]
+-mov ecx, dword ptr [rbp + 8]
+ mov r12d, 1
+-mov rdx, qword ptr [rsp + 0x28]
+-sub r12, rdx
+-neg rdx
++mov rax, qword ptr [rsp + 0x28]
++sub r12, rax
++neg rax
+ mov ebx, 0x38
+ xor r13d, r13d
+ jmp X
+-test dil, dil
++test dl, dl
+ jne X
+ add rbx, 0x38
+ dec r13
+-cmp rdx, r13
+-je X
+-mov esi, dword ptr [r15 + rbx - 0x20]
+-test esi, esi
+-je X
+-cmp esi, dword ptr [rbp]
+-setl dil
+-jne X
+-mov rsi, qword ptr [r15 + rbx - 0x1c]
+-cmp eax, esi
+-seta dil
+-jne X
+-shr rsi, 0x20
+-cmp ecx, esi
++cmp rax, r13
++je X
++mov ecx, dword ptr [r15 + rbx - 0x20]
++test ecx, ecx
++je X
++cmp ecx, dword ptr [rbp]
++setl dl
++jne X
++mov rcx, qword ptr [r15 + rbx - 0x1c]
++cmp dword ptr [rbp + 4], ecx
++seta dl
++jne X
++shr rcx, 0x20
++cmp dword ptr [rbp + 8], ecx
+ jbe X
+ lea rdi, [rsp + 8]
+ call X
+
+clock by value
+0x2ca00 984 ['_ZN8indexmap3map4core25IndexMapCore$LT$K$C$V$GT$15retain_in_order28_$u7b$$u7b$closure$u7d$$u7d$17h79b1ed8c8ece6ec6E.llvm.4580936676014501514']
+[{'offset': 36, 'width': 4, 'type': 4, 'addend': -4}, {'offset': 211, 'width': 4, 'type': 9, 'addend': -4}, {'offset': 265, 'width': 4, 'type': 9, 'addend': -4}, {'offset': 444, 'width': 4, 'type': 9, 'addend': -4}, {'offset': 505, 'width': 4, 'type': 9, 'addend': -4}, {'offset': 607, 'width': 4, 'type': 9, 'addend': -4}, {'offset': 658, 'width': 4, 'type': 9, 'addend': -4}, {'offset': 856, 'width': 4, 'type': 4, 'addend': -4}, {'offset': 888, 'width': 4, 'type': 9, 'addend': -4}, {'offset': 929, 'width': 4, 'type': 9, 'addend': -4}, {'offset': 972, 'width': 4, 'type': 9, 'addend': -4}, {'offset': 980, 'width': 4, 'type': 4, 'addend': -4}]
+{'bytes': 984, 'raw_equal_bytes': 937, 'relocation_bytes': 48, 'non_relocation_bytes': 936, 'equal_non_relocation_bytes': 936, 'raw_equal': False, 'relocation_qualified': True, 'raw_difference_offsets': [36, 37, 38, 211, 212, 213, 214, 265, 266, 267, 268, 444, 445, 446, 447, 505, 506, 507, 508, 607, 608, 609, 610, 658, 659, 660, 661, 856, 857, 858, 859, 888, 889, 890, 891, 929, 930, 931, 932, 972, 973, 974, 975, 980, 981, 982, 983], 'non_relocation_difference_offsets': []}
+instruction equal 256 / 256
+

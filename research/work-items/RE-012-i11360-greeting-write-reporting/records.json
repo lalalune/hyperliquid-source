@@ -1,0 +1,2206 @@
+{
+  "issue": 11360,
+  "component": "transport",
+  "target": {
+    "path": "artifacts/node/115/hl-node",
+    "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+    "start": "0x2b7a290",
+    "end": "0x2b7b523",
+    "size": 4755,
+    "body_sha256": "2bf6ed624f7fb94712c9834aff1dabd860f718c380e11ab5812642eba3ce09cb"
+  },
+  "native": {
+    "direct_calls": [
+      {
+        "field": 201,
+        "instruction": "e8839f1003",
+        "destination": "0x5c842e0"
+      },
+      {
+        "field": 850,
+        "instruction": "e8fa9c1003",
+        "destination": "0x5c842e0"
+      },
+      {
+        "field": 2497,
+        "instruction": "e88b961003",
+        "destination": "0x5c842e0"
+      },
+      {
+        "field": 2557,
+        "instruction": "e84f961003",
+        "destination": "0x5c842e0"
+      },
+      {
+        "field": 3857,
+        "instruction": "e83b911003",
+        "destination": "0x5c842e0"
+      },
+      {
+        "field": 918,
+        "instruction": "e8e69b1003",
+        "destination": "0x5c84210"
+      },
+      {
+        "field": 3917,
+        "instruction": "e82f901003",
+        "destination": "0x5c84210"
+      }
+    ],
+    "observer": {
+      "field": 1032,
+      "instruction": "ff15fcd09603",
+      "slot": "0x64e7798",
+      "destination": "0x47855c0"
+    }
+  },
+  "build": {
+    "rustc": "1.95.0",
+    "profile": "release",
+    "lto": "thin",
+    "overflow_checks": true,
+    "net_utils_codegen_units": 24,
+    "repeat_builds": 2
+  },
+  "variants": {
+    "baseline-cgu8": {
+      "body_file": "bodies/baseline-cgu8.hex",
+      "tcp_reports": false,
+      "driver_codegen_units": 8,
+      "cargo_binary": "greeting-write",
+      "repeat_cargo_binary": "greeting-write",
+      "symbol": "_ZN9net_utils3tcp12asynchronous15Stream$LT$S$GT$11write_timed28_$u7b$$u7b$closure$u7d$$u7d$",
+      "size": 3430,
+      "body_sha256": "efa384ffaa6a00d8b7d54ae2048028950f7f8fd5dd9d29567f5f99f89de9fd89",
+      "repeat_body_sha256": "efa384ffaa6a00d8b7d54ae2048028950f7f8fd5dd9d29567f5f99f89de9fd89",
+      "repeat_relocations_equal": true,
+      "relocation_fields": 80,
+      "relocations": [
+        {
+          "offset": 35,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "symbol": ".rodata._ZN9net_utils3tcp12asynchronous15Stream$LT$S$GT$11write_timed28_$u7b$$u7b$closure$u7d$$u7d$"
+        },
+        {
+          "offset": 189,
+          "width": 4,
+          "kind": 2,
+          "addend": 12,
+          "symbol": ".rodata._ZN9net_utils3tcp12asynchronous15Stream$LT$S$GT$11write_timed28_$u7b$$u7b$closure$u7d$$u7d$"
+        },
+        {
+          "offset": 312,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_rjem_calloc"
+        },
+        {
+          "offset": 398,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_rjem_calloc"
+        },
+        {
+          "offset": 443,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_ZN9net_utils3lz414compress_block"
+        },
+        {
+          "offset": 467,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_rjem_sdallocx"
+        },
+        {
+          "offset": 492,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_rjem_sdallocx"
+        },
+        {
+          "offset": 539,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_ZN6anyhow5error72_$LT$impl$u20$core..convert..From$LT$E$GT$$u20$for$u20$anyhow..Error$GT$4from"
+        },
+        {
+          "offset": 587,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_ZN6anyhow5error72_$LT$impl$u20$core..convert..From$LT$E$GT$$u20$for$u20$anyhow..Error$GT$4from"
+        },
+        {
+          "offset": 627,
+          "width": 4,
+          "kind": 2,
+          "addend": 28,
+          "symbol": ".rodata._ZN9net_utils3tcp12asynchronous15Stream$LT$S$GT$11write_timed28_$u7b$$u7b$closure$u7d$$u7d$"
+        },
+        {
+          "offset": 696,
+          "width": 4,
+          "kind": 2,
+          "addend": 44,
+          "symbol": ".rodata._ZN9net_utils3tcp12asynchronous15Stream$LT$S$GT$11write_timed28_$u7b$$u7b$closure$u7d$$u7d$"
+        },
+        {
+          "offset": 761,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_rjem_calloc"
+        },
+        {
+          "offset": 806,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_ZN9net_utils3lz414compress_block"
+        },
+        {
+          "offset": 830,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_rjem_sdallocx"
+        },
+        {
+          "offset": 890,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_rjem_realloc"
+        },
+        {
+          "offset": 978,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_rjem_malloc"
+        },
+        {
+          "offset": 1044,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_RNvMs3_NtCs_5alloc7raw_vecINtB5_6RawVechE8grow_oneB7_"
+        },
+        {
+          "offset": 1127,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "memcpy"
+        },
+        {
+          "offset": 1312,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle"
+        },
+        {
+          "offset": 1331,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "symbol": "anon"
+        },
+        {
+          "offset": 1337,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_RNvNtNtCs_4core9panicking11panic_const34panic_const_async_fn_resumed_panic"
+        },
+        {
+          "offset": 1344,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "symbol": "anon"
+        },
+        {
+          "offset": 1350,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_RNvNtNtCs_4core9panicking11panic_const28panic_const_async_fn_resumed"
+        },
+        {
+          "offset": 1357,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "symbol": "anon"
+        },
+        {
+          "offset": 1363,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_RNvNtNtCs_4core9panicking11panic_const34panic_const_async_fn_resumed_panic"
+        },
+        {
+          "offset": 1375,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "symbol": "anon"
+        },
+        {
+          "offset": 1381,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_RNvNtNtCs_4core9panicking11panic_const28panic_const_async_fn_resumed"
+        },
+        {
+          "offset": 1400,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_RNvNtCs_5alloc7raw_vec12handle_error"
+        },
+        {
+          "offset": 1420,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_RNvNtCs_5alloc7raw_vec12handle_error"
+        },
+        {
+          "offset": 1432,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "symbol": "anon"
+        },
+        {
+          "offset": 1438,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_RNvNtNtCs_4core9panicking11panic_const34panic_const_async_fn_resumed_panic"
+        },
+        {
+          "offset": 1450,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "symbol": "anon"
+        },
+        {
+          "offset": 1456,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_RNvNtNtCs_4core9panicking11panic_const28panic_const_async_fn_resumed"
+        },
+        {
+          "offset": 1482,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_RNvNtCs_5alloc7raw_vec12handle_error"
+        },
+        {
+          "offset": 1494,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "symbol": "anon"
+        },
+        {
+          "offset": 1500,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_RNvNtNtCs_4core9panicking11panic_const24panic_const_add_overflow"
+        },
+        {
+          "offset": 1512,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "symbol": "anon"
+        },
+        {
+          "offset": 1518,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_RNvNtNtCs_4core9panicking11panic_const34panic_const_async_fn_resumed_panic"
+        },
+        {
+          "offset": 1530,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "symbol": "anon"
+        },
+        {
+          "offset": 1536,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_RNvNtNtCs_4core9panicking11panic_const28panic_const_async_fn_resumed"
+        },
+        {
+          "offset": 1555,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_RNvNtCs_5alloc7raw_vec12handle_error"
+        },
+        {
+          "offset": 1609,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_rjem_sdallocx"
+        },
+        {
+          "offset": 1750,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_rjem_sdallocx"
+        },
+        {
+          "offset": 1947,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "memcpy"
+        },
+        {
+          "offset": 2191,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_RNvMNtNtNtNtCs_3std3sys3pal4unix4timeNtB2_8Timespec3now"
+        },
+        {
+          "offset": 2218,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_ZN12node115_base7cadence21duration_from_seconds"
+        },
+        {
+          "offset": 2362,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "symbol": "anon"
+        },
+        {
+          "offset": 2386,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_ZN5tokio4time7timeout7timeout"
+        },
+        {
+          "offset": 2409,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "memcpy"
+        },
+        {
+          "offset": 2447,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_ZN87_$LT$tokio..time..timeout..Timeout$LT$T$GT$$u20$as$u20$core..future..future..Future$GT$4poll"
+        },
+        {
+          "offset": 2496,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_ZN4core3ptr209drop_in_place$LT$net_utils..tcp..deadline..transfer$LT$$LP$$RP$$C$net_utils..tcp..asynchronous..Stream..write_body..$u7b$$u7b$closure$u7d$$u7d$..$u7b$$u7b$closure$u7d$$u7d$$GT$..$u7b$$u7b$closure$u7d$$u7d$$GT$"
+        },
+        {
+          "offset": 2635,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "symbol": ".LCPI"
+        },
+        {
+          "offset": 2653,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "symbol": ".rodata..Lanon"
+        },
+        {
+          "offset": 2780,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow"
+        },
+        {
+          "offset": 2797,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow"
+        },
+        {
+          "offset": 2809,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_ZN4core3ptr70drop_in_place$LT$core..option..Option$LT$tokio..runtime..Timer$GT$$GT$"
+        },
+        {
+          "offset": 2837,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "symbol": "_ZN44_$LT$$RF$T$u20$as$u20$core..fmt..Display$GT$3fmt"
+        },
+        {
+          "offset": 2865,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_ZN66_$LT$tokio..time..error..Elapsed$u20$as$u20$core..fmt..Display$GT$3fmt"
+        },
+        {
+          "offset": 2886,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_ZN6anyhow9__private10format_err"
+        },
+        {
+          "offset": 2901,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_RNvMNtNtNtNtCs_3std3sys3pal4unix4timeNtB2_8Timespec3now"
+        },
+        {
+          "offset": 2973,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_RNvMNtNtNtNtCs_3std3sys3pal4unix4timeNtB2_8Timespec12sub_timespec"
+        },
+        {
+          "offset": 3040,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_ZN4core3ptr98drop_in_place$LT$net_utils..tcp..asynchronous..Stream..write_body..$u7b$$u7b$closure$u7d$$u7d$$GT$"
+        },
+        {
+          "offset": 3098,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_rjem_sdallocx"
+        },
+        {
+          "offset": 3164,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_rjem_sdallocx"
+        },
+        {
+          "offset": 3183,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "symbol": "anon"
+        },
+        {
+          "offset": 3189,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_RNvNtNtCs_4core9panicking11panic_const24panic_const_add_overflow"
+        },
+        {
+          "offset": 3209,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_Unwind_Resume"
+        },
+        {
+          "offset": 3226,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_ZN4core3ptr70drop_in_place$LT$core..option..Option$LT$tokio..runtime..Timer$GT$$GT$"
+        },
+        {
+          "offset": 3234,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_RNvNtCs_4core9panicking16panic_in_cleanup"
+        },
+        {
+          "offset": 3273,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_ZN4core3ptr164drop_in_place$LT$tokio..time..timeout..Timeout$LT$net_utils..tcp..asynchronous..Stream..write_body..$u7b$$u7b$closure$u7d$$u7d$..$u7b$$u7b$closure$u7d$$u7d$$GT$$GT$"
+        },
+        {
+          "offset": 3281,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_RNvNtCs_4core9panicking16panic_in_cleanup"
+        },
+        {
+          "offset": 3310,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_ZN4core3ptr252drop_in_place$LT$net_utils..tcp..deadline..measure$LT$core..result..Result$LT$$LP$$RP$$C$anyhow..Error$GT$$C$net_utils..tcp..asynchronous..Stream..write_body..$u7b$$u7b$closure$u7d$$u7d$..$u7b$$u7b$closure$u7d$$u7d$$GT$..$u7b$$u7b$closure$u7d$$u7d$$GT$"
+        },
+        {
+          "offset": 3327,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_ZN4core3ptr209drop_in_place$LT$net_utils..tcp..deadline..transfer$LT$$LP$$RP$$C$net_utils..tcp..asynchronous..Stream..write_body..$u7b$$u7b$closure$u7d$$u7d$..$u7b$$u7b$closure$u7d$$u7d$$GT$..$u7b$$u7b$closure$u7d$$u7d$$GT$"
+        },
+        {
+          "offset": 3354,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_rjem_sdallocx"
+        },
+        {
+          "offset": 3375,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_rjem_sdallocx"
+        },
+        {
+          "offset": 3393,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_ZN4core3ptr98drop_in_place$LT$net_utils..tcp..asynchronous..Stream..write_body..$u7b$$u7b$closure$u7d$$u7d$$GT$"
+        },
+        {
+          "offset": 3408,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_Unwind_Resume"
+        },
+        {
+          "offset": 3414,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_RNvNtCs_4core9panicking16panic_in_cleanup"
+        },
+        {
+          "offset": 3420,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_RNvNtCs_4core9panicking16panic_in_cleanup"
+        },
+        {
+          "offset": 3426,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_RNvNtCs_4core9panicking16panic_in_cleanup"
+        }
+      ],
+      "comparison": {
+        "extent_equal": false,
+        "raw_equal_body": false,
+        "raw_equal_bytes": null,
+        "relocation_masked_equal_body": null,
+        "non_relocation_bytes": null,
+        "equal_non_relocation_bytes": null
+      }
+    },
+    "reports-cgu8": {
+      "body_file": "bodies/reports-cgu8.hex",
+      "tcp_reports": true,
+      "driver_codegen_units": 8,
+      "cargo_binary": "greeting-write",
+      "repeat_cargo_binary": "greeting-write",
+      "symbol": "_ZN9net_utils3tcp12asynchronous15Stream$LT$S$GT$11write_timed28_$u7b$$u7b$closure$u7d$$u7d$",
+      "size": 3615,
+      "body_sha256": "b1c69344ac4ffbc06c1d4f30dee3cd016a0e6d822c460cb93ff78aacbe30a7c9",
+      "repeat_body_sha256": "b1c69344ac4ffbc06c1d4f30dee3cd016a0e6d822c460cb93ff78aacbe30a7c9",
+      "repeat_relocations_equal": true,
+      "relocation_fields": 87,
+      "relocations": [
+        {
+          "offset": 35,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "symbol": ".rodata._ZN9net_utils3tcp12asynchronous15Stream$LT$S$GT$11write_timed28_$u7b$$u7b$closure$u7d$$u7d$"
+        },
+        {
+          "offset": 189,
+          "width": 4,
+          "kind": 2,
+          "addend": 12,
+          "symbol": ".rodata._ZN9net_utils3tcp12asynchronous15Stream$LT$S$GT$11write_timed28_$u7b$$u7b$closure$u7d$$u7d$"
+        },
+        {
+          "offset": 259,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_RNvMNtNtNtNtCs_3std3sys3pal4unix4timeNtB2_8Timespec3now"
+        },
+        {
+          "offset": 332,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_rjem_calloc"
+        },
+        {
+          "offset": 418,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_rjem_calloc"
+        },
+        {
+          "offset": 463,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_ZN9net_utils3lz414compress_block"
+        },
+        {
+          "offset": 487,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_rjem_sdallocx"
+        },
+        {
+          "offset": 512,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_rjem_sdallocx"
+        },
+        {
+          "offset": 559,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_ZN6anyhow5error72_$LT$impl$u20$core..convert..From$LT$E$GT$$u20$for$u20$anyhow..Error$GT$4from"
+        },
+        {
+          "offset": 607,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_ZN6anyhow5error72_$LT$impl$u20$core..convert..From$LT$E$GT$$u20$for$u20$anyhow..Error$GT$4from"
+        },
+        {
+          "offset": 647,
+          "width": 4,
+          "kind": 2,
+          "addend": 28,
+          "symbol": ".rodata._ZN9net_utils3tcp12asynchronous15Stream$LT$S$GT$11write_timed28_$u7b$$u7b$closure$u7d$$u7d$"
+        },
+        {
+          "offset": 716,
+          "width": 4,
+          "kind": 2,
+          "addend": 44,
+          "symbol": ".rodata._ZN9net_utils3tcp12asynchronous15Stream$LT$S$GT$11write_timed28_$u7b$$u7b$closure$u7d$$u7d$"
+        },
+        {
+          "offset": 781,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_rjem_calloc"
+        },
+        {
+          "offset": 826,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_ZN9net_utils3lz414compress_block"
+        },
+        {
+          "offset": 850,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_rjem_sdallocx"
+        },
+        {
+          "offset": 910,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_rjem_realloc"
+        },
+        {
+          "offset": 940,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_RNvMNtNtNtNtCs_3std3sys3pal4unix4timeNtB2_8Timespec3now"
+        },
+        {
+          "offset": 1008,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_RNvMNtNtNtNtCs_3std3sys3pal4unix4timeNtB2_8Timespec12sub_timespec"
+        },
+        {
+          "offset": 1052,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "symbol": ".LCPI"
+        },
+        {
+          "offset": 1059,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "symbol": ".LCPI"
+        },
+        {
+          "offset": 1067,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "symbol": ".LCPI"
+        },
+        {
+          "offset": 1098,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_ZN9net_utils3tcp12asynchronous11Compression6record"
+        },
+        {
+          "offset": 1143,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_rjem_malloc"
+        },
+        {
+          "offset": 1209,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_RNvMs3_NtCs_5alloc7raw_vecINtB5_6RawVechE8grow_oneB7_"
+        },
+        {
+          "offset": 1292,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "memcpy"
+        },
+        {
+          "offset": 1479,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle"
+        },
+        {
+          "offset": 1498,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "symbol": "anon"
+        },
+        {
+          "offset": 1504,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_RNvNtNtCs_4core9panicking11panic_const34panic_const_async_fn_resumed_panic"
+        },
+        {
+          "offset": 1511,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "symbol": "anon"
+        },
+        {
+          "offset": 1517,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_RNvNtNtCs_4core9panicking11panic_const28panic_const_async_fn_resumed"
+        },
+        {
+          "offset": 1524,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "symbol": "anon"
+        },
+        {
+          "offset": 1530,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_RNvNtNtCs_4core9panicking11panic_const34panic_const_async_fn_resumed_panic"
+        },
+        {
+          "offset": 1542,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "symbol": "anon"
+        },
+        {
+          "offset": 1548,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_RNvNtNtCs_4core9panicking11panic_const28panic_const_async_fn_resumed"
+        },
+        {
+          "offset": 1567,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_RNvNtCs_5alloc7raw_vec12handle_error"
+        },
+        {
+          "offset": 1587,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_RNvNtCs_5alloc7raw_vec12handle_error"
+        },
+        {
+          "offset": 1599,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "symbol": "anon"
+        },
+        {
+          "offset": 1605,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_RNvNtNtCs_4core9panicking11panic_const34panic_const_async_fn_resumed_panic"
+        },
+        {
+          "offset": 1617,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "symbol": "anon"
+        },
+        {
+          "offset": 1623,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_RNvNtNtCs_4core9panicking11panic_const28panic_const_async_fn_resumed"
+        },
+        {
+          "offset": 1649,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_RNvNtCs_5alloc7raw_vec12handle_error"
+        },
+        {
+          "offset": 1661,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "symbol": "anon"
+        },
+        {
+          "offset": 1667,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_RNvNtNtCs_4core9panicking11panic_const24panic_const_add_overflow"
+        },
+        {
+          "offset": 1679,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "symbol": "anon"
+        },
+        {
+          "offset": 1685,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_RNvNtNtCs_4core9panicking11panic_const34panic_const_async_fn_resumed_panic"
+        },
+        {
+          "offset": 1697,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "symbol": "anon"
+        },
+        {
+          "offset": 1703,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_RNvNtNtCs_4core9panicking11panic_const28panic_const_async_fn_resumed"
+        },
+        {
+          "offset": 1722,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_RNvNtCs_5alloc7raw_vec12handle_error"
+        },
+        {
+          "offset": 1778,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_rjem_sdallocx"
+        },
+        {
+          "offset": 1923,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_rjem_sdallocx"
+        },
+        {
+          "offset": 2120,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "memcpy"
+        },
+        {
+          "offset": 2370,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_RNvMNtNtNtNtCs_3std3sys3pal4unix4timeNtB2_8Timespec3now"
+        },
+        {
+          "offset": 2397,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_ZN12node115_base7cadence21duration_from_seconds"
+        },
+        {
+          "offset": 2547,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "symbol": "anon"
+        },
+        {
+          "offset": 2571,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_ZN5tokio4time7timeout7timeout"
+        },
+        {
+          "offset": 2594,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "memcpy"
+        },
+        {
+          "offset": 2632,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_ZN87_$LT$tokio..time..timeout..Timeout$LT$T$GT$$u20$as$u20$core..future..future..Future$GT$4poll"
+        },
+        {
+          "offset": 2681,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_ZN4core3ptr209drop_in_place$LT$net_utils..tcp..deadline..transfer$LT$$LP$$RP$$C$net_utils..tcp..asynchronous..Stream..write_body..$u7b$$u7b$closure$u7d$$u7d$..$u7b$$u7b$closure$u7d$$u7d$$GT$..$u7b$$u7b$closure$u7d$$u7d$$GT$"
+        },
+        {
+          "offset": 2820,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "symbol": ".LCPI"
+        },
+        {
+          "offset": 2838,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "symbol": ".rodata..Lanon"
+        },
+        {
+          "offset": 2965,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow"
+        },
+        {
+          "offset": 2982,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow"
+        },
+        {
+          "offset": 2994,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_ZN4core3ptr70drop_in_place$LT$core..option..Option$LT$tokio..runtime..Timer$GT$$GT$"
+        },
+        {
+          "offset": 3022,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "symbol": "_ZN44_$LT$$RF$T$u20$as$u20$core..fmt..Display$GT$3fmt"
+        },
+        {
+          "offset": 3050,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_ZN66_$LT$tokio..time..error..Elapsed$u20$as$u20$core..fmt..Display$GT$3fmt"
+        },
+        {
+          "offset": 3071,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_ZN6anyhow9__private10format_err"
+        },
+        {
+          "offset": 3086,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_RNvMNtNtNtNtCs_3std3sys3pal4unix4timeNtB2_8Timespec3now"
+        },
+        {
+          "offset": 3158,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_RNvMNtNtNtNtCs_3std3sys3pal4unix4timeNtB2_8Timespec12sub_timespec"
+        },
+        {
+          "offset": 3225,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_ZN4core3ptr98drop_in_place$LT$net_utils..tcp..asynchronous..Stream..write_body..$u7b$$u7b$closure$u7d$$u7d$$GT$"
+        },
+        {
+          "offset": 3283,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_rjem_sdallocx"
+        },
+        {
+          "offset": 3349,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_rjem_sdallocx"
+        },
+        {
+          "offset": 3368,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "symbol": "anon"
+        },
+        {
+          "offset": 3374,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_RNvNtNtCs_4core9panicking11panic_const24panic_const_add_overflow"
+        },
+        {
+          "offset": 3394,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_Unwind_Resume"
+        },
+        {
+          "offset": 3411,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_ZN4core3ptr70drop_in_place$LT$core..option..Option$LT$tokio..runtime..Timer$GT$$GT$"
+        },
+        {
+          "offset": 3419,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_RNvNtCs_4core9panicking16panic_in_cleanup"
+        },
+        {
+          "offset": 3458,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_ZN4core3ptr164drop_in_place$LT$tokio..time..timeout..Timeout$LT$net_utils..tcp..asynchronous..Stream..write_body..$u7b$$u7b$closure$u7d$$u7d$..$u7b$$u7b$closure$u7d$$u7d$$GT$$GT$"
+        },
+        {
+          "offset": 3466,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_RNvNtCs_4core9panicking16panic_in_cleanup"
+        },
+        {
+          "offset": 3495,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_ZN4core3ptr252drop_in_place$LT$net_utils..tcp..deadline..measure$LT$core..result..Result$LT$$LP$$RP$$C$anyhow..Error$GT$$C$net_utils..tcp..asynchronous..Stream..write_body..$u7b$$u7b$closure$u7d$$u7d$..$u7b$$u7b$closure$u7d$$u7d$$GT$..$u7b$$u7b$closure$u7d$$u7d$$GT$"
+        },
+        {
+          "offset": 3512,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_ZN4core3ptr209drop_in_place$LT$net_utils..tcp..deadline..transfer$LT$$LP$$RP$$C$net_utils..tcp..asynchronous..Stream..write_body..$u7b$$u7b$closure$u7d$$u7d$..$u7b$$u7b$closure$u7d$$u7d$$GT$..$u7b$$u7b$closure$u7d$$u7d$$GT$"
+        },
+        {
+          "offset": 3539,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_rjem_sdallocx"
+        },
+        {
+          "offset": 3560,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_rjem_sdallocx"
+        },
+        {
+          "offset": 3578,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_ZN4core3ptr98drop_in_place$LT$net_utils..tcp..asynchronous..Stream..write_body..$u7b$$u7b$closure$u7d$$u7d$$GT$"
+        },
+        {
+          "offset": 3593,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_Unwind_Resume"
+        },
+        {
+          "offset": 3599,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_RNvNtCs_4core9panicking16panic_in_cleanup"
+        },
+        {
+          "offset": 3605,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_RNvNtCs_4core9panicking16panic_in_cleanup"
+        },
+        {
+          "offset": 3611,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_RNvNtCs_4core9panicking16panic_in_cleanup"
+        }
+      ],
+      "comparison": {
+        "extent_equal": false,
+        "raw_equal_body": false,
+        "raw_equal_bytes": null,
+        "relocation_masked_equal_body": null,
+        "non_relocation_bytes": null,
+        "equal_non_relocation_bytes": null
+      }
+    },
+    "reports-cgu1": {
+      "body_file": "bodies/reports-cgu1.hex",
+      "tcp_reports": true,
+      "driver_codegen_units": 1,
+      "cargo_binary": "greeting-write",
+      "repeat_cargo_binary": "greeting-write",
+      "symbol": "_ZN9net_utils3tcp12asynchronous15Stream$LT$S$GT$11write_timed28_$u7b$$u7b$closure$u7d$$u7d$",
+      "size": 4755,
+      "body_sha256": "cdd594aa3a1e23690d24dffd71199c46a0bb4a01049e985d0b1b411c8acbc7a4",
+      "repeat_body_sha256": "cdd594aa3a1e23690d24dffd71199c46a0bb4a01049e985d0b1b411c8acbc7a4",
+      "repeat_relocations_equal": true,
+      "relocation_fields": 120,
+      "relocations": [
+        {
+          "offset": 30,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "symbol": ".rodata._ZN9net_utils3tcp12asynchronous15Stream$LT$S$GT$11write_timed28_$u7b$$u7b$closure$u7d$$u7d$"
+        },
+        {
+          "offset": 189,
+          "width": 4,
+          "kind": 2,
+          "addend": 12,
+          "symbol": ".rodata._ZN9net_utils3tcp12asynchronous15Stream$LT$S$GT$11write_timed28_$u7b$$u7b$closure$u7d$$u7d$"
+        },
+        {
+          "offset": 258,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_RNvMNtNtNtNtCs_3std3sys3pal4unix4timeNtB2_8Timespec3now"
+        },
+        {
+          "offset": 330,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_rjem_calloc"
+        },
+        {
+          "offset": 416,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_rjem_calloc"
+        },
+        {
+          "offset": 461,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_ZN9net_utils3lz414compress_block"
+        },
+        {
+          "offset": 485,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_rjem_sdallocx"
+        },
+        {
+          "offset": 510,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_rjem_sdallocx"
+        },
+        {
+          "offset": 557,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_ZN6anyhow5error72_$LT$impl$u20$core..convert..From$LT$E$GT$$u20$for$u20$anyhow..Error$GT$4from"
+        },
+        {
+          "offset": 605,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_ZN6anyhow5error72_$LT$impl$u20$core..convert..From$LT$E$GT$$u20$for$u20$anyhow..Error$GT$4from"
+        },
+        {
+          "offset": 664,
+          "width": 4,
+          "kind": 2,
+          "addend": 28,
+          "symbol": ".rodata._ZN9net_utils3tcp12asynchronous15Stream$LT$S$GT$11write_timed28_$u7b$$u7b$closure$u7d$$u7d$"
+        },
+        {
+          "offset": 733,
+          "width": 4,
+          "kind": 2,
+          "addend": 44,
+          "symbol": ".rodata._ZN9net_utils3tcp12asynchronous15Stream$LT$S$GT$11write_timed28_$u7b$$u7b$closure$u7d$$u7d$"
+        },
+        {
+          "offset": 802,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_rjem_calloc"
+        },
+        {
+          "offset": 847,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_ZN9net_utils3lz414compress_block"
+        },
+        {
+          "offset": 871,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_rjem_sdallocx"
+        },
+        {
+          "offset": 928,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_rjem_realloc"
+        },
+        {
+          "offset": 957,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_RNvNtCs_5alloc7raw_vec12handle_error"
+        },
+        {
+          "offset": 994,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_RNvMNtNtNtNtCs_3std3sys3pal4unix4timeNtB2_8Timespec3now"
+        },
+        {
+          "offset": 1062,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_RNvMNtNtNtNtCs_3std3sys3pal4unix4timeNtB2_8Timespec12sub_timespec"
+        },
+        {
+          "offset": 1106,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "symbol": ".LCPI"
+        },
+        {
+          "offset": 1113,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "symbol": ".LCPI"
+        },
+        {
+          "offset": 1121,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "symbol": ".LCPI"
+        },
+        {
+          "offset": 1152,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_ZN9net_utils3tcp12asynchronous11Compression6record"
+        },
+        {
+          "offset": 1204,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_rjem_malloc"
+        },
+        {
+          "offset": 1270,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_RNvMs3_NtCs_5alloc7raw_vecINtB5_6RawVechE8grow_oneB7_"
+        },
+        {
+          "offset": 1353,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "memcpy"
+        },
+        {
+          "offset": 1524,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle"
+        },
+        {
+          "offset": 1543,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "symbol": "anon"
+        },
+        {
+          "offset": 1549,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_RNvNtNtCs_4core9panicking11panic_const34panic_const_async_fn_resumed_panic"
+        },
+        {
+          "offset": 1556,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "symbol": "anon"
+        },
+        {
+          "offset": 1562,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_RNvNtNtCs_4core9panicking11panic_const28panic_const_async_fn_resumed"
+        },
+        {
+          "offset": 1569,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "symbol": "anon"
+        },
+        {
+          "offset": 1575,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_RNvNtNtCs_4core9panicking11panic_const34panic_const_async_fn_resumed_panic"
+        },
+        {
+          "offset": 1587,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "symbol": "anon"
+        },
+        {
+          "offset": 1593,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_RNvNtNtCs_4core9panicking11panic_const28panic_const_async_fn_resumed"
+        },
+        {
+          "offset": 1612,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_RNvNtCs_5alloc7raw_vec12handle_error"
+        },
+        {
+          "offset": 1632,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_RNvNtCs_5alloc7raw_vec12handle_error"
+        },
+        {
+          "offset": 1644,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "symbol": "anon"
+        },
+        {
+          "offset": 1650,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_RNvNtNtCs_4core9panicking11panic_const34panic_const_async_fn_resumed_panic"
+        },
+        {
+          "offset": 1662,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "symbol": "anon"
+        },
+        {
+          "offset": 1668,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_RNvNtNtCs_4core9panicking11panic_const28panic_const_async_fn_resumed"
+        },
+        {
+          "offset": 1694,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_RNvNtCs_5alloc7raw_vec12handle_error"
+        },
+        {
+          "offset": 1706,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "symbol": "anon"
+        },
+        {
+          "offset": 1712,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_RNvNtNtCs_4core9panicking11panic_const24panic_const_add_overflow"
+        },
+        {
+          "offset": 1724,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "symbol": "anon"
+        },
+        {
+          "offset": 1730,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_RNvNtNtCs_4core9panicking11panic_const34panic_const_async_fn_resumed_panic"
+        },
+        {
+          "offset": 1742,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "symbol": "anon"
+        },
+        {
+          "offset": 1748,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_RNvNtNtCs_4core9panicking11panic_const28panic_const_async_fn_resumed"
+        },
+        {
+          "offset": 1821,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_rjem_sdallocx"
+        },
+        {
+          "offset": 2097,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "memcpy"
+        },
+        {
+          "offset": 2365,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_RNvMNtNtNtNtCs_3std3sys3pal4unix4timeNtB2_8Timespec3now"
+        },
+        {
+          "offset": 2392,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_ZN12node115_base7cadence21duration_from_seconds"
+        },
+        {
+          "offset": 2415,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_RNvMNtNtNtNtCs_3std3sys3pal4unix4timeNtB2_8Timespec3now"
+        },
+        {
+          "offset": 2473,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "symbol": "anon"
+        },
+        {
+          "offset": 2479,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_ZN5tokio7runtime9scheduler6Handle7current"
+        },
+        {
+          "offset": 2574,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_ZN5tokio4time5sleep5Sleep10far_future"
+        },
+        {
+          "offset": 2847,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "memcpy"
+        },
+        {
+          "offset": 2915,
+          "width": 4,
+          "kind": 22,
+          "addend": -4,
+          "symbol": "_ZN5tokio7runtime7context7CONTEXT29_$u7b$$u7b$constant$u7d$$u7d$28_$u7b$$u7b$closure$u7d$$u7d$23__RUST_STD_INTERNAL_VAL"
+        },
+        {
+          "offset": 2954,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "symbol": "_ZN3std3sys12thread_local6native5eager7destroy"
+        },
+        {
+          "offset": 2960,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_RNvNtNtNtNtCs_3std3sys12thread_local11destructors10linux_like8register"
+        },
+        {
+          "offset": 3008,
+          "width": 4,
+          "kind": 2,
+          "addend": 60,
+          "symbol": ".rodata._ZN9net_utils3tcp12asynchronous15Stream$LT$S$GT$11write_timed28_$u7b$$u7b$closure$u7d$$u7d$"
+        },
+        {
+          "offset": 3098,
+          "width": 4,
+          "kind": 2,
+          "addend": 76,
+          "symbol": ".rodata._ZN9net_utils3tcp12asynchronous15Stream$LT$S$GT$11write_timed28_$u7b$$u7b$closure$u7d$$u7d$"
+        },
+        {
+          "offset": 3227,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_ZN5tokio2io12poll_evented20PollEvented$LT$E$GT$10poll_write"
+        },
+        {
+          "offset": 3330,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_ZN6anyhow5error72_$LT$impl$u20$core..convert..From$LT$E$GT$$u20$for$u20$anyhow..Error$GT$4from"
+        },
+        {
+          "offset": 3410,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_ZN5tokio4time7timeout10poll_delay"
+        },
+        {
+          "offset": 3479,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_ZN4core3ptr98drop_in_place$LT$net_utils..tcp..asynchronous..Stream..write_body..$u7b$$u7b$closure$u7d$$u7d$$GT$"
+        },
+        {
+          "offset": 3522,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow"
+        },
+        {
+          "offset": 3539,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow"
+        },
+        {
+          "offset": 3551,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_ZN4core3ptr70drop_in_place$LT$core..option..Option$LT$tokio..runtime..Timer$GT$$GT$"
+        },
+        {
+          "offset": 3579,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "symbol": "_ZN44_$LT$$RF$T$u20$as$u20$core..fmt..Display$GT$3fmt"
+        },
+        {
+          "offset": 3607,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_ZN66_$LT$tokio..time..error..Elapsed$u20$as$u20$core..fmt..Display$GT$3fmt"
+        },
+        {
+          "offset": 3628,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_ZN6anyhow9__private10format_err"
+        },
+        {
+          "offset": 3643,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_RNvMNtNtNtNtCs_3std3sys3pal4unix4timeNtB2_8Timespec3now"
+        },
+        {
+          "offset": 3706,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_RNvMNtNtNtNtCs_3std3sys3pal4unix4timeNtB2_8Timespec12sub_timespec"
+        },
+        {
+          "offset": 3744,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_ZN4core3ptr209drop_in_place$LT$net_utils..tcp..deadline..transfer$LT$$LP$$RP$$C$net_utils..tcp..asynchronous..Stream..write_body..$u7b$$u7b$closure$u7d$$u7d$..$u7b$$u7b$closure$u7d$$u7d$$GT$..$u7b$$u7b$closure$u7d$$u7d$$GT$"
+        },
+        {
+          "offset": 3883,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "symbol": ".LCPI"
+        },
+        {
+          "offset": 3902,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "symbol": ".rodata..Lanon"
+        },
+        {
+          "offset": 4039,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_rjem_sdallocx"
+        },
+        {
+          "offset": 4079,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_rjem_sdallocx"
+        },
+        {
+          "offset": 4111,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_rjem_sdallocx"
+        },
+        {
+          "offset": 4176,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "symbol": ".rodata..Lanon"
+        },
+        {
+          "offset": 4183,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "symbol": "anon"
+        },
+        {
+          "offset": 4194,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_RNvNtCs_4core9panicking9panic_fmt"
+        },
+        {
+          "offset": 4203,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "symbol": "anon"
+        },
+        {
+          "offset": 4210,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "symbol": "anon"
+        },
+        {
+          "offset": 4221,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_RNvNtCs_4core6option13expect_failed"
+        },
+        {
+          "offset": 4230,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "symbol": "anon"
+        },
+        {
+          "offset": 4236,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_RNvNtNtCs_4core9panicking11panic_const24panic_const_add_overflow"
+        },
+        {
+          "offset": 4245,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "symbol": "anon"
+        },
+        {
+          "offset": 4251,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_RNvNtNtCs_4core9panicking11panic_const34panic_const_async_fn_resumed_panic"
+        },
+        {
+          "offset": 4260,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "symbol": "anon"
+        },
+        {
+          "offset": 4266,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_RNvNtNtCs_4core9panicking11panic_const28panic_const_async_fn_resumed"
+        },
+        {
+          "offset": 4275,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "symbol": "anon"
+        },
+        {
+          "offset": 4281,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_RNvNtNtCs_4core9panicking11panic_const28panic_const_async_fn_resumed"
+        },
+        {
+          "offset": 4290,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "symbol": "anon"
+        },
+        {
+          "offset": 4296,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_RNvNtNtCs_4core9panicking11panic_const34panic_const_async_fn_resumed_panic"
+        },
+        {
+          "offset": 4316,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_Unwind_Resume"
+        },
+        {
+          "offset": 4336,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_ZN4core3ptr70drop_in_place$LT$core..option..Option$LT$tokio..runtime..Timer$GT$$GT$"
+        },
+        {
+          "offset": 4344,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_RNvNtCs_4core9panicking16panic_in_cleanup"
+        },
+        {
+          "offset": 4421,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_ZN4core3ptr54drop_in_place$LT$tokio..runtime..scheduler..Handle$GT$"
+        },
+        {
+          "offset": 4433,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_RNvNtCs_4core9panicking16panic_in_cleanup"
+        },
+        {
+          "offset": 4478,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow"
+        },
+        {
+          "offset": 4495,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow"
+        },
+        {
+          "offset": 4504,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_ZN4core3ptr70drop_in_place$LT$core..option..Option$LT$tokio..runtime..Timer$GT$$GT$"
+        },
+        {
+          "offset": 4549,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow"
+        },
+        {
+          "offset": 4566,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow"
+        },
+        {
+          "offset": 4575,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_ZN4core3ptr70drop_in_place$LT$core..option..Option$LT$tokio..runtime..Timer$GT$$GT$"
+        },
+        {
+          "offset": 4601,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_ZN4core3ptr209drop_in_place$LT$net_utils..tcp..deadline..transfer$LT$$LP$$RP$$C$net_utils..tcp..asynchronous..Stream..write_body..$u7b$$u7b$closure$u7d$$u7d$..$u7b$$u7b$closure$u7d$$u7d$$GT$..$u7b$$u7b$closure$u7d$$u7d$$GT$"
+        },
+        {
+          "offset": 4628,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_rjem_sdallocx"
+        },
+        {
+          "offset": 4649,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_rjem_sdallocx"
+        },
+        {
+          "offset": 4667,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_ZN4core3ptr98drop_in_place$LT$net_utils..tcp..asynchronous..Stream..write_body..$u7b$$u7b$closure$u7d$$u7d$$GT$"
+        },
+        {
+          "offset": 4682,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_Unwind_Resume"
+        },
+        {
+          "offset": 4691,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_ZN4core3ptr70drop_in_place$LT$core..option..Option$LT$tokio..runtime..Timer$GT$$GT$"
+        },
+        {
+          "offset": 4699,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_RNvNtCs_4core9panicking16panic_in_cleanup"
+        },
+        {
+          "offset": 4705,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_RNvNtCs_4core9panicking16panic_in_cleanup"
+        },
+        {
+          "offset": 4719,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_RNvNtCs_4core9panicking16panic_in_cleanup"
+        },
+        {
+          "offset": 4725,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_RNvNtCs_4core9panicking16panic_in_cleanup"
+        },
+        {
+          "offset": 4737,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_ZN4core3ptr70drop_in_place$LT$core..option..Option$LT$tokio..runtime..Timer$GT$$GT$"
+        },
+        {
+          "offset": 4745,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_RNvNtCs_4core9panicking16panic_in_cleanup"
+        },
+        {
+          "offset": 4751,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_RNvNtCs_4core9panicking16panic_in_cleanup"
+        }
+      ],
+      "comparison": {
+        "extent_equal": true,
+        "raw_equal_body": false,
+        "raw_equal_bytes": 306,
+        "relocation_masked_equal_body": false,
+        "non_relocation_bytes": 4275,
+        "equal_non_relocation_bytes": 234
+      }
+    }
+  },
+  "feature_delta": {
+    "size_bytes": 185,
+    "added_symbol_counts": {
+      "_RNvMNtNtNtNtCs_3std3sys3pal4unix4timeNtB2_8Timespec3now": 2,
+      "_RNvMNtNtNtNtCs_3std3sys3pal4unix4timeNtB2_8Timespec12sub_timespec": 1,
+      ".LCPI": 3,
+      "_ZN9net_utils3tcp12asynchronous11Compression6record": 1
+    },
+    "removed_symbol_counts": {},
+    "timing_relocations": [
+      {
+        "offset": 259,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "symbol": "_RNvMNtNtNtNtCs_3std3sys3pal4unix4timeNtB2_8Timespec3now"
+      },
+      {
+        "offset": 940,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "symbol": "_RNvMNtNtNtNtCs_3std3sys3pal4unix4timeNtB2_8Timespec3now"
+      },
+      {
+        "offset": 1008,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "symbol": "_RNvMNtNtNtNtCs_3std3sys3pal4unix4timeNtB2_8Timespec12sub_timespec"
+      },
+      {
+        "offset": 1098,
+        "width": 4,
+        "kind": 9,
+        "addend": -4,
+        "symbol": "_ZN9net_utils3tcp12asynchronous11Compression6record"
+      },
+      {
+        "offset": 2370,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "symbol": "_RNvMNtNtNtNtCs_3std3sys3pal4unix4timeNtB2_8Timespec3now"
+      },
+      {
+        "offset": 3086,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "symbol": "_RNvMNtNtNtNtCs_3std3sys3pal4unix4timeNtB2_8Timespec3now"
+      },
+      {
+        "offset": 3158,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "symbol": "_RNvMNtNtNtNtCs_3std3sys3pal4unix4timeNtB2_8Timespec12sub_timespec"
+      }
+    ]
+  }
+}

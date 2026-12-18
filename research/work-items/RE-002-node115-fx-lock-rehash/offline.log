@@ -1,0 +1,23 @@
+$ rustc +1.95.0 -Vv
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+$ build.sh A; build.sh B (two clean output directories)
+    Finished `release` profile [optimized] target(s) in 2.80s
+    Finished `release` profile [optimized] target(s) in 2.80s
+$ census.py --write A B
+2 identical builds
+verified {"fdes": 1, "bytes": 399, "raw_equal_bytes": 399}
+$ summary, not replayed by build.sh: scratch builds of the same map (is the 399-byte closure emitted out of line?)
+hashbrown 0.15.2, 0.14.5 with default features (inline-more), std HashMap; 16 and 1 codegen units: no, the closure and rehash_in_place are inlined into reserve_rehash (2593-3111 bytes)
+hashbrown 0.14.5 without default features, 16 codegen units: yes, 399 bytes equal to 0x155ba60
+rustc-hash 2.1.3 and 2.1.5 finish with rotate_left(26); 0x155ba60 rotates by 20 (rol 0x14), as rustc-hash 2.0.0 does
+0x1554dc0 (807 bytes, HashMap::entry) is a different map: 80-byte buckets, the u32 compared before the string; this probe entry() gives 829 bytes; not registered
+$ census.py
+verified {"fdes": 1, "bytes": 399, "raw_equal_bytes": 399}
+$ python3 tools/run_tests.py --only tests/test_fx_lock_rehash_115.py
+Isolated unittest discovery: 1 files attempted; 0 failed.
