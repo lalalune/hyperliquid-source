@@ -124,5 +124,35 @@ class TestNativeWidth(unittest.TestCase):
         self.assertIs(dest.capacity, True)
 
 
+class TestBufferAndSourceShapes(unittest.TestCase):
+    def test_memoryview_source_copied_by_length(self):
+        dest = fresh_string()
+        string_range_fill(dest, memoryview(b"hello"))
+        self.assertEqual(dest.data, b"hello")
+        self.assertEqual(dest.terminator, 0)
+
+    def test_int_buffer_refused_instead_of_nul_alias(self):
+        # bytearray(5) is five NUL bytes; an int is not a buffer.
+        for bad in (5, "abc", [104, 105]):
+            with self.assertRaises(TypeError):
+                StringObject(buffer=bad)
+
+    def test_immutable_dest_buffer_refused_before_mutation(self):
+        dest = fresh_string()
+        dest.buffer = b"0123456789abcdef"
+        with self.assertRaises(ValueError):
+            string_range_fill(dest, b"hi")
+        self.assertEqual(dest.size, 0)
+
+    def test_int_subclass_size_refused(self):
+        class Wide(int):
+            pass
+
+        dest = StringObject(buffer=bytearray(b"hello\x00pad"),
+                            size=Wide(3), capacity=15)
+        with self.assertRaises(ValueError):
+            dest.data
+
+
 if __name__ == "__main__":
     unittest.main()
