@@ -1,0 +1,9 @@
+--- vote_action.rs
++++ vote_action.rs
+@@ -291,0 +292,6 @@
++
++pub fn field<S: serde::Serializer>(s: S, tag: &'static str, value: &Label) -> Result<S::Ok, S::Error> {
++    s.serialize_newtype_variant("VoteGlobalAction", 0, tag, &value)
++}
++#[derive(Serialize)]
++pub struct Label(pub String);
