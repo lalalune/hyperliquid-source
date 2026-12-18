@@ -99,6 +99,8 @@ def format_group_report(obj, groups):
     # 0x5f6c341; mov/test/jle at 0x5f6c380), so a raw dword with
     # the sign bit set is negative and bits above bit 31 are not
     # part of the count.
+    if type(obj) is not dict:
+        raise ValueError("obj must be an exact dict")
     flag = _exact(obj["flag_a90"], "flag") & 0xFF
     count = _s32(obj["count"])
     if type(obj["af8"]) not in (int, float):
@@ -116,6 +118,10 @@ def format_group_report(obj, groups):
         # array at obj+0x18: a negative level reads before the array,
         # it does not wrap to the last element as Python indexing
         # would. Guard it like the past-the-end case (IndexError).
+        # Exact list/tuple only: a dict {0: 7} or b"\x07" would
+        # alias the qword array through key/byte indexing.
+        if type(obj["arr18"]) not in (list, tuple):
+            raise ValueError("arr18 must be an exact list or tuple")
         if level < 0 or level >= len(obj["arr18"]):
             raise IndexError("base level %d outside arr18" % level)
         base = obj["arr18"][level]
@@ -128,8 +134,21 @@ def format_group_report(obj, groups):
     # character of the text built so far.
     ebp = len(out)
     if count > 0:
+        # Exact list/tuple of exact (begin, end) pairs only:
+        # unpacking alone accepts a dict group as its two keys
+        # ({0: 0, 8: 8} reads as begin 0, end 8), a 2-byte bytes
+        # group as its byte values, and a dict `groups` keyed by
+        # index. Groups stay unread when count <= 0.
+        if type(groups) not in (list, tuple):
+            raise ValueError("groups must be an exact list or tuple")
+        if count > len(groups):
+            raise ValueError("count exceeds the groups supplied")
         for i in range(count):
-            begin, end = groups[i]
+            pair = groups[i]
+            if type(pair) not in (list, tuple) or len(pair) != 2:
+                raise ValueError(
+                    "group must be an exact (begin, end) pair")
+            begin, end = pair
             cnt64 = _group_element_count(begin, end)
             out += "%d " % _c_percent_d(cnt64)
             ebp += len("%d " % _c_percent_d(cnt64))

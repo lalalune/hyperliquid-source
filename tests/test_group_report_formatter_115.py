@@ -221,6 +221,38 @@ def test_native_width_exactness():
             raise AssertionError("bool native field not refused: %r" % (over,))
 
 
+def test_group_and_arr18_container_shapes():
+    # Dict/bytes containers must not alias the group pairs or
+    # the qword array; unread arms stay unread.
+    for groups in ({0: (0, 8)}, [{0: 0, 8: 8}], [b"\x00\x08"],
+                   ["\x00\x08"], [(0, 8, 16)]):
+        try:
+            format_group_report(_obj(count=1), groups)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("group shape not refused: %r" % (groups,))
+    try:
+        format_group_report(_obj(count=2), [(0, 8)])
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("count past groups not refused")
+    for arr18 in ({0: 7, 1: 9}, b"\x07\x09"):
+        try:
+            format_group_report(
+                _obj(flag_a90=0, count=2, af8=2.5, af0=0, arr18=arr18),
+                [(0, 8), (8, 16)])
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("arr18 shape not refused: %r" % (arr18,))
+    assert format_group_report(_obj(count=1), [[0, 8]]) == \
+        "files[1] max score 0.00"
+    assert format_group_report(_obj(count=-1), {0: (0, 8)}) == \
+        "files] max score 0.00"
+
+
 def main():
     tests = [v for k, v in sorted(globals().items()) if k.startswith("test_")]
     for test in tests:
