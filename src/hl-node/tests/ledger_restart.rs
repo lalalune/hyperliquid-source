@@ -120,9 +120,9 @@ fn altered_missing_or_foreign_ledgers_are_refused() {
 fn checkpoints_without_ledgers_keep_their_root() {
     let dir = Dir::new("older");
     let engine = dir.open().unwrap();
-    // The container log in RE-012-node115-gossip-file-reload has this root for
-    // an empty Testnet state, from a build that stored no ledgers.
-    let root = "0xf336ef6d55f286370a8705a6ff1a455a5ce5062582916f0b76e836e9382971ee";
+    // Local format HLN115C2 covers only actual block and EVM inputs when no
+    // ledgers are stored. The earlier fixed sample leaves are not restored.
+    let root = "0x482138134948aa736cc591c5945d2d8f57ec36307345b14fd31ba8b5cafaf08d";
     assert_eq!(engine.abci_state_root_hex(), root);
     let path = engine.persist_checkpoint().unwrap().join("ledgers.bin");
     drop(engine);

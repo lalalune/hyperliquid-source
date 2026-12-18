@@ -36,8 +36,9 @@ use std::{collections::BTreeMap, fmt};
 
 use crate::engine::NodeEngine;
 use node115_abci::abci_hash::{
-    CaptureSlot, ROOT_CAPTURE_SLOT_COUNT, ReductionNode, ReductionRow, blake3_hash,
+    CaptureSlot, EncodeError, ROOT_CAPTURE_SLOT_COUNT, ReductionNode, ReductionRow, blake3_hash,
     compact_exchange::{FragmentError, compact_exchange_rows},
+    compute_reduction_tree_root, reduce_top_level_capture,
 };
 
 // Slot 0 groups sixteen Locus inputs. The wire-only aux trailer has no slot.
@@ -109,6 +110,41 @@ pub enum RootInputSource {
     LocalEngine,
     CompactExchange,
 }
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct MissingRootSlot {
+    pub index: usize,
+    pub field: &'static str,
+}
+
+/// Failure of the authored complete-root API. This is not a native error variant.
+#[derive(Debug, PartialEq, Eq)]
+pub enum Node115RootError {
+    MissingSlots(Vec<MissingRootSlot>),
+    Encode(EncodeError),
+}
+
+impl fmt::Display for Node115RootError {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self {
+            Self::MissingSlots(missing) => {
+                write!(
+                    f,
+                    "#115 root unavailable, missing {}/{} slots",
+                    missing.len(),
+                    ROOT_CAPTURE_SLOT_COUNT
+                )?;
+                for slot in missing {
+                    write!(f, " [{}] {}", slot.index, slot.field)?;
+                }
+                Ok(())
+            }
+            Self::Encode(error) => write!(f, "#115 root encoding failed: {error:?}"),
+        }
+    }
+}
+
+impl std::error::Error for Node115RootError {}
 
 /// One position in the capture, including positions whose inputs are unavailable.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -244,6 +280,27 @@ impl Node115RootReport {
     pub fn missing_slots(&self) -> impl Iterator<Item = RootSlot<'_>> {
         self.slots().filter(|slot| slot.capture.is_none())
     }
+
+    /// Reduce exactly 59 established inputs. Unknown inputs are not native Empty
+    /// or Omitted outcomes, and no partial digest is returned.
+    pub fn compute_state_root(&self) -> Result<[u8; 32], Node115RootError> {
+        let missing: Vec<_> = self
+            .missing_slots()
+            .map(|slot| MissingRootSlot {
+                index: slot.index,
+                field: slot.field,
+            })
+            .collect();
+        if !missing.is_empty() {
+            return Err(Node115RootError::MissingSlots(missing));
+        }
+        let rows = reduce_top_level_capture(
+            self.slots
+                .clone()
+                .map(|slot| slot.expect("all missing slots were rejected")),
+        );
+        compute_reduction_tree_root(&rows).map_err(Node115RootError::Encode)
+    }
 }
 
 impl fmt::Display for Node115RootReport {
@@ -338,5 +395,74 @@ impl Stream {
             frac: u32::from_le_bytes(b[8..12].try_into().unwrap()),
         };
         self.append(&time.leaf_bytes());
+    }
+}
+
+#[cfg(test)]
+mod root_completion_tests {
+    use super::*;
+
+    fn report(slots: [Option<CaptureSlot>; ROOT_CAPTURE_SLOT_COUNT]) -> Node115RootReport {
+        Node115RootReport {
+            height: 41,
+            source: RootInputSource::CompactExchange,
+            slots,
+        }
+    }
+
+    #[test]
+    fn every_single_missing_slot_prevents_reduction() {
+        for missing_index in 0..ROOT_CAPTURE_SLOT_COUNT {
+            let mut slots = std::array::from_fn(|_| Some(CaptureSlot::Empty));
+            slots[missing_index] = None;
+            let error = report(slots).compute_state_root().unwrap_err();
+            let Node115RootError::MissingSlots(missing) = &error else {
+                panic!("unexpected error: {error:?}");
+            };
+            assert_eq!(missing.len(), 1);
+            assert_eq!(missing[0].index, missing_index);
+            assert_eq!(missing[0].field, FIELDS[missing_index]);
+            assert!(
+                error
+                    .to_string()
+                    .contains(&format!("[{missing_index}] {}", FIELDS[missing_index]))
+            );
+        }
+    }
+
+    #[test]
+    fn explicit_empty_and_omitted_slots_are_not_missing() {
+        let root = report(std::array::from_fn(|index| {
+            Some(if index % 2 == 0 {
+                CaptureSlot::Empty
+            } else {
+                CaptureSlot::Omitted
+            })
+        }));
+        assert_eq!(
+            root.compute_state_root(),
+            compute_reduction_tree_root(&[]).map_err(Node115RootError::Encode)
+        );
+    }
+
+    #[test]
+    fn present_empty_children_keep_their_original_indices() {
+        let mut slots = std::array::from_fn(|_| Some(CaptureSlot::Empty));
+        slots[0] = Some(CaptureSlot::Value(ReductionNode::Nested(vec![])));
+        slots[58] = Some(CaptureSlot::Value(ReductionNode::Leaf(blake3_hash(&[]))));
+        let expected = compute_reduction_tree_root(&[
+            ReductionRow {
+                index: 0,
+                value: ReductionNode::Nested(vec![]),
+            },
+            ReductionRow {
+                index: 58,
+                value: ReductionNode::Leaf(blake3_hash(&[])),
+            },
+        ]);
+        assert_eq!(
+            report(slots).compute_state_root(),
+            expected.map_err(Node115RootError::Encode)
+        );
     }
 }

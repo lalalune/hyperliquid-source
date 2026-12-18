@@ -1,0 +1,35 @@
+Node #115 target SHA-256: a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Base: 06723757c2eb7991553fcf5713a745665f711191
+Environment: Boat sandbox bx_b7jsrxny, Linux x86-64, Rust/Cargo 1.95.0, Python 3.12.3
+No captured execution, public network, signing, keys or paid sync.
+
+$ python3 -B research/work-items/RE-009-node115-checkpoint-to-root-slots/verify.py
+verified 606 original instruction pins
+59 named Exchange slots, with matching compact and expanded checkpoint writers
+slot 0: 16 shared Locus inputs; on-wire aux adds a constant empty array
+negative controls: shifted Bridge offset, blanket layout shift and fabricated aux slot rejected
+
+$ CARGO_BUILD_JOBS=2 CARGO_NET_OFFLINE=true CARGO_TARGET_DIR=$PWD/work/i11359-root-samples/base-target cargo +1.95.0 test --offline --locked --manifest-path src/hl-node/Cargo.toml
+test checkpoint_root::root_completion_tests::present_empty_children_keep_their_original_indices ... ok
+test checkpoint_root::root_completion_tests::every_single_missing_slot_prevents_reduction ... ok
+test checkpoint_root::root_completion_tests::explicit_empty_and_omitted_slots_are_not_missing ... ok
+test killed_writer_always_reopens_and_never_loses_a_height ... ok
+test local_roots_and_restart_never_supply_native_captures ... ok
+test loopback_reconnect_preserves_caught_up_and_newer_state ... ok
+test e2e_loopback_tcp_peer_sync_abci_stream_and_evm_kvs_convergence ... ok
+test checkpoints_without_ledgers_keep_their_root ... ok
+Aggregate: 59 suites passed, 386 tests passed, 0 failed.
+Existing dependency warnings omitted from this selected log; full raw output is retained in ignored work/i11359-root-samples/hl-node-full.log.
+
+$ make verify
+SHA-256 and valid-signature checks passed for the pinned inputs.
+Verified 39 imported files and all pinned source repositories.
+Verified 10,801 evidence-packet manifests and 79,036 entries.
+Exit status: 0.
+
+$ make catalogue && make catalogue-check
+Catalogue and progress tables match pinned inputs.
+Exit status: 0. The new packet increases the generated work-item count to 9,679; no acceptance gate was edited.
+
+$ make test
+The 600-second foreground attempt reached 117/3,266 files with no observed failure before the command window ended. A supported 16-shard attempt was stopped because eight-way static-analysis contention made the full inventory exceed the available verification window. Its retained partial logs also had no FAILED FILE marker. The complete repository-wide Python inventory is NOT claimed as passed. The complete 59-suite hl-node Rust run above is the substantive regression check for this change.

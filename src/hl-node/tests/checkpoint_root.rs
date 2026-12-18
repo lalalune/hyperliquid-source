@@ -1,5 +1,5 @@
 use global_constants::ChainName;
-use hl_node::checkpoint_root::{Node115RootReport, RootInputSource};
+use hl_node::checkpoint_root::{Node115RootError, Node115RootReport, RootInputSource};
 use hl_node::engine::{NodeBlock, NodeEngine};
 use node115_abci::abci_hash::{
     CaptureSlot, ReductionNode, blake3_hash, compact_exchange::FragmentError,
@@ -179,6 +179,14 @@ fn local_roots_and_restart_never_supply_native_captures() {
     assert_eq!(first.height(), 0);
     assert_eq!(first.source(), RootInputSource::LocalEngine);
     assert_eq!(first.missing_slots().count(), 59);
+    let Err(Node115RootError::MissingSlots(missing)) = first.compute_state_root() else {
+        panic!("a local integrity root must not become a #115 root");
+    };
+    assert_eq!(missing.len(), 59);
+    assert_eq!(missing[0].index, 0);
+    assert_eq!(missing[0].field, "locus");
+    assert_eq!(missing[58].index, 58);
+    assert_eq!(missing[58].field, "msc");
     let root = engine
         .apply_block(NodeBlock {
             height: 1,
@@ -192,6 +200,10 @@ fn local_roots_and_restart_never_supply_native_captures() {
     let report = engine.node115_root_report();
     assert_eq!(report.height(), 1);
     assert_eq!(report.missing_slots().count(), 59);
+    assert!(matches!(
+        report.compute_state_root(),
+        Err(Node115RootError::MissingSlots(missing)) if missing.len() == 59
+    ));
     assert!(
         report
             .to_string()
