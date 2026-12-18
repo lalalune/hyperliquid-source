@@ -1,4 +1,4 @@
-# RE-007 #3916: bind five lower-half UserState diagnostic formatters
+# RE-007 #3916: bind seven lower-half UserState diagnostic formatters
 
 Target: Linux x86-64 Node #115, `artifacts/node/115/hl-node`, SHA-256
 `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`.
@@ -8,15 +8,15 @@ Component: risk; assigned slice: starts below `0x3800000`.
 ## Bounded question and result
 
 The existing first-party census entries masked the literal displacement of these
-five 25-byte formatters. Can committed independent Rust reproduce them while
+seven 25-byte formatters. Can committed independent Rust reproduce them while
 checking what each masked field actually selects?
 
 Yes: two clean Rust 1.95.0 offline locked ThinLTO builds produce the same unlinked
 25-byte function. In each target FDE, the sole PC32 relocation selects
 `.rodata` `0x456830`, exactly the compiler's 16-byte `struct UserState` literal.
 All 21 bytes outside the relocation field are equal. No target operand is copied
-into the compiler body. This replaces evidence for **five existing comparisons,
-125 bytes**; it adds no windows or byte coverage and changes no acceptance gate.
+into the compiler body. This replaces evidence for **seven existing comparisons,
+175 bytes**; it adds no windows or byte coverage and changes no acceptance gate.
 
 | Complete target FDE | Pinned visitor vtable | Pinned decoder use site |
 | --- | --- | --- |
@@ -25,6 +25,8 @@ into the compiler body. This replaces evidence for **five existing comparisons,
 | `0x292cd10..0x292cd29` | `0x6424d70` | `0x1e90433` |
 | `0x292d390..0x292d3a9` | `0x6425a90` | `0x1ef8014` |
 | `0x2c7cd20..0x2c7cd39` | `0x6424ef0` | `0x1e9b4a1` |
+| `0x2c7d0d0..0x2c7d0e9` | `0x6426ff0` | `0x1f960c9` |
+| `0x36cd4b0..0x36cd4c9` | `0x6480fc0` | `0x4094a1f` |
 
 `pins.json` records the exact use instruction and its containing FDE. The verifier
 checks each descriptor's `(drop, size, align) = (0, 0, 1)` header and its
@@ -52,8 +54,8 @@ The Rust core formatting machinery is a dependency, not separately credited.
 ## Evidence
 
 - Change types: non-ui.
-- Test results: `offline.log` records two clean locked Rust 1.95.0 builds, two passing Rust tests and 18 rejected corruption controls. The tests exercise exact text, ignored padding/precision and propagation of a writer failure with one write. Those expectations follow the target's unconditional tail-call and register setup; they are not captured-node execution.
-- Proof of change: `records.json` binds all five formerly masked literal operands and pins the target vtables and decoder use sites. `body.bin` contains only the unplaced compiler output. `register.py` updates the existing five IDs and retains their earlier comparisons as `prior_candidate`.
+- Test results: `offline.log` records two clean locked Rust 1.95.0 builds, two passing Rust tests and 22 rejected corruption controls. The tests exercise exact text, ignored padding/precision and propagation of a writer failure with one write. Those expectations follow the target's unconditional tail-call and register setup; they are not captured-node execution.
+- Proof of change: `records.json` binds all seven formerly masked literal operands and pins the target vtables and decoder use sites. `body.bin` contains only the unplaced compiler output. `register.py` updates the existing seven IDs and retains their earlier comparisons as `prior_candidate`.
 - Runtime logs: `offline.log` preserves raw compiler/target bytes, build commands, exact pointers and rejected controls. The captured binary was only read as data.
 
 Replay from the repository root with Python 3.12, pyelftools 0.33, GNU binutils
@@ -71,9 +73,12 @@ The next questions are the remaining lower-half diagnostic formatter bindings
 and the unrecovered risk decoder bodies. Risk identity remains open and
 `total_function_windows` remains null.
 
-Repository verification also passed `make verify`, `make reproduce`,
-`make catalogue-check` and the three byte-registry test files recorded in
-`offline.log`. The initial catalogue attempt rejected a missing registry
-evidence hash; `register.py` now pins both comparison files, and the rerun
-passed. The full 3,403-file `make test` was still running at this commit and
-is not reported as passed.
+Iteration 7 extends the original five-window packet by two existing comparisons
+(50 bytes), based on reference revision `8aa8de52a6`. The new targets have
+additional vtable aliases at `0x644be38` and `0x6467060`, respectively; this
+packet checks the pinned descriptors above, not every alias. The decoder use
+at `0x4094a1f` is outside the assigned half but is only a static caller witness;
+no implementation or window outside the assigned half is changed.
+
+Repository validation results are recorded in `offline.log`. No captured node
+execution, full-component identity or closed denominator is claimed.

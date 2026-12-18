@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""RE-007 #3916: rebuild and bind five lower-half diagnostic formatter FDEs.
+"""RE-007 #3916: rebuild and bind seven lower-half diagnostic formatter FDEs.
 
 The target is read as data only. No target operand is written into source code.
 """
@@ -181,7 +181,7 @@ def main():
         if '--write' in sys.argv:
             (HERE / name).write_bytes(blob)
         require((HERE / name).read_bytes() == blob, 'stale '+name)
-    print('5 existing FDEs; 125 bytes; 105 non-relocation bytes equal; all 5 literal operands bound; 18 rejected controls')
+    print('7 existing FDEs; 175 bytes; 147 non-relocation bytes equal; all 7 literal operands bound; 22 rejected controls')
 
 
 if __name__ == '__main__':

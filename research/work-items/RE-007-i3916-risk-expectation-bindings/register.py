@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Replace five existing comparisons; never add a window or change a gate."""
+"""Replace seven existing comparisons; never add a window or change a gate."""
 import hashlib
 import json
 from pathlib import Path
@@ -35,5 +35,5 @@ index_path = ROOT / 'research/byte-windows.json'
 index = json.loads(index_path.read_text())
 for filename in ('records.json', 'body.bin'):
     index['evidence_sha256'][PREFIX + '/' + filename] = hashlib.sha256((HERE / filename).read_bytes()).hexdigest()
-index_path.write_text(json.dumps(index, indent=2, ensure_ascii=False)+'\n')
-print('Replaced 5 existing comparisons; 0 new windows, 0 changed gates')
+index_path.write_text(json.dumps(index, separators=(',', ':'), ensure_ascii=False)+'\n')
+print('Replaced 7 existing comparisons; 0 new windows, 0 changed gates')

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-//! The diagnostic expectation shared by five Node #115 UserState readers.
+//! The diagnostic expectation shared by seven Node #115 UserState readers.
 //! This recovers only the formatter, not UserState's fields or decoder.
 #![forbid(unsafe_code)]
 use core::fmt;
