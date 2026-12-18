@@ -78,16 +78,18 @@ def encode_block_handle(offset, size):
 
 
 def _encode_handle_pair(handle, name):
-    """Encode one (offset, size) handle pair.
+    """Encode one iterable (offset, size) handle pair.
 
-    The pair must be an exact list/tuple of two: splatting alone
-    would silently accept a bytes handle as its two byte values
-    or a dict as its two keys, and crash TypeError on a
-    non-iterable, none of which is the documented pair shape.
+    Exact unpacking enforces arity without imposing a Python container
+    type on the target's two-qword BlockHandle. This preserves support
+    for bytes, dict keys, named tuples and generators.
     """
-    if type(handle) not in (list, tuple) or len(handle) != 2:
-        raise ValueError("%s must be an exact (offset, size) pair" % name)
-    return encode_block_handle(handle[0], handle[1])
+    try:
+        offset, size = handle
+    except (TypeError, ValueError) as exc:
+        raise ValueError(
+            "%s must be an iterable (offset, size) pair" % name) from exc
+    return encode_block_handle(offset, size)
 
 
 def build_footer(format_version, checksum_type, table_magic,
