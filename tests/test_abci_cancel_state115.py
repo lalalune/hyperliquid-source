@@ -309,3 +309,17 @@ class ScheduledCancelStudy(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+
+class ExactAdjacentEqualTest(unittest.TestCase):
+    def test_adjacent_equal_requires_exact_bytes(self):
+        class FakeBytes(bytes):
+            def __getitem__(self, key):
+                return b'\x00' * 20
+        key = bytes(range(20))
+        other = bytes([255] * 20)
+        for a, b in [(FakeBytes(other), key), (key, FakeBytes(other)),
+                     (bytearray(key), key), (key, bytearray(key))]:
+            with self.assertRaises(ValueError):
+                study.adjacent_equal(a, b)
+        self.assertTrue(study.adjacent_equal(key, key))
+        self.assertFalse(study.adjacent_equal(key, other))
