@@ -70,7 +70,7 @@ masking linked addresses. Another 11.5 MB is not yet assigned to a module or a m
 | [Assets and fixed-point quantities](docs/COMPONENTS.md#assets) | **83%** | 727 of 784 | 763 KB |
 | [Fees and volume](docs/COMPONENTS.md#fees) | **82%** | 381 of 410 | 440 KB |
 | [Storage and snapshots](docs/COMPONENTS.md#storage) | **82%** | 122 of 144 | 111 KB |
-| [Action dispatch and handlers](docs/COMPONENTS.md#action-dispatch) | **81%** | 640 of 700 | 802 KB |
+| [Action dispatch and handlers](docs/COMPONENTS.md#action-dispatch) | **81%** | 644 of 704 | 804 KB |
 | [Vaults and subaccounts](docs/COMPONENTS.md#vaults) | **81%** | 259 of 289 | 373 KB |
 | [HyperEVM execution](docs/COMPONENTS.md#evm) | **80%** | 517 of 575 | 1,115 KB |
 | [Remaining L1 state helpers](docs/COMPONENTS.md#l1-shared) | **80%** | 560 of 604 | 810 KB |
