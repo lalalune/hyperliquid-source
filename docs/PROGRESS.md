@@ -15,7 +15,7 @@ Full-scope acceptance reviewed on **2026-12-17**.
 | [Consensus](COMPONENTS.md#consensus) | 3/4 | 75% | 278,588 | 680 |
 | [Node runtime and gossip](COMPONENTS.md#node-runtime) | 3/4 | 75% | 423,258 | 736 |
 | [Block execution and state](COMPONENTS.md#abci) | 3/4 | 75% | 777,013 | 2,127 |
-| [Action wire and signing](COMPONENTS.md#action-wire) | 3/4 | 75% | 3,822,229 | 3,991 |
+| [Action wire and signing](COMPONENTS.md#action-wire) | 3/4 | 75% | 3,823,517 | 3,992 |
 | [Action dispatch and handlers](COMPONENTS.md#action-dispatch) | 3/4 | 75% | 647,238 | 637 |
 | [Exchange orchestration](COMPONENTS.md#exchange) | 3/4 | 75% | 950,563 | 728 |
 | [Order books and matching](COMPONENTS.md#orderbook) | 3/4 | 75% | 1,256,358 | 1,156 |
@@ -34,7 +34,7 @@ Full-scope acceptance reviewed on **2026-12-17**.
 
 Accepted full-scope gates: **70/92**.
 
-**381 active Rust implementation areas · 380 top-level Cargo manifests · 11556 #115 research work items.**
+**381 active Rust implementation areas · 380 top-level Cargo manifests · 11560 #115 research work items.**
 
 These inventory counts describe available work, not completed components.
 
@@ -48,18 +48,18 @@ These inventory counts describe available work, not completed components.
 | Components fully built | 23/23 | 100.00% |
 | Components with full behavioral validation | 23/23 | 100.00% |
 | Components with full code/data identity | 1/23 | 4.35% |
-| Target .text bytes compared | 66,410,773/83,719,936 | 79.32492% |
-| Target .text bytes raw-equal | 63,659,843/83,719,936 | 76.03905% |
-| Target .text bytes relocation-qualified | 66,320,928/83,719,936 | 79.21760% |
+| Target .text bytes compared | 66,412,996/83,719,936 | 79.32758% |
+| Target .text bytes raw-equal | 63,661,868/83,719,936 | 76.04147% |
+| Target .text bytes relocation-qualified | 66,323,151/83,719,936 | 79.22026% |
 | Non-.text file-backed bytes compared | 5,849,296/22,176,096 | 26.37658% |
 | Non-.text file-backed bytes raw-equal | 5,849,296/22,176,096 | 26.37658% |
-| Whole-ELF bytes compared | 72,260,069/105,896,032 | 68.23681% |
-| Whole-ELF bytes raw-equal | 69,509,139/105,896,032 | 65.63904% |
-| First-party .text bytes compared | 18,545,497/83,719,936 | 22.15183% |
-| Indexed unwind starts with a comparison window at the same address | 124,848/135,313 | 92.26608% |
+| Whole-ELF bytes compared | 72,262,292/105,896,032 | 68.23890% |
+| Whole-ELF bytes raw-equal | 69,511,164/105,896,032 | 65.64095% |
+| First-party .text bytes compared | 18,546,785/83,719,936 | 22.15337% |
+| Indexed unwind starts with a comparison window at the same address | 124,856/135,313 | 92.27199% |
 | Component work areas with registered Rust paths | 23/23 | 100.00% |
 | Active `src/` Rust areas registered in `components.json` | 378/381 | 99.21% |
-| Research work items with top-level `MANIFEST.sha256`/`manifest.sha256` | 11,427/11,556 | 98.88% |
+| Research work items with top-level `MANIFEST.sha256`/`manifest.sha256` | 11,431/11,560 | 98.88% |
 | Tracked research questions with reviewed evidence | 4/5 | 80.00% |
 
 Gate percentages require acceptance of the full component scope.
@@ -81,7 +81,7 @@ reconstruction. Published artifacts and bitcode alone do not prove a source buil
 | --- | --- | ---: | ---: | ---: |
 | node115 | compiler-builtins | 3,003/3,003 (100.00%) | 18/18 (100.00%) | 18/18 (100.00%) |
 | node115 | native-libraries | 7,132,888/7,132,888 (100.00%) | 12,353/12,353 (100.00%) | 12,353/12,353 (100.00%) |
-| node115 | rust-alloc | 6,388,980/6,526,332 (97.90%) | 5,583/10,060 (55.50%) | 10,054/10,060 (99.94%) |
+| node115 | rust-alloc | 6,389,789/6,527,267 (97.89%) | 5,583/10,067 (55.46%) | 10,061/10,067 (99.94%) |
 | node115 | rust-core | 6,907,359/7,102,476 (97.25%) | 9,820/19,587 (50.14%) | 19,575/19,587 (99.94%) |
 | node115 | rust-std | 505,121/525,050 (96.20%) | 610/1,276 (47.81%) | 1,273/1,276 (99.76%) |
 | node115 | socket2 | 454/454 (100.00%) | 2/2 (100.00%) | 2/2 (100.00%) |
@@ -143,11 +143,11 @@ Both complete source and target extents are authenticated. These candidates have
 
 ## Full target coverage
 
-Compared .text: 66,410,773/83,719,936 bytes (79.32492%). Raw-equal positions: 63,659,843/83,719,936 (76.03905%). Whole ELF reproduced: no.
+Compared .text: 66,412,996/83,719,936 bytes (79.32758%). Raw-equal positions: 63,661,868/83,719,936 (76.04147%). Whole ELF reproduced: no.
 
 Compared non-.text file-backed data: 5,849,296/22,176,096 bytes (26.37658%). Raw-equal positions: 5,849,296/22,176,096 (26.37658%).
 
-Of 135,313 node #115 unwind-index entries, 124,848 start at the address of a compared code window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 19 compared code windows that start elsewhere; their 63,607 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
+Of 135,313 node #115 unwind-index entries, 124,856 start at the address of a compared code window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 19 compared code windows that start elsewhere; their 63,607 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
 | Whole ELF bytes | .text bytes | Other executable bytes | Allocated data/metadata bytes | Zero-fill bytes |
 | ---: | ---: | ---: | ---: | ---: |
@@ -102377,6 +102377,7 @@ Of 135,313 node #115 unwind-index entries, 124,848 start at the address of a com
 | [VoteGlobalAction Serialize, rmp-serde Vec](../research/work-items/RE-001-node115-vote-global-rmp-pair/census.json) | `0x28e9920..0x28ebde1` | Rust 1.95.0 ThinLTO action serializer | 7,769/9,409 (82.57%) |
 | [Decoder of OrderAction (<serde::private::de::content::ContentDeserializer<serde_json::error::Error> as serde_core::de::Deserializer>::deserialize_struct::<<deps_content::payloads::OrderAction as serde_core::de::Deserialize>::deserialize::__Visitor>)](../research/work-items/RE-005-action-order-2026bb0/comparison.json) | `0x2026bb0..0x2027bd8` | published-crate rebuild | 3,813/4,136 (92.19%) |
 | [Decoder of OrderAction (<serde::private::de::content::ContentDeserializer<rmp_serde::decode::Error> as serde_core::de::Deserializer>::deserialize_struct::<<deps_content::payloads::OrderAction as serde_core::de::Deserialize>::deserialize::__Visitor>)](../research/work-items/RE-005-action-order-2026bb0/comparison.json) | `0x20c8420..0x20c9906` | published-crate rebuild | 4,995/5,350 (93.36%) |
+| [Action envelope bytes for the optional ABCI observer (0x38d91b0)](../research/work-items/RE-009-node115-abci-action-envelope/census.json) | `0x38d91b0..0x38d96b8` | Independent Rust 1.95.0 envelope with external action payload | 1,216/1,288 (94.41%) |
 | [l1/qtys 256-bit unsigned subtraction with borrow (0x2ccdd80)](../research/work-items/RE-001-node115-first-party-byte-census/census.json) | `0x2ccdd80..0x2ccddb1` | first-party clean-room rebuild | 49/49 (100.00%) |
 | [l1/qtys 256-bit unsigned subtraction with borrow (0x43be060)](../research/work-items/RE-001-node115-first-party-byte-census/census.json) | `0x43be060..0x43be091` | first-party clean-room rebuild | 49/49 (100.00%) |
 | [l1/qtys 256-bit unsigned subtraction with borrow (0x564c830)](../research/work-items/RE-001-node115-first-party-byte-census/census.json) | `0x564c830..0x564c861` | first-party clean-room rebuild | 49/49 (100.00%) |
@@ -119953,6 +119954,13 @@ Of 135,313 node #115 unwind-index entries, 124,848 start at the address of a com
 | [descriptor stream entry cleanup model, original type unknown (second)](../research/work-items/RE-001-i3906-stream-entry-guard/records.json) | `0x474e050..0x474e0ac` | rustc 1.95.0 ThinLTO unplaced compiler section | 76/92 (82.61%) |
 | [descriptor stream entry cleanup model, original type unknown (_ZN5probe5items17h88375b1000fc3617E)](../research/work-items/RE-001-i3906-stream-entry-guard/records.json) | `0x474df40..0x474dfe4` | rustc 1.95.0 ThinLTO unplaced compiler section | 144/164 (87.80%) |
 | [staged exchange entries cleanup model, original type unknown (second)](../research/work-items/RE-010-i3919-staged-entries/records.json) | `0x2307c30..0x2307c92` | rustc 1.95.0 ThinLTO O2 unplaced compiler section | 90/98 (91.84%) |
+| [paired map cleanup model, original type unknown (_ZN4core3ptr92drop_in_place$LT$probe..Outer$LT$$u5b$u32$u3b$$u20$4$u5d$$C$$u5b$u32$u3b$$u20$4$u5d$$GT$$GT$17hcd55238d900111c7E)](../research/work-items/RE-001-i3906-paired-map-cleanup/records.json) | `0x2310210..0x2310285` | rustc 1.95.0 ThinLTO unplaced compiler section | 102/117 (87.18%) |
+| [paired map cleanup model, original type unknown (parent)](../research/work-items/RE-001-i3906-paired-map-cleanup/records.json) | `0x2310290..0x231035c` | rustc 1.95.0 ThinLTO unplaced compiler section | 170/204 (83.33%) |
+| [paired map cleanup model, original type unknown (_ZN4core3ptr92drop_in_place$LT$probe..Outer$LT$$u5b$u32$u3b$$u20$4$u5d$$C$$u5b$u32$u3b$$u20$4$u5d$$GT$$GT$17hcd55238d900111c7E)](../research/work-items/RE-001-i3906-paired-map-cleanup/records.json) | `0x5956270..0x59562e5` | rustc 1.95.0 ThinLTO unplaced compiler section | 104/117 (88.89%) |
+| [paired map cleanup model, original type unknown (parent)](../research/work-items/RE-001-i3906-paired-map-cleanup/records.json) | `0x59562f0..0x59563bc` | rustc 1.95.0 ThinLTO unplaced compiler section | 174/204 (85.29%) |
+| [boxed factory invocation model, original type unknown (second)](../research/work-items/RE-011-i3922-box-factories/records.json) | `0x2cfe450..0x2cfe4bf` | rustc 1.95.0 ThinLTO unplaced compiler section | 99/111 (89.19%) |
+| [boxed factory invocation model, original type unknown (other)](../research/work-items/RE-011-i3922-box-factories/records.json) | `0x2cfe4c0..0x2cfe526` | rustc 1.95.0 ThinLTO unplaced compiler section | 90/102 (88.24%) |
+| [lu state cleanup model, original type unknown (second)](../research/work-items/RE-001-i3906-lu-state-drop/records.json) | `0x1588cf0..0x1588d40` | rustc 1.95.0 ThinLTO unplaced compiler section | 70/80 (87.50%) |
 | [l1/utils rmp_blake3 (l1/src/utils.rs:28:43)](../research/work-items/RE-010-node115-l1-shared-hash-byte-matches/records.json) | `0x38d2920..0x38d2af8` | first-party clean-room rebuild | 410/472 (86.86%) |
 | [l1/utils rmp_blake3 (l1/src/utils.rs:28:43)](../research/work-items/RE-010-i3914-l1-shared-relocations-wave1/comparison.json) | `0x38d2b00..0x38d2cd8` | first-party clean-room rebuild | 461/472 (97.67%) |
 | [l1/utils rmp_keccak256 (l1/src/utils.rs:19:42)](../research/work-items/RE-010-node115-l1-shared-hash-byte-matches/records.json) | `0x38d2ce0..0x38d2ee5` | first-party clean-room rebuild | 463/517 (89.56%) |
