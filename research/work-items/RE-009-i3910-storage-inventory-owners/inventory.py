@@ -4,7 +4,8 @@ Static analysis only: nothing is executed. Inputs, all repository files:
 
   RE-001 owners.tsv.gz         owner, class and rule for every #115 FDE function (Git LFS)
   RE-009 inventory.tsv         the 176 functions of the earlier mapped inventory
-  registry.tsv (this packet)   the registry windows at those addresses, pinned when written
+  registry.tsv (this packet)   the registry windows at those addresses (research/byte-windows.json
+                               and its shards), pinned when written
 
 Candidates are the inventory rows plus every function that RE-001 or the
 pinned registry gives to storage. Each candidate gets one decision:
@@ -57,7 +58,7 @@ def old_inventory():
 
 def live_registry():
     out = {}
-    for path in sorted(SHARDS.glob('*.json')):
+    for path in [ROOT / 'research/byte-windows.json'] + sorted(SHARDS.glob('*.json')):
         data = json.loads(path.read_text())
         for w in (data['windows'] if isinstance(data, dict) else data):
             if w.get('target') == 'node115':
