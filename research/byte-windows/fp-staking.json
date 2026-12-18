@@ -26090,6 +26090,33 @@
       "source_kind": "first-party clean-room Rust rebuild",
       "boundary_basis": "Full #115 FDE and rustc 1.95.0 read_seq section with ten ELF RELA placements",
       "evidence": "research/work-items/RE-008-staking-cstaking-bin-48099b0/census.json"
+    },
+    {
+      "id": "node115-staking-vote-bin-4802370",
+      "component": "staking",
+      "target": "node115",
+      "label": "Vote MessagePack byte-sequence visitor (0x4802370)",
+      "start": 75506544,
+      "end": 75507026,
+      "target_body_sha256": "f43db00014df38a17d3d1d89ac43b128bc24ca66f4e63ced6eb1f4f67f725480",
+      "evidence": "research/work-items/RE-008-staking-vote-bin-4802370/census.json",
+      "source": {
+        "path": "research/work-items/RE-008-staking-vote-bin-4802370/bodies.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "length": 482,
+        "body_sha256": "73356538617cc9177f52360ce48d1dcccecffcd4dda9a0c61a85b864a7d026ad"
+      },
+      "source_kind": "first-party clean-room Rust rebuild",
+      "boundary_basis": "Full #115 FDE and ThinLTO STT_FUNC, Vote caller, three Expected vtables and CFI",
+      "relocations": {
+        "path": "research/work-items/RE-008-staking-vote-bin-4802370/census.json",
+        "pointer": [
+          "records",
+          0,
+          "relocations"
+        ]
+      }
     }
   ]
 }
