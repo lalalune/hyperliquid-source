@@ -214,6 +214,37 @@ def test_wide_view_cursor_and_unconsumed_bytes():
     assert keyed_group_sum(overflow, None, None) == (False, None)
 
 
+
+def test_group_and_element_shapes_refused():
+    # A two-byte bytes element would unpack to key_byte=1, value=5
+    # and sum 5 for key "1"; a two-key dict unpacks to its keys.
+    for bad_element in (b"\x01\x05", {1: 0, 5: 0}, [1, 5], (1,)):
+        try:
+            keyed_group_sum(b"1", 1, [[bad_element]])
+        except ValueError:
+            pass
+        else:
+            raise AssertionError(
+                "expected ValueError for element %r" % (bad_element,))
+    for bad_groups in ({0: [(1, 5)]}, "x", b"x"):
+        try:
+            keyed_group_sum(b"1", 1, bad_groups)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError(
+                "expected ValueError for groups %r" % (bad_groups,))
+    try:
+        keyed_group_sum(b"1", 1, [{(1, 5): 0}])
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("expected ValueError for dict group")
+    # Exact shapes still sum; groups past count stay unread.
+    assert keyed_group_sum(b"1", 1, [[(1, 5)], [b"\x01\x09"]]) == (True, 5)
+    # Parse failure still returns before any groups shape check.
+    assert keyed_group_sum(b"x", 1, "not-groups") == (False, None)
+
 if __name__ == "__main__":
     tests = [v for k, v in sorted(globals().items())
              if k.startswith("test_")]

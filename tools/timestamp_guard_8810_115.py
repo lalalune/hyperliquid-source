@@ -103,6 +103,15 @@ class Status:
 def build_status(view1, view2):
     """The 0x61cf670 builder: code 4, subcode 0, message is view1,
     plus ': ' and view2 only when view2 is non-empty."""
+    # Both views are {ptr, len} text: exact strings only. A None
+    # first view otherwise builds an InvalidArgument status whose
+    # message is None (the OK status's no-message spelling), a
+    # falsy non-string second view (0, False, []) is silently
+    # treated as the empty view, and a truthy bytes/int second
+    # view crashes the join with TypeError.
+    for label, view in (("view1", view1), ("view2", view2)):
+        if type(view) is not str:
+            raise ValueError("%s must be an exact string view" % label)
     if view2:
         msg = view1 + ": " + view2
     else:
@@ -125,9 +134,20 @@ def timestamp_guard(factory, obj, describe, name, events):
     Returns the Status; the event list is what distinguishes
     the paths.
     """
+    # describe is always called and events always appended, so
+    # refuse a non-callable describe / non-list events before the
+    # resolve path's observable slot call and event appends. The
+    # name slot is only consulted on the non-null gate arm, so it
+    # is checked there, not here.
+    if not callable(describe):
+        raise ValueError("describe is not callable")
+    if type(events) is not list:
+        raise ValueError("events must be an exact list")
     if _is_null_pointer(obj, "obj"):
         if _is_null_pointer(factory, "factory"):
             raise ValueError("null object and null factory")
+        if type(factory) is not dict:
+            raise ValueError("factory must be an exact dict")
         slot = factory["slot_0x3e8"]
         if isinstance(slot, bool):
             raise ValueError("slot_0x3e8 must not be a bool")
@@ -136,21 +156,36 @@ def timestamp_guard(factory, obj, describe, name, events):
                                  == DEFAULT_GETTER):
             obj = factory["field_0x740"]
             events.append("resolve: default getter *(factory+0x740)")
-        else:
+        elif callable(slot):
             obj = slot(factory)
             events.append("resolve: vtable slot 0x3e8 called")
+        else:
+            # A non-default slot that is not callable (a stray
+            # address int, a string) is not a vtable entry the
+            # model can call; refuse instead of TypeError.
+            raise ValueError("slot_0x3e8 is neither the default "
+                             "getter nor callable")
         if _is_null_pointer(obj, "resolved obj"):
             raise ValueError("resolve returned null object")
     target = describe(obj)
     events.append("describe called (vtable slot 0x28)")
     if _is_null_pointer(target, "describe result"):
         raise ValueError("describe returned null")
+    if type(target) is not dict or "field_0x28" not in target:
+        raise ValueError("describe result must be a dict with field_0x28")
     if _is_null_pointer(target["field_0x28"], "field_0x28"):
         events.append("gate: +0x28 null, OK status")
         return Status(CODE_OK, SUBCODE, None)
+    if not callable(name):
+        raise ValueError("name is not callable")
     events.append("gate: +0x28 non-null, building message")
     family = name(obj)
     events.append("name called (vtable slot 0x10)")
+    # The name slot returns a {ptr, len} text view: a bytes/int
+    # return otherwise crashes the message join with TypeError
+    # after the name event, instead of refusing cleanly.
+    if type(family) is not str:
+        raise ValueError("name must return an exact string view")
     message = PREFIX + family + SUFFIX
     events.append("message assembled")
     return build_status(message, "")

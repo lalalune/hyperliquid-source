@@ -271,5 +271,19 @@ class Sub256BorrowTests(unittest.TestCase):
                 self.verifier.verify_manifest(root)
 
 
+class Sub256ModelBitsTests(unittest.TestCase):
+    def test_model_refuses_inexact_or_out_of_contract_bits(self):
+        for bits in (True, False, 256.0, '256', None, 0, -1, 257, 512):
+            with self.subTest(bits=repr(bits)), self.assertRaisesRegex(ValueError, 'unsigned domain'):
+                subject.model(1, 0, bits)
+
+    def test_model_keeps_genuine_widths_and_default(self):
+        self.assertEqual(subject.model(5, 3, 256), (2, 0))
+        self.assertEqual(subject.model(0, 1, 256), ((1 << 256) - 1, 1))
+        self.assertEqual(subject.model(255, 1, 8), (254, 0))
+        self.assertEqual(subject.model(0, 1, 1), (1, 1))
+        self.assertEqual(subject.model(1 << 64, 1), ((1 << 64) - 1, 0))
+
+
 if __name__ == '__main__':
     unittest.main()

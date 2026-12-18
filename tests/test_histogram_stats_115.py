@@ -292,6 +292,29 @@ def main():
     else:
         check("bool dest bucket merge refused", False, True)
 
+    # A truncated bucket list is not the fixed 109-qword array:
+    # add/percentile/render refuse, and a merge against one
+    # refuses before min/max/count/sum move (it used to raise
+    # IndexError after they had).
+    trunc = Histogram(); trunc.add(10); trunc.buckets = trunc.buckets[:4]
+    for fn in (lambda: trunc.add(20), lambda: trunc.percentile(50),
+               lambda: trunc.render()):
+        try:
+            fn()
+        except ValueError:
+            check("truncated buckets refused", True, True)
+        else:
+            check("truncated buckets refused", False, True)
+    dest = Histogram(); dest.add(10)
+    try:
+        dest.merge(trunc)
+    except ValueError:
+        check("truncated merge refused unmutated",
+              (dest.count, dest.min_value(), dest.max_value()),
+              (1, 10, 10))
+    else:
+        check("truncated merge refused unmutated", False, True)
+
     print("%d checks, %d failed" % (CHECKS, len(FAILURES)))
     for failure in FAILURES:
         print("FAIL: " + failure)
