@@ -1,0 +1,68 @@
+Linux AMD64 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+parent 0x1e8c2c0 0x1e8ebcd 0x10c2e7c [('0x1e8c83a', 'e8c10bfbff'), ('0x1e8ca35', 'e8c609fbff')]
+PLT ff2522d70f00 0x64ee178 6 _Unwind_Resume
+control 0x1e30740 out/f053471e7c58597-ode_bin-4f307fbe071053cb.alt_trading_json_decode-01d6c4a90e68b841.alt_trading_json_decode.2bc660b58b1cdbcc-cgu.0.rcgu.o.rcgu.o 121 792
+F 0x1e3d400 0x1e3d6fd 0x10c15d8 equal 2db9c8e6b32c329895994d5b2e9574d6b5e04a8cae6d140a8c46fc2350cd0e8d 45cf332646974057c73831d33b7b4cff82b5078ca6ded1ffaa5b42ffe8118544 660 27 120,197,231,412,502,518,544,555,574,587,613,619,626,632,639,645,654,663,669,690,698,711,726,734,747,755,761
+window 0x1e3d400 out/f053471e7c58597-ode_bin-4f307fbe071053cb.alt_trading_json_decode-01d6c4a90e68b841.alt_trading_json_decode.2bc660b58b1cdbcc-cgu.0.rcgu.o.rcgu.o 124 .text._ZN98_$LT$$RF$mut$u20$serde_json..de..Deserializer$LT$R$GT$$u20$as$u20$serde_core..de..Deserializer$GT$15deserialize_seq17hd5ec3759c0d8813aE
+edge 0x1e3d400 120 4 0x1d75420 0x1d75420 _ZN10serde_json2de21Deserializer$LT$R$GT$10peek_error17h7ba0053ce35f7003E.llvm.4547089689870818339
+edge 0x1e3d400 197 4 0x2b62150 0x2b62150 _ZN176_$LT$$LT$alt_trading_json_decode..SeqMap$LT$K$C$V$C$S$GT$$u20$as$u20$serde_core..de..Deserialize$GT$..deserialize..Pairs$LT$K$C$V$C$S$GT$$u20$as$u20$serde_core..de..Visitor$GT$9visit_seq17h63a235d68124c4b3E
+edge 0x1e3d400 231 4 0x1d77cf0 0x1d77cf0 _ZN10serde_json2de21Deserializer$LT$R$GT$7end_seq17ha6204c80742210dbE
+F 0x1d77cf0 0x1d77df0 0xce9400 equal dc9ca4613d2e835cd971f3dd899dc9af368847ed83c231bfc1bda2c33b8adba7 1729e871268532b845cd0f6ff6b6ec03787aed90d5b7173d6a1d197cb7dc8e69 236 5 90,213,234,246,252
+edge 0x1e3d400 412 4 0x1daeb80 0x1daeb80 _ZN4core3ptr49drop_in_place$LT$serde_json..error..ErrorCode$GT$17h99a3585bad78a56fE.llvm.4547089689870818339
+F 0x1daeb80 0x1daec72 0x10b83b4 equal 558687c6fc7ad154878c369403aa44881c1505b7ac1465504ee5d12e2c2b4acb d30658ea1041753742b5ebf322eb91f121e4bf8cbdbdde437f2e6e9614967bf8 222 5 113,155,214,230,238
+edge 0x1e3d400 502 9 0x64df4a0 0x635de30 _rjem_sdallocx
+edge 0x1e3d400 518 4 0x23248a0 0x23248a0 _ZN70_$LT$alloc..vec..Vec$LT$T$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17h961348d1b38e86abE
+F 0x23248a0 0x2324943 0xd000b4 equal 9c714f4e0ab75b83d4393101a488c57a32b4e644930a51879d12d62cb21415d8 0bf345205651712318e6894176f715bcb9355c7e4d3da9e0e0e84734f1203308 159 1 32
+edge 0x1e3d400 544 9 0x64df4a0 0x635de30 _rjem_sdallocx
+edge 0x1e3d400 555 4 0x2cf8390 0x2cf8390 _ZN10serde_json5error5Error12fix_position17h7a0f6eaa35dcbd56E
+F 0x2cf8390 0x2cf83e5 0x1199164 equal 51c959d9d08c3d36b63d7a5f14e05dd8092bbb5b9dbf2e9e06e9c74d35a71307 e1a2bb0a49c09487adf8c2464299b594517d5263c3d099aab5b5c6a52c9b5c0d 69 4 21,40,73,81
+edge 0x1e3d400 574 2 0x6423aa0 0x6423aa0 rel.ro..Lanon.e0fd2e27943917067fc60ef2f96337eb.41
+D 0x6423aa0 0000000000000000000000000000000001000000000000000000000000000000 24 0x2a8dff0 0
+F 0x2a8dff0 0x2a8e009 0xd7b948 equal d97bc6aeb5f32fb74f1bd38e9bc01d878ebc13e390cc17fbcb20f602d1b3aaf7 ae5e8a4ea604639e6a426a1a4bf890d234eb5f4edcbe64e6ad008b637d5c9f53 21 1 14
+edge 0x1e3d400 587 4 0x1d76fd0 0x1d76fd0 _ZN10serde_json2de21Deserializer$LT$R$GT$17peek_invalid_type17h81fc9111185cf1f1E.llvm.4547089689870818339
+F 0x1d76fd0 0x1d772d7 0xce923c equal f8d9b19427c7aa81ef7d267c63fefa49bb6a27c6680dbfa08b8b399fa452f4c8 c4da6f67fde83c15fbdbe86016a7c64876e23f01795594aea8419db3d152ce60 742 9 58,274,540,561,606,668,710,743,754
+edge 0x1e3d400 613 2 0x64229e8 0x64229e8 anon.e0fd2e27943917067fc60ef2f96337eb.36.llvm.4547089689870818339
+D 0x64229e8 00000000000000003c000000000000003a02000009000000 0 0x4365e0 24
+edge 0x1e3d400 619 9 0x64df520 0x1681da0 _RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow
+F 0x1681da0 0x1681db9 0xcc3294 equal a57c2b7fd46fd0a8d7e41828c0bf199ca244b1c9b173adc45dabea3e8308be9d e1cd56206ba06a2e8b10aee1d66a6e7e8b17d1ab1226d2710a72e512ba163b54 17 2 10,21
+edge 0x1e3d400 626 2 0x6422b68 0x6422b68 rel.ro..Lanon.e0fd2e27943917067fc60ef2f96337eb.37
+D 0x6422b68 00000000000000003a00000000000000d606000011000000 0 0x443bc0 24
+edge 0x1e3d400 632 9 0x64df848 0x1681e40 _RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_sub_overflow
+F 0x1681e40 0x1681e59 0xcc3320 equal 856fab1c5b97132851478629e1af087b6a15100e64b7ec7b9994bad0ff1953a3 8a6730057246ec48aa51aeb1316e0a664563932d075052e6cb78492da793fa0b 17 2 10,21
+edge 0x1e3d400 639 2 0x6422b68 0x6422b68 rel.ro..Lanon.e0fd2e27943917067fc60ef2f96337eb.37
+edge 0x1e3d400 645 9 0x64df520 0x1681da0 _RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow
+edge 0x1e3d400 654 2 0x64459b0 0x64459b0 anon.7df99bfecf0a774cb151d73495d6c0eb.6.llvm.134179031441004677
+D 0x64459b0 00000000000000004500000000000000b909000009000000 0 0x43b901 24
+edge 0x1e3d400 663 2 0x6445938 0x6445938 anon.7df99bfecf0a774cb151d73495d6c0eb.4.llvm.134179031441004677
+D 0x6445938 00000000000000004500000000000000a90000002b000000 0 0x43b901 24
+edge 0x1e3d400 669 9 0x64df520 0x1681da0 _RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow
+edge 0x1e3d400 690 9 0x64df4a0 0x635de30 _rjem_sdallocx
+edge 0x1e3d400 698 4 0x63f0a50 0x63f0a50 _Unwind_Resume
+edge 0x1e3d400 711 4 0x1da8670 0x1da8670 _ZN4core3ptr200drop_in_place$LT$core..result..Result$LT$alt_trading_json_decode..SeqMap$LT$alt_trading_json_decode..SettledOutcome$C$alt_trading_json_decode..SettledOutcomeSpec$GT$$C$serde_json..error..Error$GT$$GT$17h84a3bfe233b1f39eE
+F 0x1da8670 0x1da875c 0x10b6b68 equal 1dd05bbd0832beac94820cafec18194a3d50ca30ae202392bfca401565cd6c87 113e25bcf50034e91bed6e46a3ce36a0b2c277f5053b8e87fab70bbf128f194f 195 11 37,114,122,154,169,178,184,205,213,224,232
+edge 0x1e3d400 726 4 0x1da6080 0x1da6080 _ZN4core3ptr153drop_in_place$LT$alloc..vec..Vec$LT$indexmap..Bucket$LT$alt_trading_json_decode..SettledOutcome$C$alt_trading_json_decode..SettledOutcomeSpec$GT$$GT$$GT$17hf4f1fe5e24d5d25fE.llvm.4547089689870818339
+F 0x1da6080 0x1da60a8 0xcea1c8 equal 74ee99365c703fec366607d09457d11432e6ecbc35f1dc280bbd88f67b48e568 a575c2dc9a44761b8b0cf339b85d528c11209f342c0a55df2b09af1101856110 33 2 5,34
+edge 0x1e3d400 734 4 0x63f0a50 0x63f0a50 _Unwind_Resume
+edge 0x1e3d400 747 4 0x1da8670 0x1da8670 _ZN4core3ptr200drop_in_place$LT$core..result..Result$LT$alt_trading_json_decode..SeqMap$LT$alt_trading_json_decode..SettledOutcome$C$alt_trading_json_decode..SettledOutcomeSpec$GT$$C$serde_json..error..Error$GT$$GT$17h84a3bfe233b1f39eE
+edge 0x1e3d400 755 4 0x63f0a50 0x63f0a50 _Unwind_Resume
+edge 0x1e3d400 761 9 0x64df4c0 0x1680cab _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup
+F 0x1680cab 0x1680cbf 0xcc305c equal 08a61ee8064a34243161d9156cdcdf4e12892bc0e9f19419e2c1ec5bdfc519dc 7604c0d4f26a7d70e59c5dcb8a39928bfd7207a5d4439d91d8fb1e50be9846e7 12 2 7,16
+window 0x1da8670 out/f053471e7c58597-ode_bin-4f307fbe071053cb.alt_trading_json_decode-01d6c4a90e68b841.alt_trading_json_decode.2bc660b58b1cdbcc-cgu.0.rcgu.o.rcgu.o 86 .text._ZN4core3ptr200drop_in_place$LT$core..result..Result$LT$alt_trading_json_decode..SeqMap$LT$alt_trading_json_decode..SettledOutcome$C$alt_trading_json_decode..SettledOutcomeSpec$GT$$C$serde_json..error..Error$GT$$GT$17h84a3bfe233b1f39eE
+edge 0x1da8670 37 4 0x1daeb80 0x1daeb80 _ZN4core3ptr49drop_in_place$LT$serde_json..error..ErrorCode$GT$17h99a3585bad78a56fE.llvm.4547089689870818339
+edge 0x1da8670 114 9 0x64df4a0 0x635de30 _rjem_sdallocx
+edge 0x1da8670 122 4 0x23248a0 0x23248a0 _ZN70_$LT$alloc..vec..Vec$LT$T$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17h961348d1b38e86abE
+edge 0x1da8670 154 9 0x64df4a0 0x635de30 _rjem_sdallocx
+edge 0x1da8670 169 2 0x64459b0 0x64459b0 anon.7df99bfecf0a774cb151d73495d6c0eb.6.llvm.134179031441004677
+edge 0x1da8670 178 2 0x6445938 0x6445938 anon.7df99bfecf0a774cb151d73495d6c0eb.4.llvm.134179031441004677
+edge 0x1da8670 184 9 0x64df520 0x1681da0 _RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow
+edge 0x1da8670 205 9 0x64df4a0 0x635de30 _rjem_sdallocx
+edge 0x1da8670 213 4 0x63f0a50 0x63f0a50 _Unwind_Resume
+edge 0x1da8670 224 4 0x1da6080 0x1da6080 _ZN4core3ptr153drop_in_place$LT$alloc..vec..Vec$LT$indexmap..Bucket$LT$alt_trading_json_decode..SettledOutcome$C$alt_trading_json_decode..SettledOutcomeSpec$GT$$GT$$GT$17hf4f1fe5e24d5d25fE.llvm.4547089689870818339
+edge 0x1da8670 232 4 0x63f0a50 0x63f0a50 _Unwind_Resume
+location 0x64229e8 /home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/read.rs 570 9
+location 0x6422b68 /home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/de.rs 1750 17
+location 0x6445938 /home/ubuntu/hl/code_Mainnet/z_vendor/hashbrown-0.15.2/src/raw/mod.rs 169 43
+location 0x64459b0 /home/ubuntu/hl/code_Mainnet/z_vendor/hashbrown-0.15.2/src/raw/mod.rs 2489 9
+mismatches [('0x1d75420', 102, 207), ('0x2b62150', 901, 1128)]
+data {'bytes': 128, 'raw_equal_bytes': 128, 'relocation_bytes': 40, 'non_relocation_bytes': 88, 'equal_non_relocation_bytes': 88, 'windows': 5, 'raw_equal_windows': 5, 'relocation_qualified_windows': 5}
+windows 1001 855 38
