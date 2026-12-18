@@ -347,5 +347,17 @@ class CompactRootEvidenceTests(unittest.TestCase):
             subject.parse_lsda(data, secs, fde)
 
 
+class ExactMapCopyTest(unittest.TestCase):
+    def test_map_copy_requires_exact_int_geometry(self):
+        class FakeInt(int):
+            def __radd__(self, other):
+                return 999999
+        for args in [(248.0, 0x80, 0, 0xb8, 8), (0xf8, True, 0, 0xb8, 8),
+                     (FakeInt(0xf8), 0x80, 0, 0xb8, 8), (0xf8, 0x80, 0, 0xb8, 8.0)]:
+            with self.assertRaises(ValueError):
+                subject.map_copy(*args)
+        self.assertEqual(subject.map_copy(0xf8, 0x80, 0, 0xb8, 8), 0x78)
+
+
 if __name__ == '__main__':
     unittest.main()

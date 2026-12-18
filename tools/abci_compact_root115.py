@@ -377,6 +377,8 @@ def callsite_witness(rows, site, length):
 
 
 def map_copy(position, source, destination, size, width):
+    if any(type(v) is not int for v in (position, source, destination, size, width)):
+        raise ValueError('copy geometry must be exact int')
     if min(position, source, destination) < 0 or size < 0 or width <= 0 or position < source or position + width > source + size:
         raise ValueError('tracked bytes outside copy')
     return destination + position - source
