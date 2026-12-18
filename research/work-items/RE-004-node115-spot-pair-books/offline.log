@@ -1,0 +1,26 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+2ba87bf31a6b14071701562608300f0471912afc51f9748b80fee90f43b63182  research/work-items/RE-004-node115-pair-indices/harness/Cargo.toml
+ba3ea9ab374457843b42e4e44ef39ee4d5ee95bea6266977c486235113c45aa0  research/work-items/RE-004-node115-pair-indices/harness/Cargo.lock
+6e91226723e681b50f22974c042a1374a9067c6844e38b1e600cc188e0902d2c  research/work-items/RE-004-node115-pair-indices/harness/bin/Cargo.toml
+fb40f1e34e05e65d7673b217e9c3430791d449a4ac9eadb89201624ea2bdfda5  research/work-items/RE-004-node115-spot-pair-books/books.rs
+RE-004 #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 two builds agree 44a5860059d5e40e4eddacc1acbcd88dc298a81e57b5da904519c149878f0054
+0x234c8e0 470 / 506 raw equal, 9 placements, CFI and LSDA match, non-relocation differences []
+0x231e050 130 / 142 raw equal, 3 placements, CFI and LSDA match, non-relocation differences []
+0x231dc90 217 / 233 raw equal, 4 placements, CFI and LSDA match, non-relocation differences []
+Collector matches ['0x234c8e0']
+Rejected third word in place of second (offsets [115, 268] ), shifted bodies, bit flips and redirected references
+
+running 3 tests
+test tests::both_tokens_duplicates_and_order ... ok
+test tests::bounds_before_and_after_first_hit ... ok
+test tests::empty_missed_and_growing ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+Spot pair book checks passed
