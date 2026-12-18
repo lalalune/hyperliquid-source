@@ -292,5 +292,20 @@ class EntryCheckpointEvidence(unittest.TestCase):
                 packet.check_historical(path)
 
 
+class ExactBucketFormulaTest(unittest.TestCase):
+    def test_bucket_formula_requires_exact_int(self):
+        class FakeMultiplier(int):
+            def __rmul__(self, other):
+                return 1 << 200
+        with self.assertRaises(ValueError):
+            packet.bucket_formula(True, 1 << 64, 0, 10000)
+        with self.assertRaises(ValueError):
+            packet.bucket_formula(20001, 1 << 64, 0, 10000.0)
+        with self.assertRaises(ValueError):
+            packet.bucket_formula(20001, FakeMultiplier(1), 0, 10000)
+        self.assertEqual(packet.bucket_formula(20001, 1 << 64, 0, 10000), 200000000)
+        self.assertEqual(packet.bucket_formula(0, 1 << 64, 0, 10000), 0)
+
+
 if __name__ == '__main__':
     unittest.main()
