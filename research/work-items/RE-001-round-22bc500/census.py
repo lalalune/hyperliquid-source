@@ -9,7 +9,7 @@ ROOT = Path.cwd()
 sys.path.insert(0, str(ROOT / 'research/work-items/RE-001-agent-edges-3900d60'))
 from edges import IMPORTS, SLOTS, compare, data, digest, m, require, trees
 
-WINDOW_PREFIX = "node115-i3914-round-set-"
+WINDOW_PREFIX = "node115-i3914-round-set-22bc500"
 START = 0x22bc500
 MATCH = {
     START: (1177, '9from_iter17'), 0x1cdcdb0: (2121, '9bulk_push17'),
@@ -174,7 +174,7 @@ def build_delta(records, bodies_sha, census_sha):
     base = HERE.relative_to(ROOT).as_posix()
     binary, evidence = base + '/bodies.bin', base + '/census.json'
     window = dict(
-        id=WINDOW_PREFIX + '22bc500', component='l1-shared', dependency='rust-alloc', target='node115',
+        id=WINDOW_PREFIX, component='l1-shared', dependency='rust-alloc', target='node115',
         label='BTreeSet from inline collection of selected vote addresses (0x22bc500)',
         start=START, end=START+1177, target_body_sha256=r['target_hash'],
         source=dict(path=binary, encoding='binary', offset=0, length=1177, body_sha256=bodies_sha),
