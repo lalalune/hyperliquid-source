@@ -1,0 +1,121 @@
+Linux x86-64 #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 pyelftools 0.33 capstone 5.0.7
+rustc 1.95.0 (59807616e 2026-04-14)
+Cargo.toml d854384c8097ddde4342d3dc119b3e038d59b2b9c903a1eeead500dbbc6a07cd
+Cargo.lock b20b16861e29207f4bbed74a8ae1b81ae3ca8bf3ee74a88bad0720f63bb1cb7e
+l/src/book.rs ce87941841d375e7547acd82b9b7d8d0d7b84fb2f712e633663979ca4e1012f1
+16 paired post-ThinLTO CGUs equal
+caller 0x30cd250 0x30cdd11 visitor 0x2faef70 0x2faf524 _RINvXs0_NvXNvNtCsdwE6Y5LuoCA_16alt_state_decode4booksd_1__INtBb_5LevelpENtNtCslgJhrPRNejR_10serde_core2de11Deserialize11deserializeINtB6_9___VisitorNtBb_10PerpMarketENtB1a_7Visitor9visit_seqINtNtB1a_5value15SeqDeserializerINtNtNtNtCsgEmfK2I1SDS_4core4iter8adapters6copied6CopiedINtNtNtB3H_5slice4iter4IterhEENtNtCs77gU5WTIHTi_9rmp_serde6decode5ErrorEEBd_
+CIE 0x103d604 1c00000000000000017a504c5200017810079b11244b051b1b0c070890010000 FDE 0x11c36dc 50000000dc6018008cb8de01b4050000041b170dff410e10420e18420e20420e28420e30410e38470e900283078c068d058e048f03860203f7040e38410e30420e28420e20420e18420e10410e08410e90020000 padding delta 0 LSDA 0x294e08 ff9b350130e6010afb0a00f0019805000088078b02800b009309ca010000dd0a0d800b00ec0a0dfb0a009c0b0aae0b01a60b0e00007f000000000000
+bind deque_entry 0x380c300 _RINvYINtNvXs1p_NtNtCslgJhrPRNejR_10serde_core2de5implsINtNtNtCslNYArtu3iFV_5alloc11collections9vec_deque8VecDequepENtBf_11Deserialize11deserialize10SeqVisitorNtNtCsdwE6Y5LuoCA_16alt_state_decode4book18PriorityDequeEntryENtBf_7Visitor8visit_u8NtNtCs77gU5WTIHTi_9rmp_serde6decode5ErrorEB2A_
+helper deque_entry 0x380c300 125 594ce0a430c22af33437749da967a325398bc8c7a067b7008fdfe69c68a9b54f 0ee826036299913449995c6b9dafd57e7e0ab2376a5ff1a62d93aa8336f669ca diff [39, 40, 41, 42, 61, 62, 63, 64, 83, 84, 85, 95, 96, 97, 98, 105, 106, 107, 108] relocations [39, 61, 83, 95, 105]
+RELA 0xec 4 -4 0x380c300
+bind option_key 0x3805900 _RINvYINtNtNtCslgJhrPRNejR_10serde_core2de5impls13OptionVisitorNtNtCsdwE6Y5LuoCA_16alt_state_decode4book12BookOrderKeyENtB8_7Visitor8visit_u8NtNtCs77gU5WTIHTi_9rmp_serde6decode5ErrorEB12_
+helper option_key 0x3805900 114 005d93e8e0a7c7f4bb0c83eefa7cd6a32ddd9758d0e849aba53dd5f0a3924f13 f37ccda95cce186837206eefefb5bbcc5c489b21667e6baae021a0212a9fcbd4 diff [35, 36, 37, 38, 57, 58, 59, 60, 79, 80, 81, 91, 92, 93, 94, 101, 102, 103, 104] relocations [35, 57, 79, 91, 101]
+RELA 0x1cd 4 -4 0x3805900
+RELA 0x218 4 -4 0x3805900
+bind priority_map 0x3601120 _RINvYINtNvXs8_CsdwE6Y5LuoCA_16alt_state_decodeINtBc_5L1MapppENtNtCslgJhrPRNejR_10serde_core2de11Deserialize11deserialize4RowsNtNtBc_4book11PriorityKeyNtB21_12BookOrderKeyENtBZ_7Visitor8visit_u8NtNtCs77gU5WTIHTi_9rmp_serde6decode5ErrorEBc_
+helper priority_map 0x3601120 125 594ce0a430c22af33437749da967a325398bc8c7a067b7008fdfe69c68a9b54f 98140d24d25e4f4887b13a1aa7b20786932bfd11c67af17096899e17db82ffd7 diff [39, 40, 41, 42, 61, 62, 63, 64, 83, 84, 85, 95, 96, 97, 98, 105, 106, 107, 108] relocations [39, 61, 83, 95, 105]
+RELA 0x28e 4 -4 0x3601120
+RELA 0x38e 4 -4 0x3805900
+bind summary 0x43fa040 _RINvXNvNtCsdwE6Y5LuoCA_16alt_state_decode4books9_1__INtB5_12LevelSummaryNtB5_10PerpMarketENtNtCslgJhrPRNejR_10serde_core2de11Deserialize11deserializeINtNtB1s_5value14U8DeserializerNtNtCs77gU5WTIHTi_9rmp_serde6decode5ErrorEEB7_
+helper summary 0x43fa040 114 005d93e8e0a7c7f4bb0c83eefa7cd6a32ddd9758d0e849aba53dd5f0a3924f13 c38f64b2808ae1d392d7b6fa031395497a74ffde4bae30efada38534de958d2c diff [35, 36, 37, 38, 57, 58, 59, 60, 79, 80, 81, 91, 92, 93, 94, 101, 102, 103, 104] relocations [35, 57, 79, 91, 101]
+RELA 0x3f0 4 -4 0x43fa040
+bind expected 0x6464310 .data.rel.ro..Lanon.d77d8af628aa122b37d6865abfe9f578.509
+record expected 0x6464310 00000000000000001c00000000000000 0 0x794657 b'struct Level with 6 elements'
+RELA 0x479 2 -4 0x6464310
+bind vtable 0x64624d0 anon.d77d8af628aa122b37d6865abfe9f578.6.llvm.18409258265948181750
+record vtable 0x64624d0 0000000000000000100000000000000008000000000000000000000000000000 24 0x5c4f180 b'Expected::fmt'
+RELA 0x480 2 -4 0x64624d0
+bind invalid_length 0x2f7fe90 _RNvYNtNtCs77gU5WTIHTi_9rmp_serde6decode5ErrorNtNtCslgJhrPRNejR_10serde_core2de5Error14invalid_lengthCsdwE6Y5LuoCA_16alt_state_decode
+helper invalid_length 0x2f7fe90 93 b6a6f120bd240c28f7eb6012060c956a543ab7e0894f496666d89b9712a184ee 46922d24e0c3f2334b84dc2202c2e7a9ccead79fa979c801022f38cbe12ed427 diff [36, 37, 38, 39, 58, 59, 60, 61, 70, 71, 72, 73, 80, 81, 82] relocations [36, 58, 70, 80]
+RELA 0x48f 4 -4 0x2f7fe90
+bind free 0x64df4a0 _rjem_sdallocx
+GOT 0x64df4a0 0x635de30 node115-native-w3-tls-0320
+RELA 0x4c1 9 -4 0x64df4a0
+bind book_tree 0x392f260 _RNvXNtNtNtCslNYArtu3iFV_5alloc11collections5btree3mapINtB2_8BTreeMapNtNtCsdwE6Y5LuoCA_16alt_state_decode4book11PriorityKeyNtB16_12BookOrderKeyENtNtNtCsgEmfK2I1SDS_4core3ops4drop4Drop4dropB18_
+tree 0x392f260 3a2bd428edee2dd071e132d3b13d86eca728a23f83b6155217c8396e7c1ee21f 0e4620276ac73148ac0a6b4c08f33045f662b52c51f6b2b40406759acc96d3f9 diff [51, 52, 53, 54, 67, 68, 69, 70, 72, 73, 74, 500, 501, 502, 503, 505, 506, 507, 694, 695, 696, 697, 785, 786, 787, 788, 829, 830, 831, 835, 836, 837, 838, 841, 842, 843, 844] fields [51, 694, 785, 828, 835, 841]
+gap 0x43 b8000000004889df [('mov', 'eax, 0'), ('mov', 'rdi, rbx')]
+gap 0x43 4889dfb800000000 [('mov', 'rdi, rbx'), ('mov', 'eax, 0')]
+gap 0x1f4 b8000000004889df [('mov', 'eax, 0'), ('mov', 'rdi, rbx')]
+gap 0x1f4 4889dfb800000000 [('mov', 'rdi, rbx'), ('mov', 'eax, 0')]
+RELA 0x4da 4 -4 0x392f260
+RELA 0x4fd 9 -4 0x64df4a0
+bind loc1096 0x6473f88 anon.a7eec71b978204e7086e3a420f3e3a7d.2.llvm.7204907661918158112
+record loc1096 0x6473f88 000000000000000040000000000000004804000011000000 0 0x4366e1 b'/home/ubuntu/hl/code_Mainnet/z_vendor/serde_core/src/de/value.rs'
+RELA 0x553 2 -4 0x6473f88
+bind add 0x64df520 _RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow
+GOT 0x64df520 0x1681da0 node115-std-1681da0
+RELA 0x559 9 -4 0x64df520
+RELA 0x560 2 -4 0x6473f88
+RELA 0x566 9 -4 0x64df520
+RELA 0x56f 2 -4 0x6473f88
+RELA 0x575 9 -4 0x64df520
+RELA 0x598 9 -4 0x64df4a0
+bind map 0x3007200 _RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeINtCsdwE6Y5LuoCA_16alt_state_decode5L1MapNtNtBJ_4book11PriorityKeyNtB1n_12BookOrderKeyEEBJ_
+helper map 0x3007200 43 ca208ad9b5910871f1574defe645f687a7e1a18c913372e989560ff9ace7ed1c f4c9ca6ee1f7468d0e2c2e878eb71d3364ab9e6d9e838dfdfd72aa9e303e1dbc diff [16, 17, 18, 38, 39, 40, 41] relocations [16, 38]
+RELA 0x5a2 4 -4 0x3007200
+bind resume 0x63f0a50 _Unwind_Resume
+PLT 0x63f0a50 0x64ee178 _Unwind_Resume
+RELA 0x5aa 4 -4 0x63f0a50
+bind cleanup 0x64df4c0 _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup
+GOT 0x64df4c0 0x1680cab node115-std-1680cab
+RELA 0x5b0 9 -4 0x64df4c0
+object 2700c5a6f41bcbd7e9c59e3e33c1eb2a5fe4a6c6168606c20e7a75a63163b3d5 diff [236, 237, 238, 461, 462, 463, 536, 537, 538, 654, 655, 656, 910, 911, 912, 1008, 1009, 1010, 1011, 1145, 1146, 1147, 1148, 1152, 1153, 1154, 1155, 1167, 1168, 1169, 1170, 1217, 1219, 1220, 1242, 1243, 1244, 1277, 1279, 1280, 1363, 1364, 1365, 1366, 1369, 1371, 1372, 1376, 1377, 1378, 1379, 1382, 1384, 1385, 1391, 1392, 1393, 1394, 1397, 1399, 1400, 1432, 1433, 1434, 1435, 1442, 1443, 1444, 1450, 1451, 1452, 1453, 1456, 1457, 1458, 1459] placed 99ecd0dbe1b8ec0745802e4536aec357ae9d66fc162682b8df5870a0142900ef diff []
+caller 0x31aa9b0 0x31ab471 visitor 0x2faf530 0x2fafae4 _RINvXs0_NvXNvNtCsdwE6Y5LuoCA_16alt_state_decode4booksd_1__INtBb_5LevelpENtNtCslgJhrPRNejR_10serde_core2de11Deserialize11deserializeINtB6_9___VisitorNtBb_10PerpMarketENtB1a_7Visitor9visit_seqINtNtB1a_5value15SeqDeserializerINtNtNtNtCsgEmfK2I1SDS_4core4iter8adapters6copied6CopiedINtNtNtB3H_5slice4iter4IterhEENtNtCs77gU5WTIHTi_9rmp_serde6decode5ErrorEEBd_
+CIE 0x103d604 1c00000000000000017a504c5200017810079b11244b051b1b0c070890010000 FDE 0x11c3730 5000000030611800f8bdde01b40500000403170dff410e10420e18420e20420e28420e30410e38470e900283078c068d058e048f03860203f7040e38410e30420e28420e20420e18420e10410e08410e90020000 padding delta 0 LSDA 0x294e44 ff9b350130e6010afb0a00f0019805000088078b02800b009309ca010000dd0a0d800b00ec0a0dfb0a009c0b0aae0b01a60b0e00007f000000000000
+bind deque_entry 0x380c300 _RINvYINtNvXs1p_NtNtCslgJhrPRNejR_10serde_core2de5implsINtNtNtCslNYArtu3iFV_5alloc11collections9vec_deque8VecDequepENtBf_11Deserialize11deserialize10SeqVisitorNtNtCsdwE6Y5LuoCA_16alt_state_decode4book18PriorityDequeEntryENtBf_7Visitor8visit_u8NtNtCs77gU5WTIHTi_9rmp_serde6decode5ErrorEB2A_
+helper deque_entry 0x380c300 125 594ce0a430c22af33437749da967a325398bc8c7a067b7008fdfe69c68a9b54f 0ee826036299913449995c6b9dafd57e7e0ab2376a5ff1a62d93aa8336f669ca diff [39, 40, 41, 42, 61, 62, 63, 64, 83, 84, 85, 95, 96, 97, 98, 105, 106, 107, 108] relocations [39, 61, 83, 95, 105]
+RELA 0xec 4 -4 0x380c300
+bind option_key 0x3805900 _RINvYINtNtNtCslgJhrPRNejR_10serde_core2de5impls13OptionVisitorNtNtCsdwE6Y5LuoCA_16alt_state_decode4book12BookOrderKeyENtB8_7Visitor8visit_u8NtNtCs77gU5WTIHTi_9rmp_serde6decode5ErrorEB12_
+helper option_key 0x3805900 114 005d93e8e0a7c7f4bb0c83eefa7cd6a32ddd9758d0e849aba53dd5f0a3924f13 f37ccda95cce186837206eefefb5bbcc5c489b21667e6baae021a0212a9fcbd4 diff [35, 36, 37, 38, 57, 58, 59, 60, 79, 80, 81, 91, 92, 93, 94, 101, 102, 103, 104] relocations [35, 57, 79, 91, 101]
+RELA 0x1cd 4 -4 0x3805900
+RELA 0x218 4 -4 0x3805900
+bind priority_map 0x3601120 _RINvYINtNvXs8_CsdwE6Y5LuoCA_16alt_state_decodeINtBc_5L1MapppENtNtCslgJhrPRNejR_10serde_core2de11Deserialize11deserialize4RowsNtNtBc_4book11PriorityKeyNtB21_12BookOrderKeyENtBZ_7Visitor8visit_u8NtNtCs77gU5WTIHTi_9rmp_serde6decode5ErrorEBc_
+helper priority_map 0x3601120 125 594ce0a430c22af33437749da967a325398bc8c7a067b7008fdfe69c68a9b54f 98140d24d25e4f4887b13a1aa7b20786932bfd11c67af17096899e17db82ffd7 diff [39, 40, 41, 42, 61, 62, 63, 64, 83, 84, 85, 95, 96, 97, 98, 105, 106, 107, 108] relocations [39, 61, 83, 95, 105]
+RELA 0x28e 4 -4 0x3601120
+RELA 0x38e 4 -4 0x3805900
+bind summary 0x43f74a0 _RINvXNvNtCsdwE6Y5LuoCA_16alt_state_decode4books9_1__INtB5_12LevelSummaryNtB5_10PerpMarketENtNtCslgJhrPRNejR_10serde_core2de11Deserialize11deserializeINtNtB1s_5value14U8DeserializerNtNtCs77gU5WTIHTi_9rmp_serde6decode5ErrorEEB7_
+helper summary 0x43f74a0 114 005d93e8e0a7c7f4bb0c83eefa7cd6a32ddd9758d0e849aba53dd5f0a3924f13 294bd9fd16c91cc15a81097367eb5fdb723f84ec776107e5ae657d0fd53bce1c diff [35, 36, 37, 38, 57, 58, 59, 60, 79, 80, 81, 91, 92, 93, 94, 101, 102, 103, 104] relocations [35, 57, 79, 91, 101]
+RELA 0x3f0 4 -4 0x43f74a0
+bind expected 0x6464310 .data.rel.ro..Lanon.d77d8af628aa122b37d6865abfe9f578.509
+record expected 0x6464310 00000000000000001c00000000000000 0 0x794657 b'struct Level with 6 elements'
+RELA 0x479 2 -4 0x6464310
+bind vtable 0x64624d0 anon.d77d8af628aa122b37d6865abfe9f578.6.llvm.18409258265948181750
+record vtable 0x64624d0 0000000000000000100000000000000008000000000000000000000000000000 24 0x5c4f180 b'Expected::fmt'
+RELA 0x480 2 -4 0x64624d0
+bind invalid_length 0x2f7fe90 _RNvYNtNtCs77gU5WTIHTi_9rmp_serde6decode5ErrorNtNtCslgJhrPRNejR_10serde_core2de5Error14invalid_lengthCsdwE6Y5LuoCA_16alt_state_decode
+helper invalid_length 0x2f7fe90 93 b6a6f120bd240c28f7eb6012060c956a543ab7e0894f496666d89b9712a184ee 46922d24e0c3f2334b84dc2202c2e7a9ccead79fa979c801022f38cbe12ed427 diff [36, 37, 38, 39, 58, 59, 60, 61, 70, 71, 72, 73, 80, 81, 82] relocations [36, 58, 70, 80]
+RELA 0x48f 4 -4 0x2f7fe90
+bind free 0x64df4a0 _rjem_sdallocx
+GOT 0x64df4a0 0x635de30 node115-native-w3-tls-0320
+RELA 0x4c1 9 -4 0x64df4a0
+bind book_tree 0x392f260 _RNvXNtNtNtCslNYArtu3iFV_5alloc11collections5btree3mapINtB2_8BTreeMapNtNtCsdwE6Y5LuoCA_16alt_state_decode4book11PriorityKeyNtB16_12BookOrderKeyENtNtNtCsgEmfK2I1SDS_4core3ops4drop4Drop4dropB18_
+tree 0x392f260 3a2bd428edee2dd071e132d3b13d86eca728a23f83b6155217c8396e7c1ee21f 0e4620276ac73148ac0a6b4c08f33045f662b52c51f6b2b40406759acc96d3f9 diff [51, 52, 53, 54, 67, 68, 69, 70, 72, 73, 74, 500, 501, 502, 503, 505, 506, 507, 694, 695, 696, 697, 785, 786, 787, 788, 829, 830, 831, 835, 836, 837, 838, 841, 842, 843, 844] fields [51, 694, 785, 828, 835, 841]
+gap 0x43 b8000000004889df [('mov', 'eax, 0'), ('mov', 'rdi, rbx')]
+gap 0x43 4889dfb800000000 [('mov', 'rdi, rbx'), ('mov', 'eax, 0')]
+gap 0x1f4 b8000000004889df [('mov', 'eax, 0'), ('mov', 'rdi, rbx')]
+gap 0x1f4 4889dfb800000000 [('mov', 'rdi, rbx'), ('mov', 'eax, 0')]
+RELA 0x4da 4 -4 0x392f260
+RELA 0x4fd 9 -4 0x64df4a0
+bind loc1096 0x6473f88 anon.a7eec71b978204e7086e3a420f3e3a7d.2.llvm.7204907661918158112
+record loc1096 0x6473f88 000000000000000040000000000000004804000011000000 0 0x4366e1 b'/home/ubuntu/hl/code_Mainnet/z_vendor/serde_core/src/de/value.rs'
+RELA 0x553 2 -4 0x6473f88
+bind add 0x64df520 _RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow
+GOT 0x64df520 0x1681da0 node115-std-1681da0
+RELA 0x559 9 -4 0x64df520
+RELA 0x560 2 -4 0x6473f88
+RELA 0x566 9 -4 0x64df520
+RELA 0x56f 2 -4 0x6473f88
+RELA 0x575 9 -4 0x64df520
+RELA 0x598 9 -4 0x64df4a0
+bind map 0x3007200 _RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeINtCsdwE6Y5LuoCA_16alt_state_decode5L1MapNtNtBJ_4book11PriorityKeyNtB1n_12BookOrderKeyEEBJ_
+helper map 0x3007200 43 ca208ad9b5910871f1574defe645f687a7e1a18c913372e989560ff9ace7ed1c f4c9ca6ee1f7468d0e2c2e878eb71d3364ab9e6d9e838dfdfd72aa9e303e1dbc diff [16, 17, 18, 38, 39, 40, 41] relocations [16, 38]
+RELA 0x5a2 4 -4 0x3007200
+bind resume 0x63f0a50 _Unwind_Resume
+PLT 0x63f0a50 0x64ee178 _Unwind_Resume
+RELA 0x5aa 4 -4 0x63f0a50
+bind cleanup 0x64df4c0 _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup
+GOT 0x64df4c0 0x1680cab node115-std-1680cab
+RELA 0x5b0 9 -4 0x64df4c0
+object 2700c5a6f41bcbd7e9c59e3e33c1eb2a5fe4a6c6168606c20e7a75a63163b3d5 diff [236, 237, 238, 461, 462, 463, 536, 537, 538, 654, 655, 656, 910, 911, 912, 1008, 1009, 1010, 1011, 1145, 1146, 1147, 1148, 1152, 1153, 1154, 1155, 1167, 1168, 1169, 1170, 1217, 1218, 1219, 1220, 1242, 1243, 1244, 1277, 1278, 1279, 1280, 1363, 1364, 1365, 1366, 1369, 1370, 1371, 1372, 1376, 1377, 1378, 1379, 1382, 1383, 1384, 1385, 1391, 1392, 1393, 1394, 1397, 1398, 1399, 1400, 1432, 1433, 1434, 1435, 1442, 1443, 1444, 1450, 1451, 1452, 1453, 1456, 1457, 1458, 1459] placed 973d055cd145920aa1595c17156a62558a3611168d7a5678be9a88aae039faf9 diff []
+FDEs 2 raw, placed, fields [2763, 2920, 44]
