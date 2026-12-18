@@ -148,7 +148,9 @@ def authenticate(data, expected=DIGEST):
 
 
 def named_section(secs, name):
-    found = [s for s in secs if s['name'] == name]
+    if type(name) is not str:
+        raise ValueError('section name must be exact str')
+    found = [s for s in secs if type(s['name']) is str and s['name'] == name]
     if len(found) != 1 or found[0]['type'] == 8:
         raise ValueError('missing, duplicate or NOBITS section: ' + name)
     return found[0]
