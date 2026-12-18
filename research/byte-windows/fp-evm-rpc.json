@@ -7202,6 +7202,32 @@
         ]
       },
       "dependency": "vendored-crates"
+    },
+    {
+      "id": "node115-i3922-permit-cancel-29e1a70",
+      "target": "node115",
+      "component": "evm-rpc",
+      "start": 43915888,
+      "end": 43916020,
+      "label": "Timed EVM RPC permit future drop (0x29e1a70)",
+      "target_body_sha256": "bc066998430e2e29e92e3a3f7ff610edb66581700e336225537d4c5c64d56af5",
+      "source": {
+        "path": "research/work-items/RE-011-i3922-permit-cancellation/permit.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "body_sha256": "ee701a45a25f56e151d2c60089a1b137a31437cba7f79fa3ed693691c1814237"
+      },
+      "source_kind": "Unplaced Rust ThinLTO object from locked permit-wait harness",
+      "boundary_basis": "Whole #115 FDE, CFA, LSDA and three handler poll sites in check_permit.py",
+      "evidence": "research/work-items/RE-011-i3922-permit-cancellation/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-011-i3922-permit-cancellation/records.json",
+        "pointer": [
+          "records",
+          0,
+          "relocations"
+        ]
+      }
     }
   ]
 }
