@@ -1,0 +1,854 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "records": [
+    {
+      "start": 36546448,
+      "end": 36546683,
+      "symbol": "_ZN15alloy_consensus11transaction8envelope33EthereumTxEnvelope$LT$Eip4844$GT$4hash17h47e5f7d2c28b488aE",
+      "length": 235,
+      "source_offset": 0,
+      "source_body_sha256": "2602576babb75e95594652d176137a802f1ea4c1e39bc5fce0ea0792bafa1757",
+      "target_hex": "53488b07488d0d85ee30fe486304814801c8ffe0488d87e80000008b8f0801000085c90f85aa0000005bc3488d87180100008b8f3801000085c974ed488d77104881c7180100004889c3e8549101004889d85bc3488d87080100008b8f2801000085c974c4488d77104881c7080100004889c3e8758f01004889d85bc3488d87280100008b8f4801000085c9749b488d77104881c7280100004889c3e84b9101004889d85bc3488d87f80000008b8f1801000085c90f846effffff488d77104881c7f80000004889c3e8fa8f01004889d85bc3488d77104881c7e80000004889c3e8998f01004889d85bc3",
+      "xrefs": [
+        {
+          "site": "0x232e3e3",
+          "parent": "0x232dff0",
+          "end": "0x232e7c5",
+          "raw": "00000000004c89f7e8a8c3faff",
+          "opcode": "call"
+        },
+        {
+          "site": "0x294d0ff",
+          "parent": "0x294cfc0",
+          "end": "0x294d432",
+          "raw": "24500300004c89efe88cd698ff",
+          "opcode": "call"
+        },
+        {
+          "site": "0x29a7ac0",
+          "parent": "0x29a6b90",
+          "end": "0x29a9e57",
+          "raw": "154b7ab3034c89efe8cb2c93ff",
+          "opcode": "call"
+        },
+        {
+          "site": "0x2a27a69",
+          "parent": "0x2a26d40",
+          "end": "0x2a28300",
+          "raw": "488dbc2400030000e8222d8bff",
+          "opcode": "call"
+        }
+      ],
+      "comparison": {
+        "target": {
+          "start": "0x22da790",
+          "size": 235,
+          "sha256": "53c0c63a02303f13bf108d47faca2b74a15cc8d9b8b87c3be0a1e6b3f9331d97"
+        },
+        "built_sha256": "2602576babb75e95594652d176137a802f1ea4c1e39bc5fce0ea0792bafa1757",
+        "raw_equal_bytes": 216,
+        "masked_bytes": 24,
+        "unmasked_unequal_offsets": [],
+        "relocations": 6,
+        "data_literals_checked": 0,
+        "data_literals_unequal": 0,
+        "data_literals": [],
+        "symbol_to_target": {
+          ".rodata._ZN15alloy_consensus11transaction8envelope33EthereumTxEnvelope$LT$Eip4844$GT$4hash17h47e5f7d2c28b488aE": [
+            "0x5e9620"
+          ],
+          ".text.unlikely._ZN3std4sync9once_lock17OnceLock$LT$T$GT$10initialize17h58bbe1292bd562e3E": [
+            "0x22f380f"
+          ],
+          ".text.unlikely._ZN3std4sync9once_lock17OnceLock$LT$T$GT$10initialize17h89c28256735dedf4E": [
+            "0x22f3858"
+          ],
+          ".text.unlikely._ZN3std4sync9once_lock17OnceLock$LT$T$GT$10initialize17h8a350e4bda1eeb5cE": [
+            "0x22f397c"
+          ],
+          ".text.unlikely._ZN3std4sync9once_lock17OnceLock$LT$T$GT$10initialize17h94468f95fe04705eE": [
+            "0x22f3933"
+          ],
+          ".text.unlikely._ZN3std4sync9once_lock17OnceLock$LT$T$GT$10initialize17ha5917209f65cb180E": [
+            "0x22f377d"
+          ]
+        },
+        "each_symbol_one_destination": true,
+        "distinct_symbols_distinct_destinations": true
+      },
+      "relocations": [
+        {
+          "offset": 7,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "object_symbol": ".rodata._ZN15alloy_consensus11transaction8envelope33EthereumTxEnvelope$LT$Eip4844$GT$4hash17h47e5f7d2c28b488aE"
+        },
+        {
+          "offset": 75,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "object_symbol": ".text.unlikely._ZN3std4sync9once_lock17OnceLock$LT$T$GT$10initialize17h94468f95fe04705eE"
+        },
+        {
+          "offset": 116,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "object_symbol": ".text.unlikely._ZN3std4sync9once_lock17OnceLock$LT$T$GT$10initialize17ha5917209f65cb180E"
+        },
+        {
+          "offset": 157,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "object_symbol": ".text.unlikely._ZN3std4sync9once_lock17OnceLock$LT$T$GT$10initialize17h8a350e4bda1eeb5cE"
+        },
+        {
+          "offset": 202,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "object_symbol": ".text.unlikely._ZN3std4sync9once_lock17OnceLock$LT$T$GT$10initialize17h89c28256735dedf4E"
+        },
+        {
+          "offset": 226,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "object_symbol": ".text.unlikely._ZN3std4sync9once_lock17OnceLock$LT$T$GT$10initialize17h58bbe1292bd562e3E"
+        }
+      ],
+      "table": {
+        "address": "0x5e9620",
+        "object_hex": "0000000000000000000000000000000000000000",
+        "target_hex": "8411cf011612cf01c411cf01ed11cf019b11cf01",
+        "pc32_addends": [
+          20,
+          170,
+          92,
+          137,
+          59
+        ],
+        "labels": [
+          "0x22da7a4",
+          "0x22da836",
+          "0x22da7e4",
+          "0x22da80d",
+          "0x22da7bb"
+        ]
+      },
+      "unwind": {
+        "fde": {
+          "fde": 13605432,
+          "cie": 13266648,
+          "start": 36546448,
+          "end": 36546683,
+          "lsda": null
+        },
+        "object_fde": "34000000a000000000000000eb00000000410e108302690e08410e10680e08410e10680e08410e10680e08410e106c0e08410e10570e0800",
+        "target_fde": "34000000642b0500500d5e01eb00000000410e108302690e08410e10680e08410e10680e08410e10680e08410e106c0e08410e10570e0800",
+        "lsda": "",
+        "object_cie": "1400000000000000017a5200017810011b0c070890010000",
+        "target_cie": "1400000000000000017a5200017810011b0c070890010000"
+      }
+    }
+  ],
+  "links": [
+    {
+      "variant": "7702",
+      "initializer": {
+        "start": 36649267,
+        "end": 36649340,
+        "symbol": "_ZN3std4sync9once_lock17OnceLock$LT$T$GT$10initialize17h94468f95fe04705eE",
+        "source_hex": "8b472085c07501c34883ec28488d442410488930488978084883c720488d4c240748894810488d542408488902488d0d000000004c8d05000000006a015eff15000000004883c428c3",
+        "target_hex": "8b472085c07501c34883ec28488d442410488930488978084883c720488d4c240748894810488d542408488902488d0d599b13044c8d057a9b13046a015eff1579c01e044883c428c3",
+        "fields": [
+          {
+            "offset": 48,
+            "symbol": ".data.rel.ro..Lanon.51fca910ad84dca5d0fd6a89b6860acc.5",
+            "kind": 2,
+            "dest": "0x642d4c0",
+            "raw": "00000000000000000800000000000000080000000000000000000000000000000000000000000000",
+            "pointers": [
+              {
+                "offset": 24,
+                "symbol": ".text._ZN4core3ops8function6FnOnce40call_once$u7b$$u7b$vtable.shim$u7d$$u7d$17h375f4b81a18b236bE",
+                "target": 36672416
+              },
+              {
+                "offset": 32,
+                "symbol": ".text._ZN3std4sync4once4Once15call_once_force28_$u7b$$u7b$closure$u7d$$u7d$17h8919029a7cc2e947E",
+                "target": 36647808
+              }
+            ]
+          },
+          {
+            "offset": 55,
+            "symbol": ".data.rel.ro..Lanon.51fca910ad84dca5d0fd6a89b6860acc.7",
+            "kind": 2,
+            "dest": "0x642d4e8",
+            "raw": "00000000000000004c00000000000000db00000014000000",
+            "pointers": [
+              {
+                "offset": 0,
+                "symbol": ".rodata.str1.1",
+                "target": 4514591
+              }
+            ],
+            "path": "/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/std/src/sync/once.rs"
+          },
+          {
+            "offset": 64,
+            "symbol": "_RNvMs0_NtNtNtNtCsjrHSEGnQ3l9_3std3sys4sync4once5futexNtB5_4Once4call",
+            "kind": 9,
+            "dest": "0x64df9f0",
+            "target": 97025360
+          }
+        ],
+        "raw_equal": 61
+      },
+      "methods": [
+        {
+          "start": 36672416,
+          "end": 36672493,
+          "symbol": "_ZN4core3ops8function6FnOnce40call_once$u7b$$u7b$vtable.shim$u7d$$u7d$17h375f4b81a18b236bE",
+          "source_hex": "534883ec20488b07488b30488b580848c700000000004885f67425488d96c00000004889e7e8000000000f1004240f104c24100f114b100f11034883c4205bc3488d3d00000000ff1500000000",
+          "target_hex": "534883ec20488b07488b30488b580848c700000000004885f67425488d96c00000004889e7e8d6fc68000f1004240f104c24100f114b100f11034883c4205bc3488d3d59421304ff1543641e04",
+          "fields": [
+            {
+              "offset": 38,
+              "symbol": ".text._ZN15alloy_consensus11transaction3rlp19RlpEcdsaEncodableTx17tx_hash_with_type17h6a7d5f4d597c8337E",
+              "kind": 4,
+              "dest": "0x29890a0",
+              "callee_lengths": [
+                884,
+                1389
+              ]
+            },
+            {
+              "offset": 67,
+              "symbol": ".data.rel.ro..Lanon.51fca910ad84dca5d0fd6a89b6860acc.12",
+              "kind": 2,
+              "dest": "0x642d640",
+              "raw": "00000000000000004c00000000000000db00000031000000",
+              "pointers": [
+                {
+                  "offset": 0,
+                  "symbol": ".rodata.str1.1",
+                  "target": 4514591
+                }
+              ],
+              "path": "/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/std/src/sync/once.rs"
+            },
+            {
+              "offset": 73,
+              "symbol": "_RNvNtCsgEmfK2I1SDS_4core6option13unwrap_failed",
+              "kind": 9,
+              "dest": "0x64df830",
+              "target": 23596048
+            }
+          ],
+          "raw_equal": 66
+        },
+        {
+          "start": 36647808,
+          "end": 36647885,
+          "symbol": "_ZN3std4sync4once4Once15call_once_force28_$u7b$$u7b$closure$u7d$$u7d$17h8919029a7cc2e947E",
+          "source_hex": "534883ec20488b07488b30488b580848c700000000004885f67425488d96c00000004889e7e8000000000f1004240f104c24100f114b100f11034883c4205bc3488d3d00000000ff1500000000",
+          "target_hex": "534883ec20488b07488b30488b580848c700000000004885f67425488d96c00000004889e7e8f65c69000f1004240f104c24100f114b100f11034883c4205bc3488d3d79a21304ff1563c41e04",
+          "fields": [
+            {
+              "offset": 38,
+              "symbol": ".text._ZN15alloy_consensus11transaction3rlp19RlpEcdsaEncodableTx17tx_hash_with_type17h6a7d5f4d597c8337E",
+              "kind": 4,
+              "dest": "0x29890a0",
+              "callee_lengths": [
+                884,
+                1389
+              ]
+            },
+            {
+              "offset": 67,
+              "symbol": ".data.rel.ro..Lanon.51fca910ad84dca5d0fd6a89b6860acc.12",
+              "kind": 2,
+              "dest": "0x642d640",
+              "raw": "00000000000000004c00000000000000db00000031000000",
+              "pointers": [
+                {
+                  "offset": 0,
+                  "symbol": ".rodata.str1.1",
+                  "target": 4514591
+                }
+              ],
+              "path": "/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/std/src/sync/once.rs"
+            },
+            {
+              "offset": 73,
+              "symbol": "_RNvNtCsgEmfK2I1SDS_4core6option13unwrap_failed",
+              "kind": 9,
+              "dest": "0x64df830",
+              "target": 23596048
+            }
+          ],
+          "raw_equal": 66
+        }
+      ]
+    },
+    {
+      "variant": "1559",
+      "initializer": {
+        "start": 36648829,
+        "end": 36648902,
+        "symbol": "_ZN3std4sync9once_lock17OnceLock$LT$T$GT$10initialize17ha5917209f65cb180E",
+        "source_hex": "8b472085c07501c34883ec28488d442410488930488978084883c720488d4c240748894810488d542408488902488d0d000000004c8d05000000006a015eff15000000004883c428c3",
+        "target_hex": "8b472085c07501c34883ec28488d442410488930488978084883c720488d4c240748894810488d542408488902488d0d679e13044c8d05309d13046a015eff152fc21e044883c428c3",
+        "fields": [
+          {
+            "offset": 48,
+            "symbol": ".data.rel.ro..Lanon.51fca910ad84dca5d0fd6a89b6860acc.11",
+            "kind": 2,
+            "dest": "0x642d618",
+            "raw": "00000000000000000800000000000000080000000000000000000000000000000000000000000000",
+            "pointers": [
+              {
+                "offset": 24,
+                "symbol": ".text._ZN4core3ops8function6FnOnce40call_once$u7b$$u7b$vtable.shim$u7d$$u7d$17hef3811f2b609a8ccE",
+                "target": 36672752
+              },
+              {
+                "offset": 32,
+                "symbol": ".text._ZN3std4sync4once4Once15call_once_force28_$u7b$$u7b$closure$u7d$$u7d$17h113034238e4edd63E",
+                "target": 36647888
+              }
+            ]
+          },
+          {
+            "offset": 55,
+            "symbol": ".data.rel.ro..Lanon.51fca910ad84dca5d0fd6a89b6860acc.7",
+            "kind": 2,
+            "dest": "0x642d4e8",
+            "raw": "00000000000000004c00000000000000db00000014000000",
+            "pointers": [
+              {
+                "offset": 0,
+                "symbol": ".rodata.str1.1",
+                "target": 4514591
+              }
+            ],
+            "path": "/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/std/src/sync/once.rs"
+          },
+          {
+            "offset": 64,
+            "symbol": "_RNvMs0_NtNtNtNtCsjrHSEGnQ3l9_3std3sys4sync4once5futexNtB5_4Once4call",
+            "kind": 9,
+            "dest": "0x64df9f0",
+            "target": 97025360
+          }
+        ],
+        "raw_equal": 61
+      },
+      "methods": [
+        {
+          "start": 36672752,
+          "end": 36672829,
+          "symbol": "_ZN4core3ops8function6FnOnce40call_once$u7b$$u7b$vtable.shim$u7d$$u7d$17hef3811f2b609a8ccE",
+          "source_hex": "534883ec20488b07488b30488b580848c700000000004885f67425488d96b00000004889e7e8000000000f1004240f104c24100f114b100f11034883c4205bc3488d3d00000000ff1500000000",
+          "target_hex": "534883ec20488b07488b30488b580848c700000000004885f67425488d96b00000004889e7e896f668000f1004240f104c24100f114b100f11034883c4205bc3488d3d09411304ff15f3621e04",
+          "fields": [
+            {
+              "offset": 38,
+              "symbol": ".text._ZN15alloy_consensus11transaction3rlp19RlpEcdsaEncodableTx17tx_hash_with_type17h406995d2e44a56bfE",
+              "kind": 4,
+              "dest": "0x2988bb0",
+              "callee_lengths": [
+                884,
+                1253
+              ]
+            },
+            {
+              "offset": 67,
+              "symbol": ".data.rel.ro..Lanon.51fca910ad84dca5d0fd6a89b6860acc.12",
+              "kind": 2,
+              "dest": "0x642d640",
+              "raw": "00000000000000004c00000000000000db00000031000000",
+              "pointers": [
+                {
+                  "offset": 0,
+                  "symbol": ".rodata.str1.1",
+                  "target": 4514591
+                }
+              ],
+              "path": "/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/std/src/sync/once.rs"
+            },
+            {
+              "offset": 73,
+              "symbol": "_RNvNtCsgEmfK2I1SDS_4core6option13unwrap_failed",
+              "kind": 9,
+              "dest": "0x64df830",
+              "target": 23596048
+            }
+          ],
+          "raw_equal": 66
+        },
+        {
+          "start": 36647888,
+          "end": 36647965,
+          "symbol": "_ZN3std4sync4once4Once15call_once_force28_$u7b$$u7b$closure$u7d$$u7d$17h113034238e4edd63E",
+          "source_hex": "534883ec20488b07488b30488b580848c700000000004885f67425488d96b00000004889e7e8000000000f1004240f104c24100f114b100f11034883c4205bc3488d3d00000000ff1500000000",
+          "target_hex": "534883ec20488b07488b30488b580848c700000000004885f67425488d96b00000004889e7e8b65769000f1004240f104c24100f114b100f11034883c4205bc3488d3d29a21304ff1513c41e04",
+          "fields": [
+            {
+              "offset": 38,
+              "symbol": ".text._ZN15alloy_consensus11transaction3rlp19RlpEcdsaEncodableTx17tx_hash_with_type17h406995d2e44a56bfE",
+              "kind": 4,
+              "dest": "0x2988bb0",
+              "callee_lengths": [
+                884,
+                1253
+              ]
+            },
+            {
+              "offset": 67,
+              "symbol": ".data.rel.ro..Lanon.51fca910ad84dca5d0fd6a89b6860acc.12",
+              "kind": 2,
+              "dest": "0x642d640",
+              "raw": "00000000000000004c00000000000000db00000031000000",
+              "pointers": [
+                {
+                  "offset": 0,
+                  "symbol": ".rodata.str1.1",
+                  "target": 4514591
+                }
+              ],
+              "path": "/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/std/src/sync/once.rs"
+            },
+            {
+              "offset": 73,
+              "symbol": "_RNvNtCsgEmfK2I1SDS_4core6option13unwrap_failed",
+              "kind": 9,
+              "dest": "0x64df830",
+              "target": 23596048
+            }
+          ],
+          "raw_equal": 66
+        }
+      ]
+    },
+    {
+      "variant": "4844",
+      "initializer": {
+        "start": 36649340,
+        "end": 36649413,
+        "symbol": "_ZN3std4sync9once_lock17OnceLock$LT$T$GT$10initialize17h8a350e4bda1eeb5cE",
+        "source_hex": "8b472085c07501c34883ec28488d442410488930488978084883c720488d4c240748894810488d542408488902488d0d000000004c8d05000000006a015eff15000000004883c428c3",
+        "target_hex": "8b472085c07501c34883ec28488d442410488930488978084883c720488d4c240748894810488d542408488902488d0d409c13044c8d05319b13046a015eff1530c01e044883c428c3",
+        "fields": [
+          {
+            "offset": 48,
+            "symbol": ".data.rel.ro..Lanon.51fca910ad84dca5d0fd6a89b6860acc.10",
+            "kind": 2,
+            "dest": "0x642d5f0",
+            "raw": "00000000000000000800000000000000080000000000000000000000000000000000000000000000",
+            "pointers": [
+              {
+                "offset": 24,
+                "symbol": ".text._ZN4core3ops8function6FnOnce40call_once$u7b$$u7b$vtable.shim$u7d$$u7d$17h7c5237c05157a16fE",
+                "target": 36672672
+              },
+              {
+                "offset": 32,
+                "symbol": ".text._ZN3std4sync4once4Once15call_once_force28_$u7b$$u7b$closure$u7d$$u7d$17h06650dc8fcf2e9e5E",
+                "target": 36648752
+              }
+            ]
+          },
+          {
+            "offset": 55,
+            "symbol": ".data.rel.ro..Lanon.51fca910ad84dca5d0fd6a89b6860acc.7",
+            "kind": 2,
+            "dest": "0x642d4e8",
+            "raw": "00000000000000004c00000000000000db00000014000000",
+            "pointers": [
+              {
+                "offset": 0,
+                "symbol": ".rodata.str1.1",
+                "target": 4514591
+              }
+            ],
+            "path": "/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/std/src/sync/once.rs"
+          },
+          {
+            "offset": 64,
+            "symbol": "_RNvMs0_NtNtNtNtCsjrHSEGnQ3l9_3std3sys4sync4once5futexNtB5_4Once4call",
+            "kind": 9,
+            "dest": "0x64df9f0",
+            "target": 97025360
+          }
+        ],
+        "raw_equal": 61
+      },
+      "methods": [
+        {
+          "start": 36672672,
+          "end": 36672749,
+          "symbol": "_ZN4core3ops8function6FnOnce40call_once$u7b$$u7b$vtable.shim$u7d$$u7d$17h7c5237c05157a16fE",
+          "source_hex": "534883ec20488b07488b30488b580848c700000000004885f67425488d96d00000004889e7e8000000000f1004240f104c24100f114b100f11034883c4205bc3488d3d00000000ff1500000000",
+          "target_hex": "534883ec20488b07488b30488b580848c700000000004885f67425488d96d00000004889e7e8c6e968000f1004240f104c24100f114b100f11034883c4205bc3488d3d59411304ff1543631e04",
+          "fields": [
+            {
+              "offset": 38,
+              "symbol": ".text._ZN15alloy_consensus11transaction3rlp19RlpEcdsaEncodableTx17tx_hash_with_type17he5df02bd3ae88605E",
+              "kind": 4,
+              "dest": "0x2987e90",
+              "callee_lengths": [
+                884,
+                1386
+              ]
+            },
+            {
+              "offset": 67,
+              "symbol": ".data.rel.ro..Lanon.51fca910ad84dca5d0fd6a89b6860acc.12",
+              "kind": 2,
+              "dest": "0x642d640",
+              "raw": "00000000000000004c00000000000000db00000031000000",
+              "pointers": [
+                {
+                  "offset": 0,
+                  "symbol": ".rodata.str1.1",
+                  "target": 4514591
+                }
+              ],
+              "path": "/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/std/src/sync/once.rs"
+            },
+            {
+              "offset": 73,
+              "symbol": "_RNvNtCsgEmfK2I1SDS_4core6option13unwrap_failed",
+              "kind": 9,
+              "dest": "0x64df830",
+              "target": 23596048
+            }
+          ],
+          "raw_equal": 66
+        },
+        {
+          "start": 36648752,
+          "end": 36648829,
+          "symbol": "_ZN3std4sync4once4Once15call_once_force28_$u7b$$u7b$closure$u7d$$u7d$17h06650dc8fcf2e9e5E",
+          "source_hex": "534883ec20488b07488b30488b580848c700000000004885f67425488d96d00000004889e7e8000000000f1004240f104c24100f114b100f11034883c4205bc3488d3d00000000ff1500000000",
+          "target_hex": "534883ec20488b07488b30488b580848c700000000004885f67425488d96d00000004889e7e8364769000f1004240f104c24100f114b100f11034883c4205bc3488d3dc99e1304ff15b3c01e04",
+          "fields": [
+            {
+              "offset": 38,
+              "symbol": ".text._ZN15alloy_consensus11transaction3rlp19RlpEcdsaEncodableTx17tx_hash_with_type17he5df02bd3ae88605E",
+              "kind": 4,
+              "dest": "0x2987e90",
+              "callee_lengths": [
+                884,
+                1386
+              ]
+            },
+            {
+              "offset": 67,
+              "symbol": ".data.rel.ro..Lanon.51fca910ad84dca5d0fd6a89b6860acc.12",
+              "kind": 2,
+              "dest": "0x642d640",
+              "raw": "00000000000000004c00000000000000db00000031000000",
+              "pointers": [
+                {
+                  "offset": 0,
+                  "symbol": ".rodata.str1.1",
+                  "target": 4514591
+                }
+              ],
+              "path": "/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/std/src/sync/once.rs"
+            },
+            {
+              "offset": 73,
+              "symbol": "_RNvNtCsgEmfK2I1SDS_4core6option13unwrap_failed",
+              "kind": 9,
+              "dest": "0x64df830",
+              "target": 23596048
+            }
+          ],
+          "raw_equal": 66
+        }
+      ]
+    },
+    {
+      "variant": "2930",
+      "initializer": {
+        "start": 36649048,
+        "end": 36649121,
+        "symbol": "_ZN3std4sync9once_lock17OnceLock$LT$T$GT$10initialize17h89c28256735dedf4E",
+        "source_hex": "8b472085c07501c34883ec28488d442410488930488978084883c720488d4c240748894810488d542408488902488d0d000000004c8d05000000006a015eff15000000004883c428c3",
+        "target_hex": "8b472085c07501c34883ec28488d442410488930488978084883c720488d4c240748894810488d542408488902488d0d3c9d13044c8d05559c13046a015eff1554c11e044883c428c3",
+        "fields": [
+          {
+            "offset": 48,
+            "symbol": ".data.rel.ro..Lanon.51fca910ad84dca5d0fd6a89b6860acc.9",
+            "kind": 2,
+            "dest": "0x642d5c8",
+            "raw": "00000000000000000800000000000000080000000000000000000000000000000000000000000000",
+            "pointers": [
+              {
+                "offset": 24,
+                "symbol": ".text._ZN4core3ops8function6FnOnce40call_once$u7b$$u7b$vtable.shim$u7d$$u7d$17h148d8873255f0e8eE",
+                "target": 36671856
+              },
+              {
+                "offset": 32,
+                "symbol": ".text._ZN3std4sync4once4Once15call_once_force28_$u7b$$u7b$closure$u7d$$u7d$17h26b03eb76d04e39cE",
+                "target": 36648496
+              }
+            ]
+          },
+          {
+            "offset": 55,
+            "symbol": ".data.rel.ro..Lanon.51fca910ad84dca5d0fd6a89b6860acc.7",
+            "kind": 2,
+            "dest": "0x642d4e8",
+            "raw": "00000000000000004c00000000000000db00000014000000",
+            "pointers": [
+              {
+                "offset": 0,
+                "symbol": ".rodata.str1.1",
+                "target": 4514591
+              }
+            ],
+            "path": "/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/std/src/sync/once.rs"
+          },
+          {
+            "offset": 64,
+            "symbol": "_RNvMs0_NtNtNtNtCsjrHSEGnQ3l9_3std3sys4sync4once5futexNtB5_4Once4call",
+            "kind": 9,
+            "dest": "0x64df9f0",
+            "target": 97025360
+          }
+        ],
+        "raw_equal": 61
+      },
+      "methods": [
+        {
+          "start": 36671856,
+          "end": 36671933,
+          "symbol": "_ZN4core3ops8function6FnOnce40call_once$u7b$$u7b$vtable.shim$u7d$$u7d$17h148d8873255f0e8eE",
+          "source_hex": "534883ec20488b07488b30488b580848c700000000004885f67425488d96a00000004889e7e8000000000f1004240f104c24100f114b100f11034883c4205bc3488d3d00000000ff1500000000",
+          "target_hex": "534883ec20488b07488b30488b580848c700000000004885f67425488d96a00000004889e7e826f568000f1004240f104c24100f114b100f11034883c4205bc3488d3d89441304ff1573661e04",
+          "fields": [
+            {
+              "offset": 38,
+              "symbol": ".text._ZN15alloy_consensus11transaction3rlp19RlpEcdsaEncodableTx17tx_hash_with_type17hd450b3aaedbfd8d2E",
+              "kind": 4,
+              "dest": "0x29886c0",
+              "callee_lengths": [
+                884,
+                1253
+              ]
+            },
+            {
+              "offset": 67,
+              "symbol": ".data.rel.ro..Lanon.51fca910ad84dca5d0fd6a89b6860acc.12",
+              "kind": 2,
+              "dest": "0x642d640",
+              "raw": "00000000000000004c00000000000000db00000031000000",
+              "pointers": [
+                {
+                  "offset": 0,
+                  "symbol": ".rodata.str1.1",
+                  "target": 4514591
+                }
+              ],
+              "path": "/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/std/src/sync/once.rs"
+            },
+            {
+              "offset": 73,
+              "symbol": "_RNvNtCsgEmfK2I1SDS_4core6option13unwrap_failed",
+              "kind": 9,
+              "dest": "0x64df830",
+              "target": 23596048
+            }
+          ],
+          "raw_equal": 66
+        },
+        {
+          "start": 36648496,
+          "end": 36648573,
+          "symbol": "_ZN3std4sync4once4Once15call_once_force28_$u7b$$u7b$closure$u7d$$u7d$17h26b03eb76d04e39cE",
+          "source_hex": "534883ec20488b07488b30488b580848c700000000004885f67425488d96a00000004889e7e8000000000f1004240f104c24100f114b100f11034883c4205bc3488d3d00000000ff1500000000",
+          "target_hex": "534883ec20488b07488b30488b580848c700000000004885f67425488d96a00000004889e7e8665069000f1004240f104c24100f114b100f11034883c4205bc3488d3dc99f1304ff15b3c11e04",
+          "fields": [
+            {
+              "offset": 38,
+              "symbol": ".text._ZN15alloy_consensus11transaction3rlp19RlpEcdsaEncodableTx17tx_hash_with_type17hd450b3aaedbfd8d2E",
+              "kind": 4,
+              "dest": "0x29886c0",
+              "callee_lengths": [
+                884,
+                1253
+              ]
+            },
+            {
+              "offset": 67,
+              "symbol": ".data.rel.ro..Lanon.51fca910ad84dca5d0fd6a89b6860acc.12",
+              "kind": 2,
+              "dest": "0x642d640",
+              "raw": "00000000000000004c00000000000000db00000031000000",
+              "pointers": [
+                {
+                  "offset": 0,
+                  "symbol": ".rodata.str1.1",
+                  "target": 4514591
+                }
+              ],
+              "path": "/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/std/src/sync/once.rs"
+            },
+            {
+              "offset": 73,
+              "symbol": "_RNvNtCsgEmfK2I1SDS_4core6option13unwrap_failed",
+              "kind": 9,
+              "dest": "0x64df830",
+              "target": 23596048
+            }
+          ],
+          "raw_equal": 66
+        }
+      ]
+    },
+    {
+      "variant": "legacy",
+      "initializer": {
+        "start": 36648975,
+        "end": 36649048,
+        "symbol": "_ZN3std4sync9once_lock17OnceLock$LT$T$GT$10initialize17h58bbe1292bd562e3E",
+        "source_hex": "8b472085c07501c34883ec28488d442410488930488978084883c720488d4c240748894810488d542408488902488d0d000000004c8d05000000006a015eff15000000004883c428c3",
+        "target_hex": "8b472085c07501c34883ec28488d442410488930488978084883c720488d4c240748894810488d542408488902488d0de59c13044c8d059e9c13046a015eff159dc11e044883c428c3",
+        "fields": [
+          {
+            "offset": 48,
+            "symbol": ".data.rel.ro..Lanon.51fca910ad84dca5d0fd6a89b6860acc.8",
+            "kind": 2,
+            "dest": "0x642d528",
+            "raw": "00000000000000000800000000000000080000000000000000000000000000000000000000000000",
+            "pointers": [
+              {
+                "offset": 24,
+                "symbol": ".text._ZN4core3ops8function6FnOnce40call_once$u7b$$u7b$vtable.shim$u7d$$u7d$17h312757145723ce43E",
+                "target": 36672592
+              },
+              {
+                "offset": 32,
+                "symbol": ".text._ZN3std4sync4once4Once15call_once_force28_$u7b$$u7b$closure$u7d$$u7d$17hd28dea6a2527bd0dE",
+                "target": 36648576
+              }
+            ]
+          },
+          {
+            "offset": 55,
+            "symbol": ".data.rel.ro..Lanon.51fca910ad84dca5d0fd6a89b6860acc.7",
+            "kind": 2,
+            "dest": "0x642d4e8",
+            "raw": "00000000000000004c00000000000000db00000014000000",
+            "pointers": [
+              {
+                "offset": 0,
+                "symbol": ".rodata.str1.1",
+                "target": 4514591
+              }
+            ],
+            "path": "/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/std/src/sync/once.rs"
+          },
+          {
+            "offset": 64,
+            "symbol": "_RNvMs0_NtNtNtNtCsjrHSEGnQ3l9_3std3sys4sync4once5futexNtB5_4Once4call",
+            "kind": 9,
+            "dest": "0x64df9f0",
+            "target": 97025360
+          }
+        ],
+        "raw_equal": 61
+      },
+      "methods": [
+        {
+          "start": 36672592,
+          "end": 36672672,
+          "symbol": "_ZN4core3ops8function6FnOnce40call_once$u7b$$u7b$vtable.shim$u7d$$u7d$17h312757145723ce43E",
+          "source_hex": "534883ec20488b07488b30488b580848c700000000004885f67428488d96900000004889e731c9ff15000000000f1004240f104c24100f114b100f11034883c4205bc3488d3d00000000ff1500000000",
+          "target_hex": "534883ec20488b07488b30488b580848c700000000004885f67428488d96900000004889e731c9ff15f3641e040f1004240f104c24100f114b100f11034883c4205bc3488d3da6411304ff1590631e04",
+          "fields": [
+            {
+              "offset": 41,
+              "symbol": "_ZN121_$LT$alloy_consensus..transaction..legacy..TxLegacy$u20$as$u20$alloy_consensus..transaction..rlp..RlpEcdsaEncodableTx$GT$17tx_hash_with_type17h473421ae7eb4fbf0E",
+              "kind": 9,
+              "dest": "0x64df970",
+              "target": 21178016
+            },
+            {
+              "offset": 70,
+              "symbol": ".data.rel.ro..Lanon.51fca910ad84dca5d0fd6a89b6860acc.12",
+              "kind": 2,
+              "dest": "0x642d640",
+              "raw": "00000000000000004c00000000000000db00000031000000",
+              "pointers": [
+                {
+                  "offset": 0,
+                  "symbol": ".rodata.str1.1",
+                  "target": 4514591
+                }
+              ],
+              "path": "/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/std/src/sync/once.rs"
+            },
+            {
+              "offset": 76,
+              "symbol": "_RNvNtCsgEmfK2I1SDS_4core6option13unwrap_failed",
+              "kind": 9,
+              "dest": "0x64df830",
+              "target": 23596048
+            }
+          ],
+          "raw_equal": 68
+        },
+        {
+          "start": 36648576,
+          "end": 36648656,
+          "symbol": "_ZN3std4sync4once4Once15call_once_force28_$u7b$$u7b$closure$u7d$$u7d$17hd28dea6a2527bd0dE",
+          "source_hex": "534883ec20488b07488b30488b580848c700000000004885f67428488d96900000004889e731c9ff15000000000f1004240f104c24100f114b100f11034883c4205bc3488d3d00000000ff1500000000",
+          "target_hex": "534883ec20488b07488b30488b580848c700000000004885f67428488d96900000004889e731c9ff15c3c21e040f1004240f104c24100f114b100f11034883c4205bc3488d3d769f1304ff1560c11e04",
+          "fields": [
+            {
+              "offset": 41,
+              "symbol": "_ZN121_$LT$alloy_consensus..transaction..legacy..TxLegacy$u20$as$u20$alloy_consensus..transaction..rlp..RlpEcdsaEncodableTx$GT$17tx_hash_with_type17h473421ae7eb4fbf0E",
+              "kind": 9,
+              "dest": "0x64df970",
+              "target": 21178016
+            },
+            {
+              "offset": 70,
+              "symbol": ".data.rel.ro..Lanon.51fca910ad84dca5d0fd6a89b6860acc.12",
+              "kind": 2,
+              "dest": "0x642d640",
+              "raw": "00000000000000004c00000000000000db00000031000000",
+              "pointers": [
+                {
+                  "offset": 0,
+                  "symbol": ".rodata.str1.1",
+                  "target": 4514591
+                }
+              ],
+              "path": "/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/std/src/sync/once.rs"
+            },
+            {
+              "offset": 76,
+              "symbol": "_RNvNtCsgEmfK2I1SDS_4core6option13unwrap_failed",
+              "kind": 9,
+              "dest": "0x64df830",
+              "target": 23596048
+            }
+          ],
+          "raw_equal": 68
+        }
+      ]
+    }
+  ]
+}

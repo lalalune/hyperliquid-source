@@ -15352,6 +15352,33 @@
       "source_kind": "first-party clean-room rebuild",
       "boundary_basis": "Full #115 FDE, field call xrefs, rustc 1.95.0 STT_FUNC, CFI and literals",
       "evidence": "research/work-items/RE-011-evm-block-json-22eb590/census.json"
+    },
+    {
+      "id": "node115-evm-json-header-2699f40",
+      "component": "evm",
+      "target": "node115",
+      "label": "StrRead JSON EvmDb (0x2699f40)",
+      "start": 40476480,
+      "end": 40476985,
+      "target_body_sha256": "b2a1ecfdbe3612b53a58f279acd6f3722ed279f34c6e362eb35d936f1da44254",
+      "source": {
+        "path": "research/work-items/RE-011-evm-json-header-4056950/bodies.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "length": 505,
+        "body_sha256": "6c7dea2467797d200729417b5dec7dd78c5d13ab2d26e77cd4838e7b88bb1b10"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Full #115 FDE, field call xrefs, rustc 1.95.0 STT_FUNC, CFI and literals",
+      "evidence": "research/work-items/RE-011-evm-json-header-4056950/census.json",
+      "relocations": {
+        "path": "research/work-items/RE-011-evm-json-header-4056950/census.json",
+        "pointer": [
+          "records",
+          0,
+          "relocations"
+        ]
+      }
     }
   ]
 }
