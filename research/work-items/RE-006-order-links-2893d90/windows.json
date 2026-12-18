@@ -1,0 +1,577 @@
+{
+  "target": {
+    "path": "artifacts/node/115/hl-node",
+    "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
+  },
+  "windows": [],
+  "replacements": [
+    {
+      "id": "node115-re006-owtry-2893d90",
+      "label": "Order wire record read through OrderWireSerde and try_from, from buffered MessagePack content (0x2893d90)",
+      "component": "orderbook",
+      "target": "node115",
+      "start": 42548624,
+      "end": 42548901,
+      "target_body_sha256": "df0f17349f2ec217151402d7450bf247a0467abe9fa5e2ef96a917f5b989b2e7",
+      "source": {
+        "path": "research/work-items/RE-006-order-links-2893d90/bodies.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "body_sha256": "df0f17349f2ec217151402d7450bf247a0467abe9fa5e2ef96a917f5b989b2e7"
+      },
+      "source_kind": "first-party rebuild",
+      "boundary_basis": "Complete #115 FDE, CFI and rustc 1.95.0 post-ThinLTO STT_FUNC with target-assisted ELF placement",
+      "evidence": "research/work-items/RE-006-order-links-2893d90/windows.json",
+      "relocations": null,
+      "prior_candidate": {
+        "id": "node115-re006-owtry-2893d90",
+        "label": "Order wire record read through OrderWireSerde and try_from, from buffered MessagePack content (0x2893d90)",
+        "component": "orderbook",
+        "target": "node115",
+        "start": 42548624,
+        "end": 42548901,
+        "target_body_sha256": "df0f17349f2ec217151402d7450bf247a0467abe9fa5e2ef96a917f5b989b2e7",
+        "source": {
+          "path": "research/work-items/RE-006-node115-order-wire-try-from/bodies.bin",
+          "encoding": "binary",
+          "offset": 262,
+          "body_sha256": "9a2cfdcc8a638b8008bda19e7daa7fe99430dc7f61c1fde5e708a39733cbbe64"
+        },
+        "source_kind": "first-party rebuild",
+        "boundary_basis": "Complete .eh_frame FDE matched by a rustc 1.95.0 ThinLTO overflow-checked rebuild of the RE-008 wires harness with one grouping form (RE-006)",
+        "evidence": "research/work-items/RE-006-node115-order-wire-try-from/README.md",
+        "relocations": {
+          "path": "research/work-items/RE-006-node115-order-wire-try-from/records.json",
+          "pointer": [
+            "records",
+            2,
+            "relocations"
+          ]
+        }
+      }
+    },
+    {
+      "id": "node115-re006-obw1-2869600",
+      "label": "m_2869600::visit (RE-006 order-book reconstruction; lead OrderWire_serde_visit_cgu3)",
+      "component": "orderbook",
+      "target": "node115",
+      "start": 42374656,
+      "end": 42374934,
+      "target_body_sha256": "01181515ec4b3fc41d752144b9ce5d2b1b3ed0cc8b73c2e2f32eea5ffe41d24c",
+      "source": {
+        "path": "research/work-items/RE-006-order-links-2893d90/bodies.bin",
+        "encoding": "binary",
+        "offset": 277,
+        "body_sha256": "01181515ec4b3fc41d752144b9ce5d2b1b3ed0cc8b73c2e2f32eea5ffe41d24c"
+      },
+      "source_kind": "first-party rebuild",
+      "boundary_basis": "Complete #115 FDE, CFI and rustc 1.95.0 post-ThinLTO STT_FUNC with target-assisted ELF placement",
+      "evidence": "research/work-items/RE-006-order-links-2893d90/windows.json",
+      "relocations": null,
+      "prior_candidate": {
+        "id": "node115-re006-obw1-2869600",
+        "label": "m_2869600::visit (RE-006 order-book reconstruction; lead OrderWire_serde_visit_cgu3)",
+        "component": "orderbook",
+        "target": "node115",
+        "start": 42374656,
+        "end": 42374934,
+        "target_body_sha256": "01181515ec4b3fc41d752144b9ce5d2b1b3ed0cc8b73c2e2f32eea5ffe41d24c",
+        "source": {
+          "path": "research/work-items/RE-006-node115-orderbook-fde-wave1/bodies.bin",
+          "encoding": "binary",
+          "offset": 1008,
+          "body_sha256": "6db8cdcd72ee8ebb7ee1fd9cebe4a0744e8518d214752a14d00e1ea06ee68978"
+        },
+        "source_kind": "first-party rebuild",
+        "boundary_basis": "Complete .eh_frame .text FDE matched to an independently authored rustc 1.95.0 ThinLTO order-book reconstruction (RE-006)",
+        "evidence": "research/work-items/RE-006-node115-orderbook-fde-wave1/README.md",
+        "relocations": {
+          "path": "research/work-items/RE-006-node115-orderbook-fde-wave1/windows.json",
+          "pointer": [
+            "relocations",
+            4
+          ]
+        }
+      }
+    },
+    {
+      "id": "node115-re006-owtry-3be4410",
+      "label": "Order wire record read through OrderWireSerde and try_from, from buffered MessagePack content (0x3be4410)",
+      "component": "orderbook",
+      "target": "node115",
+      "start": 62800912,
+      "end": 62801189,
+      "target_body_sha256": "ab47c80f9bfb2c5ea0f56930fd304325e300b2173ab3b4dee12527da38160dff",
+      "source": {
+        "path": "research/work-items/RE-006-order-links-2893d90/bodies.bin",
+        "encoding": "binary",
+        "offset": 555,
+        "body_sha256": "ab47c80f9bfb2c5ea0f56930fd304325e300b2173ab3b4dee12527da38160dff"
+      },
+      "source_kind": "first-party rebuild",
+      "boundary_basis": "Complete #115 FDE, CFI and rustc 1.95.0 post-ThinLTO STT_FUNC with target-assisted ELF placement",
+      "evidence": "research/work-items/RE-006-order-links-2893d90/windows.json",
+      "relocations": null,
+      "prior_candidate": {
+        "id": "node115-re006-owtry-3be4410",
+        "label": "Order wire record read through OrderWireSerde and try_from, from buffered MessagePack content (0x3be4410)",
+        "component": "orderbook",
+        "target": "node115",
+        "start": 62800912,
+        "end": 62801189,
+        "target_body_sha256": "ab47c80f9bfb2c5ea0f56930fd304325e300b2173ab3b4dee12527da38160dff",
+        "source": {
+          "path": "research/work-items/RE-006-node115-order-wire-try-from/bodies.bin",
+          "encoding": "binary",
+          "offset": 262,
+          "body_sha256": "9a2cfdcc8a638b8008bda19e7daa7fe99430dc7f61c1fde5e708a39733cbbe64"
+        },
+        "source_kind": "first-party rebuild",
+        "boundary_basis": "Complete .eh_frame FDE matched by a rustc 1.95.0 ThinLTO overflow-checked rebuild of the RE-008 wires harness with one grouping form (RE-006)",
+        "evidence": "research/work-items/RE-006-node115-order-wire-try-from/README.md",
+        "relocations": {
+          "path": "research/work-items/RE-006-node115-order-wire-try-from/records.json",
+          "pointer": [
+            "records",
+            3,
+            "relocations"
+          ]
+        }
+      }
+    },
+    {
+      "id": "node115-re006-obw1-3bd0ff0",
+      "label": "m_3bd0ff0::visit (RE-006 order-book reconstruction; lead OrderWire_serde_visit_cgu4)",
+      "component": "orderbook",
+      "target": "node115",
+      "start": 62722032,
+      "end": 62722310,
+      "target_body_sha256": "36b26f9ad74df3e8862e8f6e621e801c1ca53034872e6d31f39c238e604f5e83",
+      "source": {
+        "path": "research/work-items/RE-006-order-links-2893d90/bodies.bin",
+        "encoding": "binary",
+        "offset": 832,
+        "body_sha256": "36b26f9ad74df3e8862e8f6e621e801c1ca53034872e6d31f39c238e604f5e83"
+      },
+      "source_kind": "first-party rebuild",
+      "boundary_basis": "Complete #115 FDE, CFI and rustc 1.95.0 post-ThinLTO STT_FUNC with target-assisted ELF placement",
+      "evidence": "research/work-items/RE-006-order-links-2893d90/windows.json",
+      "relocations": null,
+      "prior_candidate": {
+        "id": "node115-re006-obw1-3bd0ff0",
+        "label": "m_3bd0ff0::visit (RE-006 order-book reconstruction; lead OrderWire_serde_visit_cgu4)",
+        "component": "orderbook",
+        "target": "node115",
+        "start": 62722032,
+        "end": 62722310,
+        "target_body_sha256": "36b26f9ad74df3e8862e8f6e621e801c1ca53034872e6d31f39c238e604f5e83",
+        "source": {
+          "path": "research/work-items/RE-006-node115-orderbook-fde-wave1/bodies.bin",
+          "encoding": "binary",
+          "offset": 1008,
+          "body_sha256": "6db8cdcd72ee8ebb7ee1fd9cebe4a0744e8518d214752a14d00e1ea06ee68978"
+        },
+        "source_kind": "first-party rebuild",
+        "boundary_basis": "Complete .eh_frame .text FDE matched to an independently authored rustc 1.95.0 ThinLTO order-book reconstruction (RE-006)",
+        "evidence": "research/work-items/RE-006-node115-orderbook-fde-wave1/README.md",
+        "relocations": {
+          "path": "research/work-items/RE-006-node115-orderbook-fde-wave1/windows.json",
+          "pointer": [
+            "relocations",
+            9
+          ]
+        }
+      }
+    },
+    {
+      "id": "node115-re006-owtry-5179d50",
+      "label": "Order wire record read through OrderWireSerde and try_from, from buffered MessagePack content (0x5179d50)",
+      "component": "orderbook",
+      "target": "node115",
+      "start": 85433680,
+      "end": 85433957,
+      "target_body_sha256": "ac2602190f2150218109d962998148f1c4869271c225ee2156850a31d6045cbd",
+      "source": {
+        "path": "research/work-items/RE-006-order-links-2893d90/bodies.bin",
+        "encoding": "binary",
+        "offset": 1110,
+        "body_sha256": "ac2602190f2150218109d962998148f1c4869271c225ee2156850a31d6045cbd"
+      },
+      "source_kind": "first-party rebuild",
+      "boundary_basis": "Complete #115 FDE, CFI and rustc 1.95.0 post-ThinLTO STT_FUNC with target-assisted ELF placement",
+      "evidence": "research/work-items/RE-006-order-links-2893d90/windows.json",
+      "relocations": null,
+      "prior_candidate": {
+        "id": "node115-re006-owtry-5179d50",
+        "label": "Order wire record read through OrderWireSerde and try_from, from buffered MessagePack content (0x5179d50)",
+        "component": "orderbook",
+        "target": "node115",
+        "start": 85433680,
+        "end": 85433957,
+        "target_body_sha256": "ac2602190f2150218109d962998148f1c4869271c225ee2156850a31d6045cbd",
+        "source": {
+          "path": "research/work-items/RE-006-node115-order-wire-try-from/bodies.bin",
+          "encoding": "binary",
+          "offset": 262,
+          "body_sha256": "9a2cfdcc8a638b8008bda19e7daa7fe99430dc7f61c1fde5e708a39733cbbe64"
+        },
+        "source_kind": "first-party rebuild",
+        "boundary_basis": "Complete .eh_frame FDE matched by a rustc 1.95.0 ThinLTO overflow-checked rebuild of the RE-008 wires harness with one grouping form (RE-006)",
+        "evidence": "research/work-items/RE-006-node115-order-wire-try-from/README.md",
+        "relocations": {
+          "path": "research/work-items/RE-006-node115-order-wire-try-from/records.json",
+          "pointer": [
+            "records",
+            4,
+            "relocations"
+          ]
+        }
+      }
+    },
+    {
+      "id": "node115-re006-obw1-5171cc0",
+      "label": "m_5171cc0::visit (RE-006 order-book reconstruction; lead OrderWire_serde_visit_str)",
+      "component": "orderbook",
+      "target": "node115",
+      "start": 85400768,
+      "end": 85401046,
+      "target_body_sha256": "fb121e16d8f3dd2c9271a0f220e6f0e4e8bc7e4510895c9b1c43b708512724ab",
+      "source": {
+        "path": "research/work-items/RE-006-order-links-2893d90/bodies.bin",
+        "encoding": "binary",
+        "offset": 1387,
+        "body_sha256": "fb121e16d8f3dd2c9271a0f220e6f0e4e8bc7e4510895c9b1c43b708512724ab"
+      },
+      "source_kind": "first-party rebuild",
+      "boundary_basis": "Complete #115 FDE, CFI and rustc 1.95.0 post-ThinLTO STT_FUNC with target-assisted ELF placement",
+      "evidence": "research/work-items/RE-006-order-links-2893d90/windows.json",
+      "relocations": null,
+      "prior_candidate": {
+        "id": "node115-re006-obw1-5171cc0",
+        "label": "m_5171cc0::visit (RE-006 order-book reconstruction; lead OrderWire_serde_visit_str)",
+        "component": "orderbook",
+        "target": "node115",
+        "start": 85400768,
+        "end": 85401046,
+        "target_body_sha256": "fb121e16d8f3dd2c9271a0f220e6f0e4e8bc7e4510895c9b1c43b708512724ab",
+        "source": {
+          "path": "research/work-items/RE-006-node115-orderbook-fde-wave1/bodies.bin",
+          "encoding": "binary",
+          "offset": 1008,
+          "body_sha256": "6db8cdcd72ee8ebb7ee1fd9cebe4a0744e8518d214752a14d00e1ea06ee68978"
+        },
+        "source_kind": "first-party rebuild",
+        "boundary_basis": "Complete .eh_frame .text FDE matched to an independently authored rustc 1.95.0 ThinLTO order-book reconstruction (RE-006)",
+        "evidence": "research/work-items/RE-006-node115-orderbook-fde-wave1/README.md",
+        "relocations": {
+          "path": "research/work-items/RE-006-node115-orderbook-fde-wave1/windows.json",
+          "pointer": [
+            "relocations",
+            13
+          ]
+        }
+      }
+    },
+    {
+      "id": "node115-re006-owtry-2893c80",
+      "label": "Order wire record read through OrderWireSerde and try_from, from buffered JSON content (0x2893c80)",
+      "component": "orderbook",
+      "target": "node115",
+      "start": 42548352,
+      "end": 42548614,
+      "target_body_sha256": "fe19928da4db62106dbf3741fa3933dcf3dbb2b9ff30a26c90b6ec979f42998c",
+      "source": {
+        "path": "research/work-items/RE-006-order-links-2893d90/bodies.bin",
+        "encoding": "binary",
+        "offset": 1665,
+        "body_sha256": "fe19928da4db62106dbf3741fa3933dcf3dbb2b9ff30a26c90b6ec979f42998c"
+      },
+      "source_kind": "first-party rebuild",
+      "boundary_basis": "Complete #115 FDE, CFI and rustc 1.95.0 post-ThinLTO STT_FUNC with target-assisted ELF placement",
+      "evidence": "research/work-items/RE-006-order-links-2893d90/windows.json",
+      "relocations": null,
+      "prior_candidate": {
+        "id": "node115-re006-owtry-2893c80",
+        "label": "Order wire record read through OrderWireSerde and try_from, from buffered JSON content (0x2893c80)",
+        "component": "orderbook",
+        "target": "node115",
+        "start": 42548352,
+        "end": 42548614,
+        "target_body_sha256": "fe19928da4db62106dbf3741fa3933dcf3dbb2b9ff30a26c90b6ec979f42998c",
+        "source": {
+          "path": "research/work-items/RE-006-node115-order-wire-try-from/bodies.bin",
+          "encoding": "binary",
+          "offset": 0,
+          "body_sha256": "6ba15398a1a3b6609e435b9bae5d675ee2635237831e5d663344c5d673fbd426"
+        },
+        "source_kind": "first-party rebuild",
+        "boundary_basis": "Complete .eh_frame FDE matched by a rustc 1.95.0 ThinLTO overflow-checked rebuild of the RE-008 wires harness with one grouping form (RE-006)",
+        "evidence": "research/work-items/RE-006-node115-order-wire-try-from/README.md",
+        "relocations": {
+          "path": "research/work-items/RE-006-node115-order-wire-try-from/records.json",
+          "pointer": [
+            "records",
+            0,
+            "relocations"
+          ]
+        }
+      }
+    },
+    {
+      "id": "node115-re006-obw1-28694e0",
+      "label": "m_28694e0::visit (RE-006 order-book reconstruction; lead OrderWire_serde_visit_cgu2)",
+      "component": "orderbook",
+      "target": "node115",
+      "start": 42374368,
+      "end": 42374646,
+      "target_body_sha256": "2daa00a6b42b3714522d590571f22e8aa83a0d9f30b983c8e7b24042ea38f5c4",
+      "source": {
+        "path": "research/work-items/RE-006-order-links-2893d90/bodies.bin",
+        "encoding": "binary",
+        "offset": 1927,
+        "body_sha256": "2daa00a6b42b3714522d590571f22e8aa83a0d9f30b983c8e7b24042ea38f5c4"
+      },
+      "source_kind": "first-party rebuild",
+      "boundary_basis": "Complete #115 FDE, CFI and rustc 1.95.0 post-ThinLTO STT_FUNC with target-assisted ELF placement",
+      "evidence": "research/work-items/RE-006-order-links-2893d90/windows.json",
+      "relocations": null,
+      "prior_candidate": {
+        "id": "node115-re006-obw1-28694e0",
+        "label": "m_28694e0::visit (RE-006 order-book reconstruction; lead OrderWire_serde_visit_cgu2)",
+        "component": "orderbook",
+        "target": "node115",
+        "start": 42374368,
+        "end": 42374646,
+        "target_body_sha256": "2daa00a6b42b3714522d590571f22e8aa83a0d9f30b983c8e7b24042ea38f5c4",
+        "source": {
+          "path": "research/work-items/RE-006-node115-orderbook-fde-wave1/bodies.bin",
+          "encoding": "binary",
+          "offset": 730,
+          "body_sha256": "49702a855ac23e999f3e9ef4c1750fa70716e1a5b4ade2ce3909658e22e54455"
+        },
+        "source_kind": "first-party rebuild",
+        "boundary_basis": "Complete .eh_frame .text FDE matched to an independently authored rustc 1.95.0 ThinLTO order-book reconstruction (RE-006)",
+        "evidence": "research/work-items/RE-006-node115-orderbook-fde-wave1/README.md",
+        "relocations": {
+          "path": "research/work-items/RE-006-node115-orderbook-fde-wave1/windows.json",
+          "pointer": [
+            "relocations",
+            3
+          ]
+        }
+      }
+    },
+    {
+      "id": "node115-re006-owtry-3be4300",
+      "label": "Order wire record read through OrderWireSerde and try_from, from buffered JSON content (0x3be4300)",
+      "component": "orderbook",
+      "target": "node115",
+      "start": 62800640,
+      "end": 62800902,
+      "target_body_sha256": "77912cd13149114f544d861f350c311a29f971056f9f38a323782859ecf2165b",
+      "source": {
+        "path": "research/work-items/RE-006-order-links-2893d90/bodies.bin",
+        "encoding": "binary",
+        "offset": 2205,
+        "body_sha256": "77912cd13149114f544d861f350c311a29f971056f9f38a323782859ecf2165b"
+      },
+      "source_kind": "first-party rebuild",
+      "boundary_basis": "Complete #115 FDE, CFI and rustc 1.95.0 post-ThinLTO STT_FUNC with target-assisted ELF placement",
+      "evidence": "research/work-items/RE-006-order-links-2893d90/windows.json",
+      "relocations": null,
+      "prior_candidate": {
+        "id": "node115-re006-owtry-3be4300",
+        "label": "Order wire record read through OrderWireSerde and try_from, from buffered JSON content (0x3be4300)",
+        "component": "orderbook",
+        "target": "node115",
+        "start": 62800640,
+        "end": 62800902,
+        "target_body_sha256": "77912cd13149114f544d861f350c311a29f971056f9f38a323782859ecf2165b",
+        "source": {
+          "path": "research/work-items/RE-006-node115-order-wire-try-from/bodies.bin",
+          "encoding": "binary",
+          "offset": 0,
+          "body_sha256": "6ba15398a1a3b6609e435b9bae5d675ee2635237831e5d663344c5d673fbd426"
+        },
+        "source_kind": "first-party rebuild",
+        "boundary_basis": "Complete .eh_frame FDE matched by a rustc 1.95.0 ThinLTO overflow-checked rebuild of the RE-008 wires harness with one grouping form (RE-006)",
+        "evidence": "research/work-items/RE-006-node115-order-wire-try-from/README.md",
+        "relocations": {
+          "path": "research/work-items/RE-006-node115-order-wire-try-from/records.json",
+          "pointer": [
+            "records",
+            1,
+            "relocations"
+          ]
+        }
+      }
+    },
+    {
+      "id": "node115-re006-obw1-3bd1110",
+      "label": "m_3bd1110::visit (RE-006 order-book reconstruction; lead OrderWire_serde_visit_cgu5)",
+      "component": "orderbook",
+      "target": "node115",
+      "start": 62722320,
+      "end": 62722598,
+      "target_body_sha256": "b974c949be5d231a8e85484060f5ede3468fa6cae6056f2194feb110901a0b1c",
+      "source": {
+        "path": "research/work-items/RE-006-order-links-2893d90/bodies.bin",
+        "encoding": "binary",
+        "offset": 2467,
+        "body_sha256": "b974c949be5d231a8e85484060f5ede3468fa6cae6056f2194feb110901a0b1c"
+      },
+      "source_kind": "first-party rebuild",
+      "boundary_basis": "Complete #115 FDE, CFI and rustc 1.95.0 post-ThinLTO STT_FUNC with target-assisted ELF placement",
+      "evidence": "research/work-items/RE-006-order-links-2893d90/windows.json",
+      "relocations": null,
+      "prior_candidate": {
+        "id": "node115-re006-obw1-3bd1110",
+        "label": "m_3bd1110::visit (RE-006 order-book reconstruction; lead OrderWire_serde_visit_cgu5)",
+        "component": "orderbook",
+        "target": "node115",
+        "start": 62722320,
+        "end": 62722598,
+        "target_body_sha256": "b974c949be5d231a8e85484060f5ede3468fa6cae6056f2194feb110901a0b1c",
+        "source": {
+          "path": "research/work-items/RE-006-node115-orderbook-fde-wave1/bodies.bin",
+          "encoding": "binary",
+          "offset": 730,
+          "body_sha256": "49702a855ac23e999f3e9ef4c1750fa70716e1a5b4ade2ce3909658e22e54455"
+        },
+        "source_kind": "first-party rebuild",
+        "boundary_basis": "Complete .eh_frame .text FDE matched to an independently authored rustc 1.95.0 ThinLTO order-book reconstruction (RE-006)",
+        "evidence": "research/work-items/RE-006-node115-orderbook-fde-wave1/README.md",
+        "relocations": {
+          "path": "research/work-items/RE-006-node115-orderbook-fde-wave1/windows.json",
+          "pointer": [
+            "relocations",
+            10
+          ]
+        }
+      }
+    },
+    {
+      "id": "node115-re006-obw1-5171440",
+      "label": "m_5171440::visit (RE-006 order-book reconstruction; lead TwapWire_serde_visit_str)",
+      "component": "orderbook",
+      "target": "node115",
+      "start": 85398592,
+      "end": 85398839,
+      "target_body_sha256": "73805e83cdd35d0113a417ecb5142faf8ccdb55326d8b2a1c75ff4d197cc1e62",
+      "source": {
+        "path": "research/work-items/RE-006-order-links-2893d90/bodies.bin",
+        "encoding": "binary",
+        "offset": 2745,
+        "body_sha256": "73805e83cdd35d0113a417ecb5142faf8ccdb55326d8b2a1c75ff4d197cc1e62"
+      },
+      "source_kind": "first-party rebuild",
+      "boundary_basis": "Complete #115 FDE, CFI and rustc 1.95.0 post-ThinLTO STT_FUNC with target-assisted ELF placement",
+      "evidence": "research/work-items/RE-006-order-links-2893d90/windows.json",
+      "relocations": null,
+      "prior_candidate": {
+        "id": "node115-re006-obw1-5171440",
+        "label": "m_5171440::visit (RE-006 order-book reconstruction; lead TwapWire_serde_visit_str)",
+        "component": "orderbook",
+        "target": "node115",
+        "start": 85398592,
+        "end": 85398839,
+        "target_body_sha256": "73805e83cdd35d0113a417ecb5142faf8ccdb55326d8b2a1c75ff4d197cc1e62",
+        "source": {
+          "path": "research/work-items/RE-006-node115-orderbook-fde-wave1/bodies.bin",
+          "encoding": "binary",
+          "offset": 236,
+          "body_sha256": "4ddbbe52c7ffab72982f4c7225f7a1453ecb4e8b629fe4b4307fde37b2eef695"
+        },
+        "source_kind": "first-party rebuild",
+        "boundary_basis": "Complete .eh_frame .text FDE matched to an independently authored rustc 1.95.0 ThinLTO order-book reconstruction (RE-006)",
+        "evidence": "research/work-items/RE-006-node115-orderbook-fde-wave1/README.md",
+        "relocations": {
+          "path": "research/work-items/RE-006-node115-orderbook-fde-wave1/windows.json",
+          "pointer": [
+            "relocations",
+            12
+          ]
+        }
+      }
+    }
+  ],
+  "comparisons": [
+    {
+      "start": 42548624,
+      "raw_sha256": "9a2cfdcc8a638b8008bda19e7daa7fe99430dc7f61c1fde5e708a39733cbbe64",
+      "raw_equal": 257,
+      "placed_equal": 277,
+      "fields": 5
+    },
+    {
+      "start": 42374656,
+      "raw_sha256": "6db8cdcd72ee8ebb7ee1fd9cebe4a0744e8518d214752a14d00e1ea06ee68978",
+      "raw_equal": 270,
+      "placed_equal": 278,
+      "fields": 2
+    },
+    {
+      "start": 62800912,
+      "raw_sha256": "9a2cfdcc8a638b8008bda19e7daa7fe99430dc7f61c1fde5e708a39733cbbe64",
+      "raw_equal": 257,
+      "placed_equal": 277,
+      "fields": 5
+    },
+    {
+      "start": 62722032,
+      "raw_sha256": "6db8cdcd72ee8ebb7ee1fd9cebe4a0744e8518d214752a14d00e1ea06ee68978",
+      "raw_equal": 270,
+      "placed_equal": 278,
+      "fields": 2
+    },
+    {
+      "start": 85433680,
+      "raw_sha256": "9a2cfdcc8a638b8008bda19e7daa7fe99430dc7f61c1fde5e708a39733cbbe64",
+      "raw_equal": 259,
+      "placed_equal": 277,
+      "fields": 5
+    },
+    {
+      "start": 85400768,
+      "raw_sha256": "6db8cdcd72ee8ebb7ee1fd9cebe4a0744e8518d214752a14d00e1ea06ee68978",
+      "raw_equal": 270,
+      "placed_equal": 278,
+      "fields": 2
+    },
+    {
+      "start": 42548352,
+      "raw_sha256": "6ba15398a1a3b6609e435b9bae5d675ee2635237831e5d663344c5d673fbd426",
+      "raw_equal": 243,
+      "placed_equal": 262,
+      "fields": 5
+    },
+    {
+      "start": 42374368,
+      "raw_sha256": "49702a855ac23e999f3e9ef4c1750fa70716e1a5b4ade2ce3909658e22e54455",
+      "raw_equal": 270,
+      "placed_equal": 278,
+      "fields": 2
+    },
+    {
+      "start": 62800640,
+      "raw_sha256": "6ba15398a1a3b6609e435b9bae5d675ee2635237831e5d663344c5d673fbd426",
+      "raw_equal": 243,
+      "placed_equal": 262,
+      "fields": 5
+    },
+    {
+      "start": 62722320,
+      "raw_sha256": "49702a855ac23e999f3e9ef4c1750fa70716e1a5b4ade2ce3909658e22e54455",
+      "raw_equal": 270,
+      "placed_equal": 278,
+      "fields": 2
+    },
+    {
+      "start": 85398592,
+      "raw_sha256": "4ddbbe52c7ffab72982f4c7225f7a1453ecb4e8b629fe4b4307fde37b2eef695",
+      "raw_equal": 239,
+      "placed_equal": 247,
+      "fields": 2
+    }
+  ]
+}
