@@ -372,6 +372,25 @@ fn canonical_rate_limit_ip(ip: IpAddr) -> IpAddr {
                     segments[7] as u8,
                 ));
             }
+            // The local-use NAT64 prefix (`64:ff9b:1::/48`,
+            // RFC 8215) embeds the same IPv4 client split around
+            // the zero "u" octet (RFC 6052): the first two octets
+            // in bits 48..64, the third in bits 72..80 and the
+            // fourth in bits 80..88, so a client reaching the
+            // limiter through a local NAT64 translator and directly
+            // over IPv4 would otherwise hold two buckets and twice
+            // the budget by alternating spellings, the same split
+            // the well-known-prefix arm above closes. A non-zero
+            // "u" octet is not an embedded address and keeps its
+            // own bucket.
+            if segments[..3] == [0x64, 0xff9b, 1] && segments[4] >> 8 == 0 {
+                return IpAddr::V4(Ipv4Addr::new(
+                    (segments[3] >> 8) as u8,
+                    segments[3] as u8,
+                    segments[4] as u8,
+                    (segments[5] >> 8) as u8,
+                ));
+            }
             // A 6to4 address (`2002::/16`, RFC 3056) embeds the
             // site's IPv4 address in bits 16..48, so a client
             // reaching the limiter through its 6to4 relay and
@@ -927,6 +946,32 @@ mod tests {
         // A neighbouring identifier that is not ISATAP keeps its
         // own IPv6 bucket.
         let other: IpAddr = "fe80::5eff:cb00:7107".parse().unwrap();
+        assert_eq!(canonical_rate_limit_ip(other), other);
+    }
+
+    #[test]
+    fn local_nat64_spelling_shares_the_plain_ipv4_bucket() {
+        // 203.0.113.7 under 64:ff9b:1::/48 is
+        // 64:ff9b:1:cb00:71:700:: (cb00, then the zero "u" octet
+        // with 71, then 07 in the high octet of the next group).
+        let embedded: IpAddr = "64:ff9b:1:cb00:71:700::".parse().unwrap();
+        let plain: IpAddr = "203.0.113.7".parse().unwrap();
+        assert_eq!(canonical_rate_limit_ip(embedded), plain);
+        let mut limiter = InfoRequestRateLimiter::new(20, 60_000);
+        limiter
+            .check_and_record(UserIp(embedded), InfoRequestKind::Meta, 1_000, 0.0)
+            .unwrap();
+        // The plain spelling sees the local NAT64 charge: one
+        // bucket, so a second Meta is over the 20 budget instead
+        // of opening a second bucket.
+        assert_eq!(limiter.used_weight(plain, 1_000), 20);
+        assert_eq!(limiter.entries.len(), 1);
+        assert!(limiter
+            .check_and_record(UserIp(plain), InfoRequestKind::Meta, 1_000, 0.0)
+            .is_err());
+        // A non-zero "u" octet is not an RFC 6052 embedding and
+        // keeps its own IPv6 bucket.
+        let other: IpAddr = "64:ff9b:1:cb00:171:700::".parse().unwrap();
         assert_eq!(canonical_rate_limit_ip(other), other);
     }
 }
