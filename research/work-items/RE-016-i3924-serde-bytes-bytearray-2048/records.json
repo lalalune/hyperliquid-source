@@ -1,0 +1,158 @@
+{
+ "node_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "records": [
+  {
+   "start": 66827920,
+   "end": 66828051,
+   "symbol": "_ZN93_$LT$serde_bytes..bytearray..ByteArrayVisitor$LT$_$GT$$u20$as$u20$serde_core..de..Visitor$GT$11visit_bytes17h5e50024737688957E",
+   "source_offset": 0,
+   "source_body_sha256": "608092ec871efc4386a516253a30ba7e983c67fd8cbe83a5c6c3564d814dedf0",
+   "target_body_sha256": "c65016e92eeff5fe83040545612cb4673b8bb22facb954059a79d68462000211",
+   "unproven": 0,
+   "relocations": [
+    {
+     "offset": 43,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "destination": "0x64df508",
+     "operand": "call",
+     "rebuilt": "memcpy",
+     "proof": "import-name-equal"
+    },
+    {
+     "offset": 66,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "destination": "0x647af80",
+     "operand": "lea",
+     "rebuilt": "anon.5c8d3d4c31d47b44790bd651c8d09ec2.0.llvm.11871165940233823438",
+     "proof": "data-equal:32"
+    },
+    {
+     "offset": 87,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "destination": "0x2f7fe90",
+     "operand": "call",
+     "rebuilt": "_ZN10serde_core2de5Error14invalid_length17ha64f3bba4ea908c9E",
+     "proof": "callee-body-equal"
+    }
+   ]
+  },
+  {
+   "start": 66828880,
+   "end": 66829011,
+   "symbol": "_ZN93_$LT$serde_bytes..bytearray..ByteArrayVisitor$LT$_$GT$$u20$as$u20$serde_core..de..Visitor$GT$9visit_str17ha8c441500f8888ecE",
+   "source_offset": 131,
+   "source_body_sha256": "c84a3c52b6b4273450a62906f4c7294830cd58e41c7498dc6db4d66e9e5df7bd",
+   "target_body_sha256": "372b564a199ca4244ba1cac369241900b81747f7e6e20ec53ca5d95cc7bafc19",
+   "unproven": 0,
+   "relocations": [
+    {
+     "offset": 43,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "destination": "0x64df508",
+     "operand": "call",
+     "rebuilt": "memcpy",
+     "proof": "import-name-equal"
+    },
+    {
+     "offset": 66,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "destination": "0x647af80",
+     "operand": "lea",
+     "rebuilt": "anon.5c8d3d4c31d47b44790bd651c8d09ec2.0.llvm.11871165940233823438",
+     "proof": "data-equal:32"
+    },
+    {
+     "offset": 87,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "destination": "0x2f7fe90",
+     "operand": "call",
+     "rebuilt": "_ZN10serde_core2de5Error14invalid_length17ha64f3bba4ea908c9E",
+     "proof": "callee-body-equal"
+    }
+   ]
+  },
+  {
+   "start": 66828560,
+   "end": 66828872,
+   "symbol": "_ZN93_$LT$serde_bytes..bytearray..ByteArrayVisitor$LT$_$GT$$u20$as$u20$serde_core..de..Visitor$GT$9visit_seq17h19e40ec3e6fbbc8bE",
+   "source_offset": 262,
+   "source_body_sha256": "51d9502c212324241eb1a1ebe884005300bfc876baf9969ce888e3cafdbbccbe",
+   "target_body_sha256": "46bbc7ddf6bd2e28962930ac6bc6550255cf9a2ada23a5534b17b634be3672a9",
+   "unproven": 0,
+   "relocations": [
+    {
+     "offset": 35,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "destination": "0x64df750",
+     "operand": "call",
+     "rebuilt": "memset",
+     "proof": "import-name-equal"
+    },
+    {
+     "offset": 219,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "destination": "0x64df508",
+     "operand": "call",
+     "rebuilt": "memcpy",
+     "proof": "import-name-equal"
+    },
+    {
+     "offset": 246,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "destination": "0x647af80",
+     "operand": "lea",
+     "rebuilt": "anon.5c8d3d4c31d47b44790bd651c8d09ec2.0.llvm.11871165940233823438",
+     "proof": "data-equal:32"
+    },
+    {
+     "offset": 264,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "destination": "0x2f7fe90",
+     "operand": "call",
+     "rebuilt": "_ZN10serde_core2de5Error14invalid_length17ha64f3bba4ea908c9E",
+     "proof": "callee-body-equal"
+    },
+    {
+     "offset": 302,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "destination": "0x6473f88",
+     "operand": "lea",
+     "rebuilt": "serde_core/src/de/value.rs:1096:17",
+     "proof": "location-equal"
+    },
+    {
+     "offset": 308,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "destination": "0x64df520",
+     "operand": "call",
+     "rebuilt": "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow",
+     "proof": "got-callee-body-equal"
+    }
+   ]
+  }
+ ]
+}

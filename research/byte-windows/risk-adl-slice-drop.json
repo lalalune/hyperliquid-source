@@ -1,0 +1,33 @@
+{
+  "schema_version": 1,
+  "windows": [
+    {
+      "id": "node115-risk-adl-slice-drop-3da3bd0",
+      "target": "node115",
+      "component": "risk",
+      "dependency": "rust-core",
+      "start": 64633808,
+      "end": 64633868,
+      "label": "Slice drop loop over 648-byte entries, reached from auto-deleveraging",
+      "source_kind": "independently authored Rust calling core::ptr::drop_in_place; unplaced compiler object",
+      "target_body_sha256": "c50ae906069d384bd0c69f9cf7f8b1cb027d7ae055fb20926b9cc87739ebf130",
+      "boundary_basis": "Complete .eh_frame FDE and complete rustc 1.95.0 STT_FUNC; exact external call binding",
+      "evidence": "research/work-items/RE-007-node115-risk-adl-slice-drop/records.json",
+      "source": {
+        "path": "research/work-items/RE-007-node115-risk-adl-slice-drop/bodies.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "length": 60,
+        "body_sha256": "998e2db50a791d30478e5ead2b2851515d9a0c6e707a1aefe53773cd03ba328a"
+      },
+      "relocations": {
+        "path": "research/work-items/RE-007-node115-risk-adl-slice-drop/records.json",
+        "pointer": [
+          "records",
+          0,
+          "relocations"
+        ]
+      }
+    }
+  ]
+}
