@@ -1,0 +1,56 @@
+RE-001 #3906 node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 capstone 5.0.7
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+research/work-items/RE-001-node115-l1map-oracle-entries/entry.rs cfd3cd0d85d9625cbad0edaa83816c08e553d0aaf899802e343e922282f1e4ab
+src/node115-base/src/l1_map.rs 078e5d6b1a638c2642d48f4c360d5cdb114a634bb6e99f8783a0caa649743fdf
+research/work-items/RE-007-risk-oracle-tree-search/search.rs 0292575c94d26706dd7d478843f506de6fe9bfd9aa5a30792254de84785e8e1c
+research/work-items/RE-001-node115-oracle-row-cleanup/cleanup.rs e5133baf1a7aab733d20a6918e5b257452c442df75fb655c62f9b777f1072c9a
+research/work-items/RE-001-node115-l1map-vote-order/census.py bb471dc84b2e4bf6c313cc18594f7825495bd06e2157c3dfa0aa0454b5e6345c
+research/work-items/RE-010-i3919-exchange-scan-map/census.py 1ac76d98f861dfc403c0144bb4b0c241c6d3c9528a8033dd36fe46285e5095e4
+selected callers {'0x366fb10': {'start': 57080064, 'end': 57080804, 'call': 'e8ab886500', 'target': 63734720}, '0x433d961': {'start': 70506800, 'end': 70507089, 'call': 'e85aaa98ff', 'target': 63734720}, '0x38bacbc': {'start': 59483600, 'end': 59486564, 'call': 'e8ffd64000', 'target': 63734720}, '0x366f7e0': {'start': 57078832, 'end': 57080063, 'call': 'e8bb396600', 'target': 63779232}}
+
+running 5 tests
+test l1_map::tests::insert_transfers_vector_ownership_across_promotion ... ok
+test l1_map::tests::lazy_insert_reads_the_input_only_on_a_miss ... ok
+test l1_map::tests::small_and_large_entry_operations_match ... ok
+test tests::hit_at_limit_and_promotion_on_miss ... ok
+test tests::small_tree_boundary ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+0x3cc83c0 960 958 same outside fields ['0x3cc83c0']
+CIE FDE LSDA 32 84 36 [[0, 256, 0, 0], [256, 11, 963, 0], [267, 389, 0, 0], [656, 11, 931, 0], [667, 327, 0, 0]]
+helper 0x3dac1e0 753 753 common-prefix differences outside fields 0
+helper 0x39109c0 958 938 common-prefix differences outside fields 822
+helper 0x45511c0 771 771 common-prefix differences outside fields 0
+helper 0x387e760 417 418 common-prefix differences outside fields 42
+helper 0x35bf930 338 338 common-prefix differences outside fields 0
+0x387e760 384 382 same outside fields ['0x387e760']
+CIE FDE LSDA 32 68 32 [[0, 307, 0, 0], [307, 21, 373, 0], [333, 16, 383, 0], [351, 17, 373, 0], [368, 50, 0, 0]]
+inline construction 0x3cc83c0 978 vs 994
+
+running 5 tests
+test l1_map::tests::insert_transfers_vector_ownership_across_promotion ... ok
+test l1_map::tests::lazy_insert_reads_the_input_only_on_a_miss ... ok
+test l1_map::tests::small_and_large_entry_operations_match ... ok
+test tests::hit_at_limit_and_promotion_on_miss ... ok
+test tests::small_tree_boundary ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+0x3cd31a0 889 884 same outside fields ['0x3cd31a0']
+CIE FDE target-FDE LSDA 32 84 84 64 [[0, 183, 0, 0], [183, 9, 913, 0], [192, 130, 0, 0], [322, 8, 872, 0], [512, 5, 819, 0], [517, 11, 814, 0], [528, 294, 0, 0], [822, 11, 866, 1], [833, 107, 0, 0]]
+helper 0x3ddb3a0 723 626 common-prefix differences outside fields 458
+helper 0x39371d0 1000 1065 common-prefix differences outside fields 891
+helper 0x4558710 761 761 common-prefix differences outside fields 0
+helper 0x38933f0 483 484 common-prefix differences outside fields 67
+helper 0x4532720 308 308 common-prefix differences outside fields 0
+helper 0x35bf030 338 338 common-prefix differences outside fields 0
+0x38933f0 429 424 same outside fields ['0x38933f0']
+CIE FDE target-FDE LSDA 32 68 68 64 [[0, 275, 0, 0], [275, 10, 415, 0], [340, 15, 394, 0], [360, 16, 457, 0], [378, 11, 394, 0], [397, 10, 409, 1], [407, 53, 0, 0], [460, 10, 478, 1], [470, 14, 0, 0]]
+inline construction 0x3cd31a0 925 vs 940
