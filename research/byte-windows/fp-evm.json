@@ -15593,6 +15593,87 @@
           "relocations"
         ]
       }
+    },
+    {
+      "id": "node115-evm-system-seq-18083c0",
+      "target": "node115",
+      "component": "evm",
+      "label": "evm TransactionSignedWire::visit_seq (0x18083c0)",
+      "start": 25199552,
+      "end": 25199911,
+      "target_body_sha256": "10e9470e3765d3e80e8fb118c75d556d958b7726fa2c0a1669fa5468f85e2461",
+      "source": {
+        "path": "research/work-items/RE-011-evm-system-seq-183ae60/bodies.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "length": 359,
+        "body_sha256": "e3037ba85d1e969e35f03f07d05856511d59e02bc1da8af24c8501166fcebc7d"
+      },
+      "source_kind": "Rust 1.95.0 ThinLTO reconstruction",
+      "evidence": "research/work-items/RE-011-evm-system-seq-183ae60/census.json",
+      "boundary_basis": "Complete node 115 FDE, direct calls and equal-length post-ThinLTO STT_FUNC",
+      "relocations": {
+        "path": "research/work-items/RE-011-evm-system-seq-183ae60/census.json",
+        "pointer": [
+          "records",
+          0,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-evm-system-seq-183ae60",
+      "target": "node115",
+      "component": "evm",
+      "label": "evm SystemTxWire::visit_seq (0x183ae60)",
+      "start": 25407072,
+      "end": 25407294,
+      "target_body_sha256": "8a96606e8ca699eb2562d5726a5c0ca230c591de7177d3c490cf3f8cac36ad87",
+      "source": {
+        "path": "research/work-items/RE-011-evm-system-seq-183ae60/bodies.bin",
+        "encoding": "binary",
+        "offset": 359,
+        "length": 222,
+        "body_sha256": "1b892cb9fc276a66db26e96a8699912489f923380df6e45c701a5ef14a0f20d1"
+      },
+      "source_kind": "Rust 1.95.0 ThinLTO reconstruction",
+      "evidence": "research/work-items/RE-011-evm-system-seq-183ae60/census.json",
+      "boundary_basis": "Complete node 115 FDE, direct calls and equal-length post-ThinLTO STT_FUNC",
+      "relocations": {
+        "path": "research/work-items/RE-011-evm-system-seq-183ae60/census.json",
+        "pointer": [
+          "records",
+          1,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-evm-system-seq-2f8cc50",
+      "target": "node115",
+      "component": "evm",
+      "label": "evm TransactionSignedWire::visit_seq (derived) (0x2f8cc50)",
+      "start": 49859664,
+      "end": 49860249,
+      "target_body_sha256": "ee1d5876bc7d965a3f7fcbf9a928a469a0de170ecba07f2d9fab639b6e573cc4",
+      "source": {
+        "path": "research/work-items/RE-011-evm-system-seq-183ae60/bodies.bin",
+        "encoding": "binary",
+        "offset": 581,
+        "length": 585,
+        "body_sha256": "77748fdc139b9b6c9121030837b4bc4975f8e55d96f6a7c0be6771860cd467d5"
+      },
+      "source_kind": "Rust 1.95.0 ThinLTO reconstruction",
+      "evidence": "research/work-items/RE-011-evm-system-seq-183ae60/census.json",
+      "boundary_basis": "Complete node 115 FDE, direct calls and equal-length post-ThinLTO STT_FUNC",
+      "relocations": {
+        "path": "research/work-items/RE-011-evm-system-seq-183ae60/census.json",
+        "pointer": [
+          "records",
+          2,
+          "relocations"
+        ]
+      }
     }
   ]
 }

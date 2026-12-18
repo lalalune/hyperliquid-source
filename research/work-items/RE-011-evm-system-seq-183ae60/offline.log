@@ -1,0 +1,48 @@
+RE-011 #3918 Linux x86-64 node #115
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+13423c5671c8e15fae918f1eea8c55ac8bc076d5c2e1a1a529f164318229c8db  research/work-items/RE-011-alt-evm-decoders/harness/Cargo.lock
+rustc 1.95.0 (59807616e 2026-04-14)
+Python 3.12.3
+0.33
+bash work/iter24/packet/build.sh work/iter24/sys3
+    Finished `release` profile [optimized] target(s) in 16.79s
+bash work/iter24/packet/build.sh work/iter24/sys5 derived
+    Finished `release` profile [optimized] target(s) in 15.21s
+python3 -B work/iter24/packet/census.py work/iter24/sys3/target/release/deps work/iter24/sys5/target/release/deps
+0x18083c0..0x1808527 TransactionSignedWire::visit_seq raw=308/359 fields=13 unmasked=307 diff=0 CFI=47 helpers=6
+0x183ae60..0x183af3e SystemTxWire::visit_seq raw=183/222 fields=10 unmasked=182 diff=0 CFI=23 helpers=5
+0x2f8cc50..0x2f8ce99 TransactionSignedWire::visit_seq (derived) raw=542/585 fields=11 unmasked=541 diff=0 CFI=55 helpers=4
+0x26e5f50..0x26e605f TxKind::deserialize from u8 raw=252/271 fields=5 unmasked=251 diff=0 CFI=27 helpers=3
+bodies.bin f35d5db6b1b97553b8ce541f520d37cf32b7200acce7297afcd1f9ccb92955cf
+census.json 9741b2b7011fca595d6e86ec55d20a230ddb57e4f918af41ec3bac747c70a059
+PASS truncation, opcode flip, shifted start and every mask omission rejected
+python3 -B work/iter24/packet/negative.py work/iter24/sys3/target/release/deps work/iter24/sys5/target/release/deps
+0x18083c0..0x1808527 TransactionSignedWire::visit_seq raw=308/359 fields=13 unmasked=307 diff=0 CFI=47 helpers=6
+0x18083c0 29 target mutations rejected
+0x183ae60..0x183af3e SystemTxWire::visit_seq raw=183/222 fields=10 unmasked=182 diff=0 CFI=23 helpers=5
+0x183ae60 26 target mutations rejected
+0x2f8cc50..0x2f8ce99 TransactionSignedWire::visit_seq (derived) raw=542/585 fields=11 unmasked=541 diff=0 CFI=55 helpers=4
+0x2f8cc50 23 target mutations rejected
+0x26e5f50..0x26e605f TxKind::deserialize from u8 raw=252/271 fields=5 unmasked=251 diff=0 CFI=27 helpers=3
+0x26e5f50 16 target mutations rejected
+bash work/iter24/packet/build.sh work/iter24/sys4
+    Finished `release` profile [optimized] target(s) in 16.07s
+bash work/iter24/packet/build.sh work/iter24/sys6 derived
+    Finished `release` profile [optimized] target(s) in 14.80s
+python3 -B work/iter24/packet/census.py work/iter24/sys4/target/release/deps work/iter24/sys6/target/release/deps
+0x18083c0..0x1808527 TransactionSignedWire::visit_seq raw=308/359 fields=13 unmasked=307 diff=0 CFI=47 helpers=6
+0x183ae60..0x183af3e SystemTxWire::visit_seq raw=183/222 fields=10 unmasked=182 diff=0 CFI=23 helpers=5
+0x2f8cc50..0x2f8ce99 TransactionSignedWire::visit_seq (derived) raw=542/585 fields=11 unmasked=541 diff=0 CFI=55 helpers=4
+0x26e5f50..0x26e605f TxKind::deserialize from u8 raw=252/271 fields=5 unmasked=251 diff=0 CFI=27 helpers=3
+bodies.bin f35d5db6b1b97553b8ce541f520d37cf32b7200acce7297afcd1f9ccb92955cf
+census.json 9741b2b7011fca595d6e86ec55d20a230ddb57e4f918af41ec3bac747c70a059
+PASS truncation, opcode flip, shifted start and every mask omission rejected
+python3 -B work/iter24/packet/negative.py work/iter24/sys4/target/release/deps work/iter24/sys6/target/release/deps
+0x18083c0..0x1808527 TransactionSignedWire::visit_seq raw=308/359 fields=13 unmasked=307 diff=0 CFI=47 helpers=6
+0x18083c0 29 target mutations rejected
+0x183ae60..0x183af3e SystemTxWire::visit_seq raw=183/222 fields=10 unmasked=182 diff=0 CFI=23 helpers=5
+0x183ae60 26 target mutations rejected
+0x2f8cc50..0x2f8ce99 TransactionSignedWire::visit_seq (derived) raw=542/585 fields=11 unmasked=541 diff=0 CFI=55 helpers=4
+0x2f8cc50 23 target mutations rejected
+0x26e5f50..0x26e605f TxKind::deserialize from u8 raw=252/271 fields=5 unmasked=251 diff=0 CFI=27 helpers=3
+0x26e5f50 16 target mutations rejected
