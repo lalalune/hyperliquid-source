@@ -733,7 +733,7 @@ def selector_model(height, tag, target, mode, period):
 
 def leaf_preimage(digest):
     """Model the selected successful leaf-string path, before digest update."""
-    need(isinstance(digest, bytes) and len(digest) == 32, 'leaf must be 32 bytes')
+    need(type(digest) is bytes and len(digest) == 32, 'leaf must be 32 bytes')
     encoded = b'0x' + digest.hex().encode('ascii')
     return b'\xd9' + bytes([len(encoded)]) + encoded
 
