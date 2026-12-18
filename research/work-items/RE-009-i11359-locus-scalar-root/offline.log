@@ -1,0 +1,62 @@
+base: 589577fc5aa78b123f1bbdc8ffbe602a0c30708e
+target: a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+$ python3 research/work-items/RE-009-i11359-locus-scalar-root/oracle.py | cmp - oracle.tsv
+PASS: deterministic independent oracle
+$ python3 -B research/work-items/RE-009-i11359-locus-scalar-root/verify.py
+PASS: node #115 SHA-256 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+PASS: 9 indexed FDE owners; 17 exact instruction pins; 4 direct calls; 8 enum/literal/indirect bindings
+PASS: 21 changed native call/instruction bytes and 2 identity controls rejected
+PASS: independent pure-Python BLAKE3 passed 6 published vectors; 13 oracle rows / 52 exact digests; 52 digest mutations rejected
+STATIC ONLY: no captured code executed; no complete Locus slot, Exchange root, or sync gate claimed
+$ CARGO_BUILD_JOBS=2 CARGO_NET_OFFLINE=true CARGO_TARGET_DIR=$PWD/work/i11359-locus-scalars/target cargo +1.95.0 test --offline --locked --manifest-path src/node115-locus-scalar-root/Cargo.toml
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.12s
+     Running unittests src/lib.rs (work/i11359-locus-scalars/target/debug/deps/node115_locus_scalar_root-513ef43e40a132aa)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/scalars.rs (work/i11359-locus-scalars/target/debug/deps/scalars-c5276dcb43a50f82)
+
+running 6 tests
+test default_hcm_is_a_present_zero_word_child_and_narrow_flags_stay_narrow ... ok
+test each_compact_scalar_changes_only_its_own_root_row ... ok
+test invalid_tags_fail_closed_at_each_enum_boundary ... ok
+test truncated_and_trailing_images_are_rejected_before_scalar_reads ... ok
+test independent_oracle_covers_enum_width_and_qword_boundaries ... ok
+test all_native_enum_and_boolean_combinations_project ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests node115_locus_scalar_root
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+$ cargo +1.95.0 fmt --manifest-path src/node115-locus-scalar-root/Cargo.toml -- --check
+PASS: rustfmt
+$ make catalogue-check
+python3 tools/catalogue.py --check
+Catalogue and progress tables match pinned inputs.
+$ make verify
+python3 tools/artifacts.py verify
+SHA-256 OK: artifacts/keys/pub_key.asc
+SHA-256 OK: artifacts/node/115/hl-node
+SHA-256 OK: artifacts/node/115/hl-node.asc
+SHA-256 OK: artifacts/node/115/node_metadata.json
+SHA-256 OK: artifacts/visor/captured/hl-visor
+SHA-256 OK: artifacts/visor/captured/hl-visor.asc
+Valid signature: artifacts/node/115/hl-node
+Valid signature: artifacts/visor/captured/hl-visor
+Pinned upstream binary, signature and public key match.
+python3 tools/verify_imports.py
+Verified 39 imported files and all pinned source repositories.
+python3 tools/verify_packets.py
+verify_packets: Packet file digest mismatch: ../RE-001-i3914-l1-shared-unwind-rebuilt/verify.py
+make: *** [Makefile:14: verify] Error 1
+make verify exit status: 2
+LIMIT: make verify stopped on unchanged base-owned RE-001-i3914-l1-shared-unwind-rebuilt/verify.py pin after target/signature/import checks passed
+$ git diff --check
+PASS: git diff --check
+LIMIT: repository-wide make test not run; focused Rust and packet controls above are the claimed test scope

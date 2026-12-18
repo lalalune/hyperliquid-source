@@ -1,0 +1,61 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "target_bytes": 105896032,
+  "coordinates": "ELF virtual addresses; file offsets are derived only through PT_LOAD mappings",
+  "owners": {
+    "0x5480950": {"end": "0x548168c", "role": "compact named Exchange/Locus writer"},
+    "0x56763f0": {"end": "0x56764b0", "role": "named chn writer"},
+    "0x56764b0": {"end": "0x5676584", "role": "named hcm writer"},
+    "0x56783a0": {"end": "0x56784bd", "role": "named boolean writer"},
+    "0x141b650": {"end": "0x141b6fb", "role": "raw chn one-byte visitor"},
+    "0x1419d40": {"end": "0x1419deb", "role": "raw pdl one-byte visitor"},
+    "0x44ebe70": {"end": "0x44ebfb4", "role": "raw hcm tag visitor"},
+    "0x44ebfc0": {"end": "0x44ec009", "role": "raw hcm one-child constructor"},
+    "0x14199b0": {"end": "0x1419a59", "role": "raw unsigned qword visitor"}
+  },
+  "pins": [
+    {"va": "0x5676429", "owner": "0x56763f0", "hex": "400fb6c5", "role": "load compact chn byte"},
+    {"va": "0x5676434", "owner": "0x56763f0", "hex": "486304814801c8ffe0", "role": "signed jump-table dispatch"},
+    {"va": "0x56764df", "owner": "0x56764b0", "hex": "4084ed7433", "role": "hcm zero branch"},
+    {"va": "0x56764f2", "owner": "0x56764b0", "hex": "83f8017571", "role": "hcm one versus remaining branch"},
+    {"va": "0x56783ea", "owner": "0x56783a0", "hex": "4080cdc2", "role": "named boolean marker"},
+    {"va": "0x141b655", "owner": "0x141b650", "hex": "0fb60f", "role": "raw chn reads one byte"},
+    {"va": "0x141b67b", "owner": "0x141b650", "hex": "880c0248ffc0", "role": "raw chn appends one byte"},
+    {"va": "0x1419d45", "owner": "0x1419d40", "hex": "0fb60f", "role": "raw pdl reads one byte"},
+    {"va": "0x1419d6b", "owner": "0x1419d40", "hex": "880c0248ffc0", "role": "raw pdl appends one byte"},
+    {"va": "0x44ebe75", "owner": "0x44ebe70", "hex": "0fb60785c0745e", "role": "raw hcm byte-tag zero test"},
+    {"va": "0x44ebe85", "owner": "0x44ebe70", "hex": "48c7042401000000", "role": "raw hcm writes widened tag one"},
+    {"va": "0x44ebeda", "owner": "0x44ebe70", "hex": "48c7042400000000", "role": "raw hcm writes widened tag zero"},
+    {"va": "0x44ebf28", "owner": "0x44ebe70", "hex": "48c7042402000000", "role": "raw hcm writes widened tag two"},
+    {"va": "0x44ebfc4", "owner": "0x44ebfc0", "hex": "bf18000000", "role": "hcm constructor allocates one 24-byte row"},
+    {"va": "0x44ebfe1", "owner": "0x44ebfc0", "hex": "48c70301000000", "role": "hcm constructor initializes one row"},
+    {"va": "0x44ebfec", "owner": "0x44ebfc0", "hex": "48c7431001000000", "role": "hcm constructor initializes branch tag"},
+    {"va": "0x14199dc", "owner": "0x14199b0", "hex": "48890c024883c008", "role": "raw qword visitor appends eight bytes"}
+  ],
+  "calls": [
+    {"va": "0x5480bde", "owner": "0x5480950", "target": "0x56763f0", "role": "compact writer dispatches chn"},
+    {"va": "0x5480c0a", "owner": "0x5480950", "target": "0x56783a0", "role": "compact writer dispatches pdl"},
+    {"va": "0x5480cf0", "owner": "0x5480950", "target": "0x56764b0", "role": "compact writer dispatches hcm"},
+    {"va": "0x5480d1b", "owner": "0x5480950", "target": "0x56736b0", "role": "compact writer dispatches pmu"}
+  ],
+  "chain_table": {
+    "rip_site": "0x567642d",
+    "table": "0x928bdc",
+    "entries": [
+      {"tag": 0, "site": "0x567643d", "name": "Local"},
+      {"tag": 1, "site": "0x567647c", "name": "Sandbox"},
+      {"tag": 2, "site": "0x567646a", "name": "Testnet"},
+      {"tag": 3, "site": "0x5676473", "name": "Mainnet"}
+    ]
+  },
+  "hcm_literals": [
+    {"site": "0x5676521", "name": "disabled"},
+    {"site": "0x56764f7", "name": "reduceOnly"},
+    {"site": "0x5676568", "name": "enabled"}
+  ],
+  "hcm_qword_indirect": {
+    "site": "0x44ebf83",
+    "slot": "0x64df538",
+    "target": "0x14199b0"
+  }
+}
