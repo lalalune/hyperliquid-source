@@ -1,0 +1,70 @@
+RE-001 #3906 Linux x86-64 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 3.12.3 capstone 5.0.7 pyelftools 0.33
+research/work-items/RE-001-node115-l1map-byte-put/discard.rs 2c5f4698dd30b7bb691ee86c56a3ab92ca7f8bff8d1a8e84136ef615aa675418
+research/work-items/RE-001-node115-l1map-sampler/jem.rs 6fb976a2ad2daf0c8ae5d74f4ee4c9d7c6da5dff2d17f674e2d26ce7757d772b
+research/work-items/RE-001-node115-foundation-l1map-insert-inlined/src/l1_map/mod.rs c5139333d05ff5ee3105bee69a43a206484865da4c20404fa52b491a76431054
+research/work-items/RE-001-node115-foundation-l1map-insert-inlined/src/l1_map/entry.rs 9cbaf349426732ddef27bf509ea0e2e6d8d40179c84490e41f1c54f24631bc23
+rustc +1.95.0 -Vv
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+RELATIVE 0x64df770 0x1680bd0
+RELATIVE 0x64df4a0 0x635de30
+RELATIVE 0x64efa28 0x5cad7b0
+RELATIVE 0x647dc88 0x4402cd
+0x64ee178 _Unwind_Resume
+unwind PLT verified
+rustc +1.95.0 --edition=2024 --target=x86_64-unknown-linux-gnu -Copt-level=3 -Coverflow-checks=on --crate-name discard --remap-path-prefix research/work-items/RE-001-node115-l1map-byte-put/../RE-001-node115-foundation-l1map-insert-inlined=base research/work-items/RE-001-node115-l1map-byte-put/discard.rs -Clto=thin -Ccodegen-units=256 --crate-type=cdylib -Csave-temps --out-dir work/tmpmltzi9sa/first
+rustc +1.95.0 --edition=2024 --target=x86_64-unknown-linux-gnu -Copt-level=3 -Coverflow-checks=on --crate-name discard --remap-path-prefix research/work-items/RE-001-node115-l1map-byte-put/../RE-001-node115-foundation-l1map-insert-inlined=base research/work-items/RE-001-node115-l1map-byte-put/discard.rs --test -o work/tmpmltzi9sa/first/insert-tests
+work/tmpmltzi9sa/first/insert-tests --test-threads=1
+
+running 2 tests
+test tests::demotion_boundary ... ok
+test tests::threshold_hit_then_miss ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+rustc +1.95.0 --edition=2024 --target=x86_64-unknown-linux-gnu -Copt-level=3 -Coverflow-checks=on --crate-name discard --remap-path-prefix research/work-items/RE-001-node115-l1map-byte-put/../RE-001-node115-foundation-l1map-insert-inlined=base research/work-items/RE-001-node115-l1map-byte-put/discard.rs -Clto=thin -Ccodegen-units=256 --crate-type=cdylib -Csave-temps --out-dir work/tmpmltzi9sa/second
+byte argument 0x2c5367a ba01000000 mov edx, 1
+caller 0x2c53550 0x2c5367f e87c520801 -> 0x3cd8900
+byte argument 0x3c499a8 31d2 xor edx, edx
+caller 0x3c497c0 0x3c499aa e851ef0800 -> 0x3cd8900
+byte argument 0x55c47ea ba01000000 mov edx, 1
+caller 0x55c46c0 0x55c47ef e80c4171fe -> 0x3cd8900
+byte argument 0x55c4aea ba01000000 mov edx, 1
+caller 0x55c49c0 0x55c4aef e80c3e71fe -> 0x3cd8900
+update _ZN7discard51_$LT$impl$u20$discard..base..L1Map$LT$K$C$V$GT$$GT$3put17h44537b6cf1f85b60E 713ceb70e7f8af8112f5f65f4337d0c64b23977fda2bf8e8afaccc31c4e9f8ff
+CFI equal, FDE lengths 84 84 LSDA ffff011d00c0020000c0020b8c0800cb0285030000d0050bee0700db05d1020000000000
+flag _ZN7discard51_$LT$impl$u20$discard..base..L1Map$LT$K$C$V$GT$$GT$3put17h4285d9864211f5afE 713ceb70e7f8af8112f5f65f4337d0c64b23977fda2bf8e8afaccc31c4e9f8ff
+CFI equal, FDE lengths 84 84 LSDA ffff011d00c0020000c0020b8c0800cb0285030000d0050bee0700db05d1020000000000
+update _ZN7discard51_$LT$impl$u20$discard..base..L1Map$LT$K$C$V$GT$$GT$3put17h44537b6cf1f85b60E 713ceb70e7f8af8112f5f65f4337d0c64b23977fda2bf8e8afaccc31c4e9f8ff
+CFI equal, FDE lengths 84 84 LSDA ffff011d00c0020000c0020b8c0800cb0285030000d0050bee0700db05d1020000000000
+flag _ZN7discard51_$LT$impl$u20$discard..base..L1Map$LT$K$C$V$GT$$GT$3put17h4285d9864211f5afE 713ceb70e7f8af8112f5f65f4337d0c64b23977fda2bf8e8afaccc31c4e9f8ff
+CFI equal, FDE lengths 84 84 LSDA ffff011d00c0020000c0020b8c0800cb0285030000d0050bee0700db05d1020000000000
+SpecFromIter 0x3daa110 object size 641 target size 641
+dying_next 0x3907b70 object size 850 target size 834
+binary_search_by 0x4556d70 object size 289 target size 289
+FromIterator 0x38845e0 object size 393 target size 390
+10insert_mut 0x4548df0 object size 268 target size 269
+dying_next 0x3907b70 object size 850 target size 834
+12insert_entry 0x3706800 object size 251 target size 251
+shift and swapped from_iter bindings rejected
+0xc8 _ZN98_$LT$alloc..vec..Vec$LT$T$GT$$u20$as$u20$alloc..vec..spec_from_iter..SpecFromIter$LT$T$C$I$GT$$GT$9from_iter17h550e9c7f3382b89bE -> 0x3daa110 target size 641
+0x147 _ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$10dying_next17h090226c1c1b472eeE.llvm.17883985451570741828 -> 0x3907b70 target size 834
+0x187 _ZN5alloc11collections9vec_deque21VecDeque$LT$T$C$A$GT$16binary_search_by17h0d56fad748c5f37dE -> 0x4556d70 target size 289
+0x1dc _ZN136_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$GT$$u20$as$u20$core..iter..traits..collect..FromIterator$LT$$LP$K$C$V$RP$$GT$$GT$9from_iter17hd534a1873fe34a12E -> 0x38845e0 target size 390
+0x24f _ZN5alloc11collections9vec_deque21VecDeque$LT$T$C$A$GT$10insert_mut17h3d220c445ceb1717E -> 0x4548df0 target size 269
+0x270 _rjem_sdallocx -> 0x64df4a0 slot/data/PLT
+0x2d7 _ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$10dying_next17h090226c1c1b472eeE.llvm.17883985451570741828 -> 0x3907b70 target size 834
+0x39e _ZN5alloc11collections5btree3map5entry28VacantEntry$LT$K$C$V$C$A$GT$12insert_entry17h6ab5681f809c0d64E -> 0x3706800 target size 251
+0x3d8 anon.3ac2579f087b9ed9b34a462e11df25a2.0.llvm.54728843964155377 -> 0x7c624d slot/data/PLT
+0x3df anon.3ac2579f087b9ed9b34a462e11df25a2.2.llvm.54728843964155377 -> 0x647dc88 slot/data/PLT
+0x3ea _RNvNtCsgEmfK2I1SDS_4core6option13expect_failed -> 0x64df770 slot/data/PLT
+0x408 _Unwind_Resume -> 0x63f0a50 slot/data/PLT
+0x428 _Unwind_Resume -> 0x63f0a50 slot/data/PLT
+two builds agree 713ceb70e7f8af8112f5f65f4337d0c64b23977fda2bf8e8afaccc31c4e9f8ff raw 1020 / 1068 outside fields equal 1016 rejected short, long and 1068 bit flips
+census.json 02365ed17a93da0ce155d0de127778f42701e39372f073fdc79d2c2bad2f8a28
+bodies.bin 713ceb70e7f8af8112f5f65f4337d0c64b23977fda2bf8e8afaccc31c4e9f8ff

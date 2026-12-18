@@ -1,0 +1,39 @@
+RE-001 #3906 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+RELATIVE 0x64df498 0x141e264
+RELATIVE 0x64df480 0x6355830
+RELATIVE 0x64df4c0 0x1680cab
+RELATIVE 0x64df4a0 0x635de30
+RELATIVE 0x64efa28 0x5cad7b0
+RELATIVE 0x64eacb8 0x4561050
+RELATIVE 0x648f368 0x44f0e9
+RELATIVE 0x64df6b8 0x1680e80
+rustc +1.95.0 -Vv
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+rustc +1.95.0 --edition=2024 --target=x86_64-unknown-linux-gnu -Copt-level=3 -Coverflow-checks=on --crate-name discard --remap-path-prefix research/work-items/RE-001-node115-l1map-byte-put/../RE-001-node115-foundation-l1map-insert-inlined=base research/work-items/RE-001-node115-l1map-byte-put/discard.rs -Clto=thin -Ccodegen-units=256 --crate-type=cdylib -Csave-temps --out-dir work/tmph1ujmzcb/first
+rustc +1.95.0 --edition=2024 --target=x86_64-unknown-linux-gnu -Copt-level=3 -Coverflow-checks=on --crate-name discard --remap-path-prefix research/work-items/RE-001-node115-l1map-byte-put/../RE-001-node115-foundation-l1map-insert-inlined=base research/work-items/RE-001-node115-l1map-byte-put/discard.rs --test -o work/tmph1ujmzcb/first/insert-tests
+work/tmph1ujmzcb/first/insert-tests --test-threads=1
+
+running 2 tests
+test tests::demotion_boundary ... ok
+test tests::threshold_hit_then_miss ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+CFI equal, FDE lengths 76 76 LSDA ff9b3901333e06cc0400a0020bfe0300f0020bf90300a80317ce0300de030bf3030190040bc604019b04450000e0040bfb0401eb041600007f00000000000000
+0x3cd89c7 -> 0x3daa110 raw 586 / 641 outside fields 585 rejected shift, unequal lengths, bit flips 641
+CFI equal, FDE lengths 20 20 LSDA absent
+0x3cd8a86 -> 0x4556d70 raw 289 / 289 outside fields 289 rejected shift, unequal lengths, bit flips 289
+0x4548df0 extent mismatch 268/269, grow E8 vs FF15, crossing branches [[16, '0xf3', '0xf4'], [39, '0x3a', '0x3b']]
+rustc +1.95.0 --edition=2024 --target=x86_64-unknown-linux-gnu -Copt-level=3 -Coverflow-checks=on --crate-name discard --remap-path-prefix research/work-items/RE-001-node115-l1map-byte-put/../RE-001-node115-foundation-l1map-insert-inlined=base research/work-items/RE-001-node115-l1map-byte-put/discard.rs -Clto=thin -Ccodegen-units=256 --crate-type=cdylib -Csave-temps --out-dir work/tmph1ujmzcb/second
+CFI equal, FDE lengths 76 76 LSDA ff9b3901333e06cc0400a0020bfe0300f0020bf90300a80317ce0300de030bf3030190040bc604019b04450000e0040bfb0401eb041600007f00000000000000
+0x3cd89c7 -> 0x3daa110 raw 586 / 641 outside fields 585 rejected shift, unequal lengths, bit flips 641
+CFI equal, FDE lengths 20 20 LSDA absent
+0x3cd8a86 -> 0x4556d70 raw 289 / 289 outside fields 289 rejected shift, unequal lengths, bit flips 289
+0x4548df0 extent mismatch 268/269, grow E8 vs FF15, crossing branches [[16, '0xf3', '0xf4'], [39, '0x3a', '0x3b']]
+Two builds equal. Swapped allocation bindings rejected. 5e0ce43507d66b1f5c3b517351568c7966a92e05542b2a3bbe0ea282929623b1

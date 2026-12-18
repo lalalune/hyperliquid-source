@@ -1,0 +1,84 @@
+RE-001 #3906 Linux x86-64 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 3.12.3 capstone 5.0.7 pyelftools 0.33
+research/work-items/RE-001-node115-l1map-insert-cleanup/insert.rs 68f8a2aacdb9d05283b2e2fdf7f52c5c5a71bcfdfec286bae560236760a11abc
+research/work-items/RE-001-node115-l1map-sampler/jem.rs 6fb976a2ad2daf0c8ae5d74f4ee4c9d7c6da5dff2d17f674e2d26ce7757d772b
+research/work-items/RE-001-node115-foundation-l1map-insert-calls/src/l1_map/mod.rs c5139333d05ff5ee3105bee69a43a206484865da4c20404fa52b491a76431054
+research/work-items/RE-001-node115-foundation-l1map-insert-calls/src/l1_map/entry.rs 191503544d42525302d37d2820749a38573755af22a6c5cce854c2417823a0db
+rustc +1.95.0 -Vv
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+RELATIVE 0x64df770 0x1680bd0
+RELATIVE 0x64df4c0 0x1680cab
+RELATIVE 0x64efa28 0x5cad7b0
+RELATIVE 0x647dc88 0x4402cd
+0x64ee178 _Unwind_Resume
+unwind PLT verified
+rustc +1.95.0 --edition=2024 --target=x86_64-unknown-linux-gnu -Copt-level=3 -Coverflow-checks=on --crate-name upd --remap-path-prefix research/work-items/RE-001-node115-l1map-insert-cleanup/../RE-001-node115-foundation-l1map-insert-calls=base research/work-items/RE-001-node115-l1map-insert-cleanup/insert.rs -Clto=thin -Ccodegen-units=256 --crate-type=cdylib -Csave-temps --out-dir work/tmpl6ne8_a4/first
+rustc +1.95.0 --edition=2024 --target=x86_64-unknown-linux-gnu -Copt-level=3 -Coverflow-checks=on --crate-name upd --remap-path-prefix research/work-items/RE-001-node115-l1map-insert-cleanup/../RE-001-node115-foundation-l1map-insert-calls=base research/work-items/RE-001-node115-l1map-insert-cleanup/insert.rs --test -o work/tmpl6ne8_a4/first/insert-tests
+work/tmpl6ne8_a4/first/insert-tests --test-threads=1
+
+running 3 tests
+test tests::invalid_ring_index - should panic ... ok
+test tests::replace_and_promote ... ok
+test tests::replace_vec_at_tree_threshold ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+rustc +1.95.0 --edition=2024 --target=x86_64-unknown-linux-gnu -Copt-level=3 -Coverflow-checks=on --crate-name upd --remap-path-prefix research/work-items/RE-001-node115-l1map-insert-cleanup/../RE-001-node115-foundation-l1map-insert-calls=base research/work-items/RE-001-node115-l1map-insert-cleanup/insert.rs -Clto=thin -Ccodegen-units=256 --crate-type=cdylib -Csave-temps --out-dir work/tmpl6ne8_a4/second
+rustc +1.95.0 --edition=2024 --target=x86_64-unknown-linux-gnu -Copt-level=3 -Coverflow-checks=on --crate-name upd --remap-path-prefix research/work-items/RE-001-node115-l1map-insert-cleanup/../RE-001-node115-foundation-l1map-insert-calls=base research/work-items/RE-001-node115-l1map-insert-cleanup/insert.rs --cfg system_alloc -Clto=thin -Ccodegen-units=256 --crate-type=cdylib -Csave-temps --out-dir work/tmpl6ne8_a4/control
+caller 0x2a89500 0x2a897f1 e80a9c2501 -> 0x3ce3400
+caller 0x369a3d0 0x369a451 e8aa8f6400 -> 0x3ce3400
+caller 0x55a07e0 0x55a0ad1 e82a2974fe -> 0x3ce3400
+caller 0x55a12e0 0x55a15d1 e82a1e74fe -> 0x3ce3400
+CFI equal, FDE lengths 68 68 LSDA ff9b250121140ab204001ef9030000970419c50400b50408bf0401c80408d80401d0040e00007f0000000000
+CFI equal, FDE lengths 68 68 LSDA ff9b250121140ab204001ef9030000970419c50400b50408bf0401c80408d80401d0040e00007f0000000000
+5entry17 0x3cd49f0 object size 1096 target size 1004
+12insert_entry 0x370ad30 object size 431 target size 431
+10insert_mut 0x45497f0 object size 307 target size 308
+upd..Row 0x3d0d780 object size 39 target size 171
+upd..Row 0x3f3cce0 object size 39 target size 171
+0x1a _ZN3upd4base18L1Map$LT$K$C$V$GT$5entry17ha3cd5c0835158428E -> 0x3cd49f0 target size 1004
+0xf8 _ZN5alloc11collections5btree3map5entry28VacantEntry$LT$K$C$V$C$A$GT$12insert_entry17h94727530b9f36427E -> 0x370ad30 target size 431
+0x1d5 _ZN5alloc11collections9vec_deque21VecDeque$LT$T$C$A$GT$10insert_mut17h6d87c48eacfa20f2E -> 0x45497f0 target size 308
+0x201 anon.3c3b74fa411961209848d5a1a3997e92.0.llvm.16830921227797985459 -> 0x7c624d slot/data/PLT
+0x208 anon.3c3b74fa411961209848d5a1a3997e92.2.llvm.16830921227797985459 -> 0x647dc88 slot/data/PLT
+0x213 _RNvNtCsgEmfK2I1SDS_4core6option13expect_failed -> 0x64df770 slot/data/PLT
+0x21a anon.3c3b74fa411961209848d5a1a3997e92.0.llvm.16830921227797985459 -> 0x7c624d slot/data/PLT
+0x221 anon.3c3b74fa411961209848d5a1a3997e92.2.llvm.16830921227797985459 -> 0x647dc88 slot/data/PLT
+0x22c _RNvNtCsgEmfK2I1SDS_4core6option13expect_failed -> 0x64df770 slot/data/PLT
+0x239 _ZN4core3ptr29drop_in_place$LT$upd..Row$GT$17h0ed49d16a1916207E.llvm.3044904826708891388 -> 0x3d0d780 target size 171
+0x241 _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup -> 0x64df4c0 slot/data/PLT
+0x24c _ZN4core3ptr29drop_in_place$LT$upd..Row$GT$17h0ed49d16a1916207E.llvm.16830921227797985459 -> 0x3f3cce0 target size 171
+0x254 _Unwind_Resume -> 0x63f0a50 slot/data/PLT
+0x25a _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup -> 0x64df4c0 slot/data/PLT
+two builds agree c72dd1451e577ac58da909135e6adb2b738f9598f777e983604efdbe7914d109 raw 553 / 606 outside fields equal 550 rejected short, long and 606 bit flips
+caller 0x4210ce0 0x4210d30 e89b2aadff -> 0x3ce37d0
+CFI equal, FDE lengths 68 68 LSDA ff9b250121140aca03001e91030000af0319dd0300cd0308d70301e0030af20301ea030e00007f0000000000
+CFI equal, FDE lengths 68 68 LSDA ff9b250121140aca03001e91030000af0319dd0300cd0308d70301e0030af20301ea030e00007f0000000000
+5entry17 0x3cd2170 object size 1096 target size 1096
+12insert_entry 0x3707410 object size 387 target size 387
+10insert_mut 0x4547d00 object size 291 target size 292
+Vec$LT$upd..Item 0x3cef090 object size 92 target size 194
+Vec$LT$upd..Item 0x3f1dbf0 object size 92 target size 194
+system allocator rejected 504 bytes 14 fields unwind instead of panic_in_cleanup 0x1d9 LSDA ff9b250120140aca03001e91030000af0319dd0300c803180000e0030af20301ea030e00007f000000000000
+0x1a _ZN3upd4base18L1Map$LT$K$C$V$GT$5entry17h947499568641f8a6E -> 0x3cd2170 target size 1096
+0xc9 _ZN5alloc11collections5btree3map5entry28VacantEntry$LT$K$C$V$C$A$GT$12insert_entry17h80d975b409bccc1cE -> 0x3707410 target size 387
+0x16d _ZN5alloc11collections9vec_deque21VecDeque$LT$T$C$A$GT$10insert_mut17he26ba5329aad4bc9E -> 0x4547d00 target size 292
+0x199 anon.3c3b74fa411961209848d5a1a3997e92.0.llvm.16830921227797985459 -> 0x7c624d slot/data/PLT
+0x1a0 anon.3c3b74fa411961209848d5a1a3997e92.2.llvm.16830921227797985459 -> 0x647dc88 slot/data/PLT
+0x1ab _RNvNtCsgEmfK2I1SDS_4core6option13expect_failed -> 0x64df770 slot/data/PLT
+0x1b2 anon.3c3b74fa411961209848d5a1a3997e92.0.llvm.16830921227797985459 -> 0x7c624d slot/data/PLT
+0x1b9 anon.3c3b74fa411961209848d5a1a3997e92.2.llvm.16830921227797985459 -> 0x647dc88 slot/data/PLT
+0x1c4 _RNvNtCsgEmfK2I1SDS_4core6option13expect_failed -> 0x64df770 slot/data/PLT
+0x1d1 _ZN4core3ptr53drop_in_place$LT$alloc..vec..Vec$LT$upd..Item$GT$$GT$17hf296d818cab100e1E.llvm.3044904826708891388 -> 0x3cef090 target size 194
+0x1d9 _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup -> 0x64df4c0 slot/data/PLT
+0x1e6 _ZN4core3ptr53drop_in_place$LT$alloc..vec..Vec$LT$upd..Item$GT$$GT$17hf296d818cab100e1E.llvm.16830921227797985459 -> 0x3f1dbf0 target size 194
+0x1ee _Unwind_Resume -> 0x63f0a50 slot/data/PLT
+0x1f4 _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup -> 0x64df4c0 slot/data/PLT
+two builds agree 93775309a8186744ecf45f89b15d8e1796c7d602380e65748f93319c69891700 raw 452 / 504 outside fields equal 448 rejected short, long and 504 bit flips
+census.json d7a30fdf4cbb5ff7c657bd2d8e80ed1f2146f268d365da2b198ebdf429688963
+bodies.bin b0e12ad94c1299c91c57789b32b923aae0f8032cb7a075f0f23d560e28067745
