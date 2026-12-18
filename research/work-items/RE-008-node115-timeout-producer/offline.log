@@ -1,0 +1,17 @@
+RE-008 #3926 Linux x86-64 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+0x5960750 e82b8744ff -> 0x4da8e80
+0x5960785 e886adceff -> 0x564b510
+handoff 410f104424500f298424c0000000488d7c24504c89fee82b8744ff0f104424500f104c24600f114c24280f11442418488d8424c0000000488904244c8974240848896c24104889e64889dfe886adceff
+narrow 164 b18944d15672c9be44e74cf5d926a8f0c8e8fd1e722f215d3c1ebdf42850edae
+low 94 44444b0b740872610f95df633b0afedb07a8e4fb8ab5b0d80aea551df942ea99
+high 238 9f7c45427b790c6fc110752ca646b2d54693ba2a904c18a6c13a5610d309aa8a
+unmatched 0x5b772f0 271 ae19db91a43bc6684c11dcd9ab5425cd8bcfaa5c54d26fc3ed3b169c5f82dcae 768 349f6332ca1e61daecff95dab8c69d2da31476d28ab22abc438b2870bd3f424a
+0x4da8e80 0x4da8f20 _ZN8producer18L1Map$LT$K$C$V$GT$7entries17h2c8bbf178574403fE 6a5c6d9717e462d2ab06192d83b0fa0175e196fb231a314f31ad59c972f690da 494723eae678b96243a65a7d595f44854e3898f2a8cdd0f0fd217b76eaa3ef6e {'bytes': 160, 'raw_equal_bytes': 157, 'relocation_bytes': 4, 'non_relocation_bytes': 156, 'equal_non_relocation_bytes': 156, 'raw_equal': False, 'relocation_qualified': True, 'raw_difference_offsets': [29, 30, 31], 'non_relocation_difference_offsets': []}
+raw target 534883ec204889fb488b064889c148f7d971124883c608488d7c2408e82fc9440031f6eb54488b7e184885ff7428488b4e1031d24839c1480f43d04829d14989c04929c84889fa4c29c277104801cf31d24889f8eb0631c931c031d2488b7e08486bf1684801fe4829c8488944240848897c24104889542418488933488b44240848894308488b44241048894310488b442418488943184889d84883c4205bc3
+0x4da8e9d 4 _ZN5rayon11collections9btree_map121_$LT$impl$u20$rayon..iter..IntoParallelIterator$u20$for$u20$$RF$alloc..collections..btree..map..BTreeMap$LT$K$C$V$GT$$GT$13into_par_iter17ha448d3c661f75848E 0x51f57d0
+placed 494723eae678b96243a65a7d595f44854e3898f2a8cdd0f0fd217b76eaa3ef6e FDE 0xf220b4 CFI 410e10440e30830202990e10410e08 LSDA -
+0x51f57d0 0x51f583e _ZN5rayon11collections9btree_map121_$LT$impl$u20$rayon..iter..IntoParallelIterator$u20$for$u20$$RF$alloc..collections..btree..map..BTreeMap$LT$K$C$V$GT$$GT$13into_par_iter17ha448d3c661f75848E 6d819cf78f7ab7e601f388059c3e7df926c42337606c1c19884c75a4906866ce 1793633a849182e75b3abce781142cfd5938ff88d95a10b0756e0cc27984c706 {'bytes': 110, 'raw_equal_bytes': 107, 'relocation_bytes': 4, 'non_relocation_bytes': 106, 'equal_non_relocation_bytes': 106, 'raw_equal': False, 'relocation_qualified': True, 'raw_difference_offsets': [97, 98, 99], 'non_relocation_difference_offsets': []}
+raw target 534883ec504889fb488b0e4885c97435488b5608488b461048c74424100000000048894c2418488954242048c74424300000000048894c24384889542440b901000000eb0431c931c048894c240848894c24284889442448488d7424084889dfe8bb1a98004889d84883c4505bc3
+0x51f5831 4 _ZN98_$LT$alloc..vec..Vec$LT$T$GT$$u20$as$u20$alloc..vec..spec_from_iter..SpecFromIter$LT$T$C$I$GT$$GT$9from_iter17haa810ede788fca30E 0x5b772f0
+placed 1793633a849182e75b3abce781142cfd5938ff88d95a10b0756e0cc27984c706 FDE 0xf61cc8 CFI 410e10440e60830202670e10410e08 LSDA -
+PASS timeout producer and Rayon tree iterator, two builds, checked 270 low-bit mutations
